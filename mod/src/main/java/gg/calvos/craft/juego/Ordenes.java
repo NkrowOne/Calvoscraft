@@ -35,7 +35,7 @@ public final class Ordenes {
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
 		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino")),
-		Map.entry("taller", Set.of("bazar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("suerte", Set.of("girar", "jugar")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
+		Map.entry("taller", Set.of("bazar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("suerte", Set.of("girar", "jugar")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -57,7 +57,7 @@ public final class Ordenes {
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
 		VISIBLES.put("misiones", Set.of("recados"));
-		VISIBLES.put("taller", Set.of("reparar", "armas", "feria", "vitrina"));
+		VISIBLES.put("taller", Set.of("reparar", "aspectos", "armas", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));
@@ -84,7 +84,8 @@ public final class Ordenes {
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
 		costumbre("sastreria", "sastre", "ropa", "tiendaderopa", "comprarmochila");
 		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "pociones");
-		costumbre("taller", "reparar", "repair", "fix", "yunque", "anvil", "aspectos", "skins");
+		costumbre("taller", "reparar", "repair", "fix", "yunque", "anvil");
+		costumbre("taller aspectos", "aspectos", "aspecto", "skins");
 		costumbre("bazar", "gus", "armasespeciales", "objetosraros");
 		costumbre("instrumentos", "instrumento", "radio", "radiocalvos", "lola", "tiendademusica", "guitarra", "trompeta");
 		costumbre("comida", "pizza", "pizzas", "pizzeria", "pizzacalva", "vito", "restaurante", "comer", "food");

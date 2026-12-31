@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import java.io.IOException;
 import java.io.InputStream;
@@ -211,6 +213,10 @@ public final class Formularios {
 				if (!limpio.isEmpty()) {
 					s.append(codigo).append(limpio);
 				}
+			}
+			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
+				String moneda = nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
+				s.append(moneda.isEmpty() ? codigo + t.getFallback().replace("%s", cuantas) : "§f" + moneda + codigo + cuantas);
 			}
 			case TranslatableContents t -> s.append(codigo).append(rellenar(quien, nombre(quien, t.getKey(), t.getFallback()), t.getArgs()));
 			default -> {

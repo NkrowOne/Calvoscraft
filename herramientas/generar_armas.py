@@ -638,6 +638,24 @@ MODELOS = {
     "buho": (buho, suelto(0.4, alto=27)), "alas": (alas, suelto(0.4, alto=42)), "farol": (farol, suelto(0.4, alto=28)),
 }
 
+#: Cómo sujeta Minecraft el tridente al apuntar, y dónde le queda el centro.
+APUNTADO = {"thirdperson_righthand": ((0, 90, 180), (8, -17, 9), 1), "thirdperson_lefthand": ((0, 90, 180), (8, -17, -7), 1), "firstperson_righthand": ((0, -90, 25), (-3, 17, 1), 1), "firstperson_lefthand": ((0, 90, -25), (13, 17, 1), 1)}
+def como_el_del_juego(posturas, centro, tallas, vuelta=np.eye(3)):
+    """Donde iría el objeto del juego, que se dibuja desde la esquina del bloque. @param tallas lo que mide la escultura respecto a él, en tercera persona y en primera"""
+    d = {}
+    for n, (giro_, t, s) in posturas.items():
+        # En la mano izquierda, el juego refleja el giro y el sitio.
+        q = -1 if "left" in n else 1
+        g = ejes(giro_[0], q * giro_[1], q * giro_[2])
+        t = np.array((q * t[0], t[1], t[2])) + s * g @ np.array(centro)
+        a = angulos(g @ vuelta)
+        d[n] = {"rotation": [round(float(v), 2) + 0. for v in (a[0], q * a[1], q * a[2])], "translation": [round(float(v), 3) + 0. for v in (q * t[0], t[1], t[2])], "scale": [round(s * tallas["first" in n], 4)] * 3}
+    return d
+
+def otra_postura(n, display):
+    """El mismo modelo, sujeto de otra manera mientras se usa."""
+    (RES / f"models/item/arma/{n}_1.json").write_text(json.dumps({"parent": f"calvoscraft:item/arma/{n}", "display": display}, separators=(",", ":")) + "\n")
+
 def ficha(nombre):
     """Lo que se ve en cada momento: el arco y la ballesta cambian al tensarse; la trompeta, al llevársela a la boca."""
     m = lambda n: {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{n}", **({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xD8DCE4}]} if n in ANILLAS else {})}
@@ -646,8 +664,8 @@ def ficha(nombre):
     if nombre == "ballesta":
         return {"type": "minecraft:select", "property": "minecraft:charge_type", "cases": [{"when": ["arrow", "rocket"], "model": m("ballesta_3")}], "fallback": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": {
             "type": "minecraft:range_dispatch", "property": "minecraft:crossbow/pull", "fallback": m("ballesta_1"), "entries": [{"threshold": 0.7, "model": m("ballesta_2")}]}}}
-    if nombre == "matasuegras":
-        return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": m("matasuegras_1")}
+    if nombre in ("matasuegras", "espeton"):
+        return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": m(f"{nombre}_1")}
     return m(nombre)
 
 #: Dónde lleva cada arma la anilla que dice de qué material es: su altura y su medio ancho. La tiñe el servidor (Armas.java).
@@ -708,6 +726,8 @@ def main():
         if n.startswith("pizza"):
             d["textures"]["particle"] = "minecraft:item/pumpkin_pie"  # Las migas al comerla.
         f.write_text(json.dumps(d, separators=(",", ":")) + "\n")
+        if n in ("espeton", "tridente"):
+            otra_postura(n, como_el_del_juego(APUNTADO, (-8, -19.5, -8), (.72, .72)))
         f = RES / f"items/arma/{n}.json"
         if isinstance(postura, str):
             f.unlink()

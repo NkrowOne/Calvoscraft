@@ -194,14 +194,14 @@ public final class Descubre {
 		Misiones.sonar(j, quedan == 0 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, quedan == 0 ? 0.7F : 0.35F, quedan == 0 ? 1 : 1.35F);
 		// Con el modpack, una tarjeta dorada, sin título en mitad de la pantalla ni líneas en el chat. Sin él, un logro de Minecraft y una línea en el chat.
 		String cuantos = "Lugar descubierto · " + (todos - quedan) + " de " + todos;
-		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+" + PAGA + " monedas", l.dice, A_LA_VISTA))) {
+		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+¤" + PAGA, l.dice, A_LA_VISTA))) {
 			if (quedan == 0) {
 				Peticiones.avisar(j, new AvisoPayload(SERIE + "todos", "calvomatica", TITULO, "Ciudad completa", "Tirada gratis", "Ya conoces todos los lugares. Úsala en la Calvomática.", A_LA_VISTA));
 			}
 		} else {
 			Item dibujo = BuiltInRegistries.ITEM.getOptional(Identifier.parse(l.icono)).filter(i -> !l.icono.contains(":")).orElse(Items.COMPASS);
 			LogroDeSerie.mostrar(j, new ItemStack(dibujo), "Lugar: " + l.rotulo);
-			MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+" + PAGA + " monedas&f. " + l.dice + " ");
+			MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+¤" + PAGA + "&f. " + l.dice + " ");
 			if (quedan == 0) {
 				t.append(Texto.de("&a&lYa conoces toda la ciudad. &fTienes &duna tirada gratis &fen la Calvomática."));
 			} else if (Seguimiento.lugar(j) == null) {
@@ -252,7 +252,7 @@ public final class Descubre {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
 			List.of(
-				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno para seguir la flecha hasta él." : "&fEncuentra cada lugar y recibirás &e" + PAGA + " monedas&f. Al completarlos, &duna tirada gratis&f."),
+				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno para seguir la flecha hasta él." : "&fEncuentra cada lugar y recibirás &e¤" + PAGA + "&f. Al completarlos, &duna tirada gratis&f."),
 				Ventanas.barra(van, todos.size(), "&e" + van + " de " + todos.size() + " &flugares descubiertos")
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 2

@@ -572,9 +572,13 @@
  "preguntas": ["dónde está el bazar", "qué vende Gus", "armas especiales", "armas exclusivas", "dónde compro una guitarra", "comprar un instrumento", "cómo consigo la trompeta", "comprar la espada medianoche", "objetos divertidos", "tienda de instrumentos"],
  "respuesta": "Gus Bemol vende armas especiales, instrumentos y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en las cápsulas de la Calvomática."},
 
-{"id": "aspecto", "tema": "poner el aspecto de un arma especial",
- "preguntas": ["cómo pongo el aspecto a mi espada", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "qué hace el arma medianoche"],
- "respuesta": "Sostén un arma tuya del mismo tipo, escribe \"/taller\" en la ciudad y elige el aspecto en «Armas exclusivas»: cuesta 50 monedas. Conserva su daño y sus encantamientos, y añade una habilidad contra las criaturas."},
+{"id": "aspecto", "tema": "las armas especiales",
+ "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. Las espadas, el hacha y la azada son de diamante. Si pierdes una o se rompe, recupérala en \"/taller\", sin encantamientos."},
+
+{"id": "aspectos", "tema": "los aspectos para escudos y armas",
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
+ "respuesta": "Escribe \"/taller aspectos\" en la ciudad y elige un diseño. Cómpralo una vez, sostén el escudo o el arma en la mano y pónselo gratis cuando quieras. Solo cambia cómo se ve."},
 
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
@@ -774,7 +778,7 @@
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Podrás hacerlo cuando lleves {horas} horas de juego."},
+ "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Podrás hacerlo cuando lleves {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],

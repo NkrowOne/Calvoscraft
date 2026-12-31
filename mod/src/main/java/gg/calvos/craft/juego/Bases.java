@@ -423,10 +423,10 @@ public final class Bases {
 		}
 		int precio = precio(id, cual), faltan = precio - Parcelas.cuenta(id).monedas;
 		if (precio > visto) {
-			return "Ahora cuesta " + precio + ".";
+			return "Ahora cuesta ¤" + precio + ".";
 		}
 		if (faltan > 0) {
-			return "Te faltan " + faltan + (faltan == 1 ? " moneda." : " monedas.");
+			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
 		}
 		anotar(id, cual, precio);
 		guardar();

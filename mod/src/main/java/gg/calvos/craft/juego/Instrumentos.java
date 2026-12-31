@@ -117,9 +117,9 @@ public final class Instrumentos {
 		List<ActionButton> l = new ArrayList<>();
 		for (Feria.Objeto o : todos()) {
 			boolean suyo = Feria.tiene(j.getUUID(), o);
-			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e" + Texto.numero(Bazar.precio(o.clave())) + " monedas", 160, "/instrumentos ver " + o.clave()));
+			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e¤" + Texto.numero(Bazar.precio(o.clave())), 160, "/instrumentos ver " + o.clave()));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&fElige un instrumento para escucharlo, probarlo o comprarlo. Tienes &e" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
+		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&fElige un instrumento para escucharlo, probarlo o comprarlo. Tienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
 	}
 
 	private static void ficha(ServerPlayer j, String clave, String aviso) {

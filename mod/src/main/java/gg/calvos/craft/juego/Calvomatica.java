@@ -200,7 +200,7 @@ public final class Calvomatica {
 		if (gratis(j.getUUID(), pide) || c.monedas >= precio) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (precio - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
+		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el mercado."));
 		return false;
 	}
 
@@ -277,7 +277,7 @@ public final class Calvomatica {
 				c.tiradaDe = null;
 				c.monedas += pagado;
 			});
-			j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Has recuperado las &e" + pagado + " monedas&f."));
+			j.sendSystemMessage(Texto.aviso("&fTu última tirada de la Calvomática se interrumpió. Has recuperado las &e¤" + pagado + "&f."));
 			return;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> {
@@ -319,7 +319,7 @@ public final class Calvomatica {
 		boolean varias = t.premios.size() > 1, gratis = !varias && t.premio.fichas() > 0;
 		j.sendSystemMessage(
 			Texto.aviso(varias ? "&fHas obtenido:\n&8· " + String.join("\n&8· ", lineas) + "\n" : "&fHas obtenido " + lineas.getFirst() + "  ")
-				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7" + t.pedido.precio() + " monedas") : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7" + t.pedido.precio() + (t.pedido.equals(UNA) ? " monedas o una tirada gratis" : " monedas")))
+				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7¤" + t.pedido.precio()) : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7¤" + t.pedido.precio() + (t.pedido.equals(UNA) ? " o una tirada gratis" : "")))
 		);
 		if (t.premios.stream().anyMatch(p -> p.tragaperras() > 0)) {
 			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras de la Sala de la Suerte. ").append(Texto.boton("&a[Ver el camino]", "/suerte", "&7Una flecha te guía hasta la sala")));
@@ -341,8 +341,8 @@ public final class Calvomatica {
 				c.aura = p.aura().clave();
 			});
 		} else if (p.arma() != null) {
-			Parcelas.cambiar(id, c -> c.armas.add(p.arma().clave()));
-			j.sendSystemMessage(Texto.aviso("&fPonle el aspecto a tu arma en el taller de Casilda. ").append(Texto.boton("&a[Ver el arma]", "/taller ver " + p.arma().clave(), "&7Cómo se usa y qué hace")));
+			Armas.conseguir(j, p.arma());
+			Mercado.asentar(j);
 		} else if (p.feria() != null) {
 			Feria.conseguir(j, p.feria());
 			Mercado.asentar(j);

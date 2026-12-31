@@ -165,7 +165,7 @@ final class Puestos {
 		}
 		int falta = v.precio - Parcelas.cuenta(j.getUUID()).monedas;
 		if (falta > 0) {
-			return "Te faltan " + falta + " monedas.";
+			return "Te faltan ¤" + falta + ".";
 		}
 		String impide = Traspasos.impide(j.getUUID(), v.precio);
 		if (impide != null) {
@@ -187,13 +187,13 @@ final class Puestos {
 			c.monedas += cobra;
 			c.ventas += otro == null ? cobra : 0;
 		});
-		Buzon.dejar(v.dueno, "mercado", j.getGameProfile().name() + " te ha comprado algo", objeto(v).getHoverName().getString() + " · " + Texto.numero(cobra) + " monedas", "/monedas");
+		Buzon.dejar(v.dueno, "mercado", j.getGameProfile().name() + " te ha comprado algo", objeto(v).getHoverName().getString() + " · ¤" + Texto.numero(cobra), "/monedas");
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+" + cobra + " monedas")));
+			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+¤" + cobra)));
 		}
 		j.getInventory().add(objeto(v).copy());
 		Mercado.asentar(j);
 		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.2F);
-		return "Compra realizada: -" + v.precio + " monedas.";
+		return "Compra realizada: -¤" + v.precio + ".";
 	}
 }

@@ -34,7 +34,7 @@ public final class Comandos {
 	static final int ENVIAR_AL_DIA = 500;
 	/** Lo que se puede recibir de otros en un día: así no compensa juntar en una cuenta las monedas de muchas. */
 	static final int RECIBIR_AL_DIA = 1000;
-	static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(), b);
+	static final SuggestionProvider<CommandSourceStack> NOMBRES = (c, b) -> SharedSuggestionProvider.suggest(Parcelas.nombres(b.getRemaining()), b);
 
 	@FunctionalInterface
 	interface Accion {
@@ -449,7 +449,7 @@ public final class Comandos {
 	}
 
 	static void enviar(ServerPlayer j, CommandContext<CommandSourceStack> c) {
-		UUID id = pedido(j, c);
+		UUID escrito = pedido(j, c), id = escrito == null ? null : Cuentas.titular(escrito);
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
 		if (id == null) {
 			return;
@@ -464,12 +464,12 @@ public final class Comandos {
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
 		if (hoy + n > ENVIAR_AL_DIA) {
-			j.sendSystemMessage(Texto.aviso(hoy >= ENVIAR_AL_DIA ? "&fHoy ya no puedes enviar más monedas." : "&fHoy puedes enviar hasta &e" + (ENVIAR_AL_DIA - hoy) + " monedas más&f."));
+			j.sendSystemMessage(Texto.aviso(hoy >= ENVIAR_AL_DIA ? "&fHoy ya no puedes enviar más monedas." : "&fHoy puedes enviar hasta &e¤" + (ENVIAR_AL_DIA - hoy) + " más&f."));
 			return;
 		}
 		int suyas = RECIBIR_AL_DIA - Parcelas.recibidoHoy(id);
 		if (n > suyas) {
-			j.sendSystemMessage(Texto.aviso("&f" + Parcelas.nombre(id) + (suyas <= 0 ? " ya no puede recibir más monedas hoy." : " puede recibir hasta &e" + suyas + " monedas &fhoy.")));
+			j.sendSystemMessage(Texto.aviso("&f" + Parcelas.nombre(id) + (suyas <= 0 ? " ya no puede recibir más monedas hoy." : " puede recibir hasta &e¤" + suyas + " &fhoy.")));
 			return;
 		}
 		String impide = Traspasos.impide(j.getUUID(), n);
@@ -478,23 +478,23 @@ public final class Comandos {
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n, null)) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas&c."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (n - Parcelas.cuenta(j.getUUID()).monedas) + "&c."));
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), id, n);
 		Traspasos.sale(j.getUUID(), n);
 		Traspasos.entra(id, n);
 		ingresar(id, n, j.getGameProfile().name());
-		j.sendSystemMessage(Texto.aviso("&fHas enviado &e" + n + " monedas &fa " + Parcelas.nombre(id)));
+		j.sendSystemMessage(Texto.aviso("&fHas enviado &e¤" + n + " &fa " + Parcelas.nombre(id)));
 	}
 
 	static void ingresar(UUID id, int n, String quien) {
 		Parcelas.cambiar(id, q -> q.monedas += n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e" + n + " monedas"));
+			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e¤" + n));
 		}
-		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", Texto.numero(n) + " monedas", "/monedas");
+		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", "¤" + Texto.numero(n), "/monedas");
 	}
 
 	/** Cuántas monedas se han creado y gastado esa semana, por motivos: si se crean muchas más de las que se gastan, dejan de valer. */
@@ -510,15 +510,14 @@ public final class Comandos {
 	}
 
 	private static int regalar(CommandContext<CommandSourceStack> c) {
-		UUID id = Parcelas.buscar(StringArgumentType.getString(c, "jugador"));
+		UUID id = Administracion.conMonedas(c.getSource(), StringArgumentType.getString(c, "jugador"));
 		if (id == null) {
-			c.getSource().sendFailure(Texto.de("&cNo se encuentra a ese jugador."));
 			return 0;
 		}
 		int n = IntegerArgumentType.getInteger(c, "cuantas");
 		Parcelas.anotar("Entregadas por administradores", n);
 		ingresar(id, n, "El servidor");
-		c.getSource().sendSuccess(() -> Texto.aviso("&a" + n + " monedas para " + Parcelas.nombre(id)), true);
+		c.getSource().sendSuccess(() -> Texto.aviso("&a¤" + n + " para " + Parcelas.nombre(id)), true);
 		return 1;
 	}
 
@@ -550,7 +549,7 @@ public final class Comandos {
 		if (id == null) {
 			boolean parcela = nombre.matches("\\d+");
 			j.sendSystemMessage(parcela ? Texto.aviso("&cNo existe la parcela " + nombre + ". ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas"))
-				: Texto.aviso("&cNadie con el nombre &e" + nombre + "&c ha entrado en el servidor. Revisa cómo se escribe."));
+				: Texto.aviso("&c" + Parcelas.ausente(nombre)));
 		}
 		return id;
 	}

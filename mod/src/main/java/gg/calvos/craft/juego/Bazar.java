@@ -76,7 +76,7 @@ final class Bazar {
 			return "Ya es tuyo.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), precio, Instrumentos.vende(clave) ? "Instrumentos" : "Bazar")) {
-			return "Te faltan " + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + " monedas.";
+			return "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		entregar(j, clave);
 		return "Compra realizada.";
@@ -84,7 +84,7 @@ final class Bazar {
 
 	static void entregar(ServerPlayer j, String clave) {
 		if (Armas.de(clave) != null) {
-			Parcelas.cambiar(j.getUUID(), c -> c.armas.add(clave));
+			Armas.conseguir(j, Armas.de(clave));
 		} else {
 			Feria.conseguir(j, Feria.de(clave));
 		}
@@ -106,10 +106,10 @@ final class Bazar {
 
 		protected final Accion conMonedas(String clave) {
 			int precio = precio(clave), falta = precio - this.tengo();
-			return new Accion("Comprar por " + Texto.numero(precio) + " monedas", falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
+			return new Accion("Comprar por ¤" + Texto.numero(precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
 				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (this.confirmado("comprar " + clave, Texto.numero(precio) + " monedas")) {
+					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+				} else if (this.confirmado("comprar " + clave, "¤" + Texto.numero(precio))) {
 					this.contestar(comprar(j, clave));
 				}
 			});
@@ -130,21 +130,19 @@ final class Bazar {
 			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> MenuCalvomatica.abrir(q, cual)));
 		}
 
-		private static String una(Armas.Tipo t) {
-			return (t.nombre.endsWith("a") ? "una " : "un ") + t.nombre.toLowerCase();
-		}
-
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
 				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
 			}
-			var mano = this.jugador.getMainHandItem();
-			if (clave.equals(Armas.puesto(mano))) {
-				return List.of(new Accion("Quitar el aspecto de mi arma", Tono.AZUL, j -> this.contestar(Taller.quitarAspecto(j))));
-			}
-			return a.tipo().es.test(mano) ? List.of(new Accion("Ponérselo a mi arma por " + Taller.ASPECTO + " monedas", Tono.ORO, j -> this.contestar(Taller.ponerAspecto(j, a))))
-				: List.of(new Accion("Empuña " + una(a.tipo()) + " para ponérselo", Tono.GRIS, j -> this.contestar("Vuelve con " + una(a.tipo()) + " en la mano.")));
+			boolean la = Armas.laTiene(this.jugador, a);
+			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar por ¤" + Taller.recuperarla(a), la ? Tono.GRIS : Tono.ORO, j -> {
+				if (la) {
+					this.contestar("Está en tu inventario o en tu baúl.");
+				} else if (this.confirmado("recuperar " + clave, "¤" + Taller.recuperarla(a))) {
+					this.contestar(Taller.recuperar(j, a));
+				}
+			}));
 		}
 
 		protected final List<Accion> delObjeto(Feria.Objeto o) {
@@ -201,7 +199,7 @@ final class Bazar {
 			if (this.pestana > 0) {
 				return Feria.TODOS.stream().filter(o -> o.clase() == CLASES.get(this.pestana)).map(o -> this.de(o, false)).toList();
 			}
-			return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.rareza().nivel + " · " + a.tipo().nombre, color(a.rareza().color), a.que(), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
+			return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
 		}
 
 		@Override

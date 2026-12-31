@@ -796,6 +796,33 @@
    "chars": [
     "\ue4a3\ue4a4\ue4a5\ue4a6\ue4a7\ue4a8\ue4a9\ue4aa\ue4ab\ue4ac\ue4ad\ue4ae\ue4af\ue4b0"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_curso0.png",
+   "height": 8,
+   "ascent": -48,
+   "chars": [
+    "\ue4b1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_curso1.png",
+   "height": 8,
+   "ascent": -83,
+   "chars": [
+    "\ue4b2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_curso2.png",
+   "height": 8,
+   "ascent": -94,
+   "chars": [
+    "\ue4b3"
+   ]
   }
  ]
 }

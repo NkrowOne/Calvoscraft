@@ -100,7 +100,7 @@ final class MenuSeBusca extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra("Pagar " + n, n, "¿Pagar " + n + " monedas?", () -> {
+		return this.compra("Pagar " + n, n, "¿Pagar ¤" + n + "?", () -> {
 			boolean bien = SeBusca.ofrecer(this.jugador, this.quien, n);
 			this.sonar(bien);
 			this.ir(Pantalla.CARTELES, null);
@@ -126,7 +126,7 @@ final class MenuSeBusca extends Compras {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&lSe busca &8· &0" + Texto.numero(this.saldo()) + " monedas");
+			return Texto.de("&0&lSe busca &8· &0¤" + Texto.numero(this.saldo()));
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "busca", "Se busca", frase);
 		if (this.hojas() > 1) {
@@ -178,7 +178,7 @@ final class MenuSeBusca extends Compras {
 
 	private ItemStack buscado(UUID id) {
 		int paga = SeBusca.cobra(SeBusca.pagado(id));
-		return this.cabeza(id, "&e" + Parcelas.nombre(id), paga == 0 ? "&7Nadie paga todavía por su derrota" : "&fRecompensa: &e" + paga + " monedas", "&7Gánale un combate fuera de la ciudad");
+		return this.cabeza(id, "&e" + Parcelas.nombre(id), paga == 0 ? "&7Nadie paga todavía por su derrota" : "&fRecompensa: &e¤" + paga, "&7Gánale un combate fuera de la ciudad");
 	}
 
 	/** Un cartel entero es un botón, y dentro va la cabeza, en grande. */
@@ -225,7 +225,7 @@ final class MenuSeBusca extends Compras {
 					boolean este = n == this.importe;
 					this.boton(
 						this.dibujado ? 21 + 9 * i : 29 + 2 * i, this.dibujado ? 6 : 1, 1,
-						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar " + n + " monedas", "&7Quien gane cobra &e" + SeBusca.cobra(n)),
+						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar ¤" + n, "&7Quien gane cobra &e¤" + SeBusca.cobra(n)),
 						q -> {
 							this.importe = n;
 							this.seguro = false;

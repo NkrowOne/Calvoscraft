@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.juego.Texto;
 import gg.calvos.craft.red.RotuloPayload;
 import java.util.ArrayList;
@@ -74,12 +75,7 @@ public final class Rotulos {
 
 	private static List<Tramo> tramos(Component texto) {
 		List<Tramo> l = new ArrayList<>();
-		texto.visit((estilo, s) -> {
-			if (!s.isEmpty()) {
-				l.add(new Tramo(s, estilo.getColor() == null ? BLANCO : viva(estilo.getColor().getValue()), estilo.getFont().equals(RUMBO) ? Component.literal(s).withStyle(estilo) : null));
-			}
-			return Optional.empty();
-		}, Style.EMPTY);
+		Precio.recorrer(texto, (estilo, s) -> l.add(new Tramo(s, estilo.getColor() == null ? BLANCO : viva(estilo.getColor().getValue()), estilo.getFont().equals(RUMBO) ? Component.literal(s).withStyle(estilo) : null)));
 		return l;
 	}
 
