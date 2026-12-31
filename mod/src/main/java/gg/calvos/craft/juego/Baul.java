@@ -188,6 +188,15 @@ public final class Baul extends SimpleContainer {
 		if (!Obra.activa(j)) {
 			return false;
 		}
+		if (Formularios.usa(j)) {
+			// En el chat de Bedrock no hay botones.
+			Formularios.lista(j, Texto.de("Tu baúl"), "§fTu baúl solo está disponible en modo supervivencia. Al salir del modo creativo recuperas tu inventario.\n", List.of(
+				new Formularios.Boton("§fSalir y abrirlo", Formularios.imagen("purple_shulker_box"), () -> Acceso.pulsar(j, Ventanas.BAUL, null)), new Formularios.Boton("Cerrar", null, () -> {
+				})
+			), () -> true, () -> {
+			});
+			return true;
+		}
 		j.sendSystemMessage(
 			Texto.aviso("&fTu baúl solo está disponible en modo supervivencia. Sal antes del modo creativo con &e/creativo&f. ").append(Texto.propio("&a[Salir y abrirlo]", Ventanas.BAUL, "&7Recupera tu inventario y abre tu baúl"))
 		);

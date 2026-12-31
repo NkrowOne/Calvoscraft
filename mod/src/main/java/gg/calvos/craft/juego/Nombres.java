@@ -128,7 +128,7 @@ public final class Nombres {
 		})));
 		d.register(
 			literal("recetas").executes(c -> Comandos.con(c, (j, x) -> Recetas.abrir(j)))
-				.then(literal("todas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? hacer(c, "polydex") : Comandos.con(c, (j, x) -> Recetas.todas(j))))
+				.then(literal("todas").executes(c -> Comandos.con(c, (j, x) -> Recetas.todas(j))))
 				.then(literal("tema").then(argument("cual", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Recetas.tema(j, StringArgumentType.getString(x, "cual"))))))
 				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> Comandos.con(c, (j, x) -> Recetas.escrito(j, StringArgumentType.getString(x, "objeto")))))
 		);

@@ -645,6 +645,11 @@ final class MenuMisiones {
 				return;
 			}
 			boolean suya = v.equals(activa);
+			if (this.tactil && ir.accion == null) {
+				// Un botón que no hace nada cerraría el formulario: se lee arriba.
+				this.poner(49, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta)));
+				return;
+			}
 			this.boton(45, 9, 1, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v) + (suya ? EN_CURSO : ""), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta), ir.accion == null ? "" : "&7Haz clic: " + ir.texto.substring(0, 1).toLowerCase() + ir.texto.substring(1)), accion);
 		}
 	}
