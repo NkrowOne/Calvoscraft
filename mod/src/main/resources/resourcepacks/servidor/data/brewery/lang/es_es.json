@@ -71,7 +71,7 @@
  "polydex.brewery.building_barrel.stair": "Escaleras",
  "polydex.brewery.building_barrel.planks": "Tablones",
  "polydex.brewery.cooking_cauldron": "En el caldero",
- "polydex.brewery.cooking_cauldron.text": "Llena de agua un caldero con fuego debajo y echa los ingredientes. Remueve con una pala para empezar. Al terminar, llena un frasco. Algunas mezclas aún hay que envejecerlas o destilarlas.",
+ "polydex.brewery.cooking_cauldron.text": "Llena de agua un caldero con fuego debajo y añade los ingredientes. Remueve con una pala para empezar. Al terminar, llena un frasco. Algunas mezclas aún hay que envejecerlas o destilarlas.",
  "polydex.brewery.aging_with_barrel": "En el barril",
  "polydex.brewery.aging_with_barrel.text": "Guarda la mezcla en el barril que indique la receta y espera. Sácala a tiempo: si envejece demasiado, pierde calidad. En la página siguiente verás cómo construirlo.",
  "polydex.brewery.distillation": "Destilación",

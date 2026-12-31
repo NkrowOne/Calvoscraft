@@ -40,7 +40,7 @@ public enum Monumento implements StringRepresentable {
 	GOLEM("golem", "gólem", false, "en el Barrio Sur", Items.POPPY, "mossy_cobblestone", new Capricho("guardian", "Guardián", 0, 0x7FD6FF),
 		new Pieza("Flores", "Corona de flores del gólem", "flores", "la corona de flores", "Una corona de amapolas, margaritas y acianos. Es decorativa: no protege.", Items.POPPY),
 		new Pieza("Casco", "Casco del gólem", "casco", "el casco", "La cabeza del gólem, con musgo y su larga nariz. Es decorativo: no protege.", Items.IRON_HELMET),
-		new Pieza("Nube", "Nube de oro del gólem", "nube", "", "La gata Nube, de oro, para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET));
+		new Pieza("Nube", "Nube de oro del gólem", "nube", "", "El gato Nube, de oro, para los cinco que más aporten a la obra.", Items.GOLDEN_HELMET));
 
 	public static final int FASES = 5;
 	/** Lo que se pide por cada jugador que ha venido esta semana, y cuántos se cuentan como mínimo. */

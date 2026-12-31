@@ -280,8 +280,8 @@ public final class IvyChat {
 		List<SaberIvy.Hallazgo> l = saber().buscar(texto, 2);
 		if (l.isEmpty()) {
 			return elegir(List.of(
-				"No tengo una respuesta para eso, " + nombre + ". Prueba a decírmelo con otras palabras, o pregunta en discord.gg/Calvos.",
-				"Eso no lo sé, " + nombre + ". Puedo ayudarte con comandos, parcelas, viajes, monedas, controles y ajustes del juego."
+				"No tengo una respuesta para esa pregunta, " + nombre + ". Prueba a decírmelo con otras palabras, o pregunta en discord.gg/Calvos.",
+				"No conozco la respuesta, " + nombre + ". Puedo ayudarte con comandos, parcelas, viajes, monedas, controles y ajustes del juego."
 			));
 		}
 		SaberIvy.Tema t = l.getFirst().tema();

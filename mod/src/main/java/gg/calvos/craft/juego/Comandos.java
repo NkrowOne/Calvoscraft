@@ -610,7 +610,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
+		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Estamos retirando su contenido."));
 	}
 
 	/** Cómo va la ampliación de la ciudad y, si está parada, qué hay en su sitio. */
@@ -641,7 +641,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Se está vaciando."), true);
+		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Estamos retirando su contenido."), true);
 		return 1;
 	}
 }

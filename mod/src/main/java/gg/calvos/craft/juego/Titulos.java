@@ -63,12 +63,12 @@ final class Titulos {
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
 			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
-			case "Clasificación", MenuJuegos.CLASIFICACION -> "clasificacion";
+			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
-			case "Poner a la venta", "Cambiar el precio" -> "venta";
+			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
 			case "Skin" -> "skin";

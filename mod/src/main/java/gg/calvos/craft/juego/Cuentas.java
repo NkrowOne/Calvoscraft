@@ -131,7 +131,7 @@ public final class Cuentas {
 			return;
 		}
 		if (!Bedrock.es(j)) {
-			j.sendSystemMessage(Texto.aviso("&cEl código se escribe en Bedrock. Entra en el servidor desde allí y escribe &e/vincular " + escrito));
+			j.sendSystemMessage(Texto.aviso("&cUsa el código en Bedrock. Entra en el servidor desde allí y escribe &e/vincular " + escrito));
 			return;
 		}
 		long ahora = System.currentTimeMillis();
@@ -152,8 +152,8 @@ public final class Cuentas {
 			Ventanas.abrir(
 				j, "&l¿Unir con " + c.nombre + "?", true, DialogAction.CLOSE,
 				List.of(Ventanas.texto(
-					"&fAl entrar desde Bedrock usarás la partida de &b" + c.nombre + "&f: su inventario, sus monedas y sus parcelas.\n\n&eLo que tienes en " + suyo
-						+ " no se suma. &fQuedará guardado, pero no podrás usarlo mientras las cuentas estén unidas. Si quieres conservar algo, dáselo antes a " + c.nombre + "."
+					"&fAl entrar desde Bedrock usarás la partida de &b" + c.nombre + "&f: su inventario, sus monedas y sus parcelas.\n\n&eEl contenido de " + suyo
+						+ " no se añade. &fQuedará guardado, pero no podrás usarlo mientras las cuentas estén unidas. Si quieres conservar algún objeto, entrégaselo antes a " + c.nombre + "."
 				)), List.of(),
 				List.of(
 					Ventanas.principal(Ventanas.boton("&a&lUnir las cuentas", null, 220, Ventanas.orden("/vincular " + escrito + " confirmar"))), Ventanas.boton("Ahora no", null, 220, null)
@@ -187,7 +187,7 @@ public final class Cuentas {
 		}
 		Ventanas.abrir(
 			j, "&l¿Seguro que quieres separar las cuentas?", true, DialogAction.CLOSE,
-			List.of(Ventanas.texto("&fTu partida se queda en &b" + j.getGameProfile().name() + "&f, en Java.\n\nAl entrar desde Bedrock volverás a ser &b" + Parcelas.nombre(bedrock) + "&f, con lo que tenías antes de unirlas.")), List.of(),
+			List.of(Ventanas.texto("&fTu partida permanece en &b" + j.getGameProfile().name() + "&f, en Java.\n\nAl entrar desde Bedrock volverás a ser &b" + Parcelas.nombre(bedrock) + "&f, con el contenido anterior a la unión.")), List.of(),
 			List.of(Ventanas.boton("&fNo, mantenerlas unidas", null, 220, null), Ventanas.boton("&cSí, separarlas", null, 220, Ventanas.orden("/vincular separar confirmar"))), null, 1
 		);
 	}

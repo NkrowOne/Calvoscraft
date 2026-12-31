@@ -240,7 +240,7 @@ public final class Perfil {
 		if (!lineas.isEmpty()) {
 			cuerpo.add(Ventanas.texto(lineas));
 		} else if (p == Pestana.AVISOS) {
-			cuerpo.add(Ventanas.texto("&fNo tienes avisos. Aquí verás lo que ocurra mientras no estés."));
+			cuerpo.add(Ventanas.texto("&fNo tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."));
 		}
 		if (p == Pestana.AVISOS) {
 			Buzon.vistos(j.getUUID());
@@ -275,7 +275,7 @@ public final class Perfil {
 		boolean regalo = Economia.pendiente(id), cobrado = Encargos.cobrado(id);
 		if (regalo) {
 			int dia = Economia.diaDeRacha(id);
-			Opcion o = opcion(Forma.FILA, "regalo", "chest", "Tu regalo de hoy", dia == 1 ? "Ivy te lo da en la plaza" : "Con este, " + dia + " días seguidos", "/perfil ivy").pulsa("Ir con Ivy");
+			Opcion o = opcion(Forma.FILA, "regalo", "chest", "Tu regalo de hoy", dia == 1 ? "Recógelo con Ivy en la plaza" : "Con este, " + dia + " días seguidos", "/perfil ivy").pulsa("Ir con Ivy");
 			o.destaca = true;
 			l.add(o);
 		}
@@ -314,10 +314,10 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "parcela", "grass_block", "Mi parcela", "Viaja a tu parcela", "/parcela").enCiudad(j),
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", "Viaja al lugar que guardaste", "/casa"),
 			opcion(Forma.AZULEJO, "poste", "bell", "Ir a la plaza", "El centro de la ciudad", "/ciudad"),
-			opcion(Forma.AZULEJO, "salvaje", "spyglass", "Mundo salvaje", "Un lugar al azar. Hay combates entre jugadores", "/salvaje"),
+			opcion(Forma.AZULEJO, "salvaje", "spyglass", "Mundo salvaje", "Un lugar aleatorio. Hay combates entre jugadores", "/salvaje"),
 			opcion(Forma.AZULEJO, "ivy", "writable_book", "Pregunta a Ivy", "Resuelve cualquier duda", "/ivy")
 		)) {
-			l.add(o.en("A mano"));
+			l.add(o.en("Accesos rápidos"));
 		}
 		return l;
 	}
@@ -364,10 +364,10 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Guardar casa", "Podrás volver aquí", "/casa guardar"),
 			opcion(Forma.AZULEJO, "base", "shield", "Mi base", Bases.tiene(j.getUUID()) ? "Centinela y torretas" : "Protege tu casa", "/base")
 		)) {
-			l.add(o.en("Mis cosas"));
+			l.add(o.en("Mis objetos"));
 		}
 		if (hay("paquetes")) {
-			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", "Envía y recoge objetos", "/paquetes").en("Mis cosas"));
+			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", "Envía y recoge objetos", "/paquetes").en("Mis objetos"));
 		}
 		return l;
 	}

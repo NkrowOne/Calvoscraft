@@ -122,6 +122,7 @@
     "ProjectileMixin",
     "RaidsMixin",
     "RandomStateMixin",
+    "RecetasTituloMixin",
     "RecogerMixin",
     "ScoreboardMixin",
     "SculkSpreaderMixin",
