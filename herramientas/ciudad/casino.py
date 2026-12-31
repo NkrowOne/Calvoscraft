@@ -38,7 +38,7 @@ for x in range(-43, 43):
             if b == AZUL:
                 L.pon(x, y, z, GRANA)
             elif b.startswith("blue_glazed"):
-                L.pon(x, y, z, b.replace("blue_glazed", "red_glazed"))
+                L.pon(x, y, z, GRANA)  # ahí van las pantallas de los ganadores
             elif b.startswith("light_blue_stained_glass") and abs(x + 0.5) > 14:
                 L.pon(x, y, z, "air")
 
@@ -52,14 +52,15 @@ def suelo_sala(u, z):
     """Alfombra granate con rombos en el centro, filete dorado y tarima oscura junto a los muros."""
     d = min(u - 15, 39 - u, z - 389, 410 - z)
     if 397 <= z <= 402:
-        return "yellow_terracotta" if z in (397, 402) else GRANA
+        rombo = abs((u - 15) % 6 - 2.5) + abs(z - 399.5)
+        return "yellow_terracotta" if z in (397, 402) or rombo == 1 else "red_wool" if rombo in (2, 3) and 398 <= z <= 401 else GRANA
     if d == 0:
         return NEGRO_
     if 392 <= z <= 395 or 404 <= z <= 407:
         return "polished_blackstone" if (u + z) % 2 else "polished_deepslate"
     if z in (396, 403):
         return NEGRO_
-    return "dark_oak_planks" if (u // 3 + z) % 2 else "spruce_planks"
+    return "dark_oak_planks" if u % 4 == 0 or z in (389, 410) else "spruce_planks"
 
 
 for sg in (1, -1):
@@ -113,22 +114,22 @@ for sg in (1, -1):
         if z in (394, 395, 404, 405) and not hay(X_(40), P + 3, z):
             L.pon(X_(40), P + 3, z, VIGA("z"))
     # Pilares de madera con basa y capitel dorados, en las dos filas que separan la sala de las galerías.
-    for u in PILARES:
-        for z in (393, 394, 405, 406):
-            for y in range(P + 1, P + 9):
-                L.pon(X_(u), y, z, ORO if y in (P + 1, P + 7) else VIGA("y"))
-        for z in (392, 395, 404, 407):
-            L.pon(X_(u), P + 1, z, TABLA)
-            L.pon(X_(u), P + 2, z, "azalea_leaves[persistent=true]" if z in (392, 407) else "flowering_azalea_leaves[persistent=true]")
-    # Lámparas de brazos.
+    for u, tramo in [(u, range(392, 396)) for u in PILARES] + [(u, range(404, 408)) for u in ((25, 34) if sg > 0 else PILARES)]:
+        for z in tramo:
+            if z in (394, 405):
+                for y in range(P + 1, P + 9):
+                    L.pon(X_(u), y, z, ORO if y in (P + 1, P + 7) else VIGA("y"))
+            else:
+                L.pon(X_(u), P + 1, z, TABLA)
+                L.pon(X_(u), P + 2, z, ("flowering_azalea_leaves" if z % 2 else "azalea_leaves") + HOJA)
+    # Lámparas: un plafón dorado con cuatro faroles, pegado al techo para que no tape la sala.
     for u in (18, 24, 30, 36):
         for i in (0, 1):
             for k in (0, 1):
-                L.pon(X_(u + i), P + 8, 399 + k, "iron_chain[axis=y]") if i == k else None
-                L.pon(X_(u + i), P + 7, 399 + k, ORO)
-        for i, k in ((-1, 0), (-1, 1), (2, 0), (2, 1), (0, -1), (1, -1), (0, 2), (1, 2)):
-            L.pon(X_(u + i), P + 7, 399 + k, "dark_oak_slab[type=top]")
-            L.pon(X_(u + i), P + 6, 399 + k, "lantern[hanging=true]")
+                L.pon(X_(u + i), P + 8, 399 + k, ORO)
+        for i, k in ((-1, 0), (2, 1), (1, -1), (0, 2)):
+            L.pon(X_(u + i), P + 8, 399 + k, VIGA("x" if i in (-1, 2) else "z"))
+            L.pon(X_(u + i), P + 7, 399 + k, "lantern[hanging=true]")
 
 
 def panel(sg, u0, u1, z, alto_=5):
@@ -205,6 +206,13 @@ for z in (405, 406):
 for u in (30, 33, 36):
     L.pon(u, P + 7, 406, "iron_chain[axis=y]")
     L.pon(u, P + 6, 406, "lantern[hanging=true]")
+
+for u in (17, 21, 25, 29, 33, 37):  # luz pareja, sin rincones oscuros
+    for z in (390, 398, 401, 409):
+        for x in (u, -1 - u):
+            L.si_libre(x, P + 5, z, "light[level=14]")
+for u in (30, 34, 38):
+    L.si_libre(u, P + 4, 407, "light[level=14]")
 
 # --- La rotonda ----------------------------------------------------------------------------------------------------------------------------------
 for x in range(-15, 15):
@@ -311,6 +319,11 @@ for z in (396, 403):  # columnas entre el pasillo y el balcón
 for z in (397, 402):
     for y in range(PA + 1, PA + 4):
         par(14, y, z, VIGA("y"))
+for z in (387, 388):  # el dintel y la luz de cada escalera
+    par(5, P + 4, z, ORO)
+par(6, P + 5, 388, "light[level=14]")
+par(10, P + 9, 388, "light[level=14]")
+par(13, P + 13, 390, "light[level=14]")
 for u, y, z in ((9, P + 8, 387), (12, P + 11, 388), (12, PA + 4, 391), (13, PA + 4, 394), (13, PA + 4, 405)):
     par(u, y, z, "lantern[hanging=true]")
 for z in (393, 400, 406):
@@ -352,6 +365,8 @@ for z in (*range(362, 386), *range(414, 418)):
 PALOS = {"corazon": ("##...##", "###.###", "#######", "#######", ".#####.", "..###..", "...#..."), "diamante": ("...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#..."),
          "pica": ("...#...", "..###..", ".#####.", "#######", "#######", "##.#.##", "..###.."), "trebol": ("..###..", "..###..", "##.#.##", "#######", "##.#.##", "...#...", "..###..")}
 HOJA_PALO = {"corazon": "red_poplar_leaves", "diamante": "red_poplar_leaves", "pica": "dark_oak_leaves", "trebol": "dark_oak_leaves"}
+# Los mismos palos, más pequeños, para los setos que se ven de frente: solo los rojos, que un trébol de hoja verde parece un árbol.
+FRENTE = {"corazon": (".#.#.", "#####", "#####", ".###.", "..#.."), "diamante": ("..#..", ".###.", "#####", ".###.", "..#..")}
 for u in (13, 22, 31, 40):  # la terraza se planta de nuevo: fuera palmeras y cipreses que tapaban la fachada
     for x in (u, -1 - u):
         for i in range(-5, 6):
@@ -359,22 +374,26 @@ for u in (13, 22, 31, 40):  # la terraza se planta de nuevo: fuera palmeras y ci
                 for y in range(P + 1, P + 14):
                     if 375 <= 379 + k <= 384 and L.ver(x + i, y, 379 + k).split("[")[0].endswith(("_leaves", "_log", "tulip", "azalea")):
                         L.pon(x + i, y, 379 + k, "air")
-for x0, palo in ((-32, "trebol"), (-20, "corazon"), (19, "pica"), (31, "diamante")):
+                if abs(i) < 2 and abs(k) < 2:
+                    L.pon(x + i, P, 379 + k, LOSA["medio" if x % 4 == 0 or (379 + k) % 4 == 0 else "claro"])
+                    camina[idx(x + i, 379 + k)] = True
+for u, palo in ((22, "corazon"), (34, "diamante")):  # delante de los machones, para no tapar las ventanas
     for i in range(-5, 6):
         for k in (-1, 0, 1):
-            x, z = x0 + i, 380 + k
             canto = abs(i) == 5 or k
-            L.pon(x, P, z, "grass_block")
-            L.pon(x, P + 1, z, "smooth_quartz" if canto else "grass_block")
-            camina[idx(x, z)] = False
-            if k == 0 and abs(i) < 5:
-                L.pon(x, P + 2, z, "azalea_leaves" + HOJA)
-            elif k and abs(i) < 5 and i % 2 == 0:
-                L.pon(x, P + 2, z, "potted_red_tulip" if HOJA_PALO[palo][0] == "r" else "potted_white_tulip")
-    for j, fila in enumerate(reversed(PALOS[palo])):
-        for i, c in enumerate(fila):
-            if c == "#":
-                L.pon(x0 - 3 + i, P + 3 + j, 380, HOJA_PALO[palo] + HOJA)
+            for x in (u + i, -1 - u - i):
+                L.pon(x, P, 379 + k, "smooth_quartz" if canto else "grass_block")
+                L.pon(x, P + 1, 379 + k, "smooth_quartz_slab[type=bottom]" if canto else "grass_block")
+                camina[idx(x, 379 + k)] = False
+                if not canto:
+                    L.pon(x, P + 2, 379, "azalea_leaves" + HOJA if abs(i) < 3 else "red_tulip" if i % 2 else "white_tulip")
+    for j, fila in enumerate(reversed(FRENTE[palo])):
+        for i, q in enumerate(fila):
+            if q == "#":
+                for x in (u - 2 + i, -1 - u + 2 - i):
+                    L.pon(x, P + 3 + j, 379, "red_poplar_leaves" + HOJA)
+for x in (41, -42):
+    cipres(x, 379, 9)
 
 # --- Jardín del oeste: los cuatro palos, dibujados con setos para verlos desde la terraza ---------------------------------------------------------------
 for x0, z0, palo in ((-56, 386, "corazon"), (-56, 403, "pica"), (-72, 386, "trebol"), (-72, 403, "diamante")):
@@ -429,8 +448,9 @@ for z in (CALLE0 - 1, CALLE0 + 12):  # el arco de la meta
     for y in range(P + 1, P + 7):
         L.pon(META_X, y, z, "quartz_pillar[axis=y]")
 for z in range(CALLE0 - 1, CALLE0 + 13):
-    for y in range(P + 7, P + 11):
-        L.pon(META_X, y, z, ORO if y in (P + 7, P + 10) or z in (CALLE0 - 1, CALLE0 + 12) else GRANA)
+    for y in range(P + 7, P + 10):
+        L.pon(META_X, y, z, "smooth_quartz" if z in (CALLE0 - 1, CALLE0 + 12) else GRANA)
+    L.pon(META_X, P + 10, z, "smooth_quartz_slab[type=bottom]" if CALLE0 - 1 < z < CALLE0 + 12 else ORO)
 TINTE_CALLE = ("red", "blue", "yellow", "lime", "orange", "purple")
 for k in range(13):  # los cajones de salida: el dorsal de cada calle va en su color
     z = CALLE0 - 1 + k
@@ -463,3 +483,26 @@ for x in range(46, 77, 6):
 for x in (55, 61, 67):
     L.pon(x, P + 7, 410, "light[level=14]")
 casino["pista"] = {"y": P + 1, "salida": SALIDA_X, "meta": META_X, "z": CALLE0 + 1, "entre": 2, "calles": 6, "giro": 90}
+
+# --- Los adornos: esculturas quietas (AdornosCasino.java). x, y, z, a ras de su base y en el centro; `escala`, 48 puntos del modelo son tres bloques por la escala ------------
+adornos = casino["adornos"] = []
+
+
+def adorno(modelo, x, y, z, giro, escala, lejos=1.5):
+    adornos.append({"modelo": modelo, "x": x, "y": round(y, 3), "z": round(z, 3), "giro": giro, "escala": escala, "lejos": lejos})
+
+
+casino["pantallas"] = []
+for z, frente, giro in ((386, -1, 180), (414, 1, 0)):  # las dos entradas: a la izquierda de quien llega, los mejores premios; a la derecha, los últimos
+    adorno("letrero", 0, P + 16.5 - 1.5 * 4.4, z + frente * 1.02, giro, 4.4, 4)
+    for x, cual in ((-10 * frente, "mejores"), (10 * frente, "ultimos")):
+        adorno(f"pantalla_{cual}", x, P + 1.6, z + frente * 0.52, giro, 3.15, 2.5)
+        casino["pantallas"].append({"cual": cual, "x": x, "y": round(P + 1.6, 3), "z": round(z + frente * 0.52, 3), "giro": giro, "escala": 3.15})
+for x in (-17, 17):
+    adorno("dados", x, P + 1, 385.4, 180 + (18 if x < 0 else -18), 1.1, 1.5)
+for x, giro in ((-4.6, 90), (4.6, -90)):
+    adorno("cordon", x, P + 1, 382.5, giro, 1.45, 1)
+for sg, cual in ((-1, "maquinas"), (1, "mesas")):  # en el canto de cada balcón, mirando al centro
+    adorno(cual, sg * 7.86, P + 9.9, 400, 90 if sg > 0 else -90, 1.5, 1)
+for sg in (-1, 1):
+    adorno("terrazas", sg * 4.94, P + 4.15, 388, 90 if sg > 0 else -90, 0.72, 0.8)

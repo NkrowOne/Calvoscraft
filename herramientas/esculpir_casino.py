@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Los adornos del Casino: las pantallas de los ganadores, los rótulos, los dados de la entrada y los cordones (ver AdornosCasino.java). Dónde van, en ciudad/casino.py.
+
+  python3 esculpir_casino.py [carpeta para las fotos de prueba]
+
+Miran hacia z negativa, como las de esculpir_suerte.py, de donde salen los materiales. 16 puntos por la escala son un bloque.
+Son piezas quietas: se dibujan una vez y se guardan en la gráfica. Aun así, pocas caras: menos de 700 cada una.
+"""
+import math
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from escultor import Escultura, giro
+from esculpir_suerte import APAGADA, ENCENDIDA, ORO, con_bombillas, fuente, guardar, lamina, texto
+
+EJE = (0, 24, 0)
+GRANATE = dict(c=(126, 24, 34), brillo=0.35, fino=20)
+NOGAL = dict(c=(74, 44, 28), brillo=0.2, veta=True)
+NOCHE = (30, 12, 18)
+CLARO, MEDIO, BORDE = (255, 240, 176), (240, 178, 62), (74, 32, 8)
+
+
+def vista(e, lejos=(30, 90, 200), alto=(10, 30, 80), angulos=(-85, -60, -30, 0, 30, 60, 85)):
+    """Quita lo que no se ve de frente ni de lado."""
+    e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in lejos for h in alto for a in np.radians(angulos)])
+
+
+def dorado(t, w, h, alto, filo, px=3, claro=CLARO, medio=MEDIO, borde=BORDE):
+    """Letras en degradado dorado con su contorno. Devuelve el dibujo a la medida pedida."""
+    m = Image.new("L", (w * px, h * px))
+    y = np.linspace(0, 1, h * px)[:, None, None]
+    grad = (np.array(claro) * (1 - y) + np.array(medio) * y) * np.ones((1, w * px, 1))
+    a = alto
+    d = ImageDraw.Draw(m)
+    while d.textlength(t, font=fuente(a * px)) + 2 * filo * px > w * px * 0.97:
+        a *= 0.96
+    d.text((w * px / 2, h * px / 2), t, fill=255, font=fuente(a * px), anchor="mm")
+    capa = Image.fromarray(grad.astype(np.uint8)).convert("RGBA")
+    capa.putalpha(m)
+    im = Image.new("RGBA", m.size)
+    texto(ImageDraw.Draw(im), (w * px / 2, h * px / 2), t, a * px, borde, filo * px, borde)
+    im.alpha_composite(capa)
+    return im.resize((w, h), Image.Resampling.LANCZOS)
+
+
+def recorte(im):
+    a = im.getchannel("A").point(lambda v: 255 if v > 110 else 0)
+    im.putalpha(a)
+    return im
+
+
+def canto(im, k=0.42):
+    """La misma silueta en oscuro: varias juntas, detrás, hacen el grosor."""
+    q = np.array(im).astype(float)
+    q[..., :3] *= k
+    return Image.fromarray(q.astype(np.uint8))
+
+
+def rotulo(ruta, t, w, h, alto, filo, grueso=2.4, capas=4, fotos=None):
+    """Letras sueltas con grosor: pocas láminas recortadas. w y h, en píxeles; siempre mide 48 puntos de ancho."""
+    im = recorte(dorado(t, w, h, alto, filo))
+    x, y = 24, 24 * h / w
+    l = [lamina(-grueso, -x, 24 - y, x, 24 + y, "t", EJE)]
+    for i in range(1, capas + 1):
+        q = lamina(-grueso + grueso * i / capas, -x, 24 - y, x, 24 + y, "c", EJE)
+        q["light_emission"] = 0
+        l.append(q)
+    guardar(ruta, l, {"t": im, "c": canto(im)})
+    if fotos:
+        im.save(f"{fotos}/{ruta.split('/')[1]}.png")
+
+
+def placa(ruta, t, w, h, alto, filo, fotos=None):
+    """Rótulo de sala: letras doradas sobre una tabla granate con marco."""
+    H = 48 * h / w
+    e = Escultura(((-24, 0, -4), (24, math.ceil(H) + 2, 3)), 0.5)
+    c = lambda m, z, k: e.bloque((0, H / 2, z), (24 - m, H / 2 - m, k), 1.2)
+    e.pon(c(0, 0.5, 1.5), "oro")
+    e.quita(e.bloque((0, H / 2, -1.6), (22, H / 2 - 2, 1), 0.4))
+    e.pon(c(1.8, 0.6, 1.4), "granate")
+    e.tallar(dict(oro=ORO, granate=GRANATE))
+    vista(e)
+    l, im = e.elementos((0, H / 2, 0))
+    l.append(lamina(-0.95, -21.6, 2, 21.6, H - 2, "r", (0, H / 2, 0)))
+    guardar(ruta, l, {"t": im, "r": dorado(t, w, h, alto, filo)})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/{ruta.split('/')[1]}.png")
+
+
+#: Medidas de la pantalla, en puntos: el marco, la cabecera y las filas. Las usa también PantallaCasino.java.
+ANCHO, ALTO, FILAS, ARRIBA, FILA = 28, 48, 5, 37.4, 6.9
+
+
+def pantalla(cual, titulo, fotos=None):
+    """Marco de nogal y oro con bombillas y una cabecera granate. Los nombres y los premios los escribe el juego."""
+    e = Escultura(((-15, 0, -5), (15, 49, 3)), 0.5)
+    b = lambda x0, y0, z0, x1, y1, z1, k=0.4: e.bloque(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), k)
+    m = ANCHO / 2
+    e.pon(b(-m, 0, -1.6, m, ALTO, 2.6, 0.8), "nogal")
+    e.pon(np.maximum(b(-m, 0, -2.6, m, ALTO, 0, 0.8), -b(-m + 2, 2, -9, m - 2, ALTO - 2, 9, 0.4)), "oro")
+    e.pon(b(-m + 1.6, 38.6, -2.4, m - 1.6, ALTO - 1.6, 0), "granate")
+    e.pon(b(-m + 1.6, 37.4, -2.9, m - 1.6, 38.8, 0, 0.2), "oro")
+    e.quita(b(-m + 2, 2, -9, m - 2, 37.4, -1.1, 0.1))
+    n = 0
+    for x in np.linspace(-m + 1, m - 1, 9):
+        for y in (1, ALTO - 1):
+            e.pon(e.bola((x, y, -2.7), 0.8), "par" if n % 2 else "impar")
+        n += 1
+    for y in np.linspace(1, ALTO - 1, 15)[1:-1]:
+        for x in (-m + 1, m - 1):
+            e.pon(e.bola((x, y, -2.7), 0.8), "par" if n % 2 else "impar")
+        n += 1
+    paleta = dict(oro=ORO, nogal=NOGAL, granate=GRANATE)
+    e.tallar({**paleta, "par": ENCENDIDA, "impar": APAGADA})
+    vista(e)
+    l, ims = con_bombillas(e, paleta, EJE)
+    # El fondo: casi negro, con una raya fina entre fila y fila.
+    w, h = 96, 144
+    f = Image.new("RGB", (w, h), NOCHE)
+    d = ImageDraw.Draw(f)
+    for i in range(FILAS):
+        y0 = (37.4 - ARRIBA + i * FILA) / 35.4 * h
+        if i % 2 == 0:
+            d.rectangle((0, y0, w, y0 + FILA / 35.4 * h), (42, 17, 24))
+        if i:
+            d.rectangle((6, y0, w - 7, y0), (116, 74, 34))
+    l.append(lamina(-1.15, -m + 2, 2, m - 2, 37.4, "f", EJE))
+    l.append(lamina(-2.55, -m + 2.2, 39, m - 2.2, ALTO - 2.2, "r", EJE))
+    guardar(f"casino/pantalla_{cual}", l, {"t": ims, "f": f, "r": dorado(titulo, 192, 48, 27, 2.6)})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/pantalla.png")
+
+
+def dados(fotos=None):
+    """Dos dados grandes y unas fichas a sus pies."""
+    e = Escultura(((-24, 0, -18), (24, 40, 18)), 0.5)
+    PUNTOS = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, 1), (-1, 1), (1, -1)], 5: [(-1, -1), (1, 1), (-1, 1), (1, -1), (0, 0)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
+    for c, lado, g, caras in (((-10.6, 10.5, 2), 10, giro(y=24), (5, 3, 6)), ((11.6, 7.9, -3), 7.4, giro(y=-31), (6, 2, 4))):
+        q = np.maximum(e.bloque(c, (lado, lado, lado), 2.4, g), e.bola(c, lado * 1.5))
+        e.pon(q, "hueso")
+        # Los puntos de las tres caras que se ven: delante, un lado y arriba.
+        for (normal, u, v), k in zip((((0, 0, -1), (1, 0, 0), (0, 1, 0)), ((1 if c[0] < 0 else -1, 0, 0), (0, 0, 1), (0, 1, 0)), ((0, 1, 0), (1, 0, 0), (0, 0, 1))), caras):
+            for a, b in PUNTOS[k]:
+                p = np.array(normal) * lado + (np.array(u) * a + np.array(v) * b) * lado * 0.5
+                r = 2.3 if k == 1 else 1.75
+                e.tinta(e.bola(np.array(c) + g @ p, r * lado / 9), "rojo" if k == 1 else "punto")
+    for x, z, n, color in ((3, -10.5, 5, "granate"), (-5.5, -14, 2, "azul"), (20, 7, 4, "granate"), (15.5, -14, 3, "azul")):
+        for i in range(n):
+            q, y = x + 0.5 * math.sin(i * 2.1), 0.9 + 1.8 * i
+            e.pon(e.disco((q, y, z), 4.2, 0.85, 0.25), color)
+            lado = np.arctan2(e.p[..., 2] - z, e.p[..., 0] - q)
+            e.tinta(np.maximum.reduce([np.abs(np.sin(lado * 3 + i)) - 0.34, np.abs(e.p[..., 1] - y) - 0.95, 3.2 - np.hypot(e.p[..., 0] - q, e.p[..., 2] - z)]), "hueso")
+    e.d = np.maximum(e.d, 0 - e.p[..., 1])
+    e.tallar(dict(hueso=dict(c=(244, 238, 226), brillo=0.35), punto=dict(c=(40, 30, 34), brillo=0.3), rojo=dict(c=(190, 34, 40), brillo=0.5), granate=dict(c=(150, 30, 40), brillo=0.4), azul=dict(c=(40, 60, 120), brillo=0.4)))
+    e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in (50, 90, 200) for h in (12, 30, 80) for a in np.radians(range(0, 360, 30))])
+    l, im = e.elementos(EJE)
+    guardar("casino/dados", l, {"t": im})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/dados.png")
+
+
+def cordon(fotos=None):
+    """Tres postes dorados y el cordón de terciopelo que los une. Se ve por los dos lados."""
+    e = Escultura(((-24, 0, -4), (24, 18, 4)), 0.5)
+    for x in (-21, 0, 21):
+        e.pon(e.disco((x, 0.7, 0), 3, 0.7, 0.4), "oro")
+        e.pon(e.hueso((x, 1, 0), (x, 15, 0), 0.8), "oro")
+        e.pon(e.bola((x, 16, 0), 1.5), "oro")
+    for x in (-21, 0):
+        e.pon(e.tubo([(x + 0.8, 13.6, 0), (x + 5.5, 9.4, 0), (x + 10.5, 8, 0), (x + 15.5, 9.4, 0), (x + 20.2, 13.6, 0)], [0.9, 1.1, 1.2, 1.1, 0.9]), "terciopelo")
+    e.tallar(dict(oro=ORO, terciopelo=dict(c=(150, 22, 34), brillo=0.15, fino=26)))
+    e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in (40, 120) for h in (14, 40) for a in np.radians(range(0, 360, 30))])
+    l, im = e.elementos((0, 24, 0))
+    guardar("casino/cordon", l, {"t": im})
+    if fotos:
+        e.foto(20, 8, 12).save(f"{fotos}/cordon.png")
+
+
+if __name__ == "__main__":
+    fotos = sys.argv[1] if len(sys.argv) > 1 else None
+    rotulo("casino/letrero", "CASINO", 384, 96, 92, 5, fotos=fotos)
+    with ProcessPoolExecutor(4) as turno:
+        for q in [turno.submit(pantalla, "mejores", "MEJORES PREMIOS", fotos), turno.submit(pantalla, "ultimos", "ÚLTIMOS PREMIOS", None), turno.submit(dados, fotos), turno.submit(cordon, fotos),
+                  turno.submit(placa, "casino/maquinas", "MÁQUINAS", 256, 64, 46, 3, fotos), turno.submit(placa, "casino/mesas", "MESAS", 256, 64, 46, 3), turno.submit(placa, "casino/terrazas", "TERRAZAS", 128, 32, 22, 2)]:
+            q.result()
