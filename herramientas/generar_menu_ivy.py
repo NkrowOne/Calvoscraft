@@ -227,7 +227,6 @@ def recibo():
     l.caja(5, 96.2, 81, 10, 5, CARTA2)
     l.caja(90, 96.2, 81, 10, 5, CARTA2)
     l.disco(12, 101.2, 2, VERDE)
-    moneda(l, 97, 101.2, 3.1)
     l.caja(26, 110.4, 126, 14.6, 6, ORO2)
     l.caja(26, 109, 126, 14, 6, ORO)
     l.texto("Continuar", 89, 119, 8, TINTA, "ms")
@@ -245,10 +244,10 @@ def premio(i, n):
 
 def progreso(n):
     """Barra del encargo, de 0 a 10."""
-    l = Lienzo(26, 97, 29, 8)
-    l.caja(26, 101.4, 28, 3, 1.5, (16, 24, 44))
+    l = Lienzo(28, 97, 26, 8)
+    l.caja(28.5, 101.4, 24.5, 3, 1.5, (16, 24, 44))
     if n:
-        l.caja(26, 101.4, 28 * n / 10, 3, 1.5, VERDE if n == 10 else ORO)
+        l.caja(28.5, 101.4, 24.5 * n / 10, 3, 1.5, VERDE if n == 10 else ORO)
     return l.lista()
 
 

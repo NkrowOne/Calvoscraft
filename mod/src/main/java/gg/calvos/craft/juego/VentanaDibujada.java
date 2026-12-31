@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.PaqueteRecursos;
@@ -517,7 +518,7 @@ final class VentanaDibujada {
 				}
 				StringBuilder junto = new StringBuilder();
 				double desde = van;
-				for (String palabra : s.split("(?<= )")) {
+				for (String palabra : s.split(Precio.PALABRAS)) {
 					double w = LAMINA.ancho(palabra.stripTrailing(), alto);
 					// Un signo suelto se queda pegado a la palabra anterior, aunque sea de otro color.
 					boolean signo = junto.isEmpty() && !palabra.isEmpty() && palabra.length() < 3 && ".,;:!?)»".indexOf(palabra.charAt(0)) >= 0;
@@ -555,7 +556,14 @@ final class VentanaDibujada {
 		int antes = (int) Math.round((x - CENTRO) * 6), ida = Math.floorDiv(antes, 6), total = Math.floorMod(antes, 6) + (int) Math.round(LAMINA.ancho(s, t.gruesa ? GRUESA : FINA) * 6);
 		int entero = Math.ceilDiv(total, 6);
 		String texto = Lamina.mover(ida) + sextos(Math.floorMod(antes, 6)) + s + sextos(entero * 6 - total) + Lamina.mover(-ida - entero);
-		return Component.literal(texto).withStyle(e -> e.withFont(Lamina.letra(t.gruesa ? "ventana_gruesa" : "ventana_fina")).withColor(t.color).withClickEvent(t.estilo.getClickEvent()).withHoverEvent(t.estilo.getHoverEvent()));
+		MutableComponent r = Component.empty().withStyle(e -> e.withFont(Lamina.letra(t.gruesa ? "ventana_gruesa" : "ventana_fina")).withColor(t.color).withClickEvent(t.estilo.getClickEvent()).withHoverEvent(t.estilo.getHoverEvent()));
+		repartir(r, texto, t.color);
+		return r;
+	}
+
+	/** Las cantidades, con su moneda sin teñir. */
+	private static void repartir(MutableComponent r, String texto, int color) {
+		Precio.repartir(texto, r::append, n -> r.append(Component.literal(String.valueOf(Precio.MONEDA)).withColor(Precio.moneda(color))).append(Component.literal(n).withColor(Precio.tono(color))));
 	}
 
 	private static String sextos(int n) {
@@ -572,6 +580,8 @@ final class VentanaDibujada {
 		Style s = c.getStyle().applyTo(de);
 		if (c.getContents() instanceof TranslatableContents t && LAMINA.datos.getAsJsonObject("logos").has(t.getKey())) {
 			l.add(new Tramo(t.getKey(), false, 0xFFFFFF, s));
+		} else if (c.getContents() instanceof TranslatableContents t && t.getKey().equals(Precio.CLAVE)) {
+			l.add(new Tramo(Precio.MONEDA + ((Component) t.getArgs()[0]).getString(), true, color(s.getColor()), s));
 		} else {
 			String suyo = c.plainCopy().getString();
 			if (!suyo.isEmpty()) {
@@ -607,6 +617,10 @@ final class VentanaDibujada {
 		JsonObject letras = LAMINA.datos.getAsJsonObject("medidas").getAsJsonObject(Double.toString(alto));
 		StringBuilder s = new StringBuilder();
 		for (String c : t.codePoints().mapToObj(Character::toString).toList()) {
+			if (c.charAt(0) == Precio.MONEDA) {
+				s.append(c);
+				continue;
+			}
 			String q = letras.has(c) ? c : PARECIDAS.getOrDefault(c, "");
 			if (!letras.has(q)) {
 				return null;
@@ -671,7 +685,9 @@ final class VentanaDibujada {
 				return null;
 			}
 			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : discreto ? CIELO : BLANCO;
-			r.append(Component.literal(s).withStyle(e -> e.withFont(Lamina.letra("ventana_boton")).withColor(color)));
+			MutableComponent q = Component.empty().withStyle(e -> e.withFont(Lamina.letra("ventana_boton")).withColor(color));
+			repartir(q, s, color);
+			r.append(q);
 		}
 		return r.withStyle(Style::withoutShadow);
 	}

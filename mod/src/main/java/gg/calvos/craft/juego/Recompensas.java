@@ -151,7 +151,7 @@ public final class Recompensas {
 			return "¡Has conseguido " + todos + "! Abre «Mis premios».";
 		}
 		Premio p = m.terminada() ? null : siguiente(ahora);
-		return "Has aportado " + puestas + " monedas. " + (p == null ? "¡Gracias!" : "Te faltan " + (p.precio - ahora) + " para " + p.corto(m) + ".");
+		return "Has aportado ¤" + puestas + ". " + (p == null ? "¡Gracias!" : "Te faltan " + (p.precio - ahora) + " para " + p.corto(m) + ".");
 	}
 
 	// --- Los que se llevan puestos ------------------------------------------------------------------------

@@ -289,6 +289,8 @@ ICONOS = {
     "nuevo": "....l.... ....l.... ...lgl... .llgggll. lggggggGG .GGgggGG. ...GgG... ....G.... ....G....",
 }
 
+MONEDA = "..ggggg.. .gllllgG. gllGlGlgG glGgGgGgG glGGGGGgG glGGGGGgG glggggggG .gggggGG. ..GGGGG.."
+
 
 #: Los colores con los que el juego puede escribir.
 DEL_JUEGO = {"6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "c": (255, 85, 85), "d": (255, 85, 255), "e": (255, 255, 85)}
@@ -325,6 +327,10 @@ def letras():
         if k.startswith("calvoscraft.icono."):
             im = pinta(ICONOS[k.rsplit(".", 1)[1]])
             textos[k] = poner(im, CHICA, im.height) + " "
+    # La moneda de las cantidades: a nueve puntos, la de los menús sería una mancha.
+    im = pinta(MONEDA)
+    textos["calvoscraft.moneda"] = poner(im, CHICA, im.height) + " "
+    textos["calvoscraft.monedas"] = textos["calvoscraft.moneda"] + "%1$s"
     caras, claves = Image.open(LETRAS / "chat/caras.png").convert("RGBA"), [k for k in propias if k.startswith("calvoscraft.cara.")]
     lado = caras.height
     assert caras.width == lado * len(claves), "Las caras de caras.png no son las de los textos."

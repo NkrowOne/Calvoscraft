@@ -133,7 +133,7 @@ final class Aspectos {
 			return "Ya es tuyo.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos del taller")) {
-			return "Te faltan " + Texto.numero(a.precio - Parcelas.cuenta(j.getUUID()).monedas) + " monedas.";
+			return "Te faltan ¤" + Texto.numero(a.precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.aspectos.add(a.clave));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.2F);
@@ -224,10 +224,10 @@ final class Aspectos {
 				return List.of(new Accion(queHace(this.jugador, a), !puede ? Tono.GRIS : a == Aspectos.puesto(arma(this.jugador, a)) ? Tono.AZUL : Tono.ORO, j -> this.contestar(cambiar(j, a))));
 			}
 			int falta = a.precio - this.tengo();
-			return List.of(new Accion("Comprar por " + Texto.numero(a.precio) + " monedas", falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
+			return List.of(new Accion("Comprar por ¤" + Texto.numero(a.precio), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
 				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (this.confirmado("aspecto " + a.clave, Texto.numero(a.precio) + " monedas")) {
+					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+				} else if (this.confirmado("aspecto " + a.clave, "¤" + Texto.numero(a.precio))) {
 					this.contestar(comprar(j, a));
 				}
 			}));

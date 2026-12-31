@@ -558,7 +558,7 @@ public final class Misiones {
 			j.level().sendParticles(fin ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, fin ? 60 : 16, 0.5, 0.6, 0.5, fin ? 0.3 : 0);
 		}
 		// Queda escrito, por si se cierra el menú sin leerlo.
-		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : "Capítulo completado") + ": &e" + paga + " monedas" + (fin ? " &fy &e" + h.premio : "") + "&f. Ahora tienes &e" + Parcelas.cuenta(j.getUUID()).monedas + " monedas&f."));
+		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : "Capítulo completado") + ": &e¤" + paga + (fin ? " &fy &e" + h.premio : "") + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 		Seguimiento.avisar(j);
 		if (!fin) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);

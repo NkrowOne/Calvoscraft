@@ -71,9 +71,9 @@ public final class SeBusca {
 			}
 		}
 		int cabe = TOPE - pagado(id), hoy = Comandos.ENVIAR_AL_DIA - Parcelas.enviadoHoy(j.getUUID());
-		return n > cabe ? cabe < MINIMO ? "La recompensa por " + Parcelas.nombre(id) + " ya no puede subir más." : "Puedes añadir hasta " + cabe + " monedas."
-			: n > hoy ? hoy <= 0 ? "Hoy ya no puedes ofrecer más." : "Hoy puedes ofrecer hasta " + hoy + " monedas más."
-			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan " + (n - Parcelas.cuenta(j.getUUID()).monedas) + " monedas." : Traspasos.impide(j.getUUID(), n);
+		return n > cabe ? cabe < MINIMO ? "La recompensa por " + Parcelas.nombre(id) + " ya no puede subir más." : "Puedes añadir hasta ¤" + cabe + "."
+			: n > hoy ? hoy <= 0 ? "Hoy ya no puedes ofrecer más." : "Hoy puedes ofrecer hasta ¤" + hoy + " más."
+			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan ¤" + (n - Parcelas.cuenta(j.getUUID()).monedas) + "." : Traspasos.impide(j.getUUID(), n);
 	}
 
 	/** @return si se ha puesto; antes hay que mirar {@link #impide} */
@@ -93,7 +93,7 @@ public final class SeBusca {
 			}
 			c.cartel.ofertas.add(new Oferta(j.getUUID(), n, Economia.hoy()));
 		});
-		anunciar("&6Se busca a &f" + Parcelas.nombre(id) + "&6. &fHay &e" + cobra(pagado(id)) + " monedas &fpara quien gane el combate. Paga " + j.getGameProfile().name() + ". ");
+		anunciar("&6Se busca a &f" + Parcelas.nombre(id) + "&6. &fHay &e¤" + cobra(pagado(id)) + " &fpara quien gane el combate. Paga " + j.getGameProfile().name() + ". ");
 		return true;
 	}
 
@@ -132,7 +132,7 @@ public final class SeBusca {
 		});
 		Mercado.asentar(j);
 		Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1);
-		anunciar("&a&f" + j.getGameProfile().name() + " cobra &e" + cobra + " monedas &fpor ganar a " + Parcelas.nombre(id) + ". ");
+		anunciar("&a&f" + j.getGameProfile().name() + " cobra &e¤" + cobra + " &fpor ganar a " + Parcelas.nombre(id) + ". ");
 	}
 
 	/** Lo que nadie ha cobrado en una semana vuelve a quien lo pagó. */
@@ -156,7 +156,7 @@ public final class SeBusca {
 				Traspasos.entra(o.de, o.monedas);
 				ServerPlayer suyo = servidor.getPlayerList().getPlayer(o.de);
 				if (suyo != null) {
-					suyo.sendSystemMessage(Texto.aviso("&fNadie ha cobrado tu recompensa por " + Parcelas.nombre(id) + ". Recuperas &e" + o.monedas + " monedas"));
+					suyo.sendSystemMessage(Texto.aviso("&fNadie ha cobrado tu recompensa por " + Parcelas.nombre(id) + ". Recuperas &e¤" + o.monedas));
 				}
 			}
 		}

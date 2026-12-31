@@ -60,7 +60,7 @@ final class ViajeTumba {
 		int tiene = Parcelas.cuenta(j.getUUID()).monedas;
 		if (tiene < PRECIO) {
 			int faltan = PRECIO - tiene;
-			return "Te " + (faltan == 1 ? "falta 1 moneda" : "faltan " + faltan + " monedas") + " para viajar";
+			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + " para viajar";
 		}
 		return null;
 	}
@@ -100,7 +100,7 @@ final class ViajeTumba {
 		j.teleportTo(nivel, pies.getX() + 0.5, pies.getY(), pies.getZ() + 0.5, Set.of(), giro, caida, true);
 		j.resetFallDistance();
 		brillo(j);
-		j.sendSystemMessage(Texto.aviso("&fHas viajado hasta tu tumba por &e" + PRECIO + " monedas&f. Te quedan &e" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
+		j.sendSystemMessage(Texto.aviso("&fHas viajado hasta tu tumba por &e¤" + PRECIO + "&f. Te quedan &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 	}
 
 	/** @return si había algo que decir */
