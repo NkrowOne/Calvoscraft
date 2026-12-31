@@ -468,3 +468,5 @@ for x in range(121, 128):
 for q in meta["animales"]:
     if abs(q["x"] - 120) < 1 and abs(q["z"] - 160) < 1:
         q |= {"x": 114.5, "z": 165.5, "r": 6}
+# Desde dónde se ve cada uno: hasta ahí lleva la flecha de «Descubre la ciudad» (Descubre.java).
+meta["hitos"] = {"jardin": {"x": 80.5, "y": P + 1, "z": 188.5}, "roble": {"x": -119.5, "y": P + 1, "z": 172.5}, "reloj": {"x": 80.5, "y": P + 1, "z": -189.5}, "molino": {"x": 126.5, "y": P + 1, "z": 162.5}}

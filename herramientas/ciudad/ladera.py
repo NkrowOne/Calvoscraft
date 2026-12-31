@@ -316,7 +316,7 @@ def campanario(x0, zf, y, w=9, alto=17):
 
 
 def torreon(cx, cz, y, alto):
-    """Remate de piedra en la punta del pueblo."""
+    """Remate de piedra en la punta del pueblo. Se entra desde la calle y se sube por dentro hasta las almenas."""
     for i in range(-5, 6):
         for k in range(-5, 6):
             q = math.hypot(i, k)
@@ -333,6 +333,19 @@ def torreon(cx, cz, y, alto):
     for j in (5, 6, 11, 12):
         for i, k in ((0, 5), (-5, 0), (3, 4), (-3, 4)):
             L.pon(cx + i, y + j, cz + k, "iron_bars")
+    for i, k in ((3, 2), (4, 2), (5, 2)):
+        for j in (0, 1):
+            L.pon(cx + i, y + j, cz + k, "air")
+    L.pon(cx + 4, y + 2, cz + 2, "smooth_sandstone")
+    for j in range(alto):
+        L.pon(cx, y + j, cz - 4, "ladder[facing=south]")
+    L.pon(cx, y + alto - 2, cz, "lantern[hanging=true]")
+    L.pon(cx - 2, y, cz + 2, "barrel[facing=up,open=false]")
+    L.pon(cx - 3, y, cz + 1, "barrel[facing=up,open=false]")
+    L.pon(cx - 2, y + 1, cz + 2, "lantern[hanging=false]")
+    for i, k in ((3, 0), (-3, 0), (0, 3)):
+        L.si_libre(cx + i, y + 7, cz + k, "light[level=13]")
+        L.si_libre(cx + i, y + alto + 1, cz + k, "light[level=12]")
 
 
 def escalinata(x0, x1, z_abajo, y_abajo, n, b="stone_brick", paso=-1):
@@ -443,12 +456,13 @@ for a, b, h in ((-58, -18, -38), (18, 50, 33)):
             for yy in (P + 1, P + 2):
                 L.pon(sx * x, yy, z, "air")
 for x in (-17, 17):  # un hueco entre el bancal y el túnel
-    for y in range(s(x, 131), P + 3):
+    for y in range(P + 1, P + 4):
         L.pon(x, y, 131, "moss_block")
 # Cipreses en los remates y al pie de los muros.
-for x, z, y, h in ((-79, 118, 0, 12), (-82, 112, 0, 13), (-62, 128, 0, 11), (-65, 122, 0, 13), (54, 128, 0, 11), (57, 133, 0, 9), (64, 119, 0, 12), (68, 112, 0, 13), (70, 107, 0, 11), (-61, 134, 0, 9), (53, 135, 0, 8)):
+for x, z, y, h in ((-79, 118, 0, 12), (-62, 128, 0, 11), (-65, 122, 0, 13), (54, 128, 0, 11), (57, 133, 0, 9), (64, 119, 0, 12), (68, 112, 0, 13), (70, 107, 0, 11), (-61, 134, 0, 9), (53, 135, 0, 8)):
     cipres(x, s(x, z) + 1, z, h)
 for x in list(range(-56, -30, 8)) + list(range(36, 50, 8)):
     cipres(x, P + 1, 136, rng.randint(6, 8))
 for x, z, y in ((-14, 123, Y2), (15, 123, Y2)):
     cipres(x, y, z, 8)
+meta["hitos"]["pueblo"] = {"x": 0.5, "y": Y3, "z": 114.5}  # delante de la iglesia
