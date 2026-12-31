@@ -81,6 +81,7 @@ final class Titulos {
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
+			case "Discord", "Vincular Discord", "Cuenta vinculada", "¿Seguro que quieres desvincular Discord?", "Conexión con Discord" -> "discord";
 			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";

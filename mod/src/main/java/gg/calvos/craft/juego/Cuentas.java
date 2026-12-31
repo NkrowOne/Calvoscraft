@@ -191,6 +191,7 @@ public final class Cuentas {
 			return;
 		}
 		guardar(j.getUUID(), new Java(c.java, c.nombre));
+		Vinculos.unir(j.getUUID(), c.java, c.nombre);
 		CalvosCraft.LOG.info("Cuentas unidas: {} ({}) juega como {} ({})", suyo, j.getUUID(), c.nombre, c.java);
 		ServerPlayer enJava = CalvosCraft.servidor().getPlayerList().getPlayer(c.java);
 		if (enJava != null) {

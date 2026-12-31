@@ -30,7 +30,9 @@ import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
 import gg.calvos.craft.juego.Cuentas;
+import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
 import gg.calvos.craft.juego.Entradas;
@@ -199,6 +201,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bases.cargar(s);
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);
+			Central.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -217,6 +220,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			IvyChat.cerrar();
+			Central.cerrar();
 			Discord.cerrar();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -238,6 +242,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bases.tick(s);
 			Mochila.tick(s);
 			Espalda.tick(s);
+			Vinculos.tick(s);
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);

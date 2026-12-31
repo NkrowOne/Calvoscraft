@@ -308,7 +308,18 @@ public final class Comandos {
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> Cuentas.codigo(j, StringArgumentType.getString(x, "codigo"), true))))
 				)
 		);
-		d.register(literal("discord").executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEntra en ").append(Texto.enlace("&b&ndiscord.gg/Calvos", CalvosEnlaces.DISCORD))))));
+		var avisos = literal("avisos").executes(c -> con(c, (j, x) -> Vinculos.abrir(j)));
+		for (Vinculos.Aviso a : Vinculos.Aviso.values()) {
+			avisos.then(literal(a.clave()).executes(c -> con(c, (j, x) -> Vinculos.cambiar(j, a))));
+		}
+		d.register(
+			literal("discord")
+				.executes(c -> con(c, (j, x) -> Vinculos.abrir(j)))
+				.then(literal("vincular").executes(c -> con(c, (j, x) -> Vinculos.vincular(j))))
+				.then(avisos)
+				.then(literal("probar").executes(c -> con(c, (j, x) -> Vinculos.probar(j))))
+				.then(literal("desvincular").executes(c -> con(c, (j, x) -> Vinculos.preguntarDesvincular(j))).then(literal("confirmar").executes(c -> con(c, (j, x) -> Vinculos.desvincular(j)))))
+		);
 		d.register(literal("calvas").executes(c -> con(c, (j, x) -> Ventanas.calvas(j))));
 
 		var parcela = d.register(
