@@ -1,0 +1,513 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_objeto_00.png",
+   "height": 42,
+   "ascent": -19,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_objeto_01.png",
+   "height": 42,
+   "ascent": -19,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_objeto_02.png",
+   "height": 42,
+   "ascent": -19,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tira_00.png",
+   "height": 22,
+   "ascent": -19,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tira_01.png",
+   "height": 22,
+   "ascent": -19,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tira_02.png",
+   "height": 22,
+   "ascent": -19,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pestana0_00.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pestana0_01.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pestana0_02.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pestana1_00.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pestana1_01.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pestana1_02.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_barra.png",
+   "height": 6,
+   "ascent": -34,
+   "chars": [
+    "\ue30c\ue30d\ue30e\ue30f\ue310\ue311\ue312\ue313\ue314\ue315\ue316\ue317\ue318\ue319\ue31a\ue31b\ue31c\ue31d\ue31e\ue31f\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_barra_tira.png",
+   "height": 6,
+   "ascent": -31,
+   "chars": [
+    "\ue321\ue322\ue323\ue324\ue325\ue326\ue327\ue328\ue329\ue32a\ue32b\ue32c\ue32d\ue32e\ue32f\ue330\ue331\ue332\ue333\ue334\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_silueta.png",
+   "height": 16,
+   "ascent": -41,
+   "chars": [
+    "\ue336\ue337\ue338\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_principal_oro_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_principal_oro_01.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_principal_gris_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_principal_gris_01.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_oro_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_oro_01.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_oro_02.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_gris_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_gris_01.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_gris_02.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_volver_acero_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_volver_gris_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta0_viva_00.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta0_gris_00.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta1_viva_00.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta1_gris_00.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta2_viva_00.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_tarjeta2_gris_00.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_mejora0.png",
+   "height": 19,
+   "ascent": -40,
+   "chars": [
+    "\ue34c\ue34d\ue34e\ue34f\ue350\ue351\ue352\ue353\ue354\ue355\ue356\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_mejora1.png",
+   "height": 19,
+   "ascent": -57,
+   "chars": [
+    "\ue358\ue359\ue35a\ue35b\ue35c\ue35d\ue35e\ue35f\ue360\ue361\ue362\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_mejora2.png",
+   "height": 19,
+   "ascent": -75,
+   "chars": [
+    "\ue364\ue365\ue366\ue367\ue368\ue369\ue36a\ue36b\ue36c\ue36d\ue36e\ue36f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_libre_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue370"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_libre_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue371"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_elegida_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue372"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_elegida_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue373"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_vendida_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue374"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza0_vendida_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue375"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_libre_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue376"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_libre_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue377"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_elegida_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue378"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_elegida_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue379"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_vendida_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue37a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza1_vendida_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue37b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_libre_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue37c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_libre_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue37d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_elegida_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue37e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_elegida_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue37f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_vendida_00.png",
+   "height": 64,
+   "ascent": -20,
+   "chars": [
+    "\ue380"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_pieza2_vendida_10.png",
+   "height": 10,
+   "ascent": -84,
+   "chars": [
+    "\ue381"
+   ]
+  }
+ ]
+}

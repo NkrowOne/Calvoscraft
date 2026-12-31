@@ -135,7 +135,7 @@
 	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, radio calvos, lola",
 	"tienda_musica": "tienda de musica, tienda de instrumentos",
 	"fausto": "fausto, petardo, inventor",
-	"taller": "taller, vitrina",
+	"taller": "taller, vitrina, roque, herrer*, forja, desguaz*, desguac*, grabar, grabado",
 	"armeria": "armeri*, casilda, armero",
 	"arma": "arma, armas, armadura*, espada*, arco y flechas, kit, kits, pocion*",
 	"comida": "comida*, comer, como carne, pan, alimento*, pizz*, vito, hamburguesa*",
@@ -595,9 +595,21 @@
  "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. No lo pierdes al morir.",
  "bedrock": "Llévalo en la mano y úsalo: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y úsalo para que suene una melodía. No lo pierdes al morir."},
 
-{"id": "taller", "tema": "el taller de Casilda",
- "preguntas": ["qué es el taller", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
- "respuesta": "Escribe \"/taller\" en la ciudad con el objeto en la mano para repararlo por monedas. En la vitrina del día hay tres piezas encantadas, que cambian cada día."},
+{"id": "taller", "tema": "el taller de Roque",
+ "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
+ "respuesta": "Escribe \"/taller\" en la ciudad y sigue la flecha hasta Roque: repara, mejora, graba y desguaza tu equipo. En su vitrina hay tres piezas encantadas, que cambian cada día."},
+
+{"id": "taller_mejorar", "tema": "mejorar los encantamientos",
+ "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
+ "respuesta": "Roque, el herrero, sube nivel a nivel los encantamientos de tu equipo o añade otros por monedas. Escribe \"/taller\", sigue la flecha y elige «Mejorar»."},
+
+{"id": "taller_grabar", "tema": "poner nombre a un objeto",
+ "preguntas": ["cómo pongo nombre a mi espada", "cambiar el nombre de un objeto", "grabar un nombre", "poner un nombre de color", "renombrar mi pico", "quitar el nombre de mi espada"],
+ "respuesta": "Escribe \"/taller\", sigue la flecha hasta Roque y elige «Grabar nombre». Cuesta 100 monedas y hay seis colores. Borrarlo es gratis."},
+
+{"id": "taller_desguazar", "tema": "desguazar equipo viejo",
+ "preguntas": ["qué hago con las armaduras viejas", "recuperar el hierro de una armadura", "desguazar una espada", "romper una armadura para recuperar diamantes", "reciclar herramientas"],
+ "respuesta": "Roque desguaza en su taller el equipo de cuero, cobre, hierro, oro y diamante y te devuelve parte del material: cuanto menos gastado, más recibes. Escribe \"/taller\" y sigue la flecha."},
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
@@ -983,7 +995,7 @@
 
 {"id": "encantar", "tema": "encantar y reparar tu equipo",
  "preguntas": ["cómo encanto una espada", "cómo encanto", "mesa de encantamientos", "conseguir mejores encantamientos", "cómo reparo mi pico", "reparar una armadura", "arreglar mi espada"],
- "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, junta la pieza con su material en un yunque."},
+ "respuesta": "Para encantar, usa una mesa de encantamientos rodeada de 15 estanterías, con lapislázuli y experiencia. Para reparar, usa un yunque o paga a Roque en su taller: \"/taller\"."},
 
 {"id": "dormir", "tema": "dormir y pasar la noche",
  "preguntas": ["cómo duermo", "cómo paso la noche", "hacer que sea de día", "para qué sirve la cama", "saco de dormir", "cuántos tienen que dormir para que sea de día", "hace falta que duerman todos"],

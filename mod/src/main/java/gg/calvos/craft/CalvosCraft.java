@@ -45,6 +45,7 @@ import gg.calvos.craft.juego.Luz;
 import gg.calvos.craft.juego.MenuMusica;
 import gg.calvos.craft.juego.Mercado;
 import gg.calvos.craft.juego.MenuRestaurar;
+import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Misiones;
@@ -295,6 +296,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Bases.visto(j);
 			MenuRestaurar.salir(j.getUUID());
 			Mostrador.salir(j.getUUID());
+			MenuTaller.salir(j.getUUID());
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
 			Viajes.olvidar(j.getUUID());
