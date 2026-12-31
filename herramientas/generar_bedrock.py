@@ -896,6 +896,13 @@ def ruleta():
 OTRAS = ("kraken", "dragon", "golem")
 
 
+def temas_suerte():
+    """Los estilos de las tragaperras y dónde va la figura de cada una, como en SalaSuerte.java."""
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/SalaSuerte.java").read_text()
+    figuras = [[float(v.strip(" F")) for v in f.split(",")] for f in re.findall(r"\{([\d., F-]+)\}", re.search(r"FIGURAS = \{(.+?)\};", java)[1])]
+    return re.findall(r'"(\w+)"', re.search(r"TEMAS = List\.of\((.+?)\);", java)[1]), figuras
+
+
 def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
     # Las de la plaza (ver Esculpidas.java).
@@ -907,7 +914,7 @@ def obras():
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     # Lo que está quieto en la Sala de la Suerte (ver SalaSuerte.java); lo que se mueve, en suerte().
-    modelos += [*((f"suerte/maquina_{n}", 1) for n in (10, 25, 50)), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
+    modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1020,21 +1027,55 @@ def suerte():
                 scripts={"initialize": ["v.listo = 0;"], "pre_animation": antes, "animate": ["gira"]})
 
     # Los carretes: mirando hacia el norte, el primero queda a la izquierda de quien juega.
-    atlas, huesos, gira, inicio, cambio, cuentas = Atlas(), [{"name": "todo", "pivot": [0, 0, 0]}], {}, [], [], []
+    gira, inicio, cambio, cuentas = {}, [], [], []
     for i, p in enumerate("abc"):
-        lugar = ((i - 1) * 7.9, 0, 0.8)
-        huesos.append({"name": f"k{i}", "parent": "todo", "pivot": list(lugar), "cubes": sum(cubos(f"suerte/carrete{i}", atlas, 1, lugar).values(), [])})
         gira[f"k{i}"] = {"rotation": [f"v.k{i} * 30", 0, 0]}
         inicio.append(f"v.k{i} = {P(p)}; v.d{i} = v.k{i}; v.h{i} = v.k{i};")
         cambio.append(f"v.d{i} = math.mod(math.round(v.k{i}), 12); v.h{i} = v.d{i} + {pasan[i]:g} + math.mod({P(p)} - v.d{i} + 12, 12);")
         cuentas.append(f"v.k{i} = v.d{i} + (v.h{i} - v.d{i}) * {curva(para[i], frena)};")
     pie = (17, -6, -3)
-    huesos.append({"name": "palanca", "parent": "todo", "pivot": list(pie), "cubes": sum(cubos("suerte/palanca", atlas, 1, pie).values(), [])})
     gira["palanca"] = {"rotation": [f"68 * math.clamp({tarda} < 0.45 ? ({tarda}) / 0.25 : 1 - ({tarda} - 0.45) / 0.45, 0, 1)", 0, 0]}
     empieza = lambda inicio, cambio: [
         f"v.listo == 0 ? {{ v.listo = 1; v.tirada = {P('tirada')}; v.desde = -100; {inicio} }};",
         f"v.tirada != {P('tirada')} ? {{ v.tirada = {P('tirada')}; v.desde = q.life_time; {cambio} }};"]
-    cosa("tragaperras", huesos, atlas, (4, 4, 0), gira, empieza(" ".join(inicio), " ".join(cambio)) + cuentas)
+    # Una forma y un dibujo por estilo. La figura de encima hace los mismos gestos que en Java: ver postura() en SalaSuerte.java.
+    (temas, figuras), formas = temas_suerte(), []
+    for tema, (base, delante, escala) in zip(temas, figuras):
+        atlas, huesos = Atlas(), [{"name": "todo", "pivot": [0, 0, 0]}]
+        for i in range(3):
+            lugar = ((i - 1) * 7.9, 0, 0.8)
+            huesos.append({"name": f"k{i}", "parent": "todo", "pivot": list(lugar), "cubes": sum(cubos(f"suerte/carrete_{tema}_{i}", atlas, 1, lugar).values(), [])})
+        huesos.append({"name": "palanca", "parent": "todo", "pivot": list(pie), "cubes": esculpida(sum(cubos(f"suerte/palanca_{tema}", atlas, 1, pie).values(), []))})
+        if escala:
+            lugar = (0, r(base + 12 * escala - 27), r(-delante))
+            huesos.append({"name": "figura", "parent": "todo", "pivot": list(lugar), "cubes": esculpida(sum(cubos(f"suerte/remate_{tema}", atlas, escala, lugar).values(), []))})
+        formas.append(geometria(f"tragaperras.{tema}", atlas.ancho, atlas.alto, huesos, (5, 5, 1)))
+        guardar(BEDROCK / f"textures/entity/tragaperras/{tema}.png", atlas.imagen())
+    guardar(BEDROCK / "models/entity/tragaperras.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
+    dura = numeros("DURA")
+    es = lambda *valores: "(" + "".join(f"{P('tema')} == {n} ? ({v}) : (" for n, v in valores) + "0" + ")" * len(valores) + ")"
+    arco, vaiven, cuanto = "math.sin(180 * v.u)", "math.sin(360 * v.n * v.u)", "(v.cual >= 2)"
+    hincha = "math.min(1, v.u / 0.7) * math.min(1, (1 - v.u) / 0.08)"
+    suave = "v.u * v.u * (3 - 2 * v.u)"
+    gira["figura"] = {
+        "position": [f"-4.6 * {cuanto} * {es((2, vaiven))}",
+                     f"{cuanto} * {es((1, f'5 * math.abs({vaiven})'), (2, f'0.7 * {arco} * math.abs(math.sin(2292 * v.u))'), (4, f'12 * {figuras[4][2]:g} * (v.e - 1)'), (5, f'5 * {arco}'), (6, f'8 * {arco}'))}",
+                     f"-6 * {cuanto} * {es((3, arco))}"],
+        "rotation": [f"-20 * {cuanto} * {es((3, arco))}",
+                     f"{cuanto} * {es((3, f'9 * {arco} * math.sin(720 * v.n * v.u)'), (5, f'360 * v.n * {suave}'), (6, f'720 * v.n * {suave}'))}",
+                     f"v.cual == 1 ? 5 * {arco} * math.sin(2865 * v.u) : {cuanto} * {es((1, f'14 * {arco} * math.sin(720 * v.n * v.u)'))}"],
+        "scale": "v.e"}
+    cuentas += [
+        f"v.gesto != {P('gesto')} ? {{ v.gesto = {P('gesto')}; v.cual = math.mod(v.gesto, 4); v.gana = q.life_time; }};",
+        "v.n = v.cual == 3 ? 3 : 1;",
+        f"v.u = v.cual == 0 ? 0 : math.clamp((q.life_time - v.gana) / (v.cual == 1 ? {dura[1] / 20:g} : v.cual == 2 ? {dura[2] / 20:g} : {dura[3] / 20:g}), 0, 1);",
+        f"t.h = {cuanto} && {P('tema')} == 4 ? {hincha} : 0;", "v.e = 1 + (v.cual == 3 ? 0.3 : 0.16) * t.h + 0.03 * t.h * math.sin(4011 * v.u);"]
+    inicio.append(f"v.gesto = {P('gesto')}; v.cual = 0; v.gana = 0;")
+    entidad("tragaperras", temas, temas, {"todo": {
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{t}" for t in temas]}, "textures": {"Array.dibujos": [f"Texture.{t}" for t in temas]}},
+        "geometry": f"Array.formas[{P('tema')}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{P('tema')}]"], **brillo(1, 1)}},
+        animaciones={"gira": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **gira}}},
+        scripts={"initialize": ["v.listo = 0;"], "pre_animation": empieza(" ".join(inicio), " ".join(cambio)) + cuentas, "animate": ["gira"]})
 
     # La rueda. La entidad está en el centro del disco; la lengüeta, por encima.
     atlas, alto = Atlas(), (45.4 - 24.4) * 2.5

@@ -9,6 +9,7 @@ Con un mundo ya generado no hay que cambiar la posición ni la altura de las par
 import json
 import math
 import random
+import re
 import struct
 import sys
 import zlib

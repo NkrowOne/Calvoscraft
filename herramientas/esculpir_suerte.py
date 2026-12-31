@@ -3,6 +3,7 @@
 
   python3 esculpir_suerte.py [carpeta para las fotos de prueba]
 
+La tragaperras clásica está aquí; las demás, en esculpir_tragaperras.py.
 Lo que lleva volumen son esculturas; lo que se lee (los gajos, los símbolos, los rótulos) va pintado en láminas finas.
 Los premios se leen de Suerte.java: si cambian allí, basta con repetir este guion y generar_bedrock.py.
 Mira hacia z negativa. En la tragaperras, 16 puntos son un bloque; en la rueda y en el bote, los que diga ESCALA.
@@ -11,11 +12,13 @@ import json
 import math
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import esculpir_tragaperras as estilos
 from escultor import Escultura, giro
 from modelador import RES
 
@@ -33,8 +36,8 @@ HONDO = dict(c=(22, 26, 46), brillo=0.0)
 ROJO = dict(c=(214, 48, 46), brillo=0.8, fino=26)
 ENCENDIDA, APAGADA = dict(c=(255, 236, 176), luz=True), dict(c=(196, 138, 62), luz=True)
 CRISTAL = dict(c=(214, 236, 250), alfa=30, luz=True)
-#: El color de cada mueble, por apuesta.
-MUEBLES = {10: (62, 156, 178), 25: (38, 74, 148), 50: (150, 34, 52)}
+#: El color del mueble clásico.
+MUEBLE = (38, 74, 148)
 
 # --- Los premios, tal como están en Suerte.java ------------------------------------------------------------------
 
@@ -44,6 +47,9 @@ TRES = [int(v) for v in re.search(r"TRES = \{([\d, ]+)\}", JAVA)[1].split(",")]
 DOS = [int(v) for v in re.search(r"DOS = \{([\d, ]+)\}", JAVA)[1].split(",")]
 GAJOS = [int(v) for v in re.search(r"GAJOS = \{([-\d, ]+)\}", JAVA)[1].split(",")]
 FICHA, OTRA = -1, -2
+#: Lo que cuesta cada tragaperras y, en las que no pagan con monedas, cuántos objetos dan tres iguales de cada símbolo.
+APUESTAS = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', JAVA)}
+OBJETOS = {t: [int(n or 0) for n in re.findall(r"null|premio\(Items\.\w+, (\d+)", f)] for t, f in re.findall(r'"(\w+)", new Premio\[\]\[\] \{\s*\{(.+?)\}', JAVA)}
 CARAS, RADIO, CARA = 12, 12.4, 2 * 12.4 * math.tan(math.pi / 12)
 #: Centro de los carretes en la tragaperras, y cuánto se separan.
 CENTRO, ENTRE, ANCHO = (0, 27, 0.8), 7.9, 7.4
@@ -182,10 +188,10 @@ def guardar(ruta, elementos, texturas):
     print(f"{ruta}: {len(elementos)} rectángulos, {[im.size if not isinstance(im, list) else im[0].size for im in texturas.values()]}")
 
 
-def con_bombillas(e, paleta, eje):
+def con_bombillas(e, paleta, eje, luces=(ENCENDIDA, APAGADA)):
     """La misma escultura con las bombillas pares encendidas y con las impares: dos dibujos sobre los mismos rectángulos."""
     salida = []
-    for a, b in ((ENCENDIDA, APAGADA), (APAGADA, ENCENDIDA)):
+    for a, b in (luces, luces[::-1]):
         e.tallar({**paleta, "par": a, "impar": b})
         salida.append(e.elementos(eje))
     assert salida[0][0] == salida[1][0]
@@ -203,22 +209,29 @@ def texto(d, xy, t, alto, color, filo=0, borde=(0, 0, 0), ancho=None, grosor=700
 # --- La tragaperras -----------------------------------------------------------------------------------------------
 
 
-def carretes(foto=None):
+def dibujo(tema, i, lado):
+    """El símbolo i de ese tema."""
+    return simbolo(SIMBOLOS[i], lado) if tema == "clasica" else estilos.simbolo(estilos.TEMAS[tema]["simbolos"][i], lado, lado if lado < 20 else 20)
+
+
+def carretes(tema):
     """Tres cilindros de doce caras. La cara 0 es la que mira al frente con el carrete a cero; girando, baja hacia quien juega."""
     n = 64
-    dibujos = {s: simbolo(s, 58) for s in SIMBOLOS}
+    dibujos = [dibujo(tema, i, 60) for i in range(6)]
+    claro, oscuro = ((250, 244, 228), (244, 234, 210)) if tema == "clasica" else estilos.TEMAS[tema]["celda"]
+    raya = tono(oscuro, (90, 70, 40), 0.3)
     for k, orden in enumerate(CARRETES):
         assert len(orden) == CARAS
         im = Image.new("RGB", (n * 4, n * 3))
         for i, s in enumerate(orden):
-            celda = Image.new("RGB", (n, n), (250, 244, 228) if i % 2 == 0 else (244, 234, 210))
+            celda = Image.new("RGB", (n, n), claro if i % 2 == 0 else oscuro)
             q = ImageDraw.Draw(celda)
-            q.line((0, 0, n, 0), fill=(206, 186, 146))
-            q.line((0, n - 1, n, n - 1), fill=(206, 186, 146))
+            q.line((0, 0, n, 0), fill=raya)
+            q.line((0, n - 1, n, n - 1), fill=raya)
             sombra = Image.new("RGBA", (n, n))
-            sombra.paste((120, 92, 50, 90), (3, 5), dibujos[SIMBOLOS[s]].getchannel("A").point(lambda v: v * 0.35))
+            sombra.paste((90, 74, 60, 90), (2, 4), dibujos[s].getchannel("A").point(lambda v: v * 0.35))
             celda.paste(sombra, (0, 0), sombra)
-            celda.paste(dibujos[SIMBOLOS[s]], (3, 3), dibujos[SIMBOLOS[s]])
+            celda.paste(dibujos[s], (2, 2), dibujos[s])
             im.paste(celda, (i % 4 * n, i // 4 * n))
         l = []
         for i in range(CARAS):
@@ -227,7 +240,7 @@ def carretes(foto=None):
             l.append({"from": [round(8 - ANCHO / 2, 3), round(8 - CARA / 2, 3), round(8 - RADIO, 3)], "to": [round(8 + ANCHO / 2, 3), round(8 + CARA / 2, 3), round(8 - RADIO, 3)],
                       "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": i * 30 if i <= 6 else i * 30 - 360}, "shade_direction_override": "up", "light_emission": 15,
                       "faces": {"north": {"uv": [round(q, 4) for q in (u + m, v + m, u + 4 - m, v + 16 / 3 - m)], "texture": "#t"}}})
-        guardar(f"suerte/carrete{k}", l, {"t": im})
+        guardar(f"suerte/carrete_{tema}_{k}", l, {"t": im})
 
 
 def cuerpo_maquina():
@@ -285,46 +298,72 @@ def miradas():
     return [(r * math.sin(a), y, -r * math.cos(a)) for r in (30, 60, 140) for y in (12, 26, 60) for a in np.radians((-80, -60, -40, -20, 0, 20, 40, 60, 80))]
 
 
-def rotulo_maquina(apuesta, color):
-    """El dibujo del arco: lo que cuesta."""
+def rotulo_maquina(apuesta, letra, filo):
+    """El dibujo de encima de la ventana: lo que cuesta."""
     w, h = 288, 72
     im = Image.new("RGBA", (w * 2, h * 2))
     d = ImageDraw.Draw(im)
-    texto(d, (w, h * 0.62), str(apuesta), 92, (255, 226, 128), 7, tono(color, (0, 0, 0), 0.6))
-    texto(d, (w, h * 1.62), "MONEDAS", 44, (255, 250, 236), 5, tono(color, (0, 0, 0), 0.6))
+    texto(d, (w, h * 0.62), str(apuesta), 92, letra, 7, filo)
+    texto(d, (w, h * 1.62), "MONEDAS", 44, letra, 5, filo)
     return im.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def tabla(apuesta, color):
-    """Los premios de esa máquina, en monedas."""
-    w, h = 24 * 14, 8 * 14
-    im = Image.new("RGB", (w * 2, h * 2), tono(color, (8, 10, 24), 0.72))
+def tabla(tema, fondo, letra=(255, 218, 104)):
+    """Los premios de esa máquina, en monedas o en objetos."""
+    w, h, apuesta = 24 * 14, 8 * 14, APUESTAS[tema]
+    im = Image.new("RGB", (w * 2, h * 2), fondo)
     d = ImageDraw.Draw(im)
-    pieza = {s: simbolo(s, 58) for s in SIMBOLOS}
-    filas = [(s, 3, "BOTE" if TRES[i] == 0 else str(TRES[i] * apuesta)) for i, s in enumerate(SIMBOLOS)] + [("corona", 2, str(DOS[0] * apuesta))]
+    pieza = [dibujo(tema, i, 48) for i in range(6)]
+    objetos = OBJETOS.get(tema)
+    filas = [(i, 3, "BOTE" if TRES[i] == 0 else f"×{objetos[i]}" if objetos else str(TRES[i] * apuesta)) for i in range(6)] + [(0, 2, str(DOS[0] * apuesta))]
     for k, (s, veces, premio) in enumerate(filas):
         x, y = 12 + (k // 4) * w, 6 + (k % 4) * 54
         for v in range(veces):
-            im.paste(pieza[s].resize((48, 48), Image.Resampling.LANCZOS), (x + v * 50, y), pieza[s].resize((48, 48), Image.Resampling.LANCZOS))
-        texto(d, (x + w - 28, y + 24), premio, 46, (255, 218, 104) if premio != "BOTE" else (255, 132, 112), ancla="rm")
-    texto(d, (w * 2 - 16, 6 + 3 * 54 + 24), f"Otros 2 iguales: {apuesta}", 32, (236, 240, 252), ancho=w - 24, grosor=600, ancla="rm")
+            im.paste(pieza[s], (x + v * 50, y), pieza[s])
+        texto(d, (x + w - 28, y + 24), premio, 46, letra if premio != "BOTE" else (255, 132, 112), ancla="rm")
+    texto(d, (w * 2 - 16, 6 + 3 * 54 + 24), "2 iguales: premio menor" if objetos else f"Otros 2 iguales: {apuesta}", 32, (236, 240, 252), ancho=w - 24, grosor=600, ancla="rm")
     return im.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def tragaperras(fotos=None):
-    e = cuerpo_maquina()
-    eje = (0, 24, 0)
-    for apuesta, c in MUEBLES.items():
-        paleta = dict(mueble=dict(c=c, brillo=0.5, fino=22), oro=ORO, crema=CREMA, hondo=HONDO, rojo=ROJO, boton=dict(c=(255, 92, 70), luz=True))
-        e.tallar({**paleta, "par": ENCENDIDA, "impar": APAGADA})
-        if not hasattr(e, "oculta"):
-            e.aligerar(miradas())
-        l, ims = con_bombillas(e, paleta, eje)
-        l.append(lamina(-14.75, -9.6, 37, 9.6, 41.8, "r", eje))
-        l.append(lamina(-13.75, -12, 4.6, 12, 12.6, "p", eje))
-        guardar(f"suerte/maquina_{apuesta}", l, {"t": ims, "r": rotulo_maquina(apuesta, c), "p": tabla(apuesta, c)})
-        if fotos:
-            e.foto(28, 12, 12).save(f"{fotos}/maquina_{apuesta}.png")
+def tragaperras(tema, fotos=None):
+    carretes(tema)
+    eje, apuesta = (0, 24, 0), APUESTAS[tema]
+    if tema == "clasica":
+        e, luces = cuerpo_maquina(), (ENCENDIDA, APAGADA)
+        paleta = dict(mueble=dict(c=MUEBLE, brillo=0.5, fino=22), oro=ORO, crema=CREMA, hondo=HONDO, rojo=ROJO, boton=dict(c=(255, 92, 70), luz=True))
+        frente, letra, filo, fondo = -14.75, (255, 226, 128), tono(MUEBLE, (0, 0, 0), 0.6), tono(MUEBLE, (8, 10, 24), 0.72)
+        p = Escultura(((-4, -4, -4), (4, 16, 4)), 0.5)
+        p.pon(p.disco((0, 0, 0), 1.9, 1.2, 0.3, giro(z=90)), "oro")
+        p.pon(p.hueso((0, 0, 0), (0, 11, 0), 0.75, 0.6), "crema")
+        p.pon(p.bola((0, 12.4, 0), 2.5), "rojo")
+        de_palanca = dict(oro=ORO, crema=dict(c=(214, 218, 228), brillo=0.7, metal=1, fino=20), rojo=ROJO)
+    else:
+        q = estilos.TEMAS[tema]
+        e, paleta = estilos.mueble(tema), estilos.paleta(tema)
+        luces = (paleta.pop("par"), paleta.pop("impar"))
+        frente, (letra, filo), fondo = q["placa"], q["letra"], q["tabla"]
+        p, de_palanca = estilos.palanca(tema)
+        # La figura de encima. Gira por su centro, a doce puntos de la base.
+        c, suya = q["remate"]()
+        c.tallar(suya)
+        l, im = c.elementos((0, 12, 0))
+        guardar(f"suerte/remate_{tema}", l, {"t": im})
+    e.tallar({**paleta, "par": luces[0], "impar": luces[1]})
+    e.aligerar(miradas())
+    l, ims = con_bombillas(e, paleta, eje, luces)
+    l.append(lamina(frente, -9.6, 37, 9.6, 41.8, "r", eje))
+    l.append(lamina(-13.75, -12, 4.6, 12, 12.6, "p", eje))
+    guardar(f"suerte/maquina_{tema}", l, {"t": ims, "r": rotulo_maquina(apuesta, letra, filo), "p": tabla(tema, fondo)})
+    # La palanca gira por su pie, que es el centro del modelo.
+    p.tallar(de_palanca)
+    l, im = p.elementos((0, 0, 0))
+    guardar(f"suerte/palanca_{tema}", l, {"t": im})
+    if fotos:
+        e.foto(28, 12, 12).save(f"{fotos}/maquina_{tema}.png")
+        tabla(tema, fondo).resize((1008, 336)).save(f"{fotos}/tabla_{tema}.png")
+
+
+def cristal():
     # Más oscuro arriba y abajo, como un cilindro.
     n = 64
     y = np.abs(np.linspace(-1, 1, n))[:, None]
@@ -336,15 +375,7 @@ def tragaperras(fotos=None):
     k = brillo / np.maximum(brillo + velo[..., 3], 1e-6)
     velo[..., :3] = velo[..., :3] * (1 - k[..., None]) + 255 * k[..., None]
     velo[..., 3] = np.maximum(velo[..., 3], brillo)
-    guardar("suerte/cristal", [lamina(-12.6, -12, 19.4, 12, 34.6, "t", eje)], {"t": Image.fromarray(velo.astype(np.uint8))})
-    # La palanca gira por su pie, que es el centro del modelo.
-    p = Escultura(((-4, -4, -4), (4, 16, 4)), 0.5)
-    p.pon(p.disco((0, 0, 0), 1.9, 1.2, 0.3, giro(z=90)), "oro")
-    p.pon(p.hueso((0, 0, 0), (0, 11, 0), 0.75, 0.6), "crema")
-    p.pon(p.bola((0, 12.4, 0), 2.5), "rojo")
-    p.tallar(dict(oro=ORO, crema=dict(c=(214, 218, 228), brillo=0.7, metal=1, fino=20), rojo=ROJO))
-    l, im = p.elementos((0, 0, 0))
-    guardar("suerte/palanca", l, {"t": im})
+    guardar("suerte/cristal", [lamina(-12.6, -12, 19.4, 12, 34.6, "t", (0, 24, 0))], {"t": Image.fromarray(velo.astype(np.uint8))})
 
 
 # --- La rueda -----------------------------------------------------------------------------------------------------
@@ -503,14 +534,8 @@ def bote(fotos=None):
 if __name__ == "__main__":
     fotos = sys.argv[1] if len(sys.argv) > 1 else None
     if fotos:
-        hoja = Image.new("RGB", (6 * 200, 200), (240, 236, 220))
-        for i, s in enumerate(SIMBOLOS):
-            q = simbolo(s, 192)
-            hoja.paste(q, (i * 200 + 4, 4), q)
-        hoja.save(f"{fotos}/simbolos.png")
         cara_rueda().save(f"{fotos}/cara.png")
-        tabla(25, MUEBLES[25]).resize((1008, 336)).save(f"{fotos}/tabla.png")
-    carretes()
-    tragaperras(fotos)
-    rueda(fotos)
-    bote(fotos)
+    with ProcessPoolExecutor(4) as turno:
+        for q in [turno.submit(tragaperras, t, fotos) for t in APUESTAS] + [turno.submit(f, fotos) for f in (rueda, bote)]:
+            q.result()
+    cristal()

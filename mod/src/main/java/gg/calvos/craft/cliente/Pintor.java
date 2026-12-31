@@ -105,6 +105,24 @@ final class Pintor {
 		this.esquinas(x, y, lado, radio, fondo);
 	}
 
+	/** Una punta de flecha centrada ahí. Con 0 grados apunta hacia arriba; giran como las agujas del reloj. */
+	void flecha(float x, float y, float lado, float grados, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		this.g.pose().rotate((float) Math.toRadians(grados));
+		int filas = Math.round(lado);
+		for (int i = 0; i < filas; i++) {
+			float medio = (i + 1) * 0.42F, hueco = Math.max(0, i - filas * 0.72F) * 1.5F, alto = -lado / 2 + i;
+			if (hueco == 0) {
+				this.caja(-medio, alto, medio * 2, 1.5F, 0, color);
+			} else {
+				this.caja(-medio, alto, medio - hueco, 1.5F, 0, color);
+				this.caja(hueco, alto, medio - hueco, 1.5F, 0, color);
+			}
+		}
+		this.g.pose().popMatrix();
+	}
+
 	void imagen(String cual, float x, float y, int w, int h, int color) {
 		this.textura("lista/" + cual, x, y, w, h, color);
 	}
