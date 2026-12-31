@@ -122,7 +122,7 @@ final class MenuVeintiuna extends MenuMesa {
 		} else if (this.admite()) {
 			for (int k = 0; k < FICHAS.length; k++) {
 				int cual = k;
-				this.boton(5 + k, 1, 1, icono(Items.GOLD_NUGGET, "&fApostar ¤" + FICHAS[k]), j -> {
+				this.boton(5 + k, 1, 1, con(icono(Items.GOLD_NUGGET, "&fApostar ¤" + FICHAS[k]), "ficha_" + FICHAS[k]), j -> {
 					this.elegirSin(cual);
 					this.apostar();
 				});

@@ -130,8 +130,8 @@ public final class MesasCasino {
 	/** Las cartas van del 0 al 51: el palo es n / 13 y el valor, n % 13 (0 es el as). Esta es la que está boca abajo. */
 	public static final int TAPADA = 52;
 	private static final String[] PALOS = {"♠", "♥", "♣", "♦"}, VALORES = {"A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"};
-	/** La primera letra de la fuente «cartas», y el espacio que monta cada una sobre la anterior: ver herramientas/generar_menu_mesas.py. */
-	private static final char NAIPE = '\uE000', MONTA = '\uE0F0';
+	/** La primera letra de la fuente «cartas»; la de las mismas cartas con otra encima, de las que solo se dibuja lo que asoma, y el espacio que junta cada una con la anterior: ver herramientas/generar_menu_mesas.py. */
+	private static final char NAIPE = '\uE000', DEBAJO = '\uE040', MONTA = '\uE0F0';
 
 	/** Cómo se lee una carta: «K♠», con su color. */
 	public static String nombre(int carta) {
@@ -193,8 +193,9 @@ public final class MesasCasino {
 
 		private static MutableComponent cartas(List<Integer> cartas) {
 			StringBuilder s = new StringBuilder();
-			for (int c : cartas) {
-				s.append(s.isEmpty() ? "" : MONTA).append((char) (NAIPE + c));
+			for (int i = 0; i < cartas.size(); i++) {
+				boolean ultima = i == cartas.size() - 1;
+				s.append((char) ((ultima ? NAIPE : DEBAJO) + cartas.get(i))).append(ultima ? "" : MONTA);
 			}
 			return letra(s.toString(), "cartas");
 		}

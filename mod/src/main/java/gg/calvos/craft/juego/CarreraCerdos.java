@@ -238,10 +238,10 @@ final class CarreraCerdos {
 				if (t % 20 == 0) {
 					anunciar();
 					menus().forEach(MenuCarrera::reloj);
-					decir("&fSalen en &e" + (t == 20 ? "1 segundo" : t / 20 + " segundos") + (t > 5 * 20 ? "&f. Se ve desde el jardín." : ""));
 					if (menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
 						t = Math.min(t, APUESTAS.stream().map(a -> CalvosCraft.servidor().getPlayerList().getPlayer(a.quien)).allMatch(j -> j == null || pista.mira(j)) ? EN_PISTA : LISTOS);
 					}
+					decir("&fSalen en &e" + (t == 20 ? "1 segundo" : t / 20 + " segundos") + (t > 5 * 20 ? "&f. Se ve desde el jardín." : ""));
 				}
 				if (--t <= 0) {
 					sortear();

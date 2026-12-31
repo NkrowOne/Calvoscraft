@@ -86,10 +86,10 @@ final class MenuCarrera extends MenuMesa {
 		} else {
 			this.getContainer().setItem(0, icono(Items.PAPER, "&fRecibes tu apuesta multiplicada por lo que paga tu cerdo", "&7Con ¤" + this.apuesta() + " por " + CarreraCerdos.CERDOS.get(this.elegido) + ": ¤" + this.apuesta() * CarreraCerdos.paga(this.elegido)));
 			this.boton(1, 1, 1, icono(Items.GOLD_NUGGET, "&fApostar ¤" + this.apuesta() + " por " + CarreraCerdos.CERDOS.get(this.elegido)), j -> this.apostar());
-			this.boton(2, 1, 1, icono(Items.GOLD_INGOT, "&fFicha de ¤" + this.apuesta(), "&7Cambiar"), j -> this.elegir((this.ficha() + 1) % FICHAS.length));
+			this.boton(2, 1, 1, con(icono(Items.GOLD_INGOT, "&fFicha de ¤" + this.apuesta(), "&7Cambiar"), "ficha_" + this.apuesta()), j -> this.elegir((this.ficha() + 1) % FICHAS.length));
 			for (int c = 0; c < CarreraCerdos.CERDOS.size(); c++) {
 				int cual = c;
-				this.boton(3 + c, 1, 1, this.ficha(c), j -> this.elegirCerdo(cual));
+				this.boton(3 + c, 1, 1, con(this.ficha(c), "cerdo_" + (c + 1)), j -> this.elegirCerdo(cual));
 			}
 		}
 		this.boton(45, 1, 1, icono(Items.ARROW, "&fCerrar"), j -> this.dejar());
