@@ -74,9 +74,11 @@ def transformacion(m):
     return [round(float(v), 4) for v in m.flatten()]
 
 
-def vista(nombre, partes, desde, medida=None, vaiven=None):
-    """@param partes el modelo, su sitio y si va teñido  @param desde los grados con los que empieza la vuelta"""
-    p = np.concatenate([(m @ puntos(q).T).T for q, m, _ in partes])[:, :3]
+def vista(nombre, partes, desde, medida=None, vaiven=None, cabeza=False):
+    """@param partes el modelo, su sitio y si va teñido  @param desde los grados con los que empieza la vuelta  @param cabeza si es el maniquí, que lleva la del jugador"""
+    if cabeza:
+        partes = [*partes, ("escaparate/remate", np.eye(4), False)]
+    p = np.concatenate([(m @ puntos(q).T).T for q, m, _ in partes] + ([np.array([(4, CUELLO, 4, 1), (12, CUELLO + 8.5, 12, 1)], float)] if cabeza else []))[:, :3]
     if medida is not None:
         p = medida
     bajo, alto = p[:, 1].min(), p[:, 1].max()
@@ -104,6 +106,10 @@ def vista(nombre, partes, desde, medida=None, vaiven=None):
             # El juego gira desde el centro de la casilla.
             l.append({"type": "minecraft:model", "model": f"calvoscraft:item/{usados[n]}", "transformation": transformacion(t)}
                      | ({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": [0.41, 0.46, 0.26]}]} if tinte else {}))
+        if cabeza:
+            # Sin saber quién es, el maniquí conserva su remate de madera.
+            l[-1] = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "minecraft:profile", "on_false": l[-1],
+                     "on_true": {"type": "minecraft:special", "base": f"calvoscraft:item/{usados[0]}", "model": {"type": "minecraft:player_head"}, "transformation": transformacion(r @ CABEZA)}}
         return l[0] if len(l) == 1 else {"type": "minecraft:composite", "models": l}
 
     entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]
@@ -155,15 +161,20 @@ def maniqui():
         ("tela", (4.6, 14.6, 6.2), (11.4, 18, 9.8)), ("tela", (4.2, 11.6, 6), (11.8, 14.6, 10)), ("tela2", (4.6, 10.8, 6.3), (11.4, 11.6, 9.7)),
         # Costuras
         ("costura", (7.8, 11.6, 5.92), (8.2, 23.2, 10.08)), ("costura", (4.12, 14.4, 5.92), (11.88, 14.8, 10.08)),
-        # Cuello y su remate
-        ("tela2", (6.6, 24, 6.8), (9.4, 25.4, 9.2)), ("madera", (6.3, 25.4, 6.5), (9.7, 26, 9.5)), ("madera2", (7.1, 26, 7.1), (8.9, 27.2, 8.9)), ("laton", (7.5, 27.2, 7.5), (8.5, 28, 8.5)),
         # El pie
         ("madera2", (6, 10.2, 7), (10, 10.8, 9)), ("laton", (7.1, 9.4, 7.1), (8.9, 10.2, 8.9)), ("madera", (7.4, 1, 7.4), (8.6, 9.4, 8.6)), ("madera2", (6.6, 0.6, 6.6), (9.4, 1.6, 9.4)),
         ("madera", (2.6, 0, 7.3), (13.4, 0.9, 8.7)), ("madera", (7.3, 0, 2.6), (8.7, 0.9, 13.4)),
     ]
+    # Lo que lleva encima del cuello quien no tiene cabeza
+    remate = [("tela2", (6.6, 24, 6.8), (9.4, 25.4, 9.2)), ("madera", (6.3, 25.4, 6.5), (9.7, 26, 9.5)), ("madera2", (7.1, 26, 7.1), (8.9, 27.2, 8.9)), ("laton", (7.5, 27.2, 7.5), (8.5, 28, 8.5))]
     caras = ("north", "south", "east", "west", "up", "down")
-    elementos = [{"from": list(a), "to": list(b), "faces": {c: {"uv": [donde[t][0], donde[t][1], donde[t][0] + 4, donde[t][1] + 4], "texture": "#t"} for c in caras}} for t, a, b in piezas_]
-    (RES / "models/item/escaparate/maniqui.json").write_text(json.dumps({"textures": {"t": "calvoscraft:item/escaparate/maniqui", "particle": "calvoscraft:item/escaparate/maniqui"}, "elements": elementos}, separators=(",", ":")) + "\n")
+    for nombre, cuales in (("maniqui", piezas_), ("remate", remate)):
+        elementos = [{"from": list(a), "to": list(b), "faces": {c: {"uv": [donde[t][0], donde[t][1], donde[t][0] + 4, donde[t][1] + 4], "texture": "#t"} for c in caras}} for t, a, b in cuales]
+        (RES / f"models/item/escaparate/{nombre}.json").write_text(json.dumps({"textures": {"t": "calvoscraft:item/escaparate/maniqui", "particle": "calvoscraft:item/escaparate/maniqui"}, "elements": elementos}, separators=(",", ":")) + "\n")
+
+
+#: La cabeza de un jugador se dibuja boca abajo desde su base, y el maniquí mira hacia z negativa.
+CABEZA = mueve(8, CUELLO, 8) @ np.diag((-1.0, -1, 1, 1))
 
 
 def en_la_espalda(x, y, z, vuelta, ladea, escala):
@@ -273,10 +284,10 @@ def main():
         if not q.stem[-1].isdigit() and q.stem not in VACIOS:
             if q.stem in COLGADOS and q.stem != "guitarra":
                 partes = [("escaparate/maniqui", quieto, False), (f"arma/{q.stem}", en_la_espalda(*COLGADOS[q.stem]), False)]
-                vista(q.stem, partes, 0)
+                vista(q.stem, partes, 0, cabeza=True)
             else:
                 vista(q.stem, [(f"arma/{q.stem}", quieto, False)], 180, vaiven=48 if q.stem.startswith("pizza") else None)  # Las pizzas no enseñan la base.
-    vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0)
+    vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0, cabeza=True)
     for q, dibujo in PLATOS.items():
         assert not (RES / "items/escaparate" / f"{q}.json").exists(), f"«{q}» ya es un arma o un juguete: cambia una de las dos claves"
         plato(q, "minecraft:item/generated", dibujo, grosor=2.0, vaiven=34)
@@ -284,7 +295,7 @@ def main():
     from generar_mochilas import ALTOS, ESTILOS
     for estilo in ESTILOS:
         for talla in range(3):
-            vista(f"mochila_{estilo}_{talla}", [("escaparate/maniqui", quieto, False), (f"mochila/{estilo}_{talla}", en_la_espalda(0, 1 + ALTOS[estilo][talla] / 2, 2.2, 0, 0, 1), True)], 0)
+            vista(f"mochila_{estilo}_{talla}", [("escaparate/maniqui", quieto, False), (f"mochila/{estilo}_{talla}", en_la_espalda(0, 1 + ALTOS[estilo][talla] / 2, 2.2, 0, 0, 1), True)], 0, cabeza=True)
 
     letras = iter(range(0xE300, 0xE5FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
