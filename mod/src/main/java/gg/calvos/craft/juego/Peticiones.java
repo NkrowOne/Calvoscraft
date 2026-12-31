@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Modpack;
 import gg.calvos.craft.red.AvisoPayload;
 import gg.calvos.craft.red.ParticipantesPayload;
 import gg.calvos.craft.red.PeticionPayload;
@@ -87,6 +88,9 @@ public final class Peticiones {
 	/** @param viaje si la tarjeta ya dice que hay que ir a la ciudad */
 	static boolean mostrar(ServerPlayer j, PeticionPayload que, String acepta, String rechaza, boolean viaje) {
 		boolean tarjeta = ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
+		if (tarjeta && Modpack.de(j) != Modpack.Estado.AL_DIA) { // Un modpack anterior no tiene el dibujo de la moneda.
+			que = new PeticionPayload(que.id(), que.figura(), que.cara(), que.apartado(), que.titulo(), que.detalle().replaceAll("¤(\\d+)", "$1 monedas"), que.aceptar(), que.rechazar(), que.quedan(), que.total());
+		}
 		if (!tarjeta && !Bedrock.es(j)) {
 			return false;
 		}

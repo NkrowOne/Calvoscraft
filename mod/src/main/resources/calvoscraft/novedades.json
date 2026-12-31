@@ -92,6 +92,15 @@
      ]
     },
     {
+     "icono": "firework_rocket",
+     "titulo": "Premios de los eventos",
+     "cambios": [
+      "Participar en los eventos tiene premio, aunque no ganes: torneo, asalto del Rey Creeper, noche de caza, concurso de construcción y Juegos del Calvo.",
+      "Quien gana el torneo recibe &e¤1000&f. Vencer al Rey Creeper da &e¤600&f y una tirada gratis de la Calvomática.",
+      "Los anuncios de cada evento muestran las monedas que puedes ganar. Consúltalas en &e/juegos eventos&f."
+     ]
+    },
+    {
      "icono": "oak_sign",
      "titulo": "Comercios",
      "solo": "bedrock",

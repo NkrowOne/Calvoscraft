@@ -28,6 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -129,6 +130,9 @@ abstract class Partida {
 		int golpea = -100;
 		/** El último que le ha dado, para saber quién lo ha tirado. */
 		Jugador autor;
+		/** Los segundos que ha estado en juego, y en cuántos de ellos hacía algo. */
+		private int segundos, activos;
+		private float miraba = Float.NaN;
 
 		Jugador(ServerPlayer j, Vec3 vuelta, float giro, boolean juega) {
 			this.j = j;
@@ -140,6 +144,21 @@ abstract class Partida {
 
 		String nombre() {
 			return this.j.getGameProfile().name();
+		}
+
+		/** Una vez por segundo, mientras sigue en juego. Que lo empujen no cuenta: tiene que mover la cámara o pulsar algo. */
+		void observar() {
+			float mira = this.j.getYRot() * 31 + this.j.getXRot();
+			this.segundos++;
+			if (mira != this.miraba && !Float.isNaN(this.miraba) || Util.getMillis() - this.j.getLastActionTime() < 5000) {
+				this.activos++;
+			}
+			this.miraba = mira;
+		}
+
+		/** Ha jugado de verdad: quien entra y se queda quieto no cobra. */
+		boolean participa() {
+			return this.activos * 2 >= this.segundos;
 		}
 	}
 

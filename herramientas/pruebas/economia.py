@@ -49,8 +49,6 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {
-    "juegos": 300,          # máximo diario de los juegos y los esbirros (jugabilidad)
-    "eventos": {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400},  # asalto 300-600, caza 200-800, torneo 300-1000 y concurso (jugabilidad)
     "mundo": 300,           # máximo diario por explorar en supervivencia (supervivencia)
     "mundo_minuto": 4.5,    # lo que da por minuto, además del botín
     "discord": 600,         # una vez, por vincular la cuenta (jugabilidad)
@@ -58,7 +56,9 @@ EN_CAMINO = {
     "baratos": [100, 200, 300, 100, 200, 300],  # tres juguetes y tres instrumentos, fuera de la cápsula (juguetes)
     "caros": [8000, 8000, 8000, 12_000, 12_000, 20_000],  # para presumir (juguetes)
 }
-EVENTOS_AHORA = {"3 h": 200, "7 h, construyendo": 100, "7 h": 350, "21 h": 850}
+JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
+# Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
+EVENTOS_AHORA = {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400}
 
 # Horas y días a la semana; minutos de cada día en juegos, en eventos, explorando y a su aire (construir o charlar, que no da monedas);
 # días que hace el encargo de Ivy y los recados, y misiones de la semana que completa.
@@ -115,15 +115,14 @@ def ingresos(nombre, despues):
     dias = p["dias"]
     semana = MINUTOS_IVY * p["ivy"] + MINUTOS_RECADOS * p["recados"] + MINUTOS_SEMANALES[p["semanales"]]
     libres = p["horas"] * 60 / dias - 1 - p["juegos"] - p["eventos"] - p["aire"] - semana / dias
-    tope = max(TOPE_JUEGOS, EN_CAMINO["juegos"]) if despues else TOPE_JUEGOS
     r = {
         # Entrar a diario lleva la racha a 110, con 200 el séptimo día y 500 cada treinta; quien no entra a diario vuelve a empezar.
         "Regalo diario": 7 * 110 + 200 + 7 * 500 / 30 if dias == 7 else sum(50 + 10 * i for i in range(dias)),
         "Encargo de Ivy": IVY * p["ivy"],
         "Recados": 2 * RECADO * p["recados"],
         "Misiones de la semana": SEMANAL * p["semanales"] + (SEMANAL_EXTRA if p["semanales"] >= SEMANAL_BASTAN else 0),
-        "Juegos y esbirros": dias * min(tope, p["juegos"] * 5 * tope / TOPE_JUEGOS),
-        "Eventos": (EN_CAMINO["eventos"] if despues else EVENTOS_AHORA)[nombre],
+        "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
+        "Eventos": EVENTOS_AHORA[nombre],
     }
     if despues:
         r["Mundo libre"] = dias * min(EN_CAMINO["mundo"], p["explora"] * EN_CAMINO["mundo_minuto"])
@@ -247,14 +246,13 @@ def principal():
         hora = statistics.mean(total[q] / p["horas"] for q, p in JUGADORES.items())
         tabla(["Compra", "Precio", "Horas", *JUGADORES], [[n, p, f"{p / hora:.1f}"] + [f"{p / (total[q] * CESTA[parte][0] / 100):.1f}" for q in JUGADORES] for n, parte, p, _ in METAS])
         print("## Lo que da cada minuto\n")
-        juegos = max(TOPE_JUEGOS, EN_CAMINO["juegos"])
         medio = statistics.mean(p / m for lista in ANO for m, p in lista)
         tabla(["Actividad", "Por minuto", "Como máximo"], [
             ["Encargo de Ivy", f"{IVY / MINUTOS_IVY:.1f}", f"{IVY} al día"],
             ["Recados", f"{2 * RECADO / MINUTOS_RECADOS:.1f}", f"{2 * RECADO} al día"],
             ["Misiones de la semana", f"{(5 * SEMANAL + SEMANAL_EXTRA) / MINUTOS_SEMANALES[5]:.1f}", f"{5 * SEMANAL + SEMANAL_EXTRA} a la semana"],
-            ["Juegos y esbirros", f"{5:.1f} → {5 * juegos / TOPE_JUEGOS:.1f}", f"{TOPE_JUEGOS} → {juegos} al día"],
-            ["Eventos", f"→ {EN_CAMINO['eventos']['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EN_CAMINO['eventos']['21 h']} a la semana"],
+            ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
+            ["Eventos", f"{EVENTOS_AHORA['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS_AHORA['21 h']} a la semana"],
             ["Mundo libre", f"→ {EN_CAMINO['mundo_minuto']}, más el botín", f"{EN_CAMINO['mundo']} al día"],
             ["Ventas a Candela", f"{medio:.1f}", f"{TOPE_VENTAS} al día"],
         ])

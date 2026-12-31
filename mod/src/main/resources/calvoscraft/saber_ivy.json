@@ -925,7 +925,7 @@
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
- "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas; derrotarlo, 600 y una tirada gratis. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires."},
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
@@ -933,7 +933,7 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Conéctate un poco antes y pulsa Participar."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
@@ -949,16 +949,16 @@
 
 {"id": "caza_premio", "tema": "los premios de la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué se gana en la noche de caza", "premios de la noche de caza", "qué dan por vencer a la tejedora", "dónde está mi trofeo de la caza", "cómo coloco el trofeo de la caza", "trofeos de la noche de caza", "poner el trofeo del cerril en mi parcela"],
- "respuesta": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil trofeos\".",
- "bedrock": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil coleccion\"."},
+ "respuesta": "Participar da 200 monedas, y cada criatura que ayudes a vencer, otras 200. La primera vez recibes su trofeo: colócalo en tu parcela desde \"/perfil trofeos\".",
+ "bedrock": "Participar da 200 monedas, y cada criatura que ayudes a vencer, otras 200. La primera vez recibes su trofeo: colócalo en tu parcela desde \"/perfil coleccion\"."},
 
 {"id": "concurso", "tema": "el concurso de construcción",
  "preguntas": ["cómo participo en el concurso", "cuál es el tema del concurso", "cómo voto en el concurso", "cuándo se vota", "qué es la obra de la semana", "presentar mi parcela al concurso"],
- "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se visitan las obras y se vota.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. La obra más votada lleva una semana el cartel de Obra de la semana."]},
+ "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se vota. Presentar una obra da 300 monedas; votar, 100.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. Las tres obras más votadas ganan 1000, 700 y 500 monedas."]},
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para ver hacia dónde está. Ve con armas y armadura: tienes que vencer a los cuatro guardias para abrir el cofre, y la carga es para quien lo abra primero."},
+ "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Hay que vencer a cuatro guardias: lleva armas y armadura. La carga es para quien abra el cofre, y todos los que peleen ganan 100 monedas."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],
