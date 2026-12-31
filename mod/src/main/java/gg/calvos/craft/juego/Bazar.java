@@ -125,7 +125,7 @@ final class Bazar {
 			return new Accion("Comprar por " + Cupones.precio(cuesta), falta > 0 ? Tono.GRIS : Tono.CUPON, j -> {
 				if (falta > 0) {
 					this.contestar(Cupones.faltan(falta));
-				} else if (this.confirmado("cupones " + clave, Cupones.cupones(cuesta))) {
+				} else if (this.confirmado("cupones " + clave, null)) {
 					this.contestar(comprar.apply(j));
 				}
 			});

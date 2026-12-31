@@ -138,7 +138,11 @@ final class Arsenal {
 
 		/** Con el arma en la mano, se le pone en el momento. */
 		private String estrenar(ServerPlayer j, Aspectos.Aspecto a, String dice) {
-			return Aspectos.tiene(j, a) && Aspectos.puede(j, a) && !Aspectos.lleva(j, a) ? "Comprado. " + Aspectos.cambiar(j, a) : dice;
+			if (!Aspectos.tiene(j, a) || !Aspectos.puede(j, a) || Aspectos.lleva(j, a)) {
+				return dice;
+			}
+			Aspectos.cambiar(j, a);
+			return "Comprado y puesto.";
 		}
 	}
 }

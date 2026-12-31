@@ -149,14 +149,14 @@ abstract class MenuEscaparate extends Botonera {
 		return Parcelas.cuenta(this.jugador.getUUID()).monedas;
 	}
 
-	/** @param cual lo que se confirma con otro clic @return si ya se puede cobrar */
+	/** @param cual lo que se confirma con otro clic; @param cuanto null si ya se lee en el botón @return si ya se puede cobrar */
 	protected final boolean confirmado(String cual, String cuanto) {
 		if (cual.equals(this.armado)) {
 			this.armado = null;
 			return true;
 		}
 		this.armado = cual;
-		this.contestar("Confirma con otro clic: " + cuanto + ".");
+		this.contestar("Confirma con otro clic" + (cuanto == null ? "." : ": " + cuanto + "."));
 		return false;
 	}
 

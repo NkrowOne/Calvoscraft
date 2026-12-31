@@ -20,6 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
+SOLO_VENTANA = ("juego_", "mapa_")  # las que ningún cofre lleva en su título: no gastan letra
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)
@@ -1224,7 +1225,6 @@ def instrumentos():
     return m
 
 
-
 @icono
 def cupones():
     """Tres cupones en abanico, con la corona y el resguardo claro."""
@@ -1238,6 +1238,57 @@ def cupones():
     return m
 
 
+@icono
+def mapa_mensaje():
+    """Dos bocadillos: el de quien escribe, delante, y el de quien contesta."""
+    m = Mini(24, 24, 12)
+    for x, y, z, w, h, color, frente in (
+        (4.6, 9, 3.4, 6.6, 9, CELESTE, None),
+        (-2, 3.4, -1.6, 8.6, 11, BLANCO, ["w" * 17] * 4 + ["wwwzzwwwzzwwwzzww"] * 2 + ["w" * 17] * 5),
+    ):
+        m.caja(x - w, y + 1.4, z - 1.8, x + w, y + h - 1.4, z + 1.8, color, frente[2:-2] if frente else None)
+        m.caja(x - w + 1.4, y, z - 1.8, x + w - 1.4, y + h, z + 1.8, color, None if frente is None else [f[1:-2] for f in frente])
+    m.caja(-7.6, 1.4, -3.4, -4, 3.6, 0.2, BLANCO)
+    m.caja(-7.6, -0.6, -3.4, -5.8, 1.6, 0.2, BLANCO)
+    m.caja(7, 6.6, 1.6, 9.4, 9.2, 5.2, CELESTE)
+    return m
+
+
+@icono
+def mapa_correo():
+    """Un sobre con su lacre y la carta asomando."""
+    m = Mini(22, 24, 14)
+    m.caja(-6.6, 5, -0.4, 6.6, 15.4, 0.6, BLANCO, ["wwwwwwwwwwwww", "wwzzzzzzzwwww", "wwwwwwwwwwwww", "wwzzzzzzzzzww"] + ["wwwwwwwwwwwww"] * 6)
+    m.caja(-9, 0, -1.6, 9, 11.4, -0.4, CREMA)
+    m.caja(-9, 0, 0.6, 9, 11.4, 1.6, (226, 206, 164))
+    for i in range(9):  # La solapa, en escalones hasta el lacre.
+        q = 9 - i
+        m.caja(-q, 11.4 - (i + 1) * 0.74, -2.1, q, 11.4 - i * 0.74, -1.5, (236, 216, 176))
+    m.caja(-1.8, 3.4, -3, 1.8, 7, -1.9, ROJO)
+    m.caja(-0.9, 4.3, -3.4, 0.9, 6.1, -2.9, ROJO2)
+    return m
+
+
+@icono
+def mapa_voz():
+    """Unos cascos con su micrófono."""
+    m = Mini(22, 28, 14)
+    for a in range(0, 181, 12):  # La diadema.
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        m.caja(7.2 * c - 1.3, 7.6 + 7.4 * s - 1.1, -1.4, 7.2 * c + 1.3, 7.6 + 7.4 * s + 1.1, 1.4, (62, 72, 104), gira=(0, 0, a - 90))
+    for q in (-1, 1):
+        a, b = sorted((q * 5.2, q * 8.2))
+        m.caja(a, 1.2, -3.2, b, 9, 3.2, AZUL)
+        a, b = sorted((q * 8.2, q * 9.4))
+        m.caja(a, 2.4, -2.2, b, 7.8, 2.2, ORO)
+        a, b = sorted((q * 3.8, q * 5.2))
+        m.caja(a, 2, -2.6, b, 8.2, 2.6, NEGRO)
+    m.caja(-8, 1.6, -6.6, -7, 2.6, -2.8, HIERRO)
+    m.caja(-8, 1.6, -7.4, -2.6, 2.6, -6.4, HIERRO)
+    m.caja(-3.4, 0.8, -8.2, -0.4, 3.4, -5.6, ROJO)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -1245,10 +1296,10 @@ def main():
     for viejo in destino.glob("*.png"):
         viejo.unlink()
     letras = {}
-    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8)))
+    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8)))
     for k, m in fotos.items():
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
-        if k.startswith("juego_"):
+        if k.startswith(SOLO_VENTANA):
             continue
         i = len(letras)  # Las de los juegos no van en la hoja.
         d = m.revelar(COFRE * E)
@@ -1256,7 +1307,7 @@ def main():
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
         letras[k] = chr(0xE200 + i)
     hoja.save(RES / "textures/font/titulos.png", optimize=True)
-    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8) * 8, "\0")
+    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8) * 8, "\0")
     (RES / "font/titulos.json").write_text(json.dumps({"providers": [
         {"type": "space", "advances": ESPACIOS},
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},
