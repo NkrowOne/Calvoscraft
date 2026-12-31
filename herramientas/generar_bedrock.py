@@ -186,7 +186,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "rotulo/hito_")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -1121,7 +1121,8 @@ def obras():
 
 
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
-VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]}}
+VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
+         "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
 
 
 def una_talla(nombre, lista, cual):

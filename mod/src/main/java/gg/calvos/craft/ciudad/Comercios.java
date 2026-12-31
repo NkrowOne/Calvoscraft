@@ -27,8 +27,11 @@ final class Comercios {
 	private static final double CERCA = 16;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15);
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven o tren */
-	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo) {
+	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
+	private static long hora;
+
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, horas o minutos */
+	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, double lejos) {
 		Transformation forma(int vez) {
 			Quaternionf q = frente(this.giro);
 			float z = 0;
@@ -36,6 +39,8 @@ final class Comercios {
 				case "giro" -> q.rotateY((float) Math.toRadians(vez % 4 * 90));
 				case "rueda" -> q.rotateZ((float) Math.toRadians(vez % 8 * -45));
 				case "vaiven" -> q.rotateY((float) Math.toRadians(vez % 2 == 0 ? 28 : -28));
+				case "horas" -> q.rotateZ((float) Math.toRadians((hora + 6000) % 12000 * 0.03));
+				case "minutos" -> q.rotateZ((float) Math.toRadians(hora % 1000 * 0.36));
 				case "tren" -> z = vez % 2 == 0 ? this.tramo : -this.tramo;
 				default -> {
 				}
@@ -77,7 +82,12 @@ final class Comercios {
 		return o.get(clave).getAsDouble();
 	}
 
+	private static void mirarHora(ServerLevel nivel) {
+		hora = Math.floorMod(nivel.getOverworldClockTime(), 24000L);
+	}
+
 	static void preparar(ServerLevel nivel) {
+		mirarHora(nivel);
 		MOVILES.clear();
 		PISTA.clear();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
@@ -134,11 +144,11 @@ final class Comercios {
 		Vida.Pieza p = Vida.poner(x, y, z, () -> {
 			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
 			f.setTransformation(este[0].forma(vez(nivel)));
-			f.setBrightnessOverride(DENTRO);
+			f.setBrightnessOverride(o.has("calle") ? null : DENTRO);
 			f.setViewRange(vista);
 			return f;
 		});
-		este[0] = new Movil(p, modo, giro, escala, o.has("tramo") ? (float) de(o, "tramo") : 0);
+		este[0] = new Movil(p, modo, giro, escala, o.has("tramo") ? (float) de(o, "tramo") : 0, o.has("lejos") ? de(o, "lejos") : 72);
 		MOVILES.add(este[0]);
 	}
 
@@ -159,8 +169,9 @@ final class Comercios {
 
 	static void tick(ServerLevel nivel, int t) {
 		if (t % PASO == 0) {
+			mirarHora(nivel);
 			for (Movil m : MOVILES) {
-				if (m.pieza.viva() && alguien(nivel, m.pieza.x, m.pieza.y, m.pieza.z, 72)) {
+				if (m.pieza.viva() && alguien(nivel, m.pieza.x, m.pieza.y, m.pieza.z, m.lejos)) {
 					((Adorno.Figura) m.pieza.entidad).mover(m.forma(t / PASO), PASO);
 				}
 			}

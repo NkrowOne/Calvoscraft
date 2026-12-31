@@ -24,6 +24,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -384,6 +385,10 @@ public final class Obras {
 				}
 				BlockState hay = nivel.getBlockState(pos.set(x, y, z));
 				if (hay != nuevo && (viejo == null || hay.is(viejo.getBlock()) || hay.canBeReplaced() || tierra(hay) && tierra(viejo))) {
+					// Lo de un estante es decorado: si se deja dentro, cae al suelo y cualquiera se lo lleva.
+					if (viejo != null && nivel.getBlockEntity(pos) instanceof ShelfBlockEntity estante) {
+						estante.clearContent();
+					}
 					nivel.setBlock(pos, nuevo, SIN_AVISOS);
 					cambiados++;
 				}

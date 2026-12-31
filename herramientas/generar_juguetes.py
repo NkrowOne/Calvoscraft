@@ -138,7 +138,7 @@ def luces():
         g = {"origin": [8, 8, 8], "x": (-34, -12, 16)[k % 3], "y": k * 45, "z": 0}
         t = list(COLORES)[k % 4]
         l.append({"from": [8 - 5.2, 8, -16], "to": [8 + 5.2, 8, 4.5], "light_emission": 15, "rotation": g, "faces": {"up": q(t, (0, 16, 16, 0)), "down": q(t)}})
-        l.append({"from": [8, 8 - 5.2, -16], "to": [8, 8 + 5.2, 4.5], "light_emission": 15, "rotation": g, "faces": {"east": {**q(t), "rotation": 90}, "west": {**q(t), "rotation": 270}}})
+        l.append({"from": [8, 8 - 5.2, -16], "to": [8, 8 + 5.2, 4.5], "light_emission": 15, "rotation": g, "faces": {"east": {**q(t), "rotation": 270}, "west": {**q(t), "rotation": 90}}})
     lamina("focos_cristal", {k: haz(c, 32, .2, 150, .12) for k, c in COLORES.items()}, l)
 
 

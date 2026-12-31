@@ -94,6 +94,16 @@
      ]
     },
     {
+     "icono": "bell",
+     "titulo": "La ciudad crece",
+     "cambios": [
+      "Detrás del rótulo de Calvos.gg hay un pueblo blanco: tres calles de casas en la ladera, con una iglesia y un campanario.",
+      "En los barrios encontrarás la Torre del Reloj, que marca la hora del juego, la Torre Jardín, el Gran Roble, con un mirador en su copa, y un molino.",
+      "La inmobiliaria y la paquetería están ahora a los lados de la plaza, que queda más despejada.",
+      "Escribe &e/descubrir &fy sigue la flecha: cada sitio nuevo te da &e¤25&f."
+     ]
+    },
+    {
      "icono": "compass",
      "titulo": "Caminos y avisos",
      "cambios": [

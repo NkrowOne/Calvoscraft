@@ -646,12 +646,13 @@ for x, z, g in ((6, 24, 3), (-7, 24, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
-for x, z in ((-6, -25), (5, -25), (-9, 22), (9, 22), (-25, -5), (25, -5)):
+for x, z in ((-6, -25), (5, -25), (-14, 16), (13, 16), (-25, -5), (25, -5)):
     md.farola(L, x, P + 1, z)
-for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (14, 18, "red"), (20, 18, "red")):
+# Los dos camiones de comida, fuera del canal, en las esquinas de césped; dentro quedan los puestos y una mesa detrás de cada uno.
+for x, z, c in ((-21, 18, "blue"), (20, 18, "red"), (-39, 22, "blue"), (-34, 28, "blue"), (39, 22, "red"), (34, 28, "red")):
     md.sombrilla(L, x, P + 1, z, c)
-md.furgoneta(L, -20, P + 1, 21, "blue", -1)
-md.furgoneta(L, 13, P + 1, 22, "red", -1)
+md.furgoneta(L, -42, P + 1, 25, "blue", -1)
+md.furgoneta(L, 36, P + 1, 25, "red", -1)
 
 
 def obra(x, y, z, material):
@@ -1081,7 +1082,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "suerte.py", "alrededores.py", "postes.py", "sueltos.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "hitos.py", "ladera.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "suerte.py", "alrededores.py", "postes.py", "sueltos.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------
