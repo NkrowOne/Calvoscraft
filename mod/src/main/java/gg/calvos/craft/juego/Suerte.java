@@ -50,7 +50,7 @@ public final class Suerte {
 	static final int PRECIO_RUEDA = 50;
 	/** Los gajos, en el sentido de las agujas del reloj: monedas, o una de estas dos cosas. */
 	private static final int FICHA = -1, OTRA = -2;
-	static final int[] GAJOS = {250, 10, 25, 10, 50, 10, 25, 10, -1, 10, 25, 10, 100, 10, 50, -2};
+	static final int[] GAJOS = {250, 0, 25, 10, 0, 50, 10, 0, -1, 0, 25, 10, 100, 0, 50, -2};
 
 	/** Las doce caras de cada carrete, por el puesto de su símbolo en {@link Tema}. */
 	static final int[][] CARRETES = {
@@ -567,6 +567,14 @@ public final class Suerte {
 				return;
 			}
 			dar(t, "Premios de la rueda");
+			if (que == 0) {
+				cartel(nivel, "&f&lSUERTE\n&fla próxima vez", 2, arriba);
+				if (j != null) {
+					ensenar(j, "&7Suerte la próxima vez");
+				}
+				sonar(p, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
+				return;
+			}
 			cartel(nivel, que == FICHA ? "&d&lTIRADA GRATIS\n&fpara la Calvomática" : "&e&l+" + t.monedas + " monedas", 2, arriba);
 			if (j != null) {
 				j.sendSystemMessage(que == FICHA
@@ -579,7 +587,7 @@ public final class Suerte {
 				nivel.sendParticles(ParticleTypes.FIREWORK, arriba.x, arriba.y, arriba.z, 90, 0.4, 0.3, 0.4, 0.2);
 			}
 		}
-		if (n > SalaSuerte.GIRO + 6 && !(t.monedas > 0 && t.monedas < PRECIO_RUEDA)) {
+		if (n > SalaSuerte.GIRO + 6 && (t.monedas >= PRECIO_RUEDA || t.fichas > 0)) {
 			melodia(p, n - SalaSuerte.GIRO - 7, t.monedas >= 100 || t.fichas > 0 ? 2 : 1);
 		}
 		if (n == SalaSuerte.GIRO + 7 && t.monedas > 0 && t.monedas < PRECIO_RUEDA) {
@@ -721,7 +729,7 @@ public final class Suerte {
 	private static void ventanaRueda(ServerPlayer j) {
 		boolean gratis = gratis(j.getUUID());
 		List<DialogBody> cuerpo = List.of(
-			texto("&fPuedes ganar hasta &e250 monedas&f, &duna tirada gratis &fen la Calvomática u otro giro."),
+			texto("&fPuedes ganar hasta &e250 monedas&f, &duna tirada gratis &fen la Calvomática u otro giro. También hay casillas sin premio."),
 			texto(gratis ? "&fTu primera tirada de hoy es &agratis&f. ¿Quieres girar la rueda?" : "&fGirar la rueda cuesta &e" + PRECIO_RUEDA + " monedas&f. ¿Quieres hacerlo?"), Ventanas.saldo(j, "Tiradas gratis", 0, null)
 		);
 		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por " + PRECIO_RUEDA + " monedas", gratis ? "&7Las demás de hoy costarán " + PRECIO_RUEDA + " monedas" : "&7Mañana tendrás otra tirada gratis", 244, orden("/suerte girar"))));
