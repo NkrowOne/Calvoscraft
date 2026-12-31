@@ -27,8 +27,8 @@ import net.minecraft.world.item.component.ItemLore;
  */
 final class MenuPerfil extends Botonera {
 	private static final Lamina LAMINA = MenuColeccion.LAMINA, COMUN = MenuMisiones.LAMINA;
-	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608;
-	/** Las cuatro filas de casillas de una página de progresos. */
+	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E;
+	/** Lo que cabe de una página de progresos sin los gráficos del servidor. */
 	private static final int CASILLAS = 36;
 	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
 	static final int MISIONES = 0, SEMANALES = 1, COLECCION = 2, PROGRESOS = 3;
@@ -98,11 +98,6 @@ final class MenuPerfil extends Botonera {
 		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
 		MenuPerfil m = new MenuPerfil(0, j.getInventory(), j, vista);
 		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuPerfil(id, inventario, j, vista), m.titulo(vista == Vista.SEMANA ? m.resumen() : "")), m.resumen());
-	}
-
-	/** El botón de volver de la cabecera, en ese sitio. */
-	static MutableComponent atras(int x) {
-		return LAMINA.en(LAMINA.datos.get("atras").getAsString(), x, 18, CLARO);
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
@@ -253,7 +248,7 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private int caben() {
-		return this.tactil ? 10 : CASILLAS;
+		return this.tactil ? 10 : this.entero() ? 72 : CASILLAS;
 	}
 
 	private int hojas() {
@@ -262,7 +257,7 @@ final class MenuPerfil extends Botonera {
 
 	// --- El dibujo --------------------------------------------------------------------------------------------
 
-	private static int parte(int van, int todos) {
+	static int parte(int van, int todos) {
 		return van == 0 ? 0 : van >= todos ? 20 : Math.clamp(van * 20 / todos, 1, 19);
 	}
 
@@ -279,18 +274,10 @@ final class MenuPerfil extends Botonera {
 			String v = Semana.plan().vecino();
 			return this.lineas(
 				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v)).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
-					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO)).append(atras(151))
+					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO))
 			);
 		}
-		int[] total = this.total();
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, "progresos", this.nombre(), frase);
-		if (frase.isEmpty()) {
-			t.append(COMUN.escribir("mision_frase0", 6.6, Titulos.TEXTO, this.resumen(), MenuMisiones.SALUDO));
-			for (int i = 0; i < 2; i++) {
-				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(parte(total[0], total[1])).getAsJsonArray().get(i).getAsString(), Titulos.TEXTO + 55 * i, 55, CLARO));
-			}
-		}
-		t.append(atras(151));
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, "progresos", this.nombre(), !frase.isEmpty() ? frase : this.pagina != null ? "Primero, los que te faltan." : "Elige una página.");
 		return this.pagina != null ? this.casillas(t) : this.lineas(t);
 	}
 
@@ -303,25 +290,36 @@ final class MenuPerfil extends Botonera {
 			if (semana) {
 				t.append(LAMINA.escribir("coleccion_renglon" + i, 6.4, 28, r.nombre, CLARO));
 			}
-			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.4, 28, MenuColeccion.recortar(r.detalle, 5.4, 90), r.color()))
+			t.append(LAMINA.escribir("coleccion_detalle" + i, 5.4, 28, LAMINA.recortar(r.detalle, 5.4, 90), r.color()))
 				.append(LAMINA.escribir("coleccion_cuenta" + i, 5.8, 160 - LAMINA.ancho(r.cuenta, 5.8), r.cuenta, r.van >= r.todos ? VERDE : ORO))
 				.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barras").get(i).getAsJsonArray().get(parte(r.van, r.todos)).getAsString(), 124, 36, CLARO));
 			if (r.aviso) {
 				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("avisos").get(i).getAsString(), (int) Math.ceil(30 + LAMINA.ancho(r.nombre, 6.4)), 8, CLARO));
 			}
 		}
-		return t;
+		if (semana) {
+			UUID id = this.jugador.getUUID();
+			int van = Semana.hechas(id), bastan = Semana.BASTAN, faltan = bastan - van;
+			MenuColeccion.resumen(t, "Recompensa semanal", de(Math.min(van, bastan), bastan), faltan <= 0 ? "Semana completa" : faltan == 1 ? "Te falta una misión" : "Te faltan " + faltan + " misiones",
+				faltan <= 0 ? "El lunes habrá misiones nuevas" : "Completa cuatro de las cinco para conseguirla", Math.min(van, bastan), bastan, "¤" + Semana.EXTRA + " y una tirada gratis", quedan());
+		} else {
+			int[] total = this.total();
+			int pagan = logros().stream().filter(a -> !Logros.tiene(this.jugador, a)).mapToInt(MenuPerfil::paga).sum();
+			MenuColeccion.resumen(t, "Tus progresos", total[0] * 100 / total[1] + " %", total[0] == total[1] ? "Todos conseguidos" : "Te faltan " + (total[1] - total[0]), "Cada progreso de Minecraft tiene su recompensa",
+				total[0], total[1], pagan == 0 ? "" : "Por ganar: ¤" + Texto.numero(pagan), de(total[0], total[1]));
+		}
+		return t.append(Pie.volver(this.entero()));
 	}
 
 	private Component casillas(MutableComponent t) {
 		List<AdvancementHolder> l = this.ordenados();
-		for (int i = 0; i < CASILLAS && this.hoja * CASILLAS + i < l.size(); i++) {
-			boolean suyo = Logros.tiene(this.jugador, l.get(this.hoja * CASILLAS + i));
+		for (int i = 0; i < this.caben() && this.hoja * this.caben() + i < l.size(); i++) {
+			boolean suyo = Logros.tiene(this.jugador, l.get(this.hoja * this.caben() + i));
 			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("logros").get(i / 9).getAsJsonArray().get(suyo ? 1 : 0).getAsString(), 7 + i % 9 * 18, 18, CLARO));
 		}
-		boolean mas = this.hojas() > 1;
-		return t.append(MenuMonedas.volver()).append(COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get(mas ? "aceptar" : "dejar").getAsString()))
-			.append(COMUN.centrar("mision_boton", 8, 116.2, this.abajo(), mas ? TINTA : SUAVE));
+		int[] total = this.total();
+		t.append(Pie.rotulo(this.hojas() > 1 ? "Página " + (this.hoja + 1) + " de " + this.hojas() : this.abajo(), de(total[0], total[1])));
+		return this.hojas() > 1 ? t.append(Pie.volver(this.entero())).append(Pie.principal(this.entero(), Pie.ACEPTAR, this.abajo())) : t.append(Pie.volver(this.entero()));
 	}
 
 	/** Lo que dice el botón de abajo de una página. */
@@ -348,7 +346,7 @@ final class MenuPerfil extends Botonera {
 	@Override
 	protected void rellenar() {
 		if (this.pagina == null) {
-			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver), 151, 18.4, 18, 12);
+			this.boton(this.pie(), this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
 			List<Renglon> l = this.renglones();
 			for (int i = 0; i < l.size(); i++) {
 				Renglon r = l.get(i);
@@ -358,17 +356,14 @@ final class MenuPerfil extends Botonera {
 			}
 			return;
 		}
-		if (this.dibujado) {
-			this.boton(8, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null), 151, 18.4, 18, 12);
-		}
 		List<AdvancementHolder> l = this.ordenados();
 		int caben = this.caben();
 		for (int i = 0; i < caben && this.hoja * caben + i < l.size(); i++) {
-			this.getContainer().setItem(9 + i, this.objeto(l.get(this.hoja * caben + i)));
+			this.poner(9 + i, this.objeto(l.get(this.hoja * caben + i)));
 		}
-		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null));
+		this.boton(this.pie(), 3, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.PROGRESOS, null));
 		if (this.hojas() > 1) {
-			this.boton(48, 6, 1, icono(Items.MAP, "&f&l" + this.abajo()), x -> {
+			this.boton(this.pie() + 3, 6, 1, icono(Items.MAP, "&f&l" + this.abajo()), x -> {
 				this.hoja = (this.hoja + 1) % this.hojas();
 				this.refrescar();
 			});

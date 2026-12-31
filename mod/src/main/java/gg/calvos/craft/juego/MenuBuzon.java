@@ -27,6 +27,12 @@ final class MenuBuzon extends Compras {
 		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuBuzon(id, inventario, j), m.titulo(dice)), dice);
 	}
 
+	/** Lo que se recoge va a parar a él. */
+	@Override
+	protected boolean inventario() {
+		return true;
+	}
+
 	private List<Paqueteria.Hueco> lleno() {
 		return Paqueteria.buzon(this.jugador.getUUID());
 	}
@@ -75,6 +81,6 @@ final class MenuBuzon extends Compras {
 		return MenuMisiones.cabecera(this.jugador, Paqueteria.FIGURA, "Mi buzón", frase)
 			.append(LAMINA.pieza(LAMINA.datos.get("buzon").getAsString())).append(LAMINA.pieza(barra.get(Math.min(hay, barra.size() - 1)).getAsString()))
 			.append(LAMINA.centrar("paquetes_cuenta", 10, PANEL, hay + " de " + Paqueteria.BUZON, CLARO))
-			.append(MenuMonedas.volver()).append(this.dibujar(this.orden()));
+			.append(MenuMisiones.inventario()).append(this.pie(this.orden()));
 	}
 }

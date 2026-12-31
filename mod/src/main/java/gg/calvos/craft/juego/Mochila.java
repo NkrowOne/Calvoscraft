@@ -727,7 +727,7 @@ public final class Mochila extends Item implements PolymerItem {
 			ItemStack espalda = Botonera.icono(Items.LEATHER_CHESTPLATE, puesta ? "&eQuitártela" : "&aPonértela", puesta ? "&7Pasa a tu inventario" : "&7Va a la espalda y no ocupa un hueco");
 			ItemStack suelo = Botonera.icono(recoge == 2 ? Items.DYE.pick(DyeColor.LIME) : Items.DYE.pick(DyeColor.GRAY), recoge == 2 ? "&aRecoger objetos: activado" : "&fRecoger objetos: en pausa", "&7Lo que recoges va a la mochila puesta");
 			if (this.dibujado) {
-				double y = 19.4 + 2 * pie;
+				double y = 20.9 + 2 * pie;
 				for (int c = 0; c < 9; c++) {
 					int cual = this.cual(c);
 					ItemStack i = Botonera.con((cual == 0 ? ordenar : cual == 1 ? repetidos : cual == 2 ? espalda : suelo).copy(), "nada");

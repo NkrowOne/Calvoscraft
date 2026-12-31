@@ -24,8 +24,7 @@ OBRAS = {
 FASES = 6
 LETRAS = [*COMUNES, "º", "[", "]"]
 LETRAS = list(dict.fromkeys(LETRAS))
-#: Las cuatro líneas del principio, una por fila del cofre, y las columnas de los tres botones de aportar.
-FILAS = [35.2 + 18 * n for n in range(4)]
+#: Las columnas de los tres botones de aportar.
 COLUMNAS = (5, 61.5, 118)
 BARRA_VACIA = (16, 24, 44)
 
@@ -51,36 +50,30 @@ def i_titulo(l, x, y):
         l.caja(x - 3.5, y + k, w, 1.1, 0.5, (124, 88, 184))
 
 
-def inicio():
-    l = Lienzo(4, 34, 168, 92)
-    for y, nombre in zip(FILAS, ("Baúl", "Mi colección", "Estatua", "Se busca")):
-        panel(l, 5, y, 166, 16.4, 5)
-        l.texto(nombre, 28, y + 10.9, 7.4, BLANCO)
-        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
-    l.caja(5, 110.6, 166, 14, 7, BRONCE)
-    l.caja(5, 109.2, 166, 14, 7, tono(CLARO, ORO2, 107, 124))
-    moneda(l, 40, 116, 5)
-    l.texto("Cómo conseguir monedas", 93, 118.8, 7.4, TINTA, "ms")
-    return l.lista()
-
-
-def volver():
-    l = Lienzo(4, 107, 56, 19)
-    l.caja(5, 109.4, 53, 15.2, 6, (20, 30, 54))
-    l.caja(5, 108, 53, 14.6, 6, CARTA2)
-    l.trazo([(15.4, 112.4), (12.4, 115.3), (15.4, 118.2)], 1.2, BLANCO)
-    l.texto("Volver", 34.5, 117.8, 7.4, BLANCO, "ms")
-    return l.lista()
-
-
 def obra():
-    l = Lienzo(4, 34, 168, 72)
-    panel(l, 5, 34.5, 166, 53.5)
-    l.caja(8, 37.5, 48, 48, 4.4, (58, 84, 128))
-    l.caja(61.5, 72.6, 105, 13, 6, ORO2)
-    l.caja(62.2, 73.3, 103.6, 11.6, 5.4, CARTA2)
-    l.texto("Mis premios", 68, 81.4, 6.4, BLANCO)
-    l.trazo([(159.4, 76.7), (161.8, 79.1), (159.4, 81.5)], 1.1, SUAVE)
+    """La foto de la obra y, a su derecha, cómo va."""
+    l = Lienzo(4, 34, 168, 93)
+    panel(l, 5, 34.5, 166, 90.5)
+    l.caja(8, 37.5, 78, 84.5, 4.4, (58, 84, 128))
+    l.caja(92, 105.4, 75.5, 15.4, 6, ORO2)
+    l.caja(92.7, 106.1, 74.1, 14, 5.4, CARTA2)
+    l.texto("Mis premios", 98, 115.4, 6.4, BLANCO)
+    l.trazo([(160.4, 110.7), (162.8, 113.1), (160.4, 115.5)], 1.1, SUAVE)
+    return l.lista()
+
+
+def siguiente():
+    """Debajo de los botones de aportar: qué premio es el próximo."""
+    l = Lienzo(4, 156, 168, 38)
+    panel(l, 5, 157.6, 166, 35.4)
+    l.caja(12, 180.8, 152, 5, 2.5, BARRA_VACIA)
+    return l.lista()
+
+
+def tramo(n):
+    """Lo que se lleva hacia el próximo premio, de 1 a 20 partes. En dos mitades: una letra mide como mucho 256 píxeles."""
+    l = Lienzo(12, 180, 152, 7)
+    l.caja(12, 180.8, 152 * n / 20, 5, 2.5, ORO)
     return l.lista()
 
 
@@ -131,9 +124,9 @@ ALTOS = ("obra/kraken_pulpo", "obra/dragon_cuernos", "obra/dragon_casco", "obra/
 
 
 def fase(n, obra):
-    l = Lienzo(8, 37, 48, 49)
+    l = Lienzo(8, 37, 78, 85)
     otros = [f"monumento/{obra}{n}"] if n >= 3 else []
-    l.im.alpha_composite(foto(f"monumento/fase{n}", 46, 45, -28, -20, 80, *otros).resize((46 * E * 3, 45 * E * 3), Image.Resampling.LANCZOS), (1 * E * 3, 3 * E * 3))
+    l.im.alpha_composite(foto(f"monumento/fase{n}", 72, 78, -28, -20, 80, *otros).resize((72 * E * 3, 78 * E * 3), Image.Resampling.LANCZOS), (3 * E * 3, 5 * E * 3))
     return l.lista()
 
 
@@ -146,10 +139,10 @@ def flecha(q):
 
 
 def progreso(n):
-    l = Lienzo(61, 55, 108, 6)
-    l.caja(61.5, 55.8, 105, 4.4, 2.2, BARRA_VACIA)
+    l = Lienzo(92, 66, 76, 7)
+    l.caja(92, 66.4, 75.5, 5, 2.5, BARRA_VACIA)
     if n:
-        l.caja(61.5, 55.8, 105 * n / 20, 4.4, 2.2, VERDE if n == 20 else ORO)
+        l.caja(92, 66.4, 75.5 * n / 20, 5, 2.5, VERDE if n == 20 else ORO)
     return l.lista()
 
 
@@ -170,28 +163,32 @@ def main():
     def pieza(im, x, y, nombre):
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
-    trozos = {"inicio": pieza(velo(inicio()), 4, 34, "inicio"), "volver": pieza(velo(volver()), 4, 107, "volver"), "obra": pieza(velo(obra()), 4, 34, "obra")}
+    trozos = {"obra": pieza(velo(obra()), 4, 34, "obra"), "siguiente": pieza(velo(siguiente()), 4, 156, "siguiente")}
     # Las tres primeras son iguales en todas.
     h = Hoja("fase", [fase(n, None) for n in range(3)], 37, letras, prov, "monedas")
     trozos["fases"] = {clave: [h.en(n, 8) for n in range(3)] for clave in OBRAS}
     for clave in OBRAS:
         h = Hoja(f"fase_{clave}", [fase(n, clave) for n in range(3, FASES)], 37, letras, prov, "monedas")
         trozos["fases"][clave] += [h.en(n, 8) for n in range(FASES - 3)]
-    h = Hoja("flecha", [flecha(-1), flecha(1)], 56, letras, prov, "monedas")
-    trozos["flechas"] = [h.en(0, 10), h.en(1, 44)]
-    # En tres partes: el juego no dibuja letras de más de 256 píxeles.
+    h = Hoja("flecha", [flecha(-1), flecha(1)], 75, letras, prov, "monedas")
+    trozos["flechas"] = [h.en(0, 11), h.en(1, 73)]
+    # En partes: el juego no dibuja letras de más de 256 píxeles.
     barras, trozos["progreso"] = [progreso(n) for n in range(21)], [""] * 21
+    for i in range(2):
+        h = Hoja(f"progreso{i}", [b.crop((38 * E * i, 0, 38 * E * (i + 1), b.height)) for b in barras], 66, letras, prov, "monedas")
+        trozos["progreso"] = [t + h.en(n, 92 + 38 * i) for n, t in enumerate(trozos["progreso"])]
+    trozos["tramo"] = [""] * 20
     for i in range(3):
-        h = Hoja(f"progreso{i}", [b.crop((36 * E * i, 0, 36 * E * (i + 1), b.height)) for b in barras], 55, letras, prov, "monedas")
-        trozos["progreso"] = [t + h.en(n, 61 + 36 * i) for n, t in enumerate(trozos["progreso"])]
-    h = Hoja("aporte", [aporte(n) for n in (False, True)], 90, letras, prov, "monedas")
+        h = Hoja(f"tramo{i}", [tramo(n).crop((51 * E * i, 0, 51 * E * (i + 1), 7 * E)) for n in range(1, 21)], 180, letras, prov, "monedas")
+        trozos["tramo"] = [t + h.en(n, 12 + 51 * i) for n, t in enumerate(trozos["tramo"])]
+    h = Hoja("aporte", [aporte(n) for n in (False, True)], 140, letras, prov, "monedas")
     trozos["aportes"] = [[h.en(n, round(x + 0.1)) for n in range(2)] for x in COLUMNAS]
     fuentes = RES / "font"
     (fuentes / "monedas_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.4, FILAS[i] + 10.7) for i in range(4)),
-        ("obra", 7.4, 44.6), ("obra0", 6, 52.4), ("obra1", 6, 68), ("obra2", 6.4, 81.4), ("aporte", 7, 99.9),
+        ("obra", 9, 46.6), ("obra0", 6.6, 56.4), ("suyo", 5.8, 82.6), ("suyo0", 11, 95.2), ("obra2", 6.4, 115.4), ("aporte", 7, 149.9),
+        ("premio", 5.8, 166), ("premio0", 8, 175.4), ("premio1", 6.6, 175.4),
     ):
         (fuentes / f"moneda_{nombre}.json").write_text(json.dumps({"providers": [
             {"type": "space", "advances": ESPACIOS | {chr(0xE120 + k): k / FINO for k in range(1, FINO)}},
