@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"medidor","version":"1.0.0","name":"Medidor","description":"Mide los FPS en varios sitios. Solo para pruebas: no va en el modpack ni en el servidor.","environment":"client","entrypoints":{"client":["medidor.Medidor"]},"mixins":["medidor.mixins.json"],"depends":{"minecraft":"~26.3","fabric-api":"*"}}
