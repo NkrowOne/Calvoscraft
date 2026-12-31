@@ -74,6 +74,7 @@
     "BoneMealItemMixin",
     "BucketItemMixin",
     "ChunkGeneratorMixin",
+    "ClearInventoryCommandsMixin",
     "CommandsMixin",
     "CommandSourceStackMixin",
     "ConduitBlockEntityMixin",
