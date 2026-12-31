@@ -82,24 +82,24 @@ public final class Mercado {
 	/** Lo que tiene cualquiera el primer día: no sale siempre. */
 	private static final List<Pedido> SENCILLOS = List.of(
 		new Pedido(Items.HAY_BLOCK, 8, 20), new Pedido(Items.LEATHER, 8, 25), new Pedido(Items.COAL, 32, 25), new Pedido(Items.WOOL.pick(DyeColor.WHITE), 16, 20), new Pedido(Items.CLAY_BALL, 64, 25),
-		new Pedido(Items.BONE, 16, 20), new Pedido(Items.OAK_LOG, 64, 25), new Pedido(Items.INK_SAC, 8, 25), new Pedido(Items.FLINT, 16, 20), new Pedido(Items.HONEY_BOTTLE, 4, 25), new Pedido(Items.FEATHER, 16, 20)
+		new Pedido(Items.BONE, 16, 20), new Pedido(Items.OAK_LOG, 64, 15), new Pedido(Items.INK_SAC, 8, 25), new Pedido(Items.FLINT, 16, 20), new Pedido(Items.HONEY_BOTTLE, 4, 25), new Pedido(Items.FEATHER, 16, 20)
 	);
 	private static final List<Pedido> COCINA = List.of(
 		new Pedido(Items.CAKE, 2, 40), new Pedido(Items.PUMPKIN_PIE, 16, 35), new Pedido(Items.BEETROOT_SOUP, 4, 35), new Pedido(Items.COOKIE, 64, 35), new Pedido(Items.BREAD, 32, 25),
 		new Pedido(Items.RABBIT_STEW, 2, 45), new Pedido(Items.BAKED_POTATO, 48, 30)
 	);
 	private static final List<Pedido> COMBATE = List.of(
-		new Pedido(Items.PHANTOM_MEMBRANE, 4, 75), new Pedido(Items.BLAZE_ROD, 6, 75), new Pedido(Items.RABBIT_FOOT, 1, 65), new Pedido(Items.BREEZE_ROD, 4, 85),
-		new Pedido(Items.GHAST_TEAR, 2, 95), new Pedido(Items.WITHER_SKELETON_SKULL, 1, 180), new Pedido(Items.SPIDER_EYE, 12, 45), new Pedido(Items.NETHER_STAR, 1, 250)
+		new Pedido(Items.PHANTOM_MEMBRANE, 4, 85), new Pedido(Items.BLAZE_ROD, 6, 75), new Pedido(Items.RABBIT_FOOT, 1, 80), new Pedido(Items.BREEZE_ROD, 4, 85),
+		new Pedido(Items.GHAST_TEAR, 2, 110), new Pedido(Items.WITHER_SKELETON_SKULL, 1, 220), new Pedido(Items.SPIDER_EYE, 12, 60), new Pedido(Items.NETHER_STAR, 1, 600)
 	);
 	private static final List<Pedido> PESCA_Y_MINA = List.of(
-		new Pedido(Items.PUFFERFISH, 2, 40), new Pedido(Items.DIAMOND, 2, 75), new Pedido(Items.SALMON, 16, 45), new Pedido(Items.ANCIENT_DEBRIS, 1, 105), new Pedido(Items.TROPICAL_FISH, 4, 75),
-		new Pedido(Items.OBSIDIAN, 12, 45), new Pedido(Items.GLOW_INK_SAC, 6, 55)
+		new Pedido(Items.PUFFERFISH, 2, 50), new Pedido(Items.DIAMOND, 2, 75), new Pedido(Items.SALMON, 16, 55), new Pedido(Items.ANCIENT_DEBRIS, 1, 105), new Pedido(Items.TROPICAL_FISH, 4, 75),
+		new Pedido(Items.OBSIDIAN, 12, 35), new Pedido(Items.GLOW_INK_SAC, 6, 55)
 	);
 	private static final List<Pedido> EXPLORACION = List.of(
-		new Pedido(Items.TRIAL_KEY, 2, 85), new Pedido(Items.SPONGE, 4, 155), new Pedido(Items.NAUTILUS_SHELL, 2, 100), new Pedido(Items.CHORUS_FRUIT, 32, 85), new Pedido(Items.ECHO_SHARD, 2, 155),
-		new Pedido(Items.COBWEB, 8, 60), new Pedido(Items.HEART_OF_THE_SEA, 1, 130), new Pedido(Items.SHULKER_SHELL, 2, 135), new Pedido(Items.OMINOUS_TRIAL_KEY, 1, 110), new Pedido(Items.DRAGON_BREATH, 3, 120),
-		new Pedido(Items.ENCHANTED_GOLDEN_APPLE, 1, 250)
+		new Pedido(Items.TRIAL_KEY, 2, 85), new Pedido(Items.SPONGE, 4, 155), new Pedido(Items.NAUTILUS_SHELL, 2, 125), new Pedido(Items.CHORUS_FRUIT, 32, 70), new Pedido(Items.ECHO_SHARD, 2, 155),
+		new Pedido(Items.COBWEB, 8, 45), new Pedido(Items.HEART_OF_THE_SEA, 1, 130), new Pedido(Items.SHULKER_SHELL, 2, 135), new Pedido(Items.OMINOUS_TRIAL_KEY, 1, 130), new Pedido(Items.DRAGON_BREATH, 3, 65),
+		new Pedido(Items.ENCHANTED_GOLDEN_APPLE, 1, 300)
 	);
 
 	/** Los muebles de «Casa» que hay en los 16 colores, y cómo se llama cada uno en su identificador. */

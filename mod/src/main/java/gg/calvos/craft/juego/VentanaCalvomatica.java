@@ -46,16 +46,16 @@ final class VentanaCalvomatica {
 
 	static void ayuda(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		String repetidas = Premios.AURAS.stream().map(Premios.Aura::rareza).distinct().sorted().map(q -> q.color + q.repetido).collect(Collectors.joining("&f, "));
-		int ultima = repetidas.lastIndexOf("&f, ");
-		repetidas = ultima < 0 ? repetidas : repetidas.substring(0, ultima) + "&f o " + repetidas.substring(ultima + 4);
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
 				texto("&fCada tirada cuesta " + Calvomatica.PRECIO + " monedas o una tirada gratis. Las monedas se consiguen cada día con Ivy y en el mercado."),
-				Ventanas.tabla("Rareza:220,Probabilidad", Arrays.stream(Premios.Rareza.values()).map(r -> fila(r.color + r.nivel, "&f" + r.peso + " %")).toList()),
+				Ventanas.tabla(
+					"Rareza:90,Probabilidad:90,Repetido:70,Elegir uno",
+					Arrays.stream(Premios.Rareza.values()).map(r -> fila(r.color + r.nivel, "&f" + r.peso + " %", r.vales == 0 ? "&7—" : "&f" + r.vales + (r.vales == 1 ? " vale" : " vales"), r.vales == 0 ? "&7—" : "&f" + r.canje() + " vales")).toList()
+				),
 				Ventanas.barra(c.sinOro, Calvomatica.SEGURO, "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas. Te quedan &6" + (Calvomatica.SEGURO - c.sinOro) + "&f."),
-				texto("&fUn aura repetida se cambia por " + repetidas + " &fmonedas, según su rareza.\n&7No se admite dinero real. Agáchate para omitir la animación.")
+				texto("&fLos gorros y las auras repetidos se convierten en vales. Con ellos eliges en «Mi colección» el que te falte. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
 			),
 			List.of(dibujado("chest", boton("&bPremios", "&7Todos los que pueden tocar", 244, "/calvomatica premios"))), volver(), 1
 		);

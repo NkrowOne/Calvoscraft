@@ -42,6 +42,11 @@
      {"texto": "En el mapa grande, haz clic derecho en un amigo para ir con él.", "solo": "java"},
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
     ]},
+    {"icono": "emerald", "titulo": "Tiendas y Calvomática", "cambios": [
+     "Candela paga más por lo que cuesta conseguir: estrella del Nether, cráneo de Wither, lágrimas de ghast, llaves ominosas y otros hallazgos.",
+     "En la Calvomática puedes hacer cinco tiradas seguidas con &eTirar 5&f.",
+     "Si te toca un gorro o un aura que ya tienes, recibes vales. Canjéalos en &eMi colección &fpor el que te falte."
+    ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El menú de &e/concurso &fes más claro y te dice qué toca hacer en cada momento."
     ]},

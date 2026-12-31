@@ -151,27 +151,55 @@ def medidor(n):
 
 
 def tirar(clase):
-    """El botón grande: con monedas, con una tirada gratis o sin nada de lo anterior."""
+    """El botón de una tirada: con monedas o con una gratis. Sin nada de lo anterior, ocupa los dos sitios y dice cuánto falta."""
     l = Lienzo(92, 86, 84, 26)
-    x, y, w, h = 93, 87.4, 80, 18.6
+    x, y, w, h = 93, 87.4, 40, 18.6
     if clase == "falta":
+        w = 80
         l.caja(x, y + 2.2, w, h, 6.4, HONDO)
         l.caja(x, y, w, h, 6.4, LINEA)
         l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 5.6, CARTA2)
         return l.lista()
-    a, b, canto = ((198, 156, 255), (134, 88, 214), (74, 42, 132)) if clase == "gratis" else (CLARO, (240, 158, 34), (138, 78, 14))
+    if clase == "gratis":
+        boton(l, x, y, w, h, ((198, 156, 255), (134, 88, 214), (74, 42, 132)))
+        l.texto("Tirada", x + w / 2, 95, 7.4, (255, 255, 255), "ms")
+        l.texto("gratis", 110.4, 103, 7.4, (255, 255, 255))
+        l.pegar(tique(9), 99.4, 95.6)
+    else:
+        boton(l, x, y, w, h, (CLARO, (240, 158, 34), (138, 78, 14)))
+        l.texto("Tirar", x + w / 2, 95.6, 8.6, TINTA, "ms")
+        importe(l, x + w / 2, 100.4, "100", TINTA)
+    return l.lista()
+
+
+def cinco(clase):
+    """El de cinco tiradas seguidas; apagado si no llegan las monedas."""
+    l = Lienzo(132, 86, 44, 26)
+    x, y, w, h = 135, 87.4, 38, 18.6
+    if clase == "apagado":
+        l.caja(x, y + 2.2, w, h, 6.4, HONDO)
+        l.caja(x, y, w, h, 6.4, LINEA)
+        l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 5.6, CARTA2)
+        tinta = (150, 166, 200)
+    else:
+        boton(l, x, y, w, h, ((255, 148, 120), (206, 54, 66), (104, 20, 34)))
+        tinta = (255, 255, 255)
+    l.texto("Tirar 5", x + w / 2, 95.6, 8.2, tinta, "ms")
+    importe(l, x + w / 2, 100.4, "500", tinta)
+    return l.lista()
+
+
+def boton(l, x, y, w, h, colores):
+    a, b, canto = colores
     l.caja(x, y + 2.6, w, h, 6.4, canto)
     l.caja(x, y, w, h, 6.4, tono(a, b, y - 2, y + h))
-    l.caja(x + 2.6, y + 1.3, w - 5.2, 6.4, 3.2, (255, 255, 255, 70))
-    if clase == "gratis":
-        l.texto("Tirada gratis", 113, 99.6, 8.8, (255, 255, 255))
-        l.pegar(tique(15), 95.6, 89.6)
-    else:
-        l.texto("Tirar", 101, 100.4, 11, TINTA)
-        l.caja(132, y + 3, 37.6, h - 6, 6.2, (120, 66, 10, 90))
-        moneda(l, 140.4, 96.4, 5.2)
-        l.texto("100", 148, 99.6, 8.6, TINTA)
-    return l.lista()
+    l.caja(x + 2.6, y + 1.3, w - 5.2, 6.4, 3.2, (255, 255, 255, 60))
+
+
+def importe(l, x, y, n, tinta):
+    """Una moneda y lo que cuesta, centrados."""
+    moneda(l, x - 7.4, y, 3.3)
+    l.texto(n, x - 2.6, y + 2.4, 7, tinta)
 
 
 def tique(lado):
@@ -209,6 +237,7 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {"fondo": piezas(fondo(), X0, Y0, letras, prov, "calvomatica_fondo")}
     trozos |= {k: piezas(tirar(k), 92, 86, letras, prov, f"calvomatica_{k}") for k in ("tirar", "gratis", "falta")}
+    trozos |= {f"cinco_{k}": piezas(cinco(k), 132, 86, letras, prov, f"calvomatica_cinco_{k}") for k in ("encendido", "apagado")}
     trozos["boleto"] = piezas(boleto(), 146, 18, letras, prov, "calvomatica_boleto")
     trozos["medidor"] = [piezas(medidor(n), 94, 68, letras, prov, f"calvomatica_medidor{n}") for n in range(21)]
     fuentes = RES / "font"
@@ -223,6 +252,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         im = fondo()
         im.alpha_composite(tirar("tirar"), ((92 - X0) * E, (86 - Y0) * E))
+        im.alpha_composite(cinco("encendido"), ((132 - X0) * E, (86 - Y0) * E))
         im.alpha_composite(medidor(9), ((94 - X0) * E, (68 - Y0) * E))
         im.alpha_composite(boleto(), ((146 - X0) * E, (18 - Y0) * E))
         im.save(sys.argv[1])

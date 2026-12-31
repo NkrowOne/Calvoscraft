@@ -66,6 +66,8 @@ public final class Parcelas {
 		public int sinOro;
 		public Set<String> auras = new TreeSet<>();
 		public String aura;
+		/** Los que dan los adornos repetidos de la Calvomática: con ellos se elige uno que falte (ver Premios.Rareza). */
+		public int vales;
 		/** Monedas regaladas a otros en {@link #diaEnvio}. */
 		public int enviadas;
 		public long diaEnvio;
@@ -157,6 +159,8 @@ public final class Parcelas {
 		int entregadas;
 		/** Si hay una tirada de la Calvomática a medias, las que llevaba antes sin premio dorado; si no, null. */
 		Integer tirada;
+		/** Cuántas eran, si se pagaron varias seguidas. */
+		int tiradas;
 		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
 		int reclamos;
 		long diaReclamo;

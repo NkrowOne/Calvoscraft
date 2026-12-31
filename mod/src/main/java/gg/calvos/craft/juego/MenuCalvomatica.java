@@ -17,7 +17,8 @@ final class MenuCalvomatica extends Botonera {
 	private static final Lamina LAMINA = new Lamina("menu_calvomatica.json", "calvomatica");
 	/** Cada cuánto pasa un premio del escaparate, en ticks. */
 	private static final int PASO = 11;
-	private static final int ESCAPARATE = 14, TIRAR = 41;
+	private static final int ESCAPARATE = 14, TIRAR = 41, CINCO = 43;
+	private static final int VARIAS = Calvomatica.PRECIO * Calvomatica.SEGUIDAS;
 
 	private int pasos;
 	private int siguiente;
@@ -60,7 +61,9 @@ final class MenuCalvomatica extends Botonera {
 			.append(LAMINA.pieza(LAMINA.datos.get(c.fichas > 0 ? "gratis" : faltan > 0 ? "falta" : "tirar").getAsString()))
 			.append(LAMINA.escribir("calvomatica_saldo", 10, 109, c.monedas > 999_999 ? c.monedas / 1_000_000 + " M" : Texto.numero(c.monedas), 0xFFD966))
 			.append(LAMINA.centrar("calvomatica_seguro", 6, 133, seguro(j), 0xFFDE8A));
-		if (faltan > 0) {
+		if (faltan == 0) {
+			t.append(LAMINA.pieza(LAMINA.datos.get(c.monedas >= VARIAS ? "cinco_encendido" : "cinco_apagado").getAsString()));
+		} else {
 			t.append(LAMINA.centrar("calvomatica_falta", 8, 133, "Te faltan " + faltan, 0xC9D5EE));
 		}
 		return t;
@@ -77,7 +80,7 @@ final class MenuCalvomatica extends Botonera {
 
 	@Override
 	protected int primero() {
-		return this.dibujado ? TIRAR : TIRAR + 2;
+		return TIRAR;
 	}
 
 	@Override
@@ -101,13 +104,17 @@ final class MenuCalvomatica extends Botonera {
 		ItemStack tirar = faltan > 0
 			? icono(Items.GOLD_NUGGET, "&fTe faltan &e" + faltan + " monedas", "&7Ivy te da monedas cada día", "&7También puedes vender en el mercado")
 			: con(icono(Items.PAPER, c.fichas > 0 ? "&d&lUsar una tirada gratis" : "&6&lTirar &fpor " + Calvomatica.PRECIO + " monedas"), c.fichas > 0 ? "premio_tirada" : "premio_monedas");
-		this.boton(TIRAR, 4, 1, faltan > 0 ? tirar : this.callado(tirar), x -> {
+		boolean dos = this.dibujado && !this.tactil && faltan == 0;
+		this.boton(TIRAR, dos ? 2 : this.dibujado ? 4 : 1, 1, faltan > 0 ? tirar : this.callado(tirar), x -> {
 			if (faltan(j) > 0) {
 				this.irse(MenuMonedas::abrir);
 			} else {
 				this.irse(Calvomatica::tirar);
 			}
-		}, 93, 87.4, 80, 18.6);
+		}, 93, 87.4, dos ? 40 : 80, 18.6);
+		if (c.monedas >= VARIAS) {
+			this.boton(CINCO, dos ? 2 : 1, 1, this.callado(con(icono(Items.PAPER, "&c&lTirar " + Calvomatica.SEGUIDAS + " veces &fpor " + VARIAS + " monedas"), "premio_monedas")), x -> this.irse(q -> Calvomatica.tirar(q, true)), 135, 87.4, 38, 18.6);
+		}
 		this.boton(45, 3, 1, this.callado(icono(Items.CHEST, "&b&lPremios", "&7Todos los que pueden tocar")), x -> this.irse(VentanaCalvomatica::premios), 5, 111.6, 53, 12.6);
 		this.boton(48, 3, 1, this.callado(icono(Items.BOOK, "&d&lMi colección", "&7Tus gorros, auras y demás premios")), x -> this.irse(MenuColeccion::abrir), 61.5, 111.6, 53, 12.6);
 		this.boton(51, 3, 1, this.callado(icono(Items.KNOWLEDGE_BOOK, "&e&lCómo funciona", "&7Probabilidades y premios repetidos")), x -> this.irse(VentanaCalvomatica::ayuda), 118, 111.6, 53, 12.6);

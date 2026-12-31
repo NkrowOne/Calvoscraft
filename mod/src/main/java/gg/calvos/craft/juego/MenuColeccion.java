@@ -137,6 +137,16 @@ final class MenuColeccion extends Compras {
 		if (a.precio() > 0) {
 			return this.compra(a.texto(), a.precio(), a.pregunta(), () -> this.hacer(a));
 		}
+		if (a.pregunta() != null) {
+			return this.seguro ? new Orden("entregar", "Confirmar", Items.EMERALD, () -> {
+				this.seguro = false;
+				this.hacer(a);
+				this.sonar(true);
+			}) : new Orden("aceptar", a.texto(), Items.PAPER, () -> {
+				this.seguro = true;
+				this.contestar(a.pregunta());
+			});
+		}
 		boolean quita = this.pieza.estado() == Estado.EN_USO;
 		return new Orden(quita ? "dejar" : "aceptar", a.texto(), quita ? Items.BARRIER : Items.EMERALD, () -> this.hacer(a));
 	}

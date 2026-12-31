@@ -20,7 +20,10 @@ import net.minecraft.world.item.equipment.Equippable;
 public final class Premios {
 	/** Cuanto menos pelo, mejor premio. */
 	public enum Rareza {
-		PELUSILLA("Pelusilla", "Común", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "Raro", "&b", 0x4FC3FF, 29, 60), MELENA("Melena", "Épico", "&d", 0xE46BFF, 13, 200), CALVA("Calva Dorada", "Ultrarraro", "&6", 0xFFC93C, 3, 600);
+		PELUSILLA("Pelusilla", "Común", "&f", 0xE6E6E6, 55, 0), MECHON("Mechón", "Raro", "&b", 0x4FC3FF, 29, 1), MELENA("Melena", "Épico", "&d", 0xE46BFF, 13, 3), CALVA("Calva Dorada", "Ultrarraro", "&6", 0xFFC93C, 3, 10);
+
+		/** Cuántos repetidos de su nivel cuesta elegir uno. */
+		private static final int CANJE = 5;
 
 		public final String nombre;
 		/** Cómo se llama ese nivel en cualquier otro juego. */
@@ -29,16 +32,21 @@ public final class Premios {
 		public final int tinte;
 		/** Probabilidad en tanto por ciento. */
 		public final int peso;
-		/** Monedas que se devuelven por un aura repetida. */
-		public final int repetido;
+		/** Vales que da un adorno repetido. */
+		public final int vales;
 
-		Rareza(String nombre, String nivel, String color, int tinte, int peso, int repetido) {
+		Rareza(String nombre, String nivel, String color, int tinte, int peso, int vales) {
 			this.nombre = nombre;
 			this.nivel = nivel;
 			this.color = color;
 			this.tinte = tinte;
 			this.peso = peso;
-			this.repetido = repetido;
+			this.vales = vales;
+		}
+
+		/** Lo que cuesta elegir uno de este nivel, en vales. */
+		public int canje() {
+			return this.vales * CANJE;
 		}
 	}
 
@@ -59,6 +67,11 @@ public final class Premios {
 	);
 
 	private static final List<Premio> TODOS = lista();
+	/** Con qué se compara un gorro: con su nombre de serie, que un yunque no cambia. */
+	static boolean esGorro(Premio p) {
+		return GORROS.contains(p);
+	}
+
 	private static final List<Premio> GORROS = TODOS.stream().filter(p -> p.icono.get().get(DataComponents.ITEM_MODEL).getPath().startsWith("gorro_")).toList();
 
 	private Premios() {

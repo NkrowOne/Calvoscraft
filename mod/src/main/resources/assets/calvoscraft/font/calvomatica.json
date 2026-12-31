@@ -187,11 +187,29 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_encendido_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_apagado_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/calvomatica_boleto_00.png",
    "height": 14,
    "ascent": -5,
    "chars": [
-    "\ue312"
+    "\ue314"
    ]
   },
   {
@@ -200,7 +218,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue313"
+    "\ue315"
    ]
   },
   {
@@ -209,7 +227,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue314"
+    "\ue316"
    ]
   },
   {
@@ -218,7 +236,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue315"
+    "\ue317"
    ]
   },
   {
@@ -227,7 +245,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue316"
+    "\ue318"
    ]
   },
   {
@@ -236,7 +254,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue317"
+    "\ue319"
    ]
   },
   {
@@ -245,7 +263,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue318"
+    "\ue31a"
    ]
   },
   {
@@ -254,7 +272,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue319"
+    "\ue31b"
    ]
   },
   {
@@ -263,7 +281,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue31a"
+    "\ue31c"
    ]
   },
   {
@@ -272,7 +290,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue31b"
+    "\ue31d"
    ]
   },
   {
@@ -281,7 +299,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue31c"
+    "\ue31e"
    ]
   },
   {
@@ -290,7 +308,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue31d"
+    "\ue31f"
    ]
   },
   {
@@ -299,7 +317,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue31e"
+    "\ue320"
    ]
   },
   {
@@ -308,7 +326,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue31f"
+    "\ue321"
    ]
   },
   {
@@ -317,7 +335,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue320"
+    "\ue322"
    ]
   },
   {
@@ -326,7 +344,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue321"
+    "\ue323"
    ]
   },
   {
@@ -335,7 +353,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue322"
+    "\ue324"
    ]
   },
   {
@@ -344,7 +362,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue323"
+    "\ue325"
    ]
   },
   {
@@ -353,7 +371,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue324"
+    "\ue326"
    ]
   },
   {
@@ -362,7 +380,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue325"
+    "\ue327"
    ]
   },
   {
@@ -371,7 +389,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue326"
+    "\ue328"
    ]
   },
   {
@@ -380,7 +398,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue327"
+    "\ue329"
    ]
   },
   {
@@ -389,7 +407,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue328"
+    "\ue32a"
    ]
   },
   {
@@ -398,7 +416,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue329"
+    "\ue32b"
    ]
   },
   {
@@ -407,7 +425,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue32a"
+    "\ue32c"
    ]
   },
   {
@@ -416,7 +434,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue32b"
+    "\ue32d"
    ]
   },
   {
@@ -425,7 +443,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue32c"
+    "\ue32e"
    ]
   },
   {
@@ -434,7 +452,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue32d"
+    "\ue32f"
    ]
   },
   {
@@ -443,7 +461,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue32e"
+    "\ue330"
    ]
   },
   {
@@ -452,7 +470,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue32f"
+    "\ue331"
    ]
   },
   {
@@ -461,7 +479,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue330"
+    "\ue332"
    ]
   },
   {
@@ -470,7 +488,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue331"
+    "\ue333"
    ]
   },
   {
@@ -479,7 +497,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue332"
+    "\ue334"
    ]
   },
   {
@@ -488,7 +506,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue333"
+    "\ue335"
    ]
   },
   {
@@ -497,7 +515,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue334"
+    "\ue336"
    ]
   },
   {
@@ -506,7 +524,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue335"
+    "\ue337"
    ]
   },
   {
@@ -515,7 +533,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue336"
+    "\ue338"
    ]
   },
   {
@@ -524,7 +542,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue337"
+    "\ue339"
    ]
   },
   {
@@ -533,7 +551,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue338"
+    "\ue33a"
    ]
   },
   {
@@ -542,7 +560,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue339"
+    "\ue33b"
    ]
   },
   {
@@ -551,7 +569,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue33a"
+    "\ue33c"
    ]
   },
   {
@@ -560,7 +578,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue33b"
+    "\ue33d"
    ]
   },
   {
@@ -569,7 +587,7 @@
    "height": 8,
    "ascent": -55,
    "chars": [
-    "\ue33c"
+    "\ue33e"
    ]
   }
  ]
