@@ -1,6 +1,8 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +15,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Los instrumentos y los objetos de feria: se llevan en la mano y se usan con clic derecho. En los instrumentos, la altura a la que se mira es la nota, y agachado suena una melodía.
- * Son de quien los ha conseguido: otro jugador no puede usarlos, y su dueño los recupera en el taller si los pierde. Los modelos salen de herramientas/generar_armas.py.
+ * Son de quien los ha conseguido: otro jugador no puede usarlos, y su dueño no los pierde (ver {@link Propio}). Los modelos salen de herramientas/generar_armas.py.
  */
 public final class Feria {
 	private static final String MARCA = "calvoscraft_feria";
@@ -79,18 +82,34 @@ public final class Feria {
 		new Objeto("gaita", "Gaita", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Suena con su bordón. Mira hacia arriba para tocar notas agudas.", null),
 		new Objeto("confeti", "Cañón de confeti", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 30, "Lanza confeti hacia donde miras.", null),
 		new Objeto("pistola", "Pistola de agua", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 4, "Apaga el fuego de los jugadores y las mascotas a las que alcanza.", null),
+		new Objeto("maracas", "Maracas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Suenan con cada clic. Agáchate para tocar un ritmo.", null),
+		new Objeto("pandereta", "Pandereta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia abajo para golpear el parche y al frente para agitar las sonajas.", null),
+		new Objeto("triangulo", "Triángulo", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira al frente para que el sonido se alargue y hacia abajo para que sea corto.", null),
+		new Objeto("acordeon", "Acordeón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un vals.", null),
+		new Objeto("violin", "Violín", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar una melodía.", null),
+		new Objeto("saxofon", "Saxofón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un blues.", null),
+		new Objeto("keytar", "Teclado", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Un sintetizador con correa. Mira hacia arriba para tocar notas agudas.", null),
+		new Objeto("electrica", "Guitarra eléctrica", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 3, "Cada clic es un acorde con distorsión. Agáchate para tocar un riff.", null),
 		new Objeto("bocina", "Bocina del Campeón", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 20, "Solo la tiene quien ha ganado un torneo.", "Gana el torneo de los viernes."),
 		new Objeto("farol", "Farolillo de verbena", Rareza.MELENA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Un farolillo encendido que flota junto a tu hombro.", null),
 		new Objeto("alas", "Alas de plumas", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Dos alas de colores a tu espalda. No sirven para volar.", null),
-		new Objeto("buho", "Búho mensajero", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Te acompaña posado en el hombro.", null)
+		new Objeto("buho", "Búho mensajero", Rareza.CALVA, Clase.ESPALDA, ItemUseAnimation.NONE, 0, "Te acompaña posado en el hombro.", null),
+		new Objeto("pollo_goma", "Pollo de goma", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 8, "Grita cada vez que lo aprietas.", null),
+		new Objeto("dado", "Dado gigante", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 20, "Saca un número del 1 al 6 que ven los jugadores cercanos.", null),
+		new Objeto("bengala", "Bengala", Rareza.MECHON, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Echa chispas mientras la sostienes.", null),
+		new Objeto("traca", "Traca", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 60, "Lanza tres cohetes. No hacen daño.", null),
+		new Objeto("bola_cristal", "Bola de cristal", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 30, "Hazle una pregunta de sí o no y te contesta.", null),
+		new Objeto("bola_nieve", "Bola de nieve de feria", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 60, "Agítala y nevará a tu alrededor durante unos segundos.", null),
+		new Objeto("paraguas", "Paraguas", Rareza.MELENA, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Con él en la mano caes despacio. No funciona en combate.", null),
+		new Objeto("lampara", "Lámpara maravillosa", Rareza.CALVA, Clase.JUGUETE, ItemUseAnimation.NONE, 40, "Frótala y saldrá un genio con muy mala leche.", null)
 	);
 
 	/** Una nota de una melodía: su semitono, o -1 si es un silencio, y los ticks que dura. */
 	private record Paso(int nota, int dura) {
 	}
 
-	/** Melodías populares y clásicas, sin derechos: parejas de semitono y duración. */
-	private static final Map<String, List<List<Paso>>> MELODIAS = Map.of(
+	/** Melodías populares y clásicas, sin derechos, y las de los instrumentos de la tienda de música, compuestas para el servidor: parejas de semitono y duración. */
+	private static final Map<String, List<List<Paso>>> MELODIAS = melodias(
 		"trompeta", List.of(
 			// Himno de la alegría.
 			pasos(4, 6, 4, 6, 5, 6, 7, 6, 7, 6, 5, 6, 4, 6, 2, 6, 0, 6, 0, 6, 2, 6, 4, 6, 4, 9, 2, 3, 2, 12, 4, 6, 4, 6, 5, 6, 7, 6, 7, 6, 5, 6, 4, 6, 2, 6, 0, 6, 0, 6, 2, 6, 4, 6, 2, 9, 0, 3, 0, 12),
@@ -110,6 +129,31 @@ public final class Feria {
 		),
 		"castanuelas", List.of(
 			pasos(12, 4, 14, 2, 14, 2, 14, 4, 12, 4, 14, 4, 14, 4, 12, 4, 14, 2, 14, 2, 14, 4, 12, 4, 14, 4, 14, 4, 12, 2, 14, 2, 12, 2, 14, 2, 12, 8)
+		),
+		"electrica", List.of(
+			pasos(9, 4, 9, 2, 9, 2, 12, 4, 9, 2, 14, 4, 9, 2, 16, 4, 14, 4, 12, 4, 9, 4, 9, 2, 9, 2, 7, 4, 9, 2, 4, 6, 7, 4, 9, 14)
+		),
+		"saxofon", List.of(
+			pasos(9, 3, 12, 6, 14, 3, 15, 3, 14, 3, 12, 6, 9, 9, -1, 3, 7, 3, 9, 6, 12, 3, 14, 6, 12, 3, 9, 6, 7, 3, 9, 14)
+		),
+		"violin", List.of(
+			pasos(9, 6, 12, 3, 16, 3, 17, 9, 16, 3, 14, 6, 11, 3, 14, 3, 16, 12, 12, 6, 9, 3, 12, 3, 14, 6, 11, 6, 9, 16)
+		),
+		"acordeon", List.of(
+			pasos(4, 6, 16, 3, 14, 3, 16, 6, 9, 6, 12, 3, 11, 3, 12, 6, 7, 6, 14, 3, 12, 3, 11, 6, 4, 6, 12, 3, 11, 3, 9, 14)
+		),
+		"keytar", List.of(
+			pasos(0, 2, 7, 2, 12, 2, 16, 2, 12, 2, 7, 2, 5, 2, 9, 2, 12, 2, 17, 2, 12, 2, 9, 2, 7, 2, 11, 2, 14, 2, 19, 2, 14, 2, 11, 2, 12, 4, 16, 4, 19, 4, 24, 10)
+		),
+		// En la percusión, menos de 12 es un golpe y lo demás, el otro.
+		"maracas", List.of(
+			pasos(0, 4, 12, 2, 12, 2, 0, 4, 12, 4, 0, 4, 12, 2, 12, 2, 0, 2, 0, 2, 12, 4, 0, 4, 12, 2, 12, 2, 0, 4, 12, 4, 0, 2, 12, 2, 0, 2, 12, 2, 0, 8)
+		),
+		"pandereta", List.of(
+			pasos(0, 4, 12, 4, 12, 2, 12, 2, 0, 4, 12, 4, 0, 4, 12, 2, 12, 2, 0, 4, 12, 4, 0, 2, 0, 2, 12, 4, 0, 4, 12, 2, 12, 2, 12, 2, 12, 2, 0, 8)
+		),
+		"triangulo", List.of(
+			pasos(12, 8, 0, 4, 0, 4, 12, 8, 0, 4, 0, 4, 12, 4, 0, 4, 12, 4, 0, 4, 12, 20)
 		)
 	);
 
@@ -138,6 +182,15 @@ public final class Feria {
 	private Feria() {
 	}
 
+	@SuppressWarnings("unchecked")
+	private static Map<String, List<List<Paso>>> melodias(Object... todas) {
+		Map<String, List<List<Paso>>> m = new HashMap<>();
+		for (int i = 0; i < todas.length; i += 2) {
+			m.put((String) todas[i], (List<List<Paso>>) todas[i + 1]);
+		}
+		return Map.copyOf(m);
+	}
+
 	private static List<Paso> pasos(int... n) {
 		List<Paso> l = new java.util.ArrayList<>();
 		for (int i = 0; i < n.length; i += 2) {
@@ -161,8 +214,24 @@ public final class Feria {
 		return d == null ? null : d.copyTag().getString(MARCA).map(Feria::de).orElse(null);
 	}
 
+	/** La clave del que tiene en la mano y es suyo, o vacía. */
+	static String enMano(ServerPlayer j, InteractionHand mano) {
+		ItemStack i = j.getItemInHand(mano);
+		return suyo(j.getUUID(), i) ? de(i).clave : "";
+	}
+
+	/** Si es el suyo: el que se prueba en la tienda no cuenta. */
 	static Predicate<ItemStack> es(Objeto o) {
-		return i -> de(i) == o;
+		return i -> de(i) == o && !Prueba.es(i);
+	}
+
+	static boolean es(ItemStack i) {
+		return de(i) != null && !Prueba.es(i);
+	}
+
+	static boolean suyo(UUID id, ItemStack i) {
+		Objeto o = de(i);
+		return o != null && !Prueba.es(i) && tiene(id, o);
 	}
 
 	static boolean tiene(UUID id, Objeto o) {
@@ -172,6 +241,8 @@ public final class Feria {
 	static ItemStack objeto(Objeto o) {
 		ItemStack i = new ItemStack(Items.PAPER);
 		i.set(DataComponents.ITEM_NAME, Texto.de(o.rareza.color + o.nombre));
+		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
+		i.set(DataComponents.CUSTOM_NAME, Texto.de(o.rareza.color + o.nombre).withStyle(s -> s.withItalic(false)));
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(o.modelo()));
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + o.que), Texto.de(o.clase == Clase.ESPALDA ? "&7Complemento para la espalda" : "&fClic derecho &7para " + (o.clase == Clase.INSTRUMENTO ? "tocar" : "usar")), Texto.de(o.rareza.color + o.rareza.nivel))));
@@ -211,7 +282,7 @@ public final class Feria {
 		} else {
 			Parcelas.cambiar(id, c -> {
 				c.feria.add(o.clave);
-				c.avisos.add("&fComo ganador del torneo, has conseguido la &6&l" + o.nombre + "&f. Recógela en el bazar de Gus.");
+				c.avisos.add("&fComo ganador del torneo, has conseguido la &6&l" + o.nombre + "&f. Recógela en Radio Calvos.");
 			});
 		}
 	}
@@ -221,6 +292,7 @@ public final class Feria {
 		ESPERAN.remove(id);
 		VUELTAS.remove(id);
 		LLAMAN.remove(id);
+		Juguetes.salir(id);
 	}
 
 	// --- Usarlos ------------------------------------------------------------------------------------------------
@@ -233,8 +305,9 @@ public final class Feria {
 		if (o == null || o.clase == Clase.ESPALDA || !Sesion.iniciada(j) || j.isSpectator()) {
 			return InteractionResult.PASS;
 		}
-		if (!tiene(j.getUUID(), o)) {
-			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en el bazar"), true);
+		ItemStack lleva = j.getItemInHand(mano);
+		if (Prueba.es(lleva) ? !Prueba.vale(j, lleva) : !tiene(j.getUUID(), o)) {
+			j.sendSystemMessage(Texto.de("&cEs de otro jugador. &fConsigue el tuyo en " + (o.clase == Clase.INSTRUMENTO ? "Radio Calvos" : "el bazar")), true);
 			return InteractionResult.FAIL;
 		}
 		int ahora = CalvosCraft.servidor().getTickCount();
@@ -260,7 +333,7 @@ public final class Feria {
 	/** La nota de la escala según la altura a la que mira. */
 	private static int nota(ServerPlayer j) {
 		int n = Math.clamp(Math.round((VISTA - j.getXRot()) / (2 * VISTA) * (ESCALA.length - 1)), 0, ESCALA.length - 1);
-		j.sendSystemMessage(Texto.de("&e♪ &f" + NOTAS[n % 7] + (n >= 14 ? " &7muy agudo" : n >= 7 ? " &7agudo" : " &7grave")), true);
+		j.sendSystemMessage(Texto.de("&e♪ &f" + NOTAS[n % 7] + (n >= 14 ? " &7muy agudo" : n >= 7 ? " &7agudo" : " &7grave") + Prueba.queda(j)), true);
 		return ESCALA[n];
 	}
 
@@ -268,8 +341,27 @@ public final class Feria {
 		return (float) Math.pow(2, (semitono - 12) / 12.0);
 	}
 
-	private static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
-		j.level().playSound(null, j.getX(), j.getEyeY(), j.getZ(), s, SoundSource.RECORDS, volumen, tono);
+	static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
+		j.level().playSound(null, j.getX(), j.getEyeY(), j.getZ(), s, SoundSource.RECORDS, volumen * Prueba.volumen(j), tono);
+	}
+
+	/** Uno de los sonidos de herramientas/generar_sonidos.py. Quien juega sin los gráficos del servidor oye en su lugar el bloque de notas que más se le parece. */
+	private static void propio(ServerPlayer j, String cual, int toma, float tono, SoundEvent parecido, float suTono) {
+		float volumen = VOLUMEN * Prueba.volumen(j);
+		Holder<SoundEvent> nuestro = Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "instrumento." + cual + "_" + toma))), otro = Holder.direct(parecido);
+		long semilla = j.getRandom().nextLong();
+		for (ServerPlayer q : ((ServerLevel) j.level()).players()) {
+			if (q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)) {
+				boolean oye = PaqueteRecursos.tiene(q) || Bedrock.es(q);
+				q.connection.send(new ClientboundSoundPacket(oye ? nuestro : otro, SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen, oye ? tono : suTono, semilla));
+			}
+		}
+	}
+
+	/** Las notas: dos tomas, a 6 y a 18 semitonos, para que cada una cambie poco de altura. */
+	private static void nota(ServerPlayer j, String que, int n, SoundEvent parecido) {
+		int toma = n >= 12 ? 1 : 0;
+		propio(j, que, toma, tono(12 + n - (toma == 1 ? 18 : 6)), parecido, tono(n));
 	}
 
 	private static void tocar(ServerPlayer j, String que, int n) {
@@ -296,6 +388,15 @@ public final class Feria {
 				sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), VOLUMEN, 1.2F + (n - 12) * 0.08F);
 				sonar(j, SoundEvents.WOOD_HIT, 0.5F, 1.9F);
 			}
+			case "electrica" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_GUITAR.value());
+			case "saxofon" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_BIT.value());
+			case "violin" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_FLUTE.value());
+			case "acordeon" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_BIT.value());
+			case "keytar" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_PLING.value());
+			case "maracas" -> propio(j, que, n < 12 ? 0 : 1, 0.96F + 0.08F * j.getRandom().nextFloat(), SoundEvents.NOTE_BLOCK_HAT.value(), n < 12 ? 1.6F : 1.9F);
+			case "pandereta" -> propio(j, que, n < 12 ? 0 : 1, 0.97F + 0.06F * j.getRandom().nextFloat(), n < 12 ? SoundEvents.NOTE_BLOCK_SNARE.value() : SoundEvents.NOTE_BLOCK_CHIME.value(), n < 12 ? 1.4F : 2);
+			// La toma larga es la primera.
+			case "triangulo" -> propio(j, que, n < 12 ? 1 : 0, 1, SoundEvents.NOTE_BLOCK_BELL.value(), 2);
 			default -> {
 			}
 		}
@@ -308,15 +409,23 @@ public final class Feria {
 		Vec3 ojos = j.getEyePosition(), mira = j.getLookAngle();
 		switch (o.clave) {
 			case "trompeta", "gaita", "guitarra", "castanuelas" -> tocar(j, o.clave, o.clave.equals("castanuelas") ? 12 + nivel.getRandom().nextInt(3) : nota(j));
+			case "electrica", "saxofon", "violin", "acordeon", "keytar" -> tocar(j, o.clave, nota(j));
+			case "maracas" -> tocar(j, o.clave, nivel.getRandom().nextInt(2) * 12);
+			case "pandereta", "triangulo" -> tocar(j, o.clave, j.getXRot() > 30 ? 0 : 12);
 			case "tambor" -> tocar(j, o.clave, j.getXRot() > 30 ? 0 : j.getXRot() < -10 ? 24 : 12);
 			case "cencerro" -> {
 				sonar(j, SoundEvents.NOTE_BLOCK_COW_BELL.value(), VOLUMEN, 0.8F);
+				if (Prueba.activa(j)) {
+					return;
+				}
 				LLAMAN.put(j.getUUID(), CalvosCraft.servidor().getTickCount() + 160);
 			}
 			case "silbato" -> {
 				sonar(j, SoundEvents.NOTE_BLOCK_FLUTE.value(), VOLUMEN, 1.9F);
 				sonar(j, SoundEvents.NOTE_BLOCK_BIT.value(), 0.3F, 2);
-				llamar(nivel, j);
+				if (!Prueba.activa(j)) {
+					llamar(nivel, j);
+				}
 			}
 			case "bocina" -> {
 				sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2, 1.6F);
@@ -344,6 +453,7 @@ public final class Feria {
 				Pompas.soplar(nivel, j, p, mira);
 			}
 			case "pistola" -> disparar(nivel, j, ojos, mira);
+			case "pollo_goma", "dado", "bengala", "traca", "bola_cristal", "bola_nieve", "paraguas", "lampara" -> Juguetes.usar(nivel, j, o.clave);
 			default -> {
 			}
 		}
@@ -405,6 +515,7 @@ public final class Feria {
 
 	public static void tick(MinecraftServer s) {
 		Pompas.tick();
+		Juguetes.tick(s);
 		int ahora = s.getTickCount();
 		TOCAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());

@@ -454,7 +454,7 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	private static boolean admite(ItemStack que) {
-		return que.getItem().canFitInsideContainerItems() && !ObjetoBase.es(que);
+		return que.getItem().canFitInsideContainerItems() && !ObjetoBase.es(que) && !Propio.es(que);
 	}
 
 	/** El comando /mochila. */
@@ -605,6 +605,8 @@ public final class Mochila extends Item implements PolymerItem {
 			} else if (!admite(lleva)) {
 				if (ObjetoBase.es(lleva)) {
 					ObjetoBase.avisar(this.jugador);
+				} else if (Propio.es(lleva)) {
+					Propio.avisar(this.jugador);
 				}
 			} else if (hay.isEmpty()) {
 				this.setItem(n, lleva.split(derecho ? 1 : lleva.getMaxStackSize()));

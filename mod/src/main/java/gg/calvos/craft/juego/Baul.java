@@ -204,6 +204,11 @@ public final class Baul extends SimpleContainer {
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
 	}
 
+	/** Si es la ventana de un baúl. */
+	static boolean es(net.minecraft.world.Container c) {
+		return c instanceof Hoja;
+	}
+
 	static boolean hay(ServerPlayer j, Predicate<ItemStack> cual) {
 		Baul b = de(j);
 		return IntStream.range(0, HUECOS).anyMatch(i -> cual.test(b.getItem(i)));
