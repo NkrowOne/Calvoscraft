@@ -33,6 +33,13 @@
       "La Armería tiene un estante propio para la defensa de tu base, y las tiendas llevan fotos de la ciudad.",
       "El menú de Ivy recupera sus iconos, alineados con cada título."
      ]
+    },
+    {
+     "icono": "name_tag",
+     "titulo": "Nombres de los jugadores",
+     "cambios": [
+      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
+     ]
     }
    ]
   },
