@@ -1,5 +1,7 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.red.RotuloPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -7,6 +9,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.ParticipantesPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Utileria;
@@ -34,6 +37,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
@@ -115,6 +119,9 @@ public final class Juegos {
 		"juegos", "ivy", "mensaje", "responder", "ignorar", "msg", "tell", "w", "r", "reply", "ignore", "discord", "voicechat", "audioplayer"
 	);
 
+	/** Lo que distingue a cada juego en los títulos de Bedrock, por el nombre de su orden. */
+	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7");
+
 	private enum Fase {
 		NADA, ESPERA, CUENTA, JUEGO, FINAL
 	}
@@ -137,6 +144,8 @@ public final class Juegos {
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
 	private static final Set<UUID> APUNTADOS = new LinkedHashSet<>();
+	/** Los últimos que se han enseñado en las tarjetas; nada, si no se ha enseñado ninguno en esta partida. */
+	private static List<UUID> caras;
 	/** Los que están ahora en el mundo de los juegos, con su partida. */
 	private static final Map<UUID, Jugador> DENTRO = new HashMap<>();
 	/** A los eliminados y a los que miran, cuándo pueden volver a lanzar. */
@@ -171,10 +180,18 @@ public final class Juegos {
 		j.connection.send(new ClientboundSoundPacket(net.minecraft.core.Holder.direct(cual), SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), fuerza, tono, Azar.SORTEO.nextLong()));
 	}
 
+	/** En grande. Con el modpack, en el rótulo de la parte baja, con el logo del juego (cliente/Rotulos); sin él, el título de Minecraft. */
 	static void titulo(ServerPlayer j, String titulo, String debajo, int entra, int dura, int sale) {
+		if (ServerPlayNetworking.canSend(j, RotuloPayload.TYPE)) {
+			ServerPlayNetworking.send(j, new RotuloPayload(partida == null ? "juegos" : "juego_" + partida.tipo.clave(), partida == null ? "Los Juegos del Calvo" : partida.tipo.nombre, titulo, debajo, entra, dura, sale));
+			return;
+		}
+		// En Bedrock, el rótulo lo dibuja nuestro paquete, que sabe el juego por una marca que no se ve (herramientas/generar_rotulo_bedrock.py).
+		String marca = partida != null && Bedrock.es(j) && MARCAS.containsKey(partida.tipo.clave()) ? "§" + MARCAS.get(partida.tipo.clave()) + "§r" : "";
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(entra, dura, sale));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de(titulo)));
+		// Sin nada más que la marca, Bedrock no enseña ni el título ni lo de debajo: basta un espacio.
+		j.connection.send(new ClientboundSetTitleTextPacket(Component.literal(marca).append(titulo.isEmpty() && !marca.isEmpty() ? Component.literal(" ") : Texto.de(titulo))));
 	}
 
 	private static void encima(ServerPlayer j, String texto) {
@@ -259,8 +276,45 @@ public final class Juegos {
 		return "Sois " + l.size() + ": " + String.join(", ", ven) + (l.size() > 6 ? " y " + (l.size() - 5) + " más." : " y " + l.getLast() + ".");
 	}
 
+	/** Los apuntados o, si ya se está jugando, los que juegan. */
+	static List<String> participantes() {
+		return fase == Fase.ESPERA ? APUNTADOS.stream().map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).map(j -> j.getGameProfile().name()).toList()
+			: partida == null ? List.of() : partida.todos.stream().filter(p -> p.juega).map(Partida.Jugador::nombre).toList();
+	}
+
+	static boolean acabada() {
+		return fase == Fase.FINAL;
+	}
+
+	/** Los segundos que faltan para que empiece la que se está convocando. */
+	static int faltan() {
+		return Math.max(1, (espera - t) / 20);
+	}
+
+	/** Las caras de los apuntados, a todos los que llevan el modpack, si han cambiado. */
+	private static void caras() {
+		if (List.copyOf(APUNTADOS).equals(caras)) {
+			return;
+		}
+		caras = List.copyOf(APUNTADOS);
+		var que = new ParticipantesPayload(minimo(), APUNTADOS.stream().map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).map(j -> new ParticipantesPayload.Quien(j.getUUID(), j.getGameProfile().name())).toList());
+		for (ServerPlayer j : conectados()) {
+			if (ServerPlayNetworking.canSend(j, ParticipantesPayload.TYPE)) {
+				ServerPlayNetworking.send(j, que);
+			}
+		}
+	}
+
+	/** Al dejar la lista o decir que no: cómo volver. */
+	private static void comoVolver(ServerPlayer j, String antes) {
+		var linea = Texto.aviso(antes + "Con ");
+		linea.append(Bedrock.es(j) ? Texto.de("&e/juegos") : Texto.boton("&e/juegos", "/juegos", "&fAbrir los Juegos del Calvo"));
+		j.sendSystemMessage(linea.append(Texto.de(" &fpuedes unirte a cualquier partida en curso.")));
+	}
+
 	/** Cambia quién está apuntado: lo ven al momento los que esperan y los que aún no han contestado. */
 	private static void alDia() {
+		caras();
 		for (UUID id : APUNTADOS) {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (j != null) {
@@ -293,6 +347,7 @@ public final class Juegos {
 		espera = torneo && !Torneo.primera() ? SEGUIDO : ESPERA;
 		colocado = false;
 		lonchas = 0;
+		caras = null;
 		APUNTADOS.clear();
 		if (torneo && !Torneo.primera()) {
 			APUNTADOS.addAll(Torneo.siguen());
@@ -301,6 +356,7 @@ public final class Juegos {
 		if (quien != null) {
 			APUNTADOS.add(quien.getUUID());
 		}
+		caras();
 		for (ServerPlayer j : conectados()) {
 			boolean cita = asalto || torneo;
 			if (j == quien || !cita && ahora() < CALLADOS.getOrDefault(j.getUUID(), 0)) {
@@ -379,6 +435,9 @@ public final class Juegos {
 	/** Ha contestado que no: que no se le insista. */
 	static void callar(ServerPlayer j) {
 		CALLADOS.put(j.getUUID(), ahora() + CALMA_NO);
+		if (fase == Fase.ESPERA) {
+			comoVolver(j, "&f");
+		}
 	}
 
 	/** Desde fuera de la ciudad: va y, al llegar, queda apuntado. La partida lo espera. */
@@ -397,6 +456,9 @@ public final class Juegos {
 	}
 
 	private static void nota(ServerPlayer j) {
+		if (Peticiones.conTarjetas(j)) {
+			return; // Lo confirma su tarjeta.
+		}
 		int s = Math.max(1, (espera - t) / 20);
 		encima(j, "&a&lTe has apuntado &7· &fEmpieza en &e" + s + " s");
 	}
@@ -444,7 +506,7 @@ public final class Juegos {
 		} else if (APUNTADOS.remove(j.getUUID())) {
 			Peticiones.quitar(j, APUNTADO);
 			alDia();
-			encima(j, torneo ? "&fHas dejado el torneo" : "&fYa no estás en la lista");
+			comoVolver(j, torneo ? "&fHas dejado el torneo. " : "&fYa no participas en «" + partida.tipo.nombre + "». ");
 		} else if (seguia) {
 			encima(j, "&fHas dejado el torneo");
 		} else {
@@ -834,6 +896,7 @@ public final class Juegos {
 		}
 		APUNTADOS.removeIf(id -> servidor.getPlayerList().getPlayer(id) == null);
 		int faltan = espera - t, minimo = minimo();
+		caras();
 		if (APUNTADOS.size() >= minimo && faltan > CORTA && conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID()))) {
 			espera = t + CORTA;
 			Peticiones.acortar(INVITACION, CORTA);
@@ -905,7 +968,8 @@ public final class Juegos {
 		java.util.Collections.shuffle(van);
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
-			titulo(van.get(i), "", "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5); // En grande no cabe en una ventana pequeña.
+			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE) || Bedrock.es(van.get(i)); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
+			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
 			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas));
 		}
 		partida.preparar();

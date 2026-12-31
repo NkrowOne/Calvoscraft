@@ -2,8 +2,11 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.AvisoPayload;
+import gg.calvos.craft.red.ParticipantesPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.RespuestaPayload;
+import gg.calvos.craft.red.RotuloPayload;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
  * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla; en Bedrock, solo la línea del chat.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
+ * Lo que solo informa, como un lugar descubierto, va con {@link #avisar}: una tarjeta dorada y sin teclas, que se apila con las demás y se retira sola.
  */
 public final class Peticiones {
 	/** Lo que se tiene en cuenta como quieto antes de abrir un formulario en Bedrock, en tics. */
@@ -52,6 +56,9 @@ public final class Peticiones {
 
 	public static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(PeticionPayload.TYPE, PeticionPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ParticipantesPayload.TYPE, ParticipantesPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(RotuloPayload.TYPE, RotuloPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(AvisoPayload.TYPE, AvisoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RespuestaPayload.TYPE, RespuestaPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RespuestaPayload.TYPE, (r, ctx) -> ctx.server().execute(() -> contestar(ctx.player(), r.id(), r.acepta())));
 		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
@@ -90,6 +97,15 @@ public final class Peticiones {
 			ServerPlayNetworking.send(j, que);
 		}
 		return tarjeta;
+	}
+
+	/** Una tarjeta que informa de algo y se retira sola. @return si la ha visto; si no (juega sin el modpack o en Bedrock), quien llama lo dice de otra manera */
+	static boolean avisar(ServerPlayer j, AvisoPayload que) {
+		if (!ServerPlayNetworking.canSend(j, AvisoPayload.TYPE)) {
+			return false;
+		}
+		ServerPlayNetworking.send(j, que);
+		return true;
 	}
 
 	/** Esta petición ha caducado, o se ha contestado de otra manera. */

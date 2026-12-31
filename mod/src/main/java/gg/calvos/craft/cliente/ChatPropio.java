@@ -157,6 +157,18 @@ public final class ChatPropio {
 		return m;
 	}
 
+	/** Lo que ocupan ahora los mensajes a la vista, en puntos de la interfaz, para no ponerse encima. */
+	private static int arribaDelTodo, borde;
+
+	static int cima() {
+		return arribaDelTodo;
+	}
+
+	/** Hasta dónde llegan, o 0 si no hay ninguno. */
+	static int derecha() {
+		return borde;
+	}
+
 	/**
 	 * Coloca los mensajes de abajo arriba.
 	 * @param g donde se pintan; si falta, solo se busca en qué texto se ha hecho clic
@@ -176,6 +188,10 @@ public final class ChatPropio {
 		Matrix3x2f base = new Matrix3x2f(texto.defaultParameters().pose()).scale(escala);
 		int cima = puestos.isEmpty() ? suelo : puestos.getLast().y;
 		if (g != null) {
+			arribaDelTodo = Math.round((cima - SUBE) * escala);
+			borde = 0;
+		}
+		if (g != null) {
 			g.pose().pushMatrix();
 			g.pose().scale(escala);
 			// Jugando, el fondo solo llega hasta donde hay texto; la línea más larga se lo va dejando a las demás al desaparecer.
@@ -184,6 +200,7 @@ public final class ChatPropio {
 				ancho = Math.max(ancho, p.visible * (COLUMNA + p.filas.stream().mapToInt(letra::width).max().orElse(0)));
 			}
 			int firme = IZQUIERDA + Math.round(ancho) - 6;
+			borde = puestos.isEmpty() ? 0 : Math.round((firme + FUNDIDO) * escala);
 			for (Puesto p : puestos) {
 				franja(g, p.y, p.y + p.alto, firme, FUNDIDO, ARGB.color(p.visible * fondo, CajaDelChat.NOCHE));
 			}

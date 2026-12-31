@@ -118,7 +118,17 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "lluvia");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
-		MapaBedrock.avisador = this::mapa;
+		MapaBedrock.avisador = new MapaBedrock.Avisador() {
+			@Override
+			public void mapa(UUID jugador, boolean ve) {
+				ExtensionGeyser.this.mapa(jugador, ve);
+			}
+
+			@Override
+			public void juego(UUID jugador, boolean dentro) {
+				ExtensionGeyser.this.juego(jugador, dentro);
+			}
+		};
 		TumbaBedrock.cabezas = new CabezasGeyser(this.geyserApi());
 		if (FabricLoader.getInstance().isModLoaded("audioplayer")) {
 			Musica.reparto = this.musica = new MusicaGeyser(this.geyserApi());
@@ -210,6 +220,17 @@ public final class ExtensionGeyser implements Extension {
 	private void mapa(UUID jugador, boolean ve) {
 		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
 			s.sendGameRule("showdaysplayed", ve);
+		}
+	}
+
+	/** Sin coordenadas, el paquete de Bedrock sabe que hay partida: el chat termina encima del rótulo. Al salir, vuelven si el jugador las quiere. */
+	private void juego(UUID jugador, boolean dentro) {
+		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
+			if (dentro) {
+				s.sendGameRule("showcoordinates", false);
+			} else {
+				s.getPreferencesCache().updateShowCoordinates();
+			}
 		}
 	}
 

@@ -26,6 +26,11 @@
    "id": "baul-por-pasos",
    "resumen": "tiendas nuevas, armas especiales, instrumentos, mochilas y mapa",
    "apartados": [
+    {"icono": "compass", "titulo": "Avisos", "cambios": [
+     "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
+     "Si coinciden varias peticiones, se apilan y cada una muestra su tecla: F6, F9 o F10. Puedes cambiarlas en Opciones > Controles.",
+     "Los logros de Minecraft aparecen en una tarjeta más pequeña, con las monedas que ganas."
+    ]},
     {
      "icono": "player_head",
      "titulo": "Mi perfil",
@@ -127,7 +132,9 @@
      "El menú de &e/concurso &fes más claro e indica el siguiente paso en cada momento."
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
-     {"texto": "Cuando te apuntas a un juego, el aviso permanece en la parte superior y muestra quién se apunta.", "solo": "java"},
+     {"texto": "Al apuntarte a un juego verás las caras de los participantes en la tarjeta. Pulsa &eF6&f para ver la lista completa.", "solo": "java"},
+     "Las cuentas atrás y los resultados aparecen en un rótulo en la parte inferior, sin tapar la partida.",
+     "Escribe &e/juegos&f para unirte a la partida que esté abierta o ver la que ya ha empezado.",
      "Si te eliminan o miras una partida, vuelas sobre el escenario y sigues la acción."
     ]},
     {"icono": "iron_axe", "titulo": "Los esbirros", "cambios": [
