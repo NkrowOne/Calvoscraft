@@ -67,6 +67,7 @@ final class Titulos {
 			case "Gestos" -> "gestos";
 			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
 			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
+			case Rango.TITULO -> "titulos";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";

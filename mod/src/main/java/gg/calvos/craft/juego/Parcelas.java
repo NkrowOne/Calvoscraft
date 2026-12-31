@@ -197,6 +197,8 @@ public final class Parcelas {
 		public String entrada;
 		public Set<String> titulos = new TreeSet<>();
 		public String titulo;
+		/** El rango de vecino más alto que ha alcanzado y cobrado, o 0 (ver Rango). */
+		int rango;
 		/** Monedas aportadas a la Gran Calva y a las obras que han venido después (ver Monumento). */
 		int aportado;
 		Map<String, Integer> aportes = new TreeMap<>();

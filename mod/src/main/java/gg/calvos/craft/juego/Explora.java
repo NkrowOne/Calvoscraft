@@ -251,6 +251,11 @@ public final class Explora {
 		return (int) CLASES.stream().filter(x -> Parcelas.cuenta(j.getUUID()).mundo.contains(x.clave)).count();
 	}
 
+	/** Los que conoce y los que hay. */
+	static int[] cuantos(ServerPlayer j) {
+		return new int[] {van(j), CLASES.size()};
+	}
+
 	static void abrir(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		int van = van(j), tiradas = premiar(j), escalon = (van / ESCALON + 1) * ESCALON;

@@ -47,7 +47,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "casino", "fiesta", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
+			"perfil", "rango", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "casino", "fiesta", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
@@ -104,6 +104,7 @@ public final class Ordenes {
 		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
 		costumbre("perfil semana", "semana", "semanal", "semanales", "weekly");
 		costumbre("perfil notificaciones", "notificaciones", "notificacion", "avisos", "silenciar", "notifications", "mute");
+		costumbre("rango", "rangos", "nivel", "niveles", "rank", "ranks", "level", "rangodevecino");
 		costumbre("perfil titulos", "titulo", "titulos");
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
 		costumbre("perfil auras", "aura", "auras");

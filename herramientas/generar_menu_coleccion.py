@@ -21,7 +21,7 @@ from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
 GORROS = re.findall(r'gorro\(Rareza\.\w+, "(\w+)"', tarjetas.PREMIOS)
-AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None}
+AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None, "estrellas": None}
 #: Las cinco líneas del principio, una por fila del cofre.
 FILAS = [35.2 + 18 * n for n in range(5)]
 #: Donde empieza cada fila de piezas, y las dos de las grandes.

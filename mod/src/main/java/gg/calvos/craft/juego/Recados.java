@@ -134,6 +134,7 @@ final class Recados {
 				c.diaRecados = Economia.hoy();
 			}
 			c.recados.add(vecino);
+			c.hechos.merge("recados", 1, Integer::sum); // Para el rango de vecino: la lista de arriba se vacía cada día.
 			c.monedas += PAGA;
 			Parcelas.anotar("Recados", PAGA);
 		});

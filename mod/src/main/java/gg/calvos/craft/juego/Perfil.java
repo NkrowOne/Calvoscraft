@@ -215,19 +215,18 @@ public final class Perfil {
 		UUID id = j.getUUID();
 		ABIERTO.remove(id);
 		Recordatorio.visto(j);
-		int[] total = MenuPerfil.completado(j);
-		int parte = total[0] * 100 / Math.max(1, total[1]), nuevos = Buzon.nuevos(id);
+		int nuevos = Buzon.nuevos(id);
 		if (dibuja(j)) {
-			propia(j, pedida, parte, nuevos);
+			propia(j, pedida, nuevos);
 		} else {
 			Pestana p = pedida != null ? pedida : ULTIMA.getOrDefault(id, Pestana.HOY);
 			ULTIMA.put(id, p);
-			suelta(j, p, parte, nuevos);
+			suelta(j, p, nuevos);
 		}
 		ABIERTO.put(id, ahora() + CAMINO);
 	}
 
-	private static void propia(ServerPlayer j, Pestana pedida, int parte, int nuevos) {
+	private static void propia(ServerPlayer j, Pestana pedida, int nuevos) {
 		List<ActionButton> botones = new ArrayList<>();
 		for (Pestana p : Pestana.values()) {
 			List<Opcion> l = opciones(j, p);
@@ -240,11 +239,14 @@ public final class Perfil {
 		botones.add(Ventanas.con(Ventanas.boton(Texto.numero(Parcelas.cuenta(j.getUUID()).monedas), "&7Mis monedas", ANCHO, orden("/monedas")), "zona=monedas"));
 		botones.add(Ventanas.con(Ventanas.boton("Avisos", null, ANCHO, orden("/perfil avisos")), "zona=campana" + (nuevos > 0 ? ";cuantos=" + nuevos : "")));
 		botones.add(Ventanas.con(Ventanas.boton("Gestionar", null, ANCHO, orden("/perfil notificaciones")), "zona=gestionar;abre=" + Pestana.NOTIFICACIONES.clave()));
-		String marcas = "v=1;perfil=" + j.getGameProfile().name() + ";hecho=" + parte + (pedida != null ? ";abre=" + pedida.clave() : "");
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		botones.add(Ventanas.con(Ventanas.boton(rango == null ? "Tu primer rango" : rango, "&7Rango de vecino", ANCHO, orden("/rango")), "zona=rango"));
+		String marcas = "v=1;perfil=" + j.getGameProfile().name() + ";hecho=" + tramo[0] * 100 / tramo[1] + (pedida != null ? ";abre=" + pedida.clave() : "");
 		Ventanas.abrir(j, Marca.poner(Texto.de("&lMi perfil"), marcas), true, DialogAction.CLOSE, List.of(), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
-	private static void suelta(ServerPlayer j, Pestana p, int parte, int nuevos) {
+	private static void suelta(ServerPlayer j, Pestana p, int nuevos) {
 		if (p == Pestana.NOTIFICACIONES) {
 			notificacionesSueltas(j);
 			return;
@@ -252,7 +254,7 @@ public final class Perfil {
 		List<Opcion> l = opciones(j, p);
 		List<DialogBody> cuerpo = new ArrayList<>();
 		if (p == Pestana.HOY) {
-			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Completado", parte + " %"), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
+			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Rango", Objects.requireNonNullElse(Rango.nombre(j.getUUID()), "Sin rango")), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
 		}
 		// En Bedrock cada botón ya lleva su explicación debajo: arriba solo ocuparía media pantalla del móvil.
 		String lineas = Formularios.usa(j) ? "" : String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
@@ -446,7 +448,11 @@ public final class Perfil {
 		boolean esta = puesto < puntos.size();
 		Opcion clasificacion = opcion(Forma.FICHA, "clasificacion", "gold_ingot", "Clasificación", esta ? "Tienes " + puntos.get(puesto).getValue() + " puntos" : "Juega y consigue puntos", "/juegos clasificacion");
 		clasificacion.grande = esta ? puesto + 1 + ".º" : null;
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		Opcion vecino = opcion(Forma.FICHA, "titulos", "name_tag", "Rango", rango == null ? "Consigue el primero" : rango, "/rango");
 		return List.of(
+			tramo[1] == 1 ? vecino : vecino.lleva(tramo[0], tramo[1]),
 			ficha(j, MenuPerfil.MISIONES, "vecinos", "filled_map", "Misiones", "Historias de los vecinos", "/misiones"),
 			ficha(j, MenuPerfil.SEMANALES, "registro", "target", "Semanales", null, "/perfil semana"),
 			ficha(j, MenuPerfil.PROGRESOS, "progresos", "feather", "Progresos", "Los de Minecraft", "/perfil progresos"),
@@ -520,7 +526,9 @@ public final class Perfil {
 	private static List<Opcion> amigos(ServerPlayer j) {
 		List<Opcion> l = new ArrayList<>();
 		Map<String, ServerPlayer> estan = new HashMap<>();
+		Map<String, String> rangos = new HashMap<>();
 		for (UUID id : Parcelas.idsDeAmigos(j.getUUID())) {
+			rangos.put(Parcelas.nombre(id), Rango.nombre(id));
 			ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (q != null && Sesion.iniciada(q) && q.broadcastToPlayer(j)) {
 				estan.put(Parcelas.nombre(id), q);
@@ -531,7 +539,8 @@ public final class Perfil {
 		int caben = todos.size() > FILAS ? FILAS - 1 : FILAS;
 		for (String n : todos.stream().limit(caben).toList()) {
 			ServerPlayer q = estan.get(n);
-			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, q == null ? "Sin conexión" : donde(j, q), q == null ? "/amigos" : "/ir " + n);
+			String rango = rangos.get(n);
+			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, (q == null ? "Sin conexión" : donde(j, q)) + (rango == null ? "" : " · " + rango), q == null ? "/amigos" : "/ir " + n);
 			o.cara = n;
 			o.puesto = q != null;
 			l.add(o.pulsa(q == null ? "Ver" : "Ir"));

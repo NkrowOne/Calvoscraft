@@ -75,6 +75,7 @@ import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
+import gg.calvos.craft.juego.Rango;
 import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Recuento;
 import gg.calvos.craft.juego.Rehechos;
@@ -285,6 +286,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
+			Rango.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
 			Voz.tick(s);

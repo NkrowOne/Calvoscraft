@@ -80,12 +80,6 @@ final class MenuPerfil extends Botonera {
 		return new MenuPerfil(0, j.getInventory(), j, Vista.PROGRESOS).principio().get(cual);
 	}
 
-	/** Cuánto ha completado de todo: capítulos, piezas y progresos. */
-	static int[] completado(ServerPlayer j) {
-		List<Renglon> l = new MenuPerfil(0, j.getInventory(), j, Vista.PROGRESOS).principio();
-		return new int[] {l.get(MISIONES).van + l.get(COLECCION).van + l.get(PROGRESOS).van, l.get(MISIONES).todos + l.get(COLECCION).todos + l.get(PROGRESOS).todos};
-	}
-
 	static void semana(ServerPlayer j) {
 		abrir(j, Vista.SEMANA);
 	}

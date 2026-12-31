@@ -223,6 +223,7 @@ public final class Comandos {
 			perfil.then(literal(p).executes(c -> con(c, (j, x) -> Perfil.abrir(j, p))));
 		}
 		d.register(perfil);
+		d.register(literal("rango").executes(c -> con(c, (j, x) -> Rango.abrir(j))));
 		d.register(
 			literal("sebusca").executes(c -> con(c, (j, x) -> MenuSeBusca.abrir(j)))
 				.then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> {
