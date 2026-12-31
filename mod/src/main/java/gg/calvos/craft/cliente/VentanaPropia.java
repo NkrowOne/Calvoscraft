@@ -1374,9 +1374,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			boolean enteras = this.dibujos && todos.size() <= 9 && todos.stream().anyMatch(b -> b.ayuda != null && b.ayuda.contains("\n"));
 			int lineas = 1;
 			for (Boton b : todos) {
-				float cabe = (ancho - AIRE * (columnas - 1)) / columnas - (b.marcas.containsKey("figura") ? 100 : 72);
+				int van = b == todos.getLast() && this.sola() ? 1 : columnas;
+				float cabe = (ancho - AIRE * (van - 1)) / van - (b.marcas.containsKey("figura") ? 100 : 72);
 				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, cabe);
-				b.estrecha = b.lineas != null && columnas == 3 && b.marcas.containsKey("figura") && Fotos.tiene(b.marcas);
+				b.estrecha = b.lineas != null && van == 3 && b.marcas.containsKey("figura") && Fotos.tiene(b.marcas);
 				if (b.estrecha) {
 					List<String> cortas = b.partir(p, cabe * .72F);
 					b.lineas = cortas.size() <= 3 ? cortas : b.lineas;
@@ -1386,6 +1387,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			boolean figuras = todos.stream().anyMatch(b -> b.marcas.containsKey("figura"));
 			this.discreto = todos.size() == 1 && todos.getFirst().soloCierra;
 			this.alto = this.discreto ? 30 : this.dibujos ? Math.max(figuras ? 84 : 0, (this.columnas == 3 && todos.size() > 21 ? 31 : 38) + 12 * lineas) : /* Con ocho filas, más bajas: así caben sin desplazarlas. */ todos.stream().anyMatch(b -> b.ayuda != null) ? 46 : 36;
+		}
+
+		/** Si la última fila es de una sola tarjeta con figura: la ocupa entera, sin dejar dos huecos al lado. */
+		private boolean sola() {
+			return this.columnas == 3 && this.todos.size() % 3 == 1 && this.todos.getLast().marcas.containsKey("figura");
 		}
 
 		@Override
@@ -1403,7 +1409,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			for (int f = 0; f * this.columnas < this.todos.size(); f++) {
 				List<Boton> fila = this.todos.subList(f * this.columnas, Math.min(this.todos.size(), (f + 1) * this.columnas));
-				int huecos = this.dibujos ? this.columnas : fila.size();
+				int huecos = fila.size() == 1 && this.sola() ? 1 : this.dibujos ? this.columnas : fila.size();
 				float libre = w - AIRE * (huecos - 1), suma = (float) fila.stream().mapToDouble(b -> b.medida).sum(), bx = x, by = y + f * (this.alto + AIRE);
 				for (Boton b : fila) {
 					float cada = this.dibujos ? libre / huecos : libre * b.medida / suma;
