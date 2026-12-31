@@ -1,0 +1,1 @@
+{"textures":{"p":"calvoscraft:item/fiesta/pista","particle":"calvoscraft:item/fiesta/pista"},"elements":[{"from":[-16,8,-16],"to":[32,8,32],"faces":{"up":{"uv":[0,0,16,16],"texture":"#p"}},"shade":false}]}

@@ -48,10 +48,7 @@ SEMANAL, SEMANAL_EXTRA, SEMANAL_BASTAN = numero("Semana.java", "PAGA"), numero("
 TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java", "TOPE")
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
-EN_CAMINO = {
-    "pase_vip": 2500,       # las plantas de arriba de la Sala de Fiestas, una vez (sala de fiestas)
-    "copa": 10,             # en su coctelería (sala de fiestas)
-}
+EN_CAMINO = {}
 TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
 # Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
@@ -145,6 +142,7 @@ BARATOS, CAROS = sorted(p for _, p in PROPIOS if p < FERIA[0]), sorted(p for _, 
 AMBIENTES = [int(p) for p in todos("Ambientes.java", r'new Ambiente\("\w+", "[^"]+", "[^"]+", "\w+", (\d+),', 5)]
 CAPRICHOS = [int(p) for p in todos("Caprichos.java", r'new Capricho\("\w+", "[^"]+", (\d+),', 12)]
 PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
+PASE_VIP, COPA = numero("Fiesta.java", "PASE"), numero("Fiesta.java", "BEBIDA")  # sala VIP, una sola vez, y coctelería
 BAUL, MOCHILA = numeros("Baul.java", "PRECIOS")[1:], numeros("Mochila.java", "PRECIOS")
 ASPECTOS = [numero("Aspectos.java", "NORMAL") if p == "NORMAL" else int(p) for p in todos("Aspectos.java", r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, (\w+),', 10)]
 plano = (JUEGO.parent / "ciudad/Plano.java").read_text(encoding="utf-8")
@@ -177,7 +175,7 @@ METAS = [
     ("Pórtico dorado", "Vivienda", max(PORTICOS), {"3 h": 6, "7 h": 2}),
     ("Parcela mediana", "Vivienda", MEDIANA, {"3 h": 7, "7 h, construyendo": 7, "7 h": 3}),
     ("Parcela grande", "Vivienda", GRANDE, {"7 h": 12, "21 h": 6}),
-    ("Pase VIP", "Lujo", EN_CAMINO["pase_vip"], {"7 h": 3, "21 h": 2}),
+    ("Pase VIP", "Lujo", PASE_VIP, {"7 h": 3, "21 h": 2}),
     ("Aspecto sencillo", "Lujo", min(ASPECTOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Aspecto más caro", "Lujo", max(ASPECTOS), {"3 h": 4, "7 h": 2}),
     ("Arma especial sencilla", "Lujo", ARMAS[0], {"3 h": 5, "7 h": 2}),
@@ -194,7 +192,7 @@ def permanentes():
     return {
         "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Objetos con precio propio": sum(p for _, p in PROPIOS),
         "Aspectos": sum(ASPECTOS), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
-        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": EN_CAMINO["pase_vip"], "Títulos": sum(TITULOS),
+        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": PASE_VIP, "Títulos": sum(TITULOS),
     }
 
 

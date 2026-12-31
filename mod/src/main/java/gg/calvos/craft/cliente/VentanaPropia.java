@@ -409,8 +409,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.antes = ahora;
 		this.baja += (this.quiere - this.baja) * Math.min(1, this.paso * 1.4F);
 		this.nota = null;
+		boolean otro = this.agarre >= 0; // Si hay uno sobre otro, solo se ilumina el primero, que es el que recibe el clic.
 		for (Boton b : this.todos()) {
-			boolean encima = this.agarre < 0 && b.isMouseOver(raton, ratonY);
+			boolean encima = !otro && b.isMouseOver(raton, ratonY);
+			otro |= encima;
 			if (encima && b.cortado) {
 				this.nota = b.ayuda;
 			}

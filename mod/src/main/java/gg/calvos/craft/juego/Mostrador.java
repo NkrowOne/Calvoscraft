@@ -101,10 +101,11 @@ public final class Mostrador {
 			abrir(j, clave);
 			return;
 		}
-		String nombre = Misiones.corto(quien);
+		boolean taller = MenuTaller.CLAVE.equals(clave);
+		String nombre = taller ? "el taller" : Misiones.corto(quien);
 		j.sendSystemMessage(
 			Seguimiento.puesto(j, quien)
-				? Texto.aviso("&fSigue la flecha de la parte superior de la pantalla y habla con &e" + nombre + "&f.")
+				? Texto.aviso("&fSigue la flecha de la parte superior de la pantalla " + (taller ? "hasta" : "y habla con") + " &e" + nombre + "&f.")
 				: Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f.")
 		);
 	}

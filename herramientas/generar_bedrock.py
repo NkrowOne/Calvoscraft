@@ -116,7 +116,9 @@ def abrir(f):
 
 
 def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
-    """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock."""
+    """Los cubos de un modelo de Java, por capas: «fijo», «luz» (brilla) o el nombre de una textura animada. lugar: dónde cae el centro del modelo, en píxeles de Bedrock.
+    ruta: con «@3» detrás, quieta en el cuarto fotograma de su dibujo."""
+    ruta, _, fotograma = ruta.partition("@")
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
     tenidos = json.loads((RES / f"items/{ruta}.json").read_text())["model"].get("tints") if ruta.startswith("rotulo/") else None
     capas = {}
@@ -142,8 +144,9 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
                 animadas[clave] = (im, dato["height"], [q["index"] for q in dato["frames"]], dato["frames"][0]["time"])
                 im = im.crop((0, 0, im.width, dato["height"]))
             else:
-                if meta.exists():  # aquí, quieta: el primer fotograma
-                    im = im.crop((0, 0, im.width, json.loads(meta.read_text())["animation"].get("height", im.width)))
+                if meta.exists():  # aquí, quieta: en el primer fotograma, si no se pide otro
+                    h = json.loads(meta.read_text())["animation"].get("height", im.width)
+                    im = im.crop((0, h * int(fotograma or 0), im.width, h * int(fotograma or 0) + h))
                 capa, y0 = "luz" if e.get("light_emission") else "fijo", atlas.poner(str(f), im)
             u0, v0, u1, v1 = c["uv"]
             if tenidos and "tintindex" in c and (u1 - u0) * im.width < 16 > (v1 - v0) * im.height:
@@ -186,7 +189,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -1053,7 +1056,13 @@ def obras():
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
     ciudad = datos_ciudad()
-    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"]}
+    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] != "haz"}
+    # Las luces que barren la pista solo se ven en Java: aquí una figura gira, pero no se inclina. Lo que en Java es un dibujo animado cambia de fotograma desde el servidor (ver SalaFiestas.java).
+    comercios |= {f"{m}@{k}": e for m, e in comercios.items() if m in ("fiesta/pista", "fiesta/ecualizador") for k in (2, 4, 6)}
+    # Las que solo salen durante una partida en las máquinas de baile.
+    if "fiesta" in ciudad:
+        medidas = json.loads((DATOS / "fiesta.json").read_text())
+        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der")}
     modelos += list(comercios.items())
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())
@@ -1063,7 +1072,7 @@ def obras():
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
     iguales, dibujos, iconos = {}, {}, {}
     for m, escala in modelos:
-        n, atlas = m.replace("/", "_"), Atlas()
+        n, atlas = m.replace("/", "_").replace("@", "_"), Atlas()
         if m == "baul":
             # Como en BaulMorado: la tapa gira por detrás.
             cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
