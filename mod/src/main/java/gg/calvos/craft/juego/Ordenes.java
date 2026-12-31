@@ -57,6 +57,7 @@ public final class Ordenes {
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
 		VISIBLES.put("misiones", Set.of("recados"));
+		VISIBLES.put("rumor", Set.of("seguir", "dejar", "otro"));
 		VISIBLES.put("taller", Set.of("reparar", "aspectos", "armas", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
@@ -120,6 +121,8 @@ public final class Ordenes {
 		costumbre("descubrir", "descubre", "lugares", "lugar", "ruta", "turismo", "estatuas", "monumentos");
 		costumbre("descubrir mundo", "exploracion", "construcciones", "estructuras", "mundolibre");
 		costumbre("tesoro", "tesoros", "mapatesoro", "mapadeltesoro", "cabecilla", "cabecillas");
+		costumbre("rumor", "rumores", "rumordeldia", "pista", "pistas");
+		costumbre("descubrir mazmorra", "mazmorra", "mazmorras", "dungeon");
 		costumbre("ir", "tp", "teleport", "viajar");
 		costumbre("traer", "invitar", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");

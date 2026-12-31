@@ -421,6 +421,7 @@ public final class Comandos {
 		Concurso.comandos(d);
 		Caza.comandos(d);
 		Tesoros.comandos(d);
+		Rumores.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}

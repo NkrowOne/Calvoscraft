@@ -90,6 +90,9 @@ import gg.calvos.craft.juego.Taller;
 import gg.calvos.craft.juego.Suelto;
 import gg.calvos.craft.juego.Suerte;
 import gg.calvos.craft.juego.Tesoros;
+import gg.calvos.craft.juego.JefeMazmorra;
+import gg.calvos.craft.juego.PlanoMazmorras;
+import gg.calvos.craft.juego.Rumores;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
@@ -196,6 +199,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Carga.registrar();
 		Cabecillas.registrar();
 		Tesoros.registrar();
+		JefeMazmorra.registrar();
+		Rumores.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
 		Cabezas.registrar();
@@ -232,6 +237,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Ganadores.cargar(s);
 			Recuento.cargar(s);
 			Bases.cargar(s);
+			PlanoMazmorras.cargar(s);
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);
 			Central.cargar(s);
@@ -282,6 +288,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Explora.tick(s);
 			Cabecillas.tick(s);
 			Tesoros.tick(s);
+			JefeMazmorra.tick(s);
+			Rumores.tick(s);
 			Miniaturas.tick(s);
 			Bases.tick(s);
 			Mochila.tick(s);

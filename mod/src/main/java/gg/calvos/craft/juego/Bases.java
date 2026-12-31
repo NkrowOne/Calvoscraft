@@ -106,6 +106,8 @@ public final class Bases {
 		/** La última vez que le robaron, y cuándo lo intentó cada uno (ver Pirateo). */
 		long asaltada;
 		Map<UUID, Long> intentos = new HashMap<>();
+		/** Si las salas de una mazmorra que quede debajo son de todos, como las demás construcciones enterradas. */
+		boolean mazmorras;
 		transient UUID dueno;
 		transient int zona;
 
@@ -338,7 +340,7 @@ public final class Bases {
 		if (ALA_VISTA.size() > 512) {
 			ALA_VISTA.clear();
 		}
-		if (ALA_VISTA.computeIfAbsent(ChunkPos.pack(cx, cz), k -> alaVista(nivel, cx, cz))) {
+		if (PlanoMazmorras.torre(nivel, zona(nivel, cx, cz)) || ALA_VISTA.computeIfAbsent(ChunkPos.pack(cx, cz), k -> alaVista(nivel, cx, cz))) {
 			return "&fAquí hay una construcción del mundo abierta a todos. Busca otro sitio";
 		}
 		for (int x = -LADO; x <= LADO; x++) {
@@ -360,9 +362,14 @@ public final class Bases {
 		return cual != null && SIN_INTERES.stream().noneMatch(s -> cual.getPath().startsWith(s));
 	}
 
+	/** Lo que protege una base con el atril en ese trozo del mundo. */
+	private static BoundingBox zona(ServerLevel nivel, int cx, int cz) {
+		return new BoundingBox((cx - LADO) * 16, nivel.getMinY(), (cz - LADO) * 16, (cx + LADO) * 16 + 15, nivel.getMaxY(), (cz + LADO) * 16 + 15);
+	}
+
 	/** Si en ese sitio asoma una construcción del juego. Las que quedan enterradas no impiden proteger lo de encima: siguen abiertas a todos (ver comun). */
 	private static boolean alaVista(ServerLevel nivel, int cx, int cz) {
-		BoundingBox zona = new BoundingBox((cx - LADO) * 16, nivel.getMinY(), (cz - LADO) * 16, (cx + LADO) * 16 + 15, nivel.getMaxY(), (cz + LADO) * 16 + 15);
+		BoundingBox zona = zona(nivel, cx, cz);
 		for (int x = cx - LADO; x <= cx + LADO; x++) {
 			for (int z = cz - LADO; z <= cz + LADO; z++) {
 				for (StructureStart e : nivel.structureManager().startsForStructure(x, z, s -> interesa(nivel, s))) {
@@ -385,6 +392,9 @@ public final class Bases {
 	static boolean comun(Level nivel, BlockPos p) {
 		if (!(nivel instanceof ServerLevel s) || !hay(nivel, p.getX(), p.getZ()) || p.getY() > s.getHeight(Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()) - ENTERRADA) {
 			return false;
+		}
+		if (en(nivel, p.getX(), p.getZ()).mazmorras && PlanoMazmorras.sala(s, p)) {
+			return true;
 		}
 		return s.structureManager().startsForStructure(p.getX() >> 4, p.getZ() >> 4, e -> interesa(nivel, e)).stream().flatMap(e -> e.getPieces().stream()).anyMatch(t -> t.getBoundingBox().isInside(p));
 	}
@@ -487,6 +497,7 @@ public final class Bases {
 			b.y = p.getY();
 			b.z = p.getZ();
 			b.mira = mira;
+			b.mazmorras = true;
 			d.bases.add(b);
 		} else {
 			Torreta t = new Torreta();

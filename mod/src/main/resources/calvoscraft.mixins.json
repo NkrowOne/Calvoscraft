@@ -148,6 +148,7 @@
     "LivingEntityMixin",
     "MazmorraEsperaMixin",
     "MazmorraMixin",
+    "MazmorraPlanoMixin",
     "MazmorraRepartoMixin",
     "MazmorraRutasMixin",
     "MazmorraTesoroMixin",
