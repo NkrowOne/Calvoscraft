@@ -423,7 +423,7 @@ public final class Armeria {
 				}
 			}
 			if (this.pestana == Pestana.ARMAS) {
-				this.escaparate(Toldo.PRIMERO + Toldo.PASO * 2 + 8, icono(Items.ANVIL, "&fTaller"), List.of(linea("&7Repara tu equipo y cambia el aspecto de tus armas")), x -> this.irse(q -> Taller.abrir(q)));
+				this.escaparate(Toldo.PRIMERO + Toldo.PASO * 2 + 8, icono(Items.ANVIL, "&fTaller"), List.of(linea("&7Repara tu equipo y recupera tus armas exclusivas")), x -> this.irse(q -> Taller.abrir(q)));
 			}
 			if (this.pestana == Pestana.BASICO) {
 				int atril = Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL);

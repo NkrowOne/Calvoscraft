@@ -47,26 +47,43 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Las armas exclusivas. Se gana el aspecto, que se pone en el arma propia: el daño, la velocidad y el alcance son los del arma. La habilidad solo funciona con criaturas hostiles, así que no da ventaja ante otros jugadores.
- * El aspecto es de quien lo ha ganado: en manos de otro, el arma vuelve a verse como siempre. Los modelos salen de herramientas/generar_armas.py.
+ * Las armas exclusivas. Son armas completas, con el daño, la velocidad y el alcance de una normal de su tipo (de diamante, las que tienen material). La habilidad solo funciona con criaturas hostiles, así que no da ventaja ante otros jugadores.
+ * Cada una lleva a su dueño y el número de ejemplar: solo vale el último que se le ha entregado, así que recuperarla no la duplica. Otro jugador puede usarla, sin la habilidad.
+ * Las primeras eran solo un aspecto que se ponía en un arma propia ({@link #poner}); las que lo llevan lo conservan. Los modelos salen de herramientas/generar_armas.py.
  */
 public final class Armas {
-	private static final String MARCA = "calvoscraft_arma";
+	private static final String MARCA = "calvoscraft_arma", DUENO = "calvoscraft_arma_de", EJEMPLAR = "calvoscraft_arma_n";
 	/** Cada cuánto se repasa lo que lleva cada uno en la mano, en ticks. */
 	private static final int REPASO = 20;
 	/** Victorias para las dos que se ganan luchando. */
 	static final int REYES = 10, TEJEDORAS = 3;
 
 	enum Tipo {
-		ESPADA("Espada", i -> i.is(ItemTags.SWORDS)), HACHA("Hacha", i -> i.is(ItemTags.AXES)), AZADA("Azada", i -> i.is(ItemTags.HOES)), ARCO("Arco", i -> i.is(Items.BOW)),
-		BALLESTA("Ballesta", i -> i.is(Items.CROSSBOW)), TRIDENTE("Tridente", i -> i.is(Items.TRIDENT)), MAZA("Maza", i -> i.is(Items.MACE));
+		ESPADA("Espada", Items.DIAMOND_SWORD, 7, i -> i.is(ItemTags.SWORDS)), HACHA("Hacha", Items.DIAMOND_AXE, 9, i -> i.is(ItemTags.AXES)),
+		AZADA("Azada", Items.DIAMOND_HOE, 0, i -> i.is(ItemTags.HOES)), ARCO("Arco", Items.BOW, 0, i -> i.is(Items.BOW)), BALLESTA("Ballesta", Items.CROSSBOW, 0, i -> i.is(Items.CROSSBOW)),
+		TRIDENTE("Tridente", Items.TRIDENT, 9, i -> i.is(Items.TRIDENT)), MAZA("Maza", Items.MACE, 6, i -> i.is(Items.MACE));
 
 		final String nombre;
+		/** El arma que se entrega. */
+		final Item base;
+		/** El daño de un golpe, o 0 si no es de golpear. */
+		private final int dano;
 		final Predicate<ItemStack> es;
 
-		Tipo(String nombre, Predicate<ItemStack> es) {
+		Tipo(String nombre, Item base, int dano, Predicate<ItemStack> es) {
 			this.nombre = nombre;
+			this.base = base;
+			this.dano = dano;
 			this.es = es;
+		}
+
+		boolean diamante() {
+			return this == ESPADA || this == HACHA || this == AZADA;
+		}
+
+		/** Para las tiendas: «Espada · 7 de daño». */
+		String cifras() {
+			return this.nombre + (this.dano > 0 ? " · " + this.dano + " de daño" : "");
 		}
 	}
 
@@ -140,12 +157,73 @@ public final class Armas {
 		return Parcelas.cuenta(id).armas.contains(a.clave);
 	}
 
+	// --- El arma -------------------------------------------------------------------------------------------------
+
+	private static CompoundTag datos(ItemStack i) {
+		CustomData d = i.get(DataComponents.CUSTOM_DATA);
+		return d == null ? new CompoundTag() : d.copyTag();
+	}
+
+	/** De quién es, o null si no es un arma exclusiva completa. */
+	public static UUID dueno(ItemStack i) {
+		return datos(i).getString(DUENO).map(UUID::fromString).orElse(null);
+	}
+
+	private static ItemStack crear(UUID de, Arma a, int ejemplar) {
+		ItemStack i = new ItemStack(a.tipo.base);
+		poner(i, a);
+		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> {
+			t.putString(DUENO, de.toString());
+			t.putInt(EJEMPLAR, ejemplar);
+		});
+		i.set(DataComponents.ITEM_NAME, Texto.de(a.rareza.color + a.nombre));
+		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que), Texto.de(a.rareza.color + a.rareza.nivel))));
+		return i;
+	}
+
+	/** Si después se le ha entregado otra a su dueño, esta ya no vale. */
+	private static boolean anulada(ItemStack i) {
+		UUID de = dueno(i);
+		return de != null && datos(i).getIntOr(EJEMPLAR, 0) < Parcelas.cuenta(de).ejemplares.getOrDefault(puesto(i), 0);
+	}
+
+	/** La apunta como suya y se la entrega. */
+	static void conseguir(ServerPlayer j, Arma a) {
+		Parcelas.cambiar(j.getUUID(), c -> c.armas.add(a.clave));
+		entregar(j, a);
+	}
+
+	/** Una nueva; la anterior deja de valer. */
+	static void entregar(ServerPlayer j, Arma a) {
+		Parcelas.cambiar(j.getUUID(), c -> c.ejemplares.merge(a.clave, 1, Integer::sum));
+		Baul.entregar(j, crear(j.getUUID(), a, Parcelas.cuenta(j.getUUID()).ejemplares.get(a.clave)));
+	}
+
+	/** Si la lleva encima o la tiene en el baúl. */
+	static boolean laTiene(ServerPlayer j, Arma a) {
+		Predicate<ItemStack> es = i -> a.clave.equals(puesto(i)) && j.getUUID().equals(dueno(i)) && !anulada(i);
+		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
+	}
+
+	/** Las que ha ganado sin estar conectado y las de cuando solo se entregaba el aspecto. */
+	private static void pendientes(ServerPlayer j) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		if (c.ejemplares.size() >= c.armas.size() || !lleva(j)) {
+			return;
+		}
+		for (Arma a : TODAS) {
+			if (c.armas.contains(a.clave) && !c.ejemplares.containsKey(a.clave)) {
+				entregar(j, a);
+				j.sendSystemMessage(Texto.aviso("&fHas recibido tu arma " + a.rareza.color + "&l" + a.nombre + "&f, lista para usar."));
+			}
+		}
+	}
+
 	// --- El aspecto ---------------------------------------------------------------------------------------------
 
 	/** La clave del aspecto que lleva puesto, o null. */
 	static String puesto(ItemStack i) {
-		CustomData d = i.get(DataComponents.CUSTOM_DATA);
-		return d == null ? null : d.copyTag().getString(MARCA).orElse(null);
+		return datos(i).getString(MARCA).orElse(null);
 	}
 
 	private static int material(ItemStack i) {
@@ -153,6 +231,7 @@ public final class Armas {
 		return MATERIALES.entrySet().stream().filter(e -> n.startsWith(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(0xD8DCE4);
 	}
 
+	/** Solo el aspecto, en un arma cualquiera. */
 	static void poner(ItemStack i, Arma a) {
 		quitar(i);
 		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putString(MARCA, a.clave));
@@ -173,13 +252,13 @@ public final class Armas {
 		i.set(DataComponents.ITEM_NAME, Texto.de(a.rareza.color + a.nombre));
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
 		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(MATERIALES.get("iron"))));
-		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que), Texto.de(a.rareza.color + a.rareza.nivel + " &7· " + a.tipo.nombre))));
+		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que), Texto.de("&f" + a.tipo.cifras() + (a.tipo.diamante() ? " · De diamante" : "")), Texto.de(a.rareza.color + a.rareza.nivel))));
 		return i;
 	}
 
 	static void quitar(ItemStack i) {
 		Arma a = de(puesto(i));
-		if (a == null) {
+		if (a == null || dueno(i) != null) {
 			return;
 		}
 		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.remove(MARCA));
@@ -198,9 +277,9 @@ public final class Armas {
 		return j.isAlive() && !j.isSpectator() && Sesion.iniciada(j) && !Obra.activa(j) && !Juegos.juega(j);
 	}
 
-	/** El aspecto que cuenta para la habilidad: solo el de su dueño y con el arma que le toca. */
+	/** La que cuenta para la habilidad: solo en manos de su dueño y con el arma que le toca. */
 	private static String activa(ServerPlayer j, ItemStack i) {
-		Arma a = i == null ? null : de(puesto(i));
+		Arma a = i == null || dueno(i) != null && !j.getUUID().equals(dueno(i)) || anulada(i) ? null : de(puesto(i));
 		return a != null && a.tipo.es.test(i) && tiene(j.getUUID(), a) && lleva(j) ? a.clave : null;
 	}
 
@@ -209,13 +288,19 @@ public final class Armas {
 			return;
 		}
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
+			pendientes(j);
 			for (EquipmentSlot m : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
 				ItemStack i = j.getItemBySlot(m);
 				Arma a = i.isEmpty() ? null : de(puesto(i));
 				if (a == null) {
 					continue;
 				}
-				if (!tiene(j.getUUID(), a) || !a.tipo.es.test(i)) {
+				if (anulada(i)) {
+					j.setItemSlot(m, ItemStack.EMPTY);
+					j.sendSystemMessage(Texto.aviso("&fEste ejemplar de " + a.rareza.color + a.nombre + " &fha desaparecido: su dueño ha recuperado el arma en la tienda."));
+					continue;
+				}
+				if (dueno(i) == null && (!tiene(j.getUUID(), a) || !a.tipo.es.test(i))) {
 					quitar(i);
 					continue;
 				}
@@ -242,13 +327,16 @@ public final class Armas {
 		if (Parcelas.cuenta(id).victorias.get(arma) < hacen || tiene(id, a)) {
 			return;
 		}
-		Parcelas.cambiar(id, c -> c.armas.add(arma));
 		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		String texto = "&fHas conseguido el arma exclusiva " + a.rareza.color + "&l" + a.nombre + "&f. ";
 		if (j == null) {
-			Parcelas.cambiar(id, c -> c.avisos.add(texto + "Pónsela a tu espada en el taller de Casilda."));
+			Parcelas.cambiar(id, c -> {
+				c.armas.add(arma);
+				c.avisos.add(texto);
+			});
 		} else {
-			j.sendSystemMessage(Texto.aviso(texto).append(Texto.boton("&a[Ver el arma]", "/taller ver " + arma, "&7Se pone en el taller de Casilda")));
+			conseguir(j, a);
+			j.sendSystemMessage(Texto.aviso(texto));
 		}
 	}
 

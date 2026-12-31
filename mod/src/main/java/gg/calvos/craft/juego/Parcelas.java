@@ -68,8 +68,9 @@ public final class Parcelas {
 		public String aura;
 		/** Los que dan los adornos repetidos de la Calvomática: con ellos se elige uno que falte (ver Premios.Rareza). */
 		public int vales;
-		/** Los aspectos de arma que ha ganado, sus victorias para los que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
+		/** Las armas exclusivas que ha ganado, cuántas veces se le ha entregado cada una, sus victorias para las que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
 		public Set<String> armas = new TreeSet<>();
+		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
 		public int arreglos;
 		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */

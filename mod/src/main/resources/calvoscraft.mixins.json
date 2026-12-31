@@ -131,6 +131,7 @@
     "PlayerListMixin",
     "EntradaVisibleMixin",
     "SalidaVisibleMixin",
+    "MaceItemMixin",
     "PolymerBlockUtilsMixin",
     "PolymerImplUtilsMixin",
     "ProjectileMixin",
