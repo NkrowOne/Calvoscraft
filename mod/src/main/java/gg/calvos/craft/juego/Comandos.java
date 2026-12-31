@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.ObjIntConsumer;
+import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -131,13 +132,17 @@ public final class Comandos {
 				.then(literal("recados").executes(c -> con(c, (j, x) -> Recados.lista(j))))
 				.then(literal("camino").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.camino(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(literal("entregar").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.entregar(j, StringArgumentType.getString(c, "vecino"))))))
+				.then(literal("aceptar").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.aceptar(j, StringArgumentType.getString(c, "vecino"))))))
+				.then(literal("tienda").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.tienda(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(
 					literal("poner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Misiones.vecinos(), b)).then(argument("capitulos", IntegerArgumentType.integer(0, 5)).executes(c -> {
-							if (!Misiones.tiene(StringArgumentType.getString(c, "vecino"))) {
+						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.concat(Misiones.vecinos().stream(), Stream.of(Serie.CLAVE)), b)).then(argument("capitulos", IntegerArgumentType.integer(0, Serie.total())).executes(c -> {
+							String cual = StringArgumentType.getString(c, "vecino");
+							int n = IntegerArgumentType.getInteger(c, "capitulos");
+							if (!cual.equals(Serie.CLAVE) && (!Misiones.tiene(cual) || n > Misiones.historia(cual).capitulos.size())) {
 								return 0;
 							}
-							Misiones.poner(EntityArgument.getPlayer(c, "jugador"), StringArgumentType.getString(c, "vecino"), IntegerArgumentType.getInteger(c, "capitulos"));
+							Misiones.poner(EntityArgument.getPlayer(c, "jugador"), cual, n);
 							return 1;
 						}))))
 				)

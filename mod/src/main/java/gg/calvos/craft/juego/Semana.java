@@ -180,7 +180,7 @@ public final class Semana {
 	/** El lunes en que empezó el primero de la lista. */
 	private static final long PRIMERA = java.time.LocalDate.of(2026, 12, 28).toEpochDay();
 	/** Para probar los demás sin esperar: -Dcalvoscraft.semana=3 adelanta tres semanas. */
-	private static final int ADELANTO = Integer.getInteger("calvoscraft.semana", 0);
+	static final int ADELANTO = Integer.getInteger("calvoscraft.semana", 0);
 	/** Lo último que se le ha enseñado a cada uno de cada tarea: nada, empezada, un cuarto, la mitad o tres cuartos. */
 	private static final Map<UUID, int[]> VISTO = new HashMap<>();
 

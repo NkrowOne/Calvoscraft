@@ -79,7 +79,7 @@ public final class Rango {
 	// --- Cuánto lleva ---------------------------------------------------------------------------------------
 
 	private static int capitulos(UUID id) {
-		return Misiones.vecinos().stream().mapToInt(v -> Misiones.hechos(id, v)).sum();
+		return Misiones.vecinos().stream().mapToInt(v -> Misiones.hechos(id, v)).sum() + Serie.hechos(id);
 	}
 
 	private static int recados(UUID id) {
@@ -166,7 +166,7 @@ public final class Rango {
 		}
 	}
 
-	private static boolean tranquilo(ServerPlayer j) {
+	static boolean tranquilo(ServerPlayer j) {
 		return Sesion.iniciada(j) && !Bienvenida.ocupada(j) && !Bienvenida.reciente(j) && !Juegos.juega(j) && !Combate.enCombate(j) && !Formularios.ocupado(j);
 	}
 
@@ -230,7 +230,7 @@ public final class Rango {
 		Monumento obra = Monumento.actual();
 		int pone = Math.min(Recompensas.MINIMO, Parcelas.aportado(id, obra));
 		return List.of(
-			new Fuente("filled_map", "Misiones de los vecinos", CAPITULO + " puntos por capítulo", capitulos(id), Misiones.vecinos().stream().mapToInt(v -> Misiones.historia(v).capitulos.size()).sum(), null, "/misiones"),
+			new Fuente("filled_map", "Misiones de los vecinos", CAPITULO + " puntos por capítulo", capitulos(id), Misiones.vecinos().stream().mapToInt(v -> Misiones.historia(v).capitulos.size()).sum() + Serie.total(), null, "/misiones"),
 			new Fuente("target", "Semanas completas", SEMANA + " puntos por semana", semanas, 0, semanas == 0 ? "ninguna todavía" : semanas == 1 ? "llevas una" : "llevas " + semanas, "/perfil semana"),
 			new Fuente("spyglass", "Lugares del mundo", MUNDO + " puntos por lugar", mundo[0], mundo[1], null, "/descubrir mundo"),
 			new Fuente("compass", "Lugares de la ciudad", "Un punto por lugar", ciudad[0], ciudad[1], null, "/descubrir ciudad"),
@@ -245,13 +245,14 @@ public final class Rango {
 		UUID id = j.getUUID();
 		int hechas = Semana.hechas(id), faltan = Semana.BASTAN - hechas;
 		int[] ciudad = Descubre.cuantos(j), mundo = Explora.cuantos(j);
-		boolean semana = !Semana.completa(id), mision = Misiones.quedanHoy(id) > 0 && Misiones.historias(id) < Misiones.vecinos().size();
+		boolean semana = !Semana.completa(id), mision = Misiones.quedanHoy(id) > 0 && (Misiones.historias(id) < Misiones.vecinos().size() || Serie.toca(id) != null);
 		String[] q = semana && faltan <= 2 ? new String[] {"target", "Completa la semana", (faltan <= 1 ? "Te falta una misión semanal" : "Te faltan " + faltan + " misiones semanales") + ": " + SEMANA + " puntos", "/perfil semana"}
+			: Misiones.conRecado(id) ? new String[] {"bundle", "Termina tu recado", "Un punto por recado", "/misiones"}
 			: Misiones.activa(id) != null ? new String[] {"filled_map", "Sigue tu misión", CAPITULO + " puntos al completar el capítulo", "/misiones"}
 			: mision ? new String[] {"filled_map", "Haz una misión", CAPITULO + " puntos por capítulo", "/misiones"}
 			: ciudad[0] < ciudad[1] ? new String[] {"compass", "Descubre la ciudad", "Te faltan " + (ciudad[1] - ciudad[0]) + " lugares", "/descubrir ciudad"}
 			: semana ? new String[] {"target", "Haz las misiones semanales", SEMANA + " puntos al completar la semana", "/perfil semana"}
-			: !Recados.pendientes(id).isEmpty() && recados(id) < RECADOS ? new String[] {"bundle", "Entrega un recado", "Un punto por recado", "/misiones recados"}
+			: !Recados.pendientes(id).isEmpty() && recados(id) < RECADOS ? new String[] {"bundle", "Haz un recado", "Un punto por recado", "/misiones recados"}
 			: mundo[0] < mundo[1] ? new String[] {"spyglass", "Explora el mundo", MUNDO + " puntos por cada lugar nuevo", "/descubrir mundo"}
 			: null;
 		return q == null ? null : Ventanas.principal(Ventanas.boton(q[0], "&e&l" + q[1], "&7" + q[2], 220, Ventanas.orden(q[3])));

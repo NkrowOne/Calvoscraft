@@ -355,9 +355,11 @@ public final class Perfil {
 			l.add(encargo);
 		}
 		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
-		String activa = Misiones.activa(id);
-		if (activa != null || misiones.van() < misiones.todos() && Misiones.quedanHoy(id) > 0) {
-			Opcion m = opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : "Misión de " + Misiones.historia(activa).corto, misiones.detalle(), "/misiones");
+		Misiones.Cometido activa = Misiones.enMarcha(id), semanal = Serie.toca(id);
+		if (activa != null || (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
+			Opcion m = activa == null && semanal != null
+				? opcion(Forma.FILA, "vecinos", "filled_map", Serie.NOMBRE, "Capítulo " + (semanal.n() + 1) + ", con " + Misiones.corto(semanal.quien()) + " · ¤" + semanal.paga(), "/misiones")
+				: opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : (activa.recado() ? "Recado de " : "Misión de ") + Misiones.corto(activa.quien()), misiones.detalle(), "/misiones");
 			m.destaca = misiones.aviso();
 			l.add(m.destaca ? m.pulsa("Cobrar") : m.pulsa("Ver"));
 		}
@@ -371,9 +373,9 @@ public final class Perfil {
 		if (evento != null) {
 			l.add(evento);
 		}
-		List<String> recados = Recados.pendientes(id);
+		List<String> recados = Recados.pendientes(id).stream().filter(r -> activa == null || !r.equals(activa.clave())).toList();
 		if (!recados.isEmpty()) {
-			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · ¤" + Recados.PAGA + " cada uno", "/misiones recados").pulsa("Ver"));
+			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(r -> Misiones.corto(Recados.quien(r))).toList()) + " · ¤" + recados.stream().mapToInt(Recados::paga).sum(), "/misiones recados").pulsa("Ver"));
 		}
 		if (!Jornal.cobrado(id) && !Parcelas.de(id).isEmpty()) {
 			l.add(opcion(Forma.FILA, "parcela", "bricks", "Construye en tu parcela", Jornal.MINUTOS + " minutos de obra · ¤" + Jornal.PAGA, "/parcela").lleva(Jornal.lleva(id), Jornal.MINUTOS));
@@ -423,6 +425,11 @@ public final class Perfil {
 				};
 				l.add(o.figura.equals("tumba") ? 0 : l.size(), p); // La tumba, lo primero: su protección se acaba.
 			}
+		}
+		if (Serie.porAvisar(j)) {
+			// Detrás de la tumba: el tablón enseña pocas notas y esta solo sale una vez por capítulo.
+			String quien = Misiones.corto(Serie.toca(id).quien());
+			l.add(!l.isEmpty() && l.getFirst().figura.equals("tumba") ? 1 : 0, Serie.hechos(id) == 0 ? new Pendiente("vecinos", "Empieza la historia semanal", "la historia semanal") : new Pendiente("vecinos", "Capítulo nuevo de " + quien, "el capítulo nuevo de " + quien));
 		}
 		int paquetes = Paqueteria.porRecoger(id);
 		if (paquetes > 0) {

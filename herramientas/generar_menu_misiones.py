@@ -280,6 +280,10 @@ def main():
             trozos["puntos"][v] = [cuentas.en(n, x + 19) for n in range(6)]
             trozos["caras"][v] = [caras.en(2 * k + a, x + 1) for a in range(2)]
             trozos["curso"][v] = etiqueta.en(0, x + 18)
+    # La casilla que sobra es la de la historia semanal, con la cara de quien la cuenta: son las hojas de la última fila.
+    x = COLUMNAS[2]
+    caras = Hoja("semanal", [cara(b, 16) for b in bustos], y + 1, letras, prov)
+    trozos["semanal"] = {"marcos": [marcos.en(s, x) for s in range(4)], "caras": {v: caras.en(i, x + 1) for i, v in enumerate(VECINOS)}, "curso": etiqueta.en(0, x + 18)}
     trozos["en_curso"] = Hoja("curso2", [curso()], 143, letras, prov).en(0, 167 - CURSO)
     fuentes = RES / "font"
     rumbos = []
@@ -294,7 +298,7 @@ def main():
         # La recompensa: qué es cada cosa, cuántas monedas y el regalo.
         ("lema", 5.8, 150), ("cobro", 13, 170.6), ("regalo", 6.2, 168), ("regalo0", 6.2, 164.4), ("regalo1", 6.2, 171.8), ("falta", 5.8, 185),
         # La libreta: el nombre de cada vecino y, debajo, el elegido.
-        *((f"vecino{f}", 6.2, y + 8.2) for f, y in enumerate(FILAS)), ("suma0", 5.8, FILAS[4] + 7.6), ("suma1", 6.6, FILAS[4] + 14.6),
+        *((f"vecino{f}", 6.2, y + 8.2) for f, y in enumerate(FILAS)), ("semanal", 5.8, FILAS[4] + 14.6),
         ("activa", 8, 152), ("quien", 5.8, 160), ("objetivo0", 6.2, 169.4), ("objetivo1", 6.2, 176.8), ("cuenta", 5.8, 190), ("premio", 5.8, 187), ("premio_valor", 8, 187.6),
     ):
         (fuentes / f"mision_{nombre}.json").write_text(json.dumps({"providers": [
