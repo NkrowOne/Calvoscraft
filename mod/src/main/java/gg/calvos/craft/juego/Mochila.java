@@ -464,7 +464,7 @@ public final class Mochila extends Item implements PolymerItem {
 			return;
 		}
 		if (i.isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. La abuela Pura las vende en su sastrería. ").append(Texto.boton("&e[Ir a la sastrería]", "/sastreria", "&7Te guía hasta la abuela Pura")));
+			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. La abuela Pura las vende en su sastrería. ").append(Texto.boton("&e[Ir a la Sastrería]", "/sastreria", "&7Te guía hasta la abuela Pura")));
 			return;
 		}
 		abrir(j, i);

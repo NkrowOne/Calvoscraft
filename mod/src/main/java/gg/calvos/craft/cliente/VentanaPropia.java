@@ -539,7 +539,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			tx += 60;
 			cabe -= 60;
 		}
-		p.texto("gruesa_18", p.recortar("gruesa_18", plano(this.title), cabe), tx, y + cab / 2F + 6, 0xFFFFFFFF);
+		String nombre = p.recortar("gruesa_18", plano(this.title), cabe), placa = this.marcas.get("placa");
+		p.texto("gruesa_18", nombre, tx, y + cab / 2F + 6, 0xFFFFFFFF);
+		if (placa != null) {
+			float px = tx + p.mide("gruesa_18", nombre) + 12, pw = p.mide("gruesa_13", placa) + 20;
+			p.caja(px, y + cab / 2F - 11, pw, 22, 11, 0xD0081024);
+			p.borde(px, y + cab / 2F - 11, pw, 22, 11, 1, FILO);
+			p.texto("gruesa_13", placa, px + 10, y + cab / 2F + 4.5F, ORO);
+		}
 		this.desplazable(p, cuerpo, x + m, y + cab + m, ancho - 2 * m, total - cab - m - (pie > 0 ? pie : m), 10);
 		if (pie > 0) {
 			p.caja(x + m, y + total - pie, ancho - 2 * m, 1, 0, LINEA);

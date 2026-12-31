@@ -15,6 +15,7 @@ import re
 import struct
 import subprocess
 import sys
+import urllib.request
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -151,6 +152,7 @@ NOMBRES = {
     r"Mis vecinos": "Misiones",
     r"[Aa]tril con escudo|[Ee]l atril\b": "Centinela",
     r"Mis cosas": "Mis objetos",
+    r"(?<!Compras )\b[Ee]n la armería\b": "en la Armería",
 }
 #: Cuando el casino está en el juego, su nombre es uno.
 CON_CASINO = {r"Sala de la Suerte": "Casino", r"Palacio de las Artes": "Casino"}
@@ -358,6 +360,11 @@ def comandos():
             fallo("Comandos", f"{sitio}: «/{orden} {parte}» no está en la lista de /{orden} (Ordenes.VISIBLES).")
         elif parte and orden not in LIBRES and parte not in entrecomillado and llana(parte) not in entrecomillado:
             aviso("Comandos", f"{sitio}: no encuentro «{parte}», de «/{orden} {parte}», en el código.")
+    # Ivy tiene prohibido hablar de un comando que no esté en sus instrucciones.
+    encargo = re.search(r'PROMPT_SISTEMA = """(.*?)"""', lee(JUEGO / "IvyChat.java"), re.S)[1]
+    for orden in ven:
+        if not re.search(rf"/{orden}\b", encargo):
+            fallo("Comandos", f"IvyChat.java: a las instrucciones de Ivy les falta /{orden}.")
     # Los que ejecuta un botón: el juego pide confirmar los que no conoce.
     for sitio, t in itertools.chain(de_java(), de_consejos()):
         m = re.fullmatch(r"/([a-zñ]+)(?: ([a-zñA-Z]+))?(?: .*)?", t)
@@ -522,6 +529,26 @@ def dibujo():
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
 
 
+def indicaciones():
+    """Que cada lugar, tienda, vecino y sitio de misión que señala una flecha tenga su icono en el minimapa (juego/Indicacion.java)."""
+    hay = {p.stem for p in (NUESTROS / "textures/gui/guia").glob("*.png")}
+    otros = dict(re.findall(r'Map\.entry\("([^"]+)", "([^"]+)"\)', lee(JUEGO / "Indicacion.java")))
+    pide = {}
+    for clave, constante in re.findall(r'^\t\tnew Lugar\((?:"(\w+)"|(\w+)\.CLAVE),', lee(JUEGO / "Descubre.java"), re.M):
+        clave = clave or re.search(r'CLAVE = "(\w+)"', lee(JUEGO / f"{constante}.java"))[1]
+        pide[otros.get(clave, clave)] = f"el lugar «{clave}»"
+    for v in datos("vecinos")["vecinos"]:
+        pide[f"vecino_{v['id']}"] = v["nombre"]
+        p = v.get("puesto", "_")
+        if "_" not in p:
+            pide[otros.get(p, p)] = f"el puesto «{p}»"
+    for sitio in set(re.findall(r'"sitio": "([^"]+)"', lee(DATOS / "misiones.json"))):
+        pide[otros.get(sitio, sitio)] = f"el sitio de misión «{sitio}»"
+    for icono, que in pide.items():
+        if icono not in hay:
+            aviso("Indicaciones del minimapa", f"Falta el icono para {que}: añádelo a herramientas/generar_iconos_guia.py y, si se llama de otra forma, a juego/Indicacion.java.")
+
+
 def restos():
     """Marcas de una unión a medias y archivos JSON que no se pueden leer."""
     for r in subprocess.run(["git", "-C", str(RAIZ), "grep", "-lE", "^(<<<<<<<|>>>>>>>) "], capture_output=True, text=True).stdout.split():
@@ -591,6 +618,27 @@ OTRAS_PRUEBAS = [
 ]
 
 
+PORTADA = "https://raw.githubusercontent.com/NkrowOne/CalvosCraft-Launcher/main/scripts/novedades-portada.json"
+
+
+def launcher():
+    """La portada de las novedades vive en el repositorio del launcher y de ella salen su ventana y el anuncio de Ivy en Discord: debe llevar la misma versión y los mismos apartados."""
+    try:
+        with urllib.request.urlopen(PORTADA, timeout=10) as r:
+            suya = json.load(r)["actualizaciones"].get(NOVEDADES[0]["id"])
+    except (OSError, ValueError, KeyError) as e:
+        aviso("Launcher", f"No se ha podido leer novedades-portada.json, en main del launcher: {e}. Compara a mano la versión.")
+        return
+    nuestra = NOVEDADES[0].get("version")
+    if suya is None:
+        aviso("Launcher", f"novedades-portada.json, en main del launcher, no lleva «{NOVEDADES[0]['id']}»: Ivy no anunciará la actualización.")
+        return
+    if suya.get("version") != nuestra:
+        aviso("Launcher", f"La versión es la {nuestra} en novedades.json y la {suya.get('version', '(ninguna)')} en novedades-portada.json, en main del launcher. Han de ser iguales antes de publicar.")
+    for t in sorted(set(suya.get("images", {})) - {a["titulo"] for a in NOVEDADES[0]["apartados"]}):
+        aviso("Launcher", f"novedades-portada.json, en main del launcher: el apartado «{t}» no está en novedades.json.")
+
+
 def demas():
     for nombre, orden in OTRAS_PRUEBAS:
         if orden[0] == "python3" and not (RAIZ / orden[1]).exists():
@@ -600,6 +648,7 @@ def demas():
             fallo("Otras pruebas", f"{nombre} (`{' '.join(orden)}`):\n      " + "\n      ".join((r.stdout + r.stderr).strip().split("\n")[-12:]))
         else:
             print(f"✓ {nombre}")
+    launcher()
     print("  Aparte, porque necesitan el juego o Docker: `gradlew build`, herramientas/pruebas/ivy.sh y herramientas/pruebas/despliegue.sh.")
 
 
@@ -625,7 +674,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()

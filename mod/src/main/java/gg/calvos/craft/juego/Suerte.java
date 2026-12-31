@@ -785,7 +785,7 @@ public final class Suerte {
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
 			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/casino jugar"))
 			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/casino jugar"))));
-		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la tabla de la máquina", 120, null), 1);
+		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1);
 	}
 
 	private static void ventanaRueda(ServerPlayer j) {

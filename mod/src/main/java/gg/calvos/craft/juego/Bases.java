@@ -2,9 +2,9 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.ciudad.Plano;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
@@ -217,12 +217,8 @@ public final class Bases {
 		if (archivo == null) {
 			return;
 		}
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-			sinGuardar = false;
-		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se han podido guardar las bases protegidas", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
+		sinGuardar = false;
 	}
 
 	private static void cambiado() {
@@ -468,7 +464,7 @@ public final class Bases {
 		if (!atril && d.torretas >= SITIOS * TORRETAS) {
 			return "&fYa has colocado todas tus torretas. Mueve una desde &e/base";
 		}
-		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la armería";
+		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la Armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la Armería";
 	}
 
 	// --- Cambios ------------------------------------------------------------------------------------------
