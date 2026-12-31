@@ -370,7 +370,36 @@ def escalera(M, ancho, fondo, top, muro, caseta=None):
         M.pon(c0, top + 3, k - 1, "lantern[hanging=true]")
 
 
-def portal_edificio(M, ancho, acento, rotulo=True):
+ARCOIRIS = ("red", "orange", "yellow", "lime", "light_blue", "purple")
+
+
+def fachada(M, ancho, tipo, a, b, fondo=None):
+    """Lo que sobresale encima de la puerta de un comercio y el panel en el que se apoya su rótulo, de dos de alto (oficios.py)."""
+    fondo = fondo or b
+    for i in range(1, ancho - 1):
+        for j in (4, 5, 6, 7):  # nada delante del rótulo
+            for k in (-2, -3):
+                if M.ver(i, j, k).split("[")[0].endswith(("_leaves", "chain", "lantern", "vine", "vines_plant", "vines")):
+                    M.pon(i, j, k, "air")
+        for j in (5, 6):
+            M.pon(i, j, -1, fondo + ("[axis=y]" if fondo.endswith("_wood") else ""))
+        if tipo == "toldo":  # de lona, a rayas, en tres escalones
+            c = ARCOIRIS[(i - 1) % 6] if a == "arcoiris" else a if i % 2 else b
+            M.pon(i, 4, -1, f"{c}_wool")
+            M.pon(i, 4, -2, f"{c}_wool_slab[type=top]")
+            M.pon(i, 4, -3, f"{c}_wool_slab[type=bottom]")
+        elif tipo == "alero":  # de madera
+            M.pon(i, 4, -1, f"{a}_planks")
+            M.pon(i, 4, -2, f"{a}_slab[type=top]")
+        elif tipo == "marquesina":  # con luces por debajo
+            M.pon(i, 4, -1, "ochre_froglight[axis=y]" if i % 3 == 2 else a)
+            M.pon(i, 4, -2, f"{a}_slab[type=top]")
+        elif tipo == "cornisa":  # de obra
+            M.pon(i, 4, -1, a)
+            M.pon(i, 4, -2, f"{'brick' if a == 'bricks' else a}_slab[type=top]")
+
+
+def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
     """Entrada a ras de suelo: hueco de 2 o 3 de ancho, marco de color, marquesina con luz y dos macetones a los lados."""
     c0, c1 = centro(ancho)
     for i in range(c0, c1 + 1):
@@ -390,11 +419,14 @@ def portal_edificio(M, ancho, acento, rotulo=True):
             if "wool" in M.ver(i, 3, -1):
                 M.pon(i, 3, -1, "air")  # el toldo del escaparate sobra donde va la marquesina
             for k in (-1, -2):
-                M.pon(i, 5, k, f"{acento}_concrete_slab[type=bottom]")
+                if not frente:
+                    M.pon(i, 5, k, f"{acento}_concrete_slab[type=bottom]")
             if M.ver(i, 4, 0) == "air":
                 M.pon(i, 4, 0, "gray_concrete")
         else:
             M.pon(i, 4, -1, f"{acento}_concrete_slab[type=bottom]")
+    if frente:
+        fachada(M, ancho, *frente)
     for i in (c0 - 2, c1 + 2):
         if rotulo:
             M.pon(i, 3, -1, "lantern[hanging=true]")
