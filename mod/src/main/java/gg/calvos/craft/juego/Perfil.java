@@ -388,7 +388,7 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y otros aspectos", "/arsenal").enCiudad(j),
 			opcion(Forma.AZULEJO, "sastreria", "brown_bundle", "Sastrería", "Mochilas y alas", "/sastreria").enCiudad(j),
 			opcion(Forma.AZULEJO, "bazar", "calvoscraft:arma/lampara", "Bazar", "Juguetes y rarezas", "/bazar").enCiudad(j),
-			opcion(Forma.AZULEJO, "instrumentos", "calvoscraft:arma/electrica", "Radio Calvos", "Instrumentos", "/instrumentos").enCiudad(j),
+			opcion(Forma.AZULEJO, "instrumentos", "calvoscraft:arma/electrica", "Musicalvos", "Instrumentos", "/instrumentos").enCiudad(j),
 			opcion(Forma.AZULEJO, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida").enCiudad(j),
 			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios por monedas" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
 			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota hasta las " + Concurso.hasta() : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),

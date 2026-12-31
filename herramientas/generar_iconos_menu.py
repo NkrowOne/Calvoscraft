@@ -14,11 +14,13 @@ RAIZ = Path(__file__).resolve().parent.parent
 JUEGO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
 SALIDA = RAIZ / "mod/src/main/resources/assets/calvoscraft/items/chico"
 #: De aquí se toman todos los objetos que se nombran: sobran algunos, pero no falta ninguno.
-MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "MenuIvy", "Semana"
+MENUS = "MenuPerfil", "MenuColeccion", "MenuMonedas", "MenuIvy", "Semana", "MenuTaller"
 MEDIDA = 0.75
 #: Los de las tarjetas de Ivy: algo mayores y empezando donde su título. Cuánto hay que moverlos, en píxeles, desde su casilla del cofre, contando el borde vacío de cada dibujo.
 TARJETAS, EN_TARJETA = {"writable_book": 2, "grass_block": 2.7, "golden_apple": 5.5}, 0.9
 BLOQUES = {"grass_block"}
+#: Las piezas de la vitrina del taller, más grandes que su casilla.
+VITRINA, EN_VITRINA = sorted({n.lower() for n in re.findall(r"new Pieza\(\"[^\"]+\", Items\.([A-Z_]+)", (JUEGO / "Forja.java").read_text())}), 2.1
 
 
 def main():
@@ -46,6 +48,14 @@ def main():
                 "transformation": {"translation": sitio, "left_rotation": [0, 0, 0, 1], "scale": [EN_TARJETA] * 3, "right_rotation": [0, 0, 0, 1]},
             }
             (SALIDA / f"tarjeta_{n}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
+        for n in VITRINA:
+            suyo = json.loads(jar.read(f"assets/minecraft/items/{n}.json"))
+            suyo["oversized_in_gui"] = True
+            suyo["model"] = {
+                "type": "minecraft:composite", "models": [suyo["model"]],
+                "transformation": {"translation": [(1 - EN_VITRINA) / 2] * 3, "left_rotation": [0, 0, 0, 1], "scale": [EN_VITRINA] * 3, "right_rotation": [0, 0, 0, 1]},
+            }
+            (SALIDA / f"grande_{n}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
     print(len(nombres), "iconos y", len(TARJETAS), "de tarjeta")
 
 
