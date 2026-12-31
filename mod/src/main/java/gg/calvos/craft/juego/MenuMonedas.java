@@ -97,7 +97,7 @@ final class MenuMonedas extends Compras {
 			return new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
 		}
 		int n = Math.min(this.aporte, m.meta() - m.lleva());
-		return this.compra("Aportar " + n, n, "¿Aportar " + n + " monedas? No se devuelven.", () -> {
+		return this.compra("Aportar " + n, n, "¿Aportar ¤" + n + "? No se devuelven.", () -> {
 			int puestas = m.aportar(this.jugador, n);
 			this.sonar(puestas > 0);
 			this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
@@ -146,12 +146,12 @@ final class MenuMonedas extends Compras {
 		boolean fin = m.terminada(), antes = !m.empezada();
 		int lleno = fin ? 20 : antes ? 0 : Math.min(19, 20 * m.lleva() / m.meta());
 		String arriba = fin ? "Obra terminada" : antes ? "Próximamente" : "Fase " + (m.fase() + 1) + " de " + Monumento.FASES;
-		String medio = fin ? "Gracias a toda la ciudad" : antes ? "Empieza el " + m.fecha() : m.lleva() + " de " + m.meta() + " monedas";
+		String medio = fin ? "Gracias a toda la ciudad" : antes ? "Empieza el " + m.fecha() : m.lleva() + " de ¤" + m.meta();
 		t.append(LAMINA.pieza(arte("obra"))).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fases").getAsJsonArray(m.clave).get(antes ? Monumento.FASES : m.fase()).getAsString()))
 			.append(LAMINA.pieza(arte("progreso", lleno)))
 			.append(LAMINA.escribir("moneda_obra", 7.4, 62, arriba, CLARO)).append(LAMINA.escribir("moneda_obra0", 6, 62, medio, ORO));
 		if (!antes) {
-			t.append(LAMINA.escribir("moneda_obra1", 6, 62, "Tú has aportado " + Parcelas.aportado(this.id, m), CLARO));
+			t.append(LAMINA.escribir("moneda_obra1", 6, 62, "Tú has aportado ¤" + Parcelas.aportado(this.id, m), CLARO));
 		}
 		for (int i = 0; i < 2; i++) {
 			if (this.otra(i * 2 - 1) != null) {
@@ -184,11 +184,11 @@ final class MenuMonedas extends Compras {
 			List<String> l = new ArrayList<>(List.of("&f" + (m.terminada() ? "Obra terminada" : m.empezada() ? "Fase " + (m.fase() + 1) + " de " + Monumento.FASES : "Empieza el " + m.fecha())));
 			if (m.empezada()) {
 				if (!m.terminada()) {
-					l.add("&e" + m.lleva() + " de " + m.meta() + " monedas");
+					l.add("&e" + m.lleva() + " de ¤" + m.meta());
 				}
-				l.add("&7Tú has aportado &f" + Parcelas.aportado(this.id, m));
+				l.add("&7Tú has aportado &f¤" + Parcelas.aportado(this.id, m));
 			}
-			l.add("&7Tienes &e" + Texto.numero(this.saldo()) + " monedas");
+			l.add("&7Tienes &e¤" + Texto.numero(this.saldo()));
 			this.getContainer().setItem(13, icono(Items.GOLD_BLOCK, "&6&l" + m.titular(), l.toArray(String[]::new)));
 		}
 		for (int i = 0; i < 2; i++) {
@@ -202,7 +202,7 @@ final class MenuMonedas extends Compras {
 		}
 		for (int i = 0; i < APORTES.length && m.empezada() && !m.terminada(); i++) {
 			int n = APORTES[i];
-			this.boton(36 + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + n + " monedas"), q -> {
+			this.boton(36 + i * 3, 3, 1, icono(n == this.aporte ? Items.RAW_GOLD : Items.GOLD_NUGGET, (n == this.aporte ? "&e&l" : "&f") + "¤" + n), q -> {
 				this.aporte = n;
 				this.seguro = false;
 				this.contestar(this.saludo());

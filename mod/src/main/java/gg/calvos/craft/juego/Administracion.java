@@ -186,11 +186,11 @@ final class Administracion {
 
 	static LiteralArgumentBuilder<CommandSourceStack> saldo(String nombre) {
 		return soloAdmin(nombre).then(argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES).executes(c -> {
-			UUID id = buscar(c.getSource(), StringArgumentType.getString(c, "jugador"));
+			UUID id = conMonedas(c.getSource(), StringArgumentType.getString(c, "jugador"));
 			if (id == null) {
 				return 0;
 			}
-			c.getSource().sendSuccess(() -> Texto.aviso("&f" + Parcelas.nombre(id) + " tiene &e" + Parcelas.cuenta(id).monedas + " monedas"), false);
+			c.getSource().sendSuccess(() -> Texto.aviso("&f" + Parcelas.nombre(id) + " tiene &e¤" + Parcelas.cuenta(id).monedas), false);
 			return 1;
 		}));
 	}
@@ -199,7 +199,7 @@ final class Administracion {
 		return soloAdmin(nombre).then(
 			argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES)
 				.then(argument("cuantas", IntegerArgumentType.integer(nombre.equals("fijar") ? 0 : 1, TOPE)).executes(c -> {
-					UUID id = buscar(c.getSource(), StringArgumentType.getString(c, "jugador"));
+					UUID id = conMonedas(c.getSource(), StringArgumentType.getString(c, "jugador"));
 					if (id == null) {
 						return 0;
 					}
@@ -213,9 +213,15 @@ final class Administracion {
 	private static UUID buscar(CommandSourceStack fuente, String nombre) {
 		UUID id = Parcelas.buscar(nombre);
 		if (id == null) {
-			fuente.sendFailure(Texto.de("&cNo se encuentra a " + nombre + ". Debe haber entrado al menos una vez."));
+			fuente.sendFailure(Texto.de("&c" + Parcelas.ausente(nombre)));
 		}
 		return id;
+	}
+
+	/** Para ver o cambiar un saldo: el de la cuenta con la que juega. */
+	static UUID conMonedas(CommandSourceStack fuente, String nombre) {
+		UUID id = buscar(fuente, nombre);
+		return id == null ? null : Cuentas.titular(id);
 	}
 
 	/** @return qué ha cambiado, para quien lo ha pedido */
@@ -226,7 +232,7 @@ final class Administracion {
 			Parcelas.anotar("Entregadas por administradores", cuantas);
 			Comandos.ingresar(id, cuantas, "El servidor");
 			asentar(id);
-			return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e" + (antes + cuantas) + " monedas&f.";
+			return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e¤" + (antes + cuantas) + "&f.";
 		}
 		int queda = que.equals("fijar") ? cuantas : Math.max(0, antes - cuantas);
 		Parcelas.anotar("Ajustadas por administradores", queda - antes);
@@ -234,9 +240,9 @@ final class Administracion {
 		asentar(id);
 		ServerPlayer otro = conectado(id);
 		if (otro != null && queda != antes) {
-			otro.sendSystemMessage(Texto.aviso("&fUn administrador ha ajustado tu saldo. Ahora tienes &e" + queda + " monedas"));
+			otro.sendSystemMessage(Texto.aviso("&fUn administrador ha ajustado tu saldo. Ahora tienes &e¤" + queda));
 		}
-		return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e" + queda + " monedas&f.";
+		return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e¤" + queda + "&f.";
 	}
 
 	/** El saldo se guarda en el acto; el inventario tiene que ir a la par (ver Mercado). */
@@ -344,7 +350,7 @@ final class Administracion {
 				.then(literal("buscar").then(resto("nombre").executes(c -> Comandos.con(c, (j, x) -> buscado(j, leer(x, "nombre"))))))
 				.then(literal("jugador").then(jugador((j, id) -> ficha(j, id, null))))
 				.then(literal("monedas").then(
-					jugador((j, id) -> monedas(j, id, null))
+					jugador((j, id) -> monedas(j, Cuentas.titular(id), null))
 						.then(cambio("dar")).then(cambio("quitar")).then(cambio("fijar"))
 				))
 				.then(literal("sanciones").then(
@@ -456,7 +462,7 @@ final class Administracion {
 
 	private static LiteralArgumentBuilder<CommandSourceStack> cambio(String que) {
 		return literal(que).then(resto("cuantas").executes(c -> Comandos.con(c, (j, x) -> {
-			UUID id = buscar(x.getSource(), StringArgumentType.getString(x, "jugador"));
+			UUID id = conMonedas(x.getSource(), StringArgumentType.getString(x, "jugador"));
 			if (id == null) {
 				return;
 			}
@@ -483,7 +489,7 @@ final class Administracion {
 		return literal(nombre).then(resto("nombre").executes(c -> Comandos.con(c, (j, x) -> {
 			UUID id = Parcelas.buscar(leer(x, "nombre"));
 			if (id == null) {
-				destrozos(j, "&cNo se encuentra a ese jugador. Escribe su nombre completo.");
+				destrozos(j, "&c" + Parcelas.ausente(leer(x, "nombre")));
 				return;
 			}
 			ejecutar(j, molde.formatted(Parcelas.nombre(id)));
@@ -611,7 +617,7 @@ final class Administracion {
 		botones.add(boton("iron_door", "Bloqueados", "&7Quién no puede entrar y por qué", ANCHO, orden("/admin bloqueados")));
 		CalvosCraft.servidor().getPlayerList().getPlayers().stream().filter(Sesion::iniciada).sorted(Comparator.comparing((ServerPlayer o) -> o.getGameProfile().name(), String.CASE_INSENSITIVE_ORDER)).forEach(o -> {
 			String n = o.getGameProfile().name();
-			botones.add(deJugador(n, n, "&7" + (o == j ? "Tú" : Administradores.esAdmin(o.getUUID()) ? "Administrador" : "Jugador") + " · " + Texto.numero(Parcelas.cuenta(o.getUUID()).monedas) + " monedas", ANCHO, orden("/admin jugador " + n)));
+			botones.add(deJugador(n, n, "&7" + (o == j ? "Tú" : Administradores.esAdmin(o.getUUID()) ? "Administrador" : "Jugador") + " · ¤" + Texto.numero(Parcelas.cuenta(o.getUUID()).monedas), ANCHO, orden("/admin jugador " + n)));
 		});
 		ventana(j, "Jugadores", con(aviso, "&fEscribe un nombre o elige a alguien conectado."), List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", 2);
 	}
@@ -619,7 +625,7 @@ final class Administracion {
 	private static void buscado(ServerPlayer j, String nombre) {
 		UUID id = Parcelas.buscar(nombre);
 		if (id == null) {
-			jugadores(j, nombre.isEmpty() ? "&cEscribe un nombre." : "&cNo se encuentra a " + nombre + ". Debe haber entrado al menos una vez.");
+			jugadores(j, nombre.isEmpty() ? "&cEscribe un nombre." : "&c" + Parcelas.ausente(nombre));
 		} else {
 			ficha(j, id, null);
 		}
@@ -776,7 +782,7 @@ final class Administracion {
 
 	private static void asignarDesdeMenu(ServerPlayer j, Plano.Parcela p, String nombre) {
 		UUID id = Parcelas.buscar(nombre);
-		String pega = id == null ? "No se encuentra a ese jugador. Debe haber entrado al menos una vez." : pega(id, p);
+		String pega = id == null ? Parcelas.ausente(nombre) : pega(id, p);
 		if (pega != null) {
 			parcela(j, p, "&c" + pega);
 			return;
@@ -938,7 +944,7 @@ final class Administracion {
 		}
 		if (!seguro) {
 			confirmar(
-				j, "¿Regalar " + n + " monedas?", "&fCada conectado recibirá &e" + n + " monedas&f. Ahora hay &e" + todos.size() + "&f, así que se crearán &e" + (long) n * todos.size() + "&f.",
+				j, "¿Regalar ¤" + n + "?", "&fCada conectado recibirá &e¤" + n + "&f. Ahora hay &e" + todos.size() + "&f, así que se crearán &e" + (long) n * todos.size() + "&f.",
 				"No, cancelar", "Sí, regalarlas", "/admin regalar confirmar " + n, "/admin economia"
 			);
 			return;
@@ -946,7 +952,7 @@ final class Administracion {
 		Parcelas.repartir(todos.stream().collect(Collectors.toMap(ServerPlayer::getUUID, o -> n)), "Entregadas por administradores");
 		for (ServerPlayer o : todos) {
 			Mercado.asentar(o);
-			o.sendSystemMessage(Texto.aviso("&aEl servidor te regala &e" + n + " monedas"));
+			o.sendSystemMessage(Texto.aviso("&aEl servidor te regala &e¤" + n));
 		}
 		Administradores.apuntar(j, "Ha regalado " + n + " monedas a cada uno de los " + todos.size() + " conectados");
 		economia(j, "&aRegalo entregado a " + todos.size() + (todos.size() == 1 ? " jugador." : " jugadores."));

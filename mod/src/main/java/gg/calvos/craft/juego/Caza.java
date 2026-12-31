@@ -41,13 +41,18 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * La noche de caza: los miércoles a las nueve aparecen tres criaturas gigantes ({@link Presa}) fuera de la ciudad, cada una por un lado.
- * Quienes ayudan a vencerlas se llevan monedas y un trofeo para su parcela (ver Miniaturas). Las criaturas no se guardan con el mundo: se apunta dónde está
+ * Quien participa cobra una vez, y quienes ayudan a vencer a cada una se llevan además monedas y un trofeo para su parcela (ver Miniaturas). Las criaturas no se guardan con el mundo: se apunta dónde está
  * cada una y se crea cuando hay alguien cerca, así que un reinicio a mitad de la noche no estropea nada.
  */
 public final class Caza {
-	private static final int MONEDAS = 100;
+	/** Por participar, una vez cada noche, y por cada criatura que se ayuda a vencer. */
+	static final int PARTICIPAR = 200, MONEDAS = 200;
+	/** El daño que hay que haberle hecho a una que escapa para que cuente como participar. */
+	private static final float PELEA = 40;
+	private static final String MOTIVO = "Noche de caza";
 	private static final LocalTime HORA = LocalTime.of(21, 0);
-	private static final int DURA = 45, AVISA = 10, BUSCA = 2;
+	static final int DURA = 45;
+	private static final int AVISA = 10, BUSCA = 2;
 	/** Para probarla sin esperar al miércoles: minutos que faltan desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.caza", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);
@@ -69,6 +74,8 @@ public final class Caza {
 		/** Dónde está cada criatura, por su nombre, y las que ya han caído. */
 		Map<String, Parcelas.Sitio> guaridas = new TreeMap<>();
 		Set<String> vencidas = new HashSet<>();
+		/** Quienes ya han cobrado por participar. */
+		Set<UUID> participan = new HashSet<>();
 	}
 
 	/** Cómo va el combate con cada una mientras el servidor está en marcha. */
@@ -158,7 +165,7 @@ public final class Caza {
 			preparar(s, t);
 		} else if (!avisada && !ya.isBefore(t.minusMinutes(AVISA))) {
 			avisada = true;
-			decir(s, "&f&lNoche de caza&f: a las &e" + Asalto.RELOJ.format(t) + " &faparecerán tres criaturas gigantes fuera de la ciudad. Prepara tu equipo.", null, null);
+			decir(s, "&f&lNoche de caza&f: a las &e" + Asalto.RELOJ.format(t) + " &faparecerán tres criaturas gigantes fuera de la ciudad. " + premio(), null, null);
 		}
 	}
 
@@ -167,6 +174,7 @@ public final class Caza {
 		lista = false;
 		estado().guaridas.clear();
 		estado().vencidas.clear();
+		estado().participan.clear();
 		buscar(s.overworld(), 0, INTENTOS, null);
 	}
 
@@ -202,13 +210,13 @@ public final class Caza {
 		Parcelas.guardar();
 		List<Especie> l = quedan();
 		CalvosCraft.LOG.info("Noche de caza: {}", e.guaridas);
-		decir(s, "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han" : " ha") + " aparecido fuera de la ciudad. Tienes hasta las &e" + hasta() + "&f. ", "Para llegar", "&a[Ver el camino]");
+		decir(s, "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han" : " ha") + " aparecido fuera de la ciudad. Tienes hasta las &e" + hasta() + "&f. " + premio() + " ", "Para llegar", "&a[Ver el camino]");
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j) && !Juegos.juega(j)) {
 				Juegos.sonar(j, SoundEvents.RAID_HORN.value(), 24, 0.8F);
 			}
 		}
-		Discord.ivy("🏹 Noche de caza: tres criaturas gigantes han aparecido fuera de la ciudad. Hay tiempo hasta las " + hasta() + ". Dentro del juego, escribe `/caza` para encontrarlas.");
+		Discord.ivy("🏹 Noche de caza: tres criaturas gigantes han aparecido fuera de la ciudad. Hay tiempo hasta las " + hasta() + ", y hasta " + total() + " monedas para cada participante. Dentro del juego, escribe `/caza` para encontrarlas.");
 	}
 
 	private static void acabar(MinecraftServer s) {
@@ -217,11 +225,45 @@ public final class Caza {
 		boolean reciente = ahora().isBefore(inicio().plusMinutes(DURA * 2)); // Si no, el servidor estaba apagado cuando terminó.
 		e.acabada = true;
 		Parcelas.guardar();
+		Set<UUID> pelean = new HashSet<>();
+		FICHAS.values().forEach(f -> f.danos.forEach((id, n) -> {
+			if (n >= PELEA && !e.participan.contains(id)) {
+				pelean.add(id);
+			}
+		}));
+		participar(pelean);
+		pelean.forEach(id -> contar(s, id, "&fHas participado en la noche de caza. &e+¤" + PARTICIPAR));
 		FICHAS.values().stream().map(f -> f.presa).filter(p -> p != null && !p.isRemoved() && p.isAlive()).forEach(Presa::marcharse);
 		FICHAS.clear();
 		CalvosCraft.LOG.info("Noche de caza: termina, {} sin vencer", l.size());
 		if (reciente) {
 			decir(s, l.isEmpty() ? "&f&lNoche de caza&f: todas las criaturas han caído. Volverán el &emiércoles&f." : "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han escapado" : " ha escapado") + ". Volverán el &emiércoles&f.", null, null);
+		}
+	}
+
+	/** Lo más que se puede ganar en una noche. */
+	static int total() {
+		return PARTICIPAR + MONEDAS * Especie.values().length;
+	}
+
+	/** Lo que se lee en los anuncios. */
+	static String premio() {
+		return "&fGana &e¤" + PARTICIPAR + " &fpor participar y &e¤" + MONEDAS + " &fmás por cada una que ayudes a vencer.";
+	}
+
+	/** Apunta y paga a quienes participan por primera vez esta noche. */
+	private static void participar(Set<UUID> quienes) {
+		estado().participan.addAll(quienes);
+		Parcelas.repartir(quienes.stream().collect(Collectors.toMap(id -> id, id -> PARTICIPAR)), MOTIVO);
+	}
+
+	/** Se lo dice ahora o, si no está, cuando vuelva. */
+	private static void contar(MinecraftServer s, UUID id, String texto) {
+		ServerPlayer j = s.getPlayerList().getPlayer(id);
+		if (j == null || !Sesion.iniciada(j)) {
+			Parcelas.cambiar(id, c -> c.avisos.add(texto));
+		} else {
+			j.sendSystemMessage(Texto.aviso(texto));
 		}
 	}
 
@@ -353,23 +395,26 @@ public final class Caza {
 		if (x == Especie.ARANA) {
 			cazadores.forEach(id -> Armas.victoria(id, "colmillo"));
 		}
-		Parcelas.repartir(cazadores.stream().collect(Collectors.toMap(id -> id, id -> MONEDAS)), "Noche de caza");
+		Parcelas.repartir(cazadores.stream().collect(Collectors.toMap(id -> id, id -> MONEDAS)), MOTIVO);
+		Set<UUID> primeros = cazadores.stream().filter(id -> !e.participan.contains(id)).collect(Collectors.toSet());
+		participar(primeros);
 		List<Especie> l = quedan();
 		CalvosCraft.LOG.info("Noche de caza: cae {} ante {}; quedan {}", x.nombre, cazadores.stream().map(Parcelas::nombre).toList(), l.size());
 		if (!cazadores.isEmpty()) {
 			List<String> quienes = cazadores.stream().map(id -> "&6" + Parcelas.nombre(id) + "&f").sorted().toList();
 			String juntos = quienes.size() > 4 ? String.join(", ", quienes.subList(0, 3)) + " y &6" + (quienes.size() - 3) + " más&f" : juntar(quienes);
-			decir(s, "&f&lNoche de caza&f: " + juntos + (quienes.size() > 1 ? " han" : " ha") + " vencido " + x.en("a") + ". " + (l.isEmpty() ? "" : l.size() == 1 ? "Queda &e1 criatura&f. " : "Quedan &e" + l.size() + " criaturas&f. "), l.isEmpty() ? null : "Para llegar", "&a[Ver el camino]");
+			decir(s, "&f&lNoche de caza&f: " + juntos + (quienes.size() > 1 ? " han" : " ha") + " vencido " + x.en("a") + ". " + (l.isEmpty() ? "" : l.size() == 1 ? "Queda &e1 criatura&f: &e¤" + MONEDAS + " &fpara quien ayude a vencerla. " : "Quedan &e" + l.size() + " criaturas&f, a &e¤" + MONEDAS + " &fcada una. "), l.isEmpty() ? null : "Para llegar", "&a[Ver el camino]");
 		}
 		for (UUID id : cazadores) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			boolean nuevo = nuevos.contains(id);
-			String texto = "&aHas ayudado a vencer " + x.en("a") + ". &e+" + MONEDAS + " monedas" + (nuevo ? " &fy &dun trofeo para tu parcela&f. " : "&f.");
+			int cobra = MONEDAS + (primeros.contains(id) ? PARTICIPAR : 0);
+			String texto = "&aHas ayudado a vencer " + x.en("a") + ". &e+¤" + cobra + (nuevo ? " &fy &dun trofeo para tu parcela&f. " : "&f.");
 			if (j == null || !Sesion.iniciada(j)) {
 				Parcelas.cambiar(id, c -> c.avisos.add(texto.strip() + (nuevo ? " Lo tienes en «Mi colección»." : "")));
 				continue;
 			}
-			Juegos.titulo(j, "&6&l¡Victoria!", "&e+" + MONEDAS + " monedas" + (nuevo ? " &fy &dun trofeo" : ""), 5, 70, 15);
+			Juegos.titulo(j, "&6&l¡Victoria!", "&e+¤" + cobra + (nuevo ? " &fy &dun trofeo" : ""), 5, 70, 15);
 			Juegos.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1);
 			var linea = Texto.aviso(texto);
 			j.sendSystemMessage(!nuevo ? linea : Bedrock.es(j) ? linea.append(Texto.de("Lo tienes en &e/perfil coleccion")) : linea.append(Texto.boton("&a[Ver el trofeo]", "/perfil trofeos", "&fAbre «Mi colección»")));

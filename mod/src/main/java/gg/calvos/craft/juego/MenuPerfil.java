@@ -32,7 +32,7 @@ final class MenuPerfil extends Botonera {
 	private static final int CASILLAS = 36;
 	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
 	static final int MISIONES = 0, SEMANALES = 1, COLECCION = 2, PROGRESOS = 3;
-	private static final String PREMIO = "Completa cuatro y recibe " + Semana.EXTRA + " monedas más y una tirada gratis";
+	private static final String PREMIO = "Completa cuatro y recibe ¤" + Semana.EXTRA + " más y una tirada gratis";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
 	private enum Pagina {
@@ -189,11 +189,12 @@ final class MenuPerfil extends Botonera {
 		Semana.Tarea t = Semana.tarea(i);
 		int van = Semana.llevo(this.jugador, i), meta = Semana.meta(i), aporte = Semana.delServidor(i) ? Semana.aporte(id) : 0;
 		boolean hecha = Semana.hecha(id, i);
-		String pista = aporte > 0 ? "Entre todos. Has aportado " + Texto.numero(aporte) : t.pista();
+		int minimo = Semana.minimo();
+		String pista = aporte > 0 ? "Has aportado " + Texto.numero(aporte) + (aporte < minimo ? " de " + minimo : "") : t.pista();
 		return new Renglon(
-			Semana.que(i), t.icono(), hecha ? "Cobrada: " + Semana.PAGA + " monedas" : pista, hecha ? "Hecha" : Texto.numero(van) + " de " + Texto.numero(meta) + t.cual().unidad(), hecha ? meta : van, meta, false,
-			hecha ? "El lunes habrá misiones nuevas" : "Paga " + Semana.PAGA + " monedas",
-			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta misión ya está cobrada. El lunes habrá otra." : Semana.delServidor(i) ? "Aportad entre todos. La cobra quien participe." : t.pista() + ". Paga " + Semana.PAGA + " monedas.")
+			Semana.que(i), t.icono(), hecha ? "Cobrada: ¤" + Semana.paga(i) : pista, hecha ? "Hecha" : Texto.numero(van) + " de " + Texto.numero(meta) + t.cual().unidad(), hecha ? meta : van, meta, false,
+			hecha ? "El lunes habrá misiones nuevas" : "Paga ¤" + Semana.paga(i),
+			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta misión ya está cobrada. El lunes habrá otra." : Semana.delServidor(i) ? "Aportad entre todos. Con " + minimo + " tuyos, cobras ¤" + Semana.paga(i) + "." : t.pista() + ". Paga ¤" + Semana.paga(i) + ".")
 		);
 	}
 
@@ -212,7 +213,7 @@ final class MenuPerfil extends Botonera {
 	private Renglon pagina(Pagina p) {
 		List<AdvancementHolder> l = p.logros();
 		int van = this.hechos(l), pagan = l.stream().filter(a -> !Logros.tiene(this.jugador, a)).mapToInt(MenuPerfil::paga).sum();
-		return new Renglon(p.nombre, p.icono, van == l.size() ? "Completada" : "Quedan " + Texto.numero(pagan) + " monedas", de(van, l.size()), van, l.size(), false, "Haz clic para ver los que te faltan", q -> this.ver(Vista.PROGRESOS, p));
+		return new Renglon(p.nombre, p.icono, van == l.size() ? "Completada" : "Quedan ¤" + Texto.numero(pagan), de(van, l.size()), van, l.size(), false, "Haz clic para ver los que te faltan", q -> this.ver(Vista.PROGRESOS, p));
 	}
 
 	private List<Renglon> renglones() {
@@ -338,7 +339,7 @@ final class MenuPerfil extends Botonera {
 		ItemStack i = secreto ? new ItemStack(Items.ENDER_CHEST) : f.icon().create();
 		i.set(DataComponents.ITEM_NAME, Texto.de(suyo ? "&a✔ " : "&e").append(secreto ? Component.literal("Progreso secreto") : f.title()));
 		List<Component> l = new ArrayList<>();
-		l.add(Botonera.linea(suyo ? "&aConseguido" : "&f+" + paga(a) + " monedas"));
+		l.add(Botonera.linea(suyo ? "&aConseguido" : "&f+¤" + paga(a)));
 		l.add(secreto ? Botonera.linea("&7Descúbrelo jugando.") : Botonera.linea("&7").copy().append(f.description()));
 		i.set(DataComponents.LORE, new ItemLore(l));
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);

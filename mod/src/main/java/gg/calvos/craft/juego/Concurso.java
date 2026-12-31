@@ -21,10 +21,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.Level;
@@ -35,12 +38,15 @@ import net.minecraft.world.level.Level;
  */
 public final class Concurso {
 	/** Por puesto. Los que empatan cobran lo mismo. */
-	static final int[] PREMIOS = {500, 300, 200};
-	/** Para quien recibe algún voto y no llega al podio. */
-	private static final int VOTADA = 50;
+	static final int[] PREMIOS = {1000, 700, 500};
+	/** Para quien presenta su obra y no llega al podio, y para quien vota. */
+	static final int PARTICIPAR = 300, VOTAR = 100;
+	/** Los bloques nuevos que tiene que llevar esa semana una parcela para poder presentarla. */
+	private static final int OBRA = 100;
+	private static final String MOTIVO = "Concurso de construcción";
 	private static final int MINIMO = 2;
 	private static final LocalTime HORA = LocalTime.of(20, 0);
-	private static final int DURA = 90;
+	static final int DURA = 90;
 	/** Para probarlo sin esperar al domingo: minutos que faltan para votar desde que arranca el servidor. La votación dura entonces cinco. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.concurso", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);
@@ -82,6 +88,9 @@ public final class Concurso {
 		Map<UUID, UUID> votos = new HashMap<>();
 		/** Los avisos que ha recibido cada uno: DICHO_PRESENTA y siguientes. */
 		Map<UUID, Integer> avisos = new HashMap<>();
+		/** Los bloques que se han puesto en cada parcela, hasta {@link #OBRA}, y desde qué semana se cuentan. */
+		Map<Integer, Integer> bloques = new HashMap<>();
+		long contados;
 		boolean abierto;
 		boolean cerrado;
 		/** El resultado del último concurso y su tema. */
@@ -207,16 +216,37 @@ public final class Concurso {
 
 	// --- Lo que hacen los jugadores ---------------------------------------------------------------------------
 
+	/** Alguien ha puesto un bloque. */
+	public static void puesto(ServerLevel nivel, BlockPos pos) {
+		Plano.Parcela p = nivel.dimension() != Level.OVERWORLD || fase() != Fase.CONSTRUIR ? null : Plano.parcelaEn(pos.getX(), pos.getZ());
+		// Se guarda con el siguiente cambio de cualquiera: no merece escribir el archivo por cada bloque.
+		if (p != null && estado().bloques.getOrDefault(p.id(), 0) < OBRA && estado().bloques.merge(p.id(), 1, Integer::sum) == OBRA) {
+			Parcelas.guardar();
+		}
+	}
+
+	/** Si esa parcela no tiene obra nueva que enseñar. La semana en la que se empieza a contar no se le exige a nadie. */
+	private static boolean vacia(Plano.Parcela p) {
+		return estado().contados == estado().semana && estado().bloques.getOrDefault(p.id(), 0) < OBRA;
+	}
+
+	/** Lo que se lee en los anuncios. */
+	static String premio() {
+		return "de ¤" + PARTICIPAR + " a ¤" + PREMIOS[0];
+	}
+
 	static void presentar(ServerPlayer j, Plano.Parcela p) {
 		if (fase() != Fase.CONSTRUIR) {
 			j.sendSystemMessage(Texto.aviso("&fYa no se pueden presentar obras. El lunes habrá un tema nuevo."));
 		} else if (!esDe(p.id(), j.getUUID()) || Parcelas.titulo(p.id()).porVaciar) {
 			j.sendSystemMessage(Texto.aviso("&cSolo puedes presentar una parcela tuya."));
+		} else if (vacia(p)) {
+			j.sendSystemMessage(Texto.aviso("&cTodavía has construido poco en la parcela " + p.id() + " esta semana. Avanza con tu obra y preséntala después."));
 		} else {
 			estado().obras.put(j.getUUID(), p.id());
 			Parcelas.guardar();
 			Peticiones.quitar(j, TARJETA);
-			j.sendSystemMessage(Texto.aviso("&aHas presentado tu parcela " + p.id() + ". &fPuedes seguir construyendo. La votación empieza " + dia() + " a las &e" + desde() + "&f."));
+			j.sendSystemMessage(Texto.aviso("&aHas presentado tu parcela " + p.id() + ". &fGanas &e¤" + PARTICIPAR + " &fpor participar, y más si quedas entre los tres primeros. Puedes seguir construyendo. La votación empieza " + dia() + " a las &e" + desde() + "&f."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
 		}
 	}
@@ -289,7 +319,7 @@ public final class Concurso {
 		estado().votos.put(yo, autor);
 		Parcelas.guardar();
 		Peticiones.quitar(j, TARJETA);
-		j.sendSystemMessage(Texto.aviso("&aHas votado la obra de " + Parcelas.nombre(autor) + ". &fPuedes cambiar tu voto hasta las &e" + hasta() + "&f."));
+		j.sendSystemMessage(Texto.aviso("&aHas votado la obra de " + Parcelas.nombre(autor) + ". &fRecibirás &e¤" + VOTAR + " &fcuando termine la votación. Puedes cambiar tu voto hasta las &e" + hasta() + "&f."));
 		Juegos.sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.2F);
 	}
 
@@ -309,6 +339,8 @@ public final class Concurso {
 			e.obras.clear();
 			e.votos.clear();
 			e.avisos.clear();
+			e.bloques.clear();
+			e.contados = e.semana;
 			e.abierto = false;
 			e.cerrado = false;
 			Parcelas.guardar();
@@ -361,16 +393,16 @@ public final class Concurso {
 				decir(id, DICHO_VOTA);
 				boolean tarjeta = decir(
 					j, puede ? "Vota tu obra favorita" : "Visita las obras",
-					"Hasta las " + hasta() + ". " + (puede ? "Visita las obras del concurso de construcción y vota junto a la que más te guste." : "Son las obras del concurso de construcción. Tema: " + tema() + "."), "Ver las obras", "/concurso",
-					"&f&lConcurso de construcción&f: " + (puede ? "visita las obras y vota tu favorita hasta las &e" : "visita las obras hasta las &e") + hasta() + "&f. ", "Para verlas"
+					"Hasta las " + hasta() + (puede ? " · Gana ¤" + VOTAR + " por votar" : "") + ". " + (puede ? "Visita las obras del concurso de construcción y vota junto a la que más te guste." : "Son las obras del concurso de construcción. Tema: " + tema() + "."), "Ver las obras", "/concurso",
+					"&f&lConcurso de construcción&f: " + (puede ? "visita las obras y vota tu favorita hasta las &e" : "visita las obras hasta las &e") + hasta() + "&f. " + (puede ? "Gana &e¤" + VOTAR + " &fpor votar. " : ""), "Para verlas"
 				);
 				if (!tarjeta) {
 					Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 				}
 			} else if (ultimos && !calla && puede && voto(id) == null && decir(id, DICHO_ULTIMOS)) {
 				decir(
-					j, "Últimos " + ULTIMOS + " minutos para votar", "Todavía no has votado. Visita las obras del concurso de construcción y vota tu favorita antes de las " + hasta() + ".", "Ver las obras", "/concurso",
-					"&f&lConcurso de construcción&f: todavía no has votado y termina a las &e" + hasta() + "&f. ", "Para votar"
+					j, "Últimos " + ULTIMOS + " minutos para votar", "Vota antes de las " + hasta() + " y gana ¤" + VOTAR + ". Visita las obras del concurso de construcción y elige tu favorita.", "Ver las obras", "/concurso",
+					"&f&lConcurso de construcción&f: todavía no has votado y termina a las &e" + hasta() + "&f. Gana &e¤" + VOTAR + " &fpor votar. ", "Para votar"
 				);
 			}
 		} else if (fase() == Fase.CONSTRUIR && !Bienvenida.reciente(j) && !Parcelas.de(id).isEmpty()) {
@@ -385,13 +417,13 @@ public final class Concurso {
 				}
 				String plazo = (dia().equals("hoy") ? "de hoy" : "del domingo") + " a las ";
 				decir(
-					j, tema(), "Tema del concurso de construcción. Constrúyelo en tu parcela y preséntala antes " + plazo + desde() + ".", "Participar", "/concurso",
-					"&f&lConcurso de construcción&f. Tema de esta semana: &6" + tema() + "&f. Constrúyelo en tu parcela y preséntala antes " + plazo + "&e" + desde() + "&f. ", "Para participar"
+					j, tema(), "Participa y gana " + premio() + ". Es el tema del concurso de construcción: constrúyelo en tu parcela y preséntala antes " + plazo + desde() + ".", "Participar", "/concurso",
+					"&f&lConcurso de construcción&f. Tema de esta semana: &6" + tema() + "&f. Constrúyelo en tu parcela y preséntala antes " + plazo + "&e" + desde() + "&f. Participa y gana &e" + premio() + "&f. ", "Para participar"
 				);
 			} else if (pronto && !calla && presentada(id) == null && decir(id, DICHO_PRESENTA)) {
 				decir(
-					j, "Presenta tu obra", "Tienes hasta las " + desde() + ". Si has construido " + tema() + " en tu parcela, preséntala y todos podrán votarla.", "Presentarla", "/concurso",
-					"&f&lConcurso de construcción&f: si has construido &6" + tema() + "&f, presenta tu parcela antes de las &e" + desde() + "&f. ", "Para presentarla"
+					j, "Presenta tu obra", "Hasta las " + desde() + " · Gana " + premio() + ". Si has construido " + tema() + " en tu parcela, preséntala y todos podrán votarla.", "Presentarla", "/concurso",
+					"&f&lConcurso de construcción&f: si has construido &6" + tema() + "&f, presenta tu parcela antes de las &e" + desde() + "&f y gana &e" + premio() + "&f. ", "Para presentarla"
 				);
 			}
 		}
@@ -427,11 +459,12 @@ public final class Concurso {
 		Map<UUID, Plano.Parcela> obras = obras();
 		if (obras.size() < MINIMO) {
 			e.cerrado = true;
-			obras.keySet().forEach(id -> contar(servidor, id, "&fEsta semana no hay votación en el concurso de construcción: hacen falta al menos &e" + MINIMO + " obras&f."));
+			obras.keySet().forEach(id -> contar(servidor, id, "&fEsta semana no hay votación en el concurso de construcción: hacen falta al menos &e" + MINIMO + " obras&f. Por participar, &e+¤" + PARTICIPAR));
+			Parcelas.repartir(obras.keySet().stream().collect(Collectors.toMap(id -> id, id -> PARTICIPAR)), MOTIVO);
 		} else {
 			e.abierto = true;
 			servidor.getPlayerList().getPlayers().forEach(j -> Peticiones.quitar(j, TARJETA));
-			Discord.ivy("🏗️ Concurso de construcción: ya se puede votar en el servidor, hasta las " + hasta() + ". Tema: " + tema());
+			Discord.ivy("🏗️ Concurso de construcción: ya se puede votar en el servidor, hasta las " + hasta() + ". Quien vota gana " + VOTAR + " monedas. Tema: " + tema());
 			CalvosCraft.LOG.info("Concurso de construcción: empieza la votación con {} obras", obras.size());
 		}
 		Parcelas.guardar();
@@ -459,8 +492,11 @@ public final class Concurso {
 		e.ultimo = l;
 		e.temaUltimo = tema();
 		Map<UUID, Integer> cobran = new HashMap<>();
-		l.forEach(x -> cobran.put(x.quien, x.puesto <= PREMIOS.length ? PREMIOS[x.puesto - 1] : VOTADA));
-		Parcelas.repartir(cobran, "Concurso de construcción");
+		obras.keySet().forEach(id -> cobran.put(id, PARTICIPAR));
+		l.stream().filter(x -> x.puesto <= PREMIOS.length).forEach(x -> cobran.put(x.quien, PREMIOS[x.puesto - 1]));
+		Parcelas.repartir(cobran, MOTIVO);
+		Parcelas.repartir(e.votos.keySet().stream().collect(Collectors.toMap(id -> id, id -> VOTAR)), MOTIVO);
+		e.votos.keySet().forEach(id -> contar(servidor, id, "&fGracias por votar en el concurso de construcción. &e+¤" + VOTAR));
 		List<Puesto> ganan = l.stream().filter(x -> x.puesto == 1).toList();
 		if (!ganan.isEmpty()) {
 			String quienes = juntar(ganan.stream().map(x -> Parcelas.nombre(x.quien)).toList());
@@ -468,15 +504,15 @@ public final class Concurso {
 				Peticiones.quitar(j, TARJETA);
 				if (Sesion.iniciada(j) && ganan.stream().noneMatch(x -> x.quien.equals(j.getUUID()))) { // Quien gana ya lo lee en grande.
 					decir(
-						j, (ganan.size() > 1 ? "Ganan " : "Gana ") + quienes, "Obra de la semana: " + tema() + ". Ha ganado el concurso de construcción. Visítala en la parcela " + ganan.getFirst().parcela + ".", "Visitar la obra",
-						"/concurso visitar " + ganan.getFirst().parcela, "&f&l" + quienes + (ganan.size() > 1 ? " &fganan" : " &fgana") + " el concurso de construcción con el tema &6" + tema() + "&f. ", "Para ver su obra"
+						j, (ganan.size() > 1 ? "Ganan " : "Gana ") + quienes, "Obra de la semana: " + tema() + ". Ha ganado el concurso de construcción y ¤" + PREMIOS[0] + ". Visítala en la parcela " + ganan.getFirst().parcela + ".", "Visitar la obra",
+						"/concurso visitar " + ganan.getFirst().parcela, "&f&l" + quienes + (ganan.size() > 1 ? " &fganan" : " &fgana") + " el concurso de construcción con el tema &6" + tema() + "&f: &e¤" + PREMIOS[0] + "&f. ", "Para ver su obra"
 					);
 				}
 			}
 			Discord.ivy("🏆 **" + quienes + "** " + (ganan.size() > 1 ? "ganan" : "gana") + " el concurso de construcción. Tema: " + tema());
 		}
 		for (Puesto x : l) {
-			contar(servidor, x.quien, "&6" + x.puesto + ".º puesto &fen el concurso de construcción, con &e" + votos(x.votos) + "&f. &e+" + cobran.get(x.quien) + " monedas"
+			contar(servidor, x.quien, "&6" + x.puesto + ".º puesto &fen el concurso de construcción, con &e" + votos(x.votos) + "&f. &e+¤" + cobran.get(x.quien)
 				+ (x.puesto == 1 ? "&f. Tu parcela lleva el cartel de &6Obra de la semana&f." : "&f."));
 			ServerPlayer j = servidor.getPlayerList().getPlayer(x.quien);
 			if (j != null && x.puesto == 1 && !Juegos.juega(j)) {
@@ -484,7 +520,7 @@ public final class Concurso {
 				Juegos.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1);
 			}
 		}
-		obras.keySet().stream().filter(id -> !votos.containsKey(id)).forEach(id -> contar(servidor, id, "&fEl concurso de construcción ha terminado. El lunes habrá un tema nuevo."));
+		obras.keySet().stream().filter(id -> !votos.containsKey(id)).forEach(id -> contar(servidor, id, "&fEl concurso de construcción ha terminado. Por participar, &e+¤" + PARTICIPAR + "&f. El lunes habrá un tema nuevo."));
 		CalvosCraft.LOG.info("Concurso de construcción: {} obras y {} votos; ganan {}", obras.size(), e.votos.size(), ganan.stream().map(x -> x.parcela).toList());
 		Laureada.revisar(servidor.overworld());
 	}

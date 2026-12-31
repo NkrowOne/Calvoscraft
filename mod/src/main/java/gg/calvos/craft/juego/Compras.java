@@ -47,9 +47,9 @@ abstract class Compras extends Botonera {
 	protected final Orden compra(String texto, int precio, String pregunta, Runnable hacer) {
 		int falta = precio - this.saldo();
 		if (falta > 0) {
-			return new Orden(APAGADO, "Te faltan " + falta, Items.BARRIER, () -> {
+			return new Orden(APAGADO, "Te faltan ¤" + falta, Items.BARRIER, () -> {
 				this.sonar(false);
-				this.contestar("Te faltan " + falta + " monedas.");
+				this.contestar("Te faltan ¤" + falta + ".");
 			});
 		}
 		if (precio < CARO || this.seguro) {

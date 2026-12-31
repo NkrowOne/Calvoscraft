@@ -114,7 +114,7 @@ public final class MenuInmobiliaria extends Compras {
 		if (this.elegida != null) {
 			return this.vaciando(this.elegida) ? "Estamos retirando su contenido. Te avisaremos al terminar."
 				: !this.mia(this.elegida) ? "Compras solo el terreno."
-				: Inmobiliaria.precio(this.elegida) > 0 ? "Recibirás " + Texto.numero(Inmobiliaria.cobra(Inmobiliaria.precio(this.elegida))) + " monedas al venderla."
+				: Inmobiliaria.precio(this.elegida) > 0 ? "Recibirás ¤" + Texto.numero(Inmobiliaria.cobra(Inmobiliaria.precio(this.elegida))) + " al venderla."
 				: "Véndela a otro jugador por monedas.";
 		}
 		if (this.eligiendo) {
@@ -173,7 +173,7 @@ public final class MenuInmobiliaria extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra("Comprar por " + Texto.numero(precio), precio, "¿Comprar la parcela " + p.id() + " por " + Texto.numero(precio) + " monedas?", () -> {
+		return this.compra("Comprar por " + Texto.numero(precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
 			String error = Inmobiliaria.comprar(this.jugador, p, precio);
 			if (error == null) {
 				this.cerrar();
@@ -211,8 +211,8 @@ public final class MenuInmobiliaria extends Compras {
 			return new String[] {"No hay ninguna en el " + this.zona.nombre, "Elige otra zona de la ciudad"};
 		}
 		return switch (this.pestana) {
-			case MEDIANAS -> new String[] {"No hay parcelas medianas en venta", "La ciudad las vende por " + Texto.numero(Plano.Tamano.MEDIANA.precio) + " monedas"};
-			case GRANDES -> new String[] {"No hay parcelas grandes en venta", "La ciudad las vende por " + Texto.numero(Plano.Tamano.GRANDE.precio) + " monedas"};
+			case MEDIANAS -> new String[] {"No hay parcelas medianas en venta", "La ciudad las vende por ¤" + Texto.numero(Plano.Tamano.MEDIANA.precio)};
+			case GRANDES -> new String[] {"No hay parcelas grandes en venta", "La ciudad las vende por ¤" + Texto.numero(Plano.Tamano.GRANDE.precio)};
 			case MIAS -> new String[] {"No tienes parcelas para vender", "Solo se venden las medianas y las grandes"};
 		};
 	}
@@ -277,7 +277,7 @@ public final class MenuInmobiliaria extends Compras {
 			.append(LAMINA.escribir("inmo_dato1", 6.4, 67, "A" + lejos(p).substring(1), SUAVE))
 			.append(LAMINA.escribir("inmo_dato2", 6.4, 67, recortar(this.mia(p) ? "Es tuya" : this.nota(p), 6.4, 100), SUAVE))
 			.append(LAMINA.escribir("inmo_precio", 9, 78.5, Texto.numero(precio > 0 ? precio : oficial), ORO));
-		String pie = precio > 0 ? "Oficial: " + Texto.numero(oficial) : "Precio oficial";
+		String pie = precio > 0 ? "Oficial: ¤" + Texto.numero(oficial) : "Precio oficial";
 		t.append(LAMINA.escribir("inmo_oficial", 5.4, 166 - LAMINA.ancho(pie, 5.4), pie, SUAVE));
 		if (this.mia(p) && precio > 0) {
 			LAMINA.datos.getAsJsonArray("acciones").forEach(a -> t.append(LAMINA.pieza(a.getAsString())));
@@ -289,7 +289,7 @@ public final class MenuInmobiliaria extends Compras {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&lInmobiliaria &8· &0" + Texto.numero(this.saldo()) + " monedas");
+			return Texto.de("&0&lInmobiliaria &8· &0¤" + Texto.numero(this.saldo()));
 		}
 		MutableComponent t = Toldo.cabecera(this.jugador, "inmobiliaria", "Inmobiliaria", frase);
 		if (this.elegida != null) {
@@ -384,7 +384,7 @@ public final class MenuInmobiliaria extends Compras {
 			this.boton(
 				9 + 9 * i, 9, 1,
 				icono(
-					Zona.de(p).icono, precio > 0 ? "&e" + Texto.numero(precio) + " monedas" : "&f" + datos,
+					Zona.de(p).icono, precio > 0 ? "&e¤" + Texto.numero(precio) : "&f" + datos,
 					barrio + (precio > 0 ? " &7· " + datos : ""), "&7" + this.nota(p)
 				),
 				q -> this.elegir(p),
@@ -404,7 +404,7 @@ public final class MenuInmobiliaria extends Compras {
 		if (!this.dibujado) {
 			this.getContainer().setItem(13, icono(
 				Items.GRASS_BLOCK, "&eParcela " + p.id(), "&7" + tamano(p) + ", de " + medida(p) + " bloques", Zona.de(p).color + Zona.de(p).nombre + "&7, " + lejos(p), "&7" + (this.mia(p) ? "Es tuya" : this.nota(p)),
-				precio > 0 ? "&fPrecio: &e" + Texto.numero(precio) + " monedas" : "&7No está en venta", "&7Precio oficial: " + Texto.numero(p.tamano().precio)
+				precio > 0 ? "&fPrecio: &e¤" + Texto.numero(precio) : "&7No está en venta", "&7Precio oficial: " + Texto.numero(p.tamano().precio)
 			));
 		}
 		boolean dos = this.mia(p) && precio > 0;

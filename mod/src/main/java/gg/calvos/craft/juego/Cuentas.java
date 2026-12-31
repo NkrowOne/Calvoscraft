@@ -49,6 +49,12 @@ public final class Cuentas {
 		return UNIDAS.get(bedrock);
 	}
 
+	/** Con qué cuenta juega: si es una de Bedrock unida, la de Java. En la otra, las monedas quedarían fuera de su alcance. */
+	static UUID titular(UUID id) {
+		Java java = UNIDAS.get(id);
+		return java == null ? id : java.id();
+	}
+
 	/** La cuenta de Bedrock unida a esta de Java, o null. */
 	private static UUID bedrock(UUID java) {
 		for (Map.Entry<UUID, Java> e : UNIDAS.entrySet()) {

@@ -573,9 +573,9 @@ public final class Tarjetas {
 		p.texto("gruesa_10", t, x + 6 + wt + (w - wt - 6 - p.mide("gruesa_10", t)) / 2, y + BOTON / 2F + 3.5F, principal ? BLANCO : CLARO);
 	}
 
-	/** En cuatro líneas como mucho. */
+	/** En cinco líneas como mucho. */
 	static List<String> partir(Pintor p, String texto, float cabe) {
-		return partir(p, "fina_12", texto, cabe, 4);
+		return partir(p, "fina_12", texto, cabe, 5);
 	}
 
 	private static List<String> partir(Pintor p, String letra, String texto, float cabe, int lineas) {

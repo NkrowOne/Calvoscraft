@@ -151,6 +151,7 @@ def cobrado():
 # --- Libreta ------------------------------------------------------------------------------------------
 
 FILAS = (36, 71)
+CURSO = 32
 
 
 def estante():
@@ -185,6 +186,15 @@ def puntos(n):
     l = Lienzo(0, 0, 18, 4)
     for k in range(5):
         l.disco(2.6 + k * 3.2, 2, 1.15, VERDE if k < n else (62, 82, 126))
+    return l.lista()
+
+
+def curso():
+    """La etiqueta de la misión en curso: debajo de quien la da y en la línea de abajo."""
+    l = Lienzo(0, 0, CURSO, 8)
+    l.caja(0.2, 0.6, CURSO - 0.4, 7.2, 3.6, ORO2)
+    l.caja(0.2, 0.2, CURSO - 0.4, 7, 3.5, ORO)
+    l.texto("EN CURSO", CURSO / 2, 5.6, 5.2, TINTA, "ms")
     return l.lista()
 
 
@@ -275,6 +285,12 @@ def main():
             trozos["marcos"][VECINOS[i]] = [marcos.en(s, x) for s in range(4)]
             trozos["puntos"][VECINOS[i]] = [cuentas.en(n, x) for n in range(6)]
             trozos["caras"][VECINOS[i]] = [caras.en(i % 7 + 7 * a, x + 1) for a in range(2)]
+    # Centrada bajo cada cara; la última, en la línea de abajo, a la derecha.
+    trozos["curso"] = {}
+    for f, y in enumerate(FILAS):
+        h = Hoja(f"curso{f}", [curso()], y + 25, letras, prov)
+        trozos["curso"] |= {VECINOS[i]: h.en(0, 26 + i % 7 * 18 + 9 - CURSO // 2) for i in range(f * 7, f * 7 + 7)}
+    trozos["en_curso"] = Hoja("curso2", [curso()], 107, letras, prov).en(0, 167 - CURSO)
     fuentes = RES / "font"
     rumbos = []
     Hoja("rumbo", [flecha(n) for n in range(16)], TITULO[1] - 9, iter(range(0xE400, 0xE410)), rumbos)

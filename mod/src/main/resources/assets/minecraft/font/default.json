@@ -12,6 +12,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/precio/8_05_8_4.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\u00a4"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/halo.png",
       "ascent": 23,
       "height": 40,

@@ -16,10 +16,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -84,7 +87,8 @@ public final class Carga {
 	private static final int RECOGIDA = 2 * MINUTO;
 	private static final int OTRO_INTENTO = 5 * MINUTO;
 	private static final int INTENTOS = 60;
-	private static final int MONEDAS = 50;
+	/** Para quien abre el cofre y para cada uno que ha peleado con los guardias. */
+	private static final int MONEDAS = 100;
 	private static final int GUARDIAS = 4;
 	/** Los puntos que se miran alrededor de la cesta. */
 	private static final int RONDA = 16;
@@ -116,11 +120,18 @@ public final class Carga {
 	/** Cuánto ha subido, o -1 si está posado. */
 	private static int sube = -1;
 	private static final List<Entity> SOBRAN = new ArrayList<>();
+	/** Quienes han herido a algún guardia del que está ahora. */
+	private static final Set<UUID> PELEAN = new HashSet<>();
 
 	private Carga() {
 	}
 
 	public static void registrar() {
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victima, fuente, base, dano, bloqueado) -> {
+			if (dano > 0 && fuente.getEntity() instanceof ServerPlayer j && victima.entityTags().contains(ETIQUETA)) {
+				PELEAN.add(j.getUUID());
+			}
+		});
 		// Los guardias que quedaron en una zona sin cargar cuando se fue el globo.
 		ServerEntityEvents.ENTITY_LOAD.register((e, nivel) -> {
 			if (e.entityTags().contains(ETIQUETA) && (sitio == null || e.blockPosition().distSqr(sitio) > 80 * 80)) {
@@ -150,6 +161,7 @@ public final class Carga {
 		archivo = s.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/globo.json");
 		sitio = null;
 		ocupado = abierto = false;
+		PELEAN.clear();
 		sube = -1;
 		falta = MARGEN;
 		dibujo = new LinkedHashMap<>();
@@ -418,7 +430,7 @@ public final class Carga {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. ");
+		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. " + (Marcador.cabe(j.getUUID(), MONEDAS) < MONEDAS ? "" : "&e¤" + MONEDAS + " &fpara cada participante. "));
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
@@ -522,8 +534,14 @@ public final class Carga {
 			abierto = true;
 			falta = RECOGIDA;
 			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
-			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> Semana.sumar(x, "globo", 1));
-			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fRecibes también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
+			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> {
+				Semana.sumar(x, "globo", 1);
+				int suyo = x != j && PELEAN.contains(x.getUUID()) ? Marcador.carga(x.getUUID(), MONEDAS) : 0;
+				if (suyo > 0) {
+					x.sendSystemMessage(Texto.aviso("&aHas ayudado a conseguir la carga del globo. &e+¤" + suyo));
+				}
+			});
+			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fRecibes también &e¤" + cobra + "&f. " : "&f") + "El globo despega en 2 minutos."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
 			decir(j.level().getServer(), j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fha conseguido la carga del globo.");
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);

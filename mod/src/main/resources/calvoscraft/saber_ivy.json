@@ -572,9 +572,13 @@
  "preguntas": ["dónde está el bazar", "qué vende Gus", "armas especiales", "armas exclusivas", "dónde compro una guitarra", "comprar un instrumento", "cómo consigo la trompeta", "comprar la espada medianoche", "objetos divertidos", "tienda de instrumentos"],
  "respuesta": "Gus Bemol vende armas especiales, instrumentos y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en las cápsulas de la Calvomática."},
 
-{"id": "aspecto", "tema": "poner el aspecto de un arma especial",
- "preguntas": ["cómo pongo el aspecto a mi espada", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "qué hace el arma medianoche"],
- "respuesta": "Sostén un arma tuya del mismo tipo, escribe \"/taller\" en la ciudad y elige el aspecto en «Armas exclusivas»: cuesta 50 monedas. Conserva su daño y sus encantamientos, y añade una habilidad contra las criaturas."},
+{"id": "aspecto", "tema": "las armas especiales",
+ "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. Las espadas, el hacha y la azada son de diamante. Si pierdes una o se rompe, recupérala en \"/taller\", sin encantamientos."},
+
+{"id": "aspectos", "tema": "los aspectos para escudos y armas",
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
+ "respuesta": "Escribe \"/taller aspectos\" en la ciudad y elige un diseño. Cómpralo una vez, sostén el escudo o el arma en la mano y pónselo gratis cuando quieras. Solo cambia cómo se ve."},
 
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
@@ -727,11 +731,11 @@
 
 {"id": "noria", "tema": "subir a la noria",
  "preguntas": ["cómo subo a la noria", "dónde está la noria", "cómo bajo de la noria", "salir de la noria", "montar en la noria"],
- "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
+ "respuesta": "Escribe \"/noria\" y sigue la flecha hasta ella, en el Barrio Oeste. Haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
  "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
- "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+ "respuesta": ["Es la máquina de bolas gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. También hay una cápsula de feria (150) y otra de armas (250). Escribe \"/calvomatica\" y sigue la flecha hasta ella.", "Escribe \"/calvomatica\" y sigue la flecha. Junto a la máquina, haz clic en ella para conseguir gorros y auras. El premio más buscado es la Corona del Rey Calvo."]},
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
@@ -774,7 +778,7 @@
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Podrás hacerlo cuando lleves {horas} horas de juego."},
+ "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Podrás hacerlo cuando lleves {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],
@@ -888,7 +892,7 @@
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
- "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires; si va a embestir, apártate."},
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas; derrotarlo, 600 y una tirada gratis. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires."},
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
@@ -896,7 +900,7 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Conéctate un poco antes y pulsa Participar. Quien gana tiene su figura en la plaza hasta el siguiente."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos, con puntos en cada uno. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Conéctate un poco antes y pulsa Participar."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
@@ -912,16 +916,16 @@
 
 {"id": "caza_premio", "tema": "los premios de la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué se gana en la noche de caza", "premios de la noche de caza", "qué dan por vencer a la tejedora", "dónde está mi trofeo de la caza", "cómo coloco el trofeo de la caza", "trofeos de la noche de caza", "poner el trofeo del cerril en mi parcela"],
- "respuesta": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil trofeos\".",
- "bedrock": "Si ayudas a vencer a una criatura, recibes 100 monedas y, la primera vez, su trofeo. Colócalo en tu parcela desde \"/perfil coleccion\"."},
+ "respuesta": "Participar da 200 monedas, y cada criatura que ayudes a vencer, otras 200. La primera vez recibes su trofeo: colócalo en tu parcela desde \"/perfil trofeos\".",
+ "bedrock": "Participar da 200 monedas, y cada criatura que ayudes a vencer, otras 200. La primera vez recibes su trofeo: colócalo en tu parcela desde \"/perfil coleccion\"."},
 
 {"id": "concurso", "tema": "el concurso de construcción",
  "preguntas": ["cómo participo en el concurso", "cuál es el tema del concurso", "cómo voto en el concurso", "cuándo se vota", "qué es la obra de la semana", "presentar mi parcela al concurso"],
- "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se visitan las obras y se vota.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. La obra más votada lleva una semana el cartel de Obra de la semana."]},
+ "respuesta": ["Cada lunes hay un tema nuevo: constrúyelo en tu parcela y preséntala con \"/concurso\". El domingo, de 20:00 a 21:30, se vota. Presentar una obra da 300 monedas; votar, 100.", "Escribe \"/concurso\" para ver el tema de esta semana y presentar tu parcela. Las tres obras más votadas ganan 1000, 700 y 500 monedas."]},
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "De vez en cuando aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para ver hacia dónde está. Ve con armas y armadura: tienes que vencer a los cuatro guardias para abrir el cofre, y la carga es para quien lo abra primero."},
+ "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Hay que vencer a cuatro guardias: lleva armas y armadura. La carga es para quien abra el cofre, y todos los que peleen ganan 100 monedas."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],

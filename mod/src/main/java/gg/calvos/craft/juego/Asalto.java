@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,12 +19,13 @@ import net.minecraft.sounds.SoundEvents;
 
 /**
  * El asalto: los sábados a las 22:00 se convoca al Rey Creeper para todos los conectados. Es la única vez que sale en la semana.
- * La primera victoria de cada semana tiene un premio aparte, que no cuenta para el tope diario de los juegos.
+ * Tiene un premio aparte, una vez por semana, que no cuenta para el tope diario de los juegos: uno por participar y otro, mayor, si se vence al rey.
  */
 final class Asalto {
 	private static final DayOfWeek DIA = DayOfWeek.SATURDAY;
 	private static final LocalTime HORA = LocalTime.of(22, 0);
-	static final int MONEDAS = 200;
+	/** Por participar, aunque no se venza al rey, y en total si se le vence. */
+	static final int PARTICIPAR = 300, GANAR = 600;
 	/** Minutos antes con los que se avisa. En ese rato no se convoca solo ningún otro juego. */
 	private static final int AVISO = 10;
 	/** Lo que se espera, en minutos, si a la hora hay otra partida en marcha. */
@@ -78,9 +80,14 @@ final class Asalto {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lAsalto del Rey Creeper &fa las &e" + RELOJ.format(toca) + "&f. ");
+		var linea = Texto.destacado("evento", "&f&lAsalto del Rey Creeper &fa las &e" + RELOJ.format(toca) + "&f. " + premio() + " ");
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Más información: &e/juegos")) : linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+	}
+
+	/** Lo que se lee en los anuncios. */
+	static String premio() {
+		return "&fParticipa y gana &e¤" + PARTICIPAR + "&f; si vencéis al rey, &e¤" + GANAR + " &fpara cada uno.";
 	}
 
 	/** Lo que se lee en el menú de los juegos. */
@@ -89,14 +96,15 @@ final class Asalto {
 		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : "Sábado") + ", " + RELOJ.format(toca);
 	}
 
-	static void premiar(ServerPlayer j) {
-		Semana.sumar(j, "asalto", 1);
-		if (!Marcador.asaltar(j.getUUID())) {
-			return;
+	/** @return lo que cobra cada uno; quien ya jugó el de esta semana no está */
+	static Map<UUID, Integer> repartir(List<UUID> participan, boolean gana) {
+		Map<UUID, Integer> cobran = new HashMap<>();
+		participan.stream().filter(Marcador::asaltar).forEach(id -> cobran.put(id, gana ? GANAR : PARTICIPAR));
+		Parcelas.repartir(cobran, "Asalto del Rey Creeper");
+		if (gana) {
+			cobran.keySet().forEach(id -> Parcelas.cambiar(id, c -> c.fichas++));
 		}
-		Parcelas.repartir(Map.of(j.getUUID(), MONEDAS), "Asalto del Rey Creeper");
-		Parcelas.cambiar(j.getUUID(), c -> c.fichas++);
-		j.sendSystemMessage(Texto.aviso("&a&l¡Asalto superado! &fRecibes &e" + MONEDAS + " monedas &fy &duna tirada gratis &fen la Calvomática."));
-		CalvosCraft.LOG.info("{} se lleva el premio del asalto", j.getGameProfile().name());
+		CalvosCraft.LOG.info("Asalto {}: cobran {}", gana ? "superado" : "perdido", cobran.keySet().stream().map(Parcelas::nombre).toList());
+		return cobran;
 	}
 }

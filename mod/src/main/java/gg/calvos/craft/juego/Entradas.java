@@ -170,14 +170,14 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 		static String datos(Plano.Parcela p, String dueno) {
 			Parcelas.Titulo t = Parcelas.titulo(p.id());
-			String precio = t != null && t.venta > 0 ? " · En venta: " + Texto.numero(t.venta) + " monedas" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
+			String precio = t != null && t.venta > 0 ? " · En venta: ¤" + Texto.numero(t.venta) : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · ¤" + p.tamano().precio;
 			return "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio;
 		}
 
 		/** Para Bedrock, donde la letra no se puede encoger y lo demás se saldría de la placa. */
 		static String corto(Plano.Parcela p, String dueno) {
 			Parcelas.Titulo t = Parcelas.titulo(p.id());
-			return "N.º " + p.id() + (t != null && t.venta > 0 ? " · En venta" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas");
+			return "N.º " + p.id() + (t != null && t.venta > 0 ? " · En venta" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · ¤" + p.tamano().precio);
 		}
 
 		/** Lo que lee su dueño en lugar de los datos, que ya conoce. */

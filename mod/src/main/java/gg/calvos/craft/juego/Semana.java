@@ -1,7 +1,6 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Lugares;
-import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.juego.Encargos.Encargo;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -32,7 +31,9 @@ public final class Semana {
 	private static final int SUYAS = 3, GRUPO = 3, SERVIDOR = 4;
 	static final int TAREAS = 5, BASTAN = 4;
 	/** Lo que paga cada una, y lo que se añade, con una tirada gratis, al completar la semana. */
-	static final int PAGA = 150, EXTRA = 100;
+	static final int PAGA = 150, PAGA_SERVIDOR = 300, EXTRA = 100;
+	/** Para cobrar la del servidor hay que aportar, como mínimo, una de cada tantas partes de lo que toca a cada jugador. */
+	private static final int PARTE = 5;
 	/** En {@link Parcelas.Cuenta#semanaHechas}, después de los bits de cada una: la semana ya está completa y cobrada. */
 	private static final int COMPLETA = 1 << 7, TODAS = (1 << TAREAS) - 1;
 	/** Las semanas completas que dan el título; no hace falta que sean seguidas. */
@@ -67,7 +68,7 @@ public final class Semana {
 
 	private static void aLaNoria(ServerPlayer j) {
 		if (Viajes.enCasa(j)) {
-			Noria.ir(j);
+			Comandos.noria(j);
 		}
 	}
 
@@ -95,7 +96,7 @@ public final class Semana {
 		new Plan("tono", "Nuria ya saluda a los topos, joder. Tú pisa la calle.", List.of(
 			aqui("Juega 5 partidas", 5, "", "En /juegos, a solas o en grupo", Items.SLIME_BALL, "juegos", MenuJuegos::abrir),
 			aqui("Sube a la noria", 180, " s", "Tres minutos en total", Items.LANTERN, "noria", Semana::aLaNoria),
-			aqui("Vende a Candela", 100, "", "Por valor de 100 monedas", Items.EMERALD, "ventas", Semana::aCandela)
+			aqui("Vende a Candela", 100, "", "Por valor de ¤100", Items.EMERALD, "ventas", Semana::aCandela)
 		)),
 		new Plan("fermin", "En alta mar no hay suegras. Coge los remos, hostia.", List.of(
 			tarea("Pesca 20 peces", 20, "", "En cualquier río, lago o mar", Items.FISHING_ROD, Encargos.propia(Stats.FISH_CAUGHT)),
@@ -195,6 +196,15 @@ public final class Semana {
 
 	static Tarea tarea(int i) {
 		return i < SUYAS ? plan().tareas.get(i) : i == GRUPO ? EN_GRUPO.get(turno(EN_GRUPO.size())) : DE_TODOS.get(turno(DE_TODOS.size()));
+	}
+
+	static int paga(int i) {
+		return i == SERVIDOR ? PAGA_SERVIDOR : PAGA;
+	}
+
+	/** Lo menos que hay que aportar a la del servidor para cobrarla. */
+	static int minimo() {
+		return Math.ceilDiv(tarea(SERVIDOR).cual.cuanto(), PARTE);
 	}
 
 	static boolean delServidor(int i) {
@@ -357,18 +367,18 @@ public final class Semana {
 				lograda(servidor);
 			}
 		}
-		// Quien llega cuando ya está conseguida también la cobra si aporta algo.
-		if (c.semanaAporte > 0 && todos.van >= todos.meta && !hecha(j.getUUID(), SERVIDOR)) {
+		// Quien llega cuando ya está conseguida también la cobra si aporta lo suyo.
+		if (c.semanaAporte >= minimo() && todos.van >= todos.meta && !hecha(j.getUUID(), SERVIDOR)) {
 			cobrar(j.getUUID(), j, SERVIDOR);
 		}
 	}
 
 	/** Se consigue la del servidor: cobra también quien ha aportado y no está. */
 	private static void lograda(MinecraftServer servidor) {
-		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + "."), false);
+		servidor.getPlayerList().broadcastSystemMessage(Texto.destacado("evento", "&f&lMisión del servidor completada: &f" + que(SERVIDOR) + ". &e¤" + PAGA_SERVIDOR + " &fpara cada participante."), false);
 		for (UUID id : Parcelas.cuentas()) {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
-			if (aporte(id) > 0 && !hecha(id, SERVIDOR) && (j == null || !Juegos.juega(j))) {
+			if (aporte(id) >= minimo() && !hecha(id, SERVIDOR) && (j == null || !Juegos.juega(j))) {
 				cobrar(id, j, SERVIDOR);
 			}
 		}
@@ -378,7 +388,7 @@ public final class Semana {
 	private static void cobrar(UUID id, ServerPlayer j, int i) {
 		int van = hechas(id) + 1;
 		boolean semana = van >= BASTAN && !completa(id);
-		int paga = PAGA + (semana ? EXTRA : 0);
+		int paga = paga(i) + (semana ? EXTRA : 0);
 		Parcelas.cambiar(id, c -> {
 			c.semanaHechas |= 1 << i;
 			c.monedas += paga;
@@ -391,7 +401,7 @@ public final class Semana {
 				}
 			}
 		});
-		String premio = "&e+" + paga + " monedas" + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
+		String premio = "&e+¤" + paga + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
 		int semanas = Parcelas.cuenta(id).semanas;
 		if (semana) {
 			hecho += "&a&lSemana completada. ";

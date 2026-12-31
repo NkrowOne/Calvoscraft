@@ -665,10 +665,14 @@ def miniatura(forma, dibujo, medio, grande, lado):
 
 
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
+#: En Bedrock solo se ven en los menús: allí el objeto conserva el dibujo de Minecraft.
+SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "tridente", "lanza"}
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon")},
     "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "enredadera": ["bow"], "ballesta": ["crossbow"],
+    # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
+    **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha")}, "maza_bridas": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "ballesta_caza": ["crossbow"],
 }
 
 
@@ -785,6 +789,9 @@ def gorros():
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
             "render_controllers": ["controller.render.item_default"]}}})
         guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
+        if arma and m.split("/")[-1] in SOLO_DIBUJO:
+            for f in (f"attachables/{n}.json", f"textures/entity/gorro/{n}.png", f"models/entity/gorro/{n}.geo.json", f"animations/gorro/{n}.animation.json"):
+                (BEDROCK / f).unlink()
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
                              "components": {"minecraft:max_stack_size": 16 if "pizza" in m else 1, **({"minecraft:food": {"nutrition": 10, "saturation": 14, "can_always_eat": False}, "minecraft:consumable": {"consume_seconds": 1.6, "animation": "eat"}} if "pizza" in m else {} if arma else {"minecraft:equippable": {"slot": "head"}})}})

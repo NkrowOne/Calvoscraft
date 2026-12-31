@@ -494,7 +494,7 @@ def armeria(s):
     s.atiende("armeria", "d", 4)
     s.cartel("i", 3)
     s.cartel("d", 4)
-    s.figura("rotulo/panoplia", "d", 0, 4, 4.3, 4 / 3, fuera=-0.42)
+    s.figura("rotulo/panoplia", "d", 0, 4, 4.5, 5 / 3, fuera=-0.42)
     for ala, v in (("i", 2), ("i", 7), ("d", 1), ("d", 7)):
         s.pon(ala, 1, v, 4, "lantern[hanging=true]")
     s.pon("i", 0, 4, 4, "deepslate_brick_wall")
