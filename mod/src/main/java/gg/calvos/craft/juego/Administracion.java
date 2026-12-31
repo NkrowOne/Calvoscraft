@@ -383,6 +383,18 @@ final class Administracion {
 					.then(resto("cuantas").executes(c -> Comandos.con(c, (j, x) -> regalar(j, leer(x, "cuantas"), false)))))
 				.then(literal("modo").executes(c -> Comandos.con(c, (j, x) -> modo(j))))
 				.then(literal("estado").executes(c -> Comandos.con(c, (j, x) -> estado(j))))
+				// También desde la consola: conectar el servidor con Ivy no necesita entrar en el juego.
+				.then(literal("discord").executes(c -> {
+					if (c.getSource().getPlayer() != null) {
+						discord(c.getSource().getPlayer(), null);
+					} else {
+						c.getSource().sendSystemMessage(Texto.aviso("&fIvy: " + Central.comoVa()));
+					}
+					return 1;
+				}).then(resto("codigo").executes(c -> {
+					conectar(c.getSource(), leer(c, "codigo"));
+					return 1;
+				})))
 				.then(literal("tiempo").executes(c -> Comandos.con(c, (j, x) -> tiempo(j))))
 				.then(literal("entrada")
 					.then(literal("abrir").executes(c -> Comandos.con(c, (j, x) -> entrada(j, false, true))))
@@ -556,7 +568,8 @@ final class Administracion {
 			boton("calvoscraft:premio_monedas", "&lMonedas", "&7Balance del servidor y regalos", ANCHO, orden("/admin economia")),
 			boton("tnt", "&lDestrozos", "&7Ver quién ha sido y deshacerlos", ANCHO, orden("/admin destrozos")),
 			boton("command_block", "&lServidor", "&7Estado, anuncios, hora y tiempo", ANCHO, orden("/admin servidor")),
-			boton("ender_eye", "&lMi modo", "&7Construir, creativo e invisible", ANCHO, orden("/admin modo"))
+			boton("ender_eye", "&lMi modo", "&7Construir, creativo e invisible", ANCHO, orden("/admin modo")),
+			Ventanas.con(boton("&lDiscord", "&7La conexión con Ivy", ANCHO, orden("/admin discord")), "imagen=discord")
 		));
 		if (Administradores.principal(j)) {
 			botones.add(boton("calvoscraft:gorro_corona", "&lAdministradores", "&7Nombrar, retirar y ver el registro", ANCHO, orden("/admin administradores")));
@@ -570,6 +583,32 @@ final class Administracion {
 			new Cifra("Conectados", hay + " de " + CalvosCraft.servidor().getPlayerList().getMaxPlayers()), libres(Plano.Tamano.PEQUENA), libres(Plano.Tamano.MEDIANA), libres(Plano.Tamano.GRANDE)
 		));
 		abrir(j, Marca.poner(Texto.de("&lAdministración"), "inicio"), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 2);
+	}
+
+	/** La conexión con Ivy, que publica las novedades, avisa por privado y vincula las cuentas de Discord. */
+	private static void discord(ServerPlayer j, String aviso) {
+		boolean falta = !Central.conectada();
+		List<ActionButton> botones = new ArrayList<>();
+		if (falta) {
+			botones.add(principal(boton("&a&lConectar", null, ANCHO, orden("admin discord =$(codigo)"))));
+		}
+		ventana(
+			j, "Conexión con Discord", con(aviso, "&fIvy: " + Central.comoVa() + (falta ? "\n\n&fEn Discord, escribe &e!calvoscraft&f, pulsa «Conectar con el juego» y copia aquí el código." : "")),
+			falta ? List.of(campo("codigo", "Código de Ivy")) : List.of(), botones, "/admin", 1
+		);
+	}
+
+	private static void conectar(CommandSourceStack quien, String codigo) {
+		Central.emparejar(codigo, fallo -> {
+			String dice = fallo != null ? "&c" + fallo : "&aEl juego ya está conectado con Ivy.";
+			CalvosCraft.LOG.info("Conexión con Ivy pedida por {}: {}", quien.getTextName(), fallo == null ? "conectado" : fallo);
+			ServerPlayer j = quien.getPlayer();
+			if (j == null) {
+				quien.sendSystemMessage(Texto.aviso(dice));
+			} else if (!j.hasDisconnected()) {
+				discord(j, dice);
+			}
+		});
 	}
 
 	private static void jugadores(ServerPlayer j, String aviso) {

@@ -1,6 +1,7 @@
 package gg.calvos.craft.mixin;
 
 import gg.calvos.craft.juego.Bases;
+import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Rehechos;
 import net.minecraft.server.level.ServerLevel;
@@ -31,6 +32,7 @@ abstract class BlockItemMixin {
 	private void calvoscraft$apuntar(BlockPlaceContext donde, CallbackInfoReturnable<InteractionResult> cir) {
 		if (cir.getReturnValue().consumesAction() && donde.getLevel() instanceof ServerLevel nivel) {
 			Rehechos.puesto(nivel, donde.getClickedPos(), donde.getPlayer());
+			Concurso.puesto(nivel, donde.getClickedPos());
 			Bases.puesto(nivel, donde.getClickedPos(), donde.getPlayer());
 		}
 	}

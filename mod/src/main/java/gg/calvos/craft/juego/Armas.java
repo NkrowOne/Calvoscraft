@@ -19,6 +19,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -43,6 +44,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -53,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Las armas exclusivas. Son armas completas, con el daño, la velocidad y el alcance de una normal de su tipo (de diamante, las que tienen material). La habilidad solo funciona con criaturas hostiles, así que no da ventaja ante otros jugadores.
- * Cada una lleva a su dueño, que no la pierde (ver {@link Propio}), y el número de ejemplar: solo vale el último que se le ha entregado.
+ * Cada una lleva a su dueño, que no la pierde (ver {@link Propio}), y el número de ejemplar: solo vale el último que se le ha entregado. Se desgastan como las demás y solo se reparan en el taller; la que se vuelve a entregar conserva el desgaste.
  * Las primeras eran solo un aspecto que se ponía en un arma propia ({@link #poner}); las que lo llevan lo conservan. Los modelos salen de herramientas/generar_armas.py.
  */
 public final class Armas {
@@ -140,7 +143,9 @@ public final class Armas {
 	/** Lo que tarda una espada en recuperar la fuerza, y una maza, en ticks: con golpes a medias, estas habilidades no se repiten. */
 	private static final int ESPADAZO = 12, MAZAZO = 33;
 	/** Lo más que suma La Escandalosa, y la durabilidad que recupera la Llave del Quince. */
-	private static final int MOTOR = 4, APRETON = 5;
+	private static final int MOTOR = 4, APRETON = 1;
+	/** Cada cuánto desgaste se apunta el de un arma, en partes de su durabilidad. */
+	private static final int APUNTE = 20;
 
 	/** Los golpes seguidos de cada uno, a qué criatura (0 si da igual) y cuándo fue el último. */
 	private record Golpes(int van, int a, int cuando) {
@@ -218,10 +223,35 @@ public final class Armas {
 		entregar(j, a);
 	}
 
-	/** Una nueva; la anterior deja de valer. */
+	/** Una nueva, tan gastada como estaba; la anterior deja de valer. */
 	static void entregar(ServerPlayer j, Arma a) {
 		Parcelas.cambiar(j.getUUID(), c -> c.ejemplares.merge(a.clave, 1, Integer::sum));
-		Baul.entregar(j, crear(j.getUUID(), a, Parcelas.cuenta(j.getUUID()).ejemplares.get(a.clave)));
+		ItemStack i = crear(j.getUUID(), a, Parcelas.cuenta(j.getUUID()).ejemplares.get(a.clave));
+		i.setDamageValue(Parcelas.cuenta(j.getUUID()).desgaste.getOrDefault(a.clave, 0));
+		Baul.entregar(j, i);
+	}
+
+	/** Lo gastadas que están las que lleva, por si hay que volver a entregarle alguna. */
+	private static void apuntarDesgaste(ServerPlayer j) {
+		if (!lleva(j)) {
+			return;
+		}
+		Map<String, Integer> van = Parcelas.cuenta(j.getUUID()).desgaste;
+		for (ItemStack i : j.getInventory()) {
+			if (!i.isDamageableItem() || !suya(j.getUUID(), i) || puesto(i) == null) {
+				continue;
+			}
+			int dano = i.getDamageValue(), iba = van.getOrDefault(puesto(i), 0);
+			if (dano != iba && (dano < iba || Propio.rota(i) || dano - iba >= i.getMaxDamage() / APUNTE)) {
+				Parcelas.cambiar(j.getUUID(), c -> c.desgaste.put(puesto(i), dano));
+			}
+		}
+	}
+
+	/** Si lleva encima o tiene en el baúl la suya, pero sin durabilidad. */
+	static boolean gastada(ServerPlayer j, Arma a) {
+		Predicate<ItemStack> es = i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i) && Propio.rota(i);
+		return Obra.lleva(j).values().stream().anyMatch(es) || Baul.hay(j, es);
 	}
 
 	/** Si la lleva encima o la tiene en el baúl. */
@@ -322,6 +352,7 @@ public final class Armas {
 		}
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			pendientes(j);
+			apuntarDesgaste(j);
 			for (EquipmentSlot m : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
 				ItemStack i = j.getItemBySlot(m);
 				Arma a = i.isEmpty() ? null : de(puesto(i));
@@ -413,7 +444,9 @@ public final class Armas {
 				sonar(nivel, j.position(), SoundEvents.GENERIC_EAT.value(), 0.5F, 1.1F);
 			}
 			case "llave" -> {
-				if (arma.isDamaged()) {
+				// Con Irrompible se gasta menos, así que también recupera menos: el taller hace falta igual.
+				int irrompible = EnchantmentHelper.getItemEnchantmentLevel(nivel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING), arma);
+				if (arma.isDamaged() && nivel.getRandom().nextInt(irrompible + 1) == 0) {
 					arma.setDamageValue(Math.max(0, arma.getDamageValue() - APRETON));
 					sonar(nivel, j.position(), SoundEvents.SMITHING_TABLE_USE, 0.4F, 1.5F);
 				}

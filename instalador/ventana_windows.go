@@ -451,7 +451,7 @@ func (v *ventana) terminar() {
 	case errors.Is(err, context.Canceled):
 		v.cambiar(porInstalar, "Instalación cancelada", "Puedes reanudarla cuando quieras. Los archivos ya descargados se conservan.", "Reanudar")
 	default:
-		v.cambiar(porInstalar, "Instalación no completada", mensaje(err)+"\nSoporte: discord.gg/Calvos", "Reintentar")
+		v.cambiar(porInstalar, "Instalación no completada", mensaje(err)+"\nSoporte: calvos.gg/invite/p2eg-x", "Reintentar")
 	}
 }
 

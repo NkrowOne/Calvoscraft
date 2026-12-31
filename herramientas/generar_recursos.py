@@ -133,7 +133,7 @@ def menu():
     guardar(Image.new("RGBA", (128, 16)), RES / "minecraft/textures/gui/title/edition.png")
     (RES / "minecraft/texts").mkdir(parents=True, exist_ok=True)
     frases = [
-        "¡Sin pelo, pero con parcela!", "¡Catorce vecinos y ningún peine!", "discord.gg/Calvos", "¡Ivy te espera en la plaza!",
+        "¡Sin pelo, pero con parcela!", "¡Catorce vecinos y ningún peine!", "¡Vincula tu Discord con /discord!", "¡Ivy te espera en la plaza!",
         "¡Aquí el casco nunca despeina!", "¡Menos champú, más diamantes!", "¡Una parcela gratuita para cada calvo!", "¡Con mercado propio!",
         "¡Brilla como tu cabeza!", "¡La aventura empieza tras la muralla!", "¡La calva es mérito, no herencia!", "calvos.gg",
     ]

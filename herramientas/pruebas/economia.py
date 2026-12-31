@@ -49,16 +49,16 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {
-    "juegos": 300,          # máximo diario de los juegos y los esbirros (jugabilidad)
-    "eventos": {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400},  # asalto 300-600, caza 200-800, torneo 300-1000 y concurso (jugabilidad)
-    "mundo": 300,           # máximo diario por explorar en supervivencia (supervivencia)
-    "mundo_minuto": 4.5,    # lo que da por minuto, además del botín
-    "discord": 600,         # una vez, por vincular la cuenta (jugabilidad)
     # Edgar, 31-12-2026: pocos juguetes e instrumentos baratos y los demás, caros.
     "baratos": [100, 200, 300, 100, 200, 300],  # tres juguetes y tres instrumentos, fuera de la cápsula (juguetes)
     "caros": [8000, 8000, 8000, 12_000, 12_000, 20_000],  # para presumir (juguetes)
+    "pase_vip": 2500,       # las plantas de arriba de la Sala de Fiestas, una vez (sala de fiestas)
+    "copa": 10,             # en su coctelería (sala de fiestas)
 }
-EVENTOS_AHORA = {"3 h": 200, "7 h, construyendo": 100, "7 h": 350, "21 h": 850}
+TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
+JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
+# Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
+EVENTOS = {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400}
 
 # Horas y días a la semana; minutos de cada día en juegos, en eventos, explorando y a su aire (construir o charlar, que no da monedas);
 # días que hace el encargo de Ivy y los recados, y misiones de la semana que completa.
@@ -110,24 +110,22 @@ def ventas(minutos):
     return statistics.mean(map(dia, ANO)) if minutos > 0 else 0
 
 
-def ingresos(nombre, despues):
+def ingresos(nombre):
     p = JUGADORES[nombre]
     dias = p["dias"]
     semana = MINUTOS_IVY * p["ivy"] + MINUTOS_RECADOS * p["recados"] + MINUTOS_SEMANALES[p["semanales"]]
     libres = p["horas"] * 60 / dias - 1 - p["juegos"] - p["eventos"] - p["aire"] - semana / dias
-    tope = max(TOPE_JUEGOS, EN_CAMINO["juegos"]) if despues else TOPE_JUEGOS
     r = {
         # Entrar a diario lleva la racha a 110, con 200 el séptimo día y 500 cada treinta; quien no entra a diario vuelve a empezar.
         "Regalo diario": 7 * 110 + 200 + 7 * 500 / 30 if dias == 7 else sum(50 + 10 * i for i in range(dias)),
         "Encargo de Ivy": IVY * p["ivy"],
         "Recados": 2 * RECADO * p["recados"],
         "Misiones de la semana": SEMANAL * p["semanales"] + (SEMANAL_EXTRA if p["semanales"] >= SEMANAL_BASTAN else 0),
-        "Juegos y esbirros": dias * min(tope, p["juegos"] * 5 * tope / TOPE_JUEGOS),
-        "Eventos": (EN_CAMINO["eventos"] if despues else EVENTOS_AHORA)[nombre],
+        "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
+        "Eventos": EVENTOS[nombre],
     }
-    if despues:
-        r["Mundo libre"] = dias * min(EN_CAMINO["mundo"], p["explora"] * EN_CAMINO["mundo_minuto"])
-        libres -= p["explora"]
+    r["Mundo libre"] = dias * min(TOPE_MUNDO, p["explora"] * MUNDO_MINUTO)
+    libres -= p["explora"]
     r["Ventas a Candela"] = dias * ventas(libres)
     return r
 
@@ -179,6 +177,7 @@ METAS = [
     ("Pórtico dorado", "Vivienda", max(PORTICOS), {"3 h": 6, "7 h": 2}),
     ("Parcela mediana", "Vivienda", MEDIANA, {"3 h": 7, "7 h, construyendo": 7, "7 h": 3}),
     ("Parcela grande", "Vivienda", GRANDE, {"7 h": 12, "21 h": 6}),
+    ("Pase VIP", "Lujo", EN_CAMINO["pase_vip"], {"7 h": 3, "21 h": 2}),
     ("Aspecto sencillo", "Lujo", min(ASPECTOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Aspecto más caro", "Lujo", max(ASPECTOS), {"3 h": 4, "7 h": 2}),
     ("Arma especial sencilla", "Lujo", ARMAS[0], {"3 h": 5, "7 h": 2}),
@@ -195,7 +194,7 @@ def permanentes():
     return {
         "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Gama barata y gama cara": sum(EN_CAMINO["baratos"] + EN_CAMINO["caros"]),
         "Aspectos": sum(ASPECTOS), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
-        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Títulos": sum(TITULOS),
+        "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": EN_CAMINO["pase_vip"], "Títulos": sum(TITULOS),
     }
 
 
@@ -219,7 +218,7 @@ def tabla(cabecera, filas):
 
 
 def reglas(total):
-    """Las metas que no se alcanzan a tiempo con lo que gana cada jugador después de la próxima actualización."""
+    """Las metas que no se alcanzan a tiempo con lo que gana cada jugador."""
     malas = []
     for nombre, parte, precio, plazos in METAS:
         for quien, maximo in plazos.items():
@@ -233,13 +232,13 @@ def reglas(total):
 
 
 def principal():
-    antes, despues = ({q: ingresos(q, d) for q in JUGADORES} for d in (False, True))
-    total = {q: sum(despues[q].values()) for q in JUGADORES}
+    gana = {q: ingresos(q) for q in JUGADORES}
+    total = {q: sum(gana[q].values()) for q in JUGADORES}
     if "--comprobar" not in sys.argv:
-        print("## Lo que gana cada jugador a la semana, ahora y después\n")
-        filas = [[k] + [f"{cifra(antes[q].get(k, 0))} → {cifra(despues[q][k])}" for q in JUGADORES] for k in despues["7 h"]]
-        filas.append(["**Total**"] + [f"**{cifra(sum(antes[q].values()))} → {cifra(total[q])}**" for q in JUGADORES])
-        filas.append(["Por hora"] + [f"{sum(antes[q].values()) / p['horas']:.0f} → {total[q] / p['horas']:.0f}" for q, p in JUGADORES.items()])
+        print("## Lo que gana cada jugador a la semana\n")
+        filas = [[k] + [gana[q][k] for q in JUGADORES] for k in gana["7 h"]]
+        filas.append(["**Total**"] + [f"**{cifra(total[q])}**" for q in JUGADORES])
+        filas.append(["Por hora"] + [total[q] / p["horas"] for q, p in JUGADORES.items()])
         tabla(["Fuente", *JUGADORES], filas)
         print("## La cesta, en monedas a la semana\n")
         tabla(["Parte", "%", *JUGADORES], [[f"{k}: {que}", f"{n} %"] + [total[q] * n / 100 for q in JUGADORES] for k, (n, que) in CESTA.items()])
@@ -247,15 +246,14 @@ def principal():
         hora = statistics.mean(total[q] / p["horas"] for q, p in JUGADORES.items())
         tabla(["Compra", "Precio", "Horas", *JUGADORES], [[n, p, f"{p / hora:.1f}"] + [f"{p / (total[q] * CESTA[parte][0] / 100):.1f}" for q in JUGADORES] for n, parte, p, _ in METAS])
         print("## Lo que da cada minuto\n")
-        juegos = max(TOPE_JUEGOS, EN_CAMINO["juegos"])
         medio = statistics.mean(p / m for lista in ANO for m, p in lista)
         tabla(["Actividad", "Por minuto", "Como máximo"], [
             ["Encargo de Ivy", f"{IVY / MINUTOS_IVY:.1f}", f"{IVY} al día"],
             ["Recados", f"{2 * RECADO / MINUTOS_RECADOS:.1f}", f"{2 * RECADO} al día"],
             ["Misiones de la semana", f"{(5 * SEMANAL + SEMANAL_EXTRA) / MINUTOS_SEMANALES[5]:.1f}", f"{5 * SEMANAL + SEMANAL_EXTRA} a la semana"],
-            ["Juegos y esbirros", f"{5:.1f} → {5 * juegos / TOPE_JUEGOS:.1f}", f"{TOPE_JUEGOS} → {juegos} al día"],
-            ["Eventos", f"→ {EN_CAMINO['eventos']['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EN_CAMINO['eventos']['21 h']} a la semana"],
-            ["Mundo libre", f"→ {EN_CAMINO['mundo_minuto']}, más el botín", f"{EN_CAMINO['mundo']} al día"],
+            ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
+            ["Eventos", f"{EVENTOS['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS['21 h']} a la semana"],
+            ["Mundo libre", f"{MUNDO_MINUTO}, más el botín", f"{TOPE_MUNDO} al día"],
             ["Ventas a Candela", f"{medio:.1f}", f"{TOPE_VENTAS} al día"],
         ])
         print("## Lo permanente que hay a la venta\n")

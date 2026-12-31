@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.red.AsedioPayload;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Torretas {
 	private static final int ALCANCE = 16;
 	private static final int CADA = 10, RECARGA = 40, AVISO = 3 * 20, OLVIDO = 10 * 20, REPETIR = 2 * 20;
+	/** Lo que sigue contando como ataque desde el último disparo. */
+	private static final int DURA_ATAQUE = 6 * 20;
 	private static final float VELOCIDAD = 2.5F, DANO = 4;
 	/** Más arriba o más abajo no llega a girar. */
 	private static final double INCLINACION = 1.6;
@@ -42,6 +45,11 @@ public final class Torretas {
 	}
 
 	private static final Map<Bases.Base, Map<UUID, Intruso>> INTRUSOS = new HashMap<>();
+	private record Ataque(String quien, int ultimo) {
+	}
+
+	/** El último disparo a un jugador en cada base. */
+	private static final Map<Bases.Base, Ataque> ATAQUES = new HashMap<>();
 	private static final Map<BlockPos, Integer> DISPAROS = new HashMap<>();
 
 	private Torretas() {
@@ -49,6 +57,8 @@ public final class Torretas {
 
 	static void olvidar(Bases.Base b) {
 		INTRUSOS.remove(b);
+		ATAQUES.remove(b);
+		Asedio.olvidar(b);
 		b.torretas.forEach(t -> DISPAROS.remove(t.sitio()));
 	}
 
@@ -104,10 +114,19 @@ public final class Torretas {
 				if (t - DISPAROS.getOrDefault(p, -RECARGA) >= RECARGA && Bases.gastarFlecha(b)) {
 					DISPAROS.put(p, t);
 					disparar(nivel, b, torreta, eje, punto, e);
+					if (e instanceof ServerPlayer j && ATAQUES.put(b, new Ataque(j.getGameProfile().name(), t)) == null) {
+						Asedio.empieza(b, AsedioPayload.Que.INTRUSO, j);
+					}
 				}
 				break;
 			}
 		}
+	}
+
+	/** Las bases en las que las torretas están disparando a un jugador. Si además la piratean, eso va antes. */
+	static void alarmas(Map<Bases.Base, Asedio.Estado> todas, int t) {
+		ATAQUES.values().removeIf(a -> t - a.ultimo > DURA_ATAQUE);
+		ATAQUES.forEach((b, a) -> todas.putIfAbsent(b, new Asedio.Estado(b, AsedioPayload.Que.INTRUSO, a.quien, 0, 0, 0)));
 	}
 
 	private static boolean esBlanco(Bases.Base b, Bases.Torreta t, Entity e) {

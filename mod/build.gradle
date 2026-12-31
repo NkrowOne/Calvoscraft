@@ -81,6 +81,7 @@ processResources {
 }
 
 apply from: 'gradle/compactar.gradle'
+apply from: 'gradle/sonidos.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
