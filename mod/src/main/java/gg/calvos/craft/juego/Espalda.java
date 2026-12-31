@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -180,6 +181,12 @@ public final class Espalda {
 			this.girar();
 			this.addPassengerElement(this.pieza);
 			EntityAttachment.ofTicking(this, de);
+			// A quien ya lo tenía a la vista le llega la figura, pero no que va subida al jugador: se quedaría bajo el suelo.
+			for (ServerPlayer quien : PlayerLookup.tracking(de)) {
+				if (this.getWatchingPlayers().contains(quien.connection)) {
+					quien.connection.send(new ClientboundSetPassengersPacket(de));
+				}
+			}
 		}
 
 		/** Va sentada en lo alto de quien la lleva: desde ahí, abajo y atrás. Agachado, el cuerpo se inclina hacia delante. */

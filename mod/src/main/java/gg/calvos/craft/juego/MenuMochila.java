@@ -188,7 +188,7 @@ final class MenuMochila extends Botonera {
 			this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
 		} else if (precio >= CARO && !cual.equals(this.armado)) {
 			this.armado = cual;
-			this.contestar("Confirma con otro " + (this.tactil ? "toque" : "clic") + ": " + Texto.numero(precio) + ".");
+			this.contestar(this.tactil ? "Tócalo otra vez para confirmar: " + Texto.numero(precio) + " monedas." : "Confirma con otro clic: " + Texto.numero(precio) + ".");
 		} else {
 			this.armado = null;
 			this.contestar(hacer.apply(this.jugador));
