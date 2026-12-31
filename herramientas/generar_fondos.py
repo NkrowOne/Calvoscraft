@@ -30,6 +30,7 @@ FOTOS = {
     "mercado": (ESCENAS + "mercado.png",),
     "asalto": (ESCENAS + "asalto.png",),
     "juego_creeper": (ESCENAS + "juego_creeper.png",),
+    "juego_esbirros": (ESCENAS + "juego_esbirros.png",),
     "fortaleza": ("juegos/rey-creeper/rehecha/4-puente-despues.jpg", 0.5, 0.41, 0.94),
     "caza": ("espejo:jugabilidad/noche-de-caza/1-la-tejedora.jpg", 0.58, 0.46, 0.68),
     "juego_calva": ("juegos/salas/1-calva-resbaladiza-fraile.jpg", 0.5, 0.56, 0.96),
