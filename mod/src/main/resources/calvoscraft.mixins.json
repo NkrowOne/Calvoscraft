@@ -4,6 +4,7 @@
   "compatibilityLevel": "JAVA_25",
   "client": [
     "AvatarRendererMixin",
+    "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
     "MultiPlayerGameModeMixin",
     "EditBoxAccessor",
@@ -125,6 +126,7 @@
     "RandomStateMixin",
     "RecetasTituloMixin",
     "RecogerMixin",
+    "ItemEntityMochilaMixin",
     "ScoreboardMixin",
     "SculkSpreaderMixin",
     "ServerExplosionMixin",

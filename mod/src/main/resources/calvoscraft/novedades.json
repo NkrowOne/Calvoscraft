@@ -28,8 +28,11 @@
     {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
      "Lleva más objetos contigo: la abuela Pura vende mochilas de 9, 18 y 27 huecos en su sastrería, en el centro. Escribe &e/sastreria&f y sigue la flecha.",
      "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
+     {"texto": "Llévala puesta en la espalda, sin que ocupe un hueco. Con CalvosCraft Launcher ves lo que guarda junto a tu inventario y la abres con la tecla &eI&f.", "solo": "java"},
      {"texto": "Ábrela con clic derecho, en la mano o en el inventario, o escribe &e/mochila&f.", "solo": "java"},
+     {"texto": "Llévala puesta en la espalda, sin que ocupe un hueco, con el botón «Ponértela».", "solo": "bedrock"},
      {"texto": "Tenla en la mano y úsala para abrirla, o escribe &e/mochila&f.", "solo": "bedrock"},
+     "Con la mejora «Recoger objetos», lo que recojas del suelo va directamente a la mochila puesta.",
      "Los demás jugadores la ven en tu espalda.",
      "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
     ]},

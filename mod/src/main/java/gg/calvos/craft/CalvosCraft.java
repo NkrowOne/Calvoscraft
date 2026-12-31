@@ -259,6 +259,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Mercado.salir(j.getUUID());
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());
+			Mochila.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());

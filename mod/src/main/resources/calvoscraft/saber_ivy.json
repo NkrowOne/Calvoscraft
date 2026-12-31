@@ -542,7 +542,7 @@
 
 {"id": "mochila", "tema": "conseguir y usar una mochila",
  "preguntas": ["cómo consigo una mochila", "dónde se compran las mochilas", "cómo abro la mochila", "hay mochilas", "para qué sirve la mochila", "cuánto cuesta una mochila", "llevar más cosas encima", "tengo el inventario lleno en el mundo salvaje", "guardar cosas en la mochila"],
- "respuesta": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho o escribe \"/mochila\".",
+ "respuesta": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, con la tecla I del modpack o con \"/mochila\".",
  "bedrock": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
 
 {"id": "sastreria", "tema": "la sastrería",
@@ -552,6 +552,10 @@
 {"id": "mochila_ampliar", "tema": "ampliar tu mochila",
  "preguntas": ["cómo amplío la mochila", "mochila más grande", "cuántos huecos tiene la mochila", "cambiar el color de la mochila", "qué estilos de mochila hay"],
  "respuesta": "Habla con la abuela Pura llevando tu mochila encima y elige «Ampliar la mía»: 18 huecos por 600 monedas y 27 por 1500 más. Conserva lo que guardas en ella, su estilo y su color, que se eligen al comprarla."},
+
+{"id": "mochila_puesta", "tema": "llevar la mochila puesta y recoger objetos con ella",
+ "preguntas": ["cómo me pongo la mochila", "llevar la mochila en la espalda", "la mochila ocupa un hueco", "cómo me quito la mochila", "que la mochila recoja los objetos del suelo", "mejora de recoger objetos de la mochila", "la mochila no sale en el inventario"],
+ "respuesta": "Abre la mochila y pulsa «Ponértela»: va a la espalda y no ocupa un hueco. Con el modpack la ves junto a tu inventario. La abuela Pura vende por 900 monedas la mejora «Recoger objetos»: lo que recojas irá a la mochila puesta."},
 
 {"id": "mochila_muerte", "tema": "tu mochila si mueres o peleas",
  "preguntas": ["pierdo la mochila si muero", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
