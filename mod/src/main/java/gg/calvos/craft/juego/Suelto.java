@@ -200,7 +200,10 @@ public abstract class Suelto {
 		if (this.donde().distanceToSqr(this.j.position()) > LEJOS * LEJOS) {
 			return vuelve + ": estabas demasiado lejos";
 		}
-		return this.t >= DURA || Combate.enCombate(this.j) || this.piezas.stream().anyMatch(Maqueta::perdida) || this.t % 5 == 0 && !this.lleva() ? vuelve : null;
+		if (this.t % 5 == 0 && !this.lleva()) {
+			return this.j.getInventory().contains(Feria.es(this.objeto)) ? vuelve : "&fHas recogido: &e" + this.objeto.nombre(); // Lo ha guardado en otra parte.
+		}
+		return this.t >= DURA || Combate.enCombate(this.j) || this.piezas.stream().anyMatch(Maqueta::perdida) ? vuelve : null;
 	}
 
 	/** Lo recoge y lo dice. */
