@@ -180,8 +180,7 @@ public final class Paqueteria {
 
 	/** El dueño del buzón: quien ha unido su cuenta de Bedrock a la de Java tiene uno solo. */
 	private static UUID titular(UUID id) {
-		Cuentas.Java java = Cuentas.de(id);
-		return java == null ? id : java.id();
+		return Cuentas.titular(id);
 	}
 
 	/** Lo que hay por recoger en ese buzón, de lo más antiguo a lo más nuevo. */
@@ -472,7 +471,7 @@ public final class Paqueteria {
 		}
 		UUID id = nombre.isBlank() ? null : Parcelas.buscar(nombre.strip());
 		if (id == null) {
-			destinatario(j, nombre.isBlank() ? "Escribe el nombre del destinatario." : "Nadie llamado «" + Escritura.limpio(nombre.strip()) + "» ha entrado en el servidor.");
+			destinatario(j, nombre.isBlank() ? "Escribe el nombre del destinatario." : Parcelas.ausente(nombre.strip()));
 			return;
 		}
 		UUID para = titular(id);

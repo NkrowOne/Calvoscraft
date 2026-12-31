@@ -49,6 +49,13 @@
      ]
     },
     {
+     "icono": "name_tag",
+     "titulo": "Nombres de los jugadores",
+     "cambios": [
+      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
+     ]
+    },
+    {
      "icono": "spyglass",
      "titulo": "Gráficos",
      "solo": "java",

@@ -490,23 +490,48 @@ public final class Parcelas {
 		return Optional.ofNullable(id).map(datos.nombres::get).map(n -> new GameProfile(id, n));
 	}
 
-	/** Los de Bedrock llevan un punto delante, así que vale con o sin él. */
+	/**
+	 * Solo el nombre completo: «Nkrow» es la cuenta de Java y «.Nkrow», la de Bedrock, que puede ser de otra persona. Si no está la que se
+	 * ha escrito, {@link #ausente} propone la otra, pero nunca se elige sola. Si varias cuentas comparten nombre, gana la conectada.
+	 */
 	public static UUID buscar(String nombre) {
-		UUID id = exacto(nombre);
-		return id != null ? id : exacto("." + nombre);
-	}
-
-	private static UUID exacto(String nombre) {
+		UUID id = null;
+		boolean igual = false;
 		for (Map.Entry<UUID, String> e : datos.nombres.entrySet()) {
-			if (e.getValue().equalsIgnoreCase(nombre)) {
+			if (!e.getValue().equalsIgnoreCase(nombre)) {
+				continue;
+			}
+			if (CalvosCraft.servidor().getPlayerList().getPlayer(e.getKey()) != null) {
 				return e.getKey();
 			}
+			if (id == null || !igual && e.getValue().equals(nombre)) {
+				id = e.getKey();
+				igual = e.getValue().equals(nombre);
+			}
 		}
-		return null;
+		return id;
 	}
 
-	public static List<String> nombres() {
-		return datos.nombres.values().stream().sorted().toList();
+	/** La cuenta de Bedrock que se llama igual, con su punto delante, o null. */
+	static UUID deBedrock(String nombre) {
+		return buscar("." + nombre);
+	}
+
+	/** Por qué no se encuentra a nadie con ese nombre, para enseñárselo a quien lo ha escrito. */
+	static String ausente(String nombre) {
+		if (nombre.isBlank()) {
+			return "Escribe un nombre.";
+		}
+		String n = Escritura.limpio(nombre);
+		UUID otra = deBedrock(nombre);
+		return otra == null ? "Nadie con el nombre &e" + n + "&c ha entrado en el servidor. Revisa cómo se escribe."
+			: "No hay ninguna cuenta de Java llamada &e" + n + "&c. Si buscas la de Bedrock, escribe &e" + nombre(otra) + "&c, con el punto.";
+	}
+
+	/** Los que se proponen al escribir: el de Bedrock deja de salir cuando ya está completo el mismo nombre de Java. */
+	static List<String> nombres(String escrito) {
+		boolean completo = !escrito.isEmpty() && datos.nombres.values().stream().anyMatch(escrito::equalsIgnoreCase);
+		return datos.nombres.values().stream().filter(n -> !completo || !n.equalsIgnoreCase("." + escrito)).distinct().sorted().toList();
 	}
 
 	/** true solo la primera vez que se pide para este jugador. */
