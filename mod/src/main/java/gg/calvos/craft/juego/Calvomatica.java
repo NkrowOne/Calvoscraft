@@ -385,7 +385,7 @@ public final class Calvomatica {
 			}
 		}
 		if (oro) {
-			Discord.ivy("✨ **" + nombre + "** ha obtenido **" + p.nombre() + "** en la Calvomática");
+			Discord.ivy("✨ **" + nombre + "** ha obtenido **" + p.nombre().replaceAll("¤(\\d+)", "$1 monedas") + "** en la Calvomática");
 		}
 	}
 
