@@ -80,7 +80,10 @@ final class MenuPostes extends Compras {
 				icono = icono(Items.COMPASS, "&e" + m.nombre(), este ? "&7Estás aquí" : "&7Haz clic para ir");
 			} else {
 				Inmobiliaria.Zona zona = zona(m);
-				icono = icono(zona.icono, zona.color + m.nombre(), este ? "&7Estás aquí" : zona.nombre.equals(m.nombre()) ? "&7Haz clic para ir" : "&7" + zona.nombre);
+				icono = icono(zona.icono, (this.tactil ? "&f" : zona.color) + m.nombre(), este ? "&7Estás aquí" : zona.nombre.equals(m.nombre()) ? "&7Haz clic para ir" : "&7" + zona.nombre);
+				if (this.tactil) {
+					Formularios.dibujo(icono, "cristal_" + zona.clave);
+				}
 			}
 			this.boton(
 				12 + 9 * linea + 3 * columna, 3, 1, icono,

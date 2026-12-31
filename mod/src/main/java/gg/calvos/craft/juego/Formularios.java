@@ -83,6 +83,7 @@ public final class Formularios {
 	private static final int LARGO = 42, LINEAS = 2;
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
+	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
 	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
@@ -120,6 +121,10 @@ public final class Formularios {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
 		}
 		IMAGENES.put("player_head", "ui/icon_steve");
+		// El cristal que flota en cada poste, del color de su barrio.
+		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
+			IMAGENES.put("calvoscraft:cristal_" + z.clave, "ui/calvos/cristal_" + z.clave);
+		}
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
@@ -225,7 +230,8 @@ public final class Formularios {
 	private static String texto(UUID quien, Component c, boolean boton) {
 		StringBuilder s = new StringBuilder();
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
-		return SUELTO.matcher(s.toString().strip()).replaceAll("$1");
+		// El punto medio sale en Bedrock como una raya descolocada, y con el redondo el juego cambia la letra del texto entero.
+		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-');
 	}
 
 	static String texto(ServerPlayer j, Component c) {
@@ -268,7 +274,7 @@ public final class Formularios {
 				continue;
 			}
 			if (linea > 0 && largo + 3 + mide <= LARGO) {
-				s.append("§r§7 · ").append(t);
+				s.append("§r§7 - ").append(t);
 				largo += 3 + mide;
 			} else if (linea + lineas(t) <= LINEAS) {
 				s.append("\n").append(t);
@@ -409,7 +415,7 @@ public final class Formularios {
 		StringBuilder s = new StringBuilder();
 		for (DialogBody c : cuerpo) {
 			String parte = switch (c) {
-				case PlainMessage m -> texto(j, m.contents());
+				case PlainMessage m -> tabla(m.contents(), texto(j, m.contents()));
 				case ItemBody i -> i.description().map(d -> texto(j, d.contents())).orElse("");
 				default -> "";
 			};
@@ -438,6 +444,13 @@ public final class Formularios {
 			));
 		}
 		lista(j, titulo, s + "\n", l, () -> true, otraVez);
+	}
+
+	/** En las tablas de dos columnas, el valor va detrás de dos puntos: «Tres diamantes: 1000». */
+	private static String tabla(Component c, String t) {
+		String marca = c.getStyle().getInsertion();
+		Matcher m = COLUMNAS.matcher(marca != null ? marca : "");
+		return m.find() ? DOS_COLUMNAS.matcher(t).replaceAll("$1§r:$2 ") : t;
 	}
 
 	private static void rellenar(ServerPlayer j, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {

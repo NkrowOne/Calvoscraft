@@ -35,6 +35,8 @@ final class MenuEnvio extends ChestMenu {
 	private static final Lamina LAMINA = MenuBuzon.LAMINA, COMUN = MenuMisiones.LAMINA;
 	/** Las casillas de la caja, dentro del cofre. */
 	private static final int[] CAJA = {21, 22, 23, 30, 31, 32};
+	/** En un móvil, los cofres salen en filas de seis; en un ordenador con Bedrock, de nueve. Así quedan seguidas en los dos. */
+	private static final int[] CAJA_TACTIL = {18, 19, 20, 21, 22, 23};
 	private static final int HUECOS = 54, VOLVER = 45, ENVIAR = 48;
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, CARTON = 0x3E2608;
 
@@ -44,7 +46,8 @@ final class MenuEnvio extends ChestMenu {
 	private final SimpleContainer dentro = new SimpleContainer(CAJA.length);
 	/** Cuántas casillas ocupa ya lo enviado antes, y cuántas quedan para este paquete. */
 	private final int antes, libres;
-	private final boolean dibujado;
+	private final boolean dibujado, tactil;
+	private final int[] caja;
 
 	private MenuEnvio(int id, Inventory inventario, ServerPlayer j, UUID para) {
 		super(MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(HUECOS), 6);
@@ -54,6 +57,8 @@ final class MenuEnvio extends ChestMenu {
 		this.antes = Math.min(CAJA.length, suyos.size());
 		this.libres = Math.min(CAJA.length - this.antes, Paqueteria.caben(j.getUUID(), para));
 		this.dibujado = dibujado(j);
+		this.tactil = Formularios.usa(j);
+		this.caja = this.tactil ? CAJA_TACTIL : CAJA;
 		for (int i = 0; i < HUECOS; i++) {
 			Slot viejo = this.slots.get(i);
 			int k = this.casilla(i);
@@ -110,7 +115,7 @@ final class MenuEnvio extends ChestMenu {
 
 	/** Cuál de las casillas de este paquete es ese hueco del cofre, o -1. */
 	private int casilla(int hueco) {
-		int k = IntStream.range(0, CAJA.length).filter(i -> CAJA[i] == hueco).findFirst().orElse(-1);
+		int k = IntStream.range(0, CAJA.length).filter(i -> this.caja[i] == hueco).findFirst().orElse(-1);
 		return k >= this.antes && k < this.antes + this.libres ? k - this.antes : -1;
 	}
 
@@ -131,14 +136,14 @@ final class MenuEnvio extends ChestMenu {
 				l.add(Botonera.linea("&eYa enviado, sin recoger"));
 				l.add(Botonera.linea("&7Paquete " + h.paquete().numero + " · " + Administradores.hace(h.paquete().enviado)));
 				que.set(DataComponents.LORE, new ItemLore(l));
-				this.getContainer().setItem(CAJA[i], que);
+				this.getContainer().setItem(this.caja[i], que);
 			} else if (i >= this.antes + this.libres) {
 				ItemStack no = Botonera.icono(Items.BARRIER, "&fSin sitio", "&7Su buzón está lleno");
-				this.getContainer().setItem(CAJA[i], this.dibujado ? Botonera.con(no, "nada") : no);
+				this.getContainer().setItem(this.caja[i], this.dibujado ? Botonera.con(no, "nada") : no);
 			}
 		}
 		if (!this.dibujado) {
-			this.getContainer().setItem(4, Botonera.icono(Items.CHEST, "&fPara &e" + Parcelas.nombre(this.para), "&7Tus huecos ocupados: &f" + this.antes + " de " + Paqueteria.POR_REMITENTE, "&7Libres en su buzón: &f" + Paqueteria.libres(this.para) + " de " + Paqueteria.BUZON));
+			this.getContainer().setItem(this.tactil ? 0 : 4, Botonera.icono(Items.CHEST, "&fPara &e" + Parcelas.nombre(this.para), "&7Tus huecos ocupados: &f" + this.antes + " de " + Paqueteria.POR_REMITENTE, "&7Libres en su buzón: &f" + Paqueteria.libres(this.para) + " de " + Paqueteria.BUZON));
 		}
 		this.boton(VOLVER, 3, 5, 53, Botonera.icono(Items.ARROW, "&fVolver", "&7Tus objetos vuelven a tu inventario"));
 		this.boton(ENVIAR, 6, 61.5, 109.5, Botonera.icono(Items.DYE.pick(DyeColor.LIME), "&f&lEnviar paquete", "&7Para " + Parcelas.nombre(this.para)));
@@ -146,7 +151,7 @@ final class MenuEnvio extends ChestMenu {
 
 	private void boton(int hueco, int ancho, double x, double w, ItemStack icono) {
 		if (!this.dibujado) {
-			this.getContainer().setItem(hueco + ancho / 2, icono);
+			this.getContainer().setItem(this.centro(hueco, ancho), icono);
 			return;
 		}
 		for (int c = 0; c < ancho; c++) {
@@ -155,7 +160,12 @@ final class MenuEnvio extends ChestMenu {
 	}
 
 	private boolean pulsado(int hueco, int desde, int ancho) {
-		return this.dibujado ? hueco >= desde && hueco < desde + ancho : hueco == desde + ancho / 2;
+		return this.dibujado ? hueco >= desde && hueco < desde + ancho : hueco == this.centro(desde, ancho);
+	}
+
+	/** Dónde va un botón que se ve como un objeto. */
+	private int centro(int desde, int ancho) {
+		return !this.tactil ? desde + ancho / 2 : desde == VOLVER ? 36 : 40;
 	}
 
 	@Override
@@ -257,7 +267,7 @@ final class MenuEnvio extends ChestMenu {
 		if (hueco < HUECOS) {
 			this.moveItemStackTo(que, HUECOS, this.slots.size(), true);
 		} else if (!Paqueteria.personal(que)) {
-			for (int c : CAJA) {
+			for (int c : this.caja) {
 				if (this.casilla(c) >= 0 && !que.isEmpty()) {
 					this.moveItemStackTo(que, c, c + 1, false);
 				}

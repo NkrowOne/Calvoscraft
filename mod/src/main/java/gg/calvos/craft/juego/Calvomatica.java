@@ -479,7 +479,7 @@ public final class Calvomatica {
 				Vec3 mira = Vec3.directionFromRotation(0, j.getYRot());
 				for (ServerPlayer otro : nivel.players()) {
 					// En Bedrock son mucho más grandes y a quien la lleva le tapan la vista: la suya le sale a la espalda.
-					double atras = otro == j && Bedrock.es(j) ? 0.9 : 0;
+					double atras = otro == j && Bedrock.es(j) ? 2.2 : 0;
 					nivel.sendParticles(otro, a.particula(), false, false, j.getX() - mira.x * atras, j.getY() + 2.1, j.getZ() - mira.z * atras, 1, 0.3, 0.12, 0.3, 0);
 				}
 			}
