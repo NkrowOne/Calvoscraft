@@ -310,7 +310,7 @@ public final class Concurso {
 			: autor == null ? "&cEsa parcela no participa en el concurso."
 			: Parcelas.puede(p.id(), yo) ? "&cNo puedes votar una obra en la que construyes."
 			: visitando(j) != p ? "&fVisita la obra antes de votarla."
-			: !Economia.veterano(j) ? "&fPodrás votar cuando hayas jugado " + Economia.HORAS + " horas."
+			: !Economia.veterano(j) ? "&fPodrás votar tras " + Economia.HORAS + " horas de juego."
 			: null;
 		if (pega != null) {
 			j.sendSystemMessage(Texto.aviso(pega));

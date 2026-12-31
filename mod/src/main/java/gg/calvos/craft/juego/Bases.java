@@ -324,7 +324,7 @@ public final class Bases {
 			return "&fEstás cerca de la ciudad. Aléjate &e" + faltan + (faltan == 1 ? " bloque" : " bloques");
 		}
 		if (Combate.enCombate(j)) {
-			return "&cNo puedes proteger un sitio durante un combate";
+			return "&cEstás en combate: no puedes proteger un sitio";
 		}
 		int cx = p.getX() >> 4, cz = p.getZ() >> 4;
 		for (Base b : todas()) {
@@ -398,7 +398,7 @@ public final class Bases {
 		if (b.torretas.size() >= TORRETAS) {
 			return "&fEsta base ya tiene sus &e" + TORRETAS + " torretas";
 		}
-		return Combate.enCombate(j) ? "&cNo puedes colocar una torreta durante un combate" : null;
+		return Combate.enCombate(j) ? "&cEstás en combate: no puedes colocar una torreta" : null;
 	}
 
 	/** El primer atril de cada jugador es gratis, una sola vez: los que ha tenido se siguen contando aunque los retire. */

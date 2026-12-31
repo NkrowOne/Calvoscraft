@@ -235,7 +235,7 @@ public final class MenuTumba extends Botonera {
 			return;
 		}
 		boolean suya = this.ofrece(Pregunta.ELIMINAR);
-		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus objetos");
+		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y haz clic en ella para recoger tus objetos");
 		if (this.entero()) {
 			this.poner(FICHA, brujula);
 		} else {

@@ -390,7 +390,6 @@ final class Forja {
 		Parcelas.cambiar(j.getUUID(), c -> c.vitrina = hoy());
 		j.getInventory().add(p.hacer());
 		Mercado.asentar(j);
-		sonar(j, SoundEvents.ARMOR_EQUIP_DIAMOND.value(), 1, false);
-		return "Tuya es. Trátala con cariño.";
+		return Compras.hecha(j, p.precio);
 	}
 }

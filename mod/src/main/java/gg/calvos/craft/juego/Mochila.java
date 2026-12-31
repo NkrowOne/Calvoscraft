@@ -476,7 +476,7 @@ public final class Mochila extends Item implements PolymerItem {
 
 	private static void abrir(ServerPlayer j, ItemStack i) {
 		if (Combate.enCombate(j)) {
-			j.sendSystemMessage(Texto.de("&cNo puedes abrir la mochila en combate"), true);
+			j.sendSystemMessage(Texto.de("&cEstás en combate: no puedes abrir la mochila"), true);
 			return;
 		}
 		int hueco = hueco(j, i);

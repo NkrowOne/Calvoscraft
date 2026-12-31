@@ -209,7 +209,7 @@ final class PanelMochila {
 			return;
 		}
 		List<Component> l = switch (que) {
-			case MochilaClic.ESPALDA -> !lleva.mochila().isEmpty() ? List.of(lleva.mochila().getHoverName(), texto("Clic para quitártela", 0xB8C4DE), texto("Clic derecho para abrirla", 0xFFCC4D)) : List.of(texto("Tu espalda", 0xFFCC4D), texto("Coloca aquí una mochila para llevarla puesta", 0xB8C4DE));
+			case MochilaClic.ESPALDA -> !lleva.mochila().isEmpty() ? List.of(lleva.mochila().getHoverName(), texto("Haz clic para quitártela", 0xB8C4DE), texto("Haz clic derecho para abrirla", 0xFFCC4D)) : List.of(texto("Tu espalda", 0xFFCC4D), texto("Coloca aquí una mochila para llevarla puesta", 0xB8C4DE));
 			case MochilaClic.ORDENAR -> List.of(texto("Ordenar", 0xFFCC4D));
 			case MochilaClic.REPETIDOS -> List.of(texto("Guardar repetidos", 0x84DE9E), texto("Guarda lo que ya tenga iguales dentro", 0xB8C4DE));
 			case MochilaClic.RECOGER -> List.of(texto(lleva.recoge() == 2 ? "Recoger objetos: activado" : "Recoger objetos: en pausa", lleva.recoge() == 2 ? 0x84DE9E : 0xF0B078), texto("Haz clic para cambiarlo", 0xB8C4DE));
