@@ -42,6 +42,15 @@ final class Lamina {
 		return this.pieza(mover(x - BORDE_TITULO) + dibujo + mover(BORDE_TITULO - x - ancho - 1), color);
 	}
 
+	/** Con puntos suspensivos si no cabe en ese ancho. */
+	String recortar(String texto, double alto, double ancho) {
+		String t = texto;
+		while (this.ancho(t, alto) > ancho) {
+			t = t.substring(0, t.length() - 2).stripTrailing() + "…";
+		}
+		return t.replace("……", "…");
+	}
+
 	/** Reparte una frase en líneas de ese ancho como mucho. */
 	List<String> partir(String frase, double alto, double ancho) {
 		List<String> lineas = new ArrayList<>();

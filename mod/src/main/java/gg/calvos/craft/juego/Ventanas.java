@@ -83,7 +83,11 @@ public final class Ventanas {
 	}
 
 	static Input campo(String clave, String nombre, int largo) {
-		return new Input(clave, new TextInput(220, Texto.de(nombre), true, "", largo, Optional.empty()));
+		return campo(clave, nombre, largo, "");
+	}
+
+	static Input campo(String clave, String nombre, int largo, String escrito) {
+		return new Input(clave, new TextInput(220, Texto.de(nombre), true, escrito, largo, Optional.empty()));
 	}
 
 	static ActionButton boton(String nombre, String ayuda, int ancho, Action accion) {
@@ -381,7 +385,7 @@ public final class Ventanas {
 			boton("ender_pearl", "Ir con alguien", "&7/ir · Reúnete con otro jugador", CORTO, orden("/ir"))
 		)));
 		botones.add(boton("name_tag", "Java y Bedrock", "&7/vincular · La misma partida en los dos", CORTO, orden("/vincular")));
-		botones.add(con(boton("&fDiscord", "&7/discord · " + (Vinculos.premioPendiente(j.getUUID()) ? "Vincula tu cuenta y recibe " + Vinculos.PREMIO + " monedas" : "Nuestro servidor y tus avisos"), CORTO, orden("/discord")), "imagen=discord"));
+		botones.add(con(boton("&fDiscord", "&7/discord · " + (Vinculos.premioPendiente(j.getUUID()) ? "Vincula tu cuenta y recibe ¤" + Vinculos.PREMIO : "Nuestro servidor y tus avisos"), CORTO, orden("/discord")), "imagen=discord"));
 		if (Administracion.puede(j)) {
 			botones.add(boton("command_block", "Administración", "&7/admin · Solo administradores", CORTO, Administracion.orden("/admin")));
 		}

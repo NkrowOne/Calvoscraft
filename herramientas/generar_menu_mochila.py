@@ -46,6 +46,7 @@ def fondo(n):
     l.caja(-1.8, -7.8, 179.6, 40, 7, tono(AZUL, AZUL2, -9, 30))
     l.caja(-1.8, 14, 179.6, inventario - 22, 0, tono(AZUL2, NOCHE, 14, inventario - 10))
     l.caja(5, 15.4, 166, 18 * n + 3.4, 4.6, (16, 26, 48))
+    l.caja(5, inventario - 10.5, 166, 91, 6, (16, 26, 48))
     for y0, m in ((18, n), (inventario, 4)):
         for f in range(m):
             for c in range(9):
@@ -61,14 +62,13 @@ def frente(n):
     dentro = Lienzo(X0, Y0, ANCHO, ALTO)
     dentro.caja(-1.8, -7.8, 179.6, inventario + 92.6, 7, BLANCO)
     l.im.putalpha(ImageChops.subtract(l.im.getchannel("A"), dentro.im.getchannel("A")))
-    l.caja(-1.8, inventario - 11, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, inventario - 3.4, 5.8, (206, 210, 216))
     return l.lista()
 
 
 def botones(n, puesta, recoge):
     """La fila de debajo de los huecos. Recoger solo sale con la mejora: 1, en pausa; 2, activo."""
-    y = 19.4 + 18 * n
+    y = 20.9 + 18 * n
     l = Lienzo(4, round(y) - 1, 168, 17)
     pildora(l, 5, y, 34, 13.4)
     l.texto("Ordenar", 22, y + 8.8, 5.8, TINTA, "ms")
@@ -193,13 +193,13 @@ def marca():
 
 def pie(ampliar, puede):
     """Los botones de abajo: comprar, a todo lo ancho, o comprar y ampliar la que ya se lleva."""
-    l = Lienzo(4, 107, 168, 19)
+    l = Lienzo(4, 109, 168, 19)
     w = 82 if ampliar else 166
     dorado = ((CLARO, ORO2), BRONCE) if puede & 1 else (((176, 184, 200), (120, 130, 150)), (70, 78, 96))
-    pildora(l, 5, 108, w, 14.6, *dorado)
+    pildora(l, 5, 110, w, 14.6, *dorado)
     if ampliar:
         verde = (VERDE, (36, 104, 60)) if puede & 2 else (((176, 184, 200), (120, 130, 150)), (70, 78, 96))
-        pildora(l, 89, 108, 82, 14.6, *verde)
+        pildora(l, 89, 110, 82, 14.6, *verde)
     return l.lista()
 
 
@@ -221,17 +221,17 @@ def main():
         "fondos": [piezas(fondo(n), X0, Y0, letras, prov, f"mochila_fondo{n}") for n in (1, 2, 3)],
         "frentes": [piezas(frente(n), X0, Y0, letras, prov, f"mochila_frente{n}") for n in (1, 2, 3)],
         "figuras": {q: [[piezas(c, 3, -11, letras, prov, f"mochila_{q}_{t}{k}") for k, c in enumerate(capas)] for t, capas in enumerate(l)] for q, l in figuras.items()},
-        "pies": [[piezas(botones(n, p, r), 4, round(19.4 + 18 * n) - 1, letras, prov, f"mochila_pie{n}{p}{r}") for p in range(2) for r in range(3)] for n in (1, 2, 3)],
+        "pies": [[piezas(botones(n, p, r), 4, round(20.9 + 18 * n) - 1, letras, prov, f"mochila_pie{n}{p}{r}") for p in range(2) for r in range(3)] for n in (1, 2, 3)],
         "mejora": [piezas(mejora(p), 54, 18, letras, prov, f"mochila_mejora{p}") for p in range(2)],
         "cuerpo": piezas(Image.alpha_composite(puesto.tenir(cuerpo().lista(), *SASTRERIA), muestras()), 4, 18, letras, prov, "mochila_cuerpo"),
         "estilos": [piezas(elegida(36, k), 60, 35, letras, prov, f"mochila_estilo{k}") for k in range(3)],
         "tallas": [piezas(elegida(54, k), 60, 35, letras, prov, f"mochila_talla{k}") for k in range(3)],
         "marcas": [puesto.suelta(marca(), 72 + 18 * f, letras, prov, f"mochila_marca{f}") for f in range(2)],
-        "comprar": [piezas(pie(False, p), 4, 107, letras, prov, f"mochila_comprar{p}") for p in range(2)],
-        "ampliar": [piezas(pie(True, p), 4, 107, letras, prov, f"mochila_ampliar{p}") for p in range(4)],
+        "comprar": [piezas(pie(False, p), 4, 109, letras, prov, f"mochila_comprar{p}") for p in range(2)],
+        "ampliar": [piezas(pie(True, p), 4, 109, letras, prov, f"mochila_ampliar{p}") for p in range(4)],
     }
     (RES / "font/mochila.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    medidas = dict(escritura(*t) for t in (("mochila_nombre", 10, 3.4), ("mochila_cuenta", 6.4, 11.6), ("mochila_resumen", 6.8, 29), ("mochila_boton_mejora", 5.8, 28.6), ("mochila_boton", 6.6, 117.8), ("mochila_boton_chico", 5.8, 117.6)))
+    medidas = dict(escritura(*t) for t in (("mochila_nombre", 10, 3.4), ("mochila_cuenta", 6.4, 11.6), ("mochila_resumen", 6.8, 29), ("mochila_boton_mejora", 5.8, 28.6), ("mochila_boton", 6.6, 119.8), ("mochila_boton_chico", 5.8, 119.6)))
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_mochila.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
 

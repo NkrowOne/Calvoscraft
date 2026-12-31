@@ -253,11 +253,11 @@ def gorro(clave):
 # Lo que se ve en cada tarjeta: un icono del propio juego (texto) o un dibujo nuestro.
 DIBUJOS = {
     "Bocadillo de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Ovillo de pelusas": pelusa, "Farolillos de feria": "item/lantern",
-    "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
+    "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: ¤60": calderilla,
     "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
-    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote, "Tirada gratis": vale, "Tragaperras: 2 tiradas gratis": tragaperras,
-    "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: 90 monedas": calderilla,
-    "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: 150 monedas": calderilla,
+    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: ¤1000": bote, "Tirada gratis": vale, "Tragaperras: 2 tiradas gratis": tragaperras,
+    "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: ¤90": calderilla,
+    "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: ¤150": calderilla,
     "Reparación gratis": martillo, "Cargas de viento": "item/wind_charge", "Tótem de repuesto": "item/totem_of_undying",
     "Aura musical": nota, "Aura de cerezo": petalo, "Aura de amor calvo": corazon, "Aura en llamas": llama, "Brillo de calva recién encerada": calva,
 }
@@ -383,7 +383,8 @@ def tarjeta(rareza, nombre, clave):
         im.alpha_composite(gorro(clave), (32, 30))
     elif callable(dibujo):
         im.alpha_composite(dibujo().resize((64, 64), Image.Resampling.NEAREST), (32, 30))
-    f, lineas, paso = partir(nombre, AN - 16, 50)
+    # La moneda del juego («¤60») no está en esta letra.
+    f, lineas, paso = partir(re.sub(r"¤(\d+)", r"\1 monedas", nombre), AN - 16, 50)
     d = ImageDraw.Draw(im)
     y = 128 - (len(lineas) - 1) * paso / 2
     for l in lineas:

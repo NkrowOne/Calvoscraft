@@ -59,7 +59,7 @@ final class VentanaCalvomatica {
 					Arrays.stream(Premios.Rareza.values()).map(r -> fila(r.color + r.nivel, "&f" + r.peso + " %", r.vales == 0 ? "&7—" : "&f" + r.vales + (r.vales == 1 ? " vale" : " vales"), r.vales == 0 ? "&7—" : "&f" + r.canje() + " vales")).toList()
 				),
 				Ventanas.barra(c.sinOro, Calvomatica.SEGURO, "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula. En la clásica te quedan &6" + (Calvomatica.SEGURO - c.sinOro) + "&f."),
-				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», y el arma o el objeto de feria en el taller de Casilda. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
+				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», el arma en la Armería, con Fausto, y el objeto en el Bazar. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
 			),
 			List.of(dibujado("chest", boton("&bPremios", "&7Todos los que pueden tocar", 244, "/calvomatica premios"))), volver(), 1
 		);
@@ -78,7 +78,7 @@ final class VentanaCalvomatica {
 			));
 		}
 		List<ActionButton> botones = new ArrayList<>(Arrays.stream(Capsula.values()).filter(x -> x != capsula).map(x -> dibujado(ICONOS[x.ordinal()], boton("&f" + x.nombre, "&7" + x.que, 160, "/calvomatica premios" + (x == Capsula.CLASICA ? "" : " " + x.clave())))).toList());
-		botones.add(capsula == Capsula.CLASICA ? dibujado("book", boton("&dMi colección", "&7Los que ya tienes", 160, "/perfil coleccion")) : dibujado("anvil", boton("&dLos que tengo", "&7En el taller de Casilda", 160, capsula == Capsula.ARMAS ? "/taller armas" : "/taller feria")));
+		botones.add(capsula == Capsula.CLASICA ? dibujado("book", boton("&dMi colección", "&7Los que ya tienes", 160, "/perfil coleccion")) : dibujado("anvil", boton("&dLos que tengo", capsula == Capsula.ARMAS ? "&7Tus armas especiales" : "&7Tus objetos e instrumentos", 160, capsula == Capsula.ARMAS ? "/taller armas" : "/taller feria")));
 		mostrar(j, "&6&lPremios", cuerpo, botones, volver(), 3);
 	}
 }

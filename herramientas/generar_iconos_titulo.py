@@ -1116,24 +1116,44 @@ def senal():
 
 @icono
 def bazar():
-    """Una guitarra sobre una tarima, con una nota."""
+    """Una lámpara maravillosa sobre una tarima, con su humo."""
     m = Mini(24, 24, 10)
-    CAJA, ARO = (232, 164, 84), (150, 84, 40)
     m.caja(-9, 0, -5, 9, 1.4, 5, MORADO)
     m.caja(-9.4, 1.4, -5.4, 9.4, 2.2, 5.4, ORO)
-    g = dict(gira=(0, 0, 20), centro=(0, 9, 0))
-    for w, y0, y1 in ((3.2, 2.4, 12), (4.8, 3.4, 8.2), (4, 9, 11.6), (5.4, 4.4, 7.4)):
-        m.caja(-w, y0, -1.2, w, y1, 1.2, CAJA, **g)
-    m.caja(-1.7, 6.6, -1.6, 1.7, 9.6, -1.2, (72, 40, 26), **g)
-    m.caja(-2.2, 4.2, -1.8, 2.2, 5, -1.2, ARO, **g)
-    m.caja(-0.9, 9.6, -1.9, 0.9, 19, -0.8, ARO, **g)
-    m.caja(-0.3, 5, -2.1, 0.3, 19, -1.9, BLANCO, liso=True, **g)
-    m.caja(-1.6, 19, -1.9, 1.6, 22, -0.7, (112, 58, 32), **g)
-    for y in (19.5, 21):
-        m.caja(-2.4, y, -1.6, 2.4, y + 0.6, -1, ORO, **g)
-    m.caja(-8.4, 13, -1.4, -5.8, 15.2, 0, ROSA)
-    m.caja(-6.6, 14, -1.4, -5.8, 20, 0, ROSA)
-    m.caja(-6.6, 18.6, -1.4, -4, 20, 0, ROSA)
+    m.caja(-2.6, 2.2, -2, 2.6, 3.4, 2, ORO)
+    m.caja(-1.4, 3.4, -1.2, 1.4, 4.6, 1.2, ORO)
+    for w, y0, y1 in ((3.4, 4.6, 5.6), (5, 5.6, 8.2), (3.8, 8.2, 9.2)):
+        m.caja(-w, y0, -w * 0.6, w, y1, w * 0.6, ORO)
+    m.caja(-1.6, 9.2, -1, 1.6, 10.4, 1, ORO)
+    m.caja(-0.6, 10.4, -0.5, 0.6, 11.8, 0.5, ROSA)
+    m.caja(4.6, 6.8, -1.1, 7.4, 8.4, 1.1, ORO)
+    m.caja(6.8, 8, -0.9, 9, 9.6, 0.9, ORO)
+    for x0, y0, x1, y1 in ((-7.8, 7.4, -4.6, 8.4), (-8.2, 4.8, -7, 8.4), (-7.8, 4.6, -4.4, 5.6)):
+        m.caja(x0, y0, -0.6, x1, y1, 0.6, ORO)
+    m.caja(-1, 6, -3.3, 1, 7.6, -2.9, ROSA)
+    for x, y, w in ((8, 10.6, 1), (6.8, 12.6, 1.5), (8, 15.2, 2), (6, 18.2, 2.6)):
+        m.caja(x - w, y, -w * 0.6, x + w, y + w * 1.2, w * 0.6, (124, 204, 246))
+    return m
+
+
+@icono
+def arsenal():
+    """Dos espadas cruzadas sobre un engranaje, con una chispa."""
+    m = Mini(25, 25, 10)
+    CELESTE, ACERO2 = (92, 206, 228), (96, 112, 140)
+    for k in range(4):
+        m.caja(-1.7, -1, 0, 1.7, 17, 1.6, ACERO2, gira=(0, 0, 45 * k), centro=(0, 8, 0))
+    for w, y0, y1 in ((3.6, 1.4, 14.6), (5.6, 3, 13), (6.6, 4.8, 11.2)):
+        m.caja(-w, y0, -0.8, w, y1, 0, ACERO2)
+    m.caja(-2.4, 5.6, -1.4, 2.4, 10.4, -0.8, ORO)
+    for a, z, hoja in ((-42, -3.4, HIERRO), (42, -5.6, CELESTE)):
+        g = dict(gira=(0, 0, a), centro=(0, 8, z))
+        m.caja(-1.2, 5, z - 0.6, 1.2, 19.6, z + 0.6, hoja, **g)
+        m.caja(-0.4, 5, z - 0.9, 0.4, 18.6, z - 0.6, BLANCO, **g)
+        m.caja(-0.6, 19.6, z - 0.5, 0.6, 21, z + 0.5, hoja, **g)
+        m.caja(-3.4, 3.4, z - 1, 3.4, 5, z + 1, ORO, **g)
+        m.caja(-0.9, -1.2, z - 0.7, 0.9, 3.4, z + 0.7, MADERA2, **g)
+        m.caja(-1.3, -2.6, z - 1, 1.3, -1.2, z + 1, ORO, **g)
     return m
 
 
@@ -1173,6 +1193,33 @@ def comida():
         m.caja(x - 1.5, 4, z - 1.5, x + 1.5, 4.9, z + 1.5, SALAMI, **g)
     for x, z in ((-1.4, -5.6), (1.8, -2.6), (-3.4, -1.6), (-1.8, 3)):
         m.caja(x - 0.9, 4, z - 0.5, x + 0.9, 4.8, z + 0.5, HOJA, **g)
+    return m
+
+
+@icono
+def instrumentos():
+    """Una guitarra eléctrica delante de su amplificador."""
+    m = Mini(25, 27, 14)
+    CAJA, REJA, CUERPO, CREMA = (44, 48, 62), (92, 98, 116), (214, 58, 48), (248, 236, 208)
+    m.caja(-2, 0, 0, 9.6, 12, 5, CAJA)
+    m.caja(-1, 1, -0.6, 8.6, 8.4, 0, REJA)
+    for y in (2.6, 4.4, 6.2):
+        m.caja(-1, y, -0.9, 8.6, y + 0.5, -0.6, CAJA)
+    m.caja(-1, 9.4, -0.6, 8.6, 11, 0, ORO)
+    for x in (0.4, 2.8, 5.2):
+        m.caja(x, 9.7, -1.3, x + 1.2, 10.8, -0.6, CAJA)
+    g = dict(gira=(0, 0, 16), centro=(-4, 5, -3))
+    m.caja(-8, 0, -4, -0.4, 5.4, -2, CUERPO, **g)
+    m.caja(-7.2, 5.4, -4, -1.2, 8, -2, CUERPO, **g)
+    m.caja(-7.6, 8, -4, -5.6, 10.4, -2, CUERPO, **g)
+    m.caja(-2.8, 8, -4, -1.2, 9.6, -2, CUERPO, **g)
+    m.caja(-6.2, 1.2, -4.5, -2.2, 7, -4, CREMA, **g)
+    for y in (2.4, 5):
+        m.caja(-5.6, y, -4.9, -2.8, y + 1, -4.4, CAJA, **g)
+    m.caja(-4.9, 7, -4.6, -3.5, 20, -3.2, MADERA, **g)
+    m.caja(-5.2, 20, -4.6, -3, 24, -3.2, CUERPO, **g)
+    for y in (20.6, 22.4):
+        m.caja(-6, y, -4.4, -5.2, y + 0.9, -3.6, ORO, **g)
     return m
 
 

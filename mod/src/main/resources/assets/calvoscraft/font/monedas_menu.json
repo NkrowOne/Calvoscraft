@@ -25,7 +25,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_inicio_00.png",
+   "file": "calvoscraft:font/monedas_obra_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -34,7 +34,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_inicio_01.png",
+   "file": "calvoscraft:font/monedas_obra_01.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -43,7 +43,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_inicio_02.png",
+   "file": "calvoscraft:font/monedas_obra_02.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -52,8 +52,8 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_inicio_10.png",
-   "height": 28,
+   "file": "calvoscraft:font/monedas_obra_10.png",
+   "height": 29,
    "ascent": -85,
    "chars": [
     "\ue603"
@@ -61,8 +61,8 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_inicio_11.png",
-   "height": 28,
+   "file": "calvoscraft:font/monedas_obra_11.png",
+   "height": 29,
    "ascent": -85,
    "chars": [
     "\ue604"
@@ -70,8 +70,8 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_inicio_12.png",
-   "height": 28,
+   "file": "calvoscraft:font/monedas_obra_12.png",
+   "height": 29,
    "ascent": -85,
    "chars": [
     "\ue605"
@@ -79,155 +79,632 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_volver_00.png",
-   "height": 19,
-   "ascent": -94,
+   "file": "calvoscraft:font/monedas_siguiente_00.png",
+   "height": 38,
+   "ascent": -143,
    "chars": [
     "\ue606"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_00.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/monedas_siguiente_01.png",
+   "height": 38,
+   "ascent": -143,
    "chars": [
     "\ue607"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_01.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/monedas_siguiente_02.png",
+   "height": 38,
+   "ascent": -143,
    "chars": [
     "\ue608"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_02.png",
+   "file": "calvoscraft:font/monedas_fase0_8_00.png",
    "height": 64,
-   "ascent": -21,
+   "ascent": -24,
    "chars": [
     "\ue609"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_10.png",
-   "height": 8,
-   "ascent": -85,
+   "file": "calvoscraft:font/monedas_fase0_8_01.png",
+   "height": 64,
+   "ascent": -24,
    "chars": [
     "\ue60a"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_11.png",
-   "height": 8,
-   "ascent": -85,
+   "file": "calvoscraft:font/monedas_fase0_8_10.png",
+   "height": 21,
+   "ascent": -88,
    "chars": [
     "\ue60b"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_obra_12.png",
-   "height": 8,
-   "ascent": -85,
+   "file": "calvoscraft:font/monedas_fase0_8_11.png",
+   "height": 21,
+   "ascent": -88,
    "chars": [
     "\ue60c"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_fase.png",
-   "height": 49,
+   "file": "calvoscraft:font/monedas_fase1_8_00.png",
+   "height": 64,
    "ascent": -24,
    "chars": [
-    "\ue60d\ue60e\ue60f"
+    "\ue60d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_fase_calva.png",
-   "height": 49,
+   "file": "calvoscraft:font/monedas_fase1_8_01.png",
+   "height": 64,
    "ascent": -24,
    "chars": [
-    "\ue610\ue611\ue612"
+    "\ue60e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_fase_kraken.png",
-   "height": 49,
-   "ascent": -24,
+   "file": "calvoscraft:font/monedas_fase1_8_10.png",
+   "height": 21,
+   "ascent": -88,
    "chars": [
-    "\ue613\ue614\ue615"
+    "\ue60f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_fase_dragon.png",
-   "height": 49,
-   "ascent": -24,
+   "file": "calvoscraft:font/monedas_fase1_8_11.png",
+   "height": 21,
+   "ascent": -88,
    "chars": [
-    "\ue616\ue617\ue618"
+    "\ue610"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_fase_golem.png",
-   "height": 49,
+   "file": "calvoscraft:font/monedas_fase2_8_00.png",
+   "height": 64,
    "ascent": -24,
    "chars": [
-    "\ue619\ue61a\ue61b"
+    "\ue611"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase2_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue612"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase2_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue613"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase2_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue614"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva0_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue615"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva0_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue616"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva0_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue617"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva0_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue618"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva1_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue619"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva1_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue61a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva1_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue61b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva1_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue61c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva2_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue61d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva2_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue61e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva2_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue61f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_calva2_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue620"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken0_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue621"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken0_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue622"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken0_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue623"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken0_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue624"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken1_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue625"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken1_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue626"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken1_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue627"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken1_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue628"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken2_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue629"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken2_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue62a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken2_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue62b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_kraken2_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue62c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon0_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue62d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon0_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue62e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon0_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue62f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon0_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue630"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon1_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue631"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon1_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue632"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon1_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue633"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon1_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue634"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon2_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue635"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon2_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue636"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon2_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue637"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_dragon2_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue638"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem0_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue639"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem0_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue63a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem0_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue63b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem0_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue63c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem1_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue63d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem1_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue63e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem1_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue63f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem1_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue640"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem2_8_00.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue641"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem2_8_01.png",
+   "height": 64,
+   "ascent": -24,
+   "chars": [
+    "\ue642"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem2_8_10.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue643"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_fase_golem2_8_11.png",
+   "height": 21,
+   "ascent": -88,
+   "chars": [
+    "\ue644"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/monedas_flecha.png",
    "height": 10,
-   "ascent": -43,
+   "ascent": -62,
    "chars": [
-    "\ue61c\ue61d"
+    "\ue645\ue646"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/monedas_progreso0.png",
-   "height": 6,
-   "ascent": -42,
+   "height": 7,
+   "ascent": -53,
    "chars": [
-    "\ue61e\ue61f\ue620\ue621\ue622\ue623\ue624\ue625\ue626\ue627\ue628\ue629\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f\ue630\ue631\ue632"
+    "\ue647\ue648\ue649\ue64a\ue64b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/monedas_progreso1.png",
-   "height": 6,
-   "ascent": -42,
+   "height": 7,
+   "ascent": -53,
    "chars": [
-    "\ue633\ue634\ue635\ue636\ue637\ue638\ue639\ue63a\ue63b\ue63c\ue63d\ue63e\ue63f\ue640\ue641\ue642\ue643\ue644\ue645\ue646\ue647"
+    "\ue65c\ue65d\ue65e\ue65f\ue660\ue661\ue662\ue663\ue664\ue665\ue666\ue667\ue668\ue669\ue66a\ue66b\ue66c\ue66d\ue66e\ue66f\ue670"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/monedas_progreso2.png",
-   "height": 6,
-   "ascent": -42,
+   "file": "calvoscraft:font/monedas_tramo0.png",
+   "height": 7,
+   "ascent": -167,
    "chars": [
-    "\ue648\ue649\ue64a\ue64b\ue64c\ue64d\ue64e\ue64f\ue650\ue651\ue652\ue653\ue654\ue655\ue656\ue657\ue658\ue659\ue65a\ue65b\ue65c"
+    "\ue671\ue672\ue673\ue674\ue675\ue676\ue677\ue678\ue679\ue67a\ue67b\ue67c\ue67d\ue67e\ue67f\ue680\ue681\ue682\ue683\ue684"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_tramo1.png",
+   "height": 7,
+   "ascent": -167,
+   "chars": [
+    "\ue685\ue686\ue687\ue688\ue689\ue68a\ue68b\ue68c\ue68d\ue68e\ue68f\ue690\ue691\ue692\ue693\ue694\ue695\ue696\ue697\ue698"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/monedas_tramo2.png",
+   "height": 7,
+   "ascent": -167,
+   "chars": [
+    "\ue699\ue69a\ue69b\ue69c\ue69d\ue69e\ue69f\ue6a0\ue6a1\ue6a2\ue6a3\ue6a4\ue6a5\ue6a6\ue6a7\ue6a8\ue6a9\ue6aa\ue6ab\ue6ac"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/monedas_aporte.png",
    "height": 16,
-   "ascent": -77,
+   "ascent": -127,
    "chars": [
-    "\ue65d\ue65e"
+    "\ue6ad\ue6ae"
    ]
   }
  ]

@@ -144,14 +144,14 @@ public final class Vinculos {
 		}
 		String resto = cobra ? null : Parcelas.cuenta(id).premioDiscord ? null
 			: Parcelas.premiosDiscord().contains(e.id) ? "Esta cuenta de Discord ya recibió la recompensa con otro jugador."
-			: "Tu cuenta de Discord es muy reciente: recibirás las " + PREMIO + " monedas el " + DIA.format(Instant.ofEpochMilli(cumple(e)).atZone(MADRID)) + ".";
+			: "Tu cuenta de Discord es muy reciente: recibirás &e¤" + PREMIO + " &fel " + DIA.format(Instant.ofEpochMilli(cumple(e)).atZone(MADRID)) + ".";
 		if (!espera || Combate.enCombate(j) || !Sesion.iniciada(j)) {
-			j.sendSystemMessage(Texto.aviso("&aTu cuenta de Discord, &b" + e.nombre + "&a, ya está vinculada" + (cobra ? ". &fHas recibido &e" + PREMIO + " monedas" : resto != null ? ". &f" + resto : "")));
+			j.sendSystemMessage(Texto.aviso("&aTu cuenta de Discord, &b" + e.nombre + "&a, ya está vinculada" + (cobra ? ". &fHas recibido &e¤" + PREMIO : resto != null ? ". &f" + resto : "")));
 			return;
 		}
 		List<DialogBody> cuerpo = new ArrayList<>();
-		cuerpo.add(cobra ? cifras(new Cifra("Has recibido", PREMIO + " monedas").con("tesoro"), new Cifra("Discord", e.nombre)) : cifras(new Cifra("Discord", e.nombre)));
-		cuerpo.add(texto((resto != null ? "&e" + resto + "\n\n" : "") + "&fIvy te avisará por mensaje privado de lo que elijas."));
+		cuerpo.add(cobra ? cifras(new Cifra("Has recibido", "¤" + PREMIO).con("tesoro"), new Cifra("Discord", e.nombre)) : cifras(new Cifra("Discord", e.nombre)));
+		cuerpo.add(texto((resto != null ? "&f" + resto + "\n\n" : "") + "&fIvy te avisará por mensaje privado de lo que elijas."));
 		Ventanas.abrir(
 			j, "&lCuenta vinculada", true, DialogAction.CLOSE, cuerpo, List.of(),
 			List.of(principal(boton("bell", "&a&lElegir avisos", null, 220, orden("/discord")))), boton("Cerrar", null, 100, null), 1
@@ -174,7 +174,7 @@ public final class Vinculos {
 			Mercado.asentar(j);
 			j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		} else {
-			Parcelas.cambiar(id, c -> c.avisos.add("&fHas recibido &e" + PREMIO + " monedas &fpor vincular tu cuenta de Discord"));
+			Parcelas.cambiar(id, c -> c.avisos.add("&fHas recibido &e¤" + PREMIO + " &fpor vincular tu cuenta de Discord"));
 		}
 		return true;
 	}
@@ -197,7 +197,7 @@ public final class Vinculos {
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			Enlace e = de(j.getUUID());
 			if (e != null && Sesion.iniciada(j) && premiar(j.getUUID(), e)) {
-				j.sendSystemMessage(Texto.aviso("&fHas recibido &e" + PREMIO + " monedas &fpor vincular tu cuenta de Discord"));
+				j.sendSystemMessage(Texto.aviso("&fHas recibido &e¤" + PREMIO + " &fpor vincular tu cuenta de Discord"));
 			}
 		}
 	}
@@ -229,7 +229,7 @@ public final class Vinculos {
 		boolean cobra = premioPendiente(j.getUUID());
 		List<DialogBody> cuerpo = new ArrayList<>();
 		if (cobra) {
-			cuerpo.add(cifras(new Cifra("Recompensa", PREMIO + " monedas").con("tesoro"), new Cifra("Rol en Discord", "Minecrafter")));
+			cuerpo.add(cifras(new Cifra("Recompensa", "¤" + PREMIO).con("tesoro"), new Cifra("Rol en Discord", "Minecrafter")));
 		}
 		List<ActionButton> botones = new ArrayList<>();
 		if (Central.conectada()) {

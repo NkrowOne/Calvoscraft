@@ -97,8 +97,9 @@ public final class ObjetoBase extends Item implements PolymerItem {
 
 	// --- De quién es --------------------------------------------------------------------------------------
 
+	/** También el instrumento que se prueba en la tienda: tampoco sale del inventario. */
 	public static boolean es(ItemStack i) {
-		return i.getItem() instanceof ObjetoBase;
+		return i.getItem() instanceof ObjetoBase || Prueba.es(i);
 	}
 
 	private static int sinColocar(ServerPlayer j, PiezaBase.Cual cual) {
@@ -234,6 +235,10 @@ public final class ObjetoBase extends Item implements PolymerItem {
 			return false;
 		}
 		Slot s = hueco >= 0 && hueco < menu.slots.size() ? menu.getSlot(hueco) : null;
+		if (s != null && Prueba.es(s.getItem()) || Prueba.es(menu.getCarried()) || tipo == ContainerInput.SWAP && boton >= 0 && boton < j.getInventory().getContainerSize() && Prueba.es(j.getInventory().getItem(boton))) {
+			avisar(j); // El de prueba no cambia ni de casilla.
+			return true;
+		}
 		boolean suyo = s != null && s.container == j.getInventory(), lleva = es(menu.getCarried()), hay = s != null && es(s.getItem());
 		boolean impide = switch (tipo) {
 			case PICKUP -> lleva && !suyo;
@@ -250,7 +255,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 	}
 
 	public static void avisar(ServerPlayer j) {
-		j.sendSystemMessage(Texto.de("&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
+		j.sendSystemMessage(Texto.de(Prueba.activa(j) ? "&fNo puedes mover este instrumento mientras lo pruebas" : "&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
 	}
 
 	/** Al morir no van a la tumba: vuelven al reaparecer. */
