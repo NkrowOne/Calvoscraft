@@ -128,7 +128,6 @@
     "ProjectileMixin",
     "RaidsMixin",
     "RandomStateMixin",
-    "RecetasTituloMixin",
     "RecogerMixin",
     "ItemEntityMochilaMixin",
     "ScoreboardMixin",

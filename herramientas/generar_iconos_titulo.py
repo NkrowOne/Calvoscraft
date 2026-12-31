@@ -914,6 +914,20 @@ def paquetes():
 
 
 @icono
+def recetas():
+    """Una mesa de trabajo con la cuadrícula arriba y un martillo apoyado."""
+    m = Mini(24, 28, 30)
+    lado = ["mmmmmmmmmmmm", "mMMMMMMMMMMm", "mMhhMMMMnMMm", "mMhhhMMnMnMm", "mMMbMMMMnMMm", "mMMbMMMMbMMm", "mMMbMMMMbMMm", "mMMMMMMMMMMm", "bbbbbbbbbbbb"]
+    m.caja(-7, 0, -7, 7, 10, 7, MADERA, lado, lado)
+    m.caja(-7.6, 10, -7.6, 7.6, 12, 7.6, (176, 120, 72), arriba=["bbbbbbbbbbb", "bccccccccmb", "bcMMcMMcMMb"[:11], "bcMMcMMcMMb", "bccccccccmb", "bcMMcMMcMMb", "bcMMcMMcMMb", "bccccccccmb", "bcMMcMMcMMb", "bcMMcMMcMMb", "bbbbbbbbbbb"])
+    m.caja(-5.4, 12, -5.4, -2, 15.2, -2, (120, 206, 250), liso=True)
+    m.caja(1.6, 12, 0.4, 4.8, 15, 3.6, ORO)
+    m.caja(4.6, 12.2, -6.6, 6, 13.6, 1.6, MADERA2, gira=(0, 24, 0))
+    m.caja(2.6, 12, -7.4, 8, 14.6, -4.8, HIERRO, gira=(0, 24, 0))
+    return m
+
+
+@icono
 def juego_calva():
     """La cabeza del fraile, con su cerco de pelo y una pompa de champú."""
     m = Mini(20, 26, 22)

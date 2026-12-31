@@ -122,7 +122,7 @@
      "Tus monedas se ven en oro, junto a una moneda con la corona.",
      {"texto": "Los eventos, los juegos y otras opciones llevan una imagen de fondo.", "solo": "java"},
      "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
-     "Las recetas de &e/recetas &ftienen el mismo diseño que el resto de los menús.",
+     "&e/recetas &ftiene un menú nuevo: busca un objeto y consulta qué materiales tienes y cuáles te faltan.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
     ]},
     {"icono": "spyglass", "titulo": "Gráficos", "solo": "java", "cambios": [
