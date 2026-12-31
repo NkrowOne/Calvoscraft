@@ -314,9 +314,9 @@ public final class Suerte {
 			}
 			return;
 		}
-		Vec3 arriba = m.frente(2.45, 1), p = m.frente(1.7, 1.1);
+		Vec3 arriba = m.frente(2.45, 1.35), p = m.frente(1.7, 1.1);
 		boolean grande = t.bote || t.monedas >= 15 * t.apuesta;
-		cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l+" + Texto.numero(t.monedas), grande ? 1.6F : 1.2F, arriba);
+		cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l+" + Texto.numero(t.monedas), grande ? 1.1F : 0.95F, arriba);
 		if (j != null) {
 			ensenar(j, t.monedas == t.apuesta ? "&fRecuperas tus &e" + t.apuesta + " monedas" : "&aHas ganado &e" + Texto.numero(t.monedas) + " monedas");
 		}
