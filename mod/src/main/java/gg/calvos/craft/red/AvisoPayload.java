@@ -20,6 +20,9 @@ public record AvisoPayload(String id, String figura, String apartado, String tit
 	public static final Type<AvisoPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "aviso"));
 	public static final StreamCodec<FriendlyByteBuf, AvisoPayload> STREAM_CODEC = StreamCodec.of(AvisoPayload::escribir, AvisoPayload::leer);
 
+	/** Con lo que empieza el que solo dice lo que paga un logro de Minecraft; detrás va cuál. La tarjeta la pone el cliente al recibir el logro. */
+	public static final String LOGRO = "logro:";
+
 	private static void escribir(FriendlyByteBuf b, AvisoPayload a) {
 		b.writeUtf(a.id);
 		b.writeUtf(a.figura);

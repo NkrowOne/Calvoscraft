@@ -42,7 +42,7 @@ public final class Descubre {
 	private static final int CADA = 10;
 	/** Los avisos de los lugares, y los tics que está cada uno a la vista. */
 	private static final String SERIE = "lugar:";
-	private static final int A_LA_VISTA = 8 * 20;
+	private static final int A_LA_VISTA = 5 * 20;
 	private static final double DESNIVEL = 14;
 
 	/**
@@ -184,7 +184,7 @@ public final class Descubre {
 		String cuantos = "Lugar descubierto · " + (todos - quedan) + " de " + todos;
 		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+" + PAGA + " monedas", l.dice, A_LA_VISTA))) {
 			if (quedan == 0) {
-				Peticiones.avisar(j, new AvisoPayload(SERIE + "todos", "calvomatica", TITULO, "Ciudad completa", "Tirada gratis", "Ya conoces todos los lugares. Úsala en la Calvomática.", A_LA_VISTA + 60));
+				Peticiones.avisar(j, new AvisoPayload(SERIE + "todos", "calvomatica", TITULO, "Ciudad completa", "Tirada gratis", "Ya conoces todos los lugares. Úsala en la Calvomática.", A_LA_VISTA));
 			}
 		} else {
 			Item dibujo = BuiltInRegistries.ITEM.getOptional(Identifier.parse(l.icono)).filter(i -> !l.icono.contains(":")).orElse(Items.COMPASS);

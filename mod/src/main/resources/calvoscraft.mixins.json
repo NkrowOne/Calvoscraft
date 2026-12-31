@@ -41,6 +41,8 @@
     "SugerenciasMixin",
     "ErroresDelChatMixin",
     "ToastManagerAccessor",
+    "ToastManagerMixin",
+    "AdvancementToastAccessor",
     "BufferBuilderAccessor",
     "EntityRenderDispatcherMixin",
     "ItemFeatureRendererMixin"

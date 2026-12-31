@@ -7,7 +7,7 @@
     {"icono": "compass", "titulo": "Avisos", "cambios": [
      "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
      "Si coinciden varias peticiones, se apilan y cada una muestra su tecla: F6, F9 o F10. Puedes cambiarlas en Opciones > Controles.",
-     "Las peticiones se colocan debajo de los logros de Minecraft y ya no los tapan."
+     "Los logros de Minecraft aparecen en una tarjeta más pequeña, con las monedas que ganas."
     ]},
     {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
      "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
