@@ -61,7 +61,9 @@ abstract class Botonera extends ChestMenu {
 	protected final boolean tactil;
 	/** Lo que hay donde estaría el inventario, o null si se enseña. */
 	private SimpleContainer abajo;
-	private boolean montado;
+	/** Las casillas del inventario, y si alguna vez se han tapado con otras del panel. */
+	private List<Slot> suyas;
+	private boolean tapado;
 	/** Cuándo contestó por última vez, y lo que puede tardar en llegarle, en ticks. */
 	private int contestado = -1000;
 	private static final int DE_CAMINO = 20;
@@ -82,17 +84,29 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	/** Si enseña debajo el inventario del jugador. Solo hace falta donde se eligen o se mueven sus objetos. */
+	/** Si enseña debajo el inventario del jugador. Solo hace falta donde se eligen o se mueven sus objetos. Puede cambiar de una pestaña a otra. */
 	protected boolean inventario() {
 		return false;
 	}
 
 	/** Cambia las casillas del inventario por otras del panel. Al jugador se le envían como suyas, así que vale también sin el modpack; al cerrar recupera las de verdad. */
 	private void montar() {
-		this.montado = true;
+		if (this.suyas == null) {
+			this.suyas = List.copyOf(this.slots.subList(HUECOS, this.slots.size()));
+		}
 		if (this.inventario()) {
+			if (this.abajo != null) {
+				this.abajo = null;
+				for (int n = 0; n < this.suyas.size(); n++) {
+					this.slots.set(HUECOS + n, this.suyas.get(n));
+				}
+			}
 			return;
 		}
+		if (this.abajo != null) {
+			return;
+		}
+		this.tapado = true;
 		this.abajo = new SimpleContainer(this.slots.size() - HUECOS);
 		for (int n = HUECOS; n < this.slots.size(); n++) {
 			Slot antes = this.slots.get(n), nuevo = new Slot(this.abajo, n - HUECOS, antes.x, antes.y);
@@ -186,9 +200,7 @@ abstract class Botonera extends ChestMenu {
 	protected abstract void decir(String frase);
 
 	protected final void colocar() {
-		if (!this.montado) {
-			this.montar();
-		}
+		this.montar();
 		this.dibujado = PaqueteRecursos.tiene(this.jugador);
 		this.acciones.clear();
 		this.getContainer().clearContent();
@@ -408,7 +420,7 @@ abstract class Botonera extends ChestMenu {
 			// La respuesta puede llegarle con el menú ya cerrado y volver a abrirlo sin que nadie lo atienda.
 			this.jugador.connection.send(new ClientboundContainerClosePacket(this.containerId));
 		}
-		if (this.abajo != null) {
+		if (this.tapado) {
 			this.jugador.inventoryMenu.sendAllDataToRemote();
 		}
 	}

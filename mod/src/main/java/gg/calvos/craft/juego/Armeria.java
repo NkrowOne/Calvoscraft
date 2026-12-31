@@ -341,8 +341,7 @@ public final class Armeria {
 		}
 
 		private String llamado(ItemStack i) {
-			String n = Formularios.sinColor(Formularios.texto(this.jugador, i.getHoverName()));
-			return n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1);
+			return Toldo.nombre(this.jugador, i);
 		}
 
 		private void apuntar(Articulo a, int precio, String seccion) {
