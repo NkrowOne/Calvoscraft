@@ -5,8 +5,11 @@
 """
 import json
 
+import numpy as np
+from PIL import Image
+
 from generar_menu_calvomatica import escritura
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, CLARO, ESPACIOS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SUAVE, VERDE, Lienzo, piezas, tono, velo
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SUAVE, VERDE, Lienzo, piezas, tono, velo
 
 #: La cuadrícula, dentro del cofre: x de cada columna, y de cada fila.
 X, Y, SALE = (8, 26, 44), (36, 54, 72), 80
@@ -28,10 +31,33 @@ def hueco(l, x, y):
 def lista():
     l = Lienzo(4, 32, 168, 76)
     ficha(l, 5, 33.4, 166, 73.6)
-    for f in range(4):
-        for c in range(9):
-            hueco(l, 8 + 18 * c, 36 + 18 * f)
     return velo(l.lista())
+
+
+def ficha_objeto():
+    """La tarjeta de un objeto en la lista: su hueco y, al lado, sitio para el nombre."""
+    l = Lienzo(0, 0, 54, 18)
+    l.caja(0.6, 0.6, 52.8, 16.8, 3.4, CARTA2)
+    l.caja(0.6, 0.6, 17.6, 16.8, 3.4, (13, 20, 38))
+    return velo(l.lista())
+
+
+def foto(nombre):
+    """La de su estancia, al final de la cabecera y fundida con ella."""
+    x0, y0, w, h = 106, -2, 73, 34
+    im = Image.open(RES / f"textures/gui/foto/{nombre}.png").convert("RGB")
+    alto = im.height
+    ancho = round(alto * w / h)
+    im = im.crop(((im.width - ancho) // 2, 0, (im.width + ancho) // 2, alto)).resize((w * E, h * E), Image.Resampling.LANCZOS)
+    l = Lienzo(x0, y0, w, h)
+    # Recortada por la esquina redonda de la cabecera; por la izquierda y por abajo se apaga.
+    l.caja(x0 - 20, -1, 177 - x0 + 20, 32.6, 6.4, BLANCO)
+    l.caja(x0, 20, 177 - x0, 11.6, 0, BLANCO)
+    a = np.asarray(l.lista().getchannel("A")).astype(float)
+    x = np.clip(np.linspace(0, 1, w * E) * 1.9 - 0.25, 0, 1)
+    a = a * (x * x * (3 - 2 * x))[None, :] * 0.92
+    im.putalpha(Image.fromarray(a.round().astype("uint8")))
+    return im.quantize(128, Image.Quantize.FASTOCTREE).convert("RGBA")
 
 
 def receta():
@@ -109,13 +135,15 @@ def main():
     trozos = {
         "lista": pieza(lista(), 4, 32, "lista"), "receta": pieza(receta(), 4, 32, "receta"), "buscar": pieza(buscar(), 117, 107, "buscar"),
         "flechas_lista": pieza(*flechas(62.4, 99.6, 108.3, 7), "flechas_lista"), "flechas_receta": pieza(*flechas(114.6, 146.6, 91, 7), "flechas_receta"),
+        "fichas": [pieza(ficha_objeto(), 7 + 54 * c, 35 + 18 * f, "ficha") for f in range(4) for c in range(3)],
+        "fotos": {n: pieza(foto(n), 106, -2, f"foto_{n}") for n in (f"mueble_{m}" for m in ("salon", "dormitorio", "cocina", "bano", "jardin", "asientos", "almacenaje", "iluminacion", "estatuas", "adornos"))},
         "casillas": [pieza(casilla(), x - 1, y - 1, "casilla") for y in Y for x in X],
         "salen": [pieza(sale(), SALE - 3, y - 1, "sale") for y in Y],
         "si": [pieza(marca(True), 106, round(y - 5.4), "si") for y in RENGLONES], "no": [pieza(marca(False), 106, round(y - 5.4), "no") for y in RENGLONES],
     }
     (RES / "font/recetas.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
-    for t in (("nombre", 13, 13), ("nombre_chico", 9, 12), ("hoja_lista", 6.4, 117.4), ("hoja_receta", 5.8, 100), ("donde", 6.4, 100.2), *((f"renglon{n}", 5.8, y) for n, y in enumerate(RENGLONES))):
+    for t in (("nombre", 13, 13), ("nombre_chico", 9, 12), ("hoja_lista", 6.4, 117.4), ("hoja_receta", 5.8, 100), ("donde", 6.4, 100.2), *((f"ficha{f}_{n}", 5.4, 35 + 18 * f + y) for f in range(4) for n, y in enumerate((7.9, 10.9, 14.3))), *((f"fichita{f}_{n}", 4.7, 35 + 18 * f + y) for f in range(4) for n, y in enumerate((8, 10.6, 13.6))), *((f"renglon{n}", 5.8, y) for n, y in enumerate(RENGLONES))):
         medidas |= dict([escritura("recetas_" + t[0], *t[1:])])
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_recetas.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 

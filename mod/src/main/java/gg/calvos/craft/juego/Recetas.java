@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -116,7 +116,7 @@ final class Recetas {
 		List<Objeto> l = new ArrayList<>();
 		if (PolydexPageUtils.isReady()) {
 			for (PolydexEntry e : PolydexPageUtils.getAllEntries(true)) {
-				if (e.getVisiblePagesSize(j) > 0) {
+				if (e.getVisiblePagesSize(j) > 0 && !BuiltInRegistries.ITEM.getKey(e.stack().toItemStack(j).getItem()).getNamespace().equals("universal_graves")) {
 					l.add(objeto(j, e));
 				}
 			}
@@ -136,9 +136,18 @@ final class Recetas {
 			.sorted(Comparator.comparing((Objeto o) -> !o.llano.equals(busca)).thenComparing(o -> !o.llano.startsWith(busca)).thenComparing(o -> o.llano.length())).toList();
 	}
 
+	/** Lo que no se come del mod de cocina. */
+	private static final Pattern DE_CASA = Pattern.compile("cabinet|sign|stove|cooking_pot|skillet|cutting_board|basket|tatami|rug|safety_net|straw_bed|rope");
+
 	static Tema tema(ItemStack i) {
 		Identifier id = BuiltInRegistries.ITEM.getKey(i.getItem());
 		String mod = id.getNamespace(), n = id.getPath();
+		if (mod.equals("farmersdelight") && n.endsWith("knife")) {
+			return Tema.EQUIPO;
+		}
+		if (mod.equals("farmersdelight") && DE_CASA.matcher(n).find() || n.endsWith("_cushion")) {
+			return Tema.MUEBLES;
+		}
 		if (i.has(DataComponents.FOOD) || i.has(DataComponents.POTION_CONTENTS) || mod.contains("brewery") || mod.contains("farmersdelight") || n.equals("cake")) {
 			return Tema.COMIDA;
 		}
@@ -281,9 +290,6 @@ final class Recetas {
 		}
 	}
 
-	/** Dónde van las cosas en la cuadrícula de tres por tres si el sitio no importa, según cuántas sean. */
-	private static final int[][] SITIOS = {{}, {4}, {3, 5}, {3, 4, 5}, {0, 2, 6, 8}, {0, 2, 4, 6, 8}, {0, 1, 2, 3, 4, 5}, {0, 1, 2, 3, 4, 5, 7}, {0, 1, 2, 3, 5, 6, 7, 8}, {0, 1, 2, 3, 4, 5, 6, 7, 8}};
-
 	/** Las de ese objeto, sin repetir: algunos mods ponen la misma en una página por cada objeto de su grupo. */
 	static List<Receta> leer(ServerPlayer j, PolydexEntry e) {
 		Map<String, Receta> l = new LinkedHashMap<>();
@@ -318,7 +324,7 @@ final class Recetas {
 		List<Casilla> casillas = new ArrayList<>();
 		for (int i = 0; i < con.size(); i++) {
 			Hoja.Trozo t = con.get(i);
-			int sitio = mesa ? Math.min(2, t.y - y0) * 3 + Math.min(2, t.x - x0) : SITIOS[con.size()][i];
+			int sitio = mesa ? Math.min(2, t.y - y0) * 3 + Math.min(2, t.x - x0) : con.size() == 1 ? 4 : i; // Fuera de la mesa de trabajo, el sitio no importa.
 			// Si valen varias cosas, se enseña la que más tenga encima.
 			ItemStack ver = t.valen.stream().max(Comparator.comparingInt(v -> cuantos(j, List.of(v)))).orElseThrow();
 			casillas.add(new Casilla(sitio % 3, sitio / 3, ver, t.valen));
@@ -384,8 +390,6 @@ final class Recetas {
 	}
 
 	private static void portada(ServerPlayer j, String frase) {
-		Map<Tema, Integer> cuantos = new EnumMap<>(Tema.class);
-		objetos(j).forEach(o -> cuantos.merge(tema(o.icono), 1, Integer::sum));
 		List<ActionButton> l = new ArrayList<>();
 		l.add(Ventanas.principal(Ventanas.boton("spyglass", "&lBuscar", null, 320, Ventanas.plantilla("recetas $(objeto)"))));
 		l.add(Ventanas.boton("crafting_table", "&fPuedo fabricar ahora", "&7Con los materiales que llevas encima", 320, Ventanas.orden("/recetas tema ahora")));
@@ -393,6 +397,12 @@ final class Recetas {
 			l.add(Ventanas.boton(t.icono + ";fondo=" + t.foto, "&f" + t.nombre, "&7" + t.ayuda, 155, Ventanas.orden("/recetas tema " + t.name().toLowerCase(Locale.ROOT))));
 		}
 		Ventanas.abrir(j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto(frase)), List.of(Ventanas.campo("objeto", "Nombre del objeto", 40)), l, Ventanas.boton("Cerrar", null, 100, null), 2);
+	}
+
+	/** Los apartados de un tema, cada uno con su foto. */
+	private static void apartados(ServerPlayer j, Tema t) {
+		List<ActionButton> l = CatalogoRecetas.de(t).stream().map(a -> Ventanas.boton(a.icono + (t == Tema.MUEBLES ? ";fondo=" + a.foto() : ""), "&f" + a.nombre, "&7" + a.ayuda, 155, Ventanas.orden("/recetas tema " + a.name().toLowerCase(Locale.ROOT)))).toList();
+		Ventanas.abrir(j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&f" + t.nombre + ". Elige un apartado.")), List.of(), l, Ventanas.boton("Volver", null, 100, Ventanas.orden("/recetas")), 2);
 	}
 
 	static void escrito(ServerPlayer j, String que) {
@@ -428,7 +438,18 @@ final class Recetas {
 			}
 			return;
 		}
-		Arrays.stream(Tema.values()).filter(t -> t.name().equalsIgnoreCase(cual)).findFirst()
-			.ifPresentOrElse(t -> MenuRecetas.lista(j, t.nombre, objetos(j).stream().filter(o -> tema(o.icono) == t).toList()), () -> abrir(j));
+		CatalogoRecetas.Apartado a = Arrays.stream(CatalogoRecetas.Apartado.values()).filter(x -> x.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
+		if (a != null) {
+			MenuRecetas.lista(j, a.nombre, CatalogoRecetas.suyos(a, objetos(j)), a.foto(), x -> apartados(x, a.tema));
+			return;
+		}
+		Tema t = Arrays.stream(Tema.values()).filter(x -> x.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
+		if (t == null) {
+			abrir(j);
+		} else if (CatalogoRecetas.de(t).isEmpty()) {
+			MenuRecetas.lista(j, t.nombre, objetos(j).stream().filter(o -> tema(o.icono) == t).toList(), null, Recetas::abrir);
+		} else {
+			apartados(j, t);
+		}
 	}
 }
