@@ -32,7 +32,7 @@ enum Tinte {
 		Map.entry("baul", MORADO), Map.entry("coleccion", MORADO), Map.entry("titulos", MORADO), Map.entry("gorros", MORADO), Map.entry("auras", MORADO), Map.entry("estatuas", MORADO),
 		Map.entry("amigos", ROSA), Map.entry("gestos", ROSA), Map.entry("ivy", ROSA), Map.entry("vecinos", ROSA), Map.entry("armeria", ROJO), Map.entry("busca", ROJO),
 		Map.entry("clasificacion", BRONCE), Map.entry("concurso", BRONCE), Map.entry("registro", BRONCE), Map.entry("progresos", BRONCE), Map.entry("monedas", ORO), Map.entry("regalo", ORO), Map.entry("calvomatica", ORO),
-		Map.entry("paquetes", CARTON), Map.entry("ajustes", ACERO), Map.entry("skin", ACERO), Map.entry("candado", ACERO), Map.entry("cuentas", ACERO), Map.entry("servidor", ACERO), Map.entry("mazo", ACERO), Map.entry("escudo", ACERO), Map.entry("actualizar", ACERO)
+		Map.entry("paquetes", CARTON), Map.entry("ajustes", ACERO), Map.entry("recetas", ACERO), Map.entry("skin", ACERO), Map.entry("candado", ACERO), Map.entry("cuentas", ACERO), Map.entry("servidor", ACERO), Map.entry("mazo", ACERO), Map.entry("escudo", ACERO), Map.entry("actualizar", ACERO)
 	);
 
 	final String escena;

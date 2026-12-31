@@ -1,0 +1,378 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_lista_00.png",
+   "height": 64,
+   "ascent": -19,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_lista_01.png",
+   "height": 64,
+   "ascent": -19,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_lista_02.png",
+   "height": 64,
+   "ascent": -19,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_lista_10.png",
+   "height": 12,
+   "ascent": -83,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_lista_11.png",
+   "height": 12,
+   "ascent": -83,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_lista_12.png",
+   "height": 12,
+   "ascent": -83,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_receta_00.png",
+   "height": 64,
+   "ascent": -19,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_receta_01.png",
+   "height": 64,
+   "ascent": -19,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_receta_02.png",
+   "height": 64,
+   "ascent": -19,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_receta_10.png",
+   "height": 12,
+   "ascent": -83,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_receta_11.png",
+   "height": 12,
+   "ascent": -83,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_receta_12.png",
+   "height": 12,
+   "ascent": -83,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_buscar_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_flechas_lista_00.png",
+   "height": 17,
+   "ascent": -94,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_flechas_receta_00.png",
+   "height": 17,
+   "ascent": -77,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_casilla_00.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_sale_00.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_sale_00.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_sale_00.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_si_00.png",
+   "height": 7,
+   "ascent": -34,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_si_00.png",
+   "height": 7,
+   "ascent": -41,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_si_00.png",
+   "height": 7,
+   "ascent": -48,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_si_00.png",
+   "height": 7,
+   "ascent": -56,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_si_00.png",
+   "height": 7,
+   "ascent": -63,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_si_00.png",
+   "height": 7,
+   "ascent": -70,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_no_00.png",
+   "height": 7,
+   "ascent": -34,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_no_00.png",
+   "height": 7,
+   "ascent": -41,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_no_00.png",
+   "height": 7,
+   "ascent": -48,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_no_00.png",
+   "height": 7,
+   "ascent": -56,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_no_00.png",
+   "height": 7,
+   "ascent": -63,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/recetas_no_00.png",
+   "height": 7,
+   "ascent": -70,
+   "chars": [
+    "\ue326"
+   ]
+  }
+ ]
+}

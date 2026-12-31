@@ -169,6 +169,9 @@ public final class Formularios {
 		if (s == null && emisor != null) {
 			s = emisor.traducir(quien, clave);
 		}
+		if (s == null) {
+			s = Recetas.deMinecraft(clave);
+		}
 		return s != null ? s : Language.getInstance().getOrDefault(clave, sino != null ? sino : clave);
 	}
 

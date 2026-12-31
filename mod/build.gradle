@@ -45,6 +45,8 @@ dependencies {
     compileOnly "maven.modrinth:filament:${project.filament_version}"
     compileOnly "maven.modrinth:fallingtree:${project.fallingtree_version}"
     compileOnly "maven.modrinth:polydex:${project.polydex_version}"
+    // La lleva dentro Polydex, para los letreros de sus páginas.
+    compileOnly "eu.pb4:sgui:2.2.1+26.3"
     // La lleva dentro Solstice, que escribe el chat.
     compileOnly "eu.pb4:placeholder-api:3.2.0+26.3"
     // El mismo archivo que lleva el servidor (mods/mods.lock.json), y dentro de él, lo que usa su interfaz.

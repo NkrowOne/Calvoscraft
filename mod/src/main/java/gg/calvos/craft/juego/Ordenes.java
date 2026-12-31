@@ -34,7 +34,7 @@ public final class Ordenes {
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.of(
 		"parcela", Set.of("ir", "ver", "quedarme", "amigo"), "monedas", Set.of("enviar"), "skin", Set.of("set", "clear", "reset", "refresh"),
-		"musica", Set.of("grabar", "subida"), "paquetes", Set.of("ver", "recuperar", "mision"), "polymer", Set.of("creative"), "account", Set.of("changePassword")
+		"musica", Set.of("grabar", "subida"), "paquetes", Set.of("ver", "recuperar", "mision"), "polymer", Set.of("creative"), "recetas", Set.of("tema"), "account", Set.of("changePassword")
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
