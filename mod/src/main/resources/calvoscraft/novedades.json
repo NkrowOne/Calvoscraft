@@ -56,8 +56,8 @@
      "titulo": "Instrumentos en Musicalvos",
      "cambios": [
       "Radio Calvos es ahora Musicalvos, la tienda de instrumentos del centro. Escribe &e/instrumentos&f y sigue la flecha hasta Lola Corchea.",
-      "El triángulo cuesta ahora 100 monedas; la pandereta, 200, y las maracas, 300.",
       "Hay ocho nuevos: guitarra eléctrica, violín, acordeón, teclado, saxofón, maracas, pandereta y triángulo.",
+      "Los más baratos son el triángulo, a 100 monedas; la pandereta, a 200, y las maracas, a 300.",
       "Pruébalos dentro de la tienda durante 15 segundos antes de comprarlos. Haz clic en uno de los estantes o habla con Lola.",
       "Los que ya tenías siguen siendo tuyos."
      ]
@@ -85,6 +85,13 @@
      "solo": "bedrock",
      "cambios": [
       "Ya se ven los rótulos de los comercios y los objetos de sus interiores."
+     ]
+    },
+    {
+     "icono": "firefly_bush",
+     "titulo": "Ambientes de parcela",
+     "cambios": [
+      "Ahora cuestan menos: desde &e¤800&f. Elige el de tu parcela con &e/parcela ambiente&f."
      ]
     },
     {
