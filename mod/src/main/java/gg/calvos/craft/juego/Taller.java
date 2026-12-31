@@ -154,7 +154,10 @@ public final class Taller {
 
 	/** Le entrega otra, si aun así le falta: un tridente que cae al vacío, por ejemplo. La anterior deja de valer. @return lo que se le contesta */
 	static String recuperar(ServerPlayer j, Armas.Arma a) {
-		if (!Armas.tiene(j.getUUID(), a) || Armas.laTiene(j, a)) {
+		if (!Armas.tiene(j.getUUID(), a)) {
+			return "Todavía no has conseguido esta arma.";
+		}
+		if (Armas.laTiene(j, a)) {
 			return "Está en tu inventario o en tu baúl.";
 		}
 		Armas.entregar(j, a);
