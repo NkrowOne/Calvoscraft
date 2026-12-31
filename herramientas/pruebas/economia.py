@@ -49,7 +49,7 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {
-    "aspectos_material": [500, 500, 800, 1200, 1200, 2000, 3000],  # una espada y un pico de cada material, de madera a netherita (cupones)
+    "aspectos_material": [1000, 1000, 2500, 2500, 6000, 8000, 12_000],  # una espada y un pico de cada material, de madera a netherita (cupones)
 }
 TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
@@ -181,7 +181,8 @@ METAS = [
     ("Pase VIP", "Lujo", PASE_VIP, {"7 h": 3, "21 h": 2}),
     ("Aspecto sencillo", "Lujo", min(ASPECTOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Aspecto más caro", "Lujo", max(ASPECTOS), {"3 h": 4, "7 h": 2}),
-    ("Aspecto por material más caro", "Lujo", max(POR_MATERIAL), {"7 h": 3, "21 h": 2}),
+    ("Aspecto por material más barato", "Lujo", min(POR_MATERIAL), {"3 h": 3, "7 h": 1}),
+    ("Aspecto por material más caro", "Lujo", max(POR_MATERIAL), {"21 h": 6}),  # para presumir, como los juguetes caros (Edgar, 31-12-2026)
     ("Arma especial sencilla", "Lujo", ARMAS[0], {"3 h": 5, "7 h": 2}),
     ("Arma especial media", "Lujo", ARMAS[1], {"7 h": 4, "21 h": 2}),
     ("Arma especial grande", "Lujo", ARMAS[2], {"7 h": 8, "21 h": 4}),
