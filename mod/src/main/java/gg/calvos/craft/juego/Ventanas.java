@@ -432,6 +432,7 @@ public final class Ventanas {
 			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
 			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
 			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via(JefeMazmorra.MOTIVO, String.valueOf(JefeMazmorra.PAGA), "Uno al día, en la última planta"),
 			via("Globo de carga", "100", "Vence a los guardias. Búscalo con /globo"),
 			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")

@@ -160,6 +160,10 @@ public final class Parcelas {
 		public long diaTesoro;
 		public Sitio tesoro;
 		public long tesoroHasta;
+		/** El día de su último rumor y el que está siguiendo, o null (ver Rumores). De cada mazmorra, el día en que cobró por vencer a su jefe (ver JefeMazmorra). */
+		public long diaRumor;
+		public Rumores.Rumor rumor;
+		public Map<String, Long> jefes = new TreeMap<>();
 		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;

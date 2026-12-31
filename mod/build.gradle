@@ -48,6 +48,7 @@ dependencies {
     compileOnly "maven.modrinth:filament:${project.filament_version}"
     compileOnly "maven.modrinth:fallingtree:${project.fallingtree_version}"
     compileOnly "maven.modrinth:polydex:${project.polydex_version}"
+    compileOnly "maven.modrinth:roguelikedungeons:${project.roguelike_version}"
     // La lleva dentro Polydex, para los letreros de sus páginas.
     compileOnly "eu.pb4:sgui:2.2.1+26.3"
     // La lleva dentro Solstice, que escribe el chat.

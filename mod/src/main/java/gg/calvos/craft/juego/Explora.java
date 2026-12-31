@@ -26,6 +26,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
@@ -58,6 +61,8 @@ public final class Explora {
 		}
 	}
 
+	/** La clase de las de Roguelike Dungeons: el mod no las genera como las demás construcciones, así que las reconoce {@link PlanoMazmorras}. */
+	static final String MAZMORRA = "mazmorra";
 	/** Se quedan fuera las que no se distinguen del paisaje: pozos, postes, escombros, fósiles y cámaras naturales. */
 	private static final Pattern FUERA = Pattern.compile("buried_treasure|nether_fossil|guide_post|supply_cache|:well_|rubble|cave_chamber|bee_hive|very_small|:rift|lava_pool|warped_pool|soul_fire|mns:sword");
 	/** En este orden: cada construcción es de la primera clase que la admite. */
@@ -91,7 +96,8 @@ public final class Explora {
 		new Clase("cripta", "una cripta", "Cripta", "Bajo tierra", "Varias salas con criaturas y cofres al final.", "skeleton_skull", 100, "crypt|catacomb|dungeon|sunken_tower|toxic_lair|bunker"),
 		new Clase("mina", "una mina abandonada", "Mina", "Bajo tierra", "Las telarañas anuncian arañas venenosas.", "iron_pickaxe", 50, "mineshaft|mining_outpost|refinery|miner_hut"),
 		new Clase("ruinas", "unas ruinas", "Ruinas", "En casi todas partes", "Lleva un pincel: puede haber restos en la grava.", "mossy_stone_bricks", 40, "ruin|remnant_"),
-		new Clase("casa", "una casa aislada", "Casa aislada", "En montañas y cuevas", "Alguien prefirió vivir lejos de todos.", "oak_door", 40, "cabin|lodge|_hut|underground_house")
+		new Clase("casa", "una casa aislada", "Casa aislada", "En montañas y cuevas", "Alguien prefirió vivir lejos de todos.", "oak_door", 40, "cabin|lodge|_hut|underground_house"),
+		new Clase(MAZMORRA, "una mazmorra", "Mazmorra", "Bajo una torre de piedra", "La última planta, que es la que cuenta, la guarda un jefe.", "spawner", 200, "(?!)")
 	);
 
 	private static final Map<Structure, Optional<Clase>> CUAL = new IdentityHashMap<>();
@@ -158,6 +164,42 @@ public final class Explora {
 		}).orElse(null);
 	}
 
+	/** De cada construcción que puede salir en ese mundo, su clase. */
+	static Map<Structure, String> clases(ServerLevel nivel, ChunkGeneratorStructureState estado) {
+		Map<Structure, String> m = new IdentityHashMap<>();
+		estado.possibleStructureSets().forEach(s -> s.value().structures().forEach(e -> {
+			Clase c = clase(nivel, e.structure().value());
+			if (c != null) {
+				m.put(e.structure().value(), c.clave);
+			}
+		}));
+		return m;
+	}
+
+	/** Cómo se guarda la que se ha visitado. */
+	static String sitio(ServerLevel nivel, String clave, ChunkPos trozo) {
+		return nivel.dimension().identifier().getPath() + ":" + clave + ":" + trozo.x() + ":" + trozo.z();
+	}
+
+	/** Las de ese trozo que son de esa clase, si las hay. */
+	static List<StructureStart> en(ServerLevel nivel, ChunkAccess trozo, String clave) {
+		return trozo.getAllStarts().values().stream().filter(e -> e.isValid() && clase(nivel, e.getStructure()) instanceof Clase c && c.clave.equals(clave)).toList();
+	}
+
+	static boolean dentro(StructureStart e, BlockPos p) {
+		return e.getPieces().stream().anyMatch(x -> x.getBoundingBox().inflatedBy(MARGEN).isInside(p));
+	}
+
+	/** «una aldea». */
+	static String nombre(String clave) {
+		return CLASES.stream().filter(c -> c.clave.equals(clave)).map(Clase::nombre).findFirst().orElse("un lugar");
+	}
+
+	/** «Aldea». */
+	static String rotulo(String clave) {
+		return CLASES.stream().filter(c -> c.clave.equals(clave)).map(Clase::rotulo).findFirst().orElse("Lugar");
+	}
+
 	public static void tick(MinecraftServer servidor) {
 		int t = servidor.getTickCount();
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
@@ -179,12 +221,17 @@ public final class Explora {
 		String sitio = null;
 		for (StructureStart e : nivel.structureManager().startsForStructure(p.getX() >> 4, p.getZ() >> 4, x -> clase(nivel, x) != null)) {
 			Clase suya = clase(nivel, e.getStructure());
-			String este = nivel.dimension().identifier().getPath() + ":" + suya.clave + ":" + e.getChunkPos().x() + ":" + e.getChunkPos().z();
+			String este = sitio(nivel, suya.clave, e.getChunkPos());
 			// Si hay una dentro de otra, primero la que no conoce.
-			if ((cual == null || c.mundo.contains(cual.clave)) && !c.sitios.contains(este) && e.getPieces().stream().anyMatch(x -> x.getBoundingBox().inflatedBy(MARGEN).isInside(p))) {
+			if ((cual == null || c.mundo.contains(cual.clave)) && !c.sitios.contains(este) && dentro(e, p)) {
 				cual = suya;
 				sitio = este;
 			}
+		}
+		PlanoMazmorras.Mazmorra m = PlanoMazmorras.aqui(nivel, p);
+		if (m != null && (cual == null || c.mundo.contains(cual.clave)) && !c.sitios.contains(sitio(nivel, MAZMORRA, m.trozo()))) {
+			cual = CLASES.getLast();
+			sitio = sitio(nivel, MAZMORRA, m.trozo());
 		}
 		if (cual == null) {
 			DENTRO.remove(j.getUUID());
@@ -262,6 +309,7 @@ public final class Explora {
 		botones.add(Tesoros.tiene(j)
 			? boton("filled_map", "&e&lMapa del tesoro", "&7Una flecha te guía hasta el cofre", 150, orden("/tesoro"))
 			: boton("compass", "&eLugares de la ciudad", "&7Los que hay dentro de la muralla", 150, orden("/descubrir ciudad")));
+		botones.add(Rumores.boton(j));
 		// Primero los que faltan y, de cada grupo, los que se encuentran antes: los que menos pagan.
 		CLASES.stream().sorted(Comparator.comparing((Clase x) -> c.mundo.contains(x.clave)).thenComparingInt(x -> x.paga)).forEach(x -> {
 			boolean ya = c.mundo.contains(x.clave);
