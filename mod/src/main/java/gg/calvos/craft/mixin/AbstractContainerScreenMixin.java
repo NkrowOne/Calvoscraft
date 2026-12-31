@@ -55,6 +55,13 @@ abstract class AbstractContainerScreenMixin {
 		}
 	}
 
+	@Inject(method = "getHoveredSlot", at = @At("RETURN"), cancellable = true)
+	private void calvoscraft$entreHuecos(double x, double y, CallbackInfoReturnable<Slot> ci) {
+		if (ci.getReturnValue() == null) {
+			ci.setReturnValue(BotonesDibujados.entreHuecos((AbstractContainerScreen<?>) (Object) this, x - this.leftPos, y - this.topPos));
+		}
+	}
+
 	@Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$etiqueta(GuiGraphicsExtractor g, int x, int y, CallbackInfo ci) {
 		if (Etiqueta.pintar((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot, g, this.leftPos, this.imageWidth, y)) {
