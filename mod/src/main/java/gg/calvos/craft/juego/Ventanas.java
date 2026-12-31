@@ -179,9 +179,18 @@ public final class Ventanas {
 	}
 
 	/** Un dato suelto: qué es y cuánto. */
-	record Cifra(String que, String cuanto, boolean cara) {
+	record Cifra(String que, String cuanto, String marca) {
 		Cifra(String que, String cuanto) {
-			this(que, cuanto, false);
+			this(que, cuanto, que.equals("Monedas") ? ";monedas" : "");
+		}
+
+		Cifra(String que, String cuanto, boolean cara) {
+			this(que, cuanto, cara ? ";cara" : "");
+		}
+
+		/** Con una foto del juego al fondo, fundida con el color de la ficha (herramientas/generar_fondos.py). */
+		Cifra con(String foto) {
+			return new Cifra(this.que, this.cuanto, this.marca + ";fondo=" + foto);
 		}
 	}
 
@@ -191,7 +200,7 @@ public final class Ventanas {
 			if (!t.getSiblings().isEmpty()) {
 				t.append("\n");
 			}
-			t.append(Marca.poner(Component.empty().append(Texto.de("&f" + c.que + ": ")).append(Texto.de("&e" + c.cuanto)), c.cara ? "cifra;cara" : "cifra"));
+			t.append(Marca.poner(Component.empty().append(Texto.de("&f" + c.que + ": ")).append(Texto.de("&e" + c.cuanto)), "cifra" + c.marca));
 		}
 		return new PlainMessage(Marca.poner(t, "cifras"), 320);
 	}
@@ -535,7 +544,7 @@ public final class Ventanas {
 	static DialogBody saldo(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		Cifra monedas = new Cifra("Monedas", Texto.numero(c.monedas));
-		return c.fichas > 0 ? cifras(monedas, new Cifra("Tiradas gratis", String.valueOf(c.fichas))) : cifras(monedas);
+		return c.fichas > 0 ? cifras(monedas, new Cifra("Tiradas gratis", String.valueOf(c.fichas)).con("calvomatica")) : cifras(monedas);
 	}
 
 	static String medida(Plano.Tamano t) {
