@@ -187,10 +187,22 @@ public final class Obras {
 		MinecraftServer s = nivel.getServer();
 		try {
 			List<Ampliacion.Hallazgo> hallazgos = new ArrayList<>();
+			List<Ampliacion.Hallazgo> hondos = new ArrayList<>();
+			List<Ampliacion.Tumba> tumbas = new ArrayList<>();
 			Map<Plano.Lado, Ampliacion> nuevos = new EnumMap<>(Plano.Lado.class);
 			for (Plano.Lado l : Plano.Lado.values()) {
 				if (falta(l)) {
-					nuevos.put(l, Files.exists(relieve(s, l)) ? Ampliacion.leer(relieve(s, l), l) : Ampliacion.estudiar(nivel, antes, l, hallazgos));
+					nuevos.put(l, Files.exists(relieve(s, l)) ? Ampliacion.leer(relieve(s, l), l) : Ampliacion.estudiar(nivel, antes, l, hallazgos, hondos, tumbas));
+				}
+			}
+			if (!hondos.isEmpty()) {
+				CalvosCraft.LOG.info("Bajo tierra, fuera de la muralla nueva, hay bloques que no son del terreno. La obra no llega hasta ellos y se quedan como están:");
+				hondos.forEach(h -> CalvosCraft.LOG.info("  {}", h));
+			}
+			// Las tumbas no esperan a nadie: se llevan fuera con todo lo que guardan. La que no se pueda mover hace esperar, como una construcción.
+			for (Ampliacion.Tumba t : tumbas) {
+				if (!Tumbas.apartar(nivel, t.sitio(), t.x(), t.z(), Ampliacion.CERCA)) {
+					hallazgos.add(new Ampliacion.Hallazgo(t.sitio(), 1, nivel.getBlockState(t.sitio()).getBlock().getName().getString()));
 				}
 			}
 			if (!aceptado && !hallazgos.isEmpty()) {
