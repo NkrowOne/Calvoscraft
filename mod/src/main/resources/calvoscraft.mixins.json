@@ -37,7 +37,10 @@
     "ChatScreenMixin",
     "FontAccessor",
     "SugerenciasMixin",
-    "ErroresDelChatMixin"
+    "ErroresDelChatMixin",
+    "BufferBuilderAccessor",
+    "EntityRenderDispatcherMixin",
+    "ItemFeatureRendererMixin"
   ],
   "server": [
     "DedicatedServerMixin",

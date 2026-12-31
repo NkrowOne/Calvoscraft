@@ -158,8 +158,8 @@ final class Ruleta {
 			return Texto.de(p.rareza().color + p.nombre());
 		}
 		MutableComponent c = Component.empty().append(letra(d.get("letra").getAsString()));
-		// El icono va encima de la tarjeta: se retrocede, se dibuja y se vuelve al final. La sombra lo adelanta un poco; sin ella parpadea con el fondo.
-		return d.has("icono") ? c.append(letra("\uE0F0")).append(icono(d.get("icono").getAsString()).withStyle(e -> e.withShadowColor(0xA0060A18))).append(letra("\uE0F1")) : c;
+		// El icono va encima de la tarjeta: se retrocede, se dibuja y se vuelve al final. La sombra lo adelanta un poco, y es tan tenue que no se dibuja: una que se viera estaría en el mismo plano que la tarjeta y parpadearía.
+		return d.has("icono") ? c.append(letra("\uE0F0")).append(icono(d.get("icono").getAsString()).withStyle(e -> e.withShadowColor(0x01000000))).append(letra("\uE0F1")) : c;
 	}
 
 	/** @param centro altura del centro del dibujo sobre el pie del texto, en puntos */

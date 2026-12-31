@@ -40,6 +40,7 @@ dependencies {
     compileOnly "maven.modrinth:xaeros-minimap:${project.xaero_minimap_version}"
     compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
+    compileOnly "maven.modrinth:iris:${project.iris_version}"
     compileOnly "maven.modrinth:filament:${project.filament_version}"
     compileOnly "maven.modrinth:fallingtree:${project.fallingtree_version}"
     // La lleva dentro Solstice, que escribe el chat.
