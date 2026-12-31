@@ -54,22 +54,24 @@ final class Titulos {
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
-			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Separar las cuentas?" -> "cuentas";
+			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";
 			case "Servidor", "Estado del servidor", "Hora y tiempo", "¿Cerrar el servidor?" -> "servidor";
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";
 			case "Guía de administración" -> "libro";
-			default -> t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
-				: t.startsWith("¿Restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
+			default -> t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
-				: t.startsWith("¿Eliminar «") ? "musica"
-				: t.startsWith("Base de ") ? "base"
+				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
+				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
+				: t.startsWith("¿Seguro que quieres quitar a ") ? "amigos"
+				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
-				: t.startsWith("Sanciones a ") || t.startsWith("¿Bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
+				: t.startsWith("Sanciones a ") || t.equals("¿Seguro?") || t.startsWith("¿Seguro que quieres bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
 				: t.startsWith("¿Nombrar a ") || t.startsWith("¿Retirar a ") ? "escudo" : null;
 		};
 	}

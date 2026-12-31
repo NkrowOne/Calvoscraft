@@ -235,7 +235,11 @@ public final class Concurso {
 		return abre().toLocalDate().equals(ahora().toLocalDate()) ? "hoy" : "el domingo";
 	}
 
-	static void retirar(ServerPlayer j) {
+	static void retirar(ServerPlayer j, boolean seguro) {
+		if (!seguro && fase() == Fase.CONSTRUIR && estado().obras.containsKey(j.getUUID())) {
+			Administracion.confirmar(j, "¿Seguro que quieres retirar tu obra?", "&fDejarás de participar en el concurso de esta semana. Podrás presentarla otra vez antes del domingo.", "No, seguir participando", "&cSí, retirarla", "/concurso retirar confirmar", "/concurso");
+			return;
+		}
 		if (fase() == Fase.CONSTRUIR && estado().obras.remove(j.getUUID()) != null) {
 			Parcelas.guardar();
 			j.sendSystemMessage(Texto.aviso("&fHas retirado tu obra del concurso."));
@@ -515,7 +519,7 @@ public final class Concurso {
 				.executes(c -> Comandos.con(c, (j, x) -> MenuConcurso.abrir(j)))
 				.then(literal("ultimo").executes(c -> Comandos.con(c, (j, x) -> MenuConcurso.ultimo(j))))
 				.then(literal("presentar").then(numero(Concurso::presentar)))
-				.then(literal("retirar").executes(c -> Comandos.con(c, (j, x) -> retirar(j))))
+				.then(literal("retirar").executes(c -> Comandos.con(c, (j, x) -> retirar(j, false))).then(literal("confirmar").executes(c -> Comandos.con(c, (j, x) -> retirar(j, true)))))
 				.then(literal("visitar").then(Commands.argument("numero", IntegerArgumentType.integer(1)).executes(c -> Comandos.desdeCasa(c, (j, x) -> cual(x, p -> visitar(j, p), j)))))
 				.then(literal("votar").then(numero(Concurso::votar)))
 				.then(literal("descartar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(numero(Concurso::descartar)))

@@ -186,7 +186,7 @@ public final class Cuentas {
 			return;
 		}
 		Ventanas.abrir(
-			j, "&l¿Separar las cuentas?", true, DialogAction.CLOSE,
+			j, "&l¿Seguro que quieres separar las cuentas?", true, DialogAction.CLOSE,
 			List.of(Ventanas.texto("&fTu partida se queda en &b" + j.getGameProfile().name() + "&f, en Java.\n\nAl entrar desde Bedrock volverás a ser &b" + Parcelas.nombre(bedrock) + "&f, con lo que tenías antes de unirlas.")), List.of(),
 			List.of(Ventanas.boton("&fNo, mantenerlas unidas", null, 220, null), Ventanas.boton("&cSí, separarlas", null, 220, Ventanas.orden("/vincular separar confirmar"))), null, 1
 		);

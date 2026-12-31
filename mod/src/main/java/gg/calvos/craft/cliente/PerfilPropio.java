@@ -14,7 +14,8 @@ import net.minecraft.util.ARGB;
  */
 final class PerfilPropio {
 	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, FILA = 75, AVISO = 54;
-	private static final int BOTON = 0x590A1838, ROJO = 0xFFF0504C, TINTA = 0xFF3E2608;
+	private static final int ROJO = 0xFFF0504C;
+	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
 	/** La que se vio la última vez: al volver de otro menú se abre en ella. */
 	private static String ultima = "hoy";
 
@@ -90,10 +91,14 @@ final class PerfilPropio {
 		for (Boton b : this.ventana.botones()) {
 			b.visible = false;
 		}
-		p.caja(x - 1, y + 3, w + 2, h + 2, 15, 0x55000000);
-		p.caja(x, y, w, h, 14, VentanaPropia.PANEL, VentanaPropia.PANEL2, false);
-		p.caja(x, y, w, CABECERA, 14, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
-		p.caja(x, y + CABECERA - 15, w, 15, 0, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
+		Tinte tinte = TINTES.getOrDefault(this.abierta, Tinte.AZUL);
+		VentanaPropia.tintar(tinte);
+		VentanaPropia.marco(p, x, y, w, h);
+		VentanaPropia.cabecera(p, x, y, w, CABECERA, null, 0, 0);
+		p.imagenDe("escena/" + tinte.escena, x, y + 72 - 72 * w / 780F, w, Math.round(72 * w / 780F), 0xFFFFFFFF);
+		// Una repisa oscura para las pestañas: así el paisaje no se mezcla con ellas.
+		p.caja(x, y + 72, w, CABECERA - 72, 0, 0x66000000);
+		VentanaPropia.bajoCabecera(p, x, y + CABECERA, w);
 		this.cabecera(p, x, y, w, salida);
 		this.cuerpo(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
 		if (this.avisos) {
@@ -116,16 +121,17 @@ final class PerfilPropio {
 	private void cabecera(Pintor p, float x, float y, float w, Boton salida) {
 		String quien = this.marcas.get("perfil");
 		int hecho = Integer.parseInt(this.marcas.getOrDefault("hecho", "0"));
-		p.cara(VentanaPropia.piel(quien), true, x + MARGEN, y + 13, 46, 8, ARGB.srgbLerp(.05F, VentanaPropia.AZUL, VentanaPropia.AZUL2));
+		p.caja(x + MARGEN - 2, y + 11, 50, 50, 10, VentanaPropia.FILO);
+		p.cara(VentanaPropia.piel(quien), true, x + MARGEN, y + 13, 46, 8, VentanaPropia.FILO);
 		float tx = x + MARGEN + 59, der = x + w - MARGEN;
 		p.texto("gruesa_18", p.recortar("gruesa_18", quien, 300), tx, y + 33, 0xFFFFFFFF);
 		String t = hecho + " % completado";
-		p.texto("fina_12", t, tx, y + 51, VentanaPropia.ACOMPANA);
-		barra(p, tx + p.mide("fina_12", t) + 10, y + 44, 120, 6, hecho, 100);
+		p.texto("fina_12", t, tx, y + 51, 0xFFFFFFFF);
+		barra(p, tx + p.mide("fina_12", t) + 10, y + 43, 110, 8, hecho, 100);
 		if (salida != null) {
 			this.cuadro(p, salida, der - 32, y + 20);
 			p.icono("cerrar", der - 16, y + 36, 14, 0xFFFFFFFF);
-			41;
+			der -= 41;
 		}
 		for (Boton b : this.zonas("campana")) {
 			this.cuadro(p, b, der - 32, y + 20);
@@ -133,7 +139,7 @@ final class PerfilPropio {
 			if (!this.leidos) {
 				cuantos(p, b, der - 3, y + 21);
 			}
-			41;
+			der -= 41;
 		}
 		for (Boton b : this.zonas("monedas")) {
 			String n = VentanaPropia.plano(b.getMessage());
@@ -149,14 +155,18 @@ final class PerfilPropio {
 		for (Boton b : pestanas) {
 			boolean esta = b.marcas.get("clave").equals(this.abierta);
 			this.poner(b, px, y + 70, cada, 34, true);
-			int fondo = esta ? VentanaPropia.PANEL : ARGB.srgbLerp(b.sobre, 0xFF1D3F72, 0xFF2C5690);
-			p.caja(px, y + 70, cada, 34, 9, fondo);
-			p.caja(px, y + 90, cada, 14, 0, fondo);
+			Tinte suyo = TINTES.getOrDefault(b.marcas.get("clave"), Tinte.AZUL);
 			if (esta) {
+				p.caja(px - 1.5F, y + 68, cada + 3, 38, 10, VentanaPropia.FILO);
+				p.caja(px, y + 69.5F, cada, 26, 9, ARGB.srgbLerp(.5F, VentanaPropia.PANEL, VentanaPropia.CARTA2), VentanaPropia.PANEL, false);
+				p.caja(px, y + 86, cada, 20, 0, VentanaPropia.PANEL);
 				p.caja(px + 14, y + 70, cada - 28, 3, 1.5F, VentanaPropia.ORO);
+			} else {
+				p.caja(px, y + 73, cada, 28, 8, ARGB.srgbLerp(b.sobre * .3F, suyo.boton, 0xFFFFFFFF), ARGB.srgbLerp(b.sobre * .3F, suyo.boton2, 0xFFFFFFFF), false);
+				p.borde(px, y + 73, cada, 28, 8, 1, ARGB.srgbLerp(b.sobre, ARGB.srgbLerp(.45F, suyo.boton, suyo.filo), 0xFFFFFFFF));
 			}
 			String n = VentanaPropia.plano(b.getMessage());
-			p.texto("gruesa_13", n, px + (cada - p.mide("gruesa_13", n)) / 2, y + 92, esta ? VentanaPropia.ORO : ARGB.srgbLerp(b.sobre, 0xFFD5E1F8, 0xFFFFFFFF));
+			p.texto("gruesa_13", n, px + (cada - p.mide("gruesa_13", n)) / 2, y + 92, esta ? VentanaPropia.ORO : 0xFFFFFFFF);
 			cuantos(p, b, px + cada - 14, y + 87);
 			px += cada + 7;
 		}
@@ -165,7 +175,8 @@ final class PerfilPropio {
 	private void cuadro(Pintor p, Boton b, float x, float y) {
 		this.poner(b, x, y, 32, 32, true);
 		float k = b.hundido;
-		p.caja(x + k, y + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(b.sobre, BOTON, 0xA00A1838));
+		p.caja(x + k, y + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(b.sobre, 0x90081024, 0xC8081024));
+		p.borde(x + k, y + k, 32 - 2 * k, 32 - 2 * k, 8, 1, ARGB.srgbLerp(b.sobre, 0x38FFFFFF, 0xA0FFFFFF));
 	}
 
 	/** La bolita roja con cuántos hay, si hay alguno. */
@@ -179,14 +190,16 @@ final class PerfilPropio {
 	}
 
 	private static void barra(Pintor p, float x, float y, float w, float h, int van, int de) {
-		p.caja(x, y, w, h, h / 2, 0xFF0A1022);
+		p.caja(x, y, w, h, h / 2, 0xFF060A18);
+		p.borde(x, y, w, h, h / 2, 1, 0x30FFFFFF);
 		if (van > 0) {
 			float lleno = Math.max(h, w * Math.min(van, de) / Math.max(1, de));
 			if (van >= de) {
 				p.caja(x, y, lleno, h, h / 2, VentanaPropia.VERDE);
 			} else {
-				p.caja(x, y, lleno, h, h / 2, 0xFFF0A429, VentanaPropia.ORO, true);
+				p.caja(x, y, lleno, h, h / 2, 0xFFF0A429, 0xFFFFDC7C, true);
 			}
+			p.caja(x + h / 2, y + 1.5F, Math.max(0, lleno - h), 1.5F, 0, 0x66FFFFFF);
 		}
 	}
 
@@ -210,7 +223,7 @@ final class PerfilPropio {
 			boolean primera = true;
 			for (Map.Entry<String, List<Boton>> s : secciones.entrySet()) {
 				float sx = primera ? x : x + w - LADO, sw = primera ? w - LADO - MARGEN : LADO;
-				p.texto("gruesa_13", s.getKey(), sx + 3, y + 12, VentanaPropia.CIELO);
+				VentanaPropia.seccion(p, s.getKey(), sx, y + 13, sw);
 				if (primera) {
 					float fy = y + TITULO;
 					for (Boton b : s.getValue()) {
@@ -229,7 +242,7 @@ final class PerfilPropio {
 		float cada = (alto - titulos * TITULO - MARGEN * (secciones.size() - 1) - AIRE * (todas - secciones.size())) / Math.max(1, todas);
 		for (Map.Entry<String, List<Boton>> s : secciones.entrySet()) {
 			if (!s.getKey().isEmpty()) {
-				p.texto("gruesa_13", s.getKey(), x + 3, y + 12, VentanaPropia.CIELO);
+				VentanaPropia.seccion(p, s.getKey(), x, y + 13, w);
 				y += TITULO;
 			}
 			int filas = filas(s.getValue());
@@ -240,7 +253,7 @@ final class PerfilPropio {
 	}
 
 	private static int columnas(List<Boton> l) {
-		return zona(l.getFirst()).equals("azulejo") ? 4 : 3;
+		return zona(l.getFirst()).equals("azulejo") ? l.size() == 5 ? 5 : 4 : 3;
 	}
 
 	private static int filas(List<Boton> l) {
@@ -269,24 +282,15 @@ final class PerfilPropio {
 	}
 
 	/** El fondo de cualquiera de ellos: se aclara al pasar el ratón y se hunde al pulsar. */
-	private static void fondo(Pintor p, Boton b, float x, float y, float w, float h, int color, int claro) {
-		float k = b.hundido;
-		p.caja(x + k, y + k, w - 2 * k, h - 2 * k, 9, ARGB.srgbLerp(k, ARGB.srgbLerp(b.sobre, color, claro), VentanaPropia.HUNDIDA));
-		if (b.sobre > .02F) {
-			p.borde(x + k, y + k, w - 2 * k, h - 2 * k, 9, 1.5F, ARGB.color(Math.round(255 * b.sobre), VentanaPropia.BARRA));
-		}
+	private static void fondo(Pintor p, Boton b, float x, float y, float w, float h) {
+		VentanaPropia.tarjeta(p, x, y, w, h, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.BARRA, b.sobre, b.hundido);
 	}
 
-	private static void figura(Pintor p, Boton b, float cx, float cy, int lado) {
-		int grande = Math.round(lado + 3 * b.sobre);
-		if (b.marcas.containsKey("lejos")) {
-			float antes = p.alfa;
-			p.alfa *= .45F;
-			p.figura(b.marcas.get("figura"), cx - grande / 2F, cy - grande / 2F, grande);
-			p.alfa = antes;
-		} else {
-			p.figura(b.marcas.get("figura"), cx - grande / 2F, cy - grande / 2F, grande);
-		}
+	private static void figura(Pintor p, Boton b, float cx, float cy, int lado, float sobre) {
+		float antes = p.alfa;
+		p.alfa *= b.marcas.containsKey("lejos") ? .45F : 1;
+		VentanaPropia.posada(p, b.marcas.get("figura"), cx, cy, lado, sobre);
+		p.alfa = antes;
 	}
 
 	private static int blanco(Boton b) {
@@ -295,13 +299,15 @@ final class PerfilPropio {
 
 	private void azulejo(Pintor p, Boton b, float x, float y, float w, float h) {
 		this.poner(b, x, y, w, h, !this.avisos);
-		fondo(p, b, x, y, w, h, VentanaPropia.CARTA, VentanaPropia.CARTA2);
+		fondo(p, b, x, y, w, h);
+		y += 2 * b.hundido;
 		boolean cabe = h >= 104;
 		int lado = Math.round(Math.min(76, h - (cabe ? 58 : 36)));
 		float todo = lado + (cabe ? 40 : 21), arriba = y + (h - todo) / 2, cx = x + w / 2;
-		figura(p, b, cx, arriba + lado / 2F, lado);
+		figura(p, b, cx, arriba + lado / 2F, lado, b.sobre);
 		String nombre = p.recortar("gruesa_13", VentanaPropia.plano(b.getMessage()), w - 14);
 		p.texto("gruesa_13", nombre, cx - p.mide("gruesa_13", nombre) / 2F, arriba + lado + 15, blanco(b));
+		cuantos(p, b, cx + lado / 2F, arriba + 8);
 		b.cortado = b.ayuda != null && !cabe;
 		if (cabe && b.ayuda != null) {
 			String d = p.recortar("fina_12", b.ayuda, w - 14);
@@ -317,9 +323,9 @@ final class PerfilPropio {
 		float abajo = conBotones ? h >= 104 ? 40 : 38 : cuenta ? 34 : 0, arriba = y + (h - lado - abajo) / 2, medio = arriba + lado / 2F, tx = x + 14 + lado + 11, cabe = w - 14 - lado - 11 - 12;
 		if (!conBotones) {
 			this.poner(b, x, y, w, h, !this.avisos);
-			fondo(p, b, x, y, w, h, VentanaPropia.CARTA, VentanaPropia.CARTA2);
+			fondo(p, b, x, y, w, h);
 		} else {
-			p.caja(x, y, w, h, 9, VentanaPropia.CARTA);
+			VentanaPropia.tarjeta(p, x, y, w, h, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.BARRA, 0, 0);
 		}
 		String grande = b.marcas.get("grande");
 		if (grande != null) {
@@ -328,14 +334,11 @@ final class PerfilPropio {
 		} else if (b.marcas.containsKey("puesto")) {
 			cabe -= 44;
 			boolean si = b.marcas.get("puesto").equals("1");
-			p.caja(x + w - 50, medio - 10, 36, 20, 10, si ? VentanaPropia.VERDE : 0xFF3A4A72);
+			p.caja(x + w - 51, medio - 11, 38, 22, 11, 0x60000000);
+			p.caja(x + w - 50, medio - 10, 36, 20, 10, si ? VentanaPropia.VERDE : VentanaPropia.HUNDIDA);
 			p.caja(x + w - (si ? 32 : 48), medio - 8, 16, 16, 8, 0xFFFFFFFF);
 		}
-		if (conBotones) {
-			p.figura(b.marcas.get("figura"), x + 12, arriba, lado);
-		} else {
-			figura(p, b, x + 12 + lado / 2F, medio, lado);
-		}
+		figura(p, b, x + 12 + lado / 2F, medio, lado, conBotones ? 0 : b.sobre);
 		String nombre = conBotones && b.marcas.containsKey("lejos") ? "" : b.ayuda == null ? "" : b.ayuda;
 		p.texto("gruesa_15", p.recortar("gruesa_15", VentanaPropia.plano(b.getMessage()), cabe), tx, medio - 2, VentanaPropia.BLANCO);
 		String detalle = b.marcas.containsKey("lejos") ? "Solo desde la ciudad" : nombre, corto = p.recortar("fina_12", detalle, cabe);
@@ -359,47 +362,48 @@ final class PerfilPropio {
 		}
 	}
 
-	/** Un botón dentro de una fila o de una ficha. @param hueco sin relleno: el que acompaña */
+	/** Un botón dentro de una fila o de una ficha. @param hueco más apagado: el que acompaña */
 	private static void pastilla(Pintor p, Boton b, float x, float y, float w, float h, boolean hueco) {
 		boolean oro = b.marcas.containsKey("destaca"), lejos = b.marcas.containsKey("lejos");
-		if (hueco) {
-			p.caja(x, y, w, h, 8, ARGB.color(Math.round(255 * b.sobre), VentanaPropia.CARTA2));
-			p.borde(x, y, w, h, 8, 1, ARGB.srgbLerp(b.sobre, 0xFF3A4F82, VentanaPropia.BARRA));
-		} else if (oro) {
-			p.caja(x, y, w, h, 8, ARGB.srgbLerp(b.sobre, 0xFFFFD66E, 0xFFFFE39A), ARGB.srgbLerp(b.sobre, 0xFFF3B440, 0xFFFFC75C), false);
+		if (oro) {
+			VentanaPropia.dorado(p, x, y, w, h, b.sobre, b.hundido);
+		} else if (lejos) {
+			p.caja(x, y, w, h - 3, 8, VentanaPropia.HUNDIDA);
+		} else if (hueco) {
+			VentanaPropia.macizo(p, x, y, w, h, VentanaPropia.CARTA2, VentanaPropia.CARTA, VentanaPropia.OTRO, b.sobre, b.hundido);
 		} else {
-			p.caja(x, y, w, h, 8, lejos ? 0xFF263963 : ARGB.srgbLerp(b.sobre, VentanaPropia.AZUL, 0xFF3A72BE));
+			VentanaPropia.macizo(p, x, y, w, h, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO, b.sobre, b.hundido);
 		}
+		y += 2 * b.hundido - 1.5F;
 		String t = p.recortar("gruesa_13", b.marcas.getOrDefault("pulsa", ""), w - 8);
-		p.texto("gruesa_13", t, x + (w - p.mide("gruesa_13", t)) / 2, y + h / 2 + 4.5F, hueco || lejos ? VentanaPropia.ACOMPANA : oro ? TINTA : 0xFFFFFFFF);
+		p.texto("gruesa_13", t, x + (w - p.mide("gruesa_13", t)) / 2, y + h / 2 + 4.5F, lejos ? VentanaPropia.APAGADO : oro ? VentanaPropia.TINTA : 0xFFFFFFFF);
 	}
 
 	private void fila(Pintor p, Boton b, float x, float y, float w, float h, boolean responde) {
 		this.poner(b, x, y, w, h, responde);
 		if (b.marcas.containsKey("destaca")) {
-			fondo(p, b, x, y, w, h, 0xFF233F78, 0xFF2B4C8E);
-			p.borde(x, y, w, h, 9, 1, 0xFF5C8FD2);
+			VentanaPropia.tarjeta(p, x, y, w, h, VentanaPropia.CARTA2, VentanaPropia.OTRO, VentanaPropia.ORO, .35F + .65F * b.sobre, b.hundido);
 		} else {
-			fondo(p, b, x, y, w, h, VentanaPropia.CARTA, VentanaPropia.CARTA2);
+			fondo(p, b, x, y, w, h);
 		}
 		float c = y + h / 2, der = x + w - 13, tx = x + h;
 		String cara = b.marcas.get("cara"), estado = b.marcas.get("puesto");
 		if (cara != null) {
-			p.cara(VentanaPropia.piel(cara), true, x + (h - 38) / 2, c - 19, 38, 7, ARGB.srgbLerp(b.sobre, VentanaPropia.CARTA, VentanaPropia.CARTA2));
+			p.cara(VentanaPropia.piel(cara), true, x + (h - 38) / 2, c - 19, 38, 7, ARGB.srgbLerp(.3F + .7F * b.sobre, VentanaPropia.CARTA, VentanaPropia.CARTA2));
 		} else {
-			figura(p, b, x + h / 2, c, Math.round(h - 18));
+			figura(p, b, x + h / 2, c, Math.round(h - 18), b.sobre);
 		}
 		if (b.marcas.containsKey("pulsa")) {
 			float bw = p.mide("gruesa_13", b.marcas.get("pulsa")) + 28;
 			pastilla(p, b, der - bw, c - 14, bw, 28, false);
-			bw + 12;
+			der -= bw + 12;
 		} else if (b.marcas.containsKey("cuenta")) {
 			String[] n = b.marcas.get("cuenta").split("/");
 			int van = Integer.parseInt(n[0]), de = Integer.parseInt(n[1]);
 			String t = van + " de " + de;
 			p.texto("gruesa_13", t, der - p.mide("gruesa_13", t), c - 2, van >= de ? VentanaPropia.VERDE : 0xFFFFD66E);
 			barra(p, der - 86, c + 8, 86, 6, van, de);
-			98;
+			der -= 98;
 		}
 		float cabe = der - tx;
 		boolean fuera = "0".equals(estado);
@@ -418,8 +422,8 @@ final class PerfilPropio {
 
 	private void pie(Pintor p, Boton b, float x, float y, float w) {
 		this.poner(b, x, y, w, PIE, !this.avisos);
-		p.caja(x, y, w, PIE, 9, ARGB.color(Math.round(255 * b.sobre), VentanaPropia.CARTA));
-		p.borde(x, y, w, PIE, 9, 1, ARGB.srgbLerp(b.sobre, VentanaPropia.LINEA, VentanaPropia.BARRA));
+		VentanaPropia.macizo(p, x, y, w, PIE, VentanaPropia.CARTA2, VentanaPropia.CARTA, VentanaPropia.OTRO, b.sobre, b.hundido);
+		y += 2 * b.hundido - 1.5F;
 		if (b.marcas.get("figura").equals("discord")) {
 			p.imagen("discord", x + 14, y + 11, 24, 18, 0xFFFFFFFF);
 		} else {
@@ -429,7 +433,7 @@ final class PerfilPropio {
 		if (b.ayuda != null) {
 			p.texto("fina_12", p.recortar("fina_12", b.ayuda, w - van - 90), x + 60 + van, y + 24.5F, VentanaPropia.SUAVE);
 		}
-		p.icono("siguiente", x + w - 16, y + PIE / 2F, 10, ARGB.srgbLerp(b.sobre, VentanaPropia.APAGADO, VentanaPropia.BLANCO));
+		p.icono("siguiente", x + w - 16, y + PIE / 2F, 10, ARGB.srgbLerp(b.sobre, VentanaPropia.BARRA, VentanaPropia.BLANCO));
 	}
 
 	/** Lo que ha pasado mientras no estaba, debajo de la campana. */
@@ -441,10 +445,8 @@ final class PerfilPropio {
 		this.ay = y;
 		this.aw = w;
 		this.ah = h;
-		p.caja(x - 2, y + 4, w + 4, h + 4, 14, 0x90000000);
-		p.caja(x, y, w, h, 12, VentanaPropia.HUNDIDA);
-		p.borde(x, y, w, h, 12, 1, 0xFF3A5488);
-		p.texto("gruesa_15", "Avisos", x + 15, y + 26, VentanaPropia.BLANCO);
+		VentanaPropia.marco(p, x, y, w, h);
+		VentanaPropia.seccion(p, "Avisos", x + 14, y + 26, 0);
 		String t = "Mientras no estabas";
 		p.texto("fina_12", t, x + w - 15 - p.mide("fina_12", t), y + 25, VentanaPropia.APAGADO);
 		if (l.isEmpty()) {

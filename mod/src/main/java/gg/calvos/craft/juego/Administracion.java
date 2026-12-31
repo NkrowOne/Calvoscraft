@@ -349,7 +349,7 @@ final class Administracion {
 				))
 				.then(literal("sanciones").then(
 					jugador((j, id) -> sanciones(j, id))
-						.then(sancion("expulsar", "kick %s %s")).then(sancion("dia", "tempban %s 1d %s"))
+						.then(sancion("expulsar", "Expulsar", "Podrá volver a entrar.", "kick %s %s")).then(sancion("dia", "Bloquear un día", "No podrá entrar durante un día.", "tempban %s 1d %s"))
 						.then(literal("siempre").then(resto("motivo").executes(c -> Comandos.con(c, (j, x) -> bloquear(j, StringArgumentType.getString(x, "jugador"), motivo(x))))))
 				))
 				.then(literal("parcelas").executes(c -> Comandos.con(c, (j, x) -> parcelas(j, null)))
@@ -460,8 +460,11 @@ final class Administracion {
 		})));
 	}
 
-	private static LiteralArgumentBuilder<CommandSourceStack> sancion(String nombre, String molde) {
-		return literal(nombre).then(resto("motivo").executes(c -> Comandos.con(c, (j, x) -> ejecutar(j, molde.formatted(StringArgumentType.getString(x, "jugador"), motivo(x))))));
+	private static LiteralArgumentBuilder<CommandSourceStack> sancion(String nombre, String que, String efecto, String molde) {
+		return literal(nombre).then(resto("motivo").executes(c -> Comandos.con(c, (j, x) -> {
+			String n = StringArgumentType.getString(x, "jugador");
+			confirmar(j, "¿Seguro?", "&f" + que + " a &e" + n + "&f. " + efecto + "\nMotivo: &e" + motivo(x), "No, cancelar", "&cSí, " + que.toLowerCase(), "/" + molde.formatted(n, motivo(x)), "/admin sanciones " + n);
+		})));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> historial(String nombre, String molde) {
@@ -648,7 +651,7 @@ final class Administracion {
 
 	private static void bloquear(ServerPlayer j, String n, String motivo) {
 		confirmar(
-			j, "¿Bloquear a " + n + "?", "&fNo podrá entrar hasta que retires el bloqueo.\nMotivo: &e" + motivo, "No, cancelar", "&cSí, bloquear", "/ban " + n + " " + motivo, "/admin sanciones " + n
+			j, "¿Seguro que quieres bloquear a " + n + "?", "&fNo podrá entrar hasta que retires el bloqueo.\nMotivo: &e" + motivo, "No, cancelar", "&cSí, bloquear", "/ban " + n + " " + motivo, "/admin sanciones " + n
 		);
 	}
 

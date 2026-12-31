@@ -269,6 +269,12 @@ public final class Baul extends SimpleContainer {
 		return n == PRECIOS.length - 1 ? HUECOS + " huecos" : TAMANOS[n + 1] + " huecos por " + PRECIOS[n + 1];
 	}
 
+	/** Cuántos de sus huecos tienen algo. */
+	static int usados(ServerPlayer j) {
+		Baul b = de(j);
+		return (int) IntStream.range(0, b.usables).filter(i -> !b.getItem(i).isEmpty()).count();
+	}
+
 	static int huecos(UUID id) {
 		return TAMANOS[nivel(id)];
 	}

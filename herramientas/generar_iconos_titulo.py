@@ -256,6 +256,62 @@ def parcela():
     return m
 
 
+@icono
+def parcela_mediana():
+    """Dos plantas, porche y dos árboles."""
+    m = Mini(26, 30, 24)
+    m.caja(-11, 0, -8, 11, 2, 8, (134, 92, 58))
+    m.caja(-11, 2, -8, 11, 3.4, 8, VERDE)
+    b, azul = 3.4, (76, 132, 214)
+    m.caja(-8, b, -4, 4, b + 11, 5, CREMA)
+    m.caja(-8.4, b + 5.2, -4.4, 4.4, b + 6, 5.4, MADERA2)
+    for i in range(6):
+        q = i / 6
+        m.caja(-2 - 7.4 * (1 - q), b + 11 + i, -5, -2 + 7.4 * (1 - q), b + 12.1 + i, 6, azul if i % 2 else (64, 112, 190))
+    m.caja(1.2, b + 12, 1, 3.2, b + 17.6, 3, ROJO2)
+    m.caja(-3.4, b, -4.6, -0.8, b + 4.4, -4, ROJO2)
+    for x, y in ((-7, 1.6), (0.8, 1.6), (-7, 7.4), (-3.2, 7.4), (0.8, 7.4)):
+        m.caja(x, b + y, -4.6, x + 2.4, b + y + 2.4, -4, (255, 226, 130), liso=True)
+    m.caja(7.4, b, 1, 8.6, b + 4, 2.2, MADERA2)
+    m.caja(5.4, b + 4, -1, 10.4, b + 9.4, 4, VERDE2)
+    m.caja(6, b, -5.6, 9.4, b + 1.8, -3.4, VERDE2)
+    for x in (-10.4, 5, 7.6, 10):
+        m.caja(x, b, -7.4, x + 0.9, b + 3, -6.6, BLANCO)
+    m.caja(5, b + 1.4, -7.3, 10.8, b + 2.2, -6.7, BLANCO)
+    return m
+
+
+@icono
+def parcela_grande():
+    """Una mansión con dos torres, bandera y fuente."""
+    m = Mini(30, 30, 24)
+    m.caja(-13, 0, -9, 13, 2, 9, (134, 92, 58))
+    m.caja(-13, 2, -9, 13, 3.4, 9, VERDE)
+    b, tejado = 3.4, MORADO
+    m.caja(-7, b, -1, 7, b + 9, 7, BLANCO)
+    for i in range(5):
+        q = i / 5
+        m.caja(-8 * (1 - q * 0.7), b + 9 + i, -2, 8 * (1 - q * 0.7), b + 10.1 + i, 8, tejado if i % 2 else (132, 78, 200))
+    for s in (-1, 1):
+        cx = 8.6 * s
+        m.caja(cx - 2.8, b, -3, cx + 2.8, b + 13, 3, CREMA)
+        for i in range(5):
+            q = 3.6 * (1 - i / 5)
+            m.caja(cx - q, b + 13 + 1.2 * i, -q, cx + q, b + 14.3 + 1.2 * i, q, tejado if i % 2 else (132, 78, 200))
+        for y in (3, 8.4):
+            m.caja(cx - 1.1, b + y, -3.6, cx + 1.1, b + y + 2.8, -3, (255, 226, 130), liso=True)
+    m.caja(-1.8, b, -1.8, 1.8, b + 5.4, -1, MADERA2)
+    m.caja(-2.6, b + 5.4, -2.6, 2.6, b + 6.4, -1, ORO)
+    for x in (-5.4, 3.4):
+        m.caja(x, b + 4.4, -1.6, x + 2, b + 7, -1, (255, 226, 130), liso=True)
+    m.caja(-0.3, b + 14, 2, 0.3, b + 21, 2.6, MADERA2)
+    m.caja(0.3, b + 17.6, 2, 5, b + 20.8, 2.5, ORO)
+    m.caja(-3, b, -7.6, 3, b + 1.4, -4, PIEDRA)
+    m.caja(-2.2, b + 1.2, -6.9, 2.2, b + 1.7, -4.7, CELESTE)
+    m.caja(-0.5, b + 1.4, -6.3, 0.5, b + 4.4, -5.3, CELESTE, liso=True)
+    return m
+
+
 def alerta():
     """La señal de peligro, enorme, de las ventanas que lo borran todo. No es la figura de ningún título."""
     m = Mini(24, 24, 12)

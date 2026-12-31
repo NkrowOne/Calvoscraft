@@ -69,7 +69,7 @@ public final class MenuRestaurar {
 	private static void primera(ServerPlayer j, Plano.Parcela p) {
 		String concurso = Concurso.autor(p) == null ? "" : "\n&eTu obra dejará de participar en el concurso de construcción.";
 		abrir(
-			j, "&c&l¿Restaurar la parcela " + p.id() + "?",
+			j, "&c&l¿Seguro que quieres restaurar la parcela " + p.id() + "?",
 			"&cSe borrará todo lo que hay en ella: construcciones, sótano, cofres con su contenido, decoración y criaturas.",
 			"&fNo se puede deshacer. Conservarás la parcela, tus amigos, tus monedas y tu baúl." + concurso,
 			List.of(no(), Ventanas.boton("&cContinuar", "&7Falta otra confirmación", 150, Ventanas.orden("/parcela restaurar " + p.id() + " continuar")))

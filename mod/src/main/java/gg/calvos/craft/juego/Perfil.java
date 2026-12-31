@@ -350,7 +350,7 @@ public final class Perfil {
 	private static List<Opcion> casa(ServerPlayer j) {
 		List<Opcion> l = new ArrayList<>();
 		for (Plano.Parcela p : Parcelas.de(j.getUUID())) {
-			l.add(opcion(Forma.FICHA, "parcela", "grass_block", "Parcela " + p.id(), Administracion.mayuscula(p.tamano().nombre) + " · " + Inmobiliaria.Zona.de(p).nombre.replace("Barrio ", "").replace("de las", "Las"), "/parcela visitar " + p.id()).enCiudad(j).pulsa("Ir"));
+			l.add(opcion(Forma.FICHA, p.tamano() == Plano.Tamano.PEQUENA ? "parcela" : p.tamano() == Plano.Tamano.MEDIANA ? "parcela_mediana" : "parcela_grande", "grass_block", "Parcela " + p.id(), Administracion.mayuscula(p.tamano().nombre) + " · " + Inmobiliaria.Zona.de(p).nombre.replace("Barrio ", "").replace("de las", "Las"), "/parcela visitar " + p.id()).enCiudad(j).pulsa("Ir"));
 			l.add(opcion(Forma.DENTRO, "parcela", "comparator", "Opciones de la " + p.id(), "Amigos, entrada, venta y más", "/parcela opciones " + p.id()).pulsa("Opciones"));
 		}
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());
@@ -359,12 +359,15 @@ public final class Perfil {
 		}
 		l.forEach(o -> o.en("Mis parcelas"));
 		for (Opcion o : List.of(
-			opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", Baul.huecos(j.getUUID()) + " huecos", "/baul").enCiudad(j),
+			opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", Baul.usados(j) + " de " + Baul.huecos(j.getUUID()) + " huecos usados", "/baul").enCiudad(j),
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", "Al lugar que guardaste", "/casa"),
 			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Guardar casa", "Podrás volver aquí", "/casa guardar"),
 			opcion(Forma.AZULEJO, "base", "shield", "Mi base", Bases.tiene(j.getUUID()) ? "Centinela y torretas" : "Protege tu casa", "/base")
 		)) {
 			l.add(o.en("Mis cosas"));
+		}
+		if (hay("paquetes")) {
+			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", "Envía y recoge objetos", "/paquetes").en("Mis cosas"));
 		}
 		return l;
 	}

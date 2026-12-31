@@ -230,7 +230,8 @@ public final class Comandos {
 				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))
 					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, (j, x) -> amigo(j, x, true))))))
 				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))
-					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, (j, x) -> amigo(j, x, false))))))
+					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, Comandos::preguntarAmigo))
+						.then(literal("confirmar").executes(c -> con(c, (j, x) -> amigo(j, x, false)))))))
 				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
 		);
 		d.register(
@@ -329,7 +330,7 @@ public final class Comandos {
 				.then(literal("mias").executes(c -> con(c, (j, x) -> MenuMusica.mias(j, 1))).then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> MenuMusica.mias(j, IntegerArgumentType.getInteger(x, "pagina"))))))
 				.then(literal("subir").executes(c -> con(c, (j, x) -> MenuMusica.subir(j))))
 				.then(literal("subida").executes(c -> con(c, (j, x) -> MenuMusica.subida(j))))
-				.then(literal("borrar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j))))
+				.then(literal("borrar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j, false))).then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j, true)))))
 				.then(literal("eliminar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j))).then(
 					argument("cancion", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), false)))
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), true))))
@@ -534,6 +535,16 @@ public final class Comandos {
 	}
 
 	/** @param c el nombre y, si se ha pulsado en una ventana, cuál es */
+	/** Desde un menú, un clic sin querer no le quita el permiso a nadie. */
+	private static void preguntarAmigo(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+		String n = StringArgumentType.getString(c, "jugador");
+		int ventana = IntegerArgumentType.getInteger(c, "ventana");
+		Administracion.confirmar(
+			j, "¿Seguro que quieres quitar a " + n + "?", "&fYa no podrá construir ni abrir cofres en tus parcelas y en tus bases.", "No, mantener el permiso", "&cSí, quitarlo",
+			"/amigos quitar " + n + " " + ventana + " confirmar", ventana == 0 ? "/amigos" : "/parcela opciones " + ventana
+		);
+	}
+
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
 		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
 			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela o protege una base. ").append(Texto.boton("&e[Conseguir una parcela]", "/parcela", "&7La primera es gratis")).append(" ").append(Texto.boton("&e[Proteger una base]", "/base", "&7El primer Centinela es gratis")));

@@ -235,9 +235,9 @@ final class MenuBase {
 	private static void seguro(ServerPlayer j, Bases.Base b) {
 		int n = numero(b);
 		abrir(
-			j, "&l¿Retirar el Centinela?", true, DialogAction.CLOSE,
+			j, "&l¿Seguro que quieres retirar el Centinela?", true, DialogAction.CLOSE,
 			List.of(texto("&fCualquier jugador podrá construir, romper y abrir los cofres de la base " + n + ".\n&7El Centinela y las torretas vuelven a tu inventario y podrás colocarlos en otro sitio.")),
-			List.of(), List.of(boton("barrier", "&cRetirar el Centinela", null, ANCHO, orden("/base retirar " + n + " confirmar"))), boton("Volver", null, 100, orden("/base ver " + n)), 1
+			List.of(), List.of(boton("No, conservarlo", null, 150, orden("/base ver " + n)), boton("&cSí, retirarlo", null, 150, orden("/base retirar " + n + " confirmar"))), null, 2
 		);
 	}
 

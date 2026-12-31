@@ -160,8 +160,8 @@ public final class MenuMusica {
 		String que = Musica.nombre(m);
 		if (!seguro) {
 			Ventanas.abrir(
-				j, "&e&l¿Eliminar «" + que + "»?", true, DialogAction.CLOSE, List.of(texto("&fLos discos que la llevan se quedarán sin sonido. &cNo se puede deshacer.")), List.of(),
-				List.of(boton("Conservarla", null, MEDIO, orden("/musica mias")), boton("&cEliminar", null, MEDIO, orden("/musica eliminar " + cual + " confirmar"))), null, 2
+				j, "&l¿Seguro que quieres eliminarla?", true, DialogAction.CLOSE, List.of(texto("&fVas a eliminar &e«" + que + "»&f. Los discos que la llevan se quedarán sin sonido. &cNo se puede deshacer.")), List.of(),
+				List.of(boton("No, conservarla", null, MEDIO, orden("/musica mias")), boton("&cSí, eliminarla", null, MEDIO, orden("/musica eliminar " + cual + " confirmar"))), null, 2
 			);
 			return;
 		}
@@ -205,10 +205,14 @@ public final class MenuMusica {
 		)));
 	}
 
-	static void borrar(ServerPlayer j) {
+	static void borrar(ServerPlayer j, boolean seguro) {
 		ItemStack i = enMano(j);
 		if (AudioPlayerApi.instance().getAudioData(i).isEmpty()) {
 			j.sendSystemMessage(Texto.aviso("&fLo que llevas en la mano no tiene ninguna canción grabada."));
+			return;
+		}
+		if (!seguro) {
+			Administracion.confirmar(j, "¿Seguro que quieres borrar la grabación?", "&fLo que llevas en la mano dejará de sonar. Podrás grabar otra canción.", "No, conservarla", "&cSí, borrarla", "/musica borrar confirmar", "/musica");
 			return;
 		}
 		AudioData.clear(j.level().getServer(), i);

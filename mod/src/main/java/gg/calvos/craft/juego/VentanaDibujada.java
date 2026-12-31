@@ -657,7 +657,7 @@ final class VentanaDibujada {
 			if (s == null) {
 				return null;
 			}
-			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : discreto ? SUAVE : BLANCO;
+			int color = principal ? ORO : t.color == CORAL || t.color == SUAVE || t.color == APAGADO ? t.color : discreto ? CIELO : BLANCO;
 			r.append(Component.literal(s).withStyle(e -> e.withFont(Lamina.letra("ventana_boton")).withColor(color)));
 		}
 		return r.withStyle(Style::withoutShadow);
