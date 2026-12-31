@@ -56,6 +56,8 @@ final class AvisoVersion {
 		ServerData datos = new ServerData("CalvosCraft", CalvosCraftCliente.DIRECCION, ServerData.Type.OTHER);
 		EventLoopGroupHolder red = EventLoopGroupHolder.remote(mc.options.useNativeTransport());
 		Util.nonCriticalIoPool().execute(() -> {
+			// Ese hilo puede venir de otro mod y no encontrar las clases del juego: sin esto, a veces se cerraba al llegar al menú principal.
+			Thread.currentThread().setContextClassLoader(AvisoVersion.class.getClassLoader());
 			try {
 				SONDA.pingServer(datos, () -> {}, () -> mc.execute(() -> comparar(datos.motd)), red);
 			} catch (Exception e) {
