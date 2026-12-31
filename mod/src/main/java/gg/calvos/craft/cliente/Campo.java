@@ -15,7 +15,7 @@ final class Campo {
 	static final int ALTO = 32;
 	private static final int AIRE = 10;
 	private final EditBox caja;
-	private final String pista;
+	private String pista;
 	private float x, y, w, corrida;
 	private int[] sitios = {0};
 
@@ -28,6 +28,10 @@ final class Campo {
 
 	String texto() {
 		return this.caja.getValue().strip();
+	}
+
+	void pista(String pista) {
+		this.pista = pista;
 	}
 
 	void vaciar() {

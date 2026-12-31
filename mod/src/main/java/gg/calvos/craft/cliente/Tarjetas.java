@@ -578,7 +578,7 @@ public final class Tarjetas {
 		return partir(p, "fina_12", texto, cabe, 4);
 	}
 
-	private static List<String> partir(Pintor p, String letra, String texto, float cabe, int lineas) {
+	static List<String> partir(Pintor p, String letra, String texto, float cabe, int lineas) {
 		List<String> l = new ArrayList<>();
 		String linea = "";
 		for (String palabra : texto.split(" ")) {
