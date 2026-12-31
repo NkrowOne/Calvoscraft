@@ -238,6 +238,24 @@
    "chars": [
     "\ue617"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_palacio_00.png",
+   "height": 15,
+   "ascent": -72,
+   "chars": [
+    "\ue618"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_palacio_00.png",
+   "height": 18,
+   "ascent": -75,
+   "chars": [
+    "\ue619"
+   ]
   }
  ]
 }

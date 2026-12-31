@@ -12,9 +12,14 @@ from generar_menu_misiones import DATOS
 from plano_ciudad import BARRIOS, datos
 
 LINEAS = [34.5 + 18 * n for n in range(4)]
-#: Dónde va cada uno a la derecha del plano (columna, línea). La plaza va en el botón de abajo.
-CELDAS = {"plaza": None, "auditorio": (0, 0), "invernadero": (1, 0), "cerezo": (0, 1), "sur": (1, 1), "oeste": (0, 2), "este": (1, 2), "artes_o": (0, 3), "artes_e": (1, 3)}
-COLUMNAS, ANCHO = (62, 117.5), 53.5
+#: Dónde va cada uno a la derecha del plano (primer hueco, línea y cuántos huecos ocupa, de los seis de la línea). La plaza va en el botón de abajo.
+CELDAS = {"plaza": None, "auditorio": (0, 0, 3), "invernadero": (3, 0, 3), "cerezo": (0, 1, 3), "sur": (3, 1, 3), "oeste": (0, 2, 3), "este": (3, 2, 3), "artes_o": (0, 3, 2), "palacio": (2, 3, 2), "artes_e": (4, 3, 2)}
+
+
+def hueco(m):
+    """Esquina y ancho de su casilla. Las mismas cuentas que en MenuPostes.java."""
+    c, n, k = CELDAS[m["id"]]
+    return 62 + 18.5 * c, LINEAS[n], 18.5 * k - 2
 
 
 def rombo(l, x, y, r, color):
@@ -30,7 +35,12 @@ def cristal(l, x, y, r, barrio):
 
 def celda(l, m, y, x):
     cristal(l, x + 6.6, y + 8, 2.9, m["barrio"])
-    l.texto(m["n"], x + 12.4, y + 10.2, 6.2, BLANCO)
+    if CELDAS[m["id"]][2] == 3:
+        l.texto(m["n"], x + 12.4, y + 10.2, 6.2, BLANCO)
+    else:  # las estrechas, en dos líneas si hace falta
+        partes = m["n"].split(", ")
+        for i, t in enumerate(partes):
+            l.texto(t, x + 11.6, y + 9.9 - 3 * (len(partes) - 1) + 6 * i, 5.4, BLANCO)
 
 
 def senal(l, m, k=1.0):
@@ -46,11 +56,11 @@ def destinos(postes):
     for m in postes:
         senal(l, m)
         if CELDAS[m["id"]]:
-            c, n = CELDAS[m["id"]]
-            l.caja(COLUMNAS[c], LINEAS[n] + 0.8, ANCHO, 16, 5, SOMBRA)
-            l.caja(COLUMNAS[c], LINEAS[n], ANCHO, 16, 5, CARTA2)
-            l.caja(COLUMNAS[c] + 0.7, LINEAS[n] + 0.7, ANCHO - 1.4, 14.6, 4.4, CARTA)
-            celda(l, m, LINEAS[n], COLUMNAS[c])
+            x, y, ancho = hueco(m)
+            l.caja(x, y + 0.8, ancho, 16, 5, SOMBRA)
+            l.caja(x, y, ancho, 16, 5, CARTA2)
+            l.caja(x + 0.7, y + 0.7, ancho - 1.4, 14.6, 4.4, CARTA)
+            celda(l, m, y, x)
     return l.lista()
 
 
@@ -67,11 +77,10 @@ def aqui(m):
 
 def marco(m):
     """Su nombre, con el borde dorado."""
-    c, n = CELDAS[m["id"]]
-    x, y = COLUMNAS[c], LINEAS[n]
-    l = Lienzo(int(x) - 1, int(y), round(ANCHO) + 3, 18)
-    l.caja(x, y, ANCHO, 16, 5, ORO)
-    l.caja(x + 1, y + 1, ANCHO - 2, 14, 4, CARTA)
+    x, y, ancho = hueco(m)
+    l = Lienzo(int(x) - 1, int(y), round(ancho) + 3, 18)
+    l.caja(x, y, ancho, 16, 5, ORO)
+    l.caja(x + 1, y + 1, ancho - 2, 14, 4, CARTA)
     celda(l, m, y, x)
     return l.lista()
 
@@ -99,8 +108,8 @@ def main():
         x, y = en(m["x"], m["z"])
         trozos["aqui"][m["id"]] = pieza(aqui(m), int(x) - 7, int(y) - 7, f"aqui_{m['id']}")
         if CELDAS[m["id"]]:
-            c, n = CELDAS[m["id"]]
-            trozos["marcos"][m["id"]] = pieza(marco(m), int(COLUMNAS[c]) - 1, int(LINEAS[n]), f"marco_{m['id']}")
+            x, y, _ = hueco(m)
+            trozos["marcos"][m["id"]] = pieza(marco(m), int(x) - 1, int(y), f"marco_{m['id']}")
     (RES / "font/postes_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     (DATOS / "menu_postes.json").write_text(json.dumps(trozos | {"medidas": {}}) + "\n")
 
