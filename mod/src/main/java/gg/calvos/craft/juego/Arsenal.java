@@ -23,7 +23,7 @@ final class Arsenal {
 		}
 		ItemStack i = Stream.of(InteractionHand.values()).map(j::getItemInHand).filter(x -> Armas.suya(j.getUUID(), x) || !Aspectos.para(x).isEmpty()).findFirst().orElse(ItemStack.EMPTY);
 		if (Armas.suya(j.getUUID(), i)) {
-			abrir(j, Armas.puesto(i), Propio.rota(i) ? "Menuda paliza le has dado. Que Roque le haga el mantenimiento." : "Buena elección. Esa es de las mías.");
+			abrir(j, Armas.puesto(i), Propio.rota(i) ? "Menuda paliza le has dado. Llévala al taller." : "Buena elección. Esa es de las mías.");
 			return;
 		}
 		List<Aspectos.Aspecto> valen = Aspectos.para(i);

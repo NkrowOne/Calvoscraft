@@ -1,5 +1,5 @@
 """Tras compilar, comprueba que cada cara de cada modelo enseña los mismos puntos con las imágenes compactadas (mod/gradle/compactar.gradle) que con las del repositorio."""
-import json,glob,os,numpy as np,collections
+import json,glob,os,subprocess,sys,numpy as np,collections
 from PIL import Image
 Image.MAX_IMAGE_PIXELS=None
 RAIZ=os.path.abspath(os.path.join(os.path.dirname(__file__),'../../..')); A=RAIZ+'/mod/src/main/resources/assets/'; B=RAIZ+'/mod/build/resources/main/assets/'
@@ -37,3 +37,5 @@ for f in glob.glob(B+'*/textures/item/**/*.png',recursive=True):
     s=A+f[len(B):]; w0,h0=Image.open(s).size; px[0]+=w0*h0
     if (w0,h0)==(w,h) and w*h>30000: G['IGUAL '+k]+=w*h
 print([p/1e6 for p in px]); print([(k,round(v/1e6,2)) for k,v in G.most_common(16)]); print([(k,round(v/1e6,2)) for k,v in G.most_common() if 'IGUAL' in k][:10])
+# Las esculturas de antes, sin ajustar, enseñan en la mano líneas de puntos.
+print(subprocess.run([sys.executable,RAIZ+'/herramientas/ajustar_laminas.py','--comprobar'],capture_output=True,text=True).stdout.strip())

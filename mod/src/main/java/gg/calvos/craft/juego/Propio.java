@@ -9,8 +9,10 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -188,12 +190,26 @@ public final class Propio {
 			return dano;
 		}
 		if (j != null && i.getDamageValue() < tope) {
-			String nombre = i.getHoverName().getString();
-			MutableComponent aviso = Texto.aviso("&e" + nombre + " &fse ha quedado sin durabilidad y necesita mantenimiento. Roque lo hace en su taller. ");
-			j.sendSystemMessage(Formularios.usa(j) ? aviso.append(Texto.de("&fEscribe &e/taller&f en la ciudad.")) : aviso.append(Texto.boton("&e[Ir al taller]", "/taller", "&7Una flecha te guía hasta Roque")));
+			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Roque lo hace en su taller. ")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
 		}
 		return tope;
+	}
+
+	/** Ha intentado reparar un arma especial en el yunque. */
+	public static void soloEnElTaller(Player quien) {
+		if (quien instanceof ServerPlayer j) {
+			alTaller(j, Texto.aviso("&fEl mantenimiento de las armas especiales lo hace Roque en su taller. "));
+		}
+	}
+
+	/** Cada jugador lee el de un objeto corriente en su idioma. */
+	private static MutableComponent nombre(ItemStack i, ChatFormatting color) {
+		return Component.empty().withStyle(color).append(i.getHoverName().copy().withStyle(color));
+	}
+
+	private static void alTaller(ServerPlayer j, MutableComponent aviso) {
+		j.sendSystemMessage(aviso.append(Formularios.usa(j) ? Texto.de("&fEscribe &e/taller&f en la ciudad.") : Texto.boton("&e[Ir al taller]", "/taller", "&7Una flecha te guía hasta Roque")));
 	}
 
 	/** Si no le queda durabilidad y no se rompe: no sirve hasta que se repara. */
@@ -202,7 +218,7 @@ public final class Propio {
 	}
 
 	/** Las armas especiales solo se reparan en el taller. @param pieza lo que se ha puesto en el yunque @param otra lo que se le añade @param sale lo que saldría @return lo que sale */
-	public static ItemStack yunque(Player quien, ItemStack pieza, ItemStack otra, ItemStack sale) {
+	public static ItemStack yunque(ItemStack pieza, ItemStack otra, ItemStack sale) {
 		if (sale.isEmpty() || Armas.dueno(pieza) == null && Armas.dueno(otra) == null) {
 			return sale;
 		}
@@ -214,7 +230,6 @@ public final class Propio {
 		ItemStack antes = pieza.copy();
 		antes.set(DataComponents.REPAIR_COST, igual.getOrDefault(DataComponents.REPAIR_COST, 0));
 		if (Armas.dueno(otra) != null || pieza.isValidRepairItem(otra) || ItemStack.matches(igual, antes)) {
-			quien.sendOverlayMessage(Texto.de("&fEl mantenimiento de las armas especiales lo hace Roque en su taller: &e/taller"));
 			return ItemStack.EMPTY;
 		}
 		return igual;
@@ -225,7 +240,7 @@ public final class Propio {
 		if (!(quien instanceof ServerPlayer j) || !rota(i)) {
 			return false;
 		}
-		j.sendSystemMessage(Texto.de("&c" + i.getHoverName().getString() + " necesita mantenimiento. &fRoque lo hace en su taller: &e/taller"), true);
+		j.sendSystemMessage(nombre(i, ChatFormatting.RED).append(Texto.de("&c necesita mantenimiento. &fRoque lo hace en su taller: &e/taller")), true);
 		return true;
 	}
 }
