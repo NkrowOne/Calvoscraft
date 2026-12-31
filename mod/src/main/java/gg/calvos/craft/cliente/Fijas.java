@@ -5,6 +5,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Mallas.Malla;
 import gg.calvos.craft.cliente.Mallas.Tramo;
 import java.util.ArrayDeque;
@@ -31,7 +32,7 @@ import org.lwjgl.system.MemoryUtil;
 public final class Fijas {
 	/** Cuántas veces seguidas hay que verla quieta, y cuántos bytes se suben como mucho en cada fotograma. */
 	private static final int QUIETA = 30, SUBIDA = 4 << 20;
-	private static final int PRIMERO = 16 << 20, TOPE = 128 << 20;
+	private static final int PRIMERO = 16 << 20, TOPE = 64 << 20;
 	/** Vértices que se dibujan de una vez: hasta aquí bastan los índices cortos. */
 	private static final int JUNTOS = 60000;
 	/** Lo que puede bailar una pieza sin contar como movida, en bloques, y a cuánto del ancla se empieza de nuevo. */
@@ -43,6 +44,7 @@ public final class Fijas {
 	private static Grupo actual;
 	private static long fotograma;
 	private static int subido;
+	private static boolean lleno;
 
 	private Fijas() {}
 
@@ -198,7 +200,7 @@ public final class Fijas {
 
 		/** Entre dos fotogramas, si algo no cabía: empieza de cero, con más sitio si se llenó enseguida. Si ya no puede crecer, espera, para no estar siempre subiendo. */
 		void repasar() {
-			if (this.pide == 0) {
+			if (this.pide == 0 || lleno) {
 				return;
 			}
 			long cabe = Math.max(this.bytes, PRIMERO), hace = fotograma - this.vaciado;
@@ -215,11 +217,21 @@ public final class Fijas {
 				}
 				cabe = TOPE;
 			}
+			GpuBuffer otra;
+			try {
+				long bytes = cabe;
+				otra = RenderSystem.getDevice().createBuffer(() -> "Esculturas de CalvosCraft", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, bytes);
+			} catch (RuntimeException e) {
+				// Una gráfica con poca memoria: se queda con lo que ya tenía, y el resto se copia como antes.
+				lleno = true;
+				CalvosCraft.LOG.warn("La gráfica no tiene más sitio para las esculturas", e);
+				return;
+			}
 			if (this.memoria != null) {
 				VIEJOS.add(new Viejo(this.memoria, fotograma));
 			}
 			this.bytes = (int) cabe;
-			this.memoria = RenderSystem.getDevice().createBuffer(() -> "Esculturas de CalvosCraft", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, cabe);
+			this.memoria = otra;
 			this.usados = 0;
 			this.tanda++;
 			this.vaciado = fotograma;
