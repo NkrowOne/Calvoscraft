@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.AvisoPayload;
 import gg.calvos.craft.red.RecordatorioPayload;
@@ -19,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * A los diez segundos de entrar, lo que tiene pendiente y con qué tecla se abre «Mi perfil». Con el modpack, un tablón con notas al lado del minimapa (cliente/TarjetaMenu).
- * Sin él y en Bedrock no existe la tecla: una línea en el chat, con la orden. El aviso con forma de logro diría «Objetivo conseguido».
+ * En Bedrock, una tarjeta dorada, y «Mi perfil» se abre con el gesto de {@link AvisosBedrock}. Sin el modpack no existe la tecla: una línea en el chat, con su botón.
  * No insiste: ver {@link #DESCANSA}. Se puede silenciar (ver Notificaciones).
  */
 final class Recordatorio {
@@ -30,6 +29,7 @@ final class Recordatorio {
 	private static final int ESPERA = 2 * 60 * 20;
 	/** Lo que tarda en repetir lo mismo a quien sale y vuelve a entrar. */
 	private static final long DESCANSA = 30 * 60_000L;
+	private static final String TARJETA = "recordatorio";
 	/** Las que se dibujan. */
 	private static final int CABEN = 3;
 	/** Sin nada pendiente, una sola nota y una vez al día. */
@@ -82,7 +82,11 @@ final class Recordatorio {
 	static void dejar(ServerPlayer j) {
 		CUANDO.remove(j.getUUID());
 		if (A_LA_VISTA_DE.remove(j.getUUID())) {
-			ServerPlayNetworking.send(j, new RecordatorioPayload(List.of(), 0, 0));
+			if (ServerPlayNetworking.canSend(j, RecordatorioPayload.TYPE)) {
+				ServerPlayNetworking.send(j, new RecordatorioPayload(List.of(), 0, 0));
+			} else {
+				AvisosBedrock.quitar(j, TARJETA);
+			}
 		}
 	}
 
@@ -123,6 +127,15 @@ final class Recordatorio {
 		}
 		apuntar(j, l);
 		SIN_NADA.put(id, hoy);
+		if (AvisosBedrock.puede(j)) {
+			A_LA_VISTA_DE.add(id);
+			int dura = A_LA_VISTA + POR_CADA_UNO * Math.clamp(n + 2, 1, CABEN + 2);
+			AvisosBedrock.poner(j, TARJETA, new AvisosBedrock.Carta(
+				true, AvisosBedrock.figura(n == 0 ? "perfil" : l.getFirst().figura()), "Mi perfil", n == 0 ? "Mira qué hay para hoy" : "Tienes pendiente",
+				n == 0 ? "Consulta tus misiones, viajes y amigos." : Administracion.mayuscula(frase(l)) + ".", "", "Agáchate y abre el inventario para verlo.", dura, dura, null
+			));
+			return;
+		}
 		if (ServerPlayNetworking.canSend(j, RecordatorioPayload.TYPE)) {
 			A_LA_VISTA_DE.add(id);
 			List<RecordatorioPayload.Nota> notas = n == 0 ? NADA : l.stream().limit(CABEN).map(q -> new RecordatorioPayload.Nota(q.figura(), q.haz())).toList();
@@ -130,9 +143,7 @@ final class Recordatorio {
 			return;
 		}
 		MutableComponent linea = Texto.destacado("consejo", n == 0 ? "&fConsulta tus misiones, viajes y amigos. " : "&f&lTienes pendiente:&f " + frase(l) + ". ");
-		if (Bedrock.es(j)) {
-			linea.append(Texto.de("Escribe &e/perfil&f."));
-		} else if (ServerPlayNetworking.canSend(j, AvisoPayload.TYPE)) { // Un modpack anterior: tiene la tecla, pero no la tarjeta.
+		if (ServerPlayNetworking.canSend(j, AvisoPayload.TYPE)) { // Un modpack anterior: tiene la tecla, pero no la tarjeta.
 			linea.append(Texto.de("Pulsa ")).append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de("."));
 		} else {
 			linea.append(Texto.boton("&a[Abrir mi perfil]", "/perfil", "&7/perfil"));
