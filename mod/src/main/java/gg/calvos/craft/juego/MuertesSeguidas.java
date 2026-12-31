@@ -128,7 +128,7 @@ public final class MuertesSeguidas {
 			return;
 		}
 		String quedan = tumba.isProtected() ? "&fTu tumba guarda tus objetos, protegidos &e" + minutos(tumba) + "&f. " : "&fTu tumba sigue guardando tus objetos, pero ya puede abrirla cualquiera. ";
-		j.sendSystemMessage(Texto.aviso(quedan + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Qué hay dentro y dónde está")));
+		j.sendSystemMessage(Texto.aviso(quedan + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Qué hay dentro, dónde está y viaje por " + ViajeTumba.PRECIO + " monedas")));
 	}
 
 	static long segundos(Grave tumba) {

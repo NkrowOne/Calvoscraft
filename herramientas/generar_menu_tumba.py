@@ -19,6 +19,7 @@ VACIOS, FIN = ("helmet", "chestplate", "leggings", "boots", "shield"), (13, 15, 
 PREGUNTAS = {
     "abrir": ("¿Dejar que otros la abran?", ("Cualquier jugador podrá abrir tu tumba", "y llevarse lo que hay dentro.", "No se puede deshacer."), "No, mantenerla protegida", "Sí, dejar que la abran"),
     "eliminar": ("¿Eliminar la tumba?", ("Tus objetos quedan en el suelo, donde está.", "Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, conservarla", "Sí, eliminarla"),
+    "viajar": ("¿Viajar hasta tu tumba?", ("Apareces junto a ella", "y pagas 100 monedas."), "No, quedarme aquí", "Sí, viajar por 100 monedas"),
     "soltar": ("¿Soltarlo todo al suelo?", ("La tumba se rompe y los objetos caen", "a su lado. Cualquiera podrá recogerlos", "y desaparecen a los 5 minutos."), "No, dejarlo dentro", "Sí, soltarlo todo"),
 }
 
@@ -127,13 +128,18 @@ def pie(*botones, texto=None):
     return l.lista()
 
 
-def pregunta(titulo, lineas, no, si):
+def pregunta(titulo, lineas, no, si, pago=False):
+    """@param pago si es una compra: el «Sí» no destruye nada y va a la derecha, lejos del botón que se acaba de pulsar"""
     l = Lienzo(4, 34, 168, 92)
     l.caja(5, 36, 166, 69, 6, CARTA)
     l.texto(titulo, 88, 53, 9.6, BLANCO, "ms")
     for i, t in enumerate(lineas):
         l.texto(t, 88, 68 + 10.6 * i, 7.2, SUAVE, "ms")
     # El «No» cae bajo el ratón de quien acaba de pulsar: un doble clic no confirma nada.
+    if pago:
+        boton(l, 5, 109, 91, 14.6, no, 6.8)
+        boton(l, 98.6, 109, 72.4, 14.6, si, 5.7, True)
+        return l.lista()
     boton(l, 5, 109, 73.4, 14.6, si, 6.2)
     boton(l, 81.4, 109, 89.6, 14.6, no, 6.8, True)
     return l.lista()
@@ -153,8 +159,8 @@ PIES = {
     "recoger_abrir": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Dejar que otros la abran", 5.7)),
     "recoger_soltar": lambda: pie((5, 91, "Recogerlo todo", 7.8, True), (98.6, 72.4, "Soltarlo todo al suelo", 5.7)),
     "lejos": lambda: pie(texto=(5, 166)),
-    "lejos_abrir": lambda: pie((5, 91, "Dejar que otros la abran", 6.6), (98.6, 72.4, "Eliminar la tumba", 6.6)),
-    "lejos_eliminar": lambda: pie((5, 166, "Eliminar la tumba", 7.2)),
+    "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por 100 monedas", 6.2, True), (81.4, 51.2, "Abrirla a todos", 5.7), (135.4, 35.6, "Eliminarla", 5.7)),
+    "lejos_viajar": lambda: pie((5, 91, "Viajar por 100 monedas", 7, True), (98.6, 72.4, "Eliminar la tumba", 6.6)),
 }
 
 
@@ -169,7 +175,7 @@ def main():
         "flechas": piezas(flechas(), 42, 18, letras, prov, "tumba_flechas"),
     }
     trozos |= {k: piezas(f(), 4, 108, letras, prov, f"tumba_{k}") for k, f in PIES.items()}
-    trozos |= {f"pregunta_{k}": piezas(pregunta(*v), 4, 34, letras, prov, f"tumba_pregunta_{k}") for k, v in PREGUNTAS.items()}
+    trozos |= {f"pregunta_{k}": piezas(pregunta(*v, pago=k == "viajar"), 4, 34, letras, prov, f"tumba_pregunta_{k}") for k, v in PREGUNTAS.items()}
     trozos["vacios"] = []
     for n, cual in enumerate(VACIOS):
         c = chr(next(letras))
@@ -191,7 +197,7 @@ if __name__ == "__main__":
     main()
     # Para verlo sin abrir el juego: python3 generar_menu_tumba.py ver.png
     if len(sys.argv) > 1:
-        casos = [(huecos(), PIES["recoger_abrir"]()), (huecos(), PIES["lejos_abrir"]()), (pregunta(*PREGUNTAS["abrir"]), None), (pregunta(*PREGUNTAS["eliminar"]), None)]
+        casos = [(huecos(), PIES["lejos_viajar"]()), (huecos(), PIES["lejos_viajar_abrir"]()), (pregunta(*PREGUNTAS["viajar"], pago=True), None), (pregunta(*PREGUNTAS["eliminar"]), None)]
         todo = Image.new("RGBA", (ANCHO * E * len(casos), ALTO * E), (70, 90, 110, 255))
         for n, (medio, p) in enumerate(casos):
             im = fondo()
