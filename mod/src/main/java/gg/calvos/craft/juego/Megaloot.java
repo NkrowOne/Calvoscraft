@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Ventanas.texto;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.MaquinaMegaloot;
 import gg.calvos.craft.ciudad.SonidoSuerte;
@@ -222,7 +223,8 @@ public final class Megaloot {
 	static void ventana(ServerPlayer j) {
 		List<List<MutableComponent>> filas = new ArrayList<>();
 		for (Nivel n : NIVELES) {
-			String objetos = n.objetos.stream().map(p -> mayuscula(p.texto())).collect(Collectors.joining(", "));
+			String objetos = Bedrock.es(j) ? mayuscula(n.objetos.stream().map(Premio::texto).collect(Collectors.joining(", ")))
+				: n.objetos.stream().map(p -> mayuscula(p.texto())).collect(Collectors.joining(", "));
 			filas.add(List.of(
 				n.titulo(), Texto.de("&f" + porcentaje((double) n.veces / TODAS)), Texto.de("&e¤" + Texto.numero(n.monedas)),
 				Marca.poner(Texto.de("&f" + objetos), "celda;premios=" + n.objetos.stream().map(p -> dibujo(p.item)).collect(Collectors.joining(",")))

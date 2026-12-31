@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -60,6 +61,9 @@ public final class VentanaDibujada {
 	private static final int BLANCO = 0xF4F7FF, SUAVE = 0xA5B4D4, APAGADO = 0x7283AB, ORO = 0xFFCC4D, VERDE = 0x58C47A, CORAL = 0xF77575, CIELO = 0x8FBBE6, HUNDIDA = 0x0B1226;
 	/** Lo que ocupa el paisaje de la cabecera, a la derecha. */
 	private static final int PAISAJE = 200;
+
+	/** La de cada premio de una lista, menos el primero: con el modpack van sueltos. */
+	private static final Pattern MAYUSCULA = Pattern.compile(", \\p{Lu}");
 
 	/** Un trozo de texto seguido, con su letra, su color y lo que hace al pulsarlo. */
 	private record Tramo(String texto, boolean gruesa, int color, Style estilo) {
@@ -498,6 +502,7 @@ public final class VentanaDibujada {
 				continue;
 			}
 			MutableComponent l = Component.empty();
+			List<MutableComponent> siguen = new ArrayList<>();
 			for (int i = 0; i < Math.min(celdas.size(), cs.length); i++) {
 				List<Tramo> tramos = tramos(celdas.get(i));
 				if (tramos == null) {
@@ -516,12 +521,30 @@ public final class VentanaDibujada {
 					if (s == null) {
 						return false;
 					}
+					if (Marca.leer(celdas.get(i)).containsKey("premios")) {
+						// Varios premios: los que no caben en la línea siguen en la de abajo.
+						s = MAYUSCULA.matcher(s).replaceAll(m -> m.group().toLowerCase(Locale.ROOT));
+						for (int corte; LAMINA.ancho(s, alto) > hay; s = s.substring(corte + 1)) {
+							corte = s.lastIndexOf(' ');
+							while (corte > 0 && LAMINA.ancho(s.substring(0, corte), alto) > hay) {
+								corte = s.lastIndexOf(' ', corte - 1);
+							}
+							if (corte <= 0) {
+								break;
+							}
+							siguen.add(poner(s.substring(0, corte), t, x + sitio[i]));
+						}
+						siguen.add(poner(recortar(s, alto, hay), t, x + sitio[i]));
+						l.append(siguen.removeFirst());
+						continue;
+					}
 					s = recortar(s, alto, hay - van);
 					l.append(poner(s, t, x + sitio[i] + van));
 					van += LAMINA.ancho(s, alto);
 				}
 			}
 			lineas.add(l);
+			lineas.addAll(siguen);
 		}
 		return true;
 	}

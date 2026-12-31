@@ -22,8 +22,8 @@ public final class MaquinaCaida {
 	static final float PASO_X = 2.923077F, PRIMERA = 44, BAJA = 2.3F, SUELO = 15.2F;
 	/** La bola: lo que mide, lo que sobresale, la altura a la que toca el clavo y desde la que sale. */
 	private static final float RADIO = 1.25F, SALE = 2.6F, ENCIMA = 1.5F, ARRIBA = 49.5F;
-	/** La placa de los premios: lados, alturas y lo que sobresale. El precio queda a su izquierda. */
-	private static final float[] PLACA = {0, 15, 0.8F, 5.6F, 7.6F};
+	/** La placa con el precio y «Ver los premios»: lados, alturas y lo que sobresale. Enseña los premios entera, para que nadie pague sin querer. */
+	private static final float[] PLACA = {-15, 15, 0.8F, 5.6F, 7.6F};
 
 	/** Lo que tarda en llegar al primer clavo, en pasar de uno a otro y en caer en su casilla; y lo que se queda en ella. */
 	public static final int ENTRA = 9, SALTO = 4, CAE = 8, QUEDA = 26;

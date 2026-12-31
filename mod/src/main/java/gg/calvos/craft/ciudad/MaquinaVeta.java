@@ -30,8 +30,8 @@ public final class MaquinaVeta {
 	public static final int LADO_BLOQUES = 5, BLOQUES = LADO_BLOQUES * LADO_BLOQUES;
 	/** El hueco de los bloques, en puntos: dónde empieza por la izquierda y por abajo, lo que mide cada uno y dónde queda su cara. */
 	static final float IZQUIERDA = -14, ABAJO = 16, LADO = 5.6F, CARA = 11.4F;
-	/** La placa de los premios: lados, alturas y lo que sobresale. El precio queda a su izquierda. */
-	private static final float[] PLACA = {0, 14, 4.4F, 10.6F, 13.6F};
+	/** La placa con el precio y «Ver los premios»: lados, alturas y lo que sobresale. Enseña los premios entera, para que nadie pague sin querer. */
+	private static final float[] PLACA = {-14, 14, 4.4F, 10.6F, 13.6F};
 
 	/** Lo que tarda en vaciarse la pared; lo que brillan los que se van a romper y lo que tardan en romperse. */
 	public static final int VACIA = 8, BRILLA = 14, ROMPE = 5;

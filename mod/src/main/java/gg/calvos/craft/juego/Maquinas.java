@@ -67,9 +67,12 @@ final class Maquinas {
 		}
 	}
 
-	/** La que tiene más cerca, o null si aún no hay ninguna. */
+	/** La que tiene más cerca de las que mira; si no mira a ninguna, la más cercana. Null si aún no hay ninguna. */
 	static <M> M masCerca(ServerPlayer j, List<M> todas, Function<M, Vec3> donde) {
-		return todas.stream().min(Comparator.comparingDouble(m -> donde.apply(m).distanceTo(j.position()))).orElse(null);
+		return todas.stream().min(Comparator.comparingDouble(m -> {
+			Vec3 va = donde.apply(m).subtract(j.position());
+			return va.length() + (j.getLookAngle().dot(va) > 0 ? 0 : LEJOS); // A su espalda puede haber otra más cerca
+		})).orElse(null);
 	}
 
 	/** Si está delante de ella. Si no, le dice que se acerque. @param cual con su artículo: «una Megaloot» */

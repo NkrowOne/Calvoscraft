@@ -1273,17 +1273,20 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 
-		/** Varios objetos en una celda, cada uno con su nombre al lado en dos líneas como mucho. */
+		/** Dónde empieza cada objeto de una celda, de 0 a 1: el del medio tiene el nombre más largo. */
+		private static final float[] PREMIOS = {0, 0.305F, 0.68F, 1};
+
+		/** Hasta tres objetos en una celda, cada uno con su nombre al lado en dos líneas como mucho. */
 		private void premios(Pintor p, String[] dibujos, String[] nombres, float x, float centro, float ancho) {
-			float cada = ancho / 3;
-			for (int i = 0; i < dibujos.length; i++, x += cada) {
-				p.deMinecraft(dibujos[i], x, centro, 24);
+			for (int i = 0; i < dibujos.length; i++) {
+				float ix = x + ancho * PREMIOS[i], cabe = ancho * (PREMIOS[i + 1] - PREMIOS[i]) - 38;
+				p.deMinecraft(dibujos[i], ix, centro, 24);
 				String una = nombres[i], otra = "";
-				for (int k; p.mide("fina_12", una) > cada - 38 && (k = una.lastIndexOf(' ')) > 0; una = una.substring(0, k)) {
+				for (int k; p.mide("fina_12", una) > cabe && (k = una.lastIndexOf(' ')) > 0; una = una.substring(0, k)) {
 					otra = una.substring(k) + otra;
 				}
-				p.texto("fina_12", una, x + 31, centro + (otra.isEmpty() ? 4 : -3), BLANCO);
-				p.texto("fina_12", otra.strip(), x + 31, centro + 11, BLANCO);
+				p.texto("fina_12", una, ix + 31, centro + (otra.isEmpty() ? 4 : -3), BLANCO);
+				p.texto("fina_12", p.recortar("fina_12", otra.strip(), cabe + 6), ix + 31, centro + 11, BLANCO);
 			}
 		}
 	}

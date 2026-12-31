@@ -37,8 +37,8 @@ public final class MaquinaMegaloot {
 	private static final float ABIERTA = 62;
 	/** Lo que se hunde el tesoro para que cierre la tapa. */
 	private static final float HUNDE = 10;
-	/** La placa de los premios: lados, alturas y lo que sobresale. El precio queda a su izquierda. */
-	private static final float[] PLACA = {0, 14.6F, 5.2F, 9.6F, 12.8F};
+	/** La placa con el precio y «Ver los premios»: lados, alturas y lo que sobresale. Enseña los premios entera, para que nadie pague sin querer. */
+	private static final float[] PLACA = {-14.6F, 14.6F, 5.2F, 9.6F, 12.8F};
 
 	/** Lo que tarda en cerrarse, cuándo para cada rodillo mientras salen coronas y cada cuánto paran los demás cuando ya no. */
 	static final int CIERRA = 8, SIGUEN = 5;
