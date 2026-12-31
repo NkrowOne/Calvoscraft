@@ -1067,7 +1067,7 @@ public final class Juegos {
 		partida.rematar();
 		boolean enGrupo = partida.jugaban() >= GRUPO;
 		for (Jugador p : partida.todos) {
-			if (p.juega && DENTRO.containsKey(Partida.id(p))) {
+			if (p.juega && DENTRO.containsKey(Partida.id(p)) && p.participa()) {
 				Semana.sumar(p.j, "juegos", 1);
 				if (enGrupo) {
 					Semana.sumar(p.j, "grupo", 1);
@@ -1100,8 +1100,8 @@ public final class Juegos {
 		}
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		for (Jugador p : partida.todos) {
-			// Quien se va a media partida no cobra: así no compensa entrar y salir.
-			if (!p.juega || !DENTRO.containsKey(Partida.id(p))) {
+			// Quien se va a media partida o se queda quieto no cobra ni puntúa: así no compensa entrar y salir.
+			if (!p.juega || !DENTRO.containsKey(Partida.id(p)) || !p.participa()) {
 				continue;
 			}
 			boolean gana = ganan.contains(p), segundo = !gana && p.puesto == 2 && n > 2;
@@ -1110,9 +1110,7 @@ public final class Juegos {
 			}
 			puntos.put(Partida.id(p), gana ? PUNTOS_GANAR : segundo ? PUNTOS_SEGUNDO : PUNTOS_JUGAR);
 			int paga = gana ? ganan.size() > 1 ? PAGA_SEGUNDO : PAGA_GANAR : segundo ? PAGA_SEGUNDO : PAGA_JUGAR;
-			if (p.participa()) {
-				monedas.put(Partida.id(p), n == 2 ? paga / 2 : paga);
-			}
+			monedas.put(Partida.id(p), n == 2 ? paga / 2 : paga);
 		}
 		if (torneo) {
 			Map<UUID, Integer> puestos = new HashMap<>();
@@ -1151,10 +1149,11 @@ public final class Juegos {
 	/** En el torneo paga lo mismo cada juego. A quien no ha jugado de verdad se le dice por qué no cobra. */
 	private static Map<UUID, Integer> pagar(Map<UUID, Integer> puntos, Map<UUID, Integer> monedas, List<UUID> ganan) {
 		quietos();
+		List<UUID> vencen = ganan.stream().filter(puntos::containsKey).toList();
 		if (!torneo) {
-			return Marcador.repartir(puntos, monedas, ganan);
+			return Marcador.repartir(puntos, monedas, vencen);
 		}
-		Marcador.repartir(puntos, Map.of(), ganan);
+		Marcador.repartir(puntos, Map.of(), vencen);
 		return Torneo.pagar(monedas.keySet());
 	}
 
@@ -1174,14 +1173,15 @@ public final class Juegos {
 		int parte = partida.jugaban() == 2 ? 2 : 1;
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		for (Jugador p : l) {
+			if (!p.participa()) {
+				continue;
+			}
 			boolean gana = ganan.contains(p);
 			if (gana && !empate && partida.jugaban() > 1) {
 				Semana.sumar(p.j, "gana_" + partida.tipo.name().toLowerCase(), 1);
 			}
 			puntos.put(Partida.id(p), empate ? PUNTOS_SEGUNDO : gana ? PUNTOS_GANAR : PUNTOS_JUGAR);
-			if (p.participa()) {
-				monedas.put(Partida.id(p), (empate ? PAGA_SEGUNDO : gana ? PAGA_GANAR : PAGA_JUGAR) / parte);
-			}
+			monedas.put(Partida.id(p), (empate ? PAGA_SEGUNDO : gana ? PAGA_GANAR : PAGA_JUGAR) / parte);
 		}
 		if (torneo) {
 			Torneo.puntuarEquipos(puntos.keySet(), ganan.stream().map(Partida::id).toList(), empate);
@@ -1216,7 +1216,7 @@ public final class Juegos {
 		boolean tirada = asalto && gana;
 		participan.stream().filter(id -> !cobran.containsKey(id)).forEach(id -> monedas.put(id, paga));
 		if (partida.jugaban() > 1) {
-			l.forEach(id -> puntos.put(id, gana ? PUNTOS_SEGUNDO : PUNTOS_JUGAR));
+			participan.forEach(id -> puntos.put(id, gana ? PUNTOS_SEGUNDO : PUNTOS_JUGAR));
 		}
 		Set<UUID> premiados = Set.copyOf(cobran.keySet());
 		cobran.putAll(Marcador.repartir(puntos, monedas, List.of()));
@@ -1230,6 +1230,9 @@ public final class Juegos {
 				String mejor = patio.mejor();
 				if (!mejor.isEmpty()) {
 					p.j.sendSystemMessage(Texto.aviso(mejor + "&f."));
+				}
+				if (!p.participa()) {
+					continue;
 				}
 				if (gana && n >= GRUPO && partida.tipo == Tipo.ESBIRROS) {
 					Semana.sumar(p.j, "rey", 1);
