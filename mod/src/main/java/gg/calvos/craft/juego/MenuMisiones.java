@@ -609,10 +609,9 @@ final class MenuMisiones {
 			boolean fin = Misiones.terminada(id, v);
 			Avance a = pendiente(this.jugador, v);
 			Ir ir = ir(this.jugador, v);
-			this.poner(0, icono(
-				Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v), fin ? "&a" + a.que : "&f" + a.que, fin ? "" : v.equals(Misiones.activa(id)) ? "&7Progreso: &f" + a.cuenta : "&7Recompensa: &e" + a.cuenta,
-				fin ? "" : "&7Regalo al completar su historia: &f" + h.premio
-			));
+			this.poner(0, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, v), fin ? new String[] {"&a" + a.que} : new String[] {
+				"&f" + a.que, (v.equals(Misiones.activa(id)) ? "&7Progreso: &f" : "&7Recompensa: &e") + a.cuenta, "&7Regalo al completar su historia: &f" + h.premio
+			}));
 			if (ir.accion != null) {
 				this.boton(49, 1, 1, icono(Items.COMPASS, "&a" + ir.texto), x -> this.irse(ir.accion));
 			}
