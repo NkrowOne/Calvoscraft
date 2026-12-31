@@ -203,6 +203,7 @@ public final class Comandos {
 				.executes(c -> enCiudad(c, j -> Mostrador.guiar(j, "mercado")))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
+		d.register(literal("sastreria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Sastreria.CLAVE)))); // Con tilde también vale: ver Ordenes.corregir.
 		d.register(literal("armeria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Armeria.CLAVE))));
 		d.register(
 			literal("inmobiliaria")

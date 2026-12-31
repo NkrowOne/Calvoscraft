@@ -520,9 +520,9 @@
    "fin": ["Me han pedido la canción de los calvos para una boda. El novio lloró. La novia no lo sabía.", "Ahora escribo una canción sobre el codo. Nadie le ha escrito nunca al codo, y ya entiendo por qué."]
   },
   {
-   "id": "pura", "nombre": "Abuela Pura", "oficio": "tejedora de gorros", "ruta": 7, "sentido": 1, "mano": "string",
+   "id": "pura", "nombre": "Abuela Pura", "oficio": "sastra y tejedora de gorros", "puesto": "sastreria", "ruta": 7, "sentido": 1, "mano": "string",
    "ropa": ["#BEA0DC", "#785482", "#EC788C"], "alto": 2.62,
-   "hola": "Soy Pura y tejo gorros. ¿Vas a salir así, con la cabeza al aire? Ay, criatura.",
+   "hola": "Soy Pura y llevo la sastrería. ¿Vas a salir así, sin gorro y sin mochila? Ay, criatura. Haz clic en mí y lo arreglamos.",
    "frases": [
     "Una ciudad llena de calvos y nadie me compra un gorro. Luego se le enfría la cabeza a don Anselmo y dice las gilipolleces que dice.",
     "Come algo antes de salir de la ciudad, corazón. Y si te atacan, patada en los huevos y a correr.",
@@ -539,6 +539,10 @@
     "Tengo un botón de cada vecino. No preguntes cómo los he conseguido."
    ],
    "manana": ["Buenos días, cielo. ¿Has desayunado? No me mientas, que se me hinchan las narices."],
+   "tienda": [
+    "¿Qué necesitas, corazón?", "Pasa, pasa, no te quedes ahí.", "Está cosido a conciencia.", "Mira qué puntadas, cielo.", "Elige color, sin prisas.",
+    "Con esto vas la mar de bien.", "Lleva doble costura.", "No la cargues de piedras."
+   ],
    "noche": ["A estas horas refresca. Ponte una chaqueta, que luego vienen los mocos."],
    "lluvia": ["¡Pero tápate la cabeza, criatura, que está cayendo la de Dios!"],
    "finde": ["El domingo hago croquetas para todos los vecinos. Quien prefiera las de su madre, que se vaya a casa de su madre, coño."],

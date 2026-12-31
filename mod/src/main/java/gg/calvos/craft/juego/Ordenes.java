@@ -46,7 +46,7 @@ public final class Ordenes {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
+			"perfil", "pagar", "mercado", "armeria", "sastreria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
@@ -77,6 +77,7 @@ public final class Ordenes {
 		costumbre("paquetes recoger", "recogerpaquete", "recogerpaquetes", "recoger", "mibuzon");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
+		costumbre("sastreria", "sastre", "ropa", "tiendaderopa", "comprarmochila");
 		costumbre("armeria", "armas", "arma", "armero", "kit", "kits", "armadura", "armaduras", "comida", "pociones");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");

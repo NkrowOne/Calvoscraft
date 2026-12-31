@@ -129,6 +129,7 @@
 	"mercado": "mercad*, tiend*, shop, store, candela",
 	"comprar": "compr*, cuesta, precio, precios, vale una, buy",
 	"vender": "vend*, vent*, sell, comerci*, trade, tradear, intercambi*, subasta*",
+	"sastreria": "sastre*, sastra, tienda de ropa",
 	"armeria": "armeri*, casilda, armero",
 	"arma": "arma, armas, armadura*, espada*, arco y flechas, kit, kits, pocion*",
 	"comida": "comida*, comer, como carne, pan, alimento*",
@@ -541,12 +542,16 @@
 
 {"id": "mochila", "tema": "conseguir y usar una mochila",
  "preguntas": ["cómo consigo una mochila", "dónde se compran las mochilas", "cómo abro la mochila", "hay mochilas", "para qué sirve la mochila", "cuánto cuesta una mochila", "llevar más cosas encima", "tengo el inventario lleno en el mundo salvaje", "guardar cosas en la mochila"],
- "respuesta": "Candela las vende en su puesto de la plaza: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, también dentro del inventario, o escribe \"/mochila\".",
- "bedrock": "Candela las vende en su puesto de la plaza: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
+ "respuesta": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho o escribe \"/mochila\".",
+ "bedrock": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Tenla en la mano y úsala para abrirla, o escribe \"/mochila\"."},
+
+{"id": "sastreria", "tema": "la sastrería",
+ "preguntas": ["dónde está la sastrería", "qué vende la abuela Pura", "hay una tienda de ropa", "qué vende la sastrería"],
+ "respuesta": "La abuela Pura vende mochilas en su sastrería, en el centro. Escribe \"/sastreria\" y sigue la flecha."},
 
 {"id": "mochila_ampliar", "tema": "ampliar tu mochila",
  "preguntas": ["cómo amplío la mochila", "mochila más grande", "cuántos huecos tiene la mochila", "cambiar el color de la mochila", "qué estilos de mochila hay"],
- "respuesta": "Habla con Candela llevando tu mochila encima y elige «Ampliar la mía»: 18 huecos por 600 monedas y 27 por 1500 más. Conserva lo que guardas en ella, su estilo y su color, que se eligen al comprarla."},
+ "respuesta": "Habla con la abuela Pura llevando tu mochila encima y elige «Ampliar la mía»: 18 huecos por 600 monedas y 27 por 1500 más. Conserva lo que guardas en ella, su estilo y su color, que se eligen al comprarla."},
 
 {"id": "mochila_muerte", "tema": "tu mochila si mueres o peleas",
  "preguntas": ["pierdo la mochila si muero", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
