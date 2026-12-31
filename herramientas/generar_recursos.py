@@ -77,7 +77,7 @@ def fuentes():
         "calvoscraft.corona": "\ue00f\ue010\ue003\ue011\ue003\ue012\ue013\ue00c\ue00d\ue00e",
         # La tecla de «Mi perfil», en Opciones > Controles.
         "key.category.calvoscraft.calvoscraft": "CalvosCraft", "key.calvoscraft.perfil": "Abrir mi perfil",
-        "key.calvoscraft.aceptar": "Aceptar una petición o un aviso", "key.calvoscraft.rechazar": "Rechazar una petición",
+        "key.calvoscraft.aceptar": "Aceptar una petición", "key.calvoscraft.rechazar": "Rechazar una petición",
         # Cuando se acumulan varias cosas que aceptar, cada una enseña su tecla (cliente/Tarjetas.java).
         "key.calvoscraft.aceptar_2": "Aceptar la segunda, si hay varias", "key.calvoscraft.aceptar_3": "Aceptar la tercera, si hay varias",
         "key.calvoscraft.novedades": "Ver las novedades",

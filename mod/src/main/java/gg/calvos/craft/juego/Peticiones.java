@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
  * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla; en Bedrock, solo la línea del chat.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
- * Lo que solo informa, como un lugar descubierto, va con {@link #avisar}: una tarjeta como las demás, con la cabecera dorada, que se apila con ellas y se retira sola.
+ * Lo que solo informa, como un lugar descubierto, va con {@link #avisar}: una tarjeta dorada y sin teclas, que se apila con las demás y se retira sola.
  */
 public final class Peticiones {
 	/** Lo que se tiene en cuenta como quieto antes de abrir un formulario en Bedrock, en tics. */
@@ -49,14 +49,6 @@ public final class Peticiones {
 	private static final Map<UUID, Map<String, Peticion>> VISTAS = new HashMap<>();
 	private static final Map<UUID, Vec3> SITIOS = new HashMap<>();
 
-	/** Lo que hace la tecla de un aviso, y hasta cuándo. */
-	private record Ofrece(String orden, int hasta) {
-	}
-
-	private static final Map<UUID, Map<String, Ofrece>> OFRECEN = new HashMap<>();
-	/** Lo que se tarda en llegar la respuesta, en tics: la tecla vale hasta que la tarjeta se retira. */
-	private static final int COLA = 2 * 20;
-
 	private Peticiones() {
 	}
 
@@ -70,7 +62,6 @@ public final class Peticiones {
 			PENDIENTES.remove(id);
 			VISTAS.remove(id);
 			SITIOS.remove(id);
-			OFRECEN.remove(id);
 			servidor.getPlayerList().getPlayers().forEach(j -> quitar(j, viaje(id)));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Peticiones::tic);
@@ -104,20 +95,10 @@ public final class Peticiones {
 		return tarjeta;
 	}
 
-	/**
-	 * Una tarjeta que informa de algo y se retira sola. Puede ofrecer una sola cosa, que se hace con una tecla.
-	 *
-	 * @param orden la que se ejecuta como el jugador si pulsa la tecla; vacía, si no ofrece nada
-	 * @return si la ha visto; si no (juega sin el modpack o en Bedrock), quien llama lo dice de otra manera
-	 */
-	static boolean avisar(ServerPlayer j, AvisoPayload que, String orden) {
+	/** Una tarjeta que informa de algo y se retira sola. @return si la ha visto; si no (juega sin el modpack o en Bedrock), quien llama lo dice de otra manera */
+	static boolean avisar(ServerPlayer j, AvisoPayload que) {
 		if (!ServerPlayNetworking.canSend(j, AvisoPayload.TYPE)) {
 			return false;
-		}
-		if (!orden.isEmpty()) {
-			Map<String, Ofrece> suyas = OFRECEN.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
-			suyas.keySet().removeIf(id -> id.startsWith(que.serie())); // De la misma serie, solo la última conserva la tecla.
-			suyas.put(que.id(), new Ofrece(orden, ahora() + que.quedan() + COLA));
 		}
 		ServerPlayNetworking.send(j, que);
 		return true;
@@ -173,14 +154,6 @@ public final class Peticiones {
 	}
 
 	private static void contestar(ServerPlayer j, String id, boolean acepta) {
-		if (id.startsWith(AvisoPayload.ANTES)) {
-			Map<String, Ofrece> ofrecen = OFRECEN.get(j.getUUID());
-			Ofrece o = ofrecen == null ? null : ofrecen.remove(id);
-			if (o != null && acepta && o.hasta > ahora()) {
-				CalvosCraft.servidor().getCommands().performPrefixedCommand(j.createCommandSourceStack(), o.orden);
-			}
-			return;
-		}
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
 		Peticion p = suyas == null ? null : suyas.get(id);
 		if (p == null || p.quedan() <= 0) {
@@ -235,12 +208,7 @@ public final class Peticiones {
 	}
 
 	private static void tic(MinecraftServer servidor) {
-		if (servidor.getTickCount() % QUIETO != 0) {
-			return;
-		}
-		OFRECEN.values().forEach(suyas -> suyas.values().removeIf(o -> o.hasta <= ahora()));
-		OFRECEN.values().removeIf(Map::isEmpty);
-		if (PENDIENTES.isEmpty()) {
+		if (servidor.getTickCount() % QUIETO != 0 || PENDIENTES.isEmpty()) {
 			return;
 		}
 		PENDIENTES.values().forEach(suyas -> suyas.values().removeIf(p -> p.quedan() <= 0));

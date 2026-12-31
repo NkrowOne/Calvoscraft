@@ -5,8 +5,8 @@
    "resumen": "baúl por pasos, torretas en tu inventario y amigos en el mapa",
    "apartados": [
     {"icono": "compass", "titulo": "Avisos", "cambios": [
-     "Al descubrir un lugar verás un aviso en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
-     "Si coinciden varios avisos o peticiones, se apilan y cada uno muestra su tecla: F6, F9 o F10. Puedes cambiarlas en Opciones > Controles.",
+     "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
+     "Si coinciden varias peticiones, se apilan y cada una muestra su tecla: F6, F9 o F10. Puedes cambiarlas en Opciones > Controles.",
      "Las peticiones se colocan debajo de los logros de Minecraft y ya no los tapan."
     ]},
     {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
