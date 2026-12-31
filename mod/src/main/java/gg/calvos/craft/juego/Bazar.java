@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** El bazar de Gus Bemol: juguetes y objetos raros. Los instrumentos los vende Lola ({@link Instrumentos}) y las armas especiales, Fausto ({@link Arsenal}). Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
 final class Bazar {
 	static final String CLAVE = "bazar", QUIEN = "gus";
-	private static final Set<String> RAREZAS = Set.of("bola_cristal", "bola_nieve", "paraguas", "lampara");
+	private static final Set<String> RAREZAS = Set.of("bola_cristal", "bola_nieve", "paraguas", "lampara", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador");
 
 	private Bazar() {
 	}
@@ -61,6 +61,9 @@ final class Bazar {
 		Feria.Objeto o = Feria.de(clave);
 		if (a != null ? a.como() != null : o == null || o.como() != null) {
 			return 0;
+		}
+		if (o != null && o.precio() > 0) {
+			return o.precio();
 		}
 		return switch (a != null ? a.rareza() : o.rareza()) {
 			case CALVA -> a != null ? 9000 : 6000;
@@ -156,7 +159,7 @@ final class Bazar {
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {
-				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), this.conVales(o.clave()), suena != null ? suena : this.capsula(Premios.Capsula.FERIA));
+				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
 			}
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
 			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {

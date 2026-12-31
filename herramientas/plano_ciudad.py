@@ -157,13 +157,10 @@ def icono(d, que, x, y, t, c, hueco):
         d.rectangle(caja(-0.72, -0.2, 0.72, 0.04), fill=c)
         for a in (-0.62, 0.38):
             d.rectangle(caja(a, -0.6, a + 0.24, 0.88), fill=c)
-    elif que == "palacio":
-        d.pieslice(caja(-0.5, -0.72, 0.5, 0.36), 180, 360, fill=c)
-        d.rectangle(caja(-0.07, -0.98, 0.07, -0.6), fill=c)
-        d.rectangle(caja(-0.98, -0.1, 0.98, 0.14), fill=c)
-        for a in (-0.92, -0.46, 0.22, 0.68):
-            d.rectangle(caja(a, 0.14, a + 0.24, 0.7), fill=c)
-        d.rectangle(caja(-0.98, 0.66, 0.98, 0.88), fill=c)
+    elif que == "casino":  # un dado
+        d.rounded_rectangle(caja(-0.86, -0.86, 0.86, 0.86), t * 0.3, fill=c)
+        for a, b in ((-0.44, -0.44), (0.44, 0.44), (-0.44, 0.44), (0.44, -0.44), (0, 0)):
+            d.ellipse(caja(a - 0.19, b - 0.19, a + 0.19, b + 0.19), fill=hueco)
     elif que == "canasta":
         d.ellipse(caja(-0.92, -0.92, 0.92, 0.92), fill=c)
         g = max(1, round(w * 0.6))
@@ -190,7 +187,7 @@ def icono(d, que, x, y, t, c, hueco):
 SITIOS = [
     ("Plaza", "corona", 0.5, 0.5), ("Noria", "noria", -84.5, 48), ("Gran Cerezo", "flor", 0, -280), ("Jardín japonés", "torii", -120, -280),
     ("Ajedrez", "ajedrez", 120, -280), ("Auditorio", "musica", -160, -240), ("Invernadero", "hoja", 200, -240), ("Campo de fútbol", "balon", -80, -200),
-    ("Lago de las Artes", "ola", 0, 345), ("Palacio de las Artes", "palacio", 0, 400), ("Naranjos y lavanda", "arbol", 200, 320), ("", "arbol", -200, 320),
+    ("Lago de las Artes", "ola", 0, 345), ("Casino", "casino", 0, 400), ("Naranjos y lavanda", "arbol", 200, 320), ("", "arbol", -200, 320),
     ("Parque infantil", "columpio", 120, 480), ("Baloncesto", "canasta", -120, 480),
 ]
 GRANDES = ("corona", "flor")  # los iconos de las dos plazas

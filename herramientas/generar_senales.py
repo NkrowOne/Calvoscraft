@@ -240,17 +240,16 @@ def flechas(nombre, hojas):
         L = max(14, min(22, ancho(partes, LETRA_ * 100) / 100 + 2.6))
         y0 = alto - PASO * (i + 1) + 0.4
 
-        def cara(derecha, partes=partes, color=color):
-            def f(im, d, w, h, u):
-                d.rectangle([0, 0, w, h], fill=CREMA)
-                for y in (0, h - 0.6 * u):
-                    d.rectangle([0, y, w, y + 0.6 * u], fill=color)
-                a, b = (1.5 * u, w - 0.3 * u) if derecha else (0.3 * u, w - 1.5 * u)
-                fila(d, a, b, h / 2, LETRA_ * u, partes, TINTA, "centro")
-            return pintada(f)
+        def cara(im, d, w, h, u, partes=partes, color=color):
+            d.rectangle([0, 0, w, h], fill=CREMA)
+            for y in (0, h - 0.6 * u):
+                d.rectangle([0, y, w, y + 0.6 * u], fill=color)
+            fila(d, 0.9 * u, w - 0.9 * u, h / 2, LETRA_ * u, partes, TINTA, "centro")
+        # La misma por los dos lados: así ocupa la mitad en la memoria de la gráfica.
+        c = pintada(cara)
         g = dict(giro=(0, rumbo - 90, 0))
         # Hacia x positiva antes de girar; la cara south se lee con la punta a la derecha y la north, a la izquierda.
-        s.caja(1.1, y0, -G, 1.1 + L, y0 + H, G, canto, luz=LEGIBLE, south=cara(True), north=cara(False), **g)
+        s.caja(1.1, y0, -G, 1.1 + L, y0 + H, G, canto, luz=LEGIBLE, south=c, north=c, **g)
         for k in range(6):
             # La punta, en escalones finos: el juego no admite un giro sobre otro.
             m = H / 2 * (1 - (k + 0.5) / 6)

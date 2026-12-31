@@ -98,6 +98,7 @@ const manifiesto = () => JSON.stringify({
   fabric_loader: paquete.fabric_loader,
   mrpack_url: completa(paquete.paquete),
   mrpack_sha512: paquete.sha512,
+  codigo: paquete.codigo, // el mismo con el que empieza «version» en /api/estado cuando el juego y el modpack ya son de la misma actualización
   mods_count: paquete.mods,
   size_mb: paquete.megas,
 });

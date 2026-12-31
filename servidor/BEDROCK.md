@@ -98,6 +98,7 @@ los móviles vuelven a preguntar si confían en el servidor.
 
 ## Límites que ya nos han dado problemas
 
+- **Juguetes de Gus que salen de la mano** (`Suelto.java`): cada pieza es una criatura `obra_juguete`, con las propiedades `cual`, `giro`, `abierto` y `cabeceo` (hasta 90 grados, solo en esta). Bedrock no puede cambiar el tamaño ni inclinar hacia los lados: la talla es la de `EN_BEDROCK` en `generar_juguetes.py`. El rayo del platillo mide siempre tres bloques, la nata de la cara llega como un casco y el nombre del detonador se escribe con luces.
 - El paquete se descarga entero y el móvil tiene en la memoria todos los dibujos sin comprimir, se vean o no: cuatro bytes por punto, también los vacíos. Por eso las esculturas se recortan por donde acaba lo que se usa y los carteles van en una imagen justa (`imagenes(justa=True)`, en `generar_senales.py`), no en potencias de dos. Las esculturas y los gorros llevan además una paleta de 256 colores (`en_paleta`).
 - Los dibujos animados de una entidad van con un archivo o una forma por fotograma (`fotogramas`, en `generar_bedrock.py`). `uv_anim` no hace nada con los materiales de serie: el juego dibuja la tira entera, aplastada en rayas. `despliegue/comprobar_bedrock.py` lo busca al empaquetar, y la imagen no se construye si queda alguno.
 - Un bloque propio admite como mucho 16 valores por propiedad: por eso los muebles van en grupos de 16 (`mueble_0`, `mueble_1`...).

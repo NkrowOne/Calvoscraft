@@ -41,6 +41,8 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 
 	/** La luz más alta: con ella no se oscurece. */
 	private static final int ENCENDIDO = 0xF000F0;
+	/** Del cuello a los pies, en bloques del dibujo. */
+	private static final float PIES = 1.5F;
 	private static final RenderStateDataKey<Preparado> CLAVE = RenderStateDataKey.create(() -> "calvoscraft:espalda");
 	private static Map<UUID, Dibujo> puestas = Map.of();
 
@@ -78,6 +80,16 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
 		s.setData(CLAVE, new Preparado(estado, d.baja, d.colgado));
 		s.showCape = false;
+		if (Espalda.DISFRAZ.equals(d.colgado)) {
+			// Dentro del disfraz no se ve a nadie: solo lo que lleva en la mano.
+			s.isInvisible = true;
+			s.isInvisibleToPlayer = true;
+			s.headEquipment = s.chestEquipment = s.legsEquipment = s.feetEquipment = ItemStack.EMPTY;
+			s.headItem.clear();
+			s.wornHeadType = null;
+			s.parrotOnLeftShoulder = s.parrotOnRightShoulder = null;
+			s.arrowCount = s.stingerCount = 0;
+		}
 	}
 
 	@Override
@@ -87,6 +99,12 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 			return;
 		}
 		p.pushPose();
+		if (Espalda.DISFRAZ.equals(d.colgado)) {
+			vestir(p, s);
+			d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
+			p.popPose();
+			return;
+		}
 		this.getParentModel().body.translateAndRotate(p);
 		if (d.colgado != null) {
 			luz = colgar(p, d.colgado, s, luz);
@@ -98,6 +116,19 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		p.rotateDegrees(Axis.XP, 180);
 		d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
 		p.popPose();
+	}
+
+	/** Un muñeco hinchable: se bambolea sobre los pies al andar, bota y, al agacharse, se aplasta. */
+	private static void vestir(PoseStack p, AvatarRenderState s) {
+		Espalda.Colgado c = Espalda.COLGADOS.get(Espalda.DISFRAZ);
+		float paso = s.walkAnimationPos * 0.6662F, anda = Math.min(1, s.walkAnimationSpeed), respira = 0.012F * Mth.sin(s.ageInTicks * 0.09F);
+		float alto = (s.isCrouching ? 0.84F : 1) + respira + anda * 0.03F * Mth.sin(paso * 2), ancho = (s.isCrouching ? 1.08F : 1) - respira;
+		p.translate(0, PIES - anda * 0.05F * Math.abs(Mth.sin(paso)), 0);
+		p.mulPose(new Matrix4f().rotateZ(anda * 0.13F * Mth.cos(paso)).rotateY(anda * 0.10F * Mth.sin(paso)).rotateX(anda * 0.05F));
+		p.scale(ancho, alto, ancho);
+		p.translate(0, c.y() / 16 - PIES, 0);
+		p.mulPose(new Matrix4f().rotateX(Mth.PI).rotateY(c.vuelta() * Mth.DEG_TO_RAD));
+		p.scale(c.escala(), c.escala(), c.escala());
 	}
 
 	/** Lo coloca y le da su movimiento. @return la luz con la que se ve: el farolillo está siempre encendido */

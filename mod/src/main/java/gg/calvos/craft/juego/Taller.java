@@ -311,9 +311,11 @@ public final class Taller {
 		List<ActionButton> l = new ArrayList<>();
 		String como = "";
 		if (!Feria.tiene(j.getUUID(), o)) {
-			como = "&7" + (o.como() == null ? "Se compra aquí o sale en la cápsula de feria de la Calvomática." : o.como());
+			como = "&7" + (o.como() != null ? o.como() : o.enCapsula() ? "Se compra aquí o sale en la cápsula de feria de la Calvomática." : "Se compra aquí.");
 			if (o.como() == null) {
 				l.add(compra(j, o.clave()));
+			}
+			if (o.enCapsula()) {
 				l.add(canje(j, o.clave(), o.rareza().canje()));
 				l.add(boton("calvoscraft:premio_tirada", "&fCápsula de feria", "&7En la Calvomática", 220, orden("/calvomatica feria")));
 			}
@@ -445,7 +447,7 @@ public final class Taller {
 	private static int cuesta(ServerPlayer j, String clave) {
 		Armas.Arma a = Armas.de(clave);
 		Feria.Objeto o = Feria.de(clave);
-		return a != null ? a.como() != null || Armas.tiene(j.getUUID(), a) ? 0 : a.canje() : o.como() != null || Feria.tiene(j.getUUID(), o) ? 0 : o.rareza().canje();
+		return a != null ? a.como() != null || Armas.tiene(j.getUUID(), a) ? 0 : a.canje() : !o.enCapsula() || Feria.tiene(j.getUUID(), o) ? 0 : o.rareza().canje();
 	}
 
 	private static void ficha(ServerPlayer j, String clave, String aviso) {
