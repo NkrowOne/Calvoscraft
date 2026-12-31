@@ -48,7 +48,7 @@ for z in (3, 7):
     L.pon(12, P + 2, z, "flowering_azalea")
 
 # Llaves, planos y papeles; al lado, el tablón con los anuncios de las parcelas en venta.
-puesto("inmobiliaria", "INMOBILIARIA", -8, 15, 1, 2.4, ("stripped_birch_wood", "white_concrete", "blue_concrete"), ("blue_wool", "white_wool"), ("white_concrete", "birch_planks"),
+puesto("inmobiliaria", "INMOBILIARIA", -15, 17, 1, 2.4, ("stripped_birch_wood", "white_concrete", "blue_concrete"), ("blue_wool", "white_wool"), ("white_concrete", "birch_planks"),
        [(0, 1, 1, "bookshelf"), (0, 2, 1, "bookshelf"), (0, 1, 2, "potted_fern"), (0, 2, 2, "bookshelf"), (1, 2, 1, "chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=true]"),
         (2, 2, 1, "chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=false,slot_2_occupied=true,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=false]"),
         (3, 2, 1, "chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=true,slot_3_occupied=false,slot_4_occupied=true,slot_5_occupied=true]"),
@@ -59,7 +59,7 @@ puesto("inmobiliaria", "INMOBILIARIA", -8, 15, 1, 2.4, ("stripped_birch_wood", "
 # Una pared de taquillas, el buzón a un lado y los paquetes por recoger al otro.
 TAQUILLA = "iron_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
 CAJA = "polydecorations:cardboard_box[facing={}]"
-puesto("paqueteria", "PAQUETERÍA", 8, 19, 3, 2.7, ("stripped_spruce_wood", "yellow_concrete", "blue_concrete"), ("yellow_wool", "white_wool"), ("yellow_concrete", "spruce_planks"),
+puesto("paqueteria", "PAQUETERÍA", 14, 21, 3, 2.7, ("stripped_spruce_wood", "yellow_concrete", "blue_concrete"), ("yellow_wool", "white_wool"), ("yellow_concrete", "spruce_planks"),
        [*((i, 2, h, TAQUILLA) for i in (1, 2, 3) for h in (1, 2)), (0, 1, 1, "barrel[facing=north,open=false]"), (0, 1, 2, CAJA.format("west")), (0, 2, 1, "barrel[facing=north,open=false]"), (0, 2, 2, "barrel[facing=north,open=false]"),
         (4, 1, 1, CAJA.format("north")), (4, 2, 1, "barrel[facing=north,open=false]"), (4, 2, 2, CAJA.format("north")),
         (1, 0, 2, CAJA.format("north")), (-1, 0, 1, "polydecorations:spruce_mailbox[facing=north,waterlogged=false]"),
@@ -81,4 +81,4 @@ def tablon(x, z, giro, hojas):
     reservar(x - 2, z - 2, x + 2, z + 2)
 
 
-tablon(-8, 21, 1, [[["paper", "map", ""], ["paper", "", "paper"], ["map", "paper", "paper"]], [["", "paper", "paper"], ["map", "paper", ""], ["paper", "", "map"]]])
+tablon(-13, 24, 1, [[["paper", "map", ""], ["paper", "", "paper"], ["map", "paper", "paper"]], [["", "paper", "paper"], ["map", "paper", ""], ["paper", "", "map"]]])
