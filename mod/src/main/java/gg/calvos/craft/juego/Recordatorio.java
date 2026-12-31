@@ -25,8 +25,10 @@ final class Recordatorio {
 	private static final int TARDA = 10 * 20, A_LA_VISTA = 8 * 20;
 	/** Lo que espera a que termine un combate o una partida. Después ya no viene a cuento. */
 	private static final int ESPERA = 2 * 60 * 20;
-	/** Las cosas que se nombran; las demás se cuentan. */
+	/** Las que se dibujan; con más, la última las cuenta. */
 	private static final int CABEN = 3;
+	/** Sin nada pendiente, para qué sirve el menú. */
+	private static final List<RecordatorioPayload.Cosa> NADA = List.of(new RecordatorioPayload.Cosa("vecinos", "Misiones", "Gana monedas", 1), new RecordatorioPayload.Cosa("poste", "Viajes", "Por la ciudad", 1), new RecordatorioPayload.Cosa("amigos", "Amigos", "Mira quién está", 1));
 	private static final Map<UUID, Integer> CUANDO = new HashMap<>();
 	private static final Set<UUID> A_LA_VISTA_DE = new HashSet<>();
 
@@ -45,7 +47,7 @@ final class Recordatorio {
 	static void dejar(ServerPlayer j) {
 		CUANDO.remove(j.getUUID());
 		if (A_LA_VISTA_DE.remove(j.getUUID())) {
-			ServerPlayNetworking.send(j, new RecordatorioPayload("", "", "", 0));
+			ServerPlayNetworking.send(j, new RecordatorioPayload("", List.of(), 0));
 		}
 	}
 
@@ -69,38 +71,35 @@ final class Recordatorio {
 	}
 
 	private static void mostrar(ServerPlayer j) {
-		Map<String, Integer> l = Perfil.pendientes(j);
-		int n = l.values().stream().mapToInt(i -> i).sum();
-		String titulo = n == 0 ? "Tu menú" : n == 1 ? "Una cosa pendiente" : n + " cosas pendientes";
-		String detalle = n == 0 ? "Misiones, viajes, amigos y tu casa." : frase(l) + ".";
+		List<Perfil.Pendiente> l = Perfil.pendientes(j);
+		int n = cuantas(l);
 		if (ServerPlayNetworking.canSend(j, RecordatorioPayload.TYPE)) {
+			List<RecordatorioPayload.Cosa> cosas = new ArrayList<>(l.stream().limit(l.size() <= CABEN ? CABEN : CABEN - 1).map(q -> new RecordatorioPayload.Cosa(q.figura(), q.nombre(), q.debajo(), q.cuantas())).toList());
+			if (l.size() > CABEN) {
+				cosas.add(new RecordatorioPayload.Cosa("perfil", "Y " + cuantas(l.subList(CABEN - 1, l.size())) + " más", "En tu perfil", 1));
+			}
 			A_LA_VISTA_DE.add(j.getUUID());
-			ServerPlayNetworking.send(j, new RecordatorioPayload("perfil", titulo, detalle, A_LA_VISTA));
+			ServerPlayNetworking.send(j, new RecordatorioPayload(n == 0 ? "¿Qué quieres hacer hoy?" : n == 1 ? "Tienes un asunto pendiente" : "Tienes " + n + " asuntos pendientes", n == 0 ? NADA : cosas, A_LA_VISTA));
 			return;
 		}
-		MutableComponent linea = Texto.destacado("consejo", "&f&l" + titulo + "&f" + (n == 0 ? ". " : ": ") + (n == 0 ? detalle : minuscula(detalle)) + " ");
+		MutableComponent linea = Texto.destacado("consejo", n == 0 ? "&fConsulta tus misiones, viajes y amigos. " : "&f&lTienes pendiente:&f " + frase(l) + ". ");
 		if (Bedrock.es(j)) {
 			linea.append(Texto.de("Escribe &e/perfil&f."));
 		} else if (ServerPlayNetworking.canSend(j, AvisoPayload.TYPE)) { // Un modpack anterior: tiene la tecla, pero no la tarjeta.
 			linea.append(Texto.de("Pulsa ")).append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de("."));
 		} else {
-			linea.append(Texto.boton("&a[Abrir]", "/perfil", "&7/perfil"));
+			linea.append(Texto.boton("&a[Abrir mi perfil]", "/perfil", "&7/perfil"));
 		}
 		j.sendSystemMessage(linea);
 	}
 
-	/** «Tu regalo de hoy, 2 paquetes y un aviso» */
-	private static String frase(Map<String, Integer> l) {
-		List<String> dichas = new ArrayList<>(l.keySet());
-		if (dichas.size() > CABEN) {
-			dichas = new ArrayList<>(dichas.subList(0, CABEN - 1));
-			dichas.add(l.values().stream().skip(CABEN - 1).mapToInt(i -> i).sum() + " cosas más");
-		}
-		String s = dichas.size() == 1 ? dichas.getFirst() : String.join(", ", dichas.subList(0, dichas.size() - 1)) + " y " + dichas.getLast();
-		return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	private static int cuantas(List<Perfil.Pendiente> l) {
+		return l.stream().mapToInt(Perfil.Pendiente::cuantas).sum();
 	}
 
-	private static String minuscula(String s) {
-		return Character.toLowerCase(s.charAt(0)) + s.substring(1);
+	/** «tu regalo de hoy, 2 paquetes y un aviso sin leer» */
+	private static String frase(List<Perfil.Pendiente> l) {
+		List<String> dichas = l.stream().map(Perfil.Pendiente::dicho).toList();
+		return dichas.size() == 1 ? dichas.getFirst() : String.join(", ", dichas.subList(0, dichas.size() - 1)) + " y " + dichas.getLast();
 	}
 }

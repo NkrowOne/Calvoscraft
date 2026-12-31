@@ -14,7 +14,6 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -330,30 +329,38 @@ public final class Perfil {
 		return l;
 	}
 
-	/** Lo mismo que avisa el menú, dicho en pocas palabras para el recordatorio de la entrada, y cuántas cosas son. */
-	static Map<String, Integer> pendientes(ServerPlayer j) {
+	/**
+	 * Algo que tiene pendiente, para el recordatorio de la entrada.
+	 *
+	 * @param nombre y debajo, lo que lleva en la tarjeta; dicho, cómo se nombra en una frase
+	 */
+	record Pendiente(String figura, String nombre, String debajo, String dicho, int cuantas) {
+	}
+
+	/** Lo mismo que avisa el menú, en el mismo orden. */
+	static List<Pendiente> pendientes(ServerPlayer j) {
 		UUID id = j.getUUID();
-		Map<String, Integer> l = new LinkedHashMap<>();
+		List<Pendiente> l = new ArrayList<>();
 		for (Opcion o : hoy(j)) {
 			if (o.destaca || o.figura.equals("tumba")) {
-				l.put(switch (o.figura) {
-					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? "tu regalo doble de hoy" : "tu regalo de hoy";
-					case "tumba" -> "tu tumba";
-					case "concurso" -> "tu voto en el concurso";
-					case "ivy" -> "el pago del encargo de Ivy";
-					case "vecinos" -> "el premio de una misión";
-					default -> o.nombre;
-				}, 1);
+				l.add(switch (o.figura) {
+					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? new Pendiente("regalo", "Regalo doble", "Recógelo", "tu regalo doble de hoy", 1) : new Pendiente("regalo", "Regalo de hoy", "Recógelo", "tu regalo de hoy", 1);
+					case "tumba" -> new Pendiente("tumba", "Tu tumba", "Recupérala", "tu tumba", 1);
+					case "concurso" -> new Pendiente("concurso", "Concurso", "Vota una obra", "tu voto en el concurso", 1);
+					case "ivy" -> new Pendiente("ivy", "Encargo de Ivy", "Cobra tu premio", "el premio del encargo de Ivy", 1);
+					case "vecinos" -> new Pendiente("vecinos", "Misión cumplida", "Cobra tu premio", "el premio de una misión", 1);
+					default -> new Pendiente(o.figura, o.nombre, "", o.nombre, 1);
+				});
 			}
 		}
 		int paquetes = Paqueteria.porRecoger(id);
 		if (paquetes > 0) {
-			l.put(paquetes == 1 ? "un paquete" : paquetes + " paquetes", paquetes);
+			l.add(paquetes == 1 ? new Pendiente("paquetes", "Un paquete", "Recógelo", "un paquete", 1) : new Pendiente("paquetes", "Paquetes", "Recógelos", paquetes + " paquetes", paquetes));
 		}
 		// El de un paquete que sigue en el buzón ya está dicho.
 		int avisos = (int) Buzon.de(id).stream().filter(r -> !r.visto && !(paquetes > 0 && Paqueteria.FIGURA.equals(r.figura))).count();
 		if (avisos > 0) {
-			l.put(avisos == 1 ? "un aviso" : avisos + " avisos", avisos);
+			l.add(avisos == 1 ? new Pendiente("campana", "Un aviso", "Léelo", "un aviso sin leer", 1) : new Pendiente("campana", "Avisos", "Léelos", avisos + " avisos sin leer", avisos));
 		}
 		return l;
 	}
