@@ -165,6 +165,15 @@ def vacio():
     return l.lista()
 
 
+def sobra(n):
+    """Lo mismo, debajo de una o dos en venta: si no, media lista quedaría vacía."""
+    y = FILAS[n]
+    l = Lienzo(4, round(y) - 1, 168, 128 - round(y))
+    tarjeta(l, 5, y, 166, 125 - y, 6)
+    casa(l, 88, *((93, 0.9) if n == 1 else (99, 0.62)))
+    return l.lista()
+
+
 def oficial():
     """La ficha de la lista: las parcelas que vende la ciudad."""
     l = Lienzo(4, 138, 168, 57)
@@ -264,7 +273,7 @@ def main():
     trozos = {
         "pestanas": [pieza(pestana(n), 4, 19, f"pestana{n}") for n in range(3)],
         "filas": [[pieza(fila(y, q), 4, round(y - 1), f"fila{f}{q:d}") for q in (False, True)] for f, y in enumerate(FILAS)],
-        "numeros": [], "vacio": pieza(vacio(), 4, 34, "vacio"), "planos": [pieza(plano(q), 4, 34, f"plano{q}") for q in (173, 155)], "oficial": pieza(oficial(), 4, 138, "oficial"), "mas": pieza(mas(), 4, round(FILAS[4] - 1), "mas"),
+        "numeros": [], "vacio": pieza(vacio(), 4, 34, "vacio"), "sobra": [pieza(sobra(n), 4, round(FILAS[n]) - 1, f"sobra{n}") for n in (1, 2)], "planos": [pieza(plano(q), 4, 34, f"plano{q}") for q in (173, 155)], "oficial": pieza(oficial(), 4, 138, "oficial"), "mas": pieza(mas(), 4, round(FILAS[4] - 1), "mas"),
         "visitar": pieza(accion(BOTONES[1], i_ojo, "Visitar"), 97, int(BOTONES[1]), "visitar"),
         "precio": pieza(accion(BOTONES[0], i_lapiz, "Cambiar el precio"), 97, int(BOTONES[0]), "precio"),
         "sitios": {}, "zonas": pieza(zonas(), 4, 19, "zonas"),

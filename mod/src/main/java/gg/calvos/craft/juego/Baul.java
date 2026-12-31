@@ -437,7 +437,7 @@ public final class Baul extends SimpleContainer {
 			ItemStack guardar = Botonera.icono(Items.HOPPER, "&aGuardar todo", "&7Traslada tu inventario al baúl");
 			ItemStack ampliar = !amplia ? ItemStack.EMPTY : Botonera.icono(Items.CHEST, "&eAmpliar a " + TAMANOS[n + 1] + " huecos", "&7Cuesta &e¤" + Texto.numero(PRECIOS[n + 1]));
 			if (this.dibujado) {
-				double y = 19.4 + 2 * pie;
+				double y = 20.9 + 2 * pie;
 				for (int c = 0; c < 9; c++) {
 					int p = c / 2;
 					this.hoja.setItem(pie + c, c >= 6 ? Botonera.marcar(Botonera.con(guardar.copy(), "nada"), pie + 6, 117, y, 54, 13.4)

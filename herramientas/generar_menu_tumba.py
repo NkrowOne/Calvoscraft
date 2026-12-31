@@ -141,7 +141,7 @@ def boton(l, x, y, w, h, texto, tam, clase):
     precio(l, texto, x + w / 2, y + h / 2 + tam * 0.35, tam, BLANCO)
 
 
-def pie(*botones, y=108):
+def pie(*botones, y=110):
     l = Lienzo(4, y - 1, 168, 18)
     for b in botones:
         boton(l, b[0], y, b[1], 14.6, *b[2:])
@@ -159,7 +159,7 @@ def lugar():
 
 def pregunta(titulo, lineas, no, si, pago=False, cerca=True):
     """@param pago si es una compra: el «Sí» no destruye nada y va a la derecha, lejos del botón que se acaba de pulsar"""
-    y, h, p = (36, 69, 108) if cerca else (112, 81, 198)
+    y, h, p = (36, 69, 110) if cerca else (112, 81, 198)
     l = Lienzo(4, y - 2, 168, p + 18 - y)
     l.caja(5, y, 166, h, 6, CARTA)
     alto = y + h / 2 - 5.3 * len(lineas)
@@ -209,7 +209,7 @@ def main():
         "huecos": piezas(huecos(), 4, 16, letras, prov, "tumba_huecos"),
         "flechas": piezas(flechas(), 42, 18, letras, prov, "tumba_flechas"),
     }
-    trozos |= {k: piezas(f(), 4, 107, letras, prov, f"tumba_{k}") for k, f in PIES.items()}
+    trozos |= {k: piezas(f(), 4, 109, letras, prov, f"tumba_{k}") for k, f in PIES.items()}
     trozos |= {k: piezas(f(), 4, 197, letras, prov, f"tumba_{k}") for k, f in LEJOS.items()}
     trozos |= {f"pregunta_{k}": piezas(pregunta(*PREGUNTAS[k]), 4, 34, letras, prov, f"tumba_pregunta_{k}") for k in ("abrir", "soltar")}
     trozos |= {f"lejos_{k}": piezas(pregunta(*PREGUNTAS[k], pago=k == "viajar", cerca=False), 4, 110, letras, prov, f"tumba_lejos_{k}") for k in ("abrir", "eliminar", "viajar")}

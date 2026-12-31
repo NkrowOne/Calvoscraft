@@ -154,7 +154,7 @@ final class MenuEnvio extends ChestMenu {
 			return;
 		}
 		for (int c = 0; c < ancho; c++) {
-			this.getContainer().setItem(hueco + c, Botonera.marcar(Botonera.con(icono.copy(), "nada"), hueco, x, 108, w, 14.6));
+			this.getContainer().setItem(hueco + c, Botonera.marcar(Botonera.con(icono.copy(), "nada"), hueco, x, 110, w, 14.6));
 		}
 	}
 

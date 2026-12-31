@@ -3,7 +3,7 @@
 
 Medidas del panel, en píxeles del cofre: 176 de ancho por 222 de alto, con contenido de 5 a 171.
     Sin inventario: la lista, de 34,5 a 125; el rótulo, de 126 a 138; la ficha, de 139 a 193; el pie, en 198.
-    Con inventario: el contenido, hasta 105; el pie, en 108, y debajo el inventario.
+    Con inventario: el contenido, hasta 105; el pie, en 110, y debajo el inventario.
     python3 generar_pie.py
 """
 import json
@@ -13,7 +13,7 @@ from generar_menu_ivy import BLANCO, CARTA, CARTA2, CORAL, ESPACIOS, ORO, ORO2, 
 from puesto import suelta
 
 #: Dónde va el pie: con el inventario debajo y en el panel entero.
-ALTURAS = (108, 198)
+ALTURAS = (110, 198)
 ANCHOS = (53, 110, 166)
 COLORES = {"aceptar": (ORO, ORO2), "entregar": (VERDE, (52, 146, 80)), "dejar": (CARTA2, (20, 30, 54)), "seguro": (CORAL, (186, 72, 78))}
 ALTO = 14.6

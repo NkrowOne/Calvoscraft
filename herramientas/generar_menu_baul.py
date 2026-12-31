@@ -50,8 +50,8 @@ def cerrada(f):
 
 def botones(filas, paginas, elegida=0):
     y = 18 * filas
-    l = Lienzo(4, 18 + y, 168, 18)
-    y += 19.4
+    l = Lienzo(4, 20 + y, 168, 18)
+    y += 20.9
 
     def dorado(x, w, t):
         l.caja(x, y + 1, w, 13.4, 5, BRONCE)
@@ -84,7 +84,7 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
 
     def pie(filas, *que):
-        return piezas(botones(filas, *que), 4, 18 + 18 * filas, letras, prov, "baul_pie" + "_".join(map(str, (filas, *que))))
+        return piezas(botones(filas, *que), 4, 20 + 18 * filas, letras, prov, "baul_pie" + "_".join(map(str, (filas, *que))))
 
     trozos = {
         "fondos": [piezas(fondo(n + 1, n), X0, Y0, letras, prov, f"baul_fondo{n}") for n in range(1, 5)],

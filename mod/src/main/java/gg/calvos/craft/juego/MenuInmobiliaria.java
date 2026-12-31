@@ -217,7 +217,7 @@ public final class MenuInmobiliaria extends Compras {
 
 	private String[] vacio() {
 		if (this.zona != null && this.pestana != Pestana.MIAS) {
-			return new String[] {"No hay ninguna en el " + this.zona.nombre, "Elige otra zona de la ciudad"};
+			return new String[] {"No hay ninguna en el " + this.zona.nombre, "Elige otra zona de la ciudad para ver más"};
 		}
 		return switch (this.pestana) {
 			case MEDIANAS -> new String[] {"No hay parcelas medianas en venta", "Cuando un jugador venda la suya, aparecerá aquí"};
@@ -264,6 +264,8 @@ public final class MenuInmobiliaria extends Compras {
 		if (l.isEmpty()) {
 			String[] v = this.vacio();
 			t.append(LAMINA.pieza(arte("vacio"))).append(LAMINA.centrar("inmo_vacio0", 7.4, 88, v[0], CLARO)).append(LAMINA.centrar("inmo_vacio1", 6.2, 88, v[1], SUAVE));
+		} else if (l.size() < 3 && this.hojas() == 1) {
+			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("sobra").get(l.size() - 1).getAsString())).append(LAMINA.centrar("inmo_vacio1", 6.2, 88, this.vacio()[1], SUAVE));
 		}
 		boolean mias = this.pestana == Pestana.MIAS;
 		Plano.Tamano venden = mias ? Plano.Tamano.MEDIANA : this.pestana.tamano;

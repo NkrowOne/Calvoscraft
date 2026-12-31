@@ -113,7 +113,7 @@ abstract class Botonera extends ChestMenu {
 
 	/** Dónde empieza el dibujo de los botones del pie. */
 	protected final double altoPie() {
-		return this.entero() ? 198 : 108;
+		return this.entero() ? 198 : 110;
 	}
 
 	protected final void poner(int hueco, ItemStack i) {
@@ -250,7 +250,7 @@ abstract class Botonera extends ChestMenu {
 		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
 		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
-		return new double[] {x, f == 9 ? 198 : f == 5 ? 108 : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
+		return new double[] {x, f == 9 ? 198 : f == 5 ? 110 : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
 	}
 
 	/**

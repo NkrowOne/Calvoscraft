@@ -360,7 +360,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_00.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue325"
    ]
@@ -369,7 +369,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_01.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue326"
    ]
@@ -378,7 +378,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_02.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue327"
    ]
@@ -387,7 +387,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_abrir_00.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue328"
    ]
@@ -396,7 +396,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_abrir_01.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue329"
    ]
@@ -405,7 +405,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_abrir_02.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue32a"
    ]
@@ -414,7 +414,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_soltar_00.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue32b"
    ]
@@ -423,7 +423,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_soltar_01.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue32c"
    ]
@@ -432,7 +432,7 @@
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_recoger_soltar_02.png",
    "height": 18,
-   "ascent": -94,
+   "ascent": -96,
    "chars": [
     "\ue32d"
    ]
@@ -521,7 +521,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_abrir_10.png",
-   "height": 26,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue337"
@@ -530,7 +530,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_abrir_11.png",
-   "height": 26,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue338"
@@ -539,7 +539,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_abrir_12.png",
-   "height": 26,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue339"
@@ -575,7 +575,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_soltar_10.png",
-   "height": 26,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue33d"
@@ -584,7 +584,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_soltar_11.png",
-   "height": 26,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue33e"
@@ -593,7 +593,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/tumba_pregunta_soltar_12.png",
-   "height": 26,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue33f"
