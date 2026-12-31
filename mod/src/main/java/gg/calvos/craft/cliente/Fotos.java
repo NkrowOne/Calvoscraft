@@ -14,7 +14,7 @@ final class Fotos {
 	private static final Map<String, Boolean> HAY = new HashMap<>();
 
 	/** Las figuras que comparten foto. */
-	private static final Map<String, String> IGUALES = Map.of("regalo", "ivy", "registro", "asalto", "parcela_mediana", "parcela", "parcela_grande", "parcela");
+	private static final Map<String, String> IGUALES = Map.of("regalo", "ivy", "registro", "fortaleza", "parcela_mediana", "parcela", "parcela_grande", "parcela");
 
 	private Fotos() {
 	}
