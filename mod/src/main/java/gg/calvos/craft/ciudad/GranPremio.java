@@ -30,7 +30,9 @@ public final class GranPremio {
 	private static final float NORMAL = 0.7F, MAYOR = 0.95F;
 	private static final int DURA = 110, DURA_MAYOR = 200, ENTRA = 7, ASIENTA = 4, SALE = 7;
 	/** En puntos del modelo: dónde van la cara y las letras, y lo que mide un punto de cada una. */
-	private static final float CENTRO = 24, CARA = 20.25F, PUNTO_CARA = 1.75F, LETRAS = 2.1F, PUNTO_LETRAS = 0.39F, RAYOS = 28;
+	private static final float CENTRO = 24, CARA = 20.25F, PUNTO_CARA = 1.75F, LETRAS = 2.1F, PUNTO_LETRAS = 0.35F, RAYOS = 28;
+	/** Los puntos de letra que caben en la tabla. */
+	public static final int ANCHO = 106;
 	/** Cada cuánto giran los rayos, y cuánto. */
 	private static final int GIRA = 10;
 	private static final Brightness LUZ = new Brightness(15, 15);

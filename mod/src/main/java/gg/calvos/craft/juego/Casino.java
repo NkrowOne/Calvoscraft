@@ -74,7 +74,7 @@ public final class Casino {
 			return;
 		}
 		boolean mayor = g.valor() >= ANUNCIA;
-		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.premio(), objeto, mayor, entero, donde);
+		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.corto(GranPremio.ANCHO), objeto, mayor, entero, donde);
 		if (mayor && entero) {
 			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (Sesion.iniciada(j)) {
