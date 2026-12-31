@@ -68,6 +68,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		Fijas.registrar();
+		Figuras.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Modpack.CANAL, (nada, contexto) -> {});
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
@@ -86,6 +87,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(BuscarPayload.TYPE, BuscarPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HalladosPayload.TYPE, HalladosPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(HalladosPayload.TYPE, (quienes, contexto) -> BusquedaPropia.recibir(quienes));
+		GentePropia.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LugaresPayload.TYPE, (cuales, contexto) -> LugaresPropios.recibir(cuales));
 		if (FabricLoader.getInstance().isModLoaded("xaeroworldmap") && FabricLoader.getInstance().isModLoaded("xaerominimap")) {
@@ -103,6 +105,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
 		Rotulos.registrar();
+		TarjetaMenu.registrar(PERFIL);
+		TarjetaBase.registrar();
 		TeclaNovedades.registrar();
 		if (sesionLauncher == null) {
 			AvisoVersion.registrar(); // El launcher actualiza el modpack antes de abrir el juego.
@@ -135,11 +139,14 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			ListaJugadores.recibir(null);
 			TumbasPropias.recibir(List.of());
 			AmigosEnElMapa.recibir(null);
+			GentePropia.olvidar();
 			LugaresPropios.recibir(null);
 			CapaEspalda.recibir(List.of());
 			PanelMochila.olvidar();
 			Tarjetas.vaciar();
 			Rotulos.vaciar();
+			TarjetaMenu.vaciar();
+			BaseAtacada.vaciar();
 		});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			if (!(pantalla instanceof TitleScreen)) {

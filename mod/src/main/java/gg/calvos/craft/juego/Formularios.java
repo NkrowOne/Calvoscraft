@@ -110,7 +110,7 @@ public final class Formularios {
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
 			{"casino girar", "items/gold_nugget"}, {"casino", "items/gold_nugget"}, {"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
-			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}
+			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}, {"discord", "ui/calvos/icono_discord"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -130,6 +130,13 @@ public final class Formularios {
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_tragaperras", "ui/calvos/icono_tragaperras");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
+		// Las fichas y los cerdos del Casino: los dibuja herramientas/generar_menu_mesas.py.
+		for (int ficha : MenuMesa.FICHAS) {
+			IMAGENES.put("calvoscraft:ficha_" + ficha, "ui/calvos/ficha_" + ficha);
+		}
+		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
+			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
+		}
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
@@ -174,7 +181,7 @@ public final class Formularios {
 
 	private static String nombre(UUID quien, String clave, String sino) {
 		String s = NOMBRES.get(clave);
-		if (s == null && emisor != null) {
+		if (s == null && emisor != null && quien != null) {
 			s = emisor.traducir(quien, clave);
 		}
 		if (s == null) {
@@ -215,7 +222,7 @@ public final class Formularios {
 				}
 			}
 			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
-				String moneda = nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
+				String moneda = quien == null ? "" : nombre(quien, "calvoscraft.moneda", ""), cuantas = ((Component) t.getArgs()[0]).getString();
 				s.append(moneda.isEmpty() ? codigo + t.getFallback().replace("%s", cuantas) : "§f" + moneda + codigo + cuantas);
 			}
 			case TranslatableContents t -> s.append(codigo).append(rellenar(quien, nombre(quien, t.getKey(), t.getFallback()), t.getArgs()));
@@ -223,6 +230,11 @@ public final class Formularios {
 			}
 		}
 		c.getSiblings().forEach(h -> escribir(quien, h, e, boton, s));
+	}
+
+	/** Sin colores ni dibujos, para sacarlo del juego: el servidor solo trae sus propios nombres en inglés. */
+	static String enEspanol(Component c) {
+		return sinColor(texto(null, c, false)).strip();
 	}
 
 	private static String rellenar(UUID quien, String texto, Object[] datos) {

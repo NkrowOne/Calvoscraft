@@ -250,10 +250,6 @@ public final class Suerte {
 			return false;
 		}
 		devolver(j);
-		if (Parcelas.cuenta(id).suerteCuantos > 0) {
-			ensenar(j, "&eHaz un hueco en el inventario para recibir tu premio");
-			return false;
-		}
 		return alcanza(j, precio);
 	}
 
@@ -319,11 +315,11 @@ public final class Suerte {
 		});
 	}
 
-	/** El objeto apuntado, si le cabe; mientras construye o juega una partida, va a su baúl. Se guarda al momento, como en el mercado. */
-	static boolean darObjeto(ServerPlayer j) {
+	/** El objeto apuntado, si lo hay: lo que no le cabe va a su baúl (ver Baul.entregar). Se guarda al momento, como en el mercado. */
+	static void darObjeto(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (Mercado.lleno(j) && j.isAlive() && !Obra.activa(j) && !Juegos.juega(j)) {
-			return false;
+		if (c.suerteCuantos == 0) {
+			return;
 		}
 		Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto));
 		Baul.entregar(j, new ItemStack(item, c.suerteCuantos));
@@ -332,7 +328,6 @@ public final class Suerte {
 			q.suerteCuantos = 0;
 		});
 		Mercado.asentar(j);
-		return true;
 	}
 
 	/** Si el servidor se cortó a media tirada: el premio ya estaba apuntado. */
@@ -345,9 +340,8 @@ public final class Suerte {
 		if (c.suerteCuantos > 0) {
 			String que = c.suerteCuantos + " × ";
 			Component objeto = BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto)).getName(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(c.suerteObjeto))));
-			j.sendSystemMessage(darObjeto(j)
-				? Texto.aviso("&fAquí tienes tu premio del Casino: &e" + que).append(Texto.de("&e").append(objeto))
-				: Texto.aviso("&eTienes un premio del Casino. &fHaz un hueco en el inventario y haz clic en una tragaperras para recibirlo."));
+			j.sendSystemMessage(Texto.aviso("&fAquí tienes tu premio del Casino: &e" + que).append(Texto.de("&e").append(objeto)));
+			darObjeto(j);
 		}
 		if (monedas == 0 && fichas == 0) {
 			return;
@@ -402,10 +396,6 @@ public final class Suerte {
 		if (otra != null || !puede(j, precio)) {
 			return;
 		}
-		if (OBJETOS.containsKey(m.tema) && Mercado.lleno(j)) {
-			ensenar(j, "&eHaz un hueco en el inventario para poder recibir el premio");
-			return;
-		}
 		int[] sale = {Azar.SORTEO.nextInt(SalaSuerte.CARAS), Azar.SORTEO.nextInt(SalaSuerte.CARAS), Azar.SORTEO.nextInt(SalaSuerte.CARAS)};
 		int[] linea = {CARRETES[0][sale[0]], CARRETES[1][sale[1]], CARRETES[2][sale[2]]};
 		int veces = paga(linea[0], linea[1], linea[2]);
@@ -454,9 +444,11 @@ public final class Suerte {
 		}
 		if (n == ultimo + 3) {
 			ServerPlayer j = jugador(t.quien);
-			boolean cabe = t.premio == null || t.dado || j != null && darObjeto(j);
+			if (t.premio != null && !t.dado && j != null) {
+				darObjeto(j);
+			}
 			dar(t, "Premios de las tragaperras");
-			resultado(m, t, tema, cabe);
+			resultado(m, t, tema);
 		}
 	}
 
@@ -466,7 +458,7 @@ public final class Suerte {
 		return l >= 0 && l <= 3;
 	}
 
-	private static void resultado(SalaSuerte.Maquina m, Tirada t, Tema tema, boolean cabe) {
+	private static void resultado(SalaSuerte.Maquina m, Tirada t, Tema tema) {
 		ServerPlayer j = jugador(t.quien);
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		if (t.monedas == 0 && t.premio == null) {
@@ -488,9 +480,6 @@ public final class Suerte {
 		}
 		if (j != null) {
 			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e¤" + t.apuesta : "&aHas ganado &e" + que);
-			if (!cabe) {
-				j.sendSystemMessage(Texto.aviso("&eTu inventario está lleno. &fHaz un hueco y haz clic en una tragaperras para recibir tu premio."));
-			}
 		}
 		int cuantas = recupera ? 4 : grande ? 70 : 18;
 		m.soltar(nivel, t.quien, caen(t), t.premio == null ? null : new ItemStack(t.premio.item));
@@ -555,7 +544,7 @@ public final class Suerte {
 		};
 	}
 
-	private static SoundEvent de(String animal) {
+	static SoundEvent de(String animal) {
 		return SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity." + animal + ".ambient"));
 	}
 
@@ -674,7 +663,7 @@ public final class Suerte {
 
 	// --- Sonido y luz ------------------------------------------------------------------------------------------------------
 
-	private static void sonar(Vec3 p, SoundEvent s, float volumen, float tono) {
+	static void sonar(Vec3 p, SoundEvent s, float volumen, float tono) {
 		CalvosCraft.servidor().overworld().playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono);
 	}
 
@@ -695,12 +684,12 @@ public final class Suerte {
 		nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET), p.x, p.y, p.z, cuantas, 0.3, 0.25, 0.3, 0.16);
 	}
 
-	private static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
 		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
 	}
 
 	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
-	private static void cuenta(int monedas, float tamano, Vec3 p) {
+	static void cuenta(int monedas, float tamano, Vec3 p) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		int dura = monedas < 0 ? PAGO : LETRERO;
 		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, monedas < 0 ? 0.5 : 0.3));
@@ -737,6 +726,7 @@ public final class Suerte {
 	public static void cerrar(UUID quien) {
 		TOCADA.remove(quien);
 		Caja.cerrar(quien);
+		Casino.salir(quien);
 		for (Tirada t : TIRADAS.values()) {
 			if (quien == null || t.quien.equals(quien)) {
 				dar(t, "Premios de las tragaperras");

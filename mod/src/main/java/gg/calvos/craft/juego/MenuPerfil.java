@@ -184,11 +184,12 @@ final class MenuPerfil extends Botonera {
 		Semana.Tarea t = Semana.tarea(i);
 		int van = Semana.llevo(this.jugador, i), meta = Semana.meta(i), aporte = Semana.delServidor(i) ? Semana.aporte(id) : 0;
 		boolean hecha = Semana.hecha(id, i);
-		String pista = aporte > 0 ? "Entre todos. Has aportado " + Texto.numero(aporte) : t.pista();
+		int minimo = Semana.minimo();
+		String pista = aporte > 0 ? "Has aportado " + Texto.numero(aporte) + (aporte < minimo ? " de " + minimo : "") : t.pista();
 		return new Renglon(
-			Semana.que(i), t.icono(), hecha ? "Cobrada: ¤" + Semana.PAGA : pista, hecha ? "Hecha" : Texto.numero(van) + " de " + Texto.numero(meta) + t.cual().unidad(), hecha ? meta : van, meta, false,
-			hecha ? "El lunes habrá misiones nuevas" : "Paga ¤" + Semana.PAGA,
-			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta misión ya está cobrada. El lunes habrá otra." : Semana.delServidor(i) ? "Aportad entre todos. La cobra quien participe." : t.pista() + ". Paga ¤" + Semana.PAGA + ".")
+			Semana.que(i), t.icono(), hecha ? "Cobrada: ¤" + Semana.paga(i) : pista, hecha ? "Hecha" : Texto.numero(van) + " de " + Texto.numero(meta) + t.cual().unidad(), hecha ? meta : van, meta, false,
+			hecha ? "El lunes habrá misiones nuevas" : "Paga ¤" + Semana.paga(i),
+			!hecha && t.ir() != null ? q -> this.irse(t.ir()) : q -> this.contestar(hecha ? "Esta misión ya está cobrada. El lunes habrá otra." : Semana.delServidor(i) ? "Aportad entre todos. Con " + minimo + " tuyos, cobras ¤" + Semana.paga(i) + "." : t.pista() + ". Paga ¤" + Semana.paga(i) + ".")
 		);
 	}
 
@@ -274,7 +275,7 @@ final class MenuPerfil extends Botonera {
 			String v = Semana.plan().vecino();
 			return this.lineas(
 				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v)).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
-					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO))
+					.append(MenuMisiones.nombre(this.jugador, "Semana de " + Misiones.historia(v).corto))
 			);
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "progresos", this.nombre(), !frase.isEmpty() ? frase : this.pagina != null ? "Primero, los que te faltan." : "Elige una página.");

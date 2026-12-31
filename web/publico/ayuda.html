@@ -216,7 +216,7 @@
         <li><b>Al venderla, recibes tus monedas,</b> aunque no estés conectado.</li>
         <li><b>Quien la compra la recibe vacía.</b> El contenido se elimina, incluidos los cofres. Antes de vender, guarda en tu baúl lo que quieras conservar.</li>
       </ol>
-      <p>Podrás comprar y vender tras 3 horas de juego. Antes de comprar una grande, necesitas la mediana.</p>
+      <p>Podrás comprar y vender tras 3 horas de juego. Durante tus primeros 14 días, o hasta que juegues 35 horas, el precio será el de la ciudad: 3000 monedas por una mediana y 15&nbsp;000 por una grande. Antes de comprar una grande, necesitas la mediana.</p>
     </div>
   </section>
   <section class="parte" id="concurso">
@@ -228,7 +228,7 @@
         <li><b>Construye y presenta tu parcela</b> con el mismo comando, antes del domingo a las 20:00.</li>
         <li><b>Vota el domingo,</b> de 20:00 a 21:30, hora peninsular. <code>/concurso</code> te lleva a cada obra. Podrás votar tras 3 horas de juego.</li>
       </ol>
-      <p>Los tres primeros ganan 500, 300 y 200 monedas. La entrada de la obra ganadora luce el cartel «Obra de la semana» hasta el concurso siguiente.</p>
+      <p>Los tres primeros ganan 1000, 700 y 500 monedas. Presentar tu obra da 300, y votar, 100. La entrada de la obra ganadora luce el cartel «Obra de la semana» hasta el concurso siguiente.</p>
     </div>
   </section>
 </article>
@@ -256,6 +256,7 @@
       <ul class="ordenes texto">
         <li><b>Ábrelo donde quieras</b><span>Escribe <code>/baul</code> en cualquier punto de la ciudad, o elige «Mi baúl» en <a href="#perfil">Mi perfil</a>.</span></li>
         <li><b>Guarda tus objetos</b><span>Empieza con 9 huecos y puedes <a href="#gastar">ampliarlo hasta 108</a>. Con <code>/baul guardar</code> guardas en él los objetos de tu inventario.</span></li>
+        <li><b>Recoge aquí tus premios</b><span>Los que no caben en tu inventario se guardan en tu baúl. El chat te avisa.</span></li>
         <li><b>Solo en supervivencia</b><span>Si estás en modo creativo, el chat te ofrece salir y abrirlo.</span></li>
       </ul>
     </div>
@@ -313,7 +314,7 @@
   </section>
 </article>
 
-<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día preguntar duda pregunta ayuda responder">
+<article class="capitulo con-menu" id="ivy" data-grupo="La ciudad" data-busca="regalo diario encargo curar vida gata nube npc premio cada día preguntar duda pregunta ayuda responder discord vincular rol minecrafter avisos mensaje privado">
   <img class="foto-guia" src="/img/ayuda-ivy.webp" alt="Ivy, con el pelo verde y sudadera lila, junto a su gato blanco, Nube" width="1120" height="630" loading="lazy">
   <img class="menu-guia" src="/img/ayuda-menu-ivy.webp" alt="Menú de Ivy, con el regalo del día, el encargo, las parcelas y la curación" width="736" height="916" loading="lazy">
   <h2>Ivy, tu anfitriona</h2>
@@ -333,6 +334,18 @@
       <li><button type="button" data-copiar="/ivy ¿Cómo subo a la noria?">/ivy ¿Cómo subo a la noria?</button><span>Cómo llegar, subir y bajar.</span></li>
     </ul>
     <p>Pregunta una sola cosa cada vez, con frases cortas. Si no tiene la respuesta, consúltanos en <a href="{{DISCORD}}">Discord</a>.</p>
+  </section>
+  <section class="tema" id="discord">
+    <h3>Vincula tu cuenta de Discord</h3>
+    <p>Recibirás el rol Minecrafter y, la primera vez, 600 monedas. Ivy podrá avisarte por mensaje privado.</p>
+    <ol class="lista-pasos">
+      <li><b>Escribe <code>/discord</code></b> en el juego y pulsa «Vincular mi cuenta».</li>
+      <li class="solo-java"><b>Pulsa «Abrir la página»</b> y comprueba que aparece tu nombre.</li>
+      <li class="solo-bedrock"><b>Entra en <a href="https://calvos.gg/vincular">calvos.gg/vincular</a></b> desde el navegador y escribe el código que aparece en el juego.</li>
+      <li><b>Continúa con Discord</b> y vuelve al juego. Si no estabas en nuestro servidor, entrarás al aceptar.</li>
+      <li><b>Elige tus avisos</b> con <code>/discord</code>: ataques a tu base, ventas y paquetes, o eventos a punto de empezar.</li>
+    </ol>
+    <p>Para recibirlos, permite en Discord los mensajes directos de los miembros del servidor.</p>
   </section>
   <details class="mas" id="regalos">
     <summary><span><b>Qué trae el regalo de cada día</b><small>Si un día no lo recoges, la cuenta vuelve a empezar</small></span></summary>
@@ -401,7 +414,7 @@
       <h3>Las misiones de la semana</h3>
       <p>Cada lunes hay cinco nuevas: tres te las propone un vecino, otra se hace en grupo y la última la completa todo el servidor. Escribe <code>/perfil semana</code> para verlas. Los premios llegan solos.</p>
       <ul class="ordenes texto">
-        <li><b>Cada misión</b><span>150 monedas.</span></li>
+        <li><b>Cada misión</b><span>150 monedas; la de todo el servidor, 300.</span></li>
         <li><b>Cuatro misiones</b><span>Completas la semana: otras 100 monedas y una tirada gratis en la <a href="#calvomatica">Calvomática</a>.</span></li>
         <li><b>Cuatro semanas completas</b><span>El título «Currante».</span></li>
       </ul>
@@ -421,13 +434,20 @@
   <ul class="fichas">
     <li><b>Regalo de Ivy</b><span>Cada día</span><strong>50 a 110</strong></li>
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
-    <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 850</strong></li>
+    <li><b><a href="#discord">Vincular Discord</a></b><span>Una sola vez</span><strong>600</strong></li>
+    <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 1000</strong></li>
     <li><b>Misiones</b><span>Hasta cuatro al día</span><strong>40 a 80</strong></li>
     <li><b><a href="#descubrir">Descubre la ciudad</a></b><span>Por cada lugar</span><strong>25</strong></li>
+    <li><b><a href="#descubrir-mundo">Descubre el mundo</a></b><span>Por cada lugar fuera de la ciudad</span><strong>25 a 200</strong></li>
+    <li><b><a href="#cabecillas">Cabecillas</a></b><span>Lejos de la ciudad</span><strong>20 a 40</strong></li>
+    <li><b><a href="#cabecillas">Mapas del tesoro</a></b><span>Uno al día</span><strong>120</strong></li>
     <li><b>Vender a Candela</b><span>Pedidos nuevos cada día</span><strong>15 a 250</strong></li>
     <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
-    <li><b><a href="#juegos">Juegos del Calvo</a></b><span>Hasta 120 al día</span><strong>Hasta 40</strong></li>
-    <li><b><a href="#noche-de-caza">Noche de caza</a></b><span>Los miércoles, por criatura</span><strong>100</strong></li>
+    <li><b><a href="#juegos">Juegos del Calvo</a></b><span>Hasta 300 al día</span><strong>Hasta 80</strong></li>
+    <li><b><a href="#torneo">Torneo</a></b><span>Los viernes</span><strong>300 a 1000</strong></li>
+    <li><b><a href="#asalto-creeper">Asalto del Rey Creeper</a></b><span>Los sábados</span><strong>300 a 600</strong></li>
+    <li><b><a href="#concurso">Concurso de construcción</a></b><span>Los domingos</span><strong>Hasta 1000</strong></li>
+    <li><b><a href="#noche-de-caza">Noche de caza</a></b><span>Los miércoles</span><strong>200 a 800</strong></li>
   </ul>
   <section class="parte" id="flecha-tiendas">
     <img src="/img/ayuda-flecha-tienda.webp" alt="La plaza, con el texto «Habla con Casilda», una flecha y la distancia en la parte superior de la pantalla" width="1120" height="630" loading="lazy">
@@ -466,11 +486,11 @@
       <li><b>Espera a que alguien lo compre.</b> Permanece a la venta 14 días y puedes tener cinco artículos a la vez.</li>
       <li><b>Recibe tus monedas,</b> aunque no estés conectado. Si no se vende, <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> tu artículo para recuperarlo.</li>
     </ol>
-    <p>Podrás vender y comprar tras 3 horas de juego.</p>
+    <p>Podrás vender y comprar tras 3 horas de juego. Durante tus primeros 14 días, o hasta que juegues 35 horas, puedes gastar 150 monedas al día en artículos de otros jugadores y ganar otras 150 con los tuyos.</p>
   </details>
   <details class="mas" id="enviar">
     <summary><span><b>Enviar monedas</b><small>Directamente a otra persona</small></span></summary>
-    <p>Escribe <code>/pagar Nombre 100</code>. Podrás hacerlo tras 3 horas de juego.</p>
+    <p>Escribe <code>/pagar Nombre 100</code>. Tanto tú como la otra persona debéis llevar 14 días en el servidor o 35 horas de juego. El tiempo que pases sin hacer nada no cuenta.</p>
   </details>
 </article>
 
@@ -487,7 +507,7 @@
     <li><b><a href="#arsenal">Aspectos</a></b><span>Otro diseño para tu escudo y tus armas</span><strong>500 a 1200</strong></li>
     <li><b><a href="#bazar">Bazar</a></b><span>Juguetes y objetos raros</span><strong>1000 a 6000</strong></li>
     <li><b><a href="#instrumentos">Musicalvos</a></b><span>Instrumentos que puedes probar</span><strong>1000 a 6000</strong></li>
-    <li><b><a href="#ambiente">Ambiente de tus parcelas</a></b><span>Atardecer, noche, pétalos y más</span><strong>1200 a 2500</strong></li>
+    <li><b><a href="#ambiente">Ambiente de tus parcelas</a></b><span>Atardecer, noche, pétalos y más</span><strong>800 a 1600</strong></li>
     <li><b>Entrada de tus parcelas</b><span>Seis estilos</span><strong>800 a 2500</strong></li>
     <li><b>Título</b><span>Junto a tu nombre en el chat</span><strong>500</strong></li>
     <li><b>Estatua</b><span>La levantáis entre todos</span><strong>Desde 50</strong></li>
@@ -508,7 +528,7 @@
       <ul class="ordenes texto">
         <li><b>Armas especiales</b><span>Hacen el mismo daño que un arma normal y añaden una habilidad contra las criaturas. Las espadas, el hacha y la azada son de diamante. Se pagan con monedas o con vales de la <a href="#calvomatica">Calvomática</a>.</span></li>
         <li><b>Aspectos</b><span>Habla con Fausto con el escudo o el arma en la mano y elige un diseño. Se compra una vez, desde 500 monedas, y se pone gratis en las armas que quieras.<span class="solo-bedrock"> En Bedrock, los escudos, el tridente y la lanza se ven como los de siempre.</span></span></li>
-        <li><b>Son tuyas para siempre</b><span>Las armas especiales no se pierden al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en el taller.</span></li>
+        <li><b>Son tuyas para siempre</b><span>Las armas especiales no se pierden al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: si una queda inutilizada, Roque le hace el <a href="#taller">mantenimiento</a> en el taller.</span></li>
       </ul>
     </div>
   </section>
@@ -554,10 +574,11 @@
       <p>Escribe <code>/taller</code> y sigue la flecha hasta Roque Yunque, en el centro. Elige un arma, una herramienta o una armadura de tu inventario para ponerla en el yunque.</p>
       <ul class="ordenes texto">
         <li><b>Reparar</b><span>El precio depende de lo gastado que esté el objeto. También puedes reparar de una vez tu armadura y tu barra de objetos.</span></li>
+        <li><b>Mantenimiento de armas especiales</b><span>Deja como nueva un arma gastada o inutilizada; el yunque no las repara. El de una espada de diamante cuesta 150 monedas como máximo.</span></li>
         <li><b>Mejorar</b><span>Sube nivel a nivel los encantamientos que ya tiene o añade otros.</span></li>
         <li><b>Grabar nombre</b><span>Hasta 24 letras y seis colores, por 100 monedas. Borrarlo es gratis.</span></li>
         <li><b>Desguazar</b><span>Entrega equipo de cuero, cobre, hierro, oro o diamante y recupera parte del material.</span></li>
-        <li><b>Vitrina del día</b><span>Tres piezas encantadas, distintas cada día. Puedes comprar una al día.</span></li>
+        <li><b>Vitrina del día</b><span>Tres piezas encantadas, distintas cada día. Puedes comprar una al día. Las armas y las herramientas no se rompen: si se quedan inutilizadas, Roque las repara.</span></li>
       </ul>
     </div>
   </section>
@@ -663,10 +684,10 @@
   <p class="aviso"><b>La constancia tiene premio:</b> como mucho en 40 tiradas consigues un ultrarraro. Si repites un premio, recibes vales: 1 por un raro, 3 por un épico y 10 por un ultrarraro. Canjéalos en <a href="#coleccion">Mi colección</a>, en la <a href="#arsenal">Armería</a>, en el <a href="#bazar">Bazar</a>, en Musicalvos o en la Sastrería por el que te falte.</p>
 </article>
 
-<article class="capitulo" id="suerte" data-grupo="La ciudad" data-busca="ruleta rueda tragaperras casino apostar apuesta bote coronas diamantes esmeraldas materiales objetos élitros perlas suerte sala artes">
+<article class="capitulo" id="suerte" data-grupo="La ciudad" data-busca="ruleta rueda tragaperras casino apostar apuesta veintiuna blackjack cartas crupier mesa docena rojo negro carrera cerdos taquilla bote coronas diamantes esmeraldas materiales objetos élitros perlas suerte sala artes megaloot cofre veta mina minerales caída bola clavos netherita tótem">
   <img class="foto-guia" src="/img/ayuda-suerte.webp" alt="Una rueda gigante de colores, con marco dorado, y un panel con la cifra del bote, a los lados de la entrada sur del Casino" width="1120" height="630" loading="lazy">
   <h2>El Casino</h2>
-  <p class="entradilla">Al sur de la ciudad, en el Barrio de las Artes, te esperan una rueda gigante y doce tragaperras. Se juega solo con monedas del juego. Escribe <code>/casino</code> y sigue la flecha.</p>
+  <p class="entradilla">Al sur de la ciudad, en el Barrio de las Artes, te esperan la Megaloot, una rueda gigante, doce tragaperras, mesas de Veintiuna y ruleta con crupier, y carreras de cerdos. Las pantallas de la entrada muestran los mejores premios y quién los ha ganado. Se juega solo con monedas del juego. Escribe <code>/casino</code> y sigue la flecha.</p>
   <section class="parte" id="rueda">
     <img src="/img/ayuda-rueda.webp" alt="La rueda de la suerte, con sus gajos de monedas, el de las tiradas de la Calvomática, el de otra vez y los que no tienen premio" width="1000" height="562" loading="lazy">
     <div>
@@ -685,7 +706,67 @@
       <p><b>También puedes jugar gratis.</b> La <a href="#calvomatica">Calvomática</a> puede darte dos tiradas para cualquier tragaperras. Se usan antes que tus monedas.</p>
     </div>
   </section>
-  <p class="aviso"><b>Para ver los premios de una tragaperras,</b> <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> la tabla de su parte de abajo. No gasta monedas.</p>
+  <section class="parte" id="megaloot">
+    <img src="/img/ayuda-megaloot.webp" alt="La Megaloot: un cofre dorado abierto, lleno de monedas y gemas, sobre cinco casillas con los tipos de premio" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>La Megaloot</h3>
+      <p>Es la máquina de los grandes premios. Hay dos en el centro del Casino y cada tirada cuesta 150 monedas. <b>Siempre da un premio,</b> en monedas o en materiales.</p>
+      <p>Como mucho en 40 tiradas consigues uno épico o legendario.</p>
+    </div>
+  </section>
+  <ul class="fichas cinco">
+    <li><b>Común</b><span>40 monedas, 16 lingotes de hierro, 8 de oro o 4 perlas de ender</span><strong>57&nbsp;%</strong></li>
+    <li><b>Raro</b><span>90 monedas, 2 diamantes, 8 esmeraldas o una manzana dorada</span><strong>28&nbsp;%</strong></li>
+    <li><b>Muy raro</b><span>225 monedas, 5 diamantes, 3 caparazones de shulker o 16 frascos con experiencia</span><strong>11&nbsp;%</strong></li>
+    <li><b>Épico</b><span>750 monedas, un tótem, una manzana dorada encantada o un lingote de netherita</span><strong>3,5&nbsp;%</strong></li>
+    <li><b>Legendario</b><span>5000 monedas, unos élitros o un bloque de netherita</span><strong>0,5&nbsp;%</strong></li>
+  </ul>
+  <section class="parte" id="veta">
+    <img src="/img/ayuda-veta.webp" alt="La Veta: un tablero de minerales con un grupo de iguales rodeado por un borde dorado" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>La Veta</h3>
+      <p>Cada jugada cuesta 25 monedas y llena el tablero de minerales. <b>Los grupos de cinco iguales o más se rompen y te dan monedas.</b> Ganas más cuanto más grande es el grupo y más valioso el mineral: el carbón es el que menos da y el diamante, el que más.</p>
+      <p>En los huecos caen minerales nuevos. <b>Si se forma otro grupo, vale el doble;</b> el tercero seguido, el triple, y a partir del cuarto, cinco veces más.</p>
+    </div>
+  </section>
+  <section class="parte" id="caida">
+    <img src="/img/ayuda-caida.webp" alt="La Caída: una bola roja baja entre los clavos de un tablero azul hacia las casillas de los premios" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>La Caída</h3>
+      <p>Por 20 monedas sueltas una bola, que rebota de clavo en clavo hasta una casilla. <b>El número de la casilla multiplica lo que has pagado:</b> con x8 recibes 160 monedas.</p>
+      <p>En los extremos están los mejores premios, de hasta 500 monedas. En el centro recuperas la mitad.</p>
+    </div>
+  </section>
+  <p class="aviso"><b>Para ver los premios de una tragaperras o de una máquina,</b> <span class="solo-java">haz clic en</span><span class="solo-bedrock">toca</span> la placa de su parte de abajo. No gasta monedas.</p>
+  <section class="parte" id="veintiuna">
+    <img src="/img/ayuda-veintiuna.webp" alt="Una mesa de Veintiuna con tapete verde y borde granate, dos cartas repartidas y la crupier Rita al otro lado" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>La Veintiuna</h3>
+      <p>Acércate a 21 sin pasarte y supera la mano de la casa. Las figuras valen 10 y el as, 1 u 11. Hay tres mesas en el ala este y dos en la terraza oeste, con sitio para cinco jugadores en cada una.</p>
+      <p><span class="solo-java">Haz clic en la mesa</span><span class="solo-bedrock">Toca la mesa</span> y apuesta 10, 25, 50 o 100 monedas. <b>Si ganas, recibes el doble;</b> si empatas, recuperas la apuesta. Con veintiuna en las dos primeras cartas ganas 6 monedas por cada 5.</p>
+      <p>Si tus dos primeras cartas te gustan, puedes doblar: pagas otra vez la apuesta y recibes una sola carta más. La casa se planta con 17.</p>
+    </div>
+  </section>
+  <section class="parte" id="ruleta">
+    <img src="/img/ayuda-ruleta.webp" alt="La ruleta en marcha, con la bola blanca sobre los números y una ficha en el tapete" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>La ruleta</h3>
+      <p>Hay una en el ala este y otra en cada terraza. Elige una ficha, ponla en el tapete y confirma la apuesta. Puedes repartir hasta 500 monedas en cada tirada, con un máximo de 100 por casilla.</p>
+      <ul class="ordenes texto">
+        <li><b>Un número</b><span>Recibes 36 veces lo apostado.</span></li>
+        <li><b>Una docena</b><span>Recibes el triple.</span></li>
+        <li><b>Rojo, negro, par o impar</b><span>Recibes el doble. Si sale el 0, pierdes la apuesta.</span></li>
+      </ul>
+    </div>
+  </section>
+  <section class="parte" id="carreras">
+    <img src="/img/ayuda-carreras.webp" alt="Seis cerdos con mantas de colores y números corren por la pista de tierra del jardín" width="1000" height="562" loading="lazy">
+    <div>
+      <h3>Las carreras de cerdos</h3>
+      <p>En el jardín este corren seis cerdos. Elige uno en la taquilla y apuesta de 10 a 100 monedas: la carrera sale al momento.</p>
+      <p><b>El tablero muestra cuánto da cada uno,</b> de 3 a 14 veces lo apostado. Los que más dan ganan menos veces, y las cifras cambian en cada carrera.</p>
+    </div>
+  </section>
 </article>
 
 <article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana">
@@ -769,7 +850,7 @@
     <div>
       <h3>El torneo de los viernes</h3>
       <p>A las 21:00, hora peninsular, se juegan tres juegos seguidos y se suman los puntos. Hacen falta tres personas. Apúntate al primero con <b>Participar</b> o con <code>/juegos</code>.</p>
-      <p>Los tres primeros reciben una <b>tirada gratis</b> en la <a href="#calvomatica">Calvomática</a>. La figura de quien gana se queda en la plaza hasta el torneo siguiente.</p>
+      <p>Ganas <b>100 monedas</b> por cada juego en el que participes. Los tres primeros se llevan en total <b>1000, 700 y 500</b>, y una <b>tirada gratis</b> en la <a href="#calvomatica">Calvomática</a>. La figura de quien gana se queda en la plaza hasta el torneo siguiente.</p>
     </div>
   </section>
   <section class="parte" id="asalto-creeper">
@@ -777,7 +858,7 @@
     <div>
       <h3>El asalto del Rey Creeper</h3>
       <p>Los sábados a las 22:00, hora peninsular, todo el servidor se enfrenta al Rey Creeper. Resistid cinco oleadas de criaturas en el patio de su fortaleza y venced al rey, que sale al final con su guardia. Os prestan espada, arco, escudo y armadura.</p>
-      <p>Pulsa <b>Participar</b> en el aviso del chat o escribe <code>/juegos</code>. Con tu primera victoria de cada semana recibes <b>200 monedas</b> y una <b>tirada gratis</b> en la <a href="#calvomatica">Calvomática</a>.</p>
+      <p>Pulsa <b>Participar</b> en el aviso del chat o escribe <code>/juegos</code>. Participar da <b>300 monedas</b>. Si derrotáis al rey, son <b>600</b> y una <b>tirada gratis</b> en la <a href="#calvomatica">Calvomática</a>.</p>
     </div>
   </section>
   <details class="mas" id="consejos-creeper">
@@ -796,11 +877,11 @@
   <section class="tema" id="premios-juegos">
     <h3>Premios</h3>
     <ul class="fichas tres">
-      <li><b>Primer puesto</b><span>3 puntos</span><strong>40 monedas</strong></li>
-      <li><b>Segundo puesto</b><span>2 puntos</span><strong>25 monedas</strong></li>
-      <li><b>Los demás</b><span>1 punto</span><strong>15 monedas</strong></li>
+      <li><b>Primer puesto</b><span>3 puntos</span><strong>80 monedas</strong></li>
+      <li><b>Segundo puesto</b><span>2 puntos</span><strong>60 monedas</strong></li>
+      <li><b>Los demás</b><span>1 punto</span><strong>40 monedas</strong></li>
     </ul>
-    <p>Contra los esbirros y contra el Rey Creeper cobráis todos, y más cuantos más seáis. La primera vez que venzas al Rey Creeper consigues la <b>Corona del Rey Creeper</b>: póntela en <a href="#coleccion">Mi colección</a>, en <b>Gorros</b>, pestaña <b>Premios</b>.</p>
+    <p>Contra los esbirros cobráis todos, y más cuantos más seáis: de 110 a 200 monedas si ganáis. La primera vez que venzas al Rey Creeper consigues la <b>Corona del Rey Creeper</b>: póntela en <a href="#coleccion">Mi colección</a>, en <b>Gorros</b>, pestaña <b>Premios</b>.</p>
     <p>Cada lunes, quien suma más puntos recibe 300 monedas y el título «Máquina» durante una semana.</p>
   </section>
   <p class="aviso"><b>Para salir antes de que termine,</b> escribe <code>/juegos salir</code>. Recuperas tu inventario completo, pero no recibes premio.</p>
@@ -853,7 +934,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
+<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="descubrir mundo lugares aldea templo mina naufragio cabecilla mapa tesoro monedas centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
   <img class="foto-guia" src="/img/ayuda-salvaje.webp" alt="Un bosque de cerezos en el mundo salvaje, con una ruina al fondo" width="1120" height="630" loading="lazy">
   <h2>El mundo salvaje</h2>
   <p class="entradilla">Supervivencia con cuevas, mazmorras y pueblos. Aquí otros jugadores pueden atacarte y solo está a salvo la <a href="#bases">base que protejas</a>.</p>
@@ -896,7 +977,7 @@
         <li><b>Date prisa.</b> Tienes 3 minutos para llevarte hasta cinco pilas de objetos.</li>
       </ol>
     </div>
-    <p>Si asaltan la tuya, recibirás un aviso. Al terminar, vuelve a estar protegida.</p>
+    <p>Si atacan o piratean la tuya, recibirás un aviso con la dirección y la distancia; con el modpack, también aparece señalada en el minimapa. Si <a href="#discord">vinculas tu cuenta</a>, te llega además un mensaje privado de Discord, aunque no estés jugando. Derrota al pirata y el asalto termina.</p>
   </details>
   <section class="parte" id="noche-de-caza">
     <img src="/img/ayuda-caza.webp" alt="Una araña gigante, negra y dorada, frente a un jugador con armadura de diamante" width="1080" height="608" loading="lazy">
@@ -906,7 +987,7 @@
       <ol class="lista-pasos">
         <li><b>Prepárate y reúne a tus amigos.</b> En grupo es más fácil.</li>
         <li><b>Escribe <code>/caza</code></b> y sigue la flecha de la parte superior de la pantalla hasta la más cercana.</li>
-        <li><b>Ayuda a vencerla.</b> Ganas 100 monedas y su trofeo.</li>
+        <li><b>Ayuda a vencerla.</b> Participar da 200 monedas, y cada criatura vencida, otras 200 y su trofeo.</li>
       </ol>
     </div>
   </section>
@@ -941,6 +1022,28 @@
       <p>Recibes el trofeo la primera vez que ayudas a vencer a cada criatura. Para colocarlo, ve a tu parcela, escribe <code>/perfil trofeos</code> y elígelo.</p>
     </div>
   </details>
+  <details class="mas" id="descubrir-mundo">
+    <summary><span><b>Descubre el mundo</b><small>Aldeas, templos, minas y otros lugares con premio</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-descubrir-mundo.webp" alt="Menú Descubre el mundo, con los tipos de lugar, dónde se encuentran y las monedas que dan" width="1120" height="630" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Elige qué buscar.</b> Escribe <code>/descubrir mundo</code>: hay treinta tipos de lugar, con las monedas que dan y dónde se encuentran.</li>
+        <li><b>Entra en uno.</b> La primera vez que visites cada tipo recibirás de 40 a 200 monedas.</li>
+        <li><b>Sigue explorando.</b> Cada lugar nuevo de un tipo que ya conoces da 25 monedas.</li>
+      </ol>
+    </div>
+  </details>
+  <details class="mas" id="cabecillas">
+    <summary><span><b>Cabecillas y mapas del tesoro</b><small>Criaturas con nombre propio y cofres con guardianes</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-cabecilla.webp" alt="Un cabecilla con casco de oro, su nombre sobre la cabeza y su barra de vida en la parte superior de la pantalla" width="1120" height="630" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Explora lejos de la ciudad.</b> De vez en cuando aparece cerca un cabecilla: es más grande y más fuerte que las demás criaturas.</li>
+        <li><b>Véncelo.</b> Ganas de 20 a 40 monedas. Si lo hacéis en grupo, cobra quien haya ayudado de verdad.</li>
+        <li><b>Busca el tesoro.</b> Algunos llevan un mapa. Sigue la flecha, vence a los guardianes y abre el cofre antes de 25 minutos: guarda 120 monedas y varios objetos. Si pierdes la flecha, escribe <code>/tesoro</code>.</li>
+      </ol>
+    </div>
+  </details>
   <details class="mas" id="globo-carga">
     <summary><span><b>El globo de carga</b><small>Un cofre con premio, vigilado por saqueadores</small></span></summary>
     <div class="parte">
@@ -948,7 +1051,7 @@
       <ol class="lista-pasos">
         <li><b>Mira el chat.</b> De vez en cuando, un globo aterriza fuera de la ciudad. <span class="solo-java">Pulsa <b>Ver el camino</b> o escribe</span><span class="solo-bedrock">Escribe</span> <code>/globo</code> para ver hacia dónde está y a qué distancia.</li>
         <li><b>Vence a los cuatro guardias.</b> Lleva armas y armadura: son un vindicador y tres saqueadores.</li>
-        <li><b>Abre el cofre.</b> Guarda monedas, manzanas de oro, flechas, frascos de experiencia y alguna sorpresa.</li>
+        <li><b>Abre el cofre.</b> Todos los que hayan peleado ganan 100 monedas. Dentro hay manzanas de oro, flechas, frascos de experiencia y alguna sorpresa.</li>
       </ol>
     </div>
     <p><b>Date prisa:</b> el cofre es para quien llegue primero y venza. Después, el globo despega a los dos minutos.</p>
@@ -993,6 +1096,7 @@
         <li><b>Ofrece una recompensa,</b> de 50 a 1000 monedas, por el jugador que elijas.</li>
         <li><b>Quien lo derrote fuera de la ciudad</b> se lleva las monedas.</li>
       </ol>
+      <p>Para ofrecer o cobrar una recompensa, debes llevar 14 días en el servidor o 35 horas de juego.</p>
     </div>
   </details>
   <p class="aviso"><b>En la ciudad no hay combates.</b> Dentro de la muralla nadie puede atacarte.</p>
@@ -1076,8 +1180,13 @@
           <li><b>Ve a unas coordenadas.</b> Escríbelas en el buscador, por ejemplo <code>250 -80</code>, y pulsa «Guíame»: bajo el minimapa verás hacia dónde ir y cuánto falta.</li>
           <li><b>Administra tus casas.</b> En «Mis casas» guardas el lugar donde estás. Con los tres puntos de cada una la renombras, la mueves a donde estás o la eliminas.</li>
           <li><b>Guarda un sitio.</b> Pulsa la H para guardar el lugar en el que estás, o haz clic derecho en cualquier punto del mapa.</li>
-          <li><b>Revisa tus sitios.</b> En «Opciones» puedes editarlos, ocultarlos, compartirlos en el chat o eliminarlos.</li>
-          <li><b>Encuentra a tus amigos.</b> Si os habéis añadido los dos con <code>/amigos</code>, verás su cara en el minimapa y en el mapa. Para ocultarte, escribe <code>/amigos mapa</code>.</li>
+          <li><b>Revisa tus sitios.</b> En «Opciones» puedes editarlos, ocultarlos, enviarlos a un amigo o eliminarlos.</li>
+          <li><b>Añade a tus amigos.</b> Pulsa «Añadir un amigo» y escribe tres letras de su nombre. No hace falta que esté en línea.</li>
+          <li><b>Encuéntralos.</b> Si os habéis añadido los dos, verás su cara en el minimapa y en el mapa. Pulsa «Guíame hasta allí» en sus «Opciones» y sigue la flecha.</li>
+          <li><b>Reúnete con ellos.</b> En «Opciones», elige «Ir a su lado» o «Que venga aquí». La otra persona debe aceptar tu petición de teletransporte.</li>
+          <li><b>Envíales algo.</b> Desde el mismo menú puedes mandar un mensaje, un paquete o monedas. Si no están en línea, envíales un correo.</li>
+          <li><b>Envíale un sitio.</b> Haz clic derecho en el mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe.</li>
+          <li><b>Decide quién te ve.</b> El botón «Me ven» te oculta de todos tus amigos. Para ocultarte de uno solo, abre sus opciones.</li>
         </ol>
       </div>
     </details>
@@ -1321,7 +1430,7 @@
       <li><button type="button" data-copiar="/perfil">/perfil</button><span>Tus tareas de hoy, tu progreso, tu casa, la ciudad, tus amigos y los ajustes.</span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
       <li><button type="button" data-copiar="/novedades">/novedades</button><span>Qué ha cambiado en cada actualización.<span class="solo-java"> Con el launcher, también con la tecla <b>F1</b>.</span></span></li>
-      <li><button type="button" data-copiar="/discord">/discord</button><span>Enlace a nuestro Discord.</span></li>
+      <li><button type="button" data-copiar="/discord">/discord</button><span><a href="#discord">Vincula tu cuenta de Discord</a>, recibe 600 monedas y elige qué avisos quieres.</span></li>
     </ul>
   </section>
 
@@ -1353,6 +1462,8 @@
       <li><button type="button" data-copiar="/ciudad">/ciudad</button><span>Vuelve a la plaza. También sirve <i>/spawn</i>.</span></li>
       <li><button type="button" data-copiar="/salvaje">/salvaje</button><span>Te lleva a un lugar al azar del mundo salvaje.</span></li>
       <li><button type="button" data-copiar="/descubrir">/descubrir</button><span>Los lugares de la ciudad que conviene conocer, con premio.</span></li>
+      <li><button type="button" data-copiar="/descubrir mundo">/descubrir mundo</button><span>Las construcciones de fuera de la ciudad que dan monedas.</span></li>
+      <li><button type="button" data-copiar="/tesoro">/tesoro</button><span>El camino hasta tu tesoro, si tienes un mapa.</span></li>
       <li><button type="button" data-copiar="/base">/base</button><span>Consulta tus bases del mundo salvaje y sus torretas.</span></li>
       <li><button type="button" data-copiar="/globo">/globo</button><span>El camino hasta el globo de carga, si hay uno.</span></li>
       <li><button type="button" data-copiar="/caza">/caza</button><span>El camino hasta la criatura más cercana, durante la noche de caza.</span></li>

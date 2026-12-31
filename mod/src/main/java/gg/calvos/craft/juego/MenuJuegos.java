@@ -99,9 +99,9 @@ final class MenuJuegos {
 			String falta = Juegos.falta(j, k);
 			String nombre = falta == null ? "&a" + k.nombre : "&7" + k.nombre + (Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO ? "" : " &e" + falta);
 			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + switch (k.minimo()) {
-				case 1 -> "Desde un jugador";
-				case 2 -> "Desde dos jugadores";
-				default -> "Desde tres jugadores";
+				case 1 -> "Desde 1 jugador";
+				case 2 -> "Desde 2 jugadores";
+				default -> "Desde 3 jugadores";
 			};
 			botones.add(Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden("/juegos convocar " + k.clave())), "figura=juego_" + k.clave()));
 		}
@@ -121,11 +121,16 @@ final class MenuJuegos {
 		Ventanas.abrir(
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
 			List.of(
-				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
-				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
-					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e¤" + Asalto.MONEDAS + " &fy &euna tirada gratis&f."
+				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of(
+					"Tres juegos seguidos. Gana &e¤" + Torneo.participar() + " &fpor participar.", "Podio: &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis&f."
 				)),
-				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
+				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
+					"Gana &e¤" + Asalto.PARTICIPAR + " &fpor participar.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Si lo derrotáis, &e¤" + Asalto.GANAR + " &fy &euna tirada gratis&f."
+				)),
+				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of(
+					"Tres criaturas gigantes. Gana &e¤" + Caza.PARTICIPAR + " &fpor participar.", "Por cada una que ayudes a vencer, &e¤" + Caza.MONEDAS + " &fmás.",
+					"Escribe &e/caza &fpara encontrarlas."
+				))
 			),
 			List.of(), List.of(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
 		);

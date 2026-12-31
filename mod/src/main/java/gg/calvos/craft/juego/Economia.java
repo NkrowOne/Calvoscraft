@@ -3,7 +3,9 @@ package gg.calvos.craft.juego;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +13,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -27,9 +31,14 @@ public final class Economia {
 	private static final int SORPRESA = 4;
 	/** Sin hacer nada durante este tiempo, el que pasa conectado deja de contar. */
 	private static final long AUSENTE = 2 * 60 * 1000;
-	private static final int MINUTO = 1200;
-	/** Horas de juego activo para poder mover monedas entre jugadores: sin esto bastaría con crear cuentas, cobrar su primer regalo y pasárselo. */
+	private static final int SEGUNDO = 20, MINUTO = 1200;
+	/** Horas de juego activo para comprar y vender a otros jugadores. Para enviarles monedas, ver Antiguedad. */
 	static final int HORAS = 3;
+	/** Hacia dónde miraba cada uno, qué teclas tenía pulsadas y desde cuándo no cambia ni lo uno ni lo otro. */
+	private static final Map<UUID, Pulso> PULSOS = new HashMap<>();
+
+	private record Pulso(float giro, float alto, Input teclas, long desde) {
+	}
 
 	/** Lo que toca un día de la racha. */
 	record Regalo(int monedas, int fichas, List<ItemStack> objetos) {
@@ -68,15 +77,32 @@ public final class Economia {
 	}
 
 	public static void tick(MinecraftServer servidor) {
-		if (servidor.getTickCount() % MINUTO != 0) {
+		if (servidor.getTickCount() % SEGUNDO != 0) {
 			return;
 		}
+		boolean minuto = servidor.getTickCount() % MINUTO == 0;
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j) && Util.getMillis() - j.getLastActionTime() < AUSENTE) {
+			boolean presente = Util.getMillis() - pulso(j) < AUSENTE;
+			if (minuto && presente && Sesion.iniciada(j)) {
 				activo(j);
 				Parcelas.sumarMinuto(j.getUUID());
 			}
 		}
+		if (minuto) {
+			PULSOS.keySet().removeIf(id -> servidor.getPlayerList().getPlayer(id) == null);
+		}
+	}
+
+	/** Cuándo giró la vista o cambió de teclas por última vez. A bordo de algo solo cuentan las teclas: lo que lleva a alguien también lo gira. */
+	private static long pulso(ServerPlayer j) {
+		Pulso antes = PULSOS.get(j.getUUID());
+		boolean lleva = j.getVehicle() != null && !(j.getVehicle() instanceof LivingEntity);
+		Pulso ahora = new Pulso(lleva && antes != null ? antes.giro : j.getYRot(), lleva && antes != null ? antes.alto : j.getXRot(), j.getLastClientInput(), Util.getMillis());
+		if (antes != null && antes.giro == ahora.giro && antes.alto == ahora.alto && antes.teclas.equals(ahora.teclas)) {
+			return antes.desde;
+		}
+		PULSOS.put(j.getUUID(), ahora);
+		return ahora.desde;
 	}
 
 	public static boolean pendiente(UUID id) {
@@ -152,15 +178,10 @@ public final class Economia {
 			Parcelas.anotar("Regalo diario", r.monedas);
 			c.fichas += r.fichas;
 		});
-		boolean suelo = false;
-		for (ItemStack i : r.objetos) {
-			int antes = j.getInventory().countItem(i.getItem());
-			Baul.entregar(j, i.copy());
-			suelo |= !Obra.activa(j) && j.getInventory().countItem(i.getItem()) < antes + i.getCount();
-		}
+		r.objetos.forEach(i -> Baul.entregar(j, i.copy()));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		Mercado.asentar(j);
 		String titulo = dia % MES == 0 ? "Un mes seguido · ¤" + DEL_MES * veces + " extra" : dia % SEMANA == 0 ? "Semana completa · ¤" + DE_SEMANA * veces + " extra" : doble ? "Regalo doble" : sorpresa ? "Premio sorpresa: una tirada gratis" : "Has recibido";
-		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : suelo ? "Los objetos que no cabían están en el suelo, junto a ti. " : "");
+		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : "");
 	}
 }

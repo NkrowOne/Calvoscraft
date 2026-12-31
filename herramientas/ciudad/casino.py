@@ -461,7 +461,9 @@ for x0, z0, palo in ((-56, 386, "corazon"), (-56, 403, "pica"), (-72, 386, "treb
             L.pon(x0 + i, P + 2, z0 + k, "lantern[hanging=false]")
 
 # --- Jardín del este: la pista de la carrera de cerdos ----------------------------------------------------------------------------------------------------
-META_X, SALIDA_X, CALLE0 = 48, 74, 394  # corren de este a oeste: la meta queda bajo el palco
+# Salen junto a la meta, bajo el palco; saltan dos vallas y cruzan el barro, dan la vuelta a su poste y vuelven.
+META_X, FONDO_X, CALLE0 = 48, 74, 394
+VALLAS, BARRO, VUELTA = (56, 66), range(60, 63), 72.5
 for x in range(43, 78):
     for z in range(386, 416):
         for y in range(P + 1, P + 14):
@@ -476,9 +478,9 @@ for x in range(43, 78):
             L.pon(x, P + 1, z, pz.mezcla(rng, SETO) + HOJA)
         elif z in (387, 388, 413, 414):
             macizo_flores(x, z, ["red_tulip", "white_tulip"])
-for x in range(META_X - 3, SALIDA_X + 2):
+for x in range(META_X - 3, FONDO_X + 2):
     for k in range(12):
-        L.pon(x, P, CALLE0 + k, ("coarse_dirt", "packed_mud")[(k // 2) % 2])
+        L.pon(x, P, CALLE0 + k, "mud" if x in BARRO else ("coarse_dirt", "packed_mud")[(k // 2) % 2])
     for z in (CALLE0 - 1, CALLE0 + 12):
         L.pon(x, P, z, "smooth_quartz")
         if x > META_X - 2:  # detrás de la meta queda un paso a cada lado: quien caiga a la pista puede salir
@@ -486,7 +488,8 @@ for x in range(META_X - 3, SALIDA_X + 2):
 for k in range(12):
     for x in (META_X, META_X + 1):
         L.pon(x, P, CALLE0 + k, "white_concrete" if (x + k) % 2 else "black_concrete")
-    L.pon(SALIDA_X - 3, P, CALLE0 + k, "white_concrete")
+    for x in VALLAS:
+        L.pon(x, P + 1, CALLE0 + k, "smooth_quartz_slab[type=bottom]" if k % 2 else "red_nether_brick_slab[type=bottom]")
     L.pon(META_X - 4, P + 1, CALLE0 + k, "pale_oak_fence")
 for z in (CALLE0 - 1, CALLE0 + 12):  # el arco de la meta
     for y in range(P + 1, P + 7):
@@ -496,14 +499,11 @@ for z in range(CALLE0 - 1, CALLE0 + 13):
         L.pon(META_X, y, z, "smooth_quartz" if z in (CALLE0 - 1, CALLE0 + 12) else GRANA)
     L.pon(META_X, P + 10, z, "smooth_quartz_slab[type=bottom]" if CALLE0 - 1 < z < CALLE0 + 12 else ORO)
 TINTE_CALLE = ("red", "blue", "yellow", "lime", "orange", "purple")
-for k in range(13):  # los cajones de salida: el dorsal de cada calle va en su color
+for k in range(13):  # el muro del fondo: el color de cada calle
     z = CALLE0 - 1 + k
-    if k % 2 == 0:
-        for x in (SALIDA_X - 1, SALIDA_X, SALIDA_X + 1):
-            L.pon(x, P + 1, z, "pale_oak_fence") if 0 < k < 12 else None
-    L.pon(SALIDA_X + 2, P + 1, z, "smooth_quartz")
-    L.pon(SALIDA_X + 2, P + 2, z, f"{TINTE_CALLE[min(k // 2, 5)]}_concrete")
-    L.pon(SALIDA_X + 2, P + 3, z, "smooth_quartz_slab[type=bottom]")
+    L.pon(FONDO_X + 2, P + 1, z, "smooth_quartz")
+    L.pon(FONDO_X + 2, P + 2, z, f"{TINTE_CALLE[min(k // 2, 5)]}_concrete")
+    L.pon(FONDO_X + 2, P + 3, z, "smooth_quartz_slab[type=bottom]")
 for k in range(4):  # la grada, con toldo
     for x in range(51, 72):
         for y in range(P + 1, P + 1 + k):
@@ -533,7 +533,7 @@ for z in range(405, 411):
     for x in (41, 42, 43):
         L.pon(x, P + 7 - (x == 43), z, f"{'red' if z // 2 % 2 else 'white'}_wool_slab[type={'top' if x == 43 else 'bottom'}]")
     L.pon(42, P + 5, z, "light[level=14]")
-casino["pista"] = {"y": P + 1, "salida": SALIDA_X, "meta": META_X, "z": CALLE0 + 1, "entre": 2, "calles": 6, "giro": 90}
+casino["pista"] = {"y": P + 1, "casa": 46.5, "meta": 49, "vuelta": VUELTA, "vallas": [x + 0.5 for x in VALLAS], "alto": 0.5, "barro": [BARRO[0], BARRO[-1] + 1], "z": CALLE0 + 1, "entre": 2, "calles": 6}
 
 # --- Los adornos: esculturas quietas (AdornosCasino.java) --------------------------------------------------------------------------------------------------
 adornos = casino["adornos"] = []

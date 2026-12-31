@@ -138,7 +138,7 @@ noria	como me subo a la noria
 calvomatica	cuanto cuesta la calvomatica
 vales	para que sirven los vales
 vales	me ha salido un gorro repetido
-suerte	donde esta la ruleta
+ruleta	donde esta la ruleta
 suerte	hay tragaperras?
 suerte	como juego a las tragaperras
 suerte	hay casino en el servidor
@@ -146,6 +146,19 @@ suerte	como se gana el bote
 suerte	quiero apostar monedas
 suerte	donde esta la sala de la suerte
 suerte	donde esta el casino
+megaloot	q es la megaloot
+megaloot	cuanto vale una tirada en la megalut
+megaloot	cual es el mejor premio del casino
+veta	como se juega a la veta
+veta	el juego de los minerales del casino
+caida	como funciona la caida
+caida	el juego de la bola y los clavos
+diamantes	donde hay vetas de hierro
+gracias	eres una maquina
+caida	la maquina de los clavos
+-	me he caido
+-	cuanto daño hace la caida
+-	se me ha caido el servidor
 gorro_poner	como me quito el gorro
 gorro_poner	como me pongo el aura
 titulo	como compro un titulo
@@ -184,6 +197,13 @@ rey	a que hora sale el rey creeper
 torneo	cuando es el torneo
 concurso	como voto en el concurso
 globo	donde cae el globo
+descubrir_mundo	dan monedas por explorar
+descubrir_mundo	como gano monedas en el mundo salvaje
+descubrir_mundo	que lugares hay fuera de la ciudad
+cabecillas	que es un cabecilla
+cabecillas	donde encuentro cabecillas
+tesoro	como consigo un mapa del tesoro
+tesoro	/tesoro
 mazmorras	donde hay una dungeon
 nether	como hago el portal del nether
 end	donde esta el dragon
@@ -195,6 +215,14 @@ recetas	como veo las recetas
 planos	como pongo un schematic
 reinicio	a que hora se reinicia el server
 discord	pasame el discord
+discord	link del discord porfa
+discord_vincular	como vinculo el discord
+discord_vincular	como gano las monedas del discord
+discord_vincular	quiero el rol de minecrafter
+discord_vincular	desvincular mi discord
+discord_avisos	avisame por discord si atacan mi base
+discord_avisos	como quito los avisos del discord
+discord_avisos	me avisas si piratean mi base
 comandos	que comandos hay
 ayuda	soy nuevo que hago
 ayuda	que se puede hacer en este servidor
@@ -331,3 +359,11 @@ aspecto	como recupero la espada medianoche
 arsenal	donde compro la motosierra
 aspectos	quiero el escudo de medusa
 aspectos	como consigo una katana
+sala_fiestas	como quito la musica de la sala de fiestas
+sala_fiestas	la musica de la discoteca esta altisima
+comercios	donde esta la sala de fiestas
+hitos	donde esta el pueblo blanco
+hitos	donde esta el big ben
+hitos	como subo a la torre del reloj
+hitos	donde esta el molino
+hitos	que es la torre con plantas
