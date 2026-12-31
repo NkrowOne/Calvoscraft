@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Prepara un tema para la sala de fiestas (MusicaFiesta.java): lo deja a 120 pulsaciones justas, empezando en un golpe de bombo, y con el volumen de los demás sonidos.
+
+  python3 herramientas/preparar_musica_fiesta.py original.mp3 tema_0.ogg
+
+A 120 pulsaciones, cada una dura diez tics: lo mismo que cada paso de quienes bailan (Comercios.java), y los temas se encadenan sin perder el ritmo.
+Los audios no van en este repositorio, que es público: su licencia no lo permite. Hacen falta ffmpeg y numpy.
+"""
+import re
+import subprocess
+import sys
+
+import numpy as np
+
+HZ = 44100
+#: Lo que dura un tema hasta que entra el siguiente, en segundos (DURA, en MusicaFiesta.java), y lo que se deja sonar por debajo del siguiente.
+DURA, COLA = 96, 1.5
+#: Volumen medio (LUFS) y pico máximo (dB), iguales a los de los instrumentos y el casino.
+VOLUMEN, PICO = -14, -1
+
+
+def lee(archivo):
+    bruto = subprocess.run(["ffmpeg", "-v", "error", "-i", archivo, "-f", "f32le", "-ac", "1", "-ar", str(HZ), "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(bruto, np.float32).astype(float)
+
+
+def bombos(x):
+    """Cuándo empieza cada golpe grave, en segundos."""
+    f = np.fft.rfftfreq(len(x), 1 / HZ)
+    grave = np.fft.irfft(np.fft.rfft(x) * ((f > 35) & (f < 110)), len(x))
+    paso = HZ // 500
+    e = np.sqrt(np.convolve(grave ** 2, np.ones(paso * 5) / paso / 5, "same")[::paso])
+    sube = np.maximum(e[5:] - e[:-5], 0)
+    altos = [i for i in range(60, len(sube) - 60) if sube[i] == sube[i - 60:i + 61].max() and sube[i] > 0.35 * np.percentile(sube, 99)]
+    return np.array(altos) * paso / HZ
+
+
+def compas(golpes):
+    """Periodo de la pulsación y momento de la primera: la recta que mejor pasa por los golpes, sin los que caen fuera."""
+    mejor = (0, 0.5, 0)
+    for p in np.arange(0.49, 0.5101, 0.00005):
+        z = np.exp(2j * np.pi * golpes / p).mean()
+        mejor = max(mejor, (abs(z), p, np.angle(z) / 2 / np.pi * p))
+    _, p, t0 = mejor
+    for _ in range(5):
+        n = np.round((golpes - t0) / p)
+        cerca = abs(golpes - t0 - n * p) < 0.04
+        p, t0 = np.polyfit(n[cerca], golpes[cerca], 1)
+    return p, t0 % p if t0 % p < p * 0.9 else t0 % p - p, cerca.mean(), np.std((golpes - t0 - n * p)[cerca])
+
+
+def sonoridad(orden, x):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-f", "f64le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-af", orden + "ebur128=peak=true", "-f", "null", "-"], input=x.tobytes(), capture_output=True, check=True).stderr.decode()
+    fin = r[r.rindex("Summary:"):]
+    return float(re.search(r"I:\s+(-?[\d.]+)", fin)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", fin)[1])
+
+
+def main(original, salida):
+    x = lee(original)
+    p, t0, buenos, error = compas(bombos(x))
+    print(f"{60 / p:.3f} pulsaciones por minuto; la primera, a los {t0:.3f} s; {buenos:.0%} de los golpes en su sitio, con {error * 1000:.0f} ms de error")
+    # Cambia la velocidad como una cinta: menos de un 1 % no se nota en el tono y no deja huella.
+    t = (np.arange(int((DURA + COLA) * HZ)) / HZ) * p / 0.5 + max(t0 - 0.004, 0)
+    y = np.interp(t, np.arange(len(x)) / HZ, x, right=0)
+    y[-int(COLA * HZ):] *= np.cos(np.linspace(0, np.pi / 2, int(COLA * HZ))) ** 2
+    y[:64] *= np.linspace(0, 1, 64)
+    limite = f"alimiter=limit={10 ** ((PICO - 1.4) / 20):.4f}:attack=3:release=60:level=disabled:latency=1,"
+    sube = VOLUMEN - sonoridad("", y)[0]
+    for _ in range(3):
+        sube += VOLUMEN - sonoridad(f"volume={sube:.3f}dB,{limite}", y)[0]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-af", f"volume={sube:.3f}dB,{limite[:-1]}", "-ar", str(HZ), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", salida], input=y.tobytes(), check=True)
+    z = lee(salida)
+    print(f"{salida}: {len(z) / HZ:.2f} s, volumen y pico {sonoridad('', z)}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

@@ -142,6 +142,16 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
+		/** Las clases de construcciones del mundo libre que conoce, y en cuáles ha estado (ver Explora). */
+		public Set<String> mundo = new TreeSet<>();
+		public Set<String> sitios = new TreeSet<>();
+		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
+		public int libre;
+		public long diaLibre;
+		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, y hasta cuándo (ver Tesoros). */
+		public long diaTesoro;
+		public Sitio tesoro;
+		public long tesoroHasta;
 		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
@@ -196,8 +206,14 @@ public final class Parcelas {
 		SeBusca.Cartel cartel;
 		/** Minutos de juego activo, o -1 si aún no se han medido (ver Economia). */
 		int activo = -1;
+		/** El momento de su primera entrada, en milisegundos, o 0 si aún no se ha mirado (ver Antiguedad). */
+		long alta;
 		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
 		int entregadas;
+		/** Lo que ha pagado y lo que ha cobrado por artículos y encargos de otros jugadores en {@link #diaTratos} (ver Traspasos). */
+		int comprado;
+		int cobrado;
+		long diaTratos;
 		/** Si hay una tirada de la Calvomática a medias, las que llevaba antes sin premio dorado; si no, null. */
 		Integer tirada;
 		/** Cuántas eran, si se pagaron varias seguidas. */

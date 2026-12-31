@@ -47,8 +47,8 @@ public final class Seguimiento {
 	static final int IVY = 0, PARCELA = 1, BAUL = 2, MERCADO = 3, SALVAJE = 4;
 	private static final int PASOS = 5;
 	static final int ESTRENO = 1 << PASOS;
-	/** Lo que se busca con {@code /globo} y con {@code /caza}, que no son vecinos. */
-	static final String GLOBO = "globo", CAZA = "caza";
+	/** Lo que se busca con {@code /globo}, {@code /caza} y {@code /tesoro}, que no son vecinos. */
+	static final String GLOBO = "globo", CAZA = "caza", TESORO = "tesoro";
 	/** El sitio del mapa que le ha enviado un amigo, para quien no lleva el mapa (ver Amigos). */
 	private static final String SITIO = "sitio";
 	/** Delante de la clave de un lugar de {@link Descubre}. */
@@ -86,7 +86,7 @@ public final class Seguimiento {
 
 	/** Lo que busca está fuera de la ciudad. */
 	private static boolean fuera(Linea l) {
-		return GLOBO.equals(l.busca) || CAZA.equals(l.busca) || SITIO.equals(l.busca);
+		return GLOBO.equals(l.busca) || CAZA.equals(l.busca) || TESORO.equals(l.busca) || SITIO.equals(l.busca);
 	}
 
 	/** Algo ha cambiado: se enseña un rato, y deja de señalar a quien se buscara. */
@@ -263,6 +263,13 @@ public final class Seguimiento {
 			if (r == null) {
 				l.busca = null;
 			}
+		}
+		if (TESORO.equals(l.busca)) {
+			Tesoros.Rastro r = Tesoros.rastro(j);
+			if (r != null) {
+				return new Meta(TESORO, "&fTesoro &8· &e" + r.minutos() + " min", j.level().dimension() == Level.OVERWORLD ? r.sitio() : null, r.lleno(), BossEvent.BossBarColor.YELLOW, false);
+			}
+			l.busca = null;
 		}
 		if (l.puesto) {
 			Vec3 sitio = Lugares.quien(l.busca);

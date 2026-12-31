@@ -89,6 +89,11 @@ final class Arsenal {
 		}
 
 		@Override
+		protected int cuesta(Articulo a) {
+			return this.pestana == ESPECIALES ? super.cuesta(a) : Aspectos.de(a.clave()).precio();
+		}
+
+		@Override
 		protected List<Accion> acciones(Articulo x) {
 			if (this.pestana == ESPECIALES) {
 				return this.delArma(Armas.de(x.clave()));

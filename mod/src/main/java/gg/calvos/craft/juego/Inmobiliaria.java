@@ -32,13 +32,13 @@ public final class Inmobiliaria {
 	private Inmobiliaria() {
 	}
 
-	/** La mitad de lo que cobra la ciudad, o más si a quien vende no le queda margen para dejarla tan barata (ver Traspasos). */
+	/** La mitad de lo que cobra la ciudad, o más si a quien vende no le queda margen para dejarla tan barata (ver Traspasos). Quien es nuevo, lo mismo que la ciudad. */
 	static int minimo(ServerPlayer j, Plano.Tamano t) {
-		return Math.max(t.precio / 2, t.precio - Traspasos.margen(j.getUUID()));
+		return Antiguedad.cumple(j.getUUID()) ? Math.max(t.precio / 2, t.precio - Traspasos.margen(j.getUUID())) : t.precio;
 	}
 
-	static int maximo(Plano.Tamano t) {
-		return t.precio * 3;
+	static int maximo(ServerPlayer j, Plano.Tamano t) {
+		return Antiguedad.cumple(j.getUUID()) ? t.precio * 3 : t.precio;
 	}
 
 	static int cobra(int precio) {
@@ -98,10 +98,10 @@ public final class Inmobiliaria {
 	/** Pone en venta la parcela o cambia su precio. */
 	static void poner(ServerPlayer j, Plano.Parcela p, String escrito) {
 		String cifras = escrito.toLowerCase().replaceAll("monedas?|[.\\s\\u00A0]", "");
-		int min = minimo(j, p.tamano()), max = maximo(p.tamano());
+		int min = minimo(j, p.tamano()), max = maximo(j, p.tamano());
 		int precio = cifras.matches("\\d{1,6}") ? Integer.parseInt(cifras) : 0;
 		if (impideVender(j, p) != null || precio < min || precio > max) {
-			Ventanas.vender(j, p, "El precio debe ser un número entre ¤" + Texto.numero(min) + " y ¤" + Texto.numero(max) + ".");
+			Ventanas.vender(j, p, min == max ? "Por ahora solo puedes venderla por ¤" + Texto.numero(max) + "." : "El precio debe ser un número entre ¤" + Texto.numero(min) + " y ¤" + Texto.numero(max) + ".");
 			return;
 		}
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
@@ -162,6 +162,12 @@ public final class Inmobiliaria {
 	/** Por qué ese precio se aleja demasiado del de la ciudad para alguno de los dos, o null (ver Traspasos). */
 	static String limite(ServerPlayer j, Plano.Parcela p) {
 		int precio = precio(p), valor = p.tamano().precio;
+		if (precio != valor && !Antiguedad.cumple(j.getUUID())) {
+			return "Por ahora solo puedes pagar ¤" + Texto.numero(valor) + ".";
+		}
+		if (precio != valor && !Antiguedad.cumple(Parcelas.titulo(p.id()).dueno)) {
+			return "Ahora mismo no se puede comprar a ese precio.";
+		}
 		if (Traspasos.impideVenta(Parcelas.titulo(p.id()).dueno, j.getUUID(), precio, valor) == null) {
 			return null;
 		}

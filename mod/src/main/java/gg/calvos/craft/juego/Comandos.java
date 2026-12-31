@@ -157,7 +157,8 @@ public final class Comandos {
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
 		);
 		d.register(
-			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.abrir(j)))
+			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.pedir(j, Proteccion.ciudad(j) ? "ciudad" : "mundo")))
+				.then(literal("mundo").executes(c -> con(c, (j, x) -> Explora.abrir(j))))
 				.then(argument("lugar", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Descubre.pedir(j, StringArgumentType.getString(x, "lugar")))))
 		);
 		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
@@ -387,6 +388,7 @@ public final class Comandos {
 		Juegos.comandos(d);
 		Concurso.comandos(d);
 		Caza.comandos(d);
+		Tesoros.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
@@ -500,8 +502,12 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&fNo puedes enviarte monedas a ti. Escribe el nombre de otro jugador."));
 			return;
 		}
-		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
+		boolean puede = Antiguedad.cumple(j.getUUID()), suya = Antiguedad.cumple(id);
+		if (!puede || !suya) {
+			j.sendSystemMessage(Texto.aviso(
+				(puede ? "" : "&fTodavía no puedes enviar monedas. Podrás hacerlo &e" + Antiguedad.plazo(j.getUUID(), true) + "&f." + (suya ? "" : " "))
+					+ (suya ? "" : "&f" + Parcelas.nombre(id) + (puede ? " todavía no puede recibir monedas" : " tampoco puede recibirlas") + ". Podrá hacerlo &e" + Antiguedad.plazo(id, false) + "&f.")
+			));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
