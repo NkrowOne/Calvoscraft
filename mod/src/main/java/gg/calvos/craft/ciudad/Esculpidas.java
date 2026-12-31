@@ -1,8 +1,12 @@
 package gg.calvos.craft.ciudad;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 
 /**
@@ -31,6 +35,29 @@ final class Esculpidas {
 		pieza(nivel, "glorieta/cristal", x, suelo + 6, z, 0, ESCALA, LUZ);
 		// Sin luz propia: así de noche no destaca del resto del suelo.
 		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, null);
+		for (JsonElement e : Boceto.DATOS.getAsJsonArray("vitrinas")) {
+			escaparate(nivel, e.getAsJsonObject());
+		}
+	}
+
+	/** Lo que enseñan en grande los escaparates de las tiendas (interiores.py). El modelo es el mismo del objeto que se vende. */
+	private static void escaparate(ServerLevel nivel, JsonObject o) {
+		String modelo = o.get("modelo").getAsString();
+		// «minecraft:» delante: un objeto del juego.
+		boolean delJuego = modelo.startsWith("minecraft:");
+		if (!delJuego && Esculpidas.class.getResource("/assets/calvoscraft/items/" + modelo + ".json") == null) {
+			return;
+		}
+		float escala = o.get("e").getAsFloat();
+		Quaternionf giro = new Quaternionf().rotateY((float) Math.toRadians(-o.get("giro").getAsFloat()));
+		Vida.poner(de(o, "x"), de(o, "y"), de(o, "z"), () -> {
+			Adorno.Figura f = new Adorno.Figura(nivel, delJuego ? "obra" : modelo, j -> delJuego ? !Adorno.esBedrock(j) : Adorno.conGraficos(j));
+			if (delJuego) {
+				f.setItemStack(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(modelo))));
+			}
+			f.setTransformation(Adorno.forma(0, 0, 0, giro, escala));
+			return f;
+		});
 	}
 
 	private static void maquina(ServerLevel nivel, String modelo, double x, double suelo, double z, float giro) {
@@ -45,11 +72,15 @@ final class Esculpidas {
 
 	/** @param giro hacia dónde mira, como la vista de un jugador: 0, al sur; -90, al este */
 	private static void pieza(ServerLevel nivel, String modelo, double x, double y, double z, float giro, float escala, Brightness luz) {
-		Vida.poner(x, y, z, () -> {
+		// Un modelo mide 3 bloques por cada punto de escala. Con su tamaño, el cliente no la dibuja cuando queda a la espalda; lo mide desde los pies: por eso va abajo del todo y el dibujo se sube.
+		float medio = 1.5F * escala;
+		Vida.poner(x, y - medio, z, () -> {
 			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
-			f.setTransformation(Adorno.forma(0, 0, 0, new Quaternionf().rotateY((float) Math.toRadians(-giro)), escala));
+			f.setTransformation(Adorno.forma(0, medio, 0, new Quaternionf().rotateY((float) Math.toRadians(-giro)), escala));
 			f.setBrightnessOverride(luz);
 			f.setViewRange(3);
+			f.setWidth(2 * medio * 1.42F);
+			f.setHeight(2 * medio);
 			return f;
 		});
 		Vida.poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(modelo)).con("giro", giro));

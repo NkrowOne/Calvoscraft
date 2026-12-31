@@ -57,6 +57,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/alerta.png",
+      "ascent": 46,
+      "height": 64,
+      "chars": [
+        "\ue014"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/badge.png",
       "ascent": 8,
       "height": 9,
@@ -88,7 +97,7 @@
       "ascent": 7,
       "height": 8,
       "chars": [
-        "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e\ue04f\ue050"
+        "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e\ue04f\ue050\ue051"
       ]
     },
     {
@@ -246,6 +255,24 @@
     },
     {
       "type": "bitmap",
+      "file": "minecraft:item/firework_rocket.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue095"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "minecraft:item/writable_book.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue096"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/chat/banda.png",
       "ascent": 8,
       "height": 9,
@@ -278,6 +305,15 @@
       "height": 9,
       "chars": [
         "\ue083"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/escudo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue084"
       ]
     },
     {

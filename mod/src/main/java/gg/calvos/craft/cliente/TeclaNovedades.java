@@ -39,23 +39,24 @@ final class TeclaNovedades {
 		return NOVEDADES.matches(e);
 	}
 
-	/** Una sola vez, y solo si seguía en F1: quien la haya cambiado, o la devuelva después a F1, conserva su elección. */
+	/** Una sola vez, y solo si seguía en F1: quien la haya cambiado conserva su elección. Después solo se repite si las dos están en F1, porque esa tecla haría ambas cosas a la vez. */
 	private static void mudar(Minecraft mc) {
 		KeyMapping ocultar = mc.options.keyToggleGui;
 		InputConstants.Key f7 = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F7);
 		boolean enF1 = ocultar.matches(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F1));
 		((KeyMappingAccessor) ocultar).calvoscraft$deSerie(f7);
 		Path marca = FabricLoader.getInstance().getConfigDir().resolve("calvoscraft-teclas.txt");
-		if (Files.exists(marca)) {
-			return;
-		}
-		if (enF1) {
+		boolean hecho = Files.exists(marca);
+		if (enF1 && (!hecho || NOVEDADES.matches(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F1)))) {
 			ocultar.setKey(f7);
 			KeyMapping.resetMapping();
 			mc.options.save();
 		}
+		if (hecho) {
+			return;
+		}
 		try {
-			Files.writeString(marca, "Ocultar la interfaz ya ha pasado de F1 a F7. Si eliminas este archivo y vuelve a estar en F1, se cambiará de nuevo.\n");
+			Files.writeString(marca, "Ocultar la interfaz ya ha pasado de F1 a F7.\n");
 		} catch (IOException e) {
 			CalvosCraft.LOG.warn("No se ha podido anotar el cambio de teclas", e);
 		}

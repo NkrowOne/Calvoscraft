@@ -101,12 +101,12 @@ public final class Caza {
 	}
 
 	/** La primera que no ha empezado todavía, o la de hoy si aún se llega. */
-	private static LocalDateTime siguiente() {
+	static LocalDateTime siguiente() {
 		LocalDateTime t = PRUEBA >= 0 ? ARRANQUE.plusMinutes(PRUEBA) : ahora().toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.WEDNESDAY)).atTime(HORA);
 		return !ahora().isBefore(t.plusMinutes(DURA)) || !inicio().isBefore(t) ? t.plusDays(7) : t;
 	}
 
-	private static String hasta() {
+	static String hasta() {
 		return Asalto.RELOJ.format(inicio().plusMinutes(DURA));
 	}
 
@@ -350,6 +350,9 @@ public final class Caza {
 		FICHAS.remove(x);
 		Set<UUID> nuevos = cazadores.stream().filter(id -> !Parcelas.cuenta(id).trofeos.contains(x.clave)).collect(Collectors.toSet());
 		cazadores.forEach(id -> Parcelas.cambiar(id, c -> c.trofeos.add(x.clave)));
+		if (x == Especie.ARANA) {
+			cazadores.forEach(id -> Armas.victoria(id, "colmillo"));
+		}
 		Parcelas.repartir(cazadores.stream().collect(Collectors.toMap(id -> id, id -> MONEDAS)), "Noche de caza");
 		List<Especie> l = quedan();
 		CalvosCraft.LOG.info("Noche de caza: cae {} ante {}; quedan {}", x.nombre, cazadores.stream().map(Parcelas::nombre).toList(), l.size());
@@ -403,8 +406,10 @@ public final class Caza {
 	}
 
 	/** Para la ventana de los juegos. */
-	static String anuncio() {
-		return "&6Noche de caza: &f" + (enMarcha() ? "en marcha. Escribe &e/caza &fpara encontrar a las criaturas." : cuando() + ". Vence en grupo a tres criaturas gigantes y gana &dsus trofeos&f.");
+	static String fecha() {
+		LocalDateTime t = siguiente();
+		long dias = ChronoUnit.DAYS.between(LocalDate.now(Economia.ZONA), t.toLocalDate());
+		return enMarcha() ? "Ahora" : (dias == 0 ? "Hoy" : dias == 1 ? "Mañana" : "Miércoles") + ", " + Asalto.RELOJ.format(t);
 	}
 
 	/** {@code /caza} */

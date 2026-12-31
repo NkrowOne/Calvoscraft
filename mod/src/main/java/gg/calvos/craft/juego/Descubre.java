@@ -51,16 +51,21 @@ public final class Descubre {
 	private static final List<Lugar> FIJOS = List.of(
 		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
 		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
-		new Lugar("armeria", "la armería", "Armería", "En la plaza", "Aquí tienes armas, kits y comida.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar("armeria", "la armería", "Armería", "En el centro", "Aquí tienes armas, armaduras y kits.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar(Sastreria.CLAVE, "la sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
+		new Lugar(Bazar.CLAVE, "el bazar", "Bazar", "En el centro", "Gus vende armas especiales, instrumentos y objetos raros.", "goat_horn", 5, j -> atiende(Bazar.CLAVE)),
+		new Lugar(Comida.CLAVE, "la pizzería", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
 		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
+		new Lugar(Paqueteria.CLAVE, "la paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
 		new Lugar("podio", "el podio del torneo", "Podio", "En la plaza", "Gana el torneo del viernes y tu figura ocupará su lugar.", "gold_ingot", 5, j -> Recompensas.delTorneo() == null ? null : Campeon.donde()),
-		new Lugar("noria", "la noria", "Noria", "En el Barrio Oeste", "Haz clic en una cabina para subir.", "lantern", 5, j -> Lugares.cerca(j, "NORIA")),
+		new Lugar("noria", "la noria", "Noria", "En el Barrio Oeste", "Haz clic derecho en el andén para subir.", "lantern", 5, j -> Lugares.cerca(j, "NORIA")),
 		new Lugar("poste", "el poste de viaje", "Poste", "En la plaza", "Tócalo y elige a qué parte de la ciudad quieres ir.", "end_portal_frame", 4, j -> poste("plaza")),
-		new Lugar("cerezo", "el Gran Cerezo", "Gran Cerezo", "En el Barrio Norte", "Desde su poste de viaje vuelves a la plaza en un momento.", "cherry_sapling", 6, j -> poste("cerezo")),
+		new Lugar("cerezo", "el Gran Cerezo", "Gran Cerezo", "En el Barrio Norte", "Desde su poste de viaje puedes volver a la plaza.", "cherry_sapling", 6, j -> poste("cerezo")),
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
 		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, un palacio, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
-		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Iba a ser la Calvomática y acabó en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
+		new Lugar("suerte", "la Sala de la Suerte", "La Suerte", "En el Palacio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
+		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
 
@@ -114,6 +119,12 @@ public final class Descubre {
 
 	private static List<Lugar> faltan(ServerPlayer j) {
 		return todos(j).stream().filter(l -> !conoce(j, l.clave)).toList();
+	}
+
+	/** Los que conoce y los que hay. */
+	static int[] cuantos(ServerPlayer j) {
+		int hay = todos(j).size();
+		return new int[] {hay - faltan(j).size(), hay};
 	}
 
 	private static double lejos(ServerPlayer j, Lugar l) {
@@ -190,21 +201,22 @@ public final class Descubre {
 		}
 	}
 
-	/** Al entrar: si hay lugares que aún no sabía que existían. */
-	static void avisar(ServerPlayer j) {
+	/** Al entrar: si hay lugares que aún no sabía que existían. @return si lo ha dicho */
+	static boolean avisar(ServerPlayer j) {
 		if (Seguimiento.estrena(j)) {
-			return;
+			return false;
 		}
 		Set<String> sabe = Parcelas.cuenta(j.getUUID()).lugaresAvisados;
 		List<Lugar> nuevos = faltan(j).stream().filter(l -> !sabe.contains(l.clave)).toList();
 		if (nuevos.isEmpty()) {
-			return;
+			return false;
 		}
 		boolean primera = sabe.isEmpty();
 		Parcelas.cambiar(j.getUUID(), c -> nuevos.forEach(l -> c.lugaresAvisados.add(l.clave)));
 		j.sendSystemMessage((nuevos.size() == 1 && !primera
 			? Texto.destacado("lugar", "&f&lLugar nuevo en la ciudad: &e" + nuevos.getFirst().nombre + "&f. ").append(Texto.boton("&a[Llévame]", "/descubrir " + nuevos.getFirst().clave, "&7Sigue la flecha"))
 			: Texto.destacado("lugar", "&f&lDescubre la ciudad: &fhay &e" + nuevos.size() + " lugares" + (primera ? "" : " nuevos") + " &fpor encontrar, con premio. ").append(Texto.boton("&a[Empezar]", "/descubrir", "&7Elige por dónde empezar"))));
+		return true;
 	}
 
 	// --- La ventana -------------------------------------------------------------------------------------------
@@ -227,7 +239,7 @@ public final class Descubre {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
 			List.of(
-				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno y la flecha te llevará." : "&fEncuentra cada lugar y recibirás &e" + PAGA + " monedas&f. Al completarlos, &duna tirada gratis&f."),
+				Ventanas.texto(van == todos.size() ? "&fYa conoces todos los lugares. Haz clic en uno para seguir la flecha hasta él." : "&fEncuentra cada lugar y recibirás &e" + PAGA + " monedas&f. Al completarlos, &duna tirada gratis&f."),
 				Ventanas.barra(van, todos.size(), "&e" + van + " de " + todos.size() + " &flugares descubiertos")
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 2

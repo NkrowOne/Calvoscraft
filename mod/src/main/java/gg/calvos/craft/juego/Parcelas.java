@@ -66,6 +66,29 @@ public final class Parcelas {
 		public int sinOro;
 		public Set<String> auras = new TreeSet<>();
 		public String aura;
+		/** Los que dan los adornos repetidos de la Calvomática: con ellos se elige uno que falte (ver Premios.Rareza). */
+		public int vales;
+		/** Los aspectos de arma que ha ganado, sus victorias para los que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
+		public Set<String> armas = new TreeSet<>();
+		public Map<String, Integer> victorias = new TreeMap<>();
+		public int arreglos;
+		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */
+		public Set<String> feria = new TreeSet<>();
+		/** El complemento que lleva a la espalda, o null. */
+		public String espalda;
+		/** El día en que compró por última vez una pieza de la vitrina (ver Taller). */
+		public long vitrina;
+		/** Los recados de los vecinos que ha entregado en {@link #diaRecados} (ver Recados). */
+		public long diaRecados;
+		public List<String> recados = new ArrayList<>();
+		/** Los ambientes que ha comprado y el que tienen sus parcelas, o null (ver Ambientes). */
+		public Set<String> ambientes = new TreeSet<>();
+		public String ambiente;
+		/** Tiradas sin un ultrarraro en cada cápsula que no es la clásica. */
+		public Map<String, Integer> sinOroDe = new TreeMap<>();
+		/** De qué cápsula es la tirada sin entregar y lo que costó, para devolverlo. */
+		public String tiradaDe;
+		public int tiradaPrecio;
 		/** Monedas regaladas a otros en {@link #diaEnvio}. */
 		public int enviadas;
 		public long diaEnvio;
@@ -115,10 +138,28 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
+		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		public int suertePremio;
+		public int suerteFichas;
+		public String suerteObjeto;
+		public int suerteCuantos;
+		public long suerteDia;
+		public int suertePerdido;
+		public long suerteGratis;
+		public boolean suerteVista;
+		public boolean suerteRueda;
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
-		/** Si ha ampliado el baúl (ver Baul). */
+		/** La última actualización de la que conoce las novedades (ver Novedades). */
+		public String novedades;
+		/** El último día que leyó un evento o un consejo al entrar, y cuántos lleva (ver Consejos). */
+		public long diaConsejo;
+		public int consejos;
+		/** Si tiene el baúl entero, y cuántas veces lo ha ampliado (ver Baul). */
 		public boolean baul;
+		public int baulPasos;
+		/** Ha pedido no salir en el mapa de sus amigos. */
+		public boolean ocultoEnMapa;
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -139,6 +180,8 @@ public final class Parcelas {
 		public long diaRecibo;
 		/** Lo que ha pasado mientras no estaba, para contárselo al volver. */
 		List<String> avisos = new ArrayList<>();
+		/** Lo mismo, para la campana de «Mi perfil» (ver Buzon). */
+		List<Buzon.Recado> buzon = new ArrayList<>();
 		/** Lo que otros pagan por su derrota, o null (ver SeBusca). */
 		SeBusca.Cartel cartel;
 		/** Minutos de juego activo, o -1 si aún no se han medido (ver Economia). */
@@ -147,6 +190,8 @@ public final class Parcelas {
 		int entregadas;
 		/** Si hay una tirada de la Calvomática a medias, las que llevaba antes sin premio dorado; si no, null. */
 		Integer tirada;
+		/** Cuántas eran, si se pagaron varias seguidas. */
+		int tiradas;
 		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
 		int reclamos;
 		long diaReclamo;
@@ -166,6 +211,8 @@ public final class Parcelas {
 		List<Long> salidas = new ArrayList<>();
 		/** Lo que hay a la venta entre jugadores, de lo más antiguo a lo más nuevo. */
 		List<Puestos.Venta> ventas = new ArrayList<>();
+		/** Lo que buscan los jugadores, también de lo más antiguo a lo más nuevo (ver SeCompra). */
+		List<SeCompra.Pedido> pedidos = new ArrayList<>();
 		/** Monedas que nacen y desaparecen cada semana, por motivos; la clave es el día en que empieza. */
 		TreeMap<Long, Map<String, Integer>> semanas = new TreeMap<>();
 		/** La Gran Calva y las obras que han venido después. */
@@ -175,6 +222,8 @@ public final class Parcelas {
 		Semana.Comun comun = new Semana.Comun();
 		Concurso.Estado concurso = new Concurso.Estado();
 		Caza.Estado caza = new Caza.Estado();
+		/** El bote de las tragaperras, con decimales. */
+		double bote = Suerte.BOTE;
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 	}
@@ -246,6 +295,10 @@ public final class Parcelas {
 
 	static List<Puestos.Venta> ventas() {
 		return datos.ventas;
+	}
+
+	static List<SeCompra.Pedido> pedidos() {
+		return datos.pedidos;
 	}
 
 	static Map<UUID, Cuentas.Java> unidas() {
@@ -397,6 +450,12 @@ public final class Parcelas {
 		return estaba;
 	}
 
+	static Set<UUID> idsDeAmigos(UUID dueno) {
+		Set<UUID> ids = new HashSet<>(cuenta(dueno).amigos);
+		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).amigos));
+		return ids;
+	}
+
 	public static List<String> amigos(UUID dueno) {
 		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
 	}
@@ -473,6 +532,15 @@ public final class Parcelas {
 	/** Se guarda con el siguiente cambio, o al salir: no merece escribir el archivo cada minuto. */
 	static void sumarMinuto(UUID id) {
 		datos.cuentas.computeIfAbsent(id, k -> new Cuenta()).activo++;
+	}
+
+	static double bote() {
+		return datos.bote;
+	}
+
+	/** Se guarda con el siguiente cambio. */
+	static void bote(double monedas) {
+		datos.bote = monedas;
 	}
 
 	static Marcador.Estado juegos() {

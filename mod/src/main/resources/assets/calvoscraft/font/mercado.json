@@ -25,299 +25,83 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_00.png",
-   "height": 64,
-   "ascent": 23,
+   "file": "calvoscraft:font/mercado_pestana0_00.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue300"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_01.png",
-   "height": 64,
-   "ascent": 23,
+   "file": "calvoscraft:font/mercado_pestana0_01.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue301"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_02.png",
-   "height": 64,
-   "ascent": 23,
+   "file": "calvoscraft:font/mercado_pestana1_00.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue302"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_10.png",
-   "height": 64,
-   "ascent": -41,
+   "file": "calvoscraft:font/mercado_pestana1_01.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue303"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_11.png",
-   "height": 64,
-   "ascent": -41,
+   "file": "calvoscraft:font/mercado_pestana2_00.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue304"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_12.png",
-   "height": 64,
-   "ascent": -41,
+   "file": "calvoscraft:font/mercado_pestana2_01.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue305"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_20.png",
-   "height": 64,
-   "ascent": -105,
+   "file": "calvoscraft:font/mercado_paginas_00.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue306"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_21.png",
-   "height": 64,
-   "ascent": -105,
+   "file": "calvoscraft:font/mercado_tope_00.png",
+   "height": 16,
+   "ascent": -6,
    "chars": [
     "\ue307"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_22.png",
-   "height": 64,
-   "ascent": -105,
+   "file": "calvoscraft:font/mercado_mision_00.png",
+   "height": 14,
+   "ascent": -38,
    "chars": [
     "\ue308"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_30.png",
-   "height": 44,
-   "ascent": -169,
-   "chars": [
-    "\ue309"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_31.png",
-   "height": 44,
-   "ascent": -169,
-   "chars": [
-    "\ue30a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_fondo_32.png",
-   "height": 44,
-   "ascent": -169,
-   "chars": [
-    "\ue30b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_comprar_00.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue30c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_comprar_01.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue30d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_comprar_02.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue30e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_comprar_10.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue30f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_comprar_11.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue310"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_comprar_12.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue311"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_vender_00.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue312"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_vender_01.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue313"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_vender_02.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue314"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_vender_10.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue315"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_vender_11.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue316"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_vender_12.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue317"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_jugadores_00.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue318"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_jugadores_01.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue319"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_jugadores_02.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue31a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_jugadores_10.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue31b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_jugadores_11.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue31c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_jugadores_12.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue31d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_flechas_00.png",
-   "height": 18,
-   "ascent": -95,
-   "chars": [
-    "\ue31e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_flechas_01.png",
-   "height": 18,
-   "ascent": -95,
-   "chars": [
-    "\ue31f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/mercado_flechas_02.png",
-   "height": 18,
-   "ascent": -95,
-   "chars": [
-    "\ue320"
    ]
   }
  ]

@@ -10,6 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from generar_chat import TITULO
+from plano_ciudad import BARRIOS
 
 RAIZ = Path(__file__).resolve().parent.parent
 BEDROCK = RAIZ / "servidor/bedrock"
@@ -69,6 +70,16 @@ def dibujos():
     dibujo("enviar_pulsado", 24, 24, fila(AZUL2, BARRA, 1), 7)
     dibujo("barra", 4, 24, lambda d: caja(d, (0.5, 0, 3.5, 24), 1.5, blanco), [1, 3, 1, 3], (BARRA, BARRA2, 1, 3, 21))
     dibujo("carril", 4, 12, lambda d: caja(d, (1, 0, 3, 12), 1, HONDO), [1, 3, 1, 3])
+
+    # El cristal que flota en cada poste para viajar, del color de su barrio y con la mitad izquierda más clara, como en el menú de Java.
+    for barrio, color in BARRIOS.items():
+        def cristal(d, color=color):
+            k = P * FINO
+            punta = lambda r, m: (m[0] * r * k + 12 * k, m[1] * r * 1.35 * k + 12 * k)
+            for r, tinta in ((8.6, HONDO), (7.8, color)):
+                d.polygon([punta(r, m) for m in ((0, -1), (1, 0), (0, 1), (-1, 0))], fill=tinta)
+            d.polygon([punta(7.8, m) for m in ((0, -1), (0, 1), (-1, 0))], fill=tuple(round(v + (255 - v) * 0.36) for v in color))
+        dibujo(f"cristal_{barrio}", 24, 24, cristal)
 
     def aspa(fondo):
         def pinta(d):
@@ -273,6 +284,8 @@ ICONOS = {
     "obra": "...pppp.. ....ppppp ......mpp .....mMpp ....mM.pp ...mM..p. ..mM..... .mM...... mM.......",
     "reinicio": "..ggggg.. .gbbrbbg. gbbbrbbbg gbbbrbbbg gbbbrrrbG gbbbbbbbG .gbbbbbG. ..gGGGG..",
     "lugar": "..ppppp.. .pnnnrnp. pnnnrrnnp pnnrrrnnp pnnbbbnnP pnnbbnnnP .PnbnnnP. ..PPPPP..",
+    "novedades": "......rrr .....rrbr ....rrbrr ...brrrr. ..bbbrr.. .pbbb.... ..pb..... .m.p..... m........",
+    "consejo": ".mmmmmm.. .mbbbbbp. .mbpppbp. .mbbbbbp. .mbpppbp. .mbbbbbp. .mbbbbbp. .mmmmmm..",
     "nuevo": "....l.... ....l.... ...lgl... .llgggll. lggggggGG .GGgggGG. ...GgG... ....G.... ....G....",
 }
 
@@ -306,6 +319,7 @@ def letras():
     logo = Image.open(LETRAS / "logo.png").convert("RGBA")
     # Es más alto que una línea: las que siguen, en blanco, le hacen sitio.
     textos["calvoscraft.logo"] = textos["calvoscraft.logo_menor"] = poner(logo.crop(logo.getbbox()), GRANDE, 32) + "\n\n"
+    textos["calvoscraft.alerta"] = poner(Image.open(LETRAS / "alerta.png"), GRANDE, 32) + "\n\n"
     propias = json.loads((RAIZ / "mod/src/main/resources/assets/calvoscraft/lang/en_us.json").read_text())
     for k in propias:
         if k.startswith("calvoscraft.icono."):

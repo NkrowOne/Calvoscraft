@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -43,6 +44,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
@@ -127,12 +131,12 @@ public final class Proteccion {
 	}
 
 	/** Los bloques de la ciudad que abren algo nuestro. */
-	private static boolean atiende(ServerPlayer j, BlockPos pos) {
+	static boolean atiende(ServerPlayer j, BlockPos pos) {
 		return j.level().dimension() == Level.OVERWORLD && (atiendeATodos(pos) || BaulMorado.en(pos) != null);
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
-		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null;
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -232,7 +236,7 @@ public final class Proteccion {
 		BlockPos otro = bloque instanceof AbstractBedBlock ? p.relative(donde.getHorizontalDirection()) : p;
 		if (puede(j, donde.getLevel(), p) && puede(j, donde.getLevel(), otro)) {
 			if (mueve(bloque) && deVisitaEnMazmorra(j, p)) {
-				((ServerPlayer) j).sendSystemMessage(Texto.de("&cNo puedes colocar eso debajo de la base de otro jugador"), true);
+				((ServerPlayer) j).sendSystemMessage(Texto.de("&cNo puedes colocar ese bloque debajo de la base de otro jugador"), true);
 				reenviar(j);
 				return true;
 			}
@@ -366,11 +370,9 @@ public final class Proteccion {
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
-			if (j instanceof ServerPlayer sp && (PiezaBase.es(nivel.getBlockState(pos)) || PiezaBase.eligiendo(sp))) {
+			if (j instanceof ServerPlayer sp && PiezaBase.es(nivel.getBlockState(pos))) {
 				if (golpea(sp)) {
 					PiezaBase.usar(sp, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
-				} else {
-					PiezaBase.cancelar(sp);
 				}
 				return InteractionResult.FAIL;
 			}
@@ -465,6 +467,10 @@ public final class Proteccion {
 			if (e instanceof Player) {
 				return InteractionResult.PASS;
 			}
+			if (ObjetoBase.es(j.getItemInHand(mano)) && (e instanceof ItemFrame || e instanceof ArmorStand || e instanceof Allay || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))) {
+				reenviar(j);
+				return InteractionResult.FAIL; // Se lo quedarían.
+			}
 			boolean deFuera = Obra.deFuera(e);
 			if (deFuera && e instanceof WanderingTrader && !Obra.activa(j) && !(j.getItemInHand(mano).getItem() instanceof NameTagItem)) {
 				return InteractionResult.PASS; // El vendedor ambulante atiende a todos.
@@ -534,6 +540,12 @@ public final class Proteccion {
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Postes.en(pos) instanceof Postes.Poste poste) {
 			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
 				MenuPostes.abrir(sp, poste);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Suerte.en(pos) instanceof Consumer<ServerPlayer> suerte) {
+			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				suerte.accept(sp);
 			}
 			return InteractionResult.SUCCESS;
 		}

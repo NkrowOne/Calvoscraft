@@ -9,6 +9,7 @@ Con un mundo ya generado no hay que cambiar la posición ni la altura de las par
 import json
 import math
 import random
+import re
 import struct
 import sys
 import zlib
@@ -202,16 +203,16 @@ camino = (paseo | muelle | av_ns | calzada | acera | rejilla) & (RAD < MURO + 14
 # Solares del centro: (x0, z0, ancho, fondo, pisos, estilo, opciones, rótulo).
 # x0 y z0 son la esquina más cercana a la plaza en valor absoluto; se reflejan en cada cuadrante.
 CENTRO = {
-    (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "GIMNASIO"),
+    (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "ARMERÍA"),
               (47, 42, 14, 12, 3, "piedra", {"toldo": "red"}, "CINE CALVO"), (71, 12, 14, 12, 8, "ola", {"acento": "light_blue", "azotea": "piscina"}, "HOTEL IVY"),
               (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza", "toldo": "green"}, "MERCADO")],
     (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "RADIO CALVOS"),
-             (44, 42, 16, 12, 4, "cubos", {"acento": "yellow"}, "ARCADE"), (71, 12, 14, 12, 8, "oficina", {"unidad": 4, "retranqueos": (6,), "azotea": "terraza"}, "BANCO DE PELO"),
+             (44, 42, 16, 12, 4, "cubos", {"acento": "yellow"}, "EL BAZAR"), (71, 12, 14, 12, 8, "oficina", {"unidad": 4, "retranqueos": (6,), "azotea": "terraza"}, "BANCO DE PELO"),
              (71, 27, 14, 12, 6, "curva", {"acento": "orange", "madera": "stripped_spruce_wood[axis=y]"}, "BAR IVY"), (71, 42, 14, 13, 5, "escalones", {"acento": "light_blue"}, "LIBRERÍA")],
     (-1, -1): [(46, 12, 15, 12, 5, "ola", {"acento": "light_blue"}, "PELUQUERÍA (CERRADA)"), (46, 27, 15, 12, 5, "cubos", {"acento": "red", "madera": "stripped_spruce_wood[axis=y]"}, "SUSHI"),
                (47, 42, 14, 12, 3, "crema", {}, "ESCUELA"), (71, 12, 14, 12, 7, "escalones", {"acento": "blue"}, "SALA DE FIESTAS"),
                (71, 27, 14, 12, 12, "ola", {"acento": "cyan", "verde": 0.85}, "CALVOS INC."), (71, 42, 14, 13, 6, "curva", {"acento": "cyan", "azotea": "piscina"}, "SPA")],
-    (-1, 1): [(46, 12, 15, 12, 4, "curva", {"acento": "yellow", "madera": "stripped_spruce_wood[axis=y]"}, "CALVOBURGER"), (46, 27, 15, 12, 6, "escalones", {"acento": "orange", "verde": 0.7}, "HELADOS"),
+    (-1, 1): [(46, 12, 15, 12, 4, "curva", {"acento": "yellow", "madera": "stripped_spruce_wood[axis=y]"}, "CALVOBURGER"), (46, 27, 15, 12, 6, "escalones", {"acento": "orange", "verde": 0.7}, "SASTRERÍA"),
               (44, 42, 16, 12, 3, "cubos", {"acento": "green"}, "JUGUETES"), (71, 12, 14, 12, 7, "ola", {"acento": "yellow"}, "MUSEO DEL PEINE")],
 }
 TORRE = (69, 26)  # rascacielos, cuadrante noreste
@@ -644,9 +645,9 @@ for x, z, g in ((6, 24, 3), (-7, 24, 1)):
     f = {1: "west", 3: "east"}[g]
     for t in range(3):
         L.pon(x, P + 1, z + t, f"spruce_stairs[facing={f},half=bottom,shape=straight]")
-for x, z in ((-6, -25), (5, -25), (-9, 22), (8, 22), (-25, -5), (25, -5)):
+for x, z in ((-6, -25), (5, -25), (-9, 22), (9, 22), (-25, -5), (25, -5)):
     md.farola(L, x, P + 1, z)
-for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (12, 18, "red"), (20, 18, "red")):
+for x, z, c in ((-12, 23, "blue"), (-16, 20, "blue"), (-21, 18, "blue"), (14, 18, "red"), (20, 18, "red")):
     md.sombrilla(L, x, P + 1, z, c)
 md.furgoneta(L, -20, P + 1, 21, "blue", -1)
 md.furgoneta(L, 13, P + 1, 22, "red", -1)
@@ -830,7 +831,7 @@ def tapa_portal(x, z):
 
 def tapa_mercado(x, z):
     """Lo mismo con los puestos, y además deja libre el sitio de los clientes."""
-    for m in (meta["mercado"], meta["armeria"], meta["inmobiliaria"]):
+    for m in (meta["mercado"], {"x": 11.5, "z": 5.5}, meta["inmobiliaria"], meta["paqueteria"]):
         t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
         if math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5:
             return True
@@ -876,7 +877,7 @@ for _, x0, z0, lado, g in RECINTOS:
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
 # --- Edificios --------------------------------------------------------------------------------------------
-ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue"}
+ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
 
 
 def puertas(M, ancho, texto, atras, acento, rotulo=True):
@@ -913,6 +914,9 @@ meta["edificios"].append({"n": "TORRE CALVA", "x0": xt, "z0": zt, "x1": xt + 17,
 for atras in (False, True):
     puertas(md.en_marco(L, xt, zt, 18, 18, nt, 1, atras), 18, "TORRE CALVA", atras, "light_blue")
 interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18, nt, 1, rng, meta["neones"], {(i, k) for i in range(6, 12) for k in range(6, 12)})
+meta["estantes"] += interiores.ESTANTES
+meta["vitrinas"] = interiores.PIEZAS
+meta |= interiores.TIENDAS
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
 reservar(NORIA[0] - 14, NORIA[1] - 6, NORIA[0] + 14, NORIA[1] + 6)
@@ -1064,7 +1068,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "alrededores.py", "postes.py", "sueltos.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "suerte.py", "alrededores.py", "postes.py", "sueltos.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------

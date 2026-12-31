@@ -57,6 +57,43 @@ def liso(c, grano=0.04, borde=0.9, bajo=0.0):
     return f
 
 
+EJES = {"west": (0, -1), "east": (0, 1), "down": (1, -1), "up": (1, 1), "north": (2, -1), "south": (2, 1)}
+
+
+def tapada(e, cara, macizas):
+    """Si otras cajas macizas cubren por completo una cara: nunca se ve, se mire desde donde se mire."""
+    k, hacia = EJES[cara]
+    o = [i for i in range(3) if i != k]
+    a, b = e["from"], e["to"]
+    p = b[k] if hacia > 0 else a[k]
+    resto = [(a[o[0]], a[o[1]], b[o[0]], b[o[1]])]
+    for t in macizas:
+        x, y = t["from"], t["to"]
+        if t is e or not (x[k] <= p < y[k] if hacia > 0 else x[k] < p <= y[k]):
+            continue
+        queda = []
+        for u0, v0, u1, v1 in resto:
+            a0, b0, a1, b1 = max(u0, x[o[0]]), max(v0, x[o[1]]), min(u1, y[o[0]]), min(v1, y[o[1]])
+            if a0 >= a1 or b0 >= b1:
+                queda.append((u0, v0, u1, v1))
+            else:
+                queda += [q for q in ((u0, v0, a0, v1), (a1, v0, u1, v1), (a0, v0, a1, b0), (a0, b1, a1, v1)) if q[0] < q[2] and q[1] < q[3]]
+        resto = queda
+        if not resto:
+            return True
+    return False
+
+
+def pelar(elementos, opacas):
+    """Quita las caras tapadas y las cajas que se quedan sin ninguna. opacas: las cajas sin transparencias; las giradas ni tapan ni se miran."""
+    macizas = [e for e in opacas if "rotation" not in e]
+    sobran = {id(e): [c for c in e["faces"] if tapada(e, c, macizas)] for e in elementos if "rotation" not in e}
+    for e in elementos:
+        for c in sobran.get(id(e), ()):
+            del e["faces"][c]
+    return [e for e in elementos if e["faces"]]
+
+
 class Modelo:
     def __init__(self, nombre, eje=(0, 0, 0), detalle=2):
         self.nombre, self.eje, self.detalle = nombre, eje, detalle
@@ -144,7 +181,7 @@ class Modelo:
         r = lambda v: round(v, 3)
         ex, ey, ez = self.eje
         mover = lambda p: [r(p[0] - ex + 8), r(p[1] - ey + 8), r(p[2] - ez + 8)]
-        elementos = []
+        elementos, opacas = [], []
         for n, c in enumerate(self.cajas):
             caras = {}
             for cara in c["caras"]:
@@ -154,6 +191,8 @@ class Modelo:
                     x, y, w, h = sitios[n, cara]
                     k = 16 / lado
                     caras[cara] = {"uv": [r(x * k), r(y * k), r((x + w) * k), r((y + h) * k)], "texture": "#t"}
+                    if hasattr(c["pinta"], "tinte"):  # la colorea el objeto, no el dibujo
+                        caras[cara]["tintindex"] = c["pinta"].tinte
             e = {"from": mover(c["a"]), "to": mover(c["b"]), "faces": caras}
             for v in e["from"] + e["to"]:
                 if not -16 <= v <= 32:
@@ -166,6 +205,10 @@ class Modelo:
             if not c["sombra"]:
                 e["shade_direction_override"] = "up"
             elementos.append(e)
+            if len(caras) == 6 and not isinstance(c["pinta"], str) and all(
+                    im.crop((x, y, x + w, y + h)).getextrema()[3][0] == 255 for x, y, w, h in (sitios[n, q] for q in caras)):
+                opacas.append(e)
+        elementos = pelar(elementos, opacas)
         ruta = f"{carpeta}/{self.nombre}"
         texturas = {"t": f"calvoscraft:item/{ruta}", "particle": f"calvoscraft:item/{ruta}"}
         self._imagen(im, ruta)

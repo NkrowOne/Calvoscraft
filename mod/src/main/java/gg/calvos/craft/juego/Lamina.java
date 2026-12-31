@@ -23,7 +23,7 @@ final class Lamina {
 		this.fuente = fuente;
 	}
 
-	private static FontDescription letra(String nombre) {
+	static FontDescription letra(String nombre) {
 		return new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, nombre));
 	}
 
@@ -88,12 +88,6 @@ final class Lamina {
 			vuelta = mover(-ida - (int) Math.ceil(ancho)) + (resto > 0 ? Character.toString(0xE120 + resto) : "");
 		}
 		return Component.literal(mover(ida) + texto + vuelta).withStyle(s -> s.withFont(letra(letra)).withColor(color));
-	}
-
-	/** Las monedas que lleva, en el monedero de la cabecera. Con cinco cifras o más, en pequeño: si no, tapan la moneda. */
-	MutableComponent saldo(String letra, double x, int monedas) {
-		String t = monedas > 999_999 ? monedas / 1_000_000 + " M" : String.valueOf(monedas);
-		return t.length() < 5 ? this.centrar(letra, 8, x, t, 0xFFFFFF) : this.centrar(letra + "_chicas", 6.2, x + 1, t, 0xFFFFFF);
 	}
 
 	MutableComponent centrar(String letra, double alto, double x, String texto, int color) {

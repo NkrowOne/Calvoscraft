@@ -59,7 +59,7 @@ final class Mudanza {
 		Parcelas.guardar();
 		var aviso = Texto.aviso("&fTu parcela es ahora de &amodo creativo&f.");
 		j.sendSystemMessage(cosas.isEmpty() ? aviso
-			: aviso.append(Texto.de(" Lo que guardabas en sus cofres está también en tu baúl. ")).append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));
+			: aviso.append(Texto.de(" El contenido de sus cofres está también en tu baúl. ")).append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));
 	}
 
 	private static void apuntar(ItemStack i, List<ItemStack> cosas) {

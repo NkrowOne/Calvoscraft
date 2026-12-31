@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageFont
 
 import generar_tarjetas as tarjetas
-from generar_menu_ivy import AZUL, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, piezas
+from generar_menu_ivy import AZUL, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, piezas, velo
 from generar_menu_misiones import BARRA_VACIA, DATOS, FINO, VECINOS
 from generar_menu_monedas import ENTRADAS, LETRAS, OBRAS, calvo, foto, i_titulo
 from retrato_ivy import Foto
@@ -54,7 +54,8 @@ def i_ojo(l, x, y):
     l.forma([(x, y - 3), (x + 1.3, y), (x, y + 3), (x - 1.3, y)], (18, 40, 44))
 
 
-PERFIL = "Misiones", "Misiones semanales", "Hoy con Ivy", "Mi colección", "Progresos"
+#: La última línea del principio la comparten dos: MITAD, en MenuPerfil.java, es lo que las separa.
+PERFIL = "Misiones", "Misiones semanales", "Hoy con Ivy", "Concurso de construcción", ("Mi colección", "Progresos")
 PROGRESOS = "Supervivencia", "El Nether", "El End", "Aventura", "Granja"
 
 
@@ -62,11 +63,13 @@ def renglones(cuales):
     """Cinco renglones con sitio para un objeto, un detalle, una cuenta y una barra. Sin nombre, lo escribe el juego."""
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, cuales):
-        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
-        l.caja(5, y, 166, 16.6, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
-        l.texto(nombre, 28, y + 7.3, 6.4, BLANCO)
-        l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
+        for x, ancho, n in ((5, 166, nombre),) if isinstance(nombre, str) else ((5, 88, nombre[0]), (95, 76, nombre[1])):
+            fin = x + ancho
+            l.caja(x, y + 0.8, ancho, 16.6, 5, (10, 16, 32))
+            l.caja(x, y, ancho, 16.6, 5, CARTA2)
+            l.caja(x + 0.8, y + 0.8, ancho - 1.6, 15, 4.3, CARTA)
+            l.texto(n, x + 23, y + 7.3, 6.4, BLANCO)
+            l.trazo([(fin - 7.4, y + 5.6), (fin - 4.8, y + 8.3), (fin - 7.4, y + 11)], 1.1, SUAVE)
     return l.lista()
 
 
@@ -285,7 +288,7 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("semana", renglones([""] * 5), 4, 34), ("panel", panel(), 116, 34))}
+    trozos = {n: piezas(velo(im), x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("perfil", renglones(PERFIL), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("semana", renglones([""] * 5), 4, 34), ("panel", panel(), 116, 34))}
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", "obra/corona_creeper", "obra/corona_creeper")]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
@@ -302,16 +305,16 @@ def main():
     trozos["disco"] = Hoja("disco", [disco()], (VISTA[1],), letras, prov).letras[0][0]
     trozos["bocadillo"] = Hoja("bocadillo", [bocadillo()], (VISTA[1],), letras, prov).letras[0][0]
     for nombre, ancho, alto, alturas in (("chico", 18, 18, CHICAS), ("ficha", 54, 18, CHICAS), ("grande", 36, 36, GRANDES)):
-        trozos[f"marco_{nombre}"] = Hoja(f"marco_{nombre}", [marco(ancho, alto, n) for n in range(6)], alturas, letras, prov, 6).letras
-    trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [pestana(108 // n, q) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
+        trozos[f"marco_{nombre}"] = Hoja(f"marco_{nombre}", [velo(marco(ancho, alto, n)) for n in range(6)], alturas, letras, prov, 6).letras
+    trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [velo(pestana(108 // n, q)) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
     trozos["barras"] = Hoja("barra", [barra(36, 3, n) for n in range(21)], [round(y + 10.8) for y in FILAS], letras, prov, 11).letras
     # Una letra del juego mide como mucho 256 píxeles: la barra larga va en dos mitades.
     enteras = [barra(110, 5, n) for n in range(21)]
     mitades = Hoja("barra_total", [b.crop((x * E, 0, (x + 55) * E, b.height)) for x in (0, 55) for b in enteras], (25,), letras, prov, 7).letras[0]
     trozos["barra"] = [[mitades[n], mitades[21 + n]] for n in range(21)]
-    trozos["avisos"] = [x[0] for x in Hoja("aviso", [aviso()], [round(y + 0.8) for y in FILAS], letras, prov).letras]
+    trozos["avisos"] = [x[0] for x in Hoja("aviso", [velo(aviso())], [round(y + 0.8) for y in FILAS], letras, prov).letras]
     trozos["atras"] = Hoja("atras", [atras()], (18,), letras, prov).letras[0][0]
-    trozos["logros"] = Hoja("logro", [logro(h) for h in (False, True)], (35, 53, 71, 89), letras, prov).letras
+    trozos["logros"] = Hoja("logro", [velo(logro(h)) for h in (False, True)], (35, 53, 71, 89), letras, prov).letras
     fuentes = RES / "font"
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}

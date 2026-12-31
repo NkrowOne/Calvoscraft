@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Lo que los jugadores ponen a la venta. Quien compra paga el precio; quien vende cobra un poco menos, y esa diferencia desaparece del juego. */
 final class Puestos {
-	static final int POR_PAGINA = 27;
+	static final int POR_PAGINA = 26;
 	private static final int A_LA_VEZ = 5;
 	private static final int DIAS = 14;
 	private static final int PRECIO_MAXIMO = 50_000;
@@ -94,6 +94,10 @@ final class Puestos {
 		ItemStack i = j.getInventory().getItem(hueco);
 		if (Recompensas.dueno(i) != null) {
 			Mercado.abrirPuestos(j, "Los premios no se venden.");
+		} else if (ObjetoBase.es(i)) {
+			Mercado.abrirPuestos(j, "Este objeto pertenece a tu base y no puede venderse.");
+		} else if (Paqueteria.personal(i)) {
+			Mercado.abrirPuestos(j, "Saca antes los premios y los objetos de tu base.");
 		} else if (!i.isEmpty()) {
 			PENDIENTES.put(j.getUUID(), new Pendiente(hueco, i.copy()));
 			Ventanas.precio(j, i, null);
@@ -181,6 +185,7 @@ final class Puestos {
 			c.monedas += cobra;
 			c.ventas += otro == null ? cobra : 0;
 		});
+		Buzon.dejar(v.dueno, "mercado", j.getGameProfile().name() + " te ha comprado algo", objeto(v).getHoverName().getString() + " · " + Texto.numero(cobra) + " monedas", "/monedas");
 		if (otro != null) {
 			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+" + cobra + " monedas")));
 		}

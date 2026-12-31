@@ -35,8 +35,17 @@ public final class FigurasBedrock {
 		void avisar(UUID jugador, UUID figura, String propiedad, float valor);
 	}
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, creeper o ruleta */
+	/** Las esculturas mucho mayores que las demás van en otra entidad: Bedrock mide igual todas las de una, y con la medida de las pequeñas las grandes desaparecían al mirar hacia abajo. */
+	public static final String[] TALLAS = {"", "_grande", "_juego"};
+
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, creeper, ruleta, tragaperras, rueda o bote */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
+		/** El de su talla. Los modelos por los que puede ir cambiando una escultura son de la misma. */
+		@Override
+		public String tipo() {
+			return this.tipo.equals("obra") ? this.tipo + DATOS.getAsJsonArray("obras_talla").get(this.valores.getOrDefault("cual", 0F).intValue()).getAsString() : this.tipo;
+		}
+
 		public Map<String, Float> para(UUID jugador) {
 			Map<String, Float> todos = new ConcurrentHashMap<>(this.valores);
 			todos.putAll(this.propios.getOrDefault(jugador, Map.of()));

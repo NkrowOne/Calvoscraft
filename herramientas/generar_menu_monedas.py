@@ -9,7 +9,7 @@ import math
 import numpy as np
 from PIL import Image, ImageFont
 
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, moneda, piezas
+from generar_menu_ivy import BLANCO, BRONCE, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, panel, piezas, velo, tono
 from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
@@ -54,15 +54,13 @@ def i_titulo(l, x, y):
 def inicio():
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, ("Baúl", "Mi colección", "Estatua", "Se busca")):
-        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
-        l.caja(5, y, 166, 16.6, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        panel(l, 5, y, 166, 16.4, 5)
         l.texto(nombre, 28, y + 10.9, 7.4, BLANCO)
         l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
-    l.caja(5, 109.4, 166, 14.6, 7.3, LINEA)
-    l.caja(5.7, 110.1, 164.6, 13.2, 6.6, CARTA2)
-    moneda(l, 45, 116.7, 4)
-    l.texto("Cómo conseguir monedas", 92, 119, 6.8, BLANCO, "ms")
+    l.caja(5, 110.6, 166, 14, 7, BRONCE)
+    l.caja(5, 109.2, 166, 14, 7, tono(CLARO, ORO2, 107, 124))
+    moneda(l, 40, 116, 5)
+    l.texto("Cómo conseguir monedas", 93, 118.8, 7.4, TINTA, "ms")
     return l.lista()
 
 
@@ -75,32 +73,9 @@ def volver():
     return l.lista()
 
 
-def rejilla(l, x, y, filas, color, t=5.4):
-    for f in range(filas):
-        for c in range(9):
-            l.caja(x + c * t, y + f * t, t - 0.8, t - 0.8, 1, color)
-
-
-def baul():
-    """El de ahora y el ampliado, casilla por casilla."""
-    l = Lienzo(4, 34, 168, 72)
-    l.caja(5, 34.5, 166, 70, 6, CARTA)
-    rejilla(l, 13, 53.2, 6, (70, 90, 134))
-    l.trazo([(68.4, 69), (76.6, 69)], 1.6, SUAVE)
-    l.trazo([(73.8, 66), (77, 69), (73.8, 72)], 1.6, SUAVE)
-    for k in range(3):
-        rejilla(l, 86 + k * 27.4, 58.4, 4, ORO if k else (70, 90, 134), 2.95)
-        l.texto(f"Página {k + 1}", 86 + k * 27.4 + 12.9, 75.6, 5, SUAVE, "ms")
-    l.texto("Ahora", 13, 47.4, 6.6, SUAVE)
-    l.texto("Ampliado", 86, 47.4, 6.6, BLANCO)
-    l.texto("54 huecos", 13, 94.8, 7, BLANCO)
-    l.texto("108 huecos", 86, 94.8, 7, ORO)
-    return l.lista()
-
-
 def obra():
     l = Lienzo(4, 34, 168, 72)
-    l.caja(5, 34.5, 166, 54, 6, CARTA)
+    panel(l, 5, 34.5, 166, 53.5)
     l.caja(8, 37.5, 48, 48, 4.4, (58, 84, 128))
     l.caja(61.5, 72.6, 105, 13, 6, ORO2)
     l.caja(62.2, 73.3, 103.6, 11.6, 5.4, CARTA2)
@@ -195,7 +170,7 @@ def main():
     def pieza(im, x, y, nombre):
         return piezas(im, x, y, letras, prov, f"monedas_{nombre}")
 
-    trozos = {"inicio": pieza(inicio(), 4, 34, "inicio"), "volver": pieza(volver(), 4, 107, "volver"), "baul": pieza(baul(), 4, 34, "baul"), "obra": pieza(obra(), 4, 34, "obra")}
+    trozos = {"inicio": pieza(velo(inicio()), 4, 34, "inicio"), "volver": pieza(velo(volver()), 4, 107, "volver"), "obra": pieza(velo(obra()), 4, 34, "obra")}
     # Las tres primeras son iguales en todas.
     h = Hoja("fase", [fase(n, None) for n in range(3)], 37, letras, prov, "monedas")
     trozos["fases"] = {clave: [h.en(n, 8) for n in range(3)] for clave in OBRAS}

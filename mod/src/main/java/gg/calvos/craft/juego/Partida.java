@@ -7,7 +7,6 @@ import gg.calvos.craft.ciudad.Llamarada;
 import gg.calvos.craft.ciudad.Utileria;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -61,7 +60,8 @@ abstract class Partida {
 		PATATA("sarten", "La patata caliente", "Golpea a alguien para pasarle la patata antes de que explote. El aceite resbala, y donde sale humo va a salir fuego.", "Golpea a alguien para pasarla", BossEvent.BossBarColor.RED, Patata::new),
 		CREEPER("fortaleza", "El Rey Creeper", "Resistid cinco oleadas de criaturas y derrotad al rey entre todos.", "Resistid las oleadas", BossEvent.BossBarColor.GREEN, Fortaleza::new),
 		DICE("plato", "Simón dice", "Obedece solo si lo dice Simón. Si lo dice otro, ni caso.", "Solo si lo dice Simón", BossEvent.BossBarColor.PURPLE, Dice::new),
-		BROCHA("lienzo", "Brocha gorda", "Dos equipos. Gana el que más lienzo pinte.", "Pinta más que el otro equipo", BossEvent.BossBarColor.WHITE, Brocha::new);
+		BROCHA("lienzo", "Brocha gorda", "Dos equipos. Gana el que más lienzo pinte.", "Pinta más que el otro equipo", BossEvent.BossBarColor.WHITE, Brocha::new),
+		ESBIRROS("fortaleza", "Los esbirros", "Derrotad a los tres jefes de la guardia del Rey Creeper. Hacen falta tres jugadores.", "Derrotad a los tres jefes", BossEvent.BossBarColor.RED, Esbirros::new);
 
 		final String escenario;
 		final String nombre;
@@ -82,7 +82,7 @@ abstract class Partida {
 
 		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
 		int sitio() {
-			return this == CREEPER ? 7 : 9 + this.ordinal();
+			return this == CREEPER || this == ESBIRROS ? 7 : 9 + this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -90,9 +90,14 @@ abstract class Partida {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
 		}
 
-		/** Si se puede jugar sin nadie más. */
-		boolean sola() {
-			return this == MENU || this == CREEPER || this == DICE;
+		/** Cuántos tienen que apuntarse. */
+		int minimo() {
+			return this == ESBIRROS ? 3 : this == MENU || this == CREEPER || this == DICE ? 1 : 2;
+		}
+
+		/** Si lo puede convocar un jugador. El Rey Creeper solo sale en el {@link Asalto}. */
+		boolean convocable() {
+			return this != CREEPER;
 		}
 
 		/** Si guarda la mejor marca de quien juega sin compañía. */
@@ -139,8 +144,11 @@ abstract class Partida {
 	}
 
 	private static final JsonObject ESCENARIOS = Boceto.json("juegos.json");
-	/** Cuántas rebanadas del entorno hay puestas en cada escenario que lo tiene. */
-	private static final Map<Tipo, Integer> RODEADOS = new EnumMap<>(Tipo.class);
+	/** Cuántas rebanadas del entorno hay puestas en cada escenario que lo tiene, por el hueco que ocupa: dos juegos pueden compartirlo. */
+	private static final Map<Integer, Integer> RODEADOS = new HashMap<>();
+
+	/** A cuántos bloques del centro se pone quien mira. */
+	private static final int MIRADOR = 16;
 
 	final Tipo tipo;
 	final ServerLevel nivel;
@@ -169,7 +177,11 @@ abstract class Partida {
 	/** Lo esculpido de todos los escenarios, al arrancar el servidor. */
 	static void utileria(ServerLevel nivel) {
 		Utileria.olvidar();
+		Set<Integer> hechos = new HashSet<>();
 		for (Tipo q : Tipo.values()) {
+			if (!hechos.add(q.sitio())) {
+				continue;
+			}
 			Utileria.preparar(nivel, ESCENARIOS.getAsJsonObject(q.escenario), q.sitio() * ENTRE, ALTURA);
 		}
 	}
@@ -186,7 +198,7 @@ abstract class Partida {
 
 	/** Coloca una rebanada de lo que rodea al escenario, donde no llega nadie. Solo hace falta una vez desde que arranca el servidor. @return si ha colocado alguna */
 	boolean rodear() {
-		int n = RODEADOS.getOrDefault(this.tipo, 0);
+		int n = RODEADOS.getOrDefault(this.tipo.sitio(), 0);
 		if (!this.datos.has("entorno") || n >= this.datos.getAsJsonArray("entorno").size()) {
 			return false;
 		}
@@ -201,7 +213,7 @@ abstract class Partida {
 		plantillas.remove(cual);
 		int total = this.datos.getAsJsonArray("entorno").size(), ancho = 16;
 		this.rodeada(this.cx + (n - total / 2) * ancho, ancho);
-		RODEADOS.put(this.tipo, n + 1);
+		RODEADOS.put(this.tipo.sitio(), n + 1);
 		return true;
 	}
 
@@ -219,11 +231,19 @@ abstract class Partida {
 		return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
 	}
 
-	/** Un sitio de la grada, en cualquier punto de la vuelta menos los que tape el escenario por el norte. */
-	Vec3 grada() {
+	/** Desde donde se ve todo el escenario: en el aire, asomado a él. Al norte no, si lo tapa el escenario. */
+	Vec3 mirador() {
 		int tapa = this.datos.has("sin_grada") ? this.datos.get("sin_grada").getAsInt() : 0;
-		double a = Math.toRadians(-90 + tapa + this.azar.nextDouble() * (360 - 2 * tapa)), r = this.datos.get("radio_grada").getAsDouble();
-		return new Vec3(this.cx + 0.5 + Math.cos(a) * r, this.grada + 1, 0.5 + Math.sin(a) * r);
+		double a = Math.toRadians(-90 + tapa + this.azar.nextDouble() * (360 - 2 * tapa));
+		return new Vec3(this.cx + 0.5 + Math.cos(a) * MIRADOR, this.suelo + 13, 0.5 + Math.sin(a) * MIRADOR);
+	}
+
+	/** Lo más bajo que puede volar ahí quien mira: sobre el escenario, por encima de los que juegan. */
+	double minima(ServerPlayer j) {
+		if (this.lejos(j) > 24) {
+			return this.grada - 3;
+		}
+		return this.vivos().stream().mapToDouble(p -> p.j.getY()).max().orElse(this.suelo + 1) + 5;
 	}
 
 	Vec3 encima(double x, double z) {

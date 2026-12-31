@@ -125,7 +125,7 @@ final class Brocha extends Partida {
 		this.total = Math.max(1, n);
 		this.equipos.forEach((p, e) -> {
 			Juegos.titulo(p.j, "", e.letra + "&lEquipo " + e.nombre.toLowerCase(java.util.Locale.ROOT), 5, 35, 5);
-			p.j.sendSystemMessage(Texto.de("&fVas con el equipo " + e.letra + e.nombre.toLowerCase(java.util.Locale.ROOT) + "&f. Andar pinta lo blanco. Lo del otro equipo se tapa lanzando pintura."));
+			p.j.sendSystemMessage(Texto.de("&fVas con el equipo " + e.letra + e.nombre.toLowerCase(java.util.Locale.ROOT) + "&f. Camina para pintar lo blanco. Lanza pintura para cubrir la del otro equipo."));
 		});
 	}
 

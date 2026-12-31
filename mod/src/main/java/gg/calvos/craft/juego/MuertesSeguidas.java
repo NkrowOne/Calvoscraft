@@ -40,7 +40,7 @@ public final class MuertesSeguidas {
 	}
 
 	/** Hace menos de esos segundos. Con la hora del reloj: al reiniciar el servidor, el mod vuelve a contar desde cero la protección de las antiguas. */
-	private static boolean hace(Grave tumba, int segundos) {
+	static boolean hace(Grave tumba, int segundos) {
 		return System.currentTimeMillis() / 1000 - tumba.getCreationTime() < segundos;
 	}
 
@@ -49,9 +49,10 @@ public final class MuertesSeguidas {
 		return GraveManager.INSTANCE == null ? null : List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID())).stream().filter(t -> !t.isRemoved()).max(Comparator.comparingLong(Grave::getId)).orElse(null);
 	}
 
-	/** La brújula no se guarda en la tumba: se da otra al reaparecer. */
+	/** La brújula no se guarda en la tumba: se da otra al reaparecer. Tampoco el Centinela ni las torretas (ver ObjetoBase). */
 	public static void quitarBrujulas(ServerPlayer j) {
 		Inventory i = j.getInventory();
+		ObjetoBase.quitar(j);
 		for (int n = 0; n < i.getContainerSize(); n++) {
 			if (i.getItem(n).is(GravesRegistry.GRAVE_COMPASS_ITEM)) {
 				i.setItem(n, ItemStack.EMPTY);
@@ -128,7 +129,7 @@ public final class MuertesSeguidas {
 			return;
 		}
 		String quedan = tumba.isProtected() ? "&fTu tumba guarda tus objetos, protegidos &e" + minutos(tumba) + "&f. " : "&fTu tumba sigue guardando tus objetos, pero ya puede abrirla cualquiera. ";
-		j.sendSystemMessage(Texto.aviso(quedan + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Qué hay dentro y dónde está")));
+		j.sendSystemMessage(Texto.aviso(quedan + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Contenido, ubicación y viaje por " + ViajeTumba.PRECIO + " monedas")));
 	}
 
 	static long segundos(Grave tumba) {

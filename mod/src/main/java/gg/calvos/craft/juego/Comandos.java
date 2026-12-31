@@ -93,6 +93,9 @@ public final class Comandos {
 		d.register(
 			literal("misiones")
 				.executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j)))
+				.then(literal("recados").executes(c -> con(c, (j, x) -> Recados.lista(j))))
+				.then(literal("camino").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.camino(j, StringArgumentType.getString(c, "vecino"))))))
+				.then(literal("entregar").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.entregar(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(
 					literal("poner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Misiones.vecinos(), b)).then(argument("capitulos", IntegerArgumentType.integer(0, 5)).executes(c -> {
@@ -146,6 +149,7 @@ public final class Comandos {
 		d.register(
 			literal("monedas")
 				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
+				.then(literal("ganar").executes(c -> con(c, (j, x) -> Ventanas.ganar(j))))
 				.then(literal("estatua").executes(c -> con(c, (j, x) -> MenuMonedas.obra(j, Monumento.ultima()))))
 				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuColeccion.obra(j, Monumento.actual(), null, false))))
 				.then(
@@ -161,7 +165,12 @@ public final class Comandos {
 				.then(Administracion.ajuste("quitar"))
 				.then(Administracion.ajuste("fijar"))
 		);
-		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> MenuPerfil.abrir(j)))
+		var perfil = literal("perfil").executes(c -> con(c, (j, x) -> Perfil.abrir(j)))
+			.then(literal("volver").executes(c -> con(c, (j, x) -> Perfil.volver(j))))
+			.then(literal("vistos").executes(c -> con(c, (j, x) -> Buzon.vistos(j.getUUID()))))
+			.then(literal("ivy").executes(c -> con(c, (j, x) -> Perfil.ivy(j))))
+			.then(literal("mapa").executes(c -> con(c, (j, x) -> Perfil.mapa(j))))
+			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
@@ -169,6 +178,9 @@ public final class Comandos {
 			.then(literal("trofeos").executes(c -> con(c, (j, x) -> MenuColeccion.trofeos(j, null))));
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
+		}
+		for (String p : Perfil.pestanas()) {
+			perfil.then(literal(p).executes(c -> con(c, (j, x) -> Perfil.abrir(j, p))));
 		}
 		d.register(perfil);
 		d.register(
@@ -182,6 +194,7 @@ public final class Comandos {
 		);
 		// Con teclado está la F: solo le hace falta, y solo le sale, a quien juega en Bedrock.
 		d.register(literal("mano").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Luz.cambiarDeMano(j))));
+		d.register(literal("java").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> Cuentas.java(j))));
 		d.register(
 			literal("calvomatica")
 				.executes(c -> desdeCasa(c, (j, x) -> Ventanas.calvomatica(j)))
@@ -189,10 +202,19 @@ public final class Comandos {
 				.then(literal("aura").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, Comandos::aura))))
 		);
 		d.register(
-			literal("mercado")
+			literal("suerte")
+				.executes(c -> enCiudad(c, Suerte::ir))
+				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
+				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
+		);
+		d.register(
+			SeCompra.ordenes(literal("mercado"))
 				.executes(c -> enCiudad(c, j -> Mostrador.guiar(j, "mercado")))
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
+		d.register(Comida.ordenes(literal("comida")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Comida.CLAVE))));
+		d.register(literal("bazar").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Bazar.CLAVE))));
+		d.register(literal("sastreria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Sastreria.CLAVE)))); // Con tilde también vale: ver Ordenes.corregir.
 		d.register(literal("armeria").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Armeria.CLAVE))));
 		d.register(
 			literal("inmobiliaria")
@@ -210,12 +232,38 @@ public final class Comandos {
 			literal("baul") // Con tilde también vale: ver Ordenes.corregir.
 				.executes(c -> desdeCasa(c, (j, x) -> Baul.abrir(j)))
 				.then(literal("guardar").executes(c -> desdeCasa(c, (j, x) -> Baul.guardar(j))))
+				.then(
+					literal("ampliar").executes(c -> con(c, (j, x) -> Baul.ampliacion(j)))
+						.then(argument("huecos", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Baul.ampliar(j, IntegerArgumentType.getInteger(x, "huecos")))))
+				)
+		);
+		d.register(literal("mochila").executes(c -> con(c, (j, x) -> Mochila.abrir(j))));
+		d.register(
+			literal("paquetes")
+				.executes(c -> desdeCasa(c, (j, x) -> Paqueteria.abrir(j)))
+				.then(literal("recoger").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recoger(j))))
+				.then(
+					literal("enviar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.destinatario(j, null)))
+						.then(argument("jugador", StringArgumentType.greedyString()).suggests(NOMBRES).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.preparar(j, StringArgumentType.getString(x, "jugador")))))
+				)
+				.then(
+					literal("envios").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.envios(j, 1)))
+						.then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.envios(j, IntegerArgumentType.getInteger(x, "pagina")))))
+				)
+				.then(literal("ver").then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.ver(j, IntegerArgumentType.getInteger(x, "numero"))))))
+				.then(literal("mision").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.mision(j))))
+				.then(literal("recuperar").then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recuperar(j, IntegerArgumentType.getInteger(x, "numero"), false)))
+					.then(literal("confirmar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recuperar(j, IntegerArgumentType.getInteger(x, "numero"), true))))))
 		);
 		d.register(
 			literal("amigos")
 				.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
-				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))))
-				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))))
+				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))
+					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, (j, x) -> amigo(j, x, true))))))
+				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::preguntarAmigo))
+					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, Comandos::preguntarAmigo))
+						.then(literal("confirmar").executes(c -> con(c, (j, x) -> amigo(j, x, false)))))))
+				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
 		);
 		d.register(
 			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -240,17 +288,32 @@ public final class Comandos {
 				.executes(c -> desdeCasa(c, (j, x) -> miParcela(j)))
 				.then(literal("lista").executes(c -> con(c, (j, x) -> Ventanas.parcelas(j))))
 				.then(literal("libres").executes(c -> con(c, (j, x) -> Ventanas.libres(j))))
+				.then(literal("ambiente").executes(c -> con(c, (j, x) -> Ambientes.abrir(j, null))).then(argument("cual", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Ambientes.ver(j, StringArgumentType.getString(x, "cual"), null)))
+					.then(argument("que", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Ambientes.ver(j, StringArgumentType.getString(x, "cual"), StringArgumentType.getString(x, "que")))))))
 				.then(literal("ir").then(numero().executes(c -> desdeCasa(c, Comandos::irA))))
 				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, Comandos::ver))))
 				.then(literal("quedarme").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
 				.then(literal("reclamar").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
 				.then(literal("info").executes(c -> con(c, (j, x) -> info(j))))
+				.then(literal("opciones").then(numero().executes(c -> con(c, (j, x) -> {
+					if (Parcelas.de(j.getUUID()).contains(cual(x))) {
+						Ventanas.parcela(j, cual(x));
+					}
+				}))))
 				.then(literal("visitar").then(numero().executes(c -> desdeCasa(c, Comandos::ver))).then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> desdeCasa(c, Comandos::visitar))))
 				.then(
 					literal("amigo")
 						.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
 						.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))))
-						.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))))
+						.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::preguntarAmigo))))
+				)
+				.then(
+					literal("restaurar")
+						.then(
+							numero().executes(c -> con(c, (j, x) -> MenuRestaurar.pedir(j, cual(x), 0)))
+								.then(literal("continuar").executes(c -> con(c, (j, x) -> MenuRestaurar.pedir(j, cual(x), 1))))
+								.then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuRestaurar.pedir(j, cual(x), 2))))
+						)
 				)
 				.then(
 					literal("dejar")
@@ -300,7 +363,7 @@ public final class Comandos {
 				.then(literal("mias").executes(c -> con(c, (j, x) -> MenuMusica.mias(j, 1))).then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> MenuMusica.mias(j, IntegerArgumentType.getInteger(x, "pagina"))))))
 				.then(literal("subir").executes(c -> con(c, (j, x) -> MenuMusica.subir(j))))
 				.then(literal("subida").executes(c -> con(c, (j, x) -> MenuMusica.subida(j))))
-				.then(literal("borrar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j))))
+				.then(literal("borrar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j, false))).then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuMusica.borrar(j, true)))))
 				.then(literal("eliminar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j))).then(
 					argument("cancion", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), false)))
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> MenuMusica.eliminar(j, StringArgumentType.getString(x, "cancion"), true))))
@@ -430,6 +493,7 @@ public final class Comandos {
 		if (otro != null) {
 			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e" + n + " monedas"));
 		}
+		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", Texto.numero(n) + " monedas", "/monedas");
 	}
 
 	/** Cuántas monedas se han creado y gastado esa semana, por motivos: si se crean muchas más de las que se gastan, dejan de valer. */
@@ -503,6 +567,22 @@ public final class Comandos {
 		}
 	}
 
+	/** Un clic sin querer o un nombre mal escrito no le quitan el permiso a nadie. */
+	private static void preguntarAmigo(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+		String n = StringArgumentType.getString(c, "jugador");
+		int ventana = ventana(c, 0);
+		Administracion.confirmar(
+			j, "¿Seguro que quieres quitar a " + n + "?", "&fYa no podrá construir ni abrir cofres en tus parcelas y en tus bases.", "No, mantener el permiso", "&cSí, quitarlo",
+			"/amigos quitar " + n + " " + ventana + " confirmar", ventana == 0 ? "/amigos" : "/parcela opciones " + ventana
+		);
+	}
+
+	/** En qué ventana se ha pulsado: el número de una parcela o, con un 0, la de los amigos. */
+	private static int ventana(CommandContext<CommandSourceStack> c, int si) {
+		return c.getNodes().stream().anyMatch(n -> n.getNode().getName().equals("ventana")) ? IntegerArgumentType.getInteger(c, "ventana") : si;
+	}
+
+	/** @param c el nombre y, si se ha pulsado en una ventana, cuál es */
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
 		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
 			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela o protege una base. ").append(Texto.boton("&e[Conseguir una parcela]", "/parcela", "&7La primera es gratis")).append(" ").append(Texto.boton("&e[Proteger una base]", "/base", "&7El primer Centinela es gratis")));
@@ -516,16 +596,37 @@ public final class Comandos {
 		if (id.equals(j.getUUID())) {
 			j.sendSystemMessage(Texto.aviso("&eTú ya tienes permiso para construir."));
 		} else if (poner) {
+			if (!Parcelas.esAmigo(j.getUUID(), id)) {
+				Buzon.dejar(id, "amigos", j.getGameProfile().name() + " te ha añadido", "Puedes construir en sus parcelas y en sus bases", "/perfil amigos");
+			}
 			Parcelas.ponerAmigo(j.getUUID(), id);
-			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo."));
+			boolean mapa = Amigos.mutuos(j.getUUID(), id);
+			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo." + (mapa && Amigos.conMapa(j) ? " &fSi está en línea, lo verás en el minimapa." : "")));
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (otro != null) {
 				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te ha dado permiso para construir en sus parcelas y en sus bases."));
+				if (Amigos.conMapa(otro)) {
+					otro.sendSystemMessage(mapa ? Texto.aviso("&fAhora podéis veros en el minimapa.")
+						: Texto.aviso("&fAñádelo tú también y os veréis en el minimapa. ").append(Texto.boton("&e[Añadir]", "/amigos añadir " + j.getGameProfile().name(), "&7También podrá construir contigo")));
+				}
 			}
 		} else {
 			boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);
 			j.sendSystemMessage(Texto.aviso(estaba ? "&e" + nombre + " ya no puede construir contigo." : "&c" + nombre + " no estaba en tu lista."));
 		}
+		// Desde una ventana, se vuelve a ella con la lista al día: la de esa parcela o, con un 0, la de los amigos.
+		int ventana = ventana(c, -1);
+		if (ventana == 0) {
+			Ventanas.amigo(j);
+		} else if (ventana > 0) {
+			Parcelas.de(j.getUUID()).stream().filter(p -> p.id() == ventana).findFirst().ifPresent(p -> Ventanas.parcela(j, p));
+		}
+	}
+
+	private static void enElMapa(ServerPlayer j) {
+		boolean oculto = !Amigos.oculto(j);
+		Amigos.ocultar(j, oculto);
+		j.sendSystemMessage(Texto.aviso(oculto ? "&eTus amigos ya no te ven en el mapa, ni tú a ellos. &fPara volver a aparecer, escribe &e/amigos mapa" : "&aTus amigos vuelven a verte en el mapa, y tú a ellos."));
 	}
 
 	private static void dejar(ServerPlayer j, Plano.Parcela p, boolean seguro) {
@@ -542,7 +643,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
+		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Estamos retirando su contenido."));
 	}
 
 	/** Cómo va la ampliación de la ciudad y, si está parada, qué hay en su sitio. */
@@ -573,7 +674,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Se está vaciando."), true);
+		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Estamos retirando su contenido."), true);
 		return 1;
 	}
 }

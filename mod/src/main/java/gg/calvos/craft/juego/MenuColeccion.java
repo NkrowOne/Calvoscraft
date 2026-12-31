@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
 final class MenuColeccion extends Compras {
 	static final Lamina LAMINA = new Lamina("menu_coleccion.json", "coleccion_menu");
 	private static final Lamina COMUN = MenuMisiones.LAMINA;
-	private static final int TARJETA = 0x1C2947, OSCURO = 0x8A96B8;
+	private static final int TARJETA = 0x1C2947, OSCURO = 0xC4CCE0;
 	/** El borde izquierdo de las piezas, el sitio de la foto grande y el centro de su ficha. */
 	private static final int IZQUIERDA = 5, FOTO = 118, ANCHO_FOTO = 53;
 	private static final double CENTRO = 144;
@@ -136,6 +136,16 @@ final class MenuColeccion extends Compras {
 		}
 		if (a.precio() > 0) {
 			return this.compra(a.texto(), a.precio(), a.pregunta(), () -> this.hacer(a));
+		}
+		if (a.pregunta() != null) {
+			return this.seguro ? new Orden("entregar", "Confirmar", Items.EMERALD, () -> {
+				this.seguro = false;
+				this.hacer(a);
+				this.sonar(true);
+			}) : new Orden("aceptar", a.texto(), Items.PAPER, () -> {
+				this.seguro = true;
+				this.contestar(a.pregunta());
+			});
 		}
 		boolean quita = this.pieza.estado() == Estado.EN_USO;
 		return new Orden(quita ? "dejar" : "aceptar", a.texto(), quita ? Items.BARRIER : Items.EMERALD, () -> this.hacer(a));
@@ -291,7 +301,7 @@ final class MenuColeccion extends Compras {
 				t.append(LAMINA.en(objeto("iconos").getAsJsonArray(titulo ? "titulo" : p.clave()).get(f).getAsString(), x + (this.chicas() ? 2 : 3), 14, tono));
 			}
 			if (!this.chicas()) {
-				int color = p.suya() ? p.color() : apagar(p.color()) + 0x202020;
+				int color = p.color();
 				String letra = "coleccion_ficha" + f;
 				if (solo) {
 					t.append(LAMINA.centrar(letra, 6.2, x + 27, p.nombre(), color));
@@ -343,7 +353,7 @@ final class MenuColeccion extends Compras {
 	protected void rellenar() {
 		this.leer();
 		if (this.apartado == null) {
-			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir), 151, 18.4, 18, 12);
+			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver), 151, 18.4, 18, 12);
 			for (Apartado a : Apartado.values()) {
 				List<Pieza> l = this.piezas(a);
 				var icono = icono(a.icono, "&e" + a.nombre, a == Apartado.ESTATUAS ? "&fPremios por aportar y trofeos" : "&fAhora: &e" + this.ahora(a, l), "&7Tienes " + cuenta(l));

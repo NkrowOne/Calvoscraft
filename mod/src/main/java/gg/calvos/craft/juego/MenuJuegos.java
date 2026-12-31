@@ -6,11 +6,11 @@ import static gg.calvos.craft.juego.Ventanas.tabla;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.Modpack;
 import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
@@ -22,11 +22,13 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** La ventana de /juegos: qué se puede jugar ahora y cómo va la semana. */
 final class MenuJuegos {
-	private static final int ANCHO = 230, MEDIO = 150;
-	private static final int PUESTOS = 3;
+	static final String CLASIFICACION = "Clasificación de la semana", EVENTOS = "Eventos de la semana";
+	private static final String TITULO = "&6&lJuegos del Calvo";
+	/** Tres por fila: caben en la ventana más estrecha de Minecraft. */
+	private static final int ANCHO = 230, MEDIO = 126;
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
 	private static final Map<String, String> DIBUJOS = Map.of(
-		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "creeper", "creeper_head", "dice", "breeze_rod", "brocha", "orange_dye"
+		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye"
 	);
 
 	private MenuJuegos() {
@@ -46,65 +48,86 @@ final class MenuJuegos {
 		} else if (Marcador.apagado()) {
 			ahora = "&fLos juegos están desactivados por ahora.";
 		} else if (p == null) {
-			ahora = "&fPartidas cortas en grupo, cada hora o cuando tú quieras. Tu inventario queda guardado.\n" + Torneo.anuncio() + "\n" + Asalto.anuncio(j) + "\n" + Caza.anuncio();
-			for (Tipo k : Tipo.values()) {
-				String falta = Juegos.falta(j, k);
-				if (falta != null) {
-					botones.add(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), "&7" + k.nombre + (Bedrock.es(j) ? "" : " &e" + falta), "&fDisponible en &e" + falta, MEDIO, orden("/juegos convocar " + k.clave())));
-					continue;
-				}
-				botones.add(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), "&a" + k.nombre, "&f" + k.reglas + (k.conMarca() ? "\n&7También sin compañía, a por el récord" : k.sola() ? "\n&7También sin compañía" : "\n&7Desde dos jugadores"), MEDIO, orden("/juegos convocar " + k.clave())));
-			}
+			elegir(j);
+			return;
 		} else if (Juegos.enEspera()) {
 			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;
 			botones.add(Juegos.apuntado(j) ? boton("&cNo participar", null, ANCHO, orden("/juegos salir")) : Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 				: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 		} else {
 			ahora = "&fSe está jugando &6" + p.tipo.nombre + "&f.\n&7" + p.tipo.reglas;
-			botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Desde la grada, con tomates", ANCHO, orden("/juegos participar"))));
+			botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {
 			botones.add(boton("name_tag", "&dPonerme el título Máquina", "&7Lo tienes hasta el lunes por ganar la semana pasada", ANCHO, orden("/juegos titulo")));
 		}
-		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto(ahora)));
-		cuerpo.addAll(semana(j));
-		if (botones.isEmpty()) {
-			botones.add(boton("Cerrar", null, 120, null));
-			Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, cuerpo, List.of(), botones, null, 1);
-			return;
-		}
-		Ventanas.abrir(j, "&6&lJuegos del Calvo", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), botones.size() > 2 ? 2 : 1);
+		boolean sola = botones.isEmpty();
+		botones.add(Ventanas.discreto(boton("Clasificación", null, ANCHO, orden("/juegos clasificacion"))));
+		Ventanas.abrir(j, TITULO, true, DialogAction.CLOSE, List.of(texto(ahora)), List.of(), botones, boton("Cerrar", null, sola ? 120 : 100, null), 1);
 	}
 
-	/** Cómo va la clasificación y qué se gana. Con los juegos por elegir, va debajo de ellos. */
-	private static List<DialogBody> semana(ServerPlayer j) {
-		UUID yo = j.getUUID();
-		List<Map.Entry<UUID, Integer>> l = Marcador.clasificacion();
-		List<DialogBody> cuerpo = new ArrayList<>();
-		List<List<MutableComponent>> filas = new ArrayList<>();
-		for (int i = 0; i < l.size(); i++) {
-			UUID id = l.get(i).getKey();
-			if (i < PUESTOS || id.equals(yo)) {
-				filas.add(List.of(Texto.de((i == 0 ? "&6" : id.equals(yo) ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(id)), Texto.de("&e" + l.get(i).getValue())));
+	/** Sin ninguna partida en marcha: los juegos delante, y de lo demás, lo justo. */
+	private static void elegir(ServerPlayer j) {
+		List<ActionButton> botones = new ArrayList<>();
+		for (Tipo k : Tipo.values()) {
+			if (!k.convocable()) {
+				continue;
 			}
+			String falta = Juegos.falta(j, k);
+			String nombre = falta == null ? "&a" + k.nombre : "&7" + k.nombre + (Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO ? "" : " &e" + falta);
+			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + switch (k.minimo()) {
+				case 1 -> "Desde un jugador";
+				case 2 -> "Desde dos jugadores";
+				default -> "Desde tres jugadores";
+			};
+			botones.add(Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden("/juegos convocar " + k.clave())), "figura=juego_" + k.clave()));
 		}
-		cuerpo.add(texto("&e&lEsta semana\n&7El lunes, quien vaya primero gana " + Marcador.PREMIO + " monedas y el título Máquina." + (filas.isEmpty() ? " Aún no ha puntuado nadie." : "")));
-		if (!filas.isEmpty()) {
-			cuerpo.add(tabla("Puesto:80,Jugador:300,Puntos", filas));
-		}
+		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
+		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
+		Ventanas.abrir(
+			j, TITULO, true, DialogAction.CLOSE,
+			List.of(
+				texto("&fElige un juego. Tu inventario queda guardado."),
+				Ventanas.despues(Ventanas.cifras(new Ventanas.Cifra("Torneo", Torneo.cuando()).con("torneo"), new Ventanas.Cifra("Asalto del Rey Creeper", Asalto.cuando()).con("asalto"), new Ventanas.Cifra("Noche de caza", Caza.fecha()).con("caza")))
+			),
+			List.of(), botones, boton("Cerrar", null, 100, null), 3
+		);
+	}
+
+	static void eventos(ServerPlayer j) {
+		Ventanas.abrir(
+			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
+			List.of(
+				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
+				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
+					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
+				)),
+				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
+			),
+			List.of(), List.of(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
+		);
+	}
+
+	/** Los puntos de la semana y los récords. */
+	static void clasificacion(ServerPlayer j) {
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fEl lunes, el primer puesto gana &e" + Marcador.PREMIO + " monedas &fy un título.")));
+		cuerpo.add(Ventanas.podio(j, "Puntos", Marcador.clasificacion()));
 		List<List<MutableComponent>> marcas = new ArrayList<>();
 		if (Marcador.campeon() != null) {
-			marcas.add(List.of(jugador(Parcelas.nombre(Marcador.campeon())), Texto.de("&fVictoria de la semana pasada")));
+			marcas.add(List.of(Texto.de("&fÚltima semana"), jugador(Parcelas.nombre(Marcador.campeon())), Texto.de("&eCampeón")));
 		}
 		for (Tipo k : Tipo.values()) {
 			Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
 			if (m != null) {
-				marcas.add(List.of(jugador(Parcelas.nombre(m.quien)), Texto.de("&f" + k.nombre + ": &e" + k.medida(m.valor))));
+				marcas.add(List.of(Texto.de("&f" + k.nombre), jugador(Parcelas.nombre(m.quien)), Texto.de("&e" + k.medida(m.valor))));
 			}
 		}
 		if (!marcas.isEmpty()) {
-			cuerpo.add(tabla("Récords:240,Marca", marcas));
+			cuerpo.add(tabla("Récords:190,Jugador:200,Marca", marcas));
 		}
-		return cuerpo.stream().map(Ventanas::despues).toList();
+		Ventanas.abrir(
+			j, "&6&l" + CLASIFICACION, true, DialogAction.CLOSE, cuerpo, List.of(),
+			List.of(Ventanas.discreto(boton("iron_sword", "Combates", "&7Quién ha ganado más", MEDIO, orden("/clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
+		);
 	}
 }

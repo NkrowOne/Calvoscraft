@@ -10,7 +10,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFont
 
-from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, RAIZ, RES, SS, SUAVE, TITULO, Lienzo, moneda, piezas
+from generar_menu_ivy import BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, RAIZ, RES, SS, SUAVE, TITULO, Lienzo, moneda, piezas, velo
 from generar_menu_misiones import DATOS, FINO
 from generar_menu_monedas import LETRAS
 
@@ -139,11 +139,11 @@ def main():
         return piezas(im, x, y, letras, prov, f"busca_{nombre}")
 
     trozos = {
-        "cartel": [pieza(cartel(x, 7 + i), x, 34, f"cartel{i}") for i, x in enumerate(COLUMNAS)],
-        "libre": [pieza(libre(x), x, 34, f"libre{i}") for i, x in enumerate(COLUMNAS)],
-        "ficha": [[pieza(ficha(x, y), x, round(y - 1.6), f"ficha{f}{c}") for c, x in enumerate(PAREJAS)] for f, y in enumerate(FILAS)],
-        "importe": [[pieza(importe(y, q), 60, round(y - 1.6), f"importe{f}{q:d}") for q in (False, True)] for f, y in enumerate(FILAS[1:])],
-        "reparto": pieza(reparto(), 60, 34, "reparto"), "siguiente": pieza(siguiente(), 151, 18, "siguiente"),
+        "cartel": [pieza(velo(cartel(x, 7 + i)), x, 34, f"cartel{i}") for i, x in enumerate(COLUMNAS)],
+        "libre": [pieza(velo(libre(x)), x, 34, f"libre{i}") for i, x in enumerate(COLUMNAS)],
+        "ficha": [[pieza(velo(ficha(x, y)), x, round(y - 1.6), f"ficha{f}{c}") for c, x in enumerate(PAREJAS)] for f, y in enumerate(FILAS)],
+        "importe": [[pieza(velo(importe(y, q)), 60, round(y - 1.6), f"importe{f}{q:d}") for q in (False, True)] for f, y in enumerate(FILAS[1:])],
+        "reparto": pieza(velo(reparto()), 60, 34, "reparto"), "siguiente": pieza(velo(siguiente()), 151, 18, "siguiente"),
     }
     fuentes = RES / "font"
     (fuentes / "busca_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")

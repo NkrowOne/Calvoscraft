@@ -35,6 +35,7 @@ import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.action.Action;
+import net.minecraft.server.dialog.action.CommandTemplate;
 import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
@@ -68,6 +69,8 @@ public final class Formularios {
 				imagen = switch (sinColor(texto)) {
 					case "Volver" -> IMAGENES.get("arrow");
 					case "Cerrar" -> "ui/cancel";
+					case "Anterior", "Más reciente" -> "items/book_normal";
+					case "Añadir" -> "ui/color_plus";
 					default -> null;
 				};
 			}
@@ -80,6 +83,7 @@ public final class Formularios {
 	private static final int LARGO = 42, LINEAS = 2;
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
+	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
 	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
@@ -99,11 +103,12 @@ public final class Formularios {
 
 	static {
 		String[][] ordenes = {
-			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side_carried"}, {"parcela ver", "blocks/grass_side_carried"}, {"parcela dejar", "ui/icon_trash"},
-			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
+			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side_carried"}, {"parcela ver", "blocks/grass_side_carried"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
+			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"mochila", "items/bundle"}, {"sastreria", "items/bundle"}, {"bazar", "items/goat_horn"}, {"comida", "items/beef_cooked"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"}, {"taller", "blocks/anvil_top_damaged_0"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+			{"suerte girar", "items/gold_nugget"}, {"suerte", "items/gold_nugget"}, {"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
+			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -116,6 +121,10 @@ public final class Formularios {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
 		}
 		IMAGENES.put("player_head", "ui/icon_steve");
+		// El cristal que flota en cada poste, del color de su barrio.
+		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
+			IMAGENES.put("calvoscraft:cristal_" + z.clave, "ui/calvos/cristal_" + z.clave);
+		}
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
 		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
@@ -164,6 +173,9 @@ public final class Formularios {
 		String s = NOMBRES.get(clave);
 		if (s == null && emisor != null) {
 			s = emisor.traducir(quien, clave);
+		}
+		if (s == null) {
+			s = Recetas.deMinecraft(clave);
 		}
 		return s != null ? s : Language.getInstance().getOrDefault(clave, sino != null ? sino : clave);
 	}
@@ -221,14 +233,15 @@ public final class Formularios {
 	private static String texto(UUID quien, Component c, boolean boton) {
 		StringBuilder s = new StringBuilder();
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
-		return SUELTO.matcher(s.toString().strip()).replaceAll("$1");
+		// El punto medio sale en Bedrock como una raya descolocada, y con el redondo el juego cambia la letra del texto entero.
+		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-');
 	}
 
 	static String texto(ServerPlayer j, Component c) {
 		return texto(j.getUUID(), c, false);
 	}
 
-	private static String sinColor(String t) {
+	static String sinColor(String t) {
 		return t.replaceAll("§.", "");
 	}
 
@@ -264,7 +277,7 @@ public final class Formularios {
 				continue;
 			}
 			if (linea > 0 && largo + 3 + mide <= LARGO) {
-				s.append("§r§7 · ").append(t);
+				s.append("§r§7 - ").append(t);
 				largo += 3 + mide;
 			} else if (linea + lineas(t) <= LINEAS) {
 				s.append("\n").append(t);
@@ -331,6 +344,9 @@ public final class Formularios {
 	}
 
 	static String imagen(ItemStack i) {
+		if (Mochila.es(i)) {
+			return IMAGENES.get(Mochila.enBedrock(i).toString());
+		}
 		Identifier id = BuiltInRegistries.ITEM.getKey(i.getItem()), modelo = i.get(DataComponents.ITEM_MODEL);
 		if (modelo != null && modelo.getNamespace().equals(CalvosCraft.ID)) {
 			// Los gorros: los dibuja herramientas/generar_bedrock.py.
@@ -402,7 +418,7 @@ public final class Formularios {
 		StringBuilder s = new StringBuilder();
 		for (DialogBody c : cuerpo) {
 			String parte = switch (c) {
-				case PlainMessage m -> texto(j, m.contents());
+				case PlainMessage m -> tabla(m.contents(), texto(j, m.contents()));
 				case ItemBody i -> i.description().map(d -> texto(j, d.contents())).orElse("");
 				default -> "";
 			};
@@ -431,6 +447,13 @@ public final class Formularios {
 			));
 		}
 		lista(j, titulo, s + "\n", l, () -> true, otraVez);
+	}
+
+	/** En las tablas de dos columnas, el valor va detrás de dos puntos: «Tres diamantes: 1000». */
+	private static String tabla(Component c, String t) {
+		String marca = c.getStyle().getInsertion();
+		Matcher m = COLUMNAS.matcher(marca != null ? marca : "");
+		return m.find() ? DOS_COLUMNAS.matcher(t).replaceAll("$1§r:$2 ") : t;
 	}
 
 	private static void rellenar(ServerPlayer j, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
@@ -469,6 +492,9 @@ public final class Formularios {
 			return propio;
 		}
 		// La marca la pone Ventanas: «cc:icono=bell;…», «cc:cara=Nombre» o «cc:imagen=discord».
+		if (direccion(b).equals(CalvosEnlaces.DISCORD)) {
+			return "ui/calvos/icono_discord";
+		}
 		String marca = b.button().label().getStyle().getInsertion();
 		Matcher m = ICONO.matcher(marca != null ? marca : "");
 		String deJava = !m.find() ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
@@ -479,8 +505,13 @@ public final class Formularios {
 		if (b.action().orElse(null) instanceof CustomAll a) {
 			return POR_AVISO.get(a.id().getPath());
 		}
-		if (!b.button().label().getString().equals("Volver") && b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.RunCommand c) {
-			String orden = c.command().startsWith("/") ? c.command().substring(1) : c.command();
+		String escrita = switch (b.action().orElse(null)) {
+			case StaticAction a when a.value() instanceof ClickEvent.RunCommand c -> c.command();
+			case CommandTemplate t -> t.template().instantiate(Map.of());
+			case null, default -> null;
+		};
+		if (escrita != null && !b.button().label().getString().equals("Volver")) {
+			String orden = escrita.startsWith("/") ? escrita.substring(1) : escrita;
 			return POR_ORDEN.entrySet().stream().filter(o -> orden.equals(o.getKey()) || orden.startsWith(o.getKey() + " ")).map(Map.Entry::getValue).findFirst().orElse(null);
 		}
 		return null;

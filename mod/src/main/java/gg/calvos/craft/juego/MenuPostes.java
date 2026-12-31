@@ -10,7 +10,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** A qué parte de la ciudad ir desde uno de los postes. El dibujo sale de herramientas/generar_menu_postes.py. */
@@ -39,7 +39,7 @@ final class MenuPostes extends Compras {
 
 	private void viajar(Poste a) {
 		if (a == this.aqui) {
-			this.contestar("Ya estás aquí. Elige otro sitio.");
+			this.contestar("Ya estás aquí. Elige otro destino.");
 		} else {
 			this.irse(j -> Viajes.salir(j, () -> Postes.llevar(j, a)));
 		}
@@ -59,10 +59,7 @@ final class MenuPostes extends Compras {
 			return Texto.de("&0&lViajar por la ciudad");
 		}
 		MutableComponent t = MenuMisiones.cabecera(this.jugador, "poste", "Viajar", frase).append(LAMINA.pieza(LAMINA.datos.get("destinos").getAsString())).append(LAMINA.pieza(arte("aqui", this.aqui)));
-		if (this.aqui != PLAZA) {
-			t.append(LAMINA.pieza(arte("marcos", this.aqui)));
-		}
-		return t.append(LAMINA.pieza(LAMINA.datos.get("cerrar").getAsString())).append(this.dibujar(this.orden()));
+		return t.append(LAMINA.pieza(arte("marcos", this.aqui))).append(LAMINA.pieza(LAMINA.datos.get("cerrar").getAsString()));
 	}
 
 	private static Inmobiliaria.Zona zona(Poste m) {
@@ -73,18 +70,30 @@ final class MenuPostes extends Compras {
 	protected void rellenar() {
 		for (Poste m : Postes.TODOS) {
 			boolean este = m == this.aqui;
-			if (m == PLAZA || este && this.tactil) {
+			if (this.tactil && (este || m == PLAZA)) {
 				continue;
 			}
 			JsonArray c = LAMINA.datos.getAsJsonObject("celdas").getAsJsonArray(m.id());
 			int columna = c.get(0).getAsInt(), linea = c.get(1).getAsInt();
-			Item icono = zona(m).icono;
-			String nombre = zona(m).nombre;
+			ItemStack icono;
+			if (m == PLAZA) {
+				icono = icono(Items.COMPASS, "&e" + m.nombre(), este ? "&7Estás aquí" : "&7Haz clic para ir");
+			} else {
+				Inmobiliaria.Zona zona = zona(m);
+				icono = icono(zona.icono, (this.tactil ? "&f" : zona.color) + m.nombre(), este ? "&7Estás aquí" : zona.nombre.equals(m.nombre()) ? "&7Haz clic para ir" : "&7" + zona.nombre);
+				if (this.tactil) {
+					Formularios.dibujo(icono, "cristal_" + zona.clave);
+				}
+			}
 			this.boton(
-				12 + 9 * linea + 3 * columna, 3, 1, icono(icono, zona(m).color + m.nombre(), este ? "&7Estás aquí" : nombre.equals(m.nombre()) ? "&7Haz clic para ir" : "&7" + nombre),
+				12 + 9 * linea + 3 * columna, 3, 1, icono,
 				q -> this.viajar(m), 62 + 55.5 * columna, 34.5 + 18 * linea, 53.5, 16
 			);
 		}
-		this.abajo("Cerrar", q -> this.cerrar(), this::orden);
+		if (this.tactil) {
+			this.abajo("Cerrar", q -> this.cerrar(), this::orden); // En la lista de Bedrock, volver a la plaza va lo primero.
+		} else {
+			this.boton(45, 3, 1, icono(Items.ARROW, "&fCerrar"), q -> this.cerrar(), 5, 106.5, 53, 16);
+		}
 	}
 }

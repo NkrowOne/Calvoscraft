@@ -78,7 +78,7 @@ public final class MenuMusica {
 
 	private static String indicacion(ServerPlayer j) {
 		if (sirve(enMano(j))) {
-			return "&aElige la canción que quieres grabar en lo que llevas en la mano.";
+			return "&aElige la canción que quieres grabar en el objeto de tu mano.";
 		}
 		return Obra.activa(j) ? "&fElige una canción y recibirás un disco con ella. Colócalo en un tocadiscos." : "&fPara grabar una canción, sujeta un disco de música, un cuerno de cabra o una cabeza.";
 	}
@@ -86,7 +86,7 @@ public final class MenuMusica {
 	private static String quienOye(ServerPlayer j) {
 		return Bedrock.es(j) ? "Las canciones nuevas se oyen en Bedrock a partir de la siguiente vez que entres."
 			: Modpack.de(j) == Modpack.Estado.NO ? "Para oírlas necesitas el CalvosCraft Launcher. En Bedrock se oyen sin instalar nada."
-			: "Las oye quien esté a menos de 40 bloques, también en Bedrock.";
+			: "La oye quien esté a menos de 40 bloques, también en Bedrock.";
 	}
 
 	private static ActionButton cancion(AudioFileMetadata m, int n, int ancho) {
@@ -105,7 +105,7 @@ public final class MenuMusica {
 		}
 		botones.add(boton("note_block", "&aSubir una canción", "&7Un archivo MP3 o WAV", MEDIO, orden("/musica subir")));
 		if (AudioPlayerApi.instance().getAudioData(enMano(j)).isPresent()) {
-			botones.add(boton("barrier", "&cBorrar la grabación", "&7De lo que llevas en la mano", MEDIO, orden("/musica borrar")));
+			botones.add(boton("barrier", "&cBorrar la grabación", "&7Del objeto que llevas en la mano", MEDIO, orden("/musica borrar")));
 		}
 		Ventanas.abrir(
 			j, "&e&lMúsica", true, DialogAction.CLOSE, List.of(texto(indicacion(j) + "\n&7" + quienOye(j))), List.of(), botones, boton("Cerrar", null, 100, null), 2
@@ -160,8 +160,8 @@ public final class MenuMusica {
 		String que = Musica.nombre(m);
 		if (!seguro) {
 			Ventanas.abrir(
-				j, "&e&l¿Eliminar «" + que + "»?", true, DialogAction.CLOSE, List.of(texto("&fLos discos que la llevan se quedarán sin sonido. &cNo se puede deshacer.")), List.of(),
-				List.of(boton("Conservarla", null, MEDIO, orden("/musica mias")), boton("&cEliminar", null, MEDIO, orden("/musica eliminar " + cual + " confirmar"))), null, 2
+				j, "&l¿Seguro que quieres eliminarla?", true, DialogAction.CLOSE, List.of(texto("&fVas a eliminar &e«" + que + "»&f. Sus discos quedarán sin sonido. &cNo se puede deshacer.")), List.of(),
+				List.of(boton("No, conservarla", null, MEDIO, orden("/musica mias")), boton("&cSí, eliminarla", null, MEDIO, orden("/musica eliminar " + cual + " confirmar"))), null, 2
 			);
 			return;
 		}
@@ -205,10 +205,14 @@ public final class MenuMusica {
 		)));
 	}
 
-	static void borrar(ServerPlayer j) {
+	static void borrar(ServerPlayer j, boolean seguro) {
 		ItemStack i = enMano(j);
 		if (AudioPlayerApi.instance().getAudioData(i).isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&fLo que llevas en la mano no tiene ninguna canción grabada."));
+			j.sendSystemMessage(Texto.aviso("&fEl objeto de tu mano no tiene ninguna canción grabada."));
+			return;
+		}
+		if (!seguro) {
+			Administracion.confirmar(j, "¿Seguro que quieres borrar la grabación?", "&fEl objeto de tu mano dejará de sonar. Podrás grabar otra canción.", "No, conservarla", "&cSí, borrarla", "/musica borrar confirmar", "/musica");
 			return;
 		}
 		AudioData.clear(j.level().getServer(), i);
@@ -247,7 +251,7 @@ public final class MenuMusica {
 			)),
 			List.of(),
 			List.of(
-				boton("spyglass", "&bAbrir la página", "&7Se abre en tu navegador", MEDIO, new StaticAction(new ClickEvent.OpenUrl(URI.create(web)))),
+				boton("spyglass", "&bAbrir la página", "&7Abre tu navegador", MEDIO, new StaticAction(new ClickEvent.OpenUrl(URI.create(web)))),
 				Ventanas.principal(boton("note_block", "&a&lYa la he subido", "&7La canción se añade a las tuyas", MEDIO, orden("/musica subida")))
 			),
 			boton("Volver", null, 100, orden("/musica")), 2

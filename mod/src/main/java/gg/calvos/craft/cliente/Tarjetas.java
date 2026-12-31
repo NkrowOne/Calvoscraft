@@ -23,7 +23,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
 
 /**
- * La invitación a un juego llega a todos, así que sale pequeña y calla: la primera pulsación la amplía y la segunda acepta.
+ * La invitación a un juego y los avisos del concurso llegan a todos, así que salen pequeños y callan: la primera pulsación la amplía y la segunda acepta.
  * Lo que se puede aceptar o rechazar (juego/Peticiones), en la esquina superior derecha y sin quitar el ratón. Las teclas contestan a la primera; las demás esperan debajo, resumidas.
  */
 final class Tarjetas {
@@ -34,7 +34,11 @@ final class Tarjetas {
 	private static final int DEBAJO = 2;
 	/** La pequeña, y lo que tarda en ampliarse. */
 	private static final int CHICA = 38, CHICA_ANCHO = 240, CRECE = 170;
-	private static final String DISCRETA = "juegos";
+	/** Las que salen pequeñas. La del concurso solo informa: su primera frase se lee sin ampliarla y no lleva cuenta atrás. */
+	private static final String JUEGOS = "juegos", CONCURSO = "concurso";
+	/** La de quien ya se ha apuntado a un juego: se queda hasta que empieza. */
+	private static final String APUNTADO = "apuntado";
+	private static final int VERDE = 0xFF7CEBA0;
 	private static final int ENTRA = 220, SALE = 260;
 	/** Lo que tarda en poder contestarse la que pasa a ser la primera: la tecla podía ser para la anterior. */
 	private static final int PAUSA = 400;
@@ -53,7 +57,11 @@ final class Tarjetas {
 		float y = Float.NaN;
 
 		boolean discreta() {
-			return this.que.id().equals(DISCRETA);
+			return this.que.id().equals(JUEGOS) || this.que.id().equals(APUNTADO) || this.informa();
+		}
+
+		boolean informa() {
+			return this.que.id().equals(CONCURSO);
 		}
 
 		boolean chica() {
@@ -94,8 +102,9 @@ final class Tarjetas {
 		if (t == null) {
 			t = new Tarjeta();
 			t.llega = ahora;
-			if (que.id().equals(DISCRETA)) {
-				if (ultima != null && ahora - ultima.seVa < 3000 && !ultima.que.aceptar().equals(que.aceptar())) {
+			t.que = que;
+			if (t.discreta()) {
+				if (que.id().equals(JUEGOS) && ultima != null && ahora - ultima.seVa < 3000 && !ultima.que.aceptar().equals(que.aceptar())) {
 					t.abre = ahora - CRECE;
 				}
 				TODAS.add(t);
@@ -232,7 +241,7 @@ final class Tarjetas {
 		p.caja(x, y, ANCHO, alto, 12, PANEL, PANEL2, false);
 		p.caja(x, y, ANCHO, CABECERA, 12, AZUL, AZUL2, true);
 		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, AZUL, AZUL2, true);
-		String s = segundos(t, ahora);
+		String s = t.informa() ? "" : segundos(t, ahora);
 		int ws = p.mide("gruesa_13", s);
 		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.apartado(), ANCHO - 40 - ws), x + 14, y + 17.5F, CLARO);
 		p.texto("gruesa_13", s, x + ANCHO - 14 - ws, y + 18.5F, BLANCO);
@@ -256,7 +265,7 @@ final class Tarjetas {
 	/** La que se anuncia a todos: el dibujo del juego, su nombre y la tecla para saber más. Al ampliarse, crece hasta la forma de las demás. */
 	private static float chica(Pintor p, Tarjeta t, float derecha, float y, long ahora, boolean primera) {
 		float k = t.abre == 0 || !primera ? 0 : suave((ahora - t.abre) / (float) CRECE);
-		float w = CHICA_ANCHO + (ANCHO - CHICA_ANCHO) * k, h = CHICA + (alto(p, t) - CHICA) * k, x = derecha - w, alfa = p.alfa;
+		float ancho = t.informa() ? ANCHO : CHICA_ANCHO, w = ancho + (ANCHO - ancho) * k, h = CHICA + (alto(p, t) - CHICA) * k, x = derecha - w, alfa = p.alfa;
 		p.caja(x - 1, y + 2, w + 2, h + 1, 12, 0x44000000);
 		p.caja(x, y, w, h, 12, PANEL, PANEL2, false);
 		p.alfa = alfa * (1 - k);
@@ -273,7 +282,21 @@ final class Tarjetas {
 		}
 		float cabe = fin - x - 43;
 		p.texto("gruesa_13", p.recortar("gruesa_13", t.que.titulo(), cabe), x + 43, y + 17, BLANCO);
-		p.texto("fina_10", p.recortar("fina_10", "Empieza en " + segundos(t, ahora), cabe), x + 43, y + 29, SUAVE);
+		if (t.informa()) {
+			p.texto("fina_10", p.recortar("fina_10", t.que.detalle().split("\\. ")[0].replaceFirst("\\.$", ""), cabe), x + 43, y + 29, SUAVE);
+		} else {
+			// Tras el punto de la cabecera va cuántos se han apuntado.
+			int corte = t.que.apartado().indexOf(" · ");
+			String van = corte < 0 ? "" : t.que.apartado().substring(corte), antes = t.que.id().equals(APUNTADO) ? "Apuntado" : "";
+			float tx = x + 43;
+			if (!antes.isEmpty()) {
+				p.texto("gruesa_10", antes, tx, y + 29, VERDE);
+				tx += p.mide("gruesa_10", antes);
+			}
+			boolean solo = van.endsWith(" 1 apuntado");
+			String resto = antes.isEmpty() ? "Empieza en " + segundos(t, ahora) + van : solo ? " · Empieza en " + segundos(t, ahora) : " · " + segundos(t, ahora) + van;
+			p.texto("fina_10", p.recortar("fina_10", resto, cabe - (tx - x - 43)), tx, y + 29, SUAVE);
+		}
 		p.alfa = alfa;
 		return h;
 	}

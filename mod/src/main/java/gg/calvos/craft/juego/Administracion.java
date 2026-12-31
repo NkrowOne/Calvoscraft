@@ -5,6 +5,7 @@ import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.campo;
 import static gg.calvos.craft.juego.Ventanas.cifras;
 import static gg.calvos.craft.juego.Ventanas.deJugador;
+import static gg.calvos.craft.juego.Ventanas.grupo;
 import static gg.calvos.craft.juego.Ventanas.principal;
 import static gg.calvos.craft.juego.Ventanas.texto;
 import static net.minecraft.commands.Commands.argument;
@@ -113,7 +114,7 @@ final class Administracion {
 		new String[] {"Deshacer destrozos", """
 			&f1. Ve al lugar del destrozo y abre &eDestrozos&f.
 			&f2. Pulsa &eInspeccionar bloques &fy haz clic en uno: verás quién lo cambió.
-			&f3. Escribe el nombre del jugador y pulsa &eVista previa&f. Solo tú ves el resultado.
+			&f3. Escribe el nombre del jugador y elige cómo quedaría: &eSin su última hora &fo &eSin su último día&f. Solo tú ves el resultado.
 			&f4. Si es correcto, pulsa &aAplicar&f. Si no, &cDescartar&f.
 
 			&7Actúa a 20 bloques a tu alrededor. El historial guarda 60 días.""", "tnt"},
@@ -299,13 +300,13 @@ final class Administracion {
 			return 0;
 		}
 		if (fuente.getPlayer() == null) {
-			fuente.sendFailure(Texto.de("&cSe eliminará todo lo construido en la parcela " + p.id() + ", de " + Parcelas.nombre(t.dueno) + ". Para continuar: parcela admin liberar " + p.id() + " confirmar"));
+			fuente.sendFailure(Texto.de("&cSe eliminarán todas las construcciones de la parcela " + p.id() + ", de " + Parcelas.nombre(t.dueno) + ". Para continuar: parcela admin liberar " + p.id() + " confirmar"));
 			return 0;
 		}
 		confirmar(
 			fuente.getPlayer(), "¿Liberar la parcela " + p.id() + "?",
-			"&fEs de &6" + Parcelas.nombre(t.dueno) + "&f. Se eliminará &ctodo lo construido&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.",
-			"No, conservarla", "&cSí, eliminarlo todo", "/parcela admin liberar " + p.id() + " confirmar", "/admin parcela " + p.id()
+			"&fEs de &6" + Parcelas.nombre(t.dueno) + "&f. Se eliminarán &clas construcciones&f, incluidos los cofres.\nNo se puede deshacer y las monedas no se devuelven.",
+			"No, conservarla", "&cSí, eliminar el contenido", "/parcela admin liberar " + p.id() + " confirmar", "/admin parcela " + p.id()
 		);
 		return 1;
 	}
@@ -348,7 +349,7 @@ final class Administracion {
 				))
 				.then(literal("sanciones").then(
 					jugador((j, id) -> sanciones(j, id))
-						.then(sancion("expulsar", "kick %s %s")).then(sancion("dia", "tempban %s 1d %s"))
+						.then(sancion("expulsar", "Expulsar", "Podrá volver a entrar.", "kick %s %s")).then(sancion("dia", "Bloquear un día", "No podrá entrar durante un día.", "tempban %s 1d %s"))
 						.then(literal("siempre").then(resto("motivo").executes(c -> Comandos.con(c, (j, x) -> bloquear(j, StringArgumentType.getString(x, "jugador"), motivo(x))))))
 				))
 				.then(literal("parcelas").executes(c -> Comandos.con(c, (j, x) -> parcelas(j, null)))
@@ -459,8 +460,11 @@ final class Administracion {
 		})));
 	}
 
-	private static LiteralArgumentBuilder<CommandSourceStack> sancion(String nombre, String molde) {
-		return literal(nombre).then(resto("motivo").executes(c -> Comandos.con(c, (j, x) -> ejecutar(j, molde.formatted(StringArgumentType.getString(x, "jugador"), motivo(x))))));
+	private static LiteralArgumentBuilder<CommandSourceStack> sancion(String nombre, String que, String efecto, String molde) {
+		return literal(nombre).then(resto("motivo").executes(c -> Comandos.con(c, (j, x) -> {
+			String n = StringArgumentType.getString(x, "jugador");
+			confirmar(j, "¿Seguro?", "&f" + que + " a &e" + n + "&f. " + efecto + "\nMotivo: &e" + motivo(x), "No, cancelar", "&cSí, " + que.toLowerCase(), "/" + molde.formatted(n, motivo(x)), "/admin sanciones " + n);
+		})));
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> historial(String nombre, String molde) {
@@ -474,7 +478,7 @@ final class Administracion {
 			if (!nombre.equals("buscar")) {
 				j.sendSystemMessage(
 					Texto.aviso("&fCuando veas el resultado, elige: ").append(enChat("&a[Aplicar]", "/ledger preview apply", "&7Deshace los cambios de verdad")).append(" ")
-						.append(enChat("&c[Descartar]", "/ledger preview cancel", "&7Lo deja todo como estaba"))
+						.append(enChat("&c[Descartar]", "/ledger preview cancel", "&7Cancela la vista previa"))
 				);
 			}
 		})));
@@ -499,10 +503,12 @@ final class Administracion {
 
 	/** El «sí» sale en rojo si empieza por «&c»: solo cuando borra, retira o sanciona. */
 	static void confirmar(ServerPlayer j, String titulo, String cuerpo, String no, String si, String orden, String volver) {
-		ActionButton hacer = boton(si, null, 150, orden(orden));
+		// Los botones de administración solo atienden a quien administra: los demás ejecutan la orden ellos mismos.
+		boolean administra = puede(j);
+		ActionButton hacer = boton(si, null, 150, administra ? orden(orden) : Ventanas.orden(orden));
 		abrir(
 			j, "&l" + titulo, true, DialogAction.CLOSE, List.of(texto(cuerpo)), List.of(),
-			List.of(boton(no, null, 150, orden(volver)), si.startsWith("&c") ? hacer : principal(hacer)), null, 2
+			List.of(boton(no, null, 150, administra ? orden(volver) : Ventanas.orden(volver)), si.startsWith("&c") ? hacer : principal(hacer)), null, 2
 		);
 	}
 
@@ -521,6 +527,11 @@ final class Administracion {
 		}
 		l.addAll(List.of(resto));
 		return l;
+	}
+
+	@SafeVarargs
+	private static List<ActionButton> varios(List<ActionButton>... l) {
+		return Arrays.stream(l).flatMap(List::stream).toList();
 	}
 
 	private static Cifra libres(Plano.Tamano t) {
@@ -579,27 +590,30 @@ final class Administracion {
 		String n = Parcelas.nombre(id);
 		boolean esta = conectado(id) != null, yo = id.equals(j.getUUID());
 		List<Plano.Parcela> suyas = Parcelas.de(id);
-		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("calvoscraft:premio_monedas", "Monedas", "&7Dar, quitar o fijar", ANCHO, orden("/admin monedas " + n)));
-		suyas.stream().limit(4).forEach(p -> botones.add(boton("grass_block", "Parcela " + p.id(), "&7" + mayuscula(p.tamano().nombre) + ", de " + p.lado() + "×" + p.lado(), ANCHO, orden("/admin parcela " + p.id()))));
+		List<ActionButton> lugar = new ArrayList<>(), objetos = new ArrayList<>(), cuenta = new ArrayList<>(), botones = new ArrayList<>();
+		cuenta.add(boton("calvoscraft:premio_monedas", "Monedas", "&7Dar, quitar o fijar", ANCHO, orden("/admin monedas " + n)));
 		if (esta) {
 			if (!yo) {
-				botones.add(boton("ender_pearl", "Ir a donde está", null, ANCHO, orden("/tp " + n)));
-				botones.add(boton("lead", "Traer aquí", "&7Aparece a tu lado", ANCHO, orden("/tphere " + n)));
-				botones.add(boton("bell", "Enviar a la plaza", "&7Por si se ha quedado atascado", ANCHO, orden("/admin plaza " + n)));
-				botones.add(boton("chest", "Ver inventario", "&7Puedes cambiarlo", ANCHO, orden("/invsee " + n)));
+				lugar.add(boton("ender_pearl", "Ir a su lado", "&7Donde está ahora", ANCHO, orden("/tp " + n)));
+				lugar.add(boton("lead", "Traer aquí", "&7Aparece a tu lado", ANCHO, orden("/tphere " + n)));
+				lugar.add(boton("bell", "Enviar a la plaza", "&7Si no puede moverse", ANCHO, orden("/admin plaza " + n)));
+				objetos.add(boton("chest", "Inventario", "&7Puedes cambiarlo", ANCHO, orden("/invsee " + n)));
 			}
-			botones.add(boton("ender_chest", "Cofre de ender", "&7Puedes cambiarlo", ANCHO, orden("/enderchest " + n)));
-			botones.add(boton("golden_apple", "Curar", "&7Recupera toda la vida", ANCHO, orden("/heal " + n)));
+			objetos.add(boton("ender_chest", "Cofre de ender", "&7Puedes cambiarlo", ANCHO, orden("/enderchest " + n)));
+			objetos.add(boton("golden_apple", "Curar", "&7Recupera toda la vida", ANCHO, orden("/heal " + n)));
 		} else {
-			botones.add(boton("recovery_compass", "Ir a su último lugar", "&7Donde se desconectó", ANCHO, orden("/tpoffline " + n)));
+			lugar.add(boton("recovery_compass", "Último lugar", "&7Ir a donde se desconectó", ANCHO, orden("/tpoffline " + n)));
 		}
 		if (puedeClave(j, id)) {
-			botones.add(boton("tripwire_hook", "Contraseña nueva", "&7Si la ha olvidado", ANCHO, orden("/admin clave " + n)));
+			cuenta.add(boton("tripwire_hook", "Contraseña nueva", "&7Si la ha olvidado", ANCHO, orden("/admin clave " + n)));
 		}
 		if (!yo && !Administradores.esPrincipal(id)) {
-			botones.add(boton("barrier", "&cSanciones", "&7Silenciar, expulsar o bloquear", ANCHO, orden("/admin sanciones " + n)));
+			cuenta.add(boton("barrier", "&cSanciones", "&7Silenciar, expulsar o bloquear", ANCHO, orden("/admin sanciones " + n)));
 		}
+		botones.addAll(grupo("Dónde está", lugar));
+		botones.addAll(grupo("Objetos y vida", objetos));
+		botones.addAll(grupo("Cuenta", cuenta));
+		botones.addAll(grupo("Parcelas", suyas.stream().limit(4).map(p -> boton("grass_block", "Parcela " + p.id(), "&7" + mayuscula(p.tamano().nombre) + ", de " + p.lado() + "×" + p.lado(), ANCHO, orden("/admin parcela " + p.id()))).toList()));
 		ventana(
 			j, n, cuerpo(aviso, cifras(
 				new Cifra("Estado", esta ? "Conectado" : "Sin conexión"), new Cifra("Monedas", Texto.numero(Parcelas.cuenta(id).monedas)), new Cifra("Parcelas", suyas.isEmpty() ? "Ninguna" : "" + suyas.size())
@@ -639,7 +653,7 @@ final class Administracion {
 
 	private static void bloquear(ServerPlayer j, String n, String motivo) {
 		confirmar(
-			j, "¿Bloquear a " + n + "?", "&fNo podrá entrar hasta que retires el bloqueo.\nMotivo: &e" + motivo, "No, cancelar", "&cSí, bloquear", "/ban " + n + " " + motivo, "/admin sanciones " + n
+			j, "¿Seguro que quieres bloquear a " + n + "?", "&fNo podrá entrar hasta que retires el bloqueo.\nMotivo: &e" + motivo, "No, cancelar", "&cSí, bloquear", "/ban " + n + " " + motivo, "/admin sanciones " + n
 		);
 	}
 
@@ -716,7 +730,7 @@ final class Administracion {
 		}
 		botones.add(boton("ender_pearl", "Ir a la parcela", "&7Solo desde la ciudad", ANCHO, orden("/parcela ver " + p.id())));
 		if (t != null) {
-			botones.add(boton("tnt", "&cLiberar", "&7Elimina todo lo construido", ANCHO, orden("/parcela admin liberar " + p.id())));
+			botones.add(boton("tnt", "&cLiberar", "&7Elimina todas las construcciones", ANCHO, orden("/parcela admin liberar " + p.id())));
 		}
 		ventana(j, "Parcela " + p.id(), cuerpo, campos, botones, "/admin parcelas", 2);
 	}
@@ -736,61 +750,70 @@ final class Administracion {
 	private static void destrozos(ServerPlayer j, String aviso) {
 		ventana(
 			j, "Destrozos", con(aviso, "&fActúa a 20 bloques a tu alrededor. Ve antes al lugar del destrozo."), List.of(campo("nombre", "Nombre del jugador")),
-			List.of(
-				principal(boton("written_book", "Ver sus cambios", "&7Las últimas 24 horas, en el chat", ANCHO, orden("admin destrozos buscar =$(nombre)"))),
-				boton("spyglass", "Inspeccionar bloques", "&7Haz clic en uno: verás quién lo cambió", ANCHO, orden("/ledger inspect on")),
-				boton("clock", "Vista previa: 1 hora", "&7Cómo quedaría sin sus cambios", ANCHO, orden("admin destrozos hora =$(nombre)")),
-				boton("clock", "Vista previa: 24 horas", "&7Cómo quedaría sin sus cambios", ANCHO, orden("admin destrozos dia =$(nombre)")),
-				boton("lime_dye", "Aplicar la vista previa", "&7Deshace los cambios de verdad", ANCHO, orden("/ledger preview apply")),
-				boton("gray_dye", "Descartar la vista previa", "&7Lo deja todo como estaba", ANCHO, orden("/ledger preview cancel")),
-				boton("structure_void", "Dejar de inspeccionar", "&7Los clics vuelven a ser normales", ANCHO, orden("/ledger inspect off"))
+			varios(
+				List.of(principal(boton("written_book", "Ver sus cambios", "&7Las últimas 24 horas, en el chat", ANCHO, orden("admin destrozos buscar =$(nombre)")))),
+				Ventanas.grupo("Quién ha sido", List.of(
+					boton("spyglass", "Inspeccionar bloques", "&7Haz clic en uno: verás quién lo cambió", ANCHO, orden("/ledger inspect on")),
+					boton("structure_void", "Dejar de inspeccionar", "&7Los clics vuelven a ser normales", ANCHO, orden("/ledger inspect off"))
+				)),
+				Ventanas.grupo("Cómo quedaría", List.of(
+					boton("clock", "Sin su última hora", "&7Vista previa, sin sus cambios de la última hora", ANCHO, orden("admin destrozos hora =$(nombre)")),
+					boton("clock", "Sin su último día", "&7Vista previa, sin sus cambios de las últimas 24 horas", ANCHO, orden("admin destrozos dia =$(nombre)"))
+				)),
+				Ventanas.grupo("Después de verlo", List.of(
+					boton("lime_dye", "Aplicar", "&7Deshace los cambios de verdad", ANCHO, orden("/ledger preview apply")),
+					boton("gray_dye", "Descartar", "&7Cancela la vista previa", ANCHO, orden("/ledger preview cancel"))
+				))
 			), "/admin", 2
 		);
 	}
 
 	private static void servidor(ServerPlayer j, String aviso) {
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(principal(boton("bell", "Anunciar", "&7Lo ven todos los jugadores", ANCHO, orden("admin anunciar =$(mensaje)"))));
-		botones.add(boton("comparator", "Estado", "&7Rendimiento, memoria y copias", ANCHO, orden("/admin estado")));
-		botones.add(boton("clock", "Hora y tiempo", "&7Día, noche, lluvia o despejado", ANCHO, orden("/admin tiempo")));
+		botones.add(principal(boton("bell", "Anunciar", "&7Visible para todos los jugadores", ANCHO, orden("admin anunciar =$(mensaje)"))));
+		List<ActionButton> mirar = new ArrayList<>(List.of(boton("comparator", "Estado", "&7Rendimiento, memoria y copias", ANCHO, orden("/admin estado"))));
 		if (MUSICA) {
-			botones.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
+			mirar.add(boton("music_disc_cat", "Canciones", "&7Las que suben los jugadores", ANCHO, orden("/admin musica")));
 		}
-		botones.add(
-			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
-				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar"))
-		);
 		if (Administradores.principal(j)) {
-			botones.add(boton("chest", "Guardar el mundo", "&7No es una copia de seguridad", ANCHO, orden("/save-all flush")));
+			mirar.add(boton("chest", "Guardar el mundo", "&7No es una copia de seguridad", ANCHO, orden("/save-all flush")));
 		}
-		botones.add(
+		botones.addAll(Ventanas.grupo("Mantenimiento", mirar));
+		botones.addAll(Ventanas.grupo("Para todos", List.of(
+			boton("clock", "Hora y tiempo", "&7Día, noche, lluvia o despejado", ANCHO, orden("/admin tiempo")),
+			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
+				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar")),
 			Administradores.cerrado() ? boton("oak_door", "Abrir el servidor", "&7Todos pueden volver a entrar", ANCHO, orden("/admin entrada abrir"))
 				: boton("iron_door", "&cCerrar el servidor", "&7Solo entran administradores", ANCHO, orden("/admin entrada cerrar"))
-		);
-		ventana(j, "Servidor", con(aviso, "&fEstas opciones afectan a todos los jugadores."), List.of(campo("mensaje", "Mensaje para todos", 200)), botones, "/admin", 2);
+		)));
+		ventana(j, "Servidor", aviso == null ? List.of() : cuerpo(aviso), List.of(campo("mensaje", "Mensaje para todos", 200)), botones, "/admin", 2);
 	}
 
 	private static void modo(ServerPlayer j) {
 		boolean obra = Obra.activa(j), creativo = j.isCreative() && !obra, construye = Construir.activo(j);
 		List<ActionButton> botones = new ArrayList<>();
-		botones.add(construye ? boton("shield", "Dejar de construir", "&7Vuelve a proteger la ciudad", ANCHO, orden("/construir"))
-			: boton("bricks", "Construir libremente", "&7En cualquier lugar, también en la ciudad", ANCHO, orden("/construir")));
+		List<ActionButton> modos = new ArrayList<>();
 		// Los dos modos en los que no está; el creativo de parcela no cuenta, porque acaba al salir de ella.
 		if (!creativo) {
-			botones.add(boton("grass_block", "Modo creativo", "&7En todo el servidor", ANCHO, orden("/gamemode creative")));
+			modos.add(boton("grass_block", "Creativo", "&7En todo el servidor", ANCHO, orden("/gamemode creative")));
 		}
 		if (!j.isSpectator()) {
-			botones.add(boton("ender_eye", "Modo espectador", "&7Vuela y atraviesa paredes", ANCHO, orden("/gamemode spectator")));
+			modos.add(boton("ender_eye", "Espectador", "&7Vuela y atraviesa paredes", ANCHO, orden("/gamemode spectator")));
 		}
 		if (creativo || j.isSpectator()) {
-			botones.add(boton("iron_sword", "Modo supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
+			modos.add(boton("iron_sword", "Supervivencia", "&7El modo normal", ANCHO, orden("/gamemode survival")));
 		}
-		botones.add(boton("glass", "Hacerme invisible", "&7Los demás no te ven hasta que salgas", ANCHO, orden("/vanish on")));
-		botones.add(deJugador(j.getGameProfile().name(), "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off")));
+		botones.add(construye ? boton("shield", "Dejar de construir", "&7Vuelve a proteger la ciudad", ANCHO, orden("/construir"))
+			: boton("bricks", "Construir libremente", "&7En cualquier lugar, también en la ciudad", ANCHO, orden("/construir")));
+		botones.addAll(Ventanas.grupo("Cambiar de modo", modos));
+		botones.addAll(Ventanas.grupo("Visibilidad", List.of(
+			boton("glass", "Hacerme invisible", "&7Los demás no te ven hasta que salgas", ANCHO, orden("/vanish on")),
+			boton("player_head", "Hacerme visible", "&7Los demás vuelven a verte", ANCHO, orden("/vanish off"))
+		)));
 		ventana(
 			j, "Mi modo", cuerpo(null, cifras(
 				new Cifra("Modo de juego", j.isSpectator() ? "Espectador" : creativo ? "Creativo" : obra ? "Creativo de parcela" : "Supervivencia"), new Cifra("Construir libremente", construye ? "Activado" : "Desactivado")
-			), texto("&fEstas opciones solo te afectan a ti y se aplican al momento.")), List.of(), botones, "/admin", 2
+			)), List.of(), botones, "/admin", 2
 		);
 	}
 
@@ -826,7 +849,7 @@ final class Administracion {
 
 	private static void tiempo(ServerPlayer j) {
 		ventana(
-			j, "Hora y tiempo", "&fEl cambio se aplica a todo el mundo y después el tiempo sigue su curso.", List.of(),
+			j, "Hora y tiempo", "&fEl cambio afecta a todos los jugadores. Después, el tiempo avanza con normalidad.", List.of(),
 			List.of(
 				boton("sunflower", "Hacer de día", null, ANCHO, orden("/time set day")), boton("red_bed", "Hacer de noche", null, ANCHO, orden("/time set night")),
 				boton("feather", "Despejar el cielo", null, ANCHO, orden("/weather clear")), boton("water_bucket", "Hacer que llueva", null, ANCHO, orden("/weather rain")),
@@ -838,7 +861,7 @@ final class Administracion {
 	private static void entrada(ServerPlayer j, boolean cerrar, boolean seguro) {
 		if (cerrar && !seguro) {
 			confirmar(
-				j, "¿Cerrar el servidor?", "&fSolo podrán entrar los administradores. Quienes ya están dentro no se desconectan.\n&7Se abre de nuevo desde aquí o al reiniciar el servidor.",
+				j, "¿Cerrar el servidor?", "&fSolo podrán entrar los administradores. Los jugadores conectados pueden continuar.\n&7Puedes volver a permitir el acceso desde aquí o al reiniciar el servidor.",
 				"No, dejarlo abierto", "&cSí, cerrarlo", "/admin entrada cerrar confirmar", "/admin servidor"
 			);
 			return;
@@ -985,7 +1008,7 @@ final class Administracion {
 		for (int i = 0; i < GUIA.size(); i++) {
 			botones.add(boton(GUIA.get(i)[2], GUIA.get(i)[0], null, ANCHO, orden("/admin guia " + (i + 1))));
 		}
-		ventana(j, "Guía de administración", "&fEl menú se abre con &e/admin &fo desde &e/ayuda&f. Solo lo ven los administradores.", List.of(), botones, "/admin", 2);
+		ventana(j, "Guía de administración", "&fAbre el menú con &e/admin &fo desde &e/ayuda&f. Solo está disponible para los administradores.", List.of(), botones, "/admin", 2);
 	}
 
 	private static void apartado(ServerPlayer j, int n) {

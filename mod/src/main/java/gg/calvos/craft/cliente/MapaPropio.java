@@ -1,0 +1,897 @@
+package gg.calvos.craft.cliente;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.AmigosPayload.Amigo;
+import gg.calvos.craft.red.LugaresPayload.Lugar;
+import gg.calvos.craft.red.TumbasPayload;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
+import net.minecraft.world.level.Level;
+import xaero.common.minimap.waypoints.Waypoint;
+import xaero.hud.minimap.controls.key.MinimapKeyMappings;
+import xaero.lib.client.gui.config.context.BuiltInEditConfigScreenContexts;
+import xaero.map.WorldMapSession;
+import xaero.map.controls.ControlsRegister;
+import xaero.map.element.HoveredMapElementHolder;
+import xaero.map.gui.GuiMap;
+import xaero.map.gui.GuiWorldMapSettings;
+import xaero.map.radar.tracker.PlayerTrackerMapElement;
+
+/**
+ * El mapa grande en nuestro servidor. El terreno lo sigue dibujando Xaero; sus catorce iconos sin nombre y su menú, que ofrecía un teletransporte
+ * que solo funciona a los administradores, se cambian por un panel con los viajes que sí existen, los sitios guardados, los amigos y un buscador
+ * que admite coordenadas. En otros servidores y en un mundo propio, Xaero queda como es.
+ */
+public final class MapaPropio {
+	private static final int ANCHO = 292, MARGEN = 14, CABECERA = 48, FILA = 42, TITULO = 30, MENU = 226, OPCION = 30;
+
+	/** Los datos que Xaero no publica. Si una versión nueva los cambia, su mapa se queda como es en vez de cerrar el juego. */
+	private static Field camaraX, camaraZ, destino, escala, zoom, fija, senalado, bloqueX, bloqueY, bloqueZ;
+	private static Method acercar;
+	private static MapaPropio actual;
+
+	private record Zona(float x, float y, float w, float h, Runnable que, String nota) {
+	}
+
+	/** @param tono de qué color va el texto */
+	private record Opcion(String texto, int tono, Runnable que) {
+	}
+
+	/** Un dibujo del mapa que se puede pulsar. */
+	private record Marca(Lugar lugar, float x, float y) {
+	}
+
+	private record Fila(String clave, String nombre, String detalle, String busca, Dibujo dibujo, Runnable centrar, String boton, boolean dorado, Runnable que, Runnable menu) {
+	}
+
+	private interface Dibujo {
+		void pintar(Pintor p, float x, float y);
+	}
+
+	private final GuiMap pantalla;
+	private final Campo buscador = new Campo("Busca un sitio o escribe X Z", "", 40);
+	private final List<Zona> zonas = new ArrayList<>();
+	private final Map<String, Float> sobre = new HashMap<>();
+	private List<Marca> marcas = List.of();
+	private float unidad = 1, ratonX, ratonY, paso, baja, quiere, tope, panelAlto;
+	private long antes = Util.getMillis();
+	private boolean mano, escribiendo;
+	private String nota;
+	private float notaY;
+	/** Dónde se pulsó el mapa, para distinguir un clic de un arrastre. */
+	private double[] pulsado;
+
+	private String menuTitulo, menuDetalle;
+	private List<Opcion> menu = List.of();
+	private float menuX, menuY;
+
+	/** Hasta cuándo se espera lo que contesta el servidor a una orden sobre las casas: el chat no se ve con el mapa abierto. */
+	private long espera, avisoHasta;
+	private String aviso;
+
+	private MapaPropio(GuiMap pantalla) {
+		this.pantalla = pantalla;
+	}
+
+	static void registrar() {
+		try {
+			camaraX = campo("cameraX");
+			camaraZ = campo("cameraZ");
+			destino = campo("cameraDestination");
+			escala = campo("scale");
+			zoom = campo("destScale");
+			fija = campo("attachedCamera");
+			senalado = campo("viewed");
+			bloqueX = campo("mouseBlockPosX");
+			bloqueY = campo("mouseBlockPosY");
+			bloqueZ = campo("mouseBlockPosZ");
+			acercar = GuiMap.class.getDeclaredMethod("changeZoom", double.class, int.class);
+			acercar.setAccessible(true);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			CalvosCraft.LOG.warn("Esta versión del mapa de Xaero no admite nuestro panel: se queda el suyo", e);
+			acercar = null;
+			return;
+		}
+		Rumbo.registrar();
+		ClientReceiveMessageEvents.GAME.register((texto, sobreLaBarra) -> {
+			if (!sobreLaBarra && actual != null && Util.getMillis() < actual.espera) {
+				actual.responder(texto.getString());
+			}
+		});
+		ScreenEvents.AFTER_INIT.register((mc, s, ancho, alto) -> {
+			if (s instanceof GuiMap mapa && UltimaMuerte.enElServidor()) {
+				if (actual == null || actual.pantalla != mapa) {
+					actual = new MapaPropio(mapa);
+				}
+				actual.preparar();
+			}
+		});
+	}
+
+	private static Field campo(String nombre) throws NoSuchFieldException {
+		Field f = GuiMap.class.getDeclaredField(nombre);
+		f.setAccessible(true);
+		return f;
+	}
+
+	/** Si el mapa abierto lleva nuestro panel. */
+	public static boolean puesto(Object pantalla) {
+		return actual != null && actual.pantalla == pantalla;
+	}
+
+	/** En el servidor y con nuestro panel disponible. */
+	public static boolean disponible() {
+		return acercar != null && UltimaMuerte.enElServidor();
+	}
+
+	/** La tecla de la lista de puntos abre el mapa, que es donde están ahora. */
+	public static void abrir() {
+		WorldMapSession s = WorldMapSession.getCurrentSession();
+		Minecraft mc = Minecraft.getInstance();
+		if (s != null && mc.getCameraEntity() != null) {
+			mc.gui.setScreen(new GuiMap(null, null, s.getMapProcessor(), mc.getCameraEntity()));
+		}
+	}
+
+	private void preparar() {
+		Screens.getWidgets(this.pantalla).clear();
+		GuiMap.hiddenUI = false;
+		poner(fija, false); // Quien la dejara fija ya no tiene el botón para soltarla.
+		ScreenEvents.afterExtract(this.pantalla).register((s, g, x, y, a) -> this.pintar(g, x, y));
+		ScreenEvents.remove(this.pantalla).register(s -> Puntos.refrescar());
+		ScreenMouseEvents.allowMouseClick(this.pantalla).register((s, e) -> this.pulsar(e));
+		ScreenMouseEvents.allowMouseRelease(this.pantalla).register((s, e) -> this.soltar(e));
+		ScreenMouseEvents.allowMouseDrag(this.pantalla).register((s, e, dx, dy) -> {
+			if (this.escribiendo) {
+				this.buscador.apuntar((float) e.x() / this.unidad, true);
+			}
+			return !this.escribiendo;
+		});
+		ScreenMouseEvents.allowMouseScroll(this.pantalla).register((s, x, y, dx, dy) -> {
+			this.menu = List.of();
+			if (this.enElPanel((float) x / this.unidad, (float) y / this.unidad)) {
+				this.quiere = Math.clamp(this.quiere - (float) dy * 40, 0, this.tope);
+				return false;
+			}
+			return true;
+		});
+		ScreenKeyboardEvents.allowKeyPress(this.pantalla).register((s, e) -> this.tecla(e));
+		ScreenKeyboardEvents.allowKeyRelease(this.pantalla).register((s, e) -> !this.buscador.activo() && deXaero(e));
+		ScreenKeyboardEvents.allowCharType(this.pantalla).register((s, e) -> {
+			if (this.buscador.letra(e)) {
+				this.quiere = 0;
+			}
+			return false;
+		});
+	}
+
+	// ---- Teclado y ratón ----
+
+	/** Las que siguen haciendo lo de siempre. El resto de atajos de Xaero actúa sobre lo que hay bajo el ratón sin preguntar: uno de ellos borra puntos. */
+	private static boolean deXaero(KeyEvent e) {
+		return e.key() == InputConstants.KEY_ESCAPE || e.key() == InputConstants.KEY_LCONTROL || e.key() == InputConstants.KEY_RCONTROL
+			|| ControlsRegister.keyOpenMap.matches(e) || ControlsRegister.keyZoomIn.matches(e) || ControlsRegister.keyZoomOut.matches(e) || ControlsRegister.keyOpenSettings.matches(e);
+	}
+
+	private boolean tecla(KeyEvent e) {
+		if (e.key() == InputConstants.KEY_ESCAPE && (!this.menu.isEmpty() || this.buscador.activo())) {
+			if (this.menu.isEmpty()) {
+				this.buscador.vaciar();
+				this.buscador.activar(false);
+			}
+			this.menu = List.of();
+			return false;
+		}
+		if (this.buscador.activo()) {
+			if (Campo.intro(e)) {
+				this.buscar();
+			} else if (this.buscador.tecla(e)) {
+				this.quiere = 0;
+			}
+			return e.key() == InputConstants.KEY_ESCAPE;
+		}
+		if (MinimapKeyMappings.ADD_WAYPOINT.matches(e)) {
+			this.guardar(entero(bloqueX), this.altura(), entero(bloqueZ));
+			return false;
+		}
+		if (MinimapKeyMappings.WAYPOINT_MENU.matches(e)) {
+			this.pantalla.onClose();
+			return false;
+		}
+		return deXaero(e);
+	}
+
+	/** Intro en el buscador: va a las coordenadas o centra lo primero que haya encontrado. */
+	private void buscar() {
+		int[] c = Puntos.coordenadas(this.buscador.texto());
+		if (c != null) {
+			if (Puntos.cabe(c[0], c[2])) {
+				this.centrar(c[0], c[2]);
+				this.abrirMenu("Coordenadas", Puntos.escribir(c[0], c[1], c[2]), this.deUnSitio("Destino", c[0], c[1], c[2]), MARGEN + ANCHO + 12, MARGEN + CABECERA);
+			}
+			return;
+		}
+		this.filas().stream().flatMap(g -> g.filas.stream()).filter(f -> f.centrar != null).findFirst().ifPresent(f -> f.centrar.run());
+	}
+
+	private boolean enElPanel(float x, float y) {
+		return x >= MARGEN && x < MARGEN + ANCHO && y >= MARGEN && y < MARGEN + this.panelAlto;
+	}
+
+	private boolean pulsar(MouseButtonEvent e) {
+		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
+		boolean izquierdo = e.button() == InputConstants.MOUSE_BUTTON_LEFT;
+		if (izquierdo) {
+			for (int i = this.zonas.size() - 1; i >= 0; i--) { // Lo último que se ha dibujado está encima.
+				Zona q = this.zonas.get(i);
+				if (x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h) {
+					this.buscador.activar(false);
+					if (q.que != null) {
+						AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
+						q.que.run();
+					}
+					return false;
+				}
+			}
+		}
+		if (!this.menu.isEmpty()) {
+			this.menu = List.of();
+			if (izquierdo) {
+				return false;
+			}
+		}
+		this.escribiendo = izquierdo && this.buscador.pulsar(x, y, false);
+		if (this.escribiendo || this.enElPanel(x, y)) {
+			return false;
+		}
+		if (e.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			this.senalar(x, y, true);
+			return false;
+		}
+		this.pulsado = izquierdo ? new double[] {e.x(), e.y()} : null;
+		return izquierdo;
+	}
+
+	private boolean soltar(MouseButtonEvent e) {
+		if (this.escribiendo) {
+			this.escribiendo = false;
+			return false;
+		}
+		if (this.pulsado != null && Math.hypot(e.x() - this.pulsado[0], e.y() - this.pulsado[1]) < 3) {
+			this.senalar((float) e.x() / this.unidad, (float) e.y() / this.unidad, false);
+		}
+		this.pulsado = null;
+		return true; // Xaero tiene que enterarse de que se ha soltado para dejar de arrastrar.
+	}
+
+	/** Abre el menú de lo que haya en ese punto. @param terreno también si no hay nada */
+	private void senalar(float x, float y, boolean terreno) {
+		for (Marca m : this.marcas) {
+			if (Math.abs(x - m.x) < 15 && Math.abs(y - m.y) < 15) {
+				this.menuLugar(m.lugar, x, y);
+				return;
+			}
+		}
+		Object que = leer(senalado) instanceof HoveredMapElementHolder<?, ?> h ? h.getElement() : null;
+		if (que instanceof xaero.map.mods.gui.Waypoint w && w.getOriginal() instanceof Waypoint punto) {
+			this.menuPunto(punto, x, y);
+		} else if (que instanceof PlayerTrackerMapElement<?> j && AmigosEnElMapa.amigos.stream().anyMatch(a -> a.id().equals(j.getPlayerId()))) {
+			this.menuAmigo(AmigosEnElMapa.amigos.stream().filter(a -> a.id().equals(j.getPlayerId())).findFirst().orElseThrow(), x, y);
+		} else if (terreno) {
+			int bx = entero(bloqueX), by = this.altura(), bz = entero(bloqueZ);
+			this.abrirMenu("Este sitio", Puntos.escribir(bx, by, bz) + " · " + Puntos.distancia(bx, bz), this.deUnSitio("Destino", bx, by, bz), x, y);
+		}
+	}
+
+	private int altura() {
+		int y = entero(bloqueY);
+		return y == Puntos.SIN_ALTURA ? y : y + 1;
+	}
+
+	// ---- Menús ----
+
+	private void abrirMenu(String titulo, String detalle, List<Opcion> opciones, float x, float y) {
+		this.menuTitulo = titulo;
+		this.menuDetalle = detalle;
+		this.menu = opciones;
+		this.menuX = x;
+		this.menuY = y;
+	}
+
+	/** «¿Seguro?» en el mismo sitio donde estaba el menú. */
+	private Runnable preguntar(String pregunta, String detalle, String si, int tono, Runnable que) {
+		return () -> this.abrirMenu(pregunta, detalle, List.of(new Opcion(si, tono, que), new Opcion("No", VentanaPropia.CIELO, () -> {})), this.menuX, this.menuY);
+	}
+
+	private List<Opcion> deUnSitio(String nombre, int x, int y, int z) {
+		List<Opcion> l = new ArrayList<>();
+		this.ir(l, nombre, x, y, z);
+		l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(x, y, z)));
+		l.add(new Opcion("Compartir en el chat", VentanaPropia.BLANCO, this.preguntar("¿Compartir este sitio?", "Lo verán todos los jugadores", "Sí, compartir", VentanaPropia.ORO, () -> Puntos.compartir(nuevo(x, y, z)))));
+		this.tp(l, x, y, z);
+		return l;
+	}
+
+	private static Waypoint nuevo(int x, int y, int z) {
+		boolean alto = y != Puntos.SIN_ALTURA;
+		return new Waypoint(x, alto ? y : 0, z, "Sitio", "S", xaero.hud.minimap.waypoint.WaypointColor.GOLD, xaero.hud.minimap.waypoint.WaypointPurpose.NORMAL, true, alto);
+	}
+
+	private void ir(List<Opcion> l, String nombre, int x, int y, int z) {
+		if (Puntos.cabe(x, z)) {
+			l.add(new Opcion("Guíame hasta allí", VentanaPropia.ORO, () -> Puntos.ir(nombre, x, y, z)));
+		}
+	}
+
+	/** Solo para los administradores. */
+	private void tp(List<Opcion> l, int x, int y, int z) {
+		if (Puntos.puedeTp()) {
+			l.add(new Opcion("Teletransportarme", VentanaPropia.VERDE, () -> this.orden("tp @s " + x + " " + (y == Puntos.SIN_ALTURA ? "~" : y) + " " + z)));
+		}
+	}
+
+	private void menuLugar(Lugar q, float x, float y) {
+		if (q.figura().equals("cama")) {
+			this.menuCasa(q, x, y);
+			return;
+		}
+		List<Opcion> l = new ArrayList<>();
+		if (!q.orden().isEmpty()) {
+			l.add(new Opcion(q.figura().equals("tumba") ? "Ver la tumba" : "Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
+		}
+		this.ir(l, q.nombre(), q.x(), q.y(), q.z());
+		this.tp(l, q.x(), q.y(), q.z());
+		this.abrirMenu(q.nombre(), (q.figura().equals("poste") ? "Poste de viaje · " : "") + Puntos.distancia(q.x(), q.z()), l, x, y);
+	}
+
+	// ---- Las casas: cada opción manda la orden de «/casa» que le corresponde ----
+
+	private static String clave(Lugar casa) {
+		return casa.orden().substring("casa ".length());
+	}
+
+	private static List<Lugar> casas() {
+		return LugaresPropios.lugares.stream().filter(q -> q.figura().equals("cama")).toList();
+	}
+
+	private void menuCasa(Lugar q, float x, float y) {
+		String clave = clave(q);
+		List<Opcion> l = new ArrayList<>();
+		l.add(new Opcion("Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
+		if (q.mundo() == this.mundo()) {
+			this.ir(l, q.nombre(), q.x(), q.y(), q.z());
+		}
+		l.add(new Opcion("Renombrar", VentanaPropia.BLANCO, () -> this.nombrar(clave, n -> this.deCasa("renombrar " + clave + " " + n))));
+		l.add(new Opcion("Moverla a donde estoy", VentanaPropia.BLANCO, this.preguntar("¿Mover «" + q.nombre() + "»?", "Volverás aquí y no al lugar de antes", "Sí, mover", VentanaPropia.ORO, () -> this.deCasa("guardar " + clave + " force"))));
+		l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + q.nombre() + "»?", "Ya no podrás viajar a ella", "Sí, eliminar", VentanaPropia.CORAL, () -> this.deCasa("borrar " + clave))));
+		if (q.mundo() == this.mundo()) {
+			this.tp(l, q.x(), q.y(), q.z());
+		}
+		this.abrirMenu(q.nombre(), donde(q.mundo(), q.x(), q.z()), l, x, y);
+	}
+
+	private void nombrar(String cual, Consumer<String> hacer) {
+		Minecraft.getInstance().gui.setScreen(new CasaPropia(this.pantalla, casas().stream().map(MapaPropio::clave).toList(), cual, hacer));
+	}
+
+	private void deCasa(String que) {
+		var c = Minecraft.getInstance().getConnection();
+		if (c != null) {
+			this.espera = Util.getMillis() + 3000;
+			c.sendCommand("casa " + que);
+		}
+	}
+
+	/** Lo que ha contestado el servidor, sin los iconos ni los botones del chat. */
+	private void responder(String texto) {
+		String limpio = texto.replaceAll("[\\uE000-\\uF8FF]", "").replaceAll("\\[[^\\]]*]", "").replaceAll("\\s+", " ").strip();
+		if (llano(limpio).matches(".*\\b(casas?|lugar|combate|partida|juego)\\b.*")) {
+			this.aviso = limpio;
+			this.avisoHasta = Util.getMillis() + 6000;
+			this.espera = 0;
+		}
+	}
+
+	private void menuPunto(Waypoint w, float x, float y) {
+		int wx = w.getX(), wy = w.isYIncluded() ? w.getY() : Puntos.SIN_ALTURA, wz = w.getZ();
+		List<Opcion> l = new ArrayList<>();
+		if (Puntos.esDestino(w)) {
+			l.add(new Opcion("Quitar la guía", VentanaPropia.ORO, Puntos::dejarDeIr));
+			l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(wx, wy, wz)));
+		} else {
+			this.ir(l, w.getLocalizedName(), wx, wy, wz);
+			l.add(new Opcion("Editar", VentanaPropia.BLANCO, () -> Minecraft.getInstance().gui.setScreen(SitioPropio.editar(this.pantalla, w))));
+			l.add(new Opcion("Compartir en el chat", VentanaPropia.BLANCO, this.preguntar("¿Compartir «" + w.getLocalizedName() + "»?", "Lo verán todos los jugadores", "Sí, compartir", VentanaPropia.ORO, () -> Puntos.compartir(w))));
+			l.add(new Opcion(w.isDisabled() ? "Mostrar en el mapa" : "Ocultar del mapa", VentanaPropia.BLANCO, () -> Puntos.alternar(w)));
+			l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + w.getLocalizedName() + "»?", "No se puede deshacer", "Sí, eliminar", VentanaPropia.CORAL, () -> Puntos.borrar(w))));
+		}
+		this.tp(l, wx, wy, wz);
+		this.abrirMenu(w.getLocalizedName(), Puntos.escribir(wx, wy, wz) + " · " + Puntos.distancia(wx, wz), l, x, y);
+	}
+
+	private void menuAmigo(Amigo a, float x, float y) {
+		String nombre = nombre(a.id());
+		List<Opcion> l = new ArrayList<>();
+		l.add(new Opcion("Pedir viajar a su lado", VentanaPropia.ORO, () -> this.orden("ir " + nombre)));
+		if (a.mundo() == this.mundo()) {
+			this.ir(l, nombre, a.x(), a.y(), a.z());
+			this.tp(l, a.x(), a.y(), a.z());
+		}
+		this.abrirMenu(nombre, "Tiene que aceptar tu petición", l, x, y);
+	}
+
+	private void guardar(int x, int y, int z) {
+		SitioPropio s = SitioPropio.nuevo(this.pantalla, "", x, y, z);
+		if (s != null) {
+			Minecraft.getInstance().gui.setScreen(s);
+		}
+	}
+
+	/** Cierra el mapa y ejecuta el comando: el viaje sigue las reglas del servidor. */
+	private void orden(String orden) {
+		Minecraft mc = Minecraft.getInstance();
+		mc.gui.setScreen(null);
+		if (mc.getConnection() != null) {
+			mc.getConnection().sendCommand(orden);
+		}
+	}
+
+	private void centrar(int x, int z) {
+		poner(destino, new int[] {x, z});
+		if ((double) leer(zoom) < 1) {
+			poner(zoom, 1.0);
+		}
+	}
+
+	private void ampliar(double cuanto) {
+		try {
+			acercar.invoke(this.pantalla, cuanto, 2);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	// ---- Las filas del panel ----
+
+	private record Grupo(String titulo, List<Fila> filas, String vacio) {
+	}
+
+	private static String nombre(UUID id) {
+		var c = Minecraft.getInstance().getConnection();
+		var i = c == null ? null : c.getPlayerInfo(id);
+		return i == null ? "Amigo" : i.getProfile().name();
+	}
+
+	private static String donde(ResourceKey<Level> mundo, int x, int z) {
+		var nivel = Minecraft.getInstance().level;
+		if (nivel != null && nivel.dimension() == mundo) {
+			return Puntos.distancia(x, z);
+		}
+		return mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : mundo == Level.OVERWORLD ? "En el mundo superior" : "En otro mundo";
+	}
+
+	private List<Grupo> filas() {
+		String busca = llano(this.buscador.texto());
+		List<Fila> viajes = new ArrayList<>(), postes = new ArrayList<>(), casas = new ArrayList<>(), sitios = new ArrayList<>(), amigos = new ArrayList<>();
+		for (Lugar q : LugaresPropios.lugares) {
+			Fila f = new Fila("l" + q.figura() + q.nombre(), q.nombre(), donde(q.mundo(), q.x(), q.z()), llano(q.nombre()), (p, x, y) -> p.figura(q.figura(), x - 16, y - 16, 32),
+				q.mundo() == this.mundo() ? () -> this.centrar(q.x(), q.z()) : null, q.orden().isEmpty() ? null : "Viajar", true, () -> this.orden(q.orden()),
+				q.figura().equals("cama") ? () -> this.menuCasa(q, 0, 0) : null);
+			(q.figura().equals("poste") ? postes : q.figura().equals("cama") ? casas : viajes).add(f);
+		}
+		int cuantas = casas.size(), caben = LugaresPropios.casas;
+		if (busca.isEmpty() && (caben == 0 || cuantas < caben)) {
+			casas.add(new Fila("nueva", cuantas == 0 ? "Guarda tu casa" : "Otra casa", "Donde estás ahora", "", (p, x, y) -> p.figura("cama", x - 16, y - 16, 32),
+				null, "Guardar", false, () -> this.nombrar(null, n -> this.deCasa("guardar " + n)), null));
+		}
+		List<TumbasPayload.Tumba> tumbas = TumbasPropias.sitios;
+		if (!tumbas.isEmpty()) {
+			var t = tumbas.getFirst().sitio();
+			viajes.add(new Fila("tumba", "Mi tumba", donde(t.dimension(), t.pos().getX(), t.pos().getZ()), "mi tumba", (p, x, y) -> p.figura("tumba", x - 16, y - 16, 32),
+				t.dimension() == this.mundo() ? () -> this.centrar(t.pos().getX(), t.pos().getZ()) : null, "Ver", true, () -> this.orden("tumba"), null));
+		}
+		List<Waypoint> puntos = Puntos.todos();
+		puntos.sort(Comparator.comparing((Waypoint w) -> !Puntos.esDestino(w)).thenComparingDouble(w -> Puntos.lejos(w.getX(), w.getZ())));
+		for (Waypoint w : puntos) {
+			String n = w.getLocalizedName();
+			boolean guia = Puntos.esDestino(w);
+			sitios.add(new Fila("p" + System.identityHashCode(w), n, (guia ? "Guía · " : w.isDisabled() ? "Oculto · " : "") + Puntos.distancia(w.getX(), w.getZ()), llano(n), (p, x, y) -> ficha(p, w, x, y),
+				() -> this.centrar(w.getX(), w.getZ()), "Opciones", false, null, () -> this.menuPunto(w, 0, 0)));
+		}
+		for (Amigo a : AmigosEnElMapa.amigos) {
+			String n = nombre(a.id());
+			amigos.add(new Fila("a" + a.id(), n, donde(a.mundo(), a.x(), a.z()), llano(n), (p, x, y) -> p.cara(VentanaPropia.piel(n), true, x - 14, y - 14, 28, 6, VentanaPropia.CARTA),
+				a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, "Opciones", false, null, () -> this.menuAmigo(a, 0, 0)));
+		}
+		List<Grupo> l = new ArrayList<>();
+		if (busca.isEmpty()) {
+			l.add(new Grupo("Viajar", viajes, null));
+			l.add(new Grupo(caben == 0 ? "Mis casas" : "Mis casas · " + cuantas + " de " + caben, casas, null));
+			if (!amigos.isEmpty()) {
+				l.add(new Grupo("Amigos", amigos, null));
+			}
+			l.add(new Grupo("Mis sitios", sitios, "Haz clic derecho en el mapa para guardar un sitio."));
+			return l;
+		}
+		int[] c = Puntos.coordenadas(this.buscador.texto());
+		if (c != null) {
+			boolean cabe = Puntos.cabe(c[0], c[2]);
+			l.add(new Grupo("Coordenadas", !cabe ? List.of() : List.of(new Fila("coordenadas", Puntos.escribir(c[0], c[1], c[2]), Puntos.distancia(c[0], c[2]), "", (p, x, y) -> p.figura("descubre", x - 16, y - 16, 32),
+				() -> this.centrar(c[0], c[2]), "Guíame", true, () -> Puntos.ir("Destino", c[0], c[1], c[2]), null)), "Esas coordenadas quedan fuera del mundo."));
+			return l;
+		}
+		grupo(l, "Viajar", viajes, busca);
+		grupo(l, "Mis casas", casas, busca);
+		grupo(l, "Postes de viaje", postes, busca);
+		grupo(l, "Amigos", amigos, busca);
+		grupo(l, "Mis sitios", sitios, busca);
+		if (l.isEmpty()) {
+			l.add(new Grupo("Sin resultados", List.of(), "Escribe un nombre o unas coordenadas, como 120 -300."));
+		}
+		return l;
+	}
+
+	private static void grupo(List<Grupo> l, String titulo, List<Fila> filas, String busca) {
+		List<Fila> son = filas.stream().filter(f -> f.busca.contains(busca)).toList();
+		if (!son.isEmpty()) {
+			l.add(new Grupo(titulo, son, null));
+		}
+	}
+
+	private static String llano(String t) {
+		return Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+	}
+
+	/** Un sitio guardado: su color y su letra. */
+	private static void ficha(Pintor p, Waypoint w, float x, float y) {
+		int c = w.getWaypointColor().getHex();
+		p.caja(x - 13, y - 13, 26, 26, 7, w.isDisabled() ? ARGB.srgbLerp(.65F, c, VentanaPropia.CARTA) : c);
+		String s = p.recortar("gruesa_13", w.getInitials(), 24);
+		boolean clara = ARGB.red(c) * 3 + ARGB.green(c) * 6 + ARGB.blue(c) > 1500;
+		p.texto("gruesa_13", s, x - p.mide("gruesa_13", s) / 2F, y + 4.5F, clara ? 0xFF1A2440 : 0xFFFFFFFF);
+	}
+
+	// ---- Dibujo ----
+
+	private boolean zona(float x, float y, float w, float h, Runnable que, String nota) {
+		this.zonas.add(new Zona(x, y, w, h, que, nota));
+		boolean encima = this.ratonX >= x && this.ratonX < x + w && this.ratonY >= y && this.ratonY < y + h;
+		if (encima && que != null) {
+			this.mano = true;
+		}
+		if (encima && nota != null) {
+			this.nota = nota;
+			this.notaY = y + h / 2;
+		}
+		return encima;
+	}
+
+	private float suave(String clave, boolean encima) {
+		float v = this.sobre.getOrDefault(clave, 0F);
+		v += ((encima ? 1 : 0) - v) * this.paso;
+		this.sobre.put(clave, v);
+		return v;
+	}
+
+	private ResourceKey<Level> mundo() {
+		var m = this.pantalla.getMapProcessor().getMapWorld();
+		return m == null || m.getCurrentDimension() == null ? null : m.getCurrentDimension().getDimId();
+	}
+
+	private void pintar(GuiGraphicsExtractor g, int raton, int altura) {
+		long ahora = Util.getMillis();
+		this.paso = Math.min(1, (ahora - this.antes) / 90F);
+		this.antes = ahora;
+		this.baja += (this.quiere - this.baja) * Math.min(1, this.paso * 1.4F);
+		this.zonas.clear();
+		this.mano = false;
+		this.nota = null;
+		g.nextStratum();
+		Pintor p = new Pintor(g);
+		this.unidad = p.unidad();
+		this.ratonX = raton / this.unidad;
+		this.ratonY = altura / this.unidad;
+		VentanaPropia.tintar(Tinte.AZUL);
+		this.lugares(p);
+		this.pie(p);
+		this.panel(p);
+		this.controles(p);
+		this.aviso(p, ahora);
+		if (this.nota != null && this.menu.isEmpty()) {
+			float w = p.mide("gruesa_13", this.nota) + 20, x = p.ancho - MARGEN - 38 - 10 - w;
+			Etiqueta.caja(p, x, this.notaY - 14, w, 28);
+			p.texto("gruesa_13", this.nota, x + 10, this.notaY + 4.5F, VentanaPropia.BLANCO);
+		}
+		if (!this.menu.isEmpty()) {
+			g.nextStratum();
+			this.menu(p);
+		}
+		p.fin();
+		if (this.mano) {
+			g.requestCursor(CursorTypes.POINTING_HAND);
+		}
+	}
+
+	/** Lo nuestro sobre el terreno. De lejos sale primero lo importante; lo que se montaría encima, al acercarse. */
+	private void lugares(Pintor p) {
+		ResourceKey<Level> mundo = this.mundo();
+		float porBloque = (float) ((double) leer(escala) / Minecraft.getInstance().getWindow().getGuiScale()) / this.unidad;
+		double cx = (double) leer(camaraX), cz = (double) leer(camaraZ);
+		List<Lugar> todos = new ArrayList<>(LugaresPropios.lugares);
+		List<TumbasPayload.Tumba> tumbas = TumbasPropias.sitios;
+		for (int i = 0; i < tumbas.size(); i++) {
+			var t = tumbas.get(i).sitio();
+			todos.add(0, new Lugar("tumba", i == 0 ? "Mi tumba" : "Otra tumba", t.dimension(), t.pos().getX(), t.pos().getY(), t.pos().getZ(), i == 0 ? "tumba" : ""));
+		}
+		List<Marca> ahora = new ArrayList<>();
+		for (Lugar q : todos) {
+			float x = p.ancho / 2F + (float) (q.x() + .5 - cx) * porBloque, y = p.alto / 2F + (float) (q.z() + .5 - cz) * porBloque;
+			if (q.mundo() == mundo && x > -40 && x < p.ancho + 40 && y > -40 && y < p.alto + 40 && ahora.stream().noneMatch(m -> Math.abs(m.x - x) < 34 && Math.abs(m.y - y) < 34)) {
+				ahora.add(new Marca(q, x, y));
+			}
+		}
+		this.marcas = ahora;
+		boolean libre = this.menu.isEmpty() && !this.enElPanel(this.ratonX, this.ratonY);
+		for (Marca m : ahora) {
+			boolean encima = libre && Math.abs(this.ratonX - m.x) < 15 && Math.abs(this.ratonY - m.y) < 15;
+			int lado = encima ? 34 : 30;
+			p.imagenDe("escena/brillo", m.x - 24, m.y - 20, 48, 44, 0xB0000000);
+			p.figura(m.lugar.figura(), m.x - lado / 2F, m.y - lado / 2F, lado);
+			String t = m.lugar.nombre();
+			float w = p.mide("gruesa_10", t);
+			if (encima || !m.lugar.figura().equals("poste") || porBloque > .45F) {
+				p.caja(m.x - w / 2 - 6, m.y + 17, w + 12, 15, 7, encima ? 0xF0101A35 : 0xB8101A35);
+				p.texto("gruesa_10", t, m.x - w / 2, m.y + 28, encima ? VentanaPropia.ORO : VentanaPropia.BLANCO);
+			}
+			this.mano |= encima;
+		}
+		var yo = Minecraft.getInstance().player;
+		if (yo != null && yo.level().dimension() == mundo) {
+			float x = p.ancho / 2F + (float) (yo.getX() - cx) * porBloque, y = p.alto / 2F + (float) (yo.getZ() - cz) * porBloque;
+			p.caja(x - 13, y - 13, 26, 26, 13, 0xFFFFFFFF);
+			p.caja(x - 11.5F, y - 11.5F, 23, 23, 11.5F, 0xFFD8342B);
+			p.flecha(x, y - 1, 15, yo.getYRot() + 180, 0xFFFFFFFF);
+		}
+	}
+
+	/** Abajo, qué coordenadas hay bajo el ratón y para qué sirve el clic derecho. */
+	private void pie(Pintor p) {
+		String donde = Puntos.escribir(entero(bloqueX), entero(bloqueY), entero(bloqueZ)), clic = "Clic derecho: guardar el sitio o ir hasta él";
+		float a = p.mide("gruesa_13", donde), b = p.mide("fina_12", clic), izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN;
+		boolean cabe = a + b + 44 < hueco;
+		float w = a + (cabe ? b + 20 : 0) + 24, x = izq + (hueco - w) / 2, y = p.alto - MARGEN - 26;
+		p.caja(x, y, w, 26, 9, 0xD0101A35);
+		p.borde(x, y, w, 26, 9, 1, ARGB.color(120, VentanaPropia.LINEA));
+		p.texto("gruesa_13", donde, x + 12, y + 17.5F, VentanaPropia.BLANCO);
+		if (cabe) {
+			p.caja(x + a + 21, y + 7, 1, 12, 0, VentanaPropia.LINEA);
+			p.texto("fina_12", clic, x + a + 32, y + 17, VentanaPropia.SUAVE);
+		}
+	}
+
+	/** Arriba, lo que ha contestado el servidor. */
+	private void aviso(Pintor p, long ahora) {
+		if (ahora > this.avisoHasta) {
+			return;
+		}
+		float izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN - 38 - 12;
+		String t = p.recortar("gruesa_13", this.aviso, Math.round(hueco - 28));
+		float w = p.mide("gruesa_13", t) + 28;
+		Etiqueta.caja(p, izq + (hueco - w) / 2, MARGEN, w, 32);
+		p.texto("gruesa_13", t, izq + (hueco - w) / 2 + 14, MARGEN + 20.5F, VentanaPropia.BLANCO);
+	}
+
+	private void panel(Pintor p) {
+		float x = MARGEN, y = MARGEN, h = p.alto - 2 * MARGEN;
+		this.panelAlto = h;
+		this.zona(x, y, ANCHO, h, null, null);
+		VentanaPropia.marco(p, x, y, ANCHO, h);
+		VentanaPropia.cabecera(p, x, y, ANCHO, CABECERA, "amanecer_c", ANCHO, CABECERA);
+		VentanaPropia.bajoCabecera(p, x, y + CABECERA, ANCHO);
+		p.figura("descubre", x + 12, y + 3, 42);
+		p.texto("gruesa_18", "Mapa", x + 64, y + CABECERA / 2F + 6, 0xFFFFFFFF);
+		cerrar(p, x + ANCHO - 38, y + 10, this.zona(x + ANCHO - 38, y + 10, 28, 28, this.pantalla::onClose, null));
+		float cx = x + 14, cy = y + CABECERA + 14, cw = ANCHO - 28;
+		this.zonas.removeIf(q -> q.que == null); // El fondo del panel no debe tapar la casilla de escribir.
+		int[] c = Puntos.coordenadas(this.buscador.texto());
+		this.buscador.pintar(p, cx, cy, cw, c != null && !Puntos.cabe(c[0], c[2]));
+		if (!this.buscador.texto().isEmpty()) {
+			p.icono("cerrar", cx + cw - 16, cy + Campo.ALTO / 2F, 12, VentanaPropia.SUAVE);
+			this.zona(cx + cw - 30, cy, 30, Campo.ALTO, this.buscador::vaciar, null);
+		}
+		cy += Campo.ALTO + 10;
+		float pie = 34 + 14, alto = y + h - pie - 10 - cy;
+		this.lista(p, cx, cy, cw, alto);
+		float by = y + h - pie;
+		boolean encima = this.zona(cx, by, cw, 34, () -> {
+			var j = Minecraft.getInstance().player;
+			this.guardar(j.getBlockX(), j.getBlockY(), j.getBlockZ());
+		}, null);
+		VentanaPropia.macizo(p, cx, by, cw, 34, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave("aqui", encima), 0);
+		String t = "Guardar el sitio en el que estoy";
+		p.texto("gruesa_13", t, cx + (cw - p.mide("gruesa_13", t)) / 2F, by + 20, 0xFFFFFFFF);
+	}
+
+	private void lista(Pintor p, float x, float y, float w, float h) {
+		List<Grupo> grupos = this.filas();
+		float todo = -6;
+		for (Grupo q : grupos) {
+			todo += TITULO + (q.filas.isEmpty() ? 26 : q.filas.size() * (FILA + 5)) + 6;
+		}
+		this.tope = Math.max(0, todo - h);
+		this.quiere = Math.clamp(this.quiere, 0, this.tope);
+		this.baja = Math.clamp(this.baja, 0, this.tope);
+		boolean barra = this.tope > .5F;
+		p.recortar(x - 4, y, w + 8, h);
+		float cy = y - this.baja;
+		for (Grupo q : grupos) {
+			VentanaPropia.seccion(p, q.titulo, x, cy + 18, w);
+			cy += TITULO;
+			if (q.filas.isEmpty()) {
+				p.texto("fina_10", p.recortar("fina_10", q.vacio, w), x + 2, cy + 10, VentanaPropia.SUAVE);
+				cy += 26;
+			}
+			for (Fila f : q.filas) {
+				if (cy + FILA > y && cy < y + h) {
+					this.fila(p, f, x, cy, w, y, y + h);
+				}
+				cy += FILA + 5;
+			}
+			cy += 6;
+		}
+		p.sinRecortar();
+		if (barra) {
+			float largo = Math.max(28, h * h / todo);
+			p.caja(x + w + 5, y, 4, h, 2, 0x40000000);
+			p.caja(x + w + 5, y + (h - largo) * this.baja / this.tope, 4, largo, 2, VentanaPropia.BARRA, VentanaPropia.BARRA2, false);
+		}
+	}
+
+	private void fila(Pintor p, Fila f, float x, float y, float w, float techo, float suelo) {
+		float arriba = Math.max(y, techo), alto = Math.min(y + FILA, suelo) - arriba;
+		boolean encima = f.centrar != null && this.zona(x, arriba, w, alto, f.centrar, null);
+		VentanaPropia.tarjeta(p, x, y, w, FILA - 2, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.FILO, this.suave(f.clave, encima), 0);
+		f.dibujo.pintar(p, x + 24, y + FILA / 2F - 1.5F);
+		float bw = f.boton == null ? 0 : p.mide("gruesa_10", f.boton) + 20, mas = f.que != null && f.menu != null ? 30 : 0, cabe = w - 46 - bw - mas - 14;
+		p.texto("gruesa_13", p.recortar("gruesa_13", f.nombre, cabe), x + 46, y + 18, VentanaPropia.BLANCO);
+		p.texto("fina_10", p.recortar("fina_10", f.detalle, cabe), x + 46, y + 31, VentanaPropia.SUAVE);
+		if (f.boton == null) {
+			return;
+		}
+		float bx = x + w - bw - mas - 8, by = y + 7;
+		float ba = Math.max(by, techo), bh = Math.min(by + 26, suelo) - ba;
+		Runnable opciones = f.menu == null ? null : () -> {
+			f.menu.run();
+			this.menuX = x + w + 14;
+			this.menuY = y;
+		};
+		boolean en = bh > 0 && this.zona(bx, ba, bw, bh, f.que == null ? opciones : f.que, null);
+		float k = this.suave(f.clave + "b", en);
+		if (f.dorado) {
+			VentanaPropia.dorado(p, bx, by, bw, 26, k, 0);
+		} else {
+			VentanaPropia.macizo(p, bx, by, bw, 26, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, k, 0);
+		}
+		p.texto("gruesa_10", f.boton, bx + 10, by + 15, f.dorado ? VentanaPropia.TINTA : 0xFFFFFFFF);
+		if (mas > 0) { // Los tres puntos: lo demás que se puede hacer.
+			float mx = x + w - 34;
+			VentanaPropia.macizo(p, mx, by, 26, 26, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave(f.clave + "m", bh > 0 && this.zona(mx, ba, 26, bh, opciones, null)), 0);
+			for (int i = 0; i < 3; i++) {
+				p.caja(mx + 6 + i * 5.5F, by + 10, 3, 3, 1.5F, 0xFFFFFFFF);
+			}
+		}
+	}
+
+	/** A la derecha: acercar, alejar, volver a la posición del jugador y los ajustes de Xaero, donde sigue lo avanzado. */
+	private void controles(Pintor p) {
+		String[] que = {"Acercar", "Alejar", "Ir a mi posición", "Ajustes del mapa"};
+		Runnable[] hace = {() -> this.ampliar(3), () -> this.ampliar(-3), () -> {
+			var j = Minecraft.getInstance().player;
+			this.centrar(j.getBlockX(), j.getBlockZ());
+		}, () -> Minecraft.getInstance().gui.setScreen(new GuiWorldMapSettings(this.pantalla, this.pantalla, BuiltInEditConfigScreenContexts.CLIENT))};
+		float x = p.ancho - MARGEN - 38, y = MARGEN;
+		for (int i = 0; i < que.length; i++) {
+			boolean encima = this.zona(x, y, 38, 38, hace[i], que[i]);
+			VentanaPropia.macizo(p, x, y, 38, 38, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave(que[i], encima), 0);
+			float cx = x + 19, cy = y + 17.5F;
+			switch (i) {
+				case 0 -> {
+					p.caja(cx - 8, cy - 1.5F, 16, 3, 1, 0xFFFFFFFF);
+					p.caja(cx - 1.5F, cy - 8, 3, 16, 1, 0xFFFFFFFF);
+				}
+				case 1 -> p.caja(cx - 8, cy - 1.5F, 16, 3, 1, 0xFFFFFFFF);
+				case 2 -> {
+					p.borde(cx - 8, cy - 8, 16, 16, 8, 2, 0xFFFFFFFF);
+					p.caja(cx - 3, cy - 3, 6, 6, 3, 0xFFFFFFFF);
+					for (int[] d : new int[][] {{-1, -12}, {-1, 8}}) {
+						p.caja(cx + d[0], cy + d[1], 2, 4, 0, 0xFFFFFFFF);
+						p.caja(cx + d[1], cy + d[0], 4, 2, 0, 0xFFFFFFFF);
+					}
+				}
+				default -> p.figura("ajustes", cx - 13, cy - 13, 26);
+			}
+			y += 44;
+		}
+	}
+
+	private void menu(Pintor p) {
+		boolean seguro = this.menuTitulo.startsWith("¿");
+		float w = MENU, h = 46 + this.menu.size() * (OPCION + 4) + 8;
+		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
+		VentanaPropia.tintar(seguro ? Tinte.ALERTA : Tinte.AZUL);
+		this.zona(x, y, w, h, () -> {}, null);
+		VentanaPropia.marco(p, x, y, w, h);
+		p.caja(x, y, w, 42, 14, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
+		p.caja(x, y + 27, w, 15, 0, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
+		VentanaPropia.bajoCabecera(p, x, y + 42, w);
+		p.texto("gruesa_13", p.recortar("gruesa_13", this.menuTitulo, w - 24), x + 12, y + 18, 0xFFFFFFFF);
+		p.texto("fina_10", p.recortar("fina_10", this.menuDetalle, w - 24), x + 12, y + 32, ARGB.color(230, 0xFFFFFFFF));
+		float cy = y + 50;
+		for (Opcion o : this.menu) {
+			boolean encima = this.zona(x + 8, cy, w - 16, OPCION, () -> {
+				this.menu = List.of();
+				o.que.run();
+			}, null);
+			float k = this.suave("m" + o.texto, encima);
+			p.caja(x + 8, cy, w - 16, OPCION, 8, ARGB.srgbLerp(k, VentanaPropia.CARTA, VentanaPropia.CARTA2));
+			p.borde(x + 8, cy, w - 16, OPCION, 8, 1, ARGB.srgbLerp(k, VentanaPropia.LINEA, VentanaPropia.FILO));
+			p.texto("gruesa_13", p.recortar("gruesa_13", o.texto, w - 40), x + 20, cy + 19.5F, o.tono);
+			cy += OPCION + 4;
+		}
+	}
+
+	/** El aspa para cerrar, como en las demás ventanas. */
+	static boolean cerrar(Pintor p, float x, float y, boolean encima) {
+		p.caja(x, y, 28, 28, 8, encima ? 0xB0081024 : 0x70081024);
+		p.borde(x, y, 28, 28, 8, 1, encima ? 0x90FFFFFF : 0x30FFFFFF);
+		p.icono("cerrar", x + 14, y + 14, 14, 0xFFFFFFFF);
+		return encima;
+	}
+
+	// ---- Lo de Xaero ----
+
+	private static Object leer(Field f) {
+		try {
+			return f.get(actual.pantalla);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static int entero(Field f) {
+		return (int) leer(f);
+	}
+
+	private static void poner(Field f, Object que) {
+		try {
+			f.set(actual.pantalla, que);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+}

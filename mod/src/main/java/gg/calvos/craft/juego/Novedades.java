@@ -10,6 +10,7 @@ import gg.calvos.craft.Archivos;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
+import gg.calvos.craft.Modpack;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -48,7 +50,7 @@ public final class Novedades {
 	private record Apartado(String icono, String titulo, String solo, List<Cambio> cambios) {
 	}
 
-	private record Actualizacion(String id, LocalDate fecha, List<Apartado> apartados) {
+	private record Actualizacion(String id, LocalDate fecha, String resumen, List<Apartado> apartados) {
 	}
 
 	private static List<Actualizacion> todas = List.of();
@@ -84,7 +86,7 @@ public final class Novedades {
 				}
 				apartados.add(new Apartado(a.get("icono").getAsString(), a.get("titulo").getAsString(), solo(a), cambios));
 			}
-			l.add(new Actualizacion(id, LocalDate.parse((o.has("fecha") ? o.get("fecha") : publicadas.get(id)).getAsString()), apartados));
+			l.add(new Actualizacion(id, LocalDate.parse((o.has("fecha") ? o.get("fecha") : publicadas.get(id)).getAsString()), o.has("resumen") ? o.get("resumen").getAsString() : null, apartados));
 		}
 		todas = l;
 		if (nueva) {
@@ -108,11 +110,38 @@ public final class Novedades {
 		return o.has("solo") ? o.get("solo").getAsString() : null;
 	}
 
+	/** Al entrar, una sola vez con cada actualización y si no las ha abierto antes. @return si lo ha dicho */
+	static boolean avisar(ServerPlayer j) {
+		if (todas.isEmpty() || todas.getFirst().resumen == null || todas.getFirst().id.equals(Parcelas.cuenta(j.getUUID()).novedades)) {
+			return false;
+		}
+		conocer(j);
+		MutableComponent linea = Texto.destacado("novedades", "&f&lNovedades&f: " + todas.getFirst().resumen + ". ");
+		if (Bedrock.es(j)) {
+			linea.append(Texto.de("Escribe &e/novedades &fpara verlas todas."));
+		} else if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
+			// La tecla que tenga puesta en Controles; de serie, F1.
+			linea.append(Texto.de("Pulsa ")).append(Component.keybind("key.calvoscraft.novedades").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" para verlas todas."));
+		} else {
+			linea.append(Texto.boton("&a[Ver todas]", "/novedades", "&7/novedades"));
+		}
+		j.sendSystemMessage(linea);
+		return true;
+	}
+
+	/** Ya sabe lo que trae la última. A quien acaba de llegar no se le cuentan: para esa persona todo es nuevo. */
+	static void conocer(ServerPlayer j) {
+		if (!todas.isEmpty() && !todas.getFirst().id.equals(Parcelas.cuenta(j.getUUID()).novedades)) {
+			Parcelas.cambiar(j.getUUID(), c -> c.novedades = todas.getFirst().id);
+		}
+	}
+
 	/** @param cual 1 es la más reciente */
 	static void abrir(ServerPlayer j, int cual) {
 		if (todas.isEmpty()) {
 			return;
 		}
+		conocer(j);
 		int n = Math.clamp(cual, 1, todas.size());
 		Actualizacion a = todas.get(n - 1);
 		String juega = Bedrock.es(j) ? "bedrock" : "java";
@@ -143,6 +172,7 @@ public final class Novedades {
 	}
 
 	/** Con el modpack, una ficha con su objeto; sin él, el título y una línea por cambio. */
+	/** @param icono el objeto que lo acompaña y, si se quiere, detrás «;fondo=» y una foto (herramientas/generar_fondos.py) */
 	static DialogBody apartado(String icono, String titulo, List<String> cambios) {
 		MutableComponent t = Component.empty().append(Marca.poner(Texto.de("&6&l" + titulo), "titulo"));
 		for (String c : cambios) {

@@ -19,7 +19,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources"
 AQUI = RES / "assets/calvomatica"
-PREMIOS = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Premios.java").read_text()
+JUEGO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
+PREMIOS = (JUEGO / "Premios.java").read_text()
 AN, AL = 128, 160  # Un glifo no puede pasar de 256 píxeles.
 FUENTE = sys.argv[1] if len(sys.argv) > 1 else None  # Sin ella solo se pueden usar los dibujos (ver generar_menu_coleccion.py).
 NOMBRES = {"PELUSILLA": "COMÚN", "MECHON": "RARO", "MELENA": "ÉPICO", "CALVA": "ULTRARRARO"}
@@ -110,6 +111,18 @@ def maleta():
     return contorno(im)
 
 
+def martillo():
+    """Una reparación del taller."""
+    im, d = lienzo()
+    d.line((3, 13, 9, 7), fill=(150, 96, 52), width=2)
+    d.point(((3, 12), (4, 11)), (196, 136, 80))
+    d.polygon(((6, 4), (9, 1), (15, 7), (12, 10)), fill=(150, 164, 188))
+    d.line((7, 4, 9, 2), fill=(222, 232, 246))
+    d.line((9, 2, 14, 7), fill=(196, 208, 226))
+    d.line((12, 9, 14, 7), fill=(104, 116, 144))
+    return contorno(im)
+
+
 def nota():
     im, d = lienzo()
     c, s = (120, 236, 130), (60, 176, 92)
@@ -196,7 +209,7 @@ def gorro(clave):
     caras = []
     for e in modelo["elements"]:
         (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
-        u, v = e["faces"]["north"]["uv"][:2]
+        u, v = next(iter(e["faces"].values()))["uv"][:2]
         base = tex.getpixel((int(u * 4) + 3, int(v * 4) + 3))
         for q, luz in (
             (((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)), 0.92), (((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), 0.7),
@@ -223,17 +236,49 @@ DIBUJOS = {
     "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: 60 monedas": calderilla,
     "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
     "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: 1000 monedas": bote, "Tirada gratis": vale,
+    "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: 90 monedas": calderilla,
+    "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: 150 monedas": calderilla,
+    "Reparación gratis": martillo, "Cargas de viento": "item/wind_charge", "Tótem de repuesto": "item/totem_of_undying",
     "Aura musical": nota, "Aura de cerezo": petalo, "Aura de amor calvo": corazon, "Aura en llamas": llama, "Brillo de calva recién encerada": calva,
 }
 
 
+def capsulas():
+    """Los premios de cada cápsula (clásica, de feria y de armas), leídos del código: rareza, nombre y clave de su modelo («arma/…» si no es un gorro)."""
+    clasica, resto = PREMIOS.split("\t\tStream.of(", 1)
+    feria, armas = resto.split("p.en(Capsula.FERIA)", 1)
+
+    def objetos(t):
+        l = []
+        for m in re.finditer(r'(objeto|gorro|new Premio)\((?:Capsula\.\w+, )?Rareza\.(\w+), "([^"]+)"(?:, "([^"]+)")?', t):
+            l.append((m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
+        return l
+
+    def modelos(fichero, clase):
+        # Los que se consiguen de otra forma llevan escrito cómo al final, y no salen.
+        return [(m[3], m[2], f"arma/{m[1]}") for m in re.finditer(clase + r'\("(\w+)", "([^"]+)", Rareza\.(\w+).+?, null\)', (JUEGO / fichero).read_text())]
+
+    return [
+        objetos(clasica) + [(m[2], m[1], None) for m in re.finditer(r'new Aura\("\w+", "([^"]+)", Rareza\.(\w+)', PREMIOS)],
+        objetos(feria) + modelos("Feria.java", "new Objeto"), objetos(armas) + modelos("Armas.java", "new Arma"),
+    ]
+
+
 def premios():
-    """Rareza, nombre y clave del gorro de cada premio, leídos del código."""
-    l = []
-    for m in re.finditer(r'(objeto|gorro|new Premio)\(Rareza\.(\w+), "([^"]+)"(?:, "([^"]+)")?', PREMIOS):
-        l.append((m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
-    l += [(m[2], m[1], None) for m in re.finditer(r'new Aura\("\w+", "([^"]+)", Rareza\.(\w+)', PREMIOS)]
-    return l
+    return sum(capsulas(), [])
+
+
+def escultura(clave):
+    """El modelo de un arma o de un objeto de feria, en diagonal si es alargado."""
+    import generar_armas
+    im = generar_armas.retrato(clave.split("/")[1])
+    if im.height > im.width * 1.7:
+        im = im.rotate(-40, Image.Resampling.BICUBIC, expand=True)
+        im = im.crop(im.getbbox())
+    im.thumbnail((74, 66), Image.Resampling.LANCZOS)
+    sale = Image.new("RGBA", (AN, 80))
+    sale.alpha_composite(im, ((AN - im.width) // 2, (80 - im.height) // 2))
+    return contorno(sale)
 
 
 # --- Tarjeta ------------------------------------------------------------------------------------------------
@@ -312,7 +357,9 @@ def fondo(rareza):
 def tarjeta(rareza, nombre, clave):
     im = fondo(rareza)
     dibujo = DIBUJOS.get(nombre)
-    if clave:
+    if clave and clave.startswith("arma/"):
+        im.alpha_composite(escultura(clave), (0, 21))
+    elif clave:
         im.alpha_composite(gorro(clave), (32, 30))
     elif callable(dibujo):
         im.alpha_composite(dibujo().resize((64, 64), Image.Resampling.NEAREST), (32, 30))

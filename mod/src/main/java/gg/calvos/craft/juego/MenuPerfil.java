@@ -22,15 +22,17 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
- * «Mi perfil»: el menú del que salen todos los demás del jugador. Dice qué hay pendiente y cuánto ha avanzado, y lleva a las misiones de los vecinos, a las semanales, a
- * «Mi colección» y a los progresos de Minecraft, que aquí se ven con lo que falta y lo que pagan. El dibujo sale de herramientas/generar_menu_coleccion.py.
+ * Las misiones semanales y los progresos de Minecraft, con lo que falta y lo que pagan. Se abren desde {@link Perfil}, que toma de aquí cuánto lleva el jugador de cada cosa.
+ * El dibujo sale de herramientas/generar_menu_coleccion.py.
  */
 final class MenuPerfil extends Botonera {
 	private static final Lamina LAMINA = MenuColeccion.LAMINA, COMUN = MenuMisiones.LAMINA;
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608;
 	/** Las cuatro filas de casillas de una página de progresos. */
 	private static final int CASILLAS = 36;
-	private static final String PREMIO = "Completa cuatro y llévate " + Semana.EXTRA + " monedas más y una tirada gratis";
+	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
+	static final int MISIONES = 0, SEMANALES = 1, COLECCION = 2, PROGRESOS = 3;
+	private static final String PREMIO = "Completa cuatro y recibe " + Semana.EXTRA + " monedas más y una tirada gratis";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
 	private enum Pagina {
@@ -50,17 +52,17 @@ final class MenuPerfil extends Botonera {
 	}
 
 	/**
-	 * Una de las cinco líneas.
+	 * Una de las líneas.
 	 * @param aviso si hay algo que recoger; @param ayuda lo que se lee al pasar el ratón
 	 */
-	private record Renglon(String nombre, Item icono, String detalle, String cuenta, int van, int todos, boolean aviso, String ayuda, Consumer<ServerPlayer> accion) {
+	record Renglon(String nombre, Item icono, String detalle, String cuenta, int van, int todos, boolean aviso, String ayuda, Consumer<ServerPlayer> accion) {
 		int color() {
 			return this.aviso || this.van >= this.todos ? VERDE : SUAVE;
 		}
 	}
 
 	private enum Vista {
-		INICIO, SEMANA, PROGRESOS
+		SEMANA, PROGRESOS
 	}
 
 	/** Lo que se ve y, en los progresos, cuál de sus páginas está abierta. */
@@ -74,8 +76,14 @@ final class MenuPerfil extends Botonera {
 		this.colocar();
 	}
 
-	static void abrir(ServerPlayer j) {
-		abrir(j, Vista.INICIO);
+	static Renglon renglon(ServerPlayer j, int cual) {
+		return new MenuPerfil(0, j.getInventory(), j, Vista.PROGRESOS).principio().get(cual);
+	}
+
+	/** Cuánto ha completado de todo: capítulos, piezas y progresos. */
+	static int[] completado(ServerPlayer j) {
+		List<Renglon> l = new MenuPerfil(0, j.getInventory(), j, Vista.PROGRESOS).principio();
+		return new int[] {l.get(MISIONES).van + l.get(COLECCION).van + l.get(PROGRESOS).van, l.get(MISIONES).todos + l.get(COLECCION).todos + l.get(PROGRESOS).todos};
 	}
 
 	static void semana(ServerPlayer j) {
@@ -99,14 +107,10 @@ final class MenuPerfil extends Botonera {
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
 
-	/** Cuánto lleva de lo que se ve; en el principio, el total del jugador: capítulos, piezas y progresos. */
+	/** Cuánto lleva de los progresos que se ven. */
 	private int[] total() {
-		if (this.vista == Vista.PROGRESOS) {
-			List<AdvancementHolder> l = this.pagina != null ? this.pagina.logros() : logros();
-			return new int[] {this.hechos(l), l.size()};
-		}
-		List<Renglon> l = this.principio();
-		return new int[] {l.get(0).van + l.get(3).van + l.get(4).van, l.get(0).todos + l.get(3).todos + l.get(4).todos};
+		List<AdvancementHolder> l = this.pagina != null ? this.pagina.logros() : logros();
+		return new int[] {this.hechos(l), l.size()};
 	}
 
 	private String resumen() {
@@ -128,12 +132,6 @@ final class MenuPerfil extends Botonera {
 		return van + " de " + todos;
 	}
 
-	private static void aIvy(ServerPlayer j) {
-		if (Viajes.enCasa(j)) {
-			Seguimiento.buscar(j, "ivy");
-		}
-	}
-
 	private int hechos(List<AdvancementHolder> l) {
 		return (int) l.stream().filter(a -> Logros.tiene(this.jugador, a)).count();
 	}
@@ -147,9 +145,8 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private List<Renglon> principio() {
-		ServerPlayer j = this.jugador;
-		UUID id = j.getUUID();
-		return List.of(this.misiones(id), this.semanales(id), this.hoy(id), this.coleccion(), this.deProgresos());
+		UUID id = this.jugador.getUUID();
+		return List.of(this.misiones(id), this.semanales(id), this.coleccion(), this.deProgresos());
 	}
 
 	private Renglon misiones(UUID id) {
@@ -164,7 +161,7 @@ final class MenuPerfil extends Botonera {
 		int quedan = Misiones.quedanHoy(id);
 		String detalle = lista ? "Vuelve con " + Misiones.historia(activa).corto + " y cobra" : activa != null ? marcha[0] + (marcha[1].isEmpty() ? "" : ": " + marcha[1])
 			: van == todos ? "Todas las historias completadas" : quedan == 0 ? "Mañana podrás continuar" : quedan == 1 ? "Hoy te queda un capítulo" : "Hoy te quedan " + quedan + " capítulos";
-		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: lo pendiente, lo que pagan y cómo llegar", q -> this.irse(MenuMisiones::libreta));
+		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: capítulos pendientes, recompensas y ubicación", q -> this.irse(MenuMisiones::libreta));
 	}
 
 	private Renglon semanales(UUID id) {
@@ -200,25 +197,10 @@ final class MenuPerfil extends Botonera {
 		);
 	}
 
-	/** Lo que se recoge cada día con Ivy: el regalo y el encargo. */
-	private Renglon hoy(UUID id) {
-		boolean regalo = Economia.pendiente(id), cobrado = Encargos.cobrado(id);
-		Encargos.Encargo e = Encargos.hoy();
-		int lleva = cobrado ? e.cuanto() : Encargos.llevo(this.jugador), racha = Economia.diaDeRacha(id) - (regalo ? 1 : 0);
-		boolean listo = !cobrado && lleva >= e.cuanto();
-		String encargo = e.que() + ": " + lleva;
-		return new Renglon(
-			"Hoy con Ivy", Items.CHEST, regalo ? "Recoge tu regalo en la plaza" : listo ? "Recoge " + Encargos.PAGA + " monedas en la plaza" : cobrado ? "Completado. Vuelve mañana" : encargo,
-			de((regalo ? 0 : 1) + (cobrado ? 1 : 0), 2), (regalo ? 0 : 1) + (cobrado ? 1 : 0), 2, regalo || listo,
-			"Regalo: " + (racha == 1 ? "un día seguido" : racha + " días seguidos") + ". Encargo: " + (cobrado ? "completado" : e.que() + ", " + de(lleva, e.cuanto()) + e.unidad()),
-			regalo || listo ? q -> this.irse(MenuPerfil::aIvy) : q -> this.contestar(cobrado ? "Mañana habrá otro regalo y otro encargo." : e.que() + " en el mundo salvaje y recoge " + Encargos.PAGA + " monedas con Ivy.")
-		);
-	}
-
 	private Renglon coleccion() {
 		Map<String, Boolean> m = Coleccion.todas(this.jugador);
 		int van = (int) m.values().stream().filter(x -> x).count();
-		return new Renglon("Mi colección", Items.ARMOR_STAND, "Títulos, gorros, auras y más", de(van, m.size()), van, m.size(), false, "Todo lo que has ganado y comprado, y cómo conseguir lo que falta", q -> this.irse(MenuColeccion::abrir));
+		return new Renglon("Mi colección", Items.ARMOR_STAND, "Títulos, gorros, auras y más", de(van, m.size()), van, m.size(), false, "Tus premios y compras, y cómo conseguir los que faltan", q -> this.irse(MenuColeccion::abrir));
 	}
 
 	private Renglon deProgresos() {
@@ -234,8 +216,8 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private List<Renglon> renglones() {
-		if (this.vista != Vista.PROGRESOS) {
-			return this.vista == Vista.INICIO ? this.principio() : this.deLaSemana();
+		if (this.vista == Vista.SEMANA) {
+			return this.deLaSemana();
 		}
 		List<Renglon> l = new ArrayList<>();
 		for (Pagina p : Pagina.values()) {
@@ -285,7 +267,7 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private String nombre() {
-		return this.pagina != null ? this.pagina.nombre : this.vista == Vista.PROGRESOS ? "Progresos" : this.vista == Vista.SEMANA ? "Misiones semanales" : "Mi perfil";
+		return this.pagina != null ? this.pagina.nombre : this.vista == Vista.PROGRESOS ? "Progresos" : "Misiones semanales";
 	}
 
 	@Override
@@ -296,28 +278,25 @@ final class MenuPerfil extends Botonera {
 		if (this.vista == Vista.SEMANA) {
 			String v = Semana.plan().vecino();
 			return this.lineas(
-				MenuMisiones.cabecera(this.jugador, 45, frase, 104).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
+				MenuMisiones.cabecera(this.jugador, 45, frase, 104, MenuMisiones.color(v)).append(COMUN.pieza(COMUN.datos.getAsJsonObject("bustos").get(v).getAsString()))
 					.append(COMUN.escribir("mision_nombre", 8.6, 45, "Semana de " + Misiones.historia(v).corto, CLARO)).append(atras(151))
 			);
 		}
 		int[] total = this.total();
-		boolean progresos = this.vista == Vista.PROGRESOS;
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, progresos ? "progresos" : "perfil", this.nombre(), frase);
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, "progresos", this.nombre(), frase);
 		if (frase.isEmpty()) {
 			t.append(COMUN.escribir("mision_frase0", 6.6, Titulos.TEXTO, this.resumen(), MenuMisiones.SALUDO));
 			for (int i = 0; i < 2; i++) {
 				t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(parte(total[0], total[1])).getAsJsonArray().get(i).getAsString(), Titulos.TEXTO + 55 * i, 55, CLARO));
 			}
 		}
-		if (progresos) {
-			t.append(atras(151));
-		}
+		t.append(atras(151));
 		return this.pagina != null ? this.casillas(t) : this.lineas(t);
 	}
 
 	private Component lineas(MutableComponent t) {
 		boolean semana = this.vista == Vista.SEMANA;
-		t.append(LAMINA.pieza(LAMINA.datos.get(semana ? "semana" : this.vista == Vista.PROGRESOS ? "progresos" : "perfil").getAsString()));
+		t.append(LAMINA.pieza(LAMINA.datos.get(semana ? "semana" : "progresos").getAsString()));
 		List<Renglon> filas = this.renglones();
 		for (int i = 0; i < filas.size(); i++) {
 			Renglon r = filas.get(i);
@@ -368,10 +347,8 @@ final class MenuPerfil extends Botonera {
 
 	@Override
 	protected void rellenar() {
-		if (this.vista != Vista.INICIO && this.pagina == null) {
-			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(Vista.INICIO, null), 151, 18.4, 18, 12);
-		}
 		if (this.pagina == null) {
+			this.boton(this.dibujado ? 8 : 45, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver), 151, 18.4, 18, 12);
 			List<Renglon> l = this.renglones();
 			for (int i = 0; i < l.size(); i++) {
 				Renglon r = l.get(i);

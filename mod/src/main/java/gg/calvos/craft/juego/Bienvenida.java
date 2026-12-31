@@ -48,6 +48,9 @@ public final class Bienvenida {
 	/** En cuántas entradas recuerda Ivy que se le puede preguntar. */
 	private static final int PRESENTACIONES = 10;
 	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
+	/** Hasta cuándo no se le cuenta nada más que pueda esperar. */
+	private static final Map<UUID, Integer> CALMA = new HashMap<>();
+	private static final int CALLADO = 2 * 60 * 20;
 
 	/** Tarde: ya lleva minutos jugando, y una ventana lo interrumpiría. */
 	private record Llegada(int cuando, boolean nuevo, boolean tarde) {
@@ -106,6 +109,7 @@ public final class Bienvenida {
 
 	public static void salir(ServerPlayer j) {
 		LLEGADAS.remove(j.getUUID());
+		CALMA.remove(j.getUUID());
 		if (RECIBIDOS.remove(j.getUUID())) {
 			Discord.ivy("🔴 **" + j.getGameProfile().name() + "** se ha ido");
 		}
@@ -125,6 +129,11 @@ public final class Bienvenida {
 		return !RECIBIDOS.contains(j.getUUID()) || l != null && l.nuevo;
 	}
 
+	/** Acaba de entrar y ya ha leído, o va a leer, los avisos de la entrada. */
+	static boolean reciente(ServerPlayer j) {
+		return LLEGADAS.containsKey(j.getUUID()) || CALMA.getOrDefault(j.getUUID(), 0) > CalvosCraft.servidor().getTickCount();
+	}
+
 	/** Cuando el logo ya se ha ido: una sola cosa, y solo si hace falta. */
 	private static void segundoPaso(ServerPlayer j, Llegada llegada) {
 		if (Boolean.getBoolean("calvoscraft.sinVolumen") && j.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
@@ -135,6 +144,7 @@ public final class Bienvenida {
 		}
 		if (llegada.nuevo) {
 			Ventanas.bienvenida(j);
+			Novedades.conocer(j);
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false, true));
 			return;
 		}
@@ -142,11 +152,11 @@ public final class Bienvenida {
 			LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LUEGO, false, true));
 			return;
 		}
-		if (!llegada.tarde) {
-			avisarVersion(j);
-			ofrecerModpack(j);
-		}
-		if (Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES) {
+		CALMA.put(j.getUUID(), CalvosCraft.servidor().getTickCount() + CALLADO);
+		// Una sola cosa, por este orden: la ventana del modpack, las novedades, el evento de hoy, Ivy y los lugares nuevos. Lo que no sale espera a la próxima entrada.
+		boolean dicho = reabrir(j) || !llegada.tarde && (avisarVersion(j) || ofrecerModpack(j)) || Novedades.avisar(j) || Consejos.evento(j);
+		boolean presentada = !dicho && Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES;
+		if (presentada) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
 			j.sendSystemMessage(Chat.vecino("ivy", Texto.de("&f¿Tienes dudas? Escribe &e\"/ivy\"&f y tu pregunta. ").append(Texto.propio("&d[Preguntar]", Ventanas.IVY, "&7Resuelvo cualquier duda sobre el servidor"))));
 		}
@@ -154,32 +164,49 @@ public final class Bienvenida {
 			Parcelas.cuenta(j.getUUID()).avisos.forEach(a -> j.sendSystemMessage(Texto.aviso(a)));
 			Parcelas.cambiar(j.getUUID(), c -> c.avisos.clear());
 		}
-		Descubre.avisar(j);
+		Paqueteria.alEntrar(j);
+		dicho = dicho || presentada || Descubre.avisar(j);
 		Calvomatica.devolver(j);
+		Suerte.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
-		} else if (recordarModpack(j)) {
+		} else if (dicho && !presentada || recordarModpack(j)) {
+			return;
+		} else if (!dicho && Consejos.consejo(j, Economia.pendiente(j.getUUID()))) {
 			return;
 		} else if (Economia.pendiente(j.getUUID())) {
 			j.sendSystemMessage(Chat.vecino("ivy", "Tu regalo de hoy " + (Monumento.fiesta(Economia.hoy()) ? "es doble y " : "") + "está disponible en la plaza."));
 		}
 	}
 
+	/** Con el launcher y un modpack viejo: el juego seguía abierto cuando salió la actualización. Se repite en cada entrada, hasta que lo reabra. */
+	private static boolean reabrir(ServerPlayer j) {
+		if (Modpack.de(j) != Modpack.Estado.VIEJO || !Acceso.conLauncher(j)) {
+			return false;
+		}
+		j.sendSystemMessage(Texto.aviso("&fHay una actualización. Cierra el juego y ábrelo otra vez con &bCalvosCraft Launcher&f: se instalará sola."));
+		return true;
+	}
+
 	/** Al entrar con un modpack viejo, una ventana la primera vez con cada versión. Con el launcher no hace falta: se actualiza solo al pulsar «Jugar». */
-	private static void avisarVersion(ServerPlayer j) {
+	private static boolean avisarVersion(ServerPlayer j) {
 		if (Modpack.de(j) == Modpack.Estado.VIEJO && !Acceso.conLauncher(j) && !Modpack.VERSION.equals(Parcelas.cuenta(j.getUUID()).modpack) && j.containerMenu == j.inventoryMenu) {
 			anotarModpack(j);
 			Ventanas.versionNueva(j);
+			return true;
 		}
+		return false;
 	}
 
 	/** A quien juega en Java sin nuestros mods, una ventana una sola vez. Quien acaba de llegar tiene el botón en la bienvenida, y la ventana espera a su siguiente entrada. */
-	private static void ofrecerModpack(ServerPlayer j) {
+	private static boolean ofrecerModpack(ServerPlayer j) {
 		if (Modpack.de(j) == Modpack.Estado.NO && !Parcelas.cuenta(j.getUUID()).sinModpack && j.containerMenu == j.inventoryMenu) {
 			anotarModpack(j); // La línea del chat, dentro de una semana.
 			Ventanas.sinModpack(j, false);
+			return true;
 		}
+		return false;
 	}
 
 	private static void anotarModpack(ServerPlayer j) {

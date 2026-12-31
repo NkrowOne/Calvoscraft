@@ -15,13 +15,13 @@ public final class NocheTumba {
 	private NocheTumba() {
 	}
 
-	private static boolean es(AbstractContainerScreen<?> pantalla) {
-		return pantalla.getTitle().visit((estilo, texto) -> estilo.getFont() instanceof FontDescription.Resource r && r.id().getPath().equals("tumba") ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
+	static boolean es(AbstractContainerScreen<?> pantalla, String letra) {
+		return pantalla.getTitle().visit((estilo, texto) -> estilo.getFont() instanceof FontDescription.Resource r && r.id().getPath().equals(letra) ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
 	}
 
 	/** Con el origen en la esquina del cofre. */
 	public static void pintar(AbstractContainerScreen<?> pantalla, GuiGraphicsExtractor g) {
-		if (!es(pantalla)) {
+		if (!es(pantalla, "tumba")) {
 			return;
 		}
 		double t = System.currentTimeMillis() % 3_600_000 / 1000.0;
@@ -44,7 +44,7 @@ public final class NocheTumba {
 		p.fin();
 	}
 
-	private static void punto(Pintor p, float x, float y, float r, int color) {
+	static void punto(Pintor p, float x, float y, float r, int color) {
 		float u = p.unidad();
 		p.caja((x - r) / u, (y - r) / u, 2 * r / u, 2 * r / u, r / u, color);
 	}

@@ -32,7 +32,7 @@ public final class Reinicio {
 	private static final LocalTime HORA = LocalTime.parse(System.getProperty("calvoscraft.reinicio", "06:00"));
 	private static final int DIARIO = 300;
 	/** Segundos que faltan en cada mensaje del chat. */
-	private static final int[] MENSAJES = {300, 60, 30, 10};
+	private static final int[] MENSAJES = {300, 180, 120, 60, 30, 10};
 	/** Lo que se espera a que se despida a todos antes de cerrar. */
 	private static final long DESPEDIDA = TimeUnit.SECONDS.toNanos(3);
 
@@ -176,7 +176,7 @@ public final class Reinicio {
 	}
 
 	private static void avisar(ServerPlayer j, int quedan) {
-		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Todo queda guardado." : "")));
+		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Tu progreso está guardado." : "")));
 	}
 
 	/** Los gráficos pueden terminar de cargarse a mitad de la cuenta. */
@@ -207,7 +207,7 @@ public final class Reinicio {
 		fin = System.nanoTime();
 		recoger();
 		for (ServerPlayer j : todos) {
-			j.connection.disconnect(Texto.de("&6CalvosCraft se está reiniciando.\n\n&fTodo queda guardado. Vuelve en un par de minutos."));
+			j.connection.disconnect(Texto.de("&6CalvosCraft se está reiniciando.\n\n&fTu progreso está guardado. Vuelve en unos minutos."));
 		}
 	}
 

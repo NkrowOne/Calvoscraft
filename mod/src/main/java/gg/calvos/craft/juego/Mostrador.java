@@ -3,8 +3,10 @@ package gg.calvos.craft.juego;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Vecinos;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,15 +22,49 @@ public final class Mostrador {
 		PUESTOS.put("mercado", Mercado::abrir);
 		PUESTOS.put(Armeria.CLAVE, Armeria::abrir);
 		PUESTOS.put("inmobiliaria", MenuInmobiliaria::abrir);
+		PUESTOS.put(Sastreria.CLAVE, Sastreria::abrir);
+		PUESTOS.put(Bazar.CLAVE, Bazar::abrir);
+		PUESTOS.put(Comida.CLAVE, Comida::abrir);
+		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
+	}
+
+	/** A menos de estos bloques del puesto, su orden abre el menú en vez de señalar el camino. */
+	private static final int CERCA = 6;
+	/** Quien acaba de tener abierto el menú de un puesto lo vuelve a abrir con su orden si no se ha movido de ahí: sale de él con «Volver» y quiere regresar. */
+	private static final int SIN_MOVERSE = 3;
+	private static final long RECIENTE = 5 * 60_000L;
+	private static final Map<UUID, Visto> VISTOS = new HashMap<>();
+
+	private record Visto(String clave, BlockPos donde, long cuando) {
 	}
 
 	private Mostrador() {
 	}
 
+	/** El jugador tiene delante el menú de ese puesto. */
+	static void visto(ServerPlayer j, String clave) {
+		VISTOS.put(j.getUUID(), new Visto(clave, j.blockPosition(), System.currentTimeMillis()));
+	}
+
+	public static void salir(UUID id) {
+		VISTOS.remove(id);
+	}
+
+	/** Si su orden abre el menú sin más: está junto al puesto o acaba de salir de su menú. */
+	static boolean aMano(ServerPlayer j, String clave) {
+		JsonObject m = Boceto.DATOS.getAsJsonObject(clave);
+		if (m != null && Proteccion.ciudad(j) && Math.abs(j.getX() - m.get("x").getAsDouble()) <= CERCA && Math.abs(j.getZ() - m.get("z").getAsDouble()) <= CERCA && Math.abs(j.getY() - m.get("y").getAsDouble()) <= CERCA) {
+			return true;
+		}
+		Visto v = VISTOS.get(j.getUUID());
+		return v != null && v.clave.equals(clave) && System.currentTimeMillis() - v.cuando < RECIENTE && v.donde.closerThan(j.blockPosition(), SIN_MOVERSE);
+	}
+
 	/** Lo que pasa al hacer clic en quien lo atiende. */
 	public static void abrir(ServerPlayer j, String clave) {
 		Seguimiento.encontrado(j, Vecinos.quienAtiende(clave));
-		PUESTOS.get(clave).accept(j);
+		PUESTOS.getOrDefault(clave, q -> {
+		}).accept(j); // Un puesto puede estar ya en la ciudad y no tener menú todavía.
 	}
 
 	/** El puesto del que es ese bloque, o null. */
@@ -48,10 +84,10 @@ public final class Mostrador {
 		return null;
 	}
 
-	/** Señala el camino hasta quien atiende el puesto, para hablar con él; si ya se estaba señalando, deja de hacerlo. Si la ciudad aún no tiene el puesto, abre su menú. */
+	/** Señala el camino hasta quien atiende el puesto, para hablar con él; si ya se estaba señalando, deja de hacerlo. Si la ciudad aún no tiene el puesto o el jugador lo tiene a mano, abre su menú. */
 	static void guiar(ServerPlayer j, String clave) {
 		String quien = Vecinos.quienAtiende(clave);
-		if (quien == null) {
+		if (quien == null || aMano(j, clave)) {
 			abrir(j, clave);
 			return;
 		}

@@ -8,6 +8,7 @@ import json
 import math
 import random
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -257,6 +258,77 @@ def parcela():
 
 
 @icono
+def parcela_mediana():
+    """Dos plantas, porche y dos árboles."""
+    m = Mini(26, 30, 24)
+    m.caja(-11, 0, -8, 11, 2, 8, (134, 92, 58))
+    m.caja(-11, 2, -8, 11, 3.4, 8, VERDE)
+    b, azul = 3.4, (76, 132, 214)
+    m.caja(-8, b, -4, 4, b + 11, 5, CREMA)
+    m.caja(-8.4, b + 5.2, -4.4, 4.4, b + 6, 5.4, MADERA2)
+    for i in range(6):
+        q = i / 6
+        m.caja(-2 - 7.4 * (1 - q), b + 11 + i, -5, -2 + 7.4 * (1 - q), b + 12.1 + i, 6, azul if i % 2 else (64, 112, 190))
+    m.caja(1.2, b + 12, 1, 3.2, b + 17.6, 3, ROJO2)
+    m.caja(-3.4, b, -4.6, -0.8, b + 4.4, -4, ROJO2)
+    for x, y in ((-7, 1.6), (0.8, 1.6), (-7, 7.4), (-3.2, 7.4), (0.8, 7.4)):
+        m.caja(x, b + y, -4.6, x + 2.4, b + y + 2.4, -4, (255, 226, 130), liso=True)
+    m.caja(7.4, b, 1, 8.6, b + 4, 2.2, MADERA2)
+    m.caja(5.4, b + 4, -1, 10.4, b + 9.4, 4, VERDE2)
+    m.caja(6, b, -5.6, 9.4, b + 1.8, -3.4, VERDE2)
+    for x in (-10.4, 5, 7.6, 10):
+        m.caja(x, b, -7.4, x + 0.9, b + 3, -6.6, BLANCO)
+    m.caja(5, b + 1.4, -7.3, 10.8, b + 2.2, -6.7, BLANCO)
+    return m
+
+
+@icono
+def parcela_grande():
+    """Una mansión con dos torres, bandera y fuente."""
+    m = Mini(30, 30, 24)
+    m.caja(-13, 0, -9, 13, 2, 9, (134, 92, 58))
+    m.caja(-13, 2, -9, 13, 3.4, 9, VERDE)
+    b, tejado = 3.4, MORADO
+    m.caja(-7, b, -1, 7, b + 9, 7, BLANCO)
+    for i in range(5):
+        q = i / 5
+        m.caja(-8 * (1 - q * 0.7), b + 9 + i, -2, 8 * (1 - q * 0.7), b + 10.1 + i, 8, tejado if i % 2 else (132, 78, 200))
+    for s in (-1, 1):
+        cx = 8.6 * s
+        m.caja(cx - 2.8, b, -3, cx + 2.8, b + 13, 3, CREMA)
+        for i in range(5):
+            q = 3.6 * (1 - i / 5)
+            m.caja(cx - q, b + 13 + 1.2 * i, -q, cx + q, b + 14.3 + 1.2 * i, q, tejado if i % 2 else (132, 78, 200))
+        for y in (3, 8.4):
+            m.caja(cx - 1.1, b + y, -3.6, cx + 1.1, b + y + 2.8, -3, (255, 226, 130), liso=True)
+    m.caja(-1.8, b, -1.8, 1.8, b + 5.4, -1, MADERA2)
+    m.caja(-2.6, b + 5.4, -2.6, 2.6, b + 6.4, -1, ORO)
+    for x in (-5.4, 3.4):
+        m.caja(x, b + 4.4, -1.6, x + 2, b + 7, -1, (255, 226, 130), liso=True)
+    m.caja(-0.3, b + 14, 2, 0.3, b + 21, 2.6, MADERA2)
+    m.caja(0.3, b + 17.6, 2, 5, b + 20.8, 2.5, ORO)
+    m.caja(-3, b, -7.6, 3, b + 1.4, -4, PIEDRA)
+    m.caja(-2.2, b + 1.2, -6.9, 2.2, b + 1.7, -4.7, CELESTE)
+    m.caja(-0.5, b + 1.4, -6.3, 0.5, b + 4.4, -5.3, CELESTE, liso=True)
+    return m
+
+
+def alerta():
+    """La señal de peligro, enorme, de las ventanas que lo borran todo. No es la figura de ningún título."""
+    m = Mini(24, 24, 12)
+    m.f = Foto(700, 36, -99, math.radians(24), -math.radians(12))  # Más grande que las figuras.
+    filas = 16
+    for i in range(filas):
+        a, y = 10.6 * (1 - i / filas) + 0.6, i * 1.12
+        m.caja(-a, y, -1.6, a, y + 1.12, 1.6, ROJO if i else ROJO2)
+        if i and a > 3:
+            m.caja(2.5 - a, y, -2.1, a - 2.5, y + 1.12, -1.6, (255, 206, 64))
+    m.caja(-1.15, 5.6, -2.9, 1.15, 12, -2.1, NEGRO)
+    m.caja(-1.15, 2.3, -2.9, 1.15, 4.5, -2.1, NEGRO)
+    return m
+
+
+@icono
 def venta():
     """La casa, con su cartel."""
     m = Mini(23, 28, 18)
@@ -266,19 +338,21 @@ def venta():
     return m
 
 
+class Dibujada(Mini):
+    """Una figura ya pintada, en iconos/."""
+
+    def __init__(self, nombre):
+        self.f = self
+        self.nombre = nombre
+
+    def revelar(self, lado=None):
+        return Mini.revelar(self, lado) if lado else Image.open(Path(__file__).parent / f"iconos/{self.nombre}.png").convert("RGBA")
+
+
 @icono
 def monedas():
-    m = Mini(22, 24, 26)
-    for i in range(6):
-        m.moneda(-4.4 + (i % 2) * 0.5, i * 1.75, 2)
-    for i in range(3):
-        m.moneda(4.6 - (i % 2) * 0.5, i * 1.75, 0)
-    m.moneda(-1.2, 0, -6.4)
-    # Una de pie, que salta.
-    for w, h in ((3.6, 2), (2, 3.6), (3, 3)):
-        m.caja(4.4 - w, 11.6 - h, -1, 4.4 + w, 11.6 + h, 0.6, ORO, gira=(0, 0, 14), centro=(4.4, 11.6, 0))
-    m.caja(3.6, 9.8, -1.3, 5.2, 13.4, -0.9, (255, 236, 150), gira=(0, 0, 14), centro=(4.4, 11.6, 0), liso=True)
-    return m
+    """Pilas de la misma moneda que acompaña al número (generar_monedas.py)."""
+    return Dibujada("monton")
 
 
 @icono
@@ -685,7 +759,172 @@ def actualizar():
     return m
 
 
+@icono
+def mercado():
+    """Un puesto con su toldo de rayas y la fruta delante."""
+    m = Mini(24, 26, 16)
+    m.caja(-8, 0, -4, 8, 6, 4, MADERA, ["MMMMMMMMMMMMMMMM", "mmmmmmmmmmmmmmmm", "MmmmMmmmmMmmmmMm", "mmmmmmmmmmmmmmmm", "MMMMMMMMMMMMMMMM"])
+    m.caja(-8.4, 6, -4.6, 8.4, 7, 4.4, MADERA2)
+    for x, c in ((-6.4, ROJO), (-3, ORO), (0.4, VERDE), (3.8, (250, 150, 60))):
+        m.caja(x, 7, -3.6, x + 2.6, 9.2, -0.6, c)
+    for x in (-8, 7):
+        m.caja(x, 6, 2.6, x + 1, 15, 3.6, MADERA2)
+    for i in range(8):
+        c = VERDE if i % 2 == 0 else BLANCO
+        m.caja(-9 + i * 2.25, 15, -3.4, -6.75 + i * 2.25, 16.6, 4.4, c)
+        m.caja(-9 + i * 2.25, 13.4, -5.6, -6.75 + i * 2.25, 15.4, -3.4, c)
+        m.caja(-9 + i * 2.25, 11.8, -6.2, -6.75 + i * 2.25, 13.6, -5.4, c)
+    return m
+
+
+@icono
+def armeria():
+    """Una espada delante de un escudo redondo."""
+    m = Mini(22, 24, 10)
+    for w, y0, y1 in ((3.4, 1, 15), (5.6, 2.4, 13.6), (7, 4.6, 11.4)):
+        m.caja(-w, y0, 0, w, y1, 1.6, ROJO)
+    for w, y0, y1 in ((2.6, 2, 14), (4.6, 3.4, 12.6), (5.8, 5.4, 10.6)):
+        m.caja(-w, y0, -0.7, w, y1, 0, ROJO2)
+    m.caja(-1.8, 6.2, -1.6, 1.8, 9.8, -0.7, ORO)
+    g = dict(gira=(0, 0, -42), centro=(0, 8, -3))
+    m.caja(-1.3, 6, -3.6, 1.3, 19, -2.4, HIERRO, **g)
+    m.caja(-0.4, 6, -3.9, 0.4, 18, -3.6, BLANCO, **g)
+    m.caja(-0.7, 19, -3.5, 0.7, 20.4, -2.5, HIERRO, **g)
+    m.caja(-3.6, 4.4, -4, 3.6, 6, -2, ORO, **g)
+    m.caja(-0.9, -0.6, -3.7, 0.9, 4.4, -2.3, MADERA2, **g)
+    m.caja(-1.4, -2.2, -4, 1.4, -0.6, -2, ORO, **g)
+    return m
+
+
+@icono
+def cama():
+    """La casa guardada: la cama a la que se vuelve."""
+    m = Mini(23, 34, 24)
+    for x in (-6, 4.4):
+        for z in (-9, 7.4):
+            m.caja(x, 0, z, x + 1.6, 3, z + 1.6, MADERA2)
+    m.caja(-6, 2.4, -9, 6, 4.4, 9, MADERA)
+    m.caja(-6, 4.4, -9, 6, 7, 3.4, ROJO)
+    m.caja(-6.2, 4, -9.2, 6.2, 7.2, 1.4, ROJO)
+    m.caja(-6.2, 4.2, 1.4, 6.2, 7.3, 3.4, BLANCO)
+    m.caja(-6, 4.4, 3.4, 6, 6.4, 9, (226, 232, 242))
+    m.caja(-4.6, 6.2, 4, 4.6, 8.4, 8.2, BLANCO)
+    m.caja(-6.4, 2, 9, 6.4, 11.6, 10.4, MADERA2)
+    return m
+
+
+@icono
+def salvaje():
+    """Un trozo de bosque con su montaña y una tienda."""
+    m = Mini(25, 30, 20)
+    m.caja(-9, 0, -8, 9, 2, 8, VERDE)
+    for w, y0, y1, c in ((5.4, 2, 6, PIEDRA2), (4, 6, 10, PIEDRA), (2.6, 10, 13.4, PIEDRA), (1.6, 13.4, 16, BLANCO)):
+        m.caja(3 - w, y0, 3 - w * 0.7, 3 + w, y1, 3 + w * 0.7, c)
+    for x, z, k in ((-5.6, 1.6, 1.15), (-6.4, -4.8, 0.8)):
+        m.caja(x - 0.7 * k, 2, z - 0.7 * k, x + 0.7 * k, 5 * k + 1, z + 0.7 * k, MADERA2)
+        for w, y0, y1 in ((3, 4, 7), (2.3, 7, 9.6), (1.3, 9.6, 12)):
+            m.caja(x - w * k, 1 + y0 * k, z - w * k, x + w * k, 1 + y1 * k, z + w * k, VERDE2 if w != 2.3 else (84, 164, 72))
+    for i in range(5):
+        m.caja(1.2 + i * 0.75, 2 + i * 1.05, -6.6, 8.2 - i * 0.75, 3.05 + i * 1.05, -2.2, ORO if i % 2 else (246, 184, 70))
+    m.caja(3.9, 2, -6.9, 5.5, 4.8, -6.5, NEGRO)
+    return m
+
+
+@icono
+def campana():
+    """Los avisos que han llegado."""
+    m = Mini(20, 26, 12)
+    g = dict(gira=(0, 0, 14), centro=(0, 16, 0))
+    m.caja(-1.9, -0.6, -1.9, 1.9, 3, 1.9, (150, 92, 30), **g)
+    for w, y0, y1 in ((7.4, 2.4, 4.2), (5.6, 4.2, 6), (4.6, 6, 12.6), (3.8, 12.6, 14.2), (2.4, 14.2, 15.4)):
+        m.caja(-w, y0, -w, w, y1, w, ORO if w != 5.6 else ORO2, **g)
+    m.caja(-1.1, 15.4, -1.1, 1.1, 18, 1.1, ORO2, **g)
+    return m
+
+
+@icono
+def ajustes():
+    """Una rueda dentada."""
+    m = Mini(21, 24, 10)
+    for g in (0, 45, 90, 135):
+        m.caja(-1.8, -1, -1.6, 1.8, 17, 1.6, PIEDRA, gira=(0, 0, g), centro=(0, 8, 0))
+    for g in (0, 22.5, 45, 67.5):
+        m.caja(-6, 5.4, -2, 6, 10.6, 2, HIERRO, gira=(0, 0, g), centro=(0, 8, 0))
+        m.caja(-6, 5.4, -2, 6, 10.6, 2, HIERRO, gira=(0, 0, g + 90), centro=(0, 8, 0))
+    for g in (0, 45):
+        m.caja(-2.8, 5.2, -2.6, 2.8, 10.8, -2, AZUL, gira=(0, 0, g), centro=(0, 8, 0))
+    return m
+
+
+@icono
+def regalo():
+    """El de Ivy de cada día."""
+    m = Mini(20, 28, 20)
+    m.caja(-6, 0, -6, 6, 8.4, 6, MORADO)
+    m.caja(-6.7, 8.4, -6.7, 6.7, 11.4, 6.7, (176, 122, 240))
+    m.caja(-1.4, 0, -6.4, 1.4, 11.6, 6.4, ORO)
+    m.caja(-6.4, 0, -1.4, 6.4, 8.4, 1.4, ORO)
+    m.caja(-1.4, 8.4, -7, 1.4, 11.9, 7, ORO)
+    m.caja(-7, 8.4, -1.4, 7, 11.9, 1.4, ORO)
+    for q in (-1, 1):
+        a, b = sorted((0.6 * q, 5 * q))
+        m.caja(a, 11.9, -1.3, b, 15, 1.3, ORO, gira=(0, 0, 24 * q))
+    m.caja(-1.3, 11.8, -1.7, 1.3, 14, 1.7, ORO2)
+    return m
+
+
 # --- Uno por cada juego, con la clave de Partida.Tipo: solo se usan en las tarjetas (cliente/Tarjetas.java) ---
+
+
+@icono
+def taller():
+    """Un martillo apoyado en un yunque."""
+    m = Mini(22, 28, 16)
+    H1, H2 = (112, 120, 138), (84, 92, 110)
+    m.caja(-5.4, 0, -4, 5.4, 2, 4, H2)
+    m.caja(-3.8, 2, -3, 3.8, 3.4, 3, H1)
+    m.caja(-2.4, 3.4, -2.2, 2.4, 6.4, 2.2, H2)
+    m.caja(-6, 6.4, -3.4, 6, 10.4, 3.4, H1)
+    m.caja(-9.4, 7.6, -2.2, -6, 10.4, 2.2, H1)
+    m.caja(6, 8.4, -2.8, 8, 10.4, 2.8, H1)
+    m.caja(-6, 10.4, -3.4, 6, 10.8, 3.4, HIERRO)
+    m.caja(-3, 10.8, -1.6, 2.4, 11.5, 0.6, (255, 150, 60), liso=True)
+    g = dict(gira=(0, 0, 38), centro=(0, 11, -2))
+    m.caja(-0.9, 13.6, -2.9, 0.9, 25, -1.1, MADERA, **g)
+    m.caja(-1.2, 21, -3.2, 1.2, 25.4, -0.8, ROJO2, **g)
+    m.caja(-4, 10.6, -4, 4, 14.4, 0, HIERRO, **g)
+    m.caja(-4.5, 10.3, -4.3, -2.7, 14.7, 0.3, ORO, **g)
+    m.caja(2.7, 10.3, -4.3, 4.5, 14.7, 0.3, ORO, **g)
+    return m
+
+
+@icono
+def paquetes():
+    """Una caja de cartón precintada, con su etiqueta, y otra más pequeña encima."""
+    m = Mini(22, 30, 20)
+    carton, claro, cinta = (196, 146, 92), (214, 166, 110), (240, 214, 160)
+    m.caja(-7.4, 0, -6, 7.4, 10, 6, carton)
+    m.caja(-7.5, 6.8, -6.1, 7.5, 10.1, 6.1, claro)
+    m.caja(-1.5, 6, -6.4, 1.5, 10.4, 6.4, cinta, liso=True)
+    m.caja(2.6, 1.4, -6.4, 6.4, 5, -6, BLANCO, ["wwwww", "wnnnw", "wwwww", "wnnww"], liso=True)
+    m.caja(-4.6, 10.2, -3.6, 3, 16.4, 3.4, claro)
+    m.caja(-4.7, 12.4, -3.8, 3.1, 13.8, 3.6, ROJO, liso=True)
+    m.caja(-1.6, 10.2, -3.8, 0, 16.6, 3.6, ROJO, liso=True)
+    return m
+
+
+@icono
+def recetas():
+    """Una mesa de trabajo con la cuadrícula arriba y un martillo apoyado."""
+    m = Mini(24, 28, 30)
+    lado = ["mmmmmmmmmmmm", "mMMMMMMMMMMm", "mMhhMMMMnMMm", "mMhhhMMnMnMm", "mMMbMMMMnMMm", "mMMbMMMMbMMm", "mMMbMMMMbMMm", "mMMMMMMMMMMm", "bbbbbbbbbbbb"]
+    m.caja(-7, 0, -7, 7, 10, 7, MADERA, lado, lado)
+    m.caja(-7.6, 10, -7.6, 7.6, 12, 7.6, (176, 120, 72), arriba=["bbbbbbbbbbb", "bccccccccmb", "bcMMcMMcMMb"[:11], "bcMMcMMcMMb", "bccccccccmb", "bcMMcMMcMMb", "bcMMcMMcMMb", "bccccccccmb", "bcMMcMMcMMb", "bcMMcMMcMMb", "bbbbbbbbbbb"])
+    m.caja(-5.4, 12, -5.4, -2, 15.2, -2, (120, 206, 250), liso=True)
+    m.caja(1.6, 12, 0.4, 4.8, 15, 3.6, ORO)
+    m.caja(4.6, 12.2, -6.6, 6, 13.6, 1.6, MADERA2, gira=(0, 24, 0))
+    m.caja(2.6, 12, -7.4, 8, 14.6, -4.8, HIERRO, gira=(0, 24, 0))
+    return m
 
 
 @icono
@@ -769,6 +1008,30 @@ def juego_creeper():
 
 
 @icono
+def juego_esbirros():
+    """La capucha del Verdugo, con su hacha detrás."""
+    m = Mini(25, 26, 14)
+    capa, capa2, filo = (112, 48, 62), (80, 32, 44), (226, 232, 240)
+    g = dict(gira=(0, 0, -36), centro=(5, 4, 5))
+    m.caja(3, -4, 4, 5, 20, 6, MADERA, **g)
+    m.caja(2.6, 11, 3.6, 5.4, 18, 6.4, ORO, **g)
+    for q in (-1, 1):
+        for a, b, y0, y1, c in ((1, 3.4, 12.4, 16.6, PIEDRA2), (3.4, 5.6, 11, 18, PIEDRA), (5.6, 7, 9.6, 19.4, filo)):
+            x0, x1 = sorted((4 + a * q, 4 + b * q))
+            m.caja(x0, y0, 4.2, x1, y1, 5.8, c, **g)
+    m.caja(3, 20, 4, 5, 22.4, 6, BLANCO, **g)
+    LETRA.update({"1": capa, "2": capa2, "3": (255, 70, 50), "4": (255, 190, 120)})
+    cara = ["1111111111", "2221111222", "1222112221", "1n34n1n43n", "1nnnn1nnnn", "1112112111", "1wnwnwnwn1", "1wwwwwwww1", "1111111111", "2111oo1112"]
+    m.caja(-6.4, 0, -5.4, 5.6, 11.4, 5, capa, cara)
+    m.caja(-7, 0, -5.8, 6.2, 1.6, 5.6, HIERRO)
+    m.caja(-1.6, -0.6, -6.6, 0.8, 1.8, -5.6, ORO, liso=True)
+    for i in range(20):  # la punta, en capas finas para que no parezca una escalera
+        r = 6 * (1 - i / 21) ** 0.85
+        m.caja(-0.4 - r, 11.4 + i * 0.55, -0.2 - r * 0.88 + i * 0.08, -0.4 + r, 11.95 + i * 0.55, -0.2 + r * 0.88 + i * 0.08, capa, liso=True)
+    return m
+
+
+@icono
 def juego_dice():
     """El micrófono del presentador, sobre los cuatro colores del plató."""
     m = Mini(23, 30, 24)
@@ -804,6 +1067,83 @@ def juego_brocha():
     return m
 
 
+def senal():
+    """La de las ventanas del modpack, con su resplandor aparte, y la que va como letra en las demás (generar_recursos.py y generar_menus_bedrock.py)."""
+    im = alerta().revelar(512)
+    im = im.crop(im.getbbox())
+    grande = Image.new("RGBA", (max(im.size),) * 2)
+    grande.alpha_composite(im, ((grande.width - im.width) // 2, (grande.height - im.height) // 2))
+    ventana = RES / "textures/gui/ventana"
+    grande.quantize(255, Image.Quantize.FASTOCTREE).save(ventana / "alerta.png", optimize=True)
+    y, x = np.mgrid[-1:1:256j, -1:1:256j]
+    halo = np.full((256, 256, 4), (232, 60, 60, 0), float)
+    halo[..., 3] = 150 * np.clip(1 - np.hypot(x, y * 1.25), 0, 1) ** 1.6
+    Image.fromarray(halo.round().astype("uint8")).save(ventana / "alerta_halo.png", optimize=True)
+    im.resize((round(im.width * 224 / im.height), 224), Image.Resampling.LANCZOS).quantize(255, Image.Quantize.FASTOCTREE).save(RES / "textures/font/alerta.png", optimize=True)
+
+
+@icono
+def bazar():
+    """Una guitarra sobre una tarima, con una nota."""
+    m = Mini(24, 24, 10)
+    CAJA, ARO = (232, 164, 84), (150, 84, 40)
+    m.caja(-9, 0, -5, 9, 1.4, 5, MORADO)
+    m.caja(-9.4, 1.4, -5.4, 9.4, 2.2, 5.4, ORO)
+    g = dict(gira=(0, 0, 20), centro=(0, 9, 0))
+    for w, y0, y1 in ((3.2, 2.4, 12), (4.8, 3.4, 8.2), (4, 9, 11.6), (5.4, 4.4, 7.4)):
+        m.caja(-w, y0, -1.2, w, y1, 1.2, CAJA, **g)
+    m.caja(-1.7, 6.6, -1.6, 1.7, 9.6, -1.2, (72, 40, 26), **g)
+    m.caja(-2.2, 4.2, -1.8, 2.2, 5, -1.2, ARO, **g)
+    m.caja(-0.9, 9.6, -1.9, 0.9, 19, -0.8, ARO, **g)
+    m.caja(-0.3, 5, -2.1, 0.3, 19, -1.9, BLANCO, liso=True, **g)
+    m.caja(-1.6, 19, -1.9, 1.6, 22, -0.7, (112, 58, 32), **g)
+    for y in (19.5, 21):
+        m.caja(-2.4, y, -1.6, 2.4, y + 0.6, -1, ORO, **g)
+    m.caja(-8.4, 13, -1.4, -5.8, 15.2, 0, ROSA)
+    m.caja(-6.6, 14, -1.4, -5.8, 20, 0, ROSA)
+    m.caja(-6.6, 18.6, -1.4, -4, 20, 0, ROSA)
+    return m
+
+
+@icono
+def sastreria():
+    """Una mochila junto a un carrete de hilo con su aguja."""
+    m = Mini(23, 26, 14)
+    HOJA, HOJA2 = (92, 158, 92), (62, 116, 70)
+    m.caja(-8, 0, -2.4, 3, 12, 3.6, HOJA)
+    m.caja(-7.2, 12, -1.8, 2.2, 13.4, 3, HOJA2)
+    m.caja(-8.3, 7.6, -3, 3.3, 12.4, 0, HOJA2)
+    m.caja(-6.4, 1.2, -4.2, 1.4, 6.4, -2.4, HOJA2)
+    for x in (-6, -0.6):
+        m.caja(x, 5.4, -3.5, x + 1.6, 11, -2.9, MADERA2)
+        m.caja(x, 7, -3.9, x + 1.6, 8.6, -3.4, ORO)
+    m.caja(-4.2, 13.4, 0, -3.2, 15.4, 1.2, MADERA2)
+    m.caja(-1.8, 13.4, 0, -0.8, 15.4, 1.2, MADERA2)
+    m.caja(-4.2, 14.8, 0, -0.8, 15.8, 1.2, MADERA2)
+    m.caja(3.4, 0, -6.4, 9.4, 1.4, -0.4, MADERA)
+    m.caja(4.2, 1.4, -5.6, 8.6, 7.2, -1.2, MORADO, ["llll", "ssss", "llll", "llll", "ssss", "llll"], ["llll", "ssss", "llll", "llll", "ssss", "llll"])
+    m.caja(3.4, 7.2, -6.4, 9.4, 8.6, -0.4, MADERA)
+    m.caja(9.2, 1, -7.4, 9.9, 14, -6.7, HIERRO, gira=(0, 0, 24), centro=(9.5, 1, -7))
+    return m
+
+
+@icono
+def comida():
+    """Una pizza, casi de frente."""
+    m = Mini(24, 22, 14)
+    MASA, QUESO, SALAMI, HOJA = (222, 160, 84), (252, 206, 96), (190, 48, 42), (84, 158, 72)
+    g = dict(gira=(-58, 0, 0), centro=(0, 3, 3))
+    for w, d in ((10, 4.2), (9, 6.4), (7.4, 8), (5.4, 9.2)):
+        m.caja(-w, 2, -d - 2, w, 3.6, d - 2, MASA, **g)
+    for w, d in ((8.4, 3.6), (7.4, 5.4), (6, 6.8), (4.2, 7.8)):
+        m.caja(-w, 3.5, -d - 2, w, 4.2, d - 2, QUESO, **g)
+    for x, z in ((-4.4, -4.6), (3.4, -6), (5, 0.2), (-1, -0.8), (-4.8, 1.6), (1.6, 3.4)):
+        m.caja(x - 1.5, 4, z - 1.5, x + 1.5, 4.9, z + 1.5, SALAMI, **g)
+    for x, z in ((-1.4, -5.6), (1.8, -2.6), (-3.4, -1.6), (-1.8, 3)):
+        m.caja(x - 0.9, 4, z - 0.5, x + 0.9, 4.8, z + 0.5, HOJA, **g)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -827,6 +1167,7 @@ def main():
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},
     ]}, indent=1) + "\n")
     (DATOS / "titulos.json").write_text(json.dumps({k: mover(SITIO[0] - TITULO[0]) + c + mover(TITULO[0] - SITIO[0] - COFRE - 1) for k, c in letras.items()}) + "\n")
+    senal()
     if len(sys.argv) > 1:
         n = 7
         revista = Image.new("RGB", (n * 200, math.ceil(len(fotos) / n) * 200), (43, 92, 158))

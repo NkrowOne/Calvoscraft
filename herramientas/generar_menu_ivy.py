@@ -7,6 +7,7 @@ Todo se dibuja a 4× (un píxel del menú son cuatro) y se reparte en piezas de 
 import json
 import math
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -21,7 +22,11 @@ TITULO = (8, 6 + 7)  # dónde empieza a escribir el juego: x, y de la línea bas
 NOCHE, CARTA, CARTA2, LINEA = (17, 26, 48), (28, 41, 71), (36, 52, 88), (52, 72, 114)
 #: La cabecera de todos los menús.
 AZUL, AZUL2 = (43, 92, 158), (28, 63, 117)
+#: El de Ivy: un malva rosado, para que destaquen su pelo verde y su vestido.
+MALVA, MALVA2 = (164, 76, 136), (104, 48, 96)
 BLANCO, SUAVE = (244, 247, 255), (165, 180, 212)
+#: La moneda y los marcos dorados: su brillo, su sombra y el fondo oscuro de dentro.
+CLARO, BRONCE, HONDO = (255, 236, 160), (150, 88, 20), (9, 15, 32)
 ORO, ORO2, TINTA = (255, 204, 77), (240, 164, 41), (62, 38, 8)
 VERDE, CORAL, CIELO, LILA = (88, 196, 122), (247, 117, 117), (94, 178, 245), (176, 132, 235)
 
@@ -93,17 +98,49 @@ def tono(a, b, y0, y1):
     return en
 
 
+def velo(im):
+    """Las tarjetas azul marino, en blanco o negro transparente: así toman el color del panel que tengan detrás, que es distinto en cada menú."""
+    p = np.asarray(im.convert("RGBA")).astype(float)
+    r, g, b, a = (p[..., k] for k in range(4))
+    lejos = np.maximum(abs(r - 17 - (b - 48) * 0.545), abs(g - 26 - (b - 48) * 0.7))
+    # 1 si es uno de nuestros azules marinos; 0 si es otro color.
+    marino = np.clip((20 - lejos) / 10, 0, 1) * (b < 150)
+    # El juego no pinta lo que tiene menos de una décima de opacidad: la tarjeta más tenue pasa de ahí.
+    luz = np.where(g >= 26, np.clip((g - 27) / 12, 0, 1) * 0.055 + (g - 26) / 229, (26 - g) / 26 * 0.8)
+    alfa = a * (marino * luz + 1 - marino)
+    # El color de lo que queda, sin su parte de azul.
+    tono_ = np.where(g >= 26, 255, 0)
+    peso = np.where(alfa > 0, a * (1 - marino) / np.maximum(alfa, 1e-6), 0)
+    return Image.fromarray(np.stack([*(c * peso + tono_ * (1 - peso) for c in (r, g, b)), alfa], -1).round().clip(0, 255).astype("uint8"), "RGBA")
+
+
 def busto(alto):
     """El retrato que saca retrato_ivy.py de su modelo; alto, en píxeles del menú."""
     n = round(alto * E * SS)
     return Image.open(RAIZ / "herramientas/retrato_ivy.png").convert("RGBA").resize((n, n), Image.Resampling.LANCZOS)
 
 
-def moneda(l, x, y, r):
-    l.disco(x, y, r, ORO2)
-    l.disco(x, y - r * 0.08, r * 0.86, ORO)
-    l.disco(x, y, r * 0.5, ORO2)
-    l.disco(x - r * 0.12, y - r * 0.14, r * 0.38, (255, 226, 140))
+def corona(l, x, y, r, color):
+    """La corona de la casa, en relieve sobre la moneda."""
+    l.forma([(x - r, y - r * 0.5), (x - r * 0.5, y + r * 0.05), (x, y - r * 0.85), (x + r * 0.5, y + r * 0.05), (x + r, y - r * 0.5), (x + r * 0.78, y + r * 0.62), (x - r * 0.78, y + r * 0.62)], color)
+
+
+def moneda(l, x, y, r, canto=0.16):
+    """Una moneda de oro con su canto, su cerco y la corona."""
+    l.disco(x, y + r * canto, r, BRONCE)
+    l.disco(x, y, r, tono(CLARO, ORO2, y - r, y + r))
+    l.disco(x, y, r * 0.8, tono((214, 136, 30), (244, 178, 60), y - r, y + r))
+    l.disco(x, y + r * 0.04, r * 0.74, tono(ORO, (246, 176, 48), y - r, y + r))
+    corona(l, x, y + r * 0.1, r * 0.46, (176, 104, 18))
+    corona(l, x, y + r * 0.02, r * 0.46, CLARO)
+    l.trazo([(x - r * 0.62, y - r * 0.3), (x - r * 0.36, y - r * 0.6)], r * 0.12, (255, 252, 226))
+
+
+def panel(l, x, y, w, h, r=6):
+    """Una tarjeta con borde y algo de luz: la de los menús de compras."""
+    l.caja(x, y + 1, w, h, r, (7, 12, 26))
+    l.caja(x, y, w, h, r, tono((92, 132, 200), (44, 74, 132), y, y + h))
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, r - 0.7, tono((54, 88, 148), (24, 39, 74), y, y + h))
 
 
 def regalo(l, x, y, t, caja_, lazo, abierto=False):
@@ -140,11 +177,12 @@ def boton(l, x, y, w, h, nombre, color):
 def fondo():
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, LINEA)
-    l.caja(-2.2, -2.2, 180.4, 226.4, 7.4, NOCHE)
+    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
+    l.caja(-1.8, 20, 179.6, 108, 0, tono(MALVA2, NOCHE, 20, 110))
     # Cabecera
-    l.caja(-2.2, -2.2, 180.4, 34, 7.4, tono(AZUL, AZUL2, -2, 32))
-    l.caja(-2.2, 24, 180.4, 8, 0, tono((31, 69, 126), AZUL2, 24, 32))
+    l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono(MALVA, MALVA2, -2, 32))
+    l.caja(-1.8, 24, 179.6, 7.8, 0, tono((114, 53, 102), MALVA2, 24, 32))
     for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
         halo = Lienzo(X0, Y0, ANCHO, ALTO)
         halo.disco(x, y, r, (255, 255, 255, 14))
@@ -153,8 +191,6 @@ def fondo():
     # Asoma un poco por arriba, sin salirse de una ventana pequeña.
     l.pegar(busto(42), 0, -10)
     l.texto("Ivy", 45, 12, 13, BLANCO)
-    l.caja(118, 2, 54, 13, 6.5, (20, 26, 44))
-    moneda(l, 125.5, 8.5, 4.6)
     # Semana de regalos
     l.caja(5, 34.5, 166, 39.5, 6, CARTA)
     l.caja(26 + 9, 44.3, 108, 1.4, 0, LINEA)
@@ -163,10 +199,10 @@ def fondo():
     carta(l, 61.5, 77, 53, 31, "Parcelas", "")
     carta(l, 118, 77, 53, 31, "Curación", "gratis")
     boton(l, 5, 111, 53, 13, "Salvaje", CIELO)
-    boton(l, 61.5, 111, 53, 13, "Clasificación", ORO)
+    boton(l, 61.5, 111, 53, 13, "Combates", ORO)
     boton(l, 118, 111, 53, 13, "Ayuda", LILA)
     # Inventario del jugador
-    l.caja(5, 128.5, 166, 91, 6, (13, 20, 38))
+    l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
     l.texto("Tu inventario", 9, 135.6, 5.8, (120, 137, 175))
     for f in range(4):
         for c in range(9):
@@ -297,7 +333,7 @@ def main():
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("monedas", 8, 11.3), ("monedas_chicas", 6.2, 10.7), ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
+        ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
         ("recibo_titulo", 8, 44.4), ("recibo_cuanto", 8.6, 79), ("recibo_que0", 5.6, 84.8), ("recibo_que1", 5.6, 89.8), ("recibo_pie", 6.4, 103.5),
     ):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [

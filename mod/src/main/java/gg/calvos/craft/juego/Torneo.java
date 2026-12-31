@@ -68,7 +68,7 @@ final class Torneo {
 		return t.isAfter(desde) ? t : t.plusWeeks(1);
 	}
 
-	private static LocalDateTime toca() {
+	static LocalDateTime toca() {
 		if (toca == null) {
 			toca = PRUEBA < 0 ? siguiente(ahora()) : ahora().plusMinutes(PRUEBA);
 		}
@@ -123,10 +123,9 @@ final class Torneo {
 	}
 
 	/** Lo que se lee en el menú de los juegos. */
-	static String anuncio() {
+	static String cuando() {
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
-		String cuando = dia.equals(hoy) ? "hoy" : dia.equals(hoy.plusDays(1)) ? "mañana" : "el viernes";
-		return "&6Torneo: &f" + cuando + " a las &e" + Asalto.RELOJ.format(toca) + "&f. Tres juegos seguidos. Gana &duna tirada gratis &fy tu figura en la plaza.";
+		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : "Viernes") + ", " + Asalto.RELOJ.format(toca);
 	}
 
 	/** «Torneo, 1 de 3» */
@@ -235,6 +234,7 @@ final class Torneo {
 		}
 		UUID gana = l.getFirst();
 		String nombre = Parcelas.nombre(gana);
+		Feria.campeon(gana);
 		ServerPlayer campeon = lista.getPlayer(gana);
 		var textura = campeon == null ? null : campeon.getGameProfile().properties().get("textures").stream().findFirst().orElse(null);
 		Parcelas.Cuenta c = Parcelas.cuenta(gana);

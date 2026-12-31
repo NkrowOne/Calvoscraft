@@ -1,0 +1,3015 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera240_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera240_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera240_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera240_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera272_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera272_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera272_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera272_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera272_04.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera324_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera324_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera324_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera324_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera324_04.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera324_05.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_04.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_05.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cabecera404_06.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_amanecer_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_amanecer_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_amanecer_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_amanecer_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cumbres_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cumbres_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cumbres_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_cumbres_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_barrio_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_barrio_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_barrio_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_barrio_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_ciudad_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_ciudad_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_ciudad_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_ciudad_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_feria_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_feria_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_feria_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_feria_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_taller_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_taller_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_taller_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_taller_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tesoro_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tesoro_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tesoro_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tesoro_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_noche_00.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_noche_01.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_noche_02.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_noche_03.png",
+   "height": 25,
+   "ascent": 5,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -20,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -36,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -52,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -68,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -84,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -100,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -116,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -132,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -148,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -164,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -180,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -196,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -212,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -228,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -244,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -260,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -276,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -292,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -308,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -324,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -340,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -356,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -372,
+   "chars": [
+    "\ue34c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -388,
+   "chars": [
+    "\ue34d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -404,
+   "chars": [
+    "\ue34e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -420,
+   "chars": [
+    "\ue34f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -436,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -452,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -468,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -484,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -500,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -516,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -532,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -548,
+   "chars": [
+    "\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -564,
+   "chars": [
+    "\ue358"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -580,
+   "chars": [
+    "\ue359"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -596,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -612,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -628,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -644,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -660,
+   "chars": [
+    "\ue35e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -676,
+   "chars": [
+    "\ue35f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -692,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -708,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -724,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -740,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -756,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_losa.png",
+   "height": 16,
+   "ascent": -772,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -21,
+   "chars": [
+    "\ue366\ue367\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -43,
+   "chars": [
+    "\ue369\ue36a\ue36b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -65,
+   "chars": [
+    "\ue36c\ue36d\ue36e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -87,
+   "chars": [
+    "\ue36f\ue370\ue371"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -109,
+   "chars": [
+    "\ue372\ue373\ue374"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -131,
+   "chars": [
+    "\ue375\ue376\ue377"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -153,
+   "chars": [
+    "\ue378\ue379\ue37a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -175,
+   "chars": [
+    "\ue37b\ue37c\ue37d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -197,
+   "chars": [
+    "\ue37e\ue37f\ue380"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -219,
+   "chars": [
+    "\ue381\ue382\ue383"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -241,
+   "chars": [
+    "\ue384\ue385\ue386"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -263,
+   "chars": [
+    "\ue387\ue388\ue389"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -285,
+   "chars": [
+    "\ue38a\ue38b\ue38c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -307,
+   "chars": [
+    "\ue38d\ue38e\ue38f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -329,
+   "chars": [
+    "\ue390\ue391\ue392"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -351,
+   "chars": [
+    "\ue393\ue394\ue395"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -373,
+   "chars": [
+    "\ue396\ue397\ue398"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -395,
+   "chars": [
+    "\ue399\ue39a\ue39b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -417,
+   "chars": [
+    "\ue39c\ue39d\ue39e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -439,
+   "chars": [
+    "\ue39f\ue3a0\ue3a1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -64,
+   "chars": [
+    "\ue3a2\ue3a3\ue3a4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -86,
+   "chars": [
+    "\ue3a5\ue3a6\ue3a7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -108,
+   "chars": [
+    "\ue3a8\ue3a9\ue3aa"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -130,
+   "chars": [
+    "\ue3ab\ue3ac\ue3ad"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -152,
+   "chars": [
+    "\ue3ae\ue3af\ue3b0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -174,
+   "chars": [
+    "\ue3b1\ue3b2\ue3b3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -196,
+   "chars": [
+    "\ue3b4\ue3b5\ue3b6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -218,
+   "chars": [
+    "\ue3b7\ue3b8\ue3b9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -240,
+   "chars": [
+    "\ue3ba\ue3bb\ue3bc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -262,
+   "chars": [
+    "\ue3bd\ue3be\ue3bf"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -284,
+   "chars": [
+    "\ue3c0\ue3c1\ue3c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -306,
+   "chars": [
+    "\ue3c3\ue3c4\ue3c5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -328,
+   "chars": [
+    "\ue3c6\ue3c7\ue3c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -350,
+   "chars": [
+    "\ue3c9\ue3ca\ue3cb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -372,
+   "chars": [
+    "\ue3cc\ue3cd\ue3ce"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -394,
+   "chars": [
+    "\ue3cf\ue3d0\ue3d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -416,
+   "chars": [
+    "\ue3d2\ue3d3\ue3d4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -438,
+   "chars": [
+    "\ue3d5\ue3d6\ue3d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -460,
+   "chars": [
+    "\ue3d8\ue3d9\ue3da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -482,
+   "chars": [
+    "\ue3db\ue3dc\ue3dd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -107,
+   "chars": [
+    "\ue3de\ue3df\ue3e0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -129,
+   "chars": [
+    "\ue3e1\ue3e2\ue3e3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -151,
+   "chars": [
+    "\ue3e4\ue3e5\ue3e6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -173,
+   "chars": [
+    "\ue3e7\ue3e8\ue3e9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -195,
+   "chars": [
+    "\ue3ea\ue3eb\ue3ec"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -217,
+   "chars": [
+    "\ue3ed\ue3ee\ue3ef"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -239,
+   "chars": [
+    "\ue3f0\ue3f1\ue3f2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -261,
+   "chars": [
+    "\ue3f3\ue3f4\ue3f5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -283,
+   "chars": [
+    "\ue3f6\ue3f7\ue3f8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -305,
+   "chars": [
+    "\ue3f9\ue3fa\ue3fb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -327,
+   "chars": [
+    "\ue3fc\ue3fd\ue3fe"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -349,
+   "chars": [
+    "\ue3ff\ue400\ue401"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -371,
+   "chars": [
+    "\ue402\ue403\ue404"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -393,
+   "chars": [
+    "\ue405\ue406\ue407"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -415,
+   "chars": [
+    "\ue408\ue409\ue40a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -437,
+   "chars": [
+    "\ue40b\ue40c\ue40d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -459,
+   "chars": [
+    "\ue40e\ue40f\ue410"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -481,
+   "chars": [
+    "\ue411\ue412\ue413"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -503,
+   "chars": [
+    "\ue414\ue415\ue416"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -525,
+   "chars": [
+    "\ue417\ue418\ue419"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -150,
+   "chars": [
+    "\ue41a\ue41b\ue41c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -172,
+   "chars": [
+    "\ue41d\ue41e\ue41f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -194,
+   "chars": [
+    "\ue420\ue421\ue422"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -216,
+   "chars": [
+    "\ue423\ue424\ue425"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -238,
+   "chars": [
+    "\ue426\ue427\ue428"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -260,
+   "chars": [
+    "\ue429\ue42a\ue42b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -282,
+   "chars": [
+    "\ue42c\ue42d\ue42e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -304,
+   "chars": [
+    "\ue42f\ue430\ue431"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -326,
+   "chars": [
+    "\ue432\ue433\ue434"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -348,
+   "chars": [
+    "\ue435\ue436\ue437"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -370,
+   "chars": [
+    "\ue438\ue439\ue43a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -392,
+   "chars": [
+    "\ue43b\ue43c\ue43d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -414,
+   "chars": [
+    "\ue43e\ue43f\ue440"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -436,
+   "chars": [
+    "\ue441\ue442\ue443"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -458,
+   "chars": [
+    "\ue444\ue445\ue446"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -480,
+   "chars": [
+    "\ue447\ue448\ue449"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -502,
+   "chars": [
+    "\ue44a\ue44b\ue44c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -524,
+   "chars": [
+    "\ue44d\ue44e\ue44f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -546,
+   "chars": [
+    "\ue450\ue451\ue452"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_base.png",
+   "height": 24,
+   "ascent": -568,
+   "chars": [
+    "\ue453\ue454\ue455"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira0.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue456"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira1.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue457"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira2.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue458"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira3.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue459"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira4.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue45a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira5.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue45b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira6.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue45c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_tira7.png",
+   "height": 4,
+   "ascent": 4,
+   "chars": [
+    "\ue45d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_00.png",
+   "height": 64,
+   "ascent": 7,
+   "chars": [
+    "\ue45e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_01.png",
+   "height": 64,
+   "ascent": 7,
+   "chars": [
+    "\ue45f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_02.png",
+   "height": 64,
+   "ascent": 7,
+   "chars": [
+    "\ue460"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_03.png",
+   "height": 64,
+   "ascent": 7,
+   "chars": [
+    "\ue461"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_10.png",
+   "height": 4,
+   "ascent": -57,
+   "chars": [
+    "\ue462"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_11.png",
+   "height": 4,
+   "ascent": -57,
+   "chars": [
+    "\ue463"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_12.png",
+   "height": 4,
+   "ascent": -57,
+   "chars": [
+    "\ue464"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventana_podio_13.png",
+   "height": 4,
+   "ascent": -57,
+   "chars": [
+    "\ue465"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/arrow.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue466"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/barrier.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue467"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bell.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue468"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/book.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue469"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/bricks.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue46a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bundle.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue46b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/gorros.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue46c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:item/premio_monedas.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue46d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:item/premio_tirada.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue46e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/baul.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue46f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/clock_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue470"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/escudo.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue471"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/comparator.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue472"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/compass_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue473"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/diamond_sword.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue474"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/emerald.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue475"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/baul.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue476"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ender_eye.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue477"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ender_pearl.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue478"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/feather.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue479"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/filled_map.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/firefly_bush.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/firework_rocket.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ghast_tear.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/glass.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/goat_horn.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue47f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gold_ingot.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue480"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gold_nugget.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue481"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_apple.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue482"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue483"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gray_dye.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue484"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/honey_bottle.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue485"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ink_sac.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue486"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_door.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue487"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_ingot.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue488"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_shovel.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue489"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_sword.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/jukebox_side.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lead.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/leather_boots.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/leather_chestplate.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/light_blue_dye.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue48f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lime_dye.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue490"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/music_disc_cat.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue491"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/name_tag.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue492"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/nether_star.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue493"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/note_block.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue494"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/oak_door.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue495"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/venta.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue496"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/oak_hanging_sign.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue497"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/oak_sign.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue498"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/paper.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue499"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/amigos.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue49a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/potion.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue49b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/baul.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue49c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/rabbit_foot.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue49d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/recovery_compass_00.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue49e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/red_bed_head_up.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue49f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/redstone_torch.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/escudo.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue4a1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/slime_ball.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/spyglass.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/structure_void.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/sunflower_front.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:block/target_side.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juegos.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue4a7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/trident.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4a8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/candado.png",
+   "height": 15,
+   "ascent": 11,
+   "chars": [
+    "\ue4a9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/water_bucket.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4aa"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/writable_book.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4ab"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/written_book.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4ac"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/actualizar.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ad"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/ajustes.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ae"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/amigos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4af"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/armeria.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/auras.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/ayuda.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/base.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/baul.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/bazar.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/bienvenida.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/busca.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/calvomatica.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/cama.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/campana.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ba"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/candado.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/clasificacion.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/coleccion.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/comida.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4be"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/concurso.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bf"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/cuentas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/descubre.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/entradas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/escudo.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/estatuas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/gestos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/gorros.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/ivy.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_brocha.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_calva.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4c9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_creeper.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4ca"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_dice.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4cb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_esbirros.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4cc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_menu.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4cd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juego_patata.png",
+   "height": 19,
+   "ascent": 13,
+   "chars": [
+    "\ue4ce"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juegos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4cf"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/libro.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/mazo.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/mercado.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/monedas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/musica.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/novedades.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/paquetes.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela_grande.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela_mediana.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/perfil.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/poste.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4db"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/progresos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4dc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/recetas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4dd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/regalo.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4de"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/registro.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4df"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/salvaje.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/sastreria.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/servidor.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/skin.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/taller.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/titulos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/tumba.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/vecinos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/venta.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/viaje.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4e9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/lista/corona.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4ea"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/lista/discord.png",
+   "height": 9,
+   "ascent": 8,
+   "chars": [
+    "\ue4eb"
+   ]
+  }
+ ]
+}

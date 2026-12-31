@@ -193,6 +193,7 @@ public final class Inmobiliaria {
 		String aviso = "&a" + nombre + " ha comprado tu parcela " + p.id() + ", la " + p.tamano().nombre + ": &e+" + Texto.numero(cobra(precio)) + " monedas";
 		Parcelas.recordar(j.getUUID(), nombre);
 		Parcelas.vender(p, j.getUUID(), precio, cobra(precio), otro == null ? aviso : null);
+		Buzon.dejar(vende, "venta", nombre + " ha comprado tu parcela", "Parcela " + p.id() + " · " + Texto.numero(cobra(precio)) + " monedas", "/parcela lista");
 		desalojar(p);
 		Vaciado.encolar(p);
 		rotular(p);
@@ -207,7 +208,7 @@ public final class Inmobiliaria {
 	}
 
 	/** Las personas y las mascotas salen a la puerta antes de que se borre todo. */
-	private static void desalojar(Plano.Parcela p) {
+	static void desalojar(Plano.Parcela p) {
 		ServerLevel nivel = Comandos.ciudad();
 		BlockPos fuera = p.entrada();
 		AABB zona = new AABB(p.minX(), nivel.getMinY(), p.minZ(), p.maxX() + 1, nivel.getMaxY() + 1, p.maxZ() + 1);

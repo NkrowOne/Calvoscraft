@@ -81,6 +81,9 @@ parcela_cuantas	cuantas parcelas se pueden tener
 parcela_cuantas	cuanto vale la parcela mediana
 parcela_cuantas	quiero una parcela mas grande
 parcela_dejar	como abandono mi parcela
+parcela_restaurar	quiero borrar todo lo de mi parcela
+parcela_restaurar	como reseteo la parcela
+parcela_restaurar	vaciar mi parcela y empezar de cero
 parcela_vender	como vendo mi parcela
 parcela_visitar	como visito la parcela de otro
 construir_no	porque no puedo romper bloques
@@ -91,6 +94,22 @@ creativo	como cambio el gamemode
 baul	donde guardo mis cosas
 baul	hay ender chest?
 baul_grande	como hago el baul mas grande
+paquetes	como le mando un paquete a un amigo
+paquetes	quiero dejarle cosas a otro jugador
+paquetes	donde esta la paqueteria
+mochila	donde consigo una mochila
+mochila	como se abre la mochila
+mochila	hay backpacks en el server
+sastreria	donde esta la sastreria
+sastreria	hay tienda de ropa
+mochila_ampliar	quiero una mochila mas grande
+mochila_puesta	como me pongo la mochila en la espalda
+mochila_puesta	quiero que la mochila recoja sola los objetos
+mochila_muerte	si me muero pierdo la mochila
+paquetes_recoger	como recojo el paquete que me han enviado
+paquetes_recoger	mi buzon esta lleno
+paquetes_envios	como se si ha recogido el paquete
+paquetes_envios	quiero recuperar un paquete que envie
 amigos	como meto a un amigo en mi parcela
 amigos	como añado amigos
 amigos	quiero que mi colega pueda construir conmigo
@@ -117,6 +136,15 @@ pvp	aqui hay pvp?
 sebusca	como pongo un bounty
 noria	como me subo a la noria
 calvomatica	cuanto cuesta la calvomatica
+vales	para que sirven los vales
+vales	me ha salido un gorro repetido
+suerte	donde esta la ruleta
+suerte	hay tragaperras?
+suerte	como juego a las tragaperras
+suerte	hay casino en el servidor
+suerte	como se gana el bote
+suerte	quiero apostar monedas
+suerte	donde esta la sala de la suerte
 gorro_poner	como me quito el gorro
 gorro_poner	como me pongo el aura
 titulo	como compro un titulo
@@ -130,7 +158,7 @@ mercado	donde esta la tienda
 mercado	donde vendo cosas
 mercado_jugadores	como vendo algo a otro jugador
 armeria	donde compro una espada
-armeria	donde compro comida
+comida	donde compro comida
 misiones	donde veo las misiones
 semana	cuales son las misiones semanales
 encargo	cual es el encargo de hoy
@@ -216,6 +244,12 @@ criaturas	cuantos animales puedo tener
 creepers	como mato un creeper
 torneo	cuando es el torneo
 rey	a que hora es el asalto
+rey	cuando sale el rey creeper esta semana
+esbirros	que son los esbirros
+esbirros	como vencemos a los esbirros
+esbirros	cuantos hacen falta para pelear contra los esbirros
+esbirros	como mato al verdugo
+esbirros	que hace la saetera
 clasificacion	quien ha ganado mas combates
 caza_vencer	no le hago daño a la tortuga de la caza
 dormir	cuantos tienen que dormir para que se haga de dia
@@ -252,3 +286,29 @@ salidas	por donde se sale de la muralla
 barrios	que es el barrio de las artes
 barrios	que barrios hay
 barrios	donde esta el lago
+mapa_amigos	como veo a mis amigos en el mapa
+mapa_amigos	mi amigo no me sale en el minimapa
+mapa_amigos	como me oculto en el mapa
+bazar	donde esta el bazar
+bazar	donde compro una guitarra
+bazar	que vende gus
+aspecto	como le pongo el aspecto a mi espada
+tocar	como toco la trompeta
+taller	que es la vitrina
+ambiente	quiero que sea de noche en mi parcela
+recados	que son los recados
+se_compra	como pido materiales a otro jugador
+sastreria	como consigo las alas
+comida	quien vende pan
+comida	donde esta la pizzeria
+comida	quiero comer pizza
+comida	donde esta vito
+coordenadas_ir	como voy a unas cordenadas
+coordenadas_ir	como ir a unas coordenadas?
+coordenadas_ir	un amigo me ha pasado coordenadas
+mapa_viajar	no puedo teletransportarme en el mapa
+mapa_viajar	como hago tp a un waypoint
+mapa	como funciona el mapa
+casa_cambiar	como le cambio el nombre a mi casa
+casa_cambiar	puedo mover mi home de sitio
+casa_cambiar	renombrar casa

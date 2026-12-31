@@ -7,16 +7,21 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.mixin.TitleScreenAccessor;
+import gg.calvos.craft.red.AmigosPayload;
+import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
 import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
+import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
+import gg.calvos.craft.red.TumbasPayload;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -32,6 +37,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
@@ -52,6 +58,11 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
 	private static String accionLauncher = "";
 
+	/** Con «Mi perfil» abierto, la misma tecla lo cierra. */
+	static boolean esPerfil(KeyEvent e) {
+		return PERFIL.matches(e);
+	}
+
 	@Override
 	public void onInitializeClient() {
 		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
@@ -62,8 +73,22 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
+		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(ListaPayload.TYPE, (lista, contexto) -> ListaJugadores.recibir(lista));
+		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(AmigosPayload.TYPE, (quienes, contexto) -> AmigosEnElMapa.recibir(quienes));
+		ClientTickEvents.END_CLIENT_TICK.register(AmigosEnElMapa::tic);
+		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(LugaresPayload.TYPE, (cuales, contexto) -> LugaresPropios.recibir(cuales));
+		if (FabricLoader.getInstance().isModLoaded("xaeroworldmap") && FabricLoader.getInstance().isModLoaded("xaerominimap")) {
+			MapaPropio.registrar();
+		}
+		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(EspaldaPayload.TYPE, (quienes, contexto) -> CapaEspalda.recibir(quienes.puestas()));
+		CapaEspalda.registrar();
+		PanelMochila.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
@@ -101,6 +126,11 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
 			recientes.guardar();
 			ListaJugadores.recibir(null);
+			TumbasPropias.recibir(List.of());
+			AmigosEnElMapa.recibir(null);
+			LugaresPropios.recibir(null);
+			CapaEspalda.recibir(List.of());
+			PanelMochila.olvidar();
 			Tarjetas.vaciar();
 		});
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {

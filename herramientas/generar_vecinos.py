@@ -177,6 +177,12 @@ def trajes():
     t.pinta("cuerpo", lambda c, x, y: (224, 70, 150) if c not in ("abajo",) and (c == "arriba" or y in (0, 1)) or c == "frente" and x in (5, 6) and y < 7 else None, True)
     t.gafas((30, 28, 40), (90, 60, 130)).guardar()
 
+    t = Traje("vito", (222, 166, 124)).ropa((250, 248, 240), 8, (52, 56, 70), NEGRO).cara((70, 48, 34), (40, 28, 22), "sonrisa", (236, 120, 100)).delantal((206, 48, 48), (250, 240, 226))
+    t.pinta("cuerpo", lambda c, x, y: (60, 140, 76) if c not in ("abajo",) and (c == "arriba" or y == 0) or c == "frente" and (x, y) in ((3, 1), (4, 1), (4, 2)) else None, True)  # pañuelo al cuello
+    for x, y in ((3, 5), (5, 8), (2, 9)):  # harina y tomate
+        t.pinta("cuerpo", lambda c, i, j, x=x, y=y: (250, 236, 214) if c == "frente" and (i, j) == (x, y) else None, True)
+    t.guardar()
+
     t = Traje("pura", (242, 204, 182)).ropa((190, 160, 220), 12, (120, 84, 130), (90, 60, 70)).cara((110, 130, 160), (232, 232, 236), "sonrisa", (250, 150, 150)).arrugas().gafas(ORO, (214, 236, 250))
     t.pinta("cuerpo", lambda c, x, y: (250, 240, 236) if c == "frente" and x in (3, 4) else ORO if c == "frente" and x == 5 and y % 3 == 1 else None)
     t.pinta("pierna_d pierna_i", lambda c, x, y: (134, 96, 146) if c not in ("arriba", "abajo") and y < 9 and not (x + y) % 4 else (120, 84, 130) if c not in ("arriba", "abajo") and y < 9 else None, True).guardar()
@@ -288,6 +294,15 @@ def cabezas():
     e = (0, 6, 0)
     m.caja(-6.8, 5, -6.8, 6.8, 6.8, 6.8, liso((150, 34, 66)), g, e).caja(-7.2, 6.6, -7.4, 9.4, 9.2, 8, r, g, e).caja(-5.6, 9, -5.6, 7.6, 10.2, 6.2, r, g, e).caja(0.4, 10, 0, 1.4, 11.8, 1, r, g, e)
     m.caja(-5.4, 6.6, -8.4, -3.8, 7.8, -7.2, ORO, luz=6).caja(-4.3, 7.6, -8.2, -3.8, 11, -7.6, ORO, luz=6).caja(-4.2, 10.2, -8.2, -2.2, 11, -7.6, ORO, luz=6)
+
+    m = nuevo("vito")  # rizos negros, bigote con las puntas hacia arriba y gorro de pizzero
+    ne = lambda p: por((46, 32, 28), 0.8 + 0.5 * azar(p.i // 2, p.j // 2, p.cara))
+    m.caja(-6.9, -1.6, 2.4, 6.9, 5.4, 7.6, ne).par(6.1, -0.6, -3.6, 7.5, 5.2, 2.6, ne).caja(-6.8, 3.6, -7.4, 6.8, 5.6, -6.2, ne)
+    for k in range(5):
+        m.caja(-7.6 + 3.1 * k, 2.6 + (k % 2), 6.4, -5.2 + 3.1 * k, 5.2 + (k % 2), 8.4, ne)
+    m.par(0, -2.7, -7.8, 3.2, -1.0, -6.3, ne, (0, 0, -6)).par(3.0, -2.5, -7.7, 5.0, -1.2, -6.3, ne, (0, 0, 16)).par(4.6, -1.7, -7.6, 5.8, 0.8, -6.4, ne, (0, 0, -8))
+    rb = lambda p: liso((210, 52, 50))(p) if (p.i // 4) % 2 else liso((250, 246, 238))(p)
+    m.caja(-7.1, 5.0, -7.3, 7.1, 7.4, 7.1, liso((206, 48, 48))).caja(-6.4, 7.2, -6.6, 6.4, 10.4, 6.6, rb).caja(-4.6, 10.2, -5.8, 4.6, 12.0, 5.8, rb)
 
     m = nuevo("pura")  # gorro de lana con pompón y orejeras
     la = tejido((236, 120, 140), (250, 214, 200))

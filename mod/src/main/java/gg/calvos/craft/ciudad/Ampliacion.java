@@ -87,12 +87,21 @@ final class Ampliacion {
 	private static final BlockState PIZARRA = Blocks.DEEPSLATE.defaultBlockState();
 	private static final BlockState CESPED = Blocks.GRASS_BLOCK.defaultBlockState();
 
+	/** Lo que se deja de roca sin tocar entre la obra y algo enterrado para darlo por a salvo. */
+	private static final int A_SALVO = 8;
+	/** Lo que se aleja una tumba de la franja protegida, y lo que se mira alrededor para posarla: siempre queda fuera de la franja. */
+	static final int APARTE = 24, CERCA = 16;
+
 	/** Lo que alguien ha puesto en un chunk: dónde, cuántos bloques y qué. */
 	record Hallazgo(BlockPos sitio, int cuantos, String que) {
 		@Override
 		public String toString() {
 			return this.sitio.getX() + " " + this.sitio.getY() + " " + this.sitio.getZ() + ": " + this.cuantos + (this.cuantos == 1 ? " bloque (" : " bloques (") + this.que + ")";
 		}
+	}
+
+	/** Una tumba que queda donde va la obra, y la columna de fuera a la que se lleva. */
+	record Tumba(BlockPos sitio, int x, int z) {
 	}
 
 	/** Altura del terreno natural en cada columna antes de empezar, para que la obra se pueda retomar si se corta a medias. */
@@ -142,13 +151,19 @@ final class Ampliacion {
 	}
 
 	/** Mide el terreno de la zona nueva, que ya tiene que estar generada, y apunta en {@code hallazgos} lo que hayan puesto los jugadores. */
-	static Ampliacion estudiar(ServerLevel nivel, Boceto.Dibujo antes, Plano.Lado lado, List<Hallazgo> hallazgos) {
+	/**
+	 * @param hallazgos lo que hay de los jugadores donde va la obra
+	 * @param hondos lo que hay bajo tierra, fuera de la muralla nueva, a donde la obra no llega
+	 * @param tumbas las que hay que llevar fuera antes de empezar
+	 */
+	static Ampliacion estudiar(ServerLevel nivel, Boceto.Dibujo antes, Plano.Lado lado, List<Hallazgo> hallazgos, List<Hallazgo> hondos, List<Tumba> tumbas) {
 		Ampliacion a = new Ampliacion(lado, Obras.llega(antes, lado));
 		Set<BoundingBox> casas = new HashSet<>();
+		List<Map<BlockPos, BlockState>> puestos = new ArrayList<>();
 		for (ChunkPos c : zona(lado)) {
 			ChunkAccess chunk = nivel.getChunk(c.x(), c.z());
 			a.medir(nivel, chunk);
-			a.buscar(nivel, chunk, antes, hallazgos);
+			puestos.add(a.buscar(nivel, chunk, antes));
 			Casas.apuntar(nivel, chunk, casas);
 		}
 		Casas.suelos(casas, casas, (x, z) -> a.medida(x, z) ? a.alturas[a.indice(x, z)] : 0, (caja, x, z, suelo) -> {
@@ -160,6 +175,23 @@ final class Ampliacion {
 		a.quitarPicos();
 		a.quitarPicos();
 		a.alisar();
+		// Con el terreno nuevo ya calculado se sabe hasta dónde llega la obra: lo que queda a salvo bajo tierra no la detiene.
+		for (Map<BlockPos, BlockState> chunk : puestos) {
+			Map<BlockPos, BlockState> hondo = new HashMap<>();
+			chunk.entrySet().removeIf(e -> {
+				if (Tumbas.es(e.getValue())) {
+					tumbas.add(a.tumba(e.getKey())); // También la que está bajo tierra: junto a la ciudad no se puede cavar para llegar a ella.
+					return true;
+				}
+				if (a.alcanza(nivel, e.getKey())) {
+					return false;
+				}
+				hondo.put(e.getKey(), e.getValue());
+				return true;
+			});
+			contar(hondo, hondos);
+			contar(chunk, hallazgos);
+		}
 		return a;
 	}
 
@@ -171,28 +203,78 @@ final class Ampliacion {
 		return A_VECES_NATURAL.contains(b) || b.defaultBlockState().is(BlockTags.CONCRETE) || b.defaultBlockState().is(BlockTags.WOOL);
 	}
 
-	private void buscar(ServerLevel nivel, ChunkAccess chunk, Boceto.Dibujo antes, List<Hallazgo> hallazgos) {
+	/** Lo que hay en ese chunk que no ha puesto el juego. */
+	private Map<BlockPos, BlockState> buscar(ServerLevel nivel, ChunkAccess chunk, Boceto.Dibujo antes) {
 		List<BlockPos> jaulas = new ArrayList<>();
 		chunk.findBlocks(b -> b.is(Blocks.SPAWNER), (p, b) -> jaulas.add(p.immutable()));
 		List<BoundingBox> ruinas = ruinas(nivel, chunk);
-		Map<Block, Integer> cuenta = new HashMap<>();
-		BlockPos[] primero = {null};
+		Map<BlockPos, BlockState> puestos = new HashMap<>();
 		chunk.findBlocks(Ampliacion::dePersona, (p, b) -> {
-			if (!this.lado.esNueva(p.getX(), p.getZ()) || antes != null && antes.cubre(p.getX(), p.getZ()) && b.equals(antes.en(p.getX(), p.getY(), p.getZ()))
-				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null
-				|| ruinas.stream().anyMatch(e -> e.isInside(p)) || antes != null && antes.cubre(p.getX(), p.getZ()) && Math.abs(p.getX()) < PUERTA) {
+			if (!this.lado.esNueva(p.getX(), p.getZ())) {
 				return;
 			}
-			cuenta.merge(b.getBlock(), 1, Integer::sum);
-			if (primero[0] == null || p.getY() > primero[0].getY()) {
-				primero[0] = p.immutable();
+			// Una tumba cuenta esté donde esté, también en una mina o junto a una jaula: lo que guarda es de un jugador.
+			if (!Tumbas.es(b) && (antes != null && antes.cubre(p.getX(), p.getZ()) && b.equals(antes.en(p.getX(), p.getY(), p.getZ()))
+				|| jaulas.stream().anyMatch(j -> j.closerThan(p, MAZMORRA)) || chunk.getBlockEntity(p) instanceof RandomizableContainer c && c.getLootTable() != null
+				|| ruinas.stream().anyMatch(e -> e.isInside(p)) || antes != null && antes.cubre(p.getX(), p.getZ()) && Math.abs(p.getX()) < PUERTA)) {
+				return;
 			}
+			puestos.put(p.immutable(), b);
 		});
-		if (cuenta.entrySet().stream().anyMatch(e -> !natural(e.getKey()) || e.getValue() > DEMASIADOS)) {
-			String que = cuenta.entrySet().stream().sorted(Map.Entry.<Block, Integer>comparingByValue().reversed()).limit(3)
-				.map(e -> e.getKey().getName().getString()).collect(Collectors.joining(", "));
-			hallazgos.add(new Hallazgo(primero[0], cuenta.values().stream().mapToInt(Integer::intValue).sum(), que));
+		return puestos;
+	}
+
+	private static void contar(Map<BlockPos, BlockState> puestos, List<Hallazgo> hallazgos) {
+		Map<Block, Integer> cuenta = new HashMap<>();
+		BlockPos primero = null;
+		for (Map.Entry<BlockPos, BlockState> e : puestos.entrySet()) {
+			cuenta.merge(e.getValue().getBlock(), 1, Integer::sum);
+			// El más alto y, a igual altura, siempre el mismo: así el aviso no cambia de un arranque a otro.
+			if (primero == null || e.getKey().getY() > primero.getY() || e.getKey().getY() == primero.getY() && e.getKey().compareTo(primero) < 0) {
+				primero = e.getKey();
+			}
 		}
+		if (cuenta.entrySet().stream().anyMatch(e -> !natural(e.getKey()) || e.getValue() > DEMASIADOS)) {
+			String que = cuenta.entrySet().stream().sorted(Map.Entry.<Block, Integer>comparingByValue().reversed().thenComparing(e -> e.getKey().getName().getString())).limit(3)
+				.map(e -> e.getKey().getName().getString()).collect(Collectors.joining(", "));
+			hallazgos.add(new Hallazgo(primero, cuenta.values().stream().mapToInt(Integer::intValue).sum(), que));
+		}
+	}
+
+	/**
+	 * Si la obra cambiaría ese bloque. Dentro de la muralla nueva, siempre. Fuera solo se rehace el terreno de arriba y se rellenan
+	 * los huecos que quedan justo debajo: lo que está más hondo, con roca por medio, sigue como estaba.
+	 */
+	private boolean alcanza(ServerLevel nivel, BlockPos p) {
+		int x = p.getX(), z = p.getZ();
+		if (Plano.radioAcabada(x, z) < Plano.MURALLA || !this.medida(x, z)) {
+			return true;
+		}
+		int altura = this.alturas[this.indice(x, z)];
+		int fondo = Math.min(altura, this.suelo(x, z, altura) - 3);
+		if (p.getY() >= fondo - A_SALVO) {
+			return true;
+		}
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = fondo - 1; y > p.getY(); y--) {
+			if (nivel.getBlockState(pos.set(x, y, z)).isSolid()) {
+				return false;
+			}
+		}
+		return true; // Un pozo abierto hasta ahí: el relleno bajaría por él.
+	}
+
+	/**
+	 * A dónde se lleva una tumba: a la columna más cercana de más allá de la franja protegida. Hasta ahí se arregla después el terreno,
+	 * y dentro de ella no se puede cavar.
+	 */
+	private Tumba tumba(BlockPos p) {
+		int ancho = p.getX() < 0 ? -p.getX() - 1 : p.getX();
+		int alLado = Plano.MURALLA + Contorno.FRANJA + APARTE, alFondo = this.lado.muralla() + Contorno.FRANJA + APARTE;
+		if (alFondo - this.lado.lejos(p.getZ()) <= alLado - ancho) {
+			return new Tumba(p, p.getX(), this.lado.z(alFondo));
+		}
+		return new Tumba(p, p.getX() < 0 ? -alLado - 1 : alLado, p.getZ());
 	}
 
 	/** Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja. */
@@ -436,12 +518,18 @@ final class Ampliacion {
 		return false;
 	}
 
+	/** A qué altura queda el suelo de fuera de la muralla en esa columna, que medía {@code altura}. */
+	private int suelo(int x, int z, int altura) {
+		float natural = this.natural(x, z);
+		// Solo al final manda la altura exacta de cada columna; antes, la del conjunto.
+		return Math.round(Mth.lerp(natural, Plano.SUELO, Mth.lerp(natural * natural * natural, this.suaves[this.indice(x, z)], altura)));
+	}
+
 	private int fundir(ServerLevel nivel, int x, int z, int altura) {
 		float natural = this.natural(x, z);
 		boolean casa = this.casa[this.indice(x, z)] != 0;
 		int dibujo = Plano.SUELO; // Lo que va fuera de la muralla lo pone después Alrededores, ya sobre este terreno.
-		// Solo al final manda la altura exacta de cada columna; antes, la del conjunto.
-		int suelo = Math.round(Mth.lerp(natural, dibujo, Mth.lerp(natural * natural * natural, this.suaves[this.indice(x, z)], altura)));
+		int suelo = this.suelo(x, z, altura);
 		if (Math.abs(suelo - altura) <= 1 && natural > 0.85F && !casa && !techado(nivel, x, z, altura)) {
 			return 0; // Tan cerca del borde se queda como estaba, con sus árboles.
 		}

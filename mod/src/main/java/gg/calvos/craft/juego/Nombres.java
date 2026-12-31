@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Nombres {
 	/** De quién es cada nombre nuevo, para las reglas de combate y de viajes. */
 	private static final Map<String, String> ORIGINALES = Map.of(
-		"casa", "home", "casa guardar", "sethome", "casa borrar", "delhome", "casa lista", "homes",
+		"casa", "home", "casa guardar", "sethome", "casa borrar", "delhome", "casa lista", "homes", "casa renombrar", "renombrar",
 		"ir", "tpa", "traer", "tpahere", "aceptar", "tpaccept", "rechazar", "tpdeny"
 	);
 	/** Los botones que otros mods ponen en el chat, con el nombre que conoce el juego de cada jugador: si no, pide confirmación. */
@@ -87,10 +87,16 @@ public final class Nombres {
 
 		CommandNode<CommandSourceStack> casa = nodo(d, "home");
 		if (casa != null) {
-			var nueva = literal("casa").requires(casa.getRequirement()).executes(c -> casa(c, d));
+			var nueva = literal("casa").requires(casa.getRequirement()).executes(c -> casa(c, d, false));
 			nueva.then(atajo(literal("guardar").executes(c -> hacer(c, "sethome casa")), nodo(d, "sethome")));
 			nueva.then(atajo(literal("borrar").executes(c -> hacer(c, "delhome casa")), nodo(d, "delhome")));
-			nueva.then(literal("lista").executes(c -> hacer(c, "homes")));
+			nueva.then(
+				literal("renombrar").then(
+					argument("casa", StringArgumentType.word()).suggests(Casas::sugerir)
+						.then(argument("nombre", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Casas.renombrar(j, StringArgumentType.getString(x, "casa"), StringArgumentType.getString(x, "nombre")))))
+				)
+			);
+			nueva.then(literal("lista").executes(c -> casa(c, d, true)));
 			casa.getChildren().forEach(nueva::then); // El nombre de la casa, con sus sugerencias.
 			d.register(nueva);
 		}
@@ -107,10 +113,18 @@ public final class Nombres {
 				.then(literal("quitar").executes(c -> hacer(c, "skin clear")))
 				.then(argument("nombre", StringArgumentType.word()).executes(c -> hacer(c, "skin set mojang " + StringArgumentType.getString(c, "nombre"))))
 		);
-		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> Ventanas.contrasena(j, null))));
+		d.register(literal("contraseña").executes(c -> Comandos.con(c, (j, x) -> {
+			if (Cuentas.sinContrasena(j)) {
+				j.sendSystemMessage(Texto.aviso("&fEntras con tu cuenta de Bedrock: no necesitas contraseña."));
+			} else {
+				Ventanas.contrasena(j, null);
+			}
+		})));
 		d.register(
-			literal("recetas").executes(c -> hacer(c, "polydex"))
-				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> hacer(c, "polydex search " + StringArgumentType.getString(c, "objeto"))))
+			literal("recetas").executes(c -> Comandos.con(c, (j, x) -> Recetas.abrir(j)))
+				.then(literal("todas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? hacer(c, "polydex") : Comandos.con(c, (j, x) -> Recetas.todas(j))))
+				.then(literal("tema").then(argument("cual", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Recetas.tema(j, StringArgumentType.getString(x, "cual"))))))
+				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> Comandos.con(c, (j, x) -> Recetas.escrito(j, StringArgumentType.getString(x, "objeto")))))
 		);
 		d.register(literal("muebles").executes(c -> Comandos.con(c, (j, x) -> {
 			if (j.hasInfiniteMaterials()) {
@@ -130,8 +144,8 @@ public final class Nombres {
 		d.register(literal("clasificacion").executes(c -> Comandos.con(c, (j, x) -> Ventanas.calvas(j))));
 	}
 
-	/** A la casa que tenga, sin que haga falta recordar cómo la llamó. */
-	private static int casa(CommandContext<CommandSourceStack> c, CommandDispatcher<CommandSourceStack> d) throws CommandSyntaxException {
+	/** A la casa que tenga, sin que haga falta recordar cómo la llamó, o a la lista de todas. */
+	private static int casa(CommandContext<CommandSourceStack> c, CommandDispatcher<CommandSourceStack> d, boolean lista) throws CommandSyntaxException {
 		return Comandos.con(c, (j, x) -> d.getCompletionSuggestions(d.parse("home ", x.getSource())).thenAccept(s -> {
 			List<String> tiene = s.getList().stream().map(Suggestion::getText).toList();
 			if (tiene.isEmpty()) {
@@ -139,7 +153,7 @@ public final class Nombres {
 					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Guardar este lugar]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
 				);
 			} else {
-				hacer(j, tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");
+				hacer(j, lista ? "homes" : tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");
 			}
 		}));
 	}
@@ -171,7 +185,7 @@ public final class Nombres {
 	}
 
 	private static int ejemplo(CommandContext<CommandSourceStack> c, String orden, String que, String muestra) throws CommandSyntaxException {
-		return Comandos.con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEscribe &e" + orden + "&f, " + que + ". &7Por ejemplo: " + muestra)));
+		return Comandos.con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&fEscribe &e" + orden + (que.startsWith("el nombre y") ? "&f, " : "&f y ") + que + ". &7Por ejemplo: " + muestra)));
 	}
 
 	private static int hacer(CommandContext<CommandSourceStack> c, String orden) throws CommandSyntaxException {

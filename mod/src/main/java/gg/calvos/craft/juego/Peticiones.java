@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Todo lo que alguien puede aceptar o rechazar: unirse a los juegos, un teletransporte, un grupo de voz.
  * Con el modpack es una tarjeta en una esquina que se contesta con una tecla (cliente/Tarjetas); en Bedrock, un formulario que espera a que el jugador se detenga.
- * La de los juegos es para todos y no debe molestar: sale pequeña y se amplía con la tecla; en Bedrock, solo la línea del chat.
+ * Las de los juegos y del concurso son para todos y no deben molestar: salen pequeñas y se amplían con la tecla; en Bedrock, solo la línea del chat.
  * Sin el modpack, {@link #mostrar} devuelve false y quien llama manda sus botones al chat.
  */
 public final class Peticiones {
@@ -92,11 +92,33 @@ public final class Peticiones {
 		return tarjeta;
 	}
 
-	/** Ya no se puede contestar, o se ha contestado de otra manera. */
+	/** Esta petición ha caducado, o se ha contestado de otra manera. */
 	static void quitar(ServerPlayer j, String id) {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
 		if (suyas != null && suyas.remove(id) != null) {
 			mandar(j, PeticionPayload.retirar(id));
+		}
+	}
+
+	/** Si ve las tarjetas: lleva el modpack. */
+	static boolean conTarjetas(ServerPlayer j) {
+		return ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
+	}
+
+	/** Cambia lo que dice la cabecera a quien la tenga pendiente; el tiempo sigue. */
+	static void titular(String id, String apartado) {
+		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+			Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
+			if (suyas != null) {
+				suyas.computeIfPresent(id, (k, p) -> {
+					if (p.que.apartado().equals(apartado)) {
+						return p;
+					}
+					PeticionPayload que = p.que.titulada(apartado);
+					mandar(j, que.con(p.quedan()));
+					return new Peticion(que, p.acepta, p.rechaza, p.hasta, p.viaje);
+				});
+			}
 		}
 	}
 
@@ -123,7 +145,7 @@ public final class Peticiones {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
 		Peticion p = suyas == null ? null : suyas.get(id);
 		if (p == null || p.quedan() <= 0) {
-			j.sendSystemMessage(Texto.de("&fYa no se puede contestar"), true);
+			j.sendSystemMessage(Texto.de("&fEsta petición ha caducado"), true);
 			return;
 		}
 		boolean pelea = Combate.enCombate(j);
@@ -136,9 +158,11 @@ public final class Peticiones {
 			desdeFuera(j, suyas, p);
 			return;
 		}
-		suyas.remove(id);
+		suyas.remove(id); // La de quien ya está apuntado vuelve sola mientras siga en la lista.
 		if (!acepta && id.equals(Juegos.INVITACION)) {
 			Juegos.callar(j);
+		} else if (!acepta && id.equals(Concurso.TARJETA)) {
+			Concurso.callar(j);
 		}
 		String orden = acepta ? p.acepta : p.rechaza;
 		if (!orden.isEmpty()) {
@@ -194,7 +218,7 @@ public final class Peticiones {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID()), vistas = VISTAS.computeIfAbsent(j.getUUID(), k -> new HashMap<>());
 		vistas.values().retainAll(suyas.values());
 		for (Peticion p : suyas.values()) {
-			if (p.que.id().equals(Juegos.INVITACION) || vistas.put(p.que.id(), p) == p) { // La de un juego es para todos: basta con la línea del chat.
+			if (p.que.id().equals(Juegos.INVITACION) || p.que.id().equals(Juegos.APUNTADO) || p.que.id().equals(Concurso.TARJETA) || vistas.put(p.que.id(), p) == p) { // Las que son para todos no abren nada: basta con la línea del chat.
 				continue;
 			}
 			String id = p.que.id();

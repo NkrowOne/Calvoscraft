@@ -1,0 +1,1278 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_00.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_01.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_02.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_10.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_11.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_12.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_20.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_21.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_22.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_30.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_31.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_mercado_32.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_00.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_01.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_02.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_10.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_11.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_12.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_20.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_21.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_22.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_30.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_31.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_armeria_32.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_00.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_01.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_02.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_10.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_11.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_12.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_20.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_21.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_22.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_30.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_31.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_inmobiliaria_32.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_00.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_01.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_02.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_10.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_11.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_12.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_20.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_21.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_22.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_30.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_31.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_sastreria_32.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_00.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_01.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_02.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_10.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_11.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_12.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_20.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_21.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_22.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_30.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_31.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_bazar_32.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_00.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_01.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_02.png",
+   "height": 64,
+   "ascent": 37,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_10.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_11.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_12.png",
+   "height": 64,
+   "ascent": -27,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_20.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_21.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_22.png",
+   "height": 64,
+   "ascent": -91,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_30.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_31.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_fondo_comida_32.png",
+   "height": 58,
+   "ascent": -155,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado00_00.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado00_01.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado00_02.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado01_00.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado01_01.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue34c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado01_02.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue34d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado10_00.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue34e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado10_01.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue34f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado10_02.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado11_00.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado11_01.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado11_02.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado20_00.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado20_01.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado20_02.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado21_00.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado21_01.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue358"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_mercado21_02.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue359"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria00_00.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria00_01.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria00_02.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria01_00.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria01_01.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue35e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria01_02.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue35f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria10_00.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria10_01.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria10_02.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria11_00.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria11_01.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria11_02.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria20_00.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue366"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria20_01.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue367"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria20_02.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria21_00.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue369"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria21_01.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue36a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_armeria21_02.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue36b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria00_00.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue36c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria00_01.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue36d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria00_02.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue36e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria01_00.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue36f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria01_01.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue370"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria01_02.png",
+   "height": 32,
+   "ascent": -20,
+   "chars": [
+    "\ue371"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria10_00.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue372"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria10_01.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue373"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria10_02.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue374"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria11_00.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue375"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria11_01.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue376"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria11_02.png",
+   "height": 32,
+   "ascent": -56,
+   "chars": [
+    "\ue377"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria20_00.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue378"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria20_01.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue379"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria20_02.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue37a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria21_00.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue37b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria21_01.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue37c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_estante_sastreria21_02.png",
+   "height": 32,
+   "ascent": -92,
+   "chars": [
+    "\ue37d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_casilla0.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue37e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_casilla1.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue37f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_casilla2.png",
+   "height": 18,
+   "ascent": -94,
+   "chars": [
+    "\ue380"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_precio0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue381"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_precio1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue382"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_precio2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue383"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_hecho0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue384"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_hecho1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue385"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_hecho2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue386"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_gratis0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue387"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_gratis1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue388"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_gratis2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue389"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_busto.png",
+   "height": 40,
+   "ascent": 36,
+   "chars": [
+    "\ue38a\ue38b\ue38c\ue38d\ue38e\ue38f"
+   ]
+  }
+ ]
+}

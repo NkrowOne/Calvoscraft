@@ -22,6 +22,8 @@ def main():
     ids = [a["id"] for a in todas]
     if len(ids) != len(set(ids)):
         fallos.append("Hay dos actualizaciones con el mismo «id».")
+    if not 0 < len(todas[0].get("resumen", "")) <= 70:
+        fallos.append(f"{ids[0]}: falta «resumen», lo que se lee en el chat al entrar, en 70 letras como mucho y sin punto final.")
     for a in todas:
         for p in a["apartados"]:
             for x in (p, *(c for c in p["cambios"] if isinstance(c, dict))):

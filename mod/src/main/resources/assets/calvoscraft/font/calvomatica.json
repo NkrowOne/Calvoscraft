@@ -1,0 +1,774 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_00.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_01.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_02.png",
+   "height": 64,
+   "ascent": 23,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_10.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_11.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_12.png",
+   "height": 64,
+   "ascent": -41,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_20.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_21.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_22.png",
+   "height": 64,
+   "ascent": -105,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_30.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_31.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_fondo_32.png",
+   "height": 44,
+   "ascent": -169,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_gratis_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_gratis_01.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_falta_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_falta_01.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_tirar_100_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_tirar_100_01.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_tirar_150_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_tirar_150_01.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_tirar_250_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_tirar_250_01.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula0_00.png",
+   "height": 64,
+   "ascent": -1,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula0_01.png",
+   "height": 64,
+   "ascent": -1,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula0_10.png",
+   "height": 34,
+   "ascent": -65,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula0_11.png",
+   "height": 34,
+   "ascent": -65,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula1_00.png",
+   "height": 64,
+   "ascent": -1,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula1_01.png",
+   "height": 64,
+   "ascent": -1,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula1_10.png",
+   "height": 34,
+   "ascent": -65,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula1_11.png",
+   "height": 34,
+   "ascent": -65,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula2_00.png",
+   "height": 64,
+   "ascent": -1,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula2_01.png",
+   "height": 64,
+   "ascent": -1,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula2_10.png",
+   "height": 34,
+   "ascent": -65,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_capsula2_11.png",
+   "height": 34,
+   "ascent": -65,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_encendido_100_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_encendido_150_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_encendido_250_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_apagado_100_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_apagado_150_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_cinco_apagado_250_00.png",
+   "height": 26,
+   "ascent": -73,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_boleto_00.png",
+   "height": 14,
+   "ascent": -5,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor0_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor0_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor1_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor1_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor2_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor2_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor3_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor3_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor4_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor4_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor5_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor5_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor6_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor6_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor7_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor7_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor8_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor8_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor9_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor9_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor10_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor10_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor11_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor11_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor12_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor12_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor13_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor13_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor14_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor14_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor15_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor15_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor16_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor16_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor17_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor17_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue34c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor18_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue34d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor18_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue34e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor19_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue34f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor19_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor20_00.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/calvomatica_medidor20_01.png",
+   "height": 8,
+   "ascent": -55,
+   "chars": [
+    "\ue352"
+   ]
+  }
+ ]
+}

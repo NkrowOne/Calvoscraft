@@ -91,7 +91,7 @@ final class Pintor {
 		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + lado, y + lado, radio, -1, 1 / this.escala, this.color(color), this.color(color), false));
 	}
 
-	private void poner(Forma f) {
+	private void poner(GuiElementRenderState f) {
 		((GuiGraphicsExtractorAccessor) this.g).calvoscraft$estado().addGuiElement(f);
 	}
 
@@ -105,6 +105,24 @@ final class Pintor {
 		this.esquinas(x, y, lado, radio, fondo);
 	}
 
+	/** Una punta de flecha centrada ahí. Con 0 grados apunta hacia arriba; giran como las agujas del reloj. */
+	void flecha(float x, float y, float lado, float grados, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		this.g.pose().rotate((float) Math.toRadians(grados));
+		int filas = Math.round(lado);
+		for (int i = 0; i < filas; i++) {
+			float medio = (i + 1) * 0.42F, hueco = Math.max(0, i - filas * 0.72F) * 1.5F, alto = -lado / 2 + i;
+			if (hueco == 0) {
+				this.caja(-medio, alto, medio * 2, 1.5F, 0, color);
+			} else {
+				this.caja(-medio, alto, medio - hueco, 1.5F, 0, color);
+				this.caja(hueco, alto, medio - hueco, 1.5F, 0, color);
+			}
+		}
+		this.g.pose().popMatrix();
+	}
+
 	void imagen(String cual, float x, float y, int w, int h, int color) {
 		this.textura("lista/" + cual, x, y, w, h, color);
 	}
@@ -114,11 +132,33 @@ final class Pintor {
 		this.textura("titulo/" + cual, x, y, lado, lado, 0xFFFFFFFF);
 	}
 
+	/** Un dibujo cuadrado de textures/gui. */
+	void imagenDe(String cual, float x, float y, int lado, int color) {
+		this.textura(cual, x, y, lado, lado, color);
+	}
+
+	void imagenDe(String cual, float x, float y, int w, int h, int color) {
+		this.textura(cual, x, y, w, h, color);
+	}
+
 	private void textura(String cual, float x, float y, int w, int h, int color) {
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(y));
 		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/" + cual + ".png"), 0, 0, 0, 0, w, h, w, h, this.color(color));
 		this.g.pose().popMatrix();
+	}
+
+	/** Cuántas veces es más ancha que alta una foto. */
+	static final float FOTO = 3.2F;
+
+	/**
+	 * Una foto (Fotos) que se funde hacia la izquierda con lo que haya debajo.
+	 * @param pleno desde dónde se ve del todo, y centro, dónde queda lo que importa, los dos en el mismo eje que x
+	 * @param opaco lo que se ve donde más, de 0 a 1
+	 */
+	void foto(String cual, float x, float y, float w, float h, float radio, float pleno, float centro, float opaco) {
+		var t = Minecraft.getInstance().getTextureManager().getTexture(Fotos.archivo(cual));
+		this.poner(new Foto(new Matrix3x2f(this.g.pose()), this.recorte, TextureSetup.singleTexture(t.getTextureView(), t.getSampler()), x, y, x + w, y + h, radio, pleno, centro, opaco * this.alfa));
 	}
 
 	/** El dibujo de un objeto de Minecraft, al tamaño más cercano que no deforme sus píxeles. */
@@ -184,6 +224,47 @@ final class Pintor {
 		this.g.pose().translate(this.encajar(x - lado / 2F), this.encajar(y - lado / 2F));
 		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/ventana/" + cual + ".png"), 0, 0, 0, 0, lado, lado, lado, lado, this.color(color));
 		this.g.pose().popMatrix();
+	}
+
+	/** Una foto, transparente a la izquierda. A la derecha, con las esquinas redondeadas o, con radio 0, también fundida. Lo que no cabe a lo ancho se recorta alrededor de su centro, que es lo que importa. */
+	private record Foto(Matrix3x2fc pose, ScreenRectangle scissorArea, TextureSetup textureSetup, float x0, float y0, float x1, float y1, float radio, float pleno, float centro, float opaco) implements GuiElementRenderState {
+		private static final int COLUMNAS = 24, ESQUINA = 6;
+
+		@Override
+		public void buildVertices(VertexConsumer v) {
+			float antes = this.x0;
+			for (int i = 1; i <= COLUMNAS + ESQUINA; i++) {
+				// En la esquina, columnas más estrechas que siguen la curva.
+				float x = i <= COLUMNAS ? this.x0 + (this.x1 - this.radio - this.x0) * i / COLUMNAS : this.x1 - this.radio * (1 - (float) Math.sin(Math.PI / 2 * (i - COLUMNAS) / ESQUINA));
+				this.punto(v, antes, false);
+				this.punto(v, antes, true);
+				this.punto(v, x, true);
+				this.punto(v, x, false);
+				antes = x;
+			}
+		}
+
+		private void punto(VertexConsumer v, float x, boolean abajo) {
+			float w = this.x1 - this.x0, h = this.y1 - this.y0, d = Math.max(0, x - this.x1 + this.radio);
+			float mete = this.radio - (float) Math.sqrt(Math.max(0, this.radio * this.radio - d * d)), y = abajo ? this.y1 - mete : this.y0 + mete;
+			// Cuánto de la imagen se ve a lo ancho y a lo alto.
+			float largo = Math.min(1, w / h / FOTO), alto = Math.min(1, h * FOTO / w);
+			float u = Math.clamp(.5F - (this.centro - this.x0) / w * largo, 0, 1 - largo) + (x - this.x0) / w * largo, s = .5F + ((y - this.y0) / h - .5F) * alto;
+			float k = Math.clamp((x - this.x0) / (this.pleno - this.x0), 0, 1), l = this.radio > 0 ? 1 : Math.clamp((this.x1 - x) / (w * .3F), 0, 1);
+			v.addVertexWith2DPose(this.pose, x, y).setUv(u, s).setColor(ARGB.color(Math.round(255 * this.opaco * k * k * (3 - 2 * k) * l * l * (3 - 2 * l)), 0xFFFFFF));
+		}
+
+		@Override
+		public RenderPipeline pipeline() {
+			return RenderPipelines.GUI_TEXTURED;
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			int x = (int) Math.floor(this.x0), y = (int) Math.floor(this.y0);
+			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1) - x, (int) Math.ceil(this.y1) - y).transformMaxBounds(this.pose);
+			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
+		}
 	}
 
 	/** Un rectángulo redondeado de bordes suaves. Grosor 0: relleno; positivo: solo el borde; negativo: solo lo que queda fuera de las esquinas. */

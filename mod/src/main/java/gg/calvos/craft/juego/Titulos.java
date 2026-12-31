@@ -16,6 +16,40 @@ final class Titulos {
 		return LAMINA.pieza(LAMINA.datos.get(cual).getAsString());
 	}
 
+	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
+	static int color(String cual) {
+		return switch (cual) {
+			case "vecinos", "comida" -> 0xB8602F;
+			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
+			case "busca", "armeria", "taller", "alerta" -> 0xA8383C;
+			case "monedas", "regalo", "calvomatica" -> 0xA87418;
+			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
+			case "estatuas" -> 0x5E7288;
+			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
+			case "juegos", "musica", "poste", "viaje" -> 0x4D409A;
+			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
+			case Paqueteria.FIGURA -> 0xA8703A;
+			case "tumba" -> 0x2D3975;
+			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> 0x2B7380;
+			default -> MenuMisiones.AZUL;
+		};
+	}
+
+	/** El paisaje de la cabecera de una ventana, por su nombre en herramientas/generar_escenas.py, o null si no lleva. */
+	static String escena(String cual) {
+		return switch (cual) {
+			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
+			case "busca", "armeria", "taller", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida" -> "feria";
+			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
+			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
+			case "juegos", "musica", "poste", "viaje" -> "ciudad";
+			case "tumba" -> "noche";
+			case "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", Recetas.FIGURA -> "taller";
+			case "alerta" -> null;
+			default -> "amanecer";
+		};
+	}
+
 	/** La de una ventana según su título, o null si no tiene: por ejemplo, la ficha de un jugador. */
 	static String de(String titulo) {
 		String t = titulo.strip();
@@ -24,36 +58,53 @@ final class Titulos {
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case "Novedades" -> "novedades";
 			case Descubre.TITULO -> "descubre";
-			case "Juegos del Calvo" -> "juegos";
-			case MenuConcurso.TITULO -> "concurso";
+			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
+			case MenuConcurso.TITULO, MenuConcurso.ULTIMO -> "concurso";
 			case "Música", "Mis canciones", "Subir una canción", "Eliminar una canción", "Canciones de los jugadores" -> "musica";
 			case "Gestos" -> "gestos";
 			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
-			case "Clasificación" -> "clasificacion";
+			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
 			case "Amigos", "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
-			case "Mis parcelas", "Parcelas", "Parcelas con dueño" -> "parcela";
-			case "Poner a la venta", "Cambiar el precio" -> "venta";
-			case "Cómo conseguir monedas", "Monedas" -> "monedas";
+			case Baul.AMPLIAR -> "baul";
+			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
+			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
+			case "Poner en venta", "Cambiar el precio" -> "venta";
+			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Bazar" -> "bazar";
+			case "Pizza Calva" -> "comida";
+			case Taller.TITULO, Taller.ARMAS, Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
+			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
+			case Recados.TITULO -> "vecinos";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
+			case Recetas.TITULO -> Recetas.FIGURA;
 			case "Skin" -> "skin";
 			case "Cambiar la contraseña" -> "candado";
 			case "¡Te damos la bienvenida!" -> "bienvenida";
-			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Separar las cuentas?" -> "cuentas";
+			case "Unir con Bedrock", "Unir con Java", "Cuentas unidas", "¿Seguro que quieres separar las cuentas?" -> "cuentas";
 			case "Administración", "Administradores", "Mi modo" -> "escudo";
 			case Ventanas.VERSION_NUEVA, Ventanas.SIN_MODPACK -> "actualizar";
 			case "Servidor", "Estado del servidor", "Hora y tiempo", "¿Cerrar el servidor?" -> "servidor";
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";
 			case "Guía de administración" -> "libro";
-			default -> t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			case "Mi perfil · Progreso" -> "progresos";
+			case "Mi perfil · Mi casa" -> "parcela";
+			case "Mi perfil · Ciudad" -> "poste";
+			case "Mi perfil · Amigos" -> "amigos";
+			case "Mi perfil · Ajustes" -> "ajustes";
+			default -> t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
-				: t.startsWith("¿Eliminar «") ? "musica"
-				: t.startsWith("Base de ") ? "base"
+				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
+				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
+				: t.startsWith("¿Seguro que quieres quitar a ") ? "amigos"
+				: t.startsWith("Paquete ") || t.startsWith("¿Seguro que quieres recuperar el paquete ") ? Paqueteria.FIGURA
+				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
-				: t.startsWith("Sanciones a ") || t.startsWith("¿Bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
+				: t.startsWith("Sanciones a ") || t.equals("¿Seguro?") || t.startsWith("¿Seguro que quieres bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
 				: t.startsWith("¿Nombrar a ") || t.startsWith("¿Retirar a ") ? "escudo" : null;
 		};
 	}

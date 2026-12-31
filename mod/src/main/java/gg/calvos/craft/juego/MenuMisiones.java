@@ -14,6 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
@@ -30,8 +31,8 @@ import net.minecraft.world.phys.Vec3;
 final class MenuMisiones {
 	static final Lamina LAMINA = new Lamina("menu_misiones.json", "misiones");
 	static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, APAGADO = 0x66779F, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, SALUDO = 0xEFF4FF;
-	/** El azul de la cabecera de todos los menús y ventanas. */
-	private static final int CABECERA = 0x2F65AE;
+	/** El azul de la casa: el de las ventanas y el de los menús que no tienen color propio. */
+	static final int AZUL = 0x2F65AE;
 	/** Hasta dónde llega la voz: más lejos solo se consulta. */
 	private static final double A_MANO = 7;
 	private static final String[] MODOS = {"solo cuando hay cambios", "siempre", "nunca"};
@@ -56,24 +57,42 @@ final class MenuMisiones {
 		return LAMINA.datos.get(clave).getAsString();
 	}
 
-	static MutableComponent cabecera(ServerPlayer j, int x, String frase) {
-		return cabecera(j, x, frase, 126);
+	static MutableComponent cabecera(ServerPlayer j, int x, String frase, String vecino) {
+		return cabecera(j, x, frase, 126, color(vecino));
 	}
 
 	/** Con la figura del menú y su nombre delante de la frase. */
 	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase, int ancho) {
-		return cabecera(j, Titulos.TEXTO, frase, ancho).append(Titulos.figura(figura)).append(LAMINA.escribir("mision_grande", 13, Titulos.TEXTO, nombre, CLARO));
+		return cabecera(j, Titulos.TEXTO, frase, ancho, Titulos.color(figura)).append(Titulos.figura(figura)).append(LAMINA.escribir("mision_grande", 13, Titulos.TEXTO, nombre, CLARO));
 	}
 
 	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase) {
 		return cabecera(j, figura, nombre, frase, 113);
 	}
 
+	/** El de la cabecera de ese vecino: el suyo, algo más oscuro para que se lea el texto. */
+	static int color(String vecino) {
+		int c = tinte(vecino);
+		return (c >> 16 & 0xFF) * 4 / 5 << 16 | (c >> 8 & 0xFF) * 4 / 5 << 8 | (c & 0xFF) * 4 / 5;
+	}
+
+	/** El del panel de un menú con esa cabecera: el mismo, muy oscuro. */
+	static int panel(int color) {
+		return ARGB.srgbLerp(.8F, ARGB.opaque(color), 0xFF0E1630) & 0xFFFFFF;
+	}
+
 	/** @param ancho lo que puede ocupar la frase */
-	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho) {
+	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color) {
+		return cabecera(j, x, frase, ancho, color, true);
+	}
+
+	/** @param saldo si enseña sus monedas: donde no se compra nada, el sitio es para el nombre */
+	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color, boolean saldo) {
 		MutableComponent t = Component.empty()
-			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cabecera"), CABECERA)).append(LAMINA.pieza(arte("monedero")))
-			.append(LAMINA.saldo("mision_monedas", 155, Parcelas.cuenta(j.getUUID()).monedas));
+			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("casillas"))).append(LAMINA.pieza(arte("cabecera"), color));
+		if (saldo) {
+			t.append(Monedero.cabecera(Parcelas.cuenta(j.getUUID()).monedas));
+		}
 		List<String> l = LAMINA.partir(frase, 6.6, ancho);
 		boolean larga = l.size() > 2;
 		if (larga) {
@@ -170,7 +189,7 @@ final class MenuMisiones {
 			}
 			Misiones.Capitulo c = Misiones.capitulo(this.id, this.vecino);
 			Misiones.Paso p = this.pregunta();
-			MutableComponent t = cabecera(this.j, 45, frase)
+			MutableComponent t = cabecera(this.j, 45, frase, this.vecino)
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(this.vecino).getAsString()))
 				.append(LAMINA.escribir("mision_nombre", 8.6, 45, Vecinos.nombre(this.vecino), CLARO))
 				.append(LAMINA.pieza(arte(p != null ? "opciones" : "tarjetas")))
@@ -210,7 +229,7 @@ final class MenuMisiones {
 		/** Cómo sigue la historia y lo que ha recibido. */
 		private Component cobrado() {
 			boolean fin = this.cobro.fin();
-			MutableComponent t = cabecera(this.j, 45, this.historia.lista)
+			MutableComponent t = cabecera(this.j, 45, this.historia.lista, this.vecino)
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("bustos").get(this.vecino).getAsString()))
 				.append(LAMINA.escribir("mision_nombre", 8.6, 45, Vecinos.nombre(this.vecino), CLARO))
 				.append(LAMINA.pieza(arte("cobrado")))
@@ -430,10 +449,10 @@ final class MenuMisiones {
 		static Component titulo(ServerPlayer j, String elegido) {
 			UUID id = j.getUUID();
 			if (!PaqueteRecursos.tiene(j)) {
-				return Texto.de("&0&lMis vecinos &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
+				return Texto.de("&0&lMisiones &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
 			}
 			String activa = Misiones.activa(id);
-			MutableComponent t = cabecera(j, "vecinos", "Mis vecinos", frase(j), 93).append(MenuPerfil.atras(131))
+			MutableComponent t = cabecera(j, "vecinos", "Misiones", frase(j), 93).append(MenuPerfil.atras(131))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("ojo").get(Parcelas.cuenta(id).avanceVisto).getAsString()))
 				.append(LAMINA.pieza(arte("estante")));
 			for (String v : Misiones.vecinos()) {
@@ -475,7 +494,7 @@ final class MenuMisiones {
 		protected void rellenar() {
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(this.dibujado ? 7 : 53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(MenuPerfil::abrir), 131, 18.4, 18, 12);
+			this.boton(this.dibujado ? 7 : 53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver), 131, 18.4, 18, 12);
 			// En una lista, los ajustes van al final.
 			this.boton(this.tactil ? 52 : 8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);

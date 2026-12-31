@@ -19,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 public final class Etiqueta {
 	/** Lo que sobresale el marco del dibujo por cada lado del cofre. */
 	private static final int MARCO = 4;
+	/** Y por arriba, el más alto: el de los puestos, con su toldo (herramientas/puesto.py). */
+	private static final int TOLDO = 17;
 	private static final int FONDO = 0xF5101A35, BORDE = 0xFF3A5EA0;
 	private static final float HUECO = 8, MARGEN = 6, AIRE = 11, COMODO = 250, MINIMO = 130;
 
@@ -27,7 +29,7 @@ public final class Etiqueta {
 
 	/** Si ese punto queda fuera del panel de un menú del servidor. */
 	public static boolean fuera(int izquierda, int arriba, int ancho, int alto, double x, double y) {
-		return x < izquierda - MARCO || x >= izquierda + ancho + MARCO || y < arriba - MARCO || y >= arriba + alto + MARCO;
+		return x < izquierda - MARCO || x >= izquierda + ancho + MARCO || y < arriba - TOLDO || y >= arriba + alto + MARCO;
 	}
 
 	/** @return si ya no debe salir la de Minecraft */
