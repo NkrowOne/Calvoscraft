@@ -132,6 +132,7 @@
 	"comprar": "compr*, cuesta, precio, precios, vale una, buy",
 	"vender": "vend*, vent*, sell, comerci*, trade, tradear, intercambi*, subasta*",
 	"sastreria": "sastre*, sastra, tienda de ropa",
+	"mi_juguete": "mi juguete, mis juguetes, mi tiovivo, mi cometa, mi platillo, mi balon, mi avion de papel, mi bola de discoteca",
 	"bazar": "bazar, matasuegras, pompero*, confeti, pollo de goma, dado, dado gigante, bengala*, traca, bola de cristal, bola de nieve de feria, paraguas, lampara maravillosa, lampara magica, genio, pistola de agua, juguete*, avion de papel, cojin pedorro, balon de playa, caja sorpresa, tarta de nata, cometa*, platillo*, bola de discoteca, discoteca, dragon de papel, disfraz*, tiovivo, detonador",
 	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, musicalvos, radio calvos, lola",
 	"tienda_musica": "tienda de musica, tienda de instrumentos",
@@ -578,10 +579,10 @@
 
 {"id": "bazar", "tema": "el Bazar de Gus",
  "preguntas": ["dónde está el bazar", "qué vende Gus", "objetos divertidos", "comprar juguetes", "comprar un pollo de goma", "dónde compro la bola de cristal", "cómo consigo la lámpara maravillosa", "para qué sirve el paraguas", "cuál es el juguete más barato", "dónde compro el tiovivo", "cómo se escribe mi nombre en el cielo", "dónde compro el disfraz de dinosaurio"],
- "respuesta": "Gus Bemol vende juguetes y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. Hay juguetes desde 100 monedas, como el avión de papel, y otros para presumir, como el tiovivo o el detonador, que escribe tu nombre en el cielo. Algunos objetos también salen en la cápsula de feria de la Calvomática."},
+ "respuesta": "Gus Bemol vende juguetes y objetos raros en su Bazar: escribe \"/bazar\" y sigue la flecha. Los hay desde 100 monedas, como el avión de papel, y para presumir, como el tiovivo o el detonador, que escribe tu nombre en el cielo."},
 
 {"id": "bazar_recoger", "tema": "recoger un juguete",
- "preguntas": ["cómo recojo un juguete", "dónde está mi juguete", "he perdido mi juguete", "se me ha olvidado el tiovivo", "qué pasa si me alejo del juguete"],
+ "preguntas": ["cómo recojo un juguete", "dónde está mi juguete", "no encuentro mi juguete", "mi tiovivo ha desaparecido", "he perdido mi juguete", "se me ha olvidado el tiovivo", "qué pasa si me alejo del juguete"],
  "respuesta": "Vuelve a usar el juguete y se recoge. También vuelve solo a tu inventario si te alejas más de 32 bloques. Si no lo encuentras, mira en tu baúl con \"/baul\". Y si lo has perdido, Gus te lo devuelve gratis en su Bazar."},
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
