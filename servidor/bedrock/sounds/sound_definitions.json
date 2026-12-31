@@ -385,6 +385,42 @@
 				"sounds/suerte/grande_nether"
 			]
 		},
+		"calvoscraft:fiesta.tema_0": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_0",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.tema_1": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_1",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
+		"calvoscraft:fiesta.tema_2": {
+			"category": "record",
+			"min_distance": 12,
+			"max_distance": 32,
+			"sounds": [
+				{
+					"name": "sounds/fiesta/tema_2",
+					"stream": true,
+					"load_on_low_memory": true
+				}
+			]
+		},
 		"calvoscraft:juguete.pedo_0": {
 			"category": "record",
 			"min_distance": 2,

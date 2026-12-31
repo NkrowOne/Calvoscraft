@@ -367,6 +367,33 @@
 			}
 		]
 	},
+	"fiesta.tema_0": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_0",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.tema_1": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_1",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.tema_2": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_2",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
 	"juguete.pedo_0": {
 		"sounds": [
 			{

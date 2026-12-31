@@ -157,7 +157,8 @@ public final class Comandos {
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
 		);
 		d.register(
-			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.abrir(j)))
+			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.pedir(j, Proteccion.ciudad(j) ? "ciudad" : "mundo")))
+				.then(literal("mundo").executes(c -> con(c, (j, x) -> Explora.abrir(j))))
 				.then(argument("lugar", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Descubre.pedir(j, StringArgumentType.getString(x, "lugar")))))
 		);
 		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
@@ -294,6 +295,7 @@ public final class Comandos {
 					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, Comandos::preguntarAmigo))
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> amigo(j, x, false)))))))
 				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
+				.then(literal("sitio").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::sitioDeAmigo))))
 		);
 		d.register(
 			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -374,6 +376,7 @@ public final class Comandos {
 		Juegos.comandos(d);
 		Concurso.comandos(d);
 		Caza.comandos(d);
+		Tesoros.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
@@ -487,8 +490,12 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&fNo puedes enviarte monedas a ti. Escribe el nombre de otro jugador."));
 			return;
 		}
-		if (!Economia.veterano(j)) {
-			j.sendSystemMessage(Texto.aviso("&fPodrás enviar monedas tras &e" + Economia.HORAS + " horas &fde juego."));
+		boolean puede = Antiguedad.cumple(j.getUUID()), suya = Antiguedad.cumple(id);
+		if (!puede || !suya) {
+			j.sendSystemMessage(Texto.aviso(
+				(puede ? "" : "&fTodavía no puedes enviar monedas. Podrás hacerlo &e" + Antiguedad.plazo(j.getUUID(), true) + "&f." + (suya ? "" : " "))
+					+ (suya ? "" : "&f" + Parcelas.nombre(id) + (puede ? " todavía no puede recibir monedas" : " tampoco puede recibirlas") + ". Podrá hacerlo &e" + Antiguedad.plazo(id, false) + "&f.")
+			));
 			return;
 		}
 		int hoy = Parcelas.enviadoHoy(j.getUUID());
@@ -610,42 +617,24 @@ public final class Comandos {
 
 	/** @param c el nombre y, si se ha pulsado en una ventana, cuál es */
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
-		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela o protege una base. ").append(Texto.boton("&e[Conseguir una parcela]", "/parcela", "&7La primera es gratis")).append(" ").append(Texto.boton("&e[Proteger una base]", "/base", "&7El primer Centinela es gratis")));
-			return;
-		}
 		UUID id = pedido(j, c);
 		if (id == null) {
 			return;
 		}
-		String nombre = Parcelas.nombre(id);
-		if (id.equals(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&eTú ya tienes permiso para construir."));
-		} else if (poner) {
-			if (!Parcelas.esAmigo(j.getUUID(), id)) {
-				Buzon.dejar(id, "amigos", j.getGameProfile().name() + " te ha añadido", "Puedes construir en sus parcelas y en sus bases", "/perfil amigos");
-			}
-			Parcelas.ponerAmigo(j.getUUID(), id);
-			boolean mapa = Amigos.mutuos(j.getUUID(), id);
-			j.sendSystemMessage(Texto.aviso("&a" + nombre + " ya puede construir contigo." + (mapa && Amigos.conMapa(j) ? " &fSi está en línea, lo verás en el minimapa." : "")));
-			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-			if (otro != null) {
-				otro.sendSystemMessage(Texto.aviso("&a" + j.getGameProfile().name() + " te ha dado permiso para construir en sus parcelas y en sus bases."));
-				if (Amigos.conMapa(otro)) {
-					otro.sendSystemMessage(mapa ? Texto.aviso("&fAhora podéis veros en el minimapa.")
-						: Texto.aviso("&fAñádelo tú también y os veréis en el minimapa. ").append(Texto.boton("&e[Añadir]", "/amigos añadir " + j.getGameProfile().name(), "&7También podrá construir contigo")));
-				}
-			}
-		} else {
-			boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);
-			j.sendSystemMessage(Texto.aviso(estaba ? "&e" + nombre + " ya no puede construir contigo." : "&c" + nombre + " no estaba en tu lista."));
-		}
+		j.sendSystemMessage(Texto.aviso(poner ? Amigos.anadir(j, id) : Amigos.quitar(j, id)));
 		// Desde una ventana, se vuelve a ella con la lista al día: la de esa parcela o, con un 0, la de los amigos.
 		int ventana = ventana(c, -1);
 		if (ventana == 0) {
 			Ventanas.amigo(j);
 		} else if (ventana > 0) {
 			Parcelas.de(j.getUUID()).stream().filter(p -> p.id() == ventana).findFirst().ifPresent(p -> Ventanas.parcela(j, p));
+		}
+	}
+
+	private static void sitioDeAmigo(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+		UUID id = pedido(j, c);
+		if (id != null) {
+			Amigos.guiar(j, id);
 		}
 	}
 

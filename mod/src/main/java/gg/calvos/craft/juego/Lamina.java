@@ -79,6 +79,10 @@ final class Lamina {
 	}
 
 	double ancho(String texto, double alto) {
+		if (texto.indexOf('§') >= 0) {
+			// Los códigos de color no se ven: contarlos descolocaría lo que venga detrás.
+			return this.ancho(Formularios.sinColor(texto), alto);
+		}
 		if (Precio.lleva(texto)) {
 			double[] n = {0};
 			Precio.repartir(texto, t -> n[0] += this.ancho(t, alto), t -> n[0] += Precio.ancho(alto) + this.ancho(t, alto));

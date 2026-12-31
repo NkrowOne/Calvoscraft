@@ -86,6 +86,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(BuscarPayload.TYPE, BuscarPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HalladosPayload.TYPE, HalladosPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(HalladosPayload.TYPE, (quienes, contexto) -> BusquedaPropia.recibir(quienes));
+		GentePropia.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LugaresPayload.TYPE, (cuales, contexto) -> LugaresPropios.recibir(cuales));
 		if (FabricLoader.getInstance().isModLoaded("xaeroworldmap") && FabricLoader.getInstance().isModLoaded("xaerominimap")) {
@@ -135,6 +136,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			ListaJugadores.recibir(null);
 			TumbasPropias.recibir(List.of());
 			AmigosEnElMapa.recibir(null);
+			GentePropia.olvidar();
 			LugaresPropios.recibir(null);
 			CapaEspalda.recibir(List.of());
 			PanelMochila.olvidar();

@@ -12,7 +12,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 
 from esculpir_suerte import APUESTAS, RAIZ, RES, dibujo
 from retrato_ivy import Foto
@@ -22,6 +22,8 @@ SALA = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/SalaSuerte.java").read_
 TEMAS = re.findall(r'"(\w+)"', re.search(r"TEMAS = List\.of\((.+?)\)", SALA)[1])
 FIGURAS = [[float(v.strip(" F")) for v in q.split(",")] for q in re.findall(r"\{([^{}]+)\}", re.search(r"FIGURAS = \{(.+)\};", SALA)[1])]
 LADO, MAQUINA, CABECERA = 96, 240, (1260, 156)
+#: El cartel del bote y su marco, en las unidades de VentanaPropia.Cartel, y los puntos de cada una.
+CARTEL, MARCO, PUNTOS = (324, 92), 11, 3
 #: Las cabezas son cubos y se ven gordas; lo demás, algo más fino. En partes de su ancho.
 CABEZAS = {("animales", i) for i in range(1, 6)} | {("creeper", 1), ("creeper", 2), ("nether", 4)}
 
@@ -98,6 +100,70 @@ def cabecera(tema):
     return s
 
 
+def cartel():
+    """El cartel del bote, como el de la sala: marco de oro con bombillas y fondo azul. Y dos capas con la mitad de las bombillas encendidas, que se turnan."""
+    k = PUNTOS * 2
+    (w, h), m, aire = CARTEL, MARCO, 8
+    alto, ancho = (h + 2 * aire) * k, (w + 2 * aire) * k
+    caja = lambda q: (aire * k + q * k, aire * k + q * k, ancho - aire * k - q * k - 1, alto - aire * k - q * k - 1)
+
+    def forma(q, r):
+        c = Image.new("L", (ancho, alto))
+        ImageDraw.Draw(c).rounded_rectangle(caja(q), r * k, fill=255)
+        return c
+
+    def degradado(*colores):
+        q = np.linspace(0, len(colores) - 1, alto)
+        c = np.stack([np.interp(q, range(len(colores)), [v[i] for v in colores]) for i in range(3)], 1).round().astype(np.uint8)
+        return Image.fromarray(np.repeat(c[:, None], ancho, 1), "RGB")
+
+    s = Image.new("RGBA", (ancho, alto))
+    sombra = Image.new("RGBA", (ancho, alto), (0, 0, 0, 0))
+    sombra.putalpha(ImageChops.offset(forma(0, 4), 0, 3 * k).filter(ImageFilter.GaussianBlur(3 * k)).point(lambda v: v * 0.6))
+    s.alpha_composite(sombra)
+    s.paste((74, 40, 8), (0, 0), forma(0, 4))
+    s.paste(degradado((255, 243, 190), (255, 206, 92), (226, 150, 40), (150, 88, 18)), (0, 0), forma(1, 3))
+    s.paste(degradado((250, 196, 84), (240, 172, 58), (232, 160, 48), (255, 214, 116)), (0, 0), forma(2.2, 2.4))
+    s.paste((92, 50, 10), (0, 0), forma(m - 1.4, 2))
+    # El fondo: más claro en el centro, con rayos que salen de la cantidad.
+    y, x = np.mgrid[0:alto, 0:ancho].astype(float)
+    x, y = (x - ancho / 2) / (ancho / 2), (y - alto * 0.56) / (alto / 2)
+    lejos = np.clip(1 - np.hypot(x * 1.05, y * 0.8), 0, 1)
+    rayos = np.clip(np.sin(np.arctan2(y * h, x * w) * 22) * 6, -1, 1) * 0.5 + 0.5
+    luz = np.clip(lejos ** 1.2 * 0.75 + rayos * 0.16 * np.clip(lejos * 1.6, 0, 1), 0, 1)[..., None]
+    azul = np.array((13, 22, 58)) * (1 - luz) + np.array((58, 104, 208)) * luz
+    s.paste(Image.fromarray(azul.round().astype(np.uint8), "RGB"), (0, 0), forma(m, 1.5))
+    # La sombra que deja el marco sobre el fondo.
+    dentro = forma(m, 1.5)
+    canto = Image.new("RGBA", (ancho, alto))
+    canto.putalpha(ImageChops.multiply(dentro, ImageChops.invert(ImageChops.offset(dentro, 0, round(1.6 * k)).filter(ImageFilter.GaussianBlur(1.8 * k)))).point(lambda v: v * 0.75))
+    s.alpha_composite(canto)
+    # Las bombillas, repartidas por el centro del marco.
+    a, b = w - m, h - m
+    nx, ny = round(a / 13 / 2) * 2, round(b / 13 / 2) * 2
+    sitios = [(i * a / nx, 0) for i in range(nx)] + [(a, i * b / ny) for i in range(ny)] + [(a - i * a / nx, b) for i in range(nx)] + [(0, b - i * b / ny) for i in range(ny)]
+    luces = [Image.new("RGBA", (ancho, alto)) for _ in range(2)]
+    halos = [Image.new("L", (ancho, alto)) for _ in range(2)]
+    for i, (px, py) in enumerate(sitios):
+        px, py = (aire + m / 2 + px) * k, (aire + m / 2 + py) * k
+        ronda = lambda d, r, c, dx=0, dy=0: d.ellipse((px + dx * k - r * k, py + dy * k - r * k, px + dx * k + r * k, py + dy * k + r * k), fill=c)
+        d = ImageDraw.Draw(s)
+        ronda(d, 3.5, (110, 60, 12, 255))
+        ronda(d, 2.8, (196, 112, 30, 255))
+        ronda(d, 1.1, (236, 172, 90, 255), -0.8, -0.9)
+        ronda(ImageDraw.Draw(halos[i % 2]), 5.4, 255)
+        d = ImageDraw.Draw(luces[i % 2])
+        ronda(d, 2.9, (255, 226, 120, 255))
+        ronda(d, 2.0, (255, 250, 222, 255))
+    hechas = {"cartel_bote": s}
+    for i in range(2):
+        halo = Image.new("RGBA", (ancho, alto), (255, 214, 96, 0))
+        halo.putalpha(halos[i].filter(ImageFilter.GaussianBlur(2.6 * k)).point(lambda v: v * 0.85))
+        halo.alpha_composite(luces[i])
+        hechas[f"cartel_luces_{i}"] = halo
+    return {n: im.resize((ancho // 2, alto // 2), Image.Resampling.LANCZOS) for n, im in hechas.items()}
+
+
 def guardar(nombre, im):
     im.save(DESTINO / f"{nombre}.png", optimize=True)
     (DESTINO / f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
@@ -114,6 +180,9 @@ if __name__ == "__main__":
     assert set(TEMAS) == set(APUESTAS)
     with ProcessPoolExecutor() as turno:
         hechos = dict(turno.map(tema_entero, TEMAS))
+    letrero = cartel()
+    for nombre, im in letrero.items():
+        guardar(nombre, im)
     if len(sys.argv) > 1:
         hoja = Image.new("RGB", (6 * 100 + 250 + 1270, 250 * len(TEMAS)), (42, 38, 35))
         for y, t in enumerate(TEMAS):

@@ -7,11 +7,13 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,8 +47,10 @@ public final class Seguimiento {
 	static final int IVY = 0, PARCELA = 1, BAUL = 2, MERCADO = 3, SALVAJE = 4;
 	private static final int PASOS = 5;
 	static final int ESTRENO = 1 << PASOS;
-	/** Lo que se busca con {@code /globo} y con {@code /caza}, que no son vecinos. */
-	static final String GLOBO = "globo", CAZA = "caza";
+	/** Lo que se busca con {@code /globo}, {@code /caza} y {@code /tesoro}, que no son vecinos. */
+	static final String GLOBO = "globo", CAZA = "caza", TESORO = "tesoro";
+	/** El sitio del mapa que le ha enviado un amigo, para quien no lleva el mapa (ver Amigos). */
+	private static final String SITIO = "sitio";
 	/** Delante de la clave de un lugar de {@link Descubre}. */
 	private static final String LUGAR = "lugar:";
 
@@ -62,6 +66,9 @@ public final class Seguimiento {
 		int buscaHasta;
 		/** Si es quien atiende un puesto: solo se quita al hablar con él, al poco de llegar, al repetir el comando o cuando caduca. */
 		boolean puesto, llegado;
+		String sitio;
+		ResourceKey<Level> mundo;
+		Vec3 donde;
 	}
 
 	private static final Map<UUID, Linea> LINEAS = new HashMap<>();
@@ -79,7 +86,7 @@ public final class Seguimiento {
 
 	/** Lo que busca está fuera de la ciudad. */
 	private static boolean fuera(Linea l) {
-		return GLOBO.equals(l.busca) || CAZA.equals(l.busca);
+		return GLOBO.equals(l.busca) || CAZA.equals(l.busca) || TESORO.equals(l.busca) || SITIO.equals(l.busca);
 	}
 
 	/** Algo ha cambiado: se enseña un rato, y deja de señalar a quien se buscara. */
@@ -94,6 +101,20 @@ public final class Seguimiento {
 		l.busca = vecino;
 		l.buscaHasta = fuera(l) ? Integer.MAX_VALUE : ahora() + BUSCAR;
 		l.puesto = l.llegado = false;
+	}
+
+	/** Señala un punto cualquiera hasta que llega o, si ya se le estaba señalando el mismo, deja de hacerlo. */
+	static void sitio(ServerPlayer j, String nombre, ResourceKey<Level> mundo, BlockPos p) {
+		Linea l = linea(j);
+		Vec3 donde = Vec3.atCenterOf(p);
+		boolean mismo = SITIO.equals(l.busca) && donde.equals(l.donde) && l.mundo == mundo;
+		olvidar(l);
+		if (!mismo) {
+			l.busca = SITIO;
+			l.sitio = nombre;
+			l.mundo = mundo;
+			l.donde = donde;
+		}
 	}
 
 	private static boolean deLugar(Linea l) {
@@ -225,6 +246,13 @@ public final class Seguimiento {
 			}
 			l.busca = null;
 		}
+		if (SITIO.equals(l.busca)) {
+			boolean aqui = j.level().dimension() == l.mundo;
+			if (!aqui || Math.hypot(l.donde.x - j.getX(), l.donde.z - j.getZ()) > LLEGA) {
+				return new Meta(SITIO, "&f" + l.sitio, aqui ? l.donde : null, 1, BossEvent.BossBarColor.WHITE, false);
+			}
+			l.busca = null;
+		}
 		if (CAZA.equals(l.busca)) {
 			Caza.Rastro r = Caza.rastro(j);
 			boolean aqui = j.level().dimension() == Level.OVERWORLD;
@@ -235,6 +263,13 @@ public final class Seguimiento {
 			if (r == null) {
 				l.busca = null;
 			}
+		}
+		if (TESORO.equals(l.busca)) {
+			Tesoros.Rastro r = Tesoros.rastro(j);
+			if (r != null) {
+				return new Meta(TESORO, "&fTesoro &8· &e" + r.minutos() + " min", j.level().dimension() == Level.OVERWORLD ? r.sitio() : null, r.lleno(), BossEvent.BossBarColor.YELLOW, false);
+			}
+			l.busca = null;
 		}
 		if (l.puesto) {
 			Vec3 sitio = Lugares.quien(l.busca);

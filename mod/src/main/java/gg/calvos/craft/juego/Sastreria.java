@@ -94,6 +94,11 @@ final class Sastreria {
 			return l;
 		}
 
+		@Override
+		protected int cuesta(Articulo a) {
+			return this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
+		}
+
 		private Mochila.Aspecto aspecto(String estilo, int talla) {
 			return new Mochila.Aspecto(estilo, talla, COLORES.get(this.color));
 		}
