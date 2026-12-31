@@ -49,13 +49,12 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {
-    "mundo": 300,           # máximo diario por explorar en supervivencia (supervivencia)
-    "mundo_minuto": 4.5,    # lo que da por minuto, además del botín
     "discord": 600,         # una vez, por vincular la cuenta (jugabilidad)
     # Edgar, 31-12-2026: pocos juguetes e instrumentos baratos y los demás, caros.
     "baratos": [100, 200, 300, 100, 200, 300],  # tres juguetes y tres instrumentos, fuera de la cápsula (juguetes)
     "caros": [8000, 8000, 8000, 12_000, 12_000, 20_000],  # para presumir (juguetes)
 }
+TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
 # Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
 EVENTOS_AHORA = {"3 h": 300, "7 h, construyendo": 400, "7 h": 1000, "21 h": 2400}
@@ -124,9 +123,8 @@ def ingresos(nombre, despues):
         "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
         "Eventos": EVENTOS_AHORA[nombre],
     }
-    if despues:
-        r["Mundo libre"] = dias * min(EN_CAMINO["mundo"], p["explora"] * EN_CAMINO["mundo_minuto"])
-        libres -= p["explora"]
+    r["Mundo libre"] = dias * min(TOPE_MUNDO, p["explora"] * MUNDO_MINUTO)
+    libres -= p["explora"]
     r["Ventas a Candela"] = dias * ventas(libres)
     return r
 
@@ -253,7 +251,7 @@ def principal():
             ["Misiones de la semana", f"{(5 * SEMANAL + SEMANAL_EXTRA) / MINUTOS_SEMANALES[5]:.1f}", f"{5 * SEMANAL + SEMANAL_EXTRA} a la semana"],
             ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
             ["Eventos", f"{EVENTOS_AHORA['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS_AHORA['21 h']} a la semana"],
-            ["Mundo libre", f"→ {EN_CAMINO['mundo_minuto']}, más el botín", f"{EN_CAMINO['mundo']} al día"],
+            ["Mundo libre", f"{MUNDO_MINUTO}, más el botín", f"{TOPE_MUNDO} al día"],
             ["Ventas a Candela", f"{medio:.1f}", f"{TOPE_VENTAS} al día"],
         ])
         print("## Lo permanente que hay a la venta\n")

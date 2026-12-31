@@ -36,6 +36,15 @@
      ]
     },
     {
+     "icono": "spyglass",
+     "titulo": "Monedas en el mundo salvaje",
+     "cambios": [
+      "Visita aldeas, templos, minas y otras construcciones: hay treinta tipos. La primera de cada uno da de &e¤40&f a &e¤200&f, y las siguientes, &e¤25&f. Consulta la lista con &e/descubrir mundo&f.",
+      "Lejos de la ciudad aparecen cabecillas, criaturas más fuertes y con nombre propio. Vence a uno y ganarás de &e¤20&f a &e¤40&f.",
+      "Algunos cabecillas llevan un mapa del tesoro. Sigue la flecha, vence a los guardianes y abre el cofre: guarda &e¤120&f y varios objetos."
+     ]
+    },
+    {
      "icono": "calvoscraft:arma/lampara",
      "titulo": "Bazar",
      "cambios": [

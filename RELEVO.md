@@ -174,6 +174,13 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 - **Con cada novedad que tenga un sitio en la ciudad, añade una línea en `FIJOS`**: a quien ya la conocía entera se le avisa al entrar, con un botón que lo lleva. Las estatuas se añaden solas. La posición sale siempre de `ciudad.json` u `obras.json`, así que sigue al mapa si algo se mueve.
 - Cada jugador guarda los que ha encontrado (`lugares`) y los que ya se le han anunciado (`lugaresAvisados`) en `datos.json`. No cambies la clave de un lugar: volvería a pagar.
 
+**Monedas en el mundo salvaje (`/descubrir mundo`, `/tesoro`)**
+- El dueño pidió «atractivos para conseguir monedas en survival» y eligió las tres propuestas: lugares, cabecillas y tesoros. No se construye nada: aprovechan lo que Minecraft y los mods ya generan.
+- **Lugares** (`Explora.java`): las construcciones del mundo, el Nether y el End están repartidas en 30 tipos. La primera de cada tipo paga de 40 a 200 monedas, con la tarjeta dorada; las siguientes, 25. Cada tipo reconoce las suyas por el nombre de la estructura (`CLASES`, de lo concreto a lo general): con un mod nuevo que traiga estructuras, revisa que caigan en el suyo. No cambies la clave de un tipo: volvería a pagar. Si un tipo nuevo lleva un objeto sin figura, repite `generar_ventana_sin_mods.py` y después `generar_precios.py`.
+- **Cabecillas** (`Cabecillas.java`): criaturas con nombre propio, casco de oro y barra de vida que aparecen cada cierto tiempo a quien explora lejos de la ciudad. Pagan de 20 a 40 monedas a quienes las vencen. No se guardan en el mundo: al descargarse la zona, desaparecen.
+- **Tesoros** (`Tesoros.java`): algunos cabecillas llevan un mapa, uno al día por persona. La línea de arriba lleva hasta un cofre con tres guardianes; dentro hay 120 monedas y objetos (`loot_table/tesoro.json`). El cofre solo está puesto mientras su dueño anda cerca, y al retirarlo se repone lo que había. Para probarlos sin esperar, `/tesoro cabecilla` y `/tesoro dar` (administradores).
+- Lo que se repite (sitios siguientes, cabecillas y tesoros) tiene un máximo diario propio, `Explora.TOPE`. En la economía salen como «Lugares del mundo», «Cabecillas» y «Tesoros».
+
 **Enemigos**
 - En el mundo exterior caben un 15 % menos que en Minecraft (`Enemigos.java`, pedido por el dueño: «solo un poco»). No cambian el Nether, el End, los generadores de las mazmorras, los eventos, los juegos ni los animales. Para comparar, `-Dcalvoscraft.enemigos=100` deja los de Minecraft.
 

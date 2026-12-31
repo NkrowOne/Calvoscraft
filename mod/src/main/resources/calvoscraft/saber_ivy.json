@@ -794,7 +794,7 @@
 
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
- "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela."]},
+ "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y vende tus recursos a Candela en el mercado.", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones de los vecinos, los juegos de \"/juegos\" y vender a Candela.", "Dentro de la ciudad, mi regalo, el encargo del día y los vecinos. Fuera, cada lugar que descubras y cada cabecilla que venzas también dan monedas: mira \"/descubrir mundo\"."]},
 
 {"id": "monedas_ver", "tema": "ver cuántas monedas tienes",
  "preguntas": ["cuántas monedas tengo", "ver mi dinero", "ver mi saldo", "dónde veo mis monedas"],
@@ -938,6 +938,18 @@
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
  "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
+
+{"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
+ "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
+ "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta tipos de lugar: aldeas, templos, minas, naufragios y más. Entra en uno y ganarás de 40 a 200 monedas la primera vez, y 25 por cada lugar nuevo del mismo tipo.", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. En \"/descubrir mundo\" ves dónde se encuentra cada una."]},
+
+{"id": "cabecillas", "tema": "los cabecillas",
+ "preguntas": ["qué es un cabecilla", "qué son los cabecillas", "dónde hay cabecillas", "cómo encuentro un cabecilla", "qué dan los cabecillas", "criatura con nombre y barra de vida", "un zombi grande con casco de oro", "monedas por matar criaturas", "dan monedas por matar monstruos"],
+ "respuesta": "Son criaturas más grandes y fuertes, con nombre propio, que aparecen de vez en cuando al explorar lejos de la ciudad. Al vencer a uno ganas de 20 a 40 monedas, y algunos llevan un mapa del tesoro."},
+
+{"id": "tesoro", "tema": "los mapas del tesoro", "junto_a": "/tesoro",
+ "preguntas": ["cómo consigo un mapa del tesoro", "dónde está mi tesoro", "mapa del tesoro", "cómo abro el cofre del tesoro", "no encuentro el tesoro", "qué hay en el tesoro", "guardianes del tesoro"],
+ "respuesta": "Los llevan algunos cabecillas. Escribe \"/tesoro\" y sigue la flecha: tienes 25 minutos para llegar. Vence a los guardianes y abre el cofre: guarda 120 monedas y varios objetos."},
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
