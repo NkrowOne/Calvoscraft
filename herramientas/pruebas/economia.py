@@ -48,7 +48,9 @@ SEMANAL, SEMANAL_EXTRA, SEMANAL_BASTAN = numero("Semana.java", "PAGA"), numero("
 TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java", "TOPE")
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
-EN_CAMINO = {}
+EN_CAMINO = {
+    "aspectos_material": [500, 500, 800, 1200, 1200, 2000, 3000],  # una espada y un pico de cada material, de madera a netherita (cupones)
+}
 TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
 # Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
@@ -145,6 +147,7 @@ PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
 PASE_VIP, COPA = numero("Fiesta.java", "PASE"), numero("Fiesta.java", "BEBIDA")  # sala VIP, una sola vez, y coctelería
 BAUL, MOCHILA = numeros("Baul.java", "PRECIOS")[1:], numeros("Mochila.java", "PRECIOS")
 ASPECTOS = [numero("Aspectos.java", "NORMAL") if p == "NORMAL" else int(p) for p in todos("Aspectos.java", r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, (\w+),', 10)]
+POR_MATERIAL = [int(p) for p in re.findall(r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, Material\.\w+, (\d+)', fuente("Aspectos.java"))] or EN_CAMINO["aspectos_material"] * 2
 plano = (JUEGO.parent / "ciudad/Plano.java").read_text(encoding="utf-8")
 MEDIANA, GRANDE = (int(re.search(t + r'\("\w+", (\d+)\)', plano)[1]) for t in ("MEDIANA", "GRANDE"))
 RAREZAS = [int(p) for p in re.findall(r'0x[0-9A-F]{6}, (\d+), \d+\)', fuente("Premios.java"))[:4]]
@@ -178,6 +181,7 @@ METAS = [
     ("Pase VIP", "Lujo", PASE_VIP, {"7 h": 3, "21 h": 2}),
     ("Aspecto sencillo", "Lujo", min(ASPECTOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Aspecto más caro", "Lujo", max(ASPECTOS), {"3 h": 4, "7 h": 2}),
+    ("Aspecto por material más caro", "Lujo", max(POR_MATERIAL), {"7 h": 3, "21 h": 2}),
     ("Arma especial sencilla", "Lujo", ARMAS[0], {"3 h": 5, "7 h": 2}),
     ("Arma especial media", "Lujo", ARMAS[1], {"7 h": 4, "21 h": 2}),
     ("Arma especial grande", "Lujo", ARMAS[2], {"7 h": 8, "21 h": 4}),
@@ -191,7 +195,7 @@ def permanentes():
     tramo = {"MECHON": 0, "MELENA": 1, "CALVA": 2}
     return {
         "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Objetos con precio propio": sum(p for _, p in PROPIOS),
-        "Aspectos": sum(ASPECTOS), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
+        "Aspectos": sum(ASPECTOS), "Aspectos por material": sum(POR_MATERIAL), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
         "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": PASE_VIP, "Títulos": sum(TITULOS),
     }
 
