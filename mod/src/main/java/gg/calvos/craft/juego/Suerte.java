@@ -262,7 +262,7 @@ public final class Suerte {
 			return false;
 		}
 		if (c.monedas < precio) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el Mercado."));
+			Compras.decirFaltan(j, precio);
 			return false;
 		}
 		return true;

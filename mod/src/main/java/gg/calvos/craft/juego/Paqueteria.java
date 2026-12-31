@@ -367,7 +367,7 @@ public final class Paqueteria {
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.1F);
 		}
 		boolean faltan = cuales.stream().anyMatch(h -> h.objeto.pendiente() && h.paquete.objetos.contains(h.objeto));
-		return faltan ? "Tu inventario está lleno. Libera espacio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
+		return faltan ? Compras.LLENO + " Deja sitio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
 	}
 
 	/** Quien lo envió se arrepiente antes de que se recoja. */
@@ -396,7 +396,7 @@ public final class Paqueteria {
 		guardar();
 		Mercado.asentar(j);
 		if (!p.pendientes().isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cTu inventario está lleno. &fLibera espacio para recuperar el resto."));
+			j.sendSystemMessage(Texto.aviso("&c" + Compras.LLENO + " &fDeja sitio para recuperar el resto."));
 			ver(j, numero);
 			return;
 		}

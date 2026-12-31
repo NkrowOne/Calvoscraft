@@ -39,7 +39,7 @@ public final class Mercado {
 	/** Lo que Candela paga a cada jugador en un día: sin tope, una granja automática dejaría sin sentido el regalo y los encargos. */
 	static final int TOPE = 1000;
 	/** Desde este precio hay que hacer clic dos veces. */
-	private static final int CARO = 300;
+	private static final int CARO = Compras.CARO;
 	/** Lo que baja el precio de los muebles en oferta, en tanto por ciento. */
 	private static final int REBAJA = 25;
 	/** Los de la primera fila, que cambian de madera cada día. */
@@ -291,21 +291,19 @@ public final class Mercado {
 		if (precio > visto) {
 			return "Ahora cuesta ¤" + precio + ".";
 		}
-		int falta = precio - Parcelas.cuenta(j.getUUID()).monedas;
-		if (falta > 0) {
-			return "Te faltan ¤" + falta + ".";
+		if (precio > Parcelas.cuenta(j.getUUID()).monedas) {
+			return Compras.faltan(j, precio);
 		}
 		if (lleno(j)) {
-			return "Tu inventario está lleno.";
+			return Compras.lleno(j);
 		}
 		if (!Parcelas.pagar(j.getUUID(), precio, "Compras en el mercado")) {
-			return "Te faltan monedas.";
+			return Compras.faltan(j, precio);
 		}
 		a.entregar.accept(j);
 		Existencias.vendido(j.getUUID(), a.ficha);
 		asentar(j);
-		sonar(j, SoundEvents.VILLAGER_YES, 1.2F);
-		return "Compra realizada: -¤" + precio + ".";
+		return Compras.hecha(j, precio);
 	}
 
 	private static String vender(ServerPlayer j, Pedido p) {
@@ -384,7 +382,7 @@ public final class Mercado {
 
 	private static MutableComponent titulo(ServerPlayer j, Pestana p, int pagina, String frase) {
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&2&lMercado &8· &0¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
+			return Compras.titulo(j, "Mercado").copy();
 		}
 		int paginas = paginas(j.getUUID(), p);
 		var t = Toldo.cabecera(j, "mercado", "Mercado", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(p.ordinal()).getAsString()));
@@ -522,7 +520,7 @@ public final class Mercado {
 		private void cobrar(Object cual, int precio, Function<ServerPlayer, String> compra) {
 			if (precio >= CARO && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
 				this.armado = cual;
-				this.contestar("Confirma con otro clic: ¤" + precio + ".");
+				this.contestar(this.otroClic("¤" + Texto.numero(precio)));
 				return;
 			}
 			this.armado = null;

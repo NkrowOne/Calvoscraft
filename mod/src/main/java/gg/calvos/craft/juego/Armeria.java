@@ -21,8 +21,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
@@ -41,7 +39,7 @@ import net.minecraft.world.item.component.Consumables;
 public final class Armeria {
 	static final String CLAVE = "armeria";
 	/** Desde este precio hay que hacer clic dos veces. */
-	private static final int CARO = 300;
+	private static final int CARO = Compras.CARO;
 	private static final Lamina LAMINA = new Lamina("menu_armeria.json", "armeria");
 	private static final int ORO = 0xFFD66E, CLARO = 0xF4F7FF;
 
@@ -243,22 +241,20 @@ public final class Armeria {
 		if (precio > visto) {
 			return "Ahora cuesta ¤" + precio + ".";
 		}
-		int falta = precio - Parcelas.cuenta(id).monedas;
-		if (falta > 0) {
-			return "Te faltan ¤" + falta + ".";
+		if (precio > Parcelas.cuenta(id).monedas) {
+			return Compras.faltan(j, precio);
 		}
 		int sitio = a.cosas.size();
 		if (huecos(j) < sitio) {
-			return sitio == 1 ? "Tu inventario está lleno." : "Necesitas " + sitio + " huecos libres.";
+			return sitio == 1 ? Compras.lleno(j) : "Necesitas " + sitio + " huecos libres.";
 		}
 		if (!Parcelas.pagar(id, precio, COMIDA.stream().anyMatch(q -> q.articulos.contains(a)) ? "Comida" : "Compras en la armería")) {
-			return "Te faltan monedas.";
+			return Compras.faltan(j, precio);
 		}
 		a.cosas.forEach(c -> j.getInventory().add(c.get()));
 		Existencias.vendido(id, f);
 		Mercado.asentar(j);
-		j.level().playSound(null, j.blockPosition(), a.kit() || f.material() != null && f.material().equals("diamante") ? SoundEvents.ARMOR_EQUIP_IRON.value() : SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.7F, 1.1F);
-		return "Compra realizada: -" + precio + ".";
+		return Compras.hecha(j, precio);
 	}
 
 	/** Por qué no se puede llevar uno ahora, sin mirar sus monedas; o null. */
@@ -337,7 +333,7 @@ public final class Armeria {
 			if (visto >= CARO && puede && !this.entero() && (a != this.armado || visto != this.acordado)) {
 				this.armado = a;
 				this.acordado = visto;
-				this.contestar(this.tactil && a.kit() ? "Contiene: " + this.contenido(a) + ". Tócalo otra vez para comprarlo por ¤" + visto + "." : "Confirma con otro clic: ¤" + visto + ".");
+				this.contestar(this.tactil && a.kit() ? "Contiene: " + this.contenido(a) + ". " + this.otroClic("¤" + Texto.numero(visto)) : this.otroClic("¤" + Texto.numero(visto)));
 				return;
 			}
 			this.armado = null;
@@ -387,7 +383,7 @@ public final class Armeria {
 		@Override
 		protected Component titulo(String frase) {
 			if (!PaqueteRecursos.tiene(this.jugador)) {
-				return Texto.de("&0&lArmería &8· &0¤" + Texto.numero(this.saldo()));
+				return Compras.titulo(this.jugador, "Armería");
 			}
 			var t = Toldo.cabecera(this.jugador, CLAVE, "Armería", frase, false).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pestanas").get(this.pestana.ordinal()).getAsString()));
 			Toldo.estantes(t, CLAVE, true);
@@ -506,7 +502,7 @@ public final class Armeria {
 					this.armado = null;
 					this.pieza = hueco;
 					this.acordado = precio;
-					this.contestar("Confirma con otro clic: ¤" + precio + ".");
+					this.contestar(this.otroClic("¤" + Texto.numero(precio)));
 					return;
 				}
 				this.pieza = 0;

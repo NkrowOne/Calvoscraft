@@ -151,11 +151,10 @@ final class Aspectos {
 			return "Ya es tuyo.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos")) {
-			return "Te faltan ¤" + Texto.numero(a.precio - Parcelas.cuenta(j.getUUID()).monedas) + ".";
+			return Compras.faltan(j, a.precio);
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.aspectos.add(a.clave));
-		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.2F);
-		return "Compra realizada.";
+		return Compras.hecha(j, a.precio);
 	}
 
 	/** Lo pone o, si ya lo lleva, lo quita. @return lo que se le contesta */

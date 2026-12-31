@@ -104,7 +104,7 @@ final class Comida {
 			boolean puede = p.pega() == null && tengo >= p.precio();
 			l.add(Ventanas.boton(icono, (puede ? "&f" : "&7") + carta(p).nombre + " ×" + p.muestra().getCount(), p.pega() != null ? "&c" + p.pega() : (puede ? "&e" : "&c") + "¤" + Texto.numero(p.precio()), 160, p.pega() == null ? Ventanas.orden("/comida comprar " + p.id()) : null));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto((aviso == null ? "" : "&e" + aviso + " ") + "&fTienes &e¤" + Texto.numero(tengo) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
+		Ventanas.tienda(j, CLAVE, TITULO, aviso, l, 2);
 	}
 
 	// --- El escaparate -----------------------------------------------------------------------------------------------
@@ -153,10 +153,10 @@ final class Comida {
 		protected List<Accion> acciones(Articulo a) {
 			Armeria.Plato p = this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow();
 			if (p.pega() != null) {
-				return List.of(new Accion(p.pega(), Tono.GRIS, j -> this.contestar(p.pega())));
+				return List.of(new Accion(p.pega(), Tono.GRIS, null, j -> this.contestar(p.pega())));
 			}
 			ItemStack i = p.muestra();
-			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, j -> this.contestar(p.comprar().apply(p.precio()))));
+			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, null, j -> this.contestar(p.comprar().apply(p.precio()))));
 		}
 	}
 }

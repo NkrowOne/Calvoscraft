@@ -48,11 +48,11 @@ final class MenuMonedas extends Compras {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.saldo(j)), List.of(),
 			List.of(
-				opcion("baul", "chest", Baul.completo(id) ? "Mi baúl" : "Ampliar el baúl", Baul.estado(id), "/baul ampliar"),
+				opcion("baul", "purple_shulker_box", Baul.completo(id) ? "Mi baúl" : "Ampliar el baúl", Baul.estado(id), "/baul ampliar"),
 				opcion("calvomatica", "calvoscraft:premio_tirada", "Calvomática", "Premios a cambio de monedas", "/calvomatica"),
 				opcion("coleccion", "name_tag", "Mi colección", "Títulos, entradas y auras", "/perfil coleccion"),
 				opcion("estatuas", "nether_star", "Estatua", m.titular() + punto(m), "/monedas estatua"),
-				opcion("busca", "writable_book", "Se busca", busca == 0 ? "Sin recompensas" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
+				opcion("busca", "target", "Se busca", busca == 0 ? "Sin recompensas" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 				opcion("monedas", "gold_ingot", "Conseguir monedas", "Todas las formas de ganarlas", "/monedas ganar")
 			), Ventanas.boton("Cerrar", null, 100, null), 2
 		);

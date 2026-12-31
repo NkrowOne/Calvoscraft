@@ -375,7 +375,7 @@ public final class Baul extends SimpleContainer {
 			c.baulPasos = n + 1;
 			c.baul = n + 1 == PRECIOS.length - 1;
 		});
-		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+		Compras.sonar(j, true);
 		j.sendSystemMessage(Texto.aviso("&aTu baúl ya tiene " + cabe + " huecos."));
 		if (Proteccion.ciudad(j) && !Obra.activa(j)) {
 			abrir(j);

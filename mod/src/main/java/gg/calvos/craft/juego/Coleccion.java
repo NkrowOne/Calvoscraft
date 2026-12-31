@@ -286,7 +286,7 @@ final class Coleccion {
 			return null;
 		}
 		if (j.getInventory().getFreeSlot() < 0) {
-			return "Tu inventario está lleno. Deja un hueco libre para guardarlo.";
+			return Compras.LLENO + " Deja un hueco libre para guardarlo.";
 		}
 		j.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 		j.getInventory().placeItemBackInInventory(i, Prediction.SERVER_ONLY);
@@ -309,7 +309,7 @@ final class Coleccion {
 		}
 		boolean libera = hueco >= 0 && hueco < Inventory.INVENTORY_SIZE && lleva.getItem(hueco).getCount() == 1;
 		if (!antes.isEmpty() && !libera && lleva.getFreeSlot() < 0) {
-			return "Tu inventario está lleno. Libera un hueco para el objeto que llevas en la cabeza.";
+			return Compras.LLENO + " Deja un hueco libre para el objeto que llevas en la cabeza.";
 		}
 		ItemStack gorro = hueco >= 0 ? lleva.getItem(hueco).split(1) : Proteccion.ciudad(j) ? Baul.sacar(j, es) : ItemStack.EMPTY;
 		if (gorro.isEmpty() && nuevo != null && !Baul.hay(j, es)) {

@@ -65,6 +65,7 @@ public final class Taller {
 				.then(literal("quitar").executes(c -> con(c, Taller::quitar)))
 				.then(literal("armas").executes(c -> con(c, Taller::armas)))
 				.then(literal("feria").executes(c -> con(c, Taller::feria)))
+				.then(literal("complementos").executes(c -> con(c, Taller::complementos)))
 				.then(literal("vitrina").executes(c -> con(c, j -> {
 					if (Mostrador.aMano(j, MenuTaller.CLAVE)) {
 						MenuTaller.vitrina(j);
@@ -230,9 +231,9 @@ public final class Taller {
 			aspectos(j, tipo);
 			return;
 		}
-		mostrar(j, Arsenal.TITULO, List.of(texto("&fPara cambiar el aspecto de un arma, sostenla en la mano al hablar con Fausto. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + "&f.")), List.of(
+		Ventanas.tienda(j, Arsenal.CLAVE, Arsenal.TITULO, "Para cambiar el aspecto de un arma, sostenla en la mano al hablar con Fausto.", List.of(
 			boton("calvoscraft:arma/medianoche", "&fArmas especiales", "&7Tienes " + cuenta(j).armas.size() + " de " + Armas.TODAS.size(), 220, orden("/taller armas")),
-			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuenta(j).aspectos.size() + " de " + Aspectos.TODOS.size(), 220, orden("/taller aspectos"))), null, 1);
+			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuenta(j).aspectos.size() + " de " + Aspectos.TODOS.size(), 220, orden("/taller aspectos"))), 1);
 	}
 
 	static void aspectos(ServerPlayer j) {
@@ -338,8 +339,9 @@ public final class Taller {
 		if (o.clase() == Feria.Clase.INSTRUMENTO) {
 			l.addAll(Instrumentos.botones(j, o));
 		}
-		boolean enSuTienda = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j);
-		mostrar(j, (enSuTienda ? Instrumentos.TITULO : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, enSuTienda ? "/" + Instrumentos.CLAVE : "/taller feria", 1);
+		// Vuelve a la tienda en la que está o, si lo mira desde otro sitio, a la lista de los que tiene.
+		boolean suena = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j), juguete = o.clase() == Feria.Clase.JUGUETE && Mostrador.aMano(j, Bazar.CLAVE), lleva = o.espalda() && Mostrador.aMano(j, Sastreria.CLAVE);
+		mostrar(j, (suena ? Instrumentos.TITULO : juguete ? "Bazar" : lleva ? "Sastrería" : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, suena ? "/" + Instrumentos.CLAVE : juguete ? "/taller bazar" : lleva ? "/taller complementos" : "/taller feria", 1);
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {
@@ -408,6 +410,7 @@ public final class Taller {
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.vales -= cuesta);
 		Bazar.entregar(j, clave);
+		Compras.sonar(j, true);
 		return "Canje realizado.";
 	}
 
@@ -440,8 +443,23 @@ public final class Taller {
 
 	/** El bazar de Gus, en ventanas. */
 	static void bazar(ServerPlayer j) {
-		mostrar(j, "Bazar", List.of(texto("&fJuguetes, objetos raros y complementos. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + " &fy &e" + vales(cuenta(j).vales) + "&f.")), List.of(
-			boton("calvoscraft:arma/lampara", "&fObjetos y complementos", "&7Tienes " + cuenta(j).feria.size() + " de " + Feria.TODOS.size(), 220, orden("/taller feria"))), null, 1);
+		List<ActionButton> l = new ArrayList<>(Ventanas.grupo("Juguetes", articulos(j, Bazar.genero(false))));
+		l.addAll(Ventanas.grupo("Rarezas", articulos(j, Bazar.genero(true))));
+		Ventanas.tienda(j, Bazar.CLAVE, "Bazar", null, l, 3);
+	}
+
+	/** Los complementos de la abuela Pura, en ventanas. */
+	static void complementos(ServerPlayer j) {
+		Ventanas.tienda(j, Sastreria.CLAVE, "Sastrería", null, articulos(j, Feria.TODOS.stream().filter(Feria.Objeto::espalda).toList()), 2);
+	}
+
+	/** Los botones de esos objetos en su tienda, cada uno con su precio. */
+	static List<ActionButton> articulos(ServerPlayer j, List<Feria.Objeto> cuales) {
+		return cuales.stream().map(o -> {
+			boolean suyo = Feria.tiene(j.getUUID(), o);
+			int precio = Bazar.precio(o.clave());
+			return boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aTuyo" : precio > 0 ? (precio > cuenta(j).monedas ? "&c¤" : "&e¤") + Texto.numero(precio) : "&7" + o.como(), 160, orden("/taller objeto " + o.clave()));
+		}).toList();
 	}
 
 	/** Lo que cuesta en vales, o 0 si no se canjea o ya es suyo. */

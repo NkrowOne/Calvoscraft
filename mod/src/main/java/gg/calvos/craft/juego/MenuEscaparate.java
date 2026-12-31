@@ -6,9 +6,12 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import gg.calvos.craft.Marca;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -34,7 +37,7 @@ abstract class MenuEscaparate extends Botonera {
 	private static final int FICHA = 102, ANCHO = 65, RENGLONES = 8;
 	private static final int POR_FILA = 9, FILAS = 2;
 	/** Desde este precio hay que hacer clic dos veces, como en el resto de las tiendas. */
-	protected static final int CARO = 300;
+	protected static final int CARO = Compras.CARO;
 
 	/**
 	 * @param tipo la línea bajo el nombre, de ese color; @param icono el de la tira; @param vista el de herramientas/generar_escaparate.py
@@ -45,14 +48,17 @@ abstract class MenuEscaparate extends Botonera {
 
 	enum Tono { ORO, VERDE, GRIS, AZUL }
 
-	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. */
-	record Accion(String texto, Tono tono, Consumer<ServerPlayer> hacer) {
+	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. @param icono el que lleva en la lista de Bedrock, o null para el del propio artículo */
+	record Accion(String texto, Tono tono, String icono, Consumer<ServerPlayer> hacer) {
 	}
 
 	protected int pestana;
 	private String elegido;
 	private String armado;
 	private int paso;
+	/** En Bedrock: si está eligiendo el color, y el dibujo de los botones que no son un artículo. */
+	private boolean colores;
+	private final Map<Integer, String> imagenes = new HashMap<>();
 	private final ResolvableProfile cara;
 
 	protected MenuEscaparate(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
@@ -65,9 +71,9 @@ abstract class MenuEscaparate extends Botonera {
 		this.elegido = elegido;
 	}
 
-	/** Con Bedrock o sin los gráficos del servidor no hay escaparate. */
+	/** Dibujado, con los gráficos del servidor; en Bedrock, los mismos artículos y botones en una lista. En Java sin ellos no hay escaparate, sino ventanas. */
 	static boolean cabe(ServerPlayer j) {
-		return !Formularios.usa(j) && gg.calvos.craft.PaqueteRecursos.tiene(j);
+		return Formularios.usa(j) || gg.calvos.craft.PaqueteRecursos.tiene(j);
 	}
 
 	/** La clave del puesto y su nombre. */
@@ -89,6 +95,11 @@ abstract class MenuEscaparate extends Botonera {
 		return -1;
 	}
 
+	/** En la lista de Bedrock, lo que distingue a ese artículo antes de su precio, o nada. */
+	protected String detalle(Articulo a) {
+		return "";
+	}
+
 	/** Lo que se prueba el jugador: cómo va en su espalda. Null si no es para llevar puesto, y entonces gira solo. */
 	protected Puesta puesta(Articulo a) {
 		return null;
@@ -107,6 +118,11 @@ abstract class MenuEscaparate extends Botonera {
 		return l.stream().filter(a -> a.clave.equals(this.elegido)).findFirst().orElse(l.getFirst());
 	}
 
+	/** Lo que dice el botón de comprar; tras el primer clic, que es para confirmar. @param cual lo mismo que en {@link #confirmado} */
+	protected final String paraComprar(String cual, int precio) {
+		return (cual.equals(this.armado) ? "Confirmar por ¤" : "Comprar por ¤") + Texto.numero(precio);
+	}
+
 	protected final int tengo() {
 		return Parcelas.cuenta(this.jugador.getUUID()).monedas;
 	}
@@ -118,7 +134,7 @@ abstract class MenuEscaparate extends Botonera {
 			return true;
 		}
 		this.armado = cual;
-		this.contestar("Confirma con otro clic: " + cuanto + ".");
+		this.contestar(this.otroClic(cuanto));
 		return false;
 	}
 
@@ -144,6 +160,9 @@ abstract class MenuEscaparate extends Botonera {
 
 	@Override
 	protected Component titulo(String frase) {
+		if (this.tactil) {
+			return Compras.titulo(this.jugador, this.nombre());
+		}
 		var d = datos();
 		Articulo a = this.elegido();
 		MutableComponent t = Toldo.cabecera(this.jugador, this.puesto(), this.nombre(), frase, false).append(LAMINA.pieza(d.getAsJsonObject("cuerpo").getAsJsonArray(this.puesto()).get(this.articulos().size() <= POR_FILA ? 1 : 0).getAsString()));
@@ -233,8 +252,93 @@ abstract class MenuEscaparate extends Botonera {
 		}
 	}
 
+	/** En Bedrock: la sección entera o, si se ha tocado un artículo, lo que es y lo que se puede hacer con él. */
+	private void enLista() {
+		this.imagenes.clear();
+		int n = 0;
+		if (this.colores) {
+			for (String color : Mochila.COLORES.keySet()) {
+				int cual = n;
+				this.boton(n++, 1, 1, this.color(color, cual), x -> {
+					this.colores = false;
+					this.tenir(cual);
+				});
+			}
+			return;
+		}
+		if (this.elegido == null) {
+			for (int k = 0; k < this.pestanas().size(); k++) {
+				if (k != this.pestana) {
+					int cual = k;
+					this.boton(n++, 1, 1, this.seccion(k), x -> this.irA(cual));
+				}
+			}
+			for (Articulo a : this.articulos()) {
+				this.escaparate(n++, limpio(a), List.of(linea(this.precio(a))), x -> this.elegir(a.clave));
+			}
+			return;
+		}
+		Articulo a = this.elegido();
+		this.poner(n++, a.que.isEmpty() ? icono(Items.PAPER, "&f&l" + a.nombre, "&7" + a.tipo) : icono(Items.PAPER, "&f&l" + a.nombre, "&7" + a.tipo, "&f" + a.que));
+		for (Accion x : this.acciones(a)) {
+			String texto = (x.tono == Tono.GRIS ? "&7" : x.tono == Tono.ORO ? "&a&l" : "&f") + x.texto;
+			ItemStack i = x.icono == null ? limpio(a) : new ItemStack(Items.PAPER);
+			i.set(DataComponents.CUSTOM_NAME, linea(texto));
+			i.setCount(1);
+			if (x.icono != null) {
+				this.imagenes.put(n, Formularios.imagen(x.icono));
+			}
+			this.boton(n++, 1, 1, i, x.hacer);
+		}
+		if (this.tinte() >= 0) {
+			String color = List.copyOf(Mochila.COLORES.keySet()).get(this.tinte());
+			this.boton(n++, 1, 1, icono(Items.DYE.pick(Mochila.TINTES.get(color)), "&fColor: &e" + color, "&7Toca para cambiarlo"), x -> {
+				this.colores = true;
+				this.contestar("Elige un color.");
+			});
+		}
+		this.boton(n, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irA(this.pestana));
+	}
+
+	/** El botón de otra sección, con el primero de sus artículos por dibujo. */
+	private ItemStack seccion(int k) {
+		int antes = this.pestana;
+		this.pestana = k;
+		ItemStack i = limpio(this.articulos().getFirst());
+		this.pestana = antes;
+		i.setCount(1);
+		i.set(DataComponents.CUSTOM_NAME, linea("&e" + this.pestanas().get(k)));
+		return i;
+	}
+
+	/** El objeto con el nombre que lleva en la tienda y sin su descripción. */
+	private static ItemStack limpio(Articulo a) {
+		ItemStack i = a.icono.copy();
+		i.remove(DataComponents.LORE);
+		i.set(DataComponents.CUSTOM_NAME, linea("&f" + a.nombre));
+		return i;
+	}
+
+	private String precio(Articulo a) {
+		int precio = this.cuesta(a);
+		return (this.detalle(a).isEmpty() ? "" : "&7" + this.detalle(a) + " · ") + (a.suyo ? "&aTuyo" : precio > 0 ? (precio > this.tengo() ? "&c¤" : "&e¤") + Texto.numero(precio) : "&7Se consigue jugando");
+	}
+
+	private ItemStack color(String color, int k) {
+		return icono(Items.DYE.pick(Mochila.TINTES.get(color)), (k == this.tinte() ? "&a&l" : "&f") + Character.toUpperCase(color.charAt(0)) + color.substring(1));
+	}
+
+	@Override
+	protected String imagen(int hueco) {
+		return this.imagenes.get(hueco);
+	}
+
 	@Override
 	protected void rellenar() {
+		if (this.tactil) {
+			this.enLista();
+			return;
+		}
 		List<String> pestanas = this.pestanas();
 		for (int k = 0; k < pestanas.size(); k++) {
 			int cual = k;
@@ -259,7 +363,7 @@ abstract class MenuEscaparate extends Botonera {
 			int k = 0;
 			for (String color : Mochila.COLORES.keySet()) {
 				int cual = k;
-				this.boton(27 + k / 4 * 9 + 5 + k % 4, 1, 1, icono(Items.DYE.pick(Mochila.TINTES.get(color)), (k == this.tinte() ? "&a&l" : "&f") + Character.toUpperCase(color.charAt(0)) + color.substring(1)), x -> {
+				this.boton(27 + k / 4 * 9 + 5 + k % 4, 1, 1, this.color(color, k), x -> {
 					this.armado = null;
 					this.tenir(cual);
 				}, 101 + 17 * (k % 4), 71.8 + 18 * (k / 4), 15, 16.4);
@@ -289,7 +393,8 @@ abstract class MenuEscaparate extends Botonera {
 		this.elegido = clave;
 		this.paso = 0;  // De frente.
 		this.alElegir(this.elegido());
-		this.contestar(this.elegido().nombre + ".");
+		// En Bedrock, el nombre ya encabeza la ficha.
+		this.contestar(!this.tactil ? this.elegido().nombre + "." : clave == null ? Vecinos.fraseTienda(this.jugador, this.puesto()) : "");
 	}
 
 	protected void alElegir(Articulo a) {

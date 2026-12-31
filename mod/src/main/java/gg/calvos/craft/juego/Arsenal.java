@@ -34,7 +34,14 @@ final class Arsenal {
 		}
 		Aspectos.Aspecto lleva = Aspectos.puesto(i), a = lleva != null ? lleva : valen.stream().filter(x -> Aspectos.tiene(j, x)).findFirst().orElse(valen.getFirst());
 		String tipo = a.tipo().nombre.toLowerCase();
-		abrir(j, a.clave(), "¿Qué le ponemos a " + (tipo.endsWith("a") ? "esa " : "ese ") + tipo + "?");
+		String frase = "¿Qué le ponemos a " + (tipo.endsWith("a") ? "esa " : "ese ") + tipo + "?";
+		if (Formularios.usa(j)) {
+			// En una lista se ven todos los que le valen, y no solo el primero.
+			Mostrador.visto(j, CLAVE);
+			abrir(j, a.tipo() == Armas.Tipo.ESCUDO ? ESCUDOS : OTRAS, null, frase);
+		} else {
+			abrir(j, a.clave(), frase);
+		}
 	}
 
 	/** Con esa arma o ese aspecto a la vista, o las armas especiales. */
@@ -48,7 +55,11 @@ final class Arsenal {
 			Taller.arsenal(j, a == null ? null : a.tipo());
 			return;
 		}
-		int pestana = a == null ? ESPECIALES : a.tipo() == Armas.Tipo.ESCUDO ? ESCUDOS : OTRAS;
+		abrir(j, a == null ? ESPECIALES : a.tipo() == Armas.Tipo.ESCUDO ? ESCUDOS : OTRAS, clave, frase);
+	}
+
+	/** @param clave lo que se ve primero, o null */
+	private static void abrir(ServerPlayer j, int pestana, String clave, String frase) {
 		Tienda m = new Tienda(0, j.getInventory(), j, pestana, clave);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, clave), m.titulo(frase)), frase);
 	}
@@ -85,7 +96,7 @@ final class Arsenal {
 				return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
 			}
 			return Aspectos.TODOS.stream().filter(a -> a.tipo() == Armas.Tipo.ESCUDO == (this.pestana == ESCUDOS))
-				.map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().nombre, 0xFFC93C, a.que() + " Solo cambia el aspecto.", Aspectos.muestra(a), a.clave(), -1, Aspectos.tiene(this.jugador, a))).toList();
+				.map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().nombre, 0xFFC93C, a.que() + " Solo cambia el aspecto." + (this.tactil && !a.enBedrock() ? " En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : ""), Aspectos.muestra(a), a.clave(), -1, Aspectos.tiene(this.jugador, a))).toList();
 		}
 
 		@Override
@@ -94,26 +105,31 @@ final class Arsenal {
 		}
 
 		@Override
+		protected String detalle(Articulo a) {
+			return this.pestana == ESPECIALES ? "" : a.tipo();
+		}
+
+		@Override
 		protected List<Accion> acciones(Articulo x) {
 			if (this.pestana == ESPECIALES) {
 				Armas.Arma arma = Armas.de(x.clave());
-				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el Taller", Tono.ORO, j -> {
+				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el Taller", Tono.ORO, "anvil", j -> {
 					j.closeContainer();
 					Mostrador.guiar(j, MenuTaller.CLAVE);
 				}));
 			}
 			Aspectos.Aspecto a = Aspectos.de(x.clave());
 			if (Aspectos.tiene(this.jugador, a)) {
-				return List.of(new Accion(Aspectos.queHace(this.jugador, a), !Aspectos.puede(this.jugador, a) ? Tono.GRIS : Aspectos.lleva(this.jugador, a) ? Tono.AZUL : Tono.ORO, j -> this.contestar(Aspectos.cambiar(j, a))));
+				return List.of(new Accion(Aspectos.queHace(this.jugador, a), !Aspectos.puede(this.jugador, a) ? Tono.GRIS : Aspectos.lleva(this.jugador, a) ? Tono.AZUL : Tono.ORO, "anvil", j -> this.contestar(Aspectos.cambiar(j, a))));
 			}
-			int falta = a.precio() - this.tengo();
-			return List.of(new Accion("Comprar por ¤" + Texto.numero(a.precio()), falta > 0 ? Tono.GRIS : Tono.ORO, j -> {
-				if (falta > 0) {
-					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+			boolean llega = this.tengo() >= a.precio();
+			return List.of(new Accion(this.paraComprar("aspecto " + a.clave(), a.precio()), llega ? Tono.ORO : Tono.GRIS, null, j -> {
+				if (!llega) {
+					this.contestar(Compras.faltan(j, a.precio()));
 				} else if (this.confirmado("aspecto " + a.clave(), "¤" + Texto.numero(a.precio()))) {
 					String dice = Aspectos.comprar(j, a);
 					// Con el arma en la mano, se le pone en el momento.
-					this.contestar(Aspectos.tiene(j, a) && Aspectos.puede(j, a) && !Aspectos.lleva(j, a) ? "Comprado. " + Aspectos.cambiar(j, a) : dice);
+					this.contestar(Aspectos.tiene(j, a) && Aspectos.puede(j, a) && !Aspectos.lleva(j, a) ? "Compra realizada. " + Aspectos.cambiar(j, a) : dice);
 				}
 			}));
 		}

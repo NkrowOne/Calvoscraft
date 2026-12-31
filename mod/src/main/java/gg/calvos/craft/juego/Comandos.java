@@ -508,6 +508,7 @@ public final class Comandos {
 		}
 		dar(j, p);
 		ir(j, p);
+		Compras.sonar(j, true);
 	}
 
 	private static void dar(ServerPlayer j, Plano.Parcela p) {
@@ -555,7 +556,7 @@ public final class Comandos {
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), n, null)) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (n - Parcelas.cuenta(j.getUUID()).monedas) + "&c."));
+			Compras.decirFaltan(j, n);
 			return;
 		}
 		Parcelas.apuntarEnvio(j.getUUID(), id, n);

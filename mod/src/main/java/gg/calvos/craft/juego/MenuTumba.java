@@ -399,7 +399,7 @@ public final class MenuTumba extends Botonera {
 		this.tumba.updateDisplay();
 		int quedan = this.llenos().size();
 		String resto = quedan == 1 ? "ueda 1 objeto" : "uedan " + quedan + " objetos";
-		this.contestar(!algo ? "Inventario lleno" : todo ? "Falta espacio: q" + resto : "Q" + resto + " dentro");
+		this.contestar(!algo ? Compras.LLENO : todo ? "Falta espacio: q" + resto : "Q" + resto + " dentro");
 	}
 
 	/** Cambia sola al pasar el tiempo o si otro se lleva algo. */

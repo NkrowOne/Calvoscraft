@@ -330,6 +330,11 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	/** Lo que se lee tras el primer clic en algo caro. @param cuanto lo que se paga, con su moneda */
+	protected final String otroClic(String cuanto) {
+		return (this.tactil ? "Tócalo otra vez para confirmar: " : "Confirma con otro clic: ") + cuanto + ".";
+	}
+
 	/** Un formulario se cierra solo al tocar un botón. */
 	protected final void cerrar() {
 		if (!this.tactil) {

@@ -270,7 +270,7 @@ public final class SeCompra {
 		String pega = suyos(id).size() >= A_LA_VEZ ? "Ya tienes " + A_LA_VEZ + " pedidos."
 			: cuantos < 1 || cuantos > tope ? "Escribe una cantidad entre 1 y " + tope + "."
 			: precio < 1 || precio > PRECIO_MAXIMO ? "Escribe un precio entre ¤1 y ¤" + Texto.numero(PRECIO_MAXIMO) + "."
-			: Parcelas.cuenta(id).monedas < precio ? "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(id).monedas) + "."
+			: Parcelas.cuenta(id).monedas < precio ? Compras.faltan(j, precio)
 			: Traspasos.impidePagar(id, precio);
 		if (pega != null || !Parcelas.pagar(id, precio, null)) {
 			cuanto(j, cual, pega);

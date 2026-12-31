@@ -882,7 +882,7 @@ public final class Pirateo {
 				return;
 			}
 			if (this.jugador.getInventory().getNonEquipmentItems().stream().noneMatch(ItemStack::isEmpty)) {
-				this.contestar("Tu inventario está lleno");
+				this.contestar(Compras.lleno(this.jugador));
 				return;
 			}
 			ItemStack suya = c.removeItemNoUpdate(n);
@@ -905,12 +905,11 @@ public final class Pirateo {
 		if (Bases.de(j.getUUID()).piratas >= LLEVA) {
 			return "Ya llevas " + LLEVA + " aparatos.";
 		}
-		int faltan = PRECIO - Parcelas.cuenta(j.getUUID()).monedas;
-		if (faltan > 0) {
-			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
+		if (PRECIO > Parcelas.cuenta(j.getUUID()).monedas) {
+			return Compras.faltan(j, PRECIO);
 		}
 		Bases.sumarPirata(j.getUUID());
 		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador y escribe &e/base"));
-		return "Compra realizada: -" + PRECIO + ".";
+		return Compras.hecha(j, PRECIO);
 	}
 }

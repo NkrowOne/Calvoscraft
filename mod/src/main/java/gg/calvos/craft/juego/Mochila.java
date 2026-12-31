@@ -378,7 +378,7 @@ public final class Mochila extends Item implements PolymerItem {
 		Inventory i = j.getInventory();
 		int libre = i.getFreeSlot();
 		if (libre < 0) {
-			j.sendSystemMessage(Texto.de("&cTienes el inventario lleno"), true);
+			j.sendSystemMessage(Texto.de("&c" + Compras.LLENO), true);
 			return false;
 		}
 		ItemStack antes = i.getItem(PUESTA);

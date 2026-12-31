@@ -78,7 +78,7 @@ public final class SeBusca {
 		int cabe = TOPE - pagado(id), hoy = Comandos.ENVIAR_AL_DIA - Parcelas.enviadoHoy(j.getUUID());
 		return n > cabe ? cabe < MINIMO ? "La recompensa por " + Parcelas.nombre(id) + " ya no puede subir más." : "Puedes añadir hasta ¤" + cabe + "."
 			: n > hoy ? hoy <= 0 ? "Hoy ya no puedes ofrecer más." : "Hoy puedes ofrecer hasta ¤" + hoy + " más."
-			: n > Parcelas.cuenta(j.getUUID()).monedas ? "Te faltan ¤" + (n - Parcelas.cuenta(j.getUUID()).monedas) + "." : Traspasos.impide(j.getUUID(), n);
+			: n > Parcelas.cuenta(j.getUUID()).monedas ? Compras.leFaltan(j, n) + "." : Traspasos.impide(j.getUUID(), n);
 	}
 
 	/** @return si se ha puesto; antes hay que mirar {@link #impide} */

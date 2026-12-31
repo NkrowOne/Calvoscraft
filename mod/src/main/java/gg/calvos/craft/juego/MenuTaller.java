@@ -224,7 +224,7 @@ public final class MenuTaller extends Botonera {
 			return true;
 		}
 		this.pendiente = que;
-		this.contestar(this.tactil ? aviso + " Púlsalo otra vez para confirmar." : aviso);
+		this.contestar(this.tactil ? aviso + " Tócalo otra vez para confirmar." : aviso);
 		return false;
 	}
 
@@ -360,7 +360,7 @@ public final class MenuTaller extends Botonera {
 			this.contestar("Más no puedo subirlo.");
 		} else if (!this.paga(m.precio())) {
 			this.pendiente = "";
-			this.contestar("Te faltan ¤" + Texto.numero(m.precio() - Parcelas.cuenta(this.jugador.getUUID()).monedas) + ".");
+			this.contestar(Compras.faltan(this.jugador, m.precio()));
 		} else if (this.confirmado(clave(m), "¿Te pongo " + m.siguiente() + " por ¤" + Texto.numero(m.precio()) + "?")) {
 			this.hacer(q -> this.contestar(Forja.mejorar(this.jugador, q, m)));
 		}
@@ -530,7 +530,7 @@ public final class MenuTaller extends Botonera {
 	@Override
 	protected Component titulo(String frase) {
 		if (!this.dibujado || this.tactil) {
-			return Texto.de(this.tactil ? "&lTaller" : "&0&lTaller");
+			return Compras.titulo(this.jugador, "Taller");
 		}
 		MutableComponent t = Toldo.cabecera(this.jugador, CLAVE, "Taller", frase, !this.hondo());
 		t.append(arte(LAMINA.datos.getAsJsonArray("pestanas"), this.pagina == Pagina.VITRINA ? 1 : 0));

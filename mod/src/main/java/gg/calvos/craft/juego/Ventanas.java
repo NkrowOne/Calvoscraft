@@ -7,6 +7,7 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vecinos;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -108,6 +109,14 @@ public final class Ventanas {
 	/** Con la cara de un jugador delante. */
 	static ActionButton deJugador(String quien, String nombre, String ayuda, int ancho, Action accion) {
 		return con(boton(nombre, ayuda, ancho, accion), "cara=" + quien);
+	}
+
+	/**
+	 * Una tienda, para quien juega en Java sin los gráficos del servidor: quien atiende, las monedas y los artículos.
+	 * @param aviso lo que acaba de pasar, o null para que salude quien atiende
+	 */
+	static void tienda(ServerPlayer j, String clave, String nombre, String aviso, List<ActionButton> articulos, int columnas) {
+		abrir(j, "&6&l" + nombre, true, DialogAction.CLOSE, List.of(texto("&f" + (aviso != null ? aviso : Vecinos.fraseTienda(j, clave))), texto("&fTienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.")), List.of(), articulos, boton("Cerrar", null, 120, null), columnas);
 	}
 
 	/**

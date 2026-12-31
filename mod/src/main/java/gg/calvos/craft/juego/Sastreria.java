@@ -102,6 +102,11 @@ final class Sastreria {
 		}
 
 		@Override
+		protected String detalle(Articulo a) {
+			return this.pestana == COMPLEMENTOS ? "" : this.deLaClave(a.clave()).huecos() + " huecos";
+		}
+
+		@Override
 		protected Puesta puesta(Articulo a) {
 			if (this.pestana == COMPLEMENTOS) {
 				return new Puesta(this.jugador.getUUID(), Feria.de(a.clave()).modelo().substring(CalvosCraft.ID.length() + 1), Espalda.SIN_TINTE, 0);
@@ -126,7 +131,7 @@ final class Sastreria {
 			Mochila.Aspecto cual = this.deLaClave(a.clave());
 			int precio = MenuMochila.precio(cual.talla());
 			ItemStack suya = Mochila.ampliable(this.jugador);
-			Accion comprar = this.pagar("Comprar por ¤" + Texto.numero(precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
+			Accion comprar = this.pagar(this.paraComprar("mochila " + a.clave(), precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
 			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
@@ -141,10 +146,10 @@ final class Sastreria {
 		}
 
 		private Accion pagar(String texto, String que, int precio, java.util.function.Supplier<String> hacer) {
-			int falta = precio - this.tengo();
-			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
-				if (falta > 0) {
-					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+			boolean llega = this.tengo() >= precio;
+			return new Accion(texto, !llega ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, que.startsWith("mochila") ? null : que.equals("mejora") ? "hopper" : "anvil", j -> {
+				if (!llega) {
+					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.confirmado(que, "¤" + Texto.numero(precio))) {
 					this.contestar(hacer.get());
 				}

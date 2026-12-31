@@ -418,20 +418,24 @@ public final class Bases {
 			return "Antes pide tu Centinela gratis.";
 		}
 		if (!ObjetoBase.cabe(j, cual)) {
-			return "Deja un hueco libre en tu inventario.";
+			return Compras.lleno(j);
 		}
-		int precio = precio(id, cual), faltan = precio - Parcelas.cuenta(id).monedas;
+		int precio = precio(id, cual);
 		if (precio > visto) {
 			return "Ahora cuesta ¤" + precio + ".";
 		}
-		if (faltan > 0) {
-			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
+		if (precio > Parcelas.cuenta(id).monedas) {
+			return Compras.faltan(j, precio);
 		}
 		anotar(id, cual, precio);
 		guardar();
 		ObjetoBase.repasar(j);
 		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela en el inventario. " : "&aYa tienes tu torreta en el inventario. ") + "&fVe " + (atril ? "al sitio de tu base" : "a tu base protegida") + ", sosten" + cual.lo() + " en la mano y " + (Bedrock.es(j) ? "toca el suelo" : "haz clic derecho en el suelo") + " para colocar" + cual.lo()));
-		return precio == 0 ? "El primero es gratuito." : "Compra realizada: -" + precio + ".";
+		if (precio > 0) {
+			return Compras.hecha(j, precio);
+		}
+		Compras.sonar(j, true);
+		return "El primero es gratuito.";
 	}
 
 	/** Cobra una pieza y la suma a las suyas. */
