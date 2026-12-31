@@ -574,7 +574,7 @@
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "cómo pongo el aspecto a mi espada", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "qué hace el arma medianoche"],
- "respuesta": "Las armas especiales se entregan listas para usar y hacen el mismo daño que un arma normal: las espadas, el hacha y la azada son de diamante. Añaden una habilidad contra las criaturas. Si pierdes una, recupérala en \"/taller\", sin sus encantamientos."},
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. Las espadas, el hacha y la azada son de diamante. Si pierdes una o se rompe, recupérala en \"/taller\", sin encantamientos."},
 
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
