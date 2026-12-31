@@ -2,8 +2,8 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -91,11 +91,7 @@ public final class Existencias {
 	}
 
 	private static void guardar() {
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se han podido guardar los precios de la armería", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
 	}
 
 	/** Cómo está ahora: desde la última vez ha llegado género y se han olvidado compras. */

@@ -60,7 +60,7 @@ respaldar() {
 	if [[ -d $D/world ]] && ! sin_volumen; then
 		mkdir -p $D/copias
 		# Desde dentro: con la ruta completa, du no reconoce lo excluido y sumaría también las copias anteriores.
-		ocupa=$(cd $D && du -sm --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache/musica-bedrock . | cut -f1)
+		ocupa=$(cd $D && du -sm --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache . | cut -f1)
 		hacer_sitio $((ocupa + 1024))
 		if (( $(df -m --output=avail $D | tail -1) < ocupa + 1024 )); then
 			decir "AVISO: NO SE HA HECHO LA COPIA DE SEGURIDAD: hacen falta $((ocupa + 1024)) MB libres en el disco."
@@ -68,7 +68,7 @@ respaldar() {
 		fi
 		archivo=$D/copias/$(date +%Y-%m-%d_%H%M%S).tar
 		decir "Versión nueva: guardando una copia de seguridad de $ocupa MB antes de aplicarla"
-		if ! tar -C $D --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache/musica-bedrock -cf "$archivo.parte" .; then
+		if ! tar -C $D --exclude=./copias --exclude=./antes-de-restaurar --exclude=./logs --exclude=./crash-reports --exclude=./cache -cf "$archivo.parte" .; then
 			rm -f "$archivo.parte"
 			decir "AVISO: NO SE HA PODIDO HACER LA COPIA DE SEGURIDAD."
 			return 0
@@ -275,6 +275,8 @@ exec 3<>/run/calvoscraft/consola
 HEAP=$(memoria)
 # Las opciones G1 y FreeRatio hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
 # (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
+# FreeRatio son los valores con el servidor vacío: con gente dentro, el mod los sube (Memoria.java) para que Java no pase
+# el rato limpiando.
 OPCIONES=(
 	-Xms1G "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
@@ -284,6 +286,8 @@ OPCIONES=(
 	--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
 	# La web la enseña en /api/estado, para comprobar que un despliegue ha llegado al juego.
 	"-Dcalvoscraft.version=$(cut -c1-8 $S/version)"
+	# Con 0, las criaturas lejanas no se frenan nunca, aunque el servidor no dé abasto (Alivio.java).
+	"-Dcalvoscraft.alivio=${AHORRO_CRIATURAS:-2}"
 )
 # Dentro de un contenedor, Bedrock no sabe a qué dirección tienen que llamar los móviles.
 [[ -z ${IP_PUBLICA:-} ]] || OPCIONES+=("-DgeyserAdvertiseAddresses=$IP_PUBLICA:19132")

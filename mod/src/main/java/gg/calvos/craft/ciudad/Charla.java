@@ -2,8 +2,8 @@ package gg.calvos.craft.ciudad;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Parcelas;
 import java.io.IOException;
@@ -106,11 +106,7 @@ public final class Charla {
 			return;
 		}
 		porGuardar = false;
-		try {
-			Archivos.escribir(archivo, GSON.toJson(fichas));
-		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se han podido guardar las charlas con los vecinos", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(fichas));
 	}
 
 	static boolean conoce(ServerPlayer j, Repertorio r) {
