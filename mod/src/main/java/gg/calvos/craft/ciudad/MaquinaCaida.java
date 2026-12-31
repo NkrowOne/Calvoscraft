@@ -41,7 +41,7 @@ public final class MaquinaCaida {
 		this.nivel = nivel;
 		this.sitio = sitio;
 		this.monedas = sitio.monedas(-1.6);
-		sitio.cuerpo(nivel, "casino/caida");
+		sitio.cuerpo(nivel, "casino/caida", 0.6F);
 	}
 
 	static void preparar(ServerLevel nivel) {
@@ -86,7 +86,7 @@ public final class MaquinaCaida {
 			this.quien = quien;
 			this.camino = camino;
 			Vec3 p = MaquinaCaida.this.sitio.en(0, 24, 0);
-			this.figura = Puesto.figura(MaquinaCaida.this.nivel, "casino/bola", 3, Puesto.PLENA, 0.8F, this.postura(0));
+			this.figura = Puesto.figura(MaquinaCaida.this.nivel, "casino/bola", 3, Puesto.PLENA, 0.5F, this.postura(0));
 			this.figura.setPos(p.x, p.y - 3, p.z);
 			Vida.pasajera(MaquinaCaida.this.nivel, this.figura);
 			this.enBedrock = new FigurasBedrock.Ancla(MaquinaCaida.this.nivel, "caida").con("giro", MaquinaCaida.this.sitio.giro()).con("camino", camino).poner(p.x, p.y, p.z);
@@ -125,7 +125,7 @@ public final class MaquinaCaida {
 			if (n == llega()) {
 				Puesto s = MaquinaCaida.this.sitio;
 				Vec3 p = s.en(PASO_X * (this.cual() - FILAS / 2.0), 8.4, 4.6);
-				this.brillo = Puesto.figura(MaquinaCaida.this.nivel, "casino/casilla", 1, Puesto.PLENA, 0.8F, s.postura(0, 0, 0, 0, 0, 0, 0, s.escala()));
+				this.brillo = Puesto.figura(MaquinaCaida.this.nivel, "casino/casilla", 1, Puesto.PLENA, 0.5F, s.postura(0, 0, 0, 0, 0, 0, 0, s.escala()));
 				this.brillo.setPos(p);
 				Vida.pasajera(MaquinaCaida.this.nivel, this.brillo);
 			}
@@ -184,6 +184,11 @@ public final class MaquinaCaida {
 	/** Delante del tablero, para los sonidos. */
 	public Vec3 delante() {
 		return this.sitio.en(0, 24, 8);
+	}
+
+	/** Encima del rótulo, donde se celebran los grandes premios. */
+	public Vec3 encima() {
+		return this.sitio.en(0, 58.6, 3);
 	}
 
 	/** Donde se ve lo que cuesta. */

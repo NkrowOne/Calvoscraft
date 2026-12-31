@@ -25,7 +25,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * La Megaloot: la máquina cara del Casino. Cada tirada da siempre algo, monedas o un objeto, de uno de cinco niveles. Lo que se ve está en {@link MaquinaMegaloot}.
@@ -196,11 +195,10 @@ public final class Megaloot {
 		if (j != null) {
 			Maquinas.ensenar(j, nivel.color + "Premio " + nivel.nombre.toLowerCase(Locale.ROOT) + ": &e" + t.texto());
 		}
-		Vec3 donde = m.letrero().add(0, 3, 0);
 		if (t.premio == null) {
-			Casino.premio(t.quien, "Megaloot", nivel.monedas, donde);
+			Casino.premio(t.quien, "Megaloot", nivel.monedas, m.encima());
 		} else {
-			Casino.premio(t.quien, "Megaloot", t.premio.item, t.premio.cuantos, t.premio.texto(), t.premio.valor, donde);
+			Casino.premio(t.quien, "Megaloot", t.premio.item, t.premio.cuantos, t.premio.texto(), t.premio.valor, m.encima());
 		}
 	}
 

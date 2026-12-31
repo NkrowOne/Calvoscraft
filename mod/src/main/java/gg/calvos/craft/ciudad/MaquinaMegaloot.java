@@ -77,14 +77,14 @@ public final class MaquinaMegaloot {
 		this.sitio = sitio;
 		this.monedas = sitio.monedas(8.4);
 		float escala = sitio.escala();
-		sitio.cuerpo(nivel, "casino/mega");
-		this.botin = sitio.pieza(nivel, "casino/mega_botin", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, 1.5F, medio -> this.botin(1));
-		this.tapa = sitio.pieza(nivel, "casino/mega_tapa", sitio.en(0, BISAGRA[0], BISAGRA[1]), 2.9F, Puesto.PLENA, 1.5F, medio -> this.tapa(1, 0));
+		sitio.cuerpo(nivel, "casino/mega", 0.8F);
+		this.botin = sitio.pieza(nivel, "casino/mega_botin", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, 0.6F, medio -> this.botin(1));
+		this.tapa = sitio.pieza(nivel, "casino/mega_tapa", sitio.en(0, BISAGRA[0], BISAGRA[1]), 2.9F, Puesto.PLENA, 0.6F, medio -> this.tapa(1, 0));
 		for (int i = 0; i < RODILLOS; i++) {
 			int n = i;
-			this.rodillos[i] = sitio.pieza(nivel, "casino/rodillo_" + i, sitio.en((i - 2) * ENTRE, RODILLO, SALE), 0.9F, Puesto.PLENA, 0.8F, medio -> this.rodillo(this.cara[n]));
+			this.rodillos[i] = sitio.pieza(nivel, "casino/rodillo_" + i, sitio.en((i - 2) * ENTRE, RODILLO, SALE), 0.9F, Puesto.PLENA, 0.5F, medio -> this.rodillo(this.cara[n]));
 		}
-		this.luces = sitio.pieza(nivel, "casino/luces_5", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, 0.8F, medio -> this.luces(false));
+		this.luces = sitio.pieza(nivel, "casino/luces_5", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, 0.5F, medio -> this.luces(false));
 		Vec3 p = sitio.en(0, 24 / CABE, 0);
 		this.enBedrock = Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "megaloot").con("giro", sitio.giro()).con("tirada", this.tiradas).con("nivel", this.nivel).con("monedas", 0)
 			.con("a", this.vista(0)).con("b", this.vista(1)).con("c", this.vista(2)).con("d", this.vista(3)).con("e", this.vista(4)));
@@ -274,7 +274,7 @@ public final class MaquinaMegaloot {
 	private void sacar(ServerLevel nivel) {
 		this.recoger();
 		Vec3 p = this.sitio.en(0, 0, 0);
-		this.sacado = Puesto.figura(nivel, "suerte/moneda", 2, Puesto.PLENA, 1.5F, this.sacado(0));
+		this.sacado = Puesto.figura(nivel, "suerte/moneda", 2, Puesto.PLENA, 0.5F, this.sacado(0));
 		if (this.premio != null) {
 			this.sacado.setItemStack(this.premio.copyWithCount(1));
 		}
@@ -282,7 +282,7 @@ public final class MaquinaMegaloot {
 		this.sacado.setHeight(6);
 		Vida.pasajera(nivel, this.sacado);
 		if (this.nivel > 0) {
-			this.rayos = Puesto.figura(nivel, "casino/rayos_" + this.nivel, 3, Puesto.PLENA, 1.5F, this.rayos(0));
+			this.rayos = Puesto.figura(nivel, "casino/rayos_" + this.nivel, 3, Puesto.PLENA, 0.5F, this.rayos(0));
 			this.rayos.setPos(p.x, p.y - 2, p.z);
 			this.rayos.setHeight(8);
 			Vida.pasajera(nivel, this.rayos);
@@ -370,6 +370,11 @@ public final class MaquinaMegaloot {
 	/** Debajo del premio, donde se lee cuál es. */
 	public Vec3 letrero() {
 		return this.sitio.en(0, 9.4, 17);
+	}
+
+	/** Encima del rótulo, donde se celebran los grandes premios. */
+	public Vec3 encima() {
+		return this.sitio.en(0, 50.4, 4);
 	}
 
 	/** Donde se ve lo que cuesta. */

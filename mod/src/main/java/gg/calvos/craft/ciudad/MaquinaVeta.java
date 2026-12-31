@@ -66,7 +66,7 @@ public final class MaquinaVeta {
 	private MaquinaVeta(ServerLevel nivel, Puesto sitio) {
 		this.sitio = sitio;
 		this.monedas = sitio.monedas(6.6);
-		sitio.cuerpo(nivel, "casino/veta");
+		sitio.cuerpo(nivel, "casino/veta", 0.6F);
 		for (int i = 0; i < BLOQUES; i++) {
 			int n = i;
 			Vec3 p = this.centro(i);
@@ -96,7 +96,7 @@ public final class MaquinaVeta {
 			this.setBlockState(que.defaultBlockState());
 			this.setBrightnessOverride(NORMAL);
 			this.setGlowColorOverride(0xFFCC4D);
-			this.setViewRange(0.8F);
+			this.setViewRange(0.5F);
 			this.setWidth(3);
 			this.setHeight(3);
 			this.mover(forma, 0);
@@ -300,7 +300,12 @@ public final class MaquinaVeta {
 
 	/** En el rótulo, para lo que se multiplica. */
 	public Vec3 arriba() {
-		return this.sitio.en(0, ABAJO + LADO * LADO_BLOQUES - 3, CARA + 9);
+		return this.sitio.en(0, ABAJO + LADO * LADO_BLOQUES - 8, CARA + 9);
+	}
+
+	/** Encima del rótulo, donde se celebran los grandes premios. */
+	public Vec3 encima() {
+		return this.sitio.en(0, 53.8, 13);
 	}
 
 	/** Donde se ve lo que cuesta. */
