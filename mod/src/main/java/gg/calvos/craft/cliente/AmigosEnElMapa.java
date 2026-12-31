@@ -21,7 +21,7 @@ import xaero.map.radar.tracker.system.IPlayerTrackerSystem;
  */
 public final class AmigosEnElMapa {
 	private static final String NOMBRE = "calvoscraft";
-	private static volatile List<Amigo> amigos = List.of();
+	static volatile List<Amigo> amigos = List.of();
 	private static boolean minimapa = !FabricLoader.getInstance().isModLoaded("xaerominimap"), mapa = !FabricLoader.getInstance().isModLoaded("xaeroworldmap");
 
 	private AmigosEnElMapa() {
