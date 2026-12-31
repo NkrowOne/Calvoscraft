@@ -109,7 +109,7 @@ public final class Suerte {
 	/** Lo que se puede perder en un día. */
 	private static final int TOPE = 1000;
 	/** Lo que se enseña el resultado antes de poder tirar otra vez. */
-	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50;
+	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50, PAGO = 36;
 	private static final double LEJOS = 7;
 	private static final String MONEDA = "suerte/moneda";
 
@@ -147,7 +147,8 @@ public final class Suerte {
 		}
 	}
 
-	private record Cartel(Globo globo, int hasta) {
+	/** @param dura en tics @param sube lo que sube mientras tanto, en bloques */
+	private record Cartel(Globo globo, int hasta, int dura, double sube) {
 	}
 
 	private Suerte() {
@@ -390,6 +391,7 @@ public final class Suerte {
 		}
 		if (!gratis) {
 			m.pagar(CalvosCraft.servidor().overworld(), j.getUUID(), paga(m.apuesta));
+			cuenta(-m.apuesta, 0.8F, m.junto(1.1));
 		}
 		m.tirar(sale);
 		sonar(m.frente(1.3, 1), SoundEvents.LEVER_CLICK, 0.8F, 0.7F);
@@ -447,7 +449,13 @@ public final class Suerte {
 		Vec3 arriba = m.frente(2.45, 1.35), p = m.frente(1.7, 1.1), figura = m.frente(3.3, 0.7);
 		boolean grande = grande(t);
 		String que = t.premio != null ? t.premio.texto() : Texto.numero(t.monedas);
-		cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l" + (t.premio != null && t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que), t.premio != null ? 0.75F : grande ? 1.1F : 0.95F, arriba);
+		if (t.premio == null) {
+			cuenta(t.monedas, 0.8F, m.junto(1.1));
+		}
+		// El de encima de la máquina, para los premios en objetos y los grandes, que se ven desde lejos.
+		if (t.premio != null || grande) {
+			cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l" + (t.premio != null && t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que + (t.premio == null ? "¤" : "")), t.premio != null ? 0.75F : 1.1F, arriba);
+		}
 		if (j != null) {
 			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e" + t.apuesta + " monedas" : "&aHas ganado &e" + que + " monedas");
 			if (!cabe) {
@@ -534,6 +542,9 @@ public final class Suerte {
 		// «Otra vez» vale lo que una tirada si no llega a repetirse.
 		int monedas = que == OTRA ? PRECIO_RUEDA : Math.max(0, que), fichas = que == FICHA ? 1 : 0;
 		cobrar(id, "Rueda de la suerte", precio, monedas, fichas, null, false);
+		if (precio > 0) {
+			cuenta(-precio, 1.6F, SalaSuerte.rueda().frente(0, 1.6, 1.3));
+		}
 		enRueda = new Tirada(id, new int[] {gajo}, PRECIO_RUEDA, monedas, fichas, false, null, false);
 		// Se para en cualquier punto de su gajo.
 		SalaSuerte.rueda().girar(-(gajo + (Azar.SORTEO.nextDouble() - 0.5) * 0.84) * 360 / GAJOS.length);
@@ -575,7 +586,7 @@ public final class Suerte {
 				sonar(p, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
 				return;
 			}
-			cartel(nivel, que == FICHA ? "&d&lTIRADA GRATIS\n&fpara la Calvomática" : "&e&l+" + t.monedas + " monedas", 2, arriba);
+			cartel(nivel, que == FICHA ? "&d&lTIRADA GRATIS\n&fpara la Calvomática" : "&e&l+" + t.monedas + "¤", 2, arriba);
 			if (j != null) {
 				j.sendSystemMessage(que == FICHA
 					? Texto.aviso("&fLa rueda te da &duna tirada gratis &fen la Calvomática, en la plaza.")
@@ -632,7 +643,14 @@ public final class Suerte {
 	}
 
 	private static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
-		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO));
+		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
+	}
+
+	/** Lo que se acaba de pagar o de ganar: un globo con la cantidad y una moneda, que sube y desaparece. */
+	private static void cuenta(int monedas, float tamano, Vec3 p) {
+		ServerLevel nivel = CalvosCraft.servidor().overworld();
+		int dura = monedas < 0 ? PAGO : LETRERO;
+		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&e&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, 0.5));
 	}
 
 	// --- Cada tic ------------------------------------------------------------------------------------------------------------
@@ -650,6 +668,9 @@ public final class Suerte {
 		CARTELES.removeIf(c -> {
 			if (ahora >= c.hasta) {
 				c.globo.quitar();
+			} else if (c.sube > 0 && (c.hasta - ahora) % 2 == 0) {
+				// Cada vez más despacio.
+				c.globo.subir(c.sube * 4 * (c.hasta - ahora) / (c.dura * c.dura), 3);
 			}
 			return ahora >= c.hasta;
 		});

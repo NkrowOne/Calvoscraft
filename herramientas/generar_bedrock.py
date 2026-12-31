@@ -250,7 +250,7 @@ def brillo(de_dia=1.0, de_noche=0.86):
 
 # --- Letras ----------------------------------------------------------------------------------------------------
 
-COLORES = {"0": (0, 0, 0), "6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "d": (255, 85, 255), "e": (255, 255, 85), "f": (255, 255, 255)}
+COLORES = {"0": (0, 0, 0), "6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "c": (255, 85, 85), "d": (255, 85, 255), "e": (255, 255, 85), "f": (255, 255, 255)}
 FINURA = 5  # píxeles del dibujo por cada píxel de la letra de Minecraft
 
 TILDES = 3
@@ -301,19 +301,24 @@ def etiqueta(texto, color):
 
 
 def globo(texto):
-    """Lo mismo, con los colores de Texto y las líneas ya partidas. Mide lo que en Java: 10 píxeles por línea y 3 de margen."""
+    """Lo mismo, con los colores de Texto y las líneas ya partidas. Mide lo que en Java: 10 píxeles por línea y 3 de margen. «¤» es la moneda dibujada."""
     lineas = [[(c or "f", q) for c, q in re.findall(r"(?:&([0-9a-f]))?(?:&l)?([^&]+)", s)] for s in texto.split("\n")]
     n = 6
     f = fuente(10 * n, 600)
-    anchos = [sum(f.getlength(q) for _, q in s) for s in lineas]
+    moneda = Image.open(RES / "textures/gui/monedas/moneda.png").convert("RGBA")
+    moneda = moneda.resize((round(13 * n * moneda.width / moneda.height), 13 * n), Image.Resampling.LANCZOS)
+    mide = lambda q: f.getlength(q.replace("¤", "")) + q.count("¤") * moneda.width
+    anchos = [sum(mide(q) + n * ("¤" in q) for _, q in s) for s in lineas]
     im = Image.new("RGBA", (round(max(anchos)) + 12 * n, (len(lineas) * 10 + 6) * n))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 5 * n, fill=(30, 26, 44, 255))
     for i, (s, ancho) in enumerate(zip(lineas, anchos)):
         x = (im.width - ancho) / 2
         for c, q in s:
-            d.text((x, (i * 10 + 11.4) * n), q, fill=(*COLORES[c], 255), font=f, anchor="ls")
-            x += f.getlength(q)
+            d.text((x, (i * 10 + 11.4) * n), q.replace("¤", ""), fill=(*COLORES[c], 255), font=f, anchor="ls")
+            x += mide(q)
+            if "¤" in q:
+                im.alpha_composite(moneda, (round(x) - moneda.width + n, round((i * 10 + 8) * n - moneda.height / 2)))
     return im, im.width / n, im.height / n
 
 
@@ -321,7 +326,20 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()]
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte()
+
+
+def monedas_suerte():
+    """Lo que se paga y lo que se gana en la Sala de la Suerte, menos el bote, que cambia: ver «cuenta» y «resultado» en Suerte.java."""
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Suerte.java").read_text()
+    lista = lambda n: [int(q) for q in re.search(rf"\b{n} = \{{(.+?)\}};", java)[1].split(",")]
+    tres, dos, apuestas = lista("TRES"), lista("DOS"), sorted({int(q) for q in re.findall(r'new Tema\("\w+", (\d+)', java)})
+    assert apuestas == [10, 25, 50]
+    grandes = {(v * a, 1.1) for v in tres[1:4] for a in apuestas}
+    normales = {(v * a, 0.8) for v in {*tres[1:], *dos} - {0} for a in apuestas}
+    rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
+    pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
+    return pagos + [(f"&e&l+{v}¤", e, True) for v, e in sorted(grandes | normales | rueda, key=lambda q: q[::-1])]
 
 
 def senales():
@@ -545,7 +563,14 @@ def rotulos():
         uno(f"globo|{re.sub('&.', '', t)}|{e:g}", im, ancho * 0.4 * e, alto * 0.4 * e, vueltas)
     guardar(BEDROCK / "models/entity/rotulo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     cual = P("cual")
-    vueltas = " || ".join(f"{cual} == {q}" for q in gira)
+    # Por tramos seguidos: son muchos.
+    tramos = []
+    for q in gira:
+        if tramos and tramos[-1][1] == q - 1:
+            tramos[-1][1] = q
+        else:
+            tramos.append([q, q])
+    vueltas = " || ".join(f"({cual} >= {a} && {cual} <= {b})" for a, b in tramos)
     entidad("rotulo", [f for f, _ in lista], ["nada", *dibujos], {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},

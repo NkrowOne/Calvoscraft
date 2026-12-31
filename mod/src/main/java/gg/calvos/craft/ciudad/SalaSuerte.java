@@ -304,6 +304,11 @@ public final class SalaSuerte {
 			return this.sitio.en(0, alto, delante);
 		}
 
+		/** A la derecha, junto a la palanca: se ve desde muy cerca y no tapa los carretes. */
+		public Vec3 junto(double alto) {
+			return this.sitio.en(1.5, alto, 0.6);
+		}
+
 		public float giro() {
 			return this.sitio.giro;
 		}

@@ -59,6 +59,15 @@
      ]
     },
     {
+     "icono": "shield",
+     "titulo": "Piratear una base",
+     "cambios": [
+      "El aparato pirata te pone a prueba con uno de tres juegos al azar: secuencia, pulso o reflejos.",
+      "Tienes menos tiempo, así que lee las instrucciones antes de pulsar Empezar.",
+      "El aparato pirata cuesta ahora 350 monedas."
+     ]
+    },
+    {
      "icono": "spyglass",
      "titulo": "Gráficos",
      "solo": "java",

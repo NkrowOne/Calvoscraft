@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +36,11 @@ public final class Globo {
 	private static final int COLOR = 0x1E1A2C;
 	private static final int OPACO = 0xDC;
 	private static final int SUAVE = 0xB8;
+	/** En los avisos, el dibujo de la moneda, y lo que ocupa. */
+	private static final char MONEDA = '¤';
+	private static final int ANCHO_MONEDA = 15;
+	private static final Component PALABRA = Component.literal("monedas").withColor(0xFFFFFF);
+	private static final Component DIBUJO_MONEDA = Component.literal("\uE716").withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "oro"))).withColor(0xFFFFFF));
 	private static final Style FUENTE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "globo"))).withColor(COLOR);
 
 	/** Desde dónde se ven los nombres y, algo más lejos, las señales de las misiones, en bloques. */
@@ -59,15 +65,15 @@ public final class Globo {
 		// El fondo, un pelo más lejos de quien mira, para que nunca tape las letras.
 		Adorno.Letrero detras = this.letrero(nivel, fondo, 0, bien, tamano, sube, -0.03F);
 		detras.setTextOpacity((byte) (nombre ? SUAVE : OPACO));
-		this.letrero(nivel, texto, 0, bien, tamano, sube, 0);
+		this.letrero(nivel, conMonedas(texto, DIBUJO_MONEDA), 0, bien, tamano, sube, 0);
 		if (sencillo) {
-			this.letrero(nivel, texto, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.sencillo(j), tamano, sube, 0);
+			this.letrero(nivel, conMonedas(texto, PALABRA), OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.sencillo(j), tamano, sube, 0);
 			int dibujo = FigurasBedrock.globo(deBedrock.getString(), tamano);
 			if (dibujo > 0) {
 				this.dibujado = new FigurasBedrock.Ancla(nivel, "rotulo", ve).con("cual", dibujo);
 				this.sube = sube;
 			} else {
-				this.letrero(nivel, deBedrock, OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.esBedrock(j), tamano, sube, 0);
+				this.letrero(nivel, conMonedas(deBedrock, PALABRA), OPACO << 24 | COLOR, j -> ve.test(j) && Adorno.esBedrock(j), tamano, sube, 0);
 			}
 		}
 	}
@@ -77,6 +83,24 @@ public final class Globo {
 		l.setTransformation(new Transformation(new Vector3f(0, sube, cerca), null, new Vector3f(tamano), null));
 		this.letreros.add(l);
 		return l;
+	}
+
+	/** Cambia el signo de la moneda por su dibujo o, para quien no lo tiene, por la palabra. */
+	private static Component conMonedas(Component texto, Component moneda) {
+		if (texto.getString().indexOf(MONEDA) < 0) {
+			return texto;
+		}
+		MutableComponent todo = Component.empty();
+		for (Component c : texto.toFlatList()) {
+			String[] tramos = c.getString().split(String.valueOf(MONEDA), -1);
+			for (int i = 0; i < tramos.length; i++) {
+				todo.append(Component.literal(tramos[i]).setStyle(c.getStyle()));
+				if (i < tramos.length - 1) {
+					todo.append(moneda.copy());
+				}
+			}
+		}
+		return todo;
 	}
 
 	private static Component blanco(List<String> lineas) {
@@ -96,7 +120,7 @@ public final class Globo {
 		return new Globo(nivel, List.of(nombre), Component.literal(nombre).withColor(color), Component.literal(nombre).withColor(color), 1, sube, true, j -> true, sencillo).hasta(NOMBRE_SE_VE);
 	}
 
-	/** Un aviso que ve todo el mundo, con los colores de {@link Texto} y las líneas ya partidas. */
+	/** Un aviso que ve todo el mundo, con los colores de {@link Texto} y las líneas ya partidas. «¤» es el dibujo de una moneda. */
 	public static Globo aviso(ServerLevel nivel, String texto, float tamano) {
 		return aviso(nivel, texto, tamano, j -> true);
 	}
@@ -171,6 +195,13 @@ public final class Globo {
 		}
 	}
 
+	/** Sube un poco, sin saltos si se llama cada pocos tics. */
+	public void subir(double cuanto, int tics) {
+		this.suavizar(tics);
+		Entity e = this.letreros.getFirst();
+		this.mover(e.getX(), e.getY() + cuanto, e.getZ());
+	}
+
 	void suavizar(int tics) {
 		this.letreros.forEach(l -> l.setPosRotInterpolationDuration(tics));
 	}
@@ -200,6 +231,10 @@ public final class Globo {
 			char c = texto.charAt(i);
 			if (c == '&' && i + 1 < texto.length()) {
 				negrita = texto.charAt(++i) == 'l';
+				continue;
+			}
+			if (c == MONEDA) {
+				ancho += ANCHO_MONEDA;
 				continue;
 			}
 			ancho += negrita ? 1 : 0;
