@@ -84,7 +84,7 @@ def placa(ruta, t, w, h, alto, filo, fotos=None):
     e.tallar(dict(oro=ORO, granate=GRANATE))
     vista(e)
     l, im = e.elementos((0, H / 2, 0))
-    l.append(lamina(-0.95, -21.6, 2, 21.6, H - 2, "r", (0, H / 2, 0)))
+    l.append(lamina(-1.3, -21.6, 2, 21.6, H - 2, "r", (0, H / 2, 0)))
     guardar(ruta, l, {"t": im, "r": dorado(t, w, h, alto, filo)})
     if fotos:
         e.foto(20, 8, 12).save(f"{fotos}/{ruta.split('/')[1]}.png")
@@ -128,7 +128,7 @@ def pantalla(cual, titulo, fotos=None):
         if i:
             d.rectangle((6, y0, w - 7, y0), (116, 74, 34))
     l.append(lamina(-1.15, -m + 2, 2, m - 2, 37.4, "f", EJE))
-    l.append(lamina(-2.55, -m + 2.2, 39, m - 2.2, ALTO - 2.2, "r", EJE))
+    l.append(lamina(-2.75, -m + 2.2, 39, m - 2.2, ALTO - 2.2, "r", EJE))
     guardar(f"casino/pantalla_{cual}", l, {"t": ims, "f": f, "r": dorado(titulo, 192, 48, 27, 2.6)})
     if fotos:
         e.foto(20, 8, 12).save(f"{fotos}/pantalla.png")

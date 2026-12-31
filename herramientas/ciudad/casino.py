@@ -484,17 +484,18 @@ for x in (55, 61, 67):
     L.pon(x, P + 7, 410, "light[level=14]")
 casino["pista"] = {"y": P + 1, "salida": SALIDA_X, "meta": META_X, "z": CALLE0 + 1, "entre": 2, "calles": 6, "giro": 90}
 
-# --- Los adornos: esculturas quietas (AdornosCasino.java). x, y, z, a ras de su base y en el centro; `escala`, 48 puntos del modelo son tres bloques por la escala ------------
+# --- Los adornos: esculturas quietas (AdornosCasino.java) --------------------------------------------------------------------------------------------------
 adornos = casino["adornos"] = []
 
 
-def adorno(modelo, x, y, z, giro, escala, lejos=1.5):
-    adornos.append({"modelo": modelo, "x": x, "y": round(y, 3), "z": round(z, 3), "giro": giro, "escala": escala, "lejos": lejos})
+def adorno(modelo, x, y, z, giro, escala, lejos=1.5, de_pie=True):
+    """`y`: la altura de su base si va de pie o la de su centro si va colgado; en los datos, siempre la del centro del modelo. A escala 1 mide tres bloques."""
+    adornos.append({"modelo": modelo, "x": x, "y": round(y + (1.5 * escala if de_pie else 0), 3), "z": round(z, 3), "giro": giro, "escala": escala, "lejos": lejos})
 
 
 casino["pantallas"] = []
 for z, frente, giro in ((386, -1, 180), (414, 1, 0)):  # las dos entradas: a la izquierda de quien llega, los mejores premios; a la derecha, los últimos
-    adorno("letrero", 0, P + 16.5 - 1.5 * 4.4, z + frente * 1.02, giro, 4.4, 4)
+    adorno("letrero", 0, P + 16.5, z + frente * 1.02, giro, 4.4, 4, False)
     for x, cual in ((-10 * frente, "mejores"), (10 * frente, "ultimos")):
         adorno(f"pantalla_{cual}", x, P + 1.6, z + frente * 0.52, giro, 3.15, 2.5)
         casino["pantallas"].append({"cual": cual, "x": x, "y": round(P + 1.6, 3), "z": round(z + frente * 0.52, 3), "giro": giro, "escala": 3.15})
@@ -503,6 +504,6 @@ for x in (-17, 17):
 for x, giro in ((-4.6, 90), (4.6, -90)):
     adorno("cordon", x, P + 1, 382.5, giro, 1.45, 1)
 for sg, cual in ((-1, "maquinas"), (1, "mesas")):  # en el canto de cada balcón, mirando al centro
-    adorno(cual, sg * 7.86, P + 9.9, 400, 90 if sg > 0 else -90, 1.5, 1)
+    adorno(cual, sg * 7.86, P + 10.95, 400, 90 if sg > 0 else -90, 1.5, 1, False)
 for sg in (-1, 1):
-    adorno("terrazas", sg * 4.94, P + 4.15, 388, 90 if sg > 0 else -90, 0.72, 0.8)
+    adorno("terrazas", sg * 4.94, P + 4.5, 388, 90 if sg > 0 else -90, 0.72, 0.8, False)
