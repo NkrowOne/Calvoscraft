@@ -246,6 +246,14 @@ public final class Mallas {
 			a.calvoscraft$vertices(a.calvoscraft$vertices() + t.vertices);
 			a.calvoscraft$faltan(0);
 			this.escribir(t, p, m, escala);
+			// Iris cuenta los vértices de cuatro en cuatro según se cierran, para calcular la luz de cada cara. Se cierra aquí la última cara
+			// como lo haría el juego (el cuarto vértice lo cierra lo que venga después): si no, la cuenta se corre y las piezas pequeñas salen oscuras.
+			for (int v = 4; v > 0; v--) {
+				a.calvoscraft$ultimo(p + bytes - (long) v * this.tamano);
+				if (v > 1) {
+					a.calvoscraft$cerrar();
+				}
+			}
 		}
 
 		/** Deja en «p» los vértices ya colocados. */
@@ -270,14 +278,6 @@ public final class Mallas {
 					if (this.tangente >= 0) {
 						MemoryUtil.memPutInt(p + this.tangente, g);
 					}
-				}
-			}
-			// Iris cuenta los vértices de cuatro en cuatro según se cierran, para calcular la luz de cada cara. Se cierra aquí la última cara
-			// como lo haría el juego (el cuarto vértice lo cierra lo que venga después): si no, la cuenta se corre y las piezas pequeñas salen oscuras.
-			for (int v = 4; v > 0; v--) {
-				a.calvoscraft$ultimo(p - (long) v * this.tamano);
-				if (v > 1) {
-					a.calvoscraft$cerrar();
 				}
 			}
 		}
