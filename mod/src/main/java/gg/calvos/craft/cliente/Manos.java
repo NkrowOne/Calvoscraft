@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Postura.Toque;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Guitarra;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -37,21 +38,25 @@ public final class Manos {
 	private static final float LLEVA = -1.4835F, CRUZA = .5236F, SUJETA = -1.72F, CRUZA_OTRO = .4F;
 	private static final Map<Integer, Soplido> SOPLAN = new ConcurrentHashMap<>();
 
-	/** Alguien con un instrumento en la boca o en el hombro. */
+	/** Alguien con un instrumento en la boca, en el hombro o colgado. */
 	private static final class Soplido {
 		/** Hasta dónde llega el arco, en píxeles desde las cuerdas a la mano, y los que recorre en un segundo. */
 		private static final float CERCA = 3, LEJOS = 10, CORRE = 7;
 		/** La nota que está entre las dos cuerdas del medio, lo que hay de una cuerda a otra y lo que gira el arco para pasar de una a otra, en radianes. */
 		private static final float CENTRO = 68.5F, QUINTA = 7, GIRA = .24F;
+		/** En una guitarra: lo que la mano se mueve de una cuerda a otra y lo que mide el mástil hasta el puente, en píxeles. */
+		private static final float PASO = .85F, LARGO = 13;
 		private final ItemStackRenderState[] fuera = {new ItemStackRenderState(), new ItemStackRenderState()}, mio = {new ItemStackRenderState(), new ItemStackRenderState()};
 		private Timbre timbre;
-		private float alza, aguda, viva, fase, arco = CERCA, corre, cuerda, sube;
+		private float alza, aguda, viva, fase, arco = CERCA, corre, cuerda, sube, traste;
 		private int sentido = 1, pasadas;
 		private volatile float nota = 67;
 		private volatile boolean suena;
 		/** Los ataques: con cada uno, el arco cambia de sentido. */
 		private volatile int ataques;
 		private volatile long toco;
+		/** La última cuerda que ha pulsado en una guitarra. */
+		private volatile int rasguea;
 		private long visto;
 
 		private void nota(int n) {
@@ -89,10 +94,20 @@ public final class Manos {
 			this.sentido = this.arco >= LEJOS ? -1 : this.arco <= CERCA ? 1 : this.sentido;
 			this.corre = hacia(this.corre, suena ? this.sentido * CORRE : 0, dt, .05F);
 			this.arco = Math.clamp(this.arco + this.corre * dt, CERCA, LEJOS);
-			this.cuerda = hacia(this.cuerda, Math.clamp((this.nota - CENTRO) / QUINTA, -1.5F, 1.5F) * GIRA, dt, .07F);
-			this.sube = hacia(this.sube, 3 * Math.clamp((this.nota - 74) / 9, 0, 1), dt, .08F);
 			float vibra = .2F * this.viva * Mth.sin(ahora % 100000 / 1000F * 35);
 			Postura p = Postura.de(this.timbre);
+			if (this.timbre.manera() == Timbre.Manera.CUERDAS) {
+				// La derecha va a cada cuerda y la izquierda, al traste.
+				this.cuerda = hacia(this.cuerda, (this.rasguea - 2.5F) * PASO, dt, .03F);
+				int pisa = (int) this.nota - Guitarra.AIRE[this.rasguea];
+				this.traste = pisa > 0 ? pisa : this.traste;
+				this.sube = hacia(this.sube, LARGO * (1 - (float) Math.pow(2, -this.traste / 12)), dt, .07F);
+				vibra = 0;
+				this.aguda = 0;
+			} else {
+				this.cuerda = hacia(this.cuerda, Math.clamp((this.nota - CENTRO) / QUINTA, -1.5F, 1.5F) * GIRA, dt, .07F);
+				this.sube = hacia(this.sube, 3 * Math.clamp((this.nota - 74) / 9, 0, 1), dt, .08F);
+			}
 			if (p != null) {
 				p.preparar(this.fuera, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, quien);
 				if (quien == Minecraft.getInstance().player) {
@@ -158,6 +173,12 @@ public final class Manos {
 		}
 	}
 
+	/** La mano pasa por una cuerda de la guitarra, de 0, la más grave, a 5. */
+	static void cuerda(int quien, int cual, int n) {
+		nota(quien, n, Timbre.Manera.CUERDAS);
+		SOPLAN.get(quien).rasguea = cual;
+	}
+
 	static void calla(int quien) {
 		Soplido s = SOPLAN.get(quien);
 		if (s != null) {
@@ -165,11 +186,11 @@ public final class Manos {
 		}
 	}
 
-	/** @return el del instrumento que se lleva a la boca o al hombro, o null */
+	/** @return el del instrumento que se lleva a la boca, al hombro o colgado, o null */
 	private static Timbre timbre(ItemStack i) {
 		Identifier m = i.get(DataComponents.ITEM_MODEL);
 		Timbre t = m == null || !m.getNamespace().equals(CalvosCraft.ID) || !m.getPath().startsWith("arma/") ? null : Timbre.de(m.getPath().substring(5));
-		return t != null && t.manera() == Timbre.Manera.SOPLO ? t : null;
+		return t != null && t.manera() != Timbre.Manera.TECLAS ? t : null;
 	}
 
 	public static void preparar(Avatar quien, AvatarRenderState s) {

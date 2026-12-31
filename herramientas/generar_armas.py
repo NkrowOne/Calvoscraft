@@ -197,8 +197,7 @@ def guitarra():
     for q in(-1,1):
         for k in range(3): e.pon(e.bola((q*2.1,14.6+k*1.4,-1.4),(.55,.38,.4)),"oro")
     e.pon(e.bloque((0,-11.8,-1.9),(2.6,.55,.35),.1),"mastil")
-    for k in(-.75,.25): e.pon(e.hueso((k,-11.8,-2.35),(k,15,-2.3),.2),"cuerda")
-    return e,dict(aro=M((112,52,30),.4),tapa=M((222,160,82),.3,dibujo=lambda x,y,z,g:np.where((x+.2*np.sin(y))%1.1<.2,.9,1.)),roseta=M((170,40,44),.2,dibujo=lambda x,y,z,g:np.where((np.arctan2(y+4.6,x)*6)%2<1,1.,1.7)),negro=M((26,18,16),0),mastil=M((62,36,28),.25),oro=ORO,cuerda=M((244,240,228),.2))
+    return e,dict(aro=M((112,52,30),.4),tapa=M((222,160,82),.3,dibujo=lambda x,y,z,g:np.where((x+.2*np.sin(y))%1.1<.2,.9,1.)),roseta=M((170,40,44),.2,dibujo=lambda x,y,z,g:np.where((np.arctan2(y+4.6,x)*6)%2<1,1.,1.7)),negro=M((26,18,16),0),mastil=M((62,36,28),.25),oro=ORO)
 
 def alas():
     e=Escultura(((-21,-14,-4),(21,16,4)),DADO)
@@ -642,8 +641,7 @@ def electrica():
     for k in (2,4,6): e.pon(e.bola((0,14.0-k*1.6,-1.55),(.42,.42,.15)),"nacar")
     e.pon(np.maximum(e.bloque((.5,17.6,-.9),(2.0,2.7,.6),.2,giro(z=-10)),-e.bola((-2.6,20.6,-.9),(2,2,3))),"cuerpo")
     for k in range(3): e.pon(e.hueso((1.9+k*.28,16.0+k*1.5,-.9),(3.6+k*.28,16.2+k*1.5,-.9),.4,.65),"plata")
-    for k in (-.6,0,.6): e.pon(e.hueso((k,-12.2,-2.35),(k,16.4,-1.75),.15),"cuerda")
-    return e,dict(cuerpo=M((206,24,58),.9,fino=30,dibujo=lambda x,y,z,g:1.12-.05*np.clip(np.hypot(x,y+7.5)-4,0,8)),borde=M((255,226,170),.5),placa=M((32,28,40),.6),rayo=M((255,214,60),0,luz=True),pastilla=M((22,20,28),.4),plata=M((206,214,228),.8,metal=.5),oro=ORO,mastil=M((70,42,32),.25),nacar=M((250,250,255),.4),cuerda=M((236,238,246),.3))
+    return e,dict(cuerpo=M((206,24,58),.9,fino=30,dibujo=lambda x,y,z,g:1.12-.05*np.clip(np.hypot(x,y+7.5)-4,0,8)),borde=M((255,226,170),.5),placa=M((32,28,40),.6),rayo=M((255,214,60),0,luz=True),pastilla=M((22,20,28),.4),plata=M((206,214,228),.8,metal=.5),oro=ORO,mastil=M((70,42,32),.25),nacar=M((250,250,255),.4))
 
 def saxofon():
     e=Escultura(((-11,-16,-6),(11,18,6)),DADO); x,y,z=(e.p[...,k] for k in range(3))
@@ -1041,20 +1039,21 @@ def como_el_del_juego(posturas, centro, tallas, vuelta=np.eye(3)):
 def otra_postura(n, display):
     """El mismo modelo, sujeto de otra manera mientras se usa."""
     (RES / f"models/item/arma/{n}_1.json").write_text(json.dumps({"parent": f"calvoscraft:item/arma/{n}", "display": display}, separators=(",", ":")) + "\n")
-    if n == "saxofon":
+    if n in ("saxofon", "guitarra", "electrica"):
         (RES / f"items/arma/{n}_1.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{n}_1"}}, separators=(",", ":")) + "\n")
 
 #: Dónde queda la mano derecha del juego en la figura del jugador al soplar el cuerno: el brazo, 85 grados hacia arriba y 30 hacia dentro. En la figura, x va a su izquierda, y hacia abajo y z hacia atrás.
 MANO = ejes(0, -30, 0) @ ejes(-85, 0, 0) @ ejes(-90, 0, 0) @ ejes(0, 180, 0)
-SITIO = np.array((-5, 2, 0)) + MANO @ (1, 2, -10)
+#: Lo mismo al cargar una ballesta, con el brazo cruzado delante del cuerpo: así sujetan la guitarra quienes no tienen el modpack.
+CRUZADA = ejes(0, np.degrees(-.8), 0) @ ejes(np.degrees(-.97079635), 0, 0) @ ejes(-90, 0, 0) @ ejes(0, 180, 0)
 def terna(a, b):
     a, b = np.array(a, float), np.array(b, float); a /= np.linalg.norm(a); b -= a * (a @ b); b /= np.linalg.norm(b)
     return np.stack((a, b, np.cross(a, b)), 1)
 
-def en_la_figura(giro_, sitio, escala, primera, centro=(0, 0, 0)):
-    """Cómo se ve al tocarlo. @param sitio el del origen de la escultura en la figura @param centro el punto de la escultura que está en el centro de su modelo @param primera giro, sitio y tamaño para quien lo toca"""
-    g = MANO.T @ giro_
-    t = MANO.T @ (np.array(sitio, float) - SITIO) + g @ np.array(centro, float) * escala
+def en_la_figura(giro_, sitio, escala, primera, centro=(0, 0, 0), mano=MANO):
+    """Cómo se ve al tocarlo. @param sitio el del origen de la escultura en la figura @param centro el punto de la escultura que está en el centro de su modelo @param primera giro, sitio y tamaño para quien lo toca @param mano cómo pone el juego la mano derecha"""
+    g = mano.T @ giro_
+    t = mano.T @ (np.array(sitio, float) - (np.array((-5, 2, 0)) + mano @ (1, 2, -10))) + g @ np.array(centro, float) * escala
     d = {"thirdperson_righthand": (angulos(g), t, escala), "firstperson_righthand": primera}
     return {n: {"rotation": [round(float(v), 2) + 0. for v in r], "translation": [round(float(v), 3) + 0. for v in t], "scale": [round(k, 4)] * 3} for n, (r, t, k) in d.items()}
 
@@ -1083,12 +1082,22 @@ def el_arco(q=6.5):
     g = np.stack((CUERDAS, -PASADA, np.cross(CUERDAS, -PASADA)), 1)
     return g, ROCE + PASADA * q - g @ (-1.2, -15.6, 0) * TALLA, TALLA
 
+def cruzada(alza, fuera, cae, caja, escala):
+    """Una guitarra delante del cuerpo. @param alza y fuera, los grados que el mástil sube y se separa @param cae los que la tapa mira hacia arriba @param caja dónde queda el centro de la caja"""
+    a, f, c = np.radians((alza, fuera, cae))
+    mastil = np.array((np.cos(a) * np.cos(f), -np.sin(a), -np.cos(a) * np.sin(f))); tapa = np.array((0, -np.sin(c), -np.cos(c))); tapa -= mastil * (mastil @ tapa); tapa /= np.linalg.norm(tapa)
+    g = np.stack((np.cross(mastil, -tapa), mastil, -tapa), 1)
+    return g, np.array(caja) - g @ (0, -10.5, 0) * escala, escala
+ESPANOLA, ELECTRICA = cruzada(26, 26, 18, (-3.4, 9.3, -4.1), .6), cruzada(32, 28, 12, (-3.4, 9.3, -4), .58)
+
 #: Los que se tocan llevándoselos a la boca o al hombro, con el modelo que se ve mientras tanto: cómo queda desde fuera y para quien lo toca. Los mueve cliente/Manos.java, que tiene los puntos a los que van las manos. «violin_2» es el arco.
 SOPLADOS = {
     "trompeta_1": lambda: en_la_boca((2.9, -17.2, -1.9), (0, 1, 0), (1, 0, 0), .46, ((178.3, -66.8, -121.9), (2.4, 4, -2.6), .44)),
     "saxofon_1": lambda: en_la_figura(*colgado(), ((-144.33, -61.15, 156.96), (-.27, 3.9, -2.77), .47)),
     "violin_1": lambda: en_la_figura(*al_hombro(), ((95.83, -9.16, 154.98), (-10.99, 1.22, -2.08), .46)),
     "violin_2": lambda: en_la_figura(*el_arco(), ((10.08, 24.68, 79.91), (-9.21, 2.83, -.98), .46)),
+    "guitarra_1": lambda: en_la_figura(*ESPANOLA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
+    "electrica_1": lambda: en_la_figura(*ELECTRICA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
     "gaita_1": lambda: en_la_figura(np.diag((-1., -1, 1)), (0, 0, 0), 1 / PUESTA, ((42, -18, 0), (-15.5, 5.68, 2.66), .648), CENTRO)}
 
 def ficha(nombre):
@@ -1121,11 +1130,16 @@ def anilla(d, nombre):
     d["textures"]["w"] = "calvoscraft:item/arma/anilla"
     d["elements"].append({"from": [8 - w, 8 + alto - 0.8, 8 - w], "to": [8 + w, 8 + alto + 0.8, 8 + w], "faces": {c: {"uv": [0, 0, 16, 16] if c in ("up", "down") else [0, 0, 16, 8], "texture": "#w", "tintindex": 0} for c in ("up", "down", "north", "south", "east", "west")}})
 
-def cordaje(d):
-    """Las cuatro cuerdas del violín, del cordal al puente y del puente a la cejuela: son más finas que un dado."""
+#: Las cuerdas: dónde queda la primera en cada punto por el que pasan todas, que las demás se reparten por igual, y lo gruesas que son. En el violín, del cordal al puente y a la cejuela.
+CORDAJES = {"violin": (((.735, -9.6, -2.6), (1.05, -7.4, -3.2), (.651, 13.3, -2.5)), (.17, .15, .13, .11)),
+            "guitarra": (((1.45, -11.8, -2.45), (.8, 14, -2.5)), (.19, .18, .17, .15, .14, .13)), "electrica": (((1.25, -12.2, -2.75), (.8, 16, -1.95)), (.18, .17, .15, .13, .12, .11))}
+def cordaje(d, nombre):
+    """Las cuerdas son más finas que un dado."""
     d["textures"]["w"] = "calvoscraft:item/arma/anilla"
-    for k, w in zip((-1.05, -.35, .35, 1.05), (.17, .15, .13, .11)):
-        for a, b in (((k * .7, -9.6, -2.6), (k, -7.4, -3.2)), ((k, -7.4, -3.2), (k * .62, 13.3, -2.5))):
+    pasan, gruesas = CORDAJES[nombre]
+    for k, w in zip(np.linspace(-1, 1, len(gruesas)), gruesas):
+        for a, b in zip(pasan, pasan[1:]):
+            a, b = (a[0] * k, *a[1:]), (b[0] * k, *b[1:])
             a, b = np.array(a), np.array(b); v = b - a; n = np.linalg.norm(v); m = (a + b) / 2 + 8
             d["elements"].append({"from": [round(float(q), 3) for q in m - (w / 2, n / 2, w / 2)], "to": [round(float(q), 3) for q in m + (w / 2, n / 2, w / 2)],
                 "rotation": {"origin": [round(float(q), 3) for q in m], "x": round(float(np.degrees(np.arctan2(v[2], v[1]))), 3), "y": 0, "z": round(float(np.degrees(np.arcsin(-v[0] / n))), 3)}, "shade": False,
@@ -1183,8 +1197,8 @@ def main():
         d["display"].update(SOPLADOS[n]() if n in SOPLADOS else {})
         if n in ANILLAS:
             anilla(d, n)
-        if n in ("violin", "violin_1"):
-            cordaje(d)
+        if n.removesuffix("_1") in CORDAJES:
+            cordaje(d, n.removesuffix("_1"))
         if n.startswith("pizza"):
             d["textures"]["particle"] = "minecraft:item/pumpkin_pie"  # Las migas al comerla.
         f.write_text(json.dumps(d, separators=(",", ":")) + "\n")

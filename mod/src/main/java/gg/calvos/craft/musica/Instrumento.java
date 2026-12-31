@@ -6,9 +6,16 @@ public interface Instrumento {
 	int HZ = 44100;
 	/** Lo que puede pasar: callar, una nota (al soplar, también cómo sigue la que suena), soltar una tecla y pisar o soltar el pedal. */
 	byte CALLA = 0, NOTA = 1, SUELTA = 2, PEDAL = 3;
+	/** En una guitarra, pulsar una cuerda o taparla: se suma su número, de 0, la más grave, a 5. */
+	byte CUERDA = 8, TAPA = 16;
 
 	/** @param n la nota, como en MIDI: 60 es el do central; con el pedal, 1 si se pisa; @param fuerza de 0 a 1; @param dobla cuánto se sube o se baja, en semitonos */
 	void gesto(byte que, int n, float fuerza, float dobla);
+
+	/** Lo mismo, dentro de unas milésimas: así, un rasgueo no suena a golpes. */
+	default void gesto(byte que, int n, float fuerza, float dobla, float tarda) {
+		this.gesto(que, n, fuerza, dobla);
+	}
 
 	/** Avisa de lo deprisa que la mano va hacia otra nota, de 0 a 1: al soplar, el aire flojea, como en una ligadura de verdad. */
 	default void viaja(float cuanto) {

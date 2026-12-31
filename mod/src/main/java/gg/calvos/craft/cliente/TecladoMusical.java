@@ -152,7 +152,7 @@ final class TecladoMusical extends Screen {
 		});
 		for (Identifier id : SOBRA) {
 			HudElementRegistry.replaceElement(id, antes -> (g, t) -> {
-				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical)) {
+				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe()))) {
 					antes.extractRenderState(g, t);
 				}
 			});

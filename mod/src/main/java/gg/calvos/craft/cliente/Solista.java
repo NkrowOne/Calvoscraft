@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Cuerdas;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.juego.Timbre.Escala;
 import gg.calvos.craft.juego.Timbre.Melodia;
@@ -35,19 +36,25 @@ import net.minecraft.world.phys.EntityHitResult;
 /**
  * Tocar la trompeta y los demás instrumentos de soplo o de arco, sin ventanas. Suena mientras se mantiene el clic derecho; el ratón, arriba y abajo, elige la nota,
  * y la rueda, la fuerza. Se puede andar y mirar a los lados. Agachado, el clic cambia entre tocar libre y seguir una melodía. Lo que se ve, en {@link Partitura}.
+ * En las guitarras, el ratón rasguea ({@link Rasgueo}), salvo en los solos de la eléctrica, que se tocan como los demás.
  */
 public final class Solista {
 	/** Cuántos grados giraría la vista con lo que hay que mover el ratón para subir una nota. */
 	private static final float GRADOS = 10;
-	/** En milésimas: lo que el ratón sigue siendo del instrumento al soltar, y lo que se tarda en volver a abrir puertas en vez de tocar. */
-	private static final int SUJETA = 550, SIGUE = 3000;
+	/** En milésimas: lo que el ratón sigue siendo del instrumento al soltar, lo que los números siguen siendo de los acordes y lo que se tarda en volver a abrir puertas en vez de tocar. */
+	private static final int SUJETA = 550, ELIGE = 2500, SIGUE = 3000;
 	/** Cada cuánto se cuenta que la nota sigue, y lo mínimo entre dos avisos de lo que cambia dentro de ella. */
 	private static final int LATIDO = 500, MINIMO = 24;
 	/** Lo que se calla al repetir una nota, y lo que dura un tic. */
 	private static final int LENGUA = 45, TIC = 50;
+	/** La nota más grave de los solos: por debajo están los acordes. */
+	private static final int SOLO = 52;
 
-	/** Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre */
-	record Modo(String nombre, Escala escala, Melodia melodia) {
+	/** Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre; @param serie los acordes que se rasguean y pieza, la que se sigue en una guitarra, o null */
+	record Modo(String nombre, Escala escala, Melodia melodia, Cuerdas.Serie serie, Cuerdas.Pieza pieza) {
+		boolean cuerdas() {
+			return this.serie != null || this.pieza != null;
+		}
 	}
 
 	private static Timbre timbre;
@@ -62,7 +69,9 @@ public final class Solista {
 	private static boolean pulsaba, sopla, suena, cede, nada;
 	private static long antes, ultima = -SIGUE, cogido, calla;
 	private static final Set<Timbre> AFINADOS = new HashSet<>();
-	private static final Apuntes APUNTES = new Apuntes();
+	static final Apuntes APUNTES = new Apuntes();
+	/** Qué números tiene pulsados: el acorde se elige al pulsar, sin esperar al siguiente tic. */
+	private static final boolean[] NUMEROS = new boolean[6];
 	/** Lo último que se ha contado, para no repetirlo: cuándo, qué, y con qué fuerza y altura. */
 	private static long contado;
 	private static int contada = -1;
@@ -114,7 +123,7 @@ public final class Solista {
 	private static Timbre de(ItemStack i) {
 		Identifier modelo = i.isEmpty() ? null : i.get(DataComponents.ITEM_MODEL);
 		Timbre t = modelo == null || !modelo.getNamespace().equals(CalvosCraft.ID) || !modelo.getPath().startsWith("arma/") ? null : Timbre.de(modelo.getPath().substring(5));
-		return t != null && t.manera() == Timbre.Manera.SOPLO ? t : null;
+		return t != null && t.manera() != Timbre.Manera.TECLAS ? t : null;
 	}
 
 	// ---- El clic ----
@@ -199,8 +208,37 @@ public final class Solista {
 		return timbre != null && ahora() - ultima < SUJETA;
 	}
 
-	/** Mientras toca, la rueda cambia la fuerza. */
+	/** Si lo que se toca ahora es una guitarra, con sus acordes o una pieza. */
+	static boolean conCuerdas() {
+		return timbre != null && modo < modos.size() && modos.get(modo).cuerdas();
+	}
+
+	/** Si los números eligen acorde en vez de objeto: mientras se toca y un poco después. */
+	static boolean conNumeros() {
+		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
+	}
+
+	/** Lo que se haya pulsado para elegir acorde no cambia el objeto que se lleva. */
+	public static void gastaNumeros() {
+		if (conNumeros()) {
+			for (int i = 0; i < NUMEROS.length; i++) {
+				while (Minecraft.getInstance().options.keyHotbarSlots[i].consumeClick()) {
+					if (!NUMEROS[i]) {
+						// Se ha pulsado y soltado entre dos imágenes.
+						NUMEROS[i] = true;
+						Rasgueo.acorde(i);
+					}
+				}
+			}
+		}
+	}
+
+	/** Mientras toca, la rueda cambia la fuerza; con acordes, pasa al anterior o al siguiente. */
 	public static boolean rueda(double y) {
+		if (conNumeros() && y != 0) {
+			Rasgueo.gira(y > 0 ? -1 : 1);
+			return true;
+		}
 		if (!sujeta() || y == 0) {
 			return false;
 		}
@@ -229,8 +267,15 @@ public final class Solista {
 		pulsaba = mc.options.keyUse.isDown();
 		nada = pulsaba;
 		List<Modo> l = new ArrayList<>();
-		t.escalas().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), e, null)));
-		t.melodias().forEach(m -> l.add(new Modo(m.nombre(), m.escala(), m)));
+		Cuerdas suyas = Cuerdas.de(t.clave());
+		if (suyas != null) {
+			suyas.series().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), null, null, e, null)));
+		}
+		t.escalas().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), e, null, null, null)));
+		t.melodias().forEach(m -> l.add(new Modo(m.nombre(), m.escala(), m, null, null)));
+		if (suyas != null) {
+			suyas.piezas().forEach(e -> l.add(new Modo(e.nombre(), null, null, null, e)));
+		}
 		modos = l;
 		elegir(0);
 	}
@@ -240,10 +285,14 @@ public final class Solista {
 		int nota = iman != null && escala.length > 0 ? escala[Math.clamp(Math.round(mano), 0, escala.length - 1)] : (timbre.grave() + timbre.aguda()) / 2;
 		modo = cual;
 		Modo m = modos.get(cual);
-		escala = m.escala.entre(timbre.grave(), timbre.aguda());
+		cogido = ahora();
+		if (m.cuerdas()) {
+			Rasgueo.elegir(timbre, m.serie, m.pieza);
+			return;
+		}
+		escala = m.escala.entre(timbre.manera() == Timbre.Manera.CUERDAS ? SOLO : timbre.grave(), timbre.aguda());
 		iman = new Iman(escala);
 		mano = lugar(m.melodia == null ? nota : Timbre.DO + m.melodia.pasos()[0]);
-		cogido = ahora();
 		van = 0;
 		lleva = 0;
 		empezada = completa = false;
@@ -271,9 +320,16 @@ public final class Solista {
 		}
 		pulsar(mc);
 		boolean suya = sopla || ahora - ultima < SUJETA;
+		double s = mc.options.sensitivity().get() * .6 + .2;
+		float gira = suya ? (float) (dy * s * s * s * 8 * .15) : 0;
+		if (conCuerdas()) {
+			acordes(mc);
+			Rasgueo.mueve(gira, dt, sopla);
+			ultima = sopla ? ahora : ultima;
+			return suya;
+		}
 		if (suya) {
-			double s = mc.options.sensitivity().get() * .6 + .2;
-			mano = Math.clamp(mano - (float) (dy * s * s * s * 8 * .15 / GRADOS), -.45F, escala.length - .55F);
+			mano = Math.clamp(mano - gira / GRADOS, -.45F, escala.length - .55F);
 		}
 		iman.mueve(mano, dt, sopla, esperada());
 		if (sopla) {
@@ -304,7 +360,21 @@ public final class Solista {
 		return suya;
 	}
 
+	/** Los números, en cuanto se pulsan. */
+	private static void acordes(Minecraft mc) {
+		for (int i = 0; i < NUMEROS.length; i++) {
+			boolean pulsa = mc.options.keyHotbarSlots[i].isDown();
+			if (pulsa && !NUMEROS[i] && conNumeros()) {
+				Rasgueo.acorde(i);
+			}
+			NUMEROS[i] = pulsa;
+		}
+	}
+
 	private static void silencio() {
+		if (conCuerdas()) {
+			Rasgueo.callar();
+		}
 		if (suena) {
 			musico.gesto(Instrumento.CALLA, 0, 0, 0);
 			suena = false;
@@ -322,10 +392,7 @@ public final class Solista {
 
 	/** Lo manda callar el servidor: no es suyo, o ya no lo tiene. */
 	static void sinPermiso() {
-		if (suena) {
-			musico.gesto(Instrumento.CALLA, 0, 0, 0);
-			suena = false;
-		}
+		silencio();
 		APUNTES.borrar();
 		contada = -1;
 		sopla = false;
@@ -425,9 +492,18 @@ public final class Solista {
 	record Vista(Timbre timbre, String nombre, int[] escala, float mano, float lugar, int paso, boolean suena, float fuerza, Melodia melodia, int van, float lleva, boolean empezada, boolean completa, int esperada, long quieta) {
 	}
 
-	/** @return null si no lleva ninguno */
+	/** Cuánto hace que no toca, en milésimas. */
+	static long quieta() {
+		return ahora() - Math.max(ultima, cogido);
+	}
+
+	static String nombre() {
+		return modos.get(modo).nombre;
+	}
+
+	/** @return null si no lleva ninguno, o si lo que toca es una guitarra con acordes o una pieza */
 	static Vista vista() {
-		return timbre == null || modos.isEmpty() ? null
-			: new Vista(timbre, modos.get(modo).nombre, escala, mano, suena ? iman.lugar() : mano, iman.paso(), suena, fuerza, melodia(), van, lleva, empezada, completa, esperada(), ahora() - Math.max(ultima, cogido));
+		return timbre == null || modos.isEmpty() || conCuerdas() ? null
+			: new Vista(timbre, modos.get(modo).nombre, escala, mano, suena ? iman.lugar() : mano, iman.paso(), suena, fuerza, melodia(), van, lleva, empezada, completa, esperada(), quieta());
 	}
 }

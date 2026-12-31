@@ -26,13 +26,15 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * Cómo se sujetan el saxofón, el violín y la gaita mientras se tocan. No van en la mano, sino con el cuerpo: se mueven con la música, y los dos brazos llegan hasta ellos.
+ * Cómo se sujetan el saxofón, el violín, la gaita y las guitarras mientras se tocan. No van en la mano, sino con el cuerpo: se mueven con la música, y los dos brazos llegan hasta ellos.
  * Las medidas son píxeles de la figura desde el cuello: x hacia su izquierda, y hacia abajo y z hacia atrás. Van con las de herramientas/generar_armas.py (SOPLADOS).
  */
 public enum Postura {
 	SAXOFON(p(0, -2, -4.5F), p(-2.8F, 7.7F, -7.4F), p(-1.6F, 2, -7.6F), .08F, 0, 0, "saxofon_1"),
 	VIOLIN(p(3.2F, .3F, -1.6F), p(0, 0, 0), p(9.4F, 0, -9.7F), .12F, -25.8F, .16F, "violin_1", "violin_2"),
-	GAITA(p(0, -1.8F, -4.3F), p(-.8F, 10.7F, -8.1F), p(1.1F, 7.7F, -7.5F), .06F, 0, 0, "gaita_1");
+	GAITA(p(0, -1.8F, -4.3F), p(-.8F, 10.7F, -8.1F), p(1.1F, 7.7F, -7.5F), .06F, 0, 0, "gaita_1"),
+	GUITARRA(p(-1, 4, -3), p(-1.87F, 7.69F, -7.24F), p(7.42F, 3.56F, -9.8F), .2F, -17, .03F, p(.808F, -.438F, -.394F), p(.343F, .893F, -.29F), "guitarra_1"),
+	ELECTRICA(p(-1, 4, -3), p(-2.35F, 8.05F, -6.92F), p(6.77F, 2.3F, -9.78F), .2F, -17, .03F, p(.749F, -.53F, -.398F), p(.503F, .846F, -.18F), "electrica_1");
 
 	/** El arco está dibujado con la mano a estos píxeles de las cuerdas. */
 	private static final float MEDIA = 6.5F;
@@ -42,11 +44,15 @@ public enum Postura {
 	private static final Vector3fc VOLUTA_MIA = p(-.418F, .159F, -.895F), ROCE_MIO = p(-.634F, .149F, -.039F), PASADA_MIA = p(.064F, -.007F, -.031F);
 	/** Dónde dibuja el juego lo que se lleva a la boca con la mano derecha: así vale el mismo modelo para quien no tiene el modpack. */
 	private static final Quaternionf MANO = new Quaternionf().rotationY(-Mth.PI / 6).rotateX(Mth.DEG_TO_RAD * -175).rotateY(Mth.PI);
+	/** Lo mismo al cargar una ballesta, con el brazo cruzado: así van las guitarras. */
+	private static final Quaternionf CRUZADA = new Quaternionf().rotationY(-.8F).rotateX(-.97079635F - Mth.HALF_PI).rotateY(Mth.PI);
 
 	/** Alrededor de qué se mueve, y las dos manos. */
 	private final Vector3fc eje, derecha, izquierda;
 	/** Cómo queda la cabeza: lo que baja, en radianes; lo que se vuelve, en grados, y lo que se inclina hacia un lado, en radianes. */
 	private final float baja, vuelve, ladeada;
+	/** En una guitarra, hacia dónde va el mástil y hacia dónde se pasa de una cuerda a la siguiente. En los demás, null. */
+	private final Vector3fc mastil, rasga;
 	private final ItemStack[] piezas;
 
 	/**
@@ -54,19 +60,25 @@ public enum Postura {
 	 *
 	 * @param alza de 0, abajo, a 1, tocando
 	 * @param inclina hacia abajo, y ladea, hacia un lado; en radianes
-	 * @param arco a cuántos píxeles de las cuerdas va la mano, y cuerda, lo que gira para llegar a cada una
+	 * @param arco a cuántos píxeles de las cuerdas va la mano, y cuerda, lo que gira para llegar a cada una; en una guitarra, los píxeles que se aparta del medio
 	 * @param sube cuánto se acerca la mano izquierda por el mástil
 	 */
 	record Toque(Postura postura, float alza, float inclina, float ladea, float arco, float cuerda, float sube, ItemStackRenderState[] fuera, ItemStackRenderState[] mio) {
 	}
 
 	Postura(Vector3fc eje, Vector3fc derecha, Vector3fc izquierda, float baja, float vuelve, float ladeada, String... modelos) {
+		this(eje, derecha, izquierda, baja, vuelve, ladeada, null, null, modelos);
+	}
+
+	Postura(Vector3fc eje, Vector3fc derecha, Vector3fc izquierda, float baja, float vuelve, float ladeada, Vector3fc mastil, Vector3fc rasga, String... modelos) {
 		this.eje = eje;
 		this.derecha = derecha;
 		this.izquierda = izquierda;
 		this.baja = baja;
 		this.vuelve = vuelve;
 		this.ladeada = ladeada;
+		this.mastil = mastil;
+		this.rasga = rasga;
 		this.piezas = new ItemStack[modelos.length];
 		for (int i = 0; i < modelos.length; i++) {
 			this.piezas[i] = new ItemStack(Items.STICK);
@@ -84,6 +96,8 @@ public enum Postura {
 			case "saxofon" -> SAXOFON;
 			case "violin" -> VIOLIN;
 			case "gaita" -> GAITA;
+			case "guitarra" -> GUITARRA;
+			case "electrica" -> ELECTRICA;
 			default -> null;
 		};
 	}
@@ -109,6 +123,9 @@ public enum Postura {
 		if (this == VIOLIN) {
 			dcha.set(PASADA).mul(t.arco).rotateAxis(t.cuerda, VOLUTA.x(), VOLUTA.y(), VOLUTA.z()).add(ROCE);
 			izda.fma(-t.sube, VOLUTA);
+		} else if (this.mastil != null) {
+			dcha.fma(t.cuerda, this.rasga);
+			izda.fma(-t.sube, this.mastil);
 		}
 		this.apunta(m.rightArm, m.body, dcha, t);
 		this.apunta(m.leftArm, m.body, izda, t);
@@ -147,7 +164,7 @@ public enum Postura {
 					arco(pose, t, ROCE, VOLUTA, PASADA, 1 / 16F);
 				}
 				pose.translate(-5 / 16F, 2 / 16F, 0);
-				pose.rotate(MANO);
+				pose.rotate(p.mastil == null ? MANO : CRUZADA);
 				pose.translate(1 / 16F, 2 / 16F, -10 / 16F);
 				t.fuera[i].submit(pose, salida, luz, OverlayTexture.NO_OVERLAY, s.outlineColor);
 				pose.popPose();
