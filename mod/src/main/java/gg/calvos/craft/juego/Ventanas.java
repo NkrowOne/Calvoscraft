@@ -83,7 +83,11 @@ public final class Ventanas {
 	}
 
 	static Input campo(String clave, String nombre, int largo) {
-		return new Input(clave, new TextInput(220, Texto.de(nombre), true, "", largo, Optional.empty()));
+		return campo(clave, nombre, largo, "");
+	}
+
+	static Input campo(String clave, String nombre, int largo, String escrito) {
+		return new Input(clave, new TextInput(220, Texto.de(nombre), true, escrito, largo, Optional.empty()));
 	}
 
 	static ActionButton boton(String nombre, String ayuda, int ancho, Action accion) {
