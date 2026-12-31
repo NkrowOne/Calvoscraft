@@ -196,7 +196,7 @@ def gorro(clave):
     caras = []
     for e in modelo["elements"]:
         (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
-        u, v = e["faces"]["north"]["uv"][:2]
+        u, v = next(iter(e["faces"].values()))["uv"][:2]
         base = tex.getpixel((int(u * 4) + 3, int(v * 4) + 3))
         for q, luz in (
             (((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)), 0.92), (((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), 0.7),
