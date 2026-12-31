@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -426,6 +427,26 @@ final class VentanaDibujada {
 		return n + " " + (n.equals("1") ? que.substring(0, que.length() - 1) : que);
 	}
 
+	/** Lo que necesita cada columna de una tabla para no cortar nada. */
+	private static double[] pide(Component c, String[] cs) {
+		double[] pide = Arrays.stream(cs).map(q -> conocido(q.split(":")[0], FINA)).mapToDouble(t -> t == null ? 0 : LAMINA.ancho(t, FINA) + 5).toArray();
+		for (Component fila : c.getSiblings()) {
+			List<Component> celdas = fila.getSiblings().stream().filter(q -> Marca.leer(q).containsKey("celda")).toList();
+			for (int i = 0; i < Math.min(celdas.size(), cs.length); i++) {
+				boolean persona = Marca.leer(celdas.get(i)).containsKey("cara");
+				double mide = (persona ? CARA + 4 : 0) + 5;
+				List<Tramo> tramos = tramos(celdas.get(i));
+				for (Tramo t : tramos == null ? List.<Tramo>of() : tramos) {
+					double alto = persona || t.gruesa ? GRUESA : FINA;
+					String s = conocido(t.texto.replace('\n', ' '), alto);
+					mide += s == null ? 0 : LAMINA.ancho(s, alto);
+				}
+				pide[i] = Math.max(pide[i], mide);
+			}
+		}
+		return pide;
+	}
+
 	private static boolean tabla(List<MutableComponent> lineas, Component c, String columnas, int x, int cabe) {
 		String[] cs = columnas.split(",");
 		int[] sitio = new int[cs.length + 1];
@@ -435,10 +456,20 @@ final class VentanaDibujada {
 		}
 		// Las medidas son las de la ventana del modpack, con la letra de 14 en lugar de la de 8. La última columna conserva al menos un tercio.
 		double escala = Math.min(8 / 14.0, cabe * 2 / 3.0 / Math.max(1, fijo));
+		for (int i = 0; i < cs.length; i++) {
+			sitio[i + 1] = i == cs.length - 1 ? cabe : sitio[i] + (int) (Integer.parseInt(cs[i].split(":")[1]) * escala);
+		}
+		// Si así se cortaría algún texto y hay sitio para todos, cada columna mide lo que lleva.
+		double[] pide = pide(c, cs);
+		double suma = Arrays.stream(pide).sum();
+		if (suma <= cabe && IntStream.range(0, cs.length).anyMatch(i -> pide[i] > sitio[i + 1] - sitio[i])) {
+			for (int i = 0; i < cs.length - 1; i++) {
+				sitio[i + 1] = sitio[i] + (int) (pide[i] + (cabe - suma) / cs.length);
+			}
+		}
 		MutableComponent titulos = Component.empty();
 		for (int i = 0; i < cs.length; i++) {
 			String[] q = cs[i].split(":");
-			sitio[i + 1] = i == cs.length - 1 ? cabe : sitio[i] + (int) (Integer.parseInt(q[1]) * escala);
 			String t = conocido(q[0], FINA);
 			if (t == null) {
 				return false;

@@ -9,6 +9,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.SalaSuerte;
+import gg.calvos.craft.ciudad.SonidoSuerte;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -16,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -50,13 +52,15 @@ public final class Suerte {
 	static final int PRECIO_RUEDA = 50;
 	/** Los gajos, en el sentido de las agujas del reloj: monedas, o una de estas dos cosas. */
 	private static final int FICHA = -1, OTRA = -2;
-	static final int[] GAJOS = {250, 10, 0, 25, 10, 50, 10, 0, -1, 0, 50, 10, 100, 25, 0, -2};
+	static final int[] GAJOS = {250, 10, 25, 100, 10, 50, 10, 0, -1, 0, 10, 25, 100, 10, 25, -2};
+	/** Las tiradas de la Calvomática que da su gajo. */
+	private static final int TIRADAS_FICHA = 3;
 
 	/** Las doce caras de cada carrete, por el puesto de su símbolo en {@link Tema}. */
 	static final int[][] CARRETES = {
-		{0, 5, 3, 4, 2, 5, 4, 1, 5, 3, 4, 2},
-		{0, 4, 2, 5, 3, 4, 5, 1, 5, 2, 5, 3},
-		{0, 5, 4, 3, 5, 2, 4, 1, 5, 3, 5, 2}
+		{0, 5, 3, 4, 0, 5, 4, 1, 5, 3, 4, 2},
+		{0, 4, 2, 5, 3, 4, 5, 1, 5, 4, 5, 3},
+		{0, 5, 4, 3, 4, 2, 4, 1, 4, 3, 5, 2}
 	};
 	/** Cuántas veces la apuesta pagan tres iguales y dos iguales. Tres coronas pagan el bote. Lo comprueba herramientas/pruebas/suerte.py. */
 	private static final int[] TRES = {0, 100, 30, 15, 8, 4};
@@ -102,6 +106,8 @@ public final class Suerte {
 		new Tema("nether", 50, List.of("coronas", "estrellas del Nether", "lingotes de netherita", "varas de blaze", "piglins", "cristales de cuarzo"), SoundEvents.NETHER_BRICKS_PLACE, SoundEvents.FIRECHARGE_USE, SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_SHOOT, 1, ParticleTypes.FLAME)
 	).collect(Collectors.toMap(Tema::clave, t -> t));
 
+	private static final Map<String, String> NOMBRES = Map.of("clasica", "Clásica", "animales", "Granja", "materiales", "Mina", "objetos", "End", "creeper", "Creeper", "oceano", "Océano", "nether", "Nether");
+
 	/** Con lo que empieza el bote, la parte de cada apuesta que se le suma y la apuesta que se lo lleva entero: con menos, la parte que toca. */
 	static final int BOTE = 1000;
 	private static final double AL_BOTE = 0.05;
@@ -111,7 +117,6 @@ public final class Suerte {
 	/** Lo que se enseña el resultado antes de poder tirar otra vez. */
 	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50, PAGO = 36;
 	private static final double LEJOS = 7;
-	private static final String MONEDA = "suerte/moneda";
 
 	private static final Map<SalaSuerte.Maquina, Tirada> TIRADAS = new LinkedHashMap<>();
 	private static Tirada enRueda;
@@ -327,8 +332,14 @@ public final class Suerte {
 			return;
 		}
 		dar(j.getUUID(), "Premios de la Sala de la Suerte", monedas, fichas);
-		String que = monedas > 0 ? "&e¤" + Texto.numero(monedas) : "&duna tirada gratis &fde la Calvomática";
-		j.sendSystemMessage(Texto.aviso("&fTu última tirada en la Sala de la Suerte se interrumpió. Aquí tienes tu premio: " + que + "&f."));
+		String que = monedas > 0 ? "&e¤" + Texto.numero(monedas) : "&d" + (fichas == 1 ? "una tirada gratis" : fichas + " tiradas gratis") + " &fde la Calvomática";
+		MutableComponent aviso = Texto.aviso("&fTu última tirada en la Sala de la Suerte se interrumpió. Aquí tienes tu premio: " + que + "&f." + (monedas > 0 ? "" : " "));
+		j.sendSystemMessage(monedas > 0 ? aviso : hastaCalvomatica(j, aviso));
+	}
+
+	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
+	private static MutableComponent hastaCalvomatica(ServerPlayer j, MutableComponent aviso) {
+		return aviso.append(Bedrock.es(j) ? Texto.de("&fPara llegar: &e/calvomatica") : Texto.boton("&a[Ver el camino]", "/calvomatica", "&7Una flecha te guía hasta la Calvomática"));
 	}
 
 	private static ServerPlayer jugador(UUID id) {
@@ -394,8 +405,10 @@ public final class Suerte {
 			cuenta(-m.apuesta, 0.8F, m.junto(1.1));
 		}
 		m.tirar(sale);
-		sonar(m.frente(1.3, 1), SoundEvents.LEVER_CLICK, 0.8F, 0.7F);
-		sonar(m.frente(1.3, 1), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.25F, 1.7F);
+		// Los mismos salga lo que salga: el resultado no se adelanta.
+		SonidoSuerte.callar(j, "gana_" + m.tema, "grande_" + m.tema, "bote", "nada");
+		SonidoSuerte.sonar(m.frente(1.3, 1), j.getUUID(), "palanca", 0.9F, 1, SoundEvents.LEVER_CLICK);
+		SonidoSuerte.sonar(m.frente(1.7, 1), j.getUUID(), "giro_" + m.tema, 0.45F, 1, null);
 	}
 
 	private static void tick(SalaSuerte.Maquina m, Tirada t) {
@@ -403,20 +416,18 @@ public final class Suerte {
 		m.tick();
 		Vec3 p = m.frente(1.7, 1);
 		int ultimo = SalaSuerte.PARA[2];
-		if (n < ultimo && n % 3 == 0) {
-			sonar(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.22F, 1.7F);
-		}
 		Tema tema = TEMAS.get(m.tema);
 		int[] linea = {CARRETES[0][t.sale[0]], CARRETES[1][t.sale[1]], CARRETES[2][t.sale[2]]};
 		for (int i = 0; i < 3; i++) {
 			if (n == SalaSuerte.PARA[i]) {
-				sonar(p, tema.golpe, tema.casi == null ? 0.35F : 0.6F, tema.casi == null ? 1.5F : 1.2F);
-				// Con los dos primeros iguales, la segunda nota ya suena a premio.
-				boolean casan = i == 1 && linea[0] == linea[1];
-				sonar(p, (casan ? SoundEvents.NOTE_BLOCK_BELL : SoundEvents.NOTE_BLOCK_XYLOPHONE).value(), 0.6F, nota(new int[] {0, 4, 7}[i]));
-				if (casan && tema.casi != null) {
-					sonar(p, tema.casi, 0.5F, tema.tono);
-					m.gesto(SalaSuerte.CASI);
+				SonidoSuerte.sonar(p, t.quien, "para_" + m.tema, 0.8F, grado(MENORES.contains(m.tema) ? new int[] {0, 3, 7}[i] : new int[] {0, 4, 7}[i]), tema.golpe);
+				// Con los dos primeros iguales, redoble hasta que para el tercero.
+				if (i == 1 && linea[0] == linea[1]) {
+					SonidoSuerte.sonar(p, t.quien, "tension", 0.5F, 1, SoundEvents.NOTE_BLOCK_BELL.value());
+					if (tema.casi != null) {
+						sonar(p, tema.casi, 0.3F, tema.tono);
+						m.gesto(SalaSuerte.CASI);
+					}
 				}
 			}
 		}
@@ -425,9 +436,6 @@ public final class Suerte {
 			boolean cabe = t.premio == null || t.dado || j != null && darObjeto(j);
 			dar(t, "Premios de las tragaperras");
 			resultado(m, t, tema, cabe);
-		}
-		if (n > ultimo + 3 && (t.monedas > t.apuesta || t.premio != null)) {
-			melodia(p, n - ultimo - 4, grande(t) ? 2 : 1);
 		}
 	}
 
@@ -441,20 +449,21 @@ public final class Suerte {
 		ServerPlayer j = jugador(t.quien);
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		if (t.monedas == 0 && t.premio == null) {
+			SonidoSuerte.sonar(m.frente(1.7, 1.1), t.quien, "nada", 0.6F, 1, SoundEvents.NOTE_BLOCK_BASS.value());
 			if (j != null) {
 				ensenar(j, "&7Sin premio");
 			}
 			return;
 		}
-		Vec3 arriba = m.frente(2.45, 1.35), p = m.frente(1.7, 1.1), figura = m.frente(3.3, 0.7);
-		boolean grande = grande(t);
+		Vec3 p = m.frente(1.7, 1.1), figura = m.frente(3.3, 0.7);
+		boolean grande = grande(t), recupera = t.monedas > 0 && t.monedas == t.apuesta;
+		SonidoSuerte.sonar(p, t.quien, t.bote ? "bote" : recupera ? "recupera" : (grande ? "grande_" : "gana_") + m.tema, grande ? 1 : 0.85F, 1, grande ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.NOTE_BLOCK_BELL.value());
 		String que = t.premio != null ? t.premio.texto() : "¤" + Texto.numero(t.monedas);
-		if (t.premio == null) {
-			cuenta(t.monedas, 0.8F, m.junto(1.1));
-		}
-		// El de encima de la máquina, para los premios en objetos y los grandes, que se ven desde lejos.
-		if (t.premio != null || grande) {
-			cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l" + (t.premio != null && t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que), t.premio != null ? 0.75F : 1.1F, arriba);
+		// Encima de los carretes: se ve de cerca y de lejos, y no tapa la línea que gana.
+		if (t.premio == null && !t.bote) {
+			cuenta(t.monedas, grande ? 1.3F : 1.1F, m.frente(2, 1.35));
+		} else {
+			cartel(nivel, "&a&l" + (t.bote ? "+" + Texto.numero(t.monedas) + "¤\n&6&l¡BOTE!" : t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que), t.bote ? 1.1F : 0.75F, m.frente(2, 1.35));
 		}
 		if (j != null) {
 			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e¤" + t.apuesta : "&aHas ganado &e" + que);
@@ -462,19 +471,19 @@ public final class Suerte {
 				j.sendSystemMessage(Texto.aviso("&eTu inventario está lleno. &fHaz un hueco y haz clic en una tragaperras para recibir tu premio."));
 			}
 		}
-		int cuantas = t.monedas > 0 && t.monedas == t.apuesta ? 4 : grande ? 70 : 18;
+		int cuantas = recupera ? 4 : grande ? 70 : 18;
 		m.soltar(nivel, t.quien, caen(t), t.premio == null ? null : new ItemStack(t.premio.item));
 		if (t.premio != null) {
 			nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, t.premio.item), p.x, p.y, p.z, 12, 0.3, 0.25, 0.3, 0.16);
 		}
 		if (tema.chispa != null) {
 			nivel.sendParticles(tema.chispa, figura.x, figura.y, figura.z, grande ? 80 : cuantas, 0.45, 0.35, 0.3, 0.04);
-			sonar(p, grande ? tema.grande : tema.gana, grande ? 0.5F : 0.45F, tema.tono);
+			SoundEvent voz = m.tema.equals("animales") ? voz(t) : null;
+			sonar(p, voz != null ? voz : grande ? tema.grande : tema.gana, voz != null ? 0.7F : 0.25F, voz != null ? 1 : tema.tono);
 		}
 		m.gesto(grande ? SalaSuerte.GRANDE : SalaSuerte.GANA);
 		if (grande) {
-			sonar(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, t.bote ? 1 : 1.25F);
-			nivel.sendParticles(ParticleTypes.FIREWORK, arriba.x, arriba.y, arriba.z, 32, 0.2, 0.2, 0.2, 0.15);
+			nivel.sendParticles(ParticleTypes.FIREWORK, figura.x, figura.y, figura.z, 32, 0.2, 0.2, 0.2, 0.15);
 		}
 		String nombre = Parcelas.nombre(t.quien);
 		if (t.bote) {
@@ -504,6 +513,23 @@ public final class Suerte {
 	private static int linea(Tirada t) {
 		int a = CARRETES[0][t.sale[0]];
 		return a == CARRETES[1][t.sale[1]] && a == CARRETES[2][t.sale[2]] ? a : -1;
+	}
+
+	/** En la granja, el animal que ha dado el premio; null con las coronas. */
+	private static SoundEvent voz(Tirada t) {
+		int a = CARRETES[0][t.sale[0]], b = CARRETES[1][t.sale[1]], c = CARRETES[2][t.sale[2]];
+		return switch (a == b || a == c ? a : b) {
+			case 1 -> SoundEvents.AXOLOTL_IDLE_AIR;
+			case 2 -> SoundEvents.FOX_AMBIENT;
+			case 3 -> de("pig");
+			case 4 -> de("cow");
+			case 5 -> de("chicken");
+			default -> null;
+		};
+	}
+
+	private static SoundEvent de(String animal) {
+		return SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity." + animal + ".ambient"));
 	}
 
 	private static void anunciar(UUID quien, String texto) {
@@ -540,7 +566,7 @@ public final class Suerte {
 	private static void empezar(UUID id, int precio) {
 		int gajo = Azar.SORTEO.nextInt(GAJOS.length), que = GAJOS[gajo];
 		// «Otra vez» vale lo que una tirada si no llega a repetirse.
-		int monedas = que == OTRA ? PRECIO_RUEDA : Math.max(0, que), fichas = que == FICHA ? 1 : 0;
+		int monedas = que == OTRA ? PRECIO_RUEDA : Math.max(0, que), fichas = que == FICHA ? TIRADAS_FICHA : 0;
 		cobrar(id, "Rueda de la suerte", precio, monedas, fichas, null, false);
 		if (precio > 0) {
 			cuenta(-precio, 1.6F, SalaSuerte.rueda().frente(0, 1.6, 1.3));
@@ -586,10 +612,14 @@ public final class Suerte {
 				sonar(p, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
 				return;
 			}
-			cartel(nivel, que == FICHA ? "&d&lTIRADA GRATIS\n&fpara la Calvomática" : "&e&l+" + t.monedas + "¤", 2, arriba);
+			if (que == FICHA) {
+				cartel(nivel, "&d&l" + TIRADAS_FICHA + " TIRADAS GRATIS\n&fpara la Calvomática", 2, arriba);
+			} else {
+				cuenta(t.monedas, 2, arriba);
+			}
 			if (j != null) {
 				j.sendSystemMessage(que == FICHA
-					? Texto.aviso("&fLa rueda te da &duna tirada gratis &fen la Calvomática, en la plaza.")
+					? hastaCalvomatica(j, Texto.aviso("&fLa rueda te da &d" + TIRADAS_FICHA + " tiradas gratis&f. Úsalas en la Calvomática, en la plaza. "))
 					: Texto.aviso("&fLa rueda te da &e¤" + t.monedas + "&f."));
 			}
 			monedas(nivel, SalaSuerte.rueda().frente(0, 3.8, 0.8), que == FICHA ? 40 : Math.min(140, 6 + t.monedas / 2));
@@ -629,6 +659,14 @@ public final class Suerte {
 		return (float) Math.clamp(Math.pow(2, (semitonos - 6) / 12.0), 0.5, 2);
 	}
 
+	/** Las que suenan en tono menor, más oscuras. */
+	private static final Set<String> MENORES = Set.of("objetos", "creeper", "nether");
+
+	/** Lo que hay que acelerar un sonido para que suba esos semitonos. */
+	private static float grado(int semitonos) {
+		return (float) Math.pow(2, semitonos / 12.0);
+	}
+
 	private static final int[][] MELODIAS = {{}, {0, 4, 7, 12}, {0, 4, 7, 12, 7, 12, 16, 19}};
 
 	private static void melodia(Vec3 p, int n, int cual) {
@@ -646,11 +684,11 @@ public final class Suerte {
 		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
 	}
 
-	/** Lo que se acaba de pagar o de ganar: un globo con la cantidad y una moneda, que sube y desaparece. */
+	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
 	private static void cuenta(int monedas, float tamano, Vec3 p) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		int dura = monedas < 0 ? PAGO : LETRERO;
-		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&e&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, 0.5));
+		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, monedas < 0 ? 0.5 : 0.3));
 	}
 
 	// --- Cada tic ------------------------------------------------------------------------------------------------------------
@@ -702,21 +740,13 @@ public final class Suerte {
 		return Arrays.stream(celdas).map(Texto::de).toList();
 	}
 
-	/** Una celda con su dibujo delante: uno de textures/gui, o «item/…» si es un objeto de Minecraft. */
-	private static MutableComponent con(String dibujo, String texto) {
-		return Marca.poner(Texto.de(texto), "celda;dibujo=" + dibujo);
+	/** Tantos dibujos de ese símbolo como hacen falta y lo que dan. */
+	private static MutableComponent premio(SalaSuerte.Maquina m, int i, int veces, Premio p, String texto) {
+		return Marca.poner(Texto.de(texto), "celda;dibujo=suerte/" + m.tema + "_" + i + "_3d;veces=" + veces + (p == null ? "" : ";premio=item/" + BuiltInRegistries.ITEM.getKey(p.item).getPath()));
 	}
 
-	private static MutableComponent simbolo(SalaSuerte.Maquina m, int i, String nombre) {
-		return con("suerte/" + m.tema + "_" + i, "&f" + nombre);
-	}
-
-	private static MutableComponent monedas(int cuantas) {
-		return con(MONEDA, "&e¤" + Texto.numero(cuantas));
-	}
-
-	private static MutableComponent objeto(Premio p) {
-		return con("item/" + BuiltInRegistries.ITEM.getKey(p.item).getPath(), "&e" + p.texto());
+	private static MutableComponent premio(SalaSuerte.Maquina m, int i, int veces, Premio p, int monedas) {
+		return premio(m, i, veces, p, p != null ? "&e" + p.texto() : "&e¤" + Texto.numero(monedas));
 	}
 
 	private static String delBote(int apuesta) {
@@ -729,28 +759,29 @@ public final class Suerte {
 		List<String> simbolos = TEMAS.get(m.tema).simbolos;
 		Premio[][] objetos = OBJETOS.get(m.tema);
 		List<List<MutableComponent>> filas = new ArrayList<>();
-		filas.add(List.of(simbolo(m, 0, "Coronas"), con(MONEDA, "&6" + delBote(m.apuesta) + ": ¤" + Texto.numero(parte(m.apuesta))), monedas(DOS[0] * m.apuesta)));
+		filas.add(List.of(Texto.de("&fCoronas"), premio(m, 0, 3, null, "&e¤" + Texto.numero(parte(m.apuesta)) + (m.apuesta >= ENTERO ? ", el bote" : " del bote")), premio(m, 0, 2, null, DOS[0] * m.apuesta)));
 		for (int i = 1; i < simbolos.size(); i++) {
 			String nombre = simbolos.get(i);
-			filas.add(List.of(simbolo(m, i, nombre.substring(0, 1).toUpperCase(Locale.ROOT) + nombre.substring(1)),
-				objetos != null ? objeto(objetos[0][i]) : monedas(TRES[i] * m.apuesta),
-				DOS[i] == 0 ? Texto.de("&7Sin premio") : objetos != null ? objeto(objetos[1][i]) : monedas(DOS[i] * m.apuesta)));
+			filas.add(List.of(
+				Texto.de("&f" + nombre.substring(0, 1).toUpperCase(Locale.ROOT) + nombre.substring(1)), premio(m, i, 3, objetos == null ? null : objetos[0][i], TRES[i] * m.apuesta),
+				DOS[i] == 0 ? premio(m, i, 2, null, "&7Sin premio") : premio(m, i, 2, objetos == null ? null : objetos[1][i], DOS[i] * m.apuesta)
+			));
 		}
 		List<DialogBody> cuerpo = List.of(
-			texto("&fConsigue símbolos iguales en la línea central. Da igual en qué carretes salgan." + (Bedrock.es(j) ? " Primero aparece el premio por tres iguales y después, por dos." : "")),
-			Ventanas.tabla("Símbolos:190,Tres iguales:215,Dos iguales", filas), Ventanas.saldo(j, "Tiradas gratis", tiradas, "tragaperras")
+			texto("&fConsigue dos o tres símbolos iguales en la línea central, en cualquier orden." + (Bedrock.es(j) ? " Primero aparece el premio por tres iguales y después, por dos." : "")),
+			Ventanas.tabla("Símbolo:150,Tres iguales:290,Dos iguales", filas), Ventanas.saldo(j, "Tiradas gratis", tiradas, "tragaperras")
 		);
-		String ayuda = "&7Después, basta con un clic en la máquina";
+		String ayuda = "&7Para volver a jugar, haz clic en la máquina";
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
 			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/suerte jugar"))
 			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/suerte jugar"))));
-		Ventanas.abrir(j, "&6&lTragaperras", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la tabla de la máquina", 120, null), 1);
+		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la tabla de la máquina", 120, null), 1);
 	}
 
 	private static void ventanaRueda(ServerPlayer j) {
 		boolean gratis = gratis(j.getUUID());
 		List<DialogBody> cuerpo = List.of(
-			texto("&fPuedes ganar hasta &e250 monedas&f, &duna tirada gratis &fen la Calvomática u otro giro. También hay casillas sin premio."),
+			texto("&fPuedes ganar hasta &e¤250&f, &d" + TIRADAS_FICHA + " tiradas gratis &fen la Calvomática u otro giro. También hay dos casillas sin premio."),
 			texto(gratis ? "&fTu primera tirada de hoy es &agratis&f. ¿Quieres girar la rueda?" : "&fGirar la rueda cuesta &e¤" + PRECIO_RUEDA + "&f. ¿Quieres hacerlo?"), Ventanas.saldo(j, "Tiradas gratis", 0, null)
 		);
 		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por ¤" + PRECIO_RUEDA, gratis ? "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA : "&7Mañana tendrás otra tirada gratis", 244, orden("/suerte girar"))));
