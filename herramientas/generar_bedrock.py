@@ -1098,7 +1098,7 @@ def suerte():
         formas.append(geometria(f"tragaperras.{tema}", atlas.ancho, atlas.alto, huesos, (5, 5, 1)))
         guardar(BEDROCK / f"textures/entity/tragaperras/{tema}.png", atlas.imagen())
         luce(BEDROCK / f"textures/entity/tragaperras/{tema}.png", SALA)
-    guardar(BEDROCK / "models/entity/tragaperras.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
+    guardar(BEDROCK / "models/entity/tragaperras.geo.json", {"format_version": "1.12.0", "minecraft:geometry": formas})
     dura = numeros("DURA")
     es = lambda *valores: "(" + "".join(f"{P('tema')} == {n} ? ({v}) : (" for n, v in valores) + "0" + ")" * len(valores) + ")"
     arco, vaiven, cuanto = "math.sin(180 * v.u)", "math.sin(360 * v.n * v.u)", "(v.cual >= 2)"
