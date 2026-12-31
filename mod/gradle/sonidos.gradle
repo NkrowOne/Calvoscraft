@@ -1,0 +1,50 @@
+// Los sonidos hechos con ElevenLabs. Su licencia permite usarlos dentro del juego, pero no repartirlos sueltos, y este repositorio es público:
+// aquí están cifrados, en mod/sonidos/<grupo>/<nombre>.ogg.cifrado (los guarda herramientas/sonidos_aparte.py), y se abren al montar el .jar.
+// Cada uno ocupa el sitio del que haya con su nombre en assets/calvoscraft/sounds. Sin la clave, CALVOSCRAFT_SONIDOS, se quedan los del repositorio.
+// En build/sonidos queda una copia para el paquete de Bedrock (ver Dockerfile).
+import java.security.MessageDigest
+import javax.crypto.AEADBadTagException
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+def cifrados = fileTree('sonidos') { include '**/*.cifrado' }
+def clave = (System.getenv('CALVOSCRAFT_SONIDOS') ?: '').trim()
+def llave = MessageDigest.getInstance('SHA-256').digest(('llave:' + clave).getBytes('UTF-8'))
+def paraBedrock = layout.buildDirectory.dir('sonidos').get().asFile
+
+processResources {
+    inputs.files(cifrados).withPropertyName('sonidosCifrados').withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file 'gradle/sonidos.gradle'
+    inputs.property 'claveSonidos', clave ? MessageDigest.getInstance('SHA-256').digest(llave).encodeHex().toString() : ''
+    outputs.dir paraBedrock
+    doLast {
+        paraBedrock.deleteDir()
+        paraBedrock.mkdirs()
+        if (cifrados.empty) return
+        if (!clave) {
+            logger.quiet "AVISO: falta CALVOSCRAFT_SONIDOS. Los ${cifrados.files.size()} sonidos cifrados no entran: suenan los del repositorio."
+            return
+        }
+        cifrados.visit { f ->
+            if (f.directory) return
+            def nombre = f.path - '.cifrado'
+            def datos = f.file.bytes
+            def abre = Cipher.getInstance('AES/GCM/NoPadding')
+            abre.init(Cipher.DECRYPT_MODE, new SecretKeySpec(llave, 'AES'), new GCMParameterSpec(128, datos, 0, 12))
+            abre.updateAAD(nombre.getBytes('UTF-8'))
+            byte[] ogg
+            try {
+                ogg = abre.doFinal(datos, 12, datos.length - 12)
+            } catch (AEADBadTagException e) {
+                throw new GradleException("CALVOSCRAFT_SONIDOS no es la clave con la que se guardó ${nombre}")
+            }
+            [new File(destinationDir, 'assets/calvoscraft/sounds'), paraBedrock].each { carpeta ->
+                def salida = new File(carpeta, nombre)
+                salida.parentFile.mkdirs()
+                salida.bytes = ogg
+            }
+        }
+        logger.quiet "Sonidos cifrados incluidos: ${cifrados.files.size()}"
+    }
+}

@@ -164,15 +164,17 @@ public final class GranPremio {
 			this.girar(1, GIRA);
 		}
 		if (n == 4) {
+			// Doradas y pequeñas alrededor, y blancas solo por encima: delante de las letras no dejarían leer el premio.
 			Vec3 p = this.sitio.add(0, this.medio, 0);
-			this.nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, this.mayor ? 60 : 30, 0.3, 0.3, 0.3, 0.16);
+			this.nivel.sendParticles(ParticleTypes.WAX_ON, p.x, p.y, p.z, this.mayor ? 70 : 35, 0.75 * this.escala, 0.6 * this.escala, 0.75 * this.escala, 6);
+			this.nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y + 1.1 * this.medio, p.z, this.mayor ? 26 : 14, 0.2, 0.05, 0.2, 0.12);
 		}
 		if (n > 4 && n < dura / 2 && n % 4 == 0) {
 			this.llueve(n % 8 == 0 || this.cae == null ? Items.GOLD_NUGGET : this.cae);
 		}
 		if (this.mayor && n > 20 && n < dura - 40 && n % 30 == 0) {
-			Vec3 p = this.sitio.add(2 * Math.sin(n * 1.9), this.medio + 0.5, 2 * Math.cos(n * 1.9));
-			this.nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 24, 0.1, 0.1, 0.1, 0.12);
+			Vec3 p = this.sitio.add(2 * Math.sin(n * 1.9), 2 * this.medio + 0.6, 2 * Math.cos(n * 1.9));
+			this.nivel.sendParticles(ParticleTypes.FIREWORK, p.x, p.y, p.z, 14, 0.1, 0.1, 0.1, 0.1);
 		}
 		return n > dura + SALE;
 	}

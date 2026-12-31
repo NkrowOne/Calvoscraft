@@ -205,9 +205,12 @@ L.pon(20, P + 5, 404, "light[level=14]")
 for u in range(28, 39):
     L.pon(u, P + 1, 405, TABLA if u % 3 else VIGA("y"))
     L.pon(u, P + 2, 405, "polished_blackstone_slab[type=bottom]")
-    for y in range(P + 1, P + 7):
-        b = TABLA if y == P + 1 or u % 5 == 3 else ORO if y == P + 6 else ("bookshelf" if (u + y) % 3 else "honeycomb_block") if y in (P + 2, P + 4) else "dark_oak_slab[type=top]"
-        L.pon(u, y, 409, b)
+    for y in range(P + 1, P + 8):  # la botellería: baldas con velas de colores, que de lejos son botellas, sobre un fondo de madera
+        L.pon(u, y, 410, TABLA if y != P + 7 else VIGA("x"))
+        if y < P + 7:
+            q_ = (u * 7 + y * 3) % 11
+            botella = ("green_candle", "brown_candle", "red_candle", "yellow_candle", "cyan_candle", "white_candle")[q_ % 6] + f"[candles={2 + q_ % 3},lit=false,waterlogged=false]"
+            L.pon(u, y, 409, TABLA if y == P + 1 else VIGA("y") if u % 5 == 3 else ORO if y == P + 6 else botella if y in (P + 2, P + 4) else "dark_oak_slab[type=top]")
     if u % 2 and u < 38:
         L.pon(u, P + 1, 404, "mangrove_slab[type=bottom]")
 for z in (405, 406):

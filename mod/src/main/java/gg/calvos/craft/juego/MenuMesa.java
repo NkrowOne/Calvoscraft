@@ -230,9 +230,9 @@ abstract class MenuMesa extends Botonera {
 		return pieza("pie_" + clase, sitio).append(LAMINA.centrar(alto == 6 ? "mesas_pie_chico" : "mesas_pie", alto, c[0] + c[1] / 2, texto, clase.equals("oro") ? TINTA : clase.equals("gris") ? 0xA99C98 : CLARO));
 	}
 
-	/** Dónde empieza y lo que mide cada botón de abajo. */
-	protected static final double[][] PIE = {{5, 53}, {61.5, 53}, {118, 53}, {61.5, 109.5}};
-	protected static final double PIE_Y = 198, PIE_ALTO = 14.6;
+	/** Dónde empieza y lo que mide cada botón de abajo: lo mismo que en los demás menús, con los colores del Casino. */
+	protected static final double[][] PIE = {{Pie.IZQUIERDA, Pie.CORTO}, {Pie.DERECHA, Pie.CORTO}, {Pie.ULTIMO, Pie.CORTO}, {Pie.DERECHA, Pie.LARGO}};
+	protected static final double PIE_Y = 198, PIE_ALTO = Pie.ALTO;
 
 	protected final void alPie(int sitio, ItemStack icono, Consumer<ServerPlayer> accion) {
 		this.zona(9, 1, 3 * Math.min(sitio, sitio == 3 ? 1 : 2), sitio == 3 ? 6 : 3, icono, accion, PIE[sitio][0], PIE_Y, PIE[sitio][1], PIE_ALTO);

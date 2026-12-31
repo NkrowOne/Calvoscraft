@@ -36,7 +36,7 @@ final class MesaRuleta {
 	/** En tics: para apostar desde que lo hace el primero, lo que se espera si ya no queda nadie eligiendo, y lo que se ve el resultado. */
 	private static final int ESPERA = 20 * 20, LISTOS = 15, ENSENA = 5 * 20;
 	private static final double LEJOS = 8;
-	private static final int RECIENTES = 9;
+	private static final int RECIENTES = 8;
 
 	enum Fase { LIBRE, APUESTAS, GIRA, RESULTADO }
 
@@ -131,7 +131,7 @@ final class MesaRuleta {
 	}
 
 	static String nombre(int casilla) {
-		return casilla < DOCENA ? "Número " + casilla : casilla < PAR ? casilla - DOCENA + 1 + ".ª docena" : List.of("Par", "Rojo", "Negro", "Impar").get(casilla - PAR);
+		return casilla < DOCENA ? "Número " + casilla : casilla < PAR ? "Del " + (12 * (casilla - DOCENA) + 1) + " al " + 12 * (casilla - DOCENA + 1) : List.of("Par", "Rojo", "Negro", "Impar").get(casilla - PAR);
 	}
 
 	/** El color con el que se escribe un número. */

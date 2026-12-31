@@ -257,7 +257,7 @@ def ruleta():
         l.texto(str(n), x + 8.6, y + 11.4, 8.8, BLANCO, "ms")
     casilla(l, 7.4, 107.6, 17.2, 16.6, VERDE)
     l.texto("0", 16, 119, 8.8, BLANCO, "ms")
-    for k, (t, c) in enumerate((("Par", PANO2), ("Rojo", ROJO), ("Negro", NEGRO), ("Impar", PANO2))):
+    for k, (t, c) in enumerate(SENCILLAS):
         casilla(l, 25.4 + 36 * k, 107.6, 35.2, 16.6, c)
         l.texto(t, 25.4 + 36 * k + 17.6, 118.6, 7.6, BLANCO, "ms")
     for k in range(3):
@@ -268,10 +268,14 @@ def ruleta():
     return l.lista()
 
 
-def tapada(c):
-    """La misma casilla sin su número, para escribirlo pequeño junto a la ficha."""
-    l = Lienzo(0, 0, 18, 17)
-    casilla(l, 0.4, 0, 17.2, 16.6, c)
+#: Rojo, negro, par e impar en el orden del tapete.
+SENCILLAS = (("Par", PANO2), ("Rojo", ROJO), ("Negro", NEGRO), ("Impar", PANO2))
+
+
+def tapada(c, ancho=17.2):
+    """La misma casilla sin su nombre, para escribirlo apartado de la ficha."""
+    l = Lienzo(0, 0, math.ceil(ancho + 0.4), 17)
+    casilla(l, 0.4, 0, ancho, 16.6, c)
     return l.lista()
 
 
@@ -337,7 +341,7 @@ TEXTOS = [
     ("mesas_crupier", 7, 45.6), ("mesas_tu", 7, 90.6), ("mesas_total_a", 9, 59.8), ("mesas_total_b", 9, 104.8), ("mesas_banda", 8.4, 135),
     *((f"mesas_lista{n}", 7, 149.6 + 12.6 * n) for n in range(4)), ("mesas_pie", 7.4, 207.9), ("mesas_pie_chico", 6, 207.4),
     *((f"mesas_ficha{f}", 5.4, y + 13) for f, y in enumerate((35.6, 53.6, 71.6, 89.6, 107.6, 140))), *((f"mesas_numero{f}", 6.4, 41.9 + 18 * f) for f in range(5)),
-    ("mesas_salidos", 7.4, 188), *((f"mesas_paga{f}", 11, 48.6 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
+    ("mesas_salidos", 7.4, 188), ("mesas_docena", 6.6, 150.6), ("mesas_sencilla", 6.8, 118.2), *((f"mesas_paga{f}", 11, 48.6 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
     ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 7.4, 151), ("mesas_detalle1", 7, 161), ("mesas_detalle2", 7, 174), ("mesas_detalle3", 11, 187),
 ]
 
@@ -356,6 +360,7 @@ def main():
         "renglon": [pieza(renglon(n), 5, 140, f"renglon{n}") for n in range(4)],
         "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6), 157, "elegida")], "reloj_ruleta": pieza(reloj(151, 176, False), 151, 176, "reloj_b"),
         "tapada": [[sola(tapada(c), y, f"tapada{f}{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))] for f, y in enumerate((36, 54, 72, 90, 108))],
+        "tapada_docena": [sola(tapada(PANO2, 53.2), 140, "tapada_docena")], "tapada_sencilla": [sola(tapada(c, 35.2), 108, f"tapada_sencilla{k}") for k, (_, c) in enumerate(SENCILLAS)],
         "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate((42, 60, 78, 96, 114, 146))],
         "salido": [sola(salido(c), 178, f"salido{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))],
         "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(), 34 + 36 * f, f"marco{f}") for f in range(2)], "retrato": [sola(grande(i), 141, f"retrato{i}") for i in range(6)],

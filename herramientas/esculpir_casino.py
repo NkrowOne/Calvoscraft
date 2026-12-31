@@ -91,12 +91,12 @@ def placa(ruta, t, w, h, alto, filo, fotos=None):
 
 
 #: Medidas de la pantalla, en puntos: el marco, la cabecera y las filas. Las usa también PantallaCasino.java.
-ANCHO, ALTO, FILAS, ARRIBA, FILA = 28, 48, 5, 36.2, 6.6
+ANCHO, ALTO, FILAS, ARRIBA, FILA = 30, 48, 5, 36.2, 6.6
 
 
 def pantalla(cual, titulo, fotos=None):
     """Marco de nogal y oro con bombillas y una cabecera granate. Los nombres y los premios los escribe el juego."""
-    e = Escultura(((-15, 0, -5), (15, 49, 3)), 0.5)
+    e = Escultura(((-16, 0, -5), (16, 49, 3)), 0.5)
     b = lambda x0, y0, z0, x1, y1, z1, k=0.4: e.bloque(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), k)
     m = ANCHO / 2
     e.pon(b(-m, 0, -1.6, m, ALTO, 2.6, 0.8), "nogal")
@@ -118,7 +118,7 @@ def pantalla(cual, titulo, fotos=None):
     vista(e)
     l, ims = con_bombillas(e, paleta, EJE)
     # El fondo: casi negro, con una raya fina entre fila y fila.
-    w, h = 96, 144
+    w, h = 106, 144
     f = Image.new("RGB", (w, h), NOCHE)
     d = ImageDraw.Draw(f)
     for i in range(FILAS):

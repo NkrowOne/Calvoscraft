@@ -216,6 +216,13 @@ final class MenuRuleta extends MenuMesa {
 					int borde = x - 8;
 					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tapada").get(fila).getAsJsonArray().get(color(c)).getAsString(), borde, 18, 0xFFFFFF)).append(LAMINA.centrar("mesas_numero" + fila, 6.4, borde + 5.5, String.valueOf(c), CLARO));
 				}
+				if (c >= MesaRuleta.DOCENA) {
+					// Y en las anchas, el nombre se aparta.
+					boolean docena = c < MesaRuleta.PAR;
+					double borde = docena ? 7.4 + 54 * (c - MesaRuleta.DOCENA) : 25.4 + 36 * (c - MesaRuleta.PAR);
+					t.append(en(docena ? "tapada_docena" : "tapada_sencilla", docena ? 0 : c - MesaRuleta.PAR, (int) borde, docena ? 54 : 36));
+					t.append(LAMINA.centrar(docena ? "mesas_docena" : "mesas_sencilla", docena ? 6.6 : 6.8, borde + (docena ? 20.6 : 12.6), MesaRuleta.nombre(c), CLARO));
+				}
 				t.append(en("ficha", fila, x, 11)).append(LAMINA.centrar("mesas_ficha" + fila, 5.4, x + 5.5, String.valueOf(this.pone[c]), TINTA));
 			}
 		}
