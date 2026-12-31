@@ -1,6 +1,65 @@
 {
  "actualizaciones": [
   {
+   "id": "tiradas-tragaperras",
+   "resumen": "comercios renovados, avisos nuevos en los juegos y más fluidez",
+   "apartados": [
+    {
+     "icono": "oak_hanging_sign",
+     "titulo": "Los comercios",
+     "cambios": [
+      "Los comercios de la ciudad estrenan rótulos, fachadas e interiores, cada uno con el estilo de su oficio.",
+      "En la sala de fiestas ya se baila."
+     ]
+    },
+    {
+     "icono": "tnt",
+     "titulo": "Juegos del Calvo",
+     "cambios": [
+      "Las cuentas atrás y los resultados aparecen en un rótulo en la parte inferior, sin tapar la partida.",
+      {"texto": "Al apuntarte a un juego verás las caras de los participantes en la tarjeta. Pulsa &eF6&f para ver la lista completa.", "solo": "java"},
+      "Escribe &e/juegos&f para unirte a la partida que esté abierta o ver la que ya ha empezado."
+     ]
+    },
+    {
+     "icono": "compass",
+     "titulo": "Avisos",
+     "cambios": [
+      "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
+      {"texto": "Si coinciden varias peticiones, cada una muestra su tecla: &eF6&f, &eF9&f o &eF10&f. Puedes cambiarlas en Opciones > Controles.", "solo": "java"},
+      {"texto": "Los logros de Minecraft aparecen en una tarjeta más pequeña, con las monedas que ganas.", "solo": "java"}
+     ]
+    },
+    {
+     "icono": "gold_ingot",
+     "titulo": "Sala de la Suerte",
+     "cambios": [
+      "Las tragaperras muestran las monedas que entran y las que ganas, y cada premio con su dibujo.",
+      "La Calvomática puede darte dos tiradas gratis para las tragaperras.",
+      "La rueda de la suerte tiene un reparto de casillas nuevo."
+     ]
+    },
+    {
+     "icono": "shield",
+     "titulo": "Piratear una base",
+     "cambios": [
+      "El aparato pirata te pone a prueba con uno de tres juegos al azar: secuencia, pulso o reflejos.",
+      "Tienes menos tiempo, así que lee las instrucciones antes de pulsar Empezar.",
+      "El aparato pirata cuesta ahora 350 monedas."
+     ]
+    },
+    {
+     "icono": "spyglass",
+     "titulo": "Gráficos",
+     "solo": "java",
+     "cambios": [
+      "La ciudad va más fluida, sobre todo en ordenadores modestos y sin sombreadores.",
+      "También mejora con sombreadores en la plaza, en la Sala de la Suerte y en los escenarios de los juegos."
+     ]
+    }
+   ]
+  },
+  {
    "id": "baul-por-pasos",
    "resumen": "tiendas nuevas, armas especiales, instrumentos, mochilas y mapa",
    "apartados": [

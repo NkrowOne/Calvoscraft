@@ -47,9 +47,16 @@
     "FontAccessor",
     "SugerenciasMixin",
     "ErroresDelChatMixin",
+    "ToastManagerAccessor",
+    "BossHealthOverlayMixin",
+    "ToastManagerMixin",
+    "AdvancementToastAccessor",
     "BufferBuilderAccessor",
     "EntityRenderDispatcherMixin",
-    "ItemFeatureRendererMixin"
+    "GameRendererMixin",
+    "ItemFeatureRendererMixin",
+    "LucesDinamicasMixin",
+    "RenderTypeFeatureRendererMixin"
   ],
   "server": [
     "DedicatedServerMixin",
@@ -105,6 +112,7 @@
     "MazmorraRepartoMixin",
     "MazmorraTesoroMixin",
     "MartilloMixin",
+    "ChunkMapAccessor",
     "MinecraftServerMixin",
     "MobMixin",
     "MuebleDePieMixin",

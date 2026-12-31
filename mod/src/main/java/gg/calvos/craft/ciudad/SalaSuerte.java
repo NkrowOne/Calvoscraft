@@ -6,11 +6,13 @@ import com.mojang.math.Transformation;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -80,6 +82,12 @@ public final class SalaSuerte {
 		}
 		rueda = new Rueda(nivel, Sitio.de(sala.getAsJsonObject("rueda")));
 		bote = new Bote(nivel, Sitio.de(sala.getAsJsonObject("bote")));
+	}
+
+	/** Avanza un tic las figuras de las máquinas y las monedas que estén en el aire. */
+	public static void tick() {
+		MAQUINAS.forEach(Maquina::figura);
+		Lluvia.tick();
 	}
 
 	public static List<Maquina> maquinas() {
@@ -221,7 +229,7 @@ public final class SalaSuerte {
 		}
 
 		/** Avanza un tic el gesto que esté haciendo. */
-		public void figura() {
+		private void figura() {
 			if (this.gesto > 0) {
 				int n = this.tic++;
 				if (n % PASO == 0) {
@@ -277,13 +285,37 @@ public final class SalaSuerte {
 			return Adorno.forma(d.x, 1 + d.y, d.z, giro.rotateY((float) y * r).rotateX((float) x * r).rotateZ((float) z * r), f[2] * (float) escala);
 		}
 
+		/** Las monedas que mete quien juega. */
+		public void pagar(ServerLevel nivel, UUID quien, int cuantas) {
+			Lluvia.pagar(nivel, this, quien, cuantas);
+		}
+
+		/** Lo que cae al ganar. @param objeto si el premio no son monedas */
+		public void soltar(ServerLevel nivel, UUID quien, int cuantas, ItemStack objeto) {
+			Lluvia.ganar(nivel, this, quien, cuantas, objeto);
+		}
+
+		Quaternionf frente() {
+			return this.sitio.frente();
+		}
+
 		/** Un punto delante de la máquina, para sonidos y chispas. */
 		public Vec3 frente(double alto, double delante) {
 			return this.sitio.en(0, alto, delante);
 		}
 
+		/** A la derecha, junto a la palanca: se ve desde muy cerca y no tapa los carretes. */
+		public Vec3 junto(double alto) {
+			return this.sitio.en(1.5, alto, 0.6);
+		}
+
 		public float giro() {
 			return this.sitio.giro;
+		}
+
+		/** Si esa altura es la de la tabla de los premios, bajo la repisa. */
+		public boolean tabla(int y) {
+			return y < this.sitio.y + 1;
 		}
 
 		/** Si ese bloque es suyo. */

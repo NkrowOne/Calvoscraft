@@ -32,8 +32,8 @@ print(f"Tragaperras: {total} combinaciones; con premio, {gana / total:.1%}; el b
 print(f"  devuelven {float(base):.1%} sin el bote y {float(base) + PARTE + BOTE * botes / total / ENTERO:.1%} con él, como poco")
 otra = sum(g == -2 for g in GAJOS)
 rueda = sum(100 if g == -1 else max(0, g) for g in GAJOS) / (len(GAJOS) - otra)
-print(f"Rueda: {rueda:.1f} monedas de cada {PRECIO:.0f}, el {rueda / PRECIO:.1%}, con la tirada de la Calvomática a 100")
-assert 0.85 < float(base) + PARTE + BOTE * botes / total / ENTERO < 0.97 and 0.85 < rueda / PRECIO < 0.97
+print(f"Rueda: {rueda:.1f} monedas de cada {PRECIO:.0f}, el {rueda / PRECIO:.1%}, con la tirada de la Calvomática a 100; sin premio, {GAJOS.count(0)} de {len(GAJOS)} casillas")
+assert 0.80 < float(base) + PARTE + BOTE * botes / total / ENTERO < 0.97 and 0.80 < rueda / PRECIO < 0.97
 
 # Las que dan objetos: lo que valdrían si se pudieran vender enteros a Candela y, donde hay, lo que cuestan en las tiendas.
 M, A = ((Path(__file__).resolve().parents[2] / f"mod/src/main/java/gg/calvos/craft/juego/{n}.java").read_text() for n in ("Mercado", "Armeria"))

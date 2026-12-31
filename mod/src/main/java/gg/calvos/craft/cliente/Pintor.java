@@ -95,6 +95,18 @@ final class Pintor {
 		((GuiGraphicsExtractorAccessor) this.g).calvoscraft$estado().addGuiElement(f);
 	}
 
+	/** Lo siguiente se dibuja alrededor de ese punto, que pasa a ser el (0, 0), a otro tamaño y girado (en radianes), hasta {@link #soltar}. */
+	void girar(float x, float y, float cuanto, float giro) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		this.g.pose().rotate(giro);
+		this.g.pose().scale(cuanto);
+	}
+
+	void soltar() {
+		this.g.pose().popMatrix();
+	}
+
 	void cara(Identifier piel, boolean gorro, float x, float y, int lado, float radio, int fondo) {
 		x = this.encajar(x);
 		y = this.encajar(y);
@@ -187,6 +199,21 @@ final class Pintor {
 		this.g.text(this.letra, c, 0, 0, this.color(color), false);
 		this.g.pose().popMatrix();
 		return this.letra.width(c);
+	}
+
+	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */
+	int mide(Component c) {
+		return Math.round(this.letra.width(c) / this.porUnidad);
+	}
+
+	/** Con la línea base en ese punto. @return lo que ocupa */
+	int texto(Component c, float x, float base) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(base));
+		this.g.pose().scale(1 / this.porUnidad);
+		this.g.text(this.letra, c, 0, -7, this.color(0xFFFFFFFF), false);
+		this.g.pose().popMatrix();
+		return this.mide(c);
 	}
 
 	/** Recorta con puntos suspensivos lo que no quepa. */

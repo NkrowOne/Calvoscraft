@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -121,8 +122,13 @@ public final class Vida {
 		velo(nivel, 1, "minecraft:lime_stained_glass", "&a&lMUNDO SALVAJE");
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("neones")) {
 			JsonObject o = e.getAsJsonObject();
-			texto(nivel, n(o, "x"), n(o, "y"), n(o, "z"), "&l" + o.get("t").getAsString(), (float) n(o, "e"), 0, (float) n(o, "giro"));
+			boolean dibujado = o.has("m");
+			texto(nivel, n(o, "x"), n(o, "y"), n(o, "z"), "&l" + o.get("t").getAsString(), (float) n(o, "e"), dibujado ? NEGRO : 0, (float) n(o, "giro"), dibujado ? Adorno::sencillo : null);
+			if (dibujado) {
+				Comercios.rotulo(nivel, o);
+			}
 		}
+		Comercios.preparar(nivel);
 		JsonObject maquina = Boceto.DATOS.getAsJsonObject("calvomatica");
 		double mx = n(maquina, "x"), my = n(maquina, "y"), mz = n(maquina, "z");
 		texto(nivel, mx - 4, my + 17.2, mz, "&6&l LA CALVOMÁTICA ", 3F, NEGRO, null);
@@ -171,8 +177,13 @@ public final class Vida {
 	 * @param giro hacia dónde mira el rótulo, o null para que siga al jugador
 	 */
 	private static void texto(ServerLevel nivel, double x, double y, double z, String texto, float tamano, int fondo, Float giro) {
+		texto(nivel, x, y, z, texto, tamano, fondo, giro, null);
+	}
+
+	/** @param ve quién lo lee, o null si es para todos */
+	private static void texto(ServerLevel nivel, double x, double y, double z, String texto, float tamano, int fondo, Float giro, Predicate<ServerPlayer> ve) {
 		Component c = Texto.de(texto);
-		int cual = FigurasBedrock.rotulo(texto, tamano);
+		int cual = ve != null ? 0 : FigurasBedrock.rotulo(texto, tamano);
 		if (cual > 0) {
 			poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "rotulo").con("cual", cual).con("giro", giro == null ? 0 : giro));
 		}
@@ -180,7 +191,7 @@ public final class Vida {
 			Display.TextDisplay t = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, nivel) {
 				@Override
 				public boolean broadcastToPlayer(ServerPlayer j) {
-					return !(cual > 0 && Adorno.esBedrock(j)) && super.broadcastToPlayer(j);
+					return (ve == null || ve.test(j)) && !(cual > 0 && Adorno.esBedrock(j)) && super.broadcastToPlayer(j);
 				}
 			};
 			t.setText(c);
@@ -342,6 +353,7 @@ public final class Vida {
 		}
 		Vecinos.tick(nivel, t);
 		Ivy.tick(nivel, t);
+		Comercios.tick(nivel, t);
 		TextosBedrock.tick(nivel, t);
 		if (t % 6 == 0) {
 			for (JsonElement e : Boceto.DATOS.getAsJsonArray("particulas")) {

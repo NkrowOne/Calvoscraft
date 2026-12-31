@@ -81,140 +81,143 @@
  "Tirada gratis": {
   "letra": ""
  },
- "Aura musical": {
+ "Tragaperras: 2 tiradas gratis": {
   "letra": ""
  },
- "Aura de cerezo": {
+ "Aura musical": {
   "letra": ""
  },
- "Aura de amor calvo": {
+ "Aura de cerezo": {
   "letra": ""
  },
- "Aura en llamas": {
+ "Aura de amor calvo": {
   "letra": ""
  },
- "Brillo de calva recién encerada": {
+ "Aura en llamas": {
   "letra": ""
  },
+ "Brillo de calva recién encerada": {
+  "letra": ""
+ },
  "Traca de fin de fiesta": {
-  "letra": "",
+  "letra": "",
   "icono": "item/firework_rocket"
  },
  "Barquillos": {
-  "letra": "",
+  "letra": "",
   "icono": "item/cookie"
  },
  "Tarta de cumpleaños": {
-  "letra": "",
+  "letra": "",
   "icono": "item/cake"
  },
  "Guirnalda de faroles": {
-  "letra": "",
+  "letra": "",
   "icono": "item/lantern"
  },
  "Bolsa de feria: 90 monedas": {
-  "letra": ""
- },
- "Trompeta": {
   "letra": ""
  },
- "Castañuelas": {
+ "Trompeta": {
   "letra": ""
  },
- "Cencerro": {
+ "Castañuelas": {
   "letra": ""
  },
- "Silbato": {
+ "Cencerro": {
   "letra": ""
  },
- "Matasuegras": {
+ "Silbato": {
   "letra": ""
  },
- "Pompero": {
+ "Matasuegras": {
   "letra": ""
  },
- "Tambor": {
+ "Pompero": {
   "letra": ""
  },
- "Guitarra española": {
+ "Tambor": {
   "letra": ""
  },
- "Gaita": {
+ "Guitarra española": {
   "letra": ""
  },
- "Cañón de confeti": {
+ "Gaita": {
   "letra": ""
  },
- "Pistola de agua": {
+ "Cañón de confeti": {
   "letra": ""
  },
- "Farolillo de verbena": {
+ "Pistola de agua": {
   "letra": ""
  },
- "Alas de plumas": {
+ "Farolillo de verbena": {
   "letra": ""
  },
- "Búho mensajero": {
+ "Alas de plumas": {
   "letra": ""
  },
+ "Búho mensajero": {
+  "letra": ""
+ },
  "Carcaj de reserva": {
-  "letra": "",
+  "letra": "",
   "icono": "item/arrow"
  },
  "Flechas de luz": {
-  "letra": "",
+  "letra": "",
   "icono": "item/spectral_arrow"
  },
  "Frascos de experiencia": {
-  "letra": "",
+  "letra": "",
   "icono": "item/experience_bottle"
  },
  "Manzanas del campeón": {
-  "letra": "",
+  "letra": "",
   "icono": "item/golden_apple"
  },
  "Soldada: 150 monedas": {
-  "letra": ""
- },
- "Reparación gratis": {
   "letra": ""
  },
+ "Reparación gratis": {
+  "letra": ""
+ },
  "Cargas de viento": {
-  "letra": "",
+  "letra": "",
   "icono": "item/wind_charge"
  },
  "Tótem de repuesto": {
-  "letra": "",
+  "letra": "",
   "icono": "item/totem_of_undying"
  },
  "Medianoche": {
-  "letra": ""
- },
- "Brasa": {
   "letra": ""
  },
- "La Verbena": {
+ "Brasa": {
   "letra": ""
  },
- "El Espetón": {
+ "La Verbena": {
   "letra": ""
  },
- "Enredadera": {
+ "El Espetón": {
   "letra": ""
  },
- "Campanazo": {
+ "Enredadera": {
   "letra": ""
  },
- "Siega": {
+ "Campanazo": {
   "letra": ""
  },
- "Ballesta de Feria": {
+ "Siega": {
   "letra": ""
  },
- "Sartén de la Abuela": {
+ "Ballesta de Feria": {
   "letra": ""
  },
- "Pata de Jamón": {
+ "Sartén de la Abuela": {
   "letra": ""
+ },
+ "Pata de Jamón": {
+  "letra": ""
  }
 }

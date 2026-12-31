@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.AvisoPayload;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -70,6 +71,10 @@ public final class Logros {
 		j.getAdvancements().save();
 		Parcelas.anotar("Progresos", monedas);
 		Parcelas.cambiar(j.getUUID(), c -> c.monedas += monedas);
+		// Con el modpack, lo que paga va en la tarjeta del propio logro.
+		if (ficha.showToast() && Peticiones.avisar(j, new AvisoPayload(AvisoPayload.LOGRO + logro.id(), "", "", "", "+" + monedas + " monedas", "", 1))) {
+			return;
+		}
 		// Varios progresos seguidos se pisarían en la misma línea: se suman.
 		int ahora = CalvosCraft.servidor().getTickCount();
 		Racha r = RACHAS.get(j.getUUID());

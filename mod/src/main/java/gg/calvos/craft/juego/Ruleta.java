@@ -15,6 +15,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.random.RandomGenerator;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
@@ -26,7 +27,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PositionPath;
@@ -95,7 +95,7 @@ final class Ruleta {
 	private int inicio;
 	private int dura = GIRO;
 
-	Ruleta(ServerLevel nivel, Vec3 eje, Vec3 mirador, Premios.Premio premio, RandomSource azar) {
+	Ruleta(ServerLevel nivel, Vec3 eje, Vec3 mirador, Premios.Premio premio, RandomGenerator azar) {
 		this.nivel = nivel;
 		this.eje = eje;
 		// Al aparecer, el rumbo viaja en 256 partes de vuelta: se redondea igual para que marco y tarjeta casen.

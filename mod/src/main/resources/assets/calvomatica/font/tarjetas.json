@@ -627,6 +627,15 @@
    "chars": [
     "\ue144"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvomatica:font/tarjeta_67.png",
+   "height": 20,
+   "ascent": 11,
+   "chars": [
+    "\ue145"
+   ]
   }
  ]
 }

@@ -32,7 +32,8 @@ def puesto(clave, rotulo, x0, z0, giro, e, mostrador, toldo, fondo, generos, est
     lado = 1 if giro == 1 else -1
     punto = lambda i, k: {"x": x0 - lado * k + 0.5, "y": P + 1, "z": z0 + lado * i + 0.5}
     meta[clave] = {**punto(2, 1), "giro": mira, "llegada": {**punto(2, -2), "giro": -mira}}
-    rotulos_puestos.append({"t": rotulo, "x": x0 + 0.5 + lado * 0.56, "y": P + 4.13 + (3 - e) * 0.13, "z": z0 + lado * 2 + 0.5, "giro": mira, "e": e})
+    rotulos_puestos.append({"t": rotulo, "x": x0 + 0.5 + lado * 0.56, "y": P + 4.13 + (3 - e) * 0.13, "z": z0 + lado * 2 + 0.5, "giro": mira, "e": e,
+                            "m": {"n": f"rotulo/{clave}", "x": x0 + 0.5 + lado * 0.6, "y": P + 4.55, "z": z0 + lado * 2 + 0.5, "ancho": 5}})
     # Ni árboles ni macizos encima, detrás o en el sitio de los clientes.
     (xa, _, za), (xb, _, zb) = M.abs(-2, 0, -4), M.abs(6, 0, 4)
     reservar(min(xa, xb), min(za, zb), max(xa, xb), max(za, zb))

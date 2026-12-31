@@ -178,7 +178,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juego" if modelo.startswith("juego/") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -250,7 +250,7 @@ def brillo(de_dia=1.0, de_noche=0.86):
 
 # --- Letras ----------------------------------------------------------------------------------------------------
 
-COLORES = {"0": (0, 0, 0), "6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "d": (255, 85, 255), "e": (255, 255, 85), "f": (255, 255, 255)}
+COLORES = {"0": (0, 0, 0), "6": (255, 170, 0), "a": (85, 255, 85), "b": (85, 255, 255), "c": (255, 85, 85), "d": (255, 85, 255), "e": (255, 255, 85), "f": (255, 255, 255)}
 FINURA = 5  # píxeles del dibujo por cada píxel de la letra de Minecraft
 
 TILDES = 3
@@ -301,19 +301,24 @@ def etiqueta(texto, color):
 
 
 def globo(texto):
-    """Lo mismo, con los colores de Texto y las líneas ya partidas. Mide lo que en Java: 10 píxeles por línea y 3 de margen."""
+    """Lo mismo, con los colores de Texto y las líneas ya partidas. Mide lo que en Java: 10 píxeles por línea y 3 de margen. «¤» es la moneda dibujada."""
     lineas = [[(c or "f", q) for c, q in re.findall(r"(?:&([0-9a-f]))?(?:&l)?([^&]+)", s)] for s in texto.split("\n")]
     n = 6
     f = fuente(10 * n, 600)
-    anchos = [sum(f.getlength(q) for _, q in s) for s in lineas]
+    moneda = Image.open(RES / "textures/gui/monedas/moneda.png").convert("RGBA")
+    moneda = moneda.resize((round(13 * n * moneda.width / moneda.height), 13 * n), Image.Resampling.LANCZOS)
+    mide = lambda q: f.getlength(q.replace("¤", "")) + q.count("¤") * moneda.width
+    anchos = [sum(mide(q) + n * ("¤" in q) for _, q in s) for s in lineas]
     im = Image.new("RGBA", (round(max(anchos)) + 12 * n, (len(lineas) * 10 + 6) * n))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 5 * n, fill=(30, 26, 44, 255))
     for i, (s, ancho) in enumerate(zip(lineas, anchos)):
         x = (im.width - ancho) / 2
         for c, q in s:
-            d.text((x, (i * 10 + 11.4) * n), q, fill=(*COLORES[c], 255), font=f, anchor="ls")
-            x += f.getlength(q)
+            d.text((x, (i * 10 + 11.4) * n), q.replace("¤", ""), fill=(*COLORES[c], 255), font=f, anchor="ls")
+            x += mide(q)
+            if "¤" in q:
+                im.alpha_composite(moneda, (round(x) - moneda.width + n, round((i * 10 + 8) * n - moneda.height / 2)))
     return im, im.width / n, im.height / n
 
 
@@ -321,7 +326,20 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()]
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte()
+
+
+def monedas_suerte():
+    """Lo que se paga y lo que se gana en la Sala de la Suerte, menos el bote, que cambia: ver «cuenta» y «resultado» en Suerte.java."""
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Suerte.java").read_text()
+    lista = lambda n: [int(q) for q in re.search(rf"\b{n} = \{{(.+?)\}};", java)[1].split(",")]
+    tres, dos, apuestas = lista("TRES"), lista("DOS"), sorted({int(q) for q in re.findall(r'new Tema\("\w+", (\d+)', java)})
+    assert apuestas == [10, 25, 50]
+    grandes = {(v * a, 1.1) for v in tres[1:4] for a in apuestas}
+    normales = {(v * a, 0.8) for v in {*tres[1:], *dos} - {0} for a in apuestas}
+    rueda = {(v, 2) for v in lista("GAJOS") if v > 0}
+    pagos = [(f"&c&l-{a}¤", 0.8, True) for a in apuestas] + [(f"&c&l-{re.search(r'PRECIO_RUEDA = (.+?);', java)[1]}¤", 1.6, True)]
+    return pagos + [(f"&e&l+{v}¤", e, True) for v, e in sorted(grandes | normales | rueda, key=lambda q: q[::-1])]
 
 
 def senales():
@@ -504,7 +522,7 @@ def zona():
 
 def rotulos():
     """Cada uno mide lo mismo que en Java. El servidor los busca por su texto y su tamaño; si falta alguno, se ve como texto flotante."""
-    textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in json.loads((DATOS / "ciudad.json").read_text())["neones"]]
+    textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in datos_ciudad()["neones"] if "m" not in q]
     textos += [("TU PARCELA", 5, COLORES["b"], None, False), ("MUNDO SALVAJE", 5, COLORES["a"], None, False), (" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
     puestos = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if "puesto" in v}
     claves, formas, dibujos, hechos, gira = {}, [], [], {}, []
@@ -545,7 +563,14 @@ def rotulos():
         uno(f"globo|{re.sub('&.', '', t)}|{e:g}", im, ancho * 0.4 * e, alto * 0.4 * e, vueltas)
     guardar(BEDROCK / "models/entity/rotulo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     cual = P("cual")
-    vueltas = " || ".join(f"{cual} == {q}" for q in gira)
+    # Por tramos seguidos: son muchos.
+    tramos = []
+    for q in gira:
+        if tramos and tramos[-1][1] == q - 1:
+            tramos[-1][1] = q
+        else:
+            tramos.append([q, q])
+    vueltas = " || ".join(f"({cual} >= {a} && {cual} <= {b})" for a, b in tramos)
     entidad("rotulo", [f for f, _ in lista], ["nada", *dibujos], {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},
@@ -819,6 +844,10 @@ def ruleta():
     gorros = json.loads((DATOS / "iconos_gorros.json").read_text())
     claves = {nombre: clave for _, nombre, clave in generar_tarjetas.premios()}
     for n, nombre in enumerate(dibujos):
+        if nombre.startswith("Tragaperras"):
+            guardar(carpeta / "vale_tragaperras.png", Image.open(RES / "textures/item/premio_tragaperras.png").convert("RGBA"))
+            texturas[f"p{n}"] = "textures/entity/ruleta/vale_tragaperras"
+            continue
         if nombre == "Tirada gratis":
             # No es un objeto de Bedrock: lleva el mismo vale que el regalo de Ivy.
             guardar(carpeta / "vale.png", Image.open(RES / "textures/item/premio_tirada.png").convert("RGBA"))
@@ -985,6 +1014,11 @@ def obras():
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     # Lo que está quieto en la Sala de la Suerte (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
+    # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
+    ciudad = datos_ciudad()
+    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"]}
+    modelos += list(comercios.items())
+    vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1000,7 +1034,9 @@ def obras():
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/")) and m != "glorieta/suelo":
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
-        todos = [c for h in huesos for c in h["cubes"]]
+            if vivas.get(m):  # lo mueve una_talla() por ese hueso
+                huesos = [{"name": "todo", "pivot": [0, 0, 0]}, {"name": vivas[m], "parent": "todo", "pivot": [0, 0, 0], **({"rotation": [-90, 0, 0]} if vivas[m] == "echada" else {}), "cubes": piezas}]
+        todos = [c for h in huesos for c in h.get("cubes", ())]
         pesos += sum(len(c["uv"]) for c in todos)
         lejos = max(max(abs(c["origin"][i]), abs(c["origin"][i] + c["size"][i])) for c in todos for i in (0, 2))
         abajo, arriba = min(c["origin"][1] for c in todos), max(c["origin"][1] + c["size"][1] for c in todos)
@@ -1030,7 +1066,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith("suerte_"):
+        if n.startswith(("suerte_", "rotulo_")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
     cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
     for t in sorted(set(tallas)):
@@ -1048,13 +1084,17 @@ def obras():
     return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
 
 
+#: Lo que se mueve en los comercios, al ritmo de Comercios.java.
+VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]}}
+
+
 def una_talla(nombre, lista, cual):
     vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
     entidad(nombre, list(dict.fromkeys(f for _, f, _ in lista)), {d: f"textures/entity/obra/{d}" for *_, d in lista}, {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
         materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
-        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}}}},
+        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}, **VIVAS}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
 
 
@@ -1194,6 +1234,46 @@ def suerte():
     entidad("bote", [q["description"]["identifier"].split(".")[-1] for q in formas], dibujos, pintores, animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["postura"]})
 
 
+def lluvia():
+    """El dinero de las tragaperras: una figura con todas las monedas, que solo existe mientras se mueven. Las cuentas son las de Lluvia.java; allí van hasta quien ha jugado y aquí, hacia delante."""
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/Lluvia.java").read_text()
+    lista = lambda n: [float(v.strip(" F")) for v in re.search(rf"\b{n} = \{{(.+?)\}}", java)[1].split(",")]
+    n = lambda q: float(re.search(rf"\b{q} = ([\d.]+)F?[,;]", java)[1])
+    tope, atlas, giros = int(n("TOPE")), Atlas(), {}
+    huesos = [{"name": "todo", "pivot": [0, 0, 0]}]
+    mano, ranura, sale, llegan, abren, destino = (lista(q) for q in ("MANO", "RANURA", "SALE", "LLEGAN", "ABREN", "DESTINO"))
+    entre = lambda v: f"math.clamp({v}, 0, 1)"
+    suelto = lambda k, paso: (k * paso + 0.31) % 1
+    va = lambda a, b, u: f"({r(a)} + {r(b - a)} * {u})"
+    entra, tic = f"{P('entra')} == 1", "v.t"
+    for k in range(tope):
+        huesos.append({"name": f"m{k}", "parent": "todo", "pivot": [0, 0, 0], "cubes": sum(cubos("suerte/moneda", atlas, n("MONEDA")).values(), [])})
+        l = suelto(k, 0.618) - 0.5
+        s = f"(v.t - {r(k * n('CADA'))})"
+        a, b, h = entre(f"{s} / {n('CAE'):g}"), entre(f"({s} - {n('CAE'):g}) / {n('BOTA'):g}"), entre(f"{s} / {n('CAE') + n('BOTA'):g}")
+        c = entre(f"(v.t - v.recoge - {r(k * 0.6)}) / {n('RECOGE'):g}")
+        lejos = llegan[0] + llegan[1] * suelto(k, 0.7549)
+        cae = [f"math.lerp({va(l * abren[0], l * abren[1], h)}, {destino[0]:g}, {c} * {c})",
+               f"math.lerp({sale[0]:g} * (1 - {a}) + {4 * n('SALTO'):g} * {a} * (1 - {a}) + {4 * n('BOTE'):g} * {b} * (1 - {b}) + {n('SUELO'):g}, {destino[1]:g}, {c} * {c})",
+               f"math.lerp({va(sale[1], lejos, h)}, {destino[2]:g}, {c} * {c})"]
+        mide = f"{s} <= 0 ? 0 : math.min({entre(f'{s} / 2')}, {entre(f'(1 - {c}) * 3')})"
+        gira = (f"540 * {h} - 450", f"{r(suelto(k, 0.27) * 360)} + 200 * {c}")
+        if k < 3:  # solo entran tres como mucho
+            s = f"(v.t - {k * n('CADA_PAGO'):g})"
+            u = entre(f"{s} / {n('PAGO'):g}")
+            paga = [va(mano[i], ranura[i], u) + (f" + {4 * n('SUBE_PAGO'):g} * {u} * (1 - {u})" if i == 1 else "") for i in range(3)]
+            cae = [f"{entra} ? ({p}) : ({q})" for p, q in zip(paga, cae)]
+            mide = f"{entra} ? ({s} <= 0 ? 0 : math.min({entre(f'{s} / 5')}, {entre(f'(1 - {u}) * 5')})) : ({mide})"
+            gira = tuple(f"{entra} ? {v} * {u} : ({q})" for v, q in zip((360, 90), gira))
+        giros[f"m{k}"] = {"position": [f"-({cae[0]})", cae[1], f"-({cae[2]})"], "rotation": [*gira, 0], "scale": f"{k} < {P('cuantas')} ? ({mide}) : 0"}
+    guardar(BEDROCK / "models/entity/lluvia.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("lluvia.todo", atlas.ancho, atlas.alto, huesos, (8, 4, 1.5))]})
+    guardar(BEDROCK / "textures/entity/lluvia/todo.png", atlas.imagen())
+    luce(BEDROCK / "textures/entity/lluvia/todo.png", SALA)
+    entidad("lluvia", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 1)}},
+            animaciones={"cae": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **giros}}},
+            scripts={"pre_animation": ["v.t = q.life_time * 20;", f"v.recoge = {n('CADA'):g} * {P('cuantas')} + {n('CAE') + n('BOTA') + n('ESPERA'):g};"], "animate": ["cae"]})
+
+
 def retratos():
     """Las caras de los botones de los menús. Las de los vecinos ya las dibuja generar_menu_misiones.py."""
     hoja = Image.open(RES / "textures/font/misiones_bustos.png")
@@ -1245,6 +1325,7 @@ if __name__ == "__main__":
     zona()
     avioneta()
     suerte()
+    lluvia()
     guardar(DATOS / "bedrock.json", datos)
     for n in FIGURAS:
         print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")

@@ -2,62 +2,107 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.mixin.ToastManagerAccessor;
+import gg.calvos.craft.red.AvisoPayload;
+import gg.calvos.craft.red.ParticipantesPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.RespuestaPayload;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * La invitación a un juego y los avisos del concurso llegan a todos, así que salen pequeños y callan: la primera pulsación la amplía y la segunda acepta.
- * Lo que se puede aceptar o rechazar (juego/Peticiones), en la esquina superior derecha y sin quitar el ratón. Las teclas contestan a la primera; las demás esperan debajo, resumidas.
+ * Lo que se puede aceptar o rechazar (juego/Peticiones), en la esquina superior derecha y sin quitar el ratón. Aceptar y rechazar contestan a la primera; las demás esperan debajo, resumidas, y cada una enseña su propia tecla.
+ * Lo que solo informa (un lugar descubierto) es una tarjeta dorada y sin teclas, con la misma columna, ancho y apilado. Va debajo de las que se contestan, la última en llegar delante, y se retira sola.
+ * Los logros de Minecraft, en lugar de su aviso de serie, son una tarjeta siempre pequeña al final de la columna.
  */
-final class Tarjetas {
-	private static final KeyMapping ACEPTAR = new KeyMapping("key.calvoscraft.aceptar", InputConstants.KEY_F6, CalvosCraftCliente.TECLAS);
-	private static final KeyMapping RECHAZAR = new KeyMapping("key.calvoscraft.rechazar", InputConstants.KEY_F8, CalvosCraftCliente.TECLAS);
-	private static final int ANCHO = 276, MARGEN = 10, CABECERA = 27, BOTON = 28, RESUMIDA = 36, HUECO = 6;
+public final class Tarjetas {
+	static final KeyMapping ACEPTAR = new KeyMapping("key.calvoscraft.aceptar", InputConstants.KEY_F6, CalvosCraftCliente.TECLAS);
+	static final KeyMapping RECHAZAR = new KeyMapping("key.calvoscraft.rechazar", InputConstants.KEY_F8, CalvosCraftCliente.TECLAS);
+	/** Cuando se acumulan, cada cosa que se puede aceptar tiene su tecla: la primera, la de aceptar; las dos siguientes, estas. */
+	private static final KeyMapping SEGUNDA = new KeyMapping("key.calvoscraft.aceptar_2", InputConstants.KEY_F9, CalvosCraftCliente.TECLAS);
+	private static final KeyMapping TERCERA = new KeyMapping("key.calvoscraft.aceptar_3", InputConstants.KEY_F10, CalvosCraftCliente.TECLAS);
+	private static final KeyMapping[] TECLAS = {ACEPTAR, SEGUNDA, TERCERA};
+	static final int ANCHO = 276, MARGEN = 10, CABECERA = 27, BOTON = 28, RESUMIDA = 36, HUECO = 6;
 	/** Las que se ven debajo de la primera. */
 	private static final int DEBAJO = 2;
 	/** La pequeña, y lo que tarda en ampliarse. */
-	private static final int CHICA = 38, CHICA_ANCHO = 240, CRECE = 170;
+	private static final int CHICA = 38, CRECE = 200;
 	/** Las que salen pequeñas. La del concurso solo informa: su primera frase se lee sin ampliarla y no lleva cuenta atrás. */
 	private static final String JUEGOS = "juegos", CONCURSO = "concurso";
 	/** La de quien ya se ha apuntado a un juego: se queda hasta que empieza. */
-	private static final String APUNTADO = "apuntado";
-	private static final int VERDE = 0xFF7CEBA0;
+	static final String APUNTADO = "apuntado";
 	private static final int ENTRA = 220, SALE = 260;
 	/** Lo que tarda en poder contestarse la que pasa a ser la primera: la tecla podía ser para la anterior. */
 	private static final int PAUSA = 400;
-	private static final int PANEL = 0xF5131D38, PANEL2 = 0xF50F172D, AZUL = 0xFF2B5C9E, AZUL2 = 0xFF1C3F75, CARTA = 0xFF1C2947, HUNDIDA = 0xFF17223D;
-	private static final int LINEA = 0xFF2B3C66, BLANCO = 0xFFFFFFFF, SUAVE = 0xFFB4C1DC, CLARO = 0xFFC9DBF5;
+	static final int PANEL = 0xF5131D38, PANEL2 = 0xF50F172D, AZUL = 0xFF2B5C9E, AZUL2 = 0xFF1C3F75, CARTA = 0xFF1C2947, HUNDIDA = 0xFF17223D;
+	static final int LINEA = 0xFF2B3C66, BLANCO = 0xFFFFFFFF, SUAVE = 0xFFB4C1DC, CLARO = 0xFFC9DBF5;
+	/** Las que solo informan: el fondo y sus letras, de más a menos oscuras. */
+	private static final int ORO = 0xF8F8D06A, ORO2 = 0xF8E5A630, BRILLO = 0x66FFF3C4, TINTA = 0xFF2B1B04, TINTA2 = 0xFF553A0A, TINTA3 = 0xFF7A5510;
+	/** Lo que está a la vista un logro, en tics, y lo que le queda al cerrar un inventario, en milisegundos. */
+	private static final int LOGRO = 5 * 20, AL_CERRAR = 2000;
+	/** Lo que mide de alto un aviso de Minecraft, en puntos de la interfaz. */
+	private static final int ALTO_AVISO = 32;
 
-	private static final class Tarjeta {
+	static final class Tarjeta {
 		PeticionPayload que;
 		long llega, acaba;
 		/** Cuándo ha pasado a ser la primera, y cuándo ha empezado a irse. */
 		long primera, seVa;
 		/** Lo contestado, mientras se va. */
 		Boolean acepta;
-		/** Cuándo se ha ampliado, si era de las pequeñas. */
-		long abre;
+		/** Cuándo se ha ampliado, si era de las pequeñas, y cuándo se ha vuelto a encoger. */
+		long abre, cierra;
 		float y = Float.NaN;
+		/** Si sustituye a otra: no entra desde el lado. */
+		boolean enSuSitio;
+		/** La tecla que la acepta, o null si le toca esperar. */
+		KeyMapping tecla;
+		/** Lo que se gana, si solo informa; si es una petición, null. */
+		String premio;
+		/** Si se ha dibujado entera, para que se retire con la misma forma. */
+		boolean entera;
+
+		/** El dibujo, si es un logro de Minecraft; si no, null. */
+		ItemStack logro;
+
+		boolean aviso() {
+			return this.premio != null;
+		}
+
+		/** La invitación a un juego o la de quien ya participa (TarjetaJuego). */
+		boolean juego() {
+			return this.que.id().equals(JUEGOS) || this.que.id().equals(APUNTADO);
+		}
+
+		/** Cuánto está ampliada, de 0 a 1. */
+		float ampliada(long ahora) {
+			return this.abre != 0 ? suave((ahora - this.abre) / (float) CRECE) : this.cierra != 0 ? 1 - suave((ahora - this.cierra) / (float) CRECE) : 0;
+		}
 
 		boolean discreta() {
-			return this.que.id().equals(JUEGOS) || this.que.id().equals(APUNTADO) || this.informa();
+			return this.juego() || this.informa();
 		}
 
 		boolean informa() {
@@ -70,6 +115,11 @@ final class Tarjetas {
 	}
 
 	private static final List<Tarjeta> TODAS = new ArrayList<>();
+	/** A quién contesta cada tecla y desde cuándo: la que acaba de cambiar de dueño no contesta enseguida, porque la pulsación podía ser para el anterior. */
+	private static final Tarjeta[] DUENOS = new Tarjeta[TECLAS.length];
+	private static final long[] DESDE = new long[TECLAS.length];
+	/** Lo que paga cada logro: el servidor lo dice justo antes de que llegue. */
+	private static final Map<String, String> PREMIOS = new HashMap<>();
 	/** La última pequeña que se ha aceptado: si vuelve pidiendo otra cosa, vuelve ampliada. */
 	private static Tarjeta ultima;
 
@@ -79,18 +129,61 @@ final class Tarjetas {
 	static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(PeticionPayload.TYPE, PeticionPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RespuestaPayload.TYPE, RespuestaPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(AvisoPayload.TYPE, AvisoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(ParticipantesPayload.TYPE, ParticipantesPayload.STREAM_CODEC);
+		ClientPlayNetworking.registerGlobalReceiver(ParticipantesPayload.TYPE, (que, contexto) -> TarjetaJuego.recibir(que));
 		ClientPlayNetworking.registerGlobalReceiver(PeticionPayload.TYPE, (que, contexto) -> recibir(que));
+		ClientPlayNetworking.registerGlobalReceiver(AvisoPayload.TYPE, (que, contexto) -> recibir(que));
 		KeyMappingHelper.registerKeyMapping(ACEPTAR);
 		KeyMappingHelper.registerKeyMapping(RECHAZAR);
+		KeyMappingHelper.registerKeyMapping(SEGUNDA);
+		KeyMappingHelper.registerKeyMapping(TERCERA);
 		ClientTickEvents.END_CLIENT_TICK.register(Tarjetas::tic);
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "tarjetas"), Tarjetas::dibujar);
 	}
 
 	static void vaciar() {
 		TODAS.clear();
+		PREMIOS.clear();
+		TarjetaJuego.vaciar();
+	}
+
+	/** Si está apuntado a un juego. */
+	static boolean participa() {
+		return TODAS.stream().anyMatch(t -> t.que.id().equals(APUNTADO) && t.seVa == 0);
+	}
+
+	/** Un logro de Minecraft, en lugar de su aviso (mixin/ToastManagerMixin). @return si se enseña aquí */
+	public static boolean logro(AdvancementHolder cual) {
+		var ficha = cual.value().display().orElse(null);
+		if (ficha == null) {
+			return false;
+		}
+		String premio = PREMIOS.remove(AvisoPayload.LOGRO + cual.id()), tipo = switch (ficha.type()) {
+			case TASK -> "Progreso conseguido";
+			case GOAL -> "Objetivo conseguido";
+			case CHALLENGE -> "Desafío superado";
+		};
+		recibir(new PeticionPayload(AvisoPayload.LOGRO + cual.id(), "", null, tipo, ficha.title().getString(), "", "", "", LOGRO, LOGRO), premio == null ? "" : premio, ficha.icon().create());
+		if (ficha.type() == AdvancementType.CHALLENGE) {
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1));
+		}
+		return true;
+	}
+
+	private static void recibir(AvisoPayload que) {
+		if (que.id().startsWith(AvisoPayload.LOGRO)) {
+			PREMIOS.put(que.id(), que.premio());
+			return;
+		}
+		recibir(new PeticionPayload(que.id(), que.figura(), null, que.apartado(), que.titulo(), que.detalle(), "", "", que.quedan(), Math.max(1, que.quedan())), que.premio(), null);
 	}
 
 	private static void recibir(PeticionPayload que) {
+		recibir(que, null, null);
+	}
+
+	private static void recibir(PeticionPayload que, String premio, ItemStack logro) {
 		long ahora = Util.getMillis();
 		Tarjeta t = TODAS.stream().filter(x -> x.seVa == 0 && x.que.id().equals(que.id())).findFirst().orElse(null);
 		if (que.quedan() <= 0) {
@@ -103,19 +196,44 @@ final class Tarjetas {
 			t = new Tarjeta();
 			t.llega = ahora;
 			t.que = que;
-			if (t.discreta()) {
+			t.premio = premio;
+			t.logro = logro;
+			if (t.aviso()) { // Detrás de todo lo que se contesta, y los logros, al final.
+				int i = 0;
+				while (i < TODAS.size() && (!TODAS.get(i).aviso() || logro != null && TODAS.get(i).logro == null)) {
+					i++;
+				}
+				TODAS.add(i, t);
+			} else if (t.discreta()) {
 				if (que.id().equals(JUEGOS) && ultima != null && ahora - ultima.seVa < 3000 && !ultima.que.aceptar().equals(que.aceptar())) {
 					t.abre = ahora - CRECE;
 				}
-				TODAS.add(t);
+				int i = 0;
+				while (i < TODAS.size() && !TODAS.get(i).aviso()) {
+					i++;
+				}
+				if (que.id().equals(APUNTADO)) { // La invitación se convierte en esta, en el mismo sitio.
+					for (int k = 0; k < TODAS.size(); k++) {
+						Tarjeta antes = TODAS.get(k);
+						if (antes.que.id().equals(JUEGOS)) {
+							t.enSuSitio = true;
+							t.y = antes.y;
+							t.cierra = antes.abre == 0 ? 0 : ahora;
+							TODAS.remove(k);
+							i = Math.min(k, TODAS.size());
+							break;
+						}
+					}
+				}
+				TODAS.add(i, t);
 			} else { // Lo que pide una persona va antes que lo que se anuncia a todos.
 				int i = 0;
-				while (i < TODAS.size() && !TODAS.get(i).discreta()) {
+				while (i < TODAS.size() && !TODAS.get(i).discreta() && !TODAS.get(i).aviso()) {
 					i++;
 				}
 				TODAS.add(i, t);
 			}
-		} else if (!t.que.detalle().equals(que.detalle())) {
+		} else if (!t.que.id().equals(APUNTADO) && !t.que.detalle().equals(que.detalle())) {
 			t.primera = 0; // Ahora pide otra cosa: la pausa empieza de nuevo.
 		}
 		t.que = que;
@@ -126,20 +244,40 @@ final class Tarjetas {
 		long ahora = Util.getMillis();
 		TODAS.removeIf(t -> t.seVa != 0 && ahora - t.seVa > SALE);
 		Tarjeta primera = null;
+		// Muchos logros se consiguen al fabricar algo: con el inventario abierto, la tarjeta espera a que se cierre.
+		boolean inventario = mc.gui.screen() instanceof AbstractContainerScreen<?>;
 		for (Tarjeta t : TODAS) {
+			if (inventario && t.logro != null && t.seVa == 0) {
+				t.acaba = Math.max(t.acaba, ahora + AL_CERRAR);
+			}
 			if (t.seVa == 0 && ahora >= t.acaba) {
 				t.seVa = ahora;
 			}
-			if (t.seVa == 0 && primera == null) {
+			if (t.aviso()) {
+				t.primera = t.llega; // No se contesta, pero al irse se despide como la primera.
+			} else if (t.seVa == 0 && primera == null) {
 				primera = t;
 				t.primera = t.primera == 0 ? ahora : t.primera;
 			} else if (t.seVa == 0) {
 				t.primera = 0;
 			}
 		}
+		repartir(ahora);
 		boolean depurando = InputConstants.isKeyDown(InputConstants.KEY_F3); // F3 y F6 juntas son de Minecraft.
 		boolean si = pulsada(ACEPTAR), no = pulsada(RECHAZAR);
-		if (primera == null || depurando || si == no || ahora - primera.primera < PAUSA) {
+		boolean[] otras = {false, pulsada(SEGUNDA), pulsada(TERCERA)};
+		if (depurando) {
+			return;
+		}
+		for (int i = 1; i < TECLAS.length; i++) {
+			if (otras[i] && ahora - DESDE[i] >= PAUSA) {
+				if (DUENOS[i] != null) {
+					deDebajo(mc, DUENOS[i], ahora);
+				}
+				return;
+			}
+		}
+		if (primera == null || si == no || ahora - primera.primera < PAUSA) {
 			return;
 		}
 		if (si && primera.chica()) {
@@ -148,13 +286,59 @@ final class Tarjetas {
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 			return;
 		}
-		ultima = primera;
-		primera.acepta = si;
-		primera.seVa = ahora;
+		if (si && primera.que.id().equals(APUNTADO)) { // Ya participa: la misma tecla enseña y oculta el detalle.
+			primera.abre = 0;
+			primera.cierra = ahora;
+			primera.primera = ahora - PAUSA / 2;
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+			return;
+		}
+		contestar(mc, primera, si, ahora);
+	}
+
+	/** Cada cosa que se puede aceptar, con su tecla: la primera tarjeta y las que se ven debajo. */
+	private static void repartir(long ahora) {
+		int vistas = 0, i = 0;
+		for (Tarjeta t : TODAS) {
+			t.tecla = null;
+			if (t.seVa == 0 && vistas++ <= DEBAJO && !t.aviso()) {
+				dar(i, t, ahora);
+				t.tecla = TECLAS[i++];
+			}
+		}
+		while (i < TECLAS.length) {
+			dar(i++, null, ahora);
+		}
+	}
+
+	private static void dar(int i, Tarjeta t, long ahora) {
+		if (DUENOS[i] != t) {
+			DUENOS[i] = t;
+			DESDE[i] = ahora;
+		}
+	}
+
+	private static void contestar(Minecraft mc, Tarjeta t, boolean si, long ahora) {
+		ultima = t;
+		t.acepta = si;
+		t.seVa = ahora;
 		if (ClientPlayNetworking.canSend(RespuestaPayload.TYPE)) {
-			ClientPlayNetworking.send(new RespuestaPayload(primera.que.id(), si));
+			ClientPlayNetworking.send(new RespuestaPayload(t.que.id(), si));
 		}
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, si ? 1.2F : 0.8F));
+	}
+
+	/** La tecla de una que espera debajo: la pequeña pasa a ser la primera y se amplía, para leerla antes de aceptar; la de una persona, que ya se lee entera, se acepta. */
+	private static void deDebajo(Minecraft mc, Tarjeta t, long ahora) {
+		if (!t.discreta()) {
+			contestar(mc, t, true, ahora);
+			return;
+		}
+		TODAS.remove(t);
+		TODAS.addFirst(t);
+		t.abre = ahora;
+		t.y = Float.NaN;
+		mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 	}
 
 	private static boolean pulsada(KeyMapping tecla) {
@@ -183,14 +367,18 @@ final class Tarjetas {
 			}
 			if (!seVa && !completa && resumidas == DEBAJO) {
 				ocultas++;
+				if (t.aviso()) { // Le toca su tiempo cuando se vea.
+					t.acaba = ahora + t.que.total() * 50L;
+				}
 				continue;
 			}
-			float entra = suave((ahora - t.llega) / (float) ENTRA), sale = seVa ? suave((ahora - t.seVa) / (float) SALE) : 0;
+			float entra = t.enSuSitio ? 1 : suave((ahora - t.llega) / (float) ENTRA), sale = seVa ? suave((ahora - t.seVa) / (float) SALE) : 0;
 			// Las de debajo suben poco a poco cuando la primera se va.
 			t.y = Float.isNaN(t.y) || Math.abs(t.y - y) < 0.5F ? y : t.y + (y - t.y) * Math.min(1, reloj.getRealtimeDeltaTicks() * 0.45F);
 			float x = p.ancho - MARGEN - ANCHO + 26 * (1 - entra) + 26 * sale;
 			p.alfa = entra * (1 - sale);
-			float alto = t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
+			t.entera = seVa ? t.entera : completa;
+			float alto = t.logro != null ? logro(p, t, x, t.y) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
 			if (seVa) {
 				continue;
 			}
@@ -200,16 +388,13 @@ final class Tarjetas {
 		}
 		p.alfa = 1;
 		if (ocultas > 0) {
-			String mas = ocultas == 1 ? "Y otra petición más" : "Y " + ocultas + " peticiones más";
+			String mas = "Y " + ocultas + " más";
 			int w = p.mide("gruesa_10", mas) + 18;
 			p.caja(p.ancho - MARGEN - w, y, w, 19, 9.5F, PANEL);
 			p.texto("gruesa_10", mas, p.ancho - MARGEN - w + 9, y + 13, SUAVE);
 		}
 		p.fin();
 	}
-
-	/** Lo que ocupa hacia cada lado el texto de la barra de arriba, en puntos de la interfaz. */
-	private static final int TITULO = 155;
 
 	/** Debajo de los iconos de los efectos: una fila para los buenos y otra para los malos. */
 	private static float arriba(Pintor p) {
@@ -220,9 +405,11 @@ final class Tarjetas {
 			}
 		}
 		float efectos = filas == 0 ? 0 : 26 * filas / p.unidad();
-		// En una ventana estrecha, la tarjeta llega hasta el texto de la barra que hay arriba en el centro: se pone debajo.
-		boolean estrecha = p.ancho / 2F - MARGEN - ANCHO < TITULO / p.unidad();
-		return MARGEN + Math.max(efectos, estrecha ? 18 / p.unidad() : 0);
+		// Los demás avisos de Minecraft salen en esta misma esquina: mientras haya alguno, las tarjetas empiezan debajo y no lo tapan.
+		float avisos = ((ToastManagerAccessor) Minecraft.getInstance().gui.toastManager()).calvoscraft$ocupados().length() * ALTO_AVISO / p.unidad();
+		// En una ventana estrecha, la tarjeta llega hasta las barras que hay arriba en el centro: se pone debajo.
+		float barras = Rotulos.debajoDeBarras(p.ancho / 2F - MARGEN - ANCHO);
+		return Math.max(MARGEN + efectos, Math.max(barras == 0 ? 0 : barras + HUECO, avisos == 0 ? 0 : avisos + HUECO));
 	}
 
 	private static float suave(float k) {
@@ -230,8 +417,20 @@ final class Tarjetas {
 		return 1 - (1 - k) * (1 - k);
 	}
 
-	private static String segundos(Tarjeta t, long ahora) {
+	static String segundos(Tarjeta t, long ahora) {
 		return Math.max(0, (t.acaba - ahora + 999) / 1000) + " s";
+	}
+
+	/** La banda azul: de qué va, lo que queda y su barra. */
+	static void cabecera(Pintor p, Tarjeta t, String apartado, float x, float y, long ahora) {
+		p.caja(x, y, ANCHO, CABECERA, 12, AZUL, AZUL2, true);
+		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, AZUL, AZUL2, true);
+		String s = t.informa() ? "" : segundos(t, ahora);
+		int ws = p.mide("gruesa_13", s);
+		p.texto("gruesa_10", p.recortar("gruesa_10", apartado, ANCHO - 40 - ws), x + 14, y + 17.5F, CLARO);
+		p.texto("gruesa_13", s, x + ANCHO - 14 - ws, y + 18.5F, BLANCO);
+		p.caja(x, y + CABECERA, ANCHO, 3, 0, 0xFF0A1022);
+		p.caja(x, y + CABECERA, ANCHO * Math.clamp((t.acaba - ahora) / (t.que.total() * 50F), 0, 1), 3, 0, 0xFFFFE08A, 0xFFFFC94A, true);
 	}
 
 	private static float entera(Pintor p, Tarjeta t, float x, float y, long ahora) {
@@ -239,14 +438,7 @@ final class Tarjetas {
 		float cuerpo = cuerpo(detalle), alto = alto(p, t);
 		p.caja(x - 1, y + 3, ANCHO + 2, alto + 1, 13, 0x55000000);
 		p.caja(x, y, ANCHO, alto, 12, PANEL, PANEL2, false);
-		p.caja(x, y, ANCHO, CABECERA, 12, AZUL, AZUL2, true);
-		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, AZUL, AZUL2, true);
-		String s = t.informa() ? "" : segundos(t, ahora);
-		int ws = p.mide("gruesa_13", s);
-		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.apartado(), ANCHO - 40 - ws), x + 14, y + 17.5F, CLARO);
-		p.texto("gruesa_13", s, x + ANCHO - 14 - ws, y + 18.5F, BLANCO);
-		p.caja(x, y + CABECERA, ANCHO, 3, 0, 0xFF0A1022);
-		p.caja(x, y + CABECERA, ANCHO * Math.clamp((t.acaba - ahora) / (t.que.total() * 50F), 0, 1), 3, 0, 0xFFFFE08A, 0xFFFFC94A, true);
+		cabecera(p, t, t.que.apartado(), x, y, ahora);
 
 		float cy = y + CABECERA + 3 + 10;
 		retrato(p, t.que, x + 12, cy + (cuerpo - 44) / 2, 44, PANEL);
@@ -262,41 +454,21 @@ final class Tarjetas {
 		return alto;
 	}
 
-	/** La que se anuncia a todos: el dibujo del juego, su nombre y la tecla para saber más. Al ampliarse, crece hasta la forma de las demás. */
+	/** La del concurso: su dibujo, su nombre y la tecla para saber más. Al ampliarse, crece hasta la forma de las demás. */
 	private static float chica(Pintor p, Tarjeta t, float derecha, float y, long ahora, boolean primera) {
 		float k = t.abre == 0 || !primera ? 0 : suave((ahora - t.abre) / (float) CRECE);
-		float ancho = t.informa() ? ANCHO : CHICA_ANCHO, w = ancho + (ANCHO - ancho) * k, h = CHICA + (alto(p, t) - CHICA) * k, x = derecha - w, alfa = p.alfa;
+		float w = ANCHO, h = CHICA + (alto(p, t) - CHICA) * k, x = derecha - w, alfa = p.alfa;
 		p.caja(x - 1, y + 2, w + 2, h + 1, 12, 0x44000000);
 		p.caja(x, y, w, h, 12, PANEL, PANEL2, false);
 		p.alfa = alfa * (1 - k);
 		retrato(p, t.que, x + 7, y + (CHICA - 28) / 2F, 28, PANEL);
 		float fin = x + w - 10;
-		if (primera) {
-			String tecla = p.recortar("gruesa_10", ACEPTAR.getTranslatedKeyMessage().getString(), 50);
-			int wt = p.mide("gruesa_10", tecla) + 12;
-			fin -= wt;
-			p.caja(fin, y + 11, wt, 16, 4, HUNDIDA);
-			p.borde(fin, y + 11, wt, 16, 4, 1, 0xFF4A5F92);
-			p.texto("gruesa_10", tecla, fin + 6, y + CHICA / 2F + 3.5F, BLANCO);
-			fin -= 8;
+		if (t.tecla != null) {
+			fin -= tecla(p, t.tecla, fin, y + 11, HUNDIDA, 0xFF4A5F92, BLANCO) + 8;
 		}
 		float cabe = fin - x - 43;
 		p.texto("gruesa_13", p.recortar("gruesa_13", t.que.titulo(), cabe), x + 43, y + 17, BLANCO);
-		if (t.informa()) {
-			p.texto("fina_10", p.recortar("fina_10", t.que.detalle().split("\\. ")[0].replaceFirst("\\.$", ""), cabe), x + 43, y + 29, SUAVE);
-		} else {
-			// Tras el punto de la cabecera va cuántos se han apuntado.
-			int corte = t.que.apartado().indexOf(" · ");
-			String van = corte < 0 ? "" : t.que.apartado().substring(corte), antes = t.que.id().equals(APUNTADO) ? "Apuntado" : "";
-			float tx = x + 43;
-			if (!antes.isEmpty()) {
-				p.texto("gruesa_10", antes, tx, y + 29, VERDE);
-				tx += p.mide("gruesa_10", antes);
-			}
-			boolean solo = van.endsWith(" 1 apuntado");
-			String resto = antes.isEmpty() ? "Empieza en " + segundos(t, ahora) + van : solo ? " · Empieza en " + segundos(t, ahora) : " · " + segundos(t, ahora) + van;
-			p.texto("fina_10", p.recortar("fina_10", resto, cabe - (tx - x - 43)), tx, y + 29, SUAVE);
-		}
+		p.texto("fina_10", p.recortar("fina_10", t.que.detalle().split("\\. ")[0].replaceFirst("\\.$", ""), cabe), x + 43, y + 29, SUAVE);
 		p.alfa = alfa;
 		return h;
 	}
@@ -305,8 +477,47 @@ final class Tarjetas {
 		return CABECERA + 3 + 10 + cuerpo(partir(p, t.que.detalle(), ANCHO - 72)) + 8 + BOTON + 10;
 	}
 
-	private static float cuerpo(List<String> detalle) {
+	static float cuerpo(List<String> detalle) {
 		return Math.max(48, 20 + 15 * detalle.size());
+	}
+
+	/** La que solo informa: entera si es la primera y, si no, resumida. */
+	private static float dorada(Pintor p, Tarjeta t, float x, float y) {
+		List<String> detalle = t.entera ? partir(p, t.que.detalle(), ANCHO - 72) : List.of();
+		float alto = t.entera ? 52 + 15 * detalle.size() : RESUMIDA, radio = t.entera ? 12 : 10;
+		p.caja(x - 1, y + 2, ANCHO + 2, alto + 1, radio + 1, 0x44000000);
+		p.caja(x, y, ANCHO, alto, radio, ORO, ORO2, false);
+		p.borde(x, y, ANCHO, alto, radio, 1, BRILLO);
+		int wp = p.mide("gruesa_10", t.premio);
+		if (!t.entera) {
+			retrato(p, t.que, x + 9, y + (alto - 22) / 2F, 22, ORO);
+			p.texto("gruesa_10", t.premio, x + ANCHO - 12 - wp, y + alto / 2F + 3.5F, TINTA);
+			p.texto("gruesa_10", p.recortar("gruesa_10", t.que.titulo(), ANCHO - 64 - wp), x + 40, y + 16, TINTA);
+			p.texto("fina_10", p.recortar("fina_10", t.que.apartado(), ANCHO - 64 - wp), x + 40, y + 28, TINTA2);
+			return alto;
+		}
+		retrato(p, t.que, x + 12, y + (alto - 44) / 2, 44, ORO);
+		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.apartado(), ANCHO - 76), x + 64, y + 20, TINTA3);
+		p.texto("gruesa_10", t.premio, x + ANCHO - 12 - wp, y + 36.5F, TINTA);
+		float ty = y + 37;
+		p.texto("gruesa_15", p.recortar("gruesa_15", t.que.titulo(), ANCHO - 84 - wp), x + 64, ty, TINTA);
+		for (String l : detalle) {
+			p.texto("fina_12", l, x + 64, ty += 15, TINTA2);
+		}
+		return alto;
+	}
+
+	/** Un logro de Minecraft: siempre pequeña y en el azul de la interfaz, para que destaque menos que lo demás. */
+	private static float logro(Pintor p, Tarjeta t, float x, float y) {
+		p.caja(x - 1, y + 2, ANCHO + 2, RESUMIDA + 1, 11, 0x44000000);
+		p.caja(x, y, ANCHO, RESUMIDA, 10, PANEL, PANEL2, false);
+		p.objeto(t.logro, x + 20, y + RESUMIDA / 2F, 22);
+		int wp = p.mide("gruesa_10", t.premio);
+		float cabe = ANCHO - 40 - 12 - (wp == 0 ? 0 : wp + 12);
+		p.texto("gruesa_10", t.premio, x + ANCHO - 12 - wp, y + RESUMIDA / 2F + 3.5F, 0xFFFFE08A);
+		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.titulo(), cabe), x + 40, y + 16, BLANCO);
+		p.texto("fina_10", p.recortar("fina_10", t.que.apartado(), cabe), x + 40, y + 28, SUAVE);
+		return RESUMIDA;
 	}
 
 	private static float resumida(Pintor p, Tarjeta t, float x, float y, long ahora) {
@@ -317,9 +528,22 @@ final class Tarjetas {
 		int ws = p.mide("gruesa_10", s);
 		p.texto("gruesa_10", s, x + ANCHO - 12 - ws, y + RESUMIDA / 2F + 3.5F, CLARO);
 		float cabe = ANCHO - 40 - 24 - ws;
+		if (t.tecla != null) { // La que espera también se puede aceptar, con su propia tecla.
+			cabe -= tecla(p, t.tecla, x + ANCHO - 20 - ws, y + (RESUMIDA - 16) / 2F, HUNDIDA, 0xFF4A5F92, BLANCO) + 8;
+		}
 		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.titulo(), cabe), x + 40, y + 16, BLANCO);
 		p.texto("fina_10", p.recortar("fina_10", t.que.detalle(), cabe), x + 40, y + 28, SUAVE);
 		return RESUMIDA;
+	}
+
+	/** El nombre de una tecla en su recuadro, que acaba en ese punto. @return lo que ocupa */
+	static float tecla(Pintor p, KeyMapping cual, float fin, float y, int fondo, int borde, int color) {
+		String tecla = p.recortar("gruesa_10", cual.getTranslatedKeyMessage().getString(), 50);
+		int w = p.mide("gruesa_10", tecla) + 12;
+		p.caja(fin - w, y, w, 16, 4, fondo);
+		p.borde(fin - w, y, w, 16, 4, 1, borde);
+		p.texto("gruesa_10", tecla, fin - w + 6, y + 11.5F, color);
+		return w;
 	}
 
 	private static void retrato(Pintor p, PeticionPayload que, float x, float y, int lado, int fondo) {
@@ -333,7 +557,7 @@ final class Tarjetas {
 		p.cara((quien != null ? quien.getSkin() : DefaultPlayerSkin.get(que.cara())).body().texturePath(), quien == null || quien.showHat(), x + (lado - cara) / 2F, y + (lado - cara) / 2F, cara, 6, fondo);
 	}
 
-	private static void boton(Pintor p, KeyMapping cual, String texto, float x, float y, float w, boolean principal, boolean elegido) {
+	static void boton(Pintor p, KeyMapping cual, String texto, float x, float y, float w, boolean principal, boolean elegido) {
 		if (principal) {
 			p.caja(x, y, w, BOTON, 8, elegido ? 0xFF4C8AD8 : AZUL, elegido ? 0xFF3A72BE : 0xFF244E89, false);
 		} else {
@@ -350,18 +574,22 @@ final class Tarjetas {
 	}
 
 	/** En cuatro líneas como mucho. */
-	private static List<String> partir(Pintor p, String texto, float cabe) {
+	static List<String> partir(Pintor p, String texto, float cabe) {
+		return partir(p, "fina_12", texto, cabe, 4);
+	}
+
+	private static List<String> partir(Pintor p, String letra, String texto, float cabe, int lineas) {
 		List<String> l = new ArrayList<>();
 		String linea = "";
 		for (String palabra : texto.split(" ")) {
 			String con = linea.isEmpty() ? palabra : linea + " " + palabra;
-			if (l.size() < 3 && !linea.isEmpty() && p.mide("fina_12", con) > cabe) {
+			if (l.size() < lineas - 1 && !linea.isEmpty() && p.mide(letra, con) > cabe) {
 				l.add(linea);
 				con = palabra;
 			}
 			linea = con;
 		}
-		l.add(p.recortar("fina_12", linea, cabe));
+		l.add(p.recortar(letra, linea, cabe));
 		return l;
 	}
 }

@@ -173,6 +173,11 @@ public final class Ventanas {
 		return con(b, "discreto");
 	}
 
+	/** El botón que cierra, a la vista debajo de los demás en vez de como un aspa. */
+	static ActionButton abajo(ActionButton b) {
+		return con(b, "abajo");
+	}
+
 	/** Una celda con el nombre de un jugador, precedido de su cara. */
 	static MutableComponent jugador(String nombre) {
 		return Marca.poner(Texto.de("&e" + nombre), "celda;cara");
@@ -542,9 +547,13 @@ public final class Ventanas {
 	}
 
 	static DialogBody saldo(ServerPlayer j) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		Cifra monedas = new Cifra("Monedas", Texto.numero(c.monedas));
-		return c.fichas > 0 ? cifras(monedas, new Cifra("Tiradas gratis", String.valueOf(c.fichas)).con("calvomatica")) : cifras(monedas);
+		return saldo(j, "Tiradas gratis", Parcelas.cuenta(j.getUUID()).fichas, "calvomatica");
+	}
+
+	/** Las monedas y, al lado, otra cuenta con su foto, si no está a cero. */
+	static DialogBody saldo(ServerPlayer j, String que, int cuantas, String foto) {
+		Cifra monedas = new Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
+		return cuantas > 0 ? cifras(monedas, new Cifra(que, String.valueOf(cuantas)).con(foto)) : cifras(monedas);
 	}
 
 	static String medida(Plano.Tamano t) {

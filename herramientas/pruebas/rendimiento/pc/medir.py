@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Mide los FPS de una o varias versiones del mod en un PC con gráfica, sin tocar el ratón ni la cuenta de nadie.
 
-medir.py AJUSTES.json VERSIÓN...   (cada versión es un .jar de la carpeta «versiones» de AJUSTES)
+medir.py AJUSTES.json VERSIÓN[@VARIANTE]...   (cada versión es un .jar de la carpeta «versiones» de AJUSTES)
 
-AJUSTES: java, servidor (carpeta), juego (carpeta de juego de pruebas), versiones, resultados, lanza (orden completa del cliente, en lista) y entorno.
+AJUSTES: java, servidor (carpeta), juego (carpeta de juego de pruebas), versiones, resultados, lanza (orden completa del cliente, en lista), entorno y variantes.
+Una variante cambia opciones de Java: {"zgc": {"quita": ["-XX:+UseG1GC"], "pon": ["-XX:+UseZGC"]}}. En «quita», lo que empiece así.
 El cliente lleva medidor.jar en mods. Arranca el servidor en 127.0.0.1, monta la sartén en (600, 600) y treinta figuras con gorro en (700, 606), entra solo y guarda medidor.csv y las capturas de cada versión.
 """
 import json
@@ -60,7 +61,10 @@ def main():
     a = json.loads(Path(sys.argv[1]).read_text(encoding="utf8"))
     srv, juego, res = Path(a["servidor"]), Path(a["juego"]), Path(a["resultados"])
     clave = next(l.split("=", 1)[1].strip() for l in (srv / "server.properties").read_text().splitlines() if l.startswith("rcon.password="))
-    for version in sys.argv[2:]:
+    for medida in sys.argv[2:]:
+        version, _, variante = medida.partition("@")
+        cambio = a["variantes"][variante] if variante else {"quita": [], "pon": []}
+        lanza = [a["lanza"][0], *cambio["pon"], *(l for l in a["lanza"][1:] if not l.startswith(tuple(cambio["quita"])))]
         jar = Path(a["versiones"]) / version
         for carpeta in (srv / "mods", juego / "mods"):
             for viejo in carpeta.glob("calvoscraft-*.jar"):
@@ -68,7 +72,7 @@ def main():
             shutil.copy(jar, carpeta / "calvoscraft-1.0.0.jar")
         sin_avisos(juego / "options.txt")
         shutil.copy(AQUI / "vistas.txt", juego / "medidor.txt")
-        destino = res / Path(version).stem
+        destino = res / (Path(version).stem + ("-" + variante if variante else ""))
         destino.mkdir(parents=True, exist_ok=True)
         shutil.rmtree(juego / "screenshots", ignore_errors=True)
         with open(destino / "servidor.log", "w", encoding="utf8") as rs, open(destino / "cliente.log", "w", encoding="utf8") as rc:
@@ -83,7 +87,7 @@ def main():
                 print(version, "servidor en marcha", flush=True)
                 r = rcon(escena(), clave)
                 print(version, sum("ummoned" in q for q in r), "piezas y figuras", flush=True)
-                cliente = subprocess.Popen(a["lanza"], cwd=a.get("carpeta", juego), env={**os.environ, **a.get("entorno", {})}, stdout=rc, stderr=rc)
+                cliente = subprocess.Popen(lanza, cwd=a.get("carpeta", juego), env={**os.environ, **a.get("entorno", {})}, stdout=rc, stderr=rc)
                 cliente.wait(timeout=a.get("tope", 420))
             except subprocess.TimeoutExpired:
                 print(version, "el juego no ha terminado a tiempo", flush=True)

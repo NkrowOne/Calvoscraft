@@ -1,7 +1,6 @@
 package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Ventanas.abrir;
-import static gg.calvos.craft.juego.Ventanas.barra;
 import static gg.calvos.craft.juego.Ventanas.boton;
 import static gg.calvos.craft.juego.Ventanas.cifras;
 import static gg.calvos.craft.juego.Ventanas.orden;
@@ -12,16 +11,19 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Ventanas.Cifra;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
@@ -50,24 +52,37 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Piratear el Centinela de una base: una prueba de memoria con colores, dentro de ella y con su dueño conectado y avisado. Quien la supera puede abrir puertas y llevarse unas pocas pilas de los cofres durante unos minutos.
+ * Piratear el Centinela de una base: una de tres pruebas al azar (secuencia, pulso o reflejos), dentro de ella y con su dueño conectado y avisado.
+ * Ninguna enseña de una vez lo que hay que hacer: una foto de la pantalla no sirve (petición del dueño). Quien la supera puede abrir puertas y llevarse unas pocas pilas de los cofres durante unos minutos.
  * El botín nunca sale por el cofre de verdad, sino por {@link Saqueo}, que lo cuenta.
  */
 public final class Pirateo {
-	static final int PRECIO = 300, LLEVA = 5, BOTIN = 5;
-	private static final int PRUEBA = 60 * 20, ASALTO = 180 * 20, MIRAR = 20;
-	private static final int[] RONDAS = {3, 4, 5};
+	static final int PRECIO = 350, LLEVA = 5, BOTIN = 5;
+	private static final int ASALTO = 180 * 20;
+	/** Lo que tiene para leer en qué consiste antes de empezar. */
+	private static final int LEER = 15 * 20;
+	/** Colores de cada ronda de la secuencia; lo que se ve cada uno, lo que tarda en salir el siguiente y la pausa del principio. */
+	private static final int[] RONDAS = {4, 4, 5};
+	private static final int SE_VE = 12, CADA = 17, ANTES = 16;
+	/** El pulso: lo que tarda la luz en pasar de una casilla a otra en cada ronda, y las casillas que hay. */
+	private static final int[] PASOS = {4, 3, 2};
+	private static final int CARRIL = 9;
+	/** Los reflejos: cuántas veces hay que acertar, y lo que hay para la primera y para la última. */
+	private static final int ACIERTOS = 8, AL_PRINCIPIO = 60, AL_FINAL = 36;
+	/** Sin el dibujo, cada botón abre otra ventana y se tarda más. */
+	private static final int SIN_DIBUJO = 10 * 20;
 	private static final long DIA = 24L * 60 * 60 * 1000, TREGUA = 7 * DIA;
 
 	private enum Color {
-		ROJO("&c", "Rojo", "red_dye"), VERDE("&a", "Verde", "lime_dye"), AZUL("&9", "Azul", "blue_dye"), AMARILLO("&e", "Amarillo", "yellow_dye");
+		ROJO("&c", "Rojo", "red_dye", "Rombo"), VERDE("&a", "Verde", "lime_dye", "Triángulo"), AZUL("&9", "Azul", "blue_dye", "Círculo"), AMARILLO("&e", "Amarillo", "yellow_dye", "Cuadrado");
 
-		final String tinta, nombre, icono;
+		final String tinta, nombre, icono, figura;
 
-		Color(String tinta, String nombre, String icono) {
+		Color(String tinta, String nombre, String icono, String figura) {
 			this.tinta = tinta;
 			this.nombre = nombre;
 			this.icono = icono;
+			this.figura = figura;
 		}
 
 		String pinta() {
@@ -75,12 +90,41 @@ public final class Pirateo {
 		}
 	}
 
+	private enum Tipo {
+		SECUENCIA("Secuencia", 35, "Verás unos colores, de uno en uno.", "Memorízalos y repítelos en orden.", "Son tres rondas y no puedes fallar."),
+		PULSO("Pulso", 25, "Una luz recorre las casillas.", "Párala en la verde tres veces.", "Solo puedes fallar una vez."),
+		REFLEJOS("Reflejos", 25, "Pulsa el color o la figura que se pide.", "Los botones cambian cada vez.", "Solo puedes fallar una vez.");
+
+		final String nombre;
+		final int segundos;
+		final String[] explica;
+
+		Tipo(String nombre, int segundos, String... explica) {
+			this.nombre = nombre;
+			this.segundos = segundos;
+			this.explica = explica;
+		}
+	}
+
 	private static final class Prueba {
 		Bases.Base base;
-		int hasta, ronda, van;
-		/** Hasta cuándo se enseña la serie, o 0 si ya la está repitiendo. */
-		int mira;
-		List<Color> serie = new ArrayList<>();
+		Tipo tipo;
+		/** Si ya ha leído lo que tiene que hacer. */
+		boolean empezada;
+		int hasta, ronda, van, fallos;
+		/** Desde cuándo corre lo que se ve: la secuencia, la luz o los botones de los reflejos. */
+		int desde;
+		/** Secuencia: si se está enseñando, y el color que se ve ahora, o -1. */
+		boolean mira;
+		int seVe = -1;
+		final List<Color> serie = new ArrayList<>();
+		/** Pulso: la casilla en la que hay que parar la luz, lo que tarda en cambiar de casilla y si estaba agachado. */
+		int zona, paso;
+		boolean agachado;
+		/** Reflejos: el color y la figura de cada botón, y qué se pide. */
+		final List<Color> colores = new ArrayList<>(List.of(Color.values())), figuras = new ArrayList<>(List.of(Color.values()));
+		Color pide;
+		boolean pideFigura;
 	}
 
 	private static final class Asalto {
@@ -160,7 +204,7 @@ public final class Pirateo {
 			List.of(cifras(new Cifra("Aparatos pirata", String.valueOf(lleva))), texto(
 				pega != null ? "&f" + pega
 					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e" + PRECIO + " monedas &fen la armería de la ciudad."
-					: "&fRepite tres series de colores en un minuto. Si aciertas, tendrás 3 minutos para conseguir hasta " + BOTIN + " pilas de sus cofres."
+					: "&fTe tocará una prueba de secuencia, pulso o reflejos. Si la superas, tendrás 3 minutos para conseguir hasta " + BOTIN + " pilas de sus cofres."
 			)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
 		);
@@ -178,108 +222,285 @@ public final class Pirateo {
 		Bases.gastarPirata(j.getUUID(), b);
 		Prueba p = new Prueba();
 		p.base = b;
-		p.hasta = ahora() + PRUEBA;
+		p.tipo = Tipo.values()[j.getRandom().nextInt(Tipo.values().length)];
+		p.hasta = ahora() + LEER;
 		PRUEBAS.put(j.getUUID(), p);
 		avisar(b, "&c&l¡Están pirateando tu Centinela! &e" + j.getGameProfile().name() + " &festá en &e" + j.getBlockX() + ", " + j.getBlockZ(), SoundEvents.BELL_BLOCK);
-		ronda(j, p);
+		ver(j, p);
 	}
 
 	private static void ronda(ServerPlayer j, Prueba p) {
-		p.serie.clear();
-		p.van = 0;
-		for (int i = 0; i < RONDAS[p.ronda]; i++) {
-			// Nunca el mismo dos veces seguidas: una serie de tres iguales no es ninguna prueba.
-			int salto = i == 0 ? j.getRandom().nextInt(4) : p.serie.getLast().ordinal() + 1 + j.getRandom().nextInt(3);
-			p.serie.add(Color.values()[salto % 4]);
+		var azar = j.getRandom();
+		p.desde = ahora() + ANTES;
+		switch (p.tipo) {
+			case SECUENCIA -> {
+				p.serie.clear();
+				p.van = 0;
+				p.mira = true;
+				p.seVe = -1;
+				for (int i = 0; i < RONDAS[p.ronda]; i++) {
+					// Nunca el mismo dos veces seguidas: no se distinguiría de uno solo.
+					int salto = i == 0 ? azar.nextInt(4) : p.serie.getLast().ordinal() + 1 + azar.nextInt(3);
+					p.serie.add(Color.values()[salto % 4]);
+				}
+				if (!conDibujo(j)) {
+					quitar(j); // Los colores salen en medio de la pantalla.
+				}
+			}
+			case PULSO -> {
+				int antes = p.zona;
+				p.paso = PASOS[p.ronda] + (conDibujo(j) ? 0 : 1); // Agacharse cuesta más que pulsar.
+				p.seVe = -1;
+				while (p.zona == antes) {
+					p.zona = 2 + azar.nextInt(CARRIL - 4);
+				}
+				if (!conDibujo(j)) {
+					quitar(j);
+				}
+			}
+			case REFLEJOS -> {
+				p.desde = ahora();
+				Collections.shuffle(p.colores, new Random(azar.nextLong()));
+				Collections.shuffle(p.figuras, new Random(azar.nextLong()));
+				Color antes = p.pide;
+				while (p.pide == antes) {
+					p.pide = Color.values()[azar.nextInt(4)];
+				}
+				p.pideFigura = azar.nextBoolean();
+			}
 		}
-		p.mira = ahora() + MIRAR * (p.serie.size() + 1);
-		ensenar(j, p);
+		ver(j, p);
 	}
 
 	private static String quedan(Prueba p) {
 		return Math.max(0, (p.hasta - ahora() + 19) / 20) + " s";
 	}
 
-	/** Con los gráficos del servidor, el aparato dibujado. @return si lo ha abierto */
-	private static boolean dibujar(ServerPlayer j, Prueba p) {
-		if (Formularios.usa(j) || !PaqueteRecursos.tiene(j)) {
-			return false;
-		}
-		if (j.containerMenu instanceof Aparato a && a.prueba == p) {
-			a.contestar("");
-		} else {
-			Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Aparato(id, inventario, j, p), Aparato.dibujo(p)));
-		}
-		return true;
+	private static boolean conDibujo(ServerPlayer j) {
+		return !Formularios.usa(j) && PaqueteRecursos.tiene(j);
 	}
 
-	private static void ensenar(ServerPlayer j, Prueba p) {
-		if (dibujar(j, p)) {
+	/** En qué casilla del carril estaba la luz en ese momento: va y vuelve. */
+	private static int luz(Prueba p, int cuando) {
+		int n = Math.max(0, cuando - p.desde) / p.paso % (2 * CARRIL - 2);
+		return n < CARRIL ? n : 2 * CARRIL - 2 - n;
+	}
+
+	/** Cuánto hace que el servidor mandó lo que ese jugador está viendo, en tics. */
+	private static int retraso(ServerPlayer j) {
+		// Con Geyser, ese dato no cuenta lo que hay hasta el móvil.
+		return Math.clamp((j.connection.latency() + 25) / 50, Formularios.usa(j) ? 2 : 0, 8);
+	}
+
+	private static int limite(Prueba p) {
+		return AL_PRINCIPIO - (AL_PRINCIPIO - AL_FINAL) * p.van / (ACIERTOS - 1);
+	}
+
+	/** Enseña la prueba como está ahora: con los gráficos del servidor, el aparato dibujado; sin ellos, ventanas y letras en medio de la pantalla. */
+	private static void ver(ServerPlayer j, Prueba p) {
+		if (conDibujo(j)) {
+			if (j.containerMenu instanceof Aparato a && a.prueba == p) {
+				a.contestar("");
+			} else {
+				Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Aparato(id, inventario, j, p), Aparato.dibujo(p)));
+			}
 			return;
 		}
+		if (!p.empezada) {
+			String[] que = p.tipo.explica.clone();
+			if (p.tipo == Tipo.PULSO) {
+				que[1] = "Agáchate cuando pase por la verde, tres veces.";
+			}
+			ventana(j, p, "&e&l" + p.tipo.nombre + "\n\n&f" + String.join("\n", que), List.of(principal(boton("ender_eye", "&a&lEmpezar", null, 220, orden("/base repetir")))), 1);
+		} else if (p.tipo == Tipo.SECUENCIA && !p.mira) {
+			List<ActionButton> botones = new ArrayList<>();
+			for (Color c : Color.values()) {
+				botones.add(boton(c.icono, c.pinta(), null, 110, orden("/base color " + (c.ordinal() + 1))));
+			}
+			ventana(j, p, "&fRepite la secuencia: &e" + p.van + " de " + p.serie.size(), botones, 2);
+		} else if (p.tipo == Tipo.REFLEJOS) {
+			List<ActionButton> botones = new ArrayList<>();
+			for (int i = 0; i < 4; i++) {
+				Color c = p.colores.get(i);
+				botones.add(boton(c.icono, c.tinta + "&l" + p.figuras.get(i).figura + " " + c.nombre.toLowerCase(), null, 110, orden("/base color " + (i + 1))));
+			}
+			ventana(j, p, "&f" + pide(p) + "\n&7" + p.van + " de " + ACIERTOS + (p.fallos > 0 ? " · Ya no puedes fallar" : ""), botones, 2);
+		}
+	}
+
+	private static void ventana(ServerPlayer j, Prueba p, String que, List<ActionButton> botones, int columnas) {
 		abrir(
 			j, "&lPiratear", true, DialogAction.NONE,
-			List.of(cifras(new Cifra("Ronda", (p.ronda + 1) + " de " + RONDAS.length), new Cifra("Tiempo", quedan(p))), texto("&fMemoriza esta serie:\n\n" + p.serie.stream().map(Color::pinta).collect(Collectors.joining("&7  →  ")))),
-			List.of(), List.of(principal(boton("ender_eye", "&a&lYa la tengo", null, 220, orden("/base repetir")))), boton("Cerrar", null, 100, null), 1
+			List.of(cifras(p.tipo == Tipo.SECUENCIA && p.empezada ? new Cifra("Ronda", (p.ronda + 1) + " de " + RONDAS.length) : new Cifra("Prueba", p.tipo.nombre), new Cifra("Tiempo", quedan(p))), texto(que)),
+			List.of(), botones, boton("Cerrar", null, 100, null), columnas
 		);
 	}
 
-	private static void repetir(ServerPlayer j, Prueba p) {
-		p.mira = 0;
-		if (dibujar(j, p)) {
-			return;
-		}
-		List<ActionButton> botones = new ArrayList<>();
-		for (Color c : Color.values()) {
-			botones.add(boton(c.icono, c.pinta(), null, 110, orden("/base color " + (c.ordinal() + 1))));
-		}
-		abrir(
-			j, "&lPiratear", true, DialogAction.NONE,
-			List.of(cifras(new Cifra("Ronda", (p.ronda + 1) + " de " + RONDAS.length), new Cifra("Tiempo", quedan(p))), barra(p.van, p.serie.size(), "&fRepite la serie: &e" + p.van + " de " + p.serie.size())),
-			List.of(), botones, boton("Cerrar", null, 100, null), 2
-		);
+	private static String pide(Prueba p) {
+		return "Pulsa el " + (p.pideFigura ? p.pide.figura : p.pide.nombre).toLowerCase();
 	}
 
-	/** Vuelve a abrir la prueba que tenga a medias. @return si la tenía */
+	/** Vuelve a abrir la prueba que tenga a medias, sin enseñar otra vez lo que ya ha pasado. @return si la tenía */
 	private static boolean seguir(ServerPlayer j) {
 		Prueba p = PRUEBAS.get(j.getUUID());
 		if (p == null) {
 			return false;
 		}
-		repetir(j, p); // Sin enseñar otra vez la serie: si no, bastaría con cerrar y abrir.
+		ver(j, p);
 		return true;
 	}
 
+	/** Ya ha leído lo que tiene que hacer. */
 	static void listo(ServerPlayer j) {
-		seguir(j);
+		Prueba p = PRUEBAS.get(j.getUUID());
+		if (p == null || p.empezada) {
+			seguir(j);
+			return;
+		}
+		p.empezada = true;
+		p.hasta = ahora() + p.tipo.segundos * 20 + (conDibujo(j) ? 0 : SIN_DIBUJO);
+		ronda(j, p);
 	}
 
 	static void pulsar(ServerPlayer j, int cual) {
 		Prueba p = PRUEBAS.get(j.getUUID());
-		if (p == null || p.mira > 0) {
+		if (p == null || !p.empezada) {
 			return;
 		}
-		if (p.serie.get(p.van) != Color.values()[cual - 1]) {
-			fallar(j, "&cColor equivocado. &fHas perdido el aparato y esta base sigue protegida");
+		if (p.tipo == Tipo.SECUENCIA && !p.mira) {
+			if (p.serie.get(p.van) != Color.values()[cual - 1]) {
+				fallar(j, "&cColor equivocado. &fHas perdido el aparato y esta base sigue protegida");
+				return;
+			}
+			sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F + 0.15F * p.van);
+			if (++p.van < p.serie.size()) {
+				ver(j, p);
+			} else {
+				superada(j, p, RONDAS.length);
+			}
+		} else if (p.tipo == Tipo.REFLEJOS) {
+			int lleva = ahora() - p.desde;
+			if (conDibujo(j) && lleva < retraso(j) + 3) {
+				return; // Ese clic era para los botones de antes.
+			}
+			if ((p.pideFigura ? p.figuras : p.colores).get(cual - 1) != p.pide || !conDibujo(j) && lleva > limite(p) + SIN_DIBUJO / 4) {
+				tropezar(j, p);
+				return;
+			}
+			sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F + 0.12F * p.van);
+			if (++p.van < ACIERTOS) {
+				ronda(j, p);
+			} else {
+				abierta(j, p);
+			}
+		}
+	}
+
+	/** Para la luz donde la estaba viendo, no donde va ya en el servidor. */
+	private static void parar(ServerPlayer j) {
+		Prueba p = PRUEBAS.get(j.getUUID());
+		if (p == null || !p.empezada || p.tipo != Tipo.PULSO) {
 			return;
 		}
-		sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F + 0.2F * p.van);
-		p.van++;
-		if (p.van < p.serie.size()) {
-			repetir(j, p);
-		} else if (++p.ronda < RONDAS.length) {
+		int visto = ahora() - retraso(j);
+		if (visto < p.desde) {
+			return;
+		}
+		int margen = Formularios.usa(j) ? 2 : 1;
+		if (IntStream.rangeClosed(visto - margen, visto + margen).noneMatch(t -> luz(p, t) == p.zona)) {
+			tropezar(j, p);
+			return;
+		}
+		sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.9F + 0.3F * p.ronda);
+		superada(j, p, PASOS.length);
+	}
+
+	private static void superada(ServerPlayer j, Prueba p, int rondas) {
+		if (++p.ronda < rondas) {
 			ronda(j, p);
 		} else {
-			PRUEBAS.remove(j.getUUID());
-			cerrar(j);
-			Asalto a = new Asalto();
-			a.pirata = j.getUUID();
-			a.hasta = ahora() + ASALTO;
-			ASALTOS.put(p.base, a);
-			PiezaBase.repasar(j.level(), p.base);
-			sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
-			j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y conseguir hasta &e" + BOTIN + " pilas"));
-			avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
+			abierta(j, p);
+		}
+	}
+
+	/** En el pulso y en los reflejos se perdona un fallo. */
+	private static void tropezar(ServerPlayer j, Prueba p) {
+		if (p.fallos++ > 0) {
+			fallar(j, "&cHas fallado dos veces. &fHas perdido el aparato y esta base sigue protegida");
+			return;
+		}
+		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F);
+		ronda(j, p);
+	}
+
+	private static void abierta(ServerPlayer j, Prueba p) {
+		PRUEBAS.remove(j.getUUID());
+		cerrar(j);
+		Asalto a = new Asalto();
+		a.pirata = j.getUUID();
+		a.hasta = ahora() + ASALTO;
+		ASALTOS.put(p.base, a);
+		PiezaBase.repasar(j.level(), p.base);
+		sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
+		j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y conseguir hasta &e" + BOTIN + " pilas"));
+		avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
+	}
+
+	/** Lo que cambia solo, en cada tic: el color que se enseña, la luz y los botones que nadie ha pulsado. */
+	private static void correr(ServerPlayer j, Prueba p, int t) {
+		boolean dibujo = conDibujo(j);
+		Aparato a = j.containerMenu instanceof Aparato x && x.prueba == p ? x : null;
+		switch (p.tipo) {
+			case SECUENCIA -> {
+				if (!p.mira) {
+					return;
+				}
+				int van = t - p.desde, n = Math.floorDiv(van, CADA);
+				if (n >= p.serie.size()) {
+					p.mira = false;
+					p.seVe = -1;
+					ver(j, p);
+					return;
+				}
+				int ahora = n >= 0 && van % CADA < SE_VE ? n : -1;
+				if (ahora == p.seVe) {
+					return;
+				}
+				p.seVe = ahora;
+				if (ahora >= 0) {
+					sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 1.2F);
+				}
+				if (a != null) {
+					a.contestar("");
+				} else if (!dibujo) {
+					Juegos.titulo(j, ahora < 0 ? " " : p.serie.get(ahora).pinta(), "&7Ronda " + (p.ronda + 1) + " de " + RONDAS.length, 0, SE_VE + 4, 0);
+				}
+			}
+			case PULSO -> {
+				if (a != null) {
+					a.mover(luz(p, t));
+				} else if (!dibujo) {
+					int luz = luz(p, t);
+					if (luz != p.seVe) {
+						p.seVe = luz;
+						StringBuilder carril = new StringBuilder();
+						for (int i = 0; i < CARRIL; i++) {
+							carril.append(i == luz ? i == p.zona ? "&f■" : "&e■" : i == p.zona ? "&a■" : "&8■");
+						}
+						Juegos.titulo(j, carril.toString(), "&fAgáchate en la verde &7· &e" + p.ronda + " de " + PASOS.length + " &7· &f" + quedan(p), 0, 40, 0);
+					}
+					boolean agachado = j.isShiftKeyDown();
+					if (agachado && !p.agachado) {
+						parar(j);
+					}
+					p.agachado = agachado;
+				}
+			}
+			case REFLEJOS -> {
+				if (dibujo && t - p.desde > limite(p) + retraso(j)) {
+					tropezar(j, p);
+				}
+			}
 		}
 	}
 
@@ -296,7 +517,15 @@ public final class Pirateo {
 	private static void cerrar(ServerPlayer j) {
 		if (j.containerMenu instanceof Aparato) {
 			j.closeContainer();
-		} else if (!Formularios.usa(j)) {
+		} else {
+			quitar(j);
+			j.connection.send(new ClientboundClearTitlesPacket(true));
+		}
+	}
+
+	/** Un formulario de Bedrock se cierra solo al pulsar. */
+	private static void quitar(ServerPlayer j) {
+		if (!Formularios.usa(j)) {
 			j.connection.send(net.minecraft.network.protocol.common.ClientboundClearDialogPacket.INSTANCE);
 		}
 	}
@@ -317,9 +546,6 @@ public final class Pirateo {
 
 	static void tick(MinecraftServer s) {
 		int t = s.getTickCount();
-		if (t % 10 != 0) {
-			return;
-		}
 		for (UUID id : List.copyOf(PRUEBAS.keySet())) {
 			Prueba p = PRUEBAS.get(id);
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
@@ -329,11 +555,17 @@ public final class Pirateo {
 				fallar(j, "&cHas salido de la base. &fHas perdido el aparato");
 			} else if (t > p.hasta) {
 				fallar(j, "&cSe ha acabado el tiempo. &fHas perdido el aparato");
-			} else if (p.mira > 0 && t > p.mira && !Formularios.usa(j)) {
-				repetir(j, p);
-			} else if (t % 20 == 0 && j.containerMenu instanceof Aparato a) {
-				a.contestar(""); // El reloj
+			} else {
+				if (p.empezada) {
+					correr(j, p, t);
+				}
+				if ((p.hasta - t) % 20 == 0 && PRUEBAS.get(id) == p && j.containerMenu instanceof Aparato a) {
+					a.contestar(""); // El reloj
+				}
 			}
+		}
+		if (t % 10 != 0) {
+			return;
 		}
 		PRUEBAS.values().forEach(p -> PiezaBase.chispas(s.overworld(), p.base));
 		for (Iterator<Map.Entry<Bases.Base, Asalto>> it = ASALTOS.entrySet().iterator(); it.hasNext();) {
@@ -408,11 +640,13 @@ public final class Pirateo {
 		return Component.empty().append(LAMINA.pieza(arte(fondo))).append(LAMINA.escribir("pirateo_nombre", 11, 42, nombre, CLARO)).append(LAMINA.escribir("pirateo_frase", 7, 42, frase, SUAVE));
 	}
 
-	/** La prueba, con cuatro botones grandes. Los dibuja herramientas/generar_menu_pirateo.py. */
+	/** Las tres pruebas. Las dibuja herramientas/generar_menu_pirateo.py. */
 	private static final class Aparato extends Botonera {
-		/** Cada cuánto va un color de la serie y cuánto mide, al enseñarla y al repetirla. */
-		private static final int GRANDE = 31, LADO_GRANDE = 28, CHICO = 19, LADO_CHICO = 15;
+		private static final int CHICO = 19, LADO_CHICO = 15, ENORME = 46, MITAD = 37, TECLA = 73, FIGURA = 20;
+		/** La primera casilla del carril de la luz. */
+		private static final int LUZ = 18;
 		private final Prueba prueba;
+		private int donde = -1;
 
 		Aparato(int id, Inventory inventario, ServerPlayer j, Prueba prueba) {
 			super(id, inventario, j);
@@ -420,22 +654,62 @@ public final class Pirateo {
 			this.colocar();
 		}
 
-		static Component dibujo(Prueba p) {
-			boolean mira = p.mira > 0;
-			int n = p.serie.size();
-			MutableComponent t = cabecera("prueba", "Piratear", mira ? "Memoriza la serie" : "Repite la serie")
-				.append(LAMINA.centrar("pirateo_tiempo", 9, 155, quedan(p), CLARO)).append(LAMINA.pieza(arte(mira ? "muestra" : "mandos")));
-			if (mira) {
-				t.append(LAMINA.centrar("pirateo_ronda", 8, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
-			} else {
-				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("luces").get(p.ronda).getAsString()));
+		private static String de(String lista, int n) {
+			return LAMINA.datos.getAsJsonArray(lista).get(n).getAsString();
+		}
+
+		private static String frase(Prueba p) {
+			if (!p.empezada) {
+				return "Prueba de " + p.tipo.nombre.toLowerCase();
 			}
-			int paso = mira ? GRANDE : CHICO, lado = mira ? LADO_GRANDE : LADO_CHICO, x = 88 - (paso * (n - 1) + lado) / 2;
-			for (int i = 0; i < n; i++) {
-				String cual = mira || i < p.van ? LAMINA.datos.getAsJsonArray(mira ? "grandes" : "chicas").get(p.serie.get(i).ordinal()).getAsString() : arte("hueco");
-				t.append(LAMINA.en(cual, x + paso * i, lado, 0xFFFFFF));
+			if (p.fallos > 0) {
+				return "Ya no puedes fallar";
+			}
+			return switch (p.tipo) {
+				case SECUENCIA -> p.mira ? "Memoriza los colores" : "Repite la secuencia";
+				case PULSO -> "Para la luz en la verde";
+				case REFLEJOS -> "Pulsa lo que se pide";
+			};
+		}
+
+		static Component dibujo(Prueba p) {
+			MutableComponent t = cabecera("prueba", "Piratear", frase(p)).append(LAMINA.centrar("pirateo_tiempo", 9, 155, quedan(p), CLARO));
+			if (!p.empezada) {
+				t.append(LAMINA.pieza(arte("explica"))).append(LAMINA.centrar("pirateo_ronda", 8, 88, p.tipo.nombre, 0xFFD66B));
+				for (int i = 0; i < p.tipo.explica.length; i++) {
+					t.append(LAMINA.centrar("pirateo_linea" + i, 7, 88, p.tipo.explica[i], CLARO));
+				}
+				return t;
+			}
+			switch (p.tipo) {
+				case SECUENCIA -> secuencia(t, p);
+				case PULSO -> t.append(LAMINA.pieza(arte("pulso"))).append(LAMINA.pieza(de("rondas", p.ronda))).append(LAMINA.en(arte("zona"), 7 + 18 * p.zona, 18, 0xFFFFFF));
+				case REFLEJOS -> {
+					t.append(LAMINA.pieza(arte("reflejos"))).append(LAMINA.centrar("pirateo_pide", 9, 88, pide(p), CLARO)).append(LAMINA.pieza(de("cuenta", p.van)));
+					for (int i = 0; i < 4; i++) {
+						int x = 5 + 93 * (i % 2);
+						var tecla = LAMINA.datos.getAsJsonArray("teclas").get(i / 2).getAsJsonArray().get(p.colores.get(i).ordinal()).getAsJsonArray();
+						t.append(LAMINA.en(tecla.get(0).getAsString(), x, MITAD, 0xFFFFFF)).append(LAMINA.en(tecla.get(1).getAsString(), x + MITAD, TECLA - MITAD, 0xFFFFFF))
+							.append(LAMINA.en(LAMINA.datos.getAsJsonArray("figuras").get(i / 2).getAsJsonArray().get(p.figuras.get(i).ordinal()).getAsString(), x + 26, FIGURA, 0xFFFFFF));
+					}
+				}
 			}
 			return t;
+		}
+
+		private static void secuencia(MutableComponent t, Prueba p) {
+			if (p.mira) {
+				t.append(LAMINA.pieza(arte("muestra"))).append(LAMINA.centrar("pirateo_ronda", 8, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
+				if (p.seVe >= 0) {
+					t.append(LAMINA.en(de("enormes", p.serie.get(p.seVe).ordinal()), 65, ENORME, 0xFFFFFF));
+				}
+				return;
+			}
+			t.append(LAMINA.pieza(arte("mandos"))).append(LAMINA.pieza(de("luces", p.ronda)));
+			int n = p.serie.size(), x = 88 - (CHICO * (n - 1) + LADO_CHICO) / 2;
+			for (int i = 0; i < n; i++) {
+				t.append(LAMINA.en(i < p.van ? de("chicas", p.serie.get(i).ordinal()) : arte("hueco"), x + CHICO * i, LADO_CHICO, 0xFFFFFF));
+			}
 		}
 
 		@Override
@@ -447,15 +721,37 @@ public final class Pirateo {
 		protected void decir(String frase) {
 		}
 
+		/** Lleva la luz a esa casilla: es un objeto, así que basta con cambiarlo de sitio, sin volver a mandar el dibujo. */
+		void mover(int casilla) {
+			if (casilla != this.donde) {
+				this.getContainer().setItem(LUZ + Math.max(0, this.donde), ItemStack.EMPTY);
+				this.donde = casilla;
+				this.poner();
+				this.broadcastChanges();
+			}
+		}
+
+		private void poner() {
+			this.getContainer().setItem(LUZ + this.donde, this.callado(con(icono(Items.PAPER, " "), "pirata_luz")));
+		}
+
 		@Override
 		protected void rellenar() {
-			if (this.prueba.mira > 0) {
-				this.boton(45, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fYa la tengo")), Pirateo::listo, 5, 108, 166, 14.6);
+			Prueba p = this.prueba;
+			if (p == null) {
 				return;
 			}
-			for (Color c : Color.values()) {
-				int n = c.ordinal(), columna = n % 2, fila = n / 2;
-				this.boton(18 + 18 * fila + 5 * columna, 4, 2, this.callado(icono(Items.PAPER, c.pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 36 * fila, 73, 33);
+			if (!p.empezada) {
+				this.boton(45, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fEmpezar")), Pirateo::listo, 5, 108, 166, 14.6);
+			} else if (p.tipo == Tipo.PULSO) {
+				this.donde = luz(p, ahora());
+				this.poner();
+				this.boton(36, 9, 2, this.callado(icono(Items.PAPER, "&fParar")), Pirateo::parar, 5, 91, 166, 33);
+			} else if (!p.mira) {
+				for (int i = 0; i < 4; i++) {
+					int n = i, columna = i % 2, fila = i / 2;
+					this.boton(18 + 18 * fila + 5 * columna, 4, 2, this.callado(icono(Items.PAPER, Color.values()[n].pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 36 * fila, TECLA, 33);
+				}
 			}
 		}
 	}
@@ -529,7 +825,7 @@ public final class Pirateo {
 			for (int k = 0; k < POR_PAGINA && this.pagina * POR_PAGINA + k < llenos.size(); k++) {
 				int n = llenos.get(this.pagina * POR_PAGINA + k);
 				ItemStack visto = c.getItem(n).copy();
-				this.muestra(9 + k, visto, List.of(guarda(visto) ? "&7No tienes espacio: guarda otros objetos" : "&eHaz clic para conseguirlo"), j -> this.llevarse(n, visto));
+				this.muestra(9 + k, visto, List.of(guarda(visto) ? "&7No puedes llevártelo: contiene otros objetos" : "&eHaz clic para conseguirlo"), j -> this.llevarse(n, visto));
 			}
 			if (this.paginas > 1) {
 				this.boton(7, 1, 1, icono(Items.ARROW, "&fAnterior"), j -> this.pasar(-1), 134, 17.4, 17.8, 11.2);

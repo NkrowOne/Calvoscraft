@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -463,7 +464,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		cabecera(p, x, y, ancho, cab, cabePaisaje ? this.tinte.escena + "_c" : null, Math.min(420, ancho), 52);
 		bajoCabecera(p, x, y + cab, ancho);
 		float tx = x + 20, cabe = ancho - 40;
-		if (this.salida != null) {
+		if (this.salida != null && !this.salidaAbajo()) {
 			boolean volver = this.salida.marcas.containsKey("volver");
 			this.redondo(p, this.salida, volver ? "flecha" : "cerrar", volver ? x + 12 : x + ancho - 40, y + 12, 28);
 			tx += volver ? 34 : 0;
@@ -631,7 +632,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			todo.addAll(despues);
 			return todo;
 		}
-		List<Boton> primeros = this.sueltos().stream().filter(b -> !b.marcas.containsKey("discreto")).toList(), otros = this.sueltos().stream().filter(b -> b.marcas.containsKey("discreto")).toList();
+		List<Boton> primeros = this.sueltos().stream().filter(b -> !b.marcas.containsKey("discreto")).toList(), otros = this.sueltos().stream().filter(b -> b.marcas.containsKey("discreto")).collect(Collectors.toCollection(ArrayList::new));
+		if (this.salidaAbajo()) {
+			otros.add(this.salida);
+		}
 		if (!primeros.isEmpty()) {
 			todo.add(new Rejilla(p, primeros, this.columnas(), ancho));
 		}
@@ -640,6 +644,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			todo.add(new Discretos(otros));
 		}
 		return todo;
+	}
+
+	/** El botón que cierra, con su texto debajo de los demás y no como un aspa: en las ventanas que preguntan antes de hacer algo. */
+	private boolean salidaAbajo() {
+		return this.salida != null && this.salida.marcas.containsKey("abajo");
 	}
 
 	private static boolean logo(Component c) {
@@ -1105,6 +1114,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 						p.cara(piel(t), true, cx, c - 8, 16, 4, f % 2 == 0 ? CARTA : HUNDIDA);
 						p.texto("gruesa_13", p.recortar("gruesa_13", t, cabe - 23), cx + 23, c + 4.5F, BLANCO);
 					} else {
+						String dibujo = q.get("dibujo");
+						if (dibujo != null) {
+							if (dibujo.startsWith("item/")) {
+								p.objeto(dibujo.substring(5), cx, c, 18);
+							} else {
+								p.imagenDe(dibujo, cx, c - 10, 20, BLANCO);
+							}
+							cx += 27;
+							cabe -= 27;
+						}
 						int[] color = {BLANCO};
 						celda.visit((s, z) -> {
 							color[0] = color(s);

@@ -19,6 +19,7 @@ import numpy as np
 
 import interiores
 import moderno as md
+import oficios
 import piezas as pz
 import rutas
 from comprobar import parcelas_guardadas
@@ -37,7 +38,7 @@ X, Z = np.meshgrid(np.arange(-R, R), np.arange(-R, R), indexing="ij")
 XC, ZC = X + 0.5, Z + 0.5
 D = np.hypot(XC, ZC)
 RAD = np.maximum(np.where(X < 0, -X - 1, X), np.where(Z < 0, -Z - 1, Z))
-meta = {"neones": [], "paseos": [], "norias": [], "animales": [], "particulas": [], "entradas": [], "edificios": []}
+meta = {"neones": [], "paseos": [], "norias": [], "animales": [], "particulas": [], "entradas": [], "edificios": [], "figuras": [], "ambiente": [], "bailes": []}
 
 
 def azar_desde(n):
@@ -757,7 +758,8 @@ def mercado(x0, z0):
         M.pon(i, h, k, b)
     punto = lambda i, k: {"x": x0 - k + 0.5, "y": P + 1, "z": z0 + i + 0.5}
     meta["mercado"] = {**punto(2, 1), "giro": -90, "llegada": {**punto(2, -2), "giro": 90}}
-    meta["neones"].append({"t": "MERCADO", "x": x0 + 1.06, "y": P + 4.13, "z": z0 + 2.5, "giro": -90, "e": 3.0})
+    meta["neones"].append({"t": "MERCADO", "x": x0 + 1.06, "y": P + 4.13, "z": z0 + 2.5, "giro": -90, "e": 3.0,
+                          "m": {"n": "rotulo/mercado_puesto", "x": x0 + 1.1, "y": P + 4.55, "z": z0 + 2.5, "ancho": 5}})
     ocupado[idx(x0 - 4, z0 - 2)[0]:idx(x0 + 5, 0)[0], idx(0, z0 - 2)[1]:idx(0, z0 + 7)[1]] = True
 
 
@@ -882,7 +884,8 @@ ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO
 
 def puertas(M, ancho, texto, atras, acento, rotulo=True):
     """Abre una entrada con su marquesina y apunta dónde queda, para el rótulo, el despeje de la calle y el comprobador."""
-    c0, c1 = md.portal_edificio(M, ancho, acento, rotulo)
+    oficio = oficios.COMERCIOS.get(texto)
+    c0, c1 = md.portal_edificio(M, ancho, acento, rotulo, oficio and oficio["fachada"])
     (x0, y, z0), (x1, _, z1), (xf, _, zf) = M.abs(c0, 1, 0), M.abs(c1, 1, 0), M.abs(c0, 1, -1)
     meta["entradas"].append({"n": texto + (" (detrás)" if atras else ""), "x": min(x0, x1), "y": y, "z": min(z0, z1), "dx": xf - x0, "dz": zf - z0, "ancho": c1 - c0 + 1,
                              "libre": 4 if atras or not rotulo else 5})
@@ -891,6 +894,14 @@ def puertas(M, ancho, texto, atras, acento, rotulo=True):
         e = min(3.1, (ancho - 2.8) / (0.165 * len(texto)))
         meta["neones"].append({"t": texto, "x": round((x0 + x1 + 1) / 2 + (xf - x0) * 1.56, 2), "y": round(y + 3.5 - 0.125 * e, 2), "z": round((z0 + z1 + 1) / 2 + (zf - z0) * 1.56, 2),
                                "giro": {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[xf - x0, zf - z0], "e": round(e, 2)})
+        q, dx, dz = meta["neones"][-1], xf - x0, zf - z0
+        largo = {11: 11, 16: 14}.get(ancho - 2, 10)
+        q["m"] = {"n": f"rotulo/{oficio['id']}", "x": round((x0 + x1 + 1) / 2 + dx * 1.62, 2), "y": y + 5.2, "z": round((z0 + z1 + 1) / 2 + dz * 1.62, 2), "ancho": largo}
+        if "gira" in oficio:  # la derecha de quien mira el rótulo es (dz, -dx)
+            cual, a, h, e = oficio["gira"]
+            fuera = 0.85 if cual == "bola" else 0.7
+            meta["figuras"].append({"m": "arma/pizza" if cual == "pizza" else f"rotulo/gira_{cual}", "x": round(q["m"]["x"] + dz * a + dx * fuera, 2), "y": round(y + 5.2 + h, 2), "z": round(q["m"]["z"] - dx * a + dz * fuera, 2),
+                                    "giro": q["giro"] + 180 * (cual == "pizza"), "e": e if cual == "pizza" else round(e / 3, 3), "modo": {"pizza": "rueda", "moneda": "vaiven"}.get(cual, "giro"), "vista": 1})
 
 
 for xa, za, n, w, d, pisos, estilo, op, rotulo_t, (sx, sz) in SOLARES:
@@ -916,6 +927,8 @@ for atras in (False, True):
 interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18, nt, 1, rng, meta["neones"], {(i, k) for i in range(6, 12) for k in range(6, 12)})
 meta["estantes"] += interiores.ESTANTES
 meta["vitrinas"] = interiores.PIEZAS
+meta["figuras"] += interiores.FIGURAS
+meta["ambiente"], meta["bailes"] = interiores.AMBIENTE, interiores.BAILES
 meta |= interiores.TIENDAS
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})

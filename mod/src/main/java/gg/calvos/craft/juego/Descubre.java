@@ -11,6 +11,7 @@ import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
+import gg.calvos.craft.red.AvisoPayload;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,14 +20,15 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,6 +40,9 @@ public final class Descubre {
 	/** Lo que paga cada lugar. Al encontrar el último se añade una tirada gratis. */
 	static final int PAGA = 25;
 	private static final int CADA = 10;
+	/** Los avisos de los lugares, y los tics que está cada uno a la vista. */
+	private static final String SERIE = "lugar:";
+	private static final int A_LA_VISTA = 5 * 20;
 	private static final double DESNIVEL = 14;
 
 	/**
@@ -186,16 +191,23 @@ public final class Descubre {
 			c.fichas += quedan == 0 ? 1 : 0;
 		});
 		Misiones.sonar(j, quedan == 0 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, quedan == 0 ? 0.7F : 0.35F, quedan == 0 ? 1 : 1.35F);
-		j.connection.send(new ClientboundSetTitlesAnimationPacket(6, 44, 14));
-		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de("&fLugar descubierto &8· &e" + (todos - quedan) + " de " + todos)));
-		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de("&e&l" + l.rotulo)));
-		MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+" + PAGA + " monedas&f. " + l.dice + " ");
-		if (quedan == 0) {
-			t.append(Texto.de("&a&lYa conoces toda la ciudad. &fTienes &duna tirada gratis &fen la Calvomática."));
-		} else if (Seguimiento.lugar(j) == null) {
-			t.append(Texto.boton("&a[Buscar otro lugar]", "/descubrir siguiente", quedan == 1 ? "&7Te queda uno" : "&7Te quedan " + quedan));
+		// Con el modpack, una tarjeta dorada, sin título en mitad de la pantalla ni líneas en el chat. Sin él, un logro de Minecraft y una línea en el chat.
+		String cuantos = "Lugar descubierto · " + (todos - quedan) + " de " + todos;
+		if (Peticiones.avisar(j, new AvisoPayload(SERIE + l.clave, "descubre", cuantos, l.rotulo, "+" + PAGA + " monedas", l.dice, A_LA_VISTA))) {
+			if (quedan == 0) {
+				Peticiones.avisar(j, new AvisoPayload(SERIE + "todos", "calvomatica", TITULO, "Ciudad completa", "Tirada gratis", "Ya conoces todos los lugares. Úsala en la Calvomática.", A_LA_VISTA));
+			}
+		} else {
+			Item dibujo = BuiltInRegistries.ITEM.getOptional(Identifier.parse(l.icono)).filter(i -> !l.icono.contains(":")).orElse(Items.COMPASS);
+			LogroDeSerie.mostrar(j, new ItemStack(dibujo), "Lugar: " + l.rotulo);
+			MutableComponent t = Texto.aviso("&aHas descubierto " + l.nombre + ": &e+" + PAGA + " monedas&f. " + l.dice + " ");
+			if (quedan == 0) {
+				t.append(Texto.de("&a&lYa conoces toda la ciudad. &fTienes &duna tirada gratis &fen la Calvomática."));
+			} else if (Seguimiento.lugar(j) == null) {
+				t.append(Texto.boton("&a[Buscar otro lugar]", "/descubrir siguiente", quedan == 1 ? "&7Te queda uno" : "&7Te quedan " + quedan));
+			}
+			j.sendSystemMessage(t);
 		}
-		j.sendSystemMessage(t);
 		if (buscaba && !seguir(j)) {
 			Seguimiento.dejar(j);
 		}

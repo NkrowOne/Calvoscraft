@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
@@ -285,6 +286,14 @@ abstract class Botonera extends ChestMenu {
 		return false;
 	}
 
+	private static final Map<ServerPlayer, Integer> ULTIMO = new WeakHashMap<>();
+
+	/** Un botón por instante: nadie pulsa más deprisa, y algunos calculan bastante. */
+	private boolean toca() {
+		Integer ahora = CalvosCraft.servidor().getTickCount();
+		return !ahora.equals(ULTIMO.put(this.jugador, ahora));
+	}
+
 	private void sonar() {
 		Vec3 p = this.jugador.position();
 		this.jugador.connection.send(new ClientboundSoundPacket(SoundEvents.UI_BUTTON_CLICK, SoundSource.MASTER, p.x, p.y, p.z, 0.3F, 1.1F, 0));
@@ -302,7 +311,7 @@ abstract class Botonera extends ChestMenu {
 			return;
 		}
 		Consumer<ServerPlayer> accion = hueco >= HUECOS ? this.propio(hueco) : this.acciones.get(hueco);
-		if (accion != null && tipo == ContainerInput.PICKUP) {
+		if (accion != null && tipo == ContainerInput.PICKUP && this.toca()) {
 			this.sonar();
 			accion.accept(this.jugador);
 		} else {

@@ -8,6 +8,7 @@ Los muebles son de PolyDecorations y Toms Server Additions: se ven sin instalar 
 import re
 
 import moderno as md
+import oficios
 
 GIRO_TSA = {"north": 0, "east": 2, "south": 4, "west": 6}
 RELOJ = {"north": "east", "east": "south", "south": "west", "west": "north"}
@@ -18,6 +19,8 @@ TAMANO = {"dresser": (2, 2), "large_cabinet": (2, 3), "cabinet": (2, 2), "shelf"
 
 # Lo que se ve en los escaparates (Estantes.java) y las tiendas en las que se compra, con el sitio de quien atiende (Vecinos.java y Mostrador.java).
 ESTANTES, PIEZAS, TIENDAS = [], [], {}
+# Las figuras de los locales y lo que sale de ellas: vaho, humo, notas... (Comercios.java).
+FIGURAS, AMBIENTE, BAILES = [], [], []
 
 
 def nombre_tsa(mueble, madera):
@@ -30,7 +33,8 @@ def nombre_tsa(mueble, madera):
 class Local:
     """Una planta de un edificio, en coordenadas de su Marco. `y` es la altura del suelo y `techo` lo que hay libre."""
 
-    def __init__(self, M, ancho, fondo, y, techo, madera, rng, neones, reserva=()):
+    def __init__(self, M, ancho, fondo, y, techo, madera, rng, neones, reserva=(), oficio=None):
+        self.oficio, self.muro = oficio, "gray_concrete"
         self.M, self.ancho, self.y, self.techo, self.madera, self.rng, self.neones = M, ancho, y, techo, madera, rng, neones
         self.c0, self.c1 = md.centro(ancho)
         k = md.fondo_escalera(fondo)
@@ -118,14 +122,64 @@ class Local:
     def lampara(self, ala, u, v, b="lantern[hanging=true]"):
         self.pon(ala, u, v, self.techo, b)
 
-    def aviso(self, ala, v, texto):
-        """Cartel de tres bloques en la fachada lateral, a la altura de los ojos y mirando al pasillo."""
+    def viste(self, muro, lleno="", techo=None, nucleo=None, frente=True):
+        """Paredes de dentro. `lleno`: las alas en las que también se tapan las ventanas, para colgar cosas; `frente`: también lo macizo de la fachada, por dentro."""
+        self.muro = muro
+        hondo = max(z for _, z in self.todo)
+        for ala, x in (("i", self.pared), ("d", self.ancho - 1 - self.pared)):
+            for z in range(1, hondo + 2):
+                for h in range(1, 5):
+                    b = self.M.ver(x, self.y + h, z)
+                    if b == "air" or b.startswith("light["):
+                        continue
+                    if "glass" not in b or ala in lleno and 1 < z <= hondo:
+                        self.M.pon(x, self.y + h, z, muro)
+        k = max(z for x, z in self.todo if x == self.c0 and all((x, q) in self.todo for q in range(2, z + 1))) + 1
+        for x in (self.c0, self.c1):
+            for z in range(2, hondo + 1):  # el muro de la escalera
+                if self.M.ver(x, self.y + 2, z) in ("white_concrete", "cut_sandstone", "gray_concrete", "stone_bricks", "polished_andesite", "smooth_quartz", "smooth_stone") and "ladder" in self.M.ver(x, self.y + 2, z - 1):
+                    for h in range(1, 5):
+                        self.M.pon(x, self.y + h, z, nucleo or muro)
+        if techo:
+            for x, z in self.todo:
+                if self.M.ver(x, self.y + 5, z) in ("spruce_planks", "smooth_quartz", "smooth_stone"):
+                    self.M.pon(x, self.y + 5, z, techo)
+
+    def cartel(self, ala, v, n=None):
+        """Uno de los dos carteles del comercio (oficios.py), en la fachada lateral, a la altura de los ojos y mirando al pasillo."""
+        n = "id".index(ala) if n is None else n
+        c = self.oficio["carteles"][n]
         x = self.pared if ala == "i" else self.ancho - 1 - self.pared
-        for t in range(3):
-            self.M.pon(x, self.y + 3, 2 + v + t, "gray_concrete")
+        largo = 6 if c[0] == "encerado" else 3
+        for t in range(largo):
+            for h in (3,):
+                if "glass" in self.M.ver(x, self.y + h, 2 + v + t) or self.M.ver(x, self.y + h, 2 + v + t) == "air":
+                    self.M.pon(x, self.y + h, 2 + v + t, self.muro)
+        texto = oficios.texto(c) or "12 x 12 = 144"
         lineas = texto.split("\n")
         e = round(min(1.5, 2.75 / (0.165 * max(map(len, lineas))), 0.9 / (0.25 * len(lineas))), 2)
-        self.neones.append({"t": texto, "e": e, **self.punto(ala, v + 1, 3.5 - 0.125 * e * len(lineas))})
+        q = self.punto(ala, v + (largo - 1) / 2, 3.5) if largo % 2 else self.punto2(ala, v + largo // 2, 3.0)
+        self.neones.append({"t": texto, "e": e, **q, "y": round(q["y"] - 0.125 * e * len(lineas), 2), "m": {"n": f"rotulo/{self.oficio['id']}_{'id'[n]}", "y": q["y"], "ancho": largo if largo == 3 else 6, "dentro": True}})
+
+    def punto2(self, ala, v, h):
+        """Como `punto`, pero en la raya entre dos bloques."""
+        a, b = self.punto(ala, v - 1, h), self.punto(ala, v, h)
+        return {**a, "x": (a["x"] + b["x"]) / 2, "z": (a["z"] + b["z"]) / 2}
+
+    def figura(self, modelo, ala, u, v, h, e, mira="d", modo="", fuera=0.0, vista=0.4, **mas):
+        """Una pieza suelta, con el centro a `h` del suelo del local. `modo`: giro (da vueltas), vaiven o tren."""
+        x, z = self.sitio(ala, u, v)
+        a, y, b = self.M.abs(int(x), self.y, int(z))
+        dx, dz = PASO[self.lado(ala, mira)]
+        (c, _, d) = self.M.abs(int(x) + dx, 0, int(z) + dz)
+        giro = {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[c - a, d - b]
+        FIGURAS.append({"m": modelo, "x": round(a + 0.5 + (c - a) * fuera, 3), "y": round(y + h, 3), "z": round(b + 0.5 + (d - b) * fuera, 3), "giro": giro, "e": e, "modo": modo, "vista": vista, **mas})
+
+    def sale(self, que, ala, u, v, h):
+        """Partículas, solo con alguien cerca."""
+        x, z = self.sitio(ala, u, v)
+        a, y, b = self.M.abs(x, self.y, z)
+        AMBIENTE.append({"p": que, "x": a + 0.5, "y": round(y + h, 2), "z": b + 0.5})
 
     def balda(self, ala, u, v, h, objetos, mira="d", madera="birch"):
         """Estante con tres cosas a la vista."""
@@ -178,13 +232,14 @@ class Local:
 
 # --- Locales a pie de calle ----------------------------------------------------------------------------------
 def banco(s):
+    s.viste("chiseled_quartz_block", nucleo="quartz_pillar[axis=y]", techo="smooth_quartz")
     s.suelo("polished_diorite", "smooth_quartz")
     s.mostrador("i", range(1, 7), "smooth_quartz", None)
     for v in range(1, 7):
         s.pon("i", 1, v, 2, "tsa:document_stack[rotation=2]" if v in (2, 5) else "iron_bars")
     s.fila("i", [0], (2, 4, 6), 1, "tsa:pile_of_gold_ingots[rotation=2]")
     s.fila("i", [0], (3, 5), 1, "polydecorations:cardboard_box[facing=$d]")
-    s.aviso("i", 3, "COMPRAMOS PELO\nPAGAMOS EN ORO")
+    s.cartel("i", 3)
     # Cámara acorazada: balas de pelo y tres lingotes.
     s.fila("d", [2], (3, 4, 6, 7), 1, "iron_bars")
     s.fila("d", [2], range(3, 8), 3, "iron_block")
@@ -194,12 +249,16 @@ def banco(s):
     s.pon("d", 1, 3, 1, "tsa:pile_of_gold_ingots[rotation=1]")
     s.pon("d", 1, 7, 1, "tsa:pile_of_iron_ingots[rotation=3]")
     s.pon("d", 1, 5, 1, "tsa:scattered_gold_coins[rotation=0]")
-    s.aviso("d", 3, "CÁMARA ACORAZADA\nHAY TRES PELOS")
+    s.cartel("d", 3)
     s.mueble("d", 0, 1, "bench")
     s.planta("d", 0, 0)
+    s.fila("i", [0], (1, 7), 1, "gold_block")
+    s.fila("i", [0], (1, 7), 2, "lantern[hanging=false]")
+    s.sale("oro", "d", 1, 5, 1.5)
 
 
 def libreria(s):
+    s.viste("bookshelf", "", nucleo="spruce_planks")
     s.suelo("spruce_planks")
     for ala in "id":
         s.fila(ala, [0], range(0, 9), 1, "bookshelf")
@@ -210,11 +269,16 @@ def libreria(s):
         s.mueble("d", 2, v, "slim_shelf", "d")
     s.mesa("d", 0, "polydecorations:globe[facing=$d]")
     s.mesa("i", 6, "lantern[hanging=false]")
-    s.aviso("i", 3, "«CALVO Y FELIZ»\nTOMOS I A XII")
-    s.aviso("d", 3, "SILENCIO: SE OYE\nBRILLAR LA CALVA")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    for ala in "id":
+        s.lampara(ala, 1, 2)
+        s.lampara(ala, 1, 6)
+    s.sale("letras", "i", 2, 0, 2.6)
 
 
 def juguetes(s):
+    s.viste("light_blue_concrete", "", nucleo="yellow_concrete", techo="white_concrete")
     s.suelo("white_concrete", "light_blue_concrete")
     vivos = ["red_wool", "yellow_wool", "lime_wool", "light_blue_wool", "orange_wool", "pink_wool"]
     s.fila("i", [0], range(1, 9), 1, vivos)
@@ -227,12 +291,18 @@ def juguetes(s):
     s.fila("d", [0], range(1, 9, 2), 1, vivos)
     s.mueble("d", 1, 6, "sidetable", "d", "birch")
     s.pon("d", 2, 0, 1, "polydecorations:basket[facing=$d]")
-    s.aviso("i", 3, "MUÑECOS CALVOS\nDE SERIE")
-    s.aviso("d", 3, "EL PELO SE VENDE\nPOR SEPARADO")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    # El tren da paseos por su vía.
+    s.figura("rotulo/tren", "i", 2, 4, 1.42, 0.4, "s", "tren", tramo=2)
+    for v, c in ((1, "red"), (4, "lime"), (7, "orange")):  # globos en el techo
+        s.pon("d", 1, v, 4, f"{c}_concrete")
+        s.pon("d", 1, v, 3, "iron_chain[axis=y]")
 
 
 def bazar(s):
     """Instrumentos, armas raras y cosas de medio mundo. Despacha Gus."""
+    s.viste("dark_oak_planks", "", nucleo="purple_terracotta")
     s.suelo("spruce_planks", "dark_oak_planks")
     # El mostrador, y detrás, la pared de instrumentos.
     s.mostrador("d", range(2, 7), "dark_oak_planks", None)
@@ -264,11 +334,16 @@ def bazar(s):
     s.pon("i", 0, 10, 2, "polydecorations:cardboard_box[facing=$n]")
     s.pon("i", 1, 10, 1, "polydecorations:basket[facing=$n]")
     s.atiende("bazar", "d", 4)
-    s.aviso("i", 4, "SI HACE RUIDO,\nLO VENDEMOS")
-    s.aviso("d", 4, "RAREZAS DE\nMEDIO MUNDO")
+    s.cartel("i", 4)
+    s.cartel("d", 4)
+    for ala in "id":
+        for v, c in ((2, "soul_lantern"), (5, "lantern"), (8, "soul_lantern")):
+            s.pon(ala, 2, v, 4, f"{c}[hanging=true]")
+    s.sale("notas", "d", 1, 1, 2.2)
 
 
-def cafeteria(s, base="spruce_planks", aviso="CAFÉ SOLO:\nCOMO TU ÚLTIMO PELO", otro="HOY INVITA IVY\n(MENTIRA)"):
+def cafeteria(s, base="spruce_planks"):
+    s.viste("bricks", "i", nucleo="spruce_planks")
     s.suelo("birch_planks", "stripped_birch_wood[axis=y]")
     s.mostrador("i", range(1, 8), base, None)
     for v, b in ((1, "cake[bites=0]"), (2, "potted_oxeye_daisy"), (4, "candle[candles=2,lit=true]"), (6, "cake[bites=3]"), (7, "potted_allium")):
@@ -279,12 +354,20 @@ def cafeteria(s, base="spruce_planks", aviso="CAFÉ SOLO:\nCOMO TU ÚLTIMO PELO"
         s.mesa("d", v)
     s.mueble("d", 0, 7, "bench")
     s.planta("d", 2, 7, "fern")
-    s.aviso("i", 3, aviso)
-    s.aviso("d", 3, otro)
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    s.balda("i", 0, 2, 2, ["brown_dye", "cookie", "brown_dye"], madera="spruce")
+    s.balda("i", 0, 7, 2, ["cookie", "cake", "cookie"], madera="spruce")
+    for v in (1, 4, 7):
+        s.lampara("i", 1, v)
+    for v in (1, 5):
+        s.lampara("d", 1, v)
+    s.sale("vaho", "i", 0, 3, 2.1)
 
 
-def restaurante(s, color, avisos, mesa="candle[candles=3,lit=true]"):
+def restaurante(s, color, mesa="candle[candles=3,lit=true]"):
     """Cocina a la vista a un lado y mesas al otro."""
+    s.viste("red_concrete", "i", nucleo="white_concrete", techo="white_concrete")
     s.suelo("polished_diorite", f"{color}_terracotta" if color in ("white", "light_gray") else "smooth_quartz")
     s.mostrador("i", range(1, 8), f"{color}_concrete", None)
     s.fila("i", [1], (1, 3, 5, 7), 2, ["cake[bites=0]", "polydecorations:basket[facing=$d]", "potted_red_tulip", "tsa:small_gold_coin_piles[rotation=2]"])
@@ -293,11 +376,19 @@ def restaurante(s, color, avisos, mesa="candle[candles=3,lit=true]"):
     for v in (0, 3, 6):
         s.mesa("d", v, mesa)
     s.fila("d", [0], (0, 4, 8), 1, "polydecorations:long_flower_pot[axis=z]")
-    for ala, t in zip("id", avisos):
-        s.aviso(ala, 3, t)
+    for ala in "id":
+        s.cartel(ala, 3)
+    for ala in "id":  # zócalo de cuadros, como en los de carretera
+        x = s.pared if ala == "i" else s.ancho - 1 - s.pared
+        for z in range(2, 11):
+            if "glass" not in s.M.ver(x, s.y + 1, z):
+                s.M.pon(x, s.y + 1, z, "black_concrete" if z % 2 else "white_concrete")
+    s.sale("humo", "i", 0, 1, 2.1)
+    s.sale("humo", "i", 0, 4, 2.1)
 
 
 def sushi(s):
+    s.viste("stripped_bamboo_block[axis=y]", "", nucleo="red_concrete", techo="bamboo_mosaic")
     s.suelo("bamboo_planks", "bamboo_mosaic")
     for ala in "id":
         for v in (1, 5):
@@ -311,12 +402,20 @@ def sushi(s):
         s.mueble(ala, 0, 7, "small_dresser", "d", "bamboo")
     for ala in "id":
         s.silla(ala, 1, 3, "f", "bamboo")
-    s.aviso("i", 3, "PESCADO CRUDO,\nCALVA PULIDA")
-    s.aviso("d", 3, "MAKI SIN ALGA:\nCALVO TAMBIÉN")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    # Farolillos de papel y cortinillas.
+    for ala in "id":
+        for v in (2, 6):
+            s.pon(ala, 1, v, 4, "red_wool" if ala == "i" else "white_wool")
+        s.pon(ala, 0, 8, 1, "potted_cherry_sapling")
+    s.sale("vaho", "i", 0, 1, 2.4)
+    s.sale("vaho", "d", 0, 5, 2.4)
 
 
 def sastreria(s):
     """Mochilas, telas y complementos."""
+    s.viste("stripped_birch_wood[axis=y]", "", nucleo="pink_terracotta")
     s.suelo("birch_planks", "stripped_birch_wood[axis=y]")
     # El mostrador, con rollos de tela, y detrás, lo que está por entregar.
     s.mostrador("d", range(2, 7), "pink_terracotta", None)
@@ -342,11 +441,15 @@ def sastreria(s):
             s.pon("i", 0, v, 2, f"{c}_wool")
     s.alfombra("i", [1, 2], range(3, 8), "pink")
     s.atiende("sastreria", "d", 4)
-    s.aviso("i", 4, "TELAS DE TODOS\nLOS COLORES")
-    s.aviso("d", 4, "MOCHILAS\nA MEDIDA")
+    s.cartel("i", 4)
+    s.cartel("d", 4)
+    for ala in "id":
+        for v in (3, 7):
+            s.lampara(ala, 2, v)
 
 
 def bar(s):
+    s.viste("spruce_planks", "i", nucleo="stripped_spruce_wood[axis=y]")
     s.suelo("dark_oak_planks")
     s.mostrador("i", range(1, 8), "stripped_dark_oak_wood[axis=z]", None)
     s.fila("i", [1], (1, 3, 6), 2, ["candle[candles=2,lit=true]", "potted_poppy", "lantern[hanging=false]"])
@@ -356,14 +459,20 @@ def bar(s):
         s.silla("i", 2, v, "f", "darkoak")
     for v in (0, 4):
         s.mesa("d", v)
-    s.pon("d", 0, 7, 1, "jukebox[has_record=true]")
+    s.pon("d", 0, 7, 1, "barrier")
     s.pon("d", 0, 3, 1, "polydecorations:brazier[lit=true]")
-    s.aviso("i", 3, "LA CAÑA, FRÍA\nLA CALVA, AL AIRE")
-    s.aviso("d", 3, "NO SE FÍA\nA MELENUDOS")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    s.figura("rotulo/jukebox", "d", 0, 7, 2.12, 0.75, fuera=0.0)
+    s.sale("notas", "d", 0, 7, 3.5)
+    for v in (1, 4, 7):
+        s.lampara("i", 1, v)
+    s.lampara("d", 1, 5)
 
 
 def armeria(s):
     """Armas, armaduras y kits. La forja, a la derecha; quien despacha, a la izquierda."""
+    s.viste("deepslate_bricks", "id", techo="dark_oak_planks", nucleo="dark_oak_planks")
     s.suelo("polished_deepslate", "deepslate_tiles")
     s.mostrador("d", range(2, 7), "polished_blackstone_bricks", None)
     s.pon("d", 1, 2, 2, "anvil[facing=$n]")
@@ -383,24 +492,37 @@ def armeria(s):
     s.pon("i", 0, 8, 2, "target[power=0]")
     s.pon("i", 1, 4, 1, "anvil[facing=$n]")
     s.atiende("armeria", "d", 4)
-    s.aviso("i", 3, "SE AFILA CASI\nDE TODO")
-    s.aviso("d", 4, "ARMAS, ESCUDOS\nY KITS")
+    s.cartel("i", 3)
+    s.cartel("d", 4)
+    s.figura("rotulo/panoplia", "d", 0, 4, 4.3, 4 / 3, fuera=-0.42)
+    for ala, v in (("i", 2), ("i", 7), ("d", 1), ("d", 7)):
+        s.pon(ala, 1, v, 4, "lantern[hanging=true]")
+    s.pon("i", 0, 4, 4, "deepslate_brick_wall")
+    s.sale("chispas", "i", 0, 4, 2.1)
 
 
 def comida(s):
     """La pizzería, que también vende comida para llevar: el horno y quien despacha a un lado, y mesas al otro."""
     for _ in range(4):
         s.rng.choice(range(4))  # el azar de restaurante(), para que el resto de la ciudad no cambie
-    s.suelo("polished_diorite", "smooth_quartz")
-    s.mostrador("i", range(2, 8), "red_concrete", None)
-    s.pon("i", 1, 2, 2, "cake[bites=0]")
+    s.viste("bricks", "i", nucleo="bricks")
+    s.suelo("red_terracotta", "white_concrete")
+    s.fila("i", [1], (2, 4, 6), 1, "red_concrete")
+    s.fila("i", [1], (3, 5, 7), 1, "white_concrete")
     s.pon("i", 1, 6, 2, "polydecorations:basket[facing=$d]")
     s.pon("i", 1, 7, 2, "potted_red_tulip")
     for v, cosas in ((2, ["bread", "cookie", "pumpkin_pie"]), (6, ["cooked_beef", "cooked_chicken", "baked_potato"])):
         s.pon("i", 0, v, 1, "smoker[facing=$d,lit=true]")
         s.balda("i", 0, v, 2, cosas, madera="spruce")
     s.pon("i", 0, 7, 1, "furnace[facing=$d,lit=true]")
-    s.pon("i", 0, 8, 1, "barrel[facing=up,open=false]")
+    # El horno de leña.
+    s.pon("i", 0, 8, 1, "bricks")
+    s.pon("i", 0, 8, 2, "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
+    s.pon("i", 0, 8, 3, "brick_slab[type=top]")
+    s.pon("i", 0, 8, 4, "brick_wall")
+    s.pon("i", 0, 9, 1, "bricks")
+    s.pon("i", 0, 9, 2, "bricks")
+    s.pon("i", 0, 9, 3, "brick_slab[type=bottom]")
     for v in (2, 6):
         s.mesa("d", v)
     s.pon("d", 0, 5, 1, "polydecorations:long_flower_pot[axis=z]")
@@ -408,11 +530,16 @@ def comida(s):
         ("i", 1): (["bread", "cookie", "bread"], "minecraft:bread", 0.95), ("i", 0): (["apple", "golden_apple", "carrot"], "minecraft:golden_apple", 0.95),
         ("d", 1): (["pumpkin_pie", "cookie", "melon_slice"], "minecraft:pumpkin_pie", 0.95), ("d", 0): (["cooked_beef", "cooked_porkchop", "cooked_chicken"], "minecraft:cooked_beef", 0.95)})
     s.atiende("comida", "i", 4)
-    s.aviso("i", 4, "COMIDA\nPARA LLEVAR")
-    s.aviso("d", 3, "BORDE RELLENO\nDE MÁS BORDE")
+    s.cartel("i", 4)
+    s.cartel("d", 3)
+    s.figura("arma/pizza_picante", "i", 1, 2, 2.08, 0.85, tumbada=True)
+    for v in (2, 7):
+        s.lampara("d", 1, v)
+    s.lampara("i", 2, 5)
 
 
 def cine(s):
+    s.viste("red_terracotta", "i", nucleo="black_concrete", techo="black_concrete")
     s.suelo("red_terracotta", "black_concrete")
     x = s.ancho - 2  # la pantalla ocupa la pared derecha
     for v in range(1, 8):
@@ -423,10 +550,14 @@ def cine(s):
         for v in (1, 2, 3, 5, 6, 7):
             s.silla("i", u, v, "d", "crimson")
     s.pon("d", 2, 0, 1, "polydecorations:trashcan[facing=$d]")
-    s.neones.append(dict(s.punto("d", 4, 2.35), t="HOY: EL PLANETA\nDE LOS CALVOS", e=1.15))
+    s.neones.append(dict(s.punto("d", 4, 2.35), t="3...", e=1.15, m={"n": "rotulo/pantalla", "y": round(s.punto("d", 4, 3.0)["y"], 2), "ancho": 5.2, "dentro": True}))
+    s.pon("i", 1, 8, 1, "polydecorations:cardboard_box[facing=$n]")
+    s.cartel("i", 1, 0)
+    s.cartel("i", 5, 1)
 
 
 def hotel(s):
+    s.viste("stripped_oak_wood[axis=y]", "i", nucleo="blue_terracotta", techo="smooth_quartz")
     s.suelo("polished_diorite", "light_blue_terracotta")
     s.mostrador("i", range(2, 7), "stripped_oak_wood[axis=z]", None)
     s.pon("i", 1, 2, 2, "bell[attachment=floor,facing=$d]")
@@ -441,11 +572,15 @@ def hotel(s):
     s.planta("d", 0, 3)
     s.planta("i", 0, 0)
     s.fila("d", [0], (7, 8), 1, "polydecorations:cardboard_box[facing=$d]")
-    s.aviso("i", 3, "HABITACIONES\nSIN SECADOR")
-    s.aviso("d", 3, "DESAYUNO: 8 A 11\nPEINE: NUNCA")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    for ala in "id":
+        s.lampara(ala, 1, 2)
+        s.lampara(ala, 1, 6)
 
 
 def mercado(s):
+    s.viste("spruce_planks", "", nucleo="spruce_planks", techo="spruce_planks")
     s.suelo("stone_bricks", "polished_andesite")
     for ala, frutas in (("i", ["melon", "pumpkin", "hay_block[axis=y]", "composter[level=7]"]), ("d", ["barrel[facing=up]", "composter[level=8]", "sponge", "dried_kelp_block"])):
         for v in (1, 2, 4, 5, 7, 8):
@@ -456,11 +591,15 @@ def mercado(s):
         for v in (1, 4, 7):
             c = {1: "green", 4: "white", 7: "green"}[v]
             s.fila(ala, [0, 1], (v, v + 1), 4, f"{c}_wool")
-    s.aviso("i", 3, "SANDÍAS CALVAS\nA 2 MONEDAS")
-    s.aviso("d", 3, "CHAMPÚ: 0 VENTAS\nEN 12 AÑOS")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    for ala in "id":
+        for v in (3, 6):
+            s.pon(ala, 1, v, 4, "lantern[hanging=true]")
 
 
 def radio(s):
+    s.viste("gray_wool", "", nucleo="cyan_concrete", techo="gray_concrete")
     s.suelo("spruce_planks", "gray_concrete")
     s.mostrador("i", range(2, 7), "gray_concrete", None)
     for v, b in ((2, "note_block"), (3, "tsa:document_stack[rotation=2]"), (4, "end_rod[facing=up]"), (6, "jukebox[has_record=true]")):
@@ -475,11 +614,15 @@ def radio(s):
     s.alfombra("d", [1, 2], range(3, 8), "cyan")
     s.silla("d", 1, 7, "n")
     s.planta("d", 0, 0)
-    s.aviso("i", 3, "EN ANTENA:\nCALVOS FM")
-    s.aviso("d", 3, "HILO MUSICAL\nPARA CABEZAS LISAS")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    s.sale("notas", "d", 0, 5, 2.4)
+    for v in (1, 7):
+        s.lampara("i", 1, v)
 
 
 def peluqueria(s):
+    s.viste("white_concrete", "", nucleo="light_blue_concrete", techo="smooth_quartz")
     s.suelo("white_terracotta", "light_gray_concrete")
     x = 1  # espejos
     for v in (1, 4, 7):
@@ -495,16 +638,18 @@ def peluqueria(s):
     s.fila("d", [0, 1], (7, 8), 1, "cobweb")
     s.pon("d", 0, 7, 2, "cobweb")
     s.pon("d", 1, 2, 1, "potted_dead_bush")
-    s.aviso("d", 3, "CERRADO POR FALTA\nDE CLIENTELA")
+    s.cartel("d", 1, 1)
+    s.cartel("d", 5, 0)
 
 
 def escuela(s):
+    s.viste("white_terracotta", "", nucleo="oak_planks")
     s.suelo("birch_planks", "oak_planks")
     x = s.ancho - 2  # la pizarra, en la pared derecha
     for v in range(2, 8):
         for h in (1, 2, 3):
             s.M.pon(x, s.y + h, 2 + v, "stripped_oak_wood[axis=z]" if h == 1 else "green_terracotta")
-    s.neones.append(dict(s.punto("d", 4.5, 2.45), t="1 PELO - 1 PELO = CALVO", e=1.0))
+    s.cartel("d", 2)
     for v in (1, 3, 5, 7):
         s.pon("i", 2, v, 1, "polydecorations:oak_table")
         s.pon("i", 2, v, 2, "tsa:document_stack[rotation=2]")
@@ -513,28 +658,42 @@ def escuela(s):
     s.pon("d", 0, 8, 1, "polydecorations:globe[facing=$d]")
     s.mueble("d", 0, 0, "shelf")
     s.fila("i", [0], (0, 8), 1, "bookshelf")
-    s.aviso("i", 3, "PROHIBIDO TIRARSE\nDE LOS PELOS")
+    s.cartel("i", 3)
 
 
 def fiesta(s):
-    s.suelo("black_concrete", "blue_concrete")
-    colores = ["magenta", "cyan", "yellow", "lime", "blue"]
+    """La pista: suelo de luces, bola de espejos, tocadiscos y barra."""
+    s.viste("black_concrete", "id", nucleo="black_concrete", techo="black_concrete")
+    s.suelo("black_concrete")
+    colores = ["magenta", "purple", "blue", "light_blue", "pink"]
     for x, z in s.dentro:
-        s.M.pon(x, s.y, z, "sea_lantern" if (x + z) % 4 == 0 else f"{colores[(x * 2 + z) % 5]}_concrete")
-    s.fila("i", [0], (3, 5), 1, "note_block")
-    s.fila("i", [0], (3, 5), 2, "note_block")
-    s.pon("i", 0, 4, 1, "jukebox[has_record=true]")
+        if (x * 3 + z * 5) % 4:
+            s.M.pon(x, s.y, z, f"{colores[(x * x + z * 3) % 5]}_stained_glass")
+            s.M.pon(x, s.y - 1, z, "sea_lantern")
+    for v in (2, 6):
+        s.fila("i", [0], [v], 1, "note_block")
+        s.fila("i", [0], [v], 2, "note_block")
+    s.pon("i", 0, 4, 1, "barrier")
+    s.figura("rotulo/jukebox", "i", 0, 4, 2.12, 0.75)
+    s.sale("notas", "i", 0, 4, 3.5)
     s.mostrador("d", range(5, 9), "blue_concrete", None, u=0)
+    s.pon("d", 0, 6, 1, "sea_lantern")
+    s.pon("d", 0, 8, 1, "sea_lantern")
     s.fila("d", [0], (5, 7), 2, "candle[candles=3,lit=true]")
+    s.pon("d", 0, 6, 2, "brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=true]")
     s.mueble("d", 0, 1, "bench")
-    for ala in "id":
-        s.lampara(ala, 1, 3, "shroomlight")
-        s.lampara(ala, 1, 6, "verdant_froglight[axis=y]" if ala == "i" else "pearlescent_froglight[axis=y]")
-    s.aviso("i", 3, "NOCHE DEL BRILLO\nSIN FOCOS: SOBRAN")
-    s.aviso("d", 3, "GORRAS, EN\nEL GUARDARROPA")
+    s.figura("rotulo/gira_bola", "i", 1, 4, 4.45, 0.36, modo="giro")
+    s.figura("rotulo/haz", "i", 1, 4, 4.3, 1.45, modo="giro")
+    for ala, u, v, quien, doble in (("i", 2, 2, "efe", "candela"), ("i", 2, 6, "kai", "iker"), ("d", 1, 3, "zuri", "nuria")):
+        x, z = s.sitio(ala, u, v)
+        a, y, b = s.M.abs(x, s.y + 1, z)
+        BAILES.append({"x": a + 0.5, "y": y, "z": b + 0.5, "giro": 60 * v, "quien": quien, "bedrock": doble})
+    s.cartel("i", 3)
+    s.cartel("d", 3)
 
 
 def oficina(s):
+    s.viste("white_concrete", "", nucleo="cyan_terracotta", techo="smooth_quartz")
     s.suelo("smooth_stone", "light_gray_concrete")
     s.mostrador("i", range(2, 6), "cyan_concrete", None)
     s.pon("i", 1, 2, 2, "tsa:document_stack[rotation=2]")
@@ -549,11 +708,12 @@ def oficina(s):
     s.silla("d", 1, 6, "n", "paleoak")
     s.planta("i", 0, 0 + 1)
     s.planta("d", 0, 8)
-    s.aviso("i", 3, "EMPLEADO DEL MES:\nEL MÁS BRILLANTE")
-    s.aviso("d", 3, "REUNIÓN: MÁS CALVOS\nANTES DEL VIERNES")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
 
 
 def spa(s):
+    s.viste("bamboo_mosaic", "", nucleo="stripped_birch_wood[axis=y]")
     s.suelo("stripped_birch_wood[axis=x]", "birch_planks")
     for v in (1, 5):
         s.fila("i", [0], (v, v + 1), 1, "tsa:striped_towel[rotation=2]")
@@ -564,11 +724,17 @@ def spa(s):
     s.mueble("i", 0, 8, "small_dresser", "d", "birch")
     s.planta("d", 0, 8, "fern")
     s.fila("i", [2], (1, 5), 1, "candle[candles=4,lit=true]")
-    s.aviso("i", 3, "MASAJE DE CALVA\nCON ABRILLANTADO")
-    s.aviso("d", 3, "SAUNA: NO SE TE\nVA A RIZAR NADA")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    for v in (1, 5):
+        s.sale("vaho", "d", 0, v, 2.0)
+    s.fila("d", [1], (1, 5), 1, "potted_azalea_bush")
+    for ala in "id":
+        s.lampara(ala, 1, 3)
 
 
 def museo(s):
+    s.viste("red_terracotta", "", nucleo="red_terracotta", techo="smooth_quartz")
     s.suelo("smooth_quartz", "polished_diorite")
     for ala in "id":
         for v in (1, 4, 7):
@@ -579,8 +745,13 @@ def museo(s):
             s.pon(ala, 1, v, 1, "red_carpet")
         s.fila(ala, [0], (2, 6), 1, "polydecorations:display_case[facing=$d]")
         s.mueble(ala, 2, 2, "bench", "f", "darkoak")
-    s.aviso("i", 3, "PEINE DEL AÑO 1998\n(SIN ESTRENAR)")
-    s.aviso("d", 3, "PEINE DE UN SOLO\nPELO. DESIERTO.")
+    s.cartel("i", 3)
+    s.cartel("d", 3)
+    # La joya de la colección, en el centro de la sala.
+    s.pon("i", 2, 5, 1, "gold_block")
+    s.figura("rotulo/gira_peine", "i", 2, 5, 2.75, 0.36, modo="giro")
+    for ala in "id":
+        s.lampara(ala, 1, 4)
 
 
 def salon(s):
@@ -596,6 +767,7 @@ def salon(s):
 
 def torre(s):
     """Vestíbulo del rascacielos: recepción, sofás y mucha planta."""
+    s.muro = "gray_concrete"
     s.suelo("polished_diorite", "smooth_quartz")
     for ala in "id":
         s.alfombra(ala, [1, 2, 3], range(1, 6), "light_blue")
@@ -610,14 +782,14 @@ def torre(s):
         s.pon(ala, 2, 9, 2, "tsa:document_stack[rotation=2]")
         s.pon(ala, 2, 11, 2, "potted_white_tulip")
         s.silla(ala, 1, 9, "d", "paleoak")
-    s.aviso("i", 2, "21 PLANTAS\nY NI UN PELO")
-    s.aviso("d", 2, "MIRADOR: ARRIBA\nSOMBRERO: NO CABE")
+    s.cartel("i", 2)
+    s.cartel("d", 2)
 
 
 LOCALES = {
     "BANCO DE PELO": ("oak", banco), "LIBRERÍA": ("spruce", libreria), "JUGUETES": ("birch", juguetes), "EL BAZAR": ("darkoak", bazar), "CAFÉ BRILLO": ("spruce", cafeteria),
     "PIZZA CALVA": ("spruce", comida),
-    "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", ("DOBLE DE CARNE\nCERO DE PELO", "PATATAS PELADAS\nCOMO TÚ"), "polydecorations:basket[facing=north]")),
+    "CALVOBURGER": ("birch", lambda s: restaurante(s, "yellow", "polydecorations:basket[facing=north]")),
     "SUSHI": ("bamboo", sushi), "SASTRERÍA": ("birch", sastreria), "BAR IVY": ("darkoak", bar), "ARMERÍA": ("darkoak", armeria), "CINE CALVO": ("crimson", cine), "HOTEL IVY": ("oak", hotel),
     "MERCADO": ("spruce", mercado), "RADIO CALVOS": ("darkoak", radio), "PELUQUERÍA (CERRADA)": ("spruce", peluqueria), "ESCUELA": ("oak", escuela), "SALA DE FIESTAS": ("warped", fiesta),
     "CALVOS INC.": ("paleoak", oficina), "SPA": ("birch", spa), "MUSEO DEL PEINE": ("darkoak", museo), "TORRE CALVA": ("paleoak", torre),
@@ -675,7 +847,7 @@ ARRIBA = {"HOTEL IVY": [piso_hotel], "SPA": [piso_hotel], "CALVOS INC.": [piso_o
 def amueblar(M, nombre, ancho, fondo, y, pisos, rng, neones, reserva=()):
     """M = Marco de la puerta a altura cero; `y` = suelo del bajo."""
     madera, local = LOCALES.get(nombre, ("oak", salon))
-    local(Local(M, ancho, fondo, y, 4, madera, rng, neones, reserva))
+    local(Local(M, ancho, fondo, y, 4, madera, rng, neones, reserva, oficios.COMERCIOS.get(nombre)))
     plantas = ARRIBA.get(nombre, [piso_vivienda])
     for p in range(1, pisos):
         plantas[(p - 1) % len(plantas)](Local(M, ancho, fondo, y + 5 + (p - 1) * 4, 3, madera, rng, neones, reserva))

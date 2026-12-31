@@ -40,6 +40,7 @@ FOTOS = {
     "juego_brocha": ("juegos/salas/7-brocha-gorda.jpg", 0.5, 0.60, 0.94),
     "juegos": ("juegos/salas/4-simon-dice-plato.jpg", 0.5, 0.45, 1),
     "calvomatica": ("web:ayuda-calvomatica.webp", 0.5, 0.42, 0.90),
+    "tragaperras": ("suerte/fondos/tragaperras.jpg", 0.5, 0.54, 0.95),
     "armeria": ("mapa/plaza/armeria.jpg", 0.5, 0.50, 0.80),
     "venta": ("mapa/plaza/inmobiliaria.jpg", 0.55, 0.50, 0.80),
     "concurso": ("web:ayuda-concurso.webp", 0.5, 0.25, 0.70),

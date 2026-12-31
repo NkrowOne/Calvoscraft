@@ -6,6 +6,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,11 +31,18 @@ public final class Avisos {
 	}
 
 	static void sonar(ServerPlayer j, SoundEvent cual, float fuerza, float tono) {
-		j.connection.send(new ClientboundSoundPacket(Holder.direct(cual), SoundSource.MASTER, j.getX(), j.getEyeY(), j.getZ(), fuerza, tono, j.getRandom().nextLong()));
+		j.connection.send(new ClientboundSoundPacket(Holder.direct(cual), SoundSource.MASTER, j.getX(), j.getEyeY(), j.getZ(), fuerza, tono, Azar.SORTEO.nextLong()));
 	}
 
 	/** Quien no tiene los gráficos del servidor, como en Bedrock, lo ve con la letra de siempre. */
 	public static Component ajustar(ServerPlayer j, Component mensaje) {
-		return Bedrock.es(j) ? Bedrock.tactil(mensaje) : PaqueteRecursos.tiene(j) ? Component.empty().withStyle(s -> s.withFont(LETRA)).append(mensaje) : mensaje;
+		return Bedrock.es(j) ? Bedrock.tactil(mensaje) : PaqueteRecursos.tiene(j) ? Component.empty().withStyle(s -> s.withFont(LETRA)).append(sinNegrita(mensaje)) : mensaje;
+	}
+
+	/** Esa letra ya es gruesa: Minecraft hace la negrita dibujándola dos veces y la emborrona. */
+	private static MutableComponent sinNegrita(Component c) {
+		MutableComponent m = c.plainCopy().setStyle(c.getStyle().withBold(null));
+		c.getSiblings().forEach(h -> m.append(sinNegrita(h)));
+		return m;
 	}
 }

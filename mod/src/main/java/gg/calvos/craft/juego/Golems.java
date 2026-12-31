@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 /** Los gólems de cobre de una base ordenan solo los cofres de esa base, y los de fuera no tocan los suyos. */
 public final class Golems {
 	/** El dueño de la base a la que pertenece, o el UUID nulo si es de fuera. */
-	private static final AttachmentType<UUID> HOGAR = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "hogar"), UUIDUtil.STRING_CODEC);
+	private static final AttachmentType<UUID> HOGAR = AttachmentRegistry.createPersistent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "golem_base"), UUIDUtil.STRING_CODEC);
 
 	private Golems() {
 	}
