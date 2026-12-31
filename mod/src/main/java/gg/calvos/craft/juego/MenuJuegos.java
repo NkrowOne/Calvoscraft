@@ -143,7 +143,7 @@ final class MenuJuegos {
 			}
 			boolean solo = k.conMarca() && Juegos.ocupado() == null, guardia = k == Tipo.GUARDIA && Juegos.sinRato() == null;
 			String nombre = k == Tipo.GUARDIA && sinDetalle(j) ? "La guardia" : k.nombre; // Entero no cabe en un botón de Minecraft.
-			botones.add(tarjeta(k, (solo || guardia ? "&a" : "&f") + nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : (guardia ? "&a" : "&7") + desde(k)), "/juegos reglas " + k.clave()));
+			botones.add(tarjeta(k, (solo || guardia ? "&a" : "&f") + nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : (guardia ? "&a" : "&7") + desde(k) + (guardia ? ", cuando quieras" : "")), "/juegos reglas " + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
@@ -186,7 +186,7 @@ final class MenuJuegos {
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(Ventanas.cifras(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave()))));
 		int sin = Marcador.cabe(j.getUUID(), Guardia.premio(false)), con = Marcador.cabe(j.getUUID(), Guardia.premio(true));
 		String ocupado = Juegos.sinRato();
-		cuerpo.add(texto("&f" + k.reglas + "\nCada vez cambia una regla: niebla, solo arqueros, sin escudo o una horda."
+		cuerpo.add(texto("&f" + k.reglas + "\nCada vez cambia una regla: a oscuras, solo arqueros, sin escudo o una horda."
 			+ (con == 0 ? "" : "\nGana hasta &e¤" + sin + " &fsi juegas a solas y hasta &e¤" + con + " &fcada uno en grupo.")
 			+ "\n&7Al empezar, avisamos a tus amigos conectados. Tu inventario queda guardado mientras juegas."
 			+ (ocupado == null ? "" : "\n&e" + ocupado + ": podrás empezar la guardia después.")));

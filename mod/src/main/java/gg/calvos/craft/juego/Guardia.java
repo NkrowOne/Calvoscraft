@@ -50,7 +50,7 @@ final class Guardia extends Oleadas {
 
 	/** Lo que cambia de una guardia a otra. */
 	private enum Regla {
-		NIEBLA("Niebla", "Apenas se ve: escucha por dónde vienen", MobEffects.DARKNESS),
+		NIEBLA("A oscuras", "Apenas se ve: escucha por dónde vienen", MobEffects.DARKNESS),
 		ARQUEROS("Solo arqueros", "Cúbrete con el escudo y acércate", null),
 		SIN_ESCUDO("Sin escudo", "A cambio, corres más", MobEffects.SPEED),
 		HORDA("Horda", "Vienen el doble, con media vida", null);
@@ -169,7 +169,7 @@ final class Guardia extends Oleadas {
 
 	@Override
 	int cuantas(int w) {
-		int n = super.cuantas(w);
+		int n = super.cuantas(w) - (this.son == 1 ? Math.max(0, w - 3) : 0); // A solas nadie más distrae a los de la cuarta en adelante.
 		return this.regla == Regla.HORDA ? n * 2 : this.regla == Regla.ARQUEROS ? Math.max(2, Math.round(n * 0.7F)) : n;
 	}
 
