@@ -15,23 +15,25 @@ import zipfile
 import numpy as np
 from PIL import Image, ImageChops
 
-from generar_menu_calvomatica import HONDO, escritura
-from generar_menu_ivy import AZUL, AZUL2, E, LINEA, RES, Lienzo, tono
+from generar_menu_calvomatica import escritura
+from generar_menu_ivy import E, RES, Lienzo, tono
 
 DENTRO = "assets/minecraft/textures/gui/"
 DIBUJOS, PIEZAS = RES / "textures/gui/contenedor", RES / "textures/gui/sprites/contenedor"
 #: Los grises de Minecraft: el fondo, los huecos, sus dos filos y la sombra del panel.
 FONDO, HUECO, SOMBRAS, LUZ = 0xC6, 0x8B, (0x37, 0x38, 0x55), 0xFF
-#: El fondo de los menús, la tarjeta en la que van los huecos y cada hueco: los mismos que MenuMisiones.inventario().
-PANEL, TARJETA, CASILLA = (22, 34, 64), (12, 19, 38), (35, 51, 92)
+#: El fondo de la ventana, la tarjeta en la que van los huecos y cada hueco. Más claros que en los menús del servidor, que llevan dibujos y colores: aquí casi todo es fondo, y con aquellos la ventana quedaba demasiado oscura.
+PANEL, TARJETA, CASILLA = (44, 75, 128), (26, 45, 84), (80, 109, 162)
+#: Las ventanas hundidas, la línea del borde y la franja de arriba, de arriba abajo.
+HONDO, LINEA, AZUL, AZUL2 = (17, 31, 61), (124, 162, 220), (62, 118, 192), (46, 92, 156)
 #: Los fondos oscuros del telar, del cortapiedras y del faro, que son ventanas.
 MADERAS = ((0x51, 0x49, 0x3A), (0x6B, 0x61, 0x4C), (0x21, 0x1D, 0x17), (0x21, 0x21, 0x21))
 #: Lo que era gris y es un dibujo (flechas, signos, tubos), y lo que es una superficie (pestañas, botones).
-ARTE = ((0, (8, 13, 27)), (0x37, (58, 78, 124)), (0x8B, (92, 114, 164)), (0xC6, (122, 146, 196)), (0xFF, (164, 186, 228)))
-CHAPA = ((0, (8, 13, 27)), (0x37, (15, 24, 48)), (0x55, (18, 28, 54)), (0x8B, (22, 34, 64)), (0xC6, (36, 52, 94)), (0xFF, (78, 106, 164)))
+ARTE = ((0, HONDO), (0x37, (80, 108, 168)), (0x8B, (150, 178, 226)), (0xC6, (176, 202, 242)), (0xFF, (214, 228, 250)))
+CHAPA = ((0, HONDO), (0x37, TARJETA), (0x55, (30, 54, 102)), (0x8B, PANEL), (0xC6, (58, 96, 162)), (0xFF, LINEA))
 VENTANA = ((0, HONDO), (0x37, HONDO), (0x8B, HONDO), (0xC6, PANEL), (0xFF, LINEA))
 #: Los botones y las barras: el azul de los de siempre.
-BOTON = ((0, (8, 13, 27)), (0x37, (24, 44, 88)), (0x55, (28, 63, 117)), (0x8B, (38, 78, 138)), (0xC6, (58, 108, 176)), (0xFF, (127, 176, 230)))
+BOTON = ((0, (8, 13, 27)), (0x37, (32, 64, 124)), (0x55, (40, 88, 156)), (0x8B, (54, 112, 188)), (0xC6, (78, 142, 218)), (0xFF, (164, 204, 246)))
 
 
 def al_azul(im, rampa=CHAPA, todo=False):
@@ -111,7 +113,7 @@ def panel(im, rampa=ARTE, mas=()):
     if libre:
         l.caja(1.5, 1.5, w - 3, 20, 5.7, tono(AZUL, AZUL2, 1, 15))
         l.caja(1.5, 14.2, w - 3, 8, 0, PANEL)
-        l.caja(1.5, 14.2, w - 3, 0.7, 0, (15, 24, 48))
+        l.caja(1.5, 14.2, w - 3, 0.7, 0, TARJETA)
     for x, y, ancho, alto in tarjetas(todos):
         l.pegar(caja(ancho + 2.4, alto + 2.4, 3.6, TARJETA), x - 1.2, y - 1.2)
     for x, y, ancho, alto in todos:
@@ -190,10 +192,10 @@ def guardar(im, donde, liso=True):
 
 PANELES = ("anvil", "blast_furnace", "brewing_stand", "cartography_table", "crafter", "crafting_table", "dispenser", "enchanting_table", "furnace", "generic_54", "grindstone", "hopper", "horse", "inventory", "loom", "nautilus", "shulker_box", "smithing", "smoker",
            "stonecutter", "villager", "beacon", "creative_inventory/tab_inventory", "creative_inventory/tab_item_search", "creative_inventory/tab_items")
-PISADOS = {"brewing_stand": ((78, 57, 18, 18), (101, 50, 18, 18))}
+PISADOS = {"brewing_stand": ((78, 57, 18, 18), (101, 50, 18, 18)), "enchanting_table": ((59, 13, 110, 59),)}
 #: Las piezas que se ponen encima, y con qué colores.
 SUELTAS = {"container/creative_inventory/tab_": CHAPA, "container/creative_inventory/scroller": BOTON, "container/villager/scroller": BOTON, "container/loom/scroller": BOTON, "container/stonecutter/scroller": BOTON,
-           "container/loom/pattern": BOTON, "container/stonecutter/recipe": BOTON, "container/anvil/text_field": VENTANA, "container/inventory/effect_background": CHAPA, "container/beacon/button": BOTON, 
+           "container/loom/pattern": BOTON, "container/stonecutter/recipe": BOTON, "container/anvil/text_field": VENTANA, "container/beacon/button": BOTON, 
            "container/villager/trade_arrow": ARTE, "container/crafter/disabled_slot": CHAPA, "recipe_book/": BOTON, "advancements/tab_": CHAPA, "social_interactions/background": CHAPA}
 
 
@@ -204,7 +206,10 @@ def main():
         leer = lambda n: Image.open(io.BytesIO(z.read(DENTRO + n))).convert("RGBA")
         for n in (*PANELES, "../recipe_book", "../advancements/window"):
             q = n.removeprefix("../")
-            guardar(panel(leer(f"{q if n != q else 'container/' + n}.png"), ARTE if n == q else VENTANA, PISADOS.get(q, ())), DIBUJOS / f"{q}.png")
+            im = leer(f"{q if n != q else 'container/' + n}.png")
+            if q == "enchanting_table":
+                im.paste((HUECO,) * 3, (60, 14, 168, 71))  # Un pergamino, que en el juego tapan los tres renglones.
+            guardar(panel(im, ARTE if n == q else VENTANA, PISADOS.get(q, ())), DIBUJOS / f"{q}.png")
         for n in z.namelist():
             q = n.removeprefix(DENTRO + "sprites/")
             if q != n and q.endswith(".png"):
@@ -212,7 +217,7 @@ def main():
                     if q.startswith(p) and ("/tab_" in q or q.startswith("recipe_book/tab")):
                         guardar(pestana(q.removesuffix(".png"), *leer(f"sprites/{q}").size), PIEZAS / q.removeprefix("container/"))
                     elif q.startswith("recipe_book/slot_") and q.startswith(p):
-                        guardar(receta((150, 52, 62) if "uncraftable" in q else (92, 134, 204)), PIEZAS / q)
+                        guardar(receta((196, 74, 84) if "uncraftable" in q else (164, 204, 246)), PIEZAS / q)
                     elif q.startswith(p):
                         guardar(al_azul(leer(f"sprites/{q}"), rampa, any(k in q for k in ("scroller", "pattern", "stonecutter", "text_field"))), PIEZAS / q.removeprefix("container/"), False)
                         if n + ".mcmeta" in z.namelist():
@@ -224,6 +229,20 @@ def main():
         for i in range(columnas * filas):
             l.caja(i % columnas * 18 + 0.7, i // columnas * 18 + 0.7, 16.6, 16.6, 2.6, CASILLA)
         guardar(l.lista(), PIEZAS / f"{n}.png")
+    # Los tres renglones de la mesa de encantamientos: el que se puede elegir, el que no y el señalado.
+    for n, borde, fondo in (("", LINEA, CASILLA), ("_disabled", PANEL, TARJETA), ("_highlighted", (214, 228, 250), (104, 138, 200))):
+        l = Lienzo(0, 0, 108, 19)
+        l.caja(0.3, 0.3, 107.4, 18.4, 3, borde)
+        l.caja(1.1, 1.1, 105.8, 16.8, 2.3, fondo)
+        guardar(l.lista(), PIEZAS / f"enchanting_table/enchantment_slot{n}.png")
+    # El recuadro de cada efecto, junto al inventario.
+    l = Lienzo(0, 0, 32, 32)
+    l.caja(0, 0, 32, 32, 5, (8, 13, 27))
+    l.caja(0.7, 0.7, 30.6, 30.6, 4.4, LINEA)
+    l.caja(1.5, 1.5, 29, 29, 3.7, PANEL)
+    for n in ("effect_background", "effect_background_ambient"):
+        guardar(l.lista(), PIEZAS / f"inventory/{n}.png")
+        (PIEZAS / f"inventory/{n}.png.mcmeta").write_text('{"texture": {"blur": true}, "gui": {"scaling": {"type": "nine_slice", "width": 32, "height": 32, "border": 6}}}\n')
     escritura("contenedor", 7.6, 11.6)
 
 
