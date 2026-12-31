@@ -124,7 +124,7 @@ public final class Fortaleza extends Oleadas {
 	}
 
 	private void decir(String que) {
-		this.todos.forEach(p -> p.j.sendSystemMessage(Texto.de("&a&lRey Creeper&7: &f" + que)));
+		this.dentro().forEach(p -> p.j.sendSystemMessage(Texto.de("&a&lRey Creeper&7: &f" + que)));
 	}
 
 	// --- Las oleadas --------------------------------------------------------------------------------------
@@ -179,7 +179,7 @@ public final class Fortaleza extends Oleadas {
 	@Override
 	void sinOleadas() {
 		this.rejas.getFirst().abierta = true;
-		this.todos.forEach(p -> Juegos.titulo(p.j, "&a&lRey Creeper", "&fSe abre el portón", 5, 45, 10));
+		this.dentro().forEach(p -> Juegos.titulo(p.j, "&a&lRey Creeper", "&fSe abre el portón", 5, 45, 10));
 		this.suena(SoundEvents.ENDER_DRAGON_GROWL, 0.7F);
 		this.decir("Ya bajo yo. Si quieres algo bien hecho, revienta tú mismo a la gente.");
 		this.pasar(Etapa.SALIDA);

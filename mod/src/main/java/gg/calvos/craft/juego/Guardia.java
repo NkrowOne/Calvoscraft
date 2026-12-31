@@ -126,7 +126,7 @@ final class Guardia extends Oleadas {
 		}
 		if (this.t == 20) {
 			this.vivos().forEach(this::aplicar);
-			for (Jugador p : this.todos) {
+			for (Jugador p : this.dentro()) {
 				Juegos.titulo(p.j, "&e&l" + this.regla.nombre, "&f" + this.regla.que, 5, 60, 10);
 				p.j.sendSystemMessage(Texto.aviso("&fLa regla de esta guardia: &e" + this.regla.nombre + "&f. " + this.regla.que + "."));
 			}
@@ -204,7 +204,7 @@ final class Guardia extends Oleadas {
 	void acabarOleada() {
 		super.acabarOleada();
 		if (this.superadas == OLEADAS) {
-			this.todos.stream().filter(p -> p.juega).forEach(p -> Juegos.titulo(p.j, "&a&l¡Conseguido!", "&fSiguen llegando: ve a por el récord", 5, 65, 10));
+			this.dentro().stream().filter(p -> p.juega).forEach(p -> Juegos.titulo(p.j, "&a&l¡Conseguido!", "&fSiguen llegando: ve a por el récord", 5, 65, 10));
 			this.suena(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1);
 		}
 	}
