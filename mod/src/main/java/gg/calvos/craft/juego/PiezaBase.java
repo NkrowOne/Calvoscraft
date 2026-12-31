@@ -589,7 +589,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		Direction mira = j.getDirection().getOpposite();
 		if (pega != null || !Bases.colocar(j, cual, p, mira)) {
-			j.sendSystemMessage(Texto.de(pega != null ? pega : "&cNo se ha podido colocar " + cual.el()), true);
+			String texto = pega != null ? pega : "&cNo se ha podido colocar " + cual.el();
+			Proteccion.decir(j, texto, texto);
 			return;
 		}
 		soltar(j.getUUID());
