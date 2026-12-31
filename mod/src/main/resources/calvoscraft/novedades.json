@@ -28,7 +28,7 @@
      "titulo": "Avisos",
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
-      "El aviso de zona protegida ya no aparece al hacer clic con la mano vacía."
+      "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto."
      ]
     },
     {

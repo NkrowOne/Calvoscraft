@@ -69,6 +69,7 @@
     "AudioPlayerPermissionManagerMixin",
     "BeaconBlockEntityMixin",
     "BlockAttachedEntityMixin",
+    "BlockItemAccessor",
     "BlockItemMixin",
     "BlockStateBaseMixin",
     "BoneMealItemMixin",
