@@ -1,7 +1,12 @@
-# sitio, con shaders o sin ellos, x y z giro caída
-plaza shaders 0.5 76.6 15 180 -8
-plaza_lejos shaders 40 88 -50 52 8
-sarten shaders 600 172 562 0 22
-gorros shaders 701.3 153.2 598 0 4
-plaza sin 0.5 76.6 15 180 -8
-sarten sin 600 172 562 0 22
+# sitio, con shaders o sin ellos, dimensión, x y z giro caída y, si no está quieto, el modo (ver Medidor.java)
+plaza shaders overworld 0.5 76.6 15 180 -8
+plaza_lejos shaders overworld 40 88 -50 52 8
+tiendas shaders overworld -30 78 -40 90 0
+noria shaders overworld -52 90 62 118 -4
+sarten shaders overworld 600 172 562 0 22
+plaza sin overworld 0.5 76.6 15 180 -8
+tiendas sin overworld -30 78 -40 90 0
+sarten sin overworld 600 172 562 0 22
+salvaje_vuela sin overworld 2700 140 3000 -90 25 vuela:30
+llega_plaza sin overworld 3000 130 3000 0 20 llega:overworld,0.5,76.6,15,180,-8
+llega_plaza shaders overworld 3000 130 3000 0 20 llega:overworld,0.5,76.6,15,180,-8
