@@ -9,7 +9,8 @@
      "titulo": "Armas especiales",
      "cambios": [
       "Fausto Petardo vende las armas especiales y los aspectos en la Armería. Escribe &e/arsenal&f y sigue la flecha.",
-      "Las doce armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
+      "Hay seis nuevas: Escarcha, Calambre, La Escandalosa, Costillar, Ancla del Naufragio y Llave del Quince.",
+      "Las dieciocho armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
       "Tus armas especiales, tus instrumentos y tus objetos del Bazar ya no se pierden al morir ni puede quitártelos nadie.",
       "Las armas especiales no se rompen. Si una se queda sin durabilidad, repárala en el taller."
      ]
@@ -18,8 +19,8 @@
      "icono": "calvoscraft:arma/dragon",
      "titulo": "Aspectos para tus armas",
      "cambios": [
-      "Habla con Fausto con el escudo o el arma en la mano y elige entre veintiún diseños.",
-      "Seis escudos llevan una cabeza en relieve: creeper, dragón, lobo, tiburón, calavera pirata y samurái.",
+      "Habla con Fausto con el escudo o el arma en la mano y elige entre treinta y tres diseños.",
+      "Doce escudos llevan una cabeza en relieve: creeper, dragón, lobo, tiburón, pirata, samurái, Medusa, kraken, faraón, minotauro, Warden y espartano.",
       "Compra un diseño una vez y ponlo o quítalo gratis en las armas que quieras.",
       {"texto": "En Minecraft Bedrock los escudos, el tridente y la lanza se ven como los de siempre.", "solo": "bedrock"}
      ]

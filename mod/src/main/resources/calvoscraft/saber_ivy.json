@@ -576,7 +576,7 @@
  "respuesta": "Gus Bemol vende juguetes y objetos raros en su Bazar, en el centro. Escribe \"/bazar\" y sigue la flecha. También salen en la cápsula de feria de la Calvomática."},
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
- "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras"],
+ "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
  "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle."},
 
 {"id": "aspecto", "tema": "las armas especiales",
@@ -584,7 +584,7 @@
  "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
- "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
  "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
 
 {"id": "instrumentos", "tema": "la tienda de instrumentos",
