@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
+import cerdos as dibujos
 import esculpir_tragaperras as estilos
 from escultor import Escultura, giro
 from esculpir_suerte import APAGADA, ENCENDIDA, HONDO, ORO, con_bombillas, guardar, lamina, texto
@@ -216,52 +217,32 @@ def plato():
 
 # --- La carrera ------------------------------------------------------------------------------------------------------------------
 
-#: El color de cada calle: el de su cajón de salida en herramientas/ciudad/casino.py.
-CALLES = ((214, 52, 52), (56, 104, 224), (244, 198, 48), (112, 196, 60), (240, 130, 40), (150, 74, 206))
-
-
 def cerdos():
     return re.findall(r'"([^"]+)"', leer("CarreraCerdos", "CERDOS"))
 
 
-def oscuro(c, cuanto=0.55):
-    return tuple(round(v * cuanto) for v in c)
-
-
-def pano(i, w, h):
-    """El paño de un cerdo: su color, un ribete y el número."""
-    im = Image.new("RGBA", (w, h), CALLES[i])
-    d = ImageDraw.Draw(im)
-    g = max(2, round(min(w, h) * 0.05))
-    d.rectangle((0, 0, w - 1, h - 1), outline=oscuro(CALLES[i]), width=g)
-    d.rectangle((g, g, w - 1 - g, h - 1 - g), outline=CREMA, width=g)
-    r = min(w, h) * 0.36
-    d.ellipse((w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r), fill=(255, 252, 244), outline=oscuro(CALLES[i]), width=g)
-    texto(d, (w / 2, h / 2), str(i + 1), r * 1.7, (34, 28, 34), grosor=800)
-    return im
-
-
 def dorsales():
-    """Van en el hueco de la silla: el cerdo es el de Minecraft y quien no tiene los gráficos lo ve sin paño."""
-    k = 8
+    """La piel, el paño y lo de la cabeza de cada cerdo: ver cerdos.py. La piel va en el hueco de la silla, así que el cerdo es el de Minecraft y quien no tiene los gráficos lo ve sin pintar."""
+    hojas = RES / "textures/entity/equipment/pig_saddle"
+    hojas.mkdir(parents=True, exist_ok=True)
+    (RES / "equipment").mkdir(parents=True, exist_ok=True)
+    dibujos.barro().save(hojas / "barro.png", optimize=True)
     for i in range(6):
-        im = Image.new("RGBA", (64 * k, 64 * k))
-        # El cuerpo del cerdo está en 28, 8 y mide 10 por 16 por 8; tumbado, su frente es la barriga y su espalda, el lomo.
-        lado = pano(i, 10 * k, 8 * k)
-        for x, vuelta in ((28, 90), (46, -90)):
-            im.paste(lado.rotate(vuelta, expand=True), (x * k, 19 * k))
-        lomo = Image.new("RGBA", (10 * k, 10 * k), CALLES[i])
-        d = ImageDraw.Draw(lomo)
-        d.rectangle((0, 0, 10 * k - 1, 5), fill=oscuro(CALLES[i]))
-        d.rectangle((0, 10 * k - 6, 10 * k - 1, 10 * k - 1), fill=oscuro(CALLES[i]))
-        texto(d, (5 * k, 5 * k), str(i + 1), 7 * k, (255, 252, 244), 4, oscuro(CALLES[i]), grosor=800)
-        im.paste(lomo, (54 * k, 19 * k))
-        f = RES / f"textures/entity/equipment/pig_saddle/dorsal_{i + 1}.png"
-        f.parent.mkdir(parents=True, exist_ok=True)
-        im.save(f, optimize=True)
-        f = RES / f"equipment/dorsal_{i + 1}.json"
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps({"layers": {"pig_saddle": [{"texture": f"calvoscraft:dorsal_{i + 1}"}]}}) + "\n")
+        dibujos.piel(i).convert("RGB").quantize(255).save(hojas / f"dorsal_{i + 1}.png", optimize=True)
+        for barro in (False, True):
+            capas = [{"texture": f"calvoscraft:dorsal_{i + 1}"}] + [{"texture": "calvoscraft:barro"}] * barro
+            (RES / f"equipment/dorsal_{i + 1}{'_barro' * barro}.json").write_text(json.dumps({"layers": {"pig_saddle": capas}}) + "\n")
+        elementos, im = dibujos.modelo(dibujos.GORROS[i])
+        guardar(f"suerte/gorro_{i + 1}", elementos, {"t": im})
+
+
+def jardin():
+    """El público de la grada y las banderas donde los cerdos dan la vuelta."""
+    for n in range(len(dibujos.PUBLICO)):
+        elementos, im = dibujos.modelo(dibujos.grupo(n), EJE)
+        guardar(f"suerte/publico_{n}", elementos, {"t": im})
+    elementos, im = dibujos.modelo(dibujos.postes(2, 6), EJE)
+    guardar("suerte/postes", elementos, {"t": im})
 
 
 #: El tablero de la taquilla, en puntos del modelo: ancho, alto y altura de la base. Siete líneas: el título y los seis cerdos.
@@ -276,7 +257,7 @@ def tablero():
     for i in range(6):
         y = (i + 1) * FILA
         d.rectangle((0, y, w, y + FILA), fill=(30, 54, 46) if i % 2 else (24, 43, 38))
-        im.paste(pano(i, 76, 52), (16, y + 4))
+        im.paste(dibujos.pano(i, 76, 52), (16, y + 4))
         texto(d, (108, y + FILA / 2 + 1), cerdos()[i], 43, (255, 246, 222), ancla="lm")
     d.rectangle((0, 0, w, FILA - 1), fill=(110, 22, 34))
     d.line((0, FILA - 2, w, FILA - 2), fill=LETRA, width=4)
@@ -310,7 +291,7 @@ def taquilla():
     guardar("suerte/taquilla", elementos, {"t": ims, "r": tablero()})
 
 
-PIEZAS = [mesa_veintiuna, mesa_ruleta, plato, dorsales, taquilla]
+PIEZAS = [mesa_veintiuna, mesa_ruleta, plato, dorsales, jardin, taquilla]
 
 if __name__ == "__main__":
     pedidas = [f for f in PIEZAS if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]

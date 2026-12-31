@@ -13,8 +13,9 @@ import sys
 import numpy as np
 from PIL import Image
 
-from esculpir_mesas import CALLES, cerdos, leer
-from generar_iconos_titulo import Mini, cerdo
+import cerdos as dibujos
+from cerdos import CALLES
+from esculpir_mesas import cerdos, leer
 from generar_menu_calvomatica import escritura
 from generar_menu_ivy import BLANCO, E, ESPACIOS, ORO, ORO2, RAIZ, RES, SS, TINTA, TITULO, Lienzo, corona, piezas, tono
 from puesto import suelta
@@ -312,7 +313,7 @@ def salido(c):
 # --- La carrera ------------------------------------------------------------------------------------------------------------------
 
 def retrato(i, lado, cabeza=False):
-    return cerdo(CALLES[i], i + 1, cabeza).revelar(round(lado * E * SS))
+    return (dibujos.cabeza if cabeza else dibujos.entero)(i, round(lado * E * SS))
 
 
 def carrera():
@@ -321,11 +322,12 @@ def carrera():
     for i, nombre in enumerate(cerdos()):
         x, y = 5 + 56.5 * (i % 3), 35 + 36 * (i // 3)
         c = CALLES[i]
-        l.caja(x, y, 53, 34, 5, tuple(round(v * 0.8) for v in c))
-        l.caja(x + 0.8, y + 0.8, 51.4, 32.4, 4.3, tono((74, 40, 34), (44, 24, 26), y, y + 34))
-        l.pegar(retrato(i, 24, True), x + 0.6, y + 0.2)
-        l.texto(nombre, x + 26.5, y + 30.6, 6.4, CREMA, "ms")
+        l.caja(x, y, 53, 34, 5, tuple(round(v * 0.85) for v in c))
+        l.caja(x + 0.8, y + 0.8, 51.4, 32.4, 4.3, tono(dibujos.mezcla((58, 32, 30), c, 0.3), dibujos.mezcla((38, 21, 24), c, 0.08), y, y + 34))
+        l.pegar(retrato(i, 26, True), x + 0.4, y - 0.6)
+        l.texto(nombre, x + 26.5, y + 31, 6.4, CREMA, "ms")
     madera(l, 139, 54)
+    l.caja(64, 172.6, 104, 0.6, 0.3, (150, 104, 62))
     return l.lista()
 
 
@@ -346,8 +348,14 @@ def fichas_arriba():
 
 
 def grande(i):
-    l = Lienzo(0, 0, 48, 50)
-    l.pegar(retrato(i, 48), 0, 1)
+    l = Lienzo(0, 0, 56, 52)
+    l.pegar(retrato(i, 55), 0.5, -1.5)
+    return l.lista()
+
+
+def ganador(i):
+    l = Lienzo(0, 0, 13, 14)
+    l.pegar(retrato(i, 12.6, True), 0.2, 0.4)
     return l.lista()
 
 
@@ -370,8 +378,8 @@ TEXTOS = [
     ("mesas_crupier", 7, 45.6), ("mesas_tu", 7, 90.6), ("mesas_total_a", 9, 59.8), ("mesas_total_b", 9, 104.8), ("mesas_banda", 8.4, 135),
     *((f"mesas_lista{n}", 7, 149.6 + 12.6 * n) for n in range(4)), ("mesas_pie", 7.4, 207.9), ("mesas_pie_chico", 6, 207.4),
     *((f"mesas_ficha{f}", 5.4, y + 13) for f, y in enumerate((35.6, 53.6, 71.6, 89.6, 107.6, 140))), *((f"mesas_numero{f}", 6.4, 41.9 + 18 * f) for f in range(5)),
-    ("mesas_salidos", 7.4, 188), ("mesas_docena", 6.6, 150.6), ("mesas_sencilla", 6.8, 118.2), *((f"mesas_paga{f}", 11, 48.6 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
-    ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 7.4, 151), ("mesas_detalle1", 7, 161), ("mesas_detalle2", 7, 174), ("mesas_detalle3", 11, 187),
+    ("mesas_salidos", 7.4, 188), ("mesas_docena", 6.6, 150.6), ("mesas_sencilla", 6.8, 118.2), *((f"mesas_paga{f}", 12, 49 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
+    ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 6.4, 149.6), ("mesas_detalle1", 6.4, 157), ("mesas_detalle2", 6.8, 168.6), ("mesas_detalle3", 11, 169.6), ("mesas_detalle4", 5.6, 182.4), ("mesas_detalle5", 5.6, 189),
 ]
 
 
@@ -392,7 +400,7 @@ def main():
         "tapada_docena": [sola(tapada(PANO2, 53.2), 140, "tapada_docena")], "tapada_sencilla": [sola(tapada(c, 35.2), 108, f"tapada_sencilla{k}") for k, (_, c) in enumerate(SENCILLAS)],
         "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate((42, 60, 78, 96, 114, 146))],
         "salido": [sola(salido(c), 178, f"salido{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))],
-        "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(), 34 + 36 * f, f"marco{f}") for f in range(2)], "retrato": [sola(grande(i), 141, f"retrato{i}") for i in range(6)],
+        "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(), 34 + 36 * f, f"marco{f}") for f in range(2)], "retrato": [sola(grande(i), 140, f"retrato{i}") for i in range(6)], "ganador": [sola(ganador(i), 176, f"ganador{i}") for i in range(6)],
         "fichas_arriba": pieza(fichas_arriba(), 5, 107, "fichas_arriba"), "elegida_arriba": [sola(elegida(16.6), 107, "elegida_arriba")], "reloj_carrera": pieza(reloj(151, 140, False), 151, 140, "reloj_c"),
     }
     for clase in CLASES:
@@ -454,7 +462,8 @@ if __name__ == "__main__":
         en(salido(ROJO), 1, 8, 178)
         en(marco(), 2, 4, 34)
         en(fichas_arriba(), 2, 5, 107)
-        en(grande(0), 2, 9, 141)
+        en(grande(0), 2, 6, 140)
+        en(ganador(1), 2, 100, 176)
         for n in range(3):
             en(pie("otro", 5, 53), n, 5, 198)
             en(pie("oro", *PIE[3]) if n != 1 else pie("oro", *PIE[2]), n, 61 if n != 1 else 118, 198)

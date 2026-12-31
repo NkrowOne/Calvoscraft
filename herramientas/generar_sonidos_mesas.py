@@ -12,12 +12,12 @@ import subprocess
 import numpy as np
 
 import generar_sonidos_suerte as g
-from generar_sonidos_suerte import BEDROCK, HZ, JAVA, RAIZ, Pista, apaga, campana, golpe, plato, ruido, t, tilin, timbal, trompa
+from generar_sonidos_suerte import BEDROCK, HZ, JAVA, RAIZ, Pista, apaga, campana, filtra, golpe, plato, ruido, t, tilin, timbal, trompa
 
 FUENTE = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/MesasCasino.java").read_text()
 CAE = int(re.search(r"\bCAE = (\d+)", FUENTE)[1]) / 20
 #: Hasta dónde se oyen, en bloques. Las mismas cifras que en cada juego.
-LEJOS = {"bola": 12, "cae": 12, "pleno": 12, "trompeta": 28, "salida": 28, "galope": 28, "aplauso": 28}
+LEJOS = {"bola": 12, "cae": 12, "pleno": 12, "trompeta": 28, "salida": 28, "galope": 28, "aplauso": 28, "publico": 28}
 
 
 def ficha(f=1900):
@@ -109,6 +109,10 @@ def hacer():
         q = t(0.5)
         p.pon(0.3 if f == 2100 else 1.1, apaga(np.sin(2 * np.pi * np.cumsum(f + 700 * np.sin(np.pi * q / 0.5)) / HZ) * np.sin(np.pi * q / 0.5), 0.05), 0.35)
     yield "aplauso", p.sala(0.15, 0.5).fin(cola=0.5)
+    # La grada: empieza tranquila y grita más cada vez, hasta que llega el primero (13 s). Se apaga debajo del aplauso.
+    q = t(14.4)
+    voces = sum(filtra(ruido(14.4), f * 0.8, f * 1.25) * (1 + 0.5 * np.sin(2 * np.pi * (0.7 + 0.31 * i) * q + i)) for i, f in enumerate((420, 640, 900, 1300, 1900)))
+    yield "publico", apaga(Pista(14.4).pon(0, voces / np.abs(voces).max() * np.interp(q, [0, 1, 13, 13.2, 14.4], [0, 0.12, 1, 0.9, 0]), 0.8).sala(0.15, 0.5).fin(0.8, cola=0.5)[: int(HZ * 14.4)], 0.3)
 
 
 def lista(ruta, abre, nuevas):
