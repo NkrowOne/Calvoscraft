@@ -13,16 +13,18 @@ def sala_de_la_suerte():
                     L.pon(x, P + 1 + i, z, "air")
                 for i, b in enumerate(columna):
                     L.pon(x1, P + 1 + i, pared, b)
-    # Una tragaperras delante de cada ventana. Las de más apuesta, al fondo de cada ala.
+    # Una tragaperras delante de cada ventana. Las de más apuesta, al fondo de cada ala. Lo que cuesta cada una está en Suerte.java.
+    apuestas = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Suerte.java").read_text())}
+    material = {"clasica": ("azul", "oro"), "animales": ("rojo", "oro"), "materiales": ("oro", "oro"), "objetos": ("luz", "luz"), "creeper": ("luz", "luz"), "oceano": ("azul", "luz"), "nether": ("rojo", "rojo")}
     for sg in (1, -1):
-        for u, apuesta in ((19, 10), (31, 25), (37, 50)):
-            for z, giro in ((394, 0), (406, 180)):
+        for u, temas in ((19, ("clasica", "animales")), (31, ("materiales", "creeper" if sg > 0 else "oceano")), (37, ("objetos", "nether"))):
+            for z, giro, tema in ((394, 0, temas[0]), (406, 180, temas[1])):
                 for x in (sg * u - 1, sg * u):
                     for k in (z - 1, z):
                         for y in range(3):
-                            choca(x, P + 1 + y, k, {10: "luz", 25: "azul", 50: "rojo"}[apuesta] if y < 2 else "oro")
+                            choca(x, P + 1 + y, k, material[tema][y == 2])
                 L.pon(sg * u, P + 5, z, "light[level=13]")
-                meta["suerte"]["maquinas"].append({"x": sg * u, "y": P + 1, "z": z, "giro": giro, "apuesta": apuesta})
+                meta["suerte"]["maquinas"].append({"x": sg * u, "y": P + 1, "z": z, "giro": giro, "tema": tema, "apuesta": apuestas[tema]})
     # En la sala redonda, en diagonal contra la pared, la rueda y el panel del bote. Los dos pasos quedan libres.
     for clave, x0, giro in (("rueda", 8, 135), ("bote", -8, 225)):
         g = math.radians(giro)
