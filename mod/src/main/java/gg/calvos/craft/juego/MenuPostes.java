@@ -77,12 +77,12 @@ final class MenuPostes extends Compras {
 				continue;
 			}
 			JsonArray c = LAMINA.datos.getAsJsonObject("celdas").getAsJsonArray(m.id());
-			int columna = c.get(0).getAsInt(), linea = c.get(1).getAsInt();
+			int columna = c.get(0).getAsInt(), linea = c.get(1).getAsInt(), ancho = c.get(2).getAsInt();
 			Item icono = zona(m).icono;
 			String nombre = zona(m).nombre;
 			this.boton(
-				12 + 9 * linea + 3 * columna, 3, 1, icono(icono, zona(m).color + m.nombre(), este ? "&7Estás aquí" : nombre.equals(m.nombre()) ? "&7Haz clic para ir" : "&7" + nombre),
-				q -> this.viajar(m), 62 + 55.5 * columna, 34.5 + 18 * linea, 53.5, 16
+				12 + 9 * linea + columna, ancho, 1, icono(icono, zona(m).color + m.nombre(), este ? "&7Estás aquí" : nombre.equals(m.nombre()) ? "&7Haz clic para ir" : "&7" + nombre),
+				q -> this.viajar(m), 62 + 18.5 * columna, 34.5 + 18 * linea, 18.5 * ancho - 2, 16
 			);
 		}
 		this.abajo("Cerrar", q -> this.cerrar(), this::orden);
