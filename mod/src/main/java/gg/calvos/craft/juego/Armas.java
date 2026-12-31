@@ -462,14 +462,11 @@ public final class Armas {
 				}
 			}
 			case "motosierra" -> {
-				int mas = lista(j, ESPADAZO) ? Math.min(MOTOR, golpes(j, 40, v.getId()) - 1) : 0;
+				int mas = lista(j, ESPADAZO) ? Math.min(MOTOR, golpes(j, 60, v.getId()) - 1) : 0;
 				nivel.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 4 + mas * 2, 0.2, 0.3, 0.2, 0.02);
 				if (mas > 0) {
-					// Va con el mismo golpe: ni lo frena la pausa entre dos, ni empuja otra vez.
-					Vec3 iba = v.getDeltaMovement();
-					v.setInvulnerableTime(0);
-					v.hurtServer(nivel, nivel.damageSources().playerAttack(j), mas);
-					v.setDeltaMovement(iba);
+					// Durante la pausa entre dos golpes, el juego solo cuenta lo que pasa del anterior, y sin empujar otra vez.
+					v.hurtServer(nivel, nivel.damageSources().playerAttack(j), dano + mas);
 					nivel.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 6 * mas, 0.25, 0.3, 0.25, 0.3);
 				}
 				sonar(nivel, p, SoundEvents.GRINDSTONE_USE, 0.35F, 1.2F + mas * 0.18F);
