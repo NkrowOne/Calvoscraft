@@ -290,7 +290,7 @@ public final class Baul extends SimpleContainer {
 		List<ActionButton> botones = new ArrayList<>();
 		List<DialogBody> cuerpo = new ArrayList<>();
 		if (completo(j.getUUID())) {
-			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Tu baúl", HUECOS + " huecos")));
+			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Tu baúl", HUECOS + " huecos").con("baul")));
 			cuerpo.add(Ventanas.texto("&fYa tiene el tamaño máximo."));
 			if (aqui) {
 				botones.add(Ventanas.principal(Ventanas.boton("purple_shulker_box", "Abrir el baúl", null, 220, Ventanas.orden("/baul"))));

@@ -1,0 +1,54 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/oro_cifras.png",
+   "height": 12,
+   "ascent": 9,
+   "chars": [
+    "\ue700\ue701\ue702\ue703\ue704\ue705\ue706\ue707\ue708\ue709\ue70a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/oro_cifras_chicas.png",
+   "height": 10,
+   "ascent": 7,
+   "chars": [
+    "\ue70b\ue70c\ue70d\ue70e\ue70f\ue710\ue711\ue712\ue713\ue714\ue715"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/oro_monton.png",
+   "height": 16,
+   "ascent": 13,
+   "chars": [
+    "\ue716\ue717\ue718\ue719\ue71a"
+   ]
+  }
+ ]
+}

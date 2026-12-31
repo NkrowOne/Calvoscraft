@@ -84,8 +84,8 @@ final class MenuMisiones {
 	/** @param ancho lo que puede ocupar la frase */
 	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color) {
 		MutableComponent t = Component.empty()
-			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("casillas"))).append(LAMINA.pieza(arte("cabecera"), color)).append(LAMINA.pieza(arte("monedero")))
-			.append(LAMINA.saldo("mision_monedas", 156, Parcelas.cuenta(j.getUUID()).monedas));
+			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("casillas"))).append(LAMINA.pieza(arte("cabecera"), color))
+			.append(Monedero.cabecera(Parcelas.cuenta(j.getUUID()).monedas));
 		List<String> l = LAMINA.partir(frase, 6.6, ancho);
 		boolean larga = l.size() > 2;
 		if (larga) {

@@ -15,6 +15,8 @@ import net.minecraft.util.ARGB;
 final class PerfilPropio {
 	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, FILA = 75, AVISO = 54;
 	private static final int ROJO = 0xFFF0504C;
+	/** Lo que se ve la foto del fondo de una tarjeta, de 0 a 1. */
+	private static final float FOTO = .72F;
 	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
 	/** La que se vio la última vez: al volver de otro menú se abre en ella. */
 	private static String ultima = "hoy";
@@ -142,13 +144,10 @@ final class PerfilPropio {
 			der -= 41;
 		}
 		for (Boton b : this.zonas("monedas")) {
-			String n = VentanaPropia.plano(b.getMessage());
-			float ancho = p.mide("gruesa_15", n) + 50;
-			this.poner(b, der - ancho, y + 20, ancho, 32, true);
-			p.caja(der - ancho, y + 20, ancho, 32, 16, ARGB.srgbLerp(b.sobre, 0xFF0A1022, 0xFF1B2A52));
-			p.borde(der - ancho, y + 20, ancho, 32, 16, 1.5F, VentanaPropia.ORO);
-			p.figura("monedas", der - ancho + 4, y + 21, 30);
-			p.texto("gruesa_15", n, der - ancho + 36, y + 41.5F, 0xFFFFD66E);
+			int cuantas = Math.max(0, Monedas.leer(VentanaPropia.plano(b.getMessage())));
+			float ancho = Monedas.todo(cuantas, 32);
+			this.poner(b, der - 4 - ancho, y + 14, ancho, 44, true);
+			Monedas.pintar(p, cuantas, der - 4, y + 56 + b.hundido, 32, b.sobre);
 		}
 		List<Boton> pestanas = this.zonas("pestana");
 		float cada = (w - 2 * MARGEN - 7 * (pestanas.size() - 1)) / Math.max(1, pestanas.size()), px = x + MARGEN;
@@ -362,6 +361,11 @@ final class PerfilPropio {
 		}
 	}
 
+	/** Lo que ocupan a lo ancho su nombre y su explicación. */
+	private static float largo(Pintor p, Boton b) {
+		return Math.max(p.mide("gruesa_15", VentanaPropia.plano(b.getMessage())), b.ayuda == null ? 0 : p.mide("fina_12", b.ayuda));
+	}
+
 	/** Un botón dentro de una fila o de una ficha. @param hueco más apagado: el que acompaña */
 	private static void pastilla(Pintor p, Boton b, float x, float y, float w, float h, boolean hueco) {
 		boolean oro = b.marcas.containsKey("destaca"), lejos = b.marcas.containsKey("lejos");
@@ -387,6 +391,8 @@ final class PerfilPropio {
 			fondo(p, b, x, y, w, h);
 		}
 		float c = y + h / 2, der = x + w - 13, tx = x + h;
+		String derecha = b.marcas.containsKey("pulsa") ? b.marcas.get("pulsa") : null;
+		Fotos.lado(p, b.marcas, x + 1, y + 1 + 2 * b.hundido, w - 2, h - 5 - 2 * b.hundido, tx + largo(p, b), derecha != null ? der - p.mide("gruesa_13", derecha) - 28 : b.marcas.containsKey("cuenta") ? der - 86 : der, FOTO + .2F * b.sobre);
 		String cara = b.marcas.get("cara"), estado = b.marcas.get("puesto");
 		if (cara != null) {
 			p.cara(VentanaPropia.piel(cara), true, x + (h - 38) / 2, c - 19, 38, 7, ARGB.srgbLerp(.3F + .7F * b.sobre, VentanaPropia.CARTA, VentanaPropia.CARTA2));

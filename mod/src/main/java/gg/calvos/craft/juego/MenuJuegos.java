@@ -81,7 +81,7 @@ final class MenuJuegos {
 			j, TITULO, true, DialogAction.CLOSE,
 			List.of(
 				texto("&fElige un juego. Tu inventario queda guardado."),
-				Ventanas.despues(Ventanas.cifras(new Ventanas.Cifra("Torneo", Torneo.cuando()), new Ventanas.Cifra("Asalto del Rey Creeper", Asalto.cuando()), new Ventanas.Cifra("Noche de caza", Caza.fecha())))
+				Ventanas.despues(Ventanas.cifras(new Ventanas.Cifra("Torneo", Torneo.cuando()).con("torneo"), new Ventanas.Cifra("Asalto del Rey Creeper", Asalto.cuando()).con("asalto"), new Ventanas.Cifra("Noche de caza", Caza.fecha()).con("caza")))
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 3
 		);
@@ -91,11 +91,11 @@ final class MenuJuegos {
 		Ventanas.abrir(
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
 			List.of(
-				Novedades.apartado("golden_helmet", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
-				Novedades.apartado("creeper_head", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
+				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
+				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
 					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de este fin de semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
 				)),
-				Novedades.apartado("crossbow", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
+				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
 			),
 			List.of(), List.of(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
 		);
