@@ -9,6 +9,8 @@ import random
 from pathlib import Path
 from PIL import Image
 
+from modelador import pelar
+
 RES = Path(__file__).resolve().parent.parent / "mod/src/main/resources/assets/calvoscraft"
 COLORES = {
     "negro": (24, 26, 34), "marino": (16, 34, 72), "azul": (63, 150, 232), "cian": (120, 226, 250), "blanco": (240, 244, 250), "gris": (150, 160, 176),
@@ -146,7 +148,7 @@ def main():
         medio = (alto[0] + alto[1]) / 2 - 8  # lo centra en el hueco del inventario y en la vitrina
         modelo = {
             "textures": {"t": "calvoscraft:item/gorros", "particle": "calvoscraft:item/gorros"},
-            "elements": piezas,
+            "elements": pelar(piezas, piezas),
             "display": {
                 "gui": {"rotation": [22, 205, 0], "translation": [0, round(-medio * 0.6, 2), 0], "scale": [0.62] * 3},
                 "ground": {"translation": [0, round(3 - medio * 0.35, 2), 0], "scale": [0.4] * 3},
