@@ -220,6 +220,24 @@ final class Pintor {
 		return this.letra.width(c);
 	}
 
+	/** Una línea centrada en x. Si no cabe por poco, un poco más pequeña; si no, con puntos suspensivos. @return si está entera */
+	boolean centrado(String cual, String texto, float x, float base, float ancho, int color) {
+		float k = Math.min(1, ancho / Math.max(1, this.mide(cual, texto)));
+		boolean entera = k > .88F;
+		String t = entera ? texto : this.recortar(cual, texto, ancho);
+		if (!entera || k == 1) {
+			this.texto(cual, t, x - this.mide(cual, t) / 2F, base, color);
+			return entera;
+		}
+		Component c = this.letra(cual, t);
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - this.letra.width(c) * k / 2F), this.encajar(base));
+		this.g.pose().scale(k);
+		this.g.text(this.letra, c, 0, -7, this.color(color), false);
+		this.g.pose().popMatrix();
+		return true;
+	}
+
 	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */
 	int mide(Component c) {
 		return Math.round(this.letra.width(c) / this.porUnidad);

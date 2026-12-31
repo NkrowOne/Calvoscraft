@@ -151,6 +151,7 @@ NOMBRES = {
     r"Mis vecinos": "Misiones",
     r"[Aa]tril con escudo|[Ee]l atril\b": "Centinela",
     r"Mis cosas": "Mis objetos",
+    r"(?<!Compras )\b[Ee]n la armería\b": "en la Armería",
 }
 #: Cuando el casino está en el juego, su nombre es uno.
 CON_CASINO = {r"Sala de la Suerte": "Casino", r"Palacio de las Artes": "Casino"}
@@ -358,6 +359,11 @@ def comandos():
             fallo("Comandos", f"{sitio}: «/{orden} {parte}» no está en la lista de /{orden} (Ordenes.VISIBLES).")
         elif parte and orden not in LIBRES and parte not in entrecomillado and llana(parte) not in entrecomillado:
             aviso("Comandos", f"{sitio}: no encuentro «{parte}», de «/{orden} {parte}», en el código.")
+    # Ivy tiene prohibido hablar de un comando que no esté en sus instrucciones.
+    encargo = re.search(r'PROMPT_SISTEMA = """(.*?)"""', lee(JUEGO / "IvyChat.java"), re.S)[1]
+    for orden in ven:
+        if not re.search(rf"/{orden}\b", encargo):
+            fallo("Comandos", f"IvyChat.java: a las instrucciones de Ivy les falta /{orden}.")
     # Los que ejecuta un botón: el juego pide confirmar los que no conoce.
     for sitio, t in itertools.chain(de_java(), de_consejos()):
         m = re.fullmatch(r"/([a-zñ]+)(?: ([a-zñA-Z]+))?(?: .*)?", t)

@@ -374,7 +374,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		String falta = Bases.noAlcanza(j.getUUID(), cual), pega = falta != null ? falta : cual == Cual.ATRIL ? Bases.pega(j, j.blockPosition()) : Bases.pegaTorreta(j, j.blockPosition());
 		if (falta != null) {
 			var aviso = Texto.aviso(falta);
-			j.sendSystemMessage(falta.contains("armería") ? aviso.append(" ").append(Texto.boton("&e[Ir a la armería]", "/armeria", "&7Está en la plaza de la ciudad")) : aviso);
+			j.sendSystemMessage(falta.contains("Armería") ? aviso.append(" ").append(Texto.boton("&e[Ir a la Armería]", "/armeria", "&7Una flecha te guía hasta allí")) : aviso);
 		} else if (pega != null && !pega.equals(Bases.COMPROBANDO)) {
 			j.sendSystemMessage(Texto.aviso(pega));
 		} else if (!ObjetoBase.empunar(j, cual)) {
