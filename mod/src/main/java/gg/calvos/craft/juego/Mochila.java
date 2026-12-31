@@ -68,10 +68,12 @@ public final class Mochila extends Item implements PolymerItem {
 	static final Map<String, String> ESTILOS = new LinkedHashMap<>();
 	/** El color de cada tela, y el del juego que más se le parece, para quien no ve los dibujos. */
 	static final Map<String, Integer> COLORES = new LinkedHashMap<>();
-	private static final Map<String, DyeColor> TINTES = Map.ofEntries(
+	static final Map<String, DyeColor> TINTES = Map.ofEntries(
 		Map.entry("oliva", DyeColor.GREEN), Map.entry("verde", DyeColor.LIME), Map.entry("turquesa", DyeColor.CYAN), Map.entry("azul", DyeColor.BLUE), Map.entry("morado", DyeColor.PURPLE), Map.entry("rosa", DyeColor.PINK),
 		Map.entry("rojo", DyeColor.RED), Map.entry("naranja", DyeColor.ORANGE), Map.entry("amarillo", DyeColor.YELLOW), Map.entry("blanco", DyeColor.WHITE), Map.entry("gris", DyeColor.GRAY), Map.entry("negro", DyeColor.BLACK)
 	);
+	/** Lo que mide de alto cada una, sin lo que lleva atado: ver herramientas/generar_mochilas.py. */
+	private static final Map<String, float[]> ALTOS = Map.of("explorador", new float[] {7.4F, 9.4F, 11}, "montana", new float[] {8, 10, 12}, "mercader", new float[] {7.2F, 9, 10.6F});
 	private static final String DATO = "calvoscraft_mochila";
 	/** Cuántas líneas de lo que lleva dentro se leen al pasar el ratón. */
 	private static final int LINEAS = 5;
@@ -101,6 +103,11 @@ public final class Mochila extends Item implements PolymerItem {
 
 		int tela() {
 			return COLORES.get(this.color);
+		}
+
+		/** Cuánto queda su centro por debajo de los hombros de quien la lleva, en puntos de su dibujo: por arriba asoma un poco. */
+		float baja() {
+			return 1 + ALTOS.get(this.estilo)[this.talla] / 2;
 		}
 
 		Aspecto con(int talla) {
@@ -144,6 +151,10 @@ public final class Mochila extends Item implements PolymerItem {
 		return new Aspecto(ESTILOS.containsKey(estilo) ? estilo : "explorador", Math.clamp(d.getIntOr("talla", 0), 0, HUECOS.length - 1), COLORES.containsKey(color) ? color : "oliva");
 	}
 
+	static String nombreDe(int tela) {
+		return COLORES.entrySet().stream().filter(e -> e.getValue() == tela).map(Map.Entry::getKey).findFirst().orElse("oliva");
+	}
+
 	private static List<ItemStack> dentro(ItemStack i) {
 		return i.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList();
 	}
@@ -179,9 +190,14 @@ public final class Mochila extends Item implements PolymerItem {
 	public Identifier getPolymerItemModel(ItemStack i, PacketContext quien, HolderLookup.Provider registros) {
 		Aspecto a = aspecto(i);
 		if (bedrock(quien)) {
-			return Identifier.fromNamespaceAndPath(CalvosCraft.ID, a.modelo() + "_" + a.color);
+			return enBedrock(i);
 		}
-		return PaqueteRecursos.tiene(quien) ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, a.modelo()) : Identifier.withDefaultNamespace(TINTES.get(a.color).getName() + "_bundle");
+		return PaqueteRecursos.tiene(quien) ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, a.modelo()) : saco(a);
+	}
+
+	static Identifier enBedrock(ItemStack i) {
+		Aspecto a = aspecto(i);
+		return Identifier.fromNamespaceAndPath(CalvosCraft.ID, a.modelo() + "_" + a.color);
 	}
 
 	private static boolean bedrock(PacketContext quien) {
@@ -210,6 +226,19 @@ public final class Mochila extends Item implements PolymerItem {
 		// Lo que lleva ya se lee en las líneas de arriba.
 		ve.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true));
 		ve.set(DataComponents.CUSTOM_MODEL_DATA, tinte(a.tela()));
+	}
+
+	/** La de un escaparate: se ve igual, pero sin decir cómo se abre. */
+	static ItemStack expuesta(ItemStack i, Aspecto a, boolean dibujada) {
+		if (!es(i)) {
+			i.set(DataComponents.ITEM_MODEL, dibujada ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, a.modelo()) : saco(a));
+			i.set(DataComponents.CUSTOM_MODEL_DATA, tinte(a.tela()));
+		}
+		return i;
+	}
+
+	private static Identifier saco(Aspecto a) {
+		return Identifier.withDefaultNamespace(TINTES.get(a.color).getName() + "_bundle");
 	}
 
 	static CustomModelData tinte(int color) {
@@ -252,7 +281,7 @@ public final class Mochila extends Item implements PolymerItem {
 		return true;
 	}
 
-	static void tick(MinecraftServer s) {
+	public static void tick(MinecraftServer s) {
 		if (!POR_ABRIR.isEmpty()) {
 			Map<UUID, ItemStack> ahora = Map.copyOf(POR_ABRIR);
 			POR_ABRIR.clear();

@@ -25,6 +25,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import esculpir_juegos
 import esculpir_salas
+import generar_mochilas
 import generar_postes
 import generar_tarjetas
 import ver_bedrock
@@ -581,6 +582,52 @@ def miniatura(forma, dibujo, medio, grande, lado):
     return lienzo.resize((lado, lado), Image.Resampling.LANCZOS)
 
 
+def mochilas(iconos, dibujos):
+    """Bedrock no tiñe los objetos: hay uno por estilo, tamaño y color, y todos los colores comparten forma. El que se ve en la espalda (juego/Espalda.java) es otro objeto, que va en el pecho."""
+    for carpeta in ("textures/entity/mochila", "models/entity/mochila", "animations/mochila"):
+        shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
+    definiciones = []
+    for estilo in generar_mochilas.ESTILOS:
+        for talla in range(3):
+            n = f"{estilo}_{talla}"
+            atlas = Atlas()
+            todos = [c for q in cubos(f"mochila/{n}", atlas, 1, (0, 8, 0)).values() for c in q]
+            menor = [min(c["origin"][i] for c in todos) for i in range(3)]
+            mayor = [max(c["origin"][i] + c["size"][i] for c in todos) for i in range(3)]
+            medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
+            tela = atlas.imagen()
+            forma = geometria(f"mochila.{n}", *tela.size, [
+                {"name": "mochila", "binding": "c.item_slot == 'chest' ? 'body' : q.item_slot_to_bone_name(c.item_slot)", "pivot": [0, 8, 0]},
+                {"name": "forma", "parent": "mochila", "pivot": [0, 8, 0], "cubes": todos}])
+            guardar(BEDROCK / f"models/entity/mochila/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma]})
+            baja = 1 + generar_mochilas.ALTOS[estilo][talla] / 2
+            posturas = {
+                # Vuelta hacia atrás, colgada de los hombros, que están a 24 píxeles del suelo.
+                "puesta": {"mochila": {"position": [0, r(16 - baja), 2.3]}, "forma": {"rotation": [0, 180, 0]}},
+                "mano": {"mochila": {"rotation": [90, 0, 0], "position": [0, 12, -3]}, "forma": {"rotation": [0, 45, 0], "scale": 0.55}},
+                "primera": {"mochila": {"rotation": [90, 60, -40], "position": [4, 10, 4]}, "forma": {"scale": 0.8}}}
+            guardar(BEDROCK / f"animations/mochila/{n}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.mochila.{n}.{a}": {"loop": True, "bones": q} for a, q in posturas.items()}})
+            for color, rgb in generar_mochilas.COLORES.items():
+                c = f"{n}_{color}"
+                dibujo = generar_mochilas.tenida(n, rgb)
+                guardar(BEDROCK / f"textures/entity/mochila/{c}.png", dibujo.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
+                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", miniatura(forma, dibujo, medio, grande, 64))
+                iconos[f"calvoscraft_mochila_{c}"] = {"textures": f"textures/items/calvoscraft/mochila_{c}"}
+                dibujos[f"calvoscraft:mochila/{c}"] = f"items/calvoscraft/mochila_{c}"
+                for puesta in (False, True):
+                    cual = f"mochila_puesta_{c}" if puesta else f"mochila_{c}"
+                    guardar(BEDROCK / f"attachables/{cual}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+                        "identifier": f"calvoscraft:{cual}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/mochila/{c}"},
+                        "geometry": {"default": f"geometry.calvoscraft.mochila.{n}"}, "animations": {a: f"animation.calvoscraft.mochila.{n}.{a}" for a in posturas},
+                        "scripts": {"animate": ["puesta"] if puesta else [{"mano": "!c.is_first_person"}, {"primera": "c.is_first_person"}]},
+                        "render_controllers": ["controller.render.item_default"]}}})
+                    definiciones.append({"type": "definition", "model": f"calvoscraft:mochila/{'puesta/' if puesta else ''}{c}", "bedrock_identifier": f"calvoscraft:{cual}",
+                                         "bedrock_options": {"icon": f"calvoscraft_mochila_{c}", "allow_offhand": True},
+                                         "components": {"minecraft:max_stack_size": 1, **({"minecraft:equippable": {"slot": "chest"}} if puesta else {})}})
+    print(len(definiciones) // 2, "mochilas")
+    return definiciones
+
+
 def gorros():
     """Los premios que se llevan en la cabeza: en Java son un papel con otro modelo, y Geyser lo cambia por un objeto propio según ese modelo."""
     modelos = sorted(q.stem for q in (RES / "models/item").glob("gorro_*.json"))
@@ -629,11 +676,13 @@ def gorros():
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
                              "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "head"}}})
     iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
+    dibujos = {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones}
+    definiciones += mochilas(iconos, dibujos)
     hoja = BEDROCK / "textures/item_texture.json"
     # Los de los muebles los pone generar_muebles_bedrock.py.
     otros = {k: v for k, v in json.loads(hoja.read_text())["texture_data"].items() if k.startswith("calvoscraft_mueble_")} if hoja.exists() else {}
     guardar(hoja, {"resource_pack_name": "calvoscraft", "texture_name": "atlas.items", "texture_data": {**iconos, **otros}})
-    guardar(DATOS / "iconos_gorros.json", {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones})
+    guardar(DATOS / "iconos_gorros.json", dibujos)
     # El Centinela y la torreta sin colocar: van con ellos porque también son un papel. Su dibujo lo hace obras().
     for n in ("atril", "torreta"):
         definiciones.append({"type": "definition", "model": f"calvoscraft:base/objeto_{n}", "bedrock_identifier": f"calvoscraft:base_{n}", "bedrock_options": {"icon": f"calvoscraft_base_{n}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 16}})

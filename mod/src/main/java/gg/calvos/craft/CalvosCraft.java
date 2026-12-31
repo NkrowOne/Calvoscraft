@@ -13,6 +13,8 @@ import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Amigos;
 import gg.calvos.craft.juego.Bases;
+import gg.calvos.craft.juego.Espalda;
+import gg.calvos.craft.juego.Mochila;
 import gg.calvos.craft.juego.Baul;
 import gg.calvos.craft.juego.BaulMorado;
 import gg.calvos.craft.juego.Bienvenida;
@@ -69,6 +71,7 @@ import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AmigosPayload;
+import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
@@ -121,6 +124,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
@@ -140,6 +144,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Estatua.registrar();
 		Miniaturas.registrar();
 		Bases.registrar();
+		Mochila.registrar();
+		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
 		if (FabricLoader.getInstance().isModLoaded("placeholder-api")) {
@@ -215,6 +221,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Caza.tick(s);
 			Miniaturas.tick(s);
 			Bases.tick(s);
+			Mochila.tick(s);
+			Espalda.tick(s);
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
@@ -250,6 +258,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
 			Luz.salir(j.getUUID());
+			Espalda.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());

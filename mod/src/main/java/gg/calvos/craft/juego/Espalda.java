@@ -1,0 +1,210 @@
+package gg.calvos.craft.juego;
+
+import com.mojang.datafixers.util.Pair;
+import eu.pb4.polymer.virtualentity.api.ElementHolder;
+import eu.pb4.polymer.virtualentity.api.attachment.EntityAttachment;
+import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.red.EspaldaPayload;
+import gg.calvos.craft.red.EspaldaPayload.Puesta;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.IntStream;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Lo que cada jugador lleva a la espalda. Solo hay un sitio, así que se ve una cosa: lo que se añada aquí tiene que decidir en {@link #de} qué se enseña.
+ * Quien juega con el modpack lo ve pegado al cuerpo, y también el suyo (cliente/CapaEspalda.java); con Minecraft sin mods es una figura que lo acompaña,
+ * y en Bedrock va como si fuera un peto, así que con uno puesto no se ve.
+ */
+public final class Espalda {
+	private static final int CADA = 10;
+	/** Lo que mide un punto del dibujo de un jugador, en bloques, y a qué altura tiene los hombros, en puntos. */
+	private static final float PUNTO = 0.9375F / 16, HOMBROS = 24;
+	/** Desde cuántos grados de giro del cuerpo se avisa. */
+	private static final float GIRO = 3;
+
+	private static final Map<UUID, Puesta> PUESTAS = new HashMap<>();
+	private static final Map<UUID, Figura> FIGURAS = new HashMap<>();
+	/** Lo último que recibió cada uno con el modpack, y lo que ve puesto en otro cada jugador de Bedrock. */
+	private static final Map<UUID, List<Puesta>> ENVIADO = new HashMap<>();
+	private static final Map<UUID, Map<UUID, Puesta>> EN_BEDROCK = new HashMap<>();
+
+	private Espalda() {
+	}
+
+	public static void registrar() {
+		// Al dejar de verlo o volver a verlo, Minecraft le manda la ropa de verdad: hay que ponérselo otra vez.
+		EntityTrackingEvents.START_TRACKING.register((e, quien) -> olvidar(e.getUUID(), quien));
+		EntityTrackingEvents.STOP_TRACKING.register((e, quien) -> olvidar(e.getUUID(), quien));
+	}
+
+	private static void olvidar(UUID de, ServerPlayer quien) {
+		Map<UUID, Puesta> ve = EN_BEDROCK.get(quien.getUUID());
+		if (ve != null) {
+			ve.remove(de);
+		}
+	}
+
+	/** Lo que se le ve ahora, o null. La mochila que lleva en la mano ya se ve ahí. */
+	private static Puesta de(ServerPlayer j) {
+		if (!j.isAlive() || j.isSpectator() || j.isInvisible() || !Sesion.iniciada(j) || j.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
+			return null;
+		}
+		Inventory i = j.getInventory();
+		ItemStack suya = IntStream.range(0, i.getContainerSize()).mapToObj(i::getItem).filter(Mochila::es).findFirst().orElse(ItemStack.EMPTY);
+		if (suya.isEmpty() || suya == j.getMainHandItem() || suya == j.getOffhandItem()) {
+			return null;
+		}
+		Mochila.Aspecto a = Mochila.aspecto(suya);
+		return new Puesta(j.getUUID(), a.modelo(), a.tela(), a.baja());
+	}
+
+	public static void tick(MinecraftServer s) {
+		FIGURAS.values().forEach(Figura::girar);
+		if (s.getTickCount() % CADA != 0) {
+			return;
+		}
+		List<ServerPlayer> todos = s.getPlayerList().getPlayers();
+		for (ServerPlayer j : todos) {
+			Puesta p = de(j), antes = p == null ? PUESTAS.remove(j.getUUID()) : PUESTAS.put(j.getUUID(), p);
+			Figura f = FIGURAS.get(j.getUUID());
+			// Al reaparecer o cambiar de mundo, el jugador es otra entidad.
+			if (f != null && (!igual(p, antes) || f.de != j || f.getAttachment() == null)) {
+				FIGURAS.remove(j.getUUID()).destroy();
+				f = null;
+			}
+			if (p != null && f == null) {
+				FIGURAS.put(j.getUUID(), new Figura(j, p));
+			}
+			enBedrock(j, p);
+		}
+		List<Puesta> puestas = todos.stream().map(j -> PUESTAS.get(j.getUUID())).filter(p -> p != null).toList();
+		for (ServerPlayer j : todos) {
+			if (conCapa(j) && !puestas.equals(ENVIADO.getOrDefault(j.getUUID(), List.of()))) {
+				ENVIADO.put(j.getUUID(), puestas);
+				ServerPlayNetworking.send(j, new EspaldaPayload(puestas));
+			}
+		}
+	}
+
+	private static boolean igual(Puesta p, Puesta antes) {
+		return p != null && p.equals(antes);
+	}
+
+	private static boolean conCapa(ServerPlayer j) {
+		return ServerPlayNetworking.canSend(j, EspaldaPayload.TYPE);
+	}
+
+	public static void salir(UUID id) {
+		PUESTAS.remove(id);
+		ENVIADO.remove(id);
+		EN_BEDROCK.remove(id);
+		EN_BEDROCK.values().forEach(m -> m.remove(id));
+		Figura f = FIGURAS.remove(id);
+		if (f != null) {
+			f.destroy();
+		}
+	}
+
+	private static void enBedrock(ServerPlayer j, Puesta p) {
+		ItemStack peto = j.getItemBySlot(EquipmentSlot.CHEST);
+		Puesta toca = peto.isEmpty() ? p : null;
+		for (ServerPlayer quien : PlayerLookup.tracking(j)) {
+			if (quien == j || !Bedrock.es(quien)) {
+				continue;
+			}
+			Map<UUID, Puesta> ve = EN_BEDROCK.computeIfAbsent(quien.getUUID(), x -> new HashMap<>());
+			Puesta antes = toca == null ? ve.remove(j.getUUID()) : ve.put(j.getUUID(), toca);
+			if (toca == null ? antes != null : !toca.equals(antes)) {
+				quien.connection.send(new ClientboundSetEquipmentPacket(j.getId(), List.of(Pair.of(EquipmentSlot.CHEST, toca == null ? peto : enElPecho(toca)))));
+			}
+		}
+	}
+
+	/** Cada color es un objeto distinto en Bedrock: ver herramientas/generar_bedrock.py. */
+	private static ItemStack enElPecho(Puesta p) {
+		return Botonera.con(new ItemStack(Items.PAPER), p.modelo().replace("mochila/", "mochila/puesta/") + "_" + Mochila.nombreDe(p.color()));
+	}
+
+	private static ItemStack objeto(Puesta p) {
+		ItemStack i = new ItemStack(Items.PAPER);
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, p.modelo()));
+		i.set(DataComponents.CUSTOM_MODEL_DATA, Mochila.tinte(p.color()));
+		return i;
+	}
+
+	/** Para quien juega en Java sin el modpack. No es una entidad del mundo: solo existe en las pantallas de quienes la ven. */
+	private static final class Figura extends ElementHolder {
+		private final ServerPlayer de;
+		private final float baja;
+		private final ItemDisplayElement pieza;
+		private float giro = Float.NaN;
+		private boolean agachado;
+
+		Figura(ServerPlayer de, Puesta p) {
+			this.de = de;
+			this.baja = p.baja();
+			this.pieza = new ItemDisplayElement(objeto(p));
+			this.pieza.setItemDisplayContext(ItemDisplayContext.FIXED);
+			this.pieza.setScale(new Vector3f(0.9375F));
+			this.pieza.setViewRange(0.5F);
+			this.pieza.setTeleportDuration(2);
+			this.pieza.setInterpolationDuration(2);
+			this.pieza.ignorePositionUpdates();
+			this.agachado = de.isCrouching();
+			this.colocar();
+			this.girar();
+			this.addPassengerElement(this.pieza);
+			EntityAttachment.ofTicking(this, de);
+		}
+
+		/** Va sentada en lo alto de quien la lleva: desde ahí, abajo y atrás. Agachado, el cuerpo se inclina hacia delante. */
+		private void colocar() {
+			float inclina = this.agachado ? 0.5F : 0, hombros = (HOMBROS - (this.agachado ? 3.2F : 0)) * PUNTO;
+			Vector3f v = new Vector3f(0, -this.baja * PUNTO, -2.2F * PUNTO).rotateX(inclina);
+			this.pieza.setTranslation(v.add(0, hombros - (this.agachado ? 1.5F : 1.8F), 0));
+			this.pieza.setLeftRotation(new Quaternionf().rotateX(inclina).rotateY(Mth.PI));
+		}
+
+		void girar() {
+			if (Float.isNaN(this.giro) || Math.abs(Mth.wrapDegrees(this.de.yBodyRot - this.giro)) > GIRO) {
+				this.giro = this.de.yBodyRot;
+				this.pieza.setYaw(this.giro);
+			}
+			// Nadando o volando el cuerpo va tumbado, y la figura no puede seguirlo.
+			this.pieza.setViewRange(this.de.isVisuallySwimming() || this.de.isSleeping() ? 0 : 0.5F);
+			if (this.agachado != this.de.isCrouching()) {
+				this.agachado = !this.agachado;
+				this.colocar();
+				this.pieza.startInterpolation();
+			}
+		}
+
+		@Override
+		public boolean startWatching(ServerGamePacketListenerImpl c) {
+			ServerPlayer j = c.player;
+			return j != this.de && PaqueteRecursos.tiene(j) && !Bedrock.es(j) && !conCapa(j) && super.startWatching(c);
+		}
+	}
+}

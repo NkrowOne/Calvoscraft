@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Los gráficos propios, que reparte Polymer. Aparte para que el mod arranque también sin él. */
@@ -51,7 +52,17 @@ public final class PaqueteRecursos {
 		return FabricLoader.getInstance().isModLoaded("polymer-resource-pack") && Polymer.tiene(j);
 	}
 
+	/** Lo mismo, cuando se está preparando algo para enviárselo. */
+	public static boolean tiene(PacketContext quien) {
+		return FabricLoader.getInstance().isModLoaded("polymer-resource-pack") && Polymer.tiene(quien);
+	}
+
 	private static final class Polymer {
+		static boolean tiene(PacketContext quien) {
+			return PolymerResourcePackUtils.hasMainPack(quien);
+		}
+
+
 		static boolean tiene(ServerPlayer j) {
 			return PolymerResourcePackUtils.hasMainPack(j.connection);
 		}

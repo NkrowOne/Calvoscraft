@@ -224,6 +224,7 @@ public final class Comandos {
 						.then(argument("huecos", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Baul.ampliar(j, IntegerArgumentType.getInteger(x, "huecos")))))
 				)
 		);
+		d.register(literal("mochila").executes(c -> con(c, (j, x) -> Mochila.abrir(j))));
 		d.register(
 			literal("paquetes")
 				.executes(c -> desdeCasa(c, (j, x) -> Paqueteria.abrir(j)))

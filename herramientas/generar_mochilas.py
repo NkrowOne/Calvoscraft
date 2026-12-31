@@ -28,6 +28,8 @@ COLORES = {
     "oliva": (104, 118, 66), "verde": (62, 126, 74), "turquesa": (46, 140, 146), "azul": (52, 92, 158), "morado": (120, 72, 160), "rosa": (222, 132, 164),
     "rojo": (170, 52, 48), "naranja": (218, 122, 46), "amarillo": (226, 184, 70), "blanco": (222, 220, 212), "gris": (134, 140, 150), "negro": (52, 54, 64),
 }
+#: Lo que miden de alto los tres tamaños, sin lo que llevan atado: con ello se cuelgan de los hombros. Son los de Mochila.java.
+ALTOS = {"explorador": (7.4, 9.4, 11), "montana": (8, 10, 12), "mercader": (7.2, 9, 10.6)}
 #: La tela sin teñir. No llega al blanco para que el pespunte pueda ser más claro.
 CRUDO = (206, 206, 206)
 
@@ -266,13 +268,13 @@ ESTILOS = {"explorador": explorador, "montana": montana, "mercader": mercader}
 
 
 def cabe(modelo, vuelta, lado):
-    """La escala y el sitio con los que, girado así, ocupa ese lado y queda centrado."""
+    """La escala y el sitio con los que, girado así, ocupa ese lado y queda centrado, y lo que mide entonces de alto."""
     m = giro("x", math.radians(vuelta[0])) @ giro("y", math.radians(vuelta[1]))
     p = np.array([(x, y, z) for e in modelo["elements"] for x in (e["from"][0], e["to"][0]) for y in (e["from"][1], e["to"][1]) for z in (e["from"][2], e["to"][2])]) - 8
     p = p @ m.T
     menor, mayor = p.min(0), p.max(0)
     e = lado / max(mayor[:2] - menor[:2])
-    return round(e, 3), [round(float(v), 2) for v in -(menor[:2] + mayor[:2]) / 2 * e] + [0]
+    return round(e, 3), [round(float(v), 2) for v in -(menor[:2] + mayor[:2]) / 2 * e] + [0], float(mayor[1] - menor[1]) * e
 
 
 def posturas(nombre, talla):
@@ -280,7 +282,7 @@ def posturas(nombre, talla):
     ruta = RES / f"models/item/mochila/{nombre}.json"
     modelo = json.loads(ruta.read_text())
     vuelta = [16, 206, 0]
-    e, sitio = cabe(modelo, vuelta, 16)
+    e, sitio, _ = cabe(modelo, vuelta, 16)
     modelo["gui_light"] = "front"
     modelo["display"] = {
         "gui": {"rotation": vuelta, "translation": sitio, "scale": [e] * 3},
@@ -290,8 +292,8 @@ def posturas(nombre, talla):
         "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 1, 1], "scale": [0.55] * 3},
     }
     ruta.write_text(json.dumps(modelo, separators=(",", ":")) + "\n")
-    e, sitio = cabe(modelo, vuelta, (40, 46, 50)[talla])
-    sitio[1] = round(sitio[1] - 8, 2)  # la casilla en la que va queda por encima del centro de su hueco
+    e, sitio, alto = cabe(modelo, vuelta, (40, 46, 50)[talla])
+    sitio[1] = round(sitio[1] + alto / 2 - 35, 2)  # apoyada en la peana de generar_menu_mochila.py
     vista = {"parent": f"calvoscraft:item/mochila/{nombre}", "gui_light": "front", "display": {"gui": {"rotation": vuelta, "translation": sitio, "scale": [e] * 3}}}
     (RES / f"models/item/mochila/{nombre}_vista.json").write_text(json.dumps(vista, separators=(",", ":")) + "\n")
     for cual, grande in ((nombre, False), (f"{nombre}_vista", True)):
