@@ -431,7 +431,8 @@ final class PerfilPropio {
 			boolean esta = discord.marcas.get("puesto").equals("1");
 			this.poner(discord, der - 32, c - 16, 32, 32, !this.avisos);
 			discord.cortado = true; // Solo lleva el dibujo: al pasar el ratón dice qué es.
-			VentanaPropia.macizo(p, der - 32, c - 16, 32, 32, esta ? 0xFF6B78F5 : VentanaPropia.HUNDIDA, esta ? 0xFF4C58D8 : VentanaPropia.HUNDIDA, esta ? 0xFF3A44B0 : VentanaPropia.FILO, discord.sobre, discord.hundido);
+			// El logo de Discord ya es azul: encendido va sobre blanco y apagado, sobre lo oscuro.
+			VentanaPropia.macizo(p, der - 32, c - 16, 32, 32, esta ? 0xFFFFFFFF : VentanaPropia.HUNDIDA, esta ? 0xFFDDE3FF : VentanaPropia.HUNDIDA, esta ? 0xFFFFFFFF : VentanaPropia.FILO, discord.sobre, discord.hundido);
 			p.imagen("discord", der - 26, c - 9 + 2 * discord.hundido, 20, 15, esta ? 0xFFFFFFFF : 0x70FFFFFF);
 			der -= 42;
 		}

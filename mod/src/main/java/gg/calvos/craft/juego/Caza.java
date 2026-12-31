@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -87,6 +88,8 @@ public final class Caza {
 	}
 
 	private static final Map<Especie, Ficha> FICHAS = new EnumMap<>(Especie.class);
+	/** Quienes han pedido el camino esta noche. */
+	private static final Set<UUID> VAN = new HashSet<>();
 	private static boolean avisada;
 	/** Cuándo empieza la que ya se está preparando, o null, y si ya ha encontrado sitio para las criaturas. */
 	private static LocalDateTime preparando;
@@ -170,7 +173,7 @@ public final class Caza {
 			preparar(s, t);
 		} else if (!avisada && !ya.isBefore(t.minusMinutes(AVISA))) {
 			avisada = true;
-			decir(s, "&f&lNoche de caza&f: a las &e" + Asalto.RELOJ.format(t) + " &faparecerán tres criaturas gigantes fuera de la ciudad. " + premio(), null, null);
+			decir(s, "&f&lNoche de caza&f: a las &e" + Asalto.RELOJ.format(t) + " &faparecerán tres criaturas gigantes fuera de la ciudad. " + premio(), null, null, j -> Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS));
 		}
 	}
 
@@ -206,6 +209,7 @@ public final class Caza {
 		preparando = null;
 		avisada = false;
 		FICHAS.clear();
+		VAN.clear();
 		if (e.guaridas.isEmpty()) {
 			CalvosCraft.LOG.warn("Noche de caza: no hay sitio para ninguna criatura");
 			Parcelas.guardar();
@@ -215,7 +219,7 @@ public final class Caza {
 		Parcelas.guardar();
 		List<Especie> l = quedan();
 		CalvosCraft.LOG.info("Noche de caza: {}", e.guaridas);
-		decir(s, "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han" : " ha") + " aparecido fuera de la ciudad. Tienes hasta las &e" + hasta() + "&f. " + premio() + " ", "Para llegar", "&a[Ver el camino]");
+		decir(s, "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han" : " ha") + " aparecido fuera de la ciudad. Tienes hasta las &e" + hasta() + "&f. " + premio() + " ", "Para llegar", "&a[Ver el camino]", j -> true);
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j) && !Juegos.juega(j) && Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
 				Juegos.sonar(j, SoundEvents.RAID_HORN.value(), 24, 0.8F);
@@ -242,7 +246,7 @@ public final class Caza {
 		FICHAS.clear();
 		CalvosCraft.LOG.info("Noche de caza: termina, {} sin vencer", l.size());
 		if (reciente) {
-			decir(s, l.isEmpty() ? "&f&lNoche de caza&f: todas las criaturas han caído. Volverán el &emiércoles&f." : "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han escapado" : " ha escapado") + ". Volverán el &emiércoles&f.", null, null);
+			decir(s, l.isEmpty() ? "&f&lNoche de caza&f: todas las criaturas han caído. Volverán el &emiércoles&f." : "&f&lNoche de caza&f: " + juntar(l.stream().map(x -> "&6" + x.en("") + "&f").toList()) + (l.size() > 1 ? " han escapado" : " ha escapado") + ". Volverán el &emiércoles&f.", null, null, Caza::va);
 		}
 	}
 
@@ -272,10 +276,14 @@ public final class Caza {
 		}
 	}
 
-	/** A quien ha silenciado los eventos, solo que ha empezado. */
-	private static void decir(MinecraftServer s, String texto, String para, String boton) {
+	/** Si le interesa cómo va: ha pedido el camino o ha peleado. A los demás les basta con saber que ha empezado. */
+	private static boolean va(ServerPlayer j) {
+		return (VAN.contains(j.getUUID()) || estado().participan.contains(j.getUUID())) && Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS);
+	}
+
+	private static void decir(MinecraftServer s, String texto, String para, String boton, Predicate<ServerPlayer> quienes) {
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
-			if (Sesion.iniciada(j) && !Bienvenida.ocupada(j) && (para != null || Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS))) {
+			if (Sesion.iniciada(j) && !Bienvenida.ocupada(j) && quienes.test(j)) {
 				var linea = Texto.destacado("evento", texto);
 				j.sendSystemMessage(para == null || Juegos.juega(j) ? linea : Bedrock.es(j) ? linea.append(Texto.de(para + ": &e/caza")) : linea.append(Texto.boton(boton, "/caza", "&fTe indica por dónde ir")));
 			}
@@ -409,7 +417,7 @@ public final class Caza {
 		if (!cazadores.isEmpty()) {
 			List<String> quienes = cazadores.stream().map(id -> "&6" + Parcelas.nombre(id) + "&f").sorted().toList();
 			String juntos = quienes.size() > 4 ? String.join(", ", quienes.subList(0, 3)) + " y &6" + (quienes.size() - 3) + " más&f" : juntar(quienes);
-			decir(s, "&f&lNoche de caza&f: " + juntos + (quienes.size() > 1 ? " han" : " ha") + " vencido " + x.en("a") + ". " + (l.isEmpty() ? "" : l.size() == 1 ? "Queda &e1 criatura&f: &e¤" + MONEDAS + " &fpara quien ayude a vencerla. " : "Quedan &e" + l.size() + " criaturas&f, a &e¤" + MONEDAS + " &fcada una. "), l.isEmpty() ? null : "Para llegar", "&a[Ver el camino]");
+			decir(s, "&f&lNoche de caza&f: " + juntos + (quienes.size() > 1 ? " han" : " ha") + " vencido " + x.en("a") + ". " + (l.isEmpty() ? "" : l.size() == 1 ? "Queda &e1 criatura&f: &e¤" + MONEDAS + " &fpara quien ayude a vencerla. " : "Quedan &e" + l.size() + " criaturas&f, a &e¤" + MONEDAS + " &fcada una. "), l.isEmpty() ? null : "Para llegar", "&a[Ver el camino]", Caza::va);
 		}
 		for (UUID id : cazadores) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
@@ -471,6 +479,7 @@ public final class Caza {
 		} else if (j.level().dimension() != Level.OVERWORLD) {
 			j.sendSystemMessage(Texto.aviso("&fLas criaturas están en el mundo de la ciudad. Vuelve allí para encontrarlas."));
 		} else {
+			VAN.add(j.getUUID());
 			Seguimiento.buscar(j, Seguimiento.CAZA);
 			j.sendSystemMessage(Texto.aviso("&fSigue la flecha de la parte superior de la pantalla para encontrar " + r.especie.en("a") + "&f. Es mejor ir en grupo."));
 		}

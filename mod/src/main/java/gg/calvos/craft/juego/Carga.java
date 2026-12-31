@@ -122,6 +122,8 @@ public final class Carga {
 	private static final List<Entity> SOBRAN = new ArrayList<>();
 	/** Quienes han herido a algún guardia del que está ahora. */
 	private static final Set<UUID> PELEAN = new HashSet<>();
+	/** Quienes han pedido el camino al que está ahora. */
+	private static final Set<UUID> VAN = new HashSet<>();
 
 	private Carga() {
 	}
@@ -161,7 +163,6 @@ public final class Carga {
 		archivo = s.getWorldPath(LevelResource.ROOT).resolve("calvoscraft/globo.json");
 		sitio = null;
 		ocupado = abierto = false;
-		PELEAN.clear();
 		sube = -1;
 		falta = MARGEN;
 		dibujo = new LinkedHashMap<>();
@@ -216,8 +217,9 @@ public final class Carga {
 		return sitio != null && !abierto && !ocupado && sube < 0;
 	}
 
+	/** Cómo ha acabado: solo a quienes iban a por él. */
 	private static void decir(UUID menos, String texto) {
-		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", texto), j -> !j.getUUID().equals(menos));
+		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", texto), j -> !j.getUUID().equals(menos) && (VAN.contains(j.getUUID()) || PELEAN.contains(j.getUUID())));
 	}
 
 	// --- Cuándo -------------------------------------------------------------------------------------------
@@ -393,6 +395,8 @@ public final class Carga {
 		sitio = p.immutable();
 		antes = habia;
 		abierto = ocupado = false;
+		PELEAN.clear();
+		VAN.clear();
 		falta = ESTANCIA;
 		Parcelas.juegos().globo = System.currentTimeMillis();
 		Parcelas.guardar();
@@ -561,6 +565,7 @@ public final class Carga {
 			j.sendSystemMessage(Texto.aviso(abierto ? "&cOtro jugador ha conseguido la carga de este globo. &fTe avisaremos en el chat cuando aterrice otro." : "&cEl globo de carga está a punto de despegar. &fTe avisaremos en el chat cuando aterrice otro."));
 			return;
 		}
+		VAN.add(j.getUUID());
 		Seguimiento.buscar(j, Seguimiento.GLOBO);
 		j.sendSystemMessage(Texto.aviso("&fSigue la flecha de la parte superior de la pantalla. Vence a los guardias y abre el cofre."));
 	}

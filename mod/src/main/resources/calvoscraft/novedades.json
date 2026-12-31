@@ -117,8 +117,18 @@
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
       "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
       "Los premios que no caben en tu inventario se guardan en tu baúl, y el chat te avisa. Ábrelo con &e/baul&f.",
-      {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f. Puedes quitarlo en «Ajustes», dentro de tu perfil.", "solo": "java"},
+      {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f.", "solo": "java"},
       {"texto": "Al entrar, el chat te recuerda tus asuntos pendientes. Escribe &e/perfil&f para verlos.", "solo": "bedrock"}
+     ]
+    },
+    {
+     "icono": "clock",
+     "titulo": "Notificaciones",
+     "cambios": [
+      "Elige qué avisos aparecen en tu pantalla: escribe &e/perfil&f, abre «Ajustes» y entra en «Notificaciones».",
+      "Hay ocho tipos y todos están activados. Si silencias las peticiones, los eventos o los ataques a tu base, llegarán al chat.",
+      "Con «Silenciar una hora» descansas de todos a la vez.",
+      "La noche de caza y el globo de carga avisan al empezar. Después, solo recibes noticias si vas a por ellos."
      ]
     },
     {

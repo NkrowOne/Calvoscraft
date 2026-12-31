@@ -20,12 +20,12 @@ public final class Notificaciones {
 	/** Un aviso nuevo va en el tipo que le toque: no hace falta otro interruptor. */
 	public enum Tipo {
 		JUEGOS("juegos", "tnt", "Juegos y votaciones", "La votación de la próxima partida", "En el chat, el juego elegido", null),
-		EVENTOS("asalto", "nether_star", "Eventos", "Torneo, asalto, caza y concurso", "En el chat, al empezar", Aviso.EVENTOS),
+		EVENTOS("clasificacion", "nether_star", "Eventos", "Torneo, asalto, caza y concurso", "En el chat, al empezar", Aviso.EVENTOS),
 		AMIGOS("amigos", "player_head", "Amigos y peticiones", "Teletransportes, amistades y voz", "Las peticiones llegan al chat", null),
 		BASE("base", "shield", "Mi base", "Intrusos y pirateos", "Los ataques llegan al chat", Aviso.BASE),
 		VENTAS("paquetes", "barrel", "Ventas y paquetes", "Lo que vendes y lo que te envían", "Se guardan en tus avisos", Aviso.BUZON),
-		LUGARES("descubre", "compass", "Lugares y progresos", "Lugares descubiertos, progresos y parcelas", "Recibes las monedas sin aviso", null),
-		JUGADORES("coleccion", "gold_ingot", "Otros jugadores", "Sus premios, ventas y recompensas", "No aparecen", null),
+		LUGARES("descubre", "compass", "Lugares y progresos", "Lo que descubres y tus progresos", "Recibes las monedas sin aviso", null),
+		JUGADORES("novedades", "gold_ingot", "Otros jugadores", "Sus premios, ventas y recompensas", "No aparecen", null),
 		ENTRADA("bienvenida", "oak_door", "Al entrar", "Tus asuntos pendientes y un consejo", "No aparecen", null);
 
 		final String figura, icono, nombre, trae;
