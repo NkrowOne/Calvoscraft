@@ -6,16 +6,16 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 /**
- * Las monedas que se tienen: cifras de oro en relieve junto a un montón que crece con ellas (herramientas/generar_monedas.py).
+ * Las monedas que se tienen: una moneda y las cifras de oro, a su altura (herramientas/generar_monedas.py).
  * Si han cambiado desde la última vez que se vieron, la cuenta corre hasta la nueva.
  */
 final class Monedas {
-	private static final JsonObject ANCHOS = Boceto.json("monedas_oro.json").getAsJsonObject("anchos");
-	/** Cuánto se montan unas cifras sobre otras, para que el contorno sea uno, y cuánto ocupa el espacio de los millares. */
-	private static final float JUNTAS = .085F, HUECO = .17F;
+	private static final JsonObject DATOS = Boceto.json("monedas_oro.json"), ANCHOS = DATOS.getAsJsonObject("anchos");
+	/** Cuántas veces es la moneda más ancha que alta y cuántas más alta que las cifras. */
+	private static final float FORMA = DATOS.getAsJsonArray("moneda_ventana").get(0).getAsFloat(), MAS = DATOS.getAsJsonArray("moneda_ventana").get(1).getAsFloat();
+	/** Cuánto se montan unas cifras sobre otras, para que el contorno sea uno, cuánto ocupa el espacio de los millares y cuánto separa la moneda del número. */
+	private static final float JUNTAS = .02F, HUECO = .22F, SEPARA = .30F;
 	private static final int CORRE = 700, ENTRE = 5200, OLA = 620;
-	/** Desde cuántas toca cada montón. */
-	private static final int[] MONTONES = {200, 1000, 5000, 20_000};
 	private static int visto = -1, antes;
 	private static long cambio;
 
@@ -49,16 +49,12 @@ final class Monedas {
 		return w;
 	}
 
-	/** Lo que ocupan juntos el montón y el número. */
+	/** Lo que ocupan juntos la moneda y el número. */
 	static float todo(int cuantas, float alto) {
-		return monton(alto) + mide(cuantas, alto);
+		return FORMA * MAS * alto + SEPARA * alto + mide(cuantas, alto);
 	}
 
-	private static float monton(float alto) {
-		return alto * 2.1F;
-	}
-
-	/** El montón a la izquierda y el número a la derecha, acabados en ese punto y apoyados en esa altura. @param sobre de 0 a 1, si se pulsa y está el ratón encima */
+	/** La moneda a la izquierda y el número a la derecha, acabados en ese punto y apoyados en esa altura. @param sobre de 0 a 1, si se pulsa y está el ratón encima */
 	static void pintar(Pintor p, int cuantas, float derecha, float suelo, float alto, float sobre) {
 		long t = Util.getMillis();
 		if (visto != cuantas) {
@@ -68,16 +64,13 @@ final class Monedas {
 		}
 		float va = Mth.clamp((t - cambio) / (float) CORRE, 0, 1);
 		int ahora = antes == cuantas ? cuantas : Math.round(antes + (cuantas - antes) * (1 - (1 - va) * (1 - va) * (1 - va)));
-		int nivel = 1;
-		while (nivel <= MONTONES.length && cuantas >= MONTONES[nivel - 1]) {
-			nivel++;
-		}
 		String n = escrito(ahora);
 		float x = derecha - mide(ahora, alto), salta = antes == cuantas ? 0 : (float) Math.sin(va * Math.PI) * alto * .10F;
-		int mh = Math.round(alto * 1.55F), mw = Math.round(mh * 1.5F);
-		float mx = x - mw + alto * .08F, my = suelo - mh + alto * .06F;
-		p.imagenDe("escena/brillo", mx - alto * .5F, my - alto * .2F, Math.round(mw + alto * 1.6F), Math.round(mh * 1.35F), net.minecraft.util.ARGB.color(Math.round(70 + 70 * sobre), 0xFFFFC94D));
-		p.imagenDe("monedas/monton" + nivel, mx, my - salta - sobre, mw, mh, 0xFFFFFFFF);
+		int mh = Math.round(alto * MAS), mw = Math.round(mh * FORMA);
+		// Centrada a lo alto con las cifras.
+		float mx = x - mw - alto * SEPARA, my = suelo - (alto + mh) / 2;
+		p.imagenDe("escena/brillo", mx - alto * .5F, my - alto * .2F, Math.round(mw + alto * 1.6F), Math.round(mh * 1.35F), net.minecraft.util.ARGB.color(Math.round(40 + 70 * sobre), 0xFFFFC94D));
+		p.imagenDe("monedas/moneda", mx, my - salta - sobre, mw, mh, 0xFFFFFFFF);
 		// Cada pocos segundos, una ola recorre las cifras y salta un destello.
 		long fase = t % ENTRE;
 		for (int i = 0; i < n.length(); i++) {
@@ -89,7 +82,7 @@ final class Monedas {
 			}
 			x += ancho(c, alto);
 		}
-		destello(p, mx + mw * .80F, my + mh * (nivel == 1 ? .52F : .22F), alto * .34F, (fase - 100) / (float) OLA);
+		destello(p, mx + mw * .78F, my + mh * .2F, alto * .34F, (fase - 100) / (float) OLA);
 		destello(p, derecha - alto * .22F, suelo - alto * .80F, alto * .26F, (fase - 430) / (float) OLA);
 	}
 

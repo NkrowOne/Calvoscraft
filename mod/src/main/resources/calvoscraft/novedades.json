@@ -33,6 +33,12 @@
      "Los demás jugadores la ven en tu espalda.",
      "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
     ]},
+    {"icono": "gold_ingot", "titulo": "Sala de la Suerte", "cambios": [
+     "El Palacio de las Artes, al sur de la ciudad, estrena una rueda gigante y doce tragaperras. Se juega solo con monedas del juego.",
+     "La primera tirada del día en la rueda es gratis. Puedes ganar hasta 250 monedas o una tirada de la Calvomática.",
+     "El bote de las tragaperras sube con cada jugada hasta que alguien saca tres coronas.",
+     "Escribe &e/suerte&f y sigue la flecha para llegar."
+    ]},
     {"icono": "chest", "titulo": "Paquetería", "cambios": [
      "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
      "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
@@ -75,8 +81,8 @@
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
      "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la armería, morado en el baúl.",
-     "Tus monedas se ven en oro, junto a un montón que crece cuantas más tienes.",
-     {"texto": "Los eventos, los juegos y otras opciones llevan de fondo una foto del lugar.", "solo": "java"},
+     "Tus monedas se ven en oro, junto a una moneda con la corona.",
+     {"texto": "Los eventos, los juegos y otras opciones llevan una imagen de fondo.", "solo": "java"},
      "Antes de borrar, quitar o retirar algo, el juego te pregunta si estás seguro.",
      "Las recetas de &e/recetas &ftienen el mismo diseño que el resto de los menús.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."

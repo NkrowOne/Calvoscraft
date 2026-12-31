@@ -35,7 +35,7 @@ public final class FigurasBedrock {
 		void avisar(UUID jugador, UUID figura, String propiedad, float valor);
 	}
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, creeper o ruleta */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, creeper, ruleta, tragaperras, rueda o bote */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		public Map<String, Float> para(UUID jugador) {
 			Map<String, Float> todos = new ConcurrentHashMap<>(this.valores);

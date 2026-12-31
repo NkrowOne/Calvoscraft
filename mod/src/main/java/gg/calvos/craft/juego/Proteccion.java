@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.Event;
@@ -135,7 +136,7 @@ public final class Proteccion {
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
-		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null;
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -539,6 +540,12 @@ public final class Proteccion {
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Postes.en(pos) instanceof Postes.Poste poste) {
 			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
 				MenuPostes.abrir(sp, poste);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Suerte.en(pos) instanceof Consumer<ServerPlayer> suerte) {
+			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				suerte.accept(sp);
 			}
 			return InteractionResult.SUCCESS;
 		}

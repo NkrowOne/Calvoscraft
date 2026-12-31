@@ -1000,8 +1000,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				int monedas = Marca.leer(c).containsKey("monedas") ? Monedas.leer(cuanto) : -1;
 				if (monedas >= 0) {
 					// Sin ficha: el oro ya destaca sobre el panel.
-					float grande = this.caja() ? 44 : 34, k = Math.min(1, cada / Monedas.todo(monedas, grande));
-					Monedas.pintar(p, monedas, cx + (cada + Monedas.todo(monedas, grande * k)) / 2, y + h / 2 + grande * k * .66F, grande * k, 0);
+					float grande = this.caja() ? 40 : 30, k = Math.min(1, cada / Monedas.todo(monedas, grande));
+					Monedas.pintar(p, monedas, cx + (cada + Monedas.todo(monedas, grande * k)) / 2, y + h / 2 + grande * k * .5F, grande * k, 0);
 					continue;
 				}
 				hueco(p, cx, y, cada, h);
@@ -1352,7 +1352,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				tarjeta(p, x, y, w, h, PELIGRO, PELIGRO2, CORAL, s, k);
 			} else {
 				tarjeta(p, x, y, w, h, CARTA, CARTA2, BARRA, s, k);
-				Fotos.lado(p, this.marcas, x + 1, y + 1 + 2 * k, w - 2, h - 5 - 2 * k, x + 80 + this.largo(p, w - 100), x + w - 22, .72F + .2F * s);
+				Fotos.lado(p, this.marcas, x + 1, y + 1 + 2 * k, w - 2, h - 5 - 2 * k, x + 80 + this.largo(p, w - 100), x + w - 22, .88F + .12F * s);
 			}
 			y += 2 * k - 1.5F;
 			int nota = this.principal ? 0xFF6B4713 : lleno ? 0xFFEAF0FF : this.peligro ? 0xFFF0C4C4 : SUAVE, flecha = this.principal ? TINTA : ARGB.srgbLerp(s, BARRA, BLANCO);

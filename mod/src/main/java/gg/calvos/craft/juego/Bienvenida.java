@@ -167,6 +167,7 @@ public final class Bienvenida {
 		Paqueteria.alEntrar(j);
 		dicho = dicho || presentada || Descubre.avisar(j);
 		Calvomatica.devolver(j);
+		Suerte.devolver(j);
 		if (Parcelas.cuenta(j.getUUID()).ventas > 0) {
 			j.sendSystemMessage(Texto.aviso("&fTus ventas en el mercado: &e+" + Parcelas.cuenta(j.getUUID()).ventas + " monedas"));
 			Parcelas.cambiar(j.getUUID(), c -> c.ventas = 0);
