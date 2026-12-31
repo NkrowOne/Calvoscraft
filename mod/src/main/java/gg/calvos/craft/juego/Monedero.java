@@ -12,7 +12,7 @@ final class Monedero {
 	/** Desde cuántas toca cada montón; los mismos que en cliente/Monedas.java. */
 	private static final int[] MONTONES = {200, 1000, 5000, 20_000};
 	/** Dónde acaba el número en la cabecera, lo que se montan sus contornos y lo que tapa del montón. */
-	private static final int DERECHA = 172, JUNTAS = 1, TAPA = 3, HUECO = 2;
+	private static final int DERECHA = 172, JUNTAS = 1, TAPA = 1, HUECO = 2;
 
 	private Monedero() {
 	}
@@ -27,7 +27,7 @@ final class Monedero {
 	}
 
 	private static JsonObject cifras(String t) {
-		return DATOS.getAsJsonObject(t.length() < 5 ? "cifras" : "cifras_chicas");
+		return DATOS.getAsJsonObject(t.length() < 4 ? "cifras" : "cifras_chicas");
 	}
 
 	static int ancho(int monedas) {

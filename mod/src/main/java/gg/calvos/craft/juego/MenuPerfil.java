@@ -32,7 +32,7 @@ final class MenuPerfil extends Botonera {
 	private static final int CASILLAS = 36;
 	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
 	static final int MISIONES = 0, SEMANALES = 1, COLECCION = 2, PROGRESOS = 3;
-	private static final String PREMIO = "Completa cuatro y llévate " + Semana.EXTRA + " monedas más y una tirada gratis";
+	private static final String PREMIO = "Completa cuatro y recibe " + Semana.EXTRA + " monedas más y una tirada gratis";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
 	private enum Pagina {
@@ -161,7 +161,7 @@ final class MenuPerfil extends Botonera {
 		int quedan = Misiones.quedanHoy(id);
 		String detalle = lista ? "Vuelve con " + Misiones.historia(activa).corto + " y cobra" : activa != null ? marcha[0] + (marcha[1].isEmpty() ? "" : ": " + marcha[1])
 			: van == todos ? "Todas las historias completadas" : quedan == 0 ? "Mañana podrás continuar" : quedan == 1 ? "Hoy te queda un capítulo" : "Hoy te quedan " + quedan + " capítulos";
-		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: lo pendiente, lo que pagan y cómo llegar", q -> this.irse(MenuMisiones::libreta));
+		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: capítulos pendientes, recompensas y ubicación", q -> this.irse(MenuMisiones::libreta));
 	}
 
 	private Renglon semanales(UUID id) {
@@ -200,7 +200,7 @@ final class MenuPerfil extends Botonera {
 	private Renglon coleccion() {
 		Map<String, Boolean> m = Coleccion.todas(this.jugador);
 		int van = (int) m.values().stream().filter(x -> x).count();
-		return new Renglon("Mi colección", Items.ARMOR_STAND, "Títulos, gorros, auras y más", de(van, m.size()), van, m.size(), false, "Todo lo que has ganado y comprado, y cómo conseguir lo que falta", q -> this.irse(MenuColeccion::abrir));
+		return new Renglon("Mi colección", Items.ARMOR_STAND, "Títulos, gorros, auras y más", de(van, m.size()), van, m.size(), false, "Tus premios y compras, y cómo conseguir los que faltan", q -> this.irse(MenuColeccion::abrir));
 	}
 
 	private Renglon deProgresos() {

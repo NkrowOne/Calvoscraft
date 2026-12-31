@@ -143,7 +143,7 @@ public final class Pirateo {
 	static void menu(ServerPlayer j, Bases.Base b) {
 		Asalto a = suyo(b, j.getUUID());
 		if (a != null) {
-			j.sendSystemMessage(Texto.aviso("&aLa base está abierta. &fAbre sus cofres: puedes llevarte &e" + a.quedan + (a.quedan == 1 ? " pila más" : " pilas más")));
+			j.sendSystemMessage(Texto.aviso("&aLa base está abierta. &fAbre sus cofres: puedes conseguir &e" + a.quedan + (a.quedan == 1 ? " pila más" : " pilas más")));
 			return;
 		}
 		if (seguir(j)) {
@@ -160,7 +160,7 @@ public final class Pirateo {
 			List.of(cifras(new Cifra("Aparatos pirata", String.valueOf(lleva))), texto(
 				pega != null ? "&f" + pega
 					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e" + PRECIO + " monedas &fen la armería de la ciudad."
-					: "&fRepite tres series de colores en un minuto. Si aciertas, tendrás 3 minutos para llevarte hasta " + BOTIN + " pilas de sus cofres."
+					: "&fRepite tres series de colores en un minuto. Si aciertas, tendrás 3 minutos para conseguir hasta " + BOTIN + " pilas de sus cofres."
 			)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
 		);
@@ -278,7 +278,7 @@ public final class Pirateo {
 			ASALTOS.put(p.base, a);
 			PiezaBase.repasar(j.level(), p.base);
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
-			j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y llevarte hasta &e" + BOTIN + " pilas"));
+			j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y conseguir hasta &e" + BOTIN + " pilas"));
 			avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
 		}
 	}
@@ -343,7 +343,7 @@ public final class Pirateo {
 			ServerPlayer j = s.getPlayerList().getPlayer(a.pirata);
 			if (j != null && j.isAlive() && t <= a.hasta && a.quedan > 0) {
 				if (t % 40 == 0) {
-					j.sendSystemMessage(Texto.de("&fBase abierta &e" + (a.hasta - t) / 20 + " s &7· &fPuedes llevarte &e" + a.quedan + (a.quedan == 1 ? " pila" : " pilas")), true);
+					j.sendSystemMessage(Texto.de("&fBase abierta &e" + (a.hasta - t) / 20 + " s &7· &fPuedes conseguir &e" + a.quedan + (a.quedan == 1 ? " pila" : " pilas")), true);
 				}
 				continue;
 			}
@@ -362,10 +362,10 @@ public final class Pirateo {
 		ServerPlayer dueno = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 		if (dueno == null) {
 			int n = a.botin.size();
-			Parcelas.cambiar(b.dueno, c -> c.avisos.add("&e" + quien + " &fasaltó tu base" + (n == 0 ? " y no se llevó nada" : " y se llevó &e" + n + (n == 1 ? " pila" : " pilas")) + "&f. Ya vuelve a estar protegida"));
+			Parcelas.cambiar(b.dueno, c -> c.avisos.add("&e" + quien + " &fasaltó tu base" + (n == 0 ? " y no ha robado nada" : " y se llevó &e" + n + (n == 1 ? " pila" : " pilas")) + "&f. Ya vuelve a estar protegida"));
 			return;
 		}
-		var texto = Texto.aviso("&fTu base vuelve a estar protegida. &e" + quien + (a.botin.isEmpty() ? " &fno se ha llevado nada" : " &fse ha llevado: "));
+		var texto = Texto.aviso("&fTu base vuelve a estar protegida. &e" + quien + (a.botin.isEmpty() ? " &fno ha robado nada" : " &fse ha llevado: "));
 		for (int i = 0; i < a.botin.size(); i++) {
 			texto.append(Texto.de(i == 0 ? "&e" : "&f, &e")).append(a.botin.get(i));
 		}
@@ -487,7 +487,7 @@ public final class Pirateo {
 	/** Lo que hay en un cofre, para elegir qué pilas llevarse. */
 	private static final class Saqueo extends Botonera {
 		private static final int POR_PAGINA = 45;
-		static final String ELIGE = "Elige qué llevarte";
+		static final String ELIGE = "Elige el botín";
 		private final Bases.Base base;
 		private final BlockPos sitio;
 		private int pagina, paginas = 1;
@@ -529,7 +529,7 @@ public final class Pirateo {
 			for (int k = 0; k < POR_PAGINA && this.pagina * POR_PAGINA + k < llenos.size(); k++) {
 				int n = llenos.get(this.pagina * POR_PAGINA + k);
 				ItemStack visto = c.getItem(n).copy();
-				this.muestra(9 + k, visto, List.of(guarda(visto) ? "&7No puedes llevártelo: guarda otros objetos" : "&eHaz clic para llevártelo"), j -> this.llevarse(n, visto));
+				this.muestra(9 + k, visto, List.of(guarda(visto) ? "&7No tienes espacio: guarda otros objetos" : "&eHaz clic para conseguirlo"), j -> this.llevarse(n, visto));
 			}
 			if (this.paginas > 1) {
 				this.boton(7, 1, 1, icono(Items.ARROW, "&fAnterior"), j -> this.pasar(-1), 134, 17.4, 17.8, 11.2);

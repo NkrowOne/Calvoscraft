@@ -91,7 +91,7 @@ final class MenuJuegos {
 		Ventanas.abrir(
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
 			List.of(
-				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "Quien gana se lleva &euna tirada gratis &fy su figura en la plaza.")),
+				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
 				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
 					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de este fin de semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
 				)),

@@ -199,7 +199,7 @@ def fondo():
     carta(l, 61.5, 77, 53, 31, "Parcelas", "")
     carta(l, 118, 77, 53, 31, "Curación", "gratis")
     boton(l, 5, 111, 53, 13, "Salvaje", CIELO)
-    boton(l, 61.5, 111, 53, 13, "Clasificación", ORO)
+    boton(l, 61.5, 111, 53, 13, "Combates", ORO)
     boton(l, 118, 111, 53, 13, "Ayuda", LILA)
     # Inventario del jugador
     l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))

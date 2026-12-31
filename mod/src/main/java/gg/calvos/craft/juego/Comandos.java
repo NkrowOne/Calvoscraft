@@ -225,6 +225,23 @@ public final class Comandos {
 				)
 		);
 		d.register(
+			literal("paquetes")
+				.executes(c -> desdeCasa(c, (j, x) -> Paqueteria.abrir(j)))
+				.then(literal("recoger").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recoger(j))))
+				.then(
+					literal("enviar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.destinatario(j, null)))
+						.then(argument("jugador", StringArgumentType.greedyString()).suggests(NOMBRES).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.preparar(j, StringArgumentType.getString(x, "jugador")))))
+				)
+				.then(
+					literal("envios").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.envios(j, 1)))
+						.then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.envios(j, IntegerArgumentType.getInteger(x, "pagina")))))
+				)
+				.then(literal("ver").then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.ver(j, IntegerArgumentType.getInteger(x, "numero"))))))
+				.then(literal("mision").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.mision(j))))
+				.then(literal("recuperar").then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recuperar(j, IntegerArgumentType.getInteger(x, "numero"), false)))
+					.then(literal("confirmar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recuperar(j, IntegerArgumentType.getInteger(x, "numero"), true))))))
+		);
+		d.register(
 			literal("amigos")
 				.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
 				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))
@@ -610,7 +627,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Se está vaciando."));
+		j.sendSystemMessage(Texto.aviso("&eHas dejado la parcela " + p.id() + ". Estamos retirando su contenido."));
 	}
 
 	/** Cómo va la ampliación de la ciudad y, si está parada, qué hay en su sitio. */
@@ -641,7 +658,7 @@ public final class Comandos {
 		}
 		Vaciado.encolar(p);
 		Parcelas.liberar(p);
-		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Se está vaciando."), true);
+		fuente.sendSuccess(() -> Texto.aviso("&aParcela " + numero + " liberada. Estamos retirando su contenido."), true);
 		return 1;
 	}
 }

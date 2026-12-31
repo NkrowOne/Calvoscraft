@@ -102,7 +102,7 @@ final class Asalto {
 		}
 		Parcelas.repartir(Map.of(j.getUUID(), MONEDAS), "Asalto del Rey Creeper");
 		Parcelas.cambiar(j.getUUID(), c -> c.fichas++);
-		j.sendSystemMessage(Texto.aviso("&a&l¡Asalto superado! &fTe llevas &e" + MONEDAS + " monedas &fy &duna tirada gratis &fen la Calvomática."));
+		j.sendSystemMessage(Texto.aviso("&a&l¡Asalto superado! &fRecibes &e" + MONEDAS + " monedas &fy &duna tirada gratis &fen la Calvomática."));
 		CalvosCraft.LOG.info("{} se lleva el premio del asalto del fin de semana", j.getGameProfile().name());
 	}
 }

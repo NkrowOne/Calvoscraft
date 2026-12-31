@@ -442,10 +442,10 @@ final class MenuMisiones {
 		static Component titulo(ServerPlayer j, String elegido) {
 			UUID id = j.getUUID();
 			if (!PaqueteRecursos.tiene(j)) {
-				return Texto.de("&0&lMis vecinos &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
+				return Texto.de("&0&lMisiones &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
 			}
 			String activa = Misiones.activa(id);
-			MutableComponent t = cabecera(j, "vecinos", "Mis vecinos", frase(j), 93).append(MenuPerfil.atras(131))
+			MutableComponent t = cabecera(j, "vecinos", "Misiones", frase(j), 93).append(MenuPerfil.atras(131))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("ojo").get(Parcelas.cuenta(id).avanceVisto).getAsString()))
 				.append(LAMINA.pieza(arte("estante")));
 			for (String v : Misiones.vecinos()) {

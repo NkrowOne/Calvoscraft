@@ -1,7 +1,8 @@
 # Fragmento de ciudad.py: los puestos nuevos de la plaza, con las medidas del de Candela: 5 de ancho y 4 de fondo.
 #
 # «ARMERÍA» está enfrente del de Candela, al otro lado del círculo central, e «INMOBILIARIA», a la izquierda de donde se aparece.
-# Los vendedores los pone el servidor (Vecinos.java) donde dicen `armeria` e `inmobiliaria` en ciudad.json. Lo que hay en los estantes, Estantes.java.
+# «PAQUETERÍA» está enfrente de la inmobiliaria, a la derecha de donde se aparece.
+# Los vendedores los pone el servidor (Vecinos.java) donde dicen `armeria`, `inmobiliaria` y `paqueteria` en ciudad.json. Lo que hay en los estantes, Estantes.java.
 meta["estantes"], rotulos_puestos = [], []
 
 
@@ -53,6 +54,16 @@ puesto("inmobiliaria", "INMOBILIARIA", -8, 15, 1, 2.4, ("stripped_birch_wood", "
         (4, 1, 1, "cartography_table"), (4, 2, 1, "bookshelf"), (4, 2, 2, "potted_azalea_bush"), (3, 0, 2, "potted_blue_orchid"),
         (-1, 0, 1, "polydecorations:cardboard_box[facing=north]"), (-1, 1, 1, "polydecorations:cardboard_box[facing=west]"), (-1, 1, 2, "polydecorations:cardboard_box[facing=north]")],
        [(1, 2, 2, "birch_shelf", ["tripwire_hook", "tripwire_hook", "tripwire_hook"]), (2, 2, 2, "birch_shelf", ["map", "paper", "map"]), (3, 2, 2, "birch_shelf", ["tripwire_hook", "tripwire_hook", "tripwire_hook"])])
+
+# Una pared de taquillas, el buzón a un lado y los paquetes por recoger al otro.
+TAQUILLA = "iron_trapdoor[facing=north,half=bottom,open=true,powered=false,waterlogged=false]"
+CAJA = "polydecorations:cardboard_box[facing={}]"
+puesto("paqueteria", "PAQUETERÍA", 8, 19, 3, 2.7, ("stripped_spruce_wood", "yellow_concrete", "blue_concrete"), ("yellow_wool", "white_wool"), ("yellow_concrete", "spruce_planks"),
+       [*((i, 2, h, TAQUILLA) for i in (1, 2, 3) for h in (1, 2)), (0, 1, 1, "barrel[facing=north,open=false]"), (0, 1, 2, CAJA.format("west")), (0, 2, 1, "barrel[facing=north,open=false]"), (0, 2, 2, "barrel[facing=north,open=false]"),
+        (4, 1, 1, CAJA.format("north")), (4, 2, 1, "barrel[facing=north,open=false]"), (4, 2, 2, CAJA.format("north")),
+        (1, 0, 2, CAJA.format("north")), (-1, 0, 1, "polydecorations:spruce_mailbox[facing=north,waterlogged=false]"),
+        (5, 0, 1, CAJA.format("north")), (5, 1, 1, "barrel[facing=up,open=false]"), (5, 1, 2, CAJA.format("west")), (5, 2, 1, CAJA.format("east"))],
+       [])
 
 
 def tablon(x, z, giro, hojas):

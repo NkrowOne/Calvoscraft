@@ -39,6 +39,7 @@ FOTOS = {
     "cama": ("web:ayuda-salon.webp", 0.45, 0.62, 0.80, 0.56),
     "salvaje": ("web:ayuda-salvaje.webp", 0.62, 0.45, 0.70, 0.62),
     "ivy": ("mapa/plaza-nueva/4-cupula-de-ivy.jpg", 0.5, 0.50, 0.80, 0.66),
+    "paquetes": ("mapa/paqueteria/puesto.jpg", 0.47, 0.47, 0.62, 0.62),
     "busca": ("mapa/ciudad-pulida/10-avenida-de-noche.jpg", 0.5, 0.45, 0.8, 0.62),
     "vecinos": ("web:ayuda-vecinos.webp", 0.65, 0.54, 0.66, 0.70),
     "tumba": ("web:ayuda-tumba.webp", 0.40, 0.50, 0.66, 0.68),
