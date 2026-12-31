@@ -346,7 +346,14 @@ final class VentanaDibujada {
 			return true;
 		}
 		if (marcas.containsKey("cifras")) {
-			for (Component f : c.getSiblings()) {
+			if (cifras.size() < 3 && Marca.leer(cifras.getFirst()).containsKey("monedas")) {
+				// Las monedas, en grande y en el centro: ocupan dos renglones.
+				int tengo = Integer.parseInt(cifras.getFirst().getString().replaceAll("\\D", ""));
+				lineas.add(Component.empty());
+				lineas.add(Monedero.en(x + (cabe + Monedero.ancho(tengo)) / 2, CENTRO, tengo));
+				cifras = cifras.subList(1, cifras.size());
+			}
+			for (Component f : cifras) {
 				String[] que = f.getString().strip().split(": ", 2);
 				if (que.length < 2) {
 					continue;

@@ -172,6 +172,7 @@ public final class Novedades {
 	}
 
 	/** Con el modpack, una ficha con su objeto; sin él, el título y una línea por cambio. */
+	/** @param icono el objeto que lo acompaña y, si se quiere, detrás «;fondo=» y una foto (herramientas/generar_fondos.py) */
 	static DialogBody apartado(String icono, String titulo, List<String> cambios) {
 		MutableComponent t = Component.empty().append(Marca.poner(Texto.de("&6&l" + titulo), "titulo"));
 		for (String c : cambios) {

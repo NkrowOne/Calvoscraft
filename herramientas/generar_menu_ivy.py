@@ -191,9 +191,6 @@ def fondo():
     # Asoma un poco por arriba, sin salirse de una ventana pequeña.
     l.pegar(busto(42), 0, -10)
     l.texto("Ivy", 45, 12, 13, BLANCO)
-    l.caja(119, 2.2, 53, 12.6, 6.3, tono(CLARO, ORO2, 2, 15))
-    l.caja(119.9, 3.1, 51.2, 10.8, 5.4, HONDO)
-    moneda(l, 125.4, 8.3, 6)
     # Semana de regalos
     l.caja(5, 34.5, 166, 39.5, 6, CARTA)
     l.caja(26 + 9, 44.3, 108, 1.4, 0, LINEA)
@@ -202,7 +199,7 @@ def fondo():
     carta(l, 61.5, 77, 53, 31, "Parcelas", "")
     carta(l, 118, 77, 53, 31, "Curación", "gratis")
     boton(l, 5, 111, 53, 13, "Salvaje", CIELO)
-    boton(l, 61.5, 111, 53, 13, "Clasificación", ORO)
+    boton(l, 61.5, 111, 53, 13, "Combates", ORO)
     boton(l, 118, 111, 53, 13, "Ayuda", LILA)
     # Inventario del jugador
     l.caja(-1.8, 127, 179.6, 0.8, 0, (190, 116, 24))
@@ -336,7 +333,7 @@ def main():
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("monedas", 8, 11.3), ("monedas_chicas", 6.2, 10.7), ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
+        ("frase", 8, 25.5), ("cuenta", 6.4, 99.4),
         ("recibo_titulo", 8, 44.4), ("recibo_cuanto", 8.6, 79), ("recibo_que0", 5.6, 84.8), ("recibo_que1", 5.6, 89.8), ("recibo_pie", 6.4, 103.5),
     ):
         (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [

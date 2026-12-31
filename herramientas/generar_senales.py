@@ -81,8 +81,9 @@ class Senal:
         self.cajas.append(dict(a=(x0, y0, z0), b=(x1, y1, z1), caras=todas, luz=luz, giro=giro))
         return self
 
-    def imagenes(self):
-        """Dibuja las caras y las reparte en una sola imagen; las iguales comparten sitio."""
+    def imagenes(self, justa=False):
+        """Dibuja las caras y las reparte en una sola imagen; las iguales comparten sitio.
+        justa: del tamaño que ocupan, y no una potencia de dos. A Bedrock le vale, y son cientos de carteles en la memoria del móvil."""
         hechas, vistas = {}, {}
         for n, c in enumerate(self.cajas):
             dx, dy, dz = (q - p for p, q in zip(c["a"], c["b"]))
@@ -93,7 +94,7 @@ class Senal:
                     vistas[clave] = material(w, h, (self.semilla, len(vistas)))
                 hechas[n, cara] = clave
         orden = sorted(vistas, key=lambda k: (-vistas[k].height, -vistas[k].width))
-        ancho = 16
+        ancho, mejor = max(16, *(v.width for v in vistas.values())) if justa else 16, None
         while True:
             sitios, x, y, fila = {}, 0, 0, 0
             for k in orden:
@@ -102,6 +103,15 @@ class Senal:
                     x, y, fila = 0, y + fila, 0
                 sitios[k] = (x, y, w, h)
                 x, fila = x + w, max(fila, h)
+            if justa:
+                usa = max(v[0] + v[2] for v in sitios.values())
+                if mejor is None or usa * (y + fila) < mejor[0] * mejor[1]:
+                    mejor = usa, y + fila, sitios
+                if y == 0 or ancho >= 2048:
+                    ancho, alto, sitios = mejor
+                    break
+                ancho += 8
+                continue
             alto = 16
             while alto < y + fila:
                 alto *= 2
@@ -313,7 +323,7 @@ def bedrock(senales):
     r = lambda v: round(v, 3) + 0.0
     formas, dibujos, alias = [], [], {}
     for nombre, s, giro in senales:
-        im, sitios = s.imagenes()
+        im, sitios = s.imagenes(justa=True)
         huesos = {}
         for n, c in enumerate(s.cajas):
             caras = {}

@@ -390,7 +390,7 @@ public final class Mercado {
 		return switch (p) {
 			case COMPRAR -> "Página " + (pagina + 1) + " de " + paginas;
 			case VENDER -> vendidoHoy(j.getUUID()) >= TOPE ? "Candela ya no compra más hoy" : "Ventas de hoy: " + vendidoHoy(j.getUUID()) + " de " + TOPE + " monedas";
-			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) && Formularios.usa(j) ? "Pon a la venta lo que quieras" : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
+			case JUGADORES -> paginas > 1 ? "Página " + (pagina + 1) + " de " + paginas : Economia.veterano(j) && Formularios.usa(j) ? "Vende tus objetos" : Economia.veterano(j) ? "Haz clic en un objeto para venderlo" : "Disponible tras " + Economia.HORAS + " horas de juego";
 		};
 	}
 
@@ -488,7 +488,7 @@ public final class Mercado {
 			this.eligiendo = false;
 			this.contestar(switch (p) {
 				case COMPRAR -> pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : pagina == 2 ? "Baño, jardín y decoración." : pagina == MOCHILAS ? "Mochilas para llevar más objetos." : "¿En qué puedo ayudarte?";
-				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Esto es lo que busco hoy.";
+				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Estos son los objetos que busco hoy.";
 				case JUGADORES -> this.tactil ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
 			});
 		}
@@ -675,7 +675,7 @@ public final class Mercado {
 				}
 			}
 			if (l.isEmpty()) {
-				this.contestar("No llevas nada en el inventario.");
+				this.contestar("Tu inventario está vacío.");
 				return;
 			}
 			Formularios.lista(this.jugador, Texto.de("Vender un objeto"), "§f¿Qué quieres poner a la venta?\n", l, () -> this.stillValid(this.jugador), () -> this.pasar(Pestana.JUGADORES, this.pagina));
@@ -691,7 +691,7 @@ public final class Mercado {
 			}
 			if (this.pestana == Pestana.VENDER) {
 				Pedido p = pedidosDeHoy().stream().flatMap(List::stream).filter(q -> i.is(q.item)).findFirst().orElse(null);
-				return p == null ? x -> this.contestar("Hoy no busco eso.") : x -> this.contestar(vender(x, p));
+				return p == null ? x -> this.contestar("Hoy no compro ese objeto.") : x -> this.contestar(vender(x, p));
 			}
 			String pega = Puestos.pega(this.jugador);
 			return pega != null ? x -> this.contestar(pega) : x -> this.irse(q -> Puestos.pedirPrecio(q, s.getContainerSlot()));

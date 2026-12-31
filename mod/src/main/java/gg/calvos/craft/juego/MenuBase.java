@@ -169,7 +169,7 @@ final class MenuBase {
 			: "&fElige una base para ver sus torretas y sus flechas.";
 		abrir(
 			j, "&lMi base", true, DialogAction.CLOSE,
-			List.of(cifras(new Cifra("Bases protegidas", d.bases.size() + " de " + Bases.SITIOS), new Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas))), texto(explica)),
+			List.of(cifras(new Cifra("Bases protegidas", d.bases.size() + " de " + Bases.SITIOS).con("base"), new Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas))), texto(explica)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}

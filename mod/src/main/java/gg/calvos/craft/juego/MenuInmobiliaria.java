@@ -112,7 +112,7 @@ public final class MenuInmobiliaria extends Compras {
 	@Override
 	protected String saludo() {
 		if (this.elegida != null) {
-			return this.vaciando(this.elegida) ? "Se está vaciando. Te avisaremos al terminar."
+			return this.vaciando(this.elegida) ? "Estamos retirando su contenido. Te avisaremos al terminar."
 				: !this.mia(this.elegida) ? "Compras solo el terreno."
 				: Inmobiliaria.precio(this.elegida) > 0 ? "Recibirás " + Texto.numero(Inmobiliaria.cobra(Inmobiliaria.precio(this.elegida))) + " monedas al venderla."
 				: "Véndela a otro jugador por monedas.";

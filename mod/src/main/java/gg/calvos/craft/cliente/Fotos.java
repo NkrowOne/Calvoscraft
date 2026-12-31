@@ -1,0 +1,45 @@
+package gg.calvos.craft.cliente;
+
+import gg.calvos.craft.CalvosCraft;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Las fotos del juego que asoman al fondo de una tarjeta, fundidas con su color (herramientas/generar_fondos.py).
+ * Una tarjeta la lleva si hay una con el nombre de su figura, o con el que diga su marca «fondo».
+ */
+final class Fotos {
+	private static final Map<String, Boolean> HAY = new HashMap<>();
+
+	/** Las figuras que comparten foto. */
+	private static final Map<String, String> IGUALES = Map.of("regalo", "ivy", "registro", "juego_creeper", "monedas", "vecinos", "parcela_mediana", "parcela", "parcela_grande", "parcela");
+
+	private Fotos() {
+	}
+
+	static Identifier archivo(String cual) {
+		return Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/foto/" + cual + ".png");
+	}
+
+	/** @return el nombre de la suya, o null */
+	private static String de(Map<String, String> marcas) {
+		String cual = marcas.getOrDefault("fondo", marcas.get("figura"));
+		cual = cual == null ? null : IGUALES.getOrDefault(cual, cual);
+		return cual != null && HAY.computeIfAbsent(cual, c -> Minecraft.getInstance().getResourceManager().getResource(archivo(c)).isPresent()) ? cual : null;
+	}
+
+	/**
+	 * Empieza a verse donde acaban los textos. Se dibuja después del fondo de la tarjeta y antes que lo demás.
+	 * @param desde dónde acaba el texto más largo, y hasta, dónde empieza lo que vaya a la derecha (un botón, una cifra): entre los dos queda lo que importa de la foto
+	 */
+	static void lado(Pintor p, Map<String, String> marcas, float x, float y, float w, float h, float desde, float hasta, float opaco) {
+		String cual = de(marcas);
+		if (cual == null) {
+			return;
+		}
+		float fin = x + w, libre = Math.max(30, fin - desde), empieza = Math.max(x + w * .16F, desde - 26 - libre * .10F);
+		p.foto(cual, empieza, y, fin - empieza, h, 9, Math.min(fin, desde + Math.min(libre * .5F, 90)), Math.max((desde + hasta) / 2, fin - w * .34F), opaco);
+	}
+}

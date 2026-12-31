@@ -38,6 +38,8 @@ public final class Ordenes {
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
+	/** Lo que escribe en Bedrock quien busca el chat de voz. */
+	private static final Set<String> VOZ = Set.of("voicechat", "voz", "voice", "vc", "micro", "microfono", "micrófono", "hablar", "chatdevoz");
 
 	static {
 		for (String nombre : new String[] {
@@ -46,7 +48,7 @@ public final class Ordenes {
 			"ciudad", "salvaje", "tumba", "noria", "casa",
 			"perfil", "pagar", "mercado", "armeria", "inmobiliaria", "misiones", "calvomatica", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
-			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano"
+			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
@@ -142,7 +144,7 @@ public final class Ordenes {
 			return true;
 		}
 		if (padre instanceof RootCommandNode) {
-			return VISIBLES.containsKey(parte.getName());
+			return VISIBLES.containsKey(parte.getName()) && !(parte.getName().equals("voicechat") && quien.getPlayer() != null && Bedrock.es(quien.getPlayer()));
 		}
 		Set<String> sirven = VISIBLES.getOrDefault(padre.getName(), Set.of());
 		return sirven.isEmpty() || sirven.contains(parte.getName());
@@ -168,6 +170,10 @@ public final class Ordenes {
 			if (j.level().dimension() != CalvosCraft.LIMBO) {
 				Ventanas.ayuda(j);
 			}
+			return true;
+		}
+		if (Bedrock.es(j) && VOZ.contains(Escritura.limpio(raiz).toLowerCase())) {
+			j.sendSystemMessage(Texto.aviso("&fEl chat de voz solo está en la versión de Java, que desbloquea todo CalvosCraft. ").append(Texto.boton("&e[Más información]", "/java", "")));
 			return true;
 		}
 		if (vale(raiz, parte)) {

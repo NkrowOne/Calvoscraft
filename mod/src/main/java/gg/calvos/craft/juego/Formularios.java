@@ -35,6 +35,7 @@ import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.action.Action;
+import net.minecraft.server.dialog.action.CommandTemplate;
 import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
@@ -68,6 +69,8 @@ public final class Formularios {
 				imagen = switch (sinColor(texto)) {
 					case "Volver" -> IMAGENES.get("arrow");
 					case "Cerrar" -> "ui/cancel";
+					case "Anterior", "Más reciente" -> "items/book_normal";
+					case "Añadir" -> "ui/color_plus";
 					default -> null;
 				};
 			}
@@ -103,7 +106,8 @@ public final class Formularios {
 			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"mochila", "items/bundle"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"},
 			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
 			{"juegos convocar calva", "items/egg"}, {"juegos convocar menu", "items/bread"}, {"juegos convocar patata", "items/potato_baked"}, {"juegos convocar creeper", "items/iron_sword"}, {"juegos convocar dice", "items/breeze_rod"}, {"juegos convocar brocha", "items/snowball"}, {"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"}
+			{"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
+			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
@@ -228,7 +232,7 @@ public final class Formularios {
 		return texto(j.getUUID(), c, false);
 	}
 
-	private static String sinColor(String t) {
+	static String sinColor(String t) {
 		return t.replaceAll("§.", "");
 	}
 
@@ -472,6 +476,9 @@ public final class Formularios {
 			return propio;
 		}
 		// La marca la pone Ventanas: «cc:icono=bell;…», «cc:cara=Nombre» o «cc:imagen=discord».
+		if (direccion(b).equals(CalvosEnlaces.DISCORD)) {
+			return "ui/calvos/icono_discord";
+		}
 		String marca = b.button().label().getStyle().getInsertion();
 		Matcher m = ICONO.matcher(marca != null ? marca : "");
 		String deJava = !m.find() ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
@@ -482,8 +489,13 @@ public final class Formularios {
 		if (b.action().orElse(null) instanceof CustomAll a) {
 			return POR_AVISO.get(a.id().getPath());
 		}
-		if (!b.button().label().getString().equals("Volver") && b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.RunCommand c) {
-			String orden = c.command().startsWith("/") ? c.command().substring(1) : c.command();
+		String escrita = switch (b.action().orElse(null)) {
+			case StaticAction a when a.value() instanceof ClickEvent.RunCommand c -> c.command();
+			case CommandTemplate t -> t.template().instantiate(Map.of());
+			case null, default -> null;
+		};
+		if (escrita != null && !b.button().label().getString().equals("Volver")) {
+			String orden = escrita.startsWith("/") ? escrita.substring(1) : escrita;
 			return POR_ORDEN.entrySet().stream().filter(o -> orden.equals(o.getKey()) || orden.startsWith(o.getKey() + " ")).map(Map.Entry::getValue).findFirst().orElse(null);
 		}
 		return null;

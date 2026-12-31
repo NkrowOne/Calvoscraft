@@ -92,7 +92,7 @@ public final class Peticiones {
 		return tarjeta;
 	}
 
-	/** Ya no se puede contestar, o se ha contestado de otra manera. */
+	/** Esta petición ha caducado, o se ha contestado de otra manera. */
 	static void quitar(ServerPlayer j, String id) {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
 		if (suyas != null && suyas.remove(id) != null) {
@@ -145,7 +145,7 @@ public final class Peticiones {
 		Map<String, Peticion> suyas = PENDIENTES.get(j.getUUID());
 		Peticion p = suyas == null ? null : suyas.get(id);
 		if (p == null || p.quedan() <= 0) {
-			j.sendSystemMessage(Texto.de("&fYa no se puede contestar"), true);
+			j.sendSystemMessage(Texto.de("&fEsta petición ha caducado"), true);
 			return;
 		}
 		boolean pelea = Combate.enCombate(j);
