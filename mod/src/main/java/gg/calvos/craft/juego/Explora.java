@@ -97,7 +97,7 @@ public final class Explora {
 		new Clase("mina", "una mina abandonada", "Mina", "Bajo tierra", "Las telarañas anuncian arañas venenosas.", "iron_pickaxe", 50, "mineshaft|mining_outpost|refinery|miner_hut"),
 		new Clase("ruinas", "unas ruinas", "Ruinas", "En casi todas partes", "Lleva un pincel: puede haber restos en la grava.", "mossy_stone_bricks", 40, "ruin|remnant_"),
 		new Clase("casa", "una casa aislada", "Casa aislada", "En montañas y cuevas", "Alguien prefirió vivir lejos de todos.", "oak_door", 40, "cabin|lodge|_hut|underground_house"),
-		new Clase(MAZMORRA, "una mazmorra", "Mazmorra", "Bajo una torre de piedra", "La última planta, que es la que cuenta, la guarda un jefe.", "spawner", 200, "(?!)")
+		new Clase(MAZMORRA, "una mazmorra", "Mazmorra", "Bajo una torre de piedra", "En la última planta te espera un jefe.", "spawner", 200, "(?!)")
 	);
 
 	private static final Map<Structure, Optional<Clase>> CUAL = new IdentityHashMap<>();

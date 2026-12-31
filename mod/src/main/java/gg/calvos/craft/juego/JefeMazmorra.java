@@ -191,6 +191,7 @@ public final class JefeMazmorra {
 			poner(mob, Attributes.FOLLOW_RANGE, LEJOS);
 			mob.setHealth(mob.getMaxHealth());
 			mob.setOnGround(true); // Sin pisar el suelo no busca caminos.
+			mob.getNavigation().setMaxVisitedNodesMultiplier(4); // Las salas son grandes: con lo de siempre se queda contra la pared de al lado.
 			Path camino = nivel.noCollision(mob) ? mob.getNavigation().createPath(j.blockPosition(), 2) : null;
 			if (camino == null || !camino.canReach()) {
 				mob.discard();
@@ -256,6 +257,8 @@ public final class JefeMazmorra {
 				if (this.presentado.add(j.getUUID())) {
 					presentar(j, this.nombre, this.quien.frase);
 				}
+				// El ruido de la pelea haría venir a un Warden, que no se puede vencer a la vez.
+				j.getWardenSpawnTracker().setWarningLevel(0);
 			}
 			int n = Math.min(MUCHOS, luchan.size());
 			if (n > this.vistos) {

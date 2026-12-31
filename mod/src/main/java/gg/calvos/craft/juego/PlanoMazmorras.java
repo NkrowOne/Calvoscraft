@@ -47,6 +47,8 @@ public final class PlanoMazmorras {
 	private static final int ALCANCE = 250, TORRE = 7;
 	/** Lo que sube una sala desde su suelo. */
 	private static final int ALTO = 6;
+	/** Lo que baja el suelo de algunas salas de la última planta. */
+	private static final int HUNDIDA = 3;
 	/** El eje de la escalera de una torre: cuántos bloques se miran desde lo alto y cuántos tienen que ser ladrillos de piedra. */
 	private static final int EJE = 48, LADRILLOS = 7;
 	private static final Set<Block> PIEDRA = Set.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
@@ -184,7 +186,7 @@ public final class PlanoMazmorras {
 	/** La mazmorra en cuya última planta está ese punto, o null. Con las de antes, la primera vez tarda un instante en saberse. */
 	static Mazmorra aqui(ServerLevel nivel, BlockPos p) {
 		int fondo = fondo(nivel);
-		if (!HAY || nivel.dimension() != Level.OVERWORLD || p.getY() < fondo - 1 || p.getY() > fondo + ALTO) {
+		if (!HAY || nivel.dimension() != Level.OVERWORLD || p.getY() < fondo - HUNDIDA || p.getY() > fondo + ALTO) {
 			return null;
 		}
 		Mazmorra antigua = null;
