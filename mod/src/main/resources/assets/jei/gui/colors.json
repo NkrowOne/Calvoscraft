@@ -1,13 +1,13 @@
 {
   "recipeTextWidgetText": "0xFFF4F7FF",
   "recipeScrollBoxText": "0xFFF4F7FF",
-  "recipeBrewingStepsText": "0xFFA5B4D4",
-  "recipeCompostingChanceText": "0xFFA5B4D4",
-  "recipeCookingExperienceText": "0xFFA5B4D4",
-  "recipeCookingTimeText": "0xFFA5B4D4",
-  "recipeFuelSmeltCountText": "0xFFA5B4D4",
+  "recipeBrewingStepsText": "0xFFC2D0EC",
+  "recipeCompostingChanceText": "0xFFC2D0EC",
+  "recipeCookingExperienceText": "0xFFC2D0EC",
+  "recipeCookingTimeText": "0xFFC2D0EC",
+  "recipeFuelSmeltCountText": "0xFFC2D0EC",
   "tagInformationText": "0xFFF4F7FF",
-  "tagInformationIdentifierText": "0xFFA5B4D4",
-  "lookupHistoryLine": "0xFF344872",
-  "pageNavigationBackground": "0xFF1C3F75"
+  "tagInformationIdentifierText": "0xFFC2D0EC",
+  "lookupHistoryLine": "0xFF7CA2DC",
+  "pageNavigationBackground": "0xFF2E5C9C"
 }

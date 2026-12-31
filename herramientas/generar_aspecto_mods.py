@@ -286,7 +286,7 @@ def jei(jar):
             claro = Image.new("RGBA", figura.size, opaco(BLANCO))
             claro.putalpha(figura.getchannel("A"))
             guardar(claro, base / f"{n}.png")
-    claro, gris = "0xFFF4F7FF", "0xFFA5B4D4"
+    claro, gris = "0xFFF4F7FF", "0xFFC2D0EC"
     (RES / "jei/gui").mkdir(parents=True, exist_ok=True)
     (RES / "jei/gui/colors.json").write_text(json.dumps({
         "recipeTextWidgetText": claro, "recipeScrollBoxText": claro, "recipeBrewingStepsText": gris, "recipeCompostingChanceText": gris, "recipeCookingExperienceText": gris,

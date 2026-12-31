@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 from generar_contenedores import ARTE, AZUL, AZUL2, BOTON, CASILLA, CHAPA, HONDO, LINEA, PANEL, TARJETA
-from generar_menu_ivy import BLANCO, CLARO, E, ESPACIOS, ORO2, RAIZ, RES, SUAVE, TITULO, Lienzo, piezas, tono
+from generar_menu_ivy import BLANCO, CLARO, E, ESPACIOS, ORO2, RAIZ, RES, TITULO, Lienzo, piezas, tono
 
 SERVIDOR = RAIZ / "mod/src/main/resources/resourcepacks/servidor/data"
 
@@ -24,6 +24,8 @@ def tinte(rampa, gris):
 
 #: Las siluetas que dicen qué va en cada sitio, lo que está apagado y el contorno.
 SILUETA, APAGADO, FILO = tinte(ARTE, 0x60), tinte(ARTE, 0x37), tinte(ARTE, 0)
+#: La letra de las explicaciones, que va sobre el panel.
+SUAVE = (206, 219, 243)
 #: Los botones: el filo y la cara, de arriba abajo.
 FILO_BOTON, CARA_BOTON = (tinte(BOTON, 0xE0), tinte(BOTON, 0x90)), (tinte(BOTON, 0xC6), tinte(BOTON, 0x55))
 
@@ -140,10 +142,10 @@ def buzon():
 def cubo():
     l = ventana(4)
     cuadricula(l, 0, 0, 9, 4)
-    l.caja(5.8, 15.8, 164.4, 20.2, 3.6, (112, 34, 46))
-    l.caja(6.5, 16.5, 163, 18.8, 3, (62, 20, 32))
+    l.caja(5.8, 15.8, 164.4, 20.2, 3.6, (176, 74, 88))
+    l.caja(6.5, 16.5, 163, 18.8, 3, (88, 30, 46))
     for c in range(9):
-        casilla(l, c, 0, (118, 40, 54))
+        casilla(l, c, 0, (154, 62, 78))
     l.texto("La fila roja se vacía cuando el cubo se llena.", 88, 98.6, 5.8, SUAVE, "ms")
     return l
 
