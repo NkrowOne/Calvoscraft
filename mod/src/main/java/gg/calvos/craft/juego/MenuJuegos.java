@@ -26,6 +26,8 @@ final class MenuJuegos {
 	private static final String TITULO = "&6&lJuegos del Calvo";
 	/** Tres por fila: caben en la ventana más estrecha de Minecraft. */
 	private static final int ANCHO = 230, MEDIO = 126;
+	/** Los participantes que caben en la ventana; si hay más, el último hueco dice cuántos. */
+	private static final int A_LA_VISTA = 12;
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
 	private static final Map<String, String> DIBUJOS = Map.of(
 		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "creeper", "creeper_head", "dice", "breeze_rod", "brocha", "orange_dye"
@@ -40,30 +42,51 @@ final class MenuJuegos {
 
 	static void abrir(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>();
+		List<DialogBody> cuerpo = new ArrayList<>();
 		Partida p = Juegos.actual();
-		String ahora;
-		if (Juegos.juega(j)) {
-			ahora = "&fEstás en &6" + p.tipo.nombre + "&f.\n&7" + p.tipo.reglas;
-			botones.add(boton("&cSalir de la partida", "&7Recuperas tu inventario y vuelves a donde estabas", ANCHO, orden("/juegos salir")));
-		} else if (Marcador.apagado()) {
-			ahora = "&fLos juegos están desactivados por ahora.";
+		if (Marcador.apagado() && !Juegos.juega(j)) {
+			cuerpo.add(texto("&fLos juegos están desactivados por ahora."));
 		} else if (p == null) {
 			elegir(j);
 			return;
-		} else if (Juegos.enEspera()) {
-			ahora = "&6" + p.tipo.nombre + " &fempieza enseguida.\n&7" + p.tipo.reglas;
-			botones.add(Juegos.apuntado(j) ? boton("&cNo participar", null, ANCHO, orden("/juegos salir")) : Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
-				: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 		} else {
-			ahora = "&fSe está jugando &6" + p.tipo.nombre + "&f.\n&7" + p.tipo.reglas;
-			botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
+			boolean juega = Juegos.juega(j), espera = Juegos.enEspera(), apuntado = espera && Juegos.apuntado(j);
+			List<String> quienes = Juegos.participantes();
+			cuerpo.add(Ventanas.cifras(
+				new Ventanas.Cifra(p.tipo.nombre, espera ? "Empieza en " + Juegos.faltan() + " s" : Juegos.acabada() ? "Ha terminado" : "En juego").con("juego_" + p.tipo.clave()),
+				new Ventanas.Cifra("Participantes", String.valueOf(quienes.size()))
+			));
+			cuerpo.add(texto((apuntado ? "&aParticipas. &fViajarás a la partida al empezar.\n" : juega ? "&aEstás en la partida.\n" : "") + "&7" + p.tipo.reglas));
+			if (!quienes.isEmpty()) {
+				cuerpo.add(participantes(quienes));
+			}
+			if (juega) {
+				botones.add(boton("&cSalir de la partida", "&7Recuperas tu inventario y vuelves a donde estabas", ANCHO, orden("/juegos salir")));
+			} else if (apuntado) {
+				botones.add(boton("&cSalir de la lista", "&7Puedes volver a unirte antes de que empiece", ANCHO, orden("/juegos salir")));
+			} else if (espera) {
+				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
+					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
+			} else if (!Juegos.acabada()) {
+				botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
+			}
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {
 			botones.add(boton("name_tag", "&dPonerme el título Máquina", "&7Lo tienes hasta el lunes por ganar la semana pasada", ANCHO, orden("/juegos titulo")));
 		}
 		boolean sola = botones.isEmpty();
 		botones.add(Ventanas.discreto(boton("Clasificación", null, ANCHO, orden("/juegos clasificacion"))));
-		Ventanas.abrir(j, TITULO, true, DialogAction.CLOSE, List.of(texto(ahora)), List.of(), botones, boton("Cerrar", null, sola ? 120 : 100, null), 1);
+		Ventanas.abrir(j, TITULO, true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, sola ? 120 : 100, null), 1);
+	}
+
+	/** Sus caras y sus nombres, de dos en dos. */
+	private static DialogBody participantes(List<String> quienes) {
+		List<List<MutableComponent>> filas = new ArrayList<>();
+		int van = quienes.size() > A_LA_VISTA ? A_LA_VISTA - 1 : quienes.size();
+		for (int i = 0; i < van; i += 2) {
+			filas.add(i + 1 < van ? List.of(jugador(quienes.get(i)), jugador(quienes.get(i + 1))) : List.of(jugador(quienes.get(i)), van < quienes.size() ? Texto.de("&7Y " + (quienes.size() - van) + " más") : Texto.de("")));
+		}
+		return tabla("Participantes:260, ", filas);
 	}
 
 	/** Sin ninguna partida en marcha: los juegos delante, y de lo demás, lo justo. */

@@ -23,11 +23,15 @@ final class Fotos {
 		return Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/foto/" + cual + ".png");
 	}
 
+	static boolean hay(String cual) {
+		return HAY.computeIfAbsent(cual, c -> Minecraft.getInstance().getResourceManager().getResource(archivo(c)).isPresent());
+	}
+
 	/** @return el nombre de la suya, o null */
 	private static String de(Map<String, String> marcas) {
 		String cual = marcas.getOrDefault("fondo", marcas.get("figura"));
 		cual = cual == null ? null : IGUALES.getOrDefault(cual, cual);
-		return cual != null && HAY.computeIfAbsent(cual, c -> Minecraft.getInstance().getResourceManager().getResource(archivo(c)).isPresent()) ? cual : null;
+		return cual != null && hay(cual) ? cual : null;
 	}
 
 	/**

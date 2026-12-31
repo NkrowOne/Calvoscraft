@@ -95,6 +95,18 @@ final class Pintor {
 		((GuiGraphicsExtractorAccessor) this.g).calvoscraft$estado().addGuiElement(f);
 	}
 
+	/** Lo siguiente se dibuja alrededor de ese punto, que pasa a ser el (0, 0), a otro tamaño y girado (en radianes), hasta {@link #soltar}. */
+	void girar(float x, float y, float cuanto, float giro) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		this.g.pose().rotate(giro);
+		this.g.pose().scale(cuanto);
+	}
+
+	void soltar() {
+		this.g.pose().popMatrix();
+	}
+
 	void cara(Identifier piel, boolean gorro, float x, float y, int lado, float radio, int fondo) {
 		x = this.encajar(x);
 		y = this.encajar(y);

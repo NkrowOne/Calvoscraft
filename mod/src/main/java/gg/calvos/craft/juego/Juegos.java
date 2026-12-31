@@ -9,6 +9,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.red.ParticipantesPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Utileria;
@@ -139,6 +140,8 @@ public final class Juegos {
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
 	private static final Set<UUID> APUNTADOS = new LinkedHashSet<>();
+	/** Los últimos que se han enseñado en las tarjetas; nada, si no se ha enseñado ninguno en esta partida. */
+	private static List<UUID> caras;
 	/** Los que están ahora en el mundo de los juegos, con su partida. */
 	private static final Map<UUID, Jugador> DENTRO = new HashMap<>();
 	/** A los eliminados y a los que miran, cuándo pueden volver a lanzar. */
@@ -266,8 +269,50 @@ public final class Juegos {
 		return "Sois " + l.size() + ": " + String.join(", ", ven) + (l.size() > 6 ? " y " + (l.size() - 5) + " más." : " y " + l.getLast() + ".");
 	}
 
+	/** Los que hacen falta para que empiece. */
+	private static int minimo() {
+		return torneo ? Torneo.hacenFalta() : partida.tipo.sola() ? 1 : 2;
+	}
+
+	/** Los apuntados o, si ya se está jugando, los que juegan. */
+	static List<String> participantes() {
+		return fase == Fase.ESPERA ? APUNTADOS.stream().map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).map(j -> j.getGameProfile().name()).toList()
+			: partida == null ? List.of() : partida.todos.stream().filter(p -> p.juega).map(Partida.Jugador::nombre).toList();
+	}
+
+	static boolean acabada() {
+		return fase == Fase.FINAL;
+	}
+
+	/** Los segundos que faltan para que empiece la que se está convocando. */
+	static int faltan() {
+		return Math.max(1, (espera - t) / 20);
+	}
+
+	/** Las caras de los apuntados, a todos los que llevan el modpack, si han cambiado. */
+	private static void caras() {
+		if (List.copyOf(APUNTADOS).equals(caras)) {
+			return;
+		}
+		caras = List.copyOf(APUNTADOS);
+		var que = new ParticipantesPayload(minimo(), APUNTADOS.stream().map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).map(j -> new ParticipantesPayload.Quien(j.getUUID(), j.getGameProfile().name())).toList());
+		for (ServerPlayer j : conectados()) {
+			if (ServerPlayNetworking.canSend(j, ParticipantesPayload.TYPE)) {
+				ServerPlayNetworking.send(j, que);
+			}
+		}
+	}
+
+	/** Al dejar la lista o decir que no: cómo volver. */
+	private static void comoVolver(ServerPlayer j, String antes) {
+		var linea = Texto.aviso(antes + "Con ");
+		linea.append(Bedrock.es(j) ? Texto.de("&e/juegos") : Texto.boton("&e/juegos", "/juegos", "&fAbrir los Juegos del Calvo"));
+		j.sendSystemMessage(linea.append(Texto.de(" &fpuedes unirte a cualquier partida en curso.")));
+	}
+
 	/** Cambia quién está apuntado: lo ven al momento los que esperan y los que aún no han contestado. */
 	private static void alDia() {
+		caras();
 		for (UUID id : APUNTADOS) {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (j != null) {
@@ -300,6 +345,7 @@ public final class Juegos {
 		espera = torneo && !Torneo.primera() ? SEGUIDO : ESPERA;
 		colocado = false;
 		lonchas = 0;
+		caras = null;
 		APUNTADOS.clear();
 		if (torneo && !Torneo.primera()) {
 			APUNTADOS.addAll(Torneo.siguen());
@@ -308,6 +354,7 @@ public final class Juegos {
 		if (quien != null) {
 			APUNTADOS.add(quien.getUUID());
 		}
+		caras();
 		for (ServerPlayer j : conectados()) {
 			boolean cita = asalto || torneo;
 			if (j == quien || !cita && ahora() < CALLADOS.getOrDefault(j.getUUID(), 0)) {
@@ -366,6 +413,9 @@ public final class Juegos {
 	/** Ha contestado que no: que no se le insista. */
 	static void callar(ServerPlayer j) {
 		CALLADOS.put(j.getUUID(), ahora() + CALMA_NO);
+		if (fase == Fase.ESPERA) {
+			comoVolver(j, "&f");
+		}
 	}
 
 	/** Desde fuera de la ciudad: va y, al llegar, queda apuntado. La partida lo espera. */
@@ -384,6 +434,9 @@ public final class Juegos {
 	}
 
 	private static void nota(ServerPlayer j) {
+		if (Peticiones.conTarjetas(j)) {
+			return; // Lo confirma su tarjeta.
+		}
 		int s = Math.max(1, (espera - t) / 20);
 		encima(j, "&a&lTe has apuntado &7· &fEmpieza en &e" + s + " s");
 	}
@@ -431,7 +484,7 @@ public final class Juegos {
 		} else if (APUNTADOS.remove(j.getUUID())) {
 			Peticiones.quitar(j, APUNTADO);
 			alDia();
-			encima(j, torneo ? "&fHas dejado el torneo" : "&fYa no estás en la lista");
+			comoVolver(j, torneo ? "&fHas dejado el torneo. " : "&fYa no participas en «" + partida.tipo.nombre + "». ");
 		} else if (seguia) {
 			encima(j, "&fHas dejado el torneo");
 		} else {
@@ -816,7 +869,8 @@ public final class Juegos {
 			return;
 		}
 		APUNTADOS.removeIf(id -> servidor.getPlayerList().getPlayer(id) == null);
-		int faltan = espera - t, minimo = torneo ? Torneo.hacenFalta() : partida.tipo.sola() ? 1 : 2;
+		int faltan = espera - t, minimo = minimo();
+		caras();
 		if (APUNTADOS.size() >= minimo && faltan > CORTA && conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID()))) {
 			espera = t + CORTA;
 			Peticiones.acortar(INVITACION, CORTA);
