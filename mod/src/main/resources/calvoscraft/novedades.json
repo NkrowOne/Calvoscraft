@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "aspectos-armas",
-   "resumen": "nuevo casino, aspectos para tus armas, juguetes y un pueblo blanco",
+   "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",
    "apartados": [
     {
      "icono": "calvoscraft:premio_tragaperras",
@@ -18,6 +18,17 @@
       "Cada tragaperras tiene sus propios sonidos, da premio más a menudo y enseña sus premios en el menú.",
       "Tres coronas dan siempre el premio mayor. El bote empieza en &e¤2500&f.",
       "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
+     ]
+    },
+    {
+     "icono": "calvoscraft:fiesta/bola",
+     "titulo": "Sala de Fiestas",
+     "cambios": [
+      "La Sala de Fiestas está renovada por dentro, con música distinta en cada planta. Escribe &e/fiesta&f y sigue la flecha.",
+      "En el sótano está La Pista, con escenario, luces y barra. Haz clic en la cabina para votar el siguiente tema.",
+      "Arriba hay coctelería, dos máquinas de baile, un fotomatón y una sala tranquila con acuario.",
+      "Con el pase VIP entras para siempre en la sala VIP, con jardín y terraza. Cuesta &e¤2500&f y se compra en la taquilla.",
+      {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
      ]
     },
     {
@@ -89,17 +100,6 @@
       "Escribe &e/discord &fpara vincular tu cuenta. Recibirás el rol Minecrafter y, la primera vez, &e¤600&f.",
       "Ivy te escribirá por mensaje privado si piratean tu base.",
       "Con el mismo comando eliges qué avisos recibes: ataques, ventas y paquetes, o eventos a punto de empezar."
-     ]
-    },
-    {
-     "icono": "calvoscraft:fiesta/bola",
-     "titulo": "Sala de Fiestas",
-     "cambios": [
-      "La Sala de Fiestas está renovada por dentro, con música distinta en cada planta. Escribe &e/fiesta&f y sigue la flecha.",
-      "En el sótano está La Pista, con escenario, luces y barra. Haz clic en la cabina para votar el siguiente tema.",
-      "Arriba hay coctelería, dos máquinas de baile, un fotomatón y una sala tranquila con acuario.",
-      "Con el pase VIP entras para siempre en la sala VIP, con jardín y terraza. Cuesta &e¤2500&f y se compra en la taquilla.",
-      {"texto": "Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».", "solo": "java"}
      ]
     },
     {
