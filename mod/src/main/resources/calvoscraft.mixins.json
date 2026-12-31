@@ -36,6 +36,7 @@
     "XaeroTeclaMixin",
     "XaeroPantallaMixin",
     "XaeroSitiosMixin",
+    "XaeroAmigosMixin",
     "XaeroCompartidoMixin",
     "XaeroTeletransporteMixin",
     "ClientLanguageMixin",
