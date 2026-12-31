@@ -133,6 +133,7 @@ public final class ExtensionGeyser implements Extension {
 		}
 		this.giro(e, "fichas");
 		this.entera(e, "cerdo", "cual", 5);
+		this.entera(e, "cerdo", "barro", 1);
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "pizarra", "p" + i, 14);
 		}

@@ -1324,54 +1324,11 @@ def ruleta():
     return m
 
 
-def cerdo(color, numero, cabeza=False):
-    """Un cerdo de carreras con su paño. @param cabeza solo la cabeza, casi de frente"""
-    N = {1: [".n.", "nn.", ".n.", ".n.", "nnn"], 2: ["nn.", "..n", ".n.", "n..", "nnn"], 3: ["nn.", "..n", "nn.", "..n", "nn."], 4: ["n.n", "n.n", "nnn", "..n", "..n"], 5: ["nnn", "n..", "nn.", "..n", "nn."], 6: [".nn", "n..", "nn.", "n.n", ".n."]}[numero]
-    rosa, rosa2 = (240, 165, 162), (214, 128, 130)
-    m = Mini(16 if cabeza else 27, 20 if cabeza else 40, 8 if cabeza else 14)
-    viejo = {c: LETRA[c] for c in "kK"}
-    LETRA.update(k=rosa, K=rosa2)
-    y = 0 if cabeza else 6
-    z = 0 if cabeza else -9
-    m.caja(-4, y + 0, z - 4, 4, y + 8, z + 4, rosa, ["kkkkkkkk", "kkkkkkkk", "kkkkkkkk", "nwkkkkwn", "kkkkkkkk", "kkkkkkkk", "kkkkkkkk", "kkkkkkkk"])
-    m.caja(-2, y + 1, z - 5, 2, y + 4, z - 4, rosa2, ["ssss", "KssK", "ssss"])
-    for s in (-1, 1):
-        a, b = sorted((s * 4.4, s * 2))
-        m.caja(a, y + 6.6, z - 3, b, y + 9.6, z - 1.6, rosa2)
-    LETRA.update(viejo)
-    if cabeza:
-        # El capuchón de su color, con el número en la frente.
-        m.caja(-4.5, 5.6, -4.5, 4.5, 8.7, 3.4, color)
-        f = [["c"] * 7 for _ in range(7)]
-        for j, fila in enumerate(N):
-            for i, c in enumerate(fila):
-                f[1 + j][2 + i] = "n" if c == "n" else "c"
-        m.caja(-2.6, 6, -4.9, 2.6, 11.2, -4.4, CREMA, ["".join(q) for q in f], liso=True)
-        return m
-    m.caja(-5, 6, -5, 5, 14, 11, rosa)
-    f = [["."] * 10 for _ in range(8)]
-    clave = LETRA["x"]
-    LETRA["x"] = color
-    f = [["x"] * 10 for _ in range(9)]
-    for j in range(1, 8):
-        for i in range(2, 8):
-            f[j][i] = "c"
-    for j, fila in enumerate(N):
-        for i, c in enumerate(fila):
-            if c == "n":
-                f[2 + j][3 + i] = "n"
-    m.caja(-5.5, 5.8, -3, 5.5, 14.5, 7, color, None, ["".join(q) for q in f])
-    LETRA["x"] = clave
-    for x in (-3, 3):
-        for w in (-3, 9):
-            m.caja(x - 2, 0, w - 2, x + 2, 6, w + 2, rosa2 if w > 0 else rosa)
-    m.caja(-0.6, 10.6, 11, 0.6, 12.4, 12.6, rosa2)
-    return m
-
-
 @icono
 def carrera():
-    return cerdo((214, 52, 52), 1)
+    from cerdos import Retrato
+
+    return Retrato(30, 38, 14).cerdo(1)
 
 
 def main():

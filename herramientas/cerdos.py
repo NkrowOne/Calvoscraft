@@ -204,10 +204,10 @@ def lomo():
 
 
 def secreto():
-    pelo = (50, 44, 50)
-    p = Piel(4, pelo, (74, 64, 70), hocico=(110, 82, 90), casco=(24, 20, 24))
-    p.motas(18, (72, 64, 72), (2, 1))
-    p.motas(8, (34, 30, 34), (3, 1))
+    pelo = (88, 78, 84)
+    p = Piel(4, pelo, (112, 98, 102), hocico=(158, 118, 122), casco=(36, 30, 34))
+    p.motas(18, (106, 95, 100), (2, 1))
+    p.motas(10, (66, 58, 64), (3, 1))
     p.en("frente", ["....mmmm", "mmmm...."], dict(m=(190, 120, 124)), 4, 14)
     p.cuello([(196, 164, 116)], 0, 1)  # el cuello de la gabardina
     p.cuello([(168, 134, 88)], 1, 0.5)
@@ -377,10 +377,10 @@ def grupo(n):
     """Tres del público, sentados uno al lado de otro, con los brazos en alto y un banderín de su cerdo."""
     cajas = []
     for k, (rostro, calle, extras) in enumerate(PUBLICO[n]):
-        x, c, piel_ = 16 * (k - 1), CALLES[calle], rostro[0]
+        x, c, piel_ = 14.6 * (k - 1), CALLES[calle], rostro[0]
         suyo = [(-3.6, 0, -2.4, 3.6, 8.8, 2.6, c), (-3.6, 0, -6, 3.6, 2.8, -2.4, (52, 60, 84)), (-4, 8.8, -4, 4, 16.8, 4, rostro), *espejo((3.4, 6.4, -1.2, 5.6, 13, 1.2, c)), (3.6, 13, -1, 5.4, 15, 1, piel_), (-5.4, 13, -1, -3.6, 15, 1, piel_)]
         if not (n == 0 and k == 0):  # el carnicero ya lleva su tenedor
-            suyo += [(4.2, 15, -0.3, 4.8, 24, 0.3, (240, 226, 196)), (4.8, 19.4, -0.2, 9.4, 23.8, 0.2, c), (9.4, 20.6, -0.2, 10.8, 22.6, 0.2, c)]
+            suyo += [(4.2, 15, -0.3, 4.8, 24, 0.3, (240, 226, 196)), (4.8, 19.4, -0.2, 8.4, 23.8, 0.2, c), (8.4, 20.5, -0.2, 9.3, 22.7, 0.2, c)]
         cajas += [(q[0] + x, q[1], q[2], q[3] + x, *q[4:]) for q in suyo + extras]
     return cajas
 

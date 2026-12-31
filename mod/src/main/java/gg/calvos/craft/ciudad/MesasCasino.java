@@ -21,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -390,17 +391,39 @@ public final class MesasCasino {
 
 	/** Hace solo lo que se le manda. No se puede montar, empujar ni atar. */
 	private static final class Cerdo extends Pig {
+		private final int cual;
+		private boolean sucio;
+
 		Cerdo(ServerLevel nivel, int cual) {
 			super(EntityTypes.PIG, nivel);
+			this.cual = cual;
 			this.setNoAi(true);
 			this.setSilent(true);
 			this.setPermanentlyInvulnerable(true);
 			this.setNoGravity(true);
 			this.setPersistenceRequired();
 			this.addTag(CARRERA);
+			this.pintar();
+		}
+
+		/** Su piel y su paño van en el hueco de la silla: ver herramientas/cerdos.py. */
+		private void pintar() {
 			ItemStack silla = new ItemStack(Items.SADDLE);
-			silla.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "dorsal_" + (cual + 1)))).build());
+			silla.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.SADDLE).setAsset(ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "dorsal_" + (this.cual + 1) + (this.sucio ? "_barro" : "")))).build());
 			this.setItemSlot(EquipmentSlot.SADDLE, silla);
+		}
+
+		void manchar(boolean si) {
+			if (this.sucio != si) {
+				this.sucio = si;
+				this.pintar();
+			}
+		}
+
+		void mirar(float cuerpo, float cabeza) {
+			this.setYRot(cuerpo);
+			this.setYBodyRot(cuerpo);
+			this.setYHeadRot(cabeza);
 		}
 
 		@Override
@@ -434,52 +457,86 @@ public final class MesasCasino {
 		}
 	}
 
+	/**
+	 * La pista: una ida y vuelta. Lo recorrido, en bloques, empieza a contar en la salida: un cerdo corre hacia el este por un lado de su calle, rodea la bandera y vuelve por el otro.
+	 * Antes de la salida, de -{@link #MEDIA} a 0, se da la vuelta en su sitio, porque espera mirando a la taquilla.
+	 */
 	public static final class Pista {
-		/** Lo que sobresale el morro del cerdo por delante de su centro, en bloques. */
-		private static final double MORRO = 0.9;
+		/** Lo que sobresale el morro del cerdo por delante de su centro, y lo que se aparta del centro de su calle. */
+		private static final double MORRO = 0.9, RADIO = 0.5;
+		/** Lo que mide media vuelta. */
+		public static final double MEDIA = Math.PI * RADIO;
+		/** Al saltar una valla: lo que vuela a cada lado de ella y lo que sube, contando con que pasa por encima con las cuatro patas. */
+		public static final double VUELA = 1.7;
+		private static final double SUBE = 0.5;
 		private static final int LINEAS = 6;
+		/** Dónde se sienta cada grupo del público: cuál es, x y fila de la grada. */
+		private static final double[][] GRADA = {{0, 54.5, 3}, {1, 61, 3}, {2, 67.5, 3}, {2, 57.7, 2}, {0, 64.3, 2}};
 
-		private final double salida, meta, y, z, entre;
+		private final double casa, meta, vuelta, y, z, entre, alto, barroDesde, barroHasta, recta;
+		private final double[] vallas;
 		public final int calles;
-		private final float giro;
 		private final Sitio taquilla;
-		private final Vida.Pieza[] cerdos, deBedrock;
+		private final Vida.Pieza[] cerdos, gorros, deBedrock;
+		private final List<Vida.Pieza> publico = new ArrayList<>();
 		private final Vida.Pieza pagos, estado, pizarra;
+		private final List<Vec3> podio = new ArrayList<>();
 		private Component dePagos = Component.empty(), deEstado = Component.empty();
 		private final int[] cuanto = new int[LINEAS];
 		private int fase;
-		/** Lo que lleva corrido cada uno, de 0 a 1, y lo que ha saltado. */
-		private final double[] van, saltan;
+		/** Dónde está cada uno, hacia dónde mira y si se ha llenado de barro. */
+		private final Vec3[] sitios;
+		private final float[] miran;
+		private final boolean[] sucios;
 
 		private Pista(ServerLevel nivel, JsonObject o, Sitio taquilla) {
-			this.salida = o.get("salida").getAsDouble() + 0.5;
-			this.meta = o.get("meta").getAsDouble() + 1;
+			this.casa = o.get("casa").getAsDouble();
+			this.meta = o.get("meta").getAsDouble();
+			this.vuelta = o.get("vuelta").getAsDouble();
+			this.recta = this.vuelta - this.casa;
 			this.y = o.get("y").getAsDouble();
 			this.z = o.get("z").getAsDouble();
 			this.entre = o.get("entre").getAsDouble();
 			this.calles = o.get("calles").getAsInt();
-			this.giro = o.get("giro").getAsFloat();
+			this.alto = o.get("alto").getAsDouble();
+			this.barroDesde = o.getAsJsonArray("barro").get(0).getAsDouble();
+			this.barroHasta = o.getAsJsonArray("barro").get(1).getAsDouble();
+			this.vallas = o.getAsJsonArray("vallas").asList().stream().mapToDouble(JsonElement::getAsDouble).toArray();
+			if (o.has("podio")) {
+				for (JsonElement e : o.getAsJsonArray("podio")) {
+					JsonObject p = e.getAsJsonObject();
+					this.podio.add(new Vec3(p.get("x").getAsDouble(), p.get("y").getAsDouble(), p.get("z").getAsDouble()));
+				}
+			}
 			this.taquilla = taquilla;
 			this.cerdos = new Vida.Pieza[this.calles];
+			this.gorros = new Vida.Pieza[this.calles];
 			this.deBedrock = new Vida.Pieza[this.calles];
-			this.van = new double[this.calles];
-			this.saltan = new double[this.calles];
+			this.sitios = new Vec3[this.calles];
+			this.miran = new float[this.calles];
+			this.sucios = new boolean[this.calles];
 			for (int i = 0; i < this.calles; i++) {
 				int n = i;
-				Vec3 p = this.donde(i);
+				this.miran[i] = this.rumbo(-MEDIA);
+				Vec3 p = this.sitios[i] = this.en(i, -MEDIA);
 				this.cerdos[i] = Vida.poner(p.x, p.y, p.z, () -> {
 					Cerdo c = new Cerdo(nivel, n);
-					this.mirar(c);
+					c.mirar(this.miran[n], this.miran[n]);
 					return c;
 				});
+				this.gorros[i] = Vida.poner(p.x, p.y + 1, p.z, () -> gorro(nivel, n));
 				this.deBedrock[i] = Vida.poner(p.x, p.y, p.z, () -> {
-					FigurasBedrock.Persona c = new FigurasBedrock.Persona(nivel, "cerdo").con("cual", n);
+					FigurasBedrock.Persona c = new FigurasBedrock.Persona(nivel, "cerdo").con("cual", n).con("barro", 0);
 					c.addTag(CARRERA);
-					c.mirar(this.giro, this.giro, 0);
+					c.mirar(this.miran[n], this.miran[n], 0);
 					return c;
 				});
 			}
 			SalaSuerte.quieta(nivel, "taquilla", taquilla, 1.5 * TAQUILLA, TAQUILLA, SalaSuerte.LUZ, LEJOS);
+			SalaSuerte.quieta(nivel, "postes", new Sitio(this.vuelta, this.y, this.z + this.entre * (this.calles - 1) / 2, 90), 6, 4, SalaSuerte.LUZ, 1);
+			for (double[] g : GRADA) {
+				this.publico.add(SalaSuerte.quieta(nivel, "publico_" + (int) g[0], new Sitio(g[1], this.y + g[2] + 0.5, 408.4 + g[2], 180), 1.5, 1, SalaSuerte.LUZ, LEJOS));
+			}
 			// Las cifras del tablero: la columna de la derecha y la línea del título.
 			Vec3 p = taquilla.en(puntos(16), puntos(18.6), -puntos(5.4)), q = taquilla.en(0, puntos(18.6 + 6 * 3.75 + 0.55), -puntos(5.4));
 			this.pagos = Vida.poner(p.x, p.y, p.z, () -> letrero(nivel, this.dePagos, taquilla.giro(), (float) puntos(3.75) / 0.25F));
@@ -491,6 +548,13 @@ public final class MesasCasino {
 				}
 				return a;
 			});
+		}
+
+		/** Lo que lleva en la cabeza: va montado en el cerdo, así que se mueve con él sin mandar nada más. Las medidas, desde la barbilla, son las de herramientas/cerdos.py. */
+		private static Adorno.Figura gorro(ServerLevel nivel, int cual) {
+			Adorno.Figura f = SalaSuerte.figura(nivel, "gorro_" + (cual + 1), 0.8F, null, LEJOS, medio -> Adorno.forma(0, 0.5F - EntityTypes.PIG.getHeight(), 10 * PUNTO, new Quaternionf(), 1));
+			f.setPosRotInterpolationDuration(3);
+			return f;
 		}
 
 		private static double puntos(double n) {
@@ -506,30 +570,142 @@ public final class MesasCasino {
 			return l;
 		}
 
-		private void mirar(Pig c) {
-			c.setYRot(this.giro);
-			c.setYBodyRot(this.giro);
-			c.setYHeadRot(this.giro);
+		// --- El recorrido ---------------------------------------------------------------------------------------------------------
+
+		/** Lo que ha recorrido un cerdo cuando toca la meta con el morro. */
+		public double hastaMeta() {
+			return this.recta + MEDIA + this.vuelta - this.meta - MORRO;
+		}
+
+		/** Y cuando vuelve a estar donde esperaba. */
+		public double hastaCasa() {
+			return 2 * this.recta + MEDIA;
+		}
+
+		/** Lo recorrido al pasar por encima de cada valla: primero a la ida y después a la vuelta. */
+		public double[] saltos() {
+			double[] s = new double[2 * this.vallas.length];
+			for (int i = 0; i < this.vallas.length; i++) {
+				s[i] = this.vallas[i] - this.casa;
+				s[s.length - 1 - i] = this.recta + MEDIA + this.vuelta - this.vallas[i];
+			}
+			return s;
+		}
+
+		private double x(double s) {
+			return s < 0 ? this.casa - RADIO * Math.sin(-s / RADIO) : s < this.recta ? this.casa + s : s < this.recta + MEDIA ? this.vuelta + RADIO * Math.sin((s - this.recta) / RADIO) : this.vuelta - (s - this.recta - MEDIA);
+		}
+
+		private Vec3 en(int cual, double s) {
+			double lado = s < 0 ? Math.cos(s / RADIO) : s < this.recta ? 1 : s < this.recta + MEDIA ? Math.cos((s - this.recta) / RADIO) : -1;
+			return new Vec3(this.x(s), this.y + this.vuelo(s), this.z + this.entre * cual + RADIO * lado);
+		}
+
+		private float rumbo(double s) {
+			double g = s < 0 ? -s / RADIO : s < this.recta ? 0 : -Math.min(MEDIA, s - this.recta) / RADIO;
+			return (float) Math.toDegrees(g) - 90;
+		}
+
+		/** Lo que se levanta del suelo por ir saltando una valla. */
+		private double vuelo(double s) {
+			double x = this.x(s);
+			for (double v : this.vallas) {
+				double d = Math.abs(x - v) / VUELA;
+				if (d < 1) {
+					return (this.alto + SUBE) * (1 - d * d);
+				}
+			}
+			return 0;
+		}
+
+		public boolean enBarro(double s) {
+			double x = this.x(s);
+			return x > this.barroDesde - 0.3 && x < this.barroHasta + 0.3;
+		}
+
+		public boolean enVuelta(double s) {
+			return s > this.recta - 0.4 && s < this.recta + MEDIA + 0.4;
 		}
 
 		/** Dónde está ahora ese cerdo. */
 		public Vec3 donde(int cual) {
-			double x = this.salida + (this.meta + MORRO - this.salida) * this.van[cual];
-			// En los cajones, de un bloque, salen medio bloque a un lado; después se van al centro de su calle.
-			double lado = 0.5 * (1 - Math.clamp((this.van[cual] - 0.09) / 0.11, 0, 1));
-			return new Vec3(x, this.y + this.saltan[cual], this.z - lado + this.entre * cual);
+			return this.sitios[cual];
 		}
 
-		/** @param va de 0, en su cajón, a 1, con el morro en la meta; puede pasar de ahí @param salta lo que se levanta del suelo */
-		public void mover(int cual, double va, double salta) {
-			this.van[cual] = va;
-			this.saltan[cual] = salta;
-			Vec3 p = this.donde(cual);
-			for (Vida.Pieza c : List.of(this.cerdos[cual], this.deBedrock[cual])) {
-				if (c.viva()) {
-					c.entidad.setPos(p.x, p.y, p.z);
+		/** @param s lo recorrido @param bota lo que se levanta del suelo al galope, si no va ya saltando @param cabeza lo que la gira, en grados */
+		public void mover(int cual, double s, double bota, float cabeza) {
+			Vec3 p = this.en(cual, s);
+			this.llevar(cual, p.y > this.y ? p : p.add(0, bota, 0), this.rumbo(s), cabeza);
+		}
+
+		/** Lo mismo, a cualquier sitio. */
+		public void llevar(int cual, Vec3 p, float mira, float cabeza) {
+			this.sitios[cual] = p;
+			this.miran[cual] = mira;
+			if (this.cerdos[cual].viva()) {
+				Cerdo c = (Cerdo) this.cerdos[cual].entidad;
+				c.setPos(p.x, p.y, p.z);
+				c.mirar(mira, mira + cabeza);
+				c.needsSync = true;
+				if (this.gorros[cual].viva()) {
+					Entity g = this.gorros[cual].entidad;
+					if (g.getVehicle() != c) {
+						g.startRiding(c, true, false);
+					}
+					g.setYRot(mira + cabeza);
 				}
 			}
+			if (this.deBedrock[cual].viva()) {
+				FigurasBedrock.Persona c = (FigurasBedrock.Persona) this.deBedrock[cual].entidad;
+				c.setPos(p.x, p.y, p.z);
+				c.mirar(mira, mira + cabeza, 0);
+				c.needsSync = true;
+			}
+		}
+
+		/** Los sombreros que acaben de aparecer, o los de un cerdo que ha vuelto a aparecer, a su sitio. */
+		public void vestir() {
+			for (int i = 0; i < this.calles; i++) {
+				if (this.cerdos[i].viva() && this.gorros[i].viva() && this.gorros[i].entidad.getVehicle() != this.cerdos[i].entidad) {
+					this.llevar(i, this.sitios[i], this.miran[i], 0);
+				}
+				if (this.cerdos[i].viva()) {
+					((Cerdo) this.cerdos[i].entidad).manchar(this.sucios[i]);
+				}
+			}
+		}
+
+		public void manchar(int cual, boolean sucio) {
+			if (this.sucios[cual] != sucio) {
+				this.sucios[cual] = sucio;
+				if (this.cerdos[cual].viva()) {
+					((Cerdo) this.cerdos[cual].entidad).manchar(sucio);
+				}
+				if (this.deBedrock[cual].viva()) {
+					((FigurasBedrock.Persona) this.deBedrock[cual].entidad).con("barro", sucio ? 1 : 0);
+				}
+			}
+		}
+
+		/** El sitio del podio para el primero, el segundo o el tercero; null si la pista no tiene. */
+		public Vec3 podio(int puesto) {
+			return puesto < this.podio.size() ? this.podio.get(puesto) : null;
+		}
+
+		/** El público salta por turnos. @param brio de 0 a 1: lo alto y lo seguido que lo hace */
+		public void animar(int tic, double brio) {
+			int cada = 26 - (int) (12 * brio);
+			for (int i = 0; i < this.publico.size(); i++) {
+				int k = (tic + 7 * i) % cada;
+				if (k == 0 || k == 5) {
+					float sube = k == 0 ? (float) (0.1 + 0.3 * brio) : 0;
+					SalaSuerte.mover(this.publico.get(i), Adorno.forma(0, 1.5F + sube, 0, new Quaternionf().rotateY((float) Math.PI), 1), 5);
+				}
+			}
+		}
+
+		public void sentar() {
+			this.publico.forEach(g -> SalaSuerte.mover(g, Adorno.forma(0, 1.5F, 0, new Quaternionf().rotateY((float) Math.PI), 1), 8));
 		}
 
 		/** Lo que paga cada uno y la línea de arriba. @param cual para Bedrock: 0, se admiten apuestas; 1, están corriendo; 2, ya hay ganador */
@@ -564,12 +740,17 @@ public final class MesasCasino {
 		}
 
 		public Vec3 enSalida() {
-			return new Vec3(this.salida, this.y + 1, this.z + this.entre * (this.calles - 1) / 2);
+			return new Vec3(this.casa, this.y + 1, this.z + this.entre * (this.calles - 1) / 2);
+		}
+
+		/** El centro de la grada. */
+		public Vec3 enGrada() {
+			return new Vec3(61, this.y + 3, 410);
 		}
 
 		/** Si está mirando la carrera: junto a la pista o en la grada. */
 		public boolean mira(ServerPlayer j) {
-			return j.getX() > this.meta - 8 && j.getX() < this.salida + 6 && Math.abs(j.getZ() - this.enMeta().z) < 16;
+			return j.getX() > this.meta - 8 && j.getX() < this.vuelta + 6 && Math.abs(j.getZ() - this.enMeta().z) < 16;
 		}
 
 		public boolean es(int x, int y, int z) {
