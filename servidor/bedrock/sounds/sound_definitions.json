@@ -1,6 +1,216 @@
 {
 	"format_version": "1.20.20",
 	"sound_definitions": {
+		"calvoscraft:instrumento.trompeta_1a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_1a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_1b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_1b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_1l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_1l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_1c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_1c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_5a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_5a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_5b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_5b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_5l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_5l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_5c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_5c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_8a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_8a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_8b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_8b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_8l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_8l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_8c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_8c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_10a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_10a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_10b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_10b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_10l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_10l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_10c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_10c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_13a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_13a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_13b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_13b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_13l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_13l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_13c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_13c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_17a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_17a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_17b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_17b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_17l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_17l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_17c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_17c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_22a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_22a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_22b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_22b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_22l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_22l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_22c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_22c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_25a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_25a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_25b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_25b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_25l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_25l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_25c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_25c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_frase_0": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_frase_0"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_frase_1": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_frase_1"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_frase_2": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_frase_2"
+			]
+		},
 		"calvoscraft:instrumento.electrica_0": {
 			"category": "record",
 			"sounds": [

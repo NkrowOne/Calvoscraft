@@ -182,7 +182,29 @@ NOTAS = {"electrica": (electrica, FA / 2, 0.20), "saxofon": (saxofon, FA, 0.20),
 GOLPES = {"maracas": (maracas, 0.16), "pandereta": (pandereta, 0.15), "triangulo": (triangulo, 0.13)}
 
 
+#: La trompeta se toca nota a nota (juego/Timbre): de cada zona, dos ataques, la ligada y la sala al soltar. Las de verdad están cifradas en mod/sonidos; estas son las de reserva.
+TROMPETA = (1, 5, 8, 10, 13, 17, 22, 25)
+
+
+def trompeta(f, dura, ataque=0.03, cae=0.2):
+    t = tiempo(dura)
+    fase = 2 * np.pi * f * t + 0.05 * np.sin(2 * np.pi * 5.2 * t) * np.clip(t - 0.3, 0, 0.5)
+    x = sum(np.sin(k * fase) * np.exp(-((k * f - 1100) / 1500) ** 2) for k in range(1, 14))
+    return x * envolvente(t, ataque, cae)
+
+
+def tomas_trompeta():
+    def nota(n):
+        return FA * 2 ** ((n - 12) / 12)
+    for z in TROMPETA:
+        for letra, dura, ataque, cae, v in (("a", 3.2, 0.02, 0.3, 0.2), ("b", 3.2, 0.035, 0.3, 0.2), ("l", 3.0, 0.05, 0.3, 0.2), ("c", 0.4, 0.01, 0.38, 0.07)):
+            yield f"trompeta_{z}{letra}", ajusta(trompeta(nota(z), dura, ataque, cae), v)
+    for k, notas in enumerate(((7, 12, 16, 19), (12, 15, 14, 12), (9, 12, 9, 12))):
+        yield f"trompeta_frase_{k}", ajusta(np.concatenate([trompeta(nota(n), 1.6 if i == 3 else 0.2, 0.015, 0.06) for i, n in enumerate(notas)]), 0.2)
+
+
 def tomas():
+    yield from tomas_trompeta()
     for n, (hacer, f, v) in NOTAS.items():
         for k, s in enumerate((-6, 6)):
             yield f"{n}_{k}", ajusta(hacer(f * 2 ** (s / 12)), v)
@@ -230,7 +252,9 @@ def main():
         ogg(x, f)
         (BEDROCK / "instrumento").mkdir(parents=True, exist_ok=True)
         (BEDROCK / f"instrumento/{n}.ogg").write_bytes(f.read_bytes())
-        java[f"instrumento.{n}"] = {"sounds": [f"calvoscraft:instrumento/{n}"]}
+        sonido = f"calvoscraft:instrumento/{n}"
+        # Las notas de la trompeta se cargan al entrar: si no, la primera llegaría tarde.
+        java[f"instrumento.{n}"] = {"sounds": [{"name": sonido, "preload": True} if n.startswith("trompeta") else sonido]}
         bedrock[f"calvoscraft:instrumento.{n}"] = {"category": "record", "sounds": [f"sounds/instrumento/{n}"]}
         pesa += f.stat().st_size
         print(f"{n:14} {len(x) / HZ:5.2f} s  {f.stat().st_size / 1024:6.1f} KB")

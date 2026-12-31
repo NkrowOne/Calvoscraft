@@ -89,6 +89,9 @@ import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
 import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
+import gg.calvos.craft.red.SuenaPayload;
+import gg.calvos.craft.red.TecladoPayload;
+import gg.calvos.craft.red.TocarPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
@@ -137,6 +140,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TocarPayload.TYPE, TocarPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SuenaPayload.TYPE, SuenaPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);

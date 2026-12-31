@@ -75,7 +75,7 @@ public final class Feria {
 	}
 
 	static final List<Objeto> TODOS = List.of(
-		new Objeto("trompeta", "Trompeta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mira hacia arriba para tocar notas agudas y hacia abajo para las graves.", null),
+		new Objeto("trompeta", "Trompeta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén la nota para alargarla y enlázala con la siguiente.", null),
 		new Objeto("castanuelas", "Castañuelas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Un golpe por clic. Agáchate para tocar un ritmo de sevillanas.", null),
 		new Objeto("cencerro", "Cencerro", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 10, "Los animales cercanos te siguen durante unos segundos.", null),
 		new Objeto("silbato", "Silbato", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 30, "Tus mascotas cercanas acuden a tu lado, salvo las que están sentadas.", null),
@@ -114,12 +114,7 @@ public final class Feria {
 
 	/** Melodías populares y clásicas, sin derechos, y las de los instrumentos de la tienda de música, compuestas para el servidor: parejas de semitono y duración. */
 	private static final Map<String, List<List<Paso>>> MELODIAS = melodias(
-		"trompeta", List.of(
-			// Himno de la alegría.
-			pasos(4, 6, 4, 6, 5, 6, 7, 6, 7, 6, 5, 6, 4, 6, 2, 6, 0, 6, 0, 6, 2, 6, 4, 6, 4, 9, 2, 3, 2, 12, 4, 6, 4, 6, 5, 6, 7, 6, 7, 6, 5, 6, 4, 6, 2, 6, 0, 6, 0, 6, 2, 6, 4, 6, 2, 9, 0, 3, 0, 12),
-			// Toque de diana.
-			pasos(7, 4, 12, 3, 12, 3, 12, 6, 7, 4, 12, 3, 12, 3, 12, 6, 7, 4, 12, 4, 16, 4, 19, 8, 16, 4, 12, 4, 16, 4, 12, 4, 7, 12)
-		),
+		"trompeta", Timbre.de("trompeta").melodias().stream().map(m -> pasos(m.pasos())).toList(),
 		"guitarra", List.of(
 			// Cadencia andaluza.
 			pasos(9, 5, 9, 3, 9, 4, 9, 8, 7, 5, 7, 3, 7, 4, 7, 8, 5, 5, 5, 3, 5, 4, 5, 8, 4, 5, 4, 3, 4, 4, 4, 16)
@@ -205,6 +200,7 @@ public final class Feria {
 
 	public static void registrar() {
 		UseItemCallback.EVENT.register((j, nivel, mano) -> usar(j, nivel, mano));
+		Concierto.registrar();
 		// Apuntando a un bloque o a alguien, también suena: si no, en la ciudad casi nunca se podría tocar.
 		UseEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> e instanceof Player && !nivel.isClientSide() && de(j.getItemInHand(mano)) != null ? usar(j, nivel, mano) : InteractionResult.PASS);
 	}
@@ -336,6 +332,10 @@ public final class Feria {
 			if (!sonaba) {
 				TOCAN.put(j.getUUID(), new Tocando(o.clave, suyas.get(VUELTAS.merge(j.getUUID(), 1, Integer::sum) % suyas.size())));
 			}
+		} else if (Timbre.de(o.clave) != null) {
+			if (Concierto.usar(j, o)) {
+				return InteractionResult.FAIL;
+			}
 		} else {
 			hacer(nivel, j, o);
 		}
@@ -345,11 +345,32 @@ public final class Feria {
 		return InteractionResult.PASS;
 	}
 
-	/** La nota de la escala según la altura a la que mira. */
-	private static int nota(ServerPlayer j) {
-		int n = Math.clamp(Math.round((VISTA - j.getXRot()) / (2 * VISTA) * (ESCALA.length - 1)), 0, ESCALA.length - 1);
+	/** La nota de la escala según la altura a la que mira, y se lo dice. */
+	static int nota(ServerPlayer j) {
+		int n = alturaDe(j);
 		j.sendSystemMessage(Texto.de("&e♪ &f" + NOTAS[n % 7] + (n >= 14 ? " &7muy agudo" : n >= 7 ? " &7agudo" : " &7grave") + Prueba.queda(j)), true);
 		return ESCALA[n];
+	}
+
+	/** La misma nota, sin decirle nada. */
+	static int notaCallada(ServerPlayer j) {
+		return ESCALA[alturaDe(j)];
+	}
+
+	private static int alturaDe(ServerPlayer j) {
+		return Math.clamp(Math.round((VISTA - j.getXRot()) / (2 * VISTA) * (ESCALA.length - 1)), 0, ESCALA.length - 1);
+	}
+
+	/** Si lleva ese en la mano y es suyo, o lo está probando. */
+	static boolean enMano(ServerPlayer j, String clave) {
+		ItemStack i = j.getItemInHand(manoCon(j, clave));
+		Objeto o = de(i);
+		return o != null && o.clave.equals(clave) && !j.isSpectator() && (Prueba.es(i) ? Prueba.vale(j, i) : tiene(j.getUUID(), o));
+	}
+
+	static InteractionHand manoCon(ServerPlayer j, String clave) {
+		Objeto o = de(j.getMainHandItem());
+		return o != null && o.clave.equals(clave) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
 	}
 
 	private static float tono(int semitono) {
@@ -385,7 +406,6 @@ public final class Feria {
 		}
 		ServerLevel nivel = (ServerLevel) j.level();
 		switch (que) {
-			case "trompeta" -> sonar(j, SoundEvents.NOTE_BLOCK_TRUMPET.value(), VOLUMEN, tono(n));
 			case "gaita" -> {
 				sonar(j, SoundEvents.NOTE_BLOCK_FLUTE.value(), VOLUMEN, tono(n));
 				sonar(j, SoundEvents.NOTE_BLOCK_BIT.value(), 0.25F, tono(n));
@@ -423,7 +443,7 @@ public final class Feria {
 	private static void hacer(ServerLevel nivel, ServerPlayer j, Objeto o) {
 		Vec3 ojos = j.getEyePosition(), mira = j.getLookAngle();
 		switch (o.clave) {
-			case "trompeta", "gaita", "guitarra", "castanuelas" -> tocar(j, o.clave, o.clave.equals("castanuelas") ? 12 + nivel.getRandom().nextInt(3) : nota(j));
+			case "gaita", "guitarra", "castanuelas" -> tocar(j, o.clave, o.clave.equals("castanuelas") ? 12 + nivel.getRandom().nextInt(3) : nota(j));
 			case "electrica", "saxofon", "violin", "acordeon", "keytar" -> tocar(j, o.clave, nota(j));
 			case "maracas" -> tocar(j, o.clave, nivel.getRandom().nextInt(2) * 12);
 			case "pandereta", "triangulo" -> tocar(j, o.clave, j.getXRot() > 30 ? 0 : 12);
@@ -531,6 +551,7 @@ public final class Feria {
 	public static void tick(MinecraftServer s) {
 		Pompas.tick();
 		Juguetes.tick(s);
+		Concierto.tick(s);
 		int ahora = s.getTickCount();
 		TOCAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());
@@ -543,7 +564,13 @@ public final class Feria {
 			}
 			Paso p = t.pasos.get(t.van++);
 			t.falta = p.dura - 1;
-			tocar(j, t.que, p.nota);
+			if (Timbre.de(t.que) == null) {
+				tocar(j, t.que, p.nota);
+			} else if (p.nota >= 0) {
+				// Las notas vecinas en parte débil van ligadas, como al tocar de verdad.
+				Paso antes = t.van > 1 ? t.pasos.get(t.van - 2) : null;
+				Concierto.paso(j, t.que, p.nota, p.dura, antes != null && t.van % 2 == 0 && antes.nota >= 0 && Math.abs(antes.nota - p.nota) <= 2);
+			}
 			return t.van >= t.pasos.size();
 		});
 		if (ahora % 10 != 0) {
