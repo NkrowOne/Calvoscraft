@@ -75,6 +75,8 @@ public final class Parcelas {
 		public Set<String> aspectos = new TreeSet<>();
 		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
+		/** Lo gastada que está cada arma exclusiva: la que se vuelve a entregar sale igual. */
+		public Map<String, Integer> desgaste = new TreeMap<>();
 		public int arreglos;
 		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */
 		public Set<String> feria = new TreeSet<>();

@@ -289,7 +289,7 @@ def main():
     # Lo que avanza cada letra en el juego, que redondea a sextos de píxel: con tantos textos seguidos, medir a ojo los descolocaría.
     medidas = {}
     for nombre, tam, y in (
-        ("nombre", 8.6, 12), ("grande", 13, 13), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("menuda0", 5.8, 21), ("menuda1", 5.8, 28.2), ("titulo", 8.6, 45), *((f"texto{i}", 6.4, round(54.4 + 7.3 * i, 1)) for i in range(9)),
+        ("nombre", 8.6, 12), ("nombre_chico", 7, 11.6), ("grande", 13, 13), ("mediana", 10.4, 12.4), ("frase", 6.6, 24.6), ("frase0", 6.6, 21), ("frase1", 6.6, 28.6), ("menuda0", 5.8, 21), ("menuda1", 5.8, 28.2), ("titulo", 8.6, 45), *((f"texto{i}", 6.4, round(54.4 + 7.3 * i, 1)) for i in range(9)),
         *((f"fila{i}", 6.4, round(FILA + 2.3 + SALTO * i, 1)) for i in range(4)), *((f"opcion{i}", 7, 150 + 18 * i) for i in range(3)),
         # La recompensa: qué es cada cosa, cuántas monedas y el regalo.
         ("lema", 5.8, 150), ("cobro", 13, 170.6), ("regalo", 6.2, 168), ("regalo0", 6.2, 164.4), ("regalo1", 6.2, 171.8), ("falta", 5.8, 185),

@@ -1335,7 +1335,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			boolean enteras = this.dibujos && todos.size() <= 9 && todos.stream().anyMatch(b -> b.ayuda != null && b.ayuda.contains("\n"));
 			int lineas = 1;
 			for (Boton b : todos) {
-				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, (ancho - AIRE * (columnas - 1)) / columnas - (b.marcas.containsKey("figura") ? 100 : 72));
+				float cabe = (ancho - AIRE * (columnas - 1)) / columnas - (b.marcas.containsKey("figura") ? 100 : 72);
+				b.lineas = !enteras || b.ayuda == null ? null : b.partir(p, cabe);
+				b.estrecha = b.lineas != null && columnas == 3 && b.marcas.containsKey("figura") && Fotos.tiene(b.marcas);
+				if (b.estrecha) {
+					List<String> cortas = b.partir(p, cabe * .72F);
+					b.lineas = cortas.size() <= 3 ? cortas : b.lineas;
+				}
 				lineas = b.lineas == null ? lineas : Math.max(lineas, b.lineas.size());
 			}
 			boolean figuras = todos.stream().anyMatch(b -> b.marcas.containsKey("figura"));
@@ -1476,6 +1482,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		private final boolean soloCierra;
 		boolean cortado;
 		boolean principal;
+		/** Una tarjeta de las de tres por fila con foto: figura más pequeña y líneas más cortas, para que la foto empiece donde acaba el texto y no debajo. */
+		boolean estrecha;
 		/** La explicación entera, si la ventana le hace sitio. */
 		List<String> lineas;
 		private ItemStack objeto;
@@ -1521,14 +1529,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				tarjeta(p, x, y, w, h, PELIGRO, PELIGRO2, CORAL, s, k);
 			} else {
 				tarjeta(p, x, y, w, h, CARTA, CARTA2, BARRA, s, k);
-				Fotos.lado(p, this.marcas, x + 1, y + 1 + 2 * k, w - 2, h - 5 - 2 * k, x + 80 + this.largo(p, w - 100), x + w - 22, .88F + .12F * s);
+				Fotos.lado(p, this.marcas, x + 1, y + 1 + 2 * k, w - 2, h - 5 - 2 * k, x + this.margen() + this.largo(p, w - 20 - this.margen()), x + w - 22, .88F + .12F * s);
 			}
 			y += 2 * k - 1.5F;
 			int nota = this.principal ? 0xFF6B4713 : lleno ? 0xFFEAF0FF : this.peligro ? 0xFFF0C4C4 : SUAVE, flecha = this.principal ? TINTA : ARGB.srgbLerp(s, BARRA, BLANCO);
 			boolean dibujo = this.conDibujo(), figura = this.marcas.containsKey("figura");
-			float tx = x + (figura ? 80 : dibujo ? 54 : 12), cabe = w - (figura ? 100 : dibujo ? 80 : 24) - (this.quitar ? 20 : 0);
+			float tx = x + (figura ? this.margen() : dibujo ? 54 : 12), cabe = w - (figura ? 20 + this.margen() : dibujo ? 80 : 24) - (this.quitar ? 20 : 0);
 			if (figura) {
-				posada(p, this.marcas.get("figura"), x + 40, y + h / 2, 66, s);
+				posada(p, this.marcas.get("figura"), x + this.margen() / 2F, y + h / 2, this.estrecha ? 58 : 66, s);
 			} else if (this.marcas.containsKey("cara")) {
 				p.cara(piel(this.marcas.get("cara")), true, x + 13, y + h / 2 - 14, 28, 6, this.principal ? 0xFFF8C55A : this.peligro ? PELIGRO : ARGB.srgbLerp(.4F + .6F * s, CARTA, CARTA2));
 				if (this.marcas.containsKey("linea")) {
@@ -1618,7 +1626,6 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 
-		/** La de su explicación: en una tarjeta con figura, mayor. */
 		/** Lo que ocupan a lo ancho su nombre y su explicación. */
 		private float largo(Pintor p, float cabe) {
 			float n = p.mide("gruesa_13", plano(this.getMessage()));
@@ -1632,6 +1639,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			return Math.min(cabe, n);
 		}
 
+		/** Dónde empieza el texto, detrás de la figura. */
+		private int margen() {
+			return this.estrecha ? 68 : 80;
+		}
+
+		/** La de su explicación: en una tarjeta con figura, mayor. */
 		private String letra() {
 			return this.marcas.containsKey("figura") ? "fina_12" : "fina_10";
 		}
