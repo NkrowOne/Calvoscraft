@@ -22,10 +22,15 @@ public final class Terreno {
 
 	/** @return si está listo ese punto, con lo que tiene al lado; no carga nada */
 	public static boolean hay(ServerLevel nivel, double x, double z) {
-		int x1 = SectionPos.posToSectionCoord(x + CERCA);
-		int z1 = SectionPos.posToSectionCoord(z + CERCA);
-		for (int cx = SectionPos.posToSectionCoord(x - CERCA); cx <= x1; cx++) {
-			for (int cz = SectionPos.posToSectionCoord(z - CERCA); cz <= z1; cz++) {
+		return hay(nivel, x, z, CERCA);
+	}
+
+	/** @param lados bloques que tienen que estar listos hacia cada lado */
+	public static boolean hay(ServerLevel nivel, double x, double z, double lados) {
+		int x1 = SectionPos.posToSectionCoord(x + lados);
+		int z1 = SectionPos.posToSectionCoord(z + lados);
+		for (int cx = SectionPos.posToSectionCoord(x - lados); cx <= x1; cx++) {
+			for (int cz = SectionPos.posToSectionCoord(z - lados); cz <= z1; cz++) {
 				if (nivel.getChunkSource().getChunkNow(cx, cz) == null) {
 					return false;
 				}

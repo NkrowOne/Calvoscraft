@@ -74,6 +74,8 @@
     "SombrasDeIrisMixin"
   ],
   "server": [
+    "AguaRecienCreadaMixin",
+    "ComparadorMixin",
     "DedicatedServerMixin",
     "AbstractContainerMenuMixin",
     "ArbolEnteroMixin",

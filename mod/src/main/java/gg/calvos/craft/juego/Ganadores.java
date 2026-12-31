@@ -6,8 +6,8 @@ import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -116,11 +116,7 @@ public final class Ganadores {
 		datos.mejores.removeIf(q -> !vistos.add(q.quien));
 		recortar(datos.mejores);
 		version++;
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se han podido guardar los premios del Casino", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
 		return g;
 	}
 
