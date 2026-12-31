@@ -1101,6 +1101,22 @@
 				"sounds/suerte/rueda_tic_3_4",
 				"sounds/suerte/rueda_tic_3_5"
 			]
+		},
+		"calvoscraft:tienda.compra": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/tienda/compra"
+			]
+		},
+		"calvoscraft:tienda.falta": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/tienda/falta"
+			]
 		}
 	}
 }
