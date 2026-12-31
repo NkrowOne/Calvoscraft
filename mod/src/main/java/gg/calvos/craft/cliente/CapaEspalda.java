@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Espalda;
-import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
+import gg.calvos.craft.red.EspaldaPayload;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegist
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -25,6 +26,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,12 +63,37 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	static void recibir(List<Puesta> nuevas) {
 		Map<UUID, Dibujo> m = new HashMap<>();
 		for (Puesta p : nuevas) {
-			ItemStack i = new ItemStack(Items.PAPER);
-			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, p.modelo()));
-			i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(0xFF000000 | p.color())));
-			m.put(p.quien(), new Dibujo(i, p.baja(), Espalda.COLGADOS.containsKey(p.modelo()) ? p.modelo() : null));
+			m.put(p.quien(), dibujo(p));
 		}
 		puestas = m;
+	}
+
+	private static Dibujo dibujo(Puesta p) {
+		ItemStack i = new ItemStack(Items.PAPER);
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, p.modelo()));
+		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(0xFF000000 | p.color())));
+		return new Dibujo(i, p.baja(), Espalda.COLGADOS.containsKey(p.modelo()) ? p.modelo() : null);
+	}
+
+	/**
+	 * El jugador de pie y con esto a la espalda, sea lo que sea lo que lleve o esté haciendo ahora: sin armadura ni nada en las manos, para que se vea su skin (ver Probador).
+	 * No sale de su entidad porque los mods de posturas lo dibujarían, por ejemplo, remando.
+	 */
+	static AvatarRenderState probar(LocalPlayer yo, Puesta p) {
+		AvatarRenderState s = new AvatarRenderState();
+		s.entityType = yo.getType();
+		s.id = yo.getId();
+		s.skin = yo.getSkin();
+		s.boundingBoxWidth = yo.getBbWidth();
+		s.boundingBoxHeight = yo.getBbHeight();
+		s.showHat = yo.isModelPartShown(PlayerModelPart.HAT);
+		s.showJacket = yo.isModelPartShown(PlayerModelPart.JACKET);
+		s.showLeftSleeve = yo.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
+		s.showRightSleeve = yo.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
+		s.showLeftPants = yo.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
+		s.showRightPants = yo.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
+		poner(yo, s, dibujo(p));
+		return s;
 	}
 
 	/** Antes de dibujar a un jugador (ver AvatarRendererMixin). Con algo a la espalda, la capa no se ve: lo atravesaría. */
@@ -74,8 +101,12 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		Dibujo d = s.isInvisible ? null : puestas.get(quien.getUUID());
 		if (d == null) {
 			s.setData(CLAVE, null);
-			return;
+		} else {
+			poner(quien, s, d);
 		}
+	}
+
+	private static void poner(LivingEntity quien, AvatarRenderState s, Dibujo d) {
 		ItemStackRenderState estado = new ItemStackRenderState();
 		Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
 		s.setData(CLAVE, new Preparado(estado, d.baja, d.colgado));

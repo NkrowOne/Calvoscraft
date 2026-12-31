@@ -6,6 +6,7 @@ import gg.calvos.craft.cliente.Etiqueta;
 import gg.calvos.craft.cliente.MenusPropios;
 import gg.calvos.craft.cliente.LucesMaquina;
 import gg.calvos.craft.cliente.NocheTumba;
+import gg.calvos.craft.cliente.Probador;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -57,6 +58,13 @@ abstract class AbstractContainerScreenMixin {
 	@Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$etiqueta(GuiGraphicsExtractor g, int x, int y, CallbackInfo ci) {
 		if (Etiqueta.pintar((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot, g, this.leftPos, this.imageWidth, y)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$probador(GuiGraphicsExtractor g, Slot hueco, int x, int y, CallbackInfo ci) {
+		if (Probador.pintar(hueco.getItem(), g, this.leftPos, this.topPos)) {
 			ci.cancel();
 		}
 	}
