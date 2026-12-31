@@ -30,7 +30,7 @@ final class MenuJuegos {
 	private static final int A_LA_VISTA = 12;
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
 	private static final Map<String, String> DIBUJOS = Map.of(
-		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye"
+		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye", "guardia", "iron_sword"
 	);
 
 	private MenuJuegos() {
@@ -57,7 +57,7 @@ final class MenuJuegos {
 			List<String> quienes = Juegos.participantes();
 			cuerpo.add(Ventanas.cifras(
 				new Ventanas.Cifra(p.tipo.nombre, espera ? "Empieza en " + Juegos.faltan() + " s" : Juegos.acabada() ? "Ha terminado" : "En juego").con("juego_" + p.tipo.clave()),
-				new Ventanas.Cifra("Participantes", String.valueOf(quienes.size()))
+				new Ventanas.Cifra("Participantes", quienes.size() + (espera && Juegos.deGuardia() ? " de " + Juegos.CUPO : ""))
 			));
 			cuerpo.add(texto((apuntado ? "&aParticipas. &fViajarás a la partida al empezar.\n" : juega ? "&aEstás en la partida.\n" : "") + "&7" + p.tipo.reglas));
 			if (!quienes.isEmpty()) {
@@ -67,13 +67,18 @@ final class MenuJuegos {
 				botones.add(boton("&cSalir de la partida", "&7Recuperas tu inventario y vuelves a donde estabas", ANCHO, orden("/juegos salir")));
 			} else if (espera && !apuntado && Juegos.porElRecord()) {
 				cuerpo.add(texto("&fJuega por el récord. Podrás ver la partida en &e" + Juegos.faltan() + " s&f."));
+			} else if (espera && Juegos.completa(j)) {
+				cuerpo.add(texto("&fLa guardia está completa. Podrás verla en &e" + Juegos.faltan() + " s&f."));
 			} else if (apuntado) {
+				if (Juegos.puedeAdelantar(j)) {
+					botones.add(Ventanas.principal(boton("&a&lEmpezar ya", "&7Sin esperar a nadie más", ANCHO, orden("/juegos guardia"))));
+				}
 				botones.add(boton("&cSalir de la lista", "&7Puedes volver a unirte antes de que empiece", ANCHO, orden("/juegos salir")));
 			} else if (espera) {
 				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 			} else if (!Juegos.acabada()) {
-				botones.add(Ventanas.principal(boton("&a&lVer la partida", Juegos.porElRecord() ? "&7Volando sobre el escenario" : "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
+				botones.add(Ventanas.principal(boton("&a&lVer la partida", Juegos.porElRecord() || Juegos.deGuardia() ? "&7Volando sobre el escenario" : "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
 			}
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {
@@ -122,7 +127,7 @@ final class MenuJuegos {
 
 	/** Con cuánta gente en el servidor se propone. Para jugarlo pueden bastar menos: es lo que dicen sus reglas. */
 	private static String desde(Tipo k) {
-		return "Desde " + Votacion.desde(k) + " conectados";
+		return k == Tipo.GUARDIA ? "De 1 a " + Juegos.CUPO + " jugadores" : "Desde " + Votacion.desde(k) + " conectados";
 	}
 
 	private static ActionButton tarjeta(Tipo k, String nombre, String ayuda, String comando) {
@@ -136,8 +141,9 @@ final class MenuJuegos {
 			if (!k.convocable()) {
 				continue;
 			}
-			boolean solo = k.conMarca() && Juegos.ocupado() == null;
-			botones.add(tarjeta(k, (solo ? "&a" : "&f") + k.nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : "&7" + desde(k)), "/juegos reglas " + k.clave()));
+			boolean solo = k.conMarca() && Juegos.ocupado() == null, guardia = k == Tipo.GUARDIA && Juegos.sinRato() == null;
+			String nombre = k == Tipo.GUARDIA && sinDetalle(j) ? "La guardia" : k.nombre; // Entero no cabe en un botón de Minecraft.
+			botones.add(tarjeta(k, (solo || guardia ? "&a" : "&f") + nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : (guardia ? "&a" : "&7") + desde(k)), "/juegos reglas " + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
@@ -153,6 +159,10 @@ final class MenuJuegos {
 
 	/** Cómo se juega a uno y, si admite jugar por el récord, las marcas y el botón. */
 	static void reglas(ServerPlayer j, Tipo k) {
+		if (k == Tipo.GUARDIA) {
+			guardia(j);
+			return;
+		}
 		Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
 		List<Ventanas.Cifra> cifras = new ArrayList<>(List.of(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave())));
 		if (m != null) {
@@ -168,6 +178,49 @@ final class MenuJuegos {
 			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas + "\n&7Tu inventario queda guardado mientras juegas." + (k.conMarca() && ocupado != null ? "\n&e" + ocupado + ": podrás jugar por el récord después." : ""))),
 			List.of(), botones, boton("Volver", null, MEDIO, orden("/juegos")), 1
 		);
+	}
+
+	/** La ficha de la guardia: qué es, lo que se gana, las marcas y el botón para empezarla. */
+	private static void guardia(ServerPlayer j) {
+		Tipo k = Tipo.GUARDIA;
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(Ventanas.cifras(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave()))));
+		int sin = Marcador.cabe(j.getUUID(), Guardia.premio(false)), con = Marcador.cabe(j.getUUID(), Guardia.premio(true));
+		String ocupado = Juegos.sinRato();
+		cuerpo.add(texto("&f" + k.reglas + "\nCada vez cambia una regla: niebla, solo arqueros, sin escudo o una horda."
+			+ (con == 0 ? "" : "\nGana hasta &e¤" + sin + " &fsi juegas a solas y hasta &e¤" + con + " &fcada uno en grupo.")
+			+ "\n&7Al empezar, avisamos a tus amigos conectados. Tu inventario queda guardado mientras juegas."
+			+ (ocupado == null ? "" : "\n&e" + ocupado + ": podrás empezar la guardia después.")));
+		List<List<MutableComponent>> marcas = new ArrayList<>();
+		for (String clave : List.of(Guardia.A_SOLAS, Guardia.JUNTOS)) {
+			String como = clave.equals(Guardia.A_SOLAS) ? " a solas" : " en grupo";
+			Marcador.Marca m = Marcador.marca(clave);
+			int mia = Marcador.propia(clave, j.getUUID());
+			marcas.addAll(record("Récord" + como, m));
+			if (mia > 0 && m != null && !(mia == m.valor && (m.quien.equals(j.getUUID()) || m.con.contains(j.getUUID())))) {
+				marcas.add(fila("Tu marca" + como, j.getGameProfile().name(), mia));
+			}
+		}
+		if (!marcas.isEmpty()) {
+			cuerpo.add(tabla("Marcas:190,Jugador:200,Oleadas", marcas));
+		}
+		Ventanas.abrir(
+			j, TITULO, true, DialogAction.CLOSE, cuerpo, List.of(),
+			ocupado == null ? List.of(Ventanas.principal(boton("&a&lEmpezar la guardia", "&7Pueden unirse hasta tres jugadores más", ANCHO, orden("/juegos guardia")))) : List.of(), boton("Volver", null, MEDIO, orden("/juegos")), 1
+		);
+	}
+
+	private static List<MutableComponent> fila(String que, String quien, int oleadas) {
+		return List.of(Texto.de("&f" + que), jugador(quien), Texto.de("&e" + Tipo.GUARDIA.medida(oleadas)));
+	}
+
+	/** Un récord de la guardia: si es de un grupo, una fila para cada uno. Ninguna, si aún no lo hay. */
+	private static List<List<MutableComponent>> record(String que, Marcador.Marca m) {
+		List<List<MutableComponent>> l = new ArrayList<>();
+		if (m != null) {
+			l.add(fila(que, Parcelas.nombre(m.quien), m.valor));
+			m.con.forEach(id -> l.add(fila("&7Junto a", Parcelas.nombre(id), m.valor)));
+		}
+		return l;
 	}
 
 	static void eventos(ServerPlayer j) {
@@ -203,6 +256,8 @@ final class MenuJuegos {
 				marcas.add(List.of(Texto.de("&f" + k.nombre), jugador(Parcelas.nombre(m.quien)), Texto.de("&e" + k.medida(m.valor))));
 			}
 		}
+		marcas.addAll(record("La guardia, a solas", Marcador.marca(Guardia.A_SOLAS)));
+		marcas.addAll(record("La guardia, en grupo", Marcador.marca(Guardia.JUNTOS)));
 		if (!marcas.isEmpty()) {
 			cuerpo.add(tabla("Récords:190,Jugador:200,Marca", marcas));
 		}

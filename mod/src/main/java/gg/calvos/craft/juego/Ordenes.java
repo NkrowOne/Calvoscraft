@@ -111,6 +111,7 @@ public final class Ordenes {
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
+		costumbre("juegos reglas guardia", "guardia", "guardias", "fortaleza", "oleadas");
 		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
 		costumbre("caza", "cazar", "nochedecaza", "criaturas", "monstruos", "hunt");

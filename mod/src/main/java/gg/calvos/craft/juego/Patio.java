@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Lo que comparten las peleas del patio de la fortaleza: las cuatro puertas, la tropa que entra por ellas, el equipo prestado y las reglas del daño.
- * Los jefes y el orden de cada pelea están en {@link Fortaleza} (el Rey Creeper) y en {@link Esbirros} (los tres jefes de su guardia).
+ * Los jefes y el orden de cada pelea están en {@link Fortaleza} (el Rey Creeper), en {@link Esbirros} (los tres jefes de su guardia) y en {@link Guardia} (sin jefes, cuando se quiera).
  */
 abstract class Patio extends Partida {
 	/** Lo que se deja a cada uno para salir al patio. */
