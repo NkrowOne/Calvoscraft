@@ -101,6 +101,8 @@ public final class ExtensionGeyser implements Extension {
 			this.entera(e, "tragaperras", carrete, 11);
 		}
 		this.entera(e, "tragaperras", "tirada", 255);
+		this.entera(e, "tragaperras", "tema", 6);
+		this.entera(e, "tragaperras", "gesto", 127);
 		this.giro(e, "tragaperras");
 		this.entera(e, "rueda", "tirada", 255);
 		this.decimal(e, "rueda", "para", 360);
