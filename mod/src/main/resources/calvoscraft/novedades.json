@@ -44,10 +44,16 @@
     },
     {
      "icono": "calvoscraft:premio_tragaperras",
-     "titulo": "Sala de la Suerte",
+     "titulo": "Casino",
      "cambios": [
-      "Cada tragaperras tiene sus propios sonidos, y su menú enseña los símbolos y los premios.",
-      "Las tragaperras dan premio más a menudo.",
+      "La Sala de la Suerte es ahora el Casino, en el Barrio de las Artes. Escribe &e/casino&f y sigue la flecha.",
+      "Hay mesas de Veintiuna y ruletas con crupier, y una carrera de cerdos en el jardín.",
+      "La Megaloot cuesta &e¤150&f y puede darte &e¤5000&f, unos élitros o un bloque de netherita.",
+      "La Veta y La Caída son dos máquinas nuevas: en una eliges cuándo parar de picar y en la otra, desde dónde sueltas la bola.",
+      "Las pantallas de la entrada muestran los mejores premios y quién los ha ganado.",
+      "En las terrazas de la planta alta hay más mesas y un palco para ver la carrera.",
+      "Cada tragaperras tiene sus propios sonidos, da premio más a menudo y enseña sus premios en el menú.",
+      "Tres coronas dan siempre el premio mayor. El bote empieza en &e¤2500&f.",
       "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
      ]
     },

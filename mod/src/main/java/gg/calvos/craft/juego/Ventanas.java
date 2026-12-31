@@ -11,6 +11,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -212,6 +213,15 @@ public final class Ventanas {
 			t.append(Marca.poner(Component.empty().append(Texto.de("&f" + c.que + ": ")).append(Texto.de("&e" + c.cuanto)), "cifra" + c.marca));
 		}
 		return new PlainMessage(Marca.poner(t, "cifras"), 320);
+	}
+
+	/** Con el modpack, el bote en un cartel; las demás cifras se leen solo donde no lo hay. @param tema de qué máquina */
+	static DialogBody cartel(String tema, String que, int bote, Cifra... demas) {
+		MutableComponent t = Component.empty().append(Marca.poner(Component.empty().append(Texto.de("&6&l" + que.toUpperCase(Locale.ROOT) + ": ")).append(Texto.de("&e&l¤" + Texto.numero(bote))), "cifra"));
+		if (demas.length > 0) {
+			t.append("\n\n").append(((PlainMessage) cifras(demas)).contents());
+		}
+		return new PlainMessage(Marca.poner(t, "cifras;cartel=" + tema + ";cuanto=" + bote), 320);
 	}
 
 	static Action orden(String comando) {

@@ -555,5 +555,9 @@ for x, giro in ((-4.6, 90), (4.6, -90)):
     adorno("cordon", x, P + 1, 382.5, giro, 1.45, 1)
 for sg, cual in ((-1, "maquinas"), (1, "mesas")):  # en el canto de cada balcón, mirando al centro
     adorno(cual, sg * 7.86, P + 10.95, 400, 90 if sg > 0 else -90, 1.5, 1, False)
+q_ = casino["premios"]  # la vitrina con los premios mayores de la Megaloot
+adorno("expositor", q_["x"], q_["y"], q_["z"], q_["giro"], 1.6, 1.2)
+q_["escala"] = 1.6
+q_["objetos"] = ["elytra", "netherite_block", "totem_of_undying", "enchanted_golden_apple"]
 for sg in (-1, 1):
     adorno("terrazas", sg * 4.94, P + 4.5, 388, 90 if sg > 0 else -90, 0.72, 0.8, False)
