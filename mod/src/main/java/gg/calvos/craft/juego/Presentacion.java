@@ -74,7 +74,7 @@ public final class Presentacion {
 	private static void primera(ServerPlayer j, Economia.Recibo r) {
 		ventana(j, 1, List.of(
 			Ventanas.texto("&f¡Hola, &b" + j.getGameProfile().name() + "&f! Soy Ivy, la anfitriona de la plaza.\n&fTe explico los primeros pasos y te entrego tu parcela."),
-			Novedades.apartado("chest", r != null ? "Tu primer regalo" : "Un regalo cada día", List.of(
+			Novedades.apartado("chest;fondo=ivy", r != null ? "Tu primer regalo" : "Un regalo cada día", List.of(
 				r != null ? MenuIvy.lista(r) + "&f." : "Ya tienes el de hoy.",
 				"Si me visitas todos los días, la recompensa es mejor."
 			))
@@ -84,11 +84,11 @@ public final class Presentacion {
 	private static void segunda(ServerPlayer j) {
 		ventana(j, 2, List.of(
 			Ventanas.texto("&fLa muralla separa dos zonas muy distintas."),
-			Novedades.apartado("bell", "Dentro, la ciudad", List.of(
+			Novedades.apartado("bell;fondo=poste", "Dentro, la ciudad", List.of(
 				"Aquí ningún jugador puede atacarte.",
 				"Cumple las misiones de los vecinos y ganarás monedas."
 			)),
-			Novedades.apartado("iron_sword", "Fuera, el mundo salvaje", List.of(
+			Novedades.apartado("iron_sword;fondo=salvaje", "Fuera, el mundo salvaje", List.of(
 				"Escribe &e/salvaje &fpara explorar y conseguir materiales.",
 				"Hay monstruos, y otros jugadores pueden atacarte."
 			))
@@ -100,7 +100,7 @@ public final class Presentacion {
 		Plano.Tamano t = Parcelas.siguiente(j.getUUID());
 		ventana(j, 3, List.of(
 			Ventanas.texto("&fYa solo te falta tu parcela. La primera es &agratuita&f."),
-			Novedades.apartado("grass_block", "Tu parcela" + (t == null ? "" : " de " + Ventanas.medida(t)), List.of(
+			Novedades.apartado("grass_block;fondo=parcela", "Tu parcela" + (t == null ? "" : " de " + Ventanas.medida(t)), List.of(
 				"Abre su baúl morado y construye en modo creativo.",
 				"Escribe &e/parcela &fpara volver a ella cuando quieras."
 			)),

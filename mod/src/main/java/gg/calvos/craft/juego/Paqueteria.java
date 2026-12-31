@@ -397,7 +397,7 @@ public final class Paqueteria {
 		}
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
-			List.of(Ventanas.cifras(new Ventanas.Cifra("Tu buzón", hay + " de " + BUZON), new Ventanas.Cifra("Envíos sin recoger", String.valueOf(fuera)))), List.of(), botones,
+			List.of(Ventanas.cifras(new Ventanas.Cifra("Tu buzón", hay + " de " + BUZON).con("paquetes"), new Ventanas.Cifra("Envíos sin recoger", String.valueOf(fuera)))), List.of(), botones,
 			Ventanas.boton("Cerrar", null, 100, null), 1
 		);
 	}
