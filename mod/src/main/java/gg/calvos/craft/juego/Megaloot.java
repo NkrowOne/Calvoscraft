@@ -121,10 +121,6 @@ public final class Megaloot {
 			Maquinas.ensenar(j, otra.quien.equals(j.getUUID()) ? "&eEspera a que termine tu tirada" : "&eEsta máquina está en uso. Prueba en otra");
 			return;
 		}
-		if (Mercado.lleno(j)) {
-			Maquinas.ensenar(j, "&eHaz un hueco en el inventario para poder recibir el premio");
-			return;
-		}
 		int n = sortear(Parcelas.cuenta(j.getUUID()).megalootSin);
 		Nivel nivel = NIVELES.get(n);
 		Premio premio = Azar.SORTEO.nextBoolean() ? null : nivel.objetos.get(Azar.SORTEO.nextInt(nivel.objetos.size()));
@@ -203,11 +199,7 @@ public final class Megaloot {
 	}
 
 	private static void dar(Tirada t) {
-		boolean cabe = t.caja.pagar();
-		ServerPlayer j = Maquinas.jugador(t.quien);
-		if (!cabe && j != null) {
-			j.sendSystemMessage(Texto.aviso("&eTu inventario está lleno. &fHaz un hueco y haz clic en la Megaloot para recibir tu premio."));
-		}
+		t.caja.pagar();
 	}
 
 	private static String mayuscula(String s) {

@@ -68,17 +68,19 @@ public final class Caja {
 			this.alIrse = que;
 		}
 
-		/** Entrega las monedas que se le deben y termina la jugada. @return si ha recibido también el objeto; false es que no le cabe y queda apuntado */
-		public boolean pagar() {
+		/** Entrega las monedas que se le deben y termina la jugada. El objeto, si no está conectado, lo recibe al volver (ver Suerte.devolver). */
+		public void pagar() {
 			if (ABIERTAS.get(this.quien) != this) {
-				return true;
+				return;
 			}
 			ABIERTAS.remove(this.quien);
 			if (this.debe > 0) {
 				Suerte.entregar(this.quien, "Premios del Casino: " + this.juego, this.debe);
 			}
 			ServerPlayer j = gg.calvos.craft.CalvosCraft.servidor().getPlayerList().getPlayer(this.quien);
-			return !this.objeto || j != null && Suerte.darObjeto(j);
+			if (this.objeto && j != null) {
+				Suerte.darObjeto(j);
+			}
 		}
 	}
 
