@@ -24,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -35,6 +36,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 
 /**
  * Busca construcciones cercanas sin generar ni cargar terreno: repite, fuera del hilo del juego, las cuentas con las que el mundo decide dónde va cada una.
@@ -170,7 +172,8 @@ final class Rastreo {
 		}
 		BoundingBox caja = e.getPieces().getFirst().getBoundingBox();
 		BlockPos p = caja.getCenter();
-		boolean enterrada = this.nivel.dimension() == Level.OVERWORLD
+		// Las de superficie de Minecraft (la casa de bruja, el iglú) se posan en el suelo al construirse: aquí su altura aún no es la buena.
+		boolean enterrada = this.nivel.dimension() == Level.OVERWORLD && (e.getStructure() instanceof JigsawStructure || e.getStructure().step() != GenerationStep.Decoration.SURFACE_STRUCTURES)
 			&& caja.maxY() < this.generador.getBaseHeight(p.getX(), p.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, this.nivel, this.estado.randomState()) - ENTERRADA;
 		return new Hallazgo(clave, c.trozo, p, enterrada, true);
 	}
