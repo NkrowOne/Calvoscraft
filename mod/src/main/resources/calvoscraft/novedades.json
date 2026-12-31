@@ -62,7 +62,9 @@
     {"icono": "filled_map", "titulo": "Mapa", "cambios": [
      {"texto": "El mapa de la tecla &eM &fes más sencillo: a la izquierda tienes tus viajes, tus amigos y tus sitios guardados.", "solo": "java"},
      {"texto": "Pulsa «Viajar» para ir a la ciudad, a tu parcela o a tus casas. Tu tumba también aparece en la lista.", "solo": "java"},
-     {"texto": "Escribe unas coordenadas en el buscador del mapa y pulsa «Guíame»: una flecha te lleva hasta allí.", "solo": "java"},
+     {"texto": "Escribe unas coordenadas en el buscador del mapa y pulsa «Guíame»: el minimapa te indica hacia dónde ir y cuánto falta.", "solo": "java"},
+     {"texto": "Administra tus casas desde el mapa: guárdalas, renómbralas, muévelas de sitio o elimínalas.", "solo": "java"},
+     {"texto": "Cambia el nombre de una casa con &e/casa renombrar&f.", "solo": "bedrock"},
      {"texto": "Haz clic derecho en el mapa para guardar un sitio o compartirlo en el chat. Conservas los que ya tenías.", "solo": "java"},
      {"texto": "Tus amigos aparecen en el minimapa y en el mapa grande con su cara. Tenéis que haberos añadido los dos con &e/amigos&f.", "solo": "java"},
      {"texto": "En el mapa grande, haz clic en un amigo para ir con él.", "solo": "java"},

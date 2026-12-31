@@ -41,6 +41,7 @@ public final class Escritura {
 	static {
 		parte("casa", "guardar", "crear", "poner", "nueva", "nuevo", "anadir", "agregar", "hacer", "fijar", "establecer", "marcar", "set", "add", "create");
 		parte("casa", "borrar", "eliminar", "quitar", "delete", "remove", "del");
+		parte("casa", "renombrar", "rename", "nombre", "nombrar", "llamar");
 		parte("casa", "lista", "listar", "list", "ver", "todas", "mias");
 		parte("casa", "", "ir", "volver", "visitar", "tp");
 		parte("amigos", "añadir", "crear", "poner", "nuevo", "nueva", "agregar", "invitar", "meter", "guardar", "add");
@@ -118,10 +119,22 @@ public final class Escritura {
 		}
 		String resto = p.length > 2 ? " " + p[2] : "", llana = Ordenes.llana(p[1]);
 		if (partes.getChild(p[1]) instanceof LiteralCommandNode<CommandSourceStack> l && l.canUse(quien) && Ordenes.sirve(quien, p[0], p[1])) {
-			return p[0].equals("casa") && !resto.isEmpty() ? p[0] + " " + p[1] + " " + lugar(p[2]) : texto;
+			if (p[0].equals("casa") && p[1].equals("renombrar") && p.length > 2) {
+				String[] n = p[2].split("\\s+", 2); // El nombre que tiene va en una palabra; el nuevo puede llevar espacios.
+				String suya = suya(comandos, quien, lugar(n[0]));
+				return "casa renombrar " + (suya == null ? lugar(n[0]) : suya) + (n.length > 1 ? " " + lugar(n[1]) : "");
+			}
+			if (p[0].equals("casa") && !resto.isEmpty()) {
+				String suya = p[1].equals("borrar") ? suya(comandos, quien, lugar(p[2])) : null;
+				return "casa " + p[1] + " " + (suya == null ? lugar(p[2]) : suya);
+			}
+			return texto;
 		}
-		if (p[0].equals("casa") && existe(comandos, quien, p[1])) {
-			return texto; // Se puede llamar «nueva» a una casa.
+		if (p[0].equals("casa")) {
+			String suya = suya(comandos, quien, lugar(p[1] + resto));
+			if (suya != null) {
+				return "casa " + suya; // Se puede llamar «nueva» a una casa.
+			}
 		}
 		for (CommandNode<CommandSourceStack> h : partes.getChildren()) {
 			if (h instanceof LiteralCommandNode && h.canUse(quien) && Ordenes.sirve(quien, p[0], h.getName()) && Ordenes.llana(h.getName()).equals(llana)) {
@@ -152,9 +165,15 @@ public final class Escritura {
 		return limpio.isEmpty() ? nombre : limpio + fin;
 	}
 
-	private static boolean existe(CommandDispatcher<CommandSourceStack> comandos, CommandSourceStack quien, String casa) {
+	/** El nombre de una de sus casas, aunque no se hayan escrito igual las mayúsculas; o null. */
+	private static String suya(CommandDispatcher<CommandSourceStack> comandos, CommandSourceStack quien, String casa) {
+		String fin = casa.endsWith(" force") ? " force" : "", nombre = casa.substring(0, casa.length() - fin.length());
 		var tiene = comandos.getCompletionSuggestions(comandos.parse("home ", quien)).getNow(null);
-		return tiene != null && tiene.getList().stream().anyMatch(s -> s.getText().equals(casa));
+		if (tiene == null) {
+			return null;
+		}
+		List<String> l = tiene.getList().stream().map(s -> s.getText()).toList();
+		return l.contains(nombre) ? casa : l.stream().filter(nombre::equalsIgnoreCase).findFirst().map(s -> s + fin).orElse(null);
 	}
 
 	/** La parte del comando que más se parece a lo escrito, si hay una o dos letras de diferencia; o null. */
@@ -205,6 +224,7 @@ public final class Escritura {
 		return switch (raiz + (parte.isEmpty() ? "" : " " + parte)) {
 			case "casa", "casa guardar" -> "/casa guardar choza";
 			case "casa borrar" -> "/casa borrar choza";
+			case "casa renombrar" -> "/casa renombrar choza taller";
 			case "casa lista" -> "/casa lista";
 			case "amigos", "amigos añadir" -> "/amigos añadir " + nombre;
 			case "amigos quitar" -> "/amigos quitar " + nombre;
