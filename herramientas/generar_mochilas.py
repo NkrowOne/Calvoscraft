@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Esculpe las mochilas: tres tamaños, con la tela del color que elija cada jugador.
+"""Esculpe las mochilas: tres estilos y tres tamaños. La tela sale en gris y el juego le pone el color que haya elegido cada jugador.
 
   python3 generar_mochilas.py
+
+Después hay que ejecutar generar_menu_mochila.py, que las retrata, y generar_bedrock.py: allí cada color es un objeto distinto.
 
 Lo que se ve al llevarla mira al norte; los tirantes quedan al sur, contra la espalda. El suelo es la base de la mochila.
 """
@@ -12,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from modelador import RES, Modelo, azar, liso, mezcla, por
-from retrato_ivy import Foto
+from retrato_ivy import Foto, giro
 
 CUERO, CUERO2, CUERO3 = (142, 88, 48), (96, 57, 31), (190, 128, 76)
 LATON, LATON2, LATON3 = (240, 196, 92), (168, 118, 40), (255, 236, 168)
@@ -21,11 +23,13 @@ MANTA, MANTA2 = (226, 212, 180), (178, 62, 54)
 ROBLE, ROBLE2 = (134, 94, 56), (90, 60, 34)
 MIMBRE, MIMBRE2 = (206, 162, 98), (146, 104, 56)
 NEGRO = (38, 42, 52)
-#: Los de los tintes del juego, algo apagados para que parezcan tela.
+#: Los de los tintes del juego, algo apagados para que parezcan tela. Van a mochilas.json, y de ahí a Mochila.java.
 COLORES = {
-    "oliva": (104, 118, 66), "azul": (52, 92, 158), "rojo": (170, 52, 48), "negro": (52, 54, 64), "blanco": (222, 220, 212), "naranja": (218, 122, 46),
-    "verde": (62, 126, 74), "morado": (120, 72, 160), "rosa": (222, 132, 164), "turquesa": (46, 140, 146),
+    "oliva": (104, 118, 66), "verde": (62, 126, 74), "turquesa": (46, 140, 146), "azul": (52, 92, 158), "morado": (120, 72, 160), "rosa": (222, 132, 164),
+    "rojo": (170, 52, 48), "naranja": (218, 122, 46), "amarillo": (226, 184, 70), "blanco": (222, 220, 212), "gris": (134, 140, 150), "negro": (52, 54, 64),
 }
+#: La tela sin teñir. No llega al blanco para que el pespunte pueda ser más claro.
+CRUDO = (206, 206, 206)
 
 
 def tela(c, costura=True, tapa=False):
@@ -40,6 +44,8 @@ def tela(c, costura=True, tapa=False):
         elif costura and p.cara == "north" and min(p.w, p.h) > 9 and (p.i in (2, p.w - 3) or p.j == p.h - 3) and 2 <= p.i <= p.w - 3 and p.j <= p.h - 3:
             k *= 1.32 if (p.i + p.j) % 3 else 0.9
         return por(c, k)
+    if c[0] == c[1] == c[2]:  # los grises de las piezas fijas no lo son del todo
+        f.tinte = 0
     return f
 
 
@@ -259,41 +265,81 @@ def mercader(talla, color):
 ESTILOS = {"explorador": explorador, "montana": montana, "mercader": mercader}
 
 
+def cabe(modelo, vuelta, lado):
+    """La escala y el sitio con los que, girado así, ocupa ese lado y queda centrado."""
+    m = giro("x", math.radians(vuelta[0])) @ giro("y", math.radians(vuelta[1]))
+    p = np.array([(x, y, z) for e in modelo["elements"] for x in (e["from"][0], e["to"][0]) for y in (e["from"][1], e["to"][1]) for z in (e["from"][2], e["to"][2])]) - 8
+    p = p @ m.T
+    menor, mayor = p.min(0), p.max(0)
+    e = lado / max(mayor[:2] - menor[:2])
+    return round(e, 3), [round(float(v), 2) for v in -(menor[:2] + mayor[:2]) / 2 * e] + [0]
+
+
 def posturas(nombre, talla):
-    """Cómo se ve en el inventario, en la mano y en el suelo."""
+    """Cómo se ve en el inventario, en la mano y en el suelo. La vista es la misma, en grande, para elegirla."""
     ruta = RES / f"models/item/mochila/{nombre}.json"
     modelo = json.loads(ruta.read_text())
-    e = (1.12, 0.86, 0.74)[talla]
-    baja = (0, -1.2, -1)[talla]
+    vuelta = [16, 206, 0]
+    e, sitio = cabe(modelo, vuelta, 16)
     modelo["gui_light"] = "front"
     modelo["display"] = {
-        "gui": {"rotation": [18, 212, 0], "translation": [0, baja, 0], "scale": [e] * 3},
+        "gui": {"rotation": vuelta, "translation": sitio, "scale": [e] * 3},
         "ground": {"translation": [0, 2, 0], "scale": [0.5] * 3},
         "fixed": {"translation": [0, 0, 0], "scale": [1] * 3},
         "firstperson_righthand": {"rotation": [0, 25, 0], "translation": [0, 2, 0], "scale": [0.55] * 3},
         "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 1, 1], "scale": [0.55] * 3},
     }
     ruta.write_text(json.dumps(modelo, separators=(",", ":")) + "\n")
+    e, sitio = cabe(modelo, vuelta, (40, 46, 50)[talla])
+    sitio[1] = round(sitio[1] - 8, 2)  # la casilla en la que va queda por encima del centro de su hueco
+    vista = {"parent": f"calvoscraft:item/mochila/{nombre}", "gui_light": "front", "display": {"gui": {"rotation": vuelta, "translation": sitio, "scale": [e] * 3}}}
+    (RES / f"models/item/mochila/{nombre}_vista.json").write_text(json.dumps(vista, separators=(",", ":")) + "\n")
+    for cual, grande in ((nombre, False), (f"{nombre}_vista", True)):
+        objeto = {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/mochila/{cual}", "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": [0.41, 0.46, 0.26]}]}}
+        if grande:
+            objeto["oversized_in_gui"] = True
+        (RES / f"items/mochila/{cual}.json").write_text(json.dumps(objeto, separators=(",", ":")) + "\n")
 
 
-def retrato(ruta, lado, alto, giro=32, cabeceo=-18):
-    f = Foto(lado, alto, -99, math.radians(giro), math.radians(cabeceo))
-    f.modelo(ruta, np.array([-8.0, 0, -8]))
+def tenida(nombre, color):
+    """El dibujo de una mochila con la tela de ese color."""
+    modelo = json.loads((RES / f"models/item/mochila/{nombre}.json").read_text())
+    a = np.asarray(Image.open(RES / f"textures/item/mochila/{nombre}.png").convert("RGBA")).astype(float)
+    k = a.shape[0] / 16
+    for e in modelo["elements"]:
+        for c in e["faces"].values():
+            if "tintindex" in c:
+                u0, v0, u1, v1 = (round(v * k) for v in c["uv"])
+                a[v0:v1, u0:u1, :3] *= np.array(color) / 255
+    return Image.fromarray(a.round().astype("uint8"), "RGBA")
+
+
+def retrato(nombre, lado, alto, color=(255, 255, 255), vuelta=32, cabeceo=-18):
+    f = Foto(lado, alto, -99, math.radians(vuelta), math.radians(cabeceo))
+    modelo = json.loads((RES / f"models/item/mochila/{nombre}.json").read_text())
+    im = np.asarray(tenida(nombre, color)).astype(float)
+    for e in modelo["elements"]:
+        matriz, centro = np.eye(3), np.zeros(3)
+        if "rotation" in e:
+            g = {"x": 0, "y": 0, "z": 0} | e["rotation"]
+            centro = np.array(g["origin"])
+            matriz = giro("z", math.radians(g["z"])) @ giro("y", math.radians(g["y"])) @ giro("x", math.radians(g["x"]))
+        for cara, c in e["faces"].items():
+            f.cara(cara, e["from"], e["to"], im, [q / 16 for q in c["uv"]], matriz, centro, np.array([-8.0, 0, -8]))
     return f.revelar()
 
 
-if __name__ == "__main__":
-    import sys
-    hoja = Image.new("RGBA", (1500, 1500), (120, 150, 180, 255))
-    for i, (nombre, f) in enumerate(ESTILOS.items()):
+def main():
+    for carpeta in ("models/item", "items", "textures/item"):
+        for viejo in (RES / carpeta / "mochila").glob("*"):
+            viejo.unlink()
+    for f in ESTILOS.values():
         for talla in range(3):
-            m = f(talla, COLORES[("oliva", "azul", "rojo")[i]])
+            m = f(talla, CRUDO)
             print(m.nombre, *m.escribir("mochila"))
             posturas(m.nombre, talla)
-            hoja.alpha_composite(retrato(f"mochila/{m.nombre}", 480, 22), (10 + talla * 500, 10 + i * 500))
-    for c, rgb in COLORES.items():
-        m = explorador(1, rgb)
-        m.nombre = f"color_{c}"
-        m.escribir("mochila")
-        posturas(m.nombre, 1)
-    hoja.convert("RGB").save(sys.argv[1] if len(sys.argv) > 1 else "/tmp/moch.png")
+    (RES.parent.parent / "calvoscraft/mochilas.json").write_text(json.dumps({c: "#%02X%02X%02X" % rgb for c, rgb in COLORES.items()}, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()
