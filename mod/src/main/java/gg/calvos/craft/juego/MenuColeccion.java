@@ -316,7 +316,12 @@ final class MenuColeccion extends Compras {
 			}
 			if (!chicas) {
 				String letra = "coleccion_ficha" + f;
-				if (solo) {
+				List<String> dos = solo && LAMINA.ancho(p.nombre(), 6.2) > 48 ? LAMINA.partir(p.nombre(), 5.4, 48) : List.of();
+				if (dos.size() == 2) {
+					for (int k = 0; k < 2; k++) {
+						t.append(LAMINA.centrar(letra.replace("ficha", "doble") + "_" + k, 5.4, x + 27, dos.get(k), p.color()));
+					}
+				} else if (solo) {
 					t.append(LAMINA.centrar(letra, 6.2, x + 27, LAMINA.recortar(p.nombre(), 6.2, 48), p.color()));
 				} else {
 					List<String> partes = LAMINA.ancho(p.nombre(), 6.2) <= 33 ? List.of() : LAMINA.partir(p.nombre(), 5.4, 34);
@@ -337,8 +342,9 @@ final class MenuColeccion extends Compras {
 		if (p.clave().startsWith("titulo/")) {
 			// Como sale en el chat.
 			String quien = this.jugador.getGameProfile().name();
+			boolean cabe = LAMINA.ancho(p.nombre(), 6) <= 46;
 			t.append(LAMINA.en(LAMINA.datos.get("bocadillo").getAsString(), FOTO, ANCHO_FOTO, CLARO))
-				.append(LAMINA.centrar("coleccion_bocadillo0", 6, CENTRO, p.nombre(), p.color()))
+				.append(cabe ? LAMINA.centrar("coleccion_bocadillo0", 6, CENTRO, p.nombre(), p.color()) : LAMINA.centrar("coleccion_bocadillo0_chico", 5.4, CENTRO, p.nombre(), p.color()))
 				.append(LAMINA.centrar("coleccion_bocadillo1", 5.4, CENTRO, LAMINA.ancho(quien + ": ¡Hola!", 5.4) <= 46 ? quien + ": ¡Hola!" : LAMINA.recortar(quien, 5.4, 46), CLARO));
 		} else {
 			t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())))
