@@ -59,9 +59,10 @@
      "Cada menú tiene su color: verde en el mercado, granate en la armería, azul en la inmobiliaria y morado en el baúl.",
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
     ]},
-    {"icono": "recovery_compass", "titulo": "Tumbas", "solo": "java", "cambios": [
-     "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.",
-     "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas."
+    {"icono": "recovery_compass", "titulo": "Tumbas", "cambios": [
+     "Viaja hasta tu tumba por 100 monedas: escribe &e/tumba &fy elige &eViajar&f.",
+     {"texto": "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.", "solo": "java"},
+     {"texto": "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas.", "solo": "java"}
     ]}
    ]
   },

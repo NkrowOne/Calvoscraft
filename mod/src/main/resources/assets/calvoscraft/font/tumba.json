@@ -304,7 +304,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_00.png",
+   "file": "calvoscraft:font/tumba_lejos_viajar_abrir_00.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -313,7 +313,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_01.png",
+   "file": "calvoscraft:font/tumba_lejos_viajar_abrir_01.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -322,7 +322,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_abrir_02.png",
+   "file": "calvoscraft:font/tumba_lejos_viajar_abrir_02.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -331,7 +331,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_00.png",
+   "file": "calvoscraft:font/tumba_lejos_viajar_00.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -340,7 +340,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_01.png",
+   "file": "calvoscraft:font/tumba_lejos_viajar_01.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -349,7 +349,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_lejos_eliminar_02.png",
+   "file": "calvoscraft:font/tumba_lejos_viajar_02.png",
    "height": 18,
    "ascent": -95,
    "chars": [
@@ -466,7 +466,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_00.png",
+   "file": "calvoscraft:font/tumba_pregunta_viajar_00.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -475,7 +475,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_01.png",
+   "file": "calvoscraft:font/tumba_pregunta_viajar_01.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -484,7 +484,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_02.png",
+   "file": "calvoscraft:font/tumba_pregunta_viajar_02.png",
    "height": 64,
    "ascent": -21,
    "chars": [
@@ -493,7 +493,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_10.png",
+   "file": "calvoscraft:font/tumba_pregunta_viajar_10.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -502,7 +502,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_11.png",
+   "file": "calvoscraft:font/tumba_pregunta_viajar_11.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -511,7 +511,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_pregunta_soltar_12.png",
+   "file": "calvoscraft:font/tumba_pregunta_viajar_12.png",
    "height": 28,
    "ascent": -85,
    "chars": [
@@ -520,11 +520,65 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_10.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_11.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_pregunta_soltar_12.png",
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "minecraft:gui/sprites/container/slot/helmet.png",
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue337"
+    "\ue33d"
    ]
   },
   {
@@ -533,7 +587,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue338"
+    "\ue33e"
    ]
   },
   {
@@ -542,7 +596,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue339"
+    "\ue33f"
    ]
   },
   {
@@ -551,7 +605,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue33a"
+    "\ue340"
    ]
   },
   {
@@ -560,7 +614,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue33b"
+    "\ue341"
    ]
   }
  ]
