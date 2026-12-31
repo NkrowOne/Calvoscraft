@@ -468,7 +468,9 @@ final class Contorno {
 					b[k * ALTO + yy - BAJO] = v;
 					int x = c.getMinBlockX() + (k >> 4), z = c.getMinBlockZ() + (k & 15);
 					this.nevado[this.columna(x, z)] |= estado.is(BlockTags.SNOW);
-					if (v == AJENA && !Plano.enCiudad(x, z) && !this.camino[this.columna(x, z)]) {
+					if (v == AJENA && !Plano.enCiudad(x, z) && Tumbas.es(estado)) {
+						this.respetar(x, z, AJENO); // Guarda las cosas de un jugador: se respeta siempre, también junto a una mina o ante una puerta.
+					} else if (v == AJENA && !Plano.enCiudad(x, z) && !this.camino[this.columna(x, z)]) {
 						ruinas = ruinas == null ? Ampliacion.ruinas(nivel, chunk) : ruinas;
 						BlockPos p = new BlockPos(x, yy, z);
 						if (ruinas.stream().anyMatch(e -> e.isInside(p)) || chunk.getBlockEntity(p) instanceof RandomizableContainer cofre && cofre.getLootTable() != null) {

@@ -89,8 +89,8 @@ final class Ampliacion {
 
 	/** Lo que se deja de roca sin tocar entre la obra y algo enterrado para darlo por a salvo. */
 	private static final int A_SALVO = 8;
-	/** Lo que se aleja una tumba del borde del dibujo, y lo que se mira alrededor para posarla. */
-	static final int APARTE = 8, CERCA = 16;
+	/** Lo que se aleja una tumba de la franja protegida, y lo que se mira alrededor para posarla: siempre queda fuera de la franja. */
+	static final int APARTE = 24, CERCA = 16;
 
 	/** Lo que alguien ha puesto en un chunk: dónde, cuántos bloques y qué. */
 	record Hallazgo(BlockPos sitio, int cuantos, String que) {
@@ -100,7 +100,7 @@ final class Ampliacion {
 		}
 	}
 
-	/** Una tumba que queda donde va la obra, y la columna de fuera del dibujo a la que se lleva. */
+	/** Una tumba que queda donde va la obra, y la columna de fuera a la que se lleva. */
 	record Tumba(BlockPos sitio, int x, int z) {
 	}
 
@@ -264,13 +264,17 @@ final class Ampliacion {
 		return true; // Un pozo abierto hasta ahí: el relleno bajaría por él.
 	}
 
-	/** A dónde se lleva una tumba: a la columna más cercana a la que no llega el dibujo, un poco más allá. */
+	/**
+	 * A dónde se lleva una tumba: a la columna más cercana de más allá de la franja protegida. Hasta ahí se arregla después el terreno,
+	 * y dentro de ella no se puede cavar.
+	 */
 	private Tumba tumba(BlockPos p) {
-		int ancho = p.getX() < 0 ? -p.getX() - 1 : p.getX(), fuera = this.radio + APARTE;
-		if (this.llano - this.lado.lejos(p.getZ()) <= this.radio - ancho) {
-			return new Tumba(p, p.getX(), this.lado.z(this.llano + APARTE));
+		int ancho = p.getX() < 0 ? -p.getX() - 1 : p.getX();
+		int alLado = Plano.MURALLA + Contorno.FRANJA + APARTE, alFondo = this.lado.muralla() + Contorno.FRANJA + APARTE;
+		if (alFondo - this.lado.lejos(p.getZ()) <= alLado - ancho) {
+			return new Tumba(p, p.getX(), this.lado.z(alFondo));
 		}
-		return new Tumba(p, p.getX() < 0 ? -fuera - 1 : fuera, p.getZ());
+		return new Tumba(p, p.getX() < 0 ? -alLado - 1 : alLado, p.getZ());
 	}
 
 	/** Dónde hay minas abandonadas, pecios o ruinas, que también son cosa del juego; algunas columnas se salen un poco de su caja. */

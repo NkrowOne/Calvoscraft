@@ -156,17 +156,17 @@ public final class Tumbas {
 			for (Grave t : List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID()))) {
 				if (suyas.contains(t.getId()) && !t.isRemoved()) {
 					BlockPos p = t.getLocation().blockPos();
-					Avisos.importante(j, Texto.aviso("&fLa ciudad ha crecido hasta donde estaba tu tumba. Ahora está en &e" + p.getX() + " " + p.getY() + " " + p.getZ() + "&f, con todo lo que guardaba."));
+					Avisos.importante(j, Texto.aviso("&fLa ciudad ha crecido hasta donde estaba tu tumba. Ahora está en &e" + p.getX() + ", " + p.getY() + ", " + p.getZ() + "&f, con todo lo que guardaba."));
 				}
 			}
 		}
 	}
 
-	/** Un sitio libre sobre suelo firme: ni agua, ni lava, ni la copa de un árbol. */
+	/** Un sitio libre sobre suelo firme: ni agua, ni lava, ni la copa de un árbol, ni lo que haya construido alguien. */
 	private static boolean seco(ServerLevel nivel, BlockPos p) {
 		BlockState suelo = nivel.getBlockState(p.below());
 		return p.getY() > nivel.getMinY() + 1 && p.getY() < nivel.getMaxY() - 1 && nivel.getFluidState(p).isEmpty() && suelo.getFluidState().isEmpty()
-			&& suelo.isSolid() && !suelo.is(BlockTags.LOGS) && GraveUtils.canReplaceState(nivel.getBlockState(p), false);
+			&& suelo.isSolid() && !suelo.is(BlockTags.LOGS) && !Ampliacion.dePersona(suelo) && GraveUtils.canReplaceState(nivel.getBlockState(p), false);
 	}
 
 	/** Mientras está protegida, las velas tiemblan y sube alguna chispa. Solo para quien está cerca; en Bedrock se ve igual. */
