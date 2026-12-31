@@ -47,7 +47,6 @@ import net.minecraft.world.item.Items;
 public final class Ventanas {
 	static final Identifier ENTRAR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entrar");
 	static final Identifier SALIR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "salir");
-	static final Identifier AMIGO = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "amigo");
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
 	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
@@ -56,10 +55,8 @@ public final class Ventanas {
 	static final Identifier BIENVENIDA = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bienvenida");
 	static final String SIN_MODPACK = "Juega con el modpack";
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
-	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
+	/** Con cuántos de los que están conectados se ofrece viajar. */
 	private static final int CERCANOS = 6;
-	/** Cuántos amigos se ven en la ventana de la parcela, y cuántos jugadores conectados se ofrecen allí. */
-	private static final int A_LA_VISTA = 3, OFRECIDOS = 2;
 	/** Cuatro caben en la ventana más estrecha de Minecraft. */
 	static final int CORTO = 94;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
@@ -473,43 +470,6 @@ public final class Ventanas {
 		);
 	}
 
-	static void amigo(ServerPlayer j) {
-		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre) 0")));
-		List<String> tiene = Parcelas.amigos(j.getUUID());
-		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
-			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p + " 0"))));
-		for (String a : tiene) {
-			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
-		}
-		if (!tiene.isEmpty()) {
-			boolean oculto = Amigos.oculto(j);
-			botones.add(boton("filled_map", oculto ? "&fMostrarme en el mapa" : "&fOcultarme en el mapa", oculto ? "&7Tus amigos volverán a ver dónde estás" : "&7Tus amigos dejarán de ver dónde estás, y tú a ellos", 220, orden("/amigos mapa")));
-		}
-		abrir(
-			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto((Amigos.conSitio(j.getUUID()) ? "&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." : "&fPodrán construir contigo cuando tengas una parcela. La primera es &agratuita&f: escribe &e/parcela&f.") + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
-			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
-		);
-	}
-
-	/** Para la ventana de una parcela suya: quién construye con él, y añadir o quitar a alguien sin salir de ella. */
-	private static List<ActionButton> companeros(ServerPlayer j, Plano.Parcela p) {
-		List<String> tiene = Parcelas.amigos(j.getUUID());
-		int caben = tiene.size() > A_LA_VISTA ? A_LA_VISTA - 1 : A_LA_VISTA;
-		List<ActionButton> l = new ArrayList<>();
-		for (String a : tiene.stream().limit(caben).toList()) {
-			l.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirarle el permiso para construir", CORTO, orden("/amigos quitar " + a + " " + p.id())));
-		}
-		if (tiene.size() > caben) {
-			l.add(boton("player_head", "&fVer los " + tiene.size(), "&7Todos los que construyen contigo", CORTO, propia(AMIGO)));
-		}
-		conectados(j).stream().filter(n -> !tiene.contains(n)).limit(Math.min(OFRECIDOS, A_LA_VISTA - l.size()))
-			.forEach(n -> l.add(deJugador(n, "&aAñadir a &f" + n, "&7Podrá construir y abrir cofres en tus parcelas y bases", CORTO, orden("/amigos añadir " + n + " " + p.id()))));
-		l.add(boton("writable_book", "&aAñadir por nombre", "&7Aunque no esté en línea", CORTO, propia(AMIGO)));
-		return l;
-	}
-
 	/** Ivy responde en el chat: aquí solo se escribe la pregunta. */
 	static void ivy(ServerPlayer j) {
 		abrir(
@@ -599,7 +559,7 @@ public final class Ventanas {
 			cuerpo.add(texto("&fYa tienes las tres parcelas."));
 		}
 		if (!mias.isEmpty()) {
-			otras.add(boton("player_head", "&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
+			otras.add(boton("player_head", "&bPermisos", "&7Quién puede construir contigo", 230, orden(Permisos.ABRIR)));
 		}
 		otras.add(boton("nether_star", "&6Concurso", "&7Tema de esta semana: " + Concurso.tema(), 230, orden("/concurso")));
 		int hay = Inmobiliaria.enVenta(null).size();
@@ -675,7 +635,7 @@ public final class Ventanas {
 			}
 			botones.add(boton("barrier", "&cDejar esta parcela", "&7Elimina todo su contenido. Requiere confirmación", 220, orden("/parcela dejar " + p.id())));
 			botones = new ArrayList<>(grupo("Tu parcela", botones));
-			botones.addAll(0, grupo("Construyen contigo", companeros(j, p)));
+			botones.addAll(0, grupo("Construyen contigo", Permisos.enParcela(j, p.id())));
 		} else {
 			ActionButton voto = MenuConcurso.voto(j, p, 220);
 			if (voto != null) {

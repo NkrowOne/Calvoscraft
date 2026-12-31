@@ -49,7 +49,7 @@ public final class Bases {
 	static final int CARCAJ = 1024;
 	/** Trozos de mundo a cada lado del que tiene el atril. */
 	private static final int LADO = 1;
-	/** Los que hay entre el centro de una base y el de otra: sin tocarse si son del mismo dueño o de un amigo, y con sitio de por medio si no. */
+	/** Los que hay entre el centro de una base y el de otra: sin tocarse si son del mismo dueño o de quien le deja construir, y con sitio de por medio si no. */
 	private static final int JUNTAS = 2 * LADO + 1, AJENAS = JUNTAS + 3;
 	/** Desde la muralla hasta el atril. */
 	private static final int LEJOS = 128;
@@ -268,11 +268,16 @@ public final class Bases {
 	}
 
 	static boolean permite(Base b, UUID quien) {
-		return b.dueno.equals(quien) || Parcelas.esAmigo(b.dueno, quien);
+		return b.dueno.equals(quien) || Parcelas.permite(b.dueno, quien);
 	}
 
 	static boolean permite(Base b, Player j) {
 		return permite(b, j.getUUID());
+	}
+
+	/** Puede pasar por ella sin que le disparen, aunque no pueda construir: un amigo de visita, si no la está pirateando. */
+	static boolean visita(Base b, ServerPlayer j) {
+		return permite(b, j) || Amistades.son(b.dueno, j.getUUID()) && !Pirateo.probando(j);
 	}
 
 	/** El atril, la torreta o null si ahí no debe haber ninguna pieza. */
@@ -334,7 +339,7 @@ public final class Bases {
 		for (Base b : todas()) {
 			boolean suya = b.dueno.equals(j.getUUID());
 			int lejos = Math.max(Math.abs((b.x >> 4) - cx), Math.abs((b.z >> 4) - cz));
-			if (lejos < (suya || Parcelas.esAmigo(b.dueno, j.getUUID()) ? JUNTAS : AJENAS)) {
+			if (lejos < (permite(b, j) ? JUNTAS : AJENAS)) {
 				return suya ? "&fEste lugar ya está protegido por otra de tus bases. Aléjate un poco más" : "&fHay otra base cerca. Busca un sitio más alejado";
 			}
 		}

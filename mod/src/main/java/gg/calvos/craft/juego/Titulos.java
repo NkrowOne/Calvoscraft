@@ -66,11 +66,11 @@ final class Titulos {
 			case "Gestos" -> "gestos";
 			case "Mi base", "Base 1", "Base 2", "Base 3", "Torreta", "Mis torretas", "¿Retirar el Centinela?", "Piratear" -> "base";
 			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
-			case "Amigos", "Jugadores" -> "amigos";
+			case MenuAmigos.TITULO, MenuAmigos.ANADIR, "Jugadores" -> "amigos";
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
-			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Ambientes.TITULO -> "parcela";
+			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Permisos.TITULO, Permisos.BUSCAR, Ambientes.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Tragaperras", "Rueda de la suerte", "El bote", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
 			case "Bazar" -> "bazar";
@@ -104,7 +104,8 @@ final class Titulos {
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
 				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
-				: t.startsWith("¿Seguro que quieres quitar a ") ? "amigos"
+				: t.startsWith("¿Seguro que quieres quitar a ") || t.startsWith(MenuAmigos.TITULO + " · ") ? "amigos"
+				: t.startsWith("¿Seguro que quieres retirar el permiso a ") ? "parcela"
 				: t.startsWith("Paquete ") || t.startsWith("¿Seguro que quieres recuperar el paquete ") ? Paqueteria.FIGURA
 				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"

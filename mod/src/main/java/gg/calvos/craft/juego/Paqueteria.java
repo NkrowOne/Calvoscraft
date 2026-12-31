@@ -448,10 +448,10 @@ public final class Paqueteria {
 		}
 	}
 
-	/** A quién: antes de escribir se ofrecen los que están en línea y aquellos a los que ya se ha enviado algo. */
+	/** A quién: antes de escribir se ofrecen sus amigos en línea, los demás jugadores en línea, aquellos a los que ya se ha enviado algo y los otros amigos. */
 	private static final Buscador.Uso PARA = Buscador.uso(new Buscador.Uso(
 		FIGURA, ENVIAR, "¿Para quién es?", "/paquetes enviar %s",
-		j -> Stream.of(Ventanas.conectados(j).stream().map(Parcelas::buscar).filter(Objects::nonNull), envios(j.getUUID()).stream().map(p -> p.para), Parcelas.suyos(j.getUUID())).flatMap(s -> s),
+		j -> Stream.of(Amistades.ordenados(j.getUUID()).stream().filter(a -> Amistades.enLinea(j.getUUID(), a)), Ventanas.conectados(j).stream().map(Parcelas::buscar).filter(Objects::nonNull), envios(j.getUUID()).stream().map(p -> p.para), Amistades.ordenados(j.getUUID()).stream()).flatMap(s -> s),
 		h -> h.cuenta() + (h.enLinea() ? " · En línea" : " · Lo recogerá cuando entre"), "/paquetes"
 	));
 

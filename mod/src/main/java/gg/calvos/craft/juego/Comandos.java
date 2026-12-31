@@ -288,13 +288,7 @@ public final class Comandos {
 					.then(literal("confirmar").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recuperar(j, IntegerArgumentType.getInteger(x, "numero"), true))))))
 		);
 		d.register(
-			literal("amigos")
-				.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
-				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))
-					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, (j, x) -> amigo(j, x, true))))))
-				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::preguntarAmigo))
-					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, Comandos::preguntarAmigo))
-						.then(literal("confirmar").executes(c -> con(c, (j, x) -> amigo(j, x, false)))))))
+			MenuAmigos.ordenes("amigos")
 				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
 				.then(literal("sitio").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::sitioDeAmigo))))
 		);
@@ -345,12 +339,8 @@ public final class Comandos {
 					}
 				}))))
 				.then(literal("visitar").then(numero().executes(c -> desdeCasa(c, Comandos::ver))).then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> desdeCasa(c, Comandos::visitar))))
-				.then(
-					literal("amigo")
-						.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
-						.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))))
-						.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::preguntarAmigo))))
-				)
+				.then(Permisos.ordenes("permisos"))
+				.then(Permisos.ordenes("amigo")) // El nombre de antes, cuando los amigos eran quienes podían construir.
 				.then(
 					literal("restaurar")
 						.then(
@@ -584,13 +574,14 @@ public final class Comandos {
 			return;
 		}
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
-		String amigos = t == null || t.amigos.isEmpty() ? "ninguno" : String.join(", ", t.amigos.stream().map(Parcelas::nombre).sorted().toList());
-		j.sendSystemMessage(Texto.aviso(t == null ? "&fParcela &e" + p.id() + "&f: &alibre" : "&fParcela &e" + p.id() + "&f de &6" + Parcelas.nombre(t.dueno) + "&f. Amigos: &7" + amigos));
+		String otros = t == null || t.permisos.isEmpty() ? "nadie más" : String.join(", ", t.permisos.stream().map(Parcelas::nombre).sorted().toList());
+		j.sendSystemMessage(Texto.aviso(t == null ? "&fParcela &e" + p.id() + "&f: &alibre" : "&fParcela &e" + p.id() + "&f de &6" + Parcelas.nombre(t.dueno) + "&f. También construye: &7" + otros));
 	}
 
-	private static UUID pedido(ServerPlayer j, CommandContext<CommandSourceStack> c) {
+	/** El jugador que se ha escrito, o el que manda un botón con su identificador. Si no existe, se le explica. */
+	static UUID pedido(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		String nombre = StringArgumentType.getString(c, "jugador");
-		UUID id = Parcelas.buscar(nombre);
+		UUID id = Buscador.elegido(nombre);
 		if (id == null) {
 			boolean parcela = nombre.matches("\\d+");
 			j.sendSystemMessage(parcela ? Texto.aviso("&cNo existe la parcela " + nombre + ". ").append(Texto.boton("&e[Ver mis parcelas]", "/parcela lista", "&7Abre la lista de tus parcelas"))
@@ -609,37 +600,6 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso("&c" + Parcelas.nombre(id) + " no tiene parcela."));
 		} else {
 			ir(j, suyas.getLast());
-		}
-	}
-
-	/** Un clic sin querer o un nombre mal escrito no le quitan el permiso a nadie. */
-	private static void preguntarAmigo(ServerPlayer j, CommandContext<CommandSourceStack> c) {
-		String n = StringArgumentType.getString(c, "jugador");
-		int ventana = ventana(c, 0);
-		Administracion.confirmar(
-			j, "¿Seguro que quieres quitar a " + n + "?", "&fYa no podrá construir ni abrir cofres en tus parcelas y en tus bases.", "No, mantener el permiso", "&cSí, quitarlo",
-			"/amigos quitar " + n + " " + ventana + " confirmar", ventana == 0 ? "/amigos" : "/parcela opciones " + ventana
-		);
-	}
-
-	/** En qué ventana se ha pulsado: el número de una parcela o, con un 0, la de los amigos. */
-	private static int ventana(CommandContext<CommandSourceStack> c, int si) {
-		return c.getNodes().stream().anyMatch(n -> n.getNode().getName().equals("ventana")) ? IntegerArgumentType.getInteger(c, "ventana") : si;
-	}
-
-	/** @param c el nombre y, si se ha pulsado en una ventana, cuál es */
-	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
-		UUID id = pedido(j, c);
-		if (id == null) {
-			return;
-		}
-		j.sendSystemMessage(Texto.aviso(poner ? Amigos.anadir(j, id) : Amigos.quitar(j, id)));
-		// Desde una ventana, se vuelve a ella con la lista al día: la de esa parcela o, con un 0, la de los amigos.
-		int ventana = ventana(c, -1);
-		if (ventana == 0) {
-			Ventanas.amigo(j);
-		} else if (ventana > 0) {
-			Parcelas.de(j.getUUID()).stream().filter(p -> p.id() == ventana).findFirst().ifPresent(p -> Ventanas.parcela(j, p));
 		}
 	}
 

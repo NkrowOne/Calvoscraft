@@ -73,6 +73,12 @@ public final class Nombres {
 		return j != null ? ignora(j, autor) : ignoradosDe.test(quien, autor.getUUID());
 	}
 
+	/** Ninguno de los dos tiene por qué estar conectado. */
+	static boolean ignora(UUID quien, UUID autor) {
+		ServerPlayer a = CalvosCraft.servidor().getPlayerList().getPlayer(autor);
+		return a != null ? ignora(quien, a) : ignoradosDe.test(quien, autor);
+	}
+
 	public static Optional<GameProfile> perfil(String nombre) {
 		return perfil(Parcelas.buscar(nombre));
 	}

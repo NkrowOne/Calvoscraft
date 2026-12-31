@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import com.mojang.authlib.GameProfile;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
@@ -28,7 +29,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -39,7 +40,9 @@ public final class Parcelas {
 
 	public static final class Titulo {
 		public UUID dueno;
-		public Set<UUID> amigos = new HashSet<>();
+		/** Quién más construye en ella. En el archivo conserva el nombre de cuando los amigos y los permisos eran la misma lista. */
+		@SerializedName("amigos")
+		Set<UUID> permisos = new HashSet<>();
 		/** Falso en las de antes del modo creativo hasta que su dueño recupera lo que guardaba en ellas (ver Mudanza). */
 		public boolean creativa;
 		/** Por cuánto se vende en la inmobiliaria, o 0 (ver Inmobiliaria). */
@@ -179,8 +182,15 @@ public final class Parcelas {
 		public boolean ocultoEnMapa;
 		/** No quiere el recordatorio de lo pendiente al entrar. */
 		public boolean sinRecordatorio;
-		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
+		/** Los amigos que no ven dónde está (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
+		/** Sus amigos. Siempre lo son los dos: cada uno está en la lista del otro (ver Amistades). */
+		Set<UUID> amistades = new HashSet<>();
+		/** Las solicitudes de amistad, con la hora: las que tiene por contestar, las que ha enviado y las que ha rechazado. */
+		Map<UUID, Long> solicitudes = new HashMap<>();
+		Map<UUID, Long> pedidas = new HashMap<>();
+		Map<UUID, Long> rechazadas = new HashMap<>();
+		/** A quién prefirió no añadir cuando la amistad no se pedía. Solo se lee al repartir la lista de entonces (ver Amistades.repartir). */
 		Set<UUID> descartados = new HashSet<>();
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
@@ -226,8 +236,9 @@ public final class Parcelas {
 		/** Su cuenta de Discord vinculada, o null, y si ya ha cobrado por vincularla (ver Vinculos). */
 		Vinculos.Enlace discord;
 		boolean premioDiscord;
-		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
-		Set<UUID> amigos = new HashSet<>();
+		/** Quién construye en sus parcelas y en sus bases (ver Bases). Ser amigos no da este permiso. Conserva en el archivo el nombre de antes, como {@link Titulo#permisos}. */
+		@SerializedName("amigos")
+		Set<UUID> permisos = new HashSet<>();
 	}
 
 	private static final class Datos {
@@ -259,6 +270,8 @@ public final class Parcelas {
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 		/** Las cuentas de Discord que ya han dado el premio por vincularse, también las desvinculadas (ver Vinculos). */
 		Set<String> premiosDiscord = new HashSet<>();
+		/** Si la lista que daba a la vez amistad y permiso para construir ya se ha repartido entre las dos (ver Amistades.repartir). */
+		boolean amistades;
 	}
 
 	private static Datos datos = new Datos();
@@ -280,6 +293,7 @@ public final class Parcelas {
 			if (Files.exists(archivo.resolveSibling("copias"))) {
 				throw new IllegalStateException("Falta " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar");
 			}
+			datos.amistades = true;
 			CalvosCraft.LOG.info("Mundo sin parcelas con dueño: empieza de cero");
 			return true;
 		}
@@ -437,13 +451,13 @@ public final class Parcelas {
 		guardar();
 	}
 
-	/** Con los mismos amigos que en las que ya tiene. */
+	/** Con los mismos permisos que en las que ya tiene. */
 	private static Titulo nuevo(UUID dueno) {
 		Titulo t = new Titulo();
 		t.dueno = dueno;
 		t.creativa = true;
-		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
-		t.amigos.addAll(cuenta(dueno).amigos);
+		de(dueno).forEach(otra -> t.permisos.addAll(titulo(otra.id()).permisos));
+		t.permisos.addAll(cuenta(dueno).permisos);
 		return t;
 	}
 
@@ -471,52 +485,67 @@ public final class Parcelas {
 		guardar();
 	}
 
-	/** Un amigo lo es en todas las parcelas y en todas las bases del dueño. */
-	public static void ponerAmigo(UUID dueno, UUID amigo) {
-		de(dueno).forEach(p -> titulo(p.id()).amigos.add(amigo));
-		cambiar(dueno, c -> c.amigos.add(amigo));
+	/** El permiso para construir vale en todas las parcelas y en todas las bases del dueño. No depende de que sean amigos (ver Amistades). */
+	static void permitir(UUID dueno, UUID quien) {
+		de(dueno).forEach(p -> titulo(p.id()).permisos.add(quien));
+		cambiar(dueno, c -> c.permisos.add(quien));
 	}
 
-	public static boolean quitarAmigo(UUID dueno, UUID amigo) {
-		boolean estaba = false;
+	/** @return si lo tenía */
+	static boolean retirar(UUID dueno, UUID quien) {
+		boolean tenia = false;
 		for (Plano.Parcela p : de(dueno)) {
-			estaba |= titulo(p.id()).amigos.remove(amigo);
+			tenia |= titulo(p.id()).permisos.remove(quien);
 		}
-		estaba |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).amigos.remove(amigo);
-		guardar();
-		return estaba;
+		tenia |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).permisos.remove(quien);
+		if (tenia) {
+			guardar();
+		}
+		return tenia;
 	}
 
-	static Set<UUID> idsDeAmigos(UUID dueno) {
-		Set<UUID> ids = new HashSet<>(cuenta(dueno).amigos);
-		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).amigos));
+	/** Quiénes construyen con él. */
+	static Set<UUID> permitidos(UUID dueno) {
+		Set<UUID> ids = new HashSet<>(cuenta(dueno).permisos);
+		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).permisos));
 		return ids;
 	}
 
-	public static List<String> amigos(UUID dueno) {
-		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
-	}
-
-	/** Las cuentas de sus amigos. */
-	static Stream<UUID> suyos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
-	}
-
-	/** De cada jugador, quiénes lo han añadido. */
-	static Map<UUID, Set<UUID>> quienesAnadieron() {
-		Map<UUID, Set<UUID>> l = new HashMap<>();
-		datos.cuentas.forEach((dueno, c) -> c.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(dueno)));
-		datos.parcelas.values().stream().filter(t -> t.dueno != null).forEach(t -> t.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(t.dueno)));
-		return l;
-	}
-
-	static boolean esAmigo(UUID dueno, UUID quien) {
-		return cuenta(dueno).amigos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).amigos.contains(quien));
+	/** Si ese jugador puede construir en las parcelas y en las bases del dueño. */
+	static boolean permite(UUID dueno, UUID quien) {
+		return cuenta(dueno).permisos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).permisos.contains(quien));
 	}
 
 	public static boolean puede(int id, UUID jugador) {
 		Titulo t = datos.parcelas.get(id);
-		return t != null && !t.porVaciar && (t.dueno.equals(jugador) || t.amigos.contains(jugador));
+		return t != null && !t.porVaciar && (t.dueno.equals(jugador) || t.permisos.contains(jugador));
+	}
+
+	/** Los que han dado permiso a alguien alguna vez. */
+	static Set<UUID> conPermisos() {
+		Set<UUID> l = new HashSet<>();
+		datos.cuentas.forEach((id, c) -> {
+			if (!c.permisos.isEmpty()) {
+				l.add(id);
+			}
+		});
+		datos.parcelas.values().stream().filter(t -> t.dueno != null && !t.permisos.isEmpty()).forEach(t -> l.add(t.dueno));
+		return l;
+	}
+
+	/** Lo que cambia a dos jugadores a la vez, o a todos: se guarda una sola vez. */
+	static void cambiarVarios(Consumer<Function<UUID, Cuenta>> cambio) {
+		cambio.accept(id -> datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
+		guardar();
+	}
+
+	/** @return true la primera vez, para repartir la lista de antes */
+	static boolean porRepartir() {
+		return !datos.amistades;
+	}
+
+	static void repartida() {
+		datos.amistades = true;
 	}
 
 	public static void recordar(UUID id, String nombre) {

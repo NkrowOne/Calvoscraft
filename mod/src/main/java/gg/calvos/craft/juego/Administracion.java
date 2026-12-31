@@ -261,8 +261,8 @@ final class Administracion {
 		if (t == null) {
 			return que + (Parcelas.libre(p) ? "&alibre&f." : "&etodavía no está disponible&f.");
 		}
-		String amigos = t.amigos.isEmpty() ? "ninguno" : t.amigos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "));
-		return que + "de &6" + Parcelas.nombre(t.dueno) + "&f. Amigos: &7" + amigos + "&f.";
+		String otros = t.permisos.isEmpty() ? "nadie más" : t.permisos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "));
+		return que + "de &6" + Parcelas.nombre(t.dueno) + "&f. También construye: &7" + otros + "&f.";
 	}
 
 	static int consultar(CommandSourceStack fuente, Plano.Parcela p) {
@@ -767,7 +767,7 @@ final class Administracion {
 		));
 		if (t != null) {
 			String n = Parcelas.nombre(t.dueno);
-			cuerpo.add(texto("&fPueden construir en ella: &e" + (t.amigos.isEmpty() ? "solo su dueño" : t.amigos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "))) + "&f."));
+			cuerpo.add(texto("&fPueden construir en ella: &e" + (t.permisos.isEmpty() ? "solo su dueño" : t.permisos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "))) + "&f."));
 			botones.add(deJugador(n, n, "&7Dueño · Abrir su ficha", ANCHO, orden("/admin jugador " + n)));
 		} else if (Parcelas.libre(p)) {
 			campos = List.of(campo("nombre", "Nombre del nuevo dueño"));

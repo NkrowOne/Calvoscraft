@@ -209,6 +209,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
 			Cuentas.cargar();
+			Amigos.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Bases.cargar(s);
