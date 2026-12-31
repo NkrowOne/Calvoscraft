@@ -113,7 +113,7 @@ final class VentanaDibujada {
 		if (!temas.isEmpty()) {
 			columnas = temas.size();
 			titulos = agrupar(todos, temas);
-			if (titulos < 0 || titulos > 1 || !campos.isEmpty()) {
+			if (titulos < 0 || titulos > 2 || !campos.isEmpty()) {
 				return null;
 			}
 		}

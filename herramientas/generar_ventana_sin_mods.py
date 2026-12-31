@@ -24,8 +24,8 @@ LOSA, LOSAS = (64, 16), 48
 HUECO, CASILLA, FILA, PIE, BASE = 23, 43, 22, 9, 24
 CASILLAS, FILAS = 4, 20
 LETRAS = (("titulo", "fredoka", 12, 11.2), ("fina", "fredoka_fina", 8, 0), ("gruesa", "fredoka", 8.5, 0), ("cifra", "fredoka", 10, .4), ("boton", "fredoka", 9, .2),
-          # Los nombres de los temas, entre dos filas de botones: sin nada encima o con una fila.
-          *((f"tema{f}", "fredoka", 8.5, HUECO + FILA * f + 8) for f in range(2)))
+          # Los nombres de los temas, entre dos filas de botones: con hasta dos filas encima.
+          *((f"tema{f}", "fredoka", 8.5, HUECO + FILA * f + 8) for f in range(3)))
 HOJA = RES / "textures/font"
 
 
@@ -96,8 +96,10 @@ def iconos(suelto, jar):
             continue
         propia = "/titulo/" in cual
         salen[n] = suelto(cual, 15 if propia else 11, -4 if propia else -2)
-    for f in sorted((RES / "textures/gui/titulo").glob("juego_*.png")):
-        salen[f.stem] = suelto(f"calvoscraft:gui/titulo/{f.stem}", 19, -6)
+    # Las figuras de los menús: grandes las de los juegos, y las demás, para los botones que las llevan.
+    for f in sorted((RES / "textures/gui/titulo").glob("*.png")):
+        juego = f.stem.startswith("juego_")
+        salen[f.stem] = suelto(f"calvoscraft:gui/titulo/{f.stem}", 19 if juego else 16, -6 if juego else -5)
     salen |= {n: suelto(f"calvoscraft:gui/lista/{n}", alto, arriba) for n, alto, arriba in (("corona", 11, -2), ("discord", 9, -1))}
     return salen
 

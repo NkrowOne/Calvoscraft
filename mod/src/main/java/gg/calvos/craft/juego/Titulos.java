@@ -20,7 +20,7 @@ final class Titulos {
 	static int color(String cual) {
 		return switch (cual) {
 			case "vecinos" -> 0xB8602F;
-			case "progresos", "clasificacion", "concurso", "registro", "perfil" -> 0x94582C;
+			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
 			case "busca", "armeria", "alerta" -> 0xA8383C;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
@@ -38,7 +38,7 @@ final class Titulos {
 	/** El paisaje de la cabecera de una ventana, por su nombre en herramientas/generar_escenas.py, o null si no lleva. */
 	static String escena(String cual) {
 		return switch (cual) {
-			case "progresos", "clasificacion", "concurso", "registro", "perfil" -> "cumbres";
+			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
 			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
@@ -81,6 +81,11 @@ final class Titulos {
 			case "Destrozos", "Jugadores bloqueados" -> "mazo";
 			case "Registro de administración" -> "registro";
 			case "Guía de administración" -> "libro";
+			case "Mi perfil · Progreso" -> "progresos";
+			case "Mi perfil · Mi casa" -> "parcela";
+			case "Mi perfil · Ciudad" -> "poste";
+			case "Mi perfil · Amigos" -> "amigos";
+			case "Mi perfil · Ajustes" -> "ajustes";
 			default -> t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"

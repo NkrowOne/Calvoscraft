@@ -2383,11 +2383,236 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/actualizar.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4a6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/ajustes.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4a7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/amigos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4a8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/armeria.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4a9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/auras.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4aa"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/ayuda.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ab"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/base.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ac"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/baul.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ad"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/bienvenida.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ae"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/busca.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4af"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/calvomatica.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/cama.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/campana.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/candado.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/clasificacion.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/coleccion.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/concurso.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/cuentas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/descubre.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/entradas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4b9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/escudo.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ba"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/estatuas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/gestos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/gorros.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4bd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/ivy.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4be"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/titulo/juego_brocha.png",
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4a6"
+    "\ue4bf"
    ]
   },
   {
@@ -2396,7 +2621,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4a7"
+    "\ue4c0"
    ]
   },
   {
@@ -2405,7 +2630,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4a8"
+    "\ue4c1"
    ]
   },
   {
@@ -2414,7 +2639,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4a9"
+    "\ue4c2"
    ]
   },
   {
@@ -2423,7 +2648,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4aa"
+    "\ue4c3"
    ]
   },
   {
@@ -2432,7 +2657,214 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4ab"
+    "\ue4c4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/juegos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/libro.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/mazo.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/mercado.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/monedas.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4c9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/musica.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ca"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/novedades.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4cb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4cc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela_grande.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4cd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/parcela_mediana.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4ce"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/perfil.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4cf"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/poste.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/progresos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/regalo.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/registro.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/salvaje.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/servidor.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/skin.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/titulos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/tumba.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/vecinos.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4d9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/venta.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/titulo/viaje.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue4db"
    ]
   },
   {
@@ -2441,7 +2873,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4ac"
+    "\ue4dc"
    ]
   },
   {
@@ -2450,7 +2882,7 @@
    "height": 9,
    "ascent": 8,
    "chars": [
-    "\ue4ad"
+    "\ue4dd"
    ]
   }
  ]

@@ -229,7 +229,7 @@ public final class Comandos {
 				.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
 				.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))
 					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, (j, x) -> amigo(j, x, true))))))
-				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))
+				.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::preguntarAmigo))
 					.then(argument("ventana", IntegerArgumentType.integer(0)).executes(c -> con(c, Comandos::preguntarAmigo))
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> amigo(j, x, false)))))))
 				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
@@ -272,7 +272,7 @@ public final class Comandos {
 					literal("amigo")
 						.executes(c -> con(c, (j, x) -> Ventanas.amigo(j)))
 						.then(literal("añadir").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, true)))))
-						.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> amigo(j, x, false)))))
+						.then(literal("quitar").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::preguntarAmigo))))
 				)
 				.then(
 					literal("restaurar")
@@ -534,17 +534,22 @@ public final class Comandos {
 		}
 	}
 
-	/** @param c el nombre y, si se ha pulsado en una ventana, cuál es */
-	/** Desde un menú, un clic sin querer no le quita el permiso a nadie. */
+	/** Un clic sin querer o un nombre mal escrito no le quitan el permiso a nadie. */
 	private static void preguntarAmigo(ServerPlayer j, CommandContext<CommandSourceStack> c) {
 		String n = StringArgumentType.getString(c, "jugador");
-		int ventana = IntegerArgumentType.getInteger(c, "ventana");
+		int ventana = ventana(c, 0);
 		Administracion.confirmar(
 			j, "¿Seguro que quieres quitar a " + n + "?", "&fYa no podrá construir ni abrir cofres en tus parcelas y en tus bases.", "No, mantener el permiso", "&cSí, quitarlo",
 			"/amigos quitar " + n + " " + ventana + " confirmar", ventana == 0 ? "/amigos" : "/parcela opciones " + ventana
 		);
 	}
 
+	/** En qué ventana se ha pulsado: el número de una parcela o, con un 0, la de los amigos. */
+	private static int ventana(CommandContext<CommandSourceStack> c, int si) {
+		return c.getNodes().stream().anyMatch(n -> n.getNode().getName().equals("ventana")) ? IntegerArgumentType.getInteger(c, "ventana") : si;
+	}
+
+	/** @param c el nombre y, si se ha pulsado en una ventana, cuál es */
 	private static void amigo(ServerPlayer j, CommandContext<CommandSourceStack> c, boolean poner) {
 		if (Parcelas.de(j.getUUID()).isEmpty() && !Bases.tiene(j.getUUID())) {
 			j.sendSystemMessage(Texto.aviso("&cPrimero consigue una parcela o protege una base. ").append(Texto.boton("&e[Conseguir una parcela]", "/parcela", "&7La primera es gratis")).append(" ").append(Texto.boton("&e[Proteger una base]", "/base", "&7El primer Centinela es gratis")));
@@ -577,7 +582,7 @@ public final class Comandos {
 			j.sendSystemMessage(Texto.aviso(estaba ? "&e" + nombre + " ya no puede construir contigo." : "&c" + nombre + " no estaba en tu lista."));
 		}
 		// Desde una ventana, se vuelve a ella con la lista al día: la de esa parcela o, con un 0, la de los amigos.
-		int ventana = c.getNodes().stream().anyMatch(n -> n.getNode().getName().equals("ventana")) ? IntegerArgumentType.getInteger(c, "ventana") : -1;
+		int ventana = ventana(c, -1);
 		if (ventana == 0) {
 			Ventanas.amigo(j);
 		} else if (ventana > 0) {

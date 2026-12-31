@@ -110,7 +110,7 @@ public final class Perfil {
 				b = Ventanas.con(b, "cara=" + this.cara);
 			}
 			if (!propia) {
-				return this.cara != null ? b : Ventanas.con(b, "icono=" + this.icono);
+				return this.cara != null ? b : Ventanas.con(b, "icono=" + this.icono + ";figura=" + this.figura);
 			}
 			StringBuilder m = new StringBuilder("zona=" + this.forma.name().toLowerCase() + ";de=" + p.clave() + ";figura=" + this.figura);
 			if (this.seccion != null) {
