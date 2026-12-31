@@ -700,6 +700,15 @@
  "preguntas": ["cómo quito a un amigo", "eliminar a un amigo", "borrar a un amigo de la lista", "dejar de ser amigos", "cancelar una solicitud de amistad", "rechazar una solicitud de amistad"],
  "respuesta": "Escribe \"/amigos\", haz clic en su nombre y pulsa «Quitar de mis amigos». Si además puede construir contigo, retírale el permiso con \"/parcela permisos\"."},
 
+{"id": "amigos_voz", "tema": "llamar por voz a un amigo",
+ "preguntas": ["cómo llamo a un amigo por voz", "llamar a un amigo", "hacer una llamada", "hablar por voz con un amigo que está lejos", "colgar una llamada", "contestar una llamada"],
+ "respuesta": "Escribe \"/amigos\", haz clic en su nombre y pulsa «Llamar por voz», o \"/amigos llamar\" y su nombre. Cuando conteste, hablaréis a cualquier distancia: mantén pulsada la X. Los dos necesitáis CalvosCraft Launcher.",
+ "bedrock": "El chat de voz es de CalvosCraft Launcher, para Java. Desde Bedrock, habla con tus amigos con \"/mensaje\", su nombre y el texto."},
+
+{"id": "amigos_jugar", "tema": "invitar a un amigo a una partida",
+ "preguntas": ["cómo invito a un amigo a una partida", "invitar a un amigo a jugar", "jugar una partida con un amigo", "invitar a los juegos del calvo"],
+ "respuesta": "Escribe \"/amigos\", haz clic en su nombre y pulsa «Invitar a jugar». Elige un juego y recibirá tu invitación. Si ya te has apuntado a una partida, también puedes invitarlo desde \"/juegos\"."},
+
 {"id": "permisos", "tema": "dar permiso para construir en tu parcela",
  "preguntas": ["dar permiso a alguien en mi parcela", "construir con un amigo", "que mi amigo construya en mi parcela", "meter a un amigo en mi parcela", "que un amigo pueda construir conmigo", "cómo invito a alguien a mi parcela", "compartir la parcela", "mi amigo no puede construir en mi parcela", "quién puede construir en mi parcela", "dar permiso en mi base", "añadir a un amigo a mi parcela", "permisos de la parcela"],
  "respuesta": "Escribe \"/parcela permisos\" y elige a quién, sea amigo tuyo o no. Podrá construir y abrir cofres en todas tus parcelas y en todas tus bases, aunque no estés en línea. También puedes hacerlo en la placa de tu parcela."},

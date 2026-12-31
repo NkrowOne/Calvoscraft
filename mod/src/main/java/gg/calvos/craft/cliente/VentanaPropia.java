@@ -1520,10 +1520,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				posada(p, this.marcas.get("figura"), x + this.margen() / 2F, y + h / 2, this.estrecha ? 58 : 66, s);
 			} else if (this.marcas.containsKey("cara")) {
 				p.cara(piel(this.marcas.get("cara")), true, x + 13, y + h / 2 - 14, 28, 6, this.principal ? 0xFFF8C55A : this.peligro ? PELIGRO : ARGB.srgbLerp(.4F + .6F * s, CARTA, CARTA2));
-				if (this.marcas.containsKey("linea")) {
-					p.caja(x + 33, y + h / 2 + 6, 12, 12, 6, ARGB.srgbLerp(.4F + .6F * s, CARTA, CARTA2));
-					p.caja(x + 35, y + h / 2 + 8, 8, 8, 4, VERDE);
-				}
+				this.enLinea(p, x + 39, y + h / 2 + 12, ARGB.srgbLerp(.4F + .6F * s, CARTA, CARTA2));
 			} else if (this.marcas.containsKey("imagen")) {
 				boolean corona = this.marcas.get("imagen").equals("corona");
 				p.imagen(this.marcas.get("imagen"), x + (corona ? 14 : 13), y + h / 2 - (corona ? 13 : 10.5F), corona ? 26 : 28, corona ? 26 : 21, corona ? ORO : 0xFFFFFFFF);
@@ -1575,6 +1572,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				p.borde(x + k, y + 1 + k, w - 2 * k, h - 2 - 2 * k, 8, 1.5F, ARGB.color(Math.round(255 * s), this.peligro ? CORAL : BARRA));
 			}
 			this.dibujo(p, x + 21, y + h / 2, 26);
+			this.enLinea(p, x + 31, y + h / 2 + 10, ARGB.srgbLerp(s, HUNDIDA, CARTA2));
 			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - (this.quitar ? 72 : 50), false);
 			if (this.quitar) {
 				p.icono("cerrar", x + w - 16, y + h / 2, 12, ARGB.srgbLerp(s, CORAL, 0xFFFFB0AE));
@@ -1592,6 +1590,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.dibujo(p, tx + 8, y + h / 2, 18);
 			p.texto("fina_12", t, tx + 24, y + h / 2 + 4, BLANCO);
 			this.cortado = this.ayuda != null;
+		}
+
+		/** El punto verde de quien está jugando ahora, en la esquina de su cara. */
+		private void enLinea(Pintor p, float cx, float cy, int fondo) {
+			if (this.marcas.containsKey("linea")) {
+				p.caja(cx - 6, cy - 6, 12, 12, 6, fondo);
+				p.caja(cx - 4, cy - 4, 8, 8, 4, VERDE);
+			}
 		}
 
 		private void dibujo(Pintor p, float cx, float cy, int lado) {

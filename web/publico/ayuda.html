@@ -187,7 +187,7 @@
     <li><b>Grande</b><span>72 × 72 bloques</span><strong>15&nbsp;000 monedas</strong></li>
   </ul>
   <ul class="ordenes texto">
-    <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. <a href="#anadir-amigos">Añádelos</a> en la placa de la entrada o con <code>/amigos</code>.</span></li>
+    <li><b>Tú y quien elijas</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. <a href="#permisos">Da permiso</a> en la placa de la entrada o con <code>/parcela permisos</code>.</span></li>
     <li><b>Las visitas</b><span>Solo pueden usar puertas, botones y bancos de trabajo. No construyen ni abren tus cofres.</span></li>
   </ul>
   <section class="parte" id="placa">
@@ -276,18 +276,19 @@
   </section>
 </article>
 
-<article class="capitulo" id="amigos" data-grupo="Empezar" data-busca="añadir amigo permiso jugar juntos teletransporte tp tpa tpahere tpaccept ir traer aceptar mensaje msg privado susurrar responder correo mail ignorar bloquear molestar grupo voz">
+<article class="capitulo" id="amigos" data-grupo="Empezar" data-busca="añadir amigo amistad solicitud permiso permisos construir llamar llamada invitar jugar juntos teletransporte tp tpa tpahere tpaccept ir traer aceptar mensaje msg privado susurrar responder correo mail ignorar bloquear molestar grupo voz">
   <img class="foto-guia" src="/img/ayuda-amigos.webp" alt="Tres jugadores en la terraza de una parcela, con mesas, sillas y plantas" width="1120" height="630" loading="lazy">
   <h2>Jugar con amigos</h2>
   <p class="entradilla">Construid en la misma parcela, reuníos en cualquier lugar y hablad sin salir del juego.</p>
   <ol class="lista-pasos">
-    <li><b>Comparte tu parcela.</b> Escribe <code>/amigos</code> y <a href="#anadir-amigos">añade a quien quieras</a>.</li>
+    <li><b>Envía una solicitud.</b> Escribe <code>/amigos</code> y <a href="#anadir-amigos">búscalo por su nombre</a>.</li>
+    <li><b>Construid juntos.</b> Escribe <code>/parcela permisos</code> y <a href="#permisos">elige quién construye contigo</a>.</li>
     <li><b>Reuníos.</b> Escribe <code>/ir</code> y <a href="#reunirse">elige con quién</a>.</li>
     <li><b>Hablad en privado.</b> <code>/mensaje Nombre Texto</code> solo lo lee esa persona. <span class="solo-java">También puedes abrir el chat y hacer clic en su nombre.</span> Para contestar, basta con <code>/responder</code> y tu respuesta.</li>
   </ol>
   <ul class="ordenes texto">
     <li><b>Si no está conectado</b><span>Escríbele un correo con <code>/correo enviar Nombre Texto</code>. Lo recibirá al entrar y podrá leerlo con <code>/correo</code>.</span></li>
-    <li class="solo-java"><b>Por voz</b><span>Acércate y mantén pulsada la tecla <b>X</b>, o crea un grupo para hablar a cualquier distancia. <a href="#voz">Cómo funciona la voz</a>.</span></li>
+    <li class="solo-java"><b>Por voz</b><span>Acércate y mantén pulsada la tecla <b>X</b>, o escribe <code>/amigos llamar Nombre</code> para hablar a cualquier distancia. <a href="#voz">Cómo funciona la voz</a>.</span></li>
     <li><b>Si alguien te molesta</b><span><code>/ignorar Nombre</code> oculta sus mensajes. Escríbelo otra vez para volver a verlos.</span></li>
   </ul>
   <section class="parte" id="anadir-amigos">
@@ -295,9 +296,21 @@
     <div>
       <h3>Añadir a un amigo</h3>
       <ol class="lista-pasos">
-        <li><b>Abre la ventana.</b> Escribe <code>/amigos</code>, o <span class="solo-java">haz clic derecho en</span><span class="solo-bedrock">toca</span> la placa de la entrada de tu parcela: ahí ves quién construye contigo.</li>
-        <li><b>Elige a tu amigo.</b> Si está conectado, pulsa <b>Añadir a</b> y su nombre. Si no, escribe su nombre y pulsa <b>Añadir</b>.</li>
-        <li><b>Ya puede construir</b> y abrir cofres en todas tus parcelas, aunque no estés en línea. Para retirarle el permiso, pulsa su nombre.</li>
+        <li><b>Envíale una solicitud.</b> Escribe <code>/amigos</code>, pulsa <b>Añadir un amigo</b> y escribe tres letras de su nombre. No hace falta que esté en línea.</li>
+        <li><b>La otra persona debe aceptarla.</b> Las que recibes tú aparecen en una tarjeta y se guardan en <code>/amigos</code>.</li>
+        <li><b>Pulsa su nombre</b> para ir a su lado, visitar su parcela, enviarle un paquete<span class="solo-java">, llamarlo por voz</span> o invitarlo a una partida.</li>
+      </ol>
+      <p>Recibirás un aviso cuando un amigo se conecte.<span class="solo-java"> En la lista de la tecla <b>Tab</b>, tus amigos aparecen los primeros.</span></p>
+    </div>
+  </section>
+  <section class="parte" id="permisos">
+    <img src="/img/ayuda-menu-permisos.webp" alt="Ventana Permisos para construir, con quienes construyen contigo y a quién puedes dar permiso" width="726" height="568" loading="lazy">
+    <div>
+      <h3>Dar permiso para construir</h3>
+      <ol class="lista-pasos">
+        <li><b>Abre la ventana.</b> Escribe <code>/parcela permisos</code>, o <span class="solo-java">haz clic derecho en</span><span class="solo-bedrock">toca</span> la placa de la entrada de tu parcela.</li>
+        <li><b>Elige a quién.</b> Puede ser cualquier jugador, sea amigo tuyo o no. Tus amigos aparecen los primeros.</li>
+        <li><b>Ya puede construir</b> y abrir cofres en todas tus parcelas y en todas tus <a href="#bases">bases</a>, aunque no estés en línea. Para retirarle el permiso, pulsa su nombre.</li>
       </ol>
     </div>
   </section>
@@ -328,7 +341,7 @@
     <h3>Pregúntale tus dudas</h3>
     <p>Escribe <code>/ivy</code> y tu pregunta. Si escribes solo <code>/ivy</code>, se abre su ventana, que también está en el menú de <code>/ayuda</code>. Responde en unos segundos, estés donde estés. La pregunta y la respuesta las ven todos. Por ejemplo:</p>
     <ul class="ordenes copiables">
-      <li><button type="button" data-copiar="/ivy ¿Cómo añado a un amigo?">/ivy ¿Cómo añado a un amigo?</button><span>Para construir juntos en tu parcela.</span></li>
+      <li><button type="button" data-copiar="/ivy ¿Cómo añado a un amigo?">/ivy ¿Cómo añado a un amigo?</button><span>Para veros en el mapa y jugar juntos.</span></li>
       <li><button type="button" data-copiar="/ivy ¿Cómo consigo monedas?">/ivy ¿Cómo consigo monedas?</button><span>Todas las formas de ganarlas.</span></li>
       <li><button type="button" data-copiar="/ivy ¿Dónde construyo mi base?">/ivy ¿Dónde construyo mi base?</button><span>A partir de qué distancia de la ciudad se puede.</span></li>
       <li><button type="button" data-copiar="/ivy ¿Cómo subo a la noria?">/ivy ¿Cómo subo a la noria?</button><span>Cómo llegar, subir y bajar.</span></li>
@@ -891,7 +904,7 @@
       <ol class="lista-pasos">
         <li><b>Consigue un Centinela</b> en <a href="#armeria">la Armería</a>. El primero es gratis; los demás cuestan 1000 monedas.</li>
         <li><b>Colócalo.</b> Lo recibes en el inventario. Ve a tu base, llévalo en la mano y <span class="solo-java">haz clic derecho en</span><span class="solo-bedrock">toca</span> el suelo. Lo conservas aunque mueras.</li>
-        <li><b>Construye con tranquilidad.</b> Dentro de la línea azul, solo tú y <a href="#anadir-amigos">tus amigos</a> podéis construir, romper y abrir cofres.</li>
+        <li><b>Construye con tranquilidad.</b> Dentro de la línea azul, solo tú y <a href="#permisos">quienes tengan tu permiso</a> podéis construir, romper y abrir cofres.</li>
       </ol>
     </div>
   </section>
@@ -1106,7 +1119,7 @@
         <ol class="lista-pasos">
           <li><b>Comprueba tu micrófono.</b> Pulsa la <b>V</b> y abre los ajustes: ahí lo eliges y te escuchas para probarlo.</li>
           <li><b>Mantén pulsada la X y habla.</b> Se te oye a unos 48 bloques.</li>
-          <li><b>Crea un grupo</b> en el menú de voz para hablar con tus amigos a cualquier distancia. Puede llevar contraseña.</li>
+          <li><b>Llama a un amigo</b> con <code>/amigos llamar Nombre</code>: hablaréis a cualquier distancia. Para hablar con varios, crea un grupo en el menú de voz.</li>
         </ol>
       </div>
     </details>
@@ -1121,10 +1134,10 @@
           <li><b>Administra tus casas.</b> En «Mis casas» guardas el lugar donde estás. Con los tres puntos de cada una la renombras, la mueves a donde estás o la eliminas.</li>
           <li><b>Guarda un sitio.</b> Pulsa la H para guardar el lugar en el que estás, o haz clic derecho en cualquier punto del mapa.</li>
           <li><b>Revisa tus sitios.</b> En «Opciones» puedes editarlos, ocultarlos, enviarlos a un amigo o eliminarlos.</li>
-          <li><b>Añade a tus amigos.</b> Pulsa «Añadir un amigo» y escribe tres letras de su nombre. No hace falta que esté en línea.</li>
-          <li><b>Encuéntralos.</b> Si os habéis añadido los dos, verás su cara en el minimapa y en el mapa. Pulsa «Guíame hasta allí» en sus «Opciones» y sigue la flecha.</li>
+          <li><b>Añade a tus amigos.</b> Pulsa «Añadir un amigo» y escribe tres letras de su nombre. Os veréis en el mapa cuando acepte tu solicitud.</li>
+          <li><b>Encuéntralos.</b> Verás su cara en el minimapa y en el mapa. Pulsa «Guíame hasta allí» en sus «Opciones» y sigue la flecha.</li>
           <li><b>Reúnete con ellos.</b> En «Opciones», elige «Ir a su lado» o «Que venga aquí». La otra persona debe aceptar tu petición de teletransporte.</li>
-          <li><b>Envíales algo.</b> Desde el mismo menú puedes mandar un mensaje, un paquete o monedas. Si no están en línea, envíales un correo.</li>
+          <li><b>Envíales algo.</b> Desde el mismo menú puedes mandar un mensaje, un paquete o monedas, invitarlos a jugar o llamarlos por voz. Si no están en línea, envíales un correo.</li>
           <li><b>Envíale un sitio.</b> Haz clic derecho en el mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe.</li>
           <li><b>Decide quién te ve.</b> El botón «Me ven» te oculta de todos tus amigos. Para ocultarte de uno solo, abre sus opciones.</li>
         </ol>
@@ -1383,7 +1396,8 @@
       <li><button type="button" data-copiar="/parcela visitar 12">/parcela visitar 12</button><span>Visita la número 12 antes de decidirte.</span></li>
       <li><button type="button" data-copiar="/parcela reclamar ">/parcela reclamar 12</button><span>Reclama o compra la número 12.</span></li>
       <li><button type="button" data-copiar="/parcela info">/parcela info</button><span>De quién es la parcela en la que estás.</span></li>
-      <li><button type="button" data-copiar="/amigos">/amigos</button><span>Elige quién puede construir en tus parcelas.</span></li>
+      <li><button type="button" data-copiar="/amigos">/amigos</button><span>Tus amigos y tus solicitudes de amistad.</span></li>
+      <li><button type="button" data-copiar="/parcela permisos">/parcela permisos</button><span>Elige quién puede construir en tus parcelas y en tus bases.</span></li>
       <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visita la parcela de otra persona.</span></li>
       <li><button type="button" data-copiar="/inmobiliaria">/inmobiliaria</button><span>Una flecha te guía hasta Amparo, para comprar y vender parcelas.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
@@ -1545,7 +1559,7 @@
     </details>
     <details>
       <summary>¿Cómo juego con un amigo?</summary>
-      <p>Añádelo a tu parcela con <code>/amigos</code> y escribe <code>/ir</code> para reuniros. Lo explicamos en <a href="#amigos">Jugar con amigos</a>.</p>
+      <p>Envíale una solicitud con <code>/amigos</code>, dale permiso para construir con <code>/parcela permisos</code> y escribe <code>/ir</code> para reuniros. Lo explicamos en <a href="#amigos">Jugar con amigos</a>.</p>
     </details>
     <details class="solo-java">
       <summary>Nadie me oye por el chat de voz</summary>

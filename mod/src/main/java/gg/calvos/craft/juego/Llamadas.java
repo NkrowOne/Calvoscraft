@@ -21,6 +21,9 @@ public final class Llamadas {
 
 	/** Lo que se necesita del chat de voz, sin depender de él: lo pone Telefonia, si está instalado. */
 	interface Telefono {
+		/** Si lo lleva instalado, aunque lo tenga desactivado. */
+		boolean tiene(UUID quien);
+
 		/** Si puede hablar y oír ahora. */
 		boolean puede(UUID quien);
 
@@ -62,6 +65,10 @@ public final class Llamadas {
 		return telefono != null && telefono.puede(j.getUUID());
 	}
 
+	private static String sinVoz(ServerPlayer j) {
+		return telefono != null && telefono.tiene(j.getUUID()) ? "Tienes el chat de voz desactivado. Pulsa V para activarlo." : "El chat de voz viene con CalvosCraft Launcher, en la versión de Java.";
+	}
+
 	/** Si tiene sentido ofrecérselo. */
 	static boolean posible(ServerPlayer j, UUID quien) {
 		ServerPlayer otro = conectado(quien);
@@ -85,7 +92,7 @@ public final class Llamadas {
 			return nombre + " no está en línea.";
 		}
 		if (!puede(j)) {
-			return "El chat de voz viene con CalvosCraft Launcher, en la versión de Java.";
+			return sinVoz(j);
 		}
 		if (!puede(otro)) {
 			return nombre + " no tiene ahora el chat de voz.";
@@ -125,7 +132,7 @@ public final class Llamadas {
 			return "La llamada de " + nombre + " ya ha terminado.";
 		}
 		if (!puede(j) || !puede(otro)) {
-			return "No se ha podido hacer la llamada: " + (puede(j) ? nombre + " no tiene ahora el chat de voz." : "tu chat de voz no está conectado.");
+			return "No se ha podido hacer la llamada: " + (puede(j) ? nombre + " no tiene ahora el chat de voz." : "tienes el chat de voz desactivado. Pulsa V para activarlo.");
 		}
 		UUID grupo = telefono.grupo(de);
 		if (grupo == null) {

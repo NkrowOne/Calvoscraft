@@ -258,10 +258,10 @@ final class TarjetaJuego {
 		return w;
 	}
 
-	/** Lo que se gana, que es la primera frase del detalle, o cuántos van si no lo dice. */
+	/** Quién lo invita o lo que se gana, que es la primera frase del detalle, o cuántos van si no lo dice. */
 	private static String premio(Tarjetas.Tarjeta t, boolean caras) {
 		String primera = t.que.detalle().split("\\. ")[0];
-		return primera.startsWith("Gana hasta") ? " · " + primera : caras ? " · " + cuantos() : "";
+		return primera.startsWith("Gana hasta") || primera.startsWith("Te invita") ? " · " + primera : caras ? " · " + cuantos() : "";
 	}
 
 	private static String cuantos() {

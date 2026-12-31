@@ -29,6 +29,12 @@ public final class Telefonia implements VoicechatPlugin, Llamadas.Telefono {
 	}
 
 	@Override
+	public boolean tiene(UUID quien) {
+		VoicechatConnection c = this.voz.getConnectionOf(quien);
+		return c != null && c.isInstalled();
+	}
+
+	@Override
 	public boolean puede(UUID quien) {
 		VoicechatConnection c = this.voz.getConnectionOf(quien);
 		return c != null && c.isInstalled() && c.isConnected() && !c.isDisabled();

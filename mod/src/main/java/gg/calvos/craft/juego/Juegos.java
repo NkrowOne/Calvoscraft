@@ -360,11 +360,12 @@ public final class Juegos {
 		return Peticiones.mostrar(j, new PeticionPayload(APUNTADO, "juego_" + partida.tipo.clave(), null, cabecera(), partida.tipo.nombre, "Estás en la lista. " + (quienFalta().isEmpty() ? "" : quienFalta() + ". ") + lista(), "Ver los juegos", "Salir de la lista", quedan, ESPERA), "/juegos", "/juegos salir");
 	}
 
-	private static void convocar(Tipo cual, ServerPlayer quien) {
+	/** @return el amigo al que ha invitado quien convoca, o null */
+	private static ServerPlayer convocar(Tipo cual, ServerPlayer quien) {
 		ServerLevel nivel = CalvosCraft.servidor().getLevel(MUNDO);
 		if (nivel == null) {
 			CalvosCraft.LOG.error("Falta la dimensión calvoscraft:juegos");
-			return;
+			return null;
 		}
 		partida = cual.nueva(nivel);
 		convoca = quien == null ? null : quien.getUUID();
@@ -379,7 +380,7 @@ public final class Juegos {
 		INVITADOS.clear();
 		if (torneo && !Torneo.primera()) {
 			APUNTADOS.addAll(Torneo.siguen());
-			return; // El resto ya sabe que hay torneo: puede entrar desde /juegos.
+			return null; // El resto ya sabe que hay torneo: puede entrar desde /juegos.
 		}
 		if (quien != null) {
 			APUNTADOS.add(quien.getUUID());
@@ -407,6 +408,7 @@ public final class Juegos {
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
 				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 		}
+		return amigo;
 	}
 
 	/** Lo pide un jugador. */
@@ -427,8 +429,8 @@ public final class Juegos {
 			int faltan = cual.minimo() - conectados().size();
 			encima(j, "&6" + cual.nombre + " &7· &fHacen falta " + numero(cual.minimo()) + " jugadores: " + (faltan == 1 ? "falta" : "faltan") + " &e" + faltan);
 		} else if (puede(j)) {
-			convocar(cual, j);
-			j.sendSystemMessage(Texto.aviso("&aHas convocado «" + cual.nombre + "». &f" + (cual.minimo() > 2 ? "Empieza en 1 minuto si os apuntáis al menos " + numero(cual.minimo()) + "." : "Empieza en 1 minuto; antes si se apuntan todos.")));
+			ServerPlayer amigo = convocar(cual, j);
+			j.sendSystemMessage(Texto.aviso("&aHas convocado «" + cual.nombre + "»" + (amigo == null ? "" : " y has invitado a " + amigo.getGameProfile().name()) + ". &f" + (cual.minimo() > 2 ? "Empieza en 1 minuto si os apuntáis al menos " + numero(cual.minimo()) + "." : "Empieza en 1 minuto; antes si se apuntan todos.")));
 			nota(j);
 		}
 	}
@@ -519,7 +521,10 @@ public final class Juegos {
 			alDia();
 			sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1);
 			nota(j);
-			traer(j);
+			ServerPlayer amigo = traer(j);
+			if (amigo != null) {
+				j.sendSystemMessage(Texto.aviso("&fHas invitado a " + amigo.getGameProfile().name() + "."));
+			}
 		} else {
 			entrar(j, false, 0, 1);
 			titulo(j, "", "&fVuela para ver mejor. &eLanza tomates", 5, 50, 15);
@@ -566,8 +571,8 @@ public final class Juegos {
 			String yo = j.getGameProfile().name();
 			boolean fuera = !Viajes.estaEnCasa(otro);
 			int quedan = Math.max(20, espera - t);
-			String detalle = "Te invita a jugar a «" + partida.tipo.nombre + "». " + premio(otro, partida.tipo) + (fuera ? "Se juega en la ciudad: viajas al aceptar." : partida.tipo.breve + ".");
-			if (!Peticiones.mostrar(otro, new PeticionPayload(INVITACION, "", j.getUUID(), cabecera(), yo, detalle, fuera ? "Ir a jugar" : "Participar", "Ahora no", quedan, ESPERA), "/juegos participar", "", fuera)) {
+			String detalle = "Te invita " + yo + ". " + premio(otro, partida.tipo) + (fuera ? "Se juega en la ciudad: viajas al aceptar." : partida.tipo.breve + ".");
+			if (!Peticiones.mostrar(otro, new PeticionPayload(INVITACION, "juego_" + partida.tipo.clave(), null, cabecera(), partida.tipo.nombre, detalle, fuera ? "Ir a jugar" : "Participar", "Ahora no", quedan, ESPERA), "/juegos participar", "", fuera)) {
 				var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a jugar a «" + partida.tipo.nombre + "». Empieza en " + Math.max(1, quedan / 20) + " s. ");
 				otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas)));
 			}
@@ -582,10 +587,13 @@ public final class Juegos {
 			return null;
 		}
 		String dice = invitar(j, e.quien);
+		if (INVITADOS.contains(j.getUUID() + " " + e.quien)) {
+			return CalvosCraft.servidor().getPlayerList().getPlayer(e.quien);
+		}
 		if (dice != null) {
 			j.sendSystemMessage(Texto.aviso("&f" + dice));
 		}
-		return INVITADOS.contains(j.getUUID() + " " + e.quien) ? CalvosCraft.servidor().getPlayerList().getPlayer(e.quien) : null;
+		return null;
 	}
 
 	/** El comando /juegos salir. */

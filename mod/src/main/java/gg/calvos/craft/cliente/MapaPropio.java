@@ -114,7 +114,7 @@ public final class MapaPropio {
 	private String nota;
 	private float notaY;
 	/** El panel se está usando para añadir a un amigo; y si se han desplegado los que no están en línea. */
-	private boolean anade, ausentes;
+	private boolean anade, ausentes, enviadas;
 	/** Lo último que se ha pedido al servidor, y cuándo se escribió la última letra. */
 	private String pedido, escrito = "";
 	private long pedida, letra;
@@ -743,9 +743,9 @@ public final class MapaPropio {
 		}
 	}
 
-	/** Primero quien espera respuesta y, después, quien está más cerca. */
+	/** Primero quien espera respuesta; después, los amigos, empezando por quien está más cerca; y al final, quien aún no ha contestado. */
 	private List<Fila> amigos() {
-		return GentePropia.gente.amigos().stream().sorted(Comparator.comparingInt((Persona p) -> p.trato() == Trato.TE_ANADIO ? 0 : sitio(p) != null ? 1 : p.enLinea() ? 2 : 3)
+		return GentePropia.gente.amigos().stream().sorted(Comparator.comparingInt((Persona p) -> p.trato() == Trato.TE_ANADIO ? 0 : p.trato() == Trato.ESPERA ? 4 : sitio(p) != null ? 1 : p.enLinea() ? 2 : 3)
 			.thenComparingDouble(p -> {
 				Amigo a = sitio(p);
 				return a == null ? 0 : a.mundo() == this.mundo() ? Puntos.lejos(a.x(), a.z()) : Double.MAX_VALUE;
@@ -754,17 +754,24 @@ public final class MapaPropio {
 
 	private Grupo grupoAmigos(List<Fila> todos) {
 		List<Fila> l = new ArrayList<>(todos);
-		long fuera = GentePropia.gente.amigos().stream().filter(p -> !p.enLinea() && p.trato() != Trato.TE_ANADIO).count();
-		if (fuera > AUSENTES) {
-			if (!this.ausentes) {
-				l = new ArrayList<>(l.subList(0, l.size() - (int) fuera));
-			}
-			l.add(new Fila("ausentes", fuera + " sin conexión", "Tus otros amigos", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32),
-				null, this.ausentes ? "Ocultar" : "Ver", false, () -> this.ausentes = !this.ausentes, null));
-		}
+		int fuera = (int) GentePropia.gente.amigos().stream().filter(p -> !p.enLinea() && p.trato() == Trato.MUTUO).count();
+		int esperan = (int) GentePropia.gente.amigos().stream().filter(p -> p.trato() == Trato.ESPERA).count(), fin = l.size() - esperan;
+		plegar(l, fin, esperan, this.enviadas, "enviadas", " solicitudes enviadas", "Sin respuesta", () -> this.enviadas = !this.enviadas); // De atrás adelante: así no se mueve lo que falta.
+		plegar(l, fin - fuera, fuera, this.ausentes, "ausentes", " sin conexión", "Tus otros amigos", () -> this.ausentes = !this.ausentes);
 		l.add(new Fila("anadir", "Añadir un amigo", "Busca su nombre", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, "Buscar", todos.isEmpty(), () -> this.anadir(true), null));
 		boolean oculto = GentePropia.gente.oculto();
 		return new Grupo("Amigos", l, null, todos.isEmpty() ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
+	}
+
+	/** Si son muchas, esas filas se juntan en una que las despliega. */
+	private static void plegar(List<Fila> l, int desde, int cuantas, boolean abiertas, String id, String nombre, String detalle, Runnable cambia) {
+		if (cuantas <= AUSENTES) {
+			return;
+		}
+		if (!abiertas) {
+			l.subList(desde, desde + cuantas).clear();
+		}
+		l.add(desde + (abiertas ? cuantas : 0), new Fila(id, cuantas + nombre, detalle, "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, abiertas ? "Ocultar" : "Ver", false, cambia, null));
 	}
 
 	/** Los jugadores que ha encontrado el servidor para lo que se ve escrito, sin los que ya están en la lista. */

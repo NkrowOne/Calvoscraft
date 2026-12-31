@@ -15,6 +15,17 @@
      ]
     },
     {
+     "icono": "ender_pearl",
+     "titulo": "Juega con tus amigos",
+     "cambios": [
+      "Haz clic en un amigo en &e/amigos &fpara ir a su lado, visitar su parcela, enviarle un paquete o invitarlo a jugar.",
+      "Invítalo a una partida de los Juegos del Calvo: recibirá una tarjeta con tu nombre.",
+      {"texto": "Llámalo por voz para hablar a cualquier distancia. La llamada termina cuando uno de los dos cuelga.", "solo": "java"},
+      "Cuando un amigo se conecte, recibirás un aviso. Puedes silenciarlo en tu perfil, en «Notificaciones».",
+      {"texto": "En la lista de la tecla &eTab&f, tus amigos aparecen los primeros.", "solo": "java"}
+     ]
+    },
+    {
      "icono": "oak_fence_gate",
      "titulo": "Permisos para construir",
      "cambios": [
