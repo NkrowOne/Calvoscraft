@@ -411,10 +411,13 @@ def trofeo(cual):
 
 # --- Bedrock --------------------------------------------------------------------------------------------------------------------
 def cubos(cual, nombre, atlas, escala, lugar):
+    return laminas(nombre, *pieza(cual, nombre, FIERAS[cual]["piezas"][nombre][4]).elementos((0, 24, 0)), atlas, escala, lugar)
+
+
+def laminas(nombre, l, im, atlas, escala, lugar):
     """Las láminas de una pieza como cubos de Bedrock, donde la x va al revés que en Java. lugar: dónde cae el centro, en píxeles."""
     from generar_bedrock import r
 
-    l, im = pieza(cual, nombre, FIERAS[cual]["piezas"][nombre][4]).elementos((0, 24, 0))
     y0, k, salen = atlas.poner(nombre, im), im.width / 16, []
     for e in l:
         a, b = ([(v - 8) * escala for v in e[q]] for q in ("from", "to"))

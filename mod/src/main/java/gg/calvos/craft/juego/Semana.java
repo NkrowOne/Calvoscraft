@@ -151,11 +151,11 @@ public final class Semana {
 	/** Para jugar con más gente: una cada semana, en este orden. No coinciden con los mismos planes hasta pasadas 77 semanas. */
 	private static final List<Tarea> EN_GRUPO = List.of(
 		aqui("Juega 3 partidas en grupo", 3, "", "Tres personas o más, en /juegos", Items.FIREWORK_ROCKET, "grupo", MenuJuegos::abrir),
-		aqui("Vence al Rey Creeper", 1, "", "Con dos personas más, en /juegos", Items.CREEPER_HEAD, "rey", MenuJuegos::abrir),
+		aqui("Vence a los esbirros", 1, "", "Con dos personas más, en /juegos", Items.CREEPER_HEAD, "rey", MenuJuegos::abrir),
 		aqui("Gana en «Simón dice»", 1, "", "Contra otras personas, en /juegos", Items.BELL, "gana_dice", MenuJuegos::abrir),
 		aqui("Abre el globo de carga", 1, "", "Cuenta para todo tu grupo", Items.CHEST, "globo", Carga::guiar),
 		aqui("Gana en «La patata caliente»", 1, "", "Contra otras personas, en /juegos", Items.BAKED_POTATO, "gana_patata", MenuJuegos::abrir),
-		aqui("Supera el asalto", 1, "", "Sábado o domingo, en /juegos", Items.GOLDEN_SWORD, "asalto", MenuJuegos::abrir),
+		aqui("Supera el asalto", 1, "", "El sábado a las 22:00, en /juegos", Items.GOLDEN_SWORD, "asalto", MenuJuegos::abrir),
 		aqui("Gana en «Brocha gorda»", 1, "", "Contra otras personas, en /juegos", Items.BRUSH, "gana_brocha", MenuJuegos::abrir)
 	);
 	/** Las de todo el servidor: la cantidad es por cada jugador activo y se fija el lunes. */

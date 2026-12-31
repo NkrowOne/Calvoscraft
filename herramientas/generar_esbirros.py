@@ -2,8 +2,10 @@
 """Los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo.
 
 Cada uno se esculpe por piezas (escultor.py), con el origen en su articulación, para poder moverlas. ESBIRROS dice dónde va cada una y de cuál cuelga.
-Con --fotos CARPETA los dibuja enteros, junto a un jugador, sin abrir el juego.
+De ahí salen los modelos de Java, esbirros.json (lo que lee mod/.../ciudad/Esbirro.java) y las entidades del paquete de Bedrock.
+Con --fotos CARPETA los dibuja enteros, y con --gestos CARPETA, en todas sus posturas, sin abrir el juego.
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -12,7 +14,8 @@ import numpy as np
 from PIL import Image
 
 from escultor import Escultura, giro
-from generar_fieras import HUESO, Taller, azar, mezcla
+from generar_fieras import HUESO, Taller, azar, laminas, mezcla
+from modelador import RES
 
 ORO = {"c": (236, 180, 60), "metal": 0.7, "brillo": 0.7}
 
@@ -312,15 +315,15 @@ def saetera_pierna(t):
 
 def saetera_arco(t):
     """Un arco más alto que ella, con una flecha puesta. Origen, en la mano; la flecha apunta hacia delante."""
-    palo = [(0, 23, 5.6), (0, 20.6, 1.4), (0, 14, -2.6), (0, 6, -1.6), (0, 0, 0), (0, -6, -1.6), (0, -14, -2.6), (0, -20.6, 1.4), (0, -23, 5.6)]
+    palo = [(0, 22, 5.6), (0, 20, 1.4), (0, 14, -2.6), (0, 6, -1.6), (0, 0, 0), (0, -6, -1.6), (0, -14, -2.6), (0, -20, 1.4), (0, -22, 5.6)]
     t.pon(t.tubo(palo, (0.7, 1.1, 1.5, 1.6, 1.5, 1.6, 1.5, 1.1, 0.7)), "madera")
     t.pon(t.tubo([(0, 3, -0.8), (0, -3, -0.8)], (1.9, 1.9)), "cuero")
     for s in (-1, 1):
-        t.pon(t.bola((0, s * 23, 5.8), 1.3), "oro")
+        t.pon(t.bola((0, s * 22, 5.8), 1.3), "oro")
         for y, z in ((6.4, -1.8), (14, -2.6), (19.4, 0.4)):
             t.pon(t.bola((0, s * y, z), (1.95, 0.8, 1.95)), "oro")
         t.pon(t.tubo([(0, s * 14, -3.6), (0, s * 17, -6.8)], (1.0, 0.2)), "hueso")
-        t.pon(t.tubo([(0, s * 22.8, 5.8), (0, 0, 6.6)], (0.36, 0.36)), "cuerda")
+        t.pon(t.tubo([(0, s * 21.8, 5.8), (0, 0, 6.6)], (0.36, 0.36)), "cuerda")
     t.pon(t.tubo([(0, 0.8, 7), (0, 0.8, -12)], (0.6, 0.6)), "madera")
     for s in (-1, 1):
         t.pon(t.tubo([(0, 0.8, -17.4), (0, 0.8 + s * 2.4, -11.8)], (0.4, 0.75)), "hierro")
@@ -454,8 +457,8 @@ def verdugo_hacha(t):
 #: monta: papel -> (pieza, de cuál cuelga, articulación respecto a ella, giro en reposo x, y, z)
 ESBIRROS = {
     "alcaide": {
-        "nombre": "El Alcaide", "escala": 1.75, "paleta": ALCAIDE,
-        "piezas": {"torso": (alcaide_torso, (0, 8, 0), 0.5, 1.5), "cabeza": (alcaide_cabeza, (0, 8, -2), 0.5, 1.0), "brazo": (alcaide_brazo, (0, -12, 0), 0.5, 1.0),
+        "ancho": 2.8, "alto": 5.6, "escala": 1.55, "paleta": ALCAIDE,
+        "piezas": {"torso": (alcaide_torso, (0, 6, 0), 0.5, 1.5), "cabeza": (alcaide_cabeza, (0, 8, -2), 0.5, 1.0), "brazo": (alcaide_brazo, (0, -12, 0), 0.5, 1.0),
                    "pierna": (alcaide_pierna, (0, -7, -1), 0.5, 1.0), "puerta": (alcaide_puerta, (0, 0, 0), 0.5, 1.0), "bola": (alcaide_bola, (0, -8, -8), 0.5, 1.0)},
         "monta": {"torso": ("torso", None, (0, 18, 0), (0, 0, 0)), "cabeza": ("cabeza", "torso", (0, 24.6, -6), (0, 0, 0)),
                   "derecho": ("brazo", "torso", (-16.4, 17, 0.6), (62, 0, -14)), "izquierdo": ("brazo", "torso", (16.4, 17, 0.6), (46, 0, 8)),
@@ -463,7 +466,7 @@ ESBIRROS = {
                   "bola": ("bola", "derecho", (0, -22, -1.6), (-58, 0, 10)), "puerta": ("puerta", "izquierdo", (0, -19, -8.4), (-46, -10, 0))},
     },
     "saetera": {
-        "nombre": "La Saetera", "escala": 1.7, "paleta": SAETERA,
+        "ancho": 2.2, "alto": 5.5, "escala": 1.5, "paleta": SAETERA,
         "piezas": {"torso": (saetera_torso, (0, 10, 4), 0.5, 1.0), "cabeza": (saetera_cabeza, (0, 6, 2), 0.5, 1.0), "brazo": (saetera_brazo, (0, -12, 0), 0.5, 1.0),
                    "pierna": (saetera_pierna, (0, -11, -1), 0.5, 1.0), "arco": (saetera_arco, (0, 0, -3), 0.5, 1.0)},
         "monta": {"torso": ("torso", None, (0, 24, 0), (0, 0, 0)), "cabeza": ("cabeza", "torso", (0, 21.4, -1), (0, 0, 0)),
@@ -472,7 +475,7 @@ ESBIRROS = {
                   "arco": ("arco", "izquierdo", (0, -23, -0.8), (-62, 0, -8))},
     },
     "verdugo": {
-        "nombre": "El Verdugo", "escala": 1.75, "paleta": VERDUGO,
+        "ancho": 2.5, "alto": 5.6, "escala": 1.55, "paleta": VERDUGO,
         "piezas": {"torso": (verdugo_torso, (0, 5, 0), 0.5, 1.0), "cabeza": (verdugo_cabeza, (0, 6, 0), 0.5, 1.0), "brazo": (verdugo_brazo, (0, -11, 0), 0.5, 1.0),
                    "pierna": (verdugo_pierna, (0, -10, -1), 0.5, 1.0), "hacha": (verdugo_hacha, (0, 8, 0), 0.5, 1.0)},
         "monta": {"torso": ("torso", None, (0, 21.4, 0), (0, 0, 0)), "cabeza": ("cabeza", "torso", (0, 23.4, -1.6), (0, 0, 0)),
@@ -485,11 +488,37 @@ ESBIRROS = {
 
 def lugares(cual, postura=None):
     """papel -> (origen, giro) de cada pieza, con las que cuelgan de otras ya colocadas."""
-    salen = {}
+    postura = postura or {}
+    alza, vuelca, sube = postura.get("cuerpo", (0, 0, 0))
+    todo, salen = (np.array((0, sube, 0), float), giro(x=alza, z=vuelca)), {}
     for papel, (_, de, donde, g) in ESBIRROS[cual]["monta"].items():
-        o, m = salen[de] if de else (np.zeros(3), np.eye(3))
-        g = np.array(g, float) + np.array((postura or {}).get(papel, (0, 0, 0)), float)
+        o, m = salen[de] if de else todo
+        p = postura.get(papel, (0, 0, 0))
+        if isinstance(p, M):
+            salen[papel] = (o + m @ np.array(donde, float), todo[1] @ giro(*p))
+            continue
+        g = np.array(g, float) + np.array(p, float)
         salen[papel] = (o + m @ np.array(donde, float), m @ giro(*g))
+    return salen
+
+
+def sueltos(m):
+    """Los grados x, y, z de un giro, como los entiende giro()."""
+    return np.degrees((math.asin(np.clip(-m[1, 2], -1, 1)), math.atan2(m[0, 2], m[2, 2]), math.atan2(m[1, 0], m[1, 1])))
+
+
+def angulos(cual, gesto):
+    """papel -> sus tres grados respecto a la pieza que la sujeta, los más cercanos a los del reposo para que no dé vueltas de más."""
+    postura, salen = POSTURAS[cual].get(gesto, {}), {}
+    l = lugares(cual, postura)
+    for papel, (_, de, _, g) in ESBIRROS[cual]["monta"].items():
+        p = postura.get(papel, (0, 0, 0))
+        if not isinstance(p, M):
+            salen[papel] = tuple(float(a + b) for a, b in zip(g, p))
+            continue
+        x, y, z = sueltos(l[de][1].T @ l[papel][1])
+        otras = [[a + 360 * round((b - a) / 360) for a, b in zip(q, g)] for q in ((x, y, z), (180 - x, y + 180, z + 180))]
+        salen[papel] = tuple(round(float(v), 1) for v in min(otras, key=lambda q: sum(abs(a - b) for a, b in zip(q, g))))
     return salen
 
 
@@ -510,6 +539,46 @@ def pieza(cual, nombre, dado=None):
     return e.tallar(t.usada)
 
 
+# --- Cómo se mueven ---------------------------------------------------------------------------------------------------------
+class M(tuple):
+    """Cómo queda una pieza respecto a la figura, y no a la que la sujeta: así un arma apunta a donde se quiere."""
+
+    def __new__(cls, *a):
+        return super().__new__(cls, a)
+
+
+#: En el orden de Esbirro.Gesto.
+GESTOS = ("nada", "alza", "baja", "abre", "gira", "taja", "cubre", "apunta", "lluvia", "mareo", "muere")
+#: Lo que cambia cada pieza respecto al reposo, en grados (x, y, z). «cuerpo» mueve la figura entera: levanta la cara, vuelca de lado y sube, en píxeles.
+POSTURAS = {
+    "alcaide": {
+        "alza": {"torso": (10, 0, 0), "derecho": (100, 0, 4), "izquierdo": (-14, 0, 0), "bola": M(100, 0, 0), "cabeza": (6, 0, 0)},
+        "baja": {"torso": (-30, 0, 0), "derecho": (2, 0, 10), "izquierdo": (-30, 0, 6), "bola": M(28, 0, 0), "cabeza": (14, 0, 0), "pierna0": (14, 0, 0), "pierna1": (-14, 0, 0)},
+        "abre": {"torso": (0, 40, 0), "cabeza": (0, -34, 0), "derecho": (-34, 0, -44), "bola": M(30, 60, 0)},
+        "gira": {"torso": (-6, 0, 0), "derecho": (-50, 0, -66), "izquierdo": (-20, 0, 40), "bola": M(40, 90, 0)},
+        "cubre": {"torso": (-10, 0, 0), "derecho": (-44, 0, 0), "izquierdo": (26, 40, 0), "puerta": M(4, 0, 0), "cabeza": (-6, 0, 0), "bola": M(20, 0, 0)},
+        "mareo": {"torso": (-18, 0, 0), "derecho": (-34, 0, 0), "izquierdo": (-24, 0, 0), "cabeza": (-16, 0, 10), "bola": M(34, 0, 0), "puerta": M(-10, 0, 0)},
+        "muere": {"cuerpo": (84, 0, 8), "derecho": (-50, 0, -50), "izquierdo": (-30, 0, 50), "cabeza": (10, 0, 0)},
+    },
+    "saetera": {
+        "alza": {"torso": (-16, 0, 0), "derecho": (-50, 0, -14), "izquierdo": (-20, 0, 20), "pierna0": (34, 0, 0), "pierna1": (-24, 0, 0)},
+        "apunta": {"torso": (0, 26, 0), "cabeza": (0, -24, 0), "izquierdo": (26, -26, -10), "arco": M(0, 0, 0), "derecho": (62, -62, 0), "pierna0": (12, 0, 0), "pierna1": (-14, 0, 0)},
+        "lluvia": {"torso": (14, 26, 0), "cabeza": (22, -24, 0), "izquierdo": (60, -26, -10), "arco": M(52, 0, 0), "derecho": (104, -62, 0), "pierna0": (12, 0, 0), "pierna1": (-14, 0, 0)},
+        "mareo": {"torso": (-26, 0, 0), "derecho": (-6, 0, 0), "izquierdo": (-30, 0, 0), "cabeza": (-20, 0, 12), "arco": M(-20, 0, 0)},
+        "muere": {"cuerpo": (84, 0, 5), "derecho": (20, 0, -60), "izquierdo": (-30, 0, 50), "cabeza": (10, 0, 0)},
+    },
+    "verdugo": {
+        "alza": {"torso": (14, 0, 0), "derecho": (118, 0, 14), "izquierdo": (150, 0, -10), "hacha": M(50, 0, 0), "cabeza": (6, 0, 0), "pierna0": (24, 0, 0), "pierna1": (-20, 0, 0)},
+        "baja": {"torso": (-38, 0, 0), "derecho": (18, 0, 14), "izquierdo": (70, 0, -10), "hacha": M(-104, 0, 0), "cabeza": (20, 0, 0), "pierna0": (30, 0, 0), "pierna1": (-28, 0, 0)},
+        "abre": {"torso": (0, 46, 0), "cabeza": (0, -40, 0), "derecho": (20, 0, -44), "hacha": M(0, 45, 80), "pierna0": (18, 0, 0), "pierna1": (-18, 0, 0)},
+        "gira": {"torso": (-8, 0, 0), "derecho": (-34, 0, -68), "izquierdo": (0, 0, 66), "hacha": M(0, 0, 90)},
+        "taja": {"torso": (-12, -50, 0), "cabeza": (0, 40, 0), "derecho": (44, 0, 20), "hacha": M(0, -127, 90), "pierna0": (-14, 0, 0), "pierna1": (20, 0, 0)},
+        "mareo": {"torso": (-24, 0, 0), "derecho": (-26, 0, 6), "izquierdo": (16, 0, 0), "cabeza": (-18, 0, 12), "hacha": M(-108, 20, 0)},
+        "muere": {"cuerpo": (84, 0, 5), "derecho": (0, 0, -40), "izquierdo": (0, 0, 60), "cabeza": (10, 0, 0)},
+    },
+}
+
+
 FONDO = (138, 178, 232)
 
 
@@ -521,6 +590,21 @@ def recortada(e, giro_y, alto, t):
     return q.resize((q.width // 2, q.height // 2), Image.LANCZOS).convert("RGBA")
 
 
+def hoja(cual, dado=0.8, giro_y=28):
+    """Todos los gestos, uno al lado de otro."""
+    ims = []
+    for g in GESTOS:
+        if g == "nada" or g in POSTURAS[cual]:
+            e, usada = entera(cual, 0.7, ((-40, -6, -44), (40, 66, 44)), dado, POSTURAS[cual].get(g))
+            e.tallar(usada)
+            ims.append(e.foto(giro_y, 8, 6))
+    n = 4
+    h = Image.new("RGB", (n * ims[0].width, -(-len(ims) // n) * ims[0].height), FONDO)
+    for i, im in enumerate(ims):
+        h.paste(im, (i % n * im.width, i // n * im.height))
+    return h
+
+
 def fotos(d, cuales, giro_y=28, dado=0.4):
     for cual in cuales:
         e, usada = entera(cual, 0.86, ((-34, 0, -34), (34, 62, 24)), dado)
@@ -528,7 +612,79 @@ def fotos(d, cuales, giro_y=28, dado=0.4):
         recortada(e, giro_y, 6, 20).save(d / f"{cual}.png")
 
 
+def guion(cual):
+    """Lo que lee el juego: las piezas, de cuál cuelga cada una y los grados de cada gesto."""
+    q = ESBIRROS[cual]
+    papeles = list(q["monta"])
+    return {
+        "escala": q["escala"], "ancho": q["ancho"], "alto": q["alto"],
+        "piezas": [{"modelo": f"esbirro/{cual}_{p}", "papel": papel, "de": papeles.index(de) if de else -1, "eje": donde, "centro": q["piezas"][p][1]} for papel, (p, de, donde, _) in q["monta"].items()],
+        "gestos": [list(angulos(cual, g).values()) for g in GESTOS],
+        "cuerpo": [(*POSTURAS[cual].get(g, {}).get("cuerpo", (0, 0, 0)), int(g == "mareo")) for g in GESTOS],
+    }
+
+
+def bedrock(cual):
+    """Cada pieza cuelga de tres huesos, uno por giro. Los movimientos son los de Esbirro.java."""
+    from generar_bedrock import BEDROCK, Atlas, P, entidad, geometria, guardar, r
+
+    q, s, nombre = ESBIRROS[cual], ESBIRROS[cual]["escala"], f"esbirro_{cual}"
+    atlas, huesos, anima, ejes, suaviza, nacen = Atlas(), [{"name": "todo", "pivot": [0, 0, 0]}], {}, {}, [], []
+    todos, g = {n: angulos(cual, n) for n in GESTOS}, P("gesto")
+
+    def mide(v, valores):
+        """Una medida que va hacia la de cada gesto. Si no cambia nunca, es solo un número."""
+        if len(set(valores)) == 1:
+            return r(valores[0])
+        va = " + ".join([str(r(valores[0]))] + [f"({g} == {k}) * {r(x - valores[0])}" for k, x in enumerate(valores) if abs(x - valores[0]) > 0.05])
+        suaviza.append(f"v.{v} = v.{v} + ({va} - v.{v}) * v.k;")
+        nacen.append(f"v.{v} = {r(valores[0])};")
+        return f"v.{v}"
+
+    paso, onda = "v.anda * math.sin(v.t * 480)", "v.tiembla * math.sin(v.t * 300)"
+    vaiven = {("pierna0", 0): f"26 * {paso}", ("pierna1", 0): f"-26 * {paso}", ("derecho", 0): f"-7 * {paso} + 1.5 * math.sin(v.t * 100)", ("izquierdo", 0): f"7 * {paso} - 1.5 * math.sin(v.t * 100)",
+              ("torso", 1): f"5 * {paso}", ("torso", 2): f"6 * {onda}", ("cabeza", 1): f"4 * math.sin(v.t * 60) + 16 * {onda}", ("cabeza", 0): "v.tiembla * 8 * math.cos(v.t * 300)"}
+    for papel, (p, de, donde, _) in q["monta"].items():
+        o = ejes[papel] = (ejes[de] if de else np.zeros(3)) + np.array(donde, float) * s
+        pivote, cuelga = {"pivot": [r(-o[0]), r(o[1]), r(o[2])]}, de or "todo"
+        for i, eje, signo in ((1, "y", "-"), (0, "x", "-"), (2, "z", "")):
+            v = mide(f"{papel}_{eje}", [todos[n][papel][i] for n in GESTOS])
+            mas = vaiven.get((papel, i))
+            hueso = papel if eje == "z" else f"{papel}_{eje}"
+            h = {"name": hueso, "parent": cuelga, **pivote}
+            if v or mas:
+                anima[hueso] = {"rotation": [f"{signo}({v}{' + ' + mas if mas else ''})" if k == i else 0 for k in range(3)]}
+            if eje == "z":
+                h["cubes"] = laminas(p, *pieza(cual, p, q["piezas"][p][3]).elementos((0, 24, 0)), atlas, s, o + np.array(q["piezas"][p][1]) * s)
+            huesos.append(h)
+            cuelga = hueso
+    c = [guion(cual)["cuerpo"][k] for k in range(len(GESTOS))]
+    alza, vuelca, sube = (mide(n, [x[i] for x in c]) for i, n in enumerate(("alza", "vuelca", "sube")))
+    mide("tiembla", [x[3] for x in c])
+    anima["todo"] = {"rotation": [f"-({alza})", 0, vuelca], "position": [0, f"{sube} * {s} + v.anda * 0.9 * math.abs(math.sin(v.t * 480))", 0]}
+    print("Bedrock:", cual, sum(len(h.get("cubes", ())) for h in huesos), "láminas")
+    guardar(BEDROCK / f"textures/entity/{nombre}/entera.png", atlas.imagen())
+    guardar(BEDROCK / f"models/entity/{nombre}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"{nombre}.entera", atlas.ancho, atlas.alto, huesos, (10, 9, 3.5))]})
+    antes = ["v.k = math.min(1, q.delta_time * 9);", *suaviza, "v.anda = v.anda + (math.min(1, q.ground_speed * 0.5) - v.anda) * v.k;", "v.t = v.t + q.delta_time;"]
+    entidad(nombre, ["entera"], ["entera"], {"todo": {"geometry": "Geometry.entera", "materials": [{"*": "Material.default"}], "textures": ["Texture.entera"]}},
+            animaciones={"vida": {"loop": True, "bones": anima}}, scripts={"initialize": [*nacen, "v.anda = 0;", "v.t = 0;", "v.k = 0;"], "pre_animation": antes, "animate": ["vida"]})
+
+
+def main():
+    for n, q in ESBIRROS.items():
+        for p in q["piezas"]:
+            print(n, p, *pieza(n, p).escribir(f"esbirro/{n}_{p}"))
+        bedrock(n)
+    (RES.parent.parent / "calvoscraft/esbirros.json").write_text(json.dumps({n: guion(n) for n in ESBIRROS}, separators=(",", ":")) + "\n")
+
+
 if __name__ == "__main__":
     if "--fotos" in sys.argv:
         k = sys.argv.index("--fotos")
         fotos(Path(sys.argv[k + 1]), sys.argv[k + 2:] or list(ESBIRROS))
+    elif "--gestos" in sys.argv:
+        k = sys.argv.index("--gestos")
+        for c in sys.argv[k + 2:] or list(ESBIRROS):
+            hoja(c).save(Path(sys.argv[k + 1]) / f"gestos_{c}.png")
+    else:
+        main()
