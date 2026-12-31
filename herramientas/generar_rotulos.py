@@ -1214,8 +1214,9 @@ def herramientas():
 def panoplia_clasica():
     """Un escudo entre dos espadas, sobre el mostrador de Casilda."""
     r = Rotulo("panoplia_clasica", 5, 1.2)
-    for ruta, x, rol in (("arma/larga", -1.7, -62), ("arma/cometa", 0, 0), ("arma/sable", 1.7, 62)):
-        r.ajena(ruta, 0.62, x, 0, 0.1, rol)
+    # El escudo, más pequeño: es tan alto como el hueco que queda entre el cartel y el techo.
+    for ruta, x, y, tamano, rol in (("arma/larga", -1.7, 0, 0.62, -62), ("arma/cometa", 0, 0.05, 0.32, 0), ("arma/sable", 1.7, 0, 0.62, 62)):
+        r.ajena(ruta, tamano, x, y, 0.1, rol)
     return r
 
 
