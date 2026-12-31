@@ -314,9 +314,9 @@ public final class Ventanas {
 
 	static void bienvenida(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(List.of(
-			// Solo se cierra: la línea de arriba ya señala el camino (Seguimiento.guia).
+			// Solo se cierra: la línea de arriba ya señala el camino (Recorrido.saludo).
 			principal(boton("chest", "&d&lConocer a Ivy", "&7Sigue la flecha hasta ella: está en esta plaza", 210, null)),
-			boton("spyglass", "&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
+			boton("compass", "&6&lIr por libre", "&7Tu pasaporte te espera en «Mi perfil»", 210, orden("/pasaporte libre"))
 		));
 		if (Modpack.de(j) == Modpack.Estado.NO) {
 			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
@@ -328,7 +328,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fIvy te espera en la plaza con un regalo.\n&fDespués, te dará tu parcela &agratuita&f."), List.of(),
+			cuerpo("&fIvy te espera en la plaza con un regalo y tu &bpasaporte&f:\n&fdoce planes para conocer la ciudad y ganar monedas."), List.of(),
 			botones, null, 1
 		);
 	}

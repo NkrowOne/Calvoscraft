@@ -329,6 +329,9 @@ public final class Perfil {
 			encargo.destaca = true;
 			l.add(encargo);
 		}
+		if (!Recorrido.completo(id)) {
+			l.add(opcion(Forma.FILA, Recorrido.FIGURA, "book", "Tu pasaporte", Recorrido.resumen(j), "/pasaporte").lleva(Recorrido.van(id), Recorrido.TODOS));
+		}
 		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
 		String activa = Misiones.activa(id);
 		Opcion m = opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : "Misión de " + Misiones.historia(activa).corto, misiones.detalle(), "/misiones");
@@ -387,6 +390,10 @@ public final class Perfil {
 		int paquetes = Paqueteria.porRecoger(id);
 		if (paquetes > 0) {
 			l.add(paquetes == 1 ? new Pendiente("paquetes", "Recoge un paquete", "un paquete") : new Pendiente("paquetes", "Recoge " + paquetes + " paquetes", paquetes + " paquetes"));
+		}
+		Pendiente plan = Recorrido.pendiente(j);
+		if (plan != null) {
+			l.add(plan);
 		}
 		// El de un paquete que sigue en el buzón ya está dicho.
 		int avisos = (int) Buzon.de(id).stream().filter(r -> !r.visto && !(paquetes > 0 && Paqueteria.FIGURA.equals(r.figura))).count();

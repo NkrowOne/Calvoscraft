@@ -288,7 +288,8 @@ public final class Tarjetas {
 		// Muchos logros se consiguen al fabricar algo: con el inventario abierto, la tarjeta espera a que se cierre.
 		boolean inventario = mc.gui.screen() instanceof AbstractContainerScreen<?>;
 		for (Tarjeta t : TODAS) {
-			if (inventario && t.logro != null && t.seVa == 0) {
+			// Los sellos del pasaporte llegan a menudo con una ventana abierta, que las tapa.
+			if (t.seVa == 0 && (inventario && t.logro != null || mc.gui.screen() != null && t.que.id().startsWith("sello:"))) {
 				t.acaba = Math.max(t.acaba, ahora + AL_CERRAR);
 			}
 			if (t.seVa == 0 && ahora >= t.acaba) {

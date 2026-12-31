@@ -54,6 +54,8 @@ FOTOS = {
     "coleccion": ("web:ayuda-trofeos.webp", 0.5, 0.45, 0.90),
     "amigos": ("web:ayuda-amigos.webp", 0.5, 0.55, 0.90),
     "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
+    "lola": ("novatos/fondos/lola.png",),
+    "pasaporte": ("novatos/fondos/pasaporte.png",),
     # Las estancias del catálogo de recetas (CatalogoRecetas.java)
     "mueble_salon": (MUEBLES + "salon.png", 0.56, 0.36, 0.80),
     "mueble_dormitorio": (MUEBLES + "dormitorio.png", 0.5, 0.33, 0.80),

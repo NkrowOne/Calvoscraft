@@ -105,7 +105,7 @@ final class Coleccion {
 				case TITULOS -> List.of(
 					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList()),
-					new Grupo("Retos", List.of(currante(j), campeon(j)))
+					new Grupo("Retos", List.of(deLaCasa(j), currante(j), campeon(j)))
 				);
 				case GORROS -> List.of(
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
@@ -161,6 +161,18 @@ final class Coleccion {
 			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
 			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + x.precio(),
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
+		);
+	}
+
+	/** El de quien completa su pasaporte. */
+	private static Pieza deLaCasa(ServerPlayer j) {
+		UUID id = j.getUUID();
+		Capricho x = Recorrido.DE_LA_CASA;
+		boolean suyo = Clase.TITULO.tiene(id, x), puesto = suyo && x.equals(Clase.TITULO.puesto(id));
+		return new Pieza(
+			"titulo/" + x.clave(), x.nombre(), x.color(), "&6", Items.NAME_TAG, "Completa los doce sellos de tu pasaporte.",
+			puesto ? "En uso" : suyo ? "Conseguido" : Recorrido.van(id) + " de " + Recorrido.TODOS + " sellos", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
+			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver el pasaporte", Recorrido::abrir)
 		);
 	}
 

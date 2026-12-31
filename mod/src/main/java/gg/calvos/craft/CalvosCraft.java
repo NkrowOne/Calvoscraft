@@ -36,6 +36,7 @@ import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Deshacer;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
@@ -222,6 +223,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Feria.registrar();
 		Propio.registrar();
 		Taller.registrar();
+		Recorrido.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
@@ -330,6 +332,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Mercado.salir(j.getUUID());
 			Armas.salir(j.getUUID());
 			Feria.salir(j);
+			Recorrido.salir(j.getUUID());
 			Ambientes.salir(j.getUUID());
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());

@@ -94,6 +94,7 @@ public final class Peticiones {
 		return switch (id.split(":", 2)[0]) {
 			case "viaje", "voz", "amigo", "sitio" -> Notificaciones.Tipo.AMIGOS;
 			case Concurso.TARJETA, Juegos.INVITACION -> Notificaciones.Tipo.EVENTOS;
+			case Recorrido.TARJETA -> Notificaciones.Tipo.ENTRADA;
 			default -> null;
 		};
 	}
@@ -269,7 +270,7 @@ public final class Peticiones {
 				continue;
 			}
 			String id = p.que.id();
-			Formularios.lista(j, Texto.de(p.que.apartado()), "§f§l" + p.que.titulo() + "§r\n§f" + p.que.detalle(), List.of(
+			Formularios.lista(j, Texto.de(p.que.apartado()), "§f§l" + p.que.titulo() + "§r\n" + Formularios.texto(j, Texto.de("&f" + p.que.detalle())), List.of(
 				new Formularios.Boton(p.que.aceptar(), "ui/confirm", () -> contestar(j, id, true)),
 				new Formularios.Boton(p.que.rechazar(), "ui/cancel", () -> contestar(j, id, false))
 			), () -> true, () -> {});

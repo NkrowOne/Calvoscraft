@@ -197,6 +197,7 @@ public final class Cuentas {
 		}
 		guardar(j.getUUID(), new Java(c.java, c.nombre));
 		Vinculos.unir(j.getUUID(), c.java, c.nombre);
+		Recorrido.unir(j.getUUID(), c.java);
 		CalvosCraft.LOG.info("Cuentas unidas: {} ({}) juega como {} ({})", suyo, j.getUUID(), c.nombre, c.java);
 		ServerPlayer enJava = CalvosCraft.servidor().getPlayerList().getPlayer(c.java);
 		if (enJava != null) {
@@ -231,6 +232,7 @@ public final class Cuentas {
 		}
 		String nombre = Parcelas.nombre(bedrock);
 		guardar(bedrock, null);
+		Recorrido.unir(bedrock, j.getUUID());
 		CalvosCraft.LOG.info("Cuentas separadas: {} ({}) y {} ({})", nombre, bedrock, j.getGameProfile().name(), j.getUUID());
 		if (desdeBedrock) {
 			j.connection.disconnect(Component.literal("Cuentas separadas. Vuelve a entrar y jugarás como " + nombre + "."));

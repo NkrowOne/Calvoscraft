@@ -70,6 +70,12 @@ final class Bazar {
 		};
 	}
 
+	/** Lo que le cuesta a ese jugador, con el descuento de Lola si lo tiene: el que se enseña y el que se cobra. */
+	static int precioPara(UUID id, String clave) {
+		int precio = precio(clave);
+		return Instrumentos.vende(clave) && Trompeta.rebaja(id) ? Trompeta.rebajado(precio) : precio;
+	}
+
 	/** Lo que vende Gus, del más barato al más caro. */
 	static List<Feria.Objeto> genero(boolean rarezas) {
 		return Feria.TODOS.stream().filter(o -> o.clase() == Feria.Clase.JUGUETE && RAREZAS.contains(o.clave()) == rarezas).sorted(Comparator.comparingInt(o -> precio(o.clave()))).toList();
@@ -80,15 +86,25 @@ final class Bazar {
 		return a != null ? Armas.tiene(id, a) : Feria.tiene(id, Feria.de(clave));
 	}
 
-	/** Cobra las monedas y lo entrega. @return lo que se le contesta */
-	static String comprar(ServerPlayer j, String clave) {
-		int precio = precio(clave);
-		if (precio == 0 || suyo(j.getUUID(), clave)) {
+	/** Cobra las monedas y lo entrega. @param visto el precio que estaba viendo @return lo que se le contesta */
+	static String comprar(ServerPlayer j, String clave, int visto) {
+		UUID id = j.getUUID();
+		int precio = precioPara(id, clave);
+		boolean rebajado = precio < precio(clave);
+		if (precio == 0 || suyo(id, clave)) {
 			return "Ya es tuyo.";
 		}
-		if (!Parcelas.pagar(j.getUUID(), precio, Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar")) {
+		if (precio > visto) {
+			return "Tu descuento ha caducado: cuesta ¤" + Texto.numero(precio) + ".";
+		}
+		if (Parcelas.cuenta(id).monedas < precio) {
 			return Compras.faltan(j, precio);
 		}
+		Parcelas.anotar(Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar", -precio);
+		Parcelas.cambiar(id, c -> {
+			c.monedas -= precio;
+			c.rebajaHasta = rebajado ? 0 : c.rebajaHasta; // Vale una sola vez.
+		});
 		entregar(j, clave);
 		return Compras.hecha(j, precio);
 	}
@@ -116,17 +132,22 @@ final class Bazar {
 
 		@Override
 		protected int cuesta(Articulo a) {
+			return precioPara(this.jugador.getUUID(), a.clave());
+		}
+
+		@Override
+		protected int antes(Articulo a) {
 			return precio(a.clave());
 		}
 
 		protected final Accion conMonedas(String clave) {
-			int precio = precio(clave);
+			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
 			return new Accion(this.paraComprar("comprar " + clave, precio), llega ? Tono.ORO : Tono.GRIS, null, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.confirmado("comprar " + clave, "¤" + Texto.numero(precio))) {
-					this.contestar(comprar(j, clave));
+					this.contestar(comprar(j, clave, precio));
 				}
 			});
 		}

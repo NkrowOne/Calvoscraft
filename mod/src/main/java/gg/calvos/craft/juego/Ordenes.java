@@ -33,7 +33,7 @@ public final class Ordenes {
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
-		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("amigos", Set.of("sitio")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("amigos", Set.of("sitio")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino")),
 		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
@@ -46,7 +46,7 @@ public final class Ordenes {
 		for (String nombre : new String[] {
 			"ayuda", "ivy", "novedades", "discord",
 			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
-			"ciudad", "salvaje", "tumba", "noria", "casa",
+			"ciudad", "salvaje", "tumba", "noria", "casa", "pasaporte",
 			"perfil", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "casino", "fiesta", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
@@ -114,6 +114,7 @@ public final class Ordenes {
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
 		costumbre("caza", "cazar", "nochedecaza", "criaturas", "monstruos", "hunt");
 		costumbre("descubrir", "descubre", "lugares", "lugar", "ruta", "turismo", "estatuas", "monumentos");
+		costumbre(Recorrido.CLAVE, "sellos", "sello", "recorrido", "novato", "empezar", "tutorial", "guia", "primerospasos");
 		costumbre("descubrir mundo", "exploracion", "construcciones", "estructuras", "mundolibre");
 		costumbre("tesoro", "tesoros", "mapatesoro", "mapadeltesoro", "cabecilla", "cabecillas");
 		costumbre("ir", "tp", "teleport", "viajar");

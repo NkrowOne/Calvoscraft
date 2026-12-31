@@ -32,7 +32,7 @@ abstract class MenuEscaparate extends Botonera {
 	/** Las mismas cifras que en el generador. */
 	private static final int PASOS = 90, VISTA = 29;
 	private static final Lamina LAMINA = new Lamina("menu_escaparate.json", "escaparate");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC9D3EA, TINTA = 0x3A2408, ORO = 0xFFD66E, TUYO = 0x3E7F5A;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC9D3EA, TINTA = 0x3A2408, ORO = 0xFFD66E, REBAJA = 0x7FE09A, TUYO = 0x3E7F5A;
 	/** La ficha de la derecha: dónde empieza el texto y lo que puede medir. */
 	private static final int FICHA = 102, ANCHO = 65, RENGLONES = 8;
 	private static final int POR_FILA = 9, FILAS = 2;
@@ -93,6 +93,15 @@ abstract class MenuEscaparate extends Botonera {
 	/** Lo que va en su etiqueta cuando caben todos en un estante: su precio, 0 si solo se gana o -1 si no lleva. */
 	protected int cuesta(Articulo a) {
 		return -1;
+	}
+
+	/** Lo que cuesta sin descuento. */
+	protected int antes(Articulo a) {
+		return this.cuesta(a);
+	}
+
+	private boolean rebajado(Articulo a) {
+		return !a.suyo && this.cuesta(a) < this.antes(a);
 	}
 
 	/** En la lista de Bedrock, lo que distingue a ese artículo antes de su precio, o nada. */
@@ -189,7 +198,7 @@ abstract class MenuEscaparate extends Botonera {
 		for (int k = 0; k < Math.min(2, nombre.size()); k++) {
 			t.append(LAMINA.escribir("escaparate_nombre" + (nombre.size() == 1 ? 1 : k), 8.5, FICHA, nombre.get(k), CLARO));
 		}
-		t.append(LAMINA.escribir("escaparate_tipo", 5.8, FICHA, a.tipo, a.color));
+		t.append(this.rebajado(a) ? LAMINA.escribir("escaparate_tipo", 5.8, FICHA, "Antes, ¤" + this.antes(a), REBAJA) : LAMINA.escribir("escaparate_tipo", 5.8, FICHA, a.tipo, a.color));
 		if (this.tinte() >= 0) {
 			t.append(LAMINA.pieza(d.get("colores").getAsString())).append(LAMINA.en(d.getAsJsonArray("color").get(this.tinte() / 4).getAsString(), 100 + 17 * (this.tinte() % 4), 17, 0xFFFFFF));
 		} else {
@@ -229,7 +238,7 @@ abstract class MenuEscaparate extends Botonera {
 		t.append(LAMINA.en(datos().getAsJsonObject("etiquetas").get(a.suyo ? "tuyo" : precio == 0 ? "premio" : "precio").getAsString(), 7 + 18 * n, 18, 0xFFFFFF));
 		if (precio > 0 && !a.suyo) {
 			boolean largo = precio > 9_999;
-			t.append(LAMINA.centrar(largo ? "escaparate_precio_largo" : "escaparate_precio", largo ? 5 : 6, 16 + 18 * n, String.valueOf(precio), precio > this.tengo() ? Toldo.GRIS : ORO));
+			t.append(LAMINA.centrar(largo ? "escaparate_precio_largo" : "escaparate_precio", largo ? 5 : 6, 16 + 18 * n, String.valueOf(precio), precio > this.tengo() ? Toldo.GRIS : this.rebajado(a) ? REBAJA : ORO));
 		}
 	}
 
@@ -321,7 +330,7 @@ abstract class MenuEscaparate extends Botonera {
 
 	private String precio(Articulo a) {
 		int precio = this.cuesta(a);
-		return (this.detalle(a).isEmpty() ? "" : "&7" + this.detalle(a) + " · ") + (a.suyo ? "&aTuyo" : precio > 0 ? (precio > this.tengo() ? "&c¤" : "&e¤") + Texto.numero(precio) : "&7Se consigue jugando");
+		return (this.detalle(a).isEmpty() ? "" : "&7" + this.detalle(a) + " · ") + (a.suyo ? "&aTuyo" : precio > 0 ? (precio > this.tengo() ? "&c¤" : "&e¤") + Texto.numero(precio) + (this.rebajado(a) ? " &7(antes, ¤" + Texto.numero(this.antes(a)) + ")" : "") : "&7Se consigue jugando");
 	}
 
 	private ItemStack color(String color, int k) {

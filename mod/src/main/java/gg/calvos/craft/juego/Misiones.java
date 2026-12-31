@@ -485,6 +485,15 @@ public final class Misiones {
 		return null;
 	}
 
+	/** Abre su misión, si tiene una para él. @return si la tiene */
+	public static boolean ofrecer(ServerPlayer j, String quien) {
+		if (!Sesion.iniciada(j) || Obra.activa(j) || estado(j, quien) != Estado.DISPONIBLE) {
+			return false;
+		}
+		MenuMisiones.abrir(j, quien);
+		return true;
+	}
+
 	/** Una caricia a Nube. */
 	public static void acariciar(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
@@ -549,6 +558,7 @@ public final class Misiones {
 		}
 		Mercado.asentar(j);
 		celebrar(j, v, h, paga, fin);
+		Recorrido.hecho(j, Recorrido.Sello.VECINO);
 		return new Cobro(paga, cual, fin);
 	}
 

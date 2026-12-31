@@ -43,7 +43,7 @@ public final class Instrumentos {
 
 	static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, null, frase.isEmpty() ? "Elige uno y pruébalo." : frase);
+		abrir(j, null, Trompeta.rebaja(j.getUUID()) ? "Lo prometido: ¤" + Trompeta.DESCUENTO + " menos." : frase.isEmpty() ? "Elige uno y pruébalo." : frase);
 	}
 
 	/** Con ese instrumento a la vista, o el primero. */

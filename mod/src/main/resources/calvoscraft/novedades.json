@@ -1,6 +1,39 @@
 {
  "actualizaciones": [
   {
+   "id": "pasaporte",
+   "version": "2.1",
+   "resumen": "un pasaporte con doce planes y la trompeta de Lola",
+   "apartados": [
+    {
+     "icono": "filled_map",
+     "titulo": "Tu pasaporte",
+     "cambios": [
+      "Doce planes para conocer la ciudad, en el orden que quieras. Escribe &e/pasaporte&f o ábrelo en «Mi perfil».",
+      "Elige un plan y una flecha te lleva hasta allí. Al terminarlo, recibes un sello y &e¤25&f.",
+      "Si completas los doce, consigues el título «De la casa».",
+      "Si ya jugabas, los planes que habías hecho aparecen con su sello.",
+      "Las invitaciones se pueden desactivar en «Mi perfil», en Notificaciones."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/trompeta",
+     "titulo": "La trompeta de Lola",
+     "cambios": [
+      "Lola te presta su trompeta. Tócala ante Vito y ante Gus, devuélvesela y consigue un descuento de &e¤300&f en Musicalvos.",
+      "El descuento sirve para un instrumento de &e¤1000&f o más, durante siete días."
+     ]
+    },
+    {
+     "icono": "writable_book",
+     "titulo": "Vecinos",
+     "cambios": [
+      "Si sigues la flecha hasta Gus o hasta la abuela Pura por una misión, te la ofrecen al hablar con ellos."
+     ]
+    }
+   ]
+  },
+  {
    "id": "aspectos-armas",
    "version": "2.0",
    "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",

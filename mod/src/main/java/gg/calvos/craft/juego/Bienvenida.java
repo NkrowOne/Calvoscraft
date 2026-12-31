@@ -302,6 +302,7 @@ public final class Bienvenida {
 				}
 			}
 		}
+		Recorrido.entrar(j);
 		LLEGADAS.put(j.getUUID(), new Llegada(CalvosCraft.servidor().getTickCount() + LOGO, nuevo, false));
 		if (!nuevo) { // A quien llega por primera vez lo guía Ivy.
 			Recordatorio.entrar(j);
