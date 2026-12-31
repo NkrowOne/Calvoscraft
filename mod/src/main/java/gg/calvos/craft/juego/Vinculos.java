@@ -346,7 +346,19 @@ public final class Vinculos {
 		}
 	}
 
+	/** Si quiere ese aviso por Discord; null si no se le puede enviar ninguno. */
+	static Boolean elegido(ServerPlayer j, Aviso cual) {
+		Enlace e = de(j.getUUID());
+		return e == null || !e.rol || e.cerrado ? null : e.avisos.contains(cual.clave());
+	}
+
 	static void cambiar(ServerPlayer j, Aviso cual) {
+		elegir(j, cual);
+		abrir(j);
+	}
+
+	/** Lo activa o lo quita, también en Ivy. */
+	static void elegir(ServerPlayer j, Aviso cual) {
 		Enlace e = de(j.getUUID());
 		if (e != null) {
 			Parcelas.cambiar(j.getUUID(), c -> {
@@ -360,7 +372,6 @@ public final class Vinculos {
 			d.add("avisos", avisos);
 			Central.avisar("vinculo:avisos", "vinculo:avisos:" + UUID.randomUUID(), d, System.currentTimeMillis() + 30 * UN_DIA);
 		}
-		abrir(j);
 	}
 
 	private static JsonObject de(ServerPlayer j) {

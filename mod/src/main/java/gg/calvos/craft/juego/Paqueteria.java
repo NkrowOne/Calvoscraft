@@ -297,8 +297,8 @@ public final class Paqueteria {
 
 	private static void avisar(Paquete p) {
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.para);
-		if (otro == null || !Sesion.iniciada(otro)) {
-			// Al entrar lo leerá en el chat; en la campana puede verlo después.
+		if (otro == null || !Sesion.iniciada(otro) || !Notificaciones.quiere(otro, Notificaciones.Tipo.VENTAS)) {
+			// Al entrar se lo recuerda el tablón; en la campana puede verlo después.
 			Buzon.dejar(p.para, FIGURA, Parcelas.nombre(p.de) + " te ha enviado un paquete", "Recógelo en la ciudad", "/paquetes recoger");
 			return;
 		}
@@ -311,10 +311,10 @@ public final class Paqueteria {
 		otro.level().playSound(null, otro.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
 	}
 
-	/** Al entrar: lo que espera en su buzón. */
+	/** Al entrar: lo que espera en su buzón, si no se lo va a decir el recordatorio. */
 	static void alEntrar(ServerPlayer j) {
 		int n = porRecoger(j.getUUID());
-		if (n == 0) {
+		if (n == 0 || Recordatorio.falta(j) || !Notificaciones.quiere(j, Notificaciones.Tipo.VENTAS)) {
 			return;
 		}
 		List<String> quienes = buzon(j.getUUID()).stream().map(h -> Parcelas.nombre(h.paquete.de)).distinct().toList();
@@ -358,7 +358,7 @@ public final class Paqueteria {
 		for (Paquete p : tocados) {
 			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(titular(p.de));
 			if (otro != null && p.pendientes().isEmpty()) {
-				otro.sendSystemMessage(Texto.aviso("&e" + j.getGameProfile().name() + " &fha recogido tu paquete " + p.numero + "."));
+				Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&e" + j.getGameProfile().name() + " &fha recogido tu paquete " + p.numero + "."));
 			}
 		}
 		if (hechos > 0) {

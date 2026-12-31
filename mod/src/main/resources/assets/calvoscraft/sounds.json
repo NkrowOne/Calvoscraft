@@ -765,6 +765,78 @@
 			}
 		]
 	},
+	"fiesta.tema_3": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_3",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.copas": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/copas",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.calma": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/calma",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.vip_0": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/vip_0",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.vip_1": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/vip_1",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.baile_0": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/baile_0",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.baile_1": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/baile_1",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.baile_2": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/baile_2",
+				"stream": true,
+				"attenuation_distance": 32
+			}
+		]
+	},
 	"suerte.rueda_giro": {
 		"sounds": [
 			{

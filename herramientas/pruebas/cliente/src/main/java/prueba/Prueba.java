@@ -64,6 +64,7 @@ public class Prueba implements ClientModInitializer {
       case "medidas" -> { var sb=new StringBuilder("medidas "+mc.getWindow().getGuiScaledWidth()+"x"+mc.getWindow().getGuiScaledHeight()+": "); recorre(mc.gui.screen(), w->{ if(w instanceof net.minecraft.client.gui.components.AbstractWidget q) sb.append("[").append(q.getMessage().getString()).append(" ").append(q.getX()).append(",").append(q.getY()).append(" ").append(q.getWidth()).append("x").append(q.getHeight()).append("] "); }); log(sb.toString()); }
       case "arbol" -> { var d=mc.player.connection.getCommands(); var sb=new StringBuilder(); ramas(d.getRoot(),"/",sb,0); Files.writeString(Path.of(a+".txt"),sb.toString()); log("arbol "+d.getRoot().getChildren().size()); }
       case "sugiere" -> { mc.player.connection.getSuggestionsProvider(); var d=mc.player.connection.getCommands(); var r=d.parse(a,mc.player.connection.getSuggestionsProvider()); d.getCompletionSuggestions(r).thenAccept(x->log("sugiere "+a+" -> "+x.getList().stream().map(y->y.getText()).toList())); }
+      case "fps" -> log("fps "+mc.getFps());
       case "fin" -> mc.stop();
       default -> log("?? "+l);
     }

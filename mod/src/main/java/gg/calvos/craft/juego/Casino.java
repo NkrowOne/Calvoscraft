@@ -83,7 +83,7 @@ public final class Casino {
 		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.corto(GranPremio.ANCHO), objeto, mayor, entero, donde);
 		if (mayor && entero) {
 			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-				if (Sesion.iniciada(j)) {
+				if (Sesion.iniciada(j) && (j.getUUID().equals(g.quien()) || Notificaciones.quiere(j, Notificaciones.Tipo.JUGADORES))) {
 					MutableComponent t = (Bedrock.es(j) ? Component.empty() : Component.empty().append(g.cara()).append(" ")).append(Texto.de("&f" + g.nombre() + " &6&lgana un gran premio: &e" + g.premio() + " &f(" + g.juego() + ") "));
 					j.sendSystemMessage(j.getUUID().equals(g.quien()) ? t : t.append(Texto.boton("&8[&7Casino&8]", "/casino", "&7Muestra el camino")));
 				}

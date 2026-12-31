@@ -129,7 +129,7 @@ public final class SeCompra {
 				String que = "Nadie ha traído lo que buscabas. Recuperas ¤" + Texto.numero(p.precio);
 				Buzon.dejar(p.dueno, "mercado", "Tu pedido ha caducado", que, "/mercado encargos");
 				if (j != null) {
-					j.sendSystemMessage(Texto.aviso("&f" + que + "."));
+					Notificaciones.decir(j, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + que + "."));
 				}
 			}
 		}
@@ -349,7 +349,7 @@ public final class SeCompra {
 		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", Formularios.enEspanol(nombre(p)) + " · Recógelo en la ciudad", "/mercado encargos");
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.dueno);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));
 		}
 		abrir(j, "&aPedido entregado: &e+¤" + Texto.numero(cobra) + "&a.");
 	}

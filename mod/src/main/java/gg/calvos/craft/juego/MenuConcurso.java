@@ -29,6 +29,7 @@ final class MenuConcurso {
 	}
 
 	static void abrir(ServerPlayer j) {
+		Concurso.interesa(j);
 		List<DialogBody> cuerpo = new ArrayList<>();
 		List<ActionButton> botones = new ArrayList<>();
 		switch (Concurso.fase()) {

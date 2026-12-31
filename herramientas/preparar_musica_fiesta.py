@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Prepara un tema para la sala de fiestas (MusicaFiesta.java): lo deja a 120 pulsaciones justas, empezando en un golpe de bombo, y con el volumen de los demás sonidos.
+"""Prepara un tema para la sala de fiestas (MusicaFiesta.java): lo deja a las pulsaciones justas, empezando en un golpe de bombo, y con el volumen de los demás sonidos.
 
-  python3 herramientas/preparar_musica_fiesta.py original.mp3 tema_0.ogg
+  python3 herramientas/preparar_musica_fiesta.py original.mp3 tema_0.ogg [pulsaciones, 120 si no se dice]
 
 A 120 pulsaciones, cada una dura diez tics: lo mismo que cada paso de quienes bailan (Comercios.java), y los temas se encadenan sin perder el ritmo.
+Los de las plantas tranquilas van a 100 y a 80: en lo que dura un tema también caben compases enteros.
 Los audios no van en este repositorio, que es público: su licencia no lo permite. Hacen falta ffmpeg y numpy.
 """
 import re
@@ -35,10 +36,10 @@ def bombos(x):
     return np.array(altos) * paso / HZ
 
 
-def compas(golpes):
-    """Periodo de la pulsación y momento de la primera: la recta que mejor pasa por los golpes, sin los que caen fuera."""
-    mejor = (0, 0.5, 0)
-    for p in np.arange(0.49, 0.5101, 0.00005):
+def compas(golpes, justo):
+    """Periodo de la pulsación, cerca del justo, y momento de la primera: la recta que mejor pasa por los golpes, sin los que caen fuera."""
+    mejor = (0, justo, 0)
+    for p in justo * np.arange(0.98, 1.0202, 0.0001):
         z = np.exp(2j * np.pi * golpes / p).mean()
         mejor = max(mejor, (abs(z), p, np.angle(z) / 2 / np.pi * p))
     _, p, t0 = mejor
@@ -55,12 +56,15 @@ def sonoridad(orden, x):
     return float(re.search(r"I:\s+(-?[\d.]+)", fin)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", fin)[1])
 
 
-def main(original, salida):
-    x = lee(original)
-    p, t0, buenos, error = compas(bombos(x))
+def main(original, salida, pulsaciones=120):
+    x, justo = lee(original), 60 / float(pulsaciones)
+    p, t0, buenos, error = compas(bombos(x), justo)
     print(f"{60 / p:.3f} pulsaciones por minuto; la primera, a los {t0:.3f} s; {buenos:.0%} de los golpes en su sitio, con {error * 1000:.0f} ms de error")
+    if buenos < 0.5:  # sin bombo marcado, como en los temas tranquilos: la velocidad se deja como está
+        p, t0 = justo, 0
+        print("Sin bombo claro: se deja a su velocidad, desde el principio")
     # Cambia la velocidad como una cinta: menos de un 1 % no se nota en el tono y no deja huella.
-    t = (np.arange(int((DURA + COLA) * HZ)) / HZ) * p / 0.5 + max(t0 - 0.004, 0)
+    t = (np.arange(int((DURA + COLA) * HZ)) / HZ) * p / justo + max(t0 - 0.004, 0)
     y = np.interp(t, np.arange(len(x)) / HZ, x, right=0)
     y[-int(COLA * HZ):] *= np.cos(np.linspace(0, np.pi / 2, int(COLA * HZ))) ** 2
     y[:64] *= np.linspace(0, 1, 64)

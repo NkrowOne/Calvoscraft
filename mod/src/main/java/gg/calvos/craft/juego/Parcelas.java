@@ -118,6 +118,11 @@ public final class Parcelas {
 		public int semanas;
 		/** El último concurso de construcción del que conoce el tema (ver Concurso). */
 		long concurso;
+		/** De la Sala de Fiestas: el pase de la sala VIP, su mejor marca en cada nivel de las máquinas de baile y las fotos que ha pedido en {@link #diaFotos} (ver Fiesta, Baile y Fotomaton). */
+		public boolean vip;
+		public Map<String, Integer> baile = new TreeMap<>();
+		public int fotos;
+		public long diaFotos;
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
 		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
@@ -180,8 +185,9 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
-		/** No quiere el recordatorio de lo pendiente al entrar. */
-		public boolean sinRecordatorio;
+		/** Los tipos de avisos que ha silenciado y, si los ha silenciado todos durante una hora, hasta cuándo (ver Notificaciones). */
+		Set<String> silenciados = new TreeSet<>();
+		long silencioHasta;
 		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
 		Set<UUID> descartados = new HashSet<>();
