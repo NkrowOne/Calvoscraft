@@ -510,7 +510,7 @@ public final class Obra {
 		LEJOS.remove(j.getUUID());
 		j.sendSystemMessage(Texto.de("&e&lSupervivencia &7· &f" + (devuelto ? "Has recuperado tu inventario" : "Has salido del modo creativo")), true);
 		if (Baul.hayPremios(j)) {
-			j.sendSystemMessage(Texto.aviso("&fLo que has recibido mientras construías está en tu baúl. ").append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));
+			j.sendSystemMessage(Texto.aviso("&fLos objetos recibidos mientras construías están en tu baúl. ").append(Texto.boton("&e[Abrir mi baúl]", "/baul", "&7Desde cualquier punto de la ciudad")));
 		}
 	}
 

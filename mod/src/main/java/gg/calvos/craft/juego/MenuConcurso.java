@@ -58,7 +58,7 @@ final class MenuConcurso {
 		cuerpo.add(texto(mia != null ? "&aYa participas.&f Sigue construyendo hasta la votación."
 			: mias.isEmpty() ? "&fConsigue una parcela para participar." : "&fConstruye el tema en tu parcela y preséntala."));
 		cuerpo.add(Ventanas.cifras(
-			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Votación", Concurso.cuando()), new Ventanas.Cifra("Tu obra", mia == null ? "Sin presentar" : "Parcela " + mia.id())
+			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Votación", Concurso.cuando()), new Ventanas.Cifra("Tu obra", mia == null ? "Sin presentar" : "Parcela " + mia.id()).con("concurso")
 		));
 		if (mia != null) {
 			botones.add(principal(boton("oak_door", "&a&lIr a mi obra", "&7Parcela " + mia.id(), ANCHO, orden("/concurso visitar " + mia.id()))));

@@ -324,7 +324,7 @@ public final class Seguimiento {
 				}
 			}
 			case "cuenta" -> texto = "descubierto".equals(p.stat) && !j.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
-				? "Quítate lo que llevas en la cabeza" : texto + " &e" + lleva + " de " + p.n + p.unidad;
+				? "Quítate el objeto de la cabeza" : texto + " &e" + lleva + " de " + p.n + p.unidad;
 			default -> texto += " &e" + lleva + " de " + p.n + p.unidad;
 		}
 		float lleno = p.n > 0 ? lleva / (float) p.n : 1;

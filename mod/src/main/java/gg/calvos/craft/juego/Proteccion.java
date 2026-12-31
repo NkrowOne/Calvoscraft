@@ -236,7 +236,7 @@ public final class Proteccion {
 		BlockPos otro = bloque instanceof AbstractBedBlock ? p.relative(donde.getHorizontalDirection()) : p;
 		if (puede(j, donde.getLevel(), p) && puede(j, donde.getLevel(), otro)) {
 			if (mueve(bloque) && deVisitaEnMazmorra(j, p)) {
-				((ServerPlayer) j).sendSystemMessage(Texto.de("&cNo puedes colocar eso debajo de la base de otro jugador"), true);
+				((ServerPlayer) j).sendSystemMessage(Texto.de("&cNo puedes colocar ese bloque debajo de la base de otro jugador"), true);
 				reenviar(j);
 				return true;
 			}

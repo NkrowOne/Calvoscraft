@@ -39,7 +39,7 @@ final class MenuPostes extends Compras {
 
 	private void viajar(Poste a) {
 		if (a == this.aqui) {
-			this.contestar("Ya estás aquí. Elige otro sitio.");
+			this.contestar("Ya estás aquí. Elige otro destino.");
 		} else {
 			this.irse(j -> Viajes.salir(j, () -> Postes.llevar(j, a)));
 		}

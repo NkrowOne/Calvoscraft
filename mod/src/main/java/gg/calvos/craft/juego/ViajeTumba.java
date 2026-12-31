@@ -88,7 +88,7 @@ final class ViajeTumba {
 		GlobalPos donde = tumba.getLocation().asGlobalPos();
 		BlockPos pies = cargado && donde.dimension() == nivel.dimension() ? suelo(nivel, donde.pos(), j) : null;
 		if (pies == null) {
-			decir(j, "No hay un lugar seguro junto a tu tumba. No se te ha cobrado nada: sigue la brújula");
+			decir(j, "No hay un lugar seguro junto a tu tumba. Conservas tus monedas: sigue la brújula");
 			return;
 		}
 		if (!Parcelas.pagar(j.getUUID(), PRECIO, "Viajes a la tumba")) {
