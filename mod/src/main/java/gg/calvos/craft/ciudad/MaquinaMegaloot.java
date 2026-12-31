@@ -25,6 +25,8 @@ public final class MaquinaMegaloot {
 	static final float TALLA = 1.76F, CABE = 0.89F;
 	/** Lo que ocupa, en bloques. */
 	private static final double ANCHO = 6, FONDO = 4, ALTO = 5;
+	/** Hasta dónde se dibuja, en tramos de 64 bloques: desde el puente de la entrada se ve con su botín. */
+	private static final float LEJOS = 0.85F;
 	public static final int RODILLOS = 5, CARAS = 8;
 	/** Las caras de cada rodillo que llevan corona. Cuantas menos, más alto es el nivel. */
 	static final int[][] CORONAS = {{0, 2, 4, 6}, {0, 2, 4, 6}, {0, 3, 5}, {0, 4}, {0}};
@@ -77,12 +79,12 @@ public final class MaquinaMegaloot {
 		this.sitio = sitio;
 		this.monedas = sitio.monedas(8.4);
 		float escala = sitio.escala();
-		sitio.cuerpo(nivel, "casino/mega", 0.8F);
-		this.botin = sitio.pieza(nivel, "casino/mega_botin", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, 0.6F, medio -> this.botin(1));
-		this.tapa = sitio.pieza(nivel, "casino/mega_tapa", sitio.en(0, BISAGRA[0], BISAGRA[1]), 2.9F, Puesto.PLENA, 0.6F, medio -> this.tapa(1, 0));
+		sitio.cuerpo(nivel, "casino/mega", LEJOS);
+		this.botin = sitio.pieza(nivel, "casino/mega_botin", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, LEJOS, medio -> this.botin(1));
+		this.tapa = sitio.pieza(nivel, "casino/mega_tapa", sitio.en(0, BISAGRA[0], BISAGRA[1]), 2.9F, Puesto.PLENA, LEJOS, medio -> this.tapa(1, 0));
 		for (int i = 0; i < RODILLOS; i++) {
 			int n = i;
-			this.rodillos[i] = sitio.pieza(nivel, "casino/rodillo_" + i, sitio.en((i - 2) * ENTRE, RODILLO, SALE), 0.9F, Puesto.PLENA, 0.5F, medio -> this.rodillo(this.cara[n]));
+			this.rodillos[i] = sitio.pieza(nivel, "casino/rodillo_" + i, sitio.en((i - 2) * ENTRE, RODILLO, SALE), 0.9F, Puesto.PLENA, LEJOS, medio -> this.rodillo(this.cara[n]));
 		}
 		this.luces = sitio.pieza(nivel, "casino/luces_5", sitio.en(0, 24 / CABE, 0), 1.5F * escala, Puesto.PLENA, 0.5F, medio -> this.luces(false));
 		Vec3 p = sitio.en(0, 24 / CABE, 0);
