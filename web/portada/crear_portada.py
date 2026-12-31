@@ -40,7 +40,7 @@ def maqueta(centro, alto, giro, inclinacion=30, lejos=3000, **resto):
 GLOBO = (-60, 116, -45, -30, 160, -14)
 VISTAS = {
     "globo": maqueta((-46, 134, -30), 38, 180, 0, tam=(420, 560), sol=(-1, 1, 1), caja=(-60, -45, -30, -14), suelo=116),
-    "plano": maqueta((-1, 51, -60), 354, 45, 33, tam=(2400, 1390), caja=(-183, -303, 184, 184), suelo=62, sol=(1, 1, -1)),
+    "plano": maqueta((-1, 51, 80), 505, 55, 36, tam=(2400, 1390), caja=(-183, -303, 184, 464), suelo=62, sol=(1, 1, -1)),
     "calvomatica": maqueta((-18, 82, -5), 31, 115, 22, tam=(1100, 1100), caja=(-29, -15, -7, 7), suelo=71, cristal=0.2),
     "parcela-1": maqueta((-129, 76, -31), 24, 135, 32, tam=(420, 300), caja=(-138, -40, -120, -22), suelo=71, ajustar=True),
     "parcela-2": maqueta((-160, 76, -40), 44, 135, 32, tam=(840, 550), caja=(-178, -58, -142, -22), suelo=70, ajustar=True),

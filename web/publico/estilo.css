@@ -433,12 +433,13 @@ main > .carga { min-height: min(43rem, 100svh); padding-bottom: 2.6rem; overflow
 .chincheta:hover { background: #1c3350; }
 .chincheta[aria-pressed="true"] { z-index: 1; background: var(--oro); color: #1b1030; box-shadow: inset 0 0 0 3px #fff3c9; }
 .chincheta[aria-pressed="true"]::after { background-image: linear-gradient(var(--oro) 0 0); }
-.c-plaza { left: 37%; top: 46%; }
-.c-rotulo { left: 33%; top: 19%; }
-.c-noria { left: 42%; top: 68%; }
-.c-parcelas { left: 17%; top: 45%; }
-.c-norte { left: 72%; top: 62%; }
-.c-fuera { left: 86%; top: 24%; }
+.c-plaza { left: 57%; top: 51%; }
+.c-rotulo { left: 44%; top: 29%; }
+.c-noria { left: 62%; top: 37%; }
+.c-parcelas { left: 30%; top: 57%; }
+.c-norte { left: 82%; top: 65%; }
+.c-artes { left: 24%; top: 17%; }
+.c-fuera { left: 80%; top: 33%; }
 .sitios { display: grid; gap: 1.4rem; align-self: center; margin-top: 1rem; }
 .sitios h3 { margin-top: .9rem; }
 .sitios p { margin-top: .4rem; color: #c7dcec; }
@@ -630,8 +631,13 @@ dialog .boton { display: flex; margin-inline: auto; }
   .mapa .ancho { grid-template-columns: 1fr; }
   .isla { width: 124%; margin-left: -12%; }
   .chincheta { font-size: min(1rem, 4.1vw); }
-  .c-plaza { left: 39%; }
-  .c-parcelas { left: 16.5%; }
+  .c-artes { left: 27%; top: 14%; }
+  .c-rotulo { left: 42%; top: 31%; }
+  .c-noria { left: 63%; top: 37%; }
+  .c-parcelas { left: 26%; }
+  .c-plaza { top: 53%; }
+  .c-norte { left: 79%; top: 69%; }
+  .c-fuera { left: 83%; top: 24%; }
   .parcelas .ancho { grid-template-columns: 1fr; }
   .escala { grid-template-columns: 14fr 32fr 72fr; }
 
