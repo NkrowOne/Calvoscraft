@@ -117,6 +117,8 @@ public final class Suerte {
 	private static final int TOPE = 1000;
 	/** Lo que se enseña el resultado antes de poder tirar otra vez. */
 	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50, PAGO = 36;
+	/** Hasta dónde se oye la rueda, en bloques: RUEDA en generar_sonidos_suerte.py. */
+	private static final int OYEN_RUEDA = 16;
 	private static final double LEJOS = 7;
 
 	private static final Map<SalaSuerte.Maquina, Tirada> TIRADAS = new LinkedHashMap<>();
@@ -599,19 +601,19 @@ public final class Suerte {
 		enRueda = new Tirada(id, new int[] {gajo}, PRECIO_RUEDA, monedas, fichas, false, null, false);
 		// Se para en cualquier punto de su gajo.
 		SalaSuerte.rueda().girar(-(gajo + (Azar.SORTEO.nextDouble() - 0.5) * 0.84) * 360 / GAJOS.length);
-		sonar(SalaSuerte.rueda().frente(0, 3, 1), SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.5F, 1.3F);
+		ServerPlayer j = jugador(id);
+		if (j != null) {
+			SonidoSuerte.callar(j, "rueda_gana", "rueda_grande", "rueda_mayor", "nada");
+		}
+		enLaRueda("rueda_giro", 0.5F, 1, SoundEvents.TRIDENT_RIPTIDE_1.value());
 	}
 
 	private static void tickRueda() {
 		Tirada t = enRueda;
 		int n = t.t++;
-		Vec3 p = SalaSuerte.rueda().frente(0, 5, 1);
 		if (SalaSuerte.rueda().tick(GAJOS.length)) {
 			double u = Math.min(1, n / (double) SalaSuerte.GIRO);
-			sonar(p, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, (float) (0.9 + 0.9 * u));
-			if (u > 0.45) {
-				sonar(p, SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 0.45F, nota((int) Math.round(12 * (u - 0.45) / 0.55)));
-			}
+			enLaRueda("rueda_tic", 0.8F, (float) (0.94 + 0.12 * u), SoundEvents.NOTE_BLOCK_HAT.value());
 		}
 		if (n == SalaSuerte.GIRO + 6) {
 			int que = GAJOS[t.sale[0]];
@@ -625,7 +627,7 @@ public final class Suerte {
 				Parcelas.cambiar(t.quien, c -> c.suertePremio = Math.max(0, c.suertePremio - PRECIO_RUEDA));
 				cartel(nivel, "&a&l¡OTRA VEZ!", 2, arriba);
 				ensenar(j, "&aLa rueda gira otra vez, gratis");
-				sonar(p, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.3F);
+				enLaRueda("rueda_otra", 0.9F, 1, SoundEvents.PLAYER_LEVELUP);
 				return;
 			}
 			dar(t, "Premios de la rueda");
@@ -634,7 +636,7 @@ public final class Suerte {
 				if (j != null) {
 					ensenar(j, "&7Suerte la próxima vez");
 				}
-				sonar(p, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
+				enLaRueda("nada", 0.8F, 1, SoundEvents.NOTE_BLOCK_BASS.value());
 				return;
 			}
 			if (que == FICHA) {
@@ -648,16 +650,12 @@ public final class Suerte {
 					: Texto.aviso("&fLa rueda te da &e¤" + t.monedas + "&f."));
 			}
 			monedas(nivel, SalaSuerte.rueda().frente(0, 3.8, 0.8), que == FICHA ? 40 : Math.min(140, 6 + t.monedas / 2));
+			boolean grande = que == FICHA || que >= 100;
+			enLaRueda(que == 250 ? "rueda_mayor" : grande ? "rueda_grande" : que >= PRECIO_RUEDA ? "rueda_gana" : "recupera", grande ? 1 : 0.85F, 1,
+				grande ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : que >= PRECIO_RUEDA ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.EXPERIENCE_ORB_PICKUP);
 			if (que == 250) {
-				sonar(p, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
 				nivel.sendParticles(ParticleTypes.FIREWORK, arriba.x, arriba.y, arriba.z, 90, 0.4, 0.3, 0.4, 0.2);
 			}
-		}
-		if (n > SalaSuerte.GIRO + 6 && (t.monedas >= PRECIO_RUEDA || t.fichas > 0)) {
-			melodia(p, n - SalaSuerte.GIRO - 7, t.monedas >= 100 || t.fichas > 0 ? 2 : 1);
-		}
-		if (n == SalaSuerte.GIRO + 7 && t.monedas > 0 && t.monedas < PRECIO_RUEDA) {
-			sonar(p, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 0.9F);
 		}
 		if (n >= SalaSuerte.GIRO + ENSENA_RUEDA) {
 			enRueda = null;
@@ -680,25 +678,17 @@ public final class Suerte {
 		CalvosCraft.servidor().overworld().playSound(null, p.x, p.y, p.z, s, SoundSource.BLOCKS, volumen, tono);
 	}
 
-	private static float nota(int semitonos) {
-		return (float) Math.clamp(Math.pow(2, (semitonos - 6) / 12.0), 0.5, 2);
+	/** La rueda la oyen igual quien la gira y quienes la rodean. */
+	private static void enLaRueda(String cual, float volumen, float tono, SoundEvent siNo) {
+		SonidoSuerte.sonar(SalaSuerte.rueda().frente(0, 4, 1), null, cual, volumen, tono, siNo, OYEN_RUEDA, 1);
 	}
 
 	/** Las que suenan en tono menor, más oscuras. */
-	private static final Set<String> MENORES = Set.of("objetos", "creeper", "nether");
+	private static final Set<String> MENORES = Set.of("objetos", "creeper");
 
 	/** Lo que hay que acelerar un sonido para que suba esos semitonos. */
 	private static float grado(int semitonos) {
 		return (float) Math.pow(2, semitonos / 12.0);
-	}
-
-	private static final int[][] MELODIAS = {{}, {0, 4, 7, 12}, {0, 4, 7, 12, 7, 12, 16, 19}};
-
-	private static void melodia(Vec3 p, int n, int cual) {
-		int[] m = MELODIAS[cual];
-		if (n % 2 == 0 && n / 2 < m.length) {
-			sonar(p, SoundEvents.NOTE_BLOCK_BELL.value(), 0.7F, nota(Math.min(18, m[n / 2])));
-		}
 	}
 
 	private static void monedas(ServerLevel nivel, Vec3 p, int cuantas) {
