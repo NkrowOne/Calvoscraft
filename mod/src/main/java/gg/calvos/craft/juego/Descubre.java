@@ -56,10 +56,10 @@ public final class Descubre {
 	private static final List<Lugar> FIJOS = List.of(
 		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
 		new Lugar("mercado", "el mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
-		new Lugar("armeria", "la armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, j -> atiende("armeria")),
+		new Lugar("armeria", "la Armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, j -> atiende("armeria")),
 		new Lugar(MenuTaller.CLAVE, "el taller", "Taller", "En el centro", "Acude para reparar, mejorar o grabar tu equipo.", "anvil", 5, j -> atiende(MenuTaller.CLAVE)),
-		new Lugar(Sastreria.CLAVE, "la sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
-		new Lugar(Bazar.CLAVE, "el bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, j -> atiende(Bazar.CLAVE)),
+		new Lugar(Sastreria.CLAVE, "la Sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
+		new Lugar(Bazar.CLAVE, "el Bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, j -> atiende(Bazar.CLAVE)),
 		new Lugar(Instrumentos.CLAVE, "Musicalvos", "Musicalvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, j -> atiende(Instrumentos.CLAVE)),
 		new Lugar(Comida.CLAVE, "la pizzería", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
 		new Lugar("inmobiliaria", "la inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),

@@ -2,6 +2,7 @@
  "actualizaciones": [
   {
    "id": "aspectos-armas",
+   "version": "2.0",
    "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",
    "apartados": [
     {
@@ -199,6 +200,14 @@
      "titulo": "Ambientes de parcela",
      "cambios": [
       "Ahora cuestan menos: desde &e¤800&f. Elige el de tu parcela con &e/parcela ambiente&f."
+     ]
+    },
+    {
+     "icono": "clock",
+     "titulo": "Menos tirones",
+     "cambios": [
+      "Cuando alguien viaja lejos o vuela deprisa, los demás ya no notan un parón mientras se crea el terreno.",
+      "El guardado automático y la entrada de jugadores ya no detienen el juego."
      ]
     },
     {

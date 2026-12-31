@@ -63,4 +63,25 @@ public final class Sesion {
 			return true;
 		}
 	}
+
+	/** La contraseña cifrada de esta cuenta, o {@code null} si no tiene o no se puede consultar. */
+	static String cifrada(ServerPlayer j) {
+		try {
+			Object ficha = FICHA == null ? null : FICHA.invoke(j);
+			return ficha == null ? null : (String) ficha.getClass().getField("password").get(ficha);
+		} catch (ReflectiveOperationException e) {
+			CalvosCraft.LOG.error("No se pudo consultar EasyAuth", e);
+			return null;
+		}
+	}
+
+	/** Lento a propósito: no llamar desde el hilo del juego. */
+	static boolean coincide(String clave, String cifrada) {
+		try {
+			return (boolean) Class.forName("xyz.nikitacartes.easyauth.utils.hashing.HasherBCrypt")
+				.getMethod("verify", char[].class, String.class).invoke(null, clave.toCharArray(), cifrada);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
 }
