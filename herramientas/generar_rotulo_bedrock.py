@@ -73,7 +73,9 @@ def piezas():
     rotulo = {"type": "panel", "size": [ANCHO, ALTO + PESTANA], "anchor_from": "bottom_middle", "anchor_to": "bottom_middle", "offset": [0, -ALZA], "bindings": [si(alguno)], "controls": [
         {"franja": {"type": "image", "texture": "textures/ui/calvos/rotulo", "size": [ANCHO, ALTO], **esquina, "offset": [0, PESTANA], "layer": 2}},
         *[juego(cual, *como) for cual, como in MARCAS.items()],
-        {"logo": {"type": "image", "texture": "textures/ui/calvos/rotulo_logo", "size": [54, round(54 * logo.height / logo.width, 1)], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-8, PESTANA + 6], "layer": 4}},
+        # El logo, en su propia pestaña: dentro de la franja lo tapaban los títulos largos, como «¡Que no te muevas!».
+        {"pestana_logo": {"type": "image", "texture": "textures/ui/calvos/rotulo_pestana", "size": [60, 14], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-6, 0], "layer": 1}},
+        {"logo": {"type": "image", "texture": "textures/ui/calvos/rotulo_logo", "size": [48, round(48 * logo.height / logo.width, 1)], "anchor_from": "top_right", "anchor_to": "top_right", "offset": [-12, 1], "layer": 4}},
         {"aviso": {**comun, **esquina, "font_scale_factor": 1.5, "shadow": False, "offset": [TEXTO, PESTANA + 6], "bindings": [global_("#hud_title_text_string", "#text")]}},
         {"debajo": {**comun, **esquina, "shadow": False, "variables": tarda, "alpha": "$anim_type", "offset": [TEXTO, PESTANA + 22], "bindings": [global_("#hud_subtitle_text_string", "#text")]}}]}
 

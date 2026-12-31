@@ -122,7 +122,8 @@ def interfaz():
             {"placa": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [vista("calvos_texto", cargado)], "controls": [
                 {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [vista("calvos_texto", "#player_position_text", "#text")]}}]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
-        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}}]}]},
+        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}},
+            {"calvos_partida": {"type": "panel", "size": [0, 0], "bindings": [global_("#player_position_visible", binding_name_override="#coordenadas")]}}]}]},
         "player_position": {"type": "stack_panel", "orientation": "vertical", "size": ["100%c", "100%c"], "controls": [
             # Los datos: tienen que estar aquí y contar como visibles para que el juego los rellene.
             {"datos": {"type": "panel", "size": [0, 0], "controls": [
@@ -130,15 +131,16 @@ def interfaz():
                 {"calvos_ciudad": {"type": "panel", "size": [0, 0], "bindings": [global_("#number_of_days_played_visible", binding_name_override="#ciudad")]}}]}},
             {"hueco": {"type": "panel", "size": [1, BAJA], "bindings": [ciudad]}}, {"coordenadas@hud.calvos_coordenadas": {}}],
             "bindings": [global_("#player_position_visible", binding_name_override="#visible")]},
-        # El de serie llega hasta media pantalla desde donde empieza y se monta en el rótulo de los juegos. Este usa el sitio que queda libre: termina encima del rótulo o,
-        # en la ciudad, donde no hay partidas y el mapa ya lo baja, encima de la barra de objetos. Crece hacia abajo y, lleno, los mensajes antiguos salen por arriba.
-        "chat_panel": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left", "size": ["100%", "fill"], "max_size": ["100%", "100%"], "controls": [
+        # El de serie llega hasta media pantalla desde donde empieza y se monta en el rótulo de los juegos. Este usa el sitio que queda libre: termina encima de la barra de objetos
+        # y, en una partida, encima del rótulo. Hay partida cuando el servidor quita las coordenadas (MapaBedrock.java). Crece hacia abajo y, lleno, los mensajes antiguos salen
+        # por arriba. Es algo más ancho que el de serie, el 40 % de la pantalla, para que los mensajes ocupen menos líneas.
+        "chat_panel": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left", "size": ["125%", "fill"], "max_size": ["125%", "100%"], "controls": [
             {"reparto": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%"], "controls": [
                 {"sitio": {"type": "panel", "size": ["100%", "fill"], "controls": [
                     {"mensajes": {"type": "panel", "anchor_from": "top_left", "anchor_to": "top_left", "size": ["100%", "100%c"], "max_size": ["100%", "100%"], "clips_children": True, "controls": [
                         {"stack_panel": {"type": "stack_panel", "anchor_from": "bottom_left", "anchor_to": "bottom_left", "factory": {
                             "name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}]}}]}},
-                {"rotulo": {"type": "panel", "size": [1, generar_rotulo_bedrock.OCUPA - generar_rotulo_bedrock.ALZA], "bindings": [fuera]}},
+                {"rotulo": {"type": "panel", "size": [1, generar_rotulo_bedrock.OCUPA - generar_rotulo_bedrock.ALZA], "bindings": [vista("calvos_partida", "(not #coordenadas)")]}},
                 {"objetos": {"type": "panel", "size": [1, generar_rotulo_bedrock.ALZA]}}]}}]},
         "number_of_days_played": {"type": "panel", "size": [0, 0], "visible": False, "controls": [], "bindings": []},
     }
