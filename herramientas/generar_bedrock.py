@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+import cerdos
 import esculpir_juegos
 import esculpir_salas
 import generar_juguetes
@@ -189,7 +190,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -1050,7 +1051,7 @@ def obras():
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     # Las mesas del Casino y la taquilla de la carrera (ver MesasCasino.java); lo que se mueve, en mesas().
-    modelos += [("suerte/mesa_veintiuna", 1.5), ("suerte/mesa_ruleta", 2.1), ("suerte/taquilla", 1.3)]
+    modelos += [("suerte/mesa_veintiuna", 1.5), ("suerte/mesa_ruleta", 2.1), ("suerte/taquilla", 1.3), ("suerte/postes", 4), *((f"suerte/publico_{n}", 1) for n in range(len(cerdos.PUBLICO)))]
     modelos += bedrock_maquinas.OBRAS
     # Los adornos del Casino (ver SalaCasino.java) y el trofeo de los premios grandes (ver GranPremio.java).
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
@@ -1339,38 +1340,18 @@ def monedas_mesas():
 
 
 def cerdito():
-    """Un cerdo de carreras, con las medidas del de Minecraft y el dibujo propio. La piel, por piezas; el paño, aparte."""
-    dado = np.random.default_rng(5)
-    rosa, oscuro = (240, 165, 162), (214, 128, 130)
-    atlas = Atlas()
-
-    def piel(nombre, w, h, c, dibujo=()):
-        a = np.clip(np.array(c)[None, None] + dado.integers(-7, 8, (h, w, 1)), 0, 255)
-        for x, y, q in dibujo:
-            a[y, x] = q
-        im = Image.fromarray(np.dstack([a, np.full((h, w), 255)]).astype("uint8"), "RGBA")
-        return {"uv": [0, atlas.poner(nombre, im)], "uv_size": [w, h]}
-
-    def caja(nombre, a, m, c=rosa, frente=None):
-        lados = {"north": (m[0], m[1]), "south": (m[0], m[1]), "east": (m[2], m[1]), "west": (m[2], m[1]), "up": (m[0], m[2]), "down": (m[0], m[2])}
-        uv = {q: piel(f"{nombre}_{q}", *map(math.ceil, t), c, frente if frente and q == "north" else ()) for q, t in lados.items()}
-        return {"origin": list(a), "size": list(m), "uv": uv}
-
-    ojos = [(0, 3, (250, 250, 250)), (1, 3, (30, 26, 34)), (6, 3, (30, 26, 34)), (7, 3, (250, 250, 250))]
-    morro = [(0, 1, (120, 52, 62)), (3, 1, (120, 52, 62))]
+    """Un cerdo de carreras: las cajas del de Minecraft, con su mismo reparto de la imagen, y los huesos que se mueven."""
+    gordo = 0.5  # como en Java, donde la piel va un pelo por encima del cerdo
+    caja = lambda a, m, uv: {"origin": list(a), "size": list(m), "uv": list(uv), "inflate": gordo}
     huesos = [
         {"name": "todo", "pivot": [0, 0, 0]},
-        {"name": "tronco", "parent": "todo", "pivot": [0, 6, 0], "cubes": [caja("tronco", (-5, 6, -8), (10, 8, 16)), caja("rabo", (-0.5, 11, 8), (1, 2, 2), oscuro)]},
-        {"name": "cabeza", "parent": "todo", "pivot": [0, 12, -6], "cubes": [caja("cabeza", (-4, 8, -14), (8, 8, 8), rosa, ojos), caja("morro", (-2, 9, -15), (4, 3, 1), oscuro, morro),
-                                                                            *(caja(f"oreja{s}", (s * 3 - 1, 15, -12), (2, 2, 1), oscuro) for s in (-1, 1))]}]
-    for n, x, z in (("a", -3, -6), ("b", 3, -6), ("c", -3, 6), ("d", 3, 6)):
-        huesos.append({"name": f"pata_{n}", "parent": "todo", "pivot": [x, 6, z], "cubes": [caja(f"pata_{n}", (x - 2, 0, z - 2), (4, 6, 4)), caja(f"casco_{n}", (x - 2.1, -0.05, z - 2.1), (4.2, 1.2, 4.2), (120, 72, 70))]})
-    return huesos, atlas
+        {"name": "tronco", "parent": "todo", "pivot": [0, 13, 2], "rotation": [90, 0, 0], "cubes": [caja((-5, 7, -5), (10, 16, 8), (28, 8))]},
+        {"name": "cabeza", "parent": "todo", "pivot": [0, 12, -6], "cubes": [caja((-4, 8, -14), (8, 8, 8), (0, 0)), caja((-2, 9, -15), (4, 3, 1), (16, 16))]}]
+    return huesos + [{"name": f"pata_{n}", "parent": "todo", "pivot": [x, 6, z], "cubes": [caja((x - 2, 0, z - 2), (4, 6, 4), (0, 16))]} for n, x, z in (("a", -3, -5), ("b", 3, -5), ("c", -3, 7), ("d", 3, 7))]
 
 
 def mesas():
     """Las manos de la Veintiuna, el plato y las fichas de la ruleta, los cerdos y las cifras de la taquilla. Las cuentas son las de MesasCasino.java: si cambian allí, repetir esto."""
-    from esculpir_mesas import CALLES
     from generar_menu_mesas import carta, ficha
     from generar_menu_ivy import Lienzo
     java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/MesasCasino.java").read_text()
@@ -1438,31 +1419,26 @@ def mesas():
     entidad("fichas", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "textures": ["Texture.todo"], "part_visibility": ve, **quieto}},
             animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
 
-    # Los cerdos, con el paño de su calle.
-    huesos, atlas = cerdito()
-    lado, frente, hoja = 9, 11, []
-    for i, c in enumerate(CALLES):
-        im = Image.new("RGBA", (96, 64), (*c, 255))
-        d = ImageDraw.Draw(im)
-        for k in (1, 62):
-            d.line((0, k, 96, k), fill=(255, 232, 170, 255), width=2)
-        for x in (24, 72):
-            d.rounded_rectangle((x - 17, 10, x + 17, 54), 6, fill=(250, 244, 230, 255))
-            d.text((x, 33), str(i + 1), fill=(36, 32, 42, 255), font=fuente(44), anchor="mm")
-        hoja.append(im)
-    for i, im in enumerate(hoja):
-        guardar(BEDROCK / f"textures/entity/cerdo/p{i}.png", im)
-    guardar(BEDROCK / "textures/entity/cerdo/piel.png", atlas.imagen())
-    liso = {"uv": [2, 8], "uv_size": [4, 40]}
-    pano = {"origin": [-5.4, 7, -4], "size": [10.8, 7.4, 9], "uv": {"east": {"uv": [0, 0], "uv_size": [48, 64]}, "west": {"uv": [48, 0], "uv_size": [48, 64]}, **{q: liso for q in ("up", "north", "south")}}}
+    # Los cerdos: la piel con su paño, lo de la cabeza y el barro del charco (ver cerdos.py).
+    huesos = cerdito()
     esqueleto = [{q: v for q, v in h.items() if q != "cubes"} for h in huesos]
-    formas = [geometria("cerdo.piel", atlas.ancho, atlas.alto, huesos), geometria("cerdo.pano", 96, 64, esqueleto + [{"name": "pano", "parent": "tronco", "pivot": [0, 6, 0], "cubes": [pano]}])]
+    for viejo in (BEDROCK / "textures/entity/cerdo").glob("*.png"):
+        viejo.unlink()
+    formas = [geometria("cerdo.piel", 64, 64, huesos), geometria("cerdo.barro", 64, 64, [{**h, "cubes": [{**c, "inflate": c["inflate"] + 0.06} for c in h["cubes"]]} if "cubes" in h else h for h in huesos])]
+    guardar(BEDROCK / "textures/entity/cerdo/barro.png", cerdos.barro())
+    for i in range(len(cerdos.CALLES)):
+        guardar(BEDROCK / f"textures/entity/cerdo/p{i}.png", cerdos.piel(i).resize((256, 256), Image.Resampling.BOX))
+        atlas = Atlas()
+        gorro = sum(cubos(f"suerte/gorro_{i + 1}", atlas, 1, (0, 8, -10)).values(), [])
+        guardar(BEDROCK / f"textures/entity/cerdo/g{i}.png", atlas.imagen())
+        formas.append(geometria(f"cerdo.g{i}", atlas.ancho, atlas.alto, [{**h, "cubes": gorro} if h["name"] == "cabeza" else h for h in esqueleto]))
     guardar(BEDROCK / "models/entity/cerdo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     anda = "math.cos(q.modified_distance_moved * 38.17 * 1.6) * math.min(q.modified_move_speed * 1.4, 1)"
     comun = {"materials": [{"*": "Material.default"}]}
-    entidad("cerdo", ["piel", "pano"], ["piel", *(f"p{i}" for i in range(6))], {
-        "piel": {"geometry": "Geometry.piel", "textures": ["Texture.piel"], **comun},
-        "pano": {"arrays": {"textures": {"Array.panos": [f"Texture.p{i}" for i in range(6)]}}, "geometry": "Geometry.pano", "textures": [f"Array.panos[{P('cual')}]"], **comun}},
+    entidad("cerdo", ["piel", "barro", *(f"g{i}" for i in range(6))], ["barro", *(f"{q}{i}" for q in "pg" for i in range(6))], {
+        "piel": {"arrays": {"textures": {"Array.pieles": [f"Texture.p{i}" for i in range(6)]}}, "geometry": "Geometry.piel", "textures": [f"Array.pieles[{P('cual')}]"], **comun},
+        "gorro": {"arrays": {"geometries": {"Array.formas": [f"Geometry.g{i}" for i in range(6)]}, "textures": {"Array.gorros": [f"Texture.g{i}" for i in range(6)]}}, "geometry": f"Array.formas[{P('cual')}]", "textures": [f"Array.gorros[{P('cual')}]"], **comun},
+        "barro": {"geometry": "Geometry.barro", "textures": ["Texture.barro"], "part_visibility": [{"*": f"{P('barro')} == 1"}], **comun}},
         animaciones={"corre": {"loop": True, "bones": {**{f"pata_{q}": {"rotation": [f"{s}({anda}) * 55", 0, 0]} for q, s in (("a", ""), ("b", "-"), ("c", "-"), ("d", ""))}, "cabeza": {"rotation": [f"({anda}) * 6 + math.sin(q.life_time * 60) * 2", 0, 0]}}}},
         scripts={"animate": ["corre"]})
 
@@ -1496,6 +1472,50 @@ def mesas():
     lucen("pizarra")
     entidad("pizarra", [q["description"]["identifier"].split(".")[-1] for q in formas], [*(f"x{v}" for v in pagan), *(f"e{i}" for i in range(3))], pintores,
             animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["giro"]})
+
+    # El marcador grande, enfrente de la grada: cada cerdo es una fila que sube y baja según su puesto. Las medidas, las de MarcadorCarrera.java.
+    juego = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/CarreraCerdos.java").read_text()
+    marcador = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/MarcadorCarrera.java").read_text()
+    corredores = re.findall(r'"(.+?)"', re.search(r"CERDOS = List.of\((.+?)\)", juego)[1])
+    tintes = [tuple(bytes.fromhex(q)) for q in re.findall(r"0x(\w{6})", re.search(r"CALLES = \{(.+?)\}", marcador)[1])]
+    punto, fila, borde, sangria = 64 / 60, 64 / 6, 76, 22
+    formas, pintores = [], {}
+    raiz = {"name": "todo", "pivot": [0, 0, 0]}
+
+    def columna(cual, textos, colores, izquierda, movil):
+        """Una lámina por renglón, cada una con su trozo de la misma imagen."""
+        ims = [letrero(q, c) for q, c in zip(textos, colores)]
+        # Sin el hueco de los lados, que cambia con cada nombre: así empiezan todos en el mismo sitio.
+        ims = [(im.crop((im.getbbox()[0], 0, im.getbbox()[2], im.height)), (im.getbbox()[2] - im.getbbox()[0]) / FINURA, h) for im, _, h in ims]
+        hoja = Image.new("RGBA", (max(im.width for im, _, _ in ims), sum(im.height for im, _, _ in ims)))
+        huesos, v = [raiz], 0
+        for i, (im, w, h) in enumerate(ims):
+            hoja.paste(im, (0, v))
+            y = 5 * fila if movil else (5 - i) * fila
+            huesos.append({"name": f"f{i}" if movil else f"n{i}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [plancha((izquierda + w / 2) * punto, y + 0.1 * fila, 0, w * punto, h * punto, 0, v, im.width, im.height)]})
+            v += im.height
+        guardar(BEDROCK / f"textures/entity/marcador/{cual}.png", hoja)
+        formas.append(geometria(f"marcador.{cual}", *hoja.size, huesos))
+        pintores[cual] = {"geometry": f"Geometry.{cual}", "textures": [f"Texture.{cual}"], **quieto}
+
+    columna("nombres", corredores, tintes, sangria - borde, True)
+    columna("puestos", [f"{i + 1}.º" for i in range(6)], [(255, 255, 255)] * 6, -borde, False)
+    pintores["puestos"]["part_visibility"] = [{"*": f"{P('fase')} > 0"}]
+    for v in pagan:
+        guardar(BEDROCK / f"textures/entity/marcador/x{v}.png", Image.open(BEDROCK / f"textures/entity/pizarra/x{v}.png"))
+    w, h = (v / FINURA * punto for v in grande)
+    for i in range(6):
+        formas.append(geometria(f"marcador.l{i}", *grande, [raiz, {"name": f"f{i}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [plancha(borde * punto - w / 2, 5.1 * fila, 0, w, h, 0, 0, *grande)]}]))
+        pintores[f"l{i}"] = {"arrays": {"textures": {"Array.pagos": por_valor}}, "geometry": f"Geometry.l{i}", "textures": [f"Array.pagos[{P(f'p{i}')}]"], "part_visibility": [{"*": f"{P(f'p{i}')} > 0"}], **quieto}
+    for i, t in enumerate(estados):
+        im, w, h = letrero(t, (255, 214, 110))
+        guardar(BEDROCK / f"textures/entity/marcador/e{i}.png", im)
+        formas.append(geometria(f"marcador.e{i}", *im.size, [{**raiz, "cubes": [plancha(0, 64 + 8 - 5.6, 0, w * 1.12, h * 1.12, 0, 0, *im.size)]}]))
+    pintores["estado"] = {"arrays": {"geometries": {"Array.formas": [f"Geometry.e{i}" for i in range(3)]}, "textures": {"Array.estados": [f"Texture.e{i}" for i in range(3)]}}, "geometry": f"Array.formas[{P('fase')}]", "textures": [f"Array.estados[{P('fase')}]"], **quieto}
+    guardar(BEDROCK / "models/entity/marcador.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
+    lucen("marcador")
+    entidad("marcador", [q["description"]["identifier"].split(".")[-1] for q in formas], ["nombres", "puestos", *(f"x{v}" for v in pagan), *(f"e{i}" for i in range(3))], pintores,
+            animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **{f"f{i}": {"position": [0, f"-{P(f'v{i}')} * {r(fila)}", 0]} for i in range(6)}}}}, scripts={"animate": ["giro"]})
 
 
 def retratos():
@@ -1537,7 +1557,7 @@ def chispa():
             "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra")
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador")
 
 if __name__ == "__main__":
     import bedrock_maquinas

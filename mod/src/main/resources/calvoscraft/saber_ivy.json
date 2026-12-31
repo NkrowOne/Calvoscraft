@@ -828,8 +828,8 @@
  "preguntas": ["dónde está la ruleta", "cómo se juega a la ruleta", "cuánto cuesta la ruleta", "cuánto paga la ruleta", "apostar a rojo o negro", "apostar a un número"],
  "respuesta": "Hay una en el ala este del Casino y otra en cada terraza. Pon fichas de 10 a 100 monedas: un número da 36 veces lo apostado; una docena, el triple; rojo, negro, par o impar, el doble. Escribe \"/casino\"."},
 {"id": "carreras", "tema": "las carreras de cerdos",
- "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "cuándo es la carrera de cerdos", "apostar por un cerdo", "hay carreras"],
- "respuesta": "En el jardín este del Casino. Apuesta en la taquilla de 10 a 100 monedas por uno de los seis cerdos y la carrera sale al momento. El tablero muestra lo que da cada uno: de 3 a 14 veces lo apostado. Escribe \"/casino\"."},
+ "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "cuándo es la carrera de cerdos", "apostar por un cerdo", "hay carreras", "cómo se llaman los cerdos", "quién es salchichón"],
+ "respuesta": "En el jardín este del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta por uno en la taquilla, de 10 a 100 monedas: puede darte de 3 a 14 veces lo apostado. Escribe \"/casino\"."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],

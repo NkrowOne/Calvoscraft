@@ -1,5 +1,7 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.Terreno;
 import java.util.Set;
 import net.minecraft.network.protocol.Packet;
@@ -30,7 +32,7 @@ abstract class EsperaTerrenoMixin {
 	@Inject(method = "handlePlayerPositionChange", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$aPie(double x, double y, double z, float giro, float inclinacion, boolean enSuelo, boolean choca, CallbackInfo ci) {
 		if (this.player.isSpectator()) {
-			return; // Los espectadores atraviesan el terreno, esté o no: el juego no lo mira.
+			return; // Los espectadores atraviesan el terreno, esté o no.
 		}
 		ServerLevel nivel = this.player.level();
 		if (!Terreno.hay(nivel, this.player.getX(), this.player.getZ())) {
@@ -40,6 +42,18 @@ abstract class EsperaTerrenoMixin {
 		} else if (!this.player.isPassenger() && !Terreno.hay(nivel, x, z)) {
 			this.teleport(new PositionMoveRotation(this.player.position(), Vec3.ZERO, 0, 0), Terreno.SOLO_POSICION);
 			ci.cancel();
+		}
+	}
+
+	/** El juego mira igualmente qué bloque tienen debajo los espectadores: si el terreno no está creado, ninguno. */
+	@WrapMethod(method = "handlePlayerPositionChange")
+	private void calvoscraft$espectador(double x, double y, double z, float giro, float inclinacion, boolean enSuelo, boolean choca, Operation<Void> mover) {
+		boolean antes = Terreno.sinCrear;
+		Terreno.sinCrear = antes || this.player.isSpectator();
+		try {
+			mover.call(x, y, z, giro, inclinacion, enSuelo, choca);
+		} finally {
+			Terreno.sinCrear = antes;
 		}
 	}
 

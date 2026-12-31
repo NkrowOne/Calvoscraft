@@ -773,8 +773,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_retrato0.png",
-   "height": 50,
-   "ascent": -128,
+   "height": 52,
+   "ascent": -127,
    "chars": [
     "\ue353"
    ]
@@ -782,8 +782,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_retrato1.png",
-   "height": 50,
-   "ascent": -128,
+   "height": 52,
+   "ascent": -127,
    "chars": [
     "\ue354"
    ]
@@ -791,8 +791,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_retrato2.png",
-   "height": 50,
-   "ascent": -128,
+   "height": 52,
+   "ascent": -127,
    "chars": [
     "\ue355"
    ]
@@ -800,8 +800,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_retrato3.png",
-   "height": 50,
-   "ascent": -128,
+   "height": 52,
+   "ascent": -127,
    "chars": [
     "\ue356"
    ]
@@ -809,8 +809,8 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_retrato4.png",
-   "height": 50,
-   "ascent": -128,
+   "height": 52,
+   "ascent": -127,
    "chars": [
     "\ue357"
    ]
@@ -818,10 +818,64 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/mesas_retrato5.png",
-   "height": 50,
-   "ascent": -128,
+   "height": 52,
+   "ascent": -127,
    "chars": [
     "\ue358"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ganador0.png",
+   "height": 14,
+   "ascent": -163,
+   "chars": [
+    "\ue359"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ganador1.png",
+   "height": 14,
+   "ascent": -163,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ganador2.png",
+   "height": 14,
+   "ascent": -163,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ganador3.png",
+   "height": 14,
+   "ascent": -163,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ganador4.png",
+   "height": 14,
+   "ascent": -163,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mesas_ganador5.png",
+   "height": 14,
+   "ascent": -163,
+   "chars": [
+    "\ue35e"
    ]
   },
   {
@@ -830,7 +884,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue359"
+    "\ue35f"
    ]
   },
   {
@@ -839,7 +893,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue35a"
+    "\ue360"
    ]
   },
   {
@@ -848,7 +902,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue35b"
+    "\ue361"
    ]
   },
   {
@@ -857,7 +911,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue35c"
+    "\ue362"
    ]
   },
   {
@@ -866,7 +920,7 @@
    "height": 18,
    "ascent": -127,
    "chars": [
-    "\ue35d"
+    "\ue363"
    ]
   },
   {
@@ -875,7 +929,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue35e"
+    "\ue364"
    ]
   },
   {
@@ -884,7 +938,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue35f"
+    "\ue365"
    ]
   },
   {
@@ -893,7 +947,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue360"
+    "\ue366"
    ]
   },
   {
@@ -902,7 +956,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue361"
+    "\ue367"
    ]
   },
   {
@@ -911,7 +965,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue362"
+    "\ue368"
    ]
   },
   {
@@ -920,7 +974,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue363"
+    "\ue369"
    ]
   },
   {
@@ -929,7 +983,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue364"
+    "\ue36a"
    ]
   },
   {
@@ -938,7 +992,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue365"
+    "\ue36b"
    ]
   },
   {
@@ -947,7 +1001,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue366"
+    "\ue36c"
    ]
   },
   {
@@ -956,7 +1010,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue367"
+    "\ue36d"
    ]
   },
   {
@@ -965,7 +1019,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue368"
+    "\ue36e"
    ]
   },
   {
@@ -974,7 +1028,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue369"
+    "\ue36f"
    ]
   },
   {
@@ -983,7 +1037,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue36a"
+    "\ue370"
    ]
   },
   {
@@ -992,7 +1046,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue36b"
+    "\ue371"
    ]
   },
   {
@@ -1001,7 +1055,7 @@
    "height": 16,
    "ascent": -185,
    "chars": [
-    "\ue36c"
+    "\ue372"
    ]
   },
   {
@@ -1010,7 +1064,7 @@
    "height": 17,
    "ascent": -35,
    "chars": [
-    "\ue36d"
+    "\ue373"
    ]
   },
   {
@@ -1019,7 +1073,7 @@
    "height": 17,
    "ascent": -35,
    "chars": [
-    "\ue36e"
+    "\ue374"
    ]
   },
   {
@@ -1028,7 +1082,7 @@
    "height": 17,
    "ascent": -35,
    "chars": [
-    "\ue36f"
+    "\ue375"
    ]
   },
   {
@@ -1037,7 +1091,7 @@
    "height": 17,
    "ascent": -80,
    "chars": [
-    "\ue370"
+    "\ue376"
    ]
   },
   {
@@ -1046,7 +1100,7 @@
    "height": 17,
    "ascent": -80,
    "chars": [
-    "\ue371"
+    "\ue377"
    ]
   },
   {
@@ -1055,7 +1109,7 @@
    "height": 17,
    "ascent": -80,
    "chars": [
-    "\ue372"
+    "\ue378"
    ]
   },
   {
@@ -1064,11 +1118,11 @@
    "height": 37,
    "ascent": -25,
    "chars": [
-    "\ue373\ue374\ue375\ue376\ue377\ue378\ue379\ue37a\ue37b\ue37c\ue37d\ue37e\ue37f",
-    "\ue380\ue381\ue382\ue383\ue384\ue385\ue386\ue387\ue388\ue389\ue38a\ue38b\ue38c",
-    "\ue38d\ue38e\ue38f\ue390\ue391\ue392\ue393\ue394\ue395\ue396\ue397\ue398\ue399",
-    "\ue39a\ue39b\ue39c\ue39d\ue39e\ue39f\ue3a0\ue3a1\ue3a2\ue3a3\ue3a4\ue3a5\ue3a6",
-    "\ue3a7\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    "\ue379\ue37a\ue37b\ue37c\ue37d\ue37e\ue37f\ue380\ue381\ue382\ue383\ue384\ue385",
+    "\ue386\ue387\ue388\ue389\ue38a\ue38b\ue38c\ue38d\ue38e\ue38f\ue390\ue391\ue392",
+    "\ue393\ue394\ue395\ue396\ue397\ue398\ue399\ue39a\ue39b\ue39c\ue39d\ue39e\ue39f",
+    "\ue3a0\ue3a1\ue3a2\ue3a3\ue3a4\ue3a5\ue3a6\ue3a7\ue3a8\ue3a9\ue3aa\ue3ab\ue3ac",
+    "\ue3ad\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   },
   {
@@ -1077,11 +1131,11 @@
    "height": 37,
    "ascent": -70,
    "chars": [
-    "\ue3a8\ue3a9\ue3aa\ue3ab\ue3ac\ue3ad\ue3ae\ue3af\ue3b0\ue3b1\ue3b2\ue3b3\ue3b4",
-    "\ue3b5\ue3b6\ue3b7\ue3b8\ue3b9\ue3ba\ue3bb\ue3bc\ue3bd\ue3be\ue3bf\ue3c0\ue3c1",
-    "\ue3c2\ue3c3\ue3c4\ue3c5\ue3c6\ue3c7\ue3c8\ue3c9\ue3ca\ue3cb\ue3cc\ue3cd\ue3ce",
-    "\ue3cf\ue3d0\ue3d1\ue3d2\ue3d3\ue3d4\ue3d5\ue3d6\ue3d7\ue3d8\ue3d9\ue3da\ue3db",
-    "\ue3dc\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+    "\ue3ae\ue3af\ue3b0\ue3b1\ue3b2\ue3b3\ue3b4\ue3b5\ue3b6\ue3b7\ue3b8\ue3b9\ue3ba",
+    "\ue3bb\ue3bc\ue3bd\ue3be\ue3bf\ue3c0\ue3c1\ue3c2\ue3c3\ue3c4\ue3c5\ue3c6\ue3c7",
+    "\ue3c8\ue3c9\ue3ca\ue3cb\ue3cc\ue3cd\ue3ce\ue3cf\ue3d0\ue3d1\ue3d2\ue3d3\ue3d4",
+    "\ue3d5\ue3d6\ue3d7\ue3d8\ue3d9\ue3da\ue3db\ue3dc\ue3dd\ue3de\ue3df\ue3e0\ue3e1",
+    "\ue3e2\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
   }
  ]
