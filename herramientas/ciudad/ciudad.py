@@ -202,7 +202,7 @@ camino = (paseo | muelle | av_ns | calzada | acera | rejilla) & (RAD < MURO + 14
 # Solares del centro: (x0, z0, ancho, fondo, pisos, estilo, opciones, rótulo).
 # x0 y z0 son la esquina más cercana a la plaza en valor absoluto; se reflejan en cada cuadrante.
 CENTRO = {
-    (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "GIMNASIO"),
+    (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "ARMERÍA"),
               (47, 42, 14, 12, 3, "piedra", {"toldo": "red"}, "CINE CALVO"), (71, 12, 14, 12, 8, "ola", {"acento": "light_blue", "azotea": "piscina"}, "HOTEL IVY"),
               (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza", "toldo": "green"}, "MERCADO")],
     (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "RADIO CALVOS"),
@@ -830,7 +830,7 @@ def tapa_portal(x, z):
 
 def tapa_mercado(x, z):
     """Lo mismo con los puestos, y además deja libre el sitio de los clientes."""
-    for m in (meta["mercado"], meta["armeria"], meta["inmobiliaria"], meta["paqueteria"]):
+    for m in (meta["mercado"], {"x": 11.5, "z": 5.5}, meta["inmobiliaria"], meta["paqueteria"]):
         t = min(1, max(0, ((x - 0) * m["x"] + (z - 15) * (m["z"] - 15)) / (m["x"] ** 2 + (m["z"] - 15) ** 2)))
         if math.hypot(x - t * m["x"], z - 15 - t * (m["z"] - 15)) < 5:
             return True
@@ -876,7 +876,7 @@ for _, x0, z0, lado, g in RECINTOS:
                 L.pon(x, y, z, "smooth_stone" if (n - y) % 5 else "sea_lantern" if t % 8 == 4 else "light_blue_concrete")
 
 # --- Edificios --------------------------------------------------------------------------------------------
-ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple"}
+ACENTOS = {"CINE CALVO": "red", "MERCADO": "green", "PIZZA CALVA": "red", "BANCO DE PELO": "yellow", "ESCUELA": "blue", "SASTRERÍA": "pink", "EL BAZAR": "purple", "ARMERÍA": "red"}
 
 
 def puertas(M, ancho, texto, atras, acento, rotulo=True):
