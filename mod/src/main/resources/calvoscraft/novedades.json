@@ -156,6 +156,14 @@
      ]
     },
     {
+     "icono": "clock",
+     "titulo": "Menos tirones",
+     "cambios": [
+      "Cuando alguien viaja lejos o vuela deprisa, los demás ya no notan un parón mientras se crea el terreno.",
+      "El guardado automático y la entrada de jugadores ya no detienen el juego."
+     ]
+    },
+    {
      "icono": "name_tag",
      "titulo": "Nombres de los jugadores",
      "cambios": [

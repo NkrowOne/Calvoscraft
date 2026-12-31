@@ -54,6 +54,8 @@ public final class Contrasenas {
 			}
 			try {
 				orden.getAsInt();
+			} catch (RuntimeException e) {
+				CalvosCraft.LOG.error("No se pudo terminar una entrada", e);
 			} finally {
 				respuesta = null;
 			}

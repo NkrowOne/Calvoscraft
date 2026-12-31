@@ -132,6 +132,7 @@
     "MazmorraEsperaMixin",
     "MazmorraMixin",
     "MazmorraRepartoMixin",
+    "MazmorraRutasMixin",
     "MazmorraTesoroMixin",
     "MartilloMixin",
     "ChunkMapAccessor",

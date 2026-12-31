@@ -1,9 +1,5 @@
 package gg.calvos.craft;
 
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +9,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.raid.Raider;
-import net.minecraft.world.level.ChunkPos;
 
 /**
  * Cuando el servidor no llega a los veinte tics por segundo, el juego entero va a cámara lenta para todos. Antes de que
@@ -29,28 +24,21 @@ public final class Alivio {
 	/** Comprobaciones seguidas, cada cinco segundos, antes de ahorrar más y de recuperar. */
 	private static final int PARA_AHORRAR = 3;
 	private static final int PARA_RECUPERAR = 12;
-	/** Chunks alrededor de cada jugador en los que las criaturas van siempre a su ritmo. */
-	private static final int CERCA = 3;
+	/** A menos bloques de un jugador, las criaturas van siempre a su ritmo. */
+	private static final int CERCA = 48;
 	/** 0 lo desactiva. */
 	private static final int MAXIMO = Integer.getInteger("calvoscraft.alivio", 2);
 	private static int nivel;
 	private static int apuros;
 	private static int holguras;
-	private static final Map<ServerLevel, LongSet> CON_JUGADORES = new IdentityHashMap<>();
 
 	private Alivio() {
 	}
 
 	static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
-			if (!s.isDedicatedServer()) {
-				return;
-			}
-			if (s.getTickCount() % CADA == 0) {
+			if (s.isDedicatedServer() && s.getTickCount() % CADA == 0) {
 				comprobar(s);
-			}
-			if (nivel > 0 && s.getTickCount() % 20 == 0) {
-				s.getAllLevels().forEach(Alivio::apuntar);
 			}
 		});
 	}
@@ -76,25 +64,8 @@ public final class Alivio {
 		nivel = nuevo;
 		apuros = 0;
 		holguras = 0;
-		CON_JUGADORES.clear();
-		if (nivel > 0) {
-			s.getAllLevels().forEach(Alivio::apuntar);
-		}
 		CalvosCraft.LOG.info("Criaturas lejanas: {} ({} ms por tic, {} jugadores)",
 			nivel == 0 ? "a su ritmo" : "uno de cada " + (1 << nivel) + " tics", tic / 1_000_000, s.getPlayerList().getPlayers().size());
-	}
-
-	private static void apuntar(ServerLevel mundo) {
-		LongSet chunks = new LongOpenHashSet();
-		for (ServerPlayer j : mundo.players()) {
-			ChunkPos aqui = j.chunkPosition();
-			for (int x = -CERCA; x <= CERCA; x++) {
-				for (int z = -CERCA; z <= CERCA; z++) {
-					chunks.add(ChunkPos.pack(aqui.x() + x, aqui.z() + z));
-				}
-			}
-		}
-		CON_JUGADORES.put(mundo, chunks);
 	}
 
 	private static boolean leToca(long tic) {
@@ -112,7 +83,11 @@ public final class Alivio {
 			|| m instanceof EnderDragon || m instanceof WitherBoss || m instanceof Raider r && r.hasActiveRaid()) {
 			return false;
 		}
-		LongSet cerca = CON_JUGADORES.get(mundo);
-		return cerca != null && !cerca.contains(e.chunkPosition().pack());
+		for (ServerPlayer j : mundo.players()) {
+			if (!j.isSpectator() && j.distanceToSqr(e) < CERCA * CERCA) {
+				return false;
+			}
+		}
+		return true;
 	}
 }

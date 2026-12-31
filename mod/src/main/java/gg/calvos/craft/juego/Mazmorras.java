@@ -19,6 +19,7 @@ public final class Mazmorras {
 	/** Tras construir algo se descansa este múltiplo de lo que ha tardado: una sala grande ocupa ella sola más de un tick. */
 	private static final int DESCANSO = 5;
 	private static long hasta = System.nanoTime();
+	private static boolean construyendo;
 
 	/** Piezas de armadura: nombre y terminación de sus adjetivos. */
 	private static final Map<String, String[]> PIEZAS = Map.ofEntries(
@@ -92,13 +93,23 @@ public final class Mazmorras {
 		Iterator<Object> i = obras.iterator();
 		long inicio = System.nanoTime();
 		if (inicio - hasta >= 0 && i.hasNext()) {
-			do {
-				construir.accept(i.next());
-			} while (System.nanoTime() - fin < 0 && i.hasNext());
+			construyendo = true;
+			try {
+				do {
+					construir.accept(i.next());
+				} while (System.nanoTime() - fin < 0 && i.hasNext());
+			} finally {
+				construyendo = false;
+			}
 			long ahora = System.nanoTime();
 			hasta = ahora + (ahora - inicio) * DESCANSO;
 		}
 		return i.hasNext();
+	}
+
+	/** Si lo que se está colocando ahora es una sala. */
+	public static boolean construyendo() {
+		return construyendo;
 	}
 
 	/** Traduce un nombre o una descripción, con su código de color si lo lleva. Lo que no conoce lo deja igual. */
