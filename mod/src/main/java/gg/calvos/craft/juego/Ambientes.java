@@ -39,9 +39,9 @@ public final class Ambientes {
 	static final List<Ambiente> TODOS = List.of(
 		new Ambiente("atardecer", "Atardecer", "Siempre es la última hora de la tarde.", "clock", 1200, 12_200, null, 0, false),
 		new Ambiente("noche", "Noche estrellada", "Siempre es de noche, con la luna en lo alto.", "spyglass", 1500, 18_000, null, 0, false),
-		new Ambiente("petalos", "Lluvia de pétalos", "Caen pétalos de cerezo.", "cherry_sapling", 1800, -1, ParticleTypes.CHERRY_LEAVES, 3, false),
-		new Ambiente("nieve", "Nevada", "Caen copos de nieve.", "snowball", 1800, -1, ParticleTypes.SNOWFLAKE, 7, false),
-		new Ambiente("luciernagas", "Noche de luciérnagas", "Siempre es de noche y hay luciérnagas entre las plantas.", "firefly_bush", 2500, 18_000, ParticleTypes.FIREFLY, 2, true)
+		new Ambiente("petalos", "Lluvia de pétalos", "Caen pétalos de cerezo.", "cherry_sapling", 1800, -1, ParticleTypes.CHERRY_LEAVES, 4, false),
+		new Ambiente("nieve", "Nevada", "Caen copos de nieve.", "snowball", 1800, -1, ParticleTypes.SNOWFLAKE, 10, false),
+		new Ambiente("luciernagas", "Noche de luciérnagas", "Siempre es de noche y hay luciérnagas entre las plantas.", "firefly_bush", 2500, 18_000, ParticleTypes.FIREFLY, 4, true)
 	);
 
 	private record Prueba(Ambiente que, int hasta) {
@@ -107,7 +107,7 @@ public final class Ambientes {
 			double x = j.getX() + (azar.nextDouble() * 2 - 1) * RADIO, z = j.getZ() + (azar.nextDouble() * 2 - 1) * RADIO, y = j.getY() + (a.sueltas ? azar.nextDouble() * 3 : 4 + azar.nextDouble() * 5);
 			BlockPos p = BlockPos.containing(x, y, z);
 			if (Plano.zona(p.getX(), p.getZ()) == zona && nivel.canSeeSky(p) && nivel.getBlockState(p).isAir()) {
-				nivel.sendParticles(j, a.cae, false, false, x, y, z, 1, 0.3, 0.1, 0.3, a.sueltas ? 0 : 0.01);
+				nivel.sendParticles(j, a.cae, false, false, x, y, z, a.sueltas ? 1 : 4, a.sueltas ? 0.3 : 1.6, a.sueltas ? 0.1 : 0.8, a.sueltas ? 0.3 : 1.6, a.sueltas ? 0 : 0.01); // Cuatro en cada aviso: se ven más sin enviar más mensajes.
 			}
 		}
 	}

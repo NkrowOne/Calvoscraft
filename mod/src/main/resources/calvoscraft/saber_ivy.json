@@ -575,7 +575,7 @@
 
 {"id": "recados", "tema": "los recados de los vecinos",
  "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],
- "respuesta": "Cuando completas la historia de un vecino, puede pedirte recados: hay dos al día y cada uno se paga a 40 monedas. Míralos con \"/misiones recados\"."},
+ "respuesta": "Los vecinos sin tienda te piden recados cuando completas su historia: hay dos al día y cada uno se paga a 40 monedas. Míralos con \"/misiones recados\"."},
 
 {"id": "se_compra", "tema": "pedir materiales a otros jugadores",
  "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],

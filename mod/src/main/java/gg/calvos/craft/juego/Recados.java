@@ -40,7 +40,7 @@ final class Recados {
 		new Recado(Items.LEATHER, 8, "8 cueros", "Quiero hacerme un sofá. Por ahora tengo el sitio y las ganas de sentarme."),
 		new Recado(Items.SUGAR_CANE, 16, "16 cañas de azúcar", "Voy a escribir mis memorias y no tengo papel. Con unas cañas me apaño."),
 		new Recado(Items.COD, 8, "8 bacalaos", "He prometido una paella y he comprado el arroz. Solo el arroz. ¿Me consigues pescado?"),
-		new Recado(Items.OAK_PLANKS, 48, "48 tablones de roble", "La puerta de mi casa se cierra sola, se abre sola y ayer se cayó sola. Necesito madera."),
+		new Recado(Items.OAK_PLANKS, 48, "48 tablones de roble", "La puerta de mi casa se atranca, chirría y ayer se me cayó encima. Necesito madera."),
 		new Recado(Items.EGG, 8, "8 huevos", "Me apetece una tortilla y la gallina no colabora. Tráeme tú los huevos."),
 		new Recado(Items.CLAY_BALL, 24, "24 bolas de arcilla", "Me he apuntado a un taller de cerámica. Mi primer botijo tiene dos fondos y ningún agujero."),
 		new Recado(Items.BONE, 16, "16 huesos", "Los geranios están tristes. Dicen que el polvo de hueso les sube el ánimo."),
@@ -156,7 +156,7 @@ final class Recados {
 			l.add(Ventanas.boton(hecho ? "lime_dye" : BuiltInRegistries.ITEM.getKey(r.item).getPath(), (hecho ? "&a" : "&f") + Vecinos.nombre(v), hecho ? "&7Entregado" : "&7Necesita " + r.cosa + "\n&eMostrar el camino", 220, hecho ? null : Ventanas.orden("/misiones camino " + v)));
 		}
 		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto(
-			todos.isEmpty() ? "&fCuando completes la historia de un vecino, podrá pedirte recados. Empieza en &e/misiones&f." : pendientes(id).isEmpty() ? "&fHas entregado los recados de hoy. Mañana habrá otros." : "&fCada recado se paga a &e" + PAGA + " monedas&f. Mañana habrá otros.")),
+			todos.isEmpty() ? "&fCuando completes la historia de un vecino que no atienda una tienda, podrá pedirte recados. Empieza en &e/misiones&f." : pendientes(id).isEmpty() ? "&fHas entregado los recados de hoy. Mañana habrá otros." : "&fCada recado se paga a &e" + PAGA + " monedas&f. Mañana habrá otros.")),
 			List.of(), l, Ventanas.boton("Volver", null, 120, Ventanas.orden("/misiones")), 1);
 	}
 
