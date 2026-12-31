@@ -22,6 +22,13 @@
       "Compra un diseño una vez y ponlo o quítalo gratis en las armas que quieras.",
       {"texto": "En Minecraft Bedrock los escudos, el tridente y la lanza se ven como los de siempre.", "solo": "bedrock"}
      ]
+    },
+    {
+     "icono": "name_tag",
+     "titulo": "Nombres de los jugadores",
+     "cambios": [
+      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
+     ]
     }
    ]
   },
@@ -71,13 +78,6 @@
       "El aparato pirata te pone a prueba con uno de tres juegos al azar: secuencia, pulso o reflejos.",
       "Tienes menos tiempo, así que lee las instrucciones antes de pulsar Empezar.",
       "El aparato pirata cuesta ahora 350 monedas."
-     ]
-    },
-    {
-     "icono": "name_tag",
-     "titulo": "Nombres de los jugadores",
-     "cambios": [
-      "Para enviar monedas o paquetes a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java."
      ]
     },
     {
