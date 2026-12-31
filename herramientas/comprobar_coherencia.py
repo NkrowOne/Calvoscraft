@@ -15,6 +15,7 @@ import re
 import struct
 import subprocess
 import sys
+import urllib.request
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -597,6 +598,27 @@ OTRAS_PRUEBAS = [
 ]
 
 
+PORTADA = "https://raw.githubusercontent.com/NkrowOne/CalvosCraft-Launcher/main/scripts/novedades-portada.json"
+
+
+def launcher():
+    """La portada de las novedades vive en el repositorio del launcher y de ella salen su ventana y el anuncio de Ivy en Discord: debe llevar la misma versión y los mismos apartados."""
+    try:
+        with urllib.request.urlopen(PORTADA, timeout=10) as r:
+            suya = json.load(r)["actualizaciones"].get(NOVEDADES[0]["id"])
+    except (OSError, ValueError, KeyError) as e:
+        aviso("Launcher", f"No se ha podido leer novedades-portada.json, en main del launcher: {e}. Compara a mano la versión.")
+        return
+    nuestra = NOVEDADES[0].get("version")
+    if suya is None:
+        aviso("Launcher", f"novedades-portada.json, en main del launcher, no lleva «{NOVEDADES[0]['id']}»: Ivy no anunciará la actualización.")
+        return
+    if suya.get("version") != nuestra:
+        aviso("Launcher", f"La versión es la {nuestra} en novedades.json y la {suya.get('version', '(ninguna)')} en novedades-portada.json, en main del launcher. Han de ser iguales antes de publicar.")
+    for t in sorted(set(suya.get("images", {})) - {a["titulo"] for a in NOVEDADES[0]["apartados"]}):
+        aviso("Launcher", f"novedades-portada.json, en main del launcher: el apartado «{t}» no está en novedades.json.")
+
+
 def demas():
     for nombre, orden in OTRAS_PRUEBAS:
         if orden[0] == "python3" and not (RAIZ / orden[1]).exists():
@@ -606,6 +628,7 @@ def demas():
             fallo("Otras pruebas", f"{nombre} (`{' '.join(orden)}`):\n      " + "\n      ".join((r.stdout + r.stderr).strip().split("\n")[-12:]))
         else:
             print(f"✓ {nombre}")
+    launcher()
     print("  Aparte, porque necesitan el juego o Docker: `gradlew build`, herramientas/pruebas/ivy.sh y herramientas/pruebas/despliegue.sh.")
 
 
