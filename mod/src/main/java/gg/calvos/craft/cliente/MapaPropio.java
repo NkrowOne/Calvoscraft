@@ -21,8 +21,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -35,10 +39,13 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import xaero.common.minimap.waypoints.Waypoint;
 import xaero.hud.minimap.controls.key.MinimapKeyMappings;
 import xaero.lib.client.gui.config.context.BuiltInEditConfigScreenContexts;
@@ -60,7 +67,7 @@ public final class MapaPropio {
 	private static final long LETRA = 200, RENUEVA = 2000;
 	/** Con más amigos sin conexión, salen todos juntos en una fila que se despliega; y los que caben en un menú. */
 	private static final int AUSENTES = 3, EN_MENU = 8;
-	private static final int ANCHO = 292, MARGEN = 14, CABECERA = 48, FILA = 42, TITULO = 30, MENU = 226, OPCION = 30;
+	private static final int ANCHO = 292, MARGEN = 14, CABECERA = 48, FILA = 42, TITULO = 30, MENU = 226, OPCION = 30, CONTACTO = 292, ACCION = 74;
 
 	/** Los datos que Xaero no publica. Si una versión nueva los cambia, su mapa se queda como es en vez de cerrar el juego. */
 	private static Field camaraX, camaraZ, destino, escala, zoom, fija, senalado, bloqueX, bloqueY, bloqueZ;
@@ -72,6 +79,17 @@ public final class MapaPropio {
 
 	/** @param tono de qué color va el texto */
 	private record Opcion(String texto, int tono, Runnable que) {
+	}
+
+	/** Lo que se puede hacer con alguien, con su dibujo. */
+	private record Accion(String figura, String texto, Runnable que) {
+	}
+
+	/**
+	 * Lo que va encima de las opciones cuando el menú es el de una persona.
+	 * @param pide qué se consigue con los botones, o null si no hace falta decirlo
+	 */
+	private record Contacto(Persona quien, String pide, List<Opcion> botones, List<Accion> acciones) {
 	}
 
 	/** Un dibujo del mapa que se puede pulsar. */
@@ -105,11 +123,21 @@ public final class MapaPropio {
 
 	private String menuTitulo, menuDetalle;
 	private List<Opcion> menu = List.of();
+	private Contacto contacto;
 	private float menuX, menuY;
 
-	/** Hasta cuándo se espera lo que contesta el servidor a una orden sobre las casas: el chat no se ve con el mapa abierto. */
+	/** Hasta cuándo se espera lo que contesta el servidor a una orden: el chat no se ve con el mapa abierto. */
 	private long espera, avisoHasta;
 	private String aviso;
+	/** De qué hablan esas respuestas. */
+	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|paquetes|voz|grupo)\\b"),
+		PETICION = Pattern.compile("\\b(tu|otra) peticion\\b");
+	/** A quién se le ha pedido un viaje, y hasta cuándo puede contestar. */
+	private static String pedidoA = "";
+	private static long peticion;
+	/** Lo que dura una petición de teletransporte, y a cuánto hay que aparecer para saber que se ha viajado, en bloques. */
+	private static final int DURA = 62_000, SALTO = 16;
+	private Vec3 estaba;
 
 	private MapaPropio(GuiMap pantalla) {
 		this.pantalla = pantalla;
@@ -145,9 +173,15 @@ public final class MapaPropio {
 				Puntos.ir(GentePropia.nombre(s), s.x(), s.y(), s.z());
 			}
 		};
+		Tarjetas.aparte = MapaPropio::puesto;
 		ClientReceiveMessageEvents.GAME.register((texto, sobreLaBarra) -> {
-			if (!sobreLaBarra && actual != null && Util.getMillis() < actual.espera) {
-				actual.responder(texto.getString());
+			if (actual != null && puesto(Minecraft.getInstance().gui.screen())) {
+				actual.responder(texto);
+			}
+		});
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (actual != null && puesto(mc.gui.screen())) {
+				actual.viajado(mc);
 			}
 		});
 		ScreenEvents.AFTER_INIT.register((mc, s, ancho, alto) -> {
@@ -186,6 +220,7 @@ public final class MapaPropio {
 	}
 
 	private void preparar() {
+		this.estaba = null;
 		Screens.getWidgets(this.pantalla).clear();
 		GuiMap.hiddenUI = false;
 		poner(fija, false); // Quien la dejara fija ya no tiene el botón para soltarla.
@@ -226,6 +261,9 @@ public final class MapaPropio {
 	}
 
 	private boolean tecla(KeyEvent e) {
+		if (Tarjetas.tecla(e)) {
+			return false;
+		}
 		if (e.key() == InputConstants.KEY_ESCAPE && (!this.menu.isEmpty() || this.buscador.activo() || this.anade)) {
 			if (this.menu.isEmpty() && this.anade) {
 				this.anadir(false);
@@ -365,6 +403,7 @@ public final class MapaPropio {
 		this.menuTitulo = titulo;
 		this.menuDetalle = detalle;
 		this.menu = opciones;
+		this.contacto = null;
 		this.menuX = x;
 		this.menuY = y;
 	}
@@ -454,23 +493,67 @@ public final class MapaPropio {
 	}
 
 	private void nombrar(String cual, Consumer<String> hacer) {
-		Minecraft.getInstance().gui.setScreen(new CasaPropia(this.pantalla, casas().stream().map(MapaPropio::clave).toList(), cual, hacer));
+		Minecraft.getInstance().gui.setScreen(CasillaPropia.casa(this.pantalla, casas().stream().map(MapaPropio::clave).toList(), cual, hacer));
 	}
 
 	private void deCasa(String que) {
+		this.mandar("casa " + que);
+	}
+
+	/** Manda un comando sin cerrar el mapa: lo que conteste el servidor sale arriba. */
+	private void mandar(String orden) {
 		var c = Minecraft.getInstance().getConnection();
 		if (c != null) {
 			this.espera = Util.getMillis() + 3000;
-			c.sendCommand("casa " + que);
+			c.sendCommand(orden);
 		}
 	}
 
+	/** Pide un viaje, que la otra persona tiene que aceptar. */
+	private void pedirViaje(String orden, String nombre) {
+		pedidoA = nombre;
+		peticion = Util.getMillis() + DURA;
+		this.mandar(orden + " " + nombre);
+	}
+
+	/** Lo que contesta Simple Voice Chat, o null si es de otro. Los errores de un comando llegan dentro de un mensaje vacío. */
+	private static TranslatableContents deVoz(Component texto) {
+		return Stream.concat(Stream.of(texto), texto.getSiblings().stream())
+			.map(c -> c.getContents() instanceof TranslatableContents t && t.getKey().startsWith("message.voicechat.") ? t : null).filter(Objects::nonNull).findFirst().orElse(null);
+	}
+
 	/** Lo que ha contestado el servidor, sin los iconos ni los botones del chat. */
-	private void responder(String texto) {
-		String limpio = texto.replaceAll("[\\uE000-\\uF8FF]", "").replaceAll("\\[[^\\]]*]", "").replaceAll("\\s+", " ").strip();
-		if (llano(limpio).matches(".*\\b(casas?|lugar|combate|partida|juego)\\b.*")) {
+	private void responder(Component texto) {
+		long ahora = Util.getMillis();
+		if (ahora >= this.espera && ahora >= peticion) {
+			return;
+		}
+		String limpio = texto.getString().replaceAll("[\\uE000-\\uF8FF]", "").replaceAll("\\[[^\\]]*]", "").replaceAll("\\s+", " ").strip(), t = llano(limpio);
+		TranslatableContents voz = ahora < this.espera ? deVoz(texto) : null;
+		if (voz != null) {
+			String quien = voz.getArgs().length == 0 ? "" : voz.getArgument(0).getString();
+			this.avisar(switch (voz.getKey().substring("message.voicechat.".length())) {
+				case "invite_successful" -> "Has invitado a " + quien + " a tu grupo de voz";
+				case "player_no_voicechat" -> quien + " no tiene el chat de voz";
+				default -> limpio;
+			});
+		} else if (ahora < peticion && PETICION.matcher(t).find()) {
+			this.avisar(limpio.replace("La otra persona", pedidoA));
+		} else if (ahora < this.espera && RESPUESTA.matcher(t).find()) {
 			this.avisar(limpio);
-			this.espera = 0;
+		} else {
+			return;
+		}
+		this.espera = 0;
+	}
+
+	/** Cuando alguien acepta la petición, se viaja al momento: el mapa se quita para ver dónde se ha llegado. */
+	private void viajado(Minecraft mc) {
+		Vec3 donde = mc.player == null ? null : mc.player.position();
+		boolean lejos = donde != null && this.estaba != null && this.estaba.distanceToSqr(donde) > SALTO * SALTO;
+		this.estaba = donde;
+		if (lejos) {
+			mc.gui.setScreen(null);
 		}
 	}
 
@@ -553,26 +636,53 @@ public final class MapaPropio {
 	private void menuPersona(Persona p, float x, float y) {
 		String n = p.nombre();
 		Amigo a = sitio(p);
-		List<Opcion> l = new ArrayList<>();
-		if (p.trato() == Trato.TE_ANADIO) {
-			l.add(new Opcion("Añadir", VentanaPropia.ORO, this.preguntarAnadir(p)));
+		boolean nuevo = p.trato() == Trato.TE_ANADIO;
+		List<Opcion> botones = new ArrayList<>(), l = new ArrayList<>();
+		List<Accion> hace = new ArrayList<>();
+		if (nuevo) {
+			botones.add(new Opcion("Añadir a mis amigos", VentanaPropia.ORO, this.preguntarAnadir(p)));
+		} else if (p.enLinea()) {
+			botones.add(new Opcion("Ir a su lado", VentanaPropia.ORO, () -> this.pedirViaje("ir", n)));
+			botones.add(new Opcion("Que venga aquí", VentanaPropia.BLANCO, () -> this.pedirViaje("traer", n)));
 		}
-		if (a != null && a.mundo() == this.mundo()) {
-			this.ir(l, n, a.x(), a.y(), a.z());
+		if (a != null && a.mundo() == this.mundo() && Puntos.cabe(a.x(), a.z())) {
+			hace.add(new Accion("descubre", "Guíame hasta allí", () -> Puntos.ir(n, a.x(), a.y(), a.z())));
 		}
 		if (p.parcela() != null && this.mundo() == Level.OVERWORLD) {
-			l.add(new Opcion("Guíame a su parcela", VentanaPropia.BLANCO, () -> Puntos.ir("Parcela de " + n, p.parcela().getX(), p.parcela().getY(), p.parcela().getZ())));
+			hace.add(new Accion("parcela", "Guíame a su parcela", () -> Puntos.ir("Parcela de " + n, p.parcela().getX(), p.parcela().getY(), p.parcela().getZ())));
 		}
-		if (p.enLinea()) {
-			l.add(new Opcion("Escribir un mensaje", VentanaPropia.BLANCO, () -> Minecraft.getInstance().gui.setScreen(new ChatScreen("/mensaje " + n + " ", false))));
+		hace.add(p.enLinea() ? new Accion("mapa_mensaje", "Escribir un mensaje", () -> escribir("/mensaje " + n + " ")) : new Accion("mapa_correo", "Enviar un correo", () -> escribir("/correo enviar " + n + " ")));
+		if (!nuevo) {
+			hace.add(new Accion("paquetes", "Enviar un paquete", () -> this.mandar("paquetes enviar " + n)));
+			hace.add(new Accion("monedas", "Enviar monedas", () -> Minecraft.getInstance().gui.setScreen(CasillaPropia.monedas(this.pantalla, n, cuantas -> this.mandar("pagar " + n + " " + cuantas)))));
+			if (p.enLinea() && !p.bedrock() && invitable(p.id())) { // En Bedrock no hay chat de voz.
+				hace.add(new Accion("mapa_voz", "Invitar a mi grupo de voz", () -> this.mandar("voicechat invite " + n)));
+			}
 		}
 		if (p.trato() == Trato.MUTUO) {
 			l.add(new Opcion(p.escondido() ? "Mostrarle dónde estoy" : "Ocultarle dónde estoy", VentanaPropia.BLANCO, () -> this.pedir(Que.ESCONDERME, p)));
 		}
-		l.add(p.trato() == Trato.TE_ANADIO ? new Opcion("Descartar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p))
+		l.add(nuevo ? new Opcion("Descartar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p))
 			: new Opcion("Quitar de mis amigos", VentanaPropia.CORAL, this.preguntar("¿Quitar a " + n + "?", "Ya no construirá contigo ni os veréis en el mapa.", "Sí, quitar", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p))));
 		this.abrirMenu(n, estado(p, a), l, x, y);
+		this.contacto = new Contacto(p, nuevo || botones.isEmpty() ? null : "Pedir un teletransporte", botones, hace);
 	}
+
+	private static void escribir(String orden) {
+		Minecraft.getInstance().gui.setScreen(new ChatScreen(orden, false));
+	}
+
+	/** Si se está en un grupo de Simple Voice Chat y esa persona no. Se le pregunta sin depender de él para compilar. */
+	private static boolean invitable(UUID quien) {
+		try {
+			Object estados = Class.forName("de.maxhenkel.voicechat.voice.client.ClientManager").getMethod("getPlayerStateManager").invoke(null);
+			Object mio = estados == null ? null : estados.getClass().getMethod("getGroupID").invoke(estados);
+			return mio != null && !mio.equals(estados.getClass().getMethod("getGroup", UUID.class).invoke(estados, quien));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			return false; // Sin el chat de voz, o con otra versión.
+		}
+	}
+
 
 	private static String estado(Persona p, Amigo a) {
 		String aqui = p.enLinea() ? "En línea" : "Sin conexión";
@@ -852,7 +962,8 @@ public final class MapaPropio {
 		this.pie(p);
 		this.panel(p);
 		this.controles(p);
-		this.aviso(p, ahora);
+		float bajan = this.tarjetas(p);
+		this.aviso(p, ahora, bajan > MARGEN);
 		if (this.nota != null && this.menu.isEmpty()) {
 			float w = p.mide("gruesa_13", this.nota) + 20, x = p.ancho - MARGEN - 38 - 10 - w;
 			Etiqueta.caja(p, x, this.notaY - 14, w, 28);
@@ -926,13 +1037,23 @@ public final class MapaPropio {
 		}
 	}
 
-	/** Arriba, lo que ha contestado el servidor. */
-	private void aviso(Pintor p, long ahora) {
+	/** Lo que se puede aceptar o rechazar, junto a los controles: con el mapa abierto no se vería. También se contesta con el ratón. @return hasta dónde bajan */
+	private float tarjetas(Pintor p) {
+		float x = MARGEN + 38 + 10 - Tarjetas.MARGEN, bajan = Tarjetas.pintar(p, Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks(), x, MARGEN);
+		if (bajan > MARGEN) {
+			this.zona(p.ancho - x - Tarjetas.MARGEN - Tarjetas.ANCHO, MARGEN, Tarjetas.ANCHO, bajan - MARGEN, null, null);
+			Tarjetas.pulsables().forEach(q -> this.zona(q.x(), q.y(), q.w(), q.h(), q::pulsar, null));
+		}
+		return bajan;
+	}
+
+	/** Arriba, lo que ha contestado el servidor. @param junto si a su derecha hay tarjetas */
+	private void aviso(Pintor p, long ahora, boolean junto) {
 		if (ahora > this.avisoHasta) {
 			return;
 		}
-		float izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN - 38 - 12;
-		List<String> t = Tarjetas.partir(p, "gruesa_13", this.aviso, Math.min(hueco - 28, 420), 2);
+		float izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN - 38 - 12 - (junto ? Tarjetas.ANCHO + 10 : 0);
+		List<String> t = Tarjetas.partir(p, "gruesa_13", this.aviso, Math.min(hueco - 28, 420), 3);
 		float w = t.stream().mapToInt(q -> p.mide("gruesa_13", q)).max().orElse(0) + 28, y = MARGEN + 20.5F;
 		Etiqueta.caja(p, izq + (hueco - w) / 2, MARGEN, w, 32 + 17 * (t.size() - 1));
 		for (String q : t) {
@@ -973,7 +1094,7 @@ public final class MapaPropio {
 	}
 
 	private void lista(Pintor p, float x, float y, float w, float h) {
-		List<Grupo> grupos = this.filas();
+		List<Grupo> grupos = this.filas().stream().filter(q -> !q.filas.isEmpty() || q.vacio != null).toList(); // Recién llegado, aún no se sabe adónde se puede viajar.
 		float todo = -6;
 		for (Grupo q : grupos) {
 			todo += TITULO + (q.filas.isEmpty() ? 26 : q.filas.size() * (FILA + 5)) + 6;
@@ -1091,13 +1212,17 @@ public final class MapaPropio {
 	}
 
 	private void menu(Pintor p) {
+		if (this.contacto != null) {
+			this.contacto(p, this.contacto);
+			return;
+		}
 		boolean seguro = this.menuTitulo.startsWith("¿") && !this.menuTitulo.startsWith("¿Añadir");
 		List<String> detalle = Tarjetas.partir(p, "fina_10", this.menuDetalle, MENU - 24, 2);
 		float mas = 13 * (detalle.size() - 1);
 		float w = MENU, h = 46 + mas + this.menu.size() * (OPCION + 4) + 8;
 		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
 		VentanaPropia.tintar(seguro ? Tinte.ALERTA : Tinte.AZUL);
-		this.zona(x, y, w, h, () -> {}, null);
+		this.zona(x, y, w, h, null, null);
 		VentanaPropia.marco(p, x, y, w, h);
 		p.caja(x, y, w, 42 + mas, 14, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
 		p.caja(x, y + 27 + mas, w, 15, 0, VentanaPropia.AZUL, VentanaPropia.AZUL2, true);
@@ -1106,19 +1231,83 @@ public final class MapaPropio {
 		for (int i = 0; i < detalle.size(); i++) {
 			p.texto("fina_10", detalle.get(i), x + 12, y + 32 + 13 * i, ARGB.color(230, 0xFFFFFFFF));
 		}
-		float cy = y + 50 + mas;
+		this.opciones(p, x + 8, y + 50 + mas, w - 16);
+	}
+
+	private Runnable elegir(Runnable que) {
+		return () -> {
+			this.menu = List.of();
+			que.run();
+		};
+	}
+
+	private void opciones(Pintor p, float x, float y, float w) {
 		for (Opcion o : this.menu) {
-			boolean encima = this.zona(x + 8, cy, w - 16, OPCION, () -> {
-				this.menu = List.of();
-				o.que.run();
-			}, null);
-			float k = this.suave("m" + o.texto, encima);
-			p.caja(x + 8, cy, w - 16, OPCION, 8, ARGB.srgbLerp(k, VentanaPropia.CARTA, VentanaPropia.CARTA2));
-			p.borde(x + 8, cy, w - 16, OPCION, 8, 1, ARGB.srgbLerp(k, VentanaPropia.LINEA, VentanaPropia.FILO));
-			p.texto("gruesa_13", p.recortar("gruesa_13", o.texto, w - 40), x + 20, cy + 19.5F, o.tono);
-			cy += OPCION + 4;
+			float k = this.suave("m" + o.texto, this.zona(x, y, w, OPCION, this.elegir(o.que), null));
+			p.caja(x, y, w, OPCION, 8, ARGB.srgbLerp(k, VentanaPropia.CARTA, VentanaPropia.CARTA2));
+			p.borde(x, y, w, OPCION, 8, 1, ARGB.srgbLerp(k, VentanaPropia.LINEA, VentanaPropia.FILO));
+			p.texto("gruesa_13", p.recortar("gruesa_13", o.texto, w - 24), x + 12, y + 19.5F, o.tono);
+			y += OPCION + 4;
 		}
 	}
+
+	/** El menú de una persona: su cara, la petición de teletransporte, lo que se le puede enviar y, debajo, las opciones de siempre. */
+	private void contacto(Pintor p, Contacto c) {
+		int cabecera = 56, filas = (c.acciones.size() + 2) / 3;
+		float w = CONTACTO, h = cabecera + 12 + (c.pide == null ? 0 : 22) + (c.botones.isEmpty() ? 0 : 34 + 10) + filas * (ACCION + 7) + 4 + this.menu.size() * (OPCION + 4) + 8;
+		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
+		VentanaPropia.tintar(Tinte.AZUL);
+		this.zona(x, y, w, h, null, null);
+		VentanaPropia.marco(p, x, y, w, h);
+		VentanaPropia.cabecera(p, x, y, w, cabecera, null, 0, 0);
+		VentanaPropia.bajoCabecera(p, x, y + cabecera, w);
+		p.cara(VentanaPropia.piel(c.quien.nombre()), true, x + 12, y + 9, 38, 8, VentanaPropia.AZUL);
+		if (c.quien.enLinea()) {
+			p.caja(x + 41, y + 38, 13, 13, 6.5F, VentanaPropia.AZUL2);
+			p.caja(x + 43, y + 40, 9, 9, 4.5F, VentanaPropia.VERDE);
+		}
+		p.texto("gruesa_15", p.recortar("gruesa_15", this.menuTitulo, w - 76), x + 64, y + 25, 0xFFFFFFFF);
+		p.texto("fina_12", p.recortar("fina_12", this.menuDetalle, w - 76), x + 64, y + 41, ARGB.color(230, 0xFFFFFFFF));
+		float cx = x + 12, cw = w - 24, cy = y + cabecera + 12;
+		if (c.pide != null) {
+			VentanaPropia.seccion(p, c.pide, cx, cy + 11, cw);
+			cy += 22;
+		}
+		if (!c.botones.isEmpty()) {
+			float bw = (cw - 7 * (c.botones.size() - 1)) / c.botones.size(), bx = cx;
+			for (Opcion o : c.botones) {
+				boolean oro = o.tono == VentanaPropia.ORO;
+				float k = this.suave("b" + o.texto, this.zona(bx, cy, bw, 34, this.elegir(o.que), null));
+				if (oro) {
+					VentanaPropia.dorado(p, bx, cy, bw, 34, k, 0);
+				} else {
+					VentanaPropia.macizo(p, bx, cy, bw, 34, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, k, 0);
+				}
+				p.texto("gruesa_13", o.texto, bx + (bw - p.mide("gruesa_13", o.texto)) / 2, cy + 20, oro ? VentanaPropia.TINTA : 0xFFFFFFFF);
+				bx += bw + 7;
+			}
+			cy += 34 + 10;
+		}
+		for (int i = 0, f = 0; f < filas; f++) { // Repartidas para que ninguna fila quede con huecos.
+			int n = (c.acciones.size() - i + filas - f - 1) / (filas - f);
+			float aw = (cw - 7 * (n - 1)) / n;
+			for (int k = 0; k < n; k++, i++) {
+				Accion a = c.acciones.get(i);
+				float ax = cx + k * (aw + 7), sobre = this.suave("a" + a.texto, this.zona(ax, cy, aw, ACCION, this.elegir(a.que), null));
+				VentanaPropia.tarjeta(p, ax, cy, aw, ACCION - 2, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.FILO, sobre, 0);
+				p.figura(a.figura, ax + aw / 2 - 17, cy + 5 - 2 * sobre, 34);
+				List<String> t = Tarjetas.partir(p, "gruesa_10", a.texto, aw - 10, 2);
+				float ty = cy + (t.size() == 1 ? 57 : 51);
+				for (String q : t) {
+					p.texto("gruesa_10", q, ax + (aw - p.mide("gruesa_10", q)) / 2, ty, VentanaPropia.BLANCO);
+					ty += 12;
+				}
+			}
+			cy += ACCION + 7;
+		}
+		this.opciones(p, cx, cy + 4, cw);
+	}
+
 
 	/** El aspa para cerrar, como en las demás ventanas. */
 	static boolean cerrar(Pintor p, float x, float y, boolean encima) {

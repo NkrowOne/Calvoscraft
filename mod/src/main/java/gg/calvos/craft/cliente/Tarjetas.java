@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -23,6 +24,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
@@ -352,12 +354,48 @@ public final class Tarjetas {
 	// ---- Dibujo ----
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
-		if (TODAS.isEmpty() || Minecraft.getInstance().player == null) {
+		Minecraft mc = Minecraft.getInstance();
+		if (TODAS.isEmpty() || mc.player == null || aparte.test(mc.gui.screen())) {
 			return;
 		}
 		Pintor p = new Pintor(g);
+		pintar(p, reloj.getRealtimeDeltaTicks(), 0, arriba(p));
+		p.fin();
+	}
+
+	/** La pantalla que lo tapa todo y las dibuja ella misma, encima: el mapa. */
+	static Predicate<Object> aparte = pantalla -> false;
+
+	/** Lo que se contesta con una tecla, y dónde se ha dibujado: sobre el mapa, donde hay ratón, también se pulsa. */
+	record Pulsable(float x, float y, float w, float h, KeyMapping tecla) {
+		void pulsar() {
+			KeyMapping.click(KeyMappingHelper.getBoundKeyOf(this.tecla));
+		}
+	}
+
+	private static final List<Pulsable> PULSABLES = new ArrayList<>();
+
+	static List<Pulsable> pulsables() {
+		return PULSABLES;
+	}
+
+	/** Con una pantalla abierta, el juego no atiende estas teclas: el mapa se las pasa. @return si era una de ellas y hay algo que contestar */
+	static boolean tecla(KeyEvent e) {
+		if (!TODAS.isEmpty()) {
+			for (KeyMapping t : List.of(ACEPTAR, RECHAZAR, SEGUNDA, TERCERA)) {
+				if (t.matches(e)) {
+					KeyMapping.click(KeyMappingHelper.getBoundKeyOf(t));
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** @param corre cuánto se apartan del borde derecho. @return dónde termina la última, o y si no hay ninguna */
+	static float pintar(Pintor p, float tics, float corre, float y) {
+		PULSABLES.clear();
 		long ahora = Util.getMillis();
-		float y = arriba(p);
 		boolean completa = true;
 		int resumidas = 0, ocultas = 0;
 		for (Tarjeta t : TODAS) {
@@ -374,8 +412,8 @@ public final class Tarjetas {
 			}
 			float entra = t.enSuSitio ? 1 : suave((ahora - t.llega) / (float) ENTRA), sale = seVa ? suave((ahora - t.seVa) / (float) SALE) : 0;
 			// Las de debajo suben poco a poco cuando la primera se va.
-			t.y = Float.isNaN(t.y) || Math.abs(t.y - y) < 0.5F ? y : t.y + (y - t.y) * Math.min(1, reloj.getRealtimeDeltaTicks() * 0.45F);
-			float x = p.ancho - MARGEN - ANCHO + 26 * (1 - entra) + 26 * sale;
+			t.y = Float.isNaN(t.y) || Math.abs(t.y - y) < 0.5F ? y : t.y + (y - t.y) * Math.min(1, tics * 0.45F);
+			float x = p.ancho - MARGEN - corre - ANCHO + 26 * (1 - entra) + 26 * sale;
 			p.alfa = entra * (1 - sale);
 			t.entera = seVa ? t.entera : completa;
 			float alto = t.logro != null ? logro(p, t, x, t.y) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
@@ -390,10 +428,11 @@ public final class Tarjetas {
 		if (ocultas > 0) {
 			String mas = "Y " + ocultas + " más";
 			int w = p.mide("gruesa_10", mas) + 18;
-			p.caja(p.ancho - MARGEN - w, y, w, 19, 9.5F, PANEL);
-			p.texto("gruesa_10", mas, p.ancho - MARGEN - w + 9, y + 13, SUAVE);
+			p.caja(p.ancho - MARGEN - corre - w, y, w, 19, 9.5F, PANEL);
+			p.texto("gruesa_10", mas, p.ancho - MARGEN - corre - w + 9, y + 13, SUAVE);
+			y += 19 + HUECO;
 		}
-		p.fin();
+		return y;
 	}
 
 	/** Debajo de los iconos de los efectos: una fila para los buenos y otra para los malos. */
@@ -543,6 +582,7 @@ public final class Tarjetas {
 		p.caja(fin - w, y, w, 16, 4, fondo);
 		p.borde(fin - w, y, w, 16, 4, 1, borde);
 		p.texto("gruesa_10", tecla, fin - w + 6, y + 11.5F, color);
+		PULSABLES.add(new Pulsable(fin - w - 4, y - 6, w + 8, 28, cual));
 		return w;
 	}
 
@@ -558,6 +598,7 @@ public final class Tarjetas {
 	}
 
 	static void boton(Pintor p, KeyMapping cual, String texto, float x, float y, float w, boolean principal, boolean elegido) {
+		PULSABLES.add(new Pulsable(x, y, w, BOTON, cual));
 		if (principal) {
 			p.caja(x, y, w, BOTON, 8, elegido ? 0xFF4C8AD8 : AZUL, elegido ? 0xFF3A72BE : 0xFF244E89, false);
 		} else {

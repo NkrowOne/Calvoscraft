@@ -77,7 +77,8 @@
      "solo": "java",
      "cambios": [
       "Añade a tus amigos desde el mapa de la tecla &eM&f: escribe tres letras de su nombre y elígelos en la lista, aunque no estén en línea ni tengas parcela.",
-      "Elige un amigo de la lista para escribirle, ir hasta él, ir a su parcela o quitarlo.",
+      "Pulsa «Opciones» junto a un amigo para pedirle un teletransporte, escribirle, enviarle un paquete o monedas, o seguir la flecha hasta él o hasta su parcela.",
+      "Las peticiones que recibes también aparecen sobre el mapa: contéstalas con &eF6 &fy &eF8&f, o con el ratón.",
       "Envía un sitio del mapa a un amigo o a todos los que estén en línea. Nadie más lo ve: ya no sale en el chat.",
       "Decide quién ve dónde estás: ocúltate de un solo amigo o de todos con el botón «Me ven».",
       "Tus sitios guardados y tus amigos se ven más pequeños y transparentes cuanto más lejos están. A más de un kilómetro, solo aparecen en el minimapa y en el mapa grande."
