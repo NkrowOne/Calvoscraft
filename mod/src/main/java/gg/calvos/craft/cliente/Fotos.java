@@ -34,6 +34,10 @@ final class Fotos {
 		return cual != null && hay(cual) ? cual : null;
 	}
 
+	static boolean tiene(Map<String, String> marcas) {
+		return de(marcas) != null;
+	}
+
 	/**
 	 * Empieza a verse donde acaban los textos. Se dibuja después del fondo de la tarjeta y antes que lo demás.
 	 * @param desde dónde acaba el texto más largo, y hasta, dónde empieza lo que vaya a la derecha (un botón, una cifra): entre los dos queda lo que importa de la foto
@@ -47,7 +51,9 @@ final class Fotos {
 		float fin = x + w, libre = Math.max(30, fin - desde), mitad = h * Pintor.FOTO / 2;
 		// Lo que importa, a medio camino entre el texto y lo de la derecha. La foto se ve siempre entera de alto: si no llega al borde, también se funde por ese lado.
 		float centro = Math.min(Math.max((desde + hasta) / 2, fin - w * .34F), fin - 8);
-		float acaba = Math.min(fin, centro + mitad), empieza = Math.max(Math.max(x + w * .16F, desde - 26 - libre * .10F), acaba - 2 * mitad);
+		// Con poco sitio se mete menos debajo del texto, que si no cuesta leerlo.
+		float mete = Math.min(26 + libre * .10F, libre * libre / 430);
+		float acaba = Math.min(fin, centro + mitad), empieza = Math.max(Math.max(x + w * .16F, desde - mete), acaba - 2 * mitad);
 		p.foto(cual, empieza, y, acaba - empieza, h, acaba < fin ? 0 : 9, Math.max(empieza + 40, Math.min(acaba, desde + Math.min(libre * .5F, 90))), centro, opaco);
 		return true;
 	}

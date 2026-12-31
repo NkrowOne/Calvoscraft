@@ -12,7 +12,7 @@
       "Hay seis nuevas: Escarcha, Calambre, La Escandalosa, Costillar, Ancla del Naufragio y Llave del Quince.",
       "Las dieciocho armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
       "Tus armas especiales, tus instrumentos y tus objetos del Bazar ya no se pierden al morir ni puede quitártelos nadie.",
-      "Las armas especiales no se rompen. Si una se queda sin durabilidad, repárala en el taller."
+      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, llévala al taller y Roque le hará el mantenimiento."
      ]
     },
     {
@@ -32,7 +32,7 @@
       "El antiguo mercado del centro es ahora un taller con forja, atendido por Roque Yunque. Escribe &e/taller&f y sigue la flecha.",
       "Repara un objeto o tu equipo completo de una vez.",
       "Sube los encantamientos nivel a nivel, graba un nombre en color o desguaza lo viejo para recuperar materiales.",
-      "La vitrina con tres piezas encantadas cada día también está allí."
+      "La vitrina con tres piezas encantadas cada día también está allí. Las armas y las herramientas que compres en ella no se rompen: si se quedan inutilizadas, Roque las repara."
      ]
     },
     {
@@ -95,6 +95,7 @@
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
       "También &e/calvomatica &fte guía con la flecha. Las tiradas se hacen junto a la máquina.",
       "El aviso de zona protegida solo aparece al intentar colocar un bloque o un objeto.",
+      "Los premios que no caben en tu inventario se guardan en tu baúl, y el chat te avisa. Ábrelo con &e/baul&f.",
       {"texto": "Al entrar, un tablón junto al minimapa te recuerda tus asuntos pendientes. Pulsa &eC&f si juegas con el modpack o escribe &e/perfil&f. Puedes quitarlo en «Ajustes», dentro de tu perfil.", "solo": "java"},
       {"texto": "Al entrar, el chat te recuerda tus asuntos pendientes. Escribe &e/perfil&f para verlos.", "solo": "bedrock"}
      ]
@@ -115,7 +116,8 @@
      "solo": "java",
      "cambios": [
       "Añade a tus amigos desde el mapa de la tecla &eM&f: escribe tres letras de su nombre y elígelos en la lista, aunque no estén en línea ni tengas parcela.",
-      "Elige un amigo de la lista para escribirle, ir hasta él, ir a su parcela o quitarlo.",
+      "Pulsa «Opciones» junto a un amigo para pedirle un teletransporte, escribirle, enviarle un paquete o monedas, o seguir la flecha hasta él o hasta su parcela.",
+      "Las peticiones que recibes también aparecen sobre el mapa: contéstalas con &eF6 &fy &eF8&f, o con el ratón.",
       "Envía un sitio del mapa a un amigo o a todos los que estén en línea. Nadie más lo ve: ya no sale en el chat.",
       "Decide quién ve dónde estás: ocúltate de un solo amigo o de todos con el botón «Me ven».",
       "Tus sitios guardados y tus amigos se ven más pequeños y transparentes cuanto más lejos están. A más de un kilómetro, solo aparecen en el minimapa y en el mapa grande."

@@ -288,6 +288,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Ambientes.tick(s);
 			Suerte.tick(s);
 			MusicaFiesta.tick(s);
+			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
 		});
 		ServerPlayerEvents.JOIN.register(Bienvenida::reanimar); // Lo primero: solo a los vivos se les devuelve lo guardado.

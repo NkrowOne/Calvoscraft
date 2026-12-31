@@ -99,9 +99,9 @@ final class MenuJuegos {
 			String falta = Juegos.falta(j, k);
 			String nombre = falta == null ? "&a" + k.nombre : "&7" + k.nombre + (Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO ? "" : " &e" + falta);
 			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + switch (k.minimo()) {
-				case 1 -> "Desde un jugador";
-				case 2 -> "Desde dos jugadores";
-				default -> "Desde tres jugadores";
+				case 1 -> "Desde 1 jugador";
+				case 2 -> "Desde 2 jugadores";
+				default -> "Desde 3 jugadores";
 			};
 			botones.add(Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden("/juegos convocar " + k.clave())), "figura=juego_" + k.clave()));
 		}

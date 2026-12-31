@@ -148,7 +148,7 @@ def ancha():
 def _cuerda(e, x, alto, tension):
     """La cuerda, suelta o tensada con su flecha."""
     t = x + 8.2 * tension
-    for q in (-1, 1): e.pon(e.hueso((x, q * alto, 0), (t, 0, 0), .42), "cuerda")
+    for q in (-1, 1): e.pon(e.hilo((x, q * alto, 0), (t, 0, 0)), "cuerda")
     if tension:
         e.pon(e.hueso((t, 0, 0), (t - 15, 0, 0), .42), "flecha"); e.pon(e.hueso((t - 14.6, 0, 0), (t - 17.4, 0, 0), 1.05, .1), "punta")
         for s in (-1, 1): e.pon(e.bola((t - 1.4, s * .8, 0), (1.6, .75, .3), giro(z=-s * 20)), "pluma")
@@ -182,7 +182,7 @@ def ballesta_caza(tension=0.0, cargada=False):
     for yy in (-9.6, 5.4): e.pon(e.bloque((0, yy, 0), (1.9, .8, 1.7), .3), "acero")
     for q in (-1, 1):
         baja = 2.6 * tension; p = [(0, 9, 0), (q * 5, 10 - baja * .3, 0), (q * 9.4, 8 - baja, 0), (q * (12 - .8 * tension), 4.4 - baja * 1.6, 0)]
-        e.pon(e.tubo(p, [1.35, 1.15, .95, .6]), "acero"); e.pon(e.bola(p[-1], (1, 1, 1)), "laton"); e.pon(e.hueso(p[-1], (0, 4.4 - 9 * tension if tension else 3.6, -1.5), .3), "cuerda")
+        e.pon(e.tubo(p, [1.35, 1.15, .95, .6]), "acero"); e.pon(e.bola(p[-1], (1, 1, 1)), "laton"); e.pon(e.hilo(p[-1], (0, 4.4 - 9 * tension if tension else 3.6, -1.5)), "cuerda")
         e.pon(e.tubo([(q * 1.4, 7.2, 0), (0, 10, -1.4), (-q * 1.4, 12, 0)], [.45] * 3), "cuerda")
     e.pon(e.aro((0, 13.6, 0), 2.2, .5, CARA), "acero")
     if cargada:
@@ -514,7 +514,7 @@ def medusa():
         fin = pp[-1]; d = pp[-1] - pp[-3]; d = d / np.linalg.norm(d); d = d * .8 + np.array((0, 0, -.85)); d /= np.linalg.norm(d); h = fin + d * 1.4
         e.pon(e.hueso(fin, h, 1.6, 1.1), "sierpe" if k % 2 else "sierpe2", .3); lado = np.cross(d, (0, 1, .2)); lado /= np.linalg.norm(lado)
         for o in (-1, 1): e.pon(e.bola(fin + d * .9 + lado * o * 1.1 + np.array((0, .75, -.2)), .48), "ojo")
-        e.pon(e.hueso(h + d * .6, h + d * 1.9, .24, .12), "lengua")
+        e.pon(e.hilo(h + d * .6, h + d * 1.9), "lengua")
     # Cara.
     e.pon(e.bola((0, 0, -4.8), (6.2, 6.8, 5.6)), "piel"); e.pon(e.bola((0, -5.6, -6), (3.4, 3.2, 4)), "piel", 2.4)
     for q in (-1, 1):
@@ -764,7 +764,7 @@ def ballesta_repeticion(tension=0.0, cargada=False):
     e.pon(e.tubo([(1.9, -4.4, -2), (2.6, -7.4, -4.4 + 2 * tension), (2.6, -11.4, -5.4 + 3.4 * tension)], [.55, .55, .55]), "acero"); e.pon(e.hueso((1.0, -11.6, -5.4 + 3.4 * tension), (4.2, -11.6, -5.4 + 3.4 * tension), .95), "madera2")
     for q in (-1, 1):
         baja = 2.6 * tension; p = [(0, 9, 0), (q * 4.4, 10.6 - baja * .3, 0), (q * 8.8, 9.4 - baja, 0), (q * (11.4 - .8 * tension), 5.6 - baja * 1.6, 0), (q * (12.8 - .8 * tension), 6.4 - baja * 1.6, 0)]
-        e.pon(e.tubo(p, [1.35, 1.25, 1.0, .7, .35]), "hueso"); e.tinta(np.maximum(np.abs(q * x - 4.6) - .8, np.maximum(1.6 - q * x, np.maximum(e.d, 7 - y))), "laton"); f = p[3]; e.pon(e.hueso(f, (0, 4.4 - 9 * tension if tension else 4, -1.5), .3), "cuerda")
+        e.pon(e.tubo(p, [1.35, 1.25, 1.0, .7, .35]), "hueso"); e.tinta(np.maximum(np.abs(q * x - 4.6) - .8, np.maximum(1.6 - q * x, np.maximum(e.d, 7 - y))), "laton"); f = p[3]; e.pon(e.hilo(f, (0, 4.4 - 9 * tension if tension else 4, -1.5)), "cuerda")
     e.pon(e.bloque((0, 9.6, 0), (2.0, 1.6, 1.6), .4), "acero"); e.pon(e.aro((0, 13.0, 0), 2.0, .5, CARA), "acero")
     if cargada:
         e.pon(e.hueso((0, -4, -1.6), (0, 12, -1.6), .5), "flecha"); e.pon(e.hueso((0, 12, -1.6), (0, 15.2, -1.6), 1.05, .1), "punta")
