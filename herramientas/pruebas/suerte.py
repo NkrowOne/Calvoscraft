@@ -42,6 +42,7 @@ FICHAS = int(re.search(r"TIRADAS_FICHA = (\d+);", J)[1])
 rueda = lambda vale: sum(FICHAS * vale if g == -1 else max(0, g) for g in GAJOS) / (len(GAJOS) - otra)
 print(f"Calvomática: cada tirada clásica devuelve {tirada:.1f} monedas de media; premios por nivel, {cuantos}")
 print(f"Rueda: {rueda(tirada):.1f} monedas de cada {PRECIO:.0f}, el {rueda(tirada) / PRECIO:.1%}; con las tiradas de la Calvomática a su precio, {rueda(100):.1f}; sin premio, {GAJOS.count(0)} de {len(GAJOS)} casillas")
+assert BOTE / ENTERO > max(TRES), "tres coronas deben ser el premio mayor"
 assert 0.80 < float(base) + PARTE + BOTE * botes / total / ENTERO < 0.97 and 0.80 < rueda(tirada) / PRECIO < 0.95
 
 # Las que dan objetos: lo que valdrían si se pudieran vender enteros a Candela y, donde hay, lo que cuestan en las tiendas.
@@ -60,4 +61,7 @@ for tema, tres, dos in re.findall(r'"(\w+)", new Premio\[\]\[\] \{\s*\{(.+?)\},\
     coronas = sale[0, 2] / total * DOS[0] * q + q * PARTE + BOTE * min(q, ENTERO) / ENTERO * botes / total
     vale = lambda tabla: sum(sale[k] / total * int(p[1]) * tabla.get(p[0], 0) for k, p in premios.items() if p[0])
     print(f"{tema.capitalize()}: de cada {q} monedas vuelven {coronas:.1f} en monedas; los objetos, vendidos a Candela, {vale(VENTA):.1f}; comprados en las tiendas, {vale(COMPRA):.1f}")
+    mayor = max(int(p[1]) * VENTA.get(p[0], 0) for p in premios.values() if p[0])
+    print(f"  tres coronas, {BOTE * min(q, ENTERO) / ENTERO:.0f} monedas o más; el mejor de los objetos, vendido a Candela, {mayor:.0f}")
+    assert BOTE * min(q, ENTERO) / ENTERO > mayor
     assert coronas + vale(VENTA) < 0.6 * q and coronas + vale({**VENTA, **COMPRA}) < 0.95 * q

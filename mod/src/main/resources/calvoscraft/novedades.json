@@ -12,7 +12,7 @@
       "Hay seis nuevas: Escarcha, Calambre, La Escandalosa, Costillar, Ancla del Naufragio y Llave del Quince.",
       "Las dieciocho armas especiales se entregan listas para usar. Si habías conseguido alguna, la recibirás completa al entrar.",
       "Tus armas especiales, tus instrumentos y tus objetos del Bazar ya no se pierden al morir ni puede quitártelos nadie.",
-      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, llévala al taller de Roque para su mantenimiento."
+      "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, llévala al taller y Roque le hará el mantenimiento."
      ]
     },
     {
@@ -47,6 +47,7 @@
      "titulo": "Sala de la Suerte",
      "cambios": [
       "Cada tragaperras tiene sus propios sonidos, y su menú enseña los símbolos y los premios.",
+      "Tres coronas dan siempre el premio mayor. El bote empieza en &e¤2500&f y aparece en un cartel en el menú de cada máquina.",
       "Las tragaperras dan premio más a menudo.",
       "La rueda tiene dos casillas de &e¤100&f, y la de la Calvomática da tres tiradas en lugar de una."
      ]
@@ -75,6 +76,10 @@
      "titulo": "Mapa",
      "solo": "java",
      "cambios": [
+      "Añade a tus amigos desde el mapa de la tecla &eM&f: escribe tres letras de su nombre y elígelos en la lista, aunque no estén en línea ni tengas parcela.",
+      "Elige un amigo de la lista para escribirle, ir hasta él, ir a su parcela o quitarlo.",
+      "Envía un sitio del mapa a un amigo o a todos los que estén en línea. Nadie más lo ve: ya no sale en el chat.",
+      "Decide quién ve dónde estás: ocúltate de un solo amigo o de todos con el botón «Me ven».",
       "Tus sitios guardados y tus amigos se ven más pequeños y transparentes cuanto más lejos están. A más de un kilómetro, solo aparecen en el minimapa y en el mapa grande."
      ]
     },
