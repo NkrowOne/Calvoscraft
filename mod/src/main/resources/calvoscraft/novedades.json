@@ -44,7 +44,7 @@
      "Los menús tienen el mismo diseño aunque no uses CalvosCraft Launcher."
     ]},
     {"icono": "spyglass", "titulo": "Gráficos", "solo": "java", "cambios": [
-     "El juego va más fluido con sombreadores.",
+     "Los gorros, las esculturas y los escenarios de los juegos van más fluidos con sombreadores.",
      "Los cristales de la plaza se ven limpios, sin rayas."
     ]},
     {"icono": "recovery_compass", "titulo": "Tumbas", "cambios": [
