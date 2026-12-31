@@ -107,7 +107,8 @@
 	"noria": "noria, cabina*, rueda gigante, avioneta",
 	"subir": "subir, subo, montarme, subirme, montar en",
 	"gratis": "gratis, gratuit*",
-	"calvomatica": "calvomatic*, gacha, ruleta, tirada*, tirar, capsula*, cabeza gigante",
+	"suerte": "tragaperra*, tragamoneda*, slots, casino, azar, apost*, apuesta*, ruleta*, rueda de la suerte, sala de la suerte, bote, jackpot",
+	"calvomatica": "calvomatic*, gacha, tirada*, tirar, capsula*, cabeza gigante",
 	"gorro": "gorro*, sombrero*, corona*, halo, casco de obra",
 	"aura": "aura*, particula*",
 	"titulo": "titulo*, rango junto al nombre, etiqueta del nombre, prefijo",
@@ -536,7 +537,7 @@
  "respuesta": "Escribe \"/paquetes enviar\" en la ciudad, elige para quién es, introduce los objetos en la caja y pulsa «Enviar paquete». Puedes tener hasta 6 objetos en el buzón de cada jugador, y le llegan aunque no esté en línea."},
 
 {"id": "paquetes_recoger", "tema": "recoger tus paquetes",
- "preguntas": ["cómo recojo un paquete", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
+ "preguntas": ["cómo recojo un paquete", "recoger el paquete que me han enviado", "recoger mis paquetes", "abrir mi paquete", "dónde está mi buzón", "tengo el buzón lleno", "cuántos huecos tiene el buzón"],
  "respuesta": "Escribe \"/paquetes recoger\" en la ciudad y haz clic en cada objeto, o pulsa «Recoger todo». En tu buzón caben 24 objetos: si se llena, vacíalo para poder recibir más."},
 
 {"id": "paquetes_envios", "tema": "seguir un paquete que has enviado",
@@ -652,8 +653,12 @@
  "respuesta": "Escribe \"/noria\" para ir hasta ella y haz clic derecho en el andén para subir. Para bajar, pulsa Shift."},
 
 {"id": "calvomatica", "tema": "la Calvomática",
- "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "dónde está la ruleta", "cómo se tira en la calvomática", "conseguir la corona"],
+ "preguntas": ["qué es la calvomática", "cómo consigo gorros", "cuánto cuesta una tirada", "cómo consigo auras", "cómo se tira en la calvomática", "conseguir la corona"],
  "respuesta": ["Es la cabeza gigante de la plaza: cada tirada cuesta {tirada} monedas y puede darte gorros, auras y otros premios. Escribe \"/calvomatica\".", "Escribe \"/calvomatica\" para probar suerte con los gorros y las auras. El premio más buscado es la Corona del Rey Calvo."]},
+
+{"id": "suerte", "tema": "la Sala de la Suerte",
+ "preguntas": ["dónde está la ruleta", "hay tragaperras", "cómo se juega a las tragaperras", "hay casino", "cómo gano el bote", "cuánto cuesta la ruleta", "dónde puedo apostar monedas", "girar la rueda de la suerte"],
+ "respuesta": "Está en el Palacio de las Artes, al sur de la ciudad. La primera tirada del día en la rueda es gratis; las demás cuestan 50 monedas. En las tragaperras juegas 10, 25 o 50, y tres coronas dan el bote. Escribe \"/suerte\" y sigue la flecha."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],

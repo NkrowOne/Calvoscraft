@@ -25,6 +25,12 @@
      "Conservas todo lo que tenías guardado: lo que no cabe en tus huecos sale en filas apagadas, de las que solo puedes sacar.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
+    {"icono": "gold_ingot", "titulo": "Sala de la Suerte", "cambios": [
+     "El Palacio de las Artes, al sur de la ciudad, estrena una rueda gigante y doce tragaperras. Se juega solo con monedas del juego.",
+     "La primera tirada del día en la rueda es gratis. Puedes ganar hasta 250 monedas o una tirada de la Calvomática.",
+     "El bote de las tragaperras sube con cada jugada hasta que alguien saca tres coronas.",
+     "Escribe &e/suerte&f y sigue la flecha para llegar."
+    ]},
     {"icono": "chest", "titulo": "Paquetería", "cambios": [
      "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
      "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
