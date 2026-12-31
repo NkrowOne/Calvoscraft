@@ -23,7 +23,7 @@ final class Arsenal {
 		}
 		ItemStack i = Stream.of(InteractionHand.values()).map(j::getItemInHand).filter(x -> Armas.suya(j.getUUID(), x) || !Aspectos.para(x).isEmpty()).findFirst().orElse(ItemStack.EMPTY);
 		if (Armas.suya(j.getUUID(), i)) {
-			abrir(j, Armas.puesto(i), "Buena elección. Esa es de las mías.");
+			abrir(j, Armas.puesto(i), Propio.rota(i) ? "Menuda paliza le has dado. Llévala al taller." : "Buena elección. Esa es de las mías.");
 			return;
 		}
 		List<Aspectos.Aspecto> valen = Aspectos.para(i);
@@ -96,7 +96,11 @@ final class Arsenal {
 		@Override
 		protected List<Accion> acciones(Articulo x) {
 			if (this.pestana == ESPECIALES) {
-				return this.delArma(Armas.de(x.clave()));
+				Armas.Arma arma = Armas.de(x.clave());
+				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el taller", Tono.ORO, j -> {
+					j.closeContainer();
+					Mostrador.guiar(j, MenuTaller.CLAVE);
+				}));
 			}
 			Aspectos.Aspecto a = Aspectos.de(x.clave());
 			if (Aspectos.tiene(this.jugador, a)) {
