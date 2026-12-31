@@ -2,7 +2,7 @@
  "actualizaciones": [
   {
    "id": "baul-por-pasos",
-   "resumen": "mapa más sencillo, mochilas, paquetería, Mi perfil y baúl por pasos",
+   "resumen": "tiendas nuevas, armas especiales, instrumentos, mochilas y mapa",
    "apartados": [
     {
      "icono": "player_head",
@@ -25,11 +25,37 @@
      "Conservas todos tus objetos: los que superan tus huecos aparecen en filas apagadas, de las que solo puedes retirarlos.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
+    {"icono": "calvoscraft:arma/guitarra", "titulo": "Tiendas nuevas en el centro", "cambios": [
+     "Gus Bemol abre su Bazar en el centro: armas especiales, instrumentos y objetos raros. Escribe &e/bazar&f.",
+     "La abuela Pura vende mochilas, alas y otros complementos para la espalda. Escribe &e/sastreria&f.",
+     "Vito abre Pizza Calva: pizzas, carne a la brasa, pan y dulces. Escribe &e/comida&f.",
+     "La Armería deja la plaza y estrena local en el centro. Casilda tiene más pociones, también para lanzar."
+    ]},
+    {"icono": "calvoscraft:arma/medianoche", "titulo": "Armas especiales", "cambios": [
+     "Doce aspectos con habilidad propia: una espada que lanza medias lunas de noche, una maza que suena como una campana y muchos más.",
+     "El aspecto se pone en un arma tuya, que conserva su daño y sus encantamientos. La habilidad solo afecta a las criaturas.",
+     "Mecha Corta y el Colmillo de la Tejedora solo se ganan venciendo al Rey Creeper y en la noche de caza."
+    ]},
+    {"icono": "calvoscraft:arma/trompeta", "titulo": "Instrumentos y objetos de feria", "cambios": [
+     {"texto": "Toca la trompeta, la guitarra, la gaita o el tambor con clic derecho: mira hacia arriba para tocar notas agudas y agáchate para que suene una melodía.", "solo": "java"},
+     {"texto": "Toca la trompeta, la guitarra, la gaita o el tambor: úsalos con ellos en la mano, mira hacia arriba para tocar notas agudas y agáchate para que suene una melodía.", "solo": "bedrock"},
+     "El cencerro atrae a los animales, el silbato llama a tus mascotas y el cañón lanza confeti.",
+     "La Calvomática tiene dos cápsulas nuevas: de feria, por 150 monedas, y de armas, por 250."
+    ]},
+    {"icono": "anvil", "titulo": "Taller y encargos", "cambios": [
+     "Escribe &e/taller&f en la ciudad para reparar tu equipo por monedas y ver las tres piezas encantadas de cada día.",
+     "Pide materiales a otros jugadores y paga por ellos en &e/mercado encargos&f.",
+     "Los vecinos cuya historia has completado te piden recados: hay dos al día, a 40 monedas cada uno. Escribe &e/misiones recados&f.",
+     "Elige el ambiente de tus parcelas, como atardecer o noche de luciérnagas, con &e/parcela ambiente&f."
+    ]},
     {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
-     "Lleva más objetos contigo: Candela vende mochilas en su puesto de la plaza, de 9, 18 y 27 huecos.",
+     "Lleva más objetos contigo: la abuela Pura vende mochilas de 9, 18 y 27 huecos en su sastrería, en el centro. Escribe &e/sastreria&f y sigue la flecha.",
      "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
+     {"texto": "Llévala puesta en la espalda, sin que ocupe un hueco. Con CalvosCraft Launcher ves lo que guarda junto a tu inventario y la abres con la tecla &eI&f.", "solo": "java"},
      {"texto": "Ábrela con clic derecho, en la mano o en el inventario, o escribe &e/mochila&f.", "solo": "java"},
+     {"texto": "Llévala puesta en la espalda, sin que ocupe un hueco, con el botón «Ponértela».", "solo": "bedrock"},
      {"texto": "Tenla en la mano y úsala para abrirla, o escribe &e/mochila&f.", "solo": "bedrock"},
+     "Con la mejora «Recoger objetos», lo que recojas del suelo va directamente a la mochila puesta.",
      "Los demás jugadores la ven en tu espalda.",
      "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
     ]},
@@ -67,6 +93,11 @@
      {"texto": "Tus amigos aparecen en el minimapa y en el mapa grande con su cara. Tenéis que haberos añadido los dos con &e/amigos&f.", "solo": "java"},
      {"texto": "En el mapa grande, haz clic en un amigo para ir con él.", "solo": "java"},
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
+    ]},
+    {"icono": "emerald", "titulo": "Tiendas y Calvomática", "cambios": [
+     "Candela paga más por lo que cuesta conseguir: estrella del Nether, cráneo de Wither, lágrimas de ghast, llaves ominosas y otros hallazgos.",
+     "En la Calvomática puedes hacer cinco tiradas seguidas con &eTirar 5&f.",
+     "Si te toca un premio que ya tienes, recibes vales. Canjéalos en &eMi colección&f, en el Bazar o en la Sastrería por el que te falte."
     ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El menú de &e/concurso &fes más claro e indica el siguiente paso en cada momento."

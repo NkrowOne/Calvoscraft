@@ -252,7 +252,7 @@ final class PerfilPropio {
 	}
 
 	private static int columnas(List<Boton> l) {
-		return zona(l.getFirst()).equals("azulejo") ? l.size() == 5 ? 5 : 4 : 3;
+		return zona(l.getFirst()).equals("azulejo") ? l.size() == 5 || l.size() > 8 ? 5 : 4 : 3;
 	}
 
 	private static int filas(List<Boton> l) {

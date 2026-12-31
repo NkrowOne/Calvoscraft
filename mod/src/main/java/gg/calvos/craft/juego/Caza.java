@@ -350,6 +350,9 @@ public final class Caza {
 		FICHAS.remove(x);
 		Set<UUID> nuevos = cazadores.stream().filter(id -> !Parcelas.cuenta(id).trofeos.contains(x.clave)).collect(Collectors.toSet());
 		cazadores.forEach(id -> Parcelas.cambiar(id, c -> c.trofeos.add(x.clave)));
+		if (x == Especie.ARANA) {
+			cazadores.forEach(id -> Armas.victoria(id, "colmillo"));
+		}
 		Parcelas.repartir(cazadores.stream().collect(Collectors.toMap(id -> id, id -> MONEDAS)), "Noche de caza");
 		List<Especie> l = quedan();
 		CalvosCraft.LOG.info("Noche de caza: cae {} ante {}; quedan {}", x.nombre, cazadores.stream().map(Parcelas::nombre).toList(), l.size());

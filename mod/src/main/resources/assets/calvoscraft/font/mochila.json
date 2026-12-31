@@ -835,11 +835,533 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie100_00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie100_01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie100_02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie101_00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie101_01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue35e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie101_02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue35f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie102_00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie102_01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie102_02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie110_00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie110_01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie110_02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie111_00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue366"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie111_01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue367"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie111_02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie112_00.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue369"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie112_01.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue36a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie112_02.png",
+   "height": 17,
+   "ascent": -23,
+   "chars": [
+    "\ue36b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie200_00.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue36c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie200_01.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue36d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie200_02.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue36e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie201_00.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue36f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie201_01.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue370"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie201_02.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue371"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie202_00.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue372"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie202_01.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue373"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie202_02.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue374"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie210_00.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue375"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie210_01.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue376"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie210_02.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue377"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie211_00.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue378"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie211_01.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue379"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie211_02.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue37a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie212_00.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue37b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie212_01.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue37c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie212_02.png",
+   "height": 17,
+   "ascent": -41,
+   "chars": [
+    "\ue37d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie300_00.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue37e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie300_01.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue37f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie300_02.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue380"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie301_00.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue381"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie301_01.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue382"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie301_02.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue383"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie302_00.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue384"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie302_01.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue385"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie302_02.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue386"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie310_00.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue387"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie310_01.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue388"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie310_02.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue389"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie311_00.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue38a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie311_01.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue38b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie311_02.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue38c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie312_00.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue38d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie312_01.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue38e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_pie312_02.png",
+   "height": 17,
+   "ascent": -59,
+   "chars": [
+    "\ue38f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_mejora0_00.png",
+   "height": 18,
+   "ascent": -5,
+   "chars": [
+    "\ue390"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_mejora0_01.png",
+   "height": 18,
+   "ascent": -5,
+   "chars": [
+    "\ue391"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_mejora1_00.png",
+   "height": 18,
+   "ascent": -5,
+   "chars": [
+    "\ue392"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/mochila_mejora1_01.png",
+   "height": 18,
+   "ascent": -5,
+   "chars": [
+    "\ue393"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/mochila_cuerpo_00.png",
    "height": 64,
    "ascent": -5,
    "chars": [
-    "\ue35a"
+    "\ue394"
    ]
   },
   {
@@ -848,7 +1370,7 @@
    "height": 64,
    "ascent": -5,
    "chars": [
-    "\ue35b"
+    "\ue395"
    ]
   },
   {
@@ -857,7 +1379,7 @@
    "height": 64,
    "ascent": -5,
    "chars": [
-    "\ue35c"
+    "\ue396"
    ]
   },
   {
@@ -866,7 +1388,7 @@
    "height": 44,
    "ascent": -69,
    "chars": [
-    "\ue35d"
+    "\ue397"
    ]
   },
   {
@@ -875,7 +1397,7 @@
    "height": 44,
    "ascent": -69,
    "chars": [
-    "\ue35e"
+    "\ue398"
    ]
   },
   {
@@ -884,7 +1406,7 @@
    "height": 44,
    "ascent": -69,
    "chars": [
-    "\ue35f"
+    "\ue399"
    ]
   },
   {
@@ -893,7 +1415,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue360"
+    "\ue39a"
    ]
   },
   {
@@ -902,7 +1424,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue361"
+    "\ue39b"
    ]
   },
   {
@@ -911,7 +1433,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue362"
+    "\ue39c"
    ]
   },
   {
@@ -920,7 +1442,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue363"
+    "\ue39d"
    ]
   },
   {
@@ -929,7 +1451,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue364"
+    "\ue39e"
    ]
   },
   {
@@ -938,7 +1460,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue365"
+    "\ue39f"
    ]
   },
   {
@@ -947,7 +1469,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue366"
+    "\ue3a0"
    ]
   },
   {
@@ -956,7 +1478,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue367"
+    "\ue3a1"
    ]
   },
   {
@@ -965,7 +1487,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue368"
+    "\ue3a2"
    ]
   },
   {
@@ -974,7 +1496,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue369"
+    "\ue3a3"
    ]
   },
   {
@@ -983,7 +1505,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue36a"
+    "\ue3a4"
    ]
   },
   {
@@ -992,7 +1514,7 @@
    "height": 36,
    "ascent": -22,
    "chars": [
-    "\ue36b"
+    "\ue3a5"
    ]
   },
   {
@@ -1001,7 +1523,7 @@
    "height": 18,
    "ascent": -59,
    "chars": [
-    "\ue36c"
+    "\ue3a6"
    ]
   },
   {
@@ -1010,7 +1532,7 @@
    "height": 18,
    "ascent": -77,
    "chars": [
-    "\ue36d"
+    "\ue3a7"
    ]
   },
   {
@@ -1019,7 +1541,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue36e"
+    "\ue3a8"
    ]
   },
   {
@@ -1028,7 +1550,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue36f"
+    "\ue3a9"
    ]
   },
   {
@@ -1037,7 +1559,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue370"
+    "\ue3aa"
    ]
   },
   {
@@ -1046,7 +1568,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue371"
+    "\ue3ab"
    ]
   },
   {
@@ -1055,7 +1577,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue372"
+    "\ue3ac"
    ]
   },
   {
@@ -1064,7 +1586,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue373"
+    "\ue3ad"
    ]
   },
   {
@@ -1073,7 +1595,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue374"
+    "\ue3ae"
    ]
   },
   {
@@ -1082,7 +1604,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue375"
+    "\ue3af"
    ]
   },
   {
@@ -1091,7 +1613,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue376"
+    "\ue3b0"
    ]
   },
   {
@@ -1100,7 +1622,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue377"
+    "\ue3b1"
    ]
   },
   {
@@ -1109,7 +1631,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue378"
+    "\ue3b2"
    ]
   },
   {
@@ -1118,7 +1640,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue379"
+    "\ue3b3"
    ]
   },
   {
@@ -1127,7 +1649,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue37a"
+    "\ue3b4"
    ]
   },
   {
@@ -1136,7 +1658,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue37b"
+    "\ue3b5"
    ]
   },
   {
@@ -1145,7 +1667,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue37c"
+    "\ue3b6"
    ]
   },
   {
@@ -1154,7 +1676,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue37d"
+    "\ue3b7"
    ]
   },
   {
@@ -1163,7 +1685,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue37e"
+    "\ue3b8"
    ]
   },
   {
@@ -1172,7 +1694,7 @@
    "height": 19,
    "ascent": -94,
    "chars": [
-    "\ue37f"
+    "\ue3b9"
    ]
   }
  ]

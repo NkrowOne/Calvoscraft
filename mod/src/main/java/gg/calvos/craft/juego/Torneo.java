@@ -234,6 +234,7 @@ final class Torneo {
 		}
 		UUID gana = l.getFirst();
 		String nombre = Parcelas.nombre(gana);
+		Feria.campeon(gana);
 		ServerPlayer campeon = lista.getPlayer(gana);
 		var textura = campeon == null ? null : campeon.getGameProfile().properties().get("textures").stream().findFirst().orElse(null);
 		Parcelas.Cuenta c = Parcelas.cuenta(gana);

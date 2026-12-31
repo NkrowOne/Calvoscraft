@@ -54,13 +54,18 @@ final class Coleccion {
 			return new Accion(texto, 0, null, null, irse);
 		}
 
+		/** Pide un segundo clic y no se paga con monedas. */
+		static Accion preguntar(String texto, String pregunta, Function<ServerPlayer, String> hacer) {
+			return new Accion(texto, 0, pregunta, hacer, null);
+		}
+
 		static Accion hacer(String texto, Function<ServerPlayer, String> hacer) {
 			return new Accion(texto, 0, null, hacer, null);
 		}
 
 		/** Se puede hacer al momento y deshacer igual de rápido. */
 		boolean directa() {
-			return this.hacer != null && this.precio == 0;
+			return this.hacer != null && this.precio == 0 && this.pregunta == null;
 		}
 	}
 
@@ -188,15 +193,49 @@ final class Coleccion {
 	private static Accion calvomatica() {
 		return Accion.ir("Ir a la Calvomática", j -> {
 			if (Viajes.enCasa(j)) {
-				MenuCalvomatica.abrir(j);
+				MenuCalvomatica.abrir(j, Premios.Capsula.CLASICA);
 			}
 		});
+	}
+
+	/** Si ya tiene ese adorno: puesto, en el inventario o en el baúl. */
+	static boolean repetido(ServerPlayer j, Premios.Premio p) {
+		if (p.arma() != null) {
+			return Armas.tiene(j.getUUID(), p.arma());
+		}
+		if (p.feria() != null) {
+			return Feria.tiene(j.getUUID(), p.feria());
+		}
+		return p.aura() != null ? Parcelas.cuenta(j.getUUID()).auras.contains(p.aura().clave()) : Premios.esGorro(p) && donde(j, es(p.nombre())) != Sitio.NINGUNO;
+	}
+
+	/** Con vales suficientes, elegirlo; si no, el camino a la máquina. */
+	private static Accion conseguir(ServerPlayer j, Premios.Rareza r, String nombre, Consumer<ServerPlayer> dar) {
+		int cuesta = r.canje();
+		if (Parcelas.cuenta(j.getUUID()).vales < cuesta) {
+			return calvomatica();
+		}
+		return Accion.preguntar("Canjear " + cuesta + " vales", "¿Canjear " + cuesta + " vales por «" + nombre + "»?", q -> {
+			if (Parcelas.cuenta(q.getUUID()).vales < cuesta) {
+				return null;
+			}
+			Parcelas.cambiar(q.getUUID(), z -> z.vales -= cuesta);
+			dar.accept(q);
+			return "Has conseguido «" + nombre + "».";
+		});
+	}
+
+	private static String faltan(ServerPlayer j, Premios.Rareza r) {
+		return Math.min(r.canje(), Parcelas.cuenta(j.getUUID()).vales) + " de " + r.canje() + " vales";
 	}
 
 	private static Pieza aura(ServerPlayer j, Premios.Aura a) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
 		boolean suya = c.auras.contains(a.clave()), puesta = suya && a.clave().equals(c.aura);
-		Accion x = !suya ? calvomatica() : puesta ? Accion.hacer("Quitar el aura", q -> {
+		Accion x = !suya ? conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
+			z.auras.add(a.clave());
+			z.aura = a.clave();
+		})) : puesta ? Accion.hacer("Quitar el aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = null);
 			return "Ya no llevas ningún aura.";
 		}) : Accion.hacer("Usar esta aura", q -> {
@@ -205,7 +244,7 @@ final class Coleccion {
 		});
 		return new Pieza(
 			a.clave(), a.nombre(), a.rareza().tinte, a.rareza().color, Items.NETHER_STAR, suya ? "Partículas que te acompañan. No se ven en combate ni al agacharte." : "Se consigue en la Calvomática. Es un premio " + a.rareza().nivel.toLowerCase() + ".",
-			puesta ? "En uso" : suya ? "Conseguida" : a.rareza().nivel, puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
+			puesta ? "En uso" : suya ? "Conseguida" : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
 		);
 	}
 
@@ -313,7 +352,10 @@ final class Coleccion {
 		return new Pieza(
 			i.get(DataComponents.ITEM_MODEL).getPath(), p.nombre(), p.rareza().tinte, p.rareza().color, Items.LEATHER_HELMET,
 			falta ? "Se consigue en la Calvomática. Si lo tienes en otro sitio, guárdalo en tu baúl." : "Premio de la Calvomática. Es decorativo: no protege.",
-			falta ? p.rareza().nivel : pie(s), estado(s), falta ? calvomatica() : ponerse(j, es, s, null)
+			falta ? faltan(j, p.rareza()) : pie(s), estado(s), falta ? conseguir(j, p.rareza(), p.nombre(), q -> {
+				Baul.entregar(q, p.icono().get());
+				Mercado.asentar(q);
+			}) : ponerse(j, es, s, null)
 		);
 	}
 

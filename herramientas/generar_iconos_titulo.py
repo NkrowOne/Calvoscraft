@@ -877,6 +877,28 @@ def regalo():
 
 
 @icono
+def taller():
+    """Un martillo apoyado en un yunque."""
+    m = Mini(22, 28, 16)
+    H1, H2 = (112, 120, 138), (84, 92, 110)
+    m.caja(-5.4, 0, -4, 5.4, 2, 4, H2)
+    m.caja(-3.8, 2, -3, 3.8, 3.4, 3, H1)
+    m.caja(-2.4, 3.4, -2.2, 2.4, 6.4, 2.2, H2)
+    m.caja(-6, 6.4, -3.4, 6, 10.4, 3.4, H1)
+    m.caja(-9.4, 7.6, -2.2, -6, 10.4, 2.2, H1)
+    m.caja(6, 8.4, -2.8, 8, 10.4, 2.8, H1)
+    m.caja(-6, 10.4, -3.4, 6, 10.8, 3.4, HIERRO)
+    m.caja(-3, 10.8, -1.6, 2.4, 11.5, 0.6, (255, 150, 60), liso=True)
+    g = dict(gira=(0, 0, 38), centro=(0, 11, -2))
+    m.caja(-0.9, 13.6, -2.9, 0.9, 25, -1.1, MADERA, **g)
+    m.caja(-1.2, 21, -3.2, 1.2, 25.4, -0.8, ROJO2, **g)
+    m.caja(-4, 10.6, -4, 4, 14.4, 0, HIERRO, **g)
+    m.caja(-4.5, 10.3, -4.3, -2.7, 14.7, 0.3, ORO, **g)
+    m.caja(2.7, 10.3, -4.3, 4.5, 14.7, 0.3, ORO, **g)
+    return m
+
+
+@icono
 def paquetes():
     """Una caja de cartón precintada, con su etiqueta, y otra más pequeña encima."""
     m = Mini(22, 30, 20)
@@ -1020,6 +1042,68 @@ def senal():
     halo[..., 3] = 150 * np.clip(1 - np.hypot(x, y * 1.25), 0, 1) ** 1.6
     Image.fromarray(halo.round().astype("uint8")).save(ventana / "alerta_halo.png", optimize=True)
     im.resize((round(im.width * 224 / im.height), 224), Image.Resampling.LANCZOS).quantize(255, Image.Quantize.FASTOCTREE).save(RES / "textures/font/alerta.png", optimize=True)
+
+
+@icono
+def bazar():
+    """Una guitarra sobre una tarima, con una nota."""
+    m = Mini(24, 24, 10)
+    CAJA, ARO = (232, 164, 84), (150, 84, 40)
+    m.caja(-9, 0, -5, 9, 1.4, 5, MORADO)
+    m.caja(-9.4, 1.4, -5.4, 9.4, 2.2, 5.4, ORO)
+    g = dict(gira=(0, 0, 20), centro=(0, 9, 0))
+    for w, y0, y1 in ((3.2, 2.4, 12), (4.8, 3.4, 8.2), (4, 9, 11.6), (5.4, 4.4, 7.4)):
+        m.caja(-w, y0, -1.2, w, y1, 1.2, CAJA, **g)
+    m.caja(-1.7, 6.6, -1.6, 1.7, 9.6, -1.2, (72, 40, 26), **g)
+    m.caja(-2.2, 4.2, -1.8, 2.2, 5, -1.2, ARO, **g)
+    m.caja(-0.9, 9.6, -1.9, 0.9, 19, -0.8, ARO, **g)
+    m.caja(-0.3, 5, -2.1, 0.3, 19, -1.9, BLANCO, liso=True, **g)
+    m.caja(-1.6, 19, -1.9, 1.6, 22, -0.7, (112, 58, 32), **g)
+    for y in (19.5, 21):
+        m.caja(-2.4, y, -1.6, 2.4, y + 0.6, -1, ORO, **g)
+    m.caja(-8.4, 13, -1.4, -5.8, 15.2, 0, ROSA)
+    m.caja(-6.6, 14, -1.4, -5.8, 20, 0, ROSA)
+    m.caja(-6.6, 18.6, -1.4, -4, 20, 0, ROSA)
+    return m
+
+
+@icono
+def sastreria():
+    """Una mochila junto a un carrete de hilo con su aguja."""
+    m = Mini(23, 26, 14)
+    HOJA, HOJA2 = (92, 158, 92), (62, 116, 70)
+    m.caja(-8, 0, -2.4, 3, 12, 3.6, HOJA)
+    m.caja(-7.2, 12, -1.8, 2.2, 13.4, 3, HOJA2)
+    m.caja(-8.3, 7.6, -3, 3.3, 12.4, 0, HOJA2)
+    m.caja(-6.4, 1.2, -4.2, 1.4, 6.4, -2.4, HOJA2)
+    for x in (-6, -0.6):
+        m.caja(x, 5.4, -3.5, x + 1.6, 11, -2.9, MADERA2)
+        m.caja(x, 7, -3.9, x + 1.6, 8.6, -3.4, ORO)
+    m.caja(-4.2, 13.4, 0, -3.2, 15.4, 1.2, MADERA2)
+    m.caja(-1.8, 13.4, 0, -0.8, 15.4, 1.2, MADERA2)
+    m.caja(-4.2, 14.8, 0, -0.8, 15.8, 1.2, MADERA2)
+    m.caja(3.4, 0, -6.4, 9.4, 1.4, -0.4, MADERA)
+    m.caja(4.2, 1.4, -5.6, 8.6, 7.2, -1.2, MORADO, ["llll", "ssss", "llll", "llll", "ssss", "llll"], ["llll", "ssss", "llll", "llll", "ssss", "llll"])
+    m.caja(3.4, 7.2, -6.4, 9.4, 8.6, -0.4, MADERA)
+    m.caja(9.2, 1, -7.4, 9.9, 14, -6.7, HIERRO, gira=(0, 0, 24), centro=(9.5, 1, -7))
+    return m
+
+
+@icono
+def comida():
+    """Una pizza, casi de frente."""
+    m = Mini(24, 22, 14)
+    MASA, QUESO, SALAMI, HOJA = (222, 160, 84), (252, 206, 96), (190, 48, 42), (84, 158, 72)
+    g = dict(gira=(-58, 0, 0), centro=(0, 3, 3))
+    for w, d in ((10, 4.2), (9, 6.4), (7.4, 8), (5.4, 9.2)):
+        m.caja(-w, 2, -d - 2, w, 3.6, d - 2, MASA, **g)
+    for w, d in ((8.4, 3.6), (7.4, 5.4), (6, 6.8), (4.2, 7.8)):
+        m.caja(-w, 3.5, -d - 2, w, 4.2, d - 2, QUESO, **g)
+    for x, z in ((-4.4, -4.6), (3.4, -6), (5, 0.2), (-1, -0.8), (-4.8, 1.6), (1.6, 3.4)):
+        m.caja(x - 1.5, 4, z - 1.5, x + 1.5, 4.9, z + 1.5, SALAMI, **g)
+    for x, z in ((-1.4, -5.6), (1.8, -2.6), (-3.4, -1.6), (-1.8, 3)):
+        m.caja(x - 0.9, 4, z - 0.5, x + 0.9, 4.8, z + 0.5, HOJA, **g)
+    return m
 
 
 def main():

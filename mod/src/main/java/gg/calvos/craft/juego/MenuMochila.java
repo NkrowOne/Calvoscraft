@@ -14,9 +14,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** Las mochilas de Candela: se elige el estilo, el tamaño y el color, y se compra. También amplía la que ya se lleva. El dibujo sale de herramientas/generar_menu_mochila.py. */
+/** Las mochilas de la sastrería: se elige el estilo, el tamaño y el color, y se compra. También amplía la que ya se lleva. El dibujo sale de herramientas/generar_menu_mochila.py. */
 final class MenuMochila extends Botonera {
-	/** Desde este precio hay que hacer clic dos veces, como en el resto del mercado. */
+	/** Desde este precio hay que hacer clic dos veces, como en los demás puestos. */
 	private static final int CARO = 300;
 	private static final Lamina LAMINA = new Lamina("menu_mochila.json", "mochila");
 	private static final List<String> ESTILOS = List.copyOf(Mochila.ESTILOS.keySet()), COLORES = List.copyOf(Mochila.COLORES.keySet());
@@ -43,7 +43,7 @@ final class MenuMochila extends Botonera {
 		return p;
 	}
 
-	/** Las que se ven en cada estante del mercado: ocho combinaciones distintas de estilo y color. */
+	/** Las que se ven en cada estante de la sastrería: ocho combinaciones distintas de estilo y color. */
 	static Mochila.Aspecto muestra(int talla, int n) {
 		return new Mochila.Aspecto(ESTILOS.get((n + talla) % ESTILOS.size()), talla, COLORES.get((n * 5 + talla * 3) % COLORES.size()));
 	}
@@ -57,6 +57,11 @@ final class MenuMochila extends Botonera {
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMochila(id, inventario, j, a), m.titulo(frase)), frase);
 	}
 
+	/** Una línea bajo la cabecera, donde otros puestos llevan las pestañas. */
+	static MutableComponent rotulo(String texto) {
+		return LAMINA.centrar("mochila_resumen", 6.8, 88, texto, CLARO);
+	}
+
 	private String resumen() {
 		return Mochila.ESTILOS.get(this.elegida.estilo()) + ", " + Mochila.TALLAS.get(this.elegida.talla()) + ", " + this.elegida.color();
 	}
@@ -68,17 +73,22 @@ final class MenuMochila extends Botonera {
 	@Override
 	protected Component titulo(String frase) {
 		if (!this.dibujado) {
-			return Texto.de("&2&lMochilas &8· &0" + Texto.numero(this.tengo()) + " monedas");
+			return Texto.de("&5&lMochilas &8· &0" + Texto.numero(this.tengo()) + " monedas");
 		}
 		var d = LAMINA.datos;
 		Mochila.Aspecto a = this.elegida;
 		int color = COLORES.indexOf(a.color());
-		MutableComponent t = Toldo.cabecera(this.jugador, "mercado", "Mochilas", frase)
+		MutableComponent t = Toldo.cabecera(this.jugador, Sastreria.CLAVE, "Mochilas", frase)
 			.append(LAMINA.pieza(d.get("cuerpo").getAsString()))
 			.append(LAMINA.pieza(d.getAsJsonArray("estilos").get(ESTILOS.indexOf(a.estilo())).getAsString()))
 			.append(LAMINA.pieza(d.getAsJsonArray("tallas").get(a.talla()).getAsString()))
-			.append(LAMINA.en(d.getAsJsonArray("marcas").get(color / 6).getAsString(), 61 + 18 * (color % 6), 18, 0xFFFFFF))
-			.append(LAMINA.centrar("mochila_resumen", 6.8, 113, this.resumen(), CLARO));
+			.append(LAMINA.en(d.getAsJsonArray("marcas").get(color / 6).getAsString(), 61 + 18 * (color % 6), 18, 0xFFFFFF));
+		if (Mochila.mejorable(this.jugador).isEmpty()) {
+			t.append(LAMINA.centrar("mochila_resumen", 6.8, 113, this.resumen(), CLARO));
+		} else {
+			boolean llega = this.tengo() >= Mochila.MEJORA;
+			t.append(LAMINA.pieza(d.getAsJsonArray("mejora").get(llega ? 1 : 0).getAsString())).append(LAMINA.centrar("mochila_boton_mejora", 5.8, 113, "Recoger objetos por " + Texto.numero(Mochila.MEJORA), TINTA));
+		}
 		int precio = precio(a.talla());
 		boolean puede = this.tengo() >= precio;
 		ItemStack suya = Mochila.ampliable(this.jugador);
@@ -94,7 +104,7 @@ final class MenuMochila extends Botonera {
 
 	@Override
 	protected void decir(String frase) {
-		this.jugador.sendSystemMessage(Chat.vecino("candela", frase));
+		this.jugador.sendSystemMessage(Chat.vecino(Sastreria.QUIEN, frase));
 	}
 
 	private void elegir(Mochila.Aspecto a) {
@@ -111,7 +121,7 @@ final class MenuMochila extends Botonera {
 			return;
 		}
 		Mochila.Aspecto a = this.elegida;
-		this.boton(0, 3, 1, icono(Items.ARROW, "&fVolver al mercado"), x -> this.irse(q -> Mercado.abrirMochilas(q)), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
+		this.boton(0, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar(), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
 		ItemStack vista = Mochila.crear(a);
 		if (this.dibujado) {
 			vista = con(new ItemStack(Items.PAPER), a.modelo() + "_vista");
@@ -135,6 +145,9 @@ final class MenuMochila extends Botonera {
 		if (dos) {
 			this.boton(49, 5, 1, this.ampliar(suya), x -> this.ampliarla(), 89, 108, 82, 14.6);
 		}
+		if (!Mochila.mejorable(this.jugador).isEmpty()) {
+			this.boton(3, 6, 1, this.mejora(), x -> this.mejorarla(), 55, Toldo.PESTANAS, 116, Toldo.ALTO);
+		}
 	}
 
 	private ItemStack color(String c) {
@@ -149,6 +162,10 @@ final class MenuMochila extends Botonera {
 	private ItemStack ampliar(ItemStack suya) {
 		int t = Mochila.aspecto(suya).talla() + 1;
 		return icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos", "&7Conserva su estilo, su color y lo que llevas dentro", (this.tengo() >= Mochila.PRECIOS[t] ? "&e" : "&c") + Texto.numero(Mochila.PRECIOS[t]) + " monedas");
+	}
+
+	private ItemStack mejora() {
+		return icono(Items.HOPPER, "&a&lRecoger objetos" + (this.tactil ? " por " + Texto.numero(Mochila.MEJORA) + " monedas" : ""), "&7Con la mochila puesta, lo que recojas irá directamente a ella", (this.tengo() >= Mochila.MEJORA ? "&e" : "&c") + Texto.numero(Mochila.MEJORA) + " monedas");
 	}
 
 	/** En Bedrock, una lista corta: lo que se elige cambia al tocarlo. */
@@ -176,7 +193,10 @@ final class MenuMochila extends Botonera {
 			int t = Mochila.aspecto(suya).talla() + 1;
 			this.boton(5, 1, 1, icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos por " + Texto.numero(Mochila.PRECIOS[t]) + " monedas", "&7Conserva lo que llevas dentro"), x -> this.ampliarla());
 		}
-		this.boton(6, 1, 1, icono(Items.ARROW, "&fVolver al mercado"), x -> this.irse(Mercado::abrirMochilas));
+		if (!Mochila.mejorable(this.jugador).isEmpty()) {
+			this.boton(6, 1, 1, this.mejora(), x -> this.mejorarla());
+		}
+		this.boton(7, 1, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
 	}
 
 	// --- Lo que se hace -----------------------------------------------------------------------------------
@@ -197,19 +217,22 @@ final class MenuMochila extends Botonera {
 
 	private void pagarla() {
 		Mochila.Aspecto a = this.elegida;
-		int precio = precio(a.talla());
-		this.cobrar("comprar", precio, j -> {
-			if (Mercado.lleno(j)) {
-				return "Tu inventario está lleno.";
-			}
-			if (!Parcelas.pagar(j.getUUID(), precio, "Mochilas")) {
-				return "Te faltan monedas.";
-			}
-			j.getInventory().add(Mochila.crear(a));
-			Mercado.asentar(j);
-			sonar(j);
-			return this.tactil ? "Compra realizada. Usa la mochila para abrirla." : "Tuya. Ábrela con clic derecho.";
-		});
+		this.cobrar("comprar", precio(a.talla()), j -> comprar(j, a));
+	}
+
+	/** Cobra y la entrega: puesta, si no lleva otra. @return lo que se le contesta */
+	static String comprar(ServerPlayer j, Mochila.Aspecto a) {
+		boolean libre = j.getInventory().getItem(Mochila.PUESTA).isEmpty();
+		if (!libre && Mercado.lleno(j)) {
+			return "Tu inventario está lleno.";
+		}
+		if (!Parcelas.pagar(j.getUUID(), precio(a.talla()), "Mochilas")) {
+			return "Te faltan monedas.";
+		}
+		Mochila.estrenar(j, Mochila.crear(a));
+		Mercado.asentar(j);
+		sonar(j);
+		return libre ? "Ya la llevas puesta. Ábrela con /mochila." : "Tuya. Úsala para abrirla.";
 	}
 
 	private void ampliarla() {
@@ -219,15 +242,39 @@ final class MenuMochila extends Botonera {
 			return;
 		}
 		int talla = Mochila.aspecto(suya).talla() + 1;
-		this.cobrar("ampliar " + talla, Mochila.PRECIOS[talla], j -> {
-			if (Mochila.ampliable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.PRECIOS[talla], "Mochilas")) {
-				return "No se ha podido ampliar.";
-			}
-			Mochila.ampliar(suya);
-			Mercado.asentar(j);
-			sonar(j);
-			return "Ampliada: " + Mochila.HUECOS[talla] + " huecos.";
-		});
+		this.cobrar("ampliar " + talla, Mochila.PRECIOS[talla], j -> ampliar(j, suya));
+	}
+
+	/** Amplía esa, si aún la lleva. */
+	static String ampliar(ServerPlayer j, ItemStack suya) {
+		int talla = suya.isEmpty() ? 0 : Mochila.aspecto(suya).talla() + 1;
+		if (suya.isEmpty() || Mochila.ampliable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.PRECIOS[talla], "Mochilas")) {
+			return "No se ha podido ampliar.";
+		}
+		Mochila.ampliar(suya);
+		Mercado.asentar(j);
+		sonar(j);
+		return "Ampliada: " + Mochila.HUECOS[talla] + " huecos.";
+	}
+
+	private void mejorarla() {
+		ItemStack suya = Mochila.mejorable(this.jugador);
+		if (suya.isEmpty()) {
+			this.contestar("La tuya ya recoge objetos.");
+			return;
+		}
+		this.cobrar("mejora", Mochila.MEJORA, j -> mejorar(j, suya));
+	}
+
+	/** Le pone «Recoger objetos» a esa, si aún la lleva. */
+	static String mejorar(ServerPlayer j, ItemStack suya) {
+		if (suya.isEmpty() || Mochila.mejorable(j) != suya || !Parcelas.pagar(j.getUUID(), Mochila.MEJORA, "Mochilas")) {
+			return "No se ha podido mejorar.";
+		}
+		Mochila.recoge(suya, 2);
+		Mercado.asentar(j);
+		sonar(j);
+		return "Mejorada. Llévala puesta para que recoja.";
 	}
 
 	private static void sonar(ServerPlayer j) {
