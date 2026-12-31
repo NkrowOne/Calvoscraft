@@ -20,7 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * A los diez segundos de entrar, lo que tiene pendiente y con qué tecla se abre «Mi perfil». Con el modpack, un tablón con notas al lado del minimapa (cliente/TarjetaMenu).
  * Sin él y en Bedrock no existe la tecla: una línea en el chat, con la orden. El aviso con forma de logro diría «Objetivo conseguido».
- * No insiste: ver {@link #DESCANSA}. En «Mi perfil», Ajustes, se puede quitar.
+ * No insiste: ver {@link #DESCANSA}. Se puede silenciar (ver Notificaciones).
  */
 final class Recordatorio {
 	private static final int TARDA = 10 * 20;
@@ -53,17 +53,14 @@ final class Recordatorio {
 	}
 
 	static void entrar(ServerPlayer j) {
-		if (!quitado(j)) {
+		if (Notificaciones.quiere(j, Notificaciones.Tipo.ENTRADA)) {
 			CUANDO.put(j.getUUID(), ahora() + TARDA);
 		}
 	}
 
-	static boolean quitado(ServerPlayer j) {
-		return Parcelas.cuenta(j.getUUID()).sinRecordatorio;
-	}
-
-	static void quitar(ServerPlayer j, boolean si) {
-		Parcelas.cambiar(j.getUUID(), c -> c.sinRecordatorio = si);
+	/** Si va a salir: lo que ya cuenta no hace falta decirlo antes en el chat. */
+	static boolean falta(ServerPlayer j) {
+		return CUANDO.containsKey(j.getUUID());
 	}
 
 	/** Ha abierto el menú: ya sabe lo que hay. */

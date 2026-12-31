@@ -89,8 +89,21 @@ public final class Peticiones {
 		return mostrar(j, que, acepta, rechaza, false);
 	}
 
+	/** De qué tipo de avisos es; null si no se puede silenciar, como la de quien ya se ha apuntado. */
+	private static Notificaciones.Tipo tipo(String id) {
+		return switch (id.split(":", 2)[0]) {
+			case "viaje", "voz", "amigo", "sitio" -> Notificaciones.Tipo.AMIGOS;
+			case Concurso.TARJETA, Juegos.INVITACION -> Notificaciones.Tipo.EVENTOS;
+			default -> null;
+		};
+	}
+
 	/** @param viaje si la tarjeta ya dice que hay que ir a la ciudad */
 	static boolean mostrar(ServerPlayer j, PeticionPayload que, String acepta, String rechaza, boolean viaje) {
+		Notificaciones.Tipo tipo = tipo(que.id());
+		if (tipo != null && !Notificaciones.quiere(j, tipo)) {
+			return false; // Ni tarjeta ni formulario: la línea del chat, con sus botones.
+		}
 		boolean tarjeta = ServerPlayNetworking.canSend(j, PeticionPayload.TYPE);
 		if (tarjeta && Modpack.de(j) != Modpack.Estado.AL_DIA) { // Un modpack anterior no tiene el dibujo de la moneda.
 			que = new PeticionPayload(que.id(), que.figura(), que.cara(), que.apartado(), que.titulo(), que.detalle().replaceAll("¤(\\d+)", "$1 monedas"), que.aceptar(), que.rechazar(), que.quedan(), que.total());

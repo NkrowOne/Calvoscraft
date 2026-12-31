@@ -118,14 +118,12 @@ public final class Inmobiliaria {
 				.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Cambia el precio o retírala de la venta"))
 		);
 		if (nueva && !Long.valueOf(Economia.hoy()).equals(ANUNCIADOS.put(j.getUUID(), Economia.hoy()))) {
-			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-				if (otro != j && Sesion.iniciada(otro)) {
-					otro.sendSystemMessage(
-						Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el " + Zona.de(p).nombre + " por &e¤" + Texto.numero(precio) + "&f. ")
-							.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Consulta sus datos y cómprala"))
-					);
-				}
-			}
+			Notificaciones.aTodos(
+				Notificaciones.Tipo.JUGADORES,
+				Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el " + Zona.de(p).nombre + " por &e¤" + Texto.numero(precio) + "&f. ")
+					.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Consulta sus datos y cómprala")),
+				otro -> otro != j
+			);
 		}
 	}
 
@@ -204,8 +202,10 @@ public final class Inmobiliaria {
 		Vaciado.encolar(p);
 		rotular(p);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso(aviso));
-			sonar(otro);
+			if (Notificaciones.quiere(otro, Notificaciones.Tipo.VENTAS)) {
+				otro.sendSystemMessage(Texto.aviso(aviso));
+				sonar(otro);
+			}
 		}
 		sonar(j);
 		j.sendSystemMessage(Texto.aviso("&a¡La parcela " + p.id() + " es tuya! &fSe está vaciando. Recibirás un aviso cuando puedas construir."));
