@@ -25,6 +25,14 @@
      "Conservas todo lo que tenías guardado: lo que no cabe en tus huecos sale en filas apagadas, de las que solo puedes sacar.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
+    {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
+     "Lleva más objetos contigo: Candela vende mochilas en su puesto de la plaza, de 9, 18 y 27 huecos.",
+     "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
+     {"texto": "Ábrela con clic derecho, en la mano o en el inventario, o escribe &e/mochila&f.", "solo": "java"},
+     {"texto": "Tenla en la mano y úsala para abrirla, o escribe &e/mochila&f.", "solo": "bedrock"},
+     "Los demás jugadores la ven en tu espalda.",
+     "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
+    ]},
     {"icono": "chest", "titulo": "Paquetería", "cambios": [
      "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
      "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",

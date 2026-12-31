@@ -173,7 +173,8 @@ final class MenuMochila extends Botonera {
 		});
 		ItemStack suya = Mochila.ampliable(this.jugador);
 		if (!suya.isEmpty()) {
-			this.boton(5, 1, 1, this.ampliar(suya), x -> this.ampliarla());
+			int t = Mochila.aspecto(suya).talla() + 1;
+			this.boton(5, 1, 1, icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos por " + Texto.numero(Mochila.PRECIOS[t]) + " monedas", "&7Conserva lo que llevas dentro"), x -> this.ampliarla());
 		}
 		this.boton(6, 1, 1, icono(Items.ARROW, "&fVolver al mercado"), x -> this.irse(Mercado::abrirMochilas));
 	}

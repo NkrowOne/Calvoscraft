@@ -138,6 +138,8 @@ public final class Mochila extends Item implements PolymerItem {
 			d.putString("color", a.color);
 			t.put(DATO, d);
 		});
+		// Hay menús que leen el nombre del objeto sin preguntarle a él.
+		i.set(DataComponents.ITEM_NAME, nombre(a));
 	}
 
 	public static boolean es(ItemStack i) {
@@ -177,7 +179,11 @@ public final class Mochila extends Item implements PolymerItem {
 
 	@Override
 	public Component getName(ItemStack i) {
-		return Component.literal("Mochila " + TALLAS.get(aspecto(i).talla));
+		return nombre(aspecto(i));
+	}
+
+	private static Component nombre(Aspecto a) {
+		return Component.literal("Mochila " + TALLAS.get(a.talla));
 	}
 
 	@Override

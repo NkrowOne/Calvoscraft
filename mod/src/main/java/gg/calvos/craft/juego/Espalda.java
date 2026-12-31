@@ -21,6 +21,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
@@ -89,8 +90,8 @@ public final class Espalda {
 		for (ServerPlayer j : todos) {
 			Puesta p = de(j), antes = p == null ? PUESTAS.remove(j.getUUID()) : PUESTAS.put(j.getUUID(), p);
 			Figura f = FIGURAS.get(j.getUUID());
-			// Al reaparecer o cambiar de mundo, el jugador es otra entidad.
-			if (f != null && (!igual(p, antes) || f.de != j || f.getAttachment() == null)) {
+			// Al reaparecer, el jugador es otra entidad; al cambiar de mundo, la figura se queda en el de antes.
+			if (f != null && (!igual(p, antes) || f.de != j || f.mundo != j.level())) {
 				FIGURAS.remove(j.getUUID()).destroy();
 				f = null;
 			}
@@ -157,6 +158,7 @@ public final class Espalda {
 	/** Para quien juega en Java sin el modpack. No es una entidad del mundo: solo existe en las pantallas de quienes la ven. */
 	private static final class Figura extends ElementHolder {
 		private final ServerPlayer de;
+		private final ServerLevel mundo;
 		private final float baja;
 		private final ItemDisplayElement pieza;
 		private float giro = Float.NaN;
@@ -164,6 +166,7 @@ public final class Espalda {
 
 		Figura(ServerPlayer de, Puesta p) {
 			this.de = de;
+			this.mundo = de.level();
 			this.baja = p.baja();
 			this.pieza = new ItemDisplayElement(objeto(p));
 			this.pieza.setItemDisplayContext(ItemDisplayContext.FIXED);
