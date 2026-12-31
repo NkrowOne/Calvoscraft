@@ -175,6 +175,8 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** No quiere el recordatorio de lo pendiente al entrar. */
+		public boolean sinRecordatorio;
 		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
 		Set<UUID> descartados = new HashSet<>();
