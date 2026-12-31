@@ -43,9 +43,12 @@
     },
     {
      "icono": "calvoscraft:arma/electrica",
-     "titulo": "Radio Calvos",
+     "titulo": "Instrumentos en Radio Calvos",
      "cambios": [
-      "Lola abre una tienda de instrumentos, con ocho nuevos. Escribe &e/instrumentos&f y pruébalos durante 15 segundos antes de comprarlos."
+      "La emisora del centro tiene tienda de instrumentos. Escribe &e/instrumentos&f y sigue la flecha hasta Lola Corchea.",
+      "Hay ocho nuevos: guitarra eléctrica, violín, acordeón, teclado, saxofón, maracas, pandereta y triángulo.",
+      "Pruébalos dentro de la tienda durante 15 segundos antes de comprarlos. Haz clic en uno de los estantes o habla con Lola.",
+      "Los que ya tenías siguen siendo tuyos."
      ]
     },
     {

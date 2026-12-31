@@ -145,8 +145,8 @@ class Local:
                 if self.M.ver(x, self.y + 5, z) in ("spruce_planks", "smooth_quartz", "smooth_stone"):
                     self.M.pon(x, self.y + 5, z, techo)
 
-    def cartel(self, ala, v, n=None, sube=0.0):
-        """Uno de los dos carteles del comercio (oficios.py), en la fachada lateral, a la altura de los ojos y mirando al pasillo. `sube`: cuánto más arriba, si lo tapa quien atiende."""
+    def cartel(self, ala, v, n=None, sube=0):
+        """Uno de los dos carteles del comercio (oficios.py), en la fachada lateral, a la altura de los ojos y mirando al pasillo. `sube`, si algo lo taparía."""
         n = "id".index(ala) if n is None else n
         c = self.oficio["carteles"][n]
         x = self.pared if ala == "i" else self.ancho - 1 - self.pared
@@ -158,7 +158,8 @@ class Local:
         texto = oficios.texto(c) or "12 x 12 = 144"
         lineas = texto.split("\n")
         e = round(min(1.5, 2.75 / (0.165 * max(map(len, lineas))), 0.9 / (0.25 * len(lineas))), 2)
-        q = self.punto(ala, v + (largo - 1) / 2, 3.5 + sube) if largo % 2 else self.punto2(ala, v + largo // 2, 3.0)
+        q = self.punto(ala, v + (largo - 1) / 2, 3.5) if largo % 2 else self.punto2(ala, v + largo // 2, 3.0)
+        q["y"] = round(q["y"] + sube, 2)
         self.neones.append({"t": texto, "e": e, **q, "y": round(q["y"] - 0.125 * e * len(lineas), 2), "m": {"n": f"rotulo/{self.oficio['id']}_{'id'[n]}", "y": q["y"], "ancho": largo if largo == 3 else 6, "dentro": True}})
 
     def punto2(self, ala, v, h):
@@ -633,7 +634,7 @@ def radio(s):
     un = lambda *cuales: [f"note_block@arma/{c}" for c in cuales]
     # La mesa de mezclas, con el micrófono y los discos.
     s.mostrador("i", range(2, 7), "gray_concrete", None)
-    for v, b in ((2, "note_block"), (3, "tsa:document_stack[rotation=2]"), (5, "end_rod[facing=up]"), (6, "jukebox[has_record=true]")):
+    for v, b in ((2, "note_block"), (3, "tsa:document_stack[rotation=2]"), (5, "waxed_oxidized_lightning_rod[facing=up]"), (6, "jukebox[has_record=true]")):
         s.pon("i", 1, v, 2, b)
     for v, cosas in ((2, un("triangulo", "castanuelas", "cencerro")), (6, ["music_disc_cat", "music_disc_otherside", "music_disc_blocks"])):
         s.pon("i", 0, v, 1, "bookshelf")
@@ -646,7 +647,8 @@ def radio(s):
         s.balda("d", 0, v, 2, cosas, madera="spruce")
     for v in (2, 4, 6):
         s.pon("d", 0, v, 1, "gray_concrete")
-        s.pon("d", 0, v, 2, "lantern[hanging=false]" if v != 4 else "jukebox[has_record=true]")
+        if v != 4:  # Ahí está el cartel.
+            s.pon("d", 0, v, 2, "lantern[hanging=false]")
     s.alfombra("d", [1, 2], range(2, 8), "cyan")
     s.planta("d", 0, 9)
     s.vitrina("spruce", {
@@ -654,7 +656,7 @@ def radio(s):
         ("d", 1): (un("acordeon", "keytar", "electrica"), "arma/acordeon", 0.75), ("d", 0): (un("tambor", "maracas", "pandereta"), "arma/tambor", 0.75)})
     s.atiende("instrumentos", "i", 4)
     s.cartel("i", 3)
-    s.cartel("d", 3)
+    s.cartel("d", 3, sube=0.4)
     s.sale("notas", "d", 0, 4, 2.4)
     for ala in "id":
         for v in (2, 7):

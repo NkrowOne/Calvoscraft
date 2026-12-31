@@ -587,14 +587,13 @@
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos"],
  "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
 
+{"id": "instrumentos", "tema": "la tienda de instrumentos",
+ "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Radio Calvos", "comprar un violín"],
+ "respuesta": "Lola Corchea los vende en Radio Calvos, en el centro. Escribe \"/instrumentos\" y sigue la flecha. Puedes probar cualquiera durante 15 segundos dentro de la tienda."},
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
  "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. No lo pierdes al morir.",
  "bedrock": "Llévalo en la mano y úsalo: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y úsalo para que suene una melodía. No lo pierdes al morir."},
-
-{"id": "instrumentos", "tema": "la tienda de instrumentos",
- "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "cómo consigo la trompeta", "tienda de instrumentos", "tienda de música", "probar un instrumento", "qué vende Lola", "dónde está Radio Calvos", "comprar un violín"],
- "respuesta": "Lola vende instrumentos en Radio Calvos, en el centro, y allí puedes probarlos durante 15 segundos. Escribe \"/instrumentos\" y sigue la flecha."},
 
 {"id": "taller", "tema": "el taller de Roque",
  "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],

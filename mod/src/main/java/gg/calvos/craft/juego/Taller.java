@@ -331,7 +331,8 @@ public final class Taller {
 		if (o.clase() == Feria.Clase.INSTRUMENTO) {
 			l.addAll(Instrumentos.botones(j, o));
 		}
-		mostrar(j, TITULO + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, "/taller feria", 1);
+		boolean enSuTienda = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j);
+		mostrar(j, (enSuTienda ? Instrumentos.TITULO : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, enSuTienda ? "/" + Instrumentos.CLAVE : "/taller feria", 1);
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {

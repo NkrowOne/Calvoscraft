@@ -1059,9 +1059,9 @@ def herramientas():
     r = Rotulo("herramientas", 5, 1.2)
     for x in (-1.5, 0, 1.5):
         f = Figura()
-        f.caja(-0.8, -9, 0.8, 6, -0.8, 0.8, "madera")
+        f.caja(-0.8, -6, 0.8, 6, -0.8, 0.8, "madera")
         if x == 0:  # martillo
-            f.caja(-5, 5, 5, 9.4, -2, 2, "gris").caja(-5.4, 4.6, -3.6, 9.8, -2.3, 2.3, "plata").caja(3.6, 4.6, 5.4, 9.8, -2.3, 2.3, "plata").caja(-1.1, -9.4, 1.1, -5, -1.1, 1.1, "granate")
+            f.caja(-5, 5, 5, 9.4, -2, 2, "gris").caja(-5.4, 4.6, -3.6, 9.8, -2.3, 2.3, "plata").caja(3.6, 4.6, 5.4, 9.8, -2.3, 2.3, "plata").caja(-1.1, -6.4, 1.1, -2.5, -1.1, 1.1, "granate")
         elif x < 0:  # pico
             f.caja(-2, 5, 2, 8.4, -1.2, 1.2, "cian").caja(-5, 4, -2, 7.2, -1, 1, "cian").caja(2, 4, 5, 7.2, -1, 1, "cian").caja(-7, 1.6, -4.6, 5, -0.8, 0.8, "agua").caja(4.6, 1.6, 7, 5, -0.8, 0.8, "agua")
         else:  # hacha

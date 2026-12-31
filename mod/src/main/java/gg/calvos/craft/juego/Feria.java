@@ -37,6 +37,10 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.ShelfBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -296,6 +300,17 @@ public final class Feria {
 	}
 
 	// --- Usarlos ------------------------------------------------------------------------------------------------
+
+	/** Delante de un altavoz, un tocadiscos o un estante, el juego cree que se usa el bloque y no avisa de lo que se lleva en la mano. @return si ha tocado */
+	static boolean tocaAnte(ServerPlayer j, BlockState bloque) {
+		ItemStack lleva = j.getMainHandItem();
+		Objeto o = de(lleva);
+		if (o == null || o.clase != Clase.INSTRUMENTO || !(bloque.getBlock() instanceof NoteBlock || bloque.getBlock() instanceof JukeboxBlock || bloque.getBlock() instanceof ShelfBlock && Prueba.vale(j, lleva))) {
+			return false;
+		}
+		usar(j, j.level(), InteractionHand.MAIN_HAND);
+		return true;
+	}
 
 	private static InteractionResult usar(Player quien, Level mundo, InteractionHand mano) {
 		if (!(quien instanceof ServerPlayer j) || !(mundo instanceof ServerLevel nivel)) {
