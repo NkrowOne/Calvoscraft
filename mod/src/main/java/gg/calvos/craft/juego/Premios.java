@@ -175,7 +175,7 @@ public final class Premios {
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
 			new Premio(Rareza.CALVA, "El bote: ¤1000", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
 			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1),
-			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras de la Sala de la Suerte."), "premio_tragaperras"), 2)
+			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras del Casino."), "premio_tragaperras"), 2)
 		));
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));
@@ -187,7 +187,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Guirnalda de faroles", Items.LANTERN, 24, "Para iluminar una caseta."),
 			new Premio(Rareza.PELUSILLA, "Bolsa de feria: ¤90", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0)
 		).map(p -> p.en(Capsula.FERIA)).forEach(l::add);
-		Feria.TODOS.stream().filter(o -> o.como() == null).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
+		Feria.TODOS.stream().filter(Feria.Objeto::enCapsula).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
 		Stream.of(
 			objeto(Rareza.PELUSILLA, "Carcaj de reserva", Items.ARROW, 64, "Flechas para varias noches."),
 			objeto(Rareza.PELUSILLA, "Flechas de luz", Items.SPECTRAL_ARROW, 24, "Señalan a quien alcanzan."),

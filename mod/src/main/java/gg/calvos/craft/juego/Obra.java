@@ -120,6 +120,10 @@ public final class Obra {
 			);
 		}
 
+		Estado con(List<ItemStackWithSlot> objetos) {
+			return new Estado(this.nivel, this.progreso, this.total, this.vida, this.comida, this.saciedad, this.efectos, objetos);
+		}
+
 		void devolver(ServerPlayer j) {
 			for (ItemStackWithSlot i : this.objetos) {
 				if (i.isValidInContainer(j.getInventory().getContainerSize())) {
@@ -193,6 +197,15 @@ public final class Obra {
 
 	public static boolean activa(Entity j) {
 		return j.hasAttached(ESTADO);
+	}
+
+	/** Lo de supervivencia de quien está creando. */
+	static Estado guardado(ServerPlayer j) {
+		return j.getAttached(ESTADO);
+	}
+
+	static void guardar(ServerPlayer j, Estado e) {
+		j.setAttached(ESTADO, e);
 	}
 
 	/** Su inventario de supervivencia, por huecos: el que lleva encima o, mientras construye, el que tiene guardado. */

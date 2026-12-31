@@ -46,6 +46,8 @@ public final class Charla {
 		int ruta;
 		/** La clave de su puesto en ciudad.json, o null si pasea. */
 		String puesto;
+		/** Si atiende una mesa, sin toldo ni mostrador: su nombre va encima de la cabeza, como el de quien pasea. */
+		boolean mesa;
 		int sentido;
 		String mano;
 		List<String> ropa;

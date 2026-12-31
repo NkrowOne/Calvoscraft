@@ -92,11 +92,17 @@ class Compactar {
         Set<String> tocados = new TreeSet<>()
         caras.each { String id, List<List> lista ->
             File f = imagen(id)
-            if (!id.contains(':item/') || quietas.contains(id) || !f.exists() || new File(f.path + '.mcmeta').exists()) return
+            if (!id.contains(':item/') || quietas.contains(id) || !f.exists()) return
+            // Las animadas llevan los fotogramas uno debajo de otro, y en todos se queda lo mismo.
+            File datos = new File(f.path + '.mcmeta')
+            Map anima = datos.exists() ? (Map) ((Map) new JsonSlurper().parse(datos, 'UTF-8')).animation : null
+            if (datos.exists() && (anima == null || !(anima.height instanceof Integer))) return
             BufferedImage im = ImageIO.read(f)
             if (im.raster.numBands == 2 || im.raster.numBands == 1 && !(im.colorModel instanceof java.awt.image.IndexColorModel)) return // los grises los cambia Java al leerlos
-            int w = im.width, h = im.height
-            int[] puntos = im.getRGB(0, 0, w, h, null, 0, w)
+            int w = im.width, h = anima == null ? im.height : (int) anima.height
+            if (anima != null && (anima.width ?: w) != w || im.height % h != 0) return
+            int fotogramas = (int) (im.height / h)
+            int[] puntos = im.getRGB(0, 0, w, im.height, null, 0, w)
             Map<Long, Trozo> trozos = new LinkedHashMap<>()
             List<Trozo> deCara = new ArrayList<>()
             boolean vale = true
@@ -120,24 +126,29 @@ class Compactar {
             for (Trozo t : orden) {
                 for (Trozo o : quedan) if (t.dentro(o)) { t.mismo = o; break }
                 if (t.mismo != null) continue
-                String huella = huella(puntos, w, t)
+                String huella = huella(puntos, w, h, fotogramas, t)
                 Trozo o = iguales.get(huella)
                 if (o != null) { t.mismo = o } else { iguales.put(huella, t); quedan.add(t) }
             }
             int[] medida = colocar(quedan)
             if (medida[0] * medida[1] > w * h * 0.95) return
             int nw = medida[0], nh = medida[1]
-            int[] nuevos = new int[nw * nh]
-            for (Trozo t : quedan) {
+            int[] nuevos = new int[nw * nh * fotogramas]
+            for (int n = 0; n < fotogramas; n++) for (Trozo t : quedan) {
                 // Un punto más alrededor, repitiendo el borde: la gráfica puede asomarse al redondear.
                 for (int j = -1; j <= t.h; j++) for (int i = -1; i <= t.w; i++) {
                     int px = t.nx + i, py = t.ny + j
-                    if (px >= 0 && py >= 0 && px < nw && py < nh) nuevos[py * nw + px] = puntos[(t.y + Math.max(0, Math.min(t.h - 1, j))) * w + t.x + Math.max(0, Math.min(t.w - 1, i))]
+                    if (px >= 0 && py >= 0 && px < nw && py < nh) nuevos[(n * nh + py) * nw + px] = puntos[(n * h + t.y + Math.max(0, Math.min(t.h - 1, j))) * w + t.x + Math.max(0, Math.min(t.w - 1, i))]
                 }
             }
-            BufferedImage salida = new BufferedImage(nw, nh, BufferedImage.TYPE_INT_ARGB)
-            salida.setRGB(0, 0, nw, nh, nuevos, 0, nw)
+            BufferedImage salida = new BufferedImage(nw, nh * fotogramas, BufferedImage.TYPE_INT_ARGB)
+            salida.setRGB(0, 0, nw, nh * fotogramas, nuevos, 0, nw)
             ImageIO.write(salida, 'png', f)
+            if (anima != null) {
+                anima.width = nw
+                anima.height = nh
+                datos.setText(JsonOutput.toJson([animation: anima]), 'UTF-8')
+            }
             for (int k = 0; k < deCara.size(); k++) {
                 Trozo t = deCara[k], o = t
                 // Igual a otro trozo: mismo sitio. Dentro de otro: el mismo desplazamiento.
@@ -170,11 +181,11 @@ class Compactar {
 
     static int arriba(double v) { Math.abs(v - Math.rint(v)) < 0.05 ? (int) Math.rint(v) : (int) Math.ceil(v) }
 
-    static String huella(int[] puntos, int w, Trozo t) {
+    static String huella(int[] puntos, int w, int h, int fotogramas, Trozo t) {
         java.security.MessageDigest suma = java.security.MessageDigest.getInstance('SHA-1')
-        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(8 + t.w * t.h * 4)
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(8 + t.w * t.h * 4 * fotogramas)
         b.putInt(t.w).putInt(t.h)
-        for (int j = 0; j < t.h; j++) for (int i = 0; i < t.w; i++) b.putInt(puntos[(t.y + j) * w + t.x + i])
+        for (int n = 0; n < fotogramas; n++) for (int j = 0; j < t.h; j++) for (int i = 0; i < t.w; i++) b.putInt(puntos[(n * h + t.y + j) * w + t.x + i])
         suma.digest(b.array()).encodeHex().toString()
     }
 
