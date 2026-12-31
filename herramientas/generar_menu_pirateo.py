@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja el aparato pirata (la prueba de colores para abrir una base) y el botín de sus cofres. Mismo sistema que generar_menu_ivy.py; los coloca Pirateo.java.
+"""Dibuja el aparato pirata (las tres pruebas para abrir una base: secuencia, pulso y reflejos) y el botín de sus cofres. Mismo sistema que generar_menu_ivy.py; los coloca Pirateo.java.
 
     python3 generar_menu_pirateo.py [ver.png]
 """
@@ -23,8 +23,11 @@ COLORES = {
 #: Dónde va cada botón y cuánto mide.
 BOTONES = {"rojo": (5, 55), "verde": (98, 55), "azul": (5, 91), "amarillo": (98, 91)}
 BOTON = (73, 33)
-#: Cuántos colores tiene cada ronda, y cada cuánto va uno cuando se enseñan y cuando se repiten.
-RONDAS, GRANDE, CHICO = (3, 4, 5), 31, 19
+MITAD = 37
+#: Cada cuánto va un color al repetir la secuencia, y lo que mide cuando se enseña.
+CHICO, ENORME = 19, 46
+#: Cuántas veces hay que acertar en los reflejos.
+ACIERTOS = 8
 
 
 def figura(l, cual, x, y, r, color):
@@ -129,13 +132,100 @@ def luces(ronda):
     return l.lista()
 
 
-def muestra():
-    """Donde se enseña la serie, y el botón para empezar a repetirla."""
+def explica():
+    """Lo que hay que hacer, que lo escribe el servidor, y el botón para empezar."""
     l = Lienzo(4, 34, 168, 92)
     l.caja(5, 35, 166, 67, 7, CARTA)
     l.caja(5, 108, 166, 16, 6, (150, 88, 20))
     l.caja(5, 108, 166, 14.6, 6, tono((255, 226, 140), ORO2, 106, 123))
-    l.texto("Ya la tengo", 88, 118.2, 8, TINTA, "ms")
+    l.texto("Empezar", 88, 118.2, 8, TINTA, "ms")
+    return l.lista()
+
+
+def muestra():
+    """Donde aparece cada color de la secuencia, de uno en uno."""
+    l = Lienzo(4, 34, 168, 92)
+    l.caja(5, 35, 166, 89, 7, CARTA)
+    l.caja(61, 58, 54, 54, 12, FONDO)
+    return l.lista()
+
+
+def pulso():
+    """El carril de la luz, de nueve casillas, y el botón de parar. La luz es un objeto y va en las casillas del cofre."""
+    l = Lienzo(4, 34, 168, 92)
+    l.caja(5, 35, 166, 49, 7, CARTA)
+    l.caja(5.6, 51.6, 164.8, 20.8, 6, FONDO)
+    for c in range(9):
+        l.caja(8.6 + 18 * c, 54.6, 14.8, 14.8, 4, CARTA2)
+    boton(l, 5, 91, 166, 33, COLORES["rojo"])
+    l.texto("Parar", 88, 109.4, 11, BLANCO, "ms")
+    return l.lista()
+
+
+def zona():
+    """La casilla en la que hay que parar la luz."""
+    l = Lienzo(0, 0, 18, 26)
+    l.caja(0.4, 4.4, 17.2, 17.2, 5, COLORES["verde"][0])
+    l.caja(1.8, 5.8, 14.4, 14.4, 4, COLORES["verde"][2])
+    for y, d in ((0.4, 1), (25.6, -1)):
+        l.forma([(5.4, y), (12.6, y), (9, y + 3.6 * d)], COLORES["verde"][0])
+    return l.lista()
+
+
+def rondas(ronda):
+    """Las luces de las rondas, en fila."""
+    l = Lienzo(60, 35, 56, 14)
+    for i in range(3):
+        x = 72 + 16 * i
+        if i == ronda:
+            l.disco(x, 42, 5.6, ORO + (70,))
+        l.disco(x, 42, 4, (88, 210, 130) if i < ronda else ORO if i == ronda else LINEA)
+        if i < ronda:
+            l.trazo([(x - 1.8, 42.1), (x - 0.4, 43.5), (x + 2, 40.7)], 1, BLANCO)
+        elif i > ronda:
+            l.disco(x, 42, 2.8, CARTA)
+    return l.lista()
+
+
+def luz():
+    """La luz del pulso, como objeto."""
+    l = Lienzo(0, 0, 16, 16)
+    for r, a in ((8, 40), (7.2, 70), (6.4, 110)):
+        l.disco(8, 8, r, (255, 214, 90, a))
+    l.disco(8, 8, 5.4, (255, 206, 72))
+    l.disco(8, 7.6, 4.2, (255, 238, 170))
+    l.disco(7, 6.4, 1.7, BLANCO)
+    return l.lista()
+
+
+def reflejos():
+    """El fondo de los reflejos: lo que se pide arriba y los botones, que cambian, debajo."""
+    l = Lienzo(4, 34, 168, 92)
+    l.caja(5, 35, 166, 17.4, 6, CARTA)
+    l.caja(81, 55, 14, 69, 6, CARTA)
+    return l.lista()
+
+
+def cuenta(n):
+    """Los aciertos que van, de abajo arriba."""
+    l = Lienzo(80, 54, 16, 71)
+    for i in range(ACIERTOS):
+        l.caja(84, 114.6 - 8 * i, 8, 5.4, 1.8, (88, 210, 130) if i < n else FONDO)
+    return l.lista()
+
+
+def tecla(cual):
+    """Un botón de los reflejos, sin su figura."""
+    l = Lienzo(0, 0, *BOTON)
+    boton(l, 0, 0, *BOTON, COLORES[cual])
+    return l.lista()
+
+
+def dibujada(cual):
+    """La figura de un botón de los reflejos: va en gris oscuro por debajo, para que se vea sobre cualquier color."""
+    l = Lienzo(0, 0, 20, 20)
+    figura(l, cual, 10, 11, 7.4, (30, 30, 40, 120))
+    figura(l, cual, 10, 10, 7.4, BLANCO)
     return l.lista()
 
 
@@ -212,20 +302,36 @@ def main():
         prov.append({"type": "bitmap", "file": f"calvoscraft:font/pirateo_{nombre}.png", "height": im.height // E, "ascent": 13 - y, "chars": [c]})
         return c
 
+    def mitades(im, y, nombre):
+        """En dos letras, porque ninguna puede pasar de 256."""
+        corte = MITAD * E
+        return [suelta(im.crop((0, 0, corte, im.height)), y, nombre + "_0"), suelta(im.crop((corte, 0, im.width, im.height)), y, nombre + "_1")]
+
     trozos = {
         "prueba": piezas(prueba(), X0, Y0, letras, prov, "pirateo_prueba"),
         "botin": piezas(botin(), X0, Y0, letras, prov, "pirateo_botin"),
         "mandos": piezas(mandos(), 4, 34, letras, prov, "pirateo_mandos"),
         "muestra": piezas(muestra(), 4, 34, letras, prov, "pirateo_muestra"),
+        "explica": piezas(explica(), 4, 34, letras, prov, "pirateo_explica"),
+        "pulso": piezas(pulso(), 4, 34, letras, prov, "pirateo_pulso"),
+        "reflejos": piezas(reflejos(), 4, 34, letras, prov, "pirateo_reflejos"),
+        "rondas": [piezas(rondas(n), 60, 35, letras, prov, f"pirateo_rondas{n}") for n in range(3)],
+        "cuenta": [piezas(cuenta(n), 80, 54, letras, prov, f"pirateo_cuenta{n}") for n in range(ACIERTOS)],
+        "zona": suelta(zona(), 49, "zona"),
+        "enormes": [suelta(ficha(c, ENORME), 62, f"enorme_{c}") for c in COLORES],
+        "teclas": [[mitades(tecla(c), y, f"tecla{f}_{c}") for c in COLORES] for f, y in enumerate((55, 91))],
+        "figuras": [[suelta(dibujada(c), y, f"figura{f}_{c}") for c in COLORES] for f, y in enumerate((59, 95))],
         "luces": [piezas(luces(n), 80, 54, letras, prov, f"pirateo_luces{n}") for n in range(3)],
         "sacos": [piezas(saco(n), 118, 4, letras, prov, f"pirateo_saco{n}") for n in range(6)],
         "flechas": piezas(flechas(), 133, 16, letras, prov, "pirateo_flechas"),
-        "grandes": [suelta(ficha(c, 28), 59, f"grande_{c}") for c in COLORES],
         "chicas": [suelta(ficha(c, 15), 36, f"chica_{c}") for c in COLORES],
         "hueco": suelta(hueco(15), 36, "hueco"),
     }
+    luz().save(RES / "textures/item/pirata_luz.png", optimize=True)
+    (RES / "models/item/pirata_luz.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {"layer0": "calvoscraft:item/pirata_luz"}}) + "\n")
+    (RES / "items/pirata_luz.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": "calvoscraft:item/pirata_luz"}}) + "\n")
     (RES / "font/pirateo.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("pirateo_nombre", 11, 13), ("pirateo_frase", 7, 24), ("pirateo_tiempo", 9, 17.6), ("pirateo_ronda", 8, 48.6)]
+    textos = [("pirateo_nombre", 11, 13), ("pirateo_frase", 7, 24), ("pirateo_tiempo", 9, 17.6), ("pirateo_ronda", 8, 48.6), ("pirateo_linea0", 7, 65), ("pirateo_linea1", 7, 76), ("pirateo_linea2", 7, 87), ("pirateo_pide", 9, 47)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_pirateo.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
@@ -234,20 +340,31 @@ if __name__ == "__main__":
     main()
     # Para verlo sin abrir el juego: python3 generar_menu_pirateo.py ver.png
     if len(sys.argv) > 1:
-        todo = Image.new("RGBA", (ANCHO * E * 3, ALTO * E), (70, 90, 110, 255))
+        paneles = (prueba(), prueba(), prueba(), prueba(), prueba(), botin())
+        todo = Image.new("RGBA", (ANCHO * E * len(paneles), ALTO * E), (70, 90, 110, 255))
 
         def pon(im, n, x, y):
             todo.alpha_composite(im, (round((n * ANCHO + x - X0) * E), round((y - Y0) * E)))
 
-        for n, im in enumerate((prueba(), prueba(), botin())):
+        for n, im in enumerate(paneles):
             pon(im, n, X0, Y0)
-        pon(muestra(), 0, 4, 34)
-        for i, c in enumerate(("rojo", "azul", "amarillo", "verde")):
-            pon(ficha(c, 28), 0, 88 - GRANDE * 2 + GRANDE * i + 1, 59)
-        pon(mandos(), 1, 4, 34)
-        pon(luces(1), 1, 80, 54)
+        pon(explica(), 0, 4, 34)
+        pon(muestra(), 1, 4, 34)
+        pon(ficha("azul", ENORME), 1, 65, 62)
+        pon(mandos(), 2, 4, 34)
+        pon(luces(1), 2, 80, 54)
         for i, c in enumerate(("rojo", "azul", None, None)):
-            pon(ficha(c, 15) if c else hueco(15), 1, 88 - CHICO * 2 + CHICO * i + 2, 36)
-        pon(saco(4), 2, 118, 4)
-        pon(flechas(), 2, 133, 16)
+            pon(ficha(c, 15) if c else hueco(15), 2, 88 - CHICO * 2 + CHICO * i + 2, 36)
+        pon(pulso(), 3, 4, 34)
+        pon(rondas(1), 3, 60, 35)
+        pon(zona(), 3, 7 + 18 * 5, 49)
+        pon(luz(), 3, 8 + 18 * 2, 54)
+        pon(reflejos(), 4, 4, 34)
+        pon(cuenta(3), 4, 80, 54)
+        for i, (c, f) in enumerate(zip(COLORES, ("azul", "rojo", "amarillo", "verde"))):
+            x, y = 5 + 93 * (i % 2), 55 + 36 * (i // 2)
+            pon(tecla(c), 4, x, y)
+            pon(dibujada(f), 4, x + 26, y + 4)
+        pon(saco(4), 5, 118, 4)
+        pon(flechas(), 5, 133, 16)
         todo.save(sys.argv[1])
