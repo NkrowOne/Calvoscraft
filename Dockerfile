@@ -53,6 +53,7 @@ COPY despliegue/arrancar.sh /servidor/bin/arrancar
 COPY despliegue/salud.sh /servidor/bin/salud
 COPY despliegue/orden.sh /servidor/bin/orden
 COPY despliegue/restaurar.sh /servidor/bin/restaurar
+COPY despliegue/aviso-parada.sh /servidor/bin/aviso-parada
 # Huella de esta versión: cuando cambia, el arranque guarda antes una copia de seguridad.
 RUN cd /servidor && find mods config bin server.properties -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16 > version
 # Aquí va la consola del servidor (ver despliegue/orden.sh).
