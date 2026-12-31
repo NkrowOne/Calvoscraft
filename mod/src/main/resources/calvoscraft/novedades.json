@@ -41,6 +41,14 @@
      ]
     },
     {
+     "icono": "oak_sign",
+     "titulo": "Comercios",
+     "solo": "bedrock",
+     "cambios": [
+      "Ya se ven los rótulos de los comercios y los objetos de sus interiores."
+     ]
+    },
+    {
      "icono": "name_tag",
      "titulo": "Nombres de los jugadores",
      "cambios": [
