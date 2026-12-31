@@ -101,7 +101,7 @@ public final class Inmobiliaria {
 		int min = minimo(j, p.tamano()), max = maximo(p.tamano());
 		int precio = cifras.matches("\\d{1,6}") ? Integer.parseInt(cifras) : 0;
 		if (impideVender(j, p) != null || precio < min || precio > max) {
-			Ventanas.vender(j, p, "El precio debe ser un número entre " + Texto.numero(min) + " y " + Texto.numero(max) + ".");
+			Ventanas.vender(j, p, "El precio debe ser un número entre ¤" + Texto.numero(min) + " y ¤" + Texto.numero(max) + ".");
 			return;
 		}
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
@@ -114,14 +114,14 @@ public final class Inmobiliaria {
 		rotular(p);
 		sonar(j);
 		j.sendSystemMessage(
-			Texto.aviso("&aTu parcela " + p.id() + " está en venta por &e" + Texto.numero(precio) + " monedas&f. Recibirás &e" + Texto.numero(cobra(precio)) + " &fcuando alguien la compre. ")
+			Texto.aviso("&aTu parcela " + p.id() + " está en venta por &e¤" + Texto.numero(precio) + "&f. Recibirás &e¤" + Texto.numero(cobra(precio)) + " &fcuando alguien la compre. ")
 				.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Cambia el precio o retírala de la venta"))
 		);
 		if (nueva && !Long.valueOf(Economia.hoy()).equals(ANUNCIADOS.put(j.getUUID(), Economia.hoy()))) {
 			for (ServerPlayer otro : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (otro != j && Sesion.iniciada(otro)) {
 					otro.sendSystemMessage(
-						Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el " + Zona.de(p).nombre + " por &e" + Texto.numero(precio) + " monedas&f. ")
+						Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el " + Zona.de(p).nombre + " por &e¤" + Texto.numero(precio) + "&f. ")
 							.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Consulta sus datos y cómprala"))
 					);
 				}
@@ -166,7 +166,7 @@ public final class Inmobiliaria {
 			return null;
 		}
 		return precio < valor ? "Ahora mismo no se puede comprar a ese precio."
-			: "Por ahora puedes pagar " + Texto.numero(valor + Traspasos.margen(j.getUUID())) + " monedas como máximo.";
+			: "Por ahora puedes pagar ¤" + Texto.numero(valor + Traspasos.margen(j.getUUID())) + " como máximo.";
 	}
 
 	/** Todo se comprueba aquí otra vez: desde que se abrió la ventana puede haber cambiado. @param visto el precio que ha aceptado. @return por qué no se ha podido, o null si ya es suya */
@@ -178,7 +178,7 @@ public final class Inmobiliaria {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
 		int precio = t.venta;
 		if (precio != visto) {
-			return "El precio ha cambiado: ahora cuesta " + Texto.numero(precio) + " monedas.";
+			return "El precio ha cambiado: ahora cuesta ¤" + Texto.numero(precio) + ".";
 		}
 		if (Parcelas.cuenta(j.getUUID()).monedas < precio) {
 			return "No tienes monedas suficientes.";
@@ -190,10 +190,10 @@ public final class Inmobiliaria {
 		UUID vende = t.dueno;
 		String nombre = j.getGameProfile().name(), quien = Parcelas.nombre(vende);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(vende);
-		String aviso = "&a" + nombre + " ha comprado tu parcela " + p.id() + ", la " + p.tamano().nombre + ": &e+" + Texto.numero(cobra(precio)) + " monedas";
+		String aviso = "&a" + nombre + " ha comprado tu parcela " + p.id() + ", la " + p.tamano().nombre + ": &e+¤" + Texto.numero(cobra(precio));
 		Parcelas.recordar(j.getUUID(), nombre);
 		Parcelas.vender(p, j.getUUID(), precio, cobra(precio), otro == null ? aviso : null);
-		Buzon.dejar(vende, "venta", nombre + " ha comprado tu parcela", "Parcela " + p.id() + " · " + Texto.numero(cobra(precio)) + " monedas", "/parcela lista");
+		Buzon.dejar(vende, "venta", nombre + " ha comprado tu parcela", "Parcela " + p.id() + " · ¤" + Texto.numero(cobra(precio)), "/parcela lista");
 		desalojar(p);
 		Vaciado.encolar(p);
 		rotular(p);

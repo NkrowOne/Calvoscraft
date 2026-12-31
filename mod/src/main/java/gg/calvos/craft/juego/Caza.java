@@ -364,12 +364,12 @@ public final class Caza {
 		for (UUID id : cazadores) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			boolean nuevo = nuevos.contains(id);
-			String texto = "&aHas ayudado a vencer " + x.en("a") + ". &e+" + MONEDAS + " monedas" + (nuevo ? " &fy &dun trofeo para tu parcela&f. " : "&f.");
+			String texto = "&aHas ayudado a vencer " + x.en("a") + ". &e+¤" + MONEDAS + (nuevo ? " &fy &dun trofeo para tu parcela&f. " : "&f.");
 			if (j == null || !Sesion.iniciada(j)) {
 				Parcelas.cambiar(id, c -> c.avisos.add(texto.strip() + (nuevo ? " Lo tienes en «Mi colección»." : "")));
 				continue;
 			}
-			Juegos.titulo(j, "&6&l¡Victoria!", "&e+" + MONEDAS + " monedas" + (nuevo ? " &fy &dun trofeo" : ""), 5, 70, 15);
+			Juegos.titulo(j, "&6&l¡Victoria!", "&e+¤" + MONEDAS + (nuevo ? " &fy &dun trofeo" : ""), 5, 70, 15);
 			Juegos.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1);
 			var linea = Texto.aviso(texto);
 			j.sendSystemMessage(!nuevo ? linea : Bedrock.es(j) ? linea.append(Texto.de("Lo tienes en &e/perfil coleccion")) : linea.append(Texto.boton("&a[Ver el trofeo]", "/perfil trofeos", "&fAbre «Mi colección»")));

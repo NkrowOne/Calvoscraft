@@ -203,7 +203,7 @@ public final class Pirateo {
 			j, "&lBase de " + Parcelas.nombre(b.dueno), true, DialogAction.CLOSE,
 			List.of(cifras(new Cifra("Aparatos pirata", String.valueOf(lleva))), texto(
 				pega != null ? "&f" + pega
-					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e" + PRECIO + " monedas &fen la armería de la ciudad."
+					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e¤" + PRECIO + " &fen la armería de la ciudad."
 					: "&fTe tocará una prueba de secuencia, pulso o reflejos. Si la superas, tendrás 3 minutos para conseguir hasta " + BOTIN + " pilas de sus cofres."
 			)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
@@ -795,6 +795,12 @@ public final class Pirateo {
 			this.colocar();
 		}
 
+		/** Se ve el sitio que queda para el botín. */
+		@Override
+		protected boolean inventario() {
+			return true;
+		}
+
 		@Override
 		protected Component titulo(String frase) {
 			Asalto a = suyo(this.base, this.jugador.getUUID());
@@ -888,7 +894,7 @@ public final class Pirateo {
 		}
 		int faltan = PRECIO - Parcelas.cuenta(j.getUUID()).monedas;
 		if (faltan > 0) {
-			return "Te faltan " + faltan + (faltan == 1 ? " moneda." : " monedas.");
+			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
 		}
 		Bases.sumarPirata(j.getUUID());
 		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador y escribe &e/base"));

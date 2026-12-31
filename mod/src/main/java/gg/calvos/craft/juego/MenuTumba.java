@@ -235,7 +235,7 @@ public final class MenuTumba extends Botonera {
 		if (!suya) {
 			return;
 		}
-		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por " + ViajeTumba.PRECIO + " monedas", "&7Apareces junto a tu tumba");
+		ItemStack viajar = icono(Items.ENDER_PEARL, "&fViajar por ¤" + ViajeTumba.PRECIO, "&7Apareces junto a tu tumba");
 		ItemStack eliminar = icono(Items.TNT, "&cEliminar la tumba", "&7Tus objetos caen al suelo junto a ella");
 		if (this.ofrece(Pregunta.ABRIR)) {
 			this.boton(PIE, 4, 1, viajar, x -> this.viajar(), 5, 109, 73.4, 14.6);
@@ -286,13 +286,13 @@ public final class MenuTumba extends Botonera {
 			this.getContainer().setItem(22, abrir
 				? icono(Items.IRON_DOOR, "&c¿Seguro que quieres abrirla a todos?", "&7Cualquier jugador podrá abrir tu tumba", "&7y recoger sus objetos.", "&cNo se puede deshacer.")
 				: eliminar ? icono(Items.TNT, "&c¿Seguro que quieres eliminarla?", "&7Tus objetos caen al suelo junto a ella.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos.")
-				: viajar ? icono(Items.ENDER_PEARL, "&f¿Viajar hasta tu tumba?", "&7Apareces junto a ella", "&7y pagas " + ViajeTumba.PRECIO + " monedas.")
+				: viajar ? icono(Items.ENDER_PEARL, "&f¿Viajar hasta tu tumba?", "&7Apareces junto a ella", "&7y pagas ¤" + ViajeTumba.PRECIO + ".")
 				: icono(Items.HOPPER, "&c¿Seguro que quieres soltar los objetos?", "&7La tumba se rompe y los objetos caen a su lado.", "&7Cualquiera podrá recogerlos", "&7y desaparecen a los 5 minutos."));
 		}
 		if (viajar) {
 			// Aquí el «No» va a la izquierda: es donde estaba el botón que se acaba de pulsar.
 			this.boton(PIE, 5, 1, icono(Items.SHIELD, "&fNo, quedarme aquí"), x -> this.cambiar(null), 5, 109, 91, 14.6);
-			this.boton(PIE + 5, 4, 1, icono(Items.ENDER_PEARL, "&aSí, viajar por " + ViajeTumba.PRECIO + " monedas"), x -> this.confirmar(), 98.6, 109, 72.4, 14.6);
+			this.boton(PIE + 5, 4, 1, icono(Items.ENDER_PEARL, "&aSí, viajar por ¤" + ViajeTumba.PRECIO), x -> this.confirmar(), 98.6, 109, 72.4, 14.6);
 			return;
 		}
 		this.boton(PIE, 4, 1, icono(Items.BARRIER, abrir ? "&cSí, dejar que la abran" : eliminar ? "&cSí, eliminarla" : "&cSí, soltar los objetos"), x -> this.confirmar(), 5, 109, 73.4, 14.6);
@@ -456,6 +456,11 @@ public final class MenuTumba extends Botonera {
 		if (!frase.isEmpty() && !frase.equals(estado(this.jugador, this.tumba))) {
 			this.jugador.sendSystemMessage(Texto.aviso("&f" + frase + "."));
 		}
+	}
+
+	@Override
+	protected boolean inventario() {
+		return this.cerca;
 	}
 
 	/** Junto a ella se puede hacer sitio en el inventario sin cerrar. */

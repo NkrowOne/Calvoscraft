@@ -242,7 +242,7 @@ final class Marcador {
 					otro.sendSystemMessage(Texto.destacado("evento", "&f&l" + Parcelas.nombre(e.campeon) + " &fganó la semana pasada en los Juegos del Calvo."));
 				}
 			}
-			j.sendSystemMessage(Texto.aviso("&aHas ganado la semana en los Juegos del Calvo: &e" + PREMIO + " monedas &fy el título &dMáquina &fhasta el lunes."));
+			j.sendSystemMessage(Texto.aviso("&aHas ganado la semana en los Juegos del Calvo: &e¤" + PREMIO + " &fy el título &dMáquina &fhasta el lunes."));
 		}
 	}
 }

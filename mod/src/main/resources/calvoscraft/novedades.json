@@ -40,6 +40,17 @@
      ]
     },
     {
+     "icono": "gold_nugget",
+     "titulo": "Menús más claros",
+     "cambios": [
+      "Los precios llevan el dibujo de la moneda y el número en amarillo.",
+      {"texto": "Con el modpack, tu inventario solo aparece en los menús donde eliges o mueves objetos, como el mercado o el baúl.", "solo": "java"},
+      "En &e/misiones&f, el vecino y la misión que tienes a medias llevan el aviso «EN CURSO».",
+      "La Armería tiene un estante propio para la defensa de tu base, y las tiendas llevan fotos de la ciudad.",
+      "El menú de Ivy recupera sus iconos, alineados con cada título."
+     ]
+    },
+    {
      "icono": "name_tag",
      "titulo": "Nombres de los jugadores",
      "cambios": [

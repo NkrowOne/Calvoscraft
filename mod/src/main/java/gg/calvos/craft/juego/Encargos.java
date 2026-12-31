@@ -172,7 +172,7 @@ public final class Encargos {
 			if (Sesion.iniciada(j) && llevo(j) >= hoy().cuanto && !Parcelas.cuenta(j.getUUID()).encargoAvisado) {
 				Parcelas.cambiar(j.getUUID(), c -> c.encargoAvisado = true);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.3F);
-				j.sendSystemMessage(Texto.de("&aEncargo completado. &fRecoge con Ivy tus &e" + PAGA + " monedas"), true);
+				j.sendSystemMessage(Texto.de("&aEncargo completado. &fRecoge con Ivy tus &e¤" + PAGA), true);
 			}
 		}
 	}

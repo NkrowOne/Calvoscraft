@@ -25,6 +25,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
@@ -67,8 +68,40 @@ abstract class Botonera extends ChestMenu {
 		if (Formularios.usa(j) && menu.createMenu(0, j.getInventory(), j) instanceof Botonera b) {
 			b.enviar(frase);
 		} else {
-			j.openMenu(menu);
+			j.openMenu(new MenuProvider() {
+				private AbstractContainerMenu abierto;
+
+				@Override
+				public AbstractContainerMenu createMenu(int id, Inventory inventario, Player quien) {
+					return this.abierto = menu.createMenu(id, inventario, quien);
+				}
+
+				/** Minecraft lo pide después de crear el menú. */
+				@Override
+				public Component getDisplayName() {
+					return this.abierto instanceof Botonera b ? b.rotular(menu.getDisplayName()) : menu.getDisplayName();
+				}
+			});
 		}
+	}
+
+	/** Si enseña debajo el inventario del jugador. Solo hace falta donde se eligen o se mueven sus objetos. */
+	protected boolean inventario() {
+		return false;
+	}
+
+	/** Un panel sin cortar. */
+	protected static final int ENTERO = 0;
+
+	/** Dónde termina el panel: justo después de lo último que lleva dibujado. */
+	protected int corte() {
+		return this.inventario() ? ENTERO : 126;
+	}
+
+	/** Dice al modpack dónde cortar el panel y si puede quitar el inventario. Sin el modpack sigue ahí: el cofre de Minecraft siempre lo lleva. */
+	private Component rotular(Component titulo) {
+		int corte = this.dibujado ? this.corte() : ENTERO;
+		return corte == ENTERO ? titulo : Marca.poner(Component.empty().append(titulo), Marca.CORTE + "=" + corte + (this.inventario() ? "" : ";" + Marca.SIN_INVENTARIO));
 	}
 
 	static void mostrar(ServerPlayer j, MenuProvider menu) {
@@ -252,7 +285,7 @@ abstract class Botonera extends ChestMenu {
 			this.enviar(frase);
 			return;
 		}
-		this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), this.titulo(frase)));
+		this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), this.rotular(this.titulo(frase))));
 		this.sendAllDataToRemote();
 		if (!this.dibujado) {
 			this.decir(frase);

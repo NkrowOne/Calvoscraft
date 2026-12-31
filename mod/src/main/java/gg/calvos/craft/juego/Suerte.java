@@ -252,7 +252,7 @@ public final class Suerte {
 			return false;
 		}
 		if (c.monedas < precio) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e" + (precio - c.monedas) + " monedas&c. Consíguelas con Ivy o en el mercado."));
+			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el mercado."));
 			return false;
 		}
 		return true;
@@ -327,7 +327,7 @@ public final class Suerte {
 			return;
 		}
 		dar(j.getUUID(), "Premios de la Sala de la Suerte", monedas, fichas);
-		String que = monedas > 0 ? "&e" + Texto.numero(monedas) + " monedas" : "&duna tirada gratis &fde la Calvomática";
+		String que = monedas > 0 ? "&e¤" + Texto.numero(monedas) : "&duna tirada gratis &fde la Calvomática";
 		j.sendSystemMessage(Texto.aviso("&fTu última tirada en la Sala de la Suerte se interrumpió. Aquí tienes tu premio: " + que + "&f."));
 	}
 
@@ -448,16 +448,16 @@ public final class Suerte {
 		}
 		Vec3 arriba = m.frente(2.45, 1.35), p = m.frente(1.7, 1.1), figura = m.frente(3.3, 0.7);
 		boolean grande = grande(t);
-		String que = t.premio != null ? t.premio.texto() : Texto.numero(t.monedas);
+		String que = t.premio != null ? t.premio.texto() : "¤" + Texto.numero(t.monedas);
 		if (t.premio == null) {
 			cuenta(t.monedas, 0.8F, m.junto(1.1));
 		}
 		// El de encima de la máquina, para los premios en objetos y los grandes, que se ven desde lejos.
 		if (t.premio != null || grande) {
-			cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l" + (t.premio != null && t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que + (t.premio == null ? "¤" : "")), t.premio != null ? 0.75F : 1.1F, arriba);
+			cartel(nivel, (t.bote ? "&6&l¡BOTE!\n" : "") + "&e&l" + (t.premio != null && t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que), t.premio != null ? 0.75F : 1.1F, arriba);
 		}
 		if (j != null) {
-			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e" + t.apuesta + " monedas" : "&aHas ganado &e" + que + " monedas");
+			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e¤" + t.apuesta : "&aHas ganado &e" + que);
 			if (!cabe) {
 				j.sendSystemMessage(Texto.aviso("&eTu inventario está lleno. &fHaz un hueco y haz clic en una tragaperras para recibir tu premio."));
 			}
@@ -481,10 +481,10 @@ public final class Suerte {
 			Vec3 b = SalaSuerte.bote().frente(3, 1);
 			monedas(nivel, b, 160);
 			sonar(b, SoundEvents.TOTEM_USE, 0.6F, 1.2F);
-			anunciar(t.quien, "&6&l¡BOTE! &f" + nombre + " se lleva &e&l" + Texto.numero(t.monedas) + " monedas &fen las tragaperras ");
+			anunciar(t.quien, "&6&l¡BOTE! &f" + nombre + " se lleva &e&l¤" + Texto.numero(t.monedas) + " &fen las tragaperras ");
 			Discord.ivy("🎰 **" + nombre + "** ha ganado el bote de las tragaperras: **" + Texto.numero(t.monedas) + " monedas**");
 		} else if (linea(t) == 1) {
-			anunciar(t.quien, "&b&l◆ &f" + nombre + " ha sacado &btres " + tema.simbolos.get(1) + " &fy gana &e" + (t.premio != null ? t.premio.texto() : Texto.numero(t.monedas) + " monedas") + " ");
+			anunciar(t.quien, "&b&l◆ &f" + nombre + " ha sacado &btres " + tema.simbolos.get(1) + " &fy gana &e" + (t.premio != null ? t.premio.texto() : "¤" + Texto.numero(t.monedas)) + " ");
 		}
 	}
 
@@ -590,7 +590,7 @@ public final class Suerte {
 			if (j != null) {
 				j.sendSystemMessage(que == FICHA
 					? Texto.aviso("&fLa rueda te da &duna tirada gratis &fen la Calvomática, en la plaza.")
-					: Texto.aviso("&fLa rueda te da &e" + t.monedas + " monedas&f."));
+					: Texto.aviso("&fLa rueda te da &e¤" + t.monedas + "&f."));
 			}
 			monedas(nivel, SalaSuerte.rueda().frente(0, 3.8, 0.8), que == FICHA ? 40 : Math.min(140, 6 + t.monedas / 2));
 			if (que == 250) {
@@ -712,7 +712,7 @@ public final class Suerte {
 	}
 
 	private static MutableComponent monedas(int cuantas) {
-		return con(MONEDA, "&e" + Texto.numero(cuantas) + " monedas");
+		return con(MONEDA, "&e¤" + Texto.numero(cuantas));
 	}
 
 	private static MutableComponent objeto(Premio p) {
@@ -729,7 +729,7 @@ public final class Suerte {
 		List<String> simbolos = TEMAS.get(m.tema).simbolos;
 		Premio[][] objetos = OBJETOS.get(m.tema);
 		List<List<MutableComponent>> filas = new ArrayList<>();
-		filas.add(List.of(simbolo(m, 0, "Coronas"), con(MONEDA, "&6" + delBote(m.apuesta) + ": " + Texto.numero(parte(m.apuesta))), monedas(DOS[0] * m.apuesta)));
+		filas.add(List.of(simbolo(m, 0, "Coronas"), con(MONEDA, "&6" + delBote(m.apuesta) + ": ¤" + Texto.numero(parte(m.apuesta))), monedas(DOS[0] * m.apuesta)));
 		for (int i = 1; i < simbolos.size(); i++) {
 			String nombre = simbolos.get(i);
 			filas.add(List.of(simbolo(m, i, nombre.substring(0, 1).toUpperCase(Locale.ROOT) + nombre.substring(1)),
@@ -743,7 +743,7 @@ public final class Suerte {
 		String ayuda = "&7Después, basta con un clic en la máquina";
 		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
 			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/suerte jugar"))
-			: boton("gold_nugget", "&e&lJugar por " + m.apuesta + " monedas", ayuda, 244, orden("/suerte jugar"))));
+			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/suerte jugar"))));
 		Ventanas.abrir(j, "&6&lTragaperras", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la tabla de la máquina", 120, null), 1);
 	}
 
@@ -751,16 +751,16 @@ public final class Suerte {
 		boolean gratis = gratis(j.getUUID());
 		List<DialogBody> cuerpo = List.of(
 			texto("&fPuedes ganar hasta &e250 monedas&f, &duna tirada gratis &fen la Calvomática u otro giro. También hay casillas sin premio."),
-			texto(gratis ? "&fTu primera tirada de hoy es &agratis&f. ¿Quieres girar la rueda?" : "&fGirar la rueda cuesta &e" + PRECIO_RUEDA + " monedas&f. ¿Quieres hacerlo?"), Ventanas.saldo(j, "Tiradas gratis", 0, null)
+			texto(gratis ? "&fTu primera tirada de hoy es &agratis&f. ¿Quieres girar la rueda?" : "&fGirar la rueda cuesta &e¤" + PRECIO_RUEDA + "&f. ¿Quieres hacerlo?"), Ventanas.saldo(j, "Tiradas gratis", 0, null)
 		);
-		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por " + PRECIO_RUEDA + " monedas", gratis ? "&7Las demás de hoy costarán " + PRECIO_RUEDA + " monedas" : "&7Mañana tendrás otra tirada gratis", 244, orden("/suerte girar"))));
+		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por ¤" + PRECIO_RUEDA, gratis ? "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA : "&7Mañana tendrás otra tirada gratis", 244, orden("/suerte girar"))));
 		Ventanas.abrir(j, "&6&lRueda de la suerte", true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.abajo(boton("Cancelar", null, 120, null)), 1);
 	}
 
 	private static void ventanaBote(ServerPlayer j) {
 		List<List<MutableComponent>> filas = new ArrayList<>();
 		for (int a : new int[] {50, 25, 10}) {
-			filas.add(fila("&fMáquina de " + a, "&6" + delBote(a) + ": " + Texto.numero(parte(a))));
+			filas.add(fila("&fMáquina de " + a, "&6" + delBote(a) + ": ¤" + Texto.numero(parte(a))));
 		}
 		Ventanas.abrir(
 			j, "&6&lEl bote", true, DialogAction.CLOSE,

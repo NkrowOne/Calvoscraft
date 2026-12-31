@@ -67,6 +67,18 @@ abstract class MenuEscaparate extends Botonera {
 		return !Formularios.usa(j) && gg.calvos.craft.PaqueteRecursos.tiene(j);
 	}
 
+	/** Sus casillas forman parte del panel. */
+	@Override
+	protected boolean inventario() {
+		return true;
+	}
+
+	/** Con un solo botón sobra la fila de abajo. */
+	@Override
+	protected int corte() {
+		return this.acciones(this.elegido()).size() == 1 ? 197 : ENTERO;
+	}
+
 	/** La clave del puesto y su nombre. */
 	protected abstract String puesto();
 
@@ -142,6 +154,7 @@ abstract class MenuEscaparate extends Botonera {
 				.append(LAMINA.centrar("escaparate_pestana", 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
 		List<Articulo> l = this.articulos();
+		FotosPuesto.tira(t, this.puesto(), l.size());
 		for (int n = 0; n < l.size(); n++) {
 			if (l.get(n).suyo) {
 				t.append(this.casilla("relleno", n, TUYO));

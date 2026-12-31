@@ -190,7 +190,7 @@ final class Administracion {
 			if (id == null) {
 				return 0;
 			}
-			c.getSource().sendSuccess(() -> Texto.aviso("&f" + Parcelas.nombre(id) + " tiene &e" + Parcelas.cuenta(id).monedas + " monedas"), false);
+			c.getSource().sendSuccess(() -> Texto.aviso("&f" + Parcelas.nombre(id) + " tiene &e¤" + Parcelas.cuenta(id).monedas), false);
 			return 1;
 		}));
 	}
@@ -232,7 +232,7 @@ final class Administracion {
 			Parcelas.anotar("Entregadas por administradores", cuantas);
 			Comandos.ingresar(id, cuantas, "El servidor");
 			asentar(id);
-			return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e" + (antes + cuantas) + " monedas&f.";
+			return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e¤" + (antes + cuantas) + "&f.";
 		}
 		int queda = que.equals("fijar") ? cuantas : Math.max(0, antes - cuantas);
 		Parcelas.anotar("Ajustadas por administradores", queda - antes);
@@ -240,9 +240,9 @@ final class Administracion {
 		asentar(id);
 		ServerPlayer otro = conectado(id);
 		if (otro != null && queda != antes) {
-			otro.sendSystemMessage(Texto.aviso("&fUn administrador ha ajustado tu saldo. Ahora tienes &e" + queda + " monedas"));
+			otro.sendSystemMessage(Texto.aviso("&fUn administrador ha ajustado tu saldo. Ahora tienes &e¤" + queda));
 		}
-		return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e" + queda + " monedas&f.";
+		return "&fEl saldo de " + nombre + " pasa de &e" + antes + " &fa &e¤" + queda + "&f.";
 	}
 
 	/** El saldo se guarda en el acto; el inventario tiene que ir a la par (ver Mercado). */
@@ -578,7 +578,7 @@ final class Administracion {
 		botones.add(boton("iron_door", "Bloqueados", "&7Quién no puede entrar y por qué", ANCHO, orden("/admin bloqueados")));
 		CalvosCraft.servidor().getPlayerList().getPlayers().stream().filter(Sesion::iniciada).sorted(Comparator.comparing((ServerPlayer o) -> o.getGameProfile().name(), String.CASE_INSENSITIVE_ORDER)).forEach(o -> {
 			String n = o.getGameProfile().name();
-			botones.add(deJugador(n, n, "&7" + (o == j ? "Tú" : Administradores.esAdmin(o.getUUID()) ? "Administrador" : "Jugador") + " · " + Texto.numero(Parcelas.cuenta(o.getUUID()).monedas) + " monedas", ANCHO, orden("/admin jugador " + n)));
+			botones.add(deJugador(n, n, "&7" + (o == j ? "Tú" : Administradores.esAdmin(o.getUUID()) ? "Administrador" : "Jugador") + " · ¤" + Texto.numero(Parcelas.cuenta(o.getUUID()).monedas), ANCHO, orden("/admin jugador " + n)));
 		});
 		ventana(j, "Jugadores", con(aviso, "&fEscribe un nombre o elige a alguien conectado."), List.of(campo("nombre", "Nombre del jugador")), botones, "/admin", 2);
 	}
@@ -905,7 +905,7 @@ final class Administracion {
 		}
 		if (!seguro) {
 			confirmar(
-				j, "¿Regalar " + n + " monedas?", "&fCada conectado recibirá &e" + n + " monedas&f. Ahora hay &e" + todos.size() + "&f, así que se crearán &e" + (long) n * todos.size() + "&f.",
+				j, "¿Regalar ¤" + n + "?", "&fCada conectado recibirá &e¤" + n + "&f. Ahora hay &e" + todos.size() + "&f, así que se crearán &e" + (long) n * todos.size() + "&f.",
 				"No, cancelar", "Sí, regalarlas", "/admin regalar confirmar " + n, "/admin economia"
 			);
 			return;
@@ -913,7 +913,7 @@ final class Administracion {
 		Parcelas.repartir(todos.stream().collect(Collectors.toMap(ServerPlayer::getUUID, o -> n)), "Entregadas por administradores");
 		for (ServerPlayer o : todos) {
 			Mercado.asentar(o);
-			o.sendSystemMessage(Texto.aviso("&aEl servidor te regala &e" + n + " monedas"));
+			o.sendSystemMessage(Texto.aviso("&aEl servidor te regala &e¤" + n));
 		}
 		Administradores.apuntar(j, "Ha regalado " + n + " monedas a cada uno de los " + todos.size() + " conectados");
 		economia(j, "&aRegalo entregado a " + todos.size() + (todos.size() == 1 ? " jugador." : " jugadores."));
