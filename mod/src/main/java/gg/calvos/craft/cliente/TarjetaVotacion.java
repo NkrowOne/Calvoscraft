@@ -17,7 +17,7 @@ import net.minecraft.util.Util;
 final class TarjetaVotacion {
 	private static final int ANCHO = Tarjetas.ANCHO, PEQUENA = 44, FILA = 46, ENTRE = 6, SORTEO = 158;
 	/** Lo que está a la vista sin ampliar, lo que tarda en encogerse después de votar y lo que se ve cada dibujo en la pequeña, en milisegundos. */
-	private static final int VISTA = 20_000, VOTADA = 2200, CAMBIA = 1500, SALTA = 360, ENCOGE = 260;
+	private static final int VISTA = 20_000, VOTADA = 2200, CAMBIA = 1500, SALTA = 360, ENCOGE = 400;
 	/** Las papeletas del sorteo: lo que miden, lo que se separan y las que pasan. */
 	private static final int PAPEL = 58, PAPEL_ALTO = 62, PASO = 64, VUELTAS = 26;
 	private static final int VERDE = 0xFF7CEBA0, ORO = 0xFFFFE08A;
@@ -187,9 +187,9 @@ final class TarjetaVotacion {
 		float w = ANCHO - 24;
 		Tarjetas.pulsable(x, y, w, FILA, tecla);
 		p.caja(x, y, w, FILA, 9, mia ? 0xFF1D3A4A : Tarjetas.CARTA);
-		float tx = x + 81, cabe = w - 81 - (mia ? 62 : 10);
+		float tx = x + 81, cabe = w - 91;
 		if (Fotos.hay("juego_" + o.clave())) { // Empieza donde el texto acaba, para que se lea.
-			float acaba = tx + Math.max(p.mide("gruesa_13", o.nombre()), p.mide("fina_10", o.breve()));
+			float acaba = tx + Math.max(p.mide("gruesa_13", o.nombre()), mia ? 150 : p.mide("fina_10", o.breve()));
 			float de = Math.clamp(acaba - 44, x + w * .42F, x + w * .64F), resto = x + w - de;
 			p.foto("juego_" + o.clave(), de, y, resto, FILA, 9, x + w, de + resto * .55F, .62F);
 		}
@@ -206,16 +206,13 @@ final class TarjetaVotacion {
 			for (int i = 0; i < van; i++) {
 				cara(p, o.votan().get(i), tx + 16 * i, y + 25, 13);
 			}
-			p.texto("fina_10", cuantos, tx + 16 * van + 2, y + 35, Tarjetas.CLARO);
+			float dx = tx + 16 * van + 2;
+			dx += p.texto("fina_10", cuantos, dx, y + 35, Tarjetas.CLARO);
+			if (mia) {
+				p.texto("gruesa_10", "Tu voto", dx + p.texto("fina_10", " · ", dx, y + 35, Tarjetas.CLARO), y + 35, VERDE);
+			}
 		}
 		if (mia) {
-			float k = salto((ahora - votado) / (float) SALTA);
-			int largo = p.mide("gruesa_10", "Tu voto") + 16;
-			p.girar(x + w - 8 - largo / 2F, y + FILA / 2F, Math.max(.01F, k), 0);
-			p.caja(-largo / 2F, -9, largo, 18, 9, 0xF00F3527);
-			p.borde(-largo / 2F, -9, largo, 18, 9, 1, VERDE);
-			p.texto("gruesa_10", "Tu voto", -largo / 2F + 8, 3.5F, VERDE);
-			p.soltar();
 			p.borde(x, y, w, FILA, 9, 1.5F, VERDE);
 		}
 	}

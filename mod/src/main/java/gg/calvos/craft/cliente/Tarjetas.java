@@ -255,7 +255,7 @@ public final class Tarjetas {
 						if (antes.que.id().equals(JUEGOS) || antes.voto()) {
 							t.enSuSitio = true;
 							t.y = antes.y;
-							t.cierra = antes.abre == 0 ? 0 : ahora;
+							t.cierra = antes.abre == 0 || antes.voto() ? 0 : ahora;
 							TODAS.remove(k);
 							i = Math.min(k, TODAS.size());
 							break;
