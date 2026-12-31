@@ -229,6 +229,7 @@ public final class Comandos {
 						.then(argument("pagina", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.envios(j, IntegerArgumentType.getInteger(x, "pagina")))))
 				)
 				.then(literal("ver").then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.ver(j, IntegerArgumentType.getInteger(x, "numero"))))))
+				.then(literal("mision").executes(c -> desdeCasa(c, (j, x) -> Paqueteria.mision(j))))
 				.then(literal("recuperar").then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> desdeCasa(c, (j, x) -> Paqueteria.recuperar(j, IntegerArgumentType.getInteger(x, "numero"))))))
 		);
 		d.register(

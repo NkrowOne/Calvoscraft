@@ -8,6 +8,7 @@ import com.mojang.serialization.JsonOps;
 import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
+import gg.calvos.craft.ciudad.Vecinos;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
@@ -374,15 +375,29 @@ public final class Paqueteria {
 		long fuera = envios(j.getUUID()).stream().filter(p -> !p.pendientes().isEmpty()).count();
 		ActionButton recoger = Ventanas.boton("chest", paquetes == 0 ? "Mi buzón" : paquetes == 1 ? "Recoger mi paquete" : "Recoger mis " + paquetes + " paquetes", "&7Lo que te han enviado", 220, Ventanas.orden("/paquetes recoger"));
 		ActionButton enviar = Ventanas.boton("bundle", ENVIAR, "&7Déjale objetos a otro jugador, aunque no esté en línea", 220, Ventanas.orden("/paquetes enviar"));
+		List<ActionButton> botones = new ArrayList<>(List.of(
+			Ventanas.principal(paquetes > 0 ? recoger : enviar), paquetes > 0 ? enviar : recoger,
+			Ventanas.boton("writable_book", ENVIOS, "&7Qué has enviado, a quién y si lo ha recogido", 220, Ventanas.orden("/paquetes envios"))
+		));
+		// Quien atiende el puesto también tiene su historia: su clic abre esta ventana, así que se empieza y se sigue desde aquí.
+		String quien = Vecinos.quienAtiende(CLAVE);
+		Misiones.Estado suya = quien == null ? Misiones.Estado.NADA : Misiones.estado(j, quien);
+		if (suya != Misiones.Estado.NADA) {
+			boolean nueva = suya == Misiones.Estado.DISPONIBLE;
+			botones.add(Ventanas.boton("filled_map", nueva ? Misiones.corto(quien) + " necesita ayuda" : "Tu misión con " + Misiones.corto(quien), nueva ? "&7Mira qué te pide" : "&7Mira cómo va", 220, Ventanas.orden("/paquetes mision")));
+		}
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
-			List.of(Ventanas.cifras(new Ventanas.Cifra("Tu buzón", hay + " de " + BUZON), new Ventanas.Cifra("Envíos sin recoger", String.valueOf(fuera)))), List.of(),
-			List.of(
-				paquetes > 0 ? Ventanas.principal(recoger) : Ventanas.principal(enviar), paquetes > 0 ? enviar : recoger,
-				Ventanas.boton("writable_book", ENVIOS, "&7Qué has enviado, a quién y si lo ha recogido", 220, Ventanas.orden("/paquetes envios"))
-			),
+			List.of(Ventanas.cifras(new Ventanas.Cifra("Tu buzón", hay + " de " + BUZON), new Ventanas.Cifra("Envíos sin recoger", String.valueOf(fuera)))), List.of(), botones,
 			Ventanas.boton("Cerrar", null, 100, null), 1
 		);
+	}
+
+	static void mision(ServerPlayer j) {
+		String quien = Vecinos.quienAtiende(CLAVE);
+		if (quien != null && !Obra.activa(j)) {
+			MenuMisiones.abrir(j, quien);
+		}
 	}
 
 	static void recoger(ServerPlayer j) {
