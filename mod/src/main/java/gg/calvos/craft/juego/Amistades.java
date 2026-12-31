@@ -441,6 +441,7 @@ final class Amistades {
 			}));
 			Parcelas.repartida();
 		});
+		Parcelas.unidas().forEach((bedrock, java) -> trasladar(bedrock, java.id())); // Lo que las cuentas unidas antes tuvieran aparte, como a quién se le oculta el sitio.
 		CalvosCraft.LOG.info("Amigos y permisos, en dos listas: {} amistades y {} solicitudes. Los permisos para construir no cambian", cuantas[0] / 2, cuantas[1]);
 	}
 }
