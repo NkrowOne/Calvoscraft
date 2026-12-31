@@ -41,6 +41,7 @@
     "SugerenciasMixin",
     "ErroresDelChatMixin",
     "ToastManagerAccessor",
+    "BossHealthOverlayMixin",
     "ToastManagerMixin",
     "AdvancementToastAccessor",
     "BufferBuilderAccessor",

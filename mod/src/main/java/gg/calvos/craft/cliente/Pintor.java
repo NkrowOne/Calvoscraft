@@ -158,6 +158,21 @@ final class Pintor {
 		return this.letra.width(c);
 	}
 
+	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */
+	int mide(Component c) {
+		return Math.round(this.letra.width(c) / this.porUnidad);
+	}
+
+	/** Con la línea base en ese punto. @return lo que ocupa */
+	int texto(Component c, float x, float base) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(base));
+		this.g.pose().scale(1 / this.porUnidad);
+		this.g.text(this.letra, c, 0, -7, this.color(0xFFFFFFFF), false);
+		this.g.pose().popMatrix();
+		return this.mide(c);
+	}
+
 	/** Recorta con puntos suspensivos lo que no quepa. */
 	String recortar(String cual, String texto, float ancho) {
 		if (this.mide(cual, texto) <= ancho) {

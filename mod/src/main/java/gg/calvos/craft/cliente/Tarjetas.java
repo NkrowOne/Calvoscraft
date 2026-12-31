@@ -356,9 +356,6 @@ public final class Tarjetas {
 		p.fin();
 	}
 
-	/** Lo que ocupa hacia cada lado el texto de la barra de arriba, en puntos de la interfaz. */
-	private static final int TITULO = 155;
-
 	/** Debajo de los iconos de los efectos: una fila para los buenos y otra para los malos. */
 	private static float arriba(Pintor p) {
 		int filas = 0;
@@ -370,9 +367,9 @@ public final class Tarjetas {
 		float efectos = filas == 0 ? 0 : 26 * filas / p.unidad();
 		// Los demás avisos de Minecraft salen en esta misma esquina: mientras haya alguno, las tarjetas empiezan debajo y no lo tapan.
 		float avisos = ((ToastManagerAccessor) Minecraft.getInstance().gui.toastManager()).calvoscraft$ocupados().length() * ALTO_AVISO / p.unidad();
-		// En una ventana estrecha, la tarjeta llega hasta el texto de la barra que hay arriba en el centro: se pone debajo.
-		boolean estrecha = p.ancho / 2F - MARGEN - ANCHO < TITULO / p.unidad();
-		return Math.max(MARGEN + Math.max(efectos, estrecha ? 18 / p.unidad() : 0), avisos == 0 ? 0 : avisos + HUECO);
+		// En una ventana estrecha, la tarjeta llega hasta las barras que hay arriba en el centro: se pone debajo.
+		float barras = Rotulos.debajoDeBarras(p.ancho / 2F - MARGEN - ANCHO);
+		return Math.max(MARGEN + efectos, Math.max(barras == 0 ? 0 : barras + HUECO, avisos == 0 ? 0 : avisos + HUECO));
 	}
 
 	private static float suave(float k) {

@@ -58,6 +58,7 @@
     ]},
     {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
      {"texto": "Cuando te apuntas a un juego, el aviso se queda arriba y ves cómo se suma la gente.", "solo": "java"},
+     {"texto": "Las cuentas atrás y los resultados aparecen en un rótulo en la parte inferior, sin tapar la partida.", "solo": "java"},
      "Si te eliminan o miras una partida, vuelas sobre el escenario y no te pierdes nada."
     ]},
     {"icono": "writable_book", "titulo": "Chat", "solo": "java", "cambios": [

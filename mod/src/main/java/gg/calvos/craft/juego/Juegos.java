@@ -1,5 +1,7 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.red.RotuloPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
@@ -171,7 +173,12 @@ public final class Juegos {
 		j.connection.send(new ClientboundSoundPacket(net.minecraft.core.Holder.direct(cual), SoundSource.PLAYERS, j.getX(), j.getY(), j.getZ(), fuerza, tono, j.getRandom().nextLong()));
 	}
 
+	/** En grande. Con el modpack, en el rótulo de la parte baja, con el logo del juego (cliente/Rotulos); sin él, el título de Minecraft. */
 	static void titulo(ServerPlayer j, String titulo, String debajo, int entra, int dura, int sale) {
+		if (ServerPlayNetworking.canSend(j, RotuloPayload.TYPE)) {
+			ServerPlayNetworking.send(j, new RotuloPayload(partida == null ? "juegos" : "juego_" + partida.tipo.clave(), partida == null ? "Los Juegos del Calvo" : partida.tipo.nombre, titulo, debajo, entra, dura, sale));
+			return;
+		}
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(entra, dura, sale));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de(titulo)));
@@ -881,7 +888,8 @@ public final class Juegos {
 		java.util.Collections.shuffle(van);
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
-			titulo(van.get(i), "", "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5); // En grande no cabe en una ventana pequeña.
+			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
+			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
 			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas));
 		}
 		partida.preparar();
