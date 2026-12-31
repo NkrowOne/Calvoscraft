@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:range_dispatch","property":"minecraft:cooldown","fallback":{"type":"minecraft:model","model":"calvoscraft:item/arma/balon"},"entries":[{"threshold":1e-05,"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":["gui","ground","fixed","head","on_shelf"],"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/balon"}}],"fallback":{"type":"minecraft:empty"}}}]}}
+{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/balon"}}

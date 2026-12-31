@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Inventory;
 /** El bazar de Gus Bemol: juguetes y objetos raros. Los instrumentos los vende Lola ({@link Instrumentos}) y las armas especiales, Fausto ({@link Arsenal}). Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
 final class Bazar {
 	static final String CLAVE = "bazar", QUIEN = "gus";
-	private static final Set<String> RAREZAS = Set.of("bola_cristal", "bola_nieve", "paraguas", "lampara");
+	private static final Set<String> RAREZAS = Set.of("bola_cristal", "bola_nieve", "paraguas", "lampara", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador");
 
 	private Bazar() {
 	}

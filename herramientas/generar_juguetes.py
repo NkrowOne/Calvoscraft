@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 import esculpir_juguetes as J
-from escultor import RAIZ, RES
+from escultor import RES
 from generar_armas import posturas, suelto
 
 
@@ -65,7 +65,7 @@ def ficha_fuera(n, fuera):
 
 def letras():
     """El tipo de letra de los nombres en el cielo (el detonador): cada punto es una luz."""
-    dibujos, c = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/letras_cielo.json").read_text()), 8
+    dibujos, c = json.loads((RES.parent.parent / "calvoscraft/letras_cielo.json").read_text()), 8
     y, x = (np.mgrid[0:c, 0:c] + .5) / c * 2 - 1; r = np.hypot(x, y)
     luz = np.clip(np.clip((.62 - r) * 6, 0, 1) + np.clip(1 - r, 0, 1) ** 1.5 * .5, 0, 1) * 255
     claves, cols = list(dibujos), 10
