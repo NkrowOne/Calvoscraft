@@ -80,8 +80,10 @@ final class Asedio {
 			case PIRATEO -> "&c&l¡Están pirateando tu Centinela! &e" + nombre + " &festá en &e" + quien.getBlockX() + ", " + quien.getBlockZ();
 			case ABIERTA -> "&c&l¡Han pirateado tu Centinela! &e" + nombre + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas";
 		}));
-		dueno.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-			net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK), SoundSource.MASTER, dueno.getX(), dueno.getY(), dueno.getZ(), 1, 1, 0));
+		if (Notificaciones.quiere(dueno, Notificaciones.Tipo.BASE)) {
+			dueno.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+				net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK), SoundSource.MASTER, dueno.getX(), dueno.getY(), dueno.getZ(), 1, 1, 0));
+		}
 	}
 
 	static void tick(MinecraftServer s) {
@@ -102,7 +104,8 @@ final class Asedio {
 			var e = i.next();
 			Aviso a = e.getValue();
 			ServerPlayer j = s.getPlayerList().getPlayer(e.getKey());
-			List<Estado> suyas = porDueno.getOrDefault(e.getKey(), List.of());
+			// A quien los ha silenciado le basta con la línea del chat.
+			List<Estado> suyas = j != null && Notificaciones.quiere(j, Notificaciones.Tipo.BASE) ? porDueno.getOrDefault(e.getKey(), List.of()) : List.of();
 			if (j == null || !Sesion.iniciada(j)) {
 				a.quitar();
 				i.remove();

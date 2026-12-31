@@ -6,6 +6,7 @@ import static net.minecraft.commands.Commands.literal;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.ObjIntConsumer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -103,6 +105,11 @@ public final class Comandos {
 
 	static RequiredArgumentBuilder<CommandSourceStack, Integer> numero() {
 		return argument("numero", IntegerArgumentType.integer(1, Plano.PARCELAS.size()));
+	}
+
+	/** Una parte que solo usan los botones: «/fiesta votar 2». */
+	private static LiteralArgumentBuilder<CommandSourceStack> opcion(String parte, ObjIntConsumer<ServerPlayer> a) {
+		return literal(parte).then(argument("cual", IntegerArgumentType.integer(1, 9)).executes(c -> desdeCasa(c, (j, x) -> a.accept(j, IntegerArgumentType.getInteger(x, "cual")))));
 	}
 
 	static Plano.Parcela cual(CommandContext<CommandSourceStack> c) {
@@ -200,7 +207,9 @@ public final class Comandos {
 			.then(literal("vistos").executes(c -> con(c, (j, x) -> Buzon.vistos(j.getUUID()))))
 			.then(literal("ivy").executes(c -> con(c, (j, x) -> Perfil.ivy(j))))
 			.then(literal("mapa").executes(c -> con(c, (j, x) -> Perfil.mapa(j))))
-			.then(literal("recordatorio").executes(c -> con(c, (j, x) -> Perfil.recordatorio(j))))
+			.then(literal("silencio").executes(c -> con(c, (j, x) -> Perfil.silencio(j))))
+			.then(literal("aviso").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), false)))
+				.then(literal("discord").executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), true))))))
 			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
@@ -247,6 +256,15 @@ public final class Comandos {
 				.executes(c -> enCiudad(c, Suerte::ir))
 				.then(literal("girar").executes(c -> desdeCasa(c, (j, x) -> Suerte.girar(j))))
 				.then(literal("jugar").executes(c -> desdeCasa(c, (j, x) -> Suerte.jugar(j))))
+		);
+		d.register(
+			literal("fiesta")
+				.executes(c -> enCiudad(c, Fiesta::ir))
+				.then(literal("pase").executes(c -> desdeCasa(c, (j, x) -> Fiesta.pase(j))))
+				.then(opcion("bebida", Fiesta::beber))
+				.then(opcion("votar", Fiesta::votar))
+				.then(opcion("bailar", Baile::empezar))
+				.then(opcion("marcas", Baile::marcas))
 		);
 		d.register(
 			SeCompra.ordenes(literal("mercado"))
@@ -551,7 +569,7 @@ public final class Comandos {
 		Parcelas.cambiar(id, q -> q.monedas += n);
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + quien + " te ha enviado &e¤" + n));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + quien + " te ha enviado &e¤" + n));
 		}
 		Buzon.dejar(id, "monedas", quien + " te ha enviado monedas", "¤" + Texto.numero(n), "/monedas");
 	}

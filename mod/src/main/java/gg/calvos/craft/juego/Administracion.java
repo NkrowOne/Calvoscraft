@@ -828,8 +828,8 @@ final class Administracion {
 		botones.addAll(Ventanas.grupo("Mantenimiento", mirar));
 		botones.addAll(Ventanas.grupo("Para todos", List.of(
 			boton("clock", "Hora y tiempo", "&7Día, noche, lluvia o despejado", ANCHO, orden("/admin tiempo")),
-			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las partidas cada hora", ANCHO, orden("/juegos activar"))
-				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no convoca más", ANCHO, orden("/juegos desactivar")),
+			Marcador.apagado() ? boton("firework_rocket", "Activar los Juegos", "&7Vuelven las votaciones y las partidas", ANCHO, orden("/juegos activar"))
+				: boton("firework_rocket", "Desactivar los Juegos", "&7Termina la partida y no hay más votaciones", ANCHO, orden("/juegos desactivar")),
 			Administradores.cerrado() ? boton("oak_door", "Abrir el servidor", "&7Todos pueden volver a entrar", ANCHO, orden("/admin entrada abrir"))
 				: boton("iron_door", "&cCerrar el servidor", "&7Solo entran administradores", ANCHO, orden("/admin entrada cerrar"))
 		)));

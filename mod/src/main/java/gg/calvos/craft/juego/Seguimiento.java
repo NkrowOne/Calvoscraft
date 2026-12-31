@@ -4,6 +4,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Vecinos;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -280,7 +281,7 @@ public final class Seguimiento {
 					l.llegado = true;
 					l.buscaHasta = Math.min(l.buscaHasta, ahora() + RATO);
 				}
-				return new Meta("puesto" + l.busca, "&fHabla con &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, true);
+				return new Meta("puesto" + l.busca, l.busca.equals(Vecinos.quienAtiende(MenuTaller.CLAVE)) ? "&fAcude al &etaller" : "&fHabla con &e" + Misiones.corto(l.busca), sitio, 1, BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (deLugar(l)) {
 			String clave = l.busca.substring(LUGAR.length());

@@ -196,6 +196,8 @@ ACORDADO = [
     ("ventas a Candela, al día", "Mercado.java", "TOPE", [1000]),
     ("casino, pérdida máxima al día", "Suerte.java", "TOPE", [1000]),
     ("bote inicial", "Suerte.java", "BOTE", [2500]),
+    ("pase VIP de la Sala de Fiestas", "Fiesta.java", "PASE", [2500]),
+    ("bebida de la Sala de Fiestas", "Fiesta.java", "BEBIDA", [10]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
     ("juegos, al día", "Marcador.java", "TOPE", [300]),
     ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [300]),
@@ -262,6 +264,8 @@ def contadas():
         ("viaje a la tumba", valor("ViajeTumba.java", "PRECIO"), "tumba", "tumba"),
         ("rueda", valor("Suerte.java", "PRECIO_RUEDA"), "rueda", "suerte"),
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
+        ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
+        ("bebida de la Sala de Fiestas", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
         ("recado", valor("Recados.java", "PAGA"), None, "recados"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
         ("encargo del día", valor("Encargos.java", "PAGA"), "monedas", None),
@@ -507,6 +511,17 @@ def identificadores():
         fallo("Identificadores", f"dos mensajes de red usan el canal {c}.")
 
 
+def dibujo():
+    """Que la ciudad del juego se haya generado con lo que hay en herramientas/ciudad."""
+    ciudad = datos("ciudad")
+    if (RAIZ / "herramientas/ciudad/fiesta.py").exists() and "fiesta" not in ciudad:
+        aviso("Archivos", "ciudad.json no lleva la Sala de Fiestas nueva: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
+    en_bedrock = datos("bedrock")["obras"]
+    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
+    if faltan:
+        fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
+
+
 def restos():
     """Marcas de una unión a medias y archivos JSON que no se pueden leer."""
     for r in subprocess.run(["git", "-C", str(RAIZ), "grep", "-lE", "^(<<<<<<<|>>>>>>>) "], capture_output=True, text=True).stdout.split():
@@ -610,7 +625,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, menus, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()
