@@ -38,7 +38,8 @@
     "ChatScreenMixin",
     "FontAccessor",
     "SugerenciasMixin",
-    "ErroresDelChatMixin"
+    "ErroresDelChatMixin",
+    "ToastManagerAccessor"
   ],
   "server": [
     "DedicatedServerMixin",
