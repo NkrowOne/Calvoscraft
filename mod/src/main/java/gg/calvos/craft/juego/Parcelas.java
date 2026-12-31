@@ -45,6 +45,8 @@ public final class Parcelas {
 		int venta;
 		/** Recién comprada a otro jugador: hasta que termina de vaciarse, nadie construye en ella. */
 		boolean porVaciar;
+		/** A quién le gusta y si tiene algo construido (ver Paseo). */
+		Paseo.Ficha ficha = new Paseo.Ficha();
 	}
 
 	/** Un punto de la ciudad. */
@@ -238,6 +240,12 @@ public final class Parcelas {
 		boolean premioDiscord;
 		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
 		Set<UUID> amigos = new HashSet<>();
+		/** El último día que cobró por construir, y lo que lleva para la próxima vez: milisegundos y bloques (ver Jornal). */
+		long jornal;
+		int jornalTiempo;
+		int jornalBloques;
+		/** Las visitas a sus parcelas que aún no sabe, o null (ver Paseo). */
+		Paseo.Visitas visitas;
 	}
 
 	private static final class Datos {
@@ -612,6 +620,11 @@ public final class Parcelas {
 	public static void cambiar(UUID id, Consumer<Cuenta> cambio) {
 		cambio.accept(datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
 		guardar();
+	}
+
+	/** Para apuntar lo que no merece escribir el archivo cada vez: se guarda con el siguiente cambio, o al salir. */
+	static Cuenta paraApuntar(UUID id) {
+		return datos.cuentas.computeIfAbsent(id, k -> new Cuenta());
 	}
 
 	/** Se guarda con el siguiente cambio, o al salir: no merece escribir el archivo cada minuto. */

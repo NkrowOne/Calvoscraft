@@ -58,6 +58,9 @@ final class MenuConcurso {
 		List<Plano.Parcela> mias = Parcelas.de(yo);
 		cuerpo.add(texto(mia != null ? "&aYa participas.&f Sigue construyendo hasta la votación."
 			: mias.isEmpty() ? "&fConsigue una parcela para participar." : "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."));
+		if (mia == null) {
+			cuerpo.add(texto("&fTambién puedes ayudar en la obra de un amigo y ganar &e¤" + Concurso.AYUDAR + "&f."));
+		}
 		cuerpo.add(Ventanas.cifras(
 			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Votación", Concurso.cuando()), new Ventanas.Cifra("Tu obra", mia == null ? "Sin presentar" : "Parcela " + mia.id()).con("concurso")
 		));
@@ -94,7 +97,7 @@ final class MenuConcurso {
 	/** El botón para votar esa parcela, o null si no se puede. También sale al hacer clic en la placa de su entrada. */
 	static ActionButton voto(ServerPlayer j, Plano.Parcela p, int ancho) {
 		UUID autor = p == null || Concurso.fase() != Concurso.Fase.VOTAR ? null : Concurso.autor(p);
-		if (autor == null || Parcelas.puede(p.id(), j.getUUID()) || autor.equals(Concurso.voto(j.getUUID()))) {
+		if (autor == null || Concurso.construye(p, j.getUUID()) || autor.equals(Concurso.voto(j.getUUID()))) {
 			return null;
 		}
 		return principal(boton("nether_star", "&a&lVotar esta obra", "&7La ha construido " + Parcelas.nombre(autor), ancho, orden("/concurso votar " + p.id())));

@@ -67,6 +67,11 @@ public final class Economia {
 		return activo(j) >= HORAS * 60;
 	}
 
+	/** Lo mismo, de alguien que quizá no esté conectado. */
+	static boolean veterano(UUID id) {
+		return Parcelas.cuenta(id).activo >= HORAS * 60;
+	}
+
 	/** Minutos de juego sin contar los que pasa ausente. Hasta que se empezaron a medir, valen todos. */
 	static int activo(ServerPlayer j) {
 		if (Parcelas.cuenta(j.getUUID()).activo < 0) {

@@ -432,6 +432,7 @@ public final class Ventanas {
 			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
 			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
 			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via("Construir", String.valueOf(Jornal.PAGA), "Al día, en tu parcela o en la de un amigo"),
 			via("Globo de carga", "100", "Vence a los guardias. Búscalo con /globo"),
 			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
@@ -699,6 +700,10 @@ public final class Ventanas {
 			if (voto != null) {
 				botones.add(voto);
 			}
+			ActionButton gusta = MenuPaseo.gusta(j, p, 220);
+			if (gusta != null) {
+				botones.add(gusta);
+			}
 			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
 			if (Parcelas.puede(p.id(), j.getUUID())) {
 				que += "\n&fPuedes construir aquí. Abre el &ebaúl morado&f.";
@@ -708,6 +713,9 @@ public final class Ventanas {
 				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
 				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
 			}
+		}
+		if (Paseo.aCuantos(p) != null) {
+			que += "\n&fGusta a &e" + Paseo.aCuantos(p) + "&f.";
 		}
 		if (Concurso.laureadas().contains(p.id())) {
 			que += "\n&6Obra de la semana&f. Tema: " + Concurso.temaUltimo() + ".";
