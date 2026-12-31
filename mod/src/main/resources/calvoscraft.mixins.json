@@ -9,6 +9,8 @@
     "AvatarRendererMixin",
     "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
+    "GuiGraphicsExtractorMixin",
+    "ScreenMixin",
     "MultiPlayerGameModeMixin",
     "EditBoxAccessor",
     "KeyMappingAccessor",

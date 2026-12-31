@@ -198,7 +198,7 @@ final class MenuVeintiuna extends MenuMesa {
 			t.append(pie("otro", 0, "Plantarse")).append(pie("oro", 1, "Pedir"));
 			t.append(this.partida.dobla(this.jugador) ? pie("otro", 2, "Doblar") : pie("gris", 2, "Doblar"));
 		} else {
-			t.append(pie("otro", 0, "Cerrar"));
+			t.append(Pie.cerrar(true));
 			t.append(this.admite() ? pie("oro", 3, this.mio() == null ? "Apostar ¤" + this.apuesta() : "Repetir ¤" + this.apuesta()) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
 		}
 		return t;

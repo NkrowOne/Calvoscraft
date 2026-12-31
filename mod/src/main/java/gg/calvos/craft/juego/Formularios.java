@@ -93,7 +93,7 @@ public final class Formularios {
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), CABECERA = Pattern.compile("tabla=([^;]*[^;, ])(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
-	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)");
+	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)(?:;dibujo=([^;]+))?");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -594,13 +594,21 @@ public final class Formularios {
 		return b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.OpenUrl u ? u.uri().toString() : "";
 	}
 
-	/** El dibujo propio, si esa orden lo tiene; si no, el mismo objeto que lleva el botón en Java, y si no, el que mejor le va a la orden. */
+	/**
+	 * El mismo que en Java (ver Dibujo): el del menú o el lugar al que lleva; si no, el que tenga esa orden, y si no, el objeto del botón.
+	 * La marca la pone Ventanas: «cc:icono=bell;dibujo=poste», «cc:cara=Nombre» o «cc:imagen=discord».
+	 */
 	private static String dibujo(ActionButton b) {
+		String marca = b.button().label().getStyle().getInsertion();
+		Matcher m = ICONO.matcher(marca != null ? marca : "");
+		boolean hay = m.find();
+		if (hay && m.group(3) != null) {
+			return "ui/calvos/boton/" + m.group(3);
+		}
 		String propio = porOrden(b);
 		if (propio != null && POR_ORDEN.get(orden(b)) == propio) {
 			return propio;
 		}
-		// La marca la pone Ventanas: «cc:icono=bell;…», «cc:cara=Nombre» o «cc:imagen=discord».
 		if (direccion(b).equals(CalvosEnlaces.DISCORD)) {
 			return "ui/calvos/icono_discord";
 		}
@@ -608,9 +616,7 @@ public final class Formularios {
 		if (figura != null) {
 			return "ui/calvos/figura-" + figura;
 		}
-		String marca = b.button().label().getStyle().getInsertion();
-		Matcher m = ICONO.matcher(marca != null ? marca : "");
-		String deJava = !m.find() ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
+		String deJava = !hay ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
 		return deJava != null ? deJava : propio;
 	}
 

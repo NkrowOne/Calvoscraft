@@ -97,6 +97,11 @@ final class MenuMisiones {
 		return ARGB.srgbLerp(.8F, ARGB.opaque(color), 0xFF0E1630) & 0xFFFFFF;
 	}
 
+	/** El del marco: claro, como el filo de una ventana. */
+	static int filo(int color) {
+		return ARGB.srgbLerp(.5F, ARGB.opaque(color), 0xFFFFFFFF) & 0xFFFFFF;
+	}
+
 	/** @param ancho lo que puede ocupar la frase */
 	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color) {
 		return cabecera(j, x, frase, ancho, color, true);
@@ -105,7 +110,7 @@ final class MenuMisiones {
 	/** @param saldo si enseña sus monedas: donde no se compra nada, el sitio es para el nombre */
 	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color, boolean saldo) {
 		MutableComponent t = Component.empty()
-			.append(LAMINA.pieza(arte("fondo"))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("cabecera"), color));
+			.append(LAMINA.pieza(arte("fondo"), filo(color))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("cabecera"), color));
 		int alto = ancho;
 		if (saldo) {
 			int monedas = Parcelas.cuenta(j.getUUID()).monedas;

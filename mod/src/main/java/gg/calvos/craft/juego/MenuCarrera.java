@@ -147,7 +147,7 @@ final class MenuCarrera extends MenuMesa {
 		for (int k = 0; k < ganadores.size(); k++) {
 			t.append(en("ganador", ganadores.get(k), 94 + 13 * k, 13));
 		}
-		t.append(pie("otro", 0, "Cerrar"));
+		t.append(Pie.cerrar(true));
 		return t.append(admite ? pie("oro", 3, "Apostar ¤" + this.apuesta()) : pie("gris", 3, corren() ? "En carrera" : "Apuesta hecha"));
 	}
 }

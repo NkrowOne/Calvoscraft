@@ -102,9 +102,9 @@ def iconos(suelto, jar):
         propia = "/titulo/" in cual
         salen[n] = suelto(cual, 15 if propia else 11, -4 if propia else -2)
     # Las figuras de los menús: grandes las de los juegos, y las demás, para los botones que las llevan.
-    for f in sorted((RES / "textures/gui/titulo").glob("*.png")):
+    for f in sorted((RES / "textures/gui/boton").glob("*.png")):
         juego = f.stem.startswith("juego_")
-        salen[f.stem] = suelto(f"calvoscraft:gui/titulo/{f.stem}", 19 if juego else 16, -6 if juego else -5)
+        salen[f.stem] = suelto(f"calvoscraft:gui/boton/{f.stem}", 19 if juego else 16, -6 if juego else -5)
     salen |= {n: suelto(f"calvoscraft:gui/lista/{n}", alto, arriba) for n, alto, arriba in (("corona", 11, -2), ("discord", 9, -1))}
     return salen
 

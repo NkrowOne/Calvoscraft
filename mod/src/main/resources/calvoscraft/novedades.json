@@ -35,6 +35,7 @@
    "apartados": [
     {
      "icono": "calvoscraft:premio_tragaperras",
+     "dibujo": "ruleta",
      "titulo": "Casino",
      "cambios": [
       "La Sala de la Suerte es ahora el Casino, en el Barrio de las Artes. Escribe &e/casino&f y sigue la flecha.",
@@ -52,6 +53,7 @@
     },
     {
      "icono": "calvoscraft:fiesta/bola",
+     "dibujo": "fiesta",
      "titulo": "Sala de Fiestas",
      "cambios": [
       "La Sala de Fiestas está renovada por dentro, con música distinta en cada planta. Escribe &e/fiesta&f y sigue la flecha.",
@@ -63,6 +65,7 @@
     },
     {
      "icono": "calvoscraft:arma/medianoche",
+     "dibujo": "arsenal",
      "titulo": "Armas especiales",
      "cambios": [
       "Fausto Petardo vende las armas especiales y los aspectos en la Armería. Escribe &e/arsenal&f y sigue la flecha.",
@@ -84,6 +87,7 @@
     },
     {
      "icono": "anvil",
+     "dibujo": "taller",
      "titulo": "El taller de Roque",
      "cambios": [
       "El antiguo mercado del centro es ahora un taller con forja, atendido por Roque Yunque. Escribe &e/taller&f y sigue la flecha.",
@@ -94,6 +98,7 @@
     },
     {
      "icono": "spyglass",
+     "dibujo": "monedas",
      "titulo": "Monedas en el mundo salvaje",
      "cambios": [
       "Visita aldeas, templos, minas y otras construcciones: hay treinta tipos. La primera de cada uno da de &e¤40&f a &e¤200&f, y las siguientes, &e¤25&f. Consulta la lista con &e/descubrir mundo&f.",
@@ -103,6 +108,7 @@
     },
     {
      "icono": "calvoscraft:arma/lampara",
+     "dibujo": "bazar",
      "titulo": "Bazar",
      "cambios": [
       "Gus vende doce juguetes nuevos que salen a la calle. Los más baratos son el avión de papel, a &e¤100&f; el cojín pedorro, a &e¤200&f, y el balón de playa, a &e¤300&f.",
@@ -114,6 +120,7 @@
     },
     {
      "icono": "calvoscraft:arma/electrica",
+     "dibujo": "instrumentos",
      "titulo": "Instrumentos en Musicalvos",
      "cambios": [
       "Radio Calvos es ahora Musicalvos, la tienda de instrumentos del centro. Escribe &e/instrumentos&f y sigue la flecha hasta Lola Corchea.",
@@ -125,6 +132,7 @@
     },
     {
      "icono": "calvoscraft:premio_monedas",
+     "dibujo": "discord",
      "titulo": "Discord",
      "cambios": [
       "Escribe &e/discord &fpara vincular tu cuenta. Recibirás el rol Minecrafter y, la primera vez, &e¤600&f.",
@@ -134,6 +142,7 @@
     },
     {
      "icono": "bell",
+     "dibujo": "descubre",
      "titulo": "La ciudad crece",
      "cambios": [
       "Detrás del rótulo de Calvos.gg hay un pueblo blanco: tres calles de casas en la ladera, con una iglesia y un campanario.",
@@ -144,6 +153,7 @@
     },
     {
      "icono": "compass",
+     "dibujo": "brujula",
      "titulo": "Caminos y avisos",
      "cambios": [
       "Escribe &e/noria &fy sigue la flecha hasta la noria. Junto a ella, el mismo comando te sube a una cabina.",
@@ -157,6 +167,7 @@
     },
     {
      "icono": "clock",
+     "dibujo": "campana",
      "titulo": "Notificaciones",
      "cambios": [
       "Elige qué avisos aparecen en tu pantalla: escribe &e/perfil&f, abre «Ajustes» y entra en «Notificaciones».",
@@ -167,6 +178,7 @@
     },
     {
      "icono": "shield",
+     "dibujo": "base",
      "titulo": "Tu base",
      "cambios": [
       {"texto": "Si un jugador ataca o piratea tu base, con el modpack verás un aviso junto al minimapa: quién es, hacia dónde está la base, a qué distancia y cuánto tiempo queda. El minimapa también la señala.", "solo": "java"},
@@ -177,6 +189,7 @@
     },
     {
      "icono": "filled_map",
+     "dibujo": "poste",
      "titulo": "Mapa",
      "solo": "java",
      "cambios": [
@@ -190,6 +203,7 @@
     },
     {
      "icono": "tnt",
+     "dibujo": "juegos",
      "titulo": "Juegos del Calvo",
      "cambios": [
       "El próximo juego se vota. El servidor propone tres y sortea uno entre todos los votos. Si votas, participas.",
@@ -200,6 +214,7 @@
     },
     {
      "icono": "firework_rocket",
+     "dibujo": "clasificacion",
      "titulo": "Premios de los eventos",
      "cambios": [
       "Participar en los eventos tiene premio, aunque no ganes: torneo, asalto del Rey Creeper, noche de caza, concurso de construcción y Juegos del Calvo.",
@@ -209,6 +224,7 @@
     },
     {
      "icono": "oak_sign",
+     "dibujo": "mercado",
      "titulo": "Comercios",
      "solo": "bedrock",
      "cambios": [
@@ -217,6 +233,7 @@
     },
     {
      "icono": "emerald",
+     "dibujo": "monedas",
      "titulo": "Monedas entre jugadores",
      "cambios": [
       "Para enviar o recibir monedas con &e/pagar&f, tanto tú como la otra persona debéis llevar 14 días en el servidor o 35 horas de juego. También para ofrecer y cobrar recompensas en &e/sebusca&f.",
@@ -225,6 +242,7 @@
     },
     {
      "icono": "firefly_bush",
+     "dibujo": "parcela",
      "titulo": "Ambientes de parcela",
      "cambios": [
       "Ahora cuestan menos: desde &e¤800&f. Elige el de tu parcela con &e/parcela ambiente&f."
@@ -232,6 +250,7 @@
     },
     {
      "icono": "clock",
+     "dibujo": "hora",
      "titulo": "Menos tirones",
      "cambios": [
       "Cuando alguien viaja lejos o vuela deprisa, los demás ya no notan un parón mientras se crea el terreno.",
@@ -240,6 +259,7 @@
     },
     {
      "icono": "name_tag",
+     "dibujo": "titulos",
      "titulo": "Nombres de los jugadores",
      "cambios": [
       "Para enviar monedas a una cuenta de Bedrock, escribe su nombre con el punto: &e.Ana&f. Sin él, es la cuenta de Java.",
@@ -248,6 +268,7 @@
     },
     {
      "icono": "gold_nugget",
+     "dibujo": "perfil",
      "titulo": "Menús más claros",
      "cambios": [
       "Los precios llevan el dibujo de la moneda y el número en amarillo.",
@@ -268,6 +289,7 @@
    "apartados": [
     {
      "icono": "oak_hanging_sign",
+     "dibujo": "mercado",
      "titulo": "Los comercios",
      "cambios": [
       "Los comercios de la ciudad estrenan rótulos, fachadas e interiores, cada uno con el estilo de su oficio.",
@@ -276,6 +298,7 @@
     },
     {
      "icono": "tnt",
+     "dibujo": "juegos",
      "titulo": "Juegos del Calvo",
      "cambios": [
       "Las cuentas atrás y los resultados aparecen en un rótulo en la parte inferior, sin tapar la partida.",
@@ -285,6 +308,7 @@
     },
     {
      "icono": "compass",
+     "dibujo": "campana",
      "titulo": "Avisos",
      "cambios": [
       "Al descubrir un lugar verás un aviso dorado en la esquina superior derecha, en lugar del título en mitad de la pantalla.",
@@ -294,6 +318,7 @@
     },
     {
      "icono": "gold_ingot",
+     "dibujo": "ruleta",
      "titulo": "Sala de la Suerte",
      "cambios": [
       "Las tragaperras muestran las monedas que entran y las que ganas, y cada premio con su dibujo.",
@@ -303,6 +328,7 @@
     },
     {
      "icono": "shield",
+     "dibujo": "base",
      "titulo": "Piratear una base",
      "cambios": [
       "El aparato pirata te pone a prueba con uno de tres juegos al azar: secuencia, pulso o reflejos.",
@@ -327,6 +353,7 @@
    "apartados": [
     {
      "icono": "player_head",
+     "dibujo": "perfil",
      "titulo": "Mi perfil",
      "cambios": [
       {
@@ -341,35 +368,35 @@
       "La campana muestra las novedades ocurridas en tu ausencia: ventas, monedas que te envían, amigos nuevos y el resultado del concurso."
      ]
     },
-    {"icono": "purple_shulker_box", "titulo": "Tu baúl", "cambios": [
+    {"icono": "purple_shulker_box", "dibujo": "baul", "titulo": "Tu baúl", "cambios": [
      "El baúl empieza con 9 huecos y se amplía por pasos: 18 por 200 monedas, 27 por 400, 54 por 1000 y 108 por 2500.",
      "Conservas todos tus objetos: los que superan tus huecos aparecen en filas apagadas, de las que solo puedes retirarlos.",
      "Si ya lo habías ampliado, mantienes tus 108 huecos."
     ]},
-    {"icono": "calvoscraft:arma/guitarra", "titulo": "Tiendas nuevas en el centro", "cambios": [
+    {"icono": "calvoscraft:arma/guitarra", "dibujo": "mercado", "titulo": "Tiendas nuevas en el centro", "cambios": [
      "Gus Bemol abre su Bazar en el centro: armas especiales, instrumentos y objetos raros. Escribe &e/bazar&f.",
      "La abuela Pura vende mochilas, alas y otros complementos para la espalda. Escribe &e/sastreria&f.",
      "Vito abre Pizza Calva: pizzas, carne a la brasa, pan y dulces. Escribe &e/comida&f.",
      "La Armería deja la plaza y estrena local en el centro. Casilda tiene más pociones, también para lanzar."
     ]},
-    {"icono": "calvoscraft:arma/medianoche", "titulo": "Armas especiales", "cambios": [
+    {"icono": "calvoscraft:arma/medianoche", "dibujo": "arsenal", "titulo": "Armas especiales", "cambios": [
      "Doce aspectos con habilidad propia: una espada que lanza medias lunas de noche, una maza que suena como una campana y muchos más.",
      "El aspecto se pone en un arma tuya, que conserva su daño y sus encantamientos. La habilidad solo afecta a las criaturas.",
      "Mecha Corta y el Colmillo de la Tejedora solo se ganan venciendo al Rey Creeper y en la noche de caza."
     ]},
-    {"icono": "calvoscraft:arma/trompeta", "titulo": "Instrumentos y objetos de feria", "cambios": [
+    {"icono": "calvoscraft:arma/trompeta", "dibujo": "instrumentos", "titulo": "Instrumentos y objetos de feria", "cambios": [
      {"texto": "Toca la trompeta, la guitarra, la gaita o el tambor con clic derecho: mira hacia arriba para tocar notas agudas y agáchate para que suene una melodía.", "solo": "java"},
      {"texto": "Toca la trompeta, la guitarra, la gaita o el tambor: úsalos con ellos en la mano, mira hacia arriba para tocar notas agudas y agáchate para que suene una melodía.", "solo": "bedrock"},
      "El cencerro atrae a los animales, el silbato llama a tus mascotas y el cañón lanza confeti.",
      "La Calvomática tiene dos cápsulas nuevas: de feria, por 150 monedas, y de armas, por 250."
     ]},
-    {"icono": "anvil", "titulo": "Taller y encargos", "cambios": [
+    {"icono": "anvil", "dibujo": "taller", "titulo": "Taller y encargos", "cambios": [
      "Escribe &e/taller&f en la ciudad para reparar tu equipo por monedas y ver las tres piezas encantadas de cada día.",
      "Pide materiales a otros jugadores y paga por ellos en &e/mercado encargos&f.",
      "Los vecinos cuya historia has completado te piden recados: hay dos al día, a 40 monedas cada uno. Escribe &e/misiones recados&f.",
      "Elige el ambiente de tus parcelas, como atardecer o noche de luciérnagas, con &e/parcela ambiente&f."
     ]},
-    {"icono": "brown_bundle", "titulo": "Mochilas", "cambios": [
+    {"icono": "brown_bundle", "dibujo": "mochila", "titulo": "Mochilas", "cambios": [
      "Lleva más objetos contigo: la abuela Pura vende mochilas de 9, 18 y 27 huecos en su sastrería, en el centro. Escribe &e/sastreria&f y sigue la flecha.",
      "Elige entre tres estilos, Explorador, Montaña y Mercader, y doce colores. Todos cuestan lo mismo.",
      {"texto": "Llévala puesta en la espalda, sin que ocupe un hueco. Con CalvosCraft Launcher ves lo que guarda junto a tu inventario y la abres con la tecla &eI&f.", "solo": "java"},
@@ -380,7 +407,7 @@
      "Los demás jugadores la ven en tu espalda.",
      "Puedes ampliar la que ya llevas. Conserva su estilo, su color y lo que guardas en ella."
     ]},
-    {"icono": "gold_ingot", "titulo": "Sala de la Suerte", "cambios": [
+    {"icono": "gold_ingot", "dibujo": "ruleta", "titulo": "Sala de la Suerte", "cambios": [
      "El Palacio de las Artes, al sur de la ciudad, estrena una rueda gigante y doce tragaperras. Se juega solo con monedas del juego.",
      "La primera tirada del día en la rueda es gratis. Puedes ganar hasta 250 monedas o una tirada de la Calvomática.",
      "Hay siete estilos de tragaperras: clásica, animales, materiales, objetos, creeper, océano y Nether.",
@@ -388,13 +415,13 @@
      "El bote de las tragaperras sube con cada jugada hasta que alguien saca tres coronas.",
      "Escribe &e/suerte&f y sigue la flecha para llegar."
     ]},
-    {"icono": "chest", "titulo": "Paquetería", "cambios": [
+    {"icono": "chest", "dibujo": "paquetes", "titulo": "Paquetería", "cambios": [
      "Deja objetos a otro jugador, aunque no esté en línea: escribe &e/paquetes&f en la ciudad, elige para quién son y pulsa «Enviar paquete».",
      "Puedes tener hasta 6 objetos en el buzón de cada jugador. En «Mis envíos» ves qué has enviado y si ya lo ha recogido.",
      "Tu buzón tiene 24 huecos. Cuando te llega un paquete, el chat te avisa y te da un botón para recogerlo.",
      "Si te equivocas, puedes recuperar un paquete mientras no lo hayan recogido."
     ]},
-    {"icono": "grass_block", "titulo": "Parcelas", "cambios": [
+    {"icono": "grass_block", "dibujo": "parcela", "titulo": "Parcelas", "cambios": [
      "Al hacer clic en la placa de una parcela verás su barrio, si la zona es transitada, cuántos vecinos tiene y a qué distancia está la plaza.",
      {"texto": "Haz clic derecho en la placa de tu parcela para ver quién puede construir contigo y añadir o quitar a alguien.", "solo": "java"},
      {"texto": "Toca la placa de tu parcela para ver quién puede construir contigo y añadir o quitar a alguien.", "solo": "bedrock"},
@@ -402,11 +429,11 @@
      "Si estás junto al puesto, &e/inmobiliaria&f, &e/mercado &fy &e/armeria &fabren la tienda en vez de señalarte el camino.",
      "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se elimina todo su contenido y conservas la propiedad."
     ]},
-    {"icono": "shield", "titulo": "Tu base", "cambios": [
+    {"icono": "shield", "dibujo": "base", "titulo": "Tu base", "cambios": [
      "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
      "Los conservas aunque mueras."
     ]},
-    {"icono": "filled_map", "titulo": "Mapa", "cambios": [
+    {"icono": "filled_map", "dibujo": "poste", "titulo": "Mapa", "cambios": [
      {"texto": "El mapa de la tecla &eM &fes más sencillo: a la izquierda tienes tus viajes, tus amigos y tus sitios guardados.", "solo": "java"},
      {"texto": "Pulsa «Viajar» para ir a la ciudad, a tu parcela o a tus casas. Tu tumba también aparece en la lista.", "solo": "java"},
      {"texto": "Escribe unas coordenadas en el buscador del mapa y pulsa «Guíame»: el minimapa te indica hacia dónde ir y cuánto falta.", "solo": "java"},
@@ -417,19 +444,19 @@
      {"texto": "En el mapa grande, haz clic en un amigo para ir con él.", "solo": "java"},
      "Si prefieres que tus amigos no vean dónde estás, escribe &e/amigos mapa&f."
     ]},
-    {"icono": "emerald", "titulo": "Tiendas y Calvomática", "cambios": [
+    {"icono": "emerald", "dibujo": "calvomatica", "titulo": "Tiendas y Calvomática", "cambios": [
      "Candela paga más por lo que cuesta conseguir: estrella del Nether, cráneo de Wither, lágrimas de ghast, llaves ominosas y otros hallazgos.",
      "En la Calvomática puedes hacer cinco tiradas seguidas con &eTirar 5&f.",
      "Si te toca un premio que ya tienes, recibes vales. Canjéalos en &eMi colección&f, en el Bazar o en la Sastrería por el que te falte."
     ]},
-    {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
+    {"icono": "nether_star", "dibujo": "concurso", "titulo": "Concurso de construcción", "cambios": [
      "El menú de &e/concurso &fes más claro e indica el siguiente paso en cada momento."
     ]},
-    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+    {"icono": "tnt", "dibujo": "juegos", "titulo": "Juegos del Calvo", "cambios": [
      {"texto": "Cuando te apuntas a un juego, el aviso permanece en la parte superior y muestra quién se apunta.", "solo": "java"},
      "Si te eliminan o miras una partida, vuelas sobre el escenario y sigues la acción."
     ]},
-    {"icono": "iron_axe", "titulo": "Los esbirros", "cambios": [
+    {"icono": "iron_axe", "dibujo": "juego_esbirros", "titulo": "Los esbirros", "cambios": [
      "Enfréntate a los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo.",
      "Convoca la pelea cualquier día desde &e/juegos&f. Hacen falta tres jugadores.",
      "El Rey Creeper aparece ahora solo en el asalto, los sábados a las 22:00, hora peninsular."
@@ -438,7 +465,7 @@
      "Los administradores llevan un escudo rojo delante de su nombre, en el chat y en la lista de jugadores.",
      "Al escribir, tu cara aparece junto al texto."
     ]},
-    {"icono": "painting", "titulo": "Menús", "solo": "java", "cambios": [
+    {"icono": "painting", "dibujo": "perfil", "titulo": "Menús", "solo": "java", "cambios": [
      "La ayuda, los gestos y otros menús con muchas opciones están ordenados por temas.",
      "Los juegos salen con su dibujo, y la clasificación, con un podio.",
      "Cada menú tiene ahora su color y su paisaje: verde en tu casa, dorado en las monedas, granate en la Armería, morado en el baúl.",
@@ -452,12 +479,12 @@
      "Los gorros, las esculturas y los escenarios de los juegos van más fluidos con sombreadores.",
      "Los cristales de la plaza se ven limpios, sin rayas."
     ]},
-    {"icono": "recovery_compass", "titulo": "Tumbas", "cambios": [
+    {"icono": "recovery_compass", "dibujo": "tumba", "titulo": "Tumbas", "cambios": [
      "Viaja hasta tu tumba por 100 monedas: escribe &e/tumba &fy elige &eViajar&f.",
      {"texto": "Con CalvosCraft Launcher, verás tus tumbas de las últimas 24 horas si están a menos de un kilómetro.", "solo": "java"},
      {"texto": "Tienen color mientras están protegidas, y son negras cuando cualquiera puede abrirlas.", "solo": "java"}
     ]},
-    {"icono": "ender_pearl", "titulo": "Minecraft Bedrock", "solo": "bedrock", "cambios": [
+    {"icono": "ender_pearl", "dibujo": "cuentas", "titulo": "Minecraft Bedrock", "solo": "bedrock", "cambios": [
      "Las esculturas grandes, como la glorieta de Ivy, ya no desaparecen al mirar hacia abajo.",
      "En el móvil, el mapa pequeño ya no tapa la barra de vida.",
      "La descarga al entrar ocupa menos, y también la memoria que usan las esculturas y los carteles.",
@@ -472,41 +499,41 @@
    "id": "barrio-de-las-artes",
    "resumen": "Barrio de las Artes, postes de viaje y protección para tu base",
    "apartados": [
-    {"icono": "brush", "titulo": "Barrio de las Artes", "cambios": [
+    {"icono": "brush", "dibujo": "artes", "titulo": "Barrio de las Artes", "cambios": [
      "La ciudad crece por el sur, con un barrio nuevo de 78 parcelas: 56 pequeñas, 16 medianas y 6 grandes.",
      "Tiene un lago, un palacio, jardines, una pista de baloncesto y un parque infantil."
     ]},
-    {"icono": "end_portal_frame", "titulo": "Postes de viaje", "cambios": [
+    {"icono": "end_portal_frame", "dibujo": "poste", "titulo": "Postes de viaje", "cambios": [
      "Hay nueve postes con un bloque de cielo repartidos por la ciudad. Tócalos y elige a dónde quieres ir."
     ]},
-    {"icono": "shield", "titulo": "Protege tu base", "cambios": [
+    {"icono": "shield", "dibujo": "base", "titulo": "Protege tu base", "cambios": [
      "Pide gratis en la Armería tu primer Centinela, el escudo que protege tu base, y colócalo con &e/base &ffuera de la ciudad. Solo tú y tus amigos podréis construir y abrir cofres alrededor.",
      "Añade torretas por 400 monedas y cárgalas con flechas. Haz clic derecho en una para elegir a quién dispara.",
      "Con un aparato pirata, de 300 monedas, puedes asaltar la base de otro jugador: supera la prueba de colores y tendrás 3 minutos para conseguir hasta 5 pilas de sus cofres."
     ]},
-    {"icono": "compass", "titulo": "Descubre la ciudad", "cambios": [
+    {"icono": "compass", "dibujo": "descubre", "titulo": "Descubre la ciudad", "cambios": [
      "Escribe &e/descubrir &fy sigue la flecha hasta las tiendas, la noria, las estatuas y los demás lugares de la ciudad.",
      "Cada lugar que encuentres te da 25 monedas. Al completarlos, recibes una tirada gratis.",
      "Cuando haya un lugar nuevo, el chat te avisará al entrar y te llevará hasta él."
     ]},
-    {"icono": "emerald", "titulo": "Monedas y misiones", "cambios": [
+    {"icono": "emerald", "dibujo": "monedas", "titulo": "Monedas y misiones", "cambios": [
      "Candela compra más objetos cada día y los paga mejor. Algunos días también pide objetos sencillos, como balas de heno.",
      "Puedes completar cuatro capítulos de los vecinos al día."
     ]},
-    {"icono": "oak_door", "titulo": "Salidas y alrededores", "cambios": [
+    {"icono": "oak_door", "dibujo": "bienvenida", "titulo": "Salidas y alrededores", "cambios": [
      "La muralla tiene ahora 20 puertas, en lugar de 4, y los carteles indican la más cercana.",
      "Fuera hay un camino que rodea la ciudad, con arboledas, lagunas y praderas."
     ]},
-    {"icono": "lantern", "titulo": "Calles, puentes y plaza", "cambios": [
+    {"icono": "lantern", "dibujo": "ayuda", "titulo": "Calles, puentes y plaza", "cambios": [
      "Las calles y los puentes son más cómodos, sin escalones sueltos ni obstáculos.",
      "Los carteles de cada cruce indican todas las parcelas cercanas.",
      "Ivy te espera en una glorieta nueva y la Calvomática tiene otro aspecto."
     ]},
-    {"icono": "tnt", "titulo": "Juegos y globos de carga", "cambios": [
+    {"icono": "tnt", "dibujo": "juegos", "titulo": "Juegos y globos de carga", "cambios": [
      {"texto": "El aviso de una partida es ahora más pequeño. Pulsa &eF6 &fpara ampliarlo y otra vez &eF6 &fpara participar.", "solo": "java"},
      "Los globos de carga llegan con más calma y no coinciden con los juegos."
     ]},
-    {"icono": "zombie_head", "titulo": "Mundo exterior", "cambios": [
+    {"icono": "zombie_head", "dibujo": "salvaje", "titulo": "Mundo exterior", "cambios": [
      "Aparecen algo menos de enemigos."
     ]},
     {"icono": "grass_block", "titulo": "Modo creativo", "cambios": [
@@ -518,26 +545,26 @@
    "id": "noche-de-caza",
    "resumen": "noche de caza, escenarios nuevos en los juegos y luz en la mano",
    "apartados": [
-    {"icono": "iron_sword", "titulo": "Noche de caza", "cambios": [
+    {"icono": "iron_sword", "dibujo": "arsenal", "titulo": "Noche de caza", "cambios": [
      "Cada miércoles a las 21:00, hora peninsular, tres criaturas gigantes aparecen fuera de la ciudad durante 45 minutos.",
      "Escribe &e/caza &fy sigue la flecha hasta la más cercana.",
      "Ayuda a vencer a una y recibirás 100 monedas. La primera vez, también su trofeo para tu parcela."
     ]},
-    {"icono": "filled_map", "titulo": "Misiones de los vecinos", "cambios": [
+    {"icono": "filled_map", "dibujo": "vecinos", "titulo": "Misiones de los vecinos", "cambios": [
      "Puedes completar tres capítulos al día, en lugar de dos.",
      "Si un vecino no puede ofrecerte su misión, haz clic en él para saber el motivo."
     ]},
-    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+    {"icono": "tnt", "dibujo": "juegos", "titulo": "Juegos del Calvo", "cambios": [
      "Escenarios nuevos en «La calva resbaladiza», «La patata caliente», «Simón dice», «Brocha gorda» y «El menú del día».",
      "«La patata caliente» tiene ahora charcos de aceite que resbalan y llamaradas: si ves humo a tus pies, apártate."
     ]},
-    {"icono": "gold_ingot", "titulo": "Premios", "cambios": [
+    {"icono": "gold_ingot", "dibujo": "regalo", "titulo": "Premios", "cambios": [
      "Cada misión de la semana da 150 monedas, en lugar de 100.",
      "El regalo diario de Ivy es ahora de 50 a 110 monedas, y algunos días incluye una tirada gratis por sorpresa.",
      "En la Calvomática también puedes ganar tiradas gratis.",
      "Cuando alguien abre el cofre del globo de carga, el chat muestra quién ha conseguido el premio."
     ]},
-    {"icono": "recovery_compass", "titulo": "Tumba", "cambios": [
+    {"icono": "recovery_compass", "dibujo": "tumba", "titulo": "Tumba", "cambios": [
      "Si mueres otra vez mientras tu tumba sigue protegida, tus objetos se reúnen en ella. Si te derrota otro jugador, aparece una tumba aparte.",
      "Ya no hay viaje hasta la tumba: sigue la brújula para llegar.",
      {"texto": "Las marcas de muertes anteriores se han borrado del mapa.", "solo": "java"}
@@ -546,11 +573,11 @@
      "Lleva una antorcha o un farol en cualquiera de las dos manos y te iluminará al caminar.",
      {"texto": "Escribe &e/mano &fpara cambiar de mano el objeto que sujetas.", "solo": "bedrock"}
     ]},
-    {"icono": "red_bed", "titulo": "Dormir y tiempo", "cambios": [
+    {"icono": "red_bed", "dibujo": "cama", "titulo": "Dormir y tiempo", "cambios": [
      "Amanece en cuanto duerme la mitad de los jugadores.",
      "Llueve con menos frecuencia."
     ]},
-    {"icono": "goat_horn", "titulo": "Menús y avisos", "solo": "java", "cambios": [
+    {"icono": "goat_horn", "dibujo": "campana", "titulo": "Menús y avisos", "solo": "java", "cambios": [
      "Escribe &e/novedades &fpara consultar los cambios de cada actualización.",
      "Con CalvosCraft Launcher, la tecla &eF1 &fabre esta ventana y la &eF7 &foculta la interfaz.",
      "Si estás fuera de la ciudad y aceptas una invitación a un juego, la tarjeta te ofrece viajar hasta allí.",
@@ -558,7 +585,7 @@
      "En la lista de jugadores, un icono distingue a quien entra con CalvosCraft Launcher.",
      "Si juegas sin CalvosCraft Launcher, el menú principal te avisa cuando hay una versión nueva del modpack."
     ]},
-    {"icono": "filled_map", "titulo": "Mejoras en Bedrock", "solo": "bedrock", "cambios": [
+    {"icono": "filled_map", "dibujo": "cuentas", "titulo": "Mejoras en Bedrock", "solo": "bedrock", "cambios": [
      "Dentro de la ciudad, un mapa pequeño muestra dónde estás.",
      "Los carteles se leen mejor y ya no parpadean.",
      "Las auras ya no te tapan la vista.",
@@ -570,32 +597,32 @@
    "id": "2026-12-30",
    "fecha": "2026-12-30",
    "apartados": [
-    {"icono": "tnt", "titulo": "Juegos del Calvo", "cambios": [
+    {"icono": "tnt", "dibujo": "juegos", "titulo": "Juegos del Calvo", "cambios": [
      "Partidas cortas en grupo con &e/juegos&f. Tu inventario se guarda al entrar y lo recuperas al salir.",
      "Torneo los viernes a las 21:00, con la figura de quien gana en la plaza.",
      "Asalto del Rey Creeper los sábados y los domingos a las 12:00, las 18:00 y las 22:00."
     ]},
-    {"icono": "painting", "titulo": "Concurso de construcción", "cambios": [
+    {"icono": "painting", "dibujo": "concurso", "titulo": "Concurso de construcción", "cambios": [
      "Cada lunes sale un tema. Construye en tu parcela y preséntala con &e/concurso&f.",
      "La votación es el domingo, de 20:00 a 21:30, y la parcela ganadora luce el cartel «Obra de la semana»."
     ]},
-    {"icono": "writable_book", "titulo": "Misiones semanales", "cambios": [
+    {"icono": "writable_book", "dibujo": "registro", "titulo": "Misiones semanales", "cambios": [
      "Cinco misiones nuevas cada lunes, una de ellas entre todo el servidor. Consúltalas con &e/perfil semana&f."
     ]},
-    {"icono": "emerald", "titulo": "Tiendas de la plaza", "cambios": [
+    {"icono": "emerald", "dibujo": "mercado", "titulo": "Tiendas de la plaza", "cambios": [
      "Armería, con armas, armaduras, kits y comida.",
      "Inmobiliaria, para comprar y vender parcelas entre jugadores.",
      "Muebles de salón, cocina, baño y jardín en el Mercado, y siete pedidos distintos cada día.",
      "Escribe &e/mercado&f, &e/armeria &fo &e/inmobiliaria &fy una flecha te guía hasta el puesto."
     ]},
-    {"icono": "spyglass", "titulo": "Mundo salvaje", "cambios": [
+    {"icono": "spyglass", "dibujo": "salvaje", "titulo": "Mundo salvaje", "cambios": [
      "De vez en cuando aterriza un globo de carga. Escribe &e/globo&f, vence a sus guardias y abre el cofre.",
      "Con &e/sebusca &fpuedes ofrecer monedas a quien derrote a otro jugador."
     ]},
-    {"icono": "music_disc_cat", "titulo": "Gestos y música", "cambios": [
+    {"icono": "music_disc_cat", "dibujo": "gestos", "titulo": "Gestos y música", "cambios": [
      "Saluda o baila con &e/gestos&f, y graba canciones en discos con &e/musica&f."
     ]},
-    {"icono": "name_tag", "titulo": "Menús", "cambios": [
+    {"icono": "name_tag", "dibujo": "perfil", "titulo": "Menús", "cambios": [
      "Todos los menús comparten un diseño nuevo.",
      {"texto": "Con CalvosCraft Launcher, acepta una petición con &eF6 &fo recházala con &eF8&f.", "solo": "java"},
      "Si escribes mal un comando, un botón te lleva al correcto."
