@@ -432,8 +432,18 @@ def modelos():
             q = ruta(m[1], "models", ".json")
             if not q.exists():
                 fallo("Archivos", f"items/{f.name}: falta el modelo {m[1]}.")
+    usadas = {}
     for f in (espacio / "models").rglob("*.json"):
         d = json.loads(lee(f))
+        for e in d.get("elements", []):
+            for cara in e.get("faces", {}).values():
+                t = cara["texture"]
+                while isinstance(t, str) and t.startswith("#"):
+                    t = d["textures"].get(t[1:], "")
+                t = t if isinstance(t, str) else t.get("sprite", "")
+                if t.startswith("calvoscraft:") and "uv" in cara:
+                    a, b, c, g = cara["uv"]
+                    usadas.setdefault(t, set()).add((min(a, c), min(b, g), max(a, c), max(b, g)))
         for t in d.get("textures", {}).values():
             t = t if isinstance(t, str) else t.get("sprite", "")
             q = ruta(t, "textures", ".png")
@@ -443,6 +453,15 @@ def modelos():
         nombre = str(f.relative_to(espacio / "models/item"))
         if caras > CARAS and nombre not in GRANDES:
             fallo("Límites", f"{nombre}: {caras} rectángulos; el máximo de una escultura es {CARAS}.")
+    puntos = 0
+    for t, trozos in usadas.items():
+        q = ruta(t, "textures", ".png")
+        if q.exists():
+            ancho, alto = mide(q)
+            puntos += min(ancho * alto, sum((c - a) * (g - b) for a, b, c, g in trozos) * ancho * alto / 256)
+    millones = round(puntos / 1e6, 1)
+    if millones > PUNTOS[0]:
+        (fallo if millones > PUNTOS[1] else aviso)("Límites", f"las esculturas suman {millones} millones de puntos de imagen y con unos {PUNTOS[1]} el juego pasaría de 256 a 512 MB en la gráfica. Mídelo con herramientas/pruebas/rendimiento/verifica.py.")
 
 
 def sonidos():
@@ -527,6 +546,9 @@ def bedrock():
 #: Rectángulos por escultura, y las que ya los pasaban.
 CARAS = 3500
 GRANDES = {"noria/rueda.json"}
+#: Millones de puntos que se ven en nuestras esculturas: cuándo avisar y cuándo parar. El juego tiene sitio para 67 en 256 MB y lo de Minecraft y los mods ocupa unos 13.
+#: Es un presupuesto común: lo gastan a la vez el casino, los juguetes, la sala de fiestas y los aspectos.
+PUNTOS = (50, 54)
 #: Una imagen de bloque que no sea múltiplo de 16 cambia cómo se ven de lejos todos los bloques. Esta se queda así por decisión del dueño.
 RARAS = {"casa/textures/block/tvstaticblue.png"}
 
