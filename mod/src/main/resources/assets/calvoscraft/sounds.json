@@ -366,5 +366,109 @@
 				"attenuation_distance": 10
 			}
 		]
+	},
+	"juguete.pedo_0": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pedo_0",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.pedo_1": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pedo_1",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.pedo_2": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pedo_2",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.cajita": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/cajita",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.guante": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/guante",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.tartazo": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/tartazo",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.balon": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/balon",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.platillo": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/platillo",
+				"attenuation_distance": 20
+			}
+		]
+	},
+	"juguete.hinchar": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/hinchar",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.rugido": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/rugido",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.palanca": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/palanca",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"juguete.tiovivo": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/tiovivo",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.disco": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/disco",
+				"attenuation_distance": 24
+			}
+		]
 	}
 }

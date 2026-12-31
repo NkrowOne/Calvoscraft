@@ -28,6 +28,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import esculpir_juegos
 import esculpir_salas
+import generar_juguetes
 import generar_mochilas
 import generar_postes
 import generar_tarjetas
@@ -185,7 +186,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -687,7 +688,7 @@ BASES_ARMA = {
 
 
 #: Dónde va cada complemento en la espalda: los mismos números que COLGADOS, en juego/Espalda.java.
-COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4)}
+COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
 
 
 def mochilas(iconos, dibujos):
@@ -745,6 +746,9 @@ def gorros():
     modelos += ["torneo/copa"]  # La que levanta quien ganó el torneo.
     # Las armas y los objetos de feria (generar_armas.py). Las posturas al tensar y la pompa suelta son solo de Java.
     modelos += [f"arma/{q.stem}" for q in sorted((RES / "models/item/arma").glob("*.json")) if not q.stem[-1].isdigit() and q.stem != "pompa"]
+    # Los juguetes que salen de la mano: mientras tanto se ve otra cosa, o nada, con el dibujo de siempre en el inventario.
+    fuera = {f"arma/{n}_1": f"arma_{n}" for n, (_, _, q) in generar_juguetes.EN_MANO.items() if q}
+    modelos += [q for q in fuera if q.split("/")[1] in generar_juguetes.EN_MANO]
     iconos, formas = {}, []
     for carpeta in ("attachables", "textures/items/calvoscraft", "textures/entity/gorro", "models/entity/gorro", "animations/gorro"):
         shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
@@ -798,6 +802,9 @@ def gorros():
             "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
             "render_controllers": ["controller.render.item_default"]}}})
+        if m in fuera:
+            definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{fuera[m]}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
+            continue
         guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
         if arma and m.split("/")[-1] in SOLO_DIBUJO:
             for f in (f"attachables/{n}.json", f"textures/entity/gorro/{n}.png", f"models/entity/gorro/{n}.geo.json", f"animations/gorro/{n}.animation.json"):
@@ -807,6 +814,14 @@ def gorros():
                              "components": {"minecraft:max_stack_size": 16 if "pizza" in m else 1, **({"minecraft:food": {"nutrition": 10, "saturation": 14, "can_always_eat": False}, "minecraft:consumable": {"consume_seconds": 1.6, "animation": "eat"}} if "pizza" in m else {} if arma else {"minecraft:equippable": {"slot": "head"}})}})
         for b in bases:
             herramientas.setdefault(f"minecraft:{b}", []).append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}_{b}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True, "display_handheld": True}})
+    guardar(BEDROCK / "textures/entity/gorro/nada.png", Image.new("RGBA", (16, 16)))
+    guardar(BEDROCK / "models/entity/gorro/nada.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [geometria("gorro.nada", 16, 16, [{"name": "gorro", "pivot": [0, 8, 0]}])]})
+    for m, dibujo in fuera.items():
+        n = m.replace("/", "_")
+        if m not in modelos:
+            guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest"},
+                "textures": {"default": "textures/entity/gorro/nada"}, "geometry": {"default": "geometry.calvoscraft.gorro.nada"}, "render_controllers": ["controller.render.item_default"]}}})
+            definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{dibujo}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
     iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
     dibujos = {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones if "/puesta/" not in d["model"]}
     definiciones += mochilas(iconos, dibujos)
@@ -1035,6 +1050,8 @@ def obras():
     ciudad = datos_ciudad()
     comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"]}
     modelos += list(comercios.items())
+    # Los juguetes de Gus que salen de la mano (ver Suelto.java).
+    modelos += list(generar_juguetes.EN_BEDROCK.items())
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
@@ -1048,7 +1065,7 @@ def obras():
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
             piezas = sum(cubos(m, atlas, escala).values(), [])
-            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/")) and m != "glorieta/suelo":
+            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/")) and m != "glorieta/suelo" or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
             if vivas.get(m):  # lo mueve una_talla() por ese hueso
@@ -1085,6 +1102,8 @@ def obras():
     for n in dibujos.values():
         if n.startswith(("suerte_", "rotulo_")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
+        elif n.startswith(("juguete_bola", "juguete_pista", "juguete_rayo", "juguete_charco", "juguete_focos")):
+            luce(BEDROCK / f"textures/entity/obra/{n}.png")
     cual, tallas = P("cual"), ["", *map(talla, (m for m, _ in modelos))]
     for t in sorted(set(tallas)):
         suyas = [q if a == t else lista[0] for q, a in zip(lista, tallas)]
@@ -1111,7 +1130,7 @@ def una_talla(nombre, lista, cual):
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
         materiales={"default": "entity_alphatest", "vidrio": "entity_alphablend"},
-        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}, **VIVAS}}},
+        animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [P("cabeceo") if nombre.endswith("_juguete") else 0, P("giro"), 0]}, "tapa": {"rotation": ["v.tapa", 0, 0]}, **VIVAS}}},
         scripts={"initialize": ["v.tapa = 0;"], "pre_animation": [f"v.tapa = math.lerp(v.tapa, {P('abierto')} ? -75 : 0, math.min(1, q.delta_time * 9));"], "animate": ["postura"]})
 
 

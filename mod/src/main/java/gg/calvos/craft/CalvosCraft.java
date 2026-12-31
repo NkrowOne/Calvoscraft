@@ -73,6 +73,7 @@ import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
 import gg.calvos.craft.juego.SeCompra;
 import gg.calvos.craft.juego.Taller;
+import gg.calvos.craft.juego.Suelto;
 import gg.calvos.craft.juego.Suerte;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
@@ -214,6 +215,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Prueba.terminarTodas(s);
 			Reinicio.recoger();
 			Noria.desmontarTodos(s.overworld());
+			Suelto.terminarTodos();
 			Calvomatica.cerrar(null);
 			Suerte.cerrar(null);
 			Bases.guardar();
