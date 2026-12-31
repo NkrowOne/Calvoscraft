@@ -8,10 +8,10 @@ import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.FigurasBedrock;
+import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +33,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.StringRepresentable;
@@ -64,7 +65,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final EnumProperty<Cual> CUAL = EnumProperty.create("pieza", Cual.class);
 	private static final EnumProperty<Direction> MIRA = BlockStateProperties.HORIZONTAL_FACING;
 	private static final BooleanProperty ARRIBA = BooleanProperty.create("arriba");
-	private static final int CADA = 2, RECORDAR = 30, PLAZO = 120 * 20, CONSULTA = 20 * 20, BORDE_CADA = 10, REPETIR = 6;
+	private static final int CADA = 2, RECORDAR = 30, CONSULTA = 20 * 20, BORDE_CADA = 10, REPETIR = 6;
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Dónde gira la ballesta, desde el suelo de la torreta. */
 	static final double EJE = 14 / 16.0;
@@ -95,15 +96,13 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 	}
 
-	/** Quien está eligiendo el sitio: ve la pieza donde está mirando. */
+	/** Quien tiene una en la mano fuera de la ciudad: la ve puesta donde está mirando. */
 	private static final class Eligiendo {
 		final Cual cual;
-		final int hasta;
 		final List<Entity> muestra = new ArrayList<>();
 
-		Eligiendo(Cual cual, int hasta) {
+		Eligiendo(Cual cual) {
 			this.cual = cual;
-			this.hasta = hasta;
 		}
 
 		void quitar() {
@@ -367,20 +366,20 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 	}
 
+	/** Desde los menús: se la pone en la mano, y con eso ya elige el sitio. */
 	static void elegir(ServerPlayer j, Cual cual) {
-		String pega = Bases.noAlcanza(j.getUUID(), cual);
-		if (pega == null && !Sesion.iniciada(j)) {
+		if (!Sesion.iniciada(j)) {
 			return;
 		}
-		if (pega == null) {
-			pega = cual == Cual.ATRIL ? Bases.pega(j, j.blockPosition()) : Bases.pegaTorreta(j, j.blockPosition());
-		}
-		if (pega != null && !pega.equals(Bases.COMPROBANDO)) {
+		String falta = Bases.noAlcanza(j.getUUID(), cual), pega = falta != null ? falta : cual == Cual.ATRIL ? Bases.pega(j, j.blockPosition()) : Bases.pegaTorreta(j, j.blockPosition());
+		if (falta != null) {
+			var aviso = Texto.aviso(falta);
+			j.sendSystemMessage(falta.contains("armería") ? aviso.append(" ").append(Texto.boton("&e[Ir a la armería]", "/armeria", "&7Está en la plaza de la ciudad")) : aviso);
+		} else if (pega != null && !pega.equals(Bases.COMPROBANDO)) {
 			j.sendSystemMessage(Texto.aviso(pega));
-			return;
+		} else if (!ObjetoBase.empunar(j, cual)) {
+			ObjetoBase.hayHueco(j, cual);
 		}
-		soltar(j.getUUID());
-		ELIGIENDO.put(j.getUUID(), new Eligiendo(cual, CalvosCraft.servidor().getTickCount() + PLAZO));
 	}
 
 	private static void soltar(UUID id) {
@@ -392,6 +391,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 
 	public static void salir(UUID id) {
 		soltar(id);
+		ObjetoBase.salir(id);
 		MIRANDO.remove(id);
 		ULTIMO.remove(id);
 	}
@@ -443,18 +443,20 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (t % CADA != 0) {
 			return;
 		}
-		for (Iterator<Map.Entry<UUID, Eligiendo>> it = ELIGIENDO.entrySet().iterator(); it.hasNext();) {
-			var e = it.next();
-			ServerPlayer j = s.getPlayerList().getPlayer(e.getKey());
-			if (j == null || !j.isAlive() || j.level() != nivel || t > e.getValue().hasta) {
-				e.getValue().quitar();
-				it.remove();
-				if (j != null) {
-					j.sendSystemMessage(Texto.de("&fNo has colocado " + e.getValue().cual.el()), true);
-				}
-				continue;
+		ELIGIENDO.keySet().stream().filter(id -> s.getPlayerList().getPlayer(id) == null).toList().forEach(PiezaBase::soltar);
+		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
+			Cual cual = j.level() == nivel && !Plano.enCiudad(j.getBlockX(), j.getBlockZ()) ? ObjetoBase.enMano(j) : null;
+			Eligiendo e = ELIGIENDO.get(j.getUUID());
+			if (e != null && e.cual != cual) {
+				soltar(j.getUUID());
+				e = null;
 			}
-			mostrar(j, e.getValue(), t);
+			if (cual != null) {
+				if (e == null) {
+					ELIGIENDO.put(j.getUUID(), e = new Eligiendo(cual));
+				}
+				mostrar(j, e, t);
+			}
 		}
 	}
 
@@ -494,8 +496,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			}
 		}
 		if (t % RECORDAR == 0) {
-			String cancelar = e.cual.lo() + " &7· ", poner = Bedrock.es(j) ? "&aToca el suelo &fpara colocar" : "&aClic derecho &fpara colocar";
-			j.sendSystemMessage(Texto.de(pega != null ? pega : poner + cancelar + (Bedrock.es(j) ? "&aAgáchate y toca &fpara cancelar" : "&aClic izquierdo &fpara cancelar")), true);
+			j.sendSystemMessage(Texto.de(pega != null ? pega : (Bedrock.es(j) ? "&aToca el suelo &fpara colocar" : "&aClic derecho &fpara colocar") + e.cual.lo()), true);
 		}
 	}
 
@@ -523,24 +524,32 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** @return si el clic era para una de estas piezas */
 	static boolean usar(ServerPlayer j, InteractionHand mano, BlockHitResult golpe) {
 		int ahora = CalvosCraft.servidor().getTickCount();
-		if (ELIGIENDO.containsKey(j.getUUID())) {
-			if (mano == InteractionHand.MAIN_HAND) {
-				colocar(j, sitio(j.level(), golpe));
+		BlockPos p = golpe.getBlockPos();
+		BlockState b = j.level().getBlockState(p);
+		if (!es(b)) {
+			if (!ObjetoBase.es(j.getItemInHand(mano)) || Proteccion.atiende(j, p) || !j.isSecondaryUseActive() && seAbre(j.level(), p, b)) {
+				return false;
+			}
+			Integer antes = ULTIMO.get(j.getUUID());
+			Cual cual = ObjetoBase.enMano(j);
+			if (mano == InteractionHand.MAIN_HAND && cual != null && (antes == null || ahora - antes >= REPETIR)) {
+				colocar(j, cual, sitio(j.level(), golpe));
 			}
 			return true;
-		}
-		BlockState b = j.level().getBlockState(golpe.getBlockPos());
-		if (!es(b)) {
-			return false;
 		}
 		if (mano == InteractionHand.MAIN_HAND) {
 			// Con el botón mantenido, el juego repite el clic cada cuatro tics: cuenta como uno solo.
 			Integer antes = ULTIMO.put(j.getUUID(), ahora);
 			if (antes == null || ahora - antes >= REPETIR) {
-				tocar(j, base(golpe.getBlockPos(), b));
+				tocar(j, base(p, b));
 			}
 		}
 		return true;
+	}
+
+	/** Con una pieza en la mano se siguen abriendo las puertas y los cofres. */
+	private static boolean seAbre(Level nivel, BlockPos p, BlockState b) {
+		return b.getMenuProvider(nivel, p) != null || b.is(BlockTags.DOORS) || b.is(BlockTags.TRAPDOORS) || b.is(BlockTags.FENCE_GATES) || b.is(BlockTags.BUTTONS) || b.is(BlockTags.BEDS) || b.is(Blocks.LEVER);
 	}
 
 	private static void tocar(ServerPlayer j, BlockPos p) {
@@ -559,7 +568,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 					Bases.cambiarModo(t);
 					boolean apagada = t.modo == Bases.Modo.NADIE;
 					j.level().playSound(null, p, apagada ? SoundEvents.CROSSBOW_LOADING_START.value() : SoundEvents.CROSSBOW_LOADING_END.value(), SoundSource.BLOCKS, 1, 1.2F);
-					j.sendSystemMessage(Texto.de("&fTorreta: " + t.modo.dice().replaceFirst("^Dispara", "dispara") + " &7· &fAgáchate y haz clic para moverla o guardarla"), true);
+					j.sendSystemMessage(Texto.de("&fTorreta: " + t.modo.dice().replaceFirst("^Dispara", "dispara") + " &7· &fAgáchate y haz clic para moverla o recogerla"), true);
 				}
 			} else {
 				MenuBase.base(j, b);
@@ -567,14 +576,13 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		} else if (Bases.permite(b, j)) {
 			j.sendSystemMessage(Texto.de("&fBase de &6" + Parcelas.nombre(b.dueno) + " &7· &fHaz clic con flechas en la mano para cargar sus torretas"), true);
 		} else if (Proteccion.libre(j)) {
-			j.sendSystemMessage(Texto.aviso("&fBase de &6" + Parcelas.nombre(b.dueno) + "&f. ").append(Texto.boton("&c[Retirar la protección]", "/base anular", "&7Elimina el Centinela y las torretas de esta base. Su dueño los conserva guardados")));
+			j.sendSystemMessage(Texto.aviso("&fBase de &6" + Parcelas.nombre(b.dueno) + "&f. ").append(Texto.boton("&c[Retirar la protección]", "/base anular", "&7Elimina el Centinela y las torretas de esta base. Su dueño los recupera en el inventario")));
 		} else {
 			Pirateo.menu(j, b);
 		}
 	}
 
-	private static void colocar(ServerPlayer j, BlockPos p) {
-		Cual cual = ELIGIENDO.get(j.getUUID()).cual;
+	private static void colocar(ServerPlayer j, Cual cual, BlockPos p) {
 		String pega = pega(j, cual, p);
 		if (pega == null) {
 			pega = Bases.noAlcanza(j.getUUID(), cual);
@@ -597,21 +605,5 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			boolean sinFlechas = Bases.de(j.getUUID()).flechas == 0;
 			j.sendSystemMessage(Texto.aviso("&aTorreta colocada. " + (sinFlechas ? "&fHaz clic en ella con flechas en la mano para cargarla" : "&fUsará tus flechas guardadas") + ". Haz clic para cambiar a quién dispara"));
 		}
-	}
-
-	/** Clic izquierdo mientras elige el sitio. @return si lo estaba eligiendo */
-	static boolean cancelar(ServerPlayer j) {
-		Eligiendo e = ELIGIENDO.get(j.getUUID());
-		if (e == null) {
-			return false;
-		}
-		soltar(j.getUUID());
-		ULTIMO.put(j.getUUID(), CalvosCraft.servidor().getTickCount());
-		j.sendSystemMessage(Texto.de("&fNo has colocado " + e.cual.el()), true);
-		return true;
-	}
-
-	static boolean eligiendo(ServerPlayer j) {
-		return ELIGIENDO.containsKey(j.getUUID());
 	}
 }

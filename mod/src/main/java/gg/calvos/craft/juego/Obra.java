@@ -106,6 +106,11 @@ public final class Obra {
 			MobEffectInstance.CODEC.listOf().fieldOf("efectos").forGetter(Estado::efectos), Baul.tolerante(ItemStackWithSlot.CODEC).optionalFieldOf("objetos", List.of()).forGetter(Estado::objetos)
 		).apply(i, Estado::new));
 
+		/** El Centinela y las torretas no cuentan: siempre se llevan encima. */
+		boolean vacio() {
+			return this.objetos.stream().allMatch(i -> ObjetoBase.es(i.stack()));
+		}
+
 		static Estado de(ServerPlayer j) {
 			Inventory lleva = j.getInventory();
 			return new Estado(
@@ -279,7 +284,7 @@ public final class Obra {
 	}
 
 	private static boolean vacio(ServerPlayer j) {
-		return j.getInventory().isEmpty() && j.containerMenu == j.inventoryMenu && j.inventoryMenu.getCarried().isEmpty() && j.inventoryMenu.getCraftSlots().isEmpty();
+		return !j.getInventory().contains(i -> !i.isEmpty() && !ObjetoBase.es(i)) && j.containerMenu == j.inventoryMenu && j.inventoryMenu.getCarried().isEmpty() && j.inventoryMenu.getCraftSlots().isEmpty();
 	}
 
 	public static void tick(MinecraftServer servidor) {
@@ -461,10 +466,10 @@ public final class Obra {
 			j.onUpdateAbilities();
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.4F, 1.6F);
-		if (!antes.objetos.isEmpty()) {
+		if (!antes.vacio()) {
 			BaulMorado.abrir(j.level(), p);
 		}
-		j.sendSystemMessage(Texto.de("&a&lModo creativo &7· &f" + (antes.objetos.isEmpty() ? "Salta dos veces para volar" : "Tu inventario está guardado en el baúl")), true);
+		j.sendSystemMessage(Texto.de("&a&lModo creativo &7· &f" + (antes.vacio() ? "Salta dos veces para volar" : "Tu inventario está guardado en el baúl")), true);
 	}
 
 	/** @return si tenía algo guardado */
@@ -488,7 +493,7 @@ public final class Obra {
 				j.addEffect(caidaLenta());
 			}
 		}
-		return !antes.objetos.isEmpty();
+		return !antes.vacio();
 	}
 
 	/** Al cambiar de modo con /gamemode: si creaba en una parcela, recupera antes lo suyo, y el modo elegido se mantiene aunque siga en ella. */

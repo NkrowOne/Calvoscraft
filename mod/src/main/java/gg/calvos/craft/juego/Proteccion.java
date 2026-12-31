@@ -43,6 +43,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
@@ -127,7 +130,7 @@ public final class Proteccion {
 	}
 
 	/** Los bloques de la ciudad que abren algo nuestro. */
-	private static boolean atiende(ServerPlayer j, BlockPos pos) {
+	static boolean atiende(ServerPlayer j, BlockPos pos) {
 		return j.level().dimension() == Level.OVERWORLD && (atiendeATodos(pos) || BaulMorado.en(pos) != null);
 	}
 
@@ -366,11 +369,9 @@ public final class Proteccion {
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
 		});
 		AttackBlockCallback.EVENT.register((j, nivel, mano, pos, cara) -> {
-			if (j instanceof ServerPlayer sp && (PiezaBase.es(nivel.getBlockState(pos)) || PiezaBase.eligiendo(sp))) {
+			if (j instanceof ServerPlayer sp && PiezaBase.es(nivel.getBlockState(pos))) {
 				if (golpea(sp)) {
 					PiezaBase.usar(sp, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), cara, pos, false));
-				} else {
-					PiezaBase.cancelar(sp);
 				}
 				return InteractionResult.FAIL;
 			}
@@ -464,6 +465,10 @@ public final class Proteccion {
 			}
 			if (e instanceof Player) {
 				return InteractionResult.PASS;
+			}
+			if (ObjetoBase.es(j.getItemInHand(mano)) && (e instanceof ItemFrame || e instanceof ArmorStand || e instanceof Allay || !BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))) {
+				reenviar(j);
+				return InteractionResult.FAIL; // Se lo quedarían.
 			}
 			boolean deFuera = Obra.deFuera(e);
 			if (deFuera && e instanceof WanderingTrader && !Obra.activa(j) && !(j.getItemInHand(mano).getItem() instanceof NameTagItem)) {

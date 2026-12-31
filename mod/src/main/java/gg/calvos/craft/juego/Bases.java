@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import gg.calvos.craft.Archivos;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Plano;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -165,6 +166,7 @@ public final class Bases {
 	/** Solo para que quede registrado antes de abrir el mundo. */
 	public static void registrar() {
 		PiezaBase.registrar();
+		ObjetoBase.registrar();
 		Construido.registrar();
 		Golems.registrar();
 	}
@@ -405,7 +407,7 @@ public final class Bases {
 		return cual == PiezaBase.Cual.TORRETA ? PRECIO_TORRETA : de(id).atriles == 0 ? 0 : PRECIO;
 	}
 
-	/** En la armería: queda guardada hasta que la coloque. @return lo que se le contesta */
+	/** En la armería: la recibe en el inventario (ver ObjetoBase). @return lo que se le contesta */
 	static String comprar(ServerPlayer j, PiezaBase.Cual cual, int visto) {
 		UUID id = j.getUUID();
 		boolean atril = cual == PiezaBase.Cual.ATRIL;
@@ -416,6 +418,9 @@ public final class Bases {
 		if (!atril && d.atriles == 0) {
 			return "Antes pide tu Centinela gratis.";
 		}
+		if (!ObjetoBase.cabe(j, cual)) {
+			return "Deja un hueco libre en tu inventario.";
+		}
 		int precio = precio(id, cual), faltan = precio - Parcelas.cuenta(id).monedas;
 		if (precio > visto) {
 			return "Ahora cuesta " + precio + ".";
@@ -425,7 +430,8 @@ public final class Bases {
 		}
 		anotar(id, cual, precio);
 		guardar();
-		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela. " : "&aYa tienes tu torreta. ") + "&fPara colocar" + cual.lo() + (atril ? ", ve al sitio de tu base y escribe &e/base" : ", entra en tu base y escribe &e/base")));
+		ObjetoBase.repasar(j);
+		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela en el inventario. " : "&aYa tienes tu torreta en el inventario. ") + "&fVe " + (atril ? "al sitio de tu base" : "a tu base protegida") + ", sosten" + cual.lo() + " en la mano y " + (Bedrock.es(j) ? "toca el suelo" : "haz clic derecho en el suelo") + " para colocar" + cual.lo()));
 		return precio == 0 ? "Este corre de mi cuenta." : "Compra realizada: -" + precio + ".";
 	}
 
@@ -446,7 +452,7 @@ public final class Bases {
 		return true;
 	}
 
-	/** Lo que falta para tener otra, o null si ya la tiene guardada o puede pagarla. */
+	/** Lo que falta para poder colocar otra, o null si ya la tiene. */
 	static String noAlcanza(UUID id, PiezaBase.Cual cual) {
 		Dueno d = de(id);
 		boolean atril = cual == PiezaBase.Cual.ATRIL;
@@ -456,13 +462,15 @@ public final class Bases {
 		if (atril && d.atriles >= SITIOS) {
 			return "&fYa tienes &e" + SITIOS + " bases protegidas&f. Retira el Centinela de una para mover la protección";
 		}
-		int faltan = precio(id, cual) - Parcelas.cuenta(id).monedas;
-		return faltan > 0 ? "&fTe faltan &e" + Texto.numero(faltan) + (faltan == 1 ? " moneda" : " monedas") : null;
+		if (!atril && d.torretas >= SITIOS * TORRETAS) {
+			return "&fYa has colocado todas tus torretas. Mueve una desde &e/base";
+		}
+		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la armería";
 	}
 
 	// --- Cambios ------------------------------------------------------------------------------------------
 
-	/** Paga, si no la tenía guardada, y la apunta. @return si ha podido */
+	/** Apunta una de las que tiene sin colocar. @return si ha podido */
 	static boolean colocar(ServerPlayer j, PiezaBase.Cual cual, BlockPos p, Direction mira) {
 		UUID id = j.getUUID();
 		boolean atril = cual == PiezaBase.Cual.ATRIL;
@@ -470,11 +478,6 @@ public final class Bases {
 			return false;
 		}
 		Dueno d = cuenta(id);
-		if ((atril ? d.atrilesGuardados() : d.torretasGuardadas()) == 0) {
-			if (!anotar(id, cual, precio(id, cual))) {
-				return false;
-			}
-		}
 		if (atril) {
 			Base b = new Base();
 			b.x = p.getX();
@@ -491,6 +494,7 @@ public final class Bases {
 			en(j.level(), p.getX(), p.getZ()).torretas.add(t);
 		}
 		cambiado();
+		ObjetoBase.repasar(j);
 		if (atril) {
 			Golems.adoptar(j.level(), en(j.level(), p.getX(), p.getZ()));
 		}
@@ -615,6 +619,7 @@ public final class Bases {
 		if (sinGuardar && t % GUARDADO == 0) {
 			guardar();
 		}
+		ObjetoBase.tick(s);
 		PiezaBase.tick(s);
 		Pirateo.tick(s);
 		Torretas.tick(s.overworld());
@@ -637,7 +642,7 @@ public final class Bases {
 			CalvosCraft.LOG.info("La base de {} en {} deja de estar protegida: 30 días sin entrar", Parcelas.nombre(b.dueno), b.sitio().toShortString());
 			String donde = b.x + ", " + b.z;
 			retirar(s.overworld(), b);
-			Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fTu base de &e" + donde + " &fya no está protegida, porque has pasado 30 días sin entrar. El Centinela y las torretas están guardados en &e/base"));
+			Parcelas.cambiar(b.dueno, c -> c.avisos.add("&fTu base de &e" + donde + " &fya no está protegida, porque has pasado 30 días sin entrar. El Centinela y las torretas han vuelto a tu inventario"));
 		}
 	}
 }

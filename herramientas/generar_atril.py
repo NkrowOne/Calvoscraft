@@ -225,11 +225,30 @@ def icono(nombre, *piezas):
     (RES / f"items/base/{nombre}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/base/{nombre}"}}))
 
 
+def en_mano(nombre, giro, *piezas):
+    """El objeto del inventario: el icono en los huecos y, en la mano, la pieza entera. El escudo, de cara a quien lo lleva. Cada pieza va con lo alto que está su suelo."""
+    ALTO, partes = 11.8, []
+    for pieza, alto in piezas:
+        ver = {}
+        for sitio, (gx, gy), (x, y, z), e in (("thirdperson_righthand", (75, 45), (0, 2.5, 1), 0.36), ("firstperson_righthand", (0, 25 + giro), (0.8, 2, 0), 0.32)):
+            sube, a = (alto - ALTO) * e, math.radians(gx)
+            ver[sitio] = {"rotation": [gx, gy, 0], "translation": [x, round(y + sube * math.cos(a), 2), round(z + sube * math.sin(a), 2)], "scale": [e] * 3}
+        (RES / f"models/item/base/mano_{pieza}.json").write_text(json.dumps({"parent": f"calvoscraft:item/base/{pieza}", "display": ver}))
+        partes.append({"type": "minecraft:model", "model": f"calvoscraft:item/base/mano_{pieza}"})
+    manos = [f"{p}_{m}hand" for p in ("firstperson", "thirdperson") for m in ("left", "right")]
+    (RES / f"items/base/objeto_{nombre}.json").write_text(json.dumps({"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": manos, "model": {"type": "minecraft:composite", "models": partes}}],
+        "fallback": {"type": "minecraft:model", "model": f"calvoscraft:item/base/icono_{nombre}"}}}))
+
+
 if __name__ == "__main__":
     for pieza in (atril(), atril(True), torreta(), ballesta()):
         print(pieza.nombre, *pieza.escribir("base"))
     icono("icono_atril", ("atril", 0))
     icono("icono_torreta", ("torreta", 0), ("ballesta", 14))
+    en_mano("atril", 180, ("atril", 0))
+    en_mano("torreta", 0, ("torreta", 0), ("ballesta", 14))
     pirata().escribir("base")
     icono("icono_pirata", ("pirata", 0))
     for sobra in ("textures/item/base/pirata.png", "models/item/base/pirata.json", "items/base/pirata.json"):

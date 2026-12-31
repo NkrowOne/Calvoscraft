@@ -45,6 +45,7 @@ import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
+import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Parcelas;
 import gg.calvos.craft.juego.PiezaBase;
@@ -234,6 +235,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Bases::visto);
 		ServerPlayerEvents.JOIN.register(TituloVisible::entrar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
+		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
 		ServerPlayerEvents.LEAVE.register(j -> {
 			Juegos.desconectar(j);

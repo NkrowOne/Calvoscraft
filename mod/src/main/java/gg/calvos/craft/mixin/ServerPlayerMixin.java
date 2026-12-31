@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
 import gg.calvos.craft.juego.Chat;
 import gg.calvos.craft.juego.Juegos;
+import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
 import java.util.Optional;
@@ -30,8 +31,19 @@ abstract class ServerPlayerMixin {
 		method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true
 	)
 	private void calvoscraft$sinSoltar(ItemStack objeto, boolean aMano, Prediction prediccion, CallbackInfoReturnable<ItemEntity> cir) {
-		if (Obra.activa((ServerPlayer) (Object) this) || Juegos.juega((ServerPlayer) (Object) this)) {
+		if (Obra.activa((ServerPlayer) (Object) this) || Juegos.juega((ServerPlayer) (Object) this) || ObjetoBase.es(objeto)) {
 			cir.setReturnValue(null);
+		}
+	}
+
+	/** El Centinela y las torretas no se tiran. */
+	@Inject(method = "drop(Z)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$seQueda(boolean todos, CallbackInfo ci) {
+		ServerPlayer yo = (ServerPlayer) (Object) this;
+		if (ObjetoBase.es(yo.getMainHandItem())) {
+			ObjetoBase.avisar(yo);
+			yo.inventoryMenu.sendAllDataToRemote();
+			ci.cancel();
 		}
 	}
 

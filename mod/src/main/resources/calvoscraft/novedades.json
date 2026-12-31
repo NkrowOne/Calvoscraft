@@ -16,6 +16,10 @@
      "Si estás junto al puesto, &e/inmobiliaria&f, &e/mercado &fy &e/armeria &fabren la tienda en vez de señalarte el camino.",
      "¿Quieres empezar de cero? Haz clic en la placa de tu parcela y elige &eRestaurar parcela&f. Se borra todo lo que hay en ella, pero sigue siendo tuya."
     ]},
+    {"icono": "shield", "titulo": "Tu base", "cambios": [
+     "El Centinela y las torretas están ahora en tu inventario. Llévalos en la mano fuera de la ciudad y haz clic derecho en el suelo para colocarlos.",
+     "Los conservas aunque mueras."
+    ]},
     {"icono": "nether_star", "titulo": "Concurso de construcción", "cambios": [
      "El concurso tiene su propia fila en &e/perfil &fy un menú más claro, que te dice qué toca hacer en cada momento."
     ]},

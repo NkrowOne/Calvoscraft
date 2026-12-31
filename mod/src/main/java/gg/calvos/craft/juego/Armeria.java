@@ -379,7 +379,7 @@ public final class Armeria {
 			}
 		}
 
-		/** No es un objeto: queda en su cuenta hasta que lo coloca (ver Bases). */
+		/** Fuera del catálogo: cada uno puede tener unos pocos, y no se revenden (ver Bases). */
 		private void paraLaBase(int hueco, ItemStack cual, int precio, String nota, IntFunction<String> comprar) {
 			String cuesta = precio == 0 ? "&aEl primero es gratis" : (this.saldo() >= precio ? "&e" : "&c") + Texto.numero(precio) + " monedas";
 			this.escaparate(hueco, cual, List.of(linea(cuesta), linea("&7" + nota)), x -> {
