@@ -61,7 +61,9 @@ public final class Armas {
 	enum Tipo {
 		ESPADA("Espada", Items.DIAMOND_SWORD, 7, i -> i.is(ItemTags.SWORDS)), HACHA("Hacha", Items.DIAMOND_AXE, 9, i -> i.is(ItemTags.AXES)),
 		AZADA("Azada", Items.DIAMOND_HOE, 0, i -> i.is(ItemTags.HOES)), ARCO("Arco", Items.BOW, 0, i -> i.is(Items.BOW)), BALLESTA("Ballesta", Items.CROSSBOW, 0, i -> i.is(Items.CROSSBOW)),
-		TRIDENTE("Tridente", Items.TRIDENT, 9, i -> i.is(Items.TRIDENT)), MAZA("Maza", Items.MACE, 6, i -> i.is(Items.MACE));
+		TRIDENTE("Tridente", Items.TRIDENT, 9, i -> i.is(Items.TRIDENT)), MAZA("Maza", Items.MACE, 6, i -> i.is(Items.MACE)),
+		// Estas dos, solo para los aspectos (ver Aspectos).
+		ESCUDO("Escudo", Items.SHIELD, 0, i -> i.is(Items.SHIELD)), LANZA("Lanza", Items.DIAMOND_SPEAR, 0, i -> i.is(ItemTags.SPEARS));
 
 		final String nombre;
 		/** El arma que se entrega. */
@@ -231,6 +233,14 @@ public final class Armas {
 		return MATERIALES.entrySet().stream().filter(e -> n.startsWith(e.getKey())).map(Map.Entry::getValue).findFirst().orElse(0xD8DCE4);
 	}
 
+	/** Del color de su material, si no lo está ya. */
+	static void tenirAnilla(ItemStack i) {
+		CustomModelData c = i.get(DataComponents.CUSTOM_MODEL_DATA);
+		if (c == null || !Optional.of(material(i)).equals(c.colors().stream().findFirst())) {
+			i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(material(i))));
+		}
+	}
+
 	/** Solo el aspecto, en un arma cualquiera. */
 	static void poner(ItemStack i, Arma a) {
 		quitar(i);
@@ -293,6 +303,7 @@ public final class Armas {
 				ItemStack i = j.getItemBySlot(m);
 				Arma a = i.isEmpty() ? null : de(puesto(i));
 				if (a == null) {
+					Aspectos.repasar(i);
 					continue;
 				}
 				if (anulada(i)) {
@@ -305,10 +316,7 @@ public final class Armas {
 					continue;
 				}
 				// Si la han mejorado en la mesa de herrería, el color de la anilla cambia.
-				CustomModelData c = i.get(DataComponents.CUSTOM_MODEL_DATA);
-				if (c == null || !Optional.of(material(i)).equals(c.colors().stream().findFirst())) {
-					i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(material(i))));
-				}
+				tenirAnilla(i);
 			}
 		}
 	}

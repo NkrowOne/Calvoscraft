@@ -14,6 +14,16 @@
      ]
     },
     {
+     "icono": "calvoscraft:arma/dragon",
+     "titulo": "Aspectos para tus armas",
+     "cambios": [
+      "Casilda tiene veintiún diseños nuevos para escudos, espadas, arcos y otras armas. Escribe &e/taller aspectos&f para verlos.",
+      "Cinco escudos llevan una cabeza en relieve: dragón, lobo, tiburón, calavera pirata y samurái.",
+      "Compra un diseño una vez y ponlo o quítalo gratis en las armas que quieras.",
+      {"texto": "En Minecraft Bedrock los escudos, el tridente y la lanza se ven como los de siempre.", "solo": "bedrock"}
+     ]
+    },
+    {
      "icono": "oak_hanging_sign",
      "titulo": "Los comercios",
      "cambios": [

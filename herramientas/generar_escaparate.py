@@ -27,7 +27,7 @@ SUELO = 125.5
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida")}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "armeria")}
 VACIOS = {"pompa"}
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
 PLATOS = {
@@ -127,6 +127,20 @@ def plato(nombre, padre, capa=None, caja=((0, 0, 7.5), (16, 16, 8.5)), grosor=1.
         giro = 360 * paso / PASOS if vaiven is None else vaiven * math.sin(2 * math.pi * paso / PASOS)
         t = mueve(8, 8, 8) @ gira("y", giro) @ crece(k / fuera) @ np.diag((1, 1, grosor, 1.0)) @ mueve(*-centro)
         return {"type": "minecraft:model", "model": f"calvoscraft:item/escaparate/{nombre}", "transformation": transformacion(t)}
+
+    entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]
+    (RES / f"items/escaparate/{nombre}.json").write_text(json.dumps({"model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": entradas, "fallback": entradas[0]["model"]}, "oversized_in_gui": True}, separators=(",", ":")) + "\n")
+
+
+def escudo_del_juego(nombre):
+    """El escudo de Minecraft, que toma el estandarte del propio objeto (juego/Aspectos.java)."""
+    k = 66 / 22
+    ver = {"rotation": [CABECEO, 0, 0], "translation": [round(ESCENA[0] + ESCENA[2] / 2 - CASILLA[0], 2), round(-(SUELO - CASILLA[1]) + 11 * k + 5, 2), 0], "scale": [k] * 3}
+    (RES / f"models/item/escaparate/{nombre}.json").write_text(json.dumps({"gui_light": "front", "textures": {"particle": "minecraft:block/dark_oak_planks"}, "display": {"gui": ver}}, separators=(",", ":")) + "\n")
+
+    def postura(paso):
+        t = mueve(8, 8, 8) @ gira("y", 360 * paso / PASOS) @ np.diag((1, -1, -1, 1.0))
+        return {"type": "minecraft:special", "base": f"calvoscraft:item/escaparate/{nombre}", "model": {"type": "minecraft:shield"}, "transformation": transformacion(t)}
 
     entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]
     (RES / f"items/escaparate/{nombre}.json").write_text(json.dumps({"model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "index": 0, "entries": entradas, "fallback": entradas[0]["model"]}, "oversized_in_gui": True}, separators=(",", ":")) + "\n")
@@ -256,6 +270,7 @@ def main():
                 vista(q.stem, partes, 0)
             else:
                 vista(q.stem, [(f"arma/{q.stem}", quieto, False)], 180, vaiven=48 if q.stem.startswith("pizza") else None)  # Las pizzas no enseñan la base.
+    escudo_del_juego("creeper")
     vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0)
     for q, dibujo in PLATOS.items():
         plato(q, "minecraft:item/generated", dibujo, grosor=2.0, vaiven=34)

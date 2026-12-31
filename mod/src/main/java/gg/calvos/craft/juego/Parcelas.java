@@ -70,6 +70,8 @@ public final class Parcelas {
 		public int vales;
 		/** Las armas exclusivas que ha ganado, cuántas veces se le ha entregado cada una, sus victorias para las que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
 		public Set<String> armas = new TreeSet<>();
+		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
+		public Set<String> aspectos = new TreeSet<>();
 		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
 		public int arreglos;
