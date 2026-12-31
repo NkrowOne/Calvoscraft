@@ -11,9 +11,9 @@ from generar_iconos_titulo import HIERRO, Mini
 from generar_menu_calvomatica import escritura
 from generar_menu_ivy import BLANCO, BRONCE, CLARO, E, ESPACIOS, HONDO, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, Lienzo, piezas, tono
 from generar_menu_misiones import Hoja
-from puesto import COLORES, NOCHE, pestanas, tenir
+from puesto import COLORES, pestanas, tenir
 
-#: Por fuera, el borde de todos los puestos: las bandejas, las pestañas y los botones de abajo.
+#: Por fuera, el borde de todos los menús: las bandejas y las pestañas. Los botones de abajo miden lo mismo que los de generar_pie.py, con los colores del taller: allí el de volver sale gris, que aquí parecería apagado.
 FUERA, ENTERO, VOLVER, PRINCIPAL = 5, 166, (5, 53), (61.5, 109.5)
 #: Por dentro de cada bandeja, de la primera a la última casilla del inventario: tres columnas iguales, con el centro en la segunda casilla de cada tercio.
 MARGEN, LARGO, COLUMNAS, ANCHO = 8, 160, (8, 62, 116), 52
@@ -23,8 +23,8 @@ BANDEJA, CORTA, LARGA = 33.4, 106, 127
 FORJA_Y, FORJA_ALTO, FORJAS = 35.6, 34.8, {"trabajos": (27, 122), "mejoras": (MARGEN, LARGO)}
 #: Dónde empieza cada fila de encantamientos, y lo que mide.
 MEJORAS, MEJORA_ALTO = (72.4, 90.6, 108.8), 16.2
-#: La ficha de lo elegido, en las páginas sin inventario, y sus botones.
-FICHA_Y, FICHA_ALTO, PIE_Y, PIE_HONDO, PIE_ALTO = 129, 66.8, 108, 198, 14.6
+#: La ficha de lo elegido, en las páginas sin inventario.
+FICHA_Y, FICHA_ALTO, PIE_Y, PIE_HONDO, PIE_ALTO = 129, 66, 110, 198, 14.6
 TARJETA_ALTO = 31.6
 PESTANAS = (("Trabajos", 5, 82), ("Vitrina del día", 89, 82))
 BRASA, BRASA2 = (255, 168, 72), (214, 92, 30)
@@ -107,10 +107,8 @@ def sala():
 
 
 def cuerpo():
-    """Tapa las casillas del inventario en las páginas donde no hace falta, y pone la ficha de lo elegido."""
-    l = Lienzo(4, 126, 168, 94)
-    l.caja(4.6, 136, 166.8, 83, 0, NOCHE)
-    acero(l)
+    """La ficha de lo elegido, en las páginas sin inventario."""
+    l = Lienzo(4, 126, 168, 71)
     l.caja(FUERA, FICHA_Y, ENTERO, FICHA_ALTO, 5.4, (58, 68, 90))
     l.caja(FUERA + 0.8, FICHA_Y + 0.8, ENTERO - 1.6, FICHA_ALTO - 1.6, 4.7, tono((34, 41, 58), (25, 31, 45), FICHA_Y, FICHA_Y + FICHA_ALTO))
     return l.lista()

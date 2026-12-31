@@ -175,6 +175,9 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
+		Set<UUID> escondidos = new HashSet<>();
+		Set<UUID> descartados = new HashSet<>();
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -201,8 +204,14 @@ public final class Parcelas {
 		SeBusca.Cartel cartel;
 		/** Minutos de juego activo, o -1 si aún no se han medido (ver Economia). */
 		int activo = -1;
+		/** El momento de su primera entrada, en milisegundos, o 0 si aún no se ha mirado (ver Antiguedad). */
+		long alta;
 		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
 		int entregadas;
+		/** Lo que ha pagado y lo que ha cobrado por artículos y encargos de otros jugadores en {@link #diaTratos} (ver Traspasos). */
+		int comprado;
+		int cobrado;
+		long diaTratos;
 		/** Si hay una tirada de la Calvomática a medias, las que llevaba antes sin premio dorado; si no, null. */
 		Integer tirada;
 		/** Cuántas eran, si se pagaron varias seguidas. */
@@ -480,6 +489,14 @@ public final class Parcelas {
 		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
 	}
 
+	/** De cada jugador, quiénes lo han añadido. */
+	static Map<UUID, Set<UUID>> quienesAnadieron() {
+		Map<UUID, Set<UUID>> l = new HashMap<>();
+		datos.cuentas.forEach((dueno, c) -> c.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(dueno)));
+		datos.parcelas.values().stream().filter(t -> t.dueno != null).forEach(t -> t.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(t.dueno)));
+		return l;
+	}
+
 	static boolean esAmigo(UUID dueno, UUID quien) {
 		return cuenta(dueno).amigos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).amigos.contains(quien));
 	}
@@ -585,7 +602,7 @@ public final class Parcelas {
 	}
 
 	static double bote() {
-		return datos.bote;
+		return Math.max(Suerte.BOTE, datos.bote); // El guardado puede venir de cuando empezaba con menos.
 	}
 
 	/** Se guarda con el siguiente cambio. */
@@ -685,6 +702,11 @@ public final class Parcelas {
 	/** Cuántos han recogido el regalo diario en los últimos siete días. */
 	static int activos() {
 		return (int) datos.cuentas.values().stream().filter(c -> c.dia > Economia.hoy() - 7).count();
+	}
+
+	/** Las monedas de quienes han recogido el regalo diario desde ese día, de menos a más. */
+	static int[] saldos(long desde) {
+		return datos.cuentas.values().stream().filter(c -> c.dia >= desde).mapToInt(c -> c.monedas).sorted().toArray();
 	}
 
 	private static int aportado(Cuenta c, Monumento m) {

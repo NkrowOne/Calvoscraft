@@ -293,8 +293,8 @@
  "bedrock": "En Bedrock el mapa pequeño de la ciudad tiene un tamaño y un sitio fijos: no se puede cambiar."},
 
 {"id": "mapa_amigos", "tema": "ver a tus amigos en el minimapa",
- "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa"],
- "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Si no quieres que te vean, escribe \"/amigos mapa\".",
+ "preguntas": ["cómo veo a mis amigos en el minimapa", "ver a un amigo en el mapa", "dónde está mi amigo en el mapa", "mi amigo no sale en el minimapa", "ocultarme en el mapa", "que mis amigos no vean dónde estoy", "mostrar amigos en el mapa", "mostrar jugadores en el minimapa", "ocultarme de un solo amigo en el mapa"],
+ "respuesta": "Añadíos los dos con \"/amigos\" y verás su cara en el minimapa y en el mapa grande. No aparece quien está en un combate o en un juego. Para ocultarte de todos, pulsa «Me ven» en el mapa de la tecla M; para ocultarte de uno, abre sus opciones.",
  "bedrock": "El minimapa es de CalvosCraft Launcher, para Java. Tus amigos de Java sí ven en él dónde estás si os habéis añadido los dos. Para ocultarte, escribe \"/amigos mapa\"."},
 
 {"id": "mapa_quitar", "tema": "quitar el minimapa",
@@ -304,7 +304,7 @@
 
 {"id": "mapa", "tema": "abrir el mapa",
  "preguntas": ["cómo abro el mapa", "hay mapa", "dónde está el mapa", "ver el mapa", "tecla del mapa", "cómo veo el mapa del mundo", "cómo funciona el mapa", "cómo uso el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas y, a la izquierda, tus viajes, tus amigos y tus sitios guardados. Amplíalo con la rueda del ratón.",
+ "respuesta": "Con CalvosCraft Launcher, pulsa M: verás las zonas exploradas y, a la izquierda, tus viajes, tus amigos y tus sitios guardados. Desde ahí también añades amigos: escribe tres letras de su nombre. Amplíalo con la rueda del ratón.",
  "bedrock": "Dentro de la ciudad tienes un mapa pequeño en la esquina superior izquierda. Hay además planos con la marca «Estás aquí» y flechas en los cruces."},
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
@@ -314,7 +314,7 @@
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
  "preguntas": ["cómo borro un waypoint", "quitar las marcas del mapa", "ocultar los waypoints", "editar un waypoint", "eliminar un marcador", "ver mis waypoints"],
- "respuesta": "Pulsa M para abrir el mapa. En «Mis sitios», haz clic en «Opciones»: ahí puedes editar el sitio, ocultarlo, compartirlo o eliminarlo.",
+ "respuesta": "Pulsa M para abrir el mapa. En «Mis sitios», haz clic en «Opciones»: ahí puedes editar el sitio, ocultarlo, enviarlo a un amigo o eliminarlo.",
  "bedrock": "Las marcas son del mapa de Java. En Bedrock, los lugares guardados se ven con \"/casa lista\" y se borran con \"/casa borrar\" y su nombre."},
 
 {"id": "coordenadas_ir", "tema": "ir a unas coordenadas",
@@ -613,7 +613,7 @@
 
 {"id": "ambiente", "tema": "el ambiente de tu parcela",
  "preguntas": ["cambiar la hora en mi parcela", "quiero que sea de noche en mi parcela", "que siempre sea de noche en mi parcela", "poner el ambiente de la parcela", "que nieve en mi parcela", "pétalos en mi parcela", "luciérnagas en mi parcela"],
- "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 1200 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
+ "respuesta": "Escribe \"/parcela ambiente\": hay atardecer, noche estrellada, pétalos y otros, desde 800 monedas. Pruébalos gratis durante 20 segundos antes de comprar."},
 
 {"id": "recados", "tema": "los recados de los vecinos",
  "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],
@@ -671,9 +671,15 @@
  "preguntas": ["cómo pirateo una base", "hackear una base", "hackeo la base de otro", "asaltar la base de otro jugador", "puedo robar en la base de otro", "me han pirateado la base", "aparato para piratear", "entrar en una base protegida", "pueden robarme si protejo mi base"],
  "respuesta": "Compra un aparato pirata en la armería, entra en la base cuando su dueño esté conectado y escribe \"/base\". Si superas la prueba, de secuencia, pulso o reflejos, tendrás 3 minutos para llevarte hasta 5 pilas de sus cofres."},
 
+{"id": "mapa_enviar", "tema": "enviar un sitio del mapa a un amigo",
+ "preguntas": ["cómo envío un sitio del mapa a un amigo", "compartir un waypoint", "compartir un sitio del mapa", "mandar unas coordenadas a un amigo", "compartir una marca del mapa", "enseñar un lugar del mapa a un amigo"],
+ "respuesta": "Pulsa M, haz clic derecho en el punto del mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe. Tenéis que haberos añadido los dos y estar en línea.",
+ "bedrock": "Se envían desde el mapa de CalvosCraft Launcher, para Java. Si un amigo te envía un sitio, pulsa «Guíame» y una flecha te llevará hasta allí."},
+
 {"id": "amigos", "tema": "añadir a un amigo a tus parcelas",
  "preguntas": ["cómo añado a un amigo", "construir con un amigo", "dar permiso a alguien en mi parcela", "que mi amigo construya en mi parcela", "cómo invito a alguien a mi parcela", "compartir la parcela", "jugar con amigos", "añadir a alguien"],
- "respuesta": "Escribe \"/amigos\" y elige a quién añadir. Podrá construir en todas tus parcelas, aunque no estés conectado. También puedes hacer clic derecho en la placa de la entrada de tu parcela: ahí ves quién construye contigo."},
+ "respuesta": "Escribe \"/amigos\" y elige a quién añadir, o búscalo en el mapa (tecla M) con tres letras de su nombre. Podrá construir en tus parcelas aunque no estés conectado. En la placa de tu parcela ves quién construye contigo.",
+ "bedrock": "Escribe \"/amigos\" y elige a quién añadir. Podrá construir en tus parcelas aunque no estés conectado. En la placa de tu parcela ves quién construye contigo."},
 
 {"id": "amigos_quitar", "tema": "retirar a un amigo de tus parcelas",
  "preguntas": ["cómo quito a un amigo", "echar a un amigo de mi parcela", "echar a un jugador de mi parcela", "quitar permisos a un jugador", "eliminar a un amigo", "que no pueda construir en mi parcela"],
@@ -799,8 +805,8 @@
  "respuesta": "Escribe \"/monedas\" para ver tus opciones: ampliar el baúl, entradas para tu parcela, títulos y más. También sirven para parcelas mayores, el mercado, la armería y la Calvomática."},
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
- "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Podrás hacerlo cuando lleves {horas} horas de juego."},
+ "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],
+ "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],

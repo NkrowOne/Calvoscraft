@@ -245,7 +245,7 @@ public final class IvyChat {
 	private static SaberIvy saber() {
 		if (saber == null) {
 			Map<String, String> valores = Map.of(
-				"encargo", String.valueOf(Encargos.PAGA), "tirada", String.valueOf(Calvomatica.PRECIO), "horas", String.valueOf(Economia.HORAS),
+				"encargo", String.valueOf(Encargos.PAGA), "tirada", String.valueOf(Calvomatica.PRECIO), "dias", String.valueOf(Antiguedad.DIAS), "horas", String.valueOf(Antiguedad.HORAS),
 				"mediana", miles(Plano.Tamano.MEDIANA.precio), "grande", miles(Plano.Tamano.GRANDE.precio)
 			);
 			try (Reader r = new InputStreamReader(IvyChat.class.getResourceAsStream("/calvoscraft/saber_ivy.json"), StandardCharsets.UTF_8)) {
