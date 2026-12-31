@@ -32,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 final class CarreraCerdos {
 	static final List<String> CERDOS = List.of("Torrezno", "Salchichón", "Doña Panceta", "Lomo Plateado", "Secreto Ibérico", "Butifarra");
 	/** Lo que se cuenta de cada uno en la taquilla, en dos renglones. No dice nada de lo que corre: eso cambia en cada carrera. */
-	static final String[][] LEMAS = {{"Crujiente por fuera", "y con muy mala leche."}, {"Curado en mil carreras.", "Corre que se las pela."}, {"Nunca sale a correr", "sin pintarse los labios."}, {"El más cachas de la pocilga.", "Y lo sabe."}, {"Nadie sabe qué trama.", "Ni su madre."}, {"Lo da todo en la pista,", "menos la receta."}};
+	static final String[][] LEMAS = {{"Crujiente por fuera", "y con muy mala leche."}, {"Curado al aire.", "Corre que se las pela."}, {"No corre sin pintarse", "antes los labios."}, {"El más cachas de la pocilga.", "Y lo sabe."}, {"Nadie sabe qué trama.", "Ni su madre."}, {"Lo da todo en la pista,", "menos la receta."}};
 	/** Lo que se recibe por cada moneda, contando la apuesta, y cuántas carreras de cada mil gana quien paga eso. */
 	static final int[] PAGAN = {3, 4, 5, 7, 9, 14}, GANAN = {300, 225, 180, 130, 100, 65};
 	private static final String JUEGO = "Carrera de cerdos";
@@ -563,6 +563,7 @@ final class CarreraCerdos {
 			} else if (tic == sube + SALTO) {
 				Suerte.sonar(arriba, Suerte.de("pig"), 0.9F, 1.3F - 0.2F * k);
 				confeti(arriba.add(0, 1.2, 0), c, k == 0 ? 40 : 14);
+				Suerte.cartel(CalvosCraft.servidor().overworld(), (k == 0 ? "&e&l" : "&f") + (k + 1) + ".º " + CERDOS.get(c), k == 0 ? 1 : 0.7F, arriba.add(0, k == 0 ? 2.4 : 1.7, 0), DEL_PODIO - tic);
 			}
 		}
 	}

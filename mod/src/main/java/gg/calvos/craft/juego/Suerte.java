@@ -686,7 +686,11 @@ public final class Suerte {
 	}
 
 	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
-		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + LETRERO, LETRERO, 0));
+		cartel(nivel, texto, tamano, p, LETRERO);
+	}
+
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p, int dura) {
+		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, 0));
 	}
 
 	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
