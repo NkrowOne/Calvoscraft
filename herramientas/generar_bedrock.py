@@ -307,18 +307,20 @@ def globo(texto):
     f = fuente(10 * n, 600)
     moneda = Image.open(RES / "textures/gui/monedas/moneda.png").convert("RGBA")
     moneda = moneda.resize((round(13 * n * moneda.width / moneda.height), 13 * n), Image.Resampling.LANCZOS)
-    mide = lambda q: f.getlength(q.replace("¤", "")) + q.count("¤") * moneda.width
-    anchos = [sum(mide(q) + n * ("¤" in q) for _, q in s) for s in lineas]
+    mide = lambda q: f.getlength(q.replace("¤", "")) + q.count("¤") * (moneda.width + n)
+    anchos = [sum(mide(q) for _, q in s) for s in lineas]
     im = Image.new("RGBA", (round(max(anchos)) + 12 * n, (len(lineas) * 10 + 6) * n))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 5 * n, fill=(30, 26, 44, 255))
     for i, (s, ancho) in enumerate(zip(lineas, anchos)):
         x = (im.width - ancho) / 2
         for c, q in s:
-            d.text((x, (i * 10 + 11.4) * n), q.replace("¤", ""), fill=(*COLORES[c], 255), font=f, anchor="ls")
-            x += mide(q)
-            if "¤" in q:
-                im.alpha_composite(moneda, (round(x) - moneda.width + n, round((i * 10 + 8) * n - moneda.height / 2)))
+            for k, parte in enumerate(q.split("¤")):
+                if k:
+                    im.alpha_composite(moneda, (round(x) + (0 if parte else n), round((i * 10 + 8) * n - moneda.height / 2)))
+                    x += moneda.width + n
+                d.text((x, (i * 10 + 11.4) * n), parte, fill=(*COLORES[c], 255), font=f, anchor="ls")
+                x += f.getlength(parte)
     return im, im.width / n, im.height / n
 
 

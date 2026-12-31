@@ -24,13 +24,13 @@ import net.minecraft.world.item.Items;
 /** La lista de objetos y la receta de cada uno: a la izquierda, la cuadrícula y lo que sale; a la derecha, lo que hace falta y cuánto se tiene. El dibujo sale de herramientas/generar_menu_recetas.py. */
 final class MenuRecetas extends Compras {
 	private static final Lamina LAMINA = new Lamina("menu_recetas.json", "recetas");
-	private static final int POR_HOJA = 12, RENGLONES = 6;
+	private static final int POR_HOJA = 12, RENGLONES = 10, USOS = 27;
 	/** El sitio de la lista de materiales y su centro. */
 	private static final double MATERIALES = 113.5, PANEL = 137.5;
 	private static final int ANCHO = 54, FALTA = 0xFF9C8C;
 
 	/** Donde se escribe el nombre en una tarjeta de la lista, lo que cabe y cuánto miden sus letras. */
-	private static final double NOMBRE = 26.6, CABE = 33.6, FICHA_X = 7.6, FICHA_Y = 35.6;
+	private static final double NOMBRE = 26.6, CABE = 33.6, FICHA_X = 7.6;
 	private static final double LETRA = 5.4, CHICA = 4.7;
 
 	/** Lo que se está viendo: una lista por hojas, o las recetas de un objeto. */
@@ -170,10 +170,16 @@ final class MenuRecetas extends Compras {
 		}
 	}
 
+	/** Los que se ven a la vez en la lista: con el panel entero, el doble. */
+	private int porHoja() {
+		return this.entero() ? 2 * POR_HOJA : POR_HOJA;
+	}
+
 	private void lista(Vista v) {
-		this.hojas = Math.max(1, (v.lista.size() + POR_HOJA - 1) / POR_HOJA);
-		int desde = v.hoja * POR_HOJA;
-		for (int i = 0; i < Math.min(POR_HOJA, v.lista.size() - desde); i++) {
+		int caben = this.porHoja();
+		this.hojas = Math.max(1, Math.ceilDiv(v.lista.size(), caben));
+		int desde = v.hoja * caben;
+		for (int i = 0; i < Math.min(caben, v.lista.size() - desde); i++) {
 			CatalogoRecetas.Modelo m = v.lista.get(desde + i);
 			int hueco = 9 + i / 3 * 9 + i % 3 * 3;
 			ItemStack icono = m.muestra().icono();
@@ -181,15 +187,16 @@ final class MenuRecetas extends Compras {
 			if (this.dibujado) {
 				boolean varios = m.suyos().size() > 1;
 				String nombre = varios ? m.nombre() : m.muestra().nombre();
-				this.boton(hueco, 3, 1, varios ? icono(Items.PAPER, "&f" + nombre, "&7" + m.cuantos()) : icono(Items.PAPER, "&f" + nombre), accion, FICHA_X + 54 * (i % 3), FICHA_Y + 18 * (i / 3), 52.8, 16.8);
+				this.boton(hueco, 3, 1, varios ? icono(Items.PAPER, "&f" + nombre, "&7" + m.cuantos()) : icono(Items.PAPER, "&f" + nombre), accion, FICHA_X + 54 * (i % 3), (i < 15 ? 35.6 : 49.6) + 18 * (i / 3), 52.8, 16.8);
 				this.icono(hueco, icono);
 			} else {
 				this.muestra(hueco, icono, m.cuantos().isEmpty() ? List.of() : List.of("&7" + m.cuantos()), accion);
 			}
 		}
-		this.boton(45, 3, 1, icono(Items.ARROW, "&fVolver"), this::volver);
-		this.flechas(48, 50, 62.4, 99.6, 108.3);
-		this.boton(51, 3, 1, icono(Items.SPYGLASS, "&f&lBuscar"), Recetas::abrir, 118, 108, 53, 14.6);
+		int pie = this.pie();
+		this.boton(pie, 3, 1, icono(Items.ARROW, "&fVolver"), this::volver);
+		this.flechas(pie + 3, pie + 5, 62.4, 99.6, 198.3);
+		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), Recetas::abrir);
 	}
 
 	private void receta(Vista v) {
@@ -198,6 +205,8 @@ final class MenuRecetas extends Compras {
 		this.hojas = todas.size();
 		this.receta = todas.isEmpty() ? null : todas.get(Math.min(v.hoja, todas.size() - 1));
 		this.materiales = this.receta == null ? List.of() : Recetas.materiales(this.jugador, this.receta);
+		// Con el panel entero, encima de la cuadrícula va cuál de las recetas es.
+		int baja = this.entero() ? 1 : 0;
 		if (this.receta != null) {
 			for (Recetas.Casilla c : this.receta.casillas()) {
 				List<String> notas = new ArrayList<>();
@@ -210,7 +219,7 @@ final class MenuRecetas extends Compras {
 				if (tiene) {
 					notas.add("&eHaz clic para ver su receta");
 				}
-				this.muestra(9 * (1 + c.fila()) + c.columna(), c.ver(), notas, j -> {
+				this.muestra(9 * (1 + baja + c.fila()) + c.columna(), c.ver(), notas, j -> {
 					if (tiene) {
 						Recetas.Objeto o = Recetas.objeto(j, suya);
 						this.ir(Vista.de(o));
@@ -219,20 +228,28 @@ final class MenuRecetas extends Compras {
 			}
 			List<ItemStack> salen = this.receta.salen();
 			for (int i = 0; i < salen.size(); i++) {
-				this.getContainer().setItem(9 * fila(i, salen.size()) + 4, salen.get(i).copy());
+				this.poner(9 * (baja + fila(i, salen.size())) + 4, salen.get(i).copy());
 			}
 			ItemStack donde = icono(Items.PAPER, "&f" + this.receta.sitio(this.jugador), this.receta.notas().stream().map(n -> "&7" + n).toArray(String[]::new));
 			ItemStack mesa = new ItemStack(this.receta.donde().getItem());
 			mesa.set(DataComponents.LORE, donde.get(DataComponents.LORE));
-			this.getContainer().setItem(36, mesa);
-			this.nota(37, 4, donde);
+			this.poner(36 + 9 * baja, mesa);
+			this.nota(37 + 9 * baja, 4, donde);
 			String[] detalle = this.materiales.stream().map(m -> (m.basta() ? "&a" : "&c") + m.nombre() + ": &ftienes " + m.tiene() + " de " + m.pide()).toArray(String[]::new);
 			for (int f = 1; f < 4; f++) {
-				this.nota(9 * f + 6, 3, icono(Items.PAPER, "&fMateriales", detalle));
+				this.nota(9 * (f + baja) + 6, 3, icono(Items.PAPER, "&fMateriales", detalle));
 			}
 		}
 		this.usos = usos(this.jugador, e);
-		this.flechas(42, 44, 114.6, 146.6, 91);
+		if (this.entero()) {
+			this.flechas(9, 13, 9.5, 82.5, 36.6);
+			for (int i = 0; i < Math.min(USOS, this.usos.size()); i++) {
+				Recetas.Objeto o = this.usos.get(i);
+				this.muestra(FICHA + i, o.icono(), List.of("&eHaz clic para ver su receta"), j -> this.ir(Vista.de(o)));
+			}
+		} else {
+			this.flechas(42, 44, 0, 0, 0);
+		}
 		this.abajo(this::volver, this::usosDe);
 	}
 
@@ -243,6 +260,9 @@ final class MenuRecetas extends Compras {
 
 	private Orden usosDe() {
 		List<Recetas.Objeto> l = this.usos;
+		if (this.entero() && l.size() <= USOS) {
+			return new Orden("aceptar", "Buscar otro objeto", Items.SPYGLASS, () -> Recetas.abrir(this.jugador)); // Ya se ven todos.
+		}
 		return l.isEmpty() ? this.nada("Sin otros usos") : new Orden("aceptar", "Ver sus usos", Items.CRAFTING_TABLE, () -> this.ir(Vista.de("Usos", l, null)));
 	}
 
@@ -281,12 +301,15 @@ final class MenuRecetas extends Compras {
 		}
 		MutableComponent t = this.cabecera(v.nombre, frase, v.foto);
 		if (v.objeto == null) {
-			t.append(LAMINA.pieza(arte("lista")));
 			this.fichas(t, v);
-			t.append(MenuMonedas.volver()).append(LAMINA.pieza(arte("buscar")));
+			t.append(Pie.volver(this.entero())).append(this.hojas > 1 ? Pie.tercio(this.entero(), 2, Pie.ACEPTAR, "Buscar") : Pie.principal(this.entero(), Pie.ACEPTAR, "Buscar otro objeto"));
 			if (this.hojas > 1) {
 				t.append(LAMINA.pieza(arte("flechas_lista"))).append(LAMINA.centrar("recetas_hoja_lista", 6.4, 88, v.hoja + 1 + " de " + this.hojas, CLARO));
 			}
+			if (v.lista.size() - v.hoja * this.porHoja() <= 15) {
+				this.ayuda(t, "Elige un objeto", "Verás sus materiales y dónde se fabrica");
+			}
+			t.append(Pie.rotulo(v.lista.size() == 1 ? "1 objeto" : v.lista.size() + " objetos", ""));
 			return t;
 		}
 		t.append(LAMINA.pieza(arte("receta")));
@@ -302,15 +325,28 @@ final class MenuRecetas extends Compras {
 			this.materiales(t);
 		}
 		if (this.hojas > 1) {
-			t.append(LAMINA.pieza(arte("flechas_receta"))).append(LAMINA.centrar("recetas_hoja_receta", 5.8, PANEL, v.hoja + 1 + " de " + this.hojas, CLARO));
+			t.append(LAMINA.pieza(arte("flechas_receta")));
 		}
-		return t.append(MenuMonedas.volver()).append(this.dibujar(this.usosDe()));
+		t.append(LAMINA.centrar("recetas_hoja_receta", 7, 53, this.hojas > 1 ? "Receta " + (v.hoja + 1) + " de " + this.hojas : "Receta", CLARO));
+		t.append(Pie.rotulo("Se usa para fabricar", this.usos.isEmpty() ? "" : String.valueOf(this.usos.size())));
+		if (this.usos.isEmpty()) {
+			this.ayuda(t, "Sin otros usos", "No es material de ninguna receta");
+		}
+		for (int i = 0; i < Math.min(USOS, this.usos.size()); i++) {
+			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("usos").get(i).getAsString()));
+		}
+		return t.append(this.pie(this.usosDe()));
+	}
+
+	/** Lo que se lee abajo cuando no hay nada que enseñar ahí. */
+	private void ayuda(MutableComponent t, String que, String detalle) {
+		t.append(Pie.ficha()).append(LAMINA.centrar("recetas_nada", 7.4, 88, que, CLARO)).append(LAMINA.centrar("recetas_nada0", 6.2, 88, detalle, SUAVE));
 	}
 
 	/** Una tarjeta por modelo: su nombre y, si cabe, cuántos colores o maderas tiene. */
 	private void fichas(MutableComponent t, Vista v) {
-		int desde = v.hoja * POR_HOJA;
-		for (int i = 0; i < Math.min(POR_HOJA, v.lista.size() - desde); i++) {
+		int desde = v.hoja * this.porHoja();
+		for (int i = 0; i < Math.min(this.porHoja(), v.lista.size() - desde); i++) {
 			CatalogoRecetas.Modelo m = v.lista.get(desde + i);
 			int f = i / 3;
 			double x = NOMBRE + 54 * (i % 3);
@@ -334,7 +370,7 @@ final class MenuRecetas extends Compras {
 	}
 
 	private void materiales(MutableComponent t) {
-		int caben = this.hojas > 1 ? RENGLONES - 1 : RENGLONES, y = 0;
+		int caben = RENGLONES, y = 0;
 		for (int i = 0; i < this.materiales.size() && y < caben; i++) {
 			Recetas.Material m = this.materiales.get(i);
 			int quedan = this.materiales.size() - i - 1;

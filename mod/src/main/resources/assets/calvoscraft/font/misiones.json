@@ -404,7 +404,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_tarjetas_10.png",
-   "height": 8,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue42a"
@@ -413,7 +413,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_tarjetas_11.png",
-   "height": 8,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue42b"
@@ -422,7 +422,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_tarjetas_12.png",
-   "height": 8,
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue42c"
@@ -430,65 +430,56 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_pago_00.png",
-   "height": 19,
-   "ascent": -94,
+   "file": "calvoscraft:font/misiones_recompensa_00.png",
+   "height": 57,
+   "ascent": -125,
    "chars": [
     "\ue42d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_opciones_00.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/misiones_recompensa_01.png",
+   "height": 57,
+   "ascent": -125,
    "chars": [
     "\ue42e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_opciones_01.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/misiones_recompensa_02.png",
+   "height": 57,
+   "ascent": -125,
    "chars": [
     "\ue42f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_opciones_02.png",
-   "height": 64,
-   "ascent": -21,
+   "file": "calvoscraft:font/misiones_opciones_00.png",
+   "height": 57,
+   "ascent": -125,
    "chars": [
     "\ue430"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_opciones_10.png",
-   "height": 28,
-   "ascent": -85,
+   "file": "calvoscraft:font/misiones_opciones_01.png",
+   "height": 57,
+   "ascent": -125,
    "chars": [
     "\ue431"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_opciones_11.png",
-   "height": 28,
-   "ascent": -85,
+   "file": "calvoscraft:font/misiones_opciones_02.png",
+   "height": 57,
+   "ascent": -125,
    "chars": [
     "\ue432"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_opciones_12.png",
-   "height": 28,
-   "ascent": -85,
-   "chars": [
-    "\ue433"
    ]
   },
   {
@@ -497,7 +488,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue434"
+    "\ue433"
    ]
   },
   {
@@ -506,7 +497,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue435"
+    "\ue434"
    ]
   },
   {
@@ -515,13 +506,22 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue436"
+    "\ue435"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_cobrado_10.png",
-   "height": 29,
+   "height": 28,
+   "ascent": -85,
+   "chars": [
+    "\ue436"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_cobrado_11.png",
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue437"
@@ -529,146 +529,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_cobrado_11.png",
-   "height": 29,
+   "file": "calvoscraft:font/misiones_cobrado_12.png",
+   "height": 28,
    "ascent": -85,
    "chars": [
     "\ue438"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_cobrado_12.png",
-   "height": 29,
-   "ascent": -85,
-   "chars": [
-    "\ue439"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_estante_00.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue43a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_estante_01.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue43b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_estante_02.png",
-   "height": 64,
-   "ascent": -21,
-   "chars": [
-    "\ue43c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_estante_10.png",
-   "height": 28,
-   "ascent": -85,
-   "chars": [
-    "\ue43d"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_estante_11.png",
-   "height": 28,
-   "ascent": -85,
-   "chars": [
-    "\ue43e"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_estante_12.png",
-   "height": 28,
-   "ascent": -85,
-   "chars": [
-    "\ue43f"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_aceptar_00.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue440"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_aceptar_01.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue441"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_entregar_00.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue442"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_entregar_01.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue443"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_dejar_00.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue444"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_dejar_01.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue445"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_seguro_00.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue446"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_boton_seguro_01.png",
-   "height": 19,
-   "ascent": -94,
-   "chars": [
-    "\ue447"
    ]
   },
   {
@@ -677,34 +542,43 @@
    "height": 9,
    "ascent": -25,
    "chars": [
-    "\ue448\ue449\ue44a\ue44b\ue44c\ue44d"
+    "\ue439\ue43a\ue43b\ue43c\ue43d\ue43e"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_marca0.png",
    "height": 8,
-   "ascent": -63,
+   "ascent": -76,
    "chars": [
-    "\ue44e\ue44f\ue450"
+    "\ue43f\ue440\ue441"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_marca1.png",
    "height": 8,
-   "ascent": -73,
+   "ascent": -85,
    "chars": [
-    "\ue451\ue452\ue453"
+    "\ue442\ue443\ue444"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_marca2.png",
    "height": 8,
-   "ascent": -82,
+   "ascent": -95,
    "chars": [
-    "\ue454\ue455\ue456"
+    "\ue445\ue446\ue447"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_marca3.png",
+   "height": 8,
+   "ascent": -104,
+   "chars": [
+    "\ue448\ue449\ue44a"
    ]
   },
   {
@@ -713,16 +587,205 @@
    "height": 13,
    "ascent": -5,
    "chars": [
-    "\ue457\ue458\ue459"
+    "\ue44b\ue44c\ue44d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_progreso.png",
-   "height": 5,
-   "ascent": -103,
+   "file": "calvoscraft:font/misiones_progreso0_60_00.png",
+   "height": 6,
+   "ascent": -167,
    "chars": [
-    "\ue45a\ue45b\ue45c\ue45d\ue45e\ue45f\ue460\ue461\ue462\ue463\ue464"
+    "\ue44e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso0_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue44f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso1_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue450"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso1_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue451"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso2_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue452"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso2_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue453"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso3_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue454"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso3_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue455"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso4_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue456"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso4_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue457"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso5_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue458"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso5_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue459"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso6_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue45a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso6_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue45b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso7_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue45c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso7_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue45d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso8_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue45e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso8_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue45f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso9_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue460"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso9_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue461"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso10_60_00.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue462"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_progreso10_60_01.png",
+   "height": 6,
+   "ascent": -167,
+   "chars": [
+    "\ue463"
    ]
   },
   {
@@ -731,97 +794,223 @@
    "height": 42,
    "ascent": 23,
    "chars": [
-    "\ue465\ue466\ue467\ue468\ue469\ue46a\ue46b\ue46c\ue46d\ue46e\ue46f\ue470\ue471\ue472"
+    "\ue464\ue465\ue466\ue467\ue468\ue469\ue46a\ue46b\ue46c\ue46d\ue46e\ue46f\ue470\ue471"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/misiones_activa.png",
-   "height": 17,
-   "ascent": -94,
+   "file": "calvoscraft:font/misiones_activa0.png",
+   "height": 50,
+   "ascent": -129,
    "chars": [
-    "\ue473\ue474\ue475\ue476\ue477\ue478\ue479\ue47a\ue47b\ue47c\ue47d\ue47e\ue47f\ue480"
+    "\ue472\ue473\ue474\ue475\ue476"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_activa5.png",
+   "height": 50,
+   "ascent": -129,
+   "chars": [
+    "\ue477\ue478\ue479\ue47a\ue47b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_activa10.png",
+   "height": 50,
+   "ascent": -129,
+   "chars": [
+    "\ue47c\ue47d\ue47e\ue47f"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_marco0.png",
-   "height": 20,
-   "ascent": -23,
+   "height": 18,
+   "ascent": -22,
    "chars": [
-    "\ue481\ue482\ue483\ue484"
+    "\ue480\ue481\ue482\ue483"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_puntos0.png",
    "height": 4,
-   "ascent": -44,
+   "ascent": -33,
    "chars": [
-    "\ue485\ue486\ue487\ue488\ue489\ue48a"
+    "\ue484\ue485\ue486\ue487\ue488\ue489"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_caras0.png",
    "height": 16,
-   "ascent": -25,
+   "ascent": -23,
    "chars": [
-    "\ue48b\ue48c\ue48d\ue48e\ue48f\ue490\ue491\ue492\ue493\ue494\ue495\ue496\ue497\ue498"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_marco1.png",
-   "height": 20,
-   "ascent": -58,
-   "chars": [
-    "\ue499\ue49a\ue49b\ue49c"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_puntos1.png",
-   "height": 4,
-   "ascent": -79,
-   "chars": [
-    "\ue49d\ue49e\ue49f\ue4a0\ue4a1\ue4a2"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/misiones_caras1.png",
-   "height": 16,
-   "ascent": -60,
-   "chars": [
-    "\ue4a3\ue4a4\ue4a5\ue4a6\ue4a7\ue4a8\ue4a9\ue4aa\ue4ab\ue4ac\ue4ad\ue4ae\ue4af\ue4b0"
+    "\ue48a\ue48b\ue48c\ue48d\ue48e\ue48f"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_curso0.png",
    "height": 8,
-   "ascent": -48,
+   "ascent": -31,
    "chars": [
-    "\ue4b1"
+    "\ue490"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_marco1.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue491\ue492\ue493\ue494"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_puntos1.png",
+   "height": 4,
+   "ascent": -51,
+   "chars": [
+    "\ue495\ue496\ue497\ue498\ue499\ue49a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_caras1.png",
+   "height": 16,
+   "ascent": -41,
+   "chars": [
+    "\ue49b\ue49c\ue49d\ue49e\ue49f\ue4a0"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_curso1.png",
    "height": 8,
-   "ascent": -83,
+   "ascent": -49,
    "chars": [
-    "\ue4b2"
+    "\ue4a1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_marco2.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue4a2\ue4a3\ue4a4\ue4a5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_puntos2.png",
+   "height": 4,
+   "ascent": -69,
+   "chars": [
+    "\ue4a6\ue4a7\ue4a8\ue4a9\ue4aa\ue4ab"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_caras2.png",
+   "height": 16,
+   "ascent": -59,
+   "chars": [
+    "\ue4ac\ue4ad\ue4ae\ue4af\ue4b0\ue4b1"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/misiones_curso2.png",
    "height": 8,
+   "ascent": -67,
+   "chars": [
+    "\ue4b2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_marco3.png",
+   "height": 18,
+   "ascent": -76,
+   "chars": [
+    "\ue4b3\ue4b4\ue4b5\ue4b6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_puntos3.png",
+   "height": 4,
+   "ascent": -87,
+   "chars": [
+    "\ue4b7\ue4b8\ue4b9\ue4ba\ue4bb\ue4bc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_caras3.png",
+   "height": 16,
+   "ascent": -77,
+   "chars": [
+    "\ue4bd\ue4be\ue4bf\ue4c0\ue4c1\ue4c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_curso3.png",
+   "height": 8,
+   "ascent": -85,
+   "chars": [
+    "\ue4c3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_marco4.png",
+   "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue4b3"
+    "\ue4c4\ue4c5\ue4c6\ue4c7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_puntos4.png",
+   "height": 4,
+   "ascent": -105,
+   "chars": [
+    "\ue4c8\ue4c9\ue4ca\ue4cb\ue4cc\ue4cd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_caras4.png",
+   "height": 16,
+   "ascent": -95,
+   "chars": [
+    "\ue4ce\ue4cf\ue4d0\ue4d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_curso4.png",
+   "height": 8,
+   "ascent": -103,
+   "chars": [
+    "\ue4d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_curso2.png",
+   "height": 8,
+   "ascent": -130,
+   "chars": [
+    "\ue4d3"
    ]
   }
  ]
