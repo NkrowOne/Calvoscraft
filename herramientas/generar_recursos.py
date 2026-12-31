@@ -258,6 +258,9 @@ def botones():
         textos = {"container.inventory": ""}
         # El aviso de «mensajes no verificados» sale siempre que se admite gente sin cuenta oficial. La web ya lo cuenta; aquí sobra.
         textos["multiplayer.unsecureserver.toast.title"] = textos["multiplayer.unsecureserver.toast"] = ""
+        # «Opciones del mundo...» no cabe en su botón del menú de Escape.
+        if idioma.startswith("es_"):
+            textos["options.worldOptions.button"] = "Mundo..."
         ruta.write_text(json.dumps(textos, indent=2, ensure_ascii=False) + "\n")
     # Velo que se pone sobre el mundo detrás de cada ventana, y el de las listas largas. Los mismos, en los menús de antes de entrar.
     raya = Image.new("RGBA", (32, 2), (63, 150, 232, 90))

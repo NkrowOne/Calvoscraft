@@ -232,9 +232,14 @@ final class MenuColeccion extends Compras {
 		return this.apartado == Apartado.GORROS && !this.grandes() && (!this.entero() || this.visibles().size() > 12);
 	}
 
+	/** Pocos títulos: de dos en dos, con el nombre más grande y sin medio menú vacío. */
+	private boolean anchas() {
+		return this.entero() && this.apartado == Apartado.TITULOS && this.visibles().size() <= 8;
+	}
+
 	/** Cuántas columnas ocupa cada pieza. */
 	private int celdas() {
-		return this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
+		return this.anchas() ? 4 : this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
 	}
 
 	// --- El dibujo --------------------------------------------------------------------------------------------
@@ -283,7 +288,7 @@ final class MenuColeccion extends Compras {
 				String nombre = this.grupos.get(g).nombre();
 				boolean cabe = LAMINA.ancho(nombre, 5.8) <= ancho - 7;
 				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, CLARO))
-					.append(LAMINA.centrar(cabe ? "coleccion_pestana" : "coleccion_pestana_chica", cabe ? 5.8 : 5, IZQUIERDA + (i + 0.5) * ancho, LAMINA.recortar(nombre, cabe ? 5.8 : 5, ancho - 6), g == this.grupo ? CLARO : SUAVE));
+					.append(LAMINA.centrar(cabe ? "coleccion_pestana" : "coleccion_pestana_chica", cabe ? 5.8 : 5, IZQUIERDA + (i + 0.5) * ancho, LAMINA.recortar(nombre, cabe ? 5.8 : 5, ancho - 6), g == this.grupo ? MenuMisiones.TINTA : CLARO));
 			}
 		}
 		this.dibujarFicha(t);
@@ -291,11 +296,11 @@ final class MenuColeccion extends Compras {
 	}
 
 	private void dibujarPiezas(MutableComponent t) {
-		boolean grandes = this.grandes(), chicas = this.chicas();
-		int ancho = chicas ? 36 : 54, columnas = chicas ? 4 : 3;
+		boolean grandes = this.grandes(), chicas = this.chicas(), anchas = this.anchas();
+		int ancho = anchas ? 83 : chicas ? 36 : 54, columnas = anchas ? 2 : chicas ? 4 : 3;
 		// Las chicas no llegan de lado a lado: centradas.
-		int desde = IZQUIERDA + (chicas ? 11 : 2);
-		JsonArray marcos = LAMINA.datos.getAsJsonArray(grandes ? "marco_grande" : chicas ? "marco_chico" : "marco_ficha");
+		int desde = IZQUIERDA + (anchas ? 0 : chicas ? 11 : 2);
+		JsonArray marcos = LAMINA.datos.getAsJsonArray(grandes ? "marco_grande" : anchas ? "marco_doble" : chicas ? "marco_chico" : "marco_ficha");
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
@@ -309,6 +314,10 @@ final class MenuColeccion extends Compras {
 					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("titulos").get(f).getAsString(), x + 11, 32, tono));
 				}
 				t.append(LAMINA.centrar("coleccion_nombre_grande" + f, 5.8, x + 27, LAMINA.recortar(p.nombre(), 5.8, 48), p.color()));
+				continue;
+			}
+			if (anchas) {
+				t.append(LAMINA.centrar("coleccion_ancha" + f, 7.4, x + 41.5, LAMINA.recortar(p.nombre(), 7.4, 72), p.color()));
 				continue;
 			}
 			if (!solo) {
@@ -385,12 +394,11 @@ final class MenuColeccion extends Compras {
 					this.leer();
 					this.contestar(this.saludo());
 				});
-				this.iconoDeLinea(9 + 9 * a.ordinal(), icono);
 			}
 			return;
 		}
 		boolean ancho = this.entero();
-		int celdas = this.celdas(), columnas = ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho ? 18 : 9;
+		int celdas = this.celdas(), columnas = this.anchas() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho ? 18 : 9;
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
@@ -398,9 +406,9 @@ final class MenuColeccion extends Compras {
 			if (this.tactil) {
 				Formularios.dibujo(icono, p.clave());
 			}
-			int paso = this.chicas() ? 36 : 54;
-			this.boton(primero + i % columnas * celdas + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
-				IZQUIERDA + (this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, 53.9 + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
+			int paso = this.anchas() ? 83 : this.chicas() ? 36 : 54;
+			this.boton(primero + i % columnas * (this.anchas() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
+				IZQUIERDA + (this.anchas() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, 53.9 + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
 		}
 		if (this.grupos.size() > 1) {
 			int n = this.cuantas(), casillas = (ancho ? 9 : 6) / n, mide = 166 / n;

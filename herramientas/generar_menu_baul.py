@@ -19,7 +19,7 @@ def fondo(filas, casillas):
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     inventario = 31 + 18 * filas
     l.caja(-4, -10, 184, inventario + 97, 9, (8, 13, 27))
-    l.caja(-3, -9, 182, inventario + 95, 8, tono(CLARO, (190, 116, 24), -10, 136))
+    l.caja(-3, -9, 182, inventario + 95, 8, tono((198, 170, 232), (92, 70, 124), -10, 150))
     l.caja(-1.8, -7.8, 179.6, inventario + 92.6, 7, NOCHE)
     l.caja(-1.8, -7.8, 179.6, 40, 7, tono(AZUL, AZUL2, -9, 30))
     l.caja(-1.8, 14, 179.6, inventario - 22, 0, tono(AZUL2, NOCHE, 14, inventario - 10))

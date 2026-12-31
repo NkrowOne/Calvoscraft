@@ -1,5 +1,6 @@
 {
   "container.inventory": "",
   "multiplayer.unsecureserver.toast.title": "",
-  "multiplayer.unsecureserver.toast": ""
+  "multiplayer.unsecureserver.toast": "",
+  "options.worldOptions.button": "Mundo..."
 }
