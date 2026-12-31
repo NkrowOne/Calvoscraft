@@ -23,11 +23,11 @@ import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** La tienda de instrumentos de Radio Calvos, con Lola: se compran, se escuchan y se prueban ({@link Prueba}). Lo que hace cada uno está en {@link Feria}; los precios, en {@link Bazar#precio}. */
+/** La tienda de instrumentos de Musicalvos, con Lola: se compran, se escuchan y se prueban ({@link Prueba}). Lo que hace cada uno está en {@link Feria}; los precios, en {@link Bazar#precio}. */
 public final class Instrumentos {
-	static final String CLAVE = "instrumentos", QUIEN = "lola", TITULO = "Radio Calvos";
+	static final String CLAVE = "instrumentos", QUIEN = "lola", TITULO = "Musicalvos";
 	/** El nombre del edificio en ciudad.json. */
-	static final String LOCAL = "RADIO CALVOS";
+	static final String LOCAL = "MUSICALVOS";
 
 	private Instrumentos() {
 	}

@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * El instrumento que se prueba en Radio Calvos ({@link Instrumentos}): dura quince segundos o hasta salir del local, y vuelve solo a la tienda.
+ * El instrumento que se prueba en Musicalvos ({@link Instrumentos}): dura quince segundos o hasta salir del local, y vuelve solo a la tienda.
  * Lleva un sello que solo vale mientras dura: uno sin prueba en marcha no suena y desaparece. No sale de su casilla (ver {@link ObjetoBase#impide}).
  */
 public final class Prueba {

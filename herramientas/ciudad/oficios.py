@@ -18,8 +18,8 @@ COMERCIOS = {
         ("tabla", "Reparamos,\nno preguntamos", ""), ("tabla", "Prohibido tocar\na Concha", ""))),
     "PIZZA CALVA": dict(id="pizza", fachada=("toldo", "red", "white", "spruce_planks"), gira=("pizza", -3.72, 0.0, 1.85), carteles=(
         ("pizarra", "Del horno", "Pizza de la casa\nPicante · Pan y guisos"), ("pizarra", "Borde relleno", "de más borde"))),
-    "RADIO CALVOS": dict(id="radio", fachada=("marquesina", "cyan_concrete", "gray_concrete"), carteles=(
-        ("antena", "En antena", ""), ("lamina", "Instrumentos", "Elige uno\ny pruébalo"))),
+    "MUSICALVOS": dict(id="radio", fachada=("marquesina", "cyan_concrete", "gray_concrete"), carteles=(
+        ("lamina", "Afinamos", "Guitarras y algún vecino"), ("lamina", "Instrumentos", "Elige uno y pruébalo"))),
     "EL BAZAR": dict(id="bazar", fachada=("toldo", "purple", "orange", "dark_oak_planks"), carteles=(
         ("tabla", "Juguetes que no\ntiene nadie", ""), ("tabla", "Rarezas de\nmedio mundo", ""))),
     "BANCO DE PELO": dict(id="banco", fachada=("cornisa", "smooth_quartz", "polished_diorite"), gira=("moneda", -3.85, 0.0, 1.9), carteles=(

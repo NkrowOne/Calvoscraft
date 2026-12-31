@@ -207,7 +207,7 @@ CENTRO = {
     (1, -1): [(46, 12, 15, 12, 4, "curva", {"acento": "green"}, "CAFÉ BRILLO"), (46, 27, 15, 12, 5, "cubos", {"acento": "orange"}, "ARMERÍA"),
               (47, 42, 14, 12, 3, "piedra", {"toldo": "red"}, "CINE CALVO"), (71, 12, 14, 12, 8, "ola", {"acento": "light_blue", "azotea": "piscina"}, "HOTEL IVY"),
               (71, 45, 14, 12, 4, "ladrillo", {"azotea": "terraza"}, "TALLER")],
-    (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "RADIO CALVOS"),
+    (1, 1): [(46, 12, 15, 12, 4, "crema", {"toldo": "red", "balcones": True}, "PIZZA CALVA"), (46, 27, 15, 12, 6, "escalones", {"acento": "cyan", "verde": 0.7}, "MUSICALVOS"),
              (44, 42, 16, 12, 4, "cubos", {"acento": "yellow"}, "EL BAZAR"), (71, 12, 14, 12, 8, "oficina", {"unidad": 4, "retranqueos": (6,), "azotea": "terraza"}, "BANCO DE PELO"),
              (71, 27, 14, 12, 6, "curva", {"acento": "orange", "madera": "stripped_spruce_wood[axis=y]"}, "BAR IVY"), (71, 42, 14, 13, 5, "escalones", {"acento": "light_blue"}, "LIBRERÍA")],
     (-1, -1): [(46, 12, 15, 12, 5, "ola", {"acento": "light_blue"}, "PELUQUERÍA (CERRADA)"), (46, 27, 15, 12, 5, "cubos", {"acento": "red", "madera": "stripped_spruce_wood[axis=y]"}, "SUSHI"),
