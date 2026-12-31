@@ -818,7 +818,20 @@
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "cómo consigo un rango"],
- "respuesta": "Aquí no se vende nada por dinero real: ni rangos ni monedas. Los premios se consiguen jugando."},
+ "respuesta": "Aquí no se vende nada por dinero real: ni rangos ni monedas. Los premios se consiguen jugando.",
+ "con_cupones": "Con dinero real solo se compran cupones, para aspectos, instrumentos y juguetes: escribe \"/cupones\". No dan ventaja. Los rangos y las monedas no se venden."},
+
+{"id": "cupones", "tema": "los cupones",
+ "preguntas": ["qué son los cupones", "para qué sirven los cupones", "cómo consigo cupones", "comprar cupones", "cuánto cuesta un cupón", "cuántos cupones tengo", "dónde gasto los cupones", "ver los precios en cupones", "cambiar cupones por monedas", "regalar cupones a un amigo"],
+ "respuesta": "Cada cupón cuesta 1 euro. Escribe \"/cupones\" para comprarlos y ver los que tienes. Se cambian por aspectos en el Arsenal, instrumentos y juguetes. No se pueden regalar ni cambiar por monedas."},
+
+{"id": "cupones_no_llegan", "tema": "una compra de cupones que no ha llegado",
+ "preguntas": ["no me han llegado los cupones", "he pagado y no tengo los cupones", "he comprado cupones y no aparecen", "devolver una compra de cupones", "quiero que me devuelvan el dinero de los cupones"],
+ "respuesta": "Espera un par de minutos y mira «Mis compras» en \"/cupones\". Si siguen sin llegar, o quieres pedir una devolución, escribe en nuestro Discord, calvos.gg/invite/p2eg-x, con el recibo que te envió Stripe por correo."},
+
+{"id": "aspectos_material", "tema": "los aspectos para espadas y picos",
+ "preguntas": ["aspecto para el pico", "aspectos para picos", "skin para el pico", "espada del dragón", "espada del segador", "pico del faraón", "aspectos de cada material", "aspecto para la espada de hierro", "aspecto para la espada de netherita", "aspecto para el pico de diamante"],
+ "respuesta": "Fausto tiene una espada y un pico para cada material, de la madera a la netherita. Se consiguen con cupones y solo cambian cómo se ve tu herramienta. Escribe \"/arsenal\" para ir y \"/cupones\" para ver los que tienes."},
 
 {"id": "mercado", "tema": "comprar y vender en el mercado",
  "preguntas": ["dónde está la tienda", "dónde compro cosas", "cómo compro en el mercado", "abrir el mercado", "dónde está candela", "cómo vendo mis cosas", "dónde vendo mis recursos", "qué compra candela", "shop", "comprar bloques"],

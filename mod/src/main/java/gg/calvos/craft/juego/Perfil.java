@@ -419,7 +419,7 @@ public final class Perfil {
 
 	private static List<Opcion> ciudad(ServerPlayer j) {
 		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, venta = Inmobiliaria.enVenta(null).size(), busca = SeBusca.buscados().size();
-		return List.of(
+		List<Opcion> l = new ArrayList<>(List.of(
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado").enCiudad(j),
 			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria").enCiudad(j),
@@ -433,7 +433,11 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
 			opcion(Forma.AZULEJO, "busca", "writable_book", "Se busca", busca == 0 ? "Ofrece una recompensa" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 			opcion(Forma.AZULEJO, "poste", "compass", "Viajar", "A otro barrio", "/perfil viajar").enCiudad(j)
-		);
+		));
+		if (Cupones.ve(j)) {
+			l.add(opcion(Forma.AZULEJO, "cupones", Cupones.ICONO, "Cupones", "Tienes " + Cupones.saldo(j.getUUID()), "/cupones"));
+		}
+		return l;
 	}
 
 	private static boolean hay(String comando) {

@@ -70,7 +70,7 @@ final class SaberIvy {
 		Map<String, Integer> veces = new HashMap<>();
 		for (JsonElement x : o.getAsJsonArray("temas")) {
 			JsonObject t = x.getAsJsonObject();
-			List<String> java = lista(t.get("respuesta"), valores), bedrock = t.has("bedrock") ? lista(t.get("bedrock"), valores) : java;
+			List<String> java = lista(t.get(t.has("con_cupones") && vale.test("cupones") ? "con_cupones" : "respuesta"), valores), bedrock = t.has("bedrock") ? lista(t.get("bedrock"), valores) : java;
 			if (!nombra(java, vale) || !nombra(bedrock, vale) || t.has("junto_a") && !vale.test(t.get("junto_a").getAsString().substring(1))) {
 				continue;
 			}

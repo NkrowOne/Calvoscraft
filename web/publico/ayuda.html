@@ -527,6 +527,7 @@
       <ul class="ordenes texto">
         <li><b>Armas especiales</b><span>Hacen el mismo daño que un arma normal y añaden una habilidad contra las criaturas. Las espadas, el hacha y la azada son de diamante. Se pagan con monedas o con vales de la <a href="#calvomatica">Calvomática</a>.</span></li>
         <li><b>Aspectos</b><span>Habla con Fausto con el escudo o el arma en la mano y elige un diseño. Se compra una vez, desde 500 monedas, y se pone gratis en las armas que quieras.<span class="solo-bedrock"> En Bedrock, los escudos, el tridente y la lanza se ven como los de siempre.</span></span></li>
+        <!--si:cupones--><li><b>Aspectos por material</b><span>Una espada y un pico para la madera, la piedra, el cobre, el hierro, el oro, el diamante y la netherita. Se consiguen con <a href="#cupones">cupones</a> y se ponen gratis en las herramientas de ese material.</span></li><!--fin:cupones-->
         <li><b>Son tuyas para siempre</b><span>Las armas especiales no se pierden al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: si una queda inutilizada, Roque le hace el <a href="#taller">mantenimiento</a> en el taller.</span></li>
       </ul>
     </div>
@@ -592,6 +593,16 @@
       </ol>
     </div>
   </section>
+  <!--si:cupones--><details class="mas" id="cupones">
+    <summary><span><b>Cupones</b><small>Qué son, cómo se consiguen y en qué se usan</small></span></summary>
+    <p>Escribe <code>/cupones</code> para comprarlos y ver los que tienes. Cada uno cuesta 1 €. <span class="solo-java">Se abre la página de la compra y pagas con Stripe.</span><span class="solo-bedrock">Verás un código: escríbelo en <a href="/cupones">{{DIRECCION}}/cupones</a> desde cualquier navegador y paga con Stripe.</span> Llegan al juego en unos segundos.</p>
+    <ul class="ordenes texto">
+      <li><b>En qué se usan</b><span>En los aspectos de Fausto y en muchos instrumentos y juguetes. Casi todos se venden también por monedas; los aspectos por material, solo por cupones.</span></li>
+      <li class="solo-java"><b>Precios en cupones</b><span>Pulsa «Cupones» en la ficha de cualquier artículo de la tienda y verás los precios en cupones. Con «Monedas» vuelves a los de siempre.</span></li>
+      <li><b>Sin ventajas</b><span>Lo que se compra con cupones no te hace más fuerte. Los cupones no se pueden regalar ni cambiar por monedas.</span></li>
+      <li><b>Tus compras</b><span>Están en <code>/cupones compras</code>. Si algo no llega, escríbenos en <a href="{{DISCORD}}">Discord</a>.</span></li>
+    </ul>
+  </details><!--fin:cupones-->
   <details class="mas" id="ambiente">
     <summary><span><b>Ambiente de tus parcelas</b><small>La hora del día y lo que cae del cielo</small></span></summary>
     <p>Escribe <code>/parcela ambiente</code> y elige uno. Puedes probarlo gratis durante 20 segundos. Lo ve quien entra en cualquiera de tus parcelas, también en las futuras.</p>
@@ -1427,6 +1438,7 @@
       <li><button type="button" data-copiar="/comida">/comida</button><span>Una flecha te guía hasta Pizza Calva: pizzas, platos calientes, pan y dulces.</span></li>
       <li><button type="button" data-copiar="/bazar">/bazar</button><span>Una flecha te guía hasta Gus: juguetes y objetos raros.</span></li>
       <li><button type="button" data-copiar="/arsenal">/arsenal</button><span>Una flecha te guía hasta Fausto: armas especiales y aspectos.</span></li>
+      <!--si:cupones--><li><button type="button" data-copiar="/cupones">/cupones</button><span>Los cupones que tienes, cómo conseguirlos y tus compras.</span></li><!--fin:cupones-->
       <li><button type="button" data-copiar="/instrumentos">/instrumentos</button><span>Una flecha te guía hasta Musicalvos, donde puedes probar y comprar instrumentos.</span></li>
       <li><button type="button" data-copiar="/sastreria">/sastreria</button><span>Una flecha te guía hasta la abuela Pura: mochilas y complementos para la espalda.</span></li>
       <li><button type="button" data-copiar="/perfil semana">/perfil semana</button><span>Las misiones de la semana.</span></li>

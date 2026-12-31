@@ -27,7 +27,7 @@ final class Titulos {
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
 			case "juegos", "musica", "poste", "viaje", "instrumentos" -> 0x4D409A;
-			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
+			case "amigos", "gestos", "ivy", "bazar", "cupones" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "taller", "ajustes", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
@@ -76,7 +76,7 @@ final class Titulos {
 			case "Bazar" -> "bazar";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
-			case Cupones.TITULO, "Comprar cupones", "Mis compras" -> "coleccion";
+			case Cupones.TITULO, "Comprar cupones", "Mis compras" -> "cupones";
 			case "Pizza Calva" -> "comida";
 			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";

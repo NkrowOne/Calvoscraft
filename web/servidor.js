@@ -131,7 +131,7 @@ function componer(todas, base = plantilla) {
   // Las que ya salen en la página no se repiten en la galería.
   const fotos = todas.filter((f) => !plantilla.includes('/fotos/' + f));
   const windows = github.launcher('windows'), mac = hayMac(github.version());
-  const partes = { mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
+  const partes = { mac, 'sin-mac': !mac, huella: Boolean(windows.sha256), bedrock: Boolean(bedrock), cupones: Boolean(cupones?.real), fotos: fotos.length > 0, descargas: Boolean(paquete), 'sin-descargas': !paquete, firmado: Boolean(paquete?.instalador_firmado), 'sin-firma': !paquete?.instalador_firmado };
   const valores = {
     DIRECCION: escapar(DIRECCION),
     DISCORD: escapar(DISCORD),

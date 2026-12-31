@@ -137,9 +137,14 @@ public final class Cupones {
 		return SECRETO.length() >= SECRETO_MINIMO;
 	}
 
+	/** Si están a la venta para todos. */
+	static boolean publicos() {
+		return hay() && Parcelas.cupones().real;
+	}
+
 	/** Si se le ofrecen: a todos cuando se cobra de verdad; en pruebas, a los administradores. */
 	static boolean ve(ServerPlayer j) {
-		return hay() && (Parcelas.cupones().real || Ordenes.admin(j));
+		return publicos() || hay() && Ordenes.admin(j);
 	}
 
 	// --- El saldo ----------------------------------------------------------------------------------------------------------
@@ -322,6 +327,7 @@ public final class Cupones {
 				}
 			}
 			e.real = real;
+			IvyChat.repasar();
 		}
 		Map<UUID, Integer> nuevos = new TreeMap<>();
 		Set<String> tocados = new HashSet<>();
@@ -621,8 +627,13 @@ public final class Cupones {
 		}
 		l.sort((a, b) -> Long.compare(b.cuando, a.cuando));
 		StringBuilder s = new StringBuilder("&fTienes &e" + cupones(saldo(j.getUUID())) + "&f.\n");
+		if (l.isEmpty()) {
+			s.append("\n&7Aún no has comprado cupones.");
+		}
 		l.stream().limit(12).forEach(x -> s.append("\n&7").append(dia(x.cuando)).append("  ").append(x.dice));
-		s.append("\n\n&7Los recibos te llegan por correo electrónico.");
+		if (!l.isEmpty()) {
+			s.append("\n\n&7Los recibos te llegan por correo electrónico.");
+		}
 		Ventanas.abrir(j, "&6&lMis compras", true, DialogAction.CLOSE, List.of(texto(s.toString())), List.of(), List.of(), boton("Volver", null, 120, orden("/cupones")), 1);
 	}
 

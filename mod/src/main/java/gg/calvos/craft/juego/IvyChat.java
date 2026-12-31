@@ -56,7 +56,7 @@ public final class IvyChat {
 
 	private static final Map<UUID, Long> ULTIMA = new ConcurrentHashMap<>();
 	private static final AtomicInteger GIRO = new AtomicInteger();
-	private static SaberIvy saber;
+	private static volatile SaberIvy saber;
 
 	private static URI apiUrl;
 	private static String apiKey;
@@ -242,19 +242,25 @@ public final class IvyChat {
 
 	// --- Lo que sabe sin consultar a nadie -------------------------------------------------------------
 
+	/** Al abrirse o cerrarse la venta de cupones cambia lo que contesta. */
+	static void repasar() {
+		saber = null;
+	}
+
 	private static SaberIvy saber() {
-		if (saber == null) {
+		SaberIvy hay = saber;
+		if (hay == null) {
 			Map<String, String> valores = Map.of(
 				"encargo", String.valueOf(Encargos.PAGA), "tirada", String.valueOf(Calvomatica.PRECIO), "dias", String.valueOf(Antiguedad.DIAS), "horas", String.valueOf(Antiguedad.HORAS),
 				"mediana", miles(Plano.Tamano.MEDIANA.precio), "grande", miles(Plano.Tamano.GRANDE.precio)
 			);
 			try (Reader r = new InputStreamReader(IvyChat.class.getResourceAsStream("/calvoscraft/saber_ivy.json"), StandardCharsets.UTF_8)) {
-				saber = new SaberIvy(r, valores, Ordenes::visible);
+				saber = hay = new SaberIvy(r, valores, o -> Ordenes.visible(o) && (!o.equals("cupones") || Cupones.publicos()));
 			} catch (IOException e) {
 				throw new UncheckedIOException(e);
 			}
 		}
-		return saber;
+		return hay;
 	}
 
 	/** Con cuatro cifras, juntas; con más, separadas: «3000» y «15 000». */

@@ -28,6 +28,7 @@ PIEL, PIEL2, PIEL3 = (240, 190, 150), (206, 150, 112), (172, 116, 82)
 LETRA = {
     ".": None, "o": ORO, "O": ORO2, "c": CREMA, "w": BLANCO, "n": NEGRO, "m": MADERA, "M": MADERA2, "p": PIEDRA, "P": PIEDRA2, "h": HIERRO, "r": ROJO, "R": ROJO2, "v": VERDE, "V": VERDE2,
     "a": CELESTE, "z": AZUL, "l": MORADO, "s": ROSA, "k": PIEL, "K": PIEL2, "b": (108, 68, 40), "y": (255, 232, 130), "g": (206, 216, 226), "x": (96, 74, 52),
+    "q": (236, 66, 104), "Q": (166, 26, 64),
 }
 
 
@@ -1223,6 +1224,20 @@ def instrumentos():
     return m
 
 
+
+@icono
+def cupones():
+    """Tres cupones en abanico, con la corona y el resguardo claro."""
+    m = Mini(23, 14, 12)
+    frente = ["qqqqqqqqqqqQcccc", "qqqqqqqqqqqccccc", "qqwqqwqqwqqQcooc", "qqwwqwqwwqqccccc", "qqwwwwwwwqqQcooc", "qqwwwwwwwqqccccc", "qqqqqqqqqqqQcooc", "qqwwwwwwwqqccccc", "qqqqqqqqqqqQcccc"]
+    for k, (giro_, dy) in enumerate(((34, 2.2), (12, 1.4), (-10, 0))):
+        g = dict(gira=(0, 0, giro_), centro=(-6, 3, 0))
+        z = 3.2 - 2.6 * k
+        m.caja(-8.6, 4.4 + dy, z + 0.5, 9.6, 15.6 + dy, z + 1.6, CREMA, **g)
+        m.caja(-8, 5 + dy, z - 0.4, 9, 15 + dy, z + 0.6, (166, 26, 64), frente=frente, **g)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -1231,10 +1246,11 @@ def main():
         viejo.unlink()
     letras = {}
     hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith("juego_") for k in fotos) / 8)))
-    for i, (k, m) in enumerate(fotos.items()):
+    for k, m in fotos.items():
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
         if k.startswith("juego_"):
             continue
+        i = len(letras)  # Las de los juegos no van en la hoja.
         d = m.revelar(COFRE * E)
         d.putpixel((d.width - 1, 0), (0, 0, 0, 1))  # así miden todas lo mismo
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
