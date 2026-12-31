@@ -683,6 +683,8 @@ BASES_ARMA = {
     "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
     # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
+    # Los de generar_aspectos_cupones.py: cada uno, solo en los de su material.
+    **{f"{n}_{q}": [f"{m}_{b}"] for n, m in {"bosque": "wooden", "runas": "stone", "reloj": "copper", "cuervo": "iron", "sol": "golden", "dragon": "diamond", "segador": "netherite"}.items() for q, b in (("espada", "sword"), ("pico", "pickaxe"))},
 }
 
 

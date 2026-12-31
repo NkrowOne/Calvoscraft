@@ -250,7 +250,7 @@ public final class Taller {
 	}
 
 	private static ActionButton conseguirCupones(ServerPlayer j) {
-		return Cupones.ve(j) ? boton(Cupones.ICONO, "&fConseguir cupones", "&7Tienes " + Cupones.saldo(j.getUUID()), 220, orden("/cupones")) : null;
+		return Cupones.ve(j) ? boton("calvoscraft:premio_cupon", "&fConseguir cupones", "&7Tienes " + Cupones.saldo(j.getUUID()), 220, orden("/cupones")) : null;
 	}
 
 	/** «¤500 o 1 cupón». */
@@ -266,7 +266,7 @@ public final class Taller {
 			return List.of();
 		}
 		String texto = "Comprar por " + Cupones.cupones(cuesta) + " (" + Cupones.euros(cuesta) + ")";
-		return List.of(tiene < cuesta ? boton(Cupones.ICONO, "&7" + texto, "&7" + Cupones.faltan(cuesta - tiene), 220, null) : Ventanas.principal(boton(Cupones.ICONO, "&f" + texto, "&7Tienes " + Cupones.cupones(tiene), 220, orden("/cupones usar " + clave))), conseguirCupones(j));
+		return List.of(tiene < cuesta ? boton("calvoscraft:premio_cupon", "&7" + texto, "&7" + Cupones.faltan(cuesta - tiene), 220, null) : Ventanas.principal(boton("calvoscraft:premio_cupon", "&f" + texto, "&7Tienes " + Cupones.cupones(tiene), 220, orden("/cupones usar " + clave))), conseguirCupones(j));
 	}
 
 	static void preguntarCupones(ServerPlayer j, String clave) {
@@ -281,7 +281,7 @@ public final class Taller {
 			return;
 		}
 		mostrar(j, "¿Confirmas la compra?", List.of(texto("&fVas a comprar &e" + (a != null ? a.nombre() : o.nombre()) + " &fpor &e" + Cupones.cupones(cuesta) + " &f(" + Cupones.euros(cuesta) + "). Te " + (tiene - cuesta == 1 ? "quedará " : "quedarán ") + Cupones.cupones(tiene - cuesta) + ".")),
-			List.of(Ventanas.principal(boton(Cupones.ICONO, "&fComprar", null, 220, orden("/cupones usado " + clave)))), (a != null ? "/taller aspecto " : "/taller objeto ") + clave, 1);
+			List.of(Ventanas.principal(boton("calvoscraft:premio_cupon", "&fComprar", null, 220, orden("/cupones usado " + clave)))), (a != null ? "/taller aspecto " : "/taller objeto ") + clave, 1);
 	}
 
 	static void hacerCupones(ServerPlayer j, String clave) {

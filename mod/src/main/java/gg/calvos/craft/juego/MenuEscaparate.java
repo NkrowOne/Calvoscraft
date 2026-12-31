@@ -225,6 +225,10 @@ abstract class MenuEscaparate extends Botonera {
 		} else {
 			List<String> que = LAMINA.partir(a.que, 6, ANCHO);
 			int caben = !elige ? RENGLONES : this.indica() ? CON_INDICACION : CON_CUPONES;
+			for (int punto = a.que.length() - 1; que.size() > caben && (punto = a.que.lastIndexOf(". ", punto - 1)) > 0;) {
+				// Mejor una frase entera que dos a medias.
+				que = LAMINA.partir(a.que.substring(0, punto + 1), 6, ANCHO);
+			}
 			for (int k = 0; k < Math.min(caben, que.size()); k++) {
 				t.append(LAMINA.escribir("escaparate_linea" + k, 6, FICHA, k == caben - 1 && que.size() > caben ? LAMINA.recortar(que.get(k) + "……", 6, ANCHO) : que.get(k), SUAVE));
 			}

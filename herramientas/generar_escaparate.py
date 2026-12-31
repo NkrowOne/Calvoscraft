@@ -13,8 +13,9 @@ import numpy as np
 from PIL import Image
 
 import puesto
+from cupon import GRANATE, ROSA, ROSA2, cupon, euro
 from generar_menu_calvomatica import CLARO, HONDO, escritura, moneda
-from generar_menu_ivy import BLANCO, BRONCE, E, ESPACIOS, NOCHE, ORO2, RAIZ, RES, TINTA, Lienzo, piezas, tono
+from generar_menu_ivy import BLANCO, BRONCE, E, ESPACIOS, NOCHE, ORO2, RAIZ, RES, TINTA, TITULO, Lienzo, piezas, tono
 from generar_mochilas import COLORES as TELAS
 
 #: Las mismas cifras que en MenuEscaparate.java.
@@ -222,7 +223,7 @@ def muestras():
     return l.lista()
 
 
-BOTONES = {"oro": ((CLARO, ORO2), BRONCE), "verde": (((132, 222, 158), (74, 172, 104)), (36, 104, 60)), "gris": (((112, 122, 146), (84, 94, 118)), (44, 50, 66)), "azul": (((92, 138, 214), (54, 92, 164)), (24, 44, 88))}
+BOTONES = {"oro": ((CLARO, ORO2), BRONCE), "verde": (((132, 222, 158), (74, 172, 104)), (36, 104, 60)), "gris": (((112, 122, 146), (84, 94, 118)), (44, 50, 66)), "azul": (((92, 138, 214), (54, 92, 164)), (24, 44, 88)), "cupon": ((ROSA, ROSA2), GRANATE)}
 
 
 def boton(ancho, clase, alto=14.4):
@@ -244,6 +245,8 @@ def etiqueta(clase):
     elif clase == "premio":
         l.forma([(9 + r * math.sin(math.pi * k / 5), 5.6 - r * math.cos(math.pi * k / 5)) for k in range(10) for r in ((3.8, 1.7)[k % 2],)], CLARO)
         l.texto("Premio", 9, 13.3, 4.4, BLANCO, "ms")
+    elif clase == "cupon":
+        cupon(l, 9, 5.4, 4.6)
     else:
         moneda(l, 9, 5.4, 3.4)
     return l.lista()
@@ -254,10 +257,74 @@ def cerco(ancho=18):
     return l
 
 
-def relleno():
+def relleno(opaco=255):
     l = Lienzo(0, 0, 18, 18)
     l.caja(0.6, 0.6, 16.8, 16.8, 3, BLANCO)
+    im = l.lista()
+    im.putalpha(im.getchannel("A").point(lambda a: a * opaco // 255))
+    return im
+
+
+# --- Los cupones ----------------------------------------------------------------------------------------------------
+
+#: El cupón dentro de un texto: la misma letra que CUPON, en juego/Lamina.java.
+CUPON = "\ue0c0"
+
+
+def monedero():
+    """Encima del de las monedas mientras los precios se ven en cupones."""
+    l = Lienzo(118, -5, 56, 18)  # El juego no admite que suba más de lo que mide.
+    # Algo más alto, para que no asomen sus monedas.
+    l.caja(118, -4.9, 55, 14.4, 7.2, tono((255, 196, 196), ROSA2, -5, 10))
+    l.caja(118.9, -4, 53.2, 12.6, 6.3, (44, 10, 24))
+    cupon(l, 126.2, 2.2, 6.2)
     return l.lista()
+
+
+def elige(cupones):
+    """El botón que cambia los precios de monedas a cupones."""
+    l = Lienzo(100, 110, 69, 17)
+    l.caja(100.5, 111, 67, 14.6, 5.2, (3, 6, 14))
+    l.caja(101, 111.4, 66, 13.4, 4.8, (30, 44, 84))
+    x = 134.2 if cupones else 102
+    l.caja(x, 113.4, 31.8, 11, 4, GRANATE if cupones else BRONCE)
+    l.caja(x, 112.2, 31.8, 11, 4, tono(ROSA, ROSA2, 112, 124) if cupones else tono(CLARO, ORO2, 112, 124))
+    moneda(l, 107.4, 117.4, 3.3)
+    cupon(l, 139.8, 117.6, 3.7)
+    return l.lista()
+
+
+def indicacion():
+    """Señala el botón a quien aún no lo ha pulsado en esa tienda."""
+    l = Lienzo(98, 85, 73, 28)
+    for baja, c in ((1.2, (90, 50, 10)), (0, (255, 246, 214))):
+        l.caja(99, 85.6 + baja, 70, 20.4, 5, c)
+        l.forma([(145, 105 + baja), (155, 105 + baja), (150, 110.4 + baja)], c)
+    return l.lista()
+
+
+def con_cupones(tam, nombre, y):
+    """Añade a una letra el cupón y el euro, que Fredoka no trae. Devuelve lo que avanza cada uno, en sextos de píxel."""
+    archivo = RES / f"font/{nombre}.json"
+    datos = json.loads(archivo.read_text())
+    avances = {}
+    for c, q, ancho in ((CUPON, "cupon", tam * 1.4), ("€", "euro", tam * 0.75)):
+        arriba, alto = math.floor(y - tam * 1.15), math.ceil(tam * 1.6)
+        l = Lienzo(0, arriba, math.ceil(ancho), alto)
+        if q == "cupon":
+            cupon(l, ancho / 2, y - tam * 0.34, tam * 0.64)
+        else:
+            euro(l, tam * 0.03, y, tam, BLANCO)
+        im = l.lista().crop((0, 0, round(ancho * E), alto * E))
+        if im.getpixel((im.width - 1, 0))[3] == 0:
+            im.putpixel((im.width - 1, 0), (0, 0, 0, 1))
+        dibujo = f"escaparate_{q}_{tam:g}_{round((y - arriba) * 10)}"
+        im.save(RES / f"textures/font/{dibujo}.png", optimize=True)
+        datos["providers"].insert(1, {"type": "bitmap", "file": f"calvoscraft:font/{dibujo}.png", "height": alto, "ascent": TITULO[1] - arriba, "chars": [c]})
+        # La cuenta del juego: lo que mide, redondeado, y un punto más.
+        avances[c] = (math.floor(im.width / E + 0.5) + 1) * 6
+    archivo.write_text(json.dumps(datos, indent=1) + "\n")
+    return avances
 
 
 def main():
@@ -290,20 +357,27 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
         "cuerpo": {q: [piezas(cuerpo(c, e), -4, 18, letras, prov, f"escaparate_{q}{e:d}") for e in (False, True)] for q, c in TIENDAS.items()},
-        "etiquetas": {q: puesto.suelta(etiqueta(q), 157, letras, prov, f"escaparate_etiqueta_{q}") for q in ("precio", "tuyo", "premio")},
+        "etiquetas": {q: puesto.suelta(etiqueta(q), 157, letras, prov, f"escaparate_etiqueta_{q}") for q in ("precio", "tuyo", "premio", "cupon")},
         "pestana": {},
         "colores": piezas(muestras(), 97, 71, letras, prov, "escaparate_colores"),
         "color": [puesto.suelta(cerco(17), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
         "cerco": [puesto.suelta(cerco(), 139 + 18 * f, letras, prov, f"escaparate_cerco{f}") for f in range(2)],
         "relleno": [puesto.suelta(relleno(), 139 + 18 * f, letras, prov, f"escaparate_relleno{f}") for f in range(2)],
+        "material": [puesto.suelta(relleno(120), 139 + 18 * f, letras, prov, f"escaparate_material{f}") for f in range(2)],
+        "monedero": puesto.suelta(monedero(), -5, letras, prov, "escaparate_monedero"),
+        "elige": [piezas(elige(k), 100, 110, letras, prov, f"escaparate_elige{k:d}") for k in (False, True)],
+        "indicacion": piezas(indicacion(), 98, 85, letras, prov, "escaparate_indicacion"),
         "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 198))] for c in BOTONES},
         "alto": {c: puesto.suelta(boton(166, c, 33.6), 179, letras, prov, f"escaparate_alto_{c}") for c in BOTONES},
     }
-    trozos["pestana"] = {c: [puesto.suelta(boton_chico(w, c), 20, letras, prov, f"escaparate_pestana_{c}{w}") for w in (54, 81)] for c in ("oro", "azul")}
+    trozos["pestana"] = {c: {w: puesto.suelta(boton_chico(w, c), 20, letras, prov, f"escaparate_pestana_{c}{w}") for w in (54, 81, 37, 34, 52)} for c in ("oro", "azul")}
     (RES / "font/escaparate.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29)]
+    textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29), ("escaparate_pestana_chica", 6, 28.8), ("escaparate_elige", 5, 119.5), ("escaparate_indica0", 6.2, 94.2), ("escaparate_indica1", 6.2, 101.8)]
     textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 207.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 207.4), ("escaparate_alto", 10.0, 199.6), ("escaparate_alto_chico", 7.0, 198.6), ("escaparate_precio", 6.0, 170.8), ("escaparate_precio_largo", 5.0, 170.4)]
     medidas = dict(escritura(*t) for t in textos)
+    for nombre, tam, y in textos:
+        if nombre.startswith(("escaparate_boton", "escaparate_alto")):
+            medidas[str(float(tam))] |= con_cupones(tam, nombre, y)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_escaparate.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
 

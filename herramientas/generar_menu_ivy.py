@@ -295,6 +295,8 @@ def casillas():
     una("premio_monedas", lambda l: moneda(l, 8, 8, 6.6), (0, 0, 0, 0))
     una("premio_tirada", vale, (0, 0, 0, 0))
     una("premio_tragaperras", tragaperras, (0, 0, 0, 0))
+    from cupon import cupon  # Aquí, porque usa este archivo.
+    una("premio_cupon", lambda l: cupon(l, 8, 8, 7), (0, 0, 0, 0))
     # Botón sin dibujo: el dibujo está en el fondo.
     (RES / "items/nada.json").write_text(json.dumps({"model": {"type": "minecraft:empty"}}) + "\n")
 

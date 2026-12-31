@@ -38,6 +38,24 @@
    ]
   },
   {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_euro_7_86.png",
+   "height": 12,
+   "ascent": -167,
+   "chars": [
+    "\u20ac"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/escaparate_cupon_7_86.png",
+   "height": 12,
+   "ascent": -167,
+   "chars": [
+    "\ue0c0"
+   ]
+  },
+  {
    "type": "ttf",
    "file": "calvoscraft:fredoka.ttf",
    "size": 7.0,
