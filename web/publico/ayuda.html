@@ -424,6 +424,9 @@
     <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 850</strong></li>
     <li><b>Misiones</b><span>Hasta cuatro al día</span><strong>40 a 80</strong></li>
     <li><b><a href="#descubrir">Descubre la ciudad</a></b><span>Por cada lugar</span><strong>25</strong></li>
+    <li><b><a href="#descubrir-mundo">Descubre el mundo</a></b><span>Por cada lugar fuera de la ciudad</span><strong>25 a 200</strong></li>
+    <li><b><a href="#cabecillas">Cabecillas</a></b><span>Lejos de la ciudad</span><strong>20 a 40</strong></li>
+    <li><b><a href="#cabecillas">Mapas del tesoro</a></b><span>Uno al día</span><strong>120</strong></li>
     <li><b>Vender a Candela</b><span>Pedidos nuevos cada día</span><strong>15 a 250</strong></li>
     <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
     <li><b><a href="#juegos">Juegos del Calvo</a></b><span>Hasta 120 al día</span><strong>Hasta 40</strong></li>
@@ -853,7 +856,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
+<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="descubrir mundo lugares aldea templo mina naufragio cabecilla mapa tesoro monedas centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
   <img class="foto-guia" src="/img/ayuda-salvaje.webp" alt="Un bosque de cerezos en el mundo salvaje, con una ruina al fondo" width="1120" height="630" loading="lazy">
   <h2>El mundo salvaje</h2>
   <p class="entradilla">Supervivencia con cuevas, mazmorras y pueblos. Aquí otros jugadores pueden atacarte y solo está a salvo la <a href="#bases">base que protejas</a>.</p>
@@ -939,6 +942,28 @@
     <div class="parte">
       <img src="/img/ayuda-caza-trofeos.webp" alt="Los trofeos de las tres criaturas, sobre peanas de madera, en el césped de una parcela" width="1080" height="378" loading="lazy">
       <p>Recibes el trofeo la primera vez que ayudas a vencer a cada criatura. Para colocarlo, ve a tu parcela, escribe <code>/perfil trofeos</code> y elígelo.</p>
+    </div>
+  </details>
+  <details class="mas" id="descubrir-mundo">
+    <summary><span><b>Descubre el mundo</b><small>Aldeas, templos, minas y otros lugares con premio</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-descubrir-mundo.webp" alt="Menú Descubre el mundo, con los tipos de lugar, dónde se encuentran y las monedas que dan" width="1120" height="630" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Elige qué buscar.</b> Escribe <code>/descubrir mundo</code>: hay treinta tipos de lugar, con las monedas que dan y dónde se encuentran.</li>
+        <li><b>Entra en uno.</b> La primera vez que visites cada tipo recibirás de 40 a 200 monedas.</li>
+        <li><b>Sigue explorando.</b> Cada lugar nuevo de un tipo que ya conoces da 25 monedas.</li>
+      </ol>
+    </div>
+  </details>
+  <details class="mas" id="cabecillas">
+    <summary><span><b>Cabecillas y mapas del tesoro</b><small>Criaturas con nombre propio y cofres con guardianes</small></span></summary>
+    <div class="parte">
+      <img src="/img/ayuda-cabecilla.webp" alt="Un cabecilla con casco de oro, su nombre sobre la cabeza y su barra de vida en la parte superior de la pantalla" width="1120" height="630" loading="lazy">
+      <ol class="lista-pasos">
+        <li><b>Explora lejos de la ciudad.</b> De vez en cuando aparece cerca un cabecilla: es más grande y más fuerte que las demás criaturas.</li>
+        <li><b>Véncelo.</b> Ganas de 20 a 40 monedas. Si lo hacéis en grupo, cobra quien haya ayudado de verdad.</li>
+        <li><b>Busca el tesoro.</b> Algunos llevan un mapa. Sigue la flecha, vence a los guardianes y abre el cofre antes de 25 minutos: guarda 120 monedas y varios objetos. Si pierdes la flecha, escribe <code>/tesoro</code>.</li>
+      </ol>
     </div>
   </details>
   <details class="mas" id="globo-carga">
@@ -1353,6 +1378,8 @@
       <li><button type="button" data-copiar="/ciudad">/ciudad</button><span>Vuelve a la plaza. También sirve <i>/spawn</i>.</span></li>
       <li><button type="button" data-copiar="/salvaje">/salvaje</button><span>Te lleva a un lugar al azar del mundo salvaje.</span></li>
       <li><button type="button" data-copiar="/descubrir">/descubrir</button><span>Los lugares de la ciudad que conviene conocer, con premio.</span></li>
+      <li><button type="button" data-copiar="/descubrir mundo">/descubrir mundo</button><span>Las construcciones de fuera de la ciudad que dan monedas.</span></li>
+      <li><button type="button" data-copiar="/tesoro">/tesoro</button><span>El camino hasta tu tesoro, si tienes un mapa.</span></li>
       <li><button type="button" data-copiar="/base">/base</button><span>Consulta tus bases del mundo salvaje y sus torretas.</span></li>
       <li><button type="button" data-copiar="/globo">/globo</button><span>El camino hasta el globo de carga, si hay uno.</span></li>
       <li><button type="button" data-copiar="/caza">/caza</button><span>El camino hasta la criatura más cercana, durante la noche de caza.</span></li>

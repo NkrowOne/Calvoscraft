@@ -157,7 +157,8 @@ public final class Comandos {
 				.then(argument("numero", IntegerArgumentType.integer(1)).executes(c -> con(c, (j, x) -> Novedades.abrir(j, IntegerArgumentType.getInteger(x, "numero")))))
 		);
 		d.register(
-			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.abrir(j)))
+			literal("descubrir").executes(c -> con(c, (j, x) -> Descubre.pedir(j, Proteccion.ciudad(j) ? "ciudad" : "mundo")))
+				.then(literal("mundo").executes(c -> con(c, (j, x) -> Explora.abrir(j))))
 				.then(argument("lugar", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Descubre.pedir(j, StringArgumentType.getString(x, "lugar")))))
 		);
 		d.register(literal("globo").executes(c -> con(c, (j, x) -> Carga.guiar(j))));
@@ -374,6 +375,7 @@ public final class Comandos {
 		Juegos.comandos(d);
 		Concurso.comandos(d);
 		Caza.comandos(d);
+		Tesoros.comandos(d);
 		Administracion.registrar(d);
 		d.register(literal("p").executes(c -> desdeCasa(c, (j, x) -> miParcela(j))).redirect(parcela));
 	}
