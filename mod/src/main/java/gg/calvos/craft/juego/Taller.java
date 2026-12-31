@@ -172,7 +172,7 @@ public final class Taller {
 			boolean suya = Armas.tiene(j.getUUID(), a);
 			l.add(boton(a.modelo(), (suya ? a.rareza().color : "&7") + a.nombre(), (suya ? "&aConseguida" : "&7Sin conseguir") + " &7· " + a.tipo().nombre, 160, orden("/taller ver " + a.clave())));
 		}
-		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. Se entregan listas para usar y no las pierdes al morir.")), l, "/arsenal", 3);
+		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + cuenta(j).armas.size() + " de " + Armas.TODAS.size() + "&f. No las pierdes al morir. Se desgastan con el uso y las repara Roque en su taller.")), l, "/arsenal", 3);
 	}
 
 	private static String consigue(ServerPlayer j, Armas.Arma a) {
@@ -196,10 +196,13 @@ public final class Taller {
 				l.add(canje(j, a.clave(), a.canje()));
 				l.add(boton("calvoscraft:premio_tirada", "&fCápsula de armas", "&7En la Calvomática", 220, orden("/calvomatica armas")));
 			}
+		} else if (Armas.gastada(j, a)) {
+			como = "&cNo tiene durabilidad y no sirve hasta que Roque la repare.";
+			l.add(Ventanas.principal(boton("anvil", "&fRepararla en el taller", "&7Una flecha te guía hasta Roque", 220, orden("/taller"))));
 		} else if (Armas.laTiene(j, a)) {
 			como = "&aEstá en tu inventario o en tu baúl.";
 		} else {
-			como = "&7Recibirás otra sin encantamientos. La anterior dejará de servir.";
+			como = "&7Recibirás otra sin encantamientos e igual de gastada. La anterior dejará de servir.";
 			l.add(Ventanas.principal(boton("chest", "&fRecuperarla", "&7Es gratis", 220, orden("/taller recuperar " + a.clave()))));
 		}
 		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Armas.muestra(a), a.rareza().color + "&l" + a.nombre() + "\n" + a.rareza().color + a.rareza().nivel + "\n&f" + a.tipo().cifras() + (a.tipo().diamante() ? " · De diamante" : "")), texto("&f" + a.que() + "\n&7La habilidad solo afecta a las criaturas.\n" + como)), l, "/taller armas", 1);
