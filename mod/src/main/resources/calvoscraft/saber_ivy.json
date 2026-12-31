@@ -564,6 +564,10 @@
  "preguntas": ["cómo guardo mis cosas", "dónde guardo mis objetos", "abrir mi baúl", "hay enderchest", "tengo un cofre personal", "dónde dejo mis items", "guardar el inventario", "para qué sirve el baúl"],
  "respuesta": ["Escribe \"/baul\" en cualquier punto de la ciudad: es tu baúl personal, y nadie más puede abrirlo. Con \"/baul guardar\" guardas en él tu inventario.", "Guarda tus objetos de supervivencia en \"/baul\". Si estás en modo creativo, sal antes con \"/creativo\"."]},
 
+{"id": "premio_baul", "tema": "encontrar un premio que no te cabía",
+ "preguntas": ["he ganado un premio y no lo tengo", "no me ha llegado el premio", "no encuentro el objeto que he ganado", "me han dado un premio con el inventario lleno", "qué pasa si gano algo con el inventario lleno", "dónde está el regalo que no me cabía"],
+ "respuesta": "Los premios que no caben en tu inventario se guardan en tu baúl. Escribe \"/baul\" en cualquier punto de la ciudad para recogerlos."},
+
 {"id": "mochila", "tema": "conseguir y usar una mochila",
  "preguntas": ["cómo consigo una mochila", "dónde se compran las mochilas", "cómo abro la mochila", "hay mochilas", "para qué sirve la mochila", "cuánto cuesta una mochila", "llevar más cosas encima", "tengo el inventario lleno en el mundo salvaje", "guardar cosas en la mochila"],
  "respuesta": "Escribe \"/sastreria\" y sigue la flecha hasta la abuela Pura: 9 huecos por 150 monedas, 18 por 750 y 27 por 2250. Ábrela con clic derecho, con la tecla I del modpack o con \"/mochila\".",
@@ -583,7 +587,7 @@
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
- "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Si una se queda sin durabilidad, repárala en \"/taller\"."},
+ "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: Roque las deja como nuevas en \"/taller\"."},
 
 {"id": "aspectos", "tema": "los aspectos para escudos y armas",
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
@@ -600,6 +604,10 @@
 {"id": "taller", "tema": "el taller de Roque",
  "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
  "respuesta": "Escribe \"/taller\" en la ciudad y sigue la flecha hasta Roque: repara, mejora, graba y desguaza tu equipo. En su vitrina hay tres piezas encantadas, que cambian cada día."},
+
+{"id": "mantenimiento", "tema": "el mantenimiento de las armas especiales",
+ "preguntas": ["mi arma especial está inutilizada", "mi arma especial ya no hace daño", "cómo hago el mantenimiento de un arma", "mantenimiento de las armas", "se ha gastado mi arma especial", "cuánto cuesta el mantenimiento"],
+ "respuesta": "Las armas especiales se gastan con el uso, pero no se rompen. Si una queda inutilizada, escribe \"/taller\" y sigue la flecha: Roque la deja como nueva. El yunque y Reparación no sirven con ellas."},
 
 {"id": "taller_mejorar", "tema": "mejorar los encantamientos",
  "preguntas": ["subir el nivel de un encantamiento", "mejorar mi espada con monedas", "mejorar un encantamiento", "pagar por un encantamiento", "poner filo a mi espada", "encantar con monedas"],
@@ -693,11 +701,13 @@
 
 {"id": "ir", "tema": "ir con otro jugador",
  "preguntas": ["cómo voy con un amigo", "voy donde un amigo", "tp a un amigo", "ir con otro jugador", "cómo hago tpa", "teletransportarme a un amigo", "teletransportarme a un jugador", "reunirme con alguien", "ir donde está mi amigo", "tp a otro jugador"],
- "respuesta": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes hacerlo en el mapa de la tecla M: abre las opciones de tu amigo y pulsa «Ir a su lado». La otra persona debe aceptar tu petición de teletransporte.",
+ "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
 
 {"id": "traer", "tema": "traer a otro jugador",
  "preguntas": ["cómo traigo a un amigo", "que venga mi amigo", "tpahere", "traer a alguien conmigo", "tp a mí de otro jugador"],
- "respuesta": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición de teletransporte.",
+ "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
 
 {"id": "aceptar", "tema": "aceptar una petición de teletransporte",
  "preguntas": ["cómo acepto un tp", "aceptar una petición", "tpaccept", "rechazar un tp", "cómo rechazo una solicitud", "me han enviado un tpa"],

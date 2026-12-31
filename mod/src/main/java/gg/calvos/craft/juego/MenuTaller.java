@@ -36,7 +36,7 @@ import net.minecraft.world.item.component.ItemLore;
 public final class MenuTaller extends Botonera {
 	static final String CLAVE = "taller", QUIEN = "roque";
 	private static final Lamina LAMINA = new Lamina("menu_taller.json", "taller");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xB9C4DA, APAGADO = 0x7C879E, TINTA = 0x3E2608, NINGUNO = -1;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xB9C4DA, APAGADO = 0x7C879E, TINTA = 0x3E2608, ROTO = 0xFF9A8A, NINGUNO = -1;
 	/** El centro de cada columna, y su borde. */
 	private static final int[] CENTRO = {34, 88, 142};
 	/** Tres columnas iguales, de la primera a la última casilla del inventario. */
@@ -104,8 +104,9 @@ public final class MenuTaller extends Botonera {
 	}
 
 	static void abrir(ServerPlayer j) {
-		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, Pagina.TRABAJOS, NINGUNO, frase.isEmpty() ? "¿Qué te arreglo?" : frase);
+		int cual = primero(j);
+		String frase = cual != NINGUNO && Propio.rota(j.getInventory().getItem(cual)) ? "Trae, que esa ya no corta ni el aire." : Vecinos.fraseTienda(j, CLAVE);
+		abrir(j, Pagina.TRABAJOS, cual, frase.isEmpty() ? "¿Qué te arreglo?" : frase);
 	}
 
 	static void vitrina(ServerPlayer j) {
@@ -121,9 +122,16 @@ public final class MenuTaller extends Botonera {
 		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuTaller(id, inventario, j, pagina, hueco), m.titulo(frase)), frase);
 	}
 
-	/** Lo que tiene en la mano; si no se puede trabajar, lo más gastado de lo que lleva encima. */
+	/** Un arma inutilizada, que es a lo que habrá venido; si no lleva, lo que tiene en la mano, y si no se puede trabajar, lo más gastado de lo que lleva encima. */
 	private static int primero(ServerPlayer j) {
 		Inventory inv = j.getInventory();
+		if (Propio.rota(inv.getSelectedItem())) {
+			return inv.getSelectedSlot();
+		}
+		int rota = IntStream.rangeClosed(0, Inventory.SLOT_OFFHAND).filter(n -> Propio.rota(inv.getItem(n))).findFirst().orElse(NINGUNO);
+		if (rota != NINGUNO) {
+			return rota;
+		}
 		if (Forja.vale(inv.getSelectedItem())) {
 			return inv.getSelectedSlot();
 		}
@@ -288,7 +296,7 @@ public final class MenuTaller extends Botonera {
 		int cuesta = Forja.arreglo(i), equipo = Forja.equipo(this.jugador);
 		boolean gratis = this.vales() > 0;
 		if (!this.tactil || cuesta > 0) {
-			this.principal(icono(Items.ANVIL, cuesta == 0 ? "&7Reparar" : gratis ? "&fReparar gratis" : "&fReparar por ¤" + Texto.numero(cuesta), cuesta == 0 ? "&7No hace falta" : gratis ? "&7Te quedan " + this.vales() : "&7Quedará como nuevo"),
+			this.principal(icono(Items.ANVIL, (cuesta == 0 ? "&7" : "&f") + this.reparar(cuesta), cuesta == 0 ? "&7No hace falta" : gratis ? "&7Te quedan " + this.vales() : Propio.rota(this.objeto()) ? "&7Está inutilizado y quedará como nuevo" : "&7Quedará como nuevo"),
 				j -> this.hacer(q -> this.contestar(Forja.reparar(j, q))));
 		}
 		List<ItemStack> sale = Forja.desguace(i);
@@ -307,6 +315,12 @@ public final class MenuTaller extends Botonera {
 			this.boton(this.pie() - 1, 1, 1, VITRINA.get(), j -> this.verVitrina());
 			this.boton(17, 1, 1, icono(Items.CHEST, "&fElegir otro objeto", "&7De los que llevas encima"), j -> this.ir(Pagina.ELEGIR, "¿Qué ponemos en el yunque?"));
 		}
+	}
+
+	/** Lo que dice el botón principal. Las armas que no se rompen llevan mantenimiento; lo demás se repara. */
+	private String reparar(int cuesta) {
+		String que = Propio.noSeRompe(this.objeto()) ? "Mantenimiento" : "Reparar";
+		return cuesta == 0 ? que : this.vales() > 0 ? que + " gratis" : que + " por ¤" + Texto.numero(cuesta);
 	}
 
 	private void tarjeta(int k, Item icono, String nombre, String nota, boolean viva, Consumer<ServerPlayer> accion) {
@@ -536,11 +550,12 @@ public final class MenuTaller extends Botonera {
 		if (i.isEmpty()) {
 			t.append(LAMINA.centrar("taller_pista", 6.2, CENTRADO, "Elige un objeto de tu inventario", CLARO));
 		} else {
-			int queda = i.getMaxDamage() - i.getDamageValue();
+			boolean rota = Propio.rota(i);
+			int queda = rota ? 0 : i.getMaxDamage() - i.getDamageValue();
 			// El nombre lo traduce cada cliente: aquí va cómo está, y el objeto lleva el suyo al pasar por encima.
-			String estado = !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
-			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado, CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
-				.append(arte(d.getAsJsonArray("barra"), Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)));
+			String estado = rota ? "Inutilizado" : !i.isDamaged() ? "Como nuevo" : queda * 4 >= i.getMaxDamage() * 3 ? "Poco gastado" : queda * 4 > i.getMaxDamage() ? "Gastado" : "Muy gastado";
+			t.append(LAMINA.centrar("taller_uso", 6.2, IZQUIERDA, estado, rota ? ROTO : CLARO)).append(LAMINA.centrar("taller_uso", 6.2, DERECHA, Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()), CLARO))
+				.append(arte(d.getAsJsonArray("barra"), rota ? 0 : Math.clamp(Math.round(20F * queda / i.getMaxDamage()), 1, 20)));
 		}
 		for (int k = 0; k < PUESTO.length && !solo; k++) {
 			if (this.jugador.getInventory().getItem(39 - k).isEmpty()) {
@@ -565,7 +580,6 @@ public final class MenuTaller extends Botonera {
 		this.dibujarObjeto(t, false);
 		ItemStack i = this.objeto();
 		int cuesta = Forja.arreglo(i), equipo = Forja.equipo(this.jugador);
-		boolean gratis = this.vales() > 0;
 		List<ItemStack> sale = Forja.desguace(i);
 		boolean[] vivas = {!i.isEmpty(), !i.isEmpty(), !sale.isEmpty()};
 		String[] nombres = {"Mejorar", "Grabar nombre", "Desguazar"}, notas = {"Encantamientos", i.isEmpty() ? "Nombre propio" : "¤" + Forja.GRABADO, sale.isEmpty() ? "No disponible" : "Recibes material"};
@@ -574,7 +588,7 @@ public final class MenuTaller extends Botonera {
 			t.append(LAMINA.centrar("taller_precio", 5.8, CENTRO[k], notas[k], vivas[k] ? SUAVE : APAGADO));
 		}
 		this.dibujarSegundo(t, equipo > 0 ? "Equipo ¤" + Texto.numero(equipo) : "Equipo", equipo > 0);
-		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita reparación" : gratis ? "Reparar gratis" : "Reparar por ¤" + Texto.numero(cuesta), cuesta > 0);
+		dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.reparar(cuesta), cuesta > 0);
 	}
 
 	private void dibujarMejoras(MutableComponent t) {

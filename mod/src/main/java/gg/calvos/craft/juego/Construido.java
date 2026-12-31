@@ -39,7 +39,7 @@ final class Construido {
 	private static final int APUNTADOS = 64;
 	private static final int CADUCA = 20 * 60 * 5;
 	private static final AttachmentType<Map<UUID, List<Long>>> PUESTOS = AttachmentRegistry.createPersistent(
-		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "puestos"), Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG.listOf())
+		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "construido"), Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG.listOf())
 	);
 
 	private record Consulta(CompletableFuture<Map<Long, UUID>> respuesta, int hasta) {
