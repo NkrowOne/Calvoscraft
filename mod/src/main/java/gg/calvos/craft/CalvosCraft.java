@@ -10,6 +10,7 @@ import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.Tumbas;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Ambientes;
+import gg.calvos.craft.juego.Anuncios;
 import gg.calvos.craft.juego.Armas;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.Administradores;
@@ -175,6 +176,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Discord.registrar();
 		Copias.registrar();
 		Reinicio.registrar();
+		Anuncios.registrar();
 		Peticiones.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));

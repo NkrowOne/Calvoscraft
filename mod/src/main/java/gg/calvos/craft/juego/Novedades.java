@@ -106,6 +106,18 @@ public final class Novedades {
 		}
 	}
 
+	/** La de la última actualización: cambia con cada una. */
+	static String id() {
+		return todas.getFirst().id;
+	}
+
+	/** La última actualización, como está en novedades.json y con su fecha. */
+	static JsonObject ultima() {
+		JsonObject o = leer().getAsJsonArray("actualizaciones").get(0).getAsJsonObject();
+		o.addProperty("fecha", todas.getFirst().fecha.toString());
+		return o;
+	}
+
 	private static String solo(JsonObject o) {
 		return o.has("solo") ? o.get("solo").getAsString() : null;
 	}

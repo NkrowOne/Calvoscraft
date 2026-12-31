@@ -46,12 +46,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Caza {
 	/** Por participar, una vez cada noche, y por cada criatura que se ayuda a vencer. */
-	private static final int PARTICIPAR = 200, MONEDAS = 200;
+	static final int PARTICIPAR = 200, MONEDAS = 200;
 	/** El daño que hay que haberle hecho a una que escapa para que cuente como participar. */
 	private static final float PELEA = 40;
 	private static final String MOTIVO = "Noche de caza";
 	private static final LocalTime HORA = LocalTime.of(21, 0);
-	private static final int DURA = 45, AVISA = 10, BUSCA = 2;
+	static final int DURA = 45;
+	private static final int AVISA = 10, BUSCA = 2;
 	/** Para probarla sin esperar al miércoles: minutos que faltan desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.caza", -1);
 	private static final LocalDateTime ARRANQUE = LocalDateTime.now(Economia.ZONA);
