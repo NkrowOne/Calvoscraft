@@ -293,6 +293,7 @@ public final class Bienvenida {
 		Economia.activo(j);
 		Antiguedad.alEntrar(j.getUUID());
 		Amistades.llega(j);
+		Vinculos.entra(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));
