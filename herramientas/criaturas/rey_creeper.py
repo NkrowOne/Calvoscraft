@@ -261,16 +261,18 @@ def figura(molde):
         (0, nada), (0.10, {**c(-0.7), **k(-2)}), (0.20, {**c(-0.3, 0, 0, 0.9, 1.2), **t(0, 4, -1), **k(-3, 14, -2), **cejas(-0.2)}), (0.32, {**k(-2, 24, -3), **cejas(0.5)}), (0.42, {**c(-0.8, 0, 0, 0.9, 1.2), **k(-3, 22, -3), **cejas(-0.2)}),
         (0.52, {**c(-0.3, 0, 0, -0.9, -1.2), **t(0, -4, 1), **k(-3, -14, 2)}), (0.62, {**k(-1, -24, 3), **cejas(0.5)}), (0.70, {**c(-0.5), **t(), **k(-9, -4, 5), **cejas(-0.5), **corona(0, 0, 2.5)}),
         (0.745, {**c(0.5), **k(7, 0, -6), **cejas(0.8), **corona(1.2, 0, 3)}, "golpe"), (0.775, {**c(-0.4), **k(-1, 0, 2), **cejas(-0.3), **corona(0, 0, -1)}, "golpe"), (0.81, {**k(2, 0, 0), **corona()}), (0.90, {**c(-0.7), **k(-2), **cejas(-0.3)}), (1, nada)], (0.12, 0.38, 0.505, 0.68, 0.86), 8.0))
-    # Anda como un creeper con prisas de rey: las patas, en diagonal, y el cuerpo, bamboleándose encima.
-    trote = {"pie00": 0.0, "pie11": 0.04, "pie01": 0.5, "pie10": 0.54}
-    va = lambda y, s, gx=0.0, g=1.0: {**c(y, 0, gx, 1.3 * s * g, 2.6 * s * g, 2.5 * s * g), **t(0, -4 * s * g, -2.2 * s * g)}
-    ciclo = lambda baja, sube, gx, g, cab: [(0, {**va(baja, 1, gx, g), **k(cab, 2 * g, -2.4 * g)}), (0.25, {**va(sube, 0.2, gx * 0.8, g), **k(cab + 3, 0, 0)}), (0.5, {**va(baja, -1, gx, g), **k(cab, -2 * g, 2.4 * g)}), (0.75, {**va(sube, -0.2, gx * 0.8, g), **k(cab + 3, 0, 0)}), (1, {**va(baja, 1, gx, g), **k(cab, 2 * g, -2.4 * g)})]
-    f.marcha("paso", 18, 1.0, trote, ciclo(-0.9, 0.3, 0, 1.0, -2), alto=3.0, apoyo=0.64, punta=10)
-    f.marcha("andar", 28, 3.2, trote, ciclo(-1.7, 0.7, -2, 1.2, -2), alto=4.0, apoyo=0.54, punta=16)
-    f.marcha("prisa", 44, 7.5, trote, ciclo(-2.4, 1.3, -6, 1.2, 3), alto=5.0, apoyo=0.38, punta=20)
-    f.marcha("estampida", 76, 17.0, {"pie00": 0.0, "pie01": 0.10, "pie10": 0.50, "pie11": 0.60}, [(0, c(-2.4, 0, -5)), (0.25, c(1.8, 0, 2)), (0.5, c(-2.0, 0, 5)), (0.75, c(2.0, 0, -1)), (1, c(-2.4, 0, -5))], alto=6.0, apoyo=0.22, punta=22)
-    f.marcha("gira", 40, 70, trote, [(0, va(-0.8, 1)), (0.5, va(-0.8, -1)), (1, va(-0.8, 1))], rumbo="giro", alto=3.0)
-    f.marcha("lado", 18, 1.2, trote, [(0, va(-0.8, 1)), (0.5, va(-0.8, -1)), (1, va(-0.8, 1))], rumbo="lado", alto=3.0)
+    # Anda balanceando la barriga: se apoya entero en las dos patas de un lado mientras adelanta las dos del otro. En diagonal, como los creepers pequeños, las de delante y las de detrás se atravesarían.
+    lados = {"pie00": 0.0, "pie10": 0.0, "pie01": 0.5, "pie11": 0.5}
+    # vuelca: hacia el lado en que se apoya; tuerce: hacia el que adelanta.
+    va = lambda y, vuelca, tuerce, gx, g: {**c(y, 0, gx, 1.9 * vuelca * g, -2.4 * vuelca * g, 3.0 * tuerce * g), **t(0, -5.0 * tuerce * g, -1.4 * vuelca * g), **capas(0, 0, 1.2 * vuelca * g, 2.4 * vuelca * g)}
+    ciclo = lambda baja, sube, gx, g, cab: [(0, {**va(baja, -0.15, 1, gx, g), **k(cab - 2, 1.5 * g, -0.6 * g)}), (0.25, {**va(sube, 1, 0.1, gx * 0.8, g), **k(cab + 2, 0, 3.0 * g), **corona(0.4)}), (0.5, {**va(baja, 0.15, -1, gx, g), **k(cab - 2, -1.5 * g, 0.6 * g), **corona()}),
+        (0.75, {**va(sube, -1, -0.1, gx * 0.8, g), **k(cab + 2, 0, -3.0 * g), **corona(0.4)}), (1, {**va(baja, -0.15, 1, gx, g), **k(cab - 2, 1.5 * g, -0.6 * g), **corona()})]
+    f.marcha("paso", 18, 1.0, lados, ciclo(-0.9, 0.4, 0, 1.0, -2), alto=3.0, apoyo=0.62, punta=10)
+    f.marcha("andar", 28, 3.2, lados, ciclo(-1.7, 0.9, -2, 1.3, -2), alto=4.0, apoyo=0.54, punta=16)
+    f.marcha("prisa", 44, 7.5, lados, ciclo(-2.4, 1.6, -6, 1.4, 3), alto=5.0, apoyo=0.38, punta=20)
+    f.marcha("estampida", 76, 17.0, lados, ciclo(-2.6, 2.2, -4, 1.2, 0), alto=6.0, apoyo=0.24, punta=22)
+    f.marcha("gira", 24, 70, lados, ciclo(-0.8, 0.3, 0, 0.7, -1), rumbo="giro", alto=3.0)
+    f.marcha("lado", 16, 1.2, {"pie00": 0.0, "pie01": 0.0, "pie10": 0.5, "pie11": 0.5}, [(0, c(-0.9)), (0.25, c(0.4, 0, 1)), (0.5, c(-0.9)), (0.75, c(0.4, 0, -1)), (1, c(-0.9))], rumbo="lado", alto=3.0)
 
     # --- Lo que hace ---------------------------------------------------------------------------------------------------------------
     tarde = {"capa1": 0.04, "capa2": 0.09, "corona": 0.03}

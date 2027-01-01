@@ -138,10 +138,10 @@ class Molde:
 
     def pieza(self, nombre, eje, centro=None):
         """Desde ahora las caras son de esta pieza. La escultura es una sola, así que donde se juntan dos piezas casan la forma, el dibujo y las sombras.
-        @param eje dónde está su articulación @param centro el de su modelo, si no es la articulación: ninguna cara puede pasar de 24 píxeles desde él"""
+        @param eje dónde está su articulación @param centro el de su modelo, si no es la articulación: ninguna cara puede pasar de 24 píxeles desde él. Basta con decirlo la primera vez"""
         self.piezas.setdefault(nombre, Liso(self.px))
         self.articula[nombre] = np.array(eje, float)
-        self.ejes[nombre] = self.articula[nombre] if centro is None else np.array(centro, float)
+        self.ejes[nombre] = self.ejes.get(nombre, self.articula[nombre]) if centro is None else np.array(centro, float)
         self.liso, self._eje = self.piezas[nombre], self.ejes[nombre]
         return self
 
