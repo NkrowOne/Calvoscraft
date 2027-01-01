@@ -11,11 +11,11 @@ from fachadas import HIEDRA, HUECOS, NERVIOS, PILARES, TIESTOS, hoja, losa
 from piezas import mezcla
 
 VERDE = [("fern", 3), ("azalea", 2), ("flowering_azalea", 2), ("short_grass", 2)]
-ROJAS = [("poppy", 4), ("red_tulip", 4), ("white_tulip", 1), ("fern", 2)]
-BLANCAS = [("oxeye_daisy", 4), ("white_tulip", 3), ("lily_of_the_valley", 2), ("fern", 2)]
-AZULES = [("cornflower", 4), ("azure_bluet", 2), ("allium", 2), ("fern", 2)]
+ROJAS = [("poppy", 4), ("red_tulip", 5), ("white_tulip", 1), ("fern", 1)]
+BLANCAS = [("oxeye_daisy", 5), ("white_tulip", 4), ("lily_of_the_valley", 2), ("fern", 1)]
+AZULES = [("cornflower", 5), ("azure_bluet", 2), ("allium", 3), ("fern", 1)]
 ROSAS = [("pink_tulip", 4), ("allium", 2), ("white_tulip", 1), ("flowering_azalea", 2), ("fern", 1)]
-CALIDAS = [("orange_tulip", 4), ("dandelion", 2), ("red_tulip", 2), ("fern", 2)]
+CALIDAS = [("orange_tulip", 5), ("dandelion", 3), ("red_tulip", 2), ("fern", 1)]
 MORADAS = [("allium", 4), ("orange_tulip", 2), ("pink_tulip", 2), ("fern", 1)]
 COLORES = [("red_tulip", 2), ("orange_tulip", 2), ("dandelion", 2), ("cornflower", 2), ("allium", 2), ("pink_tulip", 2)]
 SILVESTRES = [("short_grass", 5), ("fern", 4), ("dandelion", 1), ("azure_bluet", 1), ("azalea", 2)]
@@ -139,8 +139,11 @@ def museo(o, g):
                     if g.rng.random() < 0.6:
                         g.cuelga(c, u, j - 1, g.rng.randint(1, 3), 0)
     for c in (o.f, o.t):  # bandejas de madera que cruzan las púas, a alturas distintas
-        for (a, b), j in (((1, 4), 13), ((7, 10), 17), ((2, 5), 21)):
-            g.jardinera(c, a, b, j, ROJAS, k=-2, ramas=0.7)
+        for (a, b), j in (((1, 4), 13), ((7, 10), 17), ((1, 5), 21)):
+            g.jardinera(c, a, b, j, ROJAS, k=-2, ramas=0.75, largo=4)
+        for u in (1, 3, 5, 6, 8, 10):  # y flores al pie de las púas, encima del rótulo
+            c.pon(u, 8, -1, "moss_block")
+            c.pon(u, 9, -1, mezcla(g.rng, ROJAS))
     for c in o.lados:
         n = c.largo
         for (a, b), j in (((2, 5), 17), ((8, 11), 13), ((7, 10), 21)):
@@ -309,6 +312,8 @@ def musicalvos(o, g):
     for c in (o.f, o.t):
         for a, b in ((2, 3), (8, 9)):
             g.jardinera(c, a, b, 17, ROSAS, k=-2, madera="dark_oak", ramas=0.6)
+            g.jardinera(c, a, b, 9, BLANCAS, madera="dark_oak", ramas=0, puntas=False)
+            g.cae(c, (a, b), 24, (1, 3), hojas=0.6)
     for c in o.lados:
         for j, f in ((9, ROSAS), (13, BLANCAS), (17, ROSAS), (21, BLANCAS)):
             g.ventanas(c, j, f, (0, 2) if j in (9, 17) else (1,), madera="dark_oak", ramas=0.5)
@@ -372,7 +377,13 @@ def pizza(o, g):
         for u in range(c.largo):
             if g.rng.random() < 0.22:
                 g.cuelga(c, u, 16, g.rng.randint(1, 3))
-    g.trepa(o.f, 0, 8, 16, 2, hojas=0.5, mata=BUGANVILLA)
+    for c in (o.f, o.t):
+        g.ventanas(c, 9, ROJAS, (0, 2), ramas=0.5, largo=1)
+        for u in range(4, 8):
+            if "iron_bars" in c.ver(u, 10, -1):
+                c.pon(u, 10, -1, mezcla(g.rng, SETO))
+    g.trepa(o.f, 0, 8, 17, 2, hojas=0.6, mata=BUGANVILLA)
+    g.trepa(o.t, 11, 1, 17, 2, hojas=0.6, mata=BUGANVILLA)
 
 
 def bar(o, g):
