@@ -146,6 +146,18 @@
      ]
     },
     {
+     "icono": "calvoscraft:fiesta/bola",
+     "dibujo": "fiesta",
+     "titulo": "Party Club Sahur",
+     "cambios": [
+      "La Sala de Fiestas ahora se llama &eParty Club Sahur &fy estrena edificio. Escribe &e/fiesta&f y sigue la flecha.",
+      "En la entrada solo se oyen los graves. La música se abre y sube a medida que bajas a La Pista.",
+      "Con el pase VIP puedes pinchar en la cabina: humo, confeti, bocina y subidones durante un minuto y medio.",
+      "Pide en un reservado una botella con bengalas, por &e¤150&f, y brinda con toda la sala VIP.",
+      "Las copas cuestan &e¤10&f. Si bebes varias seguidas, te mareas."
+     ]
+    },
+    {
      "icono": "filled_map",
      "dibujo": "pasaporte",
      "titulo": "Tu pasaporte",

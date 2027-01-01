@@ -573,7 +573,7 @@ public final class Perfil {
 		l.addAll(List.of(
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Rueda y máquinas", "/casino").enCiudad(j),
-			opcion(Forma.AZULEJO, "fiesta", "calvoscraft:fiesta/bola", "Sala de Fiestas", "Música y baile", "/fiesta").enCiudad(j),
+			opcion(Forma.AZULEJO, "fiesta", "calvoscraft:fiesta/bola", "Party Club Sahur", "Música y baile", "/fiesta").enCiudad(j),
 			opcion(Forma.AZULEJO, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado").enCiudad(j),
 			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria").enCiudad(j),
 			opcion(Forma.AZULEJO, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y otros aspectos", "/arsenal").enCiudad(j),

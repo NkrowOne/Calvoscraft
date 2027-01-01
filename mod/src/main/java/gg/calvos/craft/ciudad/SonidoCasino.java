@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 public final class SonidoCasino {
 	/** Lo que dura cada tema hasta que entra el siguiente, en tics. El final de uno se funde con el principio del otro. */
 	private static final int[] DURA = {1980, 1870, 1980, 1880, 1980, 1970};
-	/** De fondo: por debajo del efecto más flojo de las máquinas y unos 10 dB por debajo de la sala más tranquila de la Sala de Fiestas. */
+	/** De fondo: por debajo del efecto más flojo de las máquinas y unos 10 dB por debajo de la sala más tranquila del Party Club Sahur. */
 	private static final float AMBIENTE = 0.12F;
 	/** La sala por dentro, con sus dos plantas. */
 	private static final int OESTE = -40, ESTE = 40, NORTE = 388, SUR = 412, SUELO = 74, TECHO = 98;

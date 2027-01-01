@@ -443,7 +443,7 @@ def dibujos(g, raiz):
             guardar(Image.open(ruta), g.BEDROCK / f"{UI}figura-{ruta.stem.replace('_', '-')}.png")
     for cual, quien in QUIENES.items():
         guardar(Image.open(raiz / f"herramientas/retrato_{quien}.png"), g.BEDROCK / f"{UI}cara-{cual}.png")
-    # Las copas de la barra de la Sala de Fiestas.
+    # Las copas de la barra del Party Club Sahur.
     for ruta in sorted((raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/fiesta").glob("copa_*.png")):
         guardar(Image.open(ruta), g.BEDROCK / f"{UI}{ruta.stem.replace('_', '-')}.png")
 

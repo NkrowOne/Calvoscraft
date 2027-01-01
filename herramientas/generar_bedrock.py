@@ -32,6 +32,7 @@ import esculpir_salas
 import generar_juguetes
 import generar_mochilas
 import generar_postes
+import generar_rotulos
 import generar_tarjetas
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
@@ -121,6 +122,8 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     ruta: con «@3» detrás, quieta en el cuarto fotograma de su dibujo."""
     ruta, _, fotograma = ruta.partition("@")
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
+    if modelo.get("acostado"):
+        generar_rotulos.de_pie(modelo["elements"])
     tenidos = json.loads((RES / f"items/{ruta}.json").read_text())["model"].get("tints") if ruta.startswith("rotulo/") else None
     capas = {}
     for e in modelo["elements"]:
@@ -403,6 +406,9 @@ def personas():
     voces = json.loads((DATOS / "vecinos.json").read_text())
     gente = [("ivy", voces["ivy"]["nombre"], 2.12, (92, 255, 200))] + [(v["id"], v["nombre"], v["alto"] - 0.36, (255, 255, 255)) for v in voces["vecinos"]]
     de_puesto = [v["id"] for v in voces["vecinos"] if "puesto" in v and "mesa" not in v]
+    # El portero de la sala VIP: sin nombre ni gorro.
+    gente.append(("portero", "", 1.9, (255, 255, 255)))
+    de_puesto.append("portero")
     # Las skins: seis caras de Ivy con los ojos abiertos y cerrados, y una de cada vecino.
     dibujos, pieles = [], Image.open(RAIZ / "herramientas/ivy_skin.png").convert("RGBA")
     for nombre, (o1, b1, o2, b2) in CARAS_IVY.items():
@@ -434,7 +440,7 @@ def personas():
         formas.append(geometria(f"persona.{quien}", 64, 64, huesos, (3, 4, 1.5)))
         # El gorro: la cabeza de Java va a 0,625 y su centro está a 28 píxeles.
         atlas = Atlas()
-        if quien == "ivy":
+        if quien in ("ivy", "portero"):
             capas = {}
             atlas.poner("nada", Image.new("RGBA", (8, 8)))
         else:
@@ -1062,10 +1068,10 @@ def obras():
     comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] != "haz"}
     # Las luces que barren la pista solo se ven en Java: aquí una figura gira, pero no se inclina. Lo que en Java es un dibujo animado cambia de fotograma desde el servidor (ver SalaFiestas.java).
     comercios |= {f"{m}@{k}": e for m, e in comercios.items() if m in ("fiesta/pista", "fiesta/ecualizador") for k in (2, 4, 6)}
-    # Las que solo salen durante una partida en las máquinas de baile.
+    # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
     if "fiesta" in ciudad:
         medidas = json.loads((DATOS / "fiesta.json").read_text())
-        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der")}
+        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera")}
     modelos += list(comercios.items())
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())
@@ -1143,7 +1149,7 @@ VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation":
 
 
 def una_talla(nombre, lista, cual):
-    vidrio = [n.endswith("_cristal") and not n.startswith("entrada") for n, *_ in lista]
+    vidrio = [n.endswith(("_cristal", "_halo")) and not n.startswith("entrada") for n, *_ in lista]
     entidad(nombre, list(dict.fromkeys(f for _, f, _ in lista)), {d: f"textures/entity/obra/{d}" for *_, d in lista}, {"todo": {
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for _, f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for *_, d in lista]}, "materials": {"Array.telas": [f"Material.{'vidrio' if v else 'default'}" for v in vidrio]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": f"Array.telas[{cual}]"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.72)}},
