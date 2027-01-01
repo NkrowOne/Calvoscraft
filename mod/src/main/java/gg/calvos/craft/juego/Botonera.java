@@ -27,11 +27,11 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -239,6 +239,18 @@ abstract class Botonera extends ChestMenu {
 
 	static Component linea(String texto) {
 		return Texto.de(texto).withStyle(s -> s.withItalic(false));
+	}
+
+	/** Una casilla que no se usa. En Bedrock es un vacío de estructura, que el paquete dibuja del color del fondo: la casilla desaparece (herramientas/generar_contenedores_bedrock.py). */
+	static ItemStack cerrada(ServerPlayer j) {
+		ItemStack i = new ItemStack(Formularios.usa(j) ? Items.STRUCTURE_VOID : Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
+		i.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+		return i;
+	}
+
+	/** Por dónde empiezan los botones de la última fila de un cofre, de cero a nueve. En un móvil, los cofres salen de seis en seis: así quedan todos en la misma fila. */
+	static int pie(ServerPlayer j, int casillas) {
+		return Formularios.usa(j) && casillas % 6 != 0 ? 3 : 0;
 	}
 
 	static ItemStack con(ItemStack i, String modelo) {

@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -701,7 +700,7 @@ public final class Mochila extends Item implements PolymerItem {
 			String nombre = h.de.has(DataComponents.CUSTOM_NAME) ? h.de.getHoverName().getString() : "Mochila " + TALLAS.get(a.talla);
 			if (!dibujado(h.jugador)) {
 				// En Bedrock, el paquete reconoce la mochila por su frase: herramientas/generar_contenedores_bedrock.py.
-				return Texto.de(Formularios.usa(h.jugador) ? "&f" + nombre + "\n&7" + a.huecos() + " huecos para llevar contigo" : "&0" + nombre + " &8· " + a.huecos() + " huecos");
+				return Texto.de(Formularios.usa(h.jugador) ? "&f" + nombre + "\n&f" + a.huecos() + " huecos para llevar contigo" : "&0" + nombre + " &8· " + a.huecos() + " huecos");
 			}
 			var capas = LAMINA.datos.getAsJsonObject("figuras").getAsJsonArray(a.estilo).get(a.talla).getAsJsonArray();
 			MutableComponent t = Component.empty()
@@ -745,16 +744,24 @@ public final class Mochila extends Item implements PolymerItem {
 				}
 				return;
 			}
-			ItemStack nada = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
-			nada.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
 			for (int c = 0; c < 9; c++) {
-				this.hoja.setItem(pie + c, c == 0 ? ordenar : c == 2 ? repetidos : c == 6 ? espalda : c == 8 && recoge > 0 ? suelo : nada.copy());
+				this.hoja.setItem(pie + c, switch (this.cual(c)) {
+					case 0 -> ordenar;
+					case 1 -> repetidos;
+					case 2 -> espalda;
+					case 3 -> suelo;
+					default -> Botonera.cerrada(this.hoja.jugador);
+				});
 			}
 		}
 
 		/** Qué botón ocupa esa casilla del pie: ordenar, guardar repetidos, ponérsela o recoger; -1 si ninguno. */
 		private int cual(int c) {
 			if (!this.dibujado) {
+				if (Formularios.usa(this.hoja.jugador)) { // Las seis seguidas que un móvil pone en la misma fila: dos a cada lado.
+					c -= Botonera.pie(this.hoja.jugador, this.hoja.cabe());
+					return c == 0 || c == 1 ? c : c == 4 ? 2 : c == 5 && recoge(this.hoja.de) > 0 ? 3 : -1;
+				}
 				return c == 0 ? 0 : c == 2 ? 1 : c == 6 ? 2 : c == 8 && recoge(this.hoja.de) > 0 ? 3 : -1;
 			}
 			return c < 2 ? 0 : c < 5 ? 1 : c < 7 || recoge(this.hoja.de) == 0 ? 2 : 3;

@@ -23,12 +23,13 @@ LETRA = [0.90, 0.94, 1.0]
 SUPERFICIES = (
     "TabLeftBackTopMost TabLeftBack TabLeftBackBottomMost TabLeftFront TabLeftFrontTopMost TabLeftFrontBottomMost TabRightBackTopMost TabRightBack TabRightBackBottomMost TabRightFront "
     "TabRightFrontTopMost TabRightFrontBottomMost TabTopFrontRightMost TabTopBackRightMost TabTopFrontLeftMost TabTopBackLeftMost TabTopFront TabTopBack background_with_border middle_strip "
-    "craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background").split()
+    "craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background "
+    "cell_image_darkgrey recipe_book_item_bg recipe_book_dark_button recipe_book_dark_button_pressed recipe_book_light_button player_preview_border dialog_background_opaque_overlap_bottom").split()
 ADORNOS = (
     "arrow_large arrow arrow_active arrow_inactive arrow_down_large arrow_down_small arrow_dark_left_stretch arrow_dark_right_stretch brewing_arrow_empty brewing_arrow_large_empty brewing_pipes "
     "brewing_pipes_large brewing_fuel_pipes brewing_fuel_pipes_pocket brewing_fuel_bar_empty bubbles_empty bubbles_empty_pocket flame_empty_image anvil-plus smithing-table-plus arrow_down arrow_icon arrow_dark_right "
     "item_seperator beacon_item_seperator_pocket").split()
-HUNDIDAS = "enchanting_dark_background slot_enabled slot_enabled_pocket crafter_item_border disabledButtonNoBorder".split()
+HUNDIDAS = "enchanting_dark_background crafter_item_border disabledButtonNoBorder".split()
 #: Las siluetas de lo que va en una casilla vacía, que llevan la casilla dibujada.
 SILUETAS = "lapis_image ingot_image lapis".split()
 #: Las que se ponen encima de la casilla, sin ella: en un azul más oscuro que el suyo.
@@ -40,7 +41,8 @@ SOMBRA = ((0, (34, 54, 94)), (0x60, (44, 68, 114)), (0xFF, (64, 92, 146)))
 SILUETA = ((0, HONDO), (0x37, (50, 72, 115)), (0x8B, CASILLA), (0xC6, (120, 148, 200)), (0xFF, LINEA))
 BOTONES = (
     "button_borderless_light button_borderless_lighthover button_borderless_lightpressed button_borderless_lightpressednohover pocket_button_default pocket_button_hover "
-    "pocket_button_pressed recipe_book_button_borderless_lightpressednohover recipe_book_button_borderless_light recipe_book_button_borderless_lighthover").split()
+    "pocket_button_pressed recipe_book_button_borderless_lightpressednohover recipe_book_button_borderless_light recipe_book_button_borderless_lighthover beacon_button_default beacon_button_locked "
+    "beacon_button_pressed beacon_default_button_pocket beacon_selected_button_pocket").split()
 #: Por espacio de nombres y fichero, cómo se llama el rótulo que lleva el color de los diálogos del juego, que también usan otras: se cambia uno a uno.
 ROTULOS = {
     ("common", "ui_common"): ["section_heading_label"],
@@ -126,13 +128,16 @@ def piezas():
             g.caja(d, (1.5, 1.5, 16.5, 16.5), 2.4, relleno)
         return pinta
     filo = tuple(round(a * 0.62) for a in CASILLA)
-    for n, relleno, borde in (("cell_image", CASILLA, filo), ("cell_image_normal", CASILLA, filo), ("cell_image_invert", CASILLA, filo), ("item_cell", CASILLA, filo), ("cell_image_red", (0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C))):
+    for n, relleno, borde in (("cell_image", CASILLA, filo), ("cell_image_normal", CASILLA, filo), ("cell_image_invert", CASILLA, filo), ("item_cell", CASILLA, filo), ("cell_image_red", (0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C)),
+                              ("slot_enabled", CASILLA, filo), ("slot_enabled_pocket", CASILLA, filo), ("slot_disabled", HONDO, filo), ("slot_disabled_pocket", HONDO, filo)):
         dibujo(n, 18, 18, casilla(relleno, borde), 5)
     for n in ("recipe_back_panel", "recipe_book_pane_bg", "panel_outline"):
         dibujo(n, 24, 24, caja(TARJETA, HONDO, 4), 6)
     dibujo("toolbar_background", 24, 24, caja(TARJETA, LINEA, 5), 7)
     dibujo("calvos/hundida", 4, 4, lambda d: g.caja(d, (0, 0, 4, 4), 0, TARJETA), 1)
     dibujo("calvos/tirador", 6, 12, lambda d: g.caja(d, (0.5, 0.5, 5.5, 11.5), 2, LINEA), [3, 3, 3, 3])
+    # Las casillas que no se usan llevan un vacío de estructura (Botonera.cerrada y «unusable-space-block» en la configuración de Geyser): tapado con el color del fondo, no se ve ni la casilla.
+    Image.new("RGBA", (16, 16), (*TARJETA, 255)).save(g.BEDROCK / "textures/blocks/structure_void.png", optimize=True)
     # El estandarte del telar, mientras está vacío.
     dibujo("Banners", 8, 8, lambda d: g.caja(d, (0, 0, 8, 8), 0, TARJETA, HONDO), 2)
     dibujo("recipe_book_red_button", 18, 18, casilla((0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C)), 5)
@@ -176,7 +181,8 @@ def cajas():
 
     El nombre y la frase son los dos renglones del título. Dentro va otra vez el aspa, porque la cabecera tapa la del juego.
     """
-    es = lambda texto: f"(not (($container_title - '{texto}') = $container_title))"
+    # El juego no opera con «$container_title», pero sí con una copia suya: probado en un Bedrock real.
+    es = lambda texto: f"(not (($titulo - '{texto}') = $titulo))"
     en = lambda cual, x=0, y=0: {"anchor_from": cual, "anchor_to": cual, "offset": [x, y]}
     titulo = {"type": "label", "text": "$container_title", "localize": False, "color": [0.96, 0.97, 1.0], "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": False}
 
@@ -184,12 +190,12 @@ def cajas():
         texto, figura, color = CAJAS[cual]
         imagen = {"type": "image", "texture": f"textures/ui/calvos/figura-{figura}", "keep_ratio": True, "layer": 3}
         if movil:
-            return {"type": "image", "texture": f"textures/ui/calvos/banda_{color}", "size": ["100%", 27], **en("top_left"), "layer": 8, "visible": es(texto), "controls": [
+            return {"type": "image", "texture": f"textures/ui/calvos/banda_{color}", "size": ["100%", 27], **en("top_left"), "layer": 8, "$titulo": "$container_title", "visible": es(texto), "controls": [
                 {"inventario": {"type": "panel", "size": ["50%", "100%"], **en("top_left"), "controls": [{"letras@pocket_containers.generic_label": {"text": "chestScreen.header.player", "localize": True}}]}},
                 {"caja": {"type": "panel", "size": ["50%", "100%"], **en("top_right"), "controls": [
                     {"figura": {**imagen, "size": [24, 24], **en("left_middle", 28, 0)}}, {"titulo": {**titulo, "font_scale_factor": 0.9, "size": ["100% - 86px", "default"], "max_size": ["100% - 86px", 21], **en("left_middle", 58, 0)}}]}},
                 {"cerrar@common.legacy_pocket_close_button": {"layer": 4}}]}
-        return {"type": "image", "texture": f"textures/ui/calvos/cabecera_{color}", "size": ["100%", 38], **en("top_left", 0, -18), "layer": 8, "visible": es(texto), "controls": [
+        return {"type": "image", "texture": f"textures/ui/calvos/cabecera_{color}", "size": ["100%", 38], **en("top_left", 0, -18), "layer": 8, "$titulo": "$container_title", "visible": es(texto), "controls": [
             {"figura": {**imagen, "size": [32, 32], **en("left_middle", 7, 0)}},
             {"titulo": {**titulo, "font_scale_factor": 0.9, "size": ["100% - 68px", "default"], "max_size": ["100% - 68px", 32], **en("left_middle", 45, 0)}},
             {"cerrar@common.close_button": {"layer": 4, **en("top_right", -4, 4)}}]}

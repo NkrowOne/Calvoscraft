@@ -12,7 +12,6 @@ import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,11 +41,9 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
  * Cofre personal al que se llega desde cualquier punto de la ciudad, para dejar cosas de supervivencia a salvo: en los cofres de las parcelas podría haber objetos creados.
@@ -477,7 +474,7 @@ public final class Baul extends SimpleContainer {
 			if (!dibujado(j)) {
 				String cual = h.paginas > 1 ? "Página " + (h.pagina + 1) + " de " + h.paginas : h.baul.usables + " huecos";
 				if (Formularios.usa(j)) { // El paquete de Bedrock lo reconoce por el nombre: herramientas/generar_contenedores_bedrock.py.
-					return Texto.de("&fMi baúl\n" + (faltan == 0 ? "&7" + cual : "&6Quedan " + faltan + " por entrar: haz sitio"));
+					return Texto.de("&fMi baúl\n" + (faltan == 0 ? "&f" + cual : "&6Quedan " + faltan + " por entrar: haz sitio"));
 				}
 				return Texto.de("&0Mi baúl&8 · " + cual + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
 			}
@@ -509,21 +506,24 @@ public final class Baul extends SimpleContainer {
 				}
 				return;
 			}
-			ItemStack hueco = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
-			hueco.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
 			for (int i = pie; i < pie + 9; i++) {
-				this.hoja.setItem(i, hueco.copy());
+				this.hoja.setItem(i, Botonera.cerrada(this.jugador));
 			}
 			for (int p = 0; p < paginas && paginas > 1; p++) {
 				ItemStack i = this.pagina(p, p == this.hoja.pagina ? Items.MAP : Items.PAPER);
 				i.setCount(p + 1);
 				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, p == this.hoja.pagina);
-				this.hoja.setItem(pie + 3 + p, i);
+				this.hoja.setItem(pie + this.sitio(3) + p, i);
 			}
 			if (amplia) {
-				this.hoja.setItem(pie, ampliar);
+				this.hoja.setItem(pie + this.sitio(0), ampliar);
 			}
-			this.hoja.setItem(pie + 8, guardar);
+			this.hoja.setItem(pie + this.sitio(8), guardar);
+		}
+
+		/** En qué casilla del pie va cada botón que se ve como un objeto: 0, ampliar; 3, la primera página; 8, guardar. En Bedrock, las seis seguidas que un móvil pone en la misma fila. */
+		private int sitio(int de) {
+			return !Formularios.usa(this.jugador) ? de : Botonera.pie(this.jugador, this.hoja.casillas) + (de == 0 ? 0 : de == 3 ? 1 : 5);
 		}
 
 		private ItemStack pagina(int p, Item icono) {
@@ -544,13 +544,13 @@ public final class Baul extends SimpleContainer {
 			}
 			if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
 				int c = hueco - this.hoja.casillas, paginas = this.hoja.paginas;
-				boolean guardar = this.dibujado ? c >= 6 : c == 8;
-				int p = paginas == 1 ? -1 : this.dibujado ? c / 2 : c - 3;
+				boolean guardar = this.dibujado ? c >= 6 : c == this.sitio(8);
+				int p = paginas == 1 ? -1 : this.dibujado ? c / 2 : c - this.sitio(3);
 				if (guardar) {
 					Baul.guardar(this.jugador);
 					return;
 				}
-				if (this.hoja.baul.usables < HUECOS && (this.dibujado ? paginas == 1 || p >= paginas : c == 0)) {
+				if (this.hoja.baul.usables < HUECOS && (this.dibujado ? paginas == 1 || p >= paginas : c == this.sitio(0))) {
 					this.jugador.closeContainer();
 					ampliacion(this.jugador);
 					return;
