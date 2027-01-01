@@ -1,0 +1,90 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_defensa2_0.png",
+   "height": 18,
+   "ascent": -93,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_defensa2_1.png",
+   "height": 18,
+   "ascent": -93,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_sin_ventas_0.png",
+   "height": 64,
+   "ascent": -58,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_sin_ventas_1.png",
+   "height": 64,
+   "ascent": -58,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_carta_0.png",
+   "height": 64,
+   "ascent": -58,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_carta_1.png",
+   "height": 64,
+   "ascent": -58,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/fotopuesto_carta_2.png",
+   "height": 64,
+   "ascent": -58,
+   "chars": [
+    "\ue306"
+   ]
+  }
+ ]
+}

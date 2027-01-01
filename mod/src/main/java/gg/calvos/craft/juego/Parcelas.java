@@ -3,19 +3,19 @@ package gg.calvos.craft.juego;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.authlib.GameProfile;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -68,9 +68,14 @@ public final class Parcelas {
 		public String aura;
 		/** Los que dan los adornos repetidos de la Calvomática: con ellos se elige uno que falte (ver Premios.Rareza). */
 		public int vales;
-		/** Los aspectos de arma que ha ganado, sus victorias para los que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
+		/** Las armas exclusivas que ha ganado, cuántas veces se le ha entregado cada una, sus victorias para las que se ganan luchando y sus reparaciones gratis (ver Armas y Taller). */
 		public Set<String> armas = new TreeSet<>();
+		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
+		public Set<String> aspectos = new TreeSet<>();
+		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
+		/** Lo gastada que está cada arma exclusiva: la que se vuelve a entregar sale igual. */
+		public Map<String, Integer> desgaste = new TreeMap<>();
 		public int arreglos;
 		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */
 		public Set<String> feria = new TreeSet<>();
@@ -112,6 +117,11 @@ public final class Parcelas {
 		public int semanas;
 		/** El último concurso de construcción del que conoce el tema (ver Concurso). */
 		long concurso;
+		/** De la Sala de Fiestas: el pase de la sala VIP, su mejor marca en cada nivel de las máquinas de baile y las fotos que ha pedido en {@link #diaFotos} (ver Fiesta, Baile y Fotomaton). */
+		public boolean vip;
+		public Map<String, Integer> baile = new TreeMap<>();
+		public int fotos;
+		public long diaFotos;
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
 		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
@@ -138,7 +148,17 @@ public final class Parcelas {
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
 		public Set<String> lugares = new TreeSet<>();
 		public Set<String> lugaresAvisados = new TreeSet<>();
-		/** La Sala de la Suerte: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** Las clases de construcciones del mundo libre que conoce, y en cuáles ha estado (ver Explora). */
+		public Set<String> mundo = new TreeSet<>();
+		public Set<String> sitios = new TreeSet<>();
+		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
+		public int libre;
+		public long diaLibre;
+		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, y hasta cuándo (ver Tesoros). */
+		public long diaTesoro;
+		public Sitio tesoro;
+		public long tesoroHasta;
+		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;
@@ -149,6 +169,9 @@ public final class Parcelas {
 		/** Tiradas gratis para las tragaperras, de la Calvomática. */
 		public int suerteTiradas;
 		public boolean suerteVista;
+		/** Las tiradas en la Megaloot sin un premio épico o mejor, y las máquinas del Casino cuya ventana ya ha visto (ver Megaloot y Maquinas). */
+		public int megalootSin;
+		public Set<String> maquinasVistas = new HashSet<>();
 		/** Las veces que ha entrado, hasta que Ivy deja de presentarse (ver Bienvenida). */
 		public int presentaciones;
 		/** La última actualización de la que conoce las novedades (ver Novedades). */
@@ -161,6 +184,12 @@ public final class Parcelas {
 		public int baulPasos;
 		/** Ha pedido no salir en el mapa de sus amigos. */
 		public boolean ocultoEnMapa;
+		/** Los tipos de avisos que ha silenciado y, si los ha silenciado todos durante una hora, hasta cuándo (ver Notificaciones). */
+		Set<String> silenciados = new TreeSet<>();
+		long silencioHasta;
+		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
+		Set<UUID> escondidos = new HashSet<>();
+		Set<UUID> descartados = new HashSet<>();
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
@@ -187,8 +216,14 @@ public final class Parcelas {
 		SeBusca.Cartel cartel;
 		/** Minutos de juego activo, o -1 si aún no se han medido (ver Economia). */
 		int activo = -1;
+		/** El momento de su primera entrada, en milisegundos, o 0 si aún no se ha mirado (ver Antiguedad). */
+		long alta;
 		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
 		int entregadas;
+		/** Lo que ha pagado y lo que ha cobrado por artículos y encargos de otros jugadores en {@link #diaTratos} (ver Traspasos). */
+		int comprado;
+		int cobrado;
+		long diaTratos;
 		/** Si hay una tirada de la Calvomática a medias, las que llevaba antes sin premio dorado; si no, null. */
 		Integer tirada;
 		/** Cuántas eran, si se pagaron varias seguidas. */
@@ -196,6 +231,9 @@ public final class Parcelas {
 		/** Las veces que ha reclamado una parcela gratuita en {@link #diaReclamo}. */
 		int reclamos;
 		long diaReclamo;
+		/** Su cuenta de Discord vinculada, o null, y si ya ha cobrado por vincularla (ver Vinculos). */
+		Vinculos.Enlace discord;
+		boolean premioDiscord;
 		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
 		Set<UUID> amigos = new HashSet<>();
 	}
@@ -227,6 +265,8 @@ public final class Parcelas {
 		double bote = Suerte.BOTE;
 		/** De cada cuenta de Bedrock unida, la de Java con la que juega (ver Cuentas). */
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
+		/** Las cuentas de Discord que ya han dado el premio por vincularse, también las desvinculadas (ver Vinculos). */
+		Set<String> premiosDiscord = new HashSet<>();
 	}
 
 	private static Datos datos = new Datos();
@@ -306,17 +346,16 @@ public final class Parcelas {
 		return datos.unidas;
 	}
 
+	static Set<String> premiosDiscord() {
+		return datos.premiosDiscord;
+	}
+
 	static List<Long> salidas() {
 		return datos.salidas;
 	}
 
 	public static void guardar() {
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-		} catch (IOException e) {
-			CalvosCraft.LOG.error("No se han podido guardar las parcelas", e);
-			throw new UncheckedIOException(e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
 	}
 
 	public static Titulo titulo(int id) {
@@ -367,7 +406,7 @@ public final class Parcelas {
 	/** Lo que le falta para pagar ese precio, o null si le llega. */
 	static String falta(UUID jugador, int precio, String para) {
 		int falta = precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e" + Texto.numero(falta) + " monedas &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+		return falta > 0 ? "&fTe faltan &e¤" + Texto.numero(falta) + " &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
 	}
 
 	/** Cada parcela que se deja hay que vaciarla, y cada una que se reclama se anuncia: se puede cambiar de opinión, pero no sin parar. */
@@ -458,7 +497,20 @@ public final class Parcelas {
 	}
 
 	public static List<String> amigos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct().map(Parcelas::nombre).sorted().toList();
+		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
+	}
+
+	/** Las cuentas de sus amigos. */
+	static Stream<UUID> suyos(UUID dueno) {
+		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
+	}
+
+	/** De cada jugador, quiénes lo han añadido. */
+	static Map<UUID, Set<UUID>> quienesAnadieron() {
+		Map<UUID, Set<UUID>> l = new HashMap<>();
+		datos.cuentas.forEach((dueno, c) -> c.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(dueno)));
+		datos.parcelas.values().stream().filter(t -> t.dueno != null).forEach(t -> t.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(t.dueno)));
+		return l;
 	}
 
 	static boolean esAmigo(UUID dueno, UUID quien) {
@@ -485,28 +537,58 @@ public final class Parcelas {
 		return datos.nombres.getOrDefault(id, "desconocido");
 	}
 
+	/** El nombre de cada cuenta que ha entrado en el servidor. Solo para leer. */
+	static Map<UUID, String> jugadores() {
+		return Collections.unmodifiableMap(datos.nombres);
+	}
+
 	/** El de quien haya entrado alguna vez en el servidor. */
 	static Optional<GameProfile> perfil(UUID id) {
 		return Optional.ofNullable(id).map(datos.nombres::get).map(n -> new GameProfile(id, n));
 	}
 
-	/** Los de Bedrock llevan un punto delante, así que vale con o sin él. */
+	/**
+	 * Solo el nombre completo: «Nkrow» es la cuenta de Java y «.Nkrow», la de Bedrock, que puede ser de otra persona. Si no está la que se
+	 * ha escrito, {@link #ausente} propone la otra, pero nunca se elige sola. Si varias cuentas comparten nombre, gana la conectada.
+	 */
 	public static UUID buscar(String nombre) {
-		UUID id = exacto(nombre);
-		return id != null ? id : exacto("." + nombre);
-	}
-
-	private static UUID exacto(String nombre) {
+		UUID id = null;
+		boolean igual = false;
 		for (Map.Entry<UUID, String> e : datos.nombres.entrySet()) {
-			if (e.getValue().equalsIgnoreCase(nombre)) {
+			if (!e.getValue().equalsIgnoreCase(nombre)) {
+				continue;
+			}
+			if (CalvosCraft.servidor().getPlayerList().getPlayer(e.getKey()) != null) {
 				return e.getKey();
 			}
+			if (id == null || !igual && e.getValue().equals(nombre)) {
+				id = e.getKey();
+				igual = e.getValue().equals(nombre);
+			}
 		}
-		return null;
+		return id;
 	}
 
-	public static List<String> nombres() {
-		return datos.nombres.values().stream().sorted().toList();
+	/** La cuenta de Bedrock que se llama igual, con su punto delante, o null. */
+	static UUID deBedrock(String nombre) {
+		return buscar("." + nombre);
+	}
+
+	/** Por qué no se encuentra a nadie con ese nombre, para enseñárselo a quien lo ha escrito. */
+	static String ausente(String nombre) {
+		if (nombre.isBlank()) {
+			return "Escribe un nombre.";
+		}
+		String n = Escritura.limpio(nombre);
+		UUID otra = deBedrock(nombre);
+		return otra == null ? "Nadie con el nombre &e" + n + "&c ha entrado en el servidor. Revisa cómo se escribe."
+			: "No hay ninguna cuenta de Java llamada &e" + n + "&c. Si buscas la de Bedrock, escribe &e" + nombre(otra) + "&c, con el punto.";
+	}
+
+	/** Los que se proponen al escribir: el de Bedrock deja de salir cuando ya está completo el mismo nombre de Java. */
+	static List<String> nombres(String escrito) {
+		boolean completo = !escrito.isEmpty() && datos.nombres.values().stream().anyMatch(escrito::equalsIgnoreCase);
+		return datos.nombres.values().stream().filter(n -> !completo || !n.equalsIgnoreCase("." + escrito)).distinct().sorted().toList();
 	}
 
 	/** true solo la primera vez que se pide para este jugador. */
@@ -536,7 +618,7 @@ public final class Parcelas {
 	}
 
 	static double bote() {
-		return datos.bote;
+		return Math.max(Suerte.BOTE, datos.bote); // El guardado puede venir de cuando empezaba con menos.
 	}
 
 	/** Se guarda con el siguiente cambio. */
@@ -636,6 +718,11 @@ public final class Parcelas {
 	/** Cuántos han recogido el regalo diario en los últimos siete días. */
 	static int activos() {
 		return (int) datos.cuentas.values().stream().filter(c -> c.dia > Economia.hoy() - 7).count();
+	}
+
+	/** Las monedas de quienes han recogido el regalo diario desde ese día, de menos a más. */
+	static int[] saldos(long desde) {
+		return datos.cuentas.values().stream().filter(c -> c.dia >= desde).mapToInt(c -> c.monedas).sorted().toArray();
 	}
 
 	private static int aportado(Cuenta c, Monumento m) {

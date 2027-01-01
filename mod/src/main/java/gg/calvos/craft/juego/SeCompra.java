@@ -126,10 +126,10 @@ public final class SeCompra {
 			if (p.trae == null && Economia.hoy() - p.dia >= DIAS) {
 				devolver(p);
 				ServerPlayer j = s.getPlayerList().getPlayer(p.dueno);
-				String que = "Nadie ha traído lo que buscabas. Recuperas " + Texto.numero(p.precio) + " monedas";
+				String que = "Nadie ha traído lo que buscabas. Recuperas ¤" + Texto.numero(p.precio);
 				Buzon.dejar(p.dueno, "mercado", "Tu pedido ha caducado", que, "/mercado encargos");
 				if (j != null) {
-					j.sendSystemMessage(Texto.aviso("&f" + que + "."));
+					Notificaciones.decir(j, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + que + "."));
 				}
 			}
 		}
@@ -138,6 +138,9 @@ public final class SeCompra {
 	private static void devolver(Pedido p) {
 		todos().remove(p);
 		Traspasos.entra(p.dueno, p.precio);
+		if (p.dia == Economia.hoy()) {
+			Traspasos.pagado(p.dueno, -p.precio);
+		}
 		Parcelas.cambiar(p.dueno, c -> c.monedas += p.precio);
 	}
 
@@ -193,11 +196,11 @@ public final class SeCompra {
 			l.add(Ventanas.principal(Ventanas.boton("writable_book", "&fPedir un objeto", "&7Di qué buscas y cuánto pagas", 220, Ventanas.orden("/mercado pedir"))));
 		}
 		for (Pedido p : mios) {
-			l.add(boton(p.objeto(), nombre(p), p.trae != null ? "&aListo para recoger" : "&7Tu pedido · &e" + Texto.numero(p.precio) + " monedas", 220, Ventanas.orden("/mercado encargo " + p.numero)));
+			l.add(boton(p.objeto(), nombre(p), p.trae != null ? "&aListo para recoger" : "&7Tu pedido · &e¤" + Texto.numero(p.precio), 220, Ventanas.orden("/mercado encargo " + p.numero)));
 		}
 		for (Pedido p : ajenos.subList(0, Math.min(24, ajenos.size()))) {
 			boolean lleva = tiene(j, p.objeto()) >= p.cuantos;
-			l.add(boton(p.objeto(), nombre(p), "&7Pide " + Parcelas.nombre(p.dueno) + " · " + (lleva ? "&a" : "&e") + "cobras " + Texto.numero(cobra(p.precio)), 220, Ventanas.orden("/mercado encargo " + p.numero)));
+			l.add(boton(p.objeto(), nombre(p), "&7Pide " + Parcelas.nombre(p.dueno) + " · " + (lleva ? "&a" : "&e") + "cobras ¤" + Texto.numero(cobra(p.precio)), 220, Ventanas.orden("/mercado encargo " + p.numero)));
 		}
 		String que = !Economia.veterano(j) ? "&fPodrás pedir y entregar tras " + Economia.HORAS + " horas de juego." : ajenos.isEmpty() ? "&fNadie más busca nada ahora. Pide lo que necesites y otro jugador podrá traértelo." : "&fElige un pedido para entregarlo y cobrar.";
 		mostrar(j, TITULO, cuerpo(aviso, Ventanas.texto(que)), List.of(), l, Mostrador.aMano(j, "mercado") ? "/mercado" : null, l.size() > 5 ? 2 : 1);
@@ -234,7 +237,7 @@ public final class SeCompra {
 			return;
 		}
 		int tope = tope(item);
-		mostrar(j, CUANTO, cuerpo(error == null ? null : "&c" + error, Ventanas.ficha(new ItemStack(item), "&fPagas al hacer el pedido. Si nadie lo trae en " + DIAS + " días o lo retiras, recuperas tus monedas.\n&7Tienes " + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas.")),
+		mostrar(j, CUANTO, cuerpo(error == null ? null : "&c" + error, Ventanas.ficha(new ItemStack(item), "&fPagas al hacer el pedido. Si nadie lo trae en " + DIAS + " días o lo retiras, recuperas tus monedas.\n&7Tienes ¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + ".")),
 			List.of(Ventanas.campo("cuantos", "Cantidad, hasta " + tope, 4), Ventanas.campo("precio", "Monedas por el lote completo", 6)),
 			List.of(Ventanas.principal(Ventanas.boton("emerald", "&fHacer el pedido", null, 220, Ventanas.plantilla("mercado pedido " + cual + " $(cuantos) $(precio)")))), "/mercado pedir", 1);
 	}
@@ -266,14 +269,15 @@ public final class SeCompra {
 		int cuantos = d.length == 2 ? numero(d[0]) : 0, precio = d.length == 2 ? numero(d[1]) : 0, tope = tope(item);
 		String pega = suyos(id).size() >= A_LA_VEZ ? "Ya tienes " + A_LA_VEZ + " pedidos."
 			: cuantos < 1 || cuantos > tope ? "Escribe una cantidad entre 1 y " + tope + "."
-			: precio < 1 || precio > PRECIO_MAXIMO ? "Escribe un precio entre 1 y " + Texto.numero(PRECIO_MAXIMO) + "."
-			: Parcelas.cuenta(id).monedas < precio ? "Te faltan " + Texto.numero(precio - Parcelas.cuenta(id).monedas) + " monedas."
-			: Traspasos.impide(id, precio);
+			: precio < 1 || precio > PRECIO_MAXIMO ? "Escribe un precio entre ¤1 y ¤" + Texto.numero(PRECIO_MAXIMO) + "."
+			: Parcelas.cuenta(id).monedas < precio ? "Te faltan ¤" + Texto.numero(precio - Parcelas.cuenta(id).monedas) + "."
+			: Traspasos.impidePagar(id, precio);
 		if (pega != null || !Parcelas.pagar(id, precio, null)) {
 			cuanto(j, cual, pega);
 			return;
 		}
 		Traspasos.sale(id, precio);
+		Traspasos.pagado(id, precio);
 		Pedido p = new Pedido();
 		p.numero = todos().stream().mapToInt(x -> x.numero).max().orElse(0) + 1;
 		p.dueno = id;
@@ -304,14 +308,14 @@ public final class SeCompra {
 		}
 		ItemStack i = new ItemStack(p.objeto());
 		if (mio) {
-			mostrar(j, TITULO, cuerpo(aviso, Ventanas.ficha(i, p.trae != null ? "&aTu pedido está listo. &fLo ha traído &e" + Parcelas.nombre(p.trae) + "&f.\n&fCantidad: &e" + p.cuantos : "&fCantidad: &e" + p.cuantos + "\n&fPagas: &e" + Texto.numero(p.precio) + " monedas")), List.of(), List.of(
+			mostrar(j, TITULO, cuerpo(aviso, Ventanas.ficha(i, p.trae != null ? "&aTu pedido está listo. &fLo ha traído &e" + Parcelas.nombre(p.trae) + "&f.\n&fCantidad: &e" + p.cuantos : "&fCantidad: &e" + p.cuantos + "\n&fPagas: &e¤" + Texto.numero(p.precio))), List.of(), List.of(
 				p.trae != null ? Ventanas.principal(Ventanas.boton("chest", "&fRecoger", null, 220, Ventanas.orden("/mercado recoger " + numero)))
 					: Ventanas.boton("barrier", "&fRetirar el pedido", "&7Recuperas tus monedas", 220, Ventanas.orden("/mercado cancelar " + numero))
 			), "/mercado encargos", 1);
 			return;
 		}
 		int lleva = tiene(j, p.objeto());
-		mostrar(j, TITULO, cuerpo(aviso, Ventanas.ficha(i, "&fPide: &e" + Parcelas.nombre(p.dueno) + "\n&fCantidad: &e" + p.cuantos + "\n&fRecibes: &e" + Texto.numero(cobra(p.precio)) + " monedas"), Ventanas.barra(Math.min(lleva, p.cuantos), p.cuantos, "&fTienes " + lleva + " de " + p.cuantos + ".")), List.of(), List.of(
+		mostrar(j, TITULO, cuerpo(aviso, Ventanas.ficha(i, "&fPide: &e" + Parcelas.nombre(p.dueno) + "\n&fCantidad: &e" + p.cuantos + "\n&fRecibes: &e¤" + Texto.numero(cobra(p.precio))), Ventanas.barra(Math.min(lleva, p.cuantos), p.cuantos, "&fTienes " + lleva + " de " + p.cuantos + ".")), List.of(), List.of(
 			lleva >= p.cuantos ? Ventanas.principal(Ventanas.boton("emerald", "&fEntregar", null, 220, Ventanas.orden("/mercado entregar " + numero))) : Ventanas.boton("emerald", "&7Entregar", "&7Te faltan " + (p.cuantos - lleva), 220, null)
 		), "/mercado encargos", 1);
 	}
@@ -328,20 +332,26 @@ public final class SeCompra {
 			return;
 		}
 		int cobra = cobra(p.precio);
+		String impide = Traspasos.impideCobrar(id, cobra);
+		if (impide != null) {
+			ver(j, numero, "&c" + impide);
+			return;
+		}
 		quitar(j, p.objeto(), p.cuantos);
 		p.trae = id;
 		Parcelas.anotar("Comisión entre jugadores", cobra - p.precio);
 		Traspasos.entra(id, cobra);
+		Traspasos.cobrado(id, cobra);
 		Parcelas.cambiar(id, c -> c.monedas += cobra);
 		Mercado.asentar(j);
 		sonar(j, 1.2F);
 		String quien = j.getGameProfile().name();
-		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", nombre(p).getString() + " · Recógelo en la ciudad", "/mercado encargos");
+		Buzon.dejar(p.dueno, "mercado", quien + " ha traído tu pedido", Formularios.enEspanol(nombre(p)) + " · Recógelo en la ciudad", "/mercado encargos");
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(p.dueno);
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&e" + quien + " &fha traído tu pedido: &b").append(nombre(p)).append(Texto.de("&f. ")).append(Texto.boton("&e[Recogerlo]", "/mercado encargo " + numero, "&7En la ciudad")));
 		}
-		abrir(j, "&aPedido entregado: &e+" + Texto.numero(cobra) + " monedas&a.");
+		abrir(j, "&aPedido entregado: &e+¤" + Texto.numero(cobra) + "&a.");
 	}
 
 	private static void recoger(ServerPlayer j, int numero) {
@@ -374,7 +384,7 @@ public final class SeCompra {
 			return;
 		}
 		devolver(p);
-		abrir(j, "&aPedido retirado. &fHas recuperado &e" + Texto.numero(p.precio) + " monedas&f.");
+		abrir(j, "&aPedido retirado. &fHas recuperado &e¤" + Texto.numero(p.precio) + "&f.");
 	}
 
 	// ---- Las órdenes ----

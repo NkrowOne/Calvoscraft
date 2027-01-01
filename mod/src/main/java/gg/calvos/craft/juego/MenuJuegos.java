@@ -46,8 +46,11 @@ final class MenuJuegos {
 		Partida p = Juegos.actual();
 		if (Marcador.apagado() && !Juegos.juega(j)) {
 			cuerpo.add(texto("&fLos juegos están desactivados por ahora."));
+		} else if (Juegos.votacion() instanceof Votacion v) {
+			votar(j, v);
+			return;
 		} else if (p == null) {
-			elegir(j);
+			esperar(j);
 			return;
 		} else {
 			boolean juega = Juegos.juega(j), espera = Juegos.enEspera(), apuntado = espera && Juegos.apuntado(j);
@@ -89,31 +92,77 @@ final class MenuJuegos {
 		return tabla("Participantes:260, ", filas);
 	}
 
-	/** Sin ninguna partida en marcha: los juegos delante, y de lo demás, lo justo. */
-	private static void elegir(ServerPlayer j) {
+	/** Los tres que se pueden votar. Votar es apuntarse; se puede cambiar de voto hasta el sorteo. */
+	private static void votar(ServerPlayer j, Votacion v) {
+		Integer mio = v.voto(j);
+		List<ActionButton> botones = new ArrayList<>();
+		for (int i = 0; i < v.opciones.size(); i++) {
+			Tipo k = v.opciones.get(i);
+			int votos = v.votos(i);
+			boolean suyo = mio != null && mio == i;
+			String cuantos = votos == 0 ? "" : votos == 1 ? "1 voto" : votos + " votos";
+			botones.add(tarjeta(k, (suyo ? "&a" : "&f") + k.nombre + (sinDetalle(j) && votos > 0 ? " &7(" + cuantos + ")" : ""), "&f" + k.breve + "\n" + (suyo ? "&aTu voto" + (votos > 1 ? " y " + (votos - 1) + " más" : "") : votos == 0 ? "&7" + desde(k) : "&e" + cuantos), "/juegos votar " + k.clave()));
+		}
+		if (mio != null) {
+			botones.add(Ventanas.discreto(boton("&cSalir de la lista", "&7Retiras tu voto y no participas", MEDIO, orden("/juegos salir"))));
+		}
+		Ventanas.abrir(
+			j, TITULO, true, DialogAction.CLOSE,
+			List.of(texto((v.otra() ? "&f¿Otra partida? Vota un juego." : mio == null ? "&fVota el próximo juego y participas." : "&fYa participas. Puedes cambiar tu voto.") + " Se sortea entre todos los votos en &e" + Juegos.faltan() + " s&f." + (Viajes.estaEnCasa(j) ? "" : "\n&7Se juega en la ciudad: al votar, viajas allí."))),
+			List.of(), botones, boton("Cerrar", null, 100, null), 3
+		);
+	}
+
+	/** El menú de quien no tiene dibujos en los botones: ahí, el nombre lo dice entero. */
+	private static boolean sinDetalle(ServerPlayer j) {
+		return Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO;
+	}
+
+	private static String desde(Tipo k) {
+		return switch (k.minimo()) {
+			case 1 -> "Desde 1 jugador";
+			case 2 -> "Desde 2 jugadores";
+			default -> "Desde 3 jugadores";
+		};
+	}
+
+	private static ActionButton tarjeta(Tipo k, String nombre, String ayuda, String comando) {
+		return Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden(comando)), "figura=juego_" + k.clave());
+	}
+
+	/** Sin ninguna partida en marcha: cuándo se vota la siguiente y cómo se juega a cada uno. Sin nadie más conectado, los que se juegan por el récord. */
+	private static void esperar(ServerPlayer j) {
+		boolean solo = Juegos.sinCompania();
 		List<ActionButton> botones = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
 			if (!k.convocable()) {
 				continue;
 			}
-			String falta = Juegos.falta(j, k);
-			String nombre = falta == null ? "&a" + k.nombre : "&7" + k.nombre + (Bedrock.es(j) || Modpack.de(j) == Modpack.Estado.NO ? "" : " &e" + falta);
-			String ayuda = falta != null ? "&fDisponible en &e" + falta : "&f" + k.breve + "\n&7" + switch (k.minimo()) {
-				case 1 -> "Desde un jugador";
-				case 2 -> "Desde dos jugadores";
-				default -> "Desde tres jugadores";
-			};
-			botones.add(Ventanas.con(boton(DIBUJOS.getOrDefault(k.clave(), "tnt"), nombre, ayuda, MEDIO, orden("/juegos convocar " + k.clave())), "figura=juego_" + k.clave()));
+			boolean juega = solo && k.conMarca();
+			botones.add(tarjeta(k, (juega ? "&a" : "&f") + k.nombre, "&f" + k.breve + "\n" + (juega ? "&aJugar por el récord" : "&7" + desde(k)), "/juegos " + (juega ? "solo " : "reglas ") + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
 		Ventanas.abrir(
 			j, TITULO, true, DialogAction.CLOSE,
 			List.of(
-				texto("&fElige un juego. Tu inventario queda guardado."),
+				Ventanas.cifras(new Ventanas.Cifra("Próxima votación", Juegos.cuando())),
 				Ventanas.despues(Ventanas.cifras(new Ventanas.Cifra("Torneo", Torneo.cuando()).con("torneo"), new Ventanas.Cifra("Asalto del Rey Creeper", Asalto.cuando()).con("asalto"), new Ventanas.Cifra("Noche de caza", Caza.fecha()).con("caza")))
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 3
+		);
+	}
+
+	/** Cómo se juega a uno. */
+	static void reglas(ServerPlayer j, Tipo k) {
+		Marcador.Marca m = k.conMarca() ? Marcador.marca(k.clave()) : null;
+		List<Ventanas.Cifra> cifras = new ArrayList<>(List.of(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave())));
+		if (m != null) {
+			cifras.add(new Ventanas.Cifra("Récord de " + Parcelas.nombre(m.quien), k.medida(m.valor)));
+		}
+		Ventanas.abrir(
+			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas + "\n&7Tu inventario queda guardado mientras juegas.")),
+			List.of(), List.of(), boton("Volver", null, MEDIO, orden("/juegos")), 1
 		);
 	}
 
@@ -121,11 +170,16 @@ final class MenuJuegos {
 		Ventanas.abrir(
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
 			List.of(
-				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of("Tres juegos seguidos.", "El ganador recibe &euna tirada gratis &fy una figura en la plaza.")),
-				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
-					"Derrotadlo entre todos.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Ganas &e" + Asalto.MONEDAS + " monedas &fy &euna tirada gratis&f."
+				Novedades.apartado("golden_helmet;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of(
+					"Tres juegos seguidos. Gana &e¤" + Torneo.participar() + " &fpor participar.", "Podio: &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis&f."
 				)),
-				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of("Vence en grupo a tres criaturas gigantes y gana &esus trofeos&f.", "Escribe &e/caza &fpara encontrarlas."))
+				Novedades.apartado("creeper_head;fondo=asalto", "Asalto del Rey Creeper · " + Asalto.cuando(), List.of(
+					"Gana &e¤" + Asalto.PARTICIPAR + " &fpor participar.", Marcador.asaltado(j.getUUID()) ? "&aYa tienes el premio de esta semana." : "Si lo derrotáis, &e¤" + Asalto.GANAR + " &fy &euna tirada gratis&f."
+				)),
+				Novedades.apartado("crossbow;fondo=caza", "Noche de caza · " + Caza.fecha(), List.of(
+					"Tres criaturas gigantes. Gana &e¤" + Caza.PARTICIPAR + " &fpor participar.", "Por cada una que ayudes a vencer, &e¤" + Caza.MONEDAS + " &fmás.",
+					"Escribe &e/caza &fpara encontrarlas."
+				))
 			),
 			List.of(), List.of(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
 		);
@@ -133,7 +187,7 @@ final class MenuJuegos {
 
 	/** Los puntos de la semana y los récords. */
 	static void clasificacion(ServerPlayer j) {
-		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fEl lunes, el primer puesto gana &e" + Marcador.PREMIO + " monedas &fy un título.")));
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fEl lunes, el primer puesto gana &e¤" + Marcador.PREMIO + " &fy un título.")));
 		cuerpo.add(Ventanas.podio(j, "Puntos", Marcador.clasificacion()));
 		List<List<MutableComponent>> marcas = new ArrayList<>();
 		if (Marcador.campeon() != null) {

@@ -18,9 +18,9 @@ final class Puestos {
 	private static final int A_LA_VEZ = 5;
 	private static final int DIAS = 14;
 	private static final int PRECIO_MAXIMO = 50_000;
-	/** Lo que se queda el mercado, en tanto por ciento. */
 	/** Todo se guarda en el mismo archivo: una caja llena de libros escritos ocuparía más que el servidor entero. */
 	private static final int LETRAS_MAXIMAS = 40_000;
+	/** Lo que se queda el mercado, en tanto por ciento. */
 	static final int COMISION = 10;
 
 	/** Un objeto a la venta, tal y como se guarda. */
@@ -90,10 +90,19 @@ final class Puestos {
 		return mias >= A_LA_VEZ ? "Ya tienes " + A_LA_VEZ + " artículos a la venta." : null;
 	}
 
+	/** Lo que puede pedir por un lote. Quien es nuevo, lo que puede cobrar en un día. */
+	static int maximo(ServerPlayer j) {
+		return Antiguedad.cumple(j.getUUID()) ? PRECIO_MAXIMO : Traspasos.DE_NUEVO;
+	}
+
 	static void pedirPrecio(ServerPlayer j, int hueco) {
 		ItemStack i = j.getInventory().getItem(hueco);
 		if (Recompensas.dueno(i) != null) {
 			Mercado.abrirPuestos(j, "Los premios no se venden.");
+		} else if (Propio.es(i)) {
+			Mercado.abrirPuestos(j, "Este objeto es solo tuyo y no puede venderse.");
+		} else if (Prueba.es(i)) {
+			Mercado.abrirPuestos(j, "El instrumento que pruebas es de la tienda y no puede venderse.");
 		} else if (ObjetoBase.es(i)) {
 			Mercado.abrirPuestos(j, "Este objeto pertenece a tu base y no puede venderse.");
 		} else if (Paqueteria.personal(i)) {
@@ -115,8 +124,8 @@ final class Puestos {
 		} catch (NumberFormatException e) {
 			precio = 0;
 		}
-		if (precio < 1 || precio > PRECIO_MAXIMO) {
-			Ventanas.precio(j, p.objeto, "Escribe un número entre 1 y " + PRECIO_MAXIMO + ".");
+		if (precio < 1 || precio > maximo(j)) {
+			Ventanas.precio(j, p.objeto, "Escribe un número entre 1 y " + maximo(j) + ".");
 			return;
 		}
 		PENDIENTES.remove(j.getUUID());
@@ -157,17 +166,20 @@ final class Puestos {
 	}
 
 	static String comprar(ServerPlayer j, Venta v) {
-		// Igual que al enviar monedas: si no, bastaría con cuentas nuevas que «compren» tierra a precio de oro.
 		if (!Economia.veterano(j)) {
 			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
 		int falta = v.precio - Parcelas.cuenta(j.getUUID()).monedas;
 		if (falta > 0) {
-			return "Te faltan " + falta + " monedas.";
+			return "Te faltan ¤" + falta + ".";
 		}
-		String impide = Traspasos.impide(j.getUUID(), v.precio);
+		String impide = Traspasos.impidePagar(j.getUUID(), v.precio);
 		if (impide != null) {
 			return impide;
+		}
+		int cobra = v.precio - v.precio * COMISION / 100;
+		if (Traspasos.impideCobrar(v.dueno, cobra) != null) {
+			return cobra > Traspasos.DE_NUEVO ? "El vendedor aún no puede cobrar tanto." : "Podrás comprarlo mañana.";
 		}
 		if (Mercado.lleno(j)) {
 			return "Tu inventario está lleno.";
@@ -175,23 +187,24 @@ final class Puestos {
 		if (!Parcelas.ventas().remove(v)) {
 			return "Ese artículo ya se ha vendido.";
 		}
-		int cobra = v.precio - v.precio * COMISION / 100;
 		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(v.dueno);
 		Parcelas.anotar("Comisión entre jugadores", cobra - v.precio);
 		Parcelas.pagar(j.getUUID(), v.precio, null);
 		Traspasos.sale(j.getUUID(), v.precio);
 		Traspasos.entra(v.dueno, cobra);
+		Traspasos.pagado(j.getUUID(), v.precio);
+		Traspasos.cobrado(v.dueno, cobra);
 		Parcelas.cambiar(v.dueno, c -> {
 			c.monedas += cobra;
 			c.ventas += otro == null ? cobra : 0;
 		});
-		Buzon.dejar(v.dueno, "mercado", j.getGameProfile().name() + " te ha comprado algo", objeto(v).getHoverName().getString() + " · " + Texto.numero(cobra) + " monedas", "/monedas");
+		Buzon.dejar(v.dueno, "mercado", j.getGameProfile().name() + " te ha comprado un objeto", Formularios.enEspanol(objeto(v).getHoverName()) + " · ¤" + Texto.numero(cobra), "/monedas");
 		if (otro != null) {
-			otro.sendSystemMessage(Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+" + cobra + " monedas")));
+			Notificaciones.decir(otro, Notificaciones.Tipo.VENTAS, Texto.aviso("&f" + j.getGameProfile().name() + " ha comprado tu artículo &b").append(objeto(v).getHoverName()).append(Texto.de("&f: &e+¤" + cobra)));
 		}
 		j.getInventory().add(objeto(v).copy());
 		Mercado.asentar(j);
 		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.2F);
-		return "Compra realizada: -" + v.precio + " monedas.";
+		return "Compra realizada: -¤" + v.precio + ".";
 	}
 }

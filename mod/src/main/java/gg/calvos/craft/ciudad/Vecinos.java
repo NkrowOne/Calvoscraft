@@ -72,6 +72,11 @@ public final class Vecinos {
 			this.colocar();
 		}
 
+		/** Si atiende tras un mostrador con toldo. */
+		boolean mostrador() {
+			return this.puesto != null && !this.voz.mesa;
+		}
+
 		void colocar() {
 			if (this.puesto != null) {
 				this.x = this.puesto[0];
@@ -190,13 +195,24 @@ public final class Vecinos {
 
 	/** El sitio de quien atiende ese puesto; null si la ciudad aún no lo tiene. */
 	private static double[] puesto(String cual) {
-		JsonObject m = Boceto.DATOS.getAsJsonObject(cual);
+		JsonObject m = MesasCasino.crupier(cual);
+		m = m == null ? Boceto.DATOS.getAsJsonObject(cual) : m;
 		return m == null ? null : new double[] {m.get("x").getAsDouble(), m.get("y").getAsDouble(), m.get("z").getAsDouble(), m.get("giro").getAsDouble()};
 	}
 
 	/** Quién atiende ese puesto, o null si nadie. */
 	public static String quienAtiende(String puesto) {
 		return VECINOS.stream().filter(v -> puesto.equals(v.voz.puesto)).map(v -> v.voz.id).findFirst().orElse(null);
+	}
+
+	/** El puesto que atiende ese vecino, o null si ninguno. */
+	public static String puestoDe(String quien) {
+		return VECINOS.stream().filter(v -> v.voz.id.equals(quien)).map(v -> v.voz.puesto).findFirst().orElse(null);
+	}
+
+	/** El nombre de pila de quien atiende ese puesto, o null si nadie. */
+	public static String nombreDe(String puesto) {
+		return VECINOS.stream().filter(v -> puesto.equals(v.voz.puesto)).map(v -> v.voz.nombre.split(" ")[0]).findFirst().orElse(null);
 	}
 
 	/** Algo corto de quien atiende ese puesto, para la cabecera de su menú. */
@@ -249,7 +265,7 @@ public final class Vecinos {
 		v.colocar();
 		v.aplicar();
 		Vida.pasajera(nivel, v.muneco);
-		if (v.puesto != null) {
+		if (v.mostrador()) {
 			// Por encima del gorro lo taparía el toldo: va en el frente del mostrador.
 			v.rotulo = Globo.nombre(nivel, v.voz.nombre, 0xFFFFFF, 0, false).fijo((float) v.puesto[3]);
 			v.delante(v.rotulo, nivel, MOSTRADOR, 0.42);
@@ -276,7 +292,7 @@ public final class Vecinos {
 		v.deBedrock.setItemSlot(EquipmentSlot.MAINHAND, enMano(v));
 		v.aplicar();
 		Vida.pasajera(nivel, v.deBedrock);
-		if (v.puesto != null) {
+		if (v.mostrador()) {
 			Vec3 p = v.delante(MOSTRADOR, 0.42);
 			v.nombreBedrock = new FigurasBedrock.Ancla(nivel, "rotulo").con("cual", FigurasBedrock.rotulo("nombre|" + v.voz.id)).con("giro", (float) v.puesto[3]).poner(p.x, p.y, p.z);
 			p = v.delante(1.5, 4.25);
@@ -362,7 +378,7 @@ public final class Vecinos {
 			}
 			if (hace && v.senales[i] == null) {
 				float sube = (float) (v.voz.alto + 0.04);
-				if (v.puesto != null) {
+				if (v.mostrador()) {
 					// Encima del rótulo del puesto: debajo del toldo no se vería.
 					v.senales[i] = Globo.senal(nivel, SENALES[cual - 1], 1.4F, ve, 0);
 					v.delante(v.senales[i], nivel, 1.5, 4.25);

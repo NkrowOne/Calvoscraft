@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -31,6 +32,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -152,7 +156,14 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 		/** @param lado de cada bloque al centro de la entrada */
 		TextDisplayElement linea(double lado, double alto, double cerca) {
-			TextDisplayElement t = new TextDisplayElement();
+			TextDisplayElement t = new TextDisplayElement() {
+				/** Polymer no lo retira de la pantalla al dejar de ser visible para alguien: sin esto, al estrenar parcela se leían las dos líneas, una encima de otra. */
+				@Override
+				public void stopWatching(ServerPlayer j, Consumer<Packet<ClientGamePacketListener>> envia) {
+					super.stopWatching(j, envia);
+					envia.accept(new ClientboundRemoveEntitiesPacket(this.getEntityId()));
+				}
+			};
 			t.setLineWidth(1000);
 			t.setBackground(0);
 			t.setShadow(true);
@@ -170,14 +181,14 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 		static String datos(Plano.Parcela p, String dueno) {
 			Parcelas.Titulo t = Parcelas.titulo(p.id());
-			String precio = t != null && t.venta > 0 ? " · En venta: " + Texto.numero(t.venta) + " monedas" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas";
+			String precio = t != null && t.venta > 0 ? " · En venta: ¤" + Texto.numero(t.venta) : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · ¤" + p.tamano().precio;
 			return "Parcela " + p.id() + " · " + p.lado() + "×" + p.lado() + precio;
 		}
 
 		/** Para Bedrock, donde la letra no se puede encoger y lo demás se saldría de la placa. */
 		static String corto(Plano.Parcela p, String dueno) {
 			Parcelas.Titulo t = Parcelas.titulo(p.id());
-			return "N.º " + p.id() + (t != null && t.venta > 0 ? " · En venta" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · " + p.tamano().precio + " monedas");
+			return "N.º " + p.id() + (t != null && t.venta > 0 ? " · En venta" : dueno != null ? "" : p.tamano().precio == 0 ? " · Gratis" : " · ¤" + p.tamano().precio);
 		}
 
 		/** Lo que lee su dueño en lugar de los datos, que ya conoce. */

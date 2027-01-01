@@ -51,7 +51,7 @@ public final class Copias {
 	private static final DateTimeFormatter NOMBRE = DateTimeFormatter.ofPattern("yyyy-MM-dd_HHmmss");
 	/** Lo que no se copia: las propias copias, los registros y lo que el juego vuelve a crear solo. */
 	private static final Set<String> FUERA = Set.of(
-		"copias", "antes-de-restaurar", "logs", "crash-reports", ".fabric", ".polydex", "cache/musica-bedrock", "restaurar.pedido", ".calvoscraft/en-marcha", "world/session.lock"
+		"copias", "antes-de-restaurar", "logs", "crash-reports", ".fabric", ".polydex", "cache", "restaurar.pedido", ".calvoscraft/en-marcha", "world/session.lock"
 	);
 	private static final Path RAIZ = Path.of("").toAbsolutePath();
 	private static final Path HORAS = RAIZ.resolve("copias/horas");
@@ -76,7 +76,7 @@ public final class Copias {
 		ServerPlayerEvents.JOIN.register(j -> actividad = true);
 		ServerLifecycleEvents.AFTER_SAVE.register((s, completo, forzado) -> {
 			if (!completo && !cerrando) {
-				trasGuardar(s);
+				Autoguardado.alTerminar(() -> trasGuardar(s));
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> cerrando = true);

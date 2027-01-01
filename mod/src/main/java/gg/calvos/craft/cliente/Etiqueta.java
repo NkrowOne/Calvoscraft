@@ -17,10 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * La de Minecraft sale encima del ratón y tapa justo lo que se está leyendo.
  */
 public final class Etiqueta {
-	/** Lo que sobresale el marco del dibujo por cada lado del cofre. */
-	private static final int MARCO = 4;
-	/** Y por arriba, el más alto: el de los puestos, con su toldo (herramientas/puesto.py). */
-	private static final int TOLDO = 17;
+	private static final int MARCO = MenusPropios.MARCO, TOLDO = MenusPropios.TOLDO;
 	private static final int FONDO = 0xF5101A35, BORDE = 0xFF3A5EA0;
 	private static final float HUECO = 8, MARGEN = 6, AIRE = 11, COMODO = 250, MINIMO = 130;
 

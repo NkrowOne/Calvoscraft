@@ -13,22 +13,22 @@ import numpy as np
 from PIL import Image
 
 import puesto
-from generar_menu_calvomatica import CLARO, HONDO, escritura
+from generar_menu_calvomatica import CLARO, HONDO, escritura, moneda
 from generar_menu_ivy import BLANCO, BRONCE, E, ESPACIOS, NOCHE, ORO2, RAIZ, RES, TINTA, Lienzo, piezas, tono
 from generar_mochilas import COLORES as TELAS
 
 #: Las mismas cifras que en MenuEscaparate.java.
 PASOS = 90
 #: El hueco iluminado, y dónde cae la casilla que lleva el objeto.
-ESCENA = (5, 36, 91, 100)
+ESCENA = (5, 36, 90, 100)
 CASILLA = (52, 80)
 SUELO = 125.5
 #: Lo más que puede medir en pantalla: ancho y alto.
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida")}
-VACIOS = {"pompa"}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal")}
+VACIOS = {"pompa", "nata"}
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
 PLATOS = {
     "filete": "minecraft:item/cooked_beef", "chuletas": "minecraft:item/cooked_porkchop", "cordero": "minecraft:item/cooked_mutton", "pollo": "minecraft:item/cooked_chicken", "salmon": "minecraft:item/cooked_salmon", "conejo": "minecraft:item/cooked_rabbit",
@@ -74,9 +74,11 @@ def transformacion(m):
     return [round(float(v), 4) for v in m.flatten()]
 
 
-def vista(nombre, partes, desde, medida=None, vaiven=None):
-    """@param partes el modelo, su sitio y si va teñido  @param desde los grados con los que empieza la vuelta"""
-    p = np.concatenate([(m @ puntos(q).T).T for q, m, _ in partes])[:, :3]
+def vista(nombre, partes, desde, medida=None, vaiven=None, cabeza=False):
+    """@param partes el modelo, su sitio y si va teñido  @param desde los grados con los que empieza la vuelta  @param cabeza si es el maniquí, que lleva la del jugador"""
+    if cabeza:
+        partes = [*partes, ("escaparate/remate", np.eye(4), False)]
+    p = np.concatenate([(m @ puntos(q).T).T for q, m, _ in partes] + ([np.array([(4, CUELLO, 4, 1), (12, CUELLO + 8.5, 12, 1)], float)] if cabeza else []))[:, :3]
     if medida is not None:
         p = medida
     bajo, alto = p[:, 1].min(), p[:, 1].max()
@@ -104,6 +106,10 @@ def vista(nombre, partes, desde, medida=None, vaiven=None):
             # El juego gira desde el centro de la casilla.
             l.append({"type": "minecraft:model", "model": f"calvoscraft:item/{usados[n]}", "transformation": transformacion(t)}
                      | ({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": [0.41, 0.46, 0.26]}]} if tinte else {}))
+        if cabeza:
+            # Sin saber quién es, el maniquí conserva su remate de madera.
+            l[-1] = {"type": "minecraft:condition", "property": "minecraft:has_component", "component": "minecraft:profile", "on_false": l[-1],
+                     "on_true": {"type": "minecraft:special", "base": f"calvoscraft:item/{usados[0]}", "model": {"type": "minecraft:player_head"}, "transformation": transformacion(r @ CABEZA)}}
         return l[0] if len(l) == 1 else {"type": "minecraft:composite", "models": l}
 
     entradas = [{"threshold": k, "model": postura(k)} for k in range(PASOS)]
@@ -155,15 +161,20 @@ def maniqui():
         ("tela", (4.6, 14.6, 6.2), (11.4, 18, 9.8)), ("tela", (4.2, 11.6, 6), (11.8, 14.6, 10)), ("tela2", (4.6, 10.8, 6.3), (11.4, 11.6, 9.7)),
         # Costuras
         ("costura", (7.8, 11.6, 5.92), (8.2, 23.2, 10.08)), ("costura", (4.12, 14.4, 5.92), (11.88, 14.8, 10.08)),
-        # Cuello y su remate
-        ("tela2", (6.6, 24, 6.8), (9.4, 25.4, 9.2)), ("madera", (6.3, 25.4, 6.5), (9.7, 26, 9.5)), ("madera2", (7.1, 26, 7.1), (8.9, 27.2, 8.9)), ("laton", (7.5, 27.2, 7.5), (8.5, 28, 8.5)),
         # El pie
         ("madera2", (6, 10.2, 7), (10, 10.8, 9)), ("laton", (7.1, 9.4, 7.1), (8.9, 10.2, 8.9)), ("madera", (7.4, 1, 7.4), (8.6, 9.4, 8.6)), ("madera2", (6.6, 0.6, 6.6), (9.4, 1.6, 9.4)),
         ("madera", (2.6, 0, 7.3), (13.4, 0.9, 8.7)), ("madera", (7.3, 0, 2.6), (8.7, 0.9, 13.4)),
     ]
+    # Lo que lleva encima del cuello quien no tiene cabeza
+    remate = [("tela2", (6.6, 24, 6.8), (9.4, 25.4, 9.2)), ("madera", (6.3, 25.4, 6.5), (9.7, 26, 9.5)), ("madera2", (7.1, 26, 7.1), (8.9, 27.2, 8.9)), ("laton", (7.5, 27.2, 7.5), (8.5, 28, 8.5))]
     caras = ("north", "south", "east", "west", "up", "down")
-    elementos = [{"from": list(a), "to": list(b), "faces": {c: {"uv": [donde[t][0], donde[t][1], donde[t][0] + 4, donde[t][1] + 4], "texture": "#t"} for c in caras}} for t, a, b in piezas_]
-    (RES / "models/item/escaparate/maniqui.json").write_text(json.dumps({"textures": {"t": "calvoscraft:item/escaparate/maniqui", "particle": "calvoscraft:item/escaparate/maniqui"}, "elements": elementos}, separators=(",", ":")) + "\n")
+    for nombre, cuales in (("maniqui", piezas_), ("remate", remate)):
+        elementos = [{"from": list(a), "to": list(b), "faces": {c: {"uv": [donde[t][0], donde[t][1], donde[t][0] + 4, donde[t][1] + 4], "texture": "#t"} for c in caras}} for t, a, b in cuales]
+        (RES / f"models/item/escaparate/{nombre}.json").write_text(json.dumps({"textures": {"t": "calvoscraft:item/escaparate/maniqui", "particle": "calvoscraft:item/escaparate/maniqui"}, "elements": elementos}, separators=(",", ":")) + "\n")
+
+
+#: La cabeza de un jugador se dibuja boca abajo desde su base, y el maniquí mira hacia z negativa.
+CABEZA = mueve(8, CUELLO, 8) @ np.diag((-1.0, -1, 1, 1))
 
 
 def en_la_espalda(x, y, z, vuelta, ladea, escala):
@@ -174,7 +185,8 @@ def en_la_espalda(x, y, z, vuelta, ladea, escala):
 
 # --- El dibujo ------------------------------------------------------------------------------------------------------
 
-def cuerpo(color):
+def cuerpo(color, estante):
+    """@param estante si caben en una fila: van en un estante, con su precio debajo"""
     l = Lienzo(-4, 18, 184, 202)
     # Tapa las casillas del inventario: aquí no se ve.
     l.caja(-2.2, 18, 180.4, 201, 0, tono((22, 34, 66), NOCHE, 18, 200))
@@ -200,19 +212,22 @@ def cuerpo(color):
     elipse(0, 31.6, 5.6, (92, 58, 30))
     elipse(-0.4, 24, 3.9, (112, 72, 38))
     # La ficha, a la derecha
-    l.caja(99, y, 73, h, 6, (12, 20, 42))
-    # La tira
-    l.caja(5, 138.2, 166, 38, 5, (12, 20, 42))
-    for f in range(2):
-        for c in range(9):
-            l.caja(8 + 18 * c - 0.4, 140 + 18 * f - 0.4, 16.8, 16.8, 3, (28, 42, 78))
+    l.caja(97, y, 74, h, 6, (12, 20, 42))
+    if estante:
+        puesto.balda(l, 140, False, 20)
+    else:
+        l.caja(5, 138.2, 166, 38, 5, (12, 20, 42))
+        for f in range(2):
+            for c in range(9):
+                l.caja(8 + 18 * c - 0.4, 140 + 18 * f - 0.4, 16.8, 16.8, 3, (28, 42, 78))
     return puesto.tenir(l.lista(), *color)
 
 
 def muestras():
+    """Los doce colores, centrados en la ficha: algo más juntos que las casillas, para que el marco del elegido quepa entero."""
     l = Lienzo(97, 71, 76, 56)
     for k, c in enumerate(TELAS.values()):
-        a, b = 107 + 18 * (k % 4), 80 + 18 * (k // 4)
+        a, b = 108.5 + 17 * (k % 4), 80 + 18 * (k // 4)
         l.caja(a - 6.4, b - 5.4, 12.8, 12.8, 3.6, tuple(round(v * 0.55) for v in c))
         l.caja(a - 6.4, b - 6.4, 12.8, 12.8, 3.6, tono(tuple(min(255, round(v * 1.18 + 10)) for v in c), c, b - 6, b + 6))
     return l.lista()
@@ -221,16 +236,32 @@ def muestras():
 BOTONES = {"oro": ((CLARO, ORO2), BRONCE), "verde": (((132, 222, 158), (74, 172, 104)), (36, 104, 60)), "gris": (((112, 122, 146), (84, 94, 118)), (44, 50, 66)), "azul": (((92, 138, 214), (54, 92, 164)), (24, 44, 88))}
 
 
-def boton(ancho, clase):
-    l = Lienzo(0, 0, ancho + 1, 17)
+def boton(ancho, clase, alto=14.4):
+    l = Lienzo(0, 0, ancho + 1, math.ceil(alto) + 2)
     (a, b), sombra = BOTONES[clase]
-    l.caja(0.2, 1.4, ancho - 0.4, 14.4, 5, sombra)
-    l.caja(0.2, 0.2, ancho - 0.4, 14.4, 5, tono(a, b, -1, 15))
+    l.caja(0.2, 1.4, ancho - 0.4, alto, 5, sombra)
+    l.caja(0.2, 0.2, ancho - 0.4, alto, 5, tono(a, b, -1, alto + 0.6))
     return l.lista()
 
 
-def cerco():
-    l = puesto.marco(18, 4)
+def etiqueta(clase):
+    """Cuelga del estante, bajo cada cosa: la moneda y, debajo, el precio, que escribe el servidor."""
+    l = Lienzo(0, 0, 18, 18)
+    l.caja(0.5, 0.6, 17, 16.4, 2.6, (60, 34, 8))
+    l.caja(1, 0.9, 16, 15.2, 2.2, (52, 146, 80) if clase == "tuyo" else (9, 15, 32))
+    if clase == "tuyo":
+        l.trazo([(6.2, 5.6), (8.3, 7.7), (12.1, 3.5)], 1.4, BLANCO)
+        l.texto("Tuyo", 9, 13.4, 5.2, BLANCO, "ms")
+    elif clase == "premio":
+        l.forma([(9 + r * math.sin(math.pi * k / 5), 5.6 - r * math.cos(math.pi * k / 5)) for k in range(10) for r in ((3.8, 1.7)[k % 2],)], CLARO)
+        l.texto("Premio", 9, 13.3, 4.4, BLANCO, "ms")
+    else:
+        moneda(l, 9, 5.4, 3.4)
+    return l.lista()
+
+
+def cerco(ancho=18):
+    l = puesto.marco(ancho, 4)
     return l
 
 
@@ -253,43 +284,46 @@ def main():
         if not q.stem[-1].isdigit() and q.stem not in VACIOS:
             if q.stem in COLGADOS and q.stem != "guitarra":
                 partes = [("escaparate/maniqui", quieto, False), (f"arma/{q.stem}", en_la_espalda(*COLGADOS[q.stem]), False)]
-                vista(q.stem, partes, 0)
+                vista(q.stem, partes, 0, cabeza=True)
             else:
                 vista(q.stem, [(f"arma/{q.stem}", quieto, False)], 180, vaiven=48 if q.stem.startswith("pizza") else None)  # Las pizzas no enseñan la base.
-    vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0)
+    vista("guitarra_puesta", [("escaparate/maniqui", quieto, False), ("arma/guitarra", en_la_espalda(*COLGADOS["guitarra"]), False)], 0, cabeza=True)
     for q, dibujo in PLATOS.items():
+        assert not (RES / "items/escaparate" / f"{q}.json").exists(), f"«{q}» ya es un arma o un juguete: cambia una de las dos claves"
         plato(q, "minecraft:item/generated", dibujo, grosor=2.0, vaiven=34)
     plato("tarta", "minecraft:block/cake", caja=((1, 0, 1), (15, 8, 15)), cabeceo=24, cabe=72)
     from generar_mochilas import ALTOS, ESTILOS
     for estilo in ESTILOS:
         for talla in range(3):
-            vista(f"mochila_{estilo}_{talla}", [("escaparate/maniqui", quieto, False), (f"mochila/{estilo}_{talla}", en_la_espalda(0, 1 + ALTOS[estilo][talla] / 2, 2.2, 0, 0, 1), True)], 0)
+            vista(f"mochila_{estilo}_{talla}", [("escaparate/maniqui", quieto, False), (f"mochila/{estilo}_{talla}", en_la_espalda(0, 1 + ALTOS[estilo][talla] / 2, 2.2, 0, 0, 1), True)], 0, cabeza=True)
 
-    letras = iter(range(0xE300, 0xE4FF))
+    letras = iter(range(0xE300, 0xE5FF))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
-        "cuerpo": {q: piezas(cuerpo(c), -4, 18, letras, prov, f"escaparate_{q}") for q, c in TIENDAS.items()},
+        "cuerpo": {q: [piezas(cuerpo(c, e), -4, 18, letras, prov, f"escaparate_{q}{e:d}") for e in (False, True)] for q, c in TIENDAS.items()},
+        "etiquetas": {q: puesto.suelta(etiqueta(q), 157, letras, prov, f"escaparate_etiqueta_{q}") for q in ("precio", "tuyo", "premio")},
         "pestana": {},
         "colores": piezas(muestras(), 97, 71, letras, prov, "escaparate_colores"),
-        "color": [puesto.suelta(cerco(), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
+        "color": [puesto.suelta(cerco(17), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
         "cerco": [puesto.suelta(cerco(), 139 + 18 * f, letras, prov, f"escaparate_cerco{f}") for f in range(2)],
         "relleno": [puesto.suelta(relleno(), 139 + 18 * f, letras, prov, f"escaparate_relleno{f}") for f in range(2)],
-        "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 197))] for c in BOTONES},
+        "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 198))] for c in BOTONES},
+        "alto": {c: puesto.suelta(boton(166, c, 33.6), 179, letras, prov, f"escaparate_alto_{c}") for c in BOTONES},
     }
-    trozos["pestana"] = {c: [puesto.suelta(boton_chico(w, c), 20, letras, prov, f"escaparate_pestana_{c}{w}") for w in (54, 81)] for c in ("oro", "azul")}
+    # Como en los demás puestos: la elegida, dorada; las otras, del color de la tienda.
+    trozos["pestana"] = {q: [puesto.suelta(pestana(w, c), 20, letras, prov, f"escaparate_pestana_{q}{w}") for w in (54, 81)] for q, c in ({"elegida": None} | TIENDAS).items()}
     (RES / "font/escaparate.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29)]
-    textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 206.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 206.4)]
+    textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 207.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 207.4), ("escaparate_alto", 10.0, 199.6), ("escaparate_alto_chico", 7.0, 198.6), ("escaparate_precio", 6.0, 170.8), ("escaparate_precio_largo", 5.0, 170.4)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_escaparate.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
 
-def boton_chico(ancho, clase):
-    l = Lienzo(0, 0, ancho + 1, 15)
-    (a, b), sombra = BOTONES[clase]
-    l.caja(0.2, 1.4, ancho - 0.4, 12.4, 5, sombra)
-    l.caja(0.2, 0.2, ancho - 0.4, 12.4, 5, tono(a, b, -1, 13))
-    return l.lista()
+def pestana(ancho, color):
+    """@param color el de la tienda, o None si es la elegida"""
+    l = Lienzo(0, 20, ancho + 1, 15)
+    puesto.pestanas(l, (("", 0.2, ancho - 0.4),), -1 if color else 0)
+    return puesto.tenir(l.lista(), *color) if color else l.lista()
 
 
 if __name__ == "__main__":

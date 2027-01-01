@@ -374,7 +374,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		String falta = Bases.noAlcanza(j.getUUID(), cual), pega = falta != null ? falta : cual == Cual.ATRIL ? Bases.pega(j, j.blockPosition()) : Bases.pegaTorreta(j, j.blockPosition());
 		if (falta != null) {
 			var aviso = Texto.aviso(falta);
-			j.sendSystemMessage(falta.contains("armería") ? aviso.append(" ").append(Texto.boton("&e[Ir a la armería]", "/armeria", "&7Está en la plaza de la ciudad")) : aviso);
+			j.sendSystemMessage(falta.contains("Armería") ? aviso.append(" ").append(Texto.boton("&e[Ir a la Armería]", "/armeria", "&7Una flecha te guía hasta allí")) : aviso);
 		} else if (pega != null && !pega.equals(Bases.COMPROBANDO)) {
 			j.sendSystemMessage(Texto.aviso(pega));
 		} else if (!ObjetoBase.empunar(j, cual)) {
@@ -527,7 +527,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		BlockPos p = golpe.getBlockPos();
 		BlockState b = j.level().getBlockState(p);
 		if (!es(b)) {
-			if (!ObjetoBase.es(j.getItemInHand(mano)) || Proteccion.atiende(j, p) || !j.isSecondaryUseActive() && seAbre(j.level(), p, b)) {
+			if (!ObjetoBase.es(j.getItemInHand(mano)) || Prueba.es(j.getItemInHand(mano)) || Proteccion.atiende(j, p) || !j.isSecondaryUseActive() && seAbre(j.level(), p, b)) {
 				return false;
 			}
 			Integer antes = ULTIMO.get(j.getUUID());
@@ -589,7 +589,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		Direction mira = j.getDirection().getOpposite();
 		if (pega != null || !Bases.colocar(j, cual, p, mira)) {
-			j.sendSystemMessage(Texto.de(pega != null ? pega : "&cNo se ha podido colocar " + cual.el()), true);
+			String texto = pega != null ? pega : "&cNo se ha podido colocar " + cual.el();
+			Proteccion.decir(j, texto, texto);
 			return;
 		}
 		soltar(j.getUUID());

@@ -6,64 +6,78 @@ import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.component.SwingAnimation;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
- * Los rótulos de los comercios, lo que gira o echa humo en ellos y los que bailan en la sala de fiestas.
- * Los modelos son de herramientas/generar_rotulos.py; los sitios, de herramientas/ciudad (oficios.py e interiores.py).
+ * Los rótulos de los comercios, sus muebles esculpidos y lo que gira o echa humo en ellos.
+ * Los modelos son de herramientas/generar_rotulos.py y generar_fiesta.py; los sitios, de herramientas/ciudad (oficios.py, interiores.py y fiesta.py).
  */
 final class Comercios {
 	/** Cada cuántos tics cambia de postura lo que se mueve: entre una y otra, el movimiento lo dibuja el cliente. */
 	private static final int PASO = 40, COMPAS = 10;
 	/** Fuera del local no se ven ni se oyen. */
 	private static final double CERCA = 16;
+	/** Desde donde se ve moverse lo de una tienda. */
+	private static final double LEJOS = 72;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15);
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven o tren */
-	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo) {
-		Transformation forma(int vez) {
+	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
+	private static long hora;
+
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, horas o minutos; @param medio a cuánto de sus pies está el centro */
+	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
+		@Override
+		public Transformation forma(int vez) {
 			Quaternionf q = frente(this.giro);
 			float z = 0;
 			switch (this.modo) {
 				case "giro" -> q.rotateY((float) Math.toRadians(vez % 4 * 90));
 				case "rueda" -> q.rotateZ((float) Math.toRadians(vez % 8 * -45));
 				case "vaiven" -> q.rotateY((float) Math.toRadians(vez % 2 == 0 ? 28 : -28));
+				case "horas" -> q.rotateZ((float) Math.toRadians((hora + 6000) % 12000 * 0.03));
+				case "minutos" -> q.rotateZ((float) Math.toRadians(hora % 1000 * 0.36));
 				case "tren" -> z = vez % 2 == 0 ? this.tramo : -this.tramo;
 				default -> {
 				}
 			}
-			var donde = frente(this.giro).transform(new org.joml.Vector3f(0, 0, z));
-			return Adorno.forma(donde.x, donde.y, donde.z, q, this.escala);
+			var donde = frente(this.giro).transform(new Vector3f(0, 0, z));
+			return Adorno.forma(donde.x, donde.y + this.medio, donde.z, q, this.escala);
 		}
 	}
 
-	private static final class Bailarin {
-		private final double x, y, z;
-		private final float giro;
-		private final String quien, deBedrock;
-		private Adorno.Muneco java;
-		private FigurasBedrock.Persona bedrock;
-
-		Bailarin(JsonObject o) {
-			this.x = de(o, "x");
-			this.y = de(o, "y");
-			this.z = de(o, "z");
-			this.giro = (float) de(o, "giro");
-			this.quien = o.get("quien").getAsString();
-			this.deBedrock = o.get("bedrock").getAsString();
+	/** La luz de un foco: una lámina larga y estrecha de su lente al suelo, que barre la pista. @param lente respecto a los pies de la pieza; @param suelos los puntos que ilumina, por turnos */
+	private record Haz(Vida.Pieza pieza, Vector3f lente, List<Vector3f> suelos, float ancho) implements Mueve {
+		@Override
+		public Transformation forma(int vez) {
+			Vector3f v = new Vector3f(this.suelos.get(vez % this.suelos.size())).sub(this.lente);
+			float largo = v.length();
+			// El dibujo está de pie: su parte de arriba es la lente.
+			Quaternionf q = new Quaternionf().rotationTo(new Vector3f(0, -1, 0), new Vector3f(v).normalize());
+			return Adorno.forma(this.lente.x + v.x / 2, this.lente.y + v.y / 2, this.lente.z + v.z / 2, q, this.ancho * largo / 3, largo / 3, this.ancho * largo / 3);
 		}
 	}
 
-	private static final List<Movil> MOVILES = new ArrayList<>();
-	private static final List<Bailarin> PISTA = new ArrayList<>();
+	private interface Mueve {
+		Vida.Pieza pieza();
+
+		Transformation forma(int vez);
+
+		/** A cuánto tiene que estar alguien para que se mueva. */
+		default double lejos() {
+			return LEJOS;
+		}
+	}
+
+	private static final List<Mueve> MOVILES = new ArrayList<>();
 
 	private Comercios() {
 	}
@@ -77,15 +91,17 @@ final class Comercios {
 		return o.get(clave).getAsDouble();
 	}
 
+	private static void mirarHora(ServerLevel nivel) {
+		hora = Math.floorMod(nivel.getOverworldClockTime(), 24000L);
+	}
+
 	static void preparar(ServerLevel nivel) {
+		mirarHora(nivel);
 		MOVILES.clear();
-		PISTA.clear();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
 			figura(nivel, e.getAsJsonObject());
 		}
-		for (JsonElement e : Boceto.DATOS.getAsJsonArray("bailes")) {
-			PISTA.add(new Bailarin(e.getAsJsonObject()));
-		}
+		SalaFiestas.preparar(nivel);
 	}
 
 	/** El rótulo dibujado. El texto que lleva debajo solo lo ve quien juega sin los gráficos del servidor (Vida). */
@@ -95,15 +111,15 @@ final class Comercios {
 		String modelo = m.get("n").getAsString();
 		double x = de(dentro ? neon : m, "x"), y = de(m, "y"), z = de(dentro ? neon : m, "z");
 		float giro = (float) de(neon, "giro"), escala = (float) (de(m, "ancho") / 3);
-		quieta(nivel, modelo, x, y, z, frente(giro), escala, dentro ? 0.35F : 1.1F, dentro ? DENTRO : CALLE);
-		enBedrock(nivel, modelo, x, y, z, giro);
+		quieta(nivel, modelo, x, y, z, frente(giro), escala, dentro ? 0.35F : 1.1F, dentro ? DENTRO : CALLE, Adorno::conGraficos);
+		enBedrock(nivel, modelo, x, y, z, giro, j -> true);
 	}
 
-	private static Vida.Pieza quieta(ServerLevel nivel, String modelo, double x, double y, double z, Quaternionf giro, float escala, float vista, Brightness luz) {
+	private static Vida.Pieza quieta(ServerLevel nivel, String modelo, double x, double y, double z, Quaternionf giro, float escala, float vista, Brightness luz, Predicate<ServerPlayer> ve) {
 		// El sitio va abajo del todo y el dibujo se sube: el cliente mide desde los pies lo que ocupa.
 		float medio = 0.75F * escala + 0.5F;
 		return Vida.poner(x, y - medio, z, () -> {
-			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
+			Adorno.Figura f = new Adorno.Figura(nivel, modelo, ve);
 			f.setTransformation(Adorno.forma(0, medio, 0, giro, escala));
 			f.setBrightnessOverride(luz);
 			f.setViewRange(vista);
@@ -113,33 +129,69 @@ final class Comercios {
 		});
 	}
 
-	private static void enBedrock(ServerLevel nivel, String modelo, double x, double y, double z, float giro) {
+	private static Vida.Pieza enBedrock(ServerLevel nivel, String modelo, double x, double y, double z, float giro, Predicate<ServerPlayer> ve) {
 		int cual = FigurasBedrock.obra(modelo);
-		if (cual > 0) {
-			Vida.poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", cual).con("giro", Mth.wrapDegrees(giro + 180)));
-		}
+		return cual <= 0 ? null : Vida.poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "obra", ve).con("cual", cual).con("giro", Mth.wrapDegrees(giro + 180)));
 	}
 
 	private static void figura(ServerLevel nivel, JsonObject o) {
+		// Lo que hay bajo la calle solo se envía a quien puede verlo.
+		if (o.get("m").getAsString().startsWith("fiesta/") && SalaFiestas.honda(de(o, "y"))) {
+			figura(nivel, o, j -> Adorno.conGraficos(j) && SalaFiestas.abajo(j), SalaFiestas::abajo).forEach(SalaFiestas::honda);
+		} else {
+			figura(nivel, o, Adorno::conGraficos, j -> true);
+		}
+	}
+
+	private static List<Vida.Pieza> figura(ServerLevel nivel, JsonObject o, Predicate<ServerPlayer> ve, Predicate<ServerPlayer> veBedrock) {
 		String modelo = o.get("m").getAsString(), modo = o.get("modo").getAsString();
+		if (modo.equals("haz")) {
+			return List.of(haz(nivel, modelo, o, ve));
+		}
 		double x = de(o, "x"), y = de(o, "y"), z = de(o, "z");
 		float giro = (float) de(o, "giro"), escala = (float) de(o, "e"), vista = (float) de(o, "vista");
-		enBedrock(nivel, modelo, x, y, z, giro);
+		Vida.Pieza bedrock = enBedrock(nivel, modelo, x, y, z, giro, veBedrock), java;
 		if (modo.isEmpty()) {
 			Quaternionf q = frente(giro);
-			quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : q, escala, vista, DENTRO);
-			return;
+			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : q, escala, vista, DENTRO, ve);
+		} else {
+			float tramo = o.has("tramo") ? (float) de(o, "tramo") : 0, medio = 1.5F * escala;
+			java = mueve(nivel, modelo, x, y - medio, z, vista, 3 * escala * 1.42F + 2 * tramo, 2 * medio, ve, o.has("calle"), p -> new Movil(p, modo, giro, escala, tramo, medio, o.has("lejos") ? de(o, "lejos") : LEJOS));
 		}
-		Movil[] este = new Movil[1];
+		if (bedrock != null) {
+			SalaFiestas.animada(modelo, bedrock);
+		}
+		return bedrock == null ? List.of(java) : List.of(java, bedrock);
+	}
+
+	private static Vida.Pieza haz(ServerLevel nivel, String modelo, JsonObject o, Predicate<ServerPlayer> ve) {
+		JsonArray l = o.getAsJsonArray("lente"), a = o.getAsJsonArray("suelos");
+		double x = de(o, "x"), y = de(o, "y"), z = de(o, "z");
+		List<Vector3f> suelos = new ArrayList<>();
+		a.forEach(p -> suelos.add(punto(p.getAsJsonArray(), x, y, z)));
+		Vector3f lente = punto(l, x, y, z);
+		return mueve(nivel, modelo, x, y, z, (float) de(o, "vista"), (float) de(o, "ancho"), lente.y + 0.5F, ve, false, p -> new Haz(p, lente, suelos, (float) de(o, "e")));
+	}
+
+	private static Vector3f punto(JsonArray p, double x, double y, double z) {
+		return new Vector3f((float) (p.get(0).getAsDouble() - x), (float) (p.get(1).getAsDouble() - y), (float) (p.get(2).getAsDouble() - z));
+	}
+
+	/** Algo que cambia de postura cada {@link #PASO} tics. @param y sus pies, desde donde el cliente mide lo que ocupa */
+	private static Vida.Pieza mueve(ServerLevel nivel, String modelo, double x, double y, double z, float vista, float ancho, float alto, Predicate<ServerPlayer> ve, boolean calle, Function<Vida.Pieza, Mueve> como) {
+		Mueve[] este = new Mueve[1];
 		Vida.Pieza p = Vida.poner(x, y, z, () -> {
-			Adorno.Figura f = new Adorno.Figura(nivel, modelo, Adorno::conGraficos);
+			Adorno.Figura f = new Adorno.Figura(nivel, modelo, ve);
 			f.setTransformation(este[0].forma(vez(nivel)));
-			f.setBrightnessOverride(DENTRO);
+			f.setBrightnessOverride(calle ? null : DENTRO);
 			f.setViewRange(vista);
+			f.setWidth(ancho);
+			f.setHeight(alto);
 			return f;
 		});
-		este[0] = new Movil(p, modo, giro, escala, o.has("tramo") ? (float) de(o, "tramo") : 0);
+		este[0] = como.apply(p);
 		MOVILES.add(este[0]);
+		return p;
 	}
 
 	private static int vez(ServerLevel nivel) {
@@ -159,9 +211,10 @@ final class Comercios {
 
 	static void tick(ServerLevel nivel, int t) {
 		if (t % PASO == 0) {
-			for (Movil m : MOVILES) {
-				if (m.pieza.viva() && alguien(nivel, m.pieza.x, m.pieza.y, m.pieza.z, 72)) {
-					((Adorno.Figura) m.pieza.entidad).mover(m.forma(t / PASO), PASO);
+			mirarHora(nivel);
+			for (Mueve m : MOVILES) {
+				if (m.pieza().viva() && alguien(nivel, m.pieza().x, m.pieza().y, m.pieza().z, m.lejos())) {
+					((Adorno.Figura) m.pieza().entidad).mover(m.forma(t / PASO), PASO);
 				}
 			}
 		}
@@ -173,10 +226,8 @@ final class Comercios {
 					sale(nivel, ambiente.get(i).getAsJsonObject());
 				}
 			}
-			for (int i = 0; i < PISTA.size(); i++) {
-				bailar(nivel, PISTA.get(i), t / COMPAS + i);
-			}
 		}
+		SalaFiestas.tick(nivel, t);
 	}
 
 	private static void sale(ServerLevel nivel, JsonObject o) {
@@ -195,31 +246,5 @@ final class Comercios {
 		};
 		double ancho = que.equals("letras") || que.equals("oro") ? 0.5 : 0.18;
 		nivel.sendParticles(p, x, y, z, que.equals("letras") ? 6 : que.equals("notas") ? 2 : 1, ancho, 0.08, ancho, que.equals("notas") ? 1 : 0.01);
-	}
-
-	private static void bailar(ServerLevel nivel, Bailarin b, int compas) {
-		if (!alguien(nivel, b.x, b.y, b.z, 24)) {
-			if (b.java != null) {
-				b.java.discard();
-				b.bedrock.discard();
-				b.java = null;
-			}
-			return;
-		}
-		if (b.java == null || b.java.isRemoved()) {
-			b.java = new Adorno.Muneco(nivel, null, Vida.ETIQUETA, "{texture:\"minecraft:entity/player/wide/" + b.quien + "\",model:\"wide\"}", j -> !Adorno.esBedrock(j));
-			b.java.setPos(b.x, b.y, b.z);
-			Vida.pasajera(nivel, b.java);
-			b.bedrock = new FigurasBedrock.Persona(nivel, b.deBedrock, Vida.ETIQUETA);
-			b.bedrock.setPos(b.x, b.y, b.z);
-			b.bedrock.mirar(b.giro, b.giro, 0);
-			b.bedrock.con("gesto", 2);
-			Vida.pasajera(nivel, b.bedrock);
-		}
-		// Se balancea, se agacha a contratiempo y, cada cuatro compases, da media vuelta.
-		float mira = b.giro + (compas % 2 == 0 ? 25 : -25) + (compas / 8 % 2 == 0 ? 0 : 180);
-		b.java.mirar(mira);
-		b.java.setPose(compas % 4 == 3 ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
-		b.java.swing(compas % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 	}
 }

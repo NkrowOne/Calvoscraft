@@ -1,6 +1,8 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Vecinos;
+import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -8,7 +10,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** La tienda de la abuela Pura: las mochilas y los complementos para la espalda, puestos en un maniquí. En Bedrock y sin los gráficos del servidor, las mochilas se eligen en {@link MenuMochila}. */
+/** La tienda de la abuela Pura: las mochilas y los complementos para la espalda. Se los prueba el propio jugador, con su skin ({@link MenuEscaparate#puesta}). En Bedrock y sin los gráficos del servidor, las mochilas se eligen en {@link MenuMochila}. */
 final class Sastreria {
 	static final String CLAVE = "sastreria", QUIEN = "pura";
 	private static final int MOCHILAS = 0, COMPLEMENTOS = 1;
@@ -94,6 +96,24 @@ final class Sastreria {
 			return l;
 		}
 
+		@Override
+		protected int cuesta(Articulo a) {
+			return this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
+		}
+
+		@Override
+		protected Puesta puesta(Articulo a) {
+			if (this.pestana == COMPLEMENTOS) {
+				return new Puesta(this.jugador.getUUID(), Feria.de(a.clave()).modelo().substring(CalvosCraft.ID.length() + 1), Espalda.SIN_TINTE, 0);
+			}
+			Mochila.Aspecto cual = this.deLaClave(a.clave());
+			return new Puesta(this.jugador.getUUID(), cual.modelo(), cual.tela(), cual.baja());
+		}
+
+		private Mochila.Aspecto deLaClave(String clave) {
+			return this.aspecto(clave.substring(0, clave.length() - 2), clave.charAt(clave.length() - 1) - '0');
+		}
+
 		private Mochila.Aspecto aspecto(String estilo, int talla) {
 			return new Mochila.Aspecto(estilo, talla, COLORES.get(this.color));
 		}
@@ -103,19 +123,19 @@ final class Sastreria {
 			if (this.pestana == COMPLEMENTOS) {
 				return this.delObjeto(Feria.de(a.clave()));
 			}
-			Mochila.Aspecto cual = this.aspecto(a.clave().substring(0, a.clave().length() - 2), a.clave().charAt(a.clave().length() - 1) - '0');
+			Mochila.Aspecto cual = this.deLaClave(a.clave());
 			int precio = MenuMochila.precio(cual.talla());
 			ItemStack suya = Mochila.ampliable(this.jugador);
-			Accion comprar = this.pagar("Comprar por " + Texto.numero(precio) + " monedas", "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
+			Accion comprar = this.pagar("Comprar por ¤" + Texto.numero(precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
 			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
 			if (!suya.isEmpty()) {
 				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
-				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por " + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por " + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
+				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por ¤" + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por ¤" + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
 			}
 			if (!mejorable.isEmpty()) {
-				l.add(this.pagar(dos ? "Recoger objetos: " + Mochila.MEJORA : "Que la mía recoja objetos por " + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
+				l.add(this.pagar(dos ? "Recoger objetos: ¤" + Mochila.MEJORA : "Que la mía recoja objetos por ¤" + Mochila.MEJORA, "mejora", Mochila.MEJORA, () -> MenuMochila.mejorar(this.jugador, mejorable)));
 			}
 			return l;
 		}
@@ -124,8 +144,8 @@ final class Sastreria {
 			int falta = precio - this.tengo();
 			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
 				if (falta > 0) {
-					this.contestar("Te faltan " + Texto.numero(falta) + " monedas.");
-				} else if (precio < CARO || this.confirmado(que, Texto.numero(precio) + " monedas")) {
+					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+				} else if (precio < CARO || this.confirmado(que, "¤" + Texto.numero(precio))) {
 					this.contestar(hacer.get());
 				}
 			});

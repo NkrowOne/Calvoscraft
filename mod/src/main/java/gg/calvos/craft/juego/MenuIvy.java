@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +29,7 @@ public final class MenuIvy {
 	private static final Map<UUID, Integer> CURA = new HashMap<>();
 	private static final Lamina LAMINA = new Lamina("menu_ivy.json", "menu");
 	private static final Map<Item, String> NOMBRES = Map.of(
-		Items.BREAD, "panes", Items.IRON_INGOT, "lingotes de hierro", Items.EXPERIENCE_BOTTLE, "frascos de experiencia", Items.GOLD_INGOT, "lingotes de oro", Items.GOLDEN_CARROT, "zanahorias doradas",
+		Items.BREAD, "panes", Items.IRON_INGOT, "lingotes de hierro", Items.EXPERIENCE_BOTTLE, "frascos con experiencia", Items.GOLD_INGOT, "lingotes de oro", Items.GOLDEN_CARROT, "zanahorias doradas",
 		Items.DIAMOND, "diamantes", Items.NETHERITE_SCRAP, "restos de netherita"
 	);
 
@@ -55,18 +56,39 @@ public final class MenuIvy {
 		UUID id = j.getUUID();
 		String monedas = String.valueOf(Parcelas.cuenta(id).monedas);
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&5&lIvy &8· &0" + monedas + " monedas");
+			return Texto.de("&5&lIvy &8· &0¤" + monedas);
 		}
 		Encargos.Encargo e = Encargos.hoy();
 		int llevo = Encargos.cobrado(id) ? e.cuanto() : Encargos.llevo(j);
 		String cuenta = Encargos.cobrado(id) ? "Hecho" : llevo >= e.cuanto() ? "Listo" : llevo + "/" + e.cuanto();
 		return Component.empty()
 			.append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString()))
+			.append(LAMINA.pieza(LAMINA.datos.get("principal").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(Economia.pendiente(id) ? "recoger" : "vuelve").getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("progreso").get(llevo * 10 / e.cuanto()).getAsString()))
 			.append(Monedero.cabecera(Parcelas.cuenta(id).monedas))
 			.append(LAMINA.escribir("frase", 8, 45, frase, 0xDDD3FF))
-			.append(LAMINA.escribir("cuenta", 6.4, 40 - LAMINA.ancho(cuenta, 6.4) / 2, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4));
+			.append(LAMINA.escribir("encargo", 6.8, 30, LAMINA.partir(e.que(), 6.8, 88).getFirst(), 0xDCE4F7))
+			.append(LAMINA.escribir("cuenta", 6.4, 30, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4))
+			.append(LAMINA.escribir("paga", 10, 142, String.valueOf(Encargos.PAGA), 0xFFD66E))
+			.append(Pie.rotulo("Otras ayudas", ""))
+			.append(parcelas(id)).append(cura(j));
+	}
+
+	/** Qué parcela viene ahora y cuánto cuesta. */
+	private static Component parcelas(UUID id) {
+		Plano.Tamano falta = Parcelas.siguiente(id);
+		if (falta == null) {
+			return Component.empty().append(LAMINA.escribir("detalle0", 6.4, 30, "Ya tienes", 0xA5B4D4)).append(LAMINA.escribir("detalle1", 6.4, 30, "las tres", 0xA5B4D4));
+		}
+		return Component.empty().append(LAMINA.escribir("detalle0", 6.4, 30, "Parcela " + falta.nombre.toLowerCase(), 0xA5B4D4))
+			.append(LAMINA.escribir("detalle2", 8, 30, falta.precio == 0 ? "Gratis" : "¤" + Texto.numero(falta.precio), falta.precio == 0 ? 0x7FE09A : 0xFFD66E));
+	}
+
+	private static Component cura(ServerPlayer j) {
+		int falta = CURA.getOrDefault(j.getUUID(), 0) - CalvosCraft.servidor().getTickCount();
+		return Component.empty().append(LAMINA.escribir("detalle0", 6.4, 114.5, "Vida y hambre", 0xA5B4D4))
+			.append(LAMINA.escribir("detalle2", 8, 114.5, falta > 0 ? "En " + (falta / 1200 + 1) + " min" : "Gratis", falta > 0 ? 0xA5B4D4 : 0x7FE09A));
 	}
 
 	/** Un premio: el objeto que lo enseña, cuánto y de qué. */
@@ -87,7 +109,7 @@ public final class MenuIvy {
 	private static Component titulo(ServerPlayer j, Economia.Recibo r) {
 		int saldo = Parcelas.cuenta(j.getUUID()).monedas;
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&5&l" + r.motivo().split(" ")[0] + " &8· &0+" + r.regalo().monedas() + " monedas");
+			return Texto.de("&5&l" + r.motivo().split(" ")[0] + " &8· &0+¤" + r.regalo().monedas());
 		}
 		List<Pieza> piezas = piezas(r.regalo());
 		MutableComponent t = Component.empty()
@@ -96,9 +118,11 @@ public final class MenuIvy {
 		LAMINA.datos.getAsJsonArray("premios").get(piezas.size() - 1).getAsJsonArray().forEach(x -> t.append(LAMINA.pieza(x.getAsString())));
 		t.append(Monedero.cabecera(saldo))
 			.append(LAMINA.escribir("frase", 8, 45, r.frase(), 0xDDD3FF))
-			.append(LAMINA.centrar("recibo_titulo", 8, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
-			.append(LAMINA.escribir("recibo_pie", 6.4, 18, r.pie(), 0xFFFFFF))
-			.append(LAMINA.escribir("recibo_pie", 6.4, 103, "Tienes " + saldo + " monedas", 0xFFFFFF));
+			.append(LAMINA.centrar("recibo_titulo", 9.6, 88, r.titulo(), r.extra() ? 0xFFD66E : 0xFFFFFF))
+			.append(Pie.rotulo("Tu monedero", ""))
+			.append(LAMINA.escribir("recibo_saldo", 14, 52, Texto.numero(saldo), 0xFFD66E))
+			.append(LAMINA.escribir("recibo_pie", 6.8, 62, r.pie(), 0xDCE4F7))
+			.append(Pie.solo(true, Pie.ACEPTAR, "Continuar"));
 		for (int i = 0; i < piezas.size(); i++) {
 			Pieza p = piezas.get(i);
 			int x = 88 + (2 * i - piezas.size() + 1) * 18;
@@ -113,13 +137,13 @@ public final class MenuIvy {
 
 	/** Lo recibido, en una frase: «50 monedas y 16 panes». */
 	static String lista(Economia.Recibo r) {
-		List<String> l = piezas(r.regalo()).stream().map(p -> "&e" + p.cuanto + " " + p.que).toList();
+		List<String> l = piezas(r.regalo()).stream().map(p -> p.que.equals("monedas") ? "&e¤" + p.cuanto : "&e" + p.cuanto + " " + p.que).toList();
 		return l.size() == 1 ? l.getFirst() : String.join("&f, ", l.subList(0, l.size() - 1)) + " &fy " + l.getLast();
 	}
 
 	/** Queda escrito en el chat, por si se cierra el menú sin leerlo. */
 	static void apuntar(ServerPlayer j, Economia.Recibo r) {
-		ivy(j, r.motivo() + ": " + lista(r) + "&f. " + r.donde() + "Ahora tienes &e" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + " monedas&f.");
+		ivy(j, r.motivo() + ": " + lista(r) + "&f. " + r.donde() + "Ahora tienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.");
 	}
 
 	private static final class Botones extends Botonera {
@@ -170,14 +194,14 @@ public final class MenuIvy {
 				} else if (p.icono.is(Items.NAME_TAG)) {
 					con(icono, "premio_tirada");
 				}
-				this.getContainer().setItem(22 + 2 * i - piezas.size() + 1, this.callado(icono));
+				this.poner((this.entero() ? 31 : 22) + 2 * i - piezas.size() + 1, this.callado(icono));
 			}
 			if (!this.dibujado) {
 				this.getContainer().setItem(4, icono(Items.CHEST, (this.recibo.extra() ? "&6&l" : "&f&l") + this.recibo.titulo()));
 				this.getContainer().setItem(39, icono(Items.CLOCK, "&a" + this.recibo.pie()));
-				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e" + Texto.numero(Parcelas.cuenta(this.jugador.getUUID()).monedas) + " monedas"));
+				this.getContainer().setItem(41, icono(Items.GOLD_BLOCK, "&fTienes &e¤" + Texto.numero(Parcelas.cuenta(this.jugador.getUUID()).monedas)));
 			}
-			this.boton(46, 7, 1, this.callado(icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar")), x -> this.irse(MenuIvy::abrir), 26, 109, 126, 14);
+			this.boton(this.pie(), 9, 1, this.callado(icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar")), x -> this.irse(MenuIvy::abrir));
 		}
 
 		private void hacer(Function<ServerPlayer, String> accion) {
@@ -197,32 +221,37 @@ public final class MenuIvy {
 			if (pendiente) {
 				this.boton(19, 7, 1, this.callado(icono(Items.CHEST, "&6&lRecoger el regalo de hoy")), x -> this.regalo(), 26, 55, 126, 14);
 			}
+			// Sin el dibujo, cada botón es una casilla y no puede haber dos en la misma.
+			boolean entero = this.entero();
 			Encargos.Encargo e = Encargos.hoy();
 			boolean cobrado = Encargos.cobrado(quien);
 			this.boton(
-				27, 3, 2,
+				27, entero ? 9 : 3, entero ? 3 : 2,
 				icono(
-					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e" + Encargos.PAGA + " monedas",
+					Items.WRITABLE_BOOK, "&6&lEncargo del día", "&f" + e.que(), "&7Recompensa: &e¤" + Encargos.PAGA,
 					cobrado ? "&aCompletado" : "&7Progreso: &f" + Encargos.llevo(j) + "&7 de &f" + e.cuanto() + e.unidad()
 				),
-				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j)), 5, 77, 53, 31
+				x -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j)), 5, 79, 166, 45.3
 			);
 			Plano.Tamano falta = Parcelas.siguiente(quien);
 			this.boton(
-				30, 3, 2,
+				entero ? FICHA : 30, entero ? 5 : 3, entero ? 3 : 2,
 				icono(
 					Items.GRASS_BLOCK, "&a&lMis parcelas",
-					falta == null ? "&7Ya tienes las tres parcelas" : falta.precio == 0 ? "&7La primera es gratis" : "&7Siguiente: &f" + falta.nombre + "&7, &e" + falta.precio + " monedas"
+					falta == null ? "&7Ya tienes las tres parcelas" : falta.precio == 0 ? "&7La primera es gratis" : "&7Siguiente: &f" + falta.nombre + "&7, &e¤" + falta.precio
 				),
-				x -> this.irse(Ventanas::parcelas), 61.5, 77, 53, 31
+				x -> this.irse(Ventanas::parcelas), 5, 139.5, 81.5, 53.5
 			);
-			this.boton(33, 3, 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.hacer(MenuIvy::curar), 118, 77, 53, 31);
-			for (int i = 0; i < 3; i++) {
-				this.iconoDeLinea(36 + 3 * i, new ItemStack(i == 0 ? Items.WRITABLE_BOOK : i == 1 ? Items.GRASS_BLOCK : Items.GOLDEN_APPLE));
+			this.boton(entero ? FICHA + 5 : 33, entero ? 4 : 3, entero ? 3 : 2, icono(Items.GOLDEN_APPLE, "&c&lCúrame", "&7Recupera vida y hambre", "&7Cada 5 minutos"), x -> this.hacer(MenuIvy::curar), 89.5, 139.5, 81.5, 53.5);
+			if (entero) {
+				this.icono(36, new ItemStack(Items.WRITABLE_BOOK));
+				this.icono(FICHA + 9, con(new ItemStack(Items.GRASS_BLOCK), "chico/tarjeta_grass_block"));
+				this.icono(FICHA + 14, con(new ItemStack(Items.GOLDEN_APPLE), "chico/tarjeta_golden_apple"));
 			}
-			this.boton(45, 3, 1, icono(Items.ENDER_PEARL, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar), 5, 111, 53, 13);
-			this.boton(48, 3, 1, icono(Items.IRON_SWORD, "&6&lCombates", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas), 61.5, 111, 53, 13);
-			this.boton(51, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Guía de opciones del servidor"), x -> this.irse(Ventanas::ayuda), 118, 111, 53, 13);
+			int pie = this.pie();
+			this.boton(pie, 3, 1, icono(Items.SPYGLASS, "&b&lMundo salvaje", "&7Un lugar aleatorio para explorar", "&cHay PvP"), x -> this.irse(Salvaje::viajar));
+			this.boton(pie + 3, 3, 1, icono(Items.IRON_SWORD, "&6&lCombates", "&7Clasificación de combates entre jugadores"), x -> this.irse(Ventanas::calvas));
+			this.boton(pie + 6, 3, 1, icono(Items.BOOK, "&d&lAyuda", "&7Guía de opciones del servidor"), x -> this.irse(Ventanas::ayuda));
 		}
 
 		/** La semana de regalos: lo cobrado, el de hoy y lo que viene. */

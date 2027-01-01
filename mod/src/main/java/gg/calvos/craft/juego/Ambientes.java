@@ -37,11 +37,11 @@ public final class Ambientes {
 	}
 
 	static final List<Ambiente> TODOS = List.of(
-		new Ambiente("atardecer", "Atardecer", "Siempre es la última hora de la tarde.", "clock", 1200, 12_200, null, 0, false),
-		new Ambiente("noche", "Noche estrellada", "Siempre es de noche, con la luna en lo alto.", "spyglass", 1500, 18_000, null, 0, false),
-		new Ambiente("petalos", "Lluvia de pétalos", "Caen pétalos de cerezo.", "cherry_sapling", 1800, -1, ParticleTypes.CHERRY_LEAVES, 4, false),
-		new Ambiente("nieve", "Nevada", "Caen copos de nieve.", "snowball", 1800, -1, ParticleTypes.SNOWFLAKE, 10, false),
-		new Ambiente("luciernagas", "Noche de luciérnagas", "Siempre es de noche y hay luciérnagas entre las plantas.", "firefly_bush", 2500, 18_000, ParticleTypes.FIREFLY, 4, true)
+		new Ambiente("atardecer", "Atardecer", "Siempre es la última hora de la tarde.", "clock", 800, 12_200, null, 0, false),
+		new Ambiente("noche", "Noche estrellada", "Siempre es de noche, con la luna en lo alto.", "spyglass", 1000, 18_000, null, 0, false),
+		new Ambiente("petalos", "Lluvia de pétalos", "Caen pétalos de cerezo.", "cherry_sapling", 1200, -1, ParticleTypes.CHERRY_LEAVES, 4, false),
+		new Ambiente("nieve", "Nevada", "Caen copos de nieve.", "snowball", 1200, -1, ParticleTypes.SNOWFLAKE, 10, false),
+		new Ambiente("luciernagas", "Noche de luciérnagas", "Siempre es de noche y hay luciérnagas entre las plantas.", "firefly_bush", 1600, 18_000, ParticleTypes.FIREFLY, 4, true)
 	);
 
 	private record Prueba(Ambiente que, int hasta) {
@@ -120,11 +120,11 @@ public final class Ambientes {
 		if (aviso != null) {
 			cuerpo.add(Ventanas.texto(aviso));
 		}
-		cuerpo.add(Ventanas.texto("&fLo ve quien entra en cualquiera de tus parcelas. Tienes &e" + Texto.numero(c.monedas) + " monedas&f."));
+		cuerpo.add(Ventanas.texto("&fLo ve quien entra en cualquiera de tus parcelas. Tienes &e¤" + Texto.numero(c.monedas) + "&f."));
 		List<ActionButton> l = new ArrayList<>();
 		for (Ambiente a : TODOS) {
 			boolean suyo = c.ambientes.contains(a.clave);
-			l.add(Ventanas.boton(a.icono, "&f" + a.nombre, a.clave.equals(c.ambiente) ? "&aEn uso" : suyo ? "&7Comprado" : "&e" + Texto.numero(a.precio) + " monedas", 220, Ventanas.orden("/parcela ambiente " + a.clave)));
+			l.add(Ventanas.boton(a.icono, "&f" + a.nombre, a.clave.equals(c.ambiente) ? "&aEn uso" : suyo ? "&7Comprado" : "&e¤" + Texto.numero(a.precio), 220, Ventanas.orden("/parcela ambiente " + a.clave)));
 		}
 		Ventanas.abrir(j, "&a&l" + TITULO, true, DialogAction.CLOSE, cuerpo, List.of(), l, Ventanas.boton("Volver", null, 120, Ventanas.orden("/perfil casa")), 1);
 	}
@@ -152,7 +152,7 @@ public final class Ambientes {
 			if (Parcelas.de(id).isEmpty()) {
 				aviso = "&cNecesitas una parcela.";
 			} else if (!Parcelas.pagar(id, a.precio, "Ambientes de parcela")) {
-				aviso = "&cTe faltan " + Texto.numero(a.precio - Parcelas.cuenta(id).monedas) + " monedas.";
+				aviso = "&cTe faltan ¤" + Texto.numero(a.precio - Parcelas.cuenta(id).monedas) + ".";
 			} else {
 				Parcelas.cambiar(id, c -> {
 					c.ambientes.add(clave);
@@ -175,10 +175,10 @@ public final class Ambientes {
 		if (aviso != null) {
 			cuerpo.add(Ventanas.texto(aviso));
 		}
-		cuerpo.add(Ventanas.texto("&f" + a.que + (suyo ? "" : "\n&fPrecio: &e" + Texto.numero(a.precio) + " monedas&f. Sirve para tus parcelas de ahora y las futuras.")));
+		cuerpo.add(Ventanas.texto("&f" + a.que + (suyo ? "" : "\n&fPrecio: &e¤" + Texto.numero(a.precio) + "&f. Sirve para tus parcelas de ahora y las futuras.")));
 		String orden = "/parcela ambiente " + a.clave;
 		ActionButton hacer = suyo ? Ventanas.boton(a.icono, puesto ? "&fQuitarlo" : "&fUsarlo en mis parcelas", null, 220, Ventanas.orden(orden + " usar"))
-			: Ventanas.boton("emerald", "&fComprar por " + Texto.numero(a.precio) + " monedas", null, 220, Ventanas.orden(orden + " comprar"));
+			: Ventanas.boton("gold_ingot", "&fComprar por ¤" + Texto.numero(a.precio), null, 220, Ventanas.orden(orden + " comprar"));
 		Ventanas.abrir(j, "&a&lAmbiente · " + a.nombre, true, DialogAction.CLOSE, cuerpo, List.of(), List.of(puesto ? hacer : Ventanas.principal(hacer), Ventanas.boton("spyglass", "&fProbarlo", "&7Durante 20 segundos, solo para ti", 220, Ventanas.orden(orden + " probar"))), Ventanas.boton("Volver", null, 120, Ventanas.orden("/parcela ambiente")), 1);
 	}
 }

@@ -49,6 +49,17 @@ public final class Cuentas {
 		return UNIDAS.get(bedrock);
 	}
 
+	/** Con qué cuenta juega: si es una de Bedrock unida, la de Java. En la otra, las monedas quedarían fuera de su alcance. */
+	static UUID titular(UUID id) {
+		Java java = UNIDAS.get(id);
+		return java == null ? id : java.id();
+	}
+
+	/** Si esta cuenta de Java tiene unida una de Bedrock. */
+	static boolean unida(UUID java) {
+		return bedrock(java) != null;
+	}
+
 	/** La cuenta de Bedrock unida a esta de Java, o null. */
 	private static UUID bedrock(UUID java) {
 		for (Map.Entry<UUID, Java> e : UNIDAS.entrySet()) {
@@ -185,6 +196,7 @@ public final class Cuentas {
 			return;
 		}
 		guardar(j.getUUID(), new Java(c.java, c.nombre));
+		Vinculos.unir(j.getUUID(), c.java, c.nombre);
 		CalvosCraft.LOG.info("Cuentas unidas: {} ({}) juega como {} ({})", suyo, j.getUUID(), c.nombre, c.java);
 		ServerPlayer enJava = CalvosCraft.servidor().getPlayerList().getPlayer(c.java);
 		if (enJava != null) {

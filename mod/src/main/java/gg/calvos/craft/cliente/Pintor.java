@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -175,11 +176,16 @@ final class Pintor {
 
 	/** El dibujo de un objeto de Minecraft, al tamaño más cercano que no deforme sus píxeles. */
 	void objeto(String cual, float x, float centro, int lado) {
+		this.deMinecraft("item/" + cual, x, centro, lado);
+	}
+
+	/** Un dibujo de 16 × 16 de Minecraft, con sus puntos enteros. @param cual con su carpeta: «item/diamond», «block/gold_ore» */
+	void deMinecraft(String cual, float x, float centro, int lado) {
 		float real = 16 * Math.max(1, Math.round(lado * this.escala / 16)) / this.escala;
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x + (lado - real) / 2), this.encajar(centro - real / 2));
 		this.g.pose().scale(real / 16);
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/item/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
 		this.g.pose().popMatrix();
 	}
 
@@ -188,17 +194,48 @@ final class Pintor {
 	}
 
 	int mide(String cual, String texto) {
+		if (Precio.lleva(texto)) {
+			int[] n = {0};
+			Precio.repartir(texto, t -> n[0] += this.mide(cual, t), t -> n[0] += this.mide(cual, String.valueOf(Precio.MONEDA)) + this.mide(cual, t));
+			return n[0];
+		}
 		return this.letra.width(this.letra(cual, texto));
 	}
 
 	/** Escribe con la línea base en y. Devuelve lo que ocupa. */
 	int texto(String cual, String texto, float x, float base, int color) {
+		if (Precio.lleva(texto)) {
+			int[] n = {0};
+			Precio.repartir(texto, t -> n[0] += this.texto(cual, t, x + n[0], base, color), t -> {
+				n[0] += this.texto(cual, String.valueOf(Precio.MONEDA), x + n[0], base, color & 0xFF000000 | Precio.moneda(color));
+				n[0] += this.texto(cual, t, x + n[0], base, Precio.tono(color));
+			});
+			return n[0];
+		}
 		Component c = this.letra(cual, texto);
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(base) - 7);
 		this.g.text(this.letra, c, 0, 0, this.color(color), false);
 		this.g.pose().popMatrix();
 		return this.letra.width(c);
+	}
+
+	/** Una línea centrada en x. Si no cabe por poco, un poco más pequeña; si no, con puntos suspensivos. @return si está entera */
+	boolean centrado(String cual, String texto, float x, float base, float ancho, int color) {
+		float k = Math.min(1, ancho / Math.max(1, this.mide(cual, texto)));
+		boolean entera = k > .88F;
+		String t = entera ? texto : this.recortar(cual, texto, ancho);
+		if (!entera || k == 1) {
+			this.texto(cual, t, x - this.mide(cual, t) / 2F, base, color);
+			return entera;
+		}
+		Component c = this.letra(cual, t);
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - this.letra.width(c) * k / 2F), this.encajar(base));
+		this.g.pose().scale(k);
+		this.g.text(this.letra, c, 0, -7, this.color(color), false);
+		this.g.pose().popMatrix();
+		return true;
 	}
 
 	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */

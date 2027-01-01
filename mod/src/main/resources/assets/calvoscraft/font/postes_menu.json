@@ -53,7 +53,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/postes_destinos_10.png",
-   "height": 27,
+   "height": 64,
    "ascent": -85,
    "chars": [
     "\ue603"
@@ -62,7 +62,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/postes_destinos_11.png",
-   "height": 27,
+   "height": 64,
    "ascent": -85,
    "chars": [
     "\ue604"
@@ -71,7 +71,7 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/postes_destinos_12.png",
-   "height": 27,
+   "height": 64,
    "ascent": -85,
    "chars": [
     "\ue605"
@@ -79,191 +79,263 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_cerrar_00.png",
-   "height": 20,
-   "ascent": -92,
+   "file": "calvoscraft:font/postes_destinos_20.png",
+   "height": 33,
+   "ascent": -149,
    "chars": [
     "\ue606"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_plaza_00.png",
-   "height": 15,
-   "ascent": -42,
+   "file": "calvoscraft:font/postes_destinos_21.png",
+   "height": 33,
+   "ascent": -149,
    "chars": [
     "\ue607"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_plaza_00.png",
-   "height": 18,
-   "ascent": -93,
+   "file": "calvoscraft:font/postes_destinos_22.png",
+   "height": 33,
+   "ascent": -149,
    "chars": [
     "\ue608"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_auditorio_00.png",
+   "file": "calvoscraft:font/postes_aqui_plaza_00.png",
    "height": 15,
-   "ascent": -24,
+   "ascent": -77,
    "chars": [
     "\ue609"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_auditorio_00.png",
-   "height": 18,
-   "ascent": -21,
+   "file": "calvoscraft:font/postes_aqui_auditorio_00.png",
+   "height": 15,
+   "ascent": -35,
    "chars": [
     "\ue60a"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_invernadero_00.png",
-   "height": 15,
-   "ascent": -25,
+   "file": "calvoscraft:font/postes_marco_auditorio_00.png",
+   "height": 18,
+   "ascent": -40,
    "chars": [
     "\ue60b"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_invernadero_00.png",
+   "file": "calvoscraft:font/postes_marco_auditorio_01.png",
    "height": 18,
-   "ascent": -21,
+   "ascent": -40,
    "chars": [
     "\ue60c"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_cerezo_00.png",
+   "file": "calvoscraft:font/postes_aqui_invernadero_00.png",
    "height": 15,
-   "ascent": -20,
+   "ascent": -37,
    "chars": [
     "\ue60d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_cerezo_00.png",
+   "file": "calvoscraft:font/postes_marco_invernadero_00.png",
    "height": 18,
-   "ascent": -39,
+   "ascent": -58,
    "chars": [
     "\ue60e"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_sur_00.png",
-   "height": 15,
-   "ascent": -57,
+   "file": "calvoscraft:font/postes_marco_invernadero_01.png",
+   "height": 18,
+   "ascent": -58,
    "chars": [
     "\ue60f"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_sur_00.png",
-   "height": 18,
-   "ascent": -39,
+   "file": "calvoscraft:font/postes_aqui_cerezo_00.png",
+   "height": 15,
+   "ascent": -26,
    "chars": [
     "\ue610"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_oeste_00.png",
-   "height": 15,
-   "ascent": -44,
+   "file": "calvoscraft:font/postes_marco_cerezo_00.png",
+   "height": 18,
+   "ascent": -22,
    "chars": [
     "\ue611"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_oeste_00.png",
+   "file": "calvoscraft:font/postes_marco_cerezo_01.png",
    "height": 18,
-   "ascent": -57,
+   "ascent": -22,
    "chars": [
     "\ue612"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_este_00.png",
+   "file": "calvoscraft:font/postes_aqui_sur_00.png",
    "height": 15,
-   "ascent": -44,
+   "ascent": -112,
    "chars": [
     "\ue613"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_este_00.png",
+   "file": "calvoscraft:font/postes_marco_sur_00.png",
    "height": 18,
-   "ascent": -57,
+   "ascent": -94,
    "chars": [
     "\ue614"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_artes_o_00.png",
-   "height": 15,
-   "ascent": -70,
+   "file": "calvoscraft:font/postes_marco_sur_01.png",
+   "height": 18,
+   "ascent": -94,
    "chars": [
     "\ue615"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_artes_o_00.png",
-   "height": 18,
-   "ascent": -75,
+   "file": "calvoscraft:font/postes_aqui_oeste_00.png",
+   "height": 15,
+   "ascent": -82,
    "chars": [
     "\ue616"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_artes_e_00.png",
-   "height": 15,
-   "ascent": -70,
+   "file": "calvoscraft:font/postes_marco_oeste_00.png",
+   "height": 18,
+   "ascent": -76,
    "chars": [
     "\ue617"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_artes_e_00.png",
-   "height": 18,
-   "ascent": -75,
+   "file": "calvoscraft:font/postes_aqui_este_00.png",
+   "height": 15,
+   "ascent": -82,
    "chars": [
     "\ue618"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_aqui_palacio_00.png",
-   "height": 15,
-   "ascent": -72,
+   "file": "calvoscraft:font/postes_marco_este_00.png",
+   "height": 18,
+   "ascent": -76,
    "chars": [
     "\ue619"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/postes_marco_palacio_00.png",
-   "height": 18,
-   "ascent": -93,
+   "file": "calvoscraft:font/postes_aqui_artes_o_00.png",
+   "height": 15,
+   "ascent": -141,
    "chars": [
     "\ue61a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_artes_o_00.png",
+   "height": 18,
+   "ascent": -126,
+   "chars": [
+    "\ue61b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_artes_o_01.png",
+   "height": 18,
+   "ascent": -126,
+   "chars": [
+    "\ue61c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_artes_e_00.png",
+   "height": 15,
+   "ascent": -141,
+   "chars": [
+    "\ue61d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_artes_e_00.png",
+   "height": 18,
+   "ascent": -144,
+   "chars": [
+    "\ue61e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_artes_e_01.png",
+   "height": 18,
+   "ascent": -144,
+   "chars": [
+    "\ue61f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_aqui_palacio_00.png",
+   "height": 15,
+   "ascent": -147,
+   "chars": [
+    "\ue620"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_palacio_00.png",
+   "height": 18,
+   "ascent": -162,
+   "chars": [
+    "\ue621"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_marco_palacio_01.png",
+   "height": 18,
+   "ascent": -162,
+   "chars": [
+    "\ue622"
    ]
   }
  ]

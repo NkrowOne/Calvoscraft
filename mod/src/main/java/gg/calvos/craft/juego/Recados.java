@@ -107,8 +107,8 @@ final class Recados {
 		cuerpo.add(Ventanas.texto("&f«" + r.dice + "»"));
 		cuerpo.add(Ventanas.barra(Math.min(lleva, r.n), r.n, "&fTe pide &e" + r.cosa + "&f. Tienes " + lleva + "."));
 		List<ActionButton> l = List.of(
-			lleva >= r.n ? Ventanas.principal(Ventanas.boton("chest", "&fEntregar por " + PAGA + " monedas", null, 220, Ventanas.orden("/misiones entregar " + vecino)))
-				: Ventanas.boton("chest", "&7Entregar por " + PAGA + " monedas", "&7Te faltan " + (r.n - lleva), 220, null)
+			lleva >= r.n ? Ventanas.principal(Ventanas.boton("chest", "&fEntregar por ¤" + PAGA, null, 220, Ventanas.orden("/misiones entregar " + vecino)))
+				: Ventanas.boton("chest", "&7Entregar por ¤" + PAGA, "&7Te faltan " + (r.n - lleva), 220, null)
 		);
 		Ventanas.abrir(j, "&6&lRecado de " + Misiones.corto(vecino), true, DialogAction.CLOSE, cuerpo, List.of(), l, Ventanas.boton("Ahora no", null, 120, null), 1);
 	}
@@ -142,7 +142,7 @@ final class Recados {
 		j.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, 16, 0.5, 0.6, 0.5, 0);
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.3F);
 		int quedan = pendientes(id).size();
-		j.sendSystemMessage(Texto.aviso("&fRecado entregado: &e+" + PAGA + " monedas&f. " + (quedan == 0 ? "Mañana habrá otros." : "Te queda otro. ")).append(quedan == 0 ? Texto.de("") : Texto.boton("&e[Verlo]", "/misiones recados", "&7Quién lo pide y qué necesita")));
+		j.sendSystemMessage(Texto.aviso("&fRecado entregado: &e+¤" + PAGA + "&f. " + (quedan == 0 ? "Mañana habrá otros." : "Te queda otro. ")).append(quedan == 0 ? Texto.de("") : Texto.boton("&e[Verlo]", "/misiones recados", "&7Quién lo pide y qué necesita")));
 	}
 
 	/** Los dos de hoy, y el camino hasta quien los pide. */
@@ -156,7 +156,7 @@ final class Recados {
 			l.add(Ventanas.boton(hecho ? "lime_dye" : BuiltInRegistries.ITEM.getKey(r.item).getPath(), (hecho ? "&a" : "&f") + Vecinos.nombre(v), hecho ? "&7Entregado" : "&7Necesita " + r.cosa + "\n&eMostrar el camino", 220, hecho ? null : Ventanas.orden("/misiones camino " + v)));
 		}
 		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto(
-			todos.isEmpty() ? "&fCuando completes la historia de un vecino que no atienda una tienda, podrá pedirte recados. Empieza en &e/misiones&f." : pendientes(id).isEmpty() ? "&fHas entregado los recados de hoy. Mañana habrá otros." : "&fCada recado se paga a &e" + PAGA + " monedas&f. Mañana habrá otros.")),
+			todos.isEmpty() ? "&fCuando completes la historia de un vecino que no atienda una tienda, podrá pedirte recados. Empieza en &e/misiones&f." : pendientes(id).isEmpty() ? "&fHas entregado los recados de hoy. Mañana habrá otros." : "&fCada recado se paga a &e¤" + PAGA + "&f. Mañana habrá otros.")),
 			List.of(), l, Ventanas.boton("Volver", null, 120, Ventanas.orden("/misiones")), 1);
 	}
 
@@ -169,6 +169,6 @@ final class Recados {
 			return;
 		}
 		String nombre = Misiones.corto(vecino);
-		j.sendSystemMessage(Seguimiento.puesto(j, vecino) ? Texto.aviso("&fSigue la flecha de la parte superior de la pantalla y habla con &e" + nombre + "&f.") : Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f."));
+		j.sendSystemMessage(Seguimiento.puesto(j, vecino, "&fHabla con &e" + nombre) ? Texto.aviso("&fSigue la flecha y habla con &e" + nombre + "&f.") : Texto.aviso("&fYa no se muestra el camino hasta &e" + nombre + "&f."));
 	}
 }

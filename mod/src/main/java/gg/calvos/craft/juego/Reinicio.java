@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.PaqueteRecursos;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -107,6 +108,7 @@ public final class Reinicio {
 				if (obliga) {
 					// Si el alojamiento corta antes de lo previsto, lo hecho hasta aquí ya está en el disco.
 					s.saveEverything(true, false, false);
+					Guardado.asegurar();
 				}
 			}
 		}
@@ -166,7 +168,7 @@ public final class Reinicio {
 			poner(j);
 			if (toca) {
 				avisar(j, quedan);
-			} else if (quedan <= 5) {
+			} else if (quedan <= 5 && !Notificaciones.silencio(j)) {
 				Avisos.sonar(j, SoundEvents.NOTE_BLOCK_BELL.value(), 0.8F, 1);
 			}
 		}
@@ -175,12 +177,23 @@ public final class Reinicio {
 		}
 	}
 
+	/** No se puede silenciar. En la hora de silencio, solo la línea del chat. */
 	private static void avisar(ServerPlayer j, int quedan) {
-		Avisos.importante(j, Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Tu progreso está guardado." : "")));
+		var linea = Texto.destacado("reinicio", "&fEl servidor se va a reiniciar en &e" + tiempo(quedan) + "&f." + (quedan > 10 ? " Tu progreso está guardado." : ""));
+		if (Notificaciones.silencio(j)) {
+			j.sendSystemMessage(linea);
+		} else {
+			Avisos.importante(j, linea);
+		}
 	}
 
 	/** Los gráficos pueden terminar de cargarse a mitad de la cuenta. */
 	private static void poner(ServerPlayer j) {
+		if (Notificaciones.silencio(j)) {
+			barra.removePlayer(j);
+			sencilla.removePlayer(j);
+			return;
+		}
 		boolean dibujada = PaqueteRecursos.tiene(j) && !Bedrock.es(j);
 		(dibujada ? sencilla : barra).removePlayer(j);
 		(dibujada ? barra : sencilla).addPlayer(j);

@@ -71,8 +71,11 @@ public final class Logros {
 		j.getAdvancements().save();
 		Parcelas.anotar("Progresos", monedas);
 		Parcelas.cambiar(j.getUUID(), c -> c.monedas += monedas);
+		if (!Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
+			return;
+		}
 		// Con el modpack, lo que paga va en la tarjeta del propio logro.
-		if (ficha.showToast() && Peticiones.avisar(j, new AvisoPayload(AvisoPayload.LOGRO + logro.id(), "", "", "", "+" + monedas + " monedas", "", 1))) {
+		if (ficha.showToast() && Peticiones.avisar(j, new AvisoPayload(AvisoPayload.LOGRO + logro.id(), "", "", "", "+¤" + monedas, "", 1))) {
 			return;
 		}
 		// Varios progresos seguidos se pisarían en la misma línea: se suman.
@@ -81,6 +84,6 @@ public final class Logros {
 		boolean sigue = r != null && ahora - r.cuando < JUNTOS;
 		int suma = monedas + (sigue ? r.monedas : 0);
 		RACHAS.put(j.getUUID(), new Racha(ahora, suma));
-		j.sendSystemMessage(Texto.de("&e+" + suma + " monedas &fpor " + (sigue ? "tus progresos" : "el progreso ")).append(sigue ? Component.empty() : Component.empty().append("«").append(ficha.title()).append("»")), true);
+		j.sendSystemMessage(Texto.de("&e+¤" + suma + " &fpor " + (sigue ? "tus progresos" : "el progreso ")).append(sigue ? Component.empty() : Component.empty().append("«").append(ficha.title()).append("»")), true);
 	}
 }

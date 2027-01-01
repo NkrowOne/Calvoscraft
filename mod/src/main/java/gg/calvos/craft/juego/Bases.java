@@ -2,9 +2,9 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import gg.calvos.craft.Archivos;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Guardado;
 import gg.calvos.craft.ciudad.Plano;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.io.IOException;
@@ -55,6 +55,8 @@ public final class Bases {
 	private static final int LEJOS = 128;
 	/** Sin entrar en el juego. */
 	private static final long ABANDONO = 30L * 24 * 60 * 60 * 1000;
+	/** Con cuánta antelación se le avisa por Discord. */
+	private static final long AVISO_ABANDONO = 3L * 24 * 60 * 60 * 1000;
 	private static final int REPASO = 20 * 60 * 20, GUARDADO = 30 * 20;
 	/** Las construcciones del juego que se pueden quedar dentro de una base: no son un sitio al que vaya todo el mundo. */
 	private static final Set<String> SIN_INTERES = Set.of("mineshaft", "ruined_portal", "shipwreck", "buried_treasure", "ocean_ruin", "nether_fossil");
@@ -169,6 +171,7 @@ public final class Bases {
 		ObjetoBase.registrar();
 		Construido.registrar();
 		Golems.registrar();
+		Asedio.registrar();
 	}
 
 	// --- Guardado -----------------------------------------------------------------------------------------
@@ -214,12 +217,8 @@ public final class Bases {
 		if (archivo == null) {
 			return;
 		}
-		try {
-			Archivos.escribir(archivo, GSON.toJson(datos));
-			sinGuardar = false;
-		} catch (IOException e) {
-			CalvosCraft.LOG.warn("No se han podido guardar las bases protegidas", e);
-		}
+		Guardado.apuntar(archivo, () -> GSON.toJson(datos));
+		sinGuardar = false;
 	}
 
 	private static void cambiado() {
@@ -423,10 +422,10 @@ public final class Bases {
 		}
 		int precio = precio(id, cual), faltan = precio - Parcelas.cuenta(id).monedas;
 		if (precio > visto) {
-			return "Ahora cuesta " + precio + ".";
+			return "Ahora cuesta ¤" + precio + ".";
 		}
 		if (faltan > 0) {
-			return "Te faltan " + faltan + (faltan == 1 ? " moneda." : " monedas.");
+			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
 		}
 		anotar(id, cual, precio);
 		guardar();
@@ -465,7 +464,7 @@ public final class Bases {
 		if (!atril && d.torretas >= SITIOS * TORRETAS) {
 			return "&fYa has colocado todas tus torretas. Mueve una desde &e/base";
 		}
-		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la armería";
+		return atril ? "&fNo te queda ningún Centinela sin colocar. Consigue uno en la Armería" : "&fNo te queda ninguna torreta sin colocar. Consigue una en la Armería";
 	}
 
 	// --- Cambios ------------------------------------------------------------------------------------------
@@ -598,6 +597,8 @@ public final class Bases {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 			if (j != null) {
 				j.sendSystemMessage(Texto.aviso("&cTus torretas se han quedado sin flechas. &fCárgalas con &e/base"));
+			} else {
+				Vinculos.sinFlechas(b.dueno);
 			}
 		}
 		return true;
@@ -623,6 +624,7 @@ public final class Bases {
 		PiezaBase.tick(s);
 		Pirateo.tick(s);
 		Torretas.tick(s.overworld());
+		Asedio.tick(s);
 		if (t % REPASO == 0) {
 			abandonadas(s);
 		}
@@ -636,6 +638,11 @@ public final class Bases {
 				d.visto = ahora;
 			} else if (ahora - d.visto > ABANDONO) {
 				libres.addAll(d.bases);
+				if (!d.bases.isEmpty()) {
+					Vinculos.caducada(id, d.visto);
+				}
+			} else if (ahora - d.visto > ABANDONO - AVISO_ABANDONO && !d.bases.isEmpty()) {
+				Vinculos.caducara(id, d.visto, d.visto + ABANDONO);
 			}
 		});
 		for (Base b : libres) {

@@ -22,7 +22,7 @@
   "letra": "",
   "icono": "block/glass"
  },
- "Calderilla: 60 monedas": {
+ "Calderilla: ¤60": {
   "letra": ""
  },
  "Gorro de ducha": {
@@ -75,7 +75,7 @@
   "letra": "",
   "icono": "item/netherite_ingot"
  },
- "El bote: 1000 monedas": {
+ "El bote: ¤1000": {
   "letra": ""
  },
  "Tirada gratis": {
@@ -115,7 +115,7 @@
   "letra": "",
   "icono": "item/lantern"
  },
- "Bolsa de feria: 90 monedas": {
+ "Bolsa de feria: ¤90": {
   "letra": ""
  },
  "Trompeta": {
@@ -151,73 +151,130 @@
  "Pistola de agua": {
   "letra": ""
  },
- "Farolillo de verbena": {
+ "Acordeón": {
   "letra": ""
  },
- "Alas de plumas": {
+ "Violín": {
   "letra": ""
  },
- "Búho mensajero": {
+ "Saxofón": {
   "letra": ""
  },
+ "Teclado": {
+  "letra": ""
+ },
+ "Guitarra eléctrica": {
+  "letra": ""
+ },
+ "Farolillo de verbena": {
+  "letra": ""
+ },
+ "Alas de plumas": {
+  "letra": ""
+ },
+ "Búho mensajero": {
+  "letra": ""
+ },
+ "Pollo de goma": {
+  "letra": ""
+ },
+ "Dado gigante": {
+  "letra": ""
+ },
+ "Bengala": {
+  "letra": ""
+ },
+ "Traca": {
+  "letra": ""
+ },
+ "Bola de cristal": {
+  "letra": ""
+ },
+ "Bola de nieve de feria": {
+  "letra": ""
+ },
+ "Paraguas": {
+  "letra": ""
+ },
+ "Lámpara maravillosa": {
+  "letra": ""
+ },
  "Carcaj de reserva": {
-  "letra": "",
+  "letra": "",
   "icono": "item/arrow"
  },
  "Flechas de luz": {
-  "letra": "",
+  "letra": "",
   "icono": "item/spectral_arrow"
  },
  "Frascos de experiencia": {
-  "letra": "",
+  "letra": "",
   "icono": "item/experience_bottle"
  },
  "Manzanas del campeón": {
-  "letra": "",
+  "letra": "",
   "icono": "item/golden_apple"
  },
- "Soldada: 150 monedas": {
-  "letra": ""
+ "Soldada: ¤150": {
+  "letra": ""
  },
  "Reparación gratis": {
-  "letra": ""
+  "letra": ""
  },
  "Cargas de viento": {
-  "letra": "",
+  "letra": "",
   "icono": "item/wind_charge"
  },
  "Tótem de repuesto": {
-  "letra": "",
+  "letra": "",
   "icono": "item/totem_of_undying"
  },
  "Medianoche": {
-  "letra": ""
+  "letra": ""
  },
  "Brasa": {
-  "letra": ""
+  "letra": ""
+ },
+ "Escarcha": {
+  "letra": ""
+ },
+ "Calambre": {
+  "letra": ""
  },
  "La Verbena": {
-  "letra": ""
+  "letra": ""
  },
  "El Espetón": {
-  "letra": ""
+  "letra": ""
  },
  "Enredadera": {
-  "letra": ""
+  "letra": ""
  },
  "Campanazo": {
-  "letra": ""
+  "letra": ""
  },
  "Siega": {
-  "letra": ""
+  "letra": ""
  },
  "Ballesta de Feria": {
-  "letra": ""
+  "letra": ""
+ },
+ "La Escandalosa": {
+  "letra": ""
+ },
+ "Costillar": {
+  "letra": ""
+ },
+ "Ancla del Naufragio": {
+  "letra": ""
  },
  "Sartén de la Abuela": {
-  "letra": ""
+  "letra": ""
  },
  "Pata de Jamón": {
-  "letra": ""
+  "letra": ""
+ },
+ "Llave del Quince": {
+  "letra": ""
  }
 }

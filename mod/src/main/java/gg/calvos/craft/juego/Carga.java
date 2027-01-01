@@ -16,10 +16,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -84,7 +87,8 @@ public final class Carga {
 	private static final int RECOGIDA = 2 * MINUTO;
 	private static final int OTRO_INTENTO = 5 * MINUTO;
 	private static final int INTENTOS = 60;
-	private static final int MONEDAS = 50;
+	/** Para quien abre el cofre y para cada uno que ha peleado con los guardias. */
+	private static final int MONEDAS = 100;
 	private static final int GUARDIAS = 4;
 	/** Los puntos que se miran alrededor de la cesta. */
 	private static final int RONDA = 16;
@@ -116,11 +120,20 @@ public final class Carga {
 	/** Cuánto ha subido, o -1 si está posado. */
 	private static int sube = -1;
 	private static final List<Entity> SOBRAN = new ArrayList<>();
+	/** Quienes han herido a algún guardia del que está ahora. */
+	private static final Set<UUID> PELEAN = new HashSet<>();
+	/** Quienes han pedido el camino al que está ahora. */
+	private static final Set<UUID> VAN = new HashSet<>();
 
 	private Carga() {
 	}
 
 	public static void registrar() {
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((victima, fuente, base, dano, bloqueado) -> {
+			if (dano > 0 && fuente.getEntity() instanceof ServerPlayer j && victima.entityTags().contains(ETIQUETA)) {
+				PELEAN.add(j.getUUID());
+			}
+		});
 		// Los guardias que quedaron en una zona sin cargar cuando se fue el globo.
 		ServerEntityEvents.ENTITY_LOAD.register((e, nivel) -> {
 			if (e.entityTags().contains(ETIQUETA) && (sitio == null || e.blockPosition().distSqr(sitio) > 80 * 80)) {
@@ -204,8 +217,9 @@ public final class Carga {
 		return sitio != null && !abierto && !ocupado && sube < 0;
 	}
 
-	private static void decir(MinecraftServer s, UUID menos, String texto) {
-		s.getPlayerList().getPlayers().stream().filter(j -> Sesion.iniciada(j) && !j.getUUID().equals(menos)).forEach(j -> j.sendSystemMessage(Texto.destacado("evento", texto)));
+	/** Cómo ha acabado: solo a quienes iban a por él. */
+	private static void decir(UUID menos, String texto) {
+		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", texto), j -> !j.getUUID().equals(menos) && (VAN.contains(j.getUUID()) || PELEAN.contains(j.getUUID())));
 	}
 
 	// --- Cuándo -------------------------------------------------------------------------------------------
@@ -233,7 +247,7 @@ public final class Carga {
 		if ((falta -= SEGUNDO) <= 0) {
 			falta = MARGEN;
 			if (!abierto) {
-				decir(s, null, "&fEl &lglobo de carga &fse ha ido sin que nadie abriera el cofre.");
+				decir(null, "&fEl &lglobo de carga &fse ha ido sin que nadie abriera el cofre.");
 			}
 			retirar(s.overworld(), sitio, abierto, false);
 		} else if (!abierto && falta % (30 * SEGUNDO) == 0) {
@@ -381,6 +395,8 @@ public final class Carga {
 		sitio = p.immutable();
 		antes = habia;
 		abierto = ocupado = false;
+		PELEAN.clear();
+		VAN.clear();
 		falta = ESTANCIA;
 		Parcelas.juegos().globo = System.currentTimeMillis();
 		Parcelas.guardar();
@@ -418,9 +434,11 @@ public final class Carga {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. ");
+		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. " + (Marcador.cabe(j.getUUID(), MONEDAS) < MONEDAS ? "" : "&e¤" + MONEDAS + " &fpara cada participante. "));
 		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para llegar: &e/globo")) : linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
-		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+		if (Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
+			Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
+		}
 	}
 
 	private static String rumbo() {
@@ -522,10 +540,16 @@ public final class Carga {
 			abierto = true;
 			falta = RECOGIDA;
 			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
-			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> Semana.sumar(x, "globo", 1));
-			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fRecibes también &e" + cobra + " monedas&f. " : "&f") + "El globo despega en 2 minutos."));
+			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> {
+				Semana.sumar(x, "globo", 1);
+				int suyo = x != j && PELEAN.contains(x.getUUID()) ? Marcador.carga(x.getUUID(), MONEDAS) : 0;
+				if (suyo > 0) {
+					x.sendSystemMessage(Texto.aviso("&aHas ayudado a conseguir la carga del globo. &e+¤" + suyo));
+				}
+			});
+			j.sendSystemMessage(Texto.aviso("&a&l¡La carga es tuya! " + (cobra > 0 ? "&fRecibes también &e¤" + cobra + "&f. " : "&f") + "El globo despega en 2 minutos."));
 			Juegos.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
-			decir(j.level().getServer(), j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fha conseguido la carga del globo.");
+			decir(j.getUUID(), "&e" + Parcelas.nombre(j.getUUID()) + " &fha conseguido la carga del globo.");
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);
 		}
 		return true;
@@ -541,7 +565,8 @@ public final class Carga {
 			j.sendSystemMessage(Texto.aviso(abierto ? "&cOtro jugador ha conseguido la carga de este globo. &fTe avisaremos en el chat cuando aterrice otro." : "&cEl globo de carga está a punto de despegar. &fTe avisaremos en el chat cuando aterrice otro."));
 			return;
 		}
+		VAN.add(j.getUUID());
 		Seguimiento.buscar(j, Seguimiento.GLOBO);
-		j.sendSystemMessage(Texto.aviso("&fSigue la flecha de la parte superior de la pantalla. Vence a los guardias y abre el cofre."));
+		j.sendSystemMessage(Texto.aviso("&fSigue la flecha. Vence a los guardias y abre el cofre."));
 	}
 }

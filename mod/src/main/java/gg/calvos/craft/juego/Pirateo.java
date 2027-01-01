@@ -10,11 +10,13 @@ import static gg.calvos.craft.juego.Ventanas.texto;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Ventanas.Cifra;
+import gg.calvos.craft.red.AsedioPayload.Que;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
@@ -108,6 +110,8 @@ public final class Pirateo {
 
 	private static final class Prueba {
 		Bases.Base base;
+		/** El nombre de este asalto, para que sus avisos en Discord vayan juntos (ver Vinculos). */
+		final String nombre = UUID.randomUUID().toString();
 		Tipo tipo;
 		/** Si ya ha leído lo que tiene que hacer. */
 		boolean empezada;
@@ -129,6 +133,7 @@ public final class Pirateo {
 
 	private static final class Asalto {
 		UUID pirata;
+		String nombre;
 		int hasta, quedan = BOTIN;
 		final List<Component> botin = new ArrayList<>();
 	}
@@ -149,6 +154,12 @@ public final class Pirateo {
 
 	static boolean abierta(Bases.Base b) {
 		return ASALTOS.containsKey(b);
+	}
+
+	/** Las bases que están pirateando ahora, para avisar a su dueño. */
+	static void alarmas(Map<Bases.Base, Asedio.Estado> todas) {
+		ASALTOS.forEach((b, a) -> todas.put(b, new Asedio.Estado(b, Que.ABIERTA, Parcelas.nombre(a.pirata), a.hasta, ASALTO, a.botin.size())));
+		PRUEBAS.forEach((id, p) -> todas.putIfAbsent(p.base, new Asedio.Estado(p.base, Que.PIRATEO, Parcelas.nombre(id), p.hasta, p.empezada ? p.tipo.segundos * 20 : LEER, 0)));
 	}
 
 	/** Mientras la están pirateando, su dueño no puede quitarla de en medio. */
@@ -203,7 +214,7 @@ public final class Pirateo {
 			j, "&lBase de " + Parcelas.nombre(b.dueno), true, DialogAction.CLOSE,
 			List.of(cifras(new Cifra("Aparatos pirata", String.valueOf(lleva))), texto(
 				pega != null ? "&f" + pega
-					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e" + PRECIO + " monedas &fen la armería de la ciudad."
+					: lleva == 0 ? "&fPara piratear su Centinela necesitas un aparato pirata. Cuesta &e¤" + PRECIO + " &fen la Armería, en el centro de la ciudad."
 					: "&fTe tocará una prueba de secuencia, pulso o reflejos. Si la superas, tendrás 3 minutos para conseguir hasta " + BOTIN + " pilas de sus cofres."
 			)),
 			List.of(), botones, boton("Cerrar", null, 100, null), 1
@@ -225,7 +236,8 @@ public final class Pirateo {
 		p.tipo = Tipo.values()[j.getRandom().nextInt(Tipo.values().length)];
 		p.hasta = ahora() + LEER;
 		PRUEBAS.put(j.getUUID(), p);
-		avisar(b, "&c&l¡Están pirateando tu Centinela! &e" + j.getGameProfile().name() + " &festá en &e" + j.getBlockX() + ", " + j.getBlockZ(), SoundEvents.BELL_BLOCK);
+		Asedio.empieza(b, Que.PIRATEO, j);
+		Vinculos.pirateo(b.dueno, j.getUUID(), p.nombre, "empieza");
 		ver(j, p);
 	}
 
@@ -438,12 +450,14 @@ public final class Pirateo {
 		cerrar(j);
 		Asalto a = new Asalto();
 		a.pirata = j.getUUID();
+		a.nombre = p.nombre;
 		a.hasta = ahora() + ASALTO;
 		ASALTOS.put(p.base, a);
 		PiezaBase.repasar(j.level(), p.base);
 		sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
 		j.sendSystemMessage(Texto.aviso("&aCentinela pirateado. &fTienes 3 minutos para abrir sus cofres y conseguir hasta &e" + BOTIN + " pilas"));
-		avisar(p.base, "&c&l¡Han pirateado tu Centinela! &e" + j.getGameProfile().name() + " &fpuede robar en tus cofres durante 3 minutos. Las torretas están apagadas", SoundEvents.BELL_BLOCK);
+		Asedio.empieza(p.base, Que.ABIERTA, j);
+		Vinculos.abierta(p.base.dueno, a.pirata, a.nombre, ASALTO / 20);
 	}
 
 	/** Lo que cambia solo, en cada tic: el color que se enseña, la luz y los botones que nadie ha pulsado. */
@@ -510,7 +524,8 @@ public final class Pirateo {
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F);
 		j.sendSystemMessage(Texto.aviso(porque));
 		if (p != null) {
-			avisar(p.base, "&aTu base sigue protegida: &e" + j.getGameProfile().name() + " &fno ha conseguido piratearla", null);
+			avisar(p.base, "&aTu base sigue protegida: &e" + j.getGameProfile().name() + " &fno ha conseguido piratearla");
+			Vinculos.pirateo(p.base.dueno, j.getUUID(), p.nombre, "falla");
 		}
 	}
 
@@ -534,13 +549,10 @@ public final class Pirateo {
 		j.connection.send(new ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(cual), SoundSource.MASTER, j.getX(), j.getY(), j.getZ(), 1, tono, 0));
 	}
 
-	private static void avisar(Bases.Base b, String texto, SoundEvent sonido) {
+	private static void avisar(Bases.Base b, String texto) {
 		ServerPlayer dueno = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 		if (dueno != null) {
 			dueno.sendSystemMessage(Texto.aviso(texto));
-			if (sonido != null) {
-				sonar(dueno, sonido, 1);
-			}
 		}
 	}
 
@@ -551,6 +563,7 @@ public final class Pirateo {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			if (j == null) {
 				PRUEBAS.remove(id);
+				Vinculos.pirateo(p.base.dueno, id, p.nombre, "falla");
 			} else if (!j.isAlive() || !p.base.dentro(j.getBlockX(), j.getBlockZ()) || Bases.en(j) != p.base) {
 				fallar(j, "&cHas salido de la base. &fHas perdido el aparato");
 			} else if (t > p.hasta) {
@@ -591,6 +604,7 @@ public final class Pirateo {
 	/** Lo que se ha llevado, para el dueño: ahora, o cuando vuelva si se ha ido. */
 	private static void contar(Bases.Base b, Asalto a) {
 		String quien = Parcelas.nombre(a.pirata);
+		Vinculos.termina(b.dueno, a.pirata, a.nombre, a.botin);
 		ServerPlayer dueno = CalvosCraft.servidor().getPlayerList().getPlayer(b.dueno);
 		if (dueno == null) {
 			int n = a.botin.size();
@@ -642,9 +656,9 @@ public final class Pirateo {
 
 	/** Las tres pruebas. Las dibuja herramientas/generar_menu_pirateo.py. */
 	private static final class Aparato extends Botonera {
-		private static final int CHICO = 19, LADO_CHICO = 15, ENORME = 46, MITAD = 37, TECLA = 73, FIGURA = 20;
+		private static final int CHICO = 19, LADO_CHICO = 15, ENORME = 62, TECLA = 73, FIGURA = 40;
 		/** La primera casilla del carril de la luz. */
-		private static final int LUZ = 18;
+		private static final int LUZ = 36;
 		private final Prueba prueba;
 		private int donde = -1;
 
@@ -675,9 +689,9 @@ public final class Pirateo {
 		static Component dibujo(Prueba p) {
 			MutableComponent t = cabecera("prueba", "Piratear", frase(p)).append(LAMINA.centrar("pirateo_tiempo", 9, 155, quedan(p), CLARO));
 			if (!p.empezada) {
-				t.append(LAMINA.pieza(arte("explica"))).append(LAMINA.centrar("pirateo_ronda", 8, 88, p.tipo.nombre, 0xFFD66B));
+				t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("explica").get(p.tipo.name().toLowerCase(Locale.ROOT)).getAsString())).append(LAMINA.centrar("pirateo_ronda", 11, 88, p.tipo.nombre, 0xFFD66B));
 				for (int i = 0; i < p.tipo.explica.length; i++) {
-					t.append(LAMINA.centrar("pirateo_linea" + i, 7, 88, p.tipo.explica[i], CLARO));
+					t.append(LAMINA.centrar("pirateo_linea" + i, 7.4, 88, p.tipo.explica[i], CLARO));
 				}
 				return t;
 			}
@@ -688,9 +702,8 @@ public final class Pirateo {
 					t.append(LAMINA.pieza(arte("reflejos"))).append(LAMINA.centrar("pirateo_pide", 9, 88, pide(p), CLARO)).append(LAMINA.pieza(de("cuenta", p.van)));
 					for (int i = 0; i < 4; i++) {
 						int x = 5 + 93 * (i % 2);
-						var tecla = LAMINA.datos.getAsJsonArray("teclas").get(i / 2).getAsJsonArray().get(p.colores.get(i).ordinal()).getAsJsonArray();
-						t.append(LAMINA.en(tecla.get(0).getAsString(), x, MITAD, 0xFFFFFF)).append(LAMINA.en(tecla.get(1).getAsString(), x + MITAD, TECLA - MITAD, 0xFFFFFF))
-							.append(LAMINA.en(LAMINA.datos.getAsJsonArray("figuras").get(i / 2).getAsJsonArray().get(p.figuras.get(i).ordinal()).getAsString(), x + 26, FIGURA, 0xFFFFFF));
+						t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("teclas").get(i).getAsJsonArray().get(p.colores.get(i).ordinal()).getAsString()))
+							.append(LAMINA.en(LAMINA.datos.getAsJsonArray("figuras").get(i / 2).getAsJsonArray().get(p.figuras.get(i).ordinal()).getAsString(), x + 16, FIGURA, 0xFFFFFF));
 					}
 				}
 			}
@@ -699,9 +712,9 @@ public final class Pirateo {
 
 		private static void secuencia(MutableComponent t, Prueba p) {
 			if (p.mira) {
-				t.append(LAMINA.pieza(arte("muestra"))).append(LAMINA.centrar("pirateo_ronda", 8, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
+				t.append(LAMINA.pieza(arte("muestra"))).append(LAMINA.centrar("pirateo_ronda", 11, 88, "Ronda " + (p.ronda + 1) + " de " + RONDAS.length, SUAVE));
 				if (p.seVe >= 0) {
-					t.append(LAMINA.en(de("enormes", p.serie.get(p.seVe).ordinal()), 65, ENORME, 0xFFFFFF));
+					t.append(LAMINA.en(de("enormes", p.serie.get(p.seVe).ordinal()), 57, ENORME, 0xFFFFFF));
 				}
 				return;
 			}
@@ -742,15 +755,15 @@ public final class Pirateo {
 				return;
 			}
 			if (!p.empezada) {
-				this.boton(45, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fEmpezar")), Pirateo::listo, 5, 108, 166, 14.6);
+				this.boton(PIE, 9, 1, this.callado(icono(Items.ENDER_EYE, "&fEmpezar")), Pirateo::listo);
 			} else if (p.tipo == Tipo.PULSO) {
 				this.donde = luz(p, ahora());
 				this.poner();
-				this.boton(36, 9, 2, this.callado(icono(Items.PAPER, "&fParar")), Pirateo::parar, 5, 91, 166, 33);
+				this.boton(FICHA, 9, 4, this.callado(icono(Items.PAPER, "&fParar")), Pirateo::parar, 5, 136.6, 166, 76);
 			} else if (!p.mira) {
 				for (int i = 0; i < 4; i++) {
 					int n = i, columna = i % 2, fila = i / 2;
-					this.boton(18 + 18 * fila + 5 * columna, 4, 2, this.callado(icono(Items.PAPER, Color.values()[n].pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 36 * fila, TECLA, 33);
+					this.boton(18 + 36 * fila + 5 * columna, 4, 4, this.callado(icono(Items.PAPER, Color.values()[n].pinta())), j -> pulsar(j, n + 1), 5 + 93 * columna, 55 + 81.6 * fila, TECLA, 76);
 				}
 			}
 		}
@@ -793,6 +806,12 @@ public final class Pirateo {
 			this.base = base;
 			this.sitio = sitio;
 			this.colocar();
+		}
+
+		/** Se ve el sitio que queda para el botín. */
+		@Override
+		protected boolean inventario() {
+			return true;
 		}
 
 		@Override
@@ -888,7 +907,7 @@ public final class Pirateo {
 		}
 		int faltan = PRECIO - Parcelas.cuenta(j.getUUID()).monedas;
 		if (faltan > 0) {
-			return "Te faltan " + faltan + (faltan == 1 ? " moneda." : " monedas.");
+			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
 		}
 		Bases.sumarPirata(j.getUUID());
 		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador y escribe &e/base"));

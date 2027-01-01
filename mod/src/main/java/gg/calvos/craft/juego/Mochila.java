@@ -454,7 +454,7 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	private static boolean admite(ItemStack que) {
-		return que.getItem().canFitInsideContainerItems() && !ObjetoBase.es(que);
+		return que.getItem().canFitInsideContainerItems() && !ObjetoBase.es(que) && !Propio.es(que);
 	}
 
 	/** El comando /mochila. */
@@ -464,7 +464,7 @@ public final class Mochila extends Item implements PolymerItem {
 			return;
 		}
 		if (i.isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. La abuela Pura las vende en su sastrería. ").append(Texto.boton("&e[Ir a la sastrería]", "/sastreria", "&7Te guía hasta la abuela Pura")));
+			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. La abuela Pura las vende en la Sastrería. ").append(Texto.boton("&e[Ir a la Sastrería]", "/sastreria", "&7Una flecha te guía hasta allí")));
 			return;
 		}
 		abrir(j, i);
@@ -605,6 +605,8 @@ public final class Mochila extends Item implements PolymerItem {
 			} else if (!admite(lleva)) {
 				if (ObjetoBase.es(lleva)) {
 					ObjetoBase.avisar(this.jugador);
+				} else if (Propio.es(lleva)) {
+					Propio.avisar(this.jugador);
 				}
 			} else if (hay.isEmpty()) {
 				this.setItem(n, lleva.split(derecho ? 1 : lleva.getMaxStackSize()));
@@ -725,7 +727,7 @@ public final class Mochila extends Item implements PolymerItem {
 			ItemStack espalda = Botonera.icono(Items.LEATHER_CHESTPLATE, puesta ? "&eQuitártela" : "&aPonértela", puesta ? "&7Pasa a tu inventario" : "&7Va a la espalda y no ocupa un hueco");
 			ItemStack suelo = Botonera.icono(recoge == 2 ? Items.DYE.pick(DyeColor.LIME) : Items.DYE.pick(DyeColor.GRAY), recoge == 2 ? "&aRecoger objetos: activado" : "&fRecoger objetos: en pausa", "&7Lo que recoges va a la mochila puesta");
 			if (this.dibujado) {
-				double y = 19.4 + 2 * pie;
+				double y = 20.9 + 2 * pie;
 				for (int c = 0; c < 9; c++) {
 					int cual = this.cual(c);
 					ItemStack i = Botonera.con((cual == 0 ? ordenar : cual == 1 ? repetidos : cual == 2 ? espalda : suelo).copy(), "nada");

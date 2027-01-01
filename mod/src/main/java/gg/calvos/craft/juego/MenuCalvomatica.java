@@ -2,6 +2,8 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Premios.Capsula;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -20,6 +22,8 @@ final class MenuCalvomatica extends Botonera {
 	/** Cada cuánto pasa un premio del escaparate, en ticks. */
 	private static final int PASO = 11;
 	private static final int ESCAPARATE = 14, TIRAR = 41, CINCO = 43;
+	/** Cuántos premios de la cápsula se enseñan debajo. */
+	private static final int ENSENA = 27;
 	/** Las tres cápsulas, en columna a la izquierda de la máquina. */
 	private static final int[] CAPSULAS = {9, 18, 27};
 	private static final Item[] ICONOS = {Items.GOLDEN_HELMET, Items.GOAT_HORN, Items.DIAMOND_SWORD};
@@ -60,7 +64,7 @@ final class MenuCalvomatica extends Botonera {
 	private static Component dibujo(ServerPlayer j, Capsula k) {
 		Parcelas.Cuenta c = cuenta(j);
 		if (!PaqueteRecursos.tiene(j)) {
-			return Texto.de("&6&lCalvomática &8· &0" + Texto.numero(c.monedas) + " monedas");
+			return Texto.de("&6&lCalvomática &8· &0¤" + Texto.numero(c.monedas));
 		}
 		int faltan = faltan(j, k);
 		MutableComponent t = Component.empty().append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString())).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capsulas").get(k.ordinal()).getAsString()));
@@ -74,9 +78,19 @@ final class MenuCalvomatica extends Botonera {
 		if (faltan == 0) {
 			t.append(LAMINA.pieza(LAMINA.datos.get((c.monedas >= k.precio * Calvomatica.SEGUIDAS ? "cinco_encendido_" : "cinco_apagado_") + k.precio).getAsString()));
 		} else {
-			t.append(LAMINA.centrar("calvomatica_falta", 8, 133, "Te faltan " + faltan, 0xC9D5EE));
+			t.append(LAMINA.centrar("calvomatica_falta", 8.6, 133, "Te faltan ¤" + faltan, 0xC9D5EE));
+		}
+		List<Premios.Premio> dentro = dentro(k);
+		t.append(Pie.rotulo("Premios de esta cápsula", dentro.size() > ENSENA ? "y " + (dentro.size() - ENSENA) + " más" : ""));
+		for (int i = 0; i < Math.min(ENSENA, dentro.size()); i++) {
+			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("casillas").get(i / 9).getAsJsonArray().get(dentro.get(i).rareza().ordinal()).getAsString(), 7 + 18 * (i % 9), 18, 0xFFFFFF));
 		}
 		return t;
+	}
+
+	/** Lo que puede salir de esa cápsula, de lo más raro a lo más común. */
+	private static List<Premios.Premio> dentro(Capsula k) {
+		return Arrays.stream(Premios.Rareza.values()).sorted(Comparator.reverseOrder()).flatMap(r -> Premios.de(k, r).stream()).toList();
 	}
 
 	@Override
@@ -102,10 +116,10 @@ final class MenuCalvomatica extends Botonera {
 		boolean gratis = gratis(j, k);
 		if (this.tactil || !this.dibujado) {
 			this.getContainer().setItem(this.tactil ? 0 : 4, icono(
-				Items.GOLD_INGOT, "&fTienes &e" + Texto.numero(c.monedas) + " monedas" + (c.fichas == 0 ? "" : "&f y &d" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis")), "&6" + k.nombre + " &7· &6" + seguro(j, k)
+				Items.GOLD_INGOT, "&fTienes &e¤" + Texto.numero(c.monedas) + (c.fichas == 0 ? "" : "&f y &d" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis")), "&6" + k.nombre + " &7· &6" + seguro(j, k)
 			));
 		} else {
-			this.nota(6, 3, icono(Items.GOLD_INGOT, "&e" + Texto.numero(c.monedas) + " monedas", c.fichas == 0 ? "&7Ivy te da más cada día" : "&d" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis")));
+			this.nota(6, 3, icono(Items.GOLD_INGOT, "&e¤" + Texto.numero(c.monedas), c.fichas == 0 ? "&7Ivy te da más cada día" : "&d" + c.fichas + (c.fichas == 1 ? " tirada gratis" : " tiradas gratis")));
 			this.nota(23, 4, icono(Items.CLOCK, "&6" + seguro(j, k), "&7La cuenta empieza de nuevo cada vez que consigues uno"));
 		}
 		for (Capsula q : Capsula.values()) {
@@ -113,7 +127,7 @@ final class MenuCalvomatica extends Botonera {
 				continue;
 			}
 			int i = q.ordinal();
-			this.boton(CAPSULAS[i], 1, 1, icono(ICONOS[i], (q == k ? "&a&l" : "&f&l") + q.nombre, "&7" + q.que, "&e" + q.precio + " monedas"), x -> {
+			this.boton(CAPSULAS[i], 1, 1, icono(ICONOS[i], (q == k ? "&a&l" : "&f&l") + q.nombre, "&7" + q.que, "&e¤" + q.precio), x -> {
 				this.capsula = q;
 				this.contestar("");
 			}, 6, 18 + 19 * i, 18, 18);
@@ -124,22 +138,38 @@ final class MenuCalvomatica extends Botonera {
 			}
 		}
 		ItemStack tirar = faltan > 0
-			? icono(Items.GOLD_NUGGET, "&fTe faltan &e" + faltan + " monedas", "&7Ivy te da monedas cada día", "&7También puedes vender en el mercado")
-			: con(icono(Items.PAPER, gratis ? "&d&lUsar una tirada gratis" : "&6&lTirar &fpor " + k.precio + " monedas"), gratis ? "premio_tirada" : "premio_monedas");
+			? icono(Items.GOLD_NUGGET, "&fTe faltan &e¤" + faltan, "&7Ivy te da monedas cada día", "&7También puedes vender en el Mercado")
+			: con(icono(Items.PAPER, gratis ? "&d&lUsar una tirada gratis" : "&6&lTirar &fpor ¤" + k.precio), gratis ? "premio_tirada" : "premio_monedas");
+		int alto = this.entero() ? 2 : 1, pie = this.pie();
 		boolean dos = this.dibujado && !this.tactil && faltan == 0;
-		this.boton(TIRAR, dos ? 2 : this.dibujado ? 4 : 1, 1, faltan > 0 ? tirar : this.callado(tirar), x -> {
+		this.boton(TIRAR, dos ? 2 : this.dibujado ? 4 : 1, alto, faltan > 0 ? tirar : this.callado(tirar), x -> {
 			if (faltan(j, k) > 0) {
 				this.irse(MenuMonedas::abrir);
 			} else {
 				this.irse(q -> Calvomatica.tirar(q, k, false));
 			}
-		}, 93, 87.4, dos ? 40 : 80, 18.6);
+		}, 93, 92, dos ? 40 : 80, 25);
 		if (c.monedas >= varias) {
-			this.boton(CINCO, dos ? 2 : 1, 1, this.callado(con(icono(Items.PAPER, "&c&lTirar " + Calvomatica.SEGUIDAS + " veces &fpor " + varias + " monedas"), "premio_monedas")), x -> this.irse(q -> Calvomatica.tirar(q, k, true)), 135, 87.4, 38, 18.6);
+			this.boton(CINCO, dos ? 2 : 1, alto, this.callado(con(icono(Items.PAPER, "&c&lTirar " + Calvomatica.SEGUIDAS + " veces &fpor ¤" + varias), "premio_monedas")), x -> this.irse(q -> Calvomatica.tirar(q, k, true)), 135, 92, 38, 25);
 		}
-		this.boton(45, 3, 1, this.callado(icono(Items.CHEST, "&b&lPremios", "&7Todos los que pueden tocar")), x -> this.irse(q -> VentanaCalvomatica.premios(q, k)), 5, 111.6, 53, 12.6);
-		this.boton(48, 3, 1, this.callado(icono(Items.BOOK, "&d&lMi colección", "&7Tus gorros, auras y demás premios")), x -> this.irse(MenuColeccion::abrir), 61.5, 111.6, 53, 12.6);
-		this.boton(51, 3, 1, this.callado(icono(Items.KNOWLEDGE_BOOK, "&e&lCómo funciona", "&7Probabilidades y premios repetidos")), x -> this.irse(VentanaCalvomatica::ayuda), 118, 111.6, 53, 12.6);
+		this.boton(pie, 3, 1, this.callado(icono(Items.CHEST, "&b&lPremios", "&7Todos los que pueden tocar")), x -> this.irse(q -> VentanaCalvomatica.premios(q, k)));
+		this.boton(pie + 3, 3, 1, this.callado(icono(Items.BOOK, "&d&lMi colección", "&7Tus gorros, auras y demás premios")), x -> this.irse(MenuColeccion::abrir));
+		this.boton(pie + 6, 3, 1, this.callado(icono(Items.KNOWLEDGE_BOOK, "&e&lCómo funciona", "&7Probabilidades y premios repetidos")), x -> this.irse(VentanaCalvomatica::ayuda));
+		if (this.entero()) {
+			List<Premios.Premio> dentro = dentro(k);
+			for (int i = 0; i < Math.min(ENSENA, dentro.size()); i++) {
+				this.poner(FICHA + i, suyo(dentro.get(i)));
+			}
+		}
+	}
+
+	private static ItemStack suyo(Premios.Premio p) {
+		Premios.Rareza r = p.rareza();
+		ItemStack que = p.icono().get();
+		que.setCount(1);
+		que.set(DataComponents.ITEM_NAME, Texto.de(r.color + p.nombre()));
+		que.set(DataComponents.LORE, new ItemLore(List.of(linea("&7" + r.nivel + " · " + r.peso + " %"))));
+		return que;
 	}
 
 	/** El escaparate: un premio de cada rareza, que va cambiando. */
@@ -147,11 +177,7 @@ final class MenuCalvomatica extends Botonera {
 		Premios.Rareza r = Premios.Rareza.values()[i];
 		List<Premios.Premio> l = Premios.de(this.capsula, r);
 		Premios.Premio p = l.get(this.pasos % l.size());
-		ItemStack que = p.icono().get();
-		que.setCount(1);
-		que.set(DataComponents.ITEM_NAME, Texto.de(r.color + p.nombre()));
-		que.set(DataComponents.LORE, new ItemLore(List.of(linea("&7" + r.nivel + " · " + r.peso + " %"))));
-		this.getContainer().setItem(ESCAPARATE + i, que);
+		this.getContainer().setItem(ESCAPARATE + i, suyo(p));
 	}
 
 	@Override

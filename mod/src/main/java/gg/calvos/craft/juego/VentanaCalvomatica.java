@@ -52,14 +52,14 @@ final class VentanaCalvomatica {
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
-				texto("&fHay tres cápsulas. Las tiradas gratis de la Calvomática son para la clásica. Las monedas se consiguen cada día con Ivy y en el mercado."),
+				texto("&fHay tres cápsulas. Las tiradas gratis de la Calvomática son para la clásica. Las monedas se consiguen cada día con Ivy y en el Mercado."),
 				Ventanas.tabla("Cápsula:120,Precio:90,Qué contiene", Arrays.stream(Capsula.values()).map(x -> fila("&f" + x.nombre, "&e" + x.precio, "&7" + x.que)).toList()),
 				Ventanas.tabla(
 					"Rareza:90,Probabilidad:90,Repetido:70,Elegir uno",
 					Arrays.stream(Premios.Rareza.values()).map(r -> fila(r.color + r.nivel, "&f" + r.peso + " %", r.vales == 0 ? "&7—" : "&f" + r.vales + (r.vales == 1 ? " vale" : " vales"), r.vales == 0 ? "&7—" : "&f" + r.canje() + " vales")).toList()
 				),
 				Ventanas.barra(c.sinOro, Calvomatica.SEGURO, "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula. En la clásica te quedan &6" + (Calvomatica.SEGURO - c.sinOro) + "&f."),
-				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», y el arma o el objeto de feria en el taller de Casilda. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
+				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», el arma en la Armería, con Fausto; el instrumento en Musicalvos, el objeto en el Bazar y el complemento en la Sastrería. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
 			),
 			List.of(dibujado("chest", boton("&bPremios", "&7Todos los que pueden tocar", 244, "/calvomatica premios"))), volver(), 1
 		);
@@ -78,7 +78,7 @@ final class VentanaCalvomatica {
 			));
 		}
 		List<ActionButton> botones = new ArrayList<>(Arrays.stream(Capsula.values()).filter(x -> x != capsula).map(x -> dibujado(ICONOS[x.ordinal()], boton("&f" + x.nombre, "&7" + x.que, 160, "/calvomatica premios" + (x == Capsula.CLASICA ? "" : " " + x.clave())))).toList());
-		botones.add(capsula == Capsula.CLASICA ? dibujado("book", boton("&dMi colección", "&7Los que ya tienes", 160, "/perfil coleccion")) : dibujado("anvil", boton("&dLos que tengo", "&7En el taller de Casilda", 160, capsula == Capsula.ARMAS ? "/taller armas" : "/taller feria")));
+		botones.add(capsula == Capsula.CLASICA ? dibujado("book", boton("&dMi colección", "&7Los que ya tienes", 160, "/perfil coleccion")) : dibujado("anvil", boton("&dLos que tengo", capsula == Capsula.ARMAS ? "&7Tus armas especiales" : "&7Tus objetos e instrumentos", 160, capsula == Capsula.ARMAS ? "/taller armas" : "/taller feria")));
 		mostrar(j, "&6&lPremios", cuerpo, botones, volver(), 3);
 	}
 }

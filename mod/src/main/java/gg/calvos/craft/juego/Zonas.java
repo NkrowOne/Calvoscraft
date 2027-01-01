@@ -96,7 +96,7 @@ public final class Zonas {
 				Torretas.aviso(j, b);
 			}
 		}
-		if (zona <= 0 || antes == null || antes == zona) {
+		if (zona <= 0 || antes == null || antes == zona || !Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 			return;
 		}
 		Plano.Parcela p = Plano.PARCELAS.get(zona - 1);
@@ -107,7 +107,7 @@ public final class Zonas {
 				j.sendSystemMessage(Texto.de("&aParcela " + p.tamano().nombre + " libre &7· &fAbre su baúl morado para reclamarla"), true);
 			}
 		} else if (!Parcelas.puede(zona, j.getUUID())) { // En las propias avisa Obra.
-			j.sendSystemMessage(Texto.de("&fParcela de &6" + Parcelas.nombre(t.dueno) + (t.venta > 0 ? " &7· &fEn venta por &e" + Texto.numero(t.venta) + " monedas" : "")), true);
+			j.sendSystemMessage(Texto.de("&fParcela de &6" + Parcelas.nombre(t.dueno) + (t.venta > 0 ? " &7· &fEn venta por &e¤" + Texto.numero(t.venta) : "")), true);
 		}
 	}
 

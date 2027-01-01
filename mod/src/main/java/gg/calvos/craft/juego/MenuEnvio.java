@@ -12,7 +12,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,13 +31,13 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * Nada sale del jugador hasta que pulsa «Enviar»; si cierra antes, todo vuelve a su inventario. El dibujo sale de herramientas/generar_menu_paquetes.py.
  */
 final class MenuEnvio extends ChestMenu {
-	private static final Lamina LAMINA = MenuBuzon.LAMINA, COMUN = MenuMisiones.LAMINA;
+	private static final Lamina LAMINA = MenuBuzon.LAMINA;
 	/** Las casillas de la caja, dentro del cofre. */
 	private static final int[] CAJA = {21, 22, 23, 30, 31, 32};
 	/** En un móvil, los cofres salen en filas de seis; en un ordenador con Bedrock, de nueve. Así quedan seguidas en los dos. */
 	private static final int[] CAJA_TACTIL = {18, 19, 20, 21, 22, 23};
 	private static final int HUECOS = 54, VOLVER = 45, ENVIAR = 48;
-	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, CARTON = 0x3E2608;
+	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4;
 
 	private final ServerPlayer jugador;
 	private final UUID para;
@@ -109,8 +108,7 @@ final class MenuEnvio extends ChestMenu {
 		return t.append(LAMINA.centrar("paquetes_para", 8, 88, quien, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 32, suyos + " de " + Paqueteria.POR_REMITENTE, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 144, libres + " de " + Paqueteria.BUZON, CLARO))
-			.append(MenuMonedas.volver()).append(COMUN.pieza(COMUN.datos.getAsJsonObject("botones").get("aceptar").getAsString()))
-			.append(COMUN.centrar("mision_boton", 8, 116.2, "Enviar paquete", CARTON));
+			.append(MenuMisiones.inventario()).append(Pie.volver(false)).append(Pie.principal(false, Pie.ACEPTAR, "Enviar paquete"));
 	}
 
 	/** Cuál de las casillas de este paquete es ese hueco del cofre, o -1. */
@@ -155,7 +153,7 @@ final class MenuEnvio extends ChestMenu {
 			return;
 		}
 		for (int c = 0; c < ancho; c++) {
-			this.getContainer().setItem(hueco + c, Botonera.marcar(Botonera.con(icono.copy(), "nada"), hueco, x, 108, w, 14.6));
+			this.getContainer().setItem(hueco + c, Botonera.marcar(Botonera.con(icono.copy(), "nada"), hueco, x, 110, w, 14.6));
 		}
 	}
 
@@ -181,7 +179,7 @@ final class MenuEnvio extends ChestMenu {
 		if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
 			if (this.pulsado(hueco, VOLVER, 3)) {
 				this.jugador.closeContainer();
-				Paqueteria.destinatario(this.jugador, null);
+				Paqueteria.destinatario(this.jugador, "", null);
 				return;
 			}
 			if (this.pulsado(hueco, ENVIAR, 6)) {
@@ -223,14 +221,14 @@ final class MenuEnvio extends ChestMenu {
 		this.jugador.level().playSound(null, this.jugador.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
 	}
 
-	/** Lo que hay en la caja y en el cursor, otra vez al inventario. */
+	/** Lo que hay en la caja y en el cursor, otra vez al inventario; lo que ya no quepa, al baúl. */
 	void devolver() {
 		List<ItemStack> vuelve = new ArrayList<>(this.dentro.removeAllItems());
 		vuelve.add(this.getCarried());
 		this.setCarried(ItemStack.EMPTY);
 		for (ItemStack i : vuelve) {
 			if (!i.isEmpty()) {
-				this.jugador.getInventory().placeItemBackInInventory(i, Prediction.SERVER_ONLY);
+				Baul.entregar(this.jugador, i);
 			}
 		}
 	}

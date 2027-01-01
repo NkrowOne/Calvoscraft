@@ -150,7 +150,7 @@ final class MenuBase {
 	}
 
 	private static String coste(int precio) {
-		return precio == 0 ? "&aEl primero es gratis" : "&e" + Texto.numero(precio) + " monedas";
+		return precio == 0 ? "&aEl primero es gratis" : "&e¤" + Texto.numero(precio);
 	}
 
 	static void todas(ServerPlayer j) {
@@ -159,13 +159,13 @@ final class MenuBase {
 		if (d.bases.size() < Bases.SITIOS) {
 			botones.add(principal(d.atrilesGuardados() > 0
 				? boton("calvoscraft:base/icono_atril", "&a&lProteger este sitio", "&7Elige dónde colocar tu Centinela", ANCHO, orden("/base proteger"))
-				: boton("calvoscraft:base/icono_atril", "&a&lConseguir un Centinela", coste(Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)) + " &7en la armería", ANCHO, orden("/armeria"))));
+				: boton("calvoscraft:base/icono_atril", "&a&lConseguir un Centinela", coste(Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)) + " &7en la Armería", ANCHO, orden("/armeria"))));
 		}
 		for (Bases.Base b : d.bases) {
 			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
 		}
 		String explica = d.bases.isEmpty()
-			? "&fColoca un Centinela en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan " + Texto.numero(Bases.PRECIO) + " monedas" : "")
+			? "&fColoca un Centinela en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan ¤" + Texto.numero(Bases.PRECIO) : "")
 			: "&fElige una base para ver sus torretas y sus flechas.";
 		abrir(
 			j, "&lMi base", true, DialogAction.CLOSE,
@@ -182,7 +182,7 @@ final class MenuBase {
 		if (aqui && b.torretas.size() < Bases.TORRETAS) {
 			botones.add(principal(d.torretasGuardadas() > 0
 				? boton("calvoscraft:base/icono_torreta", "&a&lColocar una torreta", "&7Elige su sitio dentro de tu base", ANCHO, orden("/base torreta"))
-				: boton("calvoscraft:base/icono_torreta", "&a&lConseguir una torreta", coste(Bases.PRECIO_TORRETA) + " &7en la armería", ANCHO, orden("/armeria"))));
+				: boton("calvoscraft:base/icono_torreta", "&a&lConseguir una torreta", coste(Bases.PRECIO_TORRETA) + " &7en la Armería", ANCHO, orden("/armeria"))));
 		}
 		if (!b.torretas.isEmpty()) {
 			botones.add(boton("calvoscraft:base/icono_torreta", "&fMis torretas", "&7Elige a quién disparan, cárgalas o cámbialas de sitio", ANCHO, orden("/base torretas " + n)));
@@ -190,7 +190,7 @@ final class MenuBase {
 		if (aqui) {
 			botones.add(boton("light_blue_dye", "&bVer hasta dónde llega", "&7Muestra el borde durante unos segundos", ANCHO, orden("/base borde " + n)));
 		}
-		botones.add(boton("writable_book", "&bAmigos", "&7Elige quién puede construir y abrir cofres contigo", ANCHO, orden("/amigos")));
+		botones.add(boton("player_head", "&bAmigos", "&7Elige quién puede construir y abrir cofres contigo", ANCHO, orden("/amigos")));
 		botones.add(boton("barrier", "&cRetirar el Centinela", "&7El sitio deja de estar protegido", ANCHO, orden("/base retirar " + n)));
 		String nota = d.flechas == 0 && !b.torretas.isEmpty() ? "&cTus torretas no tienen flechas."
 			: b.torretas.isEmpty() ? "&fUna torreta dispara a los monstruos y a los intrusos que entran en tu base. Nunca a ti ni a tus amigos."

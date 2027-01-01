@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Brightness;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +41,7 @@ final class Lluvia {
 
 	private static final List<Lluvia> TODAS = new ArrayList<>();
 
-	private final SalaSuerte.Maquina maquina;
+	private final Fuente maquina;
 	private final UUID quien;
 	private final boolean entra;
 	private final List<Adorno.Figura> piezas = new ArrayList<>();
@@ -51,13 +50,26 @@ final class Lluvia {
 	private final float escala;
 	/** De dónde salen las que entran. */
 	private final float[] mano;
+	/** De qué altura salen las que caen, en puntos. */
+	private final float sale;
 	private int t;
 
+	/** De dónde salen y adónde entran. */
+	interface Fuente {
+		/** En bloques, delante de ella. */
+		Vec3 frente(double alto, double delante);
+
+		Quaternionf frente();
+
+		float giro();
+	}
+
 	/** @param objeto lo que cae, o null si son monedas */
-	private Lluvia(ServerLevel nivel, SalaSuerte.Maquina maquina, UUID quien, int cuantas, boolean entra, ItemStack objeto) {
+	private Lluvia(ServerLevel nivel, Fuente maquina, UUID quien, int cuantas, boolean entra, ItemStack objeto, int sale) {
 		this.maquina = maquina;
 		this.quien = quien;
 		this.entra = entra;
+		this.sale = sale;
 		this.sitio = maquina.frente(0, 0);
 		this.escala = objeto == null ? MONEDA : OBJETO;
 		this.mano = entra ? this.donde(MANO) : null;
@@ -75,18 +87,23 @@ final class Lluvia {
 			Vida.pasajera(nivel, f);
 			this.piezas.add(f);
 		}
-		this.enBedrock = objeto != null ? null : new FigurasBedrock.Ancla(nivel, "lluvia").con("giro", maquina.giro()).con("cuantas", cuantas).con("entra", entra ? 1 : 0)
+		this.enBedrock = objeto != null ? null : new FigurasBedrock.Ancla(nivel, "lluvia").con("giro", maquina.giro()).con("cuantas", cuantas).con("entra", entra ? 1 : 0).con("sale", sale)
 			.poner(this.sitio.x, this.sitio.y, this.sitio.z);
 		TODAS.add(this);
 	}
 
 	/** Las monedas que mete quien juega. */
-	static void pagar(ServerLevel nivel, SalaSuerte.Maquina m, UUID quien, int cuantas) {
-		new Lluvia(nivel, m, quien, cuantas, true, null);
+	static void pagar(ServerLevel nivel, Fuente m, UUID quien, int cuantas) {
+		new Lluvia(nivel, m, quien, cuantas, true, null, (int) SALE[0]);
 	}
 
-	static void ganar(ServerLevel nivel, SalaSuerte.Maquina m, UUID quien, int cuantas, ItemStack objeto) {
-		new Lluvia(nivel, m, quien, Math.min(TOPE, cuantas), false, objeto);
+	static void ganar(ServerLevel nivel, Fuente m, UUID quien, int cuantas, ItemStack objeto) {
+		ganar(nivel, m, quien, cuantas, objeto, (int) SALE[0]);
+	}
+
+	/** @param sale de qué altura, en puntos: 63 como mucho */
+	static void ganar(ServerLevel nivel, Fuente m, UUID quien, int cuantas, ItemStack objeto, int sale) {
+		new Lluvia(nivel, m, quien, Math.min(TOPE, cuantas), false, objeto, sale);
 	}
 
 	static void tick() {
@@ -122,21 +139,21 @@ final class Lluvia {
 			}
 			if (this.entra) {
 				if (n == Math.round(k * CADA_PAGO + PAGO) - 1) {
-					this.sonar(SoundEvents.CHAIN_PLACE, 0.7F, 1.7F + 0.1F * k);
+					this.sonar("moneda", 0.8F, 1 + 0.12F * k, SoundEvents.CHAIN_PLACE);
 				}
 			} else {
 				if (k % 2 == 0 && n == Math.round(k * CADA + CAE)) {
-					this.sonar(SoundEvents.CHAIN_HIT, 0.35F, 1.5F + 0.08F * (k * 5 % 7));
+					this.sonar("cae", 0.4F, 0.88F + 0.05F * (k * 5 % 7), SoundEvents.CHAIN_HIT);
 				}
 				if (k % 2 == 0 && n == Math.round(this.recogida(k) + RECOGE)) {
-					this.sonar(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22F, Math.min(1.9F, 1 + 0.06F * k));
+					this.sonar("recoge", 0.35F, Math.min(1.9F, 1 + 0.045F * k), SoundEvents.EXPERIENCE_ORB_PICKUP);
 				}
 			}
 		}
 	}
 
-	private void sonar(SoundEvent s, float volumen, float tono) {
-		CalvosCraft.servidor().overworld().playSound(null, this.sitio.x, this.sitio.y + 1, this.sitio.z, s, SoundSource.BLOCKS, volumen, tono);
+	private void sonar(String cual, float volumen, float tono, SoundEvent siNo) {
+		SonidoSuerte.sonar(this.sitio.add(0, 1, 0), this.quien, cual, volumen, tono, siNo);
 	}
 
 	/** El pecho de quien juega, en puntos de la máquina, si sigue cerca. */
@@ -172,7 +189,7 @@ final class Lluvia {
 			float s = tic - k * CADA, a = entre(s / CAE), b = entre((s - CAE) / BOTA), h = entre(s / (CAE + BOTA)), c = entre((tic - this.recogida(k)) / RECOGE);
 			float l = (suelto(k, 0.618F) - 0.5F);
 			lado = l * (ABREN[0] + (ABREN[1] - ABREN[0]) * h);
-			alto = SALE[0] * (1 - a) + 4 * SALTO * a * (1 - a) + 4 * BOTE * b * (1 - b) + SUELO;
+			alto = this.sale * (1 - a) + 4 * SALTO * a * (1 - a) + 4 * BOTE * b * (1 - b) + SUELO;
 			delante = SALE[1] + (LLEGAN[0] + LLEGAN[1] * suelto(k, 0.7549F) - SALE[1]) * h;
 			x = 90 + 540 * (h - 1);
 			y = suelto(k, 0.27F) * 360 + 200 * c;

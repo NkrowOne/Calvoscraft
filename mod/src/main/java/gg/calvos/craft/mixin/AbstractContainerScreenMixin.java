@@ -6,6 +6,7 @@ import gg.calvos.craft.cliente.Etiqueta;
 import gg.calvos.craft.cliente.MenusPropios;
 import gg.calvos.craft.cliente.LucesMaquina;
 import gg.calvos.craft.cliente.NocheTumba;
+import gg.calvos.craft.cliente.Probador;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -34,6 +35,14 @@ abstract class AbstractContainerScreenMixin {
 	@Final
 	protected int imageHeight;
 
+	@Inject(method = "init", at = @At("TAIL"))
+	private void calvoscraft$centrar(CallbackInfo ci) {
+		AbstractContainerScreen<?> yo = (AbstractContainerScreen<?>) (Object) this;
+		if (MenusPropios.es(yo)) {
+			this.topPos = MenusPropios.arriba(yo, this.imageHeight);
+		}
+	}
+
 	/** Pulsar fuera del panel lo cierra. Con un objeto cogido no hace nada: ni se cae al suelo ni se pierde de vista. */
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$fuera(MouseButtonEvent e, boolean doble, CallbackInfoReturnable<Boolean> ci) {
@@ -46,9 +55,23 @@ abstract class AbstractContainerScreenMixin {
 		}
 	}
 
+	@Inject(method = "getHoveredSlot", at = @At("RETURN"), cancellable = true)
+	private void calvoscraft$entreHuecos(double x, double y, CallbackInfoReturnable<Slot> ci) {
+		if (ci.getReturnValue() == null) {
+			ci.setReturnValue(BotonesDibujados.entreHuecos((AbstractContainerScreen<?>) (Object) this, x - this.leftPos, y - this.topPos));
+		}
+	}
+
 	@Inject(method = "extractTooltip", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$etiqueta(GuiGraphicsExtractor g, int x, int y, CallbackInfo ci) {
 		if (Etiqueta.pintar((AbstractContainerScreen<?>) (Object) this, this.hoveredSlot, g, this.leftPos, this.imageWidth, y)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$probador(GuiGraphicsExtractor g, Slot hueco, int x, int y, CallbackInfo ci) {
+		if (Probador.pintar(hueco.getItem(), g, this.leftPos, this.topPos)) {
 			ci.cancel();
 		}
 	}
