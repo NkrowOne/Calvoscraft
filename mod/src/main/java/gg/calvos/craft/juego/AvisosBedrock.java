@@ -64,12 +64,12 @@ public final class AvisosBedrock {
 	private static final int OTRA_VEZ = 3 * 20, DEL_CHAT = 90 * 20;
 	/** Los mensajes con botones que se recuerdan, y lo que cabe en dos líneas de la tarjeta. */
 	private static final int MENSAJES = 3, LARGO = 68, RENGLON = 40;
-	/** Por dónde empieza cada tarjeta: la que se contesta o está en marcha, la que solo informa, lo que ha salido bien y lo que se ha cancelado. */
-	static final char AZUL = 'a', ORO = 'o', VERDE = 'v', ROJA = 'r';
+	/** Por dónde empieza cada tarjeta: la que se contesta o está en marcha, la que solo informa, lo que ha salido bien, lo que se ha cancelado y la de una línea, que también informa. */
+	static final char FINA = 'f', AZUL = 'a', ORO = 'o', VERDE = 'v', ROJA = 'r';
 	static final String RESPONDER = "Agáchate y abre el inventario para responder.", VER = "Agáchate y abre el inventario para verlo.", GUIAR = "Agáchate y abre el inventario para que te guíe.";
 
 	/**
-	 * @param tipo {@link #AZUL}, {@link #ORO}, {@link #VERDE} o {@link #ROJA}
+	 * @param tipo {@link #AZUL}, {@link #ORO}, {@link #VERDE}, {@link #ROJA} o {@link #FINA}
 	 * @param imagen sin «textures/»
 	 * @param como cómo se contesta, o vacío
 	 * @param dura los tics que está, y total, sobre cuántos se cuenta
@@ -77,7 +77,7 @@ public final class AvisosBedrock {
 	 */
 	record Carta(char tipo, String imagen, String apartado, String titulo, String texto, String premio, String como, int dura, int total, Consumer<ServerPlayer> abre) {
 		boolean oro() {
-			return this.tipo == ORO;
+			return this.tipo == ORO || this.tipo == FINA;
 		}
 
 		/** Si se ve cuánto le queda: lo que se contesta y lo que está en marcha. */
@@ -155,6 +155,10 @@ public final class AvisosBedrock {
 	/** Lo mismo que la tarjeta dorada de Java. */
 	static boolean avisar(ServerPlayer j, AvisoPayload que) {
 		quitar(j, que.id());
+		if (que.fina()) { // En un solo campo: el relleno de uno de ancho fijo separaría el nombre de lo que le sigue.
+			poner(j, que.id(), new Carta(FINA, figura(que.figura()), "", que.titulo() + " " + que.detalle(), "", "", "", que.quedan(), que.quedan(), null));
+			return true;
+		}
 		poner(j, que.id(), new Carta(ORO, figura(que.figura()), que.apartado(), que.titulo(), que.detalle(), que.premio(), "", que.quedan(), que.quedan(), null));
 		return true;
 	}
