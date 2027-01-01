@@ -2,9 +2,11 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Premios.Capsula;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -105,6 +107,60 @@ final class MenuCalvomatica extends Botonera {
 	@Override
 	protected int primero() {
 		return TIRAR;
+	}
+
+	/** En Bedrock, como en Java: arriba, las tres cápsulas; en el estante, sus premios, cada uno con lo que puede salir, y a un lado, tirar. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		Capsula k = this.capsula;
+		Aspecto a = Aspecto.taquilla(j, "calvomatica", "Calvomática", frase.isEmpty() ? k.nombre + ": " + seguro(j, k).toLowerCase(Locale.ROOT) : frase);
+		for (Capsula q : Capsula.values()) {
+			a.pestana(q.corto, q == k, () -> {
+				this.capsula = q;
+				this.contestar("");
+			});
+		}
+		a.pestana("Mi colección", false, () -> this.irse(MenuColeccion::abrir)).pestana("Cómo funciona", false, () -> this.irse(VentanaCalvomatica::ayuda));
+		int fichas = cuenta(j).fichas;
+		List<Component> que = new ArrayList<>(List.of(linea("&f" + k.que + ". Toca un premio para verlo."), linea("&7Cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula, un &6ultrarraro &7seguro.")));
+		if (k == Capsula.CLASICA && fichas > 0) {
+			que.add(linea("&fTienes &d" + fichas + (fichas == 1 ? " tirada gratis" : " tiradas gratis")));
+		}
+		List<Aspecto.Toque> tirar = this.tirar();
+		a.entrada(k.nombre, VentanaCalvomatica.dibujo(k), que, tirar);
+		for (Premios.Premio p : dentro(k)) {
+			Premios.Rareza r = p.rareza();
+			ItemStack i = p.icono().get();
+			String cada = Premios.cada(k, r);
+			List<Component> suyo = new ArrayList<>(List.of(linea(r.color + r.nivel + "&f: sale en el " + cada + " de las tiradas")));
+			// Su nivel y de dónde sale ya están dichos.
+			i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().filter(l -> !l.getString().isBlank() && !l.getString().endsWith("Calvomática")).limit(3).forEach(suyo::add);
+			if (i.getCount() > 1) {
+				suyo.add(linea("&7Recibes " + i.getCount()));
+			}
+			a.articulo('a', r.color.replace('&', '§') + cada, p.nombre(), Formularios.imagen(j, i), suyo, tirar, false);
+		}
+		return a;
+	}
+
+	private List<Aspecto.Toque> tirar() {
+		Capsula k = this.capsula;
+		int faltan = faltan(this.jugador, k), varias = k.precio * Calvomatica.SEGUIDAS;
+		List<Aspecto.Toque> l = new ArrayList<>();
+		if (faltan > 0) {
+			l.add(new Aspecto.Toque(Aspecto.Papel.GRIS, "Te faltan ¤" + Texto.numero(faltan), () -> this.irse(MenuMonedas::abrir)));
+			return l;
+		}
+		boolean gratis = gratis(this.jugador, k);
+		l.add(new Aspecto.Toque(gratis ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, gratis ? "Usar una tirada gratis" : "Tirar por ¤" + k.precio, () -> this.irse(q -> Calvomatica.tirar(q, k, false))));
+		if (cuenta(this.jugador).monedas >= varias) {
+			l.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Tirar " + Calvomatica.SEGUIDAS + " veces por ¤" + Texto.numero(varias), () -> this.irse(q -> Calvomatica.tirar(q, k, true))));
+		}
+		return l;
 	}
 
 	@Override
