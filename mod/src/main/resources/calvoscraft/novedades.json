@@ -1,6 +1,94 @@
 {
  "actualizaciones": [
   {
+   "id": "instrumentos-con-raton",
+   "version": "2.1",
+   "resumen": "instrumentos que se tocan con el ratón, canciones y piano de cola",
+   "apartados": [
+    {
+     "icono": "calvoscraft:arma/trompeta",
+     "titulo": "Instrumentos",
+     "cambios": [
+      {
+       "texto": "Mantén el clic derecho para tocar y mueve el ratón arriba y abajo. Cuando sueltas, el sonido se apaga.",
+       "solo": "java"
+      },
+      {
+       "texto": "En la trompeta, el saxofón, el violín y la gaita, el ratón sube y baja la nota sin escalones, como una voz.",
+       "solo": "java"
+      },
+      {
+       "texto": "En las guitarras, rasguea las cuerdas y cambia de acorde con los números o con la rueda. La eléctrica también hace solos.",
+       "solo": "java"
+      },
+      {
+       "texto": "En el tambor, las maracas, la pandereta, el triángulo, las castañuelas y el cencerro, el ratón es tu mano.",
+       "solo": "java"
+      },
+      {
+       "texto": "Agáchate y haz clic derecho para elegir una melodía o un ritmo. Las notas te esperan: ve a tu paso.",
+       "solo": "java"
+      },
+      {
+       "texto": "Los instrumentos suenan con grabaciones nuevas, mucho más naturales.",
+       "solo": "bedrock"
+      },
+      "Los jugadores cercanos oyen lo que tocas."
+     ]
+    },
+    {
+     "icono": "jukebox",
+     "titulo": "Canciones para tocar",
+     "cambios": [
+      {
+       "texto": "Toca una canción entera con su base: «Trompetazo» con la trompeta, «Portazo» y «Mala leche» con la guitarra eléctrica y «Purpurina» con el piano.",
+       "solo": "java"
+      },
+      {
+       "texto": "La polca del puerro y el cancán se tocan con la trompeta, el saxofón, el violín, la gaita, la bocina y el piano.",
+       "solo": "java"
+      },
+      {
+       "texto": "Para elegirla, agáchate y haz clic derecho hasta que salga su nombre. En el piano, los nombres están abajo.",
+       "solo": "java"
+      },
+      {
+       "texto": "Toca cada nota cuando llegue a la luz. Son fáciles: vale entrar un poco antes o después, y al final ves cuántas has acertado.",
+       "solo": "java"
+      }
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/piano",
+     "titulo": "Piano de cola",
+     "cambios": [
+      "Lola vende un piano de cola por &e¤12 000&f. Al usarlo se despliega delante de ti, con su banqueta.",
+      {
+       "texto": "Toca notas y acordes con el teclado del ordenador, o sigue una pieza.",
+       "solo": "java"
+      }
+     ]
+    },
+    {
+     "icono": "calvoscraft:premio_tragaperras",
+     "titulo": "Casino",
+     "cambios": [
+      "Ya no hay límite de pérdidas al día.",
+      "Si te faltan monedas para apostar, el juego te dice cuántas.",
+      "En la carrera de cerdos, una flecha que solo ves tú señala el cerdo por el que has apostado.",
+      "La música de fondo suena más baja y deja oír las máquinas."
+     ]
+    },
+    {
+     "icono": "tnt",
+     "titulo": "Juegos del Calvo",
+     "cambios": [
+      "Quien mira una partida ya no puede empujar a los que juegan."
+     ]
+    }
+   ]
+  },
+  {
    "id": "aspectos-armas",
    "version": "2.0",
    "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",

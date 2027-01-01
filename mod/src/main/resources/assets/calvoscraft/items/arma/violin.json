@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/violin"}}
+{"model":{"type":"minecraft:condition","property":"minecraft:using_item","on_false":{"type":"minecraft:model","model":"calvoscraft:item/arma/violin"},"on_true":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"calvoscraft:item/arma/violin_1"},{"type":"minecraft:model","model":"calvoscraft:item/arma/violin_2"}]}}}

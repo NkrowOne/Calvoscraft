@@ -89,7 +89,7 @@ final class Maquinas {
 		String tiene = "Tienes ¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + ". ";
 		Ventanas.abrir(
 			j, Marca.poner(Texto.de("&6&l" + titulo), "v=1;maquina=" + dibujo), true, DialogAction.CLOSE, cuerpo, List.of(),
-			List.of(Ventanas.principal(Ventanas.boton("gold_nugget", "&e&lJugar por ¤" + precio, "&7" + tiene + "Para volver a jugar, haz clic en la máquina", 244, Ventanas.orden(orden)))),
+			List.of(Suerte.jugar(j, precio, "Jugar por ¤" + precio, "&7" + tiene + "Para volver a jugar, haz clic en la máquina", orden)),
 			Ventanas.boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1
 		);
 	}

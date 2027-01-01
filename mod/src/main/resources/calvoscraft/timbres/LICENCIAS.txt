@@ -1,0 +1,29 @@
+PIANO
+Las notas del piano (piano/*.ogg) son de Salamander Grand Piano V3, de Alexander Holm.
+https://archive.org/details/SalamanderGrandPianoV3
+Licencia Creative Commons Atribución 3.0: https://creativecommons.org/licenses/by/3.0/
+Cambios: se han elegido veintiuna notas a dos fuerzas, recortadas e igualadas de volumen.
+
+UNIVERSIDAD DE IOWA
+El timbre de la trompeta, el saxofón y el violín (trompeta.timbre, saxofon.timbre y violin.timbre), las cuerdas de la guitarra (guitarra/*.ogg) y los golpes
+del triángulo (musica/Triangulo.java) se han medido o tomado de Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre.
+https://theremin.music.uiowa.edu/MIS.html
+
+FREESOUND
+Grabaciones cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), recortadas e igualadas de volumen.
+Cada número es su página: https://freesound.org/s/NÚMERO/
+Gaita (gaita.timbre y roncon.timbre, medidos): IowaSpaceWizard.
+Tambor: sgossner, de Versilian Studios, 375364 a 375371, 375388 a 375392 y 375395 a 375398.
+Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
+Pandereta: el_boss, 625651.
+Cencerro: Zott820, 213125.
+Bocina: loganzsound, 774253.
+Acordeón (medido): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
+Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
+
+La guitarra eléctrica se calcula entera, sin grabaciones de nadie.
+
+CANCIONES PARA TOCAR
+La polca del puerro y el cancán (assets/calvoscraft/temas/puerro.ogg y cancan.ogg) son arreglos propios, tocados con las grabaciones de esta lista: se pueden repartir con el resto.
+La polca, «Ievan polkka», es una melodía popular finlandesa; va sin letra, porque la letra sí tiene autor. El cancán es de «Orfeo en los infiernos», de Jacques Offenbach (1819-1880).
+Las demás canciones van cifradas en mod/sonidos/temas (ver mod/sonidos/LEEME.md).
