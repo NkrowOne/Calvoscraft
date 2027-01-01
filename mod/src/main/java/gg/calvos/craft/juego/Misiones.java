@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -62,10 +63,16 @@ public final class Misiones {
 	/** Una parte de la misión; van en orden y las siguientes no se enseñan hasta que tocan. */
 	static final class Paso {
 		String tipo, que, stat, unidad = "", sitio, dice, con, pregunta, falla, a, lleva, conque;
+		/**
+		 * En una prueba de acción ({@link Lance}): lo que se lee al empezar, el animal, el bloque que cae o se defiende y lo que no hay que tocar.
+		 * En un encargo que se lleva a alguien, «acosan» es el animal que persigue a quien lo lleva, y «cuantos», los que puede haber a la vez.
+		 */
+		String grito, bicho, bloque, trampa, acosan;
+		double talla;
 		/** «tramos» dice cómo ir a cada uno de los «sitios» de una carrera. */
 		List<String> opciones, sitios, tramos;
-		int n, segundos;
-		boolean noche, sinsaltar;
+		int n, segundos, cuantos;
+		boolean noche, salta;
 		/** Solo en una fiesta: por dónde va un rastro, en puntos «x, z», y los trozos que hay que recoger (ver {@link Fiestas}). */
 		List<double[]> camino;
 		List<Fiestas.Trozo> trozos;
@@ -76,7 +83,12 @@ public final class Misiones {
 
 		/** Si empieza cuando el jugador lo dice, porque hay prisa. */
 		boolean conPrisa() {
-			return this.segundos > 0;
+			return !this.accion() && (this.segundos > 0 || this.acosan != null);
+		}
+
+		/** Si es una prueba de acción: empieza al llegar al sitio y lleva su propio tiempo. */
+		boolean accion() {
+			return Lance.TIPOS.contains(this.tipo);
 		}
 	}
 
@@ -153,10 +165,8 @@ public final class Misiones {
 	private static final class Marcha {
 		/** Cuándo se acaba el tiempo, o 0 si no corre. */
 		int limite;
-		int saltos;
 		int punto;
 		int fijo;
-		int metros;
 		int visto = -1;
 		Vec3 sitio;
 		boolean lista;
@@ -192,6 +202,9 @@ public final class Misiones {
 			}
 		}
 		for (Paso p : c.pasos) {
+			if (Stream.of(p.bicho, p.acosan).anyMatch(b -> b != null && !Bicho.existe(b)) || p.accion() && (p.grito == null || p.n == 0) || p.acosan != null && p.cuantos == 0) {
+				CalvosCraft.LOG.error("A la misión «{}» de {} le falta un dato para «{}»", c.titulo, quien, p.que);
+			}
 			List<String> sitios = p.sitios != null ? p.sitios : p.sitio != null ? List.of(p.sitio) : List.of();
 			if (sitios.stream().anyMatch(s -> !Lugares.existe(s))) {
 				CalvosCraft.LOG.error("La misión «{}» de {} lleva a un sitio que no existe: {}", c.titulo, quien, sitios);
@@ -330,7 +343,11 @@ public final class Misiones {
 
 	static int segundos(ServerPlayer j) {
 		int limite = marcha(j).limite;
-		return limite == 0 ? 0 : Math.max(0, (limite - ahora() + 19) / 20);
+		Lance l = Lance.de(j);
+		if (l != null && l.p.accion()) {
+			return l.segundos();
+		}
+		return limite == 0 || limite == Integer.MAX_VALUE ? 0 : Math.max(0, (limite - ahora() + 19) / 20);
 	}
 
 	static int punto(ServerPlayer j) {
@@ -348,7 +365,7 @@ public final class Misiones {
 			return 0;
 		}
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		return Math.clamp(p.es("cuenta") && !p.stat.equals("descubierto") ? contador(j, p.stat) - c.base : c.avance, 0, p.n);
+		return Math.clamp(p.es("cuenta") ? contador(j, p.stat) - c.base : c.avance, 0, p.n);
 	}
 
 	private static boolean planta(ServerPlayer j) {
@@ -373,14 +390,11 @@ public final class Misiones {
 	private static int contador(ServerPlayer j, String cual) {
 		var s = j.getStats();
 		return switch (cual) {
-			case "salta" -> s.getValue(Stats.CUSTOM, Stats.JUMP);
-			case "agachado" -> s.getValue(Stats.CUSTOM, Stats.CROUCH_ONE_CM) / 100;
 			case "duerme" -> s.getValue(Stats.CUSTOM, Stats.SLEEP_IN_BED) + s.getValue(Stats.CUSTOM, Stats.SLEEP_IN_STRAW_BED);
 			case "toca" -> s.getValue(Stats.CUSTOM, Stats.PLAY_NOTEBLOCK) + s.getValue(Stats.CUSTOM, Stats.TUNE_NOTEBLOCK);
 			case "pesca" -> s.getValue(Stats.CUSTOM, Stats.FISH_CAUGHT);
 			case "planta" -> Encargos.plantados(j);
 			case "cohete" -> s.getValue(Stats.ITEM_USED, Items.FIREWORK_ROCKET);
-			case "descubierto" -> (s.getValue(Stats.CUSTOM, Stats.WALK_ONE_CM) + s.getValue(Stats.CUSTOM, Stats.SPRINT_ONE_CM)) / 100;
 			default -> throw new IllegalArgumentException(cual);
 		};
 	}
@@ -491,12 +505,14 @@ public final class Misiones {
 			return;
 		}
 		Marcha m = new Marcha();
-		m.limite = ahora() + p.segundos * 20;
-		m.saltos = contador(j, "salta");
+		m.limite = p.segundos == 0 ? Integer.MAX_VALUE : ahora() + p.segundos * 20;
 		m.sitio = j.position();
 		MARCHAS.put(j.getUUID(), m);
 		if (p.es("trozos")) { // Se recogen todos de una vez: al empezar otra vez, vuelven a estar los que tenía.
 			Parcelas.cambiar(j.getUUID(), c -> c.avance = 0);
+		}
+		if (p.acosan != null) {
+			Lance.Acoso.soltar(j, p);
 		}
 		Seguimiento.avisar(j);
 	}
@@ -510,8 +526,9 @@ public final class Misiones {
 		Seguimiento.avisar(j);
 	}
 
-	private static void fallar(ServerPlayer j, String motivo) {
+	static void fallar(ServerPlayer j, String motivo) {
 		marcha(j).limite = 0;
+		Lance.salir(j.getUUID());
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
 		avisar(j, "&c" + motivo + " &fHabla con " + corto(activa(j.getUUID())) + " para volver a intentarlo");
 		Seguimiento.avisar(j);
@@ -520,7 +537,21 @@ public final class Misiones {
 	private static void hecho(ServerPlayer j) {
 		Parcelas.cambiar(j.getUUID(), c -> c.paso++);
 		empezarPaso(j);
+		Paso p = paso(j.getUUID());
+		if (p != null && p.acosan != null && p.segundos == 0) {
+			correr(j); // El reparto sigue sin volver a por el encargo.
+		}
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.1F);
+	}
+
+	/** Ha terminado la prueba de acción que tocaba. */
+	static void superado(ServerPlayer j, Paso p) {
+		if (paso(j.getUUID()) == p) {
+			if (p.dice != null) {
+				contar(j, p.dice);
+			}
+			hecho(j);
+		}
 	}
 
 	/** @return si era la buena */
@@ -745,6 +776,7 @@ public final class Misiones {
 				}
 			}
 		}
+		Lance.tick(servidor);
 		Descubre.tick(servidor);
 		Seguimiento.tick(servidor);
 		Serie.tick(servidor);
@@ -775,6 +807,10 @@ public final class Misiones {
 		if (p == null || Obra.activa(j)) {
 			return;
 		}
+		if (p.accion()) {
+			Lance.mirar(j, p);
+			return;
+		}
 		Marcha m = marcha(j);
 		if (p.conPrisa()) {
 			if (m.limite == 0) {
@@ -784,10 +820,6 @@ public final class Misiones {
 				fallar(j, "Se ha agotado el tiempo.");
 				return;
 			}
-			if (p.sinsaltar && contador(j, "salta") > m.saltos) {
-				fallar(j, "Has saltado y se ha derramado el café.");
-				return;
-			}
 			if (m.sitio.distanceTo(j.position()) > ATAJO) {
 				fallar(j, "En esta misión no puedes usar viajes rápidos.");
 				return;
@@ -795,16 +827,6 @@ public final class Misiones {
 			m.sitio = j.position();
 		}
 		switch (p.tipo) {
-			case "cuenta" -> {
-				if (p.stat.equals("descubierto")) {
-					int metros = contador(j, p.stat);
-					// De una mirada a otra: lo andado con casco no cuenta.
-					if (m.metros > 0 && j.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-						sumar(j, metros - m.metros);
-					}
-					m.metros = metros;
-				}
-			}
 			case "visita" -> {
 				if (Lugares.dentro(j, p.sitio)) {
 					contar(j, p.dice);
@@ -830,14 +852,6 @@ public final class Misiones {
 			}
 			case "noria" -> mantener(j, m, Lugares.enNoria(j) && (!p.noche || Lugares.deNoche(j)));
 			case "mira" -> mantener(j, m, Lugares.mira(j, p.a));
-			case "quieto" -> {
-				boolean sigue = Lugares.dentro(j, p.sitio) && m.sitio != null && m.sitio.distanceToSqr(j.position()) < 0.01;
-				if (!sigue && Parcelas.cuenta(id).avance > 0) {
-					Parcelas.cuenta(id).avance = 0;
-				}
-				m.sitio = j.position();
-				mantener(j, m, sigue);
-			}
 			default -> {
 			}
 		}
@@ -870,6 +884,7 @@ public final class Misiones {
 	}
 
 	public static void salir(ServerPlayer j) {
+		Lance.salir(j.getUUID());
 		if (MARCHAS.remove(j.getUUID()) != null && activa(j.getUUID()) != null) {
 			Parcelas.cambiar(j.getUUID(), c -> { });
 		}

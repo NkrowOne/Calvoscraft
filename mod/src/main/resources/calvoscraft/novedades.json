@@ -181,6 +181,16 @@
      ]
     },
     {
+     "icono": "golden_sword",
+     "dibujo": "vecinos",
+     "titulo": "Misiones con acción",
+     "cambios": [
+      "Las misiones de los vecinos tienen ahora pruebas de acción: atrapa a un zorro ladrón, torea a la cabra de Iker, vuela entre aros o defiende una planta de las cabras.",
+      "Recoge lo que cae del cielo en los círculos dorados, golpea a los bichos que asoman del suelo y entrega cartas mientras te persiguen los perros.",
+      "Si fallas una prueba, puedes repetirla en el mismo sitio a los cinco segundos."
+     ]
+    },
+    {
      "icono": "writable_book",
      "dibujo": "vecinos",
      "titulo": "Historia semanal",

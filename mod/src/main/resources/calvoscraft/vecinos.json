@@ -115,7 +115,7 @@
    "derrota": ["¡Hostias, cómo te han dejado! Que te cure Ivy en la plaza. Lo que no tenga arreglo te lo disimulo yo con laca."],
    "historia": [
     "Gracias por los panes. Tenía tanta hambre que ya estaba mirando los rulos con otros ojos. Solo me queda un peine, y creo que me tiene miedo.",
-    "¿Has soñado que yo volvía a peinar? Eso es una señal, joder. Voy a practicar con la fregona, que es la que más melena tiene de toda la casa.",
+    "¡Mis rulos! Le he hecho la permanente a la oveja y ha salido con más caché que la mitad del barrio. Eso es una señal, joder: yo tengo que volver a peinar.",
     "Le he hecho una trenza a la cuerda de saltar de Iker y me ha quedado divina. A él lo he dejado como estaba: yo hago peinados, no milagros.",
     "¡Coño, claro! Fermín tiene barba y Toño, bigote. A los calvos no se les ha ido el pelo: se les ha caído a la cara.",
     "¡Ya tengo mi primer cliente! Toño ha venido a arreglarse el bigote tres veces en una mañana. O le gusta mi trabajo o le gusto yo, y las dos cosas me vienen de puta madre."
@@ -151,7 +151,7 @@
    "racha": ["{racha} días seguidos viniendo. El albañil de mi casa vino dos, y uno fue para cobrar."],
    "derrota": ["¿Te han tumbado ahí fuera? Normal. Mucha prisa y poco cemento, joder. Eso es lo que pasa siempre."],
    "historia": [
-    "El suelo está bien, que aquí ya es raro. Llevo toda la vida tocando los cojones en las obras de los demás. Ahora voy a hacer una mía.",
+    "Ya no asoma ni un armadillo, que aquí es raro que algo se haga bien. Llevo toda la vida tocando los cojones en las obras de los demás. Ahora voy a hacer una mía.",
     "Haré el banco como los de la escuela: duro, recto y con mala leche. Si la gente se sienta cómoda, luego no hay quien la eche.",
     "Ya he montado el banco y es una maravilla, hostias. Se mueve un poco al sentarse, pero eso es que está vivo.",
     "¡Lo sabía! Mi banco está recto y es la puta ciudad la que está torcida. Treinta años diciéndolo y nadie me hacía ni caso.",
@@ -189,7 +189,7 @@
    "racha": ["{racha} días seguidos viniendo. En mi oficio, a alguien así lo llamamos leyenda."],
    "derrota": ["Me han contado que has perdido un combate. Te mandaría una postal de ánimo, pero los dos sabemos que no llegaría."],
    "historia": [
-    "¡Las tres cartas entregadas! Es mi récord. Ahora me queda la más difícil: solo pone «Para quien tenga más pelo». En una ciudad de calvos.",
+    "¡Las tres cartas entregadas y los pantalones enteros! Es mi récord. Ahora me queda la más difícil: solo pone «Para quien tenga más pelo». En una ciudad de calvos.",
     "¿No hay nadie con pelo en esos tres sitios? Quien escribió esta carta tenía muy mala idea.",
     "La abuela Pura dice que mire bajo la cúpula de la plaza. He mirado y solo he visto a Ivy. Y a su gato. No entiendo nada.",
     "¡La carta es para Ivy! He pasado tres semanas por delante de ella con el sobre en la mano. Incluso le pregunté si conocía a alguien con pelo.",
@@ -226,11 +226,11 @@
    "racha": ["Llevas {racha} días seguidos viniendo. Hay cometas menos constantes que tú."],
    "derrota": ["Vista desde la Luna, tu derrota ni se aprecia. Desde aquí, en cambio, se ha visto muy bien."],
    "historia": [
-    "¿Has visto la Luna? Redonda, brillante y sin un solo pelo. Encajaría muy bien en esta ciudad. Voy a escribirle un mensaje.",
+    "Te has quedado a 384 400 kilómetros, pero el despegue ha sido precioso. ¿Has visto la Luna? Redonda, brillante y sin un solo pelo. Encajaría muy bien en esta ciudad. Voy a escribirle un mensaje.",
     "El mensaje para la Luna empezará con un «Hola». He necesitado cuatro borradores y dos becas de investigación.",
     "Gus ha compuesto una canción para la Luna. Quería rimar «Luna» con «aceituna». Le he pedido que lo deje en instrumental.",
     "He escrito «HOLA» con antorchas en la colina. La Luna no ha contestado. Los bomberos, en cambio, han llegado enseguida.",
-    "¡La Luna ha respondido con un destello! Berto dice que era una farola. Berto lleva papel de plata en la cabeza."
+    "¡La Luna ha respondido, y con letra clarísima! Berto dice que son pedazos de farola. Berto lleva papel de plata en la cabeza."
    ],
    "fin": ["Le escribo a la Luna todas las semanas. Contesta poco, pero nunca me ha pedido dinero.", "Le he hablado de ti a la Luna. No ha dicho nada malo. Ni bueno."]
   },
@@ -337,7 +337,7 @@
    "racha": ["¡{racha} días seguidos! ¡Así se hace, me cago en todo! ¡Uno más!"],
    "derrota": ["No has perdido: has entrenado con un compañero muy cabrón. ¡Arriba, hostias!"],
    "historia": [
-    "¡Cien saltos! ¡Eres una bestia! Le voy a ganar una carrera a la noria. Ella todavía no lo sabe, pero la noto nerviosa.",
+    "¡Menudos reflejos! ¡Eres una bestia! Bueno, la bestia es la cabra, pero tú también. Le voy a ganar una carrera a la noria. Ella todavía no lo sabe, pero la noto nerviosa.",
     "¡Has llegado a tiempo, joder! Aun así, la noria ha dado una vuelta entera sin despeinarse. No la subestimes.",
     "Así que la noria no se cansa nunca. Normal: no tiene piernas. ¡Yo tengo dos, y mira qué dos!",
     "¡Qué bien he comido! Ahora tengo energía para la carrera final. Dame diez minutos, que he repetido cuatro veces.",
@@ -374,7 +374,7 @@
    "racha": ["Llevas {racha} días seguidos viniendo. Lo tengo apuntado, con hora de entrada y de salida."],
    "derrota": ["¿Dices que has perdido el combate? Eso es lo que ellos quieren que pienses."],
    "historia": [
-    "Tú también has visto la avioneta. Ya somos dos. Bueno, tres, si contamos a la paloma que me pasa los informes.",
+    "Seis paquetes, y los seis vacíos. Eso es justo lo que pondría alguien que esconde algo. Ya somos dos los que vigilamos la avioneta. Bueno, tres, si contamos a la paloma que me pasa los informes.",
     "Exacto: a la avioneta no le queda combustible desde hace meses y sigue volando. O es un milagro, o es del Gobierno.",
     "¡La avioneta ha movido un ala al ver tus cohetes! El piloto nos ha visto. Esta noche duermo en el armario, por si acaso.",
     "¿El piloto de la avioneta es un oso de peluche con gafas? Ahora encaja todo: por eso nunca para a mear.",
@@ -411,7 +411,7 @@
    "racha": ["¡{racha} días seguidos! Ni la noria funciona tanto tiempo sin pararse. Eso no lo has oído, ¿estamos?"],
    "derrota": ["Te han dejado para el desguace, joder. Ve a ver a Ivy, que te pasa la ITV gratis."],
    "historia": [
-    "Si es solo un crujido, no pasa nada. Te voy a confesar algo: arreglo la noria y no he subido en mi puta vida.",
+    "¿Bichos comiéndose los tornillos? Pues ya no cruje, joder. Te voy a confesar algo: arreglo la noria y no he subido en mi puta vida.",
     "Ya he cambiado las piezas de la cabina. Me he sentado un rato dentro, con la noria parada. He gritado igual, pero menos.",
     "Si se ve toda la ciudad, tendré que subir algún día. Hoy he llegado a dos metros de altura sin insultar a nadie.",
     "La abuela Pura me ha hecho la bufanda. Es tan larga que, si me caigo, me sirve de cuerda. Ya no tengo excusas, joder.",
@@ -448,7 +448,7 @@
    "racha": ["{racha} días seguidos viniendo. Tienes la paciencia de un pescador y, seguramente, el mismo sueldo."],
    "derrota": ["Menuda somanta de palos, ¿eh? Siéntate aquí conmigo. No habrá peces, pero tampoco hostias."],
    "historia": [
-    "¿Lo has visto? ¡Ha asomado la cabeza! Era un pez así de grande. No, más. Bueno, ya sabes que yo nunca exagero.",
+    "¿Lo has visto? ¡Siete veces! Era un pez así de grande. No, más. Bueno, ya sabes que yo nunca exagero. Y se ha vuelto a la fuente tan tranquilo.",
     "El pez de la fuente se ha llevado el botón y me ha devuelto el corcho. Es más honrado que la mitad de mis amigos.",
     "¡Dos testigos! Ya puedo ir al bar con la cabeza alta. Nadie volverá a decir que en la fuente solo pesco resfriados.",
     "Tuve al pez de la fuente en la mano un segundo. Nos miramos, hubo algo especial y lo devolví al agua. Mi mujer está celosa.",

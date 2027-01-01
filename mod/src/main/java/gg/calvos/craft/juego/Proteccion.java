@@ -463,6 +463,12 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && (atiende(e) || e.entityTags().contains(MesasCasino.CARRERA)) && Formularios.repetido(sp)) {
 				return InteractionResult.SUCCESS;
 			}
@@ -553,6 +559,12 @@ public final class Proteccion {
 		AttackEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
+			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.FAIL;
 			}
 			if (golpea(j) && atiende(e)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
