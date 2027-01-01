@@ -10,6 +10,11 @@ def relativos(huesos):
     return {h: (p, np.array(e, float) - (np.array(huesos[p][1], float) if p else 0)) for h, (p, e) in huesos.items()}
 
 
+def modelo(nombre, molde, hueso):
+    """El de lo que lleva ese hueso. Varios pueden llevar el mismo."""
+    return f"criatura/{nombre}_{getattr(molde, 'igual', {}).get(hueso, hueso)}"
+
+
 def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None):
     """Una Figura con esos huesos y, en cada uno, su pieza del molde, que tiene el centro en la articulación."""
     molde.acabar()
@@ -20,13 +25,13 @@ def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None):
         if l.caras:
             if not np.allclose(molde.articula[h], huesos[h][1]):
                 raise ValueError(f"{nombre}: la pieza {h} y su hueso no tienen el mismo eje")
-            f.pieza(h, f"criatura/{nombre}_{h}", molde.ejes[h] - molde.articula[h])
+            f.pieza(h, modelo(nombre, molde, h), molde.ejes[h] - molde.articula[h])
     return f
 
 
 def mallas(nombre, molde):
     """modelo -> sus caras, para la vista previa."""
-    return {f"criatura/{nombre}_{h}": l.caras for h, l in molde.acabar().piezas.items() if l.caras}
+    return {modelo(nombre, molde, h): l.caras for h, l in molde.acabar().piezas.items() if l.caras}
 
 
 def parpadea(claves, *cuando, hueso="ojos", dura=1.0, cierra=0.70):

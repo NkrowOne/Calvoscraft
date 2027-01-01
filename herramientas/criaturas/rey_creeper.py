@@ -1,524 +1,329 @@
-"""El Rey Creeper, el jefe de la fortaleza: corona con arcos, manto real con caída, barriga de buen comer y un cinto de dinamita. Abre la boca, y por dentro arde; cuando se hincha, la piel se le agrieta."""
+"""El Rey Creeper, el jefe de la fortaleza: bloques de creeper con corona, cuello de armiño y manto de terciopelo.
+
+Se esculpe de una pieza y después se parte por donde se articula, con cada trozo metido dentro del de al lado: así, en reposo no se nota y, al moverse, no se abre ningún hueco.
+"""
+import math
 
 import numpy as np
 
-from animador import sueltos
+from criaturas.bloques import Bloques, Escultura, con_los_colores, giro
 from criaturas.criatura import montar
-from criaturas.pelaje import celdas, hueso, ruido, suave, tono, tonos
-from escultor import giro
-from liso import unitario
-from molde import Molde, esquinado, iluminar
 
-CENTRO, ZOOM, MEDIDA = (0, 46, 0), 4.3, (460, 460)
+CENTRO, ZOOM, MEDIDA = (0, 48, 0), 4.3, (460, 460)
 LADOS = ((0, 1), (1, -1))
-#: La cabeza: dónde empieza, hasta dónde llega y la raya de la boca, por donde se abre.
-BASE, CIMA, RAYA = 54.0, 79.0, 59.6
-MEDIA = 13.2
+PATAS = ("00", "01", "10", "11")
+#: El lado de un dado: en la cabeza y la corona, más fino.
+FINO, GRUESO = 0.5, 0.75
+#: Dónde cae en la figura el suelo del lienzo de la cabeza, del cuerpo y de cada pata.
+CABEZA, CUERPO, PATA = 45.5, 11.5, -18.0
+#: De dónde cuelga el manto, debajo del cuello de armiño, y su cenefa, que se balancea más; en la figura.
+HOMBROS, CENEFA = 52.0, 33.2
 HUESOS = {
     "raiz": (None, (0, 0, 0)),
-    "cadera": ("raiz", (0, 20, 0)),
-    "tronco": ("cadera", (0, 21, 0)),
-    "pecho": ("tronco", (0, 37, 0)),
-    "cabeza": ("pecho", (0, 53, 0)),
-    "mandibula": ("cabeza", (0, 59.6, 8.5)),
-    "ojos": ("cabeza", (0, 69.4, -10.4)),
-    "cejas": ("cabeza", (0, 74.0, -13.0)),
-    "corona": ("cabeza", (0, 79, 0)),
-    "destello": ("corona", (0, 95.2, 0)),
-    "grietas": ("tronco", (0, 32, 0)),
-    "grietas_cara": ("cabeza", (0, 66.5, 0)),
-    "capa0": ("pecho", (0, 46, 10.5)),
-    "capa1": ("capa0", (0, 32.5, 14.6)),
-    "capa2": ("capa1", (0, 19, 17.4)),
-    **{h: v for j, s in LADOS for h, v in {f"lado{j}": ("pecho", (s * 12.6, 46, 2.0)), f"falda{j}": (f"lado{j}", (s * 15.2, 27, 2.6))}.items()},
-    **{h: v for k, z, d in ((0, -7.2, -2.4), (1, 6.6, 2.4)) for j, s in LADOS for h, v in {f"muslo{k}{j}": ("cadera", (s * 6.6, 19.5, z * 0.85)), f"pierna{k}{j}": (f"muslo{k}{j}", (s * 7.6, 11.6, z + d)), f"pie{k}{j}": (f"pierna{k}{j}", (s * 7.9, 4.0, z))}.items()},
+    "cadera": ("raiz", (0, 18, 0)),
+    "tronco": ("cadera", (0, 19, 0)),
+    "pecho": ("tronco", (0, 38, 0)),
+    "capa1": ("pecho", (0, HOMBROS, 0)),
+    "capa2": ("capa1", (0, CENEFA, 0)),
+    "cabeza": ("pecho", (0, 55, 0)),
+    "corona": ("cabeza", (0, 78.5, 0)),
+    **{h: v for j, s in LADOS for h, v in {f"ojo{j}": ("cabeza", (s * 5.6, 23.2 + CABEZA, -11.0)), f"ceja{j}": ("cabeza", (s * 6.4, 28.5 + CABEZA, -13.0))}.items()},
+    # La pata es un bloque que no se dobla, como las de un creeper: gira arriba y, al levantarla, se mete en el cuerpo. El muslo, que no se ve, es una palanca larga hacia el otro lado: por eso sube casi recta.
+    **{h: v for k, z, d in ((0, -8, 16), (1, 8, -16)) for j, s in LADOS for h, v in {f"muslo{k}{j}": ("cadera", (s * 6.4, 18, z + d)), f"pierna{k}{j}": (f"muslo{k}{j}", (s * 6.4, 18, z)), f"pie{k}{j}": (f"pierna{k}{j}", (s * 6.4, 4, z))}.items()},
 }
-PATAS = ("00", "01", "10", "11")
+
+VERDE, VERDE2 = (92, 170, 70), (58, 124, 50)
 
 
-# --- Pintar ------------------------------------------------------------------------------------------------------------------
-def piel(P, N, lado=3.13, claro=1.0):
-    """El moteado del creeper: cuadros de varios verdes, cada uno como una hoja seca, con su borde y sus venas."""
-    Q = P / lado + np.array((40.5, 40.28, 40.5))
-    q, f = np.floor(Q), np.abs(Q % 1 - 0.5) * 2
+# --- Los dibujos ------------------------------------------------------------------------------------------------------------------
+def manchas(x, y, z, g):
+    """El moteado del creeper, en cuadros de tres dados."""
+    q = np.stack([np.floor(v / 3 + 40) for v in (x, y, z)], -1)
     r = np.abs(np.sin(q @ np.array((12.9898, 78.233, 37.719))) * 43758.5453) % 1
-    c = tonos(r, (0.0, (46, 104, 44)), (0.30, (70, 140, 56)), (0.62, (96, 174, 74)), (0.85, (122, 196, 92)), (1.0, (172, 224, 134)))
-    borde = (f * (np.abs(N) < 0.72)).max(-1)  # el borde de cada cuadro, en la cara que se mira
-    c = c * (1 - 0.26 * suave(0.80, 0.98, borde))[..., None]
-    return c * (claro * (0.86 + 0.28 * ruido(P, 1.3, 3, 41)))[..., None]
+    return np.where(r < 0.22, 0.78, np.where(r < 0.5, 0.92, np.where(r > 0.88, 1.18, 1.0)))
 
 
-def _venas(P):
-    a, b, _ = celdas(P, 1.7, 43)
-    return 0.42 * ruido(P, 2.2, 3, 42) + 0.17 * suave(0.03, 0.2, b - a)
+def terciopelo(x, y, z, g):
+    """El manto: pliegues oscuros y, abajo, una cenefa de rombos de oro."""
+    a = np.arctan2(z / 0.78, x)
+    c = np.array((96, 26, 74), np.float32) * (0.82 + 0.26 * (0.5 + 0.5 * np.sin(a * 9)))[:, None]
+    baja = y - 12.5 - 1.0 * np.sin(a * 9 + 1)
+    rombo = np.abs((np.degrees(a) / 7.5) % 2 - 1) * 2.4 + np.abs(baja - 5.4) < 2
+    c[(baja < 2.2) | (np.abs(baja - 8.6) < 0.6) | rombo] = (226, 172, 58)
+    return c
 
 
-def armino(P, N, s=0):
-    """Piel blanca con las colas negras, como lágrimas."""
-    a, _, z = celdas(P, (3.6, 5.2, 3.6), 51 + s)
-    c = tonos(ruido(P, (0.5, 2.2, 0.5), 2, 52), (0.2, (196, 190, 184)), (0.6, (240, 236, 228)), (0.9, (255, 253, 248)))
-    return tono(c, (34, 28, 34), ((a < 0.25) & (z > 0.45)) * 0.95)
-
-
-def oro(P, N):
-    """Oro viejo: anaranjado en la sombra y casi blanco donde le da la luz."""
-    t = 0.52 + 0.34 * N[..., 1] + 0.16 * np.abs(N[..., 0]) + 0.34 * (ruido(P, 1.5, 3, 61) - 0.5)
-    return tonos(t, (0.05, (176, 92, 22)), (0.40, (240, 166, 44)), (0.70, (255, 206, 84)), (1.0, (255, 244, 176)))
-
-
-ORO, TERCIOPELO, PELO, FORRO = dict(brillo=0.55, fino=16, metal=0.5, filo=0.45), dict(brillo=0.16, fino=6, reflejo=(1.0, 0.62, 0.95), filo=0.45), dict(filo=0.2), dict(brillo=0.35, fino=8, reflejo=(1, 0.7, 0.6), filo=0.45)
-
-
-def manto(ancho, largo, canto=(), bordado=True, sombra=0.0):
-    """Terciopelo morado con rombos de oro bordados, cenefa y ribete de armiño. @param ancho, largo lo que mide, en píxeles @param canto qué lados llevan también ribete: 0, el de u = 0; 1, el otro @param sombra hasta qué v lo tapa lo de encima"""
-    def pinta(u, v, P, N, hondo):
-        x, baja = u * ancho, (1 - v) * largo
-        for k in canto:
-            baja = np.minimum(baja, (x if k == 0 else ancho - x) * 1.0 + 0.0)
-        r = ruido(P, (1.0, 6.0, 1.0), 3, 5)
-        c = tonos(r + 0.22 * hondo, (0.15, (62, 14, 58)), (0.45, (98, 26, 82)), (0.75, (134, 42, 108)), (1.05, (178, 78, 146)))
-        hueco = np.clip(0.80 + 0.26 * hondo, 0.25, 1) * (1 if not sombra else suave(-0.3 * sombra, sombra, v) * 0.6 + 0.4)
-        tela = iluminar(c, N, hueco, hondo, TERCIOPELO)
-        es_oro = (np.abs(baja - 4.3) < 0.55) | (np.abs(baja - 10.9) < 0.42)
-        es_oro |= (baja > 4.3) & (baja < 10.9) & (np.abs(np.abs((x / 5.4) % 2 - 1) * 2.9 - 0.2 + np.abs(baja - 7.6)) % 3.1 < 0.62)
-        if bordado:
-            fila = np.floor(baja / 7.2)
-            a, b = np.abs((x / 7.2 + 0.5 * (fila % 2)) % 1 - 0.5) * 7.2, np.abs((baja / 7.2) % 1 - 0.5) * 7.2
-            es_oro |= (a + b < 1.35) & (baja > 13)
-        hilo = iluminar(oro(P, N), N, hueco, hondo, ORO)
-        pelo = iluminar(armino(P, N), N, np.maximum(hueco, 0.6), hondo, PELO)
-        return np.where((baja < 3.9)[..., None], pelo, np.where(es_oro[..., None], hilo, tela))
-
-    return pinta
-
-
-def forro(u, v, P, N, hondo):
-    c = tonos(ruido(P, (1.2, 7, 1.2), 2, 9) + 0.2 * hondo, (0.2, (92, 12, 30)), (0.6, (140, 24, 44)), (1.0, (186, 52, 62)))
-    return iluminar(c, N, np.clip(0.55 + 0.2 * hondo, 0.2, 1) * (0.55 + 0.45 * v), hondo, FORRO)
-
-
-def brasa(d):
-    """Lo que arde dentro. @param d de 0, en el fondo, a 1"""
-    return tonos(d, (0.0, (255, 244, 176)), (0.22, (255, 190, 70)), (0.48, (238, 92, 28)), (0.74, (140, 28, 16)), (1.0, (54, 10, 12)))
-
-
-def garganta(P):
-    d = np.linalg.norm((P - np.array((0, 62.0, -2.0))) / (9.5, 9.0, 12.5), axis=-1) + 0.22 * (ruido(P, 2.0, 3, 64) - 0.5)
-    return brasa(np.clip(d, 0, 1)), np.ones(len(P), bool)
-
-
-def carne(P, N, W):
-    """Lo que une la cabeza con la mandíbula: por delante, la garganta encendida; por los lados y por detrás, la piel del cuello."""
-    x, y, z = P[..., 0], P[..., 1], P[..., 2]
-    d = 0.18 + 0.72 * (np.abs(x) / 10.5) ** 1.6 + 0.30 * suave(57.5, 54.5, y) + 0.34 * (ruido(P, (2.2, 1.6, 2.2), 3, 68) - 0.5)
-    dentro = suave(1.5, -2.5, z)
-    cuello = piel(P, N, 3.13, 0.40) * np.array((1.1, 0.9, 0.8))
-    carne = tonos(ruido(P, (1.2, 3.0, 1.2), 3, 70), (0.2, (70, 14, 16)), (0.8, (128, 36, 30)))
-    frente = np.abs(N[..., 2]) > 0.7
-    c = np.where((frente & (z < 0))[..., None], brasa(np.clip(d, 0, 1)), tono(cuello, carne, dentro))
-    return c, frente & (z < 0) & (d < 0.7)
-
-
-def cuenca(P):
-    """El hueco de un ojo, negro, con el resplandor rojo del fondo."""
-    d = np.hypot(np.abs(P[..., 0]) - 6.5, P[..., 1] - 69.4) / 4.6 + suave(-9.8, -13.0, P[..., 2]) * 0.5
-    return tonos(d, (0.3, (112, 18, 18)), (0.8, (42, 8, 12)), (1.3, (10, 10, 12))), np.zeros(len(P), bool)
-
-
-def dinamita(P, N):
-    return tonos(ruido(P, (0.6, 3, 0.6), 2, 66), (0.2, (164, 30, 28)), (0.7, (212, 52, 40)))
-
-
-def mecha(a, b):
-    """La mecha, que sale torcida, con la punta encendida."""
-    x = 0.55 * np.sin((b + 1.7) * 1.25)
-    return tonos(b + 0.3 * np.sin(b * 9), (0.9, (206, 190, 152)), (1.2, (255, 176, 60)), (1.6, (255, 240, 170))), (np.abs(a - x) < 0.34) & (b < 1.66)
-
-
-def raja(P, N, W=None):
-    """Grietas por las que se ve la pólvora encendida."""
-    a, b, _ = celdas(P, 6.2, 71)
-    g = b - a + 0.05 * (ruido(P, 1.2, 2, 72) - 0.5)
-    hay = (g < 0.085) & (ruido(P, 9.0, 2, 73) > 0.34)
-    return tonos(g / 0.085, (0.0, (255, 250, 200)), (0.5, (255, 190, 76)), (1.0, (255, 104, 30))), np.ones(len(P), bool), hay
+def armino(x, y, z, g):
+    """Piel blanca con sus colas negras."""
+    q = np.stack([np.floor(v / 2.6 + 40) for v in (x, y, z)], -1)
+    r = np.abs(np.sin(q @ np.array((12.9898, 78.233, 37.719))) * 43758.5453) % 1
+    c = np.empty((len(x), 3), np.float32)
+    c[:] = (244, 240, 230)
+    c[r > 0.86] = (40, 34, 38)
+    return c
 
 
 PALETA = {
-    "piel": dict(c=(1, 1, 1), pinta=piel, bulto=_venas, filo=0.28, brillo=0.07),
-    "pata": dict(c=(1, 1, 1), pinta=lambda P, N: piel(P, N, 2.9, 0.84), bulto=_venas, filo=0.28, brillo=0.07),
-    "ceja": dict(c=(1, 1, 1), pinta=lambda P, N: piel(P, N, 2.2, 0.66), bulto=_venas, filo=0.5),
-    "corte": dict(c=(30, 48, 26)),
-    "encia": dict(c=(112, 34, 34), pinta=lambda P, N: 0.7 + 0.6 * ruido(P, 1.5, 3, 69), brillo=0.3, fino=10),
-    "oro": dict(c=(1, 1, 1), pinta=oro, **ORO),
-    "bronce": dict(c=(1, 1, 1), pinta=lambda P, N: oro(P, N) * 0.72, **ORO),
-    "gema": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(0.5 + 0.5 * N[..., 1] + 0.3 * (ruido(P, 0.9, 2, 62) - 0.5), (0.0, (8, 120, 62)), (0.5, (40, 214, 104)), (1.0, (190, 255, 206))), brillo=0.55, fino=14),
-    "rubi": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(0.5 + 0.5 * N[..., 1] + 0.3 * (ruido(P, 0.9, 2, 63) - 0.5), (0.0, (118, 8, 30)), (0.5, (222, 34, 58)), (1.0, (255, 172, 168))), brillo=0.9, fino=10),
-    "seda": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, (1.5, 4, 1.5), 2, 9), (0.2, (110, 14, 36)), (0.7, (176, 34, 56))), **FORRO),
-    "armino": dict(c=(1, 1, 1), pinta=armino, bulto=lambda P: 0.7 * ruido(P, (0.8, 2.4, 0.8), 2, 52), filo=0.25),
-    "cuero": dict(c=(92, 54, 34), pinta=lambda P, N: 0.8 + 0.4 * ruido(P, 1.6, 3, 65), brillo=0.25, fino=10, filo=0.4),
-    "cartucho": dict(c=(1, 1, 1), pinta=dinamita, brillo=0.3, fino=10, filo=0.4),
-    "papel": dict(c=(234, 220, 186), pinta=lambda P, N: 0.9 + 0.2 * ruido(P, 1.1, 2, 67)),
-    "mecha": dict(c=(214, 198, 160)),
-    "hueso": dict(c=(1, 1, 1), pinta=hueso, brillo=0.35, filo=0.3),
+    "piel": {"c": VERDE, "dibujo": manchas, "brillo": 0.05},
+    "negro": {"c": (18, 22, 18), "brillo": 0.25, "fino": 40},
+    "ojo": {"c": (255, 84, 60), "luz": True},
+    "oro": {"c": (244, 190, 62), "metal": 0.8, "brillo": 0.7, "dibujo": lambda x, y, z, g: 0.9 + 0.14 * np.sin(np.abs(x) * 1.5 - y * 1.3)},
+    "capa": {"c": (255, 255, 255), "dibujo": terciopelo, "brillo": 0.12},
+    "armino": {"c": (244, 240, 230), "dibujo": armino},
+    "gema": {"c": (40, 214, 104), "brillo": 0.9, "fino": 30},
+    "rubi": {"c": (222, 38, 60), "brillo": 0.9, "fino": 30},
+    "forro": {"c": (150, 28, 48), "brillo": 0.1},
+    "hueso": {"c": (240, 230, 204), "brillo": 0.35},
+    "pezuna": {"c": VERDE2, "dibujo": manchas},
+    "una": {"c": (226, 214, 176), "brillo": 0.4},
 }
 
 
-def ojo(a, b):
-    """Un ojo cuadrado que arde, con la pupila hacia dentro y hacia abajo. a, hacia el centro de la cara"""
-    d = np.maximum(np.abs(a), np.abs(b))
-    c = tonos(d, (0.0, (255, 236, 168)), (0.45, (255, 150, 70)), (0.75, (240, 52, 32)), (1.0, (150, 14, 18)))
-    c = tono(c, (255, 255, 236), (np.maximum(np.abs(a - 0.22), np.abs(b + 0.18)) < 0.30) * 0.9)
-    return c, d < 1
-
-
-def destello(a, b):
-    """Una estrella de ocho puntas, con las cuatro rectas más largas."""
-    r, hay, cerca = np.hypot(a, b), np.hypot(a, b) < 0.24, np.hypot(a, b) / 0.24
+# --- Las formas -------------------------------------------------------------------------------------------------------------------
+def _corona(e):
+    """Aro con pedrería, ocho puntas rematadas en bola, el forro de terciopelo y dos arcos que se cruzan arriba, con el orbe."""
+    e.pon(e.bola((0, 34.5, 0), (11.4, 8.4, 11.4)), "forro", 0.6)
+    e.pon(e.bloque((0, 33.6, 0), (13.9, 1.5, 13.9), 5), "armino")
+    e.pon(e.bloque((0, 36.6, 0), (13.4, 2.3, 13.4), 5), "oro")
+    for y in (34.9, 38.4):
+        e.pon(e.bloque((0, y, 0), (13.9, 0.5, 13.9), 5), "oro")
     for k in range(8):
-        t, largo = np.pi * k / 4, 0.99 if k % 2 == 0 else 0.72
-        va, lado = a * np.cos(t) + b * np.sin(t), np.abs(b * np.cos(t) - a * np.sin(t))
-        ancho = 0.034 + 0.13 * np.clip(1 - va / largo, 0, 1) ** 2
-        dentro = (va > 0) & (va < largo) & (lado < ancho)
-        hay, cerca = hay | dentro, np.where(dentro, np.minimum(cerca, np.maximum(va / largo, lado / ancho * 0.7)), cerca)
-    return tonos(cerca, (0.0, (255, 255, 250)), (0.5, (255, 246, 190)), (1.0, (255, 208, 96))), hay
+        a = math.pi * k / 4
+        q = 12.9 / max(abs(math.cos(a)), abs(math.sin(a))) * (1 if k % 2 == 0 else 0.86)
+        x, z = q * math.cos(a), q * math.sin(a)
+        alto = 47.5 if k == 6 else 45 if k % 2 == 0 else 42.8
+        e.pon(e.hueso((x, 38, z), (x * 1.05, alto - 2, z * 1.05), 2.5, 0.8), "oro", 0.4)
+        e.pon(e.bola((x * 1.05, alto - 0.6, z * 1.05), 1.35), "oro")
+        e.pon(e.bola((x * 1.03, 36.6, z * 1.03), (1.6, 1.6, 1.6)), "gema" if k % 2 == 0 else "rubi")
+    for x, z in ((1, 0), (0, 1)):
+        e.pon(e.tubo([(-11 * x, 39, -11 * z), (-7 * x, 45, -7 * z), (0, 46.6, 0), (7 * x, 45, 7 * z), (11 * x, 39, 11 * z)], (0.9, 0.9, 1, 0.9, 0.9)), "oro")
+    e.pon(e.bola((0, 48.6, 0), 2.1), "gema")
+    e.pon(e.bola((0, 46.8, 0), (1.7, 0.8, 1.7)), "oro")
+    return e
 
 
-# --- La escultura --------------------------------------------------------------------------------------------------------------
-def _boca(P):
-    """La boca del creeper, recortada en la cara: arriba estrecha, ancha en medio y con dos patas."""
-    x, y = np.abs(P[..., 0]), P[..., 1]
-    return (P[..., 2] < -11) & (((x < 3.35) & (y > RAYA) & (y < 66.6)) | ((x < 6.7) & (y < 63.4) & (y > 57.2)) | ((x > 3.35) & (x < 6.7) & (y > 55.2) & (y < 58)))
+def _cabeza(e, que=("cara", "ojos", "cejas", "corona")):
+    """@param que lo que se esculpe, para sacar cada trozo suelto"""
+    if "cara" in que:
+        e.pon(e.bloque((0, 21, 0), (13.2, 12.5, 13.2), 4.5), "piel")
+    if "corona" in que:
+        _corona(e)
+        if "cara" not in que:  # lo que se mete en la cabeza solo asoma un poco cuando le salta
+            e.quita(e.p[..., 1] - 31.4)
+    for s in (-1, 1):
+        if "cara" in que:  # los ojos, hundidos
+            e.quita(e.bloque((s * 6.1, 23.6, -13.6), (3.3, 3.3, 2.4), 0.8))
+            e.tinta(e.bloque((s * 6.1, 23.6, -12.5), (3.6, 3.6, 2.6), 0.8), "negro")
+        if "ojos" in que or f"ojo{s}" in que:  # y dentro, una chispa
+            e.pon(e.bola((s * 5.6, 23.2, -11.2), (1.5, 1.5, 0.9)), "ojo")
+        if "cejas" in que or f"ceja{s}" in que:  # de mal humor
+            e.pon(e.hueso((s * 2.3, 26.6, -13.4), (s * 10.6, 30.4, -12.6), 1.7, 1.3), "pezuna", 0.4)
+    if "cara" not in que:
+        return e
+    e.quita(e.bloque((0, 13.2, -13.6), (3.2, 4.6, 2.2), 0.7))
+    e.tinta(e.bloque((0, 13.2, -12.6), (3.5, 4.9, 2.6), 0.7), "negro")
+    for s in (-1, 1):
+        e.quita(e.bloque((s * 4.7, 11.0, -13.6), (1.9, 3.4, 2.2), 0.7))
+        e.tinta(e.bloque((s * 4.7, 11.0, -12.6), (2.2, 3.7, 2.6), 0.7), "negro")
+        e.pon(e.tubo([(s * 5.2, 7.6, -13), (s * 5.6, 10.4, -14.4), (s * 5.2, 13.2, -14.2)], (1.3, 1.0, 0.3)), "hueso")  # los colmillos de abajo, que le asoman
+    e.tinta(e.hueso((8.6, 32, -13.4), (5.2, 16.6, -13.6), 0.7), "negro")  # una cicatriz en un ojo
+    e.pon(e.tubo([(-13.2, 24, 2), (-15, 21.6, 1), (-14.6, 19.4, 0.4)], (1.0, 0.7, 0.8)), "oro")  # un pendiente
+    return e
 
 
-def _hueco(P):
-    x, y = np.abs(P[..., 0]), P[..., 1]
-    return _boca(P) | ((P[..., 2] < -11) & (x > 3.2) & (x < 9.9) & (y > 66.5) & (y < 72.6))
+def _tronco(e, holgado=False):
+    """@param holgado más estrecho por dentro del manto, donde no se ve, para que al balancearse no asome"""
+    p = e.p
+    if holgado:
+        u = np.clip((p[..., 1] - 13.5) / 6, 0, 1)
+        e.p = p * np.stack((1 + 0.42 * u, np.ones_like(u), 1 + 0.55 * u), -1).astype(np.float32)
+    d = e.bloque((0, 14, 0), (10.8, 13.5, 6.6), 3.2)
+    e.p = p
+    return e.pon(d, "piel")
 
 
-def _cerca(P):
-    """La boca y los ojos, con un margen, para que ahí no haya grietas."""
-    return (P[..., 2] < -9) & (np.abs(P[..., 0]) < 11.4) & (P[..., 1] < 74)
+def _manto(e, que="todo"):
+    """Una campana con pliegues que cae desde los hombros. @param que «todo», «paño» o «cenefa», que se separan justo por encima del galón de oro, donde no se nota"""
+    x, y, z = (e.p[..., k] for k in range(3))
+    a = np.arctan2(z / 0.78, x)
+    r = np.hypot(x, z / 0.78)
+    t = np.clip((44 - y) / 32, 0, 1)
+    onda = np.sin(a * 9 + 1)
+    borde = 8.8 + 8.2 * t**0.8 + (0.3 + 1.1 * t) * np.sin(a * 9)
+    tela = lambda mete, grueso=2.2: (np.abs(r - borde + mete + grueso / 2) - grueso / 2) * 0.75
+    bajo, galon = 12.5 + onda - y, 12.5 + onda + 9.2 - y
+    d = np.maximum(tela(0), np.maximum(y - 44, bajo))
+    if que == "paño":
+        d = np.maximum(d, galon)
+    elif que == "cenefa":  # y sigue un poco por dentro del paño, para que al balancearse no se abra
+        d = np.minimum(np.maximum(d, -galon), np.maximum(tela(1.7, 1.3), np.maximum(-galon - 4.5, galon - 1.5)))
+    return e.pon(d.astype(np.float32), "capa")
 
 
-def _detras(grados, r0, r1, alto, baja, pliegues, onda, arrastra=0.0, hundido=0.0, aplasta=0.86, desde=0.0):
-    """Una tela que rodea al rey: u va de un ángulo a otro, medidos desde la espalda. @param r0, r1 lo que se separa arriba y abajo @param onda lo que sobresalen los pliegues @param arrastra cuánto se va hacia atrás"""
-    def S(u, v):
-        v_ = v
-        t = np.radians(grados[0] + (grados[1] - grados[0]) * u)
-        r = r0 + (r1 - r0) * np.clip(v_, 0, 1) ** 0.75 - hundido + (0.15 + onda * np.clip(v_, 0, 1) ** 0.8) * np.cos(2 * np.pi * (pliegues * u + desde))
-        r = r + 0.22 * np.sin(2 * np.pi * (pliegues * 2.6 * u + 0.3)) * np.clip(v_, 0, 1)
-        y = alto - baja * v - 0.5 * np.cos(2 * np.pi * (pliegues * u + desde)) * v
-        return np.stack((r * np.sin(t), y, 1.5 + arrastra * np.clip(v_, 0, 1) ** 1.6 + r * np.cos(t) * aplasta), -1)
-
-    return S
+def _cuello(e):
+    """El cuello de armiño, el collar y su medalla."""
+    e.pon(e.bola((0, 42.8, 0.4), (12.6, 3.8, 10.6)), "armino", 0.5)
+    for k in range(9):
+        a = math.radians(205 + 130 * k / 8)
+        e.pon(e.bola((11.6 * math.cos(a), 41.4 - 3.4 * math.sin(math.pi * k / 8), 10.6 * math.sin(a)), 1.35), "oro")
+    e.pon(e.bola((0, 36.6, -11.6), (2.5, 2.8, 1.2)), "oro")
+    e.pon(e.bola((0, 36.6, -12.5), (1.4, 1.6, 0.9)), "rubi")
+    return e
 
 
-def esculpir(px=3.0):
-    m = Molde(PALETA, px)
+def _pata(e, que="todo"):
+    """La pata, un bloque, y el pie, con sus uñas."""
+    pata, pie = e.bloque((0, 28, 0), (6.1, 9.6, 6.4), 2.4), e.bloque((0, 21, -0.8), (6.6, 2.9, 7.4), 2.2)
+    y = e.p[..., 1]
+    if que != "pie":
+        e.pon(pata if que == "todo" else np.maximum(pata, 21.0 - y), "pezuna")
+    else:  # lo que lo une con la pata se va con él
+        e.pon(np.where(y < 23.9, pata, 9), "pezuna")
+        junto = e.unir(pata, pie, 1.5)
+        e.pon(np.where((pata > 0) & (y < 27), junto, 9), "piel")
+    if que != "pata":
+        e.pon(pie, "piel", 1.5 if que == "todo" else 0)
+        for x in (-3.9, 0, 3.9):
+            e.pon(e.bola((x, 19.8, -7.8), (1.5, 1.4, 1.6)), "una")
+    return e
+
+
+def esculpir(px=None, fino=FINO, grueso=GRUESO):
+    """@param fino, grueso el lado de los dados: en Bedrock, más grandes"""
+    m = Bloques()
     eje = {h: np.array(e, float) for h, (_, e) in HUESOS.items()}
-    m.sueltas |= {"corona", "cinto", "collar", "medalla"}
-    # --- El tronco ------------------------------------------------------------------------------------------------------------------
-    m.pon(m.bloque((0, 34, 0.6), (10.4, 19.5, 6.8), 4.0), "piel", 0, "cuerpo")
-    m.pon(m.bola((0, 33.0, -3.0), (11.8, 9.4, 9.0)), "piel", 3.0, "cuerpo")
-    for s in (1, -1):
-        m.pon(m.bola((s * 5.0, 43.5, -3.6), (5.6, 4.6, 4.6)), "piel", 2.5, "cuerpo")
-    m.quita(m.hueso((0, 48, -9.6), (0, 41, -10.4), 0.7), 1.2, "cuerpo")  # el pecho, partido
-    m.quita(m.bola((0, 32.4, -12.3), 0.9), 0.6, "cuerpo")
-    # El cinto de la dinamita, con su hebilla, y la cadena con la medalla.
-    m.pon(m.bola((0, 25.6, -1.4), (12.2, 2.3, 10.4)), "cuero", 0.5, "cuerpo")
-    for a in np.radians(np.linspace(-64, 64, 11)):
-        p = np.array((np.sin(a) * 11.0, 47.0 - 7.4 * np.cos(a) ** 1.5, -2.6 - 6.2 * np.cos(a)))
-        m.pon(m.bola(p, 1.15), "oro", 0, "cuerpo")
-    # --- Las patas --------------------------------------------------------------------------------------------------------------------
-    for k in (0, 1):
-        for j, s in LADOS:
-            n = f"{k}{j}"
-            cadera, rodilla, tobillo = (eje[f"{h}{n}"] for h in ("muslo", "pierna", "pie"))
-            m.pon(m.tubo([cadera, rodilla], (4.9, 5.1)), "pata", 0, f"muslo{n}")
-            m.pon(m.tubo([rodilla, tobillo + (0, 0.5, 0)], (5.3, 4.9)), "pata", 0, f"pierna{n}")
-            m.pon(m.disco((tobillo + rodilla) / 2 + (0, -1.6, 0), 5.9, 1.25, 0.5, giro(x=np.degrees(np.arctan2(rodilla[2] - tobillo[2], rodilla[1] - tobillo[1])))), "oro", 0, f"pierna{n}")
-            for a in (0, 90, 180, 270):
-                m.pon(m.bola((tobillo + rodilla) / 2 + (0, -1.6, 0) + giro(0, a) @ (0, 0.2, -5.7), 1.3), "rubi", 0, f"pierna{n}")
-            m.pon(m.bloque(tobillo + (0, -1.2, -0.9), (6.0, 2.8, 6.8), 2.0), "piel", 0, f"pie{n}")
-    # --- La cabeza --------------------------------------------------------------------------------------------------------------------
-    m.pon(m.bloque((0, (BASE + CIMA) / 2, 0), (MEDIA, (CIMA - BASE) / 2, MEDIA), 4.2), "piel", 0, "cabeza")
-    m.tinta(m.bloque((0, RAYA, 0), (12.5, 0.7, 12.5), 2.0), "encia", "cabeza")
-    for s in (1, -1):  # los pómulos y la sombra de las cejas
-        m.pon(m.bola((s * 10.4, 62.5, -12.2), (2.6, 2.4, 1.6)), "piel", 1.6, "cabeza")
-    m.quita(m.hueso((8.9, 76.0, -13.9), (6.6, 61.6, -14.0), 0.62), 0.5, "cabeza")  # la cicatriz
-    m.tinta(m.hueso((8.9, 76.0, -13.6), (6.6, 61.6, -13.7), 0.72), "corte", "cabeza")
-    # --- Las mallas --------------------------------------------------------------------------------------------------------------------
-    cuadro = esquinado(10.4, 6.8, 4.0)
-    m.pieza("tronco", eje["tronco"])
-    m.funda("cuerpo", [(0, 14, -0.8), (0, 40.5, -0.8)], 12, (0.03, 0.30, 0.44, 0.56, 0.72, 0.86, 1.0), puntas="a", arriba=(0, 0, -1), angulos=cuadro)
-    for i, a in enumerate((-66, -42, -20, 20, 42, 66)):  # los cartuchos, metidos en el cinto
-        t = np.radians(a)
-        p = np.array((np.sin(t) * 12.9, 26.0, -1.4 - np.cos(t) * 11.2))
-        ladea = giro(0, 0, (-4, 5, -3, 4, -6, 3)[i])
-        q = lambda y, p=p, ladea=ladea: p + ladea @ (0, y, 0)
-        m.pon([*m.hueso(q(-2.6), q(-1.6), 1.75), *m.hueso(q(0.9), q(2.8), 1.75)], "cartucho", 0, f"cartucho{i}")
-        m.pon(m.hueso(q(-0.6), q(0.1), 1.95), "papel", 0, f"cartucho{i}")
-        m.sueltas.add(f"cartucho{i}")
-        m.funda(f"cartucho{i}", [q(-4.3), q(4.5)], 6, (0.05, 0.93), puntas="ab", sale=1.0)
-        for s_ in (0, 90):
-            m.estampa(q(5.9), giro(0, a + s_) @ (0, 0, -1), 2.6, 3.4, mecha, px=6)
-            m.estampa(q(5.9), giro(0, a + s_ + 180) @ (0, 0, -1), 2.6, 3.4, lambda x, y: mecha(-x, y), px=6)
-    m.cuerno([(0, 25.8, -10.8), (0, 25.8, -13.0)], (3.3, 3.0), "oro", 4, 2, puntas="b", curvo=False, parte="cinto", desde=45, arriba=(0, 1, 0), px=4.5)
-    m.cuerno([(0, 25.8, -13.0), (0, 25.8, -14.4)], (1.7, 1.1), "gema", 6, 2, puntas="b", curvo=False, parte="cinto", px=4.5)
-    m.pieza("pecho", eje["pecho"])
-    m.funda("cuerpo", [(0, 34.5, -0.8), (0, 54, -0.8)], 12, (0.0, 0.30, 0.62, 1.0), puntas="", arriba=(0, 0, -1), angulos=cuadro)
-    m.pon(m.bola((0, 38.2, -9.8), (2.9, 3.2, 1.3), giro(x=8)), "oro", 0, "medalla")
-    m.pon(m.bola((0, 38.2, -10.9), (1.6, 1.8, 0.9), giro(x=8)), "rubi", 0, "medalla")
-    m.funda("medalla", [(0, 38.2, -8.2), (0, 38.2, -12.4)], 8, (0.30, 0.70), puntas="b", arriba=(0, 1, 0), lejos=6, sale=1.0, px=5)
-    # El cuello de armiño y la esclavina, que sale de debajo.
-    m.pon(m.aro((0, 51.0, 0.6), 9.8, 3.5), "armino", 0, "collar")
-    m.pon(m.aro((0, 50.0, 0.6), 11.0, 3.0), "armino", 1.0, "collar")
-    a = np.radians(np.arange(14) * 360 / 14)
-    filas = [(8.6, 54.0, (0, 1, 0)), (11.9, 53.9, (0.5, 1, 0)), (14.1, 50.6, (1, 0.05, 0)), (12.0, 46.9, (0.6, -1, 0))]
-    V = np.array([[(np.cos(t) * r, y, 0.6 + np.sin(t) * r * 0.93) for t in a] for r, y, _ in filas])
-    N = np.array([[unitario((np.cos(t) * n[0], n[1], np.sin(t) * n[0])) for t in a] for _, _, n in filas])
-    m._malla(V, N, True, False, False, {"collar"}, 3.0)
-    S = _detras((-150, 150), 9.6, 17.2, 50.5, 15.0, 8, 0.85, aplasta=0.90)
-    m.tela(S, np.linspace(0, 1, 17), (0.0, 0.34, 0.68, 1.0), manto(66, 15.5, (0, 1), False, 0.25), forro, centro=(0, 1.5), px=2.8)
-    # Lo largo: la espalda, en tres tramos, y los lados, en dos.
-    largo = _detras((-76, 76), 10.9, 20.0, 46.0, 40.6, 5, 1.25, arrastra=5.5, aplasta=0.94)
-    us = np.linspace(0, 1, 11)
-    pinta, dentro = manto(46, 43, (), True, 0.28), forro
-    for i, (a_, b_) in enumerate(((0.0, 1 / 3), (1 / 3, 2 / 3), (2 / 3, 1.0))):
-        h = f"capa{i}"
-        m.pieza(h, eje[h])
-        v0 = a_ - (0.055 if i else 0)
-        cae = lambda u, v, i=i, a_=a_: largo(u, v) - _mete(largo(u, v), (0, 1.5), 0.7 * np.clip((a_ + 0.02 - v) / 0.055, 0, 1) if i else 0 * v)
-        m.tela(cae, us, (v0, (a_ + b_) / 2, b_) if not i else (v0, a_ + 0.01, (a_ + b_) / 2 + 0.01, b_), pinta, dentro, centro=(0, 1.5), px=2.6)
+    nueva = lambda dado: Escultura(dado=dado)
+    # La cabeza y lo que lleva.
+    entera = _cabeza(nueva(fino)).tallar(PALETA)
+    pon = lambda hueso, e, entera, lugar: m.pon(hueso, con_los_colores(e.tallar(PALETA), entera), lugar, eje[hueso])
+    pon("cabeza", _cabeza(nueva(fino), ("cara",)), entera, (0, CABEZA, 0))
+    pon("corona", _cabeza(nueva(fino), ("corona",)), entera, (0, CABEZA, 0))
     for j, s in LADOS:
-        de = _detras((s * 66, s * 128), 10.9, 18.6, 46.0, 39.0, 2, 1.0, desde=0.5, aplasta=0.94)
-        us = np.linspace(0, 1, 5)
-        pinta = manto(18, 39, (1,), True, 0.3)
-        for i, (a_, b_) in enumerate(((0.0, 0.5), (0.5, 1.0))):
-            h = f"{('lado', 'falda')[i]}{j}"
-            m.pieza(h, eje[h])
-            cae = lambda u, v, i=i, a_=a_, de=de: de(u, v) - _mete(de(u, v), (0, 1.5), 0.7 * np.clip((a_ + 0.02 - v) / 0.06, 0, 1) if i else 0 * v)
-            m.tela(cae, us, (0.0, 0.25, 0.5) if not i else (0.44, 0.51, 0.76, 1.0), pinta, dentro, centro=(0, 1.5), px=2.6)
-    # La cabeza: la boca y las cuencas son huecos de verdad.
-    esquinas = esquinado(MEDIA, MEDIA, 4.2)
-    m.pieza("cabeza", eje["cabeza"])
-    m.abre = _hueco
-    y = lambda *v: [(q - RAYA) / (CIMA + 0.6 - RAYA) for q in v]
-    m.funda("cabeza", [(0, RAYA, 0), (0, CIMA + 0.6, 0)], 12, y(RAYA, 63.6, 75.6, 78.2), puntas="ab", arriba=(0, 0, -1), angulos=esquinas, px=3.3)
-    m.abre = None
-    m.caja((-7.2, RAYA, -12.9), (7.2, 67.2, -3.2), garganta, sin="yz", px=3)
-    for q, n in (([(-12.3, 55.0, -5), (-12.3, 55.0, 11.8), (-12.3, RAYA + 0.3, 11.8), (-12.3, RAYA + 0.3, -5)], (-1, 0, 0)), ([(12.3, 55.0, 11.8), (12.3, 55.0, -5), (12.3, RAYA + 0.3, -5), (12.3, RAYA + 0.3, 11.8)], (1, 0, 0)), ([(-12.3, 55.0, -5), (-12.3, RAYA + 0.3, -5), (12.3, RAYA + 0.3, -5), (12.3, 55.0, -5)], (0, 0, -1)), ([(-12.3, 55.0, 11.8), (12.3, 55.0, 11.8), (12.3, RAYA + 0.3, 11.8), (-12.3, RAYA + 0.3, 11.8)], (0, 0, 1))):
-        m.cara(q, [n] * 4, (), 2.4, como=carne)
-    for s in (1, -1):
-        m.caja((s * 3.0, 66.2, -12.9), (s * 10.2, 72.9, -9.7), cuenca, sin="z", px=3)
-    m.pieza("mandibula", eje["mandibula"])
-    m.abre = _hueco
-    y = lambda *v: [(q - BASE) / (RAYA - BASE) for q in v]
-    m.funda("cabeza", [(0, BASE, 0), (0, RAYA, 0)], 12, y(54.9, 57.4, RAYA), puntas="ab", arriba=(0, 0, -1), angulos=esquinas, px=3.3)
-    m.abre = None
-    m.caja((-7.2, 55.0, -12.9), (7.2, RAYA, -3.2), garganta, sin="Yz", px=3)
-    for s in (1, -1):  # los colmillos de abajo, uno con funda de oro
-        m.cuerno([(s * 8.1, 55.6, -13.6), (s * 8.7, 59.6, -15.4), (s * 8.0, 64.6, -15.3)], (1.9, 1.5, 0.15), "hueso", 5, 4, puntas="a", px=4)
-    m.cuerno([(8.55, 60.4, -15.5), (8.45, 62.2, -15.5), (8.0, 65.0, -15.35)], (1.55, 1.25, 0.15), "oro", 5, 3, puntas="", px=4)
-    m.pieza("ojos", eje["ojos"])
-    for s in (1, -1):
-        m.estampa((s * 6.5, 69.3, -10.2), (0, 0, -1), 4.8, 4.6, lambda a, b, s=s: ojo(a * s / 2.4, b / 2.3), luz=True, px=5)
-    m.pieza("cejas", eje["cejas"])
-    for s in (1, -1):
-        m.cuerno([(s * 1.4, 70.9, -13.4), (s * 6.0, 73.4, -14.4), (s * 11.6, 76.6, -13.4)], (1.9, 2.1, 1.2), "ceja", 5, 3, puntas="ab", aplasta=(1, 0.85), arriba=(0, 1, 0), px=3.6, parte=f"ceja{s}")
-    # --- La corona --------------------------------------------------------------------------------------------------------------------
-    m.pieza("corona", eje["corona"])
-    m.pon(m.bloque((0, 82, 0), (13.9, 14, 13.9), 4.8), "oro", 0, "corona")
-    m.quita(m.bloque((0, 106.1, 0), (30, 20, 30)), 0.5, "corona")
-    m.quita(m.bloque((0, 57.6, 0), (30, 20, 30)), 0.8, "corona")
-    m.tinta(m.bloque((0, 78, 0), (30, 2.9, 30)), "armino", "corona")
-    for h in (81.5, 85.5):
-        m.tinta(m.bloque((0, h, 0), (30, 0.45, 30)), "bronce", "corona")
-    for k in range(4):
-        for a_, mat in ((0, "rubi"), (-7.0, "gema"), (7.0, "gema")):
-            m.pon(m.bola(giro(0, 90 * k) @ (a_, 83.5, -13.8), (1.9, 1.5, 1.0) if k % 2 == 0 else (1.0, 1.5, 1.9)), mat, 0, "corona")
-    m.pon(m.bola((0, 84.5, 0), (11.8, 7.6, 11.8)), "seda", 0, "forro")
-    y = lambda *v: [(q - 77) / 10 for q in v]
-    m.funda("corona", [(0, 77, 0), (0, 87, 0)], 12, y(77.9, 80.8, 85.9), puntas="b", arriba=(0, 0, -1), angulos=esquinado(13.9, 13.9, 4.8), px=3.3)
-    m.funda("forro", [(0, 84.6, 0), (0, 92.4, 0)], 10, (0.04, 0.55, 0.90), puntas="b", arriba=(0, 0, -1))
-    for k in range(8):
-        t = np.pi * k / 4
-        q = 13.4 * (1 if k % 2 == 0 else 1.24)
-        x, z = q * np.sin(t), -q * np.cos(t)
-        alto = 94.6 if k == 0 else 92.4 if k % 2 == 0 else 90.4
-        m.cuerno([(x, 85.0, z), (x * 1.03, alto - 4.2, z * 1.03), (x * 1.06, alto - 2.6, z * 1.06), (x * 1.07, alto - 1.3, z * 1.07), (x * 1.08, alto, z * 1.08)], (2.5, 1.0, 0.9, 1.85, 0.6), "oro", 5, (0, 0.56, 0.83, 1), puntas="b", curvo=False, parte=f"punta{k}", px=3.4)
-    for k in range(4):
-        g = giro(0, 90 * k)
-        m.cuerno([g @ (0, 86.5, -11.8), g @ (0, 92.0, -9.4), g @ (0, 94.2, -4.6), g @ (0, 94.0, -0.4)], (1.05, 1.05, 1.0, 0.95), "oro", 4, 4, puntas="", parte="arco", desde=45)
-    m.pon(m.bola((0, 95.6, 0), 2.5), "gema", 0, "orbe")
-    m.pon(m.bola((0, 93.9, 0), (2.1, 0.9, 2.1)), "oro", 0, "orbe")
-    m.funda("orbe", [(0, 93.0, 0), (0, 98.3, 0)], 7, (0.02, 0.30, 0.62), puntas="B")
-    # El brillo de la corona cabe dentro del orbe hasta que se enciende y crece ocho veces.
-    m.pieza("destello", eje["destello"])
-    for a_ in (0, 60, 120):
-        for s in (0, 180):
-            m.estampa(eje["destello"] + (0, 0.2, 0), giro(0, a_ + s) @ (0, 0, -1), 3.4, 3.4, lambda a, b: destello(a / 1.7, b / 1.7), luz=True, px=14)
-    # Las grietas, justo debajo de la piel: al hincharse, asoman.
-    m.pieza("grietas", eje["grietas"])
-    m.funda("cuerpo", [(0, 26.4, -0.8), (0, 37.0, -0.8)], 12, (0.0, 0.5, 1.0), puntas="", arriba=(0, 0, -1), angulos=cuadro, mete=1.5, como=raja, px=3.4)
-    m.pieza("grietas_cara", eje["grietas_cara"])
-    m.abre = _cerca
-    m.funda("cabeza", [(0, RAYA, 0), (0, CIMA, 0)], 12, (0.02, 0.5, 0.94), puntas="", arriba=(0, 0, -1), angulos=esquinas, mete=0.8, como=raja, px=3.4)
-    m.abre = None
-    # --- Las patas ---------------------------------------------------------------------------------------------------------------------
-    for k in (0, 1):
-        for j, s in LADOS:
-            n = f"{k}{j}"
-            cadera, rodilla, tobillo = (eje[f"{h}{n}"] for h in ("muslo", "pierna", "pie"))
-            m.pieza(f"muslo{n}", cadera)
-            m.funda(f"muslo{n}", [cadera + (0, 3.4, 0), rodilla - (0, 4.6, 0)], 8, (0.10, 0.5, 0.86), puntas="ab", arriba=(0, 0, -1), desde=22.5, con=(f"pierna{n}",))
-            m.pieza(f"pierna{n}", rodilla)
-            m.funda(f"pierna{n}", [rodilla + (0, 4.4, 0), tobillo - (0, 2.4, 0)], 8, (0.10, 0.50, 0.97), puntas="a", arriba=(0, 0, -1), desde=22.5)
-            m.pieza(f"pie{n}", tobillo)
-            m.funda(f"pie{n}", [(tobillo[0], 7.0, tobillo[2] - 0.9), (tobillo[0], 0, tobillo[2] - 0.9)], 8, (0.22, 0.50, 0.99), puntas="ab", arriba=(0, 0, -1), angulos=esquinado(6.0, 6.8, 2.0, 2))
-            for x in (-3.7, 0, 3.7):
-                m.cuerno([tobillo + (x, -2.0, -6.6), tobillo + (x * 1.06, -2.5, -8.6), tobillo + (x * 1.1, -3.7, -9.9)], (1.65, 1.35, 0.12), "hueso", 4, 3, puntas="b", desde=45, px=3.3)
+        pon(f"ojo{j}", _cabeza(nueva(fino), (f"ojo{s}",)), entera, (0, CABEZA, 0))
+        pon(f"ceja{j}", _cabeza(nueva(fino), (f"ceja{s}",)), entera, (0, CABEZA, 0))
+    # El cuerpo, el cuello y el manto.
+    entera = _cuello(_manto(_tronco(nueva(grueso)))).tallar(PALETA)
+    pon("tronco", _tronco(nueva(grueso), True), entera, (0, CUERPO, 0))
+    pon("pecho", _cuello(nueva(grueso)), entera, (0, CUERPO, 0))
+    pon("capa1", _manto(nueva(grueso), "paño"), entera, (0, CUERPO, 0))
+    pon("capa2", _manto(nueva(grueso), "cenefa"), entera, (0, CUERPO, 0))
+    # Las cuatro patas, iguales.
+    entera = _pata(nueva(grueso)).tallar(PALETA)
+    for n in PATAS:
+        k, j = int(n[0]), int(n[1])
+        lugar = ((6.4, -6.4)[j], PATA, (-8, 8)[k])
+        for h, que in ((f"pierna{n}", "pata"), (f"pie{n}", "pie")):
+            if n == "00":
+                pon(h, _pata(nueva(grueso), que), entera, lugar)
+            else:
+                m.repite(h, h[:-2] + "00", lugar, eje[h])
     return m
 
 
-def _mete(P, centro, cuanto):
-    """Lo que hay que moverse para quedar por dentro."""
-    d = P - np.stack((np.full(P.shape[:-1], centro[0]), P[..., 1], np.full(P.shape[:-1], centro[1])), -1)
-    return d / np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-6) * np.asarray(cuanto)[..., None]
-
-
 # --- Moverlo --------------------------------------------------------------------------------------------------------------------
-CUELGAN = {
-    "capa0": dict(largo=(0, -14, 4.1), fuerza=90, freno=9, peso=0.30, suelo=3), "capa1": dict(largo=(0, -14, 2.8), fuerza=55, freno=7, peso=0.35, suelo=2), "capa2": dict(largo=(0, -12.4, 1.6), fuerza=42, freno=6, peso=0.35, suelo=-0.5),
-    **{f"lado{j}": dict(largo=(s * 2.6, -19, 0.6), fuerza=80, freno=8, peso=0.35, suelo=3) for j, s in LADOS}, **{f"falda{j}": dict(largo=(s * 1.2, -18, 0.2), fuerza=46, freno=6, peso=0.35, suelo=2) for j, s in LADOS},
-}
-
-
-def suelta(f, claves, hueso, desde, camino, planta=True):
-    """Las mismas claves, y desde ese momento el hueso deja de ir con lo que lo sujeta y sigue un camino por el suelo. @param camino t -> (dónde está, giro), respecto a la figura"""
-    T, sale = f._preparar(claves, False, planta=planta)
-    d, nombres, salen = f.huesos[hueso], list(f.huesos), []
-    for i, t in enumerate(T):
-        if t < desde or i % 2:
-            continue
-        en = f.poner({n: f.huesos[n]["reposo"] + sale[n][i, :3] for n in nombres}, {n: sale[n][i, 3:6] for n in nombres}, {n: 1 + sale[n][i, 6] for n in nombres})
-        o, m, k = en[d["de"]]
-        p, g = camino(t)
-        salen.append((float(t), p, m.T @ g, o, m, k))
-    antes, nuevas = (0, 0, 0), []
-    for t, p, g, o, m, k in salen:
-        antes = sueltos(g, antes)
-        nuevas.append((t, {hueso: dict(giro=tuple(antes), sitio=tuple(m.T @ (p - o) / k - d["eje"]))}, "lineal"))
-    return sorted([*claves, (nuevas[0][0] - 0.01, {hueso: dict(giro=(0, 0, 0), sitio=(0, 0, 0))}), *nuevas], key=lambda c: c[0])
+def _guina(claves, cuando, dura=1.0):
+    """Las mismas claves, y en esos momentos se le apagan los ojos un instante. @param dura en una marcha, los segundos que dura el ciclo"""
+    ojos = lambda v: {f"ojo{j}": dict(talla=v) for j, _ in LADOS}
+    sale = [*claves, (claves[0][0], ojos(1)), (claves[-1][0], ojos(1))]
+    for t in cuando:
+        sale += [(t + d / dura, ojos(v)) for d, v in ((-0.05, 1), (0, 0.05), (0.06, 0.05), (0.12, 1))]
+    return sorted(sale, key=lambda q: q[0])
 
 
 def figura(molde):
-    f = montar("rey_creeper", 0.95, 2.7, 5.4, HUESOS, molde, CUELGAN)
+    f = montar("rey_creeper", 0.95, 2.7, 5.4, HUESOS, molde)
     for n in PATAS:
-        f.pata(f"pie{n}", f"muslo{n}", f"pierna{n}", dobla=(0, 0, -1 if n[0] == "0" else 1))
-    f.mira("cabeza", 0.70, 26, 45).mira("pecho", 0.30, 8, 22)
-    for h, a, b, tope in (("capa0", 45, 7, 42), ("capa1", 30, 5.5, 30), ("capa2", 24, 4.5, 30)):
-        f.muelle(h, "gx", a, b, frente=-4.5 if h == "capa0" else -2.4, sube=1.6, tope=tope)
-    f.muelle("capa0", "gz", 40, 6, lado=3, giro=7, tope=16).muelle("capa1", "gz", 26, 5, lado=3, giro=7, tope=18)
-    for j, s in LADOS:
-        f.muelle(f"lado{j}", "gx", 50, 7, frente=-3.0, sube=1.5, tope=34).muelle(f"falda{j}", "gx", 34, 5.5, frente=-2.0, tope=30)
-        f.muelle(f"lado{j}", "gz", 44, 6, lado=2.5, giro=5, tope=20)
-    f.muelle("corona", "gx", 120, 8, frente=-0.6, sube=0.8, tope=8).muelle("corona", "gz", 120, 8, lado=1.2, giro=2.2, tope=8)
-    # Lo que se hincha: la barriga y el pecho más que la cabeza; las grietas asoman por la piel.
-    f.valor("hincha", [(0, {"tronco": dict(talla=1), "pecho": dict(talla=1), "cabeza": dict(talla=1), "capa0": dict(talla=1), "lado0": dict(talla=1), "lado1": dict(talla=1), "grietas": dict(talla=1), "grietas_cara": dict(talla=1)}), (1, {"tronco": dict(talla=1.27), "pecho": dict(talla=1.04), "cabeza": dict(talla=0.87), "capa0": dict(talla=0.84), "lado0": dict(talla=0.84), "lado1": dict(talla=0.84), "grietas": dict(talla=1.17), "grietas_cara": dict(talla=1.075)}, "lineal")])
-    f.onda("pecho", "t", 0.010, 0.30).onda("tronco", "gx", 0.9, 0.30, 0.2).onda("corona", "gz", 0.5, 0.15)
-    f.onda("tronco", "gz", 2.0, 9.0, 0.0, "hincha").onda("tronco", "t", 0.022, 6.5, 0.0, "hincha").onda("cabeza", "gx", 2.6, 10.0, 0.25, "hincha").onda("cabeza", "gz", 2.4, 8.3, 0.1, "hincha").onda("corona", "y", 0.7, 11.0, 0.0, "hincha")
+        f.pata(f"pie{n}", f"muslo{n}", f"pierna{n}", dobla=(0, 1, -1 if n[0] == "0" else 1))
+    f.mira("cabeza", 0.80, 24, 48).mira("pecho", 0.20, 5, 14)
+    # El manto llega tarde, con poco recorrido: es una campana, y si se balancea de más asoma el cuerpo.
+    f.muelle("capa1", "gx", 46, 5.5, frente=-1.5, sube=0.8, tope=6).muelle("capa2", "gx", 30, 4.2, frente=-1.9, sube=1.0, tope=8)
+    f.muelle("capa1", "gz", 44, 5, lado=1.5, giro=2.6, tope=5).muelle("capa2", "gz", 28, 4, lado=1.9, giro=3.6, tope=7)
+    f.muelle("corona", "gx", 120, 8, frente=-0.35, sube=0.5, tope=3.5).muelle("corona", "gz", 120, 8, lado=0.6, giro=1.2, tope=3.5)
+    # Al hincharse crece entero, el cuerpo más que la cabeza, y cada vez tiembla más.
+    f.valor("hincha", [(0, {"raiz": dict(talla=1), "tronco": dict(talla=1), "cabeza": dict(talla=1)}), (1, {"raiz": dict(talla=1.07), "tronco": dict(talla=1.19), "cabeza": dict(talla=0.95)}, "lineal")])
+    f.onda("tronco", "t", 0.008, 0.30).onda("capa2", "t", 0.010, 0.30, 0.15)
+    f.onda("tronco", "gz", 1.8, 9.0, 0.0, "hincha").onda("tronco", "t", 0.022, 6.5, 0.0, "hincha").onda("cabeza", "gx", 2.2, 10.0, 0.25, "hincha").onda("cabeza", "gz", 2.2, 8.3, 0.1, "hincha").onda("corona", "gz", 1.6, 9.7, 0.3, "hincha")
 
     c = lambda y=0.0, z=0.0, gx=0.0, x=0.0, gz=0.0, gy=0.0: {"cadera": dict(sitio=(x, y, z), giro=(gx, gy, gz))}
-    t = lambda a=0.0, b=0.0, gy=0.0, gz=0.0: {"tronco": (a, gy * 0.5, gz * 0.5), "pecho": (b, gy * 0.5, gz * 0.5)}
-    k = lambda gx=0.0, gy=0.0, gz=0.0, boca=0.0, ceja=0.0: {"cabeza": (gx, gy, gz), "mandibula": (-boca * 0.56, 0, 0), "cejas": dict(sitio=(0, ceja, 0))}
-    capas = lambda a=0.0, b=0.0, e=0.0: {"capa0": (a, 0, 0), "capa1": (b, 0, 0), "capa2": (e, 0, 0)}
-    lados = lambda abre=0.0, cierra=0.0, gx=0.0: {h: v for j, s in LADOS for h, v in {f"lado{j}": (gx, s * cierra, s * abre), f"falda{j}": (gx * 0.5, 0, s * abre * 0.4)}.items()}
-    nada = {**c(), **t(), **k(), **capas(), **lados(), "corona": dict(giro=(0, 0, 0), sitio=(0, 0, 0))}
+    t = lambda gx=0.0, gy=0.0, gz=0.0, talla=1.0: {"tronco": dict(giro=(gx, gy, gz), talla=talla)}
+    k = lambda gx=0.0, gy=0.0, gz=0.0, talla=1.0: {"cabeza": dict(giro=(gx, gy, gz), talla=talla)}
+    # Las cejas: cuánto suben y cuánto se inclinan; hacia dentro, enfado, y hacia fuera, susto.
+    cejas = lambda sube=0.0, pena=0.0: {f"ceja{j}": dict(sitio=(0, sube, 0), giro=(0, 0, -s * pena)) for j, s in LADOS}
+    capas = lambda a=0.0, b=0.0, az=0.0, bz=0.0, abre=1.0: {"capa1": (a, 0, az), "capa2": dict(giro=(b, 0, bz), talla=abre)}
+    corona = lambda y=0.0, gx=0.0, gz=0.0: {"corona": dict(sitio=(0, y, 0), giro=(gx, 0, gz))}
+    nada = {**c(), **t(), **k(), **cejas(), **capas(), **corona()}
     quietas = {f"@pie{n}": (0, 0, 0) for n in PATAS}
-    cierra = lambda claves, *cuando, dura=1.0: _guina(claves, cuando, dura)
+    abiertas = {f"@pie{n}": ((1 if n[1] == "0" else -1) * 1.8, 0, -1.6 if n[0] == "0" else 1.6) for n in PATAS}
 
-    # En reposo respira, mira a los lados, mastica y se recoloca la corona de un cabezazo.
-    f.marcha("reposo", 8.0, rumbo="quieto", claves=cierra([
-        (0, nada), (0.08, {**c(-0.5), **k(-3, 0, 0, 7)}), (0.12, k(-3, 0, 0, 1)), (0.16, k(-2, 4, 0, 8)), (0.20, k(-2, 6, 0, 1)),
-        (0.30, {**c(-0.3, 0, 0, 0.9, 1.2), **t(0, 0, 10, -2), **k(-4, 20, -3, 2)}), (0.42, {**t(0, 0, 10, -2), **k(-2, 22, -4, 2)}), (0.54, {**c(-0.3, 0, 0, -0.9, -1.2), **t(0, 0, -10, 2), **k(-5, -20, 3, 2)}), (0.64, {**t(0, 0, -10, 2), **k(-3, -22, 4, 2)}),
-        (0.72, {**c(), **t(0, 0), **k(-8, 0, 7, 0, -1.0), "corona": dict(giro=(0, 0, 6), sitio=(0, 0, 0))}), (0.755, {**k(8, 0, -9, 12, 1.2), "corona": dict(giro=(0, 0, 7), sitio=(0, 2.4, 0))}, "golpe"), (0.785, {**k(0, 0, 2, 0, -0.6), "corona": dict(giro=(0, 0, -2), sitio=(0, 0, 0))}, "golpe"),
-        (0.84, {**t(3, 4), **k(4, 0, 0, 3)}), (0.92, {**c(-0.6), **t(-1, -1), **k(-2, 0, 0, 0)}), (1, nada)], 0.10, 0.36, 0.48, 0.505, 0.70, 0.88, dura=8.0))
-    va = lambda y, s, gx=0.0, g=1.0: {**c(y, 0, gx, 1.6 * s * g, 3.6 * s * g, 3.5 * s * g), **t(0, 0, -5 * s * g, -4.0 * s * g)}
+    # En reposo respira, pasa el peso de un lado a otro, vigila y se recoloca la corona de un cabezazo.
+    f.marcha("reposo", 8.0, rumbo="quieto", claves=_guina([
+        (0, nada), (0.10, {**c(-0.7), **k(-2)}), (0.20, {**c(-0.3, 0, 0, 0.9, 1.2), **t(0, 4, -1), **k(-3, 14, -2), **cejas(-0.2)}), (0.32, {**k(-2, 24, -3), **cejas(0.5)}), (0.42, {**c(-0.8, 0, 0, 0.9, 1.2), **k(-3, 22, -3), **cejas(-0.2)}),
+        (0.52, {**c(-0.3, 0, 0, -0.9, -1.2), **t(0, -4, 1), **k(-3, -14, 2)}), (0.62, {**k(-1, -24, 3), **cejas(0.5)}), (0.70, {**c(-0.5), **t(), **k(-9, -4, 5), **cejas(-0.5), **corona(0, 0, 2.5)}),
+        (0.745, {**c(0.5), **k(7, 0, -6), **cejas(0.8), **corona(1.2, 0, 3)}, "golpe"), (0.775, {**c(-0.4), **k(-1, 0, 2), **cejas(-0.3), **corona(0, 0, -1)}, "golpe"), (0.81, {**k(2, 0, 0), **corona()}), (0.90, {**c(-0.7), **k(-2), **cejas(-0.3)}), (1, nada)], (0.12, 0.38, 0.505, 0.68, 0.86), 8.0))
+    # Anda como un creeper con prisas de rey: las patas, en diagonal, y el cuerpo, bamboleándose encima.
     trote = {"pie00": 0.0, "pie11": 0.04, "pie01": 0.5, "pie10": 0.54}
-    f.marcha("paso", 20, 1.0, trote, [(0, {**va(-1.0, 1), **k(-3, 0, -2.5)}), (0.25, {**va(0.3, 0.2), **k(1, 0, 0)}), (0.5, {**va(-1.0, -1), **k(-3, 0, 2.5)}), (0.75, {**va(0.3, -0.2), **k(1, 0, 0)}), (1, {**va(-1.0, 1), **k(-3, 0, -2.5)})], alto=3.2, apoyo=0.64, punta=12)
-    f.marcha("andar", 32, 3.2, trote, [(0, {**va(-2.2, 1.1, -3), **k(-3, 0, -3, 2)}), (0.25, {**va(0.6, 0.3, -2), **k(3, 0, 0, 6)}), (0.5, {**va(-2.2, -1.1, -3), **k(-3, 0, 3, 2)}), (0.75, {**va(0.6, -0.3, -2), **k(3, 0, 0, 6)}), (1, {**va(-2.2, 1.1, -3), **k(-3, 0, -3, 2)})], alto=5.0, apoyo=0.54, punta=18)
-    f.marcha("prisa", 50, 7.5, trote, [(0, {**va(-3.0, 1.2, -8), **k(2, 0, -4, 6)}), (0.25, {**va(1.6, 0.3, -6), **k(8, 0, 0, 12)}), (0.5, {**va(-3.0, -1.2, -8), **k(2, 0, 4, 6)}), (0.75, {**va(1.6, -0.3, -6), **k(8, 0, 0, 12)}), (1, {**va(-3.0, 1.2, -8), **k(2, 0, -4, 6)})], alto=7.0, apoyo=0.38, punta=24)
-    f.marcha("estampida", 84, 17.0, {"pie00": 0.0, "pie01": 0.10, "pie10": 0.50, "pie11": 0.60}, [(0, {**c(-3.0, 0, -6), **t(-4, 0)}), (0.25, {**c(2.4, 0, 3), **t(4, 0)}), (0.5, {**c(-2.4, 0, 6), **t(6, 0)}), (0.75, {**c(2.6, 0, -2), **t(-2, 0)}), (1, {**c(-3.0, 0, -6), **t(-4, 0)})], alto=8.0, apoyo=0.24, punta=26)
-    f.marcha("gira", 40, 70, trote, [(0, va(-1.0, 1)), (0.5, va(-1.0, -1)), (1, va(-1.0, 1))], rumbo="giro", alto=3.4)
-    f.marcha("lado", 20, 1.2, trote, [(0, va(-1.0, 1)), (0.5, va(-1.0, -1)), (1, va(-1.0, 1))], rumbo="lado", alto=3.2)
+    va = lambda y, s, gx=0.0, g=1.0: {**c(y, 0, gx, 1.3 * s * g, 2.6 * s * g, 2.5 * s * g), **t(0, -4 * s * g, -2.2 * s * g)}
+    ciclo = lambda baja, sube, gx, g, cab: [(0, {**va(baja, 1, gx, g), **k(cab, 2 * g, -2.4 * g)}), (0.25, {**va(sube, 0.2, gx * 0.8, g), **k(cab + 3, 0, 0)}), (0.5, {**va(baja, -1, gx, g), **k(cab, -2 * g, 2.4 * g)}), (0.75, {**va(sube, -0.2, gx * 0.8, g), **k(cab + 3, 0, 0)}), (1, {**va(baja, 1, gx, g), **k(cab, 2 * g, -2.4 * g)})]
+    f.marcha("paso", 18, 1.0, trote, ciclo(-0.9, 0.3, 0, 1.0, -2), alto=3.0, apoyo=0.64, punta=10)
+    f.marcha("andar", 28, 3.2, trote, ciclo(-1.7, 0.7, -2, 1.2, -2), alto=4.0, apoyo=0.54, punta=16)
+    f.marcha("prisa", 44, 7.5, trote, ciclo(-2.4, 1.3, -6, 1.2, 3), alto=5.0, apoyo=0.38, punta=20)
+    f.marcha("estampida", 76, 17.0, {"pie00": 0.0, "pie01": 0.10, "pie10": 0.50, "pie11": 0.60}, [(0, c(-2.4, 0, -5)), (0.25, c(1.8, 0, 2)), (0.5, c(-2.0, 0, 5)), (0.75, c(2.0, 0, -1)), (1, c(-2.4, 0, -5))], alto=6.0, apoyo=0.22, punta=22)
+    f.marcha("gira", 40, 70, trote, [(0, va(-0.8, 1)), (0.5, va(-0.8, -1)), (1, va(-0.8, 1))], rumbo="giro", alto=3.0)
+    f.marcha("lado", 18, 1.2, trote, [(0, va(-0.8, 1)), (0.5, va(-0.8, -1)), (1, va(-0.8, 1))], rumbo="lado", alto=3.0)
 
     # --- Lo que hace ---------------------------------------------------------------------------------------------------------------
-    # Coge aire y se va hinchando: aprieta los dientes, se le abren los ojos y las patas no lo sostienen quieto.
-    abiertas = {f"@pie{n}": ((1 if n[1] == "0" else -1) * 2.6, 0, -2.0 if n[0] == "0" else 2.0) for n in PATAS}
-    tiembla = lambda i, a: {**c(-2.4 - a, 0, 0, 0.5 * a * (-1) ** i), **t(4, 6), **k(4 + 3 * a, 0, 1.5 * a * (-1) ** i, 3 + 4 * (i % 2) * a, 1.4 + 0.5 * a), **lados(6 + 10 * a), **capas(-5 - 9 * a, -4, -3)}
-    f.gesto("hincha", cierra([(0, quietas), (0.28, {**c(-3.4, 0, -4), **t(-6, -8), **k(-10, 0, 0, 2, -1.2), **quietas}), (0.62, {**c(1.6, 0, 3), **t(7, 10), **k(16, 0, 0, 26, 2.0), **abiertas}, "frena"), (0.80, {**tiembla(0, 0.1), **k(2, 0, 0, 0, -1.0)}, "golpe"), *[(0.90 + 0.1 * i, {**tiembla(i, 0.2 + 0.05 * i), **abiertas}) for i in range(17)]], 0.30), entra=0.1, ondas=0.3, mirada=0.5)
-    # La explosión lo deja hueco: se desinfla, el manto se le levanta y echa humo por la boca.
-    f.gesto("revienta", cierra([(0, {**c(3.0), **t(8, 12), **k(18, 0, 0, 40, 2.4), **capas(-62, -34, -26), **lados(52, 0, -10), **abiertas, "corona": dict(giro=(-8, 0, 5), sitio=(0, 6.5, 0))}), (0.14, {**c(-7.0), **t(-10, -12), **k(-16, 0, 0, 24, 1.6), **capas(-50, -40, -30), **lados(40), "corona": dict(giro=(4, 0, -4), sitio=(0, 9.0, 0))}, "golpe"),
-        (0.30, {**c(-4.6, 0, 0, 1.4, 4), **t(-4, -4), **k(-8, 8, 7, 18, 1.0), **capas(-16, -10, -6), **lados(14), "corona": dict(giro=(0, 0, 9), sitio=(0, 0, 0))}, "golpe"), (0.52, {**c(-3.4, 0, 0, -1.6, -5), **t(-3, -2, 0, 3), **k(-6, -10, -9, 15, 0.8)}), (0.76, {**c(-2.2, 0, 0, 1.0, 3), **k(-4, 7, 5, 11, 0.4), "corona": dict(giro=(0, 0, 8), sitio=(0, 0, 0))}), (1.0, {**c(-1.0), **k(-12, 0, -8, 2, -1.2), "corona": dict(giro=(0, 0, 5), sitio=(0, 0, 0))}), (1.25, {**nada, **quietas})], 0.44, 0.66), entra=0.03, ondas=0.3, mirada=0.2)
+    tarde = {"capa1": 0.04, "capa2": 0.09, "corona": 0.03}
+    # Coge aire, se planta con las patas abiertas y se va hinchando sin poder estarse quieto.
+    tiembla = lambda i, a: {**c(-1.2 - a, 0, 0, 0.45 * a * (-1) ** i), **t(3), **k(3 + 2 * a, 0, 1.4 * a * (-1) ** i), **cejas(0.6 + a, 8 * a), **capas(0, 0, 0, 0, 1.0 + 0.03 * a)}
+    f.gesto("hincha", [(0, {**nada, **quietas}), (0.26, {**c(-2.6, 0, -4), **t(-6, 0, 0, 0.94), **k(-11), **cejas(-1.0), **capas(3, 4), **quietas}), (0.58, {**c(1.0, 0, 2), **t(5, 0, 0, 1.06), **k(13, 0, 0, 1.03), **cejas(1.6, 6), **capas(-3, -4, 0, 0, 1.02), **abiertas}, "frena"), (0.78, {**tiembla(0, 0.1), **abiertas}, "golpe"),
+        *[(round(0.90 + 0.1 * i, 2), {**tiembla(i, 0.2 + 0.05 * i), **abiertas}) for i in range(17)]], entra=0.1, ondas=0.5, mirada=0.5, retraso=tarde)
+    # La explosión lo deja sin aire: rebota, la corona le salta y el manto se le levanta; después se sacude.
+    f.gesto("revienta", _guina([(0, {**c(2.0), **t(6, 0, 0, 1.12), **k(15, 0, 0, 1.05), **cejas(2.0, 10), **capas(-3, -4, 0, 0, 1.04), **corona(1.0), **abiertas}), (0.13, {**c(-4.6), **t(-7, 0, 0, 0.88), **k(-15, 0, 0, 0.96), **cejas(1.2, 12), **capas(4, 7, 0, 0, 1.04), **corona(1.3, 3, -3)}, "golpe"),
+        (0.28, {**c(0.6, 0, 1), **t(3, 0, 0, 1.03), **k(6, 0, 4), **cejas(1.4, 12), **capas(-2, -4, 0, 0, 1), **corona(0, 0, 4)}, "golpe"), (0.44, {**c(-1.8, 0, 0, 0.9, 2.5), **t(-2), **k(-7, 9, 6), **capas(0, 0, -2, -4), **corona(0, 0, 3)}), (0.60, {**c(-1.4, 0, 0, -0.9, -2.5), **k(-6, -10, -6), **cejas(0.8, 8), **capas(0, 0, 2, 4)}), (0.76, {**c(-0.8, 0, 0, 0.5, 1.2), **k(-4, 8, 4), **capas(0, 0, -1, -2)}),
+        (0.96, {**c(-0.6), **t(), **k(-10, 0, -4), **cejas(-0.6, 0), **capas(), **corona(0, 0, 2)}), (1.25, {**nada, **quietas})], (0.20, 0.90)), entra=0.03, ondas=0.4, mirada=0.2)
     # Antes de embestir: baja la corona como un ariete y escarba con una pata.
-    escarba = lambda z, y: {"@pie00": (0, y, z)}
-    f.gesto("apunta", cierra([(0, quietas), (0.22, {**c(1.2, 1.6, 5), **t(4, 4), **k(8, 0, 0, 14, 1.2), **quietas}), (0.46, {**c(-2.6, 3.0, -8), **t(-8, -8), **k(-12, 0, 0, 4, -1.6), **quietas}), (0.56, escarba(-6.0, 4.5)), (0.70, {**escarba(3.0, 0), **c(-3.0, 3.4, -9), **k(-9, 0, 3, 8, -1.8)}, "golpe"), (0.82, {**escarba(-6.0, 4.5), **c(-2.6, 3.2, -8), **k(-6, 0, -2, 3, -1.8)}), (0.96, {**escarba(3.0, 0), **c(-3.2, 3.6, -10), **k(-9, 0, 3, 9, -1.8)}, "golpe"), (1.08, {**escarba(-1.0, 2.0)}), (1.22, {**c(-4.6, 5.0, -11), **t(-8, -9), **k(-5, 0, 0, 0, -2.0), **quietas}), (1.40, {**c(-5.0, 5.6, -12), **t(-9, -9), **k(-4, 0, 0, 0, -2.0), **capas(-6, -4, -2)})], 0.40), entra=0.12, ondas=0.2, mirada=0.5)
-    f.gesto("embiste", [(0, {**c(-1.5, -2.0, -22), **t(-10, -8), **k(15, 0, 0, 6, -1.8), **capas(-14, -8, -6), **lados(8)}), (0.25, {**c(-1.0, -2.0, -24), **t(-10, -9), **k(18, 0, 3, 12, -1.8), **capas(-20, -12, -10), **lados(12)}), (0.5, {**c(-1.5, -2.0, -22), **t(-10, -8), **k(15, 0, 0, 6, -1.8), **capas(-14, -8, -6), **lados(8)})], bucle=True, anda=1.0, entra=0.12, ondas=0.2, mirada=0)
-    # Se estampa: sale rebotado, la corona salta y después todo le da vueltas.
+    escarba = lambda z, y: {"@pie00": dict(sitio=(0, y, z), giro=(-10 if y else 0, 0, 0))}
+    f.gesto("apunta", [(0, {**nada, **quietas}), (0.20, {**c(0.8, 1.0, 4), **t(3), **k(8), **cejas(1.0), **quietas}), (0.44, {**c(-2.0, 2.0, -7), **t(-6), **k(-14), **cejas(-1.0, -5), **capas(2, 3)}), (0.55, escarba(-4.6, 3.0)), (0.69, {**escarba(2.6, 0), **c(-2.3, 2.3, -8), **k(-11, 0, 3)}, "golpe"), (0.81, {**escarba(-4.6, 3.0), **c(-2.0, 2.1, -7), **k(-9, 0, -2)}), (0.95, {**escarba(2.6, 0), **c(-2.4, 2.5, -9), **k(-11, 0, 3)}, "golpe"), (1.07, escarba(-1.0, 1.6)),
+        (1.21, {**c(-3.2, 3.2, -10), **t(-8), **k(-7), **cejas(-1.3, -8), **quietas}), (1.40, {**c(-3.5, 3.6, -11), **t(-9), **k(-5), **cejas(-1.3, -8), **capas(3, 4)})], entra=0.12, ondas=0.3, mirada=0.5, retraso=tarde)
+    f.gesto("embiste", [(0, {**c(-1.0, -1.0, -13), **t(-9), **k(6), **cejas(-1.3, -8), **capas(-4, -6)}), (0.25, {**c(-0.6, -1.0, -14), **t(-10), **k(9, 0, 2), **capas(-5, -8)}), (0.5, {**c(-1.0, -1.0, -13), **t(-9), **k(6), **cejas(-1.3, -8), **capas(-4, -6)})], bucle=True, anda=1.0, entra=0.12, ondas=0.2, mirada=0)
+    # Se estampa, sale rebotado, cae sentado sobre las patas y después todo le da vueltas.
     vueltas = []
     for i in range(12):
-        a = i * np.pi / 2
-        b = 1.0 - 0.035 * i
-        vueltas.append((round(0.66 + 0.235 * i, 3), {**c(-2.6, 1.6 * np.cos(a) * b, 4.5 * np.cos(a) * b, 2.4 * np.sin(a) * b, 6 * np.sin(a) * b), **t(-3 + 4 * np.cos(a) * b, 0, 6 * np.sin(a) * b, 4 * np.sin(a) * b), **k(-8 + 12 * np.cos(a + 0.5) * b, 16 * np.sin(a + 0.5) * b, 15 * np.sin(a + 0.5) * b, 16, 1.8), "corona": dict(giro=(6 * np.cos(a), 0, 13 + 4 * np.sin(a)), sitio=(0.8, 0.4, 0))}))
-    f.gesto("mareo", cierra([(0, {**c(-2.0, -3.0, -16), **t(-12, -10), **k(-10, 0, 0, 2, -2.0)}), (0.06, {**c(-5.4, 2.0, -6), **t(-16, -20), **k(-24, 0, 0, 20, 2.2), **capas(18, 12, 8), "corona": dict(giro=(-14, 0, 0), sitio=(0, 3.0, -2.0))}, "golpe"),
-        (0.24, {**c(2.0, 6.5, 15), **t(12, 14), **k(18, 0, -8, 34, 2.4), **capas(-34, -18, -12), **lados(24), "@pie00": (-1, 8, 2), "@pie01": (1, 6, 2), "corona": dict(giro=(16, 20, 14), sitio=(1.2, 8.5, 2.0))}, "frena"), (0.44, {**c(-4.6, 4.0, 2), **t(-2, -4), **k(-10, -6, 9, 18, 2.0), **capas(-6, -4, -2), **lados(6), **quietas, "corona": dict(giro=(4, 0, 15), sitio=(0.8, 0.4, 0))}, "golpe"), *vueltas, (3.50, {**c(-1.4), **t(0, 0), **k(-10, 0, 0, 4, -0.8), "corona": dict(giro=(0, 0, 13), sitio=(0.8, 0.4, 0))}),
-        *[(3.54 + 0.05 * i, k(-8, 15 * (-1) ** i, 9 * (-1) ** i, 6, 0)) for i in range(3)], (3.75, nada)], 0.90, 1.5, 2.1, 2.7, 3.3), marcas={"golpe": 0.06}, entra=0.04, ondas=0, mirada=0)
-    # La corona se enciende: se recoge, la levanta despacio y el destello crece hasta deslumbrar.
-    luz = lambda v, gz=0.0: {"destello": dict(talla=v, giro=(0, 0, 0))}
-    f.gesto("brilla", cierra([(0, {**quietas, **luz(1)}), (0.34, {**c(-3.6, 0.6, -6), **t(-9, -10), **k(-20, 0, 0, 0, -1.6), **lados(0, 14), **luz(1)}), (0.60, {**luz(3.2)}), (0.72, luz(2.2)), (0.95, {**c(-1.6, 0, -2), **t(-2, -2), **k(-8, 0, 0, 0, -1.4), **lados(6, 6), **luz(5.0)}), (1.08, luz(3.8)), (1.35, {**c(0.6, 0, 2), **t(4, 6), **k(4, 0, 0, 4, -1.0), **lados(18), **luz(7.5)}), (1.48, luz(6.0)), (1.70, {**c(-0.8, 0.4, 0), **t(2, 3), **k(-4, 0, 0, 0, -1.8), **lados(14), **luz(8.0)}), (1.90, {**c(2.2, -1.0, 4), **t(8, 12), **k(14, 0, 0, 20, 1.6), **lados(40), **capas(-20, -12, -8), **luz(19)}, "golpe")], 0.30), marcas={"golpe": 1.9}, entra=0.1, ondas=0.3, mirada=0.5)
+        a, b = i * np.pi / 2, 1.0 - 0.04 * i
+        vueltas.append((round(0.66 + 0.235 * i, 3), {**c(-1.6, 1.0 * np.cos(a) * b, 3.2 * np.cos(a) * b, 1.5 * np.sin(a) * b, 3.8 * np.sin(a) * b), **t(3.5 * np.cos(a) * b, 0, 4 * np.sin(a) * b), **k(-5 + 9 * np.cos(a + 0.5) * b, 15 * np.sin(a + 0.5) * b, 11 * np.sin(a + 0.5) * b), **cejas(1.6, 14),
+            **capas(-3 * np.cos(a - 0.6) * b, -4 * np.cos(a - 1.1) * b, -3 * np.sin(a - 0.6) * b, -5 * np.sin(a - 1.1) * b), **corona(0, 2 * np.cos(a), 4 + 2 * np.sin(a))}))
+    f.gesto("mareo", _guina([(0, {**c(-1.4, -2.0, -12), **t(-9), **k(-8), **cejas(-1.3, -8)}), (0.06, {**c(-3.4, 1.0, -4), **t(-10, 0, 0, 0.90), **k(-16, 0, 0, 0.93), **cejas(1.8, 14), **capas(5, 8, 0, 0, 1.03), **corona(0.8, -4, 0)}, "golpe"),
+        (0.22, {**c(1.4, 4.4, 11), **t(8, 0, 0, 1.05), **k(14, 0, -7), **capas(-5, -8), **corona(1.3, 4, 4), "@pie00": dict(sitio=(0, 5, 1), giro=(14, 0, 0)), "@pie01": dict(sitio=(0, 4, 1), giro=(12, 0, 0))}, "frena"), (0.42, {**c(-3.0, 2.6, 2), **t(-2, 0, 0, 0.96), **k(-9, -6, 8), **capas(2, 4, 0, 0, 1.02), **corona(0, 0, 5), **quietas}, "golpe"), *vueltas,
+        (3.46, {**c(-0.8), **t(), **k(-9), **cejas(-0.4, 0), **capas(), **corona(0, 0, 3)}), *[(round(3.50 + 0.05 * i, 2), k(-6, 13 * (-1) ** i, 6 * (-1) ** i)) for i in range(3)], (3.75, {**nada, **quietas})], (0.9, 1.5, 2.1, 2.7, 3.3)), marcas={"golpe": 0.06}, entra=0.04, ondas=0, mirada=0)
+    # Se recoge, levanta la corona y, al estirarse, deslumbra.
+    f.gesto("brilla", [(0, {**nada, **quietas}), (0.34, {**c(-3.0, 0.4, -5), **t(-8, 0, 0, 0.95), **k(-20), **cejas(-1.0), **capas(2, 3)}), *[(round(0.50 + 0.1 * i, 2), {**c(-3.0 + 0.10 * i, 0.4, -5 + 0.3 * i, 0.25 * (-1) ** i), **k(-20 + 0.9 * i, 0, 0.8 * (-1) ** i), **corona(0, 0, 0.8 * (-1) ** i)}) for i in range(12)], (1.72, {**c(-3.4, 0.6, -5), **t(-8, 0, 0, 0.94), **k(-16), **cejas(-1.3, -6)}),
+        (1.90, {**c(1.6, -0.6, 3), **t(5, 0, 0, 1.07), **k(13, 0, 0, 1.03), **cejas(1.6), **capas(-4, -6, 0, 0, 1.04), **corona(1.0)}, "golpe")], marcas={"golpe": 1.9}, entra=0.1, ondas=0.4, mirada=0.5, retraso=tarde)
     # Y se queda posando, encantado de haberse conocido.
-    f.gesto("posa", cierra([(0, {**c(2.2, -1.0, 4), **t(8, 12), **k(14, 0, 0, 20, 1.6), **lados(40), **capas(-20, -12, -8), **luz(19)}), (0.10, luz(15)), (0.34, {**c(0.4, 0, 3), **t(7, 11, 16), **k(10, 20, 0, 2, 1.0), **lados(30), **capas(-10, -6, -4), **luz(1)}, "frena"), (0.70, {**c(0.6, 0, 3, 0, 1.5), **t(7, 11, 18, 3), **k(11, 24, -6, 0, 1.2), **lados(32)}), (1.00, {**c(-0.2, 0, 3), **t(6, 10, 6), **k(4, 6, 0, 10, -0.4)}), (1.30, {**c(0.6, 0, 3, 0, -1.5), **t(7, 11, -18, -3), **k(11, -24, 6, 0, 1.2), **lados(32)}), (1.72, {**c(0.4, 0, 3), **t(7, 11, -18, -3), **k(12, -26, 7, 2, 1.4)}), (2.0, {**c(-0.8, 0, 0), **t(2, 3), **k(-6, 0, 0, 0, -1.0), **lados(8), **capas(-4, -2, -1)}), (2.5, {**nada, **quietas})], 0.86, 1.52, 1.88), entra=0.04, ondas=0.6, mirada=0.1)
-    # Traga y escupe los cartuchos encendidos, uno tras otro.
-    f.gesto("dinamita", cierra([(0, quietas), (0.24, {**c(-2.6, 1.6, -5), **t(-9, -8), **k(-16, 0, 0, 20, -0.8), **quietas}), (0.42, {**c(-3.4, 2.2, -5), **t(-10, -10), **k(-20, 0, 0, 0, -1.6)}, "golpe"), (0.60, {**c(-2.4, 2.6, 1), **t(-2, 4), **k(-10, 0, 0, 0, -1.8)}), (0.82, {**c(-3.8, 3.0, 2), **t(0, 6), **k(-12, 0, 0, 1, -1.8)}), (1.0, {**c(1.8, -2.4, 2), **t(6, 8), **k(26, 0, 0, 44, 2.0), **capas(-14, -8, -4)}, "golpe"),
-        *[e for i in range(4) for e in ((1.05 + 0.1 * i, {**c(0.2, -0.6, 2), **k(18, 9 * (-1) ** i, 0, 26, 1.4)}), (1.10 + 0.1 * i, {**c(1.2, -1.8, 2), **k(25, 12 * (-1) ** (i + 1), 0, 42, 1.8)}, "golpe"))], (1.60, {**c(-1.6), **t(-2, -2), **k(-8, 0, 0, 2, -1.0), **capas()}), (1.85, {**nada, **quietas})], 0.44, 0.84), marcas={"golpe": 1.0}, entra=0.1, ondas=0.3, mirada=0.6)
-    # Llama a su guardia a voces y se encierra en el manto hasta que acaban con ella.
-    grito = lambda g0, alza: [(round(0.62 + 0.07 * i, 3), {**c(alza, 0, 5, 0, 0.8 * (-1) ** i), **k(g0, 5 * (-1) ** i, 0, 44 - 9 * (i % 2), 2.0)}) for i in range(10)]
-    f.gesto("llama", cierra([(0, quietas), (0.28, {**c(-3.6, 1.4, -6), **t(-9, -10), **k(-20, 0, 0, 4, -1.6), **quietas}), (0.52, {**c(2.4, -1.0, 5), **t(8, 12), **k(30, 0, 0, 46, 2.2), **lados(34), **capas(-20, -10, -6)}, "golpe"), *grito(30, 2.4), (1.50, {**c(-2.0), **t(-2, -4), **k(-8, 0, 0, 2, -1.4), **lados(0, 20), **capas()}), (1.80, {**c(-4.4), **t(-6, -8), **k(-10, 0, 0, 0, -1.6), **lados(-4, 40)})], 0.26), marcas={"golpe": 0.52}, entra=0.1, ondas=0.3, mirada=0.3)
-    rie = lambda i: {**c(-4.4 + 0.9 * (i % 2)), **t(-6, -8 + 3 * (i % 2)), **k(-8 + 4 * (i % 2), 0, 0, 3 + 11 * (i % 2), -1.0)}
-    en_guardia = {**c(-4.4), **t(-6, -8), **k(-10, 0, 0, 0, -1.6), **lados(-4, 40)}
-    f.gesto("guardia", cierra([(0, en_guardia), (0.6, {**c(-4.0), **t(-5, -7), **k(-9, 14, 0, 0, -1.6)}), (1.2, {**c(-4.6), **t(-6, -8), **k(-10, -14, 0, 0, -1.6)}), (1.6, {**k(-8, 0, 0, 2, -1.2)}), *[(1.72 + 0.09 * i, rie(i)) for i in range(8)], (2.6, {**c(-4.6), **k(-11, 0, 0, 0, -1.6)}), (3.2, en_guardia)], 0.9, 1.5, 2.8), bucle=True, entra=0.25, ondas=0.5, mirada=0.3)
-    f.gesto("ruge", cierra([(0, quietas), (0.34, {**c(-3.8, 1.6, -7), **t(-10, -10), **k(-22, 0, 0, 4, -1.8), **quietas}), (0.60, {**c(0.6, -3.0, -6), **t(-2, 4), **k(12, 0, 0, 46, 2.2), **lados(36), **capas(-24, -12, -8)}, "golpe"), *[(round(0.68 + 0.07 * i, 3), {**c(0.6, -3.0, -6, 0, 0.9 * (-1) ** i), **k(12 - 1.0 * i, 6 * (-1) ** i, 0, 45 - 9 * (i % 2), 2.0)}) for i in range(13)], (1.70, {**c(-1.6), **t(-2, -2), **k(-6, 0, 0, 3, -1.0), **lados(4), **capas()}), (2.0, {**nada, **quietas})], 0.32), marcas={"golpe": 0.6}, entra=0.1, ondas=0.3, mirada=0.5)
-    f.gesto("encaja", [(0, {"ojos": dict(sitio=(0, 0, 0))}), (0.05, {**c(-0.8, 1.2, 2, 0, 1.5), **t(3, 5), **k(7, 6, 5, 10, 1.4), "ojos": dict(sitio=(0, 0, 4)), "corona": dict(giro=(3, 0, -4), sitio=(0, 1.6, 0))}, "frena"), (0.14, {"ojos": dict(sitio=(0, 0, 4))}), (0.18, {**c(0.3), **t(-1, -2), **k(-2, -2, -1, 2, -0.6), "corona": dict(giro=(0, 0, 1), sitio=(0, 0, 0)), "ojos": dict(sitio=(0, 0, 0))}), (0.38, nada)], suma=True)
-    # Cae sentado, la corona echa a rodar y se queda mirándola hasta que se le apagan los ojos.
-    sentado = {**c(-13.2, 4.0, 10), **t(-2, -4), "@pie00": (3.5, 1.2, -9), "@pie01": (-3.5, 1.2, -9), "@pie10": (4.5, 0, -1.5), "@pie11": (-4.5, 0, -1.5)}
-    claves = [(0, quietas), (0.10, {**c(0.6, 2.4, 8), **t(8, 10), **k(18, -10, -8, 30, 2.2), **capas(-10, -6, -4), **quietas}, "frena"), (0.36, {**c(-2.6, 1.0, -4, 2.4, 7), **t(-4, -4, 6, 4), **k(-10, 12, 9, 16, 1.8), **capas(), "@pie01": (-2, 0, 1)}), (0.62, {**c(-2.0, 2.0, 2, -2.2, -7), **t(-2, -4, -6, -4), **k(-4, -14, -10, 20, 1.8), "@pie00": (2, 0, 2)}), (0.84, {**c(-1.0, 3.0, 8), **t(4, 6), **k(10, 0, 0, 24, 2.2)}),
-              (1.08, {**sentado, **k(-18, 0, 0, 30, 2.0), **capas(-30, -16, -10), **lados(22)}, "golpe"), (1.20, {**c(-11.6, 4.0, 11), **t(2, 2), **k(10, 0, 0, 14, 2.2), **capas(-22, -10, -6), **lados(14)}, "frena"), (1.34, {**sentado, **k(-6, 0, 0, 20, 2.0), **capas(-26, -12, -8), **lados(12)}, "golpe"),
-              (1.70, {**k(-20, 8, 0, 12, 1.6)}), (2.05, {**t(-4, -8), **k(-26, -6, 0, 10, 1.4)}), (2.45, {**t(-5, -10), **k(-27, 4, 0, 8, 1.2)}), (2.80, {**t(-8, -16), **k(-34, 0, 8, 16, 0.4)}), (2.92, {**c(-13.4, 4.0, 8), **t(-10, -19), **k(-37, 0, 9, 20, -1.4)}, "golpe"), (3.2, {**c(-13.4, 4.0, 8), **t(-10, -19), **k(-36, 0, 9, 18, -1.6)})]
-    claves = sorted([*claves, *((a, {"ojos": dict(sitio=(0, 0, z))}) for a, z in ((0, 0), (2.10, 0), (2.16, 4), (2.24, 4), (2.30, 0), (2.60, 0), (2.68, 4), (2.74, 1.5), (2.90, 4), (3.2, 4)))], key=lambda q: q[0])
+    f.gesto("posa", _guina([(0, {**c(1.6, -0.6, 3), **t(5, 0, 0, 1.07), **k(13, 0, 0, 1.03), **cejas(1.6), **capas(-4, -6, 0, 0, 1.04), **corona(1.0)}), (0.32, {**c(0.3, 0, 2), **t(5, 7), **k(9, 18, 0), **cejas(1.0), **capas(-1, -2), **corona()}, "frena"), (0.70, {**c(0.5, 0, 2, 0.5, 1.2), **t(5, 9, -1.5), **k(10, 22, -5), **cejas(1.3)}), (1.00, {**c(-0.3, 0, 2), **t(4, 2), **k(4, 4), **cejas(0)}), (1.30, {**c(0.5, 0, 2, -0.5, -1.2), **t(5, -9, 1.5), **k(10, -22, 5), **cejas(1.3)}), (1.72, {**k(11, -24, 6)}),
+        (2.0, {**c(-0.7), **t(1), **k(-6), **cejas(-0.5), **capas()}), (2.5, {**nada, **quietas})], (0.86, 1.52, 1.88)), entra=0.04, ondas=0.6, mirada=0.1)
+    # Coge impulso y escupe los cartuchos, uno tras otro, de un cabezazo cada uno.
+    f.gesto("dinamita", [(0, {**nada, **quietas}), (0.24, {**c(-1.8, 1.0, -4), **t(-7, 0, 0, 0.95), **k(-14), **cejas(-0.8)}), (0.42, {**c(-2.4, 1.4, -4), **k(-18), **cejas(-1.2)}, "golpe"), (0.62, {**c(-1.0, 1.8, 2), **t(2, 0, 0, 1.05), **k(4), **cejas(0.6), **capas(-1, -2, 0, 0, 1.01)}), (0.82, {**c(-2.4, 2.4, 4), **t(5, 0, 0, 1.08), **k(12, 0, 0, 1.03), **cejas(1.0)}), (1.0, {**c(0.4, -2.0, -5), **t(-7, 0, 0, 0.94), **k(-12, 0, 0, 1.0), **cejas(-1.2, -6), **capas(3, 5), **corona(0.6, -3, 0)}, "golpe"),
+        *[e for i in range(4) for e in ((round(1.05 + 0.1 * i, 2), {**c(-0.8, -0.4, 0), **t(-2), **k(3, 8 * (-1) ** i)}), (round(1.10 + 0.1 * i, 2), {**c(0.2, -1.6, -4), **t(-6), **k(-10, 11 * (-1) ** (i + 1))}, "golpe"))], (1.60, {**c(-1.0), **t(), **k(5), **cejas(0.4), **capas(), **corona()}), (1.85, {**nada, **quietas})], marcas={"golpe": 1.0}, entra=0.1, ondas=0.3, mirada=0.6)
+    # Llama a su guardia a voces y se encierra en sí mismo hasta que acaban con ella.
+    f.gesto("llama", [(0, {**nada, **quietas}), (0.28, {**c(-2.8, 1.0, -5), **t(-7, 0, 0, 0.94), **k(-18), **cejas(-1.0)}), (0.52, {**c(1.6, -0.6, 4), **t(6, 0, 0, 1.07), **k(20, 0, 0, 1.05), **cejas(1.8), **capas(-3, -5, 0, 0, 1.03), **corona(1.2)}, "golpe"), *[(round(0.62 + 0.07 * i, 2), {**c(1.6, 0, 4, 0, 0.7 * (-1) ** i), **k(20, 4 * (-1) ** i, 0, 1.05 - 0.02 * (i % 2)), **corona(0.3 * (i % 2))}) for i in range(10)],
+        (1.50, {**c(-1.4), **t(-2), **k(-7), **cejas(-0.8), **capas(), **corona()}), (1.80, {**c(-3.4), **t(-5, 0, 0, 0.96), **k(-11), **cejas(-1.0)})], marcas={"golpe": 0.52}, entra=0.1, ondas=0.3, mirada=0.3, retraso=tarde)
+    en_guardia = {**c(-3.4), **t(-5, 0, 0, 0.96), **k(-11), **cejas(-1.0), **quietas}
+    rie = lambda i: {**c(-3.4 + 0.9 * (i % 2)), **t(-5 + 3 * (i % 2), 0, 0, 0.96 + 0.02 * (i % 2)), **k(-9 + 6 * (i % 2)), **cejas(0.4)}
+    f.gesto("guardia", _guina([(0, en_guardia), (0.6, {**c(-3.1), **k(-9, 15), **cejas(-0.4)}), (1.2, {**c(-3.5), **k(-11, -15), **cejas(-1.0)}), (1.6, k(-8)), *[(round(1.72 + 0.09 * i, 2), rie(i)) for i in range(8)], (2.6, {**c(-3.5), **t(-5, 0, 0, 0.96), **k(-12), **cejas(-1.0)}), (3.2, en_guardia)], (0.9, 1.5, 2.8)), bucle=True, entra=0.25, ondas=0.5, mirada=0.3)
+    f.gesto("ruge", [(0, {**nada, **quietas}), (0.34, {**c(-2.8, 1.2, -6), **t(-8, 0, 0, 0.94), **k(-19), **cejas(-1.2, -6)}), (0.60, {**c(0.6, -2.0, -2), **t(3, 0, 0, 1.08), **k(15, 0, 0, 1.06), **cejas(1.8), **capas(-4, -6, 0, 0, 1.04), **corona(1.0)}, "golpe"), *[(round(0.68 + 0.07 * i, 2), {**c(0.6, -2.0, -2, 0, 0.8 * (-1) ** i), **k(15 - 0.9 * i, 5 * (-1) ** i, 0, 1.06 - 0.02 * (i % 2)), **corona(0.3 * (i % 2))}) for i in range(13)],
+        (1.70, {**c(-1.0), **t(), **k(-6), **cejas(-0.5), **capas(), **corona()}), (2.0, {**nada, **quietas})], marcas={"golpe": 0.6}, entra=0.1, ondas=0.3, mirada=0.5)
+    f.gesto("encaja", [(0, {}), (0.05, {**c(-0.6, 0.8, 2, 0, 1.2), **t(3, 0, 0, 0.98), **k(6, 5, 4), **cejas(1.2, 8), **corona(0.9, 2, -3)}, "frena"), (0.17, {**c(0.2), **t(-1, 0, 0, 1.01), **k(-2, -2, -1), **cejas(-0.4), **corona(0, 0, 1)}), (0.38, nada)], suma=True)
+    # Encaja el último golpe, se tambalea, gira sobre una pata y cae de lado como un árbol, con un bote al llegar al suelo.
+    ejes = {n: f.poner()[f"pie{n}"][0] for n in PATAS}
 
-    def rueda(t):
-        """La corona salta de la cabeza, cae de canto, rebota y baila como una moneda hasta quedarse quieta."""
-        u = t - 1.08
-        suelo = 3.0  # de la base de la corona al suelo cuando está de pie
-        if u < 0.52:
-            w = u / 0.52
-            p = np.array((0.4, 54.0 - 1.0 * w + 4 * 15 * w * (1 - w) - (53.0 - suelo - 9.0) * w * w, 2.0 - 36.0 * w))
-            return p, giro(-150 * w ** 1.2, 40 * w, 0) @ giro(0, 0, 14 * w)
-        w = min(1.0, (u - 0.52) / 1.5)
-        cae = (1 - w) ** 1.4
-        bote = abs(np.cos(np.pi * min(u - 0.52, 0.30) / 0.30 - np.pi / 2)) * 5.0 if u < 0.82 else 0.0
-        a = 1150 * (w - 0.35 * w * w)
-        ladea = 62 * cae
-        return np.array((0.4 + 6.0 * np.sin(np.radians(a)) * 0.25 * cae, suelo - 1.2 + bote + 13.0 * np.sin(np.radians(ladea)), -34.0 - 7.0 * w)), giro(0, a * 0.5, 0) @ giro(-ladea, 0, 0) @ giro(0, -a * 0.35, 0)
+    def caido(a, alza=0.0, rueda=0.0):
+        """Entero, volcado a grados sobre el borde de los pies. Las patas van con él."""
+        borde, r = np.array((-13.0, 0, 0)), giro(0, rueda, 0) @ giro(0, 0, a)
+        return {"raiz": dict(sitio=tuple(borde - r @ borde + (0, alza, 0)), giro=(0, rueda, a)), **{f"@pie{n}": dict(en=tuple(borde + r @ (p - borde) + (0, alza, 0)), giro=(0, rueda, a)) for n, p in ejes.items()}}
 
-    f.gesto("muere", suelta(f, claves, "corona", 1.08, rueda), marcas={"golpe": 1.08}, entra=0.08, ondas=0, mirada=0)
+    cae = [(0.92 + 0.46 * u, {**caido(-4 + 92 * u ** 2.3)}, "lineal") for u in np.linspace(0, 1, 12)]
+    bote = [(1.38 + 0.26 * u, {**caido(88 - 9 * math.sin(math.pi * u), 0)}, "lineal") for u in np.linspace(0, 1, 9)[1:]]
+    f.gesto("muere", sorted([(0, {**nada, **quietas, "raiz": dict(sitio=(0, 0, 0), giro=(0, 0, 0))}), (0.10, {**c(0.4, 1.4, 7), **t(6), **k(14, -9, -7), **cejas(2.0, 14), **corona(1.2, 3, -3)}, "frena"), (0.34, {**c(-1.8, 0.6, -2, 1.5, 4.5), **t(-3, 4, 3), **k(-8, 11, 8), **corona(0, 0, 4)}), (0.60, {**c(-1.4, 1.0, 2, -1.5, -4.5), **t(-1, -4, -3), **k(-4, -13, -9), **corona(0, 0, -3)}), (0.84, {**c(-0.8, 0, 0, 1.0, 3), **t(1), **k(4, 0, 6), **corona(0, 0, 3)}),
+        *cae, *bote, (1.38, {**c(), **t(0, 0, 6, 0.95), **k(0, 0, 9, 0.96), **corona(0.6, 0, 5)}, "golpe"), (1.50, {**t(0, 0, -3, 1.02), **k(0, 0, -5)}, "frena"), (1.66, {**t(), **k(0, 0, 3), **corona(0, 0, 4)}), (2.2, {**caido(88), **k(-6, 0, 4), **cejas(1.0, 12)}), (2.6, {**k(4, 0, 2), **cejas(-1.2, 4)}), (3.2, {**caido(88), **t(), **k(3, 0, 2), **cejas(-1.2, 4), **corona(0, 0, 4)}),
+        *[(a, {f"ojo{j}": dict(talla=v) for j, _ in LADOS}) for a, v in ((0, 1), (1.90, 1), (1.96, 0.05), (2.04, 0.05), (2.10, 1), (2.44, 1), (2.52, 0.05), (2.60, 0.6), (2.72, 0.05), (3.2, 0.05))]], key=lambda q: q[0]), marcas={"golpe": 1.38}, entra=0.08, ondas=0, mirada=0)
     return f
-
-
-def _guina(claves, cuando, dura):
-    """Parpadea: los ojos se meten en la cuenca, que se queda a oscuras, y las cejas bajan."""
-    sale = list(claves)
-    for t in cuando:
-        sale += [(t + d / dura, {"ojos": dict(sitio=(0, 0, v))}) for d, v in ((-0.05, 0), (0, 4), (0.06, 4), (0.12, 0))]
-    return sorted([*sale, (claves[0][0], {"ojos": dict(sitio=(0, 0, 0))}), (claves[-1][0], {"ojos": dict(sitio=(0, 0, 0))})], key=lambda c: c[0])
