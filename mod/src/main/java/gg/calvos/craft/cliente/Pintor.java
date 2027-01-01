@@ -227,7 +227,7 @@ final class Pintor {
 	private record Escrito(FormattedCharSequence orden, int ancho) {
 	}
 
-	/** Los textos de una ventana son los mismos en todos sus fotogramas, y prepararlos era la mitad de lo que costaba dibujarla. */
+	/** Los textos de una ventana son los mismos en todos sus fotogramas, y prepararlos gastaba la mitad de la memoria que costaba dibujarla. */
 	private static final int CABEN = 2000;
 	private static final Map<String, Map<String, Escrito>> ESCRITOS = new HashMap<>();
 	private static final Map<String, Identifier> IMAGENES = new HashMap<>();
