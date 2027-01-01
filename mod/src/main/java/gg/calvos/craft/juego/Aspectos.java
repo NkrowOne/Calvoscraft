@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -209,9 +210,48 @@ final class Aspectos {
 
 	// --- En el arma ---------------------------------------------------------------------------------------------------
 
-	static Aspecto puesto(ItemStack i) {
+	/** La marca del arma, o null. Puede ser de un diseño que ya no existe. */
+	private static String marca(ItemStack i) {
 		CustomData d = i.get(DataComponents.CUSTOM_DATA);
-		return d == null ? null : de(d.copyTag().getString(MARCA).orElse(null));
+		return d == null ? null : d.copyTag().getString(MARCA).orElse(null);
+	}
+
+	/** El que lleva esa arma, o null. El de un diseño de antes es su versión de ese material. */
+	private static Aspecto puesto(ItemStack i, Hueco h) {
+		String m = marca(i);
+		return m != null && repartido(m) ? de(version(m, h.clave)) : de(m);
+	}
+
+	/** Hasta la 2.3 valían para cualquier material; ahora hay una versión para cada uno. */
+	private static final List<String> DE_ANTES = List.of("larga", "sable", "ancha", "katana", "ropera", "mandoble", "lanza");
+
+	private static boolean repartido(String clave) {
+		return DE_ANTES.contains(clave) && de(clave) == null;
+	}
+
+	/** «katana» en «espada_hierro»: «katana_hierro». */
+	private static String version(String clave, String hueco) {
+		return clave + hueco.substring(hueco.indexOf('_'));
+	}
+
+	/** Quien compró uno de esos diseños recibe sus siete versiones y conserva el que llevara puesto. */
+	private static void repartir(ServerPlayer j) {
+		List<String> eran = Parcelas.cuenta(j.getUUID()).aspectos.stream().filter(Aspectos::repartido).toList();
+		if (eran.isEmpty()) {
+			return;
+		}
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.aspectos.removeAll(eran);
+			for (String k : eran) {
+				for (Material m : Material.values()) {
+					c.aspectos.add(k + "_" + m.nombre);
+				}
+			}
+			c.aspectoPuesto.replaceAll((h, k) -> eran.contains(k) ? version(k, h) : k);
+		});
+		for (String k : eran) {
+			j.sendSystemMessage(Texto.aviso("&fEl aspecto &e" + de(k + "_hierro").nombre + " &fahora tiene una versión para cada material. Como ya lo habías comprado, las siete son tuyas."));
+		}
 	}
 
 	/** Los que llevan una anilla del color del material. */
@@ -229,10 +269,11 @@ final class Aspectos {
 	}
 
 	static void quitar(ItemStack i) {
-		Aspecto a = puesto(i);
-		if (a == null) {
+		String m = marca(i);
+		if (m == null) {
 			return;
 		}
+		Aspecto a = de(m);
 		CustomData.update(DataComponents.CUSTOM_DATA, i, (CompoundTag t) -> t.remove(MARCA));
 		Identifier antes = i.getItem().components().get(DataComponents.ITEM_MODEL);
 		if (antes == null) {
@@ -240,7 +281,7 @@ final class Aspectos {
 		} else {
 			i.set(DataComponents.ITEM_MODEL, antes);
 		}
-		if (anilla(a)) {
+		if (a == null || anilla(a)) {
 			i.remove(DataComponents.CUSTOM_MODEL_DATA);
 		}
 	}
@@ -256,6 +297,7 @@ final class Aspectos {
 
 	/** Todas sus armas, con el aspecto que ha elegido para cada una. Las que recoge, compra o recibe de otro jugador, también. */
 	static void repasar(ServerPlayer j) {
+		repartir(j);
 		if (Armas.lleva(j)) {
 			for (ItemStack i : j.getInventory()) {
 				vestir(j, i);
@@ -269,7 +311,7 @@ final class Aspectos {
 		if (h == null) {
 			return;
 		}
-		Aspecto lleva = puesto(i);
+		Aspecto lleva = puesto(i, h);
 		if (lleva != null && !tiene(j, lleva)) {
 			j.sendSystemMessage(Texto.aviso("&fEl aspecto &e" + lleva.nombre + " &fse ha reiniciado: solo lo lleva quien lo compra. Puedes comprarlo en la Armería. ").append(Texto.boton("&e[Ir a la tienda]", "/arsenal", "&fUna flecha te guía hasta Fausto")));
 		} else if (lleva != null && h.aspectos().contains(lleva) && !Parcelas.cuenta(j.getUUID()).aspectoPuesto.containsKey(h.clave)) {
@@ -277,7 +319,8 @@ final class Aspectos {
 			Parcelas.cambiar(j.getUUID(), c -> c.aspectoPuesto.put(h.clave, lleva.clave));
 		}
 		Aspecto toca = elegido(j, h);
-		if (toca != lleva) {
+		// También si la marca es la de un diseño de antes: el dibujo ya no es el mismo.
+		if (!Objects.equals(toca == null ? null : toca.clave, marca(i))) {
 			if (toca == null) {
 				quitar(i);
 			} else {
