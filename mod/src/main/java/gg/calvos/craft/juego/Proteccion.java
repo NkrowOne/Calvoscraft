@@ -562,7 +562,7 @@ public final class Proteccion {
 				Suelto.clicEn(sp, e, true);
 				return InteractionResult.FAIL;
 			}
-			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
+			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA) && !Vida.sePelea(e)) {
 				return InteractionResult.FAIL;
 			}
 			return e instanceof Player || puedeGolpear(j, e) ? InteractionResult.PASS : InteractionResult.FAIL;
