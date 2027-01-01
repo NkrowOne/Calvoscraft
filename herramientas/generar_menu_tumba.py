@@ -194,7 +194,7 @@ PIES = {
 #: De lejos, abajo del todo.
 LEJOS = {
     "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por ¤100", 7, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "cuidado"), (135.4, 35.6, "Eliminarla", 5.7, "peligro"), y=198),
-    "lejos_viajar": lambda: pie((5, 91, "Viajar por ¤100", 7.4, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198),
+    "lejos_viajar_eliminar": lambda: pie((5, 91, "Viajar por ¤100", 7.4, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198),
 }
 
 
