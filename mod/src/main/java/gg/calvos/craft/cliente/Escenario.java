@@ -16,7 +16,7 @@ import net.minecraft.world.effect.MobEffectInstance;
  */
 final class Escenario {
 	/** Su rectángulo, con las cuatro casillas de la armadura a la izquierda y otras cuatro a la derecha, en puntos de la interfaz y desde donde empieza la ventana. */
-	static final float X = 7.5F, Y = 7.5F, ANCHO = 87, ALTO = 71, MEDIO = X + ANCHO / 2;
+	static final float X = 7.5F, Y = 7.5F, ANCHO = 86, ALTO = 71, MEDIO = X + ANCHO / 2;
 	/** La altura de la cabeza y la de los pies. */
 	private static final float CABEZA = 20, PIES = 68, SUELO = 62;
 
@@ -188,7 +188,7 @@ final class Escenario {
 		Pintor p = r.p;
 		float x = r.u(X, true), y = r.u(Y, false), w = 2 * ANCHO, h = 2 * ALTO;
 		int alto = ARGB.srgbLerp(.12F, t.cabecera, 0xFFFFFFFF), bajo = ARGB.srgbLerp(.45F, t.cabecera2, t.pie2);
-		r.caja(X, Y, ANCHO, ALTO, 3.2F, alto, bajo, false);
+		r.caja(X, Y, ANCHO, ALTO, 0, alto, bajo, false);
 		p.recortar(x + 1, y + 1, w - 2, h - 2);
 		// La ciudad, al fondo: se ve lo justo para que no compita con el personaje. Delante, el suelo.
 		float suelo = 2 * (SUELO - Y);
@@ -205,7 +205,7 @@ final class Escenario {
 		p.imagenDe("escena/brillo", r.u(MEDIO - 17, true), r.u(PIES - 4, false), 68, 17, 0xB8000000);
 		sueltas(p, r.x0, r.y0, aura, false);
 		p.sinRecortar();
-		r.borde(X, Y, ANCHO, ALTO, 3.2F, .5F, ARGB.color(130, t.contorno));
+		r.borde(X, Y, ANCHO, ALTO, 0, .5F, ARGB.color(130, t.contorno));
 	}
 
 	/** Lo que pasa por delante y, a sus pies, el título. */
@@ -214,10 +214,7 @@ final class Escenario {
 		sueltas(p, x0, y0, aura, true);
 		p.sinRecortar();
 		if (titulo != null) {
-			float cabe = 92, w = Math.min(cabe, p.mide("gruesa_13", titulo.nombre())) + 12, cx = 2 * (x0 + MEDIO), y = 2 * (y0 + Y + ALTO) - 18;
-			p.caja(cx - w / 2, y, w, 15, 7.5F, 0xA6101B3A);
-			p.borde(cx - w / 2, y, w, 15, 7.5F, 1, ARGB.color(120, titulo.color()));
-			p.centrado("gruesa_13", titulo.nombre(), cx, y + 11.3F, cabe, 0xFF000000 | titulo.color());
+			p.contorno("gruesa_13", p.recortar("gruesa_13", titulo.nombre(), 98), 2 * (x0 + MEDIO), 2 * (y0 + Y + ALTO) - 7, 1.25F, 0xFF000000 | titulo.color());
 		}
 	}
 }
