@@ -57,7 +57,7 @@ final class Dibujo {
 			case null, default -> "";
 		};
 		orden = orden.startsWith("/") ? orden.substring(1) : orden;
-		String d = Fiestas.claves().contains(orden) ? "fiesta" : DESTINOS.get(orden);
+		String d = DESTINOS.getOrDefault(orden, Fiestas.figura(orden));
 		if (d != null) {
 			return d;
 		}

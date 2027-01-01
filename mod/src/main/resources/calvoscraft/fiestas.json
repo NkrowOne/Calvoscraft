@@ -4,6 +4,7 @@
    "clave": "carnaval",
    "nombre": "Carnaval",
    "icono": "firework_rocket",
+   "figura": "carnaval",
    "aviso": "Alguien se ha llevado la sardina de Vito. Habla con él en Pizza Calva.",
    "cuenta": "Alguien se ha llevado la sardina del entierro. Sigue la pista con los vecinos.",
    "colores": ["#FF4D6D", "#FFC62E", "#2EC4B6", "#8E5BE8", "#FF8A3D", "#4DA3FF"],
@@ -25,9 +26,11 @@
     {"modelo": "carnaval/farolillos", "x": 0.5, "y": 84, "z": 10, "giro": 0, "escala": 8, "liso": "●"},
     {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 84, "z": 14, "giro": 0, "escala": 8, "liso": "▼"},
     {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 85, "z": -17.6, "giro": 0, "escala": 8, "liso": "▼"},
-    {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 84, "z": 20, "giro": 0, "escala": 8},
+    {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 86, "z": 20, "giro": 0, "escala": 8},
+    {"modelo": "carnaval/globos", "x": -11.5, "y": 91.4, "z": 20, "giro": 40, "escala": 3.5},
+    {"modelo": "carnaval/globos", "x": 12.5, "y": 91.4, "z": 20, "giro": 190, "escala": 3.5},
     {"modelo": "gorro_mascara2027", "x": 0.5, "y": 83.4, "z": -17.2, "giro": 0, "escala": 3.2},
-    {"modelo": "gorro_mascara2027", "x": 0.5, "y": 82.4, "z": 20.3, "giro": 0, "escala": 3.2}
+    {"modelo": "gorro_mascara2027", "x": 0.5, "y": 85, "z": 20.3, "giro": 0, "escala": 3.2}
    ],
    "ediciones": [
     {
@@ -50,7 +53,8 @@
         "quien": "vito",
         "titulo": "Una sardina de cuatro metros",
         "ofrece": "¡Me han robado la sardina!",
-        "pide": "Cuatro metros de sardina, de masa de pizza, para el entierro de Carnaval. La saqué a enfriar y ha volado. Al llevársela a rastras han dejado un rastro de harina desde mi puerta. ¡Síguelo!",
+        "pide": "Cuatro metros de sardina, de masa de pizza, para el entierro de Carnaval. La saqué a enfriar y ha volado. Al llevársela a rastras han dejado un rastro de harina y tomate desde mi puerta. ¡Síguelo!",
+        "listo": "¿Ya estás aquí? Dime que la has encontrado. Entera, a ser posible.",
         "pasos": [
          {
           "tipo": "rastro",
@@ -102,6 +106,7 @@
         "titulo": "Con salida al mar",
         "ofrece": "¿Vienes por la sardina? Ya está vendida, cielo.",
         "pide": "La vi en aquella bandeja, tan sola, tan diáfana, y la cogí para enseñarla. Fausto me la quitó de las manos: buscaba algo «aerodinámico». Pregúntale qué ha hecho con ella. Yo solo le cobré la señal.",
+        "listo": "¿Y esa cara? Ni que hubieras visto el recibo del agua. ¿Qué ha hecho ese hombre con la sardina?",
         "pasos": [
          {
           "tipo": "habla",
@@ -123,6 +128,7 @@
         "titulo": "Aterrizaje forzoso",
         "ofrece": "Tres trozos, dos minutos. Es pura física.",
         "pide": "Masa de pizza, agua de la fuente y sol: en dos minutos tienes una sopa. La cabeza está en la fuente; el lomo, en el Sushi, y la cola, en Calvoburger. ¡Corre tú, que yo tengo una rodilla en otra dimensión!",
+        "listo": "¿Los tres trozos? ¡Y todavía huele a pan! Trae, que tengo el adhesivo caliente.",
         "pasos": [
          {
           "tipo": "trozos",
@@ -143,6 +149,7 @@
         "titulo": "Flores y estofado",
         "ofrece": "He organizado entierros de generales con menos llanto.",
         "pide": "Un entierro en condiciones necesita tres cosas: andas, flores y algo caliente al acabar. El estofado ya está en el fuego. Pide las andas a Roque y tráeme seis flores para la corona. De la maceta de Pura no, que las tiene contadas.",
+        "listo": "¿Están las andas? ¿Y las flores? Ponlas aquí, con cariño. Que es un funeral.",
         "pasos": [
          {
           "tipo": "habla",

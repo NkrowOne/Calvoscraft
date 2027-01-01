@@ -20,7 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "carnaval")  # las que ningún cofre lleva en su título: no gastan letra
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)
@@ -1353,6 +1353,30 @@ def carrera():
     from cerdos import Retrato
 
     return Retrato(30, 38, 14).cerdo(1)
+
+
+@icono
+def carnaval():
+    """La máscara de Carnaval: media de rombos y media lisa, con tres plumas."""
+    m = Mini(19, 24, 10)
+    MAGENTA, UVA, TURQUESA, AMBAR = (232, 52, 116), (120, 58, 176), (38, 196, 184), (255, 198, 46)
+    antes = {c: LETRA[c] for c in "1234" if c in LETRA}
+    LETRA.update({"1": MAGENTA, "2": UVA, "3": (246, 240, 228), "4": (222, 212, 196)})
+    m.caja(-6, 1, -0.4, 6, 12, 1.6, ORO2)
+    cara = ["121121333333", "212112333333", "121121333333", "112211333333", "1nnn1233nnn3", "1nnnn13nnnn3", "11nn2133nn33", "212112333333", "112121333333", "1211rrRR3333", "21121rR33333", "112112333333"]
+    m.caja(-5.4, 1.5, -1.8, 5.4, 12.3, -0.4, UVA, cara)
+    for c in "1234":
+        LETRA.pop(c)
+    LETRA.update(antes)
+    m.caja(-6, 12, -2, 6, 13.4, 1.8, ORO)
+    m.caja(-0.9, 4.6, -3, 0.9, 8, -1.8, CREMA, gira=(-14, 0, 0))
+    for x, grados, alto, color in ((-3, 30, 6.4, MAGENTA), (3, -30, 6.4, TURQUESA), (0, 0, 7.4, AMBAR)):
+        g = dict(gira=(0, 0, grados), centro=(x, 12, 0))
+        m.caja(x - 1.5, 13, -0.6, x + 1.5, 13 + alto - 1.6, 0.6, color, **g)
+        m.caja(x - 0.9, 13 + alto - 1.6, -0.6, x + 0.9, 13 + alto, 0.6, color, **g)
+        m.caja(x - 0.3, 13, -0.9, x + 0.3, 13 + alto - 2.4, -0.6, tuple(min(255, v + 46) for v in color), liso=True, **g)
+    m.caja(-1.6, 12, -2.8, 1.6, 15, -1.6, TURQUESA, liso=True)
+    return m
 
 
 @icono

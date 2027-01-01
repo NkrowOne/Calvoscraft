@@ -98,6 +98,8 @@ public final class Misiones {
 	/** Los de la historia semanal y los recados dicen además quién los encarga y lo que cuenta al terminar; los de un vecino están en su historia. */
 	static final class Capitulo {
 		String titulo, pide, quien, ofrece, despues;
+		/** En una fiesta, con qué recibe a quien vuelve con todo hecho. */
+		String listo;
 		List<Paso> pasos = List.of();
 		List<Entrega> entrega = List.of();
 	}
@@ -687,7 +689,7 @@ public final class Misiones {
 		}
 		// Queda escrito, por si se cierra el menú sin leerlo.
 		String premio = !fin ? "" : m.deSerie() ? "&f, &e" + Serie.TIRADAS + " tiradas gratis &fy el título &e«" + Serie.TITULO.nombre() + "»" : " &fy &e" + (m.deFiesta() ? Fiestas.nombre(m.clave) : HISTORIAS.get(m.quien).premio);
-		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : m.recado() ? "Recado completado" : "Capítulo completado") + ": &e¤" + m.paga + premio + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
+		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : m.recado() ? "Recado completado" : m.deFiesta() ? "Parte completada" : "Capítulo completado") + ": &e¤" + m.paga + premio + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 		Seguimiento.avisar(j);
 		if (!fin) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);
@@ -744,6 +746,9 @@ public final class Misiones {
 		boolean lista = paso(id) == null && !Obra.activa(j) && todo(j, activo.capitulo);
 		if (lista && !m.lista) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.4F);
+		}
+		// Quien acaba de acertar una pregunta ya está con el vecino.
+		if (lista && !m.lista && !(activo.capitulo.entrega.isEmpty() && !activo.capitulo.pasos.isEmpty() && activo.capitulo.pasos.getLast().es("adivina"))) {
 			avisar(j, (!activo.capitulo.entrega.isEmpty() ? "&aYa tienes todos los objetos. " : activo.recado() ? "&aRecado cumplido. " : "&aMisión cumplida. ") + "&fVuelve con " + corto(activo.quien));
 		}
 		m.lista = lista;

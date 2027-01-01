@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.MutableComponent;
@@ -42,6 +43,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 import static net.minecraft.commands.Commands.argument;
@@ -51,7 +53,8 @@ import static net.minecraft.commands.Commands.literal;
  * Las fiestas del año. Cada una está descrita en calvoscraft/fiestas.json: sus fechas de cada año, los adornos de la plaza, una historia con los vecinos,
  * un juego con otra regla y un objeto que no vuelve a salir. Empieza y termina sola, por la fecha de España, también si el servidor arranca a mitad.
  * La historia se hace con los pasos de {@link Misiones}; lo que se ve en la ciudad lo ponen {@link AdornosFiesta} y {@link Entierro}.
- * Para probar: -Dcalvoscraft.fiesta=carnaval la pone en marcha; «carnaval:grande», en su día grande, y «carnaval:300», durante 300 segundos.
+ * Para probar: -Dcalvoscraft.fiesta=carnaval la pone en marcha; «carnaval:grande», en su día grande; «carnaval:grande@18:30»,
+ * además, con su acto a esa hora, y «carnaval:300», durante 300 segundos.
  */
 public final class Fiestas {
 	/** Con lo que empieza la clave de sus capítulos en {@link Parcelas.Cuenta#capitulos} y en {@link Parcelas.Cuenta#mision}: «fiesta:carnaval2027». */
@@ -63,7 +66,11 @@ public final class Fiestas {
 	private static final double A_MANO = 7;
 	/** Lo que se ve del rastro por delante, desde cuándo cuenta que se sigue y cuándo hace falta la flecha, en bloques. */
 	private static final double A_LA_VISTA = 16, PISA = 3.5, PERDIDO = 14;
-	private static final DustParticleOptions HARINA = new DustParticleOptions(0xFFFDF5, 1.5F);
+	/** La harina y el tomate, para quien no ve los dibujos del servidor: en Bedrock solo llega el color de las motas teñidas. */
+	private static final DustParticleOptions HARINA_BEDROCK = new DustParticleOptions(0xFFFDF5, 1.5F), TOMATE = new DustParticleOptions(0xD93A26, 1);
+	private static final BlockParticleOption HARINA = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.CONCRETE_POWDER.white().defaultBlockState());
+	/** Cada cuántos bloques va un dibujo de la harina: miden tres. */
+	private static final double HUELLA = 2.9;
 	private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.of("es", "ES")), CORTO = DateTimeFormatter.ofPattern("EEEE d", Locale.of("es", "ES"));
 
 	// --- Lo que dice fiestas.json -------------------------------------------------------------------------
@@ -113,7 +120,7 @@ public final class Fiestas {
 		}
 	}
 
-	private record Fiesta(String clave, String nombre, String icono, String aviso, String cuenta, List<String> colores, Grande grande, Juego juego, List<Colgante> adornos, List<Edicion> ediciones) {
+	private record Fiesta(String clave, String nombre, String icono, String figura, String aviso, String cuenta, List<String> colores, Grande grande, Juego juego, List<Colgante> adornos, List<Edicion> ediciones) {
 	}
 
 	/** Una fiesta en uno de sus años. */
@@ -198,11 +205,11 @@ public final class Fiestas {
 	}
 
 	private static boolean diaGrande(Cual c) {
-		return PRUEBA.endsWith(":grande") || PRUEBA.isEmpty() && LocalDate.now(Economia.ZONA).equals(c.edicion.mejor());
+		return PRUEBA.contains(":grande") || PRUEBA.isEmpty() && LocalDate.now(Economia.ZONA).equals(c.edicion.mejor());
 	}
 
 	private static LocalTime hora(Cual c) {
-		return LocalTime.parse(c.fiesta.grande.hora);
+		return LocalTime.parse(PRUEBA.contains("@") ? PRUEBA.substring(PRUEBA.indexOf('@') + 1) : c.fiesta.grande.hora);
 	}
 
 	/** Cada una da nombre a su orden. */
@@ -210,9 +217,23 @@ public final class Fiestas {
 		return TODAS.stream().map(Fiesta::clave).toList();
 	}
 
+	/** «carnaval2027», «carnaval2028»… */
+	static List<String> ediciones() {
+		return TODAS.stream().flatMap(f -> f.ediciones.stream().map(e -> f.clave + e.anio)).toList();
+	}
+
 	/** Si es el título de una de sus ventanas: «Carnaval» o «Carnaval · Vito». */
-	static boolean titulo(String t) {
-		return TODAS.stream().anyMatch(f -> t.equals(f.nombre) || t.startsWith(f.nombre + " · "));
+	static String deTitulo(String t) {
+		return TODAS.stream().filter(f -> t.equals(f.nombre) || t.startsWith(f.nombre + " · ")).map(f -> f.figura).findFirst().orElse(null);
+	}
+
+	/** La figura de la fiesta que se abre con esa orden, o null si no es de ninguna. */
+	static String figura(String orden) {
+		return TODAS.stream().filter(f -> f.clave.equals(orden)).map(f -> f.figura).findFirst().orElse(null);
+	}
+
+	static boolean esFigura(String cual) {
+		return TODAS.stream().anyMatch(f -> f.figura.equals(cual));
 	}
 
 	/** Si esa orden es de una fiesta que no está en marcha: entonces no sale en la lista, aunque escribirla vale siempre. */
@@ -288,11 +309,17 @@ public final class Fiestas {
 	/** Al hacer clic en el vecino al que le toca contar su parte. @return si ha abierto la ventana */
 	static boolean hablar(ServerPlayer j, String quien) {
 		Misiones.Cometido m = toca(j.getUUID());
-		if (m == null || !m.quien().equals(quien) || (quien + m.n()).equals(AHORA_NO.get(j.getUUID()))) {
+		if (m == null || !m.quien().equals(quien) || m.n() == 0 && !mia(j.getUUID(), m) && m.clave().equals(AHORA_NO.get(j.getUUID()))) {
 			return false;
 		}
 		abrir(j, m, null);
 		return true;
+	}
+
+	/** Si ya ha empezado la historia y ahora le toca hablar con ese vecino: lo demás que tenga que proponerle espera. */
+	static boolean primero(ServerPlayer j, String quien) {
+		Misiones.Cometido m = toca(j.getUUID());
+		return m != null && m.n() > 0 && m.quien().equals(quien);
 	}
 
 	private static boolean mia(UUID id, Misiones.Cometido m) {
@@ -325,6 +352,8 @@ public final class Fiestas {
 			cuerpo.add(Ventanas.texto("&f«" + dice + "»"));
 		} else if (p != null && p.es("adivina")) {
 			cuerpo.add(Ventanas.texto("&f«" + p.pregunta + "»"));
+		} else if (c.listo != null && mia(id, m) && Misiones.estado(j, m) == Misiones.Estado.LISTA) {
+			cuerpo.add(Ventanas.texto("&f«" + c.listo + "»"));
 		} else {
 			cuerpo.add(Ventanas.texto("&f«" + (mia(id, m) ? "" : c.ofrece + " ") + c.pide + "»"));
 		}
@@ -336,7 +365,7 @@ public final class Fiestas {
 				cuerpo.add(Ventanas.texto("&7Para aceptarla, termina o deja antes &f" + otra.nombre() + "&7."));
 				l.add(Ventanas.boton("filled_map", "&fVer " + otra.nombre(), null, 220, Ventanas.orden("/misiones")));
 			}
-			AHORA_NO.put(id, m.quien() + m.n());
+			AHORA_NO.put(id, m.clave());
 		} else if (p != null && p.es("adivina")) {
 			if (dice != null) {
 				cuerpo.add(Ventanas.texto("&f" + p.pregunta));
@@ -489,11 +518,51 @@ public final class Fiestas {
 				mas = k;
 			}
 		}
+		if (!Bedrock.es(j) && PaqueteRecursos.tiene(j)) {
+			return mas;
+		}
 		for (double m = Math.max(0, lleva - 2); m < Math.min(p.n, lleva + A_LA_VISTA); m += 0.8) {
 			Vec3 q = enRastro(p, m);
-			j.level().sendParticles(j, HARINA, true, false, q.x, q.y + 0.12, q.z, 2, 0.16, 0.01, 0.16, 0);
+			j.level().sendParticles(j, Bedrock.es(j) ? HARINA_BEDROCK : HARINA, true, false, q.x, q.y + 0.12, q.z, 2, 0.16, 0.01, 0.16, 0);
+			j.level().sendParticles(j, TOMATE, true, false, q.x, q.y + 0.12, q.z, 1, 0.3, 0.01, 0.3, 0);
 		}
 		return mas;
+	}
+
+	/** Un dibujo de la harina en el suelo. @param metro a cuánto está del principio; @param giro hacia dónde sigue */
+	public record Huella(Misiones.Paso paso, double metro, Vec3 sitio, float giro) {
+		/** Solo la ve quien la sigue, y solo la que tiene cerca: la que queda mucho más adelante se descubre al andar. */
+		public boolean ve(ServerPlayer j) {
+			Misiones.Cometido m = Misiones.enMarcha(j.getUUID());
+			if (m == null || !m.deFiesta() || Misiones.paso(j.getUUID()) != this.paso) {
+				return false;
+			}
+			double lejos = this.metro - Misiones.llevo(j);
+			return lejos > -12 && lejos < A_LA_VISTA;
+		}
+	}
+
+	/** Las de todos los rastros, mientras alguien siga uno; si no, ninguna. */
+	private static List<Huella> huellas(MinecraftServer servidor, Cual c) {
+		if (servidor.getPlayerList().getPlayers().stream().noneMatch(Fiestas::sigueRastro)) {
+			return List.of();
+		}
+		List<Huella> l = new ArrayList<>();
+		for (Misiones.Capitulo k : c.edicion.historia.capitulos) {
+			for (Misiones.Paso p : k.pasos) {
+				for (double m = HUELLA / 2; p.es("rastro") && m < p.n; m += HUELLA) {
+					Vec3 a = enRastro(p, m - 1), b = enRastro(p, m + 1);
+					l.add(new Huella(p, m, a.add(b).scale(0.5), (float) Math.toDegrees(Math.atan2(a.x - b.x, b.z - a.z))));
+				}
+			}
+		}
+		return l;
+	}
+
+	private static boolean sigueRastro(ServerPlayer j) {
+		Misiones.Cometido m = Misiones.enMarcha(j.getUUID());
+		Misiones.Paso p = m == null || !m.deFiesta() ? null : Misiones.paso(j.getUUID());
+		return p != null && p.es("rastro") && PaqueteRecursos.tiene(j) && !Bedrock.es(j);
 	}
 
 	/** Adónde señala la flecha: al rastro, solo si se ha alejado de él. */
@@ -602,7 +671,11 @@ public final class Fiestas {
 		if (Obra.impideVender(j)) {
 			return;
 		}
-		for (Cual c : perdidos(j, f)) {
+		List<Cual> faltan = perdidos(j, f);
+		if (faltan.isEmpty()) {
+			j.sendSystemMessage(Texto.aviso("&fNo te falta ningún objeto de " + f.nombre + "."));
+		}
+		for (Cual c : faltan) {
 			Baul.entregar(j, objeto(j, c));
 			j.sendSystemMessage(Texto.aviso("&fHas recuperado &e" + c.edicion.objeto.nombre + "&f."));
 		}
@@ -633,7 +706,7 @@ public final class Fiestas {
 				: List.of(m.n() == 0 ? f.cuenta : "Parte " + (m.n() + 1) + " de " + m.de() + ": &e" + m.capitulo().titulo + "&f, con " + Misiones.corto(m.quien()) + ".",
 					"Gana &e¤" + h.paga + " &fpor cada una de las " + m.de() + " partes y, al final, la &e" + c.edicion.objeto.nombre + "&f. No volverá a salir.")));
 			if (f.grande != null) {
-				cuerpo.add(Novedades.apartado("firework_rocket;dibujo=fiesta", f.grande.nombre, List.of((diaGrande(c) ? "Hoy a las &e" + f.grande.hora + "&f, hora peninsular, " : Character.toUpperCase(cuando(c).charAt(0)) + cuando(c).substring(1) + " ") + f.grande.sitio + ".")));
+				cuerpo.add(Novedades.apartado(f.icono + ";dibujo=" + f.figura, f.grande.nombre, List.of((diaGrande(c) ? "Hoy a las &e" + f.grande.hora + "&f, hora peninsular, " : Character.toUpperCase(cuando(c).charAt(0)) + cuando(c).substring(1) + " ") + f.grande.sitio + ".")));
 			}
 			if (f.juego != null) {
 				Partida.Tipo t = Partida.Tipo.valueOf(f.juego.tipo);
@@ -686,6 +759,10 @@ public final class Fiestas {
 		return hoy().fiesta.icono;
 	}
 
+	static String figura() {
+		return hoy().fiesta.figura;
+	}
+
 	/** Una línea para «Para hoy», o null si ya no le queda nada. */
 	static String paraHoy(ServerPlayer j) {
 		Misiones.Cometido m = toca(j.getUUID());
@@ -712,7 +789,7 @@ public final class Fiestas {
 		if (c.fiesta.juego != null) {
 			l.add("&e" + Partida.Tipo.valueOf(c.fiesta.juego.tipo).nombre + "&f cambia de regla: " + c.fiesta.juego.breve.toLowerCase(Locale.ROOT) + ".");
 		}
-		return Novedades.apartado(c.fiesta.icono + ";dibujo=fiesta", c.fiesta.nombre + " · hasta el " + CORTO.format(c.edicion.ultimo()), l);
+		return Novedades.apartado(c.fiesta.icono + ";dibujo=" + c.fiesta.figura + ";fondo=" + c.fiesta.figura, c.fiesta.nombre + " · hasta el " + CORTO.format(c.edicion.ultimo()), l);
 	}
 
 	// --- En la ciudad -------------------------------------------------------------------------------------------------
@@ -732,6 +809,7 @@ public final class Fiestas {
 			return;
 		}
 		AdornosFiesta.tick(nivel, diaGrande(c));
+		AdornosFiesta.rastro(nivel, huellas(servidor, c));
 		if (c.fiesta.grande == null || !diaGrande(c) || grandeHecho == Economia.hoy()) {
 			return;
 		}

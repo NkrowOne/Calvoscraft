@@ -41,7 +41,7 @@ public final class Entierro {
 	/** Los tics en los que pasa cada cosa: llega el cortejo, prende la hoguera, despega, estalla y termina. */
 	private static final int PARA = 340, PRENDE = 385, DESPEGA = 560, ESTALLA = 606, FIN = 760;
 	private static final int PASO = 2;
-	private static final float HOMBROS = 1.95F;
+	private static final float HOMBROS = 2.3F;
 	private static final String[] TROZOS = {"carnaval/sardina_cabeza", "carnaval/sardina_lomo", "carnaval/sardina_cola"};
 	/** El centro de cada trozo está a esto del de la sardina. */
 	private static final double ENTRE = 1.25;
@@ -52,7 +52,7 @@ public final class Entierro {
 	}
 
 	private static final List<Puesto> CORTEJO = List.of(
-		new Puesto("vito", -0.85, -1.15), new Puesto("roque", 0.85, -1.15), new Puesto("casilda", -0.85, 1.15), new Puesto("fausto", 0.85, 1.15), new Puesto("lola", 0, 3.4)
+		new Puesto("vito", -1.1, -1.15), new Puesto("roque", 1.1, -1.15), new Puesto("casilda", -1.1, 1.15), new Puesto("fausto", 1.1, 1.15), new Puesto("lola", 0, 3.4)
 	);
 
 	private record Frase(int t, String quien, String dice) {
@@ -285,7 +285,7 @@ public final class Entierro {
 	}
 
 	/** Lo que sube el centro de la sardina sobre el de las andas. */
-	private static final double SOBRE = 0.75;
+	private static final double SOBRE = 0.13;
 
 	// --- Cada tic --------------------------------------------------------------------------------------------
 

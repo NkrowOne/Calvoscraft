@@ -411,7 +411,7 @@ public final class Perfil {
 		Misiones.Cometido activa = Misiones.enMarcha(id), semanal = Serie.toca(id);
 		String fiesta = Fiestas.activa() ? Fiestas.paraHoy(j) : null;
 		if (fiesta != null) {
-			l.add(opcion(Forma.FILA, "fiesta", Fiestas.icono(), Fiestas.nombre(), fiesta, Fiestas.orden()).pulsa("Ver"));
+			l.add(opcion(Forma.FILA, Fiestas.figura(), Fiestas.icono(), Fiestas.nombre(), fiesta, Fiestas.orden()).pulsa("Ver"));
 		}
 		if (activa != null && !activa.deFiesta() || activa == null && (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
 			Opcion m = activa == null && semanal != null

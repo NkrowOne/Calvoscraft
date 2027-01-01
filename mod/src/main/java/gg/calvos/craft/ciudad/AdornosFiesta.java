@@ -29,7 +29,7 @@ public final class AdornosFiesta {
 	/** El confeti: cada cuántos segundos, a cuántos bloques del centro de la plaza y desde qué altura. */
 	private static final int CADA = 9, CADA_GRANDE = 4;
 	private static final double ANCHO = 13, ALTO = 82, CENTRO_Z = 11;
-	private static final List<Vida.Pieza> PIEZAS = new ArrayList<>();
+	private static final List<Vida.Pieza> PIEZAS = new ArrayList<>(), HARINA = new ArrayList<>();
 	private static int[] colores = {0xFFFFFF};
 	private static int segundos;
 
@@ -50,6 +50,27 @@ public final class AdornosFiesta {
 	public static void quitar() {
 		PIEZAS.forEach(Vida::quitar);
 		PIEZAS.clear();
+		rastro(null, List.of());
+	}
+
+	/** La harina en el suelo. Solo existe mientras alguien la sigue, y cada uno ve la suya. */
+	public static void rastro(ServerLevel nivel, List<Fiestas.Huella> huellas) {
+		if (huellas.isEmpty() == HARINA.isEmpty()) {
+			return;
+		}
+		HARINA.forEach(Vida::quitar);
+		HARINA.clear();
+		for (Fiestas.Huella h : huellas) {
+			// Cada una un pelo más alta que la anterior: donde se cruzan, no parpadean.
+			double y = h.sitio().y + 0.012 + 0.006 * (HARINA.size() % 3);
+			HARINA.add(Vida.poner(h.sitio().x, y, h.sitio().z, () -> {
+				Adorno.Figura f = new Adorno.Figura(nivel, "carnaval/harina", j -> Adorno.conGraficos(j) && h.ve(j));
+				f.setTransformation(Adorno.forma(0, 0, 0, frente(h.giro()), 1));
+				f.setBrightnessOverride(null);
+				f.setViewRange(0.6F);
+				return f;
+			}));
+		}
 	}
 
 	/** Estos modelos tienen la cara al norte y el juego pone las piezas de espaldas: sin girarlos miran al sur. */

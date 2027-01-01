@@ -15,10 +15,15 @@
     },
     {
      "icono": "firework_rocket",
-     "dibujo": "concurso",
+     "dibujo": "carnaval",
      "titulo": "Carnaval",
      "cambios": [
-      "Pendiente."
+      "Del &e5 al 14 de febrero&f, la plaza se llena de guirnaldas, farolillos y globos.",
+      "Alguien se ha llevado la sardina de Vito. Habla con él en &ePizza Calva&f y sigue la historia: tiene seis partes y cada una da &e¤50&f.",
+      "Termina con el Entierro de la Sardina y un regalo que no volverá a salir: la &eMáscara de Carnaval 2027&f.",
+      "El &emartes 9&f, a las 21:00, hora peninsular, el entierro se celebra para todos en la plaza.",
+      "En &eLa patata caliente&f, todos llevan la misma máscara y nadie ve quién tiene la que quema.",
+      "Escribe &e/carnaval&f para ver por dónde vas."
      ]
     },
     {

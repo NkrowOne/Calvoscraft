@@ -21,6 +21,8 @@ enum Tinte {
 	VERDE(.375F, .56F, .48F, "barrio"),
 	CAMPO(.36F, .56F, .46F, "amanecer"),
 	ACERO(.525F, .66F, .50F, "taller"),
+	/** La de Carnaval. */
+	FIESTA(.72F, .52F, .58F, "feria"),
 	/** La de Musicalvos. */
 	MUSICA(.495F, .66F, .56F, "feria"),
 	CARTON(.075F, .56F, .60F, "barrio"),
@@ -34,7 +36,7 @@ enum Tinte {
 		Map.entry("baul", MORADO), Map.entry("coleccion", MORADO), Map.entry("titulos", MORADO), Map.entry("gorros", MORADO), Map.entry("auras", MORADO), Map.entry("estatuas", MORADO),
 		Map.entry("amigos", ROSA), Map.entry("gestos", ROSA), Map.entry("ivy", ROSA), Map.entry("vecinos", ROSA), Map.entry("armeria", ROJO), Map.entry("taller", ACERO), Map.entry("arsenal", ACERO), Map.entry("bazar", ROSA), Map.entry("comida", BRONCE), Map.entry("sastreria", MORADO), Map.entry("busca", ROJO), Map.entry("veintiuna", ROJO), Map.entry("ruleta", ROJO), Map.entry("carrera", ROJO),
 		Map.entry("clasificacion", BRONCE), Map.entry("concurso", BRONCE), Map.entry("registro", BRONCE), Map.entry("progresos", BRONCE), Map.entry("monedas", ORO), Map.entry("regalo", ORO), Map.entry("calvomatica", ORO),
-		Map.entry("lola", MUSICA), Map.entry("vito", ROJO), Map.entry("pasaporte", ROJO), Map.entry("paquetes", CARTON), Map.entry("ajustes", ACERO), Map.entry("campana", ACERO), Map.entry("recetas", ACERO), Map.entry("skin", ACERO), Map.entry("candado", ACERO), Map.entry("cuentas", ACERO), Map.entry("servidor", ACERO), Map.entry("mazo", ACERO), Map.entry("escudo", ACERO), Map.entry("actualizar", ACERO)
+		Map.entry("lola", MUSICA), Map.entry("carnaval", FIESTA), Map.entry("vito", ROJO), Map.entry("pasaporte", ROJO), Map.entry("paquetes", CARTON), Map.entry("ajustes", ACERO), Map.entry("campana", ACERO), Map.entry("recetas", ACERO), Map.entry("skin", ACERO), Map.entry("candado", ACERO), Map.entry("cuentas", ACERO), Map.entry("servidor", ACERO), Map.entry("mazo", ACERO), Map.entry("escudo", ACERO), Map.entry("actualizar", ACERO)
 	);
 
 	final String escena;

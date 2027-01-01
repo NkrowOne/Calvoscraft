@@ -9,6 +9,7 @@ import json
 import sys
 
 import numpy as np
+from PIL import Image
 
 from colocar_gorros import colocar
 from escultor import Escultura, giro
@@ -83,6 +84,21 @@ def farolillos():
         paleta[f"cinta{i}"] = dict(c=COLORES[k], hueco=0.3)
     cuerda(e)
     return e, paleta, 13
+
+
+def globos():
+    """El racimo que sujeta los extremos de una cuerda que no llega a ningún árbol. El nudo queda 11 puntos por debajo del centro."""
+    e = Escultura(((-9, -12, -9), (9, 14, 9)), 0.35)
+    orden = [("magenta", (-4.1, 3.2, -1.6)), ("amarillo", (3.9, 2.2, -2.8)), ("turquesa", (0.6, 1.4, 4.2)), ("morado", (0.2, 8.8, 0.4))]
+    for k, c in orden:
+        c = np.array(c, float)
+        g = giro(x=c[2] * 2.4, z=-c[0] * 2.4)
+        e.pon(e.bola(c, (3.5, 4.1, 3.5), g), k, 0.1)
+        bajo = c + g @ np.array((0, -4.4, 0))
+        e.pon(e.hueso(bajo + g @ np.array((0, 0.5, 0)), bajo, 0.3, 0.8), k)
+        e.pon(e.hilo(bajo, (0, -11, 0), 0.24), "cuerda")
+    e.pon(e.bola((0, -11, 0), 0.9), "cuerda")
+    return e, {**{k: dict(c=COLORES[k], brillo=0.5, fino=14) for k, _ in orden}, "cuerda": CUERDA}, 0
 
 
 def mascara():
@@ -219,10 +235,51 @@ def hoguera():
     return e, {"ceniza": dict(c=(86, 82, 84)), "piedra": dict(c=(138, 136, 142)), "tronco": dict(c=(112, 74, 44), veta=True), "corte": dict(c=(206, 162, 104)), "brasa": dict(c=(255, 120, 40), luz=True, dibujo=ascuas)}, 10
 
 
-PIEZAS = {"guirnalda": guirnalda, "farolillos": farolillos, "mascara": mascara, **{f"sardina_{t}": (lambda t=t: sardina(t)) for t in TROZOS}, "andas": andas, "hoguera": hoguera}
+def harina():
+    """Tres bloques del rastro de harina y tomate, visto desde arriba: un arrastre con las marcas de los tacones a un lado. Es un dibujo plano, a 16 puntos por bloque."""
+    n, azar = 48, np.random.default_rng(7)
+    z, x = np.mgrid[0:n, 0:n]
+    # El arrastre serpentea y vuelve al mismo sitio en los dos extremos, para que un trozo siga a otro.
+    centro = 23.5 + 2.2 * np.sin(z * 2 * np.pi / n)
+    ancho = 7.5 + 1.6 * np.sin(z * 4 * np.pi / n + 1)
+    lejos = np.abs(x - centro) / ancho
+    ruido = azar.random((n, n))
+    hay = (ruido > lejos ** 2.2) | (ruido > 0.985) & (lejos < 2.3)
+    # Surcos de haberla llevado a rastras.
+    surco = np.isin(np.round(x - centro).astype(int), (-4, 1, 5)) & (azar.random((n, n)) > 0.3)
+    for k in range(4):  # Un pie, el otro: la punta y, detrás, el agujero del tacón.
+        a, b = 6 + 12 * k, int(centro[6 + 12 * k, 0]) + (-3 if k % 2 else 3)
+        hay[a:a + 4, b:b + 3], hay[a + 5:a + 7, b + 1:b + 3] = False, False
+    color = np.where(surco, 206, 250) - (azar.random((n, n)) * 12).astype(int)
+    px = np.dstack([color, color - 4, color - 16, np.where(hay, 255, 0)])
+    # El borde tostado y las gotas de tomate la separan del cuarzo blanco de la plaza.
+    borde = hay & ~(np.roll(hay, 1, 0) & np.roll(hay, -1, 0) & np.roll(hay, 1, 1) & np.roll(hay, -1, 1)) & (lejos > 0.45)
+    px[borde, :3] = (206, 170, 118)
+    for k in range(9):
+        a, b, r = 3 + 5 * k, int(centro[3 + 5 * k, 0] + azar.choice((-9, -6, -1, 3, 7, 10))), azar.choice((1.0, 1.5, 2.3))
+        gota = (z - a) ** 2 + (x - b) ** 2
+        px[gota <= r * r + 0.3] = (176, 38, 26, 255)
+        px[gota < (r - 0.6) ** 2] = (222, 66, 42, 255)
+    px = px.clip(0, 255).astype(np.uint8)
+    for d in ("textures/item", "models/item", "items"):
+        (RES / d / "carnaval").mkdir(parents=True, exist_ok=True)
+    Image.fromarray(px, "RGBA").save(RES / "textures/item/carnaval/harina.png", optimize=True)
+    cara = dict(uv=[0, 0, 16, 16], texture="#a")
+    (RES / "models/item/carnaval/harina.json").write_text(json.dumps(dict(
+        textures=dict(a="calvoscraft:item/carnaval/harina", particle="calvoscraft:item/carnaval/harina"),
+        elements=[{"from": [-16, 8, -16], "to": [32, 8, 32], "shade": False, "faces": dict(up=cara)}])) + "\n")
+    (RES / "items/carnaval/harina.json").write_text(json.dumps(dict(model=dict(type="minecraft:model", model="calvoscraft:item/carnaval/harina"))) + "\n")
+    print("harina", 1, n)
+
+
+PIEZAS = {"guirnalda": guirnalda, "farolillos": farolillos, "globos": globos, "mascara": mascara, **{f"sardina_{t}": (lambda t=t: sardina(t)) for t in TROZOS}, "andas": andas, "hoguera": hoguera}
 
 
 def main():
+    if len(sys.argv) == 1 or "harina" in sys.argv:
+        harina()
+        if sys.argv[1:] == ["harina"]:
+            return
     fotos = sys.argv[sys.argv.index("--foto") + 1] if "--foto" in sys.argv else None
     pide = [a for a in sys.argv[1:] if a in PIEZAS]
     for nombre, f in PIEZAS.items():
