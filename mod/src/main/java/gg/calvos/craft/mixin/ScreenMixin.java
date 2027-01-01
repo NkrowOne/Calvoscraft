@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin;
 
 import gg.calvos.craft.cliente.Contenedores;
 import gg.calvos.craft.cliente.MenusPropios;
+import gg.calvos.craft.cliente.Recipiente;
 import gg.calvos.craft.cliente.VentanaPropia;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,6 +28,7 @@ abstract class ScreenMixin {
 		Screen yo = (Screen) (Object) this;
 		if (Contenedores.nitido(yo)) {
 			g.fill(0, 0, this.width, this.height, Contenedores.VELO);
+			Recipiente.pintar(g, yo);
 			ci.cancel();
 		} else if (MenusPropios.es(yo)) {
 			this.extractBlurredBackground(g);

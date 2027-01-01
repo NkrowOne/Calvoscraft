@@ -8,6 +8,8 @@ public interface Instrumento {
 	byte CALLA = 0, NOTA = 1, SUELTA = 2, PEDAL = 3;
 	/** Por dónde va la canción con la que se toca ({@link gg.calvos.craft.juego.Tema}): no llega a los instrumentos. */
 	byte TEMA = 4;
+	/** En el teclado electrónico ({@link Sintetizador}): cambiar de sonido, y mover la palanca, de -1 a 1 en lo que se dobla. */
+	byte SONIDO = 5, PALANCA = 6;
 	/** En una guitarra, pulsar una cuerda o taparla: se suma su número, de 0, la más grave, a 5. */
 	byte CUERDA = 8, TAPA = 16;
 

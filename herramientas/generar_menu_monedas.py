@@ -146,11 +146,12 @@ def progreso(n):
     return l.lista()
 
 
-def aporte(elegido):
+def aporte(elegido, x):
+    """@param x lo que le falta a su columna para empezar en un píxel entero: así coincide con el contorno del modpack"""
     l = Lienzo(0, 0, 54, 16)
-    l.caja(0, 0.4, 53, 14, 6.4, ORO if elegido else LINEA)
-    l.caja(0.8, 1.2, 51.4, 12.4, 5.6, (58, 62, 74) if elegido else CARTA2)
-    moneda(l, 14.5, 7.4, 3.6)
+    l.caja(x, 0.4, 53, 14, 6.4, ORO if elegido else LINEA)
+    l.caja(x + 0.8, 1.2, 51.4, 12.4, 5.6, (58, 62, 74) if elegido else CARTA2)
+    moneda(l, x + 14.5, 7.4, 3.6)
     return l.lista()
 
 
@@ -181,8 +182,8 @@ def main():
     for i in range(3):
         h = Hoja(f"tramo{i}", [tramo(n).crop((51 * E * i, 0, 51 * E * (i + 1), 7 * E)) for n in range(1, 21)], 180, letras, prov, "monedas")
         trozos["tramo"] = [t + h.en(n, 12 + 51 * i) for n, t in enumerate(trozos["tramo"])]
-    h = Hoja("aporte", [aporte(n) for n in (False, True)], 140, letras, prov, "monedas")
-    trozos["aportes"] = [[h.en(n, round(x + 0.1)) for n in range(2)] for x in COLUMNAS]
+    h = Hoja("aporte", [aporte(n, x % 1) for x in COLUMNAS for n in (False, True)], 140, letras, prov, "monedas")
+    trozos["aportes"] = [[h.en(2 * i + n, int(x)) for n in range(2)] for i, x in enumerate(COLUMNAS)]
     fuentes = RES / "font"
     (fuentes / "monedas_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}

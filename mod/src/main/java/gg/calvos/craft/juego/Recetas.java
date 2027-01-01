@@ -406,10 +406,10 @@ final class Recetas {
 
 	private static void portada(ServerPlayer j, String frase) {
 		List<ActionButton> l = new ArrayList<>();
-		l.add(Ventanas.principal(Ventanas.boton("spyglass", "&lBuscar", null, 320, Ventanas.plantilla("recetas $(objeto)"))));
-		l.add(Ventanas.boton("crafting_table", "&fPuedo fabricar ahora", "&7Con los materiales que llevas encima", 320, Ventanas.orden("/recetas tema ahora")));
+		l.add(Ventanas.principal(Ventanas.boton("spyglass", "&lBuscar", null, 155, Ventanas.plantilla("recetas $(objeto)"))));
+		l.add(Ventanas.boton("crafting_table", "&fPuedo fabricar ahora", "&7Con los materiales que llevas encima", 155, Ventanas.orden("/recetas tema ahora")));
 		if (RecetasBedrock.usa(j)) {
-			l.add(Ventanas.boton("bookshelf", "&fTodos los objetos", "&7La lista completa, por páginas", 320, Ventanas.orden("/recetas todas")));
+			l.add(Ventanas.boton("bookshelf", "&fTodos los objetos", "&7La lista completa, por páginas", 155, Ventanas.orden("/recetas todas")));
 		}
 		for (Tema t : Tema.values()) {
 			l.add(Ventanas.boton(t.icono + ";fondo=" + t.foto, "&f" + t.nombre, "&7" + t.ayuda, 155, Ventanas.orden("/recetas tema " + t.name().toLowerCase(Locale.ROOT))));

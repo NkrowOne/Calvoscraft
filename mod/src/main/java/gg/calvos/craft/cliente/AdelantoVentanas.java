@@ -26,10 +26,9 @@ import net.minecraft.util.Util;
  * Las imágenes se leen en otros hilos mientras el juego arranca; las letras, unas pocas por tic al entrar.
  */
 public final class AdelantoVentanas {
-	/** Las carpetas de textures/gui con imágenes sueltas. Las de las máquinas de la suerte y las demás ventanas de Minecraft ocupan mucho y se ven poco: esperan a que se abran. */
-	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "lista", "mochila", "monedas", "titulo", "ventana");
-	private static final List<String> CONTENEDORES = List.of("inventory", "generic_54", "crafting_table", "furnace");
-	private static final String[] LETRAS = {"gruesa_13", "fina_12", "gruesa_10", "fina_10", "gruesa_15", "gruesa_18", "fina_14"};
+	/** Las carpetas de textures/gui con imágenes sueltas. Las de las máquinas de la suerte ocupan mucho y se ven poco: esperan a que se abran. */
+	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "hud", "lista", "mochila", "monedas", "recipiente", "recipiente/figura", "titulo", "ventana");
+	private static final String[] LETRAS = {"gruesa_13", "fina_12", "gruesa_10", "fina_10", "gruesa_15", "gruesa_18", "gruesa_21", "fina_14"};
 	private static final String SIGNOS = "aábcdeéfghiíjklmnñoópqrstuúvwxyzAÁBCDEÉFGHIÍJKLMNÑOÓPQRSTUÚVWXYZ0123456789.,:;()%¿?¡!·-+/«»¤×";
 	private static final String VANILLA = "net.minecraft.client.gui.screens.";
 	private static final List<String> INVENTARIO = List.of("inventory.ContainerScreen", "recipebook.RecipeBookComponent$TabInfo", "recipebook.RecipeBookPage", "recipebook.RecipeButton", "recipebook.OverlayRecipeComponent", "recipebook.GhostSlots", "recipebook.GhostSlots$GhostSlot", "recipebook.SlotSelectTime");
@@ -38,7 +37,9 @@ public final class AdelantoVentanas {
 	private static final int POR_TIC = 8, ESPERA = 40;
 	/** Los tics en los que se vacía lo que JEI ya da por caducado. */
 	private static final List<Integer> LIMPIEZAS = List.of(60, 200, 600);
-	private static int tics = -1, escrito, escala;
+	private static int tics = -1, escrito;
+	/** Los tamaños de letra que se usan en esta pantalla: el de los menús y el de las ventanas con objetos, que muchas veces es el mismo. */
+	private static List<Integer> tamanos = List.of();
 
 	private AdelantoVentanas() {
 	}
@@ -63,9 +64,6 @@ public final class AdelantoVentanas {
 	public static void imagenes(TextureManager texturas) {
 		for (String c : CARPETAS) {
 			recorrer(CalvosCraft.ID, "assets/calvoscraft/textures/gui/" + c, ".png", f -> texturas.registerForNextReload(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/" + c + "/" + f)));
-		}
-		for (String c : CONTENEDORES) {
-			texturas.registerForNextReload(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/contenedor/" + c + ".png"));
 		}
 	}
 
@@ -117,14 +115,15 @@ public final class AdelantoVentanas {
 
 	/** Cada letra se dibuja en la gráfica la primera vez que se mide o se escribe. Con otro tamaño de ventana son otras. */
 	private static void letras(Minecraft mc) {
-		int ahora = Pintor.tamano(mc.getWindow());
-		if (ahora != escala) {
-			escala = ahora;
+		List<Integer> ahora = Stream.of(Pintor.tamano(mc.getWindow()), Pintor.tamanoEnPuntos(mc.getWindow())).distinct().toList();
+		if (!ahora.equals(tamanos)) {
+			tamanos = ahora;
 			escrito = 0;
 		}
-		if (escrito < LETRAS.length * SIGNOS.length()) {
+		int cada = LETRAS.length * SIGNOS.length();
+		if (escrito < tamanos.size() * cada) {
 			int desde = escrito % SIGNOS.length(), hasta = Math.min(SIGNOS.length(), desde + POR_TIC);
-			mc.font.width(Pintor.letra(LETRAS[escrito / SIGNOS.length()], escala, SIGNOS.substring(desde, hasta)));
+			mc.font.width(Pintor.letra(LETRAS[escrito % cada / SIGNOS.length()], tamanos.get(escrito / cada), SIGNOS.substring(desde, hasta)));
 			escrito += hasta - desde;
 		}
 	}

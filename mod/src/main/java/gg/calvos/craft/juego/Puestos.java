@@ -43,7 +43,7 @@ final class Puestos {
 		PENDIENTES.remove(id);
 	}
 
-	private static com.mojang.serialization.DynamicOps<JsonElement> formato() {
+	static com.mojang.serialization.DynamicOps<JsonElement> formato() {
 		return CalvosCraft.servidor().registryAccess().createSerializationContext(JsonOps.INSTANCE);
 	}
 
@@ -97,7 +97,7 @@ final class Puestos {
 		ItemStack i = j.getInventory().getItem(hueco);
 		if (Recompensas.dueno(i) != null) {
 			Mercado.abrirPuestos(j, "Los premios no se venden.");
-		} else if (Propio.es(i)) {
+		} else if (Propio.es(i) || Personales.es(i)) {
 			Mercado.abrirPuestos(j, "Este objeto es solo tuyo y no puede venderse.");
 		} else if (Prueba.es(i)) {
 			Mercado.abrirPuestos(j, "El instrumento que pruebas es de la tienda y no puede venderse.");
@@ -163,7 +163,8 @@ final class Puestos {
 		return "Artículo devuelto.";
 	}
 
-	static String comprar(ServerPlayer j, Venta v) {
+	/** Por qué no puede comprarlo, o null. Se mira también antes de pedirle que confirme. */
+	static String impide(ServerPlayer j, Venta v) {
 		if (!Economia.veterano(j)) {
 			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
@@ -178,9 +179,15 @@ final class Puestos {
 		if (Traspasos.impideCobrar(v.dueno, cobra) != null) {
 			return cobra > Traspasos.DE_NUEVO ? "El vendedor aún no puede cobrar tanto." : "Podrás comprarlo mañana.";
 		}
-		if (Mercado.lleno(j)) {
-			return Compras.lleno(j);
+		return Mercado.lleno(j) ? Compras.lleno(j) : null;
+	}
+
+	static String comprar(ServerPlayer j, Venta v) {
+		String impide = impide(j, v);
+		if (impide != null) {
+			return impide;
 		}
+		int cobra = v.precio - v.precio * COMISION / 100;
 		if (!Parcelas.ventas().remove(v)) {
 			return "Ese artículo ya se ha vendido.";
 		}

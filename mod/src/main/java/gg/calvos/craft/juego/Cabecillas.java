@@ -123,7 +123,7 @@ public final class Cabecillas {
 				j.sendSystemMessage(Texto.de("&aHas vencido a &l" + this.nombre + (cobra > 0 ? "&a: &e+¤" + cobra : "")), true);
 				CalvosCraft.LOG.info("{} vence al cabecilla {} y cobra {}", j.getGameProfile().name(), this.nombre, cobra);
 				if (mapa) {
-					Tesoros.dar(j, this.nombre);
+					Tesoros.dar(j, this.nombre, this.tipo.paga >= 35 ? Tesoros.MUCHOS : this.tipo.paga >= 25 ? Tesoros.POCOS + 1 : Tesoros.POCOS);
 				}
 			});
 		}
@@ -239,11 +239,11 @@ public final class Cabecillas {
 		return hay.get(azar.nextInt(hay.size()));
 	}
 
-	/** El que guarda un tesoro: del paisaje en el que está, y el primero, con arco. */
+	/** El que guarda un tesoro: del paisaje en el que está. El primero y el cuarto llevan arco, y el quinto, un hacha. */
 	static Tipo guardian(ServerLevel nivel, BlockPos p, int cual) {
 		Holder<Biome> bioma = nivel.getBiome(p);
 		boolean nieve = bioma.value().coldEnoughToSnow(p, nivel.getSeaLevel()), seco = bioma.is(BiomeTags.HAS_VILLAGE_DESERT) || bioma.is(BiomeTags.IS_BADLANDS);
-		return cual == 0 ? nieve ? HELADO : ESQUELETO : seco ? MOMIA : ZOMBI;
+		return cual == 4 ? VINDICADOR : cual % 3 == 0 ? nieve ? HELADO : ESQUELETO : seco ? MOMIA : ZOMBI;
 	}
 
 	/** Un sitio donde quepa, cerca del jugador y a su altura, en una zona en la que no viva nadie. */
@@ -254,7 +254,7 @@ public final class Cabecillas {
 			double a = azar.nextDouble() * Math.PI * 2, lejos = CERCA + azar.nextDouble() * (LARGO - CERCA);
 			int x = (int) (j.getX() + Math.sin(a) * lejos), z = (int) (j.getZ() + Math.cos(a) * lejos);
 			LevelChunk chunk = nivel.getChunkSource().getChunkNow(x >> 4, z >> 4);
-			if (chunk == null || chunk.getInhabitedTime() > Carga.HABITADO || Proteccion.ciudad(nivel, x, z) || Bases.cerca(chunk.getPos()) && nivel.dimension() == Level.OVERWORLD) {
+			if (chunk == null || chunk.getInhabitedTime() > Carga.HABITADO || !nivel.getWorldBorder().isWithinBounds(x, z) || Proteccion.ciudad(nivel, x, z) || Bases.cerca(chunk.getPos()) && nivel.dimension() == Level.OVERWORLD) {
 				continue;
 			}
 			for (int y = j.getBlockY() + 7; y > j.getBlockY() - 8; y--) {

@@ -100,5 +100,10 @@ salida["shield"] = "ui/calvos/icono_escudo"
 salida.update({"lantern": "items/lantern", "soul_lantern": "items/soul_lantern", "seagrass": "blocks/seagrass_carried", **{f"{c}{o}copper_lantern": f"items/{o}copper_lantern" for c in ("", "waxed_") for o in ("", "exposed_", "weathered_", "oxidized_")},
                "sea_lantern": "ui/calvos/icono_farol_mar", **{f"prismarine{q}": "blocks/prismarine_bricks" for q in ("", "_slab", "_stairs", "_wall")},
                **{f"crimson_{q}": "blocks/huge_fungus/crimson_log_top" for q in ("stem", "hyphae")}, **{f"warped_{q}": "blocks/huge_fungus/warped_stem_top" for q in ("stem", "hyphae")}})
+# El cuero sale gris, las camas salían como tablones y las cabezas, como arena de almas.
+salida.update({f"leather_{j}": f"ui/calvos/icono_cuero_{n}" for j, n in (("helmet", "casco"), ("chestplate", "peto"), ("leggings", "grebas"), ("boots", "botas"))})
+salida.update({f"{c}_bed": f"items/bed_{'silver' if c == 'light_gray' else c}" for c in "black white blue brown red green purple cyan gray pink lime yellow light_blue magenta orange light_gray".split()})
+salida.update({j: f"ui/calvos/icono_cabeza_{n}" for j, n in (("creeper_head", "creeper"), ("zombie_head", "zombi"), ("skeleton_skull", "esqueleto"), ("wither_skeleton_skull", "wither"), ("dragon_head", "dragon"), ("piglin_head", "piglin"))})
+salida.update({"beacon": "blocks/beacon", "conduit": "blocks/conduit_closed", "lectern": "blocks/lectern_front", "peony": "blocks/double_plant_paeonia_top", "rose_bush": "blocks/double_plant_rose_top", "lilac": "blocks/double_plant_syringa_top"})
 SALIDA.write_text(json.dumps(dict(sorted(salida.items())), separators=(",", ":")) + "\n")
 print(len(salida), "objetos con imagen; sin ella:", " ".join(faltan))

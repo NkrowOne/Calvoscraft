@@ -169,6 +169,15 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, el dibujo de lo que se trata, para enseñarlo en grande junto a los botones, o null. */
+	protected String retrato() {
+		return null;
+	}
+
+	/** En Bedrock, lo que pasa al tocar el aspa. */
+	protected void alCerrar() {
+	}
+
 	/** En Bedrock, cómo se ve si no es una lista, o null. */
 	protected Aspecto aspecto(String frase) {
 		return null;
@@ -177,8 +186,7 @@ abstract class Botonera extends ChestMenu {
 	private void enviar(String frase) {
 		Aspecto a = this.aspecto(frase);
 		if (a != null) {
-			a.mandar(() -> this.stillValid(this.jugador), () -> {
-			});
+			a.mandar(() -> this.stillValid(this.jugador), this::alCerrar);
 			return;
 		}
 		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
@@ -193,7 +201,11 @@ abstract class Botonera extends ChestMenu {
 				texto.append(texto.isEmpty() ? "" : "\n\n").append(Formularios.parrafo(this.jugador, i));
 				continue;
 			}
-			Formularios.Boton b = Formularios.boton(this.jugador, i, this.imagen(n), () -> {
+			String dibujo = this.imagen(n);
+			if (dibujo == null && i.is(Items.ARROW) && Formularios.sinColor(Formularios.texto(this.jugador, i.getHoverName())).equals("Volver")) {
+				dibujo = "ui/calvos/icono_volver";
+			}
+			Formularios.Boton b = Formularios.boton(this.jugador, i, dibujo, () -> {
 				this.sonar();
 				accion.accept(this.jugador);
 			});
@@ -206,8 +218,7 @@ abstract class Botonera extends ChestMenu {
 			}
 		}
 		botones.addAll(ultimos);
-		Formularios.lista(this.jugador, this.figura(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
-		});
+		Formularios.lista(this.jugador, this.figura(), this.retrato(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), this::alCerrar);
 	}
 
 	/** Pone los botones según cómo estén las cosas ahora. */
@@ -255,10 +266,13 @@ abstract class Botonera extends ChestMenu {
 		return i;
 	}
 
+	/** Lo que ocupa el nombre de un botón antes de su marca. Detrás, el juego escribe cosas suyas del objeto («Almacenamiento»), y el paquete solo lee hasta aquí. */
+	private static final int NOMBRE = 30;
+
 	/** Un botón de un cofre de Bedrock, con su nombre escrito al lado. Los botones van en las seis últimas casillas, {@link #plaza}: el paquete sabe dónde dibujar cada uno. @param principal si va resaltado */
 	static ItemStack enCofre(Item icono, String nombre, boolean principal) {
 		ItemStack i = new ItemStack(icono);
-		i.set(DataComponents.ITEM_NAME, Component.literal(nombre + (principal ? PRINCIPAL : BOTON)));
+		i.set(DataComponents.ITEM_NAME, Component.literal(AvisosBedrock.campo(NOMBRE, nombre, false) + (principal ? PRINCIPAL : BOTON)));
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		return i;
 	}
@@ -308,9 +322,10 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	/** Lo que mide el dibujo de un botón de esas casillas en la mayoría de los menús: x, y, ancho y alto en píxeles del cofre. */
-	private static double[] caja(int hueco, int ancho, int alto) {
+	private double[] caja(int hueco, int ancho, int alto) {
 		int c = hueco % 9, f = hueco / 9;
-		boolean pie = f == 5 || f == 9;
+		// La última fila del cofre es el pie solo si debajo va el inventario; con el panel entero, es una más de la lista.
+		boolean pie = f == 9 || f == 5 && !this.entero();
 		// Entre el cofre y las filas de debajo hay catorce píxeles sin casillas.
 		double y = f < 6 ? 17.6 + 18 * f : 31.6 + 18 * f;
 		if (ancho == 9 && alto == 1 && !pie) {
@@ -318,7 +333,7 @@ abstract class Botonera extends ChestMenu {
 		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
 		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
-		return new double[] {x, f == 9 ? 198 : f == 5 ? 110 : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
+		return new double[] {x, pie ? this.altoPie() : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
 	}
 
 	/**
@@ -398,9 +413,21 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	/** Lo que se lee tras el primer clic en algo caro. @param cuanto lo que se paga, con su moneda */
-	protected final String otroClic(String cuanto) {
-		return (this.tactil ? "Tócalo otra vez para confirmar: " : "Confirma con otro clic: ") + cuanto + ".";
+	/** Lo que pasa a decir el botón de algo caro tras el primer clic: se confirma donde se acaba de pulsar. Arriba se lee lo que queda ({@link Compras#quedaran}). @param cuanto lo que se paga, con su moneda */
+	protected final String confirma(String cuanto) {
+		return (this.tactil ? "Confirmar por " : "Confirma" + CON_OTRO + ": ") + cuanto;
+	}
+
+	/** Lo mismo cuando no se paga nada. */
+	protected final String confirma() {
+		return this.tactil ? "Confirmar" : "Confirma" + CON_OTRO;
+	}
+
+	private static final String CON_OTRO = " con otro clic";
+
+	/** Para un botón estrecho: «Confirma: ¤900». */
+	protected static String breve(String texto) {
+		return texto.replace(CON_OTRO + ": ", ": ");
 	}
 
 	/** Un formulario se cierra solo al tocar un botón. */
@@ -436,6 +463,23 @@ abstract class Botonera extends ChestMenu {
 	private boolean toca() {
 		Integer ahora = CalvosCraft.servidor().getTickCount();
 		return !ahora.equals(ULTIMO.put(this.jugador, ahora));
+	}
+
+	/** Lo que separa dos clics de dos golpes distintos, en tics. */
+	private static final int PAUSA = 8;
+	/** El último clic en un botón que deja otro en su sitio. */
+	private int golpe = -PAUSA;
+
+	/** Para lo que deja otro botón bajo el ratón: el segundo clic de un doble clic, o el que siga sin una pausa, pulsaría también el nuevo. */
+	protected final void unaVez(Runnable hacer) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		boolean sigue = ahora - this.golpe < PAUSA;
+		this.golpe = ahora;
+		if (sigue) {
+			this.sendAllDataToRemote();
+		} else {
+			hacer.run();
+		}
 	}
 
 	private void sonar() {

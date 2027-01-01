@@ -46,6 +46,7 @@ abstract class MenuEscaparate extends Botonera {
 	record Articulo(String clave, String nombre, String tipo, int color, String que, ItemStack icono, String vista, int tela, boolean suyo) {
 	}
 
+	/** Oro, lo principal; azul, lo demás que se puede hacer; gris, lo que ahora no. El verde solo lo lleva el botón que espera el segundo clic. */
 	enum Tono { ORO, VERDE, GRIS, AZUL }
 
 	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. */
@@ -113,11 +114,6 @@ abstract class MenuEscaparate extends Botonera {
 		return null;
 	}
 
-	/** En qué casilla de las dos filas va cada uno. */
-	protected int lugar(int n) {
-		return n;
-	}
-
 	/** El color de su casilla mientras no es suyo, o -1. */
 	protected int fondo(Articulo a) {
 		return -1;
@@ -136,23 +132,41 @@ abstract class MenuEscaparate extends Botonera {
 		return l.stream().filter(a -> a.clave.equals(this.elegido)).findFirst().orElse(l.getFirst());
 	}
 
-	/** Lo que dice el botón de comprar; tras el primer clic, que es para confirmar. @param cual lo mismo que en {@link #confirmado} */
-	protected final String paraComprar(String cual, int precio) {
-		return (cual.equals(this.armado) ? "Confirmar por ¤" : "Comprar por ¤") + Texto.numero(precio);
+	/** Si no caben todos, la última casilla pasa a la página siguiente. */
+	private int paginas() {
+		int n = this.articulos().size(), caben = POR_FILA * FILAS;
+		return n <= caben ? 1 : Math.ceilDiv(n, caben - 1);
+	}
+
+	/** La del elegido. */
+	private int pagina() {
+		String clave = this.elegido().clave;
+		return this.paginas() == 1 ? 0 : this.articulos().stream().map(Articulo::clave).toList().indexOf(clave) / (POR_FILA * FILAS - 1);
+	}
+
+	private List<Articulo> visibles() {
+		int caben = POR_FILA * FILAS - 1, desde = this.pagina() * caben;
+		List<Articulo> l = this.articulos();
+		return this.paginas() == 1 ? l : l.subList(desde, Math.min(l.size(), desde + caben));
+	}
+
+	/** El botón de algo que se paga. Tras el primer clic en algo caro, él mismo pide el segundo: cambia de texto y de color donde se acaba de pulsar. @param cual lo mismo que en {@link #seguro} @param cuanto lo que se paga, con su moneda */
+	protected final Accion cobrar(String cual, String texto, String cuanto, Tono tono, Consumer<ServerPlayer> hacer) {
+		return cual.equals(this.armado) ? new Accion(this.confirma(cuanto), Tono.VERDE, hacer) : new Accion(texto, tono, hacer);
 	}
 
 	protected final int tengo() {
 		return Parcelas.cuenta(this.jugador.getUUID()).monedas;
 	}
 
-	/** @param cual lo que se confirma con otro clic @return si ya se puede cobrar */
-	protected final boolean confirmado(String cual, String cuanto) {
+	/** @param cual lo que se confirma con otro clic @param queda lo que se lee arriba mientras tanto @return si ya se puede cobrar */
+	protected final boolean seguro(String cual, String queda) {
 		if (cual.equals(this.armado)) {
 			this.armado = null;
 			return true;
 		}
 		this.armado = cual;
-		this.contestar(this.otroClic(cuanto));
+		this.contestar(queda);
 		return false;
 	}
 
@@ -201,8 +215,8 @@ abstract class MenuEscaparate extends Botonera {
 			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonObject(esta ? "elegida" : this.puesto()).get(String.valueOf((int) c[1])).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
 				.append(LAMINA.centrar(estrecha ? "escaparate_pestana_chica" : "escaparate_pestana", estrecha ? 6 : 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
-		List<Articulo> l = this.articulos();
-		boolean estante = l.size() <= POR_FILA;
+		List<Articulo> l = this.visibles();
+		boolean estante = l.size() <= POR_FILA && this.paginas() == 1;
 		for (int n = 0; n < l.size(); n++) {
 			if (estante) {
 				this.etiqueta(t, n, l.get(n));
@@ -245,8 +259,9 @@ abstract class MenuEscaparate extends Botonera {
 			}
 			t.append(LAMINA.en(d.getAsJsonObject("botones").getAsJsonArray(clase(x.tono)).get(k == 0 ? 0 : 1).getAsJsonArray().get(ancho ? 0 : 1).getAsString(), (int) c[0], (int) c[2] + 1, 0xFFFFFF));
 			String letra = "escaparate_boton" + (k == 0 ? 0 : 1);
-			boolean chica = LAMINA.ancho(x.texto, 7) > c[2] - 8;
-			t.append(LAMINA.centrar(letra + (chica ? "_chico" : ""), chica ? 6 : 7, c[0] + c[2] / 2, x.texto, tinta));
+			String texto = LAMINA.ancho(x.texto, 6) > c[2] - 8 ? breve(x.texto) : x.texto;
+			boolean chica = LAMINA.ancho(texto, 7) > c[2] - 8;
+			t.append(LAMINA.centrar(letra + (chica ? "_chico" : ""), chica ? 6 : 7, c[0] + c[2] / 2, texto, tinta));
 		}
 		return t;
 	}
@@ -264,8 +279,7 @@ abstract class MenuEscaparate extends Botonera {
 	}
 
 	private MutableComponent casilla(String cual, int n, int color) {
-		int c = this.lugar(n);
-		return LAMINA.en(datos().getAsJsonArray(cual).get(c / POR_FILA).getAsString(), 7 + 18 * (c % POR_FILA), 18, color);
+		return LAMINA.en(datos().getAsJsonArray(cual).get(n / POR_FILA).getAsString(), 7 + 18 * (n % POR_FILA), 18, color);
 	}
 
 	/** Dónde va cada botón: x, y, ancho y alto. */
@@ -347,17 +361,23 @@ abstract class MenuEscaparate extends Botonera {
 			int cual = k;
 			double[] c = this.deLaPestana(k);
 			int primera = columna(c[0]), siguiente = k + 1 < pestanas.size() ? columna(this.deLaPestana(k + 1)[0]) : POR_FILA;
-			this.boton(primera, siguiente - primera, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], 20, c[1], 13);
+			this.boton(primera, siguiente - primera, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], Toldo.PESTANAS, c[1], Toldo.ALTO);
 		}
-		List<Articulo> l = this.articulos();
-		for (int n = 0; n < Math.min(l.size(), POR_FILA * FILAS); n++) {
+		List<Articulo> l = this.visibles();
+		int paginas = this.paginas();
+		if (paginas > 1) {
+			int ultima = POR_FILA * FILAS - 1;
+			this.poner(HUECOS + ultima, icono(Items.ARROW, "&fVer más &7· " + (this.pagina() + 1) + " de " + paginas));
+			this.acciones.put(HUECOS + ultima, x -> this.elegir(this.articulos().get((this.pagina() + 1) % paginas * ultima).clave));
+		}
+		for (int n = 0; n < l.size(); n++) {
 			Articulo a = l.get(n);
 			ItemStack i = a.icono.copy();
 			i.remove(DataComponents.LORE);
 			i.set(DataComponents.ITEM_NAME, Texto.de("&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")));
-			this.poner(HUECOS + this.lugar(n), i);
-			this.acciones.put(HUECOS + this.lugar(n), x -> this.elegir(a.clave));
-			if (l.size() <= POR_FILA) {
+			this.poner(HUECOS + n, i);
+			this.acciones.put(HUECOS + n, x -> this.elegir(a.clave));
+			if (l.size() <= POR_FILA && paginas == 1) {
 				this.poner(HUECOS + POR_FILA + n, con(icono(Items.PAPER, "&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")), "nada"));
 				this.acciones.put(HUECOS + POR_FILA + n, x -> this.elegir(a.clave));
 			}
@@ -386,12 +406,12 @@ abstract class MenuEscaparate extends Botonera {
 		this.girar();
 	}
 
-	private void irA(int cual) {
+	protected void irA(int cual) {
 		this.pestana = cual;
 		this.elegir(null);
 	}
 
-	private void elegir(String clave) {
+	protected void elegir(String clave) {
 		this.armado = null;
 		this.elegido = clave;
 		this.paso = 0;  // De frente.

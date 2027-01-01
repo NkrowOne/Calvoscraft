@@ -121,9 +121,10 @@ public final class Chat {
 		return Component.translatableWithFallback("calvoscraft.cara", "", dibujo(j));
 	}
 
-	/** «Launcher CalvosCraft» con su icono, para la lista de jugadores de quien no tiene el modpack. */
+	/** «Launcher CalvosCraft» o «Minecraft Bedrock», con su icono, para la lista de jugadores de quien no tiene el modpack. */
 	static Component letrero(ServerPlayer j) {
-		return Acceso.conLauncher(j) ? Component.translatableWithFallback("calvoscraft.chat.letrero", "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow()) : Component.empty();
+		String cual = Bedrock.es(j) ? "letrero_bedrock" : Acceso.conLauncher(j) ? "letrero" : null;
+		return cual == null ? Component.empty() : Component.translatableWithFallback("calvoscraft.chat." + cual, "").withStyle(s -> s.withColor(0xFFFFFF).withoutShadow());
 	}
 
 	/** El escudo de quien administra, delante de su nombre; de los demás, nada. */

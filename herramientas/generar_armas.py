@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 
 import escultor
+import generar_iconos_objeto
+from encuadrar import revisar
 from escultor import RES, Escultura, curva, giro
 from liso import Liso, Mixta, unitario
 
@@ -761,37 +763,55 @@ def arco_de_violin():
     e.pon(e.bloque((.2,17.0,0),(1.3,.75,.6),.25),"arco"); e.pon(e.bola((.55,-18.2,0),(.75,.75,.75)),"plata")
     return e,dict(arco=M((124,54,30),.5),crin=M((250,244,228),.2),negro=M((30,22,24),.5),nacar=M((246,240,232),.6),plata=M((206,214,228),.8,metal=.5))
 
-def acordeon():
-    e=Escultura(((-14,-11,-7),(14,11,7)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    # El fuelle, abierto en abanico.
-    ang=x*.02; ple=np.abs(((x/1.45)%2)-1); e.pon(np.maximum(np.maximum(np.abs(y)-(7.4+1.1*ple),np.abs(z)-(3.9+1.0*ple)),np.abs(x)-6.6)*.6,"fuelle")
-    e.tinta(np.maximum(np.maximum(.62-ple,np.abs(x)-6.4),e.d),"doblez")
-    for q in (-1,1):
-        e.pon(e.bloque((q*8.6,0,0),(2.3,9.2,5.4),.9),"caja"); e.pon(e.bloque((q*6.5,0,0),(.45,9.4,5.6),.2),"oro")
-        e.tinta(np.maximum(np.maximum(np.abs(np.abs(y)-7.6)-.35,np.abs(np.abs(x)-8.6)-1.5),np.maximum(z+5,e.d)),"oro")
-    # Rejilla con forma de estrella en los dos lados.
-    for q in (-1,1):
-        rr=np.hypot(x-q*8.7,y); e.tinta(np.maximum(np.maximum(np.minimum(np.abs(x-q*8.7)*2.6+np.abs(y),np.abs(x-q*8.7)+np.abs(y)*2.6)-3.4,z+5),e.d),"claro")
-    # Teclado, a un lado, y botones, al otro.
-    e.pon(e.bloque((11.6,0,-1.8),(1.3,8.8,1.7),.2),"negro")
-    for k in range(9): e.pon(e.bloque((11.9,-7.6+k*1.9,-3.7),(1.35,.78,.5),.15),"blanco")
-    for k in (0,1,3,4,5,7): e.pon(e.bloque((11.3,-6.65+k*1.9,-4.4),(.8,.45,.4),.1),"negro")
-    for i in range(2):
-        for k in range(6): e.pon(e.bola((-11.1-i*.3,-6.4+k*2.5+i*1.2,-3.0+i*1.6),(.7,.6,.6)),"blanco")
-    e.pon(e.tubo([(-8.4,8.6,1.5),(-4.5,10.2,2.2),(4.5,10.2,2.2),(8.4,8.6,1.5)],[.6,.7,.7,.6]),"cuero")
+def acordeon(que=None):
+    """@param que «teclas» y «botones», cada caja, o «pliegue», para dibujarlos por separado al tocarlo: entonces el fuelle es el mismo pliegue repetido (cliente/Agarre.java)"""
+    if que=="pliegue":
+        e=Escultura(((-2,-10,-6),(2,10,6)),DADO); x,y,z=(e.p[...,k] for k in range(3)); k=np.clip(np.round(np.abs(x)*2-.5),0,2)*.5
+        e.pon(np.maximum(np.maximum(np.abs(y)-(8.5-k),np.abs(z)-(4.9-k)),np.abs(x)-1.5),"fuelle"); e.tinta(np.maximum(np.abs(x)-.5,e.d),"doblez")
+        # Las esquinas, de metal.
+        e.tinta(np.maximum(np.maximum(7.0-np.abs(y),3.6-np.abs(z)),np.maximum(np.abs(x)-.5,e.d)),"oro")
+    else:
+        e=Escultura({None:((-14,-11,-7),(14,11,7)),"teclas":((5,-11,-7),(14,11,7)),"botones":((-14,-11,-7),(-5,11,7))}[que],DADO); x,y,z=(e.p[...,k] for k in range(3))
+        if que is None:
+            # El fuelle, abierto.
+            ple=np.abs(((x/1.45)%2)-1); e.pon(np.maximum(np.maximum(np.abs(y)-(7.4+1.1*ple),np.abs(z)-(3.9+1.0*ple)),np.abs(x)-6.6)*.6,"fuelle")
+            e.tinta(np.maximum(np.maximum(.62-ple,np.abs(x)-6.4),e.d),"doblez")
+        for q in {None:(-1,1),"teclas":(1,),"botones":(-1,)}[que]:
+            e.pon(e.bloque((q*8.6,0,0),(2.3,9.2,5.4),.9),"caja"); e.pon(e.bloque((q*6.5,0,0),(.45,9.4,5.6),.2),"oro")
+            # Un filete dorado alrededor, arriba y abajo.
+            e.tinta(np.maximum(np.maximum(np.abs(np.abs(y)-7.6)-.35,np.abs(np.abs(x)-8.6)-1.5),np.maximum(4.9-np.abs(z),e.d)),"oro")
+            e.tinta(np.maximum(np.maximum(np.abs(np.hypot(np.maximum(np.abs(np.abs(x)-8.7)-.6,0),np.maximum(np.abs(z)-2.6,0))-1.0)-.3,8.7-np.abs(y)),e.d),"oro")
+            # Rejilla con forma de estrella.
+            e.tinta(np.maximum(np.maximum(np.minimum(np.abs(x-q*8.7)*2.6+np.abs(y),np.abs(x-q*8.7)+np.abs(y)*2.6)-3.4,z+5),e.d),"claro")
+        if que!="botones":
+            # El teclado, y los registros, encima de su caja.
+            e.pon(e.bloque((11.6,0,-1.8),(1.3,8.8,1.7),.2),"negro")
+            for k in range(9): e.pon(e.bloque((11.9,-7.6+k*1.9,-3.7),(1.35,.78,.5),.15),"blanco")
+            for k in (0,1,3,4,5,7): e.pon(e.bloque((11.3,-6.65+k*1.9,-4.4),(.8,.45,.4),.1),"negro")
+        if que!="teclas":
+            for i in range(2):
+                for k in range(6): e.pon(e.bola((-11.1-i*.3,-6.4+k*2.5+i*1.2,-3.0+i*1.6),(.7,.6,.6)),"blanco")
+        if que=="botones":
+            # La correa de la mano.
+            e.pon(e.tubo([(-9.6,7.6,3.4),(-12.4,5.6,2.6),(-12.8,0,2.2),(-12.4,-5.6,2.6),(-9.6,-7.6,3.4)],[.6,.7,.8,.7,.6]),"cuero")
+        if que is None:
+            e.pon(e.tubo([(-8.4,8.6,1.5),(-4.5,10.2,2.2),(4.5,10.2,2.2),(8.4,8.6,1.5)],[.6,.7,.7,.6]),"cuero")
     return e,dict(fuelle=M((196,34,52),.2),doblez=M((250,226,170),.25),caja=M((156,20,42),.85,fino=20,dibujo=lambda x,y,z,g:1+.14*np.sin(x*1.1+y*.6+np.sin(y*.9))),oro=ORO,claro=M((255,224,140),.7,metal=.3),negro=M((26,22,30),.6),blanco=M((252,248,238),.6),cuero=CUERO)
 
 def keytar():
+    """Como se cuelga: el mástil, hacia la izquierda de quien toca; las teclas, abajo, con las graves junto al mástil, y los mandos, arriba."""
     e=Escultura(((-8,-19,-4),(8,20,4)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    e.pon(np.maximum(e.bloque((0,-6,0),(5.6,11.2,1.5),1.0),-e.bloque((-7.4,-17.5,0),(4,3.4,4),0,giro(z=35))),"cuerpo"); e.tinta(np.maximum(np.maximum(-(e.bloque((0,-6,0),(5.0,10.6,9),.8)),z+.9),e.d),"filo")
-    e.pon(e.bloque((-1.6,10.2,-.1),(1.5,7.6,1.1),.4),"cuerpo"); e.pon(e.bloque((-1.6,17.6,-.1),(2.2,1.9,1.2),.5),"negro"); e.pon(e.bloque((-1.6,17.6,-1.3),(1.4,.35,.25)),"luz")
-    # Las teclas, a lo largo.
-    e.pon(e.bloque((2.6,-6,-1.5),(2.9,10.2,.35)),"negro")
-    for k in range(11): e.pon(e.bloque((2.7,-15.1+k*1.82,-2.0),(2.5,.74,.45),.1),"blanco")
-    for k in (0,1,3,4,5,7,8,10): e.pon(e.bloque((1.5,-14.2+k*1.82,-2.65),(1.35,.45,.4),.1),"negro")
-    for k,c in enumerate(("b1","b2","b3","b4")): e.pon(e.bloque((-3.0,-12.6+k*2.1,-1.7),(1.1,.65,.35),.1),c)
-    e.pon(e.bloque((-3.0,-2.0,-1.6),(1.5,2.4,.25)),"pantalla"); e.tinta(np.maximum(np.maximum(np.abs(x+3.0+0*y)-1.1,np.abs(y+2-1.3*np.sin(x*3))-.4),np.maximum(z+1.5,e.d)),"luz")
-    for k in range(3): e.pon(e.disco((-1.6,6+k*2.4,-1.3),.7,.35,.1,giro(x=90)),("b1","b3","b4")[k])
+    e.pon(np.maximum(e.bloque((0,-6,0),(5.6,11.2,1.5),1.0),-e.bloque((7.4,-17.5,0),(4,3.4,4),0,giro(z=-35))),"cuerpo"); e.tinta(np.maximum(np.maximum(-(e.bloque((0,-6,0),(5.0,10.6,9),.8)),z+.9),e.d),"filo")
+    e.pon(e.bloque((1.6,10.2,-.1),(1.5,7.6,1.1),.4),"cuerpo"); e.pon(e.bloque((1.6,17.6,-.1),(2.2,1.9,1.2),.5),"negro"); e.pon(e.bloque((1.6,17.6,-1.3),(1.4,.35,.25)),"luz")
+    # Las teclas, a lo largo, desde un do.
+    e.pon(e.bloque((-2.6,-6,-1.5),(2.9,10.2,.35)),"negro")
+    for k in range(11): e.pon(e.bloque((-2.7,3.1-k*1.82,-2.0),(2.5,.74,.45),.1),"blanco")
+    for k in (0,1,3,4,5,7,8): e.pon(e.bloque((-1.5,2.2-k*1.82,-2.65),(1.35,.45,.4),.1),"negro")
+    for k,c in enumerate(("b1","b2","b3","b4")): e.pon(e.bloque((3.0,-12.6+k*2.1,-1.7),(1.1,.65,.35),.1),c)
+    e.pon(e.bloque((3.0,-2.0,-1.6),(1.5,2.4,.25)),"pantalla"); e.tinta(np.maximum(np.maximum(np.abs(x-3.0)-1.1,np.abs(y+2-1.3*np.sin(x*3))-.4),np.maximum(z+1.5,e.d)),"luz")
+    for k in range(3): e.pon(e.disco((1.6,5+k*2.1,-1.3),.7,.35,.1,giro(x=90)),("b1","b3","b4")[k])
+    # La palanca, al alcance del pulgar.
+    e.pon(e.disco((1.6,12.6,-1.15),1.3,.3,.1,giro(x=90)),"negro"); e.pon(e.bloque((1.6,12.6,-1.75),(.95,.4,.4),.15),"luz")
     return e,dict(cuerpo=M((250,250,255),.6),filo=M((255,62,148),0,luz=True),negro=M((26,24,38),.5),blanco=M((250,248,242),.5),luz=M((80,236,255),0,luz=True),pantalla=M((22,36,64),.4),b1=M((255,86,110),0,luz=True),b2=M((255,204,70),0,luz=True),b3=M((90,226,140),0,luz=True),b4=M((90,170,255),0,luz=True))
 
 def piano():
@@ -1091,6 +1111,7 @@ MODELOS = {
     "tambor_1": (lambda: tambor(True), None), "tambor_2": (palillo, None), "tambor_3": (correa, None), "maracas_1": (lambda: maracas("rojo"), None), "maracas_2": (lambda: maracas("verde"), None),
     "triangulo_1": (lambda: triangulo(True), None), "triangulo_2": (baqueta, None), "castanuelas_1": (concha, None), "bocina_1": (lambda: bocina("cuerno"), None), "bocina_2": (lambda: bocina("pera"), None),
     "saxofon": (saxofon, suelto(0.5, alto=36, corre=(1, 1, 0))), "violin": (violin, suelto(0.5, alto=38, corre=(0, 0, 0))), "acordeon": (acordeon, suelto(0.5, alto=30, corre=(-1, -1, 0))),
+    "acordeon_1": (lambda: acordeon("teclas"), None), "acordeon_2": (lambda: acordeon("botones"), None), "acordeon_3": (lambda: acordeon("pliegue"), None),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
     "pollo_goma": (pollo, suelto(0.42, alto=34)), "dado": (dado, suelto(0.42, alto=20, primera={"escala": 0.8})), "bengala": (bengala, suelto(0.5, alto=36, corre=(1, 1, 0))), "traca": (traca, suelto(0.42, alto=38, primera={"escala": 0.7})),
@@ -1159,12 +1180,13 @@ def el_arco(q=6.5):
     g = np.stack((CUERDAS, -PASADA, np.cross(CUERDAS, -PASADA)), 1)
     return g, ROCE + PASADA * q - g @ (-1.2, -15.6, 0) * TALLA, TALLA
 
-def cruzada(alza, fuera, cae, caja, escala):
-    """Una guitarra delante del cuerpo. @param alza y fuera, los grados que el mástil sube y se separa @param cae los que la tapa mira hacia arriba @param caja dónde queda el centro de la caja"""
+def cruzada(alza, fuera, cae, caja, escala, centro=-10.5):
+    """Una guitarra, o el teclado, delante del cuerpo. @param alza y fuera, los grados que el mástil sube y se separa @param cae los que la tapa mira hacia arriba @param caja dónde queda el centro de la caja, que en la escultura está a la altura de «centro»"""
     a, f, c = np.radians((alza, fuera, cae))
     mastil = np.array((np.cos(a) * np.cos(f), -np.sin(a), -np.cos(a) * np.sin(f))); tapa = np.array((0, -np.sin(c), -np.cos(c))); tapa -= mastil * (mastil @ tapa); tapa /= np.linalg.norm(tapa)
     g = np.stack((np.cross(mastil, -tapa), mastil, -tapa), 1)
-    return g, np.array(caja) - g @ (0, -10.5, 0) * escala, escala
+    return g, np.array(caja) - g @ (0, centro, 0) * escala, escala
+TECLADO = cruzada(17, 24, 24, (-3.6, 9.0, -4.4), .56, -6)
 ESPANOLA, ELECTRICA = cruzada(26, 26, 18, (-3.4, 9.3, -4.1), .6), cruzada(32, 28, 12, (-3.4, 9.3, -4), .58)
 
 #: Los que se tocan llevándoselos a la boca o al hombro, con el modelo que se ve mientras tanto: cómo queda desde fuera y para quien lo toca. Los mueve cliente/Manos.java, que tiene los puntos a los que van las manos. «violin_2» es el arco.
@@ -1175,6 +1197,7 @@ SOPLADOS = {
     "violin_2": lambda: en_la_figura(*el_arco(), ((10.08, 24.68, 79.91), (-9.21, 2.83, -.98), .46)),
     "guitarra_1": lambda: en_la_figura(*ESPANOLA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
     "electrica_1": lambda: en_la_figura(*ELECTRICA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
+    "keytar_1": lambda: en_la_figura(*TECLADO, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
     "gaita_1": lambda: en_la_figura(np.diag((-1., -1, 1)), (0, 0, 0), 1 / PUESTA, ((42, -18, 0), (-15.5, 5.68, 2.66), .648), CENTRO)}
 
 def ficha(nombre):
@@ -1293,6 +1316,8 @@ def main():
             f.write_text(json.dumps({"model": ficha(n)}, separators=(",", ":")) + "\n")
         total += cuantos
         print(f"{n:14} {cuantos:5} rectángulos, textura de {lado}")
+    revisar(pedidos)
+    generar_iconos_objeto.main()
     print("en total,", total)
 
 

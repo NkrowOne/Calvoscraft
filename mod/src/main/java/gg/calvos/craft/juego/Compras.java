@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Vecinos;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
@@ -50,6 +51,7 @@ abstract class Compras extends Botonera {
 	 * Quien juega sin los gráficos del servidor oye en su lugar a un aldeano.
 	 */
 	static void sonar(ServerPlayer j, boolean bien) {
+		Vecinos.atiende(j, false, bien ? j.getRandom().nextBoolean() ? "aplaude" : "salta" : "encoge");
 		if (PaqueteRecursos.tiene(j) || Bedrock.es(j)) {
 			Misiones.sonar(j, bien ? MONEDAS : NUDILLOS, 0.8F, 0.96F + 0.08F * j.getRandom().nextFloat());
 		} else {
@@ -72,6 +74,12 @@ abstract class Compras extends Botonera {
 	/** Lo mismo en el chat, para lo que se paga fuera de un menú. */
 	static void decirFaltan(ServerPlayer j, int precio) {
 		j.sendSystemMessage(Texto.aviso("&c" + faltan(j, precio).replace("¤", "&e¤").replace(".", "&c. ")).append(Texto.boton("&e[Cómo conseguir monedas]", "/monedas ganar", "&7Todas las formas")));
+	}
+
+	/** Lo que se lee arriba mientras el botón de algo caro espera el segundo clic. */
+	static String quedaran(ServerPlayer j, int precio) {
+		int quedan = Parcelas.cuenta(j.getUUID()).monedas - precio;
+		return quedan == 0 ? "Te quedarás sin monedas." : (quedan == 1 ? "Te quedará ¤" : "Te quedarán ¤") + Texto.numero(quedan) + ".";
 	}
 
 	/** Lo que se contesta a quien no tiene sitio, con su sonido. */
@@ -110,7 +118,7 @@ abstract class Compras extends Botonera {
 			return new Orden(APAGADO, leFaltan(this.jugador, precio), Items.BARRIER, () -> this.contestar(faltan(this.jugador, precio)));
 		}
 		if (precio < CARO || this.seguro) {
-			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? "Confirmar por ¤" + Texto.numero(precio) : texto, Items.EMERALD, () -> {
+			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? this.confirma("¤" + Texto.numero(precio)) : texto, Items.EMERALD, () -> {
 				this.seguro = false;
 				hacer.run();
 			});

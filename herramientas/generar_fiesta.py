@@ -547,14 +547,14 @@ def sofa(nombre, w, c, COBRE=COBRE, COBRE2=COBRE2):
     return p
 
 
-def mesita(nombre="mesita", COBRE=COBRE, COBRE2=COBRE2):
+def mesita(nombre="mesita", COBRE=COBRE, COBRE2=COBRE2, copas=(-0.14, 0.13)):
     p = Pieza(nombre)
     a = Cara(0.8, 0.8)
     a.disco(0.4, 0.4, 0.4, COBRE).disco(0.4, 0.4, 0.37, (66, 42, 32)).disco(0.4, 0.4, 0.25, (78, 50, 37)).disco(0.4, 0.4, 0.24, (68, 43, 32))
     p.caja(-0.4, 0.5, -0.4, 0.4, 0.5, 0.4, arriba=a, abajo=a)
     p.caja(-0.05, 0, -0.05, 0.05, 0.5, 0.05, frente=COBRE, dorso=COBRE, izq=COBRE2, der=COBRE2)
     p.caja(-0.2, 0, -0.2, 0.2, 0.04, 0.2, frente=COBRE, dorso=COBRE, izq=COBRE2, der=COBRE2, arriba=COBRE)
-    for x, z, c, h in ((-0.14, 0.05, CORAL, 0.22), (0.13, -0.1, AMBAR, 0.26)):  # dos copas
+    for x, z, c, h in ((copas[0], 0.05, CORAL, 0.22), (copas[1], -0.1, AMBAR, 0.26)):  # dos copas
         q = Cara(0.16, h)
         q.poli([(0, 0), (0.16, 0), (0.09, h * 0.55), (0.07, h * 0.55)], (226, 236, 240), 150).poli([(0.02, h * 0.12), (0.14, h * 0.12), (0.088, h * 0.52), (0.072, h * 0.52)], c).rect(0.07, h * 0.5, 0.09, h * 0.92, (226, 236, 240)).rect(0.03, h * 0.92, 0.13, h, (226, 236, 240))
         p.caja(x - 0.08, 0.5, z, x + 0.08, 0.5 + h, z, frente=q, dorso=q)
@@ -907,7 +907,7 @@ def main():
         shutil.rmtree(RES / c / "fiesta", ignore_errors=True)
     piezas = [cabina(), altavoz(), bola(), botellero(), taburete(), sofa("sofa_granate", 2.8, (142, 44, 60)), sofa("sofa_verde", 2.4, (46, 104, 92)), sofa("sofa_azul", 2.8, (54, 76, 128)), mesita(), maquina(), fotomaton(), perchero(), cordon(),
               cartelera("cartel_bola", (112, 58, 122), dib_bola), cartelera("cartel_vinilo", (196, 88, 70), dib_vinilo), pantalla(), *(flecha_suelta(n, g, c) for n, g, c in (("izq", 270, TURQUESA), ("abajo", 180, CORAL), ("arriba", 0, AMBAR), ("der", 90, VIOLETA))),
-              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja()]
+              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja()]
     datos = {p.nombre: p.escribir() for p in piezas}
     for n, (zocalo, muro, dibujo) in PAPELES.items():
         datos[n] = papel(n, CARAS[n], zocalo, muro, dibujo).escribir()

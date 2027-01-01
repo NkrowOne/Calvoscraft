@@ -50,6 +50,7 @@ final class Pie {
 		return boton(entero, color, 5 + 56.5 * cual, 53, texto);
 	}
 
+	/** @param x el principal empieza en 61,5: se coloca en 61 y el medio píxel ya va en su dibujo */
 	private static MutableComponent boton(boolean entero, String color, double x, int ancho, String texto) {
 		int n = entero ? 1 : 0;
 		String letra = "pie_menudo";
@@ -61,7 +62,7 @@ final class Pie {
 				break;
 			}
 		}
-		return Component.empty().append(LAMINA.en(LAMINA.datos.getAsJsonArray("botones").get(n).getAsJsonObject().getAsJsonObject(color.equals(OTRO) ? DEJAR : color).get(String.valueOf(ancho)).getAsString(), (int) Math.round(x), ancho + 1, CLARO))
+		return Component.empty().append(LAMINA.en(LAMINA.datos.getAsJsonArray("botones").get(n).getAsJsonObject().getAsJsonObject(color.equals(OTRO) ? DEJAR : color).get(String.valueOf(ancho)).getAsString(), (int) x, ancho + 1, CLARO))
 			.append(LAMINA.centrar(letra + n, alto, x + ancho / 2.0, texto, color.equals(DEJAR) ? SUAVE : color.equals(SEGURO) || color.equals(OTRO) ? CLARO : TINTA));
 	}
 

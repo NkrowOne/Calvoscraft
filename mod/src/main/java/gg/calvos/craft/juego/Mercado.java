@@ -532,9 +532,16 @@ public final class Mercado {
 				}
 				case JUGADORES -> {
 					int n = this.pagina == 0 ? 1 : 0;
-					for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
-						Toldo.precio(t, n / 9, n % 9, v.precio, v.dueno.equals(yo) || tengo >= v.precio);
+					List<Puestos.Venta> l = Puestos.pagina(yo, this.pagina);
+					int espera = l.indexOf(this.armado) < 0 ? -1 : n + l.indexOf(this.armado);
+					for (Puestos.Venta v : l) {
+						if (espera < 0 || n / 9 != espera / 9 || !Toldo.tapa(espera % 9, n % 9)) {
+							Toldo.precio(t, n / 9, n % 9, v.precio, v.dueno.equals(yo) || tengo >= v.precio);
+						}
 						n++;
+					}
+					if (espera >= 0) {
+						Toldo.confirma(t, espera / 9, espera % 9, this.confirma("¤" + Texto.numero(((Puestos.Venta) this.armado).precio)));
 					}
 				}
 			}
@@ -562,11 +569,22 @@ public final class Mercado {
 		private void cobrar(Object cual, int precio, Function<ServerPlayer, String> compra) {
 			if (precio >= CARO && !this.entero() && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
 				this.armado = cual;
-				this.contestar(this.otroClic("¤" + Texto.numero(precio)));
+				this.contestar(Compras.quedaran(this.jugador, precio));
 				return;
 			}
 			this.armado = null;
 			this.contestar(compra.apply(this.jugador));
+		}
+
+		/** Lo de otro jugador. Si algo lo impide, se dice antes de pedirle que confirme. */
+		private void comprarle(Puestos.Venta v) {
+			String impide = Puestos.impide(this.jugador, v);
+			if (impide != null) {
+				this.armado = null;
+				this.contestar(impide);
+				return;
+			}
+			this.cobrar(v, v.precio, j -> Puestos.comprar(j, v));
 		}
 
 		@Override
@@ -615,6 +633,7 @@ public final class Mercado {
 				});
 			}
 			if (this.pestana == Pestana.JUGADORES) {
+				a.entrada("Puestos de los jugadores", "ui/calvos/figura-mercado", List.of(linea("&7Aquí se vende lo que ponen otros jugadores. También puedes vender tus objetos o pedir los que buscas.")), List.of(new Aspecto.Toque(Aspecto.Papel.VERDE, "Vender un objeto", this::mios)));
 				int buscan = SeCompra.abiertos(this.jugador.getUUID()).size();
 				a.directo("blocks/chest_front", "Vender un objeto", this::mios).directo("items/book_writable", buscan == 0 ? "Se compra" : "Se compra (" + buscan + ")", () -> this.irse(SeCompra::abrir));
 			}
@@ -623,7 +642,7 @@ public final class Mercado {
 				f.colocar(a, clave.equals(this.elegida), cual.equals(this.armado), () -> {
 					this.elegida = clave;
 					this.armado = cual;
-					this.contestar((this.pestana == Pestana.VENDER ? "Candela te dará ¤" : "Vas a pagar ¤") + Texto.numero(f.precio()) + ".");
+					this.contestar(this.pestana == Pestana.VENDER ? "Candela te dará ¤" + Texto.numero(f.precio()) + "." : Compras.quedaran(this.jugador, f.precio()));
 				});
 			});
 			int paginas = Puestos.paginas(this.jugador.getUUID());
@@ -747,7 +766,7 @@ public final class Mercado {
 				if (a.nota != null) {
 					notas.add("&7" + a.nota);
 				}
-				notas.add((tengo >= precio ? "&e" : "&c") + "¤" + precio);
+				notas.add(cual.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (tengo >= precio ? "&e" : "&c") + "¤" + precio);
 				ItemStack i = a.muestra.apply(this.jugador);
 				if (enOferta(a)) {
 					notas.add("&aOferta del día: " + REBAJA + " % menos");
@@ -836,8 +855,14 @@ public final class Mercado {
 				boolean mio = v.dueno.equals(yo);
 				List<String> notas = mio
 					? List.of("&e¤" + v.precio, Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
-					: List.of("&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
-				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
+					: List.of(v.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(v.precio)) : "&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
+				Consumer<ServerPlayer> pulsa = mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.comprarle(v);
+				if (this.dibujado && v.equals(this.armado) && n / 9 < 2) {
+					// El botón que pide el segundo clic también se puede pulsar. Bajo el tercer estante ya no hay casillas.
+					int x = Toldo.confirma(n % 9), primera = (x - 7) / 18;
+					this.boton(PRIMERO + n / 9 * PASO + 9 + primera, (x + Toldo.CONFIRMA - 8) / 18 - primera + 1, 1, icono(Items.EMERALD, notas.getFirst()), pulsa, x + 0.4, n / 9 * 36 + 52.4, Toldo.CONFIRMA - 0.8, 10.2);
+				}
+				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, pulsa);
 			}
 		}
 

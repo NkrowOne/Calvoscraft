@@ -20,6 +20,8 @@ COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None
 ARRIBA = -24
 #: Dónde caen los tres estantes.
 ESTANTES = (36, 72, 108)
+#: Lo que mide de ancho el botón que pide el segundo clic: cabe «Confirma con otro clic: ¤12 500». También en Toldo.java.
+CONFIRMA = 90
 
 
 def tenir(im, tono_, fuerza=1.0):
@@ -89,8 +91,8 @@ def inventario():
 
 def balda(l, y, rotulo=True, canto=10.4):
     """Un estante iluminado: el género cae en las casillas de y y los precios van en el canto."""
-    l.caja(5, y - 2.4, 166, 18.6 + canto, 4, (7, 12, 26))
-    l.caja(5.8, y - 1.6, 164.4, 17 + canto, 3.4, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
+    l.caja(5, y - 2.4, 166, 18.6 + canto, 6, (7, 12, 26))
+    l.caja(5.8, y - 1.6, 164.4, 17 + canto, 5.2, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
     for c in range(1 if rotulo else 0, 9):  # Un foco sobre cada cosa
         x = 16 + 18 * c
         luz = Lienzo(l.x, l.y, l.w, l.h)
@@ -99,9 +101,10 @@ def balda(l, y, rotulo=True, canto=10.4):
         l.im.alpha_composite(luz.im)
     # La primera casilla es el rótulo de la fila, no algo a la venta: va aparte
     if rotulo:
-        l.caja(5.8, y - 1.6, 19.4, 20, 3.4, (12, 20, 42))
+        l.caja(5.8, y - 1.6, 18.8, 20, 5.2, (12, 20, 42))
+        l.caja(12, y - 1.6, 12.6, 18, 0, (12, 20, 42))
         l.caja(24.6, y - 1.6, 1, 18.4, 0, (190, 116, 24))
-    l.caja(5, y + 16.4, 166, canto, 2.4, tono((222, 150, 44), (146, 84, 20), y + 16, y + 16.6 + canto))
+    l.caja(5, y + 16.4, 166, canto, 6, tono((222, 150, 44), (146, 84, 20), y + 16, y + 16.6 + canto), arriba=False)
     l.caja(5, y + 16.4, 166, 1, 0.5, CLARO)
 
 
@@ -109,16 +112,16 @@ def pestanas(l, todas, elegida):
     """Las pestañas de un puesto. @param todas nombre, dónde empieza y cuánto mide cada una"""
     for k, (nombre, x, w) in enumerate(todas):
         if k == elegida:
-            l.caja(x, 21.2, w, 12.4, 5, (150, 88, 20))
-            l.caja(x, 20.2, w, 12.4, 5, tono(CLARO, ORO2, 17, 34))
+            l.caja(x, 21.2, w, 12.4, 6, (150, 88, 20))
+            l.caja(x, 20.2, w, 12.4, 6, tono(CLARO, ORO2, 17, 34))
         else:
             boton(l, x, w)
         l.texto(nombre, x + w / 2, 29, 7, TINTA if k == elegida else (205, 219, 244), "ms")
 
 
 def boton(l, x, w):
-    l.caja(x, 20.2, w, 12.4, 5, (92, 132, 200))
-    l.caja(x + 0.7, 20.9, w - 1.4, 11, 4.4, tono((44, 74, 132), (30, 52, 98), 20, 33))
+    l.caja(x, 20.2, w, 12.4, 6, (92, 132, 200))
+    l.caja(x + 0.7, 20.9, w - 1.4, 11, 5.3, tono((44, 74, 132), (30, 52, 98), 20, 33))
 
 
 def estante(y, rotulo):
@@ -181,6 +184,14 @@ def gratis():
     return l.lista()
 
 
+def confirma():
+    """El botón que pide el segundo clic: va en el canto del estante, bajo lo que se acaba de pulsar."""
+    l = Lienzo(0, 0, CONFIRMA, 11)
+    l.caja(0.4, 0.4, CONFIRMA - 0.8, 10.2, 5.1, (24, 70, 42))
+    l.caja(1.1, 0.9, CONFIRMA - 2.2, 8.6, 4.3, tono((132, 222, 158), (74, 172, 104), 1, 9))
+    return l.lista()
+
+
 def ficha():
     """Lo elegido, debajo de los estantes: a la izquierda va su objeto, sobre una peana con luz."""
     l = Lienzo(4, 138, 168, 57)
@@ -208,12 +219,13 @@ def main():
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
         "gratis": [suelta(gratis(), y + 17, letras, prov, f"puesto_gratis{f}") for f, y in enumerate(ESTANTES)],
+        "confirma": [suelta(confirma(), y + 16, letras, prov, f"puesto_confirma{f}") for f, y in enumerate(ESTANTES)],
     }
     h = Hoja("busto", [busto(q) for q in QUIENES.values()], -23, letras, prov, "puesto")
     trozos["bustos"] = {clave: h.en(i, 0) for i, clave in enumerate(QUIENES)}
     (RES / "font/puesto.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [("puesto_nombre", 11, 4.6), ("puesto_monedas", 9, 4.9), ("puesto_monedas_chicas", 7, 4.2), ("puesto_frase", 7, 14.2), ("puesto_frase_larga", 6, 14), ("puesto_frase_menuda", 5, 13.8)]
-    textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.2, 23), ("mini", 4.4, 22.8), ("minimo", 3.6, 22.5))]
+    textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.2, 23), ("mini", 4.4, 22.8), ("minimo", 3.6, 22.5), ("otro", 5.6, 23.1))]
     textos += [("puesto_cosa", 8.6, 152.4), ("puesto_cosa0", 6.2, 161.6), ("puesto_cosa1", 6.2, 168.8), ("puesto_cuesta", 11, 185.6), ("puesto_queda", 6.2, 184.6)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_puesto.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")

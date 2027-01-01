@@ -193,7 +193,8 @@ public final class Escritura {
 
 	/** Antes de ejecutar un comando de los que ve un jugador. @return si no se entiende y ya se le ha explicado */
 	public static boolean explicar(ServerPlayer j, CommandSourceStack quien, String raiz, ParseResults<CommandSourceStack> orden) {
-		if (!Ordenes.visible(raiz)) {
+		// Sin partes es que el comando no está en este servidor, como /musica sin su mod: contesta Minecraft.
+		if (!Ordenes.visible(raiz) || orden.getContext().getNodes().isEmpty()) {
 			return false;
 		}
 		CommandContextBuilder<CommandSourceStack> fin = orden.getContext().getLastChild();

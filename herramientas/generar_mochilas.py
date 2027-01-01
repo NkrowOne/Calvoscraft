@@ -13,6 +13,7 @@ import math
 import numpy as np
 from PIL import Image
 
+import generar_iconos_objeto
 from modelador import RES, Modelo, azar, liso, mezcla, por
 from retrato_ivy import Foto, giro
 
@@ -341,6 +342,7 @@ def main():
             print(m.nombre, *m.escribir("mochila"))
             posturas(m.nombre, talla)
     (RES.parent.parent / "calvoscraft/mochilas.json").write_text(json.dumps({c: "#%02X%02X%02X" % rgb for c, rgb in COLORES.items()}, indent=1) + "\n")
+    generar_iconos_objeto.main()
 
 
 if __name__ == "__main__":
