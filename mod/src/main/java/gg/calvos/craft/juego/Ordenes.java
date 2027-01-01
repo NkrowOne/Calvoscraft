@@ -54,7 +54,7 @@ public final class Ordenes {
 			VISIBLES.put(nombre, Set.of());
 		}
 		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa"));
-		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
+		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "fotos", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
 		VISIBLES.put("misiones", Set.of("recados"));

@@ -1096,9 +1096,9 @@
  "bedrock": "Están en la segunda planta de la Sala de Fiestas. Toca una y elige el nivel. Muévete en la dirección de cada flecha cuando llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez."},
 
 {"id": "fotomaton", "tema": "el fotomatón",
- "preguntas": ["cómo me hago una foto en el fotomatón", "dónde está el fotomatón", "cómo funciona el fotomatón", "cuántas fotos puedo hacerme"],
- "respuesta": "Está en la segunda planta de la Sala de Fiestas. Haz clic en él y quédate delante hasta que termine la cuenta atrás. Caben cuatro personas y la foto es un mapa que puedes colgar en un marco. Tienes tres al día.",
- "bedrock": "Está en la segunda planta de la Sala de Fiestas. Tócalo y quédate delante hasta que termine la cuenta atrás. Caben cuatro personas y la foto es un mapa que puedes colgar en un marco. Tienes tres al día."},
+ "preguntas": ["cómo me hago una foto en el fotomatón", "dónde está el fotomatón", "cómo funciona el fotomatón", "cuántas fotos puedo hacerme", "cómo cuelgo mis fotos en la parcela", "he perdido mi foto del fotomatón", "poner mis fotos en mi casa"],
+ "respuesta": "Está en la segunda planta de la Sala de Fiestas. Haz clic en él y quédate delante. Caben cuatro personas y tienes tres fotos al día. Para colgarlas en tu parcela, escribe allí \"/parcela fotos\" en modo creativo.",
+ "bedrock": "Está en la segunda planta de la Sala de Fiestas. Tócalo y quédate delante. Caben cuatro personas y tienes tres fotos al día. Para colgarlas en tu parcela, escribe allí \"/parcela fotos\" en modo creativo."},
 
 {"id": "sala_fiestas", "tema": "la música de la Sala de Fiestas",
  "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
