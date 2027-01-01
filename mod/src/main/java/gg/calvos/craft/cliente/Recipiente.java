@@ -289,7 +289,7 @@ public final class Recipiente {
 	}
 
 	/** El de la ventana abierta. */
-	public static int[] marco() {
+	static int[] marco() {
 		return puesto == null ? null : marco(puesto.pantalla);
 	}
 
@@ -422,10 +422,6 @@ public final class Recipiente {
 	/** Si hay sitio para «Tu inventario»: en una pantalla baja, solo cuando la ventana de Minecraft ya lo dejaba. */
 	private boolean cabeRotulo() {
 		return !this.justa || this.estacion.baja <= 0;
-	}
-
-	int abajo() {
-		return this.abajo;
 	}
 
 	int mio() {

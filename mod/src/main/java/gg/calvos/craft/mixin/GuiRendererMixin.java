@@ -53,7 +53,7 @@ abstract class GuiRendererMixin {
 	@ModifyExpressionValue(method = "submitBlitFromItemAtlas", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/SamplerCache;getRepeat(Lcom/mojang/renderpearl/api/textures/FilterMode;)Lcom/mojang/renderpearl/api/textures/GpuSampler;"))
 	private GpuSampler calvoscraft$media(GpuSampler suyo, GuiItemRenderState objeto) {
 		Matrix3x2f sitio = objeto.pose();
-		// Los que un menú enseña ampliados se quedan con sus puntos; los reducidos se suavizan, como los de las casillas.
-		return sitio.m00 <= 1 && sitio.m11 <= 1 ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR) : suyo;
+		// Los que un menú enseña ampliados se quedan con sus puntos.
+		return sitio.m00 == 1 && sitio.m11 == 1 ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR) : suyo;
 	}
 }
