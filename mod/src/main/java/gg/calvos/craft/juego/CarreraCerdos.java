@@ -154,10 +154,11 @@ final class CarreraCerdos {
 		if (de(j.getUUID()) != null) {
 			return "Ya tienes un cerdo en esta carrera.";
 		}
-		Caja.Jugada jugada = Caja.abrir(j, JUEGO, monedas, monedas);
-		if (jugada == null) {
-			return "No puedes apostar ¤" + monedas + " ahora.";
+		String no = Suerte.impide(j, monedas);
+		if (no != null) {
+			return no + ".";
 		}
+		Caja.Jugada jugada = Caja.abrir(j, JUEGO, monedas, monedas);
 		Apuesta a = new Apuesta(j.getUUID(), cerdo, monedas, jugada);
 		jugada.alIrse(() -> marcharse(a));
 		APUESTAS.add(a);

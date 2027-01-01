@@ -212,13 +212,14 @@ final class MesaRuleta {
 					return "Con lo que ya tienes, pasas de ¤" + POR_TIRADA + " en esta tirada.";
 				}
 				if (!a.jugada.subir(j, total)) {
-					return "No puedes apostar ¤" + total + " más ahora.";
+					return Suerte.faltan(j, total) + " para apostar ¤" + total + " más.";
 				}
 			} else {
-				Caja.Jugada jugada = Caja.abrir(j, JUEGO, total, total);
-				if (jugada == null) {
-					return "No puedes apostar ¤" + total + " ahora.";
+				String no = Suerte.impide(j, total);
+				if (no != null) {
+					return no + ".";
 				}
+				Caja.Jugada jugada = Caja.abrir(j, JUEGO, total, total);
 				Apuesta nueva = a = new Apuesta(j.getUUID(), jugada);
 				jugada.alIrse(() -> this.marcharse(nueva));
 				this.apuestas.add(a);

@@ -230,6 +230,12 @@ abstract class MenuMesa extends Botonera {
 		return pieza("pie_" + clase, sitio).append(LAMINA.centrar(alto == 6 ? "mesas_pie_chico" : "mesas_pie", alto, c[0] + c[1] / 2, texto, clase.equals("oro") ? TINTA : clase.equals("gris") ? 0xA99C98 : CLARO));
 	}
 
+	/** El de apostar; en gris y con lo que le falta, si no le llegan las monedas. */
+	protected final MutableComponent pieApostar(String texto) {
+		String faltan = Suerte.faltan(this.jugador, this.apuesta());
+		return faltan == null ? pie("oro", 3, texto) : pie("gris", 3, faltan);
+	}
+
 	/** Dónde empieza y lo que mide cada botón de abajo: lo mismo que en los demás menús, con los colores del Casino. */
 	protected static final double[][] PIE = {{Pie.IZQUIERDA, Pie.CORTO}, {Pie.DERECHA, Pie.CORTO}, {Pie.ULTIMO, Pie.CORTO}, {Pie.DERECHA, Pie.LARGO}};
 	protected static final double PIE_Y = 198, PIE_ALTO = Pie.ALTO;
