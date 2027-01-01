@@ -33,7 +33,7 @@ final class MenuAmigos {
 	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo";
 	/** Se ha pulsado en la ventana de los amigos, o en la ficha de uno: se vuelve a ella. */
 	static final String LISTA = "lista", FICHA = "ficha";
-	private static final int POR_PAGINA = 9, SOLICITUDES = 5, ENVIADAS = 4;
+	private static final int POR_PAGINA = 9, SOLICITUDES = 9, ENVIADAS = 4;
 
 	private static final Buscador.Uso A_QUIEN = Buscador.uso(new Buscador.Uso(
 		"amigos", ANADIR, "¿A quién quieres enviar una solicitud de amistad?", "/amigos añadir %s " + LISTA, MenuAmigos::posibles,
