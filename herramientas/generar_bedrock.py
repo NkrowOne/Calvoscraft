@@ -1432,14 +1432,20 @@ def mesas():
         gorro = sum(cubos(f"suerte/gorro_{i + 1}", atlas, 1, (0, 8, -10)).values(), [])
         guardar(BEDROCK / f"textures/entity/cerdo/g{i}.png", atlas.imagen())
         formas.append(geometria(f"cerdo.g{i}", atlas.ancho, atlas.alto, [{**h, "cubes": gorro} if h["name"] == "cabeza" else h for h in esqueleto]))
+    atlas, alto = Atlas(), 16 * n("FLECHA")
+    flecha = sum(cubos("suerte/flecha", atlas, 1, (0, alto, 0)).values(), [])
+    guardar(BEDROCK / "textures/entity/cerdo/flecha.png", atlas.imagen())
+    formas.append(geometria("cerdo.flecha", atlas.ancho, atlas.alto, [esqueleto[0], {"name": "flecha", "parent": "todo", "pivot": [0, alto, 0], "cubes": flecha}]))
     guardar(BEDROCK / "models/entity/cerdo.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     anda = "math.cos(q.modified_distance_moved * 38.17 * 1.6) * math.min(q.modified_move_speed * 1.4, 1)"
     comun = {"materials": [{"*": "Material.default"}]}
-    entidad("cerdo", ["piel", "barro", *(f"g{i}" for i in range(6))], ["barro", *(f"{q}{i}" for q in "pg" for i in range(6))], {
+    entidad("cerdo", ["piel", "barro", "flecha", *(f"g{i}" for i in range(6))], ["barro", "flecha", *(f"{q}{i}" for q in "pg" for i in range(6))], {
         "piel": {"arrays": {"textures": {"Array.pieles": [f"Texture.p{i}" for i in range(6)]}}, "geometry": "Geometry.piel", "textures": [f"Array.pieles[{P('cual')}]"], **comun},
         "gorro": {"arrays": {"geometries": {"Array.formas": [f"Geometry.g{i}" for i in range(6)]}, "textures": {"Array.gorros": [f"Texture.g{i}" for i in range(6)]}}, "geometry": f"Array.formas[{P('cual')}]", "textures": [f"Array.gorros[{P('cual')}]"], **comun},
-        "barro": {"geometry": "Geometry.barro", "textures": ["Texture.barro"], "part_visibility": [{"*": f"{P('barro')} == 1"}], **comun}},
-        animaciones={"corre": {"loop": True, "bones": {**{f"pata_{q}": {"rotation": [f"{s}({anda}) * 55", 0, 0]} for q, s in (("a", ""), ("b", "-"), ("c", "-"), ("d", ""))}, "cabeza": {"rotation": [f"({anda}) * 6 + math.sin(q.life_time * 60) * 2", 0, 0]}}}},
+        "barro": {"geometry": "Geometry.barro", "textures": ["Texture.barro"], "part_visibility": [{"*": f"{P('barro')} == 1"}], **comun},
+        "flecha": {"geometry": "Geometry.flecha", "textures": ["Texture.flecha"], "part_visibility": [{"*": f"{P('flecha')} == 1"}], **comun, **brillo(1, 1)}},
+        animaciones={"corre": {"loop": True, "bones": {**{f"pata_{q}": {"rotation": [f"{s}({anda}) * 55", 0, 0]} for q, s in (("a", ""), ("b", "-"), ("c", "-"), ("d", ""))}, "cabeza": {"rotation": [f"({anda}) * 6 + math.sin(q.life_time * 60) * 2", 0, 0]},
+            "flecha": {"rotation": [0, DE_FRENTE, 0], "position": [0, "math.sin(q.life_time * 360) * 1.6", 0]}}}},
         scripts={"animate": ["corre"]})
 
     # La pizarra de la taquilla: lo que paga cada cerdo y cómo va la carrera. Un punto de su modelo, a escala.
