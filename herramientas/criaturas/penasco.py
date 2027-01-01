@@ -2,13 +2,13 @@
 
 import numpy as np
 
-from criaturas.criatura import espejo, montar
-from criaturas.pelaje import celdas, hebras, hueso, ruido, suave, tono, tonos
+from criaturas.criatura import montar, parpadea
+from criaturas.pelaje import celdas, hueso, ruido, suave, tono, tonos
 from escultor import giro
 from liso import unitario
 from molde import Molde
 
-CENTRO, ZOOM, MEDIDA = (0, 18, 0), 5.0, (520, 400)
+CENTRO, ZOOM, MEDIDA = (0, 18, -2), 6.6, (540, 420)
 #: La cúpula del caparazón: su centro y sus radios.
 CUPULA, RADIOS = np.array((0, 15.0, 2.0)), np.array((19.5, 17.5, 21.5))
 LADOS = ((0, 1), (1, -1))
@@ -17,6 +17,7 @@ HUESOS = {
     "tronco": ("raiz", (0, 13.5, 1)),
     "cuello": ("tronco", (0, 12.5, -15)),
     "cabeza": ("cuello", (0, 14.5, -23.5)),
+    "ojos": ("cabeza", (0, 16.3, -30.4)),
     "mandibula": ("cabeza", (0, 12.2, -26.0)),
     "cola": ("tronco", (0, 10.5, 20)),
     "maza": ("cola", (0, 7.6, 28.5)),
@@ -62,24 +63,43 @@ def piedra(P, N, t=0.5, s=1):
 
 
 def verde(P):
-    a, b, _ = celdas(P, 0.9, 7)
-    r = ruido(P, 3.0, 3, 73)
-    return tonos(r * 0.8 + 0.35 * (b - a), (0.2, (58, 92, 38)), (0.5, (98, 140, 52)), (0.85, (156, 188, 78)))
+    """Musgo mullido, con alguna flor blanca."""
+    a, b, _ = celdas(P, 1.15, 7)
+    c = tonos(ruido(P, 3.6, 3, 73) * 0.85 + 0.30 * (b - a), (0.2, (50, 84, 36)), (0.45, (88, 130, 48)), (0.7, (128, 166, 62)), (0.9, (170, 198, 90)))
+    d, _, z = celdas(P, 3.4, 74)
+    return tono(c, (246, 242, 222), ((d < 0.16) & (z > 0.62)) * 0.95)
+
+
+def _grietas(P):
+    """Las junturas de las placas que quedan cerca de los cristales, por donde se ve la luz de dentro."""
+    g, _ = _placa(P)
+    cerca = np.min([np.linalg.norm(P - _sobre(v)[0], axis=-1) / (0.9 * alto + 2.2) for v, alto, _ in VETAS], 0)
+    return (g < 0.62 * np.clip(1.25 - cerca, 0, 1)) & (P[..., 1] > 13)
 
 
 def losa(P, N):
     g, i = _placa(P)
     azar = np.abs(np.sin(i * 12.9898 + 4.1) * 43758.5453) % 1
-    c = piedra(P, N, 0.40 + 0.22 * azar + 0.05 * np.sin(g * 3.4 + 3 * ruido(P, 3, 2, 39)))
-    c = tono(c, c * np.array((1.06, 0.99, 0.90)), (azar > 0.55) * 0.8)
+    c = piedra(P, N, 0.38 + 0.24 * azar + 0.06 * np.sin(g * 2.6 + 3 * ruido(P, 3, 2, 39)))
+    c = tono(c, c * np.array((1.07, 0.99, 0.88)), (azar > 0.55) * 0.8)
     c = tono(c, (46, 44, 52), suave(0.75, 0.25, g))
     m = np.maximum(_musgo(P), suave(0.9, 0.3, g) * suave(0.50, 0.58, ruido(P, 5, 2, 75) + 0.1 * suave(14, 30, P[..., 1])))
-    return tono(c, verde(P), m * suave(-0.5, 0.05, N[..., 1]))
+    c = tono(c, verde(P), m * suave(-0.5, 0.05, N[..., 1]))
+    return np.where(_grietas(P)[..., None], tonos(g, (0.0, (214, 255, 252)), (0.35, (88, 224, 236)), (0.7, (28, 132, 166))), c)
 
 
 def _relieve(P):
     g, _ = _placa(P)
-    return 1.25 * suave(0.1, 1.5, g) + 0.16 * np.sin(g * 3.4) + 0.5 * ruido(P, 2.0, 2, 77) + 0.7 * _musgo(P)
+    m = _musgo(P)
+    return 1.25 * suave(0.1, 1.5, g) + 0.17 * np.sin(g * 2.6) * (1 - m) + 0.5 * ruido(P, 2.0, 2, 77) + m * (0.7 + 0.5 * ruido(P, 1.1, 2, 78))
+
+
+def canto(P, N):
+    """Roca partida en lascas, cada una de un tono, con musgo en lo de arriba."""
+    a, b, z = celdas(P, 2.9, 92)
+    c = piedra(P, N, 0.34 + 0.30 * z, 2)
+    c = tono(c * 0.55, c, suave(0.03, 0.16, b - a))
+    return tono(c, verde(P), suave(0.57, 0.63, ruido(P, 4, 3, 91)) * suave(0.2, 0.7, N[..., 1]))
 
 
 def cuero(P, N):
@@ -108,14 +128,14 @@ def seta(P, N):
 
 
 PALETA = {
-    "losa": dict(c=(1, 1, 1), pinta=losa, bulto=_relieve, filo=0.25, brillo=0.06),
-    "roca": dict(c=(1, 1, 1), pinta=lambda P, N: tono(piedra(P, N, 0.55, 2), verde(P), suave(0.55, 0.62, ruido(P, 5, 3, 91)) * suave(0.2, 0.7, N[..., 1])), bulto=lambda P: 0.7 * ruido(P, 2.0, 3, 92), filo=0.45, brillo=0.06),
+    "losa": dict(c=(1, 1, 1), pinta=losa, bulto=_relieve, filo=0.25, brillo=0.06, luz=_grietas),
+    "roca": dict(c=(1, 1, 1), pinta=canto, bulto=lambda P: (lambda q: 0.9 * suave(0.02, 0.30, q[1] - q[0]) + 1.3 * q[2])(celdas(P, 2.9, 92)), filo=0.5, brillo=0.06),
     "dolmen": dict(c=(1, 1, 1), pinta=lambda P, N: tono(piedra(P, N, 0.72, 3), verde(P), suave(0.60, 0.66, ruido(P, 3.5, 3, 93) + 0.10 * (N[..., 1] > 0.6))), bulto=lambda P: 0.45 * ruido(P, 1.6, 3, 94), filo=0.5),
     "cuero": dict(c=(1, 1, 1), pinta=cuero, bulto=lambda P: (lambda q: 0.5 * suave(0.05, 0.35, q[1] - q[0]))(celdas(P, (2.1, 1.7, 2.1), 81)), brillo=0.10),
     "panza": dict(c=(1, 1, 1), pinta=panza, brillo=0.08),
     "negro": dict(c=(22, 20, 24)),
     "boca": dict(c=(140, 62, 60), pinta=lambda P, N: 0.8 + 0.35 * ruido(P, 1.2, 2, 95), brillo=0.25),
-    "pico": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, (1.2, 4, 1.2), 3, 96), (0.2, (64, 50, 40)), (0.6, (104, 82, 60)), (0.9, (150, 122, 88))), brillo=0.35, fino=14, filo=0.4),
+    "pico": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, (1.1, 4.5, 1.1), 3, 96) + 0.30 * suave(13.5, 10.5, P[..., 1]), (0.2, (52, 42, 40)), (0.5, (84, 68, 56)), (0.8, (142, 118, 86)), (1.05, (226, 206, 160))), brillo=0.45, fino=12, filo=0.45),
     "una": dict(c=(1, 1, 1), pinta=hueso, brillo=0.3, filo=0.3),
     "cristal": dict(c=(1, 1, 1), pinta=facetas, luz=True),
     "seta": dict(c=(1, 1, 1), pinta=seta, brillo=0.3),
@@ -177,30 +197,33 @@ def esculpir(px=2.9):
     m.pon(m.bola((0, 12.6, 2), (16.4, 7.2, 18.6)), "cuero", 0, "cuerpo")
     m.quita(m.bloque((0, 0.8, 2), (40, 4.6, 40)), 2.0, "cuerpo")
     m.tinta(m.bloque((0, 4, 1), (11.5, 3.4, 15.5), 3), "panza", "cuerpo")
-    m.tinta(m.bola((0, 12.6, -17.6), (7.4, 5.4, 4.6)), "negro", "cuerpo")
-    m.pon(m.tubo([(0, 12.6, -13), (0, 13.4, -20), (0, 14.6, -25.5)], (5.6, 5.2, 5.0)), "cuero", 0, "cuello")
+    m.quita(m.bola((0, 11.4, -20.5), (8.4, 5.0, 10.5)), 0.8, "cuerpo")
+    m.tinta(m.bola((0, 11.6, -20), (9.4, 5.8, 11.0)), "negro", "cuerpo")
+    m.pon(m.tubo([(0, 11.4, -7), (0, 12.6, -14), (0, 13.4, -20), (0, 14.6, -25.5)], (5.0, 5.4, 5.2, 5.0)), "cuero", 0, "cuello")
     for z in (-17.4, -20.0, -22.6):  # los pliegues
         m.quita(m.aro((0, 13.2 + (-15 - z) * 0.14, z), 5.6, 0.55, giro(x=90)), 0.9, "cuello")
     # --- La cabeza --------------------------------------------------------------------------------------------------------------------
-    m.pon(m.bola((0, 15.4, -28.0), (6.8, 5.8, 6.6)), "cuero", 0, "cabeza")
+    m.pon(m.bola((0, 15.4, -27.6), (6.9, 5.8, 6.4)), "cuero", 0, "cabeza")
     for s in (1, -1):
-        m.pon(m.bola((s * 4.6, 13.8, -27.0), (3.2, 3.6, 4.4)), "cuero", 2.5, "cabeza")
-        m.pon(m.bola((s * 5.0, 16.4, -31.0), 2.1), "negro", 0.8, "cabeza")
-    m.pon(m.tubo([(0, 15.2, -31), (0, 14.4, -36.4)], (4.6, 2.6)), "pico", 2.0, "cabeza")
-    m.pon(m.tubo([(0, 15.4, -36.4), (0, 11.8, -38.4)], (2.0, 0.5)), "pico", 1.4, "cabeza")
+        m.pon(m.bola((s * 4.7, 13.8, -26.6), (3.3, 3.6, 4.4)), "cuero", 2.5, "cabeza")
+    m.pon(m.tubo([(0, 15.6, -30), (0, 15.4, -34.6), (0, 14.2, -37.2)], (4.9, 3.9, 2.5)), "pico", 1.6, "cabeza")
+    m.pon(m.tubo([(0, 14.6, -37.2), (0, 12.2, -38.9), (0, 9.9, -38.9)], (2.1, 1.3, 0.25)), "pico", 1.2, "cabeza")
+    m.pon(m.hueso((0, 18.6, -31), (0, 15.8, -38.0), 1.5, 1.0), "pico", 1.4, "cabeza")
     for s in (1, -1):
-        m.quita(m.bola((s * 1.5, 16.0, -37.6), (0.6, 0.5, 0.9)), 0.3, "cabeza")
-    m.quita(m.bloque((0, 8.6, -32), (9, 3.6, 7)), 0.5, "cabeza")
-    m.tinta(m.bloque((0, 11.6, -31), (3.4, 1.4, 5.4)), "boca", "cabeza")
+        m.quita(m.bola((s * 2.0, 16.3, -37.0), (0.8, 0.5, 0.9), giro(0, s * 30, 0)), 0.3, "cabeza")
+        m.quita(m.bola((s * 6.3, 16.2, -30.6), (2.6, 2.3, 2.3)), 0.8, "cabeza")
+    m.quita(m.bloque((0, 8.9, -31), (9, 3.7, 6.6)), 0.5, "cabeza")
+    m.tinta(m.bloque((0, 11.9, -31), (3.4, 1.4, 5.6)), "boca", "cabeza")
     # El yelmo de piedra, con las cejas echadas sobre los ojos.
-    m.pon(m.bola((0, 20.2, -26.6), (7.4, 2.5, 6.8), giro(x=-9)), "roca", 0.6, "cabeza")
+    m.pon(m.bola((0, 20.4, -25.8), (7.2, 2.6, 7.0), giro(x=-9)), "roca", 0.6, "cabeza")
     for s in (1, -1):
-        m.pon(m.hueso((s * 2.2, 18.9, -33.0), (s * 7.4, 20.2, -29.4), 1.7, 1.9), "roca", 1.2, "cabeza")
-        m.pon(m.hueso((s * 7.2, 20.0, -28.8), (s * 8.4, 19.4, -22.8), 1.7, 1.0), "roca", 1.2, "cabeza")
-    m.pon(m.hueso((0, 19.0, -33.0), (0, 21.8, -25), 1.6, 2.0), "roca", 1.0, "cabeza")
-    m.pon(m.tubo([(0, 11.0, -25), (0, 10.2, -35.4)], (4.2, 2.5)), "pico", 0, "mandibula")
-    m.pon(m.bola((0, 10.8, -26), (4.8, 2.4, 3.6)), "cuero", 1.5, "mandibula")
-    m.quita(m.bloque((0, 14.6, -31), (9, 2.4, 9)), 0.4, "mandibula")
+        m.pon(m.hueso((s * 1.8, 18.7, -34.0), (s * 7.4, 20.3, -29.2), 1.6, 2.0), "roca", 1.0, "cabeza")
+        m.pon(m.hueso((s * 7.2, 20.2, -28.8), (s * 8.8, 20.6, -20.6), 1.9, 0.9), "roca", 1.0, "cabeza")
+        m.pon(m.bola((s * 7.4, 13.6, -24.6), (1.9, 3.0, 3.2)), "roca", 0.6, "cabeza")
+    m.pon(m.hueso((0, 19.2, -34.0), (0, 22.4, -24), 1.5, 2.1), "roca", 0.9, "cabeza")
+    m.pon(m.tubo([(0, 10.9, -25), (0, 10.0, -35.0), (0, 11.0, -36.6)], (4.3, 2.6, 1.0)), "pico", 0, "mandibula")
+    m.pon(m.bola((0, 10.8, -25.6), (5.0, 2.5, 3.8)), "cuero", 1.5, "mandibula")
+    m.quita(m.bloque((0, 14.9, -31), (9, 2.6, 9)), 0.4, "mandibula")
     m.tinta(m.bloque((0, 12.0, -31), (2.7, 0.9, 5.2)), "boca", "mandibula")
     # --- La cola y las patas --------------------------------------------------------------------------------------------------------------
     m.pon(m.tubo([(0, 11, 17), (0, 9.4, 24), (0, 7.6, 29)], (4.6, 3.6, 2.6)), "cuero", 0, "cola")
@@ -212,15 +235,17 @@ def esculpir(px=2.9):
     for k in (0, 1):
         for j, s in LADOS:
             n, (x, _, z) = f"{k}{j}", eje[f"pie{k}{j}"]
-            m.pon(m.tubo([(s * 15.6, 13.2, z - (-0.8 if k else 0.8) * -1), (x, 8.4, z), (x, 3.0, z)], (6.2, 5.5, 4.6)), "cuero", 0, f"pierna{n}")
+            rodilla = eje[f"pierna{n}"]
+            m.pon(m.tubo([(s * 9.6, 15.0, z * 0.90), rodilla * (0.88, 1, 1)], (5.0, 5.6)), "cuero", 0, f"muslo{n}")
+            m.pon(m.tubo([rodilla * (0.88, 1, 1), (x, 3.0, z)], (5.5, 4.7)), "cuero", 0, f"pierna{n}")
             d = unitario((s * 0.72, 0.0, -0.7 if k == 0 else 0.25))  # las placas de delante
-            for y, r in ((10.2, 2.7), (6.6, 2.3)):
-                m.pon(m.bola((x, y, z) + d * 4.6, (r, 2.1, r)), "roca", 0.6, f"pierna{n}")
+            m.pon(m.bola((x, 12.0, z) + d * 3.7, (2.7, 2.3, 2.7)), "roca", 0.8, f"muslo{n}")
+            m.pon(m.bola((x, 6.4, z) + d * 4.3, (2.6, 2.2, 2.6)), "roca", 0.6, f"pierna{n}")
             m.pon(m.disco((x, 2.0, z), 5.3, 2.0, 1.5), "cuero", 0, f"pie{n}")
     # --- Las mallas -------------------------------------------------------------------------------------------------------------------------
     m.pieza("tronco", eje["tronco"], (0, 19.5, 2))
     m.funda("caparazon", [(0, 11.9, 2), (0, 34.6, 2)], 20, (0.0, 0.09, 0.21, 0.36, 0.52, 0.68, 0.82, 0.93), puntas="B", arriba=(0, 0, -1), con=("cuerpo",))
-    m.funda("cuerpo", [(0, 15, 2), (0, 5.2, 2)], 14, (0.0, 0.36, 0.72, 0.97), puntas="b", arriba=(0, 0, -1))
+    m.funda("cuerpo", [(0, 15.5, 2), (0, 5.2, 2)], 16, (0.0, 0.30, 0.62, 0.84, 0.985), puntas="b", arriba=(0, 0, -1))
     # Lo que le ha crecido encima.
     for i, (v, alto, n) in enumerate(VETAS):
         p, d = _sobre(v, -0.6)
@@ -246,15 +271,17 @@ def esculpir(px=2.9):
         p, d = _sobre(v, -0.2)
         a = azar.uniform(0, np.pi)
         u = unitario(np.cross(d, (np.cos(a), 0, np.sin(a))))
-        m.flecos([p - u * 2.6, p + u * 2.6], unitario(d + (0, 1.0, 0)), azar.uniform(2.6, 4.0), hierba, 1, 1.1, 0.0, raiz=0.05, px=4, semilla=int(100 + 50 * a))
+        alto = azar.uniform(3.6, 5.0)
+        m.flecos([p - u * 2.4 - d * 0.9, p + u * 2.4 - d * 0.9], unitario(d + (0, 1.0, 0)), lambda t, alto=alto: alto * (1 - 1.5 * (t - 0.5) ** 2), hierba, 1, 0.8, azar.uniform(-0.25, 0.25), raiz=0.0, px=4.5, semilla=int(100 + 50 * a), hondo=0.35)
     m.pieza("cuello", eje["cuello"])
-    m.funda("cuello", [(0, 12.6, -12.5), (0, 13.4, -20), (0, 14.6, -26)], 10, (0.0, 0.34, 0.66, 1.0), puntas="b")
+    m.funda("cuello", [(0, 11.5, -7.5), (0, 13.2, -18), (0, 14.6, -26)], 10, (0.0, 0.36, 0.68, 1.0), puntas="b")
     m.pieza("cabeza", eje["cabeza"])
-    m.funda("cabeza", [(0, 16.4, -20.6), (0, 16.6, -27), (0, 15.4, -34), (0, 13.8, -39)], 12, (0.03, 0.16, 0.32, 0.46, 0.58, 0.70, 0.83, 0.95), puntas="ab")
-    for s in (1, -1):
-        d = unitario((s * 0.86, 0.05, -0.62))
-        m.estampa(np.array((s * 5.0, 16.3, -31.0)) + d * 2.3, d, 3.9, 3.9, lambda a, b, s=s: ojo(a / 1.9, b / 1.9, 0.42 - 0.38 * a * s / 1.9), luz=True, px=6)
+    m.funda("cabeza", [(0, 17.0, -19.4), (0, 17.0, -27), (0, 15.6, -34), (0, 12.6, -40)], 12, (0.03, 0.17, 0.32, 0.46, 0.57, 0.68, 0.80, 0.92), puntas="aB")
     _cristales(m, np.array((0, 21.6, -27.6)), unitario((0, 1, -0.25)), 7.0, 3, 21)
+    m.pieza("ojos", eje["ojos"])
+    for s in (1, -1):
+        d = unitario((s * 0.84, 0.06, -0.60))
+        m.estampa(np.array((s * 4.6, 16.3, -30.4)) + d * 1.9, d, 4.0, 4.0, lambda a, b, s=s: ojo(a / 1.95, b / 1.95, 0.44 - 0.40 * a * s / 1.95), luz=True, px=6)
     m.pieza("mandibula", eje["mandibula"])
     m.funda("mandibula", [(0, 10.6, -22.4), (0, 10.4, -38)], 8, (0.05, 0.3, 0.62, 0.9), puntas="ab")
     m.pieza("cola", eje["cola"])
@@ -265,8 +292,12 @@ def esculpir(px=2.9):
     for k in (0, 1):
         for j, s in LADOS:
             n, (x, _, z) = f"{k}{j}", eje[f"pie{k}{j}"]
+            rodilla = eje[f"pierna{n}"] * (0.88, 1, 1)
+            m.pieza(f"muslo{n}", eje[f"muslo{n}"])
+            fuera = unitario(rodilla - (s * 9.6, 15.0, z * 0.90))
+            m.funda(f"muslo{n}", [np.array((s * 9.6, 15.0, z * 0.90)) - fuera * 5.0, rodilla + fuera * 5.4], 9, (0.10, 0.40, 0.68, 0.90), puntas="b", arriba=(0, 0, -1), con=(f"pierna{n}",))
             m.pieza(f"pierna{n}", eje[f"pierna{n}"])
-            m.funda(f"pierna{n}", [(s * 15.4, 16.0, z), (x, 9, z), (x, 1.6, z)], 9, (0.1, 0.34, 0.6, 0.86), puntas="", arriba=(0, 0, -1))
+            m.funda(f"pierna{n}", [rodilla + (0, 4.6, 0), (x, 1.6, z)], 9, (0.05, 0.28, 0.58, 0.92), puntas="a", arriba=(0, 0, -1), con=(f"muslo{n}",))
             m.pieza(f"pie{n}", eje[f"pie{n}"])
             m.funda(f"pie{n}", [(x, 4.6, z), (x, 0, z)], 9, (0.14, 0.45, 0.99), puntas="ab", arriba=(0, 0, -1))
             for a in (-38, 0, 38):
@@ -294,11 +325,11 @@ def figura(molde):
     nada = {**c(), **cara(), **rabo()}
 
     # Mastica con calma, mira a un lado y a otro y se sacude las hojas.
-    f.marcha("reposo", 8.0, rumbo="quieto", claves=[
+    f.marcha("reposo", 8.0, rumbo="quieto", claves=parpadea([
         (0, nada), (0.08, {**c(-0.5), **cara(-4, -4, 5)}), (0.12, cara(-5, -4, 0)), (0.16, cara(-4, -5, 6)), (0.20, cara(-5, -4, 0)), (0.24, {**c(0.1), **cara(-3, -3, 5)}), (0.28, cara(-2, -2, 0)),
         (0.38, {**c(-0.3, 0, 0, 0.4), **cara(6, 4, 0, 26), **rabo(0, -9)}), (0.50, {**cara(7, 3, 0, 28, 4)}), (0.62, {**c(0.1, 0, 0, -0.4), **cara(4, 2, 0, -24), **rabo(0, 9)}), (0.70, cara(4, 3, 0, -25, -4)),
         (0.78, {**c(-1.2, 0.4), **cara(-6, -6)}), (0.80, c(-0.8, 0.4, 0, 0, 2.2)), (0.82, c(-0.8, 0.4, 0, 0, -2.2)), (0.84, {**c(-0.8, 0.4, 0, 0, 1.8), **cara(-8, -4, 0, 0, 8)}), (0.86, {**c(-0.8, 0.4, 0, 0, -1.4), **cara(-8, -4, 0, 0, -8)}), (0.90, {**c(0.2), **cara(6, 8, 12)}), (0.95, cara(3, 3, 0)),
-        (1, nada)])
+        (1, nada)], 0.21, 0.50, 0.535, 0.81, 0.925, dura=8.0))
     va = lambda y, s, gx=0.0: {**c(y, 0, gx, 1.5 * s, 3.4 * s, 2.2 * s), **rabo(0, -8 * s)}
     paso = {"pie00": 0.25, "pie10": 0.0, "pie01": 0.75, "pie11": 0.5}
     f.marcha("paso", 14, 0.7, paso, [(0, {**va(-0.9, 1), **cara(-5, 4)}), (0.25, {**va(0.1, 0.3), **cara(1, -1)}), (0.5, {**va(-0.9, -1), **cara(-5, 4)}), (0.75, {**va(0.1, -0.3), **cara(1, -1)}), (1, {**va(-0.9, 1), **cara(-5, 4)})], alto=2.6, apoyo=0.70, punta=10)
@@ -312,50 +343,51 @@ def figura(molde):
     # El pisotón: se levanta sobre las patas de atrás y cae con todo el peso.
     arriba = lambda k: {"@pie00": (-1, 12 + k, 2), "@pie01": (1, 12 - k, 2)}
     f.gesto("pisoton", [
-        (0, {}), (0.28, {**c(-3.2, 2.4, -3), **cara(-10, -6), **rabo(8)}), (0.78, {**c(7.0, 3.6, 25), **arriba(0), **cara(14, 18, 24), **rabo(-22)}, "frena"), (0.92, {**c(7.6, 3.8, 27), **arriba(1.6)}), (1.06, {**c(8.0, 3.6, 28), **arriba(-1.6), **cara(18, 22, 30)}), (1.18, {**c(7.6, 3.2, 27), **arriba(0)}),
+        (0, quietas), (0.28, {**c(-3.2, 2.4, -3), **quietas, **cara(-10, -6), **rabo(8)}), (0.78, {**c(7.0, 3.6, 25), **arriba(0), **cara(14, 18, 24), **rabo(-22)}, "frena"), (0.92, {**c(7.6, 3.8, 27), **arriba(1.6)}), (1.06, {**c(8.0, 3.6, 28), **arriba(-1.6), **cara(18, 22, 30)}), (1.18, {**c(7.6, 3.2, 27), **arriba(0)}),
         (1.35, {**c(-4.6, -1.6, -6), **quietas, **cara(-20, -14, 4), **rabo(16)}, "golpe"), (1.47, {**c(-2.4, -1.0, -2), **cara(2, 4, 8), **rabo(-8)}, "frena"), (1.62, {**c(-3.0, -0.6, -2), **rabo(4)}), (2.0, {**nada, **quietas})],
         marcas={"golpe": 1.35}, entra=0.12, ondas=0.2, mirada=0.2)
     # Mete el pico debajo de una piedra y la lanza de un cabezazo.
     f.gesto("lanza", [
-        (0, {}), (0.30, {**c(-1.6, -2.0, -6), **cara(-34, -16, 20, sale=3)}), *[(0.42 + 0.14 * i, {**c(-1.8, -2.2 - 0.9 * (-1) ** i, -7), **cara(-36, -18, 24, 7 * (-1) ** i, 5 * (-1) ** i, sale=3.6)}) for i in range(4)],
-        (1.02, {**c(-4.2, 2.6, -8), **cara(-44, -26, 30, sale=-1), **rabo(10)}), (1.18, {**c(-4.6, 3.0, -8)}), (1.35, {**c(1.6, -3.2, 13), **cara(34, 34, 34, sale=5), **rabo(-20), "@pie00": (0, 3, -1), "@pie01": (0, 3, -1)}, "golpe"), (1.50, {**c(0.6, -2.4, 8), **cara(28, 30, 20, sale=4)}, "frena"), (1.9, {**nada, **quietas})],
+        (0, {}), (0.30, {**c(-1.6, -2.0, -4), **cara(-9, -8, 20, sale=3)}), *[(0.42 + 0.14 * i, {**c(-1.8, -2.2 - 0.9 * (-1) ** i, -5), **cara(-11, -9, 24, 7 * (-1) ** i, 5 * (-1) ** i, sale=3.6)}) for i in range(4)],
+        (1.02, {**c(-3.6, 2.6, -6), **cara(-16, -16, 30, sale=-1), **rabo(10)}), (1.18, {**c(-4.0, 3.0, -6), **quietas}), (1.35, {**c(1.6, -3.2, 13), **cara(34, 34, 34, sale=5), **rabo(-20), "@pie00": (0, 3, -1), "@pie01": (0, 3, -1)}, "golpe"), (1.50, {**c(0.6, -2.4, 8), **cara(28, 30, 20, sale=4)}, "frena"), (1.9, {**nada, **quietas})],
         marcas={"golpe": 1.35}, entra=0.12, ondas=0.2, mirada=0.3)
-    # Dentro del caparazón: las patas y la cola encogen hacia el centro, y por el hueco solo asoma el hocico.
-    def metida(y=-6.9, asoma=0.0, gx=0.0, gz=0.0, x=0.0):
-        sale = {**c(y, 0, gx, x, gz), "cuello": dict(giro=(-4, 0, 0), sitio=(0, -0.6, 9.5 - asoma), talla=-0.34), "cabeza": dict(giro=(4, 0, 0), sitio=(0, -2.4, 6.5 - asoma)), "mandibula": (0, 0, 0), "cola": dict(giro=(14, 0, 0), sitio=(0, 0, -11), talla=-0.5), "maza": dict(sitio=(0, 1, -5))}
+    # Dentro del caparazón: la panza en el suelo, los ojos brillan al fondo del hueco y las patas quedan recogidas debajo del borde.
+    def metida(y=-5.5, gx=0.0, gz=0.0, x=0.0, mira=0.0, asoma=0.0, patas=0.52):
+        sale = {**c(y, 0, gx, x, gz), "cuello": dict(giro=(0, 0, 0), sitio=(0, -3.0, 11.0 - asoma), talla=0.60), "cabeza": dict(giro=(3, mira, 0), sitio=(0, 0, 0)), "mandibula": (0, 0, 0), "cola": dict(giro=(10, 0, 0), sitio=(0, 0, -9), talla=0.5), "maza": (0, 0, 0)}
         for n in PATAS:
             s, k = (1 if n[1] == "0" else -1), (1 if n[0] == "0" else -1)
-            sale |= {f"muslo{n}": dict(giro=(0, 0, 0), sitio=(-s * 5.5, -1.0, k * 5.5), talla=-0.48), f"pierna{n}": (k * 8, 0, s * -18), f"pie{n}": (0, 0, 0)}
+            sale |= {f"muslo{n}": dict(giro=(0, 0, 0), sitio=(-s * (2.0 + 12 * (0.60 - patas)), 0.2 + 6 * (0.60 - patas), k * (1.2 + 16 * (0.60 - patas))), talla=patas), f"pierna{n}": (k * 6, 0, s * -10), f"pie{n}": (0, 0, 0)}
         return sale
 
-    f.gesto("esconde", [(0, {}), (0.10, {**c(1.0, 0, 2), **cara(8, 8, 14)}, "frena"), (0.34, metida(-7.4), "golpe"), (0.42, metida(-6.2, gz=3), "frena"), (0.50, metida()), *[(0.56 + 0.05 * i, metida(-6.9, gz=1.8 * (-1) ** i, x=0.5 * (-1) ** i)) for i in range(6)], (0.90, metida())],
+    fuera = {h: dict(giro=(0, 0, 0), sitio=(0, 0, 0), talla=1) for h in HUESOS if h not in ("raiz", "tronco")}
+    asoma = lambda p: {**fuera, **p, "cuello": {**p["cuello"], "talla": 1}}
+    f.gesto("esconde", [(0, fuera), (0.10, {**c(1.2, 0, 2), **cara(8, 8, 14)}, "frena"), (0.32, metida(-6.0), "golpe"), (0.40, metida(-4.6, gz=3), "frena"), (0.48, metida()), *[(0.54 + 0.05 * i, metida(gz=1.8 * (-1) ** i, x=0.5 * (-1) ** i)) for i in range(6)], (0.90, metida())],
             marcas={"golpe": 0.9}, planta=False, entra=0.08, ondas=0, mirada=0)
-    f.gesto("gira", [(0, metida(-6.4, gx=3)), (0.1, metida(-6.0, gz=3)), (0.2, metida(-6.4, gx=-3)), (0.3, metida(-6.0, gz=-3)), (0.4, metida(-6.4, gx=3))], bucle=True, planta=False, entra=0.1, ondas=0, mirada=0)
-    # Ahí metida, cada dos segundos da un bote y hace temblar el suelo.
-    f.gesto("escondida", [(0, metida()), (0.35, metida(-6.9, 2.0)), (0.75, metida(-6.9, 2.6)), (1.05, metida(-7.6, 0)), (1.12, metida(-7.6, 0, gz=1.5)), (1.19, metida(-7.6, 0, gz=-1.5)), (1.35, metida(1.5, 0, gx=5), "frena"), (1.5, metida(-7.8), "golpe"), (1.62, metida(-6.0, gz=2), "frena"), (1.74, metida(-7.1)), (2.0, metida())],
+    vuelta = dict(patas=0.40)
+    f.gesto("gira", [(0, metida(-5.2, gx=2.5, **vuelta)), (0.1, metida(-4.9, gz=2.5, **vuelta)), (0.2, metida(-5.2, gx=-2.5, **vuelta)), (0.3, metida(-4.9, gz=-2.5, **vuelta)), (0.4, metida(-5.2, gx=2.5, **vuelta))], bucle=True, planta=False, entra=0.1, ondas=0, mirada=0)
+    # Ahí metida, mira a los lados y, cada dos segundos, da un bote que hace temblar el suelo.
+    f.gesto("escondida", [(0, metida()), (0.22, metida(mira=24, asoma=0.8)), (0.48, metida(mira=26, asoma=0.8)), (0.66, metida(mira=-24, asoma=0.8)), (0.92, metida(mira=-26, asoma=0.8)), (1.06, metida(-6.0)), (1.13, metida(-6.0, gz=1.5)), (1.20, metida(-6.0, gz=-1.5)), (1.36, metida(3.4, gx=6), "frena"), (1.5, metida(-6.1), "golpe"), (1.62, metida(-4.3, gz=2.4), "frena"), (1.74, metida(-5.8)), (2.0, metida())],
             marcas={"golpe": 1.5}, bucle=True, planta=False, entra=0.4, ondas=0, mirada=0)
-    f.gesto("sale", [(0, metida()), (0.16, metida(-7.4, 1)), (0.38, {**{h: dict(giro=(0, 0, 0), sitio=(0, 0, 0), talla=0) for h in HUESOS if h not in ("raiz", "tronco")}, **c(2.6, 0, 3), **cara(12, 12, 26, sale=3)}, "rebota"), (0.52, {**c(-1.6), **cara(-8, -4)}), (0.75, nada)], planta=False, entra=0.05, ondas=0, mirada=0.2)
+    f.gesto("sale", [(0, metida()), (0.16, metida(-6.0)), (0.38, asoma({**c(3.0, 0, 3), **cara(14, 12, 28, sale=3)}), "rebota"), (0.54, {**c(-1.6), **cara(-8, -4)}), (0.75, nada)], planta=False, entra=0.05, ondas=0, mirada=0.2)
     # Mareada de tanto girar: se bambolea y la cabeza da vueltas por su cuenta.
-    fuera = {h: dict(giro=(0, 0, 0), sitio=(0, 0, 0), talla=0) for h in HUESOS if h not in ("raiz", "tronco")}
     vueltas = []
     for i in range(9):
         a = i * np.pi * 0.5
         vueltas.append((round(0.55 + 0.24 * i, 3), {**c(-2.4, 0, 3.0 * np.cos(a), 2.4 * np.sin(a), 4.0 * np.sin(a)), **cara(4 + 12 * np.cos(a), 6 * np.cos(a), 12, 20 * np.sin(a), 20 * np.sin(a)), **rabo(0, -14 * np.sin(a))}))
-    f.gesto("mareo", [(0, metida()), (0.12, metida(-7.2)), (0.38, {**fuera, **c(-3.2), **cara(-16, -8, 14)}, "golpe"), *vueltas, (2.62, {**c(-1.6), **cara(-10, -8, 4)}), *[(2.68 + 0.06 * i, cara(-4, -4, 6, 18 * (-1) ** i, 22 * (-1) ** i)) for i in range(4)], (3.0, nada)], planta=False, entra=0.08, ondas=0, mirada=0)
+    f.gesto("mareo", [(0, metida()), (0.12, metida(-6.0)), (0.38, asoma({**c(-3.2), **cara(-12, -8, 14)}), "golpe"), *vueltas, (2.62, {**c(-1.6), **cara(-10, -8, 4)}), *[(2.68 + 0.06 * i, cara(-4, -4, 6, 18 * (-1) ** i, 22 * (-1) ** i)) for i in range(4)], (3.0, nada)], planta=False, entra=0.08, ondas=0, mirada=0)
     # Alarga el cuello y brama; el monte que lleva encima tiembla.
     f.gesto("ruge", [
         (0, {}), (0.30, {**c(-2.6, 2.0, -3), **cara(-16, -8, 0, sale=-3)}), (0.62, {**c(1.4, -1.0, 7), **cara(24, 16, 36, sale=5), **rabo(-14)}, "frena"),
         *[(0.70 + 0.07 * i, {**c(1.4, -1.0, 7, 0, 1.0 * (-1) ** i), **cara(25, 17, 36 - 5 * (i % 2), 5 * (-1) ** i, 0, sale=5)}) for i in range(12)], (1.60, {**c(-1.8, 0, -1), **cara(-6, -4, 8), **rabo(6)}), (1.95, nada)],
         marcas={"golpe": 0.62}, ondas=0.2, mirada=0.4)
-    f.gesto("encaja", [(0, {}), (0.05, {**c(-1.2, 1.0, 1, 0, 2), **cara(4, 6, 12, 6, sale=-3.5), **rabo(-8)}, "frena"), (0.18, {**c(0.3, 0, -0.5, 0, -1), **cara(-2, -2, 2, -2)}), (0.38, nada)], suma=True)
+    f.gesto("encaja", [(0, {"ojos": dict(talla=1)}), (0.05, {**c(-1.2, 1.0, 1, 0, 2), **cara(4, 6, 12, 6, sale=-3.5), **rabo(-8), "ojos": dict(talla=0.7)}, "frena"), (0.15, {"ojos": dict(talla=0.7)}), (0.18, {**c(0.3, 0, -0.5, 0, -1), **cara(-2, -2, 2, -2)}), (0.24, {"ojos": dict(talla=1)}), (0.38, nada)], suma=True)
     # Las patas ceden de una en una, el caparazón cae a plomo y la cabeza se queda en el suelo.
     suelto = {n: {f"pierna{n}": (0, 0, (1 if n[1] == "0" else -1) * 62), f"muslo{n}": dict(giro=(0, 0, 0), sitio=(0, 3.5, 0)), f"pie{n}": (0, 0, (1 if n[1] == "0" else -1) * 8)} for n in PATAS}
     f.gesto("muere", [
         (0, {}), (0.12, {**c(0.6, 1.2, 4), **cara(16, 14, 30, -8)}, "frena"), (0.46, {**c(-1.8, 0, -6, 2.2, 7), **cara(-6, 0, 10, 12), "pierna00": (0, 0, 22)}), (0.72, {**c(-1.2, 0, -3, -1.6, -5), **cara(6, 8, 18, -14), "pierna01": (0, 0, -22)}),
         (1.02, {**c(-7.4, 0, -2), **cara(-14, 10, 6), **{k: v for n in PATAS for k, v in suelto[n].items()}, **rabo(6)}, "golpe"), (1.14, {**c(-6.0, 0, 1, 0, 1.5), **cara(8, 12, 16)}, "frena"), (1.28, {**c(-7.3, 0, -1), **cara(-10, 2, 8), **rabo(8)}, "golpe"),
-        (1.62, {**c(-7.0, 0, -0.5), **cara(2, 8, 12, 6)}), (2.02, {**c(-7.3, 0, -1), **cara(-26, 20, 16, 10, 14, sale=3)}, "golpe"), (2.5, {**c(-7.5, 0, -1), **cara(-27, 20, 12, 10, 15, sale=3), **rabo(9, 6)})],
+        (1.62, {**c(-7.0, 0, -0.5), **cara(2, 8, 12, 6)}), (2.02, {**c(-7.3, 0, -1), **cara(-26, 20, 16, 10, 14, sale=3)}, "golpe"), (2.06, {"ojos": dict(talla=1)}), (2.16, {"ojos": dict(talla=0.84)}), (2.28, {"ojos": dict(talla=0.95)}), (2.44, {"ojos": dict(talla=0.60)}), (2.5, {**c(-7.5, 0, -1), **cara(-27, 20, 12, 10, 15, sale=3), **rabo(9, 6)})],
         marcas={"golpe": 1.02}, planta=False, entra=0.08, ondas=0, mirada=0)
     return f
 
 
-__all__ = ["HUESOS", "esculpir", "espejo", "figura", "hebras"]

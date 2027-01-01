@@ -88,7 +88,7 @@ ALUMBRA = _alumbra()
 # --- El molde ---------------------------------------------------------------------------------------------------------------
 class Molde:
     def __init__(self, paleta, px=3.2, hondo=7.0):
-        """@param paleta material -> dict(c, pinta, bulto, brillo, fino, metal, luz, filo, hondo): pinta(P, N) da un color o un aclarado, y bulto(P), lo que sobresale cada punto, para los pliegues y las escamas
+        """@param paleta material -> dict(c, pinta, bulto, brillo, fino, metal, luz, filo, hondo): pinta(P, N) da un color o un aclarado, y bulto(P), lo que sobresale cada punto, para los pliegues y las escamas; luz puede ser una función que diga en qué puntos la da
         @param px puntos del dibujo por píxel de modelo @param hondo hasta dónde se nota que algo cercano tapa la luz"""
         self.paleta, self.px, self.hondo = paleta, px, hondo
         self.materiales = list(paleta)
@@ -485,6 +485,11 @@ class Molde:
             if q.get("pinta") is not None:
                 f = np.asarray(q["pinta"](pw, gw), float)
                 c = f if f.ndim == 2 else c * f[:, None]
+            if callable(q.get("luz")):  # solo da luz una parte del dibujo, como unas grietas
+                da = q["luz"](pw)
+                color[w] = np.where(da[:, None], c * 1.0, iluminar(c, gw, hw, fw, {**q, "luz": False}))
+                brilla[w] = da
+                continue
             color[w] = iluminar(c, gw, hw, fw, q)
             brilla[w] = bool(q.get("luz"))
         return np.clip(color, 0, 255).reshape(*forma, 3), brilla.reshape(forma)
