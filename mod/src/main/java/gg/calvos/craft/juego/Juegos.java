@@ -1001,7 +1001,7 @@ public final class Juegos {
 			encima(j, "&fEstabas en modo creativo · Volverás en supervivencia, con tu inventario"); // En lugar de «Has recuperado tu inventario».
 		}
 		Construir.apagar(j);
-		Viajes.olvidar(j, "ha entrado en una partida");
+		Viajes.olvidar(j, Viajes.PARTIDA);
 		Noria.salir(j);
 		j.stopRiding();
 		j.closeContainer();
