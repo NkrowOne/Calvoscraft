@@ -195,6 +195,7 @@ public final class ExtensionGeyser implements Extension {
 	@Subscribe
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
+		HoraGeyser.preparar();
 	}
 
 	@Subscribe
@@ -281,6 +282,8 @@ public final class ExtensionGeyser implements Extension {
 	private void mapa(UUID jugador, boolean ve) {
 		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
 			s.sendGameRule("showdaysplayed", ve);
+			// Sin el aviso de «Nueva receta», como en Java: saldría en el sitio de nuestras tarjetas.
+			s.sendGameRule("showrecipemessages", false);
 		}
 	}
 

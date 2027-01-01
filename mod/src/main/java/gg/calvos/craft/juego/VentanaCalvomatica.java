@@ -6,7 +6,6 @@ import gg.calvos.craft.juego.Premios.Capsula;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.ClickEvent;
@@ -23,6 +22,11 @@ final class VentanaCalvomatica {
 	private static final String[] ICONOS = {"calvoscraft:calvomatica/capsula_rojo", "calvoscraft:arma/trompeta", "calvoscraft:arma/medianoche"};
 
 	private VentanaCalvomatica() {
+	}
+
+	/** Cómo se ve una cápsula en Bedrock. */
+	static String dibujo(Capsula c) {
+		return Formularios.imagen(ICONOS[c.ordinal()]);
 	}
 
 	private static ActionButton boton(String nombre, String ayuda, int ancho, String comando) {
@@ -75,12 +79,11 @@ final class VentanaCalvomatica {
 		List<DialogBody> cuerpo = new ArrayList<>();
 		for (Premios.Rareza r : Premios.Rareza.values()) {
 			List<Premios.Premio> l = Premios.de(capsula, r);
-			String cada = String.format(Locale.of("es"), "%.1f", r.peso / (double) l.size());
 			if (l.isEmpty()) {
 				continue;
 			}
 			cuerpo.add(texto(
-				r.color + "&l" + r.nivel + " &7(" + r.nombre + ") &f" + r.peso + " % &7· " + cada + " % cada uno\n&f" + l.stream().map(Premios.Premio::nombre).collect(Collectors.joining("&7, &f"))
+				r.color + "&l" + r.nivel + " &7(" + r.nombre + ") &f" + r.peso + " % &7· " + Premios.cada(capsula, r) + " cada uno\n&f" + l.stream().map(Premios.Premio::nombre).collect(Collectors.joining("&7, &f"))
 			));
 		}
 		List<ActionButton> botones = new ArrayList<>(Arrays.stream(Capsula.values()).filter(x -> x != capsula).map(x -> dibujado(ICONOS[x.ordinal()], boton("&f" + x.nombre, "&7" + x.que, 160, "/calvomatica premios" + (x == Capsula.CLASICA ? "" : " " + x.clave())))).toList());

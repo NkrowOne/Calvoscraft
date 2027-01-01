@@ -1,0 +1,1 @@
+{"namespace": "cartography_pocket", "cartography_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"calvos@pocket_containers.calvos_cartografia": {"layer": 1}}]}]}, "cartography_panel/pocket_hotbar_and_content_panels": {"ignored": true}, "cartography_panel/flying_item_renderer": {"layer": 40}}

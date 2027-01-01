@@ -803,7 +803,7 @@ class Visor:
         while n is not None:
             if n.col and n.col[0] == coleccion:
                 return n.col[1]
-            if "collection_index" in n.p and n is not c.padre or n is c and "collection_index" in n.p:
+            if "collection_index" in n.p:
                 return int(numero(n.p["collection_index"]))
             n = n.padre
         return None

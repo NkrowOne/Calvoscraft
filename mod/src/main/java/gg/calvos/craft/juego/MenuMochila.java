@@ -149,18 +149,23 @@ final class MenuMochila extends Botonera {
 		return icono(Items.DYE.pick(Mochila.TINTES.get(c)), (c.equals(this.elegida.color()) ? "&a&l" : "&f") + Character.toUpperCase(c.charAt(0)) + c.substring(1));
 	}
 
+	/** El precio, o lo que pide el botón tras el primer clic. */
+	private String cuesta(String cual, int precio) {
+		return cual.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (this.tengo() >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio);
+	}
+
 	private ItemStack comprar() {
 		int p = precio(this.elegida.talla());
-		return icono(Items.EMERALD, "&a&lComprar", "&7" + this.elegida.huecos() + " huecos", (this.tengo() >= p ? "&e" : "&c") + "¤" + Texto.numero(p));
+		return icono(Items.EMERALD, "&a&lComprar", "&7" + this.elegida.huecos() + " huecos", this.cuesta("comprar", p));
 	}
 
 	private ItemStack ampliar(ItemStack suya) {
 		int t = Mochila.aspecto(suya).talla() + 1;
-		return icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos", "&7Conserva su estilo, su color y lo que llevas dentro", (this.tengo() >= Mochila.PRECIOS[t] ? "&e" : "&c") + "¤" + Texto.numero(Mochila.PRECIOS[t]));
+		return icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos", "&7Conserva su estilo, su color y lo que llevas dentro", this.cuesta("ampliar " + t, Mochila.PRECIOS[t]));
 	}
 
 	private ItemStack mejora() {
-		return icono(Items.HOPPER, "&a&lRecoger objetos", "&7Con la mochila puesta, lo que recojas irá directamente a ella", (this.tengo() >= Mochila.MEJORA ? "&e" : "&c") + "¤" + Texto.numero(Mochila.MEJORA));
+		return icono(Items.HOPPER, "&a&lRecoger objetos", "&7Con la mochila puesta, lo que recojas irá directamente a ella", this.cuesta("mejora", Mochila.MEJORA));
 	}
 
 	// --- Lo que se hace -----------------------------------------------------------------------------------
@@ -171,7 +176,7 @@ final class MenuMochila extends Botonera {
 			this.contestar(Compras.faltan(this.jugador, precio));
 		} else if (precio >= CARO && !cual.equals(this.armado)) {
 			this.armado = cual;
-			this.contestar(this.otroClic("¤" + Texto.numero(precio)));
+			this.contestar(Compras.quedaran(this.jugador, precio));
 		} else {
 			this.armado = null;
 			this.contestar(hacer.apply(this.jugador));

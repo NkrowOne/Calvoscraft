@@ -4,7 +4,7 @@
   python3 herramientas/generar_sonidos_casino.py               escribe los .ogg y sus entradas en las listas de Java y de Bedrock (hace falta ffmpeg)
   python3 herramientas/generar_sonidos_casino.py --oir carpeta  las dos fanfarrias, en .wav
 
-Repetirlo siempre después de generar_sonidos.py. En las listas solo toca lo que empieza por «sala.».
+En las listas solo toca lo que empieza por «sala.».
 La música de fondo no sale de aquí: son TEMAS canciones grabadas, cifradas en mod/sonidos/sala (ver sonidos_aparte.py). Aquí solo se apuntan en las listas; sin la clave, la sala se queda sin música.
 """
 import json

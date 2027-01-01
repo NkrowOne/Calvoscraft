@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -83,7 +85,8 @@ final class PianoDeCola {
 		}
 	}
 
-	private record Puesto(Mueble piano, Banqueta asiento, Vec3 sitio) {
+	/** @param figura el mismo piano, para los de Bedrock */
+	private record Puesto(Mueble piano, FigurasBedrock.Ancla figura, Banqueta asiento, Vec3 sitio) {
 	}
 
 	private record Recogido(Mueble piano, int cuando) {
@@ -155,7 +158,8 @@ final class PianoDeCola {
 			asiento.discard();
 			return;
 		}
-		ABIERTOS.put(j.getUUID(), new Puesto(piano, asiento, sitio));
+		FigurasBedrock.Ancla figura = new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("arma/piano")).con("giro", Mth.wrapDegrees(giro + 90)).poner(sitio.x, sitio.y, sitio.z);
+		ABIERTOS.put(j.getUUID(), new Puesto(piano, figura, asiento, sitio));
 		// Así deja de verse en la mano: ver «ficha» en generar_armas.py.
 		j.startUsingItem(Feria.manoCon(j, "piano"));
 		// Tapa el aviso del juego de cómo bajarse: al cerrar el teclado se levanta solo.
@@ -181,6 +185,7 @@ final class PianoDeCola {
 			j.stopRiding();
 		}
 		p.asiento.discard();
+		p.figura.discard();
 		if (sentado && j.isAlive() && !j.isRemoved()) {
 			if (j.hasDisconnected()) {
 				j.setPos(p.sitio);
