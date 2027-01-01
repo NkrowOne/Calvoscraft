@@ -474,6 +474,33 @@
 			}
 		]
 	},
+	"sala.ambiente_3": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_3",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.ambiente_4": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_4",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.ambiente_5": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_5",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
 	"sala.gran_premio": {
 		"sounds": [
 			{
@@ -1114,39 +1141,111 @@
 			}
 		]
 	},
-	"fiesta.tema_0": {
+	"fiesta.tema_0_graves": {
 		"sounds": [
 			{
-				"name": "calvoscraft:fiesta/tema_0",
+				"name": "calvoscraft:fiesta/tema_0_graves",
 				"stream": true,
-				"attenuation_distance": 32
+				"attenuation_distance": 256
 			}
 		]
 	},
-	"fiesta.tema_1": {
+	"fiesta.tema_0_medios": {
 		"sounds": [
 			{
-				"name": "calvoscraft:fiesta/tema_1",
+				"name": "calvoscraft:fiesta/tema_0_medios",
 				"stream": true,
-				"attenuation_distance": 32
+				"attenuation_distance": 256
 			}
 		]
 	},
-	"fiesta.tema_2": {
+	"fiesta.tema_0_agudos": {
 		"sounds": [
 			{
-				"name": "calvoscraft:fiesta/tema_2",
+				"name": "calvoscraft:fiesta/tema_0_agudos",
 				"stream": true,
-				"attenuation_distance": 32
+				"attenuation_distance": 256
 			}
 		]
 	},
-	"fiesta.tema_3": {
+	"fiesta.tema_1_graves": {
 		"sounds": [
 			{
-				"name": "calvoscraft:fiesta/tema_3",
+				"name": "calvoscraft:fiesta/tema_1_graves",
 				"stream": true,
-				"attenuation_distance": 32
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_1_medios": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_1_medios",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_1_agudos": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_1_agudos",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_2_graves": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_2_graves",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_2_medios": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_2_medios",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_2_agudos": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_2_agudos",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_3_graves": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_3_graves",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_3_medios": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_3_medios",
+				"stream": true,
+				"attenuation_distance": 256
+			}
+		]
+	},
+	"fiesta.tema_3_agudos": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/tema_3_agudos",
+				"stream": true,
+				"attenuation_distance": 256
 			}
 		]
 	},
@@ -1210,6 +1309,30 @@
 				"name": "calvoscraft:fiesta/baile_2",
 				"stream": true,
 				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.subidon": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/subidon",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.bocina": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/bocina",
+				"attenuation_distance": 32
+			}
+		]
+	},
+	"fiesta.descorche": {
+		"sounds": [
+			{
+				"name": "calvoscraft:fiesta/descorche",
+				"attenuation_distance": 18
 			}
 		]
 	},

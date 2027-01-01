@@ -240,7 +240,9 @@ def color_del_canto(im):
 
 
 class Rotulo:
-    """`px`: puntos de la imagen por bloque."""
+    """`px`: puntos de la imagen por bloque. `plena`: se dibuja con toda la luz, acostado (`acuesta`)."""
+
+    plena = False
 
     def __init__(self, nombre, w, h, px=25.6):
         self.nombre, self.w, self.h, self.U = nombre, w, h, px * FINO
@@ -401,15 +403,16 @@ class Rotulo:
         for n, (im, *_) in enumerate(self.estampas):
             im.save(RES / f"textures/item/rotulo/{self.nombre}_dibujo{n or ''}.png", optimize=True)
         elem = self.planchas() + self.figuras
+        elem = acuesta(elem) if self.plena else elem
         self.caras = sum(len(e["faces"]) for e in elem)
-        escribir(self.nombre, tex, elem, tintes)
+        escribir(self.nombre, tex, elem, tintes, **({"acostado": True} if self.plena else {}))
 
 
-def escribir(nombre, tex, elementos, tintes=()):
+def escribir(nombre, tex, elementos, tintes=(), **mas):
     tex = {**tex, "particle": next(iter(tex.values()))}
     for e in elementos:
         assert all(-16 <= v <= 32 for v in e["from"] + e["to"]), (nombre, e)
-    for carpeta, que in (("models/item", {"textures": tex, "elements": elementos}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/rotulo/{nombre}", **({"tints": list(tintes)} if tintes else {})}})):
+    for carpeta, que in (("models/item", {"textures": tex, **mas, "elements": elementos}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/rotulo/{nombre}", **({"tints": list(tintes)} if tintes else {})}})):
         f = RES / f"{carpeta}/rotulo/{nombre}.json"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(que, separators=(",", ":")) + "\n")
@@ -886,24 +889,89 @@ def escuela():
     return armar(r, t, l)
 
 
-def fiestas():
-    r = calle("fiestas")
+# --- Party Club Sahur: letras sueltas en la fachada, sin tablero ------------------------------------------------------
+TUMBA = 46  # grados
 
-    def adornos(d):
-        # Confeti a los lados, igual en los dos.
-        for x, y, m, c in ((4.12, -0.6, 0.08, 0), (3.72, -0.42, 0.08, 1), (4.3, -0.18, 0.12, 2), (3.92, 0.02, 0.08, 3), (3.5, 0, 0.12, 0), (4.22, 0.36, 0.12, 1), (3.76, 0.44, 0.08, 2), (3.42, -0.66, 0.12, 3), (4.02, 0.68, 0.12, 0), (3.42, 0.68, 0.12, 1)):
-            for lado in (-1, 1):
-                d.polygon(r.b(lado * x, y - m) + r.b(lado * x + m, y) + r.b(lado * x, y + m) + r.b(lado * x - m, y), ((255, 214, 96), (255, 112, 180), (92, 212, 232), (158, 118, 244))[c] + (255,))
-        n = 0
-        for x0, y0, x1, y1, c in ((-4.65, -1.02, 4.65, -1.02, 26), (-4.65, 1.02, 4.65, 1.02, 26), (-4.76, -0.62, -4.76, 0.62, 4), (4.76, -0.62, 4.76, 0.62, 4)):
-            for i in range(c):
-                x, y, n = x0 + (x1 - x0) * i / (c - 1), y0 + (y1 - y0) * i / (c - 1), n + 1
-                d.ellipse(r.b(x - 0.1, y - 0.1, x + 0.1, y + 0.1), (255, 250, 214, 255) if n % 2 else (255, 196, 90, 255), (150, 92, 24, 255), FINO)
-    t = tablero(r, "suave", (((214, 160, 60), 0.32),), (40, 20, 68), pinta=adornos)
-    # Letras macizas: las de rayas finas (Monoton) bailaban al moverse y no se leían.
-    l, z = r.nombre_("SALA DE", "Bungee-Regular", 0.5, 4, 0, -0.56, (255, 240, 170), (255, 206, 90), (18, 8, 34), 0.05, 0.24, t)
-    l.alpha_composite(r.nombre_("FIESTAS", "Bungee-Regular", 1.46, 6.2, 0, 0.21, (255, 190, 224), (246, 84, 160), (18, 8, 34), 0.07, 0.24, t)[0])
-    return armar(r, t, (l, z))
+
+def acuesta(elementos):
+    """Inclina el modelo hacia atrás para que el juego tome la cara de delante por la de arriba, que es la que dibuja con toda la luz. Quien lo coloca lo endereza (Comercios.java, «plena»)."""
+    c, s = math.cos(math.radians(-TUMBA)), math.sin(math.radians(-TUMBA))
+    gira = lambda y, z: (y * c - z * s, y * s + z * c)
+    for e in elementos:
+        q = e.pop("rotation", None)
+        ox, oy, oz = q["origin"] if q else (8, 8, 8)
+        ny, nz = gira(oy - 8, oz - 8)
+        ny, nz = ny + 8, nz + 8
+        e["from"] = [e["from"][0], round(e["from"][1] + ny - oy, 4), round(e["from"][2] + nz - oz, 4)]
+        e["to"] = [e["to"][0], round(e["to"][1] + ny - oy, 4), round(e["to"][2] + nz - oz, 4)]
+        # Primero el giro propio, en el plano del rótulo, y después la inclinación: en los ángulos del juego (z, y, x).
+        g = math.radians(q["angle"] if q else 0)
+        m = ((math.cos(g), -math.sin(g), 0), (c * math.sin(g), c * math.cos(g), -s), (s * math.sin(g), s * math.cos(g), c))
+        e["rotation"] = {"origin": [ox, round(ny, 4), round(nz, 4)], "x": round(math.degrees(math.atan2(m[2][1], m[2][2])), 4), "y": round(math.degrees(-math.asin(m[2][0])), 4), "z": round(math.degrees(math.atan2(m[1][0], m[0][0])), 4)}
+    return elementos
+
+
+def de_pie(elementos):
+    """Lo contrario de `acuesta`, para Bedrock, que no da más luz a las caras de arriba."""
+    c, s = math.cos(math.radians(TUMBA)), math.sin(math.radians(TUMBA))
+    for e in elementos:
+        q = e.pop("rotation")
+        ox, oy, oz = q["origin"]
+        ny, nz = (oy - 8) * c - (oz - 8) * s + 8, (oy - 8) * s + (oz - 8) * c + 8
+        e["from"] = [e["from"][0], round(e["from"][1] + ny - oy, 3), round(e["from"][2] + nz - oz, 3)]
+        e["to"] = [e["to"][0], round(e["to"][1] + ny - oy, 3), round(e["to"][2] + nz - oz, 3)]
+        x, y, z = (math.radians(q[k]) for k in "xyz")
+        g = round(math.degrees(math.atan2(math.sin(z) * math.cos(x) - math.cos(z) * math.sin(y) * math.sin(x), math.cos(z) * math.cos(y))), 2)
+        if g:
+            e["rotation"] = {"axis": "z", "angle": g, "origin": [ox, round(ny, 3), round(nz, 3)]}
+    return elementos
+
+
+def lamina_de_luz(nombre, a, color, w, h):
+    """Luz que da en la pared: una lámina que se apaga hacia los bordes. El juego no dibuja lo que tiene menos de un 10 % de opacidad: antes de llegar, el color ya es el de la pared, para que no se vea el corte."""
+    a = np.clip(a, 0, 1)
+    k = np.clip((a - 0.1) / 0.35, 0, 1)[..., None]
+    pared = np.array((64, 48, 30), float)  # el nogal de la fachada, a la sombra de las letras
+    Image.fromarray(np.dstack([pared + (np.array(color, float) - pared) * k, a * 255]).astype("uint8"), "RGBA").save(RES / f"textures/item/rotulo/{nombre}.png", optimize=True)
+    u = 48 / max(w, h)
+    escribir(nombre, {"c0": f"calvoscraft:item/rotulo/{nombre}"}, acuesta([{"shade": False, "from": [round(8 - w * u / 2, 3), round(8 - h * u / 2, 3), 8], "to": [round(8 + w * u / 2, 3), round(8 + h * u / 2, 3), 8], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#c0"}}}]), acostado=True)
+
+
+def sahur():
+    """Las letras, lo que dice debajo, el resplandor de detrás y el marco de la puerta. Medidas en ciudad/sahur.py."""
+    letras = []
+    for nombre, w, h, ancho, grueso in (("sahur", 11, 4.6, 10.6, 0.6), ("sahur_torre", 5, 2.1, 4.8, 0.3)):  # la fachada y la torre de la escalera, por detrás
+        r = Rotulo(nombre, w, h)
+        f = r.letra("SAHUR", "Anton-Regular", 6, ancho)
+        im = r.lienzo()
+        x0, y0, x1, y1 = f.getbbox("SAHUR")
+        ImageDraw.Draw(im).text((im.width / 2 - (x0 + x1) / 2, im.height / 2 - (y0 + y1) / 2), "SAHUR", font=f, fill=(255, 255, 255, 255))
+        r.capa(bisel(im.copy(), 0, 30, 4), grueso, grueso, 0.55)
+        letras.append((r, im))
+    r, m = letras[0]
+    c = Rotulo("sahur_club", 11, 0.7)
+    q, f = c.lienzo(), ImageFont.truetype(str(LETRAS / "Poppins-ExtraBold.ttf"), c.r(0.5))
+    anchos, aire, d = [f.getlength(t) for t in "PARTY CLUB"], c.r(0.42), ImageDraw.Draw(q)
+    x = (q.width - sum(anchos) - aire * 9) / 2
+    for t, a in zip("PARTY CLUB", anchos):
+        d.text((x, q.height / 2), t, font=f, fill=(255, 255, 255, 255), anchor="lm")
+        x += a + aire
+    c.capa(bisel(q, 0, 30, 3), 0.14, 0.14, 0.5)
+    # El resplandor: la silueta de las letras, desenfocada.
+    w, h, u = 16, 10, 16
+    luz = Image.new("L", (w * u, h * u))
+    s = m.getchannel("A").resize((11 * u, round(4.6 * u)), Image.LANCZOS)
+    luz.paste(s, ((luz.width - s.width) // 2, (luz.height - s.height) // 2))
+    a = sum(np.asarray(luz.filter(ImageFilter.GaussianBlur(0.55 * u * k)), float) * p for k, p in ((0.35, 0.5), (1, 0.9), (2.2, 0.9)))
+    lamina_de_luz("sahur_halo", a / a.max() * 0.95, (255, 40, 140), w, h)
+    # El marco de luz de la puerta.
+    Image.new("RGBA", (16, 16), (255, 226, 242, 255)).save(RES / "textures/item/rotulo/sahur_marco.png", optimize=True)
+    g, u, cara = 0.28, 48 / 6, {"uv": [0, 0, 16, 16], "texture": "#c0"}
+    escribir("sahur_marco", {"c0": "calvoscraft:item/rotulo/sahur_marco"}, acuesta([{"shade": False, "from": [round(8 + x0 * u, 3), round(8 + y0 * u, 3), 8], "to": [round(8 + x1 * u, 3), round(8 + y1 * u, 3), round(8 + 0.22 * u, 3)], "faces": {n: cara for n in ("south", "east", "west", "up", "down")}}
+                                                                                     for x0, y0, x1, y1 in ((-2.5 - g, -2, -2.5, 2.5 + g), (2.5, -2, 2.5 + g, 2.5 + g), (-2.5, 2.5, 2.5, 2.5 + g))]), acostado=True)
+    for q in (r, letras[1][0], c):
+        q.plena = True
+    return [r, letras[1][0], c]
 
 
 def inc():
@@ -1274,14 +1342,14 @@ def aguja(largo, ancho):
     return f.caja(-3, -3, 3, 3, 0, 1.6, "oro")
 
 
-CALLE = [cafe, armeria, cine, hotel, taller, pizza, musica, bazar, banco, bar, libreria, peluqueria, sushi, escuela, fiestas, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
+CALLE = [cafe, armeria, cine, hotel, taller, pizza, musica, bazar, banco, bar, libreria, peluqueria, sushi, escuela, inc, spa, burger, sastreria, juguetes, museo, torre, inmobiliaria, paqueteria]
 
 
 def main():
     for c in ("models/item", "items", "textures/item"):
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
-    fuera = [f() for f in CALLE] + [mercado("mercado_puesto", 5, 1.25, 38.4)]
+    fuera = [f() for f in CALLE] + sahur() + [mercado("mercado_puesto", 5, 1.25, 38.4)]
     dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica()]
     puntos = 0
     for r in fuera + dentro:

@@ -217,7 +217,7 @@ final class CarreraCerdos {
 	private static void mostrar() {
 		double meta = MesasCasino.pista().hastaMeta();
 		MarcadorCarrera.avanzar(Arrays.stream(VA).map(s -> s / meta).toArray(), fase == Fase.CARRERA);
-		TiraCarrera.poner(fase, marcado, pagan(), Arrays.stream(VA).map(s -> Math.clamp(s / meta, 0, 1)).toArray(), segundos());
+		TiraCarrera.poner(fase, marcado, Arrays.stream(VA).map(s -> Math.clamp(s / meta, 0, 1)).toArray(), segundos());
 	}
 
 	/** Reparte las cuotas entre los cerdos. */

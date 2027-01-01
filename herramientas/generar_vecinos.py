@@ -240,6 +240,18 @@ def trajes():
     t = crupier("marcial", (222, 168, 136), (78, 90, 52), (24, 24, 32)).cara((84, 96, 104), (128, 128, 132), "seria").arrugas()
     t.pinta("cuerpo", lambda c, x, y: {5: (206, 50, 60), 6: ORO}.get(y) if c == "frente" and x in (5, 6) and y == 5 or c == "frente" and x == 6 and y == 6 else None, True).guardar()  # la medalla
 
+    # El portero de la sala VIP. No es un vecino: no tiene nombre ni misiones (ver ciudad/fiesta.py).
+    t = Traje("portero", (176, 122, 88)).ropa((34, 35, 44), 12, (28, 29, 37), (18, 18, 22)).cara((60, 44, 34), (44, 32, 26), "seria", brillo=0)
+    pelo = (40, 29, 24)
+    t.pinta("cabeza", lambda c, x, y: pelo if c == "arriba" or c == "espalda" and y < 6 or c == "frente" and (y == 0 or y == 1 and x in (0, 7)) or c == "derecha" and (y < 2 or y < 5 and x < 5) or c == "izquierda" and (y < 2 or y < 5 and x > 2) else None)
+    t.barba((74, 52, 40), "perilla").gafas((16, 16, 20), (44, 48, 62))
+    t.pinta("cabeza", lambda c, x, y: (62, 68, 88) if c == "frente" and y == 3 and x in (1, 5) else (34, 36, 48) if c == "frente" and y == 3 and x in (2, 6) else (16, 16, 20) if c == "frente" and y == 3 else None, True)
+    t.pinta("cabeza", lambda c, x, y: (236, 238, 242) if c == "izquierda" and (x, y) in ((2, 4), (2, 5), (3, 6), (3, 7)) else None, True)  # el pinganillo
+    camisa = {0: (2, 3, 4, 5), 1: (2, 3, 4, 5), 2: (3, 4), 3: (3, 4), 4: (3, 4)}
+    t.pinta("cuerpo", lambda c, x, y: None if c != "frente" else (150, 30, 48) if x in (3, 4) and 1 <= y <= 4 else (240, 240, 244) if x in camisa.get(y, ()) else (58, 60, 74) if x in (2, 5) and 2 <= y <= 4 else (88, 90, 104) if (x, y) in ((4, 6), (4, 8)) else None)
+    t.pinta("cuerpo", lambda c, x, y: (214, 176, 92) if c == "frente" and (x, y) == (6, 3) else None, True)  # la insignia
+    t.pinta("brazo_d brazo_i", lambda c, x, y: (240, 240, 244) if c not in ("arriba", "abajo") and y == 9 else t.piel if c == "abajo" or c != "arriba" and y > 9 else None).guardar()
+
 
 # --- Lo que llevan en la cabeza (la cabeza va de -6,4 a 6,4 en los tres ejes y mira a z negativa) -------
 

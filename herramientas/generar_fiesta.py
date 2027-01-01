@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Muebles y luces de la Sala de Fiestas: cajas con las caras dibujadas, muy pocos rectángulos por pieza.
+"""Muebles y luces del Party Club Sahur: cajas con las caras dibujadas, muy pocos rectángulos por pieza.
 
   python3 herramientas/generar_fiesta.py [carpeta de recursos]
 
@@ -380,35 +380,37 @@ def bola(r=0.75, anillos=8):
                 for j in range(2):
                     f.rect(i * m + 0.008, j * al / 2 + 0.008, (i + 1) * m - 0.008, (j + 1) * al / 2 - 0.008, g.choice(tonos))
             return f
+        # Del ecuador para arriba asoma la tapa de cada anillo; para abajo, el fondo. La otra queda dentro.
+        tapa = {"arriba": (120, 130, 154)} if 2 * k >= anillos else {"abajo": (104, 112, 136)}
         for giro in (-45, -22.5, 0, 22.5):
             e = ("y", giro, (0, 0, 0))
-            p.caja(-m, y0, -q, m, y1, q, giro=e, frente=espejos(), dorso=espejos(), arriba=(120, 130, 154), abajo=(104, 112, 136))
-            p.caja(-q, y0, -m, q, y1, m, giro=e, izq=espejos(), der=espejos())
+            p.caja(-m, y0, -q, m, y1, q, giro=e, frente=espejos(), dorso=espejos(), **tapa)
+            p.caja(-q, y0, -m, q, y1, m, giro=e, izq=espejos(), der=espejos(), **tapa)
     return p
 
 
 def papel(nombre, caras, zocalo, muro, dibujo=None):
     """El forro de una planta: una lámina por delante de lo macizo de la fachada, para no cambiarla por fuera. `caras`: (x, z, lado) en bloques."""
     p, friso = Pieza(nombre), ORO if dibujo is deco else COBRE
-    f = Cara(1, 3, muro).luz(1.05, 0.9)
+    f = Cara(1, 4, muro).luz(1.05, 0.9)
     if dibujo:
         dibujo(f, muro)
     f.rect(0, 0, 1, 0.1, friso).rect(0, 0.1, 1, 0.125, mezcla(friso, (0, 0, 0), 0.45))
-    f.rect(0, 2.02, 1, 2.1, friso).rect(0, 2.1, 1, 2.125, mezcla(friso, (0, 0, 0), 0.45)).rect(0, 2.125, 1, 3, zocalo)
+    f.rect(0, 3.02, 1, 3.1, friso).rect(0, 3.1, 1, 3.125, mezcla(friso, (0, 0, 0), 0.45)).rect(0, 3.125, 1, 4, zocalo)
     for x in (0.0, 0.5):
-        f.rect(x + 0.06, 2.22, x + 0.44, 2.84, mezcla(zocalo, (0, 0, 0), 0.3)).rect(x + 0.085, 2.245, x + 0.44, 2.84, mezcla(zocalo, (255, 255, 255), 0.14)).rect(x + 0.085, 2.245, x + 0.415, 2.815, mezcla(zocalo, (0, 0, 0), 0.08))
-    f.rect(0, 2.92, 1, 3, mezcla(zocalo, (0, 0, 0), 0.35))
+        f.rect(x + 0.06, 3.22, x + 0.44, 3.84, mezcla(zocalo, (0, 0, 0), 0.3)).rect(x + 0.085, 3.245, x + 0.44, 3.84, mezcla(zocalo, (255, 255, 255), 0.14)).rect(x + 0.085, 3.245, x + 0.415, 3.815, mezcla(zocalo, (0, 0, 0), 0.08))
+    f.rect(0, 3.92, 1, 4, mezcla(zocalo, (0, 0, 0), 0.35))
     for x, z, lado in caras:
         if lado in ("frente", "dorso"):
-            p.caja(x, 0, z, x + 1, 3, z, **{lado: f})
+            p.caja(x, 0, z, x + 1, 4, z, **{lado: f})
         else:
-            p.caja(x, 0, z, x, 3, z + 1, **{lado: f})
+            p.caja(x, 0, z, x, 4, z + 1, **{lado: f})
     return p
 
 
 def abanicos(f, c):
     a, b = mezcla(c, (255, 255, 255), 0.16), mezcla(c, (0, 0, 0), 0.22)
-    for j in range(5):
+    for j in range(7):
         for i in range(-1, 3):
             x, y = i * 0.5 + (j % 2) * 0.25, 0.32 + j * 0.42
             for r, t in ((0.25, b), (0.225, c), (0.17, a), (0.15, c), (0.09, a), (0.07, c)):
@@ -417,7 +419,7 @@ def abanicos(f, c):
 
 def deco(f, c):
     """Abanicos dorados sobre esmeralda, para la sala VIP."""
-    for j in range(5):
+    for j in range(7):
         for i in range(-1, 3):
             x, y = i * 0.5 + (j % 2) * 0.25, 0.32 + j * 0.42
             f.d.pieslice(f.b(x - 0.25, y - 0.25, x + 0.25, y + 0.25), 180, 360, mezcla(c, (0, 0, 0), 0.3 if (i + j) % 2 else 0.15) + (255,))
@@ -429,18 +431,8 @@ def deco(f, c):
 
 def rombos(f, c):
     t = mezcla(c, (255, 255, 255), 0.14)
-    for i in range(-5, 6):
-        f.linea([(i * 0.5, 0), (i * 0.5 + 2.1, 2.1)], t, 0.018).linea([(i * 0.5 + 2.1, 0), (i * 0.5, 2.1)], t, 0.018)
-
-
-def hojas(f, c):
-    g = random.Random(2)
-    for _ in range(26):
-        x, y, r = g.random(), g.uniform(0.15, 1.95), g.uniform(0.07, 0.14)
-        t = mezcla(c, g.choice(((255, 255, 255), (0, 0, 0))), g.uniform(0.08, 0.2))
-        a = g.uniform(0, math.pi)
-        for dx in (-1, 0, 1):
-            f.poli([(x + dx - r * math.cos(a), y - r * math.sin(a)), (x + dx + r * 0.35 * math.sin(a), y - r * 0.35 * math.cos(a)), (x + dx + r * math.cos(a), y + r * math.sin(a)), (x + dx - r * 0.35 * math.sin(a), y + r * 0.35 * math.cos(a))], t)
+    for i in range(-7, 8):
+        f.linea([(i * 0.5, 0), (i * 0.5 + 3.1, 3.1)], t, 0.018).linea([(i * 0.5 + 3.1, 0), (i * 0.5, 3.1)], t, 0.018)
 
 
 # --- Las otras plantas ---------------------------------------------------------------------------------------------
@@ -567,6 +559,26 @@ def mesita(nombre="mesita", COBRE=COBRE, COBRE2=COBRE2):
         q.poli([(0, 0), (0.16, 0), (0.09, h * 0.55), (0.07, h * 0.55)], (226, 236, 240), 150).poli([(0.02, h * 0.12), (0.14, h * 0.12), (0.088, h * 0.52), (0.072, h * 0.52)], c).rect(0.07, h * 0.5, 0.09, h * 0.92, (226, 236, 240)).rect(0.03, h * 0.92, 0.13, h, (226, 236, 240))
         p.caja(x - 0.08, 0.5, z, x + 0.08, 0.5 + h, z, frente=q, dorso=q)
         p.caja(x, 0.5, z - 0.08, x, 0.5 + h, z + 0.08, izq=q, der=q)
+    return p
+
+
+def cubitera():
+    """La botella de los reservados, en su cubo con hielo. Las bengalas son partículas (juego/Fiesta.java)."""
+    p = Pieza("cubitera")
+    verde, lacre, hielo = (26, 74, 50), ORO, (214, 236, 246)
+    c = Cara(0.34, 0.34, ORO, px=64).luz(1.25, 0.72)
+    c.rect(0, 0, 0.34, 0.035, mezcla(ORO, (255, 255, 255), 0.45)).rect(0, 0.3, 0.34, 0.34, ORO2).rect(0.05, 0.05, 0.085, 0.29, mezcla(ORO, (255, 255, 255), 0.35))
+    p.caja(-0.17, 0, -0.17, 0.17, 0.34, 0.17, frente=c, dorso=c, izq=c, der=c)
+    a = Cara(0.34, 0.34, hielo, px=64)
+    for x, y, q in ((0.03, 0.04, 0.1), (0.2, 0.03, 0.09), (0.05, 0.2, 0.11), (0.21, 0.2, 0.1), (0.13, 0.11, 0.08)):
+        a.rect(x, y, x + q, y + q, (246, 252, 255)).rect(x + 0.015, y + 0.015, x + q, y + q, (188, 218, 234))
+    p.caja(-0.15, 0.28, -0.15, 0.15, 0.28, 0.15, arriba=a)
+    b = Cara(0.15, 0.4, verde, px=64).luz(1.2, 0.8)
+    b.rect(0.02, 0, 0.04, 0.4, mezcla(verde, (255, 255, 255), 0.35)).rect(0, 0.06, 0.15, 0.26, (244, 238, 222)).rect(0.03, 0.13, 0.12, 0.15, ORO).rect(0.045, 0.18, 0.105, 0.195, (60, 54, 48))
+    p.caja(-0.075, 0.2, -0.075, 0.075, 0.6, 0.075, frente=b, dorso=b, izq=b, der=b, arriba=verde)
+    q = Cara(0.075, 0.24, lacre, px=64).luz(1.2, 0.8)
+    q.rect(0, 0.14, 0.075, 0.24, verde)
+    p.caja(-0.0375, 0.6, -0.0375, 0.0375, 0.84, 0.0375, frente=q, dorso=q, izq=q, der=q, arriba=mezcla(ORO, (255, 255, 255), 0.3))
     return p
 
 
@@ -794,8 +806,7 @@ def dib_vinilo(f, c):
     f.linea([(1.2, 0.2), (1.2, 0.8), (0.92, 1.05)], CREMA, 0.035).disco(1.2, 0.2, 0.06, CREMA).rect(0.2, 1.42, 1.2, 1.5, CREMA).rect(0.35, 1.58, 1.05, 1.64, CREMA)
 
 
-PAPELES = {"papel_0": (NOGAL2, (92, 58, 104), abanicos), "papel_1": (NOGAL2, (146, 52, 50), abanicos), "papel_2": ((40, 42, 54), (62, 58, 112), rombos), "papel_3": (NOGAL, (52, 92, 82), hojas),
-           "papel_4": ((26, 26, 32), ESMERALDA, deco)}
+PAPELES = {"papel_0": (NOGAL2, (92, 58, 104), abanicos), "papel_1": (NOGAL2, (146, 52, 50), abanicos), "papel_2": ((40, 42, 54), (62, 58, 112), rombos), "papel_3": ((26, 26, 32), ESMERALDA, deco)}
 CARAS = json.loads((Path(__file__).resolve().parent / "ciudad/fiesta_paredes.json").read_text())
 
 
@@ -881,12 +892,22 @@ def copa(nombre):
     return p
 
 
+def burbuja():
+    """La de quien ha bebido de más (ciudad/Burbujas.java): casi todo es aire, con el borde claro, un brillo y un reflejo."""
+    p, f = Pieza("burbuja"), Cara(1, 1, px=32)
+    f.disco(0.5, 0.5, 0.47, (236, 250, 255), 235).disco(0.5, 0.5, 0.4, (176, 226, 250), 120).disco(0.5, 0.5, 0.35, (200, 236, 252), 62)
+    f.d.arc(f.b(0.16, 0.16, 0.84, 0.84), 20, 80, (250, 190, 236, 210), f.b(0.06)[0])
+    f.disco(0.34, 0.33, 0.1, (255, 255, 255), 250).disco(0.49, 0.235, 0.045, (255, 255, 255), 235)
+    p.caja(0, 0, 0, 1, 1, 0, frente=f, dorso=f)
+    return p
+
+
 def main():
     for c in ("models/item", "items", "textures/item"):
         shutil.rmtree(RES / c / "fiesta", ignore_errors=True)
     piezas = [cabina(), altavoz(), bola(), botellero(), taburete(), sofa("sofa_granate", 2.8, (142, 44, 60)), sofa("sofa_verde", 2.4, (46, 104, 92)), sofa("sofa_azul", 2.8, (54, 76, 128)), mesita(), maquina(), fotomaton(), perchero(), cordon(),
               cartelera("cartel_bola", (112, 58, 122), dib_bola), cartelera("cartel_vinilo", (196, 88, 70), dib_vinilo), pantalla(), *(flecha_suelta(n, g, c) for n, g, c in (("izq", 270, TURQUESA), ("abajo", 180, CORAL), ("arriba", 0, AMBAR), ("der", 90, VIOLETA))),
-              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS)]
+              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja()]
     datos = {p.nombre: p.escribir() for p in piezas}
     for n, (zocalo, muro, dibujo) in PAPELES.items():
         datos[n] = papel(n, CARAS[n], zocalo, muro, dibujo).escribir()

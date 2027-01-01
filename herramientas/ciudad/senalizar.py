@@ -55,7 +55,7 @@ LUGARES = {
     "invernadero": ((200, -222), "Invernadero", "hoja", "norte"), "futbol": ((-80, -182), "Fútbol", "balon", "norte"), "laberinto": ((200, -22), "Laberinto", None, "este"), "huerto": ((-200, 58), "Huerto", None, "oeste"),
     "lago_o": ((-178, 14), "Lago", "ola", "oeste"), "lago_e": ((178, 14), "Lago", "ola", "este"),
     **{f"salida_{b}": (puertas, "Salida", "salida", b) for b, puertas in SALIDAS.items()},
-    "artes": ((0, 331), "Lago", "ola", "artes"), "palacio": ((0, 384), "Casino", "casino", "artes"), "naranjos": ((200, 338), "Naranjos", "arbol", "artes"), "lavanda": ((-200, 338), "Lavanda", "flor", "artes"),
+    "artes": ((0, 331), "Lago", "ola", "artes"), "palacio": ((0, 384), "Casino", "casino", "artes"), "naranjos": ((200, 302), "Naranjos", "arbol", "artes"), "lavanda": ((-200, 338), "Lavanda", "flor", "artes"),
     "juegos": ((120, 462), "Parque infantil", "columpio", "artes"), "cancha": ((-120, 462), "Baloncesto", "canasta", "artes"),
 }
 ENTRADA_BARRIO = {"norte": [(0, -142)], "sur": [(0, 140)], "artes": [(0, 222)], "este": [(100, -20), (100, 20)], "oeste": [(-100, -20), (-100, 20)]}

@@ -70,6 +70,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Fijas.registrar();
 		Figuras.registrar();
 		Adelantos.registrar();
+		AdelantoVentanas.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Modpack.CANAL, (nada, contexto) -> {});
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
@@ -83,6 +84,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Cordaje.registrar();
 		Vaiven.registrar();
 		TecladoMusical.registrar();
+		Tambaleo.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);

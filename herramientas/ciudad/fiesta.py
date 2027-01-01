@@ -1,13 +1,13 @@
-"""La Sala de Fiestas por dentro, planta a planta. Fragmento de ciudad.py: no toca la fachada, las puertas ni la calle.
+"""El Party Club Sahur por dentro, planta a planta. Fragmento de ciudad.py.
 
   sótano       La Pista: escenario, suelo que se enciende, barra y galería
   planta baja  vestíbulo, con guardarropa y la escalera que baja
-  1.ª          coctelería
+  1.ª          coctelería, con acuario
   2.ª          máquinas de baile y fotomatón
-  3.ª          sala tranquila, con acuario
-  4.ª          sala VIP
-  5.ª y 6.ª    jardín de la sala VIP
-  azotea       terraza de la sala VIP, con farolillos
+  3.ª          sala VIP, con reservados y balcón
+  azotea       terraza de la sala VIP, con piscina
+
+El edificio (fachada, forjados, escalera y piscina) está en sahur.py.
 
 `obra(L)` pone los bloques con L.pon(x, y, z, bloque), en coordenadas del mundo. `datos(o)` es lo que va a ciudad.json, en «fiesta»:
 las piezas (modelos de generar_fiesta.py), la gente, lo que se toca, los asientos y qué música suena en cada sitio (Comercios, SalaFiestas y MusicaFiesta.java, y juego/Fiesta.java).
@@ -16,6 +16,8 @@ import json
 import math
 import random
 from pathlib import Path
+
+import sahur
 
 MEDIDAS = json.loads((Path(__file__).resolve().parents[2] / "mod/src/main/resources/calvoscraft/fiesta.json").read_text())
 # La pista: por dentro, de X0 a X1, de Z0 a Z1 y de pie en S. La galería, de pie en G.
@@ -34,6 +36,7 @@ SIENTA = {"sofa": 0.46, "taburete": 0.86}
 class Obra:
     def __init__(self, L):
         self.L, self.figuras, self.gente, self.toca, self.asientos, self.ambiente = L, [], [], [], [], []
+        self.reservados, self.dj = [], None
         self.rng = random.Random(1231)
 
     def pon(self, x, y, z, b):
@@ -84,8 +87,13 @@ class Obra:
     def suelta(self, modelo, x, y, z, mira, e, modo="", vista=0.5, **mas):
         self.figuras.append({"m": modelo, "x": x, "y": y, "z": z, "giro": GIROS.get(mira, mira), "e": e, "modo": modo, "vista": vista, **mas})
 
+    def reservado(self, x, y, z):
+        """Una mesa de la sala VIP: en ella se piden botellas (juego/Reservado.java)."""
+        self.mueble("mesita_vip", x, y, z, "norte", f"reservado{len(self.reservados)}")
+        self.reservados.append([x, round(y + MEDIDAS["mesita_vip"]["alto"] - 0.02, 3), z])
+
     def persona(self, quien, x, y, z, mira, baila=False):
-        self.gente.append({"quien": quien, "bedrock": DOBLES[quien], "x": x, "y": y, "z": z, "giro": GIROS.get(mira, mira), "baila": baila})
+        self.gente.append({"quien": quien, "bedrock": DOBLES.get(quien, quien), "x": x, "y": y, "z": z, "giro": GIROS.get(mira, mira), "baila": baila})
 
 
 # --- Sótano: La Pista -----------------------------------------------------------------------------------------------
@@ -131,7 +139,10 @@ def pista(o):
     o.mueble("cabina", e + 1.6, S + 1, -15.0, "oeste", "cabina")
     o.mueble("altavoz", e + 1.0, S + 1, -20.4, 78)
     o.mueble("altavoz", e + 1.0, S + 1, -9.6, 102)
-    o.persona("sunny", e + 3.0, S + 1, -15.0, "oeste")
+    # Quien pincha, sobre una tarima: se le ve desde la pista por encima de la cabina. El mismo sitio ocupa un jugador en su turno (juego/Cabina.java).
+    o.caja(e + 2, e + 4, S + 1, S + 1, -17, -14, "dark_oak_slab[type=bottom]")
+    o.dj = [e + 2.65, S + 1.5, -15.0]
+    o.persona("sunny", *o.dj, "oeste")
     o.ambiente.append({"p": "notas", "x": e + 1.6, "y": S + 3.2, "z": -15.0})
     # Vigas con los focos. Cada haz sale de su lente e ilumina la pista.
     for x in (-74, -81):
@@ -232,53 +243,46 @@ def escaleras(o):
         o.pon(x, y + 1, Z1 - 2, BARRA_COBRE)
 
 
-# --- Planta baja: vestíbulo ----------------------------------------------------------------------------------------
-def dentro(p):
-    """Celdas libres de cada planta, de la fachada hacia dentro (ver moderno.diseno, «escalones»)."""
-    ancho = {0: (-83, -74), 1: (-83, -74), 2: (-83, -76), 3: (-83, -77), 4: (-83, -78), 5: (-83, -80), 6: (-83, -80)}[p]
-    a, b = ancho
-    c = {(x, z) for x in range(a, b + 1) for z in range(-21, -15)} | {(x, z) for x in range(a + 1, b) for z in (-22, -15)}
-    return {q for q in c if q not in ((-81, -19), (-81, -18), (-80, -19), (-80, -18))}
+def bajada(o):
+    """El hueco de la escalera que baja, forrado de nogal, y un arco de luz como las franjas de la entrada."""
+    o.caja(-84, -76, TECHO, 74, Z0 - 1, Z0 - 1, LISTON)
+    o.caja(-85, -75, TECHO, 73, Z0 + 2, Z0 + 2, LISTON)
+    o.caja(-81, -76, 74, 74, Z0 + 2, Z0 + 2, "stripped_dark_oak_wood[axis=x]")
+    for x, y0, y1 in ((-75, TECHO, 73), (-82, 73, 73), (-83, 72, 72), (-84, TECHO, TECHO)):
+        o.caja(x, x, y0, y1, Z0, Z0 + 1, LISTON)
+    o.caja(-81, -81, 74, 74, Z0, Z0 + 1, "pearlescent_froglight[axis=z]")
+    for z in (Z0 - 1, Z0 + 2):
+        o.caja(-81, -81, TECHO, 74, z, z, sahur.LINEA)
 
 
+# --- De la planta baja a la terraza ---------------------------------------------------------------------------------
 def suelo_de(p):
-    return 74 if p == 0 else 79 + 4 * (p - 1)
+    return sahur.SUELOS[p]
 
 
-def planta(o, p, suelo, techo=None, alto=None):
-    """Vacía la planta y le pone suelo y techo."""
-    y, alto = suelo_de(p), alto or (4 if p == 0 else 3)
-    for x, z in dentro(p):
+def planta(o, p, suelo):
+    """El suelo de una planta. Las paredes, los forjados y la escalera son de sahur.py."""
+    y = suelo_de(p)
+    for x, z in sahur.celdas(p):
         o.pon(x, y, z, suelo(x, y, z) if callable(suelo) else suelo)
-        for h in range(1, alto + 1):
-            o.pon(x, y + h, z, "air")
-        if techo:
-            o.pon(x, y + alto + 1, z, techo)
-    for z in (-19, -18):
-        o.pon(-80, y, z, "ladder[facing=east,waterlogged=false]") if p else o.pon(-80, y, z, COBRE)
 
 
-def nucleo(o, p, b):
-    for z in (-19, -18):
-        o.caja(-81, -81, suelo_de(p) + 1, suelo_de(p) + (4 if p == 0 else 3), z, z, b)
+def luces(o, y, *sitios, b="lantern[hanging=true,waterlogged=false]"):
+    for x, z in sitios:
+        o.pon(x, y, z, b)
 
 
 def vestibulo(o):
-    planta(o, 0, lambda x, y, z: "polished_diorite" if (x + z) % 2 else "polished_deepslate")
-    nucleo(o, 0, LISTON)
+    planta(o, 0, lambda x, y, z: "polished_blackstone" if (x + z) % 2 else "polished_deepslate")
     y = 75
-    for x in range(-79, -73):
-        for z in (-19, -18):
-            o.pon(x, y, z, "red_carpet")
-    # Hueco de la escalera, con barandilla.
+    o.caja(-80, -73, y, y + 3, -23, -23, LISTON)
+    for z in (-19, -18):
+        o.caja(-81, -73, y, y, z, z, "black_carpet")
+    # Hueco de la escalera que baja, con barandilla.
     for x in range(-80, -76):
         for z in (Z0, Z0 + 1):
-            if x < -76:
-                o.pon(x, 74, z, "air")
+            o.pon(x, 74, z, "air")
         o.pon(x, y, Z0 + 2, BARRA_COBRE)
-    o.pon(-81, y, -21, BARRA_COBRE)
-    o.pon(-81, y, -22, BARRA_COBRE)
-    o.pon(-81, y, -20, BARRA_COBRE)
     # Guardarropa.
     for x in range(-79, -75):
         o.pon(x, y, -17, "stripped_dark_oak_wood[axis=x]")
@@ -286,162 +290,109 @@ def vestibulo(o):
     o.pieza("perchero", -77.9, y, -14.45, "norte")
     o.persona("efe", -77.0, y, -15.6, "norte")
     o.tocar("taquilla", -79, -76, y, y + 1, -17, -17)
-    for x in (-82, -76):
-        o.pon(x, y + 3, -20, FAROL)
-        o.pon(x, y + 3, -17, FAROL)
-    o.pieza("cordon", -74.7, y, -20.0, "este")
-    o.pieza("cartel_bola", -74.03, y + 1.0, -20.4, "oeste")
+    luces(o, y + 3, (-78, -20), (-74, -20), (-78, -16), (-74, -16))
+    o.pieza("cartel_bola", -72.03, y + 1.0, -15.5, "oeste")
 
 
 def cocteleria(o):
     planta(o, 1, "dark_oak_planks")
-    nucleo(o, 1, LISTON)
     y = 80
-    # La barra, en la pared del fondo de quien sube; los sofás, enfrente.
-    for x in range(-81, -76):
-        o.pon(x, y, -20, "stripped_dark_oak_wood[axis=x]")
-    o.pieza("botellero", -79.6, y + 0.3, -21.97, "sur")
-    o.persona("zuri", -79.2, y, -20.7, "sur")
-    o.tocar("barra", -81, -77, y, y, -20, -20)
-    for k in range(2):
-        o.mueble("taburete", -78.5 + 1.0 * k, y, -18.5, "norte")
-    o.mueble("sofa_granate", -77.6, y, -14.6, "norte")
-    o.mueble("mesita", -77.6, y, -15.9, "norte")
-    o.suelta("rotulo/jukebox", -74.75, y + 1.12, -20.4, "oeste", 0.75)
-    for z in range(-18, -15):
-        o.pon(-83, y, z, "red_carpet")
-        o.pon(-82, y, z, "red_carpet")
-    o.pieza("cartel_vinilo", -81.0, y + 0.7, -18.0, "oeste")
-    for x, z in ((-76, -21), (-79, -16), (-75, -17), (-82, -21), (-82, -15)):
-        o.pon(x, y + 2, z, FAROL)
+    # La barra, al norte; el acuario, en la pared sin ventanas; los sofás, junto al cristal.
+    for x in range(-79, -74):
+        o.pon(x, y, -21, "stripped_dark_oak_wood[axis=x]")
+    o.pieza("botellero", -77.0, y + 0.3, -22.97, "sur")
+    o.persona("zuri", -76.6, y, -21.7, "sur")
+    o.tocar("barra", -79, -75, y, y, -21, -21)
+    for k in range(3):
+        o.mueble("taburete", -78.5 + 1.0 * k, y, -19.5, "norte")
+    for z in (-21, -15):
+        o.caja(-73, -73, y, y + 3, z, z, LISTON)
+    for z in range(-20, -15):
+        o.pon(-74, y, z, "stripped_dark_oak_wood[axis=z]")
+        o.pon(-74, y + 3, z, COBRE)
+        o.pon(-73, y, z, "sand")
+        o.pon(-73, y + 3, z, "stripped_dark_oak_wood[axis=z]")
+        for h in (1, 2):
+            o.pon(-74, y + h, z, "glass")
+            o.pon(-73, y + h, z, "water")
+    for z, b in ((-20, "tube_coral_fan[waterlogged=true]"), (-19, "sea_pickle[pickles=4,waterlogged=true]"), (-18, "fire_coral[waterlogged=true]"), (-17, "seagrass"), (-16, "horn_coral[waterlogged=true]")):
+        o.pon(-73, y + 1, z, b)
+        o.pon(-73, y + 2, z, "light[level=15,waterlogged=true]")
+    o.mueble("sofa_verde", -76.0, y, -17.9, "este")
+    o.mueble("sofa_granate", -78.3, y, -14.6, "norte")
+    o.mueble("mesita", -78.3, y, -15.9, "norte")
+    o.suelta("rotulo/jukebox", -83.4, y + 1.12, -15.5, "este", 0.75)
+    luces(o, y + 3, (-79, -20), (-75, -20), (-80, -16), (-75, -15), (-83, -16))
 
 
 def paredes(ver, p):
     """Las caras macizas de una planta, vistas desde dentro: por delante va el papel pintado, y la fachada no cambia."""
-    y, d, hueco, caras = suelo_de(p), dentro(p), {(-81, -19), (-81, -18), (-80, -19), (-80, -18)}, []
+    y, d, caras = suelo_de(p), sahur.celdas(p), []
     for x, z in sorted(d):
+        if ver(x, y + 1, z) in ("sand", LISTON):  # detrás del acuario no se ve
+            continue
         for dx, dz, lado in ((1, 0, "izq"), (-1, 0, "der"), (0, 1, "dorso"), (0, -1, "frente")):
             c = (x + dx, z + dz)
-            if c in d or c in hueco:
+            if c in d or c in sahur.HUECO:
                 continue
-            b = [ver(c[0], y + h, c[1]) for h in (1, 2, 3)]
-            if all(q != "air" and "glass" not in q and "light" not in q for q in b):
+            b = [ver(c[0], y + h, c[1]) for h in (1, 2, 3, 4)]
+            if all(q != "air" and "glass" not in q and "light" not in q and "water" not in q and "sand" != q for q in b):
                 caras.append([x + (0.97 if dx > 0 else 0.03 if dx < 0 else 0), z + (0.97 if dz > 0 else 0.03 if dz < 0 else 0), lado])
     return caras
 
 
+#: Las máquinas de baile: el centro de cada una, a lo largo de la pared del este, y hacia dónde mira.
+MAQUINAS = (-20.5, -17.5)
+
+
 def maquinas(o):
     planta(o, 2, "polished_deepslate")
-    nucleo(o, 2, "polished_deepslate")
-    y = 84
+    y = 85
     # El centro de cada tarima es el de un bloque: ahí se queda quien juega (Baile.java).
-    for k, (z, mira) in enumerate(((-20.85, "sur"), (-16.15, "norte"))):
-        o.mueble("maquina", -77.5, y, z, mira, f"maquina{k}", fondo=(-1.12, -0.5), alto=3)
-        for i in range(-1, 1):
-            for v in (-0.2, 0.8):
-                o.pon(math.floor(-77.5 + i + 0.5), y, math.floor(z + (v if k == 0 else -v)), "black_carpet")
-    o.mueble("fotomaton", -81.6, y, -21.3, "sur", "fotomaton", alto=3)
-    o.mueble("sofa_azul", -82.4, y, -16.6, "este")
-    for x, z in ((-79, -22), (-79, -15), (-82, -19), (-82, -16)):
-        o.pon(x, y + 2, z, FAROL)
-
-
-def tranquila(o):
-    planta(o, 3, "spruce_planks")
-    nucleo(o, 3, "bookshelf")
-    y = 88
-    for x in range(-82, -77):  # acuario
-        o.pon(x, y, -22, "sand")
-        o.pon(x, y + 1, -22, "water")
-        o.pon(x, y + 2, -22, "spruce_planks")
-        o.pon(x, y, -21, "stripped_dark_oak_wood[axis=x]")
-        o.pon(x, y + 1, -21, "glass")
-        o.pon(x, y + 2, -21, COBRE)
-    for x, b in ((-82, "tube_coral_fan[waterlogged=true]"), (-81, "sea_pickle[pickles=4,waterlogged=true]"), (-80, "fire_coral[waterlogged=true]"), (-79, "seagrass"), (-78, "horn_coral[waterlogged=true]")):
-        o.pon(x, y + 1, -22, b)
-    o.mueble("sofa_verde", -78.3, y, -16.1, "norte")
-    o.mueble("mesita", -78.4, y, -18.0, "norte")
-    for x in range(-82, -77):
-        o.pon(x, y, -15, "bookshelf")
-    for x in (-82, -79, -77):
-        o.pon(x, y + 1, -15, "candle[candles=3,lit=true,waterlogged=false]") if x != -77 else None
-    for x in range(-79, -77):
-        for z in range(-20, -18):
-            o.pon(x, y, z, "white_carpet")
-    for x, z in ((-78, -20), (-82, -17)):
-        o.pon(x, y + 2, z, FAROL)
-    # El portero de la sala VIP, junto a la escalera de mano por la que se sube.
-    o.persona("steve", -79.5, y, -20.5, "sur")
-    o.pon(-80, y, -20, "calvoscraft:obra[material=hierro]")
-    o.tocar("portero", -80, -80, y, y + 1, -20, -20)
-    o.pon(-80, y + 1, -20, "calvoscraft:obra[material=hierro]")
-    o.pieza("cartel_vip", -80.98, y + 1.1, -18.0, "este")
+    for k, z in enumerate(MAQUINAS):
+        o.mueble("maquina", -73.15, y, z, "oeste", f"maquina{k}", fondo=(-1.12, -0.5), alto=3)
+        for x in (-74, -75):
+            for v in (-0.5, 0.5):
+                o.pon(x, y, math.floor(z + v), "black_carpet")
+    o.mueble("fotomaton", -77.5, y, -22.3, "sur", "fotomaton", alto=3)
+    o.mueble("sofa_azul", -77.0, y, -14.6, "norte")
+    o.pieza("cartel_vinilo", -83.97, y + 0.7, -15.5, "este")
+    luces(o, y + 3, (-80, -21), (-76, -19), (-79, -16), (-74, -15), (-83, -16))
+    # El portero de la sala VIP, al pie del último tramo de escalera.
+    o.persona("portero", -79.5, y, -18.5, "este")
+    for h in (0, 1):
+        o.pon(-80, y + h, -19, "calvoscraft:obra[material=hierro]")
+    o.tocar("portero", -80, -80, y, y + 1, -19, -19)
+    o.pieza("cartel_vip", -79.98, y + 0.75, -20.9, "este")
 
 
 def vip(o):
-    """Mármol blanco y verde, esmeralda y dorado, con barra propia."""
-    planta(o, 4, lambda x, y, z: "smooth_quartz" if (x + z) % 2 else "dark_prismarine")
-    nucleo(o, 4, "quartz_pillar[axis=y]")
-    y = 92
-    # La barra, al sur; los sofás, al norte.
-    o.mueble("barra_vip", -80.5, y, -15.55, "norte", "barra_vip")
-    o.pieza("botellero_vip", -80.5, y + 0.3, -14.03, "norte")
-    o.persona("ari", -80.5, y, -14.7, "norte")
-    o.mueble("sofa_vip", -80.6, y, -21.4, "sur")
-    o.mueble("mesita_vip", -78.5, y, -21.5, "sur")
-    o.suelta("rotulo/jukebox", -82.75, y + 1.12, -18.5, "este", 0.75)
-    for x, z in ((-79.0, -19.0), (-81.6, -20.4)):
-        o.pieza("arana", x, y + 3, z, "sur")
-    for x, z in ((-82, -20), (-78, -17), (-81, -15)):
-        o.pon(x, y + 2, z, "light[level=15]")
-
-
-def jardin(o):
-    """Dos plantas en una, también de la sala VIP: jardineras, un sofá y farolillos a distintas alturas."""
-    planta(o, 5, "spruce_planks")
-    planta(o, 6, "spruce_planks")
-    y = 96
-    nucleo(o, 5, "stripped_spruce_wood[axis=y]")
-    nucleo(o, 6, "stripped_spruce_wood[axis=y]")
-    for x, z in dentro(6):  # sin forjado entre las dos: queda un hueco de siete bloques
-        if x < -81 or z not in (-20, -17):
-            o.pon(x, 99, z, "air")
-    for x, z in sorted(dentro(5)):
-        if z in (-22, -21, -15):
-            o.pon(x, y, z, "moss_block")
-            q = o.rng.choice(["azalea", "flowering_azalea", "fern", "large_fern", "pink_tulip", "lily_of_the_valley", "large_fern", "flowering_azalea"])
-            if q == "large_fern":
-                o.pon(x, y + 1, z, "large_fern[half=lower]")
-                o.pon(x, y + 2, z, "large_fern[half=upper]")
-            else:
-                o.pon(x, y + 1, z, q)
-    for x, z, n in ((-83, -21, 1), (-82, -16, 3), (-83, -16, 1), (-81, -21, 3), (-82, -19, 2)):
-        for k in range(n):
-            o.pon(x, 102 - k, z, "iron_chain[axis=y,waterlogged=false]")
-        o.pon(x, 102 - n, z, FAROL)
-    o.mueble("sofa_vip", -81.5, y, -15.62, "norte")
+    """Mármol blanco y verde, esmeralda y dorado. Encima de la barra, el fondo de la piscina."""
+    planta(o, 3, lambda x, y, z: "smooth_quartz" if (x + z) % 2 else "dark_prismarine")
+    y = 90
+    o.mueble("barra_vip", -76.5, y, -20.55, "sur", "barra_vip")
+    o.pieza("botellero_vip", -76.5, y + 0.3, -22.97, "sur")
+    o.persona("ari", -76.5, y, -21.6, "sur")
+    # Dos reservados junto al cristal, con la ría delante.
+    for x in (-82.2, -76.6):
+        o.mueble("sofa_vip", x, y, -14.6, "norte")
+        o.reservado(x, y, -15.95)
+    for x in (-79.5,):
+        o.pieza("cordon_vip", x, y, -15.2, "este")
+    o.suelta("rotulo/jukebox", -79.25, y + 1.12, -20.6, "este", 0.75)
+    for x, z in ((-78.5, -17.5), (-75.5, -17.5), (-82.5, -16.5)):
+        o.pieza("arana", x, y + 4, z, "sur")
+    luces(o, y + 3, (-80, -17), (-76, -17), (-76, -22), (-83, -16), b="light[level=14,waterlogged=false]")
 
 
 def azotea(o):
-    """Terraza: sofás alrededor de una hoguera y farolillos colgados de lado a lado."""
-    y = 104
-    for z0, z1 in ((-23, -21), (-16, -14)):
-        for x in range(-83, -79):
-            for z in range(z0, z1 + 1):
-                o.pon(x, y - 1, z, "spruce_planks")
-                for h in range(4):
-                    o.pon(x, y + h, z, "air")
-    o.pon(-82, y, -22, "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]")
-    o.mueble("sofa_vip", -82.0, y, -14.2, "norte")
-    o.mueble("mesita_vip", -80.4, y, -15.6, "norte")
-    for z in (-23, -14):
-        for x in (-84, -79):
-            for h in range(1, 4):
-                o.pon(x, y + h, z, "spruce_fence")
-        for x in range(-83, -79):
-            o.pon(x, y + 3, z, "iron_chain[axis=x,waterlogged=false]")
-        for x in (-82, -80):
-            o.pon(x, y + 2, z, FAROL)
+    """La terraza de la sala VIP: sofás bajo la pérgola y junto a la piscina."""
+    y = 95
+    o.mueble("sofa_vip", -82.0, y, -14.75, "norte")
+    o.reservado(-82.0, y, -16.0)
+    o.mueble("sofa_vip", -76.4, y, -14.6, "norte")
+    o.reservado(-74.4, y, -14.9)
+    luces(o, y + 2, (-78, -16), (-74, -17), b="light[level=12,waterlogged=false]")
 
 
 #: Los nombres de los temas que se votan en la cabina.
@@ -449,39 +400,47 @@ TEMAS = {"tema_0": "Medianoche", "tema_1": "Bola de espejos", "tema_2": "Cortoci
 
 
 def zonas():
-    """Qué suena en cada sitio: la lista de temas, la caja (hasta x1, y1 y z1 sin incluirlos), de dónde sale el sonido y a qué volumen."""
-    q = lambda lista, x0, x1, y0, y1, z0, z1, fuente, volumen: {"lista": lista, "caja": [x0, y0, z0, x1, y1, z1], "fuente": fuente, "volumen": volumen}
-    baile = [-70, S + 3, -15]
+    """Qué suena en cada sitio: la lista de temas, la caja (hasta x1, y1 y z1 sin incluirlos), de dónde sale el sonido en Bedrock y a qué volumen.
+
+    `abre`: apagada en la puerta y entera en la pista (MusicaFiesta.java). Las tres cajas que la llevan son el mismo sitio: la pista, el vestíbulo y los pasos de la calle hasta la puerta.
+    En Bedrock lo hace la distancia al foco, que por eso está debajo de la pista: ver `servidor/bedrock/sounds/sound_definitions.json`.
+    """
+    q = lambda lista, x0, x1, y0, y1, z0, z1, fuente, volumen, **mas: {"lista": lista, "caja": [x0, y0, z0, x1, y1, z1], "fuente": fuente, "volumen": volumen, **mas}
+    foco = [-79, S - 9, -15]
+    x0, x1, z0, z1 = sahur.U0, sahur.U1 + 1, sahur.V0, sahur.V1 + 1
     return [
-        q("pista", X0, X1 + 1, S - 1, 73, Z0, Z1 + 1, baile, 0.6),
-        q("pista", -83, -73, 73, 79, -22, -14, baile, 0.75),
-        q("copas", -83, -73, 79, 83, -22, -14, [-79, 82, -20], 0.45),
-        q("pista", -83, -75, 83, 87, -22, -14, [-79, 86, -18], 0.4),
-        q("calma", -83, -76, 87, 91, -22, -14, [-79, 90, -18], 0.4),
-        q("vip", -86, -77, 91, 112, -25, -12, [-80, 96, -18], 0.5),
+        q("pista", X0, X1 + 1, S - 1, 73, Z0, Z1 + 1, foco, 1, abre=True),
+        q("pista", x0, x1, 73, 79, z0, z1, foco, 1, abre=True),
+        q("pista", x1, -66, 73, 79, z0, z1, foco, 1, abre=True),
+        q("copas", x0, x1, 79, 84, z0, z1, [-78, 83, -19], 0.45),
+        q("pista", x0, x1, 84, 89, z0, z1, [-78, 88, -19], 0.4),
+        q("vip", sahur.X0, x1 + 2, 89, 94, z0 - 1, z1 + 2, [-78, 93, -18], 0.5),
+        q("calma", sahur.X0, x1 + 2, 94, 112, z0 - 1, z1 + 2, [-79, 97, -17], 0.5),
     ]
 
 
 def datos(o):
     return {
         "toca": o.toca, "asientos": o.asientos, "gente": o.gente,
+        "dj": o.dj, "reservados": o.reservados,
         "listas": {"pista": list(TEMAS), "copas": ["copas"], "calma": ["calma"], "vip": ["vip_0", "vip_1"]}, "temas": TEMAS, "zonas": zonas(),
-        "maquinas": [{"x": -77.5, "y": 84, "z": -20.5, "giro": 180, "pantalla": [-77.5, 84, -21.39, 0]}, {"x": -77.5, "y": 84, "z": -16.5, "giro": 0, "pantalla": [-77.5, 84, -15.61, 180]}],
-        "fotomaton": {"x": -81.6, "y": 84, "z": -19.6}, "taquilla": {"x": -77.5, "y": 75, "z": -18.5}, "vip": {"caja": [-86, 91, -25, -77, 112, -12], "fuera": [-78.5, 88, -19.5]},
+        "maquinas": [{"x": -73.5, "y": 85, "z": z, "giro": -90, "pantalla": [-72.61, 85, z, 90]} for z in MAQUINAS],
+        "fotomaton": {"x": -77.5, "y": 85, "z": -20.6}, "taquilla": {"x": -77.5, "y": 75, "z": -18.5}, "vip": {"caja": [-86, 89, -25, -70, 112, -12], "fuera": [-78.5, 85, -17.5, 90]},
     }
 
 
 def obra(L):
     o = Obra(L)
-    for p in range(5):
+    sahur.edificio(o)
+    for p in range(4):
         o.pieza(f"papel_{p}", 0, suelo_de(p) + 1, 0, "sur", vista=0.3)
     pista(o)
     vestibulo(o)
     cocteleria(o)
     maquinas(o)
-    tranquila(o)
     vip(o)
-    jardin(o)
     azotea(o)
     escaleras(o)
+    bajada(o)
+    o.letras = sahur.rotulos(o)
     return o

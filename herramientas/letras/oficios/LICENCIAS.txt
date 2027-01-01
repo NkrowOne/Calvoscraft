@@ -3,6 +3,7 @@ Letras de los rótulos de los comercios (generar_rotulos.py), de Google Fonts.
 Con la licencia SIL Open Font License 1.1:
 - aladin: Copyright (c) 2011 Angel Koziupa (sudtipos@sudtipos.com),
 - alfaslabone: Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
+- anton: Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 - bangers: Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
 - bungee: Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
 - cabinsketch: Copyright 2011 The Cabin Project Authors (impallari@gmail.com), with Reserved Font Name "Cabin", "Cabin Sketch".

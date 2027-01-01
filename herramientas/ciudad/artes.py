@@ -97,8 +97,8 @@ def arbolito(x, z, tipo, alto=3, r=2.2):
     ocupado[idx(x, z)] = True
 
 
-def fuente(cx, cz, r=4):
-    """Fuente de dos tazas de mármol: la de abajo guarda el agua un bloque por encima del suelo; la de arriba, un farol."""
+def fuente(cx, cz, r=4, baja=False):
+    """Fuente de dos tazas de mármol: la de abajo guarda el agua un bloque por encima del suelo; la de arriba, un farol. baja: solo la de abajo, con el farol en medio."""
     for x in range(-r - 1, r + 1):
         for z in range(-r - 1, r + 1):
             d = math.hypot(x + 0.5, z + 0.5)
@@ -107,7 +107,11 @@ def fuente(cx, cz, r=4):
                 L.pon(cx + x, P, cz + z, "sea_lantern" if 1 < d < 2 else "smooth_quartz")
                 L.pon(cx + x, P + 1, cz + z, "smooth_quartz" if d > r - 1 else "quartz_pillar[axis=y]" if d < 1 else "water")
                 ocupado[a, b], camina[a, b], vale[a, b] = True, False, False
-            if d < 1:
+            if baja:
+                if d < 1:
+                    L.pon(cx + x, P + 2, cz + z, "ochre_froglight[axis=y]")
+                    L.pon(cx + x, P + 3, cz + z, "smooth_quartz_slab[type=bottom]")
+            elif d < 1:
                 L.pon(cx + x, P + 2, cz + z, "quartz_pillar[axis=y]")
                 L.pon(cx + x, P + 3, cz + z, "smooth_quartz")
                 L.pon(cx + x, P + 4, cz + z, "ochre_froglight[axis=y]")
@@ -677,30 +681,48 @@ def jardin(nombre, trozos):
 CRUZ = [(14, -2, 17, 33), (-2, 14, 33, 17)]
 banco_en = lambda x, z, mira: (pavimentar(x, z, "claro"), L.pon(x, P + 1, z, f"spruce_stairs[facing={md.OPUESTO[mira]},half=bottom,shape=straight]"))
 
-# Patio de los naranjos.
-x0, z0 = jardin("naranjos", CRUZ)
+# Patio de los naranjos: la fuente, con naranjos a los lados, y detrás la casita de los pomelos (casita.py), que ocupa la mitad del sur.
+x0, z0 = jardin("naranjos", [(14, -2, 17, 1)])
+FUENTE_N = (x0 + 16, z0 + 8)
 for x in range(x0 + 7, x0 + 25):
-    for z in range(z0 + 7, z0 + 25):
-        d = math.hypot(x + 0.5 - x0 - 16, z + 0.5 - z0 - 16)
+    for z in range(z0, z0 + 17):
+        d = math.hypot(x + 0.5 - FUENTE_N[0], z + 0.5 - FUENTE_N[1])
         if d < 8:
             pavimentar(x, z, "borde" if d > 7 else CELESTE if 5.2 < d < 6 else "claro")
-fuente(x0 + 16, z0 + 16)
-for u0 in (1, 19):
-    for v0 in (1, 19):
-        for u in range(12):
-            for v in range(12):
-                x, z = x0 + u0 + u, z0 + v0 + v
-                if camina[idx(x, z)] or math.hypot(x + 0.5 - x0 - 16, z + 0.5 - z0 - 16) < 9:
-                    continue
-                if u in (0, 11) or v in (0, 11):
-                    L.pon(x, P + 1, z, pz.mezcla(rng, SETO) + HOJA)
-                elif (u, v) in ((3, 3), (8, 3), (3, 8), (8, 8)):
-                    arbolito(x, z, "naranjo", 3, 2.4)
-                elif L.libre(x, P + 1, z):
-                    macizo_flores(x, z, ["oxeye_daisy", "white_tulip"])
-for u, v, mira in ((12, 9, "south"), (19, 9, "south"), (12, 22, "north"), (19, 22, "north")):
+# El paseo entra por los dos lados y se abre hacia la fuente: pasa por delante de la casita, de la calle a la puerta de la muralla.
+TRAZA_N = [(-18, 16), (-13.5, 16), (-8, 9.5), (-5, 8.5)]
+for u in range(-2, 34):
+    for v in range(4, 19):
+        m, d = -abs(u + 0.5 - 16), 9
+        for (ax, az), (bx, bz) in zip(TRAZA_N, TRAZA_N[1:]):
+            q = min(1, max(0, ((m - ax) * (bx - ax) + (v + 0.5 - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)))
+            d = min(d, math.hypot(m - ax - q * (bx - ax), v + 0.5 - az - q * (bz - az)))
+        x, z = x0 + u, z0 + v
+        if d <= 2 and not camina[idx(x, z)]:
+            pavimentar(x, z, "borde" if d > 1.2 else "claro" if (u + v) % 4 else "medio")
+            if not 0 <= u <= 31:
+                despejo[idx(x, z)] = True
+fuente(*FUENTE_N, baja=True)  # baja, para que no tape la puerta de la casita
+for t in range(14, 18):  # por el sur ya no se entra: ahí está la espalda de la casita
+    if not camina[idx(x0 + t, z0 + 32)]:
+        L.pon(x0 + t, P + 1, z0 + 32, pz.mezcla(rng, SETO) + HOJA)
+        ocupado[idx(x0 + t, z0 + 32)] = True
+for u0 in (1, 23):
+    for u in range(8):
+        for v in range(12):
+            x, z = x0 + u0 + u, z0 + 1 + v
+            if camina[idx(x, z)]:
+                continue
+            if u in (0, 7) or v in (0, 11) or any(camina[idx(x + i, z + k)] for i, k in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                L.pon(x, P + 1, z, pz.mezcla(rng, SETO) + HOJA)
+            elif (u, v) in ((3, 3), (4, 3), (3, 8), (4, 8)) and (u == 3) == (u0 == 1):
+                arbolito(x, z, "naranjo", 3, 2.4)
+            elif L.libre(x, P + 1, z):
+                macizo_flores(x, z, ["oxeye_daisy", "white_tulip"])
+for u, v, mira in ((12, 1, "south"), (19, 1, "south"), (9, 5, "east"), (22, 5, "west")):
     banco_en(x0 + u, z0 + v, mira)
-    md.farola(L, x0 + (u - 2 if u < 16 else u + 2), P + 1, z0 + v) if camina[idx(x0 + (u - 2 if u < 16 else u + 2), z0 + v)] else None
+    f = (x0 + u + (-2 if u < 16 else 2), z0 + v) if mira == "south" else (x0 + u, z0 + v - 2)
+    md.farola(L, f[0], P + 1, f[1]) if camina[idx(*f)] else None
 
 # Campo de lavanda, con un templete en el centro.
 x0, z0 = jardin("lavanda", CRUZ)

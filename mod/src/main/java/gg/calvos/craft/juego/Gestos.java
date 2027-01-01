@@ -109,7 +109,7 @@ public final class Gestos {
 		}
 	}
 
-	/** Cuando alguien hace uno, desde el menú o con la tecla, en la pista de la Sala de Fiestas. */
+	/** Cuando alguien hace uno, desde el menú o con la tecla, en la pista del Party Club Sahur. */
 	static void alBailar(Consumer<ServerPlayer> que) {
 		ServerEmoteEvents.EMOTE_PLAY.register((animacion, tic, quien) -> CalvosCraft.servidor().execute(() -> {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
