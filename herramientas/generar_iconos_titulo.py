@@ -20,7 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro", "carnaval")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro", "carnaval", "op_")  # las que ningún cofre lleva en su título: no gastan letra
 CON_LETRA = ("mapa_correo", "juego_contrarreloj")  # salvo estas, que van en la cabecera de su propio menú
 
 
@@ -1633,6 +1633,136 @@ def tesoro():
     m.caja(-8, 7, -5, 8, 11, 5, MADERA, **g)
     m.caja(-8.3, 7, -5.3, -6.5, 11.4, 5.3, ORO2, **g)
     m.caja(6.5, 7, -5.3, 8.3, 11.4, 5.3, ORO2, **g)
+    return m
+
+
+@icono
+def op_pantalla():
+    """Opciones, gráficos: un monitor con un paisaje."""
+    m = Mini(25, 26, 12)
+    m.caja(-5.5, 0, -3, 5.5, 1.3, 3.4, PIEDRA)
+    m.caja(-1.6, 1.3, -0.4, 1.6, 4.6, 1.4, PIEDRA2)
+    m.caja(-10.5, 4, -1.2, 10.5, 18, 1.6, (48, 58, 84), liso=True)
+    cielo = ["a" * 18, "aaaaaaaaaaaaayyyaa", "aawwwaaaaaaaayyyaa", "awwwwwwaaaaaayyyaa", "a" * 18, "aaaaaaavvaaaaaaaaa", "aaaaaavvvvaaaaaavv", "avvaavvvvvvaavvvvv", "v" * 18, "VvvVVvvvvVVvvvvVvv", "V" * 18]
+    m.caja(-9.2, 5.2, -1.5, 9.2, 16.8, -1.2, CELESTE, cielo, liso=True)
+    m.caja(7.6, 4.3, -1.6, 9, 4.9, -1.2, VERDE, liso=True)
+    return m
+
+
+@icono
+def op_altavoz():
+    """Opciones, sonido: un altavoz con una nota en el aire."""
+    m = Mini(22, 30, 14)
+    caja = (62, 74, 108)
+    m.caja(-6, 0, -4.6, 6, 17, 4.6, caja, liso=True)
+    m.caja(-6.3, 16.4, -4.9, 6.3, 17.6, 4.9, (92, 108, 148), liso=True)
+    for y, r in ((5.9, 4.6), (13.1, 2.3)):
+        for g in (0, 22.5, 45, 67.5):
+            for q, (k, fondo, color) in enumerate(((1, -5.1, HIERRO), (0.76, -5.3, NEGRO), (0.34, -5.9, PIEDRA2))):
+                l = r * k
+                m.caja(-l, y - l * 0.42, fondo, l, y + l * 0.42, -4.6, color, gira=(0, 0, g), centro=(0, y, 0), liso=True)
+                m.caja(-l * 0.42, y - l, fondo, l * 0.42, y + l, -4.6, color, gira=(0, 0, g), centro=(0, y, 0), liso=True)
+    for x, y, color in ((8.2, 11.6, ORO),):
+        m.caja(x, y, -2, x + 3, y + 2.4, 0, color, liso=True)
+        m.caja(x + 2, y + 2.4, -2, x + 3, y + 8.6, 0, color, liso=True)
+        m.caja(x + 3, y + 6.4, -2, x + 5.2, y + 8.6, 0, color, liso=True)
+    return m
+
+
+@icono
+def op_raton():
+    """Opciones, controles: un ratón de ordenador."""
+    m = Mini(20, 32, 44)
+    gris = (226, 233, 243)
+    for w, a, b, alto in ((3.4, -8, 8, 3), (4.8, -7.2, 7.2, 3.6), (5.6, -5.6, 5.8, 4)):
+        m.caja(-w, 0, a, w, alto, b, gris, liso=True)
+    m.caja(-4.4, 3.9, 1, 4.4, 4.7, 5.4, gris, liso=True)
+    # La raya entre los dos botones, la rueda y el cable.
+    m.caja(-5.65, 3.2, 0.5, 5.65, 4.1, 1, PIEDRA2, liso=True)
+    m.caja(-0.3, 2.6, -8.1, 0.3, 4.1, 0.6, PIEDRA2, liso=True)
+    m.caja(-1, 2.6, -5.2, 1, 5.2, -1.6, ORO, liso=True)
+    for i, (x, z) in enumerate(((0, -9.6), (0.5, -11), (1.5, -12.2), (2.9, -13))):
+        m.caja(x - 0.6, 0.6, z - 0.9, x + 0.9, 1.8, z + 0.9, NEGRO, liso=True)
+    return m
+
+
+@icono
+def op_teclas():
+    """Opciones, teclas: las cuatro de andar."""
+    m = Mini(25, 28, 38)
+    letras = {
+        "W": ["wwwwwww", "wzwwwzw", "wzwwwzw", "wzwzwzw", "wzzwzzw", "wzwwwzw", "wwwwwww"], "A": ["wwwwwww", "wwzzzww", "wzwwwzw", "wzzzzzw", "wzwwwzw", "wzwwwzw", "wwwwwww"],
+        "S": ["wwwwwww", "wwzzzzw", "wzwwwww", "wwzzzww", "wwwwwzw", "wzzzzww", "wwwwwww"], "D": ["wwwwwww", "wzzzzww", "wzwwwzw", "wzwwwzw", "wzwwwzw", "wzzzzww", "wwwwwww"],
+    }
+    for k, x, z in (("A", -7.4, -3.6), ("S", 0, -3.6), ("D", 7.4, -3.6), ("W", 0, 3.8)):
+        suya = k == "W"
+        m.caja(x - 3.4, 0, z - 3.4, x + 3.4, 2, z + 3.4, ORO2 if suya else PIEDRA2, liso=True)
+        d = [f[::-1].replace("w", "o" if suya else "w").replace("z", "x" if suya else "z") for f in letras[k][::-1]]
+        m.caja(x - 2.9, 2, z - 2.9, x + 2.9, 4, z + 2.9, ORO if suya else BLANCO, arriba=d, liso=True)
+    return m
+
+
+@icono
+def op_mundo():
+    """Opciones, idioma: un globo terráqueo en su pie."""
+    m = Mini(25, 24, 14)
+    tierra = [
+        "....vvv....vvvvv....", "...vvvvv..vvvvvvv...", "...vvvv...vvvvvvvv..", "....vv....vvvvvvv...", ".....vv....vvvvv....",
+        ".....vvv...vvvv..v..", "......vvv...vvv...vv", "......vv.....v....vv", "......v.............",
+    ]
+    r, lado, n = 7, 1.0, 9
+    for y in range(-7, 8):
+        ancho = (r * r + 2 - y * y) ** 0.5
+        for x in range(-7, 8):
+            for z in range(-7, 8):
+                d = (x * x + y * y + z * z) ** 0.5
+                if r - 1.1 < d <= r + 0.15:
+                    fila = min(n - 1, max(0, round((1 - (y + r) / (2 * r)) * (n - 1))))
+                    col = int((math.atan2(x, -z) / (2 * math.pi) + 0.42) % 1 * 20)
+                    verde = tierra[fila][col] == "v"
+                    hielo = abs(y) >= 7
+                    m.caja(x - 0.5, y + 11.5, z - 0.5, x + 0.5, y + 12.5, z + 0.5, BLANCO if hielo else VERDE if verde else (64, 142, 226), liso=True)
+    for g in range(-100, 101, 20):
+        a = math.radians(g)
+        m.caja(8.3 * math.cos(a) - 0.7, 12 + 8.3 * math.sin(a) - 1.5, -0.7, 8.3 * math.cos(a) + 0.7, 12 + 8.3 * math.sin(a) + 1.5, 0.7, ORO, gira=(0, 0, g), liso=True)
+    m.caja(-0.9, 1.4, -0.9, 0.9, 4.4, 0.9, ORO2, liso=True)
+    m.caja(-4.4, 0, -3.4, 4.4, 1.5, 3.4, MADERA, liso=True)
+    return m
+
+
+@icono
+def op_pincel():
+    """Opciones, recursos: una paleta con sus colores y un pincel."""
+    m = Mini(23, 20, 26)
+    g = {"gira": (24, 0, 0), "centro": (0, 6, 0), "liso": True}
+    for w, a, b in ((9, 2.4, 10.6), (7.6, 0.6, 12.4), (5.4, -0.6, 13.4)):
+        m.caja(-w, a, -0.9, w, b, 0.9, (214, 164, 104), **g)
+    for x, y, color in ((-5.8, 7.2, ROJO), (-2.6, 10.4, ORO), (1.8, 10.8, VERDE), (-4.8, 3.2, CELESTE)):
+        m.caja(x - 1.5, y - 1.5, -1.9, x + 1.5, y + 1.5, -0.9, color, **g)
+    m.caja(3.4, 2.2, -1, 6, 4.8, -0.85, (110, 74, 44), **g)
+    p = {"gira": (0, 0, -38), "centro": (3, 9, -6), "liso": True}
+    m.caja(2.2, 4, -6.8, 3.8, 15.4, -5.2, (72, 96, 186), **p)
+    m.caja(1.9, 1.8, -7.1, 4.1, 4.2, -4.9, HIERRO, **p)
+    m.caja(2.1, -1, -6.9, 3.9, 1.9, -5.1, MORADO, **p)
+    m.caja(2.5, -2.2, -6.5, 3.5, -0.9, -5.5, MORADO, **p)
+    return m
+
+
+@icono
+def op_persona():
+    """Opciones, accesibilidad: su símbolo, en una placa redonda."""
+    m = Mini(21, 22, 8)
+    for g in (0, 22.5, 45, 67.5):
+        for dx, dy in ((8.4, 3.5), (3.5, 8.4)):
+            m.caja(-dx, 8.4 - dy, -1.4, dx, 8.4 + dy, 1.4, BLANCO, gira=(0, 0, g), centro=(0, 8.4, 0), liso=True)
+            m.caja(-dx * 0.88, 8.4 - dy * 0.88, -1.9, dx * 0.88, 8.4 + dy * 0.88, 0, (44, 116, 226), gira=(0, 0, g), centro=(0, 8.4, 0), liso=True)
+    for g in (0, 45):
+        m.caja(-1.35, 12, -3, 1.35, 14.7, -1.9, BLANCO, gira=(0, 0, g), centro=(0, 13.35, 0), liso=True)
+    m.caja(-4.9, 9.5, -3, 4.9, 11.1, -1.9, BLANCO, liso=True)
+    m.caja(-1.5, 6.4, -3, 1.5, 11, -1.9, BLANCO, liso=True)
+    for q in (-1, 1):
+        x0, x1 = sorted((q * 0.1, q * 1.7))
+        m.caja(x0, 2.4, -3, x1, 7, -1.9, BLANCO, gira=(0, 0, q * 14), centro=(q * 0.8, 7, 0), liso=True)
     return m
 
 
