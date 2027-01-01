@@ -387,7 +387,8 @@ public final class Seguimiento {
 		if (PaqueteRecursos.tiene(j)) {
 			t.append(Component.literal(Character.toString(0xE400 + Math.floorMod(Math.round(hacia / 22.5F), 16))).withStyle(s -> s.withFont(RUMBO).withColor(0x55FFFF)));
 		} else {
-			t.append(Texto.de("&b" + FLECHAS[Math.floorMod(Math.round(hacia / 45), 8)]));
+			// En Bedrock, el dibujo de su paquete: con una flecha suelta, el juego cambia la letra de toda la frase.
+			t.append(Component.translatableWithFallback("calvoscraft.rumbo." + Math.floorMod(Math.round(hacia / 22.5F), 16), "§b" + FLECHAS[Math.floorMod(Math.round(hacia / 45), 8)]));
 		}
 		return t.append(Texto.de(" &f" + Math.round(Math.hypot(dx, dz)) + " m"));
 	}

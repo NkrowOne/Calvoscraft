@@ -357,6 +357,13 @@ def letras():
     # Las caras de la carrera de cerdos, para la barra de arriba (TiraCarrera.java).
     for i in range(6):
         textos[f"calvoscraft.cerdo.{i + 1}"] = poner(cerdos.cabeza(i, 96), CHICA, 12)
+    # Hacia dónde hay que ir: las dieciséis flechas de Java (font/rumbo.json), con su celeste.
+    flechas = Image.open(LETRAS / "misiones_rumbo.png").convert("RGBA")
+    lado = flechas.width // 16
+    for i in range(16):
+        f = Image.new("RGBA", (lado, flechas.height), (0x55, 0xFF, 0xFF, 255))
+        f.putalpha(flechas.crop((i * lado, 0, (i + 1) * lado, flechas.height)).getchannel("A"))
+        textos[f"calvoscraft.rumbo.{i}"] = poner(f, CHICA, 11)
     # Los títulos, con la letra del juego: dibujados a nueve puntos no se leen.
     for clave, (titulo, color) in TITULO.items():
         rgb = [color >> n & 255 for n in (16, 8, 0)]
