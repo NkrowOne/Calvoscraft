@@ -7,6 +7,8 @@ import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre.Escala;
 import gg.calvos.craft.juego.Timbre.Melodia;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Bajos;
+import gg.calvos.craft.musica.Dedo;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Mano;
 import gg.calvos.craft.red.GestosPayload;
@@ -39,6 +41,7 @@ import net.minecraft.world.phys.EntityHitResult;
 /**
  * Tocar la trompeta y los demás instrumentos de soplo o de arco, sin ventanas. Suena mientras se mantiene el clic derecho; el ratón, arriba y abajo, sube y baja el tono
  * sin escalones ({@link Mano}), y la rueda, la fuerza. Se puede andar y mirar a los lados. Agachado, el clic cambia entre tocar libre y seguir una melodía. Lo que se ve, en {@link Partitura}.
+ * El acordeón no se desliza: salta de una tecla a otra ({@link Dedo}), y su mano izquierda acompaña sola ({@link Bajos}).
  * Con una canción ({@link Actuacion}), la base suena sola y las notas no esperan.
  * En las guitarras, el ratón rasguea ({@link Rasgueo}), salvo en los solos de la eléctrica, que se tocan como los demás; en la percusión, golpea o agita ({@link Golpeo}).
  */
@@ -51,6 +54,8 @@ public final class Solista {
 	private static final int LATIDO = 500, MINIMO = 24;
 	/** Lo que se calla al repetir una nota, y lo que dura un tic. */
 	private static final int LENGUA = 45, TIC = 50;
+	/** Cuánto sigue el baile de la mano izquierda al soltar el clic, en segundos: así no se para entre dos notas. */
+	private static final float SIGUE_EL_BAILE = .36F;
 	/** La nota más grave de los solos: por debajo están los acordes. */
 	private static final int SOLO = 52;
 
@@ -75,6 +80,10 @@ public final class Solista {
 	private static int modo;
 	private static int[] escala = {};
 	private static Mano mano;
+	/** Si no se desliza, el que aprieta cada tecla, y quien acompaña; si no, null. Y por dónde va, en milésimas, o -1 si está parado, y cuánto hace que no suena la melodía. */
+	private static Dedo dedo;
+	private static Bajos bajos;
+	private static float compas = -1, callado;
 	private static float fuerza = .62F;
 	private static boolean pulsaba, sopla, suena, cede, nada;
 	/** Si alguien espera oírla: entonces, el clic no abre su tienda. */
@@ -245,6 +254,11 @@ public final class Solista {
 		return timbre != null && modo < modos.size() && modos.get(modo).tema != null;
 	}
 
+	/** Si la mano izquierda pone el acompañamiento. */
+	static boolean acompanado() {
+		return timbre != null && !conTema() && bajos != null;
+	}
+
 	/** Si los números eligen acorde en vez de objeto: mientras se toca y un poco después. */
 	static boolean conNumeros() {
 		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
@@ -289,7 +303,12 @@ public final class Solista {
 		if (t == timbre) {
 			return;
 		}
+		if (t == null && sopla) {
+			// Se acaba la prueba de la tienda, o cambia de objeto sin soltar: ese clic ya no abre ni coloca nada.
+			mc.options.keyUse.setDown(false);
+		}
 		callar();
+		APUNTES.borrar();
 		timbre = t;
 		musico = null;
 		if (t == null) {
@@ -341,6 +360,9 @@ public final class Solista {
 		}
 		escala = m.escala.entre(timbre.manera() == Timbre.Manera.CUERDAS ? SOLO : timbre.grave(), timbre.aguda());
 		mano = new Mano(m.melodia == null ? nota : Timbre.DO + m.melodia.pasos()[0], escala);
+		dedo = timbre.salta() ? new Dedo(mano.donde(), escala) : null;
+		bajos = m.melodia != null && m.melodia.baile() != null ? m.melodia.bajos(TIC) : m.escala.baile() != null ? new Bajos(m.escala.baile()) : null;
+		compas = -1;
 		van = 0;
 		lleva = 0;
 		empezada = completa = false;
@@ -380,6 +402,9 @@ public final class Solista {
 		}
 		mano.mueve(-gira / GRADOS, dt);
 		mano.afina(dt, esperada());
+		if (dedo != null) {
+			dedo.ve(mano.donde(), suena, dt);
+		}
 		if (sopla) {
 			ultima = ahora;
 			seguirMelodia(dt, ahora);
@@ -388,14 +413,16 @@ public final class Solista {
 			} else {
 				// Siempre se pregunta: al rato de no tocar, la orquesta lo olvida.
 				musico = Orquesta.yo(timbre);
+				float altura = dedo == null ? mano.donde() : dedo.nota();
 				// Las notas agudas piden algo más de aire.
-				suene(musico, mano.donde(), Math.clamp(fuerza + .007F * (mano.donde() - (timbre.grave() + timbre.aguda()) / 2F), .08F, 1));
+				suene(musico, altura, Math.clamp(fuerza + .007F * (altura - (timbre.grave() + timbre.aguda()) / 2F), .08F, 1));
 				suena = true;
 			}
 		} else {
 			silencio();
 		}
-		Partitura.anotar(ahora, mano.donde(), suena ? fuerza : 0);
+		acompana(dt);
+		Partitura.anotar(ahora, luz(), suena ? fuerza : 0);
 		return suya;
 	}
 
@@ -429,6 +456,59 @@ public final class Solista {
 		quien.gesto(Instrumento.CALLA, 0, 0, 0);
 		contada = -1;
 		APUNTES.apuntar(Instrumento.CALLA, 0, 0, 0);
+	}
+
+	/** La mano izquierda. Al tocar libre, el baile empieza con la primera nota; en una melodía, va por donde va la derecha y, si esta no pasa de una nota, también espera. */
+	private static void acompana(float dt) {
+		if (bajos == null) {
+			return;
+		}
+		callado = suena ? 0 : callado + dt;
+		if (melodia() != null) {
+			if (suena && (empezada || completa)) {
+				if (van == 0 && compas != 0) {
+					compas = 0;
+					empiezaElBaile();
+				}
+				int[] p = melodia().pasos();
+				int desde = 0;
+				for (int i = 0; i < van; i++) {
+					desde += p[2 * i + 1] * TIC;
+				}
+				compas = van == 0 ? 0 : desde;
+				int dura = p[2 * van + 1] * TIC;
+				bajos.avanza(desde + Math.min(lleva * 1000, dura), desde + dura, dedo.nota(), Solista::boton);
+			}
+			return;
+		}
+		if (callado > SIGUE_EL_BAILE || !suena && compas < 0) {
+			compas = -1;
+			return;
+		}
+		if (compas < 0) {
+			compas = 0;
+			empiezaElBaile();
+		} else {
+			compas += dt * 1000;
+		}
+		bajos.avanza(compas, Float.MAX_VALUE, dedo.nota(), Solista::boton);
+	}
+
+	private static void empiezaElBaile() {
+		bajos.empieza();
+		musico.gesto(Instrumento.PEDAL, bajos.baile.registro, 0, 0);
+		APUNTES.apuntar(Instrumento.PEDAL, bajos.baile.registro, 0, 0);
+	}
+
+	/** Uno de la mano izquierda, que se aprieta o se suelta. */
+	private static void boton(byte que, int n, float tarda) {
+		musico.gesto(que, n, fuerza, 0, tarda);
+		APUNTES.aparte(que, n, fuerza, tarda);
+	}
+
+	/** La altura a la que se dibuja. */
+	private static float luz() {
+		return dedo == null ? mano.donde() : dedo.luz();
 	}
 
 	/** La que se ha elegido con la rueda. */
@@ -505,7 +585,7 @@ public final class Solista {
 			completa = false;
 			van = 0;
 		}
-		int esta = mano.nota(), sigue = siguiente(van), fin = melodia().pasos().length / 2;
+		int esta = dedo == null ? mano.nota() : dedo.nota(), sigue = siguiente(van), fin = melodia().pasos().length / 2;
 		float dura = melodia().pasos()[2 * van + 1] * TIC / 1000F;
 		if (completa) {
 			return;
@@ -547,9 +627,9 @@ public final class Solista {
 	}
 
 	static void tic(Minecraft mc) {
-		if (timbre != null && (mc.gui.screen() != null || !mc.mouseHandler.isMouseGrabbed() || enMano(mc) != timbre)) {
+		seguir(mc);
+		if (timbre != null && (mc.gui.screen() != null || !mc.mouseHandler.isMouseGrabbed())) {
 			callar();
-			seguir(mc);
 		}
 		if (timbre != null) {
 			NotasGrabadas.de(timbre.clave()).enUso();
@@ -578,6 +658,6 @@ public final class Solista {
 			return new Vista(timbre, nombre(), Actuacion.filas(), Actuacion.altura(), Actuacion.nota(), Actuacion.suena(), fuerza, null, 0, 0, false, Actuacion.acabada(), quieta(), Actuacion.tema());
 		}
 		return timbre == null || modos.isEmpty() || conCuerdas() || conGolpes() ? null
-			: new Vista(timbre, modos.get(modo).nombre, escala, mano.donde(), mano.nota(), suena, fuerza, melodia(), van, lleva, empezada, completa, quieta(), null);
+			: new Vista(timbre, modos.get(modo).nombre, escala, luz(), dedo == null ? mano.nota() : dedo.nota(), suena, fuerza, melodia(), van, lleva, empezada, completa, quieta(), null);
 	}
 }
