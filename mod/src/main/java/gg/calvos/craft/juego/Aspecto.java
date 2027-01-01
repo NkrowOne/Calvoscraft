@@ -211,7 +211,7 @@ final class Aspecto {
 
 	/** El siguiente puesto de la ruleta. @param elegido si es la ficha que se está usando @param cuanto lo que hay apostado, o vacío */
 	Aspecto casilla(boolean elegido, String cuanto, String imagen, Runnable accion) {
-		this.puestos.add(boton(elegido ? 's' : 'a', cuanto, "", imagen, accion));
+		this.puestos.add(boton(elegido ? 's' : cuanto.isEmpty() ? 'a' : 'b', cuanto, "", imagen, accion));
 		return this;
 	}
 

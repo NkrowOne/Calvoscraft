@@ -318,18 +318,21 @@ def ruleta():
     lado, alto, fuera = 30, 27, 23
 
     def casilla(n, x, y, ancho, alto, fondo, rotulo):
-        return {f"casilla_{n}@server_form.calvos_de_ruleta": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima",
-            "$esquina": "top_left" if n < 37 else "left_middle", "$aparta": 4 if n < 37 else 8, "$baja": 4 if n < 37 else 0}}
-    plantilla = {"type": "panel", "controls": [
-        DEL_BOTON,
-        {"boton@common.button": {**tocar("casilla", "casilla", "casilla", size=["100% - 2px", "100% - 2px"]), "controls": [
-            {n: {"type": "image", "texture": t, "size": ["100%", "100%"]}} for n, t in (("default", "$fondo"), ("hover", "$encima"), ("pressed", "$encima"))]}},
-        # Con una ficha encima, el número se aparta a la esquina.
-        {"rotulo": {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "bindings": [vista(f"(not {hay_precio_})")]}},
-        {"apartado": {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "visible": False, **en("$esquina", "$aparta", 0), "offset": ["$aparta", "$baja"], "bindings": [vista(hay_precio_)]}},
-        {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 0, 0), layer=6, bindings=[vista(hay_precio_)])},
-        {"cuanto": letra(precio_, TINTA, 0.6, **en("bottom_right", 0, -4), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
-    ]}
+        return {f"casilla_{n}@server_form.calvos_de_ruleta_{'numero' if n < 37 else 'grupo'}": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima"}}
+
+    def plantilla(esquina, x, y):
+        """Una casilla del tapete. Con una ficha encima (papel «b»), el rótulo se aparta a la esquina; lo que mide el hueco va escrito, porque el juego no admite variables en «offset»."""
+        rotulo = {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "visible": False}
+        con = lambda p: [vista(f"({papel_} = '{p}')")]
+        return {"type": "panel", "controls": [
+            DEL_BOTON,
+            {"boton@common.button": {**tocar("casilla", "casilla", "casilla", size=["100% - 2px", "100% - 2px"]), "controls": [
+                {n: {"type": "image", "texture": t, "size": ["100%", "100%"]}} for n, t in (("default", "$fondo"), ("hover", "$encima"), ("pressed", "$encima"))]}},
+            {"rotulo": {**rotulo, "bindings": con("a")}},
+            {"apartado": {**rotulo, **en(esquina, x, y), "bindings": con("b")}},
+            {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 0, 0), layer=6, visible=False, bindings=con("b"))},
+            {"cuanto": letra(precio_, TINTA, 0.6, **en("bottom_right", 0, -4), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
+        ]}
     tapete = [casilla(0, 0, 0, lado, 3 * alto, "ruleta_verde", "0")]
     for n in range(1, 37):
         c, f = (n - 1) // 3, 2 - (n - 1) % 3
@@ -344,7 +347,7 @@ def ruleta():
         {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=["100% - 3px", "100%"])},
         {"elegida": imagen("casilla_elegida", ("100% - 3px", "100%"), layer=3, bindings=[vista(f"({papel_} = 's')")])},
         {"dibujo": dibujo(26)}]}} for k in range(FICHAS)]
-    return {"calvos_de_ruleta": plantilla, "calvos_ruleta": marco("ruleta", [ancho + 24, "96%"], [ancho + 24, 266], [
+    return {"calvos_de_ruleta_numero": plantilla("top_left", 4, 4), "calvos_de_ruleta_grupo": plantilla("left_middle", 8, 0), "calvos_ruleta": marco("ruleta", [ancho + 24, "96%"], [ancho + 24, 266], [
         DEL_TITULO,
         {"tapete": {"type": "collection_panel", "collection_name": "form_buttons", "size": [ancho, 3 * alto + 2 * fuera], **en("top_middle", 0, 1), "controls": [{"pano": imagen("ruleta_pano", (ancho + 6, 3 * alto + 2 * fuera + 6), layer=0)}, *tapete]}},
         {"abajo": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 34], **en("bottom_middle", 0, 0), "collection_name": "form_buttons", "controls": [

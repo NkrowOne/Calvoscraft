@@ -156,7 +156,7 @@ class Ficheros:
     """Los controles de serie con los nuestros encima, como los junta el juego."""
 
     def __init__(self, paquete, avisos):
-        self.paquete, self.avisos, self.espacios, self.propios = Path(paquete), avisos, {}, {}
+        self.paquete, self.avisos, self.espacios, self.propios, self.nombres = Path(paquete), avisos, {}, {}, {}
         for f in sorted((self.paquete / "ui").rglob("*.json")):
             nombre = f.relative_to(self.paquete / "ui").with_suffix("").as_posix()
             if nombre in ("_ui_defs", "_global_variables"):
@@ -169,6 +169,7 @@ class Ficheros:
             espacio = d.get("namespace") or (ui_de_serie(nombre) or {}).get("namespace")
             if espacio:
                 self.propios.setdefault(str(espacio), []).append(d)
+                self.nombres.setdefault(str(espacio), []).append(nombre)
         self.globales = ui_de_serie("_global_variables") or {}
         f = self.paquete / "ui/_global_variables.json"
         if f.is_file():
@@ -177,7 +178,7 @@ class Ficheros:
     def fichero_de(self, espacio):
         """El fichero de serie de un espacio de nombres."""
         candidatos = [ESPACIOS[espacio]] if espacio in ESPACIOS else [espacio, f"{espacio}_screen", f"ui_{espacio}"]
-        for c in candidatos:
+        for c in (*candidatos, *self.nombres.get(espacio, [])):
             d = ui_de_serie(c)
             if d and d.get("namespace") == espacio:
                 return d

@@ -26,10 +26,17 @@ SUPERFICIES = (
     "craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background").split()
 ADORNOS = (
     "arrow_large arrow arrow_active arrow_inactive arrow_down_large arrow_down_small arrow_dark_left_stretch arrow_dark_right_stretch brewing_arrow_empty brewing_arrow_large_empty brewing_pipes "
-    "brewing_pipes_large brewing_fuel_pipes brewing_fuel_pipes_pocket brewing_fuel_bar_empty bubbles_empty bubbles_empty_pocket flame_empty_image anvil-plus smithing-table-plus").split()
+    "brewing_pipes_large brewing_fuel_pipes brewing_fuel_pipes_pocket brewing_fuel_bar_empty bubbles_empty bubbles_empty_pocket flame_empty_image anvil-plus smithing-table-plus arrow_down arrow_icon arrow_dark_right "
+    "item_seperator beacon_item_seperator_pocket").split()
 HUNDIDAS = "enchanting_dark_background slot_enabled slot_enabled_pocket crafter_item_border disabledButtonNoBorder".split()
 #: Las siluetas de lo que va en una casilla vacía, que llevan la casilla dibujada.
 SILUETAS = "lapis_image ingot_image lapis".split()
+#: Las que se ponen encima de la casilla, sin ella: en un azul más oscuro que el suyo.
+ENCIMA = (
+    "loom_banner_empty loom_dye_empty loom_pattern_item_empty bottle_empty bottle_empty_pocket brewing_fuel_empty armors_and_tools_slot_overlay armors_slot_overlay smithing_material_slot_overlay "
+    "templates_slot_overlay empty_armor_slot_boots empty_armor_slot_chestplate empty_armor_slot_helmet empty_armor_slot_leggings empty_armor_slot_shield empty_horse_slot_armor empty_horse_slot_saddle "
+    "empty_llama_slot_carpet empty_nautilus_slot_armor").split()
+SOMBRA = ((0, (34, 54, 94)), (0x60, (44, 68, 114)), (0xFF, (64, 92, 146)))
 SILUETA = ((0, HONDO), (0x37, (50, 72, 115)), (0x8B, CASILLA), (0xC6, (120, 148, 200)), (0xFF, LINEA))
 BOTONES = (
     "button_borderless_light button_borderless_lighthover button_borderless_lightpressed button_borderless_lightpressednohover pocket_button_default pocket_button_hover "
@@ -61,6 +68,15 @@ ROTULOS = {
     ("redstone", "redstone_screen"): ["item_dropper_label"],
     ("virtual_container", "virtual_container_screen"): ["container_label"],
     ("data_driven_container", "data_driven_container_screen"): ["container_label"],
+}
+
+#: Lo que el juego pinta con dibujos que ya tiene cargados antes de recibir el paquete, y por eso no cambian al sustituirlos: el fondo de las casillas que se deslizan, sus barras y la raya que divide el
+#: fabricador. Se le da otro dibujo, con nombre propio.
+PROPIOS = {
+    ("common", "ui_common"): {"scroll_indent_image": "hundida", "scroll_box_indent": "hundida", "scrollbar_box_image": "tirador", "touch_scrollbar_box_image": "tirador", "new_touch_scrollbar_box_image": "tirador",
+                              "container_touch_scrollbar_box_image": "tirador"},
+    ("common-classic", "ui_common_classic"): {"button_state_default": "tirador"},
+    ("crafter_pocket", "crafter_screen_pocket"): {"right_screen_background": "hundida"},
 }
 
 
@@ -115,7 +131,11 @@ def piezas():
     for n in ("recipe_back_panel", "recipe_book_pane_bg", "panel_outline"):
         dibujo(n, 24, 24, caja(TARJETA, HONDO, 4), 6)
     dibujo("toolbar_background", 24, 24, caja(TARJETA, LINEA, 5), 7)
-    dibujo("ScrollRail", 4, 12, lambda d: g.caja(d, (0, 0, 4, 12), 0, TARJETA), [1, 3, 1, 3])
+    dibujo("calvos/hundida", 4, 4, lambda d: g.caja(d, (0, 0, 4, 4), 0, TARJETA), 1)
+    dibujo("calvos/tirador", 6, 12, lambda d: g.caja(d, (0.5, 0.5, 5.5, 11.5), 2, LINEA), [3, 3, 3, 3])
+    # El estandarte del telar, mientras está vacío.
+    dibujo("Banners", 8, 8, lambda d: g.caja(d, (0, 0, 8, 8), 0, TARJETA, HONDO), 2)
+    dibujo("recipe_book_red_button", 18, 18, casilla((0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C)), 5)
 
     def aspa(fondo):
         def pinta(d):
@@ -141,6 +161,10 @@ def letras():
     for (espacio, fichero), rotulos in ROTULOS.items():
         ruta = g.BEDROCK / f"ui/{fichero}.json"
         ruta.write_text(json.dumps({"namespace": espacio, **{r: {"color": LETRA} for r in rotulos}}) + "\n")
+    for (espacio, fichero), cambios in PROPIOS.items():
+        ruta = g.BEDROCK / f"ui/{fichero}.json"
+        ya = json.loads(ruta.read_text()) if (espacio, fichero) in ROTULOS else {"namespace": espacio}
+        ruta.write_text(json.dumps({**ya, **{pieza: {"texture": f"textures/ui/calvos/{dibujo}"} for pieza, dibujo in cambios.items()}}) + "\n")
 
 
 #: Las cajas del servidor que se abren como un cofre: lo que lleva su título (Baul, Mochila y MenuEnvio), su figura y el color de su menú, como en juego/Titulos.java.
@@ -189,6 +213,7 @@ if __name__ == "__main__":
     recolorear(ADORNOS, ARTE)
     recolorear(HUNDIDAS, VENTANA, True)
     recolorear(SILUETAS, SILUETA)
+    recolorear(ENCIMA, SOMBRA, True)
     recolorear(BOTONES, BOTON)
     piezas()
     letras()
