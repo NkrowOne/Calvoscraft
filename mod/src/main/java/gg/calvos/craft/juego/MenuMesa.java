@@ -115,7 +115,7 @@ abstract class MenuMesa extends Botonera {
 		this.contestar(frase);
 	}
 
-	/** Lo mismo, porque ha cambiado algo en la mesa. En Bedrock saldría una lista nueva encima de la que esté leyendo: solo si tiene que hacer algo. */
+	/** Lo mismo, porque ha cambiado algo en la mesa. En Bedrock se cerraría la lista que esté leyendo para abrir otra: solo si tiene que hacer algo. */
 	final void seguir(String frase, boolean importa) {
 		if (!this.tactil || importa) {
 			this.actualizar(frase);

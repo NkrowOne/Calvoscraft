@@ -97,9 +97,9 @@ final class Aspecto {
 
 	/** Lo que separa dos datos de una ficha, y el guion que lleva delante un precio: la moneda y su cifra no se pueden partir en dos líneas. */
 	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +- +(?=(?:§.)*[\uE000-\uF8FF])");
-	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
-	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
-	private static final int RENGLON = 50, RENGLON_FICHA = 21, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4;
+	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?"), EN_BLANCO = Pattern.compile("\\n(?:(?:§.)*\\n)+");
+	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, lo que se ve sin desplazarla y los renglones que dejan entera la primera fila de fichas. */
+	private static final int RENGLON = 50, RENGLON_FICHA = 21, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4, SOBRE_FICHAS = 12;
 
 	/**
 	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
@@ -171,6 +171,9 @@ final class Aspecto {
 	static void fichas(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
 		String cuerpo = LINEA_DE_SALDO.matcher(texto).replaceAll("").strip();
+		if (renglones(cuerpo, ANCHO) > SOBRE_FICHAS) { // Si no, las primeras fichas saldrían cortadas por abajo.
+			cuerpo = EN_BLANCO.matcher(cuerpo).replaceAll("\n");
+		}
 		// Con una sola fila y poco texto, la ventana es más baja.
 		Aspecto a = new Aspecto(j, botones.stream().filter(b -> !salida(b)).count() <= POCAS && renglones(cuerpo, ANCHO) <= LARGO - 1 ? "franja" : "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();

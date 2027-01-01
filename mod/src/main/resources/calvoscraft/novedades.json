@@ -15,7 +15,7 @@
       "Además, un teléfono de lata a juego para la cabeza: el tuyo es naranja y el de tu amigo, azul. Si los lleváis puestos, os une un cordel al estar cerca.",
       "Envíale la dirección, &eminecraft.calvos.gg&f. Cuando entre, debe elegir «Me ha invitado un amigo» y escribir tu nombre.",
       "Escribe &e/amigos invitar&f para ver cuánto ha jugado cada uno.",
-      "¿Os reunís con &e/ir&f o &e/traer&f? Los dos veis la cuenta atrás y, si el viaje se cancela, el motivo."
+      "¿Os reunís con &e/ir&f o &e/traer&f? Los dos veis la cuenta atrás y, si el viaje se cancela, el motivo. Quien envió la petición puede repetirla desde la tarjeta."
      ]
     },
     {
@@ -61,12 +61,13 @@
      "dibujo": "tesoro",
      "titulo": "Más recompensas",
      "cambios": [
-      "Los Juegos del Calvo: ganar una partida da ahora &e¤200&f; quedar en segundo puesto, &e¤140&f, y participar, &e¤90&f. Quien gana la semana recibe &e¤600&f.",
-      "La guardia de la fortaleza: por superar las cinco oleadas ganas &e¤75&f a solas y &e¤150&f cada uno en grupo.",
-      "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤210&f a &e¤280&f.",
+      "Los Juegos del Calvo: ganar una partida da ahora &e¤100&f; quedar en segundo puesto, &e¤75&f, y participar, &e¤50&f. Quien gana la semana recibe &e¤400&f.",
+      "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤150&f a &e¤220&f.",
       "Mapas del tesoro: el cofre guarda &e¤300&f con tres guardianes, &e¤375&f con cuatro y &e¤450&f con cinco. Los cabecillas más peligrosos llevan los mapas más difíciles.",
       "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
-      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias."
+      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
+      "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
+      "¿Hay una votación, una partida o un evento en curso? Lo verás el primero en &e/perfil&f, con lo que queda y un botón para votar, participar o mirar."
      ]
     },
     {
@@ -77,6 +78,52 @@
       "Los seis escenarios de los Juegos del Calvo tienen gradas. Si te eliminan o llegas tarde, ves la partida sentado, junto a los demás.",
       "Agáchate para levantarte. Haz clic derecho en otro asiento para cambiar de sitio.",
       "En «El menú del día» hay palcos en los tres pisos: cuando uno se queda vacío, bajas con los jugadores. Usa la pluma para cambiar de piso."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/electrica",
+     "dibujo": "instrumentos",
+     "titulo": "Instrumentos",
+     "cambios": [
+      {
+       "solo": "java",
+       "texto": "La «Polca del puerro», el «Cancán», «Trompetazo» y «Mala leche» estrenan música, mucho más natural."
+      },
+      {
+       "solo": "java",
+       "texto": "En «Mala leche», las púas bajan por cuatro cuerdas de luz. Elige la cuerda con los números &e1&f a &e4&f y toca con el clic derecho."
+      },
+      {
+       "solo": "java",
+       "texto": "Algunas notas se deslizan: sigue la cinta con el ratón, sin soltar el clic. Valen el doble."
+      },
+      {
+       "solo": "java",
+       "texto": "Al tocar por tu cuenta la trompeta o el saxofón, mantén pulsados los dos botones del ratón para deslizar la nota."
+      },
+      {
+       "solo": "java",
+       "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
+      },
+      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
+      {
+       "solo": "bedrock",
+       "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
+      }
+     ]
+    },
+    {
+     "icono": "gold_ingot",
+     "dibujo": "ruleta",
+     "titulo": "Casino",
+     "cambios": [
+      "La ruleta tiene otro tapete: cada docena va pegada a sus doce números. El botón dice cuánto apuestas en total.",
+      "En la carrera de cerdos hay más sitio entre la valla y la grada, y una entrada nueva desde el paseo del sur.",
+      {
+       "solo": "bedrock",
+       "texto": "Al volver a abrir la taquilla, el cerdo por el que has apostado lleva «Tuyo» en verde."
+      }
      ]
     },
     {
@@ -133,7 +180,8 @@
       {
        "solo": "java",
        "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."
-      }
+      },
+      "¿Llega una actualización? Ivy se pone el casco y te avisa antes del reinicio. Con &eCalvosCraft Launcher&f, espera en la pantalla de la obra: te dirá cuándo puedes volver."
      ]
     },
     {
@@ -145,7 +193,6 @@
       "Cambia tu título y tu aura en el inventario, con la tecla &eE&f. Los ves puestos en tu personaje, junto a los efectos activos y lo que les queda.",
       "El menú principal y el de &eEscape&f tienen diseño nuevo, con acceso directo a tu perfil, el mapa, tus amigos y las novedades.",
       "Las &eOpciones&f están en una sola ventana. Escribe en el buscador lo que necesites: el brillo, una tecla o el volumen de la música.",
-      "Los corazones, la comida, la barra de objetos, la experiencia y el marco del minimapa estrenan dibujo.",
       "Al morir, la pantalla te dice en qué coordenadas ha sido y si tus objetos están en la tumba.",
       "El aviso de asuntos pendientes ocupa mucho menos y te los enseña de uno en uno."
      ]
@@ -168,7 +215,8 @@
       "Los vecinos hablan con las manos y cada uno tiene su manera de saludar: Lola salta, Vito lanza un beso y Chema hace una reverencia.",
       "Salta o agáchate &edos veces seguidas&f junto a uno y te imitará.",
       "Toca un instrumento a su lado: unos bailan y otros se tapan los oídos.",
-      "También reaccionan cuando compras, ganas en el Casino o completas una misión."
+      "También reaccionan cuando compras, ganas en el Casino o completas una misión.",
+      "En el Party Club Sahur, pide una copa a la camarera de &eLa Pista&f: la prepara y te la deja en la barra. Cuesta &e¤10&f."
      ]
     },
     {
@@ -180,6 +228,10 @@
       {
        "solo": "bedrock",
        "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "En el faro, cada poder lleva su nombre al lado."
       }
      ]
     },
@@ -192,6 +244,16 @@
        "solo": "java",
        "texto": "Mantén pulsada la tecla &eTab&f: un icono con un bloque y el texto «Minecraft Bedrock» señala a quienes juegan desde Bedrock."
       }
+     ]
+    },
+    {
+     "icono": "iron_axe",
+     "dibujo": "juego_esbirros",
+     "titulo": "Esbirros renovados",
+     "cambios": [
+      "El Alcaide, la Saetera y el Verdugo estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
+      "Ahora andan, atacan, rugen y caen con movimientos nuevos. Fíjate en cómo se preparan y sabrás qué ataque viene.",
+      "El daño llega en el instante en que golpea su arma: aprovecha el aviso para apartarte."
      ]
     }
    ]

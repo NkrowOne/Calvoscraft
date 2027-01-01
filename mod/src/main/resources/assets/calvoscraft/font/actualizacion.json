@@ -1,0 +1,126 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_panel_00.png",
+   "height": 35,
+   "ascent": 9,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_panel_01.png",
+   "height": 35,
+   "ascent": 9,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_panel_02.png",
+   "height": 35,
+   "ascent": 9,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_panel_03.png",
+   "height": 35,
+   "ascent": 9,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_0.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_1.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_2.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_3.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_4.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_5.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_tapa_6.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue346"
+   ]
+  }
+ ]
+}

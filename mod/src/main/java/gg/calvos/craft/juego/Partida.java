@@ -190,8 +190,6 @@ abstract class Partida {
 	/** Cuántas rebanadas del entorno hay puestas en cada escenario que lo tiene, por el hueco que ocupa: dos juegos pueden compartirlo. */
 	private static final Map<Integer, Integer> RODEADOS = new HashMap<>();
 
-	/** A cuántos bloques del centro se pone quien mira. */
-
 	final Tipo tipo;
 	final ServerLevel nivel;
 	final JsonObject datos;

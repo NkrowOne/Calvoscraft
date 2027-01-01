@@ -32,6 +32,7 @@ final class PerfilPropio {
 	private boolean notificaciones;
 	private boolean leidos;
 	private float ax, ay, aw, ah;
+	private final long abierto = System.nanoTime();
 
 	PerfilPropio(VentanaPropia ventana, Map<String, String> marcas) {
 		this.ventana = ventana;
@@ -212,10 +213,14 @@ final class PerfilPropio {
 	private static void cuantos(Pintor p, Boton b, float cx, float cy) {
 		String n = b.marcas.get("cuantos");
 		if (n != null) {
-			float w = Math.max(17, p.mide("gruesa_10", n) + 9);
-			p.caja(cx - w / 2, cy - 8.5F, w, 17, 8.5F, ROJO);
-			p.texto("gruesa_10", n, cx - p.mide("gruesa_10", n) / 2F, cy + 3.5F, 0xFFFFFFFF);
+			bolita(p, n, cx, cy);
 		}
+	}
+
+	private static void bolita(Pintor p, String n, float cx, float cy) {
+		float w = Math.max(17, p.mide("gruesa_10", n) + 9);
+		p.caja(cx - w / 2, cy - 8.5F, w, 17, 8.5F, ROJO);
+		p.texto("gruesa_10", n, cx - p.mide("gruesa_10", n) / 2F, cy + 3.5F, 0xFFFFFFFF);
 	}
 
 	private static void barra(Pintor p, float x, float y, float w, float h, int van, int de) {
@@ -369,6 +374,9 @@ final class PerfilPropio {
 			String d = p.recortar("fina_12", b.ayuda, cabe);
 			p.texto("fina_12", d, tx, centro + (grande ? 17 : 15), 0xFFD5DAF0);
 			b.cortado = !d.equals(b.ayuda);
+		}
+		if (b.marcas.containsKey("destaca")) {
+			bolita(p, "!", x + w - 16, y + 16);
 		}
 	}
 
@@ -662,10 +670,20 @@ final class PerfilPropio {
 			cabe -= 13;
 		}
 		if (b.ayuda != null) {
-			String d = p.recortar("fina_12", b.ayuda, cabe);
+			String todo = this.alDia(b), d = p.recortar("fina_12", todo, cabe);
 			p.texto("fina_12", d, tx, c + 15, VentanaPropia.SUAVE);
-			b.cortado = !d.equals(b.ayuda);
+			b.cortado = !d.equals(todo);
 		}
+	}
+
+	/** Su explicación, con los segundos que quedan de verdad: el servidor solo los dice al abrir la ventana. */
+	private String alDia(Boton b) {
+		String queda = b.marcas.get("queda");
+		if (queda == null) {
+			return b.ayuda;
+		}
+		long faltan = Integer.parseInt(queda) - (System.nanoTime() - this.abierto) / 1_000_000_000;
+		return b.ayuda.replace(queda + " s", Math.max(0, faltan) + " s");
 	}
 
 	private void pie(Pintor p, Boton b, float x, float y, float w) {

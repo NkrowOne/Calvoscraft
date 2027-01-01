@@ -1142,7 +1142,7 @@
 
 {"id": "minijuegos_premio", "tema": "los premios de los Juegos del Calvo",
  "preguntas": ["cuánto se gana en los juegos del calvo", "qué dan por ganar una partida", "cuántas monedas da ganar un juego", "premio de los minijuegos", "cuántas monedas dan los juegos", "qué me llevo por quedar segundo en una partida"],
- "respuesta": "Ganar una partida da 200 monedas; quedar en segundo puesto, 140, y participar, 90. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 600 y un título."},
+ "respuesta": "Ganar una partida da 100 monedas; quedar en segundo puesto, 75, y participar, 50. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 400 y un título."},
 
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
@@ -1168,9 +1168,9 @@
  "respuesta": "El pase VIP cuesta 2500 monedas y vale para siempre. Pídelo en la taquilla del Party Club Sahur o al portero. Tendrás bebidas gratis, piscina en la azotea, botellas con bengalas y turnos para pinchar en La Pista."},
 
 {"id": "cocteleria", "tema": "las bebidas del Party Club Sahur",
- "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
- "respuesta": "Haz clic en una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
- "bedrock": "Toca una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+ "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una copa en la pista de baile", "la camarera sirve bebidas", "cómo hablo con la camarera", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
+ "respuesta": "Haz clic en quien atiende una barra del Party Club Sahur, por ejemplo la camarera de La Pista, y elige un combinado de fruta: te lo prepara y te lo deja delante. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
+ "bedrock": "Toca a quien atiende una barra del Party Club Sahur, por ejemplo la camarera de La Pista, y elige un combinado de fruta: te lo prepara y te lo deja delante. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
  "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
@@ -1216,7 +1216,7 @@
 
 {"id": "guardia_premio", "tema": "el premio de la guardia",
  "preguntas": ["cuánto se gana en la guardia", "qué dan las oleadas", "monedas de la guardia", "premio de la guardia de la fortaleza"],
- "respuesta": "Ganas 15 monedas por cada oleada que superes, hasta la quinta; en grupo, 30 cada uno. Después, lo que cuenta es el récord."},
+ "respuesta": "Ganas 8 monedas por cada oleada que superes, hasta la quinta; en grupo, 16 cada uno. Después, lo que cuenta es el récord."},
 
 {"id": "guardia_amigos", "tema": "jugar la guardia con amigos",
  "preguntas": ["cómo invito a mis amigos a la guardia", "cuántos caben en la guardia", "me puedo unir a una guardia", "jugar a la guardia con un amigo"],
@@ -1252,7 +1252,7 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Pulsa Participar."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. El chat avisa 30 minutos antes."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
@@ -1388,8 +1388,8 @@
  "respuesta": "Tras cinco minutos sin moverte apareces como ausente en la lista de jugadores. Muévete y se te quita."},
 
 {"id": "reinicio", "tema": "a qué hora se reinicia el servidor",
- "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio"],
- "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado."},
+ "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio", "por qué llevas casco"],
+ "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado. Si es para instalar una actualización, me verás con el casco puesto."},
 
 {"id": "salir", "tema": "salir del servidor",
  "preguntas": ["cómo salgo del juego", "cómo me desconecto", "si me desconecto pierdo algo", "salir del servidor"],

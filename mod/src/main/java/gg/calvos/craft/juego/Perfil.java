@@ -9,12 +9,14 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
 import java.net.URI;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -83,7 +85,9 @@ public final class Perfil {
 		final Action accion;
 		String seccion, cara, pulsa, grande, abre, foto;
 		int van = -1, de;
-		boolean destaca, lejos;
+		boolean destaca, lejos, enCurso;
+		/** Los segundos que le quedan, los mismos que dice su detalle: con el modpack bajan a la vista. */
+		int queda;
 		Boolean puesto;
 
 		private Opcion(Forma forma, String figura, String icono, String nombre, String detalle, Action accion) {
@@ -115,6 +119,14 @@ public final class Perfil {
 		/** La de su tarjeta (herramientas/generar_fondos.py), si no se llama como su figura. */
 		Opcion foto(String cual) {
 			this.foto = cual;
+			return this;
+		}
+
+		/** Está pasando ahora: va lo primero. @param avisa si aún espera algo de él; @param queda los segundos que dice su detalle, o 0 */
+		Opcion ahora(boolean avisa, int queda) {
+			this.enCurso = true;
+			this.destaca = avisa;
+			this.queda = queda;
 			return this;
 		}
 
@@ -157,6 +169,9 @@ public final class Perfil {
 			}
 			if (this.puesto != null) {
 				m.append(";puesto=").append(this.puesto ? 1 : 0);
+			}
+			if (this.queda > 0) {
+				m.append(";queda=").append(this.queda);
 			}
 			return Ventanas.con(b, m + (this.destaca ? ";destaca" : "") + (this.lejos ? ";lejos" : ""));
 		}
@@ -450,32 +465,75 @@ public final class Perfil {
 	}
 
 	/** Uno de los que anuncia {@link Consejos}, con la ventana en la que se cuenta. */
-	private record Evento(LocalDateTime cuando, String figura, String icono, String nombre, String orden) {
+	private record Evento(LocalDateTime cuando, String figura, String icono, String nombre, String foto, String orden) {
 	}
 
-	/** El evento con hora de hoy que antes empieza, o la noche de caza si está en marcha; null si no hay ninguno. */
+	/** La votación, la convocatoria o la partida que hay ahora mismo, con lo que puede hacer en ella; null si no hay ninguna. */
+	private static Opcion juego(ServerPlayer j) {
+		boolean cerca = Viajes.estaEnCasa(j);
+		if (Juegos.votacion() instanceof Votacion v) {
+			Integer mio = v.voto(j);
+			int s = Juegos.faltan();
+			return opcion(Forma.FILA, "juegos", "tnt", mio == null ? "Votación en curso" : "Has votado " + v.opciones.get(mio).nombre, (mio == null ? "Elige el próximo juego · Quedan " : "Participas · Sorteo en ") + s + " s", "/juegos").pulsa(mio == null ? "Votar" : "Ver").ahora(mio == null, s);
+		}
+		Partida p = Juegos.actual();
+		if (p == null || !Juegos.enEspera() && !Juegos.enJuego()) {
+			return null;
+		}
+		String nombre = Juegos.enAsalto() ? "Asalto del Rey Creeper" : Juegos.enTorneo() ? "Torneo: " + p.tipo.nombre : p.tipo.nombre, foto = Juegos.enAsalto() ? "asalto" : Juegos.enTorneo() ? "torneo" : "juegos", figura = "juego_" + p.tipo.clave();
+		if (Juegos.enEspera()) {
+			int s = Juegos.faltan();
+			boolean puede = Juegos.espera(j);
+			return opcion(Forma.FILA, figura, "tnt", nombre, (Juegos.apuntado(j) ? "Participas · " : "") + "Empieza en " + s + " s", puede ? "/juegos participar" : "/juegos").pulsa(puede ? cerca ? "Participar" : "Ir a jugar" : "Ver").foto(foto).ahora(puede, s);
+		}
+		if (Juegos.juega(j)) {
+			return opcion(Forma.FILA, figura, "tnt", nombre, "Estás en la partida", "/juegos").pulsa("Ver").foto(foto).ahora(false, 0);
+		}
+		long n = p.todos.stream().filter(t -> t.juega && Juegos.juega(t.j)).count(); // Sin los que se han marchado.
+		return opcion(Forma.FILA, figura, "tnt", nombre, "En juego · " + (n == 1 ? "1 participante" : n + " participantes") + (cerca ? "" : " · Se ve desde la ciudad"), cerca ? "/juegos participar" : "/ciudad").pulsa(cerca ? "Ver la partida" : "Ir a la ciudad").foto(foto).ahora(!Juegos.porElRecord(), 0);
+	}
+
+	/** El evento con hora de hoy que antes empieza, o el que está en marcha; null si no hay ninguno. Destaca desde que se recuerda en el chat ({@link Citas}). */
 	private static Opcion evento() {
 		if (Caza.enMarcha()) {
-			return opcion(Forma.FILA, "salvaje", "crossbow", "Noche de caza", "En marcha hasta las " + Caza.hasta(), "/caza").pulsa("Ver");
+			return opcion(Forma.FILA, "salvaje", "crossbow", "Noche de caza", "En marcha hasta las " + Caza.hasta(), "/caza").pulsa("Ver el camino").foto("caza").ahora(true, 0);
 		}
-		List<Evento> l = new ArrayList<>(List.of(new Evento(Caza.siguiente(), "salvaje", "crossbow", "Noche de caza", "/caza")));
+		if (!Marcador.apagado() && !Torneo.toca().isAfter(LocalDateTime.now(Economia.ZONA))) {
+			return opcion(Forma.FILA, "clasificacion", "firework_rocket", "Torneo", Torneo.espera(), "/juegos eventos").pulsa("Ver").foto("torneo").ahora(true, 0);
+		}
+		List<Evento> l = new ArrayList<>(List.of(new Evento(Caza.siguiente(), "salvaje", "crossbow", "Noche de caza", "caza", "/caza")));
 		if (!Marcador.apagado()) {
-			l.add(new Evento(Torneo.toca(), "clasificacion", "firework_rocket", "Torneo", "/juegos"));
-			l.add(new Evento(Asalto.toca(), "juego_creeper", "creeper_head", "Asalto del Rey Creeper", "/juegos"));
+			l.add(new Evento(Torneo.toca(), "clasificacion", "firework_rocket", "Torneo", "torneo", "/juegos eventos"));
+			l.add(new Evento(Asalto.toca(), "juego_creeper", "creeper_head", "Asalto del Rey Creeper", "asalto", "/juegos eventos"));
 		}
 		if (Concurso.seVotara()) {
-			l.add(new Evento(Concurso.abre(), "concurso", "nether_star", "Votación del concurso", "/concurso"));
+			l.add(new Evento(Concurso.abre(), "concurso", "nether_star", "Votación del concurso", "concurso", "/concurso"));
 		}
 		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
 		return l.stream().filter(e -> e.cuando.isAfter(ahora) && e.cuando.toLocalDate().equals(ahora.toLocalDate())).min(Comparator.comparing(Evento::cuando))
-			.map(e -> opcion(Forma.FILA, e.figura, e.icono, e.nombre, "Hoy a las " + Asalto.RELOJ.format(e.cuando), e.orden).pulsa("Ver")).orElse(null);
+			.map(e -> {
+				long faltan = Math.ceilDiv(Duration.between(ahora, e.cuando).toSeconds(), 60);
+				Opcion o = opcion(Forma.FILA, e.figura, e.icono, e.nombre, faltan > Citas.ANTES ? "Hoy a las " + Asalto.RELOJ.format(e.cuando) : "Empieza en " + faltan + " min, a las " + Asalto.RELOJ.format(e.cuando), e.orden).pulsa("Ver").foto(e.foto);
+				return faltan > Citas.ANTES ? o : o.ahora(true, 0);
+			}).orElse(null);
 	}
 
-	/** Lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados, su parcela y la obra de la ciudad. */
+	/** Lo que está pasando ahora y lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados, su parcela y la obra de la ciudad. */
 	private static List<Opcion> hoy(ServerPlayer j) {
 		UUID id = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
 		boolean regalo = Economia.pendiente(id), cobrado = Encargos.cobrado(id);
+		Opcion juego = juego(j), evento = evento();
+		if (juego != null) {
+			l.add(juego);
+		}
+		// El torneo o el asalto que ya se está jugando no se dice dos veces.
+		if (evento != null && evento.enCurso && !(juego != null && (Juegos.enTorneo() || Juegos.enAsalto()))) {
+			l.add(evento);
+		}
+		if (Carga.queda()) {
+			l.add(opcion(Forma.FILA, "globo", "chest", "Globo de carga", "Ha aterrizado al " + Carga.rumbo() + " de la ciudad", "/globo").pulsa("Ver el camino").foto("globo").ahora(true, 0));
+		}
 		if (regalo) {
 			int dia = Economia.diaDeRacha(id);
 			Opcion o = opcion(Forma.FILA, "regalo", "chest", "Tu regalo de hoy", dia == 1 ? "Recógelo con Ivy en la plaza" : "Con este, " + dia + " días seguidos", "/perfil ivy").pulsa("Ir con Ivy");
@@ -521,8 +579,7 @@ public final class Perfil {
 		if (!cobrado && !listo) {
 			l.add(opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", e.que(), "/perfil ivy").lleva(lleva, e.cuanto()));
 		}
-		Opcion evento = evento();
-		if (evento != null) {
+		if (evento != null && !evento.enCurso) {
 			l.add(evento);
 		}
 		List<String> recados = Recados.pendientes(id).stream().filter(r -> activa == null || !r.equals(activa.clave())).toList();
@@ -539,8 +596,8 @@ public final class Perfil {
 		if (Contrarreloj.premio(id) > 0) { // La última: solo si queda sitio.
 			l.add(opcion(Forma.FILA, Contrarreloj.FIGURA, "clock", Contrarreloj.NOMBRE, "Tu primera carrera de hoy · ¤" + Contrarreloj.premio(id), "/contrarreloj").pulsa("Ver"));
 		}
-		// Las que avisan no se quedan nunca fuera.
-		l.sort(Comparator.comparing(o -> !o.destaca));
+		// Lo que está pasando ahora, lo primero; después, lo que avisa.
+		l.sort(Comparator.comparing(o -> o.enCurso ? 0 : o.destaca ? 1 : 2));
 		l = new ArrayList<>(l.subList(0, Math.min(FILAS, l.size())));
 		l.forEach(o -> o.en("Para hoy"));
 		for (Opcion o : List.of(
@@ -569,7 +626,7 @@ public final class Perfil {
 		UUID id = j.getUUID();
 		List<Pendiente> l = new ArrayList<>();
 		for (Opcion o : hoy(j)) {
-			if (o.destaca || o.figura.equals("tumba")) {
+			if (o.destaca && !o.enCurso || o.figura.equals("tumba")) { // Lo que está en curso ya tiene su propio aviso.
 				Pendiente p = switch (o.figura) {
 					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? new Pendiente("regalo", "Recoge tu regalo doble", "tu regalo doble de hoy") : new Pendiente("regalo", "Recoge tu regalo de hoy", "tu regalo de hoy");
 					case "tumba" -> new Pendiente("tumba", "Recupera tus objetos", "los objetos de tu tumba");
@@ -676,9 +733,9 @@ public final class Perfil {
 	/** Primero, a qué se puede jugar. Las tiendas y los lugares van en otra página, {@link #tiendas}, y lo que se hace al otro lado de la muralla, en {@link #fuera}. */
 	private static List<Opcion> ciudad(ServerPlayer j) {
 		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, busca = SeBusca.buscados().size();
-		Opcion evento = evento();
+		Opcion evento = evento(), juego = juego(j);
 		// El torneo y el asalto de hoy también se juegan desde ahí.
-		String juegos = Juegos.enEspera() ? "Partida a punto de empezar" : evento != null && !evento.figura.equals("salvaje") && !evento.figura.equals("concurso") ? evento.nombre + ", " + evento.detalle.replace("Hoy", "hoy") : "Partidas en grupo";
+		String juegos = juego != null ? juego.nombre : evento != null && !evento.figura.equals("salvaje") && !evento.figura.equals("concurso") ? evento.nombre + ", " + evento.detalle.substring(0, 1).toLowerCase(Locale.ROOT) + evento.detalle.substring(1) : "Partidas en grupo";
 		List<Opcion> l = List.of(
 			opcion(Forma.PORTADA, "juegos", "tnt", "Juegos del Calvo", juegos, "/juegos"),
 			opcion(Forma.PORTADA, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Mesas, máquinas y carreras", "/casino").enCiudad(j).foto("casino"),
@@ -690,6 +747,7 @@ public final class Perfil {
 			puerta(Pestana.TIENDAS, "mercado", "Compras y direcciones"),
 			puerta(Pestana.FUERA, "salvaje", "Exploración y tesoros")
 		);
+		l.getFirst().destaca = juego != null && juego.destaca;
 		l.forEach(o -> o.en("Actividades"));
 		return l;
 	}
