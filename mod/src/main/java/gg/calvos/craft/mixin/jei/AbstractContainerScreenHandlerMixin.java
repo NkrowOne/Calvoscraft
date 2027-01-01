@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** La lista de objetos se aparta del marco entero, que sobresale de la ventana de Minecraft. */
+/** La lista de objetos se aparta del marco entero, que sobresale de la ventana de Minecraft, y de la mochila. */
 @Pseudo
 @Mixin(value = AbstractContainerScreenHandler.class, remap = false)
 abstract class AbstractContainerScreenHandlerMixin {
@@ -21,7 +21,7 @@ abstract class AbstractContainerScreenHandlerMixin {
 
 	@ModifyReturnValue(method = "apply(Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;)Lmezz/jei/api/gui/handlers/IGuiProperties;", at = @At("RETURN"))
 	private IGuiProperties calvoscraft$marco(IGuiProperties suyo, @Local(argsOnly = true) AbstractContainerScreen<?> s) {
-		int[] m = suyo == null ? null : Recipiente.marco(s);
+		int[] m = suyo == null ? null : Recipiente.zona(s);
 		if (m == null) {
 			return suyo;
 		}

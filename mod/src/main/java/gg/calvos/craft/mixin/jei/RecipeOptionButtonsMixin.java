@@ -11,24 +11,18 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Los dos botones que ordenan las recetas no salen cuando solo hay una. */
+/** Los dos botones que ordenan las recetas no salen por fuera de la ventana. El orden sigue puesto: primero, las guardadas y las que se pueden fabricar; se cambia en los ajustes de JEI. */
 @Pseudo
 @Mixin(value = RecipeOptionButtons.class, remap = false)
 abstract class RecipeOptionButtonsMixin {
 	@Shadow @Final private List<IconButton> buttons;
 	@Shadow private ImmutableRect2i area;
 
-	@ModifyVariable(method = "updateLayout", at = @At("HEAD"), argsOnly = true)
-	private ImmutableRect2i calvoscraft$subir(ImmutableRect2i ventana) {
-		return Recetario.activo() ? ventana.cropBottom(10) : ventana;
-	}
-
 	@Inject(method = "updateLayout", at = @At("TAIL"))
 	private void calvoscraft$quitar(ImmutableRect2i ventana, CallbackInfo ci) {
-		if (Recetario.sinOrden()) {
+		if (Recetario.activo()) {
 			this.area = ImmutableRect2i.EMPTY;
 			this.buttons.forEach(b -> b.updateBounds(ImmutableRect2i.EMPTY));
 		}

@@ -112,8 +112,7 @@ abstract class RecipesGuiMixin extends Screen {
 		}
 		int n = recetas.size(), columnas = Math.max(1, this.logic.getRecipeGuiGrid().columns());
 		boolean seguido = this.logic.isScrolling();
-		ImmutableRect2i nuestra = Recetario.medir(ideal, pantalla, ancho, recetas.getFirst().getRectWithBorder().getHeight(), this.logic.hasMultiplePages() ? Math.max(2, n) : n,
-			this.logic.hasMultiplePages() ? this.logic.getRecipeGuiGrid().rows() : (n + columnas - 1) / columnas, (int) this.logic.getCraftingStations().count());
+		ImmutableRect2i nuestra = Recetario.medir(ideal, pantalla, ancho, recetas.getFirst().getRectWithBorder().getHeight(), this.logic.hasMultiplePages() ? this.logic.getRecipeGuiGrid().rows() : (n + columnas - 1) / columnas);
 		return seguido ? new ImmutableRect2i(nuestra.x(), nuestra.y(), nuestra.width(), ideal.height()) : nuestra;
 	}
 

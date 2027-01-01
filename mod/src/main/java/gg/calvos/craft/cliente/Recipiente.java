@@ -36,7 +36,6 @@ public final class Recipiente {
 	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38;
 	private static final Map<Slot, int[]> ORIGEN = new WeakHashMap<>();
 	private static Recipiente puesto;
-	static int prueba;
 
 	final AbstractContainerScreen<?> pantalla;
 	final Estacion estacion;
@@ -52,7 +51,7 @@ public final class Recipiente {
 	private Recipiente(AbstractContainerScreen<?> pantalla, Estacion estacion) {
 		this.pantalla = pantalla;
 		this.estacion = estacion;
-		this.tinte = prueba == 2 ? Tinte.AZUL : estacion.tinte(pantalla);
+		this.tinte = estacion.tinte(pantalla);
 		for (Slot s : pantalla.getMenu().slots) {
 			(s.container instanceof Inventory && s.getContainerSlot() < 36 ? this.propios : this.suyos).add(s);
 		}
@@ -177,6 +176,16 @@ public final class Recipiente {
 		return !lleva(s) ? null : new int[]{izquierda(puesto.pantalla) - LADO - 1, arriba(puesto.pantalla) + puesto.arriba - 1, puesto.ancho() + 2 * LADO + 2, puesto.abajo - puesto.arriba + 2};
 	}
 
+	/** Lo que ocupa en la pantalla, con la mochila abierta a su lado: ahí no puede ponerse la lista de objetos. */
+	public static int[] zona(Screen s) {
+		int[] m = marco(s), q = PanelMochila.zona(s);
+		if (m == null || q == null) {
+			return m == null ? q : m;
+		}
+		int x = Math.min(m[0], q[0]), y = Math.min(m[1], q[1]);
+		return new int[]{x, y, Math.max(m[0] + m[2], q[0] + q[2]) - x, Math.max(m[1] + m[3], q[1] + q[3]) - y};
+	}
+
 	// ---- El dibujo ----
 
 	public static void pintar(GuiGraphicsExtractor g, Screen s) {
@@ -193,9 +202,8 @@ public final class Recipiente {
 		float x = -LADO, y = this.arriba;
 		Tinte t = this.tinte;
 		float corte = this.corte(), cabecera = this.cabecera();
-		Tinte suya = prueba == 1 ? Tinte.AZUL : t;
 		// El marco, con su sombra. Debajo queda la parte de «Tu inventario» y, encima, la de la ventana.
-		marco(this.p, t, suya.pie, suya.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h);
+		marco(this.p, t, t.pie, t.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h);
 		float bajo = y + cabecera;
 		if (corte > bajo) {
 			this.p.caja(this.u(x, true), this.u(bajo, false), 2 * w, 2 * (corte - bajo), 0, t.cuerpo, t.cuerpo2, false);
@@ -204,7 +212,7 @@ public final class Recipiente {
 		}
 		this.cabecera(x, y, w, cabecera);
 		if (corte > bajo && !this.compacta && this.estacion.rotulada()) {
-			this.texto("gruesa_13", "Tu inventario", IZQUIERDA + .5F, this.mio - 4.5F, suya.suave);
+			this.texto("gruesa_13", "Tu inventario", IZQUIERDA + .5F, this.mio - 4.5F, t.suave);
 		}
 		this.estacion.pintar(this);
 		for (Slot s : this.suyos) {
@@ -213,7 +221,7 @@ public final class Recipiente {
 			}
 		}
 		for (Slot s : this.propios) {
-			this.casilla(s.x - 1, s.y - 1, suya.casilla, ARGB.color(96, suya.contorno));
+			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(96, t.contorno));
 		}
 		this.p.fin();
 		this.p = null;
@@ -221,8 +229,12 @@ public final class Recipiente {
 
 	/** El marco con su sombra, y el fondo de lo de dentro. Las medidas, en unidades del pintor: medios puntos. */
 	static void marco(Pintor p, Tinte t, int fondo, int fondo2, float x, float y, float w, float h) {
+		marco(p, t.filo, ARGB.srgbLerp(.45F, t.filo, t.pie2), fondo, fondo2, x, y, w, h);
+	}
+
+	static void marco(Pintor p, int filo, int filo2, int fondo, int fondo2, float x, float y, float w, float h) {
 		p.caja(x - 3, y + 4, w + 6, h + 4, 18, 0x66000000);
-		p.caja(x - 2, y - 2, w + 4, h + 4, 16, t.filo, ARGB.srgbLerp(.45F, t.filo, t.pie2), false);
+		p.caja(x - 2, y - 2, w + 4, h + 4, 16, filo, filo2, false);
 		p.caja(x, y, w, h, 14, fondo, fondo2, false);
 	}
 
@@ -356,9 +368,14 @@ public final class Recipiente {
 	}
 
 	void casilla(float x, float y, int fondo, int filo) {
-		int s = Math.clamp(Math.round(2 * this.p.escala()), 2, 8);
-		this.dibujo("casilla_" + s, x, y, 18, 18, fondo);
-		this.dibujo("filo_" + s, x, y, 18, 18, filo);
+		casilla(this.p, this.u(x, true), this.u(y, false), fondo, filo);
+	}
+
+	/** Con las medidas en unidades del pintor. */
+	static void casilla(Pintor p, float x, float y, int fondo, int filo) {
+		int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
+		p.imagenDe("recipiente/casilla_" + s, x, y, 36, fondo);
+		p.imagenDe("recipiente/filo_" + s, x, y, 36, filo);
 	}
 
 	/** Lo que hay que recoger: más grande y con el borde de oro. @param lado lo que mide, con (x, y) en el centro */

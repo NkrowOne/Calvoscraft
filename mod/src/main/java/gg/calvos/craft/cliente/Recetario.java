@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
+import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocus;
@@ -31,29 +32,34 @@ import net.minecraft.util.ARGB;
  */
 public final class Recetario {
 	/** El aire por dentro del marco, lo que separa dos tarjetas y lo que mide una receta de la mesa con su borde. */
-	public static final int MARGEN = 8;
-	private static final int ENTRE = 6, NORMAL = 62;
+	private static final int MARGEN = 8, ENTRE = 6, NORMAL = 62;
 	/** El ancho de la ventana, el de lo que va a la derecha de cada receta, como poco, y el alto de los botones. */
 	private static final int ANCHO = 214, LADO = 62, BOTON = 16;
-	private static final int PESTANA = 21;
+	/** La franja de debajo de la cabecera, lo que ocupa en ella cada clase de receta y lo que ocupan las flechas si no caben todas. */
+	private static final int FRANJA = 24, CLASE = 24, HOJAS = 54;
+	/** Lo mínimo que se separa del borde de arriba de la pantalla. */
+	private static final int TECHO = 12;
 
-	/** El nombre, la figura y el color de cada clase de receta: los de la ventana en la que se hace. Los nombres de JEI no caben en la cabecera. */
-	private record Clase(String nombre, String figura, Tinte tinte) {
+	/** El nombre, la figura y el color de cada clase de receta: los de la ventana en la que se hace, y cómo se dice dónde. Los nombres de JEI no caben en la cabecera. */
+	private record Clase(String nombre, String figura, Tinte tinte, String donde) {
 	}
 
-	private static final Clase OTRA = new Clase(null, null, Tinte.AZUL);
+	private static final Clase OTRA = new Clase(null, null, Tinte.AZUL, "Se hace en");
 	private static final Map<String, Clase> CLASES = Map.ofEntries(
-		Map.entry("crafting", new Clase("Fabricación", "mesa", Tinte.ACERO)), Map.entry("stonecutting", new Clase("Cortapiedras", "cortapiedras", Tinte.ACERO)), Map.entry("smithing", new Clase("Mesa de herrería", "herreria", Tinte.ACERO)),
-		Map.entry("anvil", new Clase("Yunque", "yunque", Tinte.ACERO)), Map.entry("grindstone", new Clase("Afiladora", "afiladora", Tinte.ACERO)),
-		Map.entry("smelting", new Clase("Horno", "horno", Tinte.BRONCE)), Map.entry("blasting", new Clase("Alto horno", "alto_horno", Tinte.BRONCE)), Map.entry("smoking", new Clase("Ahumador", "ahumador", Tinte.BRONCE)), Map.entry("campfire_cooking", new Clase("Fogata", "fogata", Tinte.BRONCE)),
-		Map.entry("smelting_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE)), Map.entry("blasting_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE)), Map.entry("smoking_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE)),
-		Map.entry("brewing", new Clase("Pociones", "pociones", Tinte.MORADO)), Map.entry("compostable", new Clase("Compostador", "compostador", Tinte.CAMPO))
+		Map.entry("crafting", new Clase("Fabricación", "mesa", Tinte.ACERO, "Se fabrica en")), Map.entry("stonecutting", new Clase("Cortapiedras", "cortapiedras", Tinte.ACERO, "Se corta en")), Map.entry("smithing", new Clase("Mesa de herrería", "herreria", Tinte.ACERO, "Se mejora en")),
+		Map.entry("anvil", new Clase("Yunque", "yunque", Tinte.ACERO, "Se repara en")), Map.entry("grindstone", new Clase("Afiladora", "afiladora", Tinte.ACERO, "Se repara en")),
+		Map.entry("smelting", new Clase("Horno", "horno", Tinte.BRONCE, "Se funde en")), Map.entry("blasting", new Clase("Alto horno", "alto_horno", Tinte.BRONCE, "Se funde en")), Map.entry("smoking", new Clase("Ahumador", "ahumador", Tinte.BRONCE, "Se cocina en")), Map.entry("campfire_cooking", new Clase("Fogata", "fogata", Tinte.BRONCE, "Se cocina en")),
+		Map.entry("smelting_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE, "Se quema en")), Map.entry("blasting_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE, "Se quema en")), Map.entry("smoking_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE, "Se quema en")),
+		Map.entry("brewing", new Clase("Pociones", "pociones", Tinte.MORADO, "Se elabora en")), Map.entry("compostable", new Clase("Compostador", "compostador", Tinte.CAMPO, "Se composta en"))
 	);
 
 	private static Clase clase = OTRA;
 	/** Dónde está la ventana, el ancho que queda para las tarjetas, cuántas caben a lo ancho, según los ajustes, y cuántas recetas hay a la vista. */
 	private static ImmutableRect2i marco = ImmutableRect2i.EMPTY;
-	private static int cabe, tope = 2, recetas;
+	private static int cabe, tope = 2;
+	/** Cuántas clases de receta hay a la vista en la franja (0 si solo hay una: no hay nada que elegir), si no caben todas y dónde está el ratón. */
+	private static int clases, ratonX, ratonY;
+	private static boolean hojas;
 	/** Mientras se dibuja la ventana: lo demás (la lista, el buscador) va siempre en azul. */
 	private static boolean dentro;
 	private static final Map<String, Boolean> SUYAS = new HashMap<>();
@@ -81,18 +87,18 @@ public final class Recetario {
 
 	/** Dónde va la ventana: con dos recetas de la mesa queda centrada, y de una clase a otra no se mueve. */
 	public static ImmutableRect2i sitio(ImmutableRect2i suyo, int ancho, int alto) {
-		int w = Math.max(suyo.width(), Math.min(ANCHO, ancho - 56)), filas = Math.max(1, (suyo.height() - Recipiente.CABECERA - 2 * MARGEN + ENTRE) / (NORMAL + ENTRE));
-		int lleno = alto(filas, NORMAL), y = Math.max(suyo.y(), (alto - lleno + PESTANA) / 2);
-		return new ImmutableRect2i((ancho - w) / 2, y, w, suyo.y() + suyo.height() - y);
+		int w = Math.max(suyo.width(), Math.min(ANCHO, ancho - 24)), suelo = suyo.y() + suyo.height(), filas = Math.max(1, (suelo - TECHO - alto(0, NORMAL)) / (NORMAL + ENTRE));
+		int y = Math.max(TECHO, (alto - alto(filas, NORMAL)) / 2);
+		return new ImmutableRect2i((ancho - w) / 2, y, w, suelo - y);
 	}
 
 	private static int alto(int filas, int receta) {
-		return Recipiente.CABECERA + 2 * MARGEN + filas * receta + (filas - 1) * ENTRE;
+		return Recipiente.CABECERA + FRANJA + 2 * MARGEN + filas * (receta + ENTRE) - ENTRE;
 	}
 
 	/** Donde van las tarjetas. @param barra lo que ocupa la de desplazamiento, si la hay */
 	public static ImmutableRect2i dentro(ImmutableRect2i area, int barra) {
-		return new ImmutableRect2i(area.x() + MARGEN, area.y() + Recipiente.CABECERA + MARGEN, Math.max(0, area.width() - 2 * MARGEN - barra), Math.max(0, area.height() - Recipiente.CABECERA - 2 * MARGEN));
+		return new ImmutableRect2i(area.x() + MARGEN, area.y() + Recipiente.CABECERA + FRANJA + MARGEN, Math.max(0, area.width() - 2 * MARGEN - barra), Math.max(0, area.height() - Recipiente.CABECERA - FRANJA - 2 * MARGEN));
 	}
 
 	/** Antes de repartir las recetas de una clase. */
@@ -128,19 +134,32 @@ public final class Recetario {
 
 	/**
 	 * La ventana, con el alto de lo que lleva.
-	 * @param cuantas las recetas a la vista; filas, las de una página llena si hay varias páginas: así no cambia de tamaño al pasarlas
+	 * @param filas las de una página llena si hay varias páginas: así no cambia de tamaño al pasarlas
 	 */
-	public static ImmutableRect2i medir(ImmutableRect2i ideal, int pantalla, int ancho, int alto, int cuantas, int filas, int muebles) {
-		recetas = cuantas;
+	public static ImmutableRect2i medir(ImmutableRect2i ideal, int pantalla, int ancho, int alto, int filas) {
 		int w = Math.max(ideal.width(), ancho + 2 * MARGEN);
-		// Lo que va a la izquierda también tiene que caber: los muebles en los que se hace y el orden de las recetas.
-		int minimo = Recipiente.CABECERA + 4 + (muebles > 0 ? 12 + 16 * Math.min(muebles, 4) + 4 : 0) + (sinOrden() ? 4 : 52);
-		return marco = new ImmutableRect2i((pantalla - w) / 2, ideal.y(), w, Math.min(ideal.height(), Math.max(minimo, alto(Math.max(1, filas), alto))));
+		return marco = new ImmutableRect2i((pantalla - w) / 2, ideal.y(), w, Math.min(ideal.height(), alto(Math.max(1, filas), alto)));
 	}
 
-	/** Con una receta no hay nada que ordenar. */
-	public static boolean sinOrden() {
-		return activo() && recetas < 2;
+	/** Dónde tiene que colocar JEI las clases de receta: en la franja. Él las sube 21 puntos y las mete 2 por cada lado. */
+	public static ImmutableRect2i clases(int cuantas) {
+		int w = marco.width() - 2 * MARGEN;
+		hojas = cuantas * CLASE > w;
+		return new ImmutableRect2i(marco.x() + MARGEN - 2, marco.y() + Recipiente.CABECERA + 21, w + 4 - (hojas ? HOJAS + 4 : 0), CLASE);
+	}
+
+	/** Las flechas para ver las demás, si no caben todas. */
+	public static ImmutableRect2i hojas() {
+		return hojas ? new ImmutableRect2i(marco.x() + marco.width() - MARGEN - HOJAS, marco.y() + Recipiente.CABECERA + (FRANJA - 16) / 2, HOJAS, 16) : ImmutableRect2i.EMPTY;
+	}
+
+	public static void aLaVista(int cuantas) {
+		clases = cuantas;
+	}
+
+	public static void raton(int x, int y) {
+		ratonX = x;
+		ratonY = y;
 	}
 
 	/** Los botones de la cabecera, de derecha a izquierda: 0, volver; 1, página siguiente; 2, página anterior. */
@@ -168,7 +187,7 @@ public final class Recetario {
 	}
 
 	private static Tinte color() {
-		return Recipiente.prueba == 2 ? Tinte.AZUL : clase.tinte;
+		return clase.tinte;
 	}
 
 	private static Tinte tinte() {
@@ -181,6 +200,8 @@ public final class Recetario {
 		Tinte t = color();
 		float x = 2 * marco.x(), y = 2 * marco.y(), w = 2 * marco.width(), h = 2 * marco.height(), d = 2 * Recipiente.CABECERA;
 		Recipiente.marco(p, t, t.cuerpo, t.cuerpo2, x, y, w, h);
+		p.caja(x, y + d, w, 2 * FRANJA, 0, ARGB.color(120, t.pie2));
+		p.caja(x, y + d + 2 * FRANJA - 1, w, 1, 0, ARGB.color(120, t.filo));
 		Recipiente.cabecera(p, t, x, y, w, d);
 		int lado = 44;
 		float fx = x + 2 * MARGEN - 2, fy = y + (d - lado) / 2;
@@ -210,6 +231,42 @@ public final class Recetario {
 
 	private static <T> String nombre(ITypedIngredient<T> cual) {
 		return Internal.getJeiRuntime().getIngredientManager().getIngredientHelper(cual.getType()).getDisplayName(cual.getIngredient());
+	}
+
+	/** «Se fabrica en…», en la franja: con los nombres si solo hay una clase de receta; si hay varias, a la derecha de ellas. Cada mueble se puede pulsar para ver su receta. */
+	public static void muebles(GuiGraphicsExtractor g, List<IRecipeSlotDrawable> cuales) {
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = color();
+		int y = marco.y() + Recipiente.CABECERA + (FRANJA - 18) / 2, n = cuales.size();
+		float izquierda = marco.x() + MARGEN, derecha = izquierda + marco.width() - 2 * MARGEN, letra = p.mide("gruesa_13", clase.donde) / 2 + 5, libre = derecha - izquierda - (clases == 0 ? 0 : clases * CLASE + 8);
+		List<String> nombres = new ArrayList<>();
+		float todo = letra;
+		for (IRecipeSlotDrawable m : cuales) {
+			String nombre = m.getDisplayedIngredient().map(Recetario::nombre).orElse("");
+			nombres.add(nombre);
+			todo += 18 + 4 + p.mide("gruesa_13", nombre) / 2 + 8;
+		}
+		boolean conNombre = clases == 0 && todo - 8 <= libre, conLetra = conNombre || letra + 18 * n <= libre;
+		int caben = hojas ? 0 : conNombre ? n : Math.clamp((int) (libre - (conLetra ? letra : 0)) / 18, 0, n);
+		float x = clases == 0 ? izquierda : derecha - 18 * caben - (conLetra ? letra : 0);
+		if (conLetra && caben > 0) {
+			p.texto("gruesa_13", clase.donde, 2 * x + 1, 2 * y + 22.5F, t.suave);
+			x += letra;
+		}
+		for (int i = 0; i < n; i++) {
+			if (i >= caben) {
+				cuales.get(i).setPosition(-3000, -3000);
+				continue;
+			}
+			int a = Math.round(x);
+			Recipiente.casilla(p, 2 * a, 2 * y, t.casilla, ARGB.color(96, t.contorno));
+			cuales.get(i).setPosition(a + 1, y + 1);
+			x = a + 18;
+			if (conNombre) {
+				x += 4 + p.texto("gruesa_13", nombres.get(i), 2 * x + 8, 2 * y + 22.5F, Recipiente.BLANCO) / 2 + 8;
+			}
+		}
+		p.fin();
 	}
 
 	public static void botonVolver(GuiGraphicsExtractor g, boolean encima) {
@@ -353,9 +410,12 @@ public final class Recetario {
 		Tinte t = tinte();
 		float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
 		switch (cual) {
-			// Las dibuja la ventana.
+			// Las dibuja la ventana, y lo que JEI saca por los lados va dentro de ella.
 			case "gui_background_v2", "single_recipe_background_v2" -> {
 				return dentro;
+			}
+			case "catalyst_tab_v2", "recipe_options_tab_v2", "recipe_catalyst_slot_background_v2" -> {
+				return dentro && activo();
 			}
 			case "button_enabled_v2", "button_highlight_v2", "button_pressed_v2", "button_pressed_highlight_v2" -> {
 				Pintor p = Pintor.enPuntos(g);
@@ -367,19 +427,6 @@ public final class Recetario {
 				Pintor p = Pintor.enPuntos(g);
 				p.caja(a, b, c, d - 1, 8, ARGB.color(110, t.pie2));
 				p.borde(a, b, c, d - 1, 8, 1, ARGB.color(70, t.contorno));
-				p.fin();
-			}
-			case "catalyst_tab_v2", "recipe_options_tab_v2" -> {
-				if (!dentro || !activo()) {
-					return false;
-				}
-				lengua(g, a, b, 2 * marco.x(), d);
-			}
-			case "recipe_catalyst_slot_background_v2" -> {
-				Pintor p = Pintor.enPuntos(g);
-				p.caja(a, b, c, d, 7, t.casilla);
-				p.caja(a, b, c, 3, 3, 0x26000000, 0, false);
-				p.borde(a, b, c, d, 7, 1, ARGB.color(96, t.contorno));
 				p.fin();
 			}
 			case "scrollbar_background_v2" -> {
@@ -409,22 +456,6 @@ public final class Recetario {
 			}
 		}
 		return true;
-	}
-
-	/** Una pestaña que sale por la izquierda del marco y se une a él. @param hasta donde empieza el marco */
-	private static void lengua(GuiGraphicsExtractor g, float x, float y, float hasta, float h) {
-		Pintor p = Pintor.enPuntos(g);
-		Tinte t = color();
-		float w = hasta - x + 20, arriba = 2 * (marco.y() + Recipiente.CABECERA), alto = 2 * marco.height() - 2 * Recipiente.CABECERA;
-		int desde = ARGB.srgbLerp(Math.clamp((y - arriba) / alto, 0, 1), t.cuerpo, t.cuerpo2), fin = ARGB.srgbLerp(Math.clamp((y + h - arriba) / alto, 0, 1), t.cuerpo, t.cuerpo2);
-		p.recortar(x - 6, y - 4, hasta - 2 - x + 6, h + 14);
-		p.caja(x - 1, y + 3, w, h + 2, 12, 0x50000000);
-		p.caja(x - 2, y - 2, w, h + 4, 14, t.filo);
-		p.sinRecortar();
-		p.recortar(x, y, hasta - x + 1, h);
-		p.caja(x, y, w, h, 12, desde, fin, false);
-		p.sinRecortar();
-		p.fin();
 	}
 
 	/** Las de tamaño fijo. Las medidas de fuera son lo que JEI tapa de cada lado para animarlas. */
@@ -494,26 +525,19 @@ public final class Recetario {
 		return true;
 	}
 
-	/** La pestaña de una clase de receta: la elegida se une a la cabecera y lleva el canto dorado. */
+	/** Una clase de receta, en la franja: la elegida, más clara y con el canto dorado. */
 	private static void pestana(GuiGraphicsExtractor g, float x, float y, boolean elegida) {
 		Pintor p = Pintor.enPuntos(g);
 		Tinte t = color();
-		float w = 48, techo = 2 * marco.y();
+		boolean encima = 2 * ratonX >= x && 2 * ratonX < x + 2 * CLASE && 2 * ratonY >= y && 2 * ratonY < y + 2 * FRANJA;
 		if (elegida) {
-			int color = ARGB.srgbLerp(Math.clamp((x + w / 2 - 2 * marco.x()) / (2 * marco.width()), 0, 1), t.cabecera, t.cabecera2);
-			p.recortar(x - 4, y - 4, w + 8, techo - 2 - y + 4);
-			p.caja(x - 1, y - 1, w + 2, 70, 13, t.filo);
-			p.sinRecortar();
-			p.recortar(x - 4, y - 4, w + 8, techo + 2 - y + 4);
-			p.caja(x + 1, y + 1, w - 2, 68, 11, ARGB.srgbLerp(.14F, color, 0xFFFFFFFF), color, false);
-			p.caja(x + 10, y + 1, w - 20, 3, 1.5F, Recipiente.ORO);
-			p.sinRecortar();
+			p.caja(x + 2, y + 6, 44, 38, 8, 0x46000000);
+			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.srgbLerp(.25F, t.casilla, t.boton), ARGB.srgbLerp(.55F, t.casilla, t.boton2), false);
+			p.borde(x + 2, y + 4, 44, 38, 8, 1, t.contorno);
+			p.caja(x + 11, y + 38.5F, 26, 3, 1.5F, Recipiente.ORO);
 		} else {
-			p.recortar(x - 4, y - 4, w + 8, techo - 2 - y + 4);
-			p.caja(x + 1, y + 3, w - 2, 70, 12, ARGB.srgbLerp(.45F, t.filo, t.pie2));
-			p.caja(x + 3, y + 5, w - 6, 68, 10, t.pie, t.pie2, false);
-			p.caja(x + 1, techo - 10, w - 2, 8, 0, 0, 0x50000000, false);
-			p.sinRecortar();
+			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.color(encima ? 150 : 70, t.casilla));
+			p.borde(x + 2, y + 4, 44, 38, 8, 1, ARGB.color(encima ? 200 : 70, t.contorno));
 		}
 		p.fin();
 	}
@@ -551,6 +575,4 @@ public final class Recetario {
 
 	/** Lo que ocupa la lupa a la izquierda de lo escrito. */
 	public static final int LUPA = 12;
-	/** Lo que baja la primera pestaña de los muebles, para quedar al lado de la primera tarjeta. */
-	public static final int BAJO_CABECERA = 30;
 }
