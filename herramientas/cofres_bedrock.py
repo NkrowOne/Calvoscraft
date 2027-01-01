@@ -87,6 +87,7 @@ def dibujos():
         g.caja(d, (0, 0, 24, 24), 3.2, (0xE8, 0xB9, 0x4A))
         g.caja(d, (1, 1, 23, 23), 2.4, (0, 0, 0, 0))
     g.dibujo("v/salida", 24, 24, marco_dorado, 5)
+    g.dibujo("v/mas", 10, 10, lambda d: (g.caja(d, (4, 1, 6, 9), 1, (*blanco, 190)), g.caja(d, (1, 4, 9, 6), 1, (*blanco, 190))))
 
 
 en = lambda cual, x=0, y=0: {"anchor_from": cual, "anchor_to": cual, "offset": [x, y]}
@@ -111,12 +112,16 @@ def rejilla(coleccion, columnas, filas, c):
     return {"type": "grid", "size": [columnas * c, filas * c], "grid_dimensions": [columnas, filas], "grid_item_template": f"pocket_containers.calvos_casilla_{c}", "collection_name": coleccion, "$item_collection_name": coleccion}
 
 
-def cabecera(tema, figura, titulo):
+def cabecera(tema, figura, titulo, frase=None):
+    """@param frase una línea pequeña debajo del nombre: un texto o, si lo escribe el juego, sus datos"""
+    sube = -5 if frase else 0
+    debajo = [{"frase": {"type": "label", "localize": False, "color": LETRA, "shadow": False, "font_scale_factor": 0.75, "layer": 2, "text_alignment": "left", "size": ["100% - 56px", "default"], "max_size": ["100% - 56px", 9],
+                         **en("left_middle", 33, 6), **({"text": frase} if isinstance(frase, str) else frase)}}] if frase else []
     return imagen(f"{V}cabecera_{tema}", "100%", 26, layer=2, controls=[
         {"raya": imagen(f"{V}filo_{tema}", "100%", 1, **en("bottom_left"))},
         {"figura": imagen(figura, 22, 22, **{"keep_ratio": True}, layer=2, **en("left_middle", 5, 0))},
         {"titulo": {"type": "label", "text": titulo, "localize": False, "color": BLANCA, "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": True,
-                    "size": ["100% - 56px", "default"], "max_size": ["100% - 56px", 22], **en("left_middle", 33, 0)}},
+                    "size": ["100% - 56px", "default"], "max_size": ["100% - 56px", 22], **en("left_middle", 33, sube)}}, *debajo,
         {"cerrar@common.legacy_pocket_close_button": {"layer": 4, "offset": [-4, 4]}}])
 
 
@@ -163,7 +168,7 @@ def cofre_grande(tema, figura, titulo, c, filas=6):
 def caja(cual, n, c):
     """Una caja del servidor (baúl, mochila o paquete): las filas que no se usan no ocupan sitio, y sus botones van a un lado, con su nombre.
 
-    Los datos van aparte porque una pieza no puede ocultarse con un dato que recibe ella misma."""
+    Los datos van aparte porque una pieza no puede ocultarse con un dato que recibe ella misma. El número de cada pieza solo vale si está justo dentro de la que lleva «collection_name»."""
     pie = n - 9
     datos, filas, botones = [], [], []
     dato = lambda i, como: {como: {"type": "panel", "size": [0, 0], "collection_index": i, "property_bag": {"#nombre": ""}, "bindings": [nombre_de("container_items", "#nombre")]}}
@@ -173,15 +178,14 @@ def caja(cual, n, c):
         datos.append(dato(f * 9, quien))
         celdas = [{f"hueco_{i}@pocket_containers.calvos_celda_{c}": {"collection_index": f * 9 + i}} for i in range(9)]
         filas.append({f"fila_{f}": {"type": "panel", "size": ["100%", c], **ver(quien, ALGUNA), "controls": [
-            {"celdas": {"type": "collection_panel", "collection_name": "container_items", "size": [9 * c, c], "controls": [{"tira": {"type": "stack_panel", "orientation": "horizontal", "size": [9 * c, c], "controls": celdas}}]}}]}})
+            {"celdas": {"type": "stack_panel", "orientation": "horizontal", "collection_name": "container_items", "size": [9 * c, c], "controls": celdas}}]}})
     for k in range(6):
         quien = f"calvos_{cual}_{n}_{c}_boton_{k}"
         datos.append(dato(n - 6 + k, quien))
-        botones.append({f"boton_{k}": {"type": "panel", "size": [LADO - 8, 29], **ver(quien, CERRADA), "controls": [{"uno@pocket_containers.calvos_boton": {"collection_index": n - 6 + k}}]}})
+        botones.append({f"boton_{k}": {"type": "panel", "size": [LADO - 8, 29], "collection_index": n - 6 + k, **ver(quien, CERRADA), "controls": [{"uno@pocket_containers.calvos_boton": {}}]}})
     cuerpo = [{"aire": hueco(0, 5)}, {"filas": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": filas}}, {"aire2": hueco(0, 5)}]
     lado = imagen("textures/ui/calvos/hundida", LADO, 0, inherit_max_sibling_height=True, controls=[
-        {"botones": {"type": "collection_panel", "collection_name": "container_items", "size": [LADO - 8, "100% - 10px"], "layer": 2, "controls": [
-            {"tira": {"type": "stack_panel", "orientation": "vertical", "size": [LADO - 8, "100%c"], **en("top_middle"), "controls": botones}}]}}])
+        {"botones": {"type": "stack_panel", "orientation": "vertical", "collection_name": "container_items", "size": [LADO - 8, "100%c"], **en("top_middle", 0, 5), "layer": 2, "controls": botones}}])
     return cuerpo, lado, {"type": "collection_panel", "collection_name": "container_items", "size": [0, 0], "controls": datos}
 
 
@@ -214,12 +218,12 @@ def piezas():
 
 #: Las cajas del servidor que se abren como un cofre: lo que lleva su título (Baul, Mochila y MenuEnvio), su figura y su color.
 CAJAS = {"baul": ("Mi ba", "textures/ui/calvos/figura-baul", "morado"), "mochila": ("para llevar contigo", "textures/ui/calvos/figura-perfil", "azul"), "paquete": ("Paquete para", "textures/ui/calvos/figura-paquetes", "carton")}
-#: El de ender no se distingue de otro cofre más que por el título.
-ENDER = ("Ender", "de ender")
+#: El de ender y el barril no se distinguen de otro cofre más que por el título.
+ENDER, BARRIL = ("Ender", "de ender"), ("Barril",)
 
 
 def lleva(textos, si=True):
-    """El juego no opera con «$container_title», pero sí con una copia suya: probado en un Bedrock real."""
+    """El juego no opera con «$container_title», pero sí con una copia suya, «$titulo», que tiene que venir de la pieza de fuera: probado en un Bedrock real."""
     resto = "$titulo"
     for t in textos:
         resto = f"({resto} - '{t}')"
@@ -228,7 +232,7 @@ def lleva(textos, si=True):
 
 
 def solo_si(textos, si=True):
-    return {"$titulo": "$container_title", "visible": lleva(textos, si)}
+    return {"ignored": lleva(textos, not si)}
 
 
 #: El lado de las casillas en un móvil, donde se tocan con el dedo, y en un ordenador, como en Java: en un cofre pequeño, en uno grande y en una caja que ocupa uno grande.
@@ -244,15 +248,15 @@ def cofres(medidas, sigla):
     d = {}
     for n in (27, 54):
         abre = lambda textos, tema, fig: {**(cofre_grande(tema, fig, titulo, grande) if n == 54 else ventana(tema, fig, titulo, cofre(3, 9, chica), chica)), **textos}
-        l = [{"corriente@common.root_panel": abre(solo_si([*propias, *ENDER], False), "azul", figura("cofre"))}]
+        l = [{"corriente@common.root_panel": abre(solo_si([*propias, *ENDER, *BARRIL], False), "azul", figura("cofre"))}]
         if n == 27:
-            l.append({"ender@common.root_panel": abre(solo_si(ENDER), "morado", figura("cofre_ender"))})
+            l += [{"ender@common.root_panel": abre(solo_si(ENDER), "morado", figura("cofre_ender"))}, {"barril@common.root_panel": abre(solo_si(BARRIL), "azul", figura("barril"))}]
         for cual, (texto, fig, tema) in CAJAS.items():
             c = media if n == 54 else chica
             cuerpo, lado, datos = caja(cual, n, c)
             v = ventana(tema, fig, titulo, cuerpo, c, lado)
             l.append({f"{cual}@common.root_panel": {**v, "controls": [*v["controls"], {"datos": datos}], **solo_si([texto])}})
-        d[f"calvos_cofre_{n}{sigla}"] = {"type": "panel", "controls": l}
+        d[f"calvos_cofre_{n}{sigla}"] = {"type": "panel", "$titulo": "$container_title", "controls": l}
     for cual, (tema, fig, filas, columnas) in {"shulker": ("morado", "shulker", 3, 9), "barril": ("azul", "barril", 3, 9), "tolva": ("azul", "tolva", 1, 5), "dispensador": ("azul", "dispensador", 3, 3)}.items():
         d[f"calvos_{cual}{sigla}"] = {"type": "panel", "controls": [{"unica@common.root_panel": ventana(tema, figura(fig), titulo, cofre(filas, columnas, chica), chica)}]}
     return d
@@ -295,11 +299,11 @@ def de_ordenador():
 #: Cada ventana del juego: su color, su figura, y por fichero qué pieza lleva el marco y cuál de ellos: «ventana», con cabecera e inventario; «inventario», sin cabecera, donde lo de dentro empieza arriba del todo;
 #: «rotulada», la mitad de un móvil que lleva el nombre, y «lisa».
 MARCOS = {
-    "yunque": ("acero", {"anvil_screen": {"anvil_panel/root_panel/common_panel": "inventario"}, "anvil_screen_pocket": "cabecera"}),
-    "afiladora": ("acero", {"grindstone_screen": {"grindstone_panel/root_panel/common_panel": "ventana"}, "grindstone_screen_pocket": "cabecera"}),
-    "pociones": ("morado", {"brewing_stand_screen": {"brewing_stand_panel/root_panel/common_panel": "inventario"}, "brewing_stand_screen_pocket": "cabecera"}),
-    "encantar": ("morado", {"enchanting_screen": {"enchanting_panel/root_panel/common_panel": "inventario"}, "enchanting_screen_pocket": "cabecera"}),
-    "faro": ("morado", {"beacon_screen": {"beacon_panel/root_panel/common_panel": "lisa"}, "beacon_screen_pocket": "cabecera"}),
+    "yunque": ("acero", {"anvil_screen": {"anvil_panel/root_panel/common_panel": "inventario"}}),
+    "afiladora": ("acero", {"grindstone_screen": {"grindstone_panel/root_panel/common_panel": "ventana"}}),
+    "pociones": ("morado", {"brewing_stand_screen": {"brewing_stand_panel/root_panel/common_panel": "inventario"}}),
+    "encantar": ("morado", {"enchanting_screen": {"enchanting_panel/root_panel/common_panel": "inventario"}}),
+    "faro": ("morado", {"beacon_screen": {"beacon_panel/root_panel/common_panel": "lisa"}}),
     "herreria": ("acero", {"smithing_table_screen": {"smithing_table_panel/root_panel/common_panel": "inventario"}, "smithing_table_screen_pocket": "cabecera", "smithing_table_2_screen": {"smithing_table_panel/root_panel/common_panel": "inventario"},
                            }),
     "horno": ("bronce", {"furnace_screen": {"right_panel/common_panel": "ventana", "recipe_book_panel/bg": "lisa"}}),

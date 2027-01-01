@@ -31,20 +31,34 @@ def letra(texto, x, y, ancho, lado="center", **mas):
     return {"type": "label", "text": texto, "localize": False, "color": LETRA, "shadow": False, "font_scale_factor": 0.85, "layer": 3, "text_alignment": lado, "size": [ancho, "default"], **en("top_left", x, y), **mas}
 
 
-def flecha(x, y):
-    return puesto(x, y, imagen("textures/ui/arrow_inactive", 22, 15, layer=3))
+def flecha(x, y, tachada=False):
+    """@param tachada si el juego la tacha cuando lo que hay no vale"""
+    return puesto(x, y, imagen("textures/ui/arrow_inactive", 22, 15, layer=3, **({"controls": [{"tachada": imagen("textures/ui/crossout", "100%", "100%", layer=1, bindings=[{"binding_name": "#cross_out_icon", "binding_name_override": "#visible"}])}]} if tachada else {})))
 
 
-def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, siempre=False, rotulo=None):
+def mas(x, y):
+    return puesto(x, y, imagen("textures/ui/calvos/v/mas", 10, 10, layer=3))
+
+
+def hondo(x, y, ancho, alto):
+    """El fondo de una lista. El que pone el juego se quita con SIN_FONDO."""
+    return puesto(x, y, imagen("textures/ui/calvos/hundida", ancho, alto, layer=1))
+
+
+SIN_FONDO = {"$scroll_background_image_control": "pocket_containers.calvos_nada"}
+
+
+def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, siempre=False, rotulo=None, frase=None):
     """@param cuerpo lo suyo, en un sitio de 9 huecos de ancho y «alto» puntos
     @param pestanas las del libro, a la izquierda
     @param libro lo que lleva el libro
     @param siempre si el libro está siempre abierto
-    @param rotulo el nombre, si no es un texto fijo"""
+    @param rotulo el nombre, si no es un texto fijo
+    @param frase la línea de debajo del nombre, que dice qué hacer"""
     abajo = inventario(tema, c)
     todo = 4 + 26 + alto + abajo["size"][1]
     assert todo <= TOPE, (figura, todo)
-    arriba = cabecera(tema, f"{V}figura_{figura}", titulo)
+    arriba = cabecera(tema, f"{V}figura_{figura}", titulo, frase)
     if rotulo:
         arriba["controls"] = [rotulo if "titulo" in k else k for k in arriba["controls"]]
     marco = lambda ancho, dentro, **mas: {"size": [ancho, todo], "controls": [{"fondo": imagen(f"{V}lisa_{tema}", "100%", "100%", controls=[{"dentro": {"type": "panel", "size": ["100% - 4px", "100% - 4px"], "layer": 1, "controls": dentro}}])}], **mas}
@@ -103,7 +117,7 @@ def falta_mesa(si, pieza):
 def fabricacion():
     c = LADO
     cuerpo = [fabrica(c, 3, 27, 5), {"flecha": flecha(114, 5 + 36 - 7)}, *sale(32, 152, 5 + 36 - 16)]
-    return con_mano(mesa("acero", "mesa", "Fabricación", cuerpo, 82, c, "crafting_pocket.left_tab_navigation_panel_pocket", {"recetas@crafting_pocket.recipe_book_tab_content": {"layer": 2}}), c)
+    return con_mano(mesa("acero", "mesa", "Fabricación", cuerpo, 82, c, "crafting_pocket.left_tab_navigation_panel_pocket", {"recetas@crafting_pocket.recipe_book_tab_content": {"layer": 2}}, frase="Coloca los materiales"), c)
 
 
 def propio():
@@ -139,7 +153,7 @@ def horno():
               casillero("quema", "furnace_fuel_items", c, 85, 5 + 48, layer=2, **dice("#furnace_fuel_tts_header")),
               {"flecha@furnace.furnace_arrow_empty_image": en("top_left", 122, 5 + 36 - 7)}, {"avance@furnace.furnace_arrow_full_image": {**en("top_left", 122, 5 + 36 - 7), "layer": 4}},
               *resultado("sale", "furnace_output_items", 32, 158, 5 + 36 - 16, layer=2, **{"$background_images": "crafting.crafting_container_cell_images"}, **dice("#furnace_result_tts_header"))]
-    return mesa("bronce", "horno", "$container_title", cuerpo, 82, c, "furnace_pocket.left_tab_navigation_panel_pocket", {"recetas@furnace_pocket.recipes_scrolling_panel": {"layer": 2}})
+    return mesa("bronce", "horno", "$container_title", cuerpo, 82, c, "furnace_pocket.left_tab_navigation_panel_pocket", {"recetas@furnace_pocket.recipes_scrolling_panel": {"layer": 2}}, frase="Coloca material y combustible")
 
 
 def telar():
@@ -148,29 +162,29 @@ def telar():
     cuerpo = [casillero("tela", "loom_input_items", c, 0, 9, **tapa("banner")), casillero("tinte", "loom_dye_items", c, c + 2, 9, **tapa("dye")),
               casillero("patron", "loom_material_items", c, 13, 9 + c + 8, **tapa("pattern_item"), **{"$item_renderer_binding_condition": "always_when_visible", "$background_images": "loom.container_cell_image",
                                                                                                      "$cell_images_binding_condition": "always_when_visible"}),
-              {"hondo": puesto(54, 5, imagen("textures/ui/calvos/hundida", 102, 72, layer=1))},
-              {"dibujos@loom.scroll_panel": {"size": [98, 68], **en("top_left", 56, 7), "layer": 2, "$grid_item_template": "pocket_containers.calvos_dibujo"}},
+              {"hondo": hondo(54, 5, 102, 72)},
+              {"dibujos@loom.scroll_panel": {"size": [98, 68], **en("top_left", 56, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_dibujo"}},
               {"vista": puesto(173, 5, imagen("textures/ui/Banners", 22, 44, layer=2, controls=[{"tela@loom.result_banner_renderer": {"layer": 1, "size": ["100% - 2px", "100% - 2px"]}}]))},
               *resultado("sale", "loom_result_items", c, 172, 53, layer=2, **{"$button_ref": "loom.result_slot_button"})]
-    return mesa("rosa", "telar", "Telar", cuerpo, 82, c)
+    return mesa("rosa", "telar", "Telar", cuerpo, 82, c, frase="Coloca un estandarte y un tinte")
 
 
 def cortapiedras():
     c = LADO
-    cuerpo = [casillero("entra", "stonecutter_input_items", c, 4, 5 + 24, layer=2), {"hondo": puesto(40, 5, imagen("textures/ui/calvos/hundida", 112, 72, layer=1))},
-              {"formas@stonecutter.scroll_panel": {"size": [108, 68], **en("top_left", 42, 7), "layer": 2, "$grid_item_template": "pocket_containers.calvos_piedra"}},
+    cuerpo = [casillero("entra", "stonecutter_input_items", c, 4, 5 + 24, layer=2), {"hondo": hondo(40, 5, 112, 72)},
+              {"formas@stonecutter.scroll_panel": {"size": [108, 68], **en("top_left", 42, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_piedra"}},
               {"flecha": puesto(156, 5 + 36 - 6, imagen("textures/ui/arrow_inactive", 18, 12, layer=3))}, *resultado("sale", "stonecutter_result_items", 32, 180, 5 + 36 - 16, layer=2, **{"$button_ref": "stonecutter.result_slot_button"})]
-    return mesa("acero", "cortapiedras", "Cortapiedras", cuerpo, 82, c)
+    return mesa("acero", "cortapiedras", "Cortapiedras", cuerpo, 82, c, frase="Coloca un bloque y elige la forma")
 
 
 def cartografia():
     c = MENUDO
     cuerpo = [{"rotulo": letra("Nombre", 0, 9, 44, "left")}, {"nombre@cartography.text_edit_control": {"size": [9 * c - 46, 16], **en("top_left", 46, 5), "layer": 3}},
-              casillero("mapa", "cartography_input_items", c, 8, 26, layer=2), {"mas": puesto(14, 26 + c + 3, {"type": "panel", "size": [10, 10], "controls": [{"signo@cartography.plus_sign_icon": {"size": [9, 9]}}]})},
+              casillero("mapa", "cartography_input_items", c, 8, 26, layer=2), {"mas": mas(14, 26 + c + 3)},
               casillero("material", "cartography_additional_items", c, 8, 26 + c + 16, layer=2), {"flecha": puesto(36, 26 + 23, imagen("textures/ui/arrow_inactive", 20, 14, layer=3))},
-              {"vista@cartography.map_image_panel": {"size": [60, 60], **en("top_left", 64, 26), "layer": 2}}, {"flecha2": puesto(130, 26 + 23, imagen("textures/ui/arrow_inactive", 20, 14, layer=3))},
+              {"hondo": hondo(64, 26, 60, 60)}, {"vista@cartography.map_image_panel": {"size": [60, 60], **en("top_left", 64, 26), "layer": 2}}, {"flecha2": puesto(130, 26 + 23, imagen("textures/ui/arrow_inactive", 20, 14, layer=3))},
               *resultado("sale", "cartography_result_items", 30, 158, 26 + 15, layer=2, **{"$button_ref": "cartography.cartography_output_slot_button"})]
-    return mesa("verde", "cartografia", "Mesa de cartografía", cuerpo, 26 + 60 + 5, c)
+    return mesa("verde", "cartografia", "Mesa de cartografía", cuerpo, 26 + 60 + 5, c, frase="Amplía, copia o bloquea un mapa")
 
 
 def herreria():
@@ -180,8 +194,8 @@ def herreria():
         cuerpo.append(casillero(nombre, f"smithing_table_{cual}_items", c, 2 + i * (c + 8), 28, layer=2, **{"$cell_overlay_ref": f"smithing_table_2_pocket.{tapa}_overlay_image", "$hover_text_max_width": 500}))
     cuerpo += [{"flecha@smithing_table_2_pocket.crafting_arrow": {"size": [22, 15], **en("top_left", 102, 33), "layer": 3}},
                *resultado("sale", "smithing_table_result_items", c + 4, 130, 26, layer=2, **{"$button_ref": "smithing_table.smithing_table_output_slot_button"}),
-               {"retrato": puesto(166, 5, imagen(f"{V}retrato_acero", 50, 72, layer=1))}, {"vista@smithing_table_2_pocket.result_item_preview": {"size": [44, 50], **en("top_left", 172, 16), "layer": 3}}]
-    return mesa("acero", "herreria", "Mesa de herrería", cuerpo, 82, c)
+               {"retrato": puesto(166, 5, imagen(f"{V}retrato_acero", 50, 72, layer=1))}, {"vista@smithing_table_2_pocket.result_item_preview": {"size": [38, 42], **en("top_left", 173, 14), "layer": 3}}]
+    return mesa("acero", "herreria", "Mesa de herrería", cuerpo, 82, c, frase="Coloca molde, pieza y mineral")
 
 
 def aldeano():
@@ -207,9 +221,66 @@ def fabricador():
     c = LADO
     cerradas = [{f"cerrada_{i}@crafter_pocket.crafter_disabled_slot": {"size": [c, c], **en("top_left", 27 + i % 3 * c, 5 + i // 3 * c), "$pressed_button_name": f"disabled_button{i}", "bindings": [{"binding_name": f"#button_visible{i}", "binding_name_override": "#visible"}]}} for i in range(9)]
     cuerpo = [{"fabrica": {**rejilla("container_items", 3, 3, c), "grid_item_template": "pocket_containers.calvos_hueco_fabricador", **en("top_left", 27, 5), "layer": 2}}, *cerradas,
-              {"senal": puesto(112, 5 + 36 - 14, {"type": "image", "size": [28, 28], "layer": 3, "bindings": [{"binding_name": "#redstone_arrow_texture", "binding_name_override": "#texture"}]})},
-              {"sale": puesto(152, 5 + 36 - 16, imagen("textures/ui/calvos/hundida", 32, 32, layer=2))}, {"vista@crafter_pocket.output_slot_hover_info": {**en("top_left", 159, 5 + 36 - 9), "layer": 3}}, {"marco": puesto(152, 5 + 36 - 16, imagen(f"{V}salida", 32, 32, layer=12))}]
-    return mesa("acero", "fabricador", "Fabricador", cuerpo, 82, c)
+              {"flecha": flecha(114, 5 + 36 - 7)}, *(
+                  # El juego solo dice si hay señal con el nombre de un dibujo.
+                  {f"senal_{k}": letra(texto, 138, 64, 60, color=color, bindings=[{"binding_name": "#redstone_arrow_texture"}, {"binding_type": "view", "source_property_name": f"{no}((#redstone_arrow_texture - 'unpowered') = #redstone_arrow_texture){fin}",
+                                                                                                                                "target_property_name": "#visible"}])}
+                  for k, (texto, color, no, fin) in enumerate((("Con señal", [1.0, 0.62, 0.56], "", ""), ("Sin señal", LETRA, "(not ", ")")))),
+              {"sale": puesto(152, 5 + 36 - 16, imagen("textures/ui/cell_image", 32, 32, layer=2))}, {"vista@crafter_pocket.output_slot_hover_info": {**en("top_left", 159, 5 + 36 - 9), "layer": 3}}, {"marco": puesto(152, 5 + 36 - 16, imagen(f"{V}salida", 32, 32, layer=12))}]
+    return mesa("acero", "fabricador", "Fabricador", cuerpo, 82, c, frase="Fabrica al recibir señal de redstone")
+
+
+def yunque():
+    c, y = LADO, 37
+    cuesta = lambda cual, color: {f"cuesta_{cual}": letra("#text", 0, 68, 9 * c, "right", color=color, bindings=[{"binding_name": "#cost_text", "binding_name_override": "#text"}, {"binding_name": f"#cost_text_{cual}", "binding_name_override": "#visible"}])}
+    cuerpo = [{"rotulo": letra("Nombre", 0, 9, 44, "left")}, {"nombre@anvil_pocket.text_edit_control": {"size": [9 * c - 46, 16], **en("top_left", 46, 5), "layer": 3}},
+              {"r1": letra("Objeto", 6, y - 10, 40)}, {"r2": letra("Material", 54, y - 10, 52)},
+              casillero("entra", "anvil_input_items", c, 14, y, layer=2), {"mas": mas(47, y + 7)}, casillero("material", "anvil_material_items", c, 68, y, layer=2), {"flecha": flecha(112, y + 4, True)},
+              *resultado("sale", "anvil_result_items", 32, 158, y - 6, layer=2, **{"$button_ref": "anvil.anvil_output_slot_button"}), cuesta("red", [1.0, 0.62, 0.58]), cuesta("green", [0.66, 1.0, 0.66])]
+    return mesa("acero", "yunque", "Yunque", cuerpo, 82, c, frase="Repara, une y renombra objetos")
+
+
+def afiladora():
+    c = LADO
+    cuerpo = [{"r1": letra("Objeto", 0, 5 + 8, 80, "right")}, {"r2": letra("Otro igual", 0, 5 + 48 + 8, 80, "right")}, casillero("entra", "grindstone_input_items", c, 85, 5, layer=2), {"mas": mas(92, 5 + 31)},
+              casillero("otro", "grindstone_additional_items", c, 85, 5 + 48, layer=2), {"flecha": flecha(122, 5 + 36 - 7, True)}, *resultado("sale", "grindstone_result_items", 32, 158, 5 + 36 - 16, layer=2, **{"$button_ref": "grindstone.grindstone_output_slot_button"})]
+    return mesa("acero", "afiladora", "Piedra de afilar", cuerpo, 82, c, frase="Desencanta o repara objetos")
+
+
+def pociones():
+    """Del ingrediente bajan los tubos a los tres frascos: los dibujos del juego, a tres cuartos."""
+    c, x = LADO, 108
+    frascos = [{f"sitio_{i}": {"type": "collection_panel", "collection_name": "brewing_result_items", "size": [c, c], **en("top_left", fx, fy), "layer": 2, "controls": [
+        {f"frasco_{i}@common.container_item": {**casilla(c), "collection_index": i, "$item_collection_name": "brewing_result_items", "$cell_overlay_ref": "brewing_stand_pocket.bottle_empty_image"}}]}}
+        for i, (fx, fy) in enumerate(((x - 37, 43), (x, 53), (x + 37, 43)))]
+    en_sitio = lambda x, y, ancho, alto, capa: {**en("top_left", x, y), "size": [ancho, alto], "layer": capa}
+    cuerpo = [{"r1": letra("Combustible", -4, 16, 62)}, casillero("combustible", "brewing_fuel_item", c, 15, 27, layer=2, **{"$cell_overlay_ref": "brewing_stand.fuel_empty_image"}),
+              {"barra@brewing_stand.brewing_fuel_bar_empty_image": en_sitio(15, 55, 24, 6, 2)}, {"queda@brewing_stand.brewing_fuel_bar_full_image": en_sitio(16, 56, 22, 4, 3)},
+              {"tubos": puesto(x + 12 - 26, 29, imagen("textures/ui/brewing_pipes_large", 51, 24, layer=2))}, casillero("ingrediente", "brewing_input_item", c, x, 5, layer=3),
+              {"burbujas@brewing_stand_pocket.bubbles_empty_image": en_sitio(x - 13, 5, 9, 23, 2)}, {"hierve@brewing_stand_pocket.bubbles_full_image": en_sitio(x - 13, 5, 9, 23, 3)},
+              {"flecha@brewing_stand.brewing_arrow_empty_image": {**en_sitio(x + 29, 8, 7, 32, 2), "texture": "textures/ui/brewing_arrow_large_empty"}},
+              {"avance@brewing_stand.brewing_arrow_full_image": {**en_sitio(x + 29, 8, 7, 32, 3), "texture": "textures/ui/brewing_arrow_large_full"}},
+              {"r2": letra("Ingrediente", x + 41, 12, 64, "left")}, {"r3": letra("Frascos", x + 64, 51, 44, "left")}, *frascos]
+    return mesa("morado", "pociones", "$container_title", cuerpo, 82, c, frase="Coloca frascos con agua y un ingrediente")
+
+
+def encantar():
+    c, x = MENUDO, 58
+    cuerpo = [{"libro@enchanting_pocket.enchanting_book_contents_panel": {**en("top_left", 6, 8), "layer": 2}}, casillero("objeto", "enchanting_input_items", c, 2, 62, layer=2),
+              casillero("lapis", "enchanting_lapis_items", c, 4 + c, 62, layer=2, **{"$cell_overlay_ref": "enchanting_pocket.lapis_image"}),
+              {"opciones@enchanting_pocket.enchant_selection_panel": {"size": [9 * c - x, 72], **en("top_left", x, 5), "layer": 2}}, {"aceptar@enchanting_pocket.enchanting_confirm_button": {"size": [9 * c - x, 20], **en("top_left", x, 77), "layer": 2}}]
+    return mesa("morado", "encantar", "$container_title", cuerpo, 101, c, frase={"text": "#text", "bindings": [{"binding_name": "#enchant_hint", "binding_name_override": "#text"}]})
+
+
+def faro():
+    c = 20
+    cuadro = lambda nombre, x, y, **mas: {f"poder_{nombre}@beacon_pocket.panel_template": {**en("top_left", x, y), "$image_texture": f"textures/ui/{mas.pop('dibujo', nombre)}_effect", "$button_name": nombre, "layer": 2, **mas}}
+    nivel = lambda n, x, y: {f"nivel_{n}@beacon_pocket.pyramid_panel": {**en("top_left", x, y), "$image_texture": f"textures/ui/pyramid_level_{n}"}}
+    cuerpo = [{"hondo": hondo(0, 3, 103, 83)}, {"hondo2": hondo(106, 3, 74, 83)}, {"r1": letra("Poder principal", 0, 5, 103, font_scale_factor=0.75)}, {"r2": letra("Secundario", 106, 5, 74, font_scale_factor=0.75)},
+              nivel(1, 8, 13), cuadro("speed", 40, 13), cuadro("haste", 66, 13), nivel(2, 8, 37), cuadro("resist", 40, 37, dibujo="resistance"), cuadro("jump", 66, 37, dibujo="jump_boost"), nivel(3, 8, 61), cuadro("strength", 53, 61),
+              nivel(4, 133, 15), cuadro("regen", 118, 44, dibujo="regeneration"), {"poder_extra@beacon_pocket.panel_template": {**en("top_left", 144, 44), "$button_name": "extra", "$image_control": "beacon_pocket.secondary_effect_images", "layer": 2}},
+              {"vale@beacon_pocket.usable_items_panel": {**en("top_left", 2, 88), "layer": 2}}, {"paga@beacon_pocket.confirm_panel": {"size": [68, 20], **en("top_right", 0, 87), "layer": 2}}]
+    return mesa("morado", "faro", "Faro", cuerpo, 109, c, frase="Elige un poder y coloca el pago")
 
 
 #: Por cada ventana: el fichero, el panel que la lleva, lo que el juego pone dentro y se deja sin crear, y la nueva.
@@ -218,9 +289,12 @@ MESAS = {
     "cortapiedras": ("stonecutter_screen_pocket", "stonecutter_panel", ("pocket_hotbar_and_content_panels",), cortapiedras), "cartografia": ("cartography_screen_pocket", "cartography_panel", ("pocket_hotbar_and_content_panels",), cartografia),
     "herreria": ("smithing_table_2_screen_pocket", "smithing_table_panel", ("pocket_hotbar_and_content_panels",), herreria), "aldeano": ("trade_2_screen_pocket", "screen_panel", ("pocket_hotbar_and_content_panels",), aldeano),
     "montura": ("horse_screen_pocket", "horse_panel", ("base_panel",), montura), "fabricador": ("crafter_screen_pocket", "panel", ("header", "bg", "inventory", "container"), fabricador),
+    **{cual: (f"{juego}_screen_pocket", f"{juego}_panel", ("bg", "root_panel", "header_and_content_stack_panel"), hace) for cual, juego, hace in (
+        ("yunque", "anvil", yunque), ("afiladora", "grindstone", afiladora), ("pociones", "brewing_stand", pociones), ("encantar", "enchanting", encantar), ("faro", "beacon", faro))},
 }
 ESPACIOS = {"furnace_screen_pocket": "furnace_pocket", "loom_screen_pocket": "loom_pocket", "stonecutter_screen_pocket": "stonecutter_pocket", "cartography_screen_pocket": "cartography_pocket", "smithing_table_2_screen_pocket": "smithing_table_2_pocket",
-            "trade_2_screen_pocket": "trade2_pocket", "horse_screen_pocket": "horse_pocket", "crafter_screen_pocket": "crafter_pocket", "inventory_screen_pocket": "crafting_pocket"}
+            "trade_2_screen_pocket": "trade2_pocket", "horse_screen_pocket": "horse_pocket", "crafter_screen_pocket": "crafter_pocket", "inventory_screen_pocket": "crafting_pocket",
+            "anvil_screen_pocket": "anvil_pocket", "grindstone_screen_pocket": "grindstone_pocket", "brewing_stand_screen_pocket": "brewing_stand_pocket", "enchanting_screen_pocket": "enchanting_pocket", "beacon_screen_pocket": "beacon_pocket"}
 
 
 def pone(cual, *mas):
@@ -250,6 +324,9 @@ def moviles():
         f.update({f"{panel}/{s}": {"ignored": True} for s in sobra})
         f[f"{panel}/flying_item_renderer"] = {"layer": 40}
     d["pocket_containers"].update(calvos_mesa=fabricacion(), calvos_propio=propio())
+    # El nombre de la pestaña del libro, para que quepa entero junto al botón de «solo lo que puedo hacer».
+    d["inventory_screen"] = {"creative_label": {"font_scale_factor": 0.8}}
+    d["furnace_screen"] = {"tab_label": {"font_scale_factor": 0.8}}
     todo = "recipe_inventory_screen_content_pocket"
     d["inventory_screen_pocket"] = {todo: pone("$calvos_ventana"), f"{todo}/base_panel/root_panel": {"ignored": True}, f"{todo}/base_panel/hotbar_and_panels": {"ignored": True}, f"{todo}/flying_item_renderer": {"layer": 40},
                                     "crafting_screen_pocket": {"$calvos_ventana": "pocket_containers.calvos_mesa"}, "inventory_screen_pocket": {"$calvos_ventana": "pocket_containers.calvos_propio"}}

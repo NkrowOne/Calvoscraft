@@ -209,6 +209,17 @@ def poner_cofres():
             sumar(fichero, nuevas, {**cofres.ESPACIOS, **mesas.ESPACIOS}.get(fichero))
 
 
+def mapas():
+    """El pergamino de la mesa de cartografía, sin la mesa que lleva pintada debajo: se ve sobre el fondo de la ventana."""
+    de = lambda cual: np.asarray(original(f"cartography_table_{cual}")[0].convert("RGBA")).copy()
+    mesa = de("empty")
+    for cual in ("map", "copy", "zoom", "glass"):
+        papel = de(cual)
+        papel[(papel == mesa).all(axis=2)] = 0
+        Image.fromarray(papel).save(UI / f"cartography_table_{cual}.png", optimize=True)
+    Image.new("RGBA", (1, 1)).save(UI / "cartography_table_empty.png")
+
+
 def sumar(fichero, nuevas, espacio=None):
     """Añade piezas a un fichero del paquete, sin perder lo que ya tuviera cada una."""
     ruta = g.BEDROCK / f"ui/{fichero}.json"
@@ -227,6 +238,7 @@ if __name__ == "__main__":
     recolorear(ENCIMA, SOMBRA, True, al_cristal)
     recolorear(INTERIORES, PULSADOR, pasa=al_cristal)
     recolorear(BOTONES, BOTON)
+    mapas()
     piezas()
     letras()
     cofres.dibujos()
