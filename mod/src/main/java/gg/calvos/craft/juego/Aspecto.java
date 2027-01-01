@@ -209,9 +209,14 @@ final class Aspecto {
 		return new Boton(campos(papel, precio) + (!texto.isEmpty() && Character.isDigit(texto.charAt(0)) ? "§r" : "") + texto, imagen, accion);
 	}
 
+	/** Un campo que siempre mide lo mismo. FormulariosGeyser manda dobles los «%»: el relleno es menor para que siga midiéndolo. */
+	private static String campo(int cuanto, String texto, boolean detras) {
+		return AvisosBedrock.campo(cuanto - (int) texto.chars().filter(c -> c == '%').count(), texto, detras);
+	}
+
 	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio y el precio. */
 	private static String campos(char papel, String precio) {
-		return papel + (precio.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, precio, true);
+		return papel + (precio.isEmpty() ? "." : "|") + campo(CIFRA, precio, true);
 	}
 
 	Aspecto pestana(String nombre, boolean esta, Runnable abrir) {
@@ -380,15 +385,15 @@ final class Aspecto {
 
 	Aspecto cosa(Cosa c) {
 		// Las cifras van pegadas a la derecha, menos en el progreso, que están bajo la barra (y no pueden empezar por una cifra, o Bedrock no las escribe); el texto de un botón, en medio.
-		String cuenta = c.como == '|' && this.reparto == 'p' ? AvisosBedrock.campo(CUENTA, "§r" + c.cuenta, false) : c.como == '|' || c.como == 'c' ? AvisosBedrock.campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
-		String texto = (c.foto.isEmpty() ? "." : "|") + AvisosBedrock.campo(FOTO, c.foto, false) + AvisosBedrock.campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
-		this.puestos.add(new Boton("" + c.papel + c.como + AvisosBedrock.campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
+		String cuenta = c.como == '|' && this.reparto == 'p' ? campo(CUENTA, "§r" + c.cuenta, false) : c.como == '|' || c.como == 'c' ? campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
+		String texto = (c.foto.isEmpty() ? "." : "|") + campo(FOTO, c.foto, false) + campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
+		this.puestos.add(new Boton("" + c.papel + c.como + campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
 		return this;
 	}
 
 	/** Como {@link AvisosBedrock#campo}, con los espacios que hagan falta repartidos a los lados. */
 	private static String centrado(int cuanto, String texto) {
-		String campo = AvisosBedrock.campo(cuanto, texto, false);
+		String campo = campo(cuanto, texto, false);
 		return campo.endsWith("  ") ? " " + campo.substring(0, campo.length() - 1) : campo;
 	}
 
@@ -436,7 +441,7 @@ final class Aspecto {
 	private String titulo(boolean conMonedas) {
 		int saldo = Parcelas.cuenta(this.j.getUUID()).monedas;
 		String monedas = !conMonedas ? "" : saldo > 9_999_999 ? saldo / 1_000_000 + " M" : Texto.numero(saldo);
-		return this.ventana + ":" + enLetras(Titulos.color(this.figura)) + (monedas.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, monedas, true) + paisaje(Titulos.escena(this.figura)) + this.reparto + marca(this.dibujo) + this.liso(this.nombre);
+		return this.ventana + ":" + enLetras(Titulos.color(this.figura)) + (monedas.isEmpty() ? "." : "|") + campo(CIFRA, monedas, true) + paisaje(Titulos.escena(this.figura)) + this.reparto + marca(this.dibujo) + this.liso(this.nombre);
 	}
 
 	/** La letra de un paisaje: la misma que en PAISAJES, en herramientas/ventanas_bedrock.py. */

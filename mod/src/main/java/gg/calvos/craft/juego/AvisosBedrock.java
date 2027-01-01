@@ -52,7 +52,7 @@ public final class AvisosBedrock {
 		}
 	}
 
-	/** Las miniaturas de textures/gui/titulo que lleva el paquete de Bedrock, además de las de los juegos. */
+	/** Las miniaturas de textures/gui/titulo que lleva el paquete de Bedrock, además de las de los juegos. Las demás, con la figura de su ventana. */
 	private static final Set<String> FIGURAS = Set.of(
 		"amigos", "calvomatica", "campana", "concurso", "descubre", "ivy", "juegos", "monedas", "musica", "paquetes", "perfil", "progresos", "regalo", "registro", "salvaje", "tumba", "vecinos", "viaje"
 	);
@@ -167,7 +167,7 @@ public final class AvisosBedrock {
 	}
 
 	static String figura(String cual) {
-		return "ui/calvos/" + (cual.startsWith("juego_") ? cual : "aviso_" + (FIGURAS.contains(cual) ? cual : "perfil"));
+		return cual.isEmpty() ? "ui/calvos/aviso_perfil" : FIGURAS.contains(cual) ? "ui/calvos/aviso_" + cual : Aspecto.figura(cual);
 	}
 
 	private static void tic(MinecraftServer servidor) {

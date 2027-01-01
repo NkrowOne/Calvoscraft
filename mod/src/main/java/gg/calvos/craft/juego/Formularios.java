@@ -161,6 +161,7 @@ public final class Formularios {
 		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
 			IMAGENES.put("calvoscraft:cristal_" + z.clave, "ui/calvos/cristal_" + z.clave);
 		}
+		IMAGENES.put("calvoscraft:calvomatica/capsula_rojo", "ui/calvos/figura-calvomatica");
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_tragaperras", "ui/calvos/icono_tragaperras");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
