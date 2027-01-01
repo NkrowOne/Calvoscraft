@@ -61,7 +61,7 @@ public final class Ordenes {
 		VISIBLES.put("misiones", Set.of("recados"));
 		Fiestas.claves().forEach(f -> VISIBLES.put(f, Set.of("recuperar")));
 		VISIBLES.put("rumor", Set.of("seguir", "dejar", "otro"));
-		VISIBLES.put("taller", Set.of("reparar", "aspectos", "armas", "feria", "vitrina"));
+		VISIBLES.put("taller", Set.of("reparar", "aspectos", "armas", "escudos", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
 		VISIBLES.put("voicechat", Set.of("invite", "join", "leave"));
