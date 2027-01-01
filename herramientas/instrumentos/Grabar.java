@@ -10,7 +10,7 @@ import gg.calvos.craft.musica.Piano;
 import gg.calvos.craft.musica.Silbato;
 import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.musica.Triangulo;
-import gg.calvos.craft.musica.Vara;
+import gg.calvos.craft.musica.Voz;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -52,7 +52,7 @@ public class Grabar {
 			case "gaita" -> new Gaita(semilla);
 			case "acordeon" -> new Acordeon();
 			case "keytar" -> new Sintetizador();
-			default -> new Vara(clave, notas(clave, en), semilla);
+			default -> new Voz(clave, notas(clave, en), semilla);
 		};
 	}
 
@@ -151,7 +151,7 @@ public class Grabar {
 			guarda(en.resolve(n + "_a.f32"), toca(clave, en, 11 + n, new float[][] {{0, n, .66F}}, 3.4F), 0, 3.3F, .001F, 1.1F);
 			guarda(en.resolve(n + "_b.f32"), toca(clave, en, 71 + n, new float[][] {{0, n, .58F}}, 3.4F), 0, 3.3F, .001F, 1.1F);
 			if (!clave.equals("acordeon")) {
-				// Ligadas desde un tono más abajo y desde un tono más arriba: se queda con lo que va desde el cambio.
+				// Las que siguen sin soltar a otra, un tono más grave y un tono más aguda: se queda con lo que va desde el cambio.
 				guarda(en.resolve(n + "_l.f32"), toca(clave, en, 37 + n, new float[][] {{0, n - 2, .6F}, {.6F, n, .62F}}, 3.7F), .6F, 3, .012F, 1.1F);
 				guarda(en.resolve(n + "_m.f32"), toca(clave, en, 41 + n, new float[][] {{0, n + 2, .6F}, {.6F, n, .62F}}, 3.7F), .6F, 3, .012F, 1.1F);
 			}
