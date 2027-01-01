@@ -41,6 +41,8 @@ public final class SonidoCasino {
 	private static final int ALCANCE = 100;
 	/** Para Bedrock, dónde suena en cada ala: a tantos bloques del centro. Con las distancias de sound_definitions.json (14 y 21) sube y baja en el mismo sitio que en Java. */
 	private static final double FOCO_X = 30, FOCO_Y = 80, FOCO_Z = 400, FOCO_LEJOS = 22;
+	/** Bedrock no pone un sonido que nace fuera de su alcance: hay que esperar a que el jugador esté dentro, aunque aún casi no se oiga. */
+	private static final double FOCO_EMPIEZA = 20;
 	/** Lo que se deja el tema que acaba, para que se funda con el que empieza. */
 	private static final int FINAL = 100;
 	private static final int LEJOS = 40;
@@ -104,11 +106,10 @@ public final class SonidoCasino {
 				}
 				OYEN.put(j.getUUID(), o = new Oyente());
 			}
-			float volumen = dentro ? Altavoz.subida(Math.abs(j.getX()), CALLADA, ENTERA) : 0;
 			if (Bedrock.es(j)) {
-				enBedrock(j, o, volumen, ahora);
+				enBedrock(j, o, dentro, ahora);
 			} else {
-				enJava(j, o, volumen, dentro, ahora);
+				enJava(j, o, dentro, ahora);
 			}
 			if (dentro && ahora % 40 == 0) {
 				MusicaFiesta.sinLaDelJuego(j);
@@ -116,7 +117,8 @@ public final class SonidoCasino {
 		}
 	}
 
-	private static void enJava(ServerPlayer j, Oyente o, float volumen, boolean dentro, int ahora) {
+	private static void enJava(ServerPlayer j, Oyente o, boolean dentro, int ahora) {
+		float volumen = dentro ? Altavoz.subida(Math.abs(j.getX()), CALLADA, ENTERA) : 0;
 		boolean oye = o.altavoz != null && o.altavoz.suena();
 		if (oye) {
 			o.altavoz.volumen(volumen);
@@ -137,14 +139,17 @@ public final class SonidoCasino {
 	}
 
 	/** Cada ala tiene su foco y el juego lo oye más flojo cuanto más lejos está. */
-	private static void enBedrock(ServerPlayer j, Oyente o, float volumen, int ahora) {
+	private static void enBedrock(ServerPlayer j, Oyente o, boolean dentro, int ahora) {
 		if (o.foco != null && (j.level().dimension() != Level.OVERWORLD || j.getEyePosition().distanceToSqr(o.foco) > FOCO_LEJOS * FOCO_LEJOS)) {
 			o.foco = null;
 			j.connection.send(new ClientboundStopSoundPacket(clave("ambiente_" + o.tema), SoundSource.AMBIENT));
 		}
-		if (volumen > 0 && (o.foco == null || ahora >= o.hasta)) {
-			o.foco = new Vec3(Math.copySign(FOCO_X, j.getX()), FOCO_Y, FOCO_Z);
-			j.connection.send(new ClientboundSoundPacket(o.siguiente(ahora), SoundSource.AMBIENT, o.foco.x, o.foco.y, o.foco.z, AMBIENTE, 1, 0));
+		if (dentro && (o.foco == null || ahora >= o.hasta)) {
+			Vec3 foco = new Vec3(Math.copySign(FOCO_X, j.getX()), FOCO_Y, FOCO_Z);
+			if (j.getEyePosition().distanceToSqr(foco) < FOCO_EMPIEZA * FOCO_EMPIEZA) {
+				o.foco = foco;
+				j.connection.send(new ClientboundSoundPacket(o.siguiente(ahora), SoundSource.AMBIENT, foco.x, foco.y, foco.z, AMBIENTE, 1, 0));
+			}
 		}
 	}
 
