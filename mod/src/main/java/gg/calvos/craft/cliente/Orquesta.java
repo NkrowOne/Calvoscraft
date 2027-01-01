@@ -1,8 +1,11 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Bocina;
+import gg.calvos.craft.musica.Cancion;
+import gg.calvos.craft.musica.ConCancion;
 import gg.calvos.craft.musica.ConGuitarra;
 import gg.calvos.craft.musica.Electrica;
 import gg.calvos.craft.musica.Guitarra;
@@ -26,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import org.lwjgl.openal.AL10;
+import org.lwjgl.openal.AL11;
 import org.lwjgl.openal.ALC10;
 import org.lwjgl.openal.EXTLinearDistance;
 import org.lwjgl.system.MemoryUtil;
@@ -44,8 +48,11 @@ public final class Orquesta {
 	/** Como se sabe de antemano, lo de los demás se prepara con más muestras de adelanto que lo propio: así no se corta aunque el ordenador vaya justo. */
 	private static final int DE_SOBRA = 10 * TROZO;
 	private static final int OLVIDA = 5000, DESCANSA = 20000;
+	/** Cada cuánto cuenta quien toca por dónde va su canción, y cuánto se espera a que lo cuente antes de dejarla, en milésimas. */
+	static final int CUENTA = 1000;
+	private static final int SE_PIERDE = 3500;
 	private static final int YO = -1;
-	private static final float ALCANCE = 16, FUERA = .15F, DENTRO = .32F;
+	private static final float ALCANCE = 16, FUERA = .15F, DENTRO = .32F, CON_BASE = .1F;
 
 	/** El juego rehace el aparato de sonido al cambiar de altavoces o de recursos: nadie debe usarlo mientras. */
 	private static final Object CANDADO = new Object();
@@ -58,10 +65,19 @@ public final class Orquesta {
 	private record Pendiente(int cuando, Gesto gesto) {
 	}
 
+	/** Por dónde va lo que se está oyendo de una canción, en milésimas, y cuándo se miró. */
+	private record Oida(float ms, long cuando) {
+	}
+
 	/** Alguien que toca: su voz, dónde está y por dónde suena. */
 	static final class Musico {
 		private final Timbre timbre;
 		private final Mezcla mezcla;
+		/** Si hay canciones para su instrumento, quien las toca; si no, null. */
+		private final ConCancion cantor;
+		private int tema = Tema.NINGUNO;
+		private volatile long contada;
+		private volatile Oida oida;
 		/** Quién es, o YO. */
 		private final int quien;
 		private final Queue<Pendiente> cola = new ConcurrentLinkedQueue<>();
@@ -82,7 +98,9 @@ public final class Orquesta {
 		private Musico(int quien, Timbre timbre) {
 			this.quien = quien;
 			this.timbre = timbre;
-			this.mezcla = new Mezcla(nueva(timbre));
+			Instrumento solo = nueva(timbre);
+			this.cantor = Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(solo);
+			this.mezcla = new Mezcla(this.cantor == null ? solo : this.cantor);
 		}
 
 		Instrumento voz() {
@@ -101,6 +119,40 @@ public final class Orquesta {
 			if (Minecraft.getInstance().player != null) {
 				this.mano(Minecraft.getInstance().player.getId(), que, n, fuerza);
 			}
+		}
+
+		/** Por dónde va su canción: si no la estaba oyendo, empieza por ahí. @param n cuál, o NINGUNO para dejarla */
+		void tema(int n, int ms) {
+			Tema t = Tema.de(n);
+			if (this.cantor == null || t != null && !TemaAbierto.hay(t)) {
+				return;
+			}
+			this.contada = this.ultima = ahora();
+			Cancion va = this.cantor.cancion();
+			if (t == null) {
+				this.cantor.deja();
+			} else if (va != null && this.tema == n) {
+				va.situar(ms);
+			} else {
+				Cancion nueva = new Cancion(TemaAbierto.de(t), t.parte() == Tema.Parte.RITMO, t.grabada() ? t.notas() : new int[0]);
+				nueva.situar(ms);
+				this.oida = null;
+				this.cantor.pon(nueva);
+			}
+			this.tema = n;
+		}
+
+		/** Por dónde va lo que se está preparando de su canción, en milésimas, o -1 si no hay ninguna. */
+		int prepara() {
+			Cancion va = this.cantor == null ? null : this.cantor.cancion();
+			return va == null ? -1 : va.va();
+		}
+
+		/** Por dónde va lo que se oye, en milésimas, o -1 si no se sabe. */
+		float oye() {
+			Oida o = this.oida;
+			float hace = o == null ? 0 : (System.nanoTime() - o.cuando) / 1e6F;
+			return o == null || hace > 250 ? -1 : o.ms + hace;
 		}
 
 		/** Una nota nueva mueve las manos; al soplar, la misma que sigue no cuenta. */
@@ -126,6 +178,10 @@ public final class Orquesta {
 		}
 
 		private void hacer(Gesto g) {
+			if (g.que() == Instrumento.TEMA) {
+				this.tema(g.n(), Tema.momento(g.fuerza(), g.dobla()));
+				return;
+			}
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
 			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F);
 		}
@@ -147,6 +203,10 @@ public final class Orquesta {
 					cambia |= q.gesto.que() == Instrumento.NOTA && this.nota >= 0 && q.gesto.n() != this.nota;
 				}
 				this.voz().viaja(cambia ? .7F : 0);
+			}
+			if (this.quien != YO && this.cantor != null && this.cantor.cancion() != null && ahora - this.contada > SE_PIERDE) {
+				// Ya no se sabe nada de quien la tocaba.
+				this.cantor.deja();
 			}
 		}
 
@@ -234,6 +294,10 @@ public final class Orquesta {
 			}
 			if (parada && van > 0) {
 				AL10.alSourcePlay(this.fuente);
+			}
+			int va = this.quien == YO ? this.prepara() : -1;
+			if (va >= 0) {
+				this.oida = new Oida(va - (van * TROZO - AL10.alGetSourcei(this.fuente, AL11.AL_SAMPLE_OFFSET)) * 1000F / Instrumento.HZ, System.nanoTime());
 			}
 			if (AL10.alGetError() != AL10.AL_NO_ERROR) {
 				this.cerrar();
@@ -415,13 +479,15 @@ public final class Orquesta {
 		m.z = (float) e.getZ();
 		m.alcance = ALCANCE * Math.max(1, m.volumen);
 		m.ganancia = Math.min(1, m.volumen) * Mth.clamp(mc.options.getFinalSoundSourceVolume(SoundSource.RECORDS), 0, 1);
-		m.mezcla.sala(e.level().canSeeSky(e.blockPosition().above()) ? FUERA : DENTRO);
+		// Las canciones ya llevan la suya.
+		m.mezcla.sala(m.prepara() >= 0 ? Tema.de(m.tema).grabada() ? 0 : CON_BASE : e.level().canSeeSky(e.blockPosition().above()) ? FUERA : DENTRO);
 	}
 
 	static void tic(Minecraft mc) {
 		MUSICOS.values().forEach(m -> colocar(mc, m));
 		if (mc.player != null && mc.player.tickCount % 200 == 0) {
 			NotasGrabadas.repasar();
+			TemaAbierto.repasar();
 		}
 	}
 }
