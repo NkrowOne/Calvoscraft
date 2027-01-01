@@ -235,7 +235,7 @@ def aspecto():
         "long_form": {"size": ["100%", "100%"], "$show_close_button": False, "$title_text_color": BLANCO, "controls": [
             ventanas.DEL_TITULO, {"lista": {**marco("server_form.long_form_panel"), "visible": False, "bindings": [ventanas.vista(ventanas.ninguna())]}}, *ventanas.ventanas()]},
         "custom_form": {**ventanas.escribir(marco("server_form.custom_form_panel")), "$show_close_button": False, "$title_text_color": BLANCO},
-        **ventanas.piezas(),
+        **ventanas.piezas(ventanas.colores(RAIZ)),
         "long_form_panel": {"controls": [{"scrolling_panel@common.scrolling_panel": {"anchor_to": "top_left", "anchor_from": "top_left", "size": ["100%", "100%"], "$scrolling_content": "server_form.long_form_scrolling_content", **barra}}]},
         "custom_form_panel": barra,
         "long_form_scrolling_content": {

@@ -3,10 +3,11 @@
 
   python3 herramientas/visor_bedrock.py datos.json salida.png [--ancho 640 --alto 360 --escala 3 --desplazar 0 --fondo imagen.jpg --estado hover:N --tactil --estricto]
 
-datos.json es una de estas tres cosas:
+datos.json es una de estas cuatro cosas:
   {"titulo": "...", "texto": "...", "botones": [["texto", "textures/items/apple"], "sin dibujo", {"tipo": "header", "texto": "..."}]}
   {"titulo": "...", "casillas": [{"tipo": "toggle", "texto": "...", "valor": true}, ...], "enviar": "..."}   label, header, divider, toggle, input, dropdown, slider
   {"hud": {"#hud_title_text_string": "...", "#hud_subtitle_text_string": "...", "#tip_text": "...", "$actionbar_text": "...", "jefes": [["texto", 0.5]], "chat": ["..."]}}
+  {"pantalla": "small_chest", "titulo": "...", "objetos": {"container_items": [["textures/items/apple", 3], null, ...], "inventory_items": [...], "hotbar_items": [...]}}
 Lo que empieza por # o $ en el nivel de arriba llega tal cual a los controles.
 
 El ancho y el alto son puntos del juego. Un iPhone apaisado ronda 640x295 a escala 4 y con --tactil, porque ahí la lista va sin barra y ocupa todo el ancho;
@@ -1186,6 +1187,16 @@ class Visor:
 
     # --- Pintar
 
+    def objetos(self, raiz):
+        """Los objetos de las casillas los dibuja el motor: aquí, su dibujo plano."""
+        for c in raiz.todos():
+            if c.tipo == "custom" and c.p.get("renderer") == "inventory_item_renderer":
+                coleccion = c.ambito.resuelve("$item_collection_name")
+                n, filas = self.fila_de(c, coleccion), self.colecciones.get(coleccion, [])
+                if n is not None and n < len(filas) and filas[n].get("textura"):
+                    c.tipo = "image"
+                    c.p["texture"] = filas[n]["textura"]
+
     def pinta(self, raiz, fondo):
         ordenes = []
 
@@ -1744,6 +1755,29 @@ def datos_del_hud(visor, d):
     return "hud.hud_content"
 
 
+def datos_de_pantalla(visor, d):
+    """Un cofre u otra ventana con casillas. En un móvil, el inventario y la mano van juntos en una sola lista."""
+    o = {"container_items": [], "inventory_items": [], "hotbar_items": [], **d.get("objetos", {})}
+    cuantas = {"large_chest": 54, "small_chest": 27}.get(d["pantalla"], 27)
+    tamanos = {"container_items": cuantas, "inventory_items": 27, "hotbar_items": 9}
+    o["combined_hotbar_and_inventory_items"] = [*o["hotbar_items"], *[None] * (9 - len(o["hotbar_items"])), *o["inventory_items"]]
+    tamanos["combined_hotbar_and_inventory_items"] = 36
+    for nombre, lista in o.items():
+        filas = []
+        for n in range(max(tamanos.get(nombre, 0), len(lista))):
+            q = lista[n] if n < len(lista) else None
+            q = [q] if isinstance(q, str) else q or ["", 0]
+            hay = len(q) > 1 and q[1] > 1
+            filas.append({"textura": q[0], "#inventory_stack_count": str(q[1]) if hay else "", "#is_selected_slot": False, "#visible": True})
+        visor.colecciones[nombre] = filas
+    visor.variables.setdefault("$container_title", d.get("titulo", ""))
+    visor.globales.update({"#close_button_visible": True})
+    visor.crear_en = {}
+    if "." in d["pantalla"]:
+        return d["pantalla"]
+    return ("pocket_containers." if visor.tactil else "chest.") + d["pantalla"] + "_panel"
+
+
 def dibujar(datos, ancho=640, alto=360, escala=3, desplazar=0, fondo=None, estado=None, tactil=False, paquete=PAQUETE, avisos=None, notas=None):
     """La imagen de unos datos. Los fallos se añaden a la lista `avisos` y lo que conviene mirar, a `notas`, si se dan."""
     v = Visor(paquete, ancho, alto, escala, desplazar, estado, tactil)
@@ -1754,9 +1788,11 @@ def dibujar(datos, ancho=640, alto=360, escala=3, desplazar=0, fondo=None, estad
             v.globales[k] = x
         elif k[0] == "$":
             v.variables[k] = x
-    ref = datos_del_hud(v, d) if "hud" in datos else datos_de_formulario(v, datos)
+    ref = datos_del_hud(v, d) if "hud" in datos else datos_de_pantalla(v, datos) if "pantalla" in datos else datos_de_formulario(v, datos)
     v.globales.update({k: x for k, x in d.items() if k[0] == "#"})
     raiz = v.monta(ref, d)
+    if "pantalla" in datos:
+        v.objetos(raiz)
     v.pon_estados(raiz)
     v.desplaza(raiz)
     tam = round(ancho * escala), round(alto * escala)

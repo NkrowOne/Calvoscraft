@@ -98,10 +98,8 @@ def piezas():
         return {"type": "image", "texture": f"textures/ui/calvos/{fondo}", "size": [ANCHO, "100%c"], "layer": 1, "bindings": [vista(f"(('%.{len(PREFIJO) + 1}s' * {dato}) = '{PREFIJO}{letra_tipo}')")], "controls": [
             {"dentro": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 1, "controls": dentro}}]}
 
-    # La cuenta atrás: lo que queda llega como un número de 100 a 200, para que siempre tenga tres cifras.
-    tiempo = {"type": "image", "texture": "textures/ui/calvos/aviso_liso", "keep_ratio": False, "color": color((0xFF, 0xD4, 0x66)), "size": ["100%", "100%"], "layer": 4, "$todo": 100.0, "$lleno": 200.0,
-        "clip_direction": "left", "clip_pixelperfect": False, "bindings": [
-            vista(trozo("BARRA"), "#cifra"), suya("(#cifra * 1)", "#queda"), suya("(($lleno - #queda) / $todo)", "#clip_ratio")]}
+    # La cuenta atrás: un dibujo por paso, que llega con su nombre entero. Con cifras no se puede: Bedrock no las saca de un texto.
+    tiempo = {"type": "image", "keep_ratio": False, "color": color((0xFF, 0xD4, 0x66)), "size": ["100%", "100%"], "layer": 4, "bindings": [vista(trozo("BARRA"), "#texture")]}
     azul = [
         {"banda": {"type": "image", "texture": "textures/ui/calvos/aviso_banda", "size": ["100%", 15], "layer": 1, "controls": [
             {"renglon": {"type": "stack_panel", "orientation": "horizontal", "size": [f"100% - {2 * MARGEN}px", 9], "controls": [
