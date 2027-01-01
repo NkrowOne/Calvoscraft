@@ -282,10 +282,11 @@ def verdugo():
         (0, {}),
         (0.5, {"cadera": dict(sitio=(0, -3.4, 0), giro=(0, 22, 0)), "torso": (-10, 46, 0), "cabeza": (6, -60, 0), "@mano_a": dict(en=(-24, 31, 14)), "hacha": M(0, 50, 84), "brazo_b": (50, 0, 16), "ante_b": (20, 0, 0), "@pie1": (0, 0, 5)}),
         (1.05, {"cadera": dict(sitio=(0, -4.6, 0), giro=(0, 28, 0)), "torso": (-14, 56, 0), "cabeza": (8, -70, 0), "@mano_a": dict(en=(-22, 29, 17)), "hacha": M(0, 64, 84)}),
-        (1.2, {"cadera": dict(sitio=(0, -5.4, 0), giro=(0, -4, 0)), "torso": (-8, -6, 2), "cabeza": (6, 0, 0), "@mano_a": dict(en=(-31, 23, -3)), "hacha": M(0, 0, 100), "brazo_b": (0, 0, 50)}, "golpe")], marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
-    # Agachado, para que el hacha pase a la altura de un jugador.
-    vuelta = {"cadera": dict(sitio=(0, -6, 0), giro=(0, -10, 0)), "torso": (-8, -16, -2), "cabeza": (8, -12, 4), "@mano_a": dict(en=(-32, 21, 0)), "hacha": M(0, 8, 102), "brazo_b": (-10, 0, 68), "ante_b": (10, 0, 0), "tela": dict(giro=M(38, 0, -30), peso=0.1), "punta": (-30, 0, 16)}
-    f.gesto("gira", [(0, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 4, 0)}), (0.265, {**vuelta, "@pie0": (0, 4, 0), "@pie1": (0, 0, 0), "cadera": dict(sitio=(0, -7, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 4, 0)})], bucle=True, entra=0.1, ondas=0, mirada=0)
+        (1.2, {"cadera": dict(sitio=(0.5, -3.4, 0), giro=(0, -4, 0)), "torso": (-8, -6, -2), "cabeza": (6, 0, 2), "@mano_a": dict(en=(-30.5, 22, -3)), "hacha": M(0, 0, 104), "brazo_b": (0, 0, 50)}, "golpe")], marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
+    # El brazo, estirado hacia abajo, para que el hacha pase a la altura de un jugador; el cuerpo, echado hacia el otro lado, y las piernas, abiertas.
+    vuelta = {"cadera": dict(sitio=(0.9, -2.6, 0), giro=(0, -10, 0)), "torso": (-7, -16, -7), "cabeza": (7, -12, 9), "@mano_a": dict(en=(-30.5, 20, -1)), "hacha": M(0, 8, 104), "brazo_b": (-10, 0, 64), "ante_b": (10, 0, 0), "tela": dict(giro=M(38, 0, -30), peso=0.1), "punta": (-30, 0, 16)}
+    pisa = lambda a, b: {"@pie0": (1.6, a, -1.5), "@pie1": (-1.6, b, 1.5)}
+    f.gesto("gira", [(0, {**vuelta, **pisa(0, 3.4)}), (0.265, {**vuelta, **pisa(3.4, 0), "cadera": dict(sitio=(0.9, -3.4, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, **pisa(0, 3.4)})], bucle=True, entra=0.1, ondas=0, mirada=0)
     # Salta con el hacha a dos manos y la clava al caer. Lo sube el servidor: un segundo de carrerilla y 0,8 en el aire.
     dos = lambda en, x, y, z: {"@mano_a": dict(en=en, codo=(-x, y, z)), "@mano_b": dict(codo=(x, y, z))}  # los dos brazos, con los codos hacia fuera
     clavado = {"cuerpo": dict(sitio=(0, 0, 0)), "cadera": dict(sitio=(0, -6.5, 0), giro=(-10, 0, 0)), "torso": (-38, 0, 0), "cabeza": (32, 0, 0), **dos((-2, 15, -28), 1, 0.1, 0.1), "hacha": M(-102, 0, 0), "@pie0": (1, 0, -7), "@pie1": (-1, 0, 6)}
