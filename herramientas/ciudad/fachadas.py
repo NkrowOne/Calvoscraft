@@ -1528,6 +1528,7 @@ def torre(L, x0, z0, y, rng):
                     if u not in pil and rng.random() < 0.6 and not (n == 0 and c is o.lados[0]):
                         for i in range(1, rng.randrange(3, 10)):
                             c.pon(u, h - i, -1, mezcla(rng, HIEDRA))
+        flores.torre(o, n, h, o.lados[0] if n == 0 else None)
     # Las salidas a los jardines: una puerta ancha en el centro de cada lado.
     for m, j, cuantos in ((2, 37, 4), (4, 65, 4)):
         lado = 18 - 2 * m
@@ -1834,9 +1835,13 @@ def casa_moderna(o):
 CHALES = (casa_ibicenca, casa_andaluza, casa_nordica, casa_moderna)
 
 
+import flores  # noqa: E402  (usa lo de arriba)
+
+
 def chale(L, n, x0, z0, y, rng):
     o = Chale(L, x0, z0, y, rng)
     CHALES[n](o)
+    flores.vestir(o, f"CHALÉ {n + 1}")
     return y + o.top
 
 
@@ -1868,4 +1873,5 @@ def azar(rng, nombre):
 def construir(L, nombre, x0, z0, w, d, y, pisos, cara, rng):
     o = Obra(L, x0, z0, w, d, y, pisos, cara, rng)
     OBRAS[nombre](o)
+    flores.vestir(o, nombre)
     return y + o.top
