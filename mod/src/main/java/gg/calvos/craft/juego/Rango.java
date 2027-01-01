@@ -273,7 +273,7 @@ public final class Rango {
 		List<List<MutableComponent>> filas = IntStream.rangeClosed(1, ESCALONES.size()).mapToObj(n -> {
 			Escalon e = ESCALONES.get(n - 1);
 			String color = n == tiene ? "&6" : n < tiene ? "&a" : "&f";
-			return List.of(Texto.de(color + (n <= tiene ? "✔ " : "") + e.nombre()), Texto.de("&e" + e.puntos + " puntos"), Texto.de("&7" + (e.extra() == null ? "Su título" : "Su título y " + e.extra())));
+			return List.of(Texto.de(color + e.nombre() + (n <= tiene ? " ✔" : "")), Texto.de("&e" + e.puntos + " puntos"), Texto.de("&7" + (e.extra() == null ? "Su título" : "Su título y " + e.extra())));
 		}).toList();
 		int faltan = sigue == null ? 0 : Math.max(0, sigue.puntos - puntos);
 		List<DialogBody> cuerpo = List.of(

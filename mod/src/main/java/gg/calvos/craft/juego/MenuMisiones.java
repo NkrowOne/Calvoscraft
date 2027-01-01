@@ -586,10 +586,9 @@ final class MenuMisiones {
 				return new Avance(!clave.equals(Serie.CLAVE) ? "Historia completada. Te regaló: " + Misiones.historia(clave).premio
 					: Serie.terminada(id) ? "Historia completada. Ganaste el título «" + Serie.TITULO.nombre() + "»" : "Capítulo completado. El siguiente llega el lunes", "", 1);
 			}
-			String capitulo = ", capítulo " + (m.n() + 1) + " de " + m.de();
 			return new Avance(
-				activo != null ? "Termina antes " + activo.nombre() : Misiones.quedanHoy(id) == 0 ? "Disponible mañana" + (m.deSerie() ? "" : capitulo)
-					: "Ve a hablar con " + Misiones.corto(m.quien()) + (!m.deSerie() ? capitulo : m.n() == 0 ? " y empieza la historia" : " y sigue la historia"), "¤" + m.paga(), 0
+				activo != null ? "Termina antes " + activo.nombre() : Misiones.quedanHoy(id) == 0 ? "Disponible mañana"
+					: "Ve a hablar con " + Misiones.corto(m.quien()) + (m.n() == 0 ? " y empieza la historia" : " y sigue la historia"), "¤" + m.paga(), 0
 			);
 		}
 
