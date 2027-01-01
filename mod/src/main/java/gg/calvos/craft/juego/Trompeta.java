@@ -6,10 +6,8 @@ import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.network.chat.MutableComponent;
@@ -84,8 +82,6 @@ public final class Trompeta {
 	private static final Map<UUID, Encargo> ENCARGOS = new HashMap<>();
 	/** Cuándo se la prestó por última vez. No se borra al salir. */
 	private static final Map<UUID, Integer> ULTIMO = new HashMap<>();
-	/** A quién se lo ha propuesto ya en esta visita: la siguiente vez, Lola abre la tienda. */
-	private static final Set<UUID> PROPUESTO = new HashSet<>();
 
 	private Trompeta() {
 	}
@@ -112,7 +108,6 @@ public final class Trompeta {
 
 	static void salir(UUID id) {
 		ENCARGOS.remove(id);
-		PROPUESTO.remove(id);
 	}
 
 	// --- Hablar con ellos ---------------------------------------------------------------------------------------------
@@ -135,11 +130,7 @@ public final class Trompeta {
 				Vecinos.decir(j, vecino, "Todavía hay oídos sin castigar en esta calle. Anda, vuelve cuando termines.");
 				return true;
 			}
-			boolean pedido = Recorrido.sigue(j, Recorrido.Sello.TROMPETA);
-			if (!PROPUESTO.add(j.getUUID()) && !pedido) {
-				return false;
-			}
-			propone(j);
+			propone(j); // Siempre, hasta que lo acepte: cerrar la ventana no es decir que no, y desde ella se va también a la tienda.
 			return true;
 		}
 		for (Oyente o : Oyente.values()) {
@@ -245,7 +236,6 @@ public final class Trompeta {
 	/** Ha vuelto sola a la tienda. */
 	private static void fin(ServerPlayer j, Prueba.Fin motivo) {
 		ENCARGOS.remove(j.getUUID());
-		PROPUESTO.remove(j.getUUID());
 		if (motivo == Prueba.Fin.SALIDA) {
 			return;
 		}
