@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -98,7 +99,7 @@ final class Aspecto {
 	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +- +(?=(?:§.)*[\uE000-\uF8FF])");
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
-	private static final int RENGLON = 50, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4;
+	private static final int RENGLON = 50, RENGLON_FICHA = 21, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4;
 
 	/**
 	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
@@ -174,8 +175,13 @@ final class Aspecto {
 		Aspecto a = new Aspecto(j, botones.stream().filter(b -> !salida(b)).count() <= POCAS && renglones(cuerpo, ANCHO) <= LARGO - 1 ? "franja" : "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::vuelve).findFirst().map(b -> boton('n', "", "Volver", null, b.accion())).orElse(VACIO));
-		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", RENGLON_NUEVO.matcher(b.texto()).replaceAll("\n§r"), b.imagen(), b.accion())));
+		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", enRenglones(b.texto()), b.imagen(), b.accion())));
 		Formularios.lista(j, a.titulo(), cuerpo, l, vale, alCerrar(botones, alCerrar));
+	}
+
+	/** Dos datos que no caben en el mismo renglón de una tarjeta van cada uno en el suyo, sin el guion que los separa. */
+	private static String enRenglones(String texto) {
+		return RENGLON_NUEVO.matcher(texto).replaceAll("\n§r").lines().map(l -> Formularios.sinColor(l).length() > RENGLON_FICHA ? l.replace(" - ", "\n§r") : l).collect(Collectors.joining("\n"));
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */
@@ -222,7 +228,7 @@ final class Aspecto {
 	 * @param primero si es el que sale al abrir
 	 */
 	Aspecto articulo(ItemStack ver, String nombre, int precio, String estado, boolean puede, List<Component> que, List<Toque> toques, boolean primero) {
-		return this.articulo(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
+		return this.articulo(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? Texto.numero(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
 	}
 
 	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», en oro; «r», en rojo; «t», en verde, o «x», apagado */
