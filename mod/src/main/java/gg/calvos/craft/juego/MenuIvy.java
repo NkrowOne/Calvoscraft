@@ -68,7 +68,7 @@ public final class MenuIvy {
 			.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("progreso").get(llevo * 10 / e.cuanto()).getAsString()))
 			.append(Monedero.cabecera(Parcelas.cuenta(id).monedas))
 			.append(LAMINA.escribir("frase", 8, 45, frase, 0xDDD3FF))
-			.append(LAMINA.escribir("encargo", 6.8, 30, LAMINA.partir(e.que(), 6.8, 88).getFirst(), 0xDCE4F7))
+			.append(LAMINA.escribir("encargo", 6.4, 30, e.que(), 0xDCE4F7))
 			.append(LAMINA.escribir("cuenta", 6.4, 30, cuenta, llevo >= e.cuanto() ? 0x7FE09A : 0xA5B4D4))
 			.append(LAMINA.escribir("paga", 10, 142, String.valueOf(Encargos.PAGA), 0xFFD66E))
 			.append(Pie.rotulo("Otras ayudas", ""))
