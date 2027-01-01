@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Combate;
+import gg.calvos.craft.juego.Consejos;
 import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Fallos;
 import gg.calvos.craft.juego.Juegos;
@@ -51,6 +52,7 @@ abstract class CommandsMixin {
 		String raiz = partes.isEmpty() ? Commands.trimOptionalPrefix(texto).split(" ", 2)[0] : partes.getFirst().getNode().getName();
 		raiz = raiz.substring(raiz.indexOf(':') + 1);
 		String parte = partes.size() > 1 ? partes.get(1).getNode().getName() : "";
+		Consejos.usar(j, raiz, parte);
 		if (Ordenes.atender(j, quien, raiz, parte)) {
 			ci.cancel();
 			return;
