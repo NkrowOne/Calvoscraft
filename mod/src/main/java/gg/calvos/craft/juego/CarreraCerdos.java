@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.GuionCerdo;
 import gg.calvos.craft.ciudad.MarcadorCarrera;
 import gg.calvos.craft.ciudad.MesasCasino;
@@ -183,7 +184,7 @@ final class CarreraCerdos {
 		jugada.alIrse(() -> marcharse(a));
 		APUESTAS.add(a);
 		MesasCasino.pista().senalar(a.quien, cerdo);
-		Suerte.cuenta(-monedas, 0.8F, j.position().add(0, 2.4, 0));
+		Suerte.cuenta(-monedas, 0.8F, j.position().add(0, 2.4, 0), Globo.GIRA);
 		SonidoSuerte.sonar(j.position(), a.quien, "mesas.fichas", 0.8F, 1, SoundEvents.CHAIN_PLACE, 8, 0.35F);
 		return null;
 	}
@@ -195,7 +196,7 @@ final class CarreraCerdos {
 			APUESTAS.remove(a);
 			MesasCasino.pista().quitar(a.quien);
 		} else {
-			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta());
+			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta(), Globo.GIRA);
 		}
 	}
 
@@ -710,11 +711,11 @@ final class CarreraCerdos {
 					j.sendSystemMessage(Texto.aviso(que + (a.recibe > 0 ? "&f." : "")));
 				}
 				if (a.recibe > 0) {
-					Suerte.cuenta(a.recibe, 1.1F, j.position().add(0, 2.5, 0));
+					Suerte.cuenta(a.recibe, 1.1F, j.position().add(0, 2.5, 0), Globo.GIRA);
 				}
 				SonidoSuerte.sonar(j.position(), a.quien, "mesas." + (a.recibe > 0 ? "gana" : "pierde"), 0.9F, 1, a.recibe > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value(), 8, 0);
 			}
-			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, donde);
+			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, donde, Globo.GIRA);
 		}
 		for (ServerPlayer j : cerca) {
 			if (de(j.getUUID()) == null) {

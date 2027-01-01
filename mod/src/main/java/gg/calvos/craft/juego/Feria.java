@@ -562,6 +562,8 @@ public final class Feria {
 		}
 		Vec3 p = ojos.add(mira.scale(largo));
 		nivel.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 14, 0.2, 0.2, 0.2, 0.1);
+		// Las salpicaduras no se ven en Bedrock; las gotas, sí (chorro(), en generar_bedrock.py).
+		nivel.sendParticles(ParticleTypes.FALLING_WATER, p.x, p.y, p.z, 8, 0.15, 0.15, 0.15, 0);
 	}
 
 	/** Las mascotas en pie que están a menos de 48 bloques. */

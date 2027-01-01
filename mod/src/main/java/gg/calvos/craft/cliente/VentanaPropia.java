@@ -1600,6 +1600,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			return this.objeto;
 		}
 
+		/** La exclamación de lo que espera al jugador. */
+		private void avisa(Pintor p, float x, float y, float w) {
+			if (this.marcas.containsKey("avisa")) {
+				PerfilPropio.bolita(p, "!", x + w - 8, y + 6 + 2 * this.hundido);
+			}
+		}
+
 		String icono() {
 			return this.marcas.get("icono");
 		}
@@ -1609,6 +1616,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 
 		void pintar(Pintor p, float x, float y, float w, float h) {
+			this.entero(p, x, y, w, h);
+			this.avisa(p, x, y, w);
+		}
+
+		private void entero(Pintor p, float x, float y, float w, float h) {
 			float s = this.sobre, k = this.hundido;
 			boolean lleno = this.principal || !this.conDibujo();
 			if (this.principal) {
@@ -1708,6 +1720,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			float todo = p.mide("fina_12", t) + 24, tx = x + (w - todo) / 2;
 			this.dibujo(p, tx + 8, y + h / 2, 18);
 			p.texto("fina_12", t, tx + 24, y + h / 2 + 4, BLANCO);
+			this.avisa(p, x, y - 2 * k + 1.5F, w);
 			this.cortado = this.ayuda != null;
 		}
 

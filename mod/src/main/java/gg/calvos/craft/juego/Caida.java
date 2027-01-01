@@ -73,7 +73,7 @@ public final class Caida {
 		}
 		BOLAS.put(m.soltar(j.getUUID(), camino), caja);
 		m.pagar(j.getUUID(), 1);
-		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), 30);
+		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), m.rumbo(), 30);
 		SonidoSuerte.sonar(m.delante(), j.getUUID(), "caida_suelta", 0.8F, 1, SoundEvents.DISPENSER_LAUNCH);
 	}
 
@@ -98,7 +98,7 @@ public final class Caida {
 		caja.pagar();
 		SonidoSuerte.sonar(m.delante(), b.quien, gana < PRECIO ? "caida_poco" : gana == PRECIO ? "recupera" : grande ? "caida_grande" : "caida_gana", gana < PRECIO ? 0.6F : grande ? 1 : 0.85F, 1,
 			gana < PRECIO ? SoundEvents.NOTE_BLOCK_BASS.value() : grande ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.NOTE_BLOCK_BELL.value());
-		Maquinas.cifras(gana, grande ? 1.3F : 0.9F, p, grande ? 50 : 30);
+		Maquinas.cifras(gana, grande ? 1.3F : 0.9F, p, m.rumbo(), grande ? 50 : 30);
 		m.dar(b.quien, gana < PRECIO ? 1 : Maquinas.caen(gana, PRECIO));
 		if (gana > PRECIO) {
 			m.chispas(p, grande ? 40 : 10);
@@ -107,7 +107,7 @@ public final class Caida {
 		if (j != null) {
 			Maquinas.ensenar(j, gana < PRECIO ? "&fRecuperas &e¤" + gana : gana == PRECIO ? "&fRecuperas tus &e¤" + gana : "&aHas ganado &e¤" + Texto.numero(gana));
 		}
-		Casino.premio(b.quien, "La Caída", gana, m.encima());
+		Casino.premio(b.quien, "La Caída", gana, m.encima(), m.rumbo());
 	}
 
 	// --- La ventana ------------------------------------------------------------------------------------------------------

@@ -206,6 +206,56 @@ def esculpida(cubos, cristal=False):
     return lista
 
 
+def sin_asomar(im, cubos):
+    """
+    Lo que una lámina lleva pintado por dentro (Escultura._dibujo) llega hasta el plano de la cara que lo tapa, y en la mano asoma por ella en una fila de puntos.
+    Ese último punto no lo ve nadie: se quita. Solo si es del color del relleno y hay otra lámina delante.
+    """
+    puntos, hojas, delante = np.array(im.convert("RGBA")), [], {}
+    for c in cubos:
+        if sum(t == 0 for t in c["size"]) != 1 or c.get("rotation") or len(c["uv"]) != 1:
+            continue
+        (cara, q), = c["uv"].items()
+        if not all(v >= 1 and abs(v - round(v)) < 0.01 for v in q["uv"]):
+            continue
+        ((esquina, a, b), _, _, _, _), = ver_bedrock.quads({"bones": [{"name": "q", "pivot": [0, 0, 0], "cubes": [c]}]}, im)
+        eje, (w, h) = c["size"].index(0), (round(v) for v in q["uv_size"])
+        # Cada punto de la hoja, en su sitio de la figura.
+        i, j = np.meshgrid((np.arange(abs(w)) + 0.5) / abs(w), (np.arange(abs(h)) + 0.5) / abs(h))
+        lugar = esquina + i[..., None] * (a - esquina) + j[..., None] * (b - esquina)
+        u = round(q["uv"][0]) + (np.arange(abs(w)) if w > 0 else -1 - np.arange(abs(w)))
+        v = round(q["uv"][1]) + (np.arange(abs(h)) if h > 0 else -1 - np.arange(abs(h)))
+        otros, hacia = [e for e in range(3) if e != eje], 1 if cara in ("up", "south", "east") else -1
+        claves = np.round(lugar[..., otros] * 8).astype(int)
+        hojas.append((cara, np.ix_(v, u), claves, hacia * lugar[0, 0, eje]))
+        mapa = delante.setdefault(cara, {})
+        for k in map(tuple, claves[puntos[np.ix_(v, u)][..., 3] > 127]):
+            mapa[k] = max(mapa.get(k, -99), hacia * lugar[0, 0, eje])
+    for cara, donde, claves, plano in hojas:
+        z = puntos[donde].astype(int)
+        lleno = z[..., 3] > 127
+        relleno = None
+        for color in {tuple(k) for k in z[lleno][:, :3]}:
+            suyo = lleno & (z[..., :3] == color).all(-1)
+            resto = lleno & ~suyo
+            if resto.any() and (np.abs(z[resto][:, :3].mean(0) - color) <= 2.2).all():
+                relleno = suyo
+                break
+        if relleno is None:
+            continue
+        vacio = np.pad(~lleno, 1, constant_values=True)
+        filo = vacio[:-2, 1:-1] | vacio[2:, 1:-1] | vacio[1:-1, :-2] | vacio[1:-1, 2:]
+        for y, x in zip(*np.nonzero(relleno & filo)):
+            if delante[cara].get(tuple(claves[y, x]), -99) > plano + 0.01:
+                z[y, x] = 0
+        puntos[donde] = z
+        # El borde de alrededor repite el de la hoja.
+        y, x = donde[0].ravel(), donde[1].ravel()
+        orden = puntos[y.min():y.max() + 1, x.min():x.max() + 1]
+        puntos[y.min() - 1:y.max() + 2, x.min() - 1:x.max() + 2] = np.pad(orden, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    return Image.fromarray(puntos)
+
+
 OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) for a, b in (q, q[::-1])}
 
 
@@ -621,7 +671,7 @@ def rotulos():
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},
         animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, DE_FRENTE, 0]}}}},
-        scripts={"animate": [{"giro": f"!({vueltas})"}, {"mirar": vueltas}]})
+        scripts={"animate": [{"giro": f"{P('giro')} != 0 || !({vueltas})"}, {"mirar": f"{P('giro')} == 0 && ({vueltas})"}]})  # el giro lo pone Globo.fijo
     print(f"Rótulos: {len(lista) - 1}")
     return {"rotulos": claves}
 
@@ -724,11 +774,59 @@ COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0
 MATERIALES, BRILLO = {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, {"enchanted": "textures/misc/enchanted_item_glint"}
 
 
-#: La mano en primera persona, para que un objeto caiga donde en Java: abajo a la derecha, saliendo de la esquina. Medido en un Bedrock de Windows, a 1440 puntos de alto.
-#: Con [4, 10, 4], la que se suele usar, queda más lejos y más alto: se ve entero y flotando.
+#: La mano en primera persona. Con esto, y los números que da Java, un objeto cae en VISTA, ladeado LADEA grados. Medido con capturas de un Bedrock de Windows.
 PRIMERA = {"rotation": [90, 60, -40], "position": [1.58, 14.89, 2.38]}
 #: Lo que se puede llevar en la cabeza: Geyser le pone la posición de los cascos («render_offsets»), que lo acerca y lo gira. Con la otra, un pato ocupaba un cuarto de la pantalla.
 PRIMERA_GORRO = {"rotation": [22.1, 67, -122.6], "position": [18.02, 8.54, 7.22]}
+VISTA, LADEA, CAMPO = np.array([0.56, -0.52, -0.785]), (5.63, 1.8, 3.55), 1 / math.tan(math.radians(32.7))
+#: Lo que ocupa como mucho, a lo ancho o a lo alto, y hasta dónde llega por la derecha, contando desde el centro. Media pantalla de alto es 1, y el borde derecho de una de 16:9, 1,78.
+CABE, CABE_ARMA, BORDE = 0.92, 1.5, 1.6
+#: Los que están de pie en el modelo y en la mano tienen que apuntar hacia delante: dónde cae su parte de arriba y dónde la que mira al sur.
+APUNTAN = {"pistola": ((-0.16, 0.14, -1), (0, -1, -0.14))}
+
+
+def ejes(x, y, z):
+    return ver_bedrock.rot(x, 0, 0) @ ver_bedrock.rot(0, y, 0) @ ver_bedrock.rot(0, 0, z)
+
+
+def en_primera(cubos, d, nombre, gorro=False, arma=False):
+    """Los huesos de un objeto en primera persona: los de Java, encogido si ocupa demasiado y corrido si se corta por la derecha. @param d la postura de Java"""
+    base, giro, mueve, escala = PRIMERA_GORRO if gorro else PRIMERA, d.get("rotation", (0, 0, 0)), np.array(d.get("translation", (0, 0, 0)), float), d["scale"][0]
+    if nombre in APUNTAN:
+        arriba, sur = (np.array(v, float) for v in APUNTAN[nombre])
+        arriba /= np.linalg.norm(arriba)
+        sur -= arriba * (sur @ arriba)
+        sur /= np.linalg.norm(sur)
+        m = np.stack((np.cross(arriba, sur), arriba, sur), 1)
+        giro = [math.degrees(v) for v in (math.atan2(-m[1, 2], m[2, 2]), math.asin(m[0, 2]), math.atan2(-m[0, 1], m[0, 0]))]
+        mueve = np.array([0, 1.5, 0])
+    vista = np.eye(3) if gorro else ejes(*LADEA)
+    puntos = np.array([p for (a, b, c), *_ in ver_bedrock.quads({"bones": [{"name": "q", "pivot": [0, 0, 0], "cubes": cubos}]}, None) for p in (a, b, c, b + c - a)]) - (0, 8, 0)
+    puntos = (vista @ (mueve[:, None] + ejes(*giro) @ puntos.T * escala) / 16).T
+    k, corre = 1.0, np.zeros(3)
+
+    def mide():
+        q = VISTA + corre + puntos * k
+        x, y = q[:, 0] / -q[:, 2] * CAMPO, q[:, 1] / -q[:, 2] * CAMPO
+        # De un arma, lo que queda por debajo de la pantalla es el mango: no cuenta.
+        ve = y > -1.05 if arma and (y > -1.05).any() else np.ones(len(y), bool)
+        return x[ve].min(), x[ve].max(), y[ve].min(), y[ve].max()
+
+    abajo = mide()[2]
+    for _ in range(12):
+        x0, x1, y0, y1 = mide()
+        k *= min(1, (CABE_ARMA if arma else CABE) / max(x1 - x0, y1 - y0))
+        x0, x1, y0, y1 = mide()
+        corre[0] -= max(0, x1 - BORDE) * -VISTA[2] / CAMPO
+        if not arma:
+            # Lo que sale del borde de abajo sigue saliendo de él, un poco; lo que flota, baja hasta tocarlo.
+            corre[1] += (-1.08 - y0 if abajo < -1.08 or y0 > -1 else 0) * -VISTA[2] / CAMPO
+    hueso = ver_bedrock.rot(-base["rotation"][0], -base["rotation"][1], base["rotation"][2])
+    dx, dy, dz = 24 * hueso @ vista.T @ corre
+    x, y, z = base["position"]
+    (gx, gy, gz), (tx, ty, tz) = giro, mueve
+    return {"gorro": {"rotation": base["rotation"], "position": [r(x - dx), r(y + dy), r(z + dz)], "scale": r(1.5 * k)},
+            "x": {"rotation": [r(-gx), 0, 0], "position": [r(-tx), r(ty), r(tz)], "scale": escala}, "y": {"rotation": [0, r(-gy), 0]}, "z": {"rotation": [0, 0, r(gz)]}}
 
 
 def mochilas(iconos, dibujos):
@@ -800,11 +898,11 @@ def gorros():
         atlas = Atlas()
         capas = cubos(m, atlas, 1, (0, 8, 0))
         todos = [c for q in capas.values() for c in q]
+        dibujo = sin_asomar(atlas.imagen(), todos)
         todos = esculpida(todos)
         menor = [min(c["origin"][i] for c in todos) for i in range(3)]
         mayor = [max(c["origin"][i] + c["size"][i] for c in todos) for i in range(3)]
         medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
-        dibujo = atlas.imagen()
         guardar(BEDROCK / f"textures/entity/gorro/{n}.png", dibujo)
         # Un hueso para cada giro, para que se apliquen en el orden de Java.
         forma = geometria(f"gorro.{n}", *dibujo.size, [
@@ -815,12 +913,11 @@ def gorros():
         guardar(BEDROCK / f"models/entity/gorro/{n}.geo.json", {"format_version": "1.16.0", "minecraft:geometry": [forma]})
         posturas = {f"animation.calvoscraft.{n}.puesto": {"loop": True, "bones": {"gorro": {"position": [0, 19.9, 0]}, "x": {"scale": 0.625}}}}
         ver = json.loads((RES / f"models/item/{m}.json").read_text())["display"]
-        for nombre, java, mano in (("mano", "thirdperson_righthand", {"rotation": [90, 0, 0], "position": [0, 13, -3]}),
-                                   ("primera", "firstperson_righthand", {**(PRIMERA if arma or "pizza" in m else PRIMERA_GORRO), "scale": 1.5})):
-            d = ver[java]
-            (gx, gy, gz), (tx, ty, tz) = d.get("rotation", (0, 0, 0)), d.get("translation", (0, 0, 0))
-            posturas[f"animation.calvoscraft.{n}.{nombre}"] = {"loop": True, "bones": {
-                "gorro": mano, "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
+        d = ver["thirdperson_righthand"]
+        (gx, gy, gz), (tx, ty, tz) = d.get("rotation", (0, 0, 0)), d.get("translation", (0, 0, 0))
+        posturas[f"animation.calvoscraft.{n}.mano"] = {"loop": True, "bones": {"gorro": {"rotation": [90, 0, 0], "position": [0, 13, -3]},
+            "x": {"rotation": [-gx, 0, 0], "position": [-tx, ty, tz], "scale": d["scale"][0]}, "y": {"rotation": [0, -gy, 0]}, "z": {"rotation": [0, 0, gz]}}}
+        posturas[f"animation.calvoscraft.{n}.primera"] = {"loop": True, "bones": en_primera(todos, ver["firstperson_righthand"], m.split("/")[-1], not arma and "pizza" not in m, m.split("/")[-1] in BASES_ARMA)}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
         cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
         if cuelga:
@@ -1576,7 +1673,53 @@ def chispa():
             "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador")
+def chorro():
+    """
+    Las gotas de la pistola de agua, que son las de cualquier salpicadura. La de serie tampoco funciona sin «variable.direction» (ver chispa()): llenaba de errores la pantalla y no se veía nada.
+    """
+    im = Image.new("RGBA", (8, 8))
+    for y, fila in enumerate((".11....", "1221...", "1332...", "12331..", ".1221..", "..11...")):
+        for x, q in enumerate(fila):
+            if q != ".":
+                im.putpixel((x + 1, y + 1), {"1": (70, 140, 224, 255), "2": (122, 190, 250, 255), "3": (226, 244, 255, 255)}[q])
+    guardar(BEDROCK / "textures/particle/calvos_gota.png", im)
+    guardar(BEDROCK / "particles/water_splash.json", {"format_version": "1.10.0", "particle_effect": {
+        "description": {"identifier": "minecraft:water_splash_particle", "basic_render_parameters": {"material": "particles_alpha", "texture": "textures/particle/calvos_gota"}},
+        "components": {
+            "minecraft:emitter_rate_instant": {"num_particles": 2},
+            "minecraft:emitter_lifetime_once": {"active_time": 1},
+            "minecraft:emitter_shape_sphere": {"radius": 0.06, "direction": "outwards"},
+            "minecraft:particle_initial_speed": 0.5,
+            "minecraft:particle_lifetime_expression": {"max_lifetime": "math.random(0.3, 0.55)"},
+            "minecraft:particle_motion_dynamic": {"linear_acceleration": [0, -6, 0]},
+            "minecraft:particle_appearance_billboard": {
+                "size": ["0.03 + 0.03 * v.particle_random_1"] * 2, "facing_camera_mode": "rotate_xyz",
+                "uv": {"texture_width": 8, "texture_height": 8, "uv": [0, 0], "uv_size": [8, 8]}},
+            "minecraft:particle_appearance_lighting": {}}}})
+
+
+def cordel():
+    """
+    El de la cometa, del cielo a la mano (Maqueta.Hilo). Mide un bloque y se estira: más fino cuanto más cerca de la mano, para que en la pantalla de quien lo sujeta no engorde.
+    """
+    tramos = 10
+    cubos_ = []
+    for i in range(tramos):
+        g = max(0.07, 0.022 * (tramos - i - 0.5))
+        cubos_.append({"origin": [r(-g / 2), r(-g / 2), r(-16 * (i + 1) / tramos)], "size": [r(g), r(g), r(16 / tramos)], "uv": {c: {"uv": [4, 4], "uv_size": [4, 4]} for c in ("north", "south", "east", "west", "up", "down")}})
+    im = Image.new("RGBA", (16, 16), (240, 230, 204, 255))
+    guardar(BEDROCK / "textures/entity/cordel/todo.png", im)
+    luce(BEDROCK / "textures/entity/cordel/todo.png")
+    guardar(BEDROCK / "models/entity/cordel.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("cordel.todo", 16, 16, [{"name": "todo", "pivot": [0, 0, 0], "cubes": cubos_}], (30, 30, 0))]})
+    sigue = "math.min(1, q.delta_time * 20)"
+    entidad("cordel", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 0.8)}},
+            animaciones={"tendido": {"loop": True, "bones": {"todo": {"rotation": ["v.cabeceo", "v.giro", 0], "scale": [1, 1, "v.largo"]}}}},
+            scripts={"initialize": ["v.giro = 0;", "v.cabeceo = 0;", "v.largo = 0;"],
+                     "pre_animation": [f"v.giro = v.largo == 0 ? {P('giro')} : math.lerprotate(v.giro, {P('giro')}, {sigue});", f"v.cabeceo = v.largo == 0 ? {P('cabeceo')} : math.lerp(v.cabeceo, {P('cabeceo')}, {sigue});", f"v.largo = math.lerp(v.largo, {P('largo')}, {sigue});"],
+                     "animate": ["tendido"]})
+
+
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel")
 
 if __name__ == "__main__":
     import bedrock_maquinas
@@ -1585,6 +1728,7 @@ if __name__ == "__main__":
     retratos()
     gorros()
     chispa()
+    chorro()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
     datos = {**personas(), **rotulos(), **piezas(), **obras(), **postes(), **ruleta()}
@@ -1593,6 +1737,7 @@ if __name__ == "__main__":
     suerte()
     lluvia()
     mesas()
+    cordel()
     bedrock_maquinas.todas()
     guardar(DATOS / "bedrock.json", datos)
     iconos_bedrock.principal()
