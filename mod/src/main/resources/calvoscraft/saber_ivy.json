@@ -650,7 +650,7 @@
 
 {"id": "aspectos_material", "tema": "los aspectos de espadas, picos y lanzas por material",
  "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "aspecto para la lanza", "skin para la lanza", "katana de diamante", "espada del narval", "pico del volcán", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
- "respuesta": "Cada espada, pico y lanza tiene aspectos de su material. Hay doce diseños en los siete materiales, de 500 monedas en madera a 6000 en netherita, y otros exclusivos de uno solo, de 1000 a 12 000. Los vende Fausto: \"/arsenal\"."},
+ "respuesta": "Cada espada, pico y lanza tiene aspectos de su material. Hay doce diseños en los siete materiales, de 700 monedas en madera a 7000 en netherita, y otros exclusivos de uno solo, de 1000 a 12 000. Los vende Fausto: \"/arsenal\"."},
 
 {"id": "instrumentos", "tema": "la tienda de instrumentos",
  "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Musicalvos", "dónde está Radio Calvos", "comprar un violín"],

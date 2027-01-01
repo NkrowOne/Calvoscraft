@@ -28,7 +28,7 @@ final class Aspectos {
 
 	/** De qué tiene que ser la espada o el pico. */
 	enum Material {
-		MADERA("madera", "wooden", 0xC98A4E, 500, 1000), PIEDRA("piedra", "stone", 0xA9B2C2, 500, 1000), COBRE("cobre", "copper", 0xE8894F, 1250, 2500), HIERRO("hierro", "iron", 0xDCE4F0, 1250, 2500), ORO("oro", "golden", 0xFFD257, 3000, 6000), DIAMANTE("diamante", "diamond", 0x62E4E8, 4000, 8000), NETHERITA("netherita", "netherite", 0xD0707E, 6000, 12000);
+		MADERA("madera", "wooden", 0xC98A4E, 700, 1000), PIEDRA("piedra", "stone", 0xA9B2C2, 700, 1000), COBRE("cobre", "copper", 0xE8894F, 1750, 2500), HIERRO("hierro", "iron", 0xDCE4F0, 1750, 2500), ORO("oro", "golden", 0xFFD257, 4200, 6000), DIAMANTE("diamante", "diamond", 0x62E4E8, 5600, 8000), NETHERITA("netherita", "netherite", 0xD0707E, 7000, 12000);
 
 		final String nombre;
 		private final String clave;
