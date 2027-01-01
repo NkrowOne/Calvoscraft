@@ -229,7 +229,7 @@ public final class Tarjetas {
 			PREMIOS.put(que.id(), que.premio());
 			return;
 		}
-		recibir(new PeticionPayload(que.id(), que.figura(), que.fina() ? UUID.fromString(que.id().substring(AvisoPayload.AMIGO.length())) : null, que.apartado(), que.titulo(), que.detalle(), "", "", que.quedan(), Math.max(1, que.quedan())), que.premio(), null);
+		recibir(new PeticionPayload(que.id(), que.figura(), que.fina() && !que.id().equals(AvisoPayload.AMIGO) ? UUID.fromString(que.id().substring(AvisoPayload.AMIGO.length())) : null, que.apartado(), que.titulo(), que.detalle(), "", "", que.quedan(), Math.max(1, que.quedan())), que.premio(), null);
 	}
 
 	private static void recibir(PeticionPayload que) {

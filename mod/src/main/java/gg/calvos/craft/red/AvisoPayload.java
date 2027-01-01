@@ -23,7 +23,7 @@ public record AvisoPayload(String id, String figura, String apartado, String tit
 	/** Con lo que empieza el que solo dice lo que paga un logro de Minecraft; detrás va cuál. La tarjeta la pone el cliente al recibir el logro. */
 	public static final String LOGRO = "logro:";
 
-	/** Con lo que empieza el de un amigo que se ha conectado; detrás va quién, para enseñar su cara. Es una tarjeta fina, de una sola línea. */
+	/** Con lo que empieza el de un amigo que se ha conectado; detrás va quién, para enseñar su cara, o nada si son varios. Es una tarjeta fina, de una sola línea. */
 	public static final String AMIGO = "amigo:";
 
 	public boolean fina() {
