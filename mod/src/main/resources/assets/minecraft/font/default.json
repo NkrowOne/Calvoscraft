@@ -228,6 +228,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_casa.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue06d"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "minecraft:item/barrier.png",
       "ascent": 7,
       "height": 8,

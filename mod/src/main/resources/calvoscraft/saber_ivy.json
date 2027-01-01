@@ -743,7 +743,7 @@
 
 {"id": "proteger_base", "tema": "proteger tu base",
  "preguntas": ["cómo protejo mi base", "proteger mi casa del mundo salvaje", "cómo hago para que no me roben la base", "que no me roben lo que tengo en la base", "que no me rompan la base", "atril con escudo", "qué es el centinela", "cómo consigo un centinela", "dónde consigo el protector gratis", "cuánto cuesta proteger una base", "mover la protección de mi base", "cuántas bases puedo proteger", "quién puede entrar en mi base"],
- "respuesta": "Pide un Centinela en la Armería: el primero es gratis; los otros dos, 1000 monedas. Con él en la mano, haz clic derecho en el suelo de tu base. Protege 48 × 48 bloques para ti y para quien tenga tu permiso, siempre que entres una vez cada 30 días."},
+ "respuesta": "Pide un Centinela en la Armería: el primero es gratis; los otros dos, 1000 monedas. Con él en la mano, haz clic derecho en el suelo. Protege 48 × 48 bloques para ti y quien tenga tu permiso, siempre que entres una vez cada 30 días."},
 
 {"id": "base_caduca", "tema": "cuánto dura la protección de la base",
  "preguntas": ["caduca la protección de la base", "cuánto dura la protección de mi base", "pierdo la base si no entro", "qué pasa con mi base si no entro en un mes", "mi base ya no está protegida"],
@@ -1154,7 +1154,7 @@
  "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta y un tipos de lugar: aldeas, templos, mazmorras y más. El primero de cada tipo da de 40 a 200 monedas; los siguientes, 25. Si no sabes por dónde empezar, escribe \"/rumor\".", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. Cada diez tipos recibes una tirada gratis. En \"/descubrir mundo\" ves dónde está cada una."]},
 
 {"id": "rumor", "tema": "el rumor del día",
- "preguntas": ["qué es el rumor del día", "cómo pido un rumor", "dónde encuentro un lugar que me falta", "una pista para explorar", "cuántos rumores hay al día"],
+ "preguntas": ["qué es el rumor del día", "qué es el rumor", "qué es un rumor", "cómo pido un rumor", "dónde encuentro un lugar que me falta", "una pista para explorar", "cuántos rumores hay al día"],
  "respuesta": "Escribe \"/rumor\" y te contarán dónde hay un lugar que te falta por descubrir. Una flecha te guía hasta él. Puedes oír uno al día."},
 
 {"id": "rumor_flecha", "tema": "recuperar la flecha del rumor",

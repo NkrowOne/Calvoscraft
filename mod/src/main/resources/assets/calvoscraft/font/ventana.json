@@ -3112,7 +3112,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/gus.png",
+   "file": "calvoscraft:gui/boton/hora.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3121,7 +3121,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/hora.png",
+   "file": "calvoscraft:gui/boton/instrumentos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3130,7 +3130,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/instrumentos.png",
+   "file": "calvoscraft:gui/boton/invernadero.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3139,7 +3139,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/invernadero.png",
+   "file": "calvoscraft:gui/boton/ivy.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3148,7 +3148,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/ivy.png",
+   "file": "calvoscraft:gui/boton/jardin.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3157,20 +3157,11 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/jardin.png",
-   "height": 16,
-   "ascent": 12,
-   "chars": [
-    "\ue4fc"
-   ]
-  },
-  {
-   "type": "bitmap",
    "file": "calvoscraft:gui/boton/juego_brocha.png",
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4fd"
+    "\ue4fc"
    ]
   },
   {
@@ -3179,7 +3170,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4fe"
+    "\ue4fd"
    ]
   },
   {
@@ -3188,7 +3179,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4ff"
+    "\ue4fe"
    ]
   },
   {
@@ -3197,7 +3188,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue500"
+    "\ue4ff"
    ]
   },
   {
@@ -3206,7 +3197,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue501"
+    "\ue500"
    ]
   },
   {
@@ -3215,7 +3206,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue502"
+    "\ue501"
    ]
   },
   {
@@ -3224,7 +3215,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue503"
+    "\ue502"
    ]
   },
   {
@@ -3233,7 +3224,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue504"
+    "\ue503"
    ]
   },
   {
@@ -3242,7 +3233,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue505"
+    "\ue504"
    ]
   },
   {
@@ -3251,16 +3242,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue506"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:gui/boton/lola.png",
-   "height": 16,
-   "ascent": 12,
-   "chars": [
-    "\ue507"
+    "\ue505"
    ]
   },
   {
@@ -3269,7 +3251,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue508"
+    "\ue506"
    ]
   },
   {
@@ -3278,7 +3260,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue509"
+    "\ue507"
    ]
   },
   {
@@ -3287,7 +3269,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue50a"
+    "\ue508"
    ]
   },
   {
@@ -3296,7 +3278,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue50b"
+    "\ue509"
    ]
   },
   {
@@ -3305,7 +3287,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue50c"
+    "\ue50a"
    ]
   },
   {
@@ -3314,7 +3296,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue50d"
+    "\ue50b"
    ]
   },
   {
@@ -3323,7 +3305,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue50e"
+    "\ue50c"
    ]
   },
   {
@@ -3332,7 +3314,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue50f"
+    "\ue50d"
    ]
   },
   {
@@ -3341,7 +3323,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue510"
+    "\ue50e"
    ]
   },
   {
@@ -3350,7 +3332,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue511"
+    "\ue50f"
    ]
   },
   {
@@ -3359,7 +3341,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue512"
+    "\ue510"
    ]
   },
   {
@@ -3368,16 +3350,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue513"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:gui/boton/pasaporte_oro.png",
-   "height": 16,
-   "ascent": 12,
-   "chars": [
-    "\ue514"
+    "\ue511"
    ]
   },
   {
@@ -3386,7 +3359,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue515"
+    "\ue512"
    ]
   },
   {
@@ -3395,7 +3368,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue516"
+    "\ue513"
    ]
   },
   {
@@ -3404,7 +3377,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue517"
+    "\ue514"
    ]
   },
   {
@@ -3413,7 +3386,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue518"
+    "\ue515"
    ]
   },
   {
@@ -3422,7 +3395,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue519"
+    "\ue516"
    ]
   },
   {
@@ -3431,7 +3404,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue51a"
+    "\ue517"
    ]
   },
   {
@@ -3440,7 +3413,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue51b"
+    "\ue518"
    ]
   },
   {
@@ -3449,7 +3422,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue51c"
+    "\ue519"
    ]
   },
   {
@@ -3458,7 +3431,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue51d"
+    "\ue51a"
    ]
   },
   {
@@ -3467,7 +3440,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue51e"
+    "\ue51b"
    ]
   },
   {
@@ -3476,7 +3449,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue51f"
+    "\ue51c"
    ]
   },
   {
@@ -3485,7 +3458,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue520"
+    "\ue51d"
    ]
   },
   {
@@ -3494,7 +3467,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue521"
+    "\ue51e"
    ]
   },
   {
@@ -3503,7 +3476,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue522"
+    "\ue51f"
    ]
   },
   {
@@ -3512,7 +3485,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue523"
+    "\ue520"
    ]
   },
   {
@@ -3521,7 +3494,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue524"
+    "\ue521"
    ]
   },
   {
@@ -3530,7 +3503,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue525"
+    "\ue522"
    ]
   },
   {
@@ -3539,7 +3512,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue526"
+    "\ue523"
    ]
   },
   {
@@ -3548,7 +3521,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue527"
+    "\ue524"
    ]
   },
   {
@@ -3557,7 +3530,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue528"
+    "\ue525"
    ]
   },
   {
@@ -3566,7 +3539,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue529"
+    "\ue526"
    ]
   },
   {
@@ -3575,7 +3548,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue52a"
+    "\ue527"
    ]
   },
   {
@@ -3584,16 +3557,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue52b"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:gui/boton/vito.png",
-   "height": 16,
-   "ascent": 12,
-   "chars": [
-    "\ue52c"
+    "\ue528"
    ]
   },
   {
@@ -3602,7 +3566,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue52d"
+    "\ue529"
    ]
   },
   {
@@ -3611,7 +3575,7 @@
    "height": 9,
    "ascent": 8,
    "chars": [
-    "\ue52e"
+    "\ue52a"
    ]
   }
  ]
