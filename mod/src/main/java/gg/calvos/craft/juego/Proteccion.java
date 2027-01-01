@@ -9,6 +9,7 @@ import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.SalaFiestas;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.mixin.BlockItemAccessor;
@@ -137,7 +138,7 @@ public final class Proteccion {
 
 	/** Quienes contestan al tocarlos. */
 	private static boolean atiende(Entity e) {
-		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null;
+		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(SalaFiestas.ATIENDE) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null;
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
@@ -526,6 +527,12 @@ public final class Proteccion {
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Vecinos.hablar(sp, e);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (e.entityTags().contains(SalaFiestas.ATIENDE)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					Fiesta.hablar(sp, e.position());
 				}
 				return InteractionResult.SUCCESS;
 			}

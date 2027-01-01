@@ -258,6 +258,16 @@ def trajes():
     t.pinta("cuerpo", lambda c, x, y: (214, 176, 92) if c == "frente" and (x, y) == (6, 3) else None, True)  # la insignia
     t.pinta("brazo_d brazo_i", lambda c, x, y: (240, 240, 244) if c not in ("arriba", "abajo") and y == 9 else t.piel if c == "abajo" or c != "arriba" and y > 9 else None).guardar()
 
+    # La camarera de La Pista, tampoco: camisa remangada, chaleco con pajarita, delantal corto y el pelo recogido.
+    t = Traje("camarera", (236, 190, 158)).ropa((248, 246, 242), 8, (32, 31, 42), (22, 21, 28)).cara((70, 112, 84), (84, 40, 30), "labios", (238, 124, 112), brillo=0)
+    pelo, mecha, rosa, chaleco = (98, 46, 32), (132, 66, 42), (226, 58, 146), (40, 37, 54)
+    t.pinta("cabeza", lambda c, x, y: None if c == "abajo" else None if c == "frente" and not (y == 0 or y == 1 and x not in (4, 5) or x in (0, 7) and y < 4) or c == "derecha" and x > 5 and y > 3 or c == "izquierda" and x < 2 and y > 3 else mecha if (x + 2 * (y // 3)) % 4 == 0 else pelo)
+    t.pinta("cabeza", lambda c, x, y: pelo if c == "frente" and (y == 0 and x != 4 or y == 1 and x in (0, 1, 2, 7) or x in (0, 7) and y < 6) else mecha if c == "espalda" and 2 <= x <= 5 and 1 <= y <= 4 else rosa if c == "espalda" and 2 <= x <= 5 and y == 5 else pelo if c == "espalda" and x in (3, 4) and y > 5 else None, True)
+    t.pinta("cuerpo", lambda c, x, y: pelo if c == "espalda" and x in (3, 4) and y < 3 else mecha if c == "espalda" and x == 3 and y == 3 else None if c in ("arriba", "abajo") or c == "frente" and (x in (3, 4) and y < 4 or x in (2, 5) and y < 2) else (206, 212, 224) if c == "frente" and x == 4 and y in (4, 6) else chaleco, True)
+    t.pinta("cuerpo", lambda c, x, y: rosa if c == "frente" and y == 1 and x in (2, 5) else (168, 34, 104) if c == "frente" and y == 1 and x in (3, 4) else None)
+    t.pinta("cuerpo", lambda c, x, y: rosa if c == "frente" and y == 1 and x in (2, 5) else rosa if c not in ("arriba", "abajo") and y == 8 else (26, 25, 34) if c == "frente" and y > 8 else None, True)
+    t.pinta("pierna_d pierna_i", lambda c, x, y: (26, 25, 34) if c == "frente" and y < 4 else rosa if c == "frente" and y == 4 else None, True).guardar()
+
 
 # --- Lo que llevan en la cabeza (la cabeza va de -6,4 a 6,4 en los tres ejes y mira a z negativa) -------
 

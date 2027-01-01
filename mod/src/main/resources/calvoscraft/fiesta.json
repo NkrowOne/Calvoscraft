@@ -373,6 +373,138 @@
   "fondo": 0,
   "alto": 1
  },
+ "vaso_atardecer": {
+  "e": 0.1409,
+  "alza": 0.21,
+  "x": -0.03,
+  "z": 0.0,
+  "caras": 19,
+  "puntos": 3840,
+  "ancho": 0.19,
+  "fondo": 0.13,
+  "alto": 0.42
+ },
+ "vaso_marea": {
+  "e": 0.1443,
+  "alza": 0.215,
+  "x": -0.0295,
+  "z": 0.02,
+  "caras": 44,
+  "puntos": 3840,
+  "ancho": 0.17,
+  "fondo": 0.17,
+  "alto": 0.43
+ },
+ "vaso_menta": {
+  "e": 0.1141,
+  "alza": 0.17,
+  "x": -0.02,
+  "z": 0.0,
+  "caras": 21,
+  "puntos": 3072,
+  "ancho": 0.2,
+  "fondo": 0.16,
+  "alto": 0.34
+ },
+ "vaso_rubi": {
+  "e": 0.0993,
+  "alza": 0.148,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 46,
+  "puntos": 1536,
+  "ancho": 0.26,
+  "fondo": 0.18,
+  "alto": 0.3
+ },
+ "vaso_cana": {
+  "e": 0.0879,
+  "alza": 0.131,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 24,
+  "puntos": 1536,
+  "ancho": 0.13,
+  "fondo": 0.13,
+  "alto": 0.26
+ },
+ "vaso_vino": {
+  "e": 0.0906,
+  "alza": 0.135,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 16,
+  "puntos": 1024,
+  "ancho": 0.11,
+  "fondo": 0.11,
+  "alto": 0.27
+ },
+ "vaso_sidra": {
+  "e": 0.0772,
+  "alza": 0.115,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 2304,
+  "ancho": 0.13,
+  "fondo": 0.13,
+  "alto": 0.23
+ },
+ "vaso_ron": {
+  "e": 0.0839,
+  "alza": 0.125,
+  "x": 0.02,
+  "z": 0.0,
+  "caras": 14,
+  "puntos": 2304,
+  "ancho": 0.18,
+  "fondo": 0.14,
+  "alto": 0.25
+ },
+ "vaso_whisky": {
+  "e": 0.057,
+  "alza": 0.085,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 1024,
+  "ancho": 0.14,
+  "fondo": 0.14,
+  "alto": 0.17
+ },
+ "vaso_orujo": {
+  "e": 0.0403,
+  "alza": 0.06,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 1024,
+  "ancho": 0.07,
+  "fondo": 0.07,
+  "alto": 0.12
+ },
+ "vaso_agua": {
+  "e": 0.0805,
+  "alza": 0.12,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 1536,
+  "ancho": 0.12,
+  "fondo": 0.12,
+  "alto": 0.24
+ },
+ "coctelera": {
+  "e": 0.1091,
+  "alza": 0.1625,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 24,
+  "puntos": 1536,
+  "ancho": 0.14,
+  "fondo": 0.14,
+  "alto": 0.33
+ },
  "papel_0": {
   "e": 4.0268,
   "alza": 2.0,
