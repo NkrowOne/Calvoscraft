@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * Un acordeón: cada tecla abre el paso del aire a varias lengüetas de metal, que nunca están afinadas igual del todo. De ahí sale su temblor.
  * Las teclas no dan fuerza, la da el fuelle, que empuja todo lo que suena a la vez y al llegar al final cambia de sentido.
  * La mano derecha toca la melodía, de nota en nota y sin huecos entre ellas; la izquierda, los bajos y los acordes ({@link Bajos}).
- * La voz de cada lengüeta se ha medido en un acordeón de verdad (timbres/LICENCIAS.txt).
+ * Las teclas y los acordes están grabados de un acordeón de verdad, y también lo que se oye al soltarlos. Los bajos se calculan con lo medido en otro y, mientras se abren las grabaciones, todo lo demás (timbres/LICENCIAS.txt).
  */
 public final class Acordeon implements Instrumento {
 	/** Los botones de la mano izquierda, cada uno con su grupo de doce desde el do: acordes mayores, menores, bajos y acordes de séptima. Desde GRAVE, las teclas de la derecha. */
@@ -30,7 +30,22 @@ public final class Acordeon implements Instrumento {
 	/** Lo que tarda el fuelle en dar la vuelta, en segundos, y lo que espera como poco entre dos vueltas. */
 	private static final float GIRA = .014F, VUELVE = .04F, DESCANSA = 1.5F;
 	/** En segundos: lo que se juntan dos notas seguidas, lo que tarda una lengüeta en pararse al soltar la tecla y al soltarla del todo, y lo más que aguanta sola la mano izquierda. */
-	private static final float JUNTA = .026F, PARA = .0085F, SUELTA_SUAVE = .05F, SOLA = 1.3F;
+	private static final float JUNTA = .018F, PARA = .0085F, SUELTA_SUAVE = .05F, SOLA = 1.3F;
+	/** Y lo que tarda en abrirse el paso a una grabada. */
+	private static final float ENTRA = .005F;
+
+	/** Las grabaciones que hay: la nota, desde qué muestra se repite mientras no se suelta y lo que mide esa vuelta. */
+	private static final int[][] TOMAS = {
+		{59, 34190, 26912}, {62, 48479, 19693}, {66, 45769, 33124}, {67, 63777, 27104}, {69, 59144, 14353}, {71, 73284, 15101},
+		{72, 71757, 13398}, {74, 71497, 13480}, {76, 20944, 62543}, {78, 74581, 19369}, {79, 78989, 18651}, {81, 68632, 24346},
+		{83, 67012, 13915}, {84, 73501, 34965}, {86, 40292, 17758}, {88, 33106, 58106}, {91, 14008, 49597}
+	};
+	/** En muestras: dónde se oye ya la nota en cada grabación, cuánto antes se empieza y lo que dura el empalme al dar la vuelta. */
+	private static final int LLEGA = 1323, ANTES = 560, EMPALME = 1500;
+	/** Lo que suenan las grabaciones, y lo que se oye al soltar una tecla. */
+	private static final float GRABADA = .56F, AL_SOLTAR = .35F;
+	/** El filtro que separa el cuerpo del sonido de los agudos, que son los que crecen con el fuelle: 1,8 kHz. */
+	private static final float CUERPO = .226F;
 
 	/** @param cuando a partir de qué muestra */
 	private record Gesto(byte que, int n, float fuerza, long cuando) {
@@ -60,9 +75,68 @@ public final class Acordeon implements Instrumento {
 		}
 	}
 
+	/** Una lengüeta grabada. */
+	private static final class Toma {
+		final short[] nota, fin;
+		final int desde, vuelta;
+		final double paso;
+		final float fuerza, izq, der;
+		/** Por dónde va, y por dónde va lo que se oye al soltar: -1, si aún no se ha soltado. */
+		double va = LLEGA - ANTES, acaba = -1;
+		float cuerpo, queda;
+
+		Toma(short[] nota, short[] fin, int[] vuelta, double paso, float fuerza, float lugar) {
+			this.nota = nota;
+			this.fin = fin;
+			this.desde = vuelta[1];
+			this.vuelta = vuelta[2];
+			this.paso = paso;
+			this.fuerza = fuerza;
+			this.izq = (float) Math.cos((lugar + 1) * Math.PI / 4);
+			this.der = (float) Math.sin((lugar + 1) * Math.PI / 4);
+		}
+
+		private static float lee(short[] x, double i) {
+			int j = (int) i;
+			if (j < 1 || j + 2 >= x.length) {
+				return 0;
+			}
+			float r = (float) (i - j), c = x[j - 1], d = x[j], e = x[j + 1], f = x[j + 2], u = (e - c) / 2, v = (f - d) / 2, w = d - e;
+			return (d + r * (u + r * (-3 * w - 2 * u - v + r * (2 * w + u + v)))) / 32768;
+		}
+
+		/** @param afina lo que va más despacio con más aire; @param brillo cuánto se oyen los agudos */
+		float sigue(double afina, float brillo) {
+			float s = lee(this.nota, this.va);
+			double falta = this.desde + this.vuelta - this.va;
+			if (falta < EMPALME) {
+				s += (lee(this.nota, this.va - this.vuelta) - s) * (float) (1 - falta / EMPALME);
+			}
+			this.va += this.paso * afina;
+			if (this.va >= this.desde + this.vuelta) {
+				this.va -= this.vuelta;
+			}
+			this.cuerpo += CUERPO * (s - this.cuerpo);
+			return this.cuerpo + (s - this.cuerpo) * brillo;
+		}
+
+		/** Lo que se oye al soltar. */
+		float suelta() {
+			float s = lee(this.fin, this.acaba) * this.queda;
+			this.acaba += this.paso;
+			return s;
+		}
+
+		boolean acabada() {
+			return this.acaba >= this.fin.length - 3;
+		}
+	}
+
 	private static final class Voz {
 		final int n;
 		final List<Lengueta> suenan = new ArrayList<>();
+		/** O, si son grabadas, estas. */
+		final List<Toma> tomas = new ArrayList<>();
 		/** Lo que tarda en arrancar: una lengüeta grave pesa más. */
 		final float arranca;
 		/** Cuánto vibra, y lo de la medida anterior. */
@@ -79,6 +153,7 @@ public final class Acordeon implements Instrumento {
 
 	private static Medidas medidas;
 
+	private final Piano.Notas notas;
 	private final Queue<Gesto> cola = new ConcurrentLinkedQueue<>();
 	private final List<Voz> voces = new ArrayList<>();
 	private final Random azar = new Random();
@@ -91,6 +166,16 @@ public final class Acordeon implements Instrumento {
 	/** Para dibujarlo: lo abierto que está el fuelle, de 0 a 1, y el aire que lleva. */
 	private volatile float abierto = .25F, lleva;
 	private volatile boolean callada = true;
+
+	/** @param notas las grabaciones: fuerte, lo que se oye al soltar */
+	public Acordeon(Piano.Notas notas) {
+		this.notas = notas;
+	}
+
+	/** Las notas que hay grabadas. */
+	public static List<Integer> tomas() {
+		return Arrays.stream(TOMAS).map(t -> t[0]).toList();
+	}
 
 	/** Lee las medidas y calcula las ondas: conviene antes de tocar. */
 	public static synchronized Medidas preparar() {
@@ -206,11 +291,50 @@ public final class Acordeon implements Instrumento {
 		v.suenan.add(new Lengueta(o, hz(n + o.cents / 100) + hzMas, fuerza * VOLUMEN, lugar, this.azar.nextDouble()));
 	}
 
+	/** Una lengüeta grabada, de la nota más cercana. @return falso si su grabación aún no está abierta */
+	private boolean toma(Voz v, int n, float fuerza, float lugar) {
+		if (fuerza <= 0) {
+			return true;
+		}
+		int[] t = TOMAS[0];
+		for (int[] otra : TOMAS) {
+			t = Math.abs(otra[0] - n) < Math.abs(t[0] - n) ? otra : t;
+		}
+		short[] nota = this.notas.de(t[0], false), fin = this.notas.de(t[0], true);
+		if (nota == null || fin == null) {
+			return false;
+		}
+		v.tomas.add(new Toma(nota, fin, t, Math.pow(2, (n - t[0]) / 12.0), fuerza * GRABADA, lugar));
+		return true;
+	}
+
+	/** La tecla con las grabaciones. @return falso si aún no están */
+	private boolean grabada(Voz v) {
+		int n = v.n;
+		float lugar = .08F + (n - 70) * .009F;
+		boolean esta = switch (this.registro) {
+			case MUSETTE -> this.toma(v, n, 1, lugar) && this.toma(v, n - 12, .4F * grave(n), lugar - .2F);
+			case BANDONEON -> this.toma(v, n, .9F, lugar) && this.toma(v, n + 12, .5F, lugar + .1F);
+			default -> this.toma(v, n, .86F, lugar + .12F) && this.toma(v, n - 12, .86F * grave(n), lugar - .16F);
+		};
+		if (!esta) {
+			v.tomas.clear();
+		}
+		return esta;
+	}
+
+	/** La fila grave no llega a las teclas más bajas: se va apagando. */
+	private static float grave(int n) {
+		return Math.clamp((n - 57) / 9F, 0, 1);
+	}
+
 	/** Las dos manos abren a la vez varias filas de lengüetas. */
 	private Voz abrir(int n) {
 		Medidas m = preparar();
 		Voz v = new Voz(n, n >= GRAVE ? Math.clamp(.0098F - (n - 60) * .00016F, .005F, .012F) : n >= BAJO && n < SEPTIMA ? .0125F : .0095F);
-		if (n >= GRAVE) {
+		if (n >= GRAVE && this.grabada(v)) {
+			v.vibra = 0;
+		} else if (n >= GRAVE) {
 			int i = cerca(m.notas, n), j = Math.min(i + 1, m.notas.length - 1), h = Math.max(i - 1, 0);
 			float lugar = .08F + (n - 70) * .009F;
 			// Lo que se aparta una lengüeta de su compañera: a esa velocidad tiembla la nota.
@@ -241,9 +365,12 @@ public final class Acordeon implements Instrumento {
 			// En el de séptima falta la quinta, como en los de verdad.
 			for (int s : n >= SEPTIMA ? new int[] {0, 4, 10} : new int[] {0, n < MENOR ? 4 : 3, 7}) {
 				int a = 55 + Math.floorMod(n % 12 + s - 7, 12), i = cerca(m.notas, a);
-				this.pon(v, m.largas[i], a, 0, .46F * IZQUIERDA, -.42F);
-				this.pon(v, m.cortas[i], a + 12, 0, .3F * IZQUIERDA, -.34F);
+				if (!this.toma(v, a, .42F * IZQUIERDA, -.42F) || !this.toma(v, a + 12, .28F * IZQUIERDA, -.34F)) {
+					this.pon(v, m.largas[i], a, 0, .46F * IZQUIERDA, -.42F);
+					this.pon(v, m.cortas[i], a + 12, 0, .3F * IZQUIERDA, -.34F);
+				}
 			}
+			v.vibra = v.tomas.isEmpty() ? v.vibra : 0;
 		}
 		return v;
 	}
@@ -319,7 +446,7 @@ public final class Acordeon implements Instrumento {
 	private float fuelle(float dt) {
 		int abiertas = 0;
 		for (Voz v : this.voces) {
-			abiertas += v.suelta ? 0 : v.suenan.size();
+			abiertas += v.suelta ? 0 : v.tomas.isEmpty() ? v.suenan.size() : 4;
 		}
 		this.hace += dt;
 		if (abiertas > 0) {
@@ -365,6 +492,8 @@ public final class Acordeon implements Instrumento {
 				// Empieza a vibrar sola, cada vez más, hasta que no da más de sí. Con más aire, antes.
 				if (v.suelta) {
 					v.vibra *= (float) Math.exp(-dt / v.para);
+				} else if (!v.tomas.isEmpty()) {
+					v.vibra = Math.min(1, v.vibra + dt / ENTRA);
 				} else {
 					v.vibra += v.vibra * (1 - v.vibra) * dt / v.arranca * (.55F + .75F * p);
 				}
@@ -387,12 +516,27 @@ public final class Acordeon implements Instrumento {
 					}
 					l.fase = f;
 				}
+				for (Toma t : v.tomas) {
+					float g = a * t.fuerza, gp = paso * t.fuerza, br = .5F + this.antesClaro, bp = (this.claro - this.antesClaro) / (hasta - desde);
+					if (v.suelta && t.acaba < 0) {
+						t.acaba = 0;
+						t.queda = a * t.fuerza * AL_SOLTAR;
+					}
+					for (int i = desde; i < hasta; i++) {
+						float s = v.suelta && v.vibra < 2e-4F ? 0 : t.sigue(afina, br) * g;
+						s += t.acaba < 0 ? 0 : t.suelta();
+						izq[i] += s * t.izq;
+						der[i] += s * t.der;
+						g += gp;
+						br += bp;
+					}
+				}
 				v.antes = b;
 			}
 			this.lleva = this.voces.isEmpty() ? 0 : p;
 			this.ruidos(izq, der, desde, hasta, p * Math.min(1, suman));
 		}
-		this.voces.removeIf(v -> v.suelta && v.vibra < 2e-4F);
+		this.voces.removeIf(v -> v.suelta && v.vibra < 2e-4F && v.tomas.stream().allMatch(Toma::acabada));
 		this.callada = this.voces.isEmpty() && this.cola.isEmpty() && this.esperan.isEmpty() && this.golpe < 1e-3F;
 	}
 

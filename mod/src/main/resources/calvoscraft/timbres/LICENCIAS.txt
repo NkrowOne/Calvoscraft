@@ -13,6 +13,7 @@ COLECCIONES DE DOMINIO PÚBLICO
 Cedidas con la licencia Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/. Van recortadas, afinadas e igualadas de volumen.
 Trompeta y violín (trompeta/*.ogg y violin/*.ogg): VSCO 2 Community Edition, de Versilian Studios, grabada por Sam Gossner y Simon Dalzell. https://github.com/sgossner/VSCO-2-CE
 Saxofón (saxofon/*.ogg): Bear Sax, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.bear-sax
+Acordeón (acordeon/*.ogg): Button accordion HN, grabado por Jeff Stauffer para FreePats. https://freepats.zenvoid.org/
 
 FREESOUND
 Grabaciones cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), recortadas e igualadas de volumen.
@@ -23,7 +24,7 @@ Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
 Pandereta: el_boss, 625651.
 Cencerro: Zott820, 213125.
 Bocina: loganzsound, 774253.
-Acordeón (medido): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
+Acordeón (medido, para los bajos de la mano izquierda): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
 Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
 
 La guitarra eléctrica y el teclado electrónico se calculan enteros, sin grabaciones de nadie.
