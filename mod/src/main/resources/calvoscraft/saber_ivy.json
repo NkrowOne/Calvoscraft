@@ -1252,7 +1252,7 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Pulsa Participar."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. El chat avisa 30 minutos antes."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
