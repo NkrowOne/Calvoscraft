@@ -1087,6 +1087,9 @@
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
  "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. Para tu casa de fuera de la ciudad, Candela los vende en el Mercado: escribe \"/mercado\"."},
 
+{"id": "copias", "tema": "los objetos de la ciudad en el modo creativo",
+ "preguntas": ["hay armas en el modo creativo", "objetos de la ciudad en el creativo", "poner una copa en mi mesa", "colocar una pizza en mi casa", "coger una pizza en el modo creativo", "coger una espada en el modo creativo", "decorar con copias de armas", "poner instrumentos en creativo", "colgar fotos en el modo creativo", "se han retirado mis copias de adorno"],
+ "respuesta": "En el modo creativo de tu parcela, abre tu inventario y pulsa \"CalvosCraft\" o, sin el modpack, escribe \"/muebles\". Coloca con clic derecho copias de armas, instrumentos o comida. Al salir se retiran de tu inventario."},
 {"id": "exponer", "tema": "exponer tus objetos",
  "preguntas": ["cómo expongo mis armas", "cómo expongo mi espada", "exponer un instrumento en mi parcela", "poner una espada en una vitrina", "colgar mi guitarra en la pared", "hacer un museo en mi parcela", "me pueden quitar lo que tengo expuesto", "recoger un objeto expuesto"],
  "respuesta": "Escribe \"/exponer\", elige un arma, un instrumento, un juguete o un gorro y colócalo en tu parcela, en una peana, en una vitrina o en la pared. Nadie más puede cogerlo. Para recogerlo, haz clic en él."},

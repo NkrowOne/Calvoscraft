@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTab;
@@ -55,6 +56,13 @@ abstract class CreativeModeInventoryScreenMixin implements Creativo.Interior {
 	private void calvoscraft$releer(CreativeModeTab t, CallbackInfo ci) {
 		Recipiente.releer(this.calvoscraft$yo());
 		Creativo.colocar(this.calvoscraft$yo());
+	}
+
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$puerta(MouseButtonEvent clic, boolean doble, CallbackInfoReturnable<Boolean> ci) {
+		if (clic.button() == 0 && Creativo.cruzar(this.calvoscraft$yo(), clic.x(), clic.y())) {
+			ci.setReturnValue(true);
+		}
 	}
 
 	// Cada clase, en su sitio nuevo: dónde se pulsa, qué dice y cómo se ve. Las que están en otra página ya las descarta Fabric.

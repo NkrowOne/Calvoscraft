@@ -4,12 +4,14 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,6 +68,18 @@ final class Comida {
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {
 		return raiz.then(Commands.literal("comprar").then(Commands.argument("plato", StringArgumentType.word()).executes(c -> Comandos.desdeCasa(c, (j, x) -> pedir(j, StringArgumentType.getString(x, "plato"))))));
+	}
+
+	/** Uno de cada, con su nombre en la carta: para el modo creativo. */
+	static Map<String, ItemStack> platos() {
+		Map<String, ItemStack> l = new LinkedHashMap<>();
+		Armeria.platos().forEach((clave, i) -> {
+			if (CARTA.containsKey(clave)) {
+				i.set(DataComponents.ITEM_NAME, Component.literal(CARTA.get(clave).nombre));
+			}
+			l.put(clave, i);
+		});
+		return l;
 	}
 
 	private static Carta carta(Armeria.Plato p) {

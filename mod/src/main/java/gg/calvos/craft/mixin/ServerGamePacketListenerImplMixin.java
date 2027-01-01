@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Expositor;
 import gg.calvos.craft.juego.MenuTumba;
+import gg.calvos.craft.juego.Muestrario;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Pirateo;
@@ -19,6 +20,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -58,6 +60,12 @@ abstract class ServerGamePacketListenerImplMixin {
 			this.player.inventoryMenu.sendAllDataToRemote();
 			ci.cancel();
 		}
+	}
+
+	/** Una copia de adorno llega con lo que diga el cliente: vale la de nuestro catálogo. */
+	@ModifyExpressionValue(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket;itemStack()Lnet/minecraft/world/item/ItemStack;"))
+	private ItemStack calvoscraft$copiaDeVerdad(ItemStack i) {
+		return Muestrario.es(i) ? Muestrario.deVerdad(i) : i;
 	}
 
 	/** Un menú que se abre justo al cerrar otro no se cierra con el aviso atrasado del primero: se quedaría a la vista sin que nadie lo atienda. */
