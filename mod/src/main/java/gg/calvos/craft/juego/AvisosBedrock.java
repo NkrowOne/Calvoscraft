@@ -66,7 +66,7 @@ public final class AvisosBedrock {
 	private static final int MENSAJES = 3, LARGO = 68, RENGLON = 40;
 	/** Por dónde empieza cada tarjeta: la que se contesta o está en marcha, la que solo informa, lo que ha salido bien y lo que se ha cancelado. */
 	static final char AZUL = 'a', ORO = 'o', VERDE = 'v', ROJA = 'r';
-	static final String RESPONDER = "Agáchate y abre el inventario para responder.";
+	static final String RESPONDER = "Agáchate y abre el inventario para responder.", VER = "Agáchate y abre el inventario para verlo.", GUIAR = "Agáchate y abre el inventario para que te guíe.";
 
 	/**
 	 * @param tipo {@link #AZUL}, {@link #ORO}, {@link #VERDE} o {@link #ROJA}
@@ -233,7 +233,7 @@ public final class AvisosBedrock {
 
 	/** Sin colores, que los pone la tarjeta, y con la letra de la moneda en blanco para que no se tiña. */
 	private static String letras(ServerPlayer j, String texto) {
-		return texto.isEmpty() ? "" : Formularios.sinColor(Formularios.texto(j, Texto.de(texto))).replaceAll("([\uE000-\uF8FF])[ \u00A0]?", "§f$1§r");
+		return texto.isEmpty() ? "" : Formularios.sinColor(Formularios.texto(j, Texto.de(texto))).replaceAll("([\uE000-\uF8FF])([ \u00A0]?)", "§f$1§r$2");
 	}
 
 	/** Las primeras frases que caben enteras; si no cabe ni una, hasta donde llegue. Lo demás se lee al abrirla. */

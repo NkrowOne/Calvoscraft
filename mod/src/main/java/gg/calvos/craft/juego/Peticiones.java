@@ -205,7 +205,7 @@ public final class Peticiones {
 			// Con el nombre del evento más largo no cabe cuántos van: lo dice al abrirla.
 			String apartado = que.apartado().length() > CABECERA ? que.apartado().split(" · ")[0] : que.apartado();
 			AvisosBedrock.poner(j, id, new AvisosBedrock.Carta(
-				id.startsWith(IDA) ? AvisosBedrock.ROJA : AvisosBedrock.AZUL, figura, apartado, que.titulo(), que.detalle(), "", id.equals(Juegos.APUNTADO) ? "Agáchate y abre el inventario para verlo." : AvisosBedrock.RESPONDER, que.quedan(), que.total(), q -> abrir(q, id)
+				id.startsWith(IDA) ? AvisosBedrock.ROJA : AvisosBedrock.AZUL, figura, apartado, que.titulo(), que.detalle(), "", id.equals(Juegos.APUNTADO) ? AvisosBedrock.VER : id.equals(Recorrido.TARJETA) ? AvisosBedrock.GUIAR : AvisosBedrock.RESPONDER, que.quedan(), que.total(), q -> abrir(q, id)
 			));
 		}
 	}
