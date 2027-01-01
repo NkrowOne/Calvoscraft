@@ -225,7 +225,6 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Buscador.registrar();
 		IvyChat.registrar();
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> Comandos.registrar(d));
-		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> gg.calvos.craft.juego.PruebasAvisos.registrar(d)); // PROVISIONAL
 		Identifier alFinal = Identifier.fromNamespaceAndPath(ID, "nombres"); // Después de los comandos de todos los mods.
 		CommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, alFinal);
 		CommandRegistrationCallback.EVENT.register(alFinal, (d, acceso, entorno) -> {

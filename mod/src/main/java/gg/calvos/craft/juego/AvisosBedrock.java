@@ -38,8 +38,6 @@ public final class AvisosBedrock {
 	}
 
 	public static volatile Avisador avisador;
-	/** PROVISIONAL: para PruebasBedrock. */
-	public static volatile java.util.function.Consumer<UUID> inventario;
 
 	private static final String PREFIJO = "calvos:";
 

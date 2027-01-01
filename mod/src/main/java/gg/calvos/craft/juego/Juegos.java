@@ -323,15 +323,6 @@ public final class Juegos {
 		INVITADOS.clear();
 	}
 
-	/** PROVISIONAL: una votación solo para quien la pide (PruebasAvisos). */
-	static void probarVotacion(ServerPlayer j) {
-		if (fase == Fase.NADA) {
-			preguntar(Set.of(j.getUUID()));
-		} else {
-			encima(j, "&fHay una partida o una votación en marcha");
-		}
-	}
-
 	/** La votación que está abierta, o null. */
 	static Votacion votacion() {
 		return fase == Fase.VOTO ? votacion : null;

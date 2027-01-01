@@ -115,13 +115,6 @@ final class Recordatorio {
 		}
 	}
 
-	/** PROVISIONAL: como al entrar, aunque ya lo haya visto (PruebasAvisos). */
-	static void probar(ServerPlayer j) {
-		VISTOS.remove(j.getUUID());
-		SIN_NADA.remove(j.getUUID());
-		mostrar(j);
-	}
-
 	private static boolean ocupado(ServerPlayer j) {
 		return Juegos.juega(j) || Combate.enCombate(j);
 	}

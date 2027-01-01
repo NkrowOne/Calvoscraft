@@ -24,21 +24,8 @@ record AvisosGeyser(GeyserApi geyser) implements AvisosBedrock.Avisador {
 	/** Las barras de jefe que tiene cada uno: Geyser no las cuenta. */
 	private static final Field BARRAS = barras();
 
-	private static final Map<UUID, String> DICHO = new java.util.concurrent.ConcurrentHashMap<>();
-
 	static void preparar(GeyserApi geyser) {
 		AvisosBedrock.avisador = new AvisosGeyser(geyser);
-		AvisosBedrock.inventario = id -> {
-			if (geyser.connectionByUuid(id) instanceof GeyserSession s) {
-				s.ensureInEventLoop(() -> {
-					InteractPacket p = new InteractPacket();
-					p.setAction(InteractPacket.Action.OPEN_INVENTORY);
-					@SuppressWarnings("unchecked")
-					PacketTranslator<InteractPacket> t = (PacketTranslator<InteractPacket>) Registries.BEDROCK_PACKET_TRANSLATORS.get(InteractPacket.class);
-					t.translate(s, p);
-				});
-			}
-		};
 		@SuppressWarnings("unchecked")
 		PacketTranslator<InteractPacket> antes = (PacketTranslator<InteractPacket>) Registries.BEDROCK_PACKET_TRANSLATORS.get(InteractPacket.class);
 		if (!(antes instanceof Gesto)) {
@@ -80,10 +67,6 @@ record AvisosGeyser(GeyserApi geyser) implements AvisosBedrock.Avisador {
 				t.setXuid("");
 				t.setPlatformChatId("");
 				t.setMessage(texto.apply(cuantas(s)));
-				String letra = t.getMessage().toString().substring(0, Math.min(12, t.getMessage().toString().length()));
-				if (!letra.equals(DICHO.put(jugador, letra))) {
-					CalvosCraft.LOG.info("PRUEBA aviso de {}: «{}», con {} barras", jugador, letra, cuantas(s));
-				}
 				s.sendUpstreamPacket(t);
 			});
 		}
