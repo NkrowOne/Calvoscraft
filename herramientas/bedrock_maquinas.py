@@ -1,6 +1,6 @@
 """
-Las máquinas grandes del Casino en Bedrock: lo que se mueve en la Megaloot, La Veta y La Caída, y las cifras que flotan encima. Lo llama generar_bedrock.py.
-El servidor solo dice qué sale; los movimientos los hace el juego con las mismas cuentas que MaquinaMegaloot.java, MaquinaVeta.java y MaquinaCaida.java, y de ahí se leen los números.
+Las máquinas grandes del Casino en Bedrock: lo que se mueve en la Megaloot, La Veta, La Caída, El Cohete, La Torre y La Garra, y las cifras que flotan encima. Lo llama generar_bedrock.py.
+El servidor solo dice qué sale; los movimientos los hace el juego con las mismas cuentas que MaquinaMegaloot.java y las demás de ciudad/Maquina*.java, y de ahí se leen los números.
 Lo que está quieto va con las demás esculturas: ver OBRAS.
 """
 import re
@@ -25,7 +25,7 @@ def numeros(clase, *nombres, carpeta=CIUDAD):
 
 
 #: Los cuerpos y cuánto se agrandan.
-OBRAS = [(f"casino/{n}", numeros(c, "TALLA")[0] / numeros(c, "CABE")[0]) for n, c in (("mega", "MaquinaMegaloot"), ("veta", "MaquinaVeta"), ("caida", "MaquinaCaida"))]
+OBRAS = [(f"casino/{n}", numeros(c, "TALLA")[0] / numeros(c, "CABE")[0]) for n, c in (("mega", "MaquinaMegaloot"), ("veta", "MaquinaVeta"), ("caida", "MaquinaCaida"), *((q, "Recreativa") for q in ("cohete", "torre", "garra")))]
 
 entre = lambda v: f"math.clamp({v}, 0, 1)"
 suave = lambda v: f"({v} * {v} * (3 - 2 * {v}))"
@@ -246,9 +246,83 @@ def cifras():
     entidad("cifras", list(formas), dibujos, pintores, animaciones={"mirar": {"loop": True, "bones": {"todo": {"rotation": [0, g.DE_FRENTE, 0], "scale": P("talla")}}}}, scripts={"animate": ["mirar"]})
 
 
-FIGURAS = ("megaloot", "caida", "cifras")
+# --- El Cohete, La Torre y La Garra --------------------------------------------------------------------------------------
+
+
+def recreativa(nombre, piezas, mueve, cuentas, ve=None):
+    """Lo que se mueve en una recreativa. @param piezas el hueso de cada modelo: nombre, dibujo, cuánto se agranda y dónde va, en puntos"""
+    talla, atlas = numeros("Recreativa", "TALLA")[0], Atlas()
+    huesos = [{"name": "todo", "pivot": [0, 0, 0]}]
+    for hueso, modelo, escala, (lado, alto, delante) in piezas:
+        lugar = (r(lado * talla), r(alto * talla), r(-delante * talla))
+        q = sum(cubos(modelo, atlas, escala, lugar).values(), [])
+        huesos.append({"name": hueso, "parent": "todo", "pivot": list(lugar), "cubes": esculpida(q) if len(q) > 1 else q})
+    guardar(BEDROCK / f"models/entity/{nombre}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"{nombre}.todo", atlas.ancho, atlas.alto, huesos, (5, 6, 0))]})
+    guardar(BEDROCK / f"textures/entity/{nombre}/todo.png", atlas.imagen())
+    luce(BEDROCK / f"textures/entity/{nombre}/todo.png", SALA)
+    entidad(nombre, ["todo"], ["todo"], {"todo": pintor(**({"part_visibility": [{"*": True}, *ve]} if ve else {}))},
+            animaciones={"mueve": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}, **mueve}}}, scripts={"initialize": ["v.listo = 0;"], "pre_animation": cuentas, "animate": ["mueve"]})
+
+
+def cohete():
+    abajo, arriba, sale, mide, sube, curva, crece, llama = numeros("MaquinaCohete", "ABAJO", "ARRIBA", "SALE", "MIDE", "SUBE", "CURVA", "CRECE", "LLAMA")
+    talla, fase = numeros("Recreativa", "TALLA")[0], P("fase")
+    cuentas = al_cambiar("fase", "", "") + [
+        f"v.alto = {fase} == 1 ? {abajo:g} + {arriba - abajo:g} * math.pow({entre(f'{TIC} / {sube:g}')}, {curva:g}) : {abajo:g};",
+        f"v.mide = {fase} == 0 ? {entre(f'{TIC} / {crece:g}')} : {fase} == 1 ? 1 : 0;", f"v.gira = {fase} == 1 ? 2.2 * math.sin({TIC} * 28.65) : 0;"]
+    recreativa("cohete", [("nave", "casino/nave", mide * talla, (0, 0, 0)), ("llama", "casino/llama", mide * talla, (0, 0, 0))], {
+        "nave": {"position": [0, f"(v.alto - 24) * {talla:g}", r(-sale * talla)], "rotation": [0, 0, "-v.gira"], "scale": "v.mide"},
+        "llama": {"position": [f"{0.04 * llama * talla:g} * v.gira", f"(v.alto - {24 + llama:g}) * {talla:g}", r(-sale * talla)], "rotation": [0, 0, "-v.gira"],
+                  "scale": f"{fase} == 1 ? math.min(1, {TIC} / 5) * (1.05 + 0.25 * math.sin({TIC} * 97.4)) : 0"},
+    }, cuentas)
+
+
+def torre():
+    plantas, cofres, izquierda, abajo, ancho, alto, cara, dentro, marco = numeros("MaquinaTorre", "PLANTAS", "COFRES", "IZQUIERDA", "ABAJO", "ANCHO_COFRE", "ALTO_PLANTA", "CARA", "DENTRO", "MARCO")
+    talla, cabe = numeros("Recreativa", "TALLA", "CABE")
+    piezas, ve = [("marco", "casino/torre_planta", talla / cabe, (izquierda + ancho * 1.5, 0, cara + marco))], [{"marco": f"{P('planta')} > 0"}]
+    for f in range(int(plantas)):
+        for c in range(int(cofres)):
+            hay = f"math.mod(math.floor({P(f'f{f}')} / {3 ** c}), 3)"
+            for n, (letra, modelo) in enumerate((("s", "torre_si"), ("n", "torre_no")), 1):
+                piezas.append((f"{letra}{f}{c}", f"casino/{modelo}", talla / cabe, (izquierda + ancho * (c + 0.5), abajo + alto * (f + 0.5) - 24, cara + dentro)))
+                ve.append({f"{letra}{f}{c}": f"{hay} == {n}"})
+    recreativa("torre", piezas, {"marco": {"position": [0, f"({abajo - 24 - alto / 2:g} + {alto:g} * {P('planta')}) * {talla:g}", 0]}}, [], ve)
+
+
+def garra():
+    clase = "MaquinaGarra"
+    columnas, primera, separa, tolva, riel, pasea, baja, cuelga, peluche, delante = numeros(clase, "COLUMNAS", "PRIMERA", "ENTRE", "TOLVA", "RIEL", "PASEA", "BAJA", "CUELGA", "PELUCHE", "DELANTE")
+    cruza, cae, cierra, sube, lleva, suelta, vuelve = numeros(clase, "CRUZA", "CAE", "CIERRA", "SUBE", "LLEVA", "SUELTA", "VUELVE")
+    talla, fase, columnas = numeros("Recreativa", "TALLA")[0], P("fase"), int(columnas)
+    escurre = cae + cierra + float(re.search(r"ESCURRE = CAE \+ CIERRA \+ (\d+)", (CIUDAD / f"{clase}.java").read_text())[1])
+    derecha = primera + separa * (columnas - 1)
+    despacio = lambda v: f"(0.55 * {v} + 0.45 * {suave(v)})"
+    z = r(-delante * talla)
+    cuentas = al_cambiar("fase", "", "") + [
+        f"v.aqui = {primera:g} + {separa:g} * {P('columna')}; v.coge = {P('agarra')};",
+        f"t.a = {entre(f'{TIC} / {cruza:g}')}; t.b = math.mod({TIC} / {cruza:g}, 2); t.b = t.b < 1 ? t.b : 2 - t.b;",
+        f"t.c = {entre(f'{TIC} / {cae:g}')}; t.d = {entre(f'({TIC} - {cae + cierra:g}) / {sube:g}')}; t.e = {entre(f'({TIC} - {cae + cierra + sube:g}) / {lleva:g}')};",
+        f"v.lado = {fase} == 0 ? {tolva:g} : {fase} == 1 ? ({TIC} < {cruza:g} ? {tolva:g} + {derecha - tolva:g} * {despacio('t.a')} : {primera:g} + {derecha - primera:g} * {despacio('t.b')}) : {P('desde')} + (v.aqui - {P('desde')}) * math.min(1, t.c * 3) + ({tolva:g} - v.aqui) * {despacio('t.e')};",
+        f"v.alto = {fase} == 2 ? {pasea:g} + {baja - pasea:g} * ({despacio('t.c')} - {despacio('t.d')}) : {pasea:g};",
+        f"v.gira = {fase} == 1 ? 5 * math.cos({TIC} * {180 / cruza:g}) : 0;",
+        f"v.cerrada = {fase} == 2 && {TIC} >= {cae + 2:g} && {TIC} < (v.coge ? {cae + cierra + sube + lleva:g} : {escurre:g});",
+        # El peluche: en la pinza; por la boca, al soltarlo; o de vuelta a su montón, si se escurre.
+        f"t.f = {entre(f'({TIC} - {escurre:g}) / {vuelve:g}')}; t.g = {entre(f'({TIC} - {cae + cierra + sube + lleva:g}) / {suelta:g}')}; t.h = {(escurre - cae - cierra) / sube:g}; t.i = {pasea:g} + {baja - pasea:g} * (1 - {despacio('t.h')}) - {cuelga:g};",
+        f"v.cuelga = v.coge ? v.alto - {cuelga:g} - (v.alto - {cuelga + 17:g}) * t.g * t.g : {TIC} > {escurre:g} ? t.i + ({baja - cuelga:g} - t.i) * t.f * t.f : v.alto - {cuelga:g};",
+        f"v.tuerce = v.coge ? 40 * t.g : 26 * t.f;", f"v.seve = {fase} == 2 && {TIC} >= {cae + 2:g} && (v.coge ? t.g < 0.85 : t.f < 1);",
+        f"v.largo = math.max(0.5, {riel - 2.6:g} - v.alto);"]
+    sitio = lambda alto, lado="v.lado": [f"{lado} * {talla:g}", f"({alto} - 24) * {talla:g}", z]
+    mueve = {"abierta": {"position": sitio("v.alto"), "rotation": [0, 0, "-v.gira"]}, "cerrada": {"position": sitio("v.alto"), "rotation": [0, 0, "-v.gira"]},
+             "cable": {"position": sitio(f"{riel:g} - v.largo / 2"), "scale": [1, "v.largo", 1]},
+             **{f"p{i}": {"position": sitio("v.cuelga", f"(v.coge || {TIC} <= {escurre:g} ? v.lado : v.aqui)"), "rotation": [0, 0, "-v.tuerce"]} for i in range(columnas)}}
+    recreativa("garra", [("abierta", "casino/pinza", talla, (0, 0, 0)), ("cerrada", "casino/pinza_cierra", talla, (0, 0, 0)), ("cable", "casino/garra_cable", talla, (0, 0, 0)), *((f"p{i}", f"casino/peluche_{i}", peluche * talla, (0, 0, 0)) for i in range(columnas))],
+               mueve, cuentas, [{"abierta": "!v.cerrada"}, {"cerrada": "v.cerrada"}, *({f"p{i}": f"v.seve && {P('columna')} == {i}"} for i in range(columnas))])
+
+
+FIGURAS = ("megaloot", "caida", "cifras", "cohete", "torre", "garra")
 
 
 def todas():
-    for f in (megaloot, veta, caida, cifras):
+    for f in (megaloot, veta, caida, cifras, cohete, torre, garra):
         f()

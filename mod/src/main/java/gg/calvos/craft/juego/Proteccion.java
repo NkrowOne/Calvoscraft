@@ -7,6 +7,7 @@ import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
+import gg.calvos.craft.ciudad.Recreativa;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -617,6 +618,7 @@ public final class Proteccion {
 		}
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Suerte.en(pos) instanceof Consumer<ServerPlayer> suerte) {
 			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				Recreativa.toca(sp, golpe.getLocation());
 				suerte.accept(sp);
 			}
 			return InteractionResult.SUCCESS;

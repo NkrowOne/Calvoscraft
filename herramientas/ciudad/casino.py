@@ -176,11 +176,11 @@ for z, giro, temas in ((391, 0, ("clasica", "animales", "objetos", "oceano", "cl
                     L.pon(x, P + 1 + y, k, f"calvoscraft:obra[material={MATERIAL[tema][y == 2]}]")
         L.pon(-u, P + 5, z, "light[level=13]")
         meta["suerte"]["maquinas"].append({"x": -u, "y": P + 1, "z": z, "giro": giro, "tema": tema, "apuesta": apuestas[tema]})
-casino = meta["casino"] = {"megaloot": [], "veta": [], "caidas": [], "veintiuna": [], "ruletas": []}
+casino = meta["casino"] = {"megaloot": [], "veta": [], "caidas": [], "cohetes": [], "torres": [], "garras": [], "veintiuna": [], "ruletas": []}
 
 
 def maquina(cual, x, y, z, giro, fondo_=None):
-    """La Veta («veta») o La Caída («caidas»). `x`, `z`: su centro. `giro`: 0, mira al sur; 90, al oeste; 180, al norte. `fondo_`: la fila de la mampara que lleva detrás, si la lleva."""
+    """La Veta («veta»), La Caída («caidas») o una recreativa («cohetes», «torres» y «garras»). `x`, `z`: su centro. `giro`: 0, mira al sur; 90, al oeste; 180, al norte. `fondo_`: la fila de la mampara que lleva detrás, si la lleva."""
     alto_, hondo = (4, 2) if cual == "veta" else (5, 1.42)
     if fondo_ is not None:
         panel(1 if x > 0 else -1, abs(x) - 2, abs(x) + 1, fondo_, alto_ + 2, y - 1)
@@ -282,10 +282,10 @@ for clave, x0, giro in (("rueda", 8, 135), ("bote", -8, 225)):  # en diagonal co
                     L.pon(x, P + 1 + y, z, f"calvoscraft:obra[material={'oro' if y in (0, 6) or abs(de_lado) > 2.6 else 'azul'}]")
     L.pon(round(x0 + -math.sin(g) * 2), P + 9, round(408 + math.cos(g) * 2), "light[level=14]")
     meta["suerte"][clave] = {"x": x0, "y": P + 1, "z": 408, "giro": giro}
-for clave, x0, giro in (("caidas", 8, 45), ("premios", -8, 315)):
-    choca_giro(x0, 392, giro, 4.2, 1.42, 5, "tablas")
-    sitio_ = {"x": x0, "y": P + 1, "z": 392, "giro": giro}
-    if clave == "caidas":
+for clave, x0, z0, giro in (("cohetes", 7.45, 392.55, 45), ("premios", -8, 392, 315)):  # El Cohete, adelantado: es hueco y las esquinas del muro asomarían por su cielo
+    choca_giro(x0, z0, giro, 4.2, 1.42, 5, "tablas")
+    sitio_ = {"x": x0, "y": P + 1, "z": z0, "giro": giro}
+    if clave == "cohetes":
         casino[clave].insert(0, sitio_)
     else:
         casino[clave] = sitio_
@@ -386,16 +386,22 @@ for sg in (1, -1):
             L.pon(X_(u), PA, z, "polished_andesite" if borde_t else ("yellow_terracotta" if z in (397, 402) else GRANA) if 397 <= z <= 402 else "spruce_planks" if (u // 2 + z // 2) % 2 else "dark_oak_planks")
     for u in (17, 23, 29, 35):  # jardineras junto a la balaustrada, y una bola recortada en cada una
         for z, k in ((390, 1), (409, -1)):
+            if (u == 29 if z == 409 else sg > 0 and u < 35):  # ahí van las recreativas
+                continue
             for i in range(0, 3):
                 L.pon(X_(u + i), PA + 1, z, "spruce_planks")
                 L.pon(X_(u + i), PA + 2, z, ("flowering_azalea_leaves" if i == 1 else "azalea_leaves") + HOJA)
             L.pon(X_(u + 1), PA + 3, z, "azalea_leaves" + HOJA)
-    for u, z in ((34, 405),) if sg < 0 else ((20, 394), (27, 394)):
+    for u, z in ((34, 405),) if sg < 0 else ():
         md.sombrilla(L, X_(u), PA + 1, z, "red")
         for i, mira in ((-2, "west"), (2, "east")):
             L.si_libre(X_(u) + i, PA + 1, z, f"mangrove_stairs[facing={mira},half=bottom,shape=straight]")
 maquina("veta", -35, PA + 1, 393, 0, 391)  # la otra La Veta, al aire libre
 toldo(-1, 17, 30, 391, 396)
+for cual, x, z, giro in (("torres", 19, 392, 0), ("cohetes", 25, 392, 0), ("garras", 31, 392, 0), ("caidas", 31, 408, 180), ("torres", -31, 408, 180)):
+    u = x - 2 if x > 0 else -x - 2
+    panel(1 if x > 0 else -1, u, u + 3, 390 if giro == 0 else 409, 6, PA)
+    maquina(cual, x, PA + 1, z, giro)
 for u in (20, 27):
     veintiuna(-1 - u, PA + 1, 393.75, 0)
 for sg in (-1, 1):
@@ -414,11 +420,10 @@ for sg in (1, -1):
     for u in (18, 26, 34):
         for z in (393, 400, 406):
             L.si_libre(lado_x(sg, u), PA + 4, z, "light[level=14]")
-    for u in (18, 24, 30):  # faroles bajos a los dos lados de la alfombra
-        for z in (396, 403):
-            if L.libre(lado_x(sg, u), PA + 1, z):
-                L.pon(lado_x(sg, u), PA + 1, z, "dark_oak_fence")
-                L.pon(lado_x(sg, u), PA + 2, z, "lantern[hanging=false]")
+    for u, z in (*((u if sg < 0 else u - 2, 396) for u in (18, 24, 30)), (18, 403), (24, 403), (34, 403)):  # faroles bajos a los dos lados de la alfombra, sin tapar las máquinas
+        if L.libre(lado_x(sg, u), PA + 1, z):
+            L.pon(lado_x(sg, u), PA + 1, z, "dark_oak_fence")
+            L.pon(lado_x(sg, u), PA + 2, z, "lantern[hanging=false]")
 
 # --- Entrada: alfombra desde el puente y setos con los palos de la baraja ------------------------------------------------------------------------------
 for z in (*range(362, 386), *range(414, 418)):

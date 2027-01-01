@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Lo que devuelven la Megaloot, La Veta y La Caída, con las cifras de sus clases. Las dos últimas dan solo monedas y no aportan nada al bote.
+"""Lo que devuelven la Megaloot, La Veta, La Caída, El Cohete, La Torre y La Garra, con las cifras de sus clases. Solo la Megaloot da objetos y aporta al bote.
 
   python3 casino_maquinas.py [tiradas de La Veta, en miles]
 
-La Megaloot y La Caída se cuentan enteras. En La Veta un bloque roto trae otros al azar, así que se juega muchas veces: con 800, unos 40 segundos y un error de un punto.
+Todas menos La Veta se cuentan enteras. En La Veta un bloque roto trae otros al azar, así que se juega muchas veces: con 800, unos 40 segundos y un error de un punto.
 """
 import math
 import random
@@ -13,7 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 JUEGO = Path(__file__).resolve().parents[2] / "mod/src/main/java/gg/calvos/craft/juego"
-LEE = {n: (JUEGO / f"{n}.java").read_text() for n in ("Megaloot", "Veta", "Caida", "Mercado", "Caja")}
+LEE = {n: (JUEGO / f"{n}.java").read_text() for n in ("Megaloot", "Veta", "Caida", "Cohete", "Torre", "Garra", "Mercado", "Caja", "../ciudad/MaquinaCohete", "../ciudad/MaquinaTorre")}
 lista = lambda j, n: [float(v) for v in re.search(r"\b" + n + r" = \{([-\d., ]+)\}", LEE[j])[1].split(",")]
 numero = lambda j, n: float(re.search(r"\b" + n + r" = ([\d.]+)", LEE[j])[1])
 #: Lo que va al bote de cada tirada de la Megaloot.
@@ -44,6 +44,30 @@ def caida():
     vuelve = sum(math.comb(filas, i) * v for i, v in enumerate(paga)) / 2 ** filas
     print(f"La Caída: {vuelve:.1%}; recupera la apuesta o más, {sum(math.comb(filas, i) for i, v in enumerate(paga) if v >= 1) / 2 ** filas:.1%}")
     assert paga == paga[::-1] and 0.84 < vuelve < 0.90
+
+
+def cohete():
+    """Cobrar en cualquier momento devuelve lo mismo: nadie gana más por saber cuándo."""
+    precio, devuelve, desde, luna, sube = (*(numero("Cohete", n) for n in ("PRECIO", "DEVUELVE", "DESDE")), *(numero("../ciudad/MaquinaCohete", n) for n in ("LUNA", "SUBE")))
+    veces = [luna ** (t / sube) for t in range(int(sube) + 1)]
+    vuelve = [devuelve / v * math.floor(precio * v + 0.5) / precio for v in veces if v >= desde]
+    print(f"El Cohete: de {min(vuelve):.1%} a {max(vuelve):.1%}, según dónde se cobre; llega a la Luna uno de cada {luna / devuelve:.0f}")
+    assert 0.85 < min(vuelve) and max(vuelve) < 0.90
+
+
+def torre():
+    """Lo que vuelve a quien cobra siempre en la misma planta; quien cambia de idea queda entre la que menos y la que más."""
+    precio, paga, cofres = numero("Torre", "PRECIO"), lista("Torre", "PAGA"), numero("../ciudad/MaquinaTorre", "COFRES")
+    vuelve = [v * ((cofres - 1) / cofres) ** (f + 1) / precio for f, v in enumerate(paga)]
+    print(f"La Torre: de {min(vuelve):.1%} a {max(vuelve):.1%}, según la planta; llega a la última uno de cada {(cofres / (cofres - 1)) ** len(paga):.0f}")
+    assert 0.85 < min(vuelve) and max(vuelve) < 0.90
+
+
+def garra():
+    precio, paga, agarra = numero("Garra", "PRECIO"), lista("Garra", "PAGA"), lista("Garra", "AGARRA")
+    vuelve = [v * p / precio for v, p in zip(paga, agarra, strict=True)]
+    print(f"La Garra: de {min(vuelve):.1%} a {max(vuelve):.1%}, según el peluche; el mejor, uno de cada {1 / agarra[-1]:.0f}")
+    assert 0.85 < min(vuelve) and max(vuelve) < 0.90
 
 
 LADO = 5
@@ -88,6 +112,9 @@ def veta(semilla, veces):
 if __name__ == "__main__":
     megaloot()
     caida()
+    cohete()
+    torre()
+    garra()
     miles = int(sys.argv[1]) if len(sys.argv) > 1 else 800
     with ProcessPoolExecutor() as turno:
         q = list(turno.map(veta, range(16), [miles * 1000 // 16] * 16))

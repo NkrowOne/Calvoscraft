@@ -116,11 +116,13 @@ record Puesto(double x, double y, double z, float giro, float talla, float cabe)
 
 	/** El punto de la máquina al que apunta, en el plano que hay a esa distancia por delante de su centro: lado y alto, en puntos. En una pantalla táctil no se sabe: null. */
 	double[] apunta(ServerPlayer j, double delante) {
-		if (Adorno.esBedrock(j)) {
-			return null;
-		}
+		return Adorno.esBedrock(j) ? null : this.apunta(j.getEyePosition(), j.getLookAngle(), delante);
+	}
+
+	/** Lo mismo, desde esos ojos y hacia allí. */
+	double[] apunta(Vec3 ojos, Vec3 hacia, double delante) {
 		Quaternionf vuelve = this.frente().conjugate();
-		Vector3f ojo = vuelve.transform(j.getEyePosition().subtract(this.x, this.y, this.z).toVector3f()).mul(16 / this.talla), mira = vuelve.transform(j.getLookAngle().toVector3f());
+		Vector3f ojo = vuelve.transform(ojos.subtract(this.x, this.y, this.z).toVector3f()).mul(16 / this.talla), mira = vuelve.transform(hacia.normalize().toVector3f());
 		if (mira.z >= -0.05F) {
 			return null;
 		}

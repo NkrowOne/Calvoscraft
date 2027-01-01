@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/casino/torre_no","particle":"calvoscraft:item/casino/torre_no"},"elements":[{"from":[5.24,6.456,8],"to":[10.76,9.544,8],"shade_direction_override":"up","light_emission":15,"faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}
