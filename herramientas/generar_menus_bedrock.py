@@ -65,16 +65,23 @@ def dibujos():
 
     def fila(relleno, borde=None, baja=0):
         return lambda d: caja(d, (baja, baja, 24 - baja, 24 - baja), 5, relleno, borde)
-    dibujo("fila", 24, 24, fila(CARTA), 7)
-    dibujo("fila_encima", 24, 24, fila(CARTA2, BARRA), 7)
-    dibujo("fila_pulsada", 24, 24, fila(HUNDIDA, BARRA, 1), 7)
+    # Translúcidas: toman el color de la ventana.
+    def clara(relleno, borde, baja=0):
+        def pinta(d):
+            k = P * FINO
+            d.rounded_rectangle([baja * k, baja * k, (24 - baja) * k - 1, (24 - baja) * k - 1], 5 * k, borde)
+            d.rounded_rectangle([(baja + 1) * k, (baja + 1) * k, (23 - baja) * k - 1, (23 - baja) * k - 1], 4 * k, relleno)
+        return pinta
+    dibujo("fila", 24, 24, clara((*blanco, 22), (*blanco, 34)), 7)
+    dibujo("fila_encima", 24, 24, clara((*blanco, 46), (*blanco, 130)), 7)
+    dibujo("fila_pulsada", 24, 24, clara((0, 0, 0, 70), (*blanco, 130), 1), 7)
     dibujo("enviar", 24, 24, fila(AZUL), 7)
     dibujo("enviar_encima", 24, 24, fila((0x3A, 0x72, 0xBE), BARRA), 7)
     dibujo("enviar_pulsado", 24, 24, fila(AZUL2, BARRA, 1), 7)
     dibujo("barra", 4, 24, lambda d: caja(d, (0.5, 0, 3.5, 24), 1.5, blanco), [1, 3, 1, 3], (BARRA, BARRA2, 1, 3, 21))
     # Las casillas de escribir del juego, que son grises: con estos nombres se cambian en todas sus pantallas.
-    dibujo("../edit_box_indent", 24, 24, fila(HONDO, (0x3A, 0x52, 0x80)), 7)
-    dibujo("../edit_box_indent_hover", 24, 24, fila(HONDO, BARRA), 7)
+    dibujo("../edit_box_indent", 24, 24, clara((6, 8, 18, 205), (*blanco, 74)), 7)
+    dibujo("../edit_box_indent_hover", 24, 24, clara((6, 8, 18, 205), (*blanco, 190)), 7)
     dibujo("carril", 4, 12, lambda d: caja(d, (1, 0, 3, 12), 1, HONDO), [1, 3, 1, 3])
 
     # El cristal que flota en cada poste para viajar, del color de su barrio y con la mitad izquierda más clara, como en el menú de Java.
@@ -96,9 +103,9 @@ def dibujos():
                 for x, y in (a, b):
                     d.ellipse([(x - .65) * k, (y - .65) * k, (x + .65) * k, (y + .65) * k], blanco)
         return pinta
-    dibujo("cerrar", 14, 14, aspa((0x1D, 0x37, 0x62)))
-    dibujo("cerrar_encima", 14, 14, aspa((0x3A, 0x72, 0xBE)))
-    dibujo("cerrar_pulsado", 14, 14, aspa(HUNDIDA))
+    dibujo("cerrar", 14, 14, aspa((8, 16, 36, 150)))
+    dibujo("cerrar_encima", 14, 14, aspa((255, 255, 255, 90)))
+    dibujo("cerrar_pulsado", 14, 14, aspa((0, 0, 0, 190)))
 
     def flecha(d):
         k = P * FINO
@@ -136,7 +143,69 @@ def dibujos():
                 c = (0xB4, 0xD6, 0xCC)
             farol.putpixel((x, y), (*c, 255))
     farol.save(BEDROCK / "textures/ui/calvos/icono_farol_mar.png", optimize=True)
+    # El cuero lo tiñe el juego en la mano, pero en un botón sale gris; y las cabezas no tienen dibujo plano.
+    cuero = {"h": (0xCB, 0x86, 0x5A), "B": (0xA9, 0x67, 0x42), "b": (0x84, 0x4D, 0x30), "d": (0x4F, 0x2B, 0x1A), "s": (0xE0, 0xBC, 0x86)}
+    for nombre, lineas in CUERO.items():
+        prenda = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y, linea in enumerate(lineas.split(), (16 - len(lineas.split())) // 2):
+            for x, c in enumerate(linea):
+                if c in cuero:
+                    prenda.putpixel((x, y), (*cuero[c], 255))
+        prenda.save(BEDROCK / f"textures/ui/calvos/icono_cuero_{nombre}.png", optimize=True)
+    for nombre, (tintas, cara) in CABEZAS.items():
+        cabeza(tintas, cara.split()).save(BEDROCK / f"textures/ui/calvos/icono_cabeza_{nombre}.png", optimize=True)
+
+    def volver(d):
+        k = P * FINO
+        for tinta, grueso in ((HONDO, 7), (blanco, 3.6)):
+            d.line([(6 * k, 12 * k), (19 * k, 12 * k)], tinta, round(grueso * k))
+            d.line([(11.5 * k, 6.5 * k), (6 * k, 12 * k), (11.5 * k, 17.5 * k)], tinta, round(grueso * k), joint="curve")
+            for x, y in ((6, 12), (19, 12), (11.5, 6.5), (11.5, 17.5)):
+                r = grueso / 2
+                d.ellipse([(x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k], tinta)
+    dibujo("icono_volver", 24, 24, volver)
     ventanas.dibujos(sys.modules[__name__], RAIZ)
+
+
+def cabeza(tintas, cara):
+    """Un cubo visto de esquina, como los bloques en el inventario, con esa cara de 8 por 8."""
+    lado, im = 64, Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    plana = Image.new("RGBA", (8, 8))
+    for y, linea in enumerate(cara):
+        for x, c in enumerate(linea):
+            plana.putpixel((x, y), (*tintas[c], 255))
+    piel = [tintas[cara[y][x]] for y in range(2) for x in range(8)]
+    lisa = Image.new("RGBA", (8, 8))
+    for y in range(8):
+        for x in range(8):
+            lisa.putpixel((x, y), (*piel[(x * 3 + y * 5) % 16], 255))
+    # Cada cara: dónde cae su esquina, hacia dónde van su ancho y su alto, y cuánta luz recibe.
+    for dibujo_, (x0, y0), (ax, ay), (bx, by), luz in ((lisa, (32, 3), (28, 14), (-28, 14), 1.0), (plana, (4, 17), (28, 14), (0, 30), .86), (lisa, (32, 31), (28, -14), (0, 30), .62)):
+        det = ax * by - ay * bx
+        for y in range(lado):
+            for x in range(lado):
+                px, py = x + .5 - x0, y + .5 - y0
+                u, v = (px * by - py * bx) / det, (ax * py - ay * px) / det
+                if 0 <= u < 1 and 0 <= v < 1:
+                    r, g, b, _ = dibujo_.getpixel((int(u * 8), int(v * 8)))
+                    im.putpixel((x, y), (round(r * luz), round(g * luz), round(b * luz), 255))
+    return im
+
+
+CUERO = {
+    "casco": "....dddddddd.... ...dhhBBBBBBd... ..dhhBBBBBBBbd.. ..dhBBBBBBBBbd.. ..dhBBBBBBBBbd.. ..dBBssssssBbd.. ..dBBddddddBbd.. ..dBbd....dBbd.. ..dBbd....dbbd.. ..dddd....dddd..",
+    "peto": "..ddd......ddd.. .dhBBd....dBBbd. .dhBBBddddBBBbd. .dhBBBBssBBBBbd. .dBBBBBssBBBBbd. .ddBBBBssBBBbdd. ...dhBBssBBbd... ...dhBBBBBBbd... ...dhBBBBBBbd... ...dssssssssd... ...dBBBBBBbbd... ...dBBBBBBbbd... ....dddddddd....",
+    "grebas": "..dddddddddddd.. ..dssssssssssd.. ..dhBBBBBBBBbd.. ..dhBBBBBBBBbd.. ..dhBBbddBBBbd.. ..dhBbd..dBBbd.. ..dhBbd..dBBbd.. ..dhBbd..dBBbd.. ..dBBbd..dBBbd.. ..dBBbd..dBbbd.. ..dssbd..dssbd.. ..dBbbd..dBbbd.. ..ddddd..ddddd..",
+    "botas": "..ddddd..ddddd.. ..dssbd..dssbd.. ..dhBbd..dhBbd.. ..dhBbd..dhBbd.. ..dhBbd..dhBbd.. ddhBBbd..dhBBbdd dhBBBbd..dhBBBbd dBBBBbd..dBBBBbd ddddddd..ddddddd",
+}
+CABEZAS = {
+    "creeper": ({"g": (0x5F, 0xB8, 0x53), "G": (0x86, 0xD4, 0x78), "k": (0x12, 0x1A, 0x12)}, "gGggGggg ggGgggGg gkkggkkg gkkggkkg gggkkggg ggkkkkgg ggkkkkgg ggkggkgg"),
+    "zombi": ({"g": (0x53, 0x8C, 0x4A), "G": (0x66, 0xA3, 0x5B), "k": (0x10, 0x12, 0x1A), "n": (0x3C, 0x6A, 0x36)}, "gggGgggg gGggggGg gggggggg gGgggggg gkkggkkg gggnnggg ggnggngg gggGgggg"),
+    "esqueleto": ({"g": (0xC9, 0xC9, 0xC9), "G": (0xDF, 0xDF, 0xDF), "k": (0x2E, 0x2E, 0x32), "n": (0x86, 0x86, 0x8A)}, "ggGggggg gGggggGg gggggggg ggGggGgg gkkggkkg gggnnggg gkkkkkkg ggggGggg"),
+    "wither": ({"g": (0x2E, 0x2F, 0x33), "G": (0x3E, 0x3F, 0x45), "k": (0x08, 0x08, 0x0A), "n": (0x18, 0x18, 0x1C)}, "ggGggggg gGggggGg gggggggg ggGggGgg gkkggkkg gggnnggg gkkkkkkg ggggGggg"),
+    "dragon": ({"g": (0x1C, 0x1A, 0x22), "G": (0x36, 0x32, 0x42), "p": (0xE0, 0x79, 0xFA), "P": (0x8E, 0x35, 0xB8), "n": (0x52, 0x4C, 0x60)}, "GgGggGgG gggggggg gGggggGg gPpggpPg gggggggg gGnnnnGg gGgnngGg gGGGGGGg"),
+    "piglin": ({"g": (0xE8, 0x9C, 0x86), "G": (0xF2, 0xB0, 0x9B), "k": (0x2A, 0x1C, 0x1A), "w": (0xF6, 0xF0, 0xEA), "n": (0xC4, 0x70, 0x5E), "t": (0xF4, 0xE2, 0xA8)}, "ggGggggg gGggggGg gkwggwkg gggggggg ggnnnngg gtnkkntg gtnnnntg gggGgggg"),
+}
 
 
 ESCUDO = (
@@ -256,7 +325,10 @@ def aspecto():
             "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length", "binding_condition": "visible"}],
             "factory": {"name": "buttons", "control_ids": {"button": "server_form.calvos_fila", "label": "@server_form.dynamic_label", "header": "@server_form.dynamic_header", "divider": "@settings_common.option_group_section_divider"}},
         },
-        "calvos_fila": {"type": "panel", "size": ["100%", 40], "controls": [{"boton@common.button": fila()}]},
+        # Los que empiezan por «~» están en otro sitio de la ventana: aquí no se ven ni ocupan. Ver ventanas_bedrock.APARTE.
+        # El dato no se llama como los demás: quien mirase el título desde fuera de la lista encontraría este.
+        "calvos_fila": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
+            {"suyo": ventanas.DEL_BOTON["dato"]}, {"fila": {"type": "panel", "size": ["100%", 40], "bindings": [ventanas.vista(f"(not ({ventanas.papel_} = '~'))", de="suyo")], "controls": [{"boton@common.button": fila()}]}}]},
         "custom_form_scrolling_content": {
             "controls": [
                 {"generated_form@server_form.generated_contents": {}},
@@ -340,7 +412,8 @@ def letras():
             textos[k] = poner(im, CHICA, im.height) + " "
     # La moneda de las cantidades: a nueve puntos, la de los menús sería una mancha.
     im = pinta(MONEDA)
-    textos["calvoscraft.moneda"] = poner(im, CHICA, im.height) + " "
+    # Con un espacio que no se parte: la cifra no se queda sola en la línea siguiente.
+    textos["calvoscraft.moneda"] = poner(im, CHICA, im.height) + "\u00a0"
     textos["calvoscraft.monedas"] = textos["calvoscraft.moneda"] + "%1$s"
     caras, claves = Image.open(LETRAS / "chat/caras.png").convert("RGBA"), [k for k in propias if k.startswith("calvoscraft.cara.")]
     lado = caras.height
@@ -350,6 +423,13 @@ def letras():
     # Las caras de la carrera de cerdos, para la barra de arriba (TiraCarrera.java).
     for i in range(6):
         textos[f"calvoscraft.cerdo.{i + 1}"] = poner(cerdos.cabeza(i, 96), CHICA, 12)
+    # Hacia dónde hay que ir: las dieciséis flechas de Java (font/rumbo.json), con su celeste.
+    flechas = Image.open(LETRAS / "misiones_rumbo.png").convert("RGBA")
+    lado = flechas.width // 16
+    for i in range(16):
+        f = Image.new("RGBA", (lado, flechas.height), (0x55, 0xFF, 0xFF, 255))
+        f.putalpha(flechas.crop((i * lado, 0, (i + 1) * lado, flechas.height)).getchannel("A"))
+        textos[f"calvoscraft.rumbo.{i}"] = poner(f, CHICA, 11)
     # Los títulos, con la letra del juego: dibujados a nueve puntos no se leen.
     for clave, (titulo, color) in TITULO.items():
         rgb = [color >> n & 255 for n in (16, 8, 0)]

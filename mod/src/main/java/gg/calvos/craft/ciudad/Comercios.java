@@ -201,7 +201,10 @@ final class Comercios {
 
 	private static Vida.Pieza enBedrock(ServerLevel nivel, String modelo, double x, double y, double z, float giro, Predicate<ServerPlayer> ve) {
 		int cual = FigurasBedrock.obra(modelo);
-		return cual <= 0 ? null : Vida.poner(x, y, z, () -> new FigurasBedrock.Ancla(nivel, "obra", ve).con("cual", cual).con("giro", Mth.wrapDegrees(giro + 180)));
+		// Una figura recibe la luz que hay en su sitio: en medio de una copa o dentro de una pared saldría negra. La fruta sube hasta encima del árbol, y su modelo baja lo mismo (SUBE, en herramientas/generar_bedrock.py).
+		double sube = modelo.equals("casita/frutos") ? 5.5 : 0, sale = modelo.equals("casita/lado") ? 0.02 : 0;
+		double fx = x + sale * Math.sin(Math.toRadians(giro)), fy = y + sube, fz = z - sale * Math.cos(Math.toRadians(giro));
+		return cual <= 0 ? null : Vida.poner(fx, fy, fz, () -> new FigurasBedrock.Ancla(nivel, "obra", ve).con("cual", cual).con("giro", Mth.wrapDegrees(giro + 180)));
 	}
 
 	private static void figura(ServerLevel nivel, JsonObject o) {

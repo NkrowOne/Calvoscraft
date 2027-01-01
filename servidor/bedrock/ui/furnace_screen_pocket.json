@@ -1,0 +1,1 @@
+{"namespace": "furnace_pocket", "furnace_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"calvos@pocket_containers.calvos_horno": {"layer": 1}}]}]}, "furnace_panel/root_panel": {"ignored": true}, "furnace_panel/hotbar_and_panels_stack_panel": {"ignored": true}, "furnace_panel/flying_item_renderer": {"layer": 40}}

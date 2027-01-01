@@ -223,7 +223,7 @@ public final class AvisosBedrock {
 
 	/** Sin colores, que los pone la tarjeta, y con la letra de la moneda en blanco para que no se tiña. */
 	private static String letras(ServerPlayer j, String texto) {
-		return texto.isEmpty() ? "" : Formularios.sinColor(Formularios.texto(j, Texto.de(texto))).replaceAll("([\uE000-\uF8FF]) ?", "§f$1§r");
+		return texto.isEmpty() ? "" : Formularios.sinColor(Formularios.texto(j, Texto.de(texto))).replaceAll("([\uE000-\uF8FF])[ \u00A0]?", "§f$1§r");
 	}
 
 	/** Las primeras frases que caben enteras; si no cabe ni una, hasta donde llegue. Lo demás se lee al abrirla. */
@@ -281,7 +281,7 @@ public final class AvisosBedrock {
 
 	/** Para reconocer el mensaje en la lista: sin lo que lleva delante, y hasta donde cabe en una línea. */
 	private static String principio(ServerPlayer j, Component texto) {
-		String t = Formularios.sinColor(Formularios.texto(j, texto)).replaceFirst("^[\uE000-\uF8FF\\s]+|^CC » ", "").strip();
+		String t = Formularios.sinColor(Formularios.texto(j, texto)).replaceFirst("^[\uE000-\uF8FF\\s\u00A0]+|^CC » ", "").strip();
 		return t.length() <= RENGLON ? t : t.substring(0, t.lastIndexOf(' ', RENGLON) > 0 ? t.lastIndexOf(' ', RENGLON) : RENGLON) + "…";
 	}
 

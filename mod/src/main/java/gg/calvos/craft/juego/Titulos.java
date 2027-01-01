@@ -57,12 +57,14 @@ final class Titulos {
 
 	/** La de un menú de Bedrock, donde también son ventanas los que en Java son un inventario: «Gorros - Calvomática». Si es el nombre de un vecino, él. */
 	static String enBedrock(String titulo) {
-		String cual = de(titulo);
+		// En Bedrock el punto medio se escribe como un guion.
+		String cual = de(titulo.replace(" - ", " · "));
 		if (cual != null) {
 			return cual;
 		}
 		return switch (titulo.replaceFirst(" [-·] .*", "")) {
 			case "Mi colección" -> "coleccion";
+			case "Se busca" -> "busca";
 			case "Tragaperras" -> "monedas";
 			case "Gorros" -> "gorros";
 			case "Títulos" -> "titulos";

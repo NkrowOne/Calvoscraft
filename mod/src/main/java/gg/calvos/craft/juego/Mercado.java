@@ -615,6 +615,7 @@ public final class Mercado {
 				});
 			}
 			if (this.pestana == Pestana.JUGADORES) {
+				a.entrada("Puestos de los jugadores", "ui/calvos/figura-mercado", List.of(linea("&7Aquí se vende lo que ponen otros jugadores. También puedes vender tus objetos o pedir los que buscas.")), List.of(new Aspecto.Toque(Aspecto.Papel.VERDE, "Vender un objeto", this::mios)));
 				int buscan = SeCompra.abiertos(this.jugador.getUUID()).size();
 				a.directo("blocks/chest_front", "Vender un objeto", this::mios).directo("items/book_writable", buscan == 0 ? "Se compra" : "Se compra (" + buscan + ")", () -> this.irse(SeCompra::abrir));
 			}

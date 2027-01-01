@@ -280,6 +280,11 @@ public final class MenuTaller extends Botonera {
 		}
 	}
 
+	@Override
+	protected String retrato() {
+		return this.pagina == Pagina.TRABAJOS && !this.objeto().isEmpty() ? Formularios.imagen(this.jugador, this.objeto()) : null;
+	}
+
 	/** El botón dorado de abajo, a la derecha. */
 	private void principal(ItemStack icono, Consumer<ServerPlayer> accion) {
 		// En un móvil salen en lista, por orden: esto va antes que las tarjetas.

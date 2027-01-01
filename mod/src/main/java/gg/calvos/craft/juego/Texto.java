@@ -79,7 +79,11 @@ public final class Texto {
 
 	/** Desde cinco cifras, con un espacio entre los millares: 15 000. */
 	public static String numero(int n) {
-		return n < 10000 ? String.valueOf(n) : n / 1000 + " " + String.format("%03d", n % 1000);
+		return n < 10000 ? String.valueOf(n) : grupos(n);
+	}
+
+	private static String grupos(int n) {
+		return n < 1000 ? String.valueOf(n) : grupos(n / 1000) + " " + String.format("%03d", n % 1000);
 	}
 
 	/** Un aviso del servidor en el chat. El color con el que empieza elige el icono: rojo, algo no se puede hacer; verde, ha salido bien. */

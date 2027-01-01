@@ -74,7 +74,7 @@ public final class Formularios {
 		Boton {
 			if (imagen == null) {
 				imagen = switch (sinColor(texto)) {
-					case "Volver" -> IMAGENES.get("arrow");
+					case "Volver" -> "ui/calvos/icono_volver";
 					case "Cerrar", "Cancelar", "Ahora no", "Más tarde" -> "ui/cancel";
 					case "Anterior", "Más reciente" -> "items/book_normal";
 					case "Añadir" -> "ui/color_plus";
@@ -94,6 +94,7 @@ public final class Formularios {
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), CABECERA = Pattern.compile("tabla=([^;]*[^;, ])(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
 	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)(?:;dibujo=([^;]+))?");
+	private static final Pattern SIMBOLOS = Pattern.compile("([✔✖→←▶★♪⚔]) ?");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -151,6 +152,9 @@ public final class Formularios {
 		IMAGENES.put("player_head", "ui/icon_steve");
 		for (String copa : List.of("atardecer", "marea", "menta", "rubi")) {
 			IMAGENES.put("calvoscraft:fiesta/copa_" + copa, "ui/calvos/copa-" + copa);
+		}
+		for (String plano : List.of("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo")) {
+			IMAGENES.put("calvoscraft:fiesta/" + plano, "ui/calvos/fiesta-" + plano.replace('_', '-'));
 		}
 		IMAGENES.put("calvoscraft:fiesta/bola", IMAGENES.get("calvoscraft:arma/bola_disco"));
 		// El cristal que flota en cada poste, del color de su barrio.
@@ -233,6 +237,22 @@ public final class Formularios {
 		return String.valueOf(l);
 	}
 
+	/** Con un solo símbolo que no tenga su letra, Bedrock cambia la de todo el texto: se ponen los dibujos del paquete o algo que sí tenga. */
+	private static String conSimbolos(UUID quien, String t, String codigo) {
+		return quien == null ? t : SIMBOLOS.matcher(t).replaceAll(m -> Matcher.quoteReplacement(switch (m.group(1)) {
+			case "✔" -> dibujado(quien, "hecho", codigo);
+			case "✖" -> dibujado(quien, "error", codigo);
+			case "→", "▶" -> "» ";
+			case "←" -> "« ";
+			default -> "";
+		}));
+	}
+
+	private static String dibujado(UUID quien, String icono, String codigo) {
+		String s = nombre(quien, "calvoscraft.icono." + icono, "");
+		return s.isEmpty() ? "" : "§f" + s + codigo;
+	}
+
 	private static void escribir(UUID quien, Component c, Style de, boolean boton, StringBuilder s) {
 		Style e = c.getStyle().applyTo(de);
 		StringBuilder codigo = new StringBuilder("§r");
@@ -248,7 +268,7 @@ public final class Formularios {
 			case PlainTextContents t -> {
 				String limpio = limpio(t.text());
 				if (!limpio.isEmpty()) {
-					s.append(codigo).append(limpio);
+					s.append(codigo).append(conSimbolos(quien, limpio, codigo.toString()));
 				}
 			}
 			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
@@ -477,10 +497,15 @@ public final class Formularios {
 
 	/** @param figura la de la cabecera, como en {@link Titulos}, o null si se sabe por el título */
 	static void lista(ServerPlayer j, String figura, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		if (Aspecto.caben(botones)) {
+		lista(j, figura, null, titulo, texto, botones, vale, alCerrar);
+	}
+
+	/** @param retrato el dibujo de lo que se trata, para enseñarlo en grande, o null */
+	static void lista(ServerPlayer j, String figura, String retrato, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		if (retrato == null && Aspecto.caben(botones)) {
 			Aspecto.fichas(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
 		} else {
-			Aspecto.lista(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
+			Aspecto.lista(j, figura, retrato, titulo(j, titulo), texto, botones, vale, alCerrar);
 		}
 	}
 
