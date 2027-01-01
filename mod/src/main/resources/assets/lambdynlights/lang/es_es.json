@@ -48,7 +48,7 @@
   "lambdynlights.option.light_sources.guardian_laser": "Rayo de los guardianes",
   "lambdynlights.option.light_sources.guardian_laser.tooltip": "Los rayos que disparan los guardianes iluminan.",
   "lambdynlights.option.light_sources.self": "Tu propia luz",
-  "lambdynlights.option.light_sources.sonic_boom": "Explosión sónica del Warden",
+  "lambdynlights.option.light_sources.sonic_boom": "Explosión del Warden",
   "lambdynlights.option.light_sources.sonic_boom.tooltip": "Las partículas de la explosión sónica del Warden iluminan.",
   "lambdynlights.option.light_sources.water_sensitive_check": "Apagar bajo el agua",
   "lambdynlights.option.mode": "Luz dinámica",
@@ -58,7 +58,7 @@
   "lambdynlights.tooltip.mode.1": "Lo que brilla ilumina a su alrededor aunque se mueva: por ejemplo, una antorcha en la mano de un jugador.",
   "lambdynlights.tooltip.mode.2": "%s y %s van un poco por detrás del movimiento, pero cargan menos.",
   "lambdynlights.tooltip.mode.3": "%s sigue el movimiento con suavidad.",
-  "lambdynlights.tooltip.self_light_source": "Lo que llevas en la mano ilumina a tu alrededor. Si usas unos sombreadores que ya lo hacen, puedes desactivarlo.",
+  "lambdynlights.tooltip.self_light_source": "Lo que llevas en la mano ilumina a tu alrededor. Si usas unos shaders que ya lo hacen, puedes desactivarlo.",
   "lambdynlights.tooltip.tnt_lighting": "Luz de la dinamita.\n• %s: no ilumina.\n• %s: ilumina siempre igual.\n• %s: ilumina más cuanto más cerca está de explotar.",
   "lambdynlights.tooltip.water_sensitive": "Algunos objetos, como las antorchas, no iluminan mientras están bajo el agua.",
   "modmenu.bluesky": "Bluesky"

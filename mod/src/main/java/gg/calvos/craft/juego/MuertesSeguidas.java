@@ -122,14 +122,16 @@ public final class MuertesSeguidas {
 		}
 	}
 
-	/** Recién reaparecido: dónde están las cosas y cuánto tiempo queda. */
+	/** Recién reaparecido: dónde están las cosas y quién puede abrir la tumba. */
 	static void renacer(ServerPlayer j) {
 		Grave tumba = ultima(j);
 		if (tumba == null || ((PlayerAdditions) j).graves$lastGrave() == -1) {
 			return;
 		}
-		String quedan = tumba.isProtected() ? "&fTu tumba guarda tus objetos, protegidos &e" + minutos(tumba) + "&f. " : "&fTu tumba sigue guardando tus objetos, pero ya puede abrirla cualquiera. ";
-		j.sendSystemMessage(Texto.aviso(quedan + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Contenido, ubicación y viaje por ¤" + ViajeTumba.PRECIO)));
+		String quien = !tumba.isProtected() ? "&fTu tumba sigue guardando tus objetos, pero ya puede abrirla cualquiera. "
+			: ((Ampliable) (Object) tumba).calvoscraft$compartida() ? "&fTus objetos están en tu tumba, pero quien te ha derrotado también puede abrirla. "
+			: "&fTu tumba guarda tus objetos sin fecha límite. Durante &e" + minutos(tumba) + "&f, solo puedes abrirla tú. ";
+		j.sendSystemMessage(Texto.aviso(quien + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Contenido, ubicación y viaje por ¤" + ViajeTumba.PRECIO)));
 	}
 
 	static long segundos(Grave tumba) {
@@ -137,8 +139,8 @@ public final class MuertesSeguidas {
 	}
 
 	private static String minutos(Grave tumba) {
-		long m = Math.round(segundos(tumba) / 60.0);
-		return m < 1 ? "menos de 1 minuto" : m == 1 ? "1 minuto más" : m + " minutos más";
+		long m = Math.max(1, Math.round(segundos(tumba) / 60.0));
+		return m == 1 ? "1 minuto" : m + " minutos";
 	}
 
 	/** El comando /tumba: lo mismo que se ve con la brújula. */

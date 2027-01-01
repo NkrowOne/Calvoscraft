@@ -193,7 +193,7 @@ public final class Pirateo {
 			return "Esta base es demasiado reciente. Vuelve dentro de unos días.";
 		}
 		if (hoy - b.asaltada < DIA || hoy - b.intentos.getOrDefault(j.getUUID(), 0L) < DIA) {
-			return "Esta base no se puede piratear otra vez hasta mañana.";
+			return "Esta base no se puede piratear otra vez hasta que pase un día.";
 		}
 		return null;
 	}
@@ -992,7 +992,7 @@ public final class Pirateo {
 			return Compras.faltan(j, PRECIO);
 		}
 		Bases.sumarPirata(j.getUUID());
-		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador y escribe &e/base"));
+		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador conectado y escribe &e/base"));
 		return Compras.hecha(j, PRECIO);
 	}
 }

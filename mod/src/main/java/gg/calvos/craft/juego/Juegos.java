@@ -20,6 +20,7 @@ import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -86,23 +87,31 @@ public final class Juegos {
 	/** Lo que se espera a los que se apuntan, y lo que queda en cuanto están todos. */
 	private static final int ESPERA = 60 * 20;
 	private static final int CORTA = 8 * 20;
+	/** Cuántos caben en una guardia. */
+	static final int CUPO = 4;
+	/** Lo que se espera en ella a quien quiera unirse, los minutos libres que necesita por delante y lo que pasa entre dos invitaciones a la misma persona. */
+	private static final int ESPERA_GUARDIA = 40 * 20, RATO = 12, REINVITA = 60 * 60 * 20;
 	/** La del segundo y el tercer juego del torneo, en los que ya están todos. */
 	private static final int SEGUIDO = 20 * 20;
 	/** La tarjeta de la convocatoria. */
 	static final String INVITACION = "juegos";
+	/** La de un amigo, con quién invita detrás. */
+	private static final String DE_AMIGO = "partida:";
 	/** La tarjeta de quien ya se ha apuntado: sigue a la vista hasta que empieza, con los que se van sumando. */
 	static final String APUNTADO = "apuntado";
 	private static final int CUENTA = 5 * 20;
 	private static final int FINAL = 7 * 20;
-	/** Un minuto del ritmo de los juegos, en tics. Para las pruebas, con -Dcalvoscraft.juegos es un segundo. */
+	/** Un minuto del ritmo de los juegos, en vigésimas de segundo. Para las pruebas, con -Dcalvoscraft.juegos es un segundo. */
 	private static final int MINUTO = System.getProperty("calvoscraft.juegos") == null ? 60 * 20 : 20;
-	/** Lo más que se separan dos votaciones cuando nadie vota; lo que tarda la primera al arrancar el servidor, y lo que se espera desde que hay con quién jugar. */
-	private static final int RITMO_MAXIMO = 120 * MINUTO, PRIMERA = 20 * MINUTO, COMPANIA = 5 * MINUTO;
-	/** Lo que se separan un juego y un globo de carga, y lo que espera el globo si está a punto de votarse. */
+	/** Lo que pasa de un juego a la votación del siguiente, y lo más que se separan cuando nadie vota; lo que tarda la primera al arrancar el servidor, y lo que se espera desde que hay con quién jugar. */
+	private static final int RITMO = 30 * MINUTO, RITMO_MAXIMO = 4 * RITMO, PRIMERA = 20 * MINUTO, COMPANIA = 5 * MINUTO;
+	/** Con menos conectados que estos, una votación sin votos no retrasa la siguiente: ya no se avisa a quien no ha hecho caso, y a los demás no hay por qué hacerlos esperar. */
+	private static final int POCOS = 5;
+	/** Lo que se separan un juego y un globo de carga, y lo que espera el globo, o quien quiere jugar por el récord, si está a punto de votarse. */
 	private static final int HUECO = 15 * MINUTO, CERCA = 5 * MINUTO;
 	/** Lo que tardan en volver a proponerse Los esbirros. */
 	private static final int DESCANSO_JEFES = 180 * MINUTO;
-	/** Lo que pasa sin avisos de otra partida quien ha recibido uno, y quien ha dicho que no o no ha hecho caso; si lo repite, se va doblando. El asalto y el torneo avisan siempre. */
+	/** Lo que pasa sin avisos de otra partida quien ha recibido uno, y quien ha dicho que no o no ha hecho caso a su tarjeta; si lo repite, se va doblando. El asalto y el torneo avisan siempre. */
 	private static final int CALMA = 20 * MINUTO, CALMA_NO = 60 * MINUTO;
 	/** Lo que queda para empezar cuando ya se sabe a qué se juega, y las partidas que se pueden encadenar votando al terminar. */
 	private static final int TRAS_SORTEO = 15 * 20, SEGUIDAS = 2;
@@ -115,7 +124,9 @@ public final class Juegos {
 	/** Lo que tarda en poder repetirse un golpe. */
 	private static final int GOLPE = 9;
 	/** Las personas con las que una partida cuenta como jugada en grupo en las misiones semanales. */
-	private static final int GRUPO = 3;
+	private static final int GRUPO = 2;
+	/** Entre dos, las rondas que hay que ganar. */
+	static final int RONDAS = 2;
 	private static final int PAGA_JEFE = 100, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 200, PAGA_JEFE_SOLO = 40;
 	private static final int PAGA_GANAR = 80, PAGA_SEGUNDO = 60, PAGA_JUGAR = 40;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
@@ -125,7 +136,7 @@ public final class Juegos {
 	);
 
 	/** Lo que distingue a cada juego en los títulos de Bedrock, por el nombre de su orden. */
-	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7");
+	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7", "guardia", "8");
 
 	private enum Fase {
 		NADA, VOTO, ESPERA, CUENTA, JUEGO, FINAL
@@ -136,6 +147,7 @@ public final class Juegos {
 		Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos"), b -> b.persistent(Obra.Estado.CODEC).copyOnDeath()
 	);
 
+	private static final long ARRANQUE = System.nanoTime();
 	private static Fase fase = Fase.NADA;
 	/** Tics desde que empezó la fase. */
 	private static int t;
@@ -149,6 +161,10 @@ public final class Juegos {
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
 	private static final Set<UUID> APUNTADOS = new LinkedHashSet<>();
+	/** Las invitaciones de amigos a esta votación y a su partida: «quien invita» «a quién». */
+	private static final Set<String> INVITADOS = new HashSet<>();
+	/** A quién invitará cada uno en cuanto vote o se apunte. */
+	private static final Map<UUID, Set<UUID>> ELEGIDOS = new HashMap<>();
 	/** Los últimos que se han enseñado en las tarjetas; nada, si no se ha enseñado ninguno en esta partida. */
 	private static List<UUID> caras;
 	/** Los que están ahora en el mundo de los juegos, con su partida. */
@@ -160,7 +176,7 @@ public final class Juegos {
 	private static Votacion votacion;
 	/** Hasta qué tic de la espera se ve el sorteo. */
 	private static int revela;
-	/** Si juega quien está sin nadie más en el servidor, por el récord. */
+	/** Si es una partida de una sola persona, por el récord. */
 	private static boolean solo;
 	/** Las partidas que llevan encadenadas los mismos jugadores. */
 	private static int seguidas;
@@ -175,12 +191,15 @@ public final class Juegos {
 	private static final Map<UUID, Integer> CALLADOS = new HashMap<>(), VIENEN = new HashMap<>();
 	/** Las veces seguidas que cada uno ha dejado pasar la votación sin contestar. */
 	private static final Map<UUID, Integer> CALLAN = new HashMap<>();
+	/** Hasta cuándo no se vuelve a invitar a cada uno a una guardia. */
+	private static final Map<UUID, Integer> CONVOCADOS = new HashMap<>();
 
 	private Juegos() {
 	}
 
-	private static int ahora() {
-		return CalvosCraft.servidor().getTickCount();
+	/** Las vigésimas de segundo que han pasado de verdad. No son los tics del servidor: sin nadie conectado se paran, y quien entra después esperaría lo que faltaba el día anterior. */
+	static int ahora() {
+		return (int) ((System.nanoTime() - ARRANQUE) / 50_000_000);
 	}
 
 	public static boolean juega(Entity j) {
@@ -246,7 +265,7 @@ public final class Juegos {
 
 	/** Si hay una partida, acaba de terminar o se va a votar enseguida: el globo de carga espera para no juntar los avisos. */
 	static boolean ocupados() {
-		return fase != Fase.NADA || ahora() - jugado < HUECO || !Marcador.apagado() && (Asalto.cerca() || Torneo.cerca() || acompanados >= 0 && falta() < CERCA);
+		return fase != Fase.NADA && !solo && !deGuardia() || ahora() - jugado < HUECO || !Marcador.apagado() && (Asalto.cerca() || Torneo.cerca() || acompanados >= 0 && falta() < CERCA);
 	}
 
 	/** Acaba de aterrizar un globo de carga: la votación siguiente deja un rato para ir a por él. */
@@ -256,10 +275,9 @@ public final class Juegos {
 
 	// --- Cuándo toca ----------------------------------------------------------------------------------
 
-	/** Del final de un juego a la votación del siguiente: cuantos más hay, menos se espera. */
+	/** Del final de un juego a la votación del siguiente. */
 	private static int ritmo() {
-		int hay = conectados().size();
-		return Math.min(RITMO_MAXIMO, (hay >= 15 ? 30 : hay >= 5 ? 45 : 60) * MINUTO << desiertas);
+		return conectados().size() < POCOS ? RITMO : Math.min(RITMO_MAXIMO, RITMO << desiertas);
 	}
 
 	/** Los tics que faltan para la siguiente votación, si hay al menos dos personas. */
@@ -302,6 +320,7 @@ public final class Juegos {
 		t = 0;
 		espera = votacion.dura();
 		APUNTADOS.clear();
+		INVITADOS.clear();
 	}
 
 	/** PROVISIONAL: una votación solo para quien la pide (PruebasAvisos). */
@@ -336,6 +355,7 @@ public final class Juegos {
 			if (!Votacion.conTarjeta(j) && !AvisosBedrock.puede(j)) {
 				votado(j);
 			}
+			traer(j);
 		}
 	}
 
@@ -405,6 +425,8 @@ public final class Juegos {
 
 	/** Se acaba de votar. Si hay con quién jugar, sale un voto; si no, se queda para otro rato. */
 	private static void sortear(List<ServerPlayer> hay) {
+		ELEGIDOS.clear();
+		hay.forEach(j -> Peticiones.quitarTodas(j, DE_AMIGO));
 		if (!votacion.otra()) { // A quien no hace caso, cada vez se le pregunta menos.
 			for (UUID id : votacion.callan()) {
 				CALLADOS.put(id, ahora() + (CALMA_NO << Math.min(2, CALLAN.merge(id, 1, Integer::sum) - 1)));
@@ -452,6 +474,9 @@ public final class Juegos {
 	/** Lo que encabeza las tarjetas de la convocatoria: de qué es y cuántos van. */
 	private static String cabecera() {
 		int n = APUNTADOS.size();
+		if (deGuardia()) {
+			return "Juegos del Calvo · " + n + " de " + CUPO;
+		}
 		return (asalto ? "Asalto del Rey Creeper" : torneo ? "Torneo de los viernes" : "Juegos del Calvo") + (n == 0 ? "" : n == 1 ? " · 1 apuntado" : " · " + n + " apuntados");
 	}
 
@@ -468,7 +493,7 @@ public final class Juegos {
 	}
 
 	static int hasta(ServerPlayer j, Tipo cual) {
-		return Marcador.cabe(j.getUUID(), cual == Tipo.ESBIRROS ? PAGA_JEFE_TOPE : PAGA_GANAR);
+		return Marcador.cabe(j.getUUID(), cual == Tipo.GUARDIA ? Guardia.premio(true) : cual == Tipo.ESBIRROS ? PAGA_JEFE_TOPE : PAGA_GANAR);
 	}
 
 	/** Los nombres de los apuntados, para leerlos de corrido. */
@@ -539,7 +564,8 @@ public final class Juegos {
 			return false;
 		}
 		int quedan = Math.max(1, espera - t);
-		return Peticiones.mostrar(j, new PeticionPayload(APUNTADO, "juego_" + partida.tipo.clave(), null, cabecera(), partida.tipo.nombre, "Estás en la lista. " + (quienFalta().isEmpty() ? "" : quienFalta() + ". ") + lista(), "Ver los juegos", "Salir de la lista", quedan, votacion == null ? ESPERA : TRAS_SORTEO), "/juegos", "/juegos salir");
+		boolean adelanta = puedeAdelantar(j);
+		return Peticiones.mostrar(j, new PeticionPayload(APUNTADO, "juego_" + partida.tipo.clave(), null, cabecera(), partida.tipo.nombre, solo ? "Juegas por el récord. " + aBatir(j, partida.tipo) : "Estás en la lista. " + (quienFalta().isEmpty() ? "" : quienFalta() + ". ") + lista(), adelanta ? "Empezar ya" : "Ver los juegos", "Salir de la lista", quedan, deGuardia() ? ESPERA_GUARDIA : votacion == null ? ESPERA : TRAS_SORTEO), adelanta ? "/juegos guardia" : "/juegos", "/juegos salir");
 	}
 
 	/** Deja lista la partida: mientras se espera, se coloca el escenario. @return si se puede jugar */
@@ -560,12 +586,13 @@ public final class Juegos {
 		return true;
 	}
 
-	/** Sin votar: el torneo, el asalto y lo que empieza un administrador o quien está sin nadie más. */
+	/** Sin votar: el torneo, el asalto, lo que empieza un administrador y las partidas por el récord. */
 	private static void convocar(Tipo cual, ServerPlayer quien) {
 		if (!preparar(cual, solo ? CORTA : torneo && !Torneo.primera() ? SEGUIDO : ESPERA)) {
 			return;
 		}
 		APUNTADOS.clear();
+		INVITADOS.clear();
 		if (torneo && !Torneo.primera()) {
 			APUNTADOS.addAll(Torneo.siguen());
 			return; // El resto ya sabe que hay torneo: puede entrar desde /juegos.
@@ -574,6 +601,9 @@ public final class Juegos {
 			APUNTADOS.add(quien.getUUID());
 		}
 		caras();
+		if (solo) {
+			return; // Es de una sola persona: a los demás no se les avisa.
+		}
 		for (ServerPlayer j : conectados()) {
 			boolean cita = asalto || torneo;
 			if (j == quien || !cita && ahora() < CALLADOS.getOrDefault(j.getUUID(), 0)) {
@@ -593,16 +623,27 @@ public final class Juegos {
 		}
 	}
 
-	/** Sin nadie más conectado no hay a quién preguntar: puede jugar por el récord a los juegos que lo admiten. */
-	static boolean sinCompania() {
-		return fase == Fase.NADA && !Marcador.apagado() && conectados().size() == 1;
+	/**
+	 * Por el récord se juega sin compañía y cuando se quiera, a los juegos que lo admiten. Solo hay una partida a la vez, así que no se empieza una si está a punto de votarse o de llegar una cita.
+	 * @return por qué no se puede ahora, o null si se puede
+	 */
+	static String ocupado() {
+		return Marcador.apagado() ? "Los juegos están desactivados por ahora" : fase == Fase.VOTO ? "Hay una votación en marcha" : fase != Fase.NADA ? "Hay una partida en marcha"
+			: Torneo.cerca() || Torneo.enMarcha() || Asalto.cerca() ? "Está a punto de empezar un evento" : acompanados >= 0 && falta() < CERCA ? "Está a punto de empezar una votación" : null;
+	}
+
+	/** Lo que hay que superar: su mejor marca y el récord. */
+	private static String aBatir(ServerPlayer j, Tipo cual) {
+		int mia = Marcador.propia(cual.clave(), j.getUUID());
+		Marcador.Marca m = Marcador.marca(cual.clave());
+		return m == null ? "Aún no lo ha conseguido nadie." : m.quien.equals(j.getUUID()) ? "Es tuyo: " + cual.medida(m.valor) + "." : "Lo tiene " + Parcelas.nombre(m.quien) + ": " + cual.medida(m.valor) + "." + (mia == 0 ? "" : " Tu mejor marca: " + cual.medida(mia) + ".");
 	}
 
 	static void jugarSolo(ServerPlayer j, Tipo cual) {
-		if (!sinCompania() || !cual.conMarca()) {
+		if (!cual.conMarca()) {
 			MenuJuegos.abrir(j);
-		} else if (Torneo.cerca() || Asalto.cerca()) {
-			encima(j, "&fEstá a punto de empezar un evento");
+		} else if (ocupado() instanceof String por) {
+			encima(j, "&f" + por + ". Inténtalo después");
 		} else if (ahora() - acabo < DESCANSO) {
 			encima(j, "&fEl escenario se está limpiando. Disponible en &e" + (DESCANSO - ahora() + acabo + 19) / 20 + " s");
 		} else if (puede(j)) {
@@ -617,6 +658,10 @@ public final class Juegos {
 	private static void empezar(ServerPlayer j, Tipo cual) {
 		if (fase != Fase.NADA || Torneo.enMarcha() || ahora() - acabo < DESCANSO) {
 			encima(j, "&fHay una partida en marcha o acaba de terminar");
+		} else if (cual == Tipo.GUARDIA) {
+			if (puede(j)) {
+				convocarGuardia(j);
+			}
 		} else if (!cual.convocable()) {
 			encima(j, "&f" + cual.nombre + " solo sale en el asalto: &esábado a las 22:00");
 		} else if (puede(j)) {
@@ -624,6 +669,80 @@ public final class Juegos {
 			alDia();
 			nota(j);
 		}
+	}
+
+	// --- La guardia -----------------------------------------------------------------------------------
+
+	/** Si lo que hay en marcha es una guardia. */
+	static boolean deGuardia() {
+		return partida != null && partida.tipo == Tipo.GUARDIA;
+	}
+
+	/** Por qué no se puede empezar ahora una guardia, o null si se puede. Dura más que una partida por el récord: tiene que haber terminado cuando llegue la votación o el evento. */
+	static String sinRato() {
+		if (ocupado() instanceof String por) {
+			return por;
+		}
+		return Caza.enMarcha() ? "La noche de caza está en marcha" : Caza.cerca(RATO) ? "Falta poco para la noche de caza" : Asalto.cerca(RATO) ? "Falta poco para el asalto" : Torneo.cerca(RATO) ? "Falta poco para el torneo"
+			: acompanados >= 0 && falta() < RATO * MINUTO ? "Falta poco para la próxima votación" : null;
+	}
+
+	/** La orden /juegos guardia: la empieza o, si ya hay una esperando, se une. Si la repite el primero de la lista, no se espera a nadie más. */
+	static void guardia(ServerPlayer j) {
+		if (juega(j) || fase == Fase.ESPERA && deGuardia() && !APUNTADOS.contains(j.getUUID())) {
+			participar(j);
+		} else if (puedeAdelantar(j)) {
+			espera = t + CORTA;
+			Peticiones.acortar(INVITACION, CORTA);
+			alDia();
+			nota(j);
+		} else if (apuntado(j) && deGuardia()) {
+			nota(j);
+		} else if (sinRato() instanceof String por) {
+			encima(j, "&f" + por + ". Inténtalo después");
+		} else if (!Viajes.estaEnCasa(j)) {
+			viajar(j, () -> guardia(j));
+		} else if (ahora() - acabo < DESCANSO) {
+			encima(j, "&fEl escenario se está limpiando. Disponible en &e" + (DESCANSO - ahora() + acabo + 19) / 20 + " s");
+		} else if (puede(j)) {
+			convocarGuardia(j);
+		}
+	}
+
+	/** Si es el primero de la lista de una guardia y aún se espera a más gente. */
+	static boolean puedeAdelantar(ServerPlayer j) {
+		return deGuardia() && fase == Fase.ESPERA && espera - t > CORTA && !APUNTADOS.isEmpty() && APUNTADOS.iterator().next().equals(j.getUUID());
+	}
+
+	/** Si ya no cabe nadie más. Quien viene de camino tiene su sitio guardado. */
+	static boolean completa(ServerPlayer j) {
+		return deGuardia() && !APUNTADOS.contains(j.getUUID()) && !VIENEN.containsKey(j.getUUID()) && APUNTADOS.size() + VIENEN.size() >= CUPO;
+	}
+
+	/** No se avisa a todo el servidor: solo a los amigos de quien la empieza, sin sonido y como mucho una vez cada hora. Los demás la ven en /juegos y se pueden unir. */
+	private static void convocarGuardia(ServerPlayer quien) {
+		if (!preparar(Tipo.GUARDIA, ESPERA_GUARDIA)) {
+			return;
+		}
+		APUNTADOS.clear();
+		APUNTADOS.add(quien.getUUID());
+		String nombre = quien.getGameProfile().name();
+		for (ServerPlayer j : conectados()) {
+			if (j == quien || !Amistades.son(quien.getUUID(), j.getUUID()) || !Notificaciones.quiere(j, Notificaciones.Tipo.JUEGOS) || ahora() < Math.max(CALLADOS.getOrDefault(j.getUUID(), 0), CONVOCADOS.getOrDefault(j.getUUID(), 0))) {
+				continue;
+			}
+			CONVOCADOS.put(j.getUUID(), ahora() + REINVITA);
+			boolean fuera = !Viajes.estaEnCasa(j);
+			String que = "Te invita " + nombre + ". " + (fuera ? "Se juega en la ciudad: viajas al aceptar." : Tipo.GUARDIA.breve + " durante cinco oleadas.");
+			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_guardia", null, cabecera(), Tipo.GUARDIA.nombre, premio(j, Tipo.GUARDIA) + que, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA_GUARDIA, ESPERA_GUARDIA), "/juegos participar", "", fuera)) {
+				continue;
+			}
+			var linea = Texto.aviso("&e" + nombre + " &fte invita a La guardia de la fortaleza. Empieza en " + ESPERA_GUARDIA / 20 + " segundos. ");
+			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
+				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + Tipo.GUARDIA.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+		}
+		alDia();
+		nota(quien);
 	}
 
 	private static String numero(int n) {
@@ -659,7 +778,9 @@ public final class Juegos {
 
 	/** Ha contestado que no: que no se le insista. */
 	static void callar(ServerPlayer j) {
-		CALLADOS.put(j.getUUID(), ahora() + CALMA_NO);
+		if (!deGuardia()) { // Quien no quiere una guardia puede querer la próxima votación.
+			CALLADOS.put(j.getUUID(), ahora() + CALMA_NO);
+		}
 		if (fase == Fase.ESPERA) {
 			comoVolver(j, "&f");
 		}
@@ -679,9 +800,14 @@ public final class Juegos {
 		});
 	}
 
+	/** Si la partida es de una sola persona, por el récord: los demás solo pueden mirarla. */
+	static boolean porElRecord() {
+		return solo;
+	}
+
 	/** Si se está convocando una partida y aún no se ha apuntado. */
 	static boolean espera(ServerPlayer j) {
-		return fase == Fase.ESPERA && !APUNTADOS.contains(j.getUUID());
+		return fase == Fase.ESPERA && !solo && !APUNTADOS.contains(j.getUUID()) && !completa(j);
 	}
 
 	private static void nota(ServerPlayer j) {
@@ -698,6 +824,10 @@ public final class Juegos {
 			encima(j, "&fYa estás en la partida");
 		} else if (fase == Fase.NADA || fase == Fase.VOTO || fase == Fase.FINAL) {
 			MenuJuegos.abrir(j);
+		} else if (fase == Fase.ESPERA && solo && !APUNTADOS.contains(j.getUUID())) {
+			encima(j, "&fPodrás ver la partida en &e" + faltan() + " s");
+		} else if (fase == Fase.ESPERA && completa(j)) {
+			encima(j, "&fLa guardia está completa. Podrás verla en &e" + faltan() + " s");
 		} else if (fase == Fase.ESPERA && !APUNTADOS.contains(j.getUUID()) && !Viajes.estaEnCasa(j)) {
 			viajar(j);
 		} else if (!puede(j)) {
@@ -716,9 +846,88 @@ public final class Juegos {
 			alDia();
 			sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1);
 			nota(j);
+			traer(j);
 		} else {
 			entrar(j, false, 0, 1);
-			titulo(j, "", "&fVuela para ver mejor. &eLanza tomates", 5, 50, 15);
+			titulo(j, "", "&fVuela para ver mejor" + (conTomates(j) ? ". &eLanza tomates" : ""), 5, 50, 15);
+		}
+	}
+
+	// --- Invitar a un amigo ---------------------------------------------------------------------------
+
+	/** Si se está votando o esperando a que empiece la partida. */
+	private static boolean abierta() {
+		return fase == Fase.VOTO || fase == Fase.ESPERA;
+	}
+
+	/** Si participa y aún puede invitar a esa persona. */
+	static boolean invitable(ServerPlayer j, UUID id) {
+		return abierta() && apuntado(j) && !APUNTADOS.contains(id) && !INVITADOS.contains(j.getUUID() + " " + id);
+	}
+
+	/** @return lo que se le dice, o null si antes tiene que votar o apuntarse: se le abre el menú */
+	static String invitar(ServerPlayer j, UUID quien) {
+		UUID id = Cuentas.titular(quien);
+		String nombre = Parcelas.nombre(id);
+		if (!Amistades.son(j.getUUID(), id)) {
+			return "Solo puedes invitar a tus amigos. Envíale antes una solicitud a " + nombre + ".";
+		}
+		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (otro == null || !Amistades.enLinea(j.getUUID(), id)) {
+			return nombre + " no está en línea.";
+		}
+		if (Marcador.apagado()) {
+			return "Los Juegos del Calvo están desactivados.";
+		}
+		if (abierta() && APUNTADOS.contains(id)) {
+			return nombre + " ya participa.";
+		}
+		if (!abierta() || !apuntado(j)) { // Se guarda: la recibe en cuanto vote o se apunte quien invita.
+			ELEGIDOS.computeIfAbsent(j.getUUID(), k -> new LinkedHashSet<>()).add(id);
+			if (abierta()) {
+				MenuJuegos.abrir(j, (fase == Fase.VOTO ? "Vota un juego y " : "Participa y ") + nombre + " recibirá tu invitación.");
+				return null;
+			}
+			CALLADOS.remove(j.getUUID()); // Quiere jugar: que no se le pase la votación.
+			String cuando = cuando();
+			return "Cuando votes el próximo juego, " + nombre + " recibirá tu invitación." + (fase == Fase.NADA ? " Próxima votación: " + cuando.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + cuando.substring(1) + "." : "");
+		}
+		if (!INVITADOS.add(j.getUUID() + " " + id)) {
+			return "Ya has invitado a " + nombre + ".";
+		}
+		if (!Nombres.ignora(otro, j)) {
+			CALLADOS.put(id, ahora() + CALMA);
+			boolean tarjeta = convidar(j, otro); // Con una basta. Si solo le llega la línea del chat, la que tenga se queda.
+			if (tarjeta && fase == Fase.VOTO) {
+				votacion.apartar(otro);
+			} else if (tarjeta) {
+				Peticiones.quitar(otro, INVITACION);
+			}
+		}
+		return "Has invitado a " + nombre + (fase == Fase.VOTO ? " a votar el próximo juego." : " a «" + partida.tipo.nombre + "».");
+	}
+
+	/** @return si le ha salido la tarjeta */
+	private static boolean convidar(ServerPlayer j, ServerPlayer otro) {
+		String yo = j.getGameProfile().name();
+		boolean vota = fase == Fase.VOTO;
+		int quedan = Math.max(20, espera - t);
+		String a = vota ? "votar el próximo juego" : "jugar a «" + partida.tipo.nombre + "»", orden = vota ? "/juegos" : "/juegos participar";
+		String detalle = "Te invita a " + a + ". " + (vota ? "" : premio(otro, partida.tipo)) + (Viajes.estaEnCasa(otro) ? "" : "Se juega en la ciudad.");
+		boolean tarjeta = Peticiones.mostrar(otro, new PeticionPayload(DE_AMIGO + j.getUUID(), "", j.getUUID(), "Juegos del Calvo", yo, detalle.strip(), vota ? "Votar" : "Participar", "Ahora no", quedan, Math.max(quedan, ESPERA)), orden, "");
+		if (!tarjeta) {
+			var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a " + a + ". ");
+			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas))));
+		}
+		return tarjeta;
+	}
+
+	/** Acaba de votar o de apuntarse: ya no espera ninguna invitación, y salen las que había guardado. */
+	private static void traer(ServerPlayer j) {
+		Peticiones.quitarTodas(j, DE_AMIGO);
+		Set<UUID> suyos = ELEGIDOS.remove(j.getUUID());
+		if (suyos != null) {
+			suyos.stream().map(id -> invitar(j, id)).filter(java.util.Objects::nonNull).forEach(dice -> j.sendSystemMessage(Texto.aviso("&f" + dice)));
 		}
 	}
 
@@ -790,7 +999,7 @@ public final class Juegos {
 	}
 
 	/** Mirando al centro del escenario. */
-	private static void llevar(Jugador p, Vec3 a) {
+	static void llevar(Jugador p, Vec3 a) {
 		double dx = partida.cx + 0.5 - a.x, dz = 0.5 - a.z, alto = partida.suelo + 1 - a.y;
 		float giro = (float) Math.toDegrees(Math.atan2(-dx, dz)), cabeza = Mth.clamp((float) -Math.toDegrees(Math.atan2(alto, Math.hypot(dx, dz))) + 6, -30, 40);
 		p.j.teleportTo(partida.nivel, a.x, a.y, a.z, Set.of(), giro, cabeza, true);
@@ -835,9 +1044,17 @@ public final class Juegos {
 		}
 	}
 
+	/** Quien juega por el récord no compite con quien mira. En la guardia, los que caen sí los tienen, para ayudar a los suyos. */
+	private static boolean conTomates(ServerPlayer j) {
+		return !solo && (!deGuardia() || DENTRO.get(j.getUUID()) instanceof Jugador p && p.juega);
+	}
+
 	private static void tomates(ServerPlayer j) {
+		if (!conTomates(j)) {
+			return;
+		}
 		// En Bedrock solo se lanza lo que ya se lanza de por sí.
-		ItemStack i = Bedrock.es(j) ? Partida.objeto(Items.SNOWBALL, "&fBola de arroz", "&7Lánzala a los que siguen jugando") : Partida.objeto(Items.BEETROOT, "&cTomate", "&7Lánzalo a los que siguen jugando");
+		ItemStack i = Partida.objeto(Bedrock.es(j) ? Items.SNOWBALL : Items.BEETROOT, "&cTomate", "&7Lánzalo a los que siguen jugando");
 		i.setCount(16);
 		j.getInventory().setItem(0, i);
 	}
@@ -917,6 +1134,9 @@ public final class Juegos {
 
 	/** Cae uno o varios a la vez: quedan en el mismo puesto. */
 	static void eliminar(List<Jugador> caen) {
+		if (otraRonda(caen)) {
+			return;
+		}
 		int puesto = partida.vivos().size();
 		caen.forEach(p -> {
 			p.vivo = false;
@@ -937,9 +1157,36 @@ public final class Juegos {
 		}
 	}
 
+	/** Entre dos, los juegos de tirar o dejar fuera al otro van al mejor de tres: con una sola caída durarían segundos. Si caen a la vez, esa ronda no cuenta. @return si la partida sigue */
+	private static boolean otraRonda(List<Jugador> caen) {
+		if (!partida.alMejorDeTres()) {
+			return false;
+		}
+		if (caen.size() == 1 && ++caen.getFirst().perdidas == RONDAS) {
+			return false;
+		}
+		List<Jugador> l = partida.vivos();
+		for (Jugador p : caen) {
+			decir("&c✖ &f" + partida.frase(p));
+			partida.polvo(ParticleTypes.CLOUD, p.j.position(), 12, 0.3, 0.6, 0.05);
+			partida.repetir(p);
+		}
+		for (Jugador p : l) {
+			boolean pierde = caen.contains(p);
+			titulo(p.j, "&e&l" + partida.marcador(p), caen.size() > 1 ? "&fHabéis caído a la vez: esta ronda no cuenta" : l.stream().allMatch(o -> o.perdidas == RONDAS - 1) ? "&fLa siguiente ronda decide" : pierde ? "&fHas perdido la ronda" : "&fHas ganado la ronda", 0, 40, 10);
+			sonar(p.j, pierde ? SoundEvents.PLAYER_BURP : SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F, pierde ? 0.7F : 1);
+		}
+		return true;
+	}
+
+	/** Si no ha salido de la partida. Quien sale y vuelve a mirar es otro {@link Jugador}. */
+	static boolean sigue(Jugador p) {
+		return DENTRO.get(Partida.id(p)) == p;
+	}
+
 	/** Uno que estaba mirando vuelve a jugar. @return si sigue aquí */
 	static boolean volver(Jugador p, Vec3 donde, String debajo) {
-		if (DENTRO.get(Partida.id(p)) != p) {
+		if (!sigue(p)) {
 			return false;
 		}
 		p.vivo = true;
@@ -1142,7 +1389,11 @@ public final class Juegos {
 		APUNTADOS.removeIf(id -> servidor.getPlayerList().getPlayer(id) == null);
 		int faltan = espera - t, minimo = minimo();
 		caras();
-		if (APUNTADOS.size() >= minimo && faltan > CORTA && conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID()))) {
+		boolean completa = deGuardia() && APUNTADOS.size() >= CUPO;
+		if (completa) {
+			conectados().forEach(j -> Peticiones.quitar(j, INVITACION));
+		}
+		if (APUNTADOS.size() >= minimo && faltan > CORTA && (completa || conectados().stream().allMatch(j -> APUNTADOS.contains(j.getUUID())))) {
 			espera = t + CORTA;
 			Peticiones.acortar(INVITACION, CORTA);
 			faltan = CORTA;
@@ -1156,12 +1407,16 @@ public final class Juegos {
 				}
 				continue; // Ya lo lee en su tarjeta.
 			}
-			encima(j, "&6" + (torneo ? Torneo.cual() + " &7· &f" : "") + partida.tipo.nombre + " &7· " + (torneo ? "" : "&fEmpieza en ") + "&e" + Math.max(0, faltan / 20) + " s &7· &f" + (!quienFalta().isEmpty() ? quienFalta() : APUNTADOS.size() == 1 ? "Nadie más por ahora" : APUNTADOS.size() + " apuntados"));
+			encima(j, "&6" + (torneo ? Torneo.cual() + " &7· &f" : "") + partida.tipo.nombre + " &7· " + (torneo ? "" : "&fEmpieza en ") + "&e" + Math.max(0, faltan / 20) + " s &7· &f" + (!quienFalta().isEmpty() ? quienFalta() : solo ? "Por el récord" : APUNTADOS.size() == 1 ? "Nadie más por ahora" : APUNTADOS.size() + " apuntados"));
 			if (faltan > 0 && faltan <= 60) {
 				sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.6F, 1.2F);
 			}
 		}
 		caminantes(servidor);
+		if (deGuardia() && APUNTADOS.isEmpty() && VIENEN.isEmpty()) {
+			acabar(); // La ha dejado quien la empezó: que no se quede esperando.
+			return;
+		}
 		if (faltan > 0 || !colocado || !VIENEN.isEmpty()) {
 			return;
 		}
@@ -1190,20 +1445,23 @@ public final class Juegos {
 			conectados().forEach(j -> {
 				Peticiones.quitar(j, INVITACION);
 				Peticiones.quitar(j, APUNTADO);
+				Peticiones.quitarTodas(j, DE_AMIGO);
 			});
+			ELEGIDOS.clear();
 		}
 		fase = a;
 		t = 0;
 	}
 
 	private static void empezar(List<ServerPlayer> van) {
+		van.forEach(Recorrido::callar);
 		barra = new ServerBossEvent(UUID.randomUUID(), Texto.de("&f" + partida.tipo.nombre), partida.tipo.color, BossEvent.BossBarOverlay.PROGRESS);
 		java.util.Collections.shuffle(van);
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
 			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE) || Bedrock.es(van.get(i)); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
 			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
-			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas));
+			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas + (van.size() == 2 && partida.tipo.rondas() ? " Sois dos: gana quien se lleve dos rondas." : "")));
 		}
 		partida.preparar();
 		pasar(Fase.CUENTA);
@@ -1247,7 +1505,7 @@ public final class Juegos {
 			barra.setProgress(Mth.clamp(partida.queda(), 0, 1));
 			barra.setName(Texto.de(partida.barra()));
 			for (Jugador p : partida.todos) {
-				String linea = DENTRO.containsKey(Partida.id(p)) ? partida.linea(p) : "";
+				String linea = sigue(p) ? partida.linea(p) : "";
 				if (!linea.isEmpty()) {
 					encima(p.j, linea);
 				}
@@ -1282,10 +1540,11 @@ public final class Juegos {
 			return;
 		}
 		partida.rematar();
-		boolean enGrupo = partida.jugaban() >= GRUPO;
-		for (Jugador p : partida.todos) {
-			if (p.juega && DENTRO.containsKey(Partida.id(p)) && p.participa()) {
+		boolean enGrupo = partida instanceof Guardia g ? g.enGrupo() : partida.jugaban() >= GRUPO;
+		for (Jugador p : partida instanceof Guardia g ? g.cuentan() : partida.todos) {
+			if (p.juega && sigue(p) && p.participa()) {
 				Semana.sumar(p.j, "juegos", 1);
+				Recorrido.hecho(p.j, Recorrido.Sello.PARTIDA);
 				if (enGrupo) {
 					Semana.sumar(p.j, "grupo", 1);
 				}
@@ -1296,21 +1555,32 @@ public final class Juegos {
 			pasar(Fase.FINAL);
 			return;
 		}
+		if (partida instanceof Guardia g) {
+			quietos();
+			g.premiar(List.copyOf(DENTRO.values()), FINAL - 20);
+			pasar(Fase.FINAL);
+			return;
+		}
 		if (partida.juntos()) {
 			repartirJuntos();
 			pasar(Fase.FINAL);
 			return;
 		}
-		List<Jugador> ganan = partida.vivos().stream().toList();
+		List<Jugador> ganan = partida.ganan();
 		long n = partida.jugaban();
 		if (n == 1) {
 			int s = partida.marca();
 			Jugador p = partida.todos.stream().filter(x -> x.juega).findFirst().orElseThrow();
-			if (DENTRO.containsKey(Partida.id(p))) {
+			if (sigue(p)) {
 				var antes = Marcador.marca(partida.tipo.clave());
-				boolean mejor = s > 0 && Marcador.marcar(partida.tipo.clave(), Partida.id(p), s);
-				titulo(p.j, mejor ? "&6&l¡Récord!" : "&f&l" + partida.tipo.medida(s), mejor ? "&fLa mejor marca: &e" + partida.tipo.medida(s) : antes == null ? "" : "&fRécord: &e" + Parcelas.nombre(antes.quien) + "&f, " + antes.valor, 0, FINAL - 20, 10);
-				sonar(p.j, mejor ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
+				int mia = Marcador.propia(partida.tipo.clave(), Partida.id(p));
+				boolean mejor = s > 0 && Marcador.marcar(partida.tipo.clave(), Partida.id(p), s), supera = s > mia && mia > 0;
+				titulo(p.j, mejor ? "&6&l¡Récord!" : supera ? "&a&l¡Tu mejor marca!" : "&f&l" + partida.tipo.medida(s), (mejor || supera ? "&e" + partida.tipo.medida(s) : mia == 0 ? "" : "&fTu mejor marca: &e" + mia)
+					+ (mejor || antes == null ? "" : (supera || mia > 0 ? " &7· " : "") + "&fRécord: &e" + antes.valor), 0, FINAL - 20, 10);
+				if (!mejor && antes != null) {
+					p.j.sendSystemMessage(Texto.aviso("&f" + partida.tipo.nombre + ": &e" + partida.tipo.medida(s) + "&f. " + aBatir(p.j, partida.tipo).replace("Lo tiene", "El récord lo tiene").replace("Es tuyo", "El récord es tuyo")));
+				}
+				sonar(p.j, mejor || supera ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, 0.8F, 1);
 			}
 			pasar(Fase.FINAL);
 			return;
@@ -1318,7 +1588,7 @@ public final class Juegos {
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		for (Jugador p : partida.todos) {
 			// Quien se va a media partida o se queda quieto no cobra ni puntúa: así no compensa entrar y salir.
-			if (!p.juega || !DENTRO.containsKey(Partida.id(p)) || !p.participa()) {
+			if (!p.juega || !sigue(p) || !p.participa()) {
 				continue;
 			}
 			boolean gana = ganan.contains(p), segundo = !gana && p.puesto == 2 && n > 2;
@@ -1376,7 +1646,7 @@ public final class Juegos {
 
 	private static void quietos() {
 		for (Jugador p : partida.todos) {
-			if (p.juega && !p.participa() && DENTRO.containsKey(Partida.id(p))) {
+			if (p.juega && !p.participa() && sigue(p)) {
 				p.j.sendSystemMessage(Texto.aviso("&fEsta vez no recibes premio: apenas has participado en la partida."));
 			}
 		}
@@ -1385,7 +1655,7 @@ public final class Juegos {
 	/** Por equipos cobra lo mismo todo el que gana; con dos jugadores, la mitad. */
 	private static void repartirEquipos() {
 		List<Jugador> ganan = partida.ganan();
-		List<Jugador> l = partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).toList();
+		List<Jugador> l = partida.todos.stream().filter(p -> p.juega && sigue(p)).toList();
 		boolean empate = ganan.size() == l.size() && l.size() > 1;
 		int parte = partida.jugaban() == 2 ? 2 : 1;
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
@@ -1424,7 +1694,7 @@ public final class Juegos {
 		boolean gana = partida.gana();
 		int n = (int) partida.jugaban();
 		int paga = !gana ? (PAGA_JUGAR + patio.porParte() * patio.superadas()) / (n == 1 ? 2 : 1) : n == 1 ? PAGA_JEFE_SOLO : Math.min(PAGA_JEFE_TOPE, PAGA_JEFE + PAGA_POR_CADA * n);
-		List<UUID> l = partida.todos.stream().filter(p -> p.juega && DENTRO.containsKey(Partida.id(p))).map(Partida::id).toList();
+		List<UUID> l = partida.todos.stream().filter(p -> p.juega && sigue(p)).map(Partida::id).toList();
 		Map<UUID, Integer> puntos = new HashMap<>(), monedas = new HashMap<>();
 		// Los puntos de la semana son para quien juega con otros: si no, bastaría con repetir sin compañía.
 		List<UUID> participan = l.stream().filter(id -> DENTRO.get(id).participa()).toList();
@@ -1511,7 +1781,7 @@ public final class Juegos {
 			partida.recoger();
 		}
 		acabo = ahora();
-		if (!solo && (votacion == null || !votacion.otra() || partida != null)) {
+		if (!solo && !deGuardia() && (votacion == null || !votacion.otra() || partida != null)) {
 			ultimo = acabo;
 			jugado = partida == null || fase == Fase.ESPERA ? jugado : acabo;
 		}
@@ -1606,11 +1876,13 @@ public final class Juegos {
 			literal("juegos")
 				.executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.abrir(j)))
 				.then(literal("participar").executes(c -> Comandos.con(c, (j, x) -> participar(j))))
+				.then(literal("guardia").executes(c -> Comandos.con(c, (j, x) -> guardia(j))))
 				.then(literal("salir").executes(c -> Comandos.con(c, (j, x) -> dejar(j))))
+				.then(MenuJuegos.invitar())
 				.then(literal("clasificacion").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.clasificacion(j))))
 				.then(literal("eventos").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.eventos(j))))
 				.then(literal("titulo").executes(c -> Comandos.con(c, (j, x) -> encima(j, Marcador.titulo(j.getUUID()) ? "&fLlevas puesto el título &dMáquina" : "&fEl título &dMáquina &fes de quien gana la semana"))))
-				.then(literal("votar").then(juego(Tipo::convocable).executes(c -> Comandos.con(c, (j, x) -> votar(j, votacion() == null ? -1 : votacion.opciones.indexOf(cual(x)))))))
+				.then(literal("votar").then(juego(Tipo::seVota).executes(c -> Comandos.con(c, (j, x) -> votar(j, votacion() == null ? -1 : votacion.opciones.indexOf(cual(x)))))))
 				.then(literal("reglas").then(juego(Tipo::convocable).executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.reglas(j, cual(x))))))
 				.then(literal("solo").then(juego(Tipo::conMarca).executes(c -> Comandos.con(c, (j, x) -> jugarSolo(j, cual(x))))))
 				.then(literal("convocar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(juego(Tipo::convocable).executes(c -> Comandos.con(c, (j, x) -> empezar(j, cual(x))))))

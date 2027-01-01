@@ -110,10 +110,18 @@ paquetes_recoger	como recojo el paquete que me han enviado
 paquetes_recoger	mi buzon esta lleno
 paquetes_envios	como se si ha recogido el paquete
 paquetes_envios	quiero recuperar un paquete que envie
-amigos	como meto a un amigo en mi parcela
+permisos	como meto a un amigo en mi parcela
 amigos	como añado amigos
-amigos	quiero que mi colega pueda construir conmigo
-amigos_quitar	como echo a un amigo de la parcela
+permisos	quiero que mi colega pueda construir conmigo
+permisos_quitar	como echo a un amigo de la parcela
+permisos_quitar	como le quito el permiso de construir
+permisos	doy permiso a alguien que no es mi amigo
+permisos	mi amigo no puede construir en mi parcela
+amigos	como acepto una solicitud de amistad
+amigos	como envio una solicitud de amistad
+amigos_quitar	como dejo de ser amigo de alguien
+amigos_voz	como llamo a un amigo
+amigos_jugar	como invito a un amigo a los juegos
 ir	como me teletransporto a un amigo
 ir	como hago tpa
 ir	tp a un amigo
@@ -307,6 +315,17 @@ novedades	que habeis cambiado
 novedades	para que sirve f1
 ocultar_interfaz	como quito el hud
 ocultar_interfaz	como oculto la interfaz
+pasaporte	/pasaporte
+pasaporte	que es el pasaporte
+pasaporte	para que son los sellos
+pasaporte	como consigo todos los sellos
+pasaporte	cuantas monedas dan por cada sello
+pasaporte	como consigo el titulo de la casa
+pasaporte	donde veo mi pasaporte
+trompeta_lola	como devuelvo la trompeta a lola
+trompeta_lola	lola me ha prestado una trompeta
+trompeta_lola	como consigo el descuento de musicalvos
+trompeta_lola	he perdido la trompeta que me presto lola
 descubrir	/descubrir
 descubrir	como puedo conocer la ciudad
 descubrir	que hay en la ciudad
@@ -366,6 +385,9 @@ aspecto	se me ha roto el arma especial
 aspecto	como recupero la espada medianoche
 arsenal	donde compro la motosierra
 aspectos	quiero el escudo de medusa
+aspectos_material	hay skins para los picos
+aspectos_material	quiero la espada del segador
+aspectos_material	cuanto cuesta el aspecto del pico de diamante
 aspectos	como consigo una katana
 sala_fiestas	como quito la musica de la sala de fiestas
 sala_fiestas	la musica de la discoteca esta altisima
@@ -383,3 +405,51 @@ hitos	donde esta el big ben
 hitos	como subo a la torre del reloj
 hitos	donde esta el molino
 hitos	que es la torre con plantas
+rango	que es el rango
+rango	como subo de nivel
+rango	para que sirve el rango de vecino
+rango	que rango soy
+rango_premios	que me dan al subir de rango
+rango_premios	aura de estrellas
+rango_titulo	como quito el titulo del rango
+dinero_real	se puede comprar un rango
+dinero_real	hay rangos de pago
+titulo	como consigo un titulo
+guardia	que es la guardia de la fortaleza
+guardia	como se juega a las oleadas
+guardia	quiero defender la fortaleza
+guardia_premio	cuanto dan en la guardia
+guardia_amigos	puedo jugar la guardia con mis amigos
+guardia_reglas	por que no tengo escudo en la guardia
+guardia_no_puedo	no puedo empezar la guardia
+guardia_rey	sale el rey creeper en la guardia
+esbirros	como venzo a los jefes de la guardia
+rey	cuando es el asalto del rey creeper
+jugar_solo	hay algun juego para uno solo
+jugar_solo	a que puedo jugar si no hay gente|a que puedo jugar sin gente
+votar_juego	cada cuanto hay votacion
+rumor	que es el rumor
+rumor	dame una pista para explorar
+rumor_flecha	he perdido la flecha del rumor
+jefe_mazmorra	hay jefes en las mazmorras
+jefe_mazmorra	como venzo a la presidenta
+jefe_mazmorra	quien es el casero
+jefe_no_sale	cuando vuelve el jefe
+mazmorras	donde encuentro una mazmorra
+dueno	quien es el jefe
+parcela_pasear	quiero pasear por las parcelas
+parcela_pasear	ver las mejores parcelas
+parcela_visitar	que parcelas puedo visitar
+parcela_gusta	como le doy me gusta a una parcela
+parcela_visitas	quien ha visitado mi parcela
+parcela_visitas	cuantas visitas tiene mi parcela
+construir_monedas	se ganan monedas construyendo
+concurso_voto	puedo votar la obra de un amigo
+concurso_ayudar	que gano si ayudo en el concurso
+serie	que es la historia semanal
+serie	cuando sale el siguiente capitulo de la historia semanal
+serie_tarde	me he perdido un capitulo de la historia semanal
+serie_premio	que dan por completar la historia semanal
+serie_quien	quien hace los favores de noche
+recados_pasos	puedo dejar un recado a medias
+semana	que son las misiones semanales

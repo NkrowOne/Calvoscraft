@@ -1,0 +1,7 @@
+Las notas del piano (piano/*.ogg) son de Salamander Grand Piano V3, de Alexander Holm.
+https://archive.org/details/SalamanderGrandPianoV3
+Licencia Creative Commons Atribución 3.0: https://creativecommons.org/licenses/by/3.0/
+Cambios: se han elegido veintiuna notas a dos fuerzas, recortadas e igualadas de volumen.
+
+El timbre de la trompeta (trompeta.timbre) se ha medido en grabaciones de Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre.
+https://theremin.music.uiowa.edu/MIS.html

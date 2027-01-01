@@ -29,6 +29,8 @@ CABE = (80, 80)
 CABECEO = 14
 TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal")}
 VACIOS = {"pompa", "nata"}
+#: Lo que miden las pestañas: con dos o tres, y las cuatro del arsenal. Las mismas medidas que en MenuEscaparate.java.
+PESTANAS = (54, 81), (37, 32, 45, 46)
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
 PLATOS = {
     "filete": "minecraft:item/cooked_beef", "chuletas": "minecraft:item/cooked_porkchop", "cordero": "minecraft:item/cooked_mutton", "pollo": "minecraft:item/cooked_chicken", "salmon": "minecraft:item/cooked_salmon", "conejo": "minecraft:item/cooked_rabbit",
@@ -265,10 +267,12 @@ def cerco(ancho=18):
     return l
 
 
-def relleno():
+def relleno(opaco=255):
     l = Lienzo(0, 0, 18, 18)
     l.caja(0.6, 0.6, 16.8, 16.8, 3, BLANCO)
-    return l.lista()
+    im = l.lista()
+    im.putalpha(im.getchannel("A").point(lambda a: a * opaco // 255))
+    return im
 
 
 def main():
@@ -307,13 +311,14 @@ def main():
         "color": [puesto.suelta(cerco(17), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
         "cerco": [puesto.suelta(cerco(), 139 + 18 * f, letras, prov, f"escaparate_cerco{f}") for f in range(2)],
         "relleno": [puesto.suelta(relleno(), 139 + 18 * f, letras, prov, f"escaparate_relleno{f}") for f in range(2)],
+        "material": [puesto.suelta(relleno(120), 139 + 18 * f, letras, prov, f"escaparate_material{f}") for f in range(2)],
         "botones": {c: [[puesto.suelta(boton(w, c), y, letras, prov, f"escaparate_boton_{c}{f}{w}") for w in (166, 82)] for f, y in enumerate((179, 198))] for c in BOTONES},
         "alto": {c: puesto.suelta(boton(166, c, 33.6), 179, letras, prov, f"escaparate_alto_{c}") for c in BOTONES},
     }
     # Como en los demás puestos: la elegida, dorada; las otras, del color de la tienda.
-    trozos["pestana"] = {q: [puesto.suelta(pestana(w, c), 20, letras, prov, f"escaparate_pestana_{q}{w}") for w in (54, 81)] for q, c in ({"elegida": None} | TIENDAS).items()}
+    trozos["pestana"] = {q: {w: puesto.suelta(pestana(w, c), 20, letras, prov, f"escaparate_pestana_{q}{w}") for w in PESTANAS[q == "arsenal"] + (PESTANAS[1] if c is None else ())} for q, c in ({"elegida": None} | TIENDAS).items()}
     (RES / "font/escaparate.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29)]
+    textos = [("escaparate_nombre0", 8.5, 46.5), ("escaparate_nombre1", 8.5, 55.5), ("escaparate_tipo", 5.8, 64), ("escaparate_pestana", 7, 29), ("escaparate_pestana_chica", 6, 28.8)]
     textos += [(f"escaparate_linea{k}", 6.0, 74 + 7.4 * k) for k in range(8)] + [("escaparate_boton0", 7.0, 188.6), ("escaparate_boton1", 7.0, 207.6), ("escaparate_boton0_chico", 6.0, 188.4), ("escaparate_boton1_chico", 6.0, 207.4), ("escaparate_alto", 10.0, 199.6), ("escaparate_alto_chico", 7.0, 198.6), ("escaparate_precio", 6.0, 170.8), ("escaparate_precio_largo", 5.0, 170.4)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_escaparate.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")

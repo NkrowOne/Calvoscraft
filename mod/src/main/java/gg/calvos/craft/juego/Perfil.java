@@ -11,6 +11,7 @@ import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Postes.Poste;
 import java.net.URI;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -214,23 +215,22 @@ public final class Perfil {
 		UUID id = j.getUUID();
 		ABIERTO.remove(id);
 		Recordatorio.visto(j);
-		int[] total = MenuPerfil.completado(j);
-		int parte = total[0] * 100 / Math.max(1, total[1]), nuevos = Buzon.nuevos(id);
+		int nuevos = Buzon.nuevos(id);
 		if (dibuja(j)) {
-			propia(j, pedida, parte, nuevos);
+			propia(j, pedida, nuevos);
 		} else {
 			Pestana p = pedida != null ? pedida : ULTIMA.getOrDefault(id, Pestana.HOY);
 			ULTIMA.put(id, p);
 			if (Formularios.usa(j)) {
-				enTarjetas(j, p, parte, nuevos);
+				enTarjetas(j, p, nuevos);
 			} else {
-				suelta(j, p, parte, nuevos);
+				suelta(j, p, nuevos);
 			}
 		}
 		ABIERTO.put(id, ahora() + CAMINO);
 	}
 
-	private static void propia(ServerPlayer j, Pestana pedida, int parte, int nuevos) {
+	private static void propia(ServerPlayer j, Pestana pedida, int nuevos) {
 		List<ActionButton> botones = new ArrayList<>();
 		for (Pestana p : Pestana.values()) {
 			List<Opcion> l = opciones(j, p);
@@ -243,18 +243,29 @@ public final class Perfil {
 		botones.add(Ventanas.con(Ventanas.boton(Texto.numero(Parcelas.cuenta(j.getUUID()).monedas), "&7Mis monedas", ANCHO, orden("/monedas")), "zona=monedas"));
 		botones.add(Ventanas.con(Ventanas.boton("Avisos", null, ANCHO, orden("/perfil avisos")), "zona=campana" + (nuevos > 0 ? ";cuantos=" + nuevos : "")));
 		botones.add(Ventanas.con(Ventanas.boton("Gestionar", null, ANCHO, orden("/perfil notificaciones")), "zona=gestionar;abre=" + Pestana.NOTIFICACIONES.clave()));
-		String marcas = "v=1;perfil=" + j.getGameProfile().name() + ";hecho=" + parte + (pedida != null ? ";abre=" + pedida.clave() : "");
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		botones.add(Ventanas.con(Ventanas.boton(rango == null ? "Tu primer rango" : rango, "&7Rango de vecino", ANCHO, orden("/rango")), "zona=rango"));
+		String marcas = "v=1;perfil=" + j.getGameProfile().name() + ";hecho=" + tramo[0] * 100 / tramo[1] + (pedida != null ? ";abre=" + pedida.clave() : "");
 		Ventanas.abrir(j, Marca.poner(Texto.de("&lMi perfil"), marcas), true, DialogAction.CLOSE, List.of(), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
+	/** Su rango y lo que falta para el siguiente, en una línea. */
+	private static String resumen(ServerPlayer j) {
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		int faltan = tramo[1] - tramo[0];
+		return (rango == null ? "Aún no tienes rango de vecino." : "Rango de vecino: " + rango + ".") + (tramo[1] == 1 ? "" : " " + (faltan == 1 ? "Te falta un punto" : "Te faltan " + faltan + " puntos") + (rango == null ? " para el primero." : " para el siguiente."));
+	}
+
 	/** En Bedrock: las mismas pestañas, y dentro, una tarjeta por cosa. */
-	private static void enTarjetas(ServerPlayer j, Pestana p, int parte, int nuevos) {
+	private static void enTarjetas(ServerPlayer j, Pestana p, int nuevos) {
 		List<Opcion> l = opciones(j, p);
 		if (p == Pestana.AVISOS) {
 			Buzon.vistos(j.getUUID());
 		}
 		Aspecto a = Aspecto.cuadro(j, "perfil", "Mi perfil", p == Pestana.AVISOS && l.isEmpty() ? "No tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."
-			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : "Has completado el " + parte + " %");
+			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : resumen(j));
 		for (Pestana q : Pestana.values()) {
 			if (q.aLaVista()) {
 				a.pestana(q.nombre + (q == Pestana.AVISOS && p != q && nuevos > 0 ? " (" + nuevos + ")" : ""), q == p || q == Pestana.AJUSTES && p == Pestana.NOTIFICACIONES, () -> abrir(j, q));
@@ -286,7 +297,7 @@ public final class Perfil {
 		});
 	}
 
-	private static void suelta(ServerPlayer j, Pestana p, int parte, int nuevos) {
+	private static void suelta(ServerPlayer j, Pestana p, int nuevos) {
 		if (p == Pestana.NOTIFICACIONES) {
 			notificacionesSueltas(j);
 			return;
@@ -294,7 +305,7 @@ public final class Perfil {
 		List<Opcion> l = opciones(j, p);
 		List<DialogBody> cuerpo = new ArrayList<>();
 		if (p == Pestana.HOY) {
-			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Completado", parte + " %"), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
+			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Rango", Objects.requireNonNullElse(Rango.nombre(j.getUUID()), "Sin rango")), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
 		}
 		String lineas = String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
 		if (!lineas.isEmpty()) {
@@ -343,7 +354,29 @@ public final class Perfil {
 		};
 	}
 
-	/** Lo que espera algo de él, primero lo que se puede recoger ya. */
+	/** Uno de los que anuncia {@link Consejos}, con la ventana en la que se cuenta. */
+	private record Evento(LocalDateTime cuando, String figura, String icono, String nombre, String orden) {
+	}
+
+	/** El evento con hora de hoy que antes empieza, o la noche de caza si está en marcha; null si no hay ninguno. */
+	private static Opcion evento() {
+		if (Caza.enMarcha()) {
+			return opcion(Forma.FILA, "salvaje", "crossbow", "Noche de caza", "En marcha hasta las " + Caza.hasta(), "/caza").pulsa("Ver");
+		}
+		List<Evento> l = new ArrayList<>(List.of(new Evento(Caza.siguiente(), "salvaje", "crossbow", "Noche de caza", "/caza")));
+		if (!Marcador.apagado()) {
+			l.add(new Evento(Torneo.toca(), "clasificacion", "firework_rocket", "Torneo", "/juegos"));
+			l.add(new Evento(Asalto.toca(), "juego_creeper", "creeper_head", "Asalto del Rey Creeper", "/juegos"));
+		}
+		if (Concurso.seVotara()) {
+			l.add(new Evento(Concurso.abre(), "concurso", "nether_star", "Votación del concurso", "/concurso"));
+		}
+		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
+		return l.stream().filter(e -> e.cuando.isAfter(ahora) && e.cuando.toLocalDate().equals(ahora.toLocalDate())).min(Comparator.comparing(Evento::cuando))
+			.map(e -> opcion(Forma.FILA, e.figura, e.icono, e.nombre, "Hoy a las " + Asalto.RELOJ.format(e.cuando), e.orden).pulsa("Ver")).orElse(null);
+	}
+
+	/** Lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados, su parcela y la obra de la ciudad. */
 	private static List<Opcion> hoy(ServerPlayer j) {
 		UUID id = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
@@ -364,25 +397,45 @@ public final class Perfil {
 			l.add(o);
 		}
 		Encargos.Encargo e = Encargos.hoy();
-		int lleva = cobrado ? e.cuanto() : Encargos.llevo(j);
-		Opcion encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", cobrado ? "Completado. Mañana habrá otro" : e.que(), "/perfil ivy").lleva(Math.min(lleva, e.cuanto()), e.cuanto());
-		if (!cobrado && lleva >= e.cuanto()) {
-			encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge ¤" + Encargos.PAGA + " en la plaza", "/perfil ivy").pulsa("Cobrar");
+		int lleva = cobrado ? 0 : Encargos.llevo(j);
+		boolean listo = !cobrado && lleva >= e.cuanto();
+		if (listo) {
+			Opcion encargo = opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", "Recoge ¤" + Encargos.PAGA + " en la plaza", "/perfil ivy").pulsa("Cobrar");
 			encargo.destaca = true;
 			l.add(encargo);
 		}
-		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
-		String activa = Misiones.activa(id);
-		Opcion m = opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : "Misión de " + Misiones.historia(activa).corto, misiones.detalle(), "/misiones");
-		m.destaca = misiones.aviso();
-		l.add(m.destaca ? m.pulsa("Cobrar") : m.pulsa("Ver"));
-		l.add(opcion(Forma.FILA, "registro", "target", "Misiones semanales", semana.detalle(), "/perfil semana").lleva(semana.van(), semana.todos()));
-		if (!l.contains(encargo)) {
-			l.add(encargo);
+		if (!Recorrido.completo(id)) {
+			l.add(opcion(Forma.FILA, Recorrido.FIGURA, "book", "Tu pasaporte", Recorrido.resumen(j), "/pasaporte").lleva(Recorrido.van(id), Recorrido.TODOS));
 		}
-		List<String> recados = Recados.pendientes(id);
+		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
+		Misiones.Cometido activa = Misiones.enMarcha(id), semanal = Serie.toca(id);
+		if (activa != null || (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
+			Opcion m = activa == null && semanal != null
+				? opcion(Forma.FILA, "vecinos", "filled_map", Serie.NOMBRE, "Capítulo " + (semanal.n() + 1) + ", con " + Misiones.corto(semanal.quien()) + " · ¤" + semanal.paga(), "/misiones")
+				: opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : (activa.recado() ? "Recado de " : "Misión de ") + Misiones.corto(activa.quien()), misiones.detalle(), "/misiones");
+			m.destaca = misiones.aviso();
+			l.add(m.destaca ? m.pulsa("Cobrar") : m.pulsa("Ver"));
+		}
+		if (Semana.hechas(id) < Semana.TAREAS) {
+			l.add(opcion(Forma.FILA, "registro", "target", "Misiones semanales", semana.detalle(), "/perfil semana").lleva(semana.van(), semana.todos()));
+		}
+		if (!cobrado && !listo) {
+			l.add(opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", e.que(), "/perfil ivy").lleva(lleva, e.cuanto()));
+		}
+		Opcion evento = evento();
+		if (evento != null) {
+			l.add(evento);
+		}
+		List<String> recados = Recados.pendientes(id).stream().filter(r -> activa == null || !r.equals(activa.clave())).toList();
 		if (!recados.isEmpty()) {
-			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(Misiones::corto).toList()) + " · ¤" + Recados.PAGA + " cada uno", "/misiones recados").pulsa("Ver"));
+			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(r -> Misiones.corto(Recados.quien(r))).toList()) + " · ¤" + recados.stream().mapToInt(Recados::paga).sum(), "/misiones recados").pulsa("Ver"));
+		}
+		if (!Jornal.cobrado(id) && !Parcelas.de(id).isEmpty()) {
+			l.add(opcion(Forma.FILA, "parcela", "bricks", "Construye en tu parcela", Jornal.MINUTOS + " minutos de obra · ¤" + Jornal.PAGA, "/parcela").lleva(Jornal.lleva(id), Jornal.MINUTOS));
+		}
+		Monumento obra = Monumento.actual();
+		if (!obra.terminada()) {
+			l.add(opcion(Forma.FILA, "estatuas", "nether_star", obra.titular(), "Fase " + (obra.fase() + 1) + " de " + Monumento.FASES + ": faltan ¤" + Texto.numero(obra.meta() - obra.lleva()), "/monedas estatua").pulsa("Ver"));
 		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));
@@ -426,9 +479,22 @@ public final class Perfil {
 				l.add(o.figura.equals("tumba") ? 0 : l.size(), p); // La tumba, lo primero: su protección se acaba.
 			}
 		}
+		if (Serie.porAvisar(j)) {
+			// Detrás de la tumba: el tablón enseña pocas notas y esta solo sale una vez por capítulo.
+			String quien = Misiones.corto(Serie.toca(id).quien());
+			l.add(!l.isEmpty() && l.getFirst().figura.equals("tumba") ? 1 : 0, Serie.hechos(id) == 0 ? new Pendiente("vecinos", "Empieza la historia semanal", "la historia semanal") : new Pendiente("vecinos", "Capítulo nuevo de " + quien, "el capítulo nuevo de " + quien));
+		}
+		int piden = Amistades.recibidas(id).size();
+		if (piden > 0) {
+			l.add(piden == 1 ? new Pendiente("amigos", "Contesta una solicitud", "una solicitud de amistad") : new Pendiente("amigos", "Contesta " + piden + " solicitudes", piden + " solicitudes de amistad"));
+		}
 		int paquetes = Paqueteria.porRecoger(id);
 		if (paquetes > 0) {
 			l.add(paquetes == 1 ? new Pendiente("paquetes", "Recoge un paquete", "un paquete") : new Pendiente("paquetes", "Recoge " + paquetes + " paquetes", paquetes + " paquetes"));
+		}
+		Pendiente plan = Recorrido.pendiente(j);
+		if (plan != null) {
+			l.add(plan);
 		}
 		// El de un paquete que sigue en el buzón ya está dicho.
 		int avisos = (int) Buzon.de(id).stream().filter(r -> !r.visto && !(paquetes > 0 && Paqueteria.FIGURA.equals(r.figura))).count();
@@ -453,7 +519,11 @@ public final class Perfil {
 		boolean esta = puesto < puntos.size();
 		Opcion clasificacion = opcion(Forma.FICHA, "clasificacion", "gold_ingot", "Clasificación", esta ? "Tienes " + puntos.get(puesto).getValue() + " puntos" : "Juega y consigue puntos", "/juegos clasificacion");
 		clasificacion.grande = esta ? puesto + 1 + ".º" : null;
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		Opcion vecino = opcion(Forma.FICHA, "titulos", "name_tag", "Rango", rango == null ? "Consigue el primero" : rango, "/rango");
 		return List.of(
+			tramo[1] == 1 ? vecino : vecino.lleva(tramo[0], tramo[1]),
 			ficha(j, MenuPerfil.MISIONES, "vecinos", "filled_map", "Misiones", "Historias de los vecinos", "/misiones"),
 			ficha(j, MenuPerfil.SEMANALES, "registro", "target", "Semanales", null, "/perfil semana"),
 			ficha(j, MenuPerfil.PROGRESOS, "progresos", "feather", "Progresos", "Los de Minecraft", "/perfil progresos"),
@@ -514,6 +584,7 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida").enCiudad(j),
 			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios al azar" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
 			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota tu favorita" : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),
+			opcion(Forma.AZULEJO, "parcela", "spyglass", "Ver parcelas", "Las de los demás", "/parcela pasear").enCiudad(j),
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
 			opcion(Forma.AZULEJO, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 			opcion(Forma.AZULEJO, "poste", "compass", "Viajar", "A otro barrio", "/perfil viajar").enCiudad(j)
@@ -525,54 +596,53 @@ public final class Perfil {
 		return CalvosCraft.servidor().getCommands().getDispatcher().getRoot().getChild(comando) != null;
 	}
 
-	/** Solo dice por dónde anda si los dos se han añadido y no se oculta, como en el mapa. */
-	static String donde(ServerPlayer j, ServerPlayer amigo) {
-		if (!Amigos.seVen(j, amigo) || !Amigos.localizable(amigo, j)) {
+	/** De alguien que está en línea. Solo dice por dónde anda si son amigos y ninguno se oculta, como en el mapa. */
+	static String donde(ServerPlayer j, UUID id) {
+		ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (q == null || !Amigos.seVen(j, q) || !Amigos.localizable(q, j)) {
 			return "En línea";
 		}
-		var mundo = amigo.level().dimension();
+		var mundo = q.level().dimension();
 		// En Bedrock no hay minimapa: se dice a cuánto está.
-		String lejos = Formularios.usa(j) && mundo == j.level().dimension() ? ", a " + Texto.numero((int) Math.round(j.position().distanceTo(amigo.position()))) + " bloques" : "";
-		return lejos.isEmpty() ? enQueMundo(amigo) : enQueMundo(amigo) + lejos;
+		return (mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : Proteccion.ciudad(q) ? "En la ciudad" : "En el mundo salvaje")
+			+ (Formularios.usa(j) && mundo == j.level().dimension() ? ", a " + Texto.numero((int) Math.round(j.position().distanceTo(q.position()))) + " bloques" : "");
 	}
 
-	private static String enQueMundo(ServerPlayer amigo) {
-		var mundo = amigo.level().dimension();
-		return mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : Proteccion.ciudad(amigo) ? "En la ciudad" : "En el mundo salvaje";
-	}
-
+	/** Primero, las solicitudes que esperan respuesta. */
 	private static List<Opcion> amigos(ServerPlayer j) {
+		UUID yo = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
-		Map<String, ServerPlayer> estan = new HashMap<>();
-		for (UUID id : Parcelas.idsDeAmigos(j.getUUID())) {
-			ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-			if (q != null && Sesion.iniciada(q) && q.broadcastToPlayer(j)) {
-				estan.put(Parcelas.nombre(id), q);
-			}
+		List<UUID> todos = Amistades.ordenados(yo), recibidas = List.copyOf(Amistades.recibidas(yo));
+		int piden = recibidas.size() > 2 ? 1 : recibidas.size();
+		for (UUID id : recibidas.subList(0, piden)) {
+			l.add(amigo(Parcelas.nombre(id), "Te ha enviado una solicitud", "/amigos ficha " + id).pulsa("Responder"));
 		}
-		List<String> todos = new ArrayList<>(Parcelas.amigos(j.getUUID()));
-		todos.sort(Comparator.comparing((String n) -> !estan.containsKey(n)).thenComparing(String.CASE_INSENSITIVE_ORDER));
-		int caben = todos.size() > FILAS ? FILAS - 1 : FILAS;
-		for (String n : todos.stream().limit(caben).toList()) {
-			ServerPlayer q = estan.get(n);
-			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, q == null ? "Sin conexión" : donde(j, q), Formularios.usa(j) ? "/amigos ver " + n : q == null ? "/amigos" : "/ir " + n);
-			o.cara = n;
-			o.puesto = q != null;
-			l.add(o.pulsa(q == null ? "Ver" : "Ir"));
+		if (recibidas.size() > piden) {
+			l.add(opcion(Forma.FILA, "amigos", "player_head", "Otras " + (recibidas.size() - piden) + " solicitudes", "Esperan tu respuesta", "/amigos").pulsa("Ver"));
 		}
-		if (todos.isEmpty()) {
-			l.add(opcion(Forma.FILA, "amigos", "player_head", "Añade a tus amigos", "Podrán construir contigo", "/amigos").pulsa("Añadir"));
+		l.forEach(o -> o.destaca = true);
+		int quedan = FILAS - l.size(), caben = todos.size() > quedan ? quedan - 1 : quedan;
+		for (UUID id : todos.stream().limit(caben).toList()) {
+			boolean esta = Amistades.enLinea(yo, id);
+			String rango = Rango.nombre(id);
+			Opcion o = amigo(Parcelas.nombre(id), (esta ? donde(j, id) : "Sin conexión") + (rango == null ? "" : " · " + rango), "/amigos ficha " + id).pulsa("Opciones");
+			o.puesto = esta;
+			l.add(o);
+		}
+		if (l.isEmpty()) {
+			l.add(opcion(Forma.FILA, "amigos", "player_head", "Añade a tus amigos", "Envía una solicitud a otro jugador", "/amigos añadir").pulsa("Añadir"));
 		} else if (todos.size() > caben) {
 			l.add(opcion(Forma.FILA, "amigos", "player_head", "Todos mis amigos", todos.size() + " en total", "/amigos").pulsa("Ver"));
 		}
 		l.forEach(o -> o.en("Mis amigos"));
 		List<Opcion> otros = new ArrayList<>();
 		if (!todos.isEmpty() || !Formularios.usa(j)) {
-			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Construid juntos", "/amigos"));
+			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Envía una solicitud", "/amigos añadir"));
 		}
-		if (Formularios.usa(j) && !estan.isEmpty()) {
+		if (Formularios.usa(j) && todos.stream().anyMatch(id -> Amistades.enLinea(yo, id))) {
 			otros.add(opcion(Forma.AZULEJO, "amigos", "filled_map", "Enviar mi ubicación", "A tus amigos en línea", "/amigos ubicacion"));
 		}
+		otros.add(opcion(Forma.AZULEJO, "parcela", "oak_fence_gate", "Permisos", "Quién construye contigo", Permisos.ABRIR));
 		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		if (hay("gestos")) {
 			otros.add(opcion(Forma.AZULEJO, "gestos", "armor_stand", "Gestos", "Saluda o baila", "/gestos"));
@@ -582,6 +652,12 @@ public final class Perfil {
 		}
 		otros.forEach(o -> l.add(o.en("Con otros")));
 		return l;
+	}
+
+	private static Opcion amigo(String nombre, String detalle, String orden) {
+		Opcion o = opcion(Forma.FILA, "amigos", "player_head", nombre, detalle, orden);
+		o.cara = nombre;
+		return o;
 	}
 
 	private static List<Opcion> ajustes(ServerPlayer j) {

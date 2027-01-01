@@ -28,6 +28,16 @@ public final class PaqueteRecursos {
 					paquete.addData("assets/" + mod + "/lang/es_es.json", leer(nuestro.findPath("resourcepacks/servidor/data/" + mod + "/lang/es_es.json").orElseThrow()));
 				}
 			}
+			for (String mod : List.of("farmers-delight-patch", "polydecorations")) {
+				Path datos = nuestro.findPath("resourcepacks/servidor/data/" + mod).orElseThrow();
+				if (FabricLoader.getInstance().isModLoaded(mod.equals("polydecorations") ? mod : "farmersdelight")) {
+					try (Stream<Path> dibujos = Files.walk(datos.resolve("textures"))) {
+						dibujos.filter(d -> d.toString().endsWith(".png")).forEach(d -> paquete.addData("assets/" + mod + "/" + datos.relativize(d), leer(d)));
+					} catch (IOException e) {
+						throw new UncheckedIOException(e);
+					}
+				}
+			}
 			if (FabricLoader.getInstance().isModLoaded("brewery")) {
 				try (Stream<Path> bebidas = Files.list(nuestro.findPath("assets/calvoscraft/models/item/bebida").orElseThrow())) {
 					bebidas.forEach(b -> paquete.addData("assets/brewery/items/brewery_drink/" + b.getFileName(),

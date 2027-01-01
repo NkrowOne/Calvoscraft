@@ -89,8 +89,9 @@ public final class Peticiones {
 	/** De qué tipo de avisos es; null si no se puede silenciar, como la de quien ya se ha apuntado. */
 	private static Notificaciones.Tipo tipo(String id) {
 		return switch (id.split(":", 2)[0]) {
-			case "viaje", "voz", "amigo", "sitio" -> Notificaciones.Tipo.AMIGOS;
+			case "viaje", "voz", "amistad", "partida", "sitio" -> Notificaciones.Tipo.AMIGOS;
 			case Concurso.TARJETA, Juegos.INVITACION -> Notificaciones.Tipo.EVENTOS;
+			case Recorrido.TARJETA -> Notificaciones.Tipo.ENTRADA;
 			default -> null;
 		};
 	}
@@ -139,6 +140,11 @@ public final class Peticiones {
 		if (suyas != null && suyas.remove(id) != null) {
 			mandar(j, PeticionPayload.retirar(id));
 		}
+	}
+
+	/** Todas las de una clase, que empiezan igual y llevan detrás de quién son. */
+	static void quitarTodas(ServerPlayer j, String empieza) {
+		List.copyOf(PENDIENTES.getOrDefault(j.getUUID(), Map.of()).keySet()).stream().filter(id -> id.startsWith(empieza)).forEach(id -> quitar(j, id));
 	}
 
 	/** Si ve las tarjetas: lleva el modpack o juega en Bedrock. */

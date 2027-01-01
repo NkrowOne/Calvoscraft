@@ -29,6 +29,8 @@ final class Asalto {
 	private static final int AVISO = 10;
 	/** Lo que se espera, en minutos, si a la hora hay otra partida en marcha. */
 	private static final int RETRASO = 20;
+	/** Lo que se espera, en minutos, a que haya con quién empezar. También en el torneo. */
+	static final int MARGEN = 15;
 	/** Para probarlo sin esperar al sábado: minutos que faltan para el primero desde que arranca el servidor. */
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.asalto", -1);
 	static final DateTimeFormatter RELOJ = DateTimeFormatter.ofPattern("H:mm");
@@ -58,7 +60,12 @@ final class Asalto {
 
 	/** Falta tan poco que otra partida lo retrasaría. */
 	static boolean cerca() {
-		return !ahora().plusMinutes(AVISO).isBefore(toca());
+		return cerca(AVISO);
+	}
+
+	/** Si empieza antes de esos minutos. */
+	static boolean cerca(int minutos) {
+		return !ahora().plusMinutes(minutos).isBefore(toca());
 	}
 
 	/** Una vez por segundo. @return si hay que convocarlo ya */
@@ -71,7 +78,7 @@ final class Asalto {
 			return false;
 		}
 		boolean sale = libre && !Marcador.apagado() && !conectados.isEmpty();
-		if (sale || conectados.isEmpty() || Marcador.apagado() || ahora.isAfter(toca.plusMinutes(RETRASO))) {
+		if (sale || Marcador.apagado() || ahora.isAfter(toca.plusMinutes(conectados.isEmpty() ? MARGEN : RETRASO))) {
 			toca = siguiente(ahora);
 			AVISADOS.clear();
 		}

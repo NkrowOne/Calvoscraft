@@ -13,7 +13,7 @@ from generar_menus_bedrock import AZUL, AZUL2, BARRA, BEDROCK, PANEL, RAIZ, caja
 GUI = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/gui"
 #: La marca de cada juego: la misma cifra que Juegos.MARCAS.
 MARCAS = {"calva": ("1", "La calva resbaladiza"), "menu": ("2", "El menú del día"), "patata": ("3", "La patata caliente"),
-          "creeper": ("4", "El Rey Creeper"), "dice": ("5", "Simón dice"), "brocha": ("6", "Brocha gorda"), "esbirros": ("7", "Los esbirros")}
+          "creeper": ("4", "El Rey Creeper"), "dice": ("5", "Simón dice"), "brocha": ("6", "Brocha gorda"), "esbirros": ("7", "Los esbirros"), "guardia": ("8", "La guardia")}
 # El que aún no tiene dibujo sale con el título de serie.
 MARCAS = {k: v for k, v in MARCAS.items() if (GUI / f"titulo/juego_{k}.png").exists()}
 #: En puntos del juego. TEXTO es donde empieza a leerse; ALZA, lo que queda libre debajo para la barra de objetos y la línea de encima.

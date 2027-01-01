@@ -1,0 +1,918 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 1,
+    "\ue101": 2,
+    "\ue102": 4,
+    "\ue103": 8,
+    "\ue104": 16,
+    "\ue105": 32,
+    "\ue106": 64,
+    "\ue107": 128,
+    "\ue108": 256,
+    "\ue110": -1,
+    "\ue111": -2,
+    "\ue112": -4,
+    "\ue113": -8,
+    "\ue114": -16,
+    "\ue115": -32,
+    "\ue116": -64,
+    "\ue117": -128,
+    "\ue118": -256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_00.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue300"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_01.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue301"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_02.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue302"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_10.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue303"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_11.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue304"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_12.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue305"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_20.png",
+   "height": 47,
+   "ascent": -111,
+   "chars": [
+    "\ue306"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_21.png",
+   "height": 47,
+   "ascent": -111,
+   "chars": [
+    "\ue307"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_olla_22.png",
+   "height": 47,
+   "ascent": -111,
+   "chars": [
+    "\ue308"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_00.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue309"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_01.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue30a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_02.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue30b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_10.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_11.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_12.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_20.png",
+   "height": 11,
+   "ascent": -111,
+   "chars": [
+    "\ue30f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_21.png",
+   "height": 11,
+   "ascent": -111,
+   "chars": [
+    "\ue310"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda_22.png",
+   "height": 11,
+   "ascent": -111,
+   "chars": [
+    "\ue311"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_00.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue312"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_01.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue313"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_02.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue314"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_10.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue315"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_11.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue316"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_12.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_20.png",
+   "height": 29,
+   "ascent": -111,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_21.png",
+   "height": 29,
+   "ascent": -111,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_balda2_22.png",
+   "height": 29,
+   "ascent": -111,
+   "chars": [
+    "\ue31a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_00.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue31b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_01.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue31c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_02.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue31d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_10.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue31e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_11.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue31f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_12.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue320"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_20.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue321"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_21.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue322"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_22.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue323"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_30.png",
+   "height": 1,
+   "ascent": -175,
+   "chars": [
+    "\ue324"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_31.png",
+   "height": 1,
+   "ascent": -175,
+   "chars": [
+    "\ue325"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_buzon_32.png",
+   "height": 1,
+   "ascent": -175,
+   "chars": [
+    "\ue326"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_00.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue327"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_01.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue328"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_02.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue329"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_10.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue32a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_11.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue32b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_12.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue32c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_20.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue32d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_21.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue32e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_22.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue32f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_30.png",
+   "height": 1,
+   "ascent": -175,
+   "chars": [
+    "\ue330"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_31.png",
+   "height": 1,
+   "ascent": -175,
+   "chars": [
+    "\ue331"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_cubo_32.png",
+   "height": 1,
+   "ascent": -175,
+   "chars": [
+    "\ue332"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_00.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue333"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_01.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue334"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_02.png",
+   "height": 64,
+   "ascent": 17,
+   "chars": [
+    "\ue335"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_10.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue336"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_11.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue337"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_12.png",
+   "height": 64,
+   "ascent": -47,
+   "chars": [
+    "\ue338"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_20.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue339"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_21.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue33a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_22.png",
+   "height": 64,
+   "ascent": -111,
+   "chars": [
+    "\ue33b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_30.png",
+   "height": 37,
+   "ascent": -175,
+   "chars": [
+    "\ue33c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_31.png",
+   "height": 37,
+   "ascent": -175,
+   "chars": [
+    "\ue33d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_carpinteria_32.png",
+   "height": 37,
+   "ascent": -175,
+   "chars": [
+    "\ue33e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_elegido.png",
+   "height": 20,
+   "ascent": -3,
+   "chars": [
+    "\ue33f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_elegido.png",
+   "height": 20,
+   "ascent": -21,
+   "chars": [
+    "\ue340"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_elegido.png",
+   "height": 20,
+   "ascent": -39,
+   "chars": [
+    "\ue341"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_elegido.png",
+   "height": 20,
+   "ascent": -57,
+   "chars": [
+    "\ue342"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_elegido.png",
+   "height": 20,
+   "ascent": -75,
+   "chars": [
+    "\ue343"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_elegido.png",
+   "height": 20,
+   "ascent": -93,
+   "chars": [
+    "\ue344"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue345"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -25,
+   "chars": [
+    "\ue346"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -27,
+   "chars": [
+    "\ue347"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -29,
+   "chars": [
+    "\ue348"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -31,
+   "chars": [
+    "\ue349"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -33,
+   "chars": [
+    "\ue34a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -35,
+   "chars": [
+    "\ue34b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -37,
+   "chars": [
+    "\ue34c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -39,
+   "chars": [
+    "\ue34d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -41,
+   "chars": [
+    "\ue34e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -43,
+   "chars": [
+    "\ue34f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -45,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -47,
+   "chars": [
+    "\ue351"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -49,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -51,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -53,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -55,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -57,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -59,
+   "chars": [
+    "\ue357"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -61,
+   "chars": [
+    "\ue358"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -63,
+   "chars": [
+    "\ue359"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -65,
+   "chars": [
+    "\ue35a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -67,
+   "chars": [
+    "\ue35b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -69,
+   "chars": [
+    "\ue35c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -71,
+   "chars": [
+    "\ue35d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -73,
+   "chars": [
+    "\ue35e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -75,
+   "chars": [
+    "\ue35f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -77,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_barra.png",
+   "height": 15,
+   "ascent": -79,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/ventanas_mods_quieta.png",
+   "height": 15,
+   "ascent": -23,
+   "chars": [
+    "\ue362"
+   ]
+  }
+ ]
+}

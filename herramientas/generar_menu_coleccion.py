@@ -22,7 +22,7 @@ from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
 GORROS = re.findall(r'gorro\(Rareza\.\w+, "(\w+)"', tarjetas.PREMIOS)
-AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None}
+AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None, "estrellas": None}
 #: Las cinco líneas del principio, una por fila del cofre.
 FILAS = [35.2 + 18 * n for n in range(5)]
 #: Donde empieza cada fila de piezas, y las dos de las grandes.
@@ -318,7 +318,7 @@ def main():
         *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), *((f"ancha{i}", 7.4, y + 11.8) for i, y in enumerate(CHICAS)), *((f"doble{i}_{k}", 5.4, y + 7.8 + 6.2 * k) for i, y in enumerate(CHICAS) for k in range(2)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
         ("nombre_grande0", 5.8, GRANDES[0] + 32.8), ("nombre_grande1", 5.8, GRANDES[1] + 32.8),
         # La ficha: la pieza elegida y, en las listas, cuánto se lleva de todo.
-        ("nombre", 8.6, 151.6), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
+        ("nombre", 8.6, 151.6), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo0_chico", 5.4, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
         ("suma", 8.6, 152), ("suma0", 6.2, 162), ("suma1", 6.6, 185.6),
     ):
         (fuentes / f"coleccion_{nombre}.json").write_text(json.dumps({"providers": [

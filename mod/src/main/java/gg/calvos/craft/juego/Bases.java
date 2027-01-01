@@ -49,7 +49,7 @@ public final class Bases {
 	static final int CARCAJ = 1024;
 	/** Trozos de mundo a cada lado del que tiene el atril. */
 	private static final int LADO = 1;
-	/** Los que hay entre el centro de una base y el de otra: sin tocarse si son del mismo dueño o de un amigo, y con sitio de por medio si no. */
+	/** Los que hay entre el centro de una base y el de otra: sin tocarse si son del mismo dueño o de quien le deja construir, y con sitio de por medio si no. */
 	private static final int JUNTAS = 2 * LADO + 1, AJENAS = JUNTAS + 3;
 	/** Desde la muralla hasta el atril. */
 	private static final int LEJOS = 128;
@@ -106,6 +106,8 @@ public final class Bases {
 		/** La última vez que le robaron, y cuándo lo intentó cada uno (ver Pirateo). */
 		long asaltada;
 		Map<UUID, Long> intentos = new HashMap<>();
+		/** Si las salas de una mazmorra que quede debajo son de todos, como las demás construcciones enterradas. */
+		boolean mazmorras;
 		transient UUID dueno;
 		transient int zona;
 
@@ -264,11 +266,16 @@ public final class Bases {
 	}
 
 	static boolean permite(Base b, UUID quien) {
-		return b.dueno.equals(quien) || Parcelas.esAmigo(b.dueno, quien);
+		return b.dueno.equals(quien) || Parcelas.permite(b.dueno, quien);
 	}
 
 	static boolean permite(Base b, Player j) {
 		return permite(b, j.getUUID());
+	}
+
+	/** Puede pasar por ella sin que le disparen, aunque no pueda construir: un amigo de visita, si no la está pirateando. */
+	static boolean visita(Base b, ServerPlayer j) {
+		return permite(b, j) || Amistades.son(b.dueno, j.getUUID()) && !Pirateo.probando(j);
 	}
 
 	/** El atril, la torreta o null si ahí no debe haber ninguna pieza. */
@@ -330,7 +337,7 @@ public final class Bases {
 		for (Base b : todas()) {
 			boolean suya = b.dueno.equals(j.getUUID());
 			int lejos = Math.max(Math.abs((b.x >> 4) - cx), Math.abs((b.z >> 4) - cz));
-			if (lejos < (suya || Parcelas.esAmigo(b.dueno, j.getUUID()) ? JUNTAS : AJENAS)) {
+			if (lejos < (permite(b, j) ? JUNTAS : AJENAS)) {
 				return suya ? "&fEste lugar ya está protegido por otra de tus bases. Aléjate un poco más" : "&fHay otra base cerca. Busca un sitio más alejado";
 			}
 		}
@@ -338,7 +345,7 @@ public final class Bases {
 		if (ALA_VISTA.size() > 512) {
 			ALA_VISTA.clear();
 		}
-		if (ALA_VISTA.computeIfAbsent(ChunkPos.pack(cx, cz), k -> alaVista(nivel, cx, cz))) {
+		if (PlanoMazmorras.torre(nivel, zona(nivel, cx, cz)) || ALA_VISTA.computeIfAbsent(ChunkPos.pack(cx, cz), k -> alaVista(nivel, cx, cz))) {
 			return "&fAquí hay una construcción del mundo abierta a todos. Busca otro sitio";
 		}
 		for (int x = -LADO; x <= LADO; x++) {
@@ -360,9 +367,14 @@ public final class Bases {
 		return cual != null && SIN_INTERES.stream().noneMatch(s -> cual.getPath().startsWith(s));
 	}
 
+	/** Lo que protege una base con el atril en ese trozo del mundo. */
+	private static BoundingBox zona(ServerLevel nivel, int cx, int cz) {
+		return new BoundingBox((cx - LADO) * 16, nivel.getMinY(), (cz - LADO) * 16, (cx + LADO) * 16 + 15, nivel.getMaxY(), (cz + LADO) * 16 + 15);
+	}
+
 	/** Si en ese sitio asoma una construcción del juego. Las que quedan enterradas no impiden proteger lo de encima: siguen abiertas a todos (ver comun). */
 	private static boolean alaVista(ServerLevel nivel, int cx, int cz) {
-		BoundingBox zona = new BoundingBox((cx - LADO) * 16, nivel.getMinY(), (cz - LADO) * 16, (cx + LADO) * 16 + 15, nivel.getMaxY(), (cz + LADO) * 16 + 15);
+		BoundingBox zona = zona(nivel, cx, cz);
 		for (int x = cx - LADO; x <= cx + LADO; x++) {
 			for (int z = cz - LADO; z <= cz + LADO; z++) {
 				for (StructureStart e : nivel.structureManager().startsForStructure(x, z, s -> interesa(nivel, s))) {
@@ -385,6 +397,9 @@ public final class Bases {
 	static boolean comun(Level nivel, BlockPos p) {
 		if (!(nivel instanceof ServerLevel s) || !hay(nivel, p.getX(), p.getZ()) || p.getY() > s.getHeight(Heightmap.Types.OCEAN_FLOOR, p.getX(), p.getZ()) - ENTERRADA) {
 			return false;
+		}
+		if (en(nivel, p.getX(), p.getZ()).mazmorras && PlanoMazmorras.sala(s, p)) {
+			return true;
 		}
 		return s.structureManager().startsForStructure(p.getX() >> 4, p.getZ() >> 4, e -> interesa(nivel, e)).stream().flatMap(e -> e.getPieces().stream()).anyMatch(t -> t.getBoundingBox().isInside(p));
 	}
@@ -431,6 +446,9 @@ public final class Bases {
 		guardar();
 		ObjetoBase.repasar(j);
 		j.sendSystemMessage(Texto.aviso((atril ? "&aYa tienes tu Centinela en el inventario. " : "&aYa tienes tu torreta en el inventario. ") + "&fVe " + (atril ? "al sitio de tu base" : "a tu base protegida") + ", sosten" + cual.lo() + " en la mano y " + (Bedrock.es(j) ? "toca el suelo" : "haz clic derecho en el suelo") + " para colocar" + cual.lo()));
+		if (atril) {
+			j.sendSystemMessage(Texto.aviso("&fTu base dejará de estar protegida si pasas " + ABANDONO / (24 * 60 * 60 * 1000) + " días sin entrar."));
+		}
 		if (precio > 0) {
 			return Compras.hecha(j, precio);
 		}
@@ -487,6 +505,7 @@ public final class Bases {
 			b.y = p.getY();
 			b.z = p.getZ();
 			b.mira = mira;
+			b.mazmorras = true;
 			d.bases.add(b);
 		} else {
 			Torreta t = new Torreta();

@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 import escultor
-from escultor import RES, Escultura, giro
+from escultor import RES, Escultura, curva, giro
 
 #: Lado de cada dado. En la mano se ven a la mitad: con dados más pequeños no se distingue y pesan el cuádruple.
 DADO = 0.5
@@ -197,8 +197,7 @@ def guitarra():
     for q in(-1,1):
         for k in range(3): e.pon(e.bola((q*2.1,14.6+k*1.4,-1.4),(.55,.38,.4)),"oro")
     e.pon(e.bloque((0,-11.8,-1.9),(2.6,.55,.35),.1),"mastil")
-    for k in(-.75,.25): e.pon(e.hueso((k,-11.8,-2.35),(k,15,-2.3),.2),"cuerda")
-    return e,dict(aro=M((112,52,30),.4),tapa=M((222,160,82),.3,dibujo=lambda x,y,z,g:np.where((x+.2*np.sin(y))%1.1<.2,.9,1.)),roseta=M((170,40,44),.2,dibujo=lambda x,y,z,g:np.where((np.arctan2(y+4.6,x)*6)%2<1,1.,1.7)),negro=M((26,18,16),0),mastil=M((62,36,28),.25),oro=ORO,cuerda=M((244,240,228),.2))
+    return e,dict(aro=M((112,52,30),.4),tapa=M((222,160,82),.3,dibujo=lambda x,y,z,g:np.where((x+.2*np.sin(y))%1.1<.2,.9,1.)),roseta=M((170,40,44),.2,dibujo=lambda x,y,z,g:np.where((np.arctan2(y+4.6,x)*6)%2<1,1.,1.7)),negro=M((26,18,16),0),mastil=M((62,36,28),.25),oro=ORO)
 
 def alas():
     e=Escultura(((-21,-14,-4),(21,16,4)),DADO)
@@ -318,16 +317,30 @@ def arco(tension=0.0):
 
 # --- Instrumentos
 def trompeta():
-    e=Escultura(((-7,-17,-5),(7,17,5)),DADO); x,y,z=(e.p[...,k] for k in range(3)); r=np.hypot(x-2.2,z)
-    e.pon(np.maximum((np.abs(r-(1.0+5.0*np.clip((y-6)/10.6,0,1)**2.6))-.5)*.8,np.maximum(5-y,y-16.4)),"oro"); e.pon(e.aro((2.2,16.1,0),6.0,.55),"claro"); e.tinta(np.maximum(np.maximum(r-(.7+5.0*np.clip((y-6)/10.6,0,1)**2.6),7-y),e.d),"dentro")
-    e.pon(e.tubo([(2.2,6,0),(2.2,-6,0),(1.4,-8.4,0),(-.2,-9,0),(-1.8,-8.4,0),(-2.6,-6,0),(-2.6,7,0),(-1.8,9.2,0),(-.2,9.4,0)],[.95]*9),"oro")
-    e.pon(e.hueso((-2.6,-6,0),(-2.6,-14.5,0),.8),"oro"); e.pon(e.hueso((-2.6,-14.2,0),(-2.6,-16.2,0),.8,1.6),"claro")
-    for k in (-3.2,0,3.2):
-        e.pon(e.hueso((-.2,k,-2.8),(-.2,k,2.2),1.25),"claro"); e.pon(e.hueso((-.2,k,-3.9),(-.2,k,-2.8),.5),"oro"); e.pon(e.bola((-.2,k,-4.1),(1,1,.5)),"nacar")
-    for k in (-6,6): e.pon(e.aro((2.2,k,0),1,.45),"claro")
-    # Banderín.
-    e.pon(e.bloque((5.2,-1,0),(2.6,4.6,.35),.1),"pano"); e.tinta(np.maximum(np.abs(y+1)-1.7,np.maximum(3-x,e.d)),"franja")
-    return e,dict(oro=M((232,172,54),.7,metal=.55),claro=M((255,214,112),.7,metal=.4),dentro=M((150,92,24),.2),nacar=M((250,246,240),.6),pano=M((196,36,52),.15),franja=M((252,200,60),.15))
+    """Con el tubo como el de verdad: la boquilla arriba a la derecha, la campana arriba a la izquierda y los tres pistones en medio. Al tocarla, arriba es x positiva, y la derecha, z negativa."""
+    e=Escultura(((-8,-18,-7),(9,18,8)),.4); y=e.p[...,1]; R=.66
+    vuelta=lambda y0,q,wa,wb:[(-.35+3.25*np.cos(t),y0+q*3.25*np.sin(t),wa+(wb-wa)*t/np.pi) for t in np.linspace(0,np.pi,9)]
+    # La campana: desde el primer pistón, por debajo, da la vuelta detrás y sale por arriba.
+    e.pon(e.tubo([(-3.6,-3.4,0),(-3.6,-6,.3)]+vuelta(-8.6,-1,1.9,.6)[::-1]+[(2.9,-3,1.9),(2.9,4,1.9)],[R]*13),"oro")
+    r=np.hypot(e.p[...,0]-2.9,e.p[...,2]-1.9); boca=lambda g:g+5.0*np.clip((y-3)/13.6,0,1)**3.4
+    e.pon(np.maximum((np.abs(r-boca(R-.05))-.42)*.8,np.maximum(3-y,y-16.7)),"oro"); e.tinta(np.maximum(np.maximum(r-boca(R-.05),5-y),e.d),"dentro"); e.pon(e.aro((2.9,16.5,1.9),R+4.65,.5),"claro")
+    # La boquilla y su tubo, que vuelve por delante hasta el tercer pistón.
+    e.pon(e.tubo([(2.9,-11,-1.9),(2.9,-3,-1.9),(2.9,5,-1.9)]+vuelta(7.6,1,-1.9,-.4)+[(-3.6,3.4,0)],[R]*13),"oro")
+    e.pon(e.hueso((2.9,-11.4,-1.9),(2.9,-14.6,-1.9),.62,.5),"plata"); e.pon(e.hueso((2.9,-14.6,-1.9),(2.9,-16.4,-1.9),.5,1.35),"plata"); e.pon(e.disco((2.9,-16.9,-1.9),1.55,.5,.2),"plata")
+    # Los pistones, con sus tapas y los botones de nácar.
+    g=giro(z=90)
+    for k in (-3.4,0,3.4):
+        e.pon(e.hueso((3.4,k,0),(-5.6,k,0),1.25),"oro")
+        for q,w,l in ((4.2,1.5,.55),(-6.1,1.5,.6),(.4,1.4,.3),(-2.2,1.4,.3)): e.pon(e.disco((q,k,0),w,l,.15,g),"plata")
+        e.pon(e.hueso((4.6,k,0),(6.4,k,0),.4),"plata"); e.pon(e.disco((6.7,k,0),1.15,.35,.1,g),"claro"); e.pon(e.disco((7.1,k,0),.85,.3,.1,g),"nacar")
+    # Las bombas del tercer y del primer pistón, y la anilla para el dedo.
+    for q,l in ((1,9.2),(-1,7.2)): e.pon(e.tubo([(.4,q*3.4,-1.2),(.4,q*(l-1),-1.2),(-.4,q*l,-1.2),(-1.4,q*l,-1.2),(-2.2,q*(l-1),-1.2),(-2.2,q*3.4,-1.2)],[.5]*6),"claro")
+    e.pon(e.aro((1.7,7,-1.2),.95,.32,giro(x=90)),"plata")
+    # Los refuerzos, los casquillos y el gancho del meñique.
+    for k in (-7.4,7): e.pon(e.hueso((2.9,k,-1.9),(2.9,k,1.9),.36),"claro")
+    for p in ((2.9,-10.8,-1.9),(2.9,6.8,-1.9),(-3.6,6.8,-.4),(2.9,-8.2,1.9),(-3.6,-8.2,.6)): e.pon(e.disco(p,.95,.5,.1),"plata")
+    e.pon(e.tubo([(3.4,5,-1.9),(4.6,5.3,-1.9),(4.9,6.3,-1.9),(4.4,7,-1.9)],[.36]*4),"claro")
+    return e,dict(oro=M((236,172,52),.75,metal=.5,dibujo=lambda x,y,z,g:1+.12*np.sin(y*.55-x*.3)),claro=M((255,212,108),.75,metal=.4),plata=M((206,212,226),.75,metal=.5),dentro=M((214,150,46),.35,dibujo=lambda x,y,z,g:np.clip(.45+.055*(y-5),.45,1.1)),nacar=M((250,246,240),.6))
 
 def castanuelas():
     e=Escultura(((-10,-9,-5),(10,12,5)),DADO)
@@ -364,6 +377,24 @@ def gaita():
     for p in ((-6.6,10.4,1.8),(-5,9.2,2),(-3.6,9.6,2.2)): e.pon(e.hueso(p,np.array(p)-(0,2.2,0),.35,.75),"fleco")
     for k in range(3): e.tinta(e.bola((6.3+k*.7,-6.2-k*2.1,-2.9),(.6,.6,1)),"negro")
     return e,dict(tela=M((24,76,150),.12),cuadro=M((250,206,70),.1),madera=M((60,34,28),.5),hueso=M((246,236,212),.4),fleco=M((206,40,56),.1),negro=M((14,10,12)))
+
+#: Lo que mide la gaita puesta, respecto a la figura del jugador, y el punto de la escultura que queda en el centro de su modelo.
+PUESTA, CENTRO = 1.45, (-8.5, 2.5, -2.5)
+def gaita_puesta():
+    """Como se lleva al tocarla: el fuelle bajo el brazo izquierdo, el soplete en la boca, el puntero entre las manos y el roncón sobre el hombro. Los puntos, en la figura del jugador: x a su izquierda, y hacia abajo y z hacia atrás."""
+    e=Escultura(((-21,-21,-18),(4,26,13)),.4); y,z=e.p[...,1],e.p[...,2]
+    def F(x,y,z): return np.array((-x,-y,z),float)*PUESTA
+    d=e.unir(e.bola(F(6.6,7,.2),(4.6,5.4,6.1),giro(z=10)),e.bola(F(5,6,-4.6),(3.7,3.9,4.1)),3.0); e.pon(d,"tela"); e.tinta(np.maximum(np.minimum(np.abs((y*.8+z)%4.4-2.2)-.42,np.abs((y*.8-z)%4.4-2.2)-.42),d),"cuadro")
+    def cano(p,q,r,b,aros):
+        p,q=F(*p),F(*q); e.pon(e.hueso(p,q,r),"madera")
+        for t in aros: e.pon(e.hueso(p+(q-p)*(t-.018),p+(q-p)*(t+.018),r+.42),"hueso")
+        e.pon(e.hueso(q-(q-p)*.05,q,r*1.05,r*b),"hueso")
+    cano((3.6,3.4,-5.6),(.35,-2,-4.9),.7,1,(.16,)); cano((2.6,5.2,-6.8),(-2,12.8,-8.7),.8,2,(.07,.9)); cano((6.4,3.6,-.4),(9,-15.5,5.4),1,1.7,(.2,.42,.64,.86)); cano((4.9,3.8,-3),(7.7,-6.4,-2.2),.7,1.5,(.4,.75))
+    for k in range(6): e.tinta(e.bola(F(2.6,5.2,-6.8)*(.76-.1*k)+F(-2,12.8,-8.7)*(.24+.1*k)+(0,.4,-.9),(.45,.45,.8)),"negro")
+    # El cordón con flecos, del roncón a la ronqueta.
+    a,b=F(8.05,-8.6,3.3),F(7.35,-4.6,-2.3); cuelga=lambda t:a*(1-t)+b*t-(0,9.6*t*(1-t),0); e.pon(e.tubo([cuelga(t) for t in (0,.25,.5,.75,1)],[.38]*5),"fleco")
+    for t in np.linspace(.1,.9,7): e.pon(e.hueso(cuelga(t),cuelga(t)-(0,2.6,0),.3,.5),"fleco")
+    return e,gaita()[1]
 
 def cencerro():
     e=Escultura(((-8,-9,-7),(8,13,7)),DADO); x,y,z=(e.p[...,k] for k in range(3)); t=np.clip((5-y)/12,0,1)
@@ -610,8 +641,7 @@ def electrica():
     for k in (2,4,6): e.pon(e.bola((0,14.0-k*1.6,-1.55),(.42,.42,.15)),"nacar")
     e.pon(np.maximum(e.bloque((.5,17.6,-.9),(2.0,2.7,.6),.2,giro(z=-10)),-e.bola((-2.6,20.6,-.9),(2,2,3))),"cuerpo")
     for k in range(3): e.pon(e.hueso((1.9+k*.28,16.0+k*1.5,-.9),(3.6+k*.28,16.2+k*1.5,-.9),.4,.65),"plata")
-    for k in (-.6,0,.6): e.pon(e.hueso((k,-12.2,-2.35),(k,16.4,-1.75),.15),"cuerda")
-    return e,dict(cuerpo=M((206,24,58),.9,fino=30,dibujo=lambda x,y,z,g:1.12-.05*np.clip(np.hypot(x,y+7.5)-4,0,8)),borde=M((255,226,170),.5),placa=M((32,28,40),.6),rayo=M((255,214,60),0,luz=True),pastilla=M((22,20,28),.4),plata=M((206,214,228),.8,metal=.5),oro=ORO,mastil=M((70,42,32),.25),nacar=M((250,250,255),.4),cuerda=M((236,238,246),.3))
+    return e,dict(cuerpo=M((206,24,58),.9,fino=30,dibujo=lambda x,y,z,g:1.12-.05*np.clip(np.hypot(x,y+7.5)-4,0,8)),borde=M((255,226,170),.5),placa=M((32,28,40),.6),rayo=M((255,214,60),0,luz=True),pastilla=M((22,20,28),.4),plata=M((206,214,228),.8,metal=.5),oro=ORO,mastil=M((70,42,32),.25),nacar=M((250,250,255),.4))
 
 def saxofon():
     e=Escultura(((-11,-16,-6),(11,18,6)),DADO); x,y,z=(e.p[...,k] for k in range(3))
@@ -631,7 +661,7 @@ def saxofon():
     e.pon(e.hueso((-3.0,-2.0,0),(1.0,-1.4,0),.4),"claro")
     return e,dict(oro=M((230,166,46),.8,metal=.55),claro=M((255,216,118),.8,metal=.4),dentro=M((146,88,24),.2),nacar=M((252,248,244),.6),boquilla=M((24,22,28),.7))
 
-def violin():
+def violin(con_arco=True):
     e=Escultura(((-9,-17,-5),(11,19,5)),DADO); x,y,z=(e.p[...,k] for k in range(3)); g=giro(x=90)
     F=lambda s: np.maximum(np.maximum(e.unir(e.unir(e.disco((0,-10,0),5.9-s,9,0,g),e.disco((0,-1.4,0),4.8-s,9,0,g),1.0),e.bloque((0,-5.4,0),(3.9-s,4,9),0),.8),-e.disco((6.1,-5.6,0),2.3+s,12,0,g)),-e.disco((-6.1,-5.6,0),2.3+s,12,0,g))
     d=np.maximum(F(0),np.abs(z)-1.5); e.pon(d,"aro"); e.tinta(np.maximum(np.maximum(F(.35),z+.9),e.d),"tapa"); e.tinta(np.maximum(np.maximum(np.maximum(F(.45),-F(.95)),z+.9),e.d),"filete")
@@ -643,8 +673,17 @@ def violin():
     for q,h in ((-1,13.2),(1,14.0)): e.pon(e.hueso((q*.8,h,-.6),(q*2.5,h,-.6),.4),"negro"); e.pon(e.bola((q*2.7,h,-.6),(.5,.75,.4)),"negro")
     for k in (-.5,.5): e.pon(e.hueso((k,-10,-2.75),(k,13.4,-2.0),.15),"cuerda")
     # El arco, al lado.
-    e.pon(e.tubo([(8.4,-14.5,-1.6),(7.9,0,-1.6),(8.8,15,-1.6)],[.5,.45,.45]),"arco"); e.pon(e.hueso((9.8,-13.4,-1.6),(9.7,14.6,-1.6),.28),"crin"); e.pon(e.bloque((9.0,-13.2,-1.6),(1.0,1.5,.7),.15),"negro"); e.pon(e.bloque((9.2,15.2,-1.6),(.9,.8,.5),.15),"arco"); e.pon(e.bola((8.4,-15.2,-1.6),(.8,.7,.8)),"plata")
+    if con_arco:
+        e.pon(e.tubo([(8.4,-14.5,-1.6),(7.9,0,-1.6),(8.8,15,-1.6)],[.5,.45,.45]),"arco"); e.pon(e.hueso((9.8,-13.4,-1.6),(9.7,14.6,-1.6),.28),"crin"); e.pon(e.bloque((9.0,-13.2,-1.6),(1.0,1.5,.7),.15),"negro"); e.pon(e.bloque((9.2,15.2,-1.6),(.9,.8,.5),.15),"arco"); e.pon(e.bola((8.4,-15.2,-1.6),(.8,.7,.8)),"plata")
     return e,dict(aro=M((132,52,26),.6),tapa=M((206,104,44),.7,fino=18,dibujo=lambda x,y,z,g:np.where((x+.25*np.sin(y*.8))%1.3<.25,.9,1.)),filete=M((70,28,18),.3),negro=M((30,22,24),.5),claro=M((236,196,138),.3),cuerda=M((240,240,246),.3),arco=M((110,46,28),.5),crin=M((250,244,228),.2),plata=M((206,214,228),.8,metal=.5))
+
+def arco_de_violin():
+    """Con la nuez abajo y las cerdas hacia x negativa."""
+    e=Escultura(((-3,-20,-2),(3,20,2)),.4)
+    e.pon(e.tubo([(.55,-17.5,0),(.2,0,0),(1.1,17.2,0)],[.55,.5,.45]),"arco"); e.pon(e.bloque((-1.05,0,0),(.24,16.4,.55)),"crin")
+    e.pon(e.bloque((-.3,-15.6,0),(1.0,1.7,.75),.2),"negro"); e.pon(e.bola((-.3,-15.6,-.75),(.45,.45,.3)),"nacar"); e.pon(e.bola((-.3,-15.6,.75),(.45,.45,.3)),"nacar")
+    e.pon(e.bloque((.2,17.0,0),(1.3,.75,.6),.25),"arco"); e.pon(e.bola((.55,-18.2,0),(.75,.75,.75)),"plata")
+    return e,dict(arco=M((124,54,30),.5),crin=M((250,244,228),.2),negro=M((30,22,24),.5),nacar=M((246,240,232),.6),plata=M((206,214,228),.8,metal=.5))
 
 def acordeon():
     e=Escultura(((-14,-11,-7),(14,11,7)),DADO); x,y,z=(e.p[...,k] for k in range(3))
@@ -678,6 +717,66 @@ def keytar():
     e.pon(e.bloque((-3.0,-2.0,-1.6),(1.5,2.4,.25)),"pantalla"); e.tinta(np.maximum(np.maximum(np.abs(x+3.0+0*y)-1.1,np.abs(y+2-1.3*np.sin(x*3))-.4),np.maximum(z+1.5,e.d)),"luz")
     for k in range(3): e.pon(e.disco((-1.6,6+k*2.4,-1.3),.7,.35,.1,giro(x=90)),("b1","b3","b4")[k])
     return e,dict(cuerpo=M((250,250,255),.6),filo=M((255,62,148),0,luz=True),negro=M((26,24,38),.5),blanco=M((250,248,242),.5),luz=M((80,236,255),0,luz=True),pantalla=M((22,36,64),.4),b1=M((255,86,110),0,luz=True),b2=M((255,204,70),0,luz=True),b3=M((90,226,140),0,luz=True),b4=M((90,170,255),0,luz=True))
+
+def piano():
+    """De cola, con la banqueta. A 22 puntos por metro. Lo coloca en el mundo juego/PianoDeCola.java, que cuenta con el sitio de la banqueta y del suelo."""
+    e=Escultura(((-24,-24,-24),(24,24,24)),DADO); x,y,z=(e.p[...,k] for k in range(3)); Y=y+20
+    cadena=lambda p,n:[tuple(q) for q in curva([(a,0,b) for a,b in p],n)[:,(0,2)]]
+    # La planta: recta por los graves y curva por los agudos. El que toca se sienta en x positiva y el público lo ve desde z negativa.
+    planta=np.array([(11.5,16.2),(-14,16.2)]+cadena([(-16.5,16),(-20.4,14.9),(-22.7,12.2),(-23.3,8.6),(-22.2,5.2),(-19.4,2.7),(-14.6,.4),(-10.4,-2.6),(-7,-6.8),(-4.2,-11.2),(-.8,-14.6),(3.4,-16.1)],44)+[(6,-16.2),(11.5,-16.2)],float)
+    def dentro(X,Z):
+        """Distancia al borde de la planta, negativa por dentro."""
+        d=np.full(X.shape,99,np.float32); par=np.zeros(X.shape,bool)
+        for (ax,az),(bx,bz) in zip(planta,np.roll(planta,-1,0)):
+            ux,uz=bx-ax,bz-az; t=np.clip(((X-ax)*ux+(Z-az)*uz)/(ux*ux+uz*uz),0,1); d=np.minimum(d,np.hypot(X-ax-t*ux,Z-az-t*uz))
+            if az!=bz: par^=((az>Z)!=(bz>Z))&(X<ux*(Z-az)/(bz-az)+ax)
+        return np.where(par,-d,d)
+    suelo=dentro(x[:,0,:],z[:,0,:])[:,None,:]*np.ones(e.n,np.float32)
+    capa=lambda d,a,b:np.maximum(d,np.abs(Y-(a+b)/2)-(b-a)/2)
+    B=lambda c,m,k=0,g=None:e.bloque((c[0],c[1]-20,c[2]),m,k,g)
+    # La caja, hueca por arriba, y el teclado, que asoma por delante.
+    aro=np.maximum(capa(suelo,13.2,21.4),-capa(suelo+1.1,17,30)); aro=np.maximum(aro,-np.maximum(np.maximum(5.4-x,np.abs(z)-14.9),15.2-Y)); aro=np.maximum(aro,-np.maximum(6.4-x,20.2-.62*(x-6.4)-Y))
+    e.pon(aro,"negro")
+    # Por dentro: la plancha dorada, las cuerdas, los apagadores y las clavijas.
+    e.tinta(np.maximum(np.maximum(suelo+1.1,np.abs(Y-17)-1.4),np.maximum(x-4.6,e.d-.4)),"plancha")
+    v=np.floor(z*2+.5).astype(int); graves=np.floor((z+.42*x)*2+.5).astype(int)
+    hondo=np.maximum(np.maximum(suelo+2,np.abs(Y-17)-1),e.d-.4)
+    e.tinta(np.where((v%2==0)&(x<.5)&(x>-20),hondo,9),"acero"); e.tinta(np.where((graves%2==0)&(z+.42*x>3.4)&(x<.5)&(x>-17.5),hondo,9),"cobre")
+    for k in (-9.2,-1.6,5.6,11.4): e.pon(np.maximum(B((-8,17.5,k),(9.6,.55,.5),.2,giro(y=6*(k<0))),suelo+1.4),"plancha")
+    e.pon(np.maximum(B((-18.4,17.5,8.6),(.6,.55,6),.2),suelo+1.2),"plancha")
+    e.pon(np.where(v%4!=3,B((1.2,17.9,0),(.7,.75,13.6)),9),"negro"); e.pon(np.where(v%4!=3,B((1.2,17.1,0),(.7,.3,13.6)),9),"fieltro")
+    e.tinta(np.where((v%2==0)&(np.floor(x*2).astype(int)%3!=0)&(x>2.3)&(x<4.4)&(np.abs(z)<13.2),hondo,9),"acero")
+    # Las teclas: cuatro octavas, con las blancas de dos dados y las negras de uno.
+    e.pon(B((8.3,14.6,0),(3.1,.9,14.7)),"negro"); e.pon(B((8.6,15.6,0),(2.6,.55,14)),"marfil")
+    cual=np.floor(z+14).astype(int); medio=np.floor((z+14)*2).astype(int)%2; e.tinta(np.where((cual%2==0)&(np.abs(z)<14),np.maximum(B((8.6,15.6,0),(2.7,.62,14.1)),e.d-.01),9),"marfil2")
+    # Los graves van a la izquierda de quien toca: en z positiva.
+    al=6-cual%7; e.pon(np.where(np.isin(al,(0,1,3,4,5))&(medio==0)&(np.abs(z)<14),B((7.7,16.35,0),(1.75,.5,14)),9),"ebano")
+    for k in (-14.75,14.75): e.pon(B((8.4,16,k),(3,1.1,.5),.2),"negro")
+    e.pon(B((5.7,18.1,0),(.45,2.5,14.7),.2,giro(z=8)),"negro"); e.pon(B((6.05,16.3,0),(.3,.3,14.2)),"fieltro"); e.pon(B((11.35,15,0),(.35,1.1,14.9),.2),"negro")
+    e.tinta(np.maximum(np.maximum(np.abs(z)-1.6,np.abs(Y-18.6)-.55),np.maximum(5.2-x,x-7.2)),"oro")
+    # El atril, con la partitura abierta.
+    g=giro(z=14); e.pon(B((1.9,24.4,0),(.45,3.5,8.8),.3,g),"negro"); e.pon(B((2.5,24.6,0),(.28,2.9,5.9),0,g),"papel"); e.pon(B((3.1,21.5,0),(.8,.4,8.8),.2),"negro")
+    renglon=(np.floor((Y-.25*x)*2).astype(int)%3==0)&(np.abs(np.abs(z)-2.95)<2.3); e.tinta(np.where(renglon&(x>2.3),np.maximum(B((2.5,24.6,0),(.6,2.3,5.6),0,g),e.d-.01),9),"tinta"); e.tinta(np.maximum(np.maximum(np.abs(z)-.3,np.abs(Y-24.6)-2.9),np.maximum(B((2.5,24.6,0),(.6,3.2,5.6),0,g),e.d-.01)),"tinta")
+    # La tapa, levantada desde el lado recto, con la parte de delante doblada encima, y su varilla.
+    a=np.radians(35); Z=(z-16.2)*np.cos(a)-(Y-21.9)*np.sin(a); H=(z-16.2)*np.sin(a)+(Y-21.9)*np.cos(a); forma=np.maximum(dentro(x,Z+16.2)-.25,x-5.2)
+    e.pon(np.maximum(forma,np.abs(H-.45)-.45),"negro"); e.tinta(np.maximum(np.maximum(forma+.6,np.abs(H)-.35),e.d-.3),"reflejo")
+    doblada=np.maximum(np.maximum(dentro(x,Z+16.2)-.1,x-5.1),-5.2-x); e.pon(np.maximum(doblada,np.abs(H-1.35)-.45),"negro")
+    e.pon(e.hueso((1,.9,-14.3),(-1.4,18.4-3.0,-7.2),.42),"laton")
+    # Las patas, con ruedas de latón, y los pedales en su lira.
+    for px,pz in ((8,12.6),(8,-12.6),(-17.2,9.2)):
+        e.pon(np.maximum(np.maximum(np.abs(x-px),np.abs(z-pz))-(.95+.055*Y),np.abs(Y-7.6)-6),"negro"); e.pon(B((px,12.7,pz),(2.1,.7,2.1),.3),"negro"); e.pon(e.bola((px,-19,pz),1.0),"laton")
+    for k in (-1.5,1.5): e.pon(e.hueso((6,-6.6,k),(6.2,-17,k*1.5),.5),"negro")
+    e.pon(B((6.3,2.7,0),(1.3,.95,3.5),.3),"negro")
+    for k in (-1.9,0,1.9): e.pon(B((8.7,1.9,k),(1.7,.3,.55),.2),"laton")
+    # La banqueta, de terciopelo.
+    e.pon(B((18.6,8.4,0),(3.9,.7,8.4),.2),"negro"); e.pon(B((18.6,9.9,0),(4,1.0,8.6),.8),"terciopelo")
+    boton=np.maximum(np.maximum(np.hypot((x-18.6+1.9)%3.8-1.9,(z+1.9)%3.8-1.9)-.42,10.4-Y),np.maximum(np.abs(z)-7,np.abs(x-18.6)-3)); e.tinta(boton,"boton")
+    for px in (15.4,21.8):
+        for pz in (-7.4,7.4): e.pon(np.maximum(np.maximum(np.abs(x-px),np.abs(z-pz))-(.45+.045*Y),np.abs(Y-3.9)-3.9),"negro")
+    laca=lambda x,y,z,g:1+.55*np.clip(np.sin((x*.8+z*.5-y*.9)*.17+.6),0,1)**3+.5*np.clip(g[:,1],0,1)*np.clip(np.sin((x-z*.6)*.11+1.2),0,1)
+    oro=lambda x,y,z,g:np.stack([118+70*np.clip(np.sin(x*.16+z*.22),-.4,1),78+48*np.clip(np.sin(x*.16+z*.22),-.4,1),36+20*np.clip(np.sin(x*.16+z*.22),-.4,1)],-1)
+    return e,dict(negro=M((34,36,47),.75,fino=14,dibujo=laca,hueco=.7),plancha=M((222,168,74),.4,metal=.35),acero=M((214,216,226),.4),cobre=M((198,112,62),.4),fieltro=M((172,34,52),0),marfil=M((248,245,234),.2),marfil2=M((222,219,208),.2),ebano=M((26,26,34),.6),oro=M((248,202,96),.7,metal=.4),
+        papel=M((250,246,232),.05),tinta=M((112,112,132),0),reflejo=M((120,80,38),.2,dibujo=oro,hueco=.4),laton=M((240,190,88),.8,metal=.6),terciopelo=M((150,28,52),.15),boton=M((96,14,32),0))
 
 # --- Las seis del catálogo ampliado
 def escarcha():
@@ -906,12 +1005,14 @@ MODELOS = {
     "escarcha": (escarcha, espada()), "calambre": (calambre, espada()), "motosierra": (motosierra, espada()), "ancla": (ancla, espada()), "llave": (llave, espada()),
     "costillar": (costillar, dict(base="arco", gira=Z(-45), escala=0.56, inclina=(10, 160, 45))),
     "costillar_1": (lambda: costillar(0.35), "costillar"), "costillar_2": (lambda: costillar(0.7), "costillar"), "costillar_3": (lambda: costillar(1), "costillar"),
-    "trompeta": (trompeta, suelto(0.5, alto=36, corre=(1, 1, 0))), "guitarra": (guitarra, dict(suelto(0.62, alto=40, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
+    "trompeta": (trompeta, dict(suelto(0.5, alto=36, corre=(1, 1, 0), primera={"escala": 0.84}), inclina=(12, 160, 42), medio=(1, 0, 0))), "guitarra": (guitarra, dict(suelto(0.62, alto=40, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
     "castanuelas": (castanuelas, suelto(0.4, alto=22, corre=(-3, -3, 0))), "tambor": (tambor, suelto(0.45, alto=27, corre=(-2, -2, 0))),
     "gaita": (gaita, suelto(0.5, alto=34, corre=(-1, -1, 0))), "cencerro": (cencerro, suelto(0.42, alto=24, corre=(-3, -3, 0))),
     "silbato": (silbato, suelto(0.36, alto=20, corre=(0, 0, 0))), "bocina": (bocina, suelto(0.5, alto=34, corre=(1, 1, 0))),
     "maracas": (maracas, suelto(0.45, alto=32, corre=(0, 0, 0))), "pandereta": (pandereta, suelto(0.42, alto=28, corre=(-1, -1, 0))), "triangulo": (triangulo, suelto(0.42, alto=28, corre=(-1, -1, 0))),
+    "violin_1": (lambda: violin(False), "violin"), "violin_2": (arco_de_violin, "violin"), "gaita_1": (gaita_puesta, "gaita"),
     "electrica": (electrica, dict(suelto(0.6, alto=42, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))), "keytar": (keytar, dict(suelto(0.6, alto=41, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
+    "piano": (piano, dict(base="objeto", gira=ejes(0, 90, 0), escala=0.2, alto=47, inclina=(20, 218, 0))),
     "saxofon": (saxofon, suelto(0.5, alto=36, corre=(1, 1, 0))), "violin": (violin, suelto(0.5, alto=38, corre=(0, 0, 0))), "acordeon": (acordeon, suelto(0.5, alto=30, corre=(-1, -1, 0))),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
@@ -938,6 +1039,66 @@ def como_el_del_juego(posturas, centro, tallas, vuelta=np.eye(3)):
 def otra_postura(n, display):
     """El mismo modelo, sujeto de otra manera mientras se usa."""
     (RES / f"models/item/arma/{n}_1.json").write_text(json.dumps({"parent": f"calvoscraft:item/arma/{n}", "display": display}, separators=(",", ":")) + "\n")
+    if n in ("saxofon", "guitarra", "electrica"):
+        (RES / f"items/arma/{n}_1.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{n}_1"}}, separators=(",", ":")) + "\n")
+
+#: Dónde queda la mano derecha del juego en la figura del jugador al soplar el cuerno: el brazo, 85 grados hacia arriba y 30 hacia dentro. En la figura, x va a su izquierda, y hacia abajo y z hacia atrás.
+MANO = ejes(0, -30, 0) @ ejes(-85, 0, 0) @ ejes(-90, 0, 0) @ ejes(0, 180, 0)
+#: Lo mismo al cargar una ballesta, con el brazo cruzado delante del cuerpo: así sujetan la guitarra quienes no tienen el modpack.
+CRUZADA = ejes(0, np.degrees(-.8), 0) @ ejes(np.degrees(-.97079635), 0, 0) @ ejes(-90, 0, 0) @ ejes(0, 180, 0)
+def terna(a, b):
+    a, b = np.array(a, float), np.array(b, float); a /= np.linalg.norm(a); b -= a * (a @ b); b /= np.linalg.norm(b)
+    return np.stack((a, b, np.cross(a, b)), 1)
+
+def en_la_figura(giro_, sitio, escala, primera, centro=(0, 0, 0), mano=MANO):
+    """Cómo se ve al tocarlo. @param sitio el del origen de la escultura en la figura @param centro el punto de la escultura que está en el centro de su modelo @param primera giro, sitio y tamaño para quien lo toca @param mano cómo pone el juego la mano derecha"""
+    g = mano.T @ giro_
+    t = mano.T @ (np.array(sitio, float) - (np.array((-5, 2, 0)) + mano @ (1, 2, -10))) + g @ np.array(centro, float) * escala
+    d = {"thirdperson_righthand": (angulos(g), t, escala), "firstperson_righthand": primera}
+    return {n: {"rotation": [round(float(v), 2) + 0. for v in r], "translation": [round(float(v), 3) + 0. for v in t], "scale": [round(k, 4)] * 3} for n, (r, t, k) in d.items()}
+
+def en_la_boca(boquilla, sale, arriba, escala, primera, boca=(0, -2.2, -4.4), baja=2):
+    """Con la boquilla en los labios y recto hacia delante. @param sale hacia dónde sale el sonido en la escultura @param baja los grados que se inclina"""
+    g = terna((0, np.sin(np.radians(baja)), -np.cos(np.radians(baja))), (0, -1, 0)) @ terna(sale, arriba).T
+    return en_la_figura(g, np.array(boca, float) - g @ np.array(boquilla, float) * escala, escala, primera)
+
+def colgado(boca=(0, -2, -4.5), escala=.5):
+    """El saxofón: la boquilla en los labios, las llaves hacia su derecha y el pie, un poco hacia ese lado."""
+    g = ejes(0, 0, 12) @ ejes(3, 0, 0) @ ejes(0, 12, 0) @ np.array(((0, 0, 1), (0, -1, 0), (1, 0, 0)), float)
+    return g, np.array(boca) - g @ (9.6, 14.6, 0) * escala, escala
+
+#: El violín en la figura: de la barbilla a la voluta, y hacia dónde miran las cuerdas; su tamaño, y el del arco.
+VOLUTA, HOMBRO, TALLA = np.array((np.sin(np.radians(36)), -.07, -np.cos(np.radians(36)))), (3.2, .3, -1.6), .4
+VOLUTA /= np.linalg.norm(VOLUTA)
+_alto = np.array((0, -1, 0)) + VOLUTA * VOLUTA[1]; _alto /= np.linalg.norm(_alto); _fuera = np.cross(VOLUTA, _alto)
+CUERDAS = _alto * np.cos(np.radians(30)) + _fuera * np.sin(np.radians(30)); PASADA = _fuera * np.cos(np.radians(30)) - _alto * np.sin(np.radians(30))
+def al_hombro():
+    g = np.stack((np.cross(VOLUTA, -CUERDAS), VOLUTA, -CUERDAS), 1)
+    return g, np.array(HOMBRO) - g @ (0, -15.4, 0) * TALLA, TALLA
+def en_el_violin(p): g, t, k = al_hombro(); return g @ np.array(p, float) * k + t
+#: Por dónde pasa el arco, y la mano en mitad de su recorrido, a seis píxeles y medio.
+ROCE = en_el_violin((0, -3.2, -3.1))
+def el_arco(q=6.5):
+    g = np.stack((CUERDAS, -PASADA, np.cross(CUERDAS, -PASADA)), 1)
+    return g, ROCE + PASADA * q - g @ (-1.2, -15.6, 0) * TALLA, TALLA
+
+def cruzada(alza, fuera, cae, caja, escala):
+    """Una guitarra delante del cuerpo. @param alza y fuera, los grados que el mástil sube y se separa @param cae los que la tapa mira hacia arriba @param caja dónde queda el centro de la caja"""
+    a, f, c = np.radians((alza, fuera, cae))
+    mastil = np.array((np.cos(a) * np.cos(f), -np.sin(a), -np.cos(a) * np.sin(f))); tapa = np.array((0, -np.sin(c), -np.cos(c))); tapa -= mastil * (mastil @ tapa); tapa /= np.linalg.norm(tapa)
+    g = np.stack((np.cross(mastil, -tapa), mastil, -tapa), 1)
+    return g, np.array(caja) - g @ (0, -10.5, 0) * escala, escala
+ESPANOLA, ELECTRICA = cruzada(26, 26, 18, (-3.4, 9.3, -4.1), .6), cruzada(32, 28, 12, (-3.4, 9.3, -4), .58)
+
+#: Los que se tocan llevándoselos a la boca o al hombro, con el modelo que se ve mientras tanto: cómo queda desde fuera y para quien lo toca. Los mueve cliente/Manos.java, que tiene los puntos a los que van las manos. «violin_2» es el arco.
+SOPLADOS = {
+    "trompeta_1": lambda: en_la_boca((2.9, -17.2, -1.9), (0, 1, 0), (1, 0, 0), .46, ((178.3, -66.8, -121.9), (2.4, 4, -2.6), .44)),
+    "saxofon_1": lambda: en_la_figura(*colgado(), ((-144.33, -61.15, 156.96), (-.27, 3.9, -2.77), .47)),
+    "violin_1": lambda: en_la_figura(*al_hombro(), ((95.83, -9.16, 154.98), (-10.99, 1.22, -2.08), .46)),
+    "violin_2": lambda: en_la_figura(*el_arco(), ((10.08, 24.68, 79.91), (-9.21, 2.83, -.98), .46)),
+    "guitarra_1": lambda: en_la_figura(*ESPANOLA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
+    "electrica_1": lambda: en_la_figura(*ELECTRICA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
+    "gaita_1": lambda: en_la_figura(np.diag((-1., -1, 1)), (0, 0, 0), 1 / PUESTA, ((42, -18, 0), (-15.5, 5.68, 2.66), .648), CENTRO)}
 
 def ficha(nombre):
     """Lo que se ve en cada momento: el arco y la ballesta cambian al tensarse; la trompeta, al llevársela a la boca."""
@@ -947,9 +1108,17 @@ def ficha(nombre):
     if nombre == "ballesta":
         return {"type": "minecraft:select", "property": "minecraft:charge_type", "cases": [{"when": ["arrow", "rocket"], "model": m("ballesta_3")}], "fallback": {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": {
             "type": "minecraft:range_dispatch", "property": "minecraft:crossbow/pull", "fallback": m("ballesta_1"), "entries": [{"threshold": 0.7, "model": m("ballesta_2")}]}}}
-    if nombre in ("matasuegras", "espeton"):
+    if nombre == "piano":
+        # Mientras se toca está desplegado en el suelo (juego/PianoDeCola.java).
+        return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": {"type": "minecraft:empty"}}
+    if nombre == "violin":
+        return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": {"type": "minecraft:composite", "models": [m("violin_1"), m("violin_2")]}}
+    if nombre in ("matasuegras", "espeton") or f"{nombre}_1" in SOPLADOS:
         return {"type": "minecraft:condition", "property": "minecraft:using_item", "on_false": m(nombre), "on_true": m(f"{nombre}_1")}
     return m(nombre)
+
+#: De dónde les viene la luz a las que se tocan tumbadas: de arriba y de un lado.
+LUZ = {"trompeta": (.62, .5, -.6)}
 
 #: Dónde lleva cada arma la anilla que dice de qué material es: su altura y su medio ancho. La tiñe el servidor (Armas.java).
 ANILLAS = {"medianoche": (-16.4, 1.5), "brasa": (-15.6, 1.5), "rey": (-17.6, 1.5), "colmillo": (-16.8, 1.5), "sarten": (-17.2, 1.7), "jamon": (-17, 1.7), "verbena": (-18.2, 1.5), "guadana": (-18.6, 1.5),
@@ -961,9 +1130,28 @@ def anilla(d, nombre):
     d["textures"]["w"] = "calvoscraft:item/arma/anilla"
     d["elements"].append({"from": [8 - w, 8 + alto - 0.8, 8 - w], "to": [8 + w, 8 + alto + 0.8, 8 + w], "faces": {c: {"uv": [0, 0, 16, 16] if c in ("up", "down") else [0, 0, 16, 8], "texture": "#w", "tintindex": 0} for c in ("up", "down", "north", "south", "east", "west")}})
 
+#: Las cuerdas: dónde queda la primera en cada punto por el que pasan todas, que las demás se reparten por igual, y lo gruesas que son. En el violín, del cordal al puente y a la cejuela.
+CORDAJES = {"violin": (((.735, -9.6, -2.6), (1.05, -7.4, -3.2), (.651, 13.3, -2.5)), (.17, .15, .13, .11)),
+            "guitarra": (((1.45, -11.8, -2.45), (.8, 14, -2.5)), (.19, .18, .17, .15, .14, .13)), "electrica": (((1.25, -12.2, -2.75), (.8, 16, -1.95)), (.18, .17, .15, .13, .12, .11))}
+def cordaje(d, nombre):
+    """Las cuerdas son más finas que un dado."""
+    d["textures"]["w"] = "calvoscraft:item/arma/anilla"
+    pasan, gruesas = CORDAJES[nombre]
+    for k, w in zip(np.linspace(-1, 1, len(gruesas)), gruesas):
+        for a, b in zip(pasan, pasan[1:]):
+            a, b = (a[0] * k, *a[1:]), (b[0] * k, *b[1:])
+            a, b = np.array(a), np.array(b); v = b - a; n = np.linalg.norm(v); m = (a + b) / 2 + 8
+            d["elements"].append({"from": [round(float(q), 3) for q in m - (w / 2, n / 2, w / 2)], "to": [round(float(q), 3) for q in m + (w / 2, n / 2, w / 2)],
+                "rotation": {"origin": [round(float(q), 3) for q in m], "x": round(float(np.degrees(np.arctan2(v[2], v[1]))), 3), "y": 0, "z": round(float(np.degrees(np.arcsin(-v[0] / n))), 3)}, "shade": False,
+                "faces": {c: {"uv": [0, 0, 1, 1], "texture": "#w"} for c in ("north", "east", "west")}})
+
 def tallar(nombre):
     e, p = MODELOS[nombre][0]()
-    return e.tallar(p)
+    sol = escultor.SOL
+    escultor.SOL = np.array(LUZ.get(nombre, sol)) / np.linalg.norm(LUZ.get(nombre, sol))
+    e.tallar(p)
+    escultor.SOL = sol
+    return e
 
 def retrato(nombre):
     """Su foto recortada, sin fondo."""
@@ -1003,18 +1191,25 @@ def main():
         if pedidos and n not in pedidos:
             continue
         e = tallar(n)
-        cuantos, lado = e.escribir(f"arma/{n}", eje=(0, 0, 0))
+        cuantos, lado = e.escribir(f"arma/{n}", eje=CENTRO if n == "gaita_1" else (0, 0, 0))
         f = RES / f"models/item/arma/{n}.json"
         d = json.loads(f.read_text()); d["display"] = posturas(**(MODELOS[postura][1] if isinstance(postura, str) else postura)); d["gui_light"] = "front"
+        d["display"].update(SOPLADOS[n]() if n in SOPLADOS else {})
         if n in ANILLAS:
             anilla(d, n)
+        if n.removesuffix("_1") in CORDAJES:
+            cordaje(d, n.removesuffix("_1"))
         if n.startswith("pizza"):
             d["textures"]["particle"] = "minecraft:item/pumpkin_pie"  # Las migas al comerla.
         f.write_text(json.dumps(d, separators=(",", ":")) + "\n")
         if n in ("espeton", "tridente"):
             otra_postura(n, como_el_del_juego(APUNTADO, (-8, -19.5, -8), (.72, .72)))
+        if f"{n}_1" in SOPLADOS and f"{n}_1" not in MODELOS:
+            otra_postura(n, SOPLADOS[f"{n}_1"]())
         f = RES / f"items/arma/{n}.json"
-        if isinstance(postura, str):
+        if n in SOPLADOS:
+            pass  # Suelto, para que el juego lo pueda mover aparte.
+        elif isinstance(postura, str):
             f.unlink()
         else:
             f.write_text(json.dumps({"model": ficha(n)}, separators=(",", ":")) + "\n")

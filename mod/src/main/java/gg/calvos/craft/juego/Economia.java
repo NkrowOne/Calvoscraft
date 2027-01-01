@@ -67,6 +67,11 @@ public final class Economia {
 		return activo(j) >= HORAS * 60;
 	}
 
+	/** Lo mismo, de alguien que quizá no esté conectado. */
+	static boolean veterano(UUID id) {
+		return Parcelas.cuenta(id).activo >= HORAS * 60;
+	}
+
 	/** Minutos de juego sin contar los que pasa ausente. Hasta que se empezaron a medir, valen todos. */
 	static int activo(ServerPlayer j) {
 		if (Parcelas.cuenta(j.getUUID()).activo < 0) {
@@ -165,7 +170,7 @@ public final class Economia {
 		boolean doble = Monumento.fiesta(hoy());
 		int veces = doble ? 2 : 1;
 		Regalo previsto = regalo(id, dia, hoy());
-		boolean sorpresa = previsto.fichas == 0 && Azar.SORTEO.nextInt(SORPRESA) == 0;
+		boolean otroDia = Parcelas.cuenta(id).dia > 0 && Parcelas.cuenta(id).primero < hoy(), sorpresa = previsto.fichas == 0 && Azar.SORTEO.nextInt(SORPRESA) == 0;
 		Regalo r = sorpresa ? new Regalo(previsto.monedas, veces, previsto.objetos) : previsto;
 		Parcelas.cambiar(id, c -> {
 			if (c.dia == 0) {
@@ -180,6 +185,9 @@ public final class Economia {
 		});
 		r.objetos.forEach(i -> Baul.entregar(j, i.copy()));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
+		if (otroDia) {
+			Recorrido.hecho(j, Recorrido.Sello.SEGUNDO);
+		}
 		Mercado.asentar(j);
 		String titulo = dia % MES == 0 ? "Un mes seguido · ¤" + DEL_MES * veces + " extra" : dia % SEMANA == 0 ? "Semana completa · ¤" + DE_SEMANA * veces + " extra" : doble ? "Regalo doble" : sorpresa ? "Premio sorpresa: una tirada gratis" : "Has recibido";
 		return new Recibo("Regalo de hoy", doble ? "Hoy, tu regalo es doble." : "Aquí tienes tu regalo de hoy.", titulo, r, dia == 1 ? "Racha: primer día" : "Racha: " + dia + " días seguidos", Obra.activa(j) && !r.objetos.isEmpty() ? "Los objetos están en tu baúl. " : "");

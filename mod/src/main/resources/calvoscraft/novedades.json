@@ -1,12 +1,78 @@
 {
  "actualizaciones": [
   {
-   "id": "amigos-con-solicitud",
+   "id": "guardia-rumores-rango",
    "version": "2.1",
-   "resumen": "menús, tiendas y avisos nuevos en Minecraft Bedrock",
+   "resumen": "la guardia de la fortaleza, historia semanal y amigos con solicitud",
    "apartados": [
     {
+     "icono": "iron_sword",
+     "dibujo": "juego_guardia",
+     "titulo": "La guardia de la fortaleza",
+     "cambios": [
+      "Defiende la fortaleza cuando quieras, a solas o con hasta tres jugadores más. Escribe &e/juegos&f y elige «La guardia de la fortaleza».",
+      "Supera cinco oleadas y gana hasta &e¤40&f a solas o &e¤80&f cada uno en grupo. Después siguen llegando, cada vez más fuertes: intenta batir el récord.",
+      "Cada guardia tiene una regla distinta: a oscuras, solo arqueros, sin escudo o contra una horda.",
+      "El Rey Creeper no baja al patio en la guardia. Lo encontrarás en el asalto, los sábados a las 22:00, hora peninsular."
+     ]
+    },
+    {
+     "icono": "writable_book",
+     "dibujo": "vecinos",
+     "titulo": "Historia semanal",
+     "cambios": [
+      "Alguien hace favores de noche y no deja su nombre. Descubre quién es en la &ehistoria semanal&f: un capítulo nuevo cada lunes, cada vez con un vecino distinto.",
+      "Puedes empezarla hoy, aunque no hayas terminado ninguna otra. Escribe &e/misiones&f y elige la historia semanal. Cada capítulo da &e¤100&f.",
+      "Completa los catorce capítulos para conseguir el título «Buena persona» y tres tiradas gratis en la Calvomática.",
+      "Los recados también cambian: cada día hay uno de entrega, por &e¤40&f, y otro con varios pasos, por &e¤60&f."
+     ]
+    },
+    {
      "icono": "player_head",
+     "dibujo": "amigos",
+     "titulo": "Amigos",
+     "cambios": [
+      "Para ser amigos, uno envía una solicitud y el otro la acepta. Escribe &e/amigos&f y busca a quien quieras con tres letras de su nombre.",
+      "Contesta las solicitudes en la tarjeta, en &e/amigos &fo en tu perfil. Si te llegan mientras no juegas, las encontrarás al entrar.",
+      "Si os habíais añadido los dos, ya sois amigos. A quien te añadió sin que tú contestaras lo tienes ahora entre tus solicitudes.",
+      {
+       "texto": "Envía, acepta y cancela solicitudes también en el mapa de la tecla &eM&f.",
+       "solo": "java"
+      }
+     ]
+    },
+    {
+     "icono": "ender_pearl",
+     "dibujo": "viaje",
+     "titulo": "Juega con tus amigos",
+     "cambios": [
+      "Haz clic en un amigo en &e/amigos &fpara ir a su lado, visitar su parcela, enviarle un paquete o invitarlo a jugar.",
+      "Invítalo a una partida de los Juegos del Calvo: recibirá una tarjeta con tu nombre.",
+      {
+       "texto": "Llámalo por voz para hablar a cualquier distancia. La llamada termina cuando uno de los dos cuelga.",
+       "solo": "java"
+      },
+      "Cuando un amigo se conecte, recibirás un aviso. Puedes silenciarlo en tu perfil, en «Notificaciones».",
+      {
+       "texto": "En la lista de la tecla &eTab&f, tus amigos aparecen los primeros.",
+       "solo": "java"
+      }
+     ]
+    },
+    {
+     "icono": "oak_fence_gate",
+     "dibujo": "candado",
+     "titulo": "Permisos para construir",
+     "cambios": [
+      "Tú decides quién construye y abre cofres en tus parcelas y en tus bases, sea amigo tuyo o no. Escribe &e/parcela permisos &fo haz clic en la placa de tu parcela.",
+      "Al dar un permiso, tus amigos aparecen los primeros.",
+      "Quienes ya podían construir contigo conservan el permiso.",
+      "Tus torretas no disparan a tus amigos ni a quienes tienen tu permiso."
+     ]
+    },
+    {
+     "icono": "player_head",
+     "dibujo": "perfil",
      "titulo": "Menús de Bedrock",
      "solo": "bedrock",
      "cambios": [
@@ -18,12 +84,192 @@
     },
     {
      "icono": "bell",
+     "dibujo": "campana",
      "titulo": "Avisos de Bedrock",
      "solo": "bedrock",
      "cambios": [
       "Las peticiones, las votaciones y los avisos de los juegos aparecen en una tarjeta en la parte superior de la pantalla.",
       "Para responder, agáchate y abre el inventario. Si no tienes nada pendiente, se abre tu perfil.",
       "Los progresos y los lugares que descubres tienen su propia tarjeta dorada."
+     ]
+    },
+    {
+     "icono": "chest",
+     "dibujo": "baul",
+     "titulo": "Inventario y cofres",
+     "solo": "java",
+     "cambios": [
+      "El inventario, los cofres, la mesa de trabajo, los hornos y las demás pantallas de Minecraft tienen el aspecto de los menús del servidor.",
+      "Cada menú y cada lugar lleva el mismo dibujo en su botón, en su cabecera y en el minimapa."
+     ]
+    },
+    {
+     "icono": "spyglass",
+     "dibujo": "ajustes",
+     "titulo": "Menú de gráficos",
+     "solo": "java",
+     "cambios": [
+      "El menú de gráficos tiene ahora el aspecto de los demás. Pulsa &eEsc&f y entra en Opciones, «Gráficos».",
+      "Elige entre Rendimiento, Equilibrado y Alta calidad sin salir del juego.",
+      "Los shaders y las luces tienen su propia pestaña, y los ajustes de BSL están en español."
+     ]
+    },
+    {
+     "icono": "wither_skeleton_skull",
+     "dibujo": "tesoro",
+     "titulo": "Jefes de mazmorra",
+     "cambios": [
+      "En la última planta de cada mazmorra espera un jefe: El Casero, La Presidenta o El Portero.",
+      "Avisan antes de cada golpe. Salta la onda del suelo y apártate del círculo.",
+      "Cada persona que ayude a vencerlo gana &e¤200&f y botín.",
+      "Las mazmorras cuentan ahora como lugar del mundo. Al llegar a la última planta de la primera, ganas otras &e¤200&f."
+     ]
+    },
+    {
+     "icono": "filled_map",
+     "dibujo": "salvaje",
+     "titulo": "Rumores del mundo",
+     "cambios": [
+      "Cada día puedes oír un rumor: una flecha te lleva hasta un lugar que te falta por descubrir. Escribe &e/rumor&f o pregunta a los vecinos.",
+      "Por cada diez tipos de lugar que descubras fuera de la ciudad, recibes una tirada gratis en la Calvomática. Cuentan también los que ya conocías."
+     ]
+    },
+    {
+     "icono": "name_tag",
+     "dibujo": "titulos",
+     "titulo": "Rango de vecino",
+     "cambios": [
+      "Ahora tienes un rango de vecino, de «De paso» a «Patrimonio local». Escribe &e/rango&f para ver el tuyo y qué te falta para el siguiente.",
+      "Sube con las misiones, los lugares que descubres, las semanas completas, los recados, las obras y los trofeos. Cuenta también lo que ya habías hecho.",
+      "Cada rango te da su título, que se ve sobre tu cabeza. Algunos dan además tiradas gratis en la Calvomática, y el último, el Aura de estrellas.",
+      "En «Mi perfil», tu rango sustituye al porcentaje completado. En la pestaña «Amigos» ves el de los tuyos."
+     ]
+    },
+    {
+     "icono": "filled_map",
+     "dibujo": "pasaporte",
+     "titulo": "Tu pasaporte",
+     "cambios": [
+      "Doce planes para conocer la ciudad, en el orden que quieras. Escribe &e/pasaporte&f o ábrelo en «Mi perfil».",
+      "Elige un plan y una flecha te lleva hasta allí. Al terminarlo, recibes un sello y &e¤25&f.",
+      "Si completas los doce, consigues el título «De la casa».",
+      "Si ya jugabas, los planes que habías hecho aparecen con su sello.",
+      "Las invitaciones se pueden desactivar en «Mi perfil», en Notificaciones."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/trompeta",
+     "dibujo": "trompeta",
+     "titulo": "La trompeta de Lola",
+     "cambios": [
+      "Lola te presta su trompeta. Tócala ante Vito y ante Gus, devuélvesela y consigue un descuento de &e¤300&f en Musicalvos.",
+      "El descuento sirve para un instrumento de &e¤1000&f o más, durante siete días."
+     ]
+    },
+    {
+     "icono": "tnt",
+     "dibujo": "juegos",
+     "titulo": "Juegos para pocos",
+     "cambios": [
+      "Con dos personas conectadas basta: hay una votación cada 30 minutos.",
+      "«El menú del día» y «Simón dice» se juegan también a solas y sin esperar. Escribe &e/juegos&f, elige uno y haz clic en «Jugar por el récord». Así no dan monedas.",
+      "«Los esbirros» sale en la votación desde tres personas conectadas.",
+      "Entre dos, «La patata caliente» y «La calva resbaladiza» se juegan al mejor de tres rondas."
+     ]
+    },
+    {
+     "icono": "grass_block",
+     "dibujo": "parcela",
+     "titulo": "Parcelas que se visitan",
+     "cambios": [
+      "Escribe &e/parcela pasear&f y visita, una detrás de otra, las que más gustan, las que tienen obra reciente o las de tus amigos.",
+      "Dale «Me gusta» a una parcela desde la placa de su entrada o durante el paseo. Si visitan la tuya, lo leerás en tus avisos.",
+      "Gana &e¤100&f al día por construir unos 15 minutos en tu parcela o en la de quien te haya dado permiso.",
+      "En la placa de tu parcela hay dos botones nuevos: «Muebles», para colocarlos gratis, y «Tus fotos», para colgar en un marco las del fotomatón."
+     ]
+    },
+    {
+     "icono": "nether_star",
+     "dibujo": "concurso",
+     "titulo": "Concurso de construcción",
+     "cambios": [
+      "Si ayudas en la obra de quien te haya dado permiso, también ganas &e¤100&f.",
+      "Ahora puedes votar las obras de tus amigos, si no has construido en ellas esa semana.",
+      "Si hay empate, los empatados se reparten los premios de sus puestos."
+     ]
+    },
+    {
+     "icono": "golden_helmet",
+     "dibujo": "clasificacion",
+     "titulo": "Torneo y asalto",
+     "cambios": [
+      "El torneo de los viernes espera hasta 15 minutos si aún no hay tres personas, y dice cuántas faltan.",
+      "El asalto de los sábados espera lo mismo si a las 22:00 no hay nadie conectado."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/segador_espada",
+     "dibujo": "arsenal",
+     "titulo": "Espadas y picos por material",
+     "cambios": [
+      "Fausto vende catorce aspectos nuevos: una espada y un pico para cada material, de la madera a la netherita. Escribe &e/arsenal&f y sigue la flecha.",
+      "Cada aspecto se pone en su material: la Espada del segador, en una espada de netherita; el Pico del bosque, en un pico de madera.",
+      "Cuestan de &e¤1000&f a &e¤12 000&f. Compra el que quieras una sola vez y ponlo o quítalo gratis."
+     ]
+    },
+    {
+     "icono": "emerald",
+     "dibujo": "mercado",
+     "titulo": "Tiendas",
+     "cambios": [
+      "En el Mercado, cada artículo tiene su ficha y su botón de comprar, como en la Armería.",
+      "Desde &e¤300&f, las tiendas te piden confirmar la compra con un segundo clic.",
+      "Al comprar oirás las monedas sobre el mostrador. Si no te llega, dos golpes de nudillos."
+     ]
+    },
+    {
+     "icono": "crafting_table",
+     "dibujo": "recetas",
+     "titulo": "Cocina, muebles y mods",
+     "cambios": [
+      {
+       "texto": "La olla, la mesa de carpintería, las estanterías, el buzón y el cubo de basura tienen ventanas nuevas.",
+       "solo": "java"
+      },
+      {
+       "texto": "El libro de la olla enseña los platos que se cocinan en ella y los ingredientes que te faltan.",
+       "solo": "java"
+      },
+      {
+       "texto": "El chat de voz y la lista de recetas del inventario tienen el aspecto de los demás menús.",
+       "solo": "java"
+      },
+      "Las criaturas, las armas y los libros de las construcciones del mundo salvaje tienen el nombre y el texto en español.",
+      {
+       "texto": "La R ya no recarga los shaders, y la A y la C ya no abren los ajustes de otro mod. Para usar un palo con los planos, pulsa &eJ&f y &eT&f a la vez.",
+       "solo": "java"
+      }
+     ]
+    },
+    {
+     "icono": "gold_block",
+     "dibujo": "estatuas",
+     "titulo": "Obras de la ciudad",
+     "cambios": [
+      "Los premios para quienes más aportan a una obra, como la figura en la plaza y la miniatura, se consiguen desde &e¤1500&f aportadas. Los de las obras ya terminadas se conservan.",
+      "Si una semana entran menos jugadores, baja la meta de la obra."
+     ]
+    },
+    {
+     "icono": "clock",
+     "dibujo": "perfil",
+     "titulo": "Tu día a día",
+     "cambios": [
+      "Si terminas el encargo de Ivy y se te olvida cobrarlo, recibes las monedas al día siguiente o la próxima vez que entres.",
+      "«Para hoy», en &e/perfil&f, incluye el evento del día, los recados y la obra de la ciudad.",
+      "Los recados cuentan para las misiones semanales, y la misión en grupo vale desde dos personas.",
+      "Al morir, el mensaje de tu tumba dice quién puede abrirla.",
+      "Si sigues la flecha hasta Gus o hasta la abuela Pura por una misión, te la ofrecen al hablar con ellos."
      ]
     }
    ]
@@ -209,7 +455,7 @@
       "El próximo juego se vota. El servidor propone tres y sortea uno entre todos los votos. Si votas, participas.",
       {"texto": "Con el modpack, el aviso de la votación es pequeño y no suena. Pulsa &eF6&f para ver las opciones; si no lo abres, se retira solo.", "solo": "java"},
       "Al terminar, si lo pide la mayoría, hay otra ronda.",
-      "Con más jugadores conectados, hay partidas más a menudo. Consulta cuándo es la próxima votación en &e/juegos&f."
+      "Consulta cuándo es la próxima votación en &e/juegos&f."
      ]
     },
     {
@@ -237,7 +483,7 @@
      "titulo": "Monedas entre jugadores",
      "cambios": [
       "Para enviar o recibir monedas con &e/pagar&f, tanto tú como la otra persona debéis llevar 14 días en el servidor o 35 horas de juego. También para ofrecer y cobrar recompensas en &e/sebusca&f.",
-      "Hasta entonces, puedes gastar &e¤150&f al día en artículos de otros jugadores y ganar otras &e¤150&f con los tuyos."
+      "Hasta entonces, y tras tus 3 primeras horas de juego, puedes gastar &e¤150&f al día en artículos de otros jugadores y ganar otras &e¤150&f con los tuyos."
      ]
     },
     {
@@ -458,7 +704,7 @@
     ]},
     {"icono": "iron_axe", "dibujo": "juego_esbirros", "titulo": "Los esbirros", "cambios": [
      "Enfréntate a los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo.",
-     "Convoca la pelea cualquier día desde &e/juegos&f. Hacen falta tres jugadores.",
+     "La pelea sale en la votación de los juegos cuando hay al menos tres jugadores conectados. Consulta la próxima en &e/juegos&f.",
      "El Rey Creeper aparece ahora solo en el asalto, los sábados a las 22:00, hora peninsular."
     ]},
     {"icono": "writable_book", "titulo": "Chat", "solo": "java", "cambios": [

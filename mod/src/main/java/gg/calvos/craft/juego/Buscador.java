@@ -41,8 +41,11 @@ public final class Buscador {
 	private Buscador() {
 	}
 
-	/** @param unida juega con la misma partida desde Java y desde Bedrock */
-	public record Hallado(UUID id, String nombre, boolean enLinea, boolean bedrock, boolean unida) {
+	/**
+	 * @param unida juega con la misma partida desde Java y desde Bedrock
+	 * @param amigo es amigo de quien busca
+	 */
+	public record Hallado(UUID id, String nombre, boolean enLinea, boolean bedrock, boolean unida, boolean amigo) {
 		String cuenta() {
 			return this.unida ? "Java y Bedrock" : this.bedrock ? "Bedrock" : "Java";
 		}
@@ -79,10 +82,16 @@ public final class Buscador {
 	// ---- La búsqueda ----
 
 	/**
-	 * Quienes tienen esas letras en el nombre, salvo quien busca: antes el que se llama justo así, luego los que están en línea, los que empiezan
+	 * Quienes tienen esas letras en el nombre, salvo quien busca: antes el que se llama justo así, luego sus amigos, los que están en línea, los que empiezan
 	 * por ellas y los que han recogido su regalo diario hace menos. Con menos de tres letras, solo el nombre exacto. Un punto delante deja solo las cuentas de Bedrock.
 	 */
 	public static List<Hallado> buscar(ServerPlayer j, String escrito) {
+		return buscar(j.getUUID(), escrito);
+	}
+
+	/** Lo mismo para quien no está en el juego: busca desde el launcher. */
+	static List<Hallado> buscar(UUID quien, String escrito) {
+		UUID yo = Cuentas.titular(quien);
 		String busca = escrito.strip().toLowerCase(Locale.ROOT), llano = llano(busca);
 		if (busca.isEmpty()) {
 			return List.of();
@@ -98,9 +107,9 @@ public final class Buscador {
 				return;
 			}
 			UUID titular = Cuentas.titular(id);
-			if (!titular.equals(j.getUUID())) {
-				Hallado h = de(j, titular);
-				todos.add(new Candidato(h, igual ? 0 : (h.enLinea ? 1 : 3) + (l.startsWith(llano) ? 0 : 1), Parcelas.cuenta(titular).dia));
+			if (!titular.equals(yo)) {
+				Hallado h = de(yo, titular);
+				todos.add(new Candidato(h, igual ? 0 : (h.amigo ? 1 : 5) + (h.enLinea ? 0 : 2) + (l.startsWith(llano) ? 0 : 1), Parcelas.cuenta(titular).dia));
 			}
 		});
 		todos.sort(Comparator.comparingInt(Candidato::nota).thenComparing(Candidato::dia, Comparator.reverseOrder()).thenComparing(c -> llano(c.h.nombre.toLowerCase(Locale.ROOT))).thenComparing(c -> c.h.bedrock));
@@ -115,9 +124,8 @@ public final class Buscador {
 	}
 
 	/** Un administrador oculto consta como desconectado para los demás. */
-	private static Hallado de(ServerPlayer j, UUID id) {
-		ServerPlayer p = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-		return new Hallado(id, Parcelas.nombre(id), p != null && Sesion.iniciada(p) && p.broadcastToPlayer(j), id.getMostSignificantBits() == 0, Cuentas.unida(id));
+	private static Hallado de(UUID yo, UUID id) {
+		return new Hallado(id, Parcelas.nombre(id), Amistades.enLinea(yo, id), id.getMostSignificantBits() == 0, Cuentas.unida(id), Amistades.son(yo, id));
 	}
 
 	/** La cuenta que se ha elegido en la lista, por su identificador, o la que se llama exactamente así. Null si no hay ninguna. */
@@ -169,7 +177,7 @@ public final class Buscador {
 	}
 
 	private static List<Hallado> sugeridos(ServerPlayer j, Uso uso) {
-		return uso.sugeridos.apply(j).map(Cuentas::titular).distinct().filter(id -> !id.equals(j.getUUID())).limit(CABEN).map(id -> de(j, id)).toList();
+		return uso.sugeridos.apply(j).map(Cuentas::titular).distinct().filter(id -> !id.equals(j.getUUID())).limit(CABEN).map(id -> de(j.getUUID(), id)).toList();
 	}
 
 	private static String orden(Uso uso, Hallado h) {

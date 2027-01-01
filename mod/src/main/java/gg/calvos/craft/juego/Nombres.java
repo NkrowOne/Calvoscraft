@@ -73,6 +73,12 @@ public final class Nombres {
 		return j != null ? ignora(j, autor) : ignoradosDe.test(quien, autor.getUUID());
 	}
 
+	/** Ninguno de los dos tiene por qué estar conectado. */
+	static boolean ignora(UUID quien, UUID autor) {
+		ServerPlayer a = CalvosCraft.servidor().getPlayerList().getPlayer(autor);
+		return a != null ? ignora(quien, a) : ignoradosDe.test(quien, autor);
+	}
+
 	public static Optional<GameProfile> perfil(String nombre) {
 		return perfil(Parcelas.buscar(nombre));
 	}
@@ -136,7 +142,7 @@ public final class Nombres {
 			if (j.hasInfiniteMaterials()) {
 				hacer(j, "polymer creative");
 			} else {
-				j.sendSystemMessage(Texto.aviso("&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f."));
+				Obra.sinMuebles(j);
 			}
 		})));
 		d.register(

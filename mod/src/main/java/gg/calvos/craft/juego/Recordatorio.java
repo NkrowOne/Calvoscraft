@@ -71,6 +71,9 @@ final class Recordatorio {
 
 	private static void apuntar(ServerPlayer j, List<Perfil.Pendiente> l) {
 		VISTOS.put(j.getUUID(), new Visto(System.currentTimeMillis(), claves(l)));
+		if (Serie.porAvisar(j)) {
+			Serie.avisado(j.getUUID());
+		}
 	}
 
 	/** Un paquete más cuenta como otro asunto. */
