@@ -11,6 +11,7 @@ Los botones van en puestos fijos: cada pieza de la ventana sabe cuál es el suyo
 En la tienda se elige un artículo sin preguntar al servidor: cada uno es un interruptor, y su ficha, con lo que se puede hacer con él, ya está puesta y se enseña al tocarlo.
 """
 import colorsys
+import json
 import re
 import shutil
 
@@ -870,6 +871,16 @@ def dibujos(g, raiz):
     # Las copas de la barra del Party Club Sahur.
     for ruta in sorted((raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/fiesta").glob("copa_*.png")):
         guardar(Image.open(ruta), g.BEDROCK / f"{UI}{ruta.stem.replace('_', '-')}.png")
+    # Lo plano que llevan los botones de la cabina y de la máquina de baile: la parte de su dibujo que se ve de frente.
+    for cual in ("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo"):
+        im = Image.open(raiz / f"mod/src/main/resources/assets/calvoscraft/textures/item/fiesta/{cual}.png").convert("RGBA")
+        piezas_ = json.loads((raiz / f"mod/src/main/resources/assets/calvoscraft/models/item/fiesta/{cual}.json").read_text())["elements"]
+        u0, v0, u1, v1 = max((c["faces"][f]["uv"] for c in piezas_ for f in c["faces"]), key=lambda c: abs((c[2] - c[0]) * (c[3] - c[1])))
+        im = im.crop((int(min(u0, u1) / 16 * im.width), int(min(v0, v1) / 16 * im.height), round(max(u0, u1) / 16 * im.width), round(max(v0, v1) / 16 * im.height)))
+        im = im.crop(im.getbbox())
+        cuadro = Image.new("RGBA", (max(im.size),) * 2, (0, 0, 0, 0))
+        cuadro.paste(im, ((cuadro.width - im.width) // 2, (cuadro.height - im.height) // 2))
+        cuadro.resize((cuadro.width * 2, cuadro.height * 2), Image.Resampling.NEAREST).save(g.BEDROCK / f"{UI}fiesta-{cual.replace('_', '-')}.png", optimize=True)
 
 
 def guardar(im, ruta, lado=120):

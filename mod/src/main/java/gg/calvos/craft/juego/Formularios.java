@@ -153,6 +153,9 @@ public final class Formularios {
 		for (String copa : List.of("atardecer", "marea", "menta", "rubi")) {
 			IMAGENES.put("calvoscraft:fiesta/copa_" + copa, "ui/calvos/copa-" + copa);
 		}
+		for (String plano : List.of("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo")) {
+			IMAGENES.put("calvoscraft:fiesta/" + plano, "ui/calvos/fiesta-" + plano.replace('_', '-'));
+		}
 		IMAGENES.put("calvoscraft:fiesta/bola", IMAGENES.get("calvoscraft:arma/bola_disco"));
 		// El cristal que flota en cada poste, del color de su barrio.
 		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
