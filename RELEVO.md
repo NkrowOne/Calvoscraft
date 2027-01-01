@@ -485,7 +485,7 @@ La **llave** sale del secreto de `world/calvoscraft/launcher.json` y de la contr
 | Aviso del modpack | `mod/.../Modpack.java`, `Necesita.java` (al usar una función que lo necesita), `Bienvenida.java`, `Ventanas.versionNueva`, `Ventanas.sinModpack` y `cliente/AvisoVersion.java` (menú principal); el enlace lleva a `#actualizar-modpack`, en `web/publico/index.html`; la versión cambia sola con los mods de cliente |
 | Mods de terceros | `mods/`, con `herramientas/resolver_mods.py` (versiones fijas en `mods.lock.json`) |
 | Ajustes del servidor, Tablist y AutoHost | `despliegue/server.properties`, `servidor/config/solstice/config.conf` y `servidor/config/polymer/auto-host.json` |
-| Lista de jugadores (tecla Tab) | Con el modpack: `cliente/ListaJugadores.java` y `cliente/Pintor.java`, con los datos que manda `juego/Lista.java`; iconos y letras, `herramientas/generar_lista.py`. El escudo rojo señala a los administradores (`Ordenes.admin`), aquí y en el chat; con el del launcher, los dibuja `herramientas/generar_chat.py`. Sin el modpack y en Bedrock: `tablist` de `servidor/config/solstice/config.conf` |
+| Lista de jugadores (tecla Tab) | Con el modpack: `cliente/ListaJugadores.java` y `cliente/Pintor.java`, con los datos que manda `juego/Lista.java`; iconos y letras, `herramientas/generar_lista.py`. El escudo rojo señala a los administradores (`Ordenes.admin`), aquí y en el chat; con los del launcher y de Bedrock, que dicen desde dónde juega cada uno, los dibuja `herramientas/generar_chat.py`. Sin el modpack y en Bedrock: `tablist` de `servidor/config/solstice/config.conf` |
 | Web, guía de juego (`/ayuda`) y sus imágenes | `web/publico/`; de dónde sale cada imagen y cómo se añade un capítulo, en `web/LEEME.md` |
 
 ## Cómo probar
