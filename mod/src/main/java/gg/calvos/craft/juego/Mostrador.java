@@ -28,6 +28,7 @@ public final class Mostrador {
 		PUESTOS.put(Arsenal.CLAVE, Arsenal::abrir);
 		PUESTOS.put(Instrumentos.CLAVE, Instrumentos::abrir);
 		PUESTOS.put(Comida.CLAVE, Comida::abrir);
+		PUESTOS.put(Barra.CLAVE, Barra::abrir);
 		PUESTOS.put(Paqueteria.CLAVE, Paqueteria::abrir);
 		PUESTOS.put(MenuTaller.CLAVE, MenuTaller::abrir);
 		// Uno por mesa del Casino. Los que no estén en la ciudad no salen.
