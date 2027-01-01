@@ -261,6 +261,26 @@ def mochila():
     return h.lista()
 
 
+def titulo():
+    """La silueta de lo que va en la casilla del título: una medalla con sus dos cintas."""
+    h = Hoja(16, 16)
+    for q in (-1, 1):
+        h.forma([(8 + q * 0.6, 9.2), (8 + q * 3.7, 8.2), (8 + q * 4.9, 15.1), (8 + q * 2.9, 13.9), (8 + q * 1.3, 15.3)], BLANCO, 0.2)
+    h.quitar(lambda d, k: d.ellipse((1.9 * k, -0.1 * k, 14.1 * k, 12.1 * k), fill=255))
+    h.poner(h.mascara(lambda d, k: d.polygon([((8 + r * np.sin(a)) * k, (6.1 - r * np.cos(a)) * k) for a, r in ((np.pi * i / 10, 5.4 if i % 2 == 0 else 4.5) for i in range(20))], fill=255)), BLANCO)
+    h.quitar(lambda d, k: d.ellipse((4.6 * k, 2.7 * k, 11.4 * k, 9.5 * k), fill=255))
+    h.disco(8, 6.1, 2.2, BLANCO)
+    return h.lista()
+
+
+def aura():
+    """La silueta de lo que va en la casilla del aura: tres destellos."""
+    h = Hoja(16, 16)
+    for x, y, r in ((6.7, 8.6, 5.9), (12.6, 3.4, 2.9), (13.1, 12.9, 2.3)):
+        h.poner(h.mascara(lambda d, k: d.polygon([((x + l * np.sin(a)) * k, (y - l * np.cos(a)) * k) for a, l in ((np.pi * i / 24, r / (1 + 2.6 * abs(np.sin(np.pi * i / 12)) ** 0.9)) for i in range(48))], fill=255)), BLANCO)
+    return h.lista()
+
+
 def marca():
     """Guardar una receta: una cinta."""
     h = Hoja(12, 12)
@@ -272,6 +292,18 @@ def volver():
     """Una flecha hacia la izquierda."""
     h = Hoja(12, 12)
     h.forma([(5.9, 1.5), (5.9, 4.6), (11.2, 4.6), (11.2, 7.4), (5.9, 7.4), (5.9, 10.5), (0.8, 6)], BLANCO, 0.4)
+    return h.lista()
+
+
+def deshacer():
+    """Volver a lo de antes: una flecha que da la vuelta."""
+    h = Hoja(12, 12)
+    x, y, r, g = 6.4, 6.5, 3.9, np.radians(222)
+    h.disco(x, y, r + 0.95, BLANCO)
+    h.quitar(lambda d, k: d.ellipse(((x - r + 0.95) * k, (y - r + 0.95) * k, (x + r - 0.95) * k, (y + r - 0.95) * k), fill=255))
+    h.quitar(lambda d, k: d.polygon([(x * k, y * k)] + [((x + 9 * np.cos(np.radians(a))) * k, (y + 9 * np.sin(np.radians(a))) * k) for a in (176, 200, 222)], fill=255))
+    px, py = x + r * np.cos(g), y + r * np.sin(g)
+    h.forma([(px + 2.9 * np.sin(g), py - 2.9 * np.cos(g)), (px + 2.7 * np.cos(g), py + 2.7 * np.sin(g)), (px - 2.7 * np.cos(g), py - 2.7 * np.sin(g))], BLANCO, 0.3)
     return h.lista()
 
 
@@ -361,7 +393,7 @@ def vapor():
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, marca, volver, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:

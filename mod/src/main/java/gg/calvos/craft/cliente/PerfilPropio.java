@@ -529,7 +529,7 @@ final class PerfilPropio {
 		}
 	}
 
-	private static void interruptor(Pintor p, float x, float y, boolean si) {
+	static void interruptor(Pintor p, float x, float y, boolean si) {
 		p.caja(x, y, 38, 22, 11, 0x60000000);
 		p.caja(x + 1, y + 1, 36, 20, 10, si ? VentanaPropia.VERDE : VentanaPropia.HUNDIDA);
 		p.caja(x + (si ? 19 : 3), y + 3, 16, 16, 8, 0xFFFFFFFF);

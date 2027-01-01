@@ -119,8 +119,8 @@ public final class Vida {
 		Estantes.preparar();
 		Vecinos.preparar(nivel);
 		Ivy.preparar(nivel, Boceto.DATOS.getAsJsonObject("ivy"));
-		velo(nivel, -1, "minecraft:light_blue_stained_glass", "&b&lTU PARCELA");
-		velo(nivel, 1, "minecraft:lime_stained_glass", "&a&lMUNDO SALVAJE");
+		velo(nivel, -1, "minecraft:light_blue_stained_glass");
+		velo(nivel, 1, "minecraft:lime_stained_glass");
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("neones")) {
 			JsonObject o = e.getAsJsonObject();
 			boolean dibujado = o.has("m");
@@ -221,10 +221,14 @@ public final class Vida {
 
 	/** Un bloque suelto, solo para Java. */
 	private static Display.BlockDisplay bloque(ServerLevel nivel, String estado, boolean brilla) {
+		return bloque(nivel, estado, brilla, j -> !Adorno.esBedrock(j));
+	}
+
+	private static Display.BlockDisplay bloque(ServerLevel nivel, String estado, boolean brilla, Predicate<ServerPlayer> ve) {
 		Display.BlockDisplay b = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, nivel) {
 			@Override
 			public boolean broadcastToPlayer(ServerPlayer j) {
-				return !Adorno.esBedrock(j) && super.broadcastToPlayer(j);
+				return ve.test(j) && super.broadcastToPlayer(j);
 			}
 		};
 		b.setBlockState(Boceto.bloque(estado));
@@ -234,15 +238,14 @@ public final class Vida {
 		return b;
 	}
 
-	private static void velo(ServerLevel nivel, int lado, String cristal, String rotulo) {
+	/** Lo que llena un portal para quien juega sin los gráficos del servidor. Los demás ven un remolino de luz (herramientas/generar_portales.py). */
+	private static void velo(ServerLevel nivel, int lado, String cristal) {
 		var c = Ciudad.centroPortal(lado);
 		poner(c.x, c.y + 3, c.z, () -> {
-			Display.BlockDisplay b = bloque(nivel, cristal, true);
-			b.setTransformation(new Transformation(new Vector3f(-3.6F, -3.6F, -0.55F), null, new Vector3f(7.2F, 7.2F, 0.1F), null));
+			Display.BlockDisplay b = bloque(nivel, cristal, true, Adorno::sencillo);
+			b.setTransformation(new Transformation(new Vector3f(-1.5F, -3, -0.05F), null, new Vector3f(3, 3, 0.1F), null));
 			return b;
 		});
-		poner(c.x, c.y + 3, c.z, () -> new FigurasBedrock.Ancla(nivel, "pieza").con("cual", FigurasBedrock.pieza(lado < 0 ? "velo_azul" : "velo_verde")));
-		texto(nivel, c.x, c.y + 9.2, c.z + 0.6, rotulo, 5F, 0, 0F);
 	}
 
 	// --- Avioneta --------------------------------------------------------------------------------
