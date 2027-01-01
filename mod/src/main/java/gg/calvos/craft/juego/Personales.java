@@ -345,12 +345,13 @@ public final class Personales {
 			marcar(i, j, numero, ++p.vez);
 			p.apuntar(foto(i));
 		});
+		// Antes de entregarla: al guardarla en el inventario, esta pila se queda vacía.
+		contar(j, i, puesta ? " la llevas puesta." : " está en tu inventario.");
 		if (q.mochila()) {
 			Mochila.estrenar(j, i);
 		} else {
 			j.getInventory().add(i);
 		}
-		contar(j, i, puesta ? " la llevas puesta." : " está en tu inventario.");
 		limpiarTumbas(j);
 		Mercado.asentar(j);
 		Compras.sonar(j, true);
