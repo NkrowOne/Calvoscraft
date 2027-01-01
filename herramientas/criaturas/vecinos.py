@@ -100,9 +100,9 @@ class Taller(Molde):
         self._guarda(c + u * (x0 + x1) / 2 + v * (y0 + y1) / 2 - self._eje, u, v, n, x1 - x0, y1 - y0, im, brilla, hay, rumbos(A[hay] - (x0 + x1) / 2, B[hay] - (y0 + y1) / 2, N, x1 - x0, y1 - y0))
         return self
 
-    def _malla(self, M, N, entero, polo_a, polo_b, partes, px=None, sale=3.0, sin=(), tapas=""):
+    def _malla(self, M, N, entero, polo_a, polo_b, partes, px=None, sale=3.0, sin=(), tapas="", como=None):
         """Las tapas, en tiras: el contorno casi nunca es plano y con una sola cara asoman rendijas."""
-        super()._malla(M, N, entero, polo_a, polo_b, partes, px, sale, sin)
+        super()._malla(M, N, entero, polo_a, polo_b, partes, px, sale, sin, como=como)
         V, m = _aplanar(M, entero, polo_a, polo_b), M.shape[1]
         for letra, i, s in (("a", 0, -1), ("b", -1, 1)):
             if letra in tapas:

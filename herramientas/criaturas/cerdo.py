@@ -369,7 +369,7 @@ class _Talla(Molde):
         self.tapan, self.detalle = (), None
         self.sueltas |= {"gorro", "banda"}
 
-    def cara(self, esquinas, normales, partes, px=None, sale=3.0):
+    def cara(self, esquinas, normales, partes, px=None, sale=3.0, como=None):
         q = np.array(esquinas, float)
         c = q.mean(0)
         for parte, hondo in self.tapan:
@@ -387,7 +387,7 @@ class _Talla(Molde):
             d = (_ensancha(plano, 1.0) - plano) * (_al_bies(plano, px) + alabeo - 0.72 / px)[:, None]
             q = q + d[:, :1] * u + d[:, 1:] * v
         antes = len(self.liso.caras)
-        super().cara(list(q), normales, partes, px, sale)
+        super().cara(list(q), normales, partes, px, sale, como)
         for x in self.liso.caras[antes:]:
             self._cuadra(x)
         return self
