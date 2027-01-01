@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * Lo que hay en la Sala de Fiestas además de los bloques: quién la llena, los asientos y lo que enseñan las máquinas de baile durante una partida.
+ * Lo que hay en el Party Club Sahur además de los bloques: quién lo llena, los asientos y lo que enseñan las máquinas de baile durante una partida.
  * Los sitios salen de herramientas/ciudad/fiesta.py; los muebles y los focos los pone {@link Comercios}, y lo que pasa al tocarlos está en juego/Fiesta.java.
  * La pista está bajo la calle: sus muebles, sus luces y su gente solo se envían a quien está en ella o en el vestíbulo.
  */
@@ -36,7 +36,7 @@ public final class SalaFiestas {
 	private static final int COMPAS = 10;
 	/** El techo de la pista y el del vestíbulo, desde donde se ve por el hueco de la escalera. */
 	private static final double TECHO = 73, VESTIBULO = 79.5;
-	private static final double X0 = -92, X1 = -65, Z0 = -23, Z1 = -7, PUERTA = -72;
+	private static final double X0 = -92, X1 = -65, Z0 = -23, Z1 = -7, PUERTA = -72, BALCON = -70, FACHADA = -12;
 	/** A esta distancia, quien no baila mira a quien se acerca. */
 	private static final double SALUDA = 6;
 	private static final Brightness PLENA = new Brightness(15, 15);
@@ -85,6 +85,8 @@ public final class SalaFiestas {
 	/** Lo que en Java es un dibujo animado: en Bedrock va cambiando de fotograma. */
 	private static final Map<String, Vida.Pieza> ANIMADAS = new HashMap<>();
 	private static final int FOTOGRAMAS = 8;
+	private static final String DJ = "sunny";
+	private static boolean sinDj;
 	/** Quienes ven lo que hay bajo la calle. */
 	private static final Set<UUID> ABAJO = new HashSet<>();
 
@@ -179,19 +181,27 @@ public final class SalaFiestas {
 		}
 	}
 
+	/** Si un jugador ocupa la cabina, quien pincha siempre le deja el sitio. */
+	public static void sinDj(boolean ocupada) {
+		sinDj = ocupada;
+		if (ocupada) {
+			GENTE.stream().filter(p -> p.quien.equals(DJ)).forEach(Persona::quitar);
+		}
+	}
+
 	private static void animar(ServerLevel nivel, Persona p, int compas, List<ServerPlayer> cerca) {
 		List<ServerPlayer> ven = cerca.stream().filter(p.honda ? SalaFiestas::abajo : j -> Math.abs(j.getY() - p.y) < 6).toList();
-		if (ven.isEmpty()) {
+		if (ven.isEmpty() || sinDj && p.quien.equals(DJ)) {
 			p.quitar();
 			return;
 		}
 		if (p.java == null || p.java.isRemoved()) {
 			Predicate<ServerPlayer> ve = p.honda ? SalaFiestas::abajo : j -> true;
-			p.java = new Adorno.Muneco(nivel, null, Vida.ETIQUETA, "{texture:\"minecraft:entity/player/wide/" + p.quien + "\",model:\"wide\"}", j -> !Adorno.esBedrock(j) && ve.test(j));
+			p.java = new Adorno.Muneco(nivel, null, Vida.ETIQUETA, "{texture:\"" + (p.quien.equals("portero") ? "calvoscraft:entity/vecino_" : "minecraft:entity/player/wide/") + p.quien + "\",model:\"wide\"}", j -> !Adorno.esBedrock(j) && ve.test(j));
 			p.java.setPos(p.x, p.y, p.z);
 			p.java.mirar(p.giro);
 			Vida.pasajera(nivel, p.java);
-			p.bedrock = new FigurasBedrock.Persona(nivel, p.deBedrock, Vida.ETIQUETA, ve);
+			p.bedrock = new FigurasBedrock.Persona(nivel, FigurasBedrock.hayPersona(p.deBedrock) ? p.deBedrock : "chema", Vida.ETIQUETA, ve);
 			p.bedrock.setPos(p.x, p.y, p.z);
 			p.bedrock.mirar(p.giro, p.giro, 0);
 			p.bedrock.con("gesto", p.baila ? 2 : 0);
@@ -404,11 +414,17 @@ public final class SalaFiestas {
 
 	// --- La sala VIP -----------------------------------------------------------------------------------------------
 
-	/** Si está en las plantas de la sala VIP, jardín y terraza incluidos. */
+	/** Si está en las plantas de la sala VIP, azotea incluida. */
 	public static boolean enVip(ServerPlayer j) {
 		JsonArray c = datos().getAsJsonObject("vip").getAsJsonArray("caja");
 		return j.level().dimension() == Level.OVERWORLD && j.getX() >= c.get(0).getAsDouble() && j.getY() >= c.get(1).getAsDouble() && j.getZ() >= c.get(2).getAsDouble()
 			&& j.getX() < c.get(3).getAsDouble() && j.getY() < c.get(4).getAsDouble() && j.getZ() < c.get(5).getAsDouble();
+	}
+
+	/** Dónde se apoya lo que se sirve en esa mesa. */
+	public static Vec3 reservado(int mesa) {
+		JsonArray a = datos().getAsJsonArray("reservados").get(mesa).getAsJsonArray();
+		return new Vec3(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble());
 	}
 
 	/** Lo deja junto al portero. */
@@ -418,12 +434,17 @@ public final class SalaFiestas {
 		if (j.isPassenger()) {
 			j.stopRiding();
 		}
-		j.teleportTo((ServerLevel) j.level(), f.get(0).getAsDouble(), f.get(1).getAsDouble(), f.get(2).getAsDouble(), Set.of(), 135, 0, true);
+		j.teleportTo((ServerLevel) j.level(), f.get(0).getAsDouble(), f.get(1).getAsDouble(), f.get(2).getAsDouble(), Set.of(), f.size() > 3 ? f.get(3).getAsFloat() : 135, 0, true);
 		j.resetFallDistance();
 	}
 
 	/** Si está dentro del edificio, en cualquier planta. */
 	public static boolean dentro(ServerPlayer j) {
-		return j.level().dimension() == Level.OVERWORLD && j.getX() > X0 && j.getX() < (j.getY() < TECHO ? X1 : PUERTA) && j.getZ() > Z0 - 2 && j.getZ() < Z1 && j.getY() < 112;
+		if (j.level().dimension() != Level.OVERWORLD || j.getX() <= X0 || j.getZ() <= Z0 - 2) {
+			return false;
+		}
+		double y = j.getY();
+		// Bajo la calle, el sótano; en la calle, hasta la puerta; más arriba, también los balcones, que sobresalen.
+		return y < TECHO ? j.getX() < X1 && j.getZ() < Z1 : y < 112 && j.getX() < (y < VESTIBULO ? PUERTA : BALCON) && j.getZ() < FACHADA;
 	}
 }

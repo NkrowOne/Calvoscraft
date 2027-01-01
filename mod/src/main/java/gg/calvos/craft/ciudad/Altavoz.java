@@ -43,7 +43,7 @@ public final class Altavoz {
 	private final ServerLevel nivel;
 	private final int id = VirtualEntityUtils.requestEntityId(), alcance;
 	private final ClientboundStopSoundPacket corte;
-	private float ahora, destino, paso = 1F / TARDA;
+	private float ahora, destino, paso;
 	private int queda = -1;
 	private boolean suena = true;
 	private Vec3 sitio;
@@ -54,6 +54,7 @@ public final class Altavoz {
 		this.alcance = v.alcance;
 		this.corte = new ClientboundStopSoundPacket(v.tema.value().location(), canal);
 		this.ahora = this.destino = v.principio;
+		this.paso = 1F / TARDA;
 		this.sitio = this.donde();
 	}
 
@@ -84,8 +85,14 @@ public final class Altavoz {
 
 	/** Hacia dónde va su volumen, de 0 a 1. Llega poco a poco. */
 	void volumen(float v) {
+		this.volumen(v, TARDA);
+	}
+
+	/** @param tarda los tics en los que iría del silencio al máximo */
+	void volumen(float v, int tarda) {
 		if (this.queda < 0) {
 			this.destino = Mth.clamp(v, 0, 1);
+			this.paso = 1F / tarda;
 		}
 	}
 
