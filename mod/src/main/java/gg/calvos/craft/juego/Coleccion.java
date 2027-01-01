@@ -105,7 +105,7 @@ final class Coleccion {
 				case TITULOS -> List.of(
 					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList()),
-					new Grupo("Retos", List.of(rango(j), currante(j), campeon(j)))
+					new Grupo("Retos", List.of(rango(j), currante(j), buenaPersona(j), campeon(j)))
 				);
 				case GORROS -> List.of(
 					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
@@ -185,6 +185,18 @@ final class Coleccion {
 			"titulo/" + x.clave(), x.nombre(), x.color(), "&a", Items.NAME_TAG, "Completa las misiones semanales de cuatro semanas.",
 			puesto ? "En uso" : suyo ? "Conseguido" : Parcelas.cuenta(id).semanas + " de " + Semana.PARA_TITULO + " semanas", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
 			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver las misiones", MenuPerfil::semana)
+		);
+	}
+
+	/** El de quien completa la historia semanal. */
+	private static Pieza buenaPersona(ServerPlayer j) {
+		UUID id = j.getUUID();
+		Capricho x = Serie.TITULO;
+		boolean suyo = Clase.TITULO.tiene(id, x), puesto = suyo && x.equals(Clase.TITULO.puesto(id));
+		return new Pieza(
+			"titulo/" + x.clave(), x.nombre(), x.color(), "&d", Items.NAME_TAG, "Completa los " + Serie.total() + " capítulos de la historia semanal.",
+			puesto ? "En uso" : suyo ? "Conseguido" : Serie.hechos(id) + " de " + Serie.total() + " capítulos", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
+			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver las misiones", MenuMisiones::libreta)
 		);
 	}
 

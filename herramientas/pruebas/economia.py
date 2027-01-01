@@ -7,7 +7,7 @@
 Los importes se leen del código: si alguno cambia de sitio, el programa se detiene y lo dice. Los minutos son estimados.
 Lo que aún no está en esta rama va en EN_CAMINO; en cuanto llegue al código, se borra de ahí.
 """
-import datetime, pathlib, re, statistics, sys
+import datetime, json, pathlib, re, statistics, sys
 
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 JUEGO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
@@ -43,7 +43,8 @@ def todos(archivo, patron, minimo=1):
 
 # ---- Ingresos -------------------------------------------------------------------------------------------------------
 
-IVY, RECADO, CAPITULO_AL_DIA = numero("Encargos.java", "PAGA"), numero("Recados.java", "PAGA"), 4
+IVY, RECADOS, CAPITULO_AL_DIA = numero("Encargos.java", "PAGA"), numero("Recados.java", "PAGA") + numero("Recados.java", "PAGA_LARGO"), 4
+SERIE = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/serie.json").read_text(encoding="utf-8"))["paga"]
 SEMANAL, SEMANAL_EXTRA, SEMANAL_BASTAN = numero("Semana.java", "PAGA"), numero("Semana.java", "EXTRA"), numero("Semana.java", "BASTAN")
 SEMANAL_SERVIDOR, SEMANALES = numero("Semana.java", "PAGA_SERVIDOR"), numero("Semana.java", "TAREAS")
 TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java", "TOPE")
@@ -136,8 +137,9 @@ def ingresos(nombre):
         # Entrar a diario lleva la racha a 110, con 200 el séptimo día y 500 cada treinta; quien no entra a diario vuelve a empezar.
         "Regalo diario": 7 * 110 + 200 + 7 * 500 / 30 if dias == 7 else sum(50 + 10 * i for i in range(dias)),
         "Encargo de Ivy": IVY * p["ivy"],
-        "Recados": 2 * RECADO * p["recados"],
+        "Recados": RECADOS * p["recados"],
         "Misiones de la semana": misiones(p["semanales"]),
+        "Historia semanal": SERIE,
         "Juegos y esbirros": dias * min(TOPE_JUEGOS, p["juegos"] * JUEGOS_MINUTO),
         "Eventos": EVENTOS[nombre],
         "Construir": dias * JORNAL if p["aire"] >= JORNAL_MINUTOS else 0,
@@ -306,7 +308,7 @@ def principal():
         medio = statistics.mean(p / m for lista in ANO for m, p in lista)
         tabla(["Actividad", "Por minuto", "Como máximo"], [
             ["Encargo de Ivy", f"{IVY / MINUTOS_IVY:.1f}", f"{IVY} al día"],
-            ["Recados", f"{2 * RECADO / MINUTOS_RECADOS:.1f}", f"{2 * RECADO} al día"],
+            ["Recados", f"{RECADOS / MINUTOS_RECADOS:.1f}", f"{RECADOS} al día"],
             ["Misiones de la semana", f"{misiones(SEMANALES) / MINUTOS_SEMANALES[SEMANALES]:.1f}", f"{misiones(SEMANALES)} a la semana"],
             ["Juegos y esbirros", f"{JUEGOS_MINUTO:.1f}", f"{TOPE_JUEGOS} al día"],
             ["Eventos", f"{EVENTOS['21 h'] / (JUGADORES['21 h']['eventos'] * 7):.1f}", f"unas {EVENTOS['21 h']} a la semana"],

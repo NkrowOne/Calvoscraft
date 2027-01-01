@@ -3,7 +3,7 @@
   {
    "id": "guardia-rumores-rango",
    "version": "2.1",
-   "resumen": "la guardia de la fortaleza, rumores, jefes y rango de vecino",
+   "resumen": "una historia nueva cada lunes, la guardia de la fortaleza y jefes",
    "apartados": [
     {
      "icono": "iron_sword",
@@ -11,8 +11,18 @@
      "cambios": [
       "Defiende la fortaleza cuando quieras, a solas o con hasta tres jugadores más. Escribe &e/juegos&f y elige «La guardia de la fortaleza».",
       "Supera cinco oleadas y gana hasta &e¤40&f a solas o &e¤80&f cada uno en grupo. Después siguen llegando, cada vez más fuertes: intenta batir el récord.",
-      "Cada guardia tiene una regla distinta: niebla, solo arqueros, sin escudo o una horda.",
+      "Cada guardia tiene una regla distinta: a oscuras, solo arqueros, sin escudo o contra una horda.",
       "El Rey Creeper no baja al patio en la guardia. Lo encontrarás en el asalto, los sábados a las 22:00, hora peninsular."
+     ]
+    },
+    {
+     "icono": "writable_book",
+     "titulo": "Historia semanal",
+     "cambios": [
+      "Alguien hace favores de noche y no deja su nombre. Descubre quién es en la &ehistoria semanal&f: un capítulo nuevo cada lunes, cada vez con un vecino distinto.",
+      "Puedes empezarla hoy, aunque no hayas terminado ninguna otra. Escribe &e/misiones&f y elige la historia semanal. Cada capítulo da &e¤100&f.",
+      "Completa los catorce capítulos para conseguir el título «Buena persona» y tres tiradas gratis en la Calvomática.",
+      "Los recados también cambian: cada día hay uno de entrega, por &e¤40&f, y otro con varios pasos, por &e¤60&f."
      ]
     },
     {
@@ -31,14 +41,6 @@
      "cambios": [
       "Cada día puedes oír un rumor: una flecha te lleva hasta un lugar que te falta por descubrir. Escribe &e/rumor&f o pregunta a los vecinos.",
       "Por cada diez tipos de lugar que descubras fuera de la ciudad, recibes una tirada gratis en la Calvomática. Cuentan también los que ya conocías."
-     ]
-    },
-    {
-     "icono": "writable_book",
-     "titulo": "Historias que continúan",
-     "cambios": [
-      "Cada lunes, uno de los vecinos te espera con un capítulo nuevo de su historia. Escribe &e/misiones&f.",
-      "Algunos recados tienen ahora varios pasos, como los capítulos."
      ]
     },
     {

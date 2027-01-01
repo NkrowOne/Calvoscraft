@@ -181,7 +181,7 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
   - **No se vota** (`Tipo.seVota`): se empieza cuando se quiera, caben cuatro (`Juegos.CUPO`) y la votación es para lo que necesita reunir gente. No retrasa la votación ni el globo de carga.
   - `Juegos.sinRato` decide si se puede empezar: lo mismo que por el récord y, además, 12 minutos libres antes de una votación, del torneo, del asalto o de la noche de caza. La partida dura diez minutos como máximo.
   - Solo se avisa a los amigos mutuos de quien la empieza: tarjeta pequeña, sin sonido, como mucho una cada hora por persona y nunca a quien ha silenciado los juegos. Decir que no a una guardia no silencia las votaciones.
-  - `Guardia.Regla`: cuatro (niebla, solo arqueros, sin escudo y horda), sin repetir la última. Para probar una: `-Dcalvoscraft.guardia=niebla` (o `arqueros`, `sin_escudo`, `horda`).
+  - `Guardia.Regla`: cuatro (a oscuras, solo arqueros, sin escudo y horda), sin repetir la última. Para probar una: `-Dcalvoscraft.guardia=niebla` (es «A oscuras») (o `arqueros`, `sin_escudo`, `horda`).
   - Las oleadas no acaban por tiempo; a las tres últimas criaturas se les ve el contorno y, si están lejos, vuelven al centro.
   - Premio: `POR_OLEADA` (8) por oleada, hasta la quinta, y `EN_GRUPO` (2) veces más si acaban dos o más, dentro de `Marcador.TOPE`. Sin puntos de la semana ni corona y sin contar para las armas. Las misiones «Juega» y «en grupo» cuentan desde la primera oleada superada.
   - Marcas en `Marcador`: `guardia` (a solas) y `guardia_grupo`, con todos los del grupo en `Marca.con` (vacío en las antiguas). Quien solo mira no tiene tomates en la guardia; quien ha caído, sí.
@@ -304,6 +304,11 @@ Empieza por la sección «Qué falta» de RELEVO.md. Prueba cada cambio dentro d
 **Misiones**
 - Una a la vez y cuatro capítulos al día. Si un vecino no puede ofrecer su misión, al hacer clic se dice por qué (`Misiones.explicar`). Cada historia paga 40, 50, 60, 70 y 80 monedas, y al final el gorro del vecino, que no se vende en ningún sitio.
 - Dejar una misión no tiene coste. El capítulo se repite desde el principio.
+- **Historia semanal** (`Serie.java`, `serie.json`; aprobada por el dueño: un capítulo nuevo cada lunes, de un vecino distinto): 14 capítulos en orden, abiertos a todos. La semana de estreno se guarda la primera vez que arranca el servidor (`Datos.estreno`) y no se mueve. Llega uno cada lunes; quien falta los hace en orden. Cuentan entre los cuatro del día y dan 3 puntos de rango. El título y las tiradas se dan en el último: al añadir capítulos a `serie.json` hay que decidir otro premio.
+- **Las misiones van por clave** (`Misiones.Cometido`), que es lo que se guarda en `Cuenta.mision`: el vecino, `serie` o `recado:<clave>`. `Misiones.activa(id)` devuelve el vecino que la encarga; `Misiones.enMarcha(id)`, la misión. Un vecino con dos cosas que pedir ofrece primero la historia semanal.
+- **Recados** (`recados.json`): cada día, uno con varios pasos (¤60, se sigue como una misión, sin repetirse en diez días) y una entrega (¤40). El que se empieza un día se puede terminar otro. Con una sola historia completada, muchos días tocan dos entregas.
+- **Aviso del capítulo nuevo**: una vez por capítulo, tarjeta pequeña y sin sonido, con el recordatorio al entrar o, si el lunes llega mientras juega, cuando esté tranquilo. Quien no sigue la historia solo recibe uno en total; quien lleva capítulos atrasados, ninguno.
+- Para probar: `-Dcalvoscraft.semana=N` adelanta N semanas y `/misiones poner <jugador> serie <0-14>` pone los capítulos hechos. La casilla sale de `generar_menu_misiones.py` (hoja `semanal`).
 - Las tareas con tiempo empiezan al hablar con el vecino. Se repiten sin límite, y los viajes rápidos no cuentan.
 - Los primeros pasos no se enseñan a quien ya jugaba antes.
 

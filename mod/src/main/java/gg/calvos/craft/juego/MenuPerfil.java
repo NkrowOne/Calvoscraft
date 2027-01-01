@@ -145,11 +145,12 @@ final class MenuPerfil extends Botonera {
 			todos += Misiones.historia(v).capitulos.size();
 		}
 		String activa = Misiones.activa(id);
+		Misiones.Cometido semanal = Serie.toca(id);
 		boolean lista = activa != null && Misiones.estado(this.jugador, activa) == Misiones.Estado.LISTA;
 		String[] marcha = activa == null ? null : MenuMisiones.enMarcha(this.jugador);
 		int quedan = Misiones.quedanHoy(id);
-		String detalle = lista ? "Vuelve con " + Misiones.historia(activa).corto + " y cobra" : activa != null ? marcha[0] + (marcha[1].isEmpty() ? "" : ": " + marcha[1])
-			: van == todos ? "Todas las historias completadas" : quedan == 0 ? "Mañana podrás continuar" : quedan == 1 ? "Hoy te queda un capítulo" : "Hoy te quedan " + quedan + " capítulos";
+		String detalle = lista ? "Vuelve con " + Misiones.corto(activa) + " y cobra" : activa != null ? marcha[0] + (marcha[1].isEmpty() ? "" : ": " + marcha[1])
+			: van == todos && semanal == null ? "Todas las historias completadas" : quedan == 0 ? "Mañana podrás continuar" : semanal != null ? "Historia semanal: capítulo " + (semanal.n() + 1) : quedan == 1 ? "Hoy te queda un capítulo" : "Hoy te quedan " + quedan + " capítulos";
 		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: capítulos pendientes, recompensas y ubicación", q -> this.irse(MenuMisiones::libreta));
 	}
 

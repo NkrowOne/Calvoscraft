@@ -88,6 +88,10 @@ public final class Parcelas {
 		/** Los recados de los vecinos que ha entregado en {@link #diaRecados} (ver Recados). */
 		public long diaRecados;
 		public List<String> recados = new ArrayList<>();
+		/** Los que le tocan en {@link #diaRecadosDeHoy}, y qué día se le ofreció cada uno de los que tienen pasos. */
+		long diaRecadosDeHoy;
+		List<String> recadosDeHoy = new ArrayList<>();
+		Map<String, Long> recadosDados = new TreeMap<>();
 		/** Los ambientes que ha comprado y el que tienen sus parcelas, o null (ver Ambientes). */
 		public Set<String> ambientes = new TreeSet<>();
 		public String ambiente;
@@ -138,6 +142,8 @@ public final class Parcelas {
 		/** Las misiones de los vecinos: capítulos completados de cada uno, la que está en marcha y por qué paso va (ver Misiones). */
 		public Map<String, Integer> capitulos = new TreeMap<>();
 		public String mision;
+		/** El último capítulo de la historia semanal del que ya sabe (ver Serie). */
+		int serieAvisado;
 		public int paso;
 		public int base;
 		public int avance;
@@ -275,6 +281,8 @@ public final class Parcelas {
 		Map<String, Monumento.Estado> obras = new TreeMap<>();
 		Marcador.Estado juegos = new Marcador.Estado();
 		Semana.Comun comun = new Semana.Comun();
+		/** El lunes de la semana en que se estrenó la historia semanal, o 0 (ver Serie). */
+		long estreno;
 		Concurso.Estado concurso = new Concurso.Estado();
 		Caza.Estado caza = new Caza.Estado();
 		/** El bote de las tragaperras, con decimales. */
@@ -661,6 +669,15 @@ public final class Parcelas {
 
 	static Semana.Comun comun() {
 		return datos.comun;
+	}
+
+	static long estreno() {
+		return datos.estreno;
+	}
+
+	static void estrenar(long lunes) {
+		datos.estreno = lunes;
+		guardar();
 	}
 
 	static List<UUID> cuentas() {

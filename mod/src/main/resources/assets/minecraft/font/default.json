@@ -219,6 +219,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_buenapersona.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue06c"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "minecraft:item/barrier.png",
       "ascent": 7,
       "height": 8,

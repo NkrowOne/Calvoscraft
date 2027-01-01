@@ -667,7 +667,27 @@
 
 {"id": "recados", "tema": "los recados de los vecinos",
  "preguntas": ["qué son los recados", "cómo consigo recados", "he terminado las historias de los vecinos", "entregar un recado", "dónde veo los recados"],
- "respuesta": "Los vecinos sin tienda te piden recados cuando completas su historia: hay dos al día y cada uno se paga a 40 monedas. Cuentan para las misiones de la semana. Míralos con \"/misiones recados\"."},
+ "respuesta": "Cuando completas la historia de un vecino, empiezas a recibir recados: dos al día, uno de entrega, por 40 monedas, y otro con varios pasos, por 60. Cuentan para las misiones de la semana. Míralos con \"/misiones recados\"."},
+
+{"id": "recados_pasos", "tema": "los recados con varios pasos",
+ "preguntas": ["cómo hago un recado con varios pasos", "puedo dejar un recado", "por qué no puedo aceptar el recado", "qué recado da más monedas", "cómo termino el recado"],
+ "respuesta": "Acepta el recado, sigue la línea de arriba de la pantalla y vuelve con el vecino: te dará 60 monedas. Solo puedes llevar una misión a la vez; si no te gusta, déjalo en \"/misiones\"."},
+
+{"id": "serie", "tema": "la historia semanal",
+ "preguntas": ["qué es la historia semanal", "cómo empiezo la historia semanal", "cuándo sale el próximo capítulo", "hay un capítulo nuevo", "de qué va la historia semanal", "dónde está la historia del lunes"],
+ "respuesta": "Alguien hace favores de noche y no deja su nombre. Cada lunes hay un capítulo nuevo, con un vecino distinto, y cada uno da 100 monedas. Escribe \"/misiones\" y elige la historia semanal."},
+
+{"id": "serie_tarde", "tema": "empezar tarde la historia semanal",
+ "preguntas": ["me he perdido un capítulo", "puedo empezar tarde la historia semanal", "llevo semanas sin entrar y hay capítulos nuevos", "tengo que terminar las otras historias para la semanal", "se pierden los capítulos de la historia semanal"],
+ "respuesta": "Puedes empezarla cuando quieras, sin haber terminado ninguna otra. Los capítulos te esperan y se hacen en orden: si te falta alguno, sigue por donde ibas."},
+
+{"id": "serie_premio", "tema": "el premio de la historia semanal",
+ "preguntas": ["qué dan por la historia semanal", "cómo consigo el título buena persona", "qué gano al completar la historia semanal", "premio de la historia semanal"],
+ "respuesta": "Cada capítulo da 100 monedas. Al completar los catorce, consigues el título «Buena persona», que no se vende, y tres tiradas gratis en la Calvomática."},
+
+{"id": "serie_quien", "tema": "quién hace los favores de noche",
+ "preguntas": ["quién hace los favores", "quién es el de los favores de noche", "de quién es el botón del sobre", "quién ha pagado a paco"],
+ "respuesta": "Si lo supiera, ya se lo habría contado a Maruja. Sigue la historia semanal en \"/misiones\" y averígualo tú."},
 
 {"id": "se_compra", "tema": "pedir materiales a otros jugadores",
  "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],
@@ -927,11 +947,11 @@
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
- "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Al completar sus historias, algunos te piden recados.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
+ "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Cada lunes hay un capítulo nuevo de la historia semanal.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
 
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
- "respuesta": "Puedes completar cuatro misiones de los vecinos cada día. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
+ "respuesta": "Puedes completar cuatro misiones de los vecinos cada día, contando la historia semanal. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
 
 {"id": "misiones_no", "tema": "por qué no avanza una misión",
  "preguntas": ["no avanza la misión", "no puedo terminar una misión", "la misión no funciona", "no me cuenta la misión", "la misión del bloque musical no avanza"],
@@ -1072,8 +1092,8 @@
  "respuesta": "Al empezarla, avisamos a tus amigos conectados y esperamos 40 segundos. Cualquiera puede unirse desde \"/juegos\" mientras haya sitio: sois cuatro como mucho."},
 
 {"id": "guardia_reglas", "tema": "las reglas de la guardia",
- "preguntas": ["por qué no tengo escudo en la guardia", "por qué no veo nada en la fortaleza", "qué reglas hay en la guardia", "por qué hay niebla en la guardia"],
- "respuesta": "Cada guardia tiene una regla: niebla, solo arqueros, sin escudo, aunque corres más, o una horda, con el doble de enemigos y la mitad de vida. La lees al empezar."},
+ "preguntas": ["por qué no tengo escudo en la guardia", "por qué no veo nada en la fortaleza", "qué reglas hay en la guardia", "por qué está tan oscuro en la guardia"],
+ "respuesta": "Cada guardia tiene una regla: a oscuras, solo arqueros, sin escudo, aunque corres más, o una horda, con el doble de enemigos más débiles. La lees al empezar."},
 
 {"id": "guardia_no_puedo", "tema": "no poder empezar la guardia",
  "preguntas": ["por qué no puedo empezar la guardia", "no me deja empezar la guardia", "no puedo jugar a la guardia de la fortaleza", "falta poco para la votación y no puedo hacer la guardia"],

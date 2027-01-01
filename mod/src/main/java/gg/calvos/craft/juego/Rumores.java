@@ -253,7 +253,7 @@ public final class Rumores {
 			if (r == null || !Sesion.iniciada(j) || Bienvenida.ocupada(j) || !j.isAlive() || Juegos.juega(j) || j.level().dimension() != mundo(r) || Proteccion.ciudad(j)) {
 				continue;
 			}
-			if (SENALADOS.add(j.getUUID()) && Economia.hoy() - Parcelas.cuenta(j.getUUID()).diaRumor <= RECIENTE) {
+			if (SENALADOS.add(j.getUUID()) && Economia.hoy() - Parcelas.cuenta(j.getUUID()).diaRumor <= RECIENTE && !Seguimiento.ocupada(j)) {
 				senalar(j, r);
 			}
 			double lejos = Math.hypot(r.x - j.getX(), r.z - j.getZ());
@@ -300,8 +300,11 @@ public final class Rumores {
 	private static void acabar(ServerPlayer j) {
 		LLEGAN.remove(j.getUUID());
 		ENCIMAS.remove(j.getUUID());
+		Rumor r = de(j);
 		Parcelas.cambiar(j.getUUID(), c -> c.rumor = null);
-		Seguimiento.dejar(j);
+		if (r != null && Seguimiento.senala(j, new BlockPos(r.x, r.y, r.z))) {
+			Seguimiento.dejar(j);
+		}
 	}
 
 	/** Ese terreno se generó de otra manera y allí no hay nada: puede pedir otro hoy mismo. */

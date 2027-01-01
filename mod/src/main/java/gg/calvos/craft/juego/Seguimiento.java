@@ -139,6 +139,17 @@ public final class Seguimiento {
 		return deLugar(l) ? l.busca.substring(LUGAR.length()) : null;
 	}
 
+	/** Si ya señala algo de fuera de la ciudad. */
+	static boolean ocupada(ServerPlayer j) {
+		return fuera(linea(j));
+	}
+
+	/** Si lo que señala es ese sitio, puesto con {@link #sitio}. */
+	static boolean senala(ServerPlayer j, BlockPos p) {
+		Linea l = linea(j);
+		return SITIO.equals(l.busca) && Vec3.atCenterOf(p).equals(l.donde);
+	}
+
 	static void dejar(ServerPlayer j) {
 		olvidar(linea(j));
 	}
