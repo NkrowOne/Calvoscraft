@@ -259,7 +259,7 @@ def botones():
 def poner_cajas():
     detras = lambda movil: {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{f"{cual}@chest.calvos_{cual}{'_movil' if movil else ''}": {}} for cual in CAJAS]}]}
     de_pie = {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{f"pie_{cual}@chest.calvos_pie_{cual}": {}} for cual in PIES]}]}
-    movil = {"calvos_casilla@common.pocket_ui_container_item": {"$background_images": "chest.calvos_fondo", "$cell_overlay_ref": "chest.calvos_tapa_movil"},
+    movil = {"calvos_casilla@common.pocket_ui_container_item": {"$cell_overlay_ref": "chest.calvos_tapa_movil"},
              "inventory_grid": {"grid_item_template": "pocket_containers.calvos_casilla"}, "header_area": detras(True), "panel": de_pie}
     for fichero, nuevas in (("chest_screen", {**cajas(), **botones(), "small_chest_panel/root_panel": detras(False), "large_chest_panel/root_panel": detras(False)}), ("pocket_containers", movil)):
         ruta = g.BEDROCK / f"ui/{fichero}.json"
