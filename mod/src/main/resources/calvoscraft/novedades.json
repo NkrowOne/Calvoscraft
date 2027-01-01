@@ -142,6 +142,14 @@
       "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
       {"solo": "bedrock", "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."}
      ]
+    },
+    {
+     "icono": "player_head",
+     "dibujo": "perfil",
+     "titulo": "Lista de jugadores",
+     "cambios": [
+      {"solo": "java", "texto": "Mantén pulsada la tecla &eTab&f: un icono con un bloque y el texto «Minecraft Bedrock» señala a quienes juegan desde Bedrock."}
+     ]
     }
    ]
   },

@@ -876,7 +876,7 @@
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
- "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera.",
+ "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado y quién juega desde Bedrock. Con \"/ir\" puedes además reunirte con cualquiera.",
  "bedrock": "Abre el menú de pausa para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera."},
 
 {"id": "lleno", "tema": "cuántos jugadores caben",
