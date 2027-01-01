@@ -354,8 +354,13 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	private static ItemStack callar(int hueco, ItemStack i) {
-		return hueco == RATON ? sinRecuadro(i) : i;
+	private ItemStack callar(int hueco, ItemStack i) {
+		return hueco == RATON && !this.explicaTodo() ? sinRecuadro(i) : i;
+	}
+
+	/** Si también explica lo que queda debajo del ratón al abrirse. */
+	protected boolean explicaTodo() {
+		return false;
 	}
 
 	/** Con dibujo, no sale nada al pasar por encima: para lo que ya se lee en él. */

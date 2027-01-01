@@ -2221,216 +2221,6 @@
 				"sounds/instrumento/trompeta_77c"
 			]
 		},
-		"calvoscraft:instrumento.saxofon_52a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_52a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_52b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_52b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_52l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_52l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_52m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_52m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_52c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_52c"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_56a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_56a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_56b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_56b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_56l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_56l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_56m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_56m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_56c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_56c"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_60a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_60a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_60b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_60b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_60l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_60l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_60m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_60m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_60c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_60c"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_64a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_64a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_64b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_64b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_64l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_64l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_64m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_64m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_64c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_64c"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_68a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_68a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_68b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_68b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_68l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_68l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_68m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_68m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_68c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_68c"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_72a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_72a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_72b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_72b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_72l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_72l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_72m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_72m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_72c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_72c"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_76a": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_76a"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_76b": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_76b"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_76l": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_76l"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_76m": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_76m"
-			]
-		},
-		"calvoscraft:instrumento.saxofon_76c": {
-			"category": "record",
-			"sounds": [
-				"sounds/instrumento/saxofon_76c"
-			]
-		},
 		"calvoscraft:instrumento.violin_57a": {
 			"category": "record",
 			"sounds": [
@@ -2937,6 +2727,216 @@
 			"max_distance": 10,
 			"sounds": [
 				"sounds/tienda/falta"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_41a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_41a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_41b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_41b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_41l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_41l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_41m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_41m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_41c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_41c"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_45a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_45a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_45b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_45b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_45l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_45l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_45m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_45m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_45c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_45c"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_49a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_49a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_49b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_49b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_49l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_49l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_49m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_49m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_49c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_49c"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_53a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_53a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_53b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_53b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_53l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_53l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_53m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_53m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_53c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_53c"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_57a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_57a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_57b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_57b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_57l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_57l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_57m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_57m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_57c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_57c"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_61a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_61a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_61b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_61b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_61l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_61l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_61m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_61m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_61c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_61c"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_65a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_65a"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_65b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_65b"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_65l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_65l"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_65m": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_65m"
+			]
+		},
+		"calvoscraft:instrumento.saxofon_65c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/saxofon_65c"
 			]
 		}
 	}
