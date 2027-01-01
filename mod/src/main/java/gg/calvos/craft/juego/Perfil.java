@@ -265,6 +265,10 @@ public final class Perfil {
 		String rango = Rango.nombre(j.getUUID());
 		int[] tramo = Rango.tramo(j.getUUID());
 		int faltan = tramo[1] - tramo[0];
+		if (faltan == 0 && tramo[1] != 1) {
+			// Ya los tiene: se lo dan en la próxima revisión.
+			return rango == null ? "Estás a punto de recibir tu primer rango de vecino." : "Rango de vecino: " + rango + ". Estás a punto de subir al siguiente.";
+		}
 		return (rango == null ? "Aún no tienes rango de vecino." : "Rango de vecino: " + rango + ".") + (tramo[1] == 1 ? "" : " " + (faltan == 1 ? "Te falta un punto" : "Te faltan " + faltan + " puntos") + (rango == null ? " para el primero." : " para el siguiente."));
 	}
 
