@@ -6,11 +6,13 @@ import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.library.gui.GuiContainerHandlers;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+@Pseudo
 @Mixin(value = GuiContainerHandlers.class, remap = false)
 abstract class GuiContainerHandlersMixin {
 	/** Las zonas que abren las recetas están donde Minecraft pone sus flechas. Las ventanas que las llevan en otro sitio tienen un botón en la cabecera. */
