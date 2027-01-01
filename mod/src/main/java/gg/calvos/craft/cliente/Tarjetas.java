@@ -30,6 +30,7 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
  * La votación de un juego, la invitación a un evento y los avisos del concurso llegan a todos, así que salen pequeños y callan: la primera pulsación la amplía y la segunda acepta.
  * Lo que se puede aceptar o rechazar (juego/Peticiones), en la esquina superior derecha y sin quitar el ratón. Aceptar y rechazar contestan a la primera; las demás esperan debajo, resumidas, y cada una enseña su propia tecla.
  * Lo que solo informa (un lugar descubierto) es una tarjeta dorada y sin teclas, con la misma columna, ancho y apilado. Va debajo de las que se contestan, la última en llegar delante, y se retira sola.
+ * Quien espera a alguien que está a punto de teletransportarse ve cómo va (juego/Viajes): la petición que ha aceptado se convierte en esa tarjeta, azul durante la cuenta, verde al llegar y roja si se cancela. Solo se contesta si se puede repetir la petición.
  * Los logros de Minecraft, en lugar de su aviso de serie, son una tarjeta siempre pequeña al final de la columna.
  */
 public final class Tarjetas {
@@ -63,6 +65,12 @@ public final class Tarjetas {
 	static final int LINEA = 0xFF2B3C66, BLANCO = 0xFFFFFFFF, SUAVE = 0xFFB4C1DC, CLARO = 0xFFC9DBF5;
 	/** Las que solo informan: el fondo y sus letras, de más a menos oscuras. */
 	private static final int ORO = 0xF8F8D06A, ORO2 = 0xF8E5A630, BRILLO = 0x66FFF3C4, TINTA = 0xFF2B1B04, TINTA2 = 0xFF553A0A, TINTA3 = 0xFF7A5510;
+	/** La de un viaje, y la petición de la que sale: detrás llevan de quién son. Cómo va lo dice su figura, que no usa porque lleva una cara. */
+	private static final String IDA = "ida:", PIDE = "viaje:", VA = "va", LLEGA = "llega";
+	/** Las dos puntas de la banda, las de su barra y la letra. */
+	private static final int[] AZULES = {AZUL, AZUL2, 0xFFFFE08A, 0xFFFFC94A, CLARO}, VERDES = {0xFF2C8757, 0xFF1A5C3E, 0xFF7CEBA0, 0xFF7CEBA0, 0xFFDCF7E7}, ROJOS = {0xFFA63D48, 0xFF74232F, 0xFFFF9C92, 0xFFFF9C92, 0xFFFFE0DC};
+	/** Lo que brilla el borde al cambiar, lo que se queda una petición de viaje aceptada hasta que se convierte en esta, y lo que espera esta a saber si ha llegado. */
+	private static final int BRILLA = 900, CONVIERTE = 300, RETRASO = 1500;
 	/** Lo que está a la vista un logro, en tics, y lo que le queda al cerrar un inventario, en milisegundos. */
 	private static final int LOGRO = 5 * 20, AL_CERRAR = 2000;
 	/** Lo que mide de alto un aviso de Minecraft, en puntos de la interfaz. */
@@ -90,8 +98,26 @@ public final class Tarjetas {
 		/** El dibujo, si es un logro de Minecraft; si no, null. */
 		ItemStack logro;
 
+		/** Lo que medía de alto la última vez, lo que medía al cambiar de forma y cuándo ha sido. */
+		float alto, antes;
+		long cambia;
+
 		boolean aviso() {
 			return this.premio != null;
+		}
+
+		/** La de quien espera a alguien que se teletransporta. */
+		boolean viaje() {
+			return this.que.id().startsWith(IDA);
+		}
+
+		boolean va() {
+			return this.viaje() && this.que.figura().equals(VA);
+		}
+
+		/** Si se acepta o se rechaza, y por eso lleva teclas. */
+		boolean contesta() {
+			return !this.aviso() && !(this.viaje() && this.que.aceptar().isEmpty());
 		}
 
 		/** La invitación a un juego o la de quien ya participa (TarjetaJuego). */
@@ -263,18 +289,37 @@ public final class Tarjetas {
 					}
 				}
 				TODAS.add(i, t);
-			} else { // Lo que pide una persona va antes que lo que se anuncia a todos.
+			} else { // Lo que pide una persona va antes que lo que se anuncia a todos, y que un viaje en marcha.
 				int i = 0;
-				while (i < TODAS.size() && !TODAS.get(i).discreta() && !TODAS.get(i).aviso()) {
+				while (i < TODAS.size() && !TODAS.get(i).discreta() && !TODAS.get(i).aviso() && (!t.contesta() || TODAS.get(i).contesta())) {
 					i++;
+				}
+				for (int k = 0; t.viaje() && k < TODAS.size(); k++) { // La petición aceptada se convierte en esta, en el mismo sitio.
+					Tarjeta antes = TODAS.get(k);
+					if (antes.que.id().equals(PIDE + que.id().substring(IDA.length()))) {
+						t.enSuSitio = antes.primera != 0;
+						t.y = antes.y;
+						t.antes = antes.alto;
+						t.cambia = ahora;
+						TODAS.remove(k);
+						i = Math.min(k, TODAS.size());
+						break;
+					}
 				}
 				TODAS.add(i, t);
 			}
 		} else if (!t.que.id().equals(APUNTADO) && !t.que.detalle().equals(que.detalle())) {
 			t.primera = 0; // Ahora pide otra cosa: la pausa empieza de nuevo.
 		}
+		long acaba = ahora + que.quedan() * 50L;
+		if (t.viaje() && !t.que.figura().equals(que.figura())) {
+			t.antes = t.alto;
+			t.cambia = ahora;
+		} else if (t.va() && Math.abs(acaba - t.acaba) < CONVIERTE) { // Lo que tarda en llegar cada segundo no es siempre igual: la barra no da saltos.
+			acaba = t.acaba;
+		}
 		t.que = que;
-		t.acaba = ahora + que.quedan() * 50L;
+		t.acaba = acaba;
 	}
 
 	private static void tic(Minecraft mc) {
@@ -284,7 +329,7 @@ public final class Tarjetas {
 			TarjetaVotacion.tic(voto, ahora);
 			voto.acaba = TarjetaVotacion.acaba(voto);
 		}
-		Tarjeta primera = null;
+		Tarjeta primera = null, encima = null;
 		// Muchos logros se consiguen al fabricar algo: con el inventario abierto, la tarjeta espera a que se cierre.
 		boolean inventario = mc.gui.screen() instanceof AbstractContainerScreen<?>;
 		for (Tarjeta t : TODAS) {
@@ -292,10 +337,11 @@ public final class Tarjetas {
 			if (t.seVa == 0 && (inventario && t.logro != null || mc.gui.screen() != null && t.que.id().startsWith("sello:"))) {
 				t.acaba = Math.max(t.acaba, ahora + AL_CERRAR);
 			}
-			if (t.seVa == 0 && ahora >= t.acaba) {
+			if (t.seVa == 0 && ahora >= t.acaba + (t.va() ? RETRASO : 0)) {
 				t.seVa = ahora;
 			}
-			if (t.aviso()) {
+			if (!t.contesta()) {
+				encima = primera == null && t.viaje() && t.seVa == 0 ? t : encima;
 				t.primera = t.llega; // No se contesta, pero al irse se despide como la primera.
 			} else if (t.seVa == 0 && primera == null) {
 				primera = t;
@@ -322,6 +368,10 @@ public final class Tarjetas {
 			}
 		}
 		if (primera == null || si == no || ahora - primera.primera < PAUSA) {
+			return;
+		}
+		if (si && encima != null) { // Está debajo de un viaje en marcha, resumida.
+			deDebajo(mc, primera, ahora);
 			return;
 		}
 		if (si && primera.chica()) {
@@ -361,7 +411,7 @@ public final class Tarjetas {
 		int vistas = 0, i = 0;
 		for (Tarjeta t : TODAS) {
 			t.tecla = null;
-			if (t.seVa == 0 && vistas++ <= DEBAJO && !t.aviso() && i < TECLAS.length) {
+			if (t.seVa == 0 && vistas++ <= DEBAJO && t.contesta() && i < TECLAS.length) {
 				dar(i, t, ahora);
 				t.tecla = TECLAS[i++];
 				if (i == 1 && TarjetaVotacion.elige(t)) { // Cada juego, con la suya.
@@ -386,7 +436,7 @@ public final class Tarjetas {
 	private static void contestar(Minecraft mc, Tarjeta t, boolean si, long ahora) {
 		ultima = t;
 		t.acepta = si;
-		t.seVa = ahora;
+		t.seVa = ahora + (si && t.que.id().startsWith(PIDE) ? CONVIERTE : 0);
 		if (ClientPlayNetworking.canSend(RespuestaPayload.TYPE)) {
 			ClientPlayNetworking.send(new RespuestaPayload(t.que.id(), si));
 		}
@@ -483,8 +533,9 @@ public final class Tarjetas {
 			float x = p.ancho - MARGEN - corre - ANCHO + 26 * (1 - entra) + 26 * sale;
 			p.alfa = entra * (1 - sale);
 			t.entera = seVa ? t.entera : completa;
-			float alto = t.logro != null ? logro(p, t, x, t.y) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.voto() ? TarjetaVotacion.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
-			if (seVa) {
+			float alto = t.logro != null ? logro(p, t, x, t.y) : t.viaje() ? t.entera ? viaje(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.voto() ? TarjetaVotacion.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
+			t.alto = alto;
+			if (seVa && ahora >= t.seVa) { // La que se va a convertir en otra conserva su sitio.
 				continue;
 			}
 			resumidas += completa ? 0 : 1;
@@ -529,14 +580,18 @@ public final class Tarjetas {
 
 	/** La banda azul: de qué va, lo que queda y su barra. */
 	static void cabecera(Pintor p, Tarjeta t, String apartado, float x, float y, long ahora) {
-		p.caja(x, y, ANCHO, CABECERA, 12, AZUL, AZUL2, true);
-		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, AZUL, AZUL2, true);
-		String s = t.informa() ? "" : segundos(t, ahora);
+		cabecera(p, apartado, t.informa() ? "" : segundos(t, ahora), x, y, AZULES, Math.clamp((t.acaba - ahora) / (t.que.total() * 50F), 0, 1));
+	}
+
+	/** @param queda cuánto se llena la barra, de 0 a 1 */
+	private static void cabecera(Pintor p, String apartado, String s, float x, float y, int[] colores, float queda) {
+		p.caja(x, y, ANCHO, CABECERA, 12, colores[0], colores[1], true);
+		p.caja(x, y + CABECERA - 13, ANCHO, 13, 0, colores[0], colores[1], true);
 		int ws = p.mide("gruesa_13", s);
-		p.texto("gruesa_10", p.recortar("gruesa_10", apartado, ANCHO - 40 - ws), x + 14, y + 17.5F, CLARO);
+		p.texto("gruesa_10", p.recortar("gruesa_10", apartado, ANCHO - 40 - ws), x + 14, y + 17.5F, colores[4]);
 		p.texto("gruesa_13", s, x + ANCHO - 14 - ws, y + 18.5F, BLANCO);
 		p.caja(x, y + CABECERA, ANCHO, 3, 0, 0xFF0A1022);
-		p.caja(x, y + CABECERA, ANCHO * Math.clamp((t.acaba - ahora) / (t.que.total() * 50F), 0, 1), 3, 0, 0xFFFFE08A, 0xFFFFC94A, true);
+		p.caja(x, y + CABECERA, ANCHO * queda, 3, 0, colores[2], colores[3], true);
 	}
 
 	private static float entera(Pintor p, Tarjeta t, float x, float y, long ahora) {
@@ -545,19 +600,67 @@ public final class Tarjetas {
 		p.caja(x - 1, y + 3, ANCHO + 2, alto + 1, 13, 0x55000000);
 		p.caja(x, y, ANCHO, alto, 12, PANEL, PANEL2, false);
 		cabecera(p, t, t.que.apartado(), x, y, ahora);
+		quien(p, t, detalle, x, y + CABECERA + 3 + 10);
+		botones(p, t, x, y + CABECERA + 3 + 10 + cuerpo + 8);
+		return alto;
+	}
 
-		float cy = y + CABECERA + 3 + 10;
+	/** Su cara o su dibujo y, al lado, el título y el detalle. */
+	private static void quien(Pintor p, Tarjeta t, List<String> detalle, float x, float cy) {
+		float cuerpo = cuerpo(detalle), ty = cy + (cuerpo - 15 * detalle.size() - 14) / 2 + 12;
 		retrato(p, t.que, x + 12, cy + (cuerpo - 44) / 2, 44, PANEL);
-		float ty = cy + (cuerpo - 15 * detalle.size() - 14) / 2 + 12;
 		p.texto("gruesa_15", p.recortar("gruesa_15", t.que.titulo(), ANCHO - 72), x + 64, ty, BLANCO);
 		for (String l : detalle) {
 			p.texto("fina_12", l, x + 64, ty += 15, SUAVE);
 		}
+	}
 
-		float by = cy + cuerpo + 8, medio = (ANCHO - 24 - 8) / 2F;
+	private static void botones(Pintor p, Tarjeta t, float x, float by) {
+		float medio = (ANCHO - 24 - 8) / 2F;
 		boton(p, ACEPTAR, t.que.aceptar(), x + 12, by, medio, true, t.acepta != null && t.acepta);
 		boton(p, RECHAZAR, t.que.rechazar(), x + 12 + medio + 8, by, medio, false, t.acepta != null && !t.acepta);
+	}
+
+	private static int[] colores(Tarjeta t) {
+		return !t.viaje() || t.va() ? AZULES : t.que.figura().equals(LLEGA) ? VERDES : ROJOS;
+	}
+
+	/** Cómo va el viaje de quien viene. Al cambiar de estado, la cabecera pasa de un color a otro, el borde brilla y la tarjeta crece o encoge. */
+	private static float viaje(Pintor p, Tarjeta t, float x, float y, long ahora) {
+		List<String> detalle = partir(p, t.que.detalle(), ANCHO - 72);
+		float cuerpo = cuerpo(detalle), alto = CABECERA + 3 + 10 + cuerpo + 10 + (t.contesta() ? BOTON + 8 : 0), alfa = p.alfa;
+		float k = t.cambia == 0 ? 1 : suave((ahora - t.cambia) / (float) CRECE);
+		alto = t.antes == 0 ? alto : t.antes + (alto - t.antes) * k;
+		int[] hacia = colores(t), c = new int[hacia.length];
+		for (int i = 0; i < c.length; i++) {
+			c[i] = ARGB.srgbLerp(k, AZULES[i], hacia[i]);
+		}
+		p.caja(x - 1, y + 3, ANCHO + 2, alto + 1, 13, 0x55000000);
+		p.caja(x, y, ANCHO, alto, 12, PANEL, PANEL2, false);
+		boolean cuenta = t.va() || t.contesta();
+		cabecera(p, t.que.apartado(), cuenta ? segundos(t, ahora) : "", x, y, c, cuenta ? Math.clamp((t.acaba - ahora) / (t.que.total() * 50F), 0, 1) : 1);
+		if (hacia == VERDES) {
+			p.icono("hecho", x + ANCHO - 20, y + CABECERA / 2F, 13, BLANCO);
+		}
+		quien(p, t, detalle, x, y + CABECERA + 3 + 10);
+		if (t.contesta()) {
+			p.alfa = alfa * k;
+			p.recortar(x, y, ANCHO, alto);
+			botones(p, t, x, y + CABECERA + 3 + 10 + cuerpo + 8);
+			p.sinRecortar();
+			p.alfa = alfa;
+		}
+		borde(p, t, x, y, alto, 12, ahora);
 		return alto;
+	}
+
+	/** El de un viaje que ha terminado, bien o mal. */
+	private static void borde(Pintor p, Tarjeta t, float x, float y, float alto, float radio, long ahora) {
+		int[] c = colores(t);
+		if (c != AZULES) {
+			float brilla = t.cambia == 0 ? 0 : Math.clamp(1 - (ahora - t.cambia) / (float) BRILLA, 0, 1);
+			p.borde(x, y, ANCHO, alto, radio, 1 + brilla, TarjetaJuego.con(c[2], .45F + .55F * brilla));
+		}
 	}
 
 	/** La del concurso: su dibujo, su nombre y la tecla para saber más. Al ampliarse, crece hasta la forma de las demás. */
@@ -629,8 +732,9 @@ public final class Tarjetas {
 	private static float resumida(Pintor p, Tarjeta t, float x, float y, long ahora) {
 		p.caja(x - 1, y + 2, ANCHO + 2, RESUMIDA + 1, 11, 0x44000000);
 		p.caja(x, y, ANCHO, RESUMIDA, 10, PANEL, PANEL2, false);
+		borde(p, t, x, y, RESUMIDA, 10, ahora);
 		retrato(p, t.que, x + 9, y + (RESUMIDA - 22) / 2F, 22, PANEL);
-		String s = segundos(t, ahora);
+		String s = t.va() || t.contesta() ? segundos(t, ahora) : "";
 		int ws = p.mide("gruesa_10", s);
 		p.texto("gruesa_10", s, x + ANCHO - 12 - ws, y + RESUMIDA / 2F + 3.5F, CLARO);
 		float cabe = ANCHO - 40 - 24 - ws;
@@ -638,7 +742,7 @@ public final class Tarjetas {
 			cabe -= tecla(p, t.tecla, x + ANCHO - 20 - ws, y + (RESUMIDA - 16) / 2F, HUNDIDA, 0xFF4A5F92, BLANCO) + 8;
 		}
 		p.texto("gruesa_10", p.recortar("gruesa_10", t.que.titulo(), cabe), x + 40, y + 16, BLANCO);
-		p.texto("fina_10", p.recortar("fina_10", t.que.detalle(), cabe), x + 40, y + 28, SUAVE);
+		p.texto("fina_10", p.recortar("fina_10", t.viaje() ? t.que.detalle().replaceFirst(t.contesta() ? ".*\\. " : "(?<=\\.) .*", "") : t.que.detalle(), cabe), x + 40, y + 28, SUAVE);
 		return RESUMIDA;
 	}
 

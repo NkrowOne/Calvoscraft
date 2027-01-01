@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Las tarjetas de aviso de Bedrock, con el aspecto de las de Java (cliente/Tarjetas.java): azul para lo que se contesta y dorada para lo que solo informa.
+"""Las tarjetas de aviso de Bedrock, con el aspecto de las de Java (cliente/Tarjetas.java): azul para lo que se contesta o está en marcha, verde y roja para lo que ha salido bien o se ha cancelado, y dorada para lo que solo informa.
 
 Son piezas de hud_screen.json, que escribe generar_mapa_bedrock.py: ejecutar ese. Lo que dicen lo manda juego/AvisosBedrock.java en un solo texto, por el canal de los
 consejos (TIP), que el paquete de Geyser usa también para el indicador de ataque: se distingue por cómo empieza. Cada campo ocupa siempre los mismos bytes.
@@ -22,14 +22,17 @@ ANCHO, MARGEN, DIBUJO, ARRIBA, EFECTOS = 212, 7, 32, 27, 26
 BARRAS = 25, 25
 #: Los colores de cliente/Tarjetas.java que no están en los menús.
 ORO, ORO2, BRILLO = (0xF8, 0xD0, 0x6A), (0xE5, 0xA6, 0x30), (0xFF, 0xF3, 0xC4)
-MARINO = {"titulo": BLANCO, "texto": (0xB4, 0xC1, 0xDC), "apartado": (0xC9, 0xDB, 0xF5), "pie": (0xFF, 0xE0, 0x8A), "linea": (0x2B, 0x3C, 0x66)}
+MARINO = {"titulo": BLANCO, "texto": (0xB4, 0xC1, 0xDC), "pie": (0xFF, 0xE0, 0x8A), "linea": (0x2B, 0x3C, 0x66)}
+VERDE, VERDE2, ROJO, ROJO2 = (0x2C, 0x87, 0x57), (0x1A, 0x5C, 0x3E), (0xA6, 0x3D, 0x48), (0x74, 0x23, 0x2F)
+#: Las que llevan banda: la letra del tipo, el final del nombre de sus dibujos, los colores de la banda, el del borde, el de la barra y los de las letras de la banda.
+BANDAS = {"azul": ("a", "", (AZUL, AZUL2), AZUL, (0xFF, 0xD4, 0x66), ((0xC9, 0xDB, 0xF5), (0xB4, 0xC1, 0xDC))), "verde": ("v", "_verde", (VERDE, VERDE2), (0x53, 0xAA, 0x7C), (0x7C, 0xEB, 0xA0), ((0xDC, 0xF7, 0xE7),) * 2), "roja": ("r", "_roja", (ROJO, ROJO2), (0xB8, 0x6A, 0x70), (0xFF, 0x9C, 0x92), ((0xFF, 0xE0, 0xDC),) * 2)}
 DORADO = {"titulo": (0x2B, 0x1B, 0x04), "texto": (0x55, 0x3A, 0x0A), "apartado": (0x55, 0x3A, 0x0A), "pie": (0x2B, 0x1B, 0x04), "linea": (0xB9, 0x82, 0x22)}
 
 
 def dibujos():
     blanco = (255, 255, 255)
     # El degradado tiñe el dibujo entero: el borde se pinta aparte y se le pone encima.
-    for nombre, tinte, borde in (("aviso", (PANEL, PANEL2, 1, 8, 24), (*AZUL, 255)), ("aviso_oro", (ORO, ORO2, 1, 8, 24), (*BRILLO, 255))):
+    for nombre, tinte, borde in (*((f"aviso{final}", (PANEL, PANEL2, 1, 8, 24), (*borde, 255)) for _, final, _, borde, _, _ in BANDAS.values()), ("aviso_oro", (ORO, ORO2, 1, 8, 24), (*BRILLO, 255))):
         def marco(d, borde=borde):
             caja(d, (0, 0, 24, 32), 6, borde)
             k = P * FINO
@@ -40,7 +43,8 @@ def dibujos():
         dibujo(nombre, 24, 32, lambda d: caja(d, (0, 0, 24, 32), 6, (*blanco, 248)), 8, tinte)
         Image.alpha_composite(Image.open(ruta).convert("RGBA"), encima).save(ruta, optimize=True)
     # Redonda arriba y recta abajo.
-    dibujo("aviso_banda", 48, 15, lambda d: caja(d, (0, 0, 48, 30), 6, blanco), [7, 7, 7, 1], (AZUL, AZUL2, 0, 7, 41))
+    for _, final, banda, _, _, _ in BANDAS.values():
+        dibujo(f"aviso_banda{final}", 48, 15, lambda d: caja(d, (0, 0, 48, 30), 6, blanco), [7, 7, 7, 1], (*banda, 0, 7, 41))
     dibujo("aviso_liso", 4, 4, lambda d: d.rectangle((0, 0, 4 * P * FINO, 4 * P * FINO), blanco))
     for cual in FIGURAS:
         im = Image.open(MINIATURAS / f"{cual}.png").convert("RGBA").convert("RGBa").resize((DIBUJO * 4, DIBUJO * 4), Image.Resampling.LANCZOS).convert("RGBA")
@@ -99,12 +103,12 @@ def piezas():
             {"dentro": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 1, "controls": dentro}}]}
 
     # La cuenta atrás: un dibujo por paso, que llega con su nombre entero. Con cifras no se puede: Bedrock no las saca de un texto.
-    tiempo = {"type": "image", "keep_ratio": False, "color": color((0xFF, 0xD4, 0x66)), "size": ["100%", "100%"], "layer": 4, "bindings": [vista(trozo("BARRA"), "#texture")]}
-    azul = [
-        {"banda": {"type": "image", "texture": "textures/ui/calvos/aviso_banda", "size": ["100%", 15], "layer": 1, "controls": [
+    tiempo = lambda tinta: {"type": "image", "keep_ratio": False, "color": color(tinta), "size": ["100%", "100%"], "layer": 4, "bindings": [vista(trozo("BARRA"), "#texture")]}
+    con_banda = lambda final, barra, tintas: [
+        {"banda": {"type": "image", "texture": f"textures/ui/calvos/aviso_banda{final}", "size": ["100%", 15], "layer": 1, "controls": [
             {"renglon": {"type": "stack_panel", "orientation": "horizontal", "size": [f"100% - {2 * MARGEN}px", 9], "controls": [
-                {"apartado": letra("APARTADO", MARINO["apartado"], 0.85, size=["fill", 9], max_size=["100%", 9])}, {"tantas": letra("TANTAS", BLANCO, 0.85)}, {"aire": hueco(5)}, {"tiempo": letra("TIEMPO", MARINO["texto"], 0.85)}]}}]}},
-        {"carril": {"type": "image", "texture": "textures/ui/calvos/aviso_liso", "keep_ratio": False, "color": color(HONDO), "size": ["100%", 2], "layer": 2, "controls": [{"queda": tiempo}]}},
+                {"apartado": letra("APARTADO", tintas[0], 0.85, size=["fill", 9], max_size=["100%", 9])}, {"tantas": letra("TANTAS", BLANCO, 0.85)}, {"aire": hueco(5)}, {"tiempo": letra("TIEMPO", tintas[1], 0.85)}]}}]}},
+        {"carril": {"type": "image", "texture": "textures/ui/calvos/aviso_liso", "keep_ratio": False, "color": color(HONDO), "size": ["100%", 2], "layer": 2, "controls": [{"queda": tiempo(barra)}]}},
         {"aire": hueco("100%", 5)},
         {"cuerpo": fila(MARINO, [{"titulo": letra("TITULO", MARINO["titulo"], size=["100%", "default"], max_size=["100%", 21])}])},
         {"pie": pie(MARINO)},
@@ -130,6 +134,6 @@ def piezas():
             {"jefe_3": {**hueco(1, BARRAS[1]), "bindings": [vista(baja[1])]}},
             {"sitio": {"type": "panel", "size": ["100%", "100%c"], "controls": [
                 {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], **esquina("top_right"), "controls": [
-                    {"azul": tarjeta("aviso", "a", azul)}, {"dorada": tarjeta("aviso_oro", "o", dorada)},
+                    *({nombre: tarjeta(f"aviso{final}", tipo, con_banda(final, barra, tintas))} for nombre, (tipo, final, _, _, barra, tintas) in BANDAS.items()), {"dorada": tarjeta("aviso_oro", "o", dorada)},
                     {"efectos": {**hueco(EFECTOS), "bindings": [vista(es("EFECTOS", "s"))]}}]}}]}}]},
     }

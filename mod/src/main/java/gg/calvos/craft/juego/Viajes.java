@@ -5,6 +5,7 @@ import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Viajes {
 	private static final int QUIETO = 5 * 20;
+	/** Lo que sigue a la vista la tarjeta de quien espera: al llegar el otro, y al cancelarse. */
+	private static final int LLEGADA = 3 * 20, CANCELACION = 7 * 20;
+	static final String PARTIDA = "ha entrado en una partida", DESTINO = "ha elegido otro destino";
+	/** Lo que hace quien ya no quiere ir: no se le ofrece repetirlo. */
+	private static final Set<String> ADREDE = Set.of(PARTIDA, DESTINO);
 	/** Cada cuánto se repite en el chat que algo es solo desde la ciudad; entre medias, sobre la barra de objetos. */
 	private static final int REPETIR = 15 * 20;
 
@@ -61,7 +67,7 @@ public final class Viajes {
 			decir(j, "&fNo te muevas: viajas en &e5");
 			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con), antes = ESPERAS.put(j.getUUID(), nueva);
 			if (antes != null && (con == null || !con.equals(antes.con))) {
-				cancelado(j, antes.con, "ha elegido otro destino");
+				cancelado(j, antes.con, DESTINO);
 			}
 			contar(j, nueva, QUIETO / 20);
 		}
@@ -82,44 +88,69 @@ public final class Viajes {
 		return con == null ? null : CalvosCraft.servidor().getPlayerList().getPlayer(con.otro(viajero.getUUID()));
 	}
 
-	/** A quien espera. Si vienen varios, solo el que llega antes; si también está a punto de viajar, le importa más su propia cuenta. */
+	/** A quien espera: una tarjeta con la cuenta o, si no puede verla, lo mismo sobre la barra de objetos. Ahí solo cabe uno: el que llega antes y, si también está a punto de viajar, su propia cuenta. */
 	private static void contar(ServerPlayer j, Espera v, int segundos) {
 		ServerPlayer otro = espera(j, v.con);
-		if (otro == null || sale(otro) || !Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
+		if (otro == null || !Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
+			return;
+		}
+		if (Peticiones.sigueViaje(otro)) {
+			Peticiones.viajando(otro, j, Peticiones.VA, "Teletransporte", "Viene a tu posición. No puede moverse durante la espera.", segundos * 20, QUIETO);
 			return;
 		}
 		boolean primero = ESPERAS.entrySet().stream().noneMatch(e -> e.getValue().con != null && e.getValue().cuando < v.cuando && otro.getUUID().equals(e.getValue().con.otro(e.getKey())));
-		if (primero) {
+		if (primero && !sale(otro)) {
 			decir(otro, "&e" + j.getGameProfile().name() + "&f no puede moverse: llega en &e" + segundos);
 		}
 	}
 
-	/** El viaje no se hace. Se le dice a quien espera, y quien envió la petición puede repetirla. */
-	private static void cancelado(ServerPlayer j, Acuerdo con, String porque) {
-		if (con == null) {
-			return;
-		}
+	private static void llega(ServerPlayer j, Acuerdo con) {
 		ServerPlayer otro = espera(j, con);
-		String nombre = j.getGameProfile().name();
-		if (otro != null) {
-			String dice = "&cViaje de " + nombre + " cancelado: " + porque;
-			if (Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
-				decir(otro, dice);
-				Misiones.sonar(otro, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 0.8F);
-			} else {
-				otro.sendSystemMessage(Texto.aviso(dice));
-			}
-		}
-		ServerPlayer pide = CalvosCraft.servidor().getPlayerList().getPlayer(con.pide);
-		if (otro == null || pide == null || j.hasDisconnected()) {
+		if (otro == null || !Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
 			return;
 		}
-		Peticiones.puedeRepetir(pide);
-		boolean viaja = pide == j;
-		String a = viaja ? otro.getGameProfile().name() : nombre;
-		pide.sendSystemMessage(Texto.aviso("&fPuedes enviar otra petición a &e" + a + "&f. ").append(
-			Texto.boton("&e[Enviar otra petición]", (viaja ? "/ir " : "/traer ") + a, viaja ? "&7Para viajar hasta su posición" : "&7Para que viaje hasta tu posición")
-		));
+		if (Peticiones.sigueViaje(otro)) {
+			Peticiones.viajando(otro, j, Peticiones.LLEGA, "Viaje completado", "Ha llegado a tu posición.", LLEGADA, LLEGADA);
+		} else if (!sale(otro)) {
+			decir(otro, "&a" + j.getGameProfile().name() + " ha llegado");
+		}
+	}
+
+	/** El viaje no se hace. Se le dice a quien espera, y quien envió la petición puede repetirla. @param porque en minúscula: «se ha movido» */
+	private static void cancelado(ServerPlayer j, Acuerdo con, String porque) {
+		ServerPlayer otro = espera(j, con);
+		if (otro == null) {
+			return;
+		}
+		String nombre = j.getGameProfile().name(), frase = Character.toUpperCase(porque.charAt(0)) + porque.substring(1) + ".";
+		boolean sigue = !j.hasDisconnected(), pideOtro = con.pide.equals(otro.getUUID());
+		if (sigue) {
+			Peticiones.puedeRepetir(pideOtro ? otro : j);
+		}
+		boolean carta = sigue && pideOtro && Peticiones.ofrecer(otro, j, frase + " ¿Quieres enviarle otra petición?", "/traer " + nombre);
+		if (Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
+			if (!Peticiones.sigueViaje(otro)) {
+				decir(otro, "&cViaje de " + nombre + " cancelado: " + porque);
+			} else if (!carta) {
+				Peticiones.viajando(otro, j, Peticiones.CANCELADO, "Viaje cancelado", frase + (sigue ? " Puede enviarte otra petición." : ""), CANCELACION, CANCELACION);
+			}
+			Misiones.sonar(otro, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 0.8F);
+		} else {
+			otro.sendSystemMessage(Texto.aviso("&cViaje de " + nombre + " cancelado: " + porque));
+		}
+		if (!sigue || carta) {
+			return;
+		}
+		if (pideOtro) {
+			repetir(otro, nombre, "/traer ", "&7Para que viaje hasta tu posición");
+		} else if (!ADREDE.contains(porque) && !Peticiones.ofrecer(j, otro, "¿Quieres enviarle otra petición?", "/ir " + otro.getGameProfile().name())) {
+			repetir(j, otro.getGameProfile().name(), "/ir ", "&7Para viajar hasta su posición");
+		}
+	}
+
+	/** El botón del chat para quien no tiene tarjetas. */
+	private static void repetir(ServerPlayer j, String a, String orden, String ayuda) {
+		j.sendSystemMessage(Texto.aviso("&fPuedes enviar otra petición a &e" + a + "&f. ").append(Texto.boton("&e[Enviar otra petición]", orden + a, ayuda)));
 	}
 
 	/** Si está quieto a la espera de salir. */
@@ -173,10 +204,7 @@ public final class Viajes {
 			if (faltan <= 0) {
 				i.remove();
 				v.salida.run();
-				ServerPlayer otro = espera(j, v.con);
-				if (otro != null && !sale(otro) && Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
-					decir(otro, "&a" + j.getGameProfile().name() + " ha llegado");
-				}
+				llega(j, v.con);
 				return; // La salida puede haber apuntado otra espera.
 			}
 			if (faltan % 20 == 0) {
