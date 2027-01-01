@@ -228,6 +228,14 @@
      ]
     },
     {
+     "icono": "shield",
+     "dibujo": "base",
+     "titulo": "Piratear una base",
+     "cambios": [
+      "El aparato pirata es ahora un maletín. Mientras lo usas, lo verás abierto en el suelo, junto al Centinela."
+     ]
+    },
+    {
      "icono": "emerald",
      "dibujo": "mercado",
      "titulo": "Tiendas",
