@@ -67,7 +67,9 @@ def parpadea(claves, *cuando, hueso="ojos", dura=1.0, cierra=0.70):
 def junta(*partes):
     """Las claves de varias partes del cuerpo, en orden. Si dos dicen algo del mismo hueso a la vez, vale la última."""
     sale = {(round(t, 5), h): (v, *curva) for l in partes for t, postura, *curva in l for h, v in postura.items()}
-    return [(t, {h: v}, *curva) for (t, h), (v, *curva) in sorted(sale.items(), key=lambda q: q[0][0])]
+    sale = [(t, {h: v}, *curva) for (t, h), (v, *curva) in sale.items()]
+    # Empieza y acaba cuando diga la primera y la última, aunque ahí no cambie nada.
+    return sorted([*sale, *((round(f(t for l in partes for t, *_ in l), 5), {}) for f in (min, max))], key=lambda q: q[0])
 
 
 def espejo(postura):
