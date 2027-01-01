@@ -522,7 +522,7 @@ public final class Mochila extends Item implements PolymerItem {
 		private boolean lista;
 
 		Hoja(ServerPlayer j, ItemStack de, int hueco) {
-			super(HUECOS[aspecto(de).talla] + 9);
+			super(Botonera.filasDeCofre(j, HUECOS[aspecto(de).talla]) * 9);
 			this.jugador = j;
 			this.de = de;
 			this.hueco = hueco;
@@ -669,12 +669,11 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	private static final class Ventana extends ChestMenu {
-		private static final List<MenuType<ChestMenu>> TIPOS = List.of(MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4);
 		private final Hoja hoja;
 		private final boolean dibujado;
 
 		Ventana(int id, Inventory inventario, Hoja h) {
-			super(TIPOS.get(h.aspecto.talla), id, inventario, h, h.cabe() / 9 + 1);
+			super(Botonera.cofre(h.getContainerSize() / 9), id, inventario, h, h.getContainerSize() / 9);
 			this.hoja = h;
 			this.dibujado = dibujado(h.jugador);
 			for (int i = 0; i < h.cabe(); i++) {
@@ -744,23 +743,30 @@ public final class Mochila extends Item implements PolymerItem {
 				}
 				return;
 			}
-			for (int c = 0; c < 9; c++) {
-				this.hoja.setItem(pie + c, switch (this.cual(c)) {
+			if (Formularios.usa(this.hoja.jugador)) { // Con nombres cortos: se leen dentro del botón.
+				ordenar = Botonera.enCofre(Items.BOOK, "Ordenar", false);
+				repetidos = Botonera.enCofre(Items.HOPPER, "Guardar repetidos", false);
+				espalda = Botonera.enCofre(Items.LEATHER_CHESTPLATE, puesta ? "Quitártela" : "Ponértela", false);
+				suelo = Botonera.enCofre(Items.DYE.pick(recoge == 2 ? DyeColor.LIME : DyeColor.GRAY), recoge == 2 ? "Recoger: activado" : "Recoger: en pausa", recoge == 2);
+			}
+			for (int c = 0; pie + c < this.hoja.getContainerSize(); c++) {
+				ItemStack i = switch (this.cual(c)) {
 					case 0 -> ordenar;
 					case 1 -> repetidos;
 					case 2 -> espalda;
 					case 3 -> suelo;
 					default -> Botonera.cerrada(this.hoja.jugador);
-				});
+				};
+				this.hoja.setItem(pie + c, i);
 			}
 		}
 
 		/** Qué botón ocupa esa casilla del pie: ordenar, guardar repetidos, ponérsela o recoger; -1 si ninguno. */
 		private int cual(int c) {
 			if (!this.dibujado) {
-				if (Formularios.usa(this.hoja.jugador)) { // Las seis seguidas que un móvil pone en la misma fila: dos a cada lado.
-					c -= Botonera.pie(this.hoja.jugador, this.hoja.cabe());
-					return c == 0 || c == 1 ? c : c == 4 ? 2 : c == 5 && recoge(this.hoja.de) > 0 ? 3 : -1;
+				if (Formularios.usa(this.hoja.jugador)) {
+					int k = this.hoja.cabe() + c - Botonera.plaza(this.hoja.getContainerSize(), 0);
+					return k < 0 || k > 3 || k == 3 && recoge(this.hoja.de) == 0 ? -1 : k;
 				}
 				return c == 0 ? 0 : c == 2 ? 1 : c == 6 ? 2 : c == 8 && recoge(this.hoja.de) > 0 ? 3 : -1;
 			}
@@ -768,7 +774,7 @@ public final class Mochila extends Item implements PolymerItem {
 		}
 
 		private boolean boton(int hueco) {
-			return hueco >= this.hoja.cabe() && hueco < this.hoja.cabe() + 9;
+			return hueco >= this.hoja.cabe() && hueco < this.hoja.getContainerSize();
 		}
 
 		/** Si ese clic movería la propia mochila: abierta, no se mueve de su sitio. */
@@ -841,7 +847,7 @@ public final class Mochila extends Item implements PolymerItem {
 			}
 			ItemStack que = s.getItem();
 			int cabe = this.hoja.cabe(), antes = que.getCount();
-			boolean mueve = hueco < cabe ? this.moveItemStackTo(que, cabe + 9, this.slots.size(), true) : this.moveItemStackTo(que, 0, cabe, false);
+			boolean mueve = hueco < cabe ? this.moveItemStackTo(que, this.hoja.getContainerSize(), this.slots.size(), true) : this.moveItemStackTo(que, 0, cabe, false);
 			if (mueve && que.getCount() != antes) {
 				s.setByPlayer(que.isEmpty() ? ItemStack.EMPTY : que);
 			}

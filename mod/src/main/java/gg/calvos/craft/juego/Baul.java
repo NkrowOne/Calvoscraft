@@ -210,7 +210,7 @@ public final class Baul extends SimpleContainer {
 		}
 		Baul b = de(j);
 		b.rellenar();
-		Hoja h = new Hoja(b, b.forma(nivel(j.getUUID())));
+		Hoja h = new Hoja(j, b, b.forma(nivel(j.getUUID())));
 		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Cofre(id, inventario, j, h), Cofre.titulo(j, h)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
 	}
@@ -395,8 +395,8 @@ public final class Baul extends SimpleContainer {
 		private int pagina;
 
 		/** De la forma del suyo o, si tiene cosas más allá de cuando era mayor, de la que haga falta para sacarlas. */
-		Hoja(Baul baul, int forma) {
-			super(FILAS[forma] * 9 + 9);
+		Hoja(ServerPlayer j, Baul baul, int forma) {
+			super(Botonera.filasDeCofre(j, FILAS[forma] * 9) * 9);
 			this.baul = baul;
 			this.casillas = FILAS[forma] * 9;
 			this.paginas = TAMANOS[forma] / this.casillas;
@@ -442,7 +442,6 @@ public final class Baul extends SimpleContainer {
 	}
 
 	private static final class Cofre extends ChestMenu {
-		private static final List<MenuType<ChestMenu>> TIPOS = List.of(MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4, MenuType.GENERIC_9x5);
 		/** Con dibujo, cada botón ocupa dos casillas y «Guardar todo», las tres últimas. Con una sola página, «Ampliar» ocupa las seis primeras. */
 		private static final double[] X = {5, 43.5, 80}, ANCHO = {37, 35, 35};
 		private final ServerPlayer jugador;
@@ -450,7 +449,7 @@ public final class Baul extends SimpleContainer {
 		private final boolean dibujado;
 
 		Cofre(int id, Inventory inventario, ServerPlayer j, Hoja hoja) {
-			super(TIPOS.get(hoja.casillas / 9 - 1), id, inventario, hoja, hoja.casillas / 9 + 1);
+			super(Botonera.cofre(hoja.getContainerSize() / 9), id, inventario, hoja, hoja.getContainerSize() / 9);
 			this.jugador = j;
 			this.hoja = hoja;
 			this.dibujado = dibujado(j);
@@ -506,24 +505,34 @@ public final class Baul extends SimpleContainer {
 				}
 				return;
 			}
-			for (int i = pie; i < pie + 9; i++) {
+			for (int i = pie; i < this.hoja.getContainerSize(); i++) {
 				this.hoja.setItem(i, Botonera.cerrada(this.jugador));
+			}
+			if (Formularios.usa(this.jugador)) {
+				for (int p = 0; p < paginas && paginas > 1; p++) {
+					this.hoja.setItem(pie + this.sitio(3) + p, Botonera.enCofre(Items.PAPER, "Página " + (p + 1), p == this.hoja.pagina));
+				}
+				if (amplia) {
+					this.hoja.setItem(pie + this.sitio(0), Botonera.enCofre(Items.CHEST, "Ampliar", false));
+				}
+				this.hoja.setItem(pie + this.sitio(8), Botonera.enCofre(Items.HOPPER, "Guardar todo", false));
+				return;
 			}
 			for (int p = 0; p < paginas && paginas > 1; p++) {
 				ItemStack i = this.pagina(p, p == this.hoja.pagina ? Items.MAP : Items.PAPER);
 				i.setCount(p + 1);
 				i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, p == this.hoja.pagina);
-				this.hoja.setItem(pie + this.sitio(3) + p, i);
+				this.hoja.setItem(pie + 3 + p, i);
 			}
 			if (amplia) {
-				this.hoja.setItem(pie + this.sitio(0), ampliar);
+				this.hoja.setItem(pie, ampliar);
 			}
-			this.hoja.setItem(pie + this.sitio(8), guardar);
+			this.hoja.setItem(pie + 8, guardar);
 		}
 
-		/** En qué casilla del pie va cada botón que se ve como un objeto: 0, ampliar; 3, la primera página; 8, guardar. En Bedrock, las seis seguidas que un móvil pone en la misma fila. */
+		/** En qué casilla del pie va cada botón que se ve como un objeto: 0, ampliar; 3, la primera página; 8, guardar. En Bedrock van primero las páginas, como los dibuja el paquete. */
 		private int sitio(int de) {
-			return !Formularios.usa(this.jugador) ? de : Botonera.pie(this.jugador, this.hoja.casillas) + (de == 0 ? 0 : de == 3 ? 1 : 5);
+			return !Formularios.usa(this.jugador) ? de : Botonera.plaza(this.hoja.getContainerSize(), de == 3 ? 0 : de == 0 ? 3 : 4) - this.hoja.casillas;
 		}
 
 		private ItemStack pagina(int p, Item icono) {
@@ -532,7 +541,7 @@ public final class Baul extends SimpleContainer {
 		}
 
 		private boolean boton(int hueco) {
-			return hueco >= this.hoja.casillas && hueco < this.hoja.casillas + 9;
+			return hueco >= this.hoja.casillas && hueco < this.hoja.getContainerSize();
 		}
 
 		@Override
@@ -584,7 +593,7 @@ public final class Baul extends SimpleContainer {
 			ItemStack que = s.getItem();
 			ItemStack antes = que.copy();
 			if (hueco < this.hoja.casillas) {
-				if (!this.moveItemStackTo(que, this.hoja.casillas + 9, this.slots.size(), true)) {
+				if (!this.moveItemStackTo(que, this.hoja.getContainerSize(), this.slots.size(), true)) {
 					return ItemStack.EMPTY;
 				}
 			} else {

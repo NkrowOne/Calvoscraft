@@ -7,7 +7,7 @@ datos.json es una de estas cuatro cosas:
   {"titulo": "...", "texto": "...", "botones": [["texto", "textures/items/apple"], "sin dibujo", {"tipo": "header", "texto": "..."}]}
   {"titulo": "...", "casillas": [{"tipo": "toggle", "texto": "...", "valor": true}, ...], "enviar": "..."}   label, header, divider, toggle, input, dropdown, slider
   {"hud": {"#hud_title_text_string": "...", "#hud_subtitle_text_string": "...", "#tip_text": "...", "$actionbar_text": "...", "jefes": [["texto", 0.5]], "chat": ["..."]}}
-  {"pantalla": "small_chest", "titulo": "...", "objetos": {"container_items": [["textures/items/apple", 3], null, ...], "inventory_items": [...], "hotbar_items": [...]}}
+  {"pantalla": "small_chest", "titulo": "...", "objetos": {"container_items": [["textures/items/apple", 3, "nombre"], null, ...], "inventory_items": [...], "hotbar_items": [...]}}
 Lo que empieza por # o $ en el nivel de arriba llega tal cual a los controles.
 
 El ancho y el alto son puntos del juego. Un iPhone apaisado ronda 640x295 a escala 4 y con --tactil, porque ahí la lista va sin barra y ocupa todo el ancho;
@@ -1769,7 +1769,7 @@ def datos_de_pantalla(visor, d):
             q = lista[n] if n < len(lista) else None
             q = [q] if isinstance(q, str) else q or ["", 0]
             hay = len(q) > 1 and q[1] > 1
-            filas.append({"textura": q[0], "#inventory_stack_count": str(q[1]) if hay else "", "#is_selected_slot": False, "#visible": True})
+            filas.append({"textura": q[0], "#inventory_stack_count": str(q[1]) if hay else "", "#hover_text": q[2] if len(q) > 2 else "", "#is_selected_slot": False, "#visible": True})
         visor.colecciones[nombre] = filas
     visor.variables.setdefault("$container_title", d.get("titulo", ""))
     visor.globales.update({"#close_button_visible": True})

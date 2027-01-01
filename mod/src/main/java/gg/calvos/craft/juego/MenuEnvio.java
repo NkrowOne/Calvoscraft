@@ -32,9 +32,9 @@ final class MenuEnvio extends ChestMenu {
 	private static final Lamina LAMINA = MenuBuzon.LAMINA;
 	/** Las casillas de la caja, dentro del cofre. */
 	private static final int[] CAJA = {21, 22, 23, 30, 31, 32};
-	/** En un móvil, los cofres salen en filas de seis; en un ordenador con Bedrock, de nueve. Un cofre pequeño cabe entero en los dos, con las seis casillas seguidas y los botones en otra fila. */
+	/** En un móvil, los cofres salen en filas de seis; en un ordenador con Bedrock, de nueve. Un cofre pequeño cabe entero en los dos, con las seis casillas seguidas y los dos botones debajo. */
 	private static final int[] CAJA_TACTIL = {0, 1, 2, 3, 4, 5};
-	private static final int HUECOS = 54, HUECOS_TACTIL = 27, VOLVER = 45, ENVIAR = 48, VOLVER_TACTIL = 12, PARA_TACTIL = 14, ENVIAR_TACTIL = 17;
+	private static final int HUECOS = 54, HUECOS_TACTIL = 27, VOLVER = 45, ENVIAR = 48, VOLVER_TACTIL = Botonera.plaza(HUECOS_TACTIL, 0), ENVIAR_TACTIL = Botonera.plaza(HUECOS_TACTIL, 1);
 	private static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4;
 
 	private final ServerPlayer jugador;
@@ -59,7 +59,7 @@ final class MenuEnvio extends ChestMenu {
 		this.tactil = Formularios.usa(j);
 		this.caja = this.tactil ? CAJA_TACTIL : CAJA;
 		this.huecos = this.tactil ? HUECOS_TACTIL : HUECOS;
-		for (int i = 0; i < HUECOS; i++) {
+		for (int i = 0; i < this.huecos; i++) {
 			Slot viejo = this.slots.get(i);
 			int k = this.casilla(i);
 			Slot s = k >= 0 ? new Slot(this.dentro, k, viejo.x, viejo.y) {
@@ -97,7 +97,7 @@ final class MenuEnvio extends ChestMenu {
 		String nombre = Parcelas.nombre(para);
 		if (!dibujado(j)) {
 			// El paquete de Bedrock lo reconoce por cómo empieza: herramientas/generar_contenedores_bedrock.py.
-			return Texto.de(Formularios.usa(j) ? "&fPaquete para " + nombre + "\n&fIntroduce " + (caben == 1 ? "un objeto" : "hasta " + caben + " objetos") + " y envíalo" : "&0Paquete para " + nombre);
+			return Texto.de(Formularios.usa(j) ? "&fPaquete para " + nombre + "\n&fIntroduce " + (caben == 1 ? "un objeto" : "hasta " + caben + " objetos") : "&0Paquete para " + nombre);
 		}
 		MutableComponent t = MenuMisiones.cabecera(j, Paqueteria.FIGURA, "Nuevo paquete", "Introduce " + (caben == 1 ? "un objeto" : "hasta " + caben + " objetos") + " y envíalo.")
 			.append(LAMINA.pieza(LAMINA.datos.get("envio").getAsString()));
@@ -141,8 +141,13 @@ final class MenuEnvio extends ChestMenu {
 				this.getContainer().setItem(this.caja[i], this.dibujado ? Botonera.con(no, "nada") : no);
 			}
 		}
+		if (this.tactil) {
+			this.getContainer().setItem(VOLVER_TACTIL, Botonera.enCofre(Items.ARROW, "Volver", false));
+			this.getContainer().setItem(ENVIAR_TACTIL, Botonera.enCofre(Items.DYE.pick(DyeColor.LIME), "Enviar paquete", true));
+			return;
+		}
 		if (!this.dibujado) {
-			this.getContainer().setItem(this.tactil ? PARA_TACTIL : 4, Botonera.icono(Items.CHEST, "&fPara &e" + Parcelas.nombre(this.para), "&7Tus huecos ocupados: &f" + this.antes + " de " + Paqueteria.POR_REMITENTE, "&7Libres en su buzón: &f" + Paqueteria.libres(this.para) + " de " + Paqueteria.BUZON));
+			this.getContainer().setItem(4, Botonera.icono(Items.CHEST, "&fPara &e" + Parcelas.nombre(this.para), "&7Tus huecos ocupados: &f" + this.antes + " de " + Paqueteria.POR_REMITENTE, "&7Libres en su buzón: &f" + Paqueteria.libres(this.para) + " de " + Paqueteria.BUZON));
 		}
 		this.boton(VOLVER, 3, 5, 53, Botonera.icono(Items.ARROW, "&fVolver", "&7Tus objetos vuelven a tu inventario"));
 		this.boton(ENVIAR, 6, 61.5, 109.5, Botonera.icono(Items.DYE.pick(DyeColor.LIME), "&f&lEnviar paquete", "&7Para " + Parcelas.nombre(this.para)));
