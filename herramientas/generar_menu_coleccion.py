@@ -122,8 +122,8 @@ def disco():
 def marco(ancho, alto, estado):
     l = Lienzo(0, 0, ancho, alto)
     borde, fondo = ESTADOS[estado]
-    l.caja(0.6, 0.9, ancho - 1.2, alto - 1.2, 4, borde)
-    l.caja(1.4, 1.7, ancho - 2.8, alto - 2.8, 3.3, fondo)
+    l.caja(0.6, 0.9, ancho - 1.2, alto - 1.2, 6, borde)  # las esquinas, como las del contorno del modpack
+    l.caja(1.4, 1.7, ancho - 2.8, alto - 2.8, 5.2, fondo)
     if estado > 3:
         l.disco(ancho - 3.9, 4.3, 2.9, VERDE)
         l.trazo([(ancho - 5.2, 4.4), (ancho - 4.2, 5.4), (ancho - 2.5, 3.4)], 0.8, BLANCO)

@@ -144,7 +144,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public static final String ID = "calvoscraft";
 	public static final Logger LOG = LoggerFactory.getLogger("CalvosCraft");
 	public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(ID, "limbo"));
-	private static final double BORDE_MUNDO = 12000;
+	/** De lado a lado: 16 000 bloques desde el centro. Se puede subir cuando haga falta; bajarlo dejaría bases fuera. */
+	private static final double BORDE_MUNDO = 32000;
 	public static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
 	private static MinecraftServer servidor;
 	private static boolean mundoNuevo;
@@ -406,7 +407,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 
 	private static void preparar(MinecraftServer s) {
 		s.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, Plano.SPAWN, 180, 0));
-		if (s.overworld().getWorldBorder().getSize() > 1.0E7) {
+		double borde = s.overworld().getWorldBorder().getSize();
+		// Mayor que 1.0E7 es el de un mundo nuevo, sin límite. Uno más ancho que el nuestro, puesto a mano, se respeta.
+		if (borde < BORDE_MUNDO || borde > 1.0E7) {
 			s.overworld().getWorldBorder().setCenter(0, 0);
 			s.overworld().getWorldBorder().setSize(BORDE_MUNDO);
 		}

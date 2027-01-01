@@ -134,7 +134,7 @@ final class MenuCarrera extends MenuMesa {
 			t.append(LAMINA.escribir("mesas_paga" + f, 12, x + 32, "×" + CarreraCerdos.paga(c), ORO));
 			t.append(LAMINA.escribir("mesas_gana" + f, 5.8, x + 32.5, tanto(CarreraCerdos.gana(c)), SUAVE));
 		}
-		t.append(en("marco_cerdo", this.elegido / 3, 4 + 56 * (this.elegido % 3) + this.elegido % 3 / 2, 55));
+		t.append(en("marco_cerdo", this.elegido / 3 * 2 + this.elegido % 3 % 2, 4 + 56 * (this.elegido % 3) + this.elegido % 3 / 2, 56));
 		boolean admite = this.admite();
 		t.append(admite ? pieza("fichas_arriba").append(en("elegida_arriba", 0, SITIOS[this.ficha()], 36)) : LAMINA.centrar("mesas_llevas", 7.4, 88, mia != null ? "Llevas ¤" + mia.monedas + " por " + CarreraCerdos.CERDOS.get(mia.cerdo) : "La próxima carrera empieza enseguida", CLARO));
 		if (CarreraCerdos.segundos() > 0) {
