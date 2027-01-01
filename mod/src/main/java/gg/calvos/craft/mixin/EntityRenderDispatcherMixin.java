@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Directas;
 import gg.calvos.craft.cliente.Figuras;
 import gg.calvos.craft.cliente.Sombreadores;
@@ -12,23 +13,30 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderDispatcher.class)
 abstract class EntityRenderDispatcherMixin {
+	/** La de Comercios.java. */
+	@Unique
+	private static final FontDescription calvoscraft$LUZ = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rotulo_luz"));
+
 	@Shadow
 	public Camera camera;
 
-	/** Con sombreadores, los letreros que flotan no dan sombra: son una lámina, y la suya les caía encima y parpadeaba al moverse. */
+	/** Con sombreadores, los letreros que flotan no dan sombra: son una lámina, y la suya les caía encima y parpadeaba al moverse. Tampoco se dibuja la luz de los rótulos, porque ellos ya iluminan el modelo. */
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinSombra(Entity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z, float parcial, CallbackInfoReturnable<Boolean> cir) {
-		if (e instanceof Display.TextDisplay && Sombreadores.enSombras()) {
+		if (e instanceof Display.TextDisplay t && (Sombreadores.enSombras() || Sombreadores.puestos() && calvoscraft$LUZ.equals(t.getText().getStyle().getFont()))) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -1,0 +1,60 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue100": 3,
+    "\ue101": -1,
+    "\ue102": -1,
+    "\ue103": 9,
+    "\ue104": 7,
+    "\ue105": 0
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:item/rotulo/sahur_halo.png",
+   "height": 160,
+   "ascent": 80,
+   "chars": [
+    "\ue000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/sahur_marco.png",
+   "height": 119,
+   "ascent": 59,
+   "chars": [
+    "\ue001"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:item/rotulo/sahur.png",
+   "height": 112,
+   "ascent": 56,
+   "chars": [
+    "\ue002\ue003"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:item/rotulo/sahur_torre.png",
+   "height": 48,
+   "ascent": 24,
+   "chars": [
+    "\ue004"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:item/rotulo/sahur_club.png",
+   "height": 16,
+   "ascent": 8,
+   "chars": [
+    "\ue005"
+   ]
+  }
+ ]
+}
