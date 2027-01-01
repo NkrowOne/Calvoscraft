@@ -423,6 +423,7 @@ public final class Comandos {
 			musica(d);
 		}
 		Juegos.comandos(d);
+		Contrarreloj.comandos(d);
 		Concurso.comandos(d);
 		Caza.comandos(d);
 		Tesoros.comandos(d);

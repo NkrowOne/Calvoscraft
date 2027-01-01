@@ -26,7 +26,7 @@ final class Dibujo {
 		Map.entry("descubrir parar", "brujula"), Map.entry("salvaje", "salvaje"), Map.entry("tesoro", "tesoro"), Map.entry("ciudad", "poste"), Map.entry("tumba", "tumba"), Map.entry("ir", "viaje"),
 		Map.entry("mercado", "mercado"), Map.entry("mercado pedir", "escribir"), Map.entry("armeria", "armeria"), Map.entry("arsenal", "arsenal"), Map.entry("taller", "taller"), Map.entry("sastreria", "sastreria"),
 		Map.entry("bazar", "bazar"), Map.entry("instrumentos", "instrumentos"), Map.entry("comida", "comida"), Map.entry("calvomatica", "calvomatica"), Map.entry("calvomatica armas", "calvomatica"), Map.entry("calvomatica feria", "calvomatica"),
-		Map.entry("casino", "ruleta"), Map.entry("fiesta", "fiesta"), Map.entry("juegos", "juegos"), Map.entry("juegos clasificacion", "clasificacion"), Map.entry("juegos eventos", "hora"), Map.entry("clasificacion", "armeria"), Map.entry("sebusca", "busca"),
+		Map.entry("casino", "ruleta"), Map.entry("fiesta", "fiesta"), Map.entry("juegos", "juegos"), Map.entry("juegos clasificacion", "clasificacion"), Map.entry("juegos eventos", "hora"), Map.entry("contrarreloj", "juego_contrarreloj"), Map.entry("contrarreloj marcas", "clasificacion"), Map.entry("clasificacion", "armeria"), Map.entry("sebusca", "busca"),
 		Map.entry("base", "base"), Map.entry("musica", "musica"), Map.entry("musica mias", "musica"), Map.entry("recetas", "recetas"), Map.entry("recetas todas", "recetas"), Map.entry("recetas tema ahora", "recetas"), Map.entry("gestos", "gestos"),
 		Map.entry("titulo", "titulos"), Map.entry("skin", "skin"), Map.entry("vincular", "cuentas"), Map.entry("java", "cuentas"), Map.entry("discord", "discord"),
 		Map.entry("admin", "servidor"), Map.entry("admin jugadores", "amigos"), Map.entry("admin parcelas", "parcela"), Map.entry("admin parcelas lista 1", "registro"), Map.entry("admin economia", "monedas"), Map.entry("admin servidor", "servidor"),
@@ -36,7 +36,7 @@ final class Dibujo {
 	);
 	/** Las órdenes que siguen con un nombre o un número. */
 	private static final Map<String, String> EMPIEZAN = Map.ofEntries(
-		Map.entry("admin monedas ", "monedas"), Map.entry("admin plaza ", "poste"), Map.entry("inmobiliaria ver ", "venta"), Map.entry("inmobiliaria vender ", "venta"), Map.entry("concurso visitar ", "concurso"), Map.entry("concurso votar ", "concurso"), Map.entry("tp ", "viaje"), Map.entry("tpoffline ", "viaje"), Map.entry("parcela ver ", "viaje"), Map.entry("parcela permisos ", "candado"), Map.entry("amigos añadir ", "amigos"), Map.entry("amigos ubicacion ", "descubre"), Map.entry("juegos invitar ", "juegos"), Map.entry("paquetes enviar ", "paquetes"), Map.entry("ir ", "viaje"), Map.entry("traer ", "viaje")
+		Map.entry("admin monedas ", "monedas"), Map.entry("admin plaza ", "poste"), Map.entry("inmobiliaria ver ", "venta"), Map.entry("inmobiliaria vender ", "venta"), Map.entry("concurso visitar ", "concurso"), Map.entry("concurso votar ", "concurso"), Map.entry("tp ", "viaje"), Map.entry("tpoffline ", "viaje"), Map.entry("parcela ver ", "viaje"), Map.entry("parcela permisos ", "candado"), Map.entry("amigos añadir ", "amigos"), Map.entry("amigos ubicacion ", "descubre"), Map.entry("juegos invitar ", "juegos"), Map.entry("contrarreloj marcas ", "clasificacion"), Map.entry("paquetes enviar ", "paquetes"), Map.entry("ir ", "viaje"), Map.entry("traer ", "viaje")
 	);
 	/** Lo que se repite en muchos menús, por el objeto que lo representa. */
 	private static final Map<String, String> ACCIONES = Map.ofEntries(

@@ -192,6 +192,7 @@ final class MenuJuegos {
 			String nombre = k == Tipo.GUARDIA && sinDetalle(j) ? "La guardia" : k.nombre; // Entero no cabe en un botón de Minecraft.
 			botones.add(tarjeta(k, (solo || guardia ? "&a" : "&f") + nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : (guardia ? "&a" : "&7") + desde(k) + (guardia ? ", cuando quieras" : "")), "/juegos reglas " + k.clave()));
 		}
+		botones.add(Ventanas.con(boton("clock", "&a" + Contrarreloj.NOMBRE, "&fPor los tejados o en barca\n&aCuando quieras", MEDIO, orden("/contrarreloj")), "figura=" + Contrarreloj.FIGURA));
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
 		Ventanas.abrir(

@@ -2329,7 +2329,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/jukebox_side.png",
+   "file": "minecraft:item/item_frame.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2338,7 +2338,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/ladder.png",
+   "file": "minecraft:block/jukebox_side.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2347,7 +2347,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/lead.png",
+   "file": "minecraft:block/ladder.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2356,7 +2356,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/leather_boots.png",
+   "file": "minecraft:item/lead.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2365,7 +2365,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/leather_chestplate.png",
+   "file": "minecraft:item/leather_boots.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2374,7 +2374,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/light_blue_dye.png",
+   "file": "minecraft:item/leather_chestplate.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2383,7 +2383,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/lime_dye.png",
+   "file": "minecraft:item/light_blue_dye.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2392,7 +2392,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/lodestone_side.png",
+   "file": "minecraft:item/lime_dye.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2401,7 +2401,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/mossy_stone_bricks.png",
+   "file": "minecraft:block/lodestone_side.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2410,7 +2410,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/music_disc_cat.png",
+   "file": "minecraft:block/mossy_stone_bricks.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2419,7 +2419,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/name_tag.png",
+   "file": "minecraft:item/music_disc_cat.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2428,7 +2428,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/nether_bricks.png",
+   "file": "minecraft:item/name_tag.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2437,7 +2437,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/nether_star.png",
+   "file": "minecraft:block/nether_bricks.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2446,7 +2446,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:block/note_block.png",
+   "file": "minecraft:item/nether_star.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2455,7 +2455,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/oak_boat.png",
+   "file": "minecraft:block/note_block.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2464,7 +2464,7 @@
   },
   {
    "type": "bitmap",
-   "file": "minecraft:item/oak_door.png",
+   "file": "minecraft:item/oak_boat.png",
    "height": 11,
    "ascent": 9,
    "chars": [
@@ -2473,11 +2473,20 @@
   },
   {
    "type": "bitmap",
+   "file": "minecraft:item/oak_door.png",
+   "height": 11,
+   "ascent": 9,
+   "chars": [
+    "\ue4b0"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/titulo/venta.png",
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue4b0"
+    "\ue4b1"
    ]
   },
   {
@@ -2486,7 +2495,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b1"
+    "\ue4b2"
    ]
   },
   {
@@ -2495,7 +2504,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b2"
+    "\ue4b3"
    ]
   },
   {
@@ -2504,7 +2513,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b3"
+    "\ue4b4"
    ]
   },
   {
@@ -2513,7 +2522,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue4b4"
+    "\ue4b5"
    ]
   },
   {
@@ -2522,7 +2531,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b5"
+    "\ue4b6"
    ]
   },
   {
@@ -2531,7 +2540,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b6"
+    "\ue4b7"
    ]
   },
   {
@@ -2540,7 +2549,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue4b7"
+    "\ue4b8"
    ]
   },
   {
@@ -2549,7 +2558,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b8"
+    "\ue4b9"
    ]
   },
   {
@@ -2558,7 +2567,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4b9"
+    "\ue4ba"
    ]
   },
   {
@@ -2567,7 +2576,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4ba"
+    "\ue4bb"
    ]
   },
   {
@@ -2576,7 +2585,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4bb"
+    "\ue4bc"
    ]
   },
   {
@@ -2585,7 +2594,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4bc"
+    "\ue4bd"
    ]
   },
   {
@@ -2594,7 +2603,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4bd"
+    "\ue4be"
    ]
   },
   {
@@ -2603,7 +2612,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4be"
+    "\ue4bf"
    ]
   },
   {
@@ -2612,7 +2621,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue4bf"
+    "\ue4c0"
    ]
   },
   {
@@ -2621,7 +2630,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c0"
+    "\ue4c1"
    ]
   },
   {
@@ -2630,7 +2639,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c1"
+    "\ue4c2"
    ]
   },
   {
@@ -2639,7 +2648,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c2"
+    "\ue4c3"
    ]
   },
   {
@@ -2648,7 +2657,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c3"
+    "\ue4c4"
    ]
   },
   {
@@ -2657,7 +2666,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c4"
+    "\ue4c5"
    ]
   },
   {
@@ -2666,7 +2675,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c5"
+    "\ue4c6"
    ]
   },
   {
@@ -2675,7 +2684,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c6"
+    "\ue4c7"
    ]
   },
   {
@@ -2684,7 +2693,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c7"
+    "\ue4c8"
    ]
   },
   {
@@ -2693,7 +2702,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4c8"
+    "\ue4c9"
    ]
   },
   {
@@ -2702,7 +2711,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue4c9"
+    "\ue4ca"
    ]
   },
   {
@@ -2711,7 +2720,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4ca"
+    "\ue4cb"
    ]
   },
   {
@@ -2720,7 +2729,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4cb"
+    "\ue4cc"
    ]
   },
   {
@@ -2729,7 +2738,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4cc"
+    "\ue4cd"
    ]
   },
   {
@@ -2738,7 +2747,7 @@
    "height": 15,
    "ascent": 11,
    "chars": [
-    "\ue4cd"
+    "\ue4ce"
    ]
   },
   {
@@ -2747,7 +2756,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4ce"
+    "\ue4cf"
    ]
   },
   {
@@ -2756,7 +2765,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4cf"
+    "\ue4d0"
    ]
   },
   {
@@ -2765,7 +2774,7 @@
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue4d0"
+    "\ue4d1"
    ]
   },
   {
@@ -2774,7 +2783,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d1"
+    "\ue4d2"
    ]
   },
   {
@@ -2783,7 +2792,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d2"
+    "\ue4d3"
    ]
   },
   {
@@ -2792,7 +2801,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d3"
+    "\ue4d4"
    ]
   },
   {
@@ -2801,7 +2810,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d4"
+    "\ue4d5"
    ]
   },
   {
@@ -2810,7 +2819,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d5"
+    "\ue4d6"
    ]
   },
   {
@@ -2819,7 +2828,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d6"
+    "\ue4d7"
    ]
   },
   {
@@ -2828,7 +2837,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d7"
+    "\ue4d8"
    ]
   },
   {
@@ -2837,7 +2846,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d8"
+    "\ue4d9"
    ]
   },
   {
@@ -2846,7 +2855,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4d9"
+    "\ue4da"
    ]
   },
   {
@@ -2855,7 +2864,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4da"
+    "\ue4db"
    ]
   },
   {
@@ -2864,7 +2873,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4db"
+    "\ue4dc"
    ]
   },
   {
@@ -2873,7 +2882,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4dc"
+    "\ue4dd"
    ]
   },
   {
@@ -2882,7 +2891,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4dd"
+    "\ue4de"
    ]
   },
   {
@@ -2891,7 +2900,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4de"
+    "\ue4df"
    ]
   },
   {
@@ -2900,7 +2909,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4df"
+    "\ue4e0"
    ]
   },
   {
@@ -2909,7 +2918,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e0"
+    "\ue4e1"
    ]
   },
   {
@@ -2918,7 +2927,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e1"
+    "\ue4e2"
    ]
   },
   {
@@ -2927,7 +2936,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e2"
+    "\ue4e3"
    ]
   },
   {
@@ -2936,7 +2945,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e3"
+    "\ue4e4"
    ]
   },
   {
@@ -2945,7 +2954,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e4"
+    "\ue4e5"
    ]
   },
   {
@@ -2954,7 +2963,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e5"
+    "\ue4e6"
    ]
   },
   {
@@ -2963,7 +2972,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e6"
+    "\ue4e7"
    ]
   },
   {
@@ -2972,7 +2981,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e7"
+    "\ue4e8"
    ]
   },
   {
@@ -2981,7 +2990,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e8"
+    "\ue4e9"
    ]
   },
   {
@@ -2990,7 +2999,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4e9"
+    "\ue4ea"
    ]
   },
   {
@@ -2999,7 +3008,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4ea"
+    "\ue4eb"
    ]
   },
   {
@@ -3008,7 +3017,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4eb"
+    "\ue4ec"
    ]
   },
   {
@@ -3017,7 +3026,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4ec"
+    "\ue4ed"
    ]
   },
   {
@@ -3026,7 +3035,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4ed"
+    "\ue4ee"
    ]
   },
   {
@@ -3035,7 +3044,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4ee"
+    "\ue4ef"
    ]
   },
   {
@@ -3044,7 +3053,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4ef"
+    "\ue4f0"
    ]
   },
   {
@@ -3053,7 +3062,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f0"
+    "\ue4f1"
    ]
   },
   {
@@ -3062,7 +3071,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f1"
+    "\ue4f2"
    ]
   },
   {
@@ -3071,7 +3080,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f2"
+    "\ue4f3"
    ]
   },
   {
@@ -3080,7 +3089,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f3"
+    "\ue4f4"
    ]
   },
   {
@@ -3089,7 +3098,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f4"
+    "\ue4f5"
    ]
   },
   {
@@ -3098,7 +3107,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f5"
+    "\ue4f6"
    ]
   },
   {
@@ -3107,7 +3116,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f6"
+    "\ue4f7"
    ]
   },
   {
@@ -3116,7 +3125,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f7"
+    "\ue4f8"
    ]
   },
   {
@@ -3125,7 +3134,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f8"
+    "\ue4f9"
    ]
   },
   {
@@ -3134,7 +3143,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4f9"
+    "\ue4fa"
    ]
   },
   {
@@ -3143,7 +3152,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4fa"
+    "\ue4fb"
    ]
   },
   {
@@ -3152,7 +3161,7 @@
    "height": 16,
    "ascent": 12,
    "chars": [
-    "\ue4fb"
+    "\ue4fc"
    ]
   },
   {
@@ -3161,7 +3170,7 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4fc"
+    "\ue4fd"
    ]
   },
   {
@@ -3170,21 +3179,12 @@
    "height": 19,
    "ascent": 13,
    "chars": [
-    "\ue4fd"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juego_creeper.png",
-   "height": 19,
-   "ascent": 13,
-   "chars": [
     "\ue4fe"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juego_dice.png",
+   "file": "calvoscraft:gui/boton/juego_contrarreloj.png",
    "height": 19,
    "ascent": 13,
    "chars": [
@@ -3193,7 +3193,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juego_esbirros.png",
+   "file": "calvoscraft:gui/boton/juego_creeper.png",
    "height": 19,
    "ascent": 13,
    "chars": [
@@ -3202,7 +3202,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juego_guardia.png",
+   "file": "calvoscraft:gui/boton/juego_dice.png",
    "height": 19,
    "ascent": 13,
    "chars": [
@@ -3211,7 +3211,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juego_menu.png",
+   "file": "calvoscraft:gui/boton/juego_esbirros.png",
    "height": 19,
    "ascent": 13,
    "chars": [
@@ -3220,7 +3220,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juego_patata.png",
+   "file": "calvoscraft:gui/boton/juego_guardia.png",
    "height": 19,
    "ascent": 13,
    "chars": [
@@ -3229,25 +3229,25 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/juegos.png",
-   "height": 16,
-   "ascent": 12,
+   "file": "calvoscraft:gui/boton/juego_menu.png",
+   "height": 19,
+   "ascent": 13,
    "chars": [
     "\ue504"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/libro.png",
-   "height": 16,
-   "ascent": 12,
+   "file": "calvoscraft:gui/boton/juego_patata.png",
+   "height": 19,
+   "ascent": 13,
    "chars": [
     "\ue505"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/mazo.png",
+   "file": "calvoscraft:gui/boton/juegos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3256,7 +3256,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/mercado.png",
+   "file": "calvoscraft:gui/boton/libro.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3265,7 +3265,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/molino.png",
+   "file": "calvoscraft:gui/boton/mazo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3274,7 +3274,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/monedas.png",
+   "file": "calvoscraft:gui/boton/mercado.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3283,7 +3283,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/musica.png",
+   "file": "calvoscraft:gui/boton/molino.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3292,7 +3292,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/noria.png",
+   "file": "calvoscraft:gui/boton/monedas.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3301,7 +3301,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/novedades.png",
+   "file": "calvoscraft:gui/boton/musica.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3310,7 +3310,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/paquetes.png",
+   "file": "calvoscraft:gui/boton/noria.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3319,7 +3319,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/parcela.png",
+   "file": "calvoscraft:gui/boton/novedades.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3328,7 +3328,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/parcela_grande.png",
+   "file": "calvoscraft:gui/boton/paquetes.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3337,7 +3337,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/parcela_mediana.png",
+   "file": "calvoscraft:gui/boton/parcela.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3346,7 +3346,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/pasaporte.png",
+   "file": "calvoscraft:gui/boton/parcela_grande.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3355,7 +3355,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/perfil.png",
+   "file": "calvoscraft:gui/boton/parcela_mediana.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3364,7 +3364,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/poste.png",
+   "file": "calvoscraft:gui/boton/pasaporte.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3373,7 +3373,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/progresos.png",
+   "file": "calvoscraft:gui/boton/perfil.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3382,7 +3382,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/pueblo.png",
+   "file": "calvoscraft:gui/boton/poste.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3391,7 +3391,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/recetas.png",
+   "file": "calvoscraft:gui/boton/progresos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3400,7 +3400,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/regalo.png",
+   "file": "calvoscraft:gui/boton/pueblo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3409,7 +3409,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/registro.png",
+   "file": "calvoscraft:gui/boton/recetas.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3418,7 +3418,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/reloj.png",
+   "file": "calvoscraft:gui/boton/regalo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3427,7 +3427,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/roble.png",
+   "file": "calvoscraft:gui/boton/registro.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3436,7 +3436,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/ruleta.png",
+   "file": "calvoscraft:gui/boton/reloj.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3445,7 +3445,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/salvaje.png",
+   "file": "calvoscraft:gui/boton/roble.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3454,7 +3454,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/sastreria.png",
+   "file": "calvoscraft:gui/boton/ruleta.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3463,7 +3463,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/servidor.png",
+   "file": "calvoscraft:gui/boton/salvaje.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3472,7 +3472,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/skin.png",
+   "file": "calvoscraft:gui/boton/sastreria.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3481,7 +3481,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/taller.png",
+   "file": "calvoscraft:gui/boton/servidor.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3490,7 +3490,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/tesoro.png",
+   "file": "calvoscraft:gui/boton/skin.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3499,7 +3499,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/titulos.png",
+   "file": "calvoscraft:gui/boton/taller.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3508,7 +3508,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/trompeta.png",
+   "file": "calvoscraft:gui/boton/tesoro.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3517,7 +3517,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/tumba.png",
+   "file": "calvoscraft:gui/boton/titulos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3526,7 +3526,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/vecinos.png",
+   "file": "calvoscraft:gui/boton/trompeta.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3535,7 +3535,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/veintiuna.png",
+   "file": "calvoscraft:gui/boton/tumba.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3544,7 +3544,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/venta.png",
+   "file": "calvoscraft:gui/boton/vecinos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3553,7 +3553,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/viaje.png",
+   "file": "calvoscraft:gui/boton/veintiuna.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3562,11 +3562,29 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:gui/boton/venta.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue529"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:gui/boton/viaje.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue52a"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/lista/corona.png",
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue529"
+    "\ue52b"
    ]
   },
   {
@@ -3575,7 +3593,7 @@
    "height": 9,
    "ascent": 8,
    "chars": [
-    "\ue52a"
+    "\ue52c"
    ]
   }
  ]

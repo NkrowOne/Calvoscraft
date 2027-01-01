@@ -136,7 +136,7 @@ public final class Juegos {
 	);
 
 	/** Lo que distingue a cada juego en los títulos de Bedrock, por el nombre de su orden. */
-	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7", "guardia", "8");
+	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7", "guardia", "8", "contrarreloj", "9");
 
 	private enum Fase {
 		NADA, VOTO, ESPERA, CUENTA, JUEGO, FINAL
@@ -228,8 +228,17 @@ public final class Juegos {
 			ServerPlayNetworking.send(j, new RotuloPayload(partida == null ? "juegos" : "juego_" + partida.tipo.clave(), partida == null ? "Los Juegos del Calvo" : partida.tipo.nombre, titulo, debajo, entra, dura, sale));
 			return;
 		}
-		// En Bedrock, el rótulo lo dibuja nuestro paquete, que sabe el juego por una marca que no se ve (herramientas/generar_rotulo_bedrock.py).
-		String marca = partida != null && Bedrock.es(j) && MARCAS.containsKey(partida.tipo.clave()) ? "§" + MARCAS.get(partida.tipo.clave()) + "§r" : "";
+		grande(j, partida == null ? "" : marca(partida.tipo.clave()), titulo, debajo, entra, dura, sale);
+	}
+
+	/** En Bedrock, el rótulo lo dibuja nuestro paquete, que sabe el juego por una marca que no se ve (herramientas/generar_rotulo_bedrock.py). */
+	static String marca(String clave) {
+		return MARCAS.containsKey(clave) ? "§" + MARCAS.get(clave) + "§r" : "";
+	}
+
+	/** El título de Minecraft. @param marca la del juego: solo la reciben los de Bedrock */
+	static void grande(ServerPlayer j, String marca, String titulo, String debajo, int entra, int dura, int sale) {
+		marca = Bedrock.es(j) ? marca : "";
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(entra, dura, sale));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
 		// Sin nada más que la marca, Bedrock no enseña ni el título ni lo de debajo: basta un espacio.
@@ -811,7 +820,9 @@ public final class Juegos {
 
 	/** Se apunta a la que se está convocando; si ya ha empezado, entra a mirar. */
 	static void participar(ServerPlayer j) {
-		if (juega(j)) {
+		if (Contrarreloj.corre(j)) {
+			encima(j, "&fTermina antes la contrarreloj, o sal de ella con &e/contrarreloj salir");
+		} else if (juega(j)) {
 			encima(j, "&fYa estás en la partida");
 		} else if (fase == Fase.NADA || fase == Fase.VOTO || fase == Fase.FINAL) {
 			MenuJuegos.abrir(j);
@@ -950,7 +961,8 @@ public final class Juegos {
 
 	// --- Entrar y salir -------------------------------------------------------------------------------
 
-	private static void entrar(ServerPlayer j, boolean compite, int i, int n) {
+	/** Guarda lo que lleva encima y lo deja sin nada, para una partida o una contrarreloj. Hay que llamar después a {@link #devolver}. */
+	static void apartar(ServerPlayer j) {
 		if (Obra.activa(j)) {
 			Obra.salir(j);
 			encima(j, "&fEstabas en modo creativo · Volverás en supervivencia, con tu inventario"); // En lugar de «Has recuperado tu inventario».
@@ -961,12 +973,17 @@ public final class Juegos {
 		j.stopRiding();
 		j.closeContainer();
 		j.inventoryMenu.removed(j); // Lo que tuviera a medio colocar vuelve al inventario.
-		Jugador p = new Jugador(j, j.position(), j.getYRot(), compite);
 		Obra.Estado antes = Obra.Estado.de(j);
 		j.getInventory().clearContent();
 		j.setAttached(ANTES, antes);
 		j.removeAllEffects();
 		j.setHealth(j.getMaxHealth());
+	}
+
+	private static void entrar(ServerPlayer j, boolean compite, int i, int n) {
+		Contrarreloj.dejar(j, true);
+		apartar(j);
+		Jugador p = new Jugador(j, j.position(), j.getYRot(), compite);
 		saciar(j);
 		DENTRO.put(j.getUUID(), p);
 		partida.todos.add(p);
@@ -1015,7 +1032,7 @@ public final class Juegos {
 	}
 
 	/** Deja de volar, salvo que su modo de juego lo permita. */
-	private static void posar(ServerPlayer j) {
+	static void posar(ServerPlayer j) {
 		j.gameMode.getGameModeForPlayer().updatePlayerAbilities(j.getAbilities());
 		if (!j.getAbilities().mayfly) {
 			j.getAbilities().flying = false;
@@ -1051,7 +1068,7 @@ public final class Juegos {
 	}
 
 	/** Le devuelve lo suyo. No lo mueve de sitio. */
-	private static void devolver(ServerPlayer j) {
+	static void devolver(ServerPlayer j) {
 		Obra.Estado antes = j.removeAttached(ANTES);
 		j.closeContainer();
 		j.inventoryMenu.getCraftSlots().clearContent();
@@ -1093,6 +1110,7 @@ public final class Juegos {
 	public static void desconectar(ServerPlayer j) {
 		APUNTADOS.remove(j.getUUID());
 		Torneo.dejar(j.getUUID());
+		Contrarreloj.desconectar(j);
 		if (juega(j) && j.isAlive()) {
 			sacar(j, false); // Sigue en el mundo de los juegos: al volver, se le lleva a la plaza.
 		}
@@ -1107,15 +1125,23 @@ public final class Juegos {
 
 	/** Si otra cosa se lo lleva a otro mundo a media partida, recupera lo suyo en ese instante. */
 	public static void revisar(ServerPlayer j) {
-		if (juega(j) && j.level().dimension() != MUNDO) {
+		if (juega(j) && j.level().dimension() != (Contrarreloj.corre(j) ? Level.OVERWORLD : MUNDO)) {
+			Contrarreloj.dejar(j, false);
+		}
+		if (juega(j) && !Contrarreloj.corre(j) && j.level().dimension() != MUNDO) {
 			sacar(j, false);
 		}
 	}
 
 	/** Antes de una orden de un jugador. @return si no se puede usar ahora, y ya se le ha dicho */
 	public static boolean impide(ServerPlayer j, String orden) {
-		if (!juega(j) || PERMITIDOS.contains(orden) || Administracion.puede(j)) {
+		boolean corre = Contrarreloj.corre(j);
+		if (!juega(j) || (corre ? orden.equals("contrarreloj") || !orden.equals("juegos") && PERMITIDOS.contains(orden) : PERMITIDOS.contains(orden)) || Administracion.puede(j)) {
 			return false;
+		}
+		if (corre) {
+			j.sendSystemMessage(Texto.aviso("&cEstás en una contrarreloj. ").append(Texto.boton("&e[Abandonar]", "/contrarreloj salir", "&7Recuperas tu inventario y vuelves a donde estabas")));
+			return true;
 		}
 		j.sendSystemMessage(Texto.aviso("&cEstás en una partida. ").append(Texto.boton("&e[Salir de la partida]", "/juegos salir", "&7Recuperas tu inventario y vuelves a donde estabas")));
 		return true;
@@ -1311,7 +1337,7 @@ public final class Juegos {
 	private static void perdidos(MinecraftServer servidor) {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			if (juega(j)) {
-				if (!DENTRO.containsKey(j.getUUID()) && j.isAlive()) {
+				if (!DENTRO.containsKey(j.getUUID()) && !Contrarreloj.corre(j) && j.isAlive()) {
 					sacar(j, true);
 				}
 			} else if (j.level().dimension() == MUNDO && Sesion.iniciada(j) && !j.isSpectator() && !Proteccion.libre(j)) {

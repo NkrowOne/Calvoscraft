@@ -24,6 +24,7 @@ final class Titulos {
 			case "vecinos", "comida" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
 			case "busca", "armeria", "alerta" -> 0xA8383C;
+			case Contrarreloj.FIGURA -> 0x1F6F8B;
 			case "veintiuna", "ruleta", "carrera" -> 0x8C2B3F;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
@@ -47,7 +48,7 @@ final class Titulos {
 			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "veintiuna", "ruleta", "carrera" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
-			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA -> "ciudad";
+			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA, Contrarreloj.FIGURA -> "ciudad";
 			case "tumba" -> "noche";
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
@@ -113,6 +114,7 @@ final class Titulos {
 			case "Veintiuna" -> "veintiuna";
 			case "Ruleta", "Rueda de la suerte" -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
+			case Contrarreloj.NOMBRE -> Contrarreloj.FIGURA;
 			case "Bazar" -> "bazar";
 			case "Sala de Fiestas", "Sala VIP", "Barra VIP", "Coctelería", "Cabina", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
@@ -140,7 +142,7 @@ final class Titulos {
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
-			default -> t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Contrarreloj.NOMBRE + " · ") || t.startsWith("Mejores tiempos · ") ? Contrarreloj.FIGURA : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"

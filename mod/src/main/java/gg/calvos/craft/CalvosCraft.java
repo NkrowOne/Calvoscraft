@@ -33,6 +33,7 @@ import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
+import gg.calvos.craft.juego.Contrarreloj;
 import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Deshacer;
@@ -204,6 +205,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Amigos.registrar();
 		AccesoLauncher.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
+		Contrarreloj.registrar();
 		Carga.registrar();
 		Cabecillas.registrar();
 		Tesoros.registrar();
@@ -292,6 +294,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Prueba.tick(s); // Antes de los que guardan el inventario.
 			Obra.tick(s);
 			Juegos.tick(s);
+			Contrarreloj.tick();
 			Carga.tick(s);
 			Concurso.tick(s);
 			Paseo.tick(s);

@@ -143,6 +143,7 @@ public final class Vida {
 		Postes.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);
+		Aros.preparar(nivel);
 		Laureada.preparar(nivel);
 		ParcelasBedrock.preparar(nivel);
 		avioneta(nivel);
