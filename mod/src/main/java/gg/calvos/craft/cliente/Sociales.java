@@ -228,8 +228,8 @@ public final class Sociales {
 		String estado = ocultar == null ? "Tú" : bloqueado ? "Bloqueado en tu cuenta de Microsoft" : callado ? "No ves sus mensajes" : fuera ? null : "Ves sus mensajes";
 		estado = !fuera ? estado : estado == null ? "Desconectado" : "Desconectado · " + estado;
 		float letras = u + 70, cabe = (ocultar == null ? u + w - 16 : 2 * (fin - denunciar() - APARTE - OCULTAR) - 10) - letras;
-		p.texto("gruesa_18", p.recortar("gruesa_18", q.getPlayerName(), cabe), letras, v + h / 2 - 2, fuera ? T.rotulo : Recipiente.BLANCO);
-		p.texto("gruesa_13", p.recortar("gruesa_13", estado, cabe), letras, v + h / 2 + 17, fuera ? T.rotulo : T.acompana);
+		p.desde("gruesa_18", q.getPlayerName(), letras, v + h / 2 - 2, cabe, fuera ? T.rotulo : Recipiente.BLANCO);
+		p.desde("gruesa_13", estado, letras, v + h / 2 + 17, cabe, fuera ? T.rotulo : T.acompana);
 		p.sinRecortar();
 		p.fin();
 		if (ocultar != null && mostrar != null && denunciar != null) {

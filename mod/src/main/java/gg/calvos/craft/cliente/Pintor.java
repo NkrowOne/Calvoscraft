@@ -340,16 +340,26 @@ final class Pintor {
 
 	/** Una línea centrada en x. Si no cabe por poco, un poco más pequeña; si no, con puntos suspensivos. @return si está entera */
 	boolean centrado(String cual, String texto, float x, float base, float ancho, int color) {
+		return this.ajustado(cual, texto, x, base, ancho, color, .5F);
+	}
+
+	/** Lo mismo, pero empezando en x. Con la interfaz pequeña cada letra ocupa casi una décima más, y lo que cabía justo se cortaba. */
+	boolean desde(String cual, String texto, float x, float base, float ancho, int color) {
+		return this.ajustado(cual, texto, x, base, ancho, color, 0);
+	}
+
+	/** @param lado qué punto de la línea cae en x: 0, donde empieza; .5, el centro; 1, donde acaba */
+	boolean ajustado(String cual, String texto, float x, float base, float ancho, int color, float lado) {
 		float k = Math.min(1, ancho / Math.max(1, this.mide(cual, texto)));
 		boolean entera = k > .88F;
 		String t = entera ? texto : this.recortar(cual, texto, ancho);
 		if (!entera || k == 1) {
-			this.texto(cual, t, x - this.mide(cual, t) / 2F, base, color);
+			this.texto(cual, t, x - this.mide(cual, t) * lado, base, color);
 			return entera;
 		}
 		Escrito e = this.letra(cual, t);
 		this.g.pose().pushMatrix();
-		this.g.pose().translate(this.encajar(x - e.ancho * k / 2F), this.encajar(base));
+		this.g.pose().translate(this.encajar(x - e.ancho * k * lado), this.encajar(base));
 		this.g.pose().scale(k);
 		this.g.text(this.letra, e.orden, 0, -7, this.color(color), false);
 		this.g.pose().popMatrix();

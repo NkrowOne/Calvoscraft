@@ -101,7 +101,7 @@ public final class Efectos {
 			}
 			if (!q.estrecho) {
 				float desde = 2 * (dibujo + ICONO) + 10, sitio = x + w - 10 - desde;
-				p.texto("gruesa_13", p.recortar("gruesa_13", nombres.get(i), sitio), desde, y + 21, Recipiente.BLANCO);
+				p.desde("gruesa_13", nombres.get(i), desde, y + 21, sitio, Recipiente.BLANCO);
 				p.texto("gruesa_13", plazos.get(i), desde, y + 37, plazo == Recipiente.BLANCO ? t.rotulo : plazo);
 			} else if (q.conTiempo()) {
 				p.centrado(p.mide("gruesa_13", plazos.get(i)) <= w - 6 ? "gruesa_13" : "gruesa_10", plazos.get(i), x + w / 2, y + 53, w - 6, plazo);

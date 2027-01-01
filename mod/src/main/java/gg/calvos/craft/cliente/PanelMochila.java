@@ -221,8 +221,8 @@ final class PanelMochila {
 		p.caja(a, b + d - 1, w, 1.5F, 0, claro);
 		long libres = lleva.dentro().stream().filter(ItemStack::isEmpty).count();
 		float cabe = w - 4 * BORDE;
-		p.texto("gruesa_18", p.recortar("gruesa_18", "Mochila", cabe), a + 2 * BORDE + 1, b + 24, Recipiente.BLANCO);
-		p.texto("gruesa_13", p.recortar("gruesa_13", libres == 0 ? "Está llena" : libres == 1 ? "1 hueco libre" : libres + " huecos libres", cabe), a + 2 * BORDE + 1, b + 41, ARGB.srgbLerp(.86F, tela, 0xFFFFFFFF));
+		p.desde("gruesa_18", "Mochila", a + 2 * BORDE + 1, b + 24, cabe, Recipiente.BLANCO);
+		p.desde("gruesa_13", libres == 0 ? "Está llena" : libres == 1 ? "1 hueco libre" : libres + " huecos libres", a + 2 * BORDE + 1, b + 41, cabe, ARGB.srgbLerp(.86F, tela, 0xFFFFFFFF));
 		for (int k = 0; k < botones(); k++) {
 			boton(p, a + 2 * (BORDE + botonX(k)), b + 2 * (CABECERA + AIRE), 2 * botonAncho(), k, encima == BOTONES[k], tela, claro);
 		}

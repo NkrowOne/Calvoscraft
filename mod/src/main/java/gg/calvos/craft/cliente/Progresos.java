@@ -187,14 +187,14 @@ public final class Progresos {
 			p.objeto(((Categoria) q).calvoscraft$icono(), u + 9 + icono / 2F, v + alta / 2, icono);
 			String n = String.valueOf(conseguidos(q));
 			float fin = u + largo - 9 - p.mide("gruesa_13", n), desde = u + 15 + icono;
-			p.texto("gruesa_13", p.recortar("gruesa_13", q.getTitle().getString(), fin - 6 - desde), desde, v + alta / 2 + 4.5F, Recipiente.BLANCO);
+			p.desde("gruesa_13", q.getTitle().getString(), desde, v + alta / 2 + 4.5F, fin - 6 - desde, Recipiente.BLANCO);
 			p.texto("gruesa_13", n, fin, v + alta / 2 + 4.5F, es ? Recipiente.BLANCO : T.rotulo);
 			if (sobre && !es) {
 				g.requestCursor(CursorTypes.POINTING_HAND);
 			}
 		}
 		if (elegida.canScrollHorizontally() || elegida.canScrollVertically()) {
-			p.texto("gruesa_13", p.recortar("gruesa_13", "Arrastra el mapa", c - 4 * MARGEN), a + 2 * MARGEN + 2, b + h - 10, T.rotulo);
+			p.desde("gruesa_13", "Arrastra el mapa", a + 2 * MARGEN + 2, b + h - 10, c - 4 * MARGEN, T.rotulo);
 		}
 		AdvancementWidget senalado = mapa(g, p, (Categoria) elegida, raton, altura);
 		p.fin();

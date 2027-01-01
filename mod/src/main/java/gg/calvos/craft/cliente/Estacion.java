@@ -569,9 +569,9 @@ enum Estacion {
 		void pintar(Recipiente r) {
 			Tinte t = r.tinte;
 			boolean listo = r.hueco(3).hasItem(), hay = r.hueco(0).hasItem() && r.hueco(1).hasItem() && !lleno(r);
-			r.nombre("Estandarte", 0, true);
-			r.nombre("Tinte", 1, true);
-			r.nombre("Patrón", 2, true);
+			r.nombre("Estandarte", 0, 63);
+			r.nombre("Tinte", 1, 63);
+			r.nombre("Patrón", 2, 63);
 			r.hueco(66, 11, 75, 60, 3.2F);
 			if (hay) {
 				if (dibujos(r).size() > 16) {
@@ -1007,7 +1007,7 @@ enum Estacion {
 			r.texto("gruesa_13", "Pirámide", 192, 72.5F, t.rotulo);
 			r.texto("gruesa_13", n + " de 4", 192, 81, n == 4 ? ORO : BLANCO);
 			// Con qué se paga: los cinco minerales, sobre un fondo claro en el que se ve hasta el lingote de netherita.
-			r.texto("gruesa_13", "Paga con uno:", 7.5F, 99.3F, t.rotulo);
+			r.desde("gruesa_13", "Paga con uno:", 7.5F, 99.3F, 41, t.rotulo);
 			r.caja(51, 88.5F, 78, 17, 3.2F, ARGB.srgbLerp(.18F, t.casilla, t.rotulo));
 			r.borde(51, 88.5F, 78, 17, 3.2F, .5F, ARGB.color(110, t.contorno));
 		}
@@ -1032,7 +1032,7 @@ enum Estacion {
 					p = Pintor.enPuntos(g);
 					Holder<MobEffect> que = cual < PODERES.size() ? PODERES.get(cual) : principal(r);
 					if (que != null) {
-						p.texto("gruesa_13", I18n.get(que.value().getDescriptionId()) + (cual < PODERES.size() ? "" : " II"), 2 * x + 42, 2 * y + h + 4.6F, vale ? BLANCO : r.tinte.apagado);
+						p.desde("gruesa_13", I18n.get(que.value().getDescriptionId()) + (cual < PODERES.size() ? "" : " II"), 2 * x + 42, 2 * y + h + 4.6F, 2 * w - 49, vale ? BLANCO : r.tinte.apagado);
 					}
 				}
 				p.fin();
@@ -1089,10 +1089,10 @@ enum Estacion {
 					r.dibujo(MUESTRAS[i], s.x, s.y, 16, 16, ARGB.color(FANTASMA, BLANCO));
 				}
 				if (DEBAJO[i] == null) {
-					r.nombre(NOMBRES[i], MADERA + i, true);
+					r.nombre(NOMBRES[i], MADERA + i, 57.5F);
 				} else {
-					r.texto("gruesa_13", NOMBRES[i], s.x + 21, s.y + 6.8F, r.tinte.rotulo);
-					r.texto("gruesa_13", DEBAJO[i], s.x + 21, s.y + 14.3F, r.tinte.rotulo);
+					r.desde("gruesa_13", NOMBRES[i], s.x + 21, s.y + 6.8F, 36.5F - s.x, r.tinte.rotulo);
+					r.desde("gruesa_13", DEBAJO[i], s.x + 21, s.y + 14.3F, 36.5F - s.x, r.tinte.rotulo);
 				}
 			}
 			r.hueco(60.5F, 50.5F, 77, 77, 3.2F);

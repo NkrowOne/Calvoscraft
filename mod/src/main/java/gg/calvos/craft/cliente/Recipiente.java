@@ -396,12 +396,12 @@ public final class Recipiente {
 	/** El nombre y, debajo, su frase. @param hasta dónde acaba el sitio */
 	static void rotulos(Pintor p, Tinte t, String nombre, String frase, float x, float y, float h, float hasta) {
 		String letra = p.mide("gruesa_21", nombre) <= hasta - x ? "gruesa_21" : "gruesa_18";
-		p.texto(letra, p.recortar(letra, nombre, hasta - x), x, frase == null ? y + h / 2 + 7 : y + 25, BLANCO);
+		p.desde(letra, nombre, x, frase == null ? y + h / 2 + 7 : y + 25, hasta - x, BLANCO);
 		if (frase != null && falla(frase)) {
 			p.imagenDe("recipiente/aviso", x - 1, y + 27.5F, 18, FALTA_LETRA);
-			p.texto("gruesa_13", p.recortar("gruesa_13", frase.substring(1), hasta - x - SIGNO), x + SIGNO, y + 41, FALTA_LETRA);
+			p.desde("gruesa_13", frase.substring(1), x + SIGNO, y + 41, hasta - x - SIGNO, FALTA_LETRA);
 		} else if (frase != null) {
-			p.texto("gruesa_13", p.recortar("gruesa_13", frase, hasta - x), x, y + 41, t.acompana);
+			p.desde("gruesa_13", frase, x, y + 41, hasta - x, t.acompana);
 		}
 	}
 
@@ -595,6 +595,11 @@ public final class Recipiente {
 		this.p.centrado(letra, t, this.u(x, true), this.u(base, false), 2 * cabe, color);
 	}
 
+	/** Un texto que empieza en x y dispone de ese sitio. */
+	void desde(String letra, String t, float x, float base, float cabe, int color) {
+		this.p.desde(letra, t, this.u(x, true), this.u(base, false), 2 * cabe, color);
+	}
+
 	void aLaDerecha(String letra, String t, float x, float base, int color) {
 		this.p.texto(letra, t, this.u(x, true) - this.p.mide(letra, t), this.u(base, false), color);
 	}
@@ -693,6 +698,12 @@ public final class Recipiente {
 		if (falla) {
 			this.signo("equis", x + 11.5F, y + 8, 15, FALTA);
 		}
+	}
+
+	/** El de la derecha, si al lado hay algo: hasta dónde llega. */
+	void nombre(String t, int cual, float hasta) {
+		Slot s = this.hueco(cual);
+		this.desde("gruesa_13", t, s.x + 21, s.y + 10.3F, hasta - s.x - 21, this.tinte.rotulo);
 	}
 
 	/** El nombre de una casilla que está en una columna, a su izquierda o a su derecha. */

@@ -55,12 +55,12 @@ public final class Encantar {
 				p.borde(a, b, w, h, 6.4F, 1, ARGB.color(90, t.contorno));
 			}
 			String que = j.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(m.enchantClue[i]).map(e -> Enchantment.getFullname(e, grado).getString() + "…").orElse("Encantamiento");
-			p.texto("gruesa_13", p.recortar("gruesa_13", que, w - 16), a + 8, b + 15.5F, vale ? BLANCO : t.rotulo);
+			p.desde("gruesa_13", que, a + 8, b + 15.5F, w - 16, vale ? BLANCO : t.rotulo);
 			// Debajo, los niveles que pide y los que gasta, y a la derecha, el lapislázuli.
 			int faltan = nivel - j.experienceLevel;
 			String pide = "Pide " + (nivel == 1 ? "1 nivel" : nivel + " niveles") + (llega ? " y gasta " + piezas : faltan == 1 ? ": te falta 1" : ": te faltan " + faltan), azul = String.valueOf(piezas);
-			p.texto("gruesa_13", pide, a + 8, b + 30, llega ? BIEN : FALTA);
 			float fin = a + w - 9 - p.mide("gruesa_13", azul);
+			p.desde("gruesa_13", pide, a + 8, b + 30, fin - 24 - a - 8, llega ? BIEN : FALTA);
 			p.texto("gruesa_13", azul, fin, b + 30, lapis ? BLANCO : FALTA);
 			p.objeto(AZUL, fin - 11, b + 25.5F, 18);
 		}
