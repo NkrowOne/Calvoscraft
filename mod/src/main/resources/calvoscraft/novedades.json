@@ -247,16 +247,6 @@
        "texto": "Mantén pulsada la tecla &eTab&f: un icono con un bloque y el texto «Minecraft Bedrock» señala a quienes juegan desde Bedrock."
       }
      ]
-    },
-    {
-     "icono": "iron_axe",
-     "dibujo": "juego_esbirros",
-     "titulo": "Esbirros renovados",
-     "cambios": [
-      "El Alcaide, la Saetera y el Verdugo estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
-      "Ahora andan, atacan, rugen y caen con movimientos nuevos. Fíjate en cómo se preparan y sabrás qué ataque viene.",
-      "El daño llega en el instante en que golpea su arma: aprovecha el aviso para apartarte."
-     ]
     }
    ]
   },
