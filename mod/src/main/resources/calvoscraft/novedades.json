@@ -55,6 +55,13 @@
       "Si te faltan monedas para apostar, el juego te dice cuántas.",
       "La música de fondo suena más baja y deja oír las máquinas."
      ]
+    },
+    {
+     "icono": "tnt",
+     "titulo": "Juegos del Calvo",
+     "cambios": [
+      "Quien mira una partida ya no puede empujar a los que juegan."
+     ]
     }
    ]
   },
