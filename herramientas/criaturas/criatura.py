@@ -29,6 +29,15 @@ def mallas(nombre, molde):
     return {f"criatura/{nombre}_{h}": l.caras for h, l in molde.acabar().piezas.items() if l.caras}
 
 
+def parpadea(claves, *cuando, hueso="ojos", dura=1.0, cierra=0.70):
+    """Las mismas claves, y en esos momentos los ojos se meten detrás de los párpados, que son la piel que llevan debajo.
+    @param hueso el de los dos ojos, con su articulación entre ambos @param dura en una marcha, los segundos que dura el ciclo, porque sus momentos van de 0 a 1"""
+    sale = list(claves)
+    for t in cuando:
+        sale += [(t + d / dura, {hueso: dict(talla=v)}) for d, v in ((-0.06, 1), (0, cierra), (0.05, cierra), (0.13, 1))]
+    return sorted([*sale, (claves[-1][0], {hueso: dict(talla=1)})], key=lambda c: c[0])
+
+
 def espejo(postura):
     """La misma postura, hacia el otro lado: los huesos que acaban en 0 pasan a 1 y al revés."""
     def por(v, signos):
