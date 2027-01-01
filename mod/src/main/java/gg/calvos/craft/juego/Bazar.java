@@ -60,6 +60,9 @@ final class Bazar {
 		if (a != null ? a.como() != null : o == null || o.como() != null) {
 			return 0;
 		}
+		if (a != null && a.precio() > 0) {
+			return a.precio();
+		}
 		if (o != null && o.precio() > 0) {
 			return o.precio();
 		}
@@ -100,13 +103,15 @@ final class Bazar {
 		if (Parcelas.cuenta(id).monedas < precio) {
 			return Compras.faltan(j, precio);
 		}
-		Parcelas.anotar(Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar", -precio);
+		Parcelas.anotar(Armas.de(clave) != null ? Armas.de(clave).escudo() ? "Escudos" : "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar", -precio);
 		Parcelas.cambiar(id, c -> {
 			c.monedas -= precio;
 			c.rebajaHasta = rebajado ? 0 : c.rebajaHasta; // Vale una sola vez.
 		});
 		entregar(j, clave);
-		return Compras.hecha(j, precio);
+		String hecha = Compras.hecha(j, precio);
+		Armas.Arma a = Armas.de(clave);
+		return a == null ? hecha : Armas.enBaul(j, a) ? "Compra realizada. Está en tu baúl: /baul" : "Compra realizada. Está en tu inventario.";
 	}
 
 	static void entregar(ServerPlayer j, String clave) {
@@ -170,10 +175,10 @@ final class Bazar {
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
-				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
+				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : a.escudo() ? List.of(this.conMonedas(clave)) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
-			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
+			return List.of(new Accion(la ? a.escudo() ? "Ya lo tienes" : "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
 		}
 
 		protected final List<Accion> delObjeto(Feria.Objeto o) {

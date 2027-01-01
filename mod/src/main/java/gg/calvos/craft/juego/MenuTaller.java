@@ -107,7 +107,7 @@ public final class MenuTaller extends Botonera {
 
 	static void abrir(ServerPlayer j) {
 		int cual = primero(j);
-		String frase = cual != NINGUNO && Propio.rota(j.getInventory().getItem(cual)) ? "Trae, que esa ya no corta ni el aire." : Vecinos.fraseTienda(j, CLAVE);
+		String frase = cual != NINGUNO && Propio.rota(j.getInventory().getItem(cual)) ? j.getInventory().getItem(cual).is(Items.SHIELD) ? "Trae, que ese ya no para ni una mosca." : "Trae, que esa ya no corta ni el aire." : Vecinos.fraseTienda(j, CLAVE);
 		abrir(j, Pagina.TRABAJOS, cual, frase.isEmpty() ? "¿Qué te arreglo?" : frase);
 	}
 

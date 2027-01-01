@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.math.Transformation;
+import gg.calvos.craft.juego.Fiestas;
 import gg.calvos.craft.juego.Texto;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -143,6 +144,8 @@ public final class Vida {
 		Postes.preparar(nivel);
 		Estatua.prepararTodas(nivel);
 		Campeon.preparar(nivel);
+		Fiestas.olvidar();
+		Aros.preparar(nivel);
 		Laureada.preparar(nivel);
 		ParcelasBedrock.preparar(nivel);
 		avioneta(nivel);

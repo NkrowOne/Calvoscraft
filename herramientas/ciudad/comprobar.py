@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 from numba import njit
 
+import fachadas
 import rutas
 from lienzo import ALTO
 
@@ -416,6 +417,8 @@ def comprobar(archivo):
     bajo_techo = np.flip(np.cumsum(np.flip(c.macizo, 1), 1), 1)
     for e in c.meta["edificios"]:
         ax, bx, az, bz = e["x0"] + c.R, e["x1"] + c.R, e["z0"] + c.RZ, e["z1"] + c.RZ
+        if e["n"] in fachadas.SALTOS:  # sus muros tienen dos bloques de grueso: lo que queda en ellos es el hueco de una ventana, que se ve desde fuera
+            ax, bx, az, bz = ax + 2, bx - 2, az + 2, bz - 2
         for y in range(e["y0"] - c.Y0, e["y1"] - c.Y0 + 1):
             pie = (F3[ax:bx + 1, y, az:bz + 1] >= 0) & (llega3[ax:bx + 1, y, az:bz + 1] >= 0) & (bajo_techo[ax:bx + 1, y + 1, az:bz + 1] > 0)
             for i, k in zip(*np.nonzero(pie & ~c.macizo[ax:bx + 1, y, az:bz + 1])):

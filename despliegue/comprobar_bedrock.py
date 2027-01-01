@@ -50,6 +50,8 @@ def fallos(archivos):
             mal.add(f"{d['identifier']}: sus formas tienen «visible_bounds» distintos; usa mismo_hueco() de generar_bedrock.py")
         for c in d["render_controllers"]:
             c = c if isinstance(c, str) else next(iter(c))
+            if c == "controller.render.item_default" and not ("enchanted" in corto("materials") and "enchanted" in dibujos):
+                mal.add(f"{d['identifier']}: le falta la cara encantada, que el dibujo de objetos de Minecraft pide siempre; usa MATERIALES y BRILLO de generar_bedrock.py")
             if c not in pintores:
                 continue
             q = pintores[c]

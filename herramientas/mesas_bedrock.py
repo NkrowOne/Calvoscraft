@@ -19,7 +19,7 @@ def puesto(x, y, pieza):
 
 
 def casillero(nombre, coleccion, c, x, y, base="common.container_item", **mas):
-    return {f"{nombre}@{base}": {**casilla(c), "$item_collection_name": coleccion, "collection_name": coleccion, **en("top_left", x, y), **mas}}
+    return {f"{nombre}@{base}": {**casilla(c), "$item_collection_name": coleccion, **en("top_left", x, y), **mas}}
 
 
 def resultado(nombre, coleccion, c, x, y, base="common.container_item", **mas):
@@ -159,19 +159,20 @@ def horno():
 def telar():
     c = LADO
     tapa = lambda cual: {"$cell_overlay_ref": f"loom.{cual}_empty_image", "layer": 2}
-    cuerpo = [casillero("tela", "loom_input_items", c, 0, 9, **tapa("banner")), casillero("tinte", "loom_dye_items", c, c + 2, 9, **tapa("dye")),
-              casillero("patron", "loom_material_items", c, 13, 9 + c + 8, **tapa("pattern_item"), **{"$item_renderer_binding_condition": "always_when_visible", "$background_images": "loom.container_cell_image",
+    cuerpo = [*({f"r{i}": letra(texto, c + 3, 5 + i * c + 8, 54, "left")} for i, texto in enumerate(("Estandarte", "Tinte", "Patrón"))),
+              casillero("tela", "loom_input_items", c, 0, 5, **tapa("banner")), casillero("tinte", "loom_dye_items", c, 0, 5 + c, **tapa("dye")),
+              casillero("patron", "loom_material_items", c, 0, 5 + 2 * c, **tapa("pattern_item"), **{"$item_renderer_binding_condition": "always_when_visible", "$background_images": "loom.container_cell_image",
                                                                                                      "$cell_images_binding_condition": "always_when_visible"}),
-              {"hondo": hondo(54, 5, 102, 72)},
-              {"dibujos@loom.scroll_panel": {"size": [98, 68], **en("top_left", 56, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_dibujo"}},
-              {"vista": puesto(173, 5, imagen("textures/ui/Banners", 22, 44, layer=2, controls=[{"tela@loom.result_banner_renderer": {"layer": 1, "size": ["100% - 2px", "100% - 2px"]}}]))},
-              *resultado("sale", "loom_result_items", c, 172, 53, layer=2, **{"$button_ref": "loom.result_slot_button"})]
+              {"hondo": hondo(83, 5, 102, 72)},
+              {"dibujos@loom.scroll_panel": {"size": [98, 68], **en("top_left", 85, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_dibujo"}},
+              {"vista": puesto(190, 5, imagen("textures/ui/Banners", 22, 44, layer=2, controls=[{"tela@loom.result_banner_renderer": {"layer": 1, "size": ["100% - 2px", "100% - 2px"]}}]))},
+              *resultado("sale", "loom_result_items", c, 189, 53, layer=2, **{"$button_ref": "loom.result_slot_button"})]
     return mesa("rosa", "telar", "Telar", cuerpo, 82, c, frase="Coloca un estandarte y un tinte")
 
 
 def cortapiedras():
     c = LADO
-    cuerpo = [casillero("entra", "stonecutter_input_items", c, 4, 5 + 24, layer=2), {"hondo": hondo(40, 5, 112, 72)},
+    cuerpo = [{"rotulo": letra("Bloque", 0, 5 + 14, 36)}, casillero("entra", "stonecutter_input_items", c, 6, 5 + 24, layer=2), {"hondo": hondo(40, 5, 112, 72)},
               {"formas@stonecutter.scroll_panel": {"size": [108, 68], **en("top_left", 42, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_piedra"}},
               {"flecha": puesto(156, 5 + 36 - 6, imagen("textures/ui/arrow_inactive", 18, 12, layer=3))}, *resultado("sale", "stonecutter_result_items", 32, 180, 5 + 36 - 16, layer=2, **{"$button_ref": "stonecutter.result_slot_button"})]
     return mesa("acero", "cortapiedras", "Cortapiedras", cuerpo, 82, c, frase="Coloca un bloque y elige la forma")
@@ -200,10 +201,11 @@ def herreria():
 
 def aldeano():
     c = LADO
-    cuerpo = [{"experiencia@trade2.exp_progress_bar": {"size": ["100% - 8px", 5], **en("top_middle", 0, 5)}}, {"trato@trade2.item_slots_stack_panel": {"size": [110, "100%cm"], **en("top_middle", 0, 17), "layer": 2}},
+    cuerpo = [{"experiencia@trade2.exp_progress_bar": {"size": ["100% - 8px", 5], **en("top_middle", 0, 5)}}, {"trato@trade2.item_slots_stack_panel": {"size": [110, "100%cm"], **en("top_middle", 0, 23), "layer": 2}},
+              {"das": letra("Tú das", 53, 13, 50)}, {"recibes": letra("Recibes", 126, 13, 50)},
               {"boton@trade2.trade_button": {"size": ["100% - 8px", 22], **en("bottom_middle", 0, -5), "layer": 2}}]
     nombre = {"titulo@trade2.villager_name_label": {**en("left_middle", 33, 0), "color": BLANCA, "size": ["100% - 56px", "default"], "text_alignment": "left", "layer": 2}}
-    tratos = {"tratos@trade2.trade_scroll_panel": {"size": ["100% - 8px", "100% - 8px"], "layer": 2, "$toggle_size": ["100%", 32], "$item_renderer_size": [20, 20]}}
+    tratos = {"lista": {"type": "panel", "size": ["100%", "100%"], "layer": 2, "controls": [{"rotulo": letra("Intercambios", 5, 5, 100, "left")}, {"tratos@trade2.trade_scroll_panel": {"size": ["100% - 8px", "100% - 20px"], **en("bottom_middle", 0, -4), "$toggle_size": ["100%", 32], "$item_renderer_size": [20, 20]}}]}}
     return mesa("verde", "aldeano", "", cuerpo, 82, c, None, tratos, True, nombre)
 
 
@@ -264,14 +266,23 @@ def pociones():
     return mesa("morado", "pociones", "$container_title", cuerpo, 82, c, frase="Coloca frascos con agua y un ingrediente")
 
 
+#: Las runas de las opciones, que no dicen nada, más apagadas que los textos; y el precio que no se puede pagar.
+RUNAS, FALTA = [0.78, 0.72, 0.92], [1.0, 0.62, 0.56]
+
+
 def encantar():
     c, x = MENUDO, 58
     cuerpo = [{"libro@enchanting_pocket.enchanting_book_contents_panel": {**en("top_left", 6, 8), "layer": 2}}, casillero("objeto", "enchanting_input_items", c, 2, 62, layer=2),
+              {"nivel": letra("Nivel", 0, 46, 29, "right")},
               casillero("lapis", "enchanting_lapis_items", c, 4 + c, 62, layer=2, **{"$cell_overlay_ref": "enchanting_pocket.lapis_image"}),
               {"opciones@enchanting_pocket.enchant_selection_panel": {"size": [9 * c - x, 72], **en("top_left", x, 5), "layer": 2}}, {"aceptar@enchanting_pocket.enchanting_confirm_button": {"size": [9 * c - x, 20], **en("top_left", x, 77), "layer": 2}},
               {"pista": {"type": "label", "text": "#text", "localize": False, "color": LETRA, "shadow": False, "font_scale_factor": 0.6, "layer": 3, "text_alignment": "center", "size": [x - 6, "default"], "max_size": [x - 6, 14], **en("top_left", 0, 86),
                          "bindings": [{"binding_name": "#enchant_hint", "binding_name_override": "#text"}]}}]
     return mesa("morado", "encantar", "$container_title", cuerpo, 101, c, frase="Coloca un objeto y lapislázuli")
+
+
+#: Los cinco minerales con los que se paga el faro, como los nombra Bedrock en su ventana. La fila de Minecraft, con sus puntos en medio, es más ancha y pisa la casilla.
+PAGO_FARO = (("netherite", 48627712), ("emerald", 25427968), ("diamond", 17301504), ("gold", 17432576), ("iron", 17367040))
 
 
 def faro():
@@ -281,7 +292,9 @@ def faro():
     cuerpo = [{"hondo": hondo(0, 3, 103, 83)}, {"hondo2": hondo(106, 3, 74, 83)}, {"r1": letra("Poder principal", 0, 5, 103, font_scale_factor=0.75)}, {"r2": letra("Secundario", 106, 5, 74, font_scale_factor=0.75)},
               nivel(1, 8, 13), cuadro("speed", 40, 13), cuadro("haste", 66, 13), nivel(2, 8, 37), cuadro("resist", 40, 37, dibujo="resistance"), cuadro("jump", 66, 37, dibujo="jump_boost"), nivel(3, 8, 61), cuadro("strength", 53, 61),
               nivel(4, 133, 15), cuadro("regen", 118, 44, dibujo="regeneration"), {"poder_extra@beacon_pocket.panel_template": {**en("top_left", 144, 44), "$button_name": "extra", "$image_control": "beacon_pocket.secondary_effect_images", "layer": 2}},
-              {"vale@beacon_pocket.usable_items_panel": {**en("top_left", 2, 88), "layer": 2}}, {"paga@beacon_pocket.confirm_panel": {"size": [68, 20], **en("top_right", 0, 87), "layer": 2}}]
+              {"vale": {"type": "panel", "size": [100, 18], **en("top_left", 0, 88), "layer": 2, "controls": [
+                  {f"{n}@beacon_pocket.item_renderer": {"offset": [2 + 20 * i, 0], "property_bag": {"#item_id_aux": cual}, **({"bindings": [{"binding_name": "#supports_netherite", "binding_name_override": "#visible"}]} if n == "netherite" else {})}}
+                  for i, (n, cual) in enumerate(PAGO_FARO)]}}, {"paga@beacon_pocket.confirm_panel": {"size": [68, 20], **en("top_right", 0, 87), "layer": 2}}]
     return mesa("morado", "faro", "Faro", cuerpo, 109, c, frase="Elige un poder y coloca el pago")
 
 
@@ -326,6 +339,15 @@ def moviles():
         f.update({f"{panel}/{s}": {"ignored": True} for s in sobra})
         f[f"{panel}/flying_item_renderer"] = {"layer": 40}
     d["pocket_containers"].update(calvos_mesa=fabricacion(), calvos_propio=propio())
+    # Las opciones de encantar y el botón de aceptar eran los de serie, de color arena: ahora son como los demás botones, con el borde dorado en la elegida. Debajo del libro queda solo el nivel, sin las runas que lo tapaban.
+    pinta = lambda cual: {"texture": f"{V}{cual}"}
+    d["enchanting_screen"] = {"active_background": pinta("boton"), "active_background_with_hover_text": pinta("boton_encima"), "dark_background": pinta("boton_cerrado"), "dark_background_with_hover_text": pinta("boton_cerrado"),
+                              "fail_runes": {"color": RUNAS}, "fail_cost": {"color": FALTA}}
+    d["enchanting_screen_pocket"].update({
+        "inactive_background": pinta("boton_cerrado"), "enchant_text_runes": {"color": RUNAS}, "show_highlighted_slot_control": {**pinta("salida"), "size": ["100%", "100%"]}, "enchant_button_panel/highlight": {"layer": 30},
+        "enchant_button_panel/dust": {"offset": [4, 0]}, "enchant_button_panel/rune_text": {"offset": [22, 2]},
+        "confirm_default_control": pinta("boton"), "enchanting_confirm_button/hover": pinta("boton_encima"), "enchanting_confirm_button/pressed": pinta("boton_pulsado"),
+        "enchanting_book_contents_panel/player_level_label": {"ignored": True}, "enchanting_book_contents_panel/level_label": {**en("bottom_left", 27, 7)}})
     # El nombre de la pestaña del libro, para que quepa entero junto al botón de «solo lo que puedo hacer».
     d["inventory_screen"] = {"creative_label": {"font_scale_factor": 0.8}}
     d["furnace_screen"] = {"tab_label": {"font_scale_factor": 0.8}}

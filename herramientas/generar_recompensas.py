@@ -15,6 +15,7 @@ import numpy as np
 from colocar_gorros import colocar
 import dragon as D
 import golem as G
+import generar_iconos_objeto
 from escultor import Cuerda, Escultura, curva, giro, marco
 from generar_creeper import armino
 from generar_tumba import PAQUETE, escribir
@@ -605,6 +606,7 @@ def main():
             junta.foto(25, 10, 12).save(f"{fotos}/bedrock_{clave}.png")
     escribir(EQUIVALENCIAS, {"format_version": 1, "blocks": {
         f"minecraft:{b}": {"name": n, "included_in_creative_inventory": False, "only_override_states": True, "state_overrides": estados[b]} for b, n in (("jigsaw", "miniatura"), ("structure_block", "miniatura2"))}})
+    generar_iconos_objeto.main()
 
 
 if __name__ == "__main__":

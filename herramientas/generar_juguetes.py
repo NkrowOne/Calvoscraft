@@ -12,6 +12,8 @@ import numpy as np
 from PIL import Image
 
 import esculpir_juguetes as J
+import generar_iconos_objeto
+from encuadrar import revisar
 from escultor import RES
 from generar_armas import posturas, suelto
 
@@ -170,6 +172,8 @@ def main():
         if not n[-1].isdigit():
             for clave, d in ((n, m(n)), *([(f"{n}_1", ficha_fuera(n, fuera))] if fuera else [])):
                 (RES / f"items/arma/{clave}.json").write_text(json.dumps({"model": d}, separators=(",", ":")) + "\n")
+    revisar(pedidos)
+    generar_iconos_objeto.main()
 
 
 if __name__ == "__main__":

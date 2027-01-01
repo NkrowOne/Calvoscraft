@@ -135,7 +135,7 @@ public final class Globo {
 	}
 
 	/** Más lejos de esos bloques no se dibuja. El juego lo mide en tramos de 64, con la distancia de entidades al 100 %. */
-	private Globo hasta(int bloques) {
+	Globo hasta(int bloques) {
 		this.letreros.forEach(l -> l.setViewRange(bloques / 64F));
 		return this;
 	}

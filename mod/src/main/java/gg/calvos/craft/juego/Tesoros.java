@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.AvisoPayload;
 import java.util.ArrayList;
@@ -49,15 +50,18 @@ import net.minecraft.world.phys.Vec3;
  * con guardianes, que solo puede abrir su dueño. El cofre se coloca cuando se acerca y se retira cuando se aleja: en el mundo no queda nada.
  */
 public final class Tesoros {
-	/** Lo que paga cada uno, además de los objetos. */
-	static final int PAGA = 120;
+	/** Lo que paga el más sencillo, además de los objetos, y lo que suma cada guardián de más. */
+	static final int PAGA = 300, POR_GUARDIAN = 75;
+	/** Cuántos lo guardan, según lo peligroso que fuera el cabecilla que llevaba el mapa. */
+	static final int POCOS = 3, MUCHOS = 5;
+	private static final String[] CUANTOS = {"tres", "cuatro", "cinco"};
 	private static final int SEGUNDO = 20;
 	private static final long DURA = 25 * 60 * 1000;
 	/** A cuántos bloques del cabecilla está, y cuántos sitios se miran hasta dar con uno. */
 	private static final int CERCA = 220, LEJOS = 420, INTENTOS = 12;
 	/** A qué distancia se coloca el cofre, aparecen los guardianes y se retira todo. */
 	private static final int COFRE = 56, GUARDIA = 26, ADIOS = 80;
-	private static final int GUARDIANES = 3, ABIERTO = 6 * SEGUNDO;
+	private static final int ABIERTO = 6 * SEGUNDO;
 	private static final int PONER = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	private static final ResourceKey<LootTable> BOTIN = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "tesoro"));
 
@@ -122,15 +126,19 @@ public final class Tesoros {
 		return donde(j.getUUID()) != null;
 	}
 
-	/** Si aún no ha hecho el de hoy: no le ha salido el mapa o lo tiene sin abrir. */
-	static boolean pendiente(UUID id) {
-		Parcelas.Cuenta c = Parcelas.cuenta(id);
-		return c.diaTesoro != Economia.hoy() || c.tesoro != null;
+	/** Los guardianes del suyo. Los mapas de antes de que variaran no lo dicen. */
+	private static int guardianes(UUID id) {
+		return Math.clamp(Parcelas.cuenta(id).tesoroGuardianes, POCOS, MUCHOS);
+	}
+
+	/** Lo que paga un cofre con esos guardianes. */
+	static int paga(int guardianes) {
+		return PAGA + POR_GUARDIAN * (guardianes - POCOS);
 	}
 
 	/** Si hoy todavía le puede salir un mapa. */
 	static boolean puede(ServerPlayer j) {
-		return Parcelas.cuenta(j.getUUID()).diaTesoro != Economia.hoy() && !tiene(j) && Explora.queda(j.getUUID()) >= PAGA;
+		return Parcelas.cuenta(j.getUUID()).diaTesoro != Economia.hoy() && !tiene(j);
 	}
 
 	/** Para la línea de arriba. @param lleno el tiempo que queda, de 0 a 1 */
@@ -149,13 +157,13 @@ public final class Tesoros {
 	// --- Dónde está -------------------------------------------------------------------------------------------
 
 	/** El cabecilla llevaba un mapa: se busca un sitio y, cuando lo hay, se le da. */
-	static void dar(ServerPlayer j, String quien) {
+	static void dar(ServerPlayer j, String quien, int guardianes) {
 		if (puede(j)) {
-			buscar(j, j.position(), quien, INTENTOS);
+			buscar(j, j.position(), quien, guardianes, INTENTOS);
 		}
 	}
 
-	private static void buscar(ServerPlayer j, Vec3 desde, String quien, int intentos) {
+	private static void buscar(ServerPlayer j, Vec3 desde, String quien, int guardianes, int intentos) {
 		if (intentos == 0 || j.hasDisconnected()) {
 			CalvosCraft.LOG.info("Mapa del tesoro: no hay sitio para {}", j.getGameProfile().name());
 			return;
@@ -164,16 +172,16 @@ public final class Tesoros {
 		double a = j.getRandom().nextDouble() * Math.PI * 2, lejos = CERCA + j.getRandom().nextDouble() * (LEJOS - CERCA);
 		BlockPos p = BlockPos.containing(desde.x + Math.sin(a) * lejos, 0, desde.z + Math.cos(a) * lejos);
 		if (Proteccion.ciudad(nivel, p.getX(), p.getZ()) || nivel.getWorldBorder().getDistanceToBorder(p.getX(), p.getZ()) < 48) {
-			buscar(j, desde, quien, intentos - 1);
+			buscar(j, desde, quien, guardianes, intentos - 1);
 			return;
 		}
 		ChunkPos c = ChunkPos.containing(p);
 		Trozos.cargar(nivel, c, 1, vale -> {
 			BlockPos sitio = vale ? claro(nivel, c) : null;
 			if (sitio == null) {
-				buscar(j, desde, quien, intentos - 1);
+				buscar(j, desde, quien, guardianes, intentos - 1);
 			} else if (!j.hasDisconnected() && !tiene(j)) {
-				entregar(j, sitio, quien);
+				entregar(j, sitio, quien, guardianes);
 			}
 		});
 	}
@@ -210,21 +218,22 @@ public final class Tesoros {
 		return true;
 	}
 
-	private static void entregar(ServerPlayer j, BlockPos p, String quien) {
+	private static void entregar(ServerPlayer j, BlockPos p, String quien, int guardianes) {
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.diaTesoro = Economia.hoy();
 			c.tesoro = new Parcelas.Sitio(p.getX(), p.getY(), p.getZ());
 			c.tesoroHasta = System.currentTimeMillis() + DURA;
+			c.tesoroGuardianes = guardianes;
 		});
 		VENCIDOS.remove(j.getUUID());
 		Seguimiento.buscar(j, Seguimiento.TESORO);
 		Misiones.sonar(j, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1, 0.9F);
-		String dice = "Sigue la flecha hasta el cofre y vence a sus guardianes.";
+		String dice = "Sigue la flecha, vence a los " + CUANTOS[guardianes - POCOS] + " guardianes y gana ¤" + paga(guardianes) + ".";
 		if (!Peticiones.avisar(j, new AvisoPayload("tesoro", "salvaje", quien == null ? "Mapa" : "Mapa de " + quien, "Tesoro", DURA / 60_000 + " min", dice, 7 * SEGUNDO))) {
 			LogroDeSerie.mostrar(j, new ItemStack(Items.FILLED_MAP), "Mapa del tesoro");
 			j.sendSystemMessage(Texto.aviso("&e&lMapa del tesoro. &f" + dice + " Tienes " + DURA / 60_000 + " minutos. Si dejas de verla, escribe &e/tesoro&f."));
 		}
-		CalvosCraft.LOG.info("Mapa del tesoro para {}: {}", j.getGameProfile().name(), p.toShortString());
+		CalvosCraft.LOG.info("Mapa del tesoro para {}: {}, con {} guardianes", j.getGameProfile().name(), p.toShortString(), guardianes);
 	}
 
 	// --- El cofre ---------------------------------------------------------------------------------------------
@@ -283,7 +292,8 @@ public final class Tesoros {
 
 	private static void salir(ServerLevel nivel, ServerPlayer j, Puesto x) {
 		x.salieron = true;
-		for (int i = 0; i < 40 && x.guardianes.size() < GUARDIANES; i++) {
+		int cuantos = guardianes(j.getUUID());
+		for (int i = 0; i < 40 && x.guardianes.size() < cuantos; i++) {
 			double a = nivel.getRandom().nextDouble() * Math.PI * 2;
 			BlockPos p = nivel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x.sitio.offset((int) Math.round(Math.sin(a) * 3.5), 0, (int) Math.round(Math.cos(a) * 3.5)));
 			if (Math.abs(p.getY() - x.sitio.getY()) <= 3 && Cabecillas.vale(nivel, p, 2)) {
@@ -324,7 +334,8 @@ public final class Tesoros {
 		x.cierra = nivel.getServer().getTickCount() + ABIERTO;
 		Parcelas.cambiar(j.getUUID(), c -> c.tesoro = null);
 		VENCIDOS.remove(j.getUUID());
-		int cobra = Explora.cobrarTesoro(j.getUUID());
+		int cobra = paga(guardianes(j.getUUID()));
+		Parcelas.repartir(Map.of(j.getUUID(), cobra), "Tesoros");
 		Vec3 centro = Vec3.atCenterOf(x.sitio);
 		nivel.getServer().reloadableRegistries().getLootTable(BOTIN)
 			.getRandomItems(new LootParams.Builder(nivel).withParameter(LootContextParams.ORIGIN, centro).create(LootContextParamSets.CHEST))
@@ -372,7 +383,7 @@ public final class Tesoros {
 		}
 		Seguimiento.buscar(j, Seguimiento.TESORO);
 		j.sendSystemMessage(Texto.aviso(j.level().dimension() == Level.OVERWORLD
-			? "&fSigue la flecha. Vence a los guardianes y abre el cofre." : "&fTu tesoro está en el mundo de la ciudad. Vuelve allí para seguir la flecha."));
+			? "&fSigue la flecha. Vence a los guardianes y abre el cofre para ganar &e¤" + paga(guardianes(j.getUUID())) + "&f." : "&fTu tesoro está en el mundo de la ciudad. Vuelve allí para seguir la flecha."));
 	}
 
 	static void comandos(CommandDispatcher<CommandSourceStack> d) {
@@ -380,7 +391,9 @@ public final class Tesoros {
 			Commands.literal("tesoro")
 				.executes(c -> Comandos.con(c, (j, x) -> guiar(j)))
 				// Para probarlos sin esperar.
-				.then(Commands.literal("dar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> Comandos.con(c, (j, x) -> buscar(j, j.position(), null, INTENTOS))))
+				.then(Commands.literal("dar").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> Comandos.con(c, (j, x) -> buscar(j, j.position(), null, POCOS, INTENTOS)))
+					.then(Commands.argument("guardianes", IntegerArgumentType.integer(POCOS, MUCHOS))
+						.executes(c -> Comandos.con(c, (j, x) -> buscar(j, j.position(), null, IntegerArgumentType.getInteger(c, "guardianes"), INTENTOS)))))
 				.then(Commands.literal("cabecilla").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> Comandos.con(c, (j, x) -> {
 					if (!Cabecillas.aparecer(j)) {
 						j.sendSystemMessage(Texto.aviso("&cAquí no hay sitio para un cabecilla."));

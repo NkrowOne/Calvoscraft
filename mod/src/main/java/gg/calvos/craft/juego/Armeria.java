@@ -472,7 +472,7 @@ public final class Armeria {
 			}
 			if (this.pestana == Pestana.BASICO) {
 				this.escaparate(Toldo.PRIMERO + Toldo.PASO + 7, icono(Items.ANVIL, "&fTaller"), List.of(linea("&7Repara y mejora tu equipo"), linea("&7Una flecha te guía hasta el Taller")), x -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
-				this.escaparate(Toldo.PRIMERO + Toldo.PASO + 8, con(icono(Items.SHIELD, "&fAspectos"), "arma/dragon"), List.of(linea("&7Diseños para tu escudo y tus armas")), x -> this.irse(Taller::aspectos));
+				this.escaparate(Toldo.PRIMERO + Toldo.PASO + 8, con(icono(Items.SHIELD, "&fEscudos de Fausto"), "arma/dragon"), List.of(linea("&7Dieciocho diseños, desde &e¤550")), x -> this.irse(Taller::escudos));
 				int atril = Bases.precio(this.jugador.getUUID(), PiezaBase.Cual.ATRIL);
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 1, PiezaBase.objeto("atril", "Centinela"), atril, "Protege tu base del mundo salvaje", v -> Bases.comprar(this.jugador, PiezaBase.Cual.ATRIL, v));
 				this.paraLaBase(Toldo.PRIMERO + Toldo.PASO * 2 + 2, PiezaBase.objeto("torreta", "Torreta"), Bases.PRECIO_TORRETA, "Defiende tu base protegida", v -> Bases.comprar(this.jugador, PiezaBase.Cual.TORRETA, v));
@@ -507,7 +507,7 @@ public final class Armeria {
 			if (this.pestana == Pestana.BASICO || this.pestana == Pestana.ARMAS) {
 				a.directo("blocks/anvil_top_damaged_0", "Taller", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
 			}
-			return this.pestana == Pestana.BASICO ? a.directo("ui/calvos/icono_escudo", "Aspectos", () -> this.irse(Taller::aspectos)) : a;
+			return this.pestana == Pestana.BASICO ? a.directo("ui/calvos/icono_escudo", "Escudos de Fausto", () -> this.irse(Taller::escudos)) : a;
 		}
 
 		/** En Bedrock, lo que se lee de un artículo: qué es, qué lleva, cuánto cuesta y si queda. */

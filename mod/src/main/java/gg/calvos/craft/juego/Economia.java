@@ -91,6 +91,7 @@ public final class Economia {
 			if (minuto && presente && Sesion.iniciada(j)) {
 				activo(j);
 				Parcelas.sumarMinuto(j.getUUID());
+				Invitados.minuto(j.getUUID());
 			}
 		}
 		if (minuto) {

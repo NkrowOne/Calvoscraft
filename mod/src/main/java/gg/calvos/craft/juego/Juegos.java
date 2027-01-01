@@ -130,6 +130,8 @@ public final class Juegos {
 	/** Entre dos, las rondas que hay que ganar. */
 	static final int RONDAS = 2;
 	private static final int PAGA_JEFE = 100, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 200, PAGA_JEFE_SOLO = 40;
+	/** La primera victoria de cada día contra los esbirros, en grupo. No cuenta para el máximo diario. */
+	static final int PAGA_ESBIRROS = 300;
 	private static final int PAGA_GANAR = 80, PAGA_SEGUNDO = 60, PAGA_JUGAR = 40;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
@@ -138,7 +140,7 @@ public final class Juegos {
 	);
 
 	/** Lo que distingue a cada juego en los títulos de Bedrock, por el nombre de su orden. */
-	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7", "guardia", "8");
+	private static final Map<String, String> MARCAS = Map.of("calva", "1", "menu", "2", "patata", "3", "creeper", "4", "dice", "5", "brocha", "6", "esbirros", "7", "guardia", "8", "contrarreloj", "9");
 
 	private enum Fase {
 		NADA, VOTO, ESPERA, CUENTA, JUEGO, FINAL
@@ -256,8 +258,17 @@ public final class Juegos {
 			ServerPlayNetworking.send(j, new RotuloPayload(partida == null ? "juegos" : "juego_" + partida.tipo.clave(), partida == null ? "Los Juegos del Calvo" : partida.tipo.nombre, titulo, debajo, entra, dura, sale));
 			return;
 		}
-		// En Bedrock, el rótulo lo dibuja nuestro paquete, que sabe el juego por una marca que no se ve (herramientas/generar_rotulo_bedrock.py).
-		String marca = partida != null && Bedrock.es(j) && MARCAS.containsKey(partida.tipo.clave()) ? "§" + MARCAS.get(partida.tipo.clave()) + "§r" : "";
+		grande(j, partida == null ? "" : marca(partida.tipo.clave()), titulo, debajo, entra, dura, sale);
+	}
+
+	/** En Bedrock, el rótulo lo dibuja nuestro paquete, que sabe el juego por una marca que no se ve (herramientas/generar_rotulo_bedrock.py). */
+	static String marca(String clave) {
+		return MARCAS.containsKey(clave) ? "§" + MARCAS.get(clave) + "§r" : "";
+	}
+
+	/** El título de Minecraft. @param marca la del juego: solo la reciben los de Bedrock */
+	static void grande(ServerPlayer j, String marca, String titulo, String debajo, int entra, int dura, int sale) {
+		marca = Bedrock.es(j) ? marca : "";
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(entra, dura, sale));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
 		// Sin nada más que la marca, Bedrock no enseña ni el título ni lo de debajo: basta un espacio.
@@ -479,7 +490,7 @@ public final class Juegos {
 				}
 			} else if (!votacion.otra() && !juega(j) && !Notificaciones.quiere(j, Notificaciones.Tipo.JUEGOS)) {
 				var linea = Texto.destacado("evento", "&f&lJuegos del Calvo&f: " + partida.tipo.nombre + " empieza en " + faltan + " segundos. ");
-				j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+				j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas() + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 			}
 		}
 	}
@@ -512,6 +523,9 @@ public final class Juegos {
 	}
 
 	static int hasta(ServerPlayer j, Tipo cual) {
+		if (cual == Tipo.ESBIRROS && Parcelas.cuenta(j.getUUID()).diaEsbirros != Economia.hoy()) {
+			return PAGA_ESBIRROS;
+		}
 		return Marcador.cabe(j.getUUID(), cual == Tipo.GUARDIA ? Guardia.premio(true) : cual == Tipo.ESBIRROS ? PAGA_JEFE_TOPE : PAGA_GANAR);
 	}
 
@@ -634,11 +648,11 @@ public final class Juegos {
 				sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
 			}
 			boolean fuera = !Viajes.estaEnCasa(j);
-			if (quiere && Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, premio(j, cual) + (fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas), fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
+			if (quiere && Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, premio(j, cual) + (fuera ? cual.breve() + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas()), fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
 				continue;
 			}
 			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " + Asalto.premio() + " " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " + Torneo.premio() + " " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. " + (hasta(j, cual) == 0 ? "" : "Gana hasta &e¤" + hasta(j, cual) + "&f. "));
-			j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+			j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas() + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 		}
 	}
 
@@ -752,13 +766,13 @@ public final class Juegos {
 			}
 			CONVOCADOS.put(j.getUUID(), ahora() + REINVITA);
 			boolean fuera = !Viajes.estaEnCasa(j);
-			String que = "Te invita " + nombre + ". " + (fuera ? "Se juega en la ciudad: viajas al aceptar." : Tipo.GUARDIA.breve + " durante cinco oleadas.");
+			String que = "Te invita " + nombre + ". " + (fuera ? "Se juega en la ciudad: viajas al aceptar." : Tipo.GUARDIA.breve() + " durante cinco oleadas.");
 			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_guardia", null, cabecera(), Tipo.GUARDIA.nombre, premio(j, Tipo.GUARDIA) + que, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA_GUARDIA, ESPERA_GUARDIA), "/juegos participar", "", fuera)) {
 				continue;
 			}
 			var linea = Texto.aviso("&e" + nombre + " &fte invita a La guardia de la fortaleza. Empieza en " + ESPERA_GUARDIA / 20 + " segundos. ");
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
-				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + Tipo.GUARDIA.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + Tipo.GUARDIA.reglas() + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 		}
 		alDia();
 		nota(quien);
@@ -839,7 +853,9 @@ public final class Juegos {
 
 	/** Se apunta a la que se está convocando; si ya ha empezado, entra a mirar. */
 	static void participar(ServerPlayer j) {
-		if (juega(j)) {
+		if (Contrarreloj.corre(j)) {
+			encima(j, "&fTermina antes la contrarreloj, o sal de ella con &e/contrarreloj salir");
+		} else if (juega(j)) {
 			encima(j, "&fYa estás en la partida");
 		} else if (fase == Fase.NADA || fase == Fase.VOTO || fase == Fase.FINAL) {
 			MenuJuegos.abrir(j);
@@ -936,7 +952,7 @@ public final class Juegos {
 		boolean tarjeta = Peticiones.mostrar(otro, new PeticionPayload(DE_AMIGO + j.getUUID(), "", j.getUUID(), "Juegos del Calvo", yo, detalle.strip(), vota ? "Votar" : "Participar", "Ahora no", quedan, Math.max(quedan, ESPERA)), orden, "");
 		if (!tarjeta) {
 			var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a " + a + ". ");
-			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas))));
+			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas()))));
 		}
 		return tarjeta;
 	}
@@ -978,7 +994,8 @@ public final class Juegos {
 
 	// --- Entrar y salir -------------------------------------------------------------------------------
 
-	private static void entrar(ServerPlayer j, boolean compite, int i, int n) {
+	/** Guarda lo que lleva encima y lo deja sin nada, para una partida o una contrarreloj. Hay que llamar después a {@link #devolver}. */
+	static void apartar(ServerPlayer j) {
 		if (Obra.activa(j)) {
 			Obra.salir(j);
 			encima(j, "&fEstabas en modo creativo · Volverás en supervivencia, con tu inventario"); // En lugar de «Has recuperado tu inventario».
@@ -989,12 +1006,17 @@ public final class Juegos {
 		j.stopRiding();
 		j.closeContainer();
 		j.inventoryMenu.removed(j); // Lo que tuviera a medio colocar vuelve al inventario.
-		Jugador p = new Jugador(j, j.position(), j.getYRot(), compite);
 		Obra.Estado antes = Obra.Estado.de(j);
 		j.getInventory().clearContent();
 		j.setAttached(ANTES, antes);
 		j.removeAllEffects();
 		j.setHealth(j.getMaxHealth());
+	}
+
+	private static void entrar(ServerPlayer j, boolean compite, int i, int n) {
+		Contrarreloj.dejar(j, true);
+		apartar(j);
+		Jugador p = new Jugador(j, j.position(), j.getYRot(), compite);
 		saciar(j);
 		DENTRO.put(j.getUUID(), p);
 		partida.todos.add(p);
@@ -1044,7 +1066,7 @@ public final class Juegos {
 	}
 
 	/** Deja de volar, salvo que su modo de juego lo permita. */
-	private static void posar(ServerPlayer j) {
+	static void posar(ServerPlayer j) {
 		j.gameMode.getGameModeForPlayer().updatePlayerAbilities(j.getAbilities());
 		if (!j.getAbilities().mayfly) {
 			j.getAbilities().flying = false;
@@ -1080,7 +1102,7 @@ public final class Juegos {
 	}
 
 	/** Le devuelve lo suyo. No lo mueve de sitio. */
-	private static void devolver(ServerPlayer j) {
+	static void devolver(ServerPlayer j) {
 		Obra.Estado antes = j.removeAttached(ANTES);
 		j.closeContainer();
 		j.inventoryMenu.getCraftSlots().clearContent();
@@ -1122,6 +1144,7 @@ public final class Juegos {
 	public static void desconectar(ServerPlayer j) {
 		APUNTADOS.remove(j.getUUID());
 		Torneo.dejar(j.getUUID());
+		Contrarreloj.desconectar(j);
 		if (juega(j) && j.isAlive()) {
 			sacar(j, false); // Sigue en el mundo de los juegos: al volver, se le lleva a la plaza.
 		}
@@ -1136,15 +1159,23 @@ public final class Juegos {
 
 	/** Si otra cosa se lo lleva a otro mundo a media partida, recupera lo suyo en ese instante. */
 	public static void revisar(ServerPlayer j) {
-		if (juega(j) && j.level().dimension() != MUNDO) {
+		if (juega(j) && j.level().dimension() != (Contrarreloj.corre(j) ? Level.OVERWORLD : MUNDO)) {
+			Contrarreloj.dejar(j, false);
+		}
+		if (juega(j) && !Contrarreloj.corre(j) && j.level().dimension() != MUNDO) {
 			sacar(j, false);
 		}
 	}
 
 	/** Antes de una orden de un jugador. @return si no se puede usar ahora, y ya se le ha dicho */
 	public static boolean impide(ServerPlayer j, String orden) {
-		if (!juega(j) || PERMITIDOS.contains(orden) || Administracion.puede(j)) {
+		boolean corre = Contrarreloj.corre(j);
+		if (!juega(j) || (corre ? orden.equals("contrarreloj") || !orden.equals("juegos") && PERMITIDOS.contains(orden) : PERMITIDOS.contains(orden)) || Administracion.puede(j)) {
 			return false;
+		}
+		if (corre) {
+			j.sendSystemMessage(Texto.aviso("&cEstás en una contrarreloj. ").append(Texto.boton("&e[Abandonar]", "/contrarreloj salir", "&7Recuperas tu inventario y vuelves a donde estabas")));
+			return true;
 		}
 		j.sendSystemMessage(Texto.aviso("&cEstás en una partida. ").append(Texto.boton("&e[Salir de la partida]", "/juegos salir", "&7Recuperas tu inventario y vuelves a donde estabas")));
 		return true;
@@ -1339,7 +1370,7 @@ public final class Juegos {
 	private static void perdidos(MinecraftServer servidor) {
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			if (juega(j)) {
-				if (!DENTRO.containsKey(j.getUUID()) && j.isAlive()) {
+				if (!DENTRO.containsKey(j.getUUID()) && !Contrarreloj.corre(j) && j.isAlive()) {
 					sacar(j, true);
 				}
 			} else if (j.level().dimension() == MUNDO && Sesion.iniciada(j) && !j.isSpectator() && !Proteccion.libre(j)) {
@@ -1479,8 +1510,8 @@ public final class Juegos {
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
 			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE) || Bedrock.es(van.get(i)); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
-			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
-			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas + (van.size() == 2 && partida.tipo.rondas() ? " Sois dos: gana quien se lleve dos rondas." : "")));
+			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve() : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
+			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas() + (van.size() == 2 && partida.tipo.rondas() ? " Sois dos: gana quien se lleve dos rondas." : "")));
 		}
 		partida.preparar();
 		pasar(Fase.CUENTA);
@@ -1495,7 +1526,7 @@ public final class Juegos {
 				llevar(p, partida.salida(i, l.size())); // Todavía no cuenta.
 			}
 			if (faltan > 0 && faltan <= 60 && faltan % 20 == 0) {
-				titulo(p.j, "&e&l" + faltan / 20, "&f" + partida.tipo.breve, 0, 22, 0);
+				titulo(p.j, "&e&l" + faltan / 20, "&f" + partida.tipo.breve(), 0, 22, 0);
 				sonar(p.j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, 1);
 			}
 		}
@@ -1718,7 +1749,7 @@ public final class Juegos {
 		// Los puntos de la semana son para quien juega con otros: si no, bastaría con repetir sin compañía.
 		List<UUID> participan = l.stream().filter(id -> DENTRO.get(id).participa()).toList();
 		quietos();
-		Map<UUID, Integer> cobran = asalto ? Asalto.repartir(participan, gana) : new HashMap<>();
+		Map<UUID, Integer> cobran = asalto ? Asalto.repartir(participan, gana) : gana && n >= GRUPO && partida.tipo == Tipo.ESBIRROS ? primeraVictoria(participan) : new HashMap<>();
 		boolean tirada = asalto && gana;
 		participan.stream().filter(id -> !cobran.containsKey(id)).forEach(id -> monedas.put(id, paga));
 		if (partida.jugaban() > 1) {
@@ -1754,6 +1785,15 @@ public final class Juegos {
 				}
 			}
 		}
+	}
+
+	/** Paga a quienes no habían vencido hoy a los esbirros. @return lo que cobra cada uno */
+	private static Map<UUID, Integer> primeraVictoria(List<UUID> quienes) {
+		Map<UUID, Integer> cobran = new HashMap<>();
+		quienes.stream().filter(id -> Parcelas.cuenta(id).diaEsbirros != Economia.hoy()).forEach(id -> cobran.put(id, PAGA_ESBIRROS));
+		cobran.keySet().forEach(id -> Parcelas.cambiar(id, c -> c.diaEsbirros = Economia.hoy()));
+		Parcelas.repartir(cobran, "Juegos del Calvo");
+		return cobran;
 	}
 
 	private static void celebrar() {

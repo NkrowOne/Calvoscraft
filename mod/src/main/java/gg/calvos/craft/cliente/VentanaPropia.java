@@ -1234,7 +1234,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					continue;
 				}
 				String quien = p.recortar("gruesa_13", this.puestos.get(i).get(1), cada), van = this.puestos.get(i).get(2);
-				van += " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que);
+				van += van.contains(":") ? "" : " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que); // Un tiempo no lleva unidad.
 				p.texto("fina_12", van, cx - p.mide("fina_12", van) / 2F, techo - 9, ORO);
 				p.texto("gruesa_13", quien, cx - p.mide("gruesa_13", quien) / 2F, techo - 25, BLANCO);
 				p.cara(piel(this.puestos.get(i).get(1)), true, cx - CARA[i] / 2F, techo - 42 - CARA[i], CARA[i], 8, HUNDIDA);
@@ -1667,7 +1667,17 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			this.dibujo(p, x + 21, y + h / 2, 26);
 			this.enLinea(p, x + 31, y + h / 2 + 10, ARGB.srgbLerp(s, HUNDIDA, CARTA2));
-			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - (this.quitar ? 72 : 50), false);
+			float cabe = w - (this.quitar ? 72 : 50);
+			String entero = plano(this.getMessage());
+			if (this.trozos.size() > 1 || p.mide("gruesa_13", entero) * .88F <= cabe) {
+				this.nombre(p, x + 42, y + h / 2 + 4.5F, cabe, false);
+			} else {
+				// Cortados, «Tronco de roble» y «Tronco de roble oscuro» parecían el mismo.
+				List<String> l = p.partir("gruesa_10", entero, cabe, 2);
+				for (int i = 0; i < l.size(); i++) {
+					p.texto("gruesa_10", l.get(i), x + 42, y + h / 2 + (l.size() == 1 ? 3.5F : -2 + 11.5F * i), this.peligro ? 0xFFFFC2BF : BLANCO);
+				}
+			}
 			if (this.quitar) {
 				p.icono("cerrar", x + w - 16, y + h / 2, 12, ARGB.srgbLerp(s, CORAL, 0xFFFFB0AE));
 			}
@@ -1757,6 +1767,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			if (centrado) {
 				x += Math.max(0, (cabe - todo) / 2);
+			}
+			if (this.trozos.size() == 1) {
+				p.desde("gruesa_13", this.trozos.getFirst().texto, x, base, cabe, this.principal ? TINTA : this.peligro && this.conDibujo() ? 0xFFFFC2BF : BLANCO);
+				return;
 			}
 			float queda = cabe;
 			for (int i = 0; i < this.trozos.size() && queda > 12; i++) {

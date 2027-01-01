@@ -134,6 +134,8 @@
 	"pagar": "paso, doy, dono, dar, dar dinero a, pagar, pago, pay, enviar, envio, pasar, darle, dar dinero, dar monedas, transferir, regalar monedas",
 	"mas_misiones": "mas misiones, otra mision, mas encargos de los vecinos, misiones al dia, misiones cada dia, misiones por dia, misiones diarias, misiones hoy",
 	"mision": "mision*, quest*",
+	"carnaval": "carnaval*, sardina*, antifaz, antifaces, mascara de carnaval",
+	"entierro": "entierro*, entierro de la sardina",
 	"hito": "pueblo blanco, torre del reloj, reloj de la ciudad, big ben, gran roble, roble gigante, arbol gigante, torre jardin, torre con plantas, torre de las plantas, campanario, iglesia, molino",
 	"vecino": "vecin*, npc*, aldeano de la ciudad, paco, maruja, anselmo, chema, lucia, remedios, iker, berto, nuria, fermin, gus, pura, fausto, lola",
 	"encargo": "encarg*, tarea*, mision diaria, misiones diarias, mision del dia",
@@ -185,6 +187,7 @@
 	"minijuego": "minijueg*, los juegos, juegos, juegos del calvo, partida, partidas, partidita, calva resbaladiza, menu del dia, patata caliente, simon dice, brocha gorda",
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
+	"contrarreloj": "contrarreloj*, contrareloj*, contra reloj, contra el reloj, cronometr*, crono, parkour, parcour, carrera por los tejados, carreras por los tejados, carrera de barcas, carreras de barcas, carrera en barca, carreras en barca",
 	"guardia": "guardia, guardias, guardia de la fortaleza, fortaleza, oleada*",
 	"esbirros": "esbirro*, alcaide, saetera, verdugo, jefes de la guardia, guardia del rey",
 	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
@@ -630,15 +633,20 @@
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
  "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
- "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle."},
+ "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle. También vende escudos."},
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
  "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: acude al Taller con \"/taller\"."},
 
-{"id": "aspectos", "tema": "los aspectos para escudos y armas",
- "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
- "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
+{"id": "aspectos", "tema": "los aspectos para armas",
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "skin para la espada", "skins de armas", "quitar el aspecto del arco", "aspectos para arcos", "katana", "cómo consigo una katana"],
+ "respuesta": "Habla con Fausto, en la Armería, con el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
+
+{"id": "escudos", "tema": "los escudos de Fausto",
+ "preguntas": ["he comprado un escudo y no lo encuentro", "dónde está mi escudo", "no encuentro mi escudo", "he perdido mi escudo", "dónde compro un escudo", "escudos especiales", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skins para el escudo", "escudo del dragón", "escudo del creeper", "escudo pirata", "escudo de medusa", "escudo del kraken", "escudo espartano", "pierdo el escudo si muero", "se me ha roto el escudo", "mi escudo se ha gastado", "cómo arreglo mi escudo"],
+ "respuesta": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. Se gasta, pero no se rompe: Roque lo repara en \"/taller\".",
+ "bedrock": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. En Bedrock se ve como un escudo corriente. Roque lo repara en \"/taller\"."},
 
 {"id": "aspectos_material", "tema": "los aspectos de espadas y picos por material",
  "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
@@ -711,6 +719,22 @@
  "preguntas": ["quién hace los favores", "quién es el de los favores de noche", "de quién es el botón del sobre", "quién ha pagado a paco"],
  "respuesta": "Si lo supiera, ya se lo habría contado a Maruja. Sigue la historia semanal en \"/misiones\" y averígualo tú."},
 
+{"id": "carnaval", "tema": "Carnaval",
+ "preguntas": ["qué hay en carnaval", "cuándo es carnaval", "qué fiesta hay ahora", "cómo empiezo la historia de la sardina", "quién se ha llevado la sardina", "por qué está decorada la plaza", "qué hace /carnaval"],
+ "respuesta": "Carnaval dura del 5 al 14 de febrero. Habla con Vito en Pizza Calva: alguien se ha llevado su sardina. La historia tiene seis partes y cada una da 50 monedas. Escribe \"/carnaval\" para ver por dónde vas."},
+
+{"id": "carnaval_mascara", "tema": "la máscara de Carnaval",
+ "preguntas": ["cómo consigo la máscara de carnaval", "he perdido la máscara de carnaval", "he perdido la máscara", "se puede comprar la máscara de carnaval", "qué dan por la historia de la sardina", "volverá a salir la máscara"],
+ "respuesta": "La Máscara de Carnaval 2027 se recibe al completar la historia de la sardina, antes del 15 de febrero. No se vende ni volverá a salir. Si la pierdes, escribe \"/carnaval recuperar\"."},
+
+{"id": "carnaval_entierro", "tema": "el Entierro de la Sardina",
+ "preguntas": ["cuándo es el entierro de la sardina", "qué es el entierro de la sardina", "a qué hora es el entierro de la sardina", "me he perdido el entierro de la sardina", "dónde se quema la sardina"],
+ "respuesta": "Es el final de la historia de Carnaval y se celebra en la plaza cada vez que alguien la termina. El martes 9 de febrero, a las 21:00, hora peninsular, es para todos."},
+
+{"id": "carnaval_patata", "tema": "la patata caliente en Carnaval",
+ "preguntas": ["por qué llevamos todos máscara en la patata caliente", "cómo sé quién tiene la patata", "qué cambia en la patata caliente en carnaval", "no veo los nombres en la patata caliente"],
+ "respuesta": "En Carnaval, todos llevan la misma máscara y una patata en la mano, sin nombres a la vista. Quien tiene la que quema echa humo de vez en cuando. Si eres tú, golpea a alguien para pasársela."},
+
 {"id": "se_compra", "tema": "pedir materiales a otros jugadores",
  "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],
  "respuesta": "Escribe \"/mercado encargos\" en la ciudad: elige qué necesitas, cuánto y a qué precio. Otros jugadores te lo entregan, y lo recoges allí aunque no estuvieras conectado."},
@@ -780,6 +804,18 @@
  "preguntas": ["cómo añado a un amigo", "añadir a alguien", "enviar una solicitud de amistad", "jugar con amigos", "aceptar una solicitud de amistad", "dónde veo mis solicitudes de amistad", "para qué sirve tener amigos", "lista de amigos", "no me llega la solicitud de amistad"],
  "respuesta": "Escribe \"/amigos\" y envíale una solicitud, o búscalo en el mapa (tecla M) con tres letras de su nombre. Cuando la acepte, os veréis en el mapa y podréis enviaros sitios. Las solicitudes que recibes también están en \"/amigos\".",
  "bedrock": "Escribe \"/amigos\" y envíale una solicitud: basta con tres letras de su nombre. Si no está en línea, la verá al entrar. Las solicitudes que recibes también están en \"/amigos\"."},
+
+{"id": "amigos_invitar", "tema": "traer a un amigo al servidor",
+ "preguntas": ["qué gano si traigo a un amigo", "premio por invitar a un amigo al servidor", "qué gano si invito a gente nueva", "cuánto dan por traer amigos", "hay recompensa por invitar amigos", "programa de referidos"],
+ "respuesta": "Envíale la dirección, minecraft.calvos.gg. Al entrar, debe decir que lo has invitado tú. Cuando juegue tres horas, ganáis los dos 500 monedas, un título y un teléfono de lata a juego. Lo ves en \"/amigos invitar\"."},
+
+{"id": "amigos_invitado", "tema": "decir quién te ha invitado",
+ "preguntas": ["cómo digo quién me ha invitado", "dónde pongo el nombre de quien me invitó", "he venido por un amigo", "se me olvidó decir quién me invitó"],
+ "respuesta": "Escribe \"/amigos invitar\", elige «Me ha invitado un amigo» y busca su nombre. Puedes hacerlo en tus siete primeros días, antes de jugar tres horas."},
+
+{"id": "telefono_lata", "tema": "el teléfono de lata",
+ "preguntas": ["qué es el teléfono de lata", "cómo consigo el teléfono de lata", "para qué sirve el teléfono de lata", "he perdido el teléfono de lata", "título uña y carne"],
+ "respuesta": "Es un adorno para la cabeza que se gana, con el título «Uña y carne», al traer a un amigo o al venir con él. Si los dos lo lleváis puesto, os une un cordel al estar cerca. Si lo pierdes, recupéralo en \"/amigos invitar\"."},
 
 {"id": "amigos_quitar", "tema": "quitar a un amigo",
  "preguntas": ["cómo quito a un amigo", "eliminar a un amigo", "borrar a un amigo de la lista", "dejar de ser amigos", "cancelar una solicitud de amistad", "rechazar una solicitud de amistad"],
@@ -856,6 +892,15 @@
 {"id": "barrios", "tema": "los barrios y qué hay en ellos",
  "preguntas": ["qué barrios hay", "qué es el barrio de las artes", "dónde está el barrio de las artes", "qué barrios tiene la ciudad", "qué hay en el barrio del sur", "dónde está el lago", "dónde está el palacio", "cómo llego al barrio norte", "qué sitios bonitos hay", "dónde está el parque infantil", "dónde está la pista de baloncesto"],
  "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, el Casino y jardines. Ve en un momento desde cualquier poste de viaje."},
+{"id": "mirador_torre_calva", "tema": "el mirador y el ascensor de la Torre Calva",
+ "preguntas": ["cómo subo a la torre calva", "dónde está el ascensor", "cómo funciona el ascensor de burbujas", "dónde hay un mirador", "desde dónde se ve toda la ciudad", "cuál es el edificio más alto de la ciudad"],
+ "respuesta": "Entra en la Torre Calva, junto al Hotel, y métete en el ascensor de burbujas del cristal verde: te sube al mirador en unos segundos. Para bajar, usa el del cristal naranja."},
+{"id": "piscina_spa", "tema": "la piscina del Spa",
+ "preguntas": ["para qué sirve el spa", "dónde está la piscina que cura", "dónde me curo en la ciudad", "cómo me quito el veneno", "cómo subo a la piscina del spa"],
+ "respuesta": "La piscina está en la azotea del Spa. Sube por la escalera del edificio y métete en el agua: te devuelve la vida y te quita los efectos malos, como el veneno."},
+{"id": "libros_edificios", "tema": "los libros de la entrada de los edificios",
+ "preguntas": ["para qué sirven los atriles de los edificios", "para qué sirven los libros de la entrada", "qué es el libro que hay en la entrada de los edificios", "para qué sirve la librería", "para qué sirve el hotel", "para qué sirve la escuela", "para qué sirve el museo del peine"],
+ "respuesta": "Haz clic en el libro abierto de la entrada. El del Hotel enseña tus casas; el del Café, los recados; el del Banco, tus monedas; el de la Librería, las recetas; el de la Escuela, la ayuda, y el del Museo, tu colección."},
 {"id": "hitos", "tema": "el pueblo blanco, la torre del reloj y otros sitios de los barrios", "junto_a": "/descubrir",
  "preguntas": ["dónde está el pueblo blanco", "dónde está la torre del reloj", "dónde está el reloj de la ciudad", "qué hay detrás de Calvos.gg", "dónde está el gran roble", "dónde está el árbol gigante", "dónde está la torre jardín", "dónde está el molino", "dónde está la iglesia", "dónde está el campanario", "se puede subir a la torre del reloj"],
  "respuesta": ["Escribe \"/descubrir\", elige el Pueblo Blanco, la Torre del Reloj, el Gran Roble, la Torre Jardín o el molino y sigue la flecha. Cada uno te da 25 monedas la primera vez.", "El Pueblo Blanco está detrás del rótulo de Calvos.gg; la Torre del Reloj, en el Barrio Norte, y la Torre Jardín, el Gran Roble y el molino, en el Barrio Sur. Con \"/descubrir\", una flecha te lleva hasta el que elijas."]},
@@ -1084,7 +1129,7 @@
 
 {"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
  "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "hay algún juego para una persona", "a qué puedo jugar sin gente", "cómo bato el récord del menú del día", "batir el récord de simón dice"],
- "respuesta": "Sí. En \"/juegos\", empieza una guardia de la fortaleza y gana hasta 40 monedas, o juega por el récord, sin monedas, a El menú del día o a Simón dice. Lo demás se vota y pide dos personas."},
+ "respuesta": "Sí. En \"/juegos\", elige la contrarreloj, con medallas que dan monedas, o una guardia de la fortaleza, y gana hasta 40. También puedes batir el récord de El menú del día o de Simón dice. Lo demás se vota y pide dos personas."},
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios"],
@@ -1139,7 +1184,7 @@
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
- "respuesta": "Son los tres jefes de la guardia del Rey Creeper. Pueden salir en la votación de \"/juegos\" desde tres jugadores conectados, los que hacen falta para pelear. Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
+ "respuesta": "Son los tres jefes de la guardia del Rey Creeper. Salen en la votación de \"/juegos\" desde tres jugadores conectados. Sal de las marcas rojas y derrota a los dos últimos casi a la vez. La primera victoria de cada día da 300 monedas."},
 
 {"id": "guardia", "tema": "la guardia de la fortaleza",
  "preguntas": ["qué es la guardia de la fortaleza", "cómo juego a las oleadas", "cómo empiezo una guardia", "cómo se juega a la guardia", "dónde está la guardia de la fortaleza", "defender la fortaleza"],
@@ -1164,6 +1209,22 @@
 {"id": "guardia_rey", "tema": "el Rey Creeper y la guardia de la fortaleza",
  "preguntas": ["sale el rey creeper en la guardia", "me dan la corona en la guardia", "está el rey en las oleadas"],
  "respuesta": "No. El Rey Creeper y su corona son del asalto, los sábados a las 22:00, hora peninsular."},
+
+{"id": "contrarreloj", "tema": "la contrarreloj",
+ "preguntas": ["qué es la contrarreloj", "cómo corro contra el reloj", "cómo se juega a la contrarreloj", "hay parkour", "hay carreras por los tejados", "hay carreras de barcas", "dónde empieza la contrarreloj"],
+ "respuesta": "Escribe \"/contrarreloj\" y elige: a pie por los tejados o en barca por el río. Pasa por todos los aros, en orden, y llega a la meta en el menor tiempo posible. Corres cuando quieras, también a solas."},
+
+{"id": "contrarreloj_premio", "tema": "las medallas de la contrarreloj",
+ "preguntas": ["qué se gana en la contrarreloj", "cuánto dan las medallas de la contrarreloj", "cómo consigo el oro en la contrarreloj", "premio de la contrarreloj", "monedas de la contrarreloj"],
+ "respuesta": "En cada recorrido, el bronce da 50 monedas, la plata 100 y el oro 200, una sola vez cada medalla. La primera carrera de cada día da 30. En \"/contrarreloj\" ves el tiempo que pide cada una."},
+
+{"id": "contrarreloj_caer", "tema": "caerse en la contrarreloj",
+ "preguntas": ["qué pasa si me caigo en la contrarreloj", "cómo vuelvo al último aro de la contrarreloj", "cómo abandono la contrarreloj", "cómo salgo de la contrarreloj", "pierdo mis objetos en la contrarreloj"],
+ "respuesta": "Si te caes, vuelves al último aro y el tiempo sigue corriendo. Con la brújula vuelves cuando quieras y con el reloj empiezas de nuevo. Para abandonar, escribe \"/contrarreloj salir\": recuperas tu inventario."},
+
+{"id": "contrarreloj_record", "tema": "los récords de la contrarreloj",
+ "preguntas": ["quién tiene el récord de la contrarreloj", "dónde veo los tiempos de la contrarreloj", "cuál es mi mejor marca de la contrarreloj", "clasificación de la contrarreloj"],
+ "respuesta": "Están en \"/contrarreloj marcas\", de más rápido a más lento. El récord de cada recorrido aparece también en el cronómetro dorado de su salida."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
@@ -1195,7 +1256,7 @@
 
 {"id": "tesoro", "tema": "los mapas del tesoro", "junto_a": "/tesoro",
  "preguntas": ["cómo consigo un mapa del tesoro", "dónde está mi tesoro", "mapa del tesoro", "cómo abro el cofre del tesoro", "no encuentro el tesoro", "qué hay en el tesoro", "guardianes del tesoro"],
- "respuesta": "Los llevan algunos cabecillas. Escribe \"/tesoro\" y sigue la flecha: tienes 25 minutos para llegar. Vence a los guardianes y abre el cofre: guarda 120 monedas y varios objetos."},
+ "respuesta": "Los llevan algunos cabecillas. Escribe \"/tesoro\" y sigue la flecha: tienes 25 minutos para llegar. Vence a los guardianes y abre el cofre: con tres guarda 300 monedas; con cuatro, 375, y con cinco, 450. También da objetos."},
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
@@ -1224,7 +1285,7 @@
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Hay que vencer a cuatro guardias: lleva armas y armadura. La carga es para quien abra el cofre, y todos los que peleen ganan 100 monedas."},
+ "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Lleva armas: lo defienden cuatro guardias. Si ayudas a vencerlos, el primero de cada día te da 300 monedas; los demás, 100."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],
@@ -1232,7 +1293,7 @@
 
 {"id": "jefe_mazmorra", "tema": "los jefes de las mazmorras",
  "preguntas": ["hay jefes en las mazmorras", "dónde está el jefe de la mazmorra", "cómo venzo al casero", "quién es la presidenta", "cómo derroto al portero de la mazmorra", "qué da el jefe de la mazmorra"],
- "respuesta": "Están en la última planta de cada mazmorra. Salta la onda que lanzan por el suelo y sal del círculo antes de que caiga el techo. Al vencerlos, cada persona que ayude gana 200 monedas y botín."},
+ "respuesta": "Están en la última planta de cada mazmorra. Salta la onda que lanzan por el suelo y sal del círculo antes de que caiga el techo. Al vencerlos, cada persona que ayude gana 450 monedas y botín."},
 
 {"id": "jefe_no_sale", "tema": "una mazmorra sin jefe",
  "preguntas": ["no sale el jefe de la mazmorra", "la mazmorra está vacía", "cuándo vuelve el jefe", "cuánto tarda en volver el jefe"],
