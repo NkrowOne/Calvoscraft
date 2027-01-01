@@ -612,7 +612,7 @@ final class MenuMisiones {
 				return "Ya has completado los " + Misiones.TOPE + " de hoy.";
 			}
 			int quedan = Misiones.quedanHoy(id);
-			return (n == 0 ? "Cada vecino tiene una historia. " : "Historias completadas: " + n + " de " + todas + ". ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
+			return (n == 0 ? "Cada vecino tiene una historia. " : n + " de " + todas + " historias completadas. ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
 		}
 
 		static Component titulo(ServerPlayer j, String elegido) {

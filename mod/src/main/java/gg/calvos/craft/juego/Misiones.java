@@ -702,7 +702,7 @@ public final class Misiones {
 		boolean lista = paso(id) == null && !Obra.activa(j) && todo(j, activo.capitulo);
 		if (lista && !m.lista) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.4F);
-			avisar(j, (activo.capitulo.entrega.isEmpty() ? "&aMisión cumplida. " : "&aYa tienes todos los objetos. ") + "&fVuelve con " + corto(activo.quien));
+			avisar(j, (!activo.capitulo.entrega.isEmpty() ? "&aYa tienes todos los objetos. " : activo.recado() ? "&aRecado cumplido. " : "&aMisión cumplida. ") + "&fVuelve con " + corto(activo.quien));
 		}
 		m.lista = lista;
 	}
