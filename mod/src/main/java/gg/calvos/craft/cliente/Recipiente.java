@@ -88,6 +88,21 @@ public final class Recipiente {
 		return puesto != null && puesto.pantalla == s;
 	}
 
+	/** El color de la ventana abierta, o null si no lleva nuestro marco. */
+	static Tinte color() {
+		return puesto == null ? null : puesto.tinte;
+	}
+
+	/** Si la ventana abierta lleva nuestro marco. */
+	public static boolean hay() {
+		return puesto != null;
+	}
+
+	/** Lo que mide una casilla más grande que las demás, la de recoger; las otras, 0. */
+	static float ladoDe(Slot s) {
+		return puesto == null ? 0 : puesto.estacion.lado(puesto, s);
+	}
+
 	/** Mueve una casilla respecto a donde la pone el juego. */
 	static void mover(Slot s, int x, int y) {
 		SlotAccessor a = (SlotAccessor) s;
@@ -159,6 +174,12 @@ public final class Recipiente {
 			puesto.botonRecetas(g, x, y, w, h, q.endsWith("highlighted"));
 			return true;
 		}
+		if (q.startsWith("recipe_book/")) {
+			return Libro.pieza(puesto, g, q.substring(12), x, y, w, h);
+		}
+		if (q.startsWith("widget/text_field") && Libro.buscador(puesto, g, x, y, w, h, q.endsWith("highlighted"))) {
+			return true;
+		}
 		return puesto.estacion.pieza(puesto, g, q, x, y, w, h);
 	}
 
@@ -166,6 +187,10 @@ public final class Recipiente {
 	public static boolean dentro(AbstractContainerScreen<?> s, double x, double y) {
 		if (!lleva(s)) {
 			return false;
+		}
+		int[] l = Libro.abierto(s);
+		if (l != null && x >= l[0] - 1 && x < l[0] + l[2] + LADO + 1 && y >= l[1] - 1 && y < l[1] + l[3] + 1) {
+			return true;
 		}
 		double a = x - izquierda(s), b = y - arriba(s);
 		return a >= -puesto.lado() - 1 && a < puesto.ancho() + LADO + 1 && b >= puesto.arriba - 1 && b < puesto.abajo + 1;
@@ -198,9 +223,14 @@ public final class Recipiente {
 		return !lleva(s) ? null : new int[]{izquierda(puesto.pantalla) - puesto.lado() - 1, arriba(puesto.pantalla) + puesto.arriba - 1, puesto.ancho() + puesto.lado() + LADO + 2, puesto.abajo - puesto.arriba + 2};
 	}
 
-	/** Lo que ocupa en la pantalla, con la mochila abierta a su lado: ahí no puede ponerse la lista de objetos. */
+	/** El de la ventana abierta. */
+	static int[] marco() {
+		return puesto == null ? null : marco(puesto.pantalla);
+	}
+
+	/** Lo que ocupa en la pantalla, con la mochila o el libro de recetas abiertos a su lado: ahí no puede ponerse la lista de objetos. */
 	public static int[] zona(Screen s) {
-		int[] m = marco(s), q = PanelMochila.zona(s);
+		int[] m = marco(s), libro = Libro.abierto(s), q = libro != null ? libro : PanelMochila.zona(s);
 		if (m == null || q == null) {
 			return m == null ? q : m;
 		}
@@ -357,13 +387,18 @@ public final class Recipiente {
 	private void botonRecetas(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean encima) {
 		Pintor q = Pintor.enPuntos(g);
 		boton(q, "libro", 2 * x, 2 * y, 2 * w, 2 * h, this.tinte, encima);
+		if (Libro.abierto(this.pantalla) != null) {
+			q.borde(2 * x, 2 * y, 2 * w, 2 * h - 1, 9, 2.5F, ORO);
+		}
 		q.fin();
 	}
 
 	/** Las que no traen de serie el botón de las recetas lo llevan en el mismo sitio, y abre las suyas. */
-	static void botones(Screen s) {
-		if (conBoton(s)) {
+	static void botones(Screen s, boolean jei) {
+		if (jei && conBoton(s)) {
 			Screens.getWidgets(s).add(new Recetas(puesto));
+		} else if (lleva(s) && puesto.recetas() instanceof ImageButton b) {
+			b.setTooltip(Tooltip.create(Component.literal("Libro de recetas")));
 		}
 	}
 
@@ -530,6 +565,26 @@ public final class Recipiente {
 		for (int i = 0; i < l.length; i++) {
 			this.centrado("gruesa_13", l[i], cx, cy + 2.4F + 8 * i - 4 * (l.length - 1), cabe, this.tinte.rotulo);
 		}
+	}
+
+	/** Una clase de receta, en la franja de debajo de la cabecera: la elegida, más clara y con el canto dorado. */
+	static void pestana(Pintor p, Tinte t, float x, float y, boolean elegida, boolean encima) {
+		if (elegida) {
+			p.caja(x + 2, y + 6, 44, 38, 8, 0x46000000);
+			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.srgbLerp(.25F, t.casilla, t.boton), ARGB.srgbLerp(.55F, t.casilla, t.boton2), false);
+			p.borde(x + 2, y + 4, 44, 38, 8, 1, t.contorno);
+			p.caja(x + 11, y + 38.5F, 26, 3, 1.5F, ORO);
+		} else {
+			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.color(encima ? 150 : 70, t.casilla));
+			p.borde(x + 2, y + 4, 44, 38, 8, 1, ARGB.color(encima ? 200 : 70, t.contorno));
+		}
+	}
+
+	/** El sitio en el que se escribe lo que se busca, con su lupa. @param nada si no hay nada con ese nombre */
+	static void buscador(Pintor p, Tinte t, float x, float y, float w, float h, boolean escribiendo, boolean nada) {
+		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
+		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? ORO : ARGB.color(190, t.filo));
+		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? BLANCO : t.rotulo);
 	}
 
 	// ---- Las listas para elegir. Estas se dibujan después del fondo, cuando el juego pone cada pieza ----

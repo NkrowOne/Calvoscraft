@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.cliente.BotonesDibujados;
 import gg.calvos.craft.cliente.Etiqueta;
 import gg.calvos.craft.cliente.MenusPropios;
+import gg.calvos.craft.cliente.Libro;
 import gg.calvos.craft.cliente.LucesMaquina;
 import gg.calvos.craft.cliente.NocheTumba;
 import gg.calvos.craft.cliente.Probador;
@@ -64,6 +65,13 @@ abstract class AbstractContainerScreenMixin {
 			if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && yo.getMenu().getCarried().isEmpty()) {
 				yo.onClose();
 			}
+			ci.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$rueda(double x, double y, double deLado, double cuanto, CallbackInfoReturnable<Boolean> ci) {
+		if (Libro.rueda((AbstractContainerScreen<?>) (Object) this, x, y, cuanto)) {
 			ci.setReturnValue(true);
 		}
 	}

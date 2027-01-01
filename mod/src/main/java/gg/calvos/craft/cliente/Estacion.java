@@ -88,7 +88,7 @@ enum Estacion {
 
 		@Override
 		String frase(Recipiente r) {
-			return libres(r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList());
+			return Libro.marcada(r.pantalla) ? FALTA_ALGO : libres(r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList());
 		}
 
 		@Override
@@ -172,7 +172,7 @@ enum Estacion {
 		@Override
 		String frase(Recipiente r) {
 			ItemStack i = r.hueco(0).getItem();
-			return !i.isEmpty() ? "Listo: " + i.getHoverName().getString() : r.suyos().stream().anyMatch(s -> s.index > 0 && s.hasItem()) ? "Esta combinación no tiene receta" : "Coloca los materiales";
+			return !i.isEmpty() ? "Listo: " + i.getHoverName().getString() : Libro.marcada(r.pantalla) ? FALTA_ALGO : r.suyos().stream().anyMatch(s -> s.index > 0 && s.hasItem()) ? "Esta combinación no tiene receta" : "Coloca los materiales";
 		}
 
 		@Override
@@ -1180,6 +1180,8 @@ enum Estacion {
 
 	/** El botón que lleva de vuelta a la lista del buzón. */
 	private static final int VOLVER = 17;
+	/** Cuando la receta elegida en el libro se ve sobre las casillas. */
+	private static final String FALTA_ALGO = "Te falta lo señalado en rojo";
 	/** Las que Minecraft no titula con el nombre de su bloque, sino con lo que hacen: «Reparar y renombrar». */
 	private static final Map<String, String> BLOQUES = Map.of("container.crafting", "crafting_table", "container.repair", "anvil", "container.upgrade", "smithing_table", "container.grindstone_title", "grindstone", "container.enchant", "enchanting_table");
 
@@ -1431,7 +1433,7 @@ enum Estacion {
 		if (!dentro.isEmpty() && !m.isLit() && !r.hueco(1).hasItem()) {
 			return "Falta combustible, como carbón";
 		}
-		return !hecho.isEmpty() ? "Listo: " + hecho.getHoverName().getString() : dentro.isEmpty() ? r.estacion == AHUMADOR ? "Añade un alimento y combustible" : "Añade un material y combustible" : r.estacion == AHUMADOR ? "No se puede cocinar aquí" : "No se puede fundir aquí";
+		return !hecho.isEmpty() ? "Listo: " + hecho.getHoverName().getString() : Libro.marcada(r.pantalla) ? FALTA_ALGO : dentro.isEmpty() ? r.estacion == AHUMADOR ? "Añade un alimento y combustible" : "Añade un material y combustible" : r.estacion == AHUMADOR ? "No se puede cocinar aquí" : "No se puede fundir aquí";
 	}
 
 	private static void horno(Recipiente r) {

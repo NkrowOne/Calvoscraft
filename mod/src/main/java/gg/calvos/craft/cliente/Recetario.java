@@ -538,20 +538,9 @@ public final class Recetario {
 		return true;
 	}
 
-	/** Una clase de receta, en la franja: la elegida, más clara y con el canto dorado. */
 	private static void pestana(GuiGraphicsExtractor g, float x, float y, boolean elegida) {
 		Pintor p = Pintor.enPuntos(g);
-		Tinte t = color();
-		boolean encima = 2 * ratonX >= x && 2 * ratonX < x + 2 * CLASE && 2 * ratonY >= y && 2 * ratonY < y + 2 * FRANJA;
-		if (elegida) {
-			p.caja(x + 2, y + 6, 44, 38, 8, 0x46000000);
-			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.srgbLerp(.25F, t.casilla, t.boton), ARGB.srgbLerp(.55F, t.casilla, t.boton2), false);
-			p.borde(x + 2, y + 4, 44, 38, 8, 1, t.contorno);
-			p.caja(x + 11, y + 38.5F, 26, 3, 1.5F, Recipiente.ORO);
-		} else {
-			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.color(encima ? 150 : 70, t.casilla));
-			p.borde(x + 2, y + 4, 44, 38, 8, 1, ARGB.color(encima ? 200 : 70, t.contorno));
-		}
+		Recipiente.pestana(p, color(), x, y, elegida, 2 * ratonX >= x && 2 * ratonX < x + 2 * CLASE && 2 * ratonY >= y && 2 * ratonY < y + 2 * FRANJA);
 		p.fin();
 	}
 
@@ -576,9 +565,7 @@ public final class Recetario {
 		Pintor p = Pintor.enPuntos(g);
 		Tinte t = Tinte.AZUL;
 		float x = 2 * donde.x(), y = 2 * donde.y(), w = 2 * donde.width() - 6, h = 2 * donde.height();
-		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
-		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? Recipiente.ORO : ARGB.color(190, t.filo));
-		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? Recipiente.BLANCO : t.rotulo);
+		Recipiente.buscador(p, t, x, y, w, h, escribiendo, nada);
 		if (vacio && !escribiendo) {
 			p.texto("gruesa_13", p.recortar("gruesa_13", "Buscar objeto…", w - 42), x + 33, y + h / 2 + 4, t.rotulo);
 		}

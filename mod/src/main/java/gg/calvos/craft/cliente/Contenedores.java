@@ -46,8 +46,8 @@ public final class Contenedores {
 			PIEZA.clear();
 			if (jei) {
 				Recetario.olvidar();
-				Recipiente.botones(pantalla);
 			}
+			Recipiente.botones(pantalla, jei);
 			if (puesto || Recipiente.lleva(pantalla)) {
 				ScreenEvents.remove(pantalla).register(s -> {
 					puesto = false;
