@@ -6,17 +6,20 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Un triángulo. Una varilla de acero que cuelga vibra a la vez de muchas maneras, y cada una suena y se apaga a su ritmo: aquí están las veinticinco que más se oyen,
- * medidas en un triángulo de verdad (Universidad de Iowa). Según dónde se le dé, suenan más unas que otras: por eso no hay dos golpes iguales.
+ * Un triángulo. Una varilla de acero que cuelga vibra a la vez de muchas maneras, y cada una suena y se apaga a su ritmo: aquí están las 43 que más se oyen,
+ * medidas en un triángulo de verdad, de veinte centímetros (Universidad de Iowa). Según dónde se le dé, suenan más unas que otras: por eso no hay dos golpes iguales.
  */
 public final class Triangulo implements Instrumento {
-	/** De cada una: a cuántos hercios vibra, los segundos que tarda en apagarse, y los decibelios con los que sonó en tres golpes, uno fuerte, uno medio y uno flojo. */
+	/** De cada una: a cuántos hercios vibra, los segundos que tarda en apagarse, y los decibelios con los que sonó en dos golpes, uno fuerte y uno medio. */
 	private static final float[][] MODOS = {
-		{1535, 22, -38.3F, -36.2F, -46.2F}, {1926.9F, 20, -22.5F, -22, -12.1F}, {2492.8F, 13, -36.8F, -26.1F, -21.1F}, {2629.3F, 5.8F, -20.2F, -29.3F, -31.5F}, {3757.6F, 10.4F, -1.2F, -14, -11.2F},
-		{3913, 9, -15.6F, -9.7F, -2.9F}, {4734.7F, 7, -15.6F, -27.4F, -24.3F}, {5485.6F, 6, -22.8F, -22.8F, -22.5F}, {6223.5F, 4.1F, -20, -14, -16.2F}, {7043.2F, 2.3F, -28, -46, -4.9F},
-		{7461.5F, 3.8F, -38.1F, -25.3F, -22.3F}, {8000.8F, 4.1F, -3.1F, -2.7F, -2.9F}, {8711.4F, 2, -11.7F, -4.5F, -4.6F}, {8873.9F, 2.2F, -23.9F, -10.6F, -13.2F}, {10246, 2.2F, 0, -.3F, 0},
-		{10814.1F, 2, -16.2F, 0, -2.6F}, {12141.2F, 2.1F, -21.6F, -9.5F, -19.7F}, {13021.9F, 1.6F, -24.2F, -17.7F, -23.8F}, {13171.2F, 1.7F, -16.8F, -2.1F, -24}, {14317.7F, 2.3F, -28.4F, -14.8F, -28.3F},
-		{15229, 1.3F, -28.1F, -30.1F, -20}, {15583, 1.8F, -35.3F, -37.2F, -24.9F}, {17859.5F, 1.6F, -30.9F, -21.4F, -12.8F}, {18145.5F, 1.1F, -30.6F, -23.1F, -23.6F}, {19564, 1.8F, -29.3F, -19.7F, -47}
+		{1325.9F, 14.8F, -33.2F, -36.2F}, {1367.5F, 12.7F, -38.9F, -50.4F}, {1496.5F, 14.8F, -22.6F, -33.7F}, {1519.4F, 3.9F, -22.8F, -36.1F}, {2476.7F, 14.6F, -37.1F, -37.8F}, {2805.9F, 7.3F, -32.3F, -31.9F},
+		{3195.4F, 10.2F, -29.4F, -29.6F}, {3454.8F, 10, -32.9F, -49.3F}, {3997.4F, 6.8F, -16.7F, -31.2F}, {4030.4F, 15.7F, -22.4F, -20}, {4182.3F, 6.1F, -39.1F, -41.6F}, {4201.6F, 4.9F, -9.7F, -21.2F},
+		{4381.8F, 7, -21.7F, -34}, {5565.3F, 1.9F, -27.4F, -31.2F}, {5585, 4.4F, -17.1F, -2.5F}, {5695.6F, 4.3F, -26.9F, -35.4F}, {5715.1F, 3.8F, -1, -10.8F}, {6878.8F, 3.7F, -18, -32.1F},
+		{6896.3F, 3.3F, -1.3F, -8.4F}, {6956.3F, 4.1F, -35, -43.5F}, {6980.5F, 3.5F, -7, -8.1F}, {7141.5F, 3.4F, -16.8F, -10.9F}, {7778.2F, 1.5F, 0, -3.3F}, {8273.5F, 2, -1.6F, 0},
+		{9330.5F, 2.1F, -11, -20.5F}, {9429.4F, 1.8F, -18.3F, -23.6F}, {10177.2F, 1.4F, -39.3F, -26.2F}, {11170.2F, 2, -12.8F, -16.9F}, {12105.3F, 1.6F, -6.4F, -11.9F}, {12480.5F, 1.5F, -10.1F, -15.4F},
+		{12504.2F, 2.1F, -14.7F, -5.5F}, {12521.6F, 2, -19.3F, -22}, {12827.7F, 2.7F, -19.7F, -26.2F}, {13007.9F, 1.8F, -7, -5.1F}, {14640.3F, 2.1F, -17.6F, -21.4F}, {14791.5F, 1.4F, -7.6F, -6.7F},
+		{15353, 1.6F, -20.7F, -18.4F}, {16305.4F, 1.5F, -24, -10.5F}, {17348.8F, 1.4F, -8.6F, -10.2F}, {17630.1F, 1.4F, -22.5F, -20.6F}, {18191.5F, 1, -30, -22.1F}, {20438.4F, 1.8F, -14.7F, -50.4F},
+		{21802.5F, 1.6F, -19.6F, -31.4F}
 	};
 	private static final int N = MODOS.length;
 	private static final float VOLUMEN = .125F;
@@ -26,6 +29,8 @@ public final class Triangulo implements Instrumento {
 	private static final float MANO = .075F;
 	/** Cuánto se come el batidor al volver a tocarlo. */
 	private static final float ROCE = .8F;
+	/** Lo que se oye de más justo al darle, y lo que queda de eso en cada muestra: se va en doce milésimas. */
+	private static final float BRIO = 1.1F, BRIO_QUEDA = .99811F;
 
 	private record Gesto(byte que, int n, float fuerza, int tarda) {
 	}
@@ -38,7 +43,7 @@ public final class Triangulo implements Instrumento {
 	private final float[] izq = new float[N], der = new float[N], fase = new float[N];
 	private float mece, balancea;
 	/** El chasquido del batidor. */
-	private float golpe, seco, agudo, medio;
+	private float golpe, seco, agudo, medio, brio;
 	private double mano = 1, apaga = 1;
 	/** Las muestras que faltan para el siguiente gesto, o -1 si aún no se ha mirado. */
 	private int espera = -1;
@@ -73,16 +78,16 @@ public final class Triangulo implements Instrumento {
 	private void dar(int lado, float fuerza) {
 		float f = Math.clamp(fuerza * (1 + .05F * (float) this.azar.nextGaussian()), .03F, 1);
 		float nivel = VOLUMEN * (float) Math.pow(10, -MARGEN * (1 - f) / 20), hasta = OSCURO * (float) Math.pow(2, 2.3 * f);
-		// Entre dos de los golpes medidos, cada vez en un sitio.
-		int uno = lado == Percusion.ARRIBA ? 3 : 2, otro = 2 + (uno - 1 + this.azar.nextInt(2)) % 3;
-		float entre = .15F + .7F * this.azar.nextFloat();
+		// Entre los dos golpes medidos, cada vez en un sitio.
+		float entre = (lado == Percusion.ARRIBA ? .5F : .05F) + .45F * this.azar.nextFloat();
 		for (int k = 0; k < N; k++) {
-			float hz = MODOS[k][0], dB = MODOS[k][uno] * (1 - entre) + MODOS[k][otro] * entre + 2.5F * (float) this.azar.nextGaussian();
+			float hz = MODOS[k][0], dB = MODOS[k][2] * (1 - entre) + MODOS[k][3] * entre + 2.5F * (float) this.azar.nextGaussian();
 			double a = nivel * Math.pow(10, dB / 20) / Math.sqrt(1 + Math.pow(hz / hasta, 4)), p = 2 * Math.PI * this.azar.nextFloat();
 			this.x[k] = this.x[k] * ROCE + a * Math.cos(p);
 			this.y[k] = this.y[k] * ROCE + a * Math.sin(p);
 		}
 		this.golpe = nivel * 1.5F * (.4F + .6F * f);
+		this.brio = BRIO * f;
 		this.balancea = Math.min(1, this.balancea + .5F * f);
 		this.apaga = 1;
 	}
@@ -124,6 +129,9 @@ public final class Triangulo implements Instrumento {
 				a += x * this.izq[k];
 				b += x * this.der[k];
 			}
+			a *= 1 + this.brio;
+			b *= 1 + this.brio;
+			this.brio *= BRIO_QUEDA;
 			if (this.golpe > 1e-6F) {
 				// Ruido entre los tres y los doce mil hercios, de un par de milésimas.
 				float r = (float) this.azar.nextGaussian() * this.golpe;

@@ -1,7 +1,6 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.ciudad.Esbirro;
-import gg.calvos.craft.ciudad.Esbirro.Gesto;
 import gg.calvos.craft.ciudad.Esbirro.Quien;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,9 +43,13 @@ final class Esbirros extends Patio {
 	/** Lo que hay para derribar al segundo antes de que se levante el primero. */
 	private static final int JUNTOS = 20 * 20;
 	private static final int REFUERZOS = 25 * 20;
+	/** Lo que tarda la Saetera en soltar la primera flecha de la ráfaga. */
+	private static final int RAFAGA = 20;
 	/** Lo que tarda en desaparecer un jefe derrotado. */
 	private static final int YACE = 55;
 	private static final double MAZA = 3.4, BARRIDO = 4.2, TAJO = 4.6, SALTO = 3.6, FLECHA = 2.6;
+	/** La punta de la flecha cuando la Saetera apunta: a su izquierda, en alto y por delante. Sale de la postura de generar_esbirros.py. */
+	private static final Vec3 ARCO = new Vec3(1.1, 4.15, 2.6);
 	private static final String[] FRASES = {
 		"%s ha acabado en el calabozo. Por partes.", "%s se ha llevado una paliza de la hostia.", "A %s le han hecho la raya al medio. Con un hacha.",
 		"%s dijo «yo distraigo al grande». Y lo distrajo.", "%s tiene más agujeros que un colador.", "%s ha parado el golpe con los dientes."
@@ -112,6 +115,8 @@ final class Esbirros extends Patio {
 		/** Cuántas veces lo ha repetido. */
 		int veces;
 		int salta;
+		/** En qué tic se oye su rugido. */
+		int ruge;
 		/** A quién le ha dado y cuándo. */
 		final Map<Jugador, Integer> golpeados = new HashMap<>();
 
@@ -317,16 +322,21 @@ final class Esbirros extends Patio {
 			this.rejas.get(i).abierta = true;
 		}
 		for (Jefe q : this.jefes) {
-			this.sonido(q.cuerpo.x(), q.cuerpo.z(), SoundEvents.RAVAGER_ROAR, 1.6F, q.es(Quien.SAETERA) ? 1.5F : 0.8F);
-			for (Jugador p : this.vivos()) {
-				if (hasta(q, p) < 7) {
-					empujar(p, p.j.getX() - q.cuerpo.x(), p.j.getZ() - q.cuerpo.z(), 1, 0.4);
-				}
-			}
-			this.pasar(q, Hace.ANDA, 30);
+			this.parar(q, "ruge");
+			q.ruge = this.t + q.cuerpo.hasta("ruge");
 		}
 		this.pasar(Etapa.PELEA);
 		this.traer(2 + (int) Math.round(this.son * (this.finalDoble() ? 0.4 : 0.6)));
+	}
+
+	/** El rugido con el que empieza, que aparta a quien esté cerca. */
+	private void rugir(Jefe q) {
+		this.sonido(q.cuerpo.x(), q.cuerpo.z(), SoundEvents.RAVAGER_ROAR, 1.6F, q.es(Quien.SAETERA) ? 1.5F : 0.8F);
+		for (Jugador p : this.vivos()) {
+			if (hasta(q, p) < 7) {
+				empujar(p, p.j.getX() - q.cuerpo.x(), p.j.getZ() - q.cuerpo.z(), 1, 0.4);
+			}
+		}
 	}
 
 	private void pisar(Jefe q, float fuerza, float tono) {
@@ -362,6 +372,7 @@ final class Esbirros extends Patio {
 	/** Se queda sin salud. En el final solo cuenta si cae también el otro. */
 	private void derribar(Jefe q) {
 		q.vida = 0;
+		q.cuerpo.mirar(null);
 		this.sonido(q.cuerpo.x(), q.cuerpo.z(), SoundEvents.RAVAGER_DEATH, 1.6F, q.es(Quien.SAETERA) ? 1.4F : 0.8F);
 		this.polvo(ParticleTypes.EXPLOSION, pies(q).add(0, 2, 0), 4, 0.8, 0.8, 0);
 		q.cuerpo.llevar(q.cuerpo.x(), this.suelo + 1, q.cuerpo.z(), q.giro);
@@ -374,7 +385,10 @@ final class Esbirros extends Patio {
 		this.superadas = this.acto;
 		this.gana = this.finalDoble();
 		for (Jefe o : this.jefes) {
-			o.cuerpo.gesto(Gesto.MUERE);
+			o.cuerpo.mirar(null);
+			if (o.hace != Hace.CAIDO) {
+				o.cuerpo.gesto("muere", 1);
+			}
 			this.yacen.put(o, this.t);
 		}
 		this.jefes.clear();
@@ -415,6 +429,12 @@ final class Esbirros extends Patio {
 
 	private static Vec3 pies(Jefe q) {
 		return new Vec3(q.cuerpo.x(), q.cuerpo.y(), q.cuerpo.z());
+	}
+
+	/** Un punto de la figura, en bloques desde sus pies. @param lado hacia su izquierda */
+	private static Vec3 desde(Jefe q, double lado, double alto, double frente) {
+		double a = Math.toRadians(q.giro), c = Math.cos(a), s = Math.sin(a);
+		return pies(q).add(c * lado - s * frente, alto, s * lado + c * frente);
 	}
 
 	private static double hasta(Jefe q, Jugador p) {
@@ -498,18 +518,31 @@ final class Esbirros extends Patio {
 		q.desde = this.t;
 		q.dura = cuanto;
 		q.golpeados.clear();
-		q.cuerpo.gesto(switch (a) {
-			case ANDA, POSA -> Gesto.NADA;
-			case MAZA, SALTO -> Gesto.ALZA;
-			case CLAVADO -> Gesto.BAJA;
-			case ABRE, TAJO -> Gesto.ABRE;
-			case GIRA -> Gesto.GIRA;
-			case MAREO -> Gesto.MAREO;
-			case CUBRE -> Gesto.CUBRE;
-			case APUNTA, RAFAGA -> Gesto.APUNTA;
-			case LLUVIA -> Gesto.LLUVIA;
-			case CAIDO -> Gesto.MUERE;
-		});
+		Esbirro c = q.cuerpo;
+		switch (a) {
+			case ANDA -> c.gesto(null, 1);
+			case MAZA -> c.golpe("maza", cuanto);
+			case CLAVADO -> c.gesto("clavado", 1);
+			case ABRE -> c.golpe("abre", cuanto);
+			case GIRA -> c.gesto("gira", 1);
+			case MAREO -> c.gesto("mareo", 1);
+			case CUBRE -> c.gesto("cubre", 1);
+			case APUNTA -> c.golpe("apunta", cuanto);
+			case LLUVIA -> c.golpe("lluvia", cuanto);
+			case RAFAGA -> c.golpe("apunta", RAFAGA);
+			case TAJO -> c.golpe("tajo", cuanto);
+			case SALTO -> c.golpe("salta", cuanto);
+			case CAIDO -> c.gesto("muere", 1);
+			case POSA -> {
+				// Acaba lo que estuviera haciendo.
+			}
+		}
+	}
+
+	/** Un gesto entero, sin moverse de donde está. */
+	private void parar(Jefe q, String gesto) {
+		this.pasar(q, Hace.POSA, q.cuerpo.dura(gesto));
+		q.cuerpo.gesto(gesto, 1);
 	}
 
 	private void seguir(Jefe q) {
@@ -529,6 +562,7 @@ final class Esbirros extends Patio {
 				return;
 			}
 		}
+		q.cuerpo.mirar(q.objetivo.j);
 		switch (q.hace) {
 			case ANDA -> this.andar(q, va);
 			case MAZA -> this.maza(q, va);
@@ -542,6 +576,9 @@ final class Esbirros extends Patio {
 			case SALTO -> this.saltar(q, va);
 			default -> {
 				quieto(q);
+				if (this.t == q.ruge) {
+					this.rugir(q);
+				}
 				if (q.abierto() && va % 8 == 0) {
 					this.polvo(ParticleTypes.CRIT, pies(q).add(0, 5, 0), 10, 0.9, 0.2, 0.15);
 				}
@@ -564,7 +601,7 @@ final class Esbirros extends Patio {
 		q.vida = q.total * SE_LEVANTA;
 		this.avisar("&c&l¡" + q.ficha.mayuscula() + " se levanta! &fTienen que caer casi a la vez", 80);
 		this.sonido(q, SoundEvents.TOTEM_USE, 1.2F, 0.7F);
-		this.seguir(q);
+		this.parar(q, "levanta");
 	}
 
 	private void andar(Jefe q, int va) {
@@ -751,6 +788,9 @@ final class Esbirros extends Patio {
 		if (va % 10 == 0) {
 			this.pisar(q, 0.8F, 0.6F);
 		}
+		if (va == q.dura - q.cuerpo.hasta("portazo")) {
+			q.cuerpo.gesto("portazo", 1);
+		}
 		if (va < q.dura) {
 			return;
 		}
@@ -761,7 +801,7 @@ final class Esbirros extends Patio {
 			}
 		}
 		this.sonido(q, SoundEvents.IRON_DOOR_CLOSE, 2, 0.6F);
-		this.seguir(q);
+		this.pasar(q, Hace.POSA, 9);
 	}
 
 	// --- La Saetera ---------------------------------------------------------------------------------------
@@ -774,10 +814,12 @@ final class Esbirros extends Patio {
 		q.vz = Math.cos(a);
 		boolean sale = va >= q.dura;
 		if (va % 4 == 0 || sale) {
-			for (double k = 2; k < 44; k += sale ? 0.5 : 2) {
+			for (double k = sale ? 3 : 2; k < 44; k += sale ? 0.5 : 2) {
 				double x = q.cuerpo.x() + q.vx * k, z = q.cuerpo.z() + q.vz * k;
 				if (Math.hypot(x - this.cx, z) < RADIO + 3) {
-					this.polvo(sale ? ParticleTypes.CRIT : ROJO, new Vec3(x, this.suelo + (sale ? 2.2 : 1.2), z), 2, 0.1, 0.02, 0);
+					// La estela sale del arco y baja hasta la línea roja.
+					double arco = Math.max(0, 1 - (k - 3) / 7);
+					this.polvo(sale ? ParticleTypes.CRIT : ROJO, sale ? desde(q, ARCO.x * arco, Mth.lerp(arco, 1.2, ARCO.y), k) : new Vec3(x, this.suelo + 1.2, z), 2, 0.1, 0.02, 0);
 				}
 			}
 		}
@@ -859,11 +901,12 @@ final class Esbirros extends Patio {
 	private void rafaga(Jefe q, int va) {
 		mirar(q, 9);
 		quieto(q);
-		if (va >= 18 && va % 5 == 0) {
-			double a = Math.toRadians(q.giro);
-			Vec3 de = new Vec3(q.cuerpo.x() - Math.sin(a) * 2, this.suelo + 4.2, q.cuerpo.z() + Math.cos(a) * 2);
-			double d = hasta(q, q.objetivo), y = q.objetivo.j.getY() + 1 + d * d * 0.007 - de.y;
-			this.flecha(q, de, new Vec3(-Math.sin(a) * d, y, Math.cos(a) * d), false);
+		if (va == RAFAGA) {
+			q.cuerpo.gesto("rafaga", 1);
+		}
+		if (va >= RAFAGA && va % 5 == 0) {
+			Vec3 de = desde(q, ARCO.x, ARCO.y, ARCO.z), alli = desde(q, 0, 0, Math.max(ARCO.z + 0.5, hasta(q, q.objetivo))).subtract(de);
+			this.flecha(q, de, new Vec3(alli.x, q.objetivo.j.getY() + 1 + alli.horizontalDistanceSqr() * 0.007 - de.y, alli.z), false);
 			this.sonido(q, SoundEvents.CROSSBOW_SHOOT, 1.4F, 1.1F);
 		}
 		if (va >= q.dura) {
@@ -888,7 +931,6 @@ final class Esbirros extends Patio {
 			return;
 		}
 		if (va == q.dura) {
-			q.cuerpo.gesto(Gesto.TAJA);
 			this.sonido(q, SoundEvents.PLAYER_ATTACK_SWEEP, 2, 0.7F);
 			double a = Math.toRadians(q.giro);
 			this.polvo(ParticleTypes.SWEEP_ATTACK, pies(q).add(-Math.sin(a) * 2.6, 2, Math.cos(a) * 2.6), 6, 1.4, 0.3, 0);
@@ -937,7 +979,7 @@ final class Esbirros extends Patio {
 		this.aplastar(q.dx, q.dz);
 		if (!ataca) {
 			this.sonido(q, SoundEvents.SKELETON_STEP, 1.6F, 0.6F);
-			this.pasar(q, Hace.ANDA, 14);
+			this.pasar(q, Hace.POSA, 8);
 			return;
 		}
 		this.reventar(q, q.dx, q.dz, SALTO, 11, 1);
@@ -994,6 +1036,7 @@ final class Esbirros extends Patio {
 			cuanto *= 2;
 		}
 		q.vida -= cuanto;
+		q.cuerpo.encajar();
 		this.polvo(cuanto > 1 ? ParticleTypes.CRIT : ParticleTypes.DAMAGE_INDICATOR, pies(q).add(0, 2.4, 0), cuanto > 1 ? 10 : 2, 0.9, 0.8, 0.2);
 		this.nivel.playSound(null, j.blockPosition(), q.ficha.duele, SoundSource.HOSTILE, 0.8F, cuanto > 1 ? 0.8F : 0.6F);
 		if (q.vida <= 0) {
@@ -1059,7 +1102,7 @@ final class Esbirros extends Patio {
 		this.cola.clear();
 		this.tropa.forEach(m -> m.setTarget(null));
 		if (!this.jefes.isEmpty()) {
-			this.jefes.forEach(q -> q.cuerpo.gesto(Gesto.ALZA));
+			this.jefes.forEach(q -> q.cuerpo.gesto("burla", 1));
 			this.decir(this.jefes.getFirst().ficha, "¿Ya está? Pues hala, a barrer el patio.");
 		}
 		this.suena(SoundEvents.PILLAGER_CELEBRATE, 0.7F);

@@ -26,7 +26,7 @@ FIRME = -18
 #: Los que tocan varias notas a la vez: lo fuerte que empieza cada una. Más fuertes, entre todas se pasan y se rompen.
 JUNTAS = {"piano": -19, "keytar": -22}
 #: Las zonas de juego/Timbre.
-SOPLO = {"trompeta": range(56, 78, 3), "saxofon": range(52, 77, 4), "violin": range(57, 82, 4), "gaita": (71, 72, 74, 76, 77, 79, 81, 83, 84), "bocina": range(58, 75, 4), "acordeon": range(55, 88, 4)}
+SOPLO = {"trompeta": range(56, 78, 3), "saxofon": range(41, 66, 4), "violin": range(57, 82, 4), "gaita": (71, 72, 74, 76, 77, 79, 81, 83, 84), "bocina": range(58, 75, 4), "acordeon": range(55, 88, 4)}
 #: Los botones de la mano izquierda del acordeón que usan sus bailes (musica/Bajos), y lo fuerte que suenan.
 BOTONES = {"acordeon": ((0, 5, 14, 16, 19, 21, 38, 40, 43, 45, 24, 26, 28, 29, 31, 33, 35), -18)}
 #: Con una toma por nota. Del teclado, solo el piano eléctrico.
@@ -68,7 +68,7 @@ def soplo(clave, zonas, tmp):
     for n in botones:
         yield f"{clave}_{n}a", al_empezar(np.fromfile(Path(tmp, f"{n}_a.f32"), "<f4"), lufs, 0.3)
     for z in zonas:
-        # Un acordeón salta de una nota a otra: no hace falta ninguna que llegue deslizándose. A una gaita, que tampoco se desliza, le basta con una ligada.
+        # En un acordeón, cada nota empieza igual aunque no se haya soltado la anterior. En una gaita suena igual venga de la que venga: le basta con una.
         ligadas = {"acordeon": "", "gaita": "l"}.get(clave, "lm")
         tomas = {l: np.fromfile(Path(tmp, f"{z}_{l}.f32"), "<f4") for l in "abc" + ligadas}
         firme = nivel(tomas["a"], FIRME)
@@ -129,6 +129,8 @@ def main():
     pedidos = sys.argv[1:] or [*SOPLO, *CUERDAS, *GOLPES, *TECLAS]
     fj, fb = g.JAVA / "sounds.json", g.BEDROCK / "sound_definitions.json"
     j, b, pesa = json.loads(fj.read_text()), json.loads(fb.read_text()), 0
+    # Cada uno se queda en su sitio de la lista, y los nuevos van al final.
+    puesto = {k: i for l in (j, b["sound_definitions"]) for i, k in enumerate(l)}
     with tempfile.TemporaryDirectory() as tmp:
         if any(c not in TECLAS for c in pedidos):
             java("javac", "-sourcepath", tmp, "-d", tmp, *(MOD / "java/gg/calvos/craft/musica").glob("*.java"), AQUI / "instrumentos/Grabar.java")
@@ -150,6 +152,7 @@ def main():
                 b["sound_definitions"][f"calvoscraft:instrumento.{n}"] = {"category": "record", "sounds": [f"sounds/instrumento/{n}"]}
                 pesa += f.stat().st_size
                 print(f"{n:16} {len(x) / g.HZ:5.2f} s  {f.stat().st_size / 1024:6.1f} KB")
+    j, b["sound_definitions"] = (dict(sorted(l.items(), key=lambda e: puesto.get(e[0], len(puesto)))) for l in (j, b["sound_definitions"]))
     fj.write_text(json.dumps(j, indent="\t") + "\n")
     fb.write_text(json.dumps(b, indent="\t") + "\n")
     print(f"en total, {pesa / 1024:.0f} KB")

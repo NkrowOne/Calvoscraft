@@ -214,7 +214,7 @@ public final class Formularios {
 	}
 
 	/**
-	 * Si ese toque sobra. Bedrock repite el aviso mientras no suelta la pantalla o el botón, y la ventana tarda en salir: cada toque abriría otra encima, y para salir habría que cerrarlas todas.
+	 * Si ese toque sobra. Bedrock repite el aviso mientras no suelta la pantalla o el botón, y la ventana tarda en salir: con cada uno, Geyser la cerraría y abriría otra igual.
 	 * Con una delante no se puede tocar nada: si pasa un rato y sigue tocando, es que no le ha llegado, y se atiende.
 	 */
 	static boolean repetido(ServerPlayer j) {

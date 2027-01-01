@@ -1145,7 +1145,7 @@
 
 {"id": "minijuegos_premio", "tema": "los premios de los Juegos del Calvo",
  "preguntas": ["cuánto se gana en los juegos del calvo", "qué dan por ganar una partida", "cuántas monedas da ganar un juego", "premio de los minijuegos", "cuántas monedas dan los juegos", "qué me llevo por quedar segundo en una partida"],
- "respuesta": "Ganar una partida da 200 monedas; quedar en segundo puesto, 140, y participar, 90. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 600 y un título."},
+ "respuesta": "Ganar una partida da 100 monedas; quedar en segundo puesto, 75, y participar, 50. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 400 y un título."},
 
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
@@ -1219,7 +1219,7 @@
 
 {"id": "guardia_premio", "tema": "el premio de la guardia",
  "preguntas": ["cuánto se gana en la guardia", "qué dan las oleadas", "monedas de la guardia", "premio de la guardia de la fortaleza"],
- "respuesta": "Ganas 15 monedas por cada oleada que superes, hasta la quinta; en grupo, 30 cada uno. Después, lo que cuenta es el récord."},
+ "respuesta": "Ganas 8 monedas por cada oleada que superes, hasta la quinta; en grupo, 16 cada uno. Después, lo que cuenta es el récord."},
 
 {"id": "guardia_amigos", "tema": "jugar la guardia con amigos",
  "preguntas": ["cómo invito a mis amigos a la guardia", "cuántos caben en la guardia", "me puedo unir a una guardia", "jugar a la guardia con un amigo"],
@@ -1391,8 +1391,8 @@
  "respuesta": "Tras cinco minutos sin moverte apareces como ausente en la lista de jugadores. Muévete y se te quita."},
 
 {"id": "reinicio", "tema": "a qué hora se reinicia el servidor",
- "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio"],
- "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado."},
+ "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio", "por qué llevas casco"],
+ "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado. Si es para instalar una actualización, me verás con el casco puesto."},
 
 {"id": "salir", "tema": "salir del servidor",
  "preguntas": ["cómo salgo del juego", "cómo me desconecto", "si me desconecto pierdo algo", "salir del servidor"],
