@@ -53,7 +53,7 @@ import net.minecraft.world.phys.Vec3;
  * una onda por el suelo, que se salta, y un derrumbe, del que hay que apartarse. Se va si se queda solo.
  */
 public final class JefeMazmorra {
-	static final int PAGA = 200;
+	static final int PAGA = 450;
 	static final String MOTIVO = "Jefes de mazmorra";
 	private static final int SEGUNDO = 20;
 	/** Días que tarda en volver una vez vencido, y los que han de pasar para que alguien vuelva a cobrar en la misma mazmorra. */

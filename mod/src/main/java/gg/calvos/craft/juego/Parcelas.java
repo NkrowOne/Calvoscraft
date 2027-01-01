@@ -187,13 +187,17 @@ public final class Parcelas {
 		public Set<String> sitios = new TreeSet<>();
 		/** Cuántas tiradas gratis ha recibido por las clases que conoce. */
 		public int mundoPremios;
-		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
+		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones y cabecillas. */
 		public int libre;
 		public long diaLibre;
-		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, y hasta cuándo (ver Tesoros). */
+		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, hasta cuándo y cuántos lo guardan (ver Tesoros). */
 		public long diaTesoro;
 		public Sitio tesoro;
 		public long tesoroHasta;
+		public int tesoroGuardianes;
+		/** El último día que cobró el premio grande del globo de carga y el de Los esbirros (ver Carga y Juegos). */
+		public long diaGlobo;
+		public long diaEsbirros;
 		/** El día de su último rumor y el que está siguiendo, o null (ver Rumores). De cada mazmorra, el día en que cobró por vencer a su jefe (ver JefeMazmorra). */
 		public long diaRumor;
 		public Rumores.Rumor rumor;

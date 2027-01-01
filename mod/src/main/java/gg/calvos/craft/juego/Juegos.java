@@ -130,6 +130,8 @@ public final class Juegos {
 	/** Entre dos, las rondas que hay que ganar. */
 	static final int RONDAS = 2;
 	private static final int PAGA_JEFE = 100, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 200, PAGA_JEFE_SOLO = 40;
+	/** La primera victoria de cada día contra los esbirros, en grupo. No cuenta para el máximo diario. */
+	static final int PAGA_ESBIRROS = 300;
 	private static final int PAGA_GANAR = 80, PAGA_SEGUNDO = 60, PAGA_JUGAR = 40;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
@@ -521,6 +523,9 @@ public final class Juegos {
 	}
 
 	static int hasta(ServerPlayer j, Tipo cual) {
+		if (cual == Tipo.ESBIRROS && Parcelas.cuenta(j.getUUID()).diaEsbirros != Economia.hoy()) {
+			return PAGA_ESBIRROS;
+		}
 		return Marcador.cabe(j.getUUID(), cual == Tipo.GUARDIA ? Guardia.premio(true) : cual == Tipo.ESBIRROS ? PAGA_JEFE_TOPE : PAGA_GANAR);
 	}
 
@@ -1744,7 +1749,7 @@ public final class Juegos {
 		// Los puntos de la semana son para quien juega con otros: si no, bastaría con repetir sin compañía.
 		List<UUID> participan = l.stream().filter(id -> DENTRO.get(id).participa()).toList();
 		quietos();
-		Map<UUID, Integer> cobran = asalto ? Asalto.repartir(participan, gana) : new HashMap<>();
+		Map<UUID, Integer> cobran = asalto ? Asalto.repartir(participan, gana) : gana && n >= GRUPO && partida.tipo == Tipo.ESBIRROS ? primeraVictoria(participan) : new HashMap<>();
 		boolean tirada = asalto && gana;
 		participan.stream().filter(id -> !cobran.containsKey(id)).forEach(id -> monedas.put(id, paga));
 		if (partida.jugaban() > 1) {
@@ -1780,6 +1785,15 @@ public final class Juegos {
 				}
 			}
 		}
+	}
+
+	/** Paga a quienes no habían vencido hoy a los esbirros. @return lo que cobra cada uno */
+	private static Map<UUID, Integer> primeraVictoria(List<UUID> quienes) {
+		Map<UUID, Integer> cobran = new HashMap<>();
+		quienes.stream().filter(id -> Parcelas.cuenta(id).diaEsbirros != Economia.hoy()).forEach(id -> cobran.put(id, PAGA_ESBIRROS));
+		cobran.keySet().forEach(id -> Parcelas.cambiar(id, c -> c.diaEsbirros = Economia.hoy()));
+		Parcelas.repartir(cobran, "Juegos del Calvo");
+		return cobran;
 	}
 
 	private static void celebrar() {

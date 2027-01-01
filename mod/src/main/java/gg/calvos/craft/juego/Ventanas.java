@@ -471,7 +471,7 @@ public final class Ventanas {
 			via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
 			via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 			via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
-			via("Juegos del Calvo", "Hasta 200", "Por partida. Vota en /juegos"),
+			via("Juegos del Calvo", "Hasta " + Juegos.PAGA_ESBIRROS, "Por partida. Vota en /juegos"),
 			via(Contrarreloj.NOMBRE, Contrarreloj.Medalla.BRONCE.paga + " a " + Contrarreloj.Medalla.ORO.paga, "Por cada medalla. Escribe /contrarreloj"),
 			via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
 			via("Misiones", "40 a 100", "Por capítulo, con los vecinos"),
@@ -479,10 +479,10 @@ public final class Ventanas {
 			via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno. Están en /descubrir"),
 			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
 			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
-			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via("Mapas del tesoro", Tesoros.PAGA + " a " + Tesoros.paga(Tesoros.MUCHOS), "Uno al día. Los llevan algunos cabecillas"),
 			via("Construir", String.valueOf(Jornal.PAGA), "Al día, en tu parcela o en la de un amigo"),
 			via(JefeMazmorra.MOTIVO, String.valueOf(JefeMazmorra.PAGA), "Uno al día, en la última planta"),
-			via("Globo de carga", "100", "Vence a los guardias. Búscalo con /globo"),
+			via("Globo de carga", "Hasta " + Carga.PREMIO, "Vence a los guardias. Búscalo con /globo"),
 			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 		));

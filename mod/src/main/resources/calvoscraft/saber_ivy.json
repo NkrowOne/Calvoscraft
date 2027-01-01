@@ -1179,7 +1179,7 @@
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
- "respuesta": "Son los tres jefes de la guardia del Rey Creeper. Pueden salir en la votación de \"/juegos\" desde tres jugadores conectados, los que hacen falta para pelear. Sal de las marcas rojas y, al final, derrota a los dos últimos casi a la vez."},
+ "respuesta": "Son los tres jefes de la guardia del Rey Creeper. Salen en la votación de \"/juegos\" desde tres jugadores conectados. Sal de las marcas rojas y derrota a los dos últimos casi a la vez. La primera victoria de cada día da 300 monedas."},
 
 {"id": "guardia", "tema": "la guardia de la fortaleza",
  "preguntas": ["qué es la guardia de la fortaleza", "cómo juego a las oleadas", "cómo empiezo una guardia", "cómo se juega a la guardia", "dónde está la guardia de la fortaleza", "defender la fortaleza"],
@@ -1251,7 +1251,7 @@
 
 {"id": "tesoro", "tema": "los mapas del tesoro", "junto_a": "/tesoro",
  "preguntas": ["cómo consigo un mapa del tesoro", "dónde está mi tesoro", "mapa del tesoro", "cómo abro el cofre del tesoro", "no encuentro el tesoro", "qué hay en el tesoro", "guardianes del tesoro"],
- "respuesta": "Los llevan algunos cabecillas. Escribe \"/tesoro\" y sigue la flecha: tienes 25 minutos para llegar. Vence a los guardianes y abre el cofre: guarda 120 monedas y varios objetos."},
+ "respuesta": "Los llevan algunos cabecillas. Escribe \"/tesoro\" y sigue la flecha: tienes 25 minutos para llegar. Vence a los guardianes y abre el cofre: con tres guarda 300 monedas; con cuatro, 375, y con cinco, 450. También da objetos."},
 
 {"id": "caza", "tema": "la noche de caza", "junto_a": "/caza",
  "preguntas": ["qué es la noche de caza", "cuándo es la noche de caza", "a qué hora es la caza", "caza", "cómo participo en la noche de caza", "qué pasa los miércoles", "eventos de caza", "cómo encuentro a las criaturas gigantes", "dónde están las criaturas gigantes", "hay noche de caza hoy", "dónde está la tejedora", "cómo se usa la caza"],
@@ -1280,7 +1280,7 @@
 
 {"id": "globo", "tema": "el globo de carga",
  "preguntas": ["qué es el globo de carga", "dónde está el globo", "cuándo sale el globo", "cómo abro el cofre del globo", "hay airdrops"],
- "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Hay que vencer a cuatro guardias: lleva armas y armadura. La carga es para quien abra el cofre, y todos los que peleen ganan 100 monedas."},
+ "respuesta": "A veces aterriza un globo con un cofre en el mundo salvaje. Escribe \"/globo\" para encontrarlo. Lleva armas: lo defienden cuatro guardias. Si ayudas a vencerlos, el primero de cada día te da 300 monedas; los demás, 100."},
 
 {"id": "mazmorras", "tema": "las mazmorras",
  "preguntas": ["dónde hay mazmorras", "cómo encuentro una mazmorra", "hay dungeons", "qué hay en las torres"],
@@ -1288,7 +1288,7 @@
 
 {"id": "jefe_mazmorra", "tema": "los jefes de las mazmorras",
  "preguntas": ["hay jefes en las mazmorras", "dónde está el jefe de la mazmorra", "cómo venzo al casero", "quién es la presidenta", "cómo derroto al portero de la mazmorra", "qué da el jefe de la mazmorra"],
- "respuesta": "Están en la última planta de cada mazmorra. Salta la onda que lanzan por el suelo y sal del círculo antes de que caiga el techo. Al vencerlos, cada persona que ayude gana 200 monedas y botín."},
+ "respuesta": "Están en la última planta de cada mazmorra. Salta la onda que lanzan por el suelo y sal del círculo antes de que caiga el techo. Al vencerlos, cada persona que ayude gana 450 monedas y botín."},
 
 {"id": "jefe_no_sale", "tema": "una mazmorra sin jefe",
  "preguntas": ["no sale el jefe de la mazmorra", "la mazmorra está vacía", "cuándo vuelve el jefe", "cuánto tarda en volver el jefe"],

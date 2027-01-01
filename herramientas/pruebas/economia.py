@@ -52,6 +52,9 @@ TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
 EN_CAMINO = {}
 TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
+# Las recompensas difíciles, de 300 a 450 (Edgar, 1-1-2027): una vez al día cada una y aparte de los máximos.
+# Uno de cada dos cabecillas lleva un mapa: unos 23 minutos hasta dar con él y 8 hasta abrir el cofre. De media, cuatro guardianes.
+TESORO, MINUTOS_TESORO = numero("Tesoros.java", "PAGA") + numero("Tesoros.java", "POR_GUARDIAN"), 31
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
 # Construir en una parcela: una vez al día, a quien construye ese rato.
 JORNAL, JORNAL_MINUTOS = numero("Jornal.java", "PAGA"), numero("Jornal.java", "MINUTOS")
@@ -59,6 +62,9 @@ JORNAL, JORNAL_MINUTOS = numero("Jornal.java", "PAGA"), numero("Jornal.java", "M
 AYUDAR, CONCURSO = numero("Concurso.java", "AYUDAR"), max(numero("Concurso.java", "PARTICIPAR"), numero("Concurso.java", "AYUDAR")) + numero("Concurso.java", "VOTAR")
 # Asalto 300-600, caza 200-800, torneo 300-1000 y concurso.
 EVENTOS = {"3 h": 300, "7 h, construyendo": CONCURSO, "7 h": 1000, "21 h": 2400}
+# Globos de carga en los que ayuda y días en que vence a los esbirros, a la semana (supuesto). Lo demás que dan entra en el máximo de los juegos.
+GLOBO, GLOBOS = numero("Carga.java", "PREMIO"), {"3 h": 0, "7 h, construyendo": 0, "7 h": 0.5, "21 h": 3}
+ESBIRROS, VICTORIAS = numero("Juegos.java", "PAGA_ESBIRROS"), {"3 h": 0.5, "7 h, construyendo": 0, "7 h": 1, "21 h": 4}
 # Jefes de mazmorra a la semana (supuesto): cada uno pide bajar una mazmorra entera distinta. De 0 a 1 quien juega 7 horas. No entran en el máximo de explorar.
 JEFE, JEFES = numero("JefeMazmorra.java", "PAGA"), {"3 h": 0, "7 h, construyendo": 0, "7 h": 0.5, "21 h": 3}
 
@@ -149,6 +155,9 @@ def ingresos(nombre):
         "Eventos": EVENTOS[nombre],
         "Construir": dias * JORNAL if p["aire"] >= JORNAL_MINUTOS else 0,
         "Jefes de mazmorra": JEFES[nombre] * JEFE,
+        "Tesoros": dias * min(1, p["explora"] / MINUTOS_TESORO) * TESORO,
+        "Primer globo del día": GLOBOS[nombre] * GLOBO,
+        "Primera victoria contra los esbirros": VICTORIAS[nombre] * ESBIRROS,
     }
     r["Mundo libre"] = dias * min(TOPE_MUNDO, p["explora"] * MUNDO_MINUTO)
     libres -= p["explora"]
@@ -329,6 +338,9 @@ def principal():
             ["Construir", f"{JORNAL / JORNAL_MINUTOS:.1f}", f"{JORNAL} al día"],
             ["Ayudar en el concurso", "", f"{AYUDAR} a la semana, si no se presenta obra"],
             ["Jefe de mazmorra", "", f"{JEFE} al día, más el botín"],
+            ["Mapa del tesoro", f"{TESORO / MINUTOS_TESORO:.1f}", f"{TESORO} al día de media, más el botín"],
+            ["Globo de carga, el primero del día", "", f"{GLOBO} al día, más el botín"],
+            ["Los esbirros, la primera victoria del día", "", f"{ESBIRROS} al día"],
             ["Mundo libre", f"{MUNDO_MINUTO}, más el botín", f"{TOPE_MUNDO} al día"],
             ["Ventas a Candela", f"{medio:.1f}", f"{TOPE_VENTAS} al día"],
         ])

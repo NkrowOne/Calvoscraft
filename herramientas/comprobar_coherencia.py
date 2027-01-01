@@ -235,7 +235,12 @@ ACORDADO = [
     ("construir, minutos", "Jornal.java", "MINUTOS", [15]),
     ("guardia, por oleada", "Guardia.java", "POR_OLEADA", [8]),
     ("guardia, veces más en grupo", "Guardia.java", "EN_GRUPO", [2]),
-    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [200]),
+    # Las recompensas difíciles, de 300 a 450 (Edgar, 1-1-2027).
+    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [450]),
+    ("tesoro, con tres guardianes", "Tesoros.java", "PAGA", [300]),
+    ("tesoro, por cada guardián de más", "Tesoros.java", "POR_GUARDIAN", [75]),
+    ("globo de carga, el primero del día", "Carga.java", "PREMIO", [300]),
+    ("esbirros, la primera victoria del día", "Juegos.java", "PAGA_ESBIRROS", [300]),
     ("obras, lo mínimo para los premios por puesto", "Recompensas.java", "MINIMO", [1500]),
 ]
 
@@ -305,6 +310,9 @@ def contadas():
         ("concurso, ayudar", valor("Concurso.java", "AYUDAR"), "concurso", "concurso_ayudar"),
         ("guardia, por oleada", [n * v for n in valor("Guardia.java", "POR_OLEADA") for v in [1] + valor("Guardia.java", "EN_GRUPO")], "guardia", "guardia_premio"),
         ("jefe de mazmorra", valor("JefeMazmorra.java", "PAGA"), "mazmorras", "jefe_mazmorra"),
+        ("tesoro", [valor("Tesoros.java", "PAGA")[0] + n * valor("Tesoros.java", "POR_GUARDIAN")[0] for n in range(3)], "cabecillas", "tesoro"),
+        ("globo de carga", valor("Carga.java", "PREMIO") + valor("Carga.java", "MONEDAS"), "globo-carga", "globo"),
+        ("esbirros, la primera victoria del día", valor("Juegos.java", "PAGA_ESBIRROS"), "premios-juegos", "esbirros"),
         ("rangos de vecino, puntos", [int(n) for n in re.findall(r'escalon\(\d+, "[^"]+", (\d+),', lee(JUEGO / "Rango.java"))], "rango", None),
     ]
 
