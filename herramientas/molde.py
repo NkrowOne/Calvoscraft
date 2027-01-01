@@ -113,6 +113,8 @@ class Molde:
         self._hecho, self._acabado = None, False
         #: P -> los puntos que no se dibujan: un hueco de verdad en una cara, como el de una boca. Lo de dentro se hace con caja().
         self.abre = None
+        #: Con cuántos lados, anillos y mechones salen las mallas, de 0 a 1: para tener la misma figura más pequeña y con menos caras.
+        self.menos = 1.0
 
     def acabar(self):
         """Descuenta de lo pintado la luz que pone el juego, para que de pie se vea como se ha pintado y, al moverse o caer, se alumbre lo que queda hacia arriba. Solo la primera vez."""
@@ -224,11 +226,20 @@ class Molde:
 
     # --- La malla ------------------------------------------------------------------------------------------------------------------
 
+    def _pocos(self, n, menor):
+        """Ese número de lados, o esos anillos, reducidos a los que pide «menos»."""
+        if self.menos == 1 or n is None:
+            return n
+        if np.ndim(n) == 0:
+            return max(menor, round(n * self.menos))
+        return np.array(n)[np.unique(np.linspace(0, len(n) - 1, max(menor, round(len(n) * self.menos))).round().astype(int))]
+
     def funda(self, parte, eje, lados=10, anillos=None, puntas="ab", arriba=(0, 1, 0), desde=0.0, lejos=60.0, con=(), crece=0.55, px=None, entre=None, sin=(), sale=3.0, angulos=None, mete=0.0, como=None):
         """Envuelve una parte: anillos de vértices alrededor de un eje, ajustados a la forma, y una cara entre cada cuatro.
         @param eje por dónde pasa el centro, de un extremo a otro @param anillos cuántos, o en qué puntos del eje de 0 a 1 @param puntas qué extremos se cierran: en minúscula, con una sola cara; en mayúscula, en punta
         @param con otras partes que salen pintadas en esta malla @param crece cuánto se separan las aristas para que mida lo mismo que la redonda @param entre los grados del contorno que se hacen @param sin caras que no hacen falta: (anillo, lado)
         @param angulos a qué grados va cada vértice, para lo que tiene esquinas; véase esquinado() @param mete cuánto queda por dentro de la forma @param como otra forma de pintarla, como en cara()"""
+        lados, anillos = self._pocos(lados, 5), self._pocos(anillos, 2)
         eje = np.array([self._p(p) for p in eje])
         t = 0.5 - 0.5 * np.cos(np.linspace(0.16, 1 - 0.16, 9 if anillos is None else anillos) * np.pi) if anillos is None or np.ndim(anillos) == 0 else np.array(anillos, float)
         fino = curva(eje, 200) if len(eje) > 2 else np.linspace(eje[0], eje[1], 200)
@@ -272,6 +283,7 @@ class Molde:
     def cuerno(self, puntos, radios, material, lados=5, anillos=5, suave=0.0, parte=None, puntas="b", arriba=(0, 1, 0), desde=0.0, aplasta=(1.0, 1.0), con=(), px=None, sale=1.2, curvo=True):
         """Un cuerno, un colmillo, una garra, un mechón o un tramo de pata: la forma y su malla, de una vez.
         @param puntas los extremos que se cierran @param aplasta lo que mide de lado y de alto respecto al radio"""
+        lados, anillos = self._pocos(lados, 4), self._pocos(anillos, 2)
         radios = np.array(radios if hasattr(radios, "__len__") else [radios] * len(puntos), float)
         q = np.column_stack((np.array(puntos, float), radios))
         fino = curva(q, 24) if curvo and len(q) > 2 else np.stack([np.interp(np.linspace(0, len(q) - 1, 24), np.arange(len(q)), q[:, k]) for k in range(4)], -1)
@@ -482,7 +494,7 @@ class Molde:
         """Pelo suelto: una tira recortada en mechones, que se ve por los dos lados.
         @param linea por dónde nace @param hacia hacia dónde crece: un vector o una función de 0 a 1 @param alto lo que mide, o una función @param color (altura de 0 a 1, hebra de 0 a 1) -> color
         @param mechon lo ancho que es cada uno @param echado cuánto se tumban a lo largo de la línea @param raiz hasta dónde es una tira entera @param hondo lo oscura que es la raíz"""
-        px = px or self.px
+        px, tramos = px or self.px, self._pocos(tramos, 1)
         fino = curva(np.array([self._p(p) for p in linea]), 120) if len(linea) > 2 else np.linspace(self._p(linea[0]), self._p(linea[1]), 120)
         largo = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(fino, axis=0), axis=1))))
         en = lambda x: np.stack([np.interp(x, largo, fino[:, k]) for k in range(3)], -1)

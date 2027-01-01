@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Las criaturas propias, salvo los esbirros y los vecinos: los seis cerdos de carreras, el Cerril y el Rey Creeper.
 
-Cada una se esculpe y se anima en herramientas/criaturas/. Aquí se escriben sus modelos, su esqueleto (calvoscraft/esqueletos/<cuál>.json, lo que lee ciudad/Esqueleto.java) y su entidad del paquete de Bedrock.
+Cada una se esculpe y se anima en herramientas/criaturas/. Aquí se escriben sus modelos, su esqueleto (calvoscraft/esqueletos/<cuál>.json, lo que lee ciudad/Esqueleto.java), su entidad del paquete de Bedrock y, si lo tiene, su trofeo de la noche de caza.
 
     generar_criaturas.py                               las escribe todas: medio minuto
     generar_criaturas.py cerdo1 jabali                 solo esas
@@ -21,19 +21,15 @@ from PIL import Image
 from criaturas import criatura
 from modelador import RES
 
-#: Cuál -> su módulo, lo que se le pasa para esculpirla y moverla, y su entidad de Bedrock.
-CRIATURAS = {
-    **{f"cerdo{i + 1}": ("cerdo", dict(cual=i), f"cerdo_{i + 1}") for i in range(6)},
-    "jabali": ("jabali", {}, "jabali"),
-    "rey_creeper": ("rey_creeper", {}, "creeper"),
-}
-CERDOS = [q[2] for q in CRIATURAS.values() if q[0] == "cerdo"]
+#: Cuál -> su módulo y lo que se le pasa para esculpirla y moverla. En el paquete de Bedrock y en ciudad/Criatura.java se llama igual.
+CRIATURAS = {**{f"cerdo{i + 1}": ("cerdo", dict(cual=i)) for i in range(6)}, "jabali": ("jabali", {}), "rey_creeper": ("rey_creeper", {})}
+CERDOS = [n for n, q in CRIATURAS.items() if q[0] == "cerdo"]
 
 
 @lru_cache(1)
 def esculpida(nombre):
     """Su módulo y su escultura, ya partida por sus articulaciones."""
-    modulo, suyo, _ = CRIATURAS[nombre]
+    modulo, suyo = CRIATURAS[nombre]
     m = importlib.import_module(f"criaturas.{modulo}")
     return m, m.esculpir(**suyo).acabar()
 
@@ -60,7 +56,7 @@ def escribir(nombre):
     for carpeta in ("items", "models/item", "textures/item", "rumbos/item"):
         for viejo in (RES / carpeta / "criatura").glob(f"{nombre}_*"):
             viejo.unlink()
-    for viejo in (BEDROCK / "textures/entity" / CRIATURAS[nombre][2]).glob("*.png"):
+    for viejo in (BEDROCK / "textures/entity" / nombre).glob("*.png"):
         viejo.unlink()
     igual, caras, puntos = getattr(molde, "igual", {}), 0, 0
     for h, l in molde.piezas.items():
@@ -71,7 +67,9 @@ def escribir(nombre):
     for p in f.datos()["piezas"]:
         caras += len(json.loads((RES / f"models/item/{p['modelo']}.json").read_text())["elements"])
     f.guardar()
-    exportar(f, CRIATURAS[nombre][2])
+    exportar(f, nombre)
+    if hasattr(esculpida(nombre)[0], "trofeo"):
+        print("trofeo de", nombre, *esculpida(nombre)[0].trofeo().escribir(f"trofeo/{nombre}", (0, 24, 0), rumbos=True))
     return nombre, len(f.piezas), caras, puntos
 
 

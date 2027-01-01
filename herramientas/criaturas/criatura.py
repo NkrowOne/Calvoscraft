@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from animador import Figura, M
+from animador import Figura, M, Viva
+from liso import Liso
 
 
 def relativos(huesos):
@@ -32,6 +33,25 @@ def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None):
 def mallas(nombre, molde):
     """modelo -> sus caras, para la vista previa."""
     return {modelo(nombre, molde, h): l.caras for h, l in molde.acabar().piezas.items() if l.caras}
+
+
+def quieta(f, molde, gesto=None, cuando=0.0, escala=1.0, lugar=(0, 0, 0), sin=()):
+    """La figura entera de una sola pieza, en la postura de ese momento de un gesto: para un trofeo. @param sin los huesos que no salen"""
+    v = Viva(f)
+    v.avanza(0)
+    if gesto:
+        v.toca(gesto)
+        for _ in range(round(cuando * 60)):
+            v.avanza(1 / 60)
+    caras, todo = mallas(f.nombre, molde), Liso()
+    for n, m in v.piezas():
+        if n.endswith(tuple(f"_{h}" for h in sin)):
+            continue
+        k = np.cbrt(np.linalg.det(m[:3, :3]))
+        r, k = m[:3, :3] / k, k * escala
+        for q in caras[n]:
+            todo.caras.append({**q, "c": (m[:3, :3] @ q["c"] + m[:3, 3]) * escala + lugar, "u": r @ q["u"], "v": r @ q["v"], "ancho": q["ancho"] * k, "alto": q["alto"] * k, "hacia": q["hacia"] @ r.T})
+    return todo
 
 
 def parpadea(claves, *cuando, hueso="ojos", dura=1.0, cierra=0.70):

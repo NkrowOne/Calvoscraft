@@ -2,9 +2,10 @@
 
 import numpy as np
 
-from criaturas.criatura import mallas, montar
+from criaturas.criatura import montar, quieta
 from criaturas.pelaje import hebras, hierro, hueso, madera, ruido, suave, tono, tonos
 from escultor import giro
+from generar_fieras import peana
 from molde import Molde
 
 ATRAS = (0.0, -0.42, 0.9)
@@ -80,8 +81,9 @@ HUESOS = {
 }
 
 
-def esculpir(px=3.2):
+def esculpir(px=3.2, menos=1.0):
     m = Molde(PALETA, px)
+    m.menos = menos
     eje = {h: e for h, (_, e) in HUESOS.items()}
     # --- El tronco -------------------------------------------------------------------------------------------------------------
     m.pon(m.bola((0, 23.5, -4), (11.6, 12.4, 13)), "piel", 0, "tronco")
@@ -296,3 +298,9 @@ def figura(molde):
         (1.9, {"cabeza": (-3, 4, 6), "mandibula": (-28, 0, 0), "pecho": (4, 0, 0), "muslo0": (-22, 0, 8), "brazo0": (26, 0, 8)}), (2.3, caido)],
         marcas={"golpe": 1.24}, planta=False, entra=0.08, ondas=0, mirada=0)
     return f
+
+
+def trofeo():
+    """De manos y chillando, sobre la peana de los trofeos de caza: con menos caras, porque mide la tercera parte y en una parcela puede haber varios."""
+    m = esculpir(1.9, 0.62)
+    return quieta(figura(m), m, "ruge", 0.7, 0.70, (0, 8.6, -0.2)).escultura(peana())

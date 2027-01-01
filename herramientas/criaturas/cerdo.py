@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from cerdos import BLANCO, CALLES, CINTA, CREMA, CRISTAL, FIELTRO, LANA, LANA2, LATON, NEGRO, PAJA, mezcla, oscuro
+from cerdos import BLANCO, CALLES, CREMA, NEGRO, mezcla, oscuro
 from criaturas.criatura import montar
 from criaturas.pelaje import celdas, hebras, ruido, suave, tono, tonos
 from escultor import giro
@@ -16,6 +16,8 @@ from molde import Molde, _ensancha, _llega, _plano, iluminar
 
 ESCALA = 0.82  # en la pista, la ida y la vuelta de dos calles vecinas pasan a un bloque: así ninguno mide más de eso de ancho
 TORREZNO, SALCHICHON, PANCETA, LOMO, SECRETO, BUTIFARRA = range(6)
+#: Lo de los gorros.
+PAJA, CINTA, LANA, LANA2, FIELTRO, LATON, CRISTAL = (246, 212, 112), (222, 66, 96), (204, 40, 46), (170, 28, 36), (62, 58, 66), (214, 168, 74), (130, 206, 250)
 
 # --- Las medidas de cada uno ------------------------------------------------------------------------------------------------------------
 # tronco: bolas (centro, radios, cuánto se funde). brazo y muslo: del cuerpo al suelo, las patas de un lado (las de delante doblan hacia delante y las de detrás hacia atrás, como la muñeca y el corvejón); gordo: su radio arriba, en medio y abajo.
