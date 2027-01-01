@@ -545,7 +545,7 @@ def zona():
 def rotulos():
     """Cada uno mide lo mismo que en Java. El servidor los busca por su texto y su tamaño; si falta alguno, se ve como texto flotante."""
     textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in datos_ciudad()["neones"] if "m" not in q]
-    textos += [("TU PARCELA", 5, COLORES["b"], None, False), ("MUNDO SALVAJE", 5, COLORES["a"], None, False), (" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
+    textos += [(" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
     puestos = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if "puesto" in v and "mesa" not in v}
     claves, formas, dibujos, hechos, gira = {}, [], [], {}, []
     # El 0 no dibuja nada.
@@ -602,7 +602,7 @@ def rotulos():
     return {"rotulos": claves}
 
 
-# --- El regalo, los velos de los portales y la avioneta ------------------------------------------------------------
+# --- El regalo y la avioneta ------------------------------------------------------------
 
 def piezas():
     formas, nombres = [geometria("pieza.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])], ["nada"]
@@ -614,18 +614,6 @@ def piezas():
         formas.append(geometria(f"pieza.{nombre}", atlas.ancho, atlas.alto, [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(capas.values(), [])}], (4, 4, 0)))
         nombres.append(nombre)
         guardar(BEDROCK / f"textures/entity/pieza/{nombre}.png", atlas.imagen())
-    for nombre, c in (("velo_azul", (102, 153, 216)), ("velo_verde", (127, 204, 25))):
-        im = Image.new("RGBA", (64, 64))
-        for x in range(64):
-            for y in range(64):
-                borde = min(x, y, 63 - x, 63 - y)
-                im.putpixel((x, y), (*(min(255, v + (60 if (x - y) % 32 in (3, 4, 5) else 0)) for v in c), 190 if borde < 2 else 96))
-        guardar(BEDROCK / f"textures/entity/pieza/{nombre}.png", im)
-        lado = 7.2 * 16
-        cara = {q: {"uv": [0, 0], "uv_size": [64, 64]} for q in ("north", "south")}
-        # En Java va de -0,55 a -0,45 en z; en Bedrock la z se cuenta al revés.
-        formas.append(geometria(f"pieza.{nombre}", 64, 64, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(-lado / 2), r(-lado / 2), 7.2], "size": [r(lado), r(lado), 1.6], "uv": cara}]}], (9, 9, 0)))
-        nombres.append(nombre)
     guardar(BEDROCK / "models/entity/pieza.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     cual = P("cual")
     entidad("pieza", nombres, nombres, {"todo": {
@@ -1140,7 +1128,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith(("suerte_", "casino_", "rotulo_")):
+        if n.startswith(("suerte_", "casino_", "rotulo_", "portal_")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
         elif n.startswith(("juguete_bola", "juguete_pista", "juguete_rayo", "juguete_charco", "juguete_focos")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png")
@@ -1161,7 +1149,7 @@ def obras():
 
 
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
-VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
+VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]}, "deriva": {"position": ["math.sin(q.life_time * 7.5) * 14.4", 0, 0]},
          "vuela": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0]}, "alas": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0], "scale": [1, "0.6 + math.sin(q.life_time * 1800) * 0.4", 1]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
 

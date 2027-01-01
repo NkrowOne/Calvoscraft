@@ -4,6 +4,7 @@ import gg.calvos.craft.ciudad.Ciudad;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -11,10 +12,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Los dos aros de la plaza. */
+/** Los dos portales de la plaza. */
 public final class Portales {
 	/** Jugadores que siguen dentro del arco: no se vuelve a disparar hasta que salgan. */
 	private static final Set<UUID> DENTRO = new HashSet<>();
+
+	private static final ColorParticleOption HOJA = ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, 0xFF6DA03C);
 
 	private Portales() {
 	}
@@ -43,9 +46,21 @@ public final class Portales {
 			}
 		}
 		if (hayAlguien) {
-			for (int lado = -1; lado <= 1; lado += 2) {
-				Vec3 c = Ciudad.centroPortal(lado);
-				nivel.sendParticles(lado < 0 ? ParticleTypes.WAX_ON : ParticleTypes.HAPPY_VILLAGER, c.x, c.y + 4, c.z, 5, 1.6, 1.8, 0.4, 0.02);
+			ambiente(nivel, servidor.getTickCount() / 4);
+		}
+	}
+
+	/** Un poco de polvo dorado en el hueco, y lo que cae de arriba: hojas en uno y pétalos en el otro. De noche, luciérnagas entre los robles. */
+	private static void ambiente(ServerLevel nivel, int vez) {
+		for (int lado = -1; lado <= 1; lado += 2) {
+			Vec3 c = Ciudad.centroPortal(lado);
+			boolean salvaje = lado > 0;
+			nivel.sendParticles(ParticleTypes.WAX_ON, c.x, c.y + 3, c.z + 2, 1, 1.7, 1.6, 0.3, 0.02);
+			if (vez % 5 == 0) {
+				nivel.sendParticles(salvaje ? HOJA : ParticleTypes.CHERRY_LEAVES, c.x, c.y + 7, c.z + 3.6, 1, 2.6, 0.4, 0.4, 0);
+			}
+			if (salvaje && vez % 10 == 0 && nivel.isDarkOutside()) {
+				nivel.sendParticles(ParticleTypes.FIREFLY, c.x, c.y + 1.5, c.z + 4, 2, 4, 0.8, 1, 0);
 			}
 		}
 	}
