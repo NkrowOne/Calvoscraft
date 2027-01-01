@@ -143,10 +143,10 @@ final class Bazar {
 		protected final Accion conMonedas(String clave) {
 			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
-			return new Accion(this.paraComprar("comprar " + clave, precio), llega ? Tono.ORO : Tono.GRIS, j -> {
+			return this.cobrar("comprar " + clave, "Comprar por ¤" + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
-				} else if (precio < CARO || this.confirmado("comprar " + clave, "¤" + Texto.numero(precio))) {
+				} else if (precio < CARO || this.seguro("comprar " + clave, Compras.quedaran(j, precio))) {
 					this.contestar(comprar(j, clave, precio));
 				}
 			});
@@ -154,10 +154,10 @@ final class Bazar {
 
 		protected final Accion conVales(String clave) {
 			int cuesta = Taller.enVales(clave), tiene = Parcelas.cuenta(this.jugador.getUUID()).vales;
-			return new Accion("Canjear " + Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.VERDE, j -> {
+			return this.cobrar("canjear " + clave, "Canjear " + Taller.vales(cuesta), Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.AZUL, j -> {
 				if (tiene < cuesta) {
 					this.contestar("Tienes " + Taller.vales(tiene) + ". Salen de premios repetidos.");
-				} else if (this.confirmado("canjear " + clave, Taller.vales(cuesta))) {
+				} else if (this.seguro("canjear " + clave, tiene == cuesta ? "Te quedarás sin vales." : (tiene - cuesta == 1 ? "Te quedará " : "Te quedarán ") + Taller.vales(tiene - cuesta) + ".")) {
 					this.contestar(Taller.conVales(j, clave));
 				}
 			});

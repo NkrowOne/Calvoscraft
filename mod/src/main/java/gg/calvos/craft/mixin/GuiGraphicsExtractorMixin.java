@@ -1,17 +1,52 @@
 package gg.calvos.craft.mixin;
 
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.cliente.Contenedores;
+import gg.calvos.craft.cliente.Recipiente;
+import gg.calvos.craft.cliente.Sociales;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Pone los dibujos y la letra de {@link Contenedores} en las pantallas de Minecraft. */
 @Mixin(GuiGraphicsExtractor.class)
 abstract class GuiGraphicsExtractorMixin {
+	// Las ventanas que llevan nuestro marco (Recipiente): su fondo, sus rótulos y algunas piezas no se dibujan, porque ya están los nuestros.
+
+	@Inject(method = "innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$tapar(RenderPipeline modo, Identifier cual, int x0, int x1, int y0, int y1, float u0, float u1, float v0, float v1, int color, CallbackInfo ci) {
+		if (Recipiente.tapa(cual)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$piezaPropia(RenderPipeline modo, Identifier cual, int x, int y, int w, int h, int color, CallbackInfo ci) {
+		if (Recipiente.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h) || Sociales.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIIII)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$partePropia(RenderPipeline modo, Identifier cual, int ancho, int alto, int u, int v, int x, int y, int w, int h, int color, CallbackInfo ci) {
+		if (Recipiente.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h) || Sociales.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$callar(Font letra, Component texto, int x, int y, int color, boolean sombra, CallbackInfo ci) {
+		if (Recipiente.calla(texto)) {
+			ci.cancel();
+		}
+	}
+
 	@ModifyVariable(method = "innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V", at = @At("HEAD"), argsOnly = true)
 	private Identifier calvoscraft$dibujo(Identifier cual) {
 		return Contenedores.dibujo(cual);

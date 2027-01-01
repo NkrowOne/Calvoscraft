@@ -131,7 +131,7 @@ final class Sastreria {
 			Mochila.Aspecto cual = this.deLaClave(a.clave());
 			int precio = MenuMochila.precio(cual.talla());
 			ItemStack suya = Mochila.ampliable(this.jugador);
-			Accion comprar = this.pagar(this.paraComprar("mochila " + a.clave(), precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
+			Accion comprar = this.pagar("Comprar por ¤" + Texto.numero(precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
 			boolean dos = this.tactil || !suya.isEmpty() && !mejorable.isEmpty(); // En Bedrock van siempre a media altura.
@@ -147,10 +147,10 @@ final class Sastreria {
 
 		private Accion pagar(String texto, String que, int precio, java.util.function.Supplier<String> hacer) {
 			boolean llega = this.tengo() >= precio;
-			return new Accion(texto, !llega ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
+			return this.cobrar(que, texto, "¤" + Texto.numero(precio), !llega ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : Tono.AZUL, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
-				} else if (precio < CARO || this.confirmado(que, "¤" + Texto.numero(precio))) {
+				} else if (precio < CARO || this.seguro(que, Compras.quedaran(j, precio))) {
 					this.contestar(hacer.get());
 				}
 			});
