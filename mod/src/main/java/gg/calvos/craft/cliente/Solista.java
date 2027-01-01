@@ -56,6 +56,8 @@ public final class Solista {
 	private static final int LENGUA = 45, TIC = 50;
 	/** Cuánto sigue el baile de la mano izquierda al soltar el clic, en segundos: así no se para entre dos notas. */
 	private static final float SIGUE_EL_BAILE = .36F;
+	/** Hace tanto que es como si nunca lo hubiera tocado. */
+	private static final long NUNCA = Long.MIN_VALUE / 2;
 	/** La nota más grave de los solos: por debajo están los acordes. */
 	private static final int SOLO = 52;
 
@@ -88,7 +90,8 @@ public final class Solista {
 	private static boolean pulsaba, sopla, suena, cede, nada;
 	/** Si alguien espera oírla: entonces, el clic no abre su tienda. */
 	private static boolean encargo;
-	private static long antes, ultima = -SIGUE, cogido, calla;
+	private static boolean dejado;
+	private static long antes, ultima = NUNCA, cogido = NUNCA, calla;
 	private static final Set<Timbre> AFINADOS = new HashSet<>();
 	static final Apuntes APUNTES = new Apuntes();
 	/** Qué números tiene pulsados: el acorde se elige al pulsar, sin esperar al siguiente tic. */
@@ -193,6 +196,11 @@ public final class Solista {
 			}
 		}
 		return false;
+	}
+
+	/** Si se lo han dejado, para probarlo o para un encargo: cómo se toca ya se lo han dicho, y solo se ven las notas. */
+	static boolean dejado() {
+		return dejado;
 	}
 
 	private static void pulsar(Minecraft mc) {
@@ -316,7 +324,7 @@ public final class Solista {
 			return;
 		}
 		Orquesta.preparar(t, AFINADOS.add(t));
-		cogido = ahora();
+		dejado = prestado(mc);
 		pulsaba = mc.options.keyUse.isDown();
 		nada = pulsaba;
 		List<Modo> l = new ArrayList<>();
@@ -337,6 +345,8 @@ public final class Solista {
 		l.addAll(1, Tema.de(t.clave()).stream().filter(TemaAbierto::hay).map(Modo::new).toList());
 		modos = l;
 		elegir(0);
+		// Al recibirlo no se enseña nada: cómo se toca ya lo dicen su ficha y quien se lo da. Lo que se dibuja espera a que toque o cambie de melodía.
+		ultima = cogido = NUNCA;
 	}
 
 	private static void elegir(int cual) {

@@ -92,6 +92,8 @@ public final class Orquesta {
 		private volatile float x, y, z, ganancia;
 		private volatile float alcance = ALCANCE, volumen = 1;
 		private int nota = -1;
+		/** Si su última nota sigue hasta que se diga otra cosa. */
+		private boolean mantiene;
 		private int fuente;
 		private final int[] libres = new int[TROZOS];
 		private int cuantos;
@@ -192,6 +194,9 @@ public final class Orquesta {
 			}
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
 			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
+			if (g.que() == Instrumento.NOTA || g.que() == Instrumento.CALLA) {
+				this.mantiene = g.que() == Instrumento.NOTA && this.timbre.manera() == Timbre.Manera.SOPLO;
+			}
 		}
 
 		/** Los gestos de los demás, cada uno a su hora: la de cuando se va a oír lo que se prepara. */
@@ -202,9 +207,15 @@ public final class Orquesta {
 				this.hacer(p.gesto);
 				this.ultima = ahora;
 			}
-			if (this.quien != YO && this.cantor != null && this.cantor.cancion() != null && ahora - this.contada > SE_PIERDE) {
-				// Ya no se sabe nada de quien la tocaba.
+			if (this.quien == YO) {
+				return;
+			}
+			// Ya no se sabe nada de quien tocaba: ni la canción ni la nota se quedan sonando solas.
+			if (this.cantor != null && this.cantor.cancion() != null && ahora - this.contada > SE_PIERDE) {
 				this.cantor.deja();
+			}
+			if (this.mantiene && ahora - this.ultima > SE_PIERDE) {
+				this.hacer(new Gesto(0, Instrumento.CALLA, (byte) 0, (byte) 0, (byte) 0));
 			}
 		}
 

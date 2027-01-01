@@ -179,6 +179,7 @@ public final class Prueba {
 		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
 		prestado.set(DataComponents.CUSTOM_NAME, Texto.de(p.objeto.rareza().color + p.objeto.nombre() + (p.prueba() ? " &7(prueba)" : " &7(préstamo)")).withStyle(s -> s.withItalic(false)));
 		EN_MARCHA.put(j.getUUID(), p);
+		Feria.parar(j);
 		i.setItem(hueco, prestado);
 		i.setSelectedSlot(hueco);
 		j.connection.send(new ClientboundSetHeldSlotPacket(hueco));
