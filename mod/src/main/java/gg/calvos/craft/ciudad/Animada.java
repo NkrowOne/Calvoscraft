@@ -20,6 +20,8 @@ import org.joml.Matrix4f;
  */
 public final class Animada {
 	private static final int CADA = 2, SUAVE = 3;
+	/** Hasta dónde se calculan las posturas para quien no tiene el modpack: 16 veces lo que mide la criatura y, como poco, esto. Más lejos no se distingue si mueve los brazos. */
+	private static final double CERCA = 48;
 
 	private final Esqueleto esqueleto;
 	private final Esqueleto.Viva viva;
@@ -171,8 +173,9 @@ public final class Animada {
 				}
 			}
 		}
-		if (this.t % 20 == 0) {
-			this.hayOtros = PlayerLookup.tracking(this.piezas.getLast()).stream().anyMatch(j -> !tiene(j));
+		if (this.t % 10 == 0) {
+			double cerca = Math.max(CERCA, this.esqueleto.alto * 16);
+			this.hayOtros = PlayerLookup.tracking(this.piezas.getLast()).stream().anyMatch(j -> !tiene(j) && j.distanceToSqr(this.x, this.y, this.z) < cerca * cerca);
 		}
 		if (this.t % CADA == 0) {
 			if (this.hayOtros) {
