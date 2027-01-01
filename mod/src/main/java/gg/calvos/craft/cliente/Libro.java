@@ -40,6 +40,9 @@ public final class Libro {
 		Map.entry(SearchRecipeBookCategory.SMOKER, "Todas"), Map.entry(RecipeBookCategories.SMOKER_FOOD, "Alimentos")
 	);
 
+	/** Donde se escribe lo que se busca. */
+	private static EditBox caja;
+
 	private Libro() {
 	}
 
@@ -126,7 +129,8 @@ public final class Libro {
 	/** Coloca el buscador, el filtro y las flechas de las páginas. */
 	public static void repartir(int[] m, EditBox busca, AbstractWidget filtro, AbstractWidget antes, AbstractWidget despues) {
 		int x = m[0] + MARGEN, fin = m[0] + ANCHO - MARGEN;
-		busca.setHint(Component.literal("Buscar…").withColor(Recipiente.color().rotulo & 0xFFFFFF));
+		caja = busca;
+		busca.setHint(Component.empty());
 		CajaDelChat.letra(busca);
 		busca.setRectangle(fin - x - FILTRO - 3 - LUPA, RENGLON, x + LUPA, m[1] + BUSCA);
 		filtro.setRectangle(FILTRO, RENGLON, fin - FILTRO, m[1] + BUSCA);
@@ -300,6 +304,9 @@ public final class Libro {
 		}
 		Pintor p = Pintor.enPuntos(g);
 		Recipiente.buscador(p, r.tinte, 2 * (x - LUPA) + 1, 2 * y, 2 * (w + LUPA) - 1, 2 * h, escribiendo, false);
+		if (caja != null && caja.getValue().isEmpty()) {
+			Recipiente.pista(p, r.tinte, "Buscar…", 2 * (x - LUPA) + 1, 2 * y, 2 * h, escribiendo);
+		}
 		p.fin();
 		return true;
 	}

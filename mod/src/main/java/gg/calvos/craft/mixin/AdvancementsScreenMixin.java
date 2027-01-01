@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.cliente.Progresos;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.advancements.AdvancementHolder;
@@ -56,10 +57,10 @@ abstract class AdvancementsScreenMixin {
 	}
 
 	/** La primera vez se abre por «Minecraft»: el orden lo pone el servidor, y delante podía ir una categoría con un solo progreso. */
-	@WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;"))
-	private Object calvoscraft$primera(Iterator<AdvancementTab> todas, Operation<Object> suya) {
-		Object otra = suya.call(todas);
-		return Progresos.deSerie() ? this.tabs.entrySet().stream().filter(t -> t.getKey().id().equals(CALVOSCRAFT$MINECRAFT)).<Object>map(Map.Entry::getValue).findFirst().orElse(otra) : otra;
+	@WrapOperation(method = {"init", "onAdvancementsUpdated"}, at = @At(value = "INVOKE", target = "Ljava/util/Collection;iterator()Ljava/util/Iterator;"))
+	private Iterator<AdvancementTab> calvoscraft$primera(Collection<AdvancementTab> todas, Operation<Iterator<AdvancementTab>> suyo) {
+		Iterator<AdvancementTab> una = this.tabs.entrySet().stream().filter(t -> t.getKey().id().equals(CALVOSCRAFT$MINECRAFT)).map(Map.Entry::getValue).iterator();
+		return Progresos.deSerie() && una.hasNext() ? una : suyo.call(todas);
 	}
 
 	@Inject(method = "repositionElements", at = @At("TAIL"))

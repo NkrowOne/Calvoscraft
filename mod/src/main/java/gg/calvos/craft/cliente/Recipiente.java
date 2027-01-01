@@ -741,6 +741,11 @@ public final class Recipiente {
 		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? BLANCO : t.rotulo);
 	}
 
+	/** Lo que se puede escribir en un buscador vacío. Mientras se escribe, deja sitio al cursor, que parpadea delante. */
+	static void pista(Pintor p, Tinte t, String que, float x, float y, float h, boolean escribiendo) {
+		p.texto("gruesa_13", que, x + (escribiendo ? 50 : 36), y + h / 2 + 4, escribiendo ? ARGB.color(190, t.rotulo) : t.rotulo);
+	}
+
 	// ---- Las listas para elegir. Estas se dibujan después del fondo, cuando el juego pone cada pieza ----
 
 	static void opcion(GuiGraphicsExtractor g, Tinte t, float x, float y, float w, float h, int estado) {

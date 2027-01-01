@@ -717,7 +717,7 @@ public final class Recetario {
 		if (vacio && !escribiendo) {
 			for (String pista : new String[]{"Buscar objeto…", "Buscar…"}) {
 				if (p.mide("gruesa_13", pista) <= w - 45) {
-					p.texto("gruesa_13", pista, x + 36, y + h / 2 + 4, t.rotulo);
+					Recipiente.pista(p, t, pista, x, y, h, false);
 					break;
 				}
 			}

@@ -88,7 +88,7 @@ public final class Sociales {
 		busca = caja;
 		CajaDelChat.letra(busca);
 		busca.setRectangle(x + ancho - MARGEN - desde - ENTRE - LUPA, RENGLON, desde + ENTRE + LUPA, arriba);
-		busca.setHint(Component.literal(BUSCA).withColor(T.rotulo & 0xFFFFFF));
+		busca.setHint(Component.empty());
 		cuenta.setRectangle(Math.min(200, ancho - 2 * MARGEN), 20, s.width / 2 - Math.min(200, ancho - 2 * MARGEN) / 2, y + alto - MARGEN - 20);
 		return true;
 	}
@@ -178,9 +178,9 @@ public final class Sociales {
 		Pintor p = Pintor.enPuntos(g);
 		if (q.startsWith("widget/")) {
 			Recipiente.buscador(p, T, 2 * (x - LUPA), 2 * y, 2 * (w + LUPA), 2 * h, sobre, false);
-			if (sobre && busca.getValue().isEmpty()) {
+			if (busca.getValue().isEmpty()) {
 				// Al abrir la ventana ya se puede escribir, y el juego solo lo dice cuando no se puede.
-				p.texto("gruesa_13", BUSCA, 2 * x + 22, 2 * y + h + 4.5F, ARGB.color(190, T.rotulo));
+				Recipiente.pista(p, T, BUSCA, 2 * (x - LUPA), 2 * y, 2 * h, sobre);
 			}
 		} else {
 			recortar(p);
