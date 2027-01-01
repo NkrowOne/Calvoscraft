@@ -126,6 +126,7 @@ final class PruebasBedrock {
 		CAJAS.put("baul", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "&fMi baúl\n&7Página 1 de 3"));
 		CAJAS.put("mochila", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x4, "&fMochila grande\n&727 huecos para llevar contigo"));
 		CAJAS.put("paquete", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "&fPaquete para Calvito\n&7Introduce hasta 6 objetos y envíalo"));
+		CAJAS.put("lab", new Caja(net.minecraft.world.inventory.MenuType.CRAFTER_3x3, "&fMi baúl\n&7Página 1 de 3"));
 		CAJAS.put("cofre", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "Cofre"));
 		CAJAS.put("doble", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "Cofre grande"));
 		CAJAS.put("mesa", new Caja(net.minecraft.world.inventory.MenuType.CRAFTING, "Fabricación"));
