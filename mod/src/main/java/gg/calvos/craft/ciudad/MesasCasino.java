@@ -734,13 +734,14 @@ public final class MesasCasino {
 			if (dibujada) {
 				Adorno.Figura f = new Adorno.Figura(nivel, "suerte/flecha", j -> j.getUUID().equals(quien) && Adorno.conGraficos(j));
 				f.setBrightnessOverride(SalaSuerte.PLENA);
-				f.setBillboardConstraints(Display.BillboardConstraints.CENTER);
 				d = f;
 			} else {
 				Adorno.Letrero l = new Adorno.Letrero(nivel, gg.calvos.craft.juego.Texto.de("&e&l▼"), 1000, 0, j -> j.getUUID().equals(quien));
 				l.setFlags(Display.TextDisplay.FLAG_SHADOW);
 				d = l;
 			}
+			// Solo de lado a lado: si también se inclinara hacia quien mira, desde la grada quedaría detrás del cerdo.
+			d.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 			d.setViewRange(1);
 			d.setWidth(2);
 			d.setHeight(3);
@@ -777,6 +778,7 @@ public final class MesasCasino {
 			if (l == null || l.isRemoved()) {
 				l = this.puestos[cual] = new Adorno.Letrero(this.nivel, texto, 1000, 0, j -> !Adorno.esBedrock(j));
 				l.setFlags(Display.TextDisplay.FLAG_SHADOW);
+				l.setBillboardConstraints(Display.BillboardConstraints.VERTICAL);
 				l.setViewRange(1);
 				l.setWidth(2);
 				l.setHeight(3);

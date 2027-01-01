@@ -34,6 +34,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -157,6 +158,11 @@ public final class Vida {
 		e.addTag(ETIQUETA);
 		PROPIAS.add(e);
 		nivel.addFreshEntity(e);
+	}
+
+	/** Con las demás no se pelea: con estas sí. Son las criaturas de la caza y la figura con la que se ven en Bedrock. */
+	public static boolean sePelea(Entity e) {
+		return e instanceof Enemy || e instanceof FigurasBedrock.Doble;
 	}
 
 	static Pieza poner(double x, double y, double z, Supplier<Entity> crear) {
