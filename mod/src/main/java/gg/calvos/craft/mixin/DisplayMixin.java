@@ -6,6 +6,7 @@ import gg.calvos.craft.cliente.Figuras;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -13,6 +14,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -28,6 +32,24 @@ abstract class DisplayMixin extends Entity implements Figuras.Figura, Esqueletos
 	private AABB cullingBoundingBox;
 	@Shadow
 	private boolean noCulling;
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Integer> DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID;
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Integer> DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID;
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Vector3fc> DATA_TRANSLATION_ID;
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Vector3fc> DATA_SCALE_ID;
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Quaternionfc> DATA_LEFT_ROTATION_ID;
+	@Shadow
+	@Final
+	private static EntityDataAccessor<Quaternionfc> DATA_RIGHT_ROTATION_ID;
 	/** Si lo de abajo sigue valiendo. */
 	@Unique
 	private boolean calvoscraft$medida;
@@ -72,6 +94,21 @@ abstract class DisplayMixin extends Entity implements Figuras.Figura, Esqueletos
 		this.calvoscraft$pieza = p;
 		this.calvoscraft$movida = null;
 		this.calvoscraft$estado = null;
+		Figuras.cambia();
+	}
+
+	@Override
+	public Esqueletos.Pieza calvoscraft$pieza() {
+		return this.calvoscraft$pieza;
+	}
+
+	/** La postura de una criatura no se mira: la calcula el cliente. Lo demás, como el objeto o la luz, obliga a preparar la pieza otra vez. */
+	@Inject(method = "onSyncedDataUpdated", at = @At("TAIL"))
+	private void calvoscraft$otra(EntityDataAccessor<?> cual, CallbackInfo ci) {
+		if (this.calvoscraft$pieza != null && cual != DATA_TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS_ID && cual != DATA_TRANSFORMATION_INTERPOLATION_DURATION_ID && cual != DATA_TRANSLATION_ID && cual != DATA_SCALE_ID
+			&& cual != DATA_LEFT_ROTATION_ID && cual != DATA_RIGHT_ROTATION_ID) {
+			this.calvoscraft$pieza.olvidar();
+		}
 	}
 
 	@Inject(method = "renderState", at = @At("RETURN"), cancellable = true)
@@ -147,7 +184,9 @@ abstract class DisplayMixin extends Entity implements Figuras.Figura, Esqueletos
 	public void calvoscraft$guardar(EntityRenderState estado, int tic) {
 		// La mancha redonda del suelo depende de la distancia, y quien va montado se mueve con otro.
 		boolean vale = estado instanceof DisplayEntityRenderState && estado.shadowRadius == 0 && estado.shadowPieces.isEmpty() && estado.leashStates == null && estado.passengerOffset == null && !this.isPassenger();
-		if (vale) {
+		if (this.calvoscraft$pieza != null) {
+			Directas.criatura(estado, this.calvoscraft$pieza, vale);
+		} else if (vale) {
 			Directas.heredar(this.calvoscraft$estado, estado);
 		}
 		this.calvoscraft$estado = vale ? (DisplayEntityRenderState) estado : null;

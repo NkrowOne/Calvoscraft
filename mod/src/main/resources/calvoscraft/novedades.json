@@ -1,6 +1,23 @@
 {
  "actualizaciones": [
   {
+   "id": "esbirros-renovados",
+   "version": "2.3",
+   "resumen": "los esbirros, con figuras y movimientos nuevos",
+   "apartados": [
+    {
+     "icono": "iron_axe",
+     "dibujo": "juego_esbirros",
+     "titulo": "Esbirros renovados",
+     "cambios": [
+      "El Alcaide, la Saetera y el Verdugo estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
+      "Ahora andan, atacan, rugen y caen con movimientos nuevos. Fíjate en cómo se preparan y sabrás qué ataque viene.",
+      "El daño llega en el instante en que golpea su arma: aprovecha el aviso para apartarte."
+     ]
+    }
+   ]
+  },
+  {
    "id": "guardia-rumores-rango",
    "version": "2.2",
    "resumen": "la guardia de la fortaleza, historia semanal y amigos con solicitud",

@@ -61,10 +61,11 @@ def alcaide():
     brazo(f, "b", (16.6, 15, 0.6), 9, (0, -13.4, -2.4), (30, 0, 16), (44, 0, -6))
     f.hueso("mango", "mano_a", (0, 0, 0), (-66, 0, 8))
     f.hueso("bola", "mango", (0, 0, -8.4), cuelga=dict(largo=(0, -15, 0), fuerza=70, freno=6, peso=0.9, suelo=8.3))
-    f.hueso("puerta", "mano_b", (0, 0, -5.6), (-76, -8, -8))
+    f.hueso("puerta", "mano_b", (0, 0, 0), (-76, -8, -8))
+    f.hueso("hoja", "puerta", (-1.5, 5.2, -6.4))  # la sujeta por detrás, por un asa: gire como gire, los nudillos no salen por delante
     f.hueso("llaves", "cadera", (-9.0, -1.4, -10.6), cuelga=dict(largo=(0, -8, 0), fuerza=110, freno=4, peso=0.9, suelo=4.5))
     poner_piezas(f, "alcaide", {"cadera": "cadera", "torso": "torso", "cabeza": "cabeza", "mandibula": "mandibula", "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante", "mango": "mango", "bola": "bola",
-                                "puerta": "puerta", "llaves": "llaves", "muslo0": "muslo", "muslo1": "muslo", "cana0": "cana", "cana1": "cana", "pie0": "pie", "pie1": "pie"})
+                                "hoja": "puerta", "llaves": "llaves", "muslo0": "muslo", "muslo1": "muslo", "cana0": "cana", "cana1": "cana", "pie0": "pie", "pie1": "pie"})
 
     # Respira con todo el cuerpo y pasa el peso de una pierna a otra.
     f.marcha("reposo", 4.0, rumbo="quieto", claves=[
@@ -83,15 +84,22 @@ def alcaide():
     girarse(f, 1.5, 2.6)
     f.mira("cabeza", 0.75, 25, 45).mira("torso", 0.2, 8, 14)
 
-    # El mazazo: la bola sube por detrás de la cabeza, se queda un instante arriba y cae con todo el cuerpo detrás.
+    # El mazazo: hace girar la bola por encima de la cabeza, la lleva detrás y la descarga con todo el cuerpo.
     clavado = {"cadera": dict(sitio=(0, -3.6, -4), giro=(-6, 0, 0)), "torso": (-38, -12, 0), "cabeza": (24, 8, 0), "@mano_a": dict(en=(-8, 15, -29)), "mango": M(-34, 0, 0), "@mano_b": dict(en=(27, 17, -4)), "puerta": M(14, -50, -16),
                "@pie0": (0, 0, -7), "@pie1": (0, 0, 5), "mandibula": (-16, 0, 0), "bola": dict(giro=M(48, 0, 0), peso=0.25)}
+    bola = lambda rumbo, sube, peso=0.0: dict(giro=M(-90 - sube, rumbo, 0), peso=peso)  # hacia dónde tira de la cadena: 0, atrás; -90, su lado; -180, delante; -270, por encima de la cabeza
     f.gesto("maza", [
         (0, {}),
-        (0.3, {"cadera": dict(sitio=(-1, -2.6, 1.5), giro=(0, 0, 0)), "torso": (-12, 12, 0), "cabeza": (8, -8, 0), "@mano_a": dict(en=(-19, 15, -12)), "mango": M(-20, 0, 0), "@mano_b": dict(en=(20, 20, -15)), "puerta": M(0, -14, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)}),
-        (0.85, {"cadera": dict(sitio=(0, 0.9, 3.5), giro=(4, 0, 0)), "torso": (16, 18, 3), "cabeza": (4, -14, 0), "@mano_a": dict(en=(-15, 58, 6)), "mango": M(66, 0, 0), "bola": dict(giro=M(0, 0, 0), peso=0.9), "@mano_b": dict(en=(24, 30, -12)), "puerta": M(-6, -30, -10), "@pie0": (0, 4.5, -3), "mandibula": (-10, 0, 0)}),
-        (1.22, {"cadera": dict(sitio=(0, 0.6, 4.2), giro=(5, 0, 0)), "torso": (20, 22, 3), "cabeza": (2, -16, 0), "@mano_a": dict(en=(-14, 59, 10)), "mango": M(96, 0, 0), "bola": dict(giro=M(-62, 0, 0), peso=0.15), "@mano_b": dict(en=(25, 32, -10)), "puerta": M(-8, -34, -14), "@pie0": (0, 6, -5), "mandibula": (-20, 0, 0)}),
-        (1.36, {"@mano_a": dict(en=(-11, 52, -18)), "mango": M(20, 0, 0), "bola": dict(giro=M(75, 0, 0), peso=0.0), "torso": (-8, 0, 0), "@pie0": (0, 1, -7)}, "golpe"),
+        (0.26, {"cadera": dict(sitio=(-1, -2.6, 1.5), giro=(0, 0, 0)), "torso": (-14, 16, 0), "cabeza": (10, -12, 0), "@mano_a": dict(en=(-27, 19, -6)), "mango": M(-50, 50, 0), "bola": bola(-60, -60, 0.6), "@mano_b": dict(en=(20, 20, -15)), "puerta": M(0, -14, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)}),
+        (0.5, {"cadera": dict(sitio=(-0.5, -1, 2)), "torso": (2, 10, -4), "cabeza": (4, -8, 4), "@mano_a": dict(en=(-32, 42, 2)), "mango": M(40, 70, 0), "bola": bola(-70, -20)}),
+        (0.66, {"cadera": dict(sitio=(0.6, 0.6, 2.6)), "torso": (6, 4, -5), "cabeza": (6, -6, 8), "@mano_a": dict(en=(-21, 57, 2)), "mango": M(80, 40, 0), "bola": bola(-125, 6), "@mano_b": dict(en=(24, 28, -13)), "puerta": M(-4, -24, -6)}),
+        (0.8, {"bola": bola(-195, 18)}, "lineal"),
+        (0.95, {"torso": (10, 6, -2), "@mano_a": dict(en=(-20, 58, 4)), "mango": M(86, 40, 0), "bola": bola(-270, 32), "mandibula": (-10, 0, 0)}, "lineal"),
+        (1.08, {"bola": bola(-330, 14)}, "lineal"),
+        (1.2, {"cadera": dict(sitio=(0, 0.6, 4.2), giro=(5, 0, 0)), "torso": (20, 22, 3), "cabeza": (2, -16, 0), "@mano_a": dict(en=(-17, 59, 9)), "mango": M(96, 0, 0), "bola": bola(-360, -6), "@mano_b": dict(en=(25, 32, -10)), "puerta": M(-8, -34, -14), "@pie0": (0, 6, -5), "mandibula": (-20, 0, 0)}),
+        (1.3, {"@mano_a": dict(en=(-16, 60, 2)), "mango": M(80, 0, 0), "bola": bola(-360, 84), "torso": (12, 14, 2), "@pie0": (0, 4, -6)}, "golpe"),
+        (1.37, {"@mano_a": dict(en=(-15, 54, -16)), "mango": M(30, 0, 0), "bola": bola(-360, 148), "torso": (-8, 0, 0), "@pie0": (0, 1, -7)}, "lineal"),
+        (1.44, {"@mano_a": dict(en=(-12, 34, -29)), "mango": M(-6, 0, 0), "bola": bola(-360, 196), "torso": (-26, -8, 0)}, "lineal"),
         (1.5, {**clavado, "mandibula": (-22, 0, 0)}, "frena"),
         (1.66, {"cadera": dict(sitio=(0, -2.4, -3.4), giro=(-4, 0, 0)), "torso": (-31, -12, 0), "cabeza": (17, 8, 0)}),
         (1.9, clavado)],
@@ -105,23 +113,23 @@ def alcaide():
         (0, {}),
         (0.45, {"cadera": dict(sitio=(0, -2.4, 0), giro=(0, 16, 0)), "torso": (-6, 46, 0), "cabeza": (4, -50, 0), "@mano_a": dict(en=(-26, 27, 18)), "mango": M(10, 120, 0), "brazo_b": (10, 0, 20), "@pie1": (0, 0, 5), "mandibula": (-12, 0, 0)}),
         (1.0, {"cadera": dict(sitio=(0, -3.2, 0), giro=(0, 20, 0)), "torso": (-8, 56, 0), "cabeza": (4, -60, 0), "@mano_a": dict(en=(-25, 29, 22)), "mango": M(14, 132, 0), "mandibula": (-18, 0, 0)}),
-        (1.2, {"cadera": dict(sitio=(0, -2.4, 0), giro=(0, -6, 0)), "torso": (-4, -10, -6), "cabeza": (4, 0, 0), "@mano_a": dict(en=(-34, 33, -4)), "mango": M(8, 90, 0), "bola": dict(giro=M(0, 0, -60), peso=0.1)}, "golpe")],
+        (1.2, {"cadera": dict(sitio=(0, -3.6, 0), giro=(0, -6, 0)), "torso": (-6, -10, 2), "cabeza": (6, 0, 0), "@mano_a": dict(en=(-33, 23, -4)), "mango": M(-4, 90, 0), "bola": dict(giro=M(0, 0, -66), peso=0.1)}, "golpe")],
         marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
-    vuelta = {"cadera": dict(sitio=(0, -2, 0), giro=(0, -10, 0)), "torso": (4, -16, -12), "cabeza": (2, -14, 8), "@mano_a": dict(en=(-36, 33, -2)), "mango": M(6, 90, 0), "bola": dict(giro=M(0, 0, -78), peso=0.0), "brazo_b": (-20, 0, 52), "ante_b": (-20, 0, 0), "mandibula": (-20, 0, 0)}
-    f.gesto("gira", [(0, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 3, 0)}), (0.265, {**vuelta, "@pie0": (0, 3, 0), "@pie1": (0, 0, 0), "cadera": dict(sitio=(0, -2.8, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 3, 0)})], bucle=True, entra=0.12, ondas=0, mirada=0)
-    # Detrás de la puerta: avanza encogido y acaba con un portazo.
-    f.gesto("cubre", [
-        (0, {}), (0.3, {"torso": (-16, -18, 0), "cabeza": (2, 16, 0), "@mano_b": dict(en=(5, 25, -25)), "puerta": M(3, 0, 0), "brazo_a": (-40, 0, -10), "ante_a": (20, 0, 0)}, "rebota"),
-        (0.9, {"torso": (-18, -18, 0), "cabeza": (4, 18, 0), "@mano_b": dict(en=(5, 24, -24.4)), "puerta": M(5, 0, 0)}), (1.5, {"torso": (-16, -18, 0), "cabeza": (2, 14, 0), "@mano_b": dict(en=(5, 25, -25)), "puerta": M(3, 0, 0)})], anda=1, entra=0.15, mirada=0.5)
+    # Agachado, para que la bola pase a la altura de un jugador.
+    vuelta = {"cadera": dict(sitio=(0, -4, 0), giro=(0, -10, 0)), "torso": (-4, -16, -2), "cabeza": (6, -14, 4), "@mano_a": dict(en=(-34, 21, -2)), "mango": M(-6, 90, 0), "bola": dict(giro=M(0, 0, -82), peso=0.0), "brazo_b": (-20, 0, 52), "ante_b": (-20, 0, 0), "mandibula": (-20, 0, 0)}
+    f.gesto("gira", [(0, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 3, 0)}), (0.265, {**vuelta, "@pie0": (0, 3, 0), "@pie1": (0, 0, 0), "cadera": dict(sitio=(0, -4.8, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 3, 0)})], bucle=True, entra=0.12, ondas=0, mirada=0)
+    # Detrás de la puerta: avanza encogido, con ese hombro por delante, y acaba con un portazo.
+    tapa = lambda baja, asoma: {"torso": (-13 - baja, 26, 0), "cabeza": (4 + baja, -24 + asoma, 0), "@mano_b": dict(en=(6, 25 - baja * 0.4, -29)), "puerta": M(3 + baja, 2, 0), "brazo_a": (-30, 0, -12), "ante_a": (10, 0, 0)}
+    f.gesto("cubre", [(0, {}), (0.3, tapa(1, 0), "rebota"), (0.9, tapa(4, 5)), (1.5, tapa(1, -3))], anda=1, entra=0.15, mirada=0.4)
     f.gesto("portazo", [
-        (0, {"torso": (-16, -18, 0), "cabeza": (2, 16, 0), "@mano_b": dict(en=(5, 25, -25)), "puerta": M(3, 0, 0), "brazo_a": (-40, 0, -10), "ante_a": (20, 0, 0)}),
-        (0.14, {"cadera": dict(sitio=(0, -1.5, 3)), "torso": (4, -24, 0), "cabeza": (0, 22, 0), "@mano_b": dict(en=(12, 26, -14)), "puerta": M(8, 20, 0)}, "frena"),
-        (0.24, {"cadera": dict(sitio=(0, -2.5, -6)), "torso": (-22, 34, 0), "cabeza": (8, -30, 0), "@mano_b": dict(en=(-1, 26, -35)), "puerta": M(-6, -8, 0), "@pie0": (0, 0, -8), "mandibula": (-22, 0, 0)}, "golpe"),
-        (0.42, {"cadera": dict(sitio=(0, -2, -5)), "torso": (-18, 28, 0), "@mano_b": dict(en=(1, 26, -32)), "puerta": M(2, -4, 0)}, "rebota"),
+        (0, tapa(1, 0)),
+        (0.14, {"cadera": dict(sitio=(0, -1.5, 3)), "torso": (4, -6, 0), "cabeza": (4, 6, 0), "@mano_b": dict(en=(13, 27, -19)), "puerta": M(6, 14, 0)}, "frena"),
+        (0.24, {"cadera": dict(sitio=(0, -2.5, -6)), "torso": (-22, 42, 0), "cabeza": (12, -38, 0), "@mano_b": dict(en=(2, 27, -40)), "puerta": M(-6, -6, 0), "brazo_a": (-10, 0, -34), "ante_a": (20, 0, 0), "@pie0": (0, 0, -8), "mandibula": (-22, 0, 0)}, "golpe"),
+        (0.42, {"cadera": dict(sitio=(0, -2, -5)), "torso": (-18, 36, 0), "@mano_b": dict(en=(4, 27, -37)), "puerta": M(2, -4, 0)}, "rebota"),
         (0.75, {"cadera": dict(sitio=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_b": (0, 0, 0), "puerta": (0, 0, 0), "brazo_a": (0, 0, 0), "ante_a": (0, 0, 0), "@pie0": (0, 0, 0), "mandibula": (0, 0, 0)})],
         marcas={"golpe": 0.24}, entra=0.06, mirada=0.3)
-    comunes(f, arma={"@mano_a": dict(en=(-24, 14, -10)), "mango": M(-30, 0, 0)}, otra={"@mano_b": dict(en=(20, 15, -13)), "puerta": M(-10, -14, 6)},
-            arriba={"@mano_a": dict(en=(-25, 46, -6)), "mango": M(64, 0, 0), "@mano_b": dict(en=(27, 30, -8)), "puerta": M(0, -34, -16)}, tumbado=8.5, boca=-26)
+    comunes(f, arma={"@mano_a": dict(en=(-27, 14, -12)), "mango": M(15, 35, 0)}, otra={"@mano_b": dict(en=(25, 14, -12)), "puerta": M(-6, -30, 8)},
+            arriba={"@mano_a": dict(en=(-36, 42, -3)), "mango": M(30, 84, 0), "@mano_b": dict(en=(27, 30, -8)), "puerta": M(0, -34, -16)}, tumbado=8.5, boca=-26, caida={"mango": M(0, 80, 0)})
     return f
 
 
@@ -172,36 +180,40 @@ def saetera():
     f.muelle("capa0", "gz", fuerza=40, freno=6, lado=4, giro=6, tope=24).muelle("capa1", "gz", fuerza=24, freno=4.5, lado=5, giro=9, tope=30)
     f.onda("capa1", "gx", 3.2, 0.42).onda("capa1", "gz", 2.2, 0.31, 0.3).onda("capa0", "gx", 1.2, 0.42, 0.18)
 
-    # Tira: se pone de lado, tensa hasta la mejilla, aguanta y suelta. Luego coge otra flecha de la espalda.
+    # Tira: se pone de lado, con la flecha junto a la mejilla, tensa, aguanta y suelta. Luego se lleva la mano a la espalda y coge otra.
+    codo = {"lado": (-1, 0.1, 0.3), "tenso": (-0.6, 0.6, -0.5), "espalda": (-0.9, 0.6, 0.3)}
+
     def tiro(grados, pecho, mano):
         """@param grados lo que sube la flecha @param pecho el torso tenso @param mano dónde queda la que sujeta el arco"""
-        listo = {"cadera": dict(sitio=(0, -2.2, 0), giro=(0, 24, 0)), "torso": pecho, "cabeza": (-pecho[0] * 0.5 + grados * 0.35, -62, 0), "@mano_b": dict(en=mano), "arco": M(grados, 0, 0), "@pie0": (1.5, 0, -6.5), "@pie1": (-1.5, 0, 5.5)}
-        return listo
+        return {"cadera": dict(sitio=(0, -2.2, 0), giro=(0, 28, 0)), "torso": pecho, "cabeza": (grados * 0.35 - pecho[0] * 0.5, -28 - pecho[1], 4 - pecho[2] * 0.6), "@mano_b": dict(en=mano), "arco": M(grados, 0, 0), "@mano_a": dict(codo=codo["tenso"]),
+                "@pie0": (1.5, 0, -6.5), "@pie1": (-1.5, 0, 5.5)}
 
     def dispara(nombre, grados, pecho, mano):
         l = tiro(grados, pecho, mano)
-        hacia = np.array((0, np.sin(np.radians(grados)), -np.cos(np.radians(grados))))
-        cerca, suelta = np.array(mano) - hacia * 11, np.array(mano) - hacia * (NUCA + 12.5)
+        mano, hacia = np.array(mano, float), np.array((0, np.sin(np.radians(grados)), -np.cos(np.radians(grados))))
+        suelta = mano - hacia * (NUCA + 12.5)
+        otra = {"@mano_b": dict(en=(-3, 37, -20)), "arco": M(grados * 0.3, 0, 0), "@mano_a": dict(codo=codo["lado"])}
         f.gesto(nombre, [
             (0, {"flecha": dict(talla=1.0), **tensa(0)}),
-            (0.3, {**l, "torso": (pecho[0] * 0.5, -6, 0), "cabeza": (0, -22, 0), "@mano_b": dict(en=cerca - (2, 0, 0)), **tensa(0), "@pie0": (1.5, 2.5, -4)}),
+            (0.3, {**l, **otra, "torso": (pecho[0] * 0.5, -4, 0), "cabeza": (0, -20, 0), **tensa(0), "@pie0": (1.5, 2.5, -4)}),
             (0.75, {**l, **tensa(11), "mandibula": (0, 0, 0)}),
-            (1.06, {**l, **tensa(12.5), "cadera": dict(sitio=(0, -2.8, 0.6), giro=(0, 24, 0)), "torso": (pecho[0] + 2, pecho[1] + 3, 0), "flecha": dict(talla=1.0)}),
+            (1.06, {**l, **tensa(12.5), "cadera": dict(sitio=(0, -2.8, 0.6), giro=(0, 28, 0)), "torso": (pecho[0] + 1, pecho[1] + 3, pecho[2] + 1), "flecha": dict(talla=1.0)}),
             (1.1, {**tensa(0), "flecha": dict(talla=0.01)}, "salta"),
-            (1.15, {**tensa(-2.4), "@mano_b": dict(en=(mano[0], mano[1] + 1.4, mano[2] - 0.5)), "arco": M(grados + 9, 0, 0), "torso": (pecho[0] + 7, pecho[1] + 9, 0), "mandibula": (-22, 0, 0)}, "frena"),
+            (1.15, {**tensa(-2.4), "@mano_b": dict(en=mano + (0, 1.4, -0.5)), "arco": M(grados + 9, 0, 0), "torso": (pecho[0] + 4, pecho[1] + 6, pecho[2] + 5), "mandibula": (-22, 0, 0)}, "frena"),
             (1.21, tensa(1.3)), (1.27, {**tensa(-0.6), "arco": M(grados - 3, 0, 0)}), (1.34, tensa(0)),
-            (1.5, {**l, "torso": (4, 20, 0), "cabeza": (0, -26, 6), "arco": M(-16, 0, -6), "@mano_b": dict(en=(13, 33, -18))}),
-            (1.78, {"flecha": dict(talla=0.01)}), (1.8, {"flecha": dict(talla=1.0), "@mano_b": dict(en=(3, 37, -17)), "arco": M(-8, 0, -4), "torso": (0, 2, 0), "cabeza": (4, -8, 0)}),
+            (1.5, {**l, "torso": (4, 14, 0), "cabeza": (0, -36, 6), "arco": M(-16, 0, -6), "@mano_b": dict(en=(9, 33, -20)), "@mano_a": dict(codo=codo["espalda"])}),
+            (1.78, {"flecha": dict(talla=0.01)}), (1.8, {"flecha": dict(talla=1.0), **otra, "arco": M(-6, 0, -3), "torso": (0, 0, 0), "cabeza": (4, -16, 0)}),
             (2.1, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_b": (0, 0, 0), "arco": (0, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)})],
             marcas={"golpe": 1.1}, entra=0.14, ondas=0.6, mirada=0.35,
-            agarra={"mano_a": [(0, "nuca", (0, 0, 0), 0.0), (0.28, "nuca", (0, 0, 0), 1.0), (1.095, "nuca", (0, 0, 0), 1.0), (1.1, None, suelta, 1.0), (1.17, None, suelta - hacia * 5 - (3, 0, 0), 1.0), (1.45, "torso", (-5, 20, 9), 1.0), (1.55, "torso", (-5, 20, 9), 1.0), (1.8, "nuca", (0, 0, 0), 1.0), (2.1, "nuca", (0, 0, 0), 0.0)]})
+            agarra={"mano_a": [(0, "nuca", (0, 0, 0), 0.0), (0.28, "nuca", (0, 0, 0), 1.0), (1.095, "nuca", (0, 0, 0), 1.0), (1.1, None, suelta, 1.0), (1.17, None, suelta - hacia * 5 - (3, 0, 0), 1.0), (1.29, "torso", (-15, 21, 5), 1.0), (1.4, "torso", (-9, 25, 12), 1.0), (1.49, "torso", (2, 23, 11.5), 1.0),
+                               (1.56, "torso", (2, 23, 11.5), 1.0), (1.64, "torso", (-9, 25, 12), 1.0), (1.71, "torso", (-15, 20, 3), 1.0), (1.8, "nuca", (0, 0, 0), 1.0), (2.1, "nuca", (0, 0, 0), 0.0)]})
 
-    dispara("apunta", 0, (-3, 34, 0), (7, 41, -27))
-    dispara("lluvia", 56, (16, 30, 0), (8, 56, -18))
+    dispara("apunta", 0, (-3, 46, 0), (-10.5, 39, -24))
+    dispara("lluvia", 56, (0, 46, 14), (-10.5, 55, -14))
     # Una flecha cada cuarto de segundo, sin bajar el arco.
-    l = {**tiro(0, (-6, 0, 0), (3, 40, -19)), "cabeza": (4, -26, 0)}
-    f.gesto("rafaga", [(0, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}), (0.05, {**tensa(-1.6), "arco": M(7, 0, 0), "torso": (-2, 5, 0), "@mano_b": dict(en=(3, 41.2, -18))}, "frena"), (0.09, {"flecha": dict(talla=0.01)}), (0.1, {"flecha": dict(talla=1.0), **tensa(0)}),
-                       (0.21, {**l, **tensa(12.5)}), (0.245, {**tensa(12.5), "flecha": dict(talla=1.0)}), (0.25, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}, "salta")],
+    l = tiro(0, (-5, 18, 0), (-10.5, 39, -19))
+    f.gesto("rafaga", [(0, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}), (0.05, {**tensa(-1.6), "arco": M(7, 0, 0), "torso": (-2, 13, 2), "@mano_b": dict(en=(-10.5, 40.2, -18))}, "frena"), (0.09, {"flecha": dict(talla=0.01)}), (0.1, {"flecha": dict(talla=1.0), **tensa(0)}),
+                       (0.21, {**l, **tensa(11)}), (0.245, {**tensa(11), "flecha": dict(talla=1.0)}), (0.25, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}, "salta")],
             bucle=True, entra=0.05, ondas=0.6, mirada=0.4, agarra={"mano_a": ("nuca", (0, 0, 0))})
     # El salto lo sube el servidor; aquí encoge las piernas y se estira para caer.
     dobla = lambda a, b: {"muslo0": (a, 0, 4), "cana0": (-a * 1.5, 0, 0), "pie0": (a * 0.3 - 20, 0, 0), "muslo1": (b, 0, -4), "cana1": (-b * 1.5, 0, 0), "pie1": (b * 0.3 - 20, 0, 0)}
@@ -254,33 +266,39 @@ def verdugo():
         (0.45, {"cadera": dict(sitio=(-1.5, -3, 1.5), giro=(0, 24, 0)), "torso": (-6, 42, 0), "cabeza": (4, -58, 0), "@mano_a": dict(en=(-25, 37, 12)), "hacha": M(16, 64, 74), "brazo_b": (46, 0, 10), "ante_b": (20, 0, 0), "@pie1": (0, 0, 5)}),
         (0.76, {"cadera": dict(sitio=(-1.8, -3.6, 2), giro=(0, 28, 0)), "torso": (-6, 48, 0), "cabeza": (4, -66, 0), "@mano_a": dict(en=(-24, 39, 15)), "hacha": M(18, 74, 70), "@pie0": (0, 3, -3)}),
         (0.83, {"cadera": dict(sitio=(0, -3.4, -2), giro=(0, -6, 0)), "torso": (-9, 20, 0), "@mano_a": dict(en=(-28, 34, -4)), "hacha": M(4, 10, 88), "@pie0": (0, 1, -7)}),
-        (0.9, {"cadera": dict(sitio=(1, -3.8, -4), giro=(0, -20, 0)), "torso": (-14, -22, 0), "cabeza": (8, 30, 0), "@mano_a": dict(en=(-9, 30, -26)), "hacha": M(0, -84, 92), "brazo_b": (-34, 0, 30), "ante_b": (10, 0, 0), "@pie0": (0, 0, -8)}, "lineal"),
-        (1.0, {"cadera": dict(sitio=(1.6, -3.6, -4), giro=(0, -28, 0)), "torso": (-14, -48, 0), "cabeza": (8, 60, 0), "@mano_a": dict(en=(10, 30, -20)), "hacha": M(0, -160, 94)}, "frena"),
-        (1.2, {"torso": (-16, -52, 0), "@mano_a": dict(en=(12, 28, -18)), "hacha": M(-6, -172, 100)}),
+        (0.865, {"cadera": dict(sitio=(0.5, -4.6, -3), giro=(0, -13, 0)), "torso": (-16, -2, 0), "@mano_a": dict(en=(-21, 27, -23)), "hacha": M(2, -38, 95)}, "lineal"),
+        (0.9, {"cadera": dict(sitio=(1, -5.6, -4), giro=(0, -20, 0)), "torso": (-22, -22, 0), "cabeza": (14, 30, 0), "@mano_a": dict(en=(-9, 21, -31)), "hacha": M(0, -84, 96), "brazo_b": (-34, 0, 30), "ante_b": (10, 0, 0), "@pie0": (0, 0, -8)}, "lineal"),
+        (1.0, {"cadera": dict(sitio=(1.6, -5.6, -4), giro=(0, -28, 0)), "torso": (-22, -48, 0), "cabeza": (14, 60, 0), "@mano_a": dict(en=(11, 18, -25)), "hacha": M(0, -158, 94)}, "frena"),
+        (1.18, {"torso": (-23, -52, 0), "@mano_a": dict(en=(13, 18, -22)), "hacha": M(-4, -168, 88)}),
+        # Vuelve por delante, con el hacha en alto.
+        (1.38, {"cadera": dict(sitio=(0.8, -2.4, -2), giro=(0, -12, 0)), "torso": (-10, -22, 0), "cabeza": (5, 28, 0), "@mano_a": dict(en=(-3, 30, -28)), "hacha": M(0, -96, 62)}, "lineal"),
+        (1.52, {"@mano_a": dict(en=(-16, 28, -21)), "hacha": M(0, -24, 58)}, "lineal"),
         (1.7, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_a": (0, 0, 0), "hacha": (0, 0, 0), "brazo_b": (0, 0, 0), "ante_b": (0, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0)})],
         marcas={"golpe": 0.9}, entra=0.1, ondas=0.4, mirada=0.3)
     f.gesto("abre", [
         (0, {}),
         (0.5, {"cadera": dict(sitio=(0, -3.4, 0), giro=(0, 22, 0)), "torso": (-10, 46, 0), "cabeza": (6, -60, 0), "@mano_a": dict(en=(-24, 31, 14)), "hacha": M(0, 50, 84), "brazo_b": (50, 0, 16), "ante_b": (20, 0, 0), "@pie1": (0, 0, 5)}),
         (1.05, {"cadera": dict(sitio=(0, -4.6, 0), giro=(0, 28, 0)), "torso": (-14, 56, 0), "cabeza": (8, -70, 0), "@mano_a": dict(en=(-22, 29, 17)), "hacha": M(0, 64, 84)}),
-        (1.2, {"cadera": dict(sitio=(0, -3, 0), giro=(0, -4, 0)), "torso": (-6, -6, -4), "cabeza": (4, 0, 0), "@mano_a": dict(en=(-33, 34, -3)), "hacha": M(0, 0, 90), "brazo_b": (0, 0, 50)}, "golpe")], marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
-    vuelta = {"cadera": dict(sitio=(0, -3, 0), giro=(0, -10, 0)), "torso": (-2, -16, -9), "cabeza": (4, -12, 9), "@mano_a": dict(en=(-34, 34, 0)), "hacha": M(0, 8, 92), "brazo_b": (-10, 0, 68), "ante_b": (10, 0, 0), "tela": dict(giro=M(38, 0, -30), peso=0.1), "punta": (-30, 0, 16)}
-    f.gesto("gira", [(0, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 4, 0)}), (0.265, {**vuelta, "@pie0": (0, 4, 0), "@pie1": (0, 0, 0), "cadera": dict(sitio=(0, -4, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 4, 0)})], bucle=True, entra=0.1, ondas=0, mirada=0)
+        (1.2, {"cadera": dict(sitio=(0, -5.4, 0), giro=(0, -4, 0)), "torso": (-8, -6, 2), "cabeza": (6, 0, 0), "@mano_a": dict(en=(-31, 23, -3)), "hacha": M(0, 0, 100), "brazo_b": (0, 0, 50)}, "golpe")], marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
+    # Agachado, para que el hacha pase a la altura de un jugador.
+    vuelta = {"cadera": dict(sitio=(0, -6, 0), giro=(0, -10, 0)), "torso": (-8, -16, -2), "cabeza": (8, -12, 4), "@mano_a": dict(en=(-32, 21, 0)), "hacha": M(0, 8, 102), "brazo_b": (-10, 0, 68), "ante_b": (10, 0, 0), "tela": dict(giro=M(38, 0, -30), peso=0.1), "punta": (-30, 0, 16)}
+    f.gesto("gira", [(0, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 4, 0)}), (0.265, {**vuelta, "@pie0": (0, 4, 0), "@pie1": (0, 0, 0), "cadera": dict(sitio=(0, -7, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 4, 0)})], bucle=True, entra=0.1, ondas=0, mirada=0)
     # Salta con el hacha a dos manos y la clava al caer. Lo sube el servidor: un segundo de carrerilla y 0,8 en el aire.
-    clavado = {"cuerpo": dict(sitio=(0, 0, 0)), "cadera": dict(sitio=(0, -6.5, 0), giro=(-10, 0, 0)), "torso": (-44, 0, 0), "cabeza": (34, 0, 0), "@mano_a": dict(en=(0.5, 17, -25)), "hacha": M(-106, 0, 0), "@pie0": (1, 0, -7), "@pie1": (-1, 0, 6)}
+    dos = lambda en, x, y, z: {"@mano_a": dict(en=en, codo=(-x, y, z)), "@mano_b": dict(codo=(x, y, z))}  # los dos brazos, con los codos hacia fuera
+    clavado = {"cuerpo": dict(sitio=(0, 0, 0)), "cadera": dict(sitio=(0, -6.5, 0), giro=(-10, 0, 0)), "torso": (-38, 0, 0), "cabeza": (32, 0, 0), **dos((-2, 15, -28), 1, 0.1, 0.1), "hacha": M(-102, 0, 0), "@pie0": (1, 0, -7), "@pie1": (-1, 0, 6)}
     juntas = lambda t, c: (t, "hacha", (0, -6, 0), c)
     f.gesto("salta", [
         (0, {}),
-        (0.5, {"cadera": dict(sitio=(0, -6, 1), giro=(-8, 0, 0)), "torso": (-20, 0, 0), "cabeza": (24, 0, 0), "@mano_a": dict(en=(-7, 20, -18)), "hacha": M(-40, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0)}),
-        (0.94, {"cadera": dict(sitio=(0, -7.4, 2), giro=(-10, 0, 0)), "torso": (-24, 0, 0), "cabeza": (30, 0, 0), "@mano_a": dict(en=(-8, 19, -16)), "hacha": M(-30, 0, 0)}),
-        (1.08, {"cadera": dict(sitio=(0, 1.0, -1), giro=(0, 0, 0)), "torso": (8, 0, 0), "cabeza": (4, 0, 0), "@mano_a": dict(en=(-4, 50, -14)), "hacha": M(24, 0, 0), "@pie0": (0, 1, 0), "@pie1": (0, 1, 2)}),
-        (1.35, {"cadera": dict(sitio=(0, 2, 0), giro=(6, 0, 0)), "torso": (20, 0, 0), "cabeza": (-6, 0, 0), "@mano_a": dict(en=(-1, 62, -2)), "hacha": M(74, 0, 0), "@pie0": (1, 9, -4), "@pie1": (-1, 11, 5)}),
-        (1.62, {"cadera": dict(sitio=(0, 2, 0), giro=(6, 0, 0)), "torso": (22, 0, 0), "@mano_a": dict(en=(-1, 62, 2)), "hacha": M(84, 0, 0), "@pie0": (1, 6, -9), "@pie1": (-1, 9, 7)}),
-        (1.72, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (-12, 0, 0), "cabeza": (14, 0, 0), "@mano_a": dict(en=(-1, 46, -22)), "hacha": M(-20, 0, 0), "@pie0": (1, 2, -8), "@pie1": (-1, 4, 6)}, "golpe"),
-        (1.8, clavado, "lineal"), (1.92, {"torso": (-38, 0, 0), "cabeza": (20, 0, 0), "cadera": dict(sitio=(0, -5.4, 0.5), giro=(-8, 0, 0))}), (2.1, clavado)],
+        (0.5, {"cadera": dict(sitio=(0, -6, 1), giro=(-8, 0, 0)), "torso": (-18, 0, 0), "cabeza": (22, 0, 0), **dos((1, 25, -25), 1, 0.1, 0.1), "hacha": M(-44, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0)}),
+        (0.94, {"cadera": dict(sitio=(0, -7.4, 2), giro=(-10, 0, 0)), "torso": (-20, 0, 0), "cabeza": (26, 0, 0), **dos((1, 23, -24), 1, 0.1, 0.1), "hacha": M(-36, 0, 0)}),
+        (1.08, {"cadera": dict(sitio=(0, 1.0, -1), giro=(0, 0, 0)), "torso": (8, 0, 0), "cabeza": (4, 0, 0), **dos((0.5, 47, -18), 1, 0.1, -0.1), "hacha": M(0, 0, 0), "@pie0": (0, 1, 0), "@pie1": (0, 1, 2)}),
+        (1.35, {"cadera": dict(sitio=(0, 2, 0), giro=(6, 0, 0)), "torso": (16, 0, 0), "cabeza": (-22, 0, 0), **dos((1, 57, -5), 1, 0.3, -0.2), "hacha": M(32, 0, 16), "@pie0": (1, 9, -4), "@pie1": (-1, 11, 5)}),
+        (1.62, {"cadera": dict(sitio=(0, 2, 0), giro=(6, 0, 0)), "torso": (18, 0, 0), **dos((1, 57.5, -4), 1, 0.3, -0.2), "hacha": M(40, 0, 16), "@pie0": (1, 6, -9), "@pie1": (-1, 9, 7)}),
+        (1.72, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (-10, 0, 0), "cabeza": (14, 0, 0), **dos((0.5, 46, -24), 1, 0.1, 0), "hacha": M(-20, 0, 0), "@pie0": (1, 2, -8), "@pie1": (-1, 4, 6)}, "golpe"),
+        (1.8, clavado, "lineal"), (1.92, {"torso": (-33, 0, 0), "cabeza": (22, 0, 0), "cadera": dict(sitio=(0, -5.6, 0.5), giro=(-8, 0, 0))}), (2.1, clavado)],
         marcas={"golpe": 1.8}, entra=0.14, ondas=0.2, mirada=0.2, agarra={"mano_b": [juntas(0, 0.0), juntas(0.4, 1.0), juntas(2.1, 1.0)]})
-    tira = {**clavado, "cadera": dict(sitio=(0, -5, 4), giro=(0, 0, 0)), "torso": (-26, 0, 0), "cabeza": (20, 0, 0), "@mano_a": dict(en=(0.5, 18.2, -22.5)), "hacha": M(-110, 0, 0)}
-    f.gesto("clavado", [(0, clavado), (0.3, {**clavado, "torso": (-47, 0, 0)}), (0.5, tira, "frena"), (0.62, {**tira, "torso": (-24, 4, 3), "cabeza": (24, 6, 0)}), (0.75, {**tira, "torso": (-24, -4, -3), "cabeza": (24, -6, 0)}), (0.95, {**clavado, "torso": (-46, 0, 0)}), (1.4, clavado)], bucle=True, entra=0.08, ondas=0.3, mirada=0.3,
+    tira = {**clavado, "cadera": dict(sitio=(0, -5.2, 1.5), giro=(-7, 0, 0)), "torso": (-31, 0, 0), "cabeza": (26, 0, 0), **dos((-1.5, 15.6, -26), 1, 0.1, 0.1), "hacha": M(-101, 0, 0)}
+    f.gesto("clavado", [(0, clavado), (0.3, {**clavado, "torso": (-41, 0, 0)}), (0.5, tira, "frena"), (0.62, {**tira, "torso": (-30, 4, 3), "cabeza": (28, 6, 0)}), (0.75, {**tira, "torso": (-30, -4, -3), "cabeza": (28, -6, 0)}), (0.95, {**clavado, "torso": (-40, 0, 0)}), (1.4, clavado)], bucle=True, entra=0.08, ondas=0.3, mirada=0.3,
             agarra={"mano_b": ("hacha", (0, -6, 0))})
     comunes(f, arma={"@mano_a": dict(en=(-17, 20, -14)), "hacha": M(-97, 24, 0)}, otra={"brazo_b": (14, 0, -4), "ante_b": (14, 0, 0)}, arriba={"@mano_a": dict(en=(-23, 52, -4)), "hacha": M(0, 30, 22), "brazo_b": (30, 0, 44), "ante_b": (70, 0, 0)}, tumbado=7.5, boca=0, caida={"hacha": M(80, 0, 70)})
     return f
@@ -320,7 +338,7 @@ def comunes(f, arma, otra, arriba, tumbado, boca, caida=None):
     f.gesto("levanta", [
         (0, suelo), (0.25, {"cuerpo": dict(giro=(80, 0, 4), sitio=(0, tumbado, -4)), "torso": (-16, 0, 0), "cabeza": (-24, 0, 0)}),
         (0.7, {"cuerpo": dict(giro=(34, 0, 2), sitio=(0, -2.0, 0)), "torso": (-34, 0, 0), "cabeza": (-10, 0, 0), "brazo_a": (-36, 0, -16), "brazo_b": (-36, 0, 16), "muslo0": (52, 0, 4), "cana0": (-70, 0, 0), "pie0": (-10, 0, 0), "muslo1": (56, 0, -4), "cana1": (-76, 0, 0), "pie1": (-10, 0, 0)}),
-        (1.05, {"cuerpo": dict(giro=(0, 0, 0), sitio=(0, -3.6, 0)), "torso": (-26, 0, 0), "cabeza": (10, 0, 0), "muslo0": (36, 0, 0), "cana0": (-60, 0, 0), "pie0": (24, 0, 0), "muslo1": (36, 0, 0), "cana1": (-60, 0, 0), "pie1": (24, 0, 0)}),
+        (1.05, {"cuerpo": dict(giro=(0, 0, 0), sitio=(0, -3.6, 0)), "torso": (-26, 0, 0), "cabeza": (10, 0, 0), "muslo0": (36, 0, 0), "cana0": (-60, 0, 0), "pie0": (24, 0, 0), "muslo1": (36, 0, 0), "cana1": (-60, 0, 0), "pie1": (24, 0, 0), **{h: (0, 0, 0) for h in caida or ()}}),
         (1.35, {"cuerpo": dict(giro=(0, 0, 0), sitio=(0, 0, 0)), "torso": (12, 0, 0), "cabeza": (16, 0, 0), "brazo_a": (10, 0, -24), "brazo_b": (10, 0, 24), **{h + k: (0, 0, 0) for h in ("muslo", "cana", "pie") for k in "01"}, **m(boca)}, "rebota"),
         (1.8, {h: (0, 0, 0) for h in [*suelo, *m(0)] if h != "cuerpo"})], planta=False, entra=0.1, ondas=0.2, mirada=0.2)
 
