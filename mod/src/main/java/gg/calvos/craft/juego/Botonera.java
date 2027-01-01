@@ -16,6 +16,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
@@ -61,10 +62,14 @@ abstract class Botonera extends ChestMenu {
 	protected final boolean tactil;
 	/** Lo que hay donde estaría el inventario, o null si se enseña. */
 	private SimpleContainer abajo;
-	private boolean montado;
+	/** Las casillas del inventario, y si alguna vez se han tapado con otras del panel. */
+	private List<Slot> suyas;
+	private boolean tapado;
 	/** Cuándo contestó por última vez, y lo que puede tardar en llegarle, en ticks. */
 	private int contestado = -1000;
 	private static final int DE_CAMINO = 20;
+	/** Si ya se le ha vuelto a enviar la casilla de la mano: ver {@link #broadcastChanges}. */
+	private boolean repasado;
 
 	Botonera(int id, Inventory inventario, ServerPlayer j) {
 		super(MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(HUECOS), 6);
@@ -82,17 +87,29 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	/** Si enseña debajo el inventario del jugador. Solo hace falta donde se eligen o se mueven sus objetos. */
+	/** Si enseña debajo el inventario del jugador. Solo hace falta donde se eligen o se mueven sus objetos. Puede cambiar de una pestaña a otra. */
 	protected boolean inventario() {
 		return false;
 	}
 
 	/** Cambia las casillas del inventario por otras del panel. Al jugador se le envían como suyas, así que vale también sin el modpack; al cerrar recupera las de verdad. */
 	private void montar() {
-		this.montado = true;
+		if (this.suyas == null) {
+			this.suyas = List.copyOf(this.slots.subList(HUECOS, this.slots.size()));
+		}
 		if (this.inventario()) {
+			if (this.abajo != null) {
+				this.abajo = null;
+				for (int n = 0; n < this.suyas.size(); n++) {
+					this.slots.set(HUECOS + n, this.suyas.get(n));
+				}
+			}
 			return;
 		}
+		if (this.abajo != null) {
+			return;
+		}
+		this.tapado = true;
 		this.abajo = new SimpleContainer(this.slots.size() - HUECOS);
 		for (int n = HUECOS; n < this.slots.size(); n++) {
 			Slot antes = this.slots.get(n), nuevo = new Slot(this.abajo, n - HUECOS, antes.x, antes.y);
@@ -147,7 +164,23 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, la figura de la cabecera, como en {@link Titulos}, o null si se sabe por el título. */
+	protected String figura() {
+		return null;
+	}
+
+	/** En Bedrock, cómo se ve si no es una lista, o null. */
+	protected Aspecto aspecto(String frase) {
+		return null;
+	}
+
 	private void enviar(String frase) {
+		Aspecto a = this.aspecto(frase);
+		if (a != null) {
+			a.mandar(() -> this.stillValid(this.jugador), () -> {
+			});
+			return;
+		}
 		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
 		List<Formularios.Boton> botones = new ArrayList<>(), ultimos = new ArrayList<>();
 		for (int n = 0; n < HUECOS; n++) {
@@ -173,7 +206,7 @@ abstract class Botonera extends ChestMenu {
 			}
 		}
 		botones.addAll(ultimos);
-		Formularios.lista(this.jugador, this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
+		Formularios.lista(this.jugador, this.figura(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
 		});
 	}
 
@@ -186,9 +219,7 @@ abstract class Botonera extends ChestMenu {
 	protected abstract void decir(String frase);
 
 	protected final void colocar() {
-		if (!this.montado) {
-			this.montar();
-		}
+		this.montar();
 		this.dibujado = PaqueteRecursos.tiene(this.jugador);
 		this.acciones.clear();
 		this.getContainer().clearContent();
@@ -330,6 +361,11 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	/** Lo que se lee tras el primer clic en algo caro. @param cuanto lo que se paga, con su moneda */
+	protected final String otroClic(String cuanto) {
+		return (this.tactil ? "Tócalo otra vez para confirmar: " : "Confirma con otro clic: ") + cuanto + ".";
+	}
+
 	/** Un formulario se cierra solo al tocar un botón. */
 	protected final void cerrar() {
 		if (!this.tactil) {
@@ -390,6 +426,19 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	/** Al abrirlo con un clic en un bloque, el servidor le envía después lo que lleva en la mano, y su objeto se vería encima del botón que ocupa esa casilla. */
+	@Override
+	public void broadcastChanges() {
+		if (!this.repasado && this.jugador.containerMenu == this) {
+			this.repasado = true;
+			int mano = PIE + this.jugador.getInventory().getSelectedSlot();
+			if (this.slots.get(mano).container != this.jugador.getInventory()) {
+				this.jugador.connection.send(new ClientboundContainerSetSlotPacket(this.containerId, this.incrementStateId(), mano, this.slots.get(mano).getItem()));
+			}
+		}
+		super.broadcastChanges();
+	}
+
 	@Override
 	public ItemStack quickMoveStack(Player quien, int hueco) {
 		return ItemStack.EMPTY;
@@ -403,7 +452,7 @@ abstract class Botonera extends ChestMenu {
 			// La respuesta puede llegarle con el menú ya cerrado y volver a abrirlo sin que nadie lo atienda.
 			this.jugador.connection.send(new ClientboundContainerClosePacket(this.containerId));
 		}
-		if (this.abajo != null) {
+		if (this.tapado) {
 			this.jugador.inventoryMenu.sendAllDataToRemote();
 		}
 	}

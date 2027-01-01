@@ -117,7 +117,7 @@ public final class Semana {
 		new Plan("chema", "Un cartero no corre: llega tarde con dignidad. Tú, mejor a caballo.", List.of(
 			tarea("Comercia 15 veces", 15, "", "Con los aldeanos", Items.VILLAGER_SPAWN_EGG, Encargos.propia(Stats.TRADED_WITH_VILLAGER)),
 			tarea("Cabalga 4 km", 4000, " m", "En caballo, burro o camello", Items.SADDLE, j -> Encargos.metros(j, Stats.HORSE_ONE_CM)),
-			aqui("Completa 2 misiones", 2, "", "De los vecinos, en /misiones", Items.WRITABLE_BOOK, "misiones", MenuMisiones::libreta)
+			aqui("Completa 2 misiones o recados", 2, "", "De los vecinos, en /misiones", Items.WRITABLE_BOOK, "misiones", MenuMisiones::libreta)
 		)),
 		new Plan("iker", "Mañana te dolerá hasta el DNI. Eso es entrenar, hostias.", List.of(
 			tarea("Recorre 12 km a pie", 12000, " m", "Andando o corriendo", Items.LEATHER_BOOTS, j -> Encargos.metros(j, Stats.WALK_ONE_CM) + Encargos.metros(j, Stats.SPRINT_ONE_CM)),
@@ -152,7 +152,7 @@ public final class Semana {
 	);
 	/** Para jugar con más gente: una cada semana, en este orden. No coinciden con los mismos planes hasta pasadas 77 semanas. */
 	private static final List<Tarea> EN_GRUPO = List.of(
-		aqui("Juega 3 partidas en grupo", 3, "", "Tres personas o más, en /juegos", Items.FIREWORK_ROCKET, "grupo", MenuJuegos::abrir),
+		aqui("Juega 3 partidas en grupo", 3, "", "Dos personas o más, en /juegos", Items.FIREWORK_ROCKET, "grupo", MenuJuegos::abrir),
 		aqui("Vence a los esbirros", 1, "", "Con dos personas más, en /juegos", Items.CREEPER_HEAD, "rey", MenuJuegos::abrir),
 		aqui("Gana en «Simón dice»", 1, "", "Contra otras personas, en /juegos", Items.BELL, "gana_dice", MenuJuegos::abrir),
 		aqui("Abre el globo de carga", 1, "", "Cuenta para todo tu grupo", Items.CHEST, "globo", Carga::guiar),
@@ -180,7 +180,7 @@ public final class Semana {
 	/** El lunes en que empezó el primero de la lista. */
 	private static final long PRIMERA = java.time.LocalDate.of(2026, 12, 28).toEpochDay();
 	/** Para probar los demás sin esperar: -Dcalvoscraft.semana=3 adelanta tres semanas. */
-	private static final int ADELANTO = Integer.getInteger("calvoscraft.semana", 0);
+	static final int ADELANTO = Integer.getInteger("calvoscraft.semana", 0);
 	/** Lo último que se le ha enseñado a cada uno de cada tarea: nada, empezada, un cuarto, la mitad o tres cuartos. */
 	private static final Map<UUID, int[]> VISTO = new HashMap<>();
 
@@ -247,7 +247,7 @@ public final class Semana {
 		return Stream.concat(PLANES.stream().flatMap(p -> p.tareas.stream()), DE_TODOS.stream()).anyMatch(t -> t.cual.pica().test(b));
 	}
 
-	/** Apunta algo que Minecraft no cuenta. @param que «juegos», «noria», «ventas», «misiones» o lo que se hace en grupo */
+	/** Apunta algo que Minecraft no cuenta. @param que «juegos», «noria», «ventas», «misiones» (también los recados: las historias se acaban) o lo que se hace en grupo */
 	static void sumar(ServerPlayer j, String que, int cuanto) {
 		empezar(j);
 		Parcelas.cambiar(j.getUUID(), c -> c.hechos.merge(que, cuanto, Integer::sum));

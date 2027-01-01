@@ -8,6 +8,8 @@ narrator:0
 autoJump:false
 renderDistance:12
 simulationDistance:8
+graphicsPreset:"custom"
+cloudRange:64
 maxFps:120
 guiScale:0
 key_key.push_to_talk:key.keyboard.x
@@ -25,5 +27,6 @@ key_gui.xaero_enlarge_map:key.keyboard.z
 key_gui.xaero_open_settings:key.keyboard.unknown
 key_gui.xaero_minimap_settings:key.keyboard.unknown
 key_gui.xaero_quick_confirm:key.keyboard.unknown
+key_iris.keybind.reload:key.keyboard.unknown
 key_iris.keybind.toggleShaders:key.keyboard.k
 key_iris.keybind.shaderPackSelection:key.keyboard.unknown

@@ -75,6 +75,12 @@ final class Toldo {
 		t.append(suelta("gratis", fila, columna, 0xFFFFFF));
 	}
 
+	/** El nombre de ese objeto en español, para la ficha. */
+	static String nombre(ServerPlayer j, net.minecraft.world.item.ItemStack i) {
+		String n = Formularios.sinColor(Formularios.texto(j, i.getHoverName()));
+		return n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1);
+	}
+
 	/** Lo elegido, debajo de los estantes: su objeto va en la casilla {@link #PEANA}. @param detalle dos líneas como mucho; @param queda a la derecha del precio, o vacío */
 	static void ficha(MutableComponent t, String clave, String nombre, String detalle, String cuesta, String queda) {
 		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("ficha").get(clave).getAsString())).append(LAMINA.escribir("puesto_cosa", 8.6, 66, LAMINA.recortar(nombre, 8.6, 100), CLARO));

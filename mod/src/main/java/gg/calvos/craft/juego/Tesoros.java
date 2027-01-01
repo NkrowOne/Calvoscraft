@@ -122,6 +122,17 @@ public final class Tesoros {
 		return donde(j.getUUID()) != null;
 	}
 
+	/** Si aún no ha hecho el de hoy: no le ha salido el mapa o lo tiene sin abrir. */
+	static boolean pendiente(UUID id) {
+		Parcelas.Cuenta c = Parcelas.cuenta(id);
+		return c.diaTesoro != Economia.hoy() || c.tesoro != null;
+	}
+
+	/** Si hoy todavía le puede salir un mapa. */
+	static boolean puede(ServerPlayer j) {
+		return Parcelas.cuenta(j.getUUID()).diaTesoro != Economia.hoy() && !tiene(j) && Explora.queda(j.getUUID()) >= PAGA;
+	}
+
 	/** Para la línea de arriba. @param lleno el tiempo que queda, de 0 a 1 */
 	record Rastro(Vec3 sitio, int minutos, float lleno) {
 	}
@@ -139,8 +150,7 @@ public final class Tesoros {
 
 	/** El cabecilla llevaba un mapa: se busca un sitio y, cuando lo hay, se le da. */
 	static void dar(ServerPlayer j, String quien) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (c.diaTesoro != Economia.hoy() && !tiene(j) && Explora.resta(j.getUUID()) >= PAGA) {
+		if (puede(j)) {
 			buscar(j, j.position(), quien, INTENTOS);
 		}
 	}
@@ -314,7 +324,7 @@ public final class Tesoros {
 		x.cierra = nivel.getServer().getTickCount() + ABIERTO;
 		Parcelas.cambiar(j.getUUID(), c -> c.tesoro = null);
 		VENCIDOS.remove(j.getUUID());
-		int cobra = Explora.cobrar(j.getUUID(), PAGA, "Tesoros");
+		int cobra = Explora.cobrarTesoro(j.getUUID());
 		Vec3 centro = Vec3.atCenterOf(x.sitio);
 		nivel.getServer().reloadableRegistries().getLootTable(BOTIN)
 			.getRandomItems(new LootParams.Builder(nivel).withParameter(LootContextParams.ORIGIN, centro).create(LootContextParamSets.CHEST))

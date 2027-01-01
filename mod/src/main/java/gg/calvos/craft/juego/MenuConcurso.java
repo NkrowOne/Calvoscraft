@@ -56,8 +56,14 @@ final class MenuConcurso {
 		UUID yo = j.getUUID();
 		Plano.Parcela mia = Concurso.presentada(yo);
 		List<Plano.Parcela> mias = Parcelas.de(yo);
+		boolean puede = Economia.veterano(j);
 		cuerpo.add(texto(mia != null ? "&aYa participas.&f Sigue construyendo hasta la votación."
-			: mias.isEmpty() ? "&fConsigue una parcela para participar." : "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."));
+			: mias.isEmpty() ? "&fConsigue una parcela para participar." + (puede ? "" : " Podrás presentar tu obra tras " + Economia.HORAS + " horas de juego.")
+			: puede ? "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."
+			: "&fConstruye el tema en tu parcela. Podrás presentarla tras " + Economia.HORAS + " horas de juego."));
+		if (mia == null && puede) {
+			cuerpo.add(texto("&fTambién puedes ayudar en la obra de quien te haya dado permiso y ganar &e¤" + Concurso.AYUDAR + "&f."));
+		}
 		cuerpo.add(Ventanas.cifras(
 			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Votación", Concurso.cuando()), new Ventanas.Cifra("Tu obra", mia == null ? "Sin presentar" : "Parcela " + mia.id()).con("concurso")
 		));
@@ -67,7 +73,7 @@ final class MenuConcurso {
 			botones.add(principal(boton("grass_block", "&a&lReclamar mi parcela", "&7La primera es gratuita", ANCHO, orden("/parcela"))));
 		}
 		for (Plano.Parcela p : mias) {
-			if (p != mia) {
+			if (p != mia && puede) {
 				String cual = mias.size() > 1 ? "la parcela " + p.id() : "mi obra";
 				ActionButton b = boton("grass_block", mia == null ? "&a&lPresentar " + cual : "Presentar " + cual, mia == null ? "&7Primer premio: ¤" + Concurso.PREMIOS[0] : "&7En lugar de la parcela " + mia.id(), ANCHO, orden("/concurso presentar " + p.id()));
 				botones.add(mia == null && botones.isEmpty() ? principal(b) : b);
@@ -94,7 +100,7 @@ final class MenuConcurso {
 	/** El botón para votar esa parcela, o null si no se puede. También sale al hacer clic en la placa de su entrada. */
 	static ActionButton voto(ServerPlayer j, Plano.Parcela p, int ancho) {
 		UUID autor = p == null || Concurso.fase() != Concurso.Fase.VOTAR ? null : Concurso.autor(p);
-		if (autor == null || Parcelas.puede(p.id(), j.getUUID()) || autor.equals(Concurso.voto(j.getUUID()))) {
+		if (autor == null || Concurso.construye(p, j.getUUID()) || autor.equals(Concurso.voto(j.getUUID()))) {
 			return null;
 		}
 		return principal(boton("nether_star", "&a&lVotar esta obra", "&7La ha construido " + Parcelas.nombre(autor), ancho, orden("/concurso votar " + p.id())));

@@ -26,21 +26,41 @@ final class Buzon {
 		if (j != null && Notificaciones.quiere(j, Notificaciones.Tipo.VENTAS)) {
 			return;
 		}
+		Parcelas.cambiar(id, c -> poner(c, figura, titulo, detalle, orden));
+		if (j == null) {
+			Vinculos.buzon(id, titulo, detalle);
+		}
+	}
+
+	private static void poner(Parcelas.Cuenta c, String figura, String titulo, String detalle, String orden) {
 		Recado r = new Recado();
 		r.figura = figura;
 		r.titulo = titulo;
 		r.detalle = Texto.de(detalle).getString();
 		r.orden = orden;
 		r.cuando = ahora();
-		Parcelas.cambiar(id, c -> {
-			c.buzon.addFirst(r);
-			while (c.buzon.size() > CABEN) {
-				c.buzon.removeLast();
-			}
-		});
-		if (j == null) {
-			Vinculos.buzon(id, titulo, detalle);
+		c.buzon.addFirst(r);
+		while (c.buzon.size() > CABEN) {
+			c.buzon.removeLast();
 		}
+	}
+
+	/** El que se pone al día: solo hay uno con ese título, y vuelve a estar sin leer. También si está conectado, porque nadie se lo dice en el momento. */
+	static void renovar(UUID id, String figura, String titulo, String detalle, String orden) {
+		Parcelas.cambiar(id, c -> {
+			c.buzon.removeIf(r -> r.titulo.equals(titulo));
+			poner(c, figura, titulo, detalle, orden);
+		});
+	}
+
+	/** Si tiene sin leer el de ese título. */
+	static boolean espera(UUID id, String titulo) {
+		return de(id).stream().anyMatch(r -> !r.visto && r.titulo.equals(titulo));
+	}
+
+	/** Ya lo ha leído en otra parte. */
+	static void visto(UUID id, String titulo) {
+		Parcelas.cambiar(id, c -> c.buzon.stream().filter(r -> r.titulo.equals(titulo)).forEach(r -> r.visto = true));
 	}
 
 	private static long ahora() {

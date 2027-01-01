@@ -732,7 +732,7 @@ public final class VentanaDibujada {
 	private static ActionButton rotular(ActionButton b) {
 		boolean letrero = Marca.leer(b.button().label()).containsKey("imagen") && b.button().width() > LETRERO;
 		MutableComponent rotulo = letrero ? launcher(b.button().label()) : rotulo(b.button().label());
-		String icono = List.of("figura", "imagen", "icono").stream().map(Marca.leer(b.button().label())::get).filter(Objects::nonNull).findFirst().orElse(null);
+		String icono = List.of("figura", "dibujo", "imagen", "icono").stream().map(Marca.leer(b.button().label())::get).filter(Objects::nonNull).findFirst().orElse(null);
 		JsonObject iconos = LAMINA.datos.getAsJsonObject("iconos");
 		// Solo si cabe con el nombre: uno que no cabe, Minecraft lo pasea de lado a lado.
 		if (rotulo != null && icono != null && !letrero && iconos.has(icono) && ANCHO_ICONO + LAMINA.ancho(b.button().label().getString(), BOTON) <= b.button().width() - 4) {

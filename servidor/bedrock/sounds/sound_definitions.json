@@ -1101,6 +1101,280 @@
 				"sounds/suerte/rueda_tic_3_4",
 				"sounds/suerte/rueda_tic_3_5"
 			]
+		},
+		"calvoscraft:instrumento.trompeta_56a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_56a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_56b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_56b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_56l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_56l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_56c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_56c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_59a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_59a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_59b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_59b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_59l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_59l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_59c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_59c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_62a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_62a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_62b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_62b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_62l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_62l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_62c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_62c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_65a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_65a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_65b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_65b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_65l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_65l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_65c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_65c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_68a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_68a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_68b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_68b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_68l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_68l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_68c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_68c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_71a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_71a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_71b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_71b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_71l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_71l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_71c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_71c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_74a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_74a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_74b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_74b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_74l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_74l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_74c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_74c"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_77a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_77a"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_77b": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_77b"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_77l": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_77l"
+			]
+		},
+		"calvoscraft:instrumento.trompeta_77c": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/trompeta_77c"
+			]
+		},
+		"calvoscraft:instrumento.piano_38a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_38a"
+			]
+		},
+		"calvoscraft:instrumento.piano_42a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_42a"
+			]
+		},
+		"calvoscraft:instrumento.piano_46a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_46a"
+			]
+		},
+		"calvoscraft:instrumento.piano_50a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_50a"
+			]
+		},
+		"calvoscraft:instrumento.piano_54a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_54a"
+			]
+		},
+		"calvoscraft:instrumento.piano_58a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_58a"
+			]
+		},
+		"calvoscraft:instrumento.piano_62a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_62a"
+			]
+		},
+		"calvoscraft:instrumento.piano_66a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_66a"
+			]
+		},
+		"calvoscraft:instrumento.piano_70a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_70a"
+			]
+		},
+		"calvoscraft:instrumento.piano_74a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_74a"
+			]
+		},
+		"calvoscraft:instrumento.piano_78a": {
+			"category": "record",
+			"sounds": [
+				"sounds/instrumento/piano_78a"
+			]
+		},
+		"calvoscraft:tienda.compra": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/tienda/compra"
+			]
+		},
+		"calvoscraft:tienda.falta": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/tienda/falta"
+			]
 		}
 	}
 }

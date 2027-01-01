@@ -228,6 +228,6 @@ public final class Premios {
 	}
 
 	static Aura aura(String clave) {
-		return AURAS.stream().filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
+		return Stream.concat(AURAS.stream(), Stream.of(Rango.AURA)).filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
 	}
 }

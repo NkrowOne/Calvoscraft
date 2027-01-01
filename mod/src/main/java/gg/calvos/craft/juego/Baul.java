@@ -188,6 +188,15 @@ public final class Baul extends SimpleContainer {
 		if (!Obra.activa(j)) {
 			return false;
 		}
+		if (Formularios.usa(j)) {
+			// En el chat de Bedrock no hay botones.
+			Formularios.lista(j, Texto.de("Tu baúl"), "§fTu baúl solo está disponible en modo supervivencia. Al salir del modo creativo recuperas tu inventario.\n", List.of(
+				new Formularios.Boton("§fSalir y abrirlo", Formularios.imagen("purple_shulker_box"), () -> Acceso.pulsar(j, Ventanas.BAUL, null)), new Formularios.Boton("Cerrar", null, () -> {
+				})
+			), () -> true, () -> {
+			});
+			return true;
+		}
 		j.sendSystemMessage(
 			Texto.aviso("&fTu baúl solo está disponible en modo supervivencia. Sal antes del modo creativo con &e/creativo&f. ").append(Texto.propio("&a[Salir y abrirlo]", Ventanas.BAUL, "&7Recupera tu inventario y abre tu baúl"))
 		);
@@ -375,7 +384,7 @@ public final class Baul extends SimpleContainer {
 			c.baulPasos = n + 1;
 			c.baul = n + 1 == PRECIOS.length - 1;
 		});
-		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+		Compras.sonar(j, true);
 		j.sendSystemMessage(Texto.aviso("&aTu baúl ya tiene " + cabe + " huecos."));
 		if (Proteccion.ciudad(j) && !Obra.activa(j)) {
 			abrir(j);
@@ -466,7 +475,8 @@ public final class Baul extends SimpleContainer {
 			int faltan = h.baul.pendientes.size();
 			boolean sobra = h.casillas * h.paginas > h.baul.usables;
 			if (!dibujado(j)) {
-				return Texto.de("&0Mi baúl" + (h.paginas > 1 ? " &8· Página " + (h.pagina + 1) + " de " + h.paginas : " &8· " + h.baul.usables + " huecos") + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
+				String punto = Formularios.usa(j) ? " - " : " · ";
+				return Texto.de("&0Mi baúl&8" + punto + (h.paginas > 1 ? "Página " + (h.pagina + 1) + " de " + h.paginas : h.baul.usables + " huecos") + (faltan == 0 ? "" : punto + "Quedan " + faltan + " por entrar"));
 			}
 			String frase = faltan == 1 ? "Queda 1 objeto por entrar: haz sitio" : faltan > 0 ? "Quedan " + faltan + " objetos por entrar: haz sitio"
 				: sobra ? "De las filas apagadas solo puedes sacar" : "Ábrelo desde cualquier punto de la ciudad";

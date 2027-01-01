@@ -188,7 +188,7 @@ final class Forja {
 
 	/** @return lo que se contesta si no puede pagarlo, o null si ya está pagado */
 	private static String cobrar(ServerPlayer j, int cuesta, String motivo) {
-		return Parcelas.pagar(j.getUUID(), cuesta, motivo) ? null : "Te faltan ¤" + Texto.numero(cuesta - Parcelas.cuenta(j.getUUID()).monedas) + ".";
+		return Parcelas.pagar(j.getUUID(), cuesta, motivo) ? null : Compras.faltan(j, cuesta);
 	}
 
 	// --- Reparar ------------------------------------------------------------------------------------------------------
@@ -381,7 +381,7 @@ final class Forja {
 			return "He cambiado la vitrina. Echa otro vistazo.";
 		}
 		if (j.getInventory().getFreeSlot() < 0) {
-			return "Deja un hueco libre en tu inventario.";
+			return Compras.lleno(j);
 		}
 		String no = cobrar(j, p.precio, "Vitrina del taller");
 		if (no != null) {
@@ -390,7 +390,6 @@ final class Forja {
 		Parcelas.cambiar(j.getUUID(), c -> c.vitrina = hoy());
 		j.getInventory().add(p.hacer());
 		Mercado.asentar(j);
-		sonar(j, SoundEvents.ARMOR_EQUIP_DIAMOND.value(), 1, false);
-		return "Tuya es. Trátala con cariño.";
+		return Compras.hecha(j, p.precio);
 	}
 }

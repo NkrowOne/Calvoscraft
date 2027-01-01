@@ -141,7 +141,7 @@ public final class Chat {
 	public static Component ajustar(ServerPlayer j, Component original) {
 		Component mensaje = Fallos.vestir(SitioCompartido.vestir(j, original));
 		if (Bedrock.es(j)) {
-			return Bedrock.chat(mensaje);
+			return Bedrock.chat(j, mensaje);
 		}
 		// La señal de Xaero's Minimap (Bienvenida.java) no es un mensaje: no se toca.
 		if (!PaqueteRecursos.tiene(j) || mensaje.getString().startsWith("§f§a§i§r")) {

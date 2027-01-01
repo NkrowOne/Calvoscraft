@@ -137,7 +137,7 @@ public abstract class Suelto {
 			return;
 		}
 		if (Combate.enCombate(j) || Obra.activa(j)) {
-			j.sendSystemMessage(Texto.de(Obra.activa(j) ? "&cNo puedes usarlo en modo creativo" : "&cNo puedes usarlo en combate"), true);
+			j.sendSystemMessage(Texto.de(Obra.activa(j) ? "&cNo puedes usarlo en modo creativo" : "&cEstás en combate: no puedes usarlo"), true);
 			return;
 		}
 		Suelto s = nuevo(j, o);

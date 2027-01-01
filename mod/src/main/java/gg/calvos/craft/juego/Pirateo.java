@@ -7,6 +7,7 @@ import static gg.calvos.craft.juego.Ventanas.orden;
 import static gg.calvos.craft.juego.Ventanas.principal;
 import static gg.calvos.craft.juego.Ventanas.texto;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Ventanas.Cifra;
@@ -129,6 +130,9 @@ public final class Pirateo {
 		final List<Color> colores = new ArrayList<>(List.of(Color.values())), figuras = new ArrayList<>(List.of(Color.values()));
 		Color pide;
 		boolean pideFigura;
+		/** En Bedrock: si tiene delante el formulario, y lo que se le dice en el siguiente. */
+		boolean abierta;
+		String aviso = "";
 	}
 
 	private static final class Asalto {
@@ -189,7 +193,7 @@ public final class Pirateo {
 			return "Esta base es demasiado reciente. Vuelve dentro de unos días.";
 		}
 		if (hoy - b.asaltada < DIA || hoy - b.intentos.getOrDefault(j.getUUID(), 0L) < DIA) {
-			return "Esta base no se puede piratear otra vez hasta mañana.";
+			return "Esta base no se puede piratear otra vez hasta que pase un día.";
 		}
 		return null;
 	}
@@ -234,11 +238,16 @@ public final class Pirateo {
 		Prueba p = new Prueba();
 		p.base = b;
 		p.tipo = Tipo.values()[j.getRandom().nextInt(Tipo.values().length)];
-		p.hasta = ahora() + LEER;
+		p.hasta = ahora() + leer(j);
 		PRUEBAS.put(j.getUUID(), p);
 		Asedio.empieza(b, Que.PIRATEO, j);
 		Vinculos.pirateo(b.dueno, j.getUUID(), p.nombre, "empieza");
 		ver(j, p);
+	}
+
+	/** En Bedrock hay algo más que leer: se dicen también los tiempos. */
+	private static int leer(ServerPlayer j) {
+		return LEER + (Formularios.usa(j) ? SIN_DIBUJO : 0);
 	}
 
 	private static void ronda(ServerPlayer j, Prueba p) {
@@ -308,6 +317,16 @@ public final class Pirateo {
 		return AL_PRINCIPIO - (AL_PRINCIPIO - AL_FINAL) * p.van / (ACIERTOS - 1);
 	}
 
+	/** Lo que hay para cada botón cuando es otra ventana o un formulario. */
+	private static int limiteSinDibujo(Prueba p) {
+		return limite(p) + SIN_DIBUJO / 4;
+	}
+
+	private static String segundos(int tics) {
+		int n = Math.max(1, tics / 20);
+		return n == 1 ? "1 segundo" : n + " segundos";
+	}
+
 	/** Enseña la prueba como está ahora: con los gráficos del servidor, el aparato dibujado; sin ellos, ventanas y letras en medio de la pantalla. */
 	private static void ver(ServerPlayer j, Prueba p) {
 		if (conDibujo(j)) {
@@ -316,6 +335,10 @@ public final class Pirateo {
 			} else {
 				Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Aparato(id, inventario, j, p), Aparato.dibujo(p)));
 			}
+			return;
+		}
+		if (Formularios.usa(j)) {
+			enLista(j, p);
 			return;
 		}
 		if (!p.empezada) {
@@ -337,6 +360,59 @@ public final class Pirateo {
 				botones.add(boton(c.icono, c.tinta + "&l" + p.figuras.get(i).figura + " " + c.nombre.toLowerCase(), null, 110, orden("/base color " + (i + 1))));
 			}
 			ventana(j, p, "&f" + pide(p) + "\n&7" + p.van + " de " + ACIERTOS + (p.fallos > 0 ? " · Ya no puedes fallar" : ""), botones, 2);
+		}
+	}
+
+	/**
+	 * La prueba en Bedrock. Un formulario no tiene reloj: se dice antes cuánto hay para todo y para cada botón.
+	 * Cerrarlo es como cerrar el menú en Java: la prueba sigue, y en los reflejos cuenta como un fallo si pasa el tiempo de ese botón.
+	 */
+	private static void enLista(ServerPlayer j, Prueba p) {
+		List<Formularios.Boton> botones = new ArrayList<>();
+		String que;
+		if (!p.empezada) {
+			String[] explica = p.tipo.explica.clone();
+			explica[p.tipo == Tipo.REFLEJOS ? 0 : 1] = switch (p.tipo) {
+				case PULSO -> "Agáchate cuando pase por la verde, tres veces.";
+				case REFLEJOS -> "Toca el color o la figura que se pide, " + ACIERTOS + " veces.";
+				case SECUENCIA -> explica[1];
+			};
+			que = "§eTe toca la prueba de " + p.tipo.nombre.toLowerCase() + "\n\n§f" + String.join("\n", explica) + "\n\nTienes " + segundos(p.tipo.segundos * 20 + SIN_DIBUJO) + " en total."
+				+ (p.tipo == Tipo.REFLEJOS ? " Para cada botón, " + segundos(limiteSinDibujo(p)) + " al principio y " + segundos(AL_FINAL + SIN_DIBUJO / 4) + " al final: si tardas más, cuenta como un fallo." : "")
+				+ "\n\n§7El tiempo no se detiene al salir de este menú. Empieza antes de " + segundos(p.hasta - ahora()) + ".";
+			botones.add(new Formularios.Boton("§aEmpezar", Formularios.imagen("ender_eye"), () -> listo(j)));
+		} else if (p.tipo == Tipo.SECUENCIA && !p.mira) {
+			que = "§fRepite la secuencia: §e" + p.van + " de " + p.serie.size() + "\n§7Ronda " + (p.ronda + 1) + " de " + RONDAS.length + "\n§7Quedan " + segundos(p.hasta - ahora()) + ".";
+			for (Color c : Color.values()) {
+				botones.add(new Formularios.Boton("§f" + c.nombre, Formularios.imagen(c.icono), () -> pulsar(j, c.ordinal() + 1)));
+			}
+		} else if (p.tipo == Tipo.REFLEJOS) {
+			que = (p.aviso.isEmpty() ? "" : "§c" + p.aviso + "\n\n") + "§eToca el " + (p.pideFigura ? p.pide.figura : p.pide.nombre).toLowerCase() + "\n\n§fAciertos: " + p.van + " de " + ACIERTOS
+				+ "\n§7Tienes " + segundos(p.desde + limiteSinDibujo(p) - ahora()) + " para este botón. Quedan " + segundos(p.hasta - ahora()) + " en total.";
+			for (int i = 0; i < 4; i++) {
+				int cual = i + 1;
+				Color c = p.colores.get(i);
+				botones.add(new Formularios.Boton("§f" + p.figuras.get(i).figura + " " + c.nombre.toLowerCase(), Formularios.imagen(c.icono), () -> pulsar(j, cual)));
+			}
+		} else {
+			return; // El pulso y los colores que hay que memorizar salen en medio de la pantalla.
+		}
+		p.aviso = "";
+		p.abierta = true;
+		Formularios.lista(j, Texto.de("Piratear"), que + "\n", botones.stream().map(b -> new Formularios.Boton(b.texto(), b.imagen(), () -> {
+			p.abierta = false;
+			if (PRUEBAS.get(j.getUUID()) == p) {
+				b.accion().run();
+			} else {
+				j.sendSystemMessage(Texto.de("&fLa prueba ya ha terminado."), true);
+			}
+		})).toList(), () -> true, () -> p.abierta = false);
+	}
+
+	/** Con el formulario cerrado, los segundos que quedan y cómo volver. */
+	private static void sigue(ServerPlayer j, Prueba p) {
+		if (Formularios.usa(j) && !p.abierta && !(p.empezada && (p.tipo == Tipo.PULSO || p.mira))) {
+			j.sendSystemMessage(Texto.de("&fLa prueba sigue: &e" + quedan(p) + "&f. Toca el Centinela para volver"), true);
 		}
 	}
 
@@ -395,7 +471,9 @@ public final class Pirateo {
 			if (conDibujo(j) && lleva < retraso(j) + 3) {
 				return; // Ese clic era para los botones de antes.
 			}
-			if ((p.pideFigura ? p.figuras : p.colores).get(cual - 1) != p.pide || !conDibujo(j) && lleva > limite(p) + SIN_DIBUJO / 4) {
+			boolean tarde = !conDibujo(j) && lleva > limiteSinDibujo(p);
+			if (tarde || (p.pideFigura ? p.figuras : p.colores).get(cual - 1) != p.pide) {
+				p.aviso = (tarde ? "Has tardado demasiado." : "Ese no era.") + " Ya no puedes fallar más.";
 				tropezar(j, p);
 				return;
 			}
@@ -501,7 +579,8 @@ public final class Pirateo {
 						for (int i = 0; i < CARRIL; i++) {
 							carril.append(i == luz ? i == p.zona ? "&f■" : "&e■" : i == p.zona ? "&a■" : "&8■");
 						}
-						Juegos.titulo(j, carril.toString(), "&fAgáchate en la verde &7· &e" + p.ronda + " de " + PASOS.length + " &7· &f" + quedan(p), 0, 40, 0);
+						String debajo = "&fAgáchate en la verde &7· &e" + p.ronda + " de " + PASOS.length + " &7· &f" + quedan(p);
+						Juegos.titulo(j, carril.toString(), Bedrock.es(j) ? Bedrock.tactil(debajo) : debajo, 0, 40, 0);
 					}
 					boolean agachado = j.isShiftKeyDown();
 					if (agachado && !p.agachado) {
@@ -511,7 +590,8 @@ public final class Pirateo {
 				}
 			}
 			case REFLEJOS -> {
-				if (dibujo && t - p.desde > limite(p) + retraso(j)) {
+				if (dibujo ? t - p.desde > limite(p) + retraso(j) : Formularios.usa(j) && !p.abierta && t - p.desde > limiteSinDibujo(p)) {
+					p.aviso = "Has tardado demasiado. Ya no puedes fallar más.";
 					tropezar(j, p);
 				}
 			}
@@ -574,6 +654,9 @@ public final class Pirateo {
 				}
 				if ((p.hasta - t) % 20 == 0 && PRUEBAS.get(id) == p && j.containerMenu instanceof Aparato a) {
 					a.contestar(""); // El reloj
+				}
+				if ((p.hasta - t) % 20 == 0 && PRUEBAS.get(id) == p) {
+					sigue(j, p);
 				}
 			}
 		}
@@ -819,7 +902,7 @@ public final class Pirateo {
 			Asalto a = suyo(this.base, this.jugador.getUUID());
 			int quedan = a == null ? 0 : a.quedan;
 			if (!this.dibujado) {
-				return Texto.de("&0&lBotín &8· &0" + (quedan == 0 ? "terminado" : quedan == 1 ? "queda 1 pila" : "quedan " + quedan + " pilas"));
+				return Texto.de("&0&lBotín &8" + (this.tactil ? "-" : "·") + " &0" + (quedan == 0 ? "terminado" : quedan == 1 ? "queda 1 pila" : "quedan " + quedan + " pilas"));
 			}
 			MutableComponent t = cabecera("botin", "Botín", frase).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("sacos").get(quedan).getAsString()));
 			return this.paginas > 1 ? t.append(LAMINA.pieza(arte("flechas"))) : t;
@@ -882,7 +965,7 @@ public final class Pirateo {
 				return;
 			}
 			if (this.jugador.getInventory().getNonEquipmentItems().stream().noneMatch(ItemStack::isEmpty)) {
-				this.contestar("Tu inventario está lleno");
+				this.contestar(Compras.lleno(this.jugador));
 				return;
 			}
 			ItemStack suya = c.removeItemNoUpdate(n);
@@ -905,12 +988,11 @@ public final class Pirateo {
 		if (Bases.de(j.getUUID()).piratas >= LLEVA) {
 			return "Ya llevas " + LLEVA + " aparatos.";
 		}
-		int faltan = PRECIO - Parcelas.cuenta(j.getUUID()).monedas;
-		if (faltan > 0) {
-			return (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + faltan + ".";
+		if (PRECIO > Parcelas.cuenta(j.getUUID()).monedas) {
+			return Compras.faltan(j, PRECIO);
 		}
 		Bases.sumarPirata(j.getUUID());
-		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador y escribe &e/base"));
-		return "Compra realizada: -" + PRECIO + ".";
+		j.sendSystemMessage(Texto.aviso("&aYa tienes un aparato pirata. &fPara usarlo, entra en la base de otro jugador conectado y escribe &e/base"));
+		return Compras.hecha(j, PRECIO);
 	}
 }

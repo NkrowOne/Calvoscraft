@@ -214,7 +214,7 @@ public final class Fiesta {
 			return;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.vip = true);
-		suena(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
+		Compras.sonar(j, true);
 		j.sendSystemMessage(Texto.aviso("&a¡Ya tienes el pase VIP! &fSube por la escalera de mano hasta la cuarta planta."));
 	}
 
@@ -222,7 +222,7 @@ public final class Fiesta {
 		if (Parcelas.pagar(j.getUUID(), precio, motivo)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + "&c. ").append(Texto.boton("&e[Cómo conseguir monedas]", "/monedas ganar", "&7Todas las formas")));
+		Compras.decirFaltan(j, precio);
 		return false;
 	}
 

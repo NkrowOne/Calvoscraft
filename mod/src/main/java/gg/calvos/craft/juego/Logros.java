@@ -74,6 +74,9 @@ public final class Logros {
 		if (!Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 			return;
 		}
+		if (ficha.showToast() && AvisosBedrock.puede(j) && AvisosBedrock.logro(j, logro, ficha, monedas)) {
+			return;
+		}
 		// Con el modpack, lo que paga va en la tarjeta del propio logro.
 		if (ficha.showToast() && Peticiones.avisar(j, new AvisoPayload(AvisoPayload.LOGRO + logro.id(), "", "", "", "+¤" + monedas, "", 1))) {
 			return;

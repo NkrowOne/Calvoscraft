@@ -11,14 +11,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * La gente del panel del mapa (cliente/MapaPropio.java): los amigos de quien lo recibe y, si ha escrito un nombre, a quién ha encontrado.
+ * La gente del panel del mapa (cliente/MapaPropio.java): los amigos de quien lo recibe, sus solicitudes y, si ha escrito un nombre, a quién ha encontrado.
  * Dónde está cada uno no va aquí, sino en AmigosPayload.
  *
  * @param oculto si ha pedido no salir en el mapa de sus amigos
  * @param busca lo que se buscó, para no enseñar los resultados de un texto anterior
  */
 public record GentePayload(boolean oculto, List<Persona> amigos, String busca, List<Persona> hallados) implements CustomPacketPayload {
-	/** Lo que hay entre los dos: nada, lo ha añadido y falta que el otro lo añada, se han añadido los dos, o solo lo ha añadido el otro. */
+	/** Lo que hay entre los dos: nada, le ha enviado una solicitud y falta su respuesta, son amigos, o es el otro quien espera la suya. */
 	public enum Trato {
 		NADA, ESPERA, MUTUO, TE_ANADIO
 	}

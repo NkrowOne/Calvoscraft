@@ -124,11 +124,11 @@
 				},
 				{
 					"titulo": "Consulta con la almohada",
-					"pide": "Necesito una idea para atraer clientes, joder. Dicen que las mejores llegan en la cama. Duerme una noche y me cuentas.",
+					"pide": "Necesito una idea para atraer clientes, joder. Dicen que las mejores llegan en la cama. Duerme una noche fuera de la ciudad y me cuentas.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
-							"que": "Duerme en una cama",
+							"que": "Duerme en una cama fuera de la ciudad",
 							"stat": "duerme",
 							"n": 1
 						}
@@ -444,7 +444,7 @@
 				},
 				{
 					"titulo": "Una canción para la Luna",
-					"pide": "Quiero que el mensaje lleve música. Pide una canción a Gus y toca después diez notas en un bloque musical.",
+					"pide": "Quiero que el mensaje lleve música. Pide una canción a Gus y toca después diez notas en un bloque musical, fuera de la ciudad.",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -454,7 +454,7 @@
 						},
 						{
 							"tipo": "cuenta",
-							"que": "Toca 10 notas en un bloque musical",
+							"que": "Toca un bloque musical fuera",
 							"stat": "toca",
 							"n": 10
 						}
@@ -1184,11 +1184,11 @@
 				},
 				{
 					"titulo": "Ensayo general",
-					"pide": "Antes del estreno hay que ensayar. Toca dieciséis notas en un bloque musical. Si alguien se queja, es que tiene envidia.",
+					"pide": "Antes del estreno hay que ensayar. Toca dieciséis notas en un bloque musical, fuera de la ciudad. Si alguien se queja, es que tiene envidia.",
 					"pasos": [
 						{
 							"tipo": "cuenta",
-							"que": "Toca 16 notas en un bloque musical",
+							"que": "Toca un bloque musical fuera",
 							"stat": "toca",
 							"n": 16
 						}

@@ -62,7 +62,8 @@ abstract class Partida {
 		CREEPER("fortaleza", "El Rey Creeper", "Resistid cinco oleadas de criaturas y derrotad al rey entre todos.", "Resistid las oleadas", BossEvent.BossBarColor.GREEN, Fortaleza::new),
 		DICE("plato", "Simón dice", "Obedece solo si lo dice Simón. Si lo dice otro, ni caso.", "Solo si lo dice Simón", BossEvent.BossBarColor.PURPLE, Dice::new),
 		BROCHA("lienzo", "Brocha gorda", "Dos equipos. Gana el que más lienzo pinte.", "Pinta más que el otro equipo", BossEvent.BossBarColor.WHITE, Brocha::new),
-		ESBIRROS("fortaleza", "Los esbirros", "Derrotad a los tres jefes de la guardia del Rey Creeper. Hacen falta tres jugadores.", "Derrotad a los tres jefes", BossEvent.BossBarColor.RED, Esbirros::new);
+		ESBIRROS("fortaleza", "Los esbirros", "Derrotad a los tres jefes de la guardia del Rey Creeper. Hacen falta tres jugadores.", "Derrotad a los tres jefes", BossEvent.BossBarColor.RED, Esbirros::new),
+		GUARDIA("fortaleza", "La guardia de la fortaleza", "Defiende la fortaleza durante cinco oleadas. Si las superas, siguen llegando, cada vez más fuertes, hasta que caigas.", "Defiende la fortaleza", BossEvent.BossBarColor.RED, Guardia::new);
 
 		final String escenario;
 		final String nombre;
@@ -83,7 +84,7 @@ abstract class Partida {
 
 		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
 		int sitio() {
-			return this == CREEPER || this == ESBIRROS ? 7 : 9 + this.ordinal();
+			return this == CREEPER || this == ESBIRROS || this == GUARDIA ? 7 : 9 + this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -93,7 +94,7 @@ abstract class Partida {
 
 		/** Cuántos tienen que apuntarse. */
 		int minimo() {
-			return this == ESBIRROS ? 3 : this == MENU || this == CREEPER || this == DICE ? 1 : 2;
+			return this == ESBIRROS ? 3 : this == MENU || this == CREEPER || this == DICE || this == GUARDIA ? 1 : 2;
 		}
 
 		/** Si lo puede convocar un jugador. El Rey Creeper solo sale en el {@link Asalto}. */
@@ -101,14 +102,24 @@ abstract class Partida {
 			return this != CREEPER;
 		}
 
+		/** Si sale en las votaciones. La guardia no: se empieza desde /juegos cuando se quiera. */
+		boolean seVota() {
+			return this.convocable() && this != GUARDIA;
+		}
+
 		/** Si guarda la mejor marca de quien juega sin compañía. */
 		boolean conMarca() {
 			return this == MENU || this == DICE;
 		}
 
+		/** Si se gana dejando fuera a los demás de uno en uno: entre dos, va al mejor de tres. */
+		boolean rondas() {
+			return this == CALVA || this == PATATA;
+		}
+
 		/** Lo que mide esa marca. */
 		String medida(int n) {
-			return this == DICE ? n + (n == 1 ? " orden" : " órdenes") : n + " segundos";
+			return this == DICE ? n + (n == 1 ? " orden" : " órdenes") : this == GUARDIA ? n + (n == 1 ? " oleada" : " oleadas") : n + " segundos";
 		}
 
 		Partida nueva(ServerLevel nivel) {
@@ -126,6 +137,8 @@ abstract class Partida {
 		final boolean juega;
 		/** En qué puesto ha quedado. */
 		int puesto;
+		/** Las rondas que ha perdido, si se juega al mejor de tres. */
+		int perdidas;
 		int golpeado = -100;
 		int golpea = -100;
 		/** El último que le ha dado, para saber quién lo ha tirado. */
@@ -277,6 +290,11 @@ abstract class Partida {
 		return this.todos.stream().filter(p -> p.vivo).toList();
 	}
 
+	/** Los que no se han ido, jueguen o miren. Quien sale sigue en {@link #todos}, pero ya no ve ni oye la partida. */
+	List<Jugador> dentro() {
+		return this.todos.stream().filter(Juegos::sigue).toList();
+	}
+
 	long jugaban() {
 		return this.todos.stream().filter(p -> p.juega).count();
 	}
@@ -292,7 +310,7 @@ abstract class Partida {
 	}
 
 	void suena(SoundEvent cual, float tono) {
-		this.todos.forEach(p -> Juegos.sonar(p.j, cual, 0.8F, tono));
+		this.dentro().forEach(p -> Juegos.sonar(p.j, cual, 0.8F, tono));
 	}
 
 	void polvo(ParticleOptions que, Vec3 donde, int cuantas, double ancho, double alto, double fuerza) {
@@ -375,8 +393,25 @@ abstract class Partida {
 		return false;
 	}
 
+	/** Los que quedan; si se acaba el tiempo entre dos, el que menos rondas haya perdido. */
 	List<Jugador> ganan() {
-		return this.vivos();
+		List<Jugador> l = this.vivos();
+		int menos = l.stream().mapToInt(p -> p.perdidas).min().orElse(0);
+		return l.stream().filter(p -> p.perdidas == menos).toList();
+	}
+
+	/** Si han empezado dos y siguen los dos, en un juego de rondas. */
+	boolean alMejorDeTres() {
+		return this.tipo.rondas() && this.jugaban() == 2 && this.vivos().size() == 2;
+	}
+
+	/** Ha perdido una ronda y sigue jugando. */
+	void repetir(Jugador p) {
+	}
+
+	/** Las rondas que lleva y las que lleva el otro: «1 a 0». */
+	String marcador(Jugador p) {
+		return this.vivos().stream().filter(o -> o != p).mapToInt(o -> o.perdidas).sum() + " a " + p.perdidas;
 	}
 
 	/** Solo en las de equipos: quién gana, en 13 letras, y por cuánto. */
@@ -414,6 +449,9 @@ abstract class Partida {
 
 	/** Lo que se lee en la barra de arriba. */
 	String barra() {
+		if (this.alMejorDeTres()) {
+			return this.vivos().stream().map(p -> "&f" + p.nombre() + " &e" + (this.marcador(p).charAt(0))).collect(java.util.stream.Collectors.joining(" &7· "));
+		}
 		return "&f" + this.tipo.nombre + (this.jugaban() == 1 ? " &7· &e" + this.t / 20 + " s" : " &7· &fQuedan &e" + this.vivos().size());
 	}
 
@@ -529,6 +567,13 @@ abstract class Partida {
 				empujar(p, p.j.getX() - this.cx - 0.5 + this.azar.nextDouble() - 0.5, p.j.getZ() - 0.5 + this.azar.nextDouble() - 0.5, fuerza, firme ? 0.1 : 0.5);
 			}
 			this.avisar("&e&l¡Achís!", 25);
+		}
+
+		/** Vuelve a la cabeza, con el otro donde estuviera. */
+		@Override
+		void repetir(Jugador p) {
+			p.autor = null;
+			Juegos.llevar(p, this.salida(this.vivos().indexOf(p), 2));
 		}
 
 		@Override
@@ -878,6 +923,7 @@ abstract class Partida {
 
 		private void explotar() {
 			List<Jugador> caen = List.copyOf(this.llevan.keySet());
+			caen.forEach(this::quitar);
 			this.llevan.clear();
 			this.explota = 0;
 			this.empieza = this.t + DESCANSO;
@@ -925,7 +971,7 @@ abstract class Partida {
 		@Override
 		String linea(Jugador p) {
 			if (this.explota == 0) {
-				return this.t < 20 ? "" : "&fSiguiente patata en &e" + Math.max(1, (this.empieza - this.t + 19) / 20);
+				return this.t < 20 ? "" : (this.alMejorDeTres() ? "&fRondas: &e" + this.marcador(p) + " &7· " : "") + "&fSiguiente patata en &e" + Math.max(1, (this.empieza - this.t + 19) / 20);
 			}
 			int s = (this.explota - this.t + 19) / 20;
 			if (this.llevan.containsKey(p)) {

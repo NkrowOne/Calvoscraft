@@ -33,9 +33,9 @@ public final class Ordenes {
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
-		Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo")), Map.entry("amigos", Set.of("sitio")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
-		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino")),
-		Map.entry("taller", Set.of("bazar", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
+		Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino", "aceptar", "tienda")),
+		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "materiales", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
@@ -45,18 +45,20 @@ public final class Ordenes {
 	static {
 		for (String nombre : new String[] {
 			"ayuda", "ivy", "novedades", "discord",
-			"amigos", "creativo", "muebles", "baul", "mochila", "paquetes",
-			"ciudad", "salvaje", "tumba", "noria", "casa",
-			"perfil", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "casino", "fiesta", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
+			"creativo", "muebles", "baul", "mochila", "paquetes",
+			"ciudad", "salvaje", "tumba", "noria", "casa", "pasaporte",
+			"perfil", "rango", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "casino", "fiesta", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
 			"contraseña", "vincular", "sentarse", "recetas", "gestos", "mano", "java"
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("parcela", Set.of("lista", "libres", "ambiente", "visitar", "reclamar", "info", "opciones", "restaurar", "dejar"));
+		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa"));
+		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "fotos", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
 		VISIBLES.put("misiones", Set.of("recados"));
+		VISIBLES.put("rumor", Set.of("seguir", "dejar", "otro"));
 		VISIBLES.put("taller", Set.of("reparar", "aspectos", "armas", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
 		VISIBLES.put("skin", Set.of("nombre", "quitar"));
@@ -71,15 +73,19 @@ public final class Ordenes {
 		costumbre("casa borrar", "borrarcasa", "eliminarcasa", "quitarcasa", "delwarp");
 		costumbre("parcela", "parcelas", "terreno", "plot", "claim", "reclamar");
 		costumbre("parcela visitar", "visitar");
+		costumbre("parcela pasear", "pasear", "paseo", "verparcelas", "visitas");
 		costumbre("base", "bases", "proteger", "proteccion", "protector", "torreta", "torretas", "atril", "centinela");
-		costumbre("amigos", "amigo", "friend", "friends", "trust");
+		costumbre("amigos", "amigo", "amistad", "amistades", "solicitudes", "friend", "friends");
+		costumbre("amigos llamar", "llamar", "llamada", "telefono", "call");
+		costumbre("juegos invitar", "invitar", "invitacion", "invite");
+		costumbre("parcela permisos", "permisos", "permiso", "permitir", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");
 		costumbre("baul", "cofre", "almacen", "ec", "enderchest");
 		costumbre("mochila", "mochilas", "backpack", "backpacks", "bp", "macuto", "zurron");
 		costumbre("paquetes", "paquete", "paqueteria", "locker", "taquilla", "taquillas", "envio", "envios", "mispaquetes", "parcel", "parcels");
 		costumbre("paquetes enviar", "enviarpaquete", "regalar", "mandar", "gift");
 		costumbre("paquetes recoger", "recogerpaquete", "recogerpaquetes", "recoger", "mibuzon");
-		costumbre("fiesta", "fiestas", "discoteca", "disco", "salafiestas", "vip", "fotomaton", "club");
+		costumbre("fiesta", "fiestas", "discoteca", "salafiestas", "vip", "fotomaton", "club");
 		costumbre("casino", "tragaperras", "ruleta", "rueda", "slots", "bote", "megaloot", "blackjack", "veintiuna", "apostar");
 		costumbre("mercado", "tienda", "comprar", "vender", "shop", "store");
 		costumbre("inmobiliaria", "inmobiliario", "parcelasenventa", "venderparcela", "comprarparcela", "terrenos", "vivienda", "subasta", "realestate");
@@ -92,17 +98,19 @@ public final class Ordenes {
 		costumbre("comida", "pizza", "pizzas", "pizzeria", "pizzacalva", "vito", "restaurante", "comer", "food");
 		costumbre("sastreria", "complementos", "espalda");
 		costumbre("taller vitrina", "vitrina");
-		costumbre("mercado encargos", "encargos", "encargo", "pedidos", "pedido", "secompra");
+		costumbre("mercado encargos", "encargos", "pedidos", "pedido", "secompra");
 		costumbre("misiones recados", "recados", "recado");
 		costumbre("parcela ambiente", "ambiente", "ambientes");
 		costumbre("monedas", "dinero", "saldo", "money", "balance", "bal");
 		costumbre("pagar", "enviar", "pay");
 		costumbre("misiones", "mision", "vecinos", "quest", "quests");
 		costumbre("perfil", "miperfil", "profile");
+		costumbre("perfil hoy", "encargo");
 		costumbre("perfil coleccion", "coleccion", "premios", "cosmeticos");
 		costumbre("perfil progresos", "progreso", "progresos", "logros", "stats");
-		costumbre("perfil semana", "encargo", "encargos", "semana", "semanal", "semanales", "weekly");
+		costumbre("perfil semana", "semana", "semanal", "semanales", "weekly");
 		costumbre("perfil notificaciones", "notificaciones", "notificacion", "avisos", "silenciar", "notifications", "mute");
+		costumbre("rango", "rangos", "nivel", "niveles", "rank", "ranks", "level", "rangodevecino");
 		costumbre("perfil titulos", "titulo", "titulos");
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
 		costumbre("perfil auras", "aura", "auras");
@@ -110,14 +118,18 @@ public final class Ordenes {
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
+		costumbre("juegos reglas guardia", "guardia", "guardias", "fortaleza", "oleadas");
 		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
 		costumbre("caza", "cazar", "nochedecaza", "criaturas", "monstruos", "hunt");
 		costumbre("descubrir", "descubre", "lugares", "lugar", "ruta", "turismo", "estatuas", "monumentos");
+		costumbre(Recorrido.CLAVE, "sellos", "sello", "recorrido", "novato", "empezar", "tutorial", "guia", "primerospasos");
 		costumbre("descubrir mundo", "exploracion", "construcciones", "estructuras", "mundolibre");
 		costumbre("tesoro", "tesoros", "mapatesoro", "mapadeltesoro", "cabecilla", "cabecillas");
+		costumbre("rumor", "rumores", "rumordeldia", "pista", "pistas");
+		costumbre("descubrir mazmorra", "mazmorra", "mazmorras", "dungeon");
 		costumbre("ir", "tp", "teleport", "viajar");
-		costumbre("traer", "invitar", "tph");
+		costumbre("traer", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
 		costumbre("responder", "reply");
 		costumbre("correo", "carta", "buzon");
@@ -213,7 +225,7 @@ public final class Ordenes {
 		String parecido = parecido(raiz, VISIBLES.keySet());
 		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");
 		j.sendSystemMessage(parecido == null
-			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(Bedrock.es(j) ? " · " : " ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))
+			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(" ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))
 			: aviso.append(Texto.de("&f¿Querías escribir ")).append(Texto.sugerir("&e[/" + parecido + "]", "/" + parecido, "&7Haz clic para escribirlo")).append(Texto.de("&f?")));
 		return true;
 	}

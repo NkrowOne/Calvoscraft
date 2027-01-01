@@ -17,11 +17,14 @@ public record PideGentePayload(Que que, UUID quien, String busca) implements Cus
 	public enum Que {
 		/** Solo la lista. */
 		VER,
+		/** Enviar una solicitud de amistad, y cancelarla o quitar a quien ya es amigo. */
 		ANADIR, QUITAR,
 		/** Salir o no en el mapa de todos sus amigos, y en el de uno. */
 		OCULTARME, ESCONDERME,
-		/** No añadir a quien lo ha añadido: deja de salir en la lista. */
-		DESCARTAR
+		/** Rechazar su solicitud. */
+		DESCARTAR,
+		/** Dar o retirar el permiso para construir. Solo si el servidor ha enviado PermisosPayload: uno anterior no lo entiende. */
+		PERMITIR
 	}
 
 	public static final int LARGO = 40;

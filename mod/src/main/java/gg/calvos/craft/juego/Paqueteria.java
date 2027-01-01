@@ -367,7 +367,7 @@ public final class Paqueteria {
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 1.1F);
 		}
 		boolean faltan = cuales.stream().anyMatch(h -> h.objeto.pendiente() && h.paquete.objetos.contains(h.objeto));
-		return faltan ? "Tu inventario está lleno. Libera espacio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
+		return faltan ? Compras.LLENO + " Deja sitio para recoger el resto." : hechos == 0 ? "Ese objeto ya no está en tu buzón." : hechos == 1 ? "Objeto recogido." : "Has recogido " + hechos + " objetos.";
 	}
 
 	/** Quien lo envió se arrepiente antes de que se recoja. */
@@ -396,7 +396,7 @@ public final class Paqueteria {
 		guardar();
 		Mercado.asentar(j);
 		if (!p.pendientes().isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&cTu inventario está lleno. &fLibera espacio para recuperar el resto."));
+			j.sendSystemMessage(Texto.aviso("&c" + Compras.LLENO + " &fDeja sitio para recuperar el resto."));
 			ver(j, numero);
 			return;
 		}
@@ -450,10 +450,10 @@ public final class Paqueteria {
 		}
 	}
 
-	/** A quién: antes de escribir se ofrecen los que están en línea y aquellos a los que ya se ha enviado algo. */
+	/** A quién: antes de escribir se ofrecen sus amigos en línea, los demás jugadores en línea, aquellos a los que ya se ha enviado algo y los otros amigos. */
 	private static final Buscador.Uso PARA = Buscador.uso(new Buscador.Uso(
 		FIGURA, ENVIAR, "¿Para quién es?", "/paquetes enviar %s",
-		j -> Stream.of(Ventanas.conectados(j).stream().map(Parcelas::buscar).filter(Objects::nonNull), envios(j.getUUID()).stream().map(p -> p.para), Parcelas.suyos(j.getUUID())).flatMap(s -> s),
+		j -> Stream.of(Amistades.ordenados(j.getUUID()).stream().filter(a -> Amistades.enLinea(j.getUUID(), a)), Ventanas.conectados(j).stream().map(Parcelas::buscar).filter(Objects::nonNull), envios(j.getUUID()).stream().map(p -> p.para), Amistades.ordenados(j.getUUID()).stream()).flatMap(s -> s),
 		h -> h.cuenta() + (h.enLinea() ? " · En línea" : " · Lo recogerá cuando entre"), "/paquetes"
 	));
 

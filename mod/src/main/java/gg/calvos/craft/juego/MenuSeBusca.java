@@ -276,9 +276,14 @@ final class MenuSeBusca extends Compras {
 				for (int i = 0; i < IMPORTES.length; i++) {
 					int n = IMPORTES[i];
 					boolean este = n == this.importe;
+					if (this.tactil && este) {
+						// En la lista de Bedrock ya hay un botón para pagarlo.
+						this.poner(14, icono(Items.GOLD_NUGGET, "&fOfreces &e¤" + n, "&7Quien gane cobra &e¤" + SeBusca.cobra(n)));
+						continue;
+					}
 					this.boton(
 						this.dibujado ? 21 + 9 * i : 29 + 2 * i, this.dibujado ? 6 : 1, 1,
-						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + "Pagar ¤" + n, "&7Quien gane cobra &e¤" + SeBusca.cobra(n)),
+						icono(este ? Items.RAW_GOLD : Items.GOLD_NUGGET, (este ? "&e&l" : "&f") + (this.tactil ? "Cambiar a ¤" : "Pagar ¤") + n, "&7Quien gane cobra &e¤" + SeBusca.cobra(n)),
 						q -> {
 							this.importe = n;
 							this.seguro = false;

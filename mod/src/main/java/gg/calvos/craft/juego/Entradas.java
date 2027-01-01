@@ -193,7 +193,7 @@ public final class Entradas extends Block implements PolymerBlock, BlockWithElem
 
 		/** Lo que lee su dueño en lugar de los datos, que ya conoce. */
 		static String gestion(Plano.Parcela p) {
-			return "N.º " + p.id() + " · Clic derecho: amigos y opciones";
+			return "N.º " + p.id() + " · Clic derecho: permisos y opciones";
 		}
 
 		/** Cada jugador ve una de las dos líneas: el dueño, la suya. */

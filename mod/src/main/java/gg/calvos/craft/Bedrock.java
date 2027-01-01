@@ -1,8 +1,11 @@
 package gg.calvos.craft;
 
 import com.mojang.authlib.GameProfile;
+import gg.calvos.craft.juego.AvisosBedrock;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
@@ -32,7 +35,7 @@ public final class Bedrock {
 			{"haz clic (?:derecho )?en mí", "tócame"}, {"hacer clic (?:derecho )?en mí", "tocarme"}, {"haz clic (?:derecho )?en él", "tócalo"}, {"haz clic (?:derecho )?en ella\\b", "tócala"},
 			{"haz clic (?:derecho )?en ellos", "tócalos"}, {"haz clic (?:derecho )?en alguien", "toca a alguien"}, {"haz clic (?:derecho )?en Candela", "toca a Candela"}, {"clic derecho para ponértelo", "mantén pulsada la pantalla para ponértelo"},
 			{"haz &e&lclic derecho &f", "&e&ltoca &f"}, {"clic izquierdo", "mantén pulsado"},
-			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"un clic", "un toque"}, {"haciendo clic con", "tocándola con"}, {"clic con ", "toca con "}, {"pulsa Shift", "agáchate"}
+			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"un clic", "un toque"}, {"cada clic", "cada toque"}, {"por clic", "por toque"}, {"haciendo clic con", "tocándola con"}, {"clic con ", "toca con "}, {"pulsa Shift", "agáchate"}
 		};
 		for (String[] c : cambios) {
 			TACTIL.put(Pattern.compile(c[0], Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), c[1]);
@@ -75,7 +78,7 @@ public final class Bedrock {
 		}
 	}
 
-	/** «Haz clic en mí» pasa a ser «Tócame». */
+	/** «Haz clic en mí» pasa a ser «Tócame», y el punto medio, un guion: con la letra de Bedrock apenas se ve. */
 	public static String tactil(String texto) {
 		for (var c : TACTIL.entrySet()) {
 			texto = c.getKey().matcher(texto).replaceAll(m -> {
@@ -83,7 +86,7 @@ public final class Bedrock {
 				return Matcher.quoteReplacement(Character.isUpperCase(m.group().charAt(0)) ? mayuscula(nuevo) : nuevo);
 			});
 		}
-		return texto;
+		return texto.replace('·', '-');
 	}
 
 	private static String mayuscula(String texto) {
@@ -92,7 +95,8 @@ public final class Bedrock {
 	}
 
 	public static Component tactil(Component c) {
-		if (!c.getString().toLowerCase().contains("clic") && !c.getString().contains("Shift")) {
+		String entero = c.getString();
+		if (!entero.toLowerCase().contains("clic") && !entero.contains("Shift") && !entero.contains("·")) {
 			return c;
 		}
 		MutableComponent m = (c.getContents() instanceof PlainTextContents t ? Component.literal(tactil(t.text())) : dentro(c, Bedrock::tactil)).setStyle(c.getStyle());
@@ -109,15 +113,63 @@ public final class Bedrock {
 		return c.plainCopy();
 	}
 
-	/** En el chat de Bedrock no se puede pulsar nada: cada botón entre corchetes se convierte en el comando que hay que escribir. */
-	public static Component chat(Component mensaje) {
-		return tactil(escrito(mensaje, mensaje.getString()));
+	/**
+	 * En el chat de Bedrock no se puede pulsar nada: los botones entre corchetes se eligen agachándose y abriendo el inventario (AvisosBedrock).
+	 * Los que no ejecutan nada, o si aún no se puede hacer ese gesto, se convierten en lo que hay que escribir.
+	 */
+	public static Component chat(ServerPlayer j, Component mensaje) {
+		List<AvisosBedrock.Boton> botones = new ArrayList<>();
+		if (AvisosBedrock.puede(j)) {
+			reunir(mensaje, botones);
+			if (!botones.isEmpty()) {
+				AvisosBedrock.delChat(j, sinBotones(mensaje), botones);
+			}
+		}
+		return tactil(escrito(mensaje, mensaje.getString(), botones.isEmpty() ? null : new int[] {botones.size()}));
 	}
 
-	private static Component escrito(Component c, String entero) {
+	private static boolean esBoton(Component c, String texto) {
+		return c.getStyle().getClickEvent() != null && texto.startsWith("[") && texto.endsWith("]");
+	}
+
+	/** Lo que se ejecuta al pulsarlo, o null: lo que solo se escribe o abre una web no se puede elegir con el gesto. */
+	private static String seElige(Component c, String texto) {
+		String orden = esBoton(c, texto) && !(c.getStyle().getClickEvent() instanceof ClickEvent.SuggestCommand) && !(c.getStyle().getClickEvent() instanceof ClickEvent.OpenUrl) ? orden(c.getStyle().getClickEvent()) : null;
+		return orden == null || texto.equals("[" + orden + "]") ? null : orden;
+	}
+
+	private static void reunir(Component c, List<AvisosBedrock.Boton> botones) {
+		String texto = c.getString().strip(), orden = seElige(c, texto);
+		if (orden != null) {
+			botones.add(new AvisosBedrock.Boton(texto.substring(1, texto.length() - 1), orden));
+			return;
+		}
+		dentro(c, x -> {
+			reunir(x, botones);
+			return x;
+		});
+		c.getSiblings().forEach(h -> reunir(h, botones));
+	}
+
+	private static Component sinBotones(Component c) {
+		if (seElige(c, c.getString().strip()) != null) {
+			return Component.empty();
+		}
+		MutableComponent m = dentro(c, Bedrock::sinBotones).setStyle(c.getStyle());
+		c.getSiblings().forEach(h -> m.append(sinBotones(h)));
+		return m;
+	}
+
+	/** @param faltan los botones que quedan por escribir de los que se eligen con el gesto, o null si no se puede */
+	private static Component escrito(Component c, String entero, int[] faltan) {
 		String texto = c.getString().strip();
-		if (c.getStyle().getClickEvent() != null && texto.startsWith("[") && texto.endsWith("]")) {
+		if (esBoton(c, texto)) {
 			String que = texto.substring(1, texto.length() - 1), orden = orden(c.getStyle().getClickEvent());
+			if (faltan != null && seElige(c, texto) != null) {
+				// «Aceptar, Rechazar: agáchate y abre el inventario».
+				MutableComponent nombre = Component.empty().append(Component.literal(que + (--faltan[0] > 0 ? "," : ": ")).withStyle(ChatFormatting.WHITE));
+				return faltan[0] > 0 ? nombre : nombre.append(Component.literal("agáchate y abre el inventario").withStyle(ChatFormatting.YELLOW));
+			}
 			if (orden == null) {
 				return c;
 			}
@@ -129,8 +181,8 @@ public final class Bedrock {
 			return que.equals(orden) ? comando : Component.empty().append(Component.literal(que + ": ").withStyle(ChatFormatting.WHITE)).append(comando);
 		}
 		// La negrita de Bedrock es la misma letra dibujada dos veces: a este tamaño sale borrosa.
-		MutableComponent m = dentro(c, x -> escrito(x, entero)).setStyle(c.getStyle().withBold(null));
-		c.getSiblings().forEach(h -> m.append(escrito(h, entero)));
+		MutableComponent m = dentro(c, x -> escrito(x, entero, faltan)).setStyle(c.getStyle().withBold(null));
+		c.getSiblings().forEach(h -> m.append(escrito(h, entero, faltan)));
 		return m;
 	}
 
