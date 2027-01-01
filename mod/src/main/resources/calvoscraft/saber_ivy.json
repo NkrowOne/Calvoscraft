@@ -837,9 +837,9 @@
  "respuesta": "Escribe \"/ciudad\" para volver a la plaza. Si estás fuera de la muralla, espera cinco segundos sin moverte."},
 
 {"id": "postes", "tema": "viajar por la ciudad con los postes",
- "preguntas": ["cómo viajo por la ciudad", "qué son los postes de viaje", "para qué sirven los postes", "cómo me muevo rápido por la ciudad", "hay teletransporte dentro de la ciudad", "cómo voy de un barrio a otro", "qué es el poste con el bloque de cielo", "dónde hay un poste de viaje", "la ciudad es muy grande", "cómo uso el poste de estrellas", "ir más rápido por la ciudad"],
- "respuesta": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Haz clic derecho en él y elige a dónde quieres ir. Hay diez repartidos por la ciudad.",
- "bedrock": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Tócalo y elige a dónde quieres ir. Hay diez repartidos por la ciudad."},
+ "preguntas": ["cómo viajo por la ciudad", "qué son los postes de viaje", "para qué sirven los postes", "cómo me muevo rápido por la ciudad", "hay teletransporte dentro de la ciudad", "cómo voy de un barrio a otro", "qué es el poste con el bloque de cielo", "dónde hay un poste de viaje", "la ciudad es muy grande", "cómo uso el poste de estrellas", "ir más rápido por la ciudad", "dónde está el poste más cercano", "cómo encuentro un poste de viaje"],
+ "respuesta": "Hay diez postes de viaje en la ciudad. Escribe \"/perfil\", entra en «Ciudad» y elige «Postes de viaje»: verás los más cercanos y una flecha te llevará hasta uno. Haz clic derecho en él y elige a dónde quieres ir.",
+ "bedrock": "Hay diez postes de viaje en la ciudad. Escribe \"/perfil\", entra en «Ciudad» y elige «Postes de viaje»: verás los más cercanos y una flecha te llevará hasta uno. Tócalo y elige a dónde quieres ir."},
 {"id": "salidas", "tema": "salir de la ciudad andando",
  "preguntas": ["cómo salgo de la ciudad andando", "dónde está la salida de la ciudad", "por dónde se sale de la ciudad", "dónde están las puertas de la muralla", "cuántas puertas tiene la ciudad", "no encuentro la salida", "estoy encerrado en la ciudad", "cómo cruzo la muralla", "por dónde se sale de la muralla", "por dónde se sale", "salir por la puerta", "cómo salgo a pie"],
  "respuesta": "Sigue los carteles de «Salida» de las calles: te llevan a la puerta más cercana de las veinte que tiene la muralla. Si quieres explorar lejos, escribe \"/salvaje\"."},

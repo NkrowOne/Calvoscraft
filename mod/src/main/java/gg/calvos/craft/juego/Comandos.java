@@ -221,7 +221,7 @@ public final class Comandos {
 			.then(literal("silencio").executes(c -> con(c, (j, x) -> Perfil.silencio(j))))
 			.then(literal("aviso").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), false)))
 				.then(literal("discord").executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), true))))))
-			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
+			.then(literal("postes").executes(c -> con(c, (j, x) -> Perfil.postes(j))))
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))

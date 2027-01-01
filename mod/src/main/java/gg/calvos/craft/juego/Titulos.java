@@ -74,7 +74,7 @@ final class Titulos {
 			case "Misiones" -> "vecinos";
 			case "Misiones semanales" -> "clasificacion";
 			case "Progresos" -> "progresos";
-			case "¿A qué lugar quieres ir?", "Viajar" -> "poste";
+			case "¿A qué lugar quieres ir?", "Viajar", MenuPostesCerca.TITULO -> "poste";
 			case Taller.TITULO, "Vitrina del día" -> "taller";
 			case "Vender un objeto" -> "mercado";
 			case "Tu tumba" -> "tumba";

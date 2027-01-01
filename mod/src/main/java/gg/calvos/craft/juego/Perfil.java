@@ -8,8 +8,6 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Plano;
-import gg.calvos.craft.ciudad.Postes;
-import gg.calvos.craft.ciudad.Postes.Poste;
 import java.net.URI;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -587,7 +585,7 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "parcela", "spyglass", "Ver parcelas", "Las de los demás", "/parcela pasear").enCiudad(j),
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
 			opcion(Forma.AZULEJO, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
-			opcion(Forma.AZULEJO, "poste", "compass", "Viajar", "A otro barrio", "/perfil viajar").enCiudad(j)
+			opcion(Forma.AZULEJO, "poste", "compass", MenuPostesCerca.TITULO, MenuPostesCerca.resumen(j), "/perfil postes").enCiudad(j)
 		));
 		return l;
 	}
@@ -744,11 +742,10 @@ public final class Perfil {
 		abrir(j, Pestana.NOTIFICACIONES);
 	}
 
-	/** El mismo menú de los postes, sin tener que buscar uno. */
-	static void viajar(ServerPlayer j) {
+	/** Dónde están los postes de viaje. Para viajar hay que llegar a uno. */
+	static void postes(ServerPlayer j) {
 		if (Viajes.enCasa(j)) {
-			Poste aqui = Postes.TODOS.stream().min(Comparator.comparingDouble(m -> j.distanceToSqr(m.x(), m.y(), m.z()))).orElseThrow();
-			MenuPostes.abrir(j, aqui);
+			MenuPostesCerca.abrir(j);
 		}
 	}
 }
