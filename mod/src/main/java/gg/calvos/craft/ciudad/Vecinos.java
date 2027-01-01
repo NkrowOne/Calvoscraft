@@ -473,7 +473,7 @@ public final class Vecinos {
 
 	/** Lo que hace un jugador con el cuerpo, para que le imiten. */
 	private static final class Gracia {
-		private boolean suelo = true, agachado;
+		private boolean sube, agachado;
 		private double y;
 		private final int[] veces = new int[2], ultima = new int[2];
 		/** El gesto con el que le imitan en este tic, o null. */
@@ -481,13 +481,15 @@ public final class Vecinos {
 
 		void mirar(ServerPlayer j, int t) {
 			this.imita = null;
-			if (this.suelo && !j.onGround() && j.getY() > this.y + 0.05) {
+			// Sin mirar si ha tocado el suelo: entre dos saltos seguidos lo pisa un solo tic y aquí se mira cada dos.
+			boolean sube = !j.onGround() && j.getY() > this.y + 0.05;
+			if (sube && !this.sube) {
 				this.otra(0, "salta", t);
 			}
 			if (!this.agachado && j.isShiftKeyDown()) {
 				this.otra(1, "imita", t);
 			}
-			this.suelo = j.onGround();
+			this.sube = sube;
 			this.agachado = j.isShiftKeyDown();
 			this.y = j.getY();
 		}
