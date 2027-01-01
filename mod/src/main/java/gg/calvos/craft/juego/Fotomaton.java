@@ -318,7 +318,9 @@ final class Fotomaton {
 		Map.entry('S', "111100111001111"), Map.entry('A', "010101111101101"), Map.entry('L', "100100100100111"), Map.entry('D', "110101101101110"), Map.entry('E', "111100110100111"),
 		Map.entry('F', "111100110100100"), Map.entry('I', "111010010010111"), Map.entry('T', "111010010010010"), Map.entry('0', "111101101101111"), Map.entry('1', "010110010010111"),
 		Map.entry('2', "111001111100111"), Map.entry('3', "111001011001111"), Map.entry('4', "101101111001001"), Map.entry('5', "111100111001111"), Map.entry('6', "111100111101111"),
-		Map.entry('7', "111001010010010"), Map.entry('8', "111101111101111"), Map.entry('9', "111101111001111"), Map.entry('/', "001001010100100"), Map.entry(' ', "000000000000000")
+		Map.entry('7', "111001010010010"), Map.entry('8', "111101111101111"), Map.entry('9', "111101111001111"), Map.entry('/', "001001010100100"), Map.entry(' ', "000000000000000"),
+		Map.entry('B', "110101110101110"), Map.entry('C', "111100100100111"), Map.entry('H', "101101111101101"), Map.entry('P', "111101111100100"), Map.entry('R', "110101110101101"),
+		Map.entry('U', "101101101101111"), Map.entry('Y', "101101010010010")
 	);
 
 	/** 128 × 128 puntos, en RGB. */
@@ -393,7 +395,7 @@ final class Fotomaton {
 	private static void escribe(int[] f, String t, int y, int color) {
 		int x = (LADO - t.length() * 4 + 1) / 2;
 		for (int i = 0; i < t.length(); i++) {
-			String l = LETRAS.get(t.charAt(i));
+			String l = LETRAS.getOrDefault(t.charAt(i), LETRAS.get(' '));
 			for (int k = 0; k < 15; k++) {
 				if (l.charAt(k) == '1') {
 					f[(y + k / 3) * LADO + x + i * 4 + k % 3] = color;

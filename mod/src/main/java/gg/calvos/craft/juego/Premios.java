@@ -222,6 +222,11 @@ public final class Premios {
 		return TODOS.stream().filter(p -> p.capsula == c && p.rareza == r).toList();
 	}
 
+	/** Lo que puede salir cada premio de ese nivel. */
+	static String cada(Capsula c, Rareza r) {
+		return String.format(java.util.Locale.of("es"), "%.1f %%", r.peso / (double) Math.max(1, de(c, r).size()));
+	}
+
 	/** Los que se llevan en la cabeza, del más común al más raro. */
 	static List<Premio> gorros() {
 		return GORROS;
