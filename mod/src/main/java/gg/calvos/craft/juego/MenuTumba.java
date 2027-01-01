@@ -4,6 +4,7 @@ import eu.pb4.graves.grave.Grave;
 import eu.pb4.graves.grave.PositionedItemStack;
 import eu.pb4.graves.other.VanillaInventoryMask;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -34,6 +35,8 @@ public final class MenuTumba extends Botonera {
 	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC3CFEA, SALUDO = 0xD5E3FA, AVISO = 0xFFC46B, VERDE = 0xA6F08A;
 	/** Dónde empieza el nombre, a la derecha de la lápida. */
 	private static final int LETRERO = 40;
+	/** Dónde empieza lo que se lee junto a la brújula, y cuánto cabe. */
+	private static final int JUNTO = 55, CABE = 107;
 	private static final int PRIMERO = 9, POR_PAGINA = 36;
 	/** Fila de arriba: la experiencia y lo que llevaba puesto. */
 	private static final int EXPERIENCIA = 2, PUESTO = 4;
@@ -238,7 +241,9 @@ public final class MenuTumba extends Botonera {
 		boolean suya = this.ofrece(Pregunta.ELIMINAR);
 		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y haz clic en ella para recoger tus objetos");
 		if (this.entero()) {
-			this.poner(FICHA, brujula);
+			// Más grande y separada del borde. Lo que dice ya se lee a su lado.
+			brujula.set(DataComponents.ITEM_NAME, Marca.poner(Component.empty(), "rotulo"));
+			this.poner(FICHA, this.callado(con(brujula, "chico/grande_recovery_compass")));
 		} else {
 			this.nota(suya ? 0 : pie, 1, brujula);
 		}
@@ -461,7 +466,10 @@ public final class MenuTumba extends Botonera {
 		if (this.cerca) {
 			return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "recoger_abrir" : this.ofrece(Pregunta.SOLTAR) ? "recoger_soltar" : "recoger")));
 		}
-		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir("tumba_lejos", 15, 34, donde(this.jugador, this.tumba), CLARO)).append(LAMINA.escribir("tumba_coordenadas", 9, 34, coordenadas(this.tumba), SUAVE));
+		String donde = donde(this.jugador, this.tumba);
+		boolean cabe = LAMINA.ancho(donde, 15) <= CABE;
+		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir(cabe ? "tumba_lejos" : "tumba_mundo", cabe ? 15 : 11, JUNTO, donde, CLARO))
+			.append(LAMINA.escribir("tumba_coordenadas", 9, JUNTO, coordenadas(this.tumba), SUAVE));
 		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar")) : Pie.cerrar(true));
 	}
 
