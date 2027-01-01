@@ -3,7 +3,7 @@
   {
    "id": "instrumentos-con-raton",
    "version": "2.1",
-   "resumen": "instrumentos que se tocan con el ratón y piano de cola",
+   "resumen": "instrumentos que se tocan con el ratón, canciones y piano de cola",
    "apartados": [
     {
      "icono": "calvoscraft:arma/trompeta",
@@ -34,6 +34,24 @@
        "solo": "bedrock"
       },
       "Los jugadores cercanos oyen lo que tocas."
+     ]
+    },
+    {
+     "icono": "jukebox",
+     "titulo": "Canciones para tocar",
+     "cambios": [
+      {
+       "texto": "Toca una canción entera con su base: «Trompetazo» con la trompeta, «Portazo» y «Mala leche» con la guitarra eléctrica y «Purpurina» con el piano.",
+       "solo": "java"
+      },
+      {
+       "texto": "Para elegirla, agáchate y haz clic derecho hasta que salga su nombre. En el piano, los nombres están abajo.",
+       "solo": "java"
+      },
+      {
+       "texto": "Toca cada nota cuando llegue a la luz. Son fáciles: vale entrar un poco antes o después, y al final ves cuántas has acertado.",
+       "solo": "java"
+      }
      ]
     },
     {
