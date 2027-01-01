@@ -999,7 +999,7 @@
  "bedrock": "Agáchate y abre el inventario, o escribe \"/perfil\": «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas y tus amigos."},
 
 {"id": "progresos", "tema": "qué hay que hacer en cada progreso",
- "preguntas": ["qué hay que hacer en un progreso", "cómo consigo un progreso", "ver los progresos de minecraft", "cuánto paga un progreso", "qué progresos me faltan"],
+ "preguntas": ["qué hay que hacer en un progreso", "cómo consigo un progreso", "la lista de progresos de minecraft", "cuánto paga un progreso", "qué progresos me faltan"],
  "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página. Haz clic en uno para ver qué hay que hacer y cuánto paga: 20, 50 o 150 monedas, la primera vez.",
  "bedrock": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página: cada uno dice qué hay que hacer y cuánto paga, 20, 50 o 150 monedas la primera vez."},
 
