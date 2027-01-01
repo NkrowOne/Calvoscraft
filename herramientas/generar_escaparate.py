@@ -29,6 +29,8 @@ CABE = (80, 80)
 CABECEO = 14
 TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal")}
 VACIOS = {"pompa", "nata"}
+#: Aspectos sin material que ya no se venden: los sustituyen los de generar_aspectos_familias.py. Su modelo sigue en las armas que aún los lleven.
+RETIRADOS = {"larga", "sable", "ancha", "katana", "ropera", "mandoble", "lanza"}
 #: Lo que miden las pestañas: con dos o tres, y las cuatro del arsenal. Las mismas medidas que en MenuEscaparate.java.
 PESTANAS = (54, 81), (37, 32, 45, 46)
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
@@ -285,7 +287,7 @@ def main():
     maniqui()
     quieto = np.eye(4)
     for q in sorted((RES / "models/item/arma").glob("*.json")):
-        if not q.stem[-1].isdigit() and q.stem not in VACIOS:
+        if not q.stem[-1].isdigit() and q.stem not in VACIOS | RETIRADOS:
             if q.stem in COLGADOS and q.stem != "guitarra":
                 partes = [("escaparate/maniqui", quieto, False), (f"arma/{q.stem}", en_la_espalda(*COLGADOS[q.stem]), False)]
                 vista(q.stem, partes, 0, cabeza=True)

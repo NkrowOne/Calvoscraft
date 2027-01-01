@@ -18,7 +18,7 @@ import net.minecraft.world.item.component.CustomData;
  * Otro aspecto para armas corrientes: espadas, arcos, mazas… Solo cambia el dibujo; no tienen habilidad. Se compran una vez.
  * El aspecto es del jugador y no del arma: para cada una ({@link Hueco}: la espada de hierro, el arco…) elige uno solo, que se ve en todas las suyas. Quien recoge un arma ajena no se queda con el aspecto.
  * Los escudos fueron aspectos hasta la 2.3; ahora son objetos de verdad ({@link Armas#ESCUDOS}).
- * Los modelos salen de herramientas/generar_aspectos.py y generar_aspectos_material.py; los vende Fausto ({@link Arsenal}).
+ * Los modelos salen de herramientas/generar_aspectos.py, generar_aspectos_familias.py (los que existen en los siete materiales), generar_aspectos_material.py y generar_aspectos_propios.py (los de uno solo); los vende Fausto ({@link Arsenal}).
  */
 final class Aspectos {
 	static final String TITULO = "Aspectos";
@@ -27,16 +27,20 @@ final class Aspectos {
 
 	/** De qué tiene que ser la espada o el pico. */
 	enum Material {
-		MADERA("madera", "wooden", 0xC98A4E), PIEDRA("piedra", "stone", 0xA9B2C2), COBRE("cobre", "copper", 0xE8894F), HIERRO("hierro", "iron", 0xDCE4F0), ORO("oro", "golden", 0xFFD257), DIAMANTE("diamante", "diamond", 0x62E4E8), NETHERITA("netherita", "netherite", 0xD0707E);
+		MADERA("madera", "wooden", 0xC98A4E, 500, 1000), PIEDRA("piedra", "stone", 0xA9B2C2, 500, 1000), COBRE("cobre", "copper", 0xE8894F, 1250, 2500), HIERRO("hierro", "iron", 0xDCE4F0, 1250, 2500), ORO("oro", "golden", 0xFFD257, 3000, 6000), DIAMANTE("diamante", "diamond", 0x62E4E8, 4000, 8000), NETHERITA("netherita", "netherite", 0xD0707E, 6000, 12000);
 
 		final String nombre;
 		private final String clave;
 		final int color;
+		/** Lo que cuestan en monedas los diseños que existen en todos los materiales y los que solo existen en este. */
+		final int normal, exclusivo;
 
-		Material(String nombre, String clave, int color) {
+		Material(String nombre, String clave, int color, int normal, int exclusivo) {
 			this.nombre = nombre;
 			this.clave = clave;
 			this.color = color;
+			this.normal = normal;
+			this.exclusivo = exclusivo;
 		}
 
 		boolean es(ItemStack i) {
@@ -49,6 +53,11 @@ final class Aspectos {
 	record Aspecto(String clave, String nombre, Armas.Tipo tipo, Material material, int precio, String que) {
 		Aspecto(String clave, String nombre, Armas.Tipo tipo, int precio, String que) {
 			this(clave, nombre, tipo, null, precio, que);
+		}
+
+		/** Uno de un solo material. */
+		Aspecto(String clave, String nombre, Armas.Tipo tipo, Material material, String que) {
+			this(clave, nombre, tipo, material, material.exclusivo, que);
 		}
 
 		String modelo() {
@@ -66,13 +75,8 @@ final class Aspectos {
 		}
 	}
 
-	static final List<Aspecto> TODOS = List.of(
-		new Aspecto("larga", "Espada larga", Armas.Tipo.ESPADA, NORMAL, "Hoja recta y guarda dorada."),
-		new Aspecto("sable", "Sable", Armas.Tipo.ESPADA, NORMAL, "Hoja curva y guardamano de latón."),
-		new Aspecto("ancha", "Espada ancha", Armas.Tipo.ESPADA, NORMAL, "Corta y ancha, con puño de hueso."),
-		new Aspecto("katana", "Katana", Armas.Tipo.ESPADA, NORMAL, "Hoja curva y mango trenzado."),
-		new Aspecto("ropera", "Espada ropera", Armas.Tipo.ESPADA, NORMAL, "Hoja fina y guarda de lazo."),
-		new Aspecto("mandoble", "Mandoble", Armas.Tipo.ESPADA, NORMAL, "Hoja ancha con garfios de parada."),
+	/** Los que sirven para cualquier arma de su tipo, porque no las hay de distintos materiales. */
+	private static final List<Aspecto> SIN_MATERIAL = List.of(
 		new Aspecto("arco_largo", "Arco largo", Armas.Tipo.ARCO, NORMAL, "De tejo, con puntas de asta."),
 		new Aspecto("arco_curvo", "Arco recurvo", Armas.Tipo.ARCO, NORMAL, "Lacado en rojo, con anillos dorados."),
 		new Aspecto("arco_plata", "Arco de plata", Armas.Tipo.ARCO, NORMAL, "Palas de plata en forma de hoja."),
@@ -80,24 +84,66 @@ final class Aspectos {
 		new Aspecto("ballesta_repeticion", "Ballesta de repetición", Armas.Tipo.BALLESTA, NORMAL, "Con cargador y palanca. Dispara como una normal."),
 		new Aspecto("tridente", "Tridente de bronce", Armas.Tipo.TRIDENTE, NORMAL, "Tres puntas de bronce y mango de madera."),
 		new Aspecto("maza_bridas", "Maza de acero", Armas.Tipo.MAZA, NORMAL, "Cabeza de acero con ocho aletas."),
-		new Aspecto("lucero", "Lucero del alba", Armas.Tipo.MAZA, NORMAL, "Bola de acero con pinchos."),
-		new Aspecto("lanza", "Lanza con pendón", Armas.Tipo.LANZA, NORMAL, "Con un pendón azul bajo la punta."),
-		// Una espada y un pico por material.
-		new Aspecto("bosque_espada", "Espada del bosque", Armas.Tipo.ESPADA, Material.MADERA, 1000, "Raíces retorcidas, con savia verde que brilla."),
-		new Aspecto("runas_espada", "Espada de las runas", Armas.Tipo.ESPADA, Material.PIEDRA, 1000, "Bloques de piedra que flotan, con runas encendidas."),
-		new Aspecto("reloj_espada", "Espada del relojero", Armas.Tipo.ESPADA, Material.COBRE, 2500, "Engranajes a la vista y un reloj en la guarda."),
-		new Aspecto("cuervo_espada", "Espada del cuervo", Armas.Tipo.ESPADA, Material.HIERRO, 2500, "Un cuervo de ojos rojos abre las alas en la guarda."),
-		new Aspecto("sol_espada", "Espada del faraón", Armas.Tipo.ESPADA, Material.ORO, 6000, "Hoja curva de oro, con un escarabajo alado."),
-		new Aspecto("dragon_espada", "Espada del dragón", Armas.Tipo.ESPADA, Material.DIAMANTE, 8000, "Un dragón sujeta la hoja de cristal entre los dientes."),
-		new Aspecto("segador_espada", "Espada del segador", Armas.Tipo.ESPADA, Material.NETHERITA, 12000, "Hoja agrietada con luz roja y una calavera con cuernos."),
-		new Aspecto("bosque_pico", "Pico del bosque", Armas.Tipo.PICO, Material.MADERA, 1000, "Un arco de raíces con hojas y una seta."),
-		new Aspecto("runas_pico", "Pico de las runas", Armas.Tipo.PICO, Material.PIEDRA, 1000, "Piedra grabada, atada con cuerda, y un cristal."),
-		new Aspecto("reloj_pico", "Pico del relojero", Armas.Tipo.PICO, Material.COBRE, 2500, "Cobre con manchas verdes y un engranaje en el centro."),
-		new Aspecto("cuervo_pico", "Pico del cuervo", Armas.Tipo.PICO, Material.HIERRO, 2500, "La cabeza de un cuervo, con el pico de acero."),
-		new Aspecto("sol_pico", "Pico del faraón", Armas.Tipo.PICO, Material.ORO, 6000, "Dos alas de oro y lapislázuli alrededor de un sol."),
-		new Aspecto("dragon_pico", "Pico del dragón", Armas.Tipo.PICO, Material.DIAMANTE, 8000, "Un dragón enroscado en el mango, con alas de cristal."),
-		new Aspecto("segador_pico", "Pico del segador", Armas.Tipo.PICO, Material.NETHERITA, 12000, "Una calavera, dos hoces y un mango de vértebras.")
+		new Aspecto("lucero", "Lucero del alba", Armas.Tipo.MAZA, NORMAL, "Bola de acero con pinchos.")
 	);
+
+	/** Un diseño que existe en los siete materiales. */
+	private record Diseno(String clave, String nombre, Armas.Tipo tipo, String que) {
+		Stream<Aspecto> todos() {
+			return Stream.of(Material.values()).map(m -> new Aspecto(this.clave + "_" + m.nombre, this.nombre, this.tipo, m, m.normal, this.que));
+		}
+	}
+
+	private static final List<Diseno> DISENOS = List.of(
+		new Diseno("larga", "Espada larga", Armas.Tipo.ESPADA, "Hoja recta, larga y con canal."),
+		new Diseno("sable", "Sable", Armas.Tipo.ESPADA, "Hoja curva y guardamano."),
+		new Diseno("ancha", "Espada ancha", Armas.Tipo.ESPADA, "Corta, ancha y de punta fuerte."),
+		new Diseno("katana", "Katana", Armas.Tipo.ESPADA, "Hoja curva y mango trenzado."),
+		new Diseno("ropera", "Espada ropera", Armas.Tipo.ESPADA, "Hoja fina y guarda de lazo."),
+		new Diseno("mandoble", "Mandoble", Armas.Tipo.ESPADA, "Hoja ancha con garfios de parada."),
+		new Diseno("cimitarra", "Cimitarra", Armas.Tipo.ESPADA, "Hoja muy curva, más ancha hacia la punta."),
+		new Diseno("flamigera", "Espada flamígera", Armas.Tipo.ESPADA, "Hoja ondulada como una llama."),
+		new Diseno("zapapico", "Zapapico", Armas.Tipo.PICO, "Una punta a un lado y una pala al otro."),
+		new Diseno("minero", "Pico de minero", Armas.Tipo.PICO, "Dos puntas largas, con un farol colgado."),
+		new Diseno("lanza", "Lanza con pendón", Armas.Tipo.LANZA, "Con un pendón bajo la punta."),
+		new Diseno("alabarda", "Alabarda", Armas.Tipo.LANZA, "Punta, hacha y gancho en la misma asta.")
+	);
+
+	/** Cada uno, de un solo material. */
+	private static final List<Aspecto> EXCLUSIVOS = List.of(
+		new Aspecto("bosque_espada", "Espada del bosque", Armas.Tipo.ESPADA, Material.MADERA, "Raíces retorcidas, con savia verde que brilla."),
+		new Aspecto("bambu_espada", "Espada de bambú", Armas.Tipo.ESPADA, Material.MADERA, "Una caña de bambú afilada, con sus nudos y un brote."),
+		new Aspecto("runas_espada", "Espada de las runas", Armas.Tipo.ESPADA, Material.PIEDRA, "Bloques de piedra que flotan, con runas encendidas."),
+		new Aspecto("obsidiana_espada", "Macana de obsidiana", Armas.Tipo.ESPADA, Material.PIEDRA, "Madera plana con cuchillas de obsidiana en los cantos."),
+		new Aspecto("reloj_espada", "Espada del relojero", Armas.Tipo.ESPADA, Material.COBRE, "Engranajes a la vista y un reloj en la guarda."),
+		new Aspecto("pararrayos_espada", "Espada pararrayos", Armas.Tipo.ESPADA, Material.COBRE, "Una varilla con bobinas y un rayo atrapado en la punta."),
+		new Aspecto("cuervo_espada", "Espada del cuervo", Armas.Tipo.ESPADA, Material.HIERRO, "Un cuervo de ojos rojos abre las alas en la guarda."),
+		new Aspecto("rompeespadas_espada", "Rompeespadas", Armas.Tipo.ESPADA, Material.HIERRO, "Un canto corta y el otro tiene dientes, con una cadena en la guarda."),
+		new Aspecto("sol_espada", "Espada del faraón", Armas.Tipo.ESPADA, Material.ORO, "Hoja curva de oro, con un escarabajo alado."),
+		new Aspecto("dragon_espada", "Espada del dragón", Armas.Tipo.ESPADA, Material.DIAMANTE, "Un dragón sujeta la hoja de cristal entre los dientes."),
+		new Aspecto("narval_espada", "Espada del narval", Armas.Tipo.ESPADA, Material.DIAMANTE, "Un cuerno de narval de cristal, que sale de una ola."),
+		new Aspecto("segador_espada", "Espada del segador", Armas.Tipo.ESPADA, Material.NETHERITA, "Hoja agrietada con luz roja y una calavera con cuernos."),
+		new Aspecto("bosque_pico", "Pico del bosque", Armas.Tipo.PICO, Material.MADERA, "Un arco de raíces con hojas y una seta."),
+		new Aspecto("cornamenta_pico", "Pico de cornamenta", Armas.Tipo.PICO, Material.MADERA, "Las astas de un ciervo, atadas a una rama."),
+		new Aspecto("runas_pico", "Pico de las runas", Armas.Tipo.PICO, Material.PIEDRA, "Piedra grabada, atada con cuerda, y un cristal."),
+		new Aspecto("fosil_pico", "Pico del fósil", Armas.Tipo.PICO, Material.PIEDRA, "Un amonites en el centro y dos colmillos de piedra."),
+		new Aspecto("reloj_pico", "Pico del relojero", Armas.Tipo.PICO, Material.COBRE, "Cobre con manchas verdes y un engranaje en el centro."),
+		new Aspecto("cuervo_pico", "Pico del cuervo", Armas.Tipo.PICO, Material.HIERRO, "La cabeza de un cuervo, con el pico de acero."),
+		new Aspecto("sol_pico", "Pico del faraón", Armas.Tipo.PICO, Material.ORO, "Dos alas de oro y lapislázuli alrededor de un sol."),
+		new Aspecto("corona_pico", "Pico de la corona", Armas.Tipo.PICO, Material.ORO, "Una corona con rubíes en la cabeza del pico."),
+		new Aspecto("dragon_pico", "Pico del dragón", Armas.Tipo.PICO, Material.DIAMANTE, "Un dragón enroscado en el mango, con alas de cristal."),
+		new Aspecto("geoda_pico", "Pico de la geoda", Armas.Tipo.PICO, Material.DIAMANTE, "Una geoda llena de cristales, con dos puntas de diamante."),
+		new Aspecto("segador_pico", "Pico del segador", Armas.Tipo.PICO, Material.NETHERITA, "Una calavera, dos hoces y un mango de vértebras."),
+		new Aspecto("volcan_pico", "Pico del volcán", Armas.Tipo.PICO, Material.NETHERITA, "Un volcán en erupción: la lava llega hasta las puntas."),
+		new Aspecto("espino_lanza", "Lanza de espino", Armas.Tipo.LANZA, Material.MADERA, "Una rama con espinas, una rosa y la punta quemada."),
+		new Aspecto("silex_lanza", "Lanza de sílex", Armas.Tipo.LANZA, Material.PIEDRA, "Una gran punta de sílex tallado, con plumas."),
+		new Aspecto("arpon_lanza", "Arpón", Armas.Tipo.LANZA, Material.COBRE, "De ballenero, con garfios y una cuerda enrollada."),
+		new Aspecto("sol_lanza", "Lanza del sol", Armas.Tipo.LANZA, Material.ORO, "La punta sale de un sol con rayos de oro."),
+		new Aspecto("luna_lanza", "Lanza de la luna", Armas.Tipo.LANZA, Material.DIAMANTE, "Una luna creciente de diamante abraza una estrella."),
+		new Aspecto("guadana_lanza", "Guadaña", Armas.Tipo.LANZA, Material.NETHERITA, "Una hoja negra y curva, con el filo al rojo.")
+	);
+
+	static final List<Aspecto> TODOS = Stream.of(DISENOS.stream().flatMap(Diseno::todos), SIN_MATERIAL.stream(), EXCLUSIVOS.stream()).flatMap(l -> l).toList();
 
 	/** Lo que lleva un solo aspecto a la vez: cada espada, cada pico y cada lanza, según su material; los demás, por su tipo. */
 	record Hueco(String clave, Armas.Tipo tipo, Material material) {

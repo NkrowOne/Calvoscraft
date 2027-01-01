@@ -238,7 +238,7 @@ def volcan_pico():
     c = P.cresta(e, 3.0, 1.8, 14.4, 11.8, .034, .42)
     e.pon(c, "hoja")
     yc = 11.8 - .034 * x * x
-    R = 5.2 - .62 * (y - 10) + .5 * np.sin(np.arctan2(x, -z) * 5)
+    R = 5.2 - .62 * (np.floor((y - 8.6) / 1.2) * 1.2 - .8)
     e.pon(np.maximum((np.hypot(x, z * 1.25) - R) * .75, np.maximum(8.6 - y, y - 16.6)), "roca")
     e.tinta(np.maximum(np.abs(y - yc - .7 * np.sin(x * 1.2)) - .5, np.maximum(np.maximum(np.abs(x) - 12.4, 3.4 - np.abs(x)), e.d)), "luz")
     rio = np.minimum(np.abs(x - .7 * np.sin(y * 1.3)) - .7, np.minimum(np.abs(x - 2 + .55 * (y - 11)) - .4, np.abs(x + 2 - .5 * (y - 11)) - .4))
@@ -368,6 +368,8 @@ def arma(n):
 
 
 TODOS = [f.__name__ for f in TALLAS]
+#: Los nombres van en juego/Aspectos.java; aquí, el material en el que se ve cada uno.
+MATERIAL = {"bambu_espada": "madera", "obsidiana_espada": "piedra", "pararrayos_espada": "cobre", "rompeespadas_espada": "hierro", "narval_espada": "diamante", "cornamenta_pico": "madera", "fosil_pico": "piedra", "corona_pico": "oro", "geoda_pico": "diamante", "volcan_pico": "netherita", "espino_lanza": "madera", "silex_lanza": "piedra", "arpon_lanza": "cobre", "sol_lanza": "oro", "luna_lanza": "diamante", "guadana_lanza": "netherita"}
 MODELOS = {n: (lambda n=n: arma(n)) for n in TODOS}
 
 if __name__ == "__main__":
