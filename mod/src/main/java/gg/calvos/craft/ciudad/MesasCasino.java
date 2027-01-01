@@ -394,7 +394,7 @@ public final class MesasCasino {
 	 */
 	public static final class Pista {
 		/** Lo que sobresale el morro del cerdo por delante de su centro, y lo que se aparta del centro de su calle. */
-		private static final double MORRO = 0.83, RADIO = 0.5;
+		private static final double MORRO = 0.9, RADIO = 0.5;
 		/** Lo que mide media vuelta. */
 		public static final double MEDIA = Math.PI * RADIO;
 		/** Al saltar una valla: lo que vuela a cada lado de ella y lo que sube, contando con que pasa por encima con las cuatro patas. */

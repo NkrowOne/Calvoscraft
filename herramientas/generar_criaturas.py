@@ -22,7 +22,7 @@ from criaturas import criatura
 from modelador import RES
 
 #: Cuál -> su módulo y lo que se le pasa para esculpirla y moverla. En el paquete de Bedrock y en ciudad/Criatura.java se llama igual.
-CRIATURAS = {**{f"cerdo{i + 1}": ("cerdo", dict(cual=i)) for i in range(6)}, "jabali": ("jabali", {}), "rey_creeper": ("rey_creeper", {})}
+CRIATURAS = {**{f"cerdo{i + 1}": ("cerdo", dict(cual=i)) for i in range(6)}, **{n: (n, {}) for n in ("jabali", "rey_creeper", "tejedora", "penasco", "casero", "presidenta", "portero", "capitan", "nube", "buho", "abeja", "dinosaurio")}}
 CERDOS = [n for n, q in CRIATURAS.items() if q[0] == "cerdo"]
 
 
