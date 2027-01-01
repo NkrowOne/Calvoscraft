@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, «Mi perfil» con sus páginas, unas tarjetas, o el tapete de la ruleta.
+ * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, «Mi perfil» con sus páginas, unas tarjetas, o el tapete de la ruleta o de la Veintiuna.
  * Un formulario solo lleva un título, un texto y botones: lo demás va escrito delante de lo que se lee, en campos que miden siempre lo mismo, y lo separa herramientas/ventanas_bedrock.py.
  * Los puestos y los campos son los mismos allí. Nada puede parecer un número: Bedrock lo convertiría y no lo escribiría. Por eso el color va en letras y las cifras llevan un relleno que no se ve.
  */
@@ -47,6 +47,7 @@ final class Aspecto {
 	/** En «Mi perfil», la letra de su página. */
 	private char reparto = '.';
 	private final List<Boton> pestanas = new ArrayList<>(), puestos = new ArrayList<>();
+	/** Lo que se ve en la ficha al abrir, y si es un artículo o solo lo que explica. */
 	private List<Boton> entrada;
 
 	private Aspecto(ServerPlayer j, String ventana, String figura, String dibujo, String nombre, String frase) {
@@ -61,6 +62,11 @@ final class Aspecto {
 	/** Con toldo, quien atiende, los artículos y la ficha del que se toca. @param puesto la clave de la tienda (ver Mostrador) */
 	static Aspecto tienda(ServerPlayer j, String puesto, String nombre, String frase) {
 		return new Aspecto(j, "tienda", puesto, "ui/calvos/cara-" + puesto, nombre, frase);
+	}
+
+	/** Lo mismo, donde no atiende nadie: con la figura de su cabecera en Java. */
+	static Aspecto taquilla(ServerPlayer j, String figura, String nombre, String frase) {
+		return new Aspecto(j, "tienda", figura, dibujada(figura), nombre, frase);
 	}
 
 	/**
@@ -80,13 +86,18 @@ final class Aspecto {
 		return new Aspecto(j, "ruleta", figura, dibujada(figura), nombre, texto);
 	}
 
+	/** La mesa de la Veintiuna. Lleva, por este orden, las dos manos, las reglas, las cuatro fichas y tres botones. */
+	static Aspecto naipes(ServerPlayer j, String figura, String nombre, String texto) {
+		return new Aspecto(j, "naipes", figura, dibujada(figura), nombre, texto);
+	}
+
 	// --- Las demás listas ---------------------------------------------------------------------------------------------
 
 	/** Lo que separa dos datos de una ficha, y el guion que lleva delante un precio: la moneda y su cifra no se pueden partir en dos líneas. */
 	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +- +(?=(?:§.)*[\uE000-\uF8FF])");
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
-	private static final int RENGLON = 50, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
+	private static final int RENGLON = 50, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4;
 
 	/**
 	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
@@ -97,17 +108,47 @@ final class Aspecto {
 	}
 
 	private static boolean salida(Boton b) {
-		String t = Formularios.sinColor(b.texto());
-		return t.equals("Volver") || t.equals("Cerrar");
+		return vuelve(b) || cierra(b);
 	}
 
-	/** Una lista de siempre con el color y la figura de su tema en la cabecera. Si el texto dejaría los botones fuera de la vista, va a su lado. */
-	static void lista(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+	private static boolean vuelve(Boton b) {
+		return Formularios.sinColor(b.texto()).equals("Volver");
+	}
+
+	private static boolean cierra(Boton b) {
+		return Formularios.sinColor(b.texto()).equals("Cerrar");
+	}
+
+	/** «Cerrar» sobra, porque ya está el aspa: lo que hacía lo hace ella. */
+	private static Runnable alCerrar(List<Boton> botones, Runnable alCerrar) {
+		return botones.stream().filter(Aspecto::cierra).findFirst().map(Boton::accion).orElse(alCerrar);
+	}
+
+	/**
+	 * Una lista de siempre con el color y la figura de su tema en la cabecera. Si el texto dejaría los botones fuera de la vista, va a su lado.
+	 *
+	 * @param retrato el dibujo de lo que se trata, que se enseña sobre el texto, o null
+	 */
+	static void lista(ServerPlayer j, String figura, String retrato, String titulo, String texto, List<Boton> todos, BooleanSupplier vale, Runnable alCerrar) {
+		List<Boton> botones = new ArrayList<>(todos);
+		botones.removeIf(Aspecto::cierra);
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
 		int renglones = renglones(texto, RENGLON);
-		boolean alLado = !botones.isEmpty() && renglones >= LARGO && renglones * ALTO + botones.size() * ALTO_BOTON > A_LA_VISTA;
+		int mide = renglones * ALTO + botones.size() * ALTO_BOTON;
+		boolean alLado = !botones.isEmpty() && (retrato != null || renglones >= LARGO && mide > A_LA_VISTA);
 		boolean saldo = !nombre.equals(titulo.strip()) || alLado && LINEA_DE_SALDO.matcher(texto).find();
-		Formularios.lista(j, new Aspecto(j, alLado ? "partes" : "listas", cual, dibujada(cual), nombre, "").titulo(saldo), saldo ? LINEA_DE_SALDO.matcher(texto).replaceAll("").strip() : texto, botones, vale, alCerrar);
+		if (alLado) {
+			// Los dos primeros no salen en la lista: ver APARTE en herramientas/ventanas_bedrock.py.
+			Boton volver = botones.stream().filter(Aspecto::vuelve).findFirst().orElse(null);
+			botones.remove(volver);
+			botones.addAll(0, List.of(aparte(volver == null ? null : "Volver", null, volver == null ? null : volver.accion()), aparte(retrato == null ? null : " ", retrato, null)));
+		}
+		Formularios.lista(j, new Aspecto(j, alLado ? "partes" : mide <= EN_CORTO ? "cortas" : "listas", cual, dibujada(cual), nombre, "").titulo(saldo), saldo ? LINEA_DE_SALDO.matcher(texto).replaceAll("").strip() : texto, botones, vale, alCerrar(todos, alCerrar));
+	}
+
+	private static Boton aparte(String texto, String imagen, Runnable accion) {
+		return boton('~', texto == null ? "" : "|", texto == null ? "" : texto, imagen, accion == null ? () -> {
+		} : accion);
 	}
 
 	private static int renglones(String texto, int letras) {
@@ -131,9 +172,9 @@ final class Aspecto {
 		// Con una sola fila y poco texto, la ventana es más baja.
 		Aspecto a = new Aspecto(j, botones.stream().filter(b -> !salida(b)).count() <= POCAS && renglones(cuerpo, ANCHO) <= LARGO - 1 ? "franja" : "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
-		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
+		l.add(botones.stream().filter(Aspecto::vuelve).findFirst().map(b -> boton('n', "", "Volver", null, b.accion())).orElse(VACIO));
 		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", RENGLON_NUEVO.matcher(b.texto()).replaceAll("\n§r"), b.imagen(), b.accion())));
-		Formularios.lista(j, a.titulo(), cuerpo, l, vale, alCerrar);
+		Formularios.lista(j, a.titulo(), cuerpo, l, vale, alCerrar(botones, alCerrar));
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */
@@ -157,7 +198,8 @@ final class Aspecto {
 	}
 
 	private static Boton boton(char papel, String precio, String texto, String imagen, Runnable accion) {
-		return new Boton(campos(papel, precio) + (texto.matches("[\\d .]+") ? "§r" : "") + texto, imagen, accion);
+		// Bedrock no escribe lo que empieza por una cifra.
+		return new Boton(campos(papel, precio) + (!texto.isEmpty() && Character.isDigit(texto.charAt(0)) ? "§r" : "") + texto, imagen, accion);
 	}
 
 	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio y el precio. */
@@ -179,13 +221,33 @@ final class Aspecto {
 	 * @param primero si es el que sale al abrir
 	 */
 	Aspecto articulo(ItemStack ver, String nombre, int precio, String estado, boolean puede, List<Component> que, List<Toque> toques, boolean primero) {
+		return this.articulo(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
+	}
+
+	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», en oro; «r», en rojo; «t», en verde, o «x», apagado */
+	Aspecto articulo(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques, boolean primero) {
 		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
 			return this;
 		}
+		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, que, toques);
+		this.puestos.addAll(l);
+		if (primero || this.entrada == null) {
+			this.entrada = l;
+		}
+		return this;
+	}
+
+	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
+	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
+		this.entrada = this.ficha('i', "", nombre, imagen, que, toques);
+		return this;
+	}
+
+	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques) {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
 		List<Boton> l = new ArrayList<>(List.of(
-			boton(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", this.liso(nombre), Formularios.imagen(this.j, ver), () -> {
+			boton(papel, debajo, this.liso(nombre), imagen, () -> {
 			}),
 			boton('a', "", texto.isEmpty() ? " " : texto.toString(), null, () -> {
 			})
@@ -193,11 +255,7 @@ final class Aspecto {
 		for (int n = 0; n < ACCIONES; n++) {
 			l.add(n < toques.size() ? boton(toques.get(n).papel.letra, "", this.liso(toques.get(n).texto), null, toques.get(n).accion) : VACIO);
 		}
-		this.puestos.addAll(l);
-		if (primero || this.entrada == null) {
-			this.entrada = l;
-		}
-		return this;
+		return l;
 	}
 
 	/** En el estante, algo que no se vende: al tocarlo se hace en el momento. */
@@ -326,6 +384,30 @@ final class Aspecto {
 		return this;
 	}
 
+	// --- La Veintiuna -------------------------------------------------------------------------------------------------
+
+	/** Las cartas que caben en una mano. */
+	private static final int CARTAS = 8;
+
+	/** Una mano: de quién es, lo que suma (0, si aún no hay cartas) y sus cartas, del 0 al 52. */
+	record Mano(String quien, int suma, List<Integer> cartas) {
+	}
+
+	/** Las dos manos y, si no hay ninguna en la mesa, las reglas. */
+	Aspecto manos(Mano suya, Mano mia, String reglas) {
+		for (Mano m : List.of(suya, mia)) {
+			this.puestos.add(m.cartas.isEmpty() ? VACIO : boton(m.suma > 21 ? 'x' : m.suma == 21 ? 's' : 'a', String.valueOf(m.suma), this.liso(m.quien), null, () -> {
+			}));
+		}
+		for (Mano m : List.of(suya, mia)) {
+			List<Integer> l = m.cartas.subList(Math.max(0, m.cartas.size() - CARTAS), m.cartas.size());
+			l.forEach(c -> this.puestos.add(boton('a', "", " ", String.format(Locale.ROOT, "ui/calvos/n/c%02d", c), () -> {
+			})));
+			this.hueco(CARTAS - l.size());
+		}
+		return suya.cartas.isEmpty() && mia.cartas.isEmpty() ? this.rotulo(reglas) : this.hueco(1);
+	}
+
 	Aspecto toque(Toque t) {
 		this.puestos.add(boton(t.papel.letra, "", this.liso(t.texto), null, t.accion));
 		return this;
@@ -371,7 +453,7 @@ final class Aspecto {
 
 	void mandar(BooleanSupplier vale, Runnable alCerrar) {
 		List<Boton> l = new ArrayList<>();
-		if (!this.ventana.equals("ruleta")) {
+		if (!this.ventana.equals("ruleta") && !this.ventana.equals("naipes")) {
 			l.addAll(this.pestanas);
 			while (l.size() < PESTANAS) {
 				l.add(VACIO);

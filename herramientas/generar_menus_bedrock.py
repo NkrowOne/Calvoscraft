@@ -143,7 +143,69 @@ def dibujos():
                 c = (0xB4, 0xD6, 0xCC)
             farol.putpixel((x, y), (*c, 255))
     farol.save(BEDROCK / "textures/ui/calvos/icono_farol_mar.png", optimize=True)
+    # El cuero lo tiñe el juego en la mano, pero en un botón sale gris; y las cabezas no tienen dibujo plano.
+    cuero = {"h": (0xCB, 0x86, 0x5A), "B": (0xA9, 0x67, 0x42), "b": (0x84, 0x4D, 0x30), "d": (0x4F, 0x2B, 0x1A), "s": (0xE0, 0xBC, 0x86)}
+    for nombre, lineas in CUERO.items():
+        prenda = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y, linea in enumerate(lineas.split(), (16 - len(lineas.split())) // 2):
+            for x, c in enumerate(linea):
+                if c in cuero:
+                    prenda.putpixel((x, y), (*cuero[c], 255))
+        prenda.save(BEDROCK / f"textures/ui/calvos/icono_cuero_{nombre}.png", optimize=True)
+    for nombre, (tintas, cara) in CABEZAS.items():
+        cabeza(tintas, cara.split()).save(BEDROCK / f"textures/ui/calvos/icono_cabeza_{nombre}.png", optimize=True)
+
+    def volver(d):
+        k = P * FINO
+        for tinta, grueso in ((HONDO, 7), (blanco, 3.6)):
+            d.line([(6 * k, 12 * k), (19 * k, 12 * k)], tinta, round(grueso * k))
+            d.line([(11.5 * k, 6.5 * k), (6 * k, 12 * k), (11.5 * k, 17.5 * k)], tinta, round(grueso * k), joint="curve")
+            for x, y in ((6, 12), (19, 12), (11.5, 6.5), (11.5, 17.5)):
+                r = grueso / 2
+                d.ellipse([(x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k], tinta)
+    dibujo("icono_volver", 24, 24, volver)
     ventanas.dibujos(sys.modules[__name__], RAIZ)
+
+
+def cabeza(tintas, cara):
+    """Un cubo visto de esquina, como los bloques en el inventario, con esa cara de 8 por 8."""
+    lado, im = 64, Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    plana = Image.new("RGBA", (8, 8))
+    for y, linea in enumerate(cara):
+        for x, c in enumerate(linea):
+            plana.putpixel((x, y), (*tintas[c], 255))
+    piel = [tintas[cara[y][x]] for y in range(2) for x in range(8)]
+    lisa = Image.new("RGBA", (8, 8))
+    for y in range(8):
+        for x in range(8):
+            lisa.putpixel((x, y), (*piel[(x * 3 + y * 5) % 16], 255))
+    # Cada cara: dónde cae su esquina, hacia dónde van su ancho y su alto, y cuánta luz recibe.
+    for dibujo_, (x0, y0), (ax, ay), (bx, by), luz in ((lisa, (32, 3), (28, 14), (-28, 14), 1.0), (plana, (4, 17), (28, 14), (0, 30), .86), (lisa, (32, 31), (28, -14), (0, 30), .62)):
+        det = ax * by - ay * bx
+        for y in range(lado):
+            for x in range(lado):
+                px, py = x + .5 - x0, y + .5 - y0
+                u, v = (px * by - py * bx) / det, (ax * py - ay * px) / det
+                if 0 <= u < 1 and 0 <= v < 1:
+                    r, g, b, _ = dibujo_.getpixel((int(u * 8), int(v * 8)))
+                    im.putpixel((x, y), (round(r * luz), round(g * luz), round(b * luz), 255))
+    return im
+
+
+CUERO = {
+    "casco": "....dddddddd.... ...dhhBBBBBBd... ..dhhBBBBBBBbd.. ..dhBBBBBBBBbd.. ..dhBBBBBBBBbd.. ..dBBssssssBbd.. ..dBBddddddBbd.. ..dBbd....dBbd.. ..dBbd....dbbd.. ..dddd....dddd..",
+    "peto": "..ddd......ddd.. .dhBBd....dBBbd. .dhBBBddddBBBbd. .dhBBBBssBBBBbd. .dBBBBBssBBBBbd. .ddBBBBssBBBbdd. ...dhBBssBBbd... ...dhBBBBBBbd... ...dhBBBBBBbd... ...dssssssssd... ...dBBBBBBbbd... ...dBBBBBBbbd... ....dddddddd....",
+    "grebas": "..dddddddddddd.. ..dssssssssssd.. ..dhBBBBBBBBbd.. ..dhBBBBBBBBbd.. ..dhBBbddBBBbd.. ..dhBbd..dBBbd.. ..dhBbd..dBBbd.. ..dhBbd..dBBbd.. ..dBBbd..dBBbd.. ..dBBbd..dBbbd.. ..dssbd..dssbd.. ..dBbbd..dBbbd.. ..ddddd..ddddd..",
+    "botas": "..ddddd..ddddd.. ..dssbd..dssbd.. ..dhBbd..dhBbd.. ..dhBbd..dhBbd.. ..dhBbd..dhBbd.. ddhBBbd..dhBBbdd dhBBBbd..dhBBBbd dBBBBbd..dBBBBbd ddddddd..ddddddd",
+}
+CABEZAS = {
+    "creeper": ({"g": (0x5F, 0xB8, 0x53), "G": (0x86, 0xD4, 0x78), "k": (0x12, 0x1A, 0x12)}, "gGggGggg ggGgggGg gkkggkkg gkkggkkg gggkkggg ggkkkkgg ggkkkkgg ggkggkgg"),
+    "zombi": ({"g": (0x53, 0x8C, 0x4A), "G": (0x66, 0xA3, 0x5B), "k": (0x10, 0x12, 0x1A), "n": (0x3C, 0x6A, 0x36)}, "gggGgggg gGggggGg gggggggg gGgggggg gkkggkkg gggnnggg ggnggngg gggGgggg"),
+    "esqueleto": ({"g": (0xC9, 0xC9, 0xC9), "G": (0xDF, 0xDF, 0xDF), "k": (0x2E, 0x2E, 0x32), "n": (0x86, 0x86, 0x8A)}, "ggGggggg gGggggGg gggggggg ggGggGgg gkkggkkg gggnnggg gkkkkkkg ggggGggg"),
+    "wither": ({"g": (0x2E, 0x2F, 0x33), "G": (0x3E, 0x3F, 0x45), "k": (0x08, 0x08, 0x0A), "n": (0x18, 0x18, 0x1C)}, "ggGggggg gGggggGg gggggggg ggGggGgg gkkggkkg gggnnggg gkkkkkkg ggggGggg"),
+    "dragon": ({"g": (0x1C, 0x1A, 0x22), "G": (0x36, 0x32, 0x42), "p": (0xE0, 0x79, 0xFA), "P": (0x8E, 0x35, 0xB8), "n": (0x52, 0x4C, 0x60)}, "GgGggGgG gggggggg gGggggGg gPpggpPg gggggggg gGnnnnGg gGgnngGg gGGGGGGg"),
+    "piglin": ({"g": (0xE8, 0x9C, 0x86), "G": (0xF2, 0xB0, 0x9B), "k": (0x2A, 0x1C, 0x1A), "w": (0xF6, 0xF0, 0xEA), "n": (0xC4, 0x70, 0x5E), "t": (0xF4, 0xE2, 0xA8)}, "ggGggggg gGggggGg gkwggwkg gggggggg ggnnnngg gtnkkntg gtnnnntg gggGgggg"),
+}
 
 
 ESCUDO = (
@@ -263,7 +325,10 @@ def aspecto():
             "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length", "binding_condition": "visible"}],
             "factory": {"name": "buttons", "control_ids": {"button": "server_form.calvos_fila", "label": "@server_form.dynamic_label", "header": "@server_form.dynamic_header", "divider": "@settings_common.option_group_section_divider"}},
         },
-        "calvos_fila": {"type": "panel", "size": ["100%", 40], "controls": [{"boton@common.button": fila()}]},
+        # Los que empiezan por «~» están en otro sitio de la ventana: aquí no se ven ni ocupan. Ver ventanas_bedrock.APARTE.
+        # El dato no se llama como los demás: quien mirase el título desde fuera de la lista encontraría este.
+        "calvos_fila": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
+            {"suyo": ventanas.DEL_BOTON["dato"]}, {"fila": {"type": "panel", "size": ["100%", 40], "bindings": [ventanas.vista(f"(not ({ventanas.papel_} = '~'))", de="suyo")], "controls": [{"boton@common.button": fila()}]}}]},
         "custom_form_scrolling_content": {
             "controls": [
                 {"generated_form@server_form.generated_contents": {}},

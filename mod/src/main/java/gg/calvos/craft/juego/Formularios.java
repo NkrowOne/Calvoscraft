@@ -74,7 +74,7 @@ public final class Formularios {
 		Boton {
 			if (imagen == null) {
 				imagen = switch (sinColor(texto)) {
-					case "Volver" -> IMAGENES.get("arrow");
+					case "Volver" -> "ui/calvos/icono_volver";
 					case "Cerrar", "Cancelar", "Ahora no", "Más tarde" -> "ui/cancel";
 					case "Anterior", "Más reciente" -> "items/book_normal";
 					case "Añadir" -> "ui/color_plus";
@@ -494,10 +494,15 @@ public final class Formularios {
 
 	/** @param figura la de la cabecera, como en {@link Titulos}, o null si se sabe por el título */
 	static void lista(ServerPlayer j, String figura, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		if (Aspecto.caben(botones)) {
+		lista(j, figura, null, titulo, texto, botones, vale, alCerrar);
+	}
+
+	/** @param retrato el dibujo de lo que se trata, para enseñarlo en grande, o null */
+	static void lista(ServerPlayer j, String figura, String retrato, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		if (retrato == null && Aspecto.caben(botones)) {
 			Aspecto.fichas(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
 		} else {
-			Aspecto.lista(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
+			Aspecto.lista(j, figura, retrato, titulo(j, titulo), texto, botones, vale, alCerrar);
 		}
 	}
 

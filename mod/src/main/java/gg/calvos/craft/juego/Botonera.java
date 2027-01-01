@@ -169,6 +169,15 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, el dibujo de lo que se trata, para enseñarlo en grande junto a los botones, o null. */
+	protected String retrato() {
+		return null;
+	}
+
+	/** En Bedrock, lo que pasa al tocar el aspa. */
+	protected void alCerrar() {
+	}
+
 	/** En Bedrock, cómo se ve si no es una lista, o null. */
 	protected Aspecto aspecto(String frase) {
 		return null;
@@ -177,8 +186,7 @@ abstract class Botonera extends ChestMenu {
 	private void enviar(String frase) {
 		Aspecto a = this.aspecto(frase);
 		if (a != null) {
-			a.mandar(() -> this.stillValid(this.jugador), () -> {
-			});
+			a.mandar(() -> this.stillValid(this.jugador), this::alCerrar);
 			return;
 		}
 		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
@@ -193,7 +201,11 @@ abstract class Botonera extends ChestMenu {
 				texto.append(texto.isEmpty() ? "" : "\n\n").append(Formularios.parrafo(this.jugador, i));
 				continue;
 			}
-			Formularios.Boton b = Formularios.boton(this.jugador, i, this.imagen(n), () -> {
+			String dibujo = this.imagen(n);
+			if (dibujo == null && i.is(Items.ARROW) && Formularios.sinColor(Formularios.texto(this.jugador, i.getHoverName())).equals("Volver")) {
+				dibujo = "ui/calvos/icono_volver";
+			}
+			Formularios.Boton b = Formularios.boton(this.jugador, i, dibujo, () -> {
 				this.sonar();
 				accion.accept(this.jugador);
 			});
@@ -206,8 +218,7 @@ abstract class Botonera extends ChestMenu {
 			}
 		}
 		botones.addAll(ultimos);
-		Formularios.lista(this.jugador, this.figura(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
-		});
+		Formularios.lista(this.jugador, this.figura(), this.retrato(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), this::alCerrar);
 	}
 
 	/** Pone los botones según cómo estén las cosas ahora. */
