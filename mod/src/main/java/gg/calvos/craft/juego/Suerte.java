@@ -112,8 +112,6 @@ public final class Suerte {
 	static final int BOTE = 2500;
 	private static final double AL_BOTE = 0.05;
 	private static final int ENTERO = 50;
-	/** Lo que se puede perder en un día. */
-	private static final int TOPE = 1000;
 	/** Lo que se enseña el resultado antes de poder tirar otra vez. */
 	private static final int ENSENA = 16, ENSENA_RUEDA = 50, LETRERO = 50, PAGO = 36;
 	/** Hasta dónde se oye la rueda, en bloques: RUEDA en generar_sonidos_suerte.py. */
@@ -240,32 +238,43 @@ public final class Suerte {
 		return Parcelas.cuenta(id).suerteGratis != Economia.hoy();
 	}
 
-	/** Si puede apostar eso ahora. Si no, le dice por qué. */
+	/** Si puede apostar eso ahora. Si no, le dice por qué en la barra, que se ve también con el chat oculto. */
 	static boolean puede(ServerPlayer j, int precio) {
-		UUID id = j.getUUID();
-		if (!Sesion.iniciada(j) || j.isSpectator() || !j.isAlive()) {
-			return false;
+		String no = impide(j, precio);
+		if (no == null) {
+			return true;
 		}
-		if (juega(id)) {
-			ensenar(j, "&eEspera a que termine tu tirada");
-			return false;
+		ensenar(j, "&e" + no);
+		String faltan = faltan(j, precio);
+		if (faltan != null) {
+			j.sendSystemMessage(Texto.aviso("&c" + faltan.replace("¤", "&e¤") + "&c para esta tirada. Consíguelas con Ivy o en el Mercado."));
+			negar(j);
 		}
-		devolver(j);
-		return alcanza(j, precio);
+		return false;
 	}
 
-	/** Si le llegan las monedas y no se pasa del límite de hoy. Si no, le dice por qué. */
-	static boolean alcanza(ServerPlayer j, int precio) {
-		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (precio > 0 && c.suerteDia == Economia.hoy() && c.suertePerdido + precio > TOPE) {
-			j.sendSystemMessage(Texto.aviso("&eYa has jugado bastante por hoy. &fMañana tendrás otra tirada gratis en la rueda."));
-			return false;
+	/** Por qué no puede apostar eso ahora, en una frase, o null si puede. */
+	static String impide(ServerPlayer j, int precio) {
+		if (!Sesion.iniciada(j) || j.isSpectator() || !j.isAlive()) {
+			return "Ahora no puedes jugar";
 		}
-		if (c.monedas < precio) {
-			j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el Mercado."));
-			return false;
+		if (juega(j.getUUID())) {
+			return "Espera a que termine tu otra jugada";
 		}
-		return true;
+		devolver(j);
+		String faltan = faltan(j, precio);
+		return faltan == null ? null : faltan + " para apostar ¤" + precio;
+	}
+
+	/** «Te faltan ¤30», o null si le llegan las monedas. Nadie apuesta lo que no tiene. */
+	static String faltan(ServerPlayer j, int precio) {
+		int faltan = precio - Parcelas.cuenta(j.getUUID()).monedas;
+		return faltan <= 0 ? null : (faltan == 1 ? "Te falta ¤" : "Te faltan ¤") + Texto.numero(faltan);
+	}
+
+	/** El mismo sonido que en las tiendas cuando no se puede comprar. */
+	static void negar(ServerPlayer j) {
+		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
 	}
 
 	/** Cobra la apuesta y apunta el premio, en un solo cambio. @param vale si se paga con una tirada gratis de las tragaperras */
@@ -274,13 +283,8 @@ public final class Suerte {
 			Parcelas.anotar(motivo, -precio);
 		}
 		Parcelas.cambiar(id, c -> {
-			if (c.suerteDia != Economia.hoy()) {
-				c.suerteDia = Economia.hoy();
-				c.suertePerdido = 0;
-			}
 			c.monedas -= precio;
 			c.suerteTiradas -= vale ? 1 : 0;
-			c.suertePerdido += precio;
 			c.suertePremio += monedas;
 			c.suerteFichas += fichas;
 			if (premio != null) {
@@ -312,7 +316,6 @@ public final class Suerte {
 			c.fichas += fichas;
 			c.suertePremio = Math.max(0, c.suertePremio - monedas);
 			c.suerteFichas = Math.max(0, c.suerteFichas - fichas);
-			c.suertePerdido = Math.max(0, c.suertePerdido - monedas);
 		});
 	}
 
@@ -761,6 +764,12 @@ public final class Suerte {
 		return premio(m, i, veces, p, p != null ? "&e" + p.texto() : "&e¤" + Texto.numero(monedas));
 	}
 
+	/** El botón de jugar; en gris y con lo que le falta, si no le llegan las monedas. */
+	static ActionButton jugar(ServerPlayer j, int precio, String texto, String ayuda, String orden) {
+		String faltan = faltan(j, precio);
+		return faltan == null ? Ventanas.principal(boton("gold_nugget", "&e&l" + texto, ayuda, 244, orden(orden))) : boton("barrier", "&7" + faltan, "&7Consíguelas con Ivy o en el Mercado", 244, null);
+	}
+
 	private static String delBote(int apuesta) {
 		return apuesta >= ENTERO ? "El bote" : apuesta == 25 ? "Medio bote" : "Un quinto del bote";
 	}
@@ -788,9 +797,9 @@ public final class Suerte {
 				new Ventanas.Cifra("Tiradas gratis", String.valueOf(tiradas)).con("calvomatica").nota(tiradas > 0 ? "Se usan antes que tus monedas" : "Consíguelas en la Calvomática"))
 		);
 		String ayuda = "&7Para volver a jugar, haz clic en la máquina";
-		List<ActionButton> botones = List.of(Ventanas.principal(tiradas > 0
-			? boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/casino jugar"))
-			: boton("gold_nugget", "&e&lJugar por ¤" + m.apuesta, ayuda, 244, orden("/casino jugar"))));
+		List<ActionButton> botones = List.of(tiradas > 0
+			? Ventanas.principal(boton("calvoscraft:premio_tragaperras", "&a&lJugar gratis", ayuda, 244, orden("/casino jugar")))
+			: jugar(j, m.apuesta, "Jugar por ¤" + m.apuesta, ayuda, "/casino jugar"));
 		Ventanas.abrir(j, Marca.poner(Texto.de("&6&lTragaperras · " + NOMBRES.get(m.tema)), "v=1;maquina=" + m.tema), true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", "&7Para volver a ver los premios, haz clic en la placa de la máquina", 120, null), 1);
 	}
 
@@ -800,7 +809,9 @@ public final class Suerte {
 			texto("&fPuedes ganar hasta &e¤250&f, &d" + TIRADAS_FICHA + " tiradas gratis &fen la Calvomática u otro giro. También hay dos casillas sin premio."),
 			texto(gratis ? "&fTu primera tirada de hoy es &agratis&f. ¿Quieres girar la rueda?" : "&fGirar la rueda cuesta &e¤" + PRECIO_RUEDA + "&f. ¿Quieres hacerlo?"), Ventanas.saldo(j, "Tiradas gratis", 0, null)
 		);
-		List<ActionButton> botones = List.of(Ventanas.principal(boton("gold_nugget", gratis ? "&a&lGirar gratis" : "&e&lGirar por ¤" + PRECIO_RUEDA, gratis ? "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA : "&7Mañana tendrás otra tirada gratis", 244, orden("/casino girar"))));
+		List<ActionButton> botones = List.of(gratis
+			? Ventanas.principal(boton("gold_nugget", "&a&lGirar gratis", "&7Las demás de hoy costarán ¤" + PRECIO_RUEDA, 244, orden("/casino girar")))
+			: jugar(j, PRECIO_RUEDA, "Girar por ¤" + PRECIO_RUEDA, "&7Mañana tendrás otra tirada gratis", "/casino girar"));
 		Ventanas.abrir(j, "&6&lRueda de la suerte", true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.abajo(boton("Cancelar", null, 120, null)), 1);
 	}
 

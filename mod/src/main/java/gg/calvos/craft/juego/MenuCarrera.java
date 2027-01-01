@@ -51,6 +51,7 @@ final class MenuCarrera extends MenuMesa {
 	private void apostar() {
 		String no = CarreraCerdos.apostar(this.jugador, this.elegido, this.apuesta());
 		if (no != null) {
+			Suerte.negar(this.jugador);
 			this.actualizar(no);
 			return;
 		}
@@ -137,6 +138,6 @@ final class MenuCarrera extends MenuMesa {
 			t.append(en("ganador", ganadores.get(k), 94 + 13 * k, 13));
 		}
 		t.append(pie("otro", 0, "Cerrar"));
-		return t.append(admite ? pie("oro", 3, "Apostar ¤" + this.apuesta()) : pie("gris", 3, corren() ? "En carrera" : "Apuesta hecha"));
+		return t.append(admite ? this.pieApostar("Apostar ¤" + this.apuesta()) : pie("gris", 3, corren() ? "En carrera" : "Apuesta hecha"));
 	}
 }
