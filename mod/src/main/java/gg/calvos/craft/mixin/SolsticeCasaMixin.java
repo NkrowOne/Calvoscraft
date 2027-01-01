@@ -16,6 +16,6 @@ abstract class SolsticeCasaMixin {
 	@WrapMethod(method = "get(Ljava/lang/String;Leu/pb4/placeholders/api/PlaceholderContext;Ljava/util/Map;)Lnet/minecraft/network/chat/Component;")
 	private Component calvoscraft$sinNombre(String clave, PlaceholderContext quien, Map<String, Component> datos, Operation<Component> original) {
 		return clave.equals("homeSetSuccess") && datos.containsKey("home") && datos.get("home").getString().equals("casa")
-			? Texto.de("&6Has guardado tu casa. Vuelve con &e/casa&6.") : original.call(clave, quien, datos);
+			? Texto.de("&6Tu ubicación es ahora tu casa. Vuelve con &e/casa&6.") : original.call(clave, quien, datos);
 	}
 }

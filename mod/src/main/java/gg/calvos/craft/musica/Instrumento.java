@@ -6,6 +6,8 @@ public interface Instrumento {
 	int HZ = 44100;
 	/** Lo que puede pasar: callar, una nota (al soplar, también cómo sigue la que suena), soltar una tecla y pisar o soltar el pedal. */
 	byte CALLA = 0, NOTA = 1, SUELTA = 2, PEDAL = 3;
+	/** Por dónde va la canción con la que se toca ({@link gg.calvos.craft.juego.Tema}): no llega a los instrumentos. */
+	byte TEMA = 4;
 	/** En una guitarra, pulsar una cuerda o taparla: se suma su número, de 0, la más grave, a 5. */
 	byte CUERDA = 8, TAPA = 16;
 

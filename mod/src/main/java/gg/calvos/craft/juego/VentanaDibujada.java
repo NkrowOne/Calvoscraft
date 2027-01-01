@@ -44,6 +44,8 @@ import net.minecraft.world.item.component.ResolvableProfile;
  */
 public final class VentanaDibujada {
 	private static final Lamina LAMINA = new Lamina("ventana.json", "ventana");
+	/** Las fotos de lo que traen nuestros mods (herramientas/generar_experiencias.py). */
+	private static final Lamina FOTOS = new Lamina("experiencias.json", "experiencia");
 	private static final double TITULO = 12, FINA = 8, GRUESA = 8.5, CIFRA = 10, BOTON = 9;
 	private static final int CENTRO = 8, MARGEN = 14, RENGLON = 9, LOSA = 64, ALTO_LOSA = 16;
 	/** Las mismas que en el generador. */
@@ -327,6 +329,14 @@ public final class VentanaDibujada {
 	/** @return si se ha podido escribir todo */
 	private static boolean escribir(List<MutableComponent> lineas, Component c, int x, int cabe) {
 		Map<String, String> marcas = Marca.leer(c);
+		if (marcas.containsKey("foto")) {
+			int ancho = FOTOS.datos.get("ancho").getAsInt(), desde = x + (cabe - ancho) / 2;
+			lineas.add(FOTOS.pieza(Lamina.mover(desde - CENTRO) + FOTOS.datos.getAsJsonObject("fotos").get(marcas.get("foto")).getAsString() + Lamina.mover(CENTRO - desde)));
+			for (int i = RENGLON; i < FOTOS.datos.get("alto").getAsInt(); i += RENGLON) {
+				lineas.add(Component.empty());
+			}
+			return ancho <= cabe;
+		}
 		if (marcas.containsKey("podio")) {
 			return podio(lineas, c, marcas.get("tabla"), x, cabe);
 		}

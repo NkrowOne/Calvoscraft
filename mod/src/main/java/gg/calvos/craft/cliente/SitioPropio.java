@@ -42,7 +42,7 @@ public final class SitioPropio extends Screen {
 	private Campo escribe;
 
 	private SitioPropio(Screen anterior, MinimapWorld mundo, Waypoint punto, String nombre, int x, int y, int z, WaypointColor color) {
-		super(Component.literal(punto == null ? "Guardar un sitio" : "Editar el sitio"));
+		super(Component.literal(punto == null ? titulo(x, y, z) : "Editar el sitio"));
 		this.anterior = anterior;
 		this.mundo = mundo;
 		this.punto = punto;
@@ -65,6 +65,12 @@ public final class SitioPropio extends Screen {
 	public static SitioPropio nuevo(Screen anterior, String nombre, int x, int y, int z) {
 		MinimapWorld m = Puntos.mundo();
 		return m == null ? null : new SitioPropio(anterior, m, null, nombre, x, y, z, COLORES[Puntos.todos().size() % COLORES.length]);
+	}
+
+	/** Si se guarda el lugar donde está el jugador, la ventana se llama como el botón del mapa. */
+	private static String titulo(int x, int y, int z) {
+		var j = Minecraft.getInstance().player;
+		return j != null && j.getBlockX() == x && j.getBlockY() == y && j.getBlockZ() == z ? "Marcar ubicación actual" : "Guardar un sitio";
 	}
 
 	/** Donde está el jugador. */

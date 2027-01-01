@@ -28,7 +28,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SonidoCasino {
 	/** Las piezas del ambiente y lo que dura cada una hasta que entra la siguiente, en tics: lo mismo que en el generador. */
 	private static final int PIEZAS = 3, DURA = 480;
-	private static final float AMBIENTE = 0.35F;
+	/** De fondo: por debajo del efecto más flojo de las máquinas y unos 10 dB por debajo de la sala más tranquila de la Sala de Fiestas. */
+	private static final float AMBIENTE = 0.08F;
 	/** La sala por dentro, con sus dos plantas, y lo que hay que alejarse para dejar de oírla: así no se corta y vuelve al pisar el umbral. */
 	private static final int OESTE = -40, ESTE = 40, NORTE = 388, SUR = 412, SUELO = 74, TECHO = 98, MARGEN = 3;
 	private static final int LEJOS = 40;
@@ -71,6 +72,9 @@ public final class SonidoCasino {
 				// En Java va con el jugador; en Bedrock se queda donde estaba, pero se oye igual en toda la sala.
 				Packet<?> p = Bedrock.es(j) ? new ClientboundSoundPacket(que, SoundSource.AMBIENT, j.getX(), j.getEyeY(), j.getZ(), AMBIENTE, 1, 0) : new ClientboundSoundEntityPacket(que, SoundSource.AMBIENT, j, AMBIENTE, 1, 0);
 				j.connection.send(p);
+				MusicaFiesta.sinLaDelJuego(j);
+			} else if (o != null && ahora % 40 == 0) {
+				MusicaFiesta.sinLaDelJuego(j);
 			}
 		}
 	}
