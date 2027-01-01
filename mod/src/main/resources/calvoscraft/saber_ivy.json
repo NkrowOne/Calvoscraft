@@ -942,8 +942,8 @@
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
- "respuesta": "Escribe en nuestro Discord, calvos.gg/invite/p2eg-x, con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
- "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en nuestro Discord, calvos.gg/invite/p2eg-x, y un administrador te ayudará."},
+ "respuesta": "Pulsa «Discord» en el menú principal del juego o en la web, minecraft.calvos.gg. Escribe allí tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
+ "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, entra en nuestro Discord desde la web, minecraft.calvos.gg, y un administrador te ayudará."},
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
@@ -1132,12 +1132,12 @@
 
 {"id": "discord", "tema": "el Discord y la web",
  "preguntas": ["cuál es el discord", "enlace del discord", "cuál es la web", "tenéis página web", "dónde está la guía", "link del discord"],
- "respuesta": "Escribe \"/discord\" para entrar en nuestro Discord; la dirección es calvos.gg/invite/p2eg-x. En minecraft.calvos.gg está la web, con la descarga del launcher y una guía completa del servidor."},
+ "respuesta": "Escribe \"/discord\" para vincular tu cuenta y entrar en nuestro Discord. En la web, minecraft.calvos.gg, tienes también el botón de Discord, la descarga del launcher y una guía completa del servidor."},
 
 {"id": "discord_vincular", "tema": "vincular tu cuenta de Discord",
  "preguntas": ["cómo vinculo mi cuenta de discord", "vincular discord", "monedas por discord", "recompensa de discord", "cómo consigo el rol minecrafter", "rol de discord", "desvincular discord", "conectar discord con el juego"],
- "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
- "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
+ "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta de Discord» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
+ "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta de Discord»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
 
 {"id": "discord_avisos", "tema": "los avisos por Discord",
  "preguntas": ["avisos por discord", "me avisas por discord", "quitar los avisos de discord", "avísame si atacan mi base", "me avisan si piratean mi base", "enterarme de que atacan mi base", "notificaciones de discord", "no me llegan los avisos de discord"],
