@@ -245,6 +245,9 @@ public final class Recompensas {
 		}
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
 			ItemStack i = j.getItemBySlot(EquipmentSlot.HEAD);
+			if (!i.isEmpty() && Armas.lleva(j)) {
+				Coleccion.vincular(j, i);
+			}
 			UUID de = i.isEmpty() ? null : dueno(i);
 			if (de != null && !de.equals(j.getUUID()) && j.isAlive()) {
 				j.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);

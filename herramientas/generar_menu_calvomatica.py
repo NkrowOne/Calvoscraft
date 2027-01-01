@@ -78,9 +78,9 @@ def dorado(l, x, y, w, h, r, grosor, dentro):
 
 
 def pildora(l, x, y, w, h, nombre):
-    l.caja(x, y + 1, w, h, 4.6, HONDO)
-    l.caja(x, y, w, h, 4.6, tono((92, 132, 200), (52, 80, 138), y, y + h))
-    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4, tono((44, 74, 132), (30, 52, 98), y, y + h))
+    l.caja(x, y + 1, w, h, 6, HONDO)
+    l.caja(x, y, w, h, 6, tono((92, 132, 200), (52, 80, 138), y, y + h))
+    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 5.3, tono((44, 74, 132), (30, 52, 98), y, y + h))
     l.texto(nombre, x + w / 2, y + h / 2 + 2.3, 6.4, BLANCO, "ms")
 
 
@@ -128,7 +128,7 @@ def fondo():
     l.caja(94, 69, 78, 5, 2.5, HONDO)
     # El pie
     for x, nombre in ((5, "Premios"), (61.5, "Mi colección"), (118, "Cómo funciona")):
-        pildora(l, x, 198, 53, 14, nombre)
+        pildora(l, x, 198, 53, 14.6, nombre)
     return l.lista()
 
 

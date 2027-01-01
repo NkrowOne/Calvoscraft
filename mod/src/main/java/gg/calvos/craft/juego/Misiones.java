@@ -708,6 +708,7 @@ public final class Misiones {
 		i.set(DataComponents.LORE, new ItemLore(List.of(
 			Botonera.linea("&7Regalo de " + Vecinos.nombre(v)), Botonera.linea("&7Por completar su historia"), Botonera.linea("&7Úsalo en la mano para ponértelo")
 		)));
+		Recompensas.marcar(j, i);
 		if (dibujado) {
 			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "vecinos/" + v));
 			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
