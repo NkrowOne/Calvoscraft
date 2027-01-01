@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""La alarma del Centinela cuando se le acerca alguien que no es de la base (PiezaBase.saludar), calculada desde cero, y su entrada en las listas de Java y de Bedrock.
+"""Los sonidos del Centinela, calculados desde cero, y su entrada en las listas de Java y de Bedrock: la alarma, cuando se le acerca alguien que no es de la base (PiezaBase.saludar), y el de observación, cuando ese alguien intenta poner un bloque (PiezaBase.observar).
 
   python3 herramientas/generar_sonidos_base.py   (hace falta ffmpeg)
 
-Es una bocina eléctrica: una membrana de metal que vibra, no una nota limpia. En las listas solo toca lo que empieza por «base.».
+La alarma es una bocina eléctrica: una membrana de metal que vibra, no una nota limpia. En las listas solo toca lo que empieza por «base.».
 """
 import json
 import subprocess
@@ -38,6 +38,24 @@ def alarma():
     return p.sala().fin(0.5)
 
 
+def observa():
+    """Una cámara que se fija en alguien: el motor que la gira, el diafragma que se cierra y dos pitidos cortos."""
+    p = Pista(1.25)
+    q = t(0.34)
+    sube = np.clip(q / 0.1, 0, 1) * np.clip((0.34 - q) / 0.05, 0, 1)
+    fase = 2 * np.pi * np.cumsum(190 + 150 * sube) / HZ
+    motor = sum(np.sin(k * fase + k) / k ** 0.7 for k in range(1, 12)) * (1 + 0.3 * np.sin(fase / 4))
+    p.pon(0, (filtra(motor, 300, 3200) + 0.5 * ruido(len(q) / HZ, 1200, 4500)[: len(q)]) * sube, 0.16)
+    for s, f in ((0.36, 2100), (0.395, 2900), (0.43, 1700)):  # Las láminas del diafragma.
+        c = t(0.05)
+        p.pon(s, (ruido(0.05, 1500, 7000)[: len(c)] + 0.6 * np.sin(2 * np.pi * f * c)) * np.exp(-c / 0.007), 0.4)
+    for s, f in ((0.56, 1175), (0.68, 1568)):
+        c = t(0.11)
+        tono = np.sin(2 * np.pi * f * c) + 0.3 * np.sin(4 * np.pi * f * c) + 0.12 * np.sin(6 * np.pi * f * c)
+        p.pon(s, tono * np.minimum(c / 0.004, 1) * np.clip((0.11 - c) / 0.03, 0, 1), 0.32)
+    return p.sala().fin(0.6)
+
+
 def lista(ruta, abre, nuevas):
     d = json.loads(ruta.read_text())
     q = d[abre] if abre else d
@@ -48,9 +66,11 @@ def lista(ruta, abre, nuevas):
 
 
 if __name__ == "__main__":
-    ogg = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-f", "ogg", "-"], input=g.onda(alarma()), capture_output=True, check=True).stdout
-    for destino in (JAVA / "sounds/base", BEDROCK / "base"):
-        destino.mkdir(parents=True, exist_ok=True)
-        (destino / "alarma.ogg").write_bytes(ogg)
-    lista(JAVA / "sounds.json", None, {"base.alarma": {"sounds": [{"name": "calvoscraft:base/alarma", "attenuation_distance": LEJOS}]}})
-    lista(BEDROCK / "sound_definitions.json", "sound_definitions", {"calvoscraft:base.alarma": {"category": "block", "min_distance": 4, "max_distance": LEJOS, "sounds": ["sounds/base/alarma"]}})
+    nombres = {"alarma": alarma, "observa": observa}
+    for nombre, hace in nombres.items():
+        ogg = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "s16le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-f", "ogg", "-"], input=g.onda(hace()), capture_output=True, check=True).stdout
+        for destino in (JAVA / "sounds/base", BEDROCK / "base"):
+            destino.mkdir(parents=True, exist_ok=True)
+            (destino / f"{nombre}.ogg").write_bytes(ogg)
+    lista(JAVA / "sounds.json", None, {f"base.{n}": {"sounds": [{"name": f"calvoscraft:base/{n}", "attenuation_distance": LEJOS}]} for n in nombres})
+    lista(BEDROCK / "sound_definitions.json", "sound_definitions", {f"calvoscraft:base.{n}": {"category": "block", "min_distance": 4, "max_distance": LEJOS, "sounds": [f"sounds/base/{n}"]} for n in nombres})

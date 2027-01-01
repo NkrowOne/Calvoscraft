@@ -3519,5 +3519,13 @@
 				"attenuation_distance": 16
 			}
 		]
+	},
+	"base.observa": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/observa",
+				"attenuation_distance": 16
+			}
+		]
 	}
 }

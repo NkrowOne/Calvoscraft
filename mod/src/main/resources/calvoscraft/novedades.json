@@ -115,7 +115,9 @@
      "dibujo": "base",
      "titulo": "Tu base",
      "cambios": [
-      "Si se acerca alguien que no es tu amigo, el Centinela hace sonar una alarma y lanza aros de fuego. Si estás cerca, también la oyes.",
+      "El Centinela tiene un diseño nuevo: una cabeza blindada con un foco que gira y vigila la base.",
+      "Si se acerca alguien que no es tu amigo, el foco se pone rojo y lo sigue, suena una alarma y salen aros de fuego. Si estás cerca, también la oyes.",
+      "Si un jugador intenta poner un bloque en tu base sin permiso, oye cómo lo enfoca el Centinela y una luz recorre el bloque.",
       "A ti y a tus amigos os recibe con dos notas suaves y luces alrededor del escudo."
      ]
     },

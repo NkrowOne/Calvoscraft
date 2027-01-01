@@ -41,6 +41,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Brightness;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
@@ -75,16 +76,25 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Dónde gira la ballesta, desde el suelo de la torreta. */
 	static final double EJE = 14 / 16.0;
+	/** Dónde gira la cabeza del Centinela, desde el suelo. La misma altura que en herramientas/esculpir_centinela.py. */
+	private static final double EJE_CABEZA = 17.5 / 16;
+	/** La cabeza da un cuarto de vuelta en esos tics, sin parar; en Bedrock la gira el propio juego, al mismo ritmo (VIVAS, en generar_bedrock.py). A quien vigila lo sigue cada pocos tics. */
+	private static final int CUARTO = 40, SIGUE = 4, LO_PIERDE = 20, LO_OBSERVA = 60;
+	private static final float INCLINA = 14;
 	private static final float APARATO = 0.55F;
 	private static final DustParticleOptions LINEA = new DustParticleOptions(0x5AB4FF, 1.6F);
 	/** El saludo del Centinela: a qué distancia empieza y termina, cuánto tarda en poder sonar otra vez, lo que dura y cada cuánto se repite, ya sin sonido. */
 	private static final double CERCA = 6, LEJOS = 9;
 	private static final int SILENCIO = 60 * 20, SALUDO = 28, VUELTA = 8 * 20, SEGUNDA_NOTA = 6;
-	private static final float VOLUMEN = 1, VOLUMEN_ALARMA = 0.8F;
+	private static final float VOLUMEN = 1, VOLUMEN_ALARMA = 0.8F, VOLUMEN_OBSERVA = 0.5F;
 	/** La alarma: hasta dónde la oyen los de la base y en qué tics da sus toques. Las mismas cifras que en herramientas/generar_sonidos_base.py. */
 	private static final int OYEN = 16;
 	private static final List<Integer> TOQUES = List.of(0, 6, 12);
 	private static final SoundEvent ALARMA = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "base.alarma"), OYEN);
+	/** Cuando alguien intenta construir en una base que no es suya: lo que tarda en repetirse y lo que dura la luz que recorre el bloque. */
+	private static final int OTRA_VEZ = 30, RECORRE = 14;
+	private static final SoundEvent OBSERVA = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "base.observa"), OYEN);
+	private static final DustParticleOptions CELESTE = new DustParticleOptions(0x8FE0FF, 0.6F);
 	private static final DustParticleOptions ROJO = new DustParticleOptions(0xFF4A3D, 0.45F);
 	private static PiezaBase bloque;
 
@@ -146,6 +156,61 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static final Map<UUID, Saludo> SALUDOS = new HashMap<>();
+
+	/** El bloque que alguien ha intentado poner o tocar en una base que no es suya, y cuándo. */
+	private record Observado(BlockPos donde, int desde) {
+	}
+
+	private static final Map<UUID, Observado> OBSERVADOS = new HashMap<>();
+
+	/** La cabeza de un Centinela y la luz de su foco, en Java y en Bedrock. */
+	private static final class Cabeza {
+		ItemDisplayElement java, haz;
+		FigurasBedrock.Ancla bedrock, hazBedrock;
+		float rumbo, puesto, inclinado;
+		int gira, hasta;
+		UUID mira;
+		boolean alerta;
+
+		void vestir(boolean rota) {
+			if (this.java != null) {
+				this.java.setItem(centinela(rota ? "atril_cabeza_rota" : this.alerta ? "atril_cabeza_alerta" : "atril_cabeza"));
+				this.haz.setItem(rota ? ItemStack.EMPTY : centinela(this.alerta ? "atril_haz_alerta_cristal" : "atril_haz_cristal"));
+			}
+			if (this.bedrock != null) {
+				this.bedrock.con("cual", FigurasBedrock.obra("base/" + (rota ? "atril_cabeza_rota" : this.alerta ? "atril_cabeza_alerta" : "atril_cabeza")));
+				this.hazBedrock.con("cual", rota ? 0 : FigurasBedrock.obra("base/" + (this.alerta ? "atril_haz_alerta_cristal" : "atril_haz_cristal")));
+			}
+		}
+
+		void girar(float cabeceo, int tics) {
+			if (Math.abs(Mth.wrapDegrees(this.rumbo - this.puesto)) < 0.5F && Math.abs(cabeceo - this.inclinado) < 0.5F) {
+				return; // Sin cambios, el cliente repetiría el último giro desde el principio.
+			}
+			this.puesto = this.rumbo;
+			this.inclinado = cabeceo;
+			if (this.java != null) {
+				for (ItemDisplayElement e : List.of(this.java, this.haz)) {
+					e.setInterpolationDuration(tics);
+					e.setLeftRotation(giro(this.rumbo, cabeceo));
+					e.startInterpolation();
+				}
+			}
+			if (this.bedrock != null) {
+				this.bedrock.con("giro", Mth.wrapDegrees(this.rumbo));
+				this.hazBedrock.con("giro", Mth.wrapDegrees(this.rumbo));
+			}
+		}
+
+		void quitar() {
+			if (this.bedrock != null) {
+				this.bedrock.discard();
+				this.hazBedrock.discard();
+			}
+		}
+	}
+
+	private static final Map<BlockPos, Cabeza> CABEZAS = new HashMap<>();
 	/** Cuándo ha colocado algo cada uno: el dedo que sigue puesto no debe abrir además su menú. */
 	private static final Map<UUID, Integer> ULTIMO = new HashMap<>();
 	/** Las ballestas que hay a la vista, para girarlas. */
@@ -229,6 +294,19 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		h.addElement(e);
 		if (atril) {
 			ATRILES.put(pos.immutable(), e);
+			Cabeza c = CABEZAS.computeIfAbsent(pos.immutable(), k -> new Cabeza());
+			c.java = new ItemDisplayElement();
+			c.haz = new ItemDisplayElement();
+			c.haz.setBrightness(new Brightness(15, 15));
+			c.gira = 0;
+			c.rumbo = c.puesto = estado.getValue(MIRA).toYRot();
+			c.inclinado = 0;
+			for (ItemDisplayElement una : List.of(c.java, c.haz)) {
+				una.setOffset(new Vec3(0, EJE_CABEZA - 0.5, 0));
+				una.setLeftRotation(giro(c.rumbo, 0));
+				h.addElement(una);
+			}
+			c.vestir(pirateado(pos));
 		} else {
 			ItemDisplayElement ballesta = new ItemDisplayElement(modelo("ballesta", "Torreta"));
 			ballesta.setOffset(new Vec3(0, EJE - 0.5, 0));
@@ -250,7 +328,11 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static ItemStack atril(BlockPos p) {
-		return modelo(pirateado(p) ? "atril_roto" : "atril", "Centinela");
+		return centinela(pirateado(p) ? "atril_roto" : "atril");
+	}
+
+	private static ItemStack centinela(String parte) {
+		return modelo(parte, "Centinela");
 	}
 
 	/** Al empezar o terminar un asalto: enciende o apaga el escudo. */
@@ -263,6 +345,15 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		FigurasBedrock.Ancla a = EN_BEDROCK.get(p);
 		if (a != null) {
 			a.con("cual", FigurasBedrock.obra("base/" + (pirateado(p) ? "atril_roto" : "atril")));
+		}
+		Cabeza c = CABEZAS.get(p);
+		if (c != null) {
+			c.mira = null;
+			c.alerta = false;
+			c.gira = 0;
+			c.rumbo = b.mira.toYRot();
+			c.vestir(pirateado(p));
+			c.girar(0, SIGUE);
 		}
 		Vec3 v = escudo(b);
 		if (pirateado(p)) {
@@ -279,6 +370,86 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** El centro del escudo. */
 	private static Vec3 escudo(Bases.Base b) {
 		return Vec3.atBottomCenterOf(b.sitio()).add(b.mira.getStepX() * 0.15, 1, b.mira.getStepZ() * 0.15);
+	}
+
+	/** La cabeza da vueltas mientras no haya nadie a quien vigilar; si lo hay, lo sigue con la mirada. */
+	private static void vigilar(ServerLevel nivel, BlockPos p, Cabeza c, int t) {
+		if (pirateado(p)) {
+			return;
+		}
+		ServerPlayer j = c.mira != null && t < c.hasta ? nivel.getServer().getPlayerList().getPlayer(c.mira) : null;
+		boolean sigue = j != null && j.level() == nivel && j.isAlive();
+		if (!sigue) {
+			c.mira = null;
+		}
+		if (c.alerta && !sigue) {
+			c.alerta = false;
+			c.vestir(false);
+			c.gira = 0;
+		}
+		if (sigue) {
+			if (t % SIGUE == 0) {
+				Vec3 d = j.getEyePosition().subtract(Vec3.atBottomCenterOf(p).add(0, EJE_CABEZA + 5.3 / 16, 0));
+				c.rumbo = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+				c.girar(Mth.clamp((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), -INCLINA, INCLINA), SIGUE);
+			}
+		} else if (t >= c.gira) {
+			c.gira = t + CUARTO;
+			c.rumbo = Mth.wrapDegrees(c.rumbo + 90);
+			if (c.java != null) {
+				c.girar(0, CUARTO);
+			}
+		}
+	}
+
+	/** El Centinela se vuelve hacia él durante esos tics. Si ya vigila a otro que está más cerca, sigue con aquel. */
+	private static void fijar(ServerPlayer j, Bases.Base b, int t, int tics) {
+		Cabeza c = CABEZAS.get(b.sitio());
+		if (c == null || Pirateo.abierta(b)) {
+			return;
+		}
+		if (c.mira != null && t < c.hasta && !c.mira.equals(j.getUUID())) {
+			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(c.mira);
+			if (otro != null && otro.level() == j.level() && otro.position().distanceToSqr(escudo(b)) < j.position().distanceToSqr(escudo(b))) {
+				return;
+			}
+		}
+		c.hasta = Math.max(j.getUUID().equals(c.mira) ? c.hasta : 0, t + tics);
+		c.mira = j.getUUID();
+		if (!c.alerta) {
+			c.alerta = true;
+			c.vestir(false);
+		}
+	}
+
+	/** Ha intentado construir en una base que no es suya: el Centinela se vuelve hacia él, se oye cómo lo enfoca y una luz recorre el bloque. Suena en el bloque, no en el Centinela, para no decirle dónde está. */
+	static void observar(ServerPlayer j, Bases.Base b, BlockPos p) {
+		int t = CalvosCraft.servidor().getTickCount();
+		Observado antes = OBSERVADOS.get(j.getUUID());
+		if (Pirateo.abierta(b) || antes != null && t - antes.desde < OTRA_VEZ) {
+			return;
+		}
+		// Le llega el bloque que ha tocado: la luz va en el hueco donde quería poner el suyo.
+		BlockPos hueco = j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult m && m.getType() == HitResult.Type.BLOCK ? sitio(j.level(), m) : p;
+		OBSERVADOS.put(j.getUUID(), new Observado(hueco.immutable(), t));
+		fijar(j, b, t, LO_OBSERVA);
+		Holder<SoundEvent> s = PaqueteRecursos.tiene(j) || Bedrock.es(j) ? Holder.direct(OBSERVA) : BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SPYGLASS_USE);
+		j.connection.send(new ClientboundSoundPacket(s, SoundSource.BLOCKS, hueco.getX() + 0.5, hueco.getY() + 0.5, hueco.getZ() + 0.5, VOLUMEN_OBSERVA, 1, 0));
+	}
+
+	/** Un marco de luz que sube por el bloque que ha intentado poner. Solo lo ve él. */
+	private static void recorrer(ServerPlayer j, int t) {
+		Observado o = OBSERVADOS.get(j.getUUID());
+		if (o == null || t - o.desde > RECORRE) {
+			return;
+		}
+		double alto = o.donde.getY() + 0.05 + 1.05 * (t - o.desde) / RECORRE, m = 0.56;
+		for (int i = 0; i < 8; i++) {
+			double q = -m + 2 * m * i / 8;
+			for (double[] v : new double[][] {{q, -m}, {m, q}, {-q, m}, {-m, -q}}) {
+				j.level().sendParticles(j, CELESTE, false, false, o.donde.getX() + 0.5 + v[0], alto, o.donde.getZ() + 0.5 + v[1], 1, 0, 0, 0, 0);
+			}
+		}
 	}
 
 	/** Al acercarse a un Centinela activo: a su dueño y a sus amigos los recibe con dos notas y dos hilos de luz; a los demás, con una alarma. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
@@ -327,6 +498,9 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			return;
 		}
 		if (!Bases.visita(b, j)) {
+			if (t % BORDE_CADA == 0 && aLaVista(j, b, v)) {
+				fijar(j, b, t, LO_PIERDE);
+			}
 			if (TOQUES.contains(va)) {
 				onda(j, v);
 			}
@@ -338,13 +512,13 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (va > SALUDO) {
 			return;
 		}
-		double parte = va / (double) SALUDO, giro = parte * Math.PI * 3, radio = 0.72 - 0.2 * parte, alto = v.y - 0.75 + 1.5 * parte;
+		double parte = va / (double) SALUDO, giro = parte * Math.PI * 3, radio = 0.78 - 0.1 * parte, alto = v.y - 0.75 + 1.5 * parte;
 		for (int i = 0; i < 2; i++) {
 			double g = giro + i * Math.PI;
 			j.level().sendParticles(j, i == 0 ? ParticleTypes.WAX_ON : ParticleTypes.SCRAPE, false, false, v.x + Math.cos(g) * radio, alto, v.z + Math.sin(g) * radio, 1, 0, 0, 0, 0);
 		}
 		if (va == SALUDO) {
-			j.level().sendParticles(j, ParticleTypes.WAX_OFF, false, false, v.x, v.y + 0.7, v.z, 4, 0.25, 0.1, 0.25, 0);
+			j.level().sendParticles(j, ParticleTypes.WAX_OFF, false, false, v.x, v.y + 0.95, v.z, 4, 0.25, 0.1, 0.25, 0);
 		}
 	}
 
@@ -454,6 +628,17 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		Vec3 suelo = Vec3.atBottomCenterOf(p);
 		figura(nivel, p, suelo, pirateado(p) ? "atril_roto" : cual.clave, mira);
+		if (cual == Cual.ATRIL) {
+			Cabeza c = CABEZAS.computeIfAbsent(p.immutable(), k -> new Cabeza());
+			if (c.bedrock == null || c.bedrock.isRemoved() || c.hazBedrock.isRemoved()) {
+				c.quitar();
+				c.bedrock = new FigurasBedrock.Ancla(nivel, "obra").con("giro", mira.toYRot());
+				c.hazBedrock = new FigurasBedrock.Ancla(nivel, "obra").con("giro", mira.toYRot());
+				c.vestir(pirateado(p));
+				c.bedrock.poner(suelo.x, suelo.y + EJE_CABEZA, suelo.z);
+				c.hazBedrock.poner(suelo.x, suelo.y + EJE_CABEZA, suelo.z);
+			}
+		}
 		if (cual == Cual.TORRETA) {
 			figura(nivel, p.above(), suelo.add(0, EJE, 0), "ballesta", mira);
 		}
@@ -469,6 +654,10 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	static void borrar(ServerLevel nivel, BlockPos pos) {
 		BALLESTAS.remove(pos);
 		ATRILES.remove(pos);
+		Cabeza c = CABEZAS.remove(pos);
+		if (c != null) {
+			c.quitar();
+		}
 		sinFigura(pos);
 		sinFigura(pos.above());
 		if (!nivel.isLoaded(pos)) {
@@ -535,6 +724,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		ObjetoBase.salir(id);
 		MIRANDO.remove(id);
 		SALUDOS.remove(id);
+		OBSERVADOS.remove(id);
 		ULTIMO.remove(id);
 	}
 
@@ -585,9 +775,15 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (t % CADA != 0) {
 			return;
 		}
+		CABEZAS.forEach((p, c) -> {
+			if (nivel.isPositionEntityTicking(p)) {
+				vigilar(nivel, p, c, t);
+			}
+		});
 		ELIGIENDO.keySet().stream().filter(id -> s.getPlayerList().getPlayer(id) == null).toList().forEach(PiezaBase::soltar);
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			saludar(j, t);
+			recorrer(j, t);
 			Cual cual = j.level() == nivel && !Plano.enCiudad(j.getBlockX(), j.getBlockZ()) ? ObjetoBase.enMano(j) : null;
 			Eligiendo e = ELIGIENDO.get(j.getUUID());
 			if (e != null && e.cual != cual) {
@@ -615,7 +811,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			}
 			if (e.muestra.isEmpty()) {
 				UUID id = j.getUUID();
-				for (String modelo : e.cual == Cual.ATRIL ? List.of("atril") : List.of("torreta", "ballesta")) {
+				for (String modelo : e.cual == Cual.ATRIL ? List.of("atril", "atril_cabeza") : List.of("torreta", "ballesta")) {
 					Entity una = Bedrock.es(j) ? new FigurasBedrock.Ancla(j.level(), "obra", x -> x.getUUID().equals(id)).con("cual", FigurasBedrock.obra("base/" + modelo)) : new Muestra(j.level(), id, modelo);
 					una.setPos(Vec3.atBottomCenterOf(p));
 					Vida.pasajera(j.level(), una);
@@ -625,7 +821,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			float rumbo = j.getDirection().getOpposite().toYRot();
 			for (int i = 0; i < e.muestra.size(); i++) {
 				Entity una = e.muestra.get(i);
-				Vec3 donde = Vec3.atBottomCenterOf(p).add(0, i * EJE, 0);
+				Vec3 donde = Vec3.atBottomCenterOf(p).add(0, i * (e.cual == Cual.ATRIL ? EJE_CABEZA : EJE), 0);
 				if (una instanceof FigurasBedrock.Ancla a) {
 					a.mover(donde.x, donde.y, donde.z);
 					a.con("giro", rumbo);
