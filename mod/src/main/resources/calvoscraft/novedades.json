@@ -103,7 +103,11 @@
        "solo": "java",
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
-      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos."
+      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      {
+       "solo": "bedrock",
+       "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
+      }
      ]
     },
     {
@@ -208,7 +212,8 @@
       "Los vecinos hablan con las manos y cada uno tiene su manera de saludar: Lola salta, Vito lanza un beso y Chema hace una reverencia.",
       "Salta o agáchate &edos veces seguidas&f junto a uno y te imitará.",
       "Toca un instrumento a su lado: unos bailan y otros se tapan los oídos.",
-      "También reaccionan cuando compras, ganas en el Casino o completas una misión."
+      "También reaccionan cuando compras, ganas en el Casino o completas una misión.",
+      "En el Party Club Sahur, pide una copa a la camarera de &eLa Pista&f: la prepara y te la deja en la barra. Cuesta &e¤10&f."
      ]
     },
     {

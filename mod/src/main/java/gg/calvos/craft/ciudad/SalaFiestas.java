@@ -3,10 +3,13 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.mixin.ChunkMapAccessor;
 import gg.calvos.craft.mixin.TrackedEntityAccessor;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -15,13 +18,21 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +52,41 @@ public final class SalaFiestas {
 	private static final double SALUDA = 6;
 	private static final Brightness PLENA = new Brightness(15, 15);
 
+	/** Lleva esta etiqueta quien contesta al tocarlo: los de las barras, la taquilla, la cabina y la puerta de la sala VIP. */
+	public static final String ATIENDE = "calvoscraft_fiesta_atiende";
+	/** Lo que anda cada dos tics quien atiende una barra, cuánto se aparta de ella para hacerlo y a cuánto de la barra están sus clientes. */
+	private static final double PASO = 0.28, SE_APARTA = 0.3, CLIENTE = 3.8;
+	/** Con las manos se llega tan lejos como a los bloques: si no, a quien está detrás de una barra no se le alcanza. */
+	private static final AttributeModifier ALCANCE = new AttributeModifier(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "fiesta_alcance"), 1.5, AttributeModifier.Operation.ADD_VALUE);
+	private static final Set<UUID> ALCANZAN = new HashSet<>();
+
+	/**
+	 * Una barra, para quien la atiende. Lo largo va de «desde» a «hasta»; lo ancho, de donde se pone él a donde se dejan las copas.
+	 * @param enZ si lo largo va de norte a sur
+	 */
+	private record Barra(boolean enZ, double desde, double hasta, double detras, double medio, double alto) {
+		private double largo(double x, double z) {
+			return this.enZ ? z : x;
+		}
+
+		private double ancho(double x, double z) {
+			return this.enZ ? x : z;
+		}
+
+		private Vec3 punto(double largo, double ancho, double y) {
+			return this.enZ ? new Vec3(ancho, y, largo) : new Vec3(largo, y, ancho);
+		}
+
+		private boolean junto(ServerPlayer j) {
+			double l = this.largo(j.getX(), j.getZ());
+			return !j.isSpectator() && j.isAlive() && !j.hasDisconnected() && Math.abs(j.getY() + 1 - this.alto) < 1.6 && l > this.desde - 1.5 && l < this.hasta + 1.5 && Math.abs(this.ancho(j.getX(), j.getZ()) - this.medio) < CLIENTE;
+		}
+	}
+
+	/** @param nadie lo que pasa si al final no se la sirven */
+	private record Pedido(ServerPlayer jugador, String copa, Runnable alBeber, Runnable nadie) {
+	}
+
 	private static final class Persona {
 		private final double x, y, z;
 		private final float giro;
@@ -48,16 +94,51 @@ public final class SalaFiestas {
 		private final boolean baila, honda;
 		private Adorno.Muneco java;
 		private FigurasBedrock.Persona bedrock;
+		/** Solo quien atiende una barra: cuál es, dónde está ahora, a quién atiende, lo que le han pedido y su gesto. */
+		private final Barra barra;
+		private final Reaccion reaccion = new Reaccion();
+		private final Deque<Pedido> pedidos = new ArrayDeque<>();
+		private double px, pz;
+		private ServerPlayer cliente;
+		private int ocupada, suelta;
 
-		private Persona(JsonObject o) {
+		private Persona(JsonObject o, JsonArray toca) {
 			this.x = o.get("x").getAsDouble();
 			this.y = o.get("y").getAsDouble();
 			this.z = o.get("z").getAsDouble();
 			this.giro = o.get("giro").getAsFloat();
-			this.quien = o.get("quien").getAsString();
-			this.deBedrock = o.get("bedrock").getAsString();
+			String quien = o.get("quien").getAsString(), camarera = UNIFORME.get(quien);
+			this.quien = camarera == null ? quien : camarera;
+			this.deBedrock = camarera == null ? o.get("bedrock").getAsString() : camarera;
 			this.baila = o.get("baila").getAsBoolean();
 			this.honda = honda(this.y);
+			this.px = this.x;
+			this.pz = this.z;
+			this.barra = this.baila ? null : this.barra(toca);
+		}
+
+		/** La que tiene delante, según los bloques que la abren; null si no atiende ninguna. */
+		private Barra barra(JsonArray toca) {
+			double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+			String cual = null;
+			for (JsonElement e : toca) {
+				JsonArray a = e.getAsJsonArray();
+				int bx = a.get(0).getAsInt(), bz = a.get(2).getAsInt();
+				if (a.get(1).getAsInt() == (int) this.y && a.get(3).getAsString().startsWith("barra") && Math.hypot(bx + 0.5 - this.x, bz + 0.5 - this.z) < 8) {
+					cual = a.get(3).getAsString();
+					x0 = Math.min(x0, bx);
+					x1 = Math.max(x1, bx + 1);
+					z0 = Math.min(z0, bz);
+					z1 = Math.max(z1, bz + 1);
+				}
+			}
+			if (cual == null) {
+				return null;
+			}
+			boolean enZ = z1 - z0 > x1 - x0;
+			double cerca = enZ ? x0 : z0, lejos = enZ ? x1 : z1, yo = enZ ? this.x : this.z;
+			// La de la sala VIP tiene encima una losa de mármol.
+			return new Barra(enZ, (enZ ? z0 : x0) + 0.5, (enZ ? z1 : x1) - 0.5, yo < cerca ? Math.max(yo, cerca - 0.45) : Math.min(yo, lejos + 0.45), (cerca + lejos) / 2, this.y + (cual.equals("barra_vip") ? 1.07 : 1));
 		}
 
 		private void quitar() {
@@ -65,6 +146,13 @@ public final class SalaFiestas {
 				this.java.discard();
 				this.bedrock.discard();
 				this.java = null;
+			}
+			this.px = this.x;
+			this.pz = this.z;
+			this.cliente = null;
+			this.suelta = 0;
+			while (!this.pedidos.isEmpty()) {
+				this.pedidos.poll().nadie.run();
 			}
 		}
 	}
@@ -86,6 +174,8 @@ public final class SalaFiestas {
 	private static final Map<String, Vida.Pieza> ANIMADAS = new HashMap<>();
 	private static final int FOTOGRAMAS = 8;
 	private static final String DJ = "sunny";
+	/** Quién lleva el uniforme del local, que dibuja generar_vecinos.py, en lugar de la ropa que dice ciudad.json. */
+	private static final Map<String, String> UNIFORME = Map.of("noor", "camarera");
 	private static boolean sinDj;
 	/** Quienes ven lo que hay bajo la calle. */
 	private static final Set<UUID> ABAJO = new HashSet<>();
@@ -122,12 +212,13 @@ public final class SalaFiestas {
 		GENTE.clear();
 		ASIENTOS.clear();
 		MAQUINAS.clear();
+		Copa.limpiar();
 		JsonObject datos = datos();
 		if (datos == null) {
 			return;
 		}
 		for (JsonElement e : datos.getAsJsonArray("gente")) {
-			GENTE.add(new Persona(e.getAsJsonObject()));
+			GENTE.add(new Persona(e.getAsJsonObject(), datos.getAsJsonArray("toca")));
 		}
 		for (JsonElement e : datos.getAsJsonArray("asientos")) {
 			JsonArray a = e.getAsJsonArray();
@@ -140,10 +231,16 @@ public final class SalaFiestas {
 
 	/** Cada dos tics. */
 	static void tick(ServerLevel nivel, int t) {
+		Copa.tick();
 		if (datos() == null) {
 			return;
 		}
 		sentados();
+		for (Persona p : GENTE) {
+			if (p.barra != null && p.java != null) {
+				atender(nivel, p, t);
+			}
+		}
 		if (t % COMPAS != 0) {
 			return;
 		}
@@ -169,9 +266,31 @@ public final class SalaFiestas {
 				}
 			});
 		}
+		alcanzar(nivel, cerca);
 		for (int i = 0; i < GENTE.size(); i++) {
 			animar(nivel, GENTE.get(i), t / COMPAS + i, cerca);
 		}
+	}
+
+	/** Dentro, un poco más de alcance; fuera, el de siempre, aunque se haya ido a otro mundo. */
+	private static void alcanzar(ServerLevel nivel, List<ServerPlayer> cerca) {
+		for (ServerPlayer j : cerca) {
+			AttributeInstance a = j.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
+			if (!a.hasModifier(ALCANCE.id())) {
+				a.addTransientModifier(ALCANCE);
+				ALCANZAN.add(j.getUUID());
+			}
+		}
+		ALCANZAN.removeIf(id -> {
+			ServerPlayer j = nivel.getServer().getPlayerList().getPlayer(id);
+			if (j != null && cerca.contains(j)) {
+				return false;
+			}
+			if (j != null) {
+				j.getAttribute(Attributes.ENTITY_INTERACTION_RANGE).removeModifier(ALCANCE.id());
+			}
+			return true;
+		});
 	}
 
 	/** Lo envía o lo retira ahora mismo: el juego solo lo mira al cambiar de cubo de 16 bloques. */
@@ -197,15 +316,19 @@ public final class SalaFiestas {
 		}
 		if (p.java == null || p.java.isRemoved()) {
 			Predicate<ServerPlayer> ve = p.honda ? SalaFiestas::abajo : j -> true;
-			p.java = new Adorno.Muneco(nivel, null, Vida.ETIQUETA, "{texture:\"" + (p.quien.equals("portero") ? "calvoscraft:entity/vecino_" : "minecraft:entity/player/wide/") + p.quien + "\",model:\"wide\"}", j -> !Adorno.esBedrock(j) && ve.test(j));
-			p.java.setPos(p.x, p.y, p.z);
+			p.java = new Adorno.Muneco(nivel, null, Vida.ETIQUETA, "{texture:\"" + (p.quien.equals("portero") || UNIFORME.containsValue(p.quien) ? "calvoscraft:entity/vecino_" : "minecraft:entity/player/wide/") + p.quien + "\",model:\"wide\"}", j -> !Adorno.esBedrock(j) && ve.test(j));
+			p.java.setPos(p.px, p.y, p.pz);
 			p.java.mirar(p.giro);
 			Vida.pasajera(nivel, p.java);
 			p.bedrock = new FigurasBedrock.Persona(nivel, FigurasBedrock.hayPersona(p.deBedrock) ? p.deBedrock : "chema", Vida.ETIQUETA, ve);
-			p.bedrock.setPos(p.x, p.y, p.z);
+			p.bedrock.setPos(p.px, p.y, p.pz);
 			p.bedrock.mirar(p.giro, p.giro, 0);
 			p.bedrock.con("gesto", p.baila ? 2 : 0);
 			Vida.pasajera(nivel, p.bedrock);
+			if (!p.baila) {
+				p.java.addTag(ATIENDE);
+				p.bedrock.addTag(ATIENDE);
+			}
 		}
 		if (p.baila) {
 			// Se balancea, se agacha a contratiempo y, cada cuatro compases, da media vuelta.
@@ -214,11 +337,78 @@ public final class SalaFiestas {
 			p.java.swing(compas % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 			return;
 		}
-		// La cabeza, hacia quien tenga delante; el cuerpo no se mueve de detrás de su barra.
+		if (p.barra != null) {
+			p.cliente = ven.stream().filter(p.barra::junto).min(Comparator.comparingDouble(j -> j.distanceToSqr(p.px, p.y, p.pz) - (j == p.cliente ? 4 : 0))).orElse(null);
+			return;
+		}
+		// La cabeza, hacia quien tenga delante.
 		float mira = ven.stream().filter(j -> j.distanceToSqr(p.x, p.y, p.z) < SALUDA * SALUDA).min(Comparator.comparingDouble(j -> j.distanceToSqr(p.x, p.y, p.z)))
 			.map(j -> (float) Math.toDegrees(Math.atan2(p.x - j.getX(), j.getZ() - p.z))).map(a -> p.giro + Mth.clamp(Mth.wrapDegrees(a - p.giro), -70, 70)).orElse(p.giro);
 		p.java.setYHeadRot(mira);
 		p.bedrock.mirar(p.giro, mira, 0);
+	}
+
+	// --- Las barras ------------------------------------------------------------------------------------------------
+
+	/**
+	 * Quien atiende la barra que tiene al lado se la prepara y se la deja delante.
+	 * @param copa una de las figuras «vaso_…» @param alBeber cuando se la bebe @param nadie si al final no se la sirven, porque se ha ido @return false si no hay quien la sirva
+	 */
+	public static boolean servir(ServerPlayer j, String copa, Runnable alBeber, Runnable nadie) {
+		Persona p = GENTE.stream().filter(q -> q.barra != null && q.java != null && q.barra.junto(j)).findFirst().orElse(null);
+		return p != null && p.pedidos.add(new Pedido(j, copa, alBeber, nadie));
+	}
+
+	/** Cada dos tics: va hasta su cliente por detrás de la barra, le mira y, si le ha pedido algo, se lo sirve. */
+	private static void atender(ServerLevel nivel, Persona p, int t) {
+		Barra b = p.barra;
+		p.reaccion.tick(nivel, p.java, p.java, p.bedrock, t);
+		if (p.suelta > 0 && t >= p.suelta) {
+			p.suelta = 0;
+			p.java.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+			p.bedrock.coger(ItemStack.EMPTY);
+		}
+		while (!p.pedidos.isEmpty() && !b.junto(p.pedidos.peek().jugador)) {
+			p.pedidos.poll().nadie.run();
+		}
+		Pedido pide = p.pedidos.peek();
+		ServerPlayer a = pide != null ? pide.jugador : p.cliente != null && b.junto(p.cliente) ? p.cliente : null;
+		double largo = b.largo(p.px, p.pz), ancho = b.ancho(p.px, p.pz);
+		double va = a == null ? b.largo(p.x, p.z) : Mth.clamp(b.largo(a.getX(), a.getZ()), b.desde, b.hasta), falta = va - largo;
+		boolean anda = t >= p.ocupada && Math.abs(falta) > (p.ocupada < 0 ? 0.1 : 0.35);
+		if (t >= p.ocupada) {
+			// Se aparta un paso para andar y, al llegar, se arrima: así acaba mirando a la barra.
+			double casa = a == null ? b.ancho(p.x, p.z) : b.detras, lado = Math.signum(b.medio - b.detras);
+			p.ocupada = anda ? -1 : 0;
+			largo += anda ? Mth.clamp(falta, -PASO, PASO) : 0;
+			ancho += Mth.clamp((Math.abs(falta) > 0.7 ? casa - lado * SE_APARTA : casa) - ancho, -PASO / 2, PASO / 2);
+			Vec3 q = b.punto(largo, ancho, p.y);
+			p.px = q.x;
+			p.pz = q.z;
+			p.java.setPos(q);
+			p.bedrock.setPos(q);
+		}
+		float mira = a == null ? p.giro : p.giro + Mth.clamp(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(p.px - a.getX(), a.getZ() - p.pz)) - p.giro), -70, 70);
+		p.java.setYHeadRot(mira);
+		p.bedrock.mirar(p.giro, mira, 0);
+		if (pide == null || anda || t < p.ocupada) {
+			return;
+		}
+		p.pedidos.poll();
+		p.ocupada = t + p.reaccion.empezar(nivel, "sirve", p.java, p.java, p.bedrock, t);
+		p.suelta = t + Copa.LLEGA;
+		p.java.setItemSlot(EquipmentSlot.MAINHAND, coctelera());
+		p.bedrock.coger(coctelera());
+		// Delante de su mano derecha.
+		double lado = Math.toRadians(p.giro), x = p.px - 0.25 * Math.cos(lado), z = p.pz - 0.25 * Math.sin(lado);
+		Copa.servir(nivel, pide.copa, b.punto(b.largo(x, z), b.medio, b.alto), p.giro, pide.alBeber);
+	}
+
+	/** En Java se ve la coctelera; en Bedrock, el frasco del que sale. */
+	private static ItemStack coctelera() {
+		ItemStack i = new ItemStack(Items.POTION);
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "fiesta/coctelera"));
+		return i;
 	}
 
 	// --- Los asientos ----------------------------------------------------------------------------------------------
