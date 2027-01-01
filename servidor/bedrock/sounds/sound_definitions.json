@@ -2938,6 +2938,14 @@
 			"sounds": [
 				"sounds/tienda/falta"
 			]
+		},
+		"calvoscraft:base.alarma": {
+			"category": "block",
+			"min_distance": 4,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/base/alarma"
+			]
 		}
 	}
 }

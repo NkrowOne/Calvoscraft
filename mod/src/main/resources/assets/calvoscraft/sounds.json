@@ -3511,5 +3511,13 @@
 				"attenuation_distance": 10
 			}
 		]
+	},
+	"base.alarma": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/alarma",
+				"attenuation_distance": 16
+			}
+		]
 	}
 }

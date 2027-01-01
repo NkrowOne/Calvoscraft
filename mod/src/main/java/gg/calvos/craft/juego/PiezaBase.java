@@ -7,6 +7,7 @@ import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Maqueta;
 import gg.calvos.craft.ciudad.Plano;
@@ -19,6 +20,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -33,6 +35,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -77,7 +80,12 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** El saludo del Centinela: a qué distancia empieza y termina, cuánto tarda en poder sonar otra vez, lo que dura y cada cuánto se repite, ya sin sonido. */
 	private static final double CERCA = 6, LEJOS = 9;
 	private static final int SILENCIO = 60 * 20, SALUDO = 28, VUELTA = 8 * 20, SEGUNDA_NOTA = 6;
-	private static final float VOLUMEN = 1;
+	private static final float VOLUMEN = 1, VOLUMEN_ALARMA = 0.8F;
+	/** La alarma: hasta dónde la oyen los de la base y en qué tics da sus toques. Las mismas cifras que en herramientas/generar_sonidos_base.py. */
+	private static final int OYEN = 16;
+	private static final List<Integer> TOQUES = List.of(0, 6, 12);
+	private static final SoundEvent ALARMA = SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "base.alarma"), OYEN);
+	private static final DustParticleOptions ROJO = new DustParticleOptions(0xFF4A3D, 0.45F);
 	private static PiezaBase bloque;
 
 	/** Los nombres están escritos en el mundo: no cambiarlos. */
@@ -273,7 +281,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		return Vec3.atBottomCenterOf(b.sitio()).add(b.mira.getStepX() * 0.15, 1, b.mira.getStepZ() * 0.15);
 	}
 
-	/** Al acercarse a un Centinela activo, suena bajito y dos hilos de luz suben a su alrededor. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
+	/** Al acercarse a un Centinela activo: a su dueño y a sus amigos los recibe con dos notas y dos hilos de luz; a los demás, con una alarma. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
 	private static void saludar(ServerPlayer j, int t) {
 		Saludo a = SALUDOS.get(j.getUUID());
 		Bases.Base b = j.level().dimension() == Level.OVERWORLD && !j.isSpectator() ? Bases.en(j.level(), j.getBlockX(), j.getBlockZ()) : null;
@@ -306,12 +314,22 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			a.empieza = t;
 			if (t - a.sono >= SILENCIO) {
 				a.sono = t;
-				nota(j, v, 0.8F);
+				if (Bases.visita(b, j)) {
+					nota(j, v, 0.8F);
+				} else {
+					alarma(j, b, v);
+				}
 			}
 		}
 		int va = (t - a.empieza) % VUELTA;
 		if (va == 0 && t != a.empieza && !aLaVista(j, b, v)) {
 			a.fuera = true;
+			return;
+		}
+		if (!Bases.visita(b, j)) {
+			if (TOQUES.contains(va)) {
+				onda(j, v);
+			}
 			return;
 		}
 		if (va == SEGUNDA_NOTA && a.sono == a.empieza && t - a.empieza == va) {
@@ -327,6 +345,29 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		if (va == SALUDO) {
 			j.level().sendParticles(j, ParticleTypes.WAX_OFF, false, false, v.x, v.y + 0.7, v.z, 4, 0.25, 0.1, 0.25, 0);
+		}
+	}
+
+	/** La oyen quien se acerca y los de la base que están al lado. */
+	private static void alarma(ServerPlayer intruso, Bases.Base b, Vec3 v) {
+		for (ServerPlayer j : intruso.level().players()) {
+			if (j == intruso || Bases.visita(b, j) && j.position().distanceTo(v) <= OYEN) {
+				Holder<SoundEvent> s = PaqueteRecursos.tiene(j) || Bedrock.es(j) ? Holder.direct(ALARMA) : BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK);
+				j.connection.send(new ClientboundSoundPacket(s, SoundSource.BLOCKS, v.x, v.y, v.z, VOLUMEN_ALARMA, 1, 0));
+			}
+		}
+	}
+
+	/** Un aro rojo con llamas que se abren, uno por cada toque de la alarma. */
+	private static void onda(ServerPlayer j, Vec3 v) {
+		int puntos = 36;
+		for (int i = 0; i < puntos; i++) {
+			double g = 2 * Math.PI * i / puntos, x = Math.cos(g), z = Math.sin(g);
+			j.level().sendParticles(j, ROJO, false, false, v.x + x * 0.8, v.y, v.z + z * 0.8, 1, 0, 0, 0, 0);
+			if (i % 2 == 0) {
+				// Con cantidad 0, el desplazamiento es la velocidad.
+				j.level().sendParticles(j, ParticleTypes.SMALL_FLAME, false, false, v.x + x * 0.8, v.y, v.z + z * 0.8, 0, x, 0, z, 0.08);
+			}
 		}
 	}
 
