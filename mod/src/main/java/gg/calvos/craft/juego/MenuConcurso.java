@@ -56,9 +56,12 @@ final class MenuConcurso {
 		UUID yo = j.getUUID();
 		Plano.Parcela mia = Concurso.presentada(yo);
 		List<Plano.Parcela> mias = Parcelas.de(yo);
+		boolean puede = Economia.veterano(j);
 		cuerpo.add(texto(mia != null ? "&aYa participas.&f Sigue construyendo hasta la votación."
-			: mias.isEmpty() ? "&fConsigue una parcela para participar." : "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."));
-		if (mia == null) {
+			: mias.isEmpty() ? "&fConsigue una parcela para participar." + (puede ? "" : " Podrás presentar tu obra tras " + Economia.HORAS + " horas de juego.")
+			: puede ? "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."
+			: "&fConstruye el tema en tu parcela. Podrás presentarla tras " + Economia.HORAS + " horas de juego."));
+		if (mia == null && puede) {
 			cuerpo.add(texto("&fTambién puedes ayudar en la obra de un amigo y ganar &e¤" + Concurso.AYUDAR + "&f."));
 		}
 		cuerpo.add(Ventanas.cifras(
@@ -70,7 +73,7 @@ final class MenuConcurso {
 			botones.add(principal(boton("grass_block", "&a&lReclamar mi parcela", "&7La primera es gratuita", ANCHO, orden("/parcela"))));
 		}
 		for (Plano.Parcela p : mias) {
-			if (p != mia) {
+			if (p != mia && puede) {
 				String cual = mias.size() > 1 ? "la parcela " + p.id() : "mi obra";
 				ActionButton b = boton("grass_block", mia == null ? "&a&lPresentar " + cual : "Presentar " + cual, mia == null ? "&7Primer premio: ¤" + Concurso.PREMIOS[0] : "&7En lugar de la parcela " + mia.id(), ANCHO, orden("/concurso presentar " + p.id()));
 				botones.add(mia == null && botones.isEmpty() ? principal(b) : b);

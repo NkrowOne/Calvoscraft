@@ -172,7 +172,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="parcela" data-grupo="Empezar" data-busca="concurso construcción obra de la semana votar tema casa terreno construir comprar vender inmobiliaria mercado inmobiliario reclamar visitas permisos proteger robar">
+<article class="capitulo" id="parcela" data-grupo="Empezar" data-busca="concurso construcción obra de la semana votar tema casa terreno construir comprar vender inmobiliaria mercado inmobiliario reclamar visitas permisos proteger robar pasear paseo me gusta ver parcelas monedas por construir ayudar">
   <img class="foto-guia" src="/img/ayuda-parcela.webp" alt="Una parcela pequeña con una casa blanca de cristal y madera, su arco de piedra en la entrada y el baúl morado" width="1120" height="630" loading="lazy">
   <h2>Tu parcela</h2>
   <p class="entradilla">Un terreno propio dentro de la ciudad. Solo construís tú y quien tú autorices.</p>
@@ -189,6 +189,7 @@
   <ul class="ordenes texto">
     <li><b>Tú y tus amigos</b><span>Podéis construir en <a href="#creativo">modo creativo</a>, también cuando el otro no está. <a href="#anadir-amigos">Añádelos</a> en la placa de la entrada o con <code>/amigos</code>.</span></li>
     <li><b>Las visitas</b><span>Solo pueden usar puertas, botones y bancos de trabajo. No construyen ni abren tus cofres.</span></li>
+    <li><b>Construye y gana</b><span>Con unos 15 minutos de obra y 100 bloques, en tu parcela o en la de un amigo, ganas 100 monedas al día.</span></li>
   </ul>
   <section class="parte" id="placa">
     <img src="/img/ayuda-menu-parcela.webp" alt="Menú de la parcela, con sus datos, quién construye contigo y las opciones Mis parcelas, Cambiar la entrada, Restaurar parcela y Dejar esta parcela" width="1152" height="618" loading="lazy">
@@ -219,6 +220,17 @@
       <p>Podrás comprar y vender tras 3 horas de juego. Durante tus primeros 14 días, o hasta que juegues 35 horas, el precio será el de la ciudad: 3000 monedas por una mediana y 15&nbsp;000 por una grande. Antes de comprar una grande, necesitas la mediana.</p>
     </div>
   </section>
+  <section class="parte" id="pasear">
+    <img src="/img/ayuda-amigos.webp" alt="Tres jugadores de visita en la terraza de una parcela, con mesas, sillas y plantas" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Visita las parcelas de los demás</h3>
+      <ol class="lista-pasos">
+        <li><b>Empieza el paseo.</b> Escribe <code>/parcela pasear</code> en la ciudad, o abre <b>Mi perfil</b>, <b>Ciudad</b> y <b>Ver parcelas</b>.</li>
+        <li><b>Elige cuáles ver:</b> las que más gustan, las que tienen obra reciente o las de tus amigos. <span class="solo-java">Ve de una a otra con <b>Siguiente</b>.</span><span class="solo-bedrock">Para ir a la siguiente, repite el comando y toca <b>Siguiente parcela</b>.</span></li>
+        <li><b>¿Te gusta una?</b> <span class="solo-java">Haz clic en</span><span class="solo-bedrock">Toca</span> la placa de su entrada y dale <b>Me gusta</b>. Quien la ha construido lo leerá en sus avisos, una vez al día como mucho.</li>
+      </ol>
+    </div>
+  </section>
   <section class="parte" id="concurso">
     <img src="/img/ayuda-concurso.webp" alt="La entrada de una parcela con el cartel dorado «Obra de la semana»" width="1120" height="630" loading="lazy">
     <div>
@@ -228,7 +240,8 @@
         <li><b>Construye y presenta tu parcela</b> con el mismo comando, antes del domingo a las 20:00.</li>
         <li><b>Vota el domingo,</b> de 20:00 a 21:30, hora peninsular. <code>/concurso</code> te lleva a cada obra.</li>
       </ol>
-      <p>Los tres primeros ganan 1000, 700 y 500 monedas. Presentar tu obra da 300, y votar, 100. La entrada de la obra ganadora luce el cartel «Obra de la semana» hasta que gana otra. Podrás participar y votar tras 3 horas de juego.</p>
+      <p>Los tres primeros ganan 1000, 700 y 500 monedas. Presentar tu obra da 300, y votar, 100. La entrada de la obra ganadora luce el cartel «Obra de la semana» hasta que gana otra. Si hay empate, los premios de esos puestos se reparten.</p>
+      <p>Si ayudas en la obra de un amigo con al menos 100 bloques y no presentas la tuya, ganas 100 monedas. No puedes votar tu obra ni una en la que hayas construido esa semana; las demás de tus amigos, sí. Podrás participar y votar tras 3 horas de juego.</p>
     </div>
   </section>
 </article>
@@ -387,25 +400,47 @@
   </details>
 </article>
 
-<article class="capitulo con-menu" id="perfil" data-grupo="La ciudad" data-busca="menú notificaciones avisos silenciar misiones pendientes encargo semana semanal currante regalo logros progresos colección títulos gorros sombreros auras entradas pórtico estatuas premios cosméticos poner quitar tecla c">
+<article class="capitulo con-menu" id="perfil" data-grupo="La ciudad" data-busca="rango vecino nivel puntos subir de paso patrimonio local menú notificaciones avisos silenciar misiones pendientes encargo semana semanal currante regalo logros progresos colección títulos gorros sombreros auras entradas pórtico estatuas premios cosméticos poner quitar tecla c">
   <img class="foto-guia" src="/img/ayuda-perfil.webp" alt="Un jugador con el casco de obra, junto a la entrada Jardín de su parcela" width="1400" height="788" loading="lazy">
   <h2>Mi perfil y tu colección</h2>
   <p class="entradilla">Un solo menú con lo que tienes pendiente hoy, tu casa, las tiendas, tus amigos y tus premios.</p>
   <img class="menu-ancho" src="/img/ayuda-menu-perfil.webp" alt="Menú Mi perfil, con seis pestañas: Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes" width="1176" height="734" loading="lazy">
   <ol class="lista-pasos">
     <li><b>Ábrelo.</b> Escribe <code>/perfil</code><span class="solo-java">, o pulsa la tecla <b>C</b> si juegas con el launcher</span>. Tiene seis pestañas: Hoy, Progreso, Mi casa, Ciudad, Amigos y Ajustes. La campana guarda lo que ha pasado mientras no estabas.</li>
-    <li><b>Mira qué te falta hoy.</b> En la pestaña <b>Hoy</b> están el regalo, el encargo de Ivy y tus misiones.</li>
+    <li><b>Mira qué te falta hoy.</b> En la pestaña <b>Hoy</b> están el regalo, el encargo de Ivy, tus misiones, el evento del día, los recados y la obra de la ciudad.</li>
     <li><b>Entra en Mi colección.</b> Está en la pestaña <b>Progreso</b>. Ahí eliges qué llevas puesto y ves cómo conseguir el resto de los premios.</li>
-    <li><b>Elige tus notificaciones.</b> Están en la pestaña <b>Ajustes</b>. Activa o silencia cada tipo de aviso, o todos durante una hora. Aunque los silencies, las peticiones, los eventos y los ataques a tu base llegan al chat.</li>
+    <li><b>Elige tus notificaciones.</b> Están en la pestaña <b>Ajustes</b>. Activa o silencia cada tipo de aviso, o todos durante una hora. En «Otros jugadores» están también las visitas a tu parcela. Aunque los silencies, las peticiones, los eventos y los ataques a tu base llegan al chat.</li>
   </ol>
+  <section class="tema" id="rango">
+    <h3>Tu rango de vecino</h3>
+    <p>Tu rango sube con lo que haces en CalvosCraft. Escribe <code>/rango</code> para ver el tuyo, los puntos que faltan para el siguiente y qué da cada uno. Cada rango tiene su título:</p>
+    <ul class="fichas">
+      <li><b>De paso</b><span>10 puntos</span><strong>Su título</strong></li>
+      <li><b>Con llaves propias</b><span>60 puntos</span><strong>Y una tirada gratis</strong></li>
+      <li><b>Cara conocida</b><span>140 puntos</span><strong>Su título</strong></li>
+      <li><b>Con mesa en el bar</b><span>250 puntos</span><strong>Y 2 tiradas gratis</strong></li>
+      <li><b>Gente de confianza</b><span>350 puntos</span><strong>Su título</strong></li>
+      <li><b>Voz del barrio</b><span>440 puntos</span><strong>Y 3 tiradas gratis</strong></li>
+      <li><b>De toda la vida</b><span>520 puntos</span><strong>Su título</strong></li>
+      <li><b>Patrimonio local</b><span>600 puntos</span><strong>Y el Aura de estrellas</strong></li>
+    </ul>
+    <ul class="ordenes texto">
+      <li><b>15 puntos</b><span>Por cada <a href="#misiones-semana">semana completa</a>.</span></li>
+      <li><b>10 puntos</b><span>Por cada trofeo de la <a href="#noche-de-caza">noche de caza</a> y por la Corona del Rey Creeper.</span></li>
+      <li><b>5 puntos</b><span>Por cada tipo de <a href="#descubrir-mundo">lugar del mundo</a>.</span></li>
+      <li><b>3 puntos</b><span>Por cada capítulo de <a href="#vecinos">los vecinos</a>.</span></li>
+      <li><b>1 punto</b><span>Por cada <a href="#descubrir">lugar de la ciudad</a>, por cada recado y por cada 50 monedas que aportas a <a href="#gran-calva">una estatua</a>.</span></li>
+    </ul>
+    <p>Las tiradas son para la <a href="#calvomatica">Calvomática</a>. El rango no baja y no da ventaja en combate. Su título se ve sobre tu cabeza, y puedes quitarlo en <code>/perfil titulos</code>.</p>
+  </section>
   <section class="parte vertical" id="coleccion">
     <img src="/img/ayuda-menu-coleccion.webp" alt="Mi colección, con los apartados Títulos, Gorros, Auras, Entradas y Estatuas" width="550" height="678" loading="lazy">
     <div>
       <h3>Mi colección</h3>
       <ul class="ordenes texto">
-        <li><b>Títulos</b><span>Se muestran junto a tu nombre, en el chat y sobre tu cabeza. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
+        <li><b>Títulos</b><span>Se muestran junto a tu nombre, en el chat y sobre tu cabeza; el de tu <a href="#rango">rango</a>, solo sobre tu cabeza. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
         <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos, de las estatuas y de los juegos. Para ponértelo desde el menú, llévalo encima o guárdalo en tu baúl.</span></li>
-        <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática.</span></li>
+        <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática, y la de estrellas, con el último <a href="#rango">rango de vecino</a>.</span></li>
         <li><b>Entradas</b><span>El arco de todas tus parcelas. <a href="#entradas">Estilos y precios</a>.</span></li>
         <li><b>Estatuas</b><span>Los premios por aportar a las <a href="#gran-calva">obras de la ciudad</a> y los trofeos de la <a href="#noche-de-caza">noche de caza</a>.</span></li>
       </ul>
@@ -439,12 +474,14 @@
     <li><b>Encargo del día</b><span>Cada día</span><strong>150</strong></li>
     <li><b><a href="#discord">Vincular Discord</a></b><span>Una sola vez</span><strong>600</strong></li>
     <li><b><a href="#misiones-semana">Misiones de la semana</a></b><span>Cinco cada lunes</span><strong>Hasta 1000</strong></li>
+    <li><b><a href="#parcela">Construir en una parcela</a></b><span>Cada día</span><strong>100</strong></li>
     <li><b>Misiones</b><span>Hasta cuatro al día</span><strong>40 a 80</strong></li>
     <li><b><a href="#vecinos">Recados</a></b><span>Dos al día</span><strong>40</strong></li>
     <li><b><a href="#descubrir">Descubre la ciudad</a></b><span>Por cada lugar</span><strong>25</strong></li>
     <li><b><a href="#descubrir-mundo">Descubre el mundo</a></b><span>Por cada lugar fuera de la ciudad</span><strong>25 a 200</strong></li>
     <li><b><a href="#cabecillas">Cabecillas</a></b><span>Lejos de la ciudad</span><strong>20 a 40</strong></li>
     <li><b><a href="#cabecillas">Mapas del tesoro</a></b><span>Uno al día</span><strong>120</strong></li>
+    <li><b><a href="#mazmorras">Jefes de mazmorra</a></b><span>Por cada uno</span><strong>200</strong></li>
     <li><b><a href="#globo-carga">Globo de carga</a></b><span>Fuera de la ciudad</span><strong>100</strong></li>
     <li><b>Vender a Candela</b><span>Pedidos nuevos cada día</span><strong>15 a 600</strong></li>
     <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
@@ -815,10 +852,10 @@
   </section>
 </article>
 
-<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="votar voto votación sorteo torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana">
+<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="votar voto votación sorteo torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana guardia de la fortaleza a solas niebla horda arqueros sin escudo empezar solo">
   <img class="foto-guia" src="/img/ayuda-juegos.webp" alt="Un fraile gigante de mejillas coloradas, metido en una cuba de vino, en el centro de una bodega con palcos" width="1280" height="720" loading="lazy">
   <h2>Los Juegos del Calvo</h2>
-  <p class="entradilla">Seis partidas cortas en grupo, sin riesgo: tu inventario queda guardado y al terminar vuelves a donde estabas.</p>
+  <p class="entradilla">Seis partidas cortas que se votan y una guardia que empiezas cuando quieras. Sin riesgo: tu inventario queda guardado y al terminar vuelves a donde estabas.</p>
   <section class="parte" id="jugar-juegos">
     <img src="/img/ayuda-menu-juegos.webp" alt="Menú Juegos del Calvo, con lo que falta para la próxima votación, una tarjeta por juego y las horas del torneo, el asalto y la noche de caza" width="1210" height="678" loading="lazy">
     <div>
@@ -904,6 +941,25 @@
       <li><b>El final</b><span>Dos de ellos vuelven juntos. Derrótalos casi a la vez, o el que haya caído se levantará.</span></li>
     </ul>
   </details>
+  <section class="parte" id="guardia">
+    <img src="/img/ayuda-fortaleza.webp" alt="El patio de la fortaleza, con la casa del rey al fondo y puestos a los lados" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>La guardia de la fortaleza</h3>
+      <p>Defiende el patio a solas o con hasta tres jugadores más. No hace falta votar: escribe <code>/juegos</code>, elige «La guardia de la fortaleza» y pulsa <b>Empezar la guardia</b>. Avisamos a tus amigos conectados y esperamos 40 segundos; si no quieres esperar, pulsa <b>Empezar ya</b>.</p>
+      <p>Ganas <b>8 monedas</b> por oleada a solas y <b>16</b> cada uno en grupo, hasta la quinta. Después siguen llegando enemigos, cada vez más fuertes, durante diez minutos como máximo: intenta batir el récord. Hay uno a solas y otro en grupo; los tienes en <code>/juegos clasificacion</code>.</p>
+    </div>
+  </section>
+  <details class="mas" id="reglas-guardia">
+    <summary><span><b>Las reglas de la guardia</b><small>Cada vez toca una distinta</small></span></summary>
+    <ul class="ordenes texto">
+      <li><b>Niebla</b><span>Apenas se ve: escucha por dónde vienen.</span></li>
+      <li><b>Solo arqueros</b><span>Cúbrete con el escudo y acércate.</span></li>
+      <li><b>Sin escudo</b><span>A cambio, corres más.</span></li>
+      <li><b>Horda</b><span>Vienen el doble, con media vida.</span></li>
+      <li><b>Si caes</b><span>Vuelves cuando los demás acaben con la oleada. A solas tienes una segunda oportunidad.</span></li>
+      <li><b>Si no puedes empezar</b><span>Falta poco para una votación o un evento. En <code>/juegos</code> ves cuándo es la próxima votación.</span></li>
+    </ul>
+  </details>
   <section class="parte" id="torneo">
     <img src="/img/ayuda-torneo.webp" alt="En la plaza, la figura de quien ganó el último torneo, con corona y trofeo" width="1120" height="630" loading="lazy">
     <div>
@@ -941,7 +997,7 @@
       <li><b>Los demás</b><span>1 punto</span><strong>40 monedas</strong></li>
     </ul>
     <p>Con solo dos jugadores, los premios son la mitad. Contra los esbirros cobráis todos, y más cuantos más seáis: de 130 a 200 monedas si ganáis. La primera vez que venzas al Rey Creeper consigues la <b>Corona del Rey Creeper</b>: póntela en <a href="#coleccion">Mi colección</a>, en <b>Gorros</b>, pestaña <b>Premios</b>.</p>
-    <p>Cada lunes, quien suma más puntos recibe 300 monedas y el título «Máquina» durante una semana. Tienen que haber jugado al menos tres personas.</p>
+    <p>Cada lunes, quien suma más puntos recibe 300 monedas y el título «Máquina» durante una semana. Tienen que haber puntuado al menos tres personas. La guardia y las partidas por el récord no dan puntos.</p>
   </section>
   <p class="aviso"><b>Para salir antes de que termine,</b> escribe <code>/juegos salir</code>. Recuperas tu inventario completo, pero no recibes premio.</p>
 </article>
@@ -993,7 +1049,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="descubrir mundo lugares aldea templo mina naufragio cabecilla mapa tesoro monedas centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
+<article class="capitulo" id="salvaje" data-grupo="Fuera de la muralla" data-busca="rumor pista flecha jefe de mazmorra casero presidenta portero última planta descubrir mundo lugares aldea templo mina naufragio cabecilla mapa tesoro monedas centinela torreta proteger protección base protegida atril escudo asalto piratear robar flechas noche de caza miércoles araña jabalí tortuga tejedora cerril peñasco gigante globo carga cofre saqueadores vindicador recompensa se busca sebusca supervivencia explorar base casa mazmorra cofre tesoro cabeza trofeo pvp combate pelea atacar matar calvas clasificación protección">
   <img class="foto-guia" src="/img/ayuda-salvaje.webp" alt="Un bosque de cerezos en el mundo salvaje, con una ruina al fondo" width="1120" height="630" loading="lazy">
   <h2>El mundo salvaje</h2>
   <p class="entradilla">Supervivencia con cuevas, mazmorras y pueblos. Aquí otros jugadores pueden atacarte y solo está a salvo la <a href="#bases">base que protejas</a>.</p>
@@ -1087,7 +1143,7 @@
     <div class="parte">
       <img src="/img/ayuda-descubrir-mundo.webp" alt="Menú Descubre el mundo, con los tipos de lugar, dónde se encuentran y las monedas que dan" width="1120" height="630" loading="lazy">
       <ol class="lista-pasos">
-        <li><b>Elige qué buscar.</b> Escribe <code>/descubrir mundo</code>: hay treinta tipos de lugar, con las monedas que dan y dónde se encuentran.</li>
+        <li><b>Elige qué buscar.</b> Escribe <code>/descubrir mundo</code>: hay 31 tipos de lugar, con las monedas que dan y dónde se encuentran. Si no sabes por dónde empezar, pide <a href="#rumor">un rumor</a>.</li>
         <li><b>Entra en uno.</b> La primera vez que visites cada tipo recibirás de 40 a 200 monedas. Cada diez tipos, además, una tirada gratis en la <a href="#calvomatica">Calvomática</a>.</li>
         <li><b>Sigue explorando.</b> Cada lugar nuevo de un tipo que ya conoces da 25 monedas.</li>
       </ol>
@@ -1116,14 +1172,25 @@
     </div>
     <p><b>Date prisa:</b> el cofre es para quien llegue primero y venza. Después, el globo despega a los dos minutos.</p>
   </details>
+  <details class="mas" id="rumor">
+    <summary><span><b>El rumor del día</b><small>Una flecha hasta un lugar que te falta</small></span></summary>
+    <ol class="lista-pasos">
+      <li><b>Pregunta.</b> Escribe <code>/rumor</code>, usa el botón de <code>/descubrir mundo</code> o habla con los vecinos: cada día hay uno que se ha enterado de algo.</li>
+      <li><b>Sigue la flecha.</b> La línea de arriba te dice hacia dónde ir y a cuántos bloques está.</li>
+      <li><b>Explora el lugar.</b> Si es el primero de su tipo, ganas de 40 a 200 monedas. Mañana habrá otro rumor.</li>
+    </ol>
+    <p>El rumor se guarda aunque te desconectes. Escribe <code>/rumor</code> para volver a poner la flecha o para dejarlo.</p>
+  </details>
   <details class="mas" id="mazmorras">
-    <summary><span><b>Mazmorras</b><small>Una torre a la vista y varias plantas debajo</small></span></summary>
+    <summary><span><b>Mazmorras</b><small>Una torre a la vista, varias plantas debajo y un jefe en la última</small></span></summary>
     <div class="parte">
       <img src="/img/ayuda-mazmorra.webp" alt="La torre de entrada de una mazmorra en el campo" width="1120" height="630" loading="lazy">
       <ol class="lista-pasos">
         <li><b>Aléjate de la ciudad.</b> Empiezan a unos 750 bloques del centro, en zonas que nadie haya explorado.</li>
         <li><b>Busca una torre</b> y baja por su escalera. Cada planta tiene salas, criaturas y cofres.</li>
         <li><b>Ve bien equipado.</b> Cuanto más bajas, mejores son los tesoros y más peligrosos los enemigos.</li>
+        <li><b>Llega a la última planta.</b> La primera mazmorra que completes da 200 monedas, y las siguientes, 25.</li>
+        <li><b>Vence al jefe.</b> Cuando ruja, salta la onda del suelo; si ves un círculo bajo tus pies, apártate, que cae el techo. Cada persona que ayude a vencerlo gana 200 monedas y botín.</li>
       </ol>
     </div>
   </details>
@@ -1489,6 +1556,7 @@
       <li><button type="button" data-copiar="/ayuda">/ayuda</button><span>Abre el menú con lo más importante.</span></li>
       <li><button type="button" data-copiar="/ivy ">/ivy Mensaje</button><span>Pregunta a Ivy cualquier duda del servidor. Por ejemplo, <i>/ivy ¿Cómo añado a un amigo?</i></span></li>
       <li><button type="button" data-copiar="/perfil">/perfil</button><span>Tus tareas de hoy, tu progreso, tu casa, la ciudad, tus amigos y los ajustes.</span></li>
+      <li><button type="button" data-copiar="/rango">/rango</button><span>Tu <a href="#rango">rango de vecino</a>, lo que falta para el siguiente y qué da cada uno.</span></li>
       <li><button type="button" data-copiar="/misiones">/misiones</button><span>Tu progreso con cada vecino, y cómo encontrarlo.</span></li>
       <li><button type="button" data-copiar="/novedades">/novedades</button><span>Qué ha cambiado en cada actualización.<span class="solo-java"> Con el launcher, también con la tecla <b>F1</b>.</span></span></li>
       <li><button type="button" data-copiar="/discord">/discord</button><span><a href="#discord">Vincula tu cuenta de Discord</a>, recibe 600 monedas y elige qué avisos quieres.</span></li>
@@ -1507,6 +1575,7 @@
       <li><button type="button" data-copiar="/parcela ambiente">/parcela ambiente</button><span>Elige la hora del día y lo que cae del cielo en tus parcelas.</span></li>
       <li><button type="button" data-copiar="/amigos">/amigos</button><span>Elige quién puede construir en tus parcelas.</span></li>
       <li><button type="button" data-copiar="/parcela visitar ">/parcela visitar Nombre</button><span>Visita la parcela de otra persona.</span></li>
+      <li><button type="button" data-copiar="/parcela pasear">/parcela pasear</button><span>Visita, una detrás de otra, las parcelas que más gustan o las de tus amigos.</span></li>
       <li><button type="button" data-copiar="/inmobiliaria">/inmobiliaria</button><span>Una flecha te guía hasta Amparo, para comprar y vender parcelas.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
       <li><button type="button" data-copiar="/muebles">/muebles</button><span>Muebles y adornos, gratis en tu parcela, en modo creativo.</span></li>
@@ -1525,6 +1594,7 @@
       <li><button type="button" data-copiar="/salvaje">/salvaje</button><span>Te lleva a un lugar al azar del mundo salvaje.</span></li>
       <li><button type="button" data-copiar="/descubrir">/descubrir</button><span>Los lugares de la ciudad que conviene conocer, con premio.</span></li>
       <li><button type="button" data-copiar="/descubrir mundo">/descubrir mundo</button><span>Las construcciones de fuera de la ciudad que dan monedas.</span></li>
+      <li><button type="button" data-copiar="/rumor">/rumor</button><span>El rumor del día: una flecha hasta un lugar que te falta por descubrir.</span></li>
       <li><button type="button" data-copiar="/tesoro">/tesoro</button><span>El camino hasta tu tesoro, si tienes un mapa.</span></li>
       <li><button type="button" data-copiar="/base">/base</button><span>Consulta tus bases del mundo salvaje y sus torretas.</span></li>
       <li><button type="button" data-copiar="/globo">/globo</button><span>El camino hasta el globo de carga, si hay uno.</span></li>
@@ -1564,6 +1634,8 @@
       <li><button type="button" data-copiar="/calvomatica">/calvomatica</button><span>Una flecha te guía hasta la Calvomática.</span></li>
       <li><button type="button" data-copiar="/casino">/casino</button><span>Una flecha te guía hasta el Casino: rueda, tragaperras, Megaloot, mesas y carreras.</span></li>
       <li><button type="button" data-copiar="/juegos">/juegos</button><span>Los Juegos del Calvo: vota el próximo o consulta cuándo es la votación.</span></li>
+      <li><button type="button" data-copiar="/juegos guardia">/juegos guardia</button><span>Empieza una <a href="#guardia">guardia de la fortaleza</a> o únete a la que hay.</span></li>
+      <li><button type="button" data-copiar="/juegos clasificacion">/juegos clasificacion</button><span>Los puntos de la semana y los récords.</span></li>
       <li><button type="button" data-copiar="/clasificacion">/clasificacion</button><span>Quién ha ganado más combates entre jugadores.</span></li>
     </ul>
   </section>
