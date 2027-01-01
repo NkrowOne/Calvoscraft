@@ -141,7 +141,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 				recientes.mirar(mc);
 			}
 		});
-		ClientPlayConnectionEvents.INIT.register((conexion, mc) -> aqui = oficial(mc.getCurrentServer()));
+		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> aqui = oficial(mc.getCurrentServer()));
 		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
 			recientes.guardar();
 			ListaJugadores.recibir(null);

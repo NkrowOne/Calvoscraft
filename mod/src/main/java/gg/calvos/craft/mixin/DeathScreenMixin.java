@@ -1,6 +1,5 @@
 package gg.calvos.craft.mixin;
 
-import gg.calvos.craft.cliente.Marco;
 import gg.calvos.craft.cliente.MuertePropia;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,17 +56,6 @@ abstract class DeathScreenMixin extends Screen {
 	@Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$fondo(GuiGraphicsExtractor g, int raton, int altura, float a, CallbackInfo ci) {
 		if (this.calvoscraft$nuestra != null) {
-			ci.cancel();
-		}
-	}
-
-	/** La pregunta de antes de salir: el mismo velo y el marco de las demás. */
-	@Mixin(DeathScreen.TitleConfirmScreen.class)
-	abstract static class Salir {
-		@Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-		private void calvoscraft$fondo(GuiGraphicsExtractor g, int raton, int altura, float a, CallbackInfo ci) {
-			MuertePropia.velo(g, 1);
-			Marco.dibujar((Screen) (Object) this, g);
 			ci.cancel();
 		}
 	}

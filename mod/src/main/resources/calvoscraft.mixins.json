@@ -31,7 +31,7 @@
     "CartelConPielMixin",
     "DisconnectedScreenMixin",
     "DeathScreenMixin",
-    "DeathScreenMixin$Salir",
+    "SalirAlMorirMixin",
     "PauseScreenInvoker",
     "CycleButtonAccessor",
     "AbstractSliderButtonAccessor",

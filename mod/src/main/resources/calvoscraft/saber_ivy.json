@@ -305,7 +305,7 @@
 
 {"id": "teclas", "tema": "cambiar las teclas",
  "preguntas": ["cómo cambio las teclas", "cambiar los controles", "configurar las teclas", "dónde se cambian los controles", "asignar otra tecla", "cambiar una tecla de un mod", "cambiar la tecla de hablar", "cambiar las teclas del mapa",  "cambiar el botón", "ajustes de los controles"],
- "respuesta": "Pulsa Esc y entra en Opciones, Controles, Teclas. Haz clic en la acción y pulsa la tecla nueva. Ahí están también las de los mods, como la voz, el mapa y los gestos.",
+ "respuesta": "Pulsa Esc y entra en Opciones, Teclas; sin CalvosCraft Launcher, están dentro de Controles. Haz clic en la acción y pulsa la tecla nueva. También salen las de los mods, como la voz y el mapa.",
  "bedrock": "Abre Ajustes y busca Teclado y ratón, o Táctil si juegas en el móvil. En Táctil puedes colocar los botones a tu gusto con «Personalizar controles»."},
 
 {"id": "novedades", "tema": "ver las novedades de cada actualización",
@@ -414,7 +414,7 @@
 
 {"id": "texturas", "tema": "poner un paquete de texturas",
  "preguntas": ["cómo pongo texturas", "instalar un paquete de texturas", "cambiar las texturas", "poner un resource pack"],
- "respuesta": "En el launcher, abre Extras, entra en Texturas y pulsa «Instalar». También puedes hacerlo en el juego: Esc, Opciones, Paquetes de recursos.",
+ "respuesta": "En el launcher, abre Extras, entra en Texturas y pulsa «Instalar». También puedes hacerlo en el juego: Esc, Opciones, Recursos.",
  "bedrock": "Activa los paquetes de texturas de Bedrock en Ajustes, Recursos globales, antes de entrar en el servidor."},
 
 {"id": "lag", "tema": "arreglar los tirones",
@@ -454,12 +454,12 @@
 
 {"id": "sensibilidad", "tema": "cambiar la sensibilidad",
  "preguntas": ["cambiar la sensibilidad del ratón", "la cámara va muy rápido", "el ratón va lento", "bajar la sensibilidad", "cambiar la sensi", "la cámara gira muy rápido"],
- "respuesta": "Pulsa Esc y entra en Opciones, Controles, Opciones del ratón. Ahí mueves la barra «Sensibilidad».",
+ "respuesta": "Pulsa Esc, entra en Opciones, Controles y mueve la barra «Sensibilidad». Sin CalvosCraft Launcher, está dentro de «Opciones del ratón».",
  "bedrock": "Abre Ajustes, entra en Táctil, o en Teclado y ratón, y mueve la barra «Sensibilidad de la cámara»."},
 
 {"id": "sonido", "tema": "cambiar el volumen del juego",
  "preguntas": ["bajar el volumen", "quitar la música del juego", "se oye muy alta la música", "la música está muy alta", "ajustes de sonido", "no tengo sonido", "subir el sonido", "desactivar la música"],
- "respuesta": "Pulsa Esc y entra en Opciones, Música y sonido: hay una barra para el volumen general y otra para cada tipo, como la música, los bloques o las criaturas.",
+ "respuesta": "Pulsa Esc y entra en Opciones, Sonido: hay una barra para el volumen general y otra para cada tipo, como la música, los bloques o las criaturas.",
  "bedrock": "Abre Ajustes y entra en Sonido: hay una barra para el volumen general y otra para cada tipo."},
 
 {"id": "idioma", "tema": "cambiar el idioma",
@@ -975,7 +975,7 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis."},
+ "respuesta": ["Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis.", "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Con CalvosCraft Launcher, el título y el aura se cambian también en el inventario."]},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
@@ -1184,7 +1184,7 @@
 
 {"id": "sala_fiestas", "tema": "la música del Party Club Sahur",
  "preguntas": ["qué música suena en el party club sahur", "cómo bajo la música del party club", "qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
- "respuesta": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "respuesta": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, Sonido, y mueve «Bloques musicales».",
  "bedrock": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",

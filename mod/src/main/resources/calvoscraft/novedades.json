@@ -118,6 +118,20 @@
      ]
     },
     {
+     "icono": "painting",
+     "dibujo": "ajustes",
+     "titulo": "Menús de CalvosCraft Launcher",
+     "solo": "java",
+     "cambios": [
+      "Cambia tu título y tu aura en el inventario, con la tecla &eE&f. Los ves puestos en tu personaje, junto a los efectos activos y lo que les queda.",
+      "El menú principal y el de &eEscape&f tienen diseño nuevo, con acceso directo a tu perfil, el mapa, tus amigos y las novedades.",
+      "Las &eOpciones&f están en una sola ventana. Escribe en el buscador lo que necesites: el brillo, una tecla o el volumen de la música.",
+      "Los corazones, la comida, la barra de objetos, la experiencia y el marco del minimapa estrenan dibujo.",
+      "Al morir, la pantalla te dice en qué coordenadas ha sido y si tus objetos están en la tumba.",
+      "El aviso de asuntos pendientes ocupa mucho menos y te los enseña de uno en uno."
+     ]
+    },
+    {
      "icono": "chest",
      "dibujo": "baul",
      "titulo": "Inventario",
