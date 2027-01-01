@@ -103,7 +103,11 @@
        "solo": "java",
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
-      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos."
+      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      {
+       "solo": "bedrock",
+       "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
+      }
      ]
     },
     {
