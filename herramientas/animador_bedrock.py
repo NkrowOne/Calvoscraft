@@ -260,12 +260,12 @@ def _guion(d):
     return [f"v.{n} = 0;" for n in dict.fromkeys(nacen)] + ["v.ritmo = 1;", "v.c_ondas = 1;", "v.c_mira = 1;", "v.antes = q.body_y_rotation;", "v.x0 = q.position(0);", "v.y0 = q.position(1);", "v.z0 = q.position(2);"], l
 
 
-def _mando(nombre, estados, variable, mezcla):
+def _mando(estados, variable, mezcla):
     """Pasa de un estado a otro según lo que valga esa variable. Empieza sin hacer nada. @param estados valor -> lo que se ve. Sin el 0, con él vuelve a no hacer nada"""
     van = {k: f"e{k}" for k in estados} | ({} if 0 in estados else {0: "nada"})
     s = {n: {**({"animations": [a]} if a else {}), "transitions": [{m: f"{variable} == {k}"} for k, m in van.items() if m != n and (a or k)], "blend_transition": mezcla, "blend_via_shortest_path": True}
          for n, a in (("nada", None), *((van[k], a) for k, a in estados.items()))}
-    return {f"controller.animation.calvoscraft.{nombre}": {"initial_state": "nada", "states": s}}
+    return {"initial_state": "nada", "states": s}
 
 
 def _hueco(f):
@@ -340,15 +340,14 @@ def exportar(f, nombre):
     for k, (n, g) in enumerate(d["gestos"].items()):
         if not g["suma"]:
             estados |= {2 * (k + 1): n, 2 * (k + 1) + 1: n}
-    mandos = _mando(f"{nombre}.gestos", estados, "v.q", MEZCLA)
+    mandos = {"gestos": _mando(estados, "v.q", MEZCLA)}
     peso.append("gestos")
     if suman:
         # Cada vez que cambia el número, otra vez desde el principio.
-        mandos |= _mando(f"{nombre}.sumas", {k: suman[0] for k in range(4)}, "v.golpe", 0.04)
+        mandos["sumas"] = _mando({k: suman[0] for k in range(4)}, "v.golpe", 0.04)
         peso.append("sumas")
-    guardar(BEDROCK / f"animation_controllers/{nombre}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": mandos})
     nacen, antes = _guion(d)
     pinta = lambda c: {"geometry": f"Geometry.{c}", "materials": [{"*": "Material.default"}], "textures": [f"Texture.{c}"], **({"ignore_lighting": True} if c == "luces" else {})}
-    entidad(nombre, list(formas), list(formas), {c: pinta(c) for c in formas}, animaciones=animaciones, mandos=["gestos"] + ["sumas"] * bool(suman),
+    entidad(nombre, list(formas), list(formas), {c: pinta(c) for c in formas}, animaciones=animaciones, mandos=mandos,
             scripts={"initialize": nacen, "pre_animation": antes, "animate": peso})
     print(f"{nombre} en Bedrock: {len(caras)} caras, {len(huesos)} huesos, ocupa {hueco}")
