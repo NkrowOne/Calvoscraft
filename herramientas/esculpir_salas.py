@@ -39,8 +39,8 @@ def en_arco(radio, escala, r, grados, h):
 
 # --- Los palcos --------------------------------------------------------------------------------------------------
 
-def palco(delante=0.0):
-    """Terciopelo, molduras doradas y una fila de butacas. El suelo queda a 5,06 bloques de la base. delante: cuánto se acercan las butacas a la barandilla; atrás, el propio palco tapa media pista."""
+def palco(farol=True):
+    """Terciopelo, molduras doradas y una fila de butacas. El suelo queda a 5,06 bloques de la base. Las butacas van junto a la barandilla: más atrás, el propio palco tapa media pista. farol: si no tiene otro palco encima."""
     e = Escultura(((-24, 0, -13), (24, 48, 13)), 0.5)
     s, u = 6, 16 / 6
     r, a, _ = arco(e, 30, s)
@@ -65,15 +65,17 @@ def palco(delante=0.0):
     for k in range(5):
         g = -12 + k * 6
         q = np.abs(a - g) * math.pi / 180 * r * u
-        e.pon(dentro(q - 3.6, (30.75 - delante - r) * u, (r + delante - 32.2) * u, 13 - h, h - 16.2), "terciopelo")
-        respaldo = dentro(q - 3.6, (32.0 - delante - r) * u, (r + delante - 32.6) * u, 13 - h, h - 20.4 + 0.12 * q * q)
+        e.pon(dentro(q - 3.6, (27.55 - r) * u, (r - 29) * u, 13 - h, h - 16.2), "terciopelo")
+        respaldo = dentro(q - 3.6, (28.8 - r) * u, (r - 29.4) * u, 13 - h, h - 20.4 + 0.12 * q * q)
         e.pon(respaldo, "terciopelo")
-        e.tinta(dentro(np.abs(h - 20.6 + 0.12 * q * q) - 0.9, (31.9 - delante - r) * u, (r + delante - 32.7) * u, q - 3.8), "oro")
+        e.tinta(dentro(np.abs(h - 20.6 + 0.12 * q * q) - 0.9, (28.7 - r) * u, (r - 29.5) * u, q - 3.8), "oro")
     # El antepecho de detrás.
     e.pon(dentro((32.6 - r) * u, (r - 33.4) * u, 13 - h, h - 20.4), "marfil")
     e.pon(dentro((32.4 - r) * u, (r - 33.7) * u, np.abs(h - 21) - 0.8), "oro")
     caseton = dentro((33.3 - r) * u, np.abs(np.abs(a) - 7.2) * math.pi / 180 * r * u - 7.5, np.abs(h - 17) - 2.2)
     e.quita(dentro(caseton, (33.2 - r) * u))
+    if not farol:
+        return e
     # Un farol en el centro y la guirnalda, que llega a la del palco siguiente.
     c = en_arco(30, s, 33, 0, 0)
     e.pon(e.hueso((c[0], 20, c[2]), (c[0], 38, c[2]), 0.95), "marfil")
@@ -102,13 +104,13 @@ PALCO = dict(marfil=liso((204, 194, 170), 0.1), terciopelo=liso((150, 24, 40), 0
     tarima=liso((132, 84, 50), 0.14, dibujo=lambda x, y, z, g: (0.82 + 0.3 * np.random.default_rng(4).random(64)[np.floor((np.hypot(x, z + 80) - 70) / 2.2).astype(int) % 64]) * np.where((np.hypot(x, z + 80) % 2.2) < 0.5, 0.66, 1)))
 
 
-def pilar():
-    """Un tramo de columna torneada; encajan unos encima de otros."""
-    e = Escultura(((-9, 0, -9), (9, 48, 9)), 0.5)
+def pilar(torneada=True):
+    """Un tramo de columna; encajan unos encima de otros. Sin tornear pesa mucho menos."""
+    e = Escultura(((-9, 0, -9), (9, 48, 9)), 0.5 if torneada else 1)
     x, y, z = xyz(e)
     r = np.hypot(x, z)
-    perfil = np.interp(y, (0, 2, 4, 6, 24, 42, 44, 46, 48), (7.6, 7.6, 6, 4.6, 5.8, 4.6, 6, 7.6, 7.6))
-    estria = np.where((y > 7) & (y < 41), 0.5 * np.maximum(0, np.sin(np.arctan2(z, x) * 12)), 0)
+    perfil = np.interp(y, (0, 2, 4, 6, 24, 42, 44, 46, 48), (7.6, 7.6, 6, 4.6, 5.8, 4.6, 6, 7.6, 7.6)) if torneada else np.where(np.abs(y - 24) > 21, 7, 4.6)
+    estria = 0 if not torneada else np.where((y > 7) & (y < 41), 0.5 * np.maximum(0, np.sin(np.arctan2(z, x) * 12)), 0)
     e.pon((r - perfil + estria) * 0.8, "marfil")
     for v in (4.6, 43.4):
         e.pon(e.aro((0, v, 0), 5.6, 1), "oro")
@@ -1287,7 +1289,7 @@ NARANJA, CELESTE = (249, 128, 29), (58, 179, 218)  # los de los equipos de «Bro
 
 #: nombre -> (función, colores propios, cuánto se amplía)
 SALAS = {
-    "palco": (palco, PALCO, 6), "palco_cerca": (partial(palco, 3.2), PALCO, 6), "pilar": (pilar, PALCO, 2.2),
+    "palco_cerca": (palco, PALCO, 6), "palco_bajo": (partial(palco, False), PALCO, 6), "columna": (partial(pilar, False), PALCO, 3.3), "pilar": (pilar, PALCO, 2.2),
     # El taller.
     "bote_naranja": (partial(bote, "naranja"), BOTE(NARANJA), 2), "bote_celeste": (partial(bote, "celeste"), BOTE(CELESTE), 2), "goma": (goma, GOMA, 2.2), "lapiz": (lapiz, LAPIZ, 4),
     "tubo_magenta": (partial(tubo_oleo, "magenta"), TUBO((206, 48, 140)), 3), "tubo_verde": (partial(tubo_oleo, "verde"), TUBO((74, 176, 80)), 3), "marco": (marco, MARCO, 3.75),

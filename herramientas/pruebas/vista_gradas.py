@@ -43,8 +43,13 @@ def medir(e, suelo, radio, frente, zocalo):
     metas = []
     for x in range(-radio, radio + 1, 2):
         for z in range(-radio, radio + 1, 2):
-            if math.hypot(x + 0.5, z + 0.5) < radio and opaco[x + m, suelo, z + m] and not opaco[x + m, suelo + 1 : suelo + 3, z + m].any():
-                metas += [(x + 0.5, suelo + 2.55, z + 0.5), (x + 0.5, suelo + 1.9, z + 0.5)]
+            if math.hypot(x + 0.5, z + 0.5) >= radio:
+                continue
+            for y in range(suelo, suelo - 5, -1):  # la coronilla cae hacia los lados
+                if opaco[x + m, y, z + m]:
+                    if not opaco[x + m, y + 1 : y + 3, z + m].any():
+                        metas += [(x + 0.5, y + 2.55, z + 0.5), (x + 0.5, y + 1.9, z + 0.5)]
+                    break
     metas, ojos = np.array(metas), np.array([(a[0], a[1] + OJOS, a[2]) for a in e.asientos])
     v = ver(opaco, ojos, metas, m)
     for i, o in enumerate(ojos):  # lo que tapa el borde de la propia grada
@@ -61,9 +66,18 @@ def medir(e, suelo, radio, frente, zocalo):
 
 if __name__ == "__main__":
     mal = 0
-    for nombre, f, radio, frente, zocalo in (("sarten", g.sarten, 16, 26.8, 0.5), ("fortaleza", g.fortaleza, 24, 21.7, 0.6)):
-        e, suelo, _ = f()
-        c = medir(e, suelo, radio, frente, g.GRADA[nombre] + 1 + zocalo)
+    def decir(nombre, e, *resto):
+        global mal
+        c = medir(e, *resto)
         mal += (c < MINIMO).sum()
         print(f"{nombre}: {len(c)} asientos; se ve de media el {c.mean():.0f} % de la pista, y desde el peor, el {c.min():.0f} %")
+
+    for nombre, f, radio, frente, zocalo in (("sarten", g.sarten, 16, 26.8, 0.5), ("fortaleza", g.fortaleza, 24, 21.7, 0.6), ("calva", g.calva, 13, 26.8, 0.5), ("plato", g.plato, 17, 26.8, 0.5), ("lienzo", g.lienzo, 18, 26.8, 0.5)):
+        e, suelo, _ = f()
+        decir(nombre, e, suelo, radio, frente, g.GRADA[nombre] + 1 + zocalo)
+    e = g.menu()[0]
+    todos = e.asientos
+    for k, suelo in enumerate(g.PISOS):  # cada anillo, con su piso
+        e.asientos = [a for a in todos if a[6] == k]
+        decir(f"menu, piso {k + 1}", e, suelo, 15, 26.8, suelo + g.PALCOS[k] + 1.5)
     sys.exit(int(mal > 0))

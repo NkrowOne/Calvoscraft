@@ -46,6 +46,7 @@ class Escena:
         self.azar = self.rng.random(X.shape)
         self.piezas = []
         self.asientos = []
+        self.ligeras = False  # si las columnas son lisas, porque hay muchas
 
     def id(self, b):
         if b not in self.ids:
@@ -120,30 +121,31 @@ def corona(e, cual, r, y, de=0, n=12, salvo=lambda g: False):
             e.piezas.append((cual, r * math.cos(math.radians(g)) + 0.5, y, r * math.sin(math.radians(g)) + 0.5, al_centro(g)))
 
 
-def grada(e, y, suelo, abierta=0, sentados=False):
-    """Desde donde miran, y tiran tomates, los que ya han perdido. suelo: hasta dónde bajan las columnas. abierta: grados sin palcos a cada lado del norte. sentados: si quien mira llega a una butaca, en vez de volar; y debe ser alta para que se vea la pista (pruebas/vista_gradas.py)."""
+def grada(e, y, suelo, abierta=0, piso=0, debajo=False):
+    """Desde donde miran, y tiran tomates, los que ya han perdido. suelo: hasta dónde bajan las columnas. abierta: grados sin palcos a cada lado del norte. y: lo bastante alta para que se vea la pista (pruebas/vista_gradas.py). piso, debajo: con varios anillos, cuál es, de arriba abajo, y si tiene otro encima, que ya trae las columnas."""
     lejos = np.abs((ANG - 270 + 180) % 360 - 180)
     anillo = (RAD >= 27) & (RAD < 33.6) & (lejos >= abierta)
     e.pinta(anillo & (Y == y), obra("tablas"))
-    e.pinta(anillo & (Y == y + 1) & ((RAD >= 27.6) & (RAD < 29.3) if sentados else RAD >= 30.75), obra("rojo"))
+    e.pinta(anillo & (Y == y + 1) & (RAD >= 27.6) & (RAD < 29.3), obra("rojo"))
     e.pinta(anillo & (Y > y) & (Y <= y + 2) & (RAD >= 32), obra("crema"))
     e.pinta(anillo & (Y > y + 2) & (Y <= y + 5) & (RAD >= 32.4), "barrier")
     if abierta:
         e.pinta(anillo & (Y > y) & (Y <= y + 5) & (lejos < abierta + 2.5), "barrier")
-    if sentados:
-        e.pinta((RAD >= 26.6) & (RAD < 27.6) & (Y > y) & (Y < y + 3) & (lejos >= abierta), "barrier")
-        for k in range(60):
-            g = k * 6 - 12
-            if abs((g - 270 + 180) % 360 - 180) >= abierta:
-                x, z = math.cos(math.radians(g)), math.sin(math.radians(g))
-                e.asientos.append([round(t, 2) for t in (28.15 * x + 0.5, y + 2.04, 28.15 * z + 0.5, 31.1 * x + 0.5, y + 1, 31.1 * z + 0.5)])
+    e.pinta((RAD >= 26.6) & (RAD < 27.6) & (Y > y) & (Y < y + 3) & (lejos >= abierta), "barrier")
+    for k in range(60):
+        g = k * 6 - 12
+        if abs((g - 270 + 180) % 360 - 180) >= abierta:
+            x, z = math.cos(math.radians(g)), math.sin(math.radians(g))
+            e.asientos.append([round(t, 2) for t in (28.15 * x + 0.5, y + 2.04, 28.15 * z + 0.5, 31.1 * x + 0.5, y + 1, 31.1 * z + 0.5)] + [piso])
     base = y + 1.02 - 13.5 * 6 / 16
     falta = lambda g: abs((g - 270 + 180) % 360 - 180) < abierta
-    corona(e, "palco_cerca" if sentados else "palco", 30, base, salvo=falta)
+    corona(e, "palco_bajo" if debajo else "palco_cerca", 30, base, salvo=falta)
     alto = base + 3.3
-    while alto > suelo:
-        alto -= 48 * 2.2 / 16
-        corona(e, "pilar", 30, alto, 15, 6, salvo=falta)
+    while alto > suelo and not debajo:
+        # Van pegadas a la barandilla de detrás: con varios anillos, así no cortan los pasillos.
+        cual, r = ("columna", 32.9) if e.ligeras else ("pilar", 30)
+        alto -= 48 * PIEZAS[cual][2] / 16
+        corona(e, cual, r, alto, 15, 6, salvo=falta)
 
 
 PANO = 31
@@ -207,14 +209,21 @@ def calva():
     for x, z, g in ((-37, -37, 0), (37, 37, 20), (38, -36, 200)):
         e.piezas.append(("merienda", x + 0.5, 9, z + 0.5, al_centro(math.degrees(math.atan2(z, x))) + g))
     cima = 43
-    grada(e, cima + 3, 9)
+    e.ligeras = True
+    grada(e, GRADA["calva"], 9)
     sala(e, 8, "losas", "stone_bricks", ("smooth_sandstone", ("bodega_baja",) * 3), ("smooth_sandstone", ("bodega_alta",) * 3))
     return e, cima, 11
 
 
 # --- El menú del día ------------------------------------------------------------------------------------------
-PISOS = (52, 42, 32)
+PISOS = (46, 36, 26)
 PLATO = 15.5
+#: Lo que mide la comida del borde respecto a su molde: más grande, tapa la paella desde los palcos.
+COMIDA = 0.72
+#: Lo mismo con los cubiertos, de pie en la mesa: más altos, tapan la tortilla y el flan.
+CUBIERTO = 0.45
+#: Un anillo de palcos por piso, del de la paella al del flan: a cuánto queda el suelo de cada uno sobre el de su piso.
+PALCOS = (10, 5, 5)
 
 
 def menu():
@@ -234,6 +243,7 @@ def menu():
     for k in range(8):
         g = math.radians(k * 45 + 22.5)
         u, w, h = XC * math.cos(g) + ZC * math.sin(g) - PLATO - 1.4, -XC * math.sin(g) + ZC * math.cos(g), Y - a - 1.0
+        u, w, h = (u - 0.6) * (1 / COMIDA) + 0.6, w / COMIDA, h / COMIDA
         fuera = (h >= 0) & (RAD >= PLATO)
         cual = "mejillon" if k % 2 else "limon" if k % 4 else "gamba"
         e.piezas.append((cual, (PLATO + 2.2) * math.cos(g) + 0.5, a + 1.6, (PLATO + 2.2) * math.sin(g) + 0.5, math.degrees(math.atan2(math.cos(g), -math.sin(g)))))
@@ -286,16 +296,14 @@ def menu():
     e.pinta(plato & (np.abs(RAD - 11.6) < 0.6), "light_blue_concrete")
     e.pinta((Y == y + 2) & (RAD >= 13) & (RAD < 15), "smooth_quartz")
     # Tenedor a la izquierda y cuchillo a la derecha, clavados en la mesa.
-    ten = (np.abs(XC + 20) < 1.1) & (np.abs(ZC) < 1.1) & (Y > y) & (Y < y + 22)
-    ten |= (np.abs(ZC) < 4.6) & (np.abs(XC + 20) < 1.1) & (Y >= y + 22) & (Y < y + 26)
-    for k in (-4, -1.4, 1.4, 4):
-        ten |= (np.abs(ZC - k) < 0.8) & (np.abs(XC + 20) < 1.1) & (Y >= y + 25) & (Y < y + 38)
+    alto = (Y - y) / CUBIERTO
+    ten = (np.abs(XC + 20) < 1.1) & (np.abs(ZC) < 1.1) & (alto > 0) & (alto < 22)
+    ten |= (np.abs(ZC) < 4.6 * CUBIERTO) & (np.abs(XC + 20) < 1.1) & (alto >= 22) & (alto < 38)
     e.pinta(ten, "calvoscraft:obra[material=hierro]")
     e.piezas.append(("tenedor", -19.5, y + 0.6, 0.5, -90))
-    cuch = (np.abs(XC - 20) < 1.1) & (np.abs(ZC) < 1.6) & (Y > y) & (Y < y + 15)
+    cuch = (np.abs(XC - 20) < 1.1) & (np.abs(ZC) < 1.1) & (alto > 0) & (alto < 15)
     e.pinta(cuch, "calvoscraft:obra[material=tablas]")
-    hoja = (np.abs(XC - 20) < 0.8) & (Y >= y + 15) & (Y < y + 38) & (ZC > -2.6) & (ZC < 2.8 - np.maximum(0, Y - y - 30) * 0.7)
-    e.pinta(hoja, "calvoscraft:obra[material=hierro]")
+    e.pinta((np.abs(XC - 20) < 0.8) & (alto >= 15) & (alto < 38) & (np.abs(ZC) < 2.6 * CUBIERTO), "calvoscraft:obra[material=hierro]")
     e.piezas.append(("cuchillo", 20.5, y + 0.6, 0.5, 90))
     # Un vaso de vino.
     vx, vz = 15, -19
@@ -313,7 +321,9 @@ def menu():
     for x in (-1, 1):  # las patas de la mesa
         for z in (-1, 1):
             e.piezas += [("pilar", x * 21 + 0.5, h, z * 21 + 0.5, 0) for h in (y - 6.7, y - 13.3)]
-    grada(e, a - 5, 3)
+    e.ligeras = True
+    for k, (suelo, sobre) in enumerate(zip(PISOS, PALCOS)):
+        grada(e, suelo + sobre, 3, piso=k, debajo=k > 0)
     sala(e, 2, "suelo_comedor", "spruce_planks", ("cyan_terracotta", ("pared_taller",) * 3), ("cyan_terracotta", ("pared_cuadros", "ventana_taller", "pared_cuadros")))
     return e, a, 12
 
@@ -345,7 +355,7 @@ def sarten():
     e.piezas.append(("aceitera", -36.5, y + 1, -36.5, al_centro(225)))
     e.piezas.append(("tabla_cortar", 36, y + 1, 36, al_centro(45)))
     e.piezas += [("pimiento_grande", 38.5, y + 1, -33.5, 70), ("pimiento_grande", -36.5, y + 1, 36.5, 130)]
-    grada(e, GRADA["sarten"], y + 1, sentados=True)
+    grada(e, GRADA["sarten"], y + 1)
     sala(e, y, "encimera", "polished_andesite", ("white_concrete", ("pared_estante", "pared_cocina", "pared_estante")), ("white_concrete", ("pared_cocina", "ventana_cocina", "pared_cocina")))
     return e, s, 12.5
 
@@ -384,7 +394,7 @@ def plato():
             e.piezas.append(("foco", x + 0.5, s + 35.2, z + 0.5, al_centro(math.degrees(math.atan2(z, x)))))
     for x in (-37, 37):
         e.piezas.append(("camara", x + 0.5, s - 4, 37.5, al_centro(math.degrees(math.atan2(37, x)))))
-    grada(e, s + 5, s - 4, 45)
+    grada(e, GRADA["plato"], s - 4, 45)
     sala(e, s - 5, "suelo_plato", "black_concrete", ("gray_concrete", ("pared_plato",) * 3), ("gray_concrete", ("pared_plato",) * 3))
     return e, s, 11
 
@@ -436,7 +446,7 @@ def lienzo():
         e.piezas.append(("tubo_magenta" if k % 2 else "tubo_verde", 24.2 * math.cos(math.radians(g)) + 0.5, s - 1, 24.2 * math.sin(math.radians(g)) + 0.5, al_centro(g) + (180 if k % 3 else 14)))
     for cual, x, z, g in (("caballete", 36, -36, 0), ("tarro", -38, -38, 0), ("paleta", -37, 37, 0), ("bote_grande", 38, 34, 30)):
         e.piezas.append((cual, x + 0.5, s - 1, z + 0.5, al_centro(math.degrees(math.atan2(z, x))) + g))
-    grada(e, s + 6, s - 1)
+    grada(e, GRADA["lienzo"], s - 1)
     sala(e, s - 2, "suelo_taller", "spruce_planks", ("cyan_terracotta", ("pared_cuadros", "ventana_taller", "pared_taller")))
     return e, s, 15
 
@@ -507,7 +517,7 @@ def pieza(cual, x, y, z, giro):
 OTRAS = {"simon_calla": "simon_habla"}
 
 
-GRADA = {"calva": 46, "menu": PISOS[0] - 5, "sarten": 42, "fortaleza": 41, "plato": 35, "lienzo": 36}
+GRADA = {"calva": 46, "menu": PISOS[2] + PALCOS[2], "sarten": 42, "fortaleza": 41, "plato": 37, "lienzo": 40}
 
 
 def main():
@@ -520,7 +530,7 @@ def main():
             esquina, version, entorno = partida_y_entorno(e)
         else:
             esquina, version = nbt(e, SALIDA / f"{nombre}.nbt")
-        datos[nombre] = {"esquina": esquina, "version": version, "suelo": suelo, "salida": radio, "grada": GRADA[nombre], "radio_grada": 29.5}
+        datos[nombre] = {"esquina": esquina, "version": version, "suelo": suelo, "salida": radio}
         if e.piezas:
             datos[nombre]["piezas"] = [pieza(*p) for p in e.piezas]
         if e.asientos:
@@ -531,9 +541,6 @@ def main():
         if nombre == "fortaleza":
             datos[nombre]["rejas"] = e.rejas
             datos[nombre]["entorno"] = entorno
-            datos[nombre]["sin_grada"] = 38
-        if nombre == "plato":
-            datos[nombre]["sin_grada"] = 90
         if "--fotos" in sys.argv:
             sys.path.insert(0, str(Path(__file__).parent / "ciudad"))
             from visor import Visor

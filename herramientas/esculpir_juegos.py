@@ -819,14 +819,14 @@ TRIBUNA = dict(tablon=dict(c=(138, 94, 54), brillo=0.06, dibujo=tabla(2, 4)))
 TRIBUNA_ESCALA = 5.6 / 3  # cada tramo mide 5,6 bloques de ancho
 
 
-#: nombre -> (función, colores propios, cuánto se amplía)
+#: nombre -> (función, colores propios, cuánto se amplía). La comida y los cubiertos de El menú del día, con COMIDA y CUBIERTO de generar_juegos.py.
 PIEZAS = {
     "brasero": (brasero, {}, 2), "pozo": (pozo, {}, 2.5), "provisiones": (provisiones, {}, 1.5),
     "fragua": (fragua, {}, 1.5), "armero": (armero, {}, 1.5), "panaderia": (panaderia, {}, 1.5), "fruteria": (fruteria, FRUTAS, 1.5), "telas": (telas, TELAS, 1.5), "escribania": (escribania, {**TELAS, **LIBROS}, 1.5),
     "estandarte": (estandarte, {}, 2), "gargola": (gargola, GARGOLA, 1.5),
     "toldo_rojo": (partial(toldo, "rojo"), {}, 2), "toldo_azul": (partial(toldo, "azul"), {}, 2),
     "tribuna_roja": (partial(tribuna, "rojo"), TRIBUNA, TRIBUNA_ESCALA), "tribuna_azul": (partial(tribuna, "azul"), TRIBUNA, TRIBUNA_ESCALA),
-    "mejillon": (mejillon, MEJILLON, 3.4), "gamba": (gamba, GAMBA, 4), "limon": (limon, LIMON, 4), "tenedor": (tenedor, {}, 12.7), "cuchillo": (cuchillo, {}, 12.7), "hogaza": (hogaza, PANES, 7),
+    "mejillon": (mejillon, MEJILLON, 3.4 * 0.72), "gamba": (gamba, GAMBA, 4 * 0.72), "limon": (limon, LIMON, 4 * 0.72), "tenedor": (tenedor, {}, 12.7 * 0.45), "cuchillo": (cuchillo, {}, 12.7 * 0.45), "hogaza": (hogaza, PANES, 7),
 }
 
 
