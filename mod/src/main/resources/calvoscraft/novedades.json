@@ -294,7 +294,11 @@
      "cambios": [
       "En el Mercado, cada artículo tiene su ficha y su botón de comprar, como en la Armería.",
       "Desde &e¤300&f, las tiendas te piden confirmar la compra con otro clic en el mismo botón.",
-      "Al comprar oirás las monedas sobre el mostrador. Si no te llega, dos golpes de nudillos."
+      "Al comprar oirás las monedas sobre el mostrador. Si no te llega, dos golpes de nudillos.",
+      {
+       "texto": "En la Calvomática, el botón de la tirada gratis se lee mejor, y el monedero cuenta hasta 99 tiradas.",
+       "solo": "java"
+      }
      ]
     },
     {
