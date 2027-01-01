@@ -1,15 +1,22 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.juego.Compas;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Bocina;
+import gg.calvos.craft.musica.ConGuitarra;
 import gg.calvos.craft.musica.Electrica;
 import gg.calvos.craft.musica.Guitarra;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Mezcla;
+import gg.calvos.craft.musica.Percusion;
 import gg.calvos.craft.musica.Piano;
+import gg.calvos.craft.musica.Silbato;
 import gg.calvos.craft.musica.Soplo;
+import gg.calvos.craft.musica.Triangulo;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.nio.ShortBuffer;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -92,12 +99,16 @@ public final class Orquesta {
 			this.ultima = ahora();
 			this.voz().gesto(que, n, fuerza, dobla, tarda);
 			if (Minecraft.getInstance().player != null) {
-				this.mano(Minecraft.getInstance().player.getId(), que, n);
+				this.mano(Minecraft.getInstance().player.getId(), que, n, fuerza);
 			}
 		}
 
 		/** Una nota nueva mueve las manos; al soplar, la misma que sigue no cuenta. */
-		private void mano(int de, byte que, int nota) {
+		private void mano(int de, byte que, int nota, float fuerza) {
+			if (Agarre.de(this.timbre) != null) {
+				Agarre.oye(de, this.timbre, que, nota, fuerza);
+				return;
+			}
 			if (que >= Instrumento.CUERDA) {
 				if (que < Instrumento.TAPA) {
 					Manos.cuerda(de, que - Instrumento.CUERDA, nota);
@@ -116,7 +127,7 @@ public final class Orquesta {
 
 		private void hacer(Gesto g) {
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
-			this.mano(this.quien, g.que(), g.n());
+			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F);
 		}
 
 		/** Los gestos de los demás, cada uno a su hora: la de cuando se va a oír lo que se prepara. */
@@ -241,7 +252,15 @@ public final class Orquesta {
 		return switch (t.manera()) {
 			case TECLAS -> new Piano(NotasGrabadas.de(t.clave()));
 			case CUERDAS -> t.clave().equals("electrica") ? new Electrica() : new Guitarra(NotasGrabadas.de(t.clave()));
-			case SOPLO -> Soplo.de(t.clave(), System.nanoTime());
+			case SOPLO -> t.clave().equals("bocina") ? new Bocina(NotasGrabadas.de(t.clave())) : Soplo.de(t.clave(), System.nanoTime());
+			case GOLPES -> {
+				Instrumento golpes = switch (t.clave()) {
+					case "triangulo" -> new Triangulo();
+					case "silbato" -> new Silbato();
+					default -> new Percusion(t.clave(), NotasGrabadas.de(t.clave()));
+				};
+				yield Compas.conGuitarra(t.clave()) ? new ConGuitarra(golpes, new Guitarra(NotasGrabadas.de("guitarra"))) : golpes;
+			}
 		};
 	}
 
@@ -337,14 +356,24 @@ public final class Orquesta {
 	static void preparar(Timbre t) {
 		if (t.manera() == Timbre.Manera.TECLAS) {
 			NotasGrabadas.de(t.clave()).preparar(Piano.tomas(), Piano.tomas());
-		} else if (t.clave().equals("guitarra")) {
-			NotasGrabadas.de(t.clave()).preparar(Guitarra.tomas(true), Guitarra.tomas(false));
+		} else if (t.clave().equals("guitarra") || Compas.conGuitarra(t.clave())) {
+			NotasGrabadas.de("guitarra").preparar(Guitarra.tomas(true), Guitarra.tomas(false));
+		}
+		if (Percusion.es(t.clave())) {
+			NotasGrabadas.de(t.clave()).preparar(List.of(), Percusion.tomas(t.clave()));
+		} else if (t.clave().equals("bocina")) {
+			NotasGrabadas.de(t.clave()).preparar(List.of(), List.of(0, 1));
 		}
 		Thread.ofPlatform().daemon().name("CalvosCraft: afinar").start(() -> {
 			Mezcla m = new Mezcla(nueva(t));
 			float[] nada = new float[2 * TROZO];
-			boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS;
+			boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS, golpes = t.manera() == Timbre.Manera.GOLPES;
 			for (int i = 0; i < 400; i++) {
+				if (golpes) {
+					m.voz.gesto(i % 40 < 34 ? Instrumento.NOTA : Instrumento.CALLA, i / 5 % 5, .6F, 0);
+					m.genera(nada, TROZO, 2);
+					continue;
+				}
 				// En la eléctrica, también la cuerda de los solos.
 				boolean rasga = cuerdas && (i < 200 || t.escalas().isEmpty());
 				byte suena = (byte) (rasga ? Instrumento.CUERDA + i % 6 : Instrumento.NOTA);

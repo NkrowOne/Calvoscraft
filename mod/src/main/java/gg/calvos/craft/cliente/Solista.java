@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Compas;
 import gg.calvos.craft.juego.Cuerdas;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.juego.Timbre.Escala;
@@ -36,7 +37,7 @@ import net.minecraft.world.phys.EntityHitResult;
 /**
  * Tocar la trompeta y los demás instrumentos de soplo o de arco, sin ventanas. Suena mientras se mantiene el clic derecho; el ratón, arriba y abajo, elige la nota,
  * y la rueda, la fuerza. Se puede andar y mirar a los lados. Agachado, el clic cambia entre tocar libre y seguir una melodía. Lo que se ve, en {@link Partitura}.
- * En las guitarras, el ratón rasguea ({@link Rasgueo}), salvo en los solos de la eléctrica, que se tocan como los demás.
+ * En las guitarras, el ratón rasguea ({@link Rasgueo}), salvo en los solos de la eléctrica, que se tocan como los demás; en la percusión, golpea o agita ({@link Golpeo}).
  */
 public final class Solista {
 	/** Cuántos grados giraría la vista con lo que hay que mover el ratón para subir una nota. */
@@ -50,8 +51,12 @@ public final class Solista {
 	/** La nota más grave de los solos: por debajo están los acordes. */
 	private static final int SOLO = 52;
 
-	/** Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre; @param serie los acordes que se rasguean y pieza, la que se sigue en una guitarra, o null */
-	record Modo(String nombre, Escala escala, Melodia melodia, Cuerdas.Serie serie, Cuerdas.Pieza pieza) {
+	/** Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre; @param serie los acordes que se rasguean y pieza, la que se sigue en una guitarra, o null; @param ritmo el de la percusión, o null */
+	record Modo(String nombre, Escala escala, Melodia melodia, Cuerdas.Serie serie, Cuerdas.Pieza pieza, Compas.Ritmo ritmo) {
+		Modo(String nombre, Escala escala, Melodia melodia) {
+			this(nombre, escala, melodia, null, null, null);
+		}
+
 		boolean cuerdas() {
 			return this.serie != null || this.pieza != null;
 		}
@@ -213,6 +218,11 @@ public final class Solista {
 		return timbre != null && modo < modos.size() && modos.get(modo).cuerdas();
 	}
 
+	/** Si lo que se toca ahora es percusión. */
+	static boolean conGolpes() {
+		return timbre != null && !modos.isEmpty() && timbre.manera() == Timbre.Manera.GOLPES;
+	}
+
 	/** Si los números eligen acorde en vez de objeto: mientras se toca y un poco después. */
 	static boolean conNumeros() {
 		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
@@ -242,6 +252,10 @@ public final class Solista {
 		if (!sujeta() || y == 0) {
 			return false;
 		}
+		if (conGolpes()) {
+			// La fuerza está en la mano.
+			return true;
+		}
 		fuerza = Math.clamp(fuerza + (float) Math.signum(y) * .07F, .15F, 1);
 		return true;
 	}
@@ -269,12 +283,16 @@ public final class Solista {
 		List<Modo> l = new ArrayList<>();
 		Cuerdas suyas = Cuerdas.de(t.clave());
 		if (suyas != null) {
-			suyas.series().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), null, null, e, null)));
+			suyas.series().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), null, null, e, null, null)));
 		}
-		t.escalas().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), e, null, null, null)));
-		t.melodias().forEach(m -> l.add(new Modo(m.nombre(), m.escala(), m, null, null)));
+		t.escalas().forEach(e -> l.add(new Modo("Tocar libre · " + e.nombre(), e, null)));
+		t.melodias().forEach(m -> l.add(new Modo(m.nombre(), m.escala(), m)));
 		if (suyas != null) {
-			suyas.piezas().forEach(e -> l.add(new Modo(e.nombre(), null, null, null, e)));
+			suyas.piezas().forEach(e -> l.add(new Modo(e.nombre(), null, null, null, e, null)));
+		}
+		if (t.manera() == Timbre.Manera.GOLPES) {
+			l.add(new Modo("Tocar libre", null, null));
+			Compas.de(t.clave()).forEach(r -> l.add(new Modo(r.nombre(), null, null, null, null, r)));
 		}
 		modos = l;
 		elegir(0);
@@ -288,6 +306,10 @@ public final class Solista {
 		cogido = ahora();
 		if (m.cuerdas()) {
 			Rasgueo.elegir(timbre, m.serie, m.pieza);
+			return;
+		}
+		if (conGolpes()) {
+			Golpeo.elegir(timbre, m.ritmo);
 			return;
 		}
 		escala = m.escala.entre(timbre.manera() == Timbre.Manera.CUERDAS ? SOLO : timbre.grave(), timbre.aguda());
@@ -325,6 +347,11 @@ public final class Solista {
 		if (conCuerdas()) {
 			acordes(mc);
 			Rasgueo.mueve(gira, dt, sopla);
+			ultima = sopla ? ahora : ultima;
+			return suya;
+		}
+		if (conGolpes()) {
+			Golpeo.mueve(gira, dt, sopla);
 			ultima = sopla ? ahora : ultima;
 			return suya;
 		}
@@ -374,6 +401,8 @@ public final class Solista {
 	private static void silencio() {
 		if (conCuerdas()) {
 			Rasgueo.callar();
+		} else if (conGolpes()) {
+			Golpeo.callar();
 		}
 		if (suena) {
 			musico.gesto(Instrumento.CALLA, 0, 0, 0);
@@ -501,9 +530,9 @@ public final class Solista {
 		return modos.get(modo).nombre;
 	}
 
-	/** @return null si no lleva ninguno, o si lo que toca es una guitarra con acordes o una pieza */
+	/** @return null si no lleva ninguno, o si lo que toca es percusión o una guitarra con acordes o una pieza */
 	static Vista vista() {
-		return timbre == null || modos.isEmpty() || conCuerdas() ? null
+		return timbre == null || modos.isEmpty() || conCuerdas() || conGolpes() ? null
 			: new Vista(timbre, modos.get(modo).nombre, escala, mano, suena ? iman.lugar() : mano, iman.paso(), suena, fuerza, melodia(), van, lleva, empezada, completa, esperada(), quieta());
 	}
 }

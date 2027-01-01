@@ -1,7 +1,23 @@
+PIANO
 Las notas del piano (piano/*.ogg) son de Salamander Grand Piano V3, de Alexander Holm.
 https://archive.org/details/SalamanderGrandPianoV3
 Licencia Creative Commons Atribución 3.0: https://creativecommons.org/licenses/by/3.0/
 Cambios: se han elegido veintiuna notas a dos fuerzas, recortadas e igualadas de volumen.
 
-El timbre de la trompeta (trompeta.timbre) se ha medido en grabaciones de Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre.
+UNIVERSIDAD DE IOWA
+El timbre de la trompeta, el saxofón y el violín (trompeta.timbre, saxofon.timbre y violin.timbre), las cuerdas de la guitarra (guitarra/*.ogg) y los golpes
+del triángulo (musica/Triangulo.java) se han medido o tomado de Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre.
 https://theremin.music.uiowa.edu/MIS.html
+
+FREESOUND
+Grabaciones cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), recortadas e igualadas de volumen.
+Cada número es su página: https://freesound.org/s/NÚMERO/
+Gaita (gaita.timbre y roncon.timbre, medidos): IowaSpaceWizard.
+Tambor: sgossner, de Versilian Studios, 375364 a 375371, 375388 a 375392 y 375395 a 375398.
+Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
+Pandereta: el_boss, 625651.
+Cencerro: Zott820, 213125.
+Bocina: loganzsound, 774253.
+Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
+
+La guitarra eléctrica se calcula entera, sin grabaciones de nadie.

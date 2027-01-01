@@ -187,7 +187,7 @@ public final class Manos {
 	}
 
 	/** @return el del instrumento que se lleva a la boca, al hombro o colgado, o null */
-	private static Timbre timbre(ItemStack i) {
+	static Timbre timbre(ItemStack i) {
 		Identifier m = i.get(DataComponents.ITEM_MODEL);
 		Timbre t = m == null || !m.getNamespace().equals(CalvosCraft.ID) || !m.getPath().startsWith("arma/") ? null : Timbre.de(m.getPath().substring(5));
 		return t != null && t.manera() != Timbre.Manera.TECLAS ? t : null;
@@ -204,6 +204,10 @@ public final class Manos {
 			s.xRot = manos[5];
 		}
 		Timbre toca = usa && !quien.isPassenger() ? timbre(quien.getUseItem()) : null;
+		if (Agarre.preparar(quien, s, toca)) {
+			s.setData(TOQUE, null);
+			return;
+		}
 		Soplido como = toca != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
 		Toque t = como == null ? null : como.toque(toca, quien);
 		s.setData(TOQUE, t);
@@ -223,6 +227,9 @@ public final class Manos {
 			m.rightArm.setRotation(p[2], p[3], 0);
 		}
 		Toque t = s.getData(TOQUE);
+		if (Agarre.brazos(m, s)) {
+			return;
+		}
 		if (t != null && t.postura() != null) {
 			t.postura().brazos(m, t);
 		} else if (t != null) {
