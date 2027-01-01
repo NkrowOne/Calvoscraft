@@ -31,9 +31,9 @@ BRASA, BRASA2 = (255, 168, 72), (214, 92, 30)
 VERDE, VERDE2 = (88, 196, 122), (46, 134, 76)
 
 
-def acero(l):
-    l.im = tenir(l.im, *COLORES["taller"])
-    return l
+def acero(im):
+    """El gris del taller, en lugar del azul de la casa. La lumbre, el oro y el verde se quedan como están."""
+    return tenir(im, *COLORES["taller"])
 
 
 def halo(l, x, y, r, color, fuerza):
@@ -191,7 +191,7 @@ def pieza_vitrina(como):
 def pestana(n):
     l = Lienzo(4, 19, 168, 16)
     pestanas(l, PESTANAS, n)
-    return tenir(l.lista(), *COLORES["taller"])
+    return l.lista()
 
 
 def main():
@@ -201,29 +201,29 @@ def main():
     prov = [{"type": "space", "advances": ESPACIOS}]
 
     def pieza(im, x, y, nombre):
-        return piezas(im, x, y, letras, prov, f"taller_{nombre}")
+        return piezas(acero(im), x, y, letras, prov, f"taller_{nombre}")
 
     trozos = {"objeto": pieza(objeto("trabajos"), 4, 32, "objeto"), "tira": pieza(objeto("mejoras"), 4, 32, "tira"), "sala": pieza(sala(), 4, 32, "sala"), "cuerpo": pieza(cuerpo(), 4, 126, "cuerpo"), "pestanas": [pieza(pestana(n), 4, 19, f"pestana{n}") for n in range(2)], "mejoras": {}}
     # Cada letra mide 256 píxeles como mucho: lo más grande va en dos mitades.
     barras = [barra(n) for n in range(21)]
     mitad = barras[0].width // 2
-    h = [Hoja(f"barra{k}", [b.crop((mitad * k, 0, mitad * (k + 1), b.height)) for b in barras], 64, letras, prov, "taller") for k in range(2)]
+    h = [Hoja(f"barra{k}", [acero(b).crop((mitad * k, 0, mitad * (k + 1), b.height)) for b in barras], 64, letras, prov, "taller") for k in range(2)]
     trozos["barra"] = [h[0].en(n, 31) + h[1].en(n, 31 + mitad // E) for n in range(21)]
-    h = Hoja("silueta0", [silueta(k) for k in range(4)], 36, letras, prov, "taller")
-    h2 = Hoja("silueta1", [silueta(k) for k in range(4)], 54, letras, prov, "taller")
+    h = Hoja("silueta0", [acero(silueta(k)) for k in range(4)], 36, letras, prov, "taller")
+    h2 = Hoja("silueta1", [acero(silueta(k)) for k in range(4)], 54, letras, prov, "taller")
     trozos["puesto"] = [(h2 if k % 2 else h).en(k, 8 if k < 2 else 152) for k in range(4)]
     for donde, y in (("", PIE_Y), ("_hondo", PIE_HONDO)):
         trozos["principal" + donde] = {c: pieza(fila(y, *PRINCIPAL, PIE_ALTO, c), 60, y - 1, f"principal{donde}_{c}") for c in ("oro", "gris", "verde")}
         trozos["volver" + donde] = {c: pieza(fila(y, *VOLVER, PIE_ALTO, c), 4, y - 1, f"volver{donde}_{c}") for c in ("acero", "gris", "verde")}
     trozos["comprar"] = {c: pieza(fila(PIE_HONDO, FUERA, ENTERO, PIE_ALTO, c), 4, PIE_HONDO - 1, f"comprar_{c}") for c in ("oro", "gris", "verde")}
-    h = Hoja("tarjeta", [tarjeta(c) for c in ("acero", "gris", "verde")], 71, letras, prov, "taller")
+    h = Hoja("tarjeta", [acero(tarjeta(c)) for c in ("acero", "gris", "verde")], 71, letras, prov, "taller")
     trozos["tarjetas"] = [{v: h.en(n, x - 1) for n, v in enumerate(("viva", "gris", "verde"))} for x in COLUMNAS]
     estados = ("libre", "cara", "tope", "elegida", "vacia")
     for f in range(3):
-        h = Hoja(f"mejora{f}", [mejora(c, MEJORAS[f]) for c in estados], int(MEJORAS[f]), letras, prov, "taller")
+        h = Hoja(f"mejora{f}", [acero(mejora(c, MEJORAS[f])) for c in estados], int(MEJORAS[f]), letras, prov, "taller")
         trozos["mejoras"][str(f)] = {c: [h.en(n, x - 1) for x in COLUMNAS] for n, c in enumerate(estados)}
     estados = ("libre", "elegida", "vendida")
-    ps, corte = [pieza_vitrina(c) for c in estados], 46 * E
+    ps, corte = [acero(pieza_vitrina(c)) for c in estados], 46 * E
     h = [Hoja(f"pieza{k}", [p.crop((0, corte * k, p.width, corte if k == 0 else p.height)) for p in ps], 34 + 46 * k, letras, prov, "taller") for k in range(2)]
     trozos["piezas"] = [{c: h[0].en(n, x - 1) + h[1].en(n, x - 1) for n, c in enumerate(estados)} for x in COLUMNAS]
     (RES / "font/taller.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")

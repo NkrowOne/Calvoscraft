@@ -1007,7 +1007,7 @@
    "height": 18,
    "ascent": -22,
    "chars": [
-    "\ueade\ueadf"
+    "\ueade\ueadf\ueae0\ueae1"
    ]
   },
   {
@@ -1016,7 +1016,7 @@
    "height": 18,
    "ascent": -40,
    "chars": [
-    "\ueae0\ueae1"
+    "\ueae2\ueae3\ueae4\ueae5"
    ]
   },
   {
@@ -1025,7 +1025,7 @@
    "height": 18,
    "ascent": -58,
    "chars": [
-    "\ueae2\ueae3"
+    "\ueae6\ueae7\ueae8\ueae9"
    ]
   },
   {
@@ -1034,7 +1034,7 @@
    "height": 18,
    "ascent": -76,
    "chars": [
-    "\ueae4\ueae5"
+    "\ueaea\ueaeb\ueaec\ueaed"
    ]
   },
   {
@@ -1043,34 +1043,75 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ueae6\ueae7"
+    "\uec00\uec01\uec02\uec03"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_logro.png",
-   "height": 18,
-   "ascent": -126,
+   "file": "calvoscraft:font/coleccion_mediano.png",
+   "height": 24,
+   "ascent": -25,
    "chars": [
-    "\ueae8\ueae9"
+    "\ueaee\ueaef\ueaf0\ueaf1\ueaf2\ueaf3\ueaf4\ueaf5",
+    "\ueaf6\ueaf7\ueaf8\ueaf9\ueafa\ueafb\ueafc\ueafd",
+    "\ueafe\ueaff\ueb00\ueb01\ueb02\ueb03\ueb04\ueb05",
+    "\ueb06\ueb07\ueb08\ueb09\ueb0a\ueb0b\ueb0c\ueb0d",
+    "\ueb0e\ueb0f\ueb10\ueb11\ueb12\ueb13\ueb14\ueb15",
+    "\ueb16\ueb17\ueb18\ueb19\ueb1a\ueb1b\ueb1c\ueb1d",
+    "\ueb1e\ueb1f\ueb20\ueb21\ueb22\ueb23\ueb24\ueb25",
+    "\ueb26\ueb27\ueb28\ueb29\ueb2a\ueb2b\ueb2c\ueb2d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_logro.png",
-   "height": 18,
-   "ascent": -144,
+   "file": "calvoscraft:font/coleccion_mediano.png",
+   "height": 24,
+   "ascent": -61,
    "chars": [
-    "\ueaea\ueaeb"
+    "\ueb2e\ueb2f\ueb30\ueb31\ueb32\ueb33\ueb34\ueb35",
+    "\ueb36\ueb37\ueb38\ueb39\ueb3a\ueb3b\ueb3c\ueb3d",
+    "\ueb3e\ueb3f\ueb40\ueb41\ueb42\ueb43\ueb44\ueb45",
+    "\ueb46\ueb47\ueb48\ueb49\ueb4a\ueb4b\ueb4c\ueb4d",
+    "\ueb4e\ueb4f\ueb50\ueb51\ueb52\ueb53\ueb54\ueb55",
+    "\ueb56\ueb57\ueb58\ueb59\ueb5a\ueb5b\ueb5c\ueb5d",
+    "\ueb5e\ueb5f\ueb60\ueb61\ueb62\ueb63\ueb64\ueb65",
+    "\ueb66\ueb67\ueb68\ueb69\ueb6a\ueb6b\ueb6c\ueb6d"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/coleccion_logro.png",
-   "height": 18,
-   "ascent": -162,
+   "file": "calvoscraft:font/coleccion_titulo.png",
+   "height": 24,
+   "ascent": -25,
    "chars": [
-    "\ueaec\ueaed"
+    "\ueb6e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_titulo.png",
+   "height": 24,
+   "ascent": -61,
+   "chars": [
+    "\ueb6f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_grande.png",
+   "height": 36,
+   "ascent": -22,
+   "chars": [
+    "\ueb70\ueb71\ueb72\ueb73\ueb74\ueb75"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_grande.png",
+   "height": 36,
+   "ascent": -58,
+   "chars": [
+    "\ueb76\ueb77\ueb78\ueb79\ueb7a\ueb7b"
    ]
   }
  ]

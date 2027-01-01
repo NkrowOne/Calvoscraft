@@ -731,6 +731,7 @@ public final class Mochila extends Item implements PolymerItem {
 				nombre = nombre.substring(0, nombre.length() - 2).strip() + "…";
 			}
 			return t.append(LAMINA.escribir("mochila_nombre", 10, 36, nombre, 0xF4F7FF))
+				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("placas").get(a.talla).getAsJsonArray().get(Math.min(1, recoge(h.de))).getAsString(), Pie.claro(a.tela())))
 				.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("pies").get(a.talla).getAsJsonArray().get((h.hueco == PUESTA ? 3 : 0) + recoge(h.de)).getAsString()))
 				.append(LAMINA.escribir("mochila_cuenta", 6.4, 36, a.huecos() + " huecos para llevar contigo", 0xE6EAF2));
 		}

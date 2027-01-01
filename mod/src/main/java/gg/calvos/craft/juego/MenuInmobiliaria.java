@@ -316,6 +316,11 @@ public final class MenuInmobiliaria extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Toldo.color("inmobiliaria");
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return titulo(this.jugador, "Inmobiliaria");

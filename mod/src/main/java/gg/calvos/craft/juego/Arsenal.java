@@ -6,7 +6,6 @@ import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -93,8 +92,7 @@ final class Arsenal {
 
 	/** @param clave lo que se ve primero, o null; @param h el arma cuyos aspectos se ven, o null */
 	private static void abrir(ServerPlayer j, int pestana, String clave, Aspectos.Hueco h, String frase) {
-		Tienda m = new Tienda(0, j.getInventory(), j, pestana, clave, h);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, clave, h), m.titulo(frase)), frase);
+		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, clave, h));
 	}
 
 	private static List<Aspectos.Aspecto> exclusivos(Armas.Tipo t) {
@@ -218,15 +216,19 @@ final class Arsenal {
 		protected void irA(int cual) {
 			this.hueco = null;
 			this.tipo = null;
-			super.irA(cual);
-			if (!this.tactil) {
-				this.contestar(switch (cual) {
-					case ARMAS -> "Armas de verdad, con habilidad propia.";
-					case ESCUDOS -> "Escudos de verdad, para usarlos.";
-					case ASPECTOS -> "¿Qué arma quieres cambiar?";
-					default -> "Aspectos de un solo material.";
-				});
-			}
+			this.pestana = cual;
+			this.pasar(null);
+		}
+
+		/** A otro paso o a otra pestaña, con lo que pregunta Fausto en él. */
+		private void pasar(String clave) {
+			this.saludo = switch (this.pestana) {
+				case ARMAS -> "Armas de verdad, con habilidad propia.";
+				case ESCUDOS -> "Escudos de verdad, para usarlos.";
+				case EXCLUSIVOS -> "Aspectos de un solo material.";
+				default -> this.tipo == null ? "¿Qué arma quieres cambiar?" : this.hueco == null ? "¿De qué material?" : "Aspectos para tus " + this.hueco.todas() + ".";
+			};
+			this.elegir(clave, this.saludo);
 		}
 
 		/** Un clic elige el arma y otro abre sus aspectos. */
@@ -243,19 +245,17 @@ final class Arsenal {
 			if (this.tipo == null) {
 				this.tipo = Armas.Tipo.valueOf(clave);
 				if (this.pestana == EXCLUSIVOS) {
-					super.elegir(exclusivos(this.tipo).stream().filter(a -> a == Aspectos.elegido(this.jugador, suyo(a))).findFirst().orElse(exclusivos(this.tipo).getFirst()).clave());
+					this.pasar(exclusivos(this.tipo).stream().filter(a -> a == Aspectos.elegido(this.jugador, suyo(a))).findFirst().orElse(exclusivos(this.tipo).getFirst()).clave());
 					return;
 				}
 				if (huecos(this.tipo).size() > 1) {
-					super.elegir(null);
-					this.contestar("¿De qué material?");
+					this.pasar(null);
 					return;
 				}
 				clave = huecos(this.tipo).getFirst().clave();
 			}
 			this.hueco = Aspectos.hueco(clave);
-			super.elegir(inicial(this.jugador, this.hueco));
-			this.contestar("Aspectos para tus " + this.hueco.todas() + ".");
+			this.pasar(inicial(this.jugador, this.hueco));
 		}
 
 		/** Un paso atrás, con la misma arma elegida. */
@@ -267,12 +267,17 @@ final class Arsenal {
 				this.tipo = null;
 			}
 			this.hueco = null;
-			super.elegir(clave);
+			this.pasar(clave);
+		}
+
+		@Override
+		protected Runnable atras() {
+			return this.tipo == null ? null : this::volver;
 		}
 
 		@Override
 		protected int fondo(Articulo a) {
-			return this.pestana == EXCLUSIVOS ? a.color() : -1;
+			return this.pestana == EXCLUSIVOS && !this.eligiendo() ? a.color() : -1;
 		}
 
 		@Override
@@ -283,6 +288,16 @@ final class Arsenal {
 		@Override
 		protected int antes(Articulo a) {
 			return this.deArmas() ? super.antes(a) : this.cuesta(a);
+		}
+
+		/** Cuántos aspectos tiene de los que puede llevar esa arma. */
+		@Override
+		protected String cuenta(Articulo a) {
+			if (this.deArmas() || !this.eligiendo()) {
+				return "";
+			}
+			List<Aspectos.Aspecto> l = this.pestana == EXCLUSIVOS ? exclusivos(Armas.Tipo.valueOf(a.clave())) : this.tipo != null ? Aspectos.hueco(a.clave()).normales() : huecos(Armas.Tipo.valueOf(a.clave())).stream().flatMap(h -> h.normales().stream()).toList();
+			return l.stream().filter(x -> Aspectos.tiene(this.jugador, x)).count() + "/" + l.size();
 		}
 
 		@Override
@@ -299,18 +314,19 @@ final class Arsenal {
 					Mostrador.guiar(j, MenuTaller.CLAVE);
 				}));
 			}
-			Accion volver = this.tipo == null ? null : new Accion("Elegir otra arma", Tono.AZUL, j -> this.unaVez(this::volver));
+			// Con dibujo, ese botón es el «Volver» del pie.
+			Accion volver = this.tipo == null || !this.tactil ? null : new Accion("Elegir otra arma", Tono.AZUL, j -> this.unaVez(this::volver));
 			if (this.eligiendo()) {
 				return lista(new Accion(this.pestana == ASPECTOS && this.tipo == null && huecos(Armas.Tipo.valueOf(x.clave())).size() > 1 ? "Elegir el material" : "Ver sus aspectos", Tono.ORO, j -> this.unaVez(() -> this.entrar(x.clave()))), volver);
 			}
 			Aspectos.Aspecto a = Aspectos.de(x.clave());
 			Aspectos.Hueco h = this.hueco != null ? this.hueco : suyo(a);
 			if (Aspectos.tiene(this.jugador, a)) {
-				return lista(new Accion(Aspectos.queHace(this.jugador, h, a), a == Aspectos.elegido(this.jugador, h) ? Tono.AZUL : Tono.ORO, j -> this.contestar(Aspectos.cambiar(j, h, a))), volver);
+				return lista(new Accion(Aspectos.queHace(this.jugador, h, a), a == Aspectos.elegido(this.jugador, h) ? Tono.AZUL : Tono.ORO, j -> this.unaVez(() -> this.contestar(Aspectos.cambiar(j, h, a)))), volver);
 			}
 			boolean llega = this.tengo() >= a.precio();
 			String cuanto = "¤" + Texto.numero(a.precio());
-			return lista(this.cobrar("aspecto " + a.clave(), "Comprar aspecto por " + cuanto, cuanto, llega ? Tono.ORO : Tono.GRIS, j -> {
+			return lista(this.cobrar("aspecto " + a.clave(), llega ? "Comprar aspecto por " + cuanto : Compras.leFaltan(this.jugador, a.precio()), cuanto, llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, a.precio()));
 				} else if (this.seguro("aspecto " + a.clave(), Compras.quedaran(j, a.precio()))) {

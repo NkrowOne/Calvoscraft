@@ -176,7 +176,7 @@ public final class Formularios {
 		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
 			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
 		}
-		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
+		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery", "dnt", "mns", "nullscape")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
 	}

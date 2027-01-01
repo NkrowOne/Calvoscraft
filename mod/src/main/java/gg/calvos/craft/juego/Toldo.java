@@ -25,6 +25,11 @@ final class Toldo {
 	private Toldo() {
 	}
 
+	/** El de los botones de ese puesto que no son el principal: ver {@link Pie#claro}. */
+	static int color(String clave) {
+		return LAMINA.datos.getAsJsonObject("color").get(clave).getAsInt();
+	}
+
 	/** Con los huecos del inventario debajo. @param clave la del puesto (ver Mostrador) */
 	static MutableComponent cabecera(ServerPlayer j, String clave, String nombre, String frase) {
 		return cabecera(j, clave, nombre, frase, true);
@@ -86,7 +91,7 @@ final class Toldo {
 
 	/** No se puede comprar ahora. */
 	static void agotado(MutableComponent t, int fila, int columna) {
-		t.append(suelta("precios", fila, columna, 0xFFFFFF)).append(LAMINA.centrar("puesto_chico" + fila, 5.2, 19 + 18 * columna, "×", CLARO)).append(suelta("casillas", fila, columna, APAGADO));
+		t.append(suelta("agotados", fila, columna, 0xFFFFFF)).append(suelta("casillas", fila, columna, APAGADO));
 	}
 
 	/** En lugar del precio, si no cuesta nada. */

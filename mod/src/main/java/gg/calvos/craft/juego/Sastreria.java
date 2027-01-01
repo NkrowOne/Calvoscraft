@@ -6,7 +6,6 @@ import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
@@ -38,8 +37,7 @@ final class Sastreria {
 			MenuMochila.abrir(j, MenuMochila.muestra(0, 0));
 			return;
 		}
-		Tienda m = new Tienda(0, j.getInventory(), j, pestana, elegido);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, elegido), m.titulo(frase)), frase);
+		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, elegido));
 	}
 
 	private static final class Tienda extends Bazar.Tiendas {
@@ -182,8 +180,8 @@ final class Sastreria {
 		}
 
 		private Accion pagar(String texto, String que, int precio, java.util.function.Supplier<String> hacer) {
-			boolean llega = this.tengo() >= precio;
-			return this.cobrar(que, texto, "¤" + Texto.numero(precio), !llega ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : Tono.AZUL, j -> {
+			boolean llega = this.tengo() >= precio, principal = que.startsWith("mochila");
+			return this.cobrar(que, !llega && principal ? Compras.leFaltan(this.jugador, precio) : texto, "¤" + Texto.numero(precio), !llega ? Tono.GRIS : principal ? Tono.ORO : Tono.AZUL, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.seguro(que, Compras.quedaran(j, precio))) {

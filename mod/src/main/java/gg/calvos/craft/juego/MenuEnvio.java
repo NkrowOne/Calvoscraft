@@ -110,7 +110,7 @@ final class MenuEnvio extends ChestMenu {
 		return t.append(LAMINA.centrar("paquetes_para", 8, 88, quien, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 32, suyos + " de " + Paqueteria.POR_REMITENTE, CLARO))
 			.append(LAMINA.centrar("paquetes_cuenta_envio", 10, 144, libres + " de " + Paqueteria.BUZON, CLARO))
-			.append(MenuMisiones.inventario()).append(Pie.volver(false)).append(Pie.principal(false, Pie.ACEPTAR, "Enviar paquete"));
+			.append(MenuMisiones.inventario()).append(Pie.volver(false, Titulos.color(Paqueteria.FIGURA))).append(Pie.principal(false, Pie.ACEPTAR, "Enviar paquete"));
 	}
 
 	/** Cuál de las casillas de este paquete es ese hueco del cofre, o -1. */

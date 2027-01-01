@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
+import gg.calvos.craft.juego.Vitrina;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -46,6 +47,8 @@ public final class PaqueteRecursos {
 					throw new UncheckedIOException(e);
 				}
 			}
+			// Al final: los mods de muebles añaden los suyos en este mismo momento, algunos detrás del nuestro.
+			paquete.addPreFinishTask(Vitrina::preparar);
 		});
 	}
 
