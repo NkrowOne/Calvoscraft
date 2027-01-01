@@ -240,7 +240,7 @@ def color_del_canto(im):
 
 
 class Rotulo:
-    """`px`: puntos de la imagen por bloque. `plena`: se dibuja con toda la luz, acostado (`acuesta`)."""
+    """`px`: puntos de la imagen por bloque. `plena`: su cara de delante se dibuja con toda la luz (`con_luz`)."""
 
     plena = False
 
@@ -403,16 +403,17 @@ class Rotulo:
         for n, (im, *_) in enumerate(self.estampas):
             im.save(RES / f"textures/item/rotulo/{self.nombre}_dibujo{n or ''}.png", optimize=True)
         elem = self.planchas() + self.figuras
-        elem = acuesta(elem) if self.plena else elem
+        if self.plena:
+            con_luz(self.nombre, self.capas[0][0], elem[0])
         self.caras = sum(len(e["faces"]) for e in elem)
-        escribir(self.nombre, tex, elem, tintes, **({"acostado": True} if self.plena else {}))
+        escribir(self.nombre, tex, elem, tintes)
 
 
-def escribir(nombre, tex, elementos, tintes=(), **mas):
+def escribir(nombre, tex, elementos, tintes=()):
     tex = {**tex, "particle": next(iter(tex.values()))}
     for e in elementos:
         assert all(-16 <= v <= 32 for v in e["from"] + e["to"]), (nombre, e)
-    for carpeta, que in (("models/item", {"textures": tex, **mas, "elements": elementos}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/rotulo/{nombre}", **({"tints": list(tintes)} if tintes else {})}})):
+    for carpeta, que in (("models/item", {"textures": tex, "elements": elementos}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/rotulo/{nombre}", **({"tints": list(tintes)} if tintes else {})}})):
         f = RES / f"{carpeta}/rotulo/{nombre}.json"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(que, separators=(",", ":")) + "\n")
@@ -890,41 +891,23 @@ def escuela():
 
 
 # --- Party Club Sahur: letras sueltas en la fachada, sin tablero ------------------------------------------------------
-TUMBA = 46  # grados
+LUCES, TIPO = {}, {"space": {}, "providers": []}
 
 
-def acuesta(elementos):
-    """Inclina el modelo hacia atrás para que el juego tome la cara de delante por la de arriba, que es la que dibuja con toda la luz. Quien lo coloca lo endereza (Comercios.java, «plena»)."""
-    c, s = math.cos(math.radians(-TUMBA)), math.sin(math.radians(-TUMBA))
-    gira = lambda y, z: (y * c - z * s, y * s + z * c)
-    for e in elementos:
-        q = e.pop("rotation", None)
-        ox, oy, oz = q["origin"] if q else (8, 8, 8)
-        ny, nz = gira(oy - 8, oz - 8)
-        ny, nz = ny + 8, nz + 8
-        e["from"] = [e["from"][0], round(e["from"][1] + ny - oy, 4), round(e["from"][2] + nz - oz, 4)]
-        e["to"] = [e["to"][0], round(e["to"][1] + ny - oy, 4), round(e["to"][2] + nz - oz, 4)]
-        # Primero el giro propio, en el plano del rótulo, y después la inclinación: en los ángulos del juego (z, y, x).
-        g = math.radians(q["angle"] if q else 0)
-        m = ((math.cos(g), -math.sin(g), 0), (c * math.sin(g), c * math.cos(g), -s), (s * math.sin(g), s * math.cos(g), c))
-        e["rotation"] = {"origin": [ox, round(ny, 4), round(nz, 4)], "x": round(math.degrees(math.atan2(m[2][1], m[2][2])), 4), "y": round(math.degrees(-math.asin(m[2][0])), 4), "z": round(math.degrees(math.atan2(m[1][0], m[0][0])), 4)}
-    return elementos
-
-
-def de_pie(elementos):
-    """Lo contrario de `acuesta`, para Bedrock, que no da más luz a las caras de arriba."""
-    c, s = math.cos(math.radians(TUMBA)), math.sin(math.radians(TUMBA))
-    for e in elementos:
-        q = e.pop("rotation")
-        ox, oy, oz = q["origin"]
-        ny, nz = (oy - 8) * c - (oz - 8) * s + 8, (oy - 8) * s + (oz - 8) * c + 8
-        e["from"] = [e["from"][0], round(e["from"][1] + ny - oy, 3), round(e["from"][2] + nz - oz, 3)]
-        e["to"] = [e["to"][0], round(e["to"][1] + ny - oy, 3), round(e["to"][2] + nz - oz, 3)]
-        x, y, z = (math.radians(q[k]) for k in "xyz")
-        g = round(math.degrees(math.atan2(math.sin(z) * math.cos(x) - math.cos(z) * math.sin(y) * math.sin(x), math.cos(z) * math.cos(y))), 2)
-        if g:
-            e["rotation"] = {"axis": "z", "angle": g, "origin": [ox, round(ny, 3), round(nz, 3)]}
-    return elementos
+def con_luz(nombre, im, cara, ruta=None):
+    """La cara de delante, otra vez, como texto: el juego oscurece los objetos según hacia dónde miran, también de noche y con toda la luz, y las letras no. Va en un tipo de letra propio, un trozo del dibujo por letra, y `Comercios.java` la pone delante del modelo.
+    `cara`: la del modelo, que dice dónde cae el dibujo. Con sombreadores no hace falta, porque iluminan mejor el modelo: el cliente la esconde (EntityRenderDispatcherMixin.java)."""
+    partes = -(-im.width // 256)  # lo más ancho que admite una letra
+    w, t, letras = im.width // partes, "", ""
+    for i in range(partes):
+        letra, hueco = chr(0xE000 + len(TIPO["space"])), chr(0xE100 + len(TIPO["space"]))
+        # Cada letra avanza lo que tiene dibujado y un punto más: el hueco lo deja en lo que mide su trozo.
+        TIPO["space"][hueco] = w - 1 - im.crop((i * w, 0, (i + 1) * w, im.height)).getchannel("A").getbbox()[2]
+        t, letras = t + letra + hueco, letras + letra
+    TIPO["providers"].append({"type": "bitmap", "file": ruta or f"calvoscraft:item/rotulo/{nombre}.png", "height": im.height, "ascent": im.height // 2, "chars": [letras]})
+    (x0, _, _), (x1, y1, z), (u0, v0, u1, _) = cara["from"], cara["to"], cara["faces"]["south"]["uv"]
+    punto = (x1 - x0) / (u1 - u0) * 16 / im.width  # lo que mide un punto del dibujo en el modelo
+    LUCES[f"rotulo/{nombre}"] = {"texto": t, "punto": round(punto / 16, 6), "x": round((x0 - 8 + (im.width / 2 - u0 * im.width / 16) * punto) / 16, 5), "y": round((y1 - 8 - (im.height // 2 - v0 * im.height / 16) * punto) / 16, 5), "z": round((z - 8) / 16, 5)}
 
 
 def lamina_de_luz(nombre, a, color, w, h):
@@ -934,7 +917,9 @@ def lamina_de_luz(nombre, a, color, w, h):
     pared = np.array((64, 48, 30), float)  # el nogal de la fachada, a la sombra de las letras
     Image.fromarray(np.dstack([pared + (np.array(color, float) - pared) * k, a * 255]).astype("uint8"), "RGBA").save(RES / f"textures/item/rotulo/{nombre}.png", optimize=True)
     u = 48 / max(w, h)
-    escribir(nombre, {"c0": f"calvoscraft:item/rotulo/{nombre}"}, acuesta([{"shade": False, "from": [round(8 - w * u / 2, 3), round(8 - h * u / 2, 3), 8], "to": [round(8 + w * u / 2, 3), round(8 + h * u / 2, 3), 8], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#c0"}}}]), acostado=True)
+    e = {"shade": False, "from": [round(8 - w * u / 2, 3), round(8 - h * u / 2, 3), 8], "to": [round(8 + w * u / 2, 3), round(8 + h * u / 2, 3), 8], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#c0"}}}
+    escribir(nombre, {"c0": f"calvoscraft:item/rotulo/{nombre}"}, [e])
+    con_luz(nombre, Image.open(RES / f"textures/item/rotulo/{nombre}.png"), e)
 
 
 def sahur():
@@ -965,10 +950,14 @@ def sahur():
     a = sum(np.asarray(luz.filter(ImageFilter.GaussianBlur(0.55 * u * k)), float) * p for k, p in ((0.35, 0.5), (1, 0.9), (2.2, 0.9)))
     lamina_de_luz("sahur_halo", a / a.max() * 0.95, (255, 40, 140), w, h)
     # El marco de luz de la puerta.
-    Image.new("RGBA", (16, 16), (255, 226, 242, 255)).save(RES / "textures/item/rotulo/sahur_marco.png", optimize=True)
-    g, u, cara = 0.28, 48 / 6, {"uv": [0, 0, 16, 16], "texture": "#c0"}
-    escribir("sahur_marco", {"c0": "calvoscraft:item/rotulo/sahur_marco"}, acuesta([{"shade": False, "from": [round(8 + x0 * u, 3), round(8 + y0 * u, 3), 8], "to": [round(8 + x1 * u, 3), round(8 + y1 * u, 3), round(8 + 0.22 * u, 3)], "faces": {n: cara for n in ("south", "east", "west", "up", "down")}}
-                                                                                     for x0, y0, x1, y1 in ((-2.5 - g, -2, -2.5, 2.5 + g), (2.5, -2, 2.5 + g, 2.5 + g), (-2.5, 2.5, 2.5, 2.5 + g))]), acostado=True)
+    rosa, g, u, cara = (255, 226, 242, 255), 0.28, 48 / 6, {"uv": [0, 0, 16, 16], "texture": "#c0"}
+    Image.new("RGBA", (16, 16), rosa).save(RES / "textures/item/rotulo/sahur_marco.png", optimize=True)
+    liston = lambda x0, y0, x1, y1: {"shade": False, "from": [round(8 + x0 * u, 3), round(8 + y0 * u, 3), 8], "to": [round(8 + x1 * u, 3), round(8 + y1 * u, 3), round(8 + 0.22 * u, 3)], "faces": {n: cara for n in ("south", "east", "west", "up", "down")}}
+    escribir("sahur_marco", {"c0": "calvoscraft:item/rotulo/sahur_marco"}, [liston(-2.5 - g, -2, -2.5, 2.5 + g), liston(2.5, -2, 2.5 + g, 2.5 + g), liston(-2.5, 2.5, 2.5, 2.5 + g)])
+    im = Image.new("RGBA", (139, 119), rosa)  # de frente, a 25 puntos por bloque
+    im.paste((0, 0, 0, 0), (7, 7, 132, 119))
+    im.save(RES / "textures/font/sahur_marco.png", optimize=True)
+    con_luz("sahur_marco", im, liston(-2.5 - g, 2.5 + g - 4.76, 2.5 + g, 2.5 + g), "calvoscraft:font/sahur_marco.png")
     for q in (r, letras[1][0], c):
         q.plena = True
     return [r, letras[1][0], c]
@@ -1356,6 +1345,8 @@ def main():
         r.guardar()
         puntos += sum(q[0].width * q[0].height for q in r.capas)
         assert r.caras <= CARAS, (r.nombre, r.caras)
+    (RES / "font/rotulo_luz.json").write_text(json.dumps({"providers": [{"type": "space", "advances": TIPO["space"]}, *TIPO["providers"]]}, indent=1) + "\n")
+    (RES.parents[1] / "calvoscraft/rotulos_luz.json").write_text(json.dumps(LUCES, indent=1) + "\n")
     gira = {n: suelta(f"gira_{n}", f, lado) for n, f, lado in (("moneda", esculpir_calle.moneda(), 0), ("poste", esculpir_calle.poste(), 0), ("bola", bola_espejos(), 10), ("peine", esculpir_calle.peine(), 0))}
     assert max(gira.values()) <= 250, gira
     assert max(suelta(f.__name__, f()) for f in (esculpir_calle.tren, esculpir_calle.herramientas)) <= 400

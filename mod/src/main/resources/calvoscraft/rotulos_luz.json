@@ -1,0 +1,37 @@
+{
+ "rotulo/sahur_halo": {
+  "texto": "\ue000\ue100",
+  "punto": 0.011719,
+  "x": 0.0,
+  "y": 0.0,
+  "z": 0.0
+ },
+ "rotulo/sahur_marco": {
+  "texto": "\ue001\ue101",
+  "punto": 0.02,
+  "x": -0.0,
+  "y": 0.21,
+  "z": 0.11
+ },
+ "rotulo/sahur": {
+  "texto": "\ue002\ue102\ue003\ue103",
+  "punto": 0.010653,
+  "x": 0.05542,
+  "y": -0.07584,
+  "z": 0.16363
+ },
+ "rotulo/sahur_torre": {
+  "texto": "\ue004\ue104",
+  "punto": 0.023438,
+  "x": 0.09375,
+  "y": -0.02625,
+  "z": 0.18
+ },
+ "rotulo/sahur_club": {
+  "texto": "\ue005\ue105",
+  "punto": 0.010653,
+  "x": 0.01279,
+  "y": -0.03241,
+  "z": 0.03819
+ }
+}

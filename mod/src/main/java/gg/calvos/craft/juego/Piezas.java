@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Las piezas que se pueden seguir al piano. Todas son clásicas y sin derechos, arregladas para el servidor.
- * La mano derecha la toca el jugador y la izquierda, el juego. Cada nota lleva su letra (C es do), su octava y lo que dura; «+» une las de un acorde, «-» es un silencio,
+ * Las piezas que se pueden seguir en los instrumentos de teclas. Las del piano son clásicas y sin derechos, arregladas para el servidor; la del teclado electrónico está hecha para él.
+ * La mano derecha la toca el jugador, de Z a P en su teclado: nunca pasa de E5. La izquierda, el juego. Cada nota lleva su letra (C es do), su octava y lo que dura; «+» une las de un acorde, «-» es un silencio,
  * «|» es donde se cambia el pedal y «*», donde se levanta.
  */
 final class Piezas {
@@ -29,6 +29,13 @@ final class Piezas {
 		pieza("Para Elisa", "Ludwig van Beethoven", 4,
 			"E5 1 D#5 1 E5 1 D#5 1 E5 1 B4 1 D5 1 C5 1 A4 3 C4 1 E4 1 A4 1 B4 3 E4 1 G#4 1 B4 1 C5 3 E4 1 E5 1 D#5 1 E5 1 D#5 1 E5 1 B4 1 D5 1 C5 1 A4 3 C4 1 E4 1 A4 1 B4 3 E4 1 C5 1 B4 1 A4 6",
 			"- 8 | A2 1 E3 1 A3 1 - 3 | E2 1 E3 1 G#3 1 - 3 | A2 1 E3 1 A3 1 * - 9 | A2 1 E3 1 A3 1 - 3 | E2 1 E3 1 G#3 1 - 3 | A2 1 E3 1 A3 4")
+	);
+
+	static final List<Melodia> TECLADO = List.of(
+		pieza("Neón", "", 3,
+			"C4 1 G4 1 C5 1 E5 1 C5 1 G4 1 F4 1 A4 1 C5 1 E5 1 C5 1 A4 1 G4 1 B4 1 D5 1 E5 1 D5 1 B4 1 C5 1 G4 1 E4 1 G4 1 C5 1 E5 1 "
+				+ "E4 1 A4 1 C5 1 E5 1 C5 1 A4 1 F4 1 A4 1 C5 1 E5 1 C5 1 A4 1 G4 1 B4 1 D5 1 E5 1 D5 1 B4 1 E4 2 G4 2 C5 2 E5 5",
+			"| C2 2 G2 2 C3+E3 2 | F2 2 C3 2 F3+A3 2 | G2 2 D3 2 G3+B3 2 | C2 2 G2 2 C3+E3 2 | A2 2 E3 2 A3 2 | F2 2 C3 2 F3+A3 2 | G2 2 D3 2 G3+B3 2 | C2 2 G2 2 C3+E3+G3 7")
 	);
 
 	private Piezas() {

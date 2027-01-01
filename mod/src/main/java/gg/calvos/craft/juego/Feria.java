@@ -1,10 +1,7 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Premios.Rareza;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,9 +48,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Feria {
 	private static final String MARCA = "calvoscraft_feria";
-	/** La escala, en semitonos desde el fa sostenido más grave de los bloques de notas, que se toca como un do. */
-	private static final int[] ESCALA = {0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24};
-	private static final String[] NOTAS = {"Do", "Re", "Mi", "Fa", "Sol", "La", "Si"};
 	/** Hasta dónde se inclina la vista para la nota más grave y la más aguda. */
 	private static final float VISTA = 45;
 	private static final float VOLUMEN = 1.6F;
@@ -111,10 +105,10 @@ public final class Feria {
 		new Objeto("maracas", "Maracas", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mantén el clic derecho y agítalas con el ratón arriba y abajo.", null).por(300),
 		new Objeto("pandereta", "Pandereta", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mantén el clic derecho y agítala con el ratón. Un clic sin moverlo es una palmada en el parche.", null).por(200),
 		new Objeto("triangulo", "Triángulo", Rareza.MECHON, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Haz clic derecho para golpearlo y mantenlo pulsado para que siga sonando.", null).por(100),
-		new Objeto("acordeon", "Acordeón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mira hacia arriba para tocar notas agudas. Agáchate para tocar un vals.", null),
+		new Objeto("acordeon", "Acordeón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Mantén el clic derecho y mueve el ratón arriba y abajo para cambiar de nota. La mano izquierda te acompaña al compás.", null),
 		new Objeto("violin", "Violín", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho para pasar el arco y mueve el ratón arriba y abajo para cambiar de nota.", null),
 		new Objeto("saxofon", "Saxofón", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho para soplar y mueve el ratón arriba y abajo para cambiar de nota.", null),
-		new Objeto("keytar", "Teclado", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Un sintetizador con correa. Mira hacia arriba para tocar notas agudas.", null),
+		new Objeto("keytar", "Teclado", Rareza.MELENA, Clase.INSTRUMENTO, ItemUseAnimation.CROSSBOW, 2, "Al usarlo salen sus teclas: toca con el teclado o con el ratón. Tiene cuatro sonidos: piano eléctrico, solista, órgano y cuerdas.", null),
 		new Objeto("piano", "Piano de cola", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.NONE, 2, "Al usarlo se despliega delante de ti, con su banqueta. Toca notas y acordes con el teclado.", null).por(12000),
 		new Objeto("electrica", "Guitarra eléctrica", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.CROSSBOW, 2, "Acordes con distorsión y solos: mantén el clic derecho y mueve el ratón arriba y abajo.", null),
 		new Objeto("bocina", "Bocina del Campeón", Rareza.CALVA, Clase.INSTRUMENTO, ItemUseAnimation.TOOT_HORN, 2, "Mantén el clic derecho y mueve el ratón arriba y abajo para cambiar de nota. Solo la tiene quien ha ganado un torneo.", "Gana el torneo de los viernes."),
@@ -144,43 +138,11 @@ public final class Feria {
 		new Objeto("detonador", "Detonador", Rareza.CALVA, Clase.JUGUETE, ItemUseAnimation.NONE, 10, "Fuegos artificiales y tu nombre escrito en el cielo.", null).por(20000)
 	);
 
-	/** Una nota de una melodía: su semitono, o -1 si es un silencio, y los ticks que dura. */
-	private record Paso(int nota, int dura) {
-	}
-
-	/** Melodías populares y clásicas, sin derechos, y las de los instrumentos de la tienda de música, compuestas para el servidor: parejas de semitono y duración. */
-	private static final Map<String, List<List<Paso>>> MELODIAS = melodias(
-		"trompeta", notaANota("trompeta"),
-		"saxofon", notaANota("saxofon"),
-		"violin", notaANota("violin"),
-		"gaita", notaANota("gaita"),
-		"piano", notaANota("piano"),
-		"guitarra", notaANota("guitarra"),
-		"electrica", notaANota("electrica"),
-		"tambor", notaANota("tambor"),
-		"castanuelas", notaANota("castanuelas"),
-		"maracas", notaANota("maracas"),
-		"pandereta", notaANota("pandereta"),
-		"triangulo", notaANota("triangulo"),
-		"cencerro", notaANota("cencerro"),
-		"silbato", notaANota("silbato"),
-		"bocina", notaANota("bocina"),
-		"acordeon", List.of(
-			pasos(4, 6, 16, 3, 14, 3, 16, 6, 9, 6, 12, 3, 11, 3, 12, 6, 7, 6, 14, 3, 12, 3, 11, 6, 4, 6, 12, 3, 11, 3, 9, 14)
-		),
-		"keytar", List.of(
-			pasos(0, 2, 7, 2, 12, 2, 16, 2, 12, 2, 7, 2, 5, 2, 9, 2, 12, 2, 17, 2, 12, 2, 9, 2, 7, 2, 11, 2, 14, 2, 19, 2, 14, 2, 11, 2, 12, 4, 16, 4, 19, 4, 24, 10)
-		)
-	);
-
 	private static final class Tocando {
 		final String que;
-		final List<Paso> pasos;
-		int van;
-		int falta;
 		/** Si es una muestra de la tienda: suena sin llevarlo en la mano, y solo para quien la ha pedido. */
 		boolean muestra;
-		/** En los que se tocan nota a nota, su melodía o, en una guitarra, su pieza, o en la percusión, su ritmo; y el tic por el que va. */
+		/** Su melodía o, en una guitarra, su pieza, o en la percusión, su ritmo; y el tic por el que va. */
 		final Timbre.Melodia melodia;
 		final Cuerdas.Pieza pieza;
 		final Compas.Ritmo ritmo;
@@ -188,7 +150,6 @@ public final class Feria {
 
 		Tocando(String que, int cual) {
 			this.que = que;
-			this.pasos = MELODIAS.get(que).get(cual);
 			this.pieza = Cuerdas.de(que) == null ? null : Cuerdas.de(que).piezas().get(cual);
 			this.ritmo = Compas.de(que) == null ? null : Compas.de(que).get(cual);
 			this.melodia = this.pieza != null || this.ritmo != null || Timbre.de(que) == null ? null : Timbre.de(que).melodias().get(cual);
@@ -196,7 +157,7 @@ public final class Feria {
 	}
 
 	private static final Map<UUID, Tocando> TOCAN = new HashMap<>();
-	/** Mientras suena la nota de una muestra: los demás no la oyen. */
+	/** Mientras suena la muestra de un juguete: los demás no la oyen. */
 	private static boolean muestra;
 	/** Desde cuándo puede volver a usar cada uno lo que lleva en la mano. */
 	private static final Map<UUID, Integer> ESPERAN = new HashMap<>();
@@ -210,26 +171,9 @@ public final class Feria {
 	private Feria() {
 	}
 
-	@SuppressWarnings("unchecked")
-	private static Map<String, List<List<Paso>>> melodias(Object... todas) {
-		Map<String, List<List<Paso>>> m = new HashMap<>();
-		for (int i = 0; i < todas.length; i += 2) {
-			m.put((String) todas[i], (List<List<Paso>>) todas[i + 1]);
-		}
-		return Map.copyOf(m);
-	}
-
-	/** Las que lleva {@link Concierto}: aquí solo cuenta cuántas son. */
-	private static List<List<Paso>> notaANota(String clave) {
-		return Collections.nCopies(Cuerdas.de(clave) != null ? Cuerdas.de(clave).piezas().size() : Compas.de(clave) != null ? Compas.de(clave).size() : Timbre.de(clave).melodias().size(), List.of());
-	}
-
-	private static List<Paso> pasos(int... n) {
-		List<Paso> l = new java.util.ArrayList<>();
-		for (int i = 0; i < n.length; i += 2) {
-			l.add(new Paso(n[i], n[i + 1]));
-		}
-		return List.copyOf(l);
+	/** Cuántas piezas sabe tocar solo ese instrumento, o cero si no es de los de {@link Concierto}. */
+	private static int piezas(String clave) {
+		return Cuerdas.de(clave) != null ? Cuerdas.de(clave).piezas().size() : Compas.de(clave) != null ? Compas.de(clave).size() : Timbre.de(clave) != null ? Timbre.de(clave).melodias().size() : 0;
 	}
 
 	public static void registrar() {
@@ -287,8 +231,8 @@ public final class Feria {
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + o.que), Texto.de(o.clase == Clase.ESPALDA ? "&7Complemento para la espalda" : "&fClic derecho &7para " + (o.clase == Clase.INSTRUMENTO ? "tocar" : "usar")), Texto.de(o.rareza.color + o.rareza.nivel))));
 		CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putString(MARCA, o.clave));
-		if (o.uso != ItemUseAnimation.NONE || Compas.de(o.clave) != null) {
-			// Para que el brazo se lo lleve a la boca, como el cuerno, y en la percusión, para que se sepa que la está tocando. Dura una hora: nadie llega a consumirlo.
+		if (o.uso != ItemUseAnimation.NONE || Timbre.de(o.clave) != null && Timbre.de(o.clave).manera() != Timbre.Manera.TECLAS) {
+			// Para que el brazo se lo lleve a la boca, como el cuerno, y en los que se tocan sin soplar, para que se sepa que los está tocando. Dura una hora: nadie llega a consumirlo.
 			i.set(DataComponents.CONSUMABLE, new Consumable(3600, o.uso, Holder.direct(SoundEvents.EMPTY), false, List.of()));
 			if (Timbre.de(o.clave) != null) {
 				Concierto.ligero(i);
@@ -383,11 +327,11 @@ public final class Feria {
 			return lleva.has(DataComponents.CONSUMABLE) ? InteractionResult.PASS : InteractionResult.FAIL;
 		}
 		ESPERAN.put(j.getUUID(), ahora + o.espera);
-		List<List<Paso>> suyas = MELODIAS.get(o.clave);
+		int piezas = piezas(o.clave);
 		boolean sonaba = TOCAN.remove(j.getUUID()) != null;
-		if (suyas != null && j.isShiftKeyDown()) {
+		if (piezas > 0 && j.isShiftKeyDown()) {
 			if (!sonaba) {
-				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % suyas.size()));
+				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % piezas));
 			}
 		} else if (Timbre.de(o.clave) != null) {
 			if (Concierto.usar(j, o)) {
@@ -402,14 +346,7 @@ public final class Feria {
 		return lleva.has(DataComponents.CONSUMABLE) ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
 	}
 
-	/** La nota de la escala según la altura a la que mira, y se lo dice. */
-	static int nota(ServerPlayer j) {
-		int n = altura(j, ESCALA.length);
-		j.sendSystemMessage(Texto.de("&e♪ &f" + NOTAS[n % 7] + (n >= 14 ? " &7muy agudo" : n >= 7 ? " &7agudo" : " &7grave") + Prueba.queda(j)), true);
-		return ESCALA[n];
-	}
-
-	/** De esas notas, cuál toca según la altura a la que mira. */
+	/** De tantas notas o acordes, cuál toca según la altura a la que mira. */
 	static int altura(ServerPlayer j, int cuantas) {
 		return Math.clamp(Math.round((VISTA - j.getXRot()) / (2 * VISTA) * (cuantas - 1)), 0, cuantas - 1);
 	}
@@ -426,10 +363,6 @@ public final class Feria {
 		return o != null && o.clave.equals(clave) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
 	}
 
-	private static float tono(int semitono) {
-		return (float) Math.pow(2, (semitono - 12) / 12.0);
-	}
-
 	static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
 		if (muestra) {
 			j.connection.send(new ClientboundSoundPacket(Holder.direct(s), SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen * Prueba.volumen(j), tono, j.getRandom().nextLong()));
@@ -438,48 +371,9 @@ public final class Feria {
 		j.level().playSound(null, j.getX(), j.getEyeY(), j.getZ(), s, SoundSource.RECORDS, volumen * Prueba.volumen(j), tono);
 	}
 
-	/** Uno de los sonidos de herramientas/generar_sonidos.py. Quien juega sin los gráficos del servidor oye en su lugar el bloque de notas que más se le parece. */
-	private static void propio(ServerPlayer j, String cual, int toma, float tono, SoundEvent parecido, float suTono) {
-		float volumen = VOLUMEN * Prueba.volumen(j);
-		Holder<SoundEvent> nuestro = Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "instrumento." + cual + "_" + toma))), otro = Holder.direct(parecido);
-		long semilla = j.getRandom().nextLong();
-		for (ServerPlayer q : muestra ? List.of(j) : ((ServerLevel) j.level()).players()) {
-			if (q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)) {
-				boolean oye = PaqueteRecursos.tiene(q) || Bedrock.es(q);
-				q.connection.send(new ClientboundSoundPacket(oye ? nuestro : otro, SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen, oye ? tono : suTono, semilla));
-			}
-		}
-	}
-
-	/** Las notas: dos tomas, a 6 y a 18 semitonos, para que cada una cambie poco de altura. */
-	private static void nota(ServerPlayer j, String que, int n, SoundEvent parecido) {
-		int toma = n >= 12 ? 1 : 0;
-		propio(j, que, toma, tono(12 + n - (toma == 1 ? 18 : 6)), parecido, tono(n));
-	}
-
-	private static void tocar(ServerPlayer j, String que, int n) {
-		if (n < 0) {
-			return;
-		}
-		ServerLevel nivel = (ServerLevel) j.level();
-		switch (que) {
-			case "acordeon" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_BIT.value());
-			case "keytar" -> nota(j, que, n, SoundEvents.NOTE_BLOCK_PLING.value());
-			default -> {
-			}
-		}
-		if (muestra) {
-			return;
-		}
-		Vec3 p = j.getEyePosition().add(Vec3.directionFromRotation(0, j.getYRot()).scale(0.7));
-		// Con la cantidad a cero, el primer número es el color de la nota.
-		nivel.sendParticles(ParticleTypes.NOTE, p.x, p.y + 0.5, p.z, 0, n / 24.0, 0, 0, 1);
-	}
-
 	private static void hacer(ServerLevel nivel, ServerPlayer j, Objeto o) {
 		Vec3 ojos = j.getEyePosition(), mira = j.getLookAngle();
 		switch (o.clave) {
-			case "acordeon", "keytar" -> tocar(j, o.clave, nota(j));
 			case "matasuegras" -> {
 				sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 1.8F);
 				sonar(j, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5F, 0.9F);
@@ -574,13 +468,12 @@ public final class Feria {
 
 	/** Si en la tienda se puede escuchar. */
 	static boolean suena(Objeto o) {
-		return MELODIAS.containsKey(o.clave) || o.clave.equals("matasuegras");
+		return piezas(o.clave) > 0 || o.clave.equals("matasuegras");
 	}
 
 	/** Una muestra, que solo oye quien la pide: su melodía, o cómo suena una vez. */
 	static void oir(ServerPlayer j, Objeto o) {
-		List<List<Paso>> suyas = MELODIAS.get(o.clave);
-		if (suyas != null) {
+		if (piezas(o.clave) > 0) {
 			Tocando t = new Tocando(o.clave, 0);
 			t.muestra = true;
 			TOCAN.put(j.getUUID(), t);
@@ -609,18 +502,7 @@ public final class Feria {
 			if (t.pieza != null) {
 				return Concierto.sola(j, t.que, t.pieza, t.tic++, t.muestra);
 			}
-			if (t.ritmo != null) {
-				return Concierto.sola(j, t.que, t.ritmo, t.tic++, t.muestra);
-			}
-			if (t.falta-- > 0) {
-				return false;
-			}
-			Paso p = t.pasos.get(t.van++);
-			t.falta = p.dura - 1;
-			muestra = t.muestra;
-			tocar(j, t.que, p.nota);
-			muestra = false;
-			return t.van >= t.pasos.size();
+			return Concierto.sola(j, t.que, t.ritmo, t.tic++, t.muestra);
 		});
 		if (ahora % 10 != 0) {
 			return;

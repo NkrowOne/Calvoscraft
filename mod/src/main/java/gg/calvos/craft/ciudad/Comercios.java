@@ -4,16 +4,21 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
+import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Display;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -33,8 +38,9 @@ final class Comercios {
 	/** Desde donde se ve moverse lo de una tienda. */
 	private static final double LEJOS = 72;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15), PLENA = new Brightness(15, 15);
-	/** El giro que endereza los modelos acostados, que se dibujan con toda la luz (`acuesta`, en generar_rotulos.py). */
-	private static final float TUMBA = (float) Math.toRadians(-46);
+	/** La cara de delante de los rótulos con toda la luz, como texto (`con_luz`, en generar_rotulos.py): qué se escribe, lo que mide un punto de su dibujo y dónde cae. */
+	private static final JsonObject LUCES = Boceto.json("rotulos_luz.json");
+	private static final FontDescription LUZ = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rotulo_luz"));
 
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
@@ -154,7 +160,10 @@ final class Comercios {
 		String modelo = m.get("n").getAsString();
 		double x = de(dentro ? neon : m, "x"), y = de(m, "y"), z = de(dentro ? neon : m, "z");
 		float giro = (float) de(neon, "giro"), escala = (float) (de(m, "ancho") / 3);
-		quieta(nivel, modelo, x, y, z, plena ? frente(giro).rotateX(TUMBA) : frente(giro), escala, dentro ? 0.35F : 1.1F, plena ? PLENA : dentro ? DENTRO : CALLE, Adorno::conGraficos);
+		quieta(nivel, modelo, x, y, z, frente(giro), escala, dentro ? 0.35F : 1.1F, plena ? PLENA : dentro ? DENTRO : CALLE, Adorno::conGraficos);
+		if (plena) {
+			luz(nivel, modelo, x, y, z, giro, escala, 1.1F, Adorno::conGraficos);
+		}
 		enBedrock(nivel, modelo, x, y, z, giro, j -> true);
 	}
 
@@ -169,6 +178,24 @@ final class Comercios {
 			f.setWidth(3 * escala * 1.1F);
 			f.setHeight(2 * medio);
 			return f;
+		});
+	}
+
+	/** Delante del modelo, sin llegar a tocarlo. */
+	private static void luz(ServerLevel nivel, String modelo, double x, double y, double z, float giro, float escala, float vista, Predicate<ServerPlayer> ve) {
+		JsonObject o = LUCES.getAsJsonObject(modelo);
+		float medio = 0.75F * escala + 0.5F, punto = (float) de(o, "punto") * escala;
+		Quaternionf q = new Quaternionf().rotateY((float) Math.toRadians(-giro));
+		// El juego centra el texto un punto a la derecha de su sitio y dos por encima.
+		Vector3f donde = q.transform(new Vector3f((float) de(o, "x") * escala - punto, (float) de(o, "y") * escala - 2 * punto, (float) de(o, "z") * escala + 0.02F));
+		Vida.poner(x, y - medio, z, () -> {
+			Adorno.Letrero l = new Adorno.Letrero(nivel, Component.literal(o.get("texto").getAsString()).withStyle(e -> e.withFont(LUZ)), 1000, 0, ve);
+			l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
+			l.setTransformation(Adorno.forma(donde.x, donde.y + medio, donde.z, q, punto / 0.025F));
+			l.setViewRange(vista);
+			l.setWidth(3 * escala * 1.1F);
+			l.setHeight(2 * medio);
+			return l;
 		});
 	}
 
@@ -197,7 +224,10 @@ final class Comercios {
 		if (modo.isEmpty()) {
 			Quaternionf q = frente(giro);
 			boolean plena = o.has("plena");
-			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : plena ? q.rotateX(TUMBA) : q, escala, vista, plena ? PLENA : DENTRO, ve);
+			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : q, escala, vista, plena ? PLENA : DENTRO, ve);
+			if (plena) {
+				luz(nivel, modelo, x, y, z, giro, escala, vista, ve);
+			}
 		} else {
 			float tramo = o.has("tramo") ? (float) de(o, "tramo") : 0, medio = 1.5F * escala;
 			java = mueve(nivel, modelo, x, y - medio, z, vista, 3 * escala * 1.42F + 2 * tramo, 2 * medio, ve, o.has("calle"), p -> new Movil(p, modo, giro, escala, tramo, medio, o.has("lejos") ? de(o, "lejos") : LEJOS));
