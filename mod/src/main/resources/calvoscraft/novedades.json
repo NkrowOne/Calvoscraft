@@ -108,6 +108,14 @@
      ]
     },
     {
+     "icono": "shield",
+     "dibujo": "base",
+     "titulo": "Tu base",
+     "cambios": [
+      "Acércate a tu Centinela: te recibe con dos notas suaves y dos hilos de luz que suben alrededor del escudo."
+     ]
+    },
+    {
      "icono": "player_head",
      "dibujo": "ivy",
      "titulo": "Conversa con Ivy",
