@@ -49,6 +49,8 @@ public final class MusicaFiesta {
 	private static final int ALCANCE = 32, ALCANCE_PARTES = 256;
 	/** Al entrar en la calle de la puerta empieza a oírse; en la puerta ya está a su volumen. */
 	private static final double CALLE = -66.5, PUERTA = -73.5, FONDO = -77;
+	/** Lo que suenan los graves en el vestíbulo, de 0 a 1. En la pista, 1. */
+	private static final float ENTRADA = 0.29F;
 	/** La altura de los pies en el vestíbulo y casi en la pista. */
 	private static final double ARRIBA = 75, ABAJO = 61.5;
 	/** Bedrock no llega a poner un sonido que nace fuera de su alcance: se espera a que los ojos del jugador estén a menos de la menor «max_distance» de las tres partes (sound_definitions.json). */
@@ -116,8 +118,8 @@ public final class MusicaFiesta {
 			float baja = (float) Mth.clamp((ARRIBA - j.getY()) / (ARRIBA - ABAJO), 0, 1);
 			float puerta = j.getY() < ARRIBA - 1 ? 1 : Altavoz.subida(j.getX(), CALLE, PUERTA) * (0.6F + 0.4F * Altavoz.subida(j.getX(), PUERTA, FONDO));
 			return puerta * switch (parte) {
-				case 0 -> 0.2F * (float) Math.pow(5, baja); // Los mismos decibelios en cada escalón.
-				case 1 -> 0.02F + 0.98F * baja * baja;
+				case 0 -> ENTRADA * (float) Math.pow(1 / ENTRADA, baja); // Los mismos decibelios en cada escalón.
+				case 1 -> 0.03F + 0.97F * baja * baja;
 				default -> (float) Math.pow(Mth.clamp((baja - 0.2F) / 0.8F, 0, 1), 2);
 			};
 		}
