@@ -2,6 +2,7 @@ package gg.calvos.craft.ciudad;
 
 import com.google.gson.JsonObject;
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.level.ServerLevel;
@@ -40,6 +41,10 @@ public final class Copa {
 
 	/** Hay que llamarlo a la vez que empieza el gesto. @param p dónde se apoya @param giro hacia dónde mira quien la sirve @param alBeber lo que pasa al retirarla */
 	public static void servir(ServerLevel nivel, String modelo, Vec3 p, float giro, Runnable alBeber) {
+		if (!MEDIDAS.has(modelo) || !FigurasBedrock.hayObra("fiesta/" + modelo)) {
+			CalvosCraft.LOG.error("La copa «{}» no está en fiesta.json o en las obras de bedrock.json: se sirve sin dibujo. Ejecuta generar_fiesta.py y generar_bedrock.py", modelo);
+			modelo = null;
+		}
 		COPAS.add(new Copa(nivel, modelo, p, giro, alBeber));
 	}
 
@@ -53,7 +58,7 @@ public final class Copa {
 				COPAS.remove(c);
 				c.quitar();
 				c.alBeber.run();
-			} else if (c.t >= LLEGA && c.java == null) {
+			} else if (c.t >= LLEGA && c.java == null && c.modelo != null) {
 				c.poner();
 			}
 		}

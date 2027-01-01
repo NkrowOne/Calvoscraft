@@ -2,12 +2,16 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Premios.Rareza;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntPredicate;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -26,6 +30,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
@@ -144,25 +149,71 @@ public final class Feria {
 
 	private static final class Tocando {
 		final String que;
-		/** Si es una muestra de la tienda: suena sin llevarlo en la mano, y solo para quien la ha pedido. */
-		boolean muestra;
+		/** Si es una muestra de la tienda, de quién sale: suena sin llevarlo en la mano, y solo para quien la ha pedido. Si no, null. */
+		final Entity muestra;
+		/** Si la ventana desde la que se pidió ha llegado a estar abierta. */
+		boolean ventana;
 		/** Su melodía o, en una guitarra, su pieza, o en la percusión, su ritmo; y el tic por el que va. */
 		final Timbre.Melodia melodia;
 		final Cuerdas.Pieza pieza;
 		final Compas.Ritmo ritmo;
 		int tic;
+		/** El tic en el que se corta, si es una muestra. */
+		final int corte;
 
-		Tocando(String que, int cual) {
+		Tocando(String que, int cual, Entity muestra) {
 			this.que = que;
+			this.muestra = muestra;
 			this.pieza = Cuerdas.de(que) == null ? null : Cuerdas.de(que).piezas().get(cual);
 			this.ritmo = Compas.de(que) == null ? null : Compas.de(que).get(cual);
 			this.melodia = this.pieza != null || this.ritmo != null || Timbre.de(que) == null ? null : Timbre.de(que).melodias().get(cual);
+			if (this.pieza != null) {
+				List<Cuerdas.Paso> l = this.pieza.pasos();
+				this.corte = corte(l.size(), i -> l.get(i).dura(), i -> Arrays.equals(l.get(i).trastes(), l.getFirst().trastes()));
+			} else if (this.ritmo != null) {
+				List<Compas.Golpe> l = this.ritmo.golpes();
+				this.corte = corte(l.size(), i -> l.get(i).dura(), i -> l.get(i).fuerte());
+			} else {
+				int[] l = this.melodia == null ? new int[0] : this.melodia.pasos();
+				this.corte = corte(l.length / 2, i -> l[2 * i + 1], i -> l[2 * i] == l[0]);
+			}
+		}
+
+		/** Si la muestra ya ha sonado bastante, se ha cerrado la ventana desde la que se pidió o quien la pidió se ha alejado. */
+		boolean sobra(ServerPlayer j) {
+			boolean abierta = Formularios.ocupado(j);
+			this.ventana |= abierta;
+			return this.tic >= this.corte || this.ventana && !abierta || !cerca(j, this.muestra);
+		}
+
+		/**
+		 * Dónde se corta una muestra: al acabar la nota más larga de ese rato, que suele cerrar una frase. Una pieza más corta suena entera.
+		 * @param cierra si con esa nota parece acabada: es la misma con la que empieza o, en la percusión, un golpe fuerte
+		 */
+		private static int corte(int notas, IntUnaryOperator dura, IntPredicate cierra) {
+			int t = 0, larga = 0, corte = MUESTRA;
+			boolean cerrada = false;
+			for (int i = 0; i < notas; i++) {
+				int d = dura.applyAsInt(i);
+				t += d;
+				if (t > MUESTRA) {
+					return corte;
+				}
+				if (t >= MUESTRA * 3 / 5 && (d > larga || d == larga && (cierra.test(i) || !cerrada))) {
+					larga = d;
+					corte = t;
+					cerrada = cierra.test(i);
+				}
+			}
+			return t;
 		}
 	}
 
 	private static final Map<UUID, Tocando> TOCAN = new HashMap<>();
-	/** Mientras suena la muestra de un juguete: los demás no la oyen. */
-	private static boolean muestra;
+	/** Lo que dura como mucho una muestra, en tics, y hasta dónde llega. */
+	private static final int MUESTRA = 200, LEJOS = 12;
+	/** Mientras suena la muestra de un juguete, de quién sale: los demás no la oyen. */
+	private static Entity muestra;
 	/** Desde cuándo puede volver a usar cada uno lo que lleva en la mano. */
 	private static final Map<UUID, Integer> ESPERAN = new HashMap<>();
 	/** Cuántas melodías ha tocado cada uno, para alternarlas. */
@@ -366,7 +417,7 @@ public final class Feria {
 		boolean sonaba = TOCAN.remove(j.getUUID()) != null;
 		if (piezas > 0 && j.isShiftKeyDown()) {
 			if (!sonaba) {
-				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % piezas));
+				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % piezas, null));
 			}
 		} else if (Timbre.de(o.clave) != null) {
 			if (Concierto.usar(j, o)) {
@@ -402,8 +453,8 @@ public final class Feria {
 	}
 
 	static void sonar(ServerPlayer j, SoundEvent s, float volumen, float tono) {
-		if (muestra) {
-			j.connection.send(new ClientboundSoundPacket(Holder.direct(s), SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen * Prueba.volumen(j), tono, j.getRandom().nextLong()));
+		if (muestra != null) {
+			j.connection.send(new ClientboundSoundPacket(Holder.direct(s), SoundSource.RECORDS, muestra.getX(), muestra.getEyeY(), muestra.getZ(), volumen * Prueba.volumen(j), tono, j.getRandom().nextLong()));
 			return;
 		}
 		j.level().playSound(null, j.getX(), j.getEyeY(), j.getZ(), s, SoundSource.RECORDS, volumen * Prueba.volumen(j), tono);
@@ -509,20 +560,24 @@ public final class Feria {
 		return piezas(o.clave) > 0 || o.clave.equals("matasuegras");
 	}
 
-	/** Una muestra, que solo oye quien la pide: su melodía, o cómo suena una vez. */
-	static void oir(ServerPlayer j, Objeto o) {
+	/** Una muestra, que solo oye quien la pide: un trozo de su melodía, o cómo suena una vez. Sale de quien atiende o, si se pide desde lejos, de uno mismo. */
+	static void oir(ServerPlayer j, Objeto o, String atiende) {
+		Entity figura = Vecinos.figura(j, atiende), de = figura != null && cerca(j, figura) ? figura : j;
+		parar(j);
 		if (piezas(o.clave) > 0) {
-			Tocando t = new Tocando(o.clave, 0);
-			t.muestra = true;
-			TOCAN.put(j.getUUID(), t);
+			TOCAN.put(j.getUUID(), new Tocando(o.clave, 0, de));
 			return;
 		}
-		muestra = true;
+		muestra = de;
 		sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 1.8F);
-		muestra = false;
+		muestra = null;
 	}
 
-	/** Ya lo tiene en la mano: la melodía con la que lo estaba escuchando se calla. */
+	private static boolean cerca(ServerPlayer j, Entity e) {
+		return !e.isRemoved() && e.level() == j.level() && e.distanceToSqr(j) < LEJOS * LEJOS;
+	}
+
+	/** La muestra se calla: ya lo tiene en la mano, o va a escuchar otra. */
 	static void parar(ServerPlayer j) {
 		if (TOCAN.remove(j.getUUID()) != null) {
 			Concierto.parar(j);
@@ -538,7 +593,11 @@ public final class Feria {
 		TOCAN.entrySet().removeIf(x -> {
 			ServerPlayer j = s.getPlayerList().getPlayer(x.getKey());
 			Tocando t = x.getValue();
-			if (j == null || !j.isAlive() || !t.muestra && de(j.getMainHandItem()) != de(t.que) && de(j.getOffhandItem()) != de(t.que)) {
+			if (j == null || !j.isAlive() || t.muestra == null && de(j.getMainHandItem()) != de(t.que) && de(j.getOffhandItem()) != de(t.que)) {
+				return true;
+			}
+			if (t.muestra != null && t.sobra(j)) {
+				Concierto.parar(j);
 				return true;
 			}
 			if (t.melodia != null) {

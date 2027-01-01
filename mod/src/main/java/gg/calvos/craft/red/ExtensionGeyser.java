@@ -1,7 +1,8 @@
 package gg.calvos.craft.red;
 
-import gg.calvos.craft.ciudad.ReyCreeper;
+import gg.calvos.craft.ciudad.Criatura;
 import gg.calvos.craft.ciudad.Esbirro;
+import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.MapaBedrock;
@@ -41,7 +42,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "creeper", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_jabali", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras")
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras"), Criatura.TODAS.keySet().stream())
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -77,11 +78,17 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "rotulo", "cual", 1023);
 		this.entera(e, "pieza", "cual", 63);
 		this.entera(e, "avioneta", "fase", 255);
-		this.entera(e, "creeper", "gesto", 7);
-		this.entera(e, "creeper", "hincha", 20);
 		for (Fiera.Especie f : Fiera.Especie.values()) {
-			this.entera(e, f.tipo(), "gesto", 7);
+			if (!f.entera()) {
+				this.entera(e, f.tipo(), "gesto", 7);
+			}
 		}
+		Criatura.TODAS.forEach((cual, valores) -> {
+			this.entera(e, cual, "gesto", 63);
+			this.entera(e, cual, "golpe", 3);
+			this.decimal(e, cual, "ritmo", 4);
+			valores.forEach(v -> this.decimal(e, cual, v, 1));
+		});
 		for (String talla : FigurasBedrock.TALLAS) {
 			this.entera(e, "obra" + talla, "cual", 1023); // Como en los muebles, por encima del tope saldrían con la misma figura.
 			this.entera(e, "obra" + talla, "abierto", 1);
@@ -135,10 +142,10 @@ public final class ExtensionGeyser implements Extension {
 			this.entera(e, "fichas", quince, 32767);
 		}
 		this.giro(e, "fichas");
-		this.entera(e, "cerdo", "cual", 5);
-		this.entera(e, "cerdo", "barro", 1);
-		this.entera(e, "cerdo", "flecha", 1);
-		this.entera(e, "cerdo", "puesto", 6);
+		for (int i = 1; i <= 6; i++) {
+			this.entera(e, "cerdo" + i, "flecha", 1);
+			this.entera(e, "cerdo" + i, "puesto", 6);
+		}
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "pizarra", "p" + i, 14);
 		}
@@ -229,8 +236,8 @@ public final class ExtensionGeyser implements Extension {
 				switch (f.tipo()) {
 					case "persona" -> {
 					}
-					case "creeper" -> cuerpo(figura, ReyCreeper.ANCHO, ReyCreeper.ALTO);
-					case "fiera_arana", "fiera_jabali", "fiera_tortuga" -> {
+					case "rey_creeper" -> cuerpo(figura, Esqueleto.de(f.tipo()).ancho, Esqueleto.de(f.tipo()).alto);
+					case "fiera_arana", "jabali", "fiera_tortuga" -> {
 						Fiera.Especie q = Fiera.Especie.de(f.tipo());
 						cuerpo(figura, q.ancho(), q.alto());
 					}
