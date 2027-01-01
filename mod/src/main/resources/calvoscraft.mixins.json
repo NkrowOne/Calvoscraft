@@ -107,6 +107,7 @@
     "SodiumMenuMixin",
     "TextosFijosMixin",
     "XaeroDatosMixin",
+    "XaeroBrujulaMixin",
     "XaeroLetraMixin",
     "XaeroMarcoMixin",
     "XaeroDimensionMixin",

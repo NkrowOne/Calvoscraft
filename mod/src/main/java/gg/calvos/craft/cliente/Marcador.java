@@ -319,6 +319,25 @@ public final class Marcador {
 		return true;
 	}
 
+	/** Si las letras de la brújula del minimapa son las nuestras. */
+	public static boolean conBrujula() {
+		return Piel.sirve();
+	}
+
+	/** Norte, este, sur y oeste, en el borde del minimapa y con el norte en dorado. @param medio la mitad de lo que mide el mapa, sin el marco, en puntos @param giro hacia dónde mira el mapa, en radianes, como lo cuenta Xaero */
+	public static void brujula(GuiGraphicsExtractor g, float cx, float cy, float medio, double giro, boolean redondo, String[] letras) {
+		g.pose().pushMatrix();
+		g.pose().identity();
+		Pintor p = new Pintor(g);
+		float u = p.unidad(), r = medio / u - 8;
+		for (int i = 0; i < 4; i++) {
+			double a = giro + Math.PI / 2 * i, x = -Math.cos(a), y = -Math.sin(a), k = redondo ? 1 : Math.max(Math.abs(x), Math.abs(y));
+			contorno(p, "gruesa_10", letras[i], cx / u + (float) (x / k) * r, cy / u + (float) (y / k) * r + 3.5F, 1.25F, i == 0 ? 0xFFFFCF4A : 0xFFE4ECFF);
+		}
+		p.fin();
+		g.pose().popMatrix();
+	}
+
 	// ---- Los efectos ----
 
 	/** El cuadro de un efecto, con lo que le queda: azul si ayuda y rojo si perjudica. */

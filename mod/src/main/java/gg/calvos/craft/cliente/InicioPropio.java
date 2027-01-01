@@ -78,7 +78,7 @@ public final class InicioPropio {
 		BotonPropio entrar = new BotonPropio(Clase.DORADO, "Entrar a CalvosCraft", null, NADA, () -> CalvosCraftCliente.entrar(mc, s));
 		entrar.frase = AvisoVersion::conectados;
 		List<BotonPropio> tarjetas = new ArrayList<>(), pie = new ArrayList<>();
-		pulsa(suyas, "menu.singleplayer", tarjetas, Clase.TARJETA, "Un jugador", "salvaje");
+		pulsa(suyas, "menu.singleplayer", tarjetas, Clase.TARJETA, "Un  jugador", "salvaje");   // con un espacio solo, la «j» se pega a la «n»
 		pulsa(suyas, "menu.multiplayer", tarjetas, Clase.TARJETA, "Multijugador", "servidor");
 		suyas.stream().filter(FriendsButton.class::isInstance).findFirst().ifPresent(w -> tarjetas.add(pulsa((FriendsButton) w, Clase.TARJETA, "Amigos", "amigos", () -> peticiones(mc))));
 		tarjetas.add(new BotonPropio(Clase.TARJETA, "Discord", "discord", NADA, () -> ConfirmLinkScreen.confirmLinkNow(s, URI.create(CalvosEnlaces.DISCORD), true)));
