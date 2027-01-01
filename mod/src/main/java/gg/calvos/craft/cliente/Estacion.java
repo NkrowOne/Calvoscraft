@@ -1032,7 +1032,7 @@ enum Estacion {
 					p = Pintor.enPuntos(g);
 					Holder<MobEffect> que = cual < PODERES.size() ? PODERES.get(cual) : principal(r);
 					if (que != null) {
-						p.desde("gruesa_13", I18n.get(que.value().getDescriptionId()) + (cual < PODERES.size() ? "" : " II"), 2 * x + 42, 2 * y + h + 4.6F, 2 * w - 49, vale ? BLANCO : r.tinte.apagado);
+						p.desde("gruesa_13", I18n.get(que.value().getDescriptionId()) + (cual < PODERES.size() ? "" : " II"), 2 * x + 40, 2 * y + h + 4.6F, 2 * w - 44, vale ? BLANCO : r.tinte.apagado);
 					}
 				}
 				p.fin();

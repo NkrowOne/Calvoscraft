@@ -45,7 +45,7 @@ public final class Recipiente {
 	static final float IZQUIERDA = 7.5F, DERECHA = 168.5F;
 	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38, FALTA = 0xFFFFA99C, FALTA_LETRA = 0xFFFFC2B8, BIEN = 0xFF9BF0B4;
 	/** Lo que se ve el filo de las casillas: más en la parte de arriba, que es más clara, para que se distingan igual en las dos. */
-	static final int FILO = 144, FILO_BAJO = 96;
+	static final int FILO = 168, FILO_BAJO = 96;
 	private static final Map<Slot, int[]> ORIGEN = new WeakHashMap<>();
 	private static Recipiente puesto;
 
@@ -613,7 +613,6 @@ public final class Recipiente {
 		casilla(this.p, this.u(x, true), this.u(y, false), fondo, filo);
 	}
 
-	/** Con las medidas en unidades del pintor. */
 	/** El rojo de la casilla de algo que falta. */
 	static final int ROJO = 0xFFB93A33;
 
@@ -629,6 +628,7 @@ public final class Recipiente {
 		p.imagenDe("recipiente/aviso", x + 19.5F, y - 1.5F, 17, FALTA_LETRA);
 	}
 
+	/** Con las medidas en unidades del pintor. */
 	static void casilla(Pintor p, float x, float y, int fondo, int filo) {
 		int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
 		p.imagenDe("recipiente/casilla_" + s, x, y, 36, fondo);
