@@ -7,7 +7,7 @@ import numpy as np
 from animador import M, sueltos
 from criaturas.pelaje import ruido, suave, tono, tonos
 from escultor import curva, giro
-from liso import relleno, unitario
+from liso import esquinas as rumbos, relleno, unitario
 from molde import Molde, _aplanar, _ensancha, _hueco, _marcos, _pesos, _plano, iluminar
 
 
@@ -97,7 +97,7 @@ class Taller(Molde):
         im, brilla = np.zeros((*hay.shape, 4)), np.zeros(hay.shape, bool)
         im[:] = (*color.mean(0), 0)
         im[hay, :3], im[hay, 3], brilla[hay] = color, 255, da
-        self._guarda(c + u * (x0 + x1) / 2 + v * (y0 + y1) / 2 - self._eje, u, v, n, x1 - x0, y1 - y0, im, brilla, hay)
+        self._guarda(c + u * (x0 + x1) / 2 + v * (y0 + y1) / 2 - self._eje, u, v, n, x1 - x0, y1 - y0, im, brilla, hay, rumbos(A[hay] - (x0 + x1) / 2, B[hay] - (y0 + y1) / 2, N, x1 - x0, y1 - y0))
         return self
 
     def _malla(self, M, N, entero, polo_a, polo_b, partes, px=None, sale=3.0, sin=(), tapas=""):
