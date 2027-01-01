@@ -290,6 +290,11 @@ abstract class Partida {
 		return this.todos.stream().filter(p -> p.vivo).toList();
 	}
 
+	/** Los que no se han ido, jueguen o miren. Quien sale sigue en {@link #todos}, pero ya no ve ni oye la partida. */
+	List<Jugador> dentro() {
+		return this.todos.stream().filter(Juegos::sigue).toList();
+	}
+
 	long jugaban() {
 		return this.todos.stream().filter(p -> p.juega).count();
 	}
@@ -305,7 +310,7 @@ abstract class Partida {
 	}
 
 	void suena(SoundEvent cual, float tono) {
-		this.todos.forEach(p -> Juegos.sonar(p.j, cual, 0.8F, tono));
+		this.dentro().forEach(p -> Juegos.sonar(p.j, cual, 0.8F, tono));
 	}
 
 	void polvo(ParticleOptions que, Vec3 donde, int cuantas, double ancho, double alto, double fuerza) {

@@ -216,7 +216,7 @@ final class Esbirros extends Patio {
 	}
 
 	private void decir(Ficha quien, String que) {
-		this.todos.forEach(p -> p.j.sendSystemMessage(Texto.de(quien.color + "&l" + quien.mayuscula() + "&7: &f" + que)));
+		this.dentro().forEach(p -> p.j.sendSystemMessage(Texto.de(quien.color + "&l" + quien.mayuscula() + "&7: &f" + que)));
 	}
 
 	// --- El orden de la pelea -----------------------------------------------------------------------------
@@ -287,7 +287,7 @@ final class Esbirros extends Patio {
 		}
 		this.rejas.getFirst().abierta = true;
 		Ficha f = this.jefes.getFirst().ficha;
-		this.todos.forEach(p -> Juegos.titulo(p.j, this.finalDoble() ? "&6&l¡Vuelven dos!" : f.color + "&l" + f.mayuscula(), "&f" + (this.finalDoble() ? "Derribadlos casi a la vez" : f.cargo), 5, 50, 10));
+		this.dentro().forEach(p -> Juegos.titulo(p.j, this.finalDoble() ? "&6&l¡Vuelven dos!" : f.color + "&l" + f.mayuscula(), "&f" + (this.finalDoble() ? "Derribadlos casi a la vez" : f.cargo), 5, 50, 10));
 		this.suena(SoundEvents.RAID_HORN.value(), 0.8F);
 		this.pasar(Etapa.ENTRADA);
 	}

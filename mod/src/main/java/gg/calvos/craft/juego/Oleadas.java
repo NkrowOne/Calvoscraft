@@ -118,7 +118,7 @@ abstract class Oleadas extends Patio {
 		// La primera, por los lados; desde la segunda, también por la espalda.
 		this.rejas.get(1).abierta = this.rejas.get(3).abierta = true;
 		this.rejas.get(2).abierta = w > 1;
-		this.todos.forEach(p -> Juegos.titulo(p.j, "&e&lOleada " + w, this.avisa(w), 5, 35, 10));
+		this.dentro().forEach(p -> Juegos.titulo(p.j, "&e&lOleada " + w, this.avisa(w), 5, 35, 10));
 		this.suena(SoundEvents.RAID_HORN.value(), 1);
 		this.pasar(true);
 	}
