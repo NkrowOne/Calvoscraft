@@ -1,6 +1,37 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-fiestas-carreras",
+   "version": "2.2",
+   "resumen": "trae a un amigo, fiestas del año y contrarreloj",
+   "apartados": [
+    {
+     "icono": "player_head",
+     "dibujo": "amigos",
+     "titulo": "Trae a un amigo",
+     "cambios": [
+      "Pendiente."
+     ]
+    },
+    {
+     "icono": "firework_rocket",
+     "dibujo": "concurso",
+     "titulo": "Carnaval",
+     "cambios": [
+      "Pendiente."
+     ]
+    },
+    {
+     "icono": "clock",
+     "dibujo": "hora",
+     "titulo": "Contrarreloj",
+     "cambios": [
+      "Pendiente."
+     ]
+    }
+   ]
+  },
+  {
    "id": "guardia-rumores-rango",
    "version": "2.1",
    "resumen": "la guardia de la fortaleza, historia semanal y amigos con solicitud",
