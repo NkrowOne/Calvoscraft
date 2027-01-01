@@ -39,6 +39,8 @@ public final class Rango {
 	/** Cada cuántos tics se mira y cuántas veces seguidas tiene que estar tranquilo, para no coincidir con el aviso de lo que le ha hecho subir. */
 	private static final int CADA = 100, CALMA = 3;
 	private static final int A_LA_VISTA = 160;
+	/** Lo que miden los botones de su ventana. Más anchos, los dos de una fila no caben en la que se dibuja sin el modpack. */
+	private static final int ANCHO = 190;
 
 	/** La del último rango: no sale en la Calvomática ni se canjea. */
 	static final Premios.Aura AURA = new Premios.Aura("estrellas", "Aura de estrellas", Premios.Rareza.CALVA, ParticleTypes.END_ROD);
@@ -219,7 +221,7 @@ public final class Rango {
 		}
 
 		ActionButton boton() {
-			return Ventanas.boton(this.icono, (this.completa() ? "&a✔ " : "&f") + this.nombre, "&7" + this.cada + " · " + (this.lleva != null ? this.lleva : this.van + " de " + this.de), 150, Ventanas.orden(this.orden));
+			return Ventanas.boton(this.icono, (this.completa() ? "&a✔ " : "&f") + this.nombre, "&7" + this.cada + " · " + (this.lleva != null ? this.lleva : this.van + " de " + this.de), ANCHO, Ventanas.orden(this.orden));
 		}
 	}
 
@@ -283,11 +285,11 @@ public final class Rango {
 		List<ActionButton> botones = new ArrayList<>();
 		String[] ahora = sigue == null ? null : conviene(j);
 		if (ahora != null) {
-			botones.add(Ventanas.principal(Ventanas.boton(ahora[0], "&e&l" + ahora[1], "&7" + ahora[2], 220, Ventanas.orden(ahora[3]))));
+			botones.add(Ventanas.principal(Ventanas.boton(ahora[0], "&e&l" + ahora[1], "&7" + ahora[2], ANCHO, Ventanas.orden(ahora[3]))));
 		}
 		// La recomendada ya está arriba, en dorado: no se repite.
 		fuentes(j).stream().filter(f -> ahora == null || !f.orden.equals(ahora[3])).forEach(f -> botones.add(f.boton()));
-		botones.add(Ventanas.discreto(Ventanas.boton("name_tag", "Mis títulos", "&7Elige el que se ve sobre tu cabeza", 150, Ventanas.orden("/perfil titulos"))));
+		botones.add(Ventanas.discreto(Ventanas.boton("name_tag", "Mis títulos", "&7Elige el que se ve sobre tu cabeza", ANCHO, Ventanas.orden("/perfil titulos"))));
 		Ventanas.abrir(j, "&l" + TITULO, true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 2);
 	}
 }
