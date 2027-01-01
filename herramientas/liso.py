@@ -455,22 +455,24 @@ class Liso:
         """Como en escultor.py: la lista de piezas y su dibujo."""
         distintos, salen = {}, []
         for q in self.caras:
-            T, mejor = np.stack((q["u"], q["v"], np.cross(q["v"], q["u"])), 1), None
+            T, modos = np.stack((q["u"], q["v"], np.cross(q["v"], q["u"])), 1), []
             for cara, B in BASES:
                 U, V = T[:, 0], T[:, 1]
                 for k in range(4):
                     R = np.stack((U, V, T[:, 2]), 1) @ B.T
-                    if mejor is None or np.trace(R) > mejor[0] + 1e-6:
-                        mejor = np.trace(R), cara, k, R, B
+                    modos.append((round(-np.trace(R), 6), len(modos), cara, k, R, B))
                     U, V = V, -U
-            _, cara, k, R, B = mejor
-            im = np.round(np.rot90(q["im"], k) / 3).clip(0, 85).astype(np.uint8) * 3
-            ancho, alto = (q["alto"], q["ancho"]) if k % 2 else (q["ancho"], q["alto"])
-            medio = (abs(B[:, 0]) * ancho + abs(B[:, 1]) * alto) / 2
-            c = q["c"] - np.array(eje, float) + 8
-            a, b = c - medio, c + medio
-            if a.min() < -16.001 or b.max() > 32.001:
+            # El giro más pequeño; si así no cabe, el siguiente.
+            for _, _, cara, k, R, B in sorted(modos, key=lambda m: m[:2]):
+                ancho, alto = (q["alto"], q["ancho"]) if k % 2 else (q["ancho"], q["alto"])
+                medio = (abs(B[:, 0]) * ancho + abs(B[:, 1]) * alto) / 2
+                c = q["c"] - np.array(eje, float) + 8
+                a, b = c - medio, c + medio
+                if a.min() >= -16.001 and b.max() <= 32.001:
+                    break
+            else:
                 raise ValueError(f"La figura se sale de lo que admite el juego, de -16 a 32: {a.round(2)} a {b.round(2)}")
+            im = np.round(np.rot90(q["im"], k) / 3).clip(0, 85).astype(np.uint8) * 3
             e = {"from": [round(float(v), 3) for v in a], "to": [round(float(v), 3) for v in b]}
             vuelta = vueltas(R)
             if vuelta:
