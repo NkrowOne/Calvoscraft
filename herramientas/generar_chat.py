@@ -23,7 +23,7 @@ COLUMNA = 12
 # Lo que mide la banda de los avisos destacados y dónde empieza a deshacerse, en píxeles del juego; y lo más transparente que se dibuja.
 ANCHO_BANDA, ANCHO_FIRME, MINIMO = 250, 190, .11
 
-ORO, NOCHE = (255, 205, 74), (22, 28, 48)
+ORO, NOCHE, MENTA = (255, 205, 74), (22, 28, 48), (143, 224, 176)
 # El de la lista de jugadores (cliente/ListaJugadores.java).
 AZUL = (63, 116, 189)
 # nombre: (fondo, color del dibujo)
@@ -177,18 +177,42 @@ def botones(fuentes):
     ]}, indent=1) + "\n")
 
 
-def launcher():
-    """El icono de CalvosCraft Launcher, simplificado para 8 píxeles: la corona del logotipo sobre azul noche, con el borde dorado."""
+def marco(color):
+    """El fondo de los iconos de la lista que dicen desde dónde juega cada uno: azul noche, con el borde de su color."""
     g, d = lienzo(ALTO)
     caja = lambda m, r: [round(v * P) for v in (.25 + m, .25 + m, 8.75 - m, 8.75 - m)] + [round(r * P)]
     *xy, r = caja(0, 2.4)
     d.rounded_rectangle(xy, r, 255)
-    im = tenir(reducir(g), ORO)
+    im = tenir(reducir(g), color)
     g, d = lienzo(ALTO)
     *xy, r = caja(.62, 1.8)
     d.rounded_rectangle(xy, r, 255)
     im.alpha_composite(tenir(reducir(g), NOCHE))
+    return im
+
+
+def launcher():
+    """El icono de CalvosCraft Launcher, simplificado para 8 píxeles: la corona del logotipo."""
+    im = marco(ORO)
     im.alpha_composite(tenir(simbolo("aviso"), ORO))
+    return im
+
+
+def bedrock():
+    """El de quien juega en Minecraft Bedrock: un bloque de piedra base, dibujado por nosotros. No es la marca de Minecraft."""
+    im = marco(MENTA)
+    x, y, a, b, h = 4.5, 4.5, 2.85, 1.5, 2.8  # El vértice de delante, lo que se abre y lo que baja cada cara.
+    y -= h / 2
+    cara = lambda o, u, v: lambda s, t: (o[0] + u[0] * s + v[0] * t, o[1] + u[1] * s + v[1] * t)
+    arriba = cara((x, y - b), (a, b), (-a, b))
+    izquierda, derecha = cara((x - a, y), (a, b), (0, h)), cara((x, y + b), (a, -b), (0, h))
+    # Cada cara y sus manchas, en cuartos del lado: columna, fila, ancho y alto.
+    for punto, color, mancha, sitios in ((arriba, (226, 232, 242), (168, 178, 196), [(0, 1, 2, 1), (2, 2, 1, 2)]), (izquierda, (146, 156, 176), (88, 97, 118), [(0, 0, 1, 2), (2, 2, 2, 1)]), (derecha, (98, 108, 130), (56, 64, 86), [(1, 0, 2, 1), (0, 3, 2, 1), (3, 2, 1, 1)])):
+        for tono, cajas in ((color, [(0, 0, 4, 4)]), (mancha, sitios)):
+            g, d = lienzo(ALTO)
+            for c, f, w, k in cajas:
+                d.polygon([tuple(v * P for v in punto(s / 4, t / 4)) for s, t in ((c, f), (c + w, f), (c + w, f + k), (c, f + k))], 255)
+            im.alpha_composite(tenir(reducir(g), tono))
     return im
 
 
@@ -208,13 +232,13 @@ def escudo(lado=ALTO):
     return im
 
 
-def letrero():
-    """El icono del launcher y su nombre en dos líneas, para la lista de jugadores de quien no tiene el modpack. Mide 9 píxeles del juego, como su fila."""
+def letrero(dibujo, arriba, abajo, tono):
+    """El icono del launcher o el de Bedrock y su nombre en dos líneas, para la lista de jugadores de quien no tiene el modpack. Mide 9 píxeles del juego, como su fila."""
     k, alto = 4, 9
     letra = ImageFont.truetype(str(LETRA), round(4.6 * k * 4))
-    im = Image.new("RGBA", (round((10 + letra.getlength("CalvosCraft") / k / 4) * k) + 1, alto * k))
-    im.alpha_composite(launcher(), (0, 2))
-    for texto, base, color in (("Launcher", 4.1, (214, 224, 245)), ("CalvosCraft", 8.3, ORO)):
+    im = Image.new("RGBA", (round((10 + max(map(letra.getlength, (arriba, abajo))) / k / 4) * k) + 1, alto * k))
+    im.alpha_composite(dibujo, (0, 2))
+    for texto, base, color in ((arriba, 4.1, (214, 224, 245)), (abajo, 8.3, tono)):
         g = Image.new("L", (im.width * 4, im.height * 4))
         ImageDraw.Draw(g).text((10 * k * 4, base * k * 4), texto, 255, letra, anchor="ls")
         im.alpha_composite(tenir(g.resize(im.size, Image.Resampling.LANCZOS), color))
@@ -289,11 +313,12 @@ def main():
     hoja("banda_fin", [("banda", resto)], BANDA + 1, 9, 8, "chat")
     hoja("launcher", [("launcher", launcher())], BANDA + 2, 8, 7, "chat")
     textos["calvoscraft.chat.launcher"] = chr(BANDA + 2) + hueco(2)
-    hoja("letrero", [("letrero", letrero())], BANDA + 3, 9, 8, "chat")
+    hoja("letrero", [("letrero", letrero(launcher(), "Launcher", "CalvosCraft", ORO))], BANDA + 3, 9, 8, "chat")
+    hoja("letrero_bedrock", [("letrero_bedrock", letrero(bedrock(), "Minecraft", "Bedrock", MENTA))], BANDA + 5, 9, 8, "chat")
     hoja("escudo", [("admin", escudo(P))], BANDA + 4, 8, 7, "chat")
     textos["calvoscraft.chat.admin"] = chr(BANDA + 4) + hueco(2)
     # Los mismos distintivos, para la lista de jugadores del modpack (cliente/ListaJugadores.java).
-    for nombre, dibujo in (("launcher", launcher()), ("escudo", escudo(64))):
+    for nombre, dibujo in (("launcher", launcher()), ("bedrock", bedrock()), ("escudo", escudo(64))):
         lista = RES / f"calvoscraft/textures/gui/lista/{nombre}.png"
         dibujo.save(lista, optimize=True)
         lista.with_name(f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')

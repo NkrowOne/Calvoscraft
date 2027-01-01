@@ -89,7 +89,7 @@ public final class Proteccion {
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
 	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
-	private static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
+	static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
 	/** Lienzos y estatuas del mod de decoración. */
 	private static final Set<String> DE_PIE = Set.of("eu.pb4.polydecorations.item.CanvasItem", "eu.pb4.polydecorations.item.StatueItem");
 	/** Lo que tarda en poder repetirse el mismo aviso. */
@@ -463,6 +463,12 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && (atiende(e) || e.entityTags().contains(MesasCasino.CARRERA)) && Formularios.repetido(sp)) {
 				return InteractionResult.SUCCESS;
 			}
@@ -554,12 +560,22 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.FAIL;
+			}
 			if (golpea(j) && atiende(e)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}
 			if (e.entityTags().contains(Suelto.ETIQUETA) && j instanceof ServerPlayer sp) {
 				Suelto.clicEn(sp, e, true);
+				return InteractionResult.FAIL;
+			}
+			if (e.entityTags().contains(Vida.VECINO) && j instanceof ServerPlayer sp) {
+				Vecinos.golpear(sp, e);
 				return InteractionResult.FAIL;
 			}
 			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA) && !Vida.sePelea(e)) {

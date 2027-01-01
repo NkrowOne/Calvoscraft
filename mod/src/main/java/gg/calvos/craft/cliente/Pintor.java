@@ -138,7 +138,16 @@ final class Pintor {
 		this.poner(new Velo(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, this.color(color)));
 	}
 
+	/** Con las esquinas rectas, el grosor va en puntos enteros de la pantalla: así los cuatro lados miden lo mismo. */
 	void borde(float x, float y, float w, float h, float radio, float grosor, int color) {
+		if (radio == 0) {
+			float a = this.encajar(x), b = this.encajar(y), c = this.encajar(x + w), d = this.encajar(y + h), t = Math.max(1, Math.round(grosor * this.escala)) / this.escala;
+			this.caja(a, b, c - a, t, 0, color);
+			this.caja(a, d - t, c - a, t, 0, color);
+			this.caja(a, b + t, t, d - b - 2 * t, 0, color);
+			this.caja(c - t, b + t, t, d - b - 2 * t, 0, color);
+			return;
+		}
 		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, 1 / this.escala, this.color(color), this.color(color), false));
 	}
 
@@ -278,6 +287,16 @@ final class Pintor {
 	/** Si nuestra letra tiene todos sus signos. Un nombre con unos signos de cada letra queda peor que entero en la de Minecraft. */
 	static boolean tiene(String texto) {
 		return texto.chars().allMatch(c -> c >= ' ' && c <= '~' || "¡ª«·º»¿ÁÉÍÑÓ×ÚÜáéíñóúü…".indexOf(c) >= 0);
+	}
+
+	/** Centrado y con un contorno oscuro en lugar de un fondo, para que se lea encima de cualquier cosa. */
+	void contorno(String letra, String t, float cx, float base, float grosor, int color) {
+		float x = cx - this.mide(letra, t) / 2F;
+		for (int i = 0; i < 8; i++) {
+			double giro = Math.PI / 4 * i;
+			this.texto(letra, t, x + grosor * (float) Math.cos(giro), base + grosor * (float) Math.sin(giro), 0xFF0A1430);
+		}
+		this.texto(letra, t, x, base, color);
 	}
 
 	/** Centrado, con la letra de Minecraft. */

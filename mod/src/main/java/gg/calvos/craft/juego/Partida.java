@@ -93,9 +93,9 @@ abstract class Partida {
 			return Fiestas.breve(this, this.corto);
 		}
 
-		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
+		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 11 ya no se usan, y el 13 y el 14 tampoco. */
 		int sitio() {
-			return this == CREEPER || this == ESBIRROS || this == GUARDIA ? 7 : 9 + this.ordinal();
+			return this == CREEPER || this == ESBIRROS || this == GUARDIA ? 12 : this == PATATA ? 15 : this == MENU ? 16 : 17 + this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -191,16 +191,15 @@ abstract class Partida {
 	private static final Map<Integer, Integer> RODEADOS = new HashMap<>();
 
 	/** A cuántos bloques del centro se pone quien mira. */
-	private static final int MIRADOR = 16;
 
 	final Tipo tipo;
 	final ServerLevel nivel;
 	final JsonObject datos;
 	final int cx;
 	final int suelo;
-	final int grada;
 	final RandomSource azar;
 	final List<Jugador> todos = new ArrayList<>();
+	final Gradas gradas;
 	/** Tics desde que se puede jugar. */
 	int t;
 	/** Lo que se lee encima de la barra de objetos, y hasta cuándo. */
@@ -213,8 +212,8 @@ abstract class Partida {
 		this.datos = ESCENARIOS.getAsJsonObject(tipo.escenario);
 		this.cx = tipo.sitio() * ENTRE;
 		this.suelo = ALTURA + this.datos.get("suelo").getAsInt();
-		this.grada = ALTURA + this.datos.get("grada").getAsInt();
 		this.azar = nivel.getRandom();
+		this.gradas = new Gradas(this);
 	}
 
 	/** Lo esculpido de todos los escenarios, al arrancar el servidor. */
@@ -274,19 +273,14 @@ abstract class Partida {
 		return this.encima(this.cx + 0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r);
 	}
 
-	/** Desde donde se ve todo el escenario: en el aire, asomado a él. Al norte no, si lo tapa el escenario. */
-	Vec3 mirador() {
-		int tapa = this.datos.has("sin_grada") ? this.datos.get("sin_grada").getAsInt() : 0;
-		double a = Math.toRadians(-90 + tapa + this.azar.nextDouble() * (360 - 2 * tapa));
-		return new Vec3(this.cx + 0.5 + Math.cos(a) * MIRADOR, this.suelo + 13, 0.5 + Math.sin(a) * MIRADOR);
+	/** En qué piso del escenario está, de arriba abajo. */
+	int piso(ServerPlayer j) {
+		return 0;
 	}
 
-	/** Lo más bajo que puede volar ahí quien mira: sobre el escenario, por encima de los que juegan. */
-	double minima(ServerPlayer j) {
-		if (this.lejos(j) > 24) {
-			return this.grada - 3;
-		}
-		return this.vivos().stream().mapToDouble(p -> p.j.getY()).max().orElse(this.suelo + 1) + 5;
+	/** La altura de ese piso. */
+	int suelo(int piso) {
+		return this.suelo;
 	}
 
 	Vec3 encima(double x, double z) {
@@ -644,6 +638,16 @@ abstract class Partida {
 			return i;
 		}
 
+		@Override
+		int piso(ServerPlayer j) {
+			return j.getY() > this.pisos[0] - 1 ? 0 : j.getY() > this.pisos[1] - 1 ? 1 : 2;
+		}
+
+		@Override
+		int suelo(int piso) {
+			return this.pisos[piso];
+		}
+
 		private boolean esPiso(int y) {
 			return y == this.pisos[0] || y == this.pisos[1] || y == this.pisos[2];
 		}
@@ -669,7 +673,7 @@ abstract class Partida {
 			}
 			if (this.t > PRISA && this.t % 2 == 0) {
 				Set<Integer> con = new HashSet<>();
-				this.vivos().forEach(p -> con.add(p.j.getY() > this.pisos[0] - 1 ? this.pisos[0] : p.j.getY() > this.pisos[1] - 1 ? this.pisos[1] : this.pisos[2]));
+				this.vivos().forEach(p -> con.add(this.pisos[this.piso(p.j)]));
 				for (int y : con) {
 					for (int k = 0; k < 1 + (this.t - PRISA) / 300; k++) {
 						double a = this.azar.nextDouble() * Math.PI * 2, r = Math.sqrt(this.azar.nextDouble()) * this.plato;

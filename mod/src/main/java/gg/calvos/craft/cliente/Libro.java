@@ -192,7 +192,7 @@ public final class Libro {
 		} else {
 			// Las casillas que quedan libres en la última página.
 			for (int i = Math.min(FILAS * COLUMNAS, cuantas - pagina * FILAS * COLUMNAS); i < FILAS * COLUMNAS; i++) {
-				p.borde(a + 2 * CASILLA * (i % COLUMNAS) + 1, b + 2 * CASILLA * (i / COLUMNAS) + 1, 46, 46, 8, 1, ARGB.color(34, t.contorno));
+				p.borde(a + 2 * CASILLA * (i % COLUMNAS) + 1, b + 2 * CASILLA * (i / COLUMNAS) + 1, 46, 46, 0, 1, ARGB.color(34, t.contorno));
 			}
 		}
 		if (paginas > 1 && !variantes) {
@@ -224,11 +224,8 @@ public final class Libro {
 			// La receta que se puede hacer, en una casilla clara; la que no, en una apagada.
 			boolean vale = !q.contains("uncraftable");
 			Pintor p = Pintor.enPuntos(g);
-			if (vale) {
-				p.caja(a + 1, b + 2, 46, 46, 8, 0x38000000);
-			}
-			p.caja(a + 1, b + 1, 46, 46, 8, vale ? ARGB.srgbLerp(.10F, t.casilla, 0xFFFFFFFF) : ARGB.color(64, t.pie2));
-			p.borde(a + 1, b + 1, 46, 46, 8, 1, ARGB.color(vale ? 190 : 60, t.contorno));
+			p.caja(a + 1, b + 1, 46, 46, 0, vale ? ARGB.srgbLerp(.10F, t.casilla, 0xFFFFFFFF) : ARGB.color(64, t.pie2));
+			p.borde(a + 1, b + 1, 46, 46, 0, 1, ARGB.color(vale ? 190 : 60, t.contorno));
 			p.fin();
 			return true;
 		}
@@ -282,16 +279,16 @@ public final class Libro {
 		float a = 2 * x, b = 2 * y;
 		Pintor p = Pintor.enPuntos(g);
 		if (!vale) {
-			p.caja(a + 2, b + 2, 44, 44, 7, ARGB.color(encima ? 20 : 70, t.cuerpo));
+			p.caja(a + 2, b + 2, 44, 44, 0, ARGB.color(encima ? 20 : 70, t.cuerpo));
 		}
 		if (varias) {
-			p.caja(a + 27, b + 36, 18, 9, 4.5F, ARGB.color(225, t.pie2));
+			p.caja(a + 27, b + 36, 18, 9, 0, ARGB.color(225, t.pie2));
 			for (int i = 0; i < 3; i++) {
 				p.caja(a + 30.5F + 4.5F * i, b + 39, 3, 3, 1.5F, Recipiente.BLANCO);
 			}
 		}
 		if (encima) {
-			p.borde(a + 1, b + 1, 46, 46, 8, 2, 0xFFFFFFFF);
+			p.borde(a + 1, b + 1, 46, 46, 0, 2, 0xFFFFFFFF);
 		}
 		p.fin();
 	}
@@ -329,7 +326,7 @@ public final class Libro {
 		float x = 2 * s.x, y = 2 * s.y;
 		Pintor p = Pintor.enPuntos(g);
 		if (delante) {
-			p.caja(x, y, 32, 32, 3, ARGB.color(resultado ? 120 : 70, resultado ? ARGB.srgbLerp(.5F, t.casilla, t.pie2) : ARGB.srgbLerp(.5F, t.casilla, Recipiente.ROJO)));
+			p.caja(x, y, 32, 32, 0, ARGB.color(resultado ? 120 : 70, resultado ? ARGB.srgbLerp(.5F, t.casilla, t.pie2) : ARGB.srgbLerp(.5F, t.casilla, Recipiente.ROJO)));
 			if (!resultado) {
 				Recipiente.signoFalta(p, x - 2, y - 2);
 			}
