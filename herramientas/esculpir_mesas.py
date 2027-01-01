@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Las mesas del Casino: Veintiuna, la ruleta y la taquilla de la carrera de cerdos, con el público y la flecha que señala el cerdo elegido (ver MesasCasino.java). Los cerdos, en criaturas/cerdo.py.
+"""Las mesas del Casino: Veintiuna, la ruleta y la taquilla de la carrera de cerdos, con los dorsales (ver MesasCasino.java).
 
   python3 esculpir_mesas.py [cual…]
 
@@ -221,8 +221,19 @@ def cerdos():
     return re.findall(r'"([^"]+)"', leer("CarreraCerdos", "CERDOS"))
 
 
-def flecha():
-    """La que señala a cada uno el cerdo por el que ha apostado."""
+def dorsales():
+    """La piel, el paño y lo de la cabeza de cada cerdo: ver cerdos.py. La piel va en el hueco de la silla, así que el cerdo es el de Minecraft y quien no tiene los gráficos lo ve sin pintar."""
+    hojas = RES / "textures/entity/equipment/pig_saddle"
+    hojas.mkdir(parents=True, exist_ok=True)
+    (RES / "equipment").mkdir(parents=True, exist_ok=True)
+    dibujos.barro().save(hojas / "barro.png", optimize=True)
+    for i in range(6):
+        dibujos.piel(i).convert("RGB").quantize(255).save(hojas / f"dorsal_{i + 1}.png", optimize=True)
+        for barro in (False, True):
+            capas = [{"texture": f"calvoscraft:dorsal_{i + 1}"}] + [{"texture": "calvoscraft:barro"}] * barro
+            (RES / f"equipment/dorsal_{i + 1}{'_barro' * barro}.json").write_text(json.dumps({"layers": {"pig_saddle": capas}}) + "\n")
+        elementos, im = dibujos.modelo(dibujos.GORROS[i])
+        guardar(f"suerte/gorro_{i + 1}", elementos, {"t": im})
     elementos, im = dibujos.modelo(dibujos.flecha(), (0, 8, 0))
     guardar("suerte/flecha", elementos, {"t": im})
 
@@ -282,7 +293,7 @@ def taquilla():
     guardar("suerte/taquilla", elementos, {"t": ims, "r": tablero()})
 
 
-PIEZAS = [mesa_veintiuna, mesa_ruleta, plato, flecha, jardin, taquilla]
+PIEZAS = [mesa_veintiuna, mesa_ruleta, plato, dorsales, jardin, taquilla]
 
 if __name__ == "__main__":
     pedidas = [f for f in PIEZAS if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]]

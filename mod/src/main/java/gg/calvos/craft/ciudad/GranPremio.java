@@ -51,7 +51,7 @@ public final class GranPremio {
 	private final Globo sencillo;
 	private int t;
 
-	private GranPremio(ServerLevel nivel, UUID quien, String nombre, Component cara, String premio, Item cae, boolean mayor, Vec3 donde) {
+	private GranPremio(ServerLevel nivel, UUID quien, String nombre, Component cara, String premio, Item cae, boolean mayor, Vec3 donde, float rumbo) {
 		this.nivel = nivel;
 		this.quien = quien;
 		this.cae = cae;
@@ -65,12 +65,17 @@ public final class GranPremio {
 		this.letras = this.letrero(Component.empty().append(Component.literal(nombre).withColor(0xFFFFFF)).append("\n").append(Texto.de("&e" + premio)), true);
 		this.formas(0.01F, 0);
 		ServerPlayer j = nivel.getServer().getPlayerList().getPlayer(quien);
+		boolean gira = Float.isNaN(rumbo);
 		double dx = j == null ? 0 : j.getX() - donde.x, dz = j == null ? 1 : j.getZ() - donde.z;
-		this.enBedrock = new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("casino/gran_premio")).con("giro", (float) Math.toDegrees(Math.atan2(-dx, dz)));
+		this.enBedrock = new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra("casino/gran_premio")).con("giro", gira ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : rumbo);
 		this.enBedrock.poner(this.sitio.x, this.sitio.y + 1.5 * NORMAL, this.sitio.z);
-		this.sencillo = Globo.aviso(nivel, "&6&l¡GRAN PREMIO!\n&f" + nombre + "\n&e" + premio, 1, q -> !Adorno.conGraficos(q)).poner(nivel, this.sitio.x, this.sitio.y - 0.4, this.sitio.z);
-		for (Entity e : List.of(this.rayos, this.trofeo, this.cara, this.letras)) {
+		this.sencillo = Globo.aviso(nivel, "&6&l¡GRAN PREMIO!\n&f" + nombre + "\n&e" + premio, 1, q -> !Adorno.conGraficos(q)).fijo(rumbo).poner(nivel, this.sitio.x, this.sitio.y - 0.4, this.sitio.z);
+		for (Display e : List.of(this.rayos, this.trofeo, this.cara, this.letras)) {
 			e.setPos(this.sitio);
+			if (!gira) {
+				e.setBillboardConstraints(Display.BillboardConstraints.FIXED);
+				e.setYRot(rumbo);
+			}
 			Vida.pasajera(nivel, e);
 		}
 	}
@@ -121,8 +126,9 @@ public final class GranPremio {
 	 * @param mayor si es de los que se anuncian a todo el servidor
 	 * @param suena si lleva la fanfarria: las tragaperras ya tienen la suya
 	 * @param donde encima del juego: el trofeo se apoya ahí
+	 * @param rumbo hacia dónde mira el juego, o {@link Globo#GIRA} si se juega desde cualquier lado
 	 */
-	public static void celebrar(UUID quien, String nombre, Component cara, String premio, Item cae, boolean mayor, boolean suena, Vec3 donde) {
+	public static void celebrar(UUID quien, String nombre, Component cara, String premio, Item cae, boolean mayor, boolean suena, Vec3 donde, float rumbo) {
 		// Uno por juego: si aún está el de antes, se quita.
 		TODOS.removeIf(g -> {
 			boolean pisa = g.quien.equals(quien) || g.sitio.distanceToSqr(donde) < 4;
@@ -131,7 +137,7 @@ public final class GranPremio {
 			}
 			return pisa;
 		});
-		TODOS.add(new GranPremio(CalvosCraft.servidor().overworld(), quien, nombre, cara, premio, cae, mayor, donde));
+		TODOS.add(new GranPremio(CalvosCraft.servidor().overworld(), quien, nombre, cara, premio, cae, mayor, donde, rumbo));
 		if (suena) {
 			SonidoCasino.premio(donde, quien, mayor);
 		}

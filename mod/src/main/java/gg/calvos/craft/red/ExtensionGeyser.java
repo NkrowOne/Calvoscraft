@@ -42,7 +42,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel"), Criatura.TODAS.keySet().stream())
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel"), Criatura.TODAS.keySet().stream())
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -145,10 +145,10 @@ public final class ExtensionGeyser implements Extension {
 			this.entera(e, "fichas", quince, 32767);
 		}
 		this.giro(e, "fichas");
-		for (int i = 1; i <= 6; i++) {
-			this.entera(e, "cerdo" + i, "flecha", 1);
-			this.entera(e, "cerdo" + i, "puesto", 6);
-		}
+		this.entera(e, "cerdo", "cual", 5);
+		this.entera(e, "cerdo", "barro", 1);
+		this.entera(e, "cerdo", "flecha", 1);
+		this.entera(e, "cerdo", "puesto", 6);
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "pizarra", "p" + i, 14);
 		}
@@ -184,6 +184,7 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "cifras", "monedas", 99999);
 		this.entera(e, "cifras", "resta", 1);
 		this.decimal(e, "cifras", "talla", 4);
+		this.giro(e, "cifras");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = new MapaBedrock.Avisador() {

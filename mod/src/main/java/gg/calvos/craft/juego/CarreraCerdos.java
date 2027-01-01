@@ -1,7 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.ciudad.GuionCerdo;
+import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.MarcadorCarrera;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.SonidoSuerte;
@@ -9,7 +9,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
@@ -29,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * La carrera de cerdos del jardín del Casino. Mientras haya alguien cerca, corren una detrás de otra, con apuestas o sin ellas. Lo que paga cada cerdo cambia en cada una.
- * Al acabar la cuenta atrás se sortea el ganador y se escribe todo lo que va a pasar hasta que vuelven del podio, en un {@link GuionCerdo} por cerdo. Para la siguiente se puede apostar desde que hay ganador.
+ * Al acabar la cuenta atrás se sortea el ganador y se calcula la carrera entera, con sus adelantamientos. Para la siguiente se puede apostar desde que hay ganador.
  * Lo que se ve está en {@link MesasCasino.Pista}, {@link MarcadorCarrera} y {@link TiraCarrera}, y las apuestas, en {@link MenuCarrera}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
  */
 final class CarreraCerdos {
@@ -41,22 +40,16 @@ final class CarreraCerdos {
 	private static final String JUEGO = "Carrera de cerdos";
 	/** En tics: lo que hay entre una carrera y otra, sin contar el podio, y lo que se espera si alguien ha apostado y ya no queda nadie eligiendo: menos si todos están ya en la pista. */
 	private static final int ESPERA = 25 * 20, LISTOS = 12 * 20, EN_PISTA = 4 * 20;
-	private static final int SALE = 40, CORRE = 260, ENSENA = 17 * 20;
-	/** Hasta dónde se cuenta a quien está junto a la taquilla y a qué distancia se fijan en alguien los cerdos que esperan. */
-	private static final double LEJOS = 8, MIRAN = 7;
+	private static final int SALE = 40, CORRE = 260, ENSENA = 13 * 20;
+	private static final double LEJOS = 8;
 	/** Cuántas veces cambia de ritmo cada cerdo, cada cuántos bloques se apunta por dónde va y entre cuántas carreras se elige la más reñida. */
 	private static final int TRAMOS = 8, INTENTOS = 16;
 	private static final double PASO = 0.25;
 	/** Lo que tarda en levantarse el que se lleva una valla por delante. */
 	private static final int LEVANTARSE = 16;
-	/** Lo que dura escarbar antes de salir. */
-	private static final int PREPARA = 28;
-	/** Lo que tardan en darse la vuelta en su cajón, en parar después de la meta y en saltar al podio. */
-	private static final int SE_GIRA = 15, FRENA = 24, SALTO = 16;
-	/** Lo que dura celebrarlo, lo que pasa entre uno y otro al subir al podio y al bajar, y lo que está arriba el ganador. */
-	private static final int CELEBRA = 48, SUBEN_CADA = 12, BAJAN_CADA = 6, ARRIBA = 2 * CELEBRA;
-	/** Con el resultado puesto: cuándo se levantan los que se han sentado al perder y cuándo han llegado ya todos. */
-	private static final int SE_LEVANTAN = 200, LLEGAN = 48;
+	/** Con el resultado puesto: cuándo sale hacia el podio cada uno de los tres primeros, cuándo bajan, lo que tardan en llegar corriendo hasta su pie y lo que dura el salto. */
+	private static final int[] AL_PODIO = {78, 62, 48};
+	private static final int DEL_PODIO = 214, PASEO = 30, SALTO = 14;
 	/** Cuántos ganadores se recuerdan. */
 	static final int RECIENTES = 6;
 	private static final List<Integer> CERDOS_EN_ORDEN = IntStream.range(0, CERDOS.size()).boxed().toList();
@@ -92,10 +85,7 @@ final class CarreraCerdos {
 	private static double[] tropieza = new double[CERDOS.size()];
 	private static final int[] LLEGA = new int[CERDOS.size()];
 	private static final double[] VA = new double[CERDOS.size()];
-	/** Lo que hace cada uno desde la salida, y cuándo saltan al podio los tres primeros y cuándo bajan, con el resultado puesto. */
-	private static final GuionCerdo[] GUION = new GuionCerdo[CERDOS.size()];
-	private static final int[] SUBEN = new int[3];
-	private static int bajan;
+	private static final boolean[] CAIDO = new boolean[CERDOS.size()];
 	/** Lo que se está contando, hasta cuándo, y quién iba primero. */
 	private static String cuenta = "";
 	private static int hasta, primero;
@@ -143,6 +133,7 @@ final class CarreraCerdos {
 		return GANAN[cuotas.get(cerdo)];
 	}
 
+
 	/** Los últimos ganadores, el más reciente primero. */
 	static List<Integer> ganadores() {
 		return List.copyOf(GANADORES);
@@ -183,7 +174,7 @@ final class CarreraCerdos {
 		jugada.alIrse(() -> marcharse(a));
 		APUESTAS.add(a);
 		MesasCasino.pista().senalar(a.quien, cerdo);
-		Suerte.cuenta(-monedas, 0.8F, j.position().add(0, 2.4, 0));
+		Suerte.cuenta(-monedas, 0.8F, j.position().add(0, 2.4, 0), Globo.GIRA);
 		SonidoSuerte.sonar(j.position(), a.quien, "mesas.fichas", 0.8F, 1, SoundEvents.CHAIN_PLACE, 8, 0.35F);
 		return null;
 	}
@@ -195,7 +186,7 @@ final class CarreraCerdos {
 			APUESTAS.remove(a);
 			MesasCasino.pista().quitar(a.quien);
 		} else {
-			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta());
+			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta(), Globo.GIRA);
 		}
 	}
 
@@ -211,7 +202,7 @@ final class CarreraCerdos {
 			case APUESTAS -> faltan;
 			case SALIDA -> "&e¡Preparados!";
 			case CARRERA -> "&fVa primero &e" + CERDOS.get(marcado.getFirst());
-			case RESULTADO -> t < bajan ? "&f¡Gana &e" + CERDOS.get(ganador) + "&f!" : faltan;
+			case RESULTADO -> t < AL_PODIO[0] + PASEO + 60 ? "&f¡Gana &e" + CERDOS.get(ganador) + "&f!" : faltan;
 		});
 	}
 
@@ -243,11 +234,10 @@ final class CarreraCerdos {
 		t = ESPERA;
 		marcado = CERDOS_EN_ORDEN;
 		MesasCasino.Pista pista = MesasCasino.pista();
-		Arrays.fill(VA, 0);
 		for (int i = 0; i < VA.length; i++) {
+			VA[i] = -MesasCasino.Pista.MEDIA;
 			pista.manchar(i, false);
-			pista.mover(i, -MesasCasino.Pista.MEDIA);
-			pista.hacer(i, null, 1);
+			pista.mover(i, VA[i], 0, 0);
 		}
 		pista.sentar();
 		pista.sinNumeros();
@@ -293,7 +283,6 @@ final class CarreraCerdos {
 				tropieza = cae;
 			}
 		}
-		escribir(MesasCasino.pista());
 	}
 
 	/** En qué tic pasa por cada punto un cerdo que llega en ese: con un ritmo que va cambiando, más despacio en el barro y en la vuelta, y parado un momento donde tropieza. */
@@ -346,67 +335,13 @@ final class CarreraCerdos {
 		return k > tic.length - 1 ? (tic.length - 1) * PASO : (k - 1 + (t - tic[k - 1]) / (tic[k] - tic[k - 1])) * PASO;
 	}
 
-	/** En qué tic de la carrera pasa ese cerdo por ahí. Donde tropieza, al llegar. */
-	private static double cuando(int c, double s) {
-		int k = Math.min((int) (s / PASO), plan[c].length - 2);
-		boolean cae = tropieza[c] > 0 && k * PASO <= tropieza[c] && (k + 1) * PASO > tropieza[c];
-		return plan[c][k] + (s / PASO - k) * (plan[c][k + 1] - plan[c][k] - (cae ? LEVANTARSE : 0));
-	}
-
-	/** Lo que lleva recorrido ese cerdo en ese tic de la carrera; pasada la meta, frena hasta parar en su cajón. */
+	/** Lo que lleva recorrido ese cerdo; pasada la meta, va frenando hasta volver a su sitio. */
 	private static double va(int c, int tic) {
 		if (tic <= LLEGA[c]) {
 			return recorrido(plan[c], tic);
 		}
-		double meta = MesasCasino.pista().hastaMeta(), queda = Math.max(0, 1 - (double) (tic - LLEGA[c]) / FRENA);
-		return meta + (MesasCasino.pista().hastaCasa() - meta) * (1 - queda * queda);
-	}
-
-	/** Los cerdos en el orden en el que llegan. */
-	private static List<Integer> llegada() {
-		return IntStream.range(0, LLEGA.length).boxed().sorted(Comparator.comparingInt(c -> LLEGA[c])).toList();
-	}
-
-	/** Escribe lo que hace cada uno hasta que vuelve a su cajón. Al podio sube primero el tercero y, al final, el ganador; los que se quedan sin podio se sientan. */
-	private static void escribir(MesasCasino.Pista pista) {
-		int meta = SALE + CORRE, fin = meta + ENSENA;
-		for (int i = 0; i < GUION.length; i++) {
-			int c = i;
-			GuionCerdo g = GUION[c] = new GuionCerdo(pista, c, fin);
-			g.hasta(c + 1).gira(0.5, SE_GIRA); // cada uno a su aire
-			g.hace(g.va(), SALE + GuionCerdo.RETRASO, "prepara", (float) PREPARA / (SALE - g.va()));
-			g.hasta(SALE).carrera(s -> cuando(c, s), tic -> va(c, (int) tic), LLEGA[c] + FRENA, tropieza[c], LEVANTARSE);
-		}
-		List<Integer> orden = llegada();
-		int sube = 0, vuelta = 0;
-		for (int k = 2; k >= 0; k--) {
-			GuionCerdo g = GUION[orden.get(k)];
-			int tarda = g.alPodio(k), espera = k == 0 ? CELEBRA : 0;
-			sube = Math.max(sube + SUBEN_CADA, g.va() + SE_GIRA + espera + tarda);
-			int sale = sube - tarda;
-			if (k == 0) { // Mientras suben los otros, lo celebra de cara a la grada.
-				int media = SE_GIRA / 2, libre = sale - media - g.va() - media;
-				g.gira(0.25, media).hace(g.va(), g.va() + libre, "celebra", (float) CELEBRA * Math.max(1, Math.round((float) libre / CELEBRA)) / libre);
-				g.hasta(sale - media).gira(0.5, media);
-			} else {
-				g.sigue(g.va(), sale - SE_GIRA, orden.getFirst()).hasta(sale - SE_GIRA).gira(0.5, SE_GIRA);
-			}
-			int arriba = g.sube(k, sube, SALTO);
-			SUBEN[k] = sube - meta;
-			g.hace(arriba, k == 0 ? fin : arriba + CELEBRA, "celebra", 1);
-			vuelta = Math.max(vuelta, SALTO + g.aCasa(k));
-		}
-		bajan = Math.min(SUBEN[0] + SALTO + ARRIBA, ENSENA - vuelta - 2 * BAJAN_CADA - 2);
-		for (int k = 0; k < orden.size(); k++) {
-			GuionCerdo g = GUION[orden.get(k)];
-			if (k > 2) {
-				g.gira(0.5, SE_GIRA).hace(g.va(), meta + SE_LEVANTAN + 12 * k, "pierde", 1);
-				g.sigue(meta + SE_LEVANTAN + 12 * k, fin, orden.getFirst()).hasta(fin - 2 * SE_GIRA + 4 * (k - 3)).gira(1, SE_GIRA);
-			} else { // Baja primero el que tiene el paso más corto.
-				int baja = meta + bajan + BAJAN_CADA * (k == 1 ? 0 : k == 0 ? 1 : 2);
-				g.sigue(k == 0 ? fin : g.va() + CELEBRA, baja, orden.getFirst()).hace(baja, fin, null, 1).hasta(baja).baja(k, SALTO);
-			}
-		}
+		double meta = (plan[c].length - 1) * PASO;
+		return meta + (MesasCasino.pista().hastaCasa() - meta) * (1 - Math.exp(-(tic - LLEGA[c]) / 20.0));
 	}
 
 	/** De primero a último, ahora mismo. */
@@ -436,15 +371,10 @@ final class CarreraCerdos {
 			TiraCarrera.ver(cerca);
 			pista.vestir();
 		}
+		pista.apuntar(s, reloj);
 		if (!cerca.isEmpty() && (fase == Fase.LIBRE || fase == Fase.APUESTAS)) {
 			esperar(pista, reloj);
 		}
-		avanzar(pista);
-		pista.tick();
-		pista.apuntar(s, reloj);
-	}
-
-	private static void avanzar(MesasCasino.Pista pista) {
 		switch (fase) {
 			case LIBRE -> {
 				if (!cerca.isEmpty() || !APUESTAS.isEmpty()) {
@@ -478,11 +408,16 @@ final class CarreraCerdos {
 				}
 			}
 			case SALIDA -> {
-				actuar(pista, ++t);
+				t++;
+				for (int c = 0; c < VA.length; c++) { // Se dan la vuelta y se colocan, cada uno a su aire.
+					VA[c] = -MesasCasino.Pista.MEDIA * (1 - Math.clamp((t - 2.0 * c) / (SALE - 14), 0, 1));
+					pista.mover(c, VA[c], 0, 0);
+				}
 				if (t >= SALE) {
 					fase = Fase.CARRERA;
 					t = hasta = 0;
 					primero = -1;
+					Arrays.fill(CAIDO, false);
 					Arrays.fill(CAMINO, true);
 					pista.numerar(marcado = clasificacion());
 					anunciar();
@@ -497,7 +432,7 @@ final class CarreraCerdos {
 					anunciar();
 					menus().forEach(MenuCarrera::reloj);
 				}
-				if (t % 20 == 0 || t % MarcadorCarrera.PASO == 0 && t < LLEGAN) {
+				if (t % 20 == 0 || t % MarcadorCarrera.PASO == 0 && t < AL_PODIO[2]) {
 					numerar(pista);
 				}
 				if (t >= ENSENA) {
@@ -507,62 +442,68 @@ final class CarreraCerdos {
 		}
 	}
 
-	/** Mientras no hay carrera, miran a quien tengan cerca y, de vez en cuando, uno brinca, escarba o gruñe. */
+	/** Mientras no hay carrera, de vez en cuando uno mira a los lados, da un saltito o gruñe. */
 	private static void esperar(MesasCasino.Pista pista, int reloj) {
-		if (reloj % 10 == 0) {
-			for (int c = 0; c < VA.length; c++) {
-				Vec3 p = pista.donde(c);
-				pista.mirar(c, cerca.stream().filter(j -> !j.isSpectator() && !j.isInvisible() && j.position().closerThan(p, MIRAN)).min(Comparator.comparingDouble(j -> j.distanceToSqr(p))).orElse(null));
-			}
+		int k = reloj % 70, c = Math.floorMod(reloj / 70 * 5 + reloj / 420, VA.length);
+		if (k > 24) {
+			return;
 		}
-		int turno = reloj / 70, k = reloj % 70, c = Math.floorMod(turno * 5 + reloj / 420, VA.length);
-		if (k == 0 && turno % 3 < 2) {
-			pista.una(c, turno % 3 == 0 ? "brinca" : "prepara");
-		} else if (k == 2 && turno % 2 == 0) {
+		boolean salta = reloj / 70 % 3 == 0;
+		pista.mover(c, VA[c], salta && k < 20 ? 0.3 * Math.abs(Math.sin(k * Math.PI / 10)) : 0, salta || k == 24 ? 0 : (float) (38 * Math.sin(k * Math.PI / 12)));
+		if (k == 2 && reloj / 70 % 2 == 0) {
 			Suerte.sonar(pista.donde(c), Suerte.de("pig"), 0.45F, 0.85F + 0.08F * c);
 		}
 	}
 
-	private static final ParticleOptions TIERRA = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState()), BARRO = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState());
+	private static void avanzar(MesasCasino.Pista pista, int tic) {
+		for (int c = 0; c < VA.length; c++) {
+			double antes = VA[c], corre;
+			VA[c] = va(c, tic);
+			corre = VA[c] - antes;
+			// Al galope bota con cada zancada, más cuanto más corre.
+			boolean parado = CAIDO[c] && corre < 0.03;
+			pista.mover(c, VA[c], corre < 0.03 ? 0 : Math.min(0.16, corre * 0.7) * Math.abs(Math.sin((tic + 5 * c) * 0.6)), parado && tic < LLEGA[c] ? (float) (32 * Math.sin(tic * 1.1)) : 0);
+		}
+	}
 
 	private static void polvo(Vec3 p, ParticleOptions que, int cuantas, double ancho) {
 		CalvosCraft.servidor().overworld().sendParticles(que, p.x, p.y + 0.15, p.z, cuantas, ancho, 0.08, ancho, 0.05);
 	}
 
-	/** Cada cerdo hace lo que pone en su guion. Lo que levanta del suelo y cómo suena va con sus pisadas. @param tic desde que se cierran las apuestas */
-	private static void actuar(MesasCasino.Pista pista, int tic) {
+	private static final ParticleOptions TIERRA = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState()), BARRO = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState());
+
+	private static void correr(MesasCasino.Pista pista) {
+		avanzar(pista, ++t);
+		List<Integer> van = clasificacion();
+		Vec3 cabeza = pista.donde(van.getFirst());
+		if (t % 16 == 1) {
+			sonar(cabeza, "galope", 0.8F, SoundEvents.PIG_STEP.value());
+		}
+		pista.animar(t, (double) t / CORRE);
 		for (int c = 0; c < VA.length; c++) {
-			GuionCerdo g = GUION[c];
-			VA[c] = tic <= SALE ? 0 : va(c, tic - SALE);
-			g.poner(tic);
 			Vec3 p = pista.donde(c);
-			if (g.toca(tic, "barro", "chapotea") || g.toca(tic, "barro", "chapotea2")) {
-				polvo(p, BARRO, 9, 0.3);
-				Suerte.sonar(p, SoundEvents.MUD_STEP, 0.7F, 0.8F + 0.1F * (c % 3));
+			if (pista.enBarro(VA[c])) {
+				if ((t + c) % 4 == 0) {
+					polvo(p, BARRO, 5, 0.3);
+				}
+				if ((t + c) % 9 == 0) {
+					Suerte.sonar(p, SoundEvents.MUD_STEP, 0.7F, 0.8F + 0.1F * (c % 3));
+				}
 				if (VA[c] > 14) { // Ya lo ha pisado un rato.
 					pista.manchar(c, true);
 				}
-			} else if (g.toca(tic, "tropieza", "golpe")) {
+			} else if ((t + 2 * c) % 12 == 0) {
+				polvo(p, TIERRA, 2, 0.2);
+			}
+			if (tropieza[c] > 0 && !CAIDO[c] && VA[c] >= tropieza[c] - PASO) {
+				CAIDO[c] = true;
 				polvo(p, ParticleTypes.CRIT, 12, 0.35);
 				polvo(p, TIERRA, 14, 0.4);
 				Suerte.sonar(p, SoundEvents.WOOD_BREAK, 0.9F, 0.8F);
 				Suerte.sonar(p, Suerte.de("pig"), 1, 1.5F);
 				contar(una(TROPIEZA, c, c), 34);
-			} else if (g.toca(tic, "prepara", "escarba") || g.toca(tic, "prepara", "escarba2") || g.toca(tic, "salta", "aterriza") && pista.pisa(c)) {
-				polvo(p, TIERRA, 5, 0.3);
-			} else if (g.corre(tic) && !pista.enBarro(VA[c]) && (tic + 2 * c) % 12 == 0) {
-				polvo(p, TIERRA, 2, 0.2);
 			}
 		}
-	}
-
-	private static void correr(MesasCasino.Pista pista) {
-		actuar(pista, SALE + ++t);
-		List<Integer> van = clasificacion();
-		if (t % 16 == 1) {
-			sonar(pista.donde(van.getFirst()), "galope", 0.8F, SoundEvents.PIG_STEP.value());
-		}
-		pista.animar(t, (double) t / CORRE);
 		narrar(pista, van);
 		if (t % MarcadorCarrera.PASO == 0) {
 			numerar(pista);
@@ -642,30 +583,42 @@ final class CarreraCerdos {
 
 	// --- El final ----------------------------------------------------------------------------------------------------------------------------
 
-	/** Los demás terminan de llegar; después, los tres primeros suben al podio, el tercero antes, y vuelven a su cajón. */
+	/** Los demás terminan de llegar; después, los tres primeros van al podio, el tercero antes, y vuelven a su sitio. */
 	private static void celebrar(MesasCasino.Pista pista, int tic) {
-		int ahora = SALE + CORRE + tic;
-		actuar(pista, ahora);
-		if (tic < bajan) {
-			pista.animar(tic, 1 - 0.6 * tic / bajan);
-		} else if (tic == bajan) {
+		avanzar(pista, CORRE + tic);
+		if (tic < DEL_PODIO) {
+			pista.animar(tic, 1 - 0.6 * tic / DEL_PODIO);
+		} else if (tic == DEL_PODIO) {
 			pista.sentar();
 			pista.sinNumeros();
 		}
-		List<Integer> orden = llegada();
-		for (int k = 0; k < orden.size(); k++) {
-			int c = orden.get(k);
-			GuionCerdo g = GUION[c];
-			Vec3 p = pista.donde(c);
-			if (g.toca(ahora, "pierde", "suspira")) {
-				Suerte.sonar(p, Suerte.de("pig"), 0.7F, 0.6F + 0.05F * k);
-			} else if (k == 0 && g.toca(ahora, "celebra", "de_manos")) {
-				Suerte.sonar(p, Suerte.de("pig"), 0.8F, 1.35F);
-			} else if (k < 3 && tic == SUBEN[k]) {
-				Suerte.sonar(p, SoundEvents.SLIME_JUMP, 0.6F, 1.2F - 0.15F * k);
-			} else if (k < 3 && tic > SUBEN[k] && tic < bajan && g.toca(ahora, "salta", "aterriza")) {
-				Suerte.sonar(p, Suerte.de("pig"), 0.9F, 1.3F - 0.2F * k);
-				confeti(p.add(0, 1.2, 0), c, k == 0 ? 40 : 14);
+		List<Integer> orden = IntStream.range(0, LLEGA.length).boxed().sorted((a, b) -> LLEGA[a] - LLEGA[b]).toList();
+		for (int k = 0; k < 3; k++) {
+			int c = orden.get(k), sube = AL_PODIO[k] + PASEO, baja = DEL_PODIO + SALTO;
+			if (tic < AL_PODIO[k] || tic > baja + PASEO) {
+				continue;
+			}
+			Vec3 arriba = pista.podio(k), pie = pista.paseo(c, k, 1);
+			if (tic < sube || tic > baja) { // Corriendo por la pista.
+				double u = tic < sube ? (double) (tic - AL_PODIO[k]) / PASEO : 1 - (double) (tic - baja) / PASEO;
+				Vec3 casa = pista.paseo(c, k, 0), p = pista.paseo(c, k, u);
+				float va = (float) Math.toDegrees(Math.atan2(casa.x - pie.x, pie.z - casa.z));
+				pista.llevar(c, p.add(0, 0.14 * Math.abs(Math.sin((tic + 5 * c) * 0.6)), 0), tic < sube ? va : va + 180, 0);
+				if ((tic + 3 * k) % 8 == 0) {
+					polvo(p, TIERRA, 2, 0.2);
+				}
+				continue;
+			}
+			double u = tic < DEL_PODIO ? Math.min(1, (tic - sube) / (double) SALTO) : 1 - (tic - DEL_PODIO) / (double) SALTO;
+			double bota = u < 1 ? 1.6 * 4 * u * (1 - u) : (k == 0 ? 0.4 : 0.16) * Math.abs(Math.sin((tic + 6 * k) * (k == 0 ? 0.34 : 0.26)));
+			// Arriba mira a la grada; el ganador, además, da una vuelta sobre sí mismo.
+			float mira = (float) ((tic < DEL_PODIO ? 180 * (1 - u) : 0) + (k == 0 && tic < DEL_PODIO ? 360 * Math.clamp((tic - sube - SALTO - 8) / 24.0, 0, 1) : 0));
+			pista.llevar(c, pie.lerp(arriba, u).add(0, bota, 0), mira, 0);
+			if (tic == sube || tic == DEL_PODIO) {
+				Suerte.sonar(pie, SoundEvents.SLIME_JUMP, 0.6F, 1.2F - 0.15F * k);
+			} else if (tic == sube + SALTO) {
+				Suerte.sonar(arriba, Suerte.de("pig"), 0.9F, 1.3F - 0.2F * k);
+				confeti(arriba.add(0, 1.2, 0), c, k == 0 ? 40 : 14);
 				pista.rotular(c, Texto.de((k == 0 ? "&e&l" : "&f") + CERDOS.get(c)), 2);
 				if (k == 0) {
 					sonar(pista.enGrada(), "aplauso", 1, SoundEvents.PLAYER_LEVELUP);
@@ -710,11 +663,11 @@ final class CarreraCerdos {
 					j.sendSystemMessage(Texto.aviso(que + (a.recibe > 0 ? "&f." : "")));
 				}
 				if (a.recibe > 0) {
-					Suerte.cuenta(a.recibe, 1.1F, j.position().add(0, 2.5, 0));
+					Suerte.cuenta(a.recibe, 1.1F, j.position().add(0, 2.5, 0), Globo.GIRA);
 				}
 				SonidoSuerte.sonar(j.position(), a.quien, "mesas." + (a.recibe > 0 ? "gana" : "pierde"), 0.9F, 1, a.recibe > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value(), 8, 0);
 			}
-			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, donde);
+			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, donde, Globo.GIRA);
 		}
 		for (ServerPlayer j : cerca) {
 			if (de(j.getUUID()) == null) {

@@ -579,7 +579,7 @@ public final class Calvomatica {
 		Premios.Rareza r = t.premio.rareza();
 		Vec3 p = t.ruleta.frente(1.2, 0);
 		Vec3 arriba = t.ruleta.frente(1.2, 2.75);
-		t.letrero = Globo.aviso(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F).poner(nivel, arriba.x, arriba.y, arriba.z);
+		t.letrero = Globo.aviso(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F).fijo(t.ruleta.rumbo()).poner(nivel, arriba.x, arriba.y, arriba.z);
 		nivel.sendParticles(new DustParticleOptions(r.tinte, 1.4F), p.x, p.y, p.z, 20 + 25 * r.ordinal(), 1.6, 1.6, 1.6, 0);
 		sonar(nivel, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2F);
 		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {

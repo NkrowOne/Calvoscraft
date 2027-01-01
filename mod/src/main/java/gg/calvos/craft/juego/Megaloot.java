@@ -136,7 +136,7 @@ public final class Megaloot {
 		Caja.alBote(PRECIO);
 		TIRADAS.put(m, new Tirada(j.getUUID(), n, premio, caja));
 		m.pagar(Maquinas.nivel(), j.getUUID(), Maquinas.entran(PRECIO));
-		Maquinas.cifras(-PRECIO, 0.9F, m.junto(), 30);
+		Maquinas.cifras(-PRECIO, 0.9F, m.junto(), m.rumbo(), 30);
 		m.tirar(MaquinaMegaloot.caras(n, Azar.SORTEO::nextInt), n, premio == null ? null : new ItemStack(premio.item));
 		SonidoSuerte.callar(j, "mega_premio_0", "mega_premio_1", "mega_premio_2", "mega_premio_3", "mega_premio_4");
 		sonar(m, j.getUUID(), "mega_cierra", 0.9F, 1, SoundEvents.CHEST_CLOSE);
@@ -187,15 +187,16 @@ public final class Megaloot {
 	private static void ensenar(MaquinaMegaloot m, Tirada t) {
 		Nivel nivel = NIVELES.get(t.nivel);
 		String que = t.premio == null ? "+" + Texto.numero(nivel.monedas) + "¤" : mayuscula(t.premio.texto());
-		Maquinas.cartel(nivel.color + "&l" + nivel.nombre + "\n&f" + que, t.nivel >= EPICO ? 1.3F : 1.1F, m.letrero(), MaquinaMegaloot.QUEDA[t.nivel] + 6);
+		float tamano = t.nivel >= EPICO ? 1.3F : 1.1F;
+		Maquinas.cartel(nivel.color + "&l" + nivel.nombre + "\n&f" + que, tamano, m.letrero(tamano), m.rumbo(), MaquinaMegaloot.QUEDA[t.nivel] + 6);
 		ServerPlayer j = Maquinas.jugador(t.quien);
 		if (j != null) {
 			Maquinas.ensenar(j, nivel.color + "Premio " + nivel.nombre.toLowerCase(Locale.ROOT) + ": &e" + t.texto());
 		}
 		if (t.premio == null) {
-			Casino.premio(t.quien, "Megaloot", nivel.monedas, m.encima());
+			Casino.premio(t.quien, "Megaloot", nivel.monedas, m.encima(), m.rumbo());
 		} else {
-			Casino.premio(t.quien, "Megaloot", t.premio.item, t.premio.cuantos, t.premio.texto(), t.premio.valor, m.encima());
+			Casino.premio(t.quien, "Megaloot", t.premio.item, t.premio.cuantos, t.premio.texto(), t.premio.valor, m.encima(), m.rumbo());
 		}
 	}
 
