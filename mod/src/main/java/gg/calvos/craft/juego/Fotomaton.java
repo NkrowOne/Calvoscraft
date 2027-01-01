@@ -36,7 +36,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 /**
- * El fotomatón de la Sala de Fiestas: a la de tres, fotografía a quienes estén delante y da una copia a cada uno. La foto es un mapa, así que se puede colgar en un marco y también se ve en Bedrock.
+ * El fotomatón del Party Club Sahur: a la de tres, fotografía a quienes estén delante y da una copia a cada uno. La foto es un mapa, así que se puede colgar en un marco y también se ve en Bedrock.
  * El retrato se compone aquí con la skin de cada uno, que se descarga aparte para no detener el servidor. Todas las copias son el mismo mapa: solo se guarda uno.
  */
 final class Fotomaton {
@@ -94,7 +94,7 @@ final class Fotomaton {
 		private ItemStack objeto() {
 			ItemStack foto = new ItemStack(Items.FILLED_MAP);
 			foto.set(DataComponents.MAP_ID, new MapId(this.mapa));
-			foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en la Sala de Fiestas"));
+			foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en el Party Club Sahur"));
 			foto.set(DataComponents.LORE, new ItemLore(List.of(gris(this.quienes), gris(this.fecha))));
 			return foto;
 		}
@@ -216,7 +216,7 @@ final class Fotomaton {
 	static void copias(ServerPlayer j) {
 		List<Foto> suyas = Parcelas.cuenta(j.getUUID()).susFotos;
 		if (suyas.isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&fAún no tienes fotos. Háztelas en el fotomatón de la Sala de Fiestas. ").append(Texto.boton("&a[Ir a la sala]", "/fiesta", "&7Una flecha te lleva hasta allí")));
+			j.sendSystemMessage(Texto.aviso("&fAún no tienes fotos. Háztelas en el fotomatón del Party Club Sahur. ").append(Texto.boton("&a[Ver el camino]", "/fiesta", "&7Una flecha te lleva hasta allí")));
 			return;
 		}
 		if (!Obra.activa(j)) {
@@ -339,7 +339,7 @@ final class Fotomaton {
 			int y = n == 1 ? 38 : ABAJO - 20 * escala + 4 - atras;
 			figura(f, skins.get(k), x0 + paso * k, y, escala, n > 1 && k == 0, n == 1 || k == n - 1);
 		}
-		escribe(f, "SALA DE FIESTAS", 110, 0xB4483E);
+		escribe(f, "PARTY CLUB SAHUR", 110, 0xB4483E);
 		String fecha = (dia.getDayOfMonth() < 10 ? "0" : "") + dia.getDayOfMonth() + "/" + (dia.getMonthValue() < 10 ? "0" : "") + dia.getMonthValue() + "/" + dia.getYear();
 		escribe(f, fecha, 118, 0x6A6258);
 		return f;

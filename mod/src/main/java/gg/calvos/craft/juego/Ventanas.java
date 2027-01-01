@@ -66,6 +66,11 @@ public final class Ventanas {
 	private Ventanas() {
 	}
 
+	/** @param corto lo mismo en menos palabras, para el modpack: allí se ve además en un dibujo */
+	static DialogBody texto(String t, String corto) {
+		return new PlainMessage(Marca.poner(Texto.de(t), "corto=" + corto), 320);
+	}
+
 	static DialogBody texto(String t) {
 		return new PlainMessage(Texto.de(t), 320);
 	}
@@ -169,6 +174,11 @@ public final class Ventanas {
 		return new PlainMessage(Marca.poner(t, "tabla=" + columnas), 320);
 	}
 
+	/** Los premios de una máquina grande del Casino: con el modpack, dentro de la máquina en pequeño (cliente/TableroPremios); sin él, la tabla. @param datos lo que no está en la tabla, como «clave=valor» */
+	static DialogBody vista(String cual, String datos, DialogBody tabla) {
+		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), "vista=" + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
+	}
+
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
 		return podio(j, que, todos, Texto::numero);
@@ -221,7 +231,11 @@ public final class Ventanas {
 
 		/** Una explicación corta debajo de la cantidad, a los lados del cartel del bote. */
 		Cifra nota(String texto) {
-			return new Cifra(this.que, this.cuanto, this.marca + ";nota=" + texto);
+			return this.marca("nota=" + texto);
+		}
+
+		Cifra marca(String otra) {
+			return new Cifra(this.que, this.cuanto, this.marca + ";" + otra);
 		}
 	}
 
@@ -238,11 +252,16 @@ public final class Ventanas {
 
 	/** Con el modpack, el bote en un cartel, con una cifra a cada lado si son dos; sin él, todas en una lista. @param tema de qué máquina */
 	static DialogBody cartel(String tema, String que, int bote, Cifra... demas) {
+		return cartel(tema, tema + "_0_3d", que, bote, demas);
+	}
+
+	/** @param dibujo el que va a los dos lados de la cantidad, en textures/gui/suerte */
+	static DialogBody cartel(String tema, String dibujo, String que, int bote, Cifra... demas) {
 		MutableComponent t = Component.empty().append(Marca.poner(Component.empty().append(Texto.de("&6&l" + que.toUpperCase(Locale.ROOT) + ": ")).append(Texto.de("&e&l¤" + Texto.numero(bote))), "cifra"));
 		if (demas.length > 0) {
 			t.append("\n\n").append(((PlainMessage) cifras(demas)).contents());
 		}
-		return new PlainMessage(Marca.poner(t, "cifras;cartel=" + tema + ";cuanto=" + bote), 320);
+		return new PlainMessage(Marca.poner(t, "cifras;cartel=" + tema + ";dibujo=" + dibujo + ";cuanto=" + bote), 320);
 	}
 
 	static Action orden(String comando) {

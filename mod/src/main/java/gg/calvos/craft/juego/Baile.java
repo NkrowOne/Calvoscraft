@@ -15,10 +15,10 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
@@ -26,11 +26,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Input;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Las dos máquinas de baile de la Sala de Fiestas. Suben flechas al ritmo de la música y hay que pulsar la tecla de moverse que corresponda cuando llegan arriba.
+ * Las dos máquinas de baile del Party Club Sahur. Suben flechas al ritmo de la música y hay que pulsar la tecla de moverse que corresponda cuando llegan arriba.
  * Quien toca la otra máquina mientras corre la cuenta atrás baila lo mismo, y al final se comparan. No da monedas: solo la mejor marca de cada uno.
  * Para que quien juega no se mueva del sitio, su cliente cree que lo rodean barreras. En el mundo no hay ninguna.
  */
@@ -184,7 +184,7 @@ final class Baile {
 	static void empezar(ServerPlayer j, int cual) {
 		String junto = Fiesta.junto(j);
 		if (!junto.startsWith("maquina") || cual < 1 || cual > Nivel.values().length) {
-			j.sendSystemMessage(Texto.aviso("&eAcércate a una máquina de baile de la Sala de Fiestas y haz clic en ella."));
+			j.sendSystemMessage(Texto.aviso("&eAcércate a una máquina de baile del Party Club Sahur y haz clic en ella."));
 			return;
 		}
 		Maquina m = SalaFiestas.maquinas().get(junto.charAt(7) - '0');
@@ -213,17 +213,8 @@ final class Baile {
 		MusicaFiesta.silencio(j);
 	}
 
-	/** Las cuatro casillas de alrededor y la de encima, solo en su cliente. */
 	private static void jaula(Bailarin b, boolean cerrada) {
-		BlockPos pie = BlockPos.containing(b.maquina.x, b.maquina.y, b.maquina.z);
-		List<BlockPos> todas = new ArrayList<>(List.of(pie.above(2)));
-		for (Direction d : Direction.Plane.HORIZONTAL) {
-			todas.add(pie.relative(d));
-			todas.add(pie.relative(d).above());
-		}
-		for (BlockPos q : todas) {
-			b.j.connection.send(cerrada && b.j.level().getBlockState(q).getCollisionShape(b.j.level(), q).isEmpty() ? new ClientboundBlockUpdatePacket(q, Blocks.BARRIER.defaultBlockState()) : new ClientboundBlockUpdatePacket(b.j.level(), q));
-		}
+		Jaula.poner(b.j, new AABB(b.maquina.x - 0.3, b.maquina.y, b.maquina.z - 0.3, b.maquina.x + 0.3, b.maquina.y + 2, b.maquina.z + 0.3), cerrada);
 	}
 
 	// --- Cada tic --------------------------------------------------------------------------------------------------
@@ -257,17 +248,35 @@ final class Baile {
 		if (p.t < 0 && -p.t % 20 == 0) {
 			int faltan = -p.t / 20;
 			for (Bailarin b : p.bailan) {
-				Fiesta.grande(b.j, "&e&l" + faltan, faltan > 3 ? "&fPrepárate" : "", 16);
+				Fiesta.grande(b.j, "&e&l" + faltan, comoSeJuega(b.j), 24);
+				Fiesta.encima(b.j, comoSeSale(b.j));
 				Fiesta.suena(b.j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.8F, 1);
 			}
 		} else if (p.t == 0) {
 			p.bailan.forEach(b -> {
 				Fiesta.grande(b.j, "", "&a&l¡A bailar!", 14);
+				Fiesta.encima(b.j, comoSeSale(b.j));
 				MusicaFiesta.propia(b.j, p.nivel.tema);
 			});
 		} else if (p.t > p.notas.getLast().cuando + FIN) {
 			terminar(p);
 		}
+	}
+
+	/** Debajo de la cuenta atrás, con las teclas que tenga puestas cada uno. */
+	private static Component comoSeJuega(ServerPlayer j) {
+		if (Bedrock.es(j)) {
+			return Texto.de("&fMuévete hacia donde apunte cada flecha cuando llegue arriba");
+		}
+		MutableComponent t = Texto.de("&fPulsa ");
+		for (String tecla : List.of("left", "back", "forward", "right")) {
+			t.append(Component.keybind("key." + tecla).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)).append(" ");
+		}
+		return t.append(Texto.de("&fcuando la flecha llegue arriba"));
+	}
+
+	private static Component comoSeSale(ServerPlayer j) {
+		return Bedrock.es(j) ? Texto.de("&fPara salir, &eagáchate") : Texto.de("&fPara salir, pulsa ").append(Component.keybind("key.sneak").withStyle(ChatFormatting.YELLOW));
 	}
 
 	private static boolean[] teclas(Input i) {

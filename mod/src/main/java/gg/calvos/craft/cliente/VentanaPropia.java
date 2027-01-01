@@ -503,9 +503,15 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				}
 			});
 			float queda = cab + m + alto(cuerpo, 10) + m + pie - (p.alto - 32);
+			cuerpo.forEach(q -> { // El tablero de premios, la mitad de lo que falte; el resto, el cartel, que va detrás.
+				if (q instanceof TableroPremios t) {
+					t.apretar(queda / 2);
+				}
+			});
+			float falta = cab + m + alto(cuerpo, 10) + m + pie - (p.alto - 32);
 			cuerpo.forEach(q -> {
 				if (q instanceof Cartel c) {
-					c.apretar(queda);
+					c.apretar(falta);
 				}
 			});
 		}
@@ -676,10 +682,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					if (filas.size() > 3) {
 						l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 3));
 					}
+				} else if (q.containsKey("vista")) {
+					l.add(new TableroPremios(q.get("vista"), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
 				} else if (q.containsKey("tabla")) {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
 				} else if (q.containsKey("cartel")) {
-					l.add(new Cartel(plano(hijos(m.contents(), "cifra").getFirst().getSiblings().getFirst()).replace(":", "").strip(), Integer.parseInt(q.get("cuanto")), q.get("cartel"), hijos(m.contents(), "cifras").stream().flatMap(l2 -> hijos(l2, "cifra").stream()).toList()));
+					l.add(new Cartel(plano(hijos(m.contents(), "cifra").getFirst().getSiblings().getFirst()).replace(":", "").strip(), Integer.parseInt(q.get("cuanto")), q.getOrDefault("dibujo", q.get("cartel") + "_0_3d"), hijos(m.contents(), "cifras").stream().flatMap(l2 -> hijos(l2, "cifra").stream()).toList()));
 				} else if (q.containsKey("cifras")) {
 					l.add(new Cifras(hijos(m.contents(), "cifra")));
 				} else if (q.containsKey("apartado")) {
@@ -692,7 +700,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					l.add(new Logo());
 				} else {
 					// Lo primero que se lee, más grande; si antes van los datos o no es lo primero, el texto acompaña.
-					Parrafo t = new Parrafo(p, m.contents(), ancho, todo.stream().allMatch(q2 -> q2 instanceof Logo || q2 instanceof Alerta || q2 instanceof Aviso) && l == todo ? Peso.GUIA : Peso.DETALLE);
+					Parrafo t = new Parrafo(p, q.containsKey("corto") ? Component.literal(q.get("corto")) : m.contents(), ancho, todo.stream().allMatch(q2 -> q2 instanceof Logo || q2 instanceof Alerta || q2 instanceof Aviso) && l == todo ? Peso.GUIA : Peso.DETALLE);
 					l.add(t.tono() == CORAL || t.tono() == VERDE ? new Aviso(new Parrafo(p, m.contents(), ancho - 48), t.tono()) : t);
 				}
 			} else if (b instanceof ItemBody i) {
@@ -1126,16 +1134,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	/** El bote de las tragaperras, en un cartel de bombillas entre dos coronas de esa máquina (herramientas/generar_menu_suerte.py), y a cada lado, lo que tiene el jugador. */
 	private static final class Cartel implements Pieza {
 		private static final int ANCHO = 324, ALTO = 92, AIRE = 8, HOLGURA = 3, MARCO = 11, TURNO = 420, ENTRE = 14;
-		private final String que, tema;
+		private final String que, dibujo;
 		private final List<Component> lados;
 		private final int cuanto;
 		private float escala = 1;
 
-		Cartel(String que, int cuanto, String tema, List<Component> lados) {
+		Cartel(String que, int cuanto, String dibujo, List<Component> lados) {
 			this.lados = lados;
 			this.que = que;
 			this.cuanto = cuanto;
-			this.tema = tema;
+			this.dibujo = dibujo;
 		}
 
 		void apretar(float sobra) {
@@ -1160,7 +1168,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				p.imagenDe("suerte/cartel_" + capa, -ANCHO / 2F - AIRE, -ALTO / 2F - AIRE, ANCHO + 2 * AIRE, ALTO + 2 * AIRE, 0xFFFFFFFF);
 			}
 			for (int lado = -1; lado <= 1; lado += 2) {
-				p.imagenDe("suerte/" + this.tema + "_0_3d", lado * 116 - 20, -20, 40, 0xFFFFFFFF);
+				p.imagenDe("suerte/" + this.dibujo, lado * 116 - 20, -20, 40, 0xFFFFFFFF);
 			}
 			p.texto("gruesa_13", this.que, -p.mide("gruesa_13", this.que) / 2F, MARCO + 17 - ALTO / 2F, 0xFFFFE9A8);
 			float alto = 34 * Math.min(1, 184 / Monedas.todo(this.cuanto, 34));
@@ -1170,7 +1178,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		private void lado(Pintor p, Component c, float x, float y, float w, float h) {
 			Map<String, String> q = Marca.leer(c);
-			String que = plano(c.getSiblings().get(0)).replace(":", "").strip(), cuanto = ("monedas".equals(q.get("fondo")) ? String.valueOf(Precio.MONEDA) : "") + plano(c.getSiblings().get(1));
+			String que = q.getOrDefault("titulo", plano(c.getSiblings().get(0)).replace(":", "").strip()), cuanto = ("monedas".equals(q.get("fondo")) ? String.valueOf(Precio.MONEDA) : "") + plano(c.getSiblings().get(1));
 			List<String> nota = new ArrayList<>();
 			for (String palabra : q.getOrDefault("nota", "").split(" ")) {
 				if (nota.isEmpty() || p.mide("fina_10", nota.getLast() + " " + palabra) > w * .55F) {
@@ -1182,6 +1190,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			nota.remove("");
 			int largo = Math.max(Math.max(p.mide("fina_12", que), p.mide("gruesa_18", cuanto)), nota.stream().mapToInt(l -> p.mide("fina_10", l)).max().orElse(0));
 			hueco(p, x, y, w, h);
+			if (q.containsKey("grupos")) {
+				TableroPremios.grupos(p, que, cuanto.split(", "), x, y, w, h);
+				return;
+			}
+			if (q.containsKey("van")) {
+				TableroPremios.seguro(p, que, cuanto, q, x, y, w, h);
+				return;
+			}
 			Fotos.lado(p, q, x + 1, y + 1, w - 2, h - 2, x + 14 + largo, x + w, .9F);
 			float ty = y + (h - 34 - 12 * nota.size()) / 2 + 11;
 			p.texto("fina_12", que, x + 14, ty, SUAVE);
@@ -1351,7 +1367,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** El color con que empieza un texto. */
-	private static int tono(Component c) {
+	static int tono(Component c) {
 		return trozos(c).stream().findFirst().map(Trozo::color).orElse(BLANCO);
 	}
 

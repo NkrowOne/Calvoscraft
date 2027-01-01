@@ -201,6 +201,18 @@
      ]
     },
     {
+     "icono": "calvoscraft:fiesta/bola",
+     "dibujo": "fiesta",
+     "titulo": "Party Club Sahur",
+     "cambios": [
+      "La Sala de Fiestas ahora se llama &eParty Club Sahur &fy estrena edificio. Escribe &e/fiesta&f y sigue la flecha.",
+      "En la entrada solo se oyen los graves. La música se abre y sube a medida que bajas a La Pista.",
+      "Con el pase VIP puedes pinchar en la cabina: humo, confeti, bocina y subidones durante un minuto y medio.",
+      "Pide en un reservado una botella con bengalas, por &e¤150&f, y brinda con toda la sala VIP.",
+      "Las copas cuestan &e¤10&f. Si bebes varias seguidas, te mareas."
+     ]
+    },
+    {
      "icono": "filled_map",
      "dibujo": "pasaporte",
      "titulo": "Tu pasaporte",
@@ -219,6 +231,15 @@
      "cambios": [
       "Lola te presta su trompeta. Tócala ante Vito y ante Gus, devuélvesela y consigue un descuento de &e¤300&f en Musicalvos.",
       "El descuento sirve para un instrumento de &e¤1000&f o más, durante siete días."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/trompeta",
+     "dibujo": "instrumentos",
+     "titulo": "Instrumentos",
+     "cambios": [
+      "La trompeta, el saxofón, el violín, la gaita, los solos de la guitarra eléctrica y la bocina se deslizan de una nota a otra, sin cortes.",
+      "Los instrumentos que ya tenías también se ven en las manos al tocarlos."
      ]
     },
     {
@@ -286,7 +307,12 @@
      "titulo": "Casino",
      "cambios": [
       "La sala de las tragaperras es más amplia y tiene más luz.",
-      "El rótulo se ve macizo desde cualquier lado."
+      "El rótulo se ve macizo desde cualquier lado.",
+      "Los premios de La Veta, La Caída y Megaloot se ven en su propia máquina. En La Veta y en La Caída hay además un ejemplo en movimiento.",
+      "La pantalla de la entrada enseña los mejores premios que quedan por ganar.",
+      "Hay seis temas de música nuevos, que suben poco a poco al entrar en cada ala.",
+      "Las carreras de cerdos salen una detrás de otra. Arriba, en la pantalla, ves cuánto falta para la próxima.",
+      "Cada cerdo lleva encima su puesto. El cartel nuevo muestra por dónde va cada uno y, debajo, los tres primeros suben al podio."
      ]
     },
     {
@@ -329,7 +355,10 @@
      "titulo": "Obras de la ciudad",
      "cambios": [
       "Los premios para quienes más aportan a una obra, como la figura en la plaza y la miniatura, se consiguen desde &e¤1500&f aportadas. Los de las obras ya terminadas se conservan.",
-      "Si una semana entran menos jugadores, baja la meta de la obra."
+      "Si una semana entran menos jugadores, baja la meta de la obra.",
+      "Junto a la noria hay una casita de madera con un huerto de pomelos gigantes y, encima, un globo con forma de abeja.",
+      "Las figuras de los comercios son nuevas: la moneda del Banco de Pelo, el poste de la Peluquería, el tren de la tienda de Juguetes y las herramientas del Taller.",
+      "Los gorros de la Calvomática, el paraguas, el dado gigante y otros objetos tienen mejor acabado. Los que ya tenías cambian solos."
      ]
     },
     {

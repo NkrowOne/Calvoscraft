@@ -128,7 +128,7 @@ public final class Parcelas {
 		public int semanas;
 		/** El último concurso de construcción del que conoce el tema (ver Concurso). */
 		long concurso;
-		/** De la Sala de Fiestas: el pase de la sala VIP, su mejor marca en cada nivel de las máquinas de baile y las fotos que ha pedido en {@link #diaFotos} (ver Fiesta, Baile y Fotomaton). */
+		/** Del Party Club Sahur: el pase de la sala VIP, su mejor marca en cada nivel de las máquinas de baile y las fotos que ha pedido en {@link #diaFotos} (ver Fiesta, Baile y Fotomaton). */
 		public boolean vip;
 		public Map<String, Integer> baile = new TreeMap<>();
 		public int fotos;

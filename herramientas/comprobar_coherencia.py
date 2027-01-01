@@ -152,8 +152,9 @@ NOMBRES = {
     r"Mis vecinos": "Misiones",
     r"[Aa]tril con escudo|[Ee]l atril\b": "Centinela",
     r"Mis cosas": "Mis objetos",
+    r"[Ss]ala de [Ff]iestas": "Party Club Sahur",
     # Las tiendas y los locales de la ciudad con cartel y comando son nombres propios.
-    r"(?<!Compras en )(?<!Reparaciones )(?<!Mejoras )(?<!Grabados )(?<!Vitrina )\b(?:[Ee]l|[Aa]l|[Dd]el|[Ll]a) (?:mercado(?! de jugadores)|taller(?! de)|armería(?! de la fortaleza)|sastrería|bazar|inmobiliaria|paquetería|casino|sala de fiestas|calvomática)\b": "con mayúscula, como el cartel del local",
+    r"(?<!Compras en )(?<!Reparaciones )(?<!Mejoras )(?<!Grabados )(?<!Vitrina )\b(?:[Ee]l|[Aa]l|[Dd]el|[Ll]a) (?:mercado(?! de jugadores)|taller(?! de)|armería(?! de la fortaleza)|sastrería|bazar|inmobiliaria|paquetería|casino|calvomática)\b": "con mayúscula, como el cartel del local",
     # A una tienda se acude; con un vecino se habla.
     r"Encuentra (?:a|el|la) .{0,30}(?:Mercado|Taller|Armería|Sastrería|Bazar|Inmobiliaria|Paquetería)": "Acude a…",
 }
@@ -200,8 +201,8 @@ def valor(archivo, constante):
 ACORDADO = [
     ("ventas a Candela, al día", "Mercado.java", "TOPE", [1000]),
     ("bote inicial", "Suerte.java", "BOTE", [2500]),
-    ("pase VIP de la Sala de Fiestas", "Fiesta.java", "PASE", [2500]),
-    ("bebida de la Sala de Fiestas", "Fiesta.java", "BEBIDA", [10]),
+    ("pase VIP del Party Club Sahur", "Fiesta.java", "PASE", [2500]),
+    ("bebida del Party Club Sahur", "Fiesta.java", "BEBIDA", [10]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
     ("juegos, al día", "Marcador.java", "TOPE", [300]),
     ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [300]),
@@ -288,7 +289,7 @@ def contadas():
         ("rueda", valor("Suerte.java", "PRECIO_RUEDA"), "rueda", "suerte"),
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
-        ("bebida de la Sala de Fiestas", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
+        ("bebida del Party Club Sahur", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
         ("recados", valor("Recados.java", "PAGA") + valor("Recados.java", "PAGA_LARGO"), "vecinos", "recados"),
         ("Carnaval, por parte", sorted({e["historia"]["paga"] for f in datos("fiestas")["fiestas"] for e in f["ediciones"] if f["clave"] == "carnaval"}), None, "carnaval"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
@@ -574,7 +575,7 @@ def dibujo():
     """Que la ciudad del juego se haya generado con lo que hay en herramientas/ciudad."""
     ciudad = datos("ciudad")
     if (RAIZ / "herramientas/ciudad/fiesta.py").exists() and "fiesta" not in ciudad:
-        aviso("Archivos", "ciudad.json no lleva la Sala de Fiestas nueva: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
+        aviso("Archivos", "ciudad.json no lleva el Party Club Sahur: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
     en_bedrock = datos("bedrock")["obras"]
     faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
     if faltan:

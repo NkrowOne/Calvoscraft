@@ -287,6 +287,8 @@ public final class Comandos {
 				.then(literal("pase").executes(c -> desdeCasa(c, (j, x) -> Fiesta.pase(j))))
 				.then(opcion("bebida", Fiesta::beber))
 				.then(opcion("votar", Fiesta::votar))
+				.then(literal("pinchar").executes(c -> desdeCasa(c, (j, x) -> Cabina.explicar(j))).then(literal("ya").executes(c -> desdeCasa(c, (j, x) -> Cabina.empezar(j)))))
+				.then(literal("botella").executes(c -> desdeCasa(c, (j, x) -> Reservado.pedir(j))))
 				.then(opcion("bailar", Baile::empezar))
 				.then(opcion("marcas", Baile::marcas))
 		);

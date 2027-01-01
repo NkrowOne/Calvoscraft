@@ -21,8 +21,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -69,6 +72,19 @@ public final class Ganadores {
 
 	/** Los objetos con un nombre demasiado largo para las pantallas. */
 	private static final Map<String, String> CORTOS = Map.of("minecraft:totem_of_undying", "Tótem de inmortalidad", "minecraft:enchanted_golden_apple", "Manzana encantada");
+
+	/** Un premio que puede tocar, para los puestos libres de la pantalla. @param dibujo un objeto de Minecraft */
+	public record PorGanar(String juego, String dibujo, String premio) {
+		public Component icono() {
+			return Component.object(new AtlasSprite(AtlasIds.ITEMS, Identifier.withDefaultNamespace("item/" + this.dibujo)), Component.empty());
+		}
+	}
+
+	/** De más a menos valor: salen los primeros que quepan. */
+	public static final List<PorGanar> POR_GANAR = List.of(
+		new PorGanar("La Veta", "diamond", "¤" + Veta.mayor()), new PorGanar("Megaloot", "gold_ingot", "¤" + Megaloot.NIVELES.getLast().monedas()), new PorGanar("Megaloot", "elytra", "Élitros"),
+		new PorGanar("Tragaperras", "bell", "El bote"), new PorGanar("La Caída", "fire_charge", "¤" + Caida.gana(0))
+	);
 
 	private static final class Datos {
 		List<Ganado> mejores = new ArrayList<>();

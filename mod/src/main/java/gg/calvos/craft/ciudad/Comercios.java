@@ -28,29 +28,41 @@ final class Comercios {
 	private static final double CERCA = 16;
 	/** Desde donde se ve moverse lo de una tienda. */
 	private static final double LEJOS = 72;
-	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15);
+	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15), PLENA = new Brightness(15, 15);
+	/** El giro que endereza los modelos acostados, que se dibujan con toda la luz (`acuesta`, en generar_rotulos.py). */
+	private static final float TUMBA = (float) Math.toRadians(-46);
 
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, horas o minutos; @param medio a cuánto de sus pies está el centro */
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, flota (sube y baja despacio), ala (igual, y además aletea), horas o minutos; @param medio a cuánto de sus pies está el centro */
 	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
 			Quaternionf q = frente(this.giro);
-			float z = 0;
+			float y = 0, z = 0;
 			switch (this.modo) {
 				case "giro" -> q.rotateY((float) Math.toRadians(vez % 4 * 90));
 				case "rueda" -> q.rotateZ((float) Math.toRadians(vez % 8 * -45));
 				case "vaiven" -> q.rotateY((float) Math.toRadians(vez % 2 == 0 ? 28 : -28));
 				case "horas" -> q.rotateZ((float) Math.toRadians((hora + 6000) % 12000 * 0.03));
 				case "minutos" -> q.rotateZ((float) Math.toRadians(hora % 1000 * 0.36));
+				case "flota" -> y = sube(vez);
+				case "ala" -> {
+					y = sube(vez);
+					q.rotateZ((float) Math.toRadians(vez % 2 == 0 ? -20 : 8));
+				}
 				case "tren" -> z = vez % 2 == 0 ? this.tramo : -this.tramo;
 				default -> {
 				}
 			}
 			var donde = frente(this.giro).transform(new Vector3f(0, 0, z));
-			return Adorno.forma(donde.x, donde.y + this.medio, donde.z, q, this.escala);
+			return Adorno.forma(donde.x, donde.y + y + this.medio, donde.z, q, this.escala);
+		}
+
+		/** Una subida y una bajada completas son ocho posturas. */
+		private float sube(int vez) {
+			return this.tramo * Mth.sin((float) Math.toRadians(vez % 8 * 45));
 		}
 	}
 
@@ -107,11 +119,11 @@ final class Comercios {
 	/** El rótulo dibujado. El texto que lleva debajo solo lo ve quien juega sin los gráficos del servidor (Vida). */
 	static void rotulo(ServerLevel nivel, JsonObject neon) {
 		JsonObject m = neon.getAsJsonObject("m");
-		boolean dentro = m.has("dentro");
+		boolean dentro = m.has("dentro"), plena = m.has("plena");
 		String modelo = m.get("n").getAsString();
 		double x = de(dentro ? neon : m, "x"), y = de(m, "y"), z = de(dentro ? neon : m, "z");
 		float giro = (float) de(neon, "giro"), escala = (float) (de(m, "ancho") / 3);
-		quieta(nivel, modelo, x, y, z, frente(giro), escala, dentro ? 0.35F : 1.1F, dentro ? DENTRO : CALLE, Adorno::conGraficos);
+		quieta(nivel, modelo, x, y, z, plena ? frente(giro).rotateX(TUMBA) : frente(giro), escala, dentro ? 0.35F : 1.1F, plena ? PLENA : dentro ? DENTRO : CALLE, Adorno::conGraficos);
 		enBedrock(nivel, modelo, x, y, z, giro, j -> true);
 	}
 
@@ -153,7 +165,8 @@ final class Comercios {
 		Vida.Pieza bedrock = enBedrock(nivel, modelo, x, y, z, giro, veBedrock), java;
 		if (modo.isEmpty()) {
 			Quaternionf q = frente(giro);
-			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : q, escala, vista, DENTRO, ve);
+			boolean plena = o.has("plena");
+			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : plena ? q.rotateX(TUMBA) : q, escala, vista, plena ? PLENA : DENTRO, ve);
 		} else {
 			float tramo = o.has("tramo") ? (float) de(o, "tramo") : 0, medio = 1.5F * escala;
 			java = mueve(nivel, modelo, x, y - medio, z, vista, 3 * escala * 1.42F + 2 * tramo, 2 * medio, ve, o.has("calle"), p -> new Movil(p, modo, giro, escala, tramo, medio, o.has("lejos") ? de(o, "lejos") : LEJOS));

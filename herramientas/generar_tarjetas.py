@@ -207,47 +207,15 @@ def calva():
 
 
 def gorro(clave):
-    """Dibuja el modelo del gorro visto en tres cuartos, ordenando las caras por profundidad."""
-    modelo = json.loads((RES / f"assets/calvoscraft/models/item/gorro_{clave}.json").read_text())
-    tex = Image.open(RES / "assets/calvoscraft/textures/item/gorros.png").convert("RGB")
-    lado, elev = math.radians(-28), math.radians(22)
-    ejes = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}
-
-    def girar(p, eje, grados, centro):
-        a, b = ejes[eje]
-        c, s = math.cos(math.radians(grados)), math.sin(math.radians(grados))
-        q = [p[i] - centro[i] for i in range(3)]
-        q[a], q[b] = q[a] * c - q[b] * s, q[a] * s + q[b] * c
-        return [q[i] + centro[i] for i in range(3)]
-
-    def vista(p):
-        x, y, z = 8 - p[0], p[1] - 8, p[2] - 8  # la cara del gorro mira al norte
-        x, z = x * math.cos(lado) + z * math.sin(lado), -x * math.sin(lado) + z * math.cos(lado)
-        y, z = y * math.cos(elev) - z * math.sin(elev), y * math.sin(elev) + z * math.cos(elev)
-        return x, -y, z
-
-    caras = []
-    for e in modelo["elements"]:
-        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
-        u, v = next(iter(e["faces"].values()))["uv"][:2]
-        base = tex.getpixel((int(u * 4) + 3, int(v * 4) + 3))
-        for q, luz in (
-            (((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0)), 0.92), (((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), 0.7),
-            (((x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)), 0.74), (((x1, y0, z0), (x1, y0, z1), (x1, y1, z1), (x1, y1, z0)), 0.74),
-            (((x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)), 1.08), (((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)), 0.5),
-        ):
-            if "rotation" in e:
-                r = e["rotation"]
-                q = [girar(p, r["axis"], r["angle"], r["origin"]) for p in q]
-            w = [vista(p) for p in q]
-            caras.append((-sum(p[2] for p in w) / 4, w, tuple(min(255, round(c * luz)) for c in base)))
-    xs, ys = [p[0] for c in caras for p in c[1]], [p[1] for c in caras for p in c[1]]
-    e = 236 / max(max(xs) - min(xs), max(ys) - min(ys))
-    im = Image.new("RGBA", (256, 256))
-    d = ImageDraw.Draw(im)
-    for _, w, c in sorted(caras, key=lambda c: c[0]):
-        d.polygon([(128 + (p[0] - (max(xs) + min(xs)) / 2) * e, 128 + (p[1] - (max(ys) + min(ys)) / 2) * e) for p in w], fill=c + (255,))
-    return contorno(im.resize((32, 32), Image.Resampling.BOX).point(lambda v: v)).resize((64, 64), Image.Resampling.NEAREST)
+    """El gorro visto en tres cuartos, en puntos gordos y con su contorno, como los demás iconos."""
+    import generar_gorros
+    im = generar_gorros.retrato(clave)
+    k = 28 / max(im.size)
+    im = im.convert("RGBa").resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.Resampling.BOX).convert("RGBA")
+    im.putalpha(im.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+    fondo = Image.new("RGBA", (32, 32))
+    fondo.alpha_composite(im, ((32 - im.width) // 2, (32 - im.height) // 2))
+    return contorno(fondo).resize((64, 64), Image.Resampling.NEAREST)
 
 
 # Lo que se ve en cada tarjeta: un icono del propio juego (texto) o un dibujo nuestro.
