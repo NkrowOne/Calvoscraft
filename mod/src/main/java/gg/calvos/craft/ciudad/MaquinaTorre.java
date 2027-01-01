@@ -194,6 +194,11 @@ public final class MaquinaTorre extends Recreativa {
 		return planta >= 0 && planta < PLANTAS && cofre >= 0 && cofre < COFRES ? new Toque(planta, cofre) : null;
 	}
 
+	/** El de lo que se gana, sobre el nombre: delante de los cofres taparía lo que había en ellos. */
+	public Vec3 letrero() {
+		return this.sitio.en(0, 43, 9);
+	}
+
 	/** Delante de ese cofre. */
 	public Vec3 cofre(int planta, int cofre) {
 		return this.sitio.en(lado(cofre), alto(planta), CARA + 1);

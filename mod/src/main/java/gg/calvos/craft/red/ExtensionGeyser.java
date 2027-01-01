@@ -172,6 +172,7 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "cifras", "monedas", 99999);
 		this.entera(e, "cifras", "resta", 1);
 		this.decimal(e, "cifras", "talla", 4);
+		this.giro(e, "cifras");
 		this.entera(e, "cohete", "fase", 2);
 		this.giro(e, "cohete");
 		for (int planta = 0; planta < 8; planta++) {

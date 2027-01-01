@@ -105,7 +105,7 @@ public final class Garra {
 		caja.alIrse(() -> irse(q));
 		m.pasea();
 		m.pagar(q.quien, 2);
-		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), 30);
+		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), m.rumbo(), 30);
 	}
 
 	private static void bajar(Partida q) {
@@ -176,16 +176,16 @@ public final class Garra {
 		boolean mayor = q.columna == PAGA.length - 1, grande = gana >= GRANDE;
 		Vec3 p = m.boca();
 		q.caja.pagar();
-		q.fin = q.t + QUEDA;
+		q.fin = q.t + (mayor ? 80 : grande ? 40 : QUEDA);
 		m.dice("¡Tuyo!", true, gana);
 		m.chispas(p, mayor ? 90 : grande ? 40 : 14);
 		SonidoSuerte.sonar(m.delante(), q.quien, mayor ? "garra_dragon" : "garra_premio", grande ? 1 : 0.85F, 1, mayor ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : grande ? SoundEvents.PLAYER_LEVELUP : SoundEvents.NOTE_BLOCK_BELL.value());
-		Maquinas.cifras(gana, grande ? 1.3F : 1, p, grande ? 50 : 30);
+		Maquinas.cifras(gana, grande ? 1.3F : 1, p, m.rumbo(), grande ? 50 : 30);
 		m.dar(q.quien, Maquinas.caen(gana, PRECIO));
 		if (j != null) {
 			Maquinas.ensenar(j, "&aHas pescado: &f" + PELUCHES[q.columna] + "&a. Ganas &e¤" + Texto.numero(gana));
 		}
-		Casino.premio(q.quien, "La Garra", gana, m.encima());
+		Casino.premio(q.quien, "La Garra", gana, m.encima(), m.rumbo());
 	}
 
 	/** Se va del servidor a mitad, o el servidor se apaga: la caja le entrega el premio si ya había agarrado o, si la pinza aún paseaba, su apuesta. */

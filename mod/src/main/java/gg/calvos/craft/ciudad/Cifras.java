@@ -20,12 +20,12 @@ public final class Cifras {
 		this.enBedrock = enBedrock;
 	}
 
-	/** @param monedas las que se pagan, en negativo @param tamano el de {@link Globo} */
-	public static Cifras poner(ServerLevel nivel, int monedas, float tamano, Vec3 p) {
+	/** @param monedas las que se pagan, en negativo @param tamano el de {@link Globo} @param rumbo hacia dónde miran, o {@link Globo#GIRA} */
+	public static Cifras poner(ServerLevel nivel, int monedas, float tamano, Vec3 p, float rumbo) {
 		int n = Math.abs(monedas);
 		return new Cifras(
-			Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(n) + "¤", tamano, j -> !Bedrock.es(j)).poner(nivel, p.x, p.y, p.z),
-			new FigurasBedrock.Ancla(nivel, "cifras").con("monedas", Math.min(TOPE, n)).con("resta", monedas < 0 ? 1 : 0).con("talla", tamano).poner(p.x, p.y, p.z)
+			Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(n) + "¤", tamano, j -> !Bedrock.es(j)).fijo(rumbo).poner(nivel, p.x, p.y, p.z),
+			new FigurasBedrock.Ancla(nivel, "cifras").con("monedas", Math.min(TOPE, n)).con("resta", monedas < 0 ? 1 : 0).con("talla", tamano).con("giro", Globo.enBedrock(rumbo)).poner(p.x, p.y, p.z)
 		);
 	}
 

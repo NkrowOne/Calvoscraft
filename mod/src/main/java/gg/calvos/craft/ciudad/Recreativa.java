@@ -155,6 +155,11 @@ public abstract class Recreativa {
 
 	// --- Dónde está ----------------------------------------------------------------------------------------------------------
 
+	/** Hacia dónde mira: los carteles que salen delante miran igual. */
+	public float rumbo() {
+		return this.sitio.giro();
+	}
+
 	/** Delante del escaparate, para los sonidos. */
 	public Vec3 delante() {
 		return this.sitio.en(0, 24, 8);

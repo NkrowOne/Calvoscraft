@@ -307,6 +307,11 @@ public final class SalaSuerte {
 			return this.sitio.frente();
 		}
 
+		/** Hacia dónde mira: los carteles que salen delante miran igual. */
+		public float rumbo() {
+			return this.sitio.giro();
+		}
+
 		/** Un punto delante de la máquina, para sonidos y chispas. */
 		@Override
 		public Vec3 frente(double alto, double delante) {
@@ -406,6 +411,10 @@ public final class SalaSuerte {
 			double vueltas = (this.giro - this.antes) * gajos / 360, van = pasa - 0.5 - this.antes * gajos / 360;
 			double u = 1 - Math.pow(Math.clamp(1 - van / vueltas, 0, 1), 1 / FRENA_RUEDA);
 			return Math.clamp(u * GIRO - (n - 1), 0, 1);
+		}
+
+		public float rumbo() {
+			return this.sitio.giro();
 		}
 
 		public Vec3 frente(double lado, double alto, double delante) {
