@@ -103,7 +103,7 @@ public final class Anuncios {
 			l.add(new Evento(
 				"asalto", "Asalto del Rey Creeper", Asalto.toca(), 0,
 				"Resistid las oleadas en el patio de la fortaleza y derrotad al Rey Creeper entre todos. El equipo está incluido.",
-				Asalto.PARTICIPAR + " monedas por participar. Si vencéis al rey, " + Asalto.GANAR + " para cada uno y una tirada gratis en la Calvomática.",
+				Asalto.PARTICIPAR + " monedas, diamantes y experiencia por participar. Si vencéis al rey, " + Asalto.GANAR + " monedas para cada uno, una tirada gratis en la Calvomática, más objetos y quizá una pieza exclusiva: El Petardazo, el Manto real, el Trono del rey o Mechita.",
 				"entra en el servidor y pulsa **Participar** en el aviso, o escribe &e/juegos&f.", "asalto-creeper"
 			));
 		}

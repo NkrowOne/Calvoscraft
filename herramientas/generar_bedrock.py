@@ -705,7 +705,7 @@ SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "cr
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
-    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
+    "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "petardazo": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
     # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
     # Los de generar_aspectos_material.py: cada uno, solo en los de su material.
@@ -717,7 +717,7 @@ BASES_ARMA = {
 
 
 #: Dónde va cada complemento en la espalda: los mismos números que COLGADOS, en juego/Espalda.java.
-COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
+COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "manto": (0, 8, 2.4, 0, 0, 0.62), "mechita": (5.9, -4.7, 0.4, 180, 0, 0.38), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
 
 
 # El dibujo de objetos de Minecraft pide siempre las dos caras, la normal y la encantada; sin la segunda, Bedrock apunta un error por cada objeto.
@@ -1085,7 +1085,7 @@ def obras():
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
-    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
+    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga")), ("asalto/trono", 0.75)]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
@@ -1151,7 +1151,7 @@ def obras():
         lista.append((n, f, d))
         # Para los botones de «Mi perfil»: la clave es la de cada pieza en Coleccion.java.
         clave = m.split("/")[1] if m.startswith("entrada/") else {
-            "monumento/calva5": "calva/miniatura", "obra/pedestal": "calva/figura", **{f"monumento/{o}5": f"{o}/miniatura" for o in OTRAS}, **{f"obra/{o}_pedestal": f"{o}/figura" for o in OTRAS}, **{f"trofeo/{t}": f"trofeo/{t}" for t in ("arana", "jabali", "tortuga")}, "fiesta/cubitera": "fiesta/cubitera"}.get(m)
+            "monumento/calva5": "calva/miniatura", "obra/pedestal": "calva/figura", **{f"monumento/{o}5": f"{o}/miniatura" for o in OTRAS}, **{f"obra/{o}_pedestal": f"{o}/figura" for o in OTRAS}, **{f"trofeo/{t}": f"trofeo/{t}" for t in ("arana", "jabali", "tortuga")}, "asalto/trono": "asalto/trono", "fiesta/cubitera": "fiesta/cubitera"}.get(m)
         if clave:
             menor, mayor = ([g(c["origin"][i] + (c["size"][i] if g is max else 0) for c in todos) for i in range(3)] for g in (min, max))
             guardar(BEDROCK / f"textures/calvoscraft/{n}.png", miniatura(forma, imagen, [(p + q) / 2 for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor)), 96))

@@ -1204,7 +1204,19 @@
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
- "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas; derrotarlo, 600 y una tirada gratis. Pulsa Participar en el aviso o escribe \"/juegos\". Si se le ilumina la corona, no la mires."},
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas y objetos; derrotarlo, 600 y mejor botín. Pulsa Participar en el aviso o escribe \"/juegos\". Devuélvele la dinamita de un golpe."},
+
+{"id": "botin_rey", "tema": "el botín del Rey Creeper",
+ "preguntas": ["qué objetos da el asalto", "cómo consigo el petardazo", "cómo consigo el manto real", "cómo consigo el trono del rey", "cómo consigo a mechita", "qué piezas exclusivas hay en el asalto", "cuál es el botín del asalto"],
+ "respuesta": "Por participar, 2 diamantes y 8 botellas de experiencia. Si vencéis, el doble, 2 manzanas doradas, un objeto al azar y, a veces, una pieza exclusiva: El Petardazo, el Manto real, el Trono del rey o Mechita."},
+
+{"id": "trono_rey", "tema": "el Trono del rey",
+ "preguntas": ["cómo coloco el trono", "cómo me siento en el trono", "cómo muevo el trono del rey", "dónde está mi trono"],
+ "respuesta": "Está en «Mi colección», en Estatuas, pestaña Trofeos: colócalo desde ahí en tu parcela. Haz clic derecho en él para sentarte. Para moverlo o guardarlo, agáchate y haz clic derecho."},
+
+{"id": "tormenta_rey", "tema": "la tormenta del Rey Creeper",
+ "preguntas": ["qué son los círculos azules del rey creeper", "qué hago en la tormenta del rey creeper", "cómo descargo al rey creeper"],
+ "respuesta": "Al final, el rey se carga de electricidad y recibe la mitad de daño. Persigue a un jugador: si eres tú, llévalo a un círculo azul y apártate antes de que caiga el rayo. El rayo lo descarga y lo marea."},
 
 {"id": "esbirros", "tema": "la pelea contra los esbirros",
  "preguntas": ["qué son los esbirros", "cómo venzo a los esbirros", "cuántos jugadores hacen falta para los esbirros", "cómo se juega a los esbirros", "quiénes son el alcaide la saetera y el verdugo", "cómo derroto al verdugo", "cómo peleo contra los jefes de la guardia"],
