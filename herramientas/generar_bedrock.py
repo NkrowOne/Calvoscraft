@@ -1194,7 +1194,7 @@ def obras():
     modelos += [*{f"casino/{q['modelo']}": q["escala"] for q in datos_ciudad()["casino"]["adornos"]}.items(), ("casino/gran_premio", 0.7)]
     # Los rótulos de los comercios y lo que hay dentro (ver Comercios.java).
     ciudad = datos_ciudad()
-    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] != "haz"}
+    comercios = {q["m"]["n"]: q["m"]["ancho"] / 3 for q in ciudad["neones"] if "m" in q} | {q["m"]: q["e"] for q in ciudad["figuras"] if q["modo"] not in SIN_OBRA}
     # Las luces que barren la pista solo se ven en Java: aquí una figura gira, pero no se inclina. Lo que en Java es un dibujo animado cambia de fotograma desde el servidor (ver SalaFiestas.java).
     comercios |= {f"{m}@{k}": e for m, e in comercios.items() if m in ("fiesta/pista", "fiesta/ecualizador") for k in (2, 4, 6)}
     # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
@@ -1210,7 +1210,6 @@ def obras():
     SUBE = {"casita/frutos": 5.5}
     sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0), **{m: (0, -16 * a, 0) for m, a in SUBE.items()}}
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
-    vuelos = {q["m"]: q["tramo"] for q in ciudad["figuras"] if q["modo"] in ("vuela", "alas")}
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1222,8 +1221,7 @@ def obras():
             cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
-            # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
-            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (16 * vuelos.get(m, 0), 0, 0))).values(), [])
+            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (0, 0, 0))).values(), [])
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in ("portal/salvaje", "portal/parcela") or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
@@ -1279,9 +1277,10 @@ def obras():
     return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
 
 
+#: Las figuras de la ciudad que no son una obra: la luz, que solo se ve en Java, y la abeja, que es una criatura (ver ciudad/Abeja.java).
+SIN_OBRA = "haz", "vuela", "alas"
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
 VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
-         "vuela": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0]}, "alas": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0], "scale": [1, "0.6 + math.sin(q.life_time * 1800) * 0.4", 1]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
 
 

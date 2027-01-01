@@ -16,12 +16,13 @@ def modelo(nombre, molde, hueso):
     return f"criatura/{nombre}_{getattr(molde, 'igual', {}).get(hueso, hueso)}"
 
 
-def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None):
-    """Una Figura con esos huesos y, en cada uno, su pieza del molde, que tiene el centro en la articulación."""
+def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None, reposos=None):
+    """Una Figura con esos huesos y, en cada uno, su pieza del molde, que tiene el centro en la articulación.
+    @param reposos hueso -> sus grados cuando no hace nada. Lo que cuelga de él se mide como si no estuviera girado: así, varias patas iguales llevan el mismo modelo"""
     molde.acabar()
     f = Figura(nombre, escala, ancho, alto)
     for h, (p, e) in relativos(huesos).items():
-        f.hueso(h, p, e, cuelga=(cuelgan or {}).get(h))
+        f.hueso(h, p, e, (reposos or {}).get(h, (0, 0, 0)), (cuelgan or {}).get(h))
     for h, l in molde.piezas.items():
         if l.caras:
             if not np.allclose(molde.articula[h], huesos[h][1]):
@@ -61,6 +62,12 @@ def parpadea(claves, *cuando, hueso="ojos", dura=1.0, cierra=0.70):
     for t in cuando:
         sale += [(t + d / dura, {hueso: dict(talla=v)}) for d, v in ((-0.06, 1), (0, cierra), (0.05, cierra), (0.13, 1))]
     return sorted([*sale, (claves[-1][0], {hueso: dict(talla=1)})], key=lambda c: c[0])
+
+
+def junta(*partes):
+    """Las claves de varias partes del cuerpo, en orden. Si dos dicen algo del mismo hueso a la vez, vale la última."""
+    sale = {(round(t, 5), h): (v, *curva) for l in partes for t, postura, *curva in l for h, v in postura.items()}
+    return [(t, {h: v}, *curva) for (t, h), (v, *curva) in sorted(sale.items(), key=lambda q: q[0][0])]
 
 
 def espejo(postura):

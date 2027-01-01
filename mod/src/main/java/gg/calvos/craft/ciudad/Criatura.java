@@ -16,9 +16,11 @@ import net.minecraft.world.phys.AABB;
  * En Java, todo va montado en la primera pieza: al moverse viaja por la red una posición, y no una por pieza.
  */
 public final class Criatura {
-	private static final List<String> CERDO = List.of("limpio");
+	private static final List<String> NADA = List.of(), CERDO = List.of("limpio");
 	/** Todas, para que Bedrock las conozca: su archivo en calvoscraft/esqueletos, que es también su entidad en el paquete, y lo que se gradúa en cada una. */
-	public static final Map<String, List<String>> TODAS = Map.of("cerdo1", CERDO, "cerdo2", CERDO, "cerdo3", CERDO, "cerdo4", CERDO, "cerdo5", CERDO, "cerdo6", CERDO, "jabali", List.of(), "rey_creeper", List.of("hincha"));
+	public static final Map<String, List<String>> TODAS = Map.ofEntries(
+		Map.entry("cerdo1", CERDO), Map.entry("cerdo2", CERDO), Map.entry("cerdo3", CERDO), Map.entry("cerdo4", CERDO), Map.entry("cerdo5", CERDO), Map.entry("cerdo6", CERDO),
+		Map.entry("tejedora", NADA), Map.entry("jabali", NADA), Map.entry("penasco", NADA), Map.entry("rey_creeper", List.of("hincha")), Map.entry("nube", NADA), Map.entry("abeja", NADA), Map.entry("buho", NADA));
 	private static final Predicate<ServerPlayer> JAVA = j -> !Adorno.esBedrock(j);
 	/** Cada cuántos tics se nota otro golpe. */
 	private static final int ENCAJA = 6;

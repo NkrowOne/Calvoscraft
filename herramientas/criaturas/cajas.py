@@ -10,6 +10,7 @@ from PIL import Image
 
 from animador import _llega, _numeros
 from criaturas.bloques import LADOS
+from criaturas.del_juego import Recorte
 from escultor import giro
 from liso import vueltas
 from modelador import RES
@@ -26,11 +27,19 @@ def justo(im):
     return a
 
 
+def _puntos(im):
+    return im.puntos if isinstance(im, Recorte) else im
+
+
 class Trozo:
-    """Lo que lleva un hueso: sus cajas, medidas desde el centro del modelo."""
+    """Lo que lleva un hueso: sus cajas, medidas desde el centro del modelo. Cada una, con sus dibujos: propios o del juego."""
 
     def __init__(self):
         self.cajas, self._caras = [], None
+
+    def hojas(self):
+        """Los dibujos del juego que cita."""
+        return list(dict.fromkeys(im.hoja for *_, dibujos, _ in self.cajas for im in dibujos.values() if isinstance(im, Recorte)))
 
     @property
     def caras(self):
@@ -41,17 +50,18 @@ class Trozo:
                 c, medio, R = (a + b) / 2, (b - a) / 2, np.eye(3) if g is None else giro(*g)
                 for lado, im in dibujos.items():
                     n, u, v = (np.array(q, float) for q in LADOS[lado])
-                    self._caras.append(dict(c=c + R @ (n * medio), u=R @ u, v=R @ v, ancho=2 * abs(u) @ medio, alto=2 * abs(v) @ medio, im=im.astype(float), luz=False, hacia=np.tile(R @ n, (2, 2, 1))))
+                    self._caras.append(dict(c=c + R @ (n * medio), u=R @ u, v=R @ v, ancho=2 * abs(u) @ medio, alto=2 * abs(v) @ medio, im=_puntos(im).astype(float), luz=False, hacia=np.tile(R @ n, (2, 2, 1))))
         return self._caras
 
     def escribir(self, ruta, *_, **__):
-        """Como Liso.escribir(): su modelo y su dibujo. Devuelve cuántas caras y los puntos de dibujo."""
-        distintos = {}
+        """Como Liso.escribir(): su modelo y, si no es todo del juego, su dibujo. Devuelve cuántas caras y los puntos de dibujo."""
+        distintos, hojas = {}, self.hojas()
         for *_, dibujos, _ in self.cajas:
             for im in dibujos.values():
-                distintos.setdefault((im.shape, im.tobytes()), im)
-        orden, mejor = sorted(distintos, key=lambda q: (-q[0][0], -q[0][1])), None
-        for w in (16, 32, 64, 128, 256, 512):
+                if not isinstance(im, Recorte):
+                    distintos.setdefault((im.shape, im.tobytes()), im)
+        orden, mejor = sorted(distintos, key=lambda q: (-q[0][0], -q[0][1])), None if distintos else (0, 0, {})
+        for w in (16, 32, 64, 128, 256, 512) if distintos else ():
             sitios, x, y, fila = {}, 0, 0, 0
             if max(q[0][1] for q in orden) + 2 > w:
                 continue
@@ -77,14 +87,20 @@ class Trozo:
                 e["rotation"] = {"origin": [round(float(v) + 8, 3) for v in (a + b) / 2], **vueltas(giro(*g))}
             e["faces"] = {}
             for lado, im in dibujos.items():
-                (x, y), (h, k) = sitios[im.shape, im.tobytes()], im.shape[:2]
-                e["faces"][lado] = {"uv": [round(v, 5) for v in (x * 16 / w, y * 16 / alto, (x + k) * 16 / w, (y + h) * 16 / alto)], "texture": "#t"}
+                if isinstance(im, Recorte):
+                    e["faces"][lado] = {"uv": [round(v, 5) for v in im.uv()], "texture": f"#{'abcd'[hojas.index(im.hoja)]}"}
+                else:
+                    (x, y), (h, k) = sitios[im.shape, im.tobytes()], im.shape[:2]
+                    e["faces"][lado] = {"uv": [round(v, 5) for v in (x * 16 / w, y * 16 / alto, (x + k) * 16 / w, (y + h) * 16 / alto)], "texture": "#t"}
                 cuantas += 1
             l.append(e)
+        usa = {"abcd"[i]: h.java for i, h in enumerate(hojas)}
         f = RES / f"textures/item/{ruta}.png"
-        f.parent.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(hoja).save(f, optimize=True)
-        for carpeta, dato in (("models/item", {"textures": {"t": f"calvoscraft:item/{ruta}", "particle": f"calvoscraft:item/{ruta}"}, "elements": l}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/{ruta}"}})):
+        if distintos:
+            usa = {"t": f"calvoscraft:item/{ruta}", **usa}
+            f.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(hoja).save(f, optimize=True)
+        for carpeta, dato in (("models/item", {"textures": {**usa, "particle": next(iter(usa.values()))}, "elements": l}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/{ruta}"}})):
             f = RES / carpeta / f"{ruta}.json"
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps(dato, separators=(",", ":")) + "\n")
@@ -110,11 +126,15 @@ class Cajas:
         self._trozo, self._eje = self.piezas[hueso], self.ejes[hueso]
         return self
 
-    def caja(self, a, b, dibujos, g=None, engorda=0.0, sin=()):
-        """@param a, b dos esquinas opuestas, en la figura, con a menor que b @param dibujos lado (north, south, east, west, up, down) -> imagen @param g si va inclinada, los grados sobre su centro
-        @param engorda lo que sobresale por cada lado @param sin los lados que no hacen falta"""
-        a, b = np.array(a, float) - self._eje - engorda, np.array(b, float) - self._eje + engorda
-        self._trozo.cajas.append((a, b, {l: q for l, q in ((l, justo(im)) for l, im in dibujos.items() if l not in sin) if q[..., 3].any()}, g))
+    def caja(self, a, b, dibujos, g=None, engorda=0.0, sin=(), por=None):
+        """@param a, b dos esquinas opuestas, en la figura, con a menor que b @param dibujos lado (north, south, east, west, up, down) -> imagen, o recorte de un dibujo del juego @param g si va inclinada, los grados
+        @param engorda lo que sobresale por cada lado @param sin los lados que no hacen falta @param por el punto de la figura sobre el que se inclina, si no es su centro"""
+        a, b = np.array(a, float), np.array(b, float)
+        if por is not None:
+            c = (a + b) / 2
+            a, b = (q + np.array(por, float) + giro(*g) @ (c - por) - c for q in (a, b))
+        a, b = a - self._eje - engorda, b - self._eje + engorda
+        self._trozo.cajas.append((a, b, {l: q for l, q in ((l, im if isinstance(im, Recorte) else justo(im)) for l, im in dibujos.items() if l not in sin) if _puntos(q)[..., 3].any()}, g))
         return self
 
     def repite(self, hueso, de, articula):
@@ -140,12 +160,13 @@ class Patas:
 
     En las claves, "@hueso" dice dónde va el pie: una terna, lo que se aparta de donde pisa de pie (y ahí se queda, aunque el cuerpo se mueva); V(...), por el aire, con el cuerpo."""
 
-    def __init__(self, f, de, patas):
-        """@param f la figura @param de el hueso del que cuelgan @param patas hueso -> (lo que mide, media suela a lo ancho, media suela a lo largo)"""
-        self.f, self.de, self.patas, self.pisa = f, de, patas, {h: q[0] - (0, patas[h][0], 0) for h, q in f.poner().items() if h in patas}
+    def __init__(self, f, patas):
+        """@param f la figura @param patas hueso -> (lo que mide, media suela a lo ancho, media suela a lo largo)"""
+        self.f, self.patas, self.pisa = f, patas, {h: q[0] - (0, patas[h][0], 0) for h, q in f.poner().items() if h in patas}
 
-    def _cuerpo(self, pistas, t, vuelve):
-        cadena, h = [], self.de
+    def _cuerpo(self, h, pistas, t, vuelve):
+        """Dónde está lo que lleva esa pata."""
+        cadena, h = [], self.f.huesos[h]["de"]
         while h:
             cadena.insert(0, h)
             h = self.f.huesos[h]["de"]
@@ -190,7 +211,7 @@ class Patas:
                     suelto.append((t, self._aire(h, v), curva))
                 else:
                     fijo.append((t, v, curva))
-                    suelto.append((t, self._pisando(h, self._cuerpo(pistas, t, vuelve), self.pisa[h] + v), curva))
+                    suelto.append((t, self._pisando(h, self._cuerpo(h, pistas, t, vuelve), self.pisa[h] + v), curva))
             for t in momentos:
                 i = max([n for n in range(len(l) - 1) if l[n][0] <= t] or [0])
                 if isinstance(l[i][1], V) or isinstance(l[i + 1][1], V):
@@ -199,7 +220,7 @@ class Patas:
                     a, b = l[i], l[i + 1]
                     u = (t - a[0]) / max(b[0] - a[0], 1e-9)
                     v = np.array(a[1], float) + (np.array(b[1], float) - a[1]) * _llega(u, b[2])
-                    q = self._pisando(h, self._cuerpo(pistas, t, vuelve), self.pisa[h] + v)
+                    q = self._pisando(h, self._cuerpo(h, pistas, t, vuelve), self.pisa[h] + v)
                 sale.append((float(t), {h: dict(giro=(q[0], 0, q[1]), sitio=(0, q[2], 0))}, "lineal"))
         return sorted(sale, key=lambda c: c[0])
 
@@ -210,7 +231,7 @@ class Patas:
         for h, fase in fases.items():
             aparta = [(apoyo, 0, 0), *(vuelo or {}).get(h, ()), (1.0, 0, 0)]
             for t in np.linspace(0, 1, n + 1):
-                u, cuerpo, pisa = (t - fase) % 1, self._cuerpo(pistas, t, True), self.pisa[h]
+                u, cuerpo, pisa = (t - fase) % 1, self._cuerpo(h, pistas, t, True), self.pisa[h]
                 w = max(0.0, (u - apoyo) / (1 - apoyo))
                 k = 0.5 - u / apoyo if u < apoyo else w * w * (3 - 2 * w) - 0.5
                 largo, sube = zancada * apoyo * k, math.sin(math.pi * w ** 0.85) * alto
