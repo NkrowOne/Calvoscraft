@@ -50,6 +50,7 @@
  "vecinos": [
   {
    "id": "paco", "nombre": "Paco Brillos", "oficio": "abrillantador de calvas", "ruta": 0, "sentido": 1, "mano": "sponge",
+   "saluda": "saluda", "habla": ["risa", "explica", "recalca"], "musica": "oidos",
    "ropa": ["#F6C84A", "#2C385C"], "alto": 2.62,
    "hola": "Soy Paco Brillos y abrillanto calvas. Veinte años frotando cabezas y ni una sola denuncia, que tal como está todo es para presumir.",
    "frases": [
@@ -86,6 +87,7 @@
   },
   {
    "id": "maruja", "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "ruta": 11, "sentido": -1, "mano": "shears",
+   "saluda": "saluda", "habla": ["recalca", "risa", "palma"], "musica": "oidos",
    "ropa": ["#F482B2", "#463C54"], "alto": 2.58,
    "hola": "Soy Maruja, peluquera. Monté una peluquería en una ciudad de calvos. Con dos ovarios y sin mirar antes, como lo hago yo todo.",
    "frases": [
@@ -113,7 +115,7 @@
    "derrota": ["¡Hostias, cómo te han dejado! Que te cure Ivy en la plaza. Lo que no tenga arreglo te lo disimulo yo con laca."],
    "historia": [
     "Gracias por los panes. Tenía tanta hambre que ya estaba mirando los rulos con otros ojos. Solo me queda un peine, y creo que me tiene miedo.",
-    "¿Has soñado que yo volvía a peinar? Eso es una señal, joder. Voy a practicar con la fregona, que es la que más melena tiene de toda la casa.",
+    "¡Mis rulos! Le he hecho la permanente a la oveja y ha salido con más caché que la mitad del barrio. Eso es una señal, joder: yo tengo que volver a peinar.",
     "Le he hecho una trenza a la cuerda de saltar de Iker y me ha quedado divina. A él lo he dejado como estaba: yo hago peinados, no milagros.",
     "¡Coño, claro! Fermín tiene barba y Toño, bigote. A los calvos no se les ha ido el pelo: se les ha caído a la cara.",
     "¡Ya tengo mi primer cliente! Toño ha venido a arreglarse el bigote tres veces en una mañana. O le gusta mi trabajo o le gusto yo, y las dos cosas me vienen de puta madre."
@@ -122,6 +124,7 @@
   },
   {
    "id": "anselmo", "nombre": "Don Anselmo", "oficio": "supervisor de obras ajenas", "ruta": 1, "sentido": 1, "mano": "stick",
+   "saluda": "niega", "habla": ["niega", "recalca", "palma"], "musica": "oidos",
    "ropa": ["#8E6842", "#686460", "#564E4A"], "alto": 2.58,
    "hola": "Soy Anselmo, jubilado. Vigilo las obras de la ciudad. No me lo ha pedido nadie, y así van todas, como el culo.",
    "frases": [
@@ -148,7 +151,7 @@
    "racha": ["{racha} días seguidos viniendo. El albañil de mi casa vino dos, y uno fue para cobrar."],
    "derrota": ["¿Te han tumbado ahí fuera? Normal. Mucha prisa y poco cemento, joder. Eso es lo que pasa siempre."],
    "historia": [
-    "El suelo está bien, que aquí ya es raro. Llevo toda la vida tocando los cojones en las obras de los demás. Ahora voy a hacer una mía.",
+    "Ya no asoma ni un armadillo, que aquí es raro que algo se haga bien. Llevo toda la vida tocando los cojones en las obras de los demás. Ahora voy a hacer una mía.",
     "Haré el banco como los de la escuela: duro, recto y con mala leche. Si la gente se sienta cómoda, luego no hay quien la eche.",
     "Ya he montado el banco y es una maravilla, hostias. Se mueve un poco al sentarse, pero eso es que está vivo.",
     "¡Lo sabía! Mi banco está recto y es la puta ciudad la que está torcida. Treinta años diciéndolo y nadie me hacía ni caso.",
@@ -158,6 +161,7 @@
   },
   {
    "id": "chema", "nombre": "Chema el Cartero", "oficio": "cartero y encargado de la paquetería", "puesto": "paqueteria", "ruta": 12, "sentido": -1, "mano": "writable_book",
+   "saluda": "reverencia", "habla": ["explica", "encoge", "asiente"], "musica": "baila",
    "ropa": ["#3A68B0", "#283658", "#3A68B0"], "alto": 2.58,
    "hola": "Soy Chema, el cartero. Por fin tengo oficina: ya no me pierdo yo, solo los paquetes. Haz clic en mí para dejar o recoger uno.",
    "frases": [
@@ -185,7 +189,7 @@
    "racha": ["{racha} días seguidos viniendo. En mi oficio, a alguien así lo llamamos leyenda."],
    "derrota": ["Me han contado que has perdido un combate. Te mandaría una postal de ánimo, pero los dos sabemos que no llegaría."],
    "historia": [
-    "¡Las tres cartas entregadas! Es mi récord. Ahora me queda la más difícil: solo pone «Para quien tenga más pelo». En una ciudad de calvos.",
+    "¡Las tres cartas entregadas y los pantalones enteros! Es mi récord. Ahora me queda la más difícil: solo pone «Para quien tenga más pelo». En una ciudad de calvos.",
     "¿No hay nadie con pelo en esos tres sitios? Quien escribió esta carta tenía muy mala idea.",
     "La abuela Pura dice que mire bajo la cúpula de la plaza. He mirado y solo he visto a Ivy. Y a su gato. No entiendo nada.",
     "¡La carta es para Ivy! He pasado tres semanas por delante de ella con el sobre en la mano. Incluso le pregunté si conocía a alguien con pelo.",
@@ -195,6 +199,7 @@
   },
   {
    "id": "lucia", "nombre": "Lucía Cráter", "oficio": "astrónoma", "ruta": 2, "sentido": 1, "mano": "spyglass",
+   "saluda": "saluda", "habla": ["explica", "asiente"], "musica": "baila",
    "ropa": ["#2E265C", "#1E1C38"], "alto": 2.75,
    "hola": "Soy Lucía, astrónoma. Estudio la Luna, que es la calva más grande que se conoce.",
    "frases": [
@@ -221,16 +226,17 @@
    "racha": ["Llevas {racha} días seguidos viniendo. Hay cometas menos constantes que tú."],
    "derrota": ["Vista desde la Luna, tu derrota ni se aprecia. Desde aquí, en cambio, se ha visto muy bien."],
    "historia": [
-    "¿Has visto la Luna? Redonda, brillante y sin un solo pelo. Encajaría muy bien en esta ciudad. Voy a escribirle un mensaje.",
+    "Te has quedado a 384 400 kilómetros, pero el despegue ha sido precioso. ¿Has visto la Luna? Redonda, brillante y sin un solo pelo. Encajaría muy bien en esta ciudad. Voy a escribirle un mensaje.",
     "El mensaje para la Luna empezará con un «Hola». He necesitado cuatro borradores y dos becas de investigación.",
     "Gus ha compuesto una canción para la Luna. Quería rimar «Luna» con «aceituna». Le he pedido que lo deje en instrumental.",
     "He escrito «HOLA» con antorchas en la colina. La Luna no ha contestado. Los bomberos, en cambio, han llegado enseguida.",
-    "¡La Luna ha respondido con un destello! Berto dice que era una farola. Berto lleva papel de plata en la cabeza."
+    "¡La Luna ha respondido, y con letra clarísima! Berto dice que son pedazos de farola. Berto lleva papel de plata en la cabeza."
    ],
    "fin": ["Le escribo a la Luna todas las semanas. Contesta poco, pero nunca me ha pedido dinero.", "Le he hablado de ti a la Luna. No ha dicho nada malo. Ni bueno."]
   },
   {
    "id": "tono", "nombre": "Toño Espuma", "oficio": "camarero del Café Brillo", "ruta": 8, "sentido": 1, "mano": "honey_bottle",
+   "saluda": "saluda", "habla": ["risa", "explica"], "musica": "baila",
    "ropa": ["#F4F4F0", "#24242C"], "alto": 2.58,
    "hola": "Soy Toño, camarero del Café Brillo. Aquí se sirven cafés, copas y la vida de los demás con todo lujo de detalles.",
    "frases": [
@@ -267,6 +273,7 @@
   },
   {
    "id": "remedios", "nombre": "Remedios Brote", "oficio": "jardinera municipal", "ruta": 3, "sentido": 1, "mano": "poppy",
+   "saluda": "saluda", "habla": ["explica", "asiente", "risa"], "musica": "baila",
    "ropa": ["#548246", "#548246", "#ECCC78"], "alto": 2.62,
    "hola": "Soy Remedios, la jardinera. Me paso el día de rodillas entre las flores, y tan contenta.",
    "frases": [
@@ -303,6 +310,7 @@
   },
   {
    "id": "iker", "nombre": "Iker Repeticiones", "oficio": "entrenador personal", "ruta": 4, "sentido": 1, "mano": "iron_ingot",
+   "saluda": "salta", "habla": ["salta", "recalca", "celebra"], "musica": "baila",
    "ropa": ["#E64638", "#282834", "#E64638"], "alto": 2.58,
    "hola": "¡Soy Iker y entreno en el parque! Si has venido andando, ya llevas hecho el calentamiento. ¡Vamos, hostias!",
    "frases": [
@@ -329,7 +337,7 @@
    "racha": ["¡{racha} días seguidos! ¡Así se hace, me cago en todo! ¡Uno más!"],
    "derrota": ["No has perdido: has entrenado con un compañero muy cabrón. ¡Arriba, hostias!"],
    "historia": [
-    "¡Cien saltos! ¡Eres una bestia! Le voy a ganar una carrera a la noria. Ella todavía no lo sabe, pero la noto nerviosa.",
+    "¡Menudos reflejos! ¡Eres una bestia! Bueno, la bestia es la cabra, pero tú también. Le voy a ganar una carrera a la noria. Ella todavía no lo sabe, pero la noto nerviosa.",
     "¡Has llegado a tiempo, joder! Aun así, la noria ha dado una vuelta entera sin despeinarse. No la subestimes.",
     "Así que la noria no se cansa nunca. Normal: no tiene piernas. ¡Yo tengo dos, y mira qué dos!",
     "¡Qué bien he comido! Ahora tengo energía para la carrera final. Dame diez minutos, que he repetido cuatro veces.",
@@ -339,6 +347,7 @@
   },
   {
    "id": "berto", "nombre": "Berto Papel de Plata", "oficio": "investigador por libre", "ruta": 5, "sentido": 1, "mano": "recovery_compass",
+   "saluda": "susto", "habla": ["susto", "explica", "niega"], "musica": "oidos",
    "ropa": ["#968C74", "#464642", "#CED6E0"], "alto": 2.85,
    "hola": "Soy Berto, investigador. Habla en voz baja: esa farola lleva todo el día escuchando.",
    "frases": [
@@ -365,7 +374,7 @@
    "racha": ["Llevas {racha} días seguidos viniendo. Lo tengo apuntado, con hora de entrada y de salida."],
    "derrota": ["¿Dices que has perdido el combate? Eso es lo que ellos quieren que pienses."],
    "historia": [
-    "Tú también has visto la avioneta. Ya somos dos. Bueno, tres, si contamos a la paloma que me pasa los informes.",
+    "Seis paquetes, y los seis vacíos. Eso es justo lo que pondría alguien que esconde algo. Ya somos dos los que vigilamos la avioneta. Bueno, tres, si contamos a la paloma que me pasa los informes.",
     "Exacto: a la avioneta no le queda combustible desde hace meses y sigue volando. O es un milagro, o es del Gobierno.",
     "¡La avioneta ha movido un ala al ver tus cohetes! El piloto nos ha visto. Esta noche duermo en el armario, por si acaso.",
     "¿El piloto de la avioneta es un oso de peluche con gafas? Ahora encaja todo: por eso nunca para a mear.",
@@ -375,6 +384,7 @@
   },
   {
    "id": "nuria", "nombre": "Nuria Tuercas", "oficio": "mecánica de la noria", "ruta": 9, "sentido": 1, "mano": "copper_ingot",
+   "saluda": "saluda", "habla": ["recalca", "explica"], "musica": "oidos",
    "ropa": ["#EC7C2C", "#EC7C2C", "#FCCC3C"], "alto": 2.58,
    "hola": "Soy Nuria, la mecánica de la noria. Si oyes un crujido, es normal. Si oyes dos, corre, coño.",
    "frases": [
@@ -401,7 +411,7 @@
    "racha": ["¡{racha} días seguidos! Ni la noria funciona tanto tiempo sin pararse. Eso no lo has oído, ¿estamos?"],
    "derrota": ["Te han dejado para el desguace, joder. Ve a ver a Ivy, que te pasa la ITV gratis."],
    "historia": [
-    "Si es solo un crujido, no pasa nada. Te voy a confesar algo: arreglo la noria y no he subido en mi puta vida.",
+    "¿Bichos comiéndose los tornillos? Pues ya no cruje, joder. Te voy a confesar algo: arreglo la noria y no he subido en mi puta vida.",
     "Ya he cambiado las piezas de la cabina. Me he sentado un rato dentro, con la noria parada. He gritado igual, pero menos.",
     "Si se ve toda la ciudad, tendré que subir algún día. Hoy he llegado a dos metros de altura sin insultar a nadie.",
     "La abuela Pura me ha hecho la bufanda. Es tan larga que, si me caigo, me sirve de cuerda. Ya no tengo excusas, joder.",
@@ -411,6 +421,7 @@
   },
   {
    "id": "fermin", "nombre": "Fermín Anzuelo", "oficio": "pescador de fuente", "ruta": 10, "sentido": 1, "mano": "fishing_rod",
+   "saluda": "saluda", "habla": ["encoge", "risa"], "musica": "baila",
    "ropa": ["#C4B084", "#6C624C", "#808A60"], "alto": 2.58,
    "hola": "Soy Fermín y pesco en la fuente. Ya sé que no hay peces: hoy me lo han dicho nueve personas.",
    "frases": [
@@ -437,7 +448,7 @@
    "racha": ["{racha} días seguidos viniendo. Tienes la paciencia de un pescador y, seguramente, el mismo sueldo."],
    "derrota": ["Menuda somanta de palos, ¿eh? Siéntate aquí conmigo. No habrá peces, pero tampoco hostias."],
    "historia": [
-    "¿Lo has visto? ¡Ha asomado la cabeza! Era un pez así de grande. No, más. Bueno, ya sabes que yo nunca exagero.",
+    "¿Lo has visto? ¡Siete veces! Era un pez así de grande. No, más. Bueno, ya sabes que yo nunca exagero. Y se ha vuelto a la fuente tan tranquilo.",
     "El pez de la fuente se ha llevado el botón y me ha devuelto el corcho. Es más honrado que la mitad de mis amigos.",
     "¡Dos testigos! Ya puedo ir al bar con la cabeza alta. Nadie volverá a decir que en la fuente solo pesco resfriados.",
     "Tuve al pez de la fuente en la mano un segundo. Nos miramos, hubo algo especial y lo devolví al agua. Mi mujer está celosa.",
@@ -447,6 +458,7 @@
   },
   {
    "id": "candela", "nombre": "Candela Miga", "oficio": "panadera del mercado", "puesto": "mercado", "ruta": 6, "sentido": 1, "mano": "bread",
+   "saluda": "saluda", "habla": ["explica", "risa"], "musica": "baila",
    "ropa": ["#FAF8F0", "#967860", "#FAF8F2"], "alto": 2.62,
    "hola": "Soy Candela y llevo el mercado. Haz clic en mí para comprar o vender. Mirar es gratis; tocar el pan, no.",
    "frases": [
@@ -485,6 +497,7 @@
   },
   {
    "id": "gus", "nombre": "Gus Bemol", "oficio": "músico y dueño del bazar", "puesto": "bazar", "ruta": 13, "sentido": -1, "mano": "goat_horn",
+   "saluda": "reverencia", "habla": ["explica", "encoge", "baila"], "musica": "baila",
    "ropa": ["#E04696", "#24242C", "#CE345C"], "alto": 2.58,
    "hola": "Soy Gus Bemol, cantautor. De las canciones no se vive, así que he abierto un bazar. Haz clic en mí para ver lo que tengo.",
    "frases": [
@@ -525,6 +538,7 @@
   },
   {
    "id": "pura", "nombre": "Abuela Pura", "oficio": "sastra y tejedora de gorros", "puesto": "sastreria", "ruta": 7, "sentido": 1, "mano": "string",
+   "saluda": "saluda", "habla": ["asiente", "explica", "palma"], "musica": "baila",
    "ropa": ["#BEA0DC", "#785482", "#EC788C"], "alto": 2.62,
    "hola": "Soy Pura y llevo la sastrería. ¿Vas a salir así, sin gorro y sin mochila? Ay, criatura. Haz clic en mí y lo arreglamos.",
    "frases": [
@@ -565,6 +579,7 @@
   },
   {
    "id": "vito", "nombre": "Vito Mozzarella", "oficio": "pizzero", "puesto": "comida", "ruta": -1, "sentido": 1, "mano": "bowl",
+   "saluda": "beso", "habla": ["beso", "explica", "recalca"], "musica": "oidos",
    "ropa": ["#FAF8F0", "#343846", "#CE3030"], "alto": 2.5,
    "hola": "Soy Vito y aquí se come de verdad. Pizzas, carne a la brasa y dulces. Haz clic en mí para ver la carta.",
    "frases": [
@@ -599,6 +614,7 @@
   },
   {
    "id": "lola", "nombre": "Lola Corchea", "oficio": "dueña de Musicalvos", "puesto": "instrumentos", "ruta": -1, "sentido": 1, "mano": "music_disc_otherside",
+   "saluda": "salta", "habla": ["explica", "baila", "risa"], "musica": "baila",
    "ropa": ["#345896", "#2C3C68", "#2C9EA0"], "alto": 2.5,
    "hola": "Soy Lola, la dueña de Musicalvos. Aquí puedes probar los instrumentos antes de comprarlos. Haz clic en mí o en uno de los estantes.",
    "frases": [
@@ -633,6 +649,7 @@
   },
   {
    "id": "roque", "nombre": "Roque Yunque", "oficio": "herrero", "puesto": "taller", "ruta": -1, "sentido": 1, "mano": "mace",
+   "saluda": "asiente", "habla": ["asiente", "recalca"], "musica": "oidos",
    "ropa": ["#C8BEA8", "#3C4456", "#6E4628"], "alto": 2.6,
    "hola": "Soy Roque y este es mi taller. Arreglo lo que has roto, mejoro lo que no y grabo nombres. Haz clic en mí y enséñame qué traes.",
    "frases": [
@@ -667,6 +684,7 @@
   },
   {
    "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
+   "saluda": "asiente", "habla": ["recalca", "risa"], "musica": "oidos",
    "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
    "hola": "Soy Casilda. Vendo espadas, escudos y pociones, y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
    "frases": [
@@ -702,6 +720,7 @@
   },
   {
    "id": "fausto", "nombre": "Fausto Petardo", "oficio": "inventor de armas", "puesto": "arsenal", "ruta": -1, "sentido": 1, "mano": "blaze_rod",
+   "saluda": "saluda", "habla": ["risa", "celebra", "explica"], "musica": "baila",
    "ropa": ["#D69E3E", "#5C3E2E", "#5AE2DC"], "alto": 2.7,
    "hola": "Soy Fausto Petardo, el tío más listo de esta ciudad. Tampoco es que haya competencia. Hazme clic con un arma en la mano, o sin nada y te enseño las mías.",
    "frases": [
@@ -747,6 +766,7 @@
   },
   {
    "id": "amparo", "nombre": "Amparo Solares", "oficio": "agente inmobiliaria", "puesto": "inmobiliaria", "ruta": -1, "sentido": 1, "mano": "trial_key",
+   "saluda": "saluda", "habla": ["explica", "risa", "encoge"], "musica": "baila",
    "ropa": ["#2E8270", "#2C3440", "#E6B84C"], "alto": 2.5,
    "hola": "Soy Amparo. Vendo parcelas y guardo secretos, pero lo segundo se me da fatal. Haz clic en mí para ver qué hay en venta.",
    "frases": [
@@ -781,6 +801,7 @@
   },
   {
    "id": "rita", "nombre": "Rita Barajas", "oficio": "crupier de Veintiuna", "puesto": "veintiuna_0", "mesa": true, "ruta": -1, "sentido": 1, "mano": "paper",
+   "saluda": "asiente", "habla": ["encoge", "asiente"], "musica": "oidos",
    "ropa": ["#7A1628", "#1E1E26", "#FAF8F2"], "alto": 2.62,
    "hola": "Soy Rita. Yo reparto y tú decides. Acércate a 21 sin pasarte, que pasarse se paga. Haz clic en mí o en la mesa para jugar.",
    "frases": [
@@ -815,6 +836,7 @@
   },
   {
    "id": "carmela", "nombre": "Carmela Barajas", "oficio": "crupier de Veintiuna", "puesto": "veintiuna_1", "mesa": true, "ruta": -1, "sentido": 1, "mano": "paper",
+   "saluda": "saluda", "habla": ["explica", "risa"], "musica": "baila",
    "ropa": ["#185C4A", "#1E1E26", "#FAF8F2"], "alto": 2.62,
    "hola": "Soy Carmela, la gemela guapa. Mi hermana Rita reparte igual, pero sonríe menos. Haz clic en mí o en la mesa para jugar.",
    "frases": [
@@ -849,6 +871,7 @@
   },
   {
    "id": "baltasar", "nombre": "Baltasar Vueltas", "oficio": "crupier de la ruleta", "puesto": "ruleta_0", "mesa": true, "ruta": -1, "sentido": 1, "mano": "snowball",
+   "saluda": "reverencia", "habla": ["explica", "asiente"], "musica": "baila",
    "ropa": ["#223A74", "#1E1E26", "#FAF8F2"], "alto": 2.5,
    "hola": "Baltasar, para servirte. Pon tus fichas en el tapete y yo pongo la bola. Haz clic en mí o en la mesa para apostar.",
    "frases": [
@@ -883,6 +906,7 @@
   },
   {
    "id": "leandro", "nombre": "Leandro Farol", "oficio": "crupier de Veintiuna", "puesto": "veintiuna_2", "mesa": true, "ruta": -1, "sentido": 1, "mano": "paper",
+   "saluda": "reverencia", "habla": ["explica", "encoge"], "musica": "baila",
    "ropa": ["#5A2A66", "#1E1E26", "#FAF8F2"], "alto": 2.4,
    "hola": "Leandro Farol, cuarenta años entre naipes y ni una sola mentira. Bueno, una. Haz clic en mí o en la mesa para jugar.",
    "frases": [
@@ -917,6 +941,7 @@
   },
   {
    "id": "nieves", "nombre": "Nieves Picas", "oficio": "crupier de Veintiuna", "puesto": "veintiuna_3", "mesa": true, "ruta": -1, "sentido": 1, "mano": "paper",
+   "saluda": "asiente", "habla": ["explica", "recalca"], "musica": "oidos",
    "ropa": ["#5E6E82", "#1E1E26", "#FAF8F2"], "alto": 2.4,
    "hola": "Soy Nieves. Estudié Matemáticas y he acabado contando hasta 21. Haz clic en mí o en la mesa para jugar.",
    "frases": [
@@ -951,6 +976,7 @@
   },
   {
    "id": "olimpia", "nombre": "Olimpia Carambola", "oficio": "crupier de la ruleta", "puesto": "ruleta_1", "mesa": true, "ruta": -1, "sentido": 1, "mano": "snowball",
+   "saluda": "reverencia", "habla": ["baila", "beso", "risa"], "musica": "baila",
    "ropa": ["#B4602A", "#1E1E26", "#FAF8F2"], "alto": 2.65,
    "hola": "¡Olimpia Carambola, antigua estrella del cabaré! Ahora la que da vueltas es la bola. Haz clic en mí o en la mesa para apostar.",
    "frases": [
@@ -985,6 +1011,7 @@
   },
   {
    "id": "curro", "nombre": "Curro Bastos", "oficio": "crupier de Veintiuna", "puesto": "veintiuna_4", "mesa": true, "ruta": -1, "sentido": 1, "mano": "paper",
+   "saluda": "susto", "habla": ["niega", "explica", "susto"], "musica": "oidos",
    "ropa": ["#C24A34", "#1E1E26", "#FAF8F2"], "alto": 2.45,
    "hola": "¡Curro Bastos! Entra con el pie derecho, no silbes y no me toques la herradura. Haz clic en mí o en la mesa para jugar.",
    "frases": [
@@ -1019,6 +1046,7 @@
   },
   {
    "id": "marcial", "nombre": "Marcial Rueda", "oficio": "crupier de la ruleta", "puesto": "ruleta_2", "mesa": true, "ruta": -1, "sentido": 1, "mano": "snowball",
+   "saluda": "asiente", "habla": ["recalca", "niega"], "musica": "oidos",
    "ropa": ["#4E5A34", "#1E1E26", "#FAF8F2"], "alto": 2.55,
    "hola": "¡Sargento Marcial Rueda, retirado! Aquí la bola gira cuando yo lo ordeno. Haz clic en mí o en la mesa para apostar.",
    "frases": [

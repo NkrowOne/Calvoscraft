@@ -322,9 +322,10 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	/** Lo que mide el dibujo de un botón de esas casillas en la mayoría de los menús: x, y, ancho y alto en píxeles del cofre. */
-	private static double[] caja(int hueco, int ancho, int alto) {
+	private double[] caja(int hueco, int ancho, int alto) {
 		int c = hueco % 9, f = hueco / 9;
-		boolean pie = f == 5 || f == 9;
+		// La última fila del cofre es el pie solo si debajo va el inventario; con el panel entero, es una más de la lista.
+		boolean pie = f == 9 || f == 5 && !this.entero();
 		// Entre el cofre y las filas de debajo hay catorce píxeles sin casillas.
 		double y = f < 6 ? 17.6 + 18 * f : 31.6 + 18 * f;
 		if (ancho == 9 && alto == 1 && !pie) {
@@ -332,7 +333,7 @@ abstract class Botonera extends ChestMenu {
 		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
 		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
-		return new double[] {x, f == 9 ? 198 : f == 5 ? 110 : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
+		return new double[] {x, pie ? this.altoPie() : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
 	}
 
 	/**
@@ -353,8 +354,13 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	private static ItemStack callar(int hueco, ItemStack i) {
-		return hueco == RATON ? sinRecuadro(i) : i;
+	private ItemStack callar(int hueco, ItemStack i) {
+		return hueco == RATON && !this.explicaTodo() ? sinRecuadro(i) : i;
+	}
+
+	/** Si también explica lo que queda debajo del ratón al abrirse. */
+	protected boolean explicaTodo() {
+		return false;
 	}
 
 	/** Con dibujo, no sale nada al pasar por encima: para lo que ya se lee en él. */
@@ -462,6 +468,23 @@ abstract class Botonera extends ChestMenu {
 	private boolean toca() {
 		Integer ahora = CalvosCraft.servidor().getTickCount();
 		return !ahora.equals(ULTIMO.put(this.jugador, ahora));
+	}
+
+	/** Lo que separa dos clics de dos golpes distintos, en tics. */
+	private static final int PAUSA = 8;
+	/** El último clic en un botón que deja otro en su sitio. */
+	private int golpe = -PAUSA;
+
+	/** Para lo que deja otro botón bajo el ratón: el segundo clic de un doble clic, o el que siga sin una pausa, pulsaría también el nuevo. */
+	protected final void unaVez(Runnable hacer) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		boolean sigue = ahora - this.golpe < PAUSA;
+		this.golpe = ahora;
+		if (sigue) {
+			this.sendAllDataToRemote();
+		} else {
+			hacer.run();
+		}
 	}
 
 	private void sonar() {

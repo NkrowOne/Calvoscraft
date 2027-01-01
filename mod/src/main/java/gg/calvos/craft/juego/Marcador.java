@@ -14,9 +14,9 @@ import net.minecraft.server.level.ServerPlayer;
 /** Los puntos de los Juegos del Calvo: la clasificación de cada semana, quién la ganó y lo que se ha cobrado hoy. */
 final class Marcador {
 	/** Lo más que se gana jugando en un día. */
-	static final int TOPE = 300;
+	static final int TOPE = 400;
 	/** Lo que recibe quien gana la semana, y cuántos tienen que haber jugado para que haya premio. */
-	static final int PREMIO = 300, MINIMO = 3;
+	static final int PREMIO = 400, MINIMO = 3;
 	private static final int CADA = 10 * 20;
 	/** El título de quien ganó la semana pasada. Lo tiene hasta el lunes siguiente. */
 	static final Caprichos.Capricho MAQUINA = new Caprichos.Capricho("maquina", "Máquina", 0, 0xFF8AC4);

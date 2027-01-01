@@ -39,6 +39,8 @@ class Foto:
         self.escala = lado * 2 / alto
         self.camara = giro("x", cabeceo) @ giro("y", vuelta)
         self.puntos, self.colores = [], []
+        #: Un giro de lo que se añada a partir de ahora: matriz y punto sobre el que gira. Para mover un brazo con lo que lleve en la mano.
+        self.postura = None
 
     def cara(self, nombre, a, b, im, uv, matriz=np.eye(3), centro=np.zeros(3), sitio=np.zeros(3), tamano=1.0):
         """Una cara de la caja a-b con el trozo uv (de 0 a 1) de im; gira sobre centro y después se escala y se lleva a su sitio."""
@@ -46,6 +48,9 @@ class Foto:
         nu, nv = (max(2, int(np.linalg.norm(esquinas[k] - esquinas[0]) * self.escala * 1.3)) for k in (1, 2))
         v, u = np.meshgrid((np.arange(nv) + 0.5) / nv, (np.arange(nu) + 0.5) / nu, indexing="ij")
         p = ((cara(nombre, a, b, u, v) - centro) @ matriz.T + centro) * tamano + sitio
+        if self.postura:
+            gira, eje = self.postura
+            p, matriz = (p - eje) @ gira.T + eje, gira @ matriz
         u0, v0, u1, v1 = uv
         tx = np.clip(((u0 + (u1 - u0) * u) * im.shape[1]).astype(int), 0, im.shape[1] - 1)
         ty = np.clip(((v0 + (v1 - v0) * v) * im.shape[0]).astype(int), 0, im.shape[0] - 1)

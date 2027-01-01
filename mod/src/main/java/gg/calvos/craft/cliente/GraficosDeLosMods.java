@@ -8,12 +8,12 @@ import dev.lambdaurora.lambdynlights.ExplosiveLightingMode;
 import dev.lambdaurora.lambdynlights.LambDynLights;
 import dev.lambdaurora.lambdynlights.config.BooleanSettingEntry;
 import gg.calvos.craft.CalvosCraft;
-import gg.calvos.craft.cliente.GraficosPropios.Barra;
-import gg.calvos.craft.cliente.GraficosPropios.Boton;
-import gg.calvos.craft.cliente.GraficosPropios.Ciclo;
-import gg.calvos.craft.cliente.GraficosPropios.Grupo;
-import gg.calvos.craft.cliente.GraficosPropios.Pestana;
-import gg.calvos.craft.cliente.GraficosPropios.Pieza;
+import gg.calvos.craft.cliente.Ajuste.Barra;
+import gg.calvos.craft.cliente.Ajuste.Boton;
+import gg.calvos.craft.cliente.Ajuste.Ciclo;
+import gg.calvos.craft.cliente.Ajuste.Grupo;
+import gg.calvos.craft.cliente.Ajuste.Pestana;
+import gg.calvos.craft.cliente.Ajuste.Pieza;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Path;
@@ -54,11 +54,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Las opciones del menú «Gráficos» (GraficosPropios), leídas de los mods. Las de Sodium, y las de cualquier mod que se
+ * Las opciones del apartado «Gráficos» (AjustesPropios), leídas de los mods. Las de Sodium, y las de cualquier mod que se
  * apunte a su menú, salen solas. Iris y LambDynamicLights solo ponen ahí un botón que abre otra pantalla: sus opciones
  * se traen a mano. Cada mod va en su clase: si falta o cambia por dentro, se queda sin su pestaña y lo demás funciona.
  */
-public final class GraficosDeLosMods implements GraficosPropios.Opciones {
+public final class GraficosDeLosMods implements Ajuste.Opciones {
 	private final List<Suya> suyas = new ArrayList<>();
 	private final Sombras sombras;
 	private final Luces luces;
@@ -78,17 +78,30 @@ public final class GraficosDeLosMods implements GraficosPropios.Opciones {
 		this.luces = this.siEsta("lambdynlights", Luces::new);
 	}
 
-	/** @return el menú, o null si Sodium ha cambiado y hay que dejar el suyo */
+	/** La pantalla de Iris, abierta solo para los ajustes del paquete (PantallaDeIrisMixin). */
+	public interface SoloAjustes {
+		void calvoscraft$soloAjustes();
+	}
+
+	/** @return nuestra ventana, abierta en esa página, o null si Sodium ha cambiado y hay que dejar la suya */
 	public static Screen abre(Screen anterior, OptionPage pagina) {
-		try {
-			GraficosDeLosMods m = new GraficosDeLosMods();
-			int cual = 0;
-			for (ModOptions mod : ConfigManager.CONFIG.getModOptions()) {
-				if (pagina != null && mod.pages().contains(pagina)) {
-					cual = Math.max(0, m.donde(mod.configId().equals("sodium") ? pagina.name() : m.nombre(mod)));
-				}
+		GraficosDeLosMods m = lee();
+		if (m == null) {
+			return null;
+		}
+		int cual = 0;
+		for (ModOptions mod : ConfigManager.CONFIG.getModOptions()) {
+			if (pagina != null && mod.pages().contains(pagina)) {
+				cual = Math.max(0, m.donde(mod.configId().equals("sodium") ? pagina.name() : m.nombre(mod)));
 			}
-			return new GraficosPropios(anterior, m, cual);
+		}
+		return AjustesPropios.abre(anterior, AjustesPropios.Seccion.GRAFICOS, cual);
+	}
+
+	/** @return las opciones, o null si falta Sodium o ha cambiado por dentro */
+	static GraficosDeLosMods lee() {
+		try {
+			return FabricLoader.getInstance().isModLoaded("sodium") ? new GraficosDeLosMods() : null;
 		} catch (LinkageError | RuntimeException e) {
 			CalvosCraft.LOG.warn("Esta versión de Sodium no es la que se esperaba: se deja su menú de gráficos", e);
 			return null;
@@ -429,7 +442,7 @@ public final class GraficosDeLosMods implements GraficosPropios.Opciones {
 				this.aplica();
 			}
 			ShaderPackScreen s = new ShaderPackScreen(Minecraft.getInstance().gui.screen());
-			((GraficosPropios.SoloAjustes) (Object) s).calvoscraft$soloAjustes();
+			((SoloAjustes) (Object) s).calvoscraft$soloAjustes();
 			Minecraft.getInstance().gui.setScreen(s);
 		}
 

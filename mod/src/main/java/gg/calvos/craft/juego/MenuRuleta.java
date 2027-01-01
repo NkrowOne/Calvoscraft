@@ -3,9 +3,11 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.MesaRuleta.Fase;
+import gg.calvos.craft.red.RotuloPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,8 +34,8 @@ final class MenuRuleta extends MenuMesa {
 	private MenuRuleta(int id, Inventory inventario, ServerPlayer j, MesaRuleta.Partida partida) {
 		super(id, inventario, j);
 		this.partida = partida;
-		String suya = Vecinos.fraseTienda(j, MesasCasino.RULETA_DE + partida.cual);
-		this.frase = this.partida.fase() == Fase.GIRA ? "No va más. La bola está girando." : suya == null || suya.isEmpty() ? "Hagan sus apuestas." : suya;
+		int ya = MesaRuleta.suma(this.puesto());
+		this.frase = this.partida.fase() == Fase.GIRA ? "No va más. La bola está girando." : ya > 0 ? "Ya tienes ¤" + ya + " en la mesa. Puedes añadir más." : MesaRuleta.ultima(j.getUUID()) == null ? "Elige una ficha y toca dónde ponerla." : Vecinos.fraseTienda(j, MesasCasino.RULETA_DE + partida.cual);
 		this.colocar();
 	}
 
@@ -52,6 +54,12 @@ final class MenuRuleta extends MenuMesa {
 		return MesaRuleta.suma(this.pone);
 	}
 
+	/** Lo que ya ha pagado y sigue en la mesa. */
+	private int[] puesto() {
+		MesaRuleta.Apuesta mia = this.partida.fase() == Fase.RESULTADO ? null : this.partida.de(this.jugador.getUUID());
+		return mia == null ? new int[MesaRuleta.CASILLAS] : mia.pone;
+	}
+
 	private void poner(int casilla) {
 		if (this.quita) {
 			this.pone[casilla] = 0;
@@ -65,7 +73,7 @@ final class MenuRuleta extends MenuMesa {
 			this.actualizar("Como máximo, ¤" + MesaRuleta.POR_TIRADA + " en cada tirada.");
 		} else {
 			this.pone[casilla] += mas;
-			this.actualizar(MesaRuleta.nombre(casilla) + ": recibes " + MesaRuleta.paga(casilla) + " veces lo que pongas.");
+			this.actualizar(MesaRuleta.nombre(casilla) + ": " + MesaRuleta.premio(casilla) + ".");
 		}
 	}
 
@@ -119,7 +127,10 @@ final class MenuRuleta extends MenuMesa {
 	}
 
 	private ItemStack icono(int casilla) {
-		List<String> l = new ArrayList<>(List.of("&7Recibes " + MesaRuleta.paga(casilla) + " veces lo que pongas"));
+		List<String> l = new ArrayList<>(List.of("&7R" + MesaRuleta.premio(casilla).substring(1)));
+		if (this.puesto()[casilla] > 0) {
+			l.add("&fYa en la mesa: &e¤" + this.puesto()[casilla]);
+		}
 		if (this.pone[casilla] > 0) {
 			l.add("&fHas puesto &e¤" + this.pone[casilla]);
 			l.add("&7Botón derecho: quitar");
@@ -135,18 +146,37 @@ final class MenuRuleta extends MenuMesa {
 		this.zona(fila, 1, columna, ancho, this.icono(casilla), j -> this.poner(casilla), caja);
 	}
 
+	/** En qué fila del tapete está: de 0 a 3, los números; las docenas y, debajo del todo, el cero y las sencillas. */
+	private static int fila(int casilla) {
+		return casilla > 0 && casilla < MesaRuleta.DOCENA ? (casilla - 1) % 12 / 3 : casilla >= MesaRuleta.DOCENA && casilla < MesaRuleta.PAR ? 4 : 5;
+	}
+
+	/** Lo que mide su dibujo: cada docena es un bloque de tres números por fila, con su botón debajo. Las mismas cifras que en herramientas/generar_menu_mesas.py. */
+	private static double[] sitio(int casilla) {
+		return switch (fila(casilla)) {
+			case 4 -> new double[] {9 + 54 * (casilla - MesaRuleta.DOCENA), 109, 50.2, 20.8};
+			case 5 -> casilla == 0 ? new double[] {9, 133, 16.2, 20.8} : new double[] {26 + 35.5 * (casilla - MesaRuleta.PAR), 133, 34.7, 20.8};
+			default -> new double[] {9 + 54 * ((casilla - 1) / 12) + 17 * ((casilla - 1) % 3), 36 + 18 * fila(casilla), 16.2, 17.2};
+		};
+	}
+
+	/** Ahí está la docena del medio. Sin el modpack, la explicación taparía el tapete al abrirse. */
+	@Override
+	protected boolean explicaTodo() {
+		return ServerPlayNetworking.canSend(this.jugador, RotuloPayload.TYPE);
+	}
+
 	@Override
 	protected void casillas() {
-		for (int n = 1; n < MesaRuleta.DOCENA; n++) {
-			int f = (n - 1) / 9, c = (n - 1) % 9;
-			this.casilla(n, 1 + f, c, 1, 7.4 + 18 * c, 35.6 + 18 * f, 17.2, 16.6);
-		}
-		this.casilla(0, 5, 0, 1, 7.4, 107.6, 17.2, 16.6);
-		for (int k = 0; k < 4; k++) {
-			this.casilla(MesaRuleta.PAR + k, 5, 1 + 2 * k, 2, 25.4 + 36 * k, 107.6, 35.2, 16.6);
-		}
-		for (int k = 0; k < 3; k++) {
-			this.casilla(MesaRuleta.DOCENA + k, 6, 3 * k, 3, 7.4 + 54 * k, 140, 53.2, 16.6);
+		for (int c = 0; c < MesaRuleta.CASILLAS; c++) {
+			double[] sitio = sitio(c);
+			if (c > 0 && c < MesaRuleta.DOCENA) {
+				this.casilla(c, 1 + fila(c), 3 * ((c - 1) / 12) + (c - 1) % 3, 1, sitio);
+			} else if (c >= MesaRuleta.DOCENA && c < MesaRuleta.PAR) {
+				this.casilla(c, 5, 3 * (c - MesaRuleta.DOCENA), 3, sitio);
+			} else {
+				this.casilla(c, 6, c == 0 ? 0 : 1 + 2 * (c - MesaRuleta.PAR), c == 0 ? 1 : 2, sitio);
+			}
 		}
 		this.fichas(7, 1, 158, 16.6);
 		this.alPie(0, icono(Items.ARROW, "&fCerrar"), j -> this.cerrar());
@@ -246,28 +276,26 @@ final class MenuRuleta extends MenuMesa {
 		if (this.partida.segundos() > 0) {
 			t.append(pieza("reloj_ruleta"));
 		}
+		int[] puesto = this.puesto();
 		for (int c = 0; c < MesaRuleta.CASILLAS; c++) {
-			if (this.pone[c] > 0) {
-				int fila = c == 0 || c >= MesaRuleta.PAR ? 4 : c < MesaRuleta.DOCENA ? (c - 1) / 9 : 5;
-				int x = c == 0 ? 15 : c < MesaRuleta.DOCENA ? 15 + 18 * ((c - 1) % 9) : c < MesaRuleta.PAR ? 48 + 54 * (c - MesaRuleta.DOCENA) : 50 + 36 * (c - MesaRuleta.PAR);
-				if (c < MesaRuleta.DOCENA) {
-					// El número, pequeño y arriba, para que no lo tape la ficha.
-					int borde = x - 8;
-					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tapada").get(fila).getAsJsonArray().get(color(c)).getAsString(), borde, 18, 0xFFFFFF)).append(LAMINA.centrar("mesas_numero" + fila, 6.4, borde + 5.5, String.valueOf(c), CLARO));
+			int hay = puesto[c] + this.pone[c];
+			if (hay > 0) {
+				// El nombre se aparta para que no lo tape la ficha: en los números, a la esquina; en los botones, arriba.
+				int fila = fila(c), x = (int) sitio(c)[0];
+				double medio = sitio(c)[0] + sitio(c)[2] / 2;
+				boolean numero = fila < 4;
+				if (numero) {
+					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tapada").get(fila).getAsJsonArray().get(MesaRuleta.ROJOS.contains(c) ? 0 : 1).getAsString(), x, 17, 0xFFFFFF)).append(LAMINA.centrar("mesas_numero" + fila, 6.4, x + 5.8, String.valueOf(c), CLARO));
+				} else {
+					int cual = fila == 4 || c == 0 ? 0 : 1 + c - MesaRuleta.PAR;
+					t.append(en(fila == 4 ? "tapada_docena" : "tapada_sencilla", cual, x, (int) Math.ceil(sitio(c)[0] % 1 + sitio(c)[2])));
+					t.append(LAMINA.centrar(fila == 4 ? "mesas_docena" : "mesas_sencilla", 7, medio, c == 0 ? "0" : MesaRuleta.nombre(c), CLARO));
 				}
-				if (c >= MesaRuleta.DOCENA) {
-					// Y en las anchas, el nombre se aparta.
-					boolean docena = c < MesaRuleta.PAR;
-					double borde = docena ? 7.4 + 54 * (c - MesaRuleta.DOCENA) : 25.4 + 36 * (c - MesaRuleta.PAR);
-					t.append(en(docena ? "tapada_docena" : "tapada_sencilla", docena ? 0 : c - MesaRuleta.PAR, (int) borde, docena ? 54 : 36));
-					t.append(LAMINA.centrar(docena ? "mesas_docena" : "mesas_sencilla", docena ? 6.6 : 6.8, borde + (docena ? 20.6 : 12.6), MesaRuleta.nombre(c), CLARO));
-				}
-				t.append(en("ficha", fila, x, 11)).append(LAMINA.centrar("mesas_ficha" + fila, 5.4, x + 5.5, String.valueOf(this.pone[c]), TINTA));
+				int ficha = numero ? x + 6 : (int) Math.round(medio - 5.5);
+				t.append(en(this.pone[c] > 0 ? "ficha" : "ficha_mesa", fila, ficha, 11)).append(LAMINA.centrar("mesas_ficha" + fila, 5.4, ficha + 5.5, String.valueOf(hay), TINTA));
 			}
 		}
 		int total = this.total();
-		MesaRuleta.Apuesta mia = this.partida.de(this.jugador.getUUID());
-		t.append(LAMINA.centrar("mesas_banda", 8.4, 88, total > 0 ? "Vas a apostar ¤" + total : mia != null && this.partida.fase() != Fase.RESULTADO ? "Ya tienes ¤" + mia.total() + " en la mesa" : "Pon tus fichas en el tapete", CLARO));
 		int n = 0;
 		for (int salido : this.partida.salidos()) {
 			t.append(en("salido", color(salido), 8 + 18 * n, 16)).append(LAMINA.centrar("mesas_salidos", 7.4, 16 + 18 * n, String.valueOf(salido), CLARO));
@@ -278,6 +306,6 @@ final class MenuRuleta extends MenuMesa {
 		}
 		t.append(Pie.cerrar(true));
 		t.append(total > 0 ? pie("otro", 1, "Borrar") : pie(MesaRuleta.ultima(this.jugador.getUUID()) != null ? "otro" : "gris", 1, "Repetir"));
-		return t.append(total > 0 && this.partida.fase() != Fase.GIRA ? pie("oro", 2, "Apostar") : pie("gris", 2, this.partida.fase() == Fase.GIRA ? "No va más" : "Apostar"));
+		return t.append(total > 0 && this.partida.fase() != Fase.GIRA ? pie("oro", 2, "Apostar ¤" + total) : pie("gris", 2, this.partida.fase() == Fase.GIRA ? "No va más" : "Apostar"));
 	}
 }

@@ -2,7 +2,6 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.red.MareoPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
@@ -20,7 +19,7 @@ public final class Tambaleo {
 	static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(MareoPayload.TYPE, (m, contexto) -> destino = Mth.clamp(m.cuanto(), 0, 1));
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> ahora = destino = 0);
+		CalvosCraftCliente.alSalir(() -> ahora = destino = 0);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (ahora != destino) {
 				ahora = Mth.approach(ahora, destino, 0.01F);

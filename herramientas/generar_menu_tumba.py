@@ -7,6 +7,7 @@ import sys
 from PIL import Image, ImageChops
 
 from generar_iconos_titulo import CREMA, PIEDRA, PIEDRA2, ROJO, VERDE, Mini
+from generar_menu_calvomatica import escritura
 from generar_menu_ivy import AZUL, AZUL2, ALTO, ANCHO, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, RAIZ, RES, SS, SUAVE, TITULO, X0, Y0, Lienzo, letra, moneda, mover, piezas, tono
 from puesto import suelta
 
@@ -137,8 +138,8 @@ CLASES = {
 
 def boton(l, x, y, w, h, texto, tam, clase):
     borde, arriba, abajo = CLASES[clase]
-    l.caja(x, y, w, h, 5, borde)
-    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4.4, tono(arriba, abajo, y, y + h))
+    l.caja(x, y, w, h, 6, borde)  # las esquinas, como las del contorno del modpack
+    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 5.3, tono(arriba, abajo, y, y + h))
     precio(l, texto, x + w / 2, y + h / 2 + tam * 0.35, tam, BLANCO)
 
 
@@ -150,11 +151,11 @@ def pie(*botones, y=110):
 
 
 def lugar():
-    """De lejos, dónde está: la distancia y las coordenadas las escribe el servidor y la brújula es un objeto."""
+    """De lejos, dónde está: la distancia y las coordenadas las escribe el servidor, y la brújula es un objeto al doble de su tamaño (generar_iconos_menu.py), entre el borde y el texto."""
     l = Lienzo(4, 111, 168, 84)
     l.caja(5, 112, 166, 81, 6, CARTA)
-    l.texto("La brújula señala hacia ella.", 34, 172, 7.2, SUAVE)
-    l.texto("Tócala para recoger tus objetos.", 34, 182, 7.2, SUAVE)
+    l.texto("La brújula señala hacia ella.", 55, 170, 7.2, SUAVE)
+    l.texto("Tócala para recoger tus objetos.", 55, 180, 7.2, SUAVE)
     return l.lista()
 
 
@@ -202,7 +203,7 @@ PIES = {
 #: De lejos, abajo del todo.
 LEJOS = {
     "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por ¤100", 7, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "cuidado"), (135.4, 35.6, "Eliminarla", 5.7, "peligro"), y=198),
-    "lejos_viajar": lambda: pie((5, 91, "Viajar por ¤100", 7.4, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198),
+    "lejos_viajar_eliminar": lambda: pie((5, 91, "Viajar por ¤100", 7.4, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198),
 }
 
 
@@ -231,13 +232,10 @@ def main():
         trozos["vacios"].append(mover(x) + c + mover(-x - FIN[n] - 1))
     fuentes = RES / "font"
     (fuentes / "tumba.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    for nombre, tam, y in (("tumba_nombre", 11, 11.6), ("tumba_frase", 7, 11.2), ("tumba_experiencia", 7.4, 28.6), ("tumba_lejos", 15, 138), ("tumba_coordenadas", 9, 154)):
-        (fuentes / f"{nombre}.json").write_text(json.dumps({"providers": [
-            {"type": "space", "advances": ESPACIOS},
-            {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": tam, "oversample": 6, "shift": [0, round(y - TITULO[1], 2)]},
-        ]}, indent=1) + "\n")
-    anchos = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/menu_ivy.json").read_text())["anchos"]
-    (RAIZ / "mod/src/main/resources/calvoscraft/menu_tumba.json").write_text(json.dumps(trozos | {"anchos": anchos}) + "\n")
+    medidas = dict(escritura(*t) for t in (
+        ("tumba_nombre", 11, 11.6), ("tumba_frase", 7, 11.2), ("tumba_experiencia", 7.4, 28.6), ("tumba_lejos", 15, 136), ("tumba_mundo", 11, 134.6), ("tumba_coordenadas", 9, 152),
+    ))
+    (RAIZ / "mod/src/main/resources/calvoscraft/menu_tumba.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")
 
 
 if __name__ == "__main__":

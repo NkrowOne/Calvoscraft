@@ -5,8 +5,6 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
-import gg.calvos.craft.ciudad.CalvosEnlaces;
-import gg.calvos.craft.mixin.TitleScreenAccessor;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.BuscarPayload;
 import gg.calvos.craft.red.EspaldaPayload;
@@ -20,25 +18,20 @@ import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
 import gg.calvos.craft.red.TumbasPayload;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -50,8 +43,6 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	/** La misma carpeta que usa el launcher para la sesión. */
 	private static final Path CARPETA_LAUNCHER = FabricLoader.getInstance().getGameDir().resolve(".calvoscraft-launcher");
 	public static final String DIRECCION = System.getProperty("calvoscraft.servidor", "minecraft.calvos.gg");
-	/** En una ventana más baja que esto, la frase amarilla del menú taparía el botón. */
-	private static final int SIN_FRASE = 290;
 	/** El apartado de Opciones > Controles. */
 	static final KeyMapping.Category TECLAS = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("calvoscraft", "calvoscraft"));
 	/** Abre «Mi perfil». Se cambia en Opciones > Controles. */
@@ -59,6 +50,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	private static LauncherAuthPayload sesionLauncher;
 	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
 	private static String accionLauncher = "";
+	/** Si el último servidor en el que se ha entrado, o se ha intentado, es CalvosCraft. */
+	private static boolean aqui;
 
 	/** Con «Mi perfil» abierto, la misma tecla lo cierra. */
 	static boolean esPerfil(KeyEvent e) {
@@ -69,6 +62,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	public void onInitializeClient() {
 		Fijas.registrar();
 		Figuras.registrar();
+		Esqueletos.registrar();
+		Suaves.registrar();
 		Adelantos.registrar();
 		AdelantoVentanas.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
@@ -81,10 +76,13 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
 		Solista.registrar();
 		Partitura.registrar();
+		Salida.registrar();
 		Cordaje.registrar();
+		Mastil.registrar();
 		Vaiven.registrar();
 		TecladoMusical.registrar();
 		Tambaleo.registrar();
+		Ademanes.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
@@ -108,8 +106,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(EspaldaPayload.TYPE, (quienes, contexto) -> CapaEspalda.recibir(quienes.puestas()));
 		CapaEspalda.registrar();
 		PanelMochila.registrar();
+		PanelVestidor.registrar();
 		Contenedores.registrar();
-		Pausa.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
@@ -123,9 +121,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		TarjetaBase.registrar();
 		GuiaMapa.registrar();
 		TeclaNovedades.registrar();
-		if (sesionLauncher == null) {
-			AvisoVersion.registrar(); // El launcher actualiza el modpack antes de abrir el juego.
-		}
+		AvisoVersion.registrar(sesionLauncher != null);
+		InicioPropio.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(ListaJugadores::tic);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PERFIL.consumeClick()) {
@@ -149,7 +146,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 				recientes.mirar(mc);
 			}
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
+		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> aqui = oficial(mc.getCurrentServer()));
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> recientes.guardar());
+		alSalir(() -> {
 			recientes.guardar();
 			ListaJugadores.recibir(null);
 			TumbasPropias.recibir(List.of());
@@ -158,34 +157,27 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			LugaresPropios.recibir(null);
 			CapaEspalda.recibir(List.of());
 			PanelMochila.olvidar();
+			PanelVestidor.olvidar();
 			Tarjetas.vaciar();
 			Rotulos.vaciar();
 			TarjetaMenu.vaciar();
 			BaseAtacada.vaciar();
 			GuiaMapa.vaciar();
 		});
-		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
-			if (!(pantalla instanceof TitleScreen)) {
-				return;
-			}
-			Component texto = Component.literal("⚔ Entrar a CalvosCraft").withColor(0xFFD23F);
-			var botones = Screens.getWidgets(pantalla);
-			// Ocupa el sitio de «Un jugador», que baja a la fila de Realms.
-			int y = alto / 4 + 48;
-			if (alto < SIN_FRASE) {
-				((TitleScreenAccessor) pantalla).calvoscraft$setSplash(null);
-			}
-			botones.add(Button.builder(texto, b -> entrar(mc, pantalla)).bounds(ancho / 2 - 100, y - 24, 200, 20).build());
-			// Discord ocupa el sitio de Realms, que no se usa aquí. Sus avisos (noticias, invitaciones, prueba gratuita) se dibujan aparte, encima de esa fila: se retiran también.
-			((TitleScreenAccessor) pantalla).calvoscraft$setRealmsNotificationsScreen(null);
-			botones.stream().filter(b -> b.getMessage().equals(Component.translatable("menu.online"))).findFirst().ifPresent(realms ->
-				botones.set(botones.indexOf(realms), Button.builder(Component.literal("\ue00b Discord"), ConfirmLinkScreen.confirmLink(pantalla, URI.create(CalvosEnlaces.DISCORD), true)).bounds(realms.getX(), realms.getY(), realms.getWidth(), realms.getHeight()).build()));
-		});
+	}
+
+	/** Al dejar un servidor. El aviso llega por el hilo de la red, a veces en mitad de un fotograma: lo que usa el dibujo se vacía al terminarlo. */
+	static void alSalir(Runnable que) {
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> mc.execute(que));
 	}
 
 	/** La contraseña solo se envía a CalvosCraft: cualquier otro servidor podría decir que entiende el mismo canal. */
 	static boolean oficial(ServerData datos) {
 		return datos != null && ServerAddress.parseString(datos.ip).getHost().equalsIgnoreCase(ServerAddress.parseString(DIRECCION).getHost());
+	}
+
+	static boolean desdeCalvosCraft() {
+		return aqui;
 	}
 
 	/** Repetirla en cada entrada gastaría los intentos del jugador. El launcher lee el aviso cuando se cierra el juego y pide otra, o explica qué ocurre con la cuenta. */
@@ -225,9 +217,10 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		return o.has(clave) && !o.get(clave).isJsonNull() ? o.get(clave).getAsString() : "";
 	}
 
-	private static void entrar(Minecraft mc, net.minecraft.client.gui.screens.Screen pantalla) {
+	static void entrar(Minecraft mc, net.minecraft.client.gui.screens.Screen pantalla) {
 		ServerData datos = new ServerData("CalvosCraft", DIRECCION, ServerData.Type.OTHER);
 		datos.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+		aqui = true;
 		ConnectScreen.startConnecting(pantalla, mc, ServerAddress.parseString(DIRECCION), datos, false, null);
 	}
 }
