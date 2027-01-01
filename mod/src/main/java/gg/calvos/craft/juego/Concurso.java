@@ -306,6 +306,11 @@ public final class Concurso {
 		return Economia.veterano(j) && obras().values().stream().anyMatch(p -> !construye(p, j.getUUID()));
 	}
 
+	/** Si le sirve que se le recuerde la votación: puede votar y esta semana no ha pedido que no se le diga nada. */
+	static boolean recuerda(ServerPlayer j) {
+		return !dicho(j.getUUID(), CALLADO) && puedeVotar(j);
+	}
+
 	private static String dia() {
 		return abre().toLocalDate().equals(ahora().toLocalDate()) ? "hoy" : "el domingo";
 	}

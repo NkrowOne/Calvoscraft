@@ -64,7 +64,7 @@ public final class Instrumentos {
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {
 		return raiz.then(orden("ver", (j, k) -> abrir(j, k, "Aquí lo tienes."))).then(orden("probar", Instrumentos::probar)).then(orden("oir", (j, k) -> {
-			Feria.oir(j, Feria.de(k));
+			Feria.oir(j, Feria.de(k), QUIEN);
 			ficha(j, k, null);
 		}));
 	}
@@ -199,7 +199,7 @@ public final class Instrumentos {
 					Concierto.ponerse(j, o);
 				}
 			}), oir = new Accion("Escuchar", Tono.AZUL, j -> {
-				Feria.oir(j, o);
+				Feria.oir(j, o, QUIEN);
 				this.contestar("Así suena.");
 			});
 			Accion vales = o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : null;
