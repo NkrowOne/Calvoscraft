@@ -30,8 +30,10 @@ BOTONES = {"acordeon": ((0, 5, 14, 16, 19, 21, 38, 40, 43, 45, 24, 26, 28, 29, 3
 #: Con una toma por nota. Del teclado, solo el piano eléctrico.
 CUERDAS = {"guitarra": range(41, 78, 4), "electrica": range(41, 78, 4), "keytar": range(38, 83, 4)}
 #: Los de musica/Percusion: 0, abajo; 1, arriba; 2, los dos; 3, redoble. Y lo fuerte que suenan.
-GOLPES = {"tambor": ((0, 1, 2, 3), -21), "maracas": ((0, 1), -23), "pandereta": ((0, 1, 2, 3), -20), "triangulo": ((0, 1), -22), "castanuelas": ((0, 1, 3), -18), "cencerro": ((0, 1), -19), "silbato": ((0,), -16)}
+GOLPES = {"tambor": ((0, 1, 2, 3), -21), "maracas": ((0, 1), -23), "pandereta": ((0, 1, 2, 3), -20), "triangulo": ((0, 1), -19), "castanuelas": ((0, 1, 3), -18), "cencerro": ((0, 1), -19), "silbato": ((0,), -16)}
 TECLAS = {"piano": (range(38, 79, 4), 3.6)}
+#: Por cuánto se sube la percusión al comprimirla: unos 5 dB.
+MAS = 1.8
 
 
 def java(cual, *a):
@@ -80,16 +82,23 @@ def cuerdas(clave, zonas, tmp):
         yield f"{clave}_{z}a", nivel(np.fromfile(Path(tmp, f"{z}_a.f32"), "<f4"), FIRME)
 
 
+def redondea(x, desde=0.5, hasta=0.84):
+    """Sin pasar del máximo: lo que sobresale se dobla poco a poco, sin esquinas."""
+    a = np.abs(x)
+    return np.where(a < desde, x, np.sign(x) * (desde + (hasta - desde) * np.tanh((a - desde) / (hasta - desde))))
+
+
 def golpes(clave, cuales, lufs, tmp):
     java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *cuales)
     # Todos los de uno, con la misma ganancia: unos suenan más que otros. El oído mide tramos de 0,4 segundos.
     x = {(n, l): np.fromfile(Path(tmp, f"{n}_{l}.f32"), "<f4") for n in cuales for l in "ab"}
     k = min(np.abs(nivel(np.tile(y[: int(g.HZ * 0.45)], 4), lufs)).max() / np.abs(y).max() for y in (x[cuales[0], "a"],))
-    k = min(k, 0.89 / max(np.abs(y).max() for y in x.values()))
+    # Un golpe es casi todo pico: se sube de más y se redondea lo que se pasa, para que se oiga bien en la calle.
+    k = MAS * min(k, 0.89 / max(np.abs(y).max() for y in x.values()))
     for (n, l), y in x.items():
         # Sin la cola que ya no se oye.
         hasta = np.flatnonzero(np.abs(y) > np.abs(y).max() * 0.002)[-1] + 1
-        yield f"{clave}_{n}{l}", y[:hasta] * k
+        yield f"{clave}_{n}{l}", redondea(y[:hasta] * k)
 
 
 def crudas(clave, tmp):
