@@ -21,6 +21,7 @@ VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el d
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
 SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus")  # las que ningún cofre lleva en su título: no gastan letra
+CON_LETRA = ("juego_contrarreloj",)  # salvo estas, que sin el modpack van en la cabecera de su ventana
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)
@@ -1507,6 +1508,10 @@ def gus():
     return Retratada("gus")
 
 
+def letra(k):
+    return k in CON_LETRA or not k.startswith(SOLO_VENTANA)
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -1514,10 +1519,10 @@ def main():
     for viejo in destino.glob("*.png"):
         viejo.unlink()
     letras = {}
-    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8)))
+    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(letra(k) for k in fotos) / 8)))
     for k, m in fotos.items():
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
-        if k.startswith(SOLO_VENTANA):
+        if not letra(k):
             continue
         d = m.revelar(COFRE * E)
         d.putpixel((d.width - 1, 0), (0, 0, 0, 1))  # así miden todas lo mismo
@@ -1525,7 +1530,7 @@ def main():
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
         letras[k] = chr(0xE200 + i)
     hoja.save(RES / "textures/font/titulos.png", optimize=True)
-    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8) * 8, "\0")
+    todas = "".join(letras.values()).ljust(math.ceil(sum(letra(k) for k in fotos) / 8) * 8, "\0")
     (RES / "font/titulos.json").write_text(json.dumps({"providers": [
         {"type": "space", "advances": ESPACIOS},
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},

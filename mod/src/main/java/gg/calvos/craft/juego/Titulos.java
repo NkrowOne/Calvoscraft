@@ -24,13 +24,12 @@ final class Titulos {
 			case "vecinos", "comida" -> 0xB8602F;
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
 			case "busca", "armeria", "alerta" -> 0xA8383C;
-			case Contrarreloj.FIGURA -> 0x1F6F8B;
 			case "veintiuna", "ruleta", "carrera" -> 0x8C2B3F;
 			case "monedas", "regalo", "calvomatica" -> 0xA87418;
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
-			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola" -> 0x4D409A;
+			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;

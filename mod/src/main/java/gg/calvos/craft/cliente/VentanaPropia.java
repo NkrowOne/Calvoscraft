@@ -1218,7 +1218,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					continue;
 				}
 				String quien = p.recortar("gruesa_13", this.puestos.get(i).get(1), cada), van = this.puestos.get(i).get(2);
-				van += " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que);
+				van += van.contains(":") ? "" : " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que); // Un tiempo no lleva unidad.
 				p.texto("fina_12", van, cx - p.mide("fina_12", van) / 2F, techo - 9, ORO);
 				p.texto("gruesa_13", quien, cx - p.mide("gruesa_13", quien) / 2F, techo - 25, BLANCO);
 				p.cara(piel(this.puestos.get(i).get(1)), true, cx - CARA[i] / 2F, techo - 42 - CARA[i], CARA[i], 8, HUNDIDA);

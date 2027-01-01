@@ -207,7 +207,7 @@ public final class VentanaDibujada {
 		MutableComponent texto = Component.empty();
 		// Minecraft mide la altura con el ancho de la línea más larga: una tiene que medir de verdad lo que el panel o partiría las demás.
 		int medio = ancho / 2 + 2;
-		String figura = marcas.get("figura"), tema = nombre.startsWith("¿Seguro") || marcas.containsKey("peligro") ? "alerta" : figura == null || figura.startsWith("juego_") ? "ayuda" : figura, escena = Titulos.escena(tema);
+		String figura = marcas.get("figura"), tema = nombre.startsWith("¿Seguro") || marcas.containsKey("peligro") ? "alerta" : figura == null || figura.startsWith("juego_") && !figura.equals(Contrarreloj.FIGURA) ? "ayuda" : figura, escena = Titulos.escena(tema);
 		int azul = Titulos.color(tema), panel = MenuMisiones.panel(azul);
 		for (int n = 0; n < total; n++) {
 			if (n == total - 1) {
@@ -441,9 +441,9 @@ public final class VentanaDibujada {
 		return true;
 	}
 
-	/** «14 victorias», pero «1 victoria». */
+	/** «14 victorias», pero «1 victoria»; un tiempo, tal cual. */
 	private static String cuantos(String n, String que) {
-		return n + " " + (n.equals("1") ? que.substring(0, que.length() - 1) : que);
+		return n.contains(":") ? n : n + " " + (n.equals("1") ? que.substring(0, que.length() - 1) : que);
 	}
 
 	/** Lo que necesita cada columna de una tabla para no cortar nada. */
