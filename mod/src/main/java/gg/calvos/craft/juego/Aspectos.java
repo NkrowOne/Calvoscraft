@@ -237,7 +237,8 @@ final class Aspectos {
 	/** Quien compró uno de esos diseños recibe sus siete versiones y conserva el que llevara puesto. */
 	private static void repartir(ServerPlayer j) {
 		List<String> eran = Parcelas.cuenta(j.getUUID()).aspectos.stream().filter(Aspectos::repartido).toList();
-		if (eran.isEmpty()) {
+		// Con la ventana de la contraseña delante, el aviso se perdería.
+		if (eran.isEmpty() || !Sesion.iniciada(j)) {
 			return;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> {
