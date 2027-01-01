@@ -181,6 +181,11 @@ public final class MaquinaCaida {
 
 	// --- Dónde está -----------------------------------------------------------------------------------------------------
 
+	/** Hacia dónde mira: los carteles que salen delante miran igual. */
+	public float rumbo() {
+		return this.sitio.giro();
+	}
+
 	/** Delante del tablero, para los sonidos. */
 	public Vec3 delante() {
 		return this.sitio.en(0, 24, 8);

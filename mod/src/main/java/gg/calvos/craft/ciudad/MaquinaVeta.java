@@ -293,6 +293,11 @@ public final class MaquinaVeta {
 		return this.sitio.en(IZQUIERDA + LADO * lado, ABAJO + LADO * alto - 2, CARA + 6);
 	}
 
+	/** Hacia dónde mira: los carteles que salen delante miran igual. */
+	public float rumbo() {
+		return this.sitio.giro();
+	}
+
 	/** Delante de la pared, para los sonidos y lo que se gana en total. */
 	public Vec3 delante() {
 		return this.sitio.en(0, ABAJO + LADO * 2.1, CARA + 7);

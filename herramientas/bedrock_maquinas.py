@@ -209,7 +209,7 @@ def caida():
 
 
 def cifras():
-    """El signo, hasta cinco cifras y la moneda, centrados y vueltos hacia quien mira. A talla 1 ocupan lo mismo que un globo."""
+    """El signo, hasta cinco cifras y la moneda, centrados. Como los rótulos, se vuelven hacia quien mira si su giro es 0. A talla 1 ocupan lo mismo que un globo."""
     ancho, alto, dibujos = 2.9, 4.6, {}
     signos = {**{f"c{i}": str(i) for i in range(10)}, "mas": "+", "menos": "-"}
     for n, q in signos.items():
@@ -243,7 +243,7 @@ def cifras():
                                       arrays={"textures": {"Array.cifras": [f"Texture.c{k}" for k in range(10)]}, "geometries": {"Array.formas": [en(max(c, i) + 1 - i, max(c, i) + 3) for c in range(5)]}}), "color": tinte}
     pintores["moneda"] = pintor(f"Array.formas[{cuantas}]", "Texture.moneda", arrays={"geometries": {"Array.formas": [en(c + 2, c + 3, alto) for c in range(5)]}})
     guardar(BEDROCK / "models/entity/cifras.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(list(formas.values()))})
-    entidad("cifras", list(formas), dibujos, pintores, animaciones={"mirar": {"loop": True, "bones": {"todo": {"rotation": [0, g.DE_FRENTE, 0], "scale": P("talla")}}}}, scripts={"animate": ["mirar"]})
+    entidad("cifras", list(formas), dibujos, pintores, animaciones={"mirar": {"loop": True, "bones": {"todo": {"rotation": [0, f"{P('giro')} == 0 ? {g.DE_FRENTE} : {P('giro')}", 0], "scale": P("talla")}}}}, scripts={"animate": ["mirar"]})
 
 
 # --- El Cohete, La Torre y La Garra --------------------------------------------------------------------------------------

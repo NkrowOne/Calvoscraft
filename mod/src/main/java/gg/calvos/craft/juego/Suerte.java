@@ -302,8 +302,8 @@ public final class Suerte {
 	}
 
 	/** La enseña, ya entregada, al terminar la jugada. @param p dónde sale el letrero */
-	static void ensenarSorpresa(UUID quien, Vec3 p) {
-		cartel(CalvosCraft.servidor().overworld(), "&d&l+1 TIRADA GRATIS\n&fpara la Calvomática", 0.8F, p);
+	static void ensenarSorpresa(UUID quien, Vec3 p, float rumbo) {
+		cartel(CalvosCraft.servidor().overworld(), "&d&l+1 TIRADA GRATIS\n&fpara la Calvomática", 0.8F, p, rumbo);
 		SonidoSuerte.sonar(p, quien, "rueda_otra", 0.7F, 1, SoundEvents.PLAYER_LEVELUP);
 		ServerPlayer j = jugador(quien);
 		if (j != null) {
@@ -436,7 +436,7 @@ public final class Suerte {
 		}
 		if (!gratis) {
 			m.pagar(CalvosCraft.servidor().overworld(), j.getUUID(), paga(m.apuesta));
-			cuenta(-m.apuesta, 0.8F, m.junto(1.1));
+			cuenta(-m.apuesta, 0.8F, m.junto(1.1), m.rumbo());
 		}
 		m.tirar(sale);
 		// Los mismos salga lo que salga: el resultado no se adelanta.
@@ -474,7 +474,7 @@ public final class Suerte {
 			resultado(m, t, tema);
 			if (t.fichas > 0) {
 				// Sin premio, donde saldría el suyo; si lo hay, encima de él.
-				ensenarSorpresa(t.quien, m.frente(t.monedas == 0 && t.premio == null ? 2 : 2.75, 1.35));
+				ensenarSorpresa(t.quien, m.frente(t.monedas == 0 && t.premio == null ? 2 : 2.75, 1.35), m.rumbo());
 			}
 		}
 	}
@@ -501,9 +501,9 @@ public final class Suerte {
 		String que = t.premio != null ? t.premio.texto() : "¤" + Texto.numero(t.monedas);
 		// Encima de los carretes: se ve de cerca y de lejos, y no tapa la línea que gana.
 		if (t.premio == null && !t.bote) {
-			cuenta(t.monedas, grande ? 1.3F : 1.1F, m.frente(2, 1.35));
+			cuenta(t.monedas, grande ? 1.3F : 1.1F, m.frente(2, 1.35), m.rumbo());
 		} else {
-			cartel(nivel, "&a&l" + (t.bote ? "+" + Texto.numero(t.monedas) + "¤\n&6&l¡BOTE!" : t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que), t.bote ? 1.1F : 0.75F, m.frente(2, 1.35));
+			cartel(nivel, "&a&l" + (t.bote ? "+" + Texto.numero(t.monedas) + "¤\n&6&l¡BOTE!" : t.premio.cuantos == 1 ? "¡" + que.substring(0, 1).toUpperCase(Locale.ROOT) + que.substring(1) + "!" : "+" + que), t.bote ? 1.1F : 0.75F, m.frente(2, 1.35), m.rumbo());
 		}
 		if (j != null) {
 			ensenar(j, t.premio != null ? "&aHas ganado &e" + que : t.monedas == t.apuesta && !t.gratis ? "&fRecuperas tus &e¤" + t.apuesta : "&aHas ganado &e" + que);
@@ -536,7 +536,7 @@ public final class Suerte {
 			// A las pantallas de la entrada. Los objetos se comparan por lo que habría pagado la línea en monedas.
 			Item da = t.premio == null ? null : t.premio.item;
 			int valor = t.premio == null ? t.monedas : TRES[linea(t)] * t.apuesta;
-			Casino.celebrar(Ganadores.anotar(t.quien, t.bote ? "El bote" : "Tragaperras", da, da == null ? 0 : t.premio.cuantos, que, valor), da, m.frente(3.2, 0.9), false);
+			Casino.celebrar(Ganadores.anotar(t.quien, t.bote ? "El bote" : "Tragaperras", da, da == null ? 0 : t.premio.cuantos, que, valor), da, m.frente(3.2, 0.9), m.rumbo(), false);
 		}
 	}
 
@@ -612,7 +612,7 @@ public final class Suerte {
 		int monedas = que == OTRA ? PRECIO_RUEDA : Math.max(0, que), fichas = que == FICHA ? TIRADAS_FICHA : 0;
 		cobrar(id, "Rueda de la suerte", precio, monedas, fichas, null, false);
 		if (precio > 0) {
-			cuenta(-precio, 1.6F, SalaSuerte.rueda().frente(0, 1.6, 1.3));
+			cuenta(-precio, 1.6F, SalaSuerte.rueda().frente(0, 1.6, 1.3), SalaSuerte.rueda().rumbo());
 		}
 		enRueda = new Tirada(id, new int[] {gajo}, PRECIO_RUEDA, monedas, fichas, false, null, false);
 		// Se para en cualquier punto de su gajo.
@@ -641,7 +641,7 @@ public final class Suerte {
 				t.dado = true;
 				t.repite = true;
 				Parcelas.cambiar(t.quien, c -> c.suertePremio = Math.max(0, c.suertePremio - PRECIO_RUEDA));
-				cartel(nivel, "&a&l¡OTRA VEZ!", 2, arriba);
+				cartel(nivel, "&a&l¡OTRA VEZ!", 2, arriba, SalaSuerte.rueda().rumbo());
 				ensenar(j, "&aLa rueda gira otra vez, gratis");
 				enLaRueda("rueda_otra", 0.9F, 1, SoundEvents.PLAYER_LEVELUP);
 				return;
@@ -651,7 +651,7 @@ public final class Suerte {
 				Recorrido.hecho(j, Recorrido.Sello.CASINO);
 			}
 			if (que == 0) {
-				cartel(nivel, "&f&lSUERTE\n&fla próxima vez", 2, arriba);
+				cartel(nivel, "&f&lSUERTE\n&fla próxima vez", 2, arriba, SalaSuerte.rueda().rumbo());
 				if (j != null) {
 					ensenar(j, "&7Suerte la próxima vez");
 				}
@@ -659,9 +659,9 @@ public final class Suerte {
 				return;
 			}
 			if (que == FICHA) {
-				cartel(nivel, "&d&l" + TIRADAS_FICHA + " TIRADAS GRATIS\n&fpara la Calvomática", 2, arriba);
+				cartel(nivel, "&d&l" + TIRADAS_FICHA + " TIRADAS GRATIS\n&fpara la Calvomática", 2, arriba, SalaSuerte.rueda().rumbo());
 			} else {
-				cuenta(t.monedas, 2, arriba);
+				cuenta(t.monedas, 2, arriba, SalaSuerte.rueda().rumbo());
 			}
 			if (j != null) {
 				j.sendSystemMessage(que == FICHA
@@ -714,19 +714,19 @@ public final class Suerte {
 		nivel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.GOLD_NUGGET), p.x, p.y, p.z, cuantas, 0.3, 0.25, 0.3, 0.16);
 	}
 
-	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p) {
-		cartel(nivel, texto, tamano, p, LETRERO);
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p, float rumbo) {
+		cartel(nivel, texto, tamano, p, rumbo, LETRERO);
 	}
 
-	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p, int dura) {
-		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, 0));
+	static void cartel(ServerLevel nivel, String texto, float tamano, Vec3 p, float rumbo, int dura) {
+		CARTELES.add(new Cartel(Globo.aviso(nivel, texto, tamano).fijo(rumbo).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, 0));
 	}
 
 	/** Lo que se acaba de pagar, en rojo, o de ganar, en verde y mayor: un globo con la cantidad y una moneda, que sube y desaparece. */
-	static void cuenta(int monedas, float tamano, Vec3 p) {
+	static void cuenta(int monedas, float tamano, Vec3 p, float rumbo) {
 		ServerLevel nivel = CalvosCraft.servidor().overworld();
 		int dura = monedas < 0 ? PAGO : LETRERO;
-		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, monedas < 0 ? 0.5 : 0.3));
+		CARTELES.add(new Cartel(Globo.aviso(nivel, (monedas < 0 ? "&c&l-" : "&a&l+") + Texto.numero(Math.abs(monedas)) + "¤", tamano).fijo(rumbo).poner(nivel, p.x, p.y, p.z), nivel.getServer().getTickCount() + dura, dura, monedas < 0 ? 0.5 : 0.3));
 	}
 
 	// --- Cada tic ------------------------------------------------------------------------------------------------------------
