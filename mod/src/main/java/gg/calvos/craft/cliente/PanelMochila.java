@@ -24,15 +24,15 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * La mochila. Su sitio está dentro del inventario, al lado de la segunda mano; puesta, lo que lleva se ve en una ventana a la izquierda, de tres en tres para que quepa con cualquier tamaño de pantalla.
+ * La mochila. Su sitio está dentro del inventario, encima de la segunda mano; puesta, lo que lleva se ve en una ventana a la izquierda, de tres en tres para que quepa con cualquier tamaño de pantalla.
  * Aquí solo se dibuja y se dice dónde se ha pulsado; lo que pasa lo decide el servidor (juego/Mochila.java), que contesta con lo que queda dentro.
  */
 final class PanelMochila {
 	private static final KeyMapping ABRIR = new KeyMapping("key.calvoscraft.mochila", InputConstants.KEY_I, CalvosCraftCliente.TECLAS);
 	/** La ventana, con la cabecera y los márgenes de las demás ({@link Recipiente}), la fila de botones y lo que se separa del inventario. */
 	private static final int CASILLA = 18, BORDE = 8, ANCHO = 3 * CASILLA + 2 * BORDE, CABECERA = Recipiente.CABECERA, BOTON = 14, AIRE = 6, REJILLA = CABECERA + AIRE + BOTON + AIRE, SEPARA = 5, INVENTARIO = 176, NADA = Integer.MIN_VALUE;
-	/** Dónde empieza, en el inventario, la casilla en la que se pone: con nuestro marco, al lado de la segunda mano; con el dibujo de un paquete de recursos, donde no tapa nada. */
-	private static final int HUECO_X = 97, HUECO_X_AJENO = 145, HUECO_Y = 61;
+	/** Dónde empieza, en el inventario, la casilla en la que se pone: con nuestro marco, encima de la segunda mano; con el dibujo de un paquete de recursos, donde no tapa nada. */
+	private static final int HUECO_X = PanelVestidor.COLUMNA, HUECO_Y = PanelVestidor.MOCHILA_Y, HUECO_X_AJENO = 145, HUECO_Y_AJENO = 61;
 	private static final int[] BOTONES = {MochilaClic.ORDENAR, MochilaClic.REPETIDOS, MochilaClic.RECOGER};
 	private static MochilaPayload lleva = MochilaPayload.NADA;
 	/** Si el clic empezó en el panel, el juego no debe ver cuándo se suelta: tiraría al suelo lo que se lleva cogido. */
@@ -97,7 +97,7 @@ final class PanelMochila {
 	}
 
 	private static int huecoY(InventoryScreen p) {
-		return inventario(p, false) + HUECO_Y;
+		return inventario(p, false) + (Recipiente.lleva(p) ? HUECO_Y : HUECO_Y_AJENO);
 	}
 
 	private static int alto() {
@@ -184,9 +184,6 @@ final class PanelMochila {
 		casilla(p, hx, hy, puesta ? ARGB.srgbLerp(.55F, oscura(lleva.tela()), 0xFFFFFFFF) : t.casilla, ARGB.color(Recipiente.FILO, t.contorno), encima == MochilaClic.ESPALDA);
 		if (!puesta) {
 			p.imagenDe("recipiente/mochila", 2 * hx + 4, 2 * hy + 4, 28, 0xC8FFFFFF);
-		}
-		if (Recipiente.lleva(pantalla)) {
-			p.texto("gruesa_13", "Mochila", 2 * (hx + CASILLA) + 8, 2 * hy + 22.5F, t.rotulo);
 		}
 		int x = izquierda(pantalla), y = arriba(pantalla);
 		if (abierta) {
