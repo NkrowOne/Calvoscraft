@@ -74,7 +74,7 @@ abstract class RecipeBookComponentMixin implements Libro.Interior {
 	private void calvoscraft$izquierda(CallbackInfoReturnable<Integer> ci) {
 		int[] m = this.calvoscraft$marco();
 		if (m != null) {
-			ci.setReturnValue(m[0]);
+			ci.setReturnValue(Libro.columna(m));
 		}
 	}
 
@@ -83,6 +83,14 @@ abstract class RecipeBookComponentMixin implements Libro.Interior {
 		int[] m = this.calvoscraft$marco();
 		if (m != null) {
 			ci.setReturnValue(Libro.rejilla(m));
+		}
+	}
+
+	/** La ventana se queda donde está: el libro se abre a su izquierda. */
+	@Inject(method = "updateScreenPosition", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$sitio(int ancho, int suya, CallbackInfoReturnable<Integer> ci) {
+		if (this.calvoscraft$marco() != null && ((RecipeBookComponent<?>) (Object) this).isVisible() && !this.calvoscraft$solo()) {
+			ci.setReturnValue(Libro.ventana(ancho, suya));
 		}
 	}
 
@@ -115,7 +123,7 @@ abstract class RecipeBookComponentMixin implements Libro.Interior {
 			suyo.call(g, modo, cual, x, y, u, v, w, h, ancho, alto);
 		} else {
 			Libro.Paginas q = this.calvoscraft$paginas();
-			Libro.pintar(g, m, this.selectedTab.getCategory(), this.searchBox.getValue(), this.filterButton.getValue(), q.calvoscraft$cuantas(), q.calvoscraft$pagina(), q.calvoscraft$total());
+			Libro.pintar(g, m, this.selectedTab.getCategory(), this.searchBox.getValue(), this.filterButton.getValue(), q.calvoscraft$cuantas(), q.calvoscraft$pagina(), q.calvoscraft$total(), q.calvoscraft$variantes());
 		}
 	}
 }

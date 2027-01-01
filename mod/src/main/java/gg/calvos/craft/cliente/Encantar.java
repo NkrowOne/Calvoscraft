@@ -12,12 +12,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 /** Los tres encantamientos que ofrece la mesa. En lugar de runas que no se entienden, cada uno dice qué se consigue seguro, qué nivel pide y lo que cuesta: lo mismo que Minecraft enseña al pasar el ratón. */
 public final class Encantar {
 	/** Dónde empieza cada renglón, lo que mide y lo que baja hasta el siguiente: los de Minecraft, para que se pulse donde se ve. */
 	private static final int X = 60, Y = 14, ANCHO = 108, ALTO = 18, PASO = 19;
+
+	private static final ItemStack AZUL = new ItemStack(Items.LAPIS_LAZULI);
 
 	private Encantar() {
 	}
@@ -50,13 +54,15 @@ public final class Encantar {
 				p.caja(a, b, w, h, 6.4F, ARGB.srgbLerp(.5F, t.pie2, t.pie));
 				p.borde(a, b, w, h, 6.4F, 1, ARGB.color(90, t.contorno));
 			}
-			String pide = "Nivel " + nivel;
-			float sitio = w - 22 - p.mide("gruesa_13", pide);
 			String que = j.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(m.enchantClue[i]).map(e -> Enchantment.getFullname(e, grado).getString() + "…").orElse("Encantamiento");
-			p.texto("gruesa_13", p.recortar("gruesa_13", que, sitio), a + 8, b + 15.5F, vale ? BLANCO : t.rotulo);
-			p.texto("gruesa_13", pide, a + w - 8 - p.mide("gruesa_13", pide), b + 15.5F, llega ? BIEN : FALTA);
-			String cuesta = !llega ? "Te faltan " + (nivel - j.experienceLevel) + " niveles" : !lapis ? "Necesita " + piezas + " de lapislázuli" : piezas == 1 ? "Gasta 1 nivel y 1 lapislázuli" : "Gasta " + piezas + " niveles y " + piezas + " lapislázulis";
-			p.texto("gruesa_13", p.recortar("gruesa_13", nivel - j.experienceLevel == 1 && !llega ? "Te falta 1 nivel" : cuesta, w - 16), a + 8, b + 30, vale ? t.rotulo : FALTA);
+			p.texto("gruesa_13", p.recortar("gruesa_13", que, w - 16), a + 8, b + 15.5F, vale ? BLANCO : t.rotulo);
+			// Debajo, los niveles que pide y los que gasta, y a la derecha, el lapislázuli.
+			int faltan = nivel - j.experienceLevel;
+			String pide = "Pide " + (nivel == 1 ? "1 nivel" : nivel + " niveles") + (llega ? " y gasta " + piezas : faltan == 1 ? ": te falta 1" : ": te faltan " + faltan), azul = String.valueOf(piezas);
+			p.texto("gruesa_13", pide, a + 8, b + 30, llega ? BIEN : FALTA);
+			float fin = a + w - 9 - p.mide("gruesa_13", azul);
+			p.texto("gruesa_13", azul, fin, b + 30, lapis ? BLANCO : FALTA);
+			p.objeto(AZUL, fin - 11, b + 25.5F, 18);
 		}
 		p.fin();
 	}

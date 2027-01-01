@@ -75,12 +75,15 @@ import net.minecraft.world.inventory.StonecutterMenu;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Lo propio de cada ventana con objetos: su color, su figura, la frase de la cabecera y lo que va entre las casillas. El marco, los márgenes y las formas son de {@link Recipiente}. */
@@ -94,6 +97,12 @@ enum Estacion {
 		@Override
 		String frase(Recipiente r) {
 			return Libro.marcada(r.pantalla) ? FALTA_ALGO : libres(r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList());
+		}
+
+		/** Lo que sale, en la última columna del inventario. */
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 152, 27);
 		}
 
 		@Override
@@ -116,13 +125,13 @@ enum Estacion {
 			r.borde(25.5F, 7.5F, 50, 71, 3.2F, .5F, ARGB.color(130, t.contorno));
 			r.texto("gruesa_13", "Fabricación", 97.5F, 13.5F, t.rotulo);
 			boolean listo = r.hueco(0).hasItem();
-			r.resultado(162, 36, 20, listo);
-			r.flecha(135.5F, 30, 15, 12, listo ? 1 : 0);
+			r.resultado(160, 35, 18, listo);
+			r.flecha(135.75F, 31, 12, 8, listo ? 1 : 0);
 		}
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == 0 ? 20 : 0;
+			return s.index == 0 ? 18 : 0;
 		}
 
 		@Override
@@ -194,6 +203,16 @@ enum Estacion {
 	},
 	HORNO("furnace", Tinte.BRONCE, "horno", 16, 8) {
 		@Override
+		void ordenar(Recipiente r) {
+			hornear(r);
+		}
+
+		@Override
+		int correFlecha() {
+			return CORRE_HORNO;
+		}
+
+		@Override
 		String frase(Recipiente r) {
 			return fundir(r);
 		}
@@ -210,6 +229,16 @@ enum Estacion {
 	},
 	ALTO_HORNO("blast_furnace", Tinte.BRONCE, "alto_horno", 16, 8) {
 		@Override
+		void ordenar(Recipiente r) {
+			hornear(r);
+		}
+
+		@Override
+		int correFlecha() {
+			return CORRE_HORNO;
+		}
+
+		@Override
 		String frase(Recipiente r) {
 			return fundir(r);
 		}
@@ -225,6 +254,16 @@ enum Estacion {
 		}
 	},
 	AHUMADOR("smoker", Tinte.BRONCE, "ahumador", 16, 8) {
+		@Override
+		void ordenar(Recipiente r) {
+			hornear(r);
+		}
+
+		@Override
+		int correFlecha() {
+			return CORRE_HORNO;
+		}
+
 		@Override
 		String frase(Recipiente r) {
 			return fundir(r);
@@ -313,12 +352,12 @@ enum Estacion {
 				return "Coloca el objeto que quieras reparar";
 			}
 			if (cuesta >= 40 && !gratis) {
-				return "Cuesta " + cuesta + " niveles y el máximo es 39";
+				return "!Cuesta " + cuesta + " niveles y el máximo es 39";
 			}
 			if (!r.hueco(2).hasItem()) {
-				return r.hueco(1).hasItem() ? "Estos objetos no se pueden combinar" : "Añade un material o renómbralo";
+				return r.hueco(1).hasItem() ? "!Estos objetos no se pueden combinar" : "Añade un material o renómbralo";
 			}
-			return "Cuesta " + niveles(cuesta) + (cuesta > tiene && !gratis ? " y solo tienes " : " · Tienes ") + tiene;
+			return cuesta > tiene && !gratis ? "!Cuesta " + niveles(cuesta) + " y tienes " + tiene : "Cuesta " + niveles(cuesta) + " · Tienes " + tiene;
 		}
 
 		@Override
@@ -346,7 +385,7 @@ enum Estacion {
 			r.texto("gruesa_13", "Material o libro", 62, 42.4F, t.rotulo);
 			r.signo("mas", 43.5F, 55, 10, t.rotulo);
 			r.flecha(98.5F, 47, listo, r.hueco(1).hasItem() && !listo);
-			r.resultado(155, 55, 27, listo);
+			r.resultado(155, 55, 26, listo);
 			if (listo && cuesta > 0) {
 				r.aLaDerecha("gruesa_13", niveles(cuesta), 168.5F, 77, r.hueco(2).mayPickup(Recipiente.juego().player) ? BIEN : Recipiente.FALTA_LETRA);
 			}
@@ -354,7 +393,7 @@ enum Estacion {
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == 2 ? 27 : 0;
+			return s.index == 2 ? 26 : 0;
 		}
 
 		@Override
@@ -378,17 +417,17 @@ enum Estacion {
 				return "Listo: " + sale.getHoverName().getString();
 			}
 			boolean molde = r.hueco(0).hasItem(), pieza = r.hueco(1).hasItem(), mineral = r.hueco(2).hasItem();
-			return molde && pieza && mineral ? "Esta pieza no se puede mejorar así" : molde && pieza ? "Falta el mineral" : molde ? "Añade la pieza que quieras mejorar" : "Coloca molde, pieza y mineral";
+			return molde && pieza && mineral ? "!Este objeto no se puede mejorar así" : molde && pieza ? "Falta el material" : molde ? "Añade el objeto que quieras mejorar" : "Coloca molde, objeto y material";
 		}
 
 		@Override
 		void pintar(Recipiente r) {
 			boolean listo = r.hueco(3).hasItem();
 			r.nombre("Molde", 0, true);
-			r.nombre("Pieza", 1, true);
-			r.nombre("Mineral", 2, true);
+			r.nombre("Objeto", 1, true);
+			r.nombre("Material", 2, true);
 			r.flecha(57, 37, listo, ((SmithingMenu) r.pantalla.getMenu()).hasRecipeError());
-			r.resultado(97, 45, 27, listo);
+			r.resultado(97, 45, 26, listo);
 			// Cómo queda puesta.
 			r.caja(116, 16, 52.5F, 58, 3.2F, ARGB.srgbLerp(.10F, r.tinte.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, r.tinte.cabecera2, r.tinte.pie2), false);
 			r.p.imagenDe("escena/brillo", r.u(112, true), r.u(14, false), 124, ARGB.color(110, r.tinte.cielo));
@@ -397,7 +436,7 @@ enum Estacion {
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == 3 ? 27 : 0;
+			return s.index == 3 ? 26 : 0;
 		}
 
 		@Override
@@ -408,16 +447,16 @@ enum Estacion {
 	AFILADORA("grindstone", Tinte.ACERO, "afiladora", 16, 8) {
 		@Override
 		void ordenar(Recipiente r) {
-			r.llevar(0, 56, 17);
-			r.llevar(1, 56, 53);
-			r.llevar(2, 116, 35);
+			r.llevar(0, 65, 17);
+			r.llevar(1, 65, 53);
+			r.llevar(2, 125, 35);
 		}
 
 		@Override
 		String frase(Recipiente r) {
 			ItemStack sale = r.hueco(2).getItem();
 			boolean uno = r.hueco(0).hasItem(), otro = r.hueco(1).hasItem();
-			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : uno && otro ? "Estos objetos no se pueden unir" : uno || otro ? "Añade otro igual para unirlos" : "Desencanta o repara objetos";
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : uno && otro ? "!Estos objetos no se pueden unir" : uno || otro ? "Añade otro igual para unirlos" : "Desencanta o repara objetos";
 		}
 
 		@Override
@@ -425,9 +464,9 @@ enum Estacion {
 			boolean listo = r.hueco(2).hasItem();
 			r.nombre("Objeto", 0, false);
 			r.nombre("Otro igual", 1, false);
-			r.signo("mas", 64, 43, 10, r.tinte.rotulo);
-			r.flecha(79, 35, listo, !listo && r.hueco(0).hasItem() && r.hueco(1).hasItem());
-			r.resultado(124, 43, 26, listo);
+			r.signo("mas", 73, 43, 10, r.tinte.rotulo);
+			r.flecha(88, 35, listo, !listo && r.hueco(0).hasItem() && r.hueco(1).hasItem());
+			r.resultado(133, 43, 26, listo);
 		}
 
 		@Override
@@ -441,28 +480,50 @@ enum Estacion {
 		}
 	},
 	CORTAPIEDRAS("stonecutter", Tinte.ACERO, "cortapiedras", 13, 8) {
+		/** Las formas que caben sin barra. */
+		private static final int CABEN = 12;
+
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 8, 33);
+			r.llevar(1, 147, 33);
+		}
+
+		private static int formas(Recipiente r) {
+			return r.hueco(0).hasItem() ? ((StonecutterMenu) r.pantalla.getMenu()).getNumberOfVisibleRecipes() : 0;
+		}
+
+		/** Con barra, la lista se corre para dejarle sitio; sin ella, va en el centro de su hueco. */
+		@Override
+		int correLista(Recipiente r) {
+			return formas(r) > CABEN ? -8 : 0;
+		}
+
 		@Override
 		String frase(Recipiente r) {
 			StonecutterMenu m = (StonecutterMenu) r.pantalla.getMenu();
 			ItemStack sale = r.hueco(1).getItem();
-			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : !r.hueco(0).hasItem() ? "Coloca un bloque de piedra" : m.getNumberOfVisibleRecipes() > 0 ? "Elige la forma en la lista" : "Este bloque no se puede cortar";
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : !r.hueco(0).hasItem() ? "Coloca un bloque de piedra" : m.getNumberOfVisibleRecipes() > 0 ? "Elige la forma en la lista" : "!Este bloque no se puede cortar";
 		}
 
 		@Override
 		void pintar(Recipiente r) {
-			r.centrado("gruesa_13", "Bloque", 28, 27, 40, r.tinte.rotulo);
-			r.resultado(151, 41, 27, r.hueco(1).hasItem());
-			r.hueco(50, 13, 83, 58, 3.2F);
-			if (((StonecutterMenu) r.pantalla.getMenu()).getNumberOfVisibleRecipes() > 0) {
-				r.carril(119, 15, 54);
-			} else {
-				r.aviso(91.5F, 42, 76, "Aquí aparecen", "las formas");
+			boolean listo = r.hueco(1).hasItem();
+			int formas = formas(r);
+			r.texto("gruesa_13", "Bloque", 7.5F, 27, r.tinte.rotulo);
+			r.hueco(42, 12.5F, 83, 57, 3.2F);
+			r.flecha(127.5F, 37, 12, 8, listo ? 1 : 0);
+			r.resultado(155, 41, 26, listo);
+			if (formas > CABEN) {
+				r.carril(111, 14.5F, 53);
+			} else if (formas == 0) {
+				r.aviso(83.5F, 41, 76, "Aquí aparecen", "las formas");
 			}
 		}
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == 1 ? 27 : 0;
+			return s.index == 1 ? 26 : 0;
 		}
 
 		@Override
@@ -481,7 +542,13 @@ enum Estacion {
 			r.llevar(0, 8, 12);
 			r.llevar(1, 8, 33);
 			r.llevar(2, 8, 54);
-			r.llevar(3, 148, 61);
+			r.llevar(3, 148, 58);
+		}
+
+		/** Para que quepa el nombre de cada casilla y, sin barra, para que los dibujos vayan en el centro de su recuadro. */
+		@Override
+		int correLista(Recipiente r) {
+			return dibujos(r).size() > 16 ? 8 : 15;
 		}
 
 		private static List<Holder<BannerPattern>> dibujos(Recipiente r) {
@@ -496,7 +563,7 @@ enum Estacion {
 		String frase(Recipiente r) {
 			ItemStack sale = r.hueco(3).getItem();
 			boolean tela = r.hueco(0).hasItem(), tinte = r.hueco(1).hasItem();
-			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : tela && lleno(r) ? "Ya tiene seis dibujos: no admite más" : tela && tinte ? "Elige un dibujo en la lista" : tela ? "Añade un tinte" : tinte ? "Añade un estandarte" : "Coloca un estandarte y un tinte";
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : tela && lleno(r) ? "!Ya tiene seis dibujos: no admite más" : tela && tinte ? "Elige un dibujo en la lista" : tela ? "Añade un tinte" : tinte ? "Añade un estandarte" : "Coloca un estandarte y un tinte";
 		}
 
 		@Override
@@ -506,23 +573,25 @@ enum Estacion {
 			r.nombre("Estandarte", 0, true);
 			r.nombre("Tinte", 1, true);
 			r.nombre("Patrón", 2, true);
-			r.hueco(65, 11, 75, 60, 3.2F);
+			r.hueco(66, 11, 75, 60, 3.2F);
 			if (hay) {
-				r.carril(126, 13, 56);
+				if (dibujos(r).size() > 16) {
+					r.carril(127, 13, 56);
+				}
 				int cual = ((LoomMenu) r.pantalla.getMenu()).getSelectedBannerPatternIndex();
 				if (cual >= 0 && cual < dibujos(r).size()) {
 					DyeColor c = r.hueco(1).getItem().getOrDefault(DataComponents.DYE, DyeColor.WHITE);
-					r.centrado("gruesa_13", I18n.get(dibujos(r).get(cual).value().translationKey() + "." + c.getName()), 102.5F, 79.3F, 76, t.acompana);
+					r.centrado("gruesa_13", I18n.get(dibujos(r).get(cual).value().translationKey() + "." + c.getName()), 103.5F, 79.3F, 76, t.acompana);
 				}
 			} else {
-				r.aviso(102.5F, 41, 68, "Aquí aparecen", "los dibujos");
+				r.aviso(103.5F, 41, 68, "Aquí aparecen", "los dibujos");
 			}
-			r.caja(143, 11, 25.5F, 44, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
-			r.borde(143, 11, 25.5F, 44, 3.2F, .5F, ARGB.color(130, t.contorno));
+			r.caja(143.5F, 11, 25, 42, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
+			r.borde(143.5F, 11, 25, 42, 3.2F, .5F, ARGB.color(130, t.contorno));
 			if (!listo) {
-				r.p.imagenDe("sprites/contenedor/slot/banner", r.u(143.75F, true), r.u(21, false), 48, ARGB.color(110, BLANCO));
+				r.p.imagenDe("sprites/contenedor/slot/banner", r.u(144, true), r.u(20, false), 48, ARGB.color(110, BLANCO));
 			}
-			r.resultado(156, 69, 22, listo);
+			r.resultado(156, 66, 22, listo);
 		}
 
 		@Override
@@ -535,7 +604,7 @@ enum Estacion {
 			if (q.startsWith("container/slot/")) {
 				// Con la lista corrida hacia la derecha, también lo estarían las siluetas de las casillas.
 				Pintor p = Pintor.enPuntos(g);
-				p.imagenDe("sprites/contenedor/slot/" + q.substring(15), 2 * (x - Recipiente.CORRE_TELAR), 2 * y, 32, BLANCO);
+				p.imagenDe("sprites/contenedor/slot/" + q.substring(15), 2 * (x - this.correLista(r)), 2 * y, 32, BLANCO);
 				p.fin();
 				return true;
 			}
@@ -547,14 +616,22 @@ enum Estacion {
 		void ordenar(Recipiente r) {
 			r.llevar(0, 38, 21);
 			r.llevar(1, 38, 55);
-			r.llevar(2, 144, 38);
+			r.llevar(2, 147, 38);
+		}
+
+		/** Por qué no sale nada de ese mapa con ese material. */
+		private static String falla(Recipiente r) {
+			MapId cual = r.hueco(0).getItem().get(DataComponents.MAP_ID);
+			MapItemSavedData mapa = cual == null ? null : MapItem.getSavedData(cual, Recipiente.juego().level);
+			boolean papel = r.hueco(1).getItem().is(Items.PAPER), cristal = r.hueco(1).getItem().is(Items.GLASS_PANE);
+			return mapa != null && mapa.locked && cristal ? "!Este mapa ya está bloqueado" : mapa != null && mapa.locked && papel ? "!Un mapa bloqueado no se amplía" : papel ? "!Este mapa ya no se puede ampliar" : "!Este mapa no se puede cambiar así";
 		}
 
 		@Override
 		String frase(Recipiente r) {
 			ItemStack sale = r.hueco(2).getItem();
 			boolean mapa = r.hueco(0).hasItem(), otro = r.hueco(1).hasItem();
-			return !sale.isEmpty() ? (r.hueco(1).getItem().is(Items.PAPER) ? "Listo: el mapa, ampliado" : r.hueco(1).getItem().is(Items.GLASS_PANE) ? "Listo: el mapa, bloqueado" : "Listo: una copia del mapa") : mapa && otro ? "Este mapa no se puede cambiar así" : mapa ? "Añade papel, un mapa en blanco o cristal" : "Coloca un mapa dibujado";
+			return !sale.isEmpty() ? (r.hueco(1).getItem().is(Items.PAPER) ? "Listo: el mapa, ampliado" : r.hueco(1).getItem().is(Items.GLASS_PANE) ? "Listo: el mapa, bloqueado" : "Listo: una copia del mapa") : mapa && otro ? falla(r) : mapa ? "Añade papel, un mapa en blanco o cristal" : "Coloca un mapa dibujado";
 		}
 
 		@Override
@@ -563,12 +640,12 @@ enum Estacion {
 			r.nombre("Material", 1, false);
 			r.signo("mas", 46, 46, 10, r.tinte.rotulo);
 			r.hueco(65, 11, 70, 70, 3.2F);
-			r.resultado(152, 46, 27, r.hueco(2).hasItem());
+			r.resultado(155, 46, 26, r.hueco(2).hasItem());
 		}
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == 2 ? 27 : 0;
+			return s.index == 2 ? 26 : 0;
 		}
 
 		/** Los pergaminos del mapa se quedan. */
@@ -595,10 +672,10 @@ enum Estacion {
 				return "Elaborando: " + Math.round(parte * 100) + " %";
 			}
 			if (((BrewingStandMenu) r.pantalla.getMenu()).getFuel() == 0 && !r.hueco(4).hasItem()) {
-				return "Falta combustible: polvo de blaze";
+				return "!Falta combustible: polvo de blaze";
 			}
 			boolean frascos = IntStream.range(0, 3).anyMatch(i -> r.hueco(i).hasItem());
-			return !frascos ? "Coloca frascos con agua" : r.hueco(3).hasItem() ? "Este ingrediente no tiene efecto" : "Añade un ingrediente";
+			return !frascos ? "Coloca frascos con agua" : r.hueco(3).hasItem() ? "!No hace efecto: mira las recetas" : "Añade un ingrediente";
 		}
 
 		@Override
@@ -648,7 +725,8 @@ enum Estacion {
 		String frase(Recipiente r) {
 			EnchantmentMenu m = (EnchantmentMenu) r.pantalla.getMenu();
 			ItemStack i = r.hueco(0).getItem();
-			return i.isEmpty() ? "Coloca un objeto y lapislázuli" : i.isEnchanted() ? "Este objeto ya está encantado" : Arrays.stream(m.costs).allMatch(n -> n == 0) ? "Este objeto no se puede encantar" : m.getGoldCount() == 0 && !Recipiente.juego().player.hasInfiniteMaterials() ? "Añade lapislázuli" : "Elige un encantamiento · Nivel " + Recipiente.juego().player.experienceLevel;
+			int tiene = Recipiente.juego().player.experienceLevel;
+			return i.isEmpty() ? "Coloca un objeto y lapislázuli" : i.isEnchanted() ? "!Este objeto ya está encantado" : Arrays.stream(m.costs).allMatch(n -> n == 0) ? "!Este objeto no se puede encantar" : m.getGoldCount() == 0 && !Recipiente.juego().player.hasInfiniteMaterials() ? "Añade lapislázuli" : "Elige un encantamiento · Tienes " + (tiene == 1 ? "1 nivel" : tiene + " niveles");
 		}
 
 		@Override
@@ -722,13 +800,13 @@ enum Estacion {
 				return "Listo: " + sale.getHoverName().getString();
 			}
 			if (o == null) {
-				return r.hueco(0).hasItem() || r.hueco(1).hasItem() ? "No hay trato con esos objetos" : "Elige un intercambio de la lista";
+				return r.hueco(0).hasItem() || r.hueco(1).hasItem() ? "!No hay trato con esos objetos" : "Elige un intercambio de la lista";
 			}
 			if (o.isOutOfStock()) {
-				return menu(r).canRestock() ? "Agotado: vuelve más tarde" : "Agotado: no tiene más";
+				return menu(r).canRestock() ? "!Agotado: vuelve más tarde" : "!Agotado: no tiene más";
 			}
 			int a = faltan(r, o.getItemCostA(), o.getCostA().getCount()), b = o.getItemCostB().map(c -> faltan(r, c, o.getCostB().getCount())).orElse(0);
-			return a + b == 0 ? "Coloca lo que pide a cambio" : "Te falta: " + (a > 0 ? a : b) + " × " + (a > 0 ? o.getCostA() : o.getCostB()).getHoverName().getString();
+			return a + b == 0 ? "Coloca lo que pide a cambio" : "!Te falta: " + (a > 0 ? a : b) + " × " + (a > 0 ? o.getCostA() : o.getCostB()).getHoverName().getString();
 		}
 
 		@Override
@@ -754,7 +832,7 @@ enum Estacion {
 			if (nivel) {
 				int grado = m.getTraderLevel();
 				boolean sube = VillagerData.canLevelUp(grado);
-				r.texto("gruesa_13", "Nivel " + grado + " de 5: " + I18n.get("merchant.level." + grado), 107.5F, 21, t.rotulo);
+				r.texto("gruesa_13", "Nivel " + grado + " de 5: " + I18n.get("merchant.level." + grado), 107.5F, 20.5F, t.rotulo);
 				float desde = VillagerData.getMinXpPerLevel(grado), hasta = sube ? VillagerData.getMaxXpPerLevel(grado) : desde + 1;
 				float lleva = sube ? Math.clamp((m.getTraderXp() - desde) / (hasta - desde), 0, 1) : 1, dara = sube ? Math.clamp((m.getTraderXp() + m.getFutureTraderXp() - desde) / (hasta - desde), 0, 1) : 1;
 				r.caja(107.5F, 24.5F, 161, 4.5F, 2.25F, 0x58000000);
@@ -770,12 +848,12 @@ enum Estacion {
 			r.centrado("gruesa_13", "Recibes", 227, y - 8.5F, 44, t.rotulo);
 			MerchantOffer o = elegido(r);
 			r.flecha(181, y, listo, !listo && (o == null ? r.hueco(0).hasItem() || r.hueco(1).hasItem() : o.isOutOfStock()));
-			r.resultado(227, y + 8, 27, listo);
+			r.resultado(227, y + 8, 26, listo);
 		}
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == 2 ? 27 : 0;
+			return s.index == 2 ? 26 : 0;
 		}
 
 		@Override
@@ -790,15 +868,23 @@ enum Estacion {
 				MerchantOffers l = menu(r).getOffers();
 				// El último que se ha pulsado se queda con el foco: solo cuenta si se va con el teclado.
 				boolean encima = q.endsWith("_highlighted") && (Recipiente.juego().getLastInputType().isKeyboard() || lista(r).calvoscraft$encima(x, y, w, h));
-				Recipiente.opcion(g, r.tinte, x, y, w, h, cual == lista(r).calvoscraft$elegido() ? 2 : encima ? 1 : 0, cual >= l.size() || vale(r, l.get(cual)));
+				Recipiente.opcion(g, r.tinte, x, y, w, h, cual == lista(r).calvoscraft$elegido() ? 2 : encima ? 1 : 0, cual < l.size() && vale(r, l.get(cual)));
 				return true;
 			}
 			if (q.endsWith("/scroller")) {
 				Recipiente.mando(g, r.tinte, x, y, w, h, true);
 			} else if (q.contains("/trade_arrow")) {
+				// Hueca, como en todas las ventanas; maciza y clara, si se puede pagar lo que pide.
 				boolean agotado = q.endsWith("_out_of_stock");
+				int cual = (y - (int) r.y0 - LISTA) / ALTO + lista(r).calvoscraft$primero();
+				MerchantOffers l = menu(r).getOffers();
 				Pintor p = Pintor.enPuntos(g);
-				p.imagenDe("recipiente/flecha", 2 * x - 2, 2 * y + 1, 24, 16, ARGB.color(agotado ? 90 : 225, r.tinte.contorno));
+				if (cual < l.size() && vale(r, l.get(cual))) {
+					p.imagenDe("recipiente/flecha", 2 * x - 2, 2 * y + 2.5F, 24, 16, 0x50000000);
+					p.imagenDe("recipiente/flecha", 2 * x - 2, 2 * y + 1, 24, 16, BLANCO);
+				} else {
+					Recipiente.flecha(p, r.tinte, 2 * x - 2, 2 * y + 1, 24, 16, 0);
+				}
 				if (agotado) {
 					p.imagenDe("recipiente/equis", 2 * x + 1, 2 * y, 18, FALTA);
 				}
@@ -843,15 +929,15 @@ enum Estacion {
 			return pieza.equals("container/slot") || super.calla(pieza);
 		}
 	},
-	FARO("beacon", Tinte.MORADO, "faro", 16, 0) {
+	FARO("beacon", Tinte.MORADO, "faro", 16, -12) {
 		/** Dónde va cada botón de los de Minecraft, en su orden: los cinco principales, los dos secundarios, «Hecho» y «Cancelar», que aquí sobra porque cerrar la ventana hace lo mismo. */
-		private static final int[][] SITIOS = {{25, 24, 62, 22}, {88, 24, 62, 22}, {25, 47, 62, 22}, {88, 47, 62, 22}, {25, 70, 62, 22}, {156, 24, 67, 22}, {156, 47, 67, 22}, {168, 96, 55, 20}, {-3000, 0, 20, 20}};
+		private static final int[][] SITIOS = {{25, 24, 62, 19}, {88, 24, 62, 19}, {25, 44, 62, 19}, {88, 44, 62, 19}, {25, 64, 62, 19}, {156, 24, 67, 19}, {156, 44, 67, 19}, {156, 88, 67, 18}, {-3000, 0, 20, 20}};
 		private static final List<Holder<MobEffect>> PODERES = BeaconBlockEntity.BEACON_EFFECTS.stream().flatMap(List::stream).toList();
 		private static final int ACTIVAR = 7;
 
 		@Override
 		void ordenar(Recipiente r) {
-			r.llevar(0, 147, 98);
+			r.llevar(0, 133, 89);
 		}
 
 		private static BeaconMenu menu(Recipiente r) {
@@ -865,7 +951,7 @@ enum Estacion {
 		@Override
 		String frase(Recipiente r) {
 			int n = menu(r).getLevels();
-			return n == 0 ? "Construye la pirámide de debajo para activarlo" : principal(r) == null ? "Elige un poder principal" : !menu(r).hasPayment() ? "Coloca el pago para activarlo" : n >= 4 && ((Recipiente.Poderes) r.pantalla).calvoscraft$secundario() == null ? "Pulsa «Activar» o elige antes el secundario" : "Listo: pulsa «Activar»";
+			return n == 0 ? "!Construye debajo la pirámide para activarlo" : principal(r) == null ? "Elige un poder principal" : !menu(r).hasPayment() ? "Coloca el pago para activarlo" : n >= 4 && ((Recipiente.Poderes) r.pantalla).calvoscraft$secundario() == null ? "Pulsa «Activar» o elige antes el secundario" : "Listo: pulsa «Activar»";
 		}
 
 		@Override
@@ -879,28 +965,31 @@ enum Estacion {
 				}
 			}
 			r.centrado("gruesa_13", "Nivel", 14.5F, 20, 20, t.rotulo);
-			r.texto("gruesa_13", "Poder principal", 25.5F, 20, t.rotulo);
-			r.texto("gruesa_13", "Secundario · Nivel 4", 156.5F, 20, t.rotulo);
+			r.centrado("gruesa_13", "Poder principal", 87.5F, 20, 100, t.rotulo);
+			r.centrado("gruesa_13", "Secundario · Nivel 4", 189.5F, 20, 67, t.rotulo);
 			for (int i = 0; i < 3; i++) {
-				r.centrado("gruesa_18", String.valueOf(i + 1), 14.5F, 38 + 23 * i, 16, i < n ? BLANCO : t.apagado);
+				r.centrado("gruesa_18", String.valueOf(i + 1), 14.5F, 36.5F + 20 * i, 16, i < n ? BLANCO : t.apagado);
 			}
-			r.caja(152.75F, 24, .5F, 68, 0, ARGB.color(110, t.filo));
+			r.caja(152.75F, 24, .5F, 59, 0, ARGB.color(110, t.filo));
 			if (principal(r) == null) {
 				// Aquí sale el principal, para doblar su fuerza, en cuanto se elige.
-				r.caja(156.5F, 47.5F, 66, 21, 2.5F, ARGB.color(70, t.pie2));
-				r.borde(156.5F, 47.5F, 66, 21, 2.5F, .5F, ARGB.color(56, t.contorno));
-				r.centrado("gruesa_13", "Principal, nivel II", 189.5F, 60.3F, 62, t.rotulo);
+				r.caja(156.5F, 44.5F, 66, 18, 2.5F, ARGB.color(70, t.pie2));
+				r.borde(156.5F, 44.5F, 66, 18, 2.5F, .5F, ARGB.color(56, t.contorno));
+				r.centrado("gruesa_13", "Principal, nivel II", 189.5F, 55.8F, 62, t.rotulo);
 			}
 			// La pirámide, con los pisos que tiene hechos.
-			r.caja(170.5F, 69.9F, 5, 4, 1, n > 0 ? 0xFF9BE8F4 : ARGB.color(110, t.contorno));
+			r.caja(169.75F, 64.5F, 4.5F, 3.5F, 1, n > 0 ? 0xFF9BE8F4 : ARGB.color(110, t.contorno));
 			for (int i = 0; i < 4; i++) {
-				float w = 11 + 8 * i, y = 74.4F + 4.5F * i;
-				r.caja(173 - w / 2, y, w, 4, .8F, i < n ? ORO : ARGB.color(70, 0xFF000000), i < n ? Recipiente.ORO2 : ARGB.color(70, 0xFF000000), false);
-				r.borde(173 - w / 2, y, w, 4, .8F, .5F, i < n ? 0x80FFF3C8 : ARGB.color(110, t.contorno));
+				float w = 10 + 7 * i, y = 68.5F + 3.75F * i;
+				r.caja(172 - w / 2, y, w, 3.25F, .8F, i < n ? ORO : ARGB.color(70, 0xFF000000), i < n ? Recipiente.ORO2 : ARGB.color(70, 0xFF000000), false);
+				r.borde(172 - w / 2, y, w, 3.25F, .8F, .5F, i < n ? 0x80FFF3C8 : ARGB.color(110, t.contorno));
 			}
-			r.texto("gruesa_13", "Pirámide", 194, 80, t.rotulo);
-			r.texto("gruesa_13", n + " de 4", 194, 88.5F, n == 4 ? ORO : BLANCO);
-			r.texto("gruesa_13", "Paga con uno:", 7.5F, 108.4F, t.rotulo);
+			r.texto("gruesa_13", "Pirámide", 192, 72.5F, t.rotulo);
+			r.texto("gruesa_13", n + " de 4", 192, 81, n == 4 ? ORO : BLANCO);
+			// Con qué se paga: los cinco minerales, sobre un fondo claro en el que se ve hasta el lingote de netherita.
+			r.texto("gruesa_13", "Paga con uno:", 7.5F, 99.3F, t.rotulo);
+			r.caja(51, 88.5F, 78, 17, 3.2F, ARGB.srgbLerp(.18F, t.casilla, t.rotulo));
+			r.borde(51, 88.5F, 78, 17, 3.2F, .5F, ARGB.color(110, t.contorno));
 		}
 
 		@Override
@@ -942,8 +1031,7 @@ enum Estacion {
 		private static final int MADERA = 9, CLAVOS = 10, ADORNO = 11, HECHO = 37;
 		/** El mod tiene seis filas, pero ninguna mezcla da más de 16 muebles: mixin/CarpinteriaMixin.java avisa si eso cambia. */
 		private static final int COLUMNAS = 4, FILAS = 4;
-		private static final String[] NOMBRES = {"Madera", "Clavos", "Adorno"};
-		private static final Supplier<ItemStack[]> MUESTRAS = Suppliers.memoize(() -> new ItemStack[]{deMod("tsa", "cut_oak_planks"), deMod("tsa", "nails"), new ItemStack(Items.IRON_BLOCK)});
+		private static final String[] NOMBRES = {"Tablones", "Clavos", "Adorno"}, DEBAJO = {"cortados", null, "opcional"}, MUESTRAS = {"tablones", "clavos", "adorno"};
 
 		private static boolean deLista(Slot s) {
 			return s.index % 9 >= 4 && s.index % 9 < 4 + COLUMNAS && s.index / 9 < FILAS;
@@ -956,7 +1044,7 @@ enum Estacion {
 				r.llevar(MADERA + i, 8, 60 + 21 * i);
 			}
 			for (int i = 0; i < COLUMNAS * FILAS; i++) {
-				r.llevar(4 + i % COLUMNAS + 9 * (i / COLUMNAS), 61 + 18 * (i % COLUMNAS), 54 + 18 * (i / COLUMNAS));
+				r.llevar(4 + i % COLUMNAS + 9 * (i / COLUMNAS), 63 + 18 * (i % COLUMNAS), 54 + 18 * (i / COLUMNAS));
 			}
 			r.llevar(HECHO, 147, 81);
 		}
@@ -969,7 +1057,7 @@ enum Estacion {
 		String frase(Recipiente r) {
 			ItemStack sale = r.hueco(HECHO).getItem();
 			boolean madera = r.hueco(MADERA).hasItem(), clavos = r.hueco(CLAVOS).hasItem();
-			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : hayMuebles(r) ? "Elige un mueble de la lista" : madera && clavos ? "Estos materiales no sirven juntos" : madera ? "Faltan los clavos" : clavos ? "Faltan los tablones cortados" : "Coloca tablones cortados y clavos";
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : hayMuebles(r) ? "Elige un mueble de la lista" : madera && clavos ? "!Estos materiales no sirven juntos" : madera ? "Faltan los clavos" : clavos ? "Faltan los tablones cortados" : "Coloca tablones cortados y clavos";
 		}
 
 		@Override
@@ -977,13 +1065,20 @@ enum Estacion {
 			for (int i = 0; i < 3; i++) {
 				Slot s = r.hueco(MADERA + i);
 				r.casilla(s.x - 1, s.y - 1);
-				r.fantasma(s, MUESTRAS.get()[i]);
-				r.nombre(NOMBRES[i], MADERA + i, true);
+				if (!s.hasItem()) {
+					r.dibujo(MUESTRAS[i], s.x, s.y, 16, 16, ARGB.color(FANTASMA, BLANCO));
+				}
+				if (DEBAJO[i] == null) {
+					r.nombre(NOMBRES[i], MADERA + i, true);
+				} else {
+					r.texto("gruesa_13", NOMBRES[i], s.x + 21, s.y + 6.8F, r.tinte.rotulo);
+					r.texto("gruesa_13", DEBAJO[i], s.x + 21, s.y + 14.3F, r.tinte.rotulo);
+				}
 			}
-			r.hueco(57.5F, 50.5F, 77, 77, 3.2F);
-			r.resultado(155, 89, 27, r.hueco(HECHO).hasItem());
+			r.hueco(59.5F, 50.5F, 77, 77, 3.2F);
+			r.resultado(155, 89, 26, r.hueco(HECHO).hasItem());
 			if (!hayMuebles(r)) {
-				r.aviso(96, 89, 70, "Aquí aparecen", "los muebles");
+				r.aviso(98, 89, 70, "Aquí aparecen", "los muebles");
 				return;
 			}
 			String elegido = Marca.leer(r.pantalla.getTitle()).get("elegido");
@@ -996,7 +1091,7 @@ enum Estacion {
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == HECHO ? 27 : 0;
+			return s.index == HECHO ? 26 : 0;
 		}
 
 		@Override
@@ -1089,7 +1184,7 @@ enum Estacion {
 			return q.startsWith("container/creative_inventory/");
 		}
 	},
-	OLLA("generic_54", "olla", Tinte.BRONCE, "olla", 17, 14) {
+	OLLA("generic_54", "olla", Tinte.BRONCE, "olla", 17, 16) {
 		/** Lo que el mod enseña en cada hueco del cofre: lo que se va cociendo, el plato hecho, el botón de las recetas, el fuego, el cuenco y el plato servido. */
 		private static final int COCIENDO = 4, HECHO = 6, RECETAS = 18, FUEGO = 20, CUENCO = 23, SERVIDO = 25;
 
@@ -1097,13 +1192,20 @@ enum Estacion {
 		void ordenar(Recipiente r) {
 			r.apartar(s -> true);
 			for (int i = 0; i < 6; i++) {
-				r.llevar(1 + i % 3 + i / 3 * 9, 8 + 18 * (i % 3), 31 + 18 * (i / 3));
+				r.llevar(1 + i % 3 + i / 3 * 9, 8 + 18 * (i % 3), 28 + 18 * (i / 3));
 			}
-			r.llevar(COCIENDO, 64, 40);
-			r.llevar(HECHO, 94, 40);
-			r.llevar(FUEGO, 94, 63);
-			r.llevar(CUENCO, 124, 61);
-			r.llevar(SERVIDO, 148, 40);
+			r.llevar(COCIENDO, 64, 37);
+			r.llevar(HECHO, 94, 37);
+			r.llevar(FUEGO, 94, 60);
+			r.llevar(CUENCO, 147, 63);
+			r.llevar(SERVIDO, 147, 37);
+		}
+
+		/** El plato que sale de lo que hay dentro; vacío, si no sale ninguno, y null si el servidor no lo ha dicho (juego/VentanasDeMods.java). */
+		private static String plato(Recipiente r) {
+			Component c = r.hueco(COCIENDO).getItem().get(DataComponents.CUSTOM_NAME);
+			String vale = c == null ? null : Marca.leer(c).get("plato");
+			return vale == null ? null : vale.equals("1") ? c.getString() : "";
 		}
 
 		private static float parte(Recipiente r) {
@@ -1124,20 +1226,22 @@ enum Estacion {
 		@Override
 		String frase(Recipiente r) {
 			float parte = parte(r);
+			String plato = plato(r);
+			boolean sale = plato != null && !plato.isEmpty();
 			if (parte > 0) {
-				return "Cocinando: " + Math.round(parte * 100) + " %";
+				return (sale ? plato : "Cocinando") + ": " + Math.round(parte * 100) + " %";
 			}
 			if (espera(r)) {
-				return "Falta un cuenco para servirlo";
+				return "!Falta un cuenco para servirlo";
 			}
-			ItemStack plato = r.hueco(SERVIDO).getItem();
-			if (!plato.isEmpty()) {
-				return "Listo: " + plato.getHoverName().getString();
+			ItemStack servido = r.hueco(SERVIDO).getItem();
+			if (!servido.isEmpty()) {
+				return "Listo: " + servido.getHoverName().getString();
 			}
 			if (IntStream.of(1, 2, 3, 10, 11, 12).noneMatch(i -> r.hueco(i).hasItem())) {
 				return "Añade hasta seis ingredientes";
 			}
-			return fuego(r) ? "Esta combinación no tiene receta" : "Sin calor: enciende un fuego debajo";
+			return plato == null ? fuego(r) ? "!Esta combinación no tiene receta" : "!Sin calor: enciende un fuego debajo" : !sale ? "!Esta combinación no tiene receta" : fuego(r) ? plato + ": 0 %" : "!Sin calor: enciende un fuego debajo";
 		}
 
 		@Override
@@ -1145,40 +1249,40 @@ enum Estacion {
 			Tinte t = r.tinte;
 			float parte = parte(r);
 			boolean fuego = fuego(r), falta = espera(r), servido = r.hueco(SERVIDO).hasItem();
-			r.centrado("gruesa_13", "Ingredientes", 34.5F, 25.5F, 54, t.rotulo);
-			r.centrado("gruesa_13", "Plato", 156, 25.5F, 30, t.rotulo);
-			r.flecha(63.6F, 42.3F, 17, 11.4F, parte);
-			r.flecha(123.6F, 42.3F, 17, 11.4F, servido ? 1 : 0);
+			r.centrado("gruesa_13", "Ingredientes", 34.5F, 22.5F, 54, t.rotulo);
+			r.centrado("gruesa_13", "Plato", 155, 22.5F, 30, t.rotulo);
+			r.flecha(63.6F, 39.3F, 17, 11.4F, parte);
+			r.flecha(123.4F, 39.3F, 17, 11.4F, servido ? 1 : 0);
 			// La olla sobre su fuego, y en la boca, el vapor.
-			r.p.imagenDe("escena/brillo", r.u(80, true), r.u(56, false), 88, 46, fuego ? ARGB.color(150, 0xFF9A3C) : 0x60000000);
+			r.p.imagenDe("escena/brillo", r.u(80, true), r.u(53, false), 88, 46, fuego ? ARGB.color(90, 0xFF9A3C) : 0x60000000);
 			if (parte > 0) {
 				double ahora = System.currentTimeMillis() % 2400 / 2400D;
 				r.p.alfa = .35F + .2F * (float) Math.sin(ahora * 2 * Math.PI);
-				r.dibujo("vapor", 90, 19.5F - .8F * (float) Math.sin(ahora * 2 * Math.PI), 24, 12, BLANCO);
+				r.dibujo("vapor", 90, 16.5F - .8F * (float) Math.sin(ahora * 2 * Math.PI), 24, 12, BLANCO);
 				r.p.alfa = 1;
 			}
-			r.dibujo("olla", 82, 29.5F, 40, 34, BLANCO);
+			r.dibujo("olla", 82, 26.5F, 40, 34, BLANCO);
 			if (fuego) {
-				r.dibujo("olla_calor", 82, 29.5F, 40, 34, BLANCO);
+				r.dibujo("olla_calor", 82, 26.5F, 40, 34, ARGB.color(130, BLANCO));
 			}
-			r.llama(95, 64.5F, 14, fuego ? 1 : 0);
+			r.llama(95, 61.5F, 14, fuego ? 1 : 0);
 			if (r.hueco(HECHO).hasItem()) {
-				r.casilla(93, 39, 0xFFA3ABC8, 0x90FFFFFF);
+				r.casilla(93, 36, 0xFFA3ABC8, 0x90FFFFFF);
 			}
-			r.resultado(156, 48, 25, servido);
+			r.resultado(155, 45, 26, servido);
 			if (falta) {
-				r.p.imagenDe("escena/brillo", r.u(114, true), r.u(51, false), 72, ARGB.color(130, ORO));
+				r.p.imagenDe("escena/brillo", r.u(137, true), r.u(53, false), 72, ARGB.color(130, ORO));
 			}
-			r.casilla(123, 60, t.casilla, falta ? ORO : ARGB.color(Recipiente.FILO, t.contorno));
+			r.casilla(146, 62, t.casilla, falta ? ORO : ARGB.color(Recipiente.FILO, t.contorno));
 			if (!r.hueco(CUENCO).hasItem()) {
-				r.dibujo("cuenco", 124, 61, 16, 16, ARGB.color(falta ? 230 : 150, BLANCO));
+				r.dibujo("cuenco", 147, 63, 16, 16, ARGB.color(falta ? 255 : FANTASMA, BLANCO));
 			}
-			r.texto("gruesa_13", "Cuenco", 144.5F, 71.4F, falta ? ORO : t.rotulo);
+			r.aLaDerecha("gruesa_13", "Cuenco", 142, 73.3F, falta ? ORO : t.rotulo);
 		}
 
 		@Override
 		float lado(Recipiente r, Slot s) {
-			return s.index == SERVIDO ? 25 : 0;
+			return s.index == SERVIDO ? 26 : 0;
 		}
 
 		@Override
@@ -1204,7 +1308,7 @@ enum Estacion {
 
 		@Override
 		String frase(Recipiente r) {
-			return expuesto(r, 3);
+			return expuesto(r, 3, "Está llena");
 		}
 
 		@Override
@@ -1228,7 +1332,7 @@ enum Estacion {
 
 		@Override
 		String frase(Recipiente r) {
-			return expuesto(r, 6);
+			return expuesto(r, 6, "Está llena");
 		}
 
 		@Override
@@ -1249,9 +1353,11 @@ enum Estacion {
 			r.apartar(s -> this.propia(r, s));
 		}
 
+		/** Quien llega desde su lista lo recoge; los demás lo dejan. */
 		@Override
 		String frase(Recipiente r) {
-			return expuesto(r, 6);
+			boolean nada = puestos(r) == 0;
+			return r.hueco(VOLVER).hasItem() ? nada ? "Ya lo has recogido" : "Recoge lo que te ha dejado" : nada ? "Introduce lo que quieras dejarle" : expuesto(r, 6, "Está lleno");
 		}
 
 		@Override
@@ -1282,15 +1388,28 @@ enum Estacion {
 			r.apartar(s -> s.index >= 27);
 		}
 
-		@Override
-		String frase(Recipiente r) {
-			long n = r.suyos().stream().filter(s -> s.index < 27 && s.hasItem()).count();
-			return n == 0 ? "No tienes correo" : n == 1 ? "Tienes correo de 1 persona" : "Tienes correo de " + n + " personas";
+		private static long personas(Recipiente r) {
+			return r.suyos().stream().filter(s -> s.index < 27 && s.hasItem()).count();
 		}
 
 		@Override
+		String frase(Recipiente r) {
+			long n = personas(r);
+			return n == 0 ? "Nadie te ha dejado nada" : n == 1 ? "Tienes correo de 1 persona" : "Tienes correo de " + n + " personas";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			r.hueco(6.5F, 16.5F, 163, 55, 4);
+			if (personas(r) == 0) {
+				r.aviso(88, 44, 150, "Aquí aparece quién", "te ha dejado objetos");
+			}
+		}
+
+		/** Es una lista, no un sitio en el que guardar: los huecos sin nadie no se dibujan. */
+		@Override
 		boolean propia(Recipiente r, Slot s) {
-			return s.index >= 27;
+			return s.index >= 27 || !s.hasItem();
 		}
 
 		@Override
@@ -1308,19 +1427,30 @@ enum Estacion {
 			return "flecha";
 		}
 	},
-	CUBO("generic_54", "cubo", Tinte.AZUL, "papelera", 17, 8) {
+	CUBO("generic_54", "cubo", Tinte.AZUL, "papelera", 4, 8) {
+		private static final int POCOS = 3;
+
+		@Override
+		void ordenar(Recipiente r) {
+			for (int i = 0; i < 9; i++) {
+				r.llevar(i, 8 + 18 * i, 15);
+			}
+		}
+
 		@Override
 		String frase(Recipiente r) {
-			return "Cuando se llena, la fila roja se elimina";
+			long n = r.suyos().stream().filter(s -> !s.hasItem()).count();
+			return n > POCOS ? libres(r.suyos()) : n == 1 ? "!Solo queda 1 hueco libre" : "!Solo quedan " + n + " huecos libres";
 		}
 
 		@Override
 		void pintar(Recipiente r) {
-			r.caja(5.5F, 15.5F, 165, 21, 4, 0xFFB4485A, 0xFF8E3346, false);
-			r.borde(5.5F, 15.5F, 165, 21, 4, .5F, 0xFFFF9AA6);
+			r.caja(5.5F, 4, 165, 29.25F, 4, 0xFF9A3E4D, 0xFF7E2D3C, false);
+			r.borde(5.5F, 4, 165, 29.25F, 4, .5F, 0xFFFF9AA6);
+			r.centrado("gruesa_13", "Esta fila se borra para siempre al llenarse el cubo", 88, 11.3F, 161, 0xFFFFE3E6);
 			for (Slot s : r.suyos()) {
 				if (s.index < 9) {
-					r.casilla(s.x - 1, s.y - 1, 0xFFE39AA4, 0x90FFD5DA);
+					r.casilla(s.x - 1, s.y - 1, 0xFFB9717C, 0x90FFD5DA);
 				}
 			}
 		}
@@ -1334,16 +1464,13 @@ enum Estacion {
 	/** El botón que lleva de vuelta a la lista del buzón. */
 	private static final int VOLVER = 17;
 	/** Cuando la receta elegida en el libro se ve sobre las casillas. */
-	private static final String FALTA_ALGO = "Te falta lo señalado en rojo";
+	private static final String FALTA_ALGO = "!Te falta lo señalado en rojo";
+	/** Lo que se ve, de 0 a 255, el dibujo de lo que va en una casilla vacía. */
+	private static final int FANTASMA = 170;
+	/** Cuánto van a la derecha, respecto a los de Minecraft, las casillas y la flecha de los hornos: así quedan en el centro. */
+	private static final int CORRE_HORNO = 13;
 	/** Las que Minecraft no titula con el nombre de su bloque, sino con lo que hacen: «Reparar y renombrar». */
 	private static final Map<String, String> BLOQUES = Map.of("container.crafting", "crafting_table", "container.repair", "anvil", "container.upgrade", "smithing_table", "container.grindstone_title", "grindstone", "container.enchant", "enchanting_table");
-
-	/** Un objeto de un mod del servidor, que en el cliente solo es un dibujo. */
-	private static ItemStack deMod(String mod, String cual) {
-		ItemStack i = new ItemStack(Items.PAPER);
-		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(mod, cual));
-		return i;
-	}
 
 	/** Cómo se llama su dibujo en Minecraft, qué figura lleva en la cabecera, a qué altura empieza lo de dentro y cuánto baja lo del jugador. */
 	final String dibujo;
@@ -1496,6 +1623,16 @@ enum Estacion {
 		return s.container instanceof Inventory && s.getContainerSlot() < 36;
 	}
 
+	/** Cuánto se corre hacia la derecha la lista para elegir. */
+	int correLista(Recipiente r) {
+		return 0;
+	}
+
+	/** Y la flecha. */
+	int correFlecha() {
+		return 0;
+	}
+
 	/** Cuánto se corren hacia la derecha las casillas del jugador. */
 	int lateral() {
 		return 0;
@@ -1579,10 +1716,12 @@ enum Estacion {
 		return !carga.isEmpty() ? libres(carga) : silla.isActive() && !silla.hasItem() ? "Ponle una silla para montar" : ((Recipiente.Jinete) r.pantalla).calvoscraft$montura() instanceof AbstractChestedHorse ? "Ponle un cofre para guardar objetos" : armadura.isActive() && !armadura.hasItem() ? "Puedes ponerle una armadura" : "Lista para montar";
 	}
 
-	/** Las piezas de una lista para elegir: cada opción y el mando de su barra. */
+	/** Las piezas de una lista para elegir: cada opción y, si no caben, el mando de su barra. */
 	private static boolean lista(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
 		if (q.contains("/scroller")) {
-			Recipiente.mando(g, r.tinte, x, y, w, h, !q.endsWith("_disabled"));
+			if (!q.endsWith("_disabled")) {
+				Recipiente.mando(g, r.tinte, x, y, w, h, true);
+			}
 			return true;
 		}
 		if (q.contains("/recipe") || q.contains("/pattern")) {
@@ -1598,9 +1737,17 @@ enum Estacion {
 		return m == null ? "" : m.getPath();
 	}
 
-	private static String expuesto(Recipiente r, int sitios) {
-		long n = r.suyos().stream().filter(s -> s.x >= 0 && s.index != VOLVER && s.hasItem()).count();
-		return n == 0 ? "Caben " + sitios + " objetos" : n == sitios ? "Está llena" : n == 1 ? "1 objeto de " + sitios : n + " objetos de " + sitios;
+	private static long puestos(Recipiente r) {
+		return r.suyos().stream().filter(s -> s.x >= 0 && s.index != VOLVER && s.hasItem()).count();
+	}
+
+	private static String expuesto(Recipiente r, int sitios, String lleno) {
+		long n = sitios - puestos(r);
+		return n == sitios ? "Caben " + sitios + " objetos" : n == 0 ? lleno : quedan(n);
+	}
+
+	private static String quedan(long n) {
+		return n == 1 ? "Queda 1 hueco libre" : "Quedan " + n + " huecos libres";
 	}
 
 	/** La balda de madera sobre la que se apoyan tres casillas. */
@@ -1612,7 +1759,7 @@ enum Estacion {
 
 	static String libres(List<Slot> l) {
 		long n = l.stream().filter(s -> !s.hasItem()).count();
-		return n == 0 ? "Está lleno" : n == l.size() ? "Está vacío · " + n + " huecos" : n == 1 ? "Queda 1 hueco libre" : "Quedan " + n + " huecos libres";
+		return n == 0 ? "Está lleno" : n == l.size() ? "Está vacío · " + n + " huecos" : quedan(n);
 	}
 
 	private static String fundir(Recipiente r) {
@@ -1622,17 +1769,23 @@ enum Estacion {
 			return dentro.getHoverName().getString() + ": " + Math.round(m.getBurnProgress() * 100) + " %";
 		}
 		if (!dentro.isEmpty() && !m.isLit() && !r.hueco(1).hasItem()) {
-			return "Falta combustible, como carbón";
+			return "!Falta combustible, como carbón";
 		}
-		return !hecho.isEmpty() ? "Listo: " + hecho.getHoverName().getString() : Libro.marcada(r.pantalla) ? FALTA_ALGO : dentro.isEmpty() ? r.estacion == AHUMADOR ? "Añade un alimento y combustible" : "Añade un material y combustible" : r.estacion == AHUMADOR ? "No se puede cocinar aquí" : "No se puede fundir aquí";
+		return !hecho.isEmpty() ? "Listo: " + hecho.getHoverName().getString() : Libro.marcada(r.pantalla) ? FALTA_ALGO : dentro.isEmpty() ? r.estacion == AHUMADOR ? "Añade un alimento y combustible" : "Añade un material y combustible" : r.estacion == AHUMADOR ? "!No se puede cocinar aquí" : "!No se puede fundir aquí";
+	}
+
+	private static void hornear(Recipiente r) {
+		r.llevar(0, 56 + CORRE_HORNO, 17);
+		r.llevar(1, 56 + CORRE_HORNO, 53);
+		r.llevar(2, 116 + CORRE_HORNO, 35);
 	}
 
 	private static void horno(Recipiente r) {
 		AbstractFurnaceMenu m = (AbstractFurnaceMenu) r.pantalla.getMenu();
-		r.resultado(124, 43, 26, r.hueco(2).hasItem());
-		r.flecha(79, 35, 24, 16, m.getBurnProgress());
-		r.llama(56.5F, 36, 14, m.isLit() ? Math.max(.12F, m.getLitProgress()) : 0);
-		r.aLaDerecha("gruesa_13", r.estacion == AHUMADOR ? "Alimento" : "Material", 50, 27.3F, r.tinte.rotulo);
-		r.aLaDerecha("gruesa_13", "Combustible", 50, 63.3F, r.tinte.rotulo);
+		r.resultado(124 + CORRE_HORNO, 43, 26, r.hueco(2).hasItem());
+		r.flecha(79 + CORRE_HORNO, 35, 24, 16, m.getBurnProgress());
+		r.llama(56.5F + CORRE_HORNO, 36, 14, m.isLit() ? Math.max(.12F, m.getLitProgress()) : 0);
+		r.nombre(r.estacion == AHUMADOR ? "Alimento" : "Material", 0, false);
+		r.nombre("Combustible", 1, false);
 	}
 }

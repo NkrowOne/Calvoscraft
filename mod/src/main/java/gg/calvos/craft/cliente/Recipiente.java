@@ -41,10 +41,6 @@ import net.minecraft.world.item.ItemStack;
 public final class Recipiente {
 	/** Lo que sobresale a cada lado del dibujo de Minecraft, lo que mide la cabecera y el aire que la separa de lo de dentro y a la última fila del borde de abajo. */
 	static final int LADO = 4, CABECERA = 26, AIRE = 6, FONDO = 11;
-	/** Cuánto baja lo del jugador, para que quepa «Tu inventario», y a qué distancia del centro de la pantalla queda su primera fila. */
-	private static final int BAJA = 8, CENTRO = 11;
-	/** Cuánto se corre hacia la derecha la lista del telar, para que quepa el nombre de cada casilla (LoomScreenMixin). */
-	public static final int CORRE_TELAR = 7;
 	/** Los márgenes de dentro: donde empiezan y acaban las nueve columnas. */
 	static final float IZQUIERDA = 7.5F, DERECHA = 168.5F;
 	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38, FALTA = 0xFFFFA99C, FALTA_LETRA = 0xFFFFC2B8, BIEN = 0xFF9BF0B4;
@@ -133,6 +129,11 @@ public final class Recipiente {
 		return puesto == null ? null : puesto.tinte;
 	}
 
+	/** Cuál es la ventana abierta, o null. */
+	static Estacion de() {
+		return puesto == null ? null : puesto.estacion;
+	}
+
 	/** Si la ventana abierta lleva nuestro marco. */
 	public static boolean hay() {
 		return puesto != null;
@@ -187,7 +188,8 @@ public final class Recipiente {
 			this.llevar(this.estacion.boton(), this.ancho() - 7 - ANCHO_RECETAS / 2 - 8, this.arriba + Math.round((this.cabecera() - 16) / 2F));
 		}
 		this.abajo = ultima + baja + 17 + pie;
-		int y = alto / 2 + CENTRO - this.mio, minimo = 3 - this.arriba, maximo = alto - 3 - this.abajo;
+		// La primera fila del jugador, donde la pone Minecraft en sus ventanas: en el centro de la pantalla.
+		int y = alto / 2 - this.mio, minimo = 3 - this.arriba, maximo = alto - 3 - this.abajo;
 		return minimo > maximo || this.estacion.centrada() ? (alto - this.arriba - this.abajo) / 2 : Math.clamp(y, minimo, maximo);
 	}
 
@@ -264,6 +266,16 @@ public final class Recipiente {
 	/** Cuánto hay que correr la ventana para que, con lo que sobresale, siga en el centro. */
 	public static int corre(Screen s) {
 		return lleva(s) ? puesto.estacion.sobra() / 2 : 0;
+	}
+
+	/** Cuánto se corre la lista para elegir de esa ventana respecto a donde la pone el juego: así cada casilla lleva su nombre y el mismo aire a los dos lados. */
+	public static int correLista(Screen s) {
+		return lleva(s) ? puesto.estacion.correLista(puesto) : 0;
+	}
+
+	/** Cuánto se ha corrido hacia la derecha la flecha de esa ventana, para que al pulsarla se abran sus recetas. */
+	public static int correFlecha(Screen s) {
+		return lleva(s) ? puesto.estacion.correFlecha() : 0;
 	}
 
 	/** El marco entero, en la pantalla: izquierda, arriba, ancho y alto. Null si esa ventana no lo lleva. */
@@ -353,7 +365,7 @@ public final class Recipiente {
 		p.caja(x, y, w, h, 14, t.cabecera, t.cabecera2, true);
 		p.caja(x, y + h - 14, w, 14, 0, t.cabecera, t.cabecera2, true);
 		float desde = Math.max(x, libre + 4), sobra = x + w - desde;
-		if (t.escena != null && sobra > 90) {
+		if (t.escena != null && sobra > 20) {
 			p.recortar(desde, y, sobra, h);
 			p.alfa = .55F;
 			p.imagenDe("escena/" + t.escena + "_c", x + w - 420 + 60, y + h - 52, 420, 52, 0xFFFFFFFF);
@@ -370,19 +382,26 @@ public final class Recipiente {
 	/** Dónde acaban el nombre y la frase. */
 	static float fin(Pintor p, String nombre, String frase, float x, float hasta) {
 		int a = p.mide("gruesa_21", nombre);
-		return Math.min(hasta, x + Math.max(a <= hasta - x ? a : p.mide("gruesa_18", nombre), frase == null ? 0 : p.mide("gruesa_13", frase)));
+		return Math.min(hasta, x + Math.max(a <= hasta - x ? a : p.mide("gruesa_18", nombre), frase == null ? 0 : falla(frase) ? SIGNO + p.mide("gruesa_13", frase.substring(1)) : p.mide("gruesa_13", frase)));
+	}
+
+	/** Lo que ocupa la exclamación de un aviso, con el aire que la separa de él. */
+	private static final int SIGNO = 21;
+
+	/** Las frases que dicen qué impide seguir empiezan por una exclamación: se leen en otro color y con su signo delante. */
+	private static boolean falla(String frase) {
+		return frase.startsWith("!");
 	}
 
 	/** El nombre y, debajo, su frase. @param hasta dónde acaba el sitio */
 	static void rotulos(Pintor p, Tinte t, String nombre, String frase, float x, float y, float h, float hasta) {
-		rotulos(p, nombre, frase, x, y, h, hasta, t.acompana);
-	}
-
-	private static void rotulos(Pintor p, String nombre, String frase, float x, float y, float h, float hasta, int color) {
 		String letra = p.mide("gruesa_21", nombre) <= hasta - x ? "gruesa_21" : "gruesa_18";
 		p.texto(letra, p.recortar(letra, nombre, hasta - x), x, frase == null ? y + h / 2 + 7 : y + 25, BLANCO);
-		if (frase != null) {
-			p.texto("gruesa_13", p.recortar("gruesa_13", frase, hasta - x), x, y + 41, color);
+		if (frase != null && falla(frase)) {
+			p.imagenDe("recipiente/aviso", x - 1, y + 27.5F, 18, FALTA_LETRA);
+			p.texto("gruesa_13", p.recortar("gruesa_13", frase.substring(1), hasta - x - SIGNO), x + SIGNO, y + 41, FALTA_LETRA);
+		} else if (frase != null) {
+			p.texto("gruesa_13", p.recortar("gruesa_13", frase, hasta - x), x, y + 41, t.acompana);
 		}
 	}
 
@@ -408,7 +427,7 @@ public final class Recipiente {
 		Tinte t = this.tinte;
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
-		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
+		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? "!" + aviso : this.estacion.frase(this);
 		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
 		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, frase, letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
@@ -426,7 +445,7 @@ public final class Recipiente {
 			Slot s = this.hueco(this.estacion.boton());
 			boton(this.p, this.estacion.signo(), this.u(s.x + 8 - ANCHO_RECETAS / 2, true), this.u(s.y + 8 - ALTO_RECETAS / 2, false), 2 * ANCHO_RECETAS, 2 * ALTO_RECETAS, t, this.senalado() == s);
 		}
-		rotulos(this.p, nombre, frase, letras, b, d, hasta, this.avisa() ? FALTA_LETRA : t.acompana);
+		rotulos(this.p, t, nombre, frase, letras, b, d, hasta);
 	}
 
 	// ---- El botón de las recetas, arriba a la derecha ----
@@ -569,15 +588,24 @@ public final class Recipiente {
 		}
 	}
 
-	/** La flecha de todas las ventanas. @param parte cuánto está hecho, de 0 a 1: se llena de dorado */
+	/** La flecha de todas las ventanas: hueca, y se llena de dorado. @param parte cuánto está hecho, de 0 a 1 */
 	void flecha(float x, float y, float w, float h, float parte) {
-		this.dibujo("flecha", x, y + .75F, w, h, 0x50000000);
-		this.dibujo("flecha", x, y, w, h, ARGB.color(225, this.tinte.contorno));
-		if (parte > 0) {
-			this.p.recortar(this.u(x, true), this.u(y, false), 2 * w * Math.min(1, parte), 2 * h);
-			this.dibujo("flecha", x, y, w, h, ORO);
-			this.p.sinRecortar();
+		flecha(this.p, this.tinte, this.u(x, true), this.u(y, false), Math.round(2 * w), Math.round(2 * h), parte);
+	}
+
+	/** Con las medidas en unidades del pintor. */
+	static void flecha(Pintor p, Tinte t, float x, float y, int w, int h, float parte) {
+		p.imagenDe("recipiente/flecha", x, y + 1.5F, w, h, 0x50000000);
+		if (parte < 1) {
+			p.imagenDe("recipiente/flecha", x, y, w, h, ARGB.srgbLerp(.30F, t.pie2, 0xFF000000));
+			if (parte > 0) {
+				// Lo que se ve de la punta a la cola: el dibujo deja medio punto de aire a cada lado.
+				p.recortar(x, y, w * (.05F + .9F * parte), h);
+				p.imagenDe("recipiente/flecha", x, y, w, h, ORO);
+				p.sinRecortar();
+			}
 		}
+		p.imagenDe("recipiente/flecha" + (parte < 1 ? "_hueco" : ""), x, y, w, h, parte < 1 ? t.contorno : ORO);
 	}
 
 	/** Lo que queda de fuego, de 0 a 1. */
@@ -593,8 +621,8 @@ public final class Recipiente {
 
 	/** Una ventana hundida: la del personaje, las listas, el mapa. */
 	void hueco(float x, float y, float w, float h, float radio) {
-		this.caja(x, y, w, h, radio, ARGB.srgbLerp(.35F, this.tinte.pie2, 0xFF000000), ARGB.srgbLerp(.15F, this.tinte.pie2, 0xFF000000), false);
-		this.borde(x, y, w, h, radio, .5F, ARGB.color(110, this.tinte.contorno));
+		this.caja(x, y, w, h, radio, ARGB.srgbLerp(.10F, this.tinte.pie2, 0xFF000000), this.tinte.pie, false);
+		this.borde(x, y, w, h, radio, .5F, ARGB.color(120, this.tinte.contorno));
 	}
 
 	void signo(String cual, float cx, float cy, float lado, int color) {

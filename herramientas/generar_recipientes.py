@@ -40,13 +40,12 @@ def redondo(lado, x0, y0, x1, y1, r):
 
 
 def casilla(s):
-    """El fondo, un poco hundido: la sombra arriba y la luz abajo. El filo va aparte, para iluminarlo."""
+    """El fondo, un poco hundido: la sombra del canto arriba y, debajo, la luz. La mitad de abajo es más oscura, para que se lea la cantidad: lo que baja está también en Tinte.java (BAJO). El filo va aparte, para iluminarlo."""
     lado, a = 18 * s, s // 2
     b = lado - (s - a)
     dentro = redondo(lado, a, a, b, b, RADIO * s)
     y = (np.arange(lado) + 0.5 - a) / s
-    # Arriba, la sombra que echa el canto; hacia abajo se aclara.
-    luz = np.interp(y, [0, 1.2, 4, 12, 15.8, 17], [0.80, 0.865, 0.90, 0.93, 0.965, 1.0])
+    luz = np.interp(y, [0, 1.1, 2.6, 5, 9, 17], [0.86, 0.965, 1.0, 0.985, 0.875, 0.855])
     im = np.zeros((lado, lado, 4), "uint8")
     im[..., :3] = np.round(luz[:, None, None] * 255)
     im[..., 3] = np.asarray(dentro)
@@ -122,6 +121,16 @@ def flecha():
     return h.lista()
 
 
+def flecha_hueco():
+    """Su contorno: lo de dentro se llena según avanza."""
+    h = Hoja(24, 16)
+    h.forma([(1.2, 6), (13.2, 6), (13.2, 2.1), (22.8, 8), (13.2, 13.9), (13.2, 10), (1.2, 10)], BLANCO, 0.5)
+    m = h.im.getchannel("A")
+    dentro = m.filter(ImageFilter.GaussianBlur(h.k * 0.9)).point(lambda v: 255 if v > 214 else 0).filter(ImageFilter.GaussianBlur(h.k * 0.06))
+    h.im.putalpha(ImageChops.subtract(m, dentro))
+    return h.lista()
+
+
 def flecha_abajo():
     h = Hoja(16, 12)
     h.forma([(6.2, 0.6), (9.8, 0.6), (9.8, 5), (13.6, 5), (8, 11.4), (2.4, 5), (6.2, 5)], BLANCO, 0.45)
@@ -190,6 +199,58 @@ def equis():
     h = Hoja(12, 12)
     for q in (-1, 1):
         h.forma([(6 + q * (a + b), 6 + (a - b)) for a, b in ((-4.1, 1.15), (4.1, 1.15), (4.1, -1.15), (-4.1, -1.15))], BLANCO, 0.35)
+    return h.lista()
+
+
+def aviso():
+    """Algo impide seguir: un círculo con su exclamación."""
+    h = Hoja(12, 12)
+    h.disco(6, 6, 5.4, BLANCO)
+    h.quitar(lambda d, k: [d.rounded_rectangle((5.1 * k, 2.6 * k, 6.9 * k, 6.9 * k), 0.8 * k, fill=255), d.ellipse((5.0 * k, 7.6 * k, 7.0 * k, 9.6 * k), fill=255)])
+    return h.lista()
+
+
+def vale():
+    """Se puede: una marca de visto."""
+    h = Hoja(12, 12)
+    h.forma([(1.1, 6.5), (2.9, 4.7), (4.9, 6.7), (9.3, 2.2), (11.1, 4.0), (4.9, 10.3)], BLANCO, 0.3)
+    return h.lista()
+
+
+def contorno(h, grosor=0.85):
+    """Deja solo el borde de lo dibujado, como las siluetas de Minecraft."""
+    m = h.im.getchannel("A")
+    n = round(grosor * h.k)
+    dentro = ImageChops.offset(m, n, 0)
+    for dx, dy in ((-n, 0), (0, n), (0, -n), (n * 7 // 10, n * 7 // 10), (-n * 7 // 10, n * 7 // 10), (n * 7 // 10, -n * 7 // 10), (-n * 7 // 10, -n * 7 // 10)):
+        dentro = ImageChops.darker(dentro, ImageChops.offset(m, dx, dy))
+    h.im.putalpha(ImageChops.subtract(m, dentro))
+
+
+def tablones():
+    """La silueta de lo que va en la casilla de los tablones cortados."""
+    h = Hoja(16, 16)
+    for y in (1.7, 6.2, 10.7):
+        h.caja(1.6, y, 12.8, 3.6, 0.8, BLANCO)
+    contorno(h)
+    for y, x in ((1.7, 9.4), (6.2, 5.2), (10.7, 10.4)):
+        h.caja(x, y + 0.4, 0.85, 2.8, 0, BLANCO)
+    return h.lista()
+
+
+def clavos():
+    h = Hoja(16, 16)
+    for x, y in ((5.1, 2.4), (10.9, 4.2)):
+        h.forma([(x - 2.3, y), (x + 2.3, y), (x + 2.3, y + 1.9), (x + 0.95, y + 1.9), (x + 0.95, y + 7.0), (x, y + 9.4), (x - 0.95, y + 7.0), (x - 0.95, y + 1.9), (x - 2.3, y + 1.9)], BLANCO, 0.2)
+    return h.lista()
+
+
+def adorno():
+    """Un lingote: el adorno suele ser de metal."""
+    h = Hoja(16, 16)
+    h.forma([(4.6, 4.9), (11.4, 4.9), (14.1, 11.1), (1.9, 11.1)], BLANCO, 0.35)
+    contorno(h)
+    h.caja(5.6, 7.0, 4.8, 0.85, 0.3, BLANCO)
     return h.lista()
 
 
@@ -307,7 +368,7 @@ def vapor():
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, mochila, marca, volver, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, vale, tablones, clavos, adorno, mochila, marca, volver, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:

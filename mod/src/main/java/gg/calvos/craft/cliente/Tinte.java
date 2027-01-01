@@ -23,7 +23,8 @@ enum Tinte {
 	ACERO(.525F, .66F, .50F, "taller"),
 	/** La de Musicalvos. */
 	MUSICA(.495F, .66F, .56F, "feria"),
-	CARTON(.075F, .56F, .60F, "barrio"),
+	/** Más claro y amarillo que el bronce, para que el correo no parezca un horno. */
+	CARTON(.108F, .50F, .62F, "barrio"),
 	/** Antes de lo que no se puede deshacer. Solo avisan la cabecera y el botón que borra: el de «No» va en azul. */
 	ALERTA(.99F, .66F, .66F, null);
 
@@ -43,6 +44,8 @@ enum Tinte {
 	final int cuerpo, cuerpo2, pie, pie2, casilla, contorno, rotulo;
 	/** Lo que se tiene que distinguir esa letra del fondo para leerse bien en una pantalla pequeña: lo que piden las normas de accesibilidad. */
 	private static final float LEGIBLE = 4.5F;
+	/** La luz que le queda a la mitad de abajo de una casilla, donde va la cantidad (generar_recipientes.py). */
+	private static final float BAJO = .875F;
 
 	Tinte(float tono, float vivo, float claro, String escena) {
 		this.escena = escena;
@@ -77,7 +80,13 @@ enum Tinte {
 		this.cuerpo2 = noche(de(tono, .58F, luz - .08F), .14F);
 		this.pie = noche(de(tono, .58F, .40F), .18F);
 		this.pie2 = noche(de(tono, .60F, .34F), .22F);
-		this.casilla = noche(de(tono, .36F, .70F), .10F);
+		// El número de objetos es blanco: la casilla baja de luz hasta que se lee. En los ocres es gris malva, porque la comida, la madera y el cuero son marrones y se perderían en otro marrón.
+		boolean ocre = tono > .03F && tono < .14F;
+		float malva = ocre ? .955F : tono, gris = ocre ? .17F : .36F, clara = .76F;
+		while (contraste(0xFFFFFFFF, ARGB.scaleRGB(noche(de(malva, gris, clara), .10F), BAJO)) < LEGIBLE) {
+			clara -= .01F;
+		}
+		this.casilla = noche(de(malva, gris, clara), .10F);
 		this.contorno = de(tono, .28F, .92F);
 	}
 

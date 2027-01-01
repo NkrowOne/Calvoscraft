@@ -55,10 +55,15 @@ abstract class BeaconScreenMixin extends AbstractContainerScreen<BeaconMenu> imp
 	/** Los cinco minerales con los que se paga, del más común al más raro y al lado de su casilla. */
 	@WrapOperation(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;II)V"))
 	private void calvoscraft$pagos(GuiGraphicsExtractor g, ItemStack cual, int x, int y, Operation<Void> original) {
-		if (Recipiente.lleva(this)) {
-			x = this.leftPos + 54 + 17 * CALVOSCRAFT$PAGOS.indexOf(cual.getItem());
-			y = this.topPos + 98;
+		if (!Recipiente.lleva(this)) {
+			original.call(g, cual, x, y);
+			return;
 		}
-		original.call(g, cual, x, y);
+		// Algo más pequeños, para que no se toquen.
+		g.pose().pushMatrix();
+		g.pose().translate(this.leftPos + 53.5F + 15 * CALVOSCRAFT$PAGOS.indexOf(cual.getItem()), this.topPos + 90.5F);
+		g.pose().scale(.8125F);
+		original.call(g, cual, 0, 0);
+		g.pose().popMatrix();
 	}
 }

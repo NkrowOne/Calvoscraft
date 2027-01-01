@@ -1,7 +1,9 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import gg.calvos.craft.cliente.Libro;
 import gg.calvos.craft.cliente.Recipiente;
+import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.recipebook.RecipeButton;
@@ -33,5 +35,13 @@ abstract class RecipeButtonMixin extends AbstractWidget {
 		if (Recipiente.hay()) {
 			Libro.casilla(g, this.getX(), this.getY(), this.collection.hasCraftable(), this.hasMultipleRecipes(), this.isHoveredOrFocused());
 		}
+	}
+
+	@ModifyReturnValue(method = "getTooltipText", at = @At("RETURN"))
+	private List<Component> calvoscraft$consejo(List<Component> l) {
+		if (Recipiente.hay()) {
+			l.add(Libro.consejo(this.collection.hasCraftable()));
+		}
+		return l;
 	}
 }

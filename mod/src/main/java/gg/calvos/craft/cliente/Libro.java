@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.mixin.AbstractRecipeBookScreenAccessor;
 import java.util.Map;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -26,11 +27,11 @@ import net.minecraft.world.item.crafting.RecipeBookCategories;
  */
 public final class Libro {
 	/** Lo que mide, lo mínimo de alto, el aire de los lados y lo que se separa de la ventana. */
-	private static final int ANCHO = 146, ALTO = 194, MARGEN = 11, SEPARA = 4;
+	private static final int ANCHO = 142, ALTO = 194, MARGEN = 9, SEPARA = 4;
 	/** A qué altura van la franja de las clases, el buscador y la primera fila de recetas, y lo que mide cada una. */
 	private static final int FRANJA = 24, BUSCA = Recipiente.CABECERA + FRANJA + 4, RENGLON = 16, REJILLA = BUSCA + RENGLON + 3, CASILLA = 25, FILAS = 4, COLUMNAS = 5;
-	/** El botón de «Fabricables» y las flechas de las páginas. */
-	private static final int FILTRO = 44, FLECHA = 15, HOJAS = 13, LUPA = 14;
+	/** El botón que deja a la vista solo las que se pueden hacer, las flechas de las páginas, la lupa y, en medios puntos, el título de las variantes. */
+	private static final int FILTRO = 44, FLECHA = 15, HOJAS = 13, LUPA = 14, TITULO = 18;
 	private static final Map<ExtendedRecipeBookCategory, String> CLASES = Map.ofEntries(
 		Map.entry(SearchRecipeBookCategory.CRAFTING, "Todas"), Map.entry(RecipeBookCategories.CRAFTING_EQUIPMENT, "Herramientas y armas"), Map.entry(RecipeBookCategories.CRAFTING_BUILDING_BLOCKS, "Construcción"),
 		Map.entry(RecipeBookCategories.CRAFTING_MISC, "Varios"), Map.entry(RecipeBookCategories.CRAFTING_REDSTONE, "Redstone"),
@@ -61,6 +62,9 @@ public final class Libro {
 
 		int calvoscraft$total();
 
+		/** Si están a la vista las variantes de una receta. */
+		boolean calvoscraft$variantes();
+
 		AbstractWidget calvoscraft$antes();
 
 		AbstractWidget calvoscraft$despues();
@@ -75,6 +79,11 @@ public final class Libro {
 
 	// ---- Dónde ----
 
+	/** Dónde empieza la ventana con el libro abierto a su izquierda: en su sitio de siempre o, si la pantalla no da para los dos, lo justo más a la derecha. */
+	public static int ventana(int ancho, int suya) {
+		return Math.max((ancho - suya) / 2, 2 + ANCHO + SEPARA + Recipiente.LADO);
+	}
+
 	/** Su marco en la pantalla: izquierda, arriba, ancho y alto. Null si la ventana no lleva el nuestro. @param sola si no cabe al lado de la ventana y se ve en su lugar */
 	public static int[] marco(int ancho, int alto, boolean sola) {
 		int[] m = Recipiente.marco();
@@ -82,8 +91,7 @@ public final class Libro {
 			return null;
 		}
 		int h = Math.max(ALTO, m[3] - 2);
-		// El juego corre la ventana hacia la derecha para hacerle sitio: 177 + (ancho − 376) / 2.
-		return new int[]{sola ? (ancho - ANCHO) / 2 : 177 + (ancho - 376) / 2 - Recipiente.LADO - SEPARA - ANCHO, sola ? (alto - h) / 2 : Math.clamp(m[1] + 1, 3, Math.max(3, alto - 3 - h)), ANCHO, h};
+		return new int[]{sola ? (ancho - ANCHO) / 2 : ventana(ancho, 176) - Recipiente.LADO - SEPARA - ANCHO, sola ? (alto - h) / 2 : Math.clamp(m[1] + 1, 3, Math.max(3, alto - 3 - h)), ANCHO, h};
 	}
 
 	/** El que está abierto en esa ventana, o null. */
@@ -106,7 +114,11 @@ public final class Libro {
 		return s instanceof AbstractRecipeBookScreen<?> ? ((AbstractRecipeBookScreenAccessor) s).calvoscraft$libro() : null;
 	}
 
-	/** De dónde parte el juego para colocar las casillas: las pone 31 puntos más abajo. */
+	/** De dónde parte el juego para colocar las casillas: las pone 11 puntos más a la derecha y 31 más abajo. */
+	public static int columna(int[] m) {
+		return m[0] + MARGEN - 11;
+	}
+
 	public static int rejilla(int[] m) {
 		return m[1] + REJILLA - 31;
 	}
@@ -145,8 +157,10 @@ public final class Libro {
 	// ---- El dibujo ----
 
 	/** El marco, con lo que no se puede pulsar. @param cuantas las recetas que se ven, entre todas las páginas */
-	public static void pintar(GuiGraphicsExtractor g, int[] m, ExtendedRecipeBookCategory clase, String busca, boolean filtra, int cuantas, int pagina, int paginas) {
+	public static void pintar(GuiGraphicsExtractor g, int[] m, ExtendedRecipeBookCategory clase, String busca, boolean filtra, int cuantas, int pagina, int paginas, boolean variantes) {
 		Tinte t = Recipiente.color();
+		// En el inventario solo se ven las que caben en sus cuatro casillas.
+		boolean aqui = Recipiente.de() == Estacion.INVENTARIO;
 		Pintor p = Pintor.enPuntos(g);
 		float x = 2 * m[0], y = 2 * m[1], w = 2 * m[2], h = 2 * m[3], d = 2 * Recipiente.CABECERA, f = 2 * FRANJA;
 		Recipiente.marco(p, t, t.cuerpo, t.cuerpo2, x, y, w, h);
@@ -154,7 +168,11 @@ public final class Libro {
 		p.caja(x, y + d + f - 1, w, 1, 0, ARGB.color(120, t.filo));
 		int lado = 44;
 		float fx = x + 2 * MARGEN - 4, fy = y + (d - lado) / 2, letras = fx + lado + 9, hasta = x + w - 12;
-		String nombre = "Libro de recetas", que = busca.isBlank() ? CLASES.getOrDefault(clase, "Recetas") : "«" + busca.strip() + "»", frase = que + " · " + (cuantas == 0 ? "ninguna receta" : cuantas == 1 ? "1 receta" : cuantas + " recetas");
+		String nombre = "Libro de recetas", que = (busca.isBlank() ? CLASES.getOrDefault(clase, "Recetas") : "«" + busca.strip() + "»") + " · ";
+		String frase = que + (aqui ? cuantas == 0 ? "ninguna cabe aquí" : cuantas == 1 ? "1 cabe aquí" : cuantas + " caben aquí" : cuantas == 0 ? "ninguna receta" : cuantas == 1 ? "1 receta" : cuantas + " recetas");
+		if (aqui && cuantas > 0 && p.mide("gruesa_13", frase) > hasta - letras) {
+			frase = que + (cuantas == 1 ? "cabe 1" : "caben " + cuantas);
+		}
 		Recipiente.cabecera(p, t, x, y, w, d, Recipiente.fin(p, nombre, frase, letras, hasta));
 		p.imagenDe("escena/brillo", fx - lado / 2F, y + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		p.figura("recetas", fx, fy, lado);
@@ -163,7 +181,7 @@ public final class Libro {
 		if (cuantas == 0) {
 			float ancho = 2 * COLUMNAS * CASILLA - 2, alto = 2 * FILAS * CASILLA - 2;
 			p.caja(a + 1, b + 1, ancho - 2, alto, 9, ARGB.color(110, t.pie2));
-			String[] l = !busca.isBlank() ? new String[]{"Ninguna receta", "lleva ese nombre"} : filtra ? new String[]{"Con lo que llevas", "no puedes hacer", "ninguna de estas"} : new String[]{"Aquí no hay", "ninguna receta"};
+			String[] l = !busca.isBlank() ? aqui ? new String[]{"Ninguna con ese nombre", "cabe aquí: búscala en", "la mesa de trabajo"} : new String[]{"Ninguna receta", "lleva ese nombre"} : filtra ? new String[]{"Con lo que llevas", "no puedes hacer", "ninguna de estas"} : new String[]{"Aquí no hay", "ninguna receta"};
 			for (int i = 0; i < l.length; i++) {
 				p.centrado("gruesa_13", l[i], a + ancho / 2, b + alto / 2 + 4.5F + 16 * i - 8 * (l.length - 1), ancho - 16, t.rotulo);
 			}
@@ -173,7 +191,7 @@ public final class Libro {
 				p.borde(a + 2 * CASILLA * (i % COLUMNAS) + 1, b + 2 * CASILLA * (i / COLUMNAS) + 1, 46, 46, 8, 1, ARGB.color(34, t.contorno));
 			}
 		}
-		if (paginas > 1) {
+		if (paginas > 1 && !variantes) {
 			for (int i = 0; i < 2; i++) {
 				// Debajo de las flechas, para cuando no quedan más páginas por ese lado.
 				float c = i == 0 ? a : x + w - 2 * (MARGEN + FLECHA);
@@ -211,10 +229,15 @@ public final class Libro {
 			return true;
 		}
 		if (q.startsWith("filter_") || q.startsWith("furnace_filter_")) {
-			boolean puesto = q.contains("_enabled");
-			Recipiente.opcion(g, t, x, y, w, h, puesto ? 2 : encima ? 1 : 0);
 			Pintor p = Pintor.enPuntos(g);
-			p.centrado("gruesa_13", filtro(r.estacion), a + c / 2, b + d / 2 + 4.5F, c - 10, Recipiente.BLANCO);
+			if (q.contains("_enabled")) {
+				p.caja(a + 1, b + 1, c - 2, d - 2, 7, Recipiente.ORO, Recipiente.ORO2, false);
+				p.caja(a + 3.5F, b + 3.5F, c - 7, d - 7, 5, ARGB.srgbLerp(.25F, ARGB.srgbLerp(.55F, t.casilla, t.pie2), Recipiente.ORO));
+			} else {
+				p.caja(a + 1, b + 1, c - 2, d - 2, 7, ARGB.srgbLerp(.52F, t.casilla, t.pie2));
+				p.borde(a + 1, b + 1, c - 2, d - 2, 7, encima ? 2 : 1, encima ? 0xFFFFFFFF : ARGB.color(150, t.contorno));
+			}
+			p.centrado("gruesa_13", "Puedo hacer", a + c / 2, b + d / 2 + 4.5F, c - 10, Recipiente.BLANCO);
 			p.fin();
 			return true;
 		}
@@ -226,8 +249,11 @@ public final class Libro {
 			return true;
 		}
 		if (q.equals("overlay_recipe")) {
+			// Las variantes de una receta, con su título encima.
 			Pintor p = Pintor.enPuntos(g);
-			Recipiente.marco(p, t, t.pie, t.pie2, a + 2, b + 4, c - 4, d - 4);
+			Recipiente.marco(p, t, t.pie, t.pie2, a + 2, b + 4 - TITULO, c - 4, d - 4 + TITULO);
+			String titulo = "Elige una variante";
+			p.centrado("gruesa_13", p.mide("gruesa_13", titulo) <= c - 16 ? titulo : "Elige una", a + c / 2, b + 4, c - 8, t.rotulo);
 			p.fin();
 			return true;
 		}
@@ -252,7 +278,7 @@ public final class Libro {
 		float a = 2 * x, b = 2 * y;
 		Pintor p = Pintor.enPuntos(g);
 		if (!vale) {
-			p.caja(a + 2, b + 2, 44, 44, 7, ARGB.color(encima ? 50 : 112, t.cuerpo));
+			p.caja(a + 2, b + 2, 44, 44, 7, ARGB.color(encima ? 20 : 70, t.cuerpo));
 		}
 		if (varias) {
 			p.caja(a + 27, b + 36, 18, 9, 4.5F, ARGB.color(225, t.pie2));
@@ -307,12 +333,8 @@ public final class Libro {
 
 	private static final int ROJO = 0xFFB93A33;
 
-	/** Lo que dice el botón que deja a la vista solo las que se pueden hacer. */
-	static String filtro(Estacion e) {
-		return switch (e) {
-			case HORNO, ALTO_HORNO -> "Fundibles";
-			case AHUMADOR -> "Cocinables";
-			default -> "Fabricables";
-		};
+	/** Qué pasa al pulsar una receta: el libro de Minecraft no lo dice en ningún sitio. */
+	public static Component consejo(boolean vale) {
+		return Component.literal(vale ? "Haz clic para colocar los materiales" : "Haz clic para ver qué te falta").withStyle(ChatFormatting.GRAY);
 	}
 }

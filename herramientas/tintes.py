@@ -7,7 +7,7 @@ from generar_menu_ivy import RAIZ
 
 JAVA = (RAIZ / "mod/src/main/java/gg/calvos/craft/cliente/Tinte.java").read_text()
 #: El azul marino hacia el que tiran todos, y lo que se tiene que distinguir la letra del fondo.
-MARINO, LEGIBLE = (0x14, 0x1F, 0x40), float(re.search(r"LEGIBLE = ([\d.]+)F", JAVA)[1])
+MARINO, LEGIBLE, BAJO = (0x14, 0x1F, 0x40), *(float(re.search(rf"{k} = ([\d.]+)F", JAVA)[1]) for k in ("LEGIBLE", "BAJO"))
 
 
 def mezcla(cuanto, a, b):
@@ -45,4 +45,9 @@ def tinte(nombre):
         que[luz_] = desde
         while contraste(eval(cuentas[letra], que), eval(cuentas[fondo], que)) < LEGIBLE:
             que[luz_] -= 0.01
+    # La casilla baja hasta que se lee el número blanco de la cantidad; en los ocres es gris malva.
+    malva, gris, normal, clara = (float(v) for v in re.search(r"malva = ocre \? ([\d.]+)F : tono, gris = ocre \? ([\d.]+)F : ([\d.]+)F, clara = ([\d.]+)F", JAVA).groups())
+    que |= {"malva": malva, "gris": gris, "clara": clara} if 0.03 < que["tono"] < 0.14 else {"malva": que["tono"], "gris": normal, "clara": clara}
+    while contraste((255, 255, 255), [v * BAJO for v in eval(cuentas["casilla"], que)]) < LEGIBLE:
+        que["clara"] -= 0.01
     return {k: eval(v, que) for k, v in cuentas.items()} | {"escena": escena.strip('"')}

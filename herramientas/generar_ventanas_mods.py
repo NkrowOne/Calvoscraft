@@ -143,9 +143,12 @@ def nombre(l, t, x, y, ancla="ms"):
 
 
 def flecha(l, x, y, w, h, cual="flecha"):
-    """La de todas las ventanas, con (x, y) en el centro."""
+    """La de todas las ventanas, con (x, y) en el centro: hueca, porque la de la olla se llena de dorado. Las pequeñas, que solo señalan, son macizas."""
     imagen(l, f"recipiente/{cual}", x - w / 2, y - h / 2 + 0.75, w, h, NEGRO, 80)
-    imagen(l, f"recipiente/{cual}", x - w / 2, y - h / 2, w, h, l.tema["contorno"], 225)
+    if cual == "flecha" and w > 15:
+        imagen(l, f"recipiente/{cual}", x - w / 2, y - h / 2, w, h, mezcla(0.30, l.tema["pie2"], NEGRO))
+        cual = "flecha_hueco"
+    imagen(l, f"recipiente/{cual}", x - w / 2, y - h / 2, w, h, l.tema["contorno"], 255 if cual == "flecha_hueco" else 225)
 
 
 def resultado(l, x, y, lado):
@@ -206,17 +209,18 @@ def correo():
 
 
 def buzon():
+    """La lista de quienes han dejado algo: no es un sitio en el que guardar, y por eso va sin casillas."""
     l = ventana(4, "CARTON", "buzon", "Buzón de roble oscuro", "Elige una persona para ver sus envíos")
-    cuadricula(l, 0, 0, 9, 3)
+    hueco(l, 6.5, 16.5, 163, 55, 4)
     return l
 
 
 def cubo():
-    l = ventana(4, "AZUL", "papelera", "Cubo de basura", "Cuando se llena, la fila roja se elimina")
+    l = ventana(4, "AZUL", "papelera", "Cubo de basura", "Al llenarse, la fila roja se borra para siempre")
     l.caja(5, 15, 166, 22, 4.5, (0xFF, 0x9A, 0xA6))
-    l.caja(5.5, 15.5, 165, 21, 4, tono((0xB4, 0x48, 0x5A), (0x8E, 0x33, 0x46), 15.5, 36.5))
+    l.caja(5.5, 15.5, 165, 21, 4, tono((0x9A, 0x3E, 0x4D), (0x7E, 0x2D, 0x3C), 15.5, 36.5))
     for c in range(9):
-        casilla(l, columna(c), fila(0), (0xE3, 0x9A, 0xA4), (0xFF, 0xD5, 0xDA), 144)
+        casilla(l, columna(c), fila(0), (0xB9, 0x71, 0x7C), (0xFF, 0xD5, 0xDA), 144)
     cuadricula(l, 0, 1, 9, 3)
     return l
 
@@ -255,8 +259,8 @@ def carpinteria():
 def hueco(l, x, y, w, h, r):
     """Una lista o una barra hundidas."""
     t = l.tema
-    l.caja(x, y, w, h, r, claro(t["contorno"], 110))
-    l.caja(x + 0.5, y + 0.5, w - 1, h - 1, r - 0.5, tono(mezcla(0.35, t["pie2"], NEGRO), mezcla(0.15, t["pie2"], NEGRO), y, y + h))
+    l.caja(x, y, w, h, r, claro(t["contorno"], 120))
+    l.caja(x + 0.5, y + 0.5, w - 1, h - 1, r - 0.5, tono(mezcla(0.10, t["pie2"], NEGRO), t["pie"], y, y + h))
 
 
 def boton(l, x, y, w, h, r, t):

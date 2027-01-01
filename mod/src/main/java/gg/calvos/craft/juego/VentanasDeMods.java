@@ -3,19 +3,29 @@ package gg.calvos.craft.juego;
 import eu.pb4.polydex.api.v1.recipe.PolydexCategory;
 import eu.pb4.polydex.api.v1.recipe.PolydexPage;
 import eu.pb4.polydex.api.v1.recipe.PolydexPageUtils;
+import eu.pb4.sgui.api.SlotHolder;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.StackedItemContents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
 /** La olla, las estanterías, el buzón, el cubo de basura y la mesa de carpintería llevan en el título el dibujo de su mod: aquí se cambia por el nuestro (herramientas/generar_ventanas_mods.py). */
 public final class VentanasDeMods {
@@ -32,7 +42,33 @@ public final class VentanasDeMods {
 	/** Dónde empieza la lista de la mesa de carpintería, cuánto mide cada hueco y dónde va su barra. */
 	private static final int LISTA = 78, HUECO = 18, BARRA = 156, ALTURAS = 28;
 
+	/** En la ventana de la olla: dónde van sus ingredientes y dónde se ve lo que lleva cocido. */
+	private static final int[] INGREDIENTES = {1, 2, 3, 10, 11, 12};
+	public static final int COCIENDO = 4;
+	private static final Identifier COCINAR = Identifier.fromNamespaceAndPath("farmersdelight", "cooking");
+
 	private VentanasDeMods() {
+	}
+
+	/** Lo que hay en la olla, sin los huecos vacíos. */
+	public static List<Item> ingredientes(SlotHolder olla) {
+		return Arrays.stream(INGREDIENTES).mapToObj(olla::getCustomSlot).filter(s -> s != null && s.hasItem()).map(s -> s.getItem().getItem()).toList();
+	}
+
+	/** El nombre del plato que sale de esos ingredientes, o que no sale ninguno; null si no hay nada en la olla. Cuenta los ingredientes como los cuenta el mod: uno de cada hueco. */
+	public static Component plato(ServerLevel mundo, List<Item> dentro) {
+		if (dentro.isEmpty()) {
+			return null;
+		}
+		StackedItemContents lleva = new StackedItemContents();
+		dentro.forEach(i -> lleva.accountStack(new ItemStack(i)));
+		for (RecipeHolder<?> r : mundo.recipeAccess().getRecipes()) {
+			if (COCINAR.equals(BuiltInRegistries.RECIPE_TYPE.getKey(r.value().getType())) && r.value().placementInfo().ingredients().size() == dentro.size() && lleva.canCraft(r.value(), null)) {
+				ItemStack sale = r.value().display().getFirst().result().resolveForFirstStack(SlotDisplayContext.fromLevel(mundo));
+				return Marca.poner(sale.getHoverName().copy().withStyle(s -> s.withItalic(false)), "plato=1");
+			}
+		}
+		return Marca.poner(Component.literal("Esta combinación no tiene receta").withStyle(s -> s.withItalic(false)), "plato=0");
 	}
 
 	/** Lo que pone el dibujo delante del título, o lo de siempre si no es uno de esos. */
