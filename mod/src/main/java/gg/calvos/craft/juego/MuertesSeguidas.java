@@ -46,7 +46,12 @@ public final class MuertesSeguidas {
 
 	/** Su tumba más reciente, o null. */
 	public static Grave ultima(ServerPlayer j) {
-		return GraveManager.INSTANCE == null ? null : List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID())).stream().filter(t -> !t.isRemoved()).max(Comparator.comparingLong(Grave::getId)).orElse(null);
+		return todas(j).stream().max(Comparator.comparingLong(Grave::getId)).orElse(null);
+	}
+
+	/** Las que tiene sin recoger. */
+	static List<Grave> todas(ServerPlayer j) {
+		return GraveManager.INSTANCE == null ? List.of() : List.copyOf(GraveManager.INSTANCE.getByUuid(j.getUUID())).stream().filter(t -> !t.isRemoved()).toList();
 	}
 
 	/** La brújula no se guarda en la tumba: se da otra al reaparecer. Tampoco el Centinela ni las torretas (ver ObjetoBase). */
@@ -131,6 +136,9 @@ public final class MuertesSeguidas {
 		String quien = !tumba.isProtected() ? "&fTu tumba sigue guardando tus objetos, pero ya puede abrirla cualquiera. "
 			: ((Ampliable) (Object) tumba).calvoscraft$compartida() ? "&fTus objetos están en tu tumba, pero quien te ha derrotado también puede abrirla. "
 			: "&fTu tumba guarda tus objetos sin fecha límite. Durante &e" + minutos(tumba) + "&f, solo puedes abrirla tú. ";
+		if ((!tumba.isProtected() || ((Ampliable) (Object) tumba).calvoscraft$compartida()) && tumba.getItems().stream().anyMatch(c -> Personales.es(c.stack()))) {
+			quien += "Lo que es personal no se lo puede llevar. ";
+		}
 		j.sendSystemMessage(Texto.aviso(quien + "La brújula señala hacia ella. ").append(Texto.boton("&e[Ver la tumba]", "/tumba", "&7Contenido, ubicación y viaje por ¤" + ViajeTumba.PRECIO)));
 	}
 
@@ -138,7 +146,7 @@ public final class MuertesSeguidas {
 		return tumba.getTimeLeft(GraveManager.INSTANCE.getProtectionTime(), ConfigManager.getConfig().protection.useRealTime);
 	}
 
-	private static String minutos(Grave tumba) {
+	static String minutos(Grave tumba) {
 		long m = Math.max(1, Math.round(segundos(tumba) / 60.0));
 		return m == 1 ? "1 minuto" : m + " minutos";
 	}

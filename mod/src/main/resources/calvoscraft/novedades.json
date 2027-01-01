@@ -3,7 +3,7 @@
   {
    "id": "amigos-fiestas-carreras",
    "version": "2.3",
-   "resumen": "trae a un amigo, Carnaval, contrarreloj y edificios nuevos",
+   "resumen": "trae a un amigo, Carnaval, contrarreloj y armas que no se pierden",
    "apartados": [
     {
      "icono": "player_head",
@@ -79,6 +79,43 @@
        "texto": "En Minecraft Bedrock verás un escudo corriente. Los jugadores de Java sí verán el tuyo.",
        "solo": "bedrock"
       }
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/katana_diamante",
+     "dibujo": "arsenal",
+     "titulo": "Aspectos",
+     "cambios": [
+      "Espadas, picos y lanzas estrenan aspectos del mismo material que el arma: doce diseños, cada uno en madera, piedra, cobre, hierro, oro, diamante y netherita. Cuestan de &e¤700&f a &e¤7000&f, según el material.",
+      "Dieciséis diseños más existen en un solo material, como la Espada del narval, de diamante, o el Pico del volcán, de netherita. Búscalos en la pestaña «Exclusivos»: de &e¤1000&f a &e¤12 000&f.",
+      "Un aspecto no es un arma: cambia cómo se ven las que ya tienes. Fausto los vende en &e/arsenal&f, separados de las armas y los escudos; los exclusivos tienen su propia pestaña.",
+      "Elige primero el arma, por ejemplo la espada de hierro o el arco, y después su aspecto. Cada una lleva uno solo, y puedes cambiarlo gratis por otro que hayas comprado.",
+      "El aspecto se ve en todas tus armas de ese tipo, también en las nuevas. Ya no hace falta ponerlo en cada una.",
+      "El aspecto es de quien lo compra. Si recoges el arma de otra persona, se reinicia y puedes comprarlo en la Armería.",
+      {"solo": "bedrock", "texto": "En Minecraft Bedrock, las lanzas y el tridente se ven como los corrientes. Los jugadores de Java sí verán su aspecto."}
+     ]
+    },
+    {
+     "icono": "name_tag",
+     "dibujo": "armeria",
+     "titulo": "Objetos personales",
+     "cambios": [
+      "Las armas que compras en la Armería son &esolo tuyas&f: nadie más puede cogerlas, ni del suelo ni de un cofre ni de tu tumba.",
+      "¿Has perdido una? Escribe &e/armeria&f, abre &eMis armas&f y recupérala por la cuarta parte de su precio, con sus encantamientos. La que perdiste desaparece.",
+      "Si aún está en tu tumba, Casilda te avisa: recógela allí. Cuando la tumba deje de estar protegida, también podrás recuperarla en la tienda.",
+      "Registra en &eMis armas&f las que fabriques o encuentres, y también serán solo tuyas.",
+      "Con las mochilas ocurre lo mismo en la &eSastrería&f. Vuelven vacías.",
+      "Los gorros son tuyos desde que te los pones. Si pierdes uno, recupéralo gratis en tu colección. Tampoco pierdes las armas especiales, los instrumentos ni los juguetes."
+     ]
+    },
+    {
+     "icono": "player_head",
+     "dibujo": "ivy",
+     "titulo": "Conversa con Ivy",
+     "cambios": [
+      "Ivy conversa de cualquier tema, no solo del servidor: recuerda lo que acabáis de decir y te responde a ti, no a una palabra suelta.",
+      "Nómbrala en el chat para empezar. Mientras dure la conversación, puedes contestarle sin repetir su nombre.",
+      {"solo": "java", "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."}
      ]
     },
     {

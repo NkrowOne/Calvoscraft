@@ -58,9 +58,10 @@ class Lienzo:
         relleno.putalpha(ImageChops.multiply(relleno.getchannel("A"), m))
         self.im.alpha_composite(relleno)
 
-    def caja(self, x, y, w, h, r, color):
+    def caja(self, x, y, w, h, r, color, arriba=True):
+        """La esquina de un botón mide como la del contorno que le pone el modpack (BotonesDibujados): 6, o la mitad del alto si no llega a 12. @param arriba si también redondea las de arriba"""
         a, b = self._p(x, y), self._p(x + w, y + h)
-        self._capa(lambda d: d.rounded_rectangle((*a, b[0] - 1, b[1] - 1), r * E * SS, fill=255), color)
+        self._capa(lambda d: d.rounded_rectangle((*a, b[0] - 1, b[1] - 1), r * E * SS, fill=255, corners=(arriba, arriba, True, True)), color)
 
     def disco(self, x, y, r, color):
         a, b = self._p(x - r, y - r), self._p(x + r, y + r)
@@ -158,8 +159,8 @@ def regalo(l, x, y, t, caja_, lazo, abierto=False):
 
 
 def boton(l, x, y, w, h, nombre, color):
-    l.caja(x, y, w, h, h / 2, LINEA)
-    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, h / 2 - 0.7, CARTA2)
+    l.caja(x, y, w, h, 6, LINEA)
+    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 5.3, CARTA2)
     l.disco(x + 6.6, y + h / 2, 2, color)
     l.texto(nombre, x + 11, y + h / 2 + 2.3, 6.4, BLANCO)
 

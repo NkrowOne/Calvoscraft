@@ -32,6 +32,8 @@ import esculpir_contrarreloj
 import esculpir_juegos
 import esculpir_salas
 import esculpir_pirata
+import generar_aspectos_familias as familias
+import generar_aspectos_propios as propios
 import generar_iconos_objeto
 import generar_juguetes
 import generar_mochilas
@@ -676,7 +678,8 @@ def miniatura(forma, dibujo, medio, grande, lado):
 
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
 #: En Bedrock solo se ven en los menús: allí el objeto conserva el dibujo de Minecraft.
-SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano", "tridente", "lanza"}
+SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano", "tridente", "lanza",
+               *(f"{d}_{m}" for d in familias.LANZAS for m in familias.MATERIALES), *(n for n in propios.TODOS if n.endswith("_lanza"))}
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
@@ -685,6 +688,9 @@ BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
     # Los de generar_aspectos_material.py: cada uno, solo en los de su material.
     **{f"{n}_{q}": [f"{m}_{b}"] for n, m in {"bosque": "wooden", "runas": "stone", "reloj": "copper", "cuervo": "iron", "sol": "golden", "dragon": "diamond", "segador": "netherite"}.items() for q, b in (("espada", "sword"), ("pico", "pickaxe"))},
+    # Los de generar_aspectos_familias.py y generar_aspectos_propios.py, igual.
+    **{f"{d}_{m}": [f"{b}_{'pickaxe' if d in familias.PICOS else 'sword'}"] for d in familias.DISENOS if d not in familias.LANZAS for m, b in zip(familias.MATERIALES, MATERIALES)},
+    **{n: [f"{dict(zip(familias.MATERIALES, MATERIALES))[propios.MATERIAL[n]]}_{'pickaxe' if n.endswith('_pico') else 'sword'}"] for n in propios.TODOS if not n.endswith("_lanza")},
 }
 
 
