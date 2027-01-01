@@ -424,6 +424,7 @@ public final class Comandos {
 		}
 		Juegos.comandos(d);
 		Concurso.comandos(d);
+		Fiestas.comandos(d);
 		Caza.comandos(d);
 		Tesoros.comandos(d);
 		Rumores.comandos(d);

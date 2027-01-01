@@ -57,6 +57,12 @@ final class Consejos {
 		if (haceDias(j) < 1 || avisanYa()) {
 			return false;
 		}
+		MutableComponent fiesta = Fiestas.aviso(j);
+		if (fiesta != null) {
+			anotar(j);
+			enviar(j, fiesta, "Más información", Fiestas.orden());
+			return true;
+		}
 		if (Caza.enMarcha()) {
 			anotar(j);
 			boolean tactil = Bedrock.es(j);

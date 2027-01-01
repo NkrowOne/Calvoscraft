@@ -409,7 +409,11 @@ public final class Perfil {
 		}
 		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
 		Misiones.Cometido activa = Misiones.enMarcha(id), semanal = Serie.toca(id);
-		if (activa != null || (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
+		String fiesta = Fiestas.activa() ? Fiestas.paraHoy(j) : null;
+		if (fiesta != null) {
+			l.add(opcion(Forma.FILA, "fiesta", Fiestas.icono(), Fiestas.nombre(), fiesta, Fiestas.orden()).pulsa("Ver"));
+		}
+		if (activa != null && !activa.deFiesta() || activa == null && (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
 			Opcion m = activa == null && semanal != null
 				? opcion(Forma.FILA, "vecinos", "filled_map", Serie.NOMBRE, "Capítulo " + (semanal.n() + 1) + ", con " + Misiones.corto(semanal.quien()) + " · ¤" + semanal.paga(), "/misiones")
 				: opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : (activa.recado() ? "Recado de " : "Misión de ") + Misiones.corto(activa.quien()), misiones.detalle(), "/misiones");

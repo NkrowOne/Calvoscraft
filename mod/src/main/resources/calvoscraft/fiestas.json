@@ -1,0 +1,175 @@
+{
+ "fiestas": [
+  {
+   "clave": "carnaval",
+   "nombre": "Carnaval",
+   "icono": "firework_rocket",
+   "aviso": "Alguien se ha llevado la sardina de Vito. Habla con él en Pizza Calva.",
+   "cuenta": "Alguien se ha llevado la sardina del entierro. Sigue la pista con los vecinos.",
+   "colores": ["#FF4D6D", "#FFC62E", "#2EC4B6", "#8E5BE8", "#FF8A3D", "#4DA3FF"],
+   "grande": {
+    "nombre": "Entierro de la Sardina",
+    "escena": "entierro",
+    "hora": "21:00",
+    "sitio": "en la plaza",
+    "aviso": "El cortejo sale en un minuto por el puente sur de la plaza."
+   },
+   "juego": {
+    "tipo": "PATATA",
+    "regla": "mascaras",
+    "breve": "Busca la patata que quema",
+    "reglas": "Todos lleváis la misma máscara y una patata en la mano, pero no todas queman. Si te toca la caliente, golpea a alguien para pasársela antes de que explote. Fíjate en quién echa humo."
+   },
+   "adornos": [
+    {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 84, "z": 6, "giro": 0, "escala": 8},
+    {"modelo": "carnaval/farolillos", "x": 0.5, "y": 84, "z": 10, "giro": 0, "escala": 8, "liso": "●"},
+    {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 84, "z": 14, "giro": 0, "escala": 8, "liso": "▼"},
+    {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 85, "z": -17.6, "giro": 0, "escala": 8, "liso": "▼"},
+    {"modelo": "carnaval/guirnalda", "x": 0.5, "y": 84, "z": 20, "giro": 0, "escala": 8},
+    {"modelo": "gorro_mascara2027", "x": 0.5, "y": 83.4, "z": -17.2, "giro": 0, "escala": 3.2},
+    {"modelo": "gorro_mascara2027", "x": 0.5, "y": 82.4, "z": 20.3, "giro": 0, "escala": 3.2}
+   ],
+   "ediciones": [
+    {
+     "anio": 2027,
+     "desde": "2027-02-05",
+     "hasta": "2027-02-14",
+     "grande": "2027-02-09",
+     "objeto": {
+      "nombre": "Máscara de Carnaval 2027",
+      "corto": "la máscara",
+      "modelo": "gorro_mascara2027",
+      "liso": "#F4EFE6",
+      "motivo": "Por despedir a la sardina"
+     },
+     "historia": {
+      "titulo": "¿Quién se ha llevado la sardina?",
+      "paga": 50,
+      "capitulos": [
+       {
+        "quien": "vito",
+        "titulo": "Una sardina de cuatro metros",
+        "ofrece": "¡Me han robado la sardina!",
+        "pide": "Cuatro metros de sardina, de masa de pizza, para el entierro de Carnaval. La saqué a enfriar y ha volado. Al llevársela a rastras han dejado un rastro de harina desde mi puerta. ¡Síguelo!",
+        "pasos": [
+         {
+          "tipo": "rastro",
+          "que": "Sigue el rastro de harina",
+          "unidad": " m",
+          "camino": [[43.5, 17.5], [40.5, 12.5], [34, 12], [26, 12], [18, 12], [10, 10], [6.5, 5.5], [0.5, 2.5]],
+          "dice": "Aquí la han apoyado a descansar: en la harina ha quedado marcada una cola. El rastro sigue hacia el sur."
+         },
+         {
+          "tipo": "rastro",
+          "que": "Sigue el rastro de harina",
+          "unidad": " m",
+          "camino": [[0.5, 2.5], [0.5, 14], [0.5, 26], [0.5, 38], [10, 38], [20, 37], [28, 32], [36, 31], [44.5, 32]],
+          "dice": "El rastro termina en la puerta de Musicalvos. Junto a la harina hay unos agujeros redondos, de dos en dos. Son de tacones."
+         }
+        ],
+        "despues": "¿Media ciudad dando vueltas para acabar en la puerta de al lado? Eso es alguien con mucha prisa y ninguna orientación. Y con tacones. Yo no gasto, que he visto cómo me mirabas los pies. Pregunta a Lola, la de Musicalvos: esa mujer oye caer un alfiler y te dice en qué nota."
+       },
+       {
+        "quien": "lola",
+        "titulo": "Testigos con buen olfato",
+        "ofrece": "Anoche oí unos tacones. En la menor.",
+        "pide": "Un taconeo rápido, algo pesado a rastras y un olor a pan que me dio hambre. Venía de la calle de las armas. Roque y Casilda cierran tarde: pregúntales qué vieron y dime de quién son esos tacones.",
+        "pasos": [
+         {
+          "tipo": "habla",
+          "con": "casilda",
+          "que": "Pregunta a Casilda en la Armería",
+          "dice": "Pasó una señora con un bulto enorme envuelto en una manta. Le pregunté qué era y me dijo: «Amplia, luminosa y en primera línea de playa». Luego olió mi estofado y quiso saber si se alquilaba."
+         },
+         {
+          "tipo": "habla",
+          "con": "roque",
+          "que": "Pregunta a Roque en el Taller",
+          "dice": "Vino a que le pusiera punta de acero a unos tacones verdes. «Son para suelos difíciles», me dijo. Y me pagó con una tarjeta de visita. Concha y yo no habíamos visto nada igual."
+         },
+         {
+          "tipo": "adivina",
+          "que": "Di a Lola de quién son los tacones",
+          "pregunta": "Tacones verdes, tarjeta de visita y llama «luminosa» a una sardina. ¿Quién es?",
+          "opciones": ["Amparo, la de la Inmobiliaria", "Fermín, el pescador", "Don Anselmo"],
+          "falla": "Con tacones no me lo imagino. Bueno, ahora ya sí, y no quería. Prueba con otro nombre."
+         }
+        ],
+        "despues": "¡Amparo! Claro. Esa mujer vendió una caseta de perro como estudio con jardín. Ve a la Inmobiliaria, pero con cuidado: entras a por una sardina y sales con una hipoteca."
+       },
+       {
+        "quien": "amparo",
+        "titulo": "Con salida al mar",
+        "ofrece": "¿Vienes por la sardina? Ya está vendida, cielo.",
+        "pide": "La vi en aquella bandeja, tan sola, tan diáfana, y la cogí para enseñarla. Fausto me la quitó de las manos: buscaba algo «aerodinámico». Pregúntale qué ha hecho con ella. Yo solo le cobré la señal.",
+        "pasos": [
+         {
+          "tipo": "habla",
+          "con": "fausto",
+          "que": "Pregunta a Fausto en la Armería",
+          "dice": "Le puse ocho cohetes y subió de maravilla. ¡Burp! Lo de bajar no lo habíamos hablado, la sardina y yo. Se partió ahí arriba, en tres trozos. Desde la noria se tiene que ver dónde han caído."
+         },
+         {
+          "tipo": "noria",
+          "que": "Busca los trozos desde la noria",
+          "n": 15,
+          "dice": "Desde aquí se ven los tres: la cabeza flota en la fuente, el lomo ha caído en el Sushi y la cola, en Calvoburger."
+         }
+        ],
+        "despues": "¿Tres trozos? Eso no es una desgracia, es una división horizontal. Donde había una sardina, ahora hay tres, y dos en zona comercial. Vale, no me mires así. Habla con Fausto, que la rompió él, y recogedla antes de que alguien se la coma. La señal ya la he devuelto. Casi toda."
+       },
+       {
+        "quien": "fausto",
+        "titulo": "Aterrizaje forzoso",
+        "ofrece": "Tres trozos, dos minutos. Es pura física.",
+        "pide": "Masa de pizza, agua de la fuente y sol: en dos minutos tienes una sopa. La cabeza está en la fuente; el lomo, en el Sushi, y la cola, en Calvoburger. ¡Corre tú, que yo tengo una rodilla en otra dimensión!",
+        "pasos": [
+         {
+          "tipo": "trozos",
+          "que": "Recoge los trozos de la sardina",
+          "n": 3,
+          "segundos": 120,
+          "trozos": [
+           {"nombre": "la cabeza", "modelo": "carnaval/sardina_cabeza", "x": 0.5, "y": 77.2, "z": -0.5, "radio": 3.5, "icono": "fuente"},
+           {"nombre": "el lomo", "modelo": "carnaval/sardina_lomo", "x": -54, "y": 76.2, "z": -35.5, "radio": 3},
+           {"nombre": "la cola", "modelo": "carnaval/sardina_cola", "x": -52, "y": 76.2, "z": 17.5, "radio": 3}
+          ]
+         }
+        ],
+        "despues": "¡Entera! Bueno, pegada. Con mi adhesivo, que une cualquier cosa: sardinas, cohetes, matrimonios... ¡Burp! Habla con Casilda, que de entierros de cuartel sabe un rato. Ah, y si oyes un pitido ahí dentro, no es nada. Me he dejado un par de piezas."
+       },
+       {
+        "quien": "casilda",
+        "titulo": "Flores y estofado",
+        "ofrece": "He organizado entierros de generales con menos llanto.",
+        "pide": "Un entierro en condiciones necesita tres cosas: andas, flores y algo caliente al acabar. El estofado ya está en el fuego. Pide las andas a Roque y tráeme seis flores para la corona. De la maceta de Pura no, que las tiene contadas.",
+        "pasos": [
+         {
+          "tipo": "habla",
+          "con": "roque",
+          "que": "Pide las andas a Roque en el Taller",
+          "dice": "¿Unas andas para una sardina de cuatro metros? Hechas. Y te he forjado una parrilla, por si el duelo da hambre. Concha ha llorado. Es un martillo, pero tiene su corazoncito."
+         }
+        ],
+        "entrega": [
+         {"que": "Flores para la corona", "item": "#minecraft:small_flowers", "n": 6}
+        ],
+        "despues": "Seis flores, un lazo y ya parece una corona de verdad. En la cinta pone «Tu barrio no te olvida». Lo de «Descanse en masa» lo ha vetado Vito. Ve a decirle que está lista y que se suene, que lleva una hora llorando encima del horno."
+       },
+       {
+        "quien": "vito",
+        "titulo": "El Entierro de la Sardina",
+        "ofrece": "Ha llegado la hora.",
+        "pide": "Tres días de horno y mira cómo acaba: pegada con cola, con una corona encima y con Fausto de portador. La llevamos a hombros hasta la plaza y la quemamos, como manda la tradición. Ven conmigo, que si voy solo me la como.",
+        "pasos": [
+         {"tipo": "escena", "que": "Acude al entierro, en la plaza"}
+        ],
+        "despues": "¡Ha estallado! ¡Mi sardina! Aquello era un entierro, no el lanzamiento de un satélite. Pero ¿sabes qué te digo? Ha sido precioso. Media ciudad aplaudiendo a una masa de pizza. Toma esta máscara: es la de este año y no habrá otra igual. El año que viene, la sardina la hago de hojaldre. Y duermo abrazado a ella."
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
