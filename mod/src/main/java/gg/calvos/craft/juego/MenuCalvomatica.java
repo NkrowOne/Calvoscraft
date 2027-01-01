@@ -138,7 +138,7 @@ final class MenuCalvomatica extends Botonera {
 			String cada = Premios.cada(k, r);
 			List<Component> suyo = new ArrayList<>(List.of(linea(r.color + r.nivel + "&f: sale en el " + cada + " de las tiradas")));
 			// Su nivel y de dónde sale ya están dichos.
-			i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().filter(l -> !l.getString().isBlank() && !l.getString().endsWith("Calvomática")).limit(3).forEach(suyo::add);
+			i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().filter(l -> !l.getString().isBlank() && !l.getString().startsWith(r.nivel)).limit(3).forEach(suyo::add);
 			if (i.getCount() > 1) {
 				suyo.add(linea("&7Recibes " + i.getCount()));
 			}
