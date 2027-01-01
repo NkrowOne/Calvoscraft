@@ -42,6 +42,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -58,10 +59,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
 
 /**
- * La miniatura de cada obra, para los tres que más han aportado, y los trofeos de la noche de caza: cada uno los coloca donde quiera de sus parcelas. No son objetos: están en su colección, así que no se pueden perder, vender ni copiar.
+ * La miniatura de cada obra, para los tres que más han aportado, los trofeos de la noche de caza y el Trono del rey (ver {@link Botin}): cada uno los coloca donde quiera de sus parcelas. No son objetos: están en su colección, así que no se pueden perder, vender ni copiar.
  * La cuenta del jugador dice dónde está cada uno; los dos bloques del mundo solo lo enseñan. Si falta cualquiera de las dos cosas, vuelve a estar guardado.
  */
 public final class Miniaturas extends Block implements PolymerBlock, BlockWithElementHolder {
@@ -77,9 +81,9 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	/** Lo que se puede colocar. Los nombres están escritos en el mundo: no cambiarlos. */
 	enum Figura implements StringRepresentable {
 		CALVA(Monumento.CALVA), KRAKEN(Monumento.KRAKEN), DRAGON(Monumento.DRAGON), GOLEM(Monumento.GOLEM),
-		ARANA(Especie.ARANA, "cobweb"), JABALI(Especie.JABALI, "piglin_head"), TORTUGA(Especie.TORTUGA, "turtle_egg");
+		ARANA(Especie.ARANA, "cobweb"), JABALI(Especie.JABALI, "piglin_head"), TORTUGA(Especie.TORTUGA, "turtle_egg"), TRONO();
 
-		/** Una de las dos cosas, y la otra es null. */
+		/** Una de las dos cosas, y la otra es null. El trono no es ninguna de las dos. */
 		final Monumento obra;
 		final Especie presa;
 		/** Dónde se apunta su sitio en la cuenta, y su puesto en «Mi colección». */
@@ -105,14 +109,23 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			this.escala = Trofeos.ESCALA;
 		}
 
+		/** El Trono del rey. */
+		Figura() {
+			this.obra = null;
+			this.presa = null;
+			this.clave = this.modelo = "asalto/trono";
+			this.normal = "creeper_head";
+			this.escala = Trono.ESCALA;
+		}
+
 		/** A qué altura del suelo queda el centro del modelo: ocupa 24 píxeles por debajo, y un bloque son 16. */
 		float centro() {
 			return 24 / 16F * this.escala;
 		}
 
-		/** «La miniatura» o «El trofeo». */
+		/** «La miniatura», «El trofeo» o «El trono». */
 		String la() {
-			return this.obra != null ? "La miniatura" : "El trofeo";
+			return this.obra != null ? "La miniatura" : this.presa != null ? "El trofeo" : "El trono";
 		}
 
 		/** Para concordar con {@link #la}. */
@@ -121,7 +134,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		}
 
 		String guardada() {
-			return this.obra != null ? "&fLa miniatura está guardada en &eMis premios" : "&fEl trofeo está guardado en &eMi colección";
+			return this.obra != null ? "&fLa miniatura está guardada en &eMis premios" : "&f" + this.la() + " está guardado en &eMi colección";
 		}
 
 		static Figura de(Monumento m) {
@@ -134,7 +147,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 		@Override
 		public String getSerializedName() {
-			return this.obra != null ? this.obra.clave : this.presa.clave;
+			return this.obra != null ? this.obra.clave : this.presa != null ? this.presa.clave : "trono";
 		}
 	}
 
@@ -166,7 +179,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	public static void registrar() {
 		ResourceKey<Block> clave = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "miniatura"));
-		bloque = Registry.register(BuiltInRegistries.BLOCK, clave, new Miniaturas(BlockBehaviour.Properties.of().setId(clave).noOcclusion().noLootTable().strength(-1, 3600000)));
+		bloque = Registry.register(BuiltInRegistries.BLOCK, clave, new Miniaturas(BlockBehaviour.Properties.of().setId(clave).noOcclusion().noLootTable().strength(-1, 3600000).isSuffocating((b, n, p) -> !sentable(b))));
 	}
 
 	// --- El bloque ----------------------------------------------------------------------------------------
@@ -176,9 +189,19 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		b.add(MIRA, ARRIBA, OBRA);
 	}
 
+	/** La mitad de arriba del trono: donde queda la cabeza de quien se sienta, así que ahí no hay nada sólido. */
+	private static boolean sentable(BlockState b) {
+		return b.getValue(OBRA) == Figura.TRONO && b.getValue(ARRIBA);
+	}
+
+	@Override
+	protected VoxelShape getCollisionShape(BlockState b, BlockGetter nivel, BlockPos p, CollisionContext quien) {
+		return sentable(b) ? Shapes.empty() : super.getCollisionShape(b, nivel, p, quien);
+	}
+
 	@Override
 	public BlockState getPolymerBlockState(BlockState estado, PacketContext quien) {
-		return Blocks.BARRIER.defaultBlockState();
+		return sentable(estado) ? Blocks.STRUCTURE_VOID.defaultBlockState() : Blocks.BARRIER.defaultBlockState();
 	}
 
 	public static boolean es(BlockState b) {
@@ -187,6 +210,10 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	/** El bloque normal que ve quien juega en Java sin los gráficos. */
 	public static String normal(BlockState b) {
+		if (b.getValue(OBRA) == Figura.TRONO) {
+			// El respaldo es la parte alta de la escalera.
+			return b.getValue(ARRIBA) ? "air" : "purpur_stairs[facing=" + b.getValue(MIRA).getOpposite().getSerializedName() + "]";
+		}
 		return b.getValue(ARRIBA) ? b.getValue(OBRA).normal : "chiseled_quartz_block";
 	}
 
@@ -194,6 +221,9 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	public static BlockState disfraz(BlockState b, PacketContext quien) {
 		if (!Bedrock.es(quien)) {
 			return null;
+		}
+		if (sentable(b)) {
+			return Blocks.AIR.defaultBlockState();
 		}
 		if (b.getValue(ARRIBA)) {
 			return Blocks.BARRIER.defaultBlockState();
@@ -209,7 +239,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 				case WEST -> StructureMode.DATA;
 				default -> StructureMode.SAVE;
 			});
-			default -> Blocks.BARRIER.defaultBlockState(); // Los trofeos se ven aparte: ver Trofeos.
+			default -> Blocks.BARRIER.defaultBlockState(); // Los trofeos y el trono se ven aparte: ver Trofeos.
 		};
 	}
 
@@ -220,7 +250,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	private static ItemStack modelo(Figura m) {
 		ItemStack i = new ItemStack(Items.PAPER);
 		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, m.modelo));
-		i.set(DataComponents.ITEM_NAME, Component.literal(m.obra != null ? "Miniatura " + m.obra.de() : "Trofeo " + m.presa.en("de")));
+		i.set(DataComponents.ITEM_NAME, Component.literal(m.obra != null ? "Miniatura " + m.obra.de() : m.presa != null ? "Trofeo " + m.presa.en("de") : "Trono del rey"));
 		return i;
 	}
 
@@ -245,7 +275,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 			}));
 			return null;
 		}
-		if (m.presa != null) {
+		if (m.obra == null) {
 			// Como con la que sobra: aquí todavía se está cargando la zona.
 			MinecraftServer s = nivel.getServer();
 			s.schedule(new TickTask(s.getTickCount(), () -> enBedrock(nivel, m, pos.immutable(), estado.getValue(MIRA))));
@@ -261,8 +291,8 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	}
 
 	private static void enBedrock(ServerLevel nivel, Figura m, BlockPos p, Direction mira) {
-		if (m.presa != null) {
-			Trofeos.poner(nivel, p, Vec3.atBottomCenterOf(p).add(0, m.centro(), 0), m.presa, mira);
+		if (m.obra == null) {
+			Trofeos.poner(nivel, p, Vec3.atBottomCenterOf(p).add(0, m.centro(), 0), m.modelo, mira);
 		}
 	}
 
@@ -290,6 +320,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 
 	private static void borrar(ServerLevel nivel, BlockPos pos) {
 		Trofeos.quitar(pos);
+		Trono.levantar(pos);
 		for (BlockPos p : new BlockPos[] {pos, pos.above()}) {
 			if (es(nivel.getBlockState(p))) {
 				nivel.setBlock(p, Blocks.AIR.defaultBlockState(), CALLADO);
@@ -375,6 +406,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 	}
 
 	public static void tick(MinecraftServer servidor) {
+		Trono.tick();
 		int t = servidor.getTickCount();
 		if (t % CADA != 0 || ELIGIENDO.isEmpty()) {
 			return;
@@ -432,7 +464,13 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		UUID dueno = de(m, base(golpe.getBlockPos(), b));
 		if (mano == InteractionHand.MAIN_HAND && dueno != null) {
 			boolean suya = dueno.equals(j.getUUID());
-			if (m.presa != null) {
+			if (m == Figura.TRONO) {
+				if (suya && j.isShiftKeyDown()) {
+					MenuColeccion.trofeos(j, m.clave);
+				} else {
+					Trono.sentar(j, base(golpe.getBlockPos(), b), b.getValue(MIRA));
+				}
+			} else if (m.presa != null) {
 				if (suya) {
 					MenuColeccion.trofeos(j, m.clave);
 				} else {
@@ -465,7 +503,7 @@ public final class Miniaturas extends Block implements PolymerBlock, BlockWithEl
 		nivel.setBlock(p.above(), b.setValue(ARRIBA, true), CALLADO);
 		nivel.playSound(null, p, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 1, 0.8F);
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
-		j.sendSystemMessage(Texto.de(m.obra != null ? "&aMiniatura colocada. &fHaz clic derecho en ella para moverla o guardarla" : "&aTrofeo colocado. &fHaz clic derecho en él para moverlo o guardarlo"), true);
+		j.sendSystemMessage(Texto.de(m == Figura.TRONO ? "&aTrono colocado. &fHaz clic derecho para sentarte. Para moverlo, agáchate y haz clic derecho" : m.obra != null ? "&aMiniatura colocada. &fHaz clic derecho en ella para moverla o guardarla" : "&aTrofeo colocado. &fHaz clic derecho en él para moverlo o guardarlo"), true);
 	}
 
 	/** Clic izquierdo mientras elige el sitio. @return si lo estaba eligiendo */

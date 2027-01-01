@@ -202,10 +202,10 @@ public final class Taller {
 		if (a.como() == null) {
 			return "&7Se compra aquí o sale en la cápsula de armas de la Calvomática.";
 		}
-		return "&7" + a.como() + " " + progreso(j, a) + ".";
+		return "&7" + a.como() + (Botin.es(a.clave()) ? "" : " " + progreso(j, a) + ".");
 	}
 
-	private static void arma(ServerPlayer j, Armas.Arma a, String aviso) {
+	static void arma(ServerPlayer j, Armas.Arma a, String aviso) {
 		if (a == null) {
 			return;
 		}
@@ -235,6 +235,9 @@ public final class Taller {
 
 	/** Cuánto le falta para ganar un arma que no se vende. */
 	static String progreso(ServerPlayer j, Armas.Arma a) {
+		if (Botin.es(a.clave())) {
+			return "Asalto del sábado";
+		}
 		int hacen = a.clave().equals("rey") ? Armas.REYES : Armas.TEJEDORAS;
 		return "Llevas " + Math.min(hacen, cuenta(j).victorias.getOrDefault(a.clave(), 0)) + " de " + hacen;
 	}
