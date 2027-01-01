@@ -96,6 +96,7 @@ import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
+import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
@@ -103,6 +104,7 @@ import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
 import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
+import gg.calvos.craft.red.TecladoPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
@@ -156,6 +158,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -324,7 +329,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
 			Armas.salir(j.getUUID());
-			Feria.salir(j.getUUID());
+			Feria.salir(j);
 			Ambientes.salir(j.getUUID());
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());

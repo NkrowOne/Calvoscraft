@@ -1,6 +1,55 @@
 {
  "actualizaciones": [
   {
+   "id": "instrumentos-con-raton",
+   "version": "2.1",
+   "resumen": "instrumentos que se tocan con el ratón y piano de cola",
+   "apartados": [
+    {
+     "icono": "calvoscraft:arma/trompeta",
+     "titulo": "Instrumentos",
+     "cambios": [
+      {
+       "texto": "Mantén el clic derecho para tocar y mueve el ratón arriba y abajo. Cuando sueltas, el sonido se apaga.",
+       "solo": "java"
+      },
+      {
+       "texto": "En la trompeta, el saxofón, el violín y la gaita, el ratón sube y baja la nota sin escalones, como una voz.",
+       "solo": "java"
+      },
+      {
+       "texto": "En las guitarras, rasguea las cuerdas y cambia de acorde con los números o con la rueda. La eléctrica también hace solos.",
+       "solo": "java"
+      },
+      {
+       "texto": "En el tambor, las maracas, la pandereta, el triángulo, las castañuelas y el cencerro, el ratón es tu mano.",
+       "solo": "java"
+      },
+      {
+       "texto": "Agáchate y haz clic derecho para elegir una melodía o un ritmo. Las notas te esperan: ve a tu paso.",
+       "solo": "java"
+      },
+      {
+       "texto": "Los instrumentos suenan con grabaciones nuevas, mucho más naturales.",
+       "solo": "bedrock"
+      },
+      "Los jugadores cercanos oyen lo que tocas."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/piano",
+     "titulo": "Piano de cola",
+     "cambios": [
+      "Lola vende un piano de cola por &e¤12 000&f. Al usarlo se despliega delante de ti, con su banqueta.",
+      {
+       "texto": "Toca notas y acordes con el teclado del ordenador, o sigue una pieza.",
+       "solo": "java"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "aspectos-armas",
    "version": "2.0",
    "resumen": "nuevo casino, Sala de Fiestas renovada, juguetes y armas especiales",
