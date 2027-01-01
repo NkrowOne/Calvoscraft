@@ -17,7 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * A los diez segundos de entrar, lo que tiene pendiente y con qué tecla se abre «Mi perfil». Con el modpack, un tablón con notas al lado del minimapa (cliente/TarjetaMenu).
+ * A los diez segundos de entrar, lo que tiene pendiente y con qué tecla se abre «Mi perfil». Con el modpack, una tarjeta al lado del minimapa (cliente/TarjetaMenu).
  * En Bedrock, una tarjeta dorada, y «Mi perfil» se abre con el gesto de {@link AvisosBedrock}. Sin el modpack no existe la tecla: una línea en el chat, con su botón.
  * No insiste: ver {@link #DESCANSA}. Se puede silenciar (ver Notificaciones).
  */
@@ -134,7 +134,7 @@ final class Recordatorio {
 			A_LA_VISTA_DE.add(id);
 			int dura = A_LA_VISTA + POR_CADA_UNO * Math.clamp(n + 2, 1, CABEN + 2);
 			AvisosBedrock.poner(j, TARJETA, new AvisosBedrock.Carta(
-				true, AvisosBedrock.figura(n == 0 ? "perfil" : l.getFirst().figura()), "Mi perfil", n == 0 ? "Mira qué hay para hoy" : "Tienes pendiente",
+				AvisosBedrock.ORO, AvisosBedrock.figura(n == 0 ? "perfil" : l.getFirst().figura()), "Mi perfil", n == 0 ? "Mira qué hay para hoy" : "Tienes pendiente",
 				n == 0 ? "Consulta tus misiones, viajes y amigos." : Administracion.mayuscula(frase(l)) + ".", "", "Agáchate y abre el inventario para verlo.", dura, dura, null
 			));
 			return;

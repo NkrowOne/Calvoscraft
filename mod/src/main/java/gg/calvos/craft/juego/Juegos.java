@@ -17,8 +17,6 @@ import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Utileria;
 import gg.calvos.craft.juego.Partida.Jugador;
 import gg.calvos.craft.juego.Partida.Tipo;
-import gg.calvos.craft.mixin.ChunkMapAccessor;
-import gg.calvos.craft.mixin.TrackedEntityAccessor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -35,6 +33,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -63,6 +62,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -129,10 +129,10 @@ public final class Juegos {
 	private static final int GRUPO = 2;
 	/** Entre dos, las rondas que hay que ganar. */
 	static final int RONDAS = 2;
-	private static final int PAGA_JEFE = 100, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 200, PAGA_JEFE_SOLO = 40;
+	private static final int PAGA_JEFE = 120, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 220, PAGA_JEFE_SOLO = 50;
 	/** La primera victoria de cada día contra los esbirros, en grupo. No cuenta para el máximo diario. */
 	static final int PAGA_ESBIRROS = 300;
-	private static final int PAGA_GANAR = 80, PAGA_SEGUNDO = 60, PAGA_JUGAR = 40;
+	private static final int PAGA_GANAR = 100, PAGA_SEGUNDO = 75, PAGA_JUGAR = 50;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
 	private static final Set<String> PERMITIDOS = Set.of(
@@ -213,27 +213,6 @@ public final class Juegos {
 	/** Si está en la partida solo para verla, porque lo han eliminado o porque ha llegado tarde. No cuenta para nada de lo que pasa en el escenario: ni empuja, ni para golpes o flechas, ni recoge nada, ni lo persiguen. */
 	public static boolean mira(Entity e) {
 		return e instanceof ServerPlayer j && DENTRO.get(j.getUUID()) instanceof Jugador p && p.j == j && !p.vivo;
-	}
-
-	/** Quien juega no recibe a quien mira: si su juego no sabe que está ahí, no puede chocar con él ni darle un golpe destinado a otro. */
-	public static boolean oculto(Entity e, ServerPlayer para) {
-		return mira(e) && DENTRO.get(para.getUUID()) instanceof Jugador p && p.vivo;
-	}
-
-	/** Ha pasado de jugar a mirar, o al revés: se envía o se retira ahora mismo, sin esperar a que cambie de cubo. */
-	private static void mostrar(Jugador p) {
-		var seguidas = ((ChunkMapAccessor) partida.nivel.getChunkSource().chunkMap).calvoscraft$seguidas();
-		for (Jugador otro : DENTRO.values()) {
-			if (otro == p || otro.j.level() != partida.nivel || p.j.level() != partida.nivel) {
-				continue;
-			}
-			if (seguidas.get(p.j.getId()) instanceof TrackedEntityAccessor s) {
-				s.calvoscraft$mirar(otro.j);
-			}
-			if (seguidas.get(otro.j.getId()) instanceof TrackedEntityAccessor s) {
-				s.calvoscraft$mirar(p.j);
-			}
-		}
 	}
 
 	/** Lo que llevaba encima antes de entrar. */
@@ -884,7 +863,7 @@ public final class Juegos {
 			traer(j);
 		} else {
 			entrar(j, false, 0, 1);
-			titulo(j, "", "&fVuela para ver mejor" + (conTomates(j) ? ". &eLanza tomates" : ""), 5, 50, 15);
+			titulo(j, "", conTomates(j) ? "&eLanza tomates desde la grada" : "&fEstás en la grada", 5, 50, 15);
 		}
 	}
 
@@ -1001,7 +980,7 @@ public final class Juegos {
 			encima(j, "&fEstabas en modo creativo · Volverás en supervivencia, con tu inventario"); // En lugar de «Has recuperado tu inventario».
 		}
 		Construir.apagar(j);
-		Viajes.olvidar(j.getUUID());
+		Viajes.olvidar(j, Viajes.PARTIDA);
 		Noria.salir(j);
 		j.stopRiding();
 		j.closeContainer();
@@ -1041,28 +1020,27 @@ public final class Juegos {
 
 	/** Mirando al centro del escenario. */
 	static void llevar(Jugador p, Vec3 a) {
-		double dx = partida.cx + 0.5 - a.x, dz = 0.5 - a.z, alto = partida.suelo + 1 - a.y;
-		float giro = (float) Math.toDegrees(Math.atan2(-dx, dz)), cabeza = Mth.clamp((float) -Math.toDegrees(Math.atan2(alto, Math.hypot(dx, dz))) + 6, -30, 40);
-		p.j.teleportTo(partida.nivel, a.x, a.y, a.z, Set.of(), giro, cabeza, true);
-		p.j.resetFallDistance();
+		partida.gradas.levantar(p.j);
+		alCentro(p.j, a, partida.suelo);
 	}
 
-	/** A mirar: volando sobre el escenario y con tomates. */
+	static void alCentro(ServerPlayer j, Vec3 a, int suelo) {
+		double dx = partida.cx + 0.5 - a.x, dz = 0.5 - a.z, alto = suelo + 1 - a.y;
+		float giro = (float) Math.toDegrees(Math.atan2(-dx, dz)), cabeza = Mth.clamp((float) -Math.toDegrees(Math.atan2(alto, Math.hypot(dx, dz))) + 6, -30, 40);
+		j.teleportTo(partida.nivel, a.x, a.y, a.z, Set.of(), giro, cabeza, true);
+		j.resetFallDistance();
+	}
+
+	/** A mirar, sentado en la grada y con tomates. */
 	private static void mirar(Jugador p) {
 		p.j.getInventory().clearContent();
 		Deshacer.olvidarPartida(p.j);
 		p.j.removeAllEffects();
 		tomates(p.j);
-		asomar(p);
-		mostrar(p);
-	}
-
-	/** Se vuela porque desde un sitio fijo siempre hay algo delante: el peto de la muralla, el borde de la sartén o el propio suelo. */
-	private static void asomar(Jugador p) {
-		llevar(p, partida.mirador());
-		p.j.getAbilities().mayfly = true;
-		p.j.getAbilities().flying = true;
-		p.j.onUpdateAbilities();
+		if (partida.gradas.conPisos()) {
+			p.j.getInventory().setItem(1, Partida.objeto(Items.FEATHER, "&eCambiar de piso", "&7Úsalo para ver el juego desde los palcos de otro piso"));
+		}
+		partida.gradas.acomodar(p.j);
 	}
 
 	/** Deja de volar, salvo que su modo de juego lo permita. */
@@ -1072,18 +1050,6 @@ public final class Juegos {
 			j.getAbilities().flying = false;
 		}
 		j.onUpdateAbilities();
-	}
-
-	/** Que quien mira no se meta entre los que juegan ni se vaya lejos. */
-	private static void sujetar(Jugador p) {
-		double falta = partida.minima(p.j) - p.j.getY();
-		if (falta > 4 || partida.lejos(p.j) > 40 || p.j.getY() > partida.suelo + 40) {
-			asomar(p);
-		} else if (falta > 0) {
-			Vec3 v = p.j.getDeltaMovement();
-			p.j.setDeltaMovement(v.x, 0.4, v.z);
-			p.j.connection.send(new ClientboundSetEntityMotionPacket(p.j));
-		}
 	}
 
 	/** Quien juega por el récord no compite con quien mira. En la guardia, los que caen sí los tienen, para ayudar a los suyos. */
@@ -1116,6 +1082,9 @@ public final class Juegos {
 
 	private static Jugador olvidar(ServerPlayer j) {
 		LANZA.remove(j.getUUID());
+		if (partida != null) {
+			partida.gradas.levantar(j);
+		}
 		Jugador p = DENTRO.remove(j.getUUID());
 		if (p != null && partida != null) {
 			if (p.vivo && p.juega && fase == Fase.JUEGO) {
@@ -1248,7 +1217,6 @@ public final class Juegos {
 		p.j.connection.send(new ClientboundSetHeldSlotPacket(0));
 		posar(p.j);
 		llevar(p, donde);
-		mostrar(p);
 		titulo(p.j, "&a&l¡Vuelves!", debajo, 0, 30, 10);
 		sonar(p.j, SoundEvents.PLAYER_LEVELUP, 0.8F, 1.4F);
 		return true;
@@ -1268,12 +1236,20 @@ public final class Juegos {
 	}
 
 	private static InteractionResult lanzar(ServerPlayer j, ItemStack que) {
+		if (que.is(Items.FEATHER) && partida.gradas.conPisos()) {
+			if (ahora() >= LANZA.getOrDefault(j.getUUID(), 0)) {
+				LANZA.put(j.getUUID(), ahora() + 10);
+				partida.gradas.cambiar(j);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (!que.is(Items.BEETROOT) && !que.is(Items.SNOWBALL)) {
 			return InteractionResult.PASS;
 		}
 		if (ahora() >= LANZA.getOrDefault(j.getUUID(), 0)) {
 			LANZA.put(j.getUUID(), ahora() + 10);
 			Snowball bola = new Snowball(j.level(), j, new ItemStack(que.getItem()));
+			bola.setPos(partida.gradas.mano(j));
 			bola.shootFromRotation(j, j.getXRot(), j.getYRot(), 0, 1.7F, 1);
 			j.level().addFreshEntity(bola);
 			j.level().playSound(null, j.blockPosition(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.5F, 0.6F);
@@ -1565,9 +1541,10 @@ public final class Juegos {
 
 	/** Que nadie pase hambre ni se quede sin lo que necesita, y que quien mira se quede en su sitio. */
 	private static void cuidar() {
+		partida.gradas.mirar();
 		for (Jugador p : List.copyOf(DENTRO.values())) {
 			if (!p.vivo) {
-				sujetar(p);
+				partida.gradas.cuidar(p.j);
 			}
 			if (t % 20 == 0) {
 				saciar(p.j);
@@ -1838,6 +1815,7 @@ public final class Juegos {
 		}
 		if (partida != null) {
 			partida.recoger();
+			partida.gradas.recoger();
 		}
 		acabo = ahora();
 		if (!solo && !deGuardia() && (votacion == null || !votacion.otra() || partida != null)) {
@@ -1889,6 +1867,13 @@ public final class Juegos {
 			}
 			return InteractionResult.FAIL;
 		});
+		UseBlockCallback.EVENT.register(Proteccion.ANTES, (j, nivel, mano, golpe) -> {
+			if (!nivel.isClientSide() && nivel.dimension() == MUNDO && mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer s && mira(s)
+				&& (s.getItemInHand(mano).is(Items.FEATHER) ? lanzar(s, s.getItemInHand(mano)) == InteractionResult.SUCCESS : partida.gradas.sentar(s, golpe.getLocation()))) {
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.PASS;
+		});
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
 			Jugador p = nivel.isClientSide() || nivel.dimension() != MUNDO ? null : DENTRO.get(j.getUUID());
 			if (p == null) {
@@ -1912,7 +1897,7 @@ public final class Juegos {
 				if (p.vivo) {
 					llevar(p, partida.encima(partida.cx + 0.5, 0.5));
 				} else {
-					asomar(p);
+					partida.gradas.acomodar(p.j);
 				}
 			}
 			return false;

@@ -55,7 +55,9 @@ TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario
 # Las recompensas difíciles, de 300 a 450 (Edgar, 1-1-2027): una vez al día cada una y aparte de los máximos.
 # Uno de cada dos cabecillas lleva un mapa: unos 23 minutos hasta dar con él y 8 hasta abrir el cofre. De media, cuatro guardianes.
 TESORO, MINUTOS_TESORO = numero("Tesoros.java", "PAGA") + numero("Tesoros.java", "POR_GUARDIAN"), 31
-JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
+MINUTOS_PARTIDA = 5
+# Lo que da de media cada minuto de los juegos que se votan, entre cuatro: uno gana, otro queda segundo y dos participan. Ganar da más desde la 2.3 (Edgar, 1-1-2027).
+JUEGOS_MINUTO = (numero("Juegos.java", "PAGA_GANAR") + numero("Juegos.java", "PAGA_SEGUNDO") + 2 * numero("Juegos.java", "PAGA_JUGAR")) / 4 / MINUTOS_PARTIDA
 # Construir en una parcela: una vez al día, a quien construye ese rato.
 JORNAL, JORNAL_MINUTOS = numero("Jornal.java", "PAGA"), numero("Jornal.java", "MINUTOS")
 # En el concurso se cobra por presentar una obra o por ayudar en la de un amigo, no por las dos cosas. Y por votar, aparte.
@@ -77,7 +79,6 @@ MEDALLAS = sum(int(n) for n in todos("Contrarreloj.java", r'(?:BRONCE|PLATA|ORO)
 INVITAR, INVITADOS = numero("Invitados.java", "PAGA"), numero("Invitados.java", "TOPE")
 RECORRIDOS = len(json.loads((RAIZ / "mod/src/main/resources/calvoscraft/contrarreloj.json").read_text(encoding="utf-8"))["recorridos"])
 # Con dos o tres conectados: no hay torneo ni, con dos, esbirros; cada partida que se vota paga la mitad y el resto del rato se juega a la guardia.
-MINUTOS_PARTIDA = 5
 VOTACIONES = 60 / (numero("Juegos.java", "RITMO") + MINUTOS_PARTIDA)  # a la hora
 PARTIDA_DE_DOS = (numero("Juegos.java", "PAGA_GANAR") + numero("Juegos.java", "PAGA_JUGAR")) / 2 / 2  # de media, entre quien gana y quien no
 PARTICIPAR_TORNEO = numero("Torneo.java", "JUEGO") * numero("Torneo.java", "RONDAS")
@@ -303,9 +304,9 @@ def reglas(total):
             malas.append(f"Objeto {nombre} de feria (¤{precio}): sale más barato que la cápsula ({azar:.0f} de media).")
     for quien, premio in (("a solas", GUARDIA), ("en grupo", GUARDIA_GRUPO)):
         if premio / MINUTOS_GUARDIA > JUEGOS_MINUTO:
-            malas.append(f"La guardia {quien} da {premio / MINUTOS_GUARDIA:.1f} por minuto, más que los juegos que se votan ({JUEGOS_MINUTO}).")
+            malas.append(f"La guardia {quien} da {premio / MINUTOS_GUARDIA:.1f} por minuto, más que los juegos que se votan ({JUEGOS_MINUTO:.1f}).")
     if CRONO_DIA / MINUTOS_CRONO > JUEGOS_MINUTO:
-        malas.append(f"La contrarreloj da {CRONO_DIA / MINUTOS_CRONO:.1f} por minuto, más que los juegos que se votan ({JUEGOS_MINUTO}).")
+        malas.append(f"La contrarreloj da {CRONO_DIA / MINUTOS_CRONO:.1f} por minuto, más que los juegos que se votan ({JUEGOS_MINUTO:.1f}).")
     return malas
 
 

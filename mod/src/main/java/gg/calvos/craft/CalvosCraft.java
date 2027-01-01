@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Altavoz;
+import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
@@ -106,12 +107,15 @@ import gg.calvos.craft.juego.Rumores;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.juego.Vestidor;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
+import gg.calvos.craft.red.AdemanPayload;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
+import gg.calvos.craft.red.EsqueletoPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.LauncherAccion;
@@ -149,7 +153,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 	public static final String ID = "calvoscraft";
 	public static final Logger LOG = LoggerFactory.getLogger("CalvosCraft");
 	public static final ResourceKey<Level> LIMBO = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(ID, "limbo"));
-	private static final double BORDE_MUNDO = 12000;
+	/** De lado a lado: 16 000 bloques desde el centro. Se puede subir cuando haga falta; bajarlo dejaría bases fuera. */
+	private static final double BORDE_MUNDO = 32000;
 	public static final boolean MUSICA = FabricLoader.getInstance().isModLoaded("audioplayer");
 	private static MinecraftServer servidor;
 	private static boolean mundoNuevo;
@@ -179,7 +184,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EsqueletoPayload.TYPE, EsqueletoPayload.STREAM_CODEC);
+		Esqueleto.adelantar();
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -199,6 +207,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Miniaturas.registrar();
 		Bases.registrar();
 		Mochila.registrar();
+		Vestidor.registrar();
 		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
@@ -317,6 +326,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Miniaturas.tick(s);
 			Bases.tick(s);
 			Mochila.tick(s);
+			Vestidor.tick(s);
 			Espalda.tick(s);
 			Vinculos.tick(s);
 			Monumento.tick(s);
@@ -379,6 +389,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());
 			Mochila.salir(j.getUUID());
+			Vestidor.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());
@@ -388,7 +399,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			MenuTaller.salir(j.getUUID());
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
-			Viajes.olvidar(j.getUUID());
+			Viajes.olvidar(j, "se ha desconectado");
 			Perfil.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Construir.apagar(j);
@@ -418,7 +429,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 
 	private static void preparar(MinecraftServer s) {
 		s.setRespawnData(LevelData.RespawnData.of(Level.OVERWORLD, Plano.SPAWN, 180, 0));
-		if (s.overworld().getWorldBorder().getSize() > 1.0E7) {
+		double borde = s.overworld().getWorldBorder().getSize();
+		// Mayor que 1.0E7 es el de un mundo nuevo, sin límite. Uno más ancho que el nuestro, puesto a mano, se respeta.
+		if (borde < BORDE_MUNDO || borde > 1.0E7) {
 			s.overworld().getWorldBorder().setCenter(0, 0);
 			s.overworld().getWorldBorder().setSize(BORDE_MUNDO);
 		}

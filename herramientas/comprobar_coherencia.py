@@ -204,8 +204,11 @@ ACORDADO = [
     ("pase VIP del Party Club Sahur", "Fiesta.java", "PASE", [2500]),
     ("bebida del Party Club Sahur", "Fiesta.java", "BEBIDA", [10]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
-    ("juegos, al día", "Marcador.java", "TOPE", [300]),
-    ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [300]),
+    ("juegos, al día", "Marcador.java", "TOPE", [400]),
+    ("juegos, ganar una partida", "Juegos.java", "PAGA_GANAR", [100]),
+    ("juegos, segundo puesto", "Juegos.java", "PAGA_SEGUNDO", [75]),
+    ("juegos, participar", "Juegos.java", "PAGA_JUGAR", [50]),
+    ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [400]),
     ("/pagar, envía al día", "Comandos.java", "ENVIAR_AL_DIA", [500]),
     ("/pagar, recibe al día", "Comandos.java", "RECIBIR_AL_DIA", [1000]),
     ("baúl", "Baul.java", "PRECIOS", [0, 200, 400, 1000, 2500]),
@@ -308,7 +311,8 @@ def contadas():
         ("asalto", valor("Asalto.java", "PARTICIPAR") + valor("Asalto.java", "GANAR"), "asalto-creeper", "rey"),
         ("torneo", [p + sum(juego) for p in podio] if juego else [], "torneo", "torneo"),
         ("noche de caza", valor("Caza.java", "MONEDAS"), "noche-de-caza", "caza_premio"),
-        ("mejor de la semana en los juegos", valor("Marcador.java", "PREMIO"), "premios-juegos", None),
+        ("juegos, los premios de una partida", [valor("Juegos.java", c)[0] for c in ("PAGA_GANAR", "PAGA_SEGUNDO", "PAGA_JUGAR")], "premios-juegos", "minijuegos_premio"),
+        ("mejor de la semana en los juegos", valor("Marcador.java", "PREMIO"), "premios-juegos", "minijuegos_premio"),
         ("juegos, al día", valor("Marcador.java", "TOPE"), "monedas", None),
         ("construir, al día", valor("Jornal.java", "PAGA") + valor("Jornal.java", "MINUTOS"), "parcela", "construir_monedas"),
         ("concurso, ayudar", valor("Concurso.java", "AYUDAR"), "concurso", "concurso_ayudar"),
@@ -463,6 +467,23 @@ def menus():
             for q in (DATOS / m[1], NUESTROS / "font" / f"{m[2]}.json"):
                 if not q.exists():
                     fallo("Menús", f"{f.name}: falta {q.relative_to(RAIZ)}.")
+            # Una pieza que no mide píxeles enteros se encoge y corre lo que se dibuja detrás. Pasa también si dos piezas se guardan con el mismo nombre.
+            letra = NUESTROS / "font" / f"{m[2]}.json"
+            for q in json.loads(lee(letra))["providers"] if letra.exists() and m[2] != "ventana" else ():  # «ventana» encoge sus iconos a propósito y los mide uno a uno.
+                png = NUESTROS / "textures" / q.get("file", "").removeprefix("calvoscraft:")
+                if q["type"] == "bitmap" and png.is_file() and mide(png)[1] % (len(q["chars"]) * q["height"]):
+                    fallo("Menús", f"font/{m[2]}.json: {png.name} no mide un número entero de píxeles, así que corre lo que va detrás. Revisa su altura, o si dos piezas comparten nombre.")
+        # Un texto mal medido corre lo que se dibuja detrás, y el contorno que ilumina el modpack deja de coincidir con su botón.
+        for nombre, archivo in re.findall(r'\b([A-Z]+) = new Lamina\("([^"]+)"', s):
+            medidas = json.loads(lee(DATOS / archivo)).get("medidas", {}) if (DATOS / archivo).exists() else {}
+            for alto in sorted(set(re.findall(rf'\b{nombre}\.(?:escribir|centrar)\("\w+"(?: \+ [^,]+)?, ([\d.]+),', s))):
+                if str(float(alto)) not in medidas:
+                    fallo("Menús", f"{f.name}: escribe a {alto} y {archivo} no trae esas medidas. Su generador debe usar «escritura».")
+    for f in sorted((NUESTROS / "font").glob("*.json")):
+        l = json.loads(lee(f))["providers"]
+        espacios = {c for q in l for c in q.get("advances", {})}
+        if "\ue100" in espacios and "\ue121" not in espacios and any(q["type"] == "ttf" for q in l):
+            fallo("Menús", f"font/{f.name}: le faltan los espacios de un sexto de píxel, así que un texto suyo corre lo que va detrás. Hazla con «escritura» (generar_menu_calvomatica.py).")
 
 
 # ---- Archivos e identificadores ---------------------------------------------------------------------------------------

@@ -305,7 +305,7 @@
 
 {"id": "teclas", "tema": "cambiar las teclas",
  "preguntas": ["cómo cambio las teclas", "cambiar los controles", "configurar las teclas", "dónde se cambian los controles", "asignar otra tecla", "cambiar una tecla de un mod", "cambiar la tecla de hablar", "cambiar las teclas del mapa",  "cambiar el botón", "ajustes de los controles"],
- "respuesta": "Pulsa Esc y entra en Opciones, Controles, Teclas. Haz clic en la acción y pulsa la tecla nueva. Ahí están también las de los mods, como la voz, el mapa y los gestos.",
+ "respuesta": "Pulsa Esc y entra en Opciones, Teclas; sin CalvosCraft Launcher, están dentro de Controles. Haz clic en la acción y pulsa la tecla nueva. También salen las de los mods, como la voz y el mapa.",
  "bedrock": "Abre Ajustes y busca Teclado y ratón, o Táctil si juegas en el móvil. En Táctil puedes colocar los botones a tu gusto con «Personalizar controles»."},
 
 {"id": "novedades", "tema": "ver las novedades de cada actualización",
@@ -414,7 +414,7 @@
 
 {"id": "texturas", "tema": "poner un paquete de texturas",
  "preguntas": ["cómo pongo texturas", "instalar un paquete de texturas", "cambiar las texturas", "poner un resource pack"],
- "respuesta": "En el launcher, abre Extras, entra en Texturas y pulsa «Instalar». También puedes hacerlo en el juego: Esc, Opciones, Paquetes de recursos.",
+ "respuesta": "En el launcher, abre Extras, entra en Texturas y pulsa «Instalar». También puedes hacerlo en el juego: Esc, Opciones, Recursos.",
  "bedrock": "Activa los paquetes de texturas de Bedrock en Ajustes, Recursos globales, antes de entrar en el servidor."},
 
 {"id": "lag", "tema": "arreglar los tirones",
@@ -454,12 +454,12 @@
 
 {"id": "sensibilidad", "tema": "cambiar la sensibilidad",
  "preguntas": ["cambiar la sensibilidad del ratón", "la cámara va muy rápido", "el ratón va lento", "bajar la sensibilidad", "cambiar la sensi", "la cámara gira muy rápido"],
- "respuesta": "Pulsa Esc y entra en Opciones, Controles, Opciones del ratón. Ahí mueves la barra «Sensibilidad».",
+ "respuesta": "Pulsa Esc, entra en Opciones, Controles y mueve la barra «Sensibilidad». Sin CalvosCraft Launcher, está dentro de «Opciones del ratón».",
  "bedrock": "Abre Ajustes, entra en Táctil, o en Teclado y ratón, y mueve la barra «Sensibilidad de la cámara»."},
 
 {"id": "sonido", "tema": "cambiar el volumen del juego",
  "preguntas": ["bajar el volumen", "quitar la música del juego", "se oye muy alta la música", "la música está muy alta", "ajustes de sonido", "no tengo sonido", "subir el sonido", "desactivar la música"],
- "respuesta": "Pulsa Esc y entra en Opciones, Música y sonido: hay una barra para el volumen general y otra para cada tipo, como la música, los bloques o las criaturas.",
+ "respuesta": "Pulsa Esc y entra en Opciones, Sonido: hay una barra para el volumen general y otra para cada tipo, como la música, los bloques o las criaturas.",
  "bedrock": "Abre Ajustes y entra en Sonido: hay una barra para el volumen general y otra para cada tipo."},
 
 {"id": "idioma", "tema": "cambiar el idioma",
@@ -556,7 +556,7 @@
 
 {"id": "parcela_ir", "tema": "ir a tu parcela",
  "preguntas": ["cómo voy a mi parcela", "dónde está mi parcela", "volver a mi parcela", "ir a mi parcela", "tp a mi parcela", "no encuentro mi parcela"],
- "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal azul de la plaza."},
+ "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal «Tu Parcela» de la plaza."},
 
 {"id": "parcela_cuantas", "tema": "cuántas parcelas puedes tener",
  "preguntas": ["cuántas parcelas puedo tener", "cuánto cuesta una parcela", "cómo consigo una parcela más grande", "cómo amplío mi parcela", "quiero otra parcela", "comprar la parcela mediana", "comprar la parcela grande", "tener una segunda parcela", "tamaño de las parcelas", "precio de las parcelas"],
@@ -845,13 +845,13 @@
 
 {"id": "ir", "tema": "ir con otro jugador",
  "preguntas": ["cómo voy con un amigo", "voy donde un amigo", "tp a un amigo", "ir con otro jugador", "cómo hago tpa", "teletransportarme a un amigo", "teletransportarme a un jugador", "reunirme con alguien", "ir donde está mi amigo", "tp a otro jugador"],
- "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes hacerlo en el mapa de la tecla M: abre las opciones de tu amigo y pulsa «Ir a su lado». La otra persona debe aceptar tu petición de teletransporte.",
- "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes pulsar «Ir a su lado» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse.",
+ "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse."},
 
 {"id": "traer", "tema": "traer a otro jugador",
  "preguntas": ["cómo traigo a un amigo", "que venga mi amigo", "tpahere", "traer a alguien conmigo", "tp a mí de otro jugador"],
- "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición de teletransporte.",
- "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse.",
+ "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse."},
 
 {"id": "aceptar", "tema": "aceptar una petición de teletransporte",
  "preguntas": ["cómo acepto un tp", "aceptar una petición", "tpaccept", "rechazar un tp", "cómo rechazo una solicitud", "me han enviado un tpa"],
@@ -876,7 +876,7 @@
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
- "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera.",
+ "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado y quién juega desde Bedrock. Con \"/ir\" puedes además reunirte con cualquiera.",
  "bedrock": "Abre el menú de pausa para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera."},
 
 {"id": "lleno", "tema": "cuántos jugadores caben",
@@ -911,7 +911,7 @@
  "respuesta": ["Escribe \"/descubrir\", elige el Pueblo Blanco, la Torre del Reloj, el Gran Roble, la Torre Jardín o el molino y sigue la flecha. Cada uno te da 25 monedas la primera vez.", "El Pueblo Blanco está detrás del rótulo de Calvos.gg; la Torre del Reloj, en el Barrio Norte, y la Torre Jardín, el Gran Roble y el molino, en el Barrio Sur. Con \"/descubrir\", una flecha te lleva hasta el que elijas."]},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
- "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
+ "respuesta": ["Escribe \"/salvaje\" o cruza el portal «Mundo Salvaje» de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
@@ -975,7 +975,7 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis."},
+ "respuesta": ["Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis.", "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Con CalvosCraft Launcher, el título y el aura se cambian también en el inventario."]},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
@@ -1045,6 +1045,14 @@
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
  "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Cada lunes hay un capítulo nuevo de la historia semanal.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
+
+{"id": "vecinos_gestos", "tema": "los gestos de los vecinos",
+ "preguntas": ["qué gestos hacen los vecinos", "por qué baila un vecino", "los vecinos reaccionan", "por qué se tapa los oídos un vecino", "cómo hago que un vecino salte", "los npc se mueven"],
+ "respuesta": "Salta o agáchate dos veces seguidas junto a un vecino y te imitará. Si tocas un instrumento a su lado, bailará o se tapará los oídos, según sus gustos. También reaccionan cuando compras o completas una misión."},
+
+{"id": "misiones_accion", "tema": "las pruebas de acción de las misiones",
+ "preguntas": ["cómo atrapo al zorro", "cómo atrapo al ladrón de la misión", "cómo toreo a la cabra", "cómo esquivo a la cabra de iker", "cómo vuelo entre los aros", "qué es el chorro de aire", "qué son los círculos dorados", "qué hago con los círculos rojos", "me persiguen los perros de la misión", "me persiguen las abejas", "qué son los corazones de la línea de arriba", "he fallado la prueba de la misión", "las cabras se comen la planta"],
+ "respuesta": ["En muchas misiones hay una prueba de acción. Empieza al llegar al sitio, y el objetivo aparece en pantalla. Atrapa a los ladrones tocándolos, ve a los círculos dorados, aléjate de los rojos y golpea a la cabra solo cuando se maree.", "Para volar entre los aros, pisa el chorro de aire. Si fallas una prueba, espera cinco segundos y muévete: vuelve a empezar en el mismo sitio. Los corazones de la línea superior son los intentos que te quedan."]},
 
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
@@ -1132,9 +1140,16 @@
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "cómo salgo de los juegos"],
  "respuesta": ["Escribe \"/juegos\": hay partidas cortas que se votan, desde dos personas, y la guardia de la fortaleza, que empiezas cuando quieras. Tu inventario queda guardado. Para salir antes de que terminen, \"/juegos salir\".", "Vota en \"/juegos\" cuando haya votación y participarás en la partida; bastan dos personas. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
+{"id": "minijuegos_premio", "tema": "los premios de los Juegos del Calvo",
+ "preguntas": ["cuánto se gana en los juegos del calvo", "qué dan por ganar una partida", "cuántas monedas da ganar un juego", "premio de los minijuegos", "cuántas monedas dan los juegos", "qué me llevo por quedar segundo en una partida"],
+ "respuesta": "Ganar una partida da 100 monedas; quedar en segundo puesto, 75, y participar, 50. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 400 y un título."},
+
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Las partidas se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Si no quieres esperar, empieza ahí mismo una guardia de la fortaleza, a solas o con amigos."]},
+
+{"id": "mirar_juego", "tema": "ver una partida desde la grada", "preguntas": ["cómo veo una partida", "ver un juego sin participar", "me han eliminado y quiero ver la partida", "cómo me siento en la grada", "cómo cambio de asiento en los juegos", "cómo me levanto del asiento", "para qué sirven los tomates"],
+ "respuesta": "Si hay una partida, escribe \"/juegos\" y elige Ver la partida: te sentarás en la grada. Agáchate para levantarte y haz clic derecho en otro asiento para cambiar. Si te eliminan, también vas allí, y casi siempre tendrás tomates para lanzar."},
 
 {"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
  "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "hay algún juego para una persona", "a qué puedo jugar sin gente", "cómo bato el récord del menú del día", "batir el récord de simón dice"],
@@ -1184,7 +1199,7 @@
 
 {"id": "sala_fiestas", "tema": "la música del Party Club Sahur",
  "preguntas": ["qué música suena en el party club sahur", "cómo bajo la música del party club", "qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
- "respuesta": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "respuesta": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, Sonido, y mueve «Bloques musicales».",
  "bedrock": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
@@ -1247,6 +1262,9 @@
  "preguntas": ["qué es el pasaporte", "para qué sirve el pasaporte", "cómo consigo un sello", "cómo consigo los sellos", "qué sellos me faltan", "qué planes hay", "cómo completo el pasaporte", "qué dan por completar el pasaporte", "cómo consigo el título de la casa", "cuántas monedas da cada sello", "dónde veo mi pasaporte", "quitar las invitaciones del pasaporte"],
  "respuesta": ["Escribe \"/pasaporte\": tiene doce planes para conocer la ciudad, en el orden que quieras. Elige uno y sigue la flecha. Cada sello vale 25 monedas y, con los doce, consigues el título «De la casa».", "Tu pasaporte reúne doce planes: tu parcela, la trompeta de Lola, el Party Club Sahur, el Casino y más. Escribe \"/pasaporte\" y elige el siguiente; ganas 25 monedas por cada uno."]},
 
+{"id": "limite_mundo", "tema": "hasta dónde llega el mundo salvaje",
+ "preguntas": ["hay un tope del mundo", "hasta dónde llega el mundo", "cuál es el límite del mundo", "qué tamaño tiene el mundo", "dónde acaba el mundo", "no puedo avanzar más, hay una barrera azul", "el borde del mundo", "cómo de grande es el mundo"],
+ "respuesta": "El mundo salvaje llega a 16000 bloques del centro de la ciudad en cada dirección. Allí verás una pared de rayas que no se puede cruzar: da media vuelta y explora hacia otro lado."},
 {"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
  "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
  "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta y un tipos de lugar: aldeas, templos, mazmorras y más. El primero de cada tipo da de 40 a 200 monedas; los siguientes, 25. Si no sabes por dónde empezar, escribe \"/rumor\".", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. Cada diez tipos recibes una tirada gratis. En \"/descubrir mundo\" ves dónde está cada una."]},
@@ -1370,8 +1388,8 @@
  "respuesta": "Tras cinco minutos sin moverte apareces como ausente en la lista de jugadores. Muévete y se te quita."},
 
 {"id": "reinicio", "tema": "a qué hora se reinicia el servidor",
- "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio"],
- "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado."},
+ "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio", "por qué llevas casco"],
+ "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado. Si es para instalar una actualización, me verás con el casco puesto."},
 
 {"id": "salir", "tema": "salir del servidor",
  "preguntas": ["cómo salgo del juego", "cómo me desconecto", "si me desconecto pierdo algo", "salir del servidor"],

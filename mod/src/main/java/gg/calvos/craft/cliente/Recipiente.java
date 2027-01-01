@@ -94,8 +94,13 @@ public final class Recipiente {
 	private static String aviso;
 	private static long desde;
 
-	/** Dice algo, durante unos segundos, en el sitio de la frase de esa ventana. */
+	/** Dice qué impide seguir, durante unos segundos, en el sitio de la frase de esa ventana. */
 	static void avisar(AbstractContainerMenu donde, String que) {
+		decir(donde, "!" + que);
+	}
+
+	/** Lo mismo, para contar algo que ha salido bien. */
+	static void decir(AbstractContainerMenu donde, String que) {
 		avisado = donde;
 		aviso = que;
 		desde = Util.getMillis();
@@ -427,7 +432,7 @@ public final class Recipiente {
 		Tinte t = this.tinte;
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
-		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? "!" + aviso : this.estacion.frase(this);
+		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
 		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
 		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, frase, letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
@@ -478,6 +483,13 @@ public final class Recipiente {
 			Screens.getWidgets(s).add(new Recetas(puesto));
 		} else if (lleva(s) && puesto.recetas() instanceof ImageButton b) {
 			b.setTooltip(Tooltip.create(jei ? Recetario.ayuda("Libro de recetas") : Component.literal("Libro de recetas")));
+		}
+	}
+
+	/** El libro tapa lo que va a salir en su sitio: se recoge como si se pulsara su botón. */
+	static void cerrarLibro(Screen s, InputWithModifiers clic) {
+		if (Libro.abierto(s) != null && lleva(s) && puesto.recetas() instanceof ImageButton b) {
+			b.onPress(clic);
 		}
 	}
 

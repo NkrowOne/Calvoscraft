@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -23,10 +24,16 @@ abstract class MinecraftMixin {
 		}
 	}
 
-	/** Mientras se toca la guitarra, los números eligen acorde. */
+	/** Mientras se toca un instrumento, los números y los botones del ratón son suyos. */
 	@Inject(method = "handleKeybinds", at = @At("HEAD"))
-	private void calvoscraft$acordes(CallbackInfo ci) {
-		Solista.gastaNumeros();
+	private void calvoscraft$gasta(CallbackInfo ci) {
+		Solista.gastaTeclas();
+	}
+
+	/** Ni rompe lo que tenga delante por dejar pulsado el otro botón. */
+	@ModifyVariable(method = "continueAttack", at = @At("HEAD"), argsOnly = true)
+	private boolean calvoscraft$noRompe(boolean pulsa) {
+		return pulsa && !Solista.ocupado();
 	}
 
 	/** Con un instrumento de viento, de arco o de cuerda en la mano, el clic derecho es para tocarlo. */

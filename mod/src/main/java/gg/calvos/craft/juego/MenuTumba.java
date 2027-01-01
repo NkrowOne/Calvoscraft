@@ -1,9 +1,11 @@
 package gg.calvos.craft.juego;
 
 import eu.pb4.graves.grave.Grave;
+import eu.pb4.graves.grave.GraveManager;
 import eu.pb4.graves.grave.PositionedItemStack;
 import eu.pb4.graves.other.VanillaInventoryMask;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -40,6 +43,8 @@ public final class MenuTumba extends Botonera {
 	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC3CFEA, SALUDO = 0xD5E3FA, AVISO = 0xFFC46B, VERDE = 0xA6F08A, VELO = 0x6E7686;
 	/** Dónde empieza el nombre, a la derecha de la lápida. */
 	private static final int LETRERO = 40;
+	/** Dónde empieza lo que se lee junto a la brújula, y cuánto cabe. */
+	private static final int JUNTO = 55, CABE = 107;
 	private static final int PRIMERO = 9, POR_PAGINA = 36;
 	/** Los objetos que tienen dibujo en gris (herramientas/generar_grises.py). */
 	private static final Map<String, Boolean> GRISES = new ConcurrentHashMap<>();
@@ -81,6 +86,14 @@ public final class MenuTumba extends Botonera {
 		}
 		mostrar(j, new Apertura(j, tumba, junto && tumba.canTakeFrom(j)), estado(j, tumba));
 		return true;
+	}
+
+	/** A quien toca la tumba de otro mientras está protegida: el mod no dice nada. */
+	public static void ajena(ServerPlayer j, BlockPos sitio) {
+		Grave tumba = GraveManager.INSTANCE == null ? null : GraveManager.INSTANCE.getByLocation(j.level(), sitio);
+		if (tumba != null && !tumba.hasAccess(j)) {
+			Proteccion.decir(j, "tumba", tumba.isTimeProtected() ? "&fLa tumba está protegida. Podrás abrirla dentro de &e" + MuertesSeguidas.minutos(tumba) : "&fLa tumba está protegida: solo puede abrirla su propietario");
+		}
 	}
 
 	/** Minecraft crea el menú antes de pedir su título: así sale con el dibujo desde el principio, sin que asome antes un cofre. */
@@ -259,7 +272,9 @@ public final class MenuTumba extends Botonera {
 		boolean suya = this.ofrece(Pregunta.ELIMINAR);
 		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y haz clic en ella para recoger tus objetos");
 		if (this.entero()) {
-			this.poner(FICHA, brujula);
+			// Más grande y separada del borde. Lo que dice ya se lee a su lado.
+			brujula.set(DataComponents.ITEM_NAME, Marca.poner(Component.empty(), "rotulo"));
+			this.poner(FICHA, this.callado(con(brujula, "chico/grande_recovery_compass")));
 		} else {
 			this.nota(suya ? 0 : pie, 1, brujula);
 		}
@@ -531,8 +546,11 @@ public final class MenuTumba extends Botonera {
 		if (this.cerca) {
 			return t.append(LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "recoger_abrir" : this.ofrece(Pregunta.SOLTAR) ? "recoger_soltar" : "recoger")));
 		}
-		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir("tumba_lejos", 15, 34, donde(this.jugador, this.tumba), CLARO)).append(LAMINA.escribir("tumba_coordenadas", 9, 34, coordenadas(this.tumba), SUAVE));
-		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar")) : Pie.cerrar(true));
+		String donde = donde(this.jugador, this.tumba);
+		boolean cabe = LAMINA.ancho(donde, 15) <= CABE;
+		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir(cabe ? "tumba_lejos" : "tumba_mundo", cabe ? 15 : 11, JUNTO, donde, CLARO))
+			.append(LAMINA.escribir("tumba_coordenadas", 9, JUNTO, coordenadas(this.tumba), SUAVE));
+		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar_eliminar")) : Pie.cerrar(true));
 	}
 
 	private static String arte(String clave) {

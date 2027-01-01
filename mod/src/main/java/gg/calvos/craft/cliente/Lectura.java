@@ -8,8 +8,8 @@ import gg.calvos.craft.juego.Timbre;
  * más o menos a tiempo. En cualquier octava vale, y suena hasta donde dura aunque se suelte antes: está pensado para quien no ha tocado nunca.
  */
 final class Lectura {
-	/** En milésimas: lo que se puede adelantar o retrasar quien toca, y desde cuándo se enciende la tecla que viene. */
-	private static final int VALE = 210, AVISA = 650;
+	/** En milésimas: lo que se puede adelantar o retrasar una tecla para clavarla, para que esté bien y para que valga, y desde cuándo se enciende la que viene. */
+	private static final int CLAVADA = 55, BIEN = 110, VALE = 210, AVISA = 650;
 
 	final Tema tema;
 	private final Timbre timbre;
@@ -17,7 +17,7 @@ final class Lectura {
 	private final boolean[] bien;
 	private Curso curso;
 	private float pos;
-	private int van, aciertos;
+	private int van;
 	private boolean acabada;
 
 	Lectura(Timbre timbre, Tema tema, Apuntes apuntes) {
@@ -36,12 +36,15 @@ final class Lectura {
 		if (this.curso == null) {
 			if (TemaAbierto.de(this.tema).audio() != null) {
 				this.curso = new Curso(this.timbre, this.tema, this.apuntes);
+				Puntuacion.empezar();
 			}
 			return;
 		}
 		this.pos = this.curso.avanza(dt);
 		while (this.van < this.bien.length && this.pos > this.tema.empieza(this.van) + VALE) {
-			this.van++;
+			if (!this.bien[this.van++]) {
+				Puntuacion.juzgar(Puntuacion.Juicio.FALLADA, 1);
+			}
 		}
 		this.acabada = this.pos >= this.tema.dura();
 	}
@@ -63,9 +66,20 @@ final class Lectura {
 		}
 		if (suya >= 0) {
 			this.bien[suya] = true;
-			this.aciertos++;
+			float error = this.lejos(this.tema.empieza(suya));
+			Puntuacion.juzgar(error <= CLAVADA ? Puntuacion.Juicio.CLAVADA : error <= BIEN ? Puntuacion.Juicio.BIEN : Puntuacion.Juicio.JUSTA, 1);
 		}
 		return suya;
+	}
+
+	/** Cuánto se ha separado de ese momento, en milésimas. Hay quien pulsa al ver llegar la nota y hay quien pulsa al oír la base, que va una pizca por detrás: las dos cosas están bien. */
+	private float lejos(float momento) {
+		return Math.max(0, Math.max(momento - this.pos, this.curso.oye() - momento));
+	}
+
+	/** Si está sonando. */
+	boolean anda() {
+		return this.curso != null && !this.acabada;
 	}
 
 	/** Lo que falta para que acabe la nota acertada que suena en esa tecla, en milésimas. */
@@ -101,10 +115,6 @@ final class Lectura {
 	}
 
 	String indicacion() {
-		return this.acabada ? "Haz clic en su nombre para repetirla, o elige otra." : this.aciertos < 3 ? "Pulsa cada tecla cuando su nota llegue a ella." : "";
-	}
-
-	String resultado() {
-		return Actuacion.resultado(this.aciertos, this.bien.length);
+		return this.acabada ? "Haz clic en su nombre para repetirla, o elige otra." : Puntuacion.tocadas() < 3 ? "Pulsa cada tecla cuando su nota llegue a ella." : "";
 	}
 }

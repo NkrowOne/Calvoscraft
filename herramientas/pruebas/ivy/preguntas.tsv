@@ -186,6 +186,9 @@ mercado_jugadores	como vendo algo a otro jugador
 armeria	donde compro una espada
 comida	donde compro comida
 misiones	donde veo las misiones
+misiones_accion	como atrapo al zorro de paco
+misiones_accion	como vuelo por los aros
+misiones_accion	que hago con los circulos rojos
 semana	cuales son las misiones semanales
 encargo	cual es el encargo de hoy
 regalo	donde cojo el regalo diario
@@ -428,6 +431,10 @@ guardia	que es la guardia de la fortaleza
 guardia	como se juega a las oleadas
 guardia	quiero defender la fortaleza
 guardia_premio	cuanto dan en la guardia
+minijuegos_premio	cuanto ganas por ganar una partida de los juegos del calvo
+minijuegos_premio	cuantas monedas dan los minijuegos
+minijuegos_premio	que dan si gano un juego
+minijuegos_premio	que te llevas por quedar segundo en una partida
 guardia_amigos	puedo jugar la guardia con mis amigos
 guardia_reglas	por que no tengo escudo en la guardia
 guardia_no_puedo	no puedo empezar la guardia
@@ -488,3 +495,6 @@ chiste	ivy cuentame un chiste
 -	ivy siempre dices lo mismo
 ayuda	ivy me aburro
 nube	ivy tu gato es feo
+vecinos_gestos	por que baila un vecino
+vecinos_gestos	los vecinos reaccionan a lo que hago
+vecinos_gestos	por que lola se tapa los oidos

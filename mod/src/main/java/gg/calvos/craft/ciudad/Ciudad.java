@@ -86,7 +86,7 @@ public final class Ciudad {
 	public static int portalEn(double x, double y, double z) {
 		for (int lado = -1; lado <= 1; lado += 2) {
 			Vec3 c = centroPortal(lado);
-			if (Math.abs(x - c.x) < 3 && Math.abs(z - c.z) < 0.9 && y > c.y - 1 && y < c.y + 7) {
+			if (Math.abs(x - c.x) < 1.5 && Math.abs(z - c.z) < 0.9 && y > c.y - 1 && y < c.y + 3) {
 				return lado;
 			}
 		}

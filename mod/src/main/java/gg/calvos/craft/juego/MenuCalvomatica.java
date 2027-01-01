@@ -70,12 +70,16 @@ final class MenuCalvomatica extends Botonera {
 		}
 		int faltan = faltan(j, k);
 		MutableComponent t = Component.empty().append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString())).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capsulas").get(k.ordinal()).getAsString()));
+		// Con más de nueve tiradas gratis, el vale se aparta: así el número no toca el borde.
+		String vales = c.fichas > 99 ? "99+" : String.valueOf(c.fichas), monedas = c.monedas > 999_999 ? c.monedas / 1_000_000 + " M" : Texto.numero(c.monedas);
+		int aparta = (int) Math.max(0, Math.ceil(LAMINA.ancho(vales, 8) - 5));
 		if (c.fichas > 0) {
-			t.append(LAMINA.pieza(LAMINA.datos.get("boleto").getAsString())).append(LAMINA.escribir("calvomatica_vales", 8, 161, c.fichas > 9 ? "9+" : String.valueOf(c.fichas), 0xE3CFFF));
+			t.append(LAMINA.pieza(Lamina.mover(-aparta) + LAMINA.datos.get("boleto").getAsString() + Lamina.mover(aparta))).append(LAMINA.escribir("calvomatica_vales", 8, 161 - aparta, vales, 0xE3CFFF));
 		}
+		boolean cabe = c.fichas == 0 || LAMINA.ancho(monedas, 10) <= 36 - aparta;
 		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("medidor").get(Math.min(20, Calvomatica.sinOro(c, k) * 20 / (Calvomatica.SEGURO - 1))).getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(gratis(j, k) ? "gratis" : faltan > 0 ? "falta" : "tirar_" + k.precio).getAsString()))
-			.append(LAMINA.escribir("calvomatica_saldo", 10, 109, c.monedas > 999_999 ? c.monedas / 1_000_000 + " M" : Texto.numero(c.monedas), 0xFFD966))
+			.append(LAMINA.escribir(cabe ? "calvomatica_saldo" : "calvomatica_vales", cabe ? 10 : 8, 109, monedas, 0xFFD966))
 			.append(LAMINA.centrar("calvomatica_seguro", 6, 133, seguro(j, k), 0xFFDE8A));
 		if (faltan == 0) {
 			t.append(LAMINA.pieza(LAMINA.datos.get((c.monedas >= k.precio * Calvomatica.SEGUIDAS ? "cinco_encendido_" : "cinco_apagado_") + k.precio).getAsString()));

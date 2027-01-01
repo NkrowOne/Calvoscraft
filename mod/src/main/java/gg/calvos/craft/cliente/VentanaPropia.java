@@ -106,7 +106,19 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.imagenDe("escena/brillo", x + w * .58F - 210, y - 40, 420, 200, ARGB.color(46, BARRA));
 		p.caja(x + 14, y + 1, w - 28, 1, 0, 0x40FFFFFF);
 		if (cual != null) {
-			p.imagenDe(cual.indexOf('/') < 0 ? "escena/" + cual : cual, x + w - ancho, y + h - alto, ancho, alto, 0xFFFFFFFF);
+			paisaje(p, x, y, w, h, cual.indexOf('/') < 0 ? "escena/" + cual : cual, x + w - ancho, ancho, alto);
+		}
+	}
+
+	/** El paisaje de una cabecera, desde el punto que se pida. Si es más ancho que ella, sin salirse. */
+	static void paisaje(Pintor p, float x, float y, float w, float h, String cual, float desde, int ancho, int alto) {
+		boolean sale = desde < x || desde + ancho > x + w;
+		if (sale) {
+			p.recortar(x, y, w, h);
+		}
+		p.imagenDe(cual, desde, y + h - alto, ancho, alto, 0xFFFFFFFF);
+		if (sale) {
+			p.sinRecortar();
 		}
 	}
 
@@ -163,7 +175,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	private static final ItemStack CATALEJO = new ItemStack(Items.SPYGLASS);
+	/** El de la casilla de buscar. Se crea al usarlo: antes de entrar en un mundo, los objetos de Minecraft no existen. */
+	private static ItemStack catalejo;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
 
@@ -552,10 +565,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		String nombre = p.recortar("gruesa_18", plano(this.title), cabe), placa = this.marcas.get("placa");
 		p.texto("gruesa_18", nombre, tx, y + cab / 2F + 6, 0xFFFFFFFF);
 		if (placa != null) {
-			float px = tx + p.mide("gruesa_18", nombre) + 12, pw = p.mide("gruesa_13", placa) + 20;
-			p.caja(px, y + cab / 2F - 11, pw, 22, 11, 0xD0081024);
-			p.borde(px, y + cab / 2F - 11, pw, 22, 11, 1, FILO);
-			p.texto("gruesa_13", placa, px + 10, y + cab / 2F + 4.5F, ORO);
+			float px = tx + p.mide("gruesa_18", nombre) + 12;
+			p.caja(px, y + cab / 2F - 9, 1, 18, 0, 0x80FFFFFF);
+			p.texto("gruesa_13", placa, px + 12, y + cab / 2F + 5, ORO);
 		}
 		this.desplazable(p, cuerpo, x + m, y + cab + m, ancho - 2 * m, total - cab - m - (pie > 0 ? pie : m), 10);
 		if (pie > 0) {
@@ -952,7 +964,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				if (t.isEmpty()) {
 					p.texto("fina_12", "Escribe tres letras o más", x + 16, y + CAJA / 2F + 4, APAGADO);
 				}
-				p.objeto(CATALEJO, x + w - 18, y + CAJA / 2F, 20);
+				if (catalejo == null) {
+					catalejo = new ItemStack(Items.SPYGLASS);
+				}
+				p.objeto(catalejo, x + w - 18, y + CAJA / 2F, 20);
 			}
 			float techo = VentanaPropia.this.techo, suelo = VentanaPropia.this.suelo;
 			float y0 = Math.max(y, techo), y1 = Math.min(y + CAJA, suelo);

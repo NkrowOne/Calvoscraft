@@ -268,7 +268,7 @@ final class TarjetaJuego {
 		return quienes.size() == 1 ? "1 participante" : quienes.size() + " participantes";
 	}
 
-	private static int con(int color, float alfa) {
+	static int con(int color, float alfa) {
 		return Math.round(255 * alfa) << 24 | color & 0xFFFFFF;
 	}
 }

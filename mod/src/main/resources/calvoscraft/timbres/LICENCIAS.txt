@@ -5,10 +5,15 @@ Licencia Creative Commons Atribución 3.0: https://creativecommons.org/licenses/
 Cambios: se han elegido veintiuna notas a dos fuerzas, recortadas e igualadas de volumen.
 
 UNIVERSIDAD DE IOWA
-Las notas de la trompeta, el saxofón y el violín (trompeta/*.ogg, saxofon/*.ogg y violin/*.ogg) y las cuerdas de la guitarra (guitarra/*.ogg) son de
-Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre. Van recortadas, afinadas e igualadas de volumen.
-De ahí se han medido también los golpes del triángulo (musica/Triangulo.java) y la resonancia de la caja del violín (musica/Vara.java).
+Las cuerdas de la guitarra (guitarra/*.ogg) son de Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre.
+Van recortadas, afinadas e igualadas de volumen. De ahí se han medido también los golpes del triángulo (musica/Triangulo.java).
 https://theremin.music.uiowa.edu/MIS.html
+
+COLECCIONES DE DOMINIO PÚBLICO
+Cedidas con la licencia Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/. Van recortadas, afinadas e igualadas de volumen.
+Trompeta y violín (trompeta/*.ogg y violin/*.ogg): VSCO 2 Community Edition, de Versilian Studios, grabada por Sam Gossner y Simon Dalzell. https://github.com/sgossner/VSCO-2-CE
+Saxofón (saxofon/*.ogg): Bear Sax, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.bear-sax
+Acordeón (acordeon/*.ogg): Button accordion HN, grabado por Jeff Stauffer para FreePats. https://freepats.zenvoid.org/
 
 FREESOUND
 Grabaciones cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), recortadas e igualadas de volumen.
@@ -19,7 +24,7 @@ Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
 Pandereta: el_boss, 625651.
 Cencerro: Zott820, 213125.
 Bocina: loganzsound, 774253.
-Acordeón (medido): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
+Acordeón (medido, para los bajos de la mano izquierda): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
 Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
 
 La guitarra eléctrica y el teclado electrónico se calculan enteros, sin grabaciones de nadie.
@@ -28,3 +33,11 @@ CANCIONES PARA TOCAR
 La polca del puerro y el cancán (assets/calvoscraft/temas/puerro.ogg y cancan.ogg) son arreglos propios, tocados con las grabaciones de esta lista: se pueden repartir con el resto.
 La polca, «Ievan polkka», es una melodía popular finlandesa; va sin letra, porque la letra sí tiene autor. El cancán es de «Orfeo en los infiernos», de Jacques Offenbach (1819-1880).
 Las demás canciones van cifradas en mod/sonidos/temas (ver mod/sonidos/LEEME.md).
+Los instrumentos que acompañan en la polca, el cancán, «Trompetazo» y «Mala leche» son grabaciones de estas colecciones, todas con la licencia Creative Commons Zero:
+Orquesta y piano: VSCO 2 Community Edition, de Versilian Studios. https://github.com/sgossner/VSCO-2-CE
+Palmas, cencerro, congas y pandereta: VCSL, de Versilian Studios. https://github.com/sgossner/VCSL
+Batería: Virtuosity Drums, tocada por Austin McMahon. https://github.com/sfzinstruments/virtuosity_drums
+Guitarra eléctrica: Black And Green Guitars, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
+Bajo eléctrico: Growlybass, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.growlybass
+Saxo barítono: Bear Sax, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.bear-sax
+Acordeón de la polca: Button accordion HN, grabado por Jeff Stauffer para FreePats. https://freepats.zenvoid.org/
