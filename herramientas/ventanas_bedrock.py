@@ -566,29 +566,33 @@ BARRA = 20
 #: Y la del tiempo de un aviso: los mismos que AvisosBedrock.
 TIEMPO = 50
 ROJOS = {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36}
-#: Los puestos de la ruleta: las casillas, en el orden de juego/MesaRuleta.java; después, las cuatro fichas y los tres botones.
-CASILLAS, FICHAS, ORDENES = 44, 4, 3
+#: Los puestos de la ruleta: las casillas, en el orden de juego/Tapete.java; después, las cuatro fichas y los cuatro botones.
+CASILLAS, FICHAS, ORDENES = 49, 4, 4
 
 
 def ruleta():
     """El tapete, tumbado: en un móvil sobra ancho y falta alto."""
-    lado, alto, fuera = 30, 27, 23
+    lado, alto, fuera = 28, 27, 22
+    #: Lo que lleva la casilla, en la letra que manda Aspecto.casilla: su ficha y las de las líneas de su izquierda, de debajo y de la esquina.
+    lleva = lambda *cuales: "(" + " or ".join(f"({papel_} = '{chr(ord('a') + k)}')" for k in range(16) if any(k & q for q in cuales)) + ")"
 
     def casilla(n, x, y, ancho, alto, fondo, rotulo):
-        return {f"casilla_{n}@server_form.calvos_de_ruleta_{'numero' if n < 37 else 'grupo'}": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima"}}
+        return {f"casilla_{n}@server_form.calvos_de_ruleta_{'cero' if n == 0 else 'numero' if n < 37 else 'grupo' if n < 46 else 'fila'}": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima"}}
 
-    def plantilla(esquina, x, y):
+    def plantilla(esquina, x, y, lineas=False, talla=1.0):
         """Una casilla del tapete. Con una ficha encima (papel «b»), el rótulo se aparta a la esquina; lo que mide el hueco va escrito, porque el juego no admite variables en «offset»."""
-        rotulo = {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "visible": False}
-        con = lambda p: [vista(f"({papel_} = '{p}')")]
+        rotulo = {"type": "label", "text": "$rotulo", "color": BLANCO, "font_scale_factor": talla, "shadow": False, "localize": False, "layer": 5, "visible": False}
+        propia = lleva(1) if lineas else f"({papel_} = 'b')"
+        en_linea = lambda n, cual, x, y: {n: imagen("ruleta_ficha", (13, 13), **en("center", x, y), layer=7, visible=False, bindings=[vista(lleva(cual))])}
         return {"type": "panel", "controls": [
             DEL_BOTON,
             {"boton@common.button": {**tocar("casilla", "casilla", "casilla", size=["100% - 2px", "100% - 2px"]), "controls": [
                 {n: {"type": "image", "texture": t, "size": ["100%", "100%"]}} for n, t in (("default", "$fondo"), ("hover", "$encima"), ("pressed", "$encima"))]}},
-            {"rotulo": {**rotulo, "bindings": con("a")}},
-            {"apartado": {**rotulo, **en(esquina, x, y), "bindings": con("b")}},
-            {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 0, 0), layer=6, visible=False, bindings=con("b"))},
+            {"rotulo": {**rotulo, "bindings": [vista(f"(not {propia})")]}},
+            {"apartado": {**rotulo, **en(esquina, x, y), "bindings": [vista(propia)]}},
+            {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 0, 0), layer=6, visible=False, bindings=[vista(propia)])},
             {"cuanto": letra(precio_, TINTA, 0.6, **en("bottom_right", 0, -4), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
+            *((en_linea("izquierda", 2, -lado // 2, 0), en_linea("debajo", 4, 0, alto // 2), en_linea("esquina", 8, -lado // 2, alto // 2)) if lineas else ()),
         ]}
     tapete = [casilla(0, 0, 0, lado, 3 * alto, "ruleta_verde", "0")]
     for n in range(1, 37):
@@ -596,20 +600,22 @@ def ruleta():
         tapete.append(casilla(n, lado + c * lado, f * alto, lado, alto, "ruleta_rojo" if n in ROJOS else "ruleta_negro", str(n)))
     for k, rotulo in enumerate(("Del 1 al 12", "Del 13 al 24", "Del 25 al 36")):
         tapete.append(casilla(37 + k, lado + 4 * lado * k, 3 * alto, 4 * lado, fuera, "ruleta_verde", rotulo))
-    for k, (rotulo, fondo) in enumerate((("Par", "ruleta_verde"), ("Rojo", "ruleta_rojo"), ("Negro", "ruleta_negro"), ("Impar", "ruleta_verde"))):
-        tapete.append(casilla(40 + k, lado + 3 * lado * k, 3 * alto + fuera, 3 * lado, fuera, fondo, rotulo))
-    ancho = 13 * lado
-    fichas = [{f"ficha_{k}": {"type": "panel", "size": [40, 34], "collection_index": CASILLAS + k, "controls": [
+    for k, (rotulo, fondo) in enumerate((("Par", "ruleta_verde"), ("Rojo", "ruleta_rojo"), ("Negro", "ruleta_negro"), ("Impar", "ruleta_verde"), ("1 a 18", "ruleta_verde"), ("19 a 36", "ruleta_verde"))):
+        tapete.append(casilla(40 + k, lado + 2 * lado * (1, 2, 3, 4, 0, 5)[k], 3 * alto + fuera, 2 * lado, fuera, fondo, rotulo))
+    for k in range(3):
+        tapete.append(casilla(46 + k, 13 * lado, (2 - k) * alto, lado, alto, "ruleta_verde", "2 a 1"))
+    ancho = 14 * lado
+    fichas = [{f"ficha_{k}": {"type": "panel", "size": [33, 34], "collection_index": CASILLAS + k, "controls": [
         DEL_BOTON,
         {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=["100% - 3px", "100%"])},
         {"elegida": imagen("casilla_elegida", ("100% - 3px", "100%"), layer=3, bindings=[vista(f"({papel_} = 's')")])},
         {"dibujo": dibujo(26)}]}} for k in range(FICHAS)]
-    return {"calvos_de_ruleta_numero": plantilla("top_left", 4, 4), "calvos_de_ruleta_grupo": plantilla("left_middle", 8, 0), "calvos_ruleta": marco("ruleta", [ancho + 24, "96%"], [ancho + 24, 266], [
+    return {"calvos_de_ruleta_cero": plantilla("top_left", 4, 4), "calvos_de_ruleta_numero": plantilla("top_left", 4, 4, True), "calvos_de_ruleta_grupo": plantilla("left_middle", 5, 0), "calvos_de_ruleta_fila": plantilla("top_left", 3, 3, talla=0.75), "calvos_ruleta": marco("ruleta", [ancho + 24, "96%"], [ancho + 24, 266], [
         DEL_TITULO,
         {"tapete": {"type": "collection_panel", "collection_name": "form_buttons", "size": [ancho, 3 * alto + 2 * fuera], **en("top_middle", 0, 1), "controls": [{"pano": imagen("ruleta_pano", (ancho + 6, 3 * alto + 2 * fuera + 6), layer=0)}, *tapete]}},
         {"abajo": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 34], **en("bottom_middle", 0, 0), "collection_name": "form_buttons", "controls": [
-            *fichas, *(x for k in range(ORDENES) for x in ({f"aire_{k}": hueco(4)}, {f"orden_{k}@server_form.calvos_boton": {"collection_index": CASILLAS + FICHAS + k, "size": [58 if k < 2 else "fill", 30]}}))]}},
-        {"cuenta": letra(F, BLANCO, 0.9, **en("top_middle", 0, 3 * alto + 2 * fuera + 9), size=["100%", "default"], max_size=["100%", 22], text_alignment="center")},
+            *fichas, *(x for k in range(ORDENES) for x in ({f"aire_{k}": hueco(4)}, {f"orden_{k}@server_form.calvos_boton": {"collection_index": CASILLAS + FICHAS + k, "size": [50 if k < 3 else "fill", 30]}}))]}},
+        {"cuenta": letra(F, BLANCO, 0.9, **en("top_middle", 0, 3 * alto + 2 * fuera + 9), size=["100%", "default"], max_size=["100%", 40], text_alignment="center")},
     ], frase=False)}
 
 
