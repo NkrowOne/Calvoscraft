@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
@@ -171,9 +172,7 @@ public final class Recompensas {
 		i.set(DataComponents.LORE, new ItemLore(List.of(
 			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar " + m.a()), Botonera.linea("&7Úsalo en la mano para ponértelo")
 		)));
-		CompoundTag marca = new CompoundTag();
-		marca.putString(MARCA, j.getUUID().toString());
-		i.set(DataComponents.CUSTOM_DATA, CustomData.of(marca));
+		marcar(j, i);
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		if (dibujado) {
@@ -185,6 +184,39 @@ public final class Recompensas {
 			i.remove(DataComponents.ENCHANTABLE);
 		}
 		return i;
+	}
+
+	/**
+	 * Algo personal que se lleva en la cabeza. No protege, no se vende y solo lo puede llevar su dueño.
+	 * @param nombre con su color delante; @param liso el del gorro de cuero que recibe quien no ve los modelos propios
+	 */
+	static ItemStack gorro(ServerPlayer j, String nombre, String motivo, String modelo, int liso) {
+		boolean dibujado = PaqueteRecursos.tiene(j) || Bedrock.es(j);
+		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.LEATHER_HELMET);
+		i.set(DataComponents.ITEM_NAME, Texto.de(nombre));
+		i.set(DataComponents.LORE, new ItemLore(List.of(
+			Botonera.linea("&7De &f" + j.getGameProfile().name()), Botonera.linea("&7" + motivo), Botonera.linea("&7Úsalo en la mano para ponértelo")
+		)));
+		marcar(j, i);
+		i.set(DataComponents.MAX_STACK_SIZE, 1);
+		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		if (dibujado) {
+			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
+			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo));
+		} else {
+			i.set(DataComponents.DYED_COLOR, new DyedItemColor(liso));
+			i.remove(DataComponents.MAX_DAMAGE);
+			i.remove(DataComponents.DAMAGE);
+			i.remove(DataComponents.ENCHANTABLE);
+		}
+		return i;
+	}
+
+	/** Lo deja a su nombre: nadie más puede llevarlo ni venderlo. */
+	static void marcar(ServerPlayer j, ItemStack i) {
+		CompoundTag marca = new CompoundTag();
+		marca.putString(MARCA, j.getUUID().toString());
+		i.set(DataComponents.CUSTOM_DATA, CustomData.of(marca));
 	}
 
 	/** De quién es este premio, o null si no es uno. */

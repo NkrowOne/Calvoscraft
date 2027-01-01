@@ -688,6 +688,11 @@ final class JuguetesGrandes {
 		}
 	}
 
+	/** Un cohete suelto. @param forma la de {@link FireworkExplosion.Shape}; @param colores los de la explosión y, el último, el que deja al apagarse */
+	static void cohete(ServerLevel nivel, Vec3 p, Vec3 v, int forma, int... colores) {
+		nivel.addFreshEntity(new Cohete(nivel, p, v, new FireworkExplosion(FireworkExplosion.Shape.values()[forma], IntList.of(colores), IntList.of(colores[colores.length - 1]), true, forma == 1)));
+	}
+
 	/** Un cohete que estalla cuando le toca, sin hacer daño a nadie. */
 	private static final class Cohete extends FireworkRocketEntity {
 		static final int SUBE = 30;

@@ -280,9 +280,20 @@ public final class Vecinos {
 		return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(v.voz.mano)));
 	}
 
-	private static void crearSencillo(ServerLevel nivel, Vecino v) {
-		v.sencillo = new Adorno.Muneco(nivel, v.voz.nombre, Vida.VECINO, "{texture:\"minecraft:entity/player/wide/kai\",model:\"wide\"}", Adorno::sencillo)
+	private static Adorno.Muneco sencillo(ServerLevel nivel, Vecino v, String etiqueta) {
+		return new Adorno.Muneco(nivel, v.voz.nombre, etiqueta, "{texture:\"minecraft:entity/player/wide/kai\",model:\"wide\"}", Adorno::sencillo)
 			.vestir(v.voz.ropa.stream().mapToInt(Adorno::color).toArray());
+	}
+
+	/** Otro igual que él, para una escena: el que ven quienes juegan sin los gráficos del servidor. */
+	static Adorno.Muneco sencillo(ServerLevel nivel, String id, String etiqueta) {
+		Adorno.Muneco m = sencillo(nivel, de(id), etiqueta);
+		m.mirar(180);
+		return m;
+	}
+
+	private static void crearSencillo(ServerLevel nivel, Vecino v) {
+		v.sencillo = sencillo(nivel, v, Vida.VECINO);
 		v.sencillo.setItemSlot(EquipmentSlot.MAINHAND, enMano(v));
 		v.aplicar();
 		Vida.pasajera(nivel, v.sencillo);

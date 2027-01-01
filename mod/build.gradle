@@ -76,7 +76,7 @@ processResources {
     def mixins = lista.exists() ? new groovy.json.JsonSlurper().parse(lista).client : []
     def cliente = fileTree('src/main/java/gg/calvos/craft') {
         include 'cliente/**'
-        include mixins.collect { "mixin/${it}.java".toString() }
+        include mixins.collect { "mixin/${it.replace('.', '/')}.java".toString() }
     }
     inputs.files cliente
     filesMatching('calvoscraft/modpack.txt') {

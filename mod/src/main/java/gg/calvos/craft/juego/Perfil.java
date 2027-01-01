@@ -504,7 +504,11 @@ public final class Perfil {
 		}
 		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
 		Misiones.Cometido activa = Misiones.enMarcha(id), semanal = Serie.toca(id);
-		if (activa != null || (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
+		String fiesta = Fiestas.activa() ? Fiestas.paraHoy(j) : null;
+		if (fiesta != null) {
+			l.add(opcion(Forma.FILA, Fiestas.figura(), Fiestas.icono(), Fiestas.nombre(), fiesta, Fiestas.orden()).pulsa("Ver"));
+		}
+		if (activa != null && !activa.deFiesta() || activa == null && (misiones.van() < misiones.todos() || semanal != null) && Misiones.quedanHoy(id) > 0) {
 			Opcion m = activa == null && semanal != null
 				? opcion(Forma.FILA, "vecinos", "filled_map", Serie.NOMBRE, "Capítulo " + (semanal.n() + 1) + ", con " + Misiones.corto(semanal.quien()) + " · ¤" + semanal.paga(), "/misiones")
 				: opcion(Forma.FILA, "vecinos", "filled_map", activa == null ? "Misiones de los vecinos" : (activa.recado() ? "Recado de " : "Misión de ") + Misiones.corto(activa.quien()), misiones.detalle(), "/misiones");
@@ -531,6 +535,9 @@ public final class Perfil {
 		Monumento obra = Monumento.actual();
 		if (!obra.terminada()) {
 			l.add(opcion(Forma.FILA, "estatuas", "nether_star", obra.titular(), "Fase " + (obra.fase() + 1) + " de " + Monumento.FASES + ": faltan ¤" + Texto.numero(obra.meta() - obra.lleva()), "/monedas estatua").pulsa("Ver"));
+		}
+		if (Contrarreloj.premio(id) > 0) { // La última: solo si queda sitio.
+			l.add(opcion(Forma.FILA, Contrarreloj.FIGURA, "clock", Contrarreloj.NOMBRE, "Tu primera carrera de hoy · ¤" + Contrarreloj.premio(id), "/contrarreloj").pulsa("Ver"));
 		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));
@@ -645,7 +652,7 @@ public final class Perfil {
 		int casas = Casas.de(j.getUUID()).size();
 		for (Opcion o : List.of(
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", casas > 1 ? "Elige entre tus " + casas + " casas" : "Al lugar guardado", casas > 1 ? "/casa lista" : "/casa"),
-			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Establecer casa", "En tu ubicación actual", "/casa guardar"),
+			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Establecer casa", "Ubicación actual", "/casa guardar"),
 			opcion(Forma.AZULEJO, "base", "shield", "Mi base", Bases.tiene(j.getUUID()) ? "Centinela y torretas" : "Protege tu casa", "/base")
 		)) {
 			l.add(o.en("Mis casas"));
@@ -796,6 +803,7 @@ public final class Perfil {
 		if (Formularios.usa(j) && todos.stream().anyMatch(id -> Amistades.enLinea(yo, id))) {
 			otros.add(opcion(Forma.AZULEJO, "amigos", "filled_map", "Enviar mi ubicación", "A tus amigos en línea", "/amigos ubicacion"));
 		}
+		otros.add(opcion(Forma.AZULEJO, Invitados.FIGURA, "writable_book", Invitados.TITULO, Invitados.resumen(yo), Invitados.ABRIR));
 		otros.add(opcion(Forma.AZULEJO, "parcela", "oak_fence_gate", "Permisos", "Quién construye contigo", Permisos.ABRIR));
 		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		otros.add(opcion(Forma.AZULEJO, "monedas", "gold_ingot", MenuEnvios.MONEDAS, "A otro jugador", "/pagar"));

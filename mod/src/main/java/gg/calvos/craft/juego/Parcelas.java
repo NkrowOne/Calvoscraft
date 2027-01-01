@@ -133,6 +133,10 @@ public final class Parcelas {
 		public Map<String, Integer> baile = new TreeMap<>();
 		public int fotos;
 		public long diaFotos;
+		/** De las contrarreloj: su mejor tiempo en cada recorrido, en milésimas de segundo, las medallas que ha cobrado en cada uno y el último día que terminó una (ver Contrarreloj). */
+		Map<String, Integer> crono = new TreeMap<>();
+		Map<String, Integer> cronoMedallas = new TreeMap<>();
+		long diaCrono;
 		/** Las últimas fotos en las que ha salido (ver Fotomaton). */
 		List<Fotomaton.Foto> susFotos = new ArrayList<>();
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
@@ -151,6 +155,8 @@ public final class Parcelas {
 		public String mision;
 		/** El último capítulo de la historia semanal del que ya sabe (ver Serie). */
 		int serieAvisado;
+		/** La última fiesta que se le ha anunciado: «carnaval2027» (ver Fiestas). */
+		String fiestaAvisada;
 		public int paso;
 		public int base;
 		public int avance;
@@ -259,6 +265,13 @@ public final class Parcelas {
 		int activo = -1;
 		/** El momento de su primera entrada, en milisegundos, o 0 si aún no se ha mirado (ver Antiguedad). */
 		long alta;
+		/** Quién le habló del servidor, o null, si ya se ha cobrado por ello y si se le ha preguntado al entrar; y a quiénes ha traído, con el momento en que cobró por cada uno, o 0. Los teléfonos de lata, un bit por color: ganados y recibidos (ver Invitados). */
+		UUID invitador;
+		boolean invitadorPagado;
+		boolean invitadoPreguntado;
+		Map<UUID, Long> invitados = new HashMap<>();
+		int latas;
+		int latasDadas;
 		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
 		int entregadas;
 		/** Lo que ha pagado y lo que ha cobrado por artículos y encargos de otros jugadores en {@link #diaTratos} (ver Traspasos). */

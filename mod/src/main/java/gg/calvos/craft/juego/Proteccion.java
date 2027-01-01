@@ -502,6 +502,13 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			String crono = Contrarreloj.de(e);
+			if (crono != null) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuContrarreloj.ver(sp, Contrarreloj.Trazado.de(crono));
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Vecinos.hablar(sp, e);
@@ -539,7 +546,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Postes.de(e) != null)) {
+			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}

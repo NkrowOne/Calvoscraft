@@ -58,6 +58,10 @@ final class MenuMisiones {
 
 	/** @param puesto si en lugar de volver a la libreta se pasa a la tienda de quien lo encarga */
 	private static void abrir(ServerPlayer j, Misiones.Cometido que, boolean puesto) {
+		if (que.deFiesta()) { // El menú dibujado solo tiene la cara de quien cuenta su propia historia.
+			Fiestas.abrir(j, que, null);
+			return;
+		}
 		Mision m = new Mision(j, que, puesto);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())), "«" + m.saludo() + "»");
 	}
@@ -565,7 +569,7 @@ final class MenuMisiones {
 		static String primero(ServerPlayer j) {
 			UUID id = j.getUUID();
 			Misiones.Cometido activo = Misiones.enMarcha(id);
-			return activo != null ? activo.clave() : Serie.toca(id) != null ? Serie.CLAVE
+			return activo != null && !activo.deFiesta() ? activo.clave() : Serie.toca(id) != null ? Serie.CLAVE
 				: Misiones.vecinos().stream().filter(v -> !Misiones.terminada(id, v)).max(Comparator.comparingInt((String v) -> Misiones.hechos(id, v)).thenComparing(v -> -Misiones.vecinos().indexOf(v))).orElse(Serie.CLAVE);
 		}
 

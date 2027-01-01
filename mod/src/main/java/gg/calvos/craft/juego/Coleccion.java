@@ -15,6 +15,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -84,6 +85,13 @@ final class Coleccion {
 	record Grupo(String nombre, List<Pieza> piezas) {
 	}
 
+	private static final int CABEN = 16;
+
+	/** La cuadrícula admite dieciséis: cada fiesta y cada obra añaden los suyos, y los que no caben pasan a otra pestaña. */
+	private static Stream<Grupo> partir(String nombre, List<Pieza> l) {
+		return IntStream.rangeClosed(0, (l.size() - 1) / CABEN).mapToObj(i -> new Grupo(i == 0 ? nombre : nombre + " " + (i + 1), l.subList(i * CABEN, Math.min(l.size(), (i + 1) * CABEN))));
+	}
+
 	/** @param icono para quien no ve el dibujo */
 	enum Apartado {
 		TITULOS("Títulos", "Sin título", Items.NAME_TAG), GORROS("Gorros", "Ninguno", Items.GOLDEN_HELMET), AURAS("Auras", "Ninguna", Items.NETHER_STAR),
@@ -105,14 +113,19 @@ final class Coleccion {
 				case TITULOS -> List.of(
 					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
 					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList()),
-					new Grupo("Retos", List.of(rango(j), deLaCasa(j), currante(j), buenaPersona(j), campeon(j)))
+					new Grupo("Retos", List.of(rango(j), deLaCasa(j), currante(j), buenaPersona(j), campeon(j), unaYCarne(j)))
 				);
-				case GORROS -> List.of(
-					new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
-					new Grupo("Estatuas", Monumento.anunciadas().stream().flatMap(m -> Arrays.stream(Premio.values()).filter(p -> p.pieza(m) != null).map(p -> premio(j, m, p))).toList()),
-					// Tres como mucho: el menú de Java no enseña más pestañas a la vez.
-					new Grupo("Premios", Stream.concat(Misiones.vecinos().stream().map(v -> regalo(j, v)), Stream.of(corona(j))).toList())
-				);
+				// Tres pestañas: el menú de Java no enseña más a la vez.
+				case GORROS -> Stream.concat(
+					Stream.of(
+						new Grupo("Calvomática", Premios.gorros().stream().map(p -> gorro(j, p)).toList()),
+						new Grupo("Vecinos", Misiones.vecinos().stream().map(v -> regalo(j, v)).toList())
+					),
+					partir("Premios", Stream.of(
+						Monumento.anunciadas().stream().flatMap(m -> Arrays.stream(Premio.values()).filter(p -> p.pieza(m) != null).map(p -> premio(j, m, p))),
+						Stream.of(corona(j)), latas(j), Fiestas.premios(j.getUUID()).stream().map(f -> deFiesta(j, f))
+					).flatMap(x -> x).toList())
+				).toList();
 				case AURAS -> List.of(new Grupo("Calvomática", Stream.concat(Premios.AURAS.stream(), Stream.of(Rango.AURA)).map(a -> aura(j, a)).toList()));
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
 				case ESTATUAS -> Stream.concat(
@@ -224,6 +237,17 @@ final class Coleccion {
 		);
 	}
 
+	/** El de quien trae a un amigo, y el de ese amigo. */
+	private static Pieza unaYCarne(ServerPlayer j) {
+		Capricho x = Invitados.UNA_Y_CARNE;
+		boolean suyo = Clase.TITULO.tiene(j.getUUID(), x), puesto = suyo && x.equals(Clase.TITULO.puesto(j.getUUID()));
+		return new Pieza(
+			"titulo/" + x.clave(), x.nombre(), x.color(), "&c", Items.NAME_TAG, "Trae a un amigo. Cuando juegue " + Invitados.HORAS + " horas, lo ganáis los dos.",
+			puesto ? "En uso" : suyo ? "Conseguido" : "Con un amigo", puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA,
+			suyo ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Traer a un amigo", Invitados::abrir)
+		);
+	}
+
 	// --- Auras ----------------------------------------------------------------------------------------------
 
 	private static Accion calvomatica() {
@@ -282,10 +306,10 @@ final class Coleccion {
 
 	// --- Lo que se lleva en la cabeza -------------------------------------------------------------------------
 
-	private enum Sitio { CABEZA, ENCIMA, BAUL, NINGUNO }
+	enum Sitio { CABEZA, ENCIMA, BAUL, NINGUNO }
 
 	/** Los gorros son objetos: se reconocen por su nombre de serie, que un yunque no cambia. */
-	private static Predicate<ItemStack> es(String nombre) {
+	static Predicate<ItemStack> es(String nombre) {
 		return i -> {
 			Component n = i.get(DataComponents.ITEM_NAME);
 			return n != null && i.has(DataComponents.EQUIPPABLE) && n.getString().equals(nombre);
@@ -293,7 +317,7 @@ final class Coleccion {
 	}
 
 	/** Mientras construye, su inventario es el que tiene guardado. */
-	private static Sitio donde(ServerPlayer j, Predicate<ItemStack> es) {
+	static Sitio donde(ServerPlayer j, Predicate<ItemStack> es) {
 		Map<Integer, ItemStack> lleva = Obra.lleva(j);
 		return es.test(lleva.getOrDefault(CASCO, ItemStack.EMPTY)) ? Sitio.CABEZA : lleva.values().stream().anyMatch(es) ? Sitio.ENCIMA : Baul.hay(j, es) ? Sitio.BAUL : Sitio.NINGUNO;
 	}
@@ -413,6 +437,32 @@ final class Coleccion {
 			!falta ? "Se la quitaste al Rey Creeper. Es decorativa: no protege." : ganado ? "Se la quitaste al Rey Creeper. No está ni en tu inventario ni en tu baúl." : "Para quien derrota al Rey Creeper en el asalto del sábado.",
 			!falta ? pie(s) : ganado ? "Guardada fuera" : "Rey Creeper", falta && ganado ? Estado.TIENE : estado(s),
 			!falta ? ponerse(j, es, s, null) : ganado ? Accion.nada("Búscala y tráela") : Accion.ir("Ver los juegos", MenuJuegos::abrir)
+		);
+	}
+
+	/** El azul solo lo puede ganar quien llega con un amigo: los demás no lo ven. */
+	private static Stream<Pieza> latas(ServerPlayer j) {
+		UUID id = j.getUUID();
+		return Arrays.stream(Invitados.Lata.values()).filter(l -> l == Invitados.Lata.NARANJA || l.ganada(id) || Invitados.recien(id)).map(l -> personal(
+			j, l.modelo(), l.nombre, l.color, l.ganada(id), l == Invitados.Lata.NARANJA ? "Trae a un amigo. Cuando juegue " + Invitados.HORAS + " horas, tendréis uno cada uno, a juego." : "Juega " + Invitados.HORAS + " horas tras decir quién te ha invitado.",
+			"A juego con el de tu amigo. Os une un cordel al estar cerca.", "Con un amigo", () -> l.objeto(j), Accion.ir("Traer a un amigo", Invitados::abrir)
+		));
+	}
+
+	private static Pieza deFiesta(ServerPlayer j, Fiestas.Premio f) {
+		return personal(
+			j, f.modelo(), f.nombre(), 0xC79BFF, f.ganado(), "Completa la historia de " + f.fiesta() + ". No volverá a salir.", f.motivo() + ". No protege.", "Hasta que acabe",
+			() -> f.objeto().apply(j), Accion.ir("Ver la fiesta", f.abrir())
+		);
+	}
+
+	/** Lo que solo puede llevar quien lo ganó, que se recupera si lo pierde. */
+	private static Pieza personal(ServerPlayer j, String modelo, String nombre, int color, boolean ganado, String como, String que, String pide, Supplier<ItemStack> objeto, Accion ir) {
+		Predicate<ItemStack> es = es(nombre).and(i -> j.getUUID().equals(Recompensas.dueno(i)));
+		Sitio s = ganado ? donde(j, es) : Sitio.NINGUNO;
+		return new Pieza(
+			modelo, nombre, color, "&e", Items.LEATHER_HELMET, ganado ? que : como, !ganado ? pide : s == Sitio.NINGUNO ? "Conseguido" : pie(s),
+			!ganado ? Estado.FALTA : s == Sitio.CABEZA ? Estado.EN_USO : Estado.TIENE, ganado ? ponerse(j, es, s, objeto) : ir
 		);
 	}
 

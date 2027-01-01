@@ -20,12 +20,13 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro", "carnaval")  # las que ningún cofre lleva en su título: no gastan letra
+CON_LETRA = ("mapa_correo", "juego_contrarreloj")  # salvo estas, que van en la cabecera de su propio menú
 
 
 def sola(k):
-    """Si no gasta letra. «Correo» tiene su propio menú."""
-    return k.startswith(SOLO_VENTANA) and k != "mapa_correo"
+    """Si no gasta letra."""
+    return k.startswith(SOLO_VENTANA) and k not in CON_LETRA
 
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
@@ -1095,6 +1096,40 @@ def juego_guardia():
 
 
 @icono
+def juego_contrarreloj():
+    """Un cronómetro de oro en marcha, con una bandera de meta detrás."""
+    m = Mini(25, 26, 14)
+    LETRA.update({"1": (38, 176, 178), "2": (24, 138, 146), "3": (30, 52, 92)})
+    g = dict(gira=(0, 0, -18), centro=(6, 8, 4))
+    m.caja(5.4, -2, 3.4, 6.8, 25, 4.8, MADERA, **g)
+    m.caja(5, 24.6, 3, 7.2, 26.4, 5.2, ORO, **g)
+    m.caja(6.8, 14, 3.8, 16.6, 24, 4.5, BLANCO, ["wwnnwwnnww", "wwnnwwnnww", "nnwwnnwwnn", "nnwwnnwwnn", "wwnnwwnnww", "wwnnwwnnww", "nnwwnnwwnn", "nnwwnnwwnn", "wwnnwwnnww", "wwnnwwnnww"], liso=True, **g)
+    lado, medio = 20, 9.5
+    filas = []
+    for f in range(lado):
+        fila = ""
+        for c in range(lado):
+            x, y = c - medio, medio - f
+            r, a = math.hypot(x, y), math.degrees(math.atan2(x, y)) % 360
+            marca = min(a % 90, 90 - a % 90) * r * math.pi / 180 < 0.75
+            fila += "." if r > 9.9 else "O" if r > 8.9 else "o" if r > 7.5 else "3" if r > 5.8 and marca else "c" if r > 5.8 else "1" if a < 130 else "w"
+        filas.append(fila)
+    for f, fila in enumerate(reversed(filas)):
+        k, fin = len(fila) - len(fila.lstrip(".")), len(fila.rstrip("."))
+        m.caja(k * 0.9 - 11, f * 0.9 - 0.5, -3.4, fin * 0.9 - 11, (f + 1) * 0.9 - 0.5, 0.4, ORO2, [fila[k:fin]], liso=True)
+    c = (-2, 8.5, -4)
+    m.caja(-2.6, 7.6, -4.2, -1.4, 14.2, -3.4, ROJO, gira=(0, 0, -130), centro=c, liso=True)
+    m.caja(-3.3, 7.2, -4.6, -0.7, 9.8, -3.4, ORO, liso=True)
+    m.caja(-3.4, 17.2, -2.8, -0.6, 19.6, -0.2, ORO2)
+    m.caja(-4.6, 19.6, -3.6, 0.6, 22, 0.6, ORO)
+    for q in (-1, 1):
+        m.caja(-3.2, 17, -2.6, -0.8, 21, -0.4, HIERRO, gira=(0, 0, 40 * q), centro=c)
+    for k in "123":
+        LETRA.pop(k)
+    return m
+
+
+@icono
 def juego_dice():
     """El micrófono del presentador, sobre los cuatro colores del plató."""
     m = Mini(23, 30, 24)
@@ -1362,6 +1397,30 @@ def carrera():
 
 
 @icono
+def carnaval():
+    """La máscara de Carnaval: media de rombos y media lisa, con tres plumas."""
+    m = Mini(19, 24, 10)
+    MAGENTA, UVA, TURQUESA, AMBAR = (232, 52, 116), (120, 58, 176), (38, 196, 184), (255, 198, 46)
+    antes = {c: LETRA[c] for c in "1234" if c in LETRA}
+    LETRA.update({"1": MAGENTA, "2": UVA, "3": (246, 240, 228), "4": (222, 212, 196)})
+    m.caja(-6, 1, -0.4, 6, 12, 1.6, ORO2)
+    cara = ["121121333333", "212112333333", "121121333333", "112211333333", "1nnn1233nnn3", "1nnnn13nnnn3", "11nn2133nn33", "212112333333", "112121333333", "1211rrRR3333", "21121rR33333", "112112333333"]
+    m.caja(-5.4, 1.5, -1.8, 5.4, 12.3, -0.4, UVA, cara)
+    for c in "1234":
+        LETRA.pop(c)
+    LETRA.update(antes)
+    m.caja(-6, 12, -2, 6, 13.4, 1.8, ORO)
+    m.caja(-0.9, 4.6, -3, 0.9, 8, -1.8, CREMA, gira=(-14, 0, 0))
+    for x, grados, alto, color in ((-3, 30, 6.4, MAGENTA), (3, -30, 6.4, TURQUESA), (0, 0, 7.4, AMBAR)):
+        g = dict(gira=(0, 0, grados), centro=(x, 12, 0))
+        m.caja(x - 1.5, 13, -0.6, x + 1.5, 13 + alto - 1.6, 0.6, color, **g)
+        m.caja(x - 0.9, 13 + alto - 1.6, -0.6, x + 0.9, 13 + alto, 0.6, color, **g)
+        m.caja(x - 0.3, 13, -0.9, x + 0.3, 13 + alto - 2.4, -0.6, tuple(min(255, v + 46) for v in color), liso=True, **g)
+    m.caja(-1.6, 12, -2.8, 1.6, 15, -1.6, TURQUESA, liso=True)
+    return m
+
+
+@icono
 def fiesta():
     """Una bola de espejos encendida, colgada sobre una pista de losetas de colores."""
     m = Mini(25, 28, 14)
@@ -1462,6 +1521,30 @@ class Retratada(Mini):
         hoja = Image.new("RGBA", (lado, lado))
         hoja.alpha_composite(im, ((lado - im.width) // 2, lado - im.height - lado // 92))
         return hoja
+
+
+@icono
+def latas():
+    """Dos latas unidas por un cordel, el teléfono de «Trae a un amigo»."""
+    m = Mini(25, 20, 16)
+    CORDEL = (240, 218, 166)
+    def lata(x, y, z, color, grados):
+        g = dict(gira=(0, 0, grados), centro=(x, y + 5, z))
+        for w, d in ((4.6, 2.4), (2.4, 4.6), (3.7, 3.7)):
+            for y0, y1, tono, r in ((0, 1, HIERRO, 0.3), (1, 3.6, color, 0), (3.6, 5.8, CREMA, 0), (5.8, 8.6, color, 0), (8.6, 9.6, HIERRO, 0.3)):
+                m.caja(x - w - r, y + y0, z - d - r, x + w + r, y + y1, z + d + r, tono, **g)
+            m.caja(x - w + 0.7, y + 9.5, z - d + 0.7, x + w - 0.7, y + 9.7, z + d - 0.7, PIEDRA2, **g)
+        m.caja(x - 0.9, y + 9.6, z - 0.9, x + 0.9, y + 10.8, z + 0.9, CORDEL, **g)
+    lata(-6.4, 0, -1, (244, 128, 36), 12)
+    lata(6.4, 4.6, 2, (48, 136, 238), -12)
+    # El cordel va de una tapa a la otra, con comba.
+    a, b, n = (-8.6, 10.4, -1), (8.8, 15, 2), 14
+    puntos = [tuple(p + (q - p) * k / n for p, q in zip(a, b)) for k in range(n + 1)]
+    puntos = [(x, y + 20 * (k / n) * (1 - k / n) * (0.9 if k <= n else 1), z) for k, (x, y, z) in enumerate(puntos)]
+    for (x0, y0, z0), (x1, y1, z1) in zip(puntos, puntos[1:]):
+        largo, c = math.hypot(x1 - x0, y1 - y0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+        m.caja(c[0] - largo / 2 - 0.2, c[1] - 0.5, c[2] - 0.5, c[0] + largo / 2 + 0.2, c[1] + 0.5, c[2] + 0.5, CORDEL, gira=(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0))), centro=c, liso=True)
+    return m
 
 
 @icono
