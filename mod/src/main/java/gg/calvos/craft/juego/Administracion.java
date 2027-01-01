@@ -116,7 +116,7 @@ final class Administracion {
 		new String[] {"Recuento", """
 			&fEn &eRecuento &fves cuántas personas distintas entran, con qué juegan y qué parcelas quedan. Quien ha unido sus cuentas de Java y Bedrock cuenta una sola vez.
 			&eCuántos vuelven &freúne a los jugadores nuevos por la semana en que llegaron. &aAl día siguiente &fson los que entraron el día después del primero, y &aA la semana&f, los que entraron entre 7 y 13 días después.
-			&ePrimeros pasos &fmuestra qué paso tienen pendiente. Si muchos se quedan en el mismo, conviene revisarlo.
+			&ePrimeros pasos &fmuestra qué sellos del pasaporte consiguen los jugadores nuevos. Si casi nadie logra uno, conviene revisarlo.
 			&eA qué horas &fseñala cuándo hay más gente a la vez.""", "target"},
 		new String[] {"Deshacer destrozos", """
 			&f1. Ve al lugar del destrozo y abre &eDestrozos&f.

@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
@@ -47,7 +48,7 @@ import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Si la gente vuelve: {@code /admin recuento}. En world/calvoscraft/recuento.json se guarda, de cada cuenta, solo su identificador, qué días ha entrado y
- * con qué juega. El día de su primera entrada ya lo tiene {@link Parcelas.Cuenta#alta}, y los primeros pasos, {@link Parcelas.Cuenta#guia}.
+ * con qué juega. El día de su primera entrada ya lo tiene {@link Parcelas.Cuenta#alta}, y los sellos de su pasaporte, {@link Parcelas.Cuenta#sellos}.
  */
 public final class Recuento {
 	/**
@@ -63,8 +64,6 @@ public final class Recuento {
 	/** Las horas de cada franja. */
 	private static final int FRANJA = 3;
 	private static final int MINUTO = 1200;
-	/** Quien ya ha dado todos los primeros pasos. */
-	private static final int COMPLETOS = Seguimiento.SALVAJE + 1;
 	private static final String FIGURA = "amigos";
 	private static final Locale ESPANOL = Locale.of("es", "ES");
 	private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("d 'de' MMMM", ESPANOL), CORTA = DateTimeFormatter.ofPattern("d MMM", ESPANOL), DIA = DateTimeFormatter.ofPattern("EEEE d", ESPANOL);
@@ -135,8 +134,13 @@ public final class Recuento {
 	/** Quienes entraron por primera vez la misma semana. Los «de» son cuántos han tenido ya el plazo entero para volver. */
 	private static final class Grupo {
 		int nuevos, conParcela, dia, deDia, semana, deSemana;
-		/** Cuántos tienen pendiente cada uno de los primeros pasos y, al final, cuántos ninguno. */
-		final int[] pasos = new int[COMPLETOS + 1];
+		/** Cuántos tienen cada sello del pasaporte y, al final, cuántos los tienen todos. */
+		final int[] sellos = new int[Recorrido.TODOS + 1];
+
+		void sumar(Grupo otro) {
+			this.nuevos += otro.nuevos;
+			Arrays.setAll(this.sellos, i -> this.sellos[i] + otro.sellos[i]);
+		}
 	}
 
 	private static Datos datos = new Datos();
@@ -277,11 +281,13 @@ public final class Recuento {
 				return;
 			}
 			Grupo g = l.get((int) hace);
-			int guia = Parcelas.cuenta(id).guia, paso = (guia & Seguimiento.ESTRENO) == 0 ? COMPLETOS : Integer.numberOfTrailingZeros(~guia);
 			g.nuevos++;
-			g.pasos[paso]++;
+			for (Recorrido.Sello s : Recorrido.Sello.values()) {
+				g.sellos[s.ordinal()] += Recorrido.tiene(id, s) ? 1 : 0;
+			}
+			g.sellos[Recorrido.TODOS] += Recorrido.completo(id) ? 1 : 0;
 			// También quien la consiguió y la ha dejado.
-			if (paso == COMPLETOS || (guia >> Seguimiento.PARCELA & 1) == 1 || !Parcelas.de(id).isEmpty()) {
+			if (Recorrido.tiene(id, Recorrido.Sello.PARCELA) || !Parcelas.de(id).isEmpty()) {
 				g.conParcela++;
 			}
 			if (p.primero + D1 < hoy) {
@@ -354,7 +360,7 @@ public final class Recuento {
 		ventana(
 			j, "Recuento de jugadores", cuerpo, List.of(
 				boton("recovery_compass", "Cuántos vuelven", "&7Los nuevos de cada semana", 150, orden("/admin recuento vuelven")),
-				boton("leather_boots", "Primeros pasos", "&7Dónde se quedan los nuevos", 150, orden("/admin recuento pasos")),
+				boton("leather_boots", "Primeros pasos", "&7Qué hacen los nuevos", 150, orden("/admin recuento pasos")),
 				boton("clock", "A qué horas", "&7Cuándo hay más gente", 150, orden("/admin recuento horas"))
 			), "/admin"
 		);
@@ -381,23 +387,33 @@ public final class Recuento {
 		);
 	}
 
+	/** Qué hacen los que llegan: los sellos de su pasaporte. */
 	static void pasos(ServerPlayer j) {
 		List<Grupo> grupos = grupos();
+		Grupo nada = new Grupo(), todos = new Grupo();
+		grupos.forEach(todos::sumar);
+		List<Grupo> columnas = List.of(grupos.getFirst(), grupos.size() > 1 ? grupos.get(1) : nada, todos);
 		List<List<String>> filas = new ArrayList<>();
-		for (int hace = 0; hace < grupos.size(); hace++) {
-			if (grupos.get(hace).nuevos > 0) {
-				List<String> fila = new ArrayList<>(List.of(semana(hace)));
-				Arrays.stream(grupos.get(hace).pasos).forEach(n -> fila.add("" + n));
-				filas.add(fila);
-			}
+		filas.add(fila("Jugadores nuevos", columnas, g -> "" + g.nuevos));
+		for (Recorrido.Sello s : Recorrido.Sello.values()) {
+			filas.add(fila(s.nombre, columnas, g -> sello(g, s.ordinal())));
 		}
+		filas.add(fila("Los doce sellos", columnas, g -> sello(g, Recorrido.TODOS)));
 		ventana(
 			j, "Primeros pasos", List.of(
-				texto("&fEn qué paso se han quedado los jugadores nuevos de cada semana."),
-				filas.isEmpty() ? texto("&7Todavía no ha llegado nadie nuevo.") : tabla(j, "Semana:110,Ivy:60,Parcela:80,Baúl:65,Mercado:80,Mundo libre:100,Completos", filas),
+				texto("&fCuántos jugadores nuevos tienen cada sello del pasaporte, según cuándo llegaron."),
+				todos.nuevos == 0 ? texto("&7Todavía no ha llegado nadie nuevo.") : tabla(j, "Sello:150,Esta semana:110,La anterior:110,Las últimas ocho", filas),
 				desde("Quienes ya habían entrado antes no salen aquí.")
 			), List.of(), "/admin recuento"
 		);
+	}
+
+	private static List<String> fila(String nombre, List<Grupo> columnas, Function<Grupo, String> que) {
+		return Stream.concat(Stream.of(nombre), columnas.stream().map(que)).toList();
+	}
+
+	private static String sello(Grupo g, int cual) {
+		return g.nuevos == 0 ? "" : g.sellos[cual] + porcentaje(g.sellos[cual], g.nuevos);
 	}
 
 	static void horas(ServerPlayer j) {
