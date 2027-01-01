@@ -547,7 +547,7 @@ public final class Perfil {
 		for (Opcion o : List.of(
 			opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", Baul.usados(j) + " de " + Baul.huecos(j.getUUID()) + " huecos usados", "/baul").enCiudad(j),
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", "Al lugar que guardaste", "/casa"),
-			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Guardar casa", "Podrás volver aquí", "/casa guardar"),
+			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Establecer casa", "En tu ubicación actual", "/casa guardar"),
 			opcion(Forma.AZULEJO, "base", "shield", "Mi base", Bases.tiene(j.getUUID()) ? "Centinela y torretas" : "Protege tu casa", "/base")
 		)) {
 			l.add(o.en("Mis objetos"));

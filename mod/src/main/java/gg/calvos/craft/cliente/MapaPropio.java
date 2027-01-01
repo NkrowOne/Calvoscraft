@@ -12,8 +12,11 @@ import gg.calvos.craft.red.PideGentePayload;
 import gg.calvos.craft.red.PideGentePayload.Que;
 import gg.calvos.craft.red.SitioPayload;
 import gg.calvos.craft.red.TumbasPayload;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -32,6 +35,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -62,12 +66,14 @@ import xaero.map.radar.tracker.PlayerTrackerMapElement;
  * que admite coordenadas y nombres de jugadores. Los sitios se envían a los amigos, nunca al chat de todos. En otros servidores y en un mundo propio, Xaero queda como es.
  */
 public final class MapaPropio {
-	private static final String PISTA = "Busca un sitio, un jugador o X Z", PISTA_AMIGO = "Escribe tres letras del nombre";
+	private static final String PISTA = "Busca un sitio, un jugador o X Z", NUEVA = "nueva", PISTA_AMIGO = "Escribe tres letras del nombre";
 	/** Cuánto se espera tras la última letra antes de buscar, y cada cuánto se renueva la lista de amigos. */
 	private static final long LETRA = 200, RENUEVA = 2000;
 	/** Con más amigos sin conexión, salen todos juntos en una fila que se despliega; y los que caben en un menú. */
 	private static final int AUSENTES = 3, EN_MENU = 8;
-	private static final int ANCHO = 292, MARGEN = 14, CABECERA = 48, FILA = 42, TITULO = 30, MENU = 226, OPCION = 30, CONTACTO = 292, ACCION = 74;
+	private static final int ANCHO = 292, MARGEN = 14, CABECERA = 48, FILA = 42, TITULO = 30, MENU = 226, OPCION = 30, CONTACTO = 292, ACCION = 74, PESTANA = 18, PESTANA_ALTO = 64;
+	/** Lo que tarda el panel en plegarse o desplegarse, en milisegundos. */
+	private static final float PLIEGA = 260;
 
 	/** Los datos que Xaero no publica. Si una versión nueva los cambia, su mapa se queda como es en vez de cerrar el juego. */
 	private static Field camaraX, camaraZ, destino, escala, zoom, fija, senalado, bloqueX, bloqueY, bloqueZ;
@@ -103,6 +109,9 @@ public final class MapaPropio {
 		void pintar(Pintor p, float x, float y);
 	}
 
+	/** Cómo dejó el jugador el panel la última vez. Solo lo cambia la pestaña; null si aún no se ha leído. */
+	private static Boolean recordado;
+
 	private final GuiMap pantalla;
 	private final Campo buscador = new Campo(PISTA, "", PideGentePayload.LARGO);
 	private final List<Zona> zonas = new ArrayList<>();
@@ -113,6 +122,9 @@ public final class MapaPropio {
 	private boolean mano, escribiendo;
 	private String nota;
 	private float notaY;
+	private boolean notaIzquierda, plegado = plegadoDeSerie();
+	/** De 0, plegado, a 1, desplegado. */
+	private float abre = this.plegado ? 0 : 1;
 	/** El panel se está usando para añadir a un amigo; y si se han desplegado los que no están en línea. */
 	private boolean anade, ausentes, enviadas;
 	/** Lo último que se ha pedido al servidor, y cuándo se escribió la última letra. */
@@ -130,7 +142,7 @@ public final class MapaPropio {
 	private long espera, avisoHasta;
 	private String aviso;
 	/** De qué hablan esas respuestas. */
-	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|paquetes|voz|grupo|llamando|llamada)\\b"),
+	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|voz|grupo|llamando|llamada)\\b"),
 		PETICION = Pattern.compile("\\b(tu|otra) peticion\\b");
 	/** A quién se le ha pedido un viaje, y hasta cuándo puede contestar. */
 	private static String pedidoA = "";
@@ -293,8 +305,51 @@ public final class MapaPropio {
 		return deXaero(e);
 	}
 
+	private static Path marca() {
+		return FabricLoader.getInstance().getConfigDir().resolve("calvoscraft-mapa.txt");
+	}
+
+	private static boolean plegadoDeSerie() {
+		if (recordado == null) {
+			try {
+				recordado = Files.exists(marca()) && Files.readString(marca()).strip().equals("panel=plegado");
+			} catch (IOException e) {
+				recordado = false;
+			}
+		}
+		return recordado;
+	}
+
+	private void plegar() {
+		this.plegado = !this.plegado;
+		this.menu = List.of();
+		if (this.plegado && this.anade) {
+			this.anadir(false);
+		}
+		recordado = this.plegado;
+		try {
+			Files.writeString(marca(), "panel=" + (this.plegado ? "plegado" : "desplegado") + "\n");
+		} catch (IOException e) {
+			CalvosCraft.LOG.warn("No se ha podido anotar cómo queda el panel del mapa", e);
+		}
+	}
+
+	/** Dónde empieza el panel: al plegarse, sale por la izquierda. */
+	private float panelX() {
+		float k = this.abre * this.abre * (3 - 2 * this.abre);
+		return MARGEN - (1 - k) * (MARGEN + ANCHO);
+	}
+
+	/** Desde dónde queda libre el mapa. */
+	private float libre() {
+		return Math.max(MARGEN, this.panelX() + ANCHO + 12);
+	}
+
 	/** Para añadir a un amigo, el panel solo enseña jugadores. */
 	private void anadir(boolean si) {
+		if (si) {
+			this.plegado = false; // Hay que escribir en él. No cambia lo que se recuerda.
+		}
 		this.anade = si;
 		this.quiere = this.baja = 0;
 		this.buscador.vaciar();
@@ -320,11 +375,13 @@ public final class MapaPropio {
 			}
 			return;
 		}
-		this.filas().stream().flatMap(g -> g.filas.stream()).filter(f -> f.centrar != null).findFirst().ifPresent(f -> f.centrar.run());
+		this.filas().stream().flatMap(g -> g.filas.stream()).filter(f -> f.centrar != null && !f.clave.equals(NUEVA)).findFirst().ifPresent(f -> f.centrar.run());
 	}
 
 	private boolean enElPanel(float x, float y) {
-		return x >= MARGEN && x < MARGEN + ANCHO && y >= MARGEN && y < MARGEN + this.panelAlto;
+		float borde = this.panelX() + ANCHO, medio = MARGEN + this.panelAlto / 2;
+		return x < borde && x >= borde - ANCHO && y >= MARGEN && y < MARGEN + this.panelAlto
+			|| x >= borde && x < borde + PESTANA && Math.abs(y - medio) < PESTANA_ALTO / 2F;
 	}
 
 	private boolean pulsar(MouseButtonEvent e) {
@@ -662,7 +719,6 @@ public final class MapaPropio {
 		}
 		hace.add(p.enLinea() ? new Accion("mapa_mensaje", "Escribir un mensaje", () -> escribir("/mensaje " + n + " ")) : new Accion("mapa_correo", "Enviar un correo", () -> escribir("/correo enviar " + n + " ")));
 		if (!nuevo) {
-			hace.add(new Accion("paquetes", "Enviar un paquete", () -> this.mandar("paquetes enviar " + n)));
 			hace.add(new Accion("monedas", "Enviar monedas", () -> Minecraft.getInstance().gui.setScreen(CasillaPropia.monedas(this.pantalla, n, cuantas -> this.mandar("pagar " + n + " " + cuantas)))));
 			if (p.enLinea() && p.trato() == Trato.MUTUO && GentePropia.permisos != null) {
 				hace.add(new Accion("juegos", "Invitar a jugar", () -> this.orden("juegos invitar " + n)));
@@ -869,8 +925,8 @@ public final class MapaPropio {
 		}
 		int cuantas = casas.size(), caben = LugaresPropios.casas;
 		if (busca.isEmpty() && (caben == 0 || cuantas < caben)) {
-			casas.add(new Fila("nueva", cuantas == 0 ? "Guarda tu casa" : "Otra casa", "Donde estás ahora", "", (p, x, y) -> p.figura("cama", x - 16, y - 16, 32),
-				null, "Guardar", false, () -> this.nombrar(null, n -> this.deCasa("guardar " + n)), null));
+			Runnable nueva = () -> this.nombrar(null, n -> this.deCasa("guardar " + n));
+			casas.add(new Fila(NUEVA, "Establecer mi ubicación como casa", "", "", (p, x, y) -> p.figura("cama", x - 16, y - 16, 32), nueva, "+", false, nueva, null));
 		}
 		List<TumbasPayload.Tumba> tumbas = TumbasPropias.sitios;
 		if (!tumbas.isEmpty()) {
@@ -899,7 +955,7 @@ public final class MapaPropio {
 				l.add(new Grupo("Te han enviado", enviados, null));
 			}
 			l.add(new Grupo("Viajar", viajes, null));
-			l.add(new Grupo(caben == 0 ? "Mis casas" : "Mis casas · " + cuantas + " de " + caben, casas, null));
+			l.add(new Grupo("Mis casas (" + cuantas + (caben == 0 ? ")" : "/" + caben + ")"), casas, null));
 			if (GentePropia.disponible()) {
 				l.add(this.grupoAmigos(amigos));
 			}
@@ -984,6 +1040,8 @@ public final class MapaPropio {
 		this.zonas.clear();
 		this.mano = false;
 		this.nota = null;
+		this.notaIzquierda = false;
+		this.abre = Math.clamp(this.abre + (this.plegado ? -1 : 1) * this.paso * 90 / PLIEGA, 0, 1);
 		this.renovar(ahora);
 		g.nextStratum();
 		Pintor p = new Pintor(g);
@@ -993,12 +1051,16 @@ public final class MapaPropio {
 		VentanaPropia.tintar(Tinte.AZUL);
 		this.lugares(p);
 		this.pie(p);
-		this.panel(p);
+		this.panelAlto = p.alto - 2 * MARGEN;
+		this.pestana(p);
+		if (this.abre > 0) {
+			this.panel(p);
+		}
 		this.controles(p);
 		float bajan = this.tarjetas(p);
 		this.aviso(p, ahora, bajan > MARGEN);
 		if (this.nota != null && this.menu.isEmpty()) {
-			float w = p.mide("gruesa_13", this.nota) + 20, x = p.ancho - MARGEN - 38 - 10 - w;
+			float w = p.mide("gruesa_13", this.nota) + 20, x = this.notaIzquierda ? this.panelX() + ANCHO + PESTANA + 8 : p.ancho - MARGEN - 38 - 10 - w;
 			Etiqueta.caja(p, x, this.notaY - 14, w, 28);
 			p.texto("gruesa_13", this.nota, x + 10, this.notaY + 4.5F, VentanaPropia.BLANCO);
 		}
@@ -1058,7 +1120,7 @@ public final class MapaPropio {
 	/** Abajo, qué coordenadas hay bajo el ratón y para qué sirve el clic derecho. */
 	private void pie(Pintor p) {
 		String donde = Puntos.escribir(entero(bloqueX), entero(bloqueY), entero(bloqueZ)), clic = "Clic derecho: guardar el sitio, ir hasta él o enviarlo a un amigo";
-		float a = p.mide("gruesa_13", donde), b = p.mide("fina_12", clic), izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN;
+		float a = p.mide("gruesa_13", donde), b = p.mide("fina_12", clic), izq = this.libre(), hueco = p.ancho - izq - MARGEN;
 		boolean cabe = a + b + 44 < hueco;
 		float w = a + (cabe ? b + 20 : 0) + 24, x = izq + (hueco - w) / 2, y = p.alto - MARGEN - 26;
 		p.caja(x, y, w, 26, 9, 0xD0101A35);
@@ -1085,7 +1147,7 @@ public final class MapaPropio {
 		if (ahora > this.avisoHasta) {
 			return;
 		}
-		float izq = MARGEN + ANCHO + 12, hueco = p.ancho - izq - MARGEN - 38 - 12 - (junto ? Tarjetas.ANCHO + 10 : 0);
+		float izq = this.libre(), hueco = p.ancho - izq - MARGEN - 38 - 12 - (junto ? Tarjetas.ANCHO + 10 : 0);
 		List<String> t = Tarjetas.partir(p, "gruesa_13", this.aviso, Math.min(hueco - 28, 420), 3);
 		float w = t.stream().mapToInt(q -> p.mide("gruesa_13", q)).max().orElse(0) + 28, y = MARGEN + 20.5F;
 		Etiqueta.caja(p, izq + (hueco - w) / 2, MARGEN, w, 32 + 17 * (t.size() - 1));
@@ -1095,9 +1157,25 @@ public final class MapaPropio {
 		}
 	}
 
+	/** Asoma por el borde del panel, a media altura, para plegarlo; plegado, queda en el borde de la pantalla para volver a abrirlo. */
+	private void pestana(Pintor p) {
+		float x = this.panelX() + ANCHO, y = MARGEN + (this.panelAlto - PESTANA_ALTO) / 2;
+		boolean encima = this.zona(x, y, PESTANA, PESTANA_ALTO, this::plegar, this.plegado ? "Mostrar el panel" : "Ocultar el panel");
+		this.notaIzquierda = encima;
+		float k = this.suave("pestana", encima);
+		p.caja(x - 12, y + 3, PESTANA + 13, PESTANA_ALTO + 1, 9, 0x55000000);
+		VentanaPropia.macizo(p, x - 12, y, PESTANA + 12, PESTANA_ALTO, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, k, 0);
+		p.girar(x + PESTANA / 2F + .5F, y + PESTANA_ALTO / 2F - 1.5F, 1 + .15F * k, (float) Math.PI * (1 - this.abre));
+		for (int lado = -1; lado <= 1; lado += 2) {
+			p.girar(-2.5F, 0, 1, lado * (float) Math.PI / 4);
+			p.caja(-1.25F, -1.25F, 9, 2.5F, 1.25F, 0xFFFFFFFF);
+			p.soltar();
+		}
+		p.soltar();
+	}
+
 	private void panel(Pintor p) {
-		float x = MARGEN, y = MARGEN, h = p.alto - 2 * MARGEN;
-		this.panelAlto = h;
+		float x = this.panelX(), y = MARGEN, h = this.panelAlto;
 		this.zona(x, y, ANCHO, h, null, null);
 		VentanaPropia.marco(p, x, y, ANCHO, h);
 		VentanaPropia.cabecera(p, x, y, ANCHO, CABECERA, "amanecer_c", ANCHO, CABECERA);
@@ -1122,7 +1200,7 @@ public final class MapaPropio {
 			this.guardar(j.getBlockX(), j.getBlockY(), j.getBlockZ());
 		}, null);
 		VentanaPropia.macizo(p, cx, by, cw, 34, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave("aqui", encima), 0);
-		String t = this.anade ? "Volver al mapa" : "Guardar ubicación actual";
+		String t = this.anade ? "Volver al mapa" : "Marcar ubicación actual";
 		p.texto("gruesa_13", t, cx + (cw - p.mide("gruesa_13", t)) / 2F, by + 20, 0xFFFFFFFF);
 	}
 
@@ -1178,8 +1256,16 @@ public final class MapaPropio {
 		boolean encima = f.centrar != null && this.zona(x, arriba, w, alto, f.centrar, null);
 		VentanaPropia.tarjeta(p, x, y, w, FILA - 2, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.FILO, this.suave(f.clave, encima), 0);
 		f.dibujo.pintar(p, x + 24, y + FILA / 2F - 1.5F);
-		float bw = f.boton == null ? 0 : p.mide("gruesa_10", f.boton) + 20, mas = f.que != null && f.menu != null ? 30 : 0, cabe = w - 46 - bw - mas - 14;
-		p.texto("gruesa_13", p.recortar("gruesa_13", f.nombre, cabe), x + 46, y + 18, VentanaPropia.BLANCO);
+		boolean suma = f.clave.equals(NUEVA);
+		float bw = f.boton == null ? 0 : suma ? 26 : p.mide("gruesa_10", f.boton) + 20, mas = f.que != null && f.menu != null ? 30 : 0, cabe = w - 46 - bw - mas - 14;
+		if (f.detalle.isEmpty()) { // Un nombre largo ocupa los dos renglones.
+			List<String> t = Tarjetas.partir(p, "gruesa_13", f.nombre, cabe, 2);
+			for (int i = 0; i < t.size(); i++) {
+				p.texto("gruesa_13", t.get(i), x + 46, y + (t.size() == 1 ? 24 : 17 + 15 * i), VentanaPropia.BLANCO);
+			}
+		} else {
+			p.texto("gruesa_13", p.recortar("gruesa_13", f.nombre, cabe), x + 46, y + 18, VentanaPropia.BLANCO);
+		}
 		p.texto("fina_10", p.recortar("fina_10", f.detalle, cabe), x + 46, y + 31, VentanaPropia.SUAVE);
 		if (f.boton == null) {
 			return;
@@ -1202,7 +1288,12 @@ public final class MapaPropio {
 		} else {
 			VentanaPropia.macizo(p, bx, by, bw, 26, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, k, 0);
 		}
-		p.texto("gruesa_10", f.boton, bx + 10, by + 15, f.dorado ? VentanaPropia.TINTA : 0xFFFFFFFF);
+		if (suma) {
+			p.caja(bx + 7, by + 10.25F, 12, 2.5F, 1, 0xFFFFFFFF);
+			p.caja(bx + 11.75F, by + 5.5F, 2.5F, 12, 1, 0xFFFFFFFF);
+		} else {
+			p.texto("gruesa_10", f.boton, bx + 10, by + 15, f.dorado ? VentanaPropia.TINTA : 0xFFFFFFFF);
+		}
 		if (mas > 0) { // Los tres puntos: lo demás que se puede hacer.
 			float mx = x + w - 34;
 			VentanaPropia.macizo(p, mx, by, 26, 26, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO_BOTON, this.suave(f.clave + "m", bh > 0 && this.zona(mx, ba, 26, bh, opciones, null)), 0);

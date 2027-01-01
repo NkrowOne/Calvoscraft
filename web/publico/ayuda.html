@@ -325,7 +325,7 @@
       <ol class="lista-pasos">
         <li><b>Envíale una solicitud.</b> Escribe <code>/amigos</code>, pulsa <b>Añadir un amigo</b> y escribe tres letras de su nombre. No hace falta que esté en línea.</li>
         <li><b>La otra persona debe aceptarla.</b> Las que recibes tú aparecen en una tarjeta y se guardan en <code>/amigos</code>.</li>
-        <li><b>Pulsa su nombre</b> para ir a su lado, visitar su parcela, enviarle un paquete<span class="solo-java">, llamarlo por voz</span> o invitarlo a una partida.</li>
+        <li><b>Pulsa su nombre</b> para ir a su lado, visitar su parcela<span class="solo-java">, llamarlo por voz</span> o invitarlo a una partida.</li>
       </ol>
       <p>Recibirás un aviso cuando un amigo se conecte.<span class="solo-java"> En la lista de la tecla <b>Tab</b>, tus amigos aparecen los primeros.</span></p>
     </div>
@@ -1047,7 +1047,7 @@
   <ul class="ordenes">
     <li><code>/ciudad</code><span>Vuelve a la plaza desde cualquier lugar.</span></li>
     <li><code>/parcela</code><span>Ve a tu parcela. Con <code>/parcela visitar Nombre</code>, ve a la de otra persona.</span></li>
-    <li><code>/casa guardar</code><span>Guarda el lugar donde estás, en tu parcela o fuera de la ciudad.</span></li>
+    <li><code>/casa guardar</code><span>Establece tu ubicación como casa, en tu parcela o fuera de la ciudad.</span></li>
     <li><code>/casa</code><span>Vuelve al lugar guardado. Puedes tener tres: ponles nombre con <code>/casa guardar taller</code> y vuelve con <code>/casa taller</code>.</span></li>
     <li><code>/noria</code><span>Te indica el camino hasta la noria. <span class="solo-java">Haz clic en ella</span><span class="solo-bedrock">Tócala</span> para subir y agáchate para bajar.</span></li>
     <li><code>/ir</code><span><a href="#reunirse">Ve con otro jugador</a>. Debe aceptar tu petición de teletransporte en menos de un minuto.</span></li>
@@ -1344,13 +1344,14 @@
           <li><b>Viaja desde el panel.</b> Pulsa «Viajar» para ir a la ciudad, a tu parcela o a tus casas. Tu tumba también aparece en la lista.</li>
           <li><b>Ve a unas coordenadas.</b> Escríbelas en el buscador, por ejemplo <code>250 -80</code>, y pulsa «Guíame»: bajo el minimapa verás hacia dónde ir y cuánto falta.</li>
           <li><b>Sigue las indicaciones.</b> Cuando una flecha te guíe a una tienda, un vecino o un lugar, lo verás en el minimapa con su propio icono. Si está lejos, aparece en el borde.</li>
-          <li><b>Administra tus casas.</b> En «Mis casas» guardas el lugar donde estás. Con los tres puntos de cada una la renombras, la mueves a donde estás o la eliminas.</li>
-          <li><b>Guarda un sitio.</b> Pulsa la H para guardar el lugar en el que estás, o haz clic derecho en cualquier punto del mapa.</li>
+          <li><b>Administra tus casas.</b> En «Mis casas» ves cuántas tienes y cuántas puedes guardar. Para añadir una, pulsa «Establecer mi ubicación como casa». Con los tres puntos de cada una la renombras, la mueves a donde estás o la eliminas.</li>
+          <li><b>Guarda un sitio.</b> Pulsa «Marcar ubicación actual», o la tecla H sin abrir el mapa. También puedes hacer clic derecho en cualquier punto del mapa.</li>
+          <li><b>Amplía la vista.</b> Pliega el panel con la pestaña de su borde y vuelve a pulsarla para mostrarlo.</li>
           <li><b>Revisa tus sitios.</b> En «Opciones» puedes editarlos, ocultarlos, enviarlos a un amigo o eliminarlos.</li>
           <li><b>Añade a tus amigos.</b> Pulsa «Añadir un amigo» y escribe tres letras de su nombre. Os veréis en el mapa cuando acepte tu solicitud.</li>
           <li><b>Encuéntralos.</b> Verás su cara en el minimapa y en el mapa. Pulsa «Guíame hasta allí» en sus «Opciones» y sigue la flecha.</li>
           <li><b>Reúnete con ellos.</b> En «Opciones», elige «Ir a su lado» o «Que venga aquí». La otra persona debe aceptar tu petición de teletransporte.</li>
-          <li><b>Envíales algo.</b> Desde el mismo menú puedes mandar un mensaje, un paquete o monedas, invitarlos a jugar o llamarlos por voz. Si no están en línea, envíales un correo.</li>
+          <li><b>Envíales algo.</b> Desde el mismo menú puedes mandar un mensaje o monedas, invitarlos a jugar o llamarlos por voz. Si no están en línea, envíales un correo.</li>
           <li><b>Envíale un sitio.</b> Haz clic derecho en el mapa y elige «Enviar a un amigo». Solo lo ve quien lo recibe.</li>
           <li><b>Decide quién te ve.</b> El botón «Me ven» te oculta de todos tus amigos. Para ocultarte de uno solo, abre sus opciones.</li>
         </ol>
@@ -1640,7 +1641,7 @@
       <li><button type="button" data-copiar="/base">/base</button><span>Consulta tus bases del mundo salvaje y sus torretas.</span></li>
       <li><button type="button" data-copiar="/globo">/globo</button><span>El camino hasta el globo de carga, si hay uno.</span></li>
       <li><button type="button" data-copiar="/caza">/caza</button><span>El camino hasta la criatura más cercana, durante la noche de caza.</span></li>
-      <li><button type="button" data-copiar="/casa guardar">/casa guardar</button><span>Guarda el lugar donde estás. Puedes ponerle nombre: <i>/casa guardar taller</i>.</span></li>
+      <li><button type="button" data-copiar="/casa guardar">/casa guardar</button><span>Establece tu ubicación como casa. Puedes ponerle nombre: <i>/casa guardar taller</i>.</span></li>
       <li><button type="button" data-copiar="/casa">/casa</button><span>Vuelve al lugar guardado. Si tiene nombre, <i>/casa taller</i>.</span></li>
       <li><button type="button" data-copiar="/casa lista">/casa lista</button><span>Tus lugares guardados. Puedes tener tres.</span></li>
       <li><button type="button" data-copiar="/casa borrar ">/casa borrar Nombre</button><span>Borra uno, para guardar otro.</span></li>

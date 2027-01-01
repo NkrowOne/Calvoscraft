@@ -46,7 +46,7 @@
      "dibujo": "viaje",
      "titulo": "Juega con tus amigos",
      "cambios": [
-      "Haz clic en un amigo en &e/amigos &fpara ir a su lado, visitar su parcela, enviarle un paquete o invitarlo a jugar.",
+      "Haz clic en un amigo en &e/amigos &fpara ir a su lado, visitar su parcela o invitarlo a jugar.",
       "Invítalo a una partida de los Juegos del Calvo: recibirá una tarjeta con tu nombre.",
       {
        "texto": "Llámalo por voz para hablar a cualquier distancia. La llamada termina cuando uno de los dos cuelga.",
@@ -112,6 +112,16 @@
       "El menú de gráficos tiene ahora el aspecto de los demás. Pulsa &eEsc&f y entra en Opciones, «Gráficos».",
       "Elige entre Rendimiento, Equilibrado y Alta calidad sin salir del juego.",
       "Los shaders y las luces tienen su propia pestaña, y los ajustes de BSL están en español."
+     ]
+    },
+    {
+     "icono": "filled_map",
+     "dibujo": "poste",
+     "titulo": "Mapa",
+     "solo": "java",
+     "cambios": [
+      "Pliega el panel del mapa de la tecla &eM&f con la pestaña de su borde. La próxima vez seguirá como lo dejaste.",
+      "«Mis casas» indica cuántas tienes y cuántas puedes guardar. Para añadir una, pulsa «Establecer mi ubicación como casa»."
      ]
     },
     {
@@ -440,7 +450,7 @@
      "solo": "java",
      "cambios": [
       "Añade a tus amigos desde el mapa de la tecla &eM&f: escribe tres letras de su nombre y elígelos en la lista, aunque no estén en línea ni tengas parcela.",
-      "Pulsa «Opciones» junto a un amigo para pedirle un teletransporte, escribirle, enviarle un paquete o monedas, o seguir la flecha hasta él o hasta su parcela.",
+      "Pulsa «Opciones» junto a un amigo para pedirle un teletransporte, escribirle, enviarle monedas o seguir la flecha hasta él o hasta su parcela.",
       "Las peticiones que recibes también aparecen sobre el mapa: contéstalas con &eF6 &fy &eF8&f, o con el ratón.",
       "Envía un sitio del mapa a un amigo o a todos los que estén en línea. Nadie más lo ve: ya no sale en el chat.",
       "Decide quién ve dónde estás: ocúltate de un solo amigo o de todos con el botón «Me ven».",
