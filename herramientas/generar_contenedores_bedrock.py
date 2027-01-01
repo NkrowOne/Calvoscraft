@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import cofres_bedrock as cofres
+import mesas_bedrock as mesas
 import generar_menus_bedrock as g
 import visor_bedrock as visor
 from generar_contenedores import ARTE, AZUL, AZUL2, BOTON, CASILLA, CHAPA, HONDO, LINEA, PANEL, TARJETA, VENTANA, al_azul
@@ -203,9 +204,9 @@ def letras():
 
 def poner_cofres():
     sumar("pocket_containers", cofres.moviles())
-    for de_cada_uno in (cofres.de_ordenador(), cofres.marcos()):
+    for de_cada_uno in (cofres.de_ordenador(), cofres.marcos(), mesas.moviles()):
         for fichero, nuevas in de_cada_uno.items():
-            sumar(fichero, nuevas, cofres.ESPACIOS.get(fichero))
+            sumar(fichero, nuevas, {**cofres.ESPACIOS, **mesas.ESPACIOS}.get(fichero))
 
 
 def sumar(fichero, nuevas, espacio=None):

@@ -79,7 +79,14 @@ def dibujos():
         g.dibujo(f"v/pie_{tema}", 16, 48, lambda d: (g.caja(d, (0, -12, 16, 48), 3.4, blanco)), [5, 2, 5, 5], (t["pie"], t["pie2"], 1, 0, 48))
         g.dibujo(f"v/fondo_{tema}", 4, 48, lambda d: g.caja(d, (0, 0, 4, 48), 0, blanco), None, (t["cuerpo"], t["cuerpo2"], 1, 0, 48))
         g.dibujo(f"v/banda_{tema}", 8, 28, lambda d: g.caja(d, (0, 0, 8, 28), 0, blanco), 2, (t["cabecera"], t["cabecera2"], 1, 0, 28))
+        g.dibujo(f"v/retrato_{tema}", 24, 48, lambda d: g.caja(d, (0, 0, 24, 48), 2.6, blanco), 4, (t["cabecera"], t["pie2"], 1, 0, 48))
         g.dibujo(f"v/filo_{tema}", 2, 2, lambda d: g.caja(d, (0, 0, 2, 2), 0, t["filo"]))
+
+
+    def marco_dorado(d):
+        g.caja(d, (0, 0, 24, 24), 3.2, (0xE8, 0xB9, 0x4A))
+        g.caja(d, (1, 1, 23, 23), 2.4, (0, 0, 0, 0))
+    g.dibujo("v/salida", 24, 24, marco_dorado, 5)
 
 
 en = lambda cual, x=0, y=0: {"anchor_from": cual, "anchor_to": cual, "offset": [x, y]}
@@ -221,7 +228,7 @@ def lleva(textos, si=True):
 
 
 def solo_si(textos, si=True):
-    return {"$titulo": "$container_title", "ignored": lleva(textos, not si)}
+    return {"$titulo": "$container_title", "visible": lleva(textos, si)}
 
 
 #: El lado de las casillas en un móvil, donde se tocan con el dedo, y en un ordenador, como en Java: en un cofre pequeño, en uno grande y en una caja que ocupa uno grande.
@@ -294,13 +301,13 @@ MARCOS = {
     "encantar": ("morado", {"enchanting_screen": {"enchanting_panel/root_panel/common_panel": "inventario"}, "enchanting_screen_pocket": "cabecera"}),
     "faro": ("morado", {"beacon_screen": {"beacon_panel/root_panel/common_panel": "lisa"}, "beacon_screen_pocket": "cabecera"}),
     "herreria": ("acero", {"smithing_table_screen": {"smithing_table_panel/root_panel/common_panel": "inventario"}, "smithing_table_screen_pocket": "cabecera", "smithing_table_2_screen": {"smithing_table_panel/root_panel/common_panel": "inventario"},
-                           "smithing_table_2_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "lisa"}}),
+                           }),
     "horno": ("bronce", {"furnace_screen": {"right_panel/common_panel": "ventana", "recipe_book_panel/bg": "lisa"}}),
-    "telar": ("rosa", {"loom_screen": {"right_panel/common_panel": "ventana", "pattern_book_panel/bg": "lisa"}, "loom_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
-    "cortapiedras": ("acero", {"stonecutter_screen": {"right_panel/common_panel": "ventana", "stone_book_panel/bg": "lisa"}, "stonecutter_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
-    "cartografia": ("verde", {"cartography_screen": {"cartography_panel/root_panel/common_panel": "ventana"}, "cartography_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
-    "aldeano": ("verde", {"trade_2_screen": {"right_panel/common_panel": "ventana", "left_panel/bg": "lisa"}, "trade_2_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
-    "montura": ("campo", {"horse_screen": {"horse_panel/root_panel/common_panel": "ventana"}, "horse_screen_pocket": {"horse_panel/base_panel/bg": "lisa"}}),
+    "telar": ("rosa", {"loom_screen": {"right_panel/common_panel": "ventana", "pattern_book_panel/bg": "lisa"}}),
+    "cortapiedras": ("acero", {"stonecutter_screen": {"right_panel/common_panel": "ventana", "stone_book_panel/bg": "lisa"}}),
+    "cartografia": ("verde", {"cartography_screen": {"cartography_panel/root_panel/common_panel": "ventana"}}),
+    "aldeano": ("verde", {"trade_2_screen": {"right_panel/common_panel": "ventana", "left_panel/bg": "lisa"}}),
+    "montura": ("campo", {"horse_screen": {"horse_panel/root_panel/common_panel": "ventana"}}),
     "fabricador": ("acero", {"redstone_screen": {"panel_crafter/root_panel/common_panel": "ventana"}}),
 }
 #: El espacio de nombres de cada fichero que el paquete no traía todavía.
@@ -324,9 +331,8 @@ def marcos():
                 continue
             for pieza, forma in partes.items():
                 f[pieza] = {"$dialog_background": f"common.calvos_{forma}_{tema}"}
-                if forma == "rotulada":
-                    f[pieza.rsplit("/", 1)[0]] = añade(fig(figura, 15, layer=6, **en("top_left", 5, 1)))
-    # Los hornos de un móvil y el inventario y la mesa de trabajo, que comparten piezas, van aparte.
-    bronce = d.setdefault("furnace_screen_pocket", {})
-    bronce.update({"background_image": {"texture": f"{V}lisa_bronce"}, "furnace_half_screen/bg": {"texture": f"{V}rotulada_bronce"}, "furnace_half_screen": añade(fig("horno", 15, layer=6, **en("top_left", 6, 1)))})
+                # En la afiladora el nombre llena la cabecera.
+                if forma == "ventana" and figura != "afiladora":
+                    f[pieza.rsplit("/", 1)[0]] = añade(fig(figura, 14, layer=6, **en("top_left", 5, 2)))
+    d["horse_screen"]["horse_panel/root_panel/horse_section_label"] = {"offset": [22, 5]}
     return d
