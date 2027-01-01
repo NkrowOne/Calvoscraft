@@ -448,6 +448,12 @@ def menus():
             for q in (DATOS / m[1], NUESTROS / "font" / f"{m[2]}.json"):
                 if not q.exists():
                     fallo("Menús", f"{f.name}: falta {q.relative_to(RAIZ)}.")
+            # Una pieza que no mide píxeles enteros se encoge y corre lo que se dibuja detrás. Pasa también si dos piezas se guardan con el mismo nombre.
+            letra = NUESTROS / "font" / f"{m[2]}.json"
+            for q in json.loads(lee(letra))["providers"] if letra.exists() and m[2] != "ventana" else ():  # «ventana» encoge sus iconos a propósito y los mide uno a uno.
+                png = NUESTROS / "textures" / q.get("file", "").removeprefix("calvoscraft:")
+                if q["type"] == "bitmap" and png.is_file() and mide(png)[1] % (len(q["chars"]) * q["height"]):
+                    fallo("Menús", f"font/{m[2]}.json: {png.name} no mide un número entero de píxeles, así que corre lo que va detrás. Revisa su altura, o si dos piezas comparten nombre.")
         # Un texto mal medido corre lo que se dibuja detrás, y el contorno que ilumina el modpack deja de coincidir con su botón.
         for nombre, archivo in re.findall(r'\b([A-Z]+) = new Lamina\("([^"]+)"', s):
             medidas = json.loads(lee(DATOS / archivo)).get("medidas", {}) if (DATOS / archivo).exists() else {}

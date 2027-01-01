@@ -470,7 +470,7 @@ public final class MenuTumba extends Botonera {
 		boolean cabe = LAMINA.ancho(donde, 15) <= CABE;
 		t.append(LAMINA.pieza(arte("lugar"))).append(LAMINA.escribir(cabe ? "tumba_lejos" : "tumba_mundo", cabe ? 15 : 11, JUNTO, donde, CLARO))
 			.append(LAMINA.escribir("tumba_coordenadas", 9, JUNTO, coordenadas(this.tumba), SUAVE));
-		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar")) : Pie.cerrar(true));
+		return t.append(this.ofrece(Pregunta.ELIMINAR) ? LAMINA.pieza(arte(this.ofrece(Pregunta.ABRIR) ? "lejos_viajar_abrir" : "lejos_viajar_eliminar")) : Pie.cerrar(true));
 	}
 
 	private static String arte(String clave) {
