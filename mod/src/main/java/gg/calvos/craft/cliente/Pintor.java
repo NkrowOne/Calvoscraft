@@ -1,11 +1,14 @@
 package gg.calvos.craft.cliente;
 
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -43,12 +47,22 @@ final class Pintor {
 	Pintor(GuiGraphicsExtractor g) {
 		this.g = g;
 		var ventana = Minecraft.getInstance().getWindow();
-		this.escala = Math.clamp(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2) / 2F, 1, 4);
+		int t = tamano(ventana);
+		if (t != medida) {
+			medida = t;
+			olvidar();
+		}
+		this.escala = t / 2F;
 		this.porUnidad = this.escala / ventana.getGuiScale();
 		this.ancho = Math.round(ventana.getWidth() / this.escala);
 		this.alto = Math.round(ventana.getHeight() / this.escala);
 		g.pose().pushMatrix();
 		g.pose().scale(this.porUnidad);
+	}
+
+	/** Los puntos de la pantalla que ocupa cada unidad, por dos: el número con el que acaban los nombres de las letras. */
+	static int tamano(Window ventana) {
+		return Math.clamp(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2), 2, 8);
 	}
 
 	void fin() {
@@ -165,7 +179,7 @@ final class Pintor {
 	private void textura(String cual, float x, float y, int w, int h, int color) {
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(y));
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/" + cual + ".png"), 0, 0, 0, 0, w, h, w, h, this.color(color));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, archivo(cual), 0, 0, 0, 0, w, h, w, h, this.color(color));
 		this.g.pose().popMatrix();
 	}
 
@@ -197,8 +211,43 @@ final class Pintor {
 		this.g.pose().popMatrix();
 	}
 
-	private Component letra(String cual, String texto) {
-		return Component.literal(texto).withStyle(s -> s.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista/" + cual + "_" + Math.round(this.escala * 2)))));
+	/** Un texto ya preparado para dibujarlo, y lo que mide. */
+	private record Escrito(FormattedCharSequence orden, int ancho) {
+	}
+
+	/** Los textos de una ventana son los mismos en todos sus fotogramas, y prepararlos era la mitad de lo que costaba dibujarla. */
+	private static final int CABEN = 2000;
+	private static final Map<String, Map<String, Escrito>> ESCRITOS = new HashMap<>();
+	private static final Map<String, Identifier> IMAGENES = new HashMap<>();
+	private static int guardados, medida;
+
+	/** Con otras letras o en otro idioma, lo preparado ya no vale. */
+	static void olvidar() {
+		ESCRITOS.clear();
+		guardados = 0;
+	}
+
+	private Escrito letra(String cual, String texto) {
+		Map<String, Escrito> suyos = ESCRITOS.get(cual);
+		Escrito e = suyos == null ? null : suyos.get(texto);
+		if (e == null) {
+			if (guardados >= CABEN) {
+				olvidar();
+			}
+			Component c = letra(cual, medida, texto);
+			e = new Escrito(c.getVisualOrderText(), this.letra.width(c));
+			ESCRITOS.computeIfAbsent(cual, k -> new HashMap<>()).put(texto, e);
+			guardados++;
+		}
+		return e;
+	}
+
+	static Component letra(String cual, int tamano, String texto) {
+		return Component.literal(texto).withStyle(s -> s.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista/" + cual + "_" + tamano))));
+	}
+
+	private static Identifier archivo(String cual) {
+		return IMAGENES.computeIfAbsent(cual, c -> Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/" + c + ".png"));
 	}
 
 	int mide(String cual, String texto) {
@@ -207,7 +256,7 @@ final class Pintor {
 			Precio.repartir(texto, t -> n[0] += this.mide(cual, t), t -> n[0] += this.mide(cual, String.valueOf(Precio.MONEDA)) + this.mide(cual, t));
 			return n[0];
 		}
-		return this.letra.width(this.letra(cual, texto));
+		return this.letra(cual, texto).ancho;
 	}
 
 	/** Escribe con la línea base en y. Devuelve lo que ocupa. */
@@ -220,12 +269,12 @@ final class Pintor {
 			});
 			return n[0];
 		}
-		Component c = this.letra(cual, texto);
+		Escrito e = this.letra(cual, texto);
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x), this.encajar(base) - 7);
-		this.g.text(this.letra, c, 0, 0, this.color(color), false);
+		this.g.text(this.letra, e.orden, 0, 0, this.color(color), false);
 		this.g.pose().popMatrix();
-		return this.letra.width(c);
+		return e.ancho;
 	}
 
 	/** Una cinta de bordes suaves que pasa por los n primeros puntos, cada uno con su grosor y su color. */
@@ -259,11 +308,11 @@ final class Pintor {
 			this.texto(cual, t, x - this.mide(cual, t) / 2F, base, color);
 			return entera;
 		}
-		Component c = this.letra(cual, t);
+		Escrito e = this.letra(cual, t);
 		this.g.pose().pushMatrix();
-		this.g.pose().translate(this.encajar(x - this.letra.width(c) * k / 2F), this.encajar(base));
+		this.g.pose().translate(this.encajar(x - e.ancho * k / 2F), this.encajar(base));
 		this.g.pose().scale(k);
-		this.g.text(this.letra, c, 0, -7, this.color(color), false);
+		this.g.text(this.letra, e.orden, 0, -7, this.color(color), false);
 		this.g.pose().popMatrix();
 		return true;
 	}
@@ -316,7 +365,7 @@ final class Pintor {
 	void icono(String cual, float x, float y, int lado, int color) {
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x - lado / 2F), this.encajar(y - lado / 2F));
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/gui/ventana/" + cual + ".png"), 0, 0, 0, 0, lado, lado, lado, lado, this.color(color));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, archivo("ventana/" + cual), 0, 0, 0, 0, lado, lado, lado, lado, this.color(color));
 		this.g.pose().popMatrix();
 	}
 

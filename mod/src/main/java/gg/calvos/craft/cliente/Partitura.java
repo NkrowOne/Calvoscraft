@@ -25,6 +25,9 @@ final class Partitura {
 
 	private static final long[] CUANDO = new long[PUNTOS];
 	private static final float[] DONDE = new float[PUNTOS], FUERZA = new float[PUNTOS];
+	/** Donde se prepara la estela: {@link Pintor} se queda con una copia de lo que dibuja. */
+	private static final float[] X = new float[PUNTOS], Y = new float[PUNTOS], HALO = new float[PUNTOS], CUERPO = new float[PUNTOS], ALMA = new float[PUNTOS];
+	private static final int[] LUZ = new int[PUNTOS], COLOR = new int[PUNTOS], BLANCO = new int[PUNTOS];
 	private static int ultimo = -1, cuantos;
 	/** Lo que lleva tocado desde que abrió el juego, en segundos: las indicaciones se van quitando. */
 	private static float tocado;
@@ -243,8 +246,8 @@ final class Partitura {
 
 	/** Lo que ha sonado, de ahora hacia la izquierda, como la cola de un cometa. */
 	private static void estela(Pintor p, long ahora, float arriba, float izq) {
-		float[] x = new float[PUNTOS], y = new float[PUNTOS], halo = new float[PUNTOS], cuerpo = new float[PUNTOS], alma = new float[PUNTOS];
-		int[] luz = new int[PUNTOS], color = new int[PUNTOS], blanco = new int[PUNTOS];
+		float[] x = X, y = Y, halo = HALO, cuerpo = CUERPO, alma = ALMA;
+		int[] luz = LUZ, color = COLOR, blanco = BLANCO;
 		int van = 0;
 		for (int k = 0; k <= cuantos; k++) {
 			int i = Math.floorMod(ultimo - k, PUNTOS);
