@@ -222,7 +222,7 @@ public final class Cohete {
 			));
 		}
 		List<DialogBody> cuerpo = List.of(
-			texto("&fCuanto más sube el cohete, más ganas. Haz clic otra vez para cobrar antes de que explote."),
+			texto("&fCuanto más sube, más ganas. Haz clic otra vez para cobrar antes de que explote."),
 			Ventanas.vista("cohete", "devuelve=" + DEVUELVE + ";precio=" + PRECIO, Ventanas.tabla("Si cobras en:230,Ganas:230,Llega", filas)),
 			Ventanas.cartel("clasica", "cohete_0_3d", "Premio mayor", mayor(), Maquinas.monedas(j), new Ventanas.Cifra("Se puede cobrar desde", dice(DESDE).replaceAll("0$", "")).marca("titulo=Cobra desde"))
 		);
