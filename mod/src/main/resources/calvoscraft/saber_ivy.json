@@ -1132,6 +1132,10 @@
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "cómo salgo de los juegos"],
  "respuesta": ["Escribe \"/juegos\": hay partidas cortas que se votan, desde dos personas, y la guardia de la fortaleza, que empiezas cuando quieras. Tu inventario queda guardado. Para salir antes de que terminen, \"/juegos salir\".", "Vota en \"/juegos\" cuando haya votación y participarás en la partida; bastan dos personas. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
+{"id": "minijuegos_premio", "tema": "los premios de los Juegos del Calvo",
+ "preguntas": ["cuánto se gana en los juegos del calvo", "qué dan por ganar una partida", "cuántas monedas da ganar un juego", "premio de los minijuegos", "cuántas monedas dan los juegos", "qué me llevo por quedar segundo en una partida"],
+ "respuesta": "Ganar una partida da 200 monedas; quedar en segundo puesto, 140, y participar, 90. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 600 y un título."},
+
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Las partidas se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Si no quieres esperar, empieza ahí mismo una guardia de la fortaleza, a solas o con amigos."]},
@@ -1201,7 +1205,7 @@
 
 {"id": "guardia_premio", "tema": "el premio de la guardia",
  "preguntas": ["cuánto se gana en la guardia", "qué dan las oleadas", "monedas de la guardia", "premio de la guardia de la fortaleza"],
- "respuesta": "Ganas 8 monedas por cada oleada que superes, hasta la quinta; en grupo, 16 cada uno. Después, lo que cuenta es el récord."},
+ "respuesta": "Ganas 15 monedas por cada oleada que superes, hasta la quinta; en grupo, 30 cada uno. Después, lo que cuenta es el récord."},
 
 {"id": "guardia_amigos", "tema": "jugar la guardia con amigos",
  "preguntas": ["cómo invito a mis amigos a la guardia", "cuántos caben en la guardia", "me puedo unir a una guardia", "jugar a la guardia con un amigo"],
