@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
@@ -23,12 +22,12 @@ import xaero.hud.minimap.config.util.MinimapConfigClientUtils;
 
 /**
  * Al lado del minimapa, mientras atacan o piratean una base propia: hacia dónde está, a qué distancia, qué le pasa y cuánto queda.
- * Son dos notas en el mismo tablón que el recordatorio de entrada, que espera a que este se vaya. Se retira solo cuando termina.
+ * Ocupa el sitio del recordatorio de entrada, que espera a que esta se vaya. Se retira sola cuando termina.
  */
 final class TarjetaBase {
-	private static final float ENTRA = 260, ANCHO = Tablon.ancho(3), LARGA = 2 * Tablon.NOTA + Tablon.SEPARA;
-	/** El color de lo urgente sobre el papel. */
-	private static final int ROJO = 0xFFC4342B;
+	private static final float ENTRA = 260, ALTO = 62, TEXTO = 60;
+	/** Los de lo urgente: el panel, lo que se lee y lo que late. */
+	private static final int PANEL = 0xF5451A2C, PANEL2 = 0xF52A1226, ROJO = 0xFFFF9C92, VIVO = 0xFFFF6A5C, SUAVE = 0xFFE5BFC6;
 	private static final boolean MINIMAPA = FabricLoader.getInstance().isModLoaded("xaerominimap");
 	private static Alarma que;
 	private static long llega, seVa;
@@ -85,50 +84,49 @@ final class TarjetaBase {
 			return;
 		}
 		Pintor p = new Pintor(g);
-		float w = ANCHO, h = Tablon.ALTO, entra = suave((ahora - llega) / ENTRA), sale = seVa == 0 ? 0 : suave((ahora - seVa) / ENTRA);
-		float[] sitio = Tablon.sitio(p);
-		float x = Math.max(0, Math.min(sitio[0], p.ancho - w - Tarjetas.MARGEN)), y = sitio[1], barras = Rotulos.debajoDeBarras(p.ancho / 2F - x - w);
-		if (barras != 0) {
-			y = Math.max(y, barras + Tarjetas.HUECO);
-		}
-		derecha = (x + w) * p.unidad();
-		fondo = (y + h) * p.unidad();
+		float entra = JuntoAlMapa.suave((ahora - llega) / ENTRA), sale = seVa == 0 ? 0 : JuntoAlMapa.suave((ahora - seVa) / ENTRA);
+		float[] sitio = JuntoAlMapa.sitio(p);
+		float x = sitio[0], y = sitio[1];
+		derecha = (x + JuntoAlMapa.ANCHO) * p.unidad();
+		fondo = (y + ALTO) * p.unidad();
 		vista = ahora;
-		x -= 26 * (1 - entra) + 26 * sale;
+		x -= 22 * (1 - entra) + 22 * sale;
 		p.alfa = entra * (1 - sale);
-		// Un borde rojo que late despacio, para que se vea de reojo.
+		// El borde late despacio, para que se vea de reojo.
 		float late = .5F + .5F * Mth.sin(ahora / 1000F * Mth.TWO_PI);
-		p.caja(x - 3, y - 3, w + 6, h + 5, 5, ARGB.color(Math.round(70 + 150 * late), 0xFF4A3D));
-		Tablon.tabla(p, x, y, w, h);
-		float nx = x + Tablon.MARCO + Tablon.SEPARA, ny = y + Tablon.MARCO + 8, alto = h - Tablon.MARCO - Tablon.PIE - 15;
-		donde(p, nx, ny, Tablon.NOTA, alto);
-		pasa(p, nx + Tablon.NOTA + Tablon.SEPARA, ny, LARGA, alto);
-		pie(p, x + 14, y + h - Tablon.PIE, w - 28);
+		p.caja(x - 3, y - 3, JuntoAlMapa.ANCHO + 6, ALTO + 6, JuntoAlMapa.RADIO + 3, JuntoAlMapa.con(.12F + .22F * late, VIVO));
+		JuntoAlMapa.panel(p, x, y, ALTO, PANEL, PANEL2, JuntoAlMapa.con(.55F + .45F * late, VIVO), 1.5F);
+		donde(p, x + 31, y);
+		pasa(p, x + TEXTO, y, JuntoAlMapa.ANCHO - TEXTO - 12);
 		p.alfa = 1;
 		p.fin();
 	}
 
 	/** La flecha hacia la base y la distancia. Desde otra dimensión, dónde está. */
-	private static void donde(Pintor p, float x, float y, float w, float h) {
+	private static void donde(Pintor p, float cx, float y) {
 		var j = Minecraft.getInstance().player;
 		int bx = que.sitio().getX(), bz = que.sitio().getZ();
+		p.caja(cx - 15, y + 6, 30, 30, 15, 0x55000000);
+		p.borde(cx - 15, y + 6, 30, 30, 15, 1, 0x50FFFFFF);
+		String arriba, debajo;
 		if (j.level().dimension() != Level.OVERWORLD) {
-			Tablon.nota(p, "base", bx + ", " + bz, x, y, w, h, 2, 1);
-			return;
+			p.figura("base", cx - 12, y + 9, 24);
+			arriba = String.valueOf(bx);
+			debajo = String.valueOf(bz);
+		} else {
+			double dx = bx + .5 - j.getX(), dz = bz + .5 - j.getZ();
+			float giro = (float) Math.toDegrees(Mth.atan2(-dx, dz)) - (MINIMAPA && Mapa.norteFijo() ? 180 : j.getYRot());
+			p.flecha(cx, y + 21, 21, giro, ROJO);
+			int lejos = (int) Math.round(Math.hypot(dx, dz));
+			arriba = String.valueOf(lejos);
+			debajo = lejos == 1 ? "bloque" : "bloques";
 		}
-		p.girar(x + w / 2, y + h / 2, 1, 0);
-		Tablon.papel(p, w, h, 2);
-		double dx = bx + .5 - j.getX(), dz = bz + .5 - j.getZ();
-		float giro = (float) Math.toDegrees(Mth.atan2(-dx, dz)) - (MINIMAPA && Mapa.norteFijo() ? 180 : j.getYRot());
-		p.flecha(1, -6.5F, 34, giro, 0x40000000);
-		p.flecha(0, -8, 34, giro, ROJO);
-		String lejos = Puntos.distancia(bx, bz);
-		p.texto("gruesa_10", lejos, -p.mide("gruesa_10", lejos) / 2F, h / 2 - 9, Tablon.TINTA);
-		Tablon.chincheta(p, h, 0);
-		p.soltar();
+		p.texto("gruesa_10", arriba, cx - p.mide("gruesa_10", arriba) / 2F, y + 46, VentanaPropia.BLANCO);
+		p.texto("fina_10", debajo, cx - p.mide("fina_10", debajo) / 2F, y + 56, SUAVE);
 	}
 
-	private static void pasa(Pintor p, float x, float y, float w, float h) {
+	/** Qué le pasa, quién es y, si tiene final, lo que le queda. */
+	private static void pasa(Pintor p, float x, float y, float w) {
 		String titulo = switch (que.que()) {
 			case INTRUSO -> "¡Hay un intruso!";
 			case PIRATEO -> "¡Te están pirateando!";
@@ -138,44 +136,20 @@ final class TarjetaBase {
 			case PIRATEO -> "Intenta abrir tus cofres";
 			case ABIERTA -> que.robadas() == 0 ? "Aún no ha robado nada" : "Ha robado " + que.robadas() + (que.robadas() == 1 ? " pila" : " pilas");
 		};
-		p.girar(x + w / 2, y + h / 2, 1, 0);
-		Tablon.papel(p, w, h, 0);
-		float cabe = w - 16;
-		centrar(p, "gruesa_15", titulo, -h / 2 + 25, cabe, ROJO);
-		centrar(p, "gruesa_13", que.quien(), -h / 2 + 46, cabe, Tablon.TINTA);
-		centrar(p, "fina_12", hace, -h / 2 + 62, cabe, Tablon.TINTA);
-		Tablon.chincheta(p, h, 0);
-		p.soltar();
-	}
-
-	private static void centrar(Pintor p, String letra, String texto, float base, float cabe, int color) {
-		String t = p.recortar(letra, texto, cabe);
-		p.texto(letra, t, -p.mide(letra, t) / 2F, base, color);
-	}
-
-	/** El listón de abajo: qué base es y, si tiene final, lo que le queda. */
-	private static void pie(Pintor p, float x, float y, float w) {
-		p.texto("gruesa_13", que.base(), x, y + 18, 0x90000000);
-		p.texto("gruesa_13", que.base(), x, y + 17, Tablon.CREMA);
-		if (que.dura() == 0) {
-			String sitio = que.sitio().getX() + ", " + que.sitio().getZ();
-			p.texto("fina_12", sitio, x + w - p.mide("fina_12", sitio), y + 17, 0xFFF3D9B0);
-			return;
+		float cabe = w;
+		if (que.dura() > 0) {
+			float quedan = BaseAtacada.quedan(que);
+			int s = Mth.ceil(quedan);
+			String t = String.format("%d:%02d", s / 60, s % 60);
+			p.texto("gruesa_13", t, x + w - p.mide("gruesa_13", t), y + 18, VentanaPropia.BLANCO);
+			cabe -= p.mide("gruesa_13", t) + 8;
+			JuntoAlMapa.raya(p, x, y + ALTO - 11, w, Math.clamp(quedan * 20 / que.dura(), 0, 1), VIVO);
 		}
-		float quedan = BaseAtacada.quedan(que), bx = x + p.mide("gruesa_13", que.base()) + 12, largo = x + w - 36 - bx, lleno = largo * Math.clamp(quedan * 20 / que.dura(), 0, 1);
-		p.caja(bx, y + 9, largo, 8, 4, 0xB03A2212);
-		if (lleno > 1) {
-			p.caja(bx, y + 9, Math.max(8, lleno), 8, 4, 0xFFFF8A78, 0xFFDB4137, false);
-		}
-		int s = Mth.ceil(quedan);
-		String t = String.format("%d:%02d", s / 60, s % 60);
-		p.texto("gruesa_13", t, x + w - p.mide("gruesa_13", t), y + 18, 0x90000000);
-		p.texto("gruesa_13", t, x + w - p.mide("gruesa_13", t), y + 17, Tablon.CREMA);
-	}
-
-	private static float suave(float k) {
-		k = Math.clamp(k, 0, 1);
-		return 1 - (1 - k) * (1 - k);
+		String letra = p.mide("gruesa_13", titulo) <= cabe ? "gruesa_13" : "gruesa_10";
+		p.texto(letra, p.recortar(letra, titulo, cabe), x, y + 18, ROJO);
+		p.texto("gruesa_10", p.recortar("gruesa_10", que.quien(), w - p.mide("fina_10", que.base()) - 8), x, y + 31.5F, VentanaPropia.BLANCO);
+		p.texto("fina_10", que.base(), x + w - p.mide("fina_10", que.base()), y + 31.5F, SUAVE);
+		p.texto("fina_10", p.recortar("fina_10", hace, w), x, y + 44, SUAVE);
 	}
 
 	/** Aparte, para que sin Xaero no se cargue. */
