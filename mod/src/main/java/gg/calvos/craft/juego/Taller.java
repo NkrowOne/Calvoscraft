@@ -405,7 +405,7 @@ public final class Taller {
 		}
 		RECUPERADOS.values().removeIf(t -> t <= ahora);
 		RECUPERADOS.put(cual, ahora + ENTRE_RECUPERAR);
-		Baul.entregar(j, Feria.objeto(o));
+		Baul.entregar(j, Feria.objeto(o, j));
 		Mercado.asentar(j);
 		sonar(j, SoundEvents.ITEM_PICKUP, 1);
 		return "Recuperado.";

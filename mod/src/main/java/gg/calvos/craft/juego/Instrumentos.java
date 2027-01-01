@@ -68,7 +68,7 @@ public final class Instrumentos {
 		return raiz.then(orden("ver", (j, k) -> abrir(j, k, "Aquí lo tienes."))).then(orden("probar", Instrumentos::probar)).then(orden("oir", (j, k) -> {
 			Feria.oir(j, Feria.de(k), QUIEN);
 			ficha(j, k, null);
-		}));
+		})).then(Teclas.orden());
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> orden(String nombre, BiConsumer<ServerPlayer, String> hacer) {
