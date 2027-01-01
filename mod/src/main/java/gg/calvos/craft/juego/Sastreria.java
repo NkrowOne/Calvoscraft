@@ -116,7 +116,7 @@ final class Sastreria {
 
 		@Override
 		protected int cuesta(Articulo a) {
-			return this.pestana == PERDIDAS ? this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
+			return this.pestana == PERDIDAS ? Expositor.cual(this.jugador, this.perdida(a).numero()) != null ? -1 : this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
 		}
 
 		@Override

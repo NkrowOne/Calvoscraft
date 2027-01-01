@@ -101,7 +101,7 @@ abstract class MenuEscaparate extends Botonera {
 	}
 
 	private boolean rebajado(Articulo a) {
-		return !a.suyo && this.cuesta(a) < this.antes(a);
+		return this.cuesta(a) >= 0 && !a.suyo && this.cuesta(a) < this.antes(a);
 	}
 
 	/** En la lista de Bedrock, lo que distingue a ese artículo antes de su precio, o nada. */
