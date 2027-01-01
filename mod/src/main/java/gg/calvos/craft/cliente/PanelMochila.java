@@ -183,10 +183,10 @@ final class PanelMochila {
 		// Su casilla, en el inventario. Con la mochila puesta, del color de la tela y más clara, para que se distinga.
 		casilla(p, hx, hy, puesta ? ARGB.srgbLerp(.55F, oscura(lleva.tela()), 0xFFFFFFFF) : t.casilla, ARGB.color(96, t.contorno), encima == MochilaClic.ESPALDA);
 		if (!puesta) {
-			p.imagenDe("mochila/espalda", 2 * hx + 4, 2 * hy + 4, 28, 0x96FFFFFF);
+			p.imagenDe("recipiente/mochila", 2 * hx + 4, 2 * hy + 4, 28, 0xA0FFFFFF);
 		}
 		if (Recipiente.lleva(pantalla)) {
-			p.texto("gruesa_13", "Mochila", 2 * (hx + CASILLA) + 8, 2 * hy + 22.5F, t.suave);
+			p.texto("gruesa_13", "Mochila", 2 * (hx + CASILLA) + 8, 2 * hy + 22.5F, t.rotulo);
 		}
 		int x = izquierda(pantalla), y = arriba(pantalla);
 		if (abierta) {

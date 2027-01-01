@@ -1,17 +1,27 @@
 package gg.calvos.craft.cliente;
 
+import static gg.calvos.craft.cliente.Recipiente.BIEN;
 import static gg.calvos.craft.cliente.Recipiente.BLANCO;
+import static gg.calvos.craft.cliente.Recipiente.FALTA;
 import static gg.calvos.craft.cliente.Recipiente.ORO;
 
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Boceto;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.client.gui.screens.inventory.BeaconScreen;
 import net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.BrewingStandScreen;
 import net.minecraft.client.gui.screens.inventory.CartographyTableScreen;
@@ -23,12 +33,17 @@ import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
 import net.minecraft.client.gui.screens.inventory.GrindstoneScreen;
 import net.minecraft.client.gui.screens.inventory.HopperScreen;
+import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.LoomScreen;
+import net.minecraft.client.gui.screens.inventory.MerchantScreen;
+import net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.client.gui.screens.inventory.SmokerScreen;
 import net.minecraft.client.gui.screens.inventory.StonecutterScreen;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -38,9 +53,29 @@ import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.inventory.CrafterMenu;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.inventory.StonecutterMenu;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Lo propio de cada ventana con objetos: su color, su figura, la frase de la cabecera y lo que va entre las casillas. El marco, los márgenes y las formas son de {@link Recipiente}. */
@@ -74,7 +109,7 @@ enum Estacion {
 			r.p.imagenDe("escena/brillo", r.u(18, true), r.u(4, false), 130, 150, ARGB.color(120, t.cielo));
 			r.p.imagenDe("escena/brillo", r.u(32, true), r.u(68, false), 74, 20, 0xB0000000);
 			r.borde(25.5F, 7.5F, 50, 71, 3.2F, .5F, ARGB.color(130, t.contorno));
-			r.texto("gruesa_13", "Fabricación", 97.5F, 13.5F, t.suave);
+			r.texto("gruesa_13", "Fabricación", 97.5F, 13.5F, t.rotulo);
 			boolean listo = r.hueco(0).hasItem();
 			r.resultado(162, 36, 20, listo);
 			r.flecha(135.5F, 30, 15, 12, listo ? 1 : 0);
@@ -200,6 +235,702 @@ enum Estacion {
 			return s.index == 2 ? 26 : 0;
 		}
 	},
+	FABRICADOR("crafter", Tinte.ACERO, "fabricador", 16, 8) {
+		private static final int SALE = 45;
+
+		@Override
+		void ordenar(Recipiente r) {
+			for (int i = 0; i < 9; i++) {
+				r.llevar(i, 30 + 18 * (i % 3), 17 + 18 * (i / 3));
+			}
+			r.llevar(SALE, 124, 35);
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			ItemStack i = r.hueco(SALE).getItem();
+			return !i.isEmpty() ? "Fabricará: " + i.getHoverName().getString() : IntStream.range(0, 9).anyMatch(n -> r.hueco(n).hasItem()) ? "Esta combinación no tiene receta" : "Fabrica al recibir señal de redstone";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			boolean listo = r.hueco(SALE).hasItem(), senal = ((CrafterMenu) r.pantalla.getMenu()).isPowered();
+			r.resultado(132, 43, 26, listo);
+			r.flecha(89, 35, listo, false);
+			String t = senal ? "Con señal" : "Sin señal";
+			float w = r.p.mide("gruesa_13", t) / 2F, x = 132 - (w + 7) / 2;
+			r.caja(x, 62.2F, 5, 5, 2.5F, senal ? 0xFFFF5A4D : ARGB.color(120, 0xFF000000));
+			r.borde(x, 62.2F, 5, 5, 2.5F, .5F, senal ? 0xFFFFC0B8 : ARGB.color(150, r.tinte.contorno));
+			r.texto("gruesa_13", t, x + 7, 67, senal ? BLANCO : r.tinte.rotulo);
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == SALE ? 26 : 0;
+		}
+
+		/** Las casillas bloqueadas, en las que no entra nada. */
+		@Override
+		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+			if (q.endsWith("/disabled_slot")) {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, ARGB.srgbLerp(.55F, r.tinte.pie2, 0xFF0A1228));
+				p.borde(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 1, ARGB.color(90, r.tinte.contorno));
+				p.imagenDe("recipiente/equis", 2 * x + 10, 2 * y + 10, 16, r.tinte.apagado);
+				p.fin();
+				return true;
+			}
+			return super.pieza(r, g, q, x, y, w, h);
+		}
+
+		@Override
+		String recetas() {
+			return "fabricar";
+		}
+	},
+	YUNQUE("anvil", Tinte.ACERO, "yunque", 16, 12) {
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 8, 47);
+			r.llevar(1, 62, 47);
+			r.llevar(2, 147, 47);
+		}
+
+		private static String niveles(int n) {
+			return n == 1 ? "1 nivel" : n + " niveles";
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			int cuesta = ((AnvilMenu) r.pantalla.getMenu()).getCost(), tiene = Recipiente.juego().player.experienceLevel;
+			boolean gratis = Recipiente.juego().player.hasInfiniteMaterials();
+			if (!r.hueco(0).hasItem()) {
+				return "Coloca el objeto que quieras reparar";
+			}
+			if (cuesta >= 40 && !gratis) {
+				return "Cuesta " + cuesta + " niveles y el máximo es 39";
+			}
+			if (!r.hueco(2).hasItem()) {
+				return r.hueco(1).hasItem() ? "Estos objetos no se pueden combinar" : "Añade un material o renómbralo";
+			}
+			return "Cuesta " + niveles(cuesta) + (cuesta > tiene && !gratis ? " y solo tienes " : " · Tienes ") + tiene;
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			Tinte t = r.tinte;
+			boolean hay = r.hueco(0).hasItem(), listo = r.hueco(2).hasItem();
+			int cuesta = ((AnvilMenu) r.pantalla.getMenu()).getCost();
+			// El nombre, que se escribe ahí mismo.
+			r.texto("gruesa_13", "Nombre", 8, 26.4F, t.rotulo);
+			r.p.alfa = hay ? 1 : .55F;
+			r.hueco(36.5F, 16, 132, 16, 3.2F);
+			r.p.alfa = 1;
+			if (hay) {
+				r.borde(36.5F, 16, 132, 16, 3.2F, .5F, ARGB.color(230, t.contorno));
+			}
+			for (GuiEventListener l : r.pantalla.children()) {
+				if (l instanceof EditBox e) {
+					e.setRectangle(122, 12, (int) r.x0 + 42, (int) r.y0 + 20);
+					// Sin objeto no hay nada que escribir, y el juego deja ahí el cursor.
+					e.setVisible(hay);
+				}
+			}
+			r.texto("gruesa_13", "Objeto", 8, 42.4F, t.rotulo);
+			r.texto("gruesa_13", "Material o libro", 62, 42.4F, t.rotulo);
+			r.signo("mas", 43.5F, 55, 10, t.rotulo);
+			r.flecha(98.5F, 47, listo, r.hueco(1).hasItem() && !listo);
+			r.resultado(155, 55, 27, listo);
+			if (listo && cuesta > 0) {
+				r.aLaDerecha("gruesa_13", niveles(cuesta), 168.5F, 77, r.hueco(2).mayPickup(Recipiente.juego().player) ? BIEN : FALTA);
+			}
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 2 ? 27 : 0;
+		}
+
+		@Override
+		String recetas() {
+			return "yunque";
+		}
+	},
+	HERRERIA("smithing", Tinte.ACERO, "herreria", 16, 12) {
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 8, 17);
+			r.llevar(1, 8, 37);
+			r.llevar(2, 8, 57);
+			r.llevar(3, 89, 37);
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			ItemStack sale = r.hueco(3).getItem();
+			if (!sale.isEmpty()) {
+				return "Listo: " + sale.getHoverName().getString();
+			}
+			boolean molde = r.hueco(0).hasItem(), pieza = r.hueco(1).hasItem(), mineral = r.hueco(2).hasItem();
+			return molde && pieza && mineral ? "Esta pieza no se puede mejorar así" : molde && pieza ? "Falta el mineral" : molde ? "Añade la pieza que quieras mejorar" : "Coloca molde, pieza y mineral";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			boolean listo = r.hueco(3).hasItem();
+			r.nombre("Molde", 0, true);
+			r.nombre("Pieza", 1, true);
+			r.nombre("Mineral", 2, true);
+			r.flecha(57, 37, listo, ((SmithingMenu) r.pantalla.getMenu()).hasRecipeError());
+			r.resultado(97, 45, 27, listo);
+			// Cómo queda puesta.
+			r.caja(116, 16, 52.5F, 58, 3.2F, ARGB.srgbLerp(.10F, r.tinte.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, r.tinte.cabecera2, r.tinte.pie2), false);
+			r.p.imagenDe("escena/brillo", r.u(112, true), r.u(14, false), 124, ARGB.color(110, r.tinte.cielo));
+			r.borde(116, 16, 52.5F, 58, 3.2F, .5F, ARGB.color(130, r.tinte.contorno));
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 3 ? 27 : 0;
+		}
+
+		@Override
+		String recetas() {
+			return "herreria";
+		}
+	},
+	AFILADORA("grindstone", Tinte.ACERO, "afiladora", 16, 8) {
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 56, 17);
+			r.llevar(1, 56, 53);
+			r.llevar(2, 116, 35);
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			ItemStack sale = r.hueco(2).getItem();
+			boolean uno = r.hueco(0).hasItem(), otro = r.hueco(1).hasItem();
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : uno && otro ? "Estos objetos no se pueden unir" : uno || otro ? "Añade otro igual para unirlos" : "Desencanta o repara objetos";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			boolean listo = r.hueco(2).hasItem();
+			r.nombre("Objeto", 0, false);
+			r.nombre("Otro igual", 1, false);
+			r.signo("mas", 64, 43, 10, r.tinte.rotulo);
+			r.flecha(79, 35, listo, !listo && r.hueco(0).hasItem() && r.hueco(1).hasItem());
+			r.resultado(124, 43, 26, listo);
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 2 ? 26 : 0;
+		}
+
+		@Override
+		String recetas() {
+			return "afiladora";
+		}
+	},
+	CORTAPIEDRAS("stonecutter", Tinte.ACERO, "cortapiedras", 13, 8) {
+		@Override
+		String frase(Recipiente r) {
+			StonecutterMenu m = (StonecutterMenu) r.pantalla.getMenu();
+			ItemStack sale = r.hueco(1).getItem();
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : !r.hueco(0).hasItem() ? "Coloca un bloque de piedra" : m.getNumberOfVisibleRecipes() > 0 ? "Elige la forma en la lista" : "Este bloque no se puede cortar";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			r.centrado("gruesa_13", "Bloque", 28, 27, 40, r.tinte.rotulo);
+			r.resultado(151, 41, 27, r.hueco(1).hasItem());
+			r.hueco(50, 13, 83, 58, 3.2F);
+			if (((StonecutterMenu) r.pantalla.getMenu()).getNumberOfVisibleRecipes() > 0) {
+				r.carril(119, 15, 54);
+			} else {
+				r.aviso(91.5F, 42, 76, "Aquí aparecen", "las formas");
+			}
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 1 ? 27 : 0;
+		}
+
+		@Override
+		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+			return r.hueco(0).hasItem() && lista(r, g, q, x, y, w, h) || super.pieza(r, g, q, x, y, w, h);
+		}
+
+		@Override
+		String recetas() {
+			return "cortapiedras";
+		}
+	},
+	TELAR("loom", Tinte.ROSA, "telar", 11, 15) {
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 8, 12);
+			r.llevar(1, 8, 33);
+			r.llevar(2, 8, 54);
+			r.llevar(3, 148, 61);
+		}
+
+		private static List<Holder<BannerPattern>> dibujos(Recipiente r) {
+			return ((LoomMenu) r.pantalla.getMenu()).getSelectablePatterns();
+		}
+
+		private static boolean lleno(Recipiente r) {
+			return r.hueco(0).getItem().getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().size() >= 6;
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			ItemStack sale = r.hueco(3).getItem();
+			boolean tela = r.hueco(0).hasItem(), tinte = r.hueco(1).hasItem();
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : tela && lleno(r) ? "Ya tiene seis dibujos: no admite más" : tela && tinte ? "Elige un dibujo en la lista" : tela ? "Añade un tinte" : tinte ? "Añade un estandarte" : "Coloca un estandarte y un tinte";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			Tinte t = r.tinte;
+			boolean listo = r.hueco(3).hasItem(), hay = r.hueco(0).hasItem() && r.hueco(1).hasItem() && !lleno(r);
+			r.nombre("Estandarte", 0, true);
+			r.nombre("Tinte", 1, true);
+			r.nombre("Patrón", 2, true);
+			r.hueco(65, 11, 75, 60, 3.2F);
+			if (hay) {
+				r.carril(126, 13, 56);
+				int cual = ((LoomMenu) r.pantalla.getMenu()).getSelectedBannerPatternIndex();
+				if (cual >= 0 && cual < dibujos(r).size()) {
+					DyeColor c = r.hueco(1).getItem().getOrDefault(DataComponents.DYE, DyeColor.WHITE);
+					r.centrado("gruesa_13", I18n.get(dibujos(r).get(cual).value().translationKey() + "." + c.getName()), 102.5F, 79.3F, 76, t.acompana);
+				}
+			} else {
+				r.aviso(102.5F, 41, 68, "Aquí aparecen", "los dibujos");
+			}
+			r.caja(143, 11, 25.5F, 44, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
+			r.borde(143, 11, 25.5F, 44, 3.2F, .5F, ARGB.color(130, t.contorno));
+			if (!listo) {
+				r.p.imagenDe("sprites/contenedor/slot/banner", r.u(143.75F, true), r.u(21, false), 48, ARGB.color(110, BLANCO));
+			}
+			r.resultado(156, 69, 22, listo);
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 3 ? 22 : 0;
+		}
+
+		@Override
+		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+			if (q.startsWith("container/slot/")) {
+				// Con la lista corrida hacia la derecha, también lo estarían las siluetas de las casillas.
+				Pintor p = Pintor.enPuntos(g);
+				p.imagenDe("sprites/contenedor/slot/" + q.substring(15), 2 * (x - Recipiente.CORRE_TELAR), 2 * y, 32, BLANCO);
+				p.fin();
+				return true;
+			}
+			return r.hueco(0).hasItem() && r.hueco(1).hasItem() && !lleno(r) && lista(r, g, q, x, y, w, h) || super.pieza(r, g, q, x, y, w, h);
+		}
+	},
+	CARTOGRAFIA("cartography_table", Tinte.VERDE, "cartografia", 11, 18) {
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 38, 21);
+			r.llevar(1, 38, 55);
+			r.llevar(2, 144, 38);
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			ItemStack sale = r.hueco(2).getItem();
+			boolean mapa = r.hueco(0).hasItem(), otro = r.hueco(1).hasItem();
+			return !sale.isEmpty() ? (r.hueco(1).getItem().is(Items.PAPER) ? "Listo: el mapa, ampliado" : r.hueco(1).getItem().is(Items.GLASS_PANE) ? "Listo: el mapa, bloqueado" : "Listo: una copia del mapa") : mapa && otro ? "Este mapa no se puede cambiar así" : mapa ? "Añade papel, un mapa en blanco o cristal" : "Coloca un mapa dibujado";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			r.nombre("Mapa", 0, false);
+			r.nombre("Material", 1, false);
+			r.signo("mas", 46, 46, 10, r.tinte.rotulo);
+			r.hueco(65, 11, 70, 70, 3.2F);
+			r.resultado(152, 46, 27, r.hueco(2).hasItem());
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 2 ? 27 : 0;
+		}
+
+		/** Los pergaminos del mapa se quedan. */
+		@Override
+		boolean calla(String pieza) {
+			return pieza.equals("container/cartography_table/error");
+		}
+	},
+	POCIONES("brewing_stand", Tinte.MORADO, "pociones", 15, 13) {
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(4, 21, 28);
+		}
+
+		private static float parte(Recipiente r) {
+			BrewingStandMenu m = (BrewingStandMenu) r.pantalla.getMenu();
+			return m.getBrewingTicks() > 0 && m.getTotalBrewingTicks() > 0 ? Math.clamp(1 - (float) m.getBrewingTicks() / m.getTotalBrewingTicks(), .01F, 1) : 0;
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			float parte = parte(r);
+			if (parte > 0) {
+				return "Elaborando: " + Math.round(parte * 100) + " %";
+			}
+			if (((BrewingStandMenu) r.pantalla.getMenu()).getFuel() == 0 && !r.hueco(4).hasItem()) {
+				return "Falta combustible: polvo de blaze";
+			}
+			boolean frascos = IntStream.range(0, 3).anyMatch(i -> r.hueco(i).hasItem());
+			return !frascos ? "Coloca frascos con agua" : r.hueco(3).hasItem() ? "Este ingrediente no tiene efecto" : "Añade un ingrediente";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			Tinte t = r.tinte;
+			BrewingStandMenu m = (BrewingStandMenu) r.pantalla.getMenu();
+			float parte = parte(r);
+			// El combustible y lo que queda de él.
+			r.centrado("gruesa_13", "Combustible", 29, 23, 44, t.rotulo);
+			r.caja(20.5F, 49, 17, 4, 2, 0x50000000);
+			float queda = Math.clamp((float) m.getFuel() / Math.max(20, m.getTotalFuel()), 0, 1);
+			if (queda > 0) {
+				r.caja(20.5F, 49, Math.max(4, 17 * queda), 4, 2, 0xFFFFC24D, 0xFFF08A2C, false);
+			}
+			r.borde(20.5F, 49, 17, 4, 2, .5F, ARGB.color(150, t.contorno));
+			r.centrado("gruesa_13", m.getFuel() + " / " + Math.max(20, m.getTotalFuel()), 29, 62, 44, t.rotulo);
+			// Del ingrediente baja un tubo a cada frasco, que se llena de dorado.
+			tubos(r, 0x50000000, 1, .75F);
+			tubos(r, ARGB.color(225, t.contorno), 1, 0);
+			tubos(r, ORO, parte, 0);
+			r.nombre("Ingrediente", 3, true);
+			r.nombre("Frascos", 2, true);
+		}
+
+		private static void tubos(Recipiente r, int color, float parte, float y) {
+			if (parte <= 0) {
+				return;
+			}
+			float baja = Math.min(1, parte / .3F), abre = Math.clamp((parte - .3F) / .5F, 0, 1), cae = Math.clamp((parte - .8F) / .2F, 0, 1);
+			r.caja(85.75F, 35 + y, 2.5F, 9 * baja + (abre > 0 ? 13 * Math.clamp((parte - .3F) / .7F, 0, 1) : 0), 1.2F, color);
+			if (abre > 0) {
+				r.caja(87 - 24.25F * abre, 41.5F + y, 48.5F * abre, 2.5F, 1.2F, color);
+			}
+			if (cae > 0) {
+				r.caja(62.75F, 42.5F + y, 2.5F, 7.5F * cae, 1.2F, color);
+				r.caja(108.75F, 42.5F + y, 2.5F, 7.5F * cae, 1.2F, color);
+			}
+		}
+
+		@Override
+		String recetas() {
+			return "pociones";
+		}
+	},
+	ENCANTAR("enchanting_table", Tinte.MORADO, "encantar", 14, 8) {
+		@Override
+		String frase(Recipiente r) {
+			EnchantmentMenu m = (EnchantmentMenu) r.pantalla.getMenu();
+			ItemStack i = r.hueco(0).getItem();
+			return i.isEmpty() ? "Coloca un objeto y lapislázuli" : i.isEnchanted() ? "Este objeto ya está encantado" : Arrays.stream(m.costs).allMatch(n -> n == 0) ? "Este objeto no se puede encantar" : m.getGoldCount() == 0 && !Recipiente.juego().player.hasInfiniteMaterials() ? "Añade lapislázuli" : "Elige un encantamiento · Nivel " + Recipiente.juego().player.experienceLevel;
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			r.hueco(7.5F, 14, 49, 30, 3.2F);
+			if (Arrays.stream(((EnchantmentMenu) r.pantalla.getMenu()).costs).allMatch(n -> n == 0)) {
+				r.hueco(60, 14, 108.5F, 56, 3.2F);
+				r.aviso(114.25F, 42, 100, "Aquí aparecen", "los encantamientos");
+			}
+		}
+	},
+	ALDEANO("villager", Tinte.VERDE, "aldeano", 16, 8) {
+		/** La lista va a la izquierda, de arriba abajo: dónde empieza el primer renglón, lo que mide cada uno y cuántos caben. */
+		private static final int LISTA = 26, ALTO = 20, CABEN = 7;
+
+		private static MerchantMenu menu(Recipiente r) {
+			return (MerchantMenu) r.pantalla.getMenu();
+		}
+
+		private static Recipiente.Trueques lista(Recipiente r) {
+			return (Recipiente.Trueques) r.pantalla;
+		}
+
+		/** Los que tienen oficio suben de nivel al comerciar; el vendedor ambulante, no. */
+		private static boolean nivel(Recipiente r) {
+			return menu(r).showProgressBar() && menu(r).getTraderLevel() > 0;
+		}
+
+		/** Cuántos faltan de lo que pide, contando lo que lleva el jugador y lo que ya ha puesto. */
+		private static int faltan(Recipiente r, ItemCost que, int cuantos) {
+			for (Slot s : menu(r).slots) {
+				if (s.index != 2 && que.test(s.getItem())) {
+					cuantos -= s.getItem().getCount();
+				}
+			}
+			return Math.max(0, cuantos);
+		}
+
+		private static boolean vale(Recipiente r, MerchantOffer o) {
+			return !o.isOutOfStock() && faltan(r, o.getItemCostA(), o.getCostA().getCount()) == 0 && o.getItemCostB().map(c -> faltan(r, c, o.getCostB().getCount()) == 0).orElse(true);
+		}
+
+		private static MerchantOffer elegido(Recipiente r) {
+			int cual = lista(r).calvoscraft$elegido();
+			return cual < 0 || cual >= menu(r).getOffers().size() ? null : menu(r).getOffers().get(cual);
+		}
+
+		@Override
+		int sobra() {
+			return 8;
+		}
+
+		@Override
+		float corteDesde() {
+			return 102.5F;
+		}
+
+		@Override
+		void ordenar(Recipiente r) {
+			int y = nivel(r) ? 47 : 41;
+			r.llevar(0, 136, y);
+			r.llevar(1, 156, y);
+			r.llevar(2, 219, y);
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			MerchantOffer o = elegido(r);
+			ItemStack sale = r.hueco(2).getItem();
+			if (!sale.isEmpty()) {
+				return "Listo: " + sale.getHoverName().getString();
+			}
+			if (o == null) {
+				return r.hueco(0).hasItem() || r.hueco(1).hasItem() ? "No hay trato con esos objetos" : "Elige un intercambio de la lista";
+			}
+			if (o.isOutOfStock()) {
+				return menu(r).canRestock() ? "Agotado: vuelve más tarde" : "Agotado: no tiene más";
+			}
+			int a = faltan(r, o.getItemCostA(), o.getCostA().getCount()), b = o.getItemCostB().map(c -> faltan(r, c, o.getCostB().getCount())).orElse(0);
+			return a + b == 0 ? "Coloca lo que pide a cambio" : "Te falta: " + (a > 0 ? a : b) + " × " + (a > 0 ? o.getCostA() : o.getCostB()).getHoverName().getString();
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			Tinte t = r.tinte;
+			MerchantMenu m = menu(r);
+			int n = m.getOffers().size(), primero = lista(r).calvoscraft$primero();
+			boolean nivel = nivel(r), listo = r.hueco(2).hasItem();
+			r.texto("gruesa_13", "Intercambios", 0, 20.5F, t.rotulo);
+			r.hueco(-.5F, 24.5F, 98, 143, 3.2F);
+			if (n > CABEN) {
+				r.aLaDerecha("gruesa_13", (primero + 1) + " a " + (primero + CABEN) + " de " + n, 97.5F, 20.5F, t.rotulo);
+				r.caja(91, LISTA + 1, 4, 139, 2, 0x38000000);
+			}
+			for (GuiEventListener l : r.pantalla.children()) {
+				if (l instanceof Button b && b.getHeight() == ALTO && b.getX() == (int) r.x0 + 1) {
+					b.setWidth(n > CABEN ? 88 : 95);
+				}
+			}
+			// El nivel y lo que queda para el siguiente se saben al llegar la lista, después de abrirse la ventana.
+			this.ordenar(r);
+			float y = r.hueco(2).y;
+			if (nivel) {
+				int grado = m.getTraderLevel();
+				boolean sube = VillagerData.canLevelUp(grado);
+				r.texto("gruesa_13", "Nivel " + grado + " de 5: " + I18n.get("merchant.level." + grado), 107.5F, 21, t.rotulo);
+				float desde = VillagerData.getMinXpPerLevel(grado), hasta = sube ? VillagerData.getMaxXpPerLevel(grado) : desde + 1;
+				float lleva = sube ? Math.clamp((m.getTraderXp() - desde) / (hasta - desde), 0, 1) : 1, dara = sube ? Math.clamp((m.getTraderXp() + m.getFutureTraderXp() - desde) / (hasta - desde), 0, 1) : 1;
+				r.caja(107.5F, 24.5F, 161, 4.5F, 2.25F, 0x58000000);
+				if (dara > lleva) {
+					r.caja(107.5F, 24.5F, Math.max(4.5F, 161 * dara), 4.5F, 2.25F, 0xB0FFF3C8);
+				}
+				if (lleva > 0) {
+					r.caja(107.5F, 24.5F, Math.max(4.5F, 161 * lleva), 4.5F, 2.25F, ORO, Recipiente.ORO2, false);
+				}
+				r.borde(107.5F, 24.5F, 161, 4.5F, 2.25F, .5F, ARGB.color(150, t.contorno));
+			}
+			r.centrado("gruesa_13", "Tú das", 154, y - 8.5F, 44, t.rotulo);
+			r.centrado("gruesa_13", "Recibes", 227, y - 8.5F, 44, t.rotulo);
+			MerchantOffer o = elegido(r);
+			r.flecha(181, y, listo, !listo && (o == null ? r.hueco(0).hasItem() || r.hueco(1).hasItem() : o.isOutOfStock()));
+			r.resultado(227, y + 8, 27, listo);
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == 2 ? 27 : 0;
+		}
+
+		@Override
+		boolean calla(Recipiente r, Component texto) {
+			return super.calla(r, texto) || texto.getContents() instanceof TranslatableContents t && t.getKey().startsWith("merchant.");
+		}
+
+		@Override
+		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+			if (q.startsWith("widget/button") && h == ALTO && x == (int) r.x0 + 1) {
+				int cual = (y - (int) r.y0 - LISTA) / ALTO + lista(r).calvoscraft$primero();
+				MerchantOffers l = menu(r).getOffers();
+				// El último que se ha pulsado se queda con el foco: solo cuenta si se va con el teclado.
+				boolean encima = q.endsWith("_highlighted") && (Recipiente.juego().getLastInputType().isKeyboard() || lista(r).calvoscraft$encima(x, y, w, h));
+				Recipiente.opcion(g, r.tinte, x, y, w, h, cual == lista(r).calvoscraft$elegido() ? 2 : encima ? 1 : 0, cual >= l.size() || vale(r, l.get(cual)));
+				return true;
+			}
+			if (q.endsWith("/scroller")) {
+				Recipiente.mando(g, r.tinte, x, y, w, h, true);
+			} else if (q.contains("/trade_arrow")) {
+				boolean agotado = q.endsWith("_out_of_stock");
+				Pintor p = Pintor.enPuntos(g);
+				p.imagenDe("recipiente/flecha", 2 * x - 2, 2 * y + 1, 24, 16, ARGB.color(agotado ? 90 : 225, r.tinte.contorno));
+				if (agotado) {
+					p.imagenDe("recipiente/equis", 2 * x + 1, 2 * y, 18, FALTA);
+				}
+				p.fin();
+			} else if (q.endsWith("/discount_strikethrough")) {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(2 * x, 2 * y, 2 * w, 3, 1.5F, FALTA);
+				p.fin();
+			}
+			return this.calla(q);
+		}
+	},
+	MONTURA("horse", Tinte.CAMPO, "montura", 17, 8) {
+		@Override
+		String frase(Recipiente r) {
+			return montar(r);
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			establo(r);
+		}
+
+		@Override
+		boolean calla(String pieza) {
+			return pieza.equals("container/slot") || super.calla(pieza);
+		}
+	},
+	NAUTILO("nautilus", Tinte.CAMPO, "montura", 17, 8) {
+		@Override
+		String frase(Recipiente r) {
+			return montar(r);
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			establo(r);
+		}
+
+		@Override
+		boolean calla(String pieza) {
+			return pieza.equals("container/slot") || super.calla(pieza);
+		}
+	},
+	FARO("beacon", Tinte.MORADO, "faro", 16, 0) {
+		/** Dónde va cada botón de los de Minecraft, en su orden: los cinco principales, los dos secundarios, «Hecho» y «Cancelar», que aquí sobra porque cerrar la ventana hace lo mismo. */
+		private static final int[][] SITIOS = {{25, 24, 62, 22}, {88, 24, 62, 22}, {25, 47, 62, 22}, {88, 47, 62, 22}, {25, 70, 62, 22}, {156, 24, 67, 22}, {156, 47, 67, 22}, {168, 96, 55, 20}, {-3000, 0, 20, 20}};
+		private static final List<Holder<MobEffect>> PODERES = BeaconBlockEntity.BEACON_EFFECTS.stream().flatMap(List::stream).toList();
+		private static final int ACTIVAR = 7;
+
+		@Override
+		void ordenar(Recipiente r) {
+			r.llevar(0, 147, 98);
+		}
+
+		private static BeaconMenu menu(Recipiente r) {
+			return (BeaconMenu) r.pantalla.getMenu();
+		}
+
+		private static Holder<MobEffect> principal(Recipiente r) {
+			return ((Recipiente.Poderes) r.pantalla).calvoscraft$principal();
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			int n = menu(r).getLevels();
+			return n == 0 ? "Construye la pirámide de debajo para activarlo" : principal(r) == null ? "Elige un poder principal" : !menu(r).hasPayment() ? "Coloca el pago para activarlo" : n >= 4 && ((Recipiente.Poderes) r.pantalla).calvoscraft$secundario() == null ? "Pulsa «Activar» o elige antes el secundario" : "Listo: pulsa «Activar»";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			Tinte t = r.tinte;
+			int n = menu(r).getLevels(), cual = 0;
+			for (GuiEventListener l : r.pantalla.children()) {
+				if (l instanceof AbstractWidget b && cual < SITIOS.length) {
+					int[] s = SITIOS[cual++];
+					b.setRectangle(s[2], s[3], (int) r.x0 + s[0], (int) r.y0 + s[1]);
+				}
+			}
+			r.centrado("gruesa_13", "Nivel", 14.5F, 20, 20, t.rotulo);
+			r.texto("gruesa_13", "Poder principal", 25.5F, 20, t.rotulo);
+			r.texto("gruesa_13", "Secundario · Nivel 4", 156.5F, 20, t.rotulo);
+			for (int i = 0; i < 3; i++) {
+				r.centrado("gruesa_18", String.valueOf(i + 1), 14.5F, 38 + 23 * i, 16, i < n ? BLANCO : t.apagado);
+			}
+			r.caja(152.75F, 24, .5F, 68, 0, ARGB.color(110, t.filo));
+			if (principal(r) == null) {
+				// Aquí sale el principal, para doblar su fuerza, en cuanto se elige.
+				r.caja(156.5F, 47.5F, 66, 21, 2.5F, ARGB.color(70, t.pie2));
+				r.borde(156.5F, 47.5F, 66, 21, 2.5F, .5F, ARGB.color(56, t.contorno));
+				r.centrado("gruesa_13", "Principal, nivel II", 189.5F, 60.3F, 62, t.rotulo);
+			}
+			// La pirámide, con los pisos que tiene hechos.
+			r.caja(170.5F, 69.9F, 5, 4, 1, n > 0 ? 0xFF9BE8F4 : ARGB.color(110, t.contorno));
+			for (int i = 0; i < 4; i++) {
+				float w = 11 + 8 * i, y = 74.4F + 4.5F * i;
+				r.caja(173 - w / 2, y, w, 4, .8F, i < n ? ORO : ARGB.color(70, 0xFF000000), i < n ? Recipiente.ORO2 : ARGB.color(70, 0xFF000000), false);
+				r.borde(173 - w / 2, y, w, 4, .8F, .5F, i < n ? 0x80FFF3C8 : ARGB.color(110, t.contorno));
+			}
+			r.texto("gruesa_13", "Pirámide", 194, 80, t.rotulo);
+			r.texto("gruesa_13", n + " de 4", 194, 88.5F, n == 4 ? ORO : BLANCO);
+			r.texto("gruesa_13", "Paga con uno:", 7.5F, 108.4F, t.rotulo);
+		}
+
+		@Override
+		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+			int cual = IntStream.range(0, SITIOS.length).filter(i -> SITIOS[i][0] + (int) r.x0 == x && SITIOS[i][1] + (int) r.y0 == y).findFirst().orElse(-1);
+			if (q.startsWith("container/beacon/button") && cual >= 0) {
+				boolean vale = !q.endsWith("_disabled"), encima = q.endsWith("_highlighted");
+				Pintor p;
+				if (cual == ACTIVAR) {
+					p = Pintor.enPuntos(g);
+					if (vale) {
+						VentanaPropia.dorado(p, 2 * x + 1, 2 * y, 2 * w - 2, 2 * h, encima ? 1 : 0, 0);
+					} else {
+						p.caja(2 * x + 1, 2 * y, 2 * w - 2, 2 * h - 3, 8, ARGB.color(110, r.tinte.pie2));
+						p.borde(2 * x + 1, 2 * y, 2 * w - 2, 2 * h - 3, 8, 1, ARGB.color(90, r.tinte.contorno));
+					}
+					p.centrado("gruesa_18", "Activar", 2 * x + w, 2 * y + h + 4.5F, 2 * w - 12, vale ? VentanaPropia.TINTA : r.tinte.apagado);
+				} else {
+					Recipiente.opcion(g, r.tinte, x, y, w, h, q.endsWith("_selected") ? 2 : encima ? 1 : 0, vale);
+					p = Pintor.enPuntos(g);
+					Holder<MobEffect> que = cual < PODERES.size() ? PODERES.get(cual) : principal(r);
+					if (que != null) {
+						p.texto("gruesa_13", I18n.get(que.value().getDescriptionId()) + (cual < PODERES.size() ? "" : " II"), 2 * x + 42, 2 * y + h + 4.6F, vale ? BLANCO : r.tinte.apagado);
+					}
+				}
+				p.fin();
+				return true;
+			}
+			if (q.startsWith("mob_effect/")) {
+				// El dibujo de un poder que aún no se puede elegir, apagado como su nombre.
+				boolean vale = r.pantalla.children().stream().anyMatch(l -> l instanceof AbstractWidget b && b.active && b.getX() == x - 2 && b.getY() == y - 2);
+				return !vale && Recipiente.apagada(g, q, x, y, w, h);
+			}
+			return super.pieza(r, g, q, x, y, w, h);
+		}
+	},
 	OLLA("generic_54", "olla", Tinte.BRONCE, "olla", 17, 14) {
 		/** Lo que el mod enseña en cada hueco del cofre: lo que se va cociendo, el plato hecho, el botón de las recetas, el fuego, el cuenco y el plato servido. */
 		private static final int COCIENDO = 4, HECHO = 6, RECETAS = 18, FUEGO = 20, CUENCO = 23, SERVIDO = 25;
@@ -256,8 +987,8 @@ enum Estacion {
 			Tinte t = r.tinte;
 			float parte = parte(r);
 			boolean fuego = fuego(r), falta = espera(r), servido = r.hueco(SERVIDO).hasItem();
-			r.centrado("gruesa_13", "Ingredientes", 34.5F, 25.5F, 54, t.suave);
-			r.centrado("gruesa_13", "Plato", 156, 25.5F, 30, t.suave);
+			r.centrado("gruesa_13", "Ingredientes", 34.5F, 25.5F, 54, t.rotulo);
+			r.centrado("gruesa_13", "Plato", 156, 25.5F, 30, t.rotulo);
 			r.flecha(63.6F, 42.3F, 17, 11.4F, parte);
 			r.flecha(123.6F, 42.3F, 17, 11.4F, servido ? 1 : 0);
 			// La olla sobre su fuego, y en la boca, el vapor.
@@ -284,7 +1015,7 @@ enum Estacion {
 			if (!r.hueco(CUENCO).hasItem()) {
 				r.dibujo("cuenco", 124, 61, 16, 16, ARGB.color(falta ? 230 : 150, BLANCO));
 			}
-			r.texto("gruesa_13", "Cuenco", 144.5F, 71.4F, falta ? ORO : t.suave);
+			r.texto("gruesa_13", "Cuenco", 144.5F, 71.4F, falta ? ORO : t.rotulo);
 		}
 
 		@Override
@@ -449,6 +1180,8 @@ enum Estacion {
 
 	/** El botón que lleva de vuelta a la lista del buzón. */
 	private static final int VOLVER = 17;
+	/** Las que Minecraft no titula con el nombre de su bloque, sino con lo que hacen: «Reparar y renombrar». */
+	private static final Map<String, String> BLOQUES = Map.of("container.crafting", "crafting_table", "container.repair", "anvil", "container.upgrade", "smithing_table", "container.grindstone_title", "grindstone", "container.enchant", "enchanting_table");
 
 	/** Cómo se llama su dibujo en Minecraft, qué figura lleva en la cabecera, a qué altura empieza lo de dentro y cuánto baja lo del jugador. */
 	final String dibujo;
@@ -482,6 +1215,19 @@ enum Estacion {
 			case FurnaceScreen x -> HORNO;
 			case BlastFurnaceScreen x -> ALTO_HORNO;
 			case SmokerScreen x -> AHUMADOR;
+			case CrafterScreen x -> FABRICADOR;
+			case AnvilScreen x -> YUNQUE;
+			case SmithingScreen x -> HERRERIA;
+			case GrindstoneScreen x -> AFILADORA;
+			case StonecutterScreen x -> CORTAPIEDRAS;
+			case LoomScreen x -> TELAR;
+			case CartographyTableScreen x -> CARTOGRAFIA;
+			case BrewingStandScreen x -> POCIONES;
+			case EnchantmentScreen x -> ENCANTAR;
+			case MerchantScreen x -> ALDEANO;
+			case HorseInventoryScreen x -> MONTURA;
+			case NautilusInventoryScreen x -> NAUTILO;
+			case BeaconScreen x -> FARO;
 			default -> null;
 		};
 	}
@@ -534,7 +1280,12 @@ enum Estacion {
 	}
 
 	String titulo(Recipiente r) {
-		return this.mod == null ? r.pantalla.getTitle().getString() : trozo(r.pantalla, "contenedor");
+		if (this.mod != null) {
+			return trozo(r.pantalla, "contenedor");
+		}
+		Component suyo = r.pantalla.getTitle();
+		String bloque = suyo.getContents() instanceof TranslatableContents t ? BLOQUES.get(t.getKey()) : null;
+		return bloque == null ? suyo.getString() : I18n.get("block.minecraft." + bloque);
 	}
 
 	/** Cómo va o qué falta, en la cabecera. */
@@ -587,12 +1338,66 @@ enum Estacion {
 		return pieza.startsWith("container/" + this.dibujo + "/");
 	}
 
+	/** Las piezas que el juego va poniendo encima del fondo. @return si no hay que dibujar la suya */
+	boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+		return this.calla(q);
+	}
+
+	/** Qué recetas abre el botón de la cabecera, si la ventana no trae ya uno (Recetario.abrir). */
+	String recetas() {
+		return null;
+	}
+
 	/** Lo que se dibuja en el botón de la cabecera: nombre de textures/gui/recipiente. */
 	String signo() {
 		return "libro";
 	}
 
+	/** Lo que sobresale el marco por la izquierda, además del borde de siempre. */
+	int sobra() {
+		return 0;
+	}
+
+	/** Desde dónde va la parte de «Tu inventario», si a su izquierda hay una lista que ocupa todo el alto. */
+	float corteDesde() {
+		return -100;
+	}
+
 	// ---- Lo que comparten varias ----
+
+	/** Dónde empieza y acaba el recuadro de la montura: entre sus dos casillas y la carga, o hasta el borde si no lleva. */
+	static int[] recuadro(Recipiente r, boolean carga) {
+		return new int[]{r.suyos().stream().anyMatch(s -> s.index < 2 && s.isActive()) ? 26 : 8, carga ? 78 : 168};
+	}
+
+	private static void establo(Recipiente r) {
+		Tinte t = r.tinte;
+		int[] m = recuadro(r, r.suyos().size() > 2);
+		float x = m[0] - .5F, w = m[1] - m[0] + 1;
+		r.caja(x, 17.5F, w, 53, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
+		r.p.imagenDe("escena/brillo", r.u(x + w / 2 - 42, true), r.u(13, false), 168, 122, ARGB.color(120, t.cielo));
+		r.p.imagenDe("escena/brillo", r.u(x + w / 2 - 22, true), r.u(59, false), 88, 20, 0xA0000000);
+		r.borde(x, 17.5F, w, 53, 3.2F, .5F, ARGB.color(130, t.contorno));
+	}
+
+	private static String montar(Recipiente r) {
+		List<Slot> carga = r.suyos().stream().filter(s -> s.index > 1).toList();
+		Slot silla = r.hueco(0), armadura = r.hueco(1);
+		return !carga.isEmpty() ? libres(carga) : silla.isActive() && !silla.hasItem() ? "Ponle una silla para montar" : ((Recipiente.Jinete) r.pantalla).calvoscraft$montura() instanceof AbstractChestedHorse ? "Ponle un cofre para guardar objetos" : armadura.isActive() && !armadura.hasItem() ? "Puedes ponerle una armadura" : "Lista para montar";
+	}
+
+	/** Las piezas de una lista para elegir: cada opción y el mando de su barra. */
+	private static boolean lista(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+		if (q.contains("/scroller")) {
+			Recipiente.mando(g, r.tinte, x, y, w, h, !q.endsWith("_disabled"));
+			return true;
+		}
+		if (q.contains("/recipe") || q.contains("/pattern")) {
+			Recipiente.opcion(g, r.tinte, x, y, w, h, q.endsWith("_selected") ? 2 : q.endsWith("_highlighted") ? 1 : 0);
+			return true;
+		}
+		return false;
+	}
 
 	/** El dibujo que el servidor ha puesto en esa casilla. */
 	private static String modelo(Slot s) {
@@ -612,7 +1417,7 @@ enum Estacion {
 		r.caja(54.5F, y + .25F, 67, .75F, .3F, 0x80FFE3B8);
 	}
 
-	private static String libres(java.util.List<Slot> l) {
+	private static String libres(List<Slot> l) {
 		long n = l.stream().filter(s -> !s.hasItem()).count();
 		return n == 0 ? "Está lleno" : n == l.size() ? "Está vacío · " + n + " huecos" : n == 1 ? "Queda 1 hueco libre" : "Quedan " + n + " huecos libres";
 	}
@@ -634,7 +1439,7 @@ enum Estacion {
 		r.resultado(124, 43, 26, r.hueco(2).hasItem());
 		r.flecha(79, 35, 24, 16, m.getBurnProgress());
 		r.llama(56.5F, 36, 14, m.isLit() ? Math.max(.12F, m.getLitProgress()) : 0);
-		r.aLaDerecha("gruesa_13", r.estacion == AHUMADOR ? "Alimento" : "Material", 50, 27.3F, r.tinte.suave);
-		r.aLaDerecha("gruesa_13", "Combustible", 50, 63.3F, r.tinte.suave);
+		r.aLaDerecha("gruesa_13", r.estacion == AHUMADOR ? "Alimento" : "Material", 50, 27.3F, r.tinte.rotulo);
+		r.aLaDerecha("gruesa_13", "Combustible", 50, 63.3F, r.tinte.rotulo);
 	}
 }

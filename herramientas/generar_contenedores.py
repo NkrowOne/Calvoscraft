@@ -183,6 +183,11 @@ def receta(filo):
     return l.lista()
 
 
+def silueta(im):
+    """Lo que dice qué va en una casilla vacía: un casco, un frasco. En el juego es gris oscuro y en nuestras casillas no se distingue: en blanco."""
+    return Image.merge("RGBA", [Image.new("L", im.size, 255)] * 3 + [im.getchannel("A").point(lambda v: v * 200 // 255)])
+
+
 def guardar(im, donde, liso=True):
     donde.parent.mkdir(parents=True, exist_ok=True)
     im.save(donde, optimize=True)
@@ -212,7 +217,9 @@ def main():
             guardar(panel(im, ARTE if n == q else VENTANA, PISADOS.get(q, ())), DIBUJOS / f"{q}.png")
         for n in z.namelist():
             q = n.removeprefix(DENTRO + "sprites/")
-            if q != n and q.endswith(".png"):
+            if q.startswith("container/slot/") and q.endswith(".png"):
+                guardar(silueta(leer(f"sprites/{q}")), PIEZAS / q.removeprefix("container/"), False)
+            elif q != n and q.endswith(".png"):
                 for p, rampa in SUELTAS.items():
                     if q.startswith(p) and ("/tab_" in q or q.startswith("recipe_book/tab")):
                         guardar(pestana(q.removesuffix(".png"), *leer(f"sprites/{q}").size), PIEZAS / q.removeprefix("container/"))

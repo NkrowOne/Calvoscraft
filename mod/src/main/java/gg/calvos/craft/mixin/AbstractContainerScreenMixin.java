@@ -44,6 +44,7 @@ abstract class AbstractContainerScreenMixin {
 		Integer arriba = Recipiente.colocar(yo);
 		if (arriba != null) {
 			this.topPos = arriba;
+			this.leftPos += Recipiente.corre(yo);
 		} else if (MenusPropios.es(yo)) {
 			this.topPos = MenusPropios.arriba(yo, this.imageHeight);
 		}

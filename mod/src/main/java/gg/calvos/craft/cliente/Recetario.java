@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
@@ -81,6 +82,18 @@ public final class Recetario {
 
 	static void olvidar() {
 		SUYAS.clear();
+	}
+
+	/** Las recetas de una mesa (Estacion.recetas). */
+	static void abrir(String mesa) {
+		Internal.getJeiRuntime().getGuiRuntime().getRecipesGui().showTypes(List.of(switch (mesa) {
+			case "yunque" -> RecipeTypes.ANVIL;
+			case "herreria" -> RecipeTypes.SMITHING;
+			case "afiladora" -> RecipeTypes.GRINDSTONE;
+			case "cortapiedras" -> RecipeTypes.STONECUTTING;
+			case "pociones" -> RecipeTypes.BREWING;
+			default -> RecipeTypes.CRAFTING;
+		}));
 	}
 
 	// ---- El reparto ----
@@ -202,17 +215,17 @@ public final class Recetario {
 		Recipiente.marco(p, t, t.cuerpo, t.cuerpo2, x, y, w, h);
 		p.caja(x, y + d, w, 2 * FRANJA, 0, ARGB.color(120, t.pie2));
 		p.caja(x, y + d + 2 * FRANJA - 1, w, 1, 0, ARGB.color(120, t.filo));
-		Recipiente.cabecera(p, t, x, y, w, d);
 		int lado = 44;
-		float fx = x + 2 * MARGEN - 2, fy = y + (d - lado) / 2;
+		float fx = x + 2 * MARGEN - 2, fy = y + (d - lado) / 2, letras = fx + lado + 9, hasta = 2 * boton(pagina == null ? 0 : 2).x() - 8;
+		String nombre = clase.nombre == null ? cual.getTitle().getString() : clase.nombre, frase = frase(busca);
+		Recipiente.cabecera(p, t, x, y, w, d, Recipiente.fin(p, nombre, frase, letras, hasta));
 		p.imagenDe("escena/brillo", fx - lado / 2F, y + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		if (clase.figura == null) {
 			p.figura("recetas", fx, fy, lado);
 		} else {
 			p.imagenDe("recipiente/figura/" + clase.figura, fx, fy, lado, 0xFFFFFFFF);
 		}
-		ImmutableRect2i hasta = boton(pagina == null ? 0 : 2);
-		Recipiente.rotulos(p, t, clase.nombre == null ? cual.getTitle().getString() : clase.nombre, frase(busca), fx + lado + 9, y, d, 2 * hasta.x() - 8);
+		Recipiente.rotulos(p, t, nombre, frase, letras, y, d, hasta);
 		if (pagina != null) {
 			ImmutableRect2i antes = boton(2);
 			p.centrado("gruesa_13", pagina, 2 * (antes.x() + antes.width()) + PAGINA, y + d / 2 + 4.5F, 2 * PAGINA - 4, Recipiente.BLANCO);
@@ -250,7 +263,7 @@ public final class Recetario {
 		int caben = hojas ? 0 : conNombre ? n : Math.clamp((int) (libre - (conLetra ? letra : 0)) / 18, 0, n);
 		float x = clases == 0 ? izquierda : derecha - 18 * caben - (conLetra ? letra : 0);
 		if (conLetra && caben > 0) {
-			p.texto("gruesa_13", clase.donde, 2 * x + 1, 2 * y + 22.5F, t.suave);
+			p.texto("gruesa_13", clase.donde, 2 * x + 1, 2 * y + 22.5F, t.rotulo);
 			x += letra;
 		}
 		for (int i = 0; i < n; i++) {
@@ -358,7 +371,7 @@ public final class Recetario {
 		} else {
 			p.caja(x, y, w, h - 1, 8, ARGB.color(120, t.pie2));
 			p.borde(x, y, w, h - 1, 8, 1, ARGB.color(90, t.contorno));
-			p.centrado("gruesa_13", motivo(pega), x + w / 2, y + h / 2 + 3.5F, w - 8, pega.getMissingCountHint() > 0 ? 0xFFFFB4A4 : t.suave);
+			p.centrado("gruesa_13", motivo(pega), x + w / 2, y + h / 2 + 3.5F, w - 8, pega.getMissingCountHint() > 0 ? 0xFFFFB4A4 : t.rotulo);
 		}
 		p.fin();
 	}
@@ -565,9 +578,9 @@ public final class Recetario {
 		float x = 2 * donde.x(), y = 2 * donde.y(), w = 2 * donde.width() - 6, h = 2 * donde.height();
 		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
 		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? Recipiente.ORO : ARGB.color(190, t.filo));
-		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? Recipiente.BLANCO : t.suave);
+		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? Recipiente.BLANCO : t.rotulo);
 		if (vacio && !escribiendo) {
-			p.texto("gruesa_13", p.recortar("gruesa_13", "Buscar objeto…", w - 42), x + 33, y + h / 2 + 4, t.suave);
+			p.texto("gruesa_13", p.recortar("gruesa_13", "Buscar objeto…", w - 42), x + 33, y + h / 2 + 4, t.rotulo);
 		}
 		p.fin();
 		return true;

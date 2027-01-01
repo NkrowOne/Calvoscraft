@@ -185,6 +185,28 @@ def mas():
     return h.lista()
 
 
+def equis():
+    """Lo que no se puede hacer: va encima de la flecha y en las casillas bloqueadas."""
+    h = Hoja(12, 12)
+    for q in (-1, 1):
+        h.forma([(6 + q * (a + b), 6 + (a - b)) for a, b in ((-4.1, 1.15), (4.1, 1.15), (4.1, -1.15), (-4.1, -1.15))], BLANCO, 0.35)
+    return h.lista()
+
+
+def mochila():
+    """La silueta de lo que va en la casilla de la mochila."""
+    h = Hoja(16, 16)
+    h.caja(5.6, 0.9, 4.8, 4.2, 1.9, BLANCO)
+    h.quitar(lambda d, k: d.rounded_rectangle((6.9 * k, 2.2 * k, 9.1 * k, 5 * k), 0.8 * k, fill=255))
+    h.caja(0.9, 8.2, 2.4, 5, 1, BLANCO)
+    h.caja(12.7, 8.2, 2.4, 5, 1, BLANCO)
+    h.caja(2.7, 3.3, 10.6, 12, 2.9, BLANCO)
+    h.quitar(lambda d, k: [d.rounded_rectangle((2.7 * k, 7.5 * k, 13.3 * k, 8.3 * k), 0, fill=255), d.rounded_rectangle((4.9 * k, 10 * k, 11.1 * k, 13.7 * k), 1.1 * k, fill=255)])
+    h.caja(5.7, 10.8, 4.6, 2.1, 0.6, BLANCO)
+    h.caja(7.1, 6.5, 1.8, 2.9, 0.7, BLANCO)
+    return h.lista()
+
+
 def marca():
     """Guardar una receta: una cinta."""
     h = Hoja(12, 12)
@@ -257,7 +279,7 @@ def vapor():
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_abajo, llama, llama_hueco, libro, lupa, mas, marca, volver, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, mochila, marca, volver, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:
