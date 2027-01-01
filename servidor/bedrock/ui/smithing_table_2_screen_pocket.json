@@ -1,1 +1,1 @@
-{"namespace": "smithing_table_2_pocket", "upgrade_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "smithing_table_2_pocket", "upgrade_label": {"color": [0.9, 0.94, 1.0]}, "left_panel/content/bg": {"$dialog_background": "common.calvos_lisa_acero"}, "right_panel/content/bg": {"$dialog_background": "common.calvos_lisa_acero"}}

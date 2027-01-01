@@ -1,1 +1,1 @@
-{"namespace": "cartography", "title_label": {"color": [0.9, 0.94, 1.0]}, "text_box_panel/map_name_label": {"color": [0.9, 0.94, 1.0]}, "output_description_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "cartography", "title_label": {"color": [0.9, 0.94, 1.0]}, "text_box_panel/map_name_label": {"color": [0.9, 0.94, 1.0]}, "output_description_label": {"color": [0.9, 0.94, 1.0]}, "cartography_panel/root_panel/common_panel": {"$dialog_background": "common.calvos_ventana_verde"}}

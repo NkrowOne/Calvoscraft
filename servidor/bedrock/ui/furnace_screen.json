@@ -1,1 +1,1 @@
-{"namespace": "furnace", "tab_label": {"color": [0.9, 0.94, 1.0]}, "furnace_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "furnace", "tab_label": {"color": [0.9, 0.94, 1.0]}, "furnace_label": {"color": [0.9, 0.94, 1.0]}, "right_panel/common_panel": {"$dialog_background": "common.calvos_ventana_bronce"}, "recipe_book_panel/bg": {"$dialog_background": "common.calvos_lisa_bronce"}}

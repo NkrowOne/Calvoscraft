@@ -1,1 +1,1 @@
-{"namespace": "smithing_table", "upgrade_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "smithing_table", "upgrade_label": {"color": [0.9, 0.94, 1.0]}, "smithing_table_panel/root_panel/common_panel": {"$dialog_background": "common.calvos_inventario_acero"}}

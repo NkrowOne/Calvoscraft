@@ -203,8 +203,9 @@ def letras():
 
 def poner_cofres():
     sumar("pocket_containers", cofres.moviles())
-    for fichero, nuevas in cofres.de_ordenador().items():
-        sumar(fichero, nuevas)
+    for de_cada_uno in (cofres.de_ordenador(), cofres.marcos()):
+        for fichero, nuevas in de_cada_uno.items():
+            sumar(fichero, nuevas, cofres.ESPACIOS.get(fichero))
 
 
 def sumar(fichero, nuevas, espacio=None):

@@ -1,1 +1,1 @@
-{"namespace": "loom", "loom_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "loom", "loom_label": {"color": [0.9, 0.94, 1.0]}, "right_panel/common_panel": {"$dialog_background": "common.calvos_ventana_rosa"}, "pattern_book_panel/bg": {"$dialog_background": "common.calvos_lisa_rosa"}}

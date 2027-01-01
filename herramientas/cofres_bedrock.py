@@ -283,3 +283,50 @@ def de_ordenador():
     for pantalla, cual in (("hopper_screen", "tolva"), ("dispenser_screen", "dispensador"), ("dropper_screen", "dispensador")):
         redstone[pantalla] = {"$calvos_ventana": f"chest.calvos_{cual}_ordenador"}
     return {"chest_screen": chest, "redstone_screen": redstone}
+
+
+#: Cada ventana del juego: su color, su figura, y por fichero qué pieza lleva el marco y cuál de ellos: «ventana», con cabecera e inventario; «inventario», sin cabecera, donde lo de dentro empieza arriba del todo;
+#: «rotulada», la mitad de un móvil que lleva el nombre, y «lisa».
+MARCOS = {
+    "yunque": ("acero", {"anvil_screen": {"anvil_panel/root_panel/common_panel": "inventario"}, "anvil_screen_pocket": "cabecera"}),
+    "afiladora": ("acero", {"grindstone_screen": {"grindstone_panel/root_panel/common_panel": "ventana"}, "grindstone_screen_pocket": "cabecera"}),
+    "pociones": ("morado", {"brewing_stand_screen": {"brewing_stand_panel/root_panel/common_panel": "inventario"}, "brewing_stand_screen_pocket": "cabecera"}),
+    "encantar": ("morado", {"enchanting_screen": {"enchanting_panel/root_panel/common_panel": "inventario"}, "enchanting_screen_pocket": "cabecera"}),
+    "faro": ("morado", {"beacon_screen": {"beacon_panel/root_panel/common_panel": "lisa"}, "beacon_screen_pocket": "cabecera"}),
+    "herreria": ("acero", {"smithing_table_screen": {"smithing_table_panel/root_panel/common_panel": "inventario"}, "smithing_table_screen_pocket": "cabecera", "smithing_table_2_screen": {"smithing_table_panel/root_panel/common_panel": "inventario"},
+                           "smithing_table_2_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "lisa"}}),
+    "horno": ("bronce", {"furnace_screen": {"right_panel/common_panel": "ventana", "recipe_book_panel/bg": "lisa"}}),
+    "telar": ("rosa", {"loom_screen": {"right_panel/common_panel": "ventana", "pattern_book_panel/bg": "lisa"}, "loom_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
+    "cortapiedras": ("acero", {"stonecutter_screen": {"right_panel/common_panel": "ventana", "stone_book_panel/bg": "lisa"}, "stonecutter_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
+    "cartografia": ("verde", {"cartography_screen": {"cartography_panel/root_panel/common_panel": "ventana"}, "cartography_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
+    "aldeano": ("verde", {"trade_2_screen": {"right_panel/common_panel": "ventana", "left_panel/bg": "lisa"}, "trade_2_screen_pocket": {"left_panel/content/bg": "lisa", "right_panel/content/bg": "rotulada"}}),
+    "montura": ("campo", {"horse_screen": {"horse_panel/root_panel/common_panel": "ventana"}, "horse_screen_pocket": {"horse_panel/base_panel/bg": "lisa"}}),
+    "fabricador": ("acero", {"redstone_screen": {"panel_crafter/root_panel/common_panel": "ventana"}}),
+}
+#: El espacio de nombres de cada fichero que el paquete no traía todavía.
+ESPACIOS = {"cartography_screen_pocket": "cartography_pocket", "loom_screen_pocket": "loom_pocket", "stonecutter_screen_pocket": "stonecutter_pocket", "trade_2_screen_pocket": "trade2_pocket", "horse_screen": "horse", "horse_screen_pocket": "horse_pocket",
+            "anvil_screen_pocket": "anvil_pocket", "brewing_stand_screen_pocket": "brewing_stand_pocket", "beacon_screen": "beacon", "furnace_screen_pocket": "furnace_pocket"}
+
+
+def marcos():
+    """@return lo de cada fichero, para todas las ventanas que no son cofres"""
+    fig = lambda n, lado, **mas: {"calvos_figura": imagen(f"{V}figura_{n}", lado, lado, **{"keep_ratio": True}, **mas)}
+    añade = lambda *l: {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": list(l)}]}
+    d = {"ui_common": {f"calvos_{forma}_{tema}@common.dialog_background_common": {"texture": f"{V}{forma}_{tema}"} for tema in TONOS for forma in ("lisa", "inventario", "ventana", "rotulada")}}
+    for figura, (tema, ficheros) in MARCOS.items():
+        for fichero, partes in ficheros.items():
+            f = d.setdefault(fichero, {})
+            if partes == "cabecera":
+                # Las que en un móvil ya van centradas: se redondean y llevan su figura en la cabecera.
+                f["background_image"] = {"texture": f"{V}lisa_{tema}"}
+                f["header/header_background"] = {"texture": f"{V}cabecera_{tema}", "size": ["100% - 4px", "100% - 2px"], **en("bottom_middle")}
+                f["header"] = añade(fig(figura, 22, layer=3, **en("left_middle", 8, 1)))
+                continue
+            for pieza, forma in partes.items():
+                f[pieza] = {"$dialog_background": f"common.calvos_{forma}_{tema}"}
+                if forma == "rotulada":
+                    f[pieza.rsplit("/", 1)[0]] = añade(fig(figura, 15, layer=6, **en("top_left", 5, 1)))
+    # Los hornos de un móvil y el inventario y la mesa de trabajo, que comparten piezas, van aparte.
+    bronce = d.setdefault("furnace_screen_pocket", {})
+    bronce.update({"background_image": {"texture": f"{V}lisa_bronce"}, "furnace_half_screen/bg": {"texture": f"{V}rotulada_bronce"}, "furnace_half_screen": añade(fig("horno", 15, layer=6, **en("top_left", 6, 1)))})
+    return d
