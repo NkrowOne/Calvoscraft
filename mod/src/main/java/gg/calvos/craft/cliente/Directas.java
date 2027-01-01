@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import gg.calvos.craft.cliente.Fijas.Grupo;
 import gg.calvos.craft.cliente.Fijas.Puesta;
 import gg.calvos.craft.cliente.Mallas.Malla;
@@ -40,6 +41,8 @@ public final class Directas {
 		private long desde;
 		private double x, y, z;
 		private float giro, cabeceo, avance;
+		/** La pieza de criatura que es, o nulo si es una figura de las demás: esas no están quietas nunca (ver Esqueletos). */
+		private Esqueletos.Pieza pieza;
 
 		private boolean es(ItemDisplayEntityRenderState e) {
 			return this.x == e.x && this.y == e.y && this.z == e.z && this.giro == e.entityYRot && this.cabeceo == e.entityXRot && this.avance == e.interpolationProgress;
@@ -55,7 +58,7 @@ public final class Directas {
 	private Directas() {}
 
 	/** @return si ya está puesta. Si no, la encarga el juego, y hay que llamar después a «fin» */
-	public static boolean poner(ItemDisplayEntityRenderState e, Object destino) {
+	public static boolean poner(ItemDisplayEntityRenderState e, Object destino, double x, double y, double z, PoseStack postura) {
 		Sitio s = ((Dibujo) e).calvoscraft$sitio();
 		if (s == null) {
 			s = new Sitio();
@@ -63,6 +66,14 @@ public final class Directas {
 			((Dibujo) e).calvoscraft$sitio(s);
 		}
 		if (!s.vale) {
+			if (s.pieza != null) {
+				s.pieza.olvidar(); // Brilla o lleva un nombre: que la dibuje el juego.
+			}
+			return false;
+		}
+		if (s.pieza != null) {
+			s.pieza.encargar(e, capa(e), x, y, z, postura.last().pose());
+			encargo = s;
 			return false;
 		}
 		long ahora = Fijas.ahora();
@@ -95,6 +106,22 @@ public final class Directas {
 	/** De quién es lo que se está encargando; nulo si no puede ir directa. */
 	public static Sitio encargo() {
 		return encargo;
+	}
+
+	/** Lo que se acaba de averiguar es de una pieza de una criatura. @param vale si no lleva nada más encima */
+	public static void criatura(EntityRenderState estado, Esqueletos.Pieza pieza, boolean vale) {
+		if (estado instanceof ItemDisplayEntityRenderState e) {
+			Sitio s = new Sitio();
+			s.vale = vale && sola(e);
+			s.pieza = pieza;
+			((Dibujo) e).calvoscraft$sitio(s);
+		}
+	}
+
+	/** @return de qué pieza de una criatura sale este encargo, o nulo */
+	static Esqueletos.Pieza pieza(ItemFeatureRenderer.Submit s) {
+		Sitio de = ((Pieza) (Object) s).calvoscraft$de();
+		return de == null ? null : de.pieza;
 	}
 
 	/** La gráfica ya tiene esta pieza. @param p dónde; nulo si se mueve */

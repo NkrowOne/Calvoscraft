@@ -50,7 +50,7 @@ public class Grabar {
 			case "silbato" -> new Silbato();
 			case "tambor", "maracas", "pandereta", "castanuelas", "cencerro" -> new Percusion(clave, notas(clave, en));
 			case "gaita" -> new Gaita(semilla);
-			case "acordeon" -> new Acordeon();
+			case "acordeon" -> new Acordeon(notas(clave, en));
 			case "keytar" -> new Sintetizador();
 			default -> new Voz(clave, notas(clave, en), semilla);
 		};

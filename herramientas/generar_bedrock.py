@@ -40,6 +40,7 @@ import generar_juguetes
 import generar_mochilas
 import generar_postes
 import generar_tarjetas
+import iconos_bedrock
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
 from plano_ciudad import BARRIOS
@@ -181,14 +182,27 @@ def separar(c):
     return c
 
 
+#: Lo que crece cada lámina por lado, en píxeles. Con más, el canto de una asoma por delante de la de al lado: una línea fina en cada junta, muy visible en la mano.
+SOLAPE = 0.006
+#: A lo ancho y a lo alto del dibujo de cada cara.
+ANCHO_Y_ALTO = {"east": (2, 1), "west": (2, 1), "north": (0, 1), "south": (0, 1), "up": (0, 2), "down": (0, 2)}
+
+
 def esculpida(cubos, cristal=False):
-    """Las láminas de una escultura, un pelo más anchas: en Bedrock se ve una línea de puntos entre dos que solo se tocan. El material transparente solo dibuja la cara de delante: el cristal lleva también la de atrás."""
+    """Las láminas de una escultura, un pelo más anchas: en Bedrock se ve una línea de puntos entre dos que solo se tocan. Su dibujo crece con ellas, que tiene un punto de borde:
+    estirado, cada color se saldría de su sitio y asomaría en las juntas. El material transparente solo dibuja la cara de delante: el cristal lleva también la de atrás."""
     lista = []
     for c in cubos:
-        c = {**c, "origin": [r(v - 0.05 * (t > 0)) for v, t in zip(c["origin"], c["size"])], "size": [r(t + 0.1 * (t > 0)) for t in c["size"]]}
+        caras, mide = c["uv"], c["size"]
+        if 0 in mide and all(v >= 1 and abs(v - round(v)) < 0.01 for q in caras.values() for v in q["uv"]):
+            caras = {}
+            for cara, q in c["uv"].items():
+                mas = [t * SOLAPE / mide[e] if mide[e] else 0 for t, e in zip(q["uv_size"], ANCHO_Y_ALTO[cara])]
+                caras[cara] = {"uv": [r(v - m) for v, m in zip(q["uv"], mas)], "uv_size": [r(t + 2 * m) for t, m in zip(q["uv_size"], mas)]}
+        c = {**c, "origin": [r(v - SOLAPE * (t > 0)) for v, t in zip(c["origin"], mide)], "size": [r(t + 2 * SOLAPE * (t > 0)) for t in mide], "uv": caras}
         lista.append(c)
         if cristal:
-            lista += [{**c, "uv": {OPUESTA[cara]: uv}} for cara, uv in c["uv"].items()]
+            lista += [{**c, "uv": {OPUESTA[cara]: uv}} for cara, uv in caras.items()]
     return lista
 
 
@@ -412,9 +426,10 @@ def personas():
     voces = json.loads((DATOS / "vecinos.json").read_text())
     gente = [("ivy", voces["ivy"]["nombre"], 2.12, (92, 255, 200))] + [(v["id"], v["nombre"], v["alto"] - 0.36, (255, 255, 255)) for v in voces["vecinos"]]
     de_puesto = [v["id"] for v in voces["vecinos"] if "puesto" in v and "mesa" not in v]
-    # El portero de la sala VIP: sin nombre ni gorro.
-    gente.append(("portero", "", 1.9, (255, 255, 255)))
-    de_puesto.append("portero")
+    # Quienes trabajan en el Party Club Sahur: sin nombre ni gorro.
+    del_club = ("portero", "camarera")
+    gente += [(q, "", 1.9, (255, 255, 255)) for q in del_club]
+    de_puesto += del_club
     # Las skins: seis caras de Ivy con los ojos abiertos y cerrados, y una de cada vecino.
     dibujos, pieles = [], Image.open(RAIZ / "herramientas/ivy_skin.png").convert("RGBA")
     for nombre, (o1, b1, o2, b2) in CARAS_IVY.items():
@@ -446,7 +461,7 @@ def personas():
         formas.append(geometria(f"persona.{quien}", 64, 64, huesos, (3, 4, 1.5)))
         # El gorro: la cabeza de Java va a 0,625 y su centro está a 28 píxeles.
         atlas = Atlas()
-        if quien in ("ivy", "portero"):
+        if quien in ("ivy", *del_club):
             capas = {}
             atlas.poner("nada", Image.new("RGBA", (8, 8)))
         else:
@@ -709,6 +724,13 @@ COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0
 MATERIALES, BRILLO = {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, {"enchanted": "textures/misc/enchanted_item_glint"}
 
 
+#: La mano en primera persona, para que un objeto caiga donde en Java: abajo a la derecha, saliendo de la esquina. Medido en un Bedrock de Windows, a 1440 puntos de alto.
+#: Con [4, 10, 4], la que se suele usar, queda más lejos y más alto: se ve entero y flotando.
+PRIMERA = {"rotation": [90, 60, -40], "position": [1.58, 14.89, 2.38]}
+#: Lo que se puede llevar en la cabeza: Geyser le pone la posición de los cascos («render_offsets»), que lo acerca y lo gira. Con la otra, un pato ocupaba un cuarto de la pantalla.
+PRIMERA_GORRO = {"rotation": [22.1, 67, -122.6], "position": [18.02, 8.54, 7.22]}
+
+
 def mochilas(iconos, dibujos):
     """Bedrock no tiñe los objetos: hay uno por estilo, tamaño y color, y todos los colores comparten forma. El que se ve en la espalda (juego/Espalda.java) es otro objeto, que va en el pecho."""
     for carpeta in ("textures/entity/mochila", "models/entity/mochila", "animations/mochila"):
@@ -732,7 +754,7 @@ def mochilas(iconos, dibujos):
                 # Vuelta hacia atrás, colgada de los hombros, que están a 24 píxeles del suelo.
                 "puesta": {"mochila": {"position": [0, r(16 - baja), 2.3]}, "forma": {"rotation": [0, 180, 0]}},
                 "mano": {"mochila": {"rotation": [90, 0, 0], "position": [0, 12, -3]}, "forma": {"rotation": [0, 45, 0], "scale": 0.55}},
-                "primera": {"mochila": {"rotation": [90, 60, -40], "position": [4, 10, 4]}, "forma": {"scale": 0.8}}}
+                "primera": {"mochila": PRIMERA, "forma": {"scale": 0.8}}}
             guardar(BEDROCK / f"animations/mochila/{n}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.mochila.{n}.{a}": {"loop": True, "bones": q} for a, q in posturas.items()}})
             for color, rgb in generar_mochilas.COLORES.items():
                 c = f"{n}_{color}"
@@ -778,8 +800,7 @@ def gorros():
         atlas = Atlas()
         capas = cubos(m, atlas, 1, (0, 8, 0))
         todos = [c for q in capas.values() for c in q]
-        if arma:
-            todos = esculpida(todos)
+        todos = esculpida(todos)
         menor = [min(c["origin"][i] for c in todos) for i in range(3)]
         mayor = [max(c["origin"][i] + c["size"][i] for c in todos) for i in range(3)]
         medio, grande = [r((p + q) / 2) for p, q in zip(menor, mayor)], max(q - p for p, q in zip(menor, mayor))
@@ -795,7 +816,7 @@ def gorros():
         posturas = {f"animation.calvoscraft.{n}.puesto": {"loop": True, "bones": {"gorro": {"position": [0, 19.9, 0]}, "x": {"scale": 0.625}}}}
         ver = json.loads((RES / f"models/item/{m}.json").read_text())["display"]
         for nombre, java, mano in (("mano", "thirdperson_righthand", {"rotation": [90, 0, 0], "position": [0, 13, -3]}),
-                                   ("primera", "firstperson_righthand", {"rotation": [90, 60, -40], "position": [4, 10, 4], "scale": 1.5})):
+                                   ("primera", "firstperson_righthand", {**(PRIMERA if arma or "pizza" in m else PRIMERA_GORRO), "scale": 1.5})):
             d = ver[java]
             (gx, gy, gz), (tx, ty, tz) = d.get("rotation", (0, 0, 0)), d.get("translation", (0, 0, 0))
             posturas[f"animation.calvoscraft.{n}.{nombre}"] = {"loop": True, "bones": {
@@ -1082,7 +1103,7 @@ def obras():
     # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
     if "fiesta" in ciudad:
         medidas = json.loads((DATOS / "fiesta.json").read_text())
-        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera")}
+        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera", *(m for m in medidas if m.startswith("vaso_")))}
     modelos += list(comercios.items())
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())
@@ -1627,5 +1648,6 @@ if __name__ == "__main__":
     mesas()
     bedrock_maquinas.todas()
     guardar(DATOS / "bedrock.json", datos)
+    iconos_bedrock.principal()
     for n in FIGURAS:
         print(n, sum(f.stat().st_size for f in (BEDROCK / f"textures/entity/{n}").iterdir()) // 1024, "KB de dibujos,", (BEDROCK / f"models/entity/{n}.geo.json").stat().st_size // 1024, "KB de formas")
