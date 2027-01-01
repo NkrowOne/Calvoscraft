@@ -147,16 +147,18 @@ def selector(l, y, r, letra, alto):
     """Las cuatro, para elegir. @param y dónde empieza su casilla"""
     for x, v in zip(SITIOS, FICHAS):
         x += 0.4
-        l.caja(x, y, 34.4, alto, 5, (0, 0, 0, 60))
+        l.caja(x, y, 34.4, alto, 6, (0, 0, 0, 60))
         ficha(l, x + 17.2, y + alto / 2 - 0.4, r, v, letra)
 
 
 def elegida(alto):
-    l = Lienzo(0, 0, 36, alto + 2)
-    l.caja(0.2, 0.8, 35.2, alto + 0.6, 5.6, HILO)
+    # En píxeles enteros: si no, el juego la encoge un poco y corre lo que se dibuja detrás.
+    marco = 0, 0, 36, math.ceil(alto) + 2
+    l = Lienzo(*marco)
+    l.caja(0.2, 0.8, 35.2, alto + 0.6, 6.3, HILO)
     im = l.lista()
-    dentro = Lienzo(0, 0, 36, alto + 2)
-    dentro.caja(1.4, 2, 32.8, alto - 1.8, 4.4, BLANCO)
+    dentro = Lienzo(*marco)
+    dentro.caja(1.4, 2, 32.8, alto - 1.8, 5.1, BLANCO)
     im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
     return im
 
@@ -192,9 +194,9 @@ def boton(ancho, clase):
 def pie(clase, x, w):
     l = Lienzo(int(x), 198, math.ceil(x + w) - int(x), 16)
     borde, a, b = CLASES[clase]
-    l.caja(x, 199, w, 14.4, 5, tuple(round(v * 0.45) for v in b))
-    l.caja(x, 198, w, 14.6, 5, borde)
-    l.caja(x + 0.7, 198.7, w - 1.4, 13.2, 4.4, tono(a, b, 198, 212))
+    l.caja(x, 199, w, 14.4, 6, tuple(round(v * 0.45) for v in b))
+    l.caja(x, 198, w, 14.6, 6, borde)
+    l.caja(x + 0.7, 198.7, w - 1.4, 13.2, 5.3, tono(a, b, 198, 212))
     return l.lista()
 
 
@@ -259,8 +261,8 @@ def rojos():
 
 
 def casilla(l, x, y, w, h, c):
-    l.caja(x, y, w, h, 2.6, HILO)
-    l.caja(x + 0.6, y + 0.6, w - 1.2, h - 1.2, 2.1, tono(tuple(min(255, round(v * 1.18 + 6)) for v in c), c, y, y + h))
+    l.caja(x, y, w, h, 6, HILO)  # las esquinas, como las del contorno del modpack
+    l.caja(x + 0.6, y + 0.6, w - 1.2, h - 1.2, 5.4, tono(tuple(min(255, round(v * 1.18 + 6)) for v in c), c, y, y + h))
 
 
 def ruleta():
@@ -289,10 +291,10 @@ def ruleta():
 SENCILLAS = (("Par", PANO2), ("Rojo", ROJO), ("Negro", NEGRO), ("Impar", PANO2))
 
 
-def tapada(c, ancho=17.2):
-    """La misma casilla sin su nombre, para escribirlo apartado de la ficha."""
-    l = Lienzo(0, 0, math.ceil(ancho + 0.4), 17)
-    casilla(l, 0.4, 0, ancho, 16.6, c)
+def tapada(c, ancho=17.2, y=0.6):
+    """La misma casilla sin su nombre, para escribirlo apartado de la ficha. @param y lo que baja dentro de su píxel, para caer justo encima"""
+    l = Lienzo(0, 0, math.ceil(ancho + 0.4), 18)
+    casilla(l, 0.4, y, ancho, 16.6, c)
     return l.lista()
 
 
@@ -322,8 +324,8 @@ def carrera():
     for i, nombre in enumerate(cerdos()):
         x, y = 5 + 56.5 * (i % 3), 35 + 36 * (i // 3)
         c = CALLES[i]
-        l.caja(x, y, 53, 34, 5, tuple(round(v * 0.85) for v in c))
-        l.caja(x + 0.8, y + 0.8, 51.4, 32.4, 4.3, tono(dibujos.mezcla((58, 32, 30), c, 0.3), dibujos.mezcla((38, 21, 24), c, 0.08), y, y + 34))
+        l.caja(x, y, 53, 34, 6, tuple(round(v * 0.85) for v in c))
+        l.caja(x + 0.8, y + 0.8, 51.4, 32.4, 5.2, tono(dibujos.mezcla((58, 32, 30), c, 0.3), dibujos.mezcla((38, 21, 24), c, 0.08), y, y + 34))
         l.pegar(retrato(i, 26, True), x + 0.4, y - 0.6)
         l.texto(nombre, x + 26.5, y + 31, 6.4, CREMA, "ms")
     madera(l, 139, 54)
@@ -331,11 +333,12 @@ def carrera():
     return l.lista()
 
 
-def marco():
-    l = Lienzo(0, 0, 55, 36)
-    l.caja(0, 0, 55, 36, 6, HILO)
-    dentro = Lienzo(0, 0, 55, 36)
-    dentro.caja(1.8, 1.8, 51.4, 32.4, 4.3, BLANCO)
+def marco(x=0):
+    """El filo del cerdo elegido. @param x medio píxel en la columna del medio, que es donde empieza su casilla"""
+    l = Lienzo(0, 0, 56, 36)
+    l.caja(x, 0, 55, 36, 7, HILO)
+    dentro = Lienzo(0, 0, 56, 36)
+    dentro.caja(x + 1.8, 1.8, 51.4, 32.4, 5.2, BLANCO)
     im = l.lista()
     im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
     return im
@@ -377,7 +380,7 @@ def en_bedrock():
 TEXTOS = [
     ("mesas_crupier", 7, 45.6), ("mesas_tu", 7, 90.6), ("mesas_total_a", 9, 59.8), ("mesas_total_b", 9, 104.8), ("mesas_banda", 8.4, 135),
     *((f"mesas_lista{n}", 7, 149.6 + 12.6 * n) for n in range(4)), ("mesas_pie", 7.4, 207.9), ("mesas_pie_chico", 6, 207.4),
-    *((f"mesas_ficha{f}", 5.4, y + 13) for f, y in enumerate((35.6, 53.6, 71.6, 89.6, 107.6, 140))), *((f"mesas_numero{f}", 6.4, 41.9 + 18 * f) for f in range(5)),
+    *((f"mesas_ficha{f}", 5.4, y + 13) for f, y in enumerate((35.6, 53.6, 71.6, 89.6, 107.6, 140))), *((f"mesas_numero{f}", 6.4, 42.5 + 18 * f) for f in range(5)),
     ("mesas_salidos", 7.4, 188), ("mesas_docena", 6.6, 150.6), ("mesas_sencilla", 6.8, 118.2), *((f"mesas_paga{f}", 12, 49 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
     ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 6.4, 149.6), ("mesas_detalle1", 6.4, 157), ("mesas_detalle2", 6.8, 168.6), ("mesas_detalle3", 11, 169.6), ("mesas_detalle4", 5.6, 182.4), ("mesas_detalle5", 5.6, 189),
 ]
@@ -396,11 +399,11 @@ def main():
         "fichas_medio": pieza(fichas_medio(), 5, 139, "fichas_medio"), "elegida_medio": [sola(elegida(49), 140, "elegida_medio")],
         "renglon": [pieza(renglon(n), 5, 140, f"renglon{n}") for n in range(4)],
         "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6), 157, "elegida")], "reloj_ruleta": pieza(reloj(151, 176, False), 151, 176, "reloj_b"),
-        "tapada": [[sola(tapada(c), y, f"tapada{f}{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))] for f, y in enumerate((36, 54, 72, 90, 108))],
-        "tapada_docena": [sola(tapada(PANO2, 53.2), 140, "tapada_docena")], "tapada_sencilla": [sola(tapada(c, 35.2), 108, f"tapada_sencilla{k}") for k, (_, c) in enumerate(SENCILLAS)],
+        "tapada": [[sola(tapada(c), y, f"tapada{f}{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))] for f, y in enumerate((35, 53, 71, 89, 107))],
+        "tapada_docena": [sola(tapada(PANO2, 53.2, 0), 140, "tapada_docena")], "tapada_sencilla": [sola(tapada(c, 35.2), 107, f"tapada_sencilla{k}") for k, (_, c) in enumerate(SENCILLAS)],
         "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate((42, 60, 78, 96, 114, 146))],
         "salido": [sola(salido(c), 178, f"salido{k}") for k, c in enumerate((VERDE, ROJO, NEGRO))],
-        "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(), 34 + 36 * f, f"marco{f}") for f in range(2)], "retrato": [sola(grande(i), 140, f"retrato{i}") for i in range(6)], "ganador": [sola(ganador(i), 176, f"ganador{i}") for i in range(6)],
+        "carrera": pieza(carrera(), -4, 33, "carrera"), "marco_cerdo": [sola(marco(x), 34 + 36 * f, f"marco{f}{'b' if x else 'a'}") for f in range(2) for x in (0, 0.5)], "retrato": [sola(grande(i), 140, f"retrato{i}") for i in range(6)], "ganador": [sola(ganador(i), 176, f"ganador{i}") for i in range(6)],
         "fichas_arriba": pieza(fichas_arriba(), 5, 107, "fichas_arriba"), "elegida_arriba": [sola(elegida(16.6), 107, "elegida_arriba")], "reloj_carrera": pieza(reloj(151, 140, False), 151, 140, "reloj_c"),
     }
     for clase in CLASES:
@@ -455,7 +458,7 @@ if __name__ == "__main__":
         en(total("normal"), 0, 103, 48)
         en(total("natural"), 0, 103, 93)
         en(reloj(0, 0), 0, 151, 35)
-        en(tapada(ROJO), 1, 7, 36)
+        en(tapada(ROJO), 1, 7, 35)
         en(con_ficha(), 1, 14, 42)
         en(elegida(16.6), 1, 7, 157)
         en(reloj(0, 0, False), 1, 151, 176)

@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.HashMap;
@@ -250,6 +251,7 @@ public final class Feria {
 			}
 		});
 		if (o.clase != Clase.ESPALDA) {
+			parar(j);
 			Baul.entregar(j, objeto(o));
 		} else {
 			j.sendSystemMessage(Texto.aviso("&fYa lo llevas puesto. ").append(Texto.boton("&a[Cambiarlo]", "/taller objeto " + o.clave, "&7Complementos para la espalda")));
@@ -323,8 +325,10 @@ public final class Feria {
 			return InteractionResult.FAIL;
 		}
 		int ahora = CalvosCraft.servidor().getTickCount();
+		// Bedrock no cuenta cuándo lo suelta, y mientras lo tuviera en uso no llegaría ningún toque más.
+		boolean sujeta = lleva.has(DataComponents.CONSUMABLE) && !Bedrock.es(j);
 		if (ESPERAN.getOrDefault(j.getUUID(), 0) > ahora) {
-			return lleva.has(DataComponents.CONSUMABLE) ? InteractionResult.PASS : InteractionResult.FAIL;
+			return sujeta ? InteractionResult.PASS : InteractionResult.FAIL;
 		}
 		ESPERAN.put(j.getUUID(), ahora + o.espera);
 		int piezas = piezas(o.clave);
@@ -340,10 +344,13 @@ public final class Feria {
 			if (!Prueba.es(lleva)) { // En la prueba de la tienda cuentan los segundos.
 				Necesita.avisar(j, Necesita.Experiencia.INSTRUMENTOS);
 			}
+			if (Bedrock.es(j)) {
+				return InteractionResult.FAIL;
+			}
 		} else {
 			hacer(nivel, j, o);
 		}
-		return lleva.has(DataComponents.CONSUMABLE) ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
+		return sujeta ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
 	}
 
 	/** De tantas notas o acordes, cuál toca según la altura a la que mira. */
@@ -482,6 +489,13 @@ public final class Feria {
 		muestra = true;
 		sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 1.8F);
 		muestra = false;
+	}
+
+	/** Ya lo tiene en la mano: la melodía con la que lo estaba escuchando se calla. */
+	static void parar(ServerPlayer j) {
+		if (TOCAN.remove(j.getUUID()) != null) {
+			Concierto.parar(j);
+		}
 	}
 
 	public static void tick(MinecraftServer s) {
