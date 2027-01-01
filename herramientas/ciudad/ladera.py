@@ -21,6 +21,44 @@ def despejar_ladera(x0, z0, x1, z1):
 
 despejar_ladera(-98, 103, 72, 137)
 
+# --- La loma de delante de «.gg» ----------------------------------------------------------------------------------------
+# Tapaba el pie de la última «g», que desde la avenida parecía una «r». Se rebaja hasta la línea de la vista y el roble que tenía encima pasa al pie de la cuesta.
+rng_loma = random.Random(810702)
+
+
+def mudar_arbol(de, a):
+    """Lleva entero un árbol de un sitio a otro; los dos son el bloque (x, z) del tronco."""
+    for n, (pie_, bl) in enumerate(L.arboles):
+        if (pie_[0], pie_[2]) == de:
+            d = (a[0] - de[0], s(*a) + 1 - pie_[1], a[1] - de[1])
+            for c, m in bl.items():
+                if L.ver(*c) == m:
+                    L.pon(*c, "air")
+            nuevo = {(c[0] + d[0], c[1] + d[1], c[2] + d[2]): m for c, m in bl.items()}
+            for c, m in nuevo.items():
+                L.si_libre(*c, m)
+            L.arboles[n] = ((a[0], s(*a) + 1, a[1]), nuevo)
+            return
+    raise ValueError(f"no hay ningún árbol en {de}")
+
+
+mudar_arbol((-81, 92), (-85, 80))
+for x in range(-96, -61):
+    for z in range(82, CZ):
+        tope, alto_ = min(CS, int(P + 1.6 + 17.4 * (z - 40) / 60 - 1.4)), s(x, z)
+        ocupado[idx(x, z)] = True
+        if alto_ <= tope:
+            continue
+        cesped = L.ver(x, alto_, z)
+        for y in range(tope + 1, alto_ + 4):
+            if not L.ver(x, y, z).startswith(("white_concrete", "black_concrete")) and "leaves" not in L.ver(x, y, z):
+                L.pon(x, y, z, "air")
+        L.pon(x, tope, z, cesped if cesped in ("moss_block", "grass_block") else "grass_block")
+        SUELO[idx(x, z)] = tope
+        t = rng_loma.random()
+        if t < 0.42:
+            L.si_libre(x, tope + 1, z, "short_grass" if t < 0.24 else "oxeye_daisy" if t < 0.3 else "azure_bluet" if t < 0.35 else "allium" if t < 0.39 else "cornflower")
+
 
 # --- El pueblo de la ladera ---------------------------------------------------------------------------------------------
 # Detrás de «Calvos.gg», por el sur: tres calles escalonadas de casas encaladas que tapan el revés del rótulo. Por encima no asoma nada que se vea desde la plaza.
