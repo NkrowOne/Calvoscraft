@@ -106,6 +106,33 @@
 			}
 		]
 	},
+	"sala.ambiente_3": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_3",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.ambiente_4": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_4",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
+	"sala.ambiente_5": {
+		"sounds": [
+			{
+				"name": "calvoscraft:sala/ambiente_5",
+				"attenuation_distance": 100,
+				"stream": true
+			}
+		]
+	},
 	"sala.gran_premio": {
 		"sounds": [
 			{
