@@ -20,5 +20,5 @@
  {"texto": "Los cabecillas son criaturas con nombre propio que aparecen lejos de la ciudad. Véncelos y ganarás monedas, y quizá un mapa del tesoro."},
  {"texto": "Escribe &e/perfil &fy tendrás a mano tus misiones, tus parcelas, tus amigos y las tiendas.", "solo": "bedrock"},
  {"texto": "¿Llevas una antorcha? Escribe &e/mano &fpara pasarla a la otra mano y seguir viendo mientras excavas.", "solo": "bedrock"},
- {"texto": "La versión de Java desbloquea todo CalvosCraft: chat de voz, mapa grande y sombreadores. Conócela con &e/java&f.", "solo": "bedrock"}
+ {"texto": "La versión de Java desbloquea todo CalvosCraft: chat de voz, mapa grande y shaders. Conócela con &e/java&f.", "solo": "bedrock"}
 ]

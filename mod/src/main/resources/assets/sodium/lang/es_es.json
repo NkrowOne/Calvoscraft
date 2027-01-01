@@ -13,7 +13,7 @@
   "sodium.options.brightness.tooltip": "El brillo mínimo del mundo. Si lo aumentas, las zonas oscuras se ven más claras. No afecta a las zonas que ya están bien iluminadas.",
   "sodium.options.gui_scale.tooltip": "El tamaño máximo de la interfaz. Con «Auto.» se usa siempre el mayor posible.",
   "sodium.options.fullscreen_mode.name": "Pantalla completa",
-  "sodium.options.fullscreen_mode.off": "No",
+  "sodium.options.fullscreen_mode.off": "NO",
   "sodium.options.fullscreen_mode.exclusive": "Exclusiva",
   "sodium.options.fullscreen_mode.borderless": "Sin bordes",
   "sodium.options.fullscreen_mode.tooltip": "La pantalla completa exclusiva puede reducir el retardo, pero algunos métodos de entrada pueden no funcionar y se tarda más en salir del juego. Sin bordes puede empeorar mucho el rendimiento.",
