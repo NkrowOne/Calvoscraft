@@ -1,13 +1,13 @@
-# Fragmento de ciudad.py: la casita de los pomelos, en el prado que hay entre la noria y la ladera de Calvos.gg, con el globo de la abeja por encima.
+# Fragmento de ciudad.py: la casita de los pomelos, en el Patio de los Naranjos (artes.py), con una abeja que vuela a su alrededor.
 #
-# Mira al este, hacia la calle. Los pomelos, los cajones, las contraventanas y la abeja son modelos de esculpir_casita.py; aquí van los bloques y el sitio de cada modelo.
-# Medidas de la casa: `u` va hacia la derecha de quien la mira de frente, `w` sale hacia la calle e `y` es la altura. (0, 0) es el centro.
+# Mira al norte, hacia la fuente. Los pomelos, los cajones, las contraventanas y la abeja son modelos de esculpir_casita.py; aquí van los bloques y el sitio de cada modelo.
+# Medidas de la casa: `u` va hacia la derecha de quien la mira de frente, `w` sale hacia la fuente e `y` es la altura. (0, 0) es el centro.
 azar_desde(810600)
-CASITA = (-87, 66)
+CASITA = (200, 330)
 #: La escala de cada modelo y a cuánto de su pie está el centro, en bloques. También las lee esculpir_casita.py.
 MODELOS = {
     "frutos": (4, 0.8), "cajon": (2.1, 2.2), "frente": (3.4, 0.5), "lado": (2.3, 0.5), "buhardilla": (1.8, 1),
-    "gigante": (1.3, 1.75), "monton": (1.4, 1.3), "abeja": (8.2, 1.4), "ala_cristal": (4.8, 0),
+    "gigante": (1.3, 1.75), "monton": (1.4, 1.3), "abeja": (2.05, 1.375), "alas_cristal": (2.05, 0),
 }
 
 
@@ -18,7 +18,7 @@ def casita(cx, cz):
     TEJA = [("spruce", 9), ("dark_oak", 2)]
 
     def pon(u, y, w, b, encima=True):
-        (L.pon if encima else L.si_libre)(cx + w, y, cz - u, girar_estado(b, 3))
+        (L.pon if encima else L.si_libre)(cx - u, y, cz - w, girar_estado(b, 2))
 
     def esc(b, mira, media="bottom"):
         return f"{b}_stairs[facing={mira},half={media},shape=straight]"
@@ -27,11 +27,10 @@ def casita(cx, cz):
         return f"{b}_slab[type={media}]"
 
     def figura(modelo, u, y, w, giro=0, modo="", vista=1.5, **mas):
-        """`y`, la altura de su pie. Los modelos miran al norte: con 90 grados más, hacia donde mira la casa."""
+        """`y`, la altura de su pie. Los modelos miran al norte, como la casa."""
         e, medio = MODELOS[modelo]
-        meta["figuras"].append({"m": f"casita/{modelo}", "x": round(cx + 0.5 + w, 3), "y": round(y + medio, 3), "z": round(cz + 0.5 - u, 3), "giro": (giro + 90) % 360, "e": e, "modo": modo, "vista": vista, **mas})
+        meta["figuras"].append({"m": f"casita/{modelo}", "x": round(cx + 0.5 - u, 3), "y": round(y + medio, 3), "z": round(cz + 0.5 - w, 3), "giro": giro % 360, "e": e, "modo": modo, "vista": vista, **mas})
 
-    llano(cx - 8, cz - 15, cx + 14, cz + 10, P)
     # --- Zócalo de piedra, tarima y escalones ---
     for u in range(-8, 9):
         for w in range(-5, 9):
@@ -100,7 +99,7 @@ def casita(cx, cz):
             if n == 3:
                 pon(u, y, w, mad + "_planks")
             else:
-                pon(u, y, w, losa(mad, "top" if alto == int(alto) else "bottom"), encima=L.ver(cx + w, y, cz - u).split("_stairs")[0] not in ("oak",))
+                pon(u, y, w, losa(mad, "top" if alto == int(alto) else "bottom"), encima=L.ver(cx - u, y, cz - w).split("_stairs")[0] not in ("oak",))
     # El tejadillo de la entrada.
     for w in range(7, 11):
         for u in range(-4, 5):
@@ -181,34 +180,13 @@ def casita(cx, cz):
     for u, w in ((-6, 3), (-6, -3), (6, 3), (6, -3), (-4, 7), (0, 7), (4, 7), (0, 10), (-8, 10), (8, 10)):
         pon(u, S + 3, w, "light[level=12]", encima=False)
 
-    # --- Camino hasta la calle ---
-    # La calle acababa aquí en un árbol con su seto, que tapaba la casa: ahora lleva hasta la puerta, y el árbol está al otro lado del camino.
-    L.arboles[:] = [q for q in L.arboles if not (cx + 15 < q[0][0] < cx + 26 and cz - 9 < q[0][2] < cz - 3)]
-    for x in range(cx + 14, cx + 27):
-        for z in range(cz - 10, cz - 2):
-            for y in range(P + 1, P + 20):
-                if x > cx + 15 and z > cz - 9 or "leaves" in L.ver(x, y, z):
-                    L.pon(x, y, z, "air")
-            if z > cz - 9 and x > cx + 15:
-                pinta(x, z, P, "grass_block")
-    traza = [(cx + 20.5, cz - 10), (cx + 20, cz - 6.5), (cx + 17, cz - 2.5), (cx + 11, cz)]
-    for x in range(cx + 11, cx + 25):
-        for z in range(cz - 11, cz + 4):
-            d = 9
-            for (ax, az), (bx, bz) in zip(traza, traza[1:]):
-                q = min(1, max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)))
-                d = min(d, math.hypot(x - ax - q * (bx - ax), z - az - q * (bz - az)))
-            if (d <= 2.1 or x <= cx + 12 and abs(z - cz) <= 2) and L.ver(x, P, z) == "grass_block":
-                pinta(x, z, P, pz.mezcla(rng, [("cobblestone", 5), ("andesite", 3), ("gravel", 1), ("mossy_cobblestone", 1)]))
-                L.pon(x, P + 1, z, "air")
-    pz.arbol(L, cx + 27, P + 1, cz + 3, "florido", 5, 2.3, rng)
-    for x in range(cx - 8, cx + 27):  # un jardín de flores bajas
-        for z in range(cz - 14, cz + 11):
-            if L.ver(x, P, z) == "grass_block" and rng.random() < (0.3 if x < cx + 15 else 0.12):
+    for x in range(cx - 15, cx + 16):  # un jardín de flores bajas
+        for z in range(cz - 12, cz + 6):
+            if L.ver(x, P, z) == "grass_block" and rng.random() < 0.3:
                 L.si_libre(x, P + 1, z, rng.choice(("short_grass", "short_grass", "fern", "orange_tulip", "oxeye_daisy", "azure_bluet", "dandelion")))
 
     # --- Árboles: la copa es siempre la misma, girada, y sus pomelos van en un solo modelo ---
-    for x, z, giro in ((cx - 4, cz - 11, 1), (cx - 4, cz + 13, 2), (cx + 7, cz + 13, 0)):
+    for x, z, giro in ((cx - 13, cz + 1, 1), (cx + 13, cz + 1, 2)):
         pomelero(x, z, giro)
 
     # --- Modelos ---
@@ -229,18 +207,14 @@ def casita(cx, cz):
         macizo(u - 2, u + 2, 9, 12, 2)
     figura("monton", 4.4, P + 1, 11)
     macizo(5, 5, 11, 11, 1)
-    for u, w, giro in ((11, 2, -30), (-11, 13, 140)):
+    for u, w, giro in ((11, 6, -30), (-11, 6, 30)):
         figura("gigante", u, P + 1, w, giro=giro)
         macizo(u - 1, u + 1, w, w, 2)
         macizo(u, u, w - 1, w + 1, 2)
-    # El globo de la abeja: sube y baja despacio, y mueve las alas (Comercios.java).
-    ALTO = S + 19
-    VUELA = {"vista": 3, "lejos": 150, "calle": True, "tramo": 0.6}
-    figura("abeja", 0, ALTO + 10.2, 0, modo="flota", **VUELA)
-    for s in (-1, 1):
-        figura("ala_cristal", 5.4 * s, ALTO + 10.2 + 9, 2.2, giro=180 if s > 0 else 0, modo="ala", **VUELA)
-    for u, y, w in ((0, -3, 0), (8, 6, 0), (-8, 6, 0), (0, 6, 11), (0, 6, -11), (0, 15, 0), (0, -3, 5), (3, -3, -3)):
-        pon(u, ALTO + 10 + y, w, "light[level=15]", encima=False)
+    # La abeja da vueltas por encima del tejado (Comercios.java). Las alas nacen de su lomo.
+    VUELO = {"vista": 2, "lejos": 64, "calle": True, "tramo": 9.5}
+    figura("abeja", 0, S + 16, 0, modo="vuela", **VUELO)
+    figura("alas_cristal", 0, S + 16 + 11 * 0.25, 0, modo="alas", **VUELO)
     meta["edificios"].append({"n": "CASITA DE LOS POMELOS", "x0": cx - 5, "z0": cz - 5, "x1": cx + 5, "z1": cz + 5, "y0": P, "y1": S + 12})
 
 
