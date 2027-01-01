@@ -32,16 +32,16 @@ public final class EsperaPropia {
 	/** Si no se ha visto apagado, lo que contesta puede ser aún el de antes: no cuenta hasta entonces. Y cuándo se deja entrar aunque no conteste. */
 	private static final long SEGURO = 60_000, PACIENCIA = 240_000;
 	private static final List<String> CHISTES = List.of(
-		"Casco puesto, mazo en mano y ningún plano a la vista.",
+		"Casco puesto, mazo en mano y ningún plano.",
 		"Se ruega no pisar el cemento. Ni probarlo.",
 		"Ha sobrado una pieza. Seguro que no era importante.",
 		"Las gallinas no colaboran, pero supervisan la obra.",
 		"Fuera los bloques viejos. Entran otros iguales.",
-		"Si algo cruje, es que está quedando bien."
+		"Si cruje, va bien. Si deja de crujir, corred."
 	);
 
 	private final ServerStatusPinger sonda = new ServerStatusPinger();
-	private final BotonPropio volver, salir;
+	private final BotonPropio volver, salir, cerrar, anterior;
 	private final long abierta = Util.getMillis();
 	private long preguntado = this.abierta - PREGUNTA + 2_000;
 	private boolean esperando, apagado, listo, otroModpack;
@@ -52,6 +52,9 @@ public final class EsperaPropia {
 		this.volver = new BotonPropio(Clase.DORADO, "Volver a entrar", null, () -> "", () -> CalvosCraftCliente.entrar(mc, new TitleScreen()));
 		this.volver.sirve = () -> this.listo || Util.getMillis() - this.abierta > PACIENCIA;
 		this.salir = new BotonPropio(Clase.NORMAL, "Volver al menú principal", null, () -> "", () -> mc.gui.setScreen(new TitleScreen()));
+		// Si el modpack ha cambiado, lo bueno es volver a abrirlo desde el launcher; con el anterior también se puede entrar.
+		this.cerrar = new BotonPropio(Clase.DORADO, "Cerrar el juego", null, () -> "", mc::stop);
+		this.anterior = new BotonPropio(Clase.NORMAL, "Entrar con el modpack anterior", null, () -> "", () -> CalvosCraftCliente.entrar(mc, new TitleScreen()));
 		this.colocar();
 	}
 
@@ -61,7 +64,7 @@ public final class EsperaPropia {
 	}
 
 	public List<AbstractButton> botones() {
-		return List.of(this.volver, this.salir);
+		return List.of(this.volver, this.salir, this.cerrar, this.anterior);
 	}
 
 	private void colocar() {
@@ -70,8 +73,14 @@ public final class EsperaPropia {
 		this.x = Math.round((m.ancho() - this.w) / 2);
 		this.y = Math.round((m.alto() - ALTO) / 2F);
 		float cy = this.y + ESCENA + MARGEN + FILA + AIRE + 4;
-		this.volver.colocar(this.x + MARGEN, cy, this.w - 2 * MARGEN, VOLVER, m.unidad());
-		this.salir.colocar(this.x + MARGEN, cy + VOLVER + AIRE, this.w - 2 * MARGEN, SALIR, m.unidad());
+		for (BotonPropio b : List.of(this.volver, this.cerrar)) {
+			b.colocar(this.x + MARGEN, cy, this.w - 2 * MARGEN, VOLVER, m.unidad());
+		}
+		for (BotonPropio b : List.of(this.salir, this.anterior)) {
+			b.colocar(this.x + MARGEN, cy + VOLVER + AIRE, this.w - 2 * MARGEN, SALIR, m.unidad());
+		}
+		this.volver.visible = this.salir.visible = !this.otroModpack;
+		this.cerrar.visible = this.anterior.visible = this.otroModpack;
 	}
 
 	// ---- ¿Ha vuelto? ----
@@ -127,10 +136,8 @@ public final class EsperaPropia {
 		this.escena(p, ahora);
 		this.estado(p, ahora);
 		p.fin();
-		for (BotonPropio b : List.of(this.volver, this.salir)) {
-			b.active = b.sirve.getAsBoolean();
-			b.extractRenderState(g, raton, altura, a);
-		}
+		this.volver.active = this.volver.sirve.getAsBoolean();
+		this.botones().forEach(b -> b.extractRenderState(g, raton, altura, a));
 	}
 
 	private void escena(Pintor p, long ahora) {
@@ -139,7 +146,7 @@ public final class EsperaPropia {
 		p.recortar(this.x, this.y, this.w, ESCENA);
 		p.imagenDe("escena/brillo", this.x - 60, this.y - 40, 380, 320, 0x8CFFE08A);
 		int en = (int) (ahora % CICLO), cual = 0;
-		while (this.listo ? false : en >= DURA[cual]) {
+		while (!this.listo && en >= DURA[cual]) {
 			en -= DURA[cual++];
 		}
 		float ix = this.x + 18, iy = suelo - IVY_ALTO + 2, golpe = cual == GOLPE ? en / (float) DURA[GOLPE] : cual == GOLPE + 1 ? 1 : -1;
@@ -151,9 +158,9 @@ public final class EsperaPropia {
 		this.cinta(p, suelo, ahora);
 		VentanaPropia.bajoCabecera(p, this.x, this.y + ESCENA, this.w);
 
-		float tx = ix + IVY + 22, cabe = this.x + this.w - tx - MARGEN;
+		float tx = ix + IVY + 16, cabe = this.x + this.w - tx - MARGEN;
 		List<String> titulo = p.partir("gruesa_26", this.listo ? "¡Obra terminada!" : "Ivy está actualizando CalvosCraft", cabe, 2);
-		List<String> chiste = p.partir("fina_14", this.listo ? "Ya puedes entrar. Cuidado, que la pintura está fresca." : CHISTES.get((int) (ahora / CHISTE % CHISTES.size())), cabe - 28, 2);
+		List<String> chiste = p.partir("fina_14", this.listo ? this.otroModpack ? "He cambiado piezas del modpack. Hay que volver a abrir el juego." : "Ya puedes entrar. Ojo, la pintura está fresca." : CHISTES.get((int) (ahora / CHISTE % CHISTES.size())), cabe - 28, 2);
 		float alto = 30 * titulo.size() + 16 + 19 * chiste.size() + 22, base = this.y + (ESCENA - CINTA - alto) / 2 + 24;
 		for (String l : titulo) {
 			p.texto("gruesa_26", l, tx, base, 0xFFFFFFFF);
@@ -202,7 +209,7 @@ public final class EsperaPropia {
 		long s = ahora / 1000;
 		String titulo = this.listo ? "CalvosCraft ya está en marcha" : "Tu progreso está guardado";
 		String frase = !this.listo ? "Aquí te avisaremos cuando puedas entrar. Esperando desde hace " + (s < 60 ? s + " s." : s / 60 + " min y " + s % 60 + " s.")
-			: this.otroModpack ? "Cierra el juego y ábrelo desde CalvosCraft Launcher para recibir el modpack nuevo." : "La actualización ha terminado.";
+			: this.otroModpack ? "Abre el juego desde CalvosCraft Launcher para recibir el modpack nuevo." : "La actualización ha terminado.";
 		p.desde("gruesa_15", titulo, tx, cy + 25, cabe, VentanaPropia.BLANCO);
 		p.desde("fina_12", frase, tx, cy + 42, cabe, VentanaPropia.SUAVE);
 	}

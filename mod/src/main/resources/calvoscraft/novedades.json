@@ -117,7 +117,8 @@
      "cambios": [
       "Ivy conversa de cualquier tema, no solo del servidor: recuerda lo que acabáis de decir y te responde a ti, no a una palabra suelta.",
       "Nómbrala en el chat para empezar. Mientras dure la conversación, puedes contestarle sin repetir su nombre.",
-      {"solo": "java", "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."}
+      {"solo": "java", "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."},
+      "¿Llega una actualización? Ivy se pone el casco y te avisa antes del reinicio. Con &eCalvosCraft Launcher&f, espera en la pantalla de la obra: te dirá cuándo puedes volver."
      ]
     },
     {
