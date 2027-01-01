@@ -81,7 +81,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
 		Solista.registrar();
 		Partitura.registrar();
+		Salida.registrar();
 		Cordaje.registrar();
+		Mastil.registrar();
 		Vaiven.registrar();
 		TecladoMusical.registrar();
 		Tambaleo.registrar();
