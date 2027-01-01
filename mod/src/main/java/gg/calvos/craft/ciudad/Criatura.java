@@ -51,6 +51,9 @@ public final class Criatura {
 		this.deBedrock = deBedrock.con("gesto", 0).con("ritmo", 1);
 		this.llevar(x, y, z, giro);
 		this.colocar();
+		if (this.zona != null) {
+			this.zona.setPos(x, y, z); // Antes de entrar en el mundo: en un sitio sin cargar se quedaría fuera de él y nadie podría tocarla.
+		}
 		this.todas().forEach(e -> Vida.pasajera(nivel, e));
 		this.cuerpo.entidades().stream().skip(1).forEach(this::montar);
 		if (this.zona != null) {
