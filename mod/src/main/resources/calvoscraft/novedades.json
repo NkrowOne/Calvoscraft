@@ -354,6 +354,10 @@
       "Envía monedas y correos desde la pestaña «Amigos»: elige a quién, sin escribir el comando. Las recetas están ahora en «Ajustes».",
       "«Postes de viaje», en «Tiendas y lugares», te enseña los más cercanos y una flecha te lleva hasta el que elijas. Para viajar a otro barrio, haz clic en el poste.",
       "Al morir, el mensaje de tu tumba dice quién puede abrirla.",
+      {
+       "texto": "Cuando se acaba la protección de tu tumba, cada botón de su ventana vuelve a decir lo que hace.",
+       "solo": "java"
+      },
       "Si sigues la flecha hasta Gus o hasta la abuela Pura por una misión, te la ofrecen al hablar con ellos."
      ]
     }
