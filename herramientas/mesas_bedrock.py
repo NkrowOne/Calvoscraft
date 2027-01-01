@@ -201,16 +201,16 @@ def herreria():
 def aldeano():
     c = LADO
     cuerpo = [{"experiencia@trade2.exp_progress_bar": {"size": ["100% - 8px", 5], **en("top_middle", 0, 5)}}, {"trato@trade2.item_slots_stack_panel": {"size": [110, "100%cm"], **en("top_middle", 0, 17), "layer": 2}},
-              {"botones@trade2_pocket.trade_and_help_buttons": {"size": ["100% - 8px", 24], **en("bottom_middle", 0, -4), "layer": 2}}]
+              {"boton@trade2.trade_button": {"size": ["100% - 8px", 22], **en("bottom_middle", 0, -5), "layer": 2}}]
     nombre = {"titulo@trade2.villager_name_label": {**en("left_middle", 33, 0), "color": BLANCA, "size": ["100% - 56px", "default"], "text_alignment": "left", "layer": 2}}
-    tratos = {"tratos@trade2.trade_scroll_panel": {"size": ["100% - 8px", "100% - 8px"], "layer": 2, "$toggle_size": ["100%", 32], "$item_renderer_size": [20, 20], "$toggle_content_control": "trade2_pocket.toggle_content"}}
+    tratos = {"tratos@trade2.trade_scroll_panel": {"size": ["100% - 8px", "100% - 8px"], "layer": 2, "$toggle_size": ["100%", 32], "$item_renderer_size": [20, 20]}}
     return mesa("verde", "aldeano", "", cuerpo, 82, c, None, tratos, True, nombre)
 
 
 def montura():
     c = MENUDO
     cuerpo = [{"equipo@horse_pocket.equip_middle_screen": {**en("top_left", 0, 5), "size": [32, 66], "layer": 2}}, {"retrato": puesto(36, 5, imagen(f"{V}retrato_campo", 48, 66, layer=1))},
-              {"caballo@horse_pocket.horse_renderer": {"$size": [26, 26], "$offset": [48, 36], "$visible_binding": "(not #is_camel)", **en("top_left")}}, {"camello@horse_pocket.horse_renderer": {"$size": [18, 18], "$offset": [52, 42], "$visible_binding": "#is_camel", **en("top_left")}},
+              {"caballo@horse_pocket.horse_renderer": {"$size": [32, 32], **en("top_left", 40, 42), "$visible_binding": "(not #is_camel)"}}, {"camello@horse_pocket.horse_renderer": {"$size": [22, 22], **en("top_left", 47, 40), "$visible_binding": "#is_camel"}},
               {"alforjas": {"type": "panel", "size": [5 * c, 3 * c], **en("top_right", 0, 5), "layer": 2, "bindings": [{"binding_name": "#is_chested", "binding_name_override": "#visible"}], "controls": [
                   {"rejilla": {"type": "grid", "size": [5 * c, 3 * c], **en("top_left"), "collection_name": "container_items", "$item_collection_name": "container_items", "grid_item_template": f"pocket_containers.calvos_casilla_{c}", "grid_dimension_binding": "#inv_grid_dimensions",
                                "bindings": [{"binding_name": "#inv_grid_dimensions"}]}}]}}]

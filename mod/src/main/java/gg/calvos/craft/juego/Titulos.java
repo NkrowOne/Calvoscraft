@@ -63,6 +63,7 @@ final class Titulos {
 		}
 		return switch (titulo.replaceFirst(" [-·] .*", "")) {
 			case "Mi colección" -> "coleccion";
+			case "Se busca" -> "busca";
 			case "Tragaperras" -> "monedas";
 			case "Gorros" -> "gorros";
 			case "Títulos" -> "titulos";

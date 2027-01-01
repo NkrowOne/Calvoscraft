@@ -380,7 +380,11 @@ def perfil():
         return si_hay([
             boton, avisa, {"dibujo": dibujo(24, **en("left_middle", 6, 0))},
             {"letras": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 42px", "100%c"], **en("left_middle", 36, 0), "layer": 5, "controls": [
-                {"arriba": {"type": "panel", "size": ["100%", 10], "controls": [DEL_BOTON, {"nombre": nombre(0.95, 0, 0, "100%")}]}},
+                # En una línea o en dos; si lleva interruptor, en una y más pequeña, para que quepa a su lado.
+                {"arriba": {"type": "panel", "size": ["100%", "100%cm"], "controls": [
+                    DEL_BOTON, {"alto": {"type": "panel", "size": [0, 10]}},
+                    {"nombre": nombre(0.95, 0, 0, "100%", size=["100%", "default"], max_size=["100%", 20], text_alignment="left", bindings=[vista(nombrada_, "#text"), vista(f"({como_} = '.')")])},
+                    *({f"nombre_{k}": nombre(0.78, 0, 0, "100% - 18px", bindings=[vista(nombrada_, "#text"), vista(f"({como_} = '{k}')")])} for k in ("y", "n"))]}},
                 {"debajo": {"type": "panel", "size": ["100%", "100%c"], "controls": [DEL_BOTON, {"detalle": detalle(0, 0, "100%", 18, size=["100%", "default"], text_alignment="left", **en("top_left"))}]}}]}},
             *({f"interruptor_{k}": {**imagen(f"interruptor_{k}", (19, 11)), **en("top_right", -7, 7), "layer": 6, "bindings": [vista(f"({como_} = '{k}')")]}} for k in ("y", "n")),
             apagada,
@@ -501,9 +505,9 @@ def perfil():
                 {"arriba": {"type": "stack_panel", "orientation": "horizontal", "size": [92, 15], **en("top_right", -5, 0), "layer": 8, "collection_name": "form_buttons", "controls": [{"boton@server_form.calvos_arriba": {"size": ["100%", "100%"], "collection_index": ARRIBA}}]}},
             ]}},
         ]},
-        # El propio jugador, del pecho para arriba.
+        # La cara del propio jugador: el juego lo dibuja entero y se recorta.
         "calvos_cara": {"type": "panel", "size": ["100% - 2px", "100% - 2px"], "clips_children": True, "layer": 1, "controls": [
-            {"jugador": {"type": "custom", "renderer": "live_player_renderer", "property_bag": {"#look_at_cursor": False}, "size": [44, 62], **en("top_middle", 0, 5), "layer": 2}}]},
+            {"jugador": {"type": "custom", "renderer": "live_player_renderer", "property_bag": {"#look_at_cursor": False}, "size": [50, 70], **en("top_middle", 0, -10), "layer": 2}}]},
     }
 
 
@@ -514,12 +518,14 @@ def fichas():
     filas["controls"] = [DEL_TITULO, {"texto": {"type": "panel", "size": ["100%", "100%c + 9px"], "bindings": [vista(f"(not ({F} = ''))")], "controls": [
         DEL_TITULO, {"letras": letra(F, BLANCO, 0.9, **en("top_left", 3, 2), size=["100% - 6px", "default"], line_padding=1, text_alignment="left")}]}}, *filas["controls"]]
     volver = {"type": "stack_panel", "orientation": "horizontal", "size": [54, 17], **en("right_middle", -110, 2), "layer": 4, "collection_name": "form_buttons",
-        "controls": [{"boton@server_form.calvos_pestana": {"size": ["100%", "100%"], "collection_index": 0}}]}
+        "controls": [{"boton@server_form.calvos_volver": {"size": ["100%", "100%"], "collection_index": 0}}]}
     return {
         # «franja», si son pocas: una sola fila, en una ventana más baja.
         **{f"calvos_{cual}": marco(cual, ["96%", "96%"], [500, alto], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}])
             for cual, alto in (("fichas", 266), ("franja", 178))},
         "calvos_lista_de_fichas": filas,
+        # Va sobre el paisaje de la cabecera: por eso es oscuro.
+        "calvos_volver": si_hay([{"boton@common.button": tocar("volver", "volver_encima", "volver_encima")}, {"letras": letra(texto_, BLANCO, 0.9, max_size=["100% - 8px", 9])}]),
         # La lista de siempre, en estrecho, con el color y la figura de su tema.
         "calvos_listas": marco("listas", ["94%", "94%"], [320, 250], [{"dentro@server_form.long_form_panel": {}}], frase=False, nombre=(1.0, "100% - 74px")),
         # La misma lista cuando su texto es largo: a la izquierda se lee y a la derecha están los botones, siempre a la vista. En un móvil sobra ancho y falta alto.
@@ -636,6 +642,8 @@ def dibujos(g, raiz):
     fondo("casilla", (255, 255, 255, 22), (255, 255, 255, 34), radio=4)
     fondo("casilla_encima", (255, 255, 255, 46), (255, 255, 255, 120), radio=4)
     fondo("casilla_pulsada", (0, 0, 0, 70), (255, 255, 255, 90), radio=4)
+    fondo("volver", (8, 14, 34, 200), (255, 255, 255, 120), radio=4)
+    fondo("volver_encima", (38, 52, 92, 235), (255, 255, 255, 220), radio=4)
     fondo("casilla_elegida", (255, 214, 110, 46), (0xFF, 0xD6, 0x6E, 255), radio=4)
     fondo("casilla_directa", (255, 214, 110, 20), (255, 214, 110, 90), radio=4)
     fondo("casilla_directa_encima", (255, 214, 110, 56), (255, 214, 110, 190), radio=4)

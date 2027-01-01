@@ -82,6 +82,8 @@ final class Aspecto {
 
 	// --- Las demás listas ---------------------------------------------------------------------------------------------
 
+	/** Lo que separa dos datos de una ficha, y el guion que lleva delante un precio: la moneda y su cifra no se pueden partir en dos líneas. */
+	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +- +(?=(?:§.)*[\uE000-\uF8FF])");
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
 	private static final int RENGLON = 50, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
@@ -130,7 +132,7 @@ final class Aspecto {
 		Aspecto a = new Aspecto(j, botones.stream().filter(b -> !salida(b)).count() <= POCAS && renglones(cuerpo, ANCHO) <= LARGO - 1 ? "franja" : "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
-		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto().replaceAll("§r(§[7r]) - ", "\n§r$1"), b.imagen(), b.accion())));
+		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", RENGLON_NUEVO.matcher(b.texto()).replaceAll("\n§r"), b.imagen(), b.accion())));
 		Formularios.lista(j, a.titulo(), cuerpo, l, vale, alCerrar);
 	}
 
@@ -305,8 +307,8 @@ final class Aspecto {
 	private static final Map<String, Boolean> HAY_FOTO = new ConcurrentHashMap<>();
 
 	Aspecto cosa(Cosa c) {
-		// Las cifras van pegadas a la derecha; el texto de un botón, en medio.
-		String cuenta = c.como == '|' || c.como == 'c' ? AvisosBedrock.campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
+		// Las cifras van pegadas a la derecha, menos en el progreso, que están bajo la barra; el texto de un botón, en medio.
+		String cuenta = c.como == '|' || c.como == 'c' ? AvisosBedrock.campo(CUENTA, c.cuenta, c.como == 'c' || this.reparto != 'p') : centrado(CUENTA, c.cuenta);
 		String texto = (c.foto.isEmpty() ? "." : "|") + AvisosBedrock.campo(FOTO, c.foto, false) + AvisosBedrock.campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
 		this.puestos.add(new Boton("" + c.papel + c.como + AvisosBedrock.campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
 		return this;

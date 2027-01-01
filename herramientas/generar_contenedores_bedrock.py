@@ -32,7 +32,7 @@ SUPERFICIES = (
 ADORNOS = (
     "arrow_large arrow arrow_active arrow_inactive arrow_down_large arrow_down_small arrow_dark_left_stretch arrow_dark_right_stretch brewing_arrow_empty brewing_arrow_large_empty brewing_pipes "
     "brewing_pipes_large brewing_fuel_pipes brewing_fuel_pipes_pocket brewing_fuel_bar_empty bubbles_empty bubbles_empty_pocket flame_empty_image anvil-plus smithing-table-plus arrow_down arrow_icon arrow_dark_right "
-    "item_seperator beacon_item_seperator_pocket").split()
+    "item_seperator").split()
 HUNDIDAS = "enchanting_dark_background crafter_item_border disabledButtonNoBorder".split()
 #: Las siluetas de lo que va en una casilla vacía, que llevan la casilla dibujada.
 SILUETAS = "lapis_image ingot_image lapis".split()
@@ -166,6 +166,8 @@ def piezas():
     dibujo("toolbar_background", 24, 24, caja((*FUNDA[3][1], 240), (*B, 90), 5), 7)
     dibujo("calvos/hundida", 4, 4, lambda d: g.caja(d, (0, 0, 4, 4), 0, (*N, 105)), 1)
     dibujo("calvos/tirador", 6, 12, lambda d: g.caja(d, (0.5, 0.5, 5.5, 11.5), 2, LINEA), [3, 3, 3, 3])
+    # Entre los pagos del faro, un punto: la raya del juego parece una letra.
+    dibujo("beacon_item_seperator_pocket", 5, 18, lambda d: g.caja(d, (1.5, 8, 3.5, 10), 1, (*B, 110)))
     dibujo("calvos/cofre_boton", 18, 18, casilla((*B, 46), (*B, 120)), 5)
     dibujo("calvos/cofre_principal", 18, 18, casilla((*B, 62), (0xFF, 0xD6, 0x6D)), 5)
     # El estandarte del telar, mientras está vacío.

@@ -94,6 +94,7 @@ public final class Formularios {
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), CABECERA = Pattern.compile("tabla=([^;]*[^;, ])(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
 	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)(?:;dibujo=([^;]+))?");
+	private static final Pattern SIMBOLOS = Pattern.compile("([✔✖→←▶★♪⚔]) ?");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -233,6 +234,22 @@ public final class Formularios {
 		return String.valueOf(l);
 	}
 
+	/** Con un solo símbolo que no tenga su letra, Bedrock cambia la de todo el texto: se ponen los dibujos del paquete o algo que sí tenga. */
+	private static String conSimbolos(UUID quien, String t, String codigo) {
+		return quien == null ? t : SIMBOLOS.matcher(t).replaceAll(m -> Matcher.quoteReplacement(switch (m.group(1)) {
+			case "✔" -> dibujado(quien, "hecho", codigo);
+			case "✖" -> dibujado(quien, "error", codigo);
+			case "→", "▶" -> "» ";
+			case "←" -> "« ";
+			default -> "";
+		}));
+	}
+
+	private static String dibujado(UUID quien, String icono, String codigo) {
+		String s = nombre(quien, "calvoscraft.icono." + icono, "");
+		return s.isEmpty() ? "" : "§f" + s + codigo;
+	}
+
 	private static void escribir(UUID quien, Component c, Style de, boolean boton, StringBuilder s) {
 		Style e = c.getStyle().applyTo(de);
 		StringBuilder codigo = new StringBuilder("§r");
@@ -248,7 +265,7 @@ public final class Formularios {
 			case PlainTextContents t -> {
 				String limpio = limpio(t.text());
 				if (!limpio.isEmpty()) {
-					s.append(codigo).append(limpio);
+					s.append(codigo).append(conSimbolos(quien, limpio, codigo.toString()));
 				}
 			}
 			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
