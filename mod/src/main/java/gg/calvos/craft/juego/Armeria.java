@@ -658,7 +658,7 @@ public final class Armeria {
 				this.propia(2, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i), "Nadie más podrá llevarla y, si la pierdes, la recuperarás aquí", null, "Registrar", v -> Personales.registrar(this.jugador, i, v));
 			}
 			if (this.vistas.isEmpty()) {
-				this.suelto("ninguna", new ItemStack(Items.NAME_TAG), "Ninguna arma a tu nombre", TUYA, "Las que compres aquí serán solo tuyas. También puedes registrar otras", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
+				this.suelto("ninguna", new ItemStack(Items.NAME_TAG), "Ninguna registrada", TUYA, "Trae un arma y regístrala: nadie más podrá cogerla", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
 			}
 		}
 

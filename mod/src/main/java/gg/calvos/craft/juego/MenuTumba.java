@@ -316,13 +316,14 @@ public final class MenuTumba extends Botonera {
 		ItemStack v = this.dibujado && Mochila.es(i) ? icono(Items.LEATHER, "") : this.dibujado || this.tactil ? i : icono(Items.STAINED_GLASS_PANE.pick(DyeColor.LIGHT_GRAY), "");
 		v.set(DataComponents.CUSTOM_NAME, Component.empty().withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY)).append(i.getHoverName().copy().withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY))));
 		List<Component> l = new ArrayList<>();
-		l.add(linea("&cEs intransferible: pertenece a &f" + de));
+		l.add(linea("&cIntransferible: es de &f" + de));
 		l.add(linea("&7Volverá a su propietario cuando reclame la tumba"));
 		if (llena && this.cerca) {
 			l.add(linea("&eHaz clic para llevarte lo que contiene"));
 		}
 		v.set(DataComponents.LORE, new ItemLore(l));
 		v.remove(DataComponents.ENCHANTMENTS);
+		v.remove(DataComponents.ATTRIBUTE_MODIFIERS);
 		v.remove(DataComponents.CONTAINER);
 		if (this.dibujado) {
 			// Un arma con aspecto se ve como la corriente: el aspecto no es del arma.
