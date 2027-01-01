@@ -20,14 +20,19 @@
     "\ue115": -32,
     "\ue116": -64,
     "\ue117": -128,
-    "\ue118": -256
+    "\ue118": -256,
+    "\ue121": 0.16666666666666666,
+    "\ue122": 0.3333333333333333,
+    "\ue123": 0.5,
+    "\ue124": 0.6666666666666666,
+    "\ue125": 0.8333333333333334
    }
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/precio/68_025_7_4.png",
-   "height": 7,
-   "ascent": -100,
+   "file": "calvoscraft:font/precio/11_075_11_4.png",
+   "height": 11,
+   "ascent": -112,
    "chars": [
     "\u00a4"
    ]
@@ -35,11 +40,11 @@
   {
    "type": "ttf",
    "file": "calvoscraft:fredoka.ttf",
-   "size": 6.8,
+   "size": 11,
    "oversample": 6,
    "shift": [
     0,
-    105.7
+    121.6
    ]
   }
  ]
