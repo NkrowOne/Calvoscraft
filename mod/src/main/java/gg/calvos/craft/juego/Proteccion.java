@@ -4,11 +4,13 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.SalaFiestas;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.mixin.BlockItemAccessor;
@@ -137,7 +139,7 @@ public final class Proteccion {
 
 	/** Quienes contestan al tocarlos. */
 	private static boolean atiende(Entity e) {
-		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null;
+		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(SalaFiestas.ATIENDE) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null;
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
@@ -529,6 +531,12 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			if (e.entityTags().contains(SalaFiestas.ATIENDE)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					Fiesta.hablar(sp, e.position());
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e instanceof Player) {
 				return InteractionResult.PASS;
 			}
@@ -566,6 +574,10 @@ public final class Proteccion {
 				}
 				return InteractionResult.FAIL;
 			}
+			if (e instanceof Fiera.Cabeza c) {
+				j.attack(c.de);
+				return InteractionResult.FAIL;
+			}
 			if (golpea(j) && atiende(e)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
@@ -578,7 +590,7 @@ public final class Proteccion {
 				Vecinos.golpear(sp, e);
 				return InteractionResult.FAIL;
 			}
-			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
+			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA) && !Vida.sePelea(e)) {
 				return InteractionResult.FAIL;
 			}
 			return e instanceof Player || puedeGolpear(j, e) ? InteractionResult.PASS : InteractionResult.FAIL;
@@ -704,6 +716,9 @@ public final class Proteccion {
 		}
 		if (dentro && enMano.isEmpty()) {
 			return InteractionResult.PASS;
+		}
+		if (j instanceof ServerPlayer sp && Feria.usaAnte(sp, mano)) {
+			return InteractionResult.SUCCESS;
 		}
 		if (enMano.has(DataComponents.CONSUMABLE)) {
 			// Comer mirando al suelo de la ciudad.

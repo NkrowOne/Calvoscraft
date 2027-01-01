@@ -227,7 +227,7 @@ final class Votacion {
 		List<String> l = this.opciones.stream().map(k -> k.nombre).toList();
 		String juegos = l.size() < 2 ? l.getFirst() : String.join(", ", l.subList(0, l.size() - 1)) + " o " + l.getLast();
 		AvisosBedrock.poner(j, TARJETA, new AvisosBedrock.Carta(
-			false, AvisosBedrock.figura(voto == null ? "juegos" : "juego_" + this.opciones.get(voto).clave()), "Juegos del Calvo",
+			AvisosBedrock.AZUL, AvisosBedrock.figura(voto == null ? "juegos" : "juego_" + this.opciones.get(voto).clave()), "Juegos del Calvo",
 			voto != null ? "Tu voto: " + this.opciones.get(voto).nombre : this.otra() ? "¿Otra partida?" : "Vota el próximo juego",
 			voto != null ? "Se sortea entre todos los votos. " + (van == 1 ? "De momento, solo el tuyo." : "Ya habéis votado " + van + ".") : juegos + "." + (premio == 0 ? "" : " Gana hasta ¤" + premio + "."),
 			"", voto != null ? "Agáchate y abre el inventario para cambiarlo." : AvisosBedrock.RESPONDER, Math.max(1, quedan), this.dura(), this::abrir

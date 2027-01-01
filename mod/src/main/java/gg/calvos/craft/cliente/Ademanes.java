@@ -4,7 +4,6 @@ import gg.calvos.craft.ciudad.Ademan;
 import gg.calvos.craft.red.AdemanPayload;
 import java.util.HashMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -41,7 +40,7 @@ public final class Ademanes {
 				HACEN.put(a.quien(), new Hace(cual, ahora));
 			}
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> HACEN.clear());
+		CalvosCraftCliente.alSalir(HACEN::clear);
 	}
 
 	public static void preparar(Avatar quien, AvatarRenderState s) {

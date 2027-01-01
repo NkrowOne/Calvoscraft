@@ -31,9 +31,6 @@ final class TarjetaBase {
 	private static final boolean MINIMAPA = FabricLoader.getInstance().isModLoaded("xaerominimap");
 	private static Alarma que;
 	private static long llega, seVa;
-	/** Lo que ocupa y cuándo se ha dibujado, en puntos de la interfaz: el panel de Jade se aparta. */
-	private static float derecha, fondo;
-	private static long vista;
 
 	private TarjetaBase() {
 	}
@@ -65,11 +62,6 @@ final class TarjetaBase {
 		return que != null;
 	}
 
-	/** Hasta dónde baja, si llega a esa distancia de la izquierda; si no, 0. En puntos de la interfaz. */
-	static float debajo(float izquierda) {
-		return Util.getMillis() - vista < 150 && izquierda < derecha + 4 ? fondo + 4 : 0;
-	}
-
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
 		Minecraft mc = Minecraft.getInstance();
 		long ahora = Util.getMillis();
@@ -85,11 +77,8 @@ final class TarjetaBase {
 		}
 		Pintor p = new Pintor(g);
 		float entra = JuntoAlMapa.suave((ahora - llega) / ENTRA), sale = seVa == 0 ? 0 : JuntoAlMapa.suave((ahora - seVa) / ENTRA);
-		float[] sitio = JuntoAlMapa.sitio(p);
+		float[] sitio = JuntoAlMapa.sitio(p, ALTO);
 		float x = sitio[0], y = sitio[1];
-		derecha = (x + JuntoAlMapa.ANCHO) * p.unidad();
-		fondo = (y + ALTO) * p.unidad();
-		vista = ahora;
 		x -= 22 * (1 - entra) + 22 * sale;
 		p.alfa = entra * (1 - sale);
 		// El borde late despacio, para que se vea de reojo.

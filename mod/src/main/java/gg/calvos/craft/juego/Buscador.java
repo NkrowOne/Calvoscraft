@@ -76,7 +76,7 @@ public final class Buscador {
 		PayloadTypeRegistry.serverboundPlay().register(BuscarPayload.TYPE, BuscarPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HalladosPayload.TYPE, HalladosPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(BuscarPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> pedir(ctx.player(), p)));
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> FRENO.remove(h.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> s.execute(() -> FRENO.remove(h.player.getUUID()))); // Llega por el hilo de la red.
 	}
 
 	// ---- La búsqueda ----

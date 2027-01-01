@@ -195,7 +195,7 @@ final class MenuJuegos {
 		}
 		botones.add(Ventanas.con(boton("clock", "&a" + Contrarreloj.NOMBRE, "&fPor los tejados o en barca\n&aCuando quieras", MEDIO, orden("/contrarreloj")), "figura=" + Contrarreloj.FIGURA));
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
-		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
+		botones.add(Ventanas.avisa(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))), Perfil.hayEvento()));
 		Ventanas.abrir(
 			j, TITULO, true, DialogAction.CLOSE,
 			List.of(

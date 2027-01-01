@@ -57,6 +57,7 @@ public final class Ventanas {
 	static final Identifier BIENVENIDA = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bienvenida");
 	static final String SIN_MODPACK = "Juega con el modpack";
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
+	private static final String AVISA = "avisa";
 	/** Con cuántos de los que están conectados se ofrece viajar. */
 	private static final int CERCANOS = 6;
 	/** Cuatro caben en la ventana más estrecha de Minecraft. */
@@ -132,6 +133,24 @@ public final class Ventanas {
 	 */
 	static List<ActionButton> grupo(String tema, List<ActionButton> botones) {
 		return botones.stream().map(b -> con(new ActionButton(new CommonButtonData(b.button().label(), b.button().tooltip(), CORTO), b.action()), "grupo=" + tema)).toList();
+	}
+
+	/** Con una exclamación, si lo que abre espera al jugador: el camino desde «Mi perfil» hasta ello. El modpack la dibuja; en las demás ventanas va delante del nombre. */
+	static ActionButton avisa(ActionButton b, boolean si) {
+		return si ? con(b, AVISA) : b;
+	}
+
+	static boolean avisa(ActionButton b) {
+		return Marca.leer(b.button().label()).containsKey(AVISA);
+	}
+
+	private static ActionButton escrita(ActionButton b) {
+		if (!avisa(b)) {
+			return b;
+		}
+		Component nombre = b.button().label();
+		MutableComponent t = Component.empty().append(Texto.de("&c&l! ")).append(nombre.copy());
+		return new ActionButton(new CommonButtonData(t.withStyle(s -> s.withInsertion(nombre.getStyle().getInsertion())), b.button().tooltip(), b.button().width()), b.action());
 	}
 
 	/** El que hace lo que promete la ventana: uno por ventana, relleno de azul. */
@@ -302,6 +321,9 @@ public final class Ventanas {
 		if (Formularios.usa(j)) {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
+		}
+		if (Modpack.de(j) == Modpack.Estado.NO) {
+			botones = botones.stream().map(Ventanas::escrita).toList();
 		}
 		Dialog dibujada = VentanaDibujada.usa(j) ? VentanaDibujada.de(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas) : null;
 		if (dibujada != null) {
