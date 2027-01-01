@@ -8,14 +8,15 @@ import gg.calvos.craft.musica.Cancion;
 import gg.calvos.craft.musica.ConCancion;
 import gg.calvos.craft.musica.ConGuitarra;
 import gg.calvos.craft.musica.Electrica;
+import gg.calvos.craft.musica.Gaita;
 import gg.calvos.craft.musica.Guitarra;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Mezcla;
 import gg.calvos.craft.musica.Percusion;
 import gg.calvos.craft.musica.Piano;
 import gg.calvos.craft.musica.Silbato;
-import gg.calvos.craft.musica.Soplo;
 import gg.calvos.craft.musica.Triangulo;
+import gg.calvos.craft.musica.Vara;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.nio.ShortBuffer;
@@ -43,8 +44,8 @@ public final class Orquesta {
 	private static final int TROZO = 256, TROZOS = 40;
 	/** En cuántas muestras vuelve el sonido si se ha cortado, para que no se oiga un chasquido, y hasta dónde se puede ir por delante. */
 	private static final int VUELVE = 160, LEJOS = 14 * TROZO;
-	/** Lo que se retrasa lo que tocan los demás, en milésimas, para que el ritmo no dependa de la red; y cuánto antes se sabe que la nota va a cambiar. */
-	private static final int MARGEN = 140, AVISO = 26;
+	/** Lo que se retrasa lo que tocan los demás, en milésimas, para que el ritmo no dependa de la red. */
+	private static final int MARGEN = 140;
 	/** Como se sabe de antemano, lo de los demás se prepara con más muestras de adelanto que lo propio: así no se corta aunque el ordenador vaya justo. */
 	private static final int DE_SOBRA = 10 * TROZO;
 	private static final int OLVIDA = 5000, DESCANSA = 20000;
@@ -194,16 +195,6 @@ public final class Orquesta {
 				this.hacer(p.gesto);
 				this.ultima = ahora;
 			}
-			if (this.quien != YO && this.timbre.manera() == Timbre.Manera.SOPLO) {
-				boolean cambia = false;
-				for (Pendiente q : this.cola) {
-					if (this.base + q.cuando - ahora > AVISO) {
-						break;
-					}
-					cambia |= q.gesto.que() == Instrumento.NOTA && this.nota >= 0 && q.gesto.n() != this.nota;
-				}
-				this.voz().viaja(cambia ? .7F : 0);
-			}
 			if (this.quien != YO && this.cantor != null && this.cantor.cancion() != null && ahora - this.contada > SE_PIERDE) {
 				// Ya no se sabe nada de quien la tocaba.
 				this.cantor.deja();
@@ -316,7 +307,11 @@ public final class Orquesta {
 		return switch (t.manera()) {
 			case TECLAS -> new Piano(NotasGrabadas.de(t.clave()));
 			case CUERDAS -> t.clave().equals("electrica") ? new Electrica() : new Guitarra(NotasGrabadas.de(t.clave()));
-			case SOPLO -> t.clave().equals("bocina") ? new Bocina(NotasGrabadas.de(t.clave())) : Soplo.de(t.clave(), System.nanoTime());
+			case SOPLO -> switch (t.clave()) {
+				case "bocina" -> new Bocina(NotasGrabadas.de(t.clave()));
+				case "gaita" -> new Gaita(System.nanoTime());
+				default -> new Vara(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
+			};
 			case GOLPES -> {
 				Instrumento golpes = switch (t.clave()) {
 					case "triangulo" -> new Triangulo();
@@ -416,8 +411,8 @@ public final class Orquesta {
 		return musico(YO, t);
 	}
 
-	/** Al coger un instrumento se prepara todo, para que la primera nota no llegue tarde. */
-	static void preparar(Timbre t) {
+	/** Abre las grabaciones que usa. */
+	private static void abrir(Timbre t) {
 		if (t.manera() == Timbre.Manera.TECLAS) {
 			NotasGrabadas.de(t.clave()).preparar(Piano.tomas(), Piano.tomas());
 		} else if (t.clave().equals("guitarra") || Compas.conGuitarra(t.clave())) {
@@ -425,13 +420,26 @@ public final class Orquesta {
 		}
 		if (Percusion.es(t.clave())) {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), Percusion.tomas(t.clave()));
+		} else if (Vara.es(t.clave())) {
+			NotasGrabadas.de(t.clave()).preparar(Vara.tomas(t.clave()), Vara.tomas(t.clave()));
 		} else if (t.clave().equals("bocina")) {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), List.of(0, 1));
+		}
+	}
+
+	/** Al coger un instrumento se prepara todo, para que la primera nota no llegue tarde. @param primera si no se había cogido antes */
+	static void preparar(Timbre t, boolean primera) {
+		abrir(t);
+		if (!primera) {
+			return;
 		}
 		Thread.ofPlatform().daemon().name("CalvosCraft: afinar").start(() -> {
 			Mezcla m = new Mezcla(nueva(t));
 			float[] nada = new float[2 * TROZO];
 			boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS, golpes = t.manera() == Timbre.Manera.GOLPES;
+			if (Vara.es(t.clave())) {
+				NotasGrabadas.de(t.clave()).espera(Vara.tomas(t.clave()).getFirst(), 3000);
+			}
 			for (int i = 0; i < 400; i++) {
 				if (golpes) {
 					m.voz.gesto(i % 40 < 34 ? Instrumento.NOTA : Instrumento.CALLA, i / 5 % 5, .6F, 0);
@@ -441,7 +449,7 @@ public final class Orquesta {
 				// En la eléctrica, también la cuerda de los solos.
 				boolean rasga = cuerdas && (i < 200 || t.escalas().isEmpty());
 				byte suena = (byte) (rasga ? Instrumento.CUERDA + i % 6 : Instrumento.NOTA);
-				m.voz.gesto(i % 40 < 34 ? suena : Instrumento.CALLA, (rasga ? Guitarra.AIRE[i % 6] : cuerdas ? 64 : t.grave()) + i / 20 % 12, .6F, 0);
+				m.voz.gesto(i % 40 < 34 ? suena : Instrumento.CALLA, (rasga ? Guitarra.AIRE[i % 6] : cuerdas ? 64 : t.grave()) + i / 20 % 12, .6F, rasga ? 0 : i % 40 * .05F);
 				m.genera(nada, TROZO, 2);
 			}
 		});

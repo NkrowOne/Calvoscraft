@@ -233,8 +233,9 @@ public final class Megaloot {
 		int van = Parcelas.cuenta(j.getUUID()).megalootSin, faltan = SEGURO - van;
 		List<DialogBody> cuerpo = List.of(
 			texto("&fCada corona seguida sube el premio un nivel. El cofre contiene monedas o uno de los objetos."),
-			Ventanas.tabla("Nivel:104,Probabilidad:92,Monedas:78,Objetos", filas),
-			Ventanas.barra(van, SEGURO, faltan == 1 ? "&fEn tu próxima tirada tienes asegurado un premio épico o legendario" : "&fPremio épico o legendario asegurado en &e" + faltan + " &ftiradas")
+			Ventanas.vista("mega", "", Ventanas.tabla("Nivel:104,Probabilidad:92,Monedas:78,Objetos", filas)),
+			Ventanas.cartel("clasica", "Premio " + NIVELES.getLast().nombre.toLowerCase(Locale.ROOT), NIVELES.getLast().monedas, Maquinas.monedas(j),
+				new Ventanas.Cifra("Premio épico o legendario asegurado", faltan == 1 ? "en la próxima" : "en " + faltan + " tiradas").marca("titulo=Premio asegurado;van=" + van + "/" + SEGURO).nota("Épico o legendario"))
 		);
 		Maquinas.ventana(j, "Megaloot", "mega", cuerpo, PRECIO, "/casino megaloot");
 	}

@@ -1,8 +1,9 @@
 package gg.calvos.craft.musica;
 
 /**
- * La parte grabada de un músico, nota a nota: se oye solo mientras se toca. Si se acierta, suena la grabación tal cual, en su sitio de la canción. Si se entra un poco antes
- * o un poco después, la nota empieza por su ataque y alcanza a la canción mientras se sostiene, sin que se note. Si se toca otra, suena la grabación más parecida, a esa altura.
+ * La parte grabada de un músico, nota a nota: se oye solo mientras se toca. Va siempre por donde va la canción, y la mano la dobla hasta su altura, sin escalones: si está en la nota,
+ * suena la grabación tal cual. Si se entra un poco antes o un poco después, la nota empieza por su ataque y alcanza a la canción mientras se sostiene, sin que se note.
+ * Si en ese momento no hay ninguna, se sostiene la más parecida.
  * Cuando lleva el ritmo, como una guitarra que rasguea, va siempre a la vez que la canción: el clic solo la deja oír, y otro acorde suena con el mismo compás.
  */
 final class Grabada {
@@ -17,10 +18,12 @@ final class Grabada {
 	private static final int PRE = 200, ANTES = 9700, TARDE = 2600;
 	/** Lo que se puede ir la grabación de su sitio sin que se note, lo que se mira para empalmar y lo que dura un empalme. */
 	private static final int CERCA = 420, MIRA = 480, EMPALME = 440;
+	/** Lo mismo mientras la mano la dobla, que va más deprisa o más despacio que la canción. */
+	private static final int DOBLADA = 3000;
 	/** Lo que tarda en aparecer y en callarse, lo que tarda en cambiar de altura y cuánto eco queda al soltar. */
-	private static final float SALE = .012F, CALLA = .00028F, CORTA = .0008F, DESLIZA = .0018F, ECO = .34F;
-	/** Por debajo, la mano está en la nota. */
-	private static final float AFINADA = .18F;
+	private static final float SALE = .012F, CALLA = .00028F, CORTA = .0008F, DESLIZA = .004F, ECO = .34F;
+	/** En semitonos: por debajo, la mano está en la nota; por encima, demasiado lejos para doblarla; y lo cerca que hay que estar de la que viene para empezarla ya. */
+	private static final float AFINADA = .02F, LEJOS = 7.5F, JUNTO = 1.5F;
 
 	/** Estéreo, alternas. */
 	private final short[] x;
@@ -36,9 +39,11 @@ final class Grabada {
 	private boolean suena, libre;
 	/** Lleva el ritmo y ha entrado antes de tiempo: espera callada. */
 	private boolean espera;
-	/** La nota que pide la mano, y la de la grabación que está sonando. */
-	private int quiere, de;
-	private float dobla, fuerza = 1, sube, mojada;
+	/** La nota de la grabación que está sonando. */
+	private int de;
+	/** Dónde está la mano, y la altura de lo que suena, que va hacia ella. */
+	private float pide, altura, fuerza = 1, sube, mojada;
+	private final Desliza desliza = new Desliza(.004F, true);
 
 	Grabada(short[] x, boolean ritmo, Nota... notas) {
 		this.x = x;
@@ -56,22 +61,28 @@ final class Grabada {
 		return i;
 	}
 
-	/** La de la canción que se quiere tocar: la que toca ahora o la que viene enseguida. Si es otra, -1. */
-	private int buena(int n, int pos) {
+	/** A cuántos semitonos está la mano de esa nota. */
+	private float lejos(int i) {
+		return Math.abs(this.altura - this.notas[i].nota);
+	}
+
+	/** La de la canción que se quiere tocar: la que toca ahora o la que viene enseguida. Si no es momento de ninguna, -1. */
+	private int buena(int pos) {
 		int i = this.en(pos);
-		if (i + 1 < this.notas.length && this.notas[i + 1].nota == n && this.notas[i + 1].ini - pos < ANTES) {
+		boolean esta = i >= 0 && pos < this.notas[i].fin - TARDE && this.lejos(i) < LEJOS;
+		if (i + 1 < this.notas.length && this.notas[i + 1].ini - pos < ANTES && this.lejos(i + 1) < JUNTO && !(esta && this.lejos(i) < this.lejos(i + 1))) {
 			return i + 1;
 		}
-		return i >= 0 && this.notas[i].nota == n && pos < this.notas[i].fin - TARDE ? i : -1;
+		return esta ? i : -1;
 	}
 
 	/** La más parecida que se sostiene bastante, mejor si está cerca. */
-	private int parecida(int n, int pos) {
+	private int parecida(int pos) {
 		int mejor = 0;
 		float suyo = Float.MAX_VALUE;
 		for (int i = 0; i < this.notas.length; i++) {
 			Nota t = this.notas[i];
-			float d = Math.abs(t.nota - n) * 3 + Math.abs(t.ini - pos) / (20F * Instrumento.HZ) + Math.max(0, 18000 - (t.suelta - t.firme)) / 2500F;
+			float d = this.lejos(i) * 3 + Math.abs(t.ini - pos) / (20F * Instrumento.HZ) + Math.max(0, 18000 - (t.suelta - t.firme)) / 2500F;
 			if (d < suyo) {
 				suyo = d;
 				mejor = i;
@@ -80,20 +91,24 @@ final class Grabada {
 		return mejor;
 	}
 
-	void toca(int nota, float fuerza, float dobla, int pos) {
-		this.quiere = nota;
-		this.dobla = this.ritmo || Math.abs(dobla) < AFINADA ? 0 : dobla;
+	void toca(float altura, float fuerza, int pos) {
+		this.pide = altura;
 		this.fuerza = .62F + .62F * fuerza;
+		if (this.ritmo) {
+			this.altura = altura;
+		}
 		if (!this.suena && this.notas.length > 0) {
 			this.suena = true;
+			this.altura = altura;
+			this.desliza.pon(altura);
 			if (this.ritmo) {
 				this.de = -1;
 				this.libre = false;
 				return;
 			}
-			int i = this.buena(nota, pos);
+			int i = this.buena(pos);
 			this.libre = i < 0;
-			this.de = this.libre ? this.parecida(nota, pos) : i;
+			this.de = this.libre ? this.parecida(pos) : i;
 			this.salta(this.notas[this.de].ini - PRE, false);
 		}
 	}
@@ -106,10 +121,10 @@ final class Grabada {
 		return !this.suena && this.sube < 1e-4F && this.sala.callada();
 	}
 
-	/** Cuánto hay que acelerar la grabación para que suene lo que pide la mano. */
-	private float altura() {
-		float semitonos = (this.libre && this.de >= 0 ? this.quiere - this.notas[this.de].nota : 0) + this.dobla;
-		return semitonos == 0 ? 1 : (float) Math.pow(2, semitonos / 12);
+	/** Cuánto hay que acelerar la grabación para que suene donde está la mano. */
+	private float dobla() {
+		float semitonos = this.de < 0 || this.ritmo && !this.libre ? 0 : this.altura - this.notas[this.de].nota;
+		return Math.abs(semitonos) < AFINADA ? 1 : (float) Math.pow(2, semitonos / 12);
 	}
 
 	private float centro(int i) {
@@ -141,7 +156,7 @@ final class Grabada {
 		this.iba = this.va;
 		this.lee = Math.max(0, mejor);
 		if (!sigue) {
-			this.va = this.altura();
+			this.va = this.dobla();
 		}
 		if (this.sube < 1e-3F) {
 			this.cruce = 1;
@@ -155,15 +170,15 @@ final class Grabada {
 	/** La que lleva el ritmo: por donde va la canción o, si es otro acorde, por el mismo sitio del compás en que suena. */
 	private void acompana(int pos, int cuantas) {
 		int i = this.en(pos + cuantas + PRE), sitio = pos;
-		boolean esta = i >= 0 && this.notas[i].nota == this.quiere && pos < this.notas[i].fin;
-		boolean viene = i + 1 < this.notas.length && this.notas[i + 1].nota == this.quiere && this.notas[i + 1].ini - pos < ANTES;
+		boolean esta = i >= 0 && this.lejos(i) < .5F && pos < this.notas[i].fin;
+		boolean viene = i + 1 < this.notas.length && this.lejos(i + 1) < .5F && this.notas[i + 1].ini - pos < ANTES;
 		if (esta || viene) {
 			// Si ya sonaba, sigue hasta que llegue la otra; si acaba de entrar, la espera.
 			this.espera = !esta && (this.espera || this.de < 0 || this.libre);
 			this.libre = false;
 			this.de = Math.max(0, esta ? i : i + 1);
 		} else {
-			int cual = this.libre && this.notas[this.de].nota == this.quiere ? this.de : this.parecida(this.quiere, pos);
+			int cual = this.libre && this.lejos(this.de) < .5F ? this.de : this.parecida(pos);
 			Nota n = this.notas[cual];
 			this.espera = false;
 			this.libre = true;
@@ -175,58 +190,39 @@ final class Grabada {
 		}
 	}
 
-	/** Antes de cada trozo, decide por dónde tiene que ir la grabación. @param pos por dónde va la canción */
-	private void lleva(int pos, int cuantas) {
-		if (!this.suena || this.cruza > 0) {
-			return;
-		}
-		if (this.ritmo) {
-			this.acompana(pos, cuantas);
-			return;
-		}
-		int lee = (int) this.lee, lejos = lee - pos, i = this.en(pos + cuantas + PRE);
+	/** La que canta. */
+	private void canta(int pos, int cuantas) {
+		int lee = (int) this.lee, i = this.en(pos + cuantas + PRE);
 		Nota suya = this.notas[this.de];
-		if (!this.libre) {
+		if (!this.libre && this.lejos(Math.max(i, this.de)) < LEJOS) {
 			if (i > this.de) {
-				// La canción ha pasado a la siguiente.
-				if (this.quiere == this.notas[i].nota) {
-					this.de = i;
-					if (Math.abs(lejos) > CERCA) {
-						this.salta(this.notas[i].ini - PRE, false);
-					}
-					return;
+				// La canción ha pasado a la siguiente: la grabación también, aunque la mano aún vaya de camino.
+				this.de = i;
+				if (Math.abs(lee - pos) > CERCA) {
+					this.salta(this.notas[i].ini - PRE, false);
 				}
-				this.libre = true;
-			} else if (this.quiere == suya.nota) {
-				if (Math.abs(lejos) > CERCA) {
-					// Ha entrado antes o después: se pone en su sitio en cuanto las dos van por lo sostenido.
-					if (suya.sostiene(pos) && suya.sostiene(lee)) {
-						this.salta(pos, true);
-					} else if (lee >= suya.suelta && pos < suya.firme && suya.suelta - suya.firme > 2 * MIRA) {
-						this.salta(suya.firme, true);
-					}
+			} else if (Math.abs(lee - pos) > (this.va == 1 ? CERCA : DOBLADA)) {
+				// Ha entrado antes o después: se pone en su sitio en cuanto las dos van por lo sostenido.
+				if (suya.sostiene(pos) && suya.sostiene(lee)) {
+					this.salta(pos, true);
+				} else if (lee >= suya.suelta && pos < suya.firme && suya.suelta - suya.firme > 2 * MIRA) {
+					this.salta(suya.firme, true);
 				}
-				return;
-			} else if (pos > suya.fin - TARDE) {
-				// Entre dos notas, la mano ya va hacia la otra.
-				return;
-			} else {
-				this.libre = true;
 			}
+			return;
 		}
-		int bien = this.buena(this.quiere, pos);
-		if (bien >= 0 && this.dobla == 0) {
+		this.libre = true;
+		int bien = this.buena(pos);
+		if (bien >= 0 && pos + cuantas + PRE >= this.notas[bien].ini) {
 			Nota n = this.notas[bien];
-			if (pos + cuantas + PRE >= n.ini) {
-				this.libre = false;
-				this.de = bien;
-				boolean empieza = pos < n.ini + 1800;
-				this.salta(empieza ? pos : Math.max(pos, n.firme), !empieza);
-				return;
-			}
+			boolean empieza = pos < n.ini + 1800;
+			this.libre = false;
+			this.de = bien;
+			this.salta(empieza ? pos : Math.max(pos, n.firme), false);
+			return;
 		}
-		if (Math.abs(this.quiere - suya.nota) > 4 || suya.suelta - suya.firme < 3000) {
-			int p = this.parecida(this.quiere, pos);
+		if (this.lejos(this.de) > 5 || suya.suelta - suya.firme < 3000) {
+			int p = this.parecida(pos);
 			if (p != this.de) {
 				this.de = p;
 				this.salta(this.notas[p].firme, false);
@@ -257,9 +253,18 @@ final class Grabada {
 		if (this.callada()) {
 			return;
 		}
-		this.lleva(pos, cuantas);
+		if (!this.ritmo) {
+			this.altura = this.desliza.ve(this.pide, cuantas / (float) Instrumento.HZ);
+		}
+		if (this.suena && this.cruza == 0) {
+			if (this.ritmo) {
+				this.acompana(pos, cuantas);
+			} else {
+				this.canta(pos, cuantas);
+			}
+		}
 		boolean suena = this.suena && !this.espera;
-		float altura = this.altura(), moja = this.ritmo ? .06F : suena ? this.libre ? .1F : 0 : ECO, k = volumen / 32768, calla = this.ritmo ? CORTA : CALLA;
+		float altura = this.dobla(), moja = this.ritmo ? .06F : suena ? this.libre ? .1F : 0 : ECO, k = volumen / 32768, calla = this.ritmo ? CORTA : CALLA;
 		for (int i = 0; i < cuantas; i++) {
 			if (this.va != altura) {
 				this.va += (altura - this.va) * DESLIZA;

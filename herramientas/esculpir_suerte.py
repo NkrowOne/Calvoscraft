@@ -166,6 +166,8 @@ def lamina(z, x0, y0, x1, y1, textura, eje, uv=(0, 0, 16, 16), cara="north"):
 
 def guardar(ruta, elementos, texturas):
     """texturas: clave -> imagen, o lista de imágenes si parpadea."""
+    fuera = [q for q in elementos if not all(-16 <= v <= 32 for v in q["from"] + q["to"])]
+    assert not fuera, f"{ruta}: Minecraft no carga un modelo con medidas fuera de −16 a 32: {fuera[0]}"
     claves = {}
     for clave, im in texturas.items():
         q = f"{ruta}_{clave}" if clave != "t" else ruta
