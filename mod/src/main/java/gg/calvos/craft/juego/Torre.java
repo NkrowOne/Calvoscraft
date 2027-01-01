@@ -248,7 +248,7 @@ public final class Torre {
 			filas.add(List.of(Texto.de("&f" + (f + 1)), Texto.de("&e¤" + Texto.numero(PAGA[f])), Texto.de("&f" + Megaloot.porcentaje(llega(f)))));
 		}
 		List<DialogBody> cuerpo = List.of(
-			texto("&fEn cada planta, dos cofres guardan una esmeralda y otro, un creeper. Cobra antes de encontrarlo."),
+			texto("&fEn cada planta hay dos esmeraldas y un creeper. Cobra antes de encontrarlo."),
 			Ventanas.vista("torre", "", Ventanas.tabla("Planta:230,Premio:230,Llegas", filas)),
 			Ventanas.cartel("clasica", "torre_0_3d", "Premio mayor", PAGA[PAGA.length - 1], Maquinas.monedas(j), new Ventanas.Cifra("Esmeraldas en cada planta", "2 de 3").marca("titulo=Esmeraldas").nota("En cada planta"))
 		);

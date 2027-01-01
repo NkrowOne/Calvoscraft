@@ -393,12 +393,12 @@ final class TableroPremios implements VentanaPropia.Pieza {
 
 	private void cohete(Pintor p, float w, long ahora) {
 		float k = Math.min(this.alto / ALTO, (w - 250) / CIELO);
-		int vuelta = 7200, t = (int) (ahora % vuelta), acaba = 1700;
+		int vuelta = 6200, t = (int) (ahora % vuelta), acaba = 1700;
 		long cual = ahora / vuelta;
-		int fila = (int) (azar(cual, 0) * 5);
+		int fila = 1 + (int) (azar(cual, 0) * 3); // Cobra en x2, x3 o x5: más arriba, el ejemplo tardaría demasiado.
 		double busca = veces(this.celda(fila, 0)), llega = Double.parseDouble(this.marcas.get("devuelve")) / Math.max(.008, azar(cual, 1));
 		boolean explota = llega < busca;
-		double fin = Math.max(1.05, Math.min(busca, llega)), tarda = Math.log(fin) / Math.log(MaquinaCohete.LUNA) * MaquinaCohete.SUBE * 50 / DEPRISA;
+		double fin = Math.max(1.25, Math.min(busca, llega)), tarda = Math.log(fin) / Math.log(MaquinaCohete.LUNA) * MaquinaCohete.SUBE * 50 / DEPRISA;
 		double va = Math.pow(MaquinaCohete.LUNA, Math.clamp((t - 700) / tarda, 0, 1) * Math.log(fin) / Math.log(MaquinaCohete.LUNA));
 		float pasa = (float) (t - 700 - tarda), sube = (float) Math.pow(Math.log(va) / Math.log(MaquinaCohete.LUNA), MaquinaCohete.CURVA), y = PLATAFORMA + (EN_LA_LUNA - PLATAFORMA) * sube;
 		float luce = suave(pasa / 160F) * (1 - suave((pasa - acaba) / 200F)), medio = CIELO / 2F;
@@ -420,6 +420,11 @@ final class TableroPremios implements VentanaPropia.Pieza {
 				int color = explota ? i % 3 == 0 ? 0xFF5A5460 : i % 3 == 1 ? 0xFFFF8A2C : 0xFFFFD25A : SUBIDA[1 + i % 7];
 				p.caja(medio + (float) (Math.cos(g) * lejos) - lado / 2, y + (float) (Math.sin(g) * lejos) + 8 * a * a - lado / 2, lado, lado, 1, ARGB.color(Math.round(255 * Math.min(1, queda * 2)), color));
 			}
+		}
+		if (pasa > 750) { // Otro en la plataforma.
+			p.girar(medio, PLATAFORMA, Math.max(.01F, suave((pasa - 750) / 250F)), 0);
+			p.imagenDe("suerte/cohete_0_3d", -22, -22, 44, 0xFFFFFFFF);
+			p.soltar();
 		}
 		// Lo que llevaría ganado, arriba, como en la pantalla de la máquina.
 		if (t > 700 && pasa < acaba) {
