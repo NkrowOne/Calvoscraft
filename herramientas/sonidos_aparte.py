@@ -54,6 +54,8 @@ def dentro(datos):
                 yield from dentro(z.read(n))
             elif n.endswith(".ogg") and "sounds/" in n:
                 yield n.rpartition("sounds/")[2], z.read(n)
+            elif n.endswith(".ogg") and n.startswith("assets/calvoscraft/temas/"):
+                yield n.removeprefix("assets/calvoscraft/"), z.read(n)
 
 
 if __name__ == "__main__":
@@ -83,6 +85,8 @@ if __name__ == "__main__":
         print(f"{len(guardados())} en {a.sitio}")
     else:
         lleva = dict(dentro(a.sitio.read_bytes()))
-        faltan = [n for n, f in guardados().items() if lleva.get(n) != abre(n, f.read_bytes())]
-        print("\n".join(f"✗ {n}" for n in faltan) or f"✓ Lleva los {len(guardados())}")
+        # Las canciones solo las toca quien lleva el modpack: en Bedrock no van.
+        todos = {n: f for n, f in guardados().items() if a.sitio.suffix != ".mcpack" or not n.startswith("temas/")}
+        faltan = [n for n, f in todos.items() if lleva.get(n) != abre(n, f.read_bytes())]
+        print("\n".join(f"✗ {n}" for n in faltan) or f"✓ Lleva los {len(todos)}")
         sys.exit(bool(faltan))

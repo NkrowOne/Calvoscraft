@@ -16,10 +16,10 @@ MINIATURAS = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/gui/titu
 PREFIJO = re.search(r'PREFIJO = "([^"]+)"', MANDA)[1]
 CAMPOS = {nombre: int(mide) for nombre, mide in re.findall(r"\b([A-Z_]+)\((\d+)\)", re.search(r"enum Campo \{(.*?);", MANDA, re.S)[1])}
 FIGURAS = re.findall(r'"(\w+)"', re.search(r"FIGURAS = Set\.of\((.*?)\);", MANDA, re.S)[1])
-#: En puntos del juego. ARRIBA deja libre la fila del hambre, que en un móvil está en esa esquina; EFECTOS, los iconos de las pociones.
-ANCHO, MARGEN, DIBUJO, ARRIBA, EFECTOS = 212, 7, 32, 14, 26
-#: Lo que bajan las tarjetas con cada barra de jefe: en una pantalla estrecha llegan hasta esta esquina.
-BARRAS = 32, 25, 25
+#: En puntos del juego. ARRIBA deja libre la fila del hambre, que en un móvil está en esa esquina, y la barra de la misión, que casi siempre está; EFECTOS, los iconos de las pociones.
+ANCHO, MARGEN, DIBUJO, ARRIBA, EFECTOS = 212, 7, 32, 27, 26
+#: Lo que bajan las tarjetas con la segunda barra de jefe y con la tercera: en una pantalla estrecha llegan hasta esta esquina.
+BARRAS = 25, 25
 #: Los colores de cliente/Tarjetas.java que no están en los menús.
 ORO, ORO2, BRILLO = (0xF8, 0xD0, 0x6A), (0xE5, 0xA6, 0x30), (0xFF, 0xF3, 0xC4)
 MARINO = {"titulo": BLANCO, "texto": (0xB4, 0xC1, 0xDC), "apartado": (0xC9, 0xDB, 0xF5), "pie": (0xFF, 0xE0, 0x8A), "linea": (0x2B, 0x3C, 0x66)}
@@ -98,10 +98,8 @@ def piezas():
         return {"type": "image", "texture": f"textures/ui/calvos/{fondo}", "size": [ANCHO, "100%c"], "layer": 1, "bindings": [vista(f"(('%.{len(PREFIJO) + 1}s' * {dato}) = '{PREFIJO}{letra_tipo}')")], "controls": [
             {"dentro": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "layer": 1, "controls": dentro}}]}
 
-    # La cuenta atrás: lo que queda llega como un número de 100 a 200, para que siempre tenga tres cifras.
-    tiempo = {"type": "image", "texture": "textures/ui/calvos/aviso_liso", "keep_ratio": False, "color": color((0xFF, 0xD4, 0x66)), "size": ["100%", "100%"], "layer": 4, "$todo": 100.0, "$lleno": 200.0,
-        "clip_direction": "left", "clip_pixelperfect": False, "bindings": [
-            vista(trozo("BARRA"), "#cifra"), suya("(#cifra * 1)", "#queda"), suya("(($lleno - #queda) / $todo)", "#clip_ratio")]}
+    # La cuenta atrás: un dibujo por paso, que llega con su nombre entero. Con cifras no se puede: Bedrock no las saca de un texto.
+    tiempo = {"type": "image", "keep_ratio": False, "color": color((0xFF, 0xD4, 0x66)), "size": ["100%", "100%"], "layer": 4, "bindings": [vista(trozo("BARRA"), "#texture")]}
     azul = [
         {"banda": {"type": "image", "texture": "textures/ui/calvos/aviso_banda", "size": ["100%", 15], "layer": 1, "controls": [
             {"renglon": {"type": "stack_panel", "orientation": "horizontal", "size": [f"100% - {2 * MARGEN}px", 9], "controls": [
@@ -120,7 +118,7 @@ def piezas():
                 {"titulo": letra("TITULO", DORADO["titulo"], size=["fill", "default"], max_size=["100%", 21])}, {"premio": letra("PREMIO", DORADO["titulo"])}]}}])},
         {"pie": pie(DORADO)},
         {"final": hueco("100%", 5)}]
-    baja = [es("BARRAS", "a"), f"({es('BARRAS', 'c')} or {es('BARRAS', 'd')})", es("BARRAS", "d")]
+    baja = [f"({es('BARRAS', 'c')} or {es('BARRAS', 'd')})", es("BARRAS", "d")]
     return {
         # El juego olvida el texto al poco de llegar o al llegar otro: se guarda el último de los nuestros, como hace el indicador de ataque de Geyser con los suyos.
         "calvos_aviso_dato": {"type": "panel", "size": [0, 0], "bindings": [
@@ -128,9 +126,8 @@ def piezas():
             {"binding_name": "#tip_text", "binding_name_override": dato, "binding_condition": "visibility_changed"},
             suya(f"((not (#tip_text = {dato})) and (not ((#tip_text - '{PREFIJO}') = #tip_text)))", "#visible")]},
         "calvos_avisos": {"type": "stack_panel", "orientation": "vertical", "size": [ANCHO + EFECTOS, "100%c"], **esquina("top_right"), "offset": [-2, ARRIBA], "layer": 22, "controls": [
-            {"jefe": {**hueco(1, BARRAS[0]), "bindings": [vista(f"(not {baja[0]})")]}},
-            {"jefe_2": {**hueco(1, BARRAS[1]), "bindings": [vista(baja[1])]}},
-            {"jefe_3": {**hueco(1, BARRAS[2]), "bindings": [vista(baja[2])]}},
+            {"jefe_2": {**hueco(1, BARRAS[0]), "bindings": [vista(baja[0])]}},
+            {"jefe_3": {**hueco(1, BARRAS[1]), "bindings": [vista(baja[1])]}},
             {"sitio": {"type": "panel", "size": ["100%", "100%c"], "controls": [
                 {"fila": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", "100%cm"], **esquina("top_right"), "controls": [
                     {"azul": tarjeta("aviso", "a", azul)}, {"dorada": tarjeta("aviso_oro", "o", dorada)},

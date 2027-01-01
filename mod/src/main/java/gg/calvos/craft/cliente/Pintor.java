@@ -55,9 +55,10 @@ final class Pintor {
 		this.g.pose().popMatrix();
 	}
 
-	/** Lo que se dibuje a continuación solo se ve dentro de ese rectángulo. */
+	/** Lo que se dibuje a continuación solo se ve dentro de ese rectángulo. Lo que sobresale de la pantalla se descarta: el juego se cerraría. */
 	void recortar(float x, float y, float w, float h) {
-		int x0 = Math.round(x), y0 = Math.round(y), x1 = Math.round(x + w), y1 = Math.round(y + h);
+		int x0 = Math.clamp(Math.round(x), 0, this.ancho - 1), y0 = Math.clamp(Math.round(y), 0, this.alto - 1);
+		int x1 = Math.clamp(Math.round(x + w), x0 + 1, this.ancho), y1 = Math.clamp(Math.round(y + h), y0 + 1, this.alto);
 		this.g.enableScissor(x0, y0, x1, y1);
 		this.recorte = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformAxisAligned(this.g.pose());
 	}
@@ -188,11 +189,23 @@ final class Pintor {
 
 	/** Un dibujo de 16 × 16 de Minecraft, con sus puntos enteros. @param cual con su carpeta: «item/diamond», «block/gold_ore» */
 	void deMinecraft(String cual, float x, float centro, int lado) {
+		this.deMinecraft(cual, x, centro, lado, 0xFFFFFFFF);
+	}
+
+	/** Con canto, como los dibujos en relieve de las tragaperras: el mismo, más oscuro, unas cuantas veces por detrás. */
+	void conRelieve(String cual, float x, float centro, int lado) {
+		for (int i = 4; i > 0; i--) {
+			this.deMinecraft(cual, x + i * 0.5F, centro + i * 0.5F, lado, i == 4 ? 0xFF2C2630 : 0xFF7C7480);
+		}
+		this.deMinecraft(cual, x, centro, lado);
+	}
+
+	void deMinecraft(String cual, float x, float centro, int lado, int color) {
 		float real = 16 * Math.max(1, Math.round(lado * this.escala / 16)) / this.escala;
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x + (lado - real) / 2), this.encajar(centro - real / 2));
 		this.g.pose().scale(real / 16);
-		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(0xFFFFFFFF));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(color));
 		this.g.pose().popMatrix();
 	}
 

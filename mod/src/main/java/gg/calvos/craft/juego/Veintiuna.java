@@ -222,10 +222,11 @@ final class Veintiuna {
 			if (sitio < 0) {
 				return "La mesa está completa. Prueba en otra.";
 			}
-			Caja.Jugada jugada = Caja.abrir(j, JUEGO, cuanto, cuanto);
-			if (jugada == null) {
-				return "No puedes apostar ¤" + cuanto + " ahora.";
+			String no = Suerte.impide(j, cuanto);
+			if (no != null) {
+				return no + ".";
 			}
+			Caja.Jugada jugada = Caja.abrir(j, JUEGO, cuanto, cuanto);
 			Puesto p = new Puesto(j.getUUID(), jugada, cuanto);
 			jugada.alIrse(() -> this.marcharse(p));
 			this.puestos[sitio] = p;
@@ -275,7 +276,13 @@ final class Veintiuna {
 
 		void doblar(ServerPlayer j) {
 			Puesto p = this.decide(j);
-			if (p != null && p.mano.size() == 2 && p.jugada.subir(j, p.apuesta)) {
+			if (p == null || p.mano.size() != 2) {
+				return;
+			}
+			if (!p.jugada.subir(j, p.apuesta)) {
+				Suerte.negar(j);
+				this.avisarA(p.quien, Suerte.faltan(j, p.apuesta) + " para doblar. ¿Otra carta?");
+			} else {
 				p.apuesta *= 2;
 				p.hecho = true;
 				this.sonar(p.quien, "fichas", 0.8F, 1.1F, SoundEvents.CHAIN_PLACE);

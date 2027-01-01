@@ -39,8 +39,8 @@ public final class Ordenes {
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
-	/** Lo que escribe en Bedrock quien busca el chat de voz. */
-	private static final Set<String> VOZ = Set.of("voicechat", "voz", "voice", "vc", "micro", "microfono", "micrófono", "hablar", "chatdevoz");
+	/** Lo que escribe quien busca el chat de voz o el mapa. */
+	private static final Set<String> VOZ = Set.of("voicechat", "voz", "voice", "vc", "micro", "microfono", "micrófono", "hablar", "chatdevoz"), MAPA = Set.of("mapa", "map", "minimapa", "minimap");
 
 	static {
 		for (String nombre : new String[] {
@@ -221,6 +221,16 @@ public final class Ordenes {
 		}
 		if (vale(raiz, parte)) {
 			return false;
+		}
+		String busca = Escritura.limpio(raiz).toLowerCase();
+		Necesita.Experiencia necesita = VOZ.contains(busca) ? Necesita.Experiencia.VOZ : MAPA.contains(busca) ? Necesita.Experiencia.MAPA : null;
+		if (necesita != null && Necesita.falta(j, necesita)) {
+			if (Bedrock.es(j)) {
+				j.sendSystemMessage(Texto.aviso("&f" + necesita.bedrock));
+			} else if (!Necesita.avisar(j, necesita)) {
+				j.sendSystemMessage(Texto.aviso("&fPara usar «" + necesita.titulo + "» necesitas nuestros mods. ").append(Texto.propio("&a[Ver opciones]", Ventanas.MODPACK, "&7Launcher o modpack")));
+			}
+			return true;
 		}
 		String parecido = parecido(raiz, VISIBLES.keySet());
 		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");

@@ -134,10 +134,10 @@ public final class FigurasBedrock {
 
 	// --- Las propiedades ---------------------------------------------------------------------------------------
 
-	private static void avisar(ServerPlayer j, UUID figura, String propiedad, float valor) {
+	private static void avisar(UUID j, UUID figura, String propiedad, float valor) {
 		Avisador a = avisador;
 		if (a != null) {
-			a.avisar(j.getUUID(), figura, propiedad, valor);
+			a.avisar(j, figura, propiedad, valor);
 		}
 	}
 
@@ -151,19 +151,19 @@ public final class FigurasBedrock {
 		if ((antes == null ? 0F : antes) != valor) {
 			for (ServerPlayer j : nivel.players()) {
 				if (Adorno.esBedrock(j)) {
-					avisar(j, id, propiedad, valor);
+					avisar(j.getUUID(), id, propiedad, valor);
 				}
 			}
 		}
 	}
 
 	/** Solo para ese jugador. */
-	private static void valor(ServerPlayer j, UUID id, String propiedad, float valor) {
+	private static void valor(UUID j, UUID id, String propiedad, float valor) {
 		Figura f = FIGURAS.get(id);
 		if (f == null) {
 			return;
 		}
-		Float antes = f.propios.computeIfAbsent(j.getUUID(), k -> new ConcurrentHashMap<>()).put(propiedad, valor);
+		Float antes = f.propios.computeIfAbsent(j, k -> new ConcurrentHashMap<>()).put(propiedad, valor);
 		if ((antes == null ? f.valores.getOrDefault(propiedad, 0F) : antes) != valor) {
 			avisar(j, id, propiedad, valor);
 		}
@@ -195,7 +195,7 @@ public final class FigurasBedrock {
 		}
 
 		void para(ServerPlayer j, String propiedad, float valor) {
-			valor(j, this.getUUID(), propiedad, valor);
+			valor(j.getUUID(), this.getUUID(), propiedad, valor);
 		}
 
 		public Ancla poner(double x, double y, double z) {
@@ -273,6 +273,11 @@ public final class FigurasBedrock {
 		}
 
 		void para(ServerPlayer j, String propiedad, float valor) {
+			valor(j.getUUID(), this.getUUID(), propiedad, valor);
+		}
+
+		/** Aunque ya no esté en el servidor. */
+		void para(UUID j, String propiedad, float valor) {
 			valor(j, this.getUUID(), propiedad, valor);
 		}
 

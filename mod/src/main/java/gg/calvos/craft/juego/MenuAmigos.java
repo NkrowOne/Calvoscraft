@@ -33,7 +33,7 @@ final class MenuAmigos {
 	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo";
 	/** Se ha pulsado en la ventana de los amigos, o en la ficha de uno: se vuelve a ella. */
 	static final String LISTA = "lista", FICHA = "ficha";
-	private static final int POR_PAGINA = 9, SOLICITUDES = 5, ENVIADAS = 4;
+	private static final int POR_PAGINA = 9, SOLICITUDES = 9, ENVIADAS = 4;
 
 	private static final Buscador.Uso A_QUIEN = Buscador.uso(new Buscador.Uso(
 		"amigos", ANADIR, "¿A quién quieres enviar una solicitud de amistad?", "/amigos añadir %s " + LISTA, MenuAmigos::posibles,
@@ -237,7 +237,10 @@ final class MenuAmigos {
 			suyos.add(boton("grass_block", "&fVisitar su parcela", null, 220, orden("/parcela visitar " + n)));
 		}
 		if (amigo) {
-			suyos.add(boton("bundle", "&fEnviar un paquete", "&7Llega a su buzón, esté o no en línea", 220, orden("/paquetes enviar " + id)));
+			if (!esta) {
+				suyos.add(boton("writable_book", "&fEnviar un correo", "&7Lo leerá cuando entre", 220, orden("/perfil correo " + id)));
+			}
+			suyos.add(boton("gold_ingot", "&f" + MenuEnvios.MONEDAS, "&7Elige la cantidad", 220, orden("/pagar " + id)));
 			boolean oculto = Amigos.escondido(j, id);
 			amistad.add(boton("filled_map", oculto ? "&fMostrarme en su mapa" : "&fOcultarme en su mapa", oculto ? "&7Volveréis a veros en el mapa" : "&7Dejaréis de veros en el mapa", 220, orden("/amigos esconder " + id + " " + FICHA)));
 			amistad.add(boton("barrier", "&cQuitar de mis amigos", "&7Requiere confirmación", 220, orden("/amigos quitar " + id + " " + FICHA)));
@@ -245,7 +248,7 @@ final class MenuAmigos {
 			amistad.add(boton("barrier", "&cCancelar la solicitud", null, 220, orden("/amigos cancelar " + id + " " + LISTA)));
 		}
 		botones.addAll(Ventanas.grupo("Juntos", juntos));
-		botones.addAll(Ventanas.grupo("Construir y compartir", suyos));
+		botones.addAll(Ventanas.grupo("Construir y visitar", suyos));
 		botones.addAll(Ventanas.grupo("Amistad", amistad));
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(
 			new Cifra("Jugador", n, true), new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión"), new Cifra("Construye contigo", construye ? "Sí" : "No")

@@ -38,6 +38,14 @@ final class Fotos {
 		return de(marcas) != null;
 	}
 
+	/** Llena el hueco entero, con el centro de la foto en medio. */
+	static void entera(Pintor p, Map<String, String> marcas, float x, float y, float w, float h, float opaco) {
+		String cual = de(marcas);
+		if (cual != null) {
+			p.foto(cual, x, y, w, h, 9, x + 9, x + w / 2, opaco);
+		}
+	}
+
 	/**
 	 * Empieza a verse donde acaban los textos. Se dibuja después del fondo de la tarjeta y antes que lo demás.
 	 * @param desde dónde acaba el texto más largo, y hasta, dónde empieza lo que vaya a la derecha (un botón, una cifra): entre los dos queda lo que importa de la foto

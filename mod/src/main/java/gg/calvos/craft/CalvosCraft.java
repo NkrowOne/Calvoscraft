@@ -66,6 +66,7 @@ import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
+import gg.calvos.craft.juego.Necesita;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
@@ -390,6 +391,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			AccesoLauncher.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());
+			Necesita.olvidar(j.getUUID());
 			Lugares.olvidar(j.getUUID());
 			TituloVisible.salir(j);
 			if (MUSICA) {
