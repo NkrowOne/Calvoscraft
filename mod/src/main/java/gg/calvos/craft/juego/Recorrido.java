@@ -172,6 +172,7 @@ public final class Recorrido {
 		boolean ultimo = van(id) + 1 >= TODOS;
 		Parcelas.cambiar(id, c -> {
 			c.sellos.put(s.clave(), Economia.hoy());
+			c.pasaporteVisto = 0;
 			c.monedas += PAGA;
 			Parcelas.anotar(MOTIVO, PAGA);
 			c.fichas += s == Sello.CONSTRUIR ? 1 : 0;
@@ -446,6 +447,11 @@ public final class Recorrido {
 		return s == null || s == Sello.SEGUNDO ? null : new Perfil.Pendiente(s.figura, s.nota, "un plan de tu pasaporte");
 	}
 
+	/** Si «Mi perfil» lo destaca: hay un plan que se puede hacer ya y hoy no lo ha mirado. */
+	static boolean avisa(ServerPlayer j) {
+		return pendiente(j) != null && Parcelas.cuenta(j.getUUID()).pasaporteVisto != Economia.hoy();
+	}
+
 	/** Lo que dice su fila en «Mi perfil». */
 	static String resumen(ServerPlayer j) {
 		Sello s = siguiente(j, Set.of());
@@ -614,6 +620,9 @@ public final class Recorrido {
 
 	static void abrir(ServerPlayer j) {
 		UUID id = j.getUUID();
+		if (Parcelas.cuenta(id).pasaporteVisto != Economia.hoy()) {
+			Parcelas.cambiar(id, c -> c.pasaporteVisto = Economia.hoy());
+		}
 		Sello sigue = siguiente(j, Set.of());
 		sigue = sigue == null ? primero(id) : sigue;
 		if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
