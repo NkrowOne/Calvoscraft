@@ -429,7 +429,7 @@ final class Aspecto {
 
 	private String titulo(boolean conMonedas) {
 		int saldo = Parcelas.cuenta(this.j.getUUID()).monedas;
-		String monedas = !conMonedas ? "" : saldo > 9_999_999 ? saldo / 1_000_000 + " M" : String.valueOf(saldo);
+		String monedas = !conMonedas ? "" : saldo > 9_999_999 ? saldo / 1_000_000 + " M" : Texto.numero(saldo);
 		return this.ventana + ":" + enLetras(Titulos.color(this.figura)) + (monedas.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, monedas, true) + paisaje(Titulos.escena(this.figura)) + this.reparto + marca(this.dibujo) + this.liso(this.nombre);
 	}
 

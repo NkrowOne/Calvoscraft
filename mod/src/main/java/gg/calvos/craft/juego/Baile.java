@@ -266,7 +266,7 @@ final class Baile {
 	/** Debajo de la cuenta atrás, con las teclas que tenga puestas cada uno. */
 	private static Component comoSeJuega(ServerPlayer j) {
 		if (Bedrock.es(j)) {
-			return Texto.de("&fMuévete hacia donde apunte cada flecha cuando llegue arriba");
+			return Texto.de("&fMuévete según la flecha que llegue arriba");
 		}
 		MutableComponent t = Texto.de("&fPulsa ");
 		for (String tecla : List.of("left", "back", "forward", "right")) {
