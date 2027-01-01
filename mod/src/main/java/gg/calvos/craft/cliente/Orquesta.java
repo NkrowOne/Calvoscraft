@@ -160,6 +160,10 @@ public final class Orquesta {
 				nueva.situar(ms);
 				this.oida = null;
 				this.cantor.pon(nueva);
+				if (this.solo instanceof Acordeon) {
+					// Con una banda detrás, todas las filas.
+					this.solo.gesto(Instrumento.PEDAL, Acordeon.LLENO, 0, 0);
+				}
 			}
 			this.tema = n;
 		}
@@ -344,7 +348,7 @@ public final class Orquesta {
 			case SOPLO -> switch (t.clave()) {
 				case "bocina" -> new Bocina(NotasGrabadas.de(t.clave()));
 				case "gaita" -> new Gaita(System.nanoTime());
-				case "acordeon" -> new Acordeon();
+				case "acordeon" -> new Acordeon(NotasGrabadas.de(t.clave()));
 				default -> new Voz(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
 			};
 			case GOLPES -> {
@@ -466,6 +470,8 @@ public final class Orquesta {
 			NotasGrabadas.de(t.clave()).preparar(Voz.tomas(t.clave(), true), Voz.tomas(t.clave(), false));
 		} else if (t.clave().equals("bocina")) {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), List.of(0, 1));
+		} else if (t.clave().equals("acordeon")) {
+			NotasGrabadas.de(t.clave()).preparar(Acordeon.tomas(), Acordeon.tomas());
 		}
 	}
 
