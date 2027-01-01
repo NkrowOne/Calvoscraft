@@ -50,7 +50,7 @@ final class Reaccion {
 		return this.hace != null;
 	}
 
-	/** Empieza ese gesto, aunque esté a medias de otro. @return los tics que dura */
+	/** Empieza ese gesto, aunque esté a medias de otro. @param sencillo el que ve quien juega sin nuestros gráficos, que puede ser el mismo @return los tics que dura */
 	int empezar(ServerLevel nivel, String cual, Adorno.Muneco muneco, Adorno.Muneco sencillo, FigurasBedrock.Persona deBedrock, int t) {
 		this.acabar(muneco, sencillo, null);
 		int n = Ademan.cual(cual);
@@ -100,13 +100,13 @@ final class Reaccion {
 		Pose pose = this.hace.agachado(ahora) ? Pose.CROUCHING : Pose.STANDING;
 		float sube = this.hace.sube(ahora), subia = Math.max(0, this.hace.sube(this.antes));
 		List<ServerPlayer> sin = cerca(nivel, muneco).stream().filter(j -> !Adorno.esBedrock(j) && !conModpack(j)).toList();
-		for (Adorno.Muneco m : new Adorno.Muneco[] {muneco, sencillo}) {
+		for (Adorno.Muneco m : muneco == sencillo ? new Adorno.Muneco[] {muneco} : new Adorno.Muneco[] {muneco, sencillo}) {
 			if (m == null) {
 				continue;
 			}
 			m.setPose(pose);
 			for (ServerPlayer j : sin) {
-				if (Adorno.conGraficos(j) != (m == muneco)) {
+				if (muneco != sencillo && Adorno.conGraficos(j) != (m == muneco)) {
 					continue;
 				}
 				for (float[] g : this.hace.golpes()) {

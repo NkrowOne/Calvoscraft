@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 /**
  * Los instrumentos que se tocan nota a nota. Lo usan el servidor y el juego de cada jugador. Las notas van como en MIDI: 60 es el do central.
  * Con el modpack, su sonido se calcula al momento (musica/ y cliente/Orquesta). Sin él, y en Bedrock, son grabaciones de esas mismas voces, «instrumento.CLAVE_ZONA»
- * y una letra: a y b, con dos ataques distintos; l y m, ligadas, sin ataque, que llegan deslizándose desde abajo y desde arriba; y c, la sala al soltar. Las teclas solo tienen la a.
+ * y una letra: a y b, con dos ataques distintos; l y m, las que siguen sin soltar a otra más grave y a otra más aguda; y c, la sala al soltar. Las teclas solo tienen la a.
  * En la percusión, la nota es el golpe ({@link Percusion}), y sus grabaciones son «instrumento.CLAVE_GOLPE» con la a o la b.
  * En el acordeón, las notas por debajo de BOTONES son los de la mano izquierda ({@link Acordeon}): cada uno tiene la suya, con la a.
  *
@@ -31,7 +31,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 	/** Cómo se toca: soplando y moviendo el ratón, con teclas, rasgueando cuerdas ({@link Cuerdas}) o a golpes ({@link Compas}). */
 	public enum Manera { SOPLO, TECLAS, CUERDAS, GOLPES }
 
-	/** El do desde el que se cuentan las melodías, y lo que va en ellas en lugar de una nota cuando no suena ninguna. */
+	/** El do desde el que se cuentan las melodías, salvo en los graves ({@link #desde}), y lo que va en ellas en lugar de una nota cuando no suena ninguna. */
 	public static final int DO = 60, SILENCIO = -99;
 	private static final String[] NOMBRES = {"Do", "Do♯", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"};
 
@@ -53,12 +53,12 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 	}
 
 	private static final Map<String, Timbre> TODOS = Stream.of(
-		new Timbre("trompeta", Manera.SOPLO, 55, 79, List.of(56, 59, 62, 65, 68, 71, 74, 77), List.of(Escala.MAYOR, Escala.BLUES), List.of(
+		new Timbre("trompeta", Manera.SOPLO, 55, 81, List.of(56, 59, 62, 65, 68, 71, 74, 77), List.of(Escala.MAYOR, Escala.BLUES), List.of(
 			new Melodia("Himno de la alegría", 4, 10, 4, 10, 5, 10, 7, 10, 7, 10, 5, 10, 4, 10, 2, 10, 0, 10, 0, 10, 2, 10, 4, 10, 4, 15, 2, 5, 2, 20, 4, 10, 4, 10, 5, 10, 7, 10, 7, 10, 5, 10, 4, 10, 2, 10, 0, 10, 0, 10, 2, 10, 4, 10, 2, 15, 0, 5, 0, 20),
 			new Melodia("When the Saints Go Marching In", 0, 7, 4, 7, 5, 7, 7, 28, SILENCIO, 7, 0, 7, 4, 7, 5, 7, 7, 28, SILENCIO, 7, 0, 7, 4, 7, 5, 7, 7, 14, 4, 14, 0, 14, 4, 14, 2, 28, SILENCIO, 7, 4, 7, 4, 7, 2, 7, 0, 21, 0, 7, 4, 14, 7, 14, 7, 7, 5, 28, SILENCIO, 7, 4, 7, 5, 7, 7, 14, 4, 14, 0, 14, 2, 14, 0, 32),
 			new Melodia("Toque de diana", 7, 4, 12, 3, 12, 3, 12, 6, 7, 4, 12, 3, 12, 3, 12, 6, 7, 4, 12, 4, 16, 4, 19, 8, 16, 4, 12, 4, 16, 4, 12, 4, 7, 12)
 		)),
-		new Timbre("saxofon", Manera.SOPLO, 50, 76, List.of(52, 56, 60, 64, 68, 72, 76), List.of(Escala.MAYOR, Escala.BLUES), List.of(
+		new Timbre("saxofon", Manera.SOPLO, 39, 67, List.of(41, 45, 49, 53, 57, 61, 65), List.of(Escala.MAYOR, Escala.BLUES), List.of(
 			new Melodia("Amazing Grace", 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 30, 2, 15, 0, 30, 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 8, 9, 7, 12, 75, 9, 15, 12, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 30, 2, 15, 0, 30, 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 60),
 			new Melodia("Swing Low, Sweet Chariot", 9, 14, 5, 42, 9, 14, 5, 7, 5, 7, 2, 14, 0, 14, 5, 7, 5, 7, 5, 7, 5, 7, 9, 14, 9, 7, 12, 7, 12, 56, 12, 14, 9, 42, 12, 14, 5, 7, 5, 7, 2, 14, 0, 14, 5, 7, 5, 7, 5, 7, 5, 7, 9, 14, 9, 7, 7, 7, 5, 56),
 			new Melodia("Habanera de «Carmen», de Bizet", 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 8, 8, 7, 8, 5, 3, 7, 2, 5, 3, 4, 4, 5, 4, 7, 8, 5, 8, 4, 8, SILENCIO, 8, 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 7, 8, 5, 8, 4, 3, 5, 2, 4, 3, 2, 4, 4, 4, 5, 8, 4, 8, 2, 24)
@@ -157,9 +157,34 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.clave.equals("keytar");
 	}
 
-	/** Si no se desliza de una nota a otra, sino que salta, porque por dentro tiene teclas. */
-	public boolean salta() {
+	/** Si por dentro tiene teclas y, a la izquierda, botones que acompañan. */
+	public boolean botones() {
 		return this.clave.equals("acordeon");
+	}
+
+	/** Si la nota tiembla al sacudir la mano: con los labios, con el arco o con el dedo en la cuerda. */
+	public boolean vibra() {
+		return this.cae() || this.clave.equals("violin") || this.clave.equals("electrica");
+	}
+
+	/** Si la nota se deja caer al soltar bajando la mano de golpe. */
+	public boolean cae() {
+		return this.dobla() || this.clave.equals("trompeta");
+	}
+
+	/** Si puede resbalar de una nota a otra, sin escalones, cuando una canción lo pide. */
+	public boolean desliza() {
+		return this.cae();
+	}
+
+	/** Si la boca puede doblar un poco la nota que suena: solo la caña de un saxofón. */
+	public boolean dobla() {
+		return this.clave.equals("saxofon");
+	}
+
+	/** El do desde el que se cuentan sus melodías: el saxofón es un barítono, y suena una octava más abajo que los demás. */
+	public int desde() {
+		return this.clave.equals("saxofon") ? DO - 12 : DO;
 	}
 
 	public static String nombre(int nota) {
@@ -168,7 +193,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** Entre cuáles elige quien toca sin el modpack, según la altura a la que mira: dos octavas como mucho. */
 	int[] aLaVista() {
-		int desde = Math.max(this.grave, 55);
+		int desde = Math.max(this.grave, this.desde() - 5);
 		return this.escalas.getFirst().entre(desde, Math.min(this.aguda, desde + 24));
 	}
 
@@ -176,17 +201,17 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.zonas.stream().min((a, b) -> Math.abs(a - n) - Math.abs(b - n)).orElseThrow();
 	}
 
-	/** @param letra a, b, l, m o c. En la gaita no se deslizan: le basta con una de las ligadas */
+	/** @param letra a, b, l, m o c. En la gaita, las ligadas son iguales: le basta con una */
 	public String sonido(int n, char letra) {
 		if (this.manera == Manera.GOLPES) {
 			return "instrumento." + this.clave + "_" + n + letra;
 		}
-		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera != Manera.SOPLO || this.salta() && letra != 'b' && letra != 'c' ? 'a' : letra == 'm' && this.fuelle() ? 'l' : letra);
+		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera != Manera.SOPLO || this.botones() && letra != 'b' && letra != 'c' ? 'a' : letra == 'm' && this.fuelle() ? 'l' : letra);
 	}
 
 	/** Si es uno de los botones de la mano izquierda. */
 	public boolean izquierda(int n) {
-		return this.salta() && n >= 0 && n < Acordeon.BOTONES;
+		return this.botones() && n >= 0 && n < Acordeon.BOTONES;
 	}
 
 	/** Cuánto se acelera la grabación para dar esa nota. */
@@ -203,8 +228,9 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return switch (g.que()) {
 			case Instrumento.CALLA, Instrumento.PEDAL -> true;
 			case Instrumento.SONIDO -> this.electronico() && g.n() >= 0 && g.n() < Sintetizador.SONIDOS;
-			case Instrumento.PALANCA -> this.electronico();
+			case Instrumento.PALANCA -> this.electronico() || this.vibra();
 			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
+			case Instrumento.DESLIZA -> this.desliza() && g.n() >= this.grave && g.n() <= this.aguda && g.fuerza() >= 0;
 			case Instrumento.NOTA, Instrumento.SUELTA -> (g.n() >= this.grave && g.n() <= this.aguda || this.izquierda(g.n())) && g.fuerza() >= 0;
 			default -> false;
 		};

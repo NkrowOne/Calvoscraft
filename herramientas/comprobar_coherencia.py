@@ -204,11 +204,11 @@ ACORDADO = [
     ("pase VIP del Party Club Sahur", "Fiesta.java", "PASE", [2500]),
     ("bebida del Party Club Sahur", "Fiesta.java", "BEBIDA", [10]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
-    ("juegos, al día", "Marcador.java", "TOPE", [600]),
-    ("juegos, ganar una partida", "Juegos.java", "PAGA_GANAR", [200]),
-    ("juegos, segundo puesto", "Juegos.java", "PAGA_SEGUNDO", [140]),
-    ("juegos, participar", "Juegos.java", "PAGA_JUGAR", [90]),
-    ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [600]),
+    ("juegos, al día", "Marcador.java", "TOPE", [400]),
+    ("juegos, ganar una partida", "Juegos.java", "PAGA_GANAR", [100]),
+    ("juegos, segundo puesto", "Juegos.java", "PAGA_SEGUNDO", [75]),
+    ("juegos, participar", "Juegos.java", "PAGA_JUGAR", [50]),
+    ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [400]),
     ("/pagar, envía al día", "Comandos.java", "ENVIAR_AL_DIA", [500]),
     ("/pagar, recibe al día", "Comandos.java", "RECIBIR_AL_DIA", [1000]),
     ("baúl", "Baul.java", "PRECIOS", [0, 200, 400, 1000, 2500]),
@@ -236,7 +236,7 @@ ACORDADO = [
     ("concurso, ayudar", "Concurso.java", "AYUDAR", [100]),
     ("construir, al día", "Jornal.java", "PAGA", [100]),
     ("construir, minutos", "Jornal.java", "MINUTOS", [15]),
-    ("guardia, por oleada", "Guardia.java", "POR_OLEADA", [15]),
+    ("guardia, por oleada", "Guardia.java", "POR_OLEADA", [8]),
     ("guardia, veces más en grupo", "Guardia.java", "EN_GRUPO", [2]),
     # Las recompensas difíciles, de 300 a 450 (Edgar, 1-1-2027).
     ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [450]),
@@ -613,6 +613,9 @@ def dibujo():
     faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
     if faltan:
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
+    vasos = sorted({f"fiesta/{m}" for m in datos("fiesta") if m.startswith("vaso_")} - set(en_bedrock))
+    if vasos:
+        fallo("Bedrock", f"a bedrock.json le faltan copas de las barras y en Bedrock no se verían: {', '.join(vasos[:5])}. Ejecuta herramientas/generar_bedrock.py.")
 
 
 def indicaciones():
