@@ -2,22 +2,22 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
-import gg.calvos.craft.musica.Iman;
-import gg.calvos.craft.musica.Instrumento;
+import gg.calvos.craft.musica.Mano;
 import java.util.Arrays;
 
 /**
  * Tocar una canción con su base ({@link Tema}). Sigue su curso sin esperar a nadie: cada nota llega a la luz cuando le toca, y suena si se mantiene el clic con la mano
  * cerca de su altura. Está pensado para quien no ha tocado nunca: la nota que toca atrae a la mano, y entrar un poco antes o un poco después también vale.
+ * Lo que suena va siempre donde la mano: sin soltar, de una nota a otra se pasa deslizándose. Solo las guitarras que llevan el ritmo cambian de golpe, como un acorde.
  * Lo que se ve, en {@link Partitura}.
  */
 final class Actuacion {
-	/** Cuántos grados giraría la vista con lo que hay que mover el ratón para subir una fila, y a cuántas filas de la nota se sigue acertando. */
-	private static final float GRADOS = 10, CERCA = 1.35F;
-	/** En milésimas: cuánto antes se puede entrar en una nota, y cuánto tarda en darse por terminada. */
-	private static final int ANTES = 200, DESPUES = 60;
-	/** Lo que atrae a la mano la nota que viene, por segundo, y desde cuándo. */
-	private static final float LLAMA = 3.2F;
+	/** A cuántas filas de la nota se sigue acertando. */
+	private static final float CERCA = 1.35F;
+	/** En milésimas: cuánto antes se puede entrar en una nota, cuánto antes sale la mano hacia ella si viene de otra, y cuánto tarda en darse por terminada. */
+	private static final int ANTES = 200, SALE = 55, DESPUES = 60;
+	/** En segundos: lo que tarda el sonido en deslizarse hasta la nota que toca, según lo larga que sea, y lo que tarda la mano en ir hacia la que viene. Y desde cuándo la llama, en milésimas. */
+	private static final float DESLIZA = .16F, DEPRISA = .034F, DESPACIO = .08F, LLAMA = .3F;
 	private static final int LLEGA = 450;
 	/** Una nota está acertada si ha sonado esta parte o estas milésimas. */
 	private static final float PARTE = .4F;
@@ -30,9 +30,11 @@ final class Actuacion {
 	private static Timbre timbre;
 	private static Tema tema;
 	private static Orquesta.Musico musico;
-	private static int[] filas = {}, fila = {};
-	private static Iman iman;
-	private static float mano, lugar, pos;
+	/** Las alturas que lleva, de grave a aguda, y la de cada nota. */
+	private static int[] filas = {}, notas = {};
+	private static Mano mano;
+	/** A cuántos semitonos de la nota se acierta. */
+	private static float cerca, pos;
 	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado, repite;
 	private static boolean[] marcas = {};
 	private static int van, aciertos, falladas, tocada;
@@ -46,12 +48,10 @@ final class Actuacion {
 		tema = cual;
 		int baja = cual.baja(t.aguda());
 		filas = Arrays.stream(cual.filas()).map(n -> n - baja).toArray();
-		fila = new int[cual.cuantas()];
-		for (int i = 0; i < fila.length; i++) {
-			fila[i] = Arrays.binarySearch(filas, cual.nota(i) - baja);
-		}
-		iman = new Iman(filas);
-		mano = lugar = fila[0];
+		notas = new int[cual.cuantas()];
+		Arrays.setAll(notas, i -> cual.nota(i) - baja);
+		cerca = CERCA * (filas[filas.length - 1] - filas[0]) / Math.max(1, filas.length - 1);
+		mano = new Mano(notas[0], filas);
 		pos = 0;
 		anda = acabada = pedida = suena = false;
 		marcas = new boolean[cual.dura() / MARCA + 2];
@@ -65,7 +65,6 @@ final class Actuacion {
 		anda = gastado = true;
 		acabada = pedida = repite = false;
 		tocada = -1;
-		iman = new Iman(filas);
 		musico = Orquesta.yo(timbre);
 		curso = new Curso(timbre, tema, Solista.APUNTES);
 		Partitura.cambiar();
@@ -89,27 +88,33 @@ final class Actuacion {
 		}
 	}
 
-	/** La nota que toca ahora o la que viene enseguida: entre las dos, la que tenga más cerca la mano. @return -1 si no es momento de ninguna */
+	/** La nota que toca ahora o la que viene enseguida: entre las dos, la que tenga más cerca la mano, hasta que llega el momento de salir hacia la otra. @return -1 si no es momento de ninguna */
 	private static int toca() {
 		int i = van;
-		while (i < fila.length && pos > tema.acaba(i) + DESPUES) {
+		while (i < notas.length && pos > tema.acaba(i) + DESPUES) {
 			i++;
 		}
-		if (i >= fila.length || pos < tema.empieza(i) - ANTES) {
+		if (i >= notas.length || pos < tema.empieza(i) - ANTES) {
 			return -1;
 		}
-		boolean otra = i + 1 < fila.length && pos >= tema.empieza(i + 1) - ANTES && (pos > tema.acaba(i) || Math.abs(mano - fila[i + 1]) < Math.abs(mano - fila[i]));
+		boolean otra = i + 1 < notas.length && pos >= tema.empieza(i + 1) - ANTES && (pos > Math.min(tema.acaba(i), tema.empieza(i + 1) - SALE) || lejos(i + 1) < lejos(i));
 		return otra ? i + 1 : i;
+	}
+
+	/** A cuántos semitonos está la mano de esa nota. */
+	private static float lejos(int cual) {
+		return Math.abs(mano.donde() - notas[cual]);
 	}
 
 	/** @param gira lo que el ratón movería la vista, en grados */
 	static void mueve(float gira, float dt, boolean pulsa) {
 		boolean clic = pulsa && !pulsaba;
 		pulsaba = pulsa;
+		mano.mueve(-gira / Solista.GRADOS, dt);
 		if (!anda) {
 			pedida |= clic;
-			mano = Math.clamp(mano - gira / GRADOS, -.45F, filas.length - .55F);
-			lugar = mano;
+			mano.afina(dt, -1);
+			mano.corrige(-1, dt, DESPACIO);
 			if (pedida && TemaAbierto.de(tema).audio() != null) {
 				empezar();
 			}
@@ -123,35 +128,33 @@ final class Actuacion {
 		if (!anda) {
 			return;
 		}
-		mano = Math.clamp(mano - gira / GRADOS, -.45F, filas.length - .55F);
-		int cual = toca(), suya = cual < 0 ? -1 : fila[cual];
-		if (cual >= 0 || van < fila.length && tema.empieza(van) - pos < LLEGA) {
-			int meta = cual >= 0 ? suya : fila[van];
-			mano += Math.abs(meta - mano) < CERCA ? (meta - mano) * Math.min(1, dt * LLAMA) : 0;
+		int cual = toca(), llama = cual < 0 && van < notas.length && tema.empieza(van) - pos < LLEGA ? van : cual;
+		if (llama >= 0 && lejos(llama) <= cerca) {
+			mano.atrae(notas[llama], dt, LLAMA);
+		} else {
+			mano.afina(dt, -1);
 		}
-		boolean bien = suya >= 0 && Math.abs(mano - suya) <= CERCA;
-		iman.mueve(mano, dt, pulsa, suya);
+		boolean bien = cual >= 0 && lejos(cual) <= cerca;
+		mano.corrige(bien ? notas[cual] : -1, dt, bien ? Math.clamp(DESLIZA * (tema.acaba(cual) - tema.empieza(cual)) / 1000, DEPRISA, DESPACIO) : DESPACIO);
 		if (bien && cual != tocada) {
 			// La misma nota otra vez, sin soltar: el instrumento las separa solo.
-			repite = suena && !tema.grabada() && tocada >= 0 && fila[tocada] == suya;
+			repite = suena && !tema.grabada() && tocada >= 0 && notas[tocada] == notas[cual];
 			tocada = cual;
 		}
 		repite &= pulsa && bien && pos < tema.empieza(cual);
-		float meta = mano;
 		if (!pulsa || gastado) {
 			silencio();
 			sonaba = false;
-		} else if (suya < 0 && sonaba || repite) {
+		} else if (cual < 0 && sonaba || repite) {
 			// Ha tocado la nota hasta el final y aún no ha soltado: se queda callada hasta la siguiente.
 			silencio();
 		} else {
 			if (bien != sonaba && bien) {
-				Partitura.salpica(lugar);
+				Partitura.salpica(mano.suena());
 			}
 			sonaba |= bien;
 			musico = Orquesta.yo(timbre);
-			meta = bien ? suya + (mano - suya) * .2F : iman.lugar();
-			Solista.suene(musico, bien ? filas[suya] : iman.nota(), Solista.fuerza(), bien ? 0 : iman.dobla());
+			Solista.suene(musico, tema.parte() == Tema.Parte.RITMO ? bien ? notas[cual] : mano.nota() : mano.suena(), Solista.fuerza());
 			suena = true;
 			if (bien) {
 				for (int k = Math.round(antes) / MARCA; k <= Math.round(pos) / MARCA && k < marcas.length; k++) {
@@ -159,12 +162,11 @@ final class Actuacion {
 				}
 			}
 		}
-		lugar += (meta - lugar) * Math.min(1, dt * 28);
 	}
 
 	/** Las que ya han pasado, acertadas o no; y el final. */
 	private static void contar() {
-		while (van < fila.length && pos > tema.acaba(van) + DESPUES) {
+		while (van < notas.length && pos > tema.acaba(van) + DESPUES) {
 			int suenan = 0;
 			for (int k = tema.empieza(van) / MARCA; k <= tema.acaba(van) / MARCA; k++) {
 				suenan += marcas[k] ? MARCA : 0;
@@ -197,8 +199,9 @@ final class Actuacion {
 		return filas;
 	}
 
-	static int fila(int i) {
-		return fila[i];
+	/** La altura de una de las notas. */
+	static int nota(int i) {
+		return notas[i];
 	}
 
 	/** La primera que no ha pasado. */
@@ -210,8 +213,13 @@ final class Actuacion {
 		return pos;
 	}
 
-	static float lugar() {
-		return lugar;
+	/** La altura de lo que suena, y la nota que tiene más cerca la mano. */
+	static float altura() {
+		return mano.suena();
+	}
+
+	static int nota() {
+		return mano.nota();
 	}
 
 	static boolean anda() {
@@ -237,7 +245,7 @@ final class Actuacion {
 	}
 
 	static String resultado() {
-		return resultado(aciertos, fila.length);
+		return resultado(aciertos, notas.length);
 	}
 
 	static String resultado(int bien, int todas) {

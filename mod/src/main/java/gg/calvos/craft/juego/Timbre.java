@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 /**
  * Los instrumentos que se tocan nota a nota. Lo usan el servidor y el juego de cada jugador. Las notas van como en MIDI: 60 es el do central.
  * Con el modpack, su sonido se calcula al momento (musica/ y cliente/Orquesta). Sin él, y en Bedrock, son grabaciones de esas mismas voces, «instrumento.CLAVE_ZONA»
- * y una letra: a y b, con dos ataques distintos; l, ligada, que empieza sin ataque; y c, la sala al soltar. Las teclas solo tienen la a.
+ * y una letra: a y b, con dos ataques distintos; l y m, ligadas, sin ataque, que llegan deslizándose desde abajo y desde arriba; y c, la sala al soltar. Las teclas solo tienen la a.
  * En la percusión, la nota es el golpe ({@link Percusion}), y sus grabaciones son «instrumento.CLAVE_GOLPE» con la a o la b.
  *
  * @param grave y aguda, entre cuáles se puede tocar
@@ -127,12 +127,12 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.zonas.stream().min((a, b) -> Math.abs(a - n) - Math.abs(b - n)).orElseThrow();
 	}
 
-	/** @param letra a, b, l o c */
+	/** @param letra a, b, l, m o c. En la gaita no se deslizan: le basta con una de las ligadas */
 	public String sonido(int n, char letra) {
 		if (this.manera == Manera.GOLPES) {
 			return "instrumento." + this.clave + "_" + n + letra;
 		}
-		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera == Manera.SOPLO ? letra : 'a');
+		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera != Manera.SOPLO ? 'a' : letra == 'm' && this.fuelle() ? 'l' : letra);
 	}
 
 	/** Cuánto se acelera la grabación para dar esa nota. */
