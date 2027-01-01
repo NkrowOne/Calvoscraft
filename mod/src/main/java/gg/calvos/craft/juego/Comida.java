@@ -153,10 +153,10 @@ final class Comida {
 		protected List<Accion> acciones(Articulo a) {
 			Armeria.Plato p = this.platos().stream().filter(q -> q.id().equals(a.clave())).findFirst().orElseThrow();
 			if (p.pega() != null) {
-				return List.of(new Accion(p.pega(), Tono.GRIS, null, j -> this.contestar(p.pega())));
+				return List.of(new Accion(p.pega(), Tono.GRIS, j -> this.contestar(p.pega())));
 			}
 			ItemStack i = p.muestra();
-			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, null, j -> this.contestar(p.comprar().apply(p.precio()))));
+			return List.of(new Accion("Comprar " + (i.getCount() > 1 ? i.getCount() + " " : "") + "por ¤" + Texto.numero(p.precio()), this.tengo() < p.precio() ? Tono.GRIS : Tono.ORO, j -> this.contestar(p.comprar().apply(p.precio()))));
 		}
 	}
 }

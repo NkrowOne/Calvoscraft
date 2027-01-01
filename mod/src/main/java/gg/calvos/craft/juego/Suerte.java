@@ -355,7 +355,7 @@ public final class Suerte {
 
 	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
 	private static MutableComponent hastaCalvomatica(ServerPlayer j, MutableComponent aviso) {
-		return aviso.append(Bedrock.es(j) ? Texto.de("&fEscribe &e/calvomatica&f.") : Texto.boton("&a[Ir a la Calvomática]", "/calvomatica", "&7Una flecha te guía hasta allí"));
+		return aviso.append(Texto.boton("&a[Ir a la Calvomática]", "/calvomatica", "&7Una flecha te guía hasta allí"));
 	}
 
 	private static ServerPlayer jugador(UUID id) {
@@ -621,6 +621,9 @@ public final class Suerte {
 				return;
 			}
 			dar(t, "Premios de la rueda");
+			if (j != null) {
+				Recorrido.hecho(j, Recorrido.Sello.CASINO);
+			}
 			if (que == 0) {
 				cartel(nivel, "&f&lSUERTE\n&fla próxima vez", 2, arriba);
 				if (j != null) {

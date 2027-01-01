@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.juego.Partida.Tipo;
@@ -53,6 +52,8 @@ final class Torneo {
 	private static LocalDateTime toca;
 	/** Quién sabe ya lo del siguiente: también se avisa a quien se conecta en los últimos minutos. */
 	private static final Set<UUID> AVISADOS = new HashSet<>();
+	/** Quién sabe ya que se está esperando a que haya bastantes. */
+	private static final Set<UUID> ESPERAN = new HashSet<>();
 
 	/** Los juegos de hoy, o ninguno si no hay torneo en marcha, y por cuál va, desde cero. */
 	private static List<Tipo> juegos = List.of();
@@ -88,7 +89,11 @@ final class Torneo {
 
 	/** Está en marcha o falta tan poco que otra partida lo retrasaría. */
 	static boolean cerca() {
-		return enMarcha() || !ahora().plusMinutes(AVISO).isBefore(toca());
+		return cerca(AVISO);
+	}
+
+	static boolean cerca(int minutos) {
+		return enMarcha() || !ahora().plusMinutes(minutos).isBefore(toca());
 	}
 
 	/** Una vez por segundo. @return el juego que hay que convocar ya, o null */
@@ -104,12 +109,17 @@ final class Torneo {
 			return null;
 		}
 		boolean sale = libre && !Marcador.apagado() && conectados.size() >= MINIMO;
-		if (sale || Marcador.apagado() || libre || ahora.isAfter(toca.plusMinutes(RETRASO))) {
-			toca = siguiente(ahora);
-			AVISADOS.clear();
+		if (!sale && !Marcador.apagado() && !ahora.isAfter(toca.plusMinutes(libre ? Asalto.MARGEN : RETRASO))) {
+			if (libre) {
+				esperar(conectados);
+			}
+			return null;
 		}
+		toca = siguiente(ahora);
+		AVISADOS.clear();
+		ESPERAN.clear();
 		if (!sale) {
-			if (toca.isAfter(ahora) && !Marcador.apagado()) {
+			if (!Marcador.apagado()) {
 				conectados.forEach(j -> Notificaciones.decir(j, Notificaciones.Tipo.EVENTOS, Texto.aviso("&fHoy no hay torneo: hacen falta al menos &e" + MINIMO + " personas&f.")));
 			}
 			return null;
@@ -124,13 +134,19 @@ final class Torneo {
 		return juegos.getFirst();
 	}
 
+	/** Es la hora y falta gente: se le dice una vez a cada uno. Hasta que {@link #toca} pase al viernes siguiente, {@link #cerca} impide que salga una votación o un globo. */
+	private static void esperar(List<ServerPlayer> conectados) {
+		var linea = Texto.destacado("evento", "&f&lTorneo&f. &e" + falta(conectados.size()) + " &fpara empezar. Esperamos hasta las &e" + Asalto.RELOJ.format(toca.plusMinutes(Asalto.MARGEN)) + "&f.");
+		conectados.stream().filter(j -> ESPERAN.add(j.getUUID())).forEach(j -> Notificaciones.decir(j, Notificaciones.Tipo.EVENTOS, linea));
+	}
+
 	/** A quien ha silenciado los eventos le basta con la línea del comienzo, que trae el botón. */
 	private static void avisar(ServerPlayer j) {
 		if (!Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
 			return;
 		}
-		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. " + premio() + " ");
-		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Más información: &e/juegos")) : linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
+		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. Hacen falta &e" + MINIMO + " personas&f. " + premio() + " ");
+		j.sendSystemMessage(linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
 
@@ -149,8 +165,18 @@ final class Torneo {
 		return "&fParticipa y gana &e¤" + participar() + "&f; el ganador se lleva &e¤" + total(0) + "&f.";
 	}
 
+	/** Cuántos tienen que entrar todavía para que empiece: «Falta 1 persona». */
+	private static String falta(int hay) {
+		int n = MINIMO - hay;
+		return n == 1 ? "Falta 1 persona" : "Faltan " + n + " personas";
+	}
+
 	/** Lo que se lee en el menú de los juegos. */
 	static String cuando() {
+		int hay = Juegos.conectados().size();
+		if (!ahora().isBefore(toca()) && hay < MINIMO) {
+			return falta(hay);
+		}
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
 		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : "Viernes") + ", " + Asalto.RELOJ.format(toca);
 	}
@@ -238,7 +264,7 @@ final class Torneo {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (j != null) {
 				var linea = Texto.aviso("&fSiguiente juego del torneo: &6" + juegos.get(ronda).nombre + "&f. Ya estás dentro. ");
-				j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para dejarlo: &e/juegos salir")) : linea.append(Texto.boton("&c[Dejar el torneo]", "/juegos salir", "&fConservas los puntos que tienes")));
+				j.sendSystemMessage(linea.append(Texto.boton("&c[Dejar el torneo]", "/juegos salir", "&fConservas los puntos que tienes")));
 			}
 		}
 	}

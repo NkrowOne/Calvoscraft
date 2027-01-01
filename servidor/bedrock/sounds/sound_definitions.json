@@ -2295,6 +2295,22 @@
 			"sounds": [
 				"sounds/instrumento/piano_78a"
 			]
+		},
+		"calvoscraft:tienda.compra": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/tienda/compra"
+			]
+		},
+		"calvoscraft:tienda.falta": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 10,
+			"sounds": [
+				"sounds/tienda/falta"
+			]
 		}
 	}
 }

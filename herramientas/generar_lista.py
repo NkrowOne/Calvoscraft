@@ -51,7 +51,21 @@ def i_corona(l, x, y):
     l.caja(x - 5.4, y + 3.4, 10.8, 1.6, 0.5, BLANCO)
 
 
-ICONOS = {"ciudad": i_ciudad, "parcela": i_parcela, "salvaje": i_salvaje, "nether": i_llama, "end": i_ojo, "juegos": i_coleccion, "ausente": i_ausente, "corona": i_corona}
+def i_amigo(l, x, y):
+    """Dos personas: la de atrás asoma por la derecha."""
+    l.disco(x + 2.9, y - 2.6, 2.1, BLANCO)
+    l.caja(x - 0.2, y + 0.4, 6.4, 4.6, 2.2, BLANCO)
+    for r, w in ((3.4, 9.2), (2.6, 7.6)):
+        a, b = l._p(x - 2.2 - r, y - 2.4 - r), l._p(x - 2.2 + r, y - 2.4 + r)
+        if r == 3.4:
+            ImageDraw.Draw(l.im).ellipse((*a, *b), (255, 255, 255, 0))
+            hueco(l, x - 2.2 - w / 2, y + 0.4, w, 5.4)
+        else:
+            l.disco(x - 2.2, y - 2.4, r, BLANCO)
+            l.caja(x - 2.2 - w / 2, y + 1, w, 4.6, 2.2, BLANCO)
+
+
+ICONOS = {"amigo": i_amigo, "ciudad": i_ciudad, "parcela": i_parcela, "salvaje": i_salvaje, "nether": i_llama, "end": i_ojo, "juegos": i_coleccion, "ausente": i_ausente, "corona": i_corona}
 
 
 def main():

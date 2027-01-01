@@ -26,6 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
@@ -253,7 +254,16 @@ public final class MenuTaller extends Botonera {
 	/** Lo que está sobre el yunque y la armadura que lleva puesta. */
 	private void sobreElYunque() {
 		ItemStack i = this.objeto();
-		if (!i.isEmpty()) {
+		if (!i.isEmpty() && this.tactil) {
+			// Un formulario no enseña la barra de desgaste ni los encantamientos.
+			ItemStack papel = i.copy();
+			papel.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+			List<Component> l = new ArrayList<>(FichaTactil.detalles(this.jugador, papel));
+			int queda = i.getMaxDamage() - i.getDamageValue();
+			l.add(linea(Propio.rota(i) ? "&cInutilizado: repáralo para volver a usarlo" : i.isDamageableItem() ? (queda * 4 < i.getMaxDamage() ? "&c" : "&f") + "Estado: " + Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()) : "&fEstado: no se gasta"));
+			papel.set(DataComponents.LORE, new ItemLore(l));
+			this.getContainer().setItem(YUNQUE, papel);
+		} else if (!i.isEmpty()) {
 			this.getContainer().setItem(YUNQUE, i.copy());
 		} else if (!this.dibujado) {
 			this.getContainer().setItem(YUNQUE, icono(Items.ANVIL, "&fElige un objeto", "&7Haz clic en un arma, una herramienta", "&7o una armadura de tu inventario"));

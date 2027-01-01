@@ -48,7 +48,6 @@ import net.minecraft.world.item.Items;
 public final class Ventanas {
 	static final Identifier ENTRAR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entrar");
 	static final Identifier SALIR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "salir");
-	static final Identifier AMIGO = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "amigo");
 	static final Identifier BAUL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "baul");
 	static final Identifier CLAVE = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "clave");
 	static final Identifier IVY = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "ivy");
@@ -57,10 +56,8 @@ public final class Ventanas {
 	static final Identifier BIENVENIDA = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bienvenida");
 	static final String SIN_MODPACK = "Juega con el modpack";
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
-	/** Cuántos de los que están conectados se ofrecen en la ventana de amigos. */
+	/** Con cuántos de los que están conectados se ofrece viajar. */
 	private static final int CERCANOS = 6;
-	/** Cuántos amigos se ven en la ventana de la parcela, y cuántos jugadores conectados se ofrecen allí. */
-	private static final int A_LA_VISTA = 3, OFRECIDOS = 2;
 	/** Cuatro caben en la ventana más estrecha de Minecraft. */
 	static final int CORTO = 94;
 	private static final String LAUNCHER = "&7Voz, mapa, gestos e inicio de sesión automático. Es opcional";
@@ -96,9 +93,13 @@ public final class Ventanas {
 		return new ActionButton(new CommonButtonData(Texto.de(nombre), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
 	}
 
-	/** Con un objeto que lo representa, para quien lleva el modpack: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */
+	/**
+	 * Con un objeto que lo representa, para quien lleva el modpack: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»).
+	 * Si la orden lleva a un menú o a un lugar, se ve su dibujo, el mismo en todas partes (ver Dibujo).
+	 */
 	static ActionButton boton(String icono, String nombre, String ayuda, int ancho, Action accion) {
-		return new ActionButton(new CommonButtonData(Marca.poner(Texto.de(nombre), "icono=" + icono), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
+		String dibujo = Dibujo.de(icono, accion);
+		return new ActionButton(new CommonButtonData(Marca.poner(Texto.de(nombre), "icono=" + icono + (dibujo == null ? "" : ";dibujo=" + dibujo)), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
 	}
 
 	/** El mismo botón con una marca más: anterior, siguiente, volver... */
@@ -314,9 +315,9 @@ public final class Ventanas {
 
 	static void bienvenida(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>(List.of(
-			// Solo se cierra: la línea de arriba ya señala el camino (Seguimiento.guia).
+			// Solo se cierra: la línea de arriba ya señala el camino (Recorrido.saludo).
 			principal(boton("chest", "&d&lConocer a Ivy", "&7Sigue la flecha hasta ella: está en esta plaza", 210, null)),
-			boton("spyglass", "&6&lExplorar el mundo", "&7Un lugar aleatorio · Hay combates entre jugadores", 210, orden("/salvaje"))
+			boton("compass", "&6&lIr por libre", "&7Tu pasaporte te espera en «Mi perfil»", 210, orden("/pasaporte libre"))
 		));
 		if (Modpack.de(j) == Modpack.Estado.NO) {
 			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
@@ -328,7 +329,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&l¡Te damos la bienvenida!", true, DialogAction.CLOSE,
-			cuerpo("&fIvy te espera en la plaza con un regalo.\n&fDespués, te dará tu parcela &agratuita&f."), List.of(),
+			cuerpo("&fIvy te espera en la plaza con un regalo y tu &bpasaporte&f:\n&fdoce planes para conocer la ciudad y ganar monedas."), List.of(),
 			botones, null, 1
 		);
 	}
@@ -424,12 +425,17 @@ public final class Ventanas {
 			via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
 			via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 			via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
+			via("Juegos del Calvo", "Hasta 200", "Por partida. Vota en /juegos"),
 			via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
-			via("Misiones", "40 a 80", "Por capítulo, con los vecinos"),
+			via("Misiones", "40 a 100", "Por capítulo, con los vecinos"),
+			via("Recados", Recados.PAGA + " a " + Recados.PAGA_LARGO, "Dos al día. Están en /misiones recados"),
 			via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno. Están en /descubrir"),
 			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
 			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
 			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via("Construir", String.valueOf(Jornal.PAGA), "Al día, en tu parcela o en la de un amigo"),
+			via(JefeMazmorra.MOTIVO, String.valueOf(JefeMazmorra.PAGA), "Uno al día, en la última planta"),
+			via("Globo de carga", "100", "Vence a los guardias. Búscalo con /globo"),
 			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 		));
@@ -438,10 +444,8 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lCómo conseguir monedas", true, DialogAction.CLOSE,
-			List.of(
-				saldo(j),
-				tabla("Cómo:150,Cuánto:120,Dónde", vias)
-			),
+			// En Bedrock, las tablas no llevan los nombres de las columnas.
+			Formularios.usa(j) ? List.of(saldo(j), texto("&fCuántas monedas da cada actividad y dónde se consiguen:"), tabla("", vias)) : List.of(saldo(j), tabla("Cómo:150,Cuánto:120,Dónde", vias)),
 			List.of(),
 			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al Mercado", "&7Una flecha te guía", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
 			boton("Volver", null, 100, orden("/monedas")), 3
@@ -485,43 +489,6 @@ public final class Ventanas {
 			List.of(fijo ? boton(poner, null, 220, orden("/inmobiliaria vender " + p.id() + " " + max)) : boton(poner, null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
 			boton("Cancelar", null, 100, null), 1
 		);
-	}
-
-	static void amigo(ServerPlayer j) {
-		List<ActionButton> botones = new ArrayList<>();
-		botones.add(boton("&aAñadir", null, 220, plantilla("amigos añadir $(nombre) 0")));
-		List<String> tiene = Parcelas.amigos(j.getUUID());
-		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
-			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p + " 0"))));
-		for (String a : tiene) {
-			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
-		}
-		if (!tiene.isEmpty()) {
-			boolean oculto = Amigos.oculto(j);
-			botones.add(boton("filled_map", oculto ? "&fMostrarme en el mapa" : "&fOcultarme en el mapa", oculto ? "&7Tus amigos volverán a ver dónde estás" : "&7Tus amigos dejarán de ver dónde estás, y tú a ellos", 220, orden("/amigos mapa")));
-		}
-		abrir(
-			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto((Amigos.conSitio(j.getUUID()) ? "&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." : "&fPodrán construir contigo cuando tengas una parcela. La primera es &agratuita&f: escribe &e/parcela&f.") + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
-			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
-		);
-	}
-
-	/** Para la ventana de una parcela suya: quién construye con él, y añadir o quitar a alguien sin salir de ella. */
-	private static List<ActionButton> companeros(ServerPlayer j, Plano.Parcela p) {
-		List<String> tiene = Parcelas.amigos(j.getUUID());
-		int caben = tiene.size() > A_LA_VISTA ? A_LA_VISTA - 1 : A_LA_VISTA;
-		List<ActionButton> l = new ArrayList<>();
-		for (String a : tiene.stream().limit(caben).toList()) {
-			l.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirarle el permiso para construir", CORTO, orden("/amigos quitar " + a + " " + p.id())));
-		}
-		if (tiene.size() > caben) {
-			l.add(boton("player_head", "&fVer los " + tiene.size(), "&7Todos los que construyen contigo", CORTO, propia(AMIGO)));
-		}
-		conectados(j).stream().filter(n -> !tiene.contains(n)).limit(Math.min(OFRECIDOS, A_LA_VISTA - l.size()))
-			.forEach(n -> l.add(deJugador(n, "&aAñadir a &f" + n, "&7Podrá construir y abrir cofres en tus parcelas y bases", CORTO, orden("/amigos añadir " + n + " " + p.id()))));
-		l.add(boton("writable_book", "&aAñadir por nombre", "&7Aunque no esté en línea", CORTO, propia(AMIGO)));
-		return l;
 	}
 
 	/** Ivy responde en el chat: aquí solo se escribe la pregunta. */
@@ -613,7 +580,7 @@ public final class Ventanas {
 			cuerpo.add(texto("&fYa tienes las tres parcelas."));
 		}
 		if (!mias.isEmpty()) {
-			otras.add(boton("player_head", "&bAmigos", "&7Quién puede construir contigo", 230, propia(AMIGO)));
+			otras.add(boton("player_head", "&bPermisos", "&7Quién puede construir contigo", 230, orden(Permisos.ABRIR)));
 		}
 		otras.add(boton("nether_star", "&6Concurso", "&7Tema de esta semana: " + Concurso.tema(), 230, orden("/concurso")));
 		int hay = Inmobiliaria.enVenta(null).size();
@@ -679,6 +646,8 @@ public final class Ventanas {
 			}
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
+			botones.add(boton("red_bed", "&dMuebles", "&7Gratis en el modo creativo", 220, orden("/muebles")));
+			botones.add(boton("item_frame", "&dTus fotos", "&7Cuelga aquí las del fotomatón", 220, orden("/parcela fotos")));
 			botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
 			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
 				botones.add(t.venta > 0 ? boton("oak_hanging_sign", "&6Gestionar la venta", "&7Cambia el precio o retírala de la venta", 220, orden("/inmobiliaria ver " + p.id()))
@@ -689,20 +658,29 @@ public final class Ventanas {
 			}
 			botones.add(boton("barrier", "&cDejar esta parcela", "&7Elimina todo su contenido. Requiere confirmación", 220, orden("/parcela dejar " + p.id())));
 			botones = new ArrayList<>(grupo("Tu parcela", botones));
-			botones.addAll(0, grupo("Construyen contigo", companeros(j, p)));
+			botones.addAll(0, grupo("Construyen contigo", Permisos.enParcela(j, p.id())));
 		} else {
 			ActionButton voto = MenuConcurso.voto(j, p, 220);
 			if (voto != null) {
 				botones.add(voto);
 			}
+			ActionButton gusta = MenuPaseo.gusta(j, p, 220);
+			if (gusta != null) {
+				botones.add(gusta);
+			}
 			datos.addFirst(new Cifra("Dueño", Parcelas.nombre(t.dueno), true));
 			if (Parcelas.puede(p.id(), j.getUUID())) {
 				que += "\n&fPuedes construir aquí. Abre el &ebaúl morado&f.";
+				botones.add(boton("red_bed", "&dMuebles", "&7Gratis en el modo creativo", 220, orden("/muebles")));
+				botones.add(boton("item_frame", "&dTus fotos", "&7Cuelga aquí las del fotomatón", 220, orden("/parcela fotos")));
 			}
 			if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
 				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
 			}
+		}
+		if (Paseo.aCuantos(p) != null) {
+			que += "\n&fGusta a &e" + Paseo.aCuantos(p) + "&f.";
 		}
 		if (Concurso.laureadas().contains(p.id())) {
 			que += "\n&6Obra de la semana&f. Tema: " + Concurso.temaUltimo() + ".";

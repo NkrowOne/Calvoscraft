@@ -41,7 +41,10 @@ public final class Caprichos {
 		/** El que lleva puesto, o null. */
 		Capricho puesto(UUID id) {
 			String clave = this.clave(Parcelas.cuenta(id));
-			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA, Semana.CURRANTE)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
+			if (this == TITULO && Rango.es(clave)) {
+				return Rango.titulo(id);
+			}
+			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA, Semana.CURRANTE, Serie.TITULO, Recorrido.DE_LA_CASA)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
 		}
 
 		boolean tiene(UUID id, Capricho x) {
@@ -84,9 +87,15 @@ public final class Caprichos {
 		return "entrada/" + (x == null ? "arco" : x.clave);
 	}
 
+	/** El que se lee también en el chat y en la lista de jugadores, o null. El de un rango solo se ve sobre la cabeza: lo llevan casi todos. */
+	static Capricho escrito(UUID id) {
+		Capricho x = Clase.TITULO.puesto(id);
+		return x == null || Rango.es(x.clave) ? null : x;
+	}
+
 	/** Lo que va junto a su nombre en el chat, con un espacio al final, o nada. */
 	public static Component titulo(UUID id) {
-		Capricho x = Clase.TITULO.puesto(id);
+		Capricho x = escrito(id);
 		return x == null ? Component.empty() : Component.translatableWithFallback("calvoscraft.titulo." + x.clave, "[" + x.nombre + "] ").withColor(x.color);
 	}
 }

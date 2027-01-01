@@ -307,7 +307,7 @@ final class Presa extends PathfinderMob implements Enemy {
 		}
 	}
 
-	private static boolean vale(ServerPlayer j) {
+	static boolean vale(ServerPlayer j) {
 		return j.isAlive() && !j.isCreative() && !j.isSpectator() && !j.isRemoved() && Sesion.iniciada(j) && !Juegos.juega(j);
 	}
 
@@ -514,6 +514,14 @@ final class Presa extends PathfinderMob implements Enemy {
 		return this.especie == Especie.ARANA ? 20 : this.especie == Especie.JABALI ? 25 : this.figura.gesto() == Gesto.ESCONDE ? 18 : 27;
 	}
 
+	/** El aviso de que algo va a caer ahí: diez chispas que giran con el tiempo. */
+	static void circulo(ServerLevel nivel, Vec3 centro, double r, int t) {
+		for (int i = 0; i < 10; i++) {
+			double a = Math.PI * 2 * (i / 10.0 + t * 0.013);
+			nivel.sendParticles(ParticleTypes.CRIT, centro.x + Math.cos(a) * r, centro.y + 0.15, centro.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+		}
+	}
+
 	private void prepara(ServerLevel nivel, int lleva) {
 		this.quieta();
 		int queda = this.tarda() - lleva;
@@ -523,12 +531,7 @@ final class Presa extends PathfinderMob implements Enemy {
 		this.mirarA(this.blanco.x, this.blanco.z, 14);
 		boolean lanza = this.lanza();
 		if (lanza || this.especie == Especie.ARANA) {
-			// El círculo donde va a caer.
-			double r = lanza ? 2.6 : 4;
-			for (int i = 0; i < 10; i++) {
-				double a = Math.PI * 2 * (i / 10.0 + this.t * 0.013);
-				nivel.sendParticles(ParticleTypes.CRIT, this.blanco.x + Math.cos(a) * r, this.blanco.y + 0.15, this.blanco.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
-			}
+			circulo(nivel, this.blanco, lanza ? 2.6 : 4, this.t);
 		} else if (this.especie == Especie.JABALI && lleva % 5 == 0) {
 			Vec3 f = this.frente();
 			nivel.sendParticles(this.suelo(nivel), this.getX() + f.x * 1.2, this.getY() + 0.2, this.getZ() + f.z * 1.2, 14, 0.5, 0.1, 0.5, 0.15);

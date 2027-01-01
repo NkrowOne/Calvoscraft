@@ -70,6 +70,12 @@ final class Bazar {
 		};
 	}
 
+	/** Lo que le cuesta a ese jugador, con el descuento de Lola si lo tiene: el que se enseña y el que se cobra. */
+	static int precioPara(UUID id, String clave) {
+		int precio = precio(clave);
+		return Instrumentos.vende(clave) && Trompeta.rebaja(id) ? Trompeta.rebajado(precio) : precio;
+	}
+
 	/** Lo que vende Gus, del más barato al más caro. */
 	static List<Feria.Objeto> genero(boolean rarezas) {
 		return Feria.TODOS.stream().filter(o -> o.clase() == Feria.Clase.JUGUETE && RAREZAS.contains(o.clave()) == rarezas).sorted(Comparator.comparingInt(o -> precio(o.clave()))).toList();
@@ -80,15 +86,25 @@ final class Bazar {
 		return a != null ? Armas.tiene(id, a) : Feria.tiene(id, Feria.de(clave));
 	}
 
-	/** Cobra las monedas y lo entrega. @return lo que se le contesta */
-	static String comprar(ServerPlayer j, String clave) {
-		int precio = precio(clave);
-		if (precio == 0 || suyo(j.getUUID(), clave)) {
+	/** Cobra las monedas y lo entrega. @param visto el precio que estaba viendo @return lo que se le contesta */
+	static String comprar(ServerPlayer j, String clave, int visto) {
+		UUID id = j.getUUID();
+		int precio = precioPara(id, clave);
+		boolean rebajado = precio < precio(clave);
+		if (precio == 0 || suyo(id, clave)) {
 			return "Ya es tuyo.";
 		}
-		if (!Parcelas.pagar(j.getUUID(), precio, Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar")) {
+		if (precio > visto) {
+			return "Tu descuento ha caducado: cuesta ¤" + Texto.numero(precio) + ".";
+		}
+		if (Parcelas.cuenta(id).monedas < precio) {
 			return Compras.faltan(j, precio);
 		}
+		Parcelas.anotar(Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar", -precio);
+		Parcelas.cambiar(id, c -> {
+			c.monedas -= precio;
+			c.rebajaHasta = rebajado ? 0 : c.rebajaHasta; // Vale una sola vez.
+		});
 		entregar(j, clave);
 		return Compras.hecha(j, precio);
 	}
@@ -111,29 +127,34 @@ final class Bazar {
 		}
 
 		protected final Articulo de(Feria.Objeto o, boolean puesta) {
-			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que(), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
+			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que() + (puesta || o.clave().equals("disfraz_dino") ? Espalda.aviso(this.jugador) : ""), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
 		}
 
 		@Override
 		protected int cuesta(Articulo a) {
+			return precioPara(this.jugador.getUUID(), a.clave());
+		}
+
+		@Override
+		protected int antes(Articulo a) {
 			return precio(a.clave());
 		}
 
 		protected final Accion conMonedas(String clave) {
-			int precio = precio(clave);
+			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
-			return new Accion(this.paraComprar("comprar " + clave, precio), llega ? Tono.ORO : Tono.GRIS, null, j -> {
+			return new Accion(this.paraComprar("comprar " + clave, precio), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.confirmado("comprar " + clave, "¤" + Texto.numero(precio))) {
-					this.contestar(comprar(j, clave));
+					this.contestar(comprar(j, clave, precio));
 				}
 			});
 		}
 
 		protected final Accion conVales(String clave) {
 			int cuesta = Taller.enVales(clave), tiene = Parcelas.cuenta(this.jugador.getUUID()).vales;
-			return new Accion("Canjear " + Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.VERDE, "paper", j -> {
+			return new Accion("Canjear " + Taller.vales(cuesta), tiene < cuesta ? Tono.GRIS : Tono.VERDE, j -> {
 				if (tiene < cuesta) {
 					this.contestar("Tienes " + Taller.vales(tiene) + ". Salen de premios repetidos.");
 				} else if (this.confirmado("canjear " + clave, Taller.vales(cuesta))) {
@@ -143,37 +164,37 @@ final class Bazar {
 		}
 
 		private Accion capsula(Premios.Capsula cual) {
-			return new Accion("Probar suerte", Tono.AZUL, "calvoscraft:premio_tirada", j -> this.irse(q -> Calvomatica.ir(q, cual)));
+			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> Calvomatica.ir(q, cual)));
 		}
 
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
-				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, null, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
+				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
-			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, "chest", j -> this.contestar(Taller.recuperar(j, a))));
+			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
 		}
 
 		protected final List<Accion> delObjeto(Feria.Objeto o) {
 			boolean suyo = Feria.tiene(this.jugador.getUUID(), o);
-			Accion suena = Feria.suena(o) ? new Accion("Escuchar", Tono.AZUL, "jukebox", j -> {
+			Accion suena = Feria.suena(o) ? new Accion("Escuchar", Tono.AZUL, j -> {
 				Feria.oir(j, o);
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {
-				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, null, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
+				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
 			}
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
-			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, "leather_chestplate", j -> {
+			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {
 				Taller.aLaEspalda(j, o);
-				this.contestar(puesto ? "Quitado." : "Puesto. Te queda muy bien.");
+				this.contestar(puesto ? "Quitado." : Espalda.conCapa(j) ? "Puesto. Te queda muy bien." : "Puesto. Los demás ya lo ven.");
 			}) : null;
 			if (o.clase() == Feria.Clase.ESPALDA) {
 				return List.of(espalda);
 			}
 			boolean lo = Taller.loTiene(this.jugador, o);
-			Accion recuperar = new Accion(lo ? "Ya lo tienes" : "Recuperar gratis", lo ? Tono.GRIS : Tono.ORO, "chest", j -> this.contestar(lo ? "Está en tu inventario o en tu baúl." : Taller.devolver(j, o)));
+			Accion recuperar = new Accion(lo ? "Ya lo tienes" : "Recuperar gratis", lo ? Tono.GRIS : Tono.ORO, j -> this.contestar(lo ? "Está en tu inventario o en tu baúl." : Taller.devolver(j, o)));
 			return lista(recuperar, espalda, suena);
 		}
 	}

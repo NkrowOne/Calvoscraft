@@ -85,7 +85,8 @@ public final class Cabecillas {
 	private static final Tipo WITHER = new Tipo(EntityTypes.WITHER_SKELETON, "Esqueleto del Wither", 40, Items.STONE_SWORD, false, List.of("Hollín", "Carbón Frío", "El Tiznado"));
 	private static final Tipo BLAZE = new Tipo(EntityTypes.BLAZE, "Blaze", 40, null, false, List.of("Ascua", "Mechero", "Mala Llama"));
 
-	private static final class Vivo {
+	/** Una de estas criaturas mientras está en el mundo. Quien guarda una mazmorra tiene, además, sus propios ataques (ver JefeMazmorra). */
+	static class Vivo {
 		final Mob mob;
 		final Tipo tipo;
 		final String nombre;
@@ -102,6 +103,29 @@ public final class Cabecillas {
 			this.hasta = hasta;
 			this.salud = mob.getHealth();
 			this.barra = new ServerBossEvent(UUID.randomUUID(), Texto.de("&f&l" + nombre + " &7· " + tipo.clase), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+		}
+
+		/** Una vez por segundo. @param cerca quienes están alrededor, lejos incluso de su barra; @return si se queda */
+		boolean sigue(ServerLevel nivel, List<ServerPlayer> cerca, int t) {
+			return t <= this.hasta || this.mob.getHealth() < this.mob.getMaxHealth() && cerca.stream().anyMatch(j -> j.closerThan(this.mob, BARRA));
+		}
+
+		/** Ya vencida, con lo que ha ayudado cada uno en {@link #danos}. */
+		void premiar(ServerLevel nivel) {
+			boolean mapa = nivel.dimension() == Level.OVERWORLD && nivel.getRandom().nextInt(MAPA) == 0;
+			this.danos.forEach((id, dano) -> {
+				ServerPlayer j = nivel.getServer().getPlayerList().getPlayer(id);
+				if (j == null || dano < this.mob.getMaxHealth() * PARTE || j.isCreative()) {
+					return;
+				}
+				int cobra = Explora.cobrar(id, this.tipo.paga, "Cabecillas");
+				Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.5F, 1.3F);
+				j.sendSystemMessage(Texto.de("&aHas vencido a &l" + this.nombre + (cobra > 0 ? "&a: &e+¤" + cobra : "")), true);
+				CalvosCraft.LOG.info("{} vence al cabecilla {} y cobra {}", j.getGameProfile().name(), this.nombre, cobra);
+				if (mapa) {
+					Tesoros.dar(j, this.nombre);
+				}
+			});
 		}
 	}
 
@@ -188,7 +212,7 @@ public final class Cabecillas {
 			return;
 		}
 		e.falta = REINTENTO;
-		if (j.level().getDifficulty() != Difficulty.PEACEFUL && Explora.resta(j.getUUID()) > 0 && VIVOS.keySet().stream().noneMatch(x -> x.level() == j.level() && x.closerThan(j, PERDIDO))) {
+		if (j.level().getDifficulty() != Difficulty.PEACEFUL && (Explora.resta(j.getUUID()) > 0 || j.level().dimension() == Level.OVERWORLD && Tesoros.puede(j)) && VIVOS.keySet().stream().noneMatch(x -> x.level() == j.level() && x.closerThan(j, PERDIDO))) {
 			aparecer(j);
 		}
 	}
@@ -278,8 +302,7 @@ public final class Cabecillas {
 			m.setCustomName(Texto.de("&c&l" + nombre));
 			m.setCustomNameVisible(true);
 			m.addEffect(new MobEffectInstance(MobEffects.GLOWING, DURA, 0, false, false));
-			soltar(nivel, m);
-			VIVOS.put(m, new Vivo(m, tipo, nombre, nivel.getServer().getTickCount() + DURA));
+			soltar(new Vivo(m, tipo, nombre, nivel.getServer().getTickCount() + DURA));
 			for (ServerPlayer x : nivel.players()) {
 				if (x.closerThan(m, PERDIDO) && Explora.fuera(x)) {
 					// A quien va en grupo no le sale uno por cada jugador.
@@ -335,6 +358,12 @@ public final class Cabecillas {
 		nivel.addFreshEntity(m);
 	}
 
+	/** Con su barra de vida y repartiendo el premio entre quienes ayuden. */
+	static void soltar(Vivo v) {
+		soltar((ServerLevel) v.mob.level(), v.mob);
+		VIVOS.put(v.mob, v);
+	}
+
 	private static void reforzar(Mob m) {
 		por(m, Attributes.MAX_HEALTH, VIDA);
 		por(m, Attributes.ATTACK_DAMAGE, FUERZA);
@@ -363,8 +392,7 @@ public final class Cabecillas {
 		}
 		ServerLevel nivel = (ServerLevel) m.level();
 		List<ServerPlayer> cerca = nivel.players().stream().filter(j -> j.closerThan(m, PERDIDO) && !j.isSpectator()).toList();
-		boolean pelean = m.getHealth() < m.getMaxHealth() && cerca.stream().anyMatch(j -> j.closerThan(m, BARRA));
-		if (cerca.isEmpty() || t > v.hasta && !pelean || Proteccion.ciudad(m)) {
+		if (cerca.isEmpty() || !v.sigue(nivel, cerca, t) || Proteccion.ciudad(m)) {
 			nivel.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 20, 0.4, 0.7, 0.4, 0.02);
 			quitar(v);
 			m.discard();
@@ -387,21 +415,7 @@ public final class Cabecillas {
 
 	private static void vencido(Vivo v) {
 		quitar(v);
-		ServerLevel nivel = (ServerLevel) v.mob.level();
-		boolean mapa = nivel.dimension() == Level.OVERWORLD && nivel.getRandom().nextInt(MAPA) == 0;
-		v.danos.forEach((id, dano) -> {
-			ServerPlayer j = nivel.getServer().getPlayerList().getPlayer(id);
-			if (j == null || dano < v.mob.getMaxHealth() * PARTE || j.isCreative()) {
-				return;
-			}
-			int cobra = Explora.cobrar(id, v.tipo.paga, "Cabecillas");
-			Misiones.sonar(j, SoundEvents.PLAYER_LEVELUP, 0.5F, 1.3F);
-			j.sendSystemMessage(Texto.de("&aHas vencido a &l" + v.nombre + (cobra > 0 ? "&a: &e+¤" + cobra : "")), true);
-			CalvosCraft.LOG.info("{} vence al cabecilla {} y cobra {}", j.getGameProfile().name(), v.nombre, cobra);
-			if (mapa) {
-				Tesoros.dar(j, v.nombre);
-			}
-		});
+		v.premiar((ServerLevel) v.mob.level());
 	}
 
 	/** Al parar el servidor. */

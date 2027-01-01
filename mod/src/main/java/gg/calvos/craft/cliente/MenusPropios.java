@@ -30,7 +30,7 @@ public final class MenusPropios {
 		return lleva(pantalla, "baul");
 	}
 
-	private static boolean lleva(Screen pantalla, String letra) {
+	static boolean lleva(Screen pantalla, String letra) {
 		return pantalla.getTitle().visit((estilo, texto) -> propia(estilo) && ((FontDescription.Resource) estilo.getFont()).id().getPath().equals(letra) ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
 	}
 

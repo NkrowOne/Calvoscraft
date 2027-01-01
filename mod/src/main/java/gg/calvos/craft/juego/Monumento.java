@@ -45,6 +45,8 @@ public enum Monumento implements StringRepresentable {
 	public static final int FASES = 5;
 	/** Lo que se pide por cada jugador que ha venido esta semana, y cuántos se cuentan como mínimo. */
 	private static final int POR_JUGADOR = 1000, MINIMO = 3;
+	/** Lo que queda siempre por aportar cuando se rebaja una meta, para que la fase la complete alguien. */
+	private static final int RESTO = 500;
 	/** Al terminar una obra, los días que el regalo de Ivy es doble. Empiezan al día siguiente, para que cuenten enteros también para quien ya ha recogido el de hoy. */
 	private static final int FIESTA = 3;
 	/** Los días que pasan desde que se termina una obra hasta que empieza la siguiente. */
@@ -52,15 +54,19 @@ public enum Monumento implements StringRepresentable {
 	private static final int CADA = 20 * 20;
 	private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("d 'de' MMMM", Locale.of("es", "ES"));
 
-	/** Se guarda con las cuentas. La meta se fija al empezar cada fase, para que no cambie a mitad. */
+	/** Se guarda con las cuentas. La meta se fija al empezar cada fase y nunca sube a mitad (ver {@link #rebajar}). */
 	static final class Estado {
 		/** La primera obra está siempre empezada. */
 		boolean empezada;
 		int fase;
 		int lleva;
 		int meta;
+		/** El lunes de la semana en que se fijó o se revisó la meta, o 0 si aún no se ha revisado nunca. */
+		long semana;
 		/** El día en que se terminó. */
 		long fin;
+		/** Si los premios por puesto piden una aportación mínima: no en las obras que se terminaron antes de pedirla. */
+		boolean conMinimo;
 	}
 
 	/** Con lo que se guarda, y el nombre de sus modelos. */
@@ -156,9 +162,19 @@ public enum Monumento implements StringRepresentable {
 	public int meta() {
 		Estado e = this.estado();
 		if (e.meta == 0) {
-			e.meta = POR_JUGADOR * Math.max(MINIMO, Parcelas.activos());
+			e.meta = porGente();
+			e.semana = Economia.semana();
 		}
 		return e.meta;
+	}
+
+	private static int porGente() {
+		return POR_JUGADOR * Math.max(MINIMO, Parcelas.activos());
+	}
+
+	/** Lo que hay que haber aportado, como mínimo, para los premios por puesto. */
+	int minimo() {
+		return this.terminada() && !this.estado().conMinimo ? 0 : Recompensas.MINIMO;
 	}
 
 	/** Si ya se sabe que se va a hacer: las que están empezadas y la siguiente a la última terminada. Las demás no se anuncian. */
@@ -217,6 +233,7 @@ public enum Monumento implements StringRepresentable {
 		if (servidor.getTickCount() % CADA != 0) {
 			return;
 		}
+		actual().rebajar(servidor);
 		Monumento m = pendiente();
 		if (m == null || Economia.hoy() < m.inicio()) {
 			return;
@@ -225,6 +242,25 @@ public enum Monumento implements StringRepresentable {
 		Parcelas.guardar();
 		Estatua.de(m).actualizar(servidor.overworld(), false);
 		anunciar("Empieza la obra " + m.de() + ".", "Está " + m.donde + " y la levantamos entre todos. Quien aporte monedas recibirá premios.", true);
+	}
+
+	/** Una vez por semana, la meta baja si ha venido menos gente que cuando se fijó. Se comparan semanas, así que vale aunque el servidor no estuviera encendido el lunes. */
+	private void rebajar(MinecraftServer servidor) {
+		Estado e = this.estado();
+		if (this.terminada() || e.meta == 0 || e.semana == Economia.semana()) {
+			return;
+		}
+		int pide = Math.max(porGente(), e.lleva + RESTO);
+		// Las metas de antes de guardar la semana esperan al lunes siguiente.
+		boolean baja = e.semana > 0 && pide < e.meta;
+		if (baja) {
+			e.meta = pide;
+		}
+		e.semana = Economia.semana();
+		Parcelas.guardar();
+		if (baja) {
+			Estatua.de(this).actualizar(servidor.overworld(), false);
+		}
 	}
 
 	/** Nunca se cobra más de lo que falta para completar la fase. @return lo que ha aportado, o 0 si no se puede */
@@ -245,6 +281,7 @@ public enum Monumento implements StringRepresentable {
 			e.lleva = e.meta = 0;
 			if (this.terminada()) {
 				e.fin = Economia.hoy();
+				e.conMinimo = true;
 			}
 		}
 		Parcelas.aportar(id, this, n);
@@ -266,7 +303,7 @@ public enum Monumento implements StringRepresentable {
 			Estatua.de(m).preparar(CalvosCraft.servidor().overworld());
 		}
 		anunciar(this.titular() + " está " + (this.femenino ? "terminada" : "terminado") + ".",
-			"Los cinco que más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura. Desde mañana, el regalo diario de Ivy será doble durante tres días."
+			(Recompensas.primeros(this).isEmpty() ? "" : "Quienes más han aportado ya tienen su figura en la plaza. Los tres primeros reciben además la miniatura. ") + "Desde mañana, el regalo diario de Ivy será doble durante tres días."
 				+ (m == null ? "" : " La obra siguiente, " + m.el() + ", empieza el " + m.fecha() + "."), false);
 	}
 

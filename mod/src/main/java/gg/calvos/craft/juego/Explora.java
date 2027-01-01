@@ -26,6 +26,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +43,8 @@ public final class Explora {
 	static final int SITIO = 25;
 	/** Lo que se puede cobrar en un día por lo que se repite: construcciones, cabecillas y tesoros. La primera de cada clase va aparte. */
 	private static final int TOPE = 300;
+	/** Cada cuántos lugares nuevos se da una tirada gratis de la Calvomática. */
+	private static final int ESCALON = 10;
 	private static final int CADA = 20;
 	/** A cuántos bloques de sus muros se da por visitada, y cuánto separa a dos que se cobran seguidas. */
 	private static final int MARGEN = 2, SEPARADAS = 96;
@@ -56,6 +61,8 @@ public final class Explora {
 		}
 	}
 
+	/** La clase de las de Roguelike Dungeons: el mod no las genera como las demás construcciones, así que las reconoce {@link PlanoMazmorras}. */
+	static final String MAZMORRA = "mazmorra";
 	/** Se quedan fuera las que no se distinguen del paisaje: pozos, postes, escombros, fósiles y cámaras naturales. */
 	private static final Pattern FUERA = Pattern.compile("buried_treasure|nether_fossil|guide_post|supply_cache|:well_|rubble|cave_chamber|bee_hive|very_small|:rift|lava_pool|warped_pool|soul_fire|mns:sword");
 	/** En este orden: cada construcción es de la primera clase que la admite. */
@@ -89,7 +96,8 @@ public final class Explora {
 		new Clase("cripta", "una cripta", "Cripta", "Bajo tierra", "Varias salas con criaturas y cofres al final.", "skeleton_skull", 100, "crypt|catacomb|dungeon|sunken_tower|toxic_lair|bunker"),
 		new Clase("mina", "una mina abandonada", "Mina", "Bajo tierra", "Las telarañas anuncian arañas venenosas.", "iron_pickaxe", 50, "mineshaft|mining_outpost|refinery|miner_hut"),
 		new Clase("ruinas", "unas ruinas", "Ruinas", "En casi todas partes", "Lleva un pincel: puede haber restos en la grava.", "mossy_stone_bricks", 40, "ruin|remnant_"),
-		new Clase("casa", "una casa aislada", "Casa aislada", "En montañas y cuevas", "Alguien prefirió vivir lejos de todos.", "oak_door", 40, "cabin|lodge|_hut|underground_house")
+		new Clase("casa", "una casa aislada", "Casa aislada", "En montañas y cuevas", "Alguien prefirió vivir lejos de todos.", "oak_door", 40, "cabin|lodge|_hut|underground_house"),
+		new Clase(MAZMORRA, "una mazmorra", "Mazmorra", "Bajo una torre de piedra", "En la última planta te espera un jefe.", "spawner", 200, "(?!)")
 	);
 
 	private static final Map<Structure, Optional<Clase>> CUAL = new IdentityHashMap<>();
@@ -114,15 +122,28 @@ public final class Explora {
 
 	// --- Lo que se cobra --------------------------------------------------------------------------------------
 
-	/** Lo que aún puede cobrar hoy por lo que se repite. */
-	static int resta(UUID id) {
+	/** Lo que aún puede cobrar hoy por lo que se repite, con lo del tesoro. */
+	static int queda(UUID id) {
 		Parcelas.Cuenta c = Parcelas.cuenta(id);
 		return c.diaLibre == Economia.hoy() ? Math.max(0, TOPE - c.libre) : TOPE;
 	}
 
+	/** Lo que aún puede cobrar hoy por construcciones y cabecillas. Lo del tesoro se le guarda hasta que lo abre o se le pasa: si no, explorar mucho dejaría sin mapa. */
+	static int resta(UUID id) {
+		int queda = queda(id);
+		return Tesoros.pendiente(id) && queda >= Tesoros.PAGA ? queda - Tesoros.PAGA : queda;
+	}
+
 	/** Paga lo que se repite. @return lo que cobra */
 	static int cobrar(UUID id, int cuanto, String motivo) {
-		int n = Math.min(cuanto, resta(id));
+		return pagar(id, Math.min(cuanto, resta(id)), motivo);
+	}
+
+	static int cobrarTesoro(UUID id) {
+		return pagar(id, Math.min(Tesoros.PAGA, queda(id)), "Tesoros");
+	}
+
+	private static int pagar(UUID id, int n, String motivo) {
 		if (n > 0) {
 			Parcelas.cambiar(id, c -> {
 				c.libre = (c.diaLibre == Economia.hoy() ? c.libre : 0) + n;
@@ -141,6 +162,42 @@ public final class Explora {
 			Identifier id = nivel.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(k);
 			return id == null || FUERA.matcher(id.toString()).find() ? Optional.empty() : CLASES.stream().filter(c -> c.cuales.matcher(id.toString()).find()).findFirst();
 		}).orElse(null);
+	}
+
+	/** De cada construcción que puede salir en ese mundo, su clase. */
+	static Map<Structure, String> clases(ServerLevel nivel, ChunkGeneratorStructureState estado) {
+		Map<Structure, String> m = new IdentityHashMap<>();
+		estado.possibleStructureSets().forEach(s -> s.value().structures().forEach(e -> {
+			Clase c = clase(nivel, e.structure().value());
+			if (c != null) {
+				m.put(e.structure().value(), c.clave);
+			}
+		}));
+		return m;
+	}
+
+	/** Cómo se guarda la que se ha visitado. */
+	static String sitio(ServerLevel nivel, String clave, ChunkPos trozo) {
+		return nivel.dimension().identifier().getPath() + ":" + clave + ":" + trozo.x() + ":" + trozo.z();
+	}
+
+	/** Las de ese trozo que son de esa clase, si las hay. */
+	static List<StructureStart> en(ServerLevel nivel, ChunkAccess trozo, String clave) {
+		return trozo.getAllStarts().values().stream().filter(e -> e.isValid() && clase(nivel, e.getStructure()) instanceof Clase c && c.clave.equals(clave)).toList();
+	}
+
+	static boolean dentro(StructureStart e, BlockPos p) {
+		return e.getPieces().stream().anyMatch(x -> x.getBoundingBox().inflatedBy(MARGEN).isInside(p));
+	}
+
+	/** «una aldea». */
+	static String nombre(String clave) {
+		return CLASES.stream().filter(c -> c.clave.equals(clave)).map(Clase::nombre).findFirst().orElse("un lugar");
+	}
+
+	/** «Aldea». */
+	static String rotulo(String clave) {
+		return CLASES.stream().filter(c -> c.clave.equals(clave)).map(Clase::rotulo).findFirst().orElse("Lugar");
 	}
 
 	public static void tick(MinecraftServer servidor) {
@@ -164,12 +221,17 @@ public final class Explora {
 		String sitio = null;
 		for (StructureStart e : nivel.structureManager().startsForStructure(p.getX() >> 4, p.getZ() >> 4, x -> clase(nivel, x) != null)) {
 			Clase suya = clase(nivel, e.getStructure());
-			String este = nivel.dimension().identifier().getPath() + ":" + suya.clave + ":" + e.getChunkPos().x() + ":" + e.getChunkPos().z();
+			String este = sitio(nivel, suya.clave, e.getChunkPos());
 			// Si hay una dentro de otra, primero la que no conoce.
-			if ((cual == null || c.mundo.contains(cual.clave)) && !c.sitios.contains(este) && e.getPieces().stream().anyMatch(x -> x.getBoundingBox().inflatedBy(MARGEN).isInside(p))) {
+			if ((cual == null || c.mundo.contains(cual.clave)) && !c.sitios.contains(este) && dentro(e, p)) {
 				cual = suya;
 				sitio = este;
 			}
+		}
+		PlanoMazmorras.Mazmorra m = PlanoMazmorras.aqui(nivel, p);
+		if (m != null && (cual == null || c.mundo.contains(cual.clave)) && !c.sitios.contains(sitio(nivel, MAZMORRA, m.trozo()))) {
+			cual = CLASES.getLast();
+			sitio = sitio(nivel, MAZMORRA, m.trozo());
 		}
 		if (cual == null) {
 			DENTRO.remove(j.getUUID());
@@ -191,6 +253,7 @@ public final class Explora {
 			Parcelas.anotar("Lugares del mundo", x.paga);
 		});
 		ULTIMA.put(j.getUUID(), j.position());
+		int tiradas = premiar(j);
 		if (!Notificaciones.quiere(j, Notificaciones.Tipo.LUGARES)) {
 			return;
 		}
@@ -198,8 +261,27 @@ public final class Explora {
 		int van = van(j);
 		if (!Peticiones.avisar(j, new AvisoPayload("mundo:" + x.clave, "salvaje", "Lugar del mundo · " + van + " de " + CLASES.size(), x.rotulo, "+¤" + x.paga, x.dice, A_LA_VISTA))) {
 			LogroDeSerie.mostrar(j, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(x.icono))), "Lugar: " + x.rotulo);
-			j.sendSystemMessage(Texto.aviso("&aHas descubierto " + x.nombre + ": &e+¤" + x.paga + "&f. " + x.dice + " ").append(Texto.boton("&a[Ver más lugares]", "/descubrir mundo", "&7Conoces " + van + " de " + CLASES.size())));
+			j.sendSystemMessage(Texto.aviso("&aHas descubierto " + x.nombre + ": &e+¤" + x.paga + "&f. " + x.dice + " " + (tiradas > 0 ? premio(van, tiradas) + " " : "")).append(Texto.boton("&a[Ver más lugares]", "/descubrir mundo", "&7Conoces " + van + " de " + CLASES.size())));
+		} else if (tiradas > 0) {
+			Peticiones.avisar(j, new AvisoPayload("mundo:premio", "calvomatica", TITULO, van + " lugares", tiradas == 1 ? "Tirada gratis" : tiradas + " tiradas gratis", "Úsala en la Calvomática.", A_LA_VISTA));
 		}
+	}
+
+	/** Las tiradas gratis de los escalones que ha alcanzado y no ha recibido, también los de antes de que existieran. @return cuántas */
+	private static int premiar(ServerPlayer j) {
+		int toca = van(j) / ESCALON, tiradas = toca - Parcelas.cuenta(j.getUUID()).mundoPremios;
+		if (tiradas <= 0) {
+			return 0;
+		}
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.fichas += tiradas;
+			c.mundoPremios = toca;
+		});
+		return tiradas;
+	}
+
+	private static String premio(int van, int tiradas) {
+		return "&a&lYa conoces " + van + " lugares. &fTienes &d" + (tiradas == 1 ? "una tirada gratis" : tiradas + " tiradas gratis") + " &fen la Calvomática.";
 	}
 
 	private static void otra(ServerPlayer j, Clase x, String sitio) {
@@ -216,9 +298,15 @@ public final class Explora {
 		return (int) CLASES.stream().filter(x -> Parcelas.cuenta(j.getUUID()).mundo.contains(x.clave)).count();
 	}
 
+	/** Los que conoce y los que hay. */
+	static int[] cuantos(ServerPlayer j) {
+		return new int[] {van(j), CLASES.size()};
+	}
+
 	static void abrir(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		int van = van(j);
+		int van = van(j), tiradas = premiar(j), escalon = (van / ESCALON + 1) * ESCALON;
+		String premio = tiradas > 0 ? "\n" + premio(van, tiradas) : escalon <= CLASES.size() ? " Con " + escalon + " lugares, &duna tirada gratis&f." : "";
 		List<ActionButton> botones = new ArrayList<>();
 		botones.add(Proteccion.ciudad(j)
 			? boton("spyglass", "&a&lExplorar", "&7Viaja a un lugar al azar", 150, orden("/salvaje"))
@@ -226,6 +314,7 @@ public final class Explora {
 		botones.add(Tesoros.tiene(j)
 			? boton("filled_map", "&e&lMapa del tesoro", "&7Una flecha te guía hasta el cofre", 150, orden("/tesoro"))
 			: boton("compass", "&eLugares de la ciudad", "&7Los que hay dentro de la muralla", 150, orden("/descubrir ciudad")));
+		botones.add(Rumores.boton(j));
 		// Primero los que faltan y, de cada grupo, los que se encuentran antes: los que menos pagan.
 		CLASES.stream().sorted(Comparator.comparing((Clase x) -> c.mundo.contains(x.clave)).thenComparingInt(x -> x.paga)).forEach(x -> {
 			boolean ya = c.mundo.contains(x.clave);
@@ -235,7 +324,7 @@ public final class Explora {
 		Ventanas.abrir(
 			j, "&l" + TITULO, true, DialogAction.CLOSE,
 			List.of(
-				Ventanas.texto("&fVisita construcciones fuera de la ciudad. La primera de cada tipo da un premio mayor, y las siguientes, &e¤" + SITIO + "&f."),
+				Ventanas.texto("&fVisita construcciones fuera de la ciudad. La primera de cada tipo da un premio mayor, y las siguientes, &e¤" + SITIO + "&f." + premio),
 				Ventanas.barra(van, CLASES.size(), "&e" + van + " de " + CLASES.size() + " &flugares descubiertos")
 			),
 			List.of(), botones, boton("Cerrar", null, 100, null), 2

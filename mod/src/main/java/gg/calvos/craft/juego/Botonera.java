@@ -16,6 +16,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
@@ -67,6 +68,8 @@ abstract class Botonera extends ChestMenu {
 	/** Cuándo contestó por última vez, y lo que puede tardar en llegarle, en ticks. */
 	private int contestado = -1000;
 	private static final int DE_CAMINO = 20;
+	/** Si ya se le ha vuelto a enviar la casilla de la mano: ver {@link #broadcastChanges}. */
+	private boolean repasado;
 
 	Botonera(int id, Inventory inventario, ServerPlayer j) {
 		super(MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(HUECOS), 6);
@@ -161,7 +164,23 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, la figura de la cabecera, como en {@link Titulos}, o null si se sabe por el título. */
+	protected String figura() {
+		return null;
+	}
+
+	/** En Bedrock, cómo se ve si no es una lista, o null. */
+	protected Aspecto aspecto(String frase) {
+		return null;
+	}
+
 	private void enviar(String frase) {
+		Aspecto a = this.aspecto(frase);
+		if (a != null) {
+			a.mandar(() -> this.stillValid(this.jugador), () -> {
+			});
+			return;
+		}
 		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
 		List<Formularios.Boton> botones = new ArrayList<>(), ultimos = new ArrayList<>();
 		for (int n = 0; n < HUECOS; n++) {
@@ -187,7 +206,7 @@ abstract class Botonera extends ChestMenu {
 			}
 		}
 		botones.addAll(ultimos);
-		Formularios.lista(this.jugador, this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
+		Formularios.lista(this.jugador, this.figura(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
 		});
 	}
 
@@ -405,6 +424,19 @@ abstract class Botonera extends ChestMenu {
 		} else {
 			this.sendAllDataToRemote();
 		}
+	}
+
+	/** Al abrirlo con un clic en un bloque, el servidor le envía después lo que lleva en la mano, y su objeto se vería encima del botón que ocupa esa casilla. */
+	@Override
+	public void broadcastChanges() {
+		if (!this.repasado && this.jugador.containerMenu == this) {
+			this.repasado = true;
+			int mano = PIE + this.jugador.getInventory().getSelectedSlot();
+			if (this.slots.get(mano).container != this.jugador.getInventory()) {
+				this.jugador.connection.send(new ClientboundContainerSetSlotPacket(this.containerId, this.incrementStateId(), mano, this.slots.get(mano).getItem()));
+			}
+		}
+		super.broadcastChanges();
 	}
 
 	@Override

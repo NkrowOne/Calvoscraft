@@ -69,6 +69,24 @@ public final class BotonesDibujados {
 		return nombre == null ? null : Marca.leer(nombre).get("boton");
 	}
 
+	/** El botón dibujado en ese punto cuando no cae en ningún hueco: entre las filas del inventario y la de la mano hay una franja sin ellos, y un botón grande la cruza por el centro. */
+	public static Slot entreHuecos(AbstractContainerScreen<?> pantalla, double x, double y) {
+		if (!MenusPropios.es(pantalla)) {
+			return null;
+		}
+		for (Slot s : pantalla.getMenu().slots) {
+			String b = cual(s);
+			String[] q = b == null ? null : b.split("/");
+			if (q != null && q.length == 5 && s.isActive()) {
+				double dx = x * 10 - Integer.parseInt(q[1]), dy = y * 10 - Integer.parseInt(q[2]);
+				if (dx >= 0 && dy >= 0 && dx < Integer.parseInt(q[3]) && dy < Integer.parseInt(q[4])) {
+					return s;
+				}
+			}
+		}
+		return null;
+	}
+
 	/** Con el origen en la esquina del cofre. */
 	public static void pintar(AbstractContainerScreen<?> pantalla, Slot hueco, GuiGraphicsExtractor g) {
 		if (!MenusPropios.es(pantalla)) {

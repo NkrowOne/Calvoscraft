@@ -128,6 +128,11 @@ public final class Descubre {
 		return Stream.concat(FIJOS.stream(), Monumento.anunciadas().stream().map(Descubre::estatua)).filter(l -> l.sitio.apply(j) != null).toList();
 	}
 
+	/** El de ese lugar, el mismo que en el minimapa, o null si no es ninguno. */
+	static String dibujo(String clave) {
+		return FIJOS.stream().anyMatch(l -> l.clave.equals(clave)) || Indicacion.lugar(clave).equals("estatuas") ? Indicacion.lugar(clave) : null;
+	}
+
 	private static Lugar cual(ServerPlayer j, String clave) {
 		return todos(j).stream().filter(l -> l.clave.equals(clave)).findFirst().orElse(null);
 	}
@@ -213,8 +218,7 @@ public final class Descubre {
 			return;
 		}
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
-			// Quien acaba de llegar tiene antes sus primeros pasos, salvo que haya pedido ir a un lugar.
-			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j) || Seguimiento.estrena(j) && Seguimiento.lugar(j) == null) {
+			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j)) {
 				continue;
 			}
 			faltan(j).stream().filter(l -> en(j, l)).findFirst().ifPresent(l -> encontrar(j, l));

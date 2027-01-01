@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -45,6 +46,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Las misiones de los vecinos: cada historia son cinco capítulos y cada capítulo, una misión. Lo que piden está en calvoscraft/misiones.json
  * y lo que cuentan al terminar, en vecinos.json. Se lleva una a la vez y se completan como mucho cuatro al día.
+ * Con los mismos pasos funcionan los capítulos de la historia semanal ({@link Serie}) y los recados largos ({@link Recados}): cada uno es un {@link Cometido}.
  * Aquí se decide qué cuenta y cuándo; cómo se ve está en {@link MenuMisiones} y {@link Seguimiento}.
  */
 public final class Misiones {
@@ -90,8 +92,9 @@ public final class Misiones {
 		}
 	}
 
+	/** Los de la historia semanal y los recados dicen además quién los encarga y lo que cuenta al terminar; los de un vecino están en su historia. */
 	static final class Capitulo {
-		String titulo, pide;
+		String titulo, pide, quien, ofrece, despues;
 		List<Paso> pasos = List.of();
 		List<Entrega> entrega = List.of();
 	}
@@ -99,6 +102,31 @@ public final class Misiones {
 	static final class Historia {
 		String corto, premio, ofrece, espera, lista;
 		List<Capitulo> capitulos;
+	}
+
+	/**
+	 * Lo que encarga un vecino.
+	 *
+	 * @param clave lo que se guarda en {@link Parcelas.Cuenta#mision}: el vecino de quien es la historia, la semanal o un recado
+	 * @param n los capítulos que iban antes, y de cuántos
+	 */
+	record Cometido(String clave, String quien, Capitulo capitulo, int n, int de, int paga) {
+		boolean deSerie() {
+			return this.clave.equals(Serie.CLAVE);
+		}
+
+		boolean recado() {
+			return this.clave.startsWith(Recados.CLAVE);
+		}
+
+		boolean ultimo() {
+			return !this.recado() && this.n == this.de - 1;
+		}
+
+		/** «Termina antes la misión de Paco» */
+		String nombre() {
+			return (this.recado() ? "el recado de " : "la misión de ") + corto(this.quien);
+		}
 	}
 
 	/** Lo que se acaba de cobrar por un capítulo, para enseñarlo. */
@@ -126,28 +154,35 @@ public final class Misiones {
 	private static final List<Integer> PAGA = new Gson().fromJson(DATOS.get("paga"), new TypeToken<List<Integer>>() { }.getType());
 	private static final Map<String, Historia> HISTORIAS = new Gson().fromJson(DATOS.get("vecinos"), new TypeToken<LinkedHashMap<String, Historia>>() { }.getType());
 	private static final Map<UUID, Marcha> MARCHAS = new HashMap<>();
+	/** Los que atienden un puesto con un botón para su misión. Los demás que atienden uno la ofrecen antes de abrirlo. */
+	private static final Set<String> EN_SU_TIENDA = Set.of("candela", "chema");
 
 	private Misiones() {
 	}
 
 	/** Al arrancar: si una misión pide algo que ya no existe, mejor saberlo que dejar a alguien sin poder terminarla. */
 	public static void comprobar() {
-		HISTORIAS.forEach((quien, h) -> h.capitulos.forEach(c -> {
-			for (Entrega e : c.entrega) {
-				boolean existe = e.item.startsWith("#")
-					? BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Identifier.parse(e.item.substring(1)))).iterator().hasNext()
-					: BuiltInRegistries.ITEM.getOptional(Identifier.parse(e.item)).isPresent();
-				if (!existe) {
-					CalvosCraft.LOG.error("La misión «{}» de {} pide algo que no existe: {}", c.titulo, quien, e.item);
-				}
+		Serie.preparar();
+		HISTORIAS.forEach((quien, h) -> h.capitulos.forEach(c -> comprobar(quien, c)));
+		Serie.capitulos().forEach(c -> comprobar(c.quien, c));
+		Recados.largos().forEach(c -> comprobar(c.quien, c));
+	}
+
+	private static void comprobar(String quien, Capitulo c) {
+		for (Entrega e : c.entrega) {
+			boolean existe = e.item.startsWith("#")
+				? BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Identifier.parse(e.item.substring(1)))).iterator().hasNext()
+				: BuiltInRegistries.ITEM.getOptional(Identifier.parse(e.item)).isPresent();
+			if (!existe) {
+				CalvosCraft.LOG.error("La misión «{}» de {} pide algo que no existe: {}", c.titulo, quien, e.item);
 			}
-			for (Paso p : c.pasos) {
-				List<String> sitios = p.sitios != null ? p.sitios : p.sitio != null ? List.of(p.sitio) : List.of();
-				if (sitios.stream().anyMatch(s -> !Lugares.existe(s))) {
-					CalvosCraft.LOG.error("La misión «{}» de {} lleva a un sitio que no existe: {}", c.titulo, quien, sitios);
-				}
+		}
+		for (Paso p : c.pasos) {
+			List<String> sitios = p.sitios != null ? p.sitios : p.sitio != null ? List.of(p.sitio) : List.of();
+			if (sitios.stream().anyMatch(s -> !Lugares.existe(s))) {
+				CalvosCraft.LOG.error("La misión «{}» de {} lleva a un sitio que no existe: {}", c.titulo, quien, sitios);
 			}
-		}));
+		}
 	}
 
 	private static Item objeto(String id) {
@@ -164,12 +199,12 @@ public final class Misiones {
 		return HISTORIAS.get(vecino);
 	}
 
-	/** Si su historia se conoce haciendo misiones. */
 	/** El nombre de pila de un vecino, tenga misiones o no, o de Ivy. */
 	static String corto(String vecino) {
 		return tiene(vecino) ? HISTORIAS.get(vecino).corto : vecino.equals("ivy") ? "Ivy" : Vecinos.nombre(vecino).split(" ")[0];
 	}
 
+	/** Si su historia se conoce haciendo misiones. */
 	public static boolean tiene(String vecino) {
 		return HISTORIAS.containsKey(vecino);
 	}
@@ -191,28 +226,67 @@ public final class Misiones {
 		return c.diaMisiones == Economia.hoy() ? Math.max(0, AL_DIA - c.misionesHoy) : AL_DIA;
 	}
 
+	/** Lo que está en marcha, o null. */
+	static Cometido enMarcha(UUID id) {
+		String clave = Parcelas.cuenta(id).mision;
+		return clave == null ? null : cometido(id, clave);
+	}
+
+	/** Lo siguiente que hay con esa clave, o null si está terminado, aún no ha llegado o ya no existe. */
+	static Cometido cometido(UUID id, String clave) {
+		return clave.equals(Serie.CLAVE) ? Serie.toca(id) : clave.startsWith(Recados.CLAVE) ? Recados.cometido(clave) : propio(id, clave);
+	}
+
+	/** El siguiente capítulo de la historia de ese vecino, o null si no tiene o ya está terminada. */
+	private static Cometido propio(UUID id, String vecino) {
+		if (!tiene(vecino) || terminada(id, vecino)) {
+			return null;
+		}
+		int n = hechos(id, vecino);
+		List<Capitulo> l = HISTORIAS.get(vecino).capitulos;
+		return new Cometido(vecino, vecino, l.get(n), n, l.size(), PAGA.get(Math.min(n, PAGA.size() - 1)));
+	}
+
+	/** Lo que trata ahora con ese vecino: lo que ya le ha encargado, el capítulo semanal si le toca contarlo o, si no, su propia historia. */
+	static Cometido con(UUID id, String vecino) {
+		Cometido activo = enMarcha(id);
+		if (activo != null && activo.quien.equals(vecino)) {
+			return activo;
+		}
+		Cometido semanal = Serie.toca(id);
+		return semanal != null && semanal.quien.equals(vecino) ? semanal : propio(id, vecino);
+	}
+
 	/** El vecino de la misión en marcha, o null. */
 	static String activa(UUID id) {
-		String v = Parcelas.cuenta(id).mision;
-		return v != null && tiene(v) && !terminada(id, v) ? v : null;
+		Cometido m = enMarcha(id);
+		return m == null ? null : m.quien;
+	}
+
+	static boolean conRecado(UUID id) {
+		Cometido m = enMarcha(id);
+		return m != null && m.recado();
 	}
 
 	/** El que está haciendo con ese vecino, o el siguiente. */
 	static Capitulo capitulo(UUID id, String vecino) {
-		return HISTORIAS.get(vecino).capitulos.get(Math.min(hechos(id, vecino), HISTORIAS.get(vecino).capitulos.size() - 1));
-	}
-
-	static int paga(UUID id, String vecino) {
-		return PAGA.get(Math.min(hechos(id, vecino), PAGA.size() - 1));
+		Cometido m = con(id, vecino);
+		return m == null ? HISTORIAS.get(vecino).capitulos.getLast() : m.capitulo;
 	}
 
 	public static Estado estado(ServerPlayer j, String vecino) {
-		UUID id = j.getUUID();
-		String activa = activa(id);
-		if (vecino.equals(activa)) {
+		return estado(j, con(j.getUUID(), vecino));
+	}
+
+	static Estado estado(ServerPlayer j, Cometido m) {
+		Cometido activo = enMarcha(j.getUUID());
+		if (m == null || activo != null && !activo.clave.equals(m.clave)) {
+			return Estado.NADA;
+		}
+		if (activo != null) {
 			return marcha(j).lista ? Estado.LISTA : Estado.EN_MARCHA;
 		}
-		return activa == null && tiene(vecino) && !terminada(id, vecino) && quedanHoy(id) > 0 ? Estado.DISPONIBLE : Estado.NADA;
+		return m.recado() || quedanHoy(j.getUUID()) > 0 ? Estado.DISPONIBLE : Estado.NADA;
 	}
 
 	private static Marcha marcha(ServerPlayer j) {
@@ -221,11 +295,11 @@ public final class Misiones {
 
 	/** El paso que toca, o null si no hay misión o solo falta entregar. */
 	static Paso paso(UUID id) {
-		String v = activa(id);
-		if (v == null) {
+		Cometido m = enMarcha(id);
+		if (m == null) {
 			return null;
 		}
-		List<Paso> l = capitulo(id, v).pasos;
+		List<Paso> l = m.capitulo.pasos;
 		int n = Parcelas.cuenta(id).paso;
 		return n < l.size() ? l.get(n) : null;
 	}
@@ -329,23 +403,27 @@ public final class Misiones {
 		j.sendSystemMessage(Texto.de(texto), true);
 	}
 
-	/** Cómo se llega a la misión en marcha: con la tecla de «Mi perfil», la que tenga puesta, o con el comando si juega sin el mod. */
-	private static Component dondeVerla(ServerPlayer j) {
+	/** Cómo se llega a la misión en marcha: con la tecla de «Mi perfil», la que tenga puesta, con el gesto en Bedrock o con el comando si juega sin el mod. */
+	private static Component dondeVerla(ServerPlayer j, Cometido m) {
+		String verla = m.recado() ? "verlo" : "verla";
+		if (AvisosBedrock.puede(j)) {
+			return Texto.de("&f. &eAgáchate y abre el inventario &fpara " + verla);
+		}
 		return ServerPlayNetworking.canSend(j, ListaPayload.TYPE)
-			? Texto.de("&f. Pulsa ").append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" &fpara verla"))
-			: Texto.de("&f. Escribe &e/perfil &fpara verla");
+			? Texto.de("&f. Pulsa ").append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" &fpara " + verla))
+			: Texto.de("&f. Escribe &e/perfil &fpara " + verla);
 	}
 
 	/** Al hacer clic en un vecino que tiene una historia pendiente y no abre su menú, se dice qué falta. */
 	private static void explicar(ServerPlayer j, String quien, boolean conocido) {
 		UUID id = j.getUUID();
-		String v = activa(id);
-		if (!tiene(quien) || terminada(id, quien) || quien.equals(v)) {
+		Cometido activo = enMarcha(id);
+		if (con(id, quien) == null || activo != null && quien.equals(activo.quien)) {
 			return;
 		}
-		if (v != null) {
+		if (activo != null) {
 			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
-			j.sendSystemMessage(Texto.de("&fTermina antes la misión de &e" + corto(v)).append(dondeVerla(j)), true);
+			j.sendSystemMessage(Texto.de("&fTermina antes &e" + activo.nombre()).append(dondeVerla(j, activo)), true);
 			Seguimiento.avisar(j);
 		} else if (quedanHoy(id) == 0) {
 			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
@@ -368,14 +446,17 @@ public final class Misiones {
 		Seguimiento.avisar(j);
 	}
 
-	static boolean aceptar(ServerPlayer j, String vecino) {
-		if (estado(j, vecino) != Estado.DISPONIBLE) {
+	static boolean aceptar(ServerPlayer j, Cometido m) {
+		if (estado(j, m) != Estado.DISPONIBLE) {
 			return false;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> {
-			c.mision = vecino;
+			c.mision = m.clave;
 			c.paso = 0;
 		});
+		if (m.deSerie()) {
+			Serie.avisado(j.getUUID());
+		}
 		empezarPaso(j);
 		if (parado(j)) {
 			correr(j);
@@ -410,7 +491,7 @@ public final class Misiones {
 	private static void fallar(ServerPlayer j, String motivo) {
 		marcha(j).limite = 0;
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
-		avisar(j, "&c" + motivo + " &fHabla con " + HISTORIAS.get(activa(j.getUUID())).corto + " para volver a intentarlo");
+		avisar(j, "&c" + motivo + " &fHabla con " + corto(activa(j.getUUID())) + " para volver a intentarlo");
 		Seguimiento.avisar(j);
 	}
 
@@ -448,11 +529,11 @@ public final class Misiones {
 		UUID id = j.getUUID();
 		String v = activa(id);
 		if (v == null) {
-			if (conocido && !atiende && estado(j, quien) == Estado.DISPONIBLE) {
+			if (conocido && !EN_SU_TIENDA.contains(quien) && estado(j, quien) == Estado.DISPONIBLE) {
 				MenuMisiones.abrir(j, quien);
 				return "";
 			}
-			if (conocido && !atiende && Recados.hablar(j, quien)) {
+			if (conocido && (Recados.hablar(j, quien) || !atiende && Rumores.hablar(j, quien))) {
 				return "";
 			}
 			if (!atiende) {
@@ -463,7 +544,7 @@ public final class Misiones {
 		Paso p = paso(id);
 		if (p != null && p.es("habla") && quien.equals(p.con)) {
 			if (parado(j)) {
-				avisar(j, "&fHabla primero con " + HISTORIAS.get(v).corto + " para empezar");
+				avisar(j, "&fHabla primero con " + corto(v) + " para empezar");
 				return null;
 			}
 			hecho(j);
@@ -485,6 +566,15 @@ public final class Misiones {
 		return null;
 	}
 
+	/** Abre su misión, si tiene una para él. @return si la tiene */
+	public static boolean ofrecer(ServerPlayer j, String quien) {
+		if (!Sesion.iniciada(j) || Obra.activa(j) || estado(j, quien) != Estado.DISPONIBLE) {
+			return false;
+		}
+		MenuMisiones.abrir(j, quien);
+		return true;
+	}
+
 	/** Una caricia a Nube. */
 	public static void acariciar(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
@@ -492,7 +582,7 @@ public final class Misiones {
 			return;
 		}
 		if (parado(j)) {
-			avisar(j, "&fHabla primero con " + HISTORIAS.get(activa(j.getUUID())).corto + " para empezar");
+			avisar(j, "&fHabla primero con " + corto(activa(j.getUUID())) + " para empezar");
 		} else if (p.lleva != null && !j.getMainHandItem().is(objeto(p.lleva)) && !j.getOffhandItem().is(objeto(p.lleva))) {
 			avisar(j, "&fSostén " + p.conque + " en la mano");
 		} else {
@@ -509,15 +599,14 @@ public final class Misiones {
 	/** Entrega lo que pedía, cobra y escucha cómo sigue la historia. @return lo que ha cobrado, o null si falta algo */
 	static Cobro entregar(ServerPlayer j) {
 		UUID id = j.getUUID();
-		String v = activa(id);
-		if (v == null || paso(id) != null || Obra.activa(j) || !todo(j, capitulo(id, v))) {
+		Cometido m = enMarcha(id);
+		if (m == null || paso(id) != null || Obra.activa(j) || !todo(j, m.capitulo)) {
 			return null;
 		}
-		Historia h = HISTORIAS.get(v);
-		int cual = hechos(id, v), paga = paga(id, v);
-		boolean fin = cual + 1 == h.capitulos.size();
+		int paga = m.paga;
+		boolean fin = m.ultimo();
 		List<ItemStack> vuelta = new ArrayList<>();
-		for (Entrega e : h.capitulos.get(cual).entrega) {
+		for (Entrega e : m.capitulo.entrega) {
 			int quedan = e.n;
 			for (ItemStack i : j.getInventory().getNonEquipmentItems()) {
 				if (quedan > 0 && e.vale(i)) {
@@ -533,39 +622,50 @@ public final class Misiones {
 			}
 		}
 		Parcelas.cambiar(id, c -> {
-			c.capitulos.put(v, cual + 1);
 			c.monedas += paga;
-			Parcelas.anotar("Misiones", paga);
-			c.misionesHoy = c.diaMisiones == Economia.hoy() ? c.misionesHoy + 1 : 1;
-			c.diaMisiones = Economia.hoy();
+			if (m.recado()) {
+				Recados.apuntar(c, m.clave);
+				Parcelas.anotar("Recados", paga);
+			} else {
+				c.capitulos.put(m.clave, m.n + 1);
+				Parcelas.anotar("Misiones", paga);
+				c.misionesHoy = c.diaMisiones == Economia.hoy() ? c.misionesHoy + 1 : 1;
+				c.diaMisiones = Economia.hoy();
+			}
+			if (fin && m.deSerie()) {
+				c.titulos.add(Serie.TITULO.clave());
+				c.fichas += Serie.TIRADAS;
+			}
 			c.mision = null;
 			c.paso = c.base = c.avance = 0;
 		});
 		Semana.sumar(j, "misiones", 1);
 		MARCHAS.remove(id);
 		vuelta.forEach(i -> Baul.entregar(j, i));
-		if (fin) {
-			Baul.entregar(j, premio(j, v));
+		if (fin && !m.deSerie()) {
+			Baul.entregar(j, premio(j, m.quien));
 		}
 		Mercado.asentar(j);
-		celebrar(j, v, h, paga, fin);
-		return new Cobro(paga, cual, fin);
+		celebrar(j, m, fin);
+		Recorrido.hecho(j, Recorrido.Sello.VECINO);
+		return new Cobro(paga, m.n, fin);
 	}
 
-	private static void celebrar(ServerPlayer j, String v, Historia h, int paga, boolean fin) {
-		Vec3 p = Vecinos.donde(v);
+	private static void celebrar(ServerPlayer j, Cometido m, boolean fin) {
+		Vec3 p = Vecinos.donde(m.quien);
 		if (p != null) {
 			j.level().sendParticles(fin ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, fin ? 60 : 16, 0.5, 0.6, 0.5, fin ? 0.3 : 0);
 		}
 		// Queda escrito, por si se cierra el menú sin leerlo.
-		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : "Capítulo completado") + ": &e¤" + paga + (fin ? " &fy &e" + h.premio : "") + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
+		String premio = !fin ? "" : m.deSerie() ? "&f, &e" + Serie.TIRADAS + " tiradas gratis &fy el título &e«" + Serie.TITULO.nombre() + "»" : " &fy &e" + HISTORIAS.get(m.quien).premio;
+		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : m.recado() ? "Recado completado" : "Capítulo completado") + ": &e¤" + m.paga + premio + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 		Seguimiento.avisar(j);
 		if (!fin) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);
 			return;
 		}
 		sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1);
-		Discord.ivy("📖 **" + j.getGameProfile().name() + "** ha completado la historia de " + Vecinos.nombre(v));
+		Discord.ivy("📖 **" + j.getGameProfile().name() + "** ha completado la historia " + (m.deSerie() ? "semanal, «" + Serie.titulo() + "»" : "de " + Vecinos.nombre(m.quien)));
 	}
 
 	/** Lo que lleva en la cabeza ese vecino. Quien no ve los modelos propios recibe un gorro teñido de su color. Ninguno protege. */
@@ -601,20 +701,21 @@ public final class Misiones {
 		}
 		Descubre.tick(servidor);
 		Seguimiento.tick(servidor);
+		Serie.tick(servidor);
 	}
 
 	/** Si ya solo queda ir a entregar. */
 	private static void mirar(ServerPlayer j) {
 		UUID id = j.getUUID();
-		String v = activa(id);
-		if (v == null) {
+		Cometido activo = enMarcha(id);
+		if (activo == null) {
 			return;
 		}
 		Marcha m = marcha(j);
-		boolean lista = paso(id) == null && !Obra.activa(j) && todo(j, capitulo(id, v));
+		boolean lista = paso(id) == null && !Obra.activa(j) && todo(j, activo.capitulo);
 		if (lista && !m.lista) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.4F);
-			avisar(j, (capitulo(id, v).entrega.isEmpty() ? "&aMisión cumplida. " : "&aYa tienes todos los objetos. ") + "&fVuelve con " + HISTORIAS.get(v).corto);
+			avisar(j, (!activo.capitulo.entrega.isEmpty() ? "&aYa tienes todos los objetos. " : activo.recado() ? "&aRecado cumplido. " : "&aMisión cumplida. ") + "&fVuelve con " + corto(activo.quien));
 		}
 		m.lista = lista;
 	}
@@ -718,7 +819,7 @@ public final class Misiones {
 		Semana.salir(j.getUUID());
 	}
 
-	/** Para arreglar a mano lo que haga falta: cuántos capítulos lleva con ese vecino. */
+	/** Para arreglar a mano lo que haga falta: cuántos capítulos lleva con ese vecino, o de la historia semanal. */
 	static void poner(ServerPlayer j, String vecino, int capitulos) {
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.capitulos.put(vecino, capitulos);

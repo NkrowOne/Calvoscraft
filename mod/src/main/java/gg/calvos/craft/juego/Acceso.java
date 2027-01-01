@@ -241,8 +241,6 @@ public final class Acceso {
 	public static void pulsar(ServerPlayer j, Identifier boton, Tag datos) {
 		if (boton.equals(Ventanas.SALIR)) {
 			j.connection.disconnect(Component.literal("¡Hasta luego!"));
-		} else if (boton.equals(Ventanas.AMIGO) && Sesion.iniciada(j)) {
-			Ventanas.amigo(j);
 		} else if (boton.equals(Ventanas.BAUL) && Sesion.iniciada(j) && Viajes.enCasa(j)) {
 			if (Obra.activa(j)) {
 				Obra.alternar(j);

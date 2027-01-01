@@ -114,7 +114,7 @@ public final class MapaPropio {
 	private String nota;
 	private float notaY;
 	/** El panel se está usando para añadir a un amigo; y si se han desplegado los que no están en línea. */
-	private boolean anade, ausentes;
+	private boolean anade, ausentes, enviadas;
 	/** Lo último que se ha pedido al servidor, y cuándo se escribió la última letra. */
 	private String pedido, escrito = "";
 	private long pedida, letra;
@@ -130,7 +130,7 @@ public final class MapaPropio {
 	private long espera, avisoHasta;
 	private String aviso;
 	/** De qué hablan esas respuestas. */
-	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|paquetes|voz|grupo)\\b"),
+	private static final Pattern RESPUESTA = Pattern.compile("\\b(casas?|lugar|combate|partida|juego|peticion|linea|jugador|monedas|enviar|enviado|ciudad|creativo|paquetes|voz|grupo|llamando|llamada)\\b"),
 		PETICION = Pattern.compile("\\b(tu|otra) peticion\\b");
 	/** A quién se le ha pedido un viaje, y hasta cuándo puede contestar. */
 	private static String pedidoA = "";
@@ -624,13 +624,22 @@ public final class MapaPropio {
 		}
 	}
 
-	private Runnable preguntarAnadir(Persona p) {
-		return this.preguntar("¿Añadir a " + p.nombre() + "?", "Podrá construir y abrir cofres en tus parcelas y en tus bases.", "Sí, añadir", VentanaPropia.ORO, () -> {
+	/** Le envía una solicitud o, si es esa persona quien espera respuesta, la acepta. Se puede cancelar: no hace falta preguntar. */
+	private Runnable anadir(Persona p) {
+		return () -> {
 			this.pedir(Que.ANADIR, p);
 			if (this.anade) {
 				this.anadir(false);
 			}
-		});
+		};
+	}
+
+	/** El permiso para construir no depende de ser amigos. */
+	private Opcion permiso(Persona p) {
+		boolean tiene = GentePropia.permisos.dados().contains(p.id());
+		return new Opcion(tiene ? "Retirarle el permiso para construir" : "Darle permiso para construir", VentanaPropia.BLANCO, tiene
+			? this.preguntar("¿Retirar el permiso a " + p.nombre() + "?", "No podrá construir ni abrir cofres en tus parcelas y en tus bases.", "Sí, retirarlo", VentanaPropia.CORAL, () -> this.pedir(Que.PERMITIR, p))
+			: this.preguntar("¿Dar permiso a " + p.nombre() + "?", "Podrá construir y abrir cofres en tus parcelas y en tus bases.", "Sí, dar permiso", VentanaPropia.ORO, () -> this.pedir(Que.PERMITIR, p)));
 	}
 
 	private void menuPersona(Persona p, float x, float y) {
@@ -640,7 +649,7 @@ public final class MapaPropio {
 		List<Opcion> botones = new ArrayList<>(), l = new ArrayList<>();
 		List<Accion> hace = new ArrayList<>();
 		if (nuevo) {
-			botones.add(new Opcion("Añadir a mis amigos", VentanaPropia.ORO, this.preguntarAnadir(p)));
+			botones.add(new Opcion("Aceptar la solicitud", VentanaPropia.ORO, this.anadir(p)));
 		} else if (p.enLinea()) {
 			botones.add(new Opcion("Ir a su lado", VentanaPropia.ORO, () -> this.pedirViaje("ir", n)));
 			botones.add(new Opcion("Que venga aquí", VentanaPropia.BLANCO, () -> this.pedirViaje("traer", n)));
@@ -655,15 +664,26 @@ public final class MapaPropio {
 		if (!nuevo) {
 			hace.add(new Accion("paquetes", "Enviar un paquete", () -> this.mandar("paquetes enviar " + n)));
 			hace.add(new Accion("monedas", "Enviar monedas", () -> Minecraft.getInstance().gui.setScreen(CasillaPropia.monedas(this.pantalla, n, cuantas -> this.mandar("pagar " + n + " " + cuantas)))));
-			if (p.enLinea() && !p.bedrock() && invitable(p.id())) { // En Bedrock no hay chat de voz.
-				hace.add(new Accion("mapa_voz", "Invitar a mi grupo de voz", () -> this.mandar("voicechat invite " + n)));
+			if (p.enLinea() && p.trato() == Trato.MUTUO && GentePropia.permisos != null) {
+				hace.add(new Accion("juegos", "Invitar a jugar", () -> this.orden("juegos invitar " + n)));
+			}
+			boolean llama = p.trato() == Trato.MUTUO && GentePropia.permisos != null;
+			if (p.enLinea() && !p.bedrock() && conVoz(p.id(), llama)) { // En Bedrock no hay chat de voz.
+				hace.add(llama ? new Accion("mapa_voz", "Llamar por voz", () -> this.mandar("amigos llamar " + n)) : new Accion("mapa_voz", "Invitar a mi grupo de voz", () -> this.mandar("voicechat invite " + n)));
 			}
 		}
 		if (p.trato() == Trato.MUTUO) {
 			l.add(new Opcion(p.escondido() ? "Mostrarle dónde estoy" : "Ocultarle dónde estoy", VentanaPropia.BLANCO, () -> this.pedir(Que.ESCONDERME, p)));
 		}
-		l.add(nuevo ? new Opcion("Descartar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p))
-			: new Opcion("Quitar de mis amigos", VentanaPropia.CORAL, this.preguntar("¿Quitar a " + n + "?", "Ya no construirá contigo ni os veréis en el mapa.", "Sí, quitar", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p))));
+		if (GentePropia.permisos != null && !nuevo) {
+			l.add(this.permiso(p));
+		}
+		l.add(switch (p.trato()) {
+			case TE_ANADIO -> new Opcion("Rechazar", VentanaPropia.CORAL, () -> this.pedir(Que.DESCARTAR, p));
+			case ESPERA -> new Opcion("Cancelar la solicitud", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p));
+			default -> new Opcion("Quitar de mis amigos", VentanaPropia.CORAL, this.preguntar("¿Quitar a " + n + "?", "Dejaréis de ser amigos y de veros en el mapa."
+				+ (GentePropia.permisos != null && GentePropia.permisos.dados().contains(p.id()) ? " Seguirá teniendo permiso para construir." : ""), "Sí, quitar", VentanaPropia.CORAL, () -> this.pedir(Que.QUITAR, p)));
+		});
 		this.abrirMenu(n, estado(p, a), l, x, y);
 		this.contacto = new Contacto(p, nuevo || botones.isEmpty() ? null : "Pedir un teletransporte", botones, hace);
 	}
@@ -672,23 +692,29 @@ public final class MapaPropio {
 		Minecraft.getInstance().gui.setScreen(new ChatScreen(orden, false));
 	}
 
-	/** Si se está en un grupo de Simple Voice Chat y esa persona no. Se le pregunta sin depender de él para compilar. */
-	private static boolean invitable(UUID quien) {
+	/**
+	 * Si se puede hablar con esa persona por Simple Voice Chat y aún no se comparte grupo. Se le pregunta sin depender de él para compilar.
+	 *
+	 * @param llama si basta con que los dos tengan voz; si no, hay que estar en un grupo al que invitarla
+	 */
+	private static boolean conVoz(UUID quien, boolean llama) {
 		try {
 			Object estados = Class.forName("de.maxhenkel.voicechat.voice.client.ClientManager").getMethod("getPlayerStateManager").invoke(null);
 			Object mio = estados == null ? null : estados.getClass().getMethod("getGroupID").invoke(estados);
-			return mio != null && !mio.equals(estados.getClass().getMethod("getGroup", UUID.class).invoke(estados, quien));
+			if (mio == null) {
+				return llama && estados != null && !(boolean) estados.getClass().getMethod("isDisconnected").invoke(estados) && !(boolean) estados.getClass().getMethod("isPlayerDisconnected", UUID.class).invoke(estados, quien);
+			}
+			return !mio.equals(estados.getClass().getMethod("getGroup", UUID.class).invoke(estados, quien));
 		} catch (ReflectiveOperationException | LinkageError e) {
 			return false; // Sin el chat de voz, o con otra versión.
 		}
 	}
 
-
 	private static String estado(Persona p, Amigo a) {
 		String aqui = p.enLinea() ? "En línea" : "Sin conexión";
 		return switch (p.trato()) {
-			case TE_ANADIO -> "Te ha añadido";
-			case ESPERA -> "Falta que te añada";
+			case TE_ANADIO -> "Espera tu respuesta";
+			case ESPERA -> "Solicitud enviada";
 			case MUTUO -> p.escondido() ? aqui + " · No ve dónde estás" : a != null ? donde(a.mundo(), a.x(), a.z()) : aqui;
 			default -> aqui + (p.bedrock() ? " · Bedrock" : "");
 		};
@@ -698,12 +724,12 @@ public final class MapaPropio {
 		Amigo a = sitio(p);
 		boolean nuevo = p.trato() == Trato.TE_ANADIO;
 		return new Fila("a" + p.id(), p.nombre(), estado(p, a), llano(p.nombre()), (q, x, y) -> retrato(q, p, x, y),
-			a != null && a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, nuevo ? "Añadir" : "Opciones", nuevo, nuevo ? this.preguntarAnadir(p) : null, () -> this.menuPersona(p, 0, 0));
+			a != null && a.mundo() == this.mundo() ? () -> this.centrar(a.x(), a.z()) : null, nuevo ? "Aceptar" : "Opciones", nuevo, nuevo ? this.anadir(p) : null, () -> this.menuPersona(p, 0, 0));
 	}
 
 	/** Alguien que aún no está en su lista. */
 	private Fila deJugador(Persona p) {
-		return new Fila("j" + p.id(), p.nombre(), estado(p, null), "", (q, x, y) -> retrato(q, p, x, y), null, "Añadir", true, this.preguntarAnadir(p), null);
+		return new Fila("j" + p.id(), p.nombre(), estado(p, null), "", (q, x, y) -> retrato(q, p, x, y), null, "Añadir", true, this.anadir(p), null);
 	}
 
 	/** Su cara, apagada si no está en línea. */
@@ -717,9 +743,9 @@ public final class MapaPropio {
 		}
 	}
 
-	/** Primero quien espera respuesta y, después, quien está más cerca. */
+	/** Primero quien espera respuesta; después, los amigos, empezando por quien está más cerca; y al final, quien aún no ha contestado. */
 	private List<Fila> amigos() {
-		return GentePropia.gente.amigos().stream().sorted(Comparator.comparingInt((Persona p) -> p.trato() == Trato.TE_ANADIO ? 0 : sitio(p) != null ? 1 : p.enLinea() ? 2 : 3)
+		return GentePropia.gente.amigos().stream().sorted(Comparator.comparingInt((Persona p) -> p.trato() == Trato.TE_ANADIO ? 0 : p.trato() == Trato.ESPERA ? 4 : sitio(p) != null ? 1 : p.enLinea() ? 2 : 3)
 			.thenComparingDouble(p -> {
 				Amigo a = sitio(p);
 				return a == null ? 0 : a.mundo() == this.mundo() ? Puntos.lejos(a.x(), a.z()) : Double.MAX_VALUE;
@@ -728,17 +754,24 @@ public final class MapaPropio {
 
 	private Grupo grupoAmigos(List<Fila> todos) {
 		List<Fila> l = new ArrayList<>(todos);
-		long fuera = GentePropia.gente.amigos().stream().filter(p -> !p.enLinea() && p.trato() != Trato.TE_ANADIO).count();
-		if (fuera > AUSENTES) {
-			if (!this.ausentes) {
-				l = new ArrayList<>(l.subList(0, l.size() - (int) fuera));
-			}
-			l.add(new Fila("ausentes", fuera + " sin conexión", "Tus otros amigos", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32),
-				null, this.ausentes ? "Ocultar" : "Ver", false, () -> this.ausentes = !this.ausentes, null));
-		}
+		int fuera = (int) GentePropia.gente.amigos().stream().filter(p -> !p.enLinea() && p.trato() == Trato.MUTUO).count();
+		int esperan = (int) GentePropia.gente.amigos().stream().filter(p -> p.trato() == Trato.ESPERA).count(), fin = l.size() - esperan;
+		plegar(l, fin, esperan, this.enviadas, "enviadas", " solicitudes enviadas", "Sin respuesta", () -> this.enviadas = !this.enviadas); // De atrás adelante: así no se mueve lo que falta.
+		plegar(l, fin - fuera, fuera, this.ausentes, "ausentes", " sin conexión", "Tus otros amigos", () -> this.ausentes = !this.ausentes);
 		l.add(new Fila("anadir", "Añadir un amigo", "Busca su nombre", "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, "Buscar", todos.isEmpty(), () -> this.anadir(true), null));
 		boolean oculto = GentePropia.gente.oculto();
-		return new Grupo("Amigos", l, null, todos.isEmpty() ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
+		return new Grupo("Amigos", l, null, GentePropia.gente.amigos().stream().noneMatch(p -> p.trato() == Trato.MUTUO) ? null : new Lado(oculto ? "ocultar" : "ver", oculto ? "No me ven" : "Me ven", oculto, () -> this.pedir(Que.OCULTARME, null)));
+	}
+
+	/** Si son muchas, esas filas se juntan en una que las despliega. */
+	private static void plegar(List<Fila> l, int desde, int cuantas, boolean abiertas, String id, String nombre, String detalle, Runnable cambia) {
+		if (cuantas <= AUSENTES) {
+			return;
+		}
+		if (!abiertas) {
+			l.subList(desde, desde + cuantas).clear();
+		}
+		l.add(desde + (abiertas ? cuantas : 0), new Fila(id, cuantas + nombre, detalle, "", (p, x, y) -> p.figura("amigos", x - 16, y - 16, 32), null, abiertas ? "Ocultar" : "Ver", false, cambia, null));
 	}
 
 	/** Los jugadores que ha encontrado el servidor para lo que se ve escrito, sin los que ya están en la lista. */
@@ -1217,9 +1250,10 @@ public final class MapaPropio {
 			return;
 		}
 		boolean seguro = this.menuTitulo.startsWith("¿") && !this.menuTitulo.startsWith("¿Añadir");
-		List<String> detalle = Tarjetas.partir(p, "fina_10", this.menuDetalle, MENU - 24, 2);
+		float w = Math.clamp(p.mide("gruesa_13", this.menuTitulo) + 26, MENU, CONTACTO);
+		List<String> detalle = Tarjetas.partir(p, "fina_10", this.menuDetalle, w - 24, 2);
 		float mas = 13 * (detalle.size() - 1);
-		float w = MENU, h = 46 + mas + this.menu.size() * (OPCION + 4) + 8;
+		float h = 46 + mas + this.menu.size() * (OPCION + 4) + 8;
 		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
 		VentanaPropia.tintar(seguro ? Tinte.ALERTA : Tinte.AZUL);
 		this.zona(x, y, w, h, null, null);
@@ -1254,8 +1288,12 @@ public final class MapaPropio {
 	/** El menú de una persona: su cara, la petición de teletransporte, lo que se le puede enviar y, debajo, las opciones de siempre. */
 	private void contacto(Pintor p, Contacto c) {
 		int cabecera = 56, filas = (c.acciones.size() + 2) / 3;
-		float w = CONTACTO, h = cabecera + 12 + (c.pide == null ? 0 : 22) + (c.botones.isEmpty() ? 0 : 34 + 10) + filas * (ACCION + 7) + 4 + this.menu.size() * (OPCION + 4) + 8;
-		float x = Math.clamp(this.menuX, 6, p.ancho - w - 6), y = Math.clamp(this.menuY, 6, p.alto - h - 6);
+		float w = CONTACTO, resto = cabecera + 12 + (c.pide == null ? 0 : 22) + (c.botones.isEmpty() ? 0 : 34 + 10) + 4 + this.menu.size() * (OPCION + 4) + 8;
+		if (resto + filas * (ACCION + 7) > p.alto - 12) { // En una pantalla baja, más ancho y con cuatro por fila.
+			filas = (c.acciones.size() + 3) / 4;
+			w += 80;
+		}
+		float h = resto + filas * (ACCION + 7), x = Math.clamp(this.menuX, 6, Math.max(6, p.ancho - w - 6)), y = Math.clamp(this.menuY, 6, Math.max(6, p.alto - h - 6));
 		VentanaPropia.tintar(Tinte.AZUL);
 		this.zona(x, y, w, h, null, null);
 		VentanaPropia.marco(p, x, y, w, h);

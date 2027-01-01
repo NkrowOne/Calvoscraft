@@ -51,6 +51,16 @@ public final class Visible {
 		}
 	}
 
+	/** Un administrador en modo invisible, o quien aún no se ha identificado. */
+	static boolean oculto(ServerPlayer j) {
+		try {
+			return ESTA != null && (boolean) ESTA.invoke(null, j);
+		} catch (ReflectiveOperationException e) {
+			CalvosCraft.LOG.error("No se sabe si {} está oculto", j.getScoreboardName(), e);
+			return true;
+		}
+	}
+
 	public static void alEntrar(ServerPlayer j, Runnable aviso) {
 		if (Sesion.iniciada(j)) {
 			aviso.run();

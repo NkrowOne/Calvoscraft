@@ -47,7 +47,7 @@ public final class Novedades {
 	private record Cambio(String texto, String solo) {
 	}
 
-	private record Apartado(String icono, String titulo, String solo, List<Cambio> cambios) {
+	private record Apartado(String icono, String dibujo, String titulo, String solo, List<Cambio> cambios) {
 	}
 
 	/** @param version el número que se enseña, «2.0»; las anteriores a la 2.0 no llevan, y es null */
@@ -85,7 +85,7 @@ public final class Novedades {
 				for (JsonElement c : a.getAsJsonArray("cambios")) {
 					cambios.add(c.isJsonObject() ? new Cambio(c.getAsJsonObject().get("texto").getAsString(), solo(c.getAsJsonObject())) : new Cambio(c.getAsString(), null));
 				}
-				apartados.add(new Apartado(a.get("icono").getAsString(), a.get("titulo").getAsString(), solo(a), cambios));
+				apartados.add(new Apartado(a.get("icono").getAsString(), a.has("dibujo") ? a.get("dibujo").getAsString() : null, a.get("titulo").getAsString(), solo(a), cambios));
 			}
 			l.add(new Actualizacion(id, o.has("version") ? o.get("version").getAsString() : null, LocalDate.parse((o.has("fecha") ? o.get("fecha") : publicadas.get(id)).getAsString()), o.has("resumen") ? o.get("resumen").getAsString() : null, apartados));
 		}
@@ -131,7 +131,7 @@ public final class Novedades {
 		conocer(j);
 		MutableComponent linea = Texto.destacado("novedades", "&f&lNovedades&f: " + todas.getFirst().resumen + ". ");
 		if (Bedrock.es(j)) {
-			linea.append(Texto.de("Escribe &e/novedades &fpara verlas todas."));
+			linea.append(Texto.boton("&a[Ver todas]", "/novedades", "&7/novedades"));
 		} else if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
 			// La tecla que tenga puesta en Controles; de serie, F1.
 			linea.append(Texto.de("Pulsa ")).append(Component.keybind("key.calvoscraft.novedades").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" para verlas todas."));
@@ -163,7 +163,7 @@ public final class Novedades {
 		for (Apartado p : a.apartados) {
 			List<String> cambios = p.cambios.stream().filter(c -> c.solo == null || c.solo.equals(juega)).map(Cambio::texto).toList();
 			if ((p.solo == null || p.solo.equals(juega)) && !cambios.isEmpty()) {
-				cuerpo.add(apartado(p.icono, p.titulo, cambios));
+				cuerpo.add(apartado(p.dibujo == null ? p.icono : p.icono + ";dibujo=" + p.dibujo, p.titulo, cambios));
 			}
 		}
 		List<ActionButton> botones = new ArrayList<>();
@@ -188,7 +188,7 @@ public final class Novedades {
 	}
 
 	/** Con el modpack, una ficha con su objeto; sin él, el título y una línea por cambio. */
-	/** @param icono el objeto que lo acompaña y, si se quiere, detrás «;fondo=» y una foto (herramientas/generar_fondos.py) */
+	/** @param icono el objeto que lo acompaña y, si se quiere, detrás, «;dibujo=» y uno de los de los botones (ver Dibujo) o «;fondo=» y una foto (herramientas/generar_fondos.py) */
 	static DialogBody apartado(String icono, String titulo, List<String> cambios) {
 		MutableComponent t = Component.empty().append(Marca.poner(Texto.de("&6&l" + titulo), "titulo"));
 		for (String c : cambios) {

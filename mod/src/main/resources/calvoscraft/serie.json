@@ -1,0 +1,181 @@
+{
+	"titulo": "¿Quién ha sido?",
+	"paga": 100,
+	"capitulos": [
+		{
+			"quien": "paco",
+			"titulo": "Alguien me ha pagado",
+			"ofrece": "Me ha pasado una desgracia: me han pagado. ¿Me ayudas?",
+			"pide": "Anoche me dejaron en la puerta un sobre con lo que me debe don Anselmo desde marzo. Dentro había un botón. Pregúntale a él, a ver si ha sido.",
+			"pasos": [
+				{"tipo": "habla", "con": "anselmo", "que": "Pregunta a don Anselmo por el sobre", "dice": "¿Que yo he pagado? ¡Eso es una calumnia! Yo no pago ni las rondas que pido. Y no me mires la pinza del abrigo: es por el viento."},
+				{"tipo": "visita", "que": "Pregunta en el Banco de Pelo", "sitio": "BANCO DE PELO", "dice": "En el Banco de Pelo nadie ha sacado dinero esta semana. Tampoco lo ha metido: aquí solo guardan pelo."},
+				{"tipo": "adivina", "que": "Averigua quién ha pagado", "pregunta": "Alguien paga la deuda de otro, de noche y sin firmar. ¿Qué clase de persona hace algo así?", "opciones": ["Una buena persona", "Un inspector de Hacienda", "Un cobrador muy torpe"], "falla": "Esos se llevan el dinero, no lo traen. Piensa en algo más raro."}
+			],
+			"despues": "¿Una buena persona? ¿Aquí? No me asustes. En veinte años de oficio me han pagado tarde, mal y con un queso, pero nunca sin pedirlo yo antes. Hoy duermo con el sobre debajo de la almohada y con un ojo abierto. Guárdame tú el botón, que me da miedo. Espera. ¿Has oído ese grito? Es Maruja. Y Maruja solo grita así cuando ve al casero o cuando ve a un cliente."
+		},
+		{
+			"quien": "maruja",
+			"titulo": "Huele a limpio",
+			"ofrece": "¡Han entrado en mi peluquería! ¡Y han fregado! ¿Me ayudas?",
+			"pide": "A Paco le pagan una deuda sin firmar y a mí me friegan la peluquería de madrugada. ¡Aquí está pasando algo! Ve allí y busca pistas.",
+			"pasos": [
+				{"tipo": "visita", "que": "Busca pistas en la peluquería", "sitio": "PELUQUERÍA (CERRADA)", "dice": "Han fregado la peluquería, el portal de al lado y media calle. Junto al cubo hay una escama plateada."},
+				{"tipo": "adivina", "que": "Averigua de quién es la escama", "pregunta": "Me han fregado el suelo de proa a popa, huele a mar y hay una escama. ¿Quién ha entrado?", "opciones": ["Un pescador", "Una sirena muy limpia", "Un dragón pequeño"], "falla": "Claro, y ha dejado el tridente en el paragüero. Piensa en alguien del barrio."},
+				{"tipo": "habla", "con": "fermin", "que": "Pregunta a Fermín por la escama", "dice": "¿Fregar yo? Pregúntale a mi mujer si sé dónde está la fregona. ¿Y esa escama? Será de otro pez. Hay muchos. En el mar, digo."}
+			],
+			"despues": "Fermín dice que no ha sido, y su mujer lo jura por sus hijos: ese hombre no ha cogido una fregona en la vida. Dos años esperando a que entre alguien por esa puerta, y cuando por fin entra, friega y se va. ¡Sin lavarse la cabeza ni nada! He preguntado a todas mis clientas por el botón de Paco. O sea, a nadie. Y ahora don Anselmo ha reunido a todo el barrio: dice que lo suyo es mucho peor."
+		},
+		{
+			"quien": "anselmo",
+			"titulo": "La baldosa",
+			"ofrece": "¡Me han arreglado una baldosa! ¡A mí! ¿Me ayudas?",
+			"pide": "A Paco le pagan, a Maruja le friegan y a mí me arreglan la baldosa de la fuente. ¡Once años llevaba quejándome de ella! Averigua quién ha sido.",
+			"pasos": [
+				{"tipo": "visita", "que": "Examina la baldosa de la fuente", "sitio": "FUENTE", "dice": "La baldosa ya no se mueve, y brilla que da gusto. Debajo hay un tapete de ganchillo doblado en cuatro."},
+				{"tipo": "habla", "con": "pura", "que": "Enseña el tapete a la abuela Pura", "dice": "¿Un tapete hecho a mano, con un punto finísimo y un gusto exquisito? Ni idea de quién puede ser, corazón."}
+			],
+			"entrega": [
+				{"que": "Papel para las denuncias", "item": "minecraft:paper", "n": 6}
+			],
+			"despues": "Pura dice que no sabe nada, y Pura no miente: es abuela. ¿Y yo de qué me quejo ahora por las mañanas? Queda fundada la Comisión contra los Favores. Presidente, yo. Secretario, yo. Tú, todo lo demás. Y dame ese botón, que lo guardo yo. ¿Cómo que no? ¿Qué insinúas? ¡La pinza la llevo porque está de moda! Y ahora silencio, que viene Chema con la saca vacía. Vacía. Este barrio se hunde."
+		},
+		{
+			"quien": "chema",
+			"titulo": "Cuarenta cartas, ni un error",
+			"ofrece": "Me han repartido todo el correo. ¡Y bien! ¿Me ayudas?",
+			"pide": "Quien hace favores a escondidas ha vuelto: anoche vació mi saca y entregó todas las cartas. Pregunta a Iker, a Candela y a Gus si les llegó la suya.",
+			"pasos": [
+				{"tipo": "habla", "con": "iker", "que": "Pregunta a Iker por su carta", "dice": "¡Me ha llegado el carné de un gimnasio que cerró hace ocho años! Venía con una horquilla, para que no se abriera."},
+				{"tipo": "habla", "con": "candela", "que": "Pregunta a Candela por su carta", "dice": "Me ha llegado la postal de mi hermana. Ya sabía lo que ponía: Chema me la contó en enero."},
+				{"tipo": "habla", "con": "gus", "que": "Pregunta a Gus por su carta", "dice": "Tres facturas, y en mi puerta. Quien las trajo sabe dónde vive cada uno, con quién y quién se hace el dormido cuando llaman."},
+				{"tipo": "habla", "con": "ivy", "que": "Enseña la horquilla a Ivy", "dice": "Mía no es. Y si repartiera yo el correo, habría horario. Pregunta a Lucía: se pasa la noche despierta, mirando por un telescopio."}
+			],
+			"despues": "Cuarenta cartas y ni un error. Eso no lo hace un cartero, eso lo hace un monstruo. ¿Sabes lo que me ha dicho un vecino al verme? «Por fin». Veinte años de servicio y me llevo un «por fin». La horquilla no es de Ivy. Y Maruja dice que no la ha visto en su vida. Me lo ha dicho tres veces. Pero lo de Lucía es verdad: de noche lo ve todo. Y esta mañana, al cruzarse conmigo, ha bajado la persiana."
+		},
+		{
+			"quien": "lucia",
+			"titulo": "El piano con piernas",
+			"ofrece": "Anoche vi algo por el telescopio. Y no era un cometa.",
+			"pide": "Alguien hace favores de noche y creo que lo he visto. Sube a la noria a oscuras, a ver cuánto se distingue, y mira la Luna para ajustar la vista.",
+			"pasos": [
+				{"tipo": "noria", "que": "Sube a la noria de noche", "n": 5, "noche": true},
+				{"tipo": "mira", "que": "Mira la Luna", "a": "luna", "n": 3},
+				{"tipo": "adivina", "que": "Interpreta lo que vio Lucía", "pregunta": "A las 3:12 vi un piano que cruzaba la plaza. Debajo llevaba dos piernas. ¿Cómo lo explicas?", "opciones": ["Alguien lo llevaba a cuestas", "El piano tenía prisa", "Era un piano de media cola"], "falla": "Es una hipótesis. Pero los pianos no tienen rodillas, lo he consultado."}
+			],
+			"despues": "A las 3:12, un piano con piernas. A las 3:40, una persona en camisón que regaba balcones. A las 4:05, alguien con casco que salía del Café Brillo silbando. Podrían ser varias personas, pero lo he descartado: en esta ciudad no puede haber más de una buena. Por cierto, me ha escrito la Luna: «Perdona la tardanza, vivo lejos». El sobre tiene una mancha de chorizo. No sabía que allí hubiera. Oye, ¿por qué ha cerrado Toño el café?"
+		},
+		{
+			"quien": "tono",
+			"titulo": "La cucharilla número doce",
+			"ofrece": "Ha vuelto la cucharilla. He cerrado el café. ¿Me ayudas?",
+			"pide": "Los favores han llegado a mi casa: anoche me devolvieron la cucharilla que faltaba desde marzo. Ve al café, cuéntalas todas y mira bien la nueva.",
+			"pasos": [
+				{"tipo": "visita", "que": "Cuenta las cucharillas del café", "sitio": "CAFÉ BRILLO", "dice": "Hay doce. Once son iguales. La otra tiene rosca, pesa medio kilo y venía envuelta en papel de la panadería."},
+				{"tipo": "habla", "con": "nuria", "que": "Pregunta a Nuria por la rosca", "dice": "¿Con rosca? Como todas las buenas. Así no se caen dentro de la taza. Bueno, te dejo, que tengo una tuerca al fuego."}
+			],
+			"entrega": [
+				{"que": "Palos para hacer una silla", "item": "minecraft:stick", "n": 3}
+			],
+			"despues": "¿Tú sabes las copas que he vendido yo contando lo de la cucharilla? Tenía misterio, tenía culpable y tenía final abierto. Ahora tengo doce cucharillas y ninguna conversación. Pues se acabó. Con tus palos he hecho una silla de tres patas y la he dejado en la plaza, con un cartel: «Está rota y nos gusta así». Nadie que haga favores podrá resistirse. Iker vigilará toda la noche. Dice que dormir es de flojos."
+		},
+		{
+			"quien": "iker",
+			"titulo": "La trampa de la silla",
+			"ofrece": "¡Hoy cazamos a quien hace los favores! ¿Vienes?",
+			"pide": "Toño ha dejado una silla rota en la plaza para cazar a quien hace favores a escondidas. ¡Vigílala sin moverte y, cuando vuelvas, a correr!",
+			"pasos": [
+				{"tipo": "quieto", "que": "Vigila la silla junto a la fuente", "sitio": "FUENTE", "n": 20},
+				{"tipo": "carrera", "que": "Persigue a la sombra", "sitios": ["FUENTE", "MUSICALVOS"], "tramos": ["Persigue a la sombra hasta la fuente", "Persigue a la sombra hasta Musicalvos"], "segundos": 65}
+			],
+			"despues": "¡Se nos han escapado! ¡Tres sombras, y una corría en zapatillas de casa! Pero mira la silla: anoche tenía tres patas y ahora tiene siete. Una es un remo. Otra, una barra de pan. Otra pesa ocho kilos y esa, eh, no sé de quién es. ¡Esto no lo ha hecho una persona, lo ha hecho medio barrio! Y fíjate en la última pata: le están saliendo hojas. Remedios lleva toda la mañana silbando y mirando al suelo."
+		},
+		{
+			"quien": "remedios",
+			"titulo": "Una pata con hojas",
+			"ofrece": "Ay, qué vergüenza. Acércate, que te lo cuento bajito.",
+			"pide": "La silla rota amaneció con siete patas, y a una le salen hojas. Esa la puse yo, ¡pero solo esa! Mira qué etiquetas han puesto en el hotel.",
+			"pasos": [
+				{"tipo": "visita", "que": "Lee las etiquetas del Hotel Ivy", "sitio": "HOTEL IVY", "dice": "Cada maceta del hotel tiene una etiqueta en latín. La del cactus dice «Noli me tangere». Alguien ha escrito debajo: «Que pincha»."},
+				{"tipo": "habla", "con": "lucia", "que": "Pregunta a Lucía por el latín", "dice": "¿En latín, sin una falta y con la letra tan bonita? Qué persona tan culta. No tengo ni idea de quién puede ser."},
+				{"tipo": "cuenta", "que": "Repón la madera: planta 4 árboles", "stat": "planta", "n": 4}
+			],
+			"despues": "Pues sí: la que riega los balcones de noche soy yo. En camisón, que es lo más fresco. Y a Berto le dejé un geranio en la puerta, para agradecerle las etiquetas. Estaban en clave: ¿de quién iban a ser? Pues no eran suyas. ¡Le di las gracias a quien no era! ¿Y si no soy la única? Berto se ha encerrado con una pizarra y doce ovillos de hilo rojo. Lo de los balcones no se lo digas, que le hace mucha ilusión investigarlo."
+		},
+		{
+			"quien": "berto",
+			"titulo": "El hilo rojo",
+			"ofrece": "Pasa y cierra. He unido a todo el barrio con un hilo.",
+			"pide": "Remedios agradeció un favor a quien no se lo había hecho. ¿Y si les ha pasado a todos? Pregunta a Lucía, a Chema y a Maruja, en ese orden.",
+			"pasos": [
+				{"tipo": "habla", "con": "lucia", "que": "Pregunta a Lucía a quién agradeció", "dice": "En la carta de la Luna había un pétalo. Pensé en Remedios y le puse las etiquetas. No me mires así: yo también me ilusiono."},
+				{"tipo": "habla", "con": "chema", "que": "Pregunta a Chema a quién agradeció", "dice": "Repartieron mis cartas a las cuatro de la mañana. A esa hora solo hay una persona despierta. Y la Luna escribe con chorizo, sí."},
+				{"tipo": "habla", "con": "maruja", "que": "Pregunta a Maruja a quién agradeció", "dice": "Me fregaron la peluquería y también el portal que no era. Eso es muy de Chema. Así que le repartí las cartas: yo me sé la vida de todos."},
+				{"tipo": "adivina", "que": "Resuelve el caso con Berto", "pregunta": "Tengo una lista de víctimas y otra de sospechosos. Las he comparado y son la misma. ¿Quién ha sido?", "opciones": ["Todos", "Nadie", "La paloma"], "falla": "Eso escribí yo primero. Lee otra vez las dos listas."}
+			],
+			"despues": "¡Todos! Alguien recibe un favor, se equivoca de persona y se lo devuelve a quien no era. Y vuelta a empezar. A mí me dejaron un geranio de cuarenta kilos en la puerta. Pensé en Iker y le forré las pesas de papel de plata, contra las ondas. He unido todos los nombres con hilo rojo y me ha salido media bufanda. Solo falta saber quién empezó. El hilo llega hasta la fuente. Y Fermín está sentado encima."
+		},
+		{
+			"quien": "fermin",
+			"titulo": "Por fin ha picado",
+			"ofrece": "Me han pillado. Yo, en cambio, sigo sin pillar nada.",
+			"pide": "Vale, la peluquería la fregué yo. ¡Es que, después de nueve años, saqué de la fuente una empanada! Averigua quién me la colgó del anzuelo.",
+			"pasos": [
+				{"tipo": "cuenta", "que": "Pesca 3 peces para comparar", "stat": "pesca", "n": 3},
+				{"tipo": "adivina", "que": "Compara la captura de Fermín", "pregunta": "La mía salió del agua caliente, con cebolla y con el borde trenzado. ¿De dónde venía?", "opciones": ["De un horno", "Del fondo del mar", "De un pez muy preparado"], "falla": "Eso le dije yo a mi mujer, y no coló."},
+				{"tipo": "habla", "con": "candela", "que": "Pregunta a Candela por la empanada", "dice": "¿Una empanada de masa fina y borde trenzado? Primera noticia. ¿Y te la comiste entera? ¿Te gustó? No, por nada. Por curiosidad."}
+			],
+			"despues": "Nueve años con la caña, y lo primero que saco viene con sofrito. Lloré, no me da vergüenza decirlo. Dentro había un pelo, y un pelo solo puede venir de una peluquería. Por eso le fregué el suelo a Maruja, de proa a popa. ¡Y resulta que el pelo era del gato de Ivy! Otro que da las gracias a quien no es. Candela calla, pero hoy ha abierto tarde y en su horno se oyen golpes. Desde dentro."
+		},
+		{
+			"quien": "candela",
+			"titulo": "Conchi no duerme",
+			"ofrece": "A mi masa madre le han dado algo y no duerme. ¿Me ayudas?",
+			"pide": "Sí, la empanada de Fermín se la colgué yo. Pero alguien dio de cenar a Conchi, mi masa madre, y no duerme. Averigua qué tomó y tráeme trigo.",
+			"pasos": [
+				{"tipo": "adivina", "que": "Averigua qué le dieron a Conchi", "pregunta": "Conchi sube, baja, habla muy deprisa y a las cuatro quiere limpiar la cocina. ¿Qué ha tomado?", "opciones": ["Café", "Una tila", "Malas compañías"], "falla": "Con eso estaría más tranquila. Piensa en algo que quite el sueño."},
+				{"tipo": "habla", "con": "tono", "que": "Pregunta a Toño por el café", "dice": "¿Café a una masa? ¿Quién haría una cosa así? Con leche templada y un corazón en la espuma, además. ¿Y Candela qué dijo? ¿Sonrió?"}
+			],
+			"entrega": [
+				{"que": "Trigo", "item": "minecraft:wheat", "n": 24}
+			],
+			"despues": "Toño ha confesado. La cucharilla venía en papel de mi panadería, pensó que era cosa mía y quiso darme las gracias. ¡Con un café doble a mi Conchi! He tenido que hacer pan para toda la provincia. Yo encontré un corcho en el suelo, pensé en la caña de Fermín y le colgué la empanada. Pero era el corcho del vino de Toño. Y la cucharilla no es mía, que tiene rosca. ¿Tú conoces a alguien que le ponga rosca a todo?"
+		},
+		{
+			"quien": "nuria",
+			"titulo": "Ni un solo crujido",
+			"ofrece": "La noria ya no cruje. ¿Tú sabes el miedo que da eso?",
+			"pide": "Sí, la cucharilla de Toño la hice yo, con un tornillo. Pero a mí me han engrasado la noria. Sube, escucha y mira después qué hay debajo.",
+			"pasos": [
+				{"tipo": "noria", "que": "Sube a la noria y escucha", "n": 20},
+				{"tipo": "visita", "que": "Busca pistas al pie de la noria", "sitio": "NORIA", "dice": "Debajo de la cabina seis hay un vaso del Café Brillo y un paño que huele a cera para calvas."},
+				{"tipo": "habla", "con": "paco", "que": "Enseña el paño a Paco", "dice": "Es mío. El sobre tenía una mancha de grasa, pensé en Nuria y le di cera a la noria. A las ocho cabinas. Despacito y con cariño."}
+			],
+			"despues": "¡Cera de calvas! Por eso la gente baja de la cabina sin querer. Yo vi el vaso, pensé en Toño y le hice la cucharilla. ¡Qué listos somos todos! A ver si me aclaro: Paco me lo hizo a mí, yo a Toño, Toño a Candela, y así hasta Berto e Iker. Por esa punta del hilo solo queda el sobre de Paco, con su botón. Pero hay otra punta: Iker subió un piano a un cuarto piso. Y desde entonces, por esa ventana no para de sonar."
+		},
+		{
+			"quien": "gus",
+			"titulo": "Un cuarto sin ascensor",
+			"ofrece": "Tengo un piano en casa y no es mío. ¿Me ayudas?",
+			"pide": "Todo el barrio ha dado las gracias a quien no era. A mí me subieron un piano a casa, de noche. Averigua de dónde salió y quién cargó con él.",
+			"pasos": [
+				{"tipo": "visita", "que": "Busca el piano en Musicalvos", "sitio": "MUSICALVOS", "dice": "En Musicalvos falta un piano. En su sitio hay una nota: «¡Vuelvo a por el taburete!». El papel está sudado."},
+				{"tipo": "habla", "con": "iker", "que": "Pregunta a Iker por el piano", "dice": "¡Cuatro pisos con el piano a la espalda! Con el papel de plata, mis pesas sonaban a campanillas. Y pensé: música, Gus. ¡Qué piernas!"},
+				{"tipo": "habla", "con": "lola", "que": "Pregunta a Lola si lo quiere", "dice": "¿Mi piano lo tiene Gus? Ay, madre. Que se lo quede, pero que toque con guantes. De boxeo."}
+			],
+			"despues": "Encima del piano había un tapete de ganchillo y pensé en Pura. ¿En quién, si no? Así que entré de noche en la sastrería y le afiné la máquina de coser. Ahora hace los dobladillos en si bemol. Pero Pura dice que no fue ella, que todos los pianos del mundo vienen con tapete. Y se ha echado a reír. Yo creo que lo sabe todo desde el principio. Nos espera a todos en la plaza y ha pedido una sola cosa: que lleves tú el botón."
+		},
+		{
+			"quien": "pura",
+			"titulo": "El botón",
+			"ofrece": "Ven, corazón. Esto se arregla con hilo y aguja.",
+			"pide": "Todo el barrio ha devuelto favores a quien no era. Solo falta saber quién pagó a Paco. Enséñale el botón a don Anselmo y mira qué lleva en el abrigo.",
+			"pasos": [
+				{"tipo": "habla", "con": "anselmo", "que": "Enseña el botón a don Anselmo", "dice": "Vale, es mío. Pagué yo. ¡Una vez en la vida! Vi mi baldosa tan brillante que pensé en Paco y me emocioné. ¡Mira la que he liado!"},
+				{"tipo": "adivina", "que": "Averigua quién empezó", "pregunta": "Don Anselmo pagó a Paco porque le habían arreglado la baldosa. Y debajo había un tapete. ¿Quién empezó todo?", "opciones": ["La abuela Pura", "La baldosa", "El tapete, él solito"], "falla": "Casi, corazón. Piensa quién hace los tapetes en esta ciudad."},
+				{"tipo": "visita", "que": "Reúnete con todos en la fuente", "sitio": "FUENTE", "dice": "Junto a la fuente están todos los vecinos, mirando la baldosa. Nadie dice nada. Don Anselmo le pasa la pinza a Berto, que la guarda como prueba."}
+			],
+			"despues": "Sí, la baldosa la arreglé yo. Pero no fue un favor: es que tropezaba con ella y tengo un juanete. ¡Catorce favores por un juanete! Lo hemos hablado y mejor no repetirlo. Don Anselmo le ha pedido a Paco que le devuelva el dinero y ya vuelve a deberle desde marzo. Nuria ha aflojado una tuerca, para que cruja. Y Toño ha perdido otra vez la cucharilla. Todo en orden. Ah, te han dejado un regalo. No preguntes quién ha sido."
+		}
+	]
+}

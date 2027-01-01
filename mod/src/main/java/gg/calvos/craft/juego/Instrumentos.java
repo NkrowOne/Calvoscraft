@@ -43,7 +43,7 @@ public final class Instrumentos {
 
 	static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, null, frase.isEmpty() ? "Elige uno y pruébalo." : frase);
+		abrir(j, null, Trompeta.rebaja(j.getUUID()) ? "Lo prometido: ¤" + Trompeta.DESCUENTO + " menos." : frase.isEmpty() ? "Elige uno y pruébalo." : frase);
 	}
 
 	/** Con ese instrumento a la vista, o el primero. */
@@ -192,7 +192,7 @@ public final class Instrumentos {
 			if (o.como() != null || a.suyo()) {
 				return this.delObjeto(o);
 			}
-			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, null, j -> {
+			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, j -> {
 				String pega = Prueba.empezar(j, o);
 				if (pega != null) {
 					this.contestar(pega);
@@ -200,7 +200,7 @@ public final class Instrumentos {
 					j.closeContainer();
 					Concierto.ponerse(j, o);
 				}
-			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, "jukebox", j -> {
+			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
 				Feria.oir(j, o);
 				this.contestar("Así suena.");
 			}));

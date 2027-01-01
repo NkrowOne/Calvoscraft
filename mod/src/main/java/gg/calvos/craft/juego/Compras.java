@@ -1,10 +1,15 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
@@ -34,9 +39,22 @@ abstract class Compras extends Botonera {
 
 	// --- Lo que se contesta y lo que suena al comprar, igual en todas las tiendas --------------------------------------
 
-	/** Lo que se oye al comprar, o cuando no se puede. Solo lo oye quien compra; ninguno es una nota, que en Musicalvos se confundiría con un instrumento. */
+	private static final SoundEvent MONEDAS = propio("compra"), NUDILLOS = propio("falta");
+
+	private static SoundEvent propio(String cual) {
+		return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "tienda." + cual));
+	}
+
+	/**
+	 * Lo que se oye al comprar, unas monedas sobre el mostrador, o cuando no se puede, dos golpes de nudillos. Solo lo oye quien compra; ninguno es una nota, que en Musicalvos se confundiría con un instrumento.
+	 * Quien juega sin los gráficos del servidor oye en su lugar a un aldeano.
+	 */
 	static void sonar(ServerPlayer j, boolean bien) {
-		Misiones.sonar(j, bien ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.6F, bien ? 1.2F : 1);
+		if (PaqueteRecursos.tiene(j) || Bedrock.es(j)) {
+			Misiones.sonar(j, bien ? MONEDAS : NUDILLOS, 0.8F, 0.96F + 0.08F * j.getRandom().nextFloat());
+		} else {
+			Misiones.sonar(j, bien ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.6F, bien ? 1.2F : 1);
+		}
 	}
 
 	/** «Te faltan ¤20», sin punto: para los botones. */

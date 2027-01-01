@@ -9,9 +9,7 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -32,10 +30,12 @@ abstract class MenuEscaparate extends Botonera {
 	/** Las mismas cifras que en el generador. */
 	private static final int PASOS = 90, VISTA = 29;
 	private static final Lamina LAMINA = new Lamina("menu_escaparate.json", "escaparate");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC9D3EA, TINTA = 0x3A2408, ORO = 0xFFD66E, TUYO = 0x3E7F5A;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC9D3EA, TINTA = 0x3A2408, ORO = 0xFFD66E, REBAJA = 0x7FE09A, TUYO = 0x3E7F5A;
 	/** La ficha de la derecha: dónde empieza el texto y lo que puede medir. */
 	private static final int FICHA = 102, ANCHO = 65, RENGLONES = 8;
 	private static final int POR_FILA = 9, FILAS = 2;
+	/** Dónde empieza cada pestaña y cuánto mide, según cuántas haya: las mismas medidas que en el generador. */
+	private static final int[][] DOS = {{5, 81}, {90, 81}}, TRES = {{5, 54}, {61, 54}, {117, 54}}, CUATRO = {{5, 37}, {44, 32}, {78, 45}, {125, 46}};
 	/** Desde este precio hay que hacer clic dos veces, como en el resto de las tiendas. */
 	protected static final int CARO = Compras.CARO;
 
@@ -48,17 +48,16 @@ abstract class MenuEscaparate extends Botonera {
 
 	enum Tono { ORO, VERDE, GRIS, AZUL }
 
-	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. @param icono el que lleva en la lista de Bedrock, o null para el del propio artículo */
-	record Accion(String texto, Tono tono, String icono, Consumer<ServerPlayer> hacer) {
+	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. */
+	record Accion(String texto, Tono tono, Consumer<ServerPlayer> hacer) {
 	}
 
 	protected int pestana;
 	private String elegido;
 	private String armado;
 	private int paso;
-	/** En Bedrock: si está eligiendo el color, y el dibujo de los botones que no son un artículo. */
+	/** En Bedrock: si está eligiendo el color. */
 	private boolean colores;
-	private final Map<Integer, String> imagenes = new HashMap<>();
 	private final ResolvableProfile cara;
 
 	protected MenuEscaparate(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
@@ -95,6 +94,15 @@ abstract class MenuEscaparate extends Botonera {
 		return -1;
 	}
 
+	/** Lo que cuesta sin descuento. */
+	protected int antes(Articulo a) {
+		return this.cuesta(a);
+	}
+
+	private boolean rebajado(Articulo a) {
+		return !a.suyo && this.cuesta(a) < this.antes(a);
+	}
+
 	/** En la lista de Bedrock, lo que distingue a ese artículo antes de su precio, o nada. */
 	protected String detalle(Articulo a) {
 		return "";
@@ -103,6 +111,16 @@ abstract class MenuEscaparate extends Botonera {
 	/** Lo que se prueba el jugador: cómo va en su espalda. Null si no es para llevar puesto, y entonces gira solo. */
 	protected Puesta puesta(Articulo a) {
 		return null;
+	}
+
+	/** En qué casilla de las dos filas va cada uno. */
+	protected int lugar(int n) {
+		return n;
+	}
+
+	/** El color de su casilla mientras no es suyo, o -1. */
+	protected int fondo(Articulo a) {
+		return -1;
 	}
 
 	/** El color elegido de los doce, o -1 si lo que se ve no se tiñe. */
@@ -153,9 +171,18 @@ abstract class MenuEscaparate extends Botonera {
 		return t.name().toLowerCase(java.util.Locale.ROOT);
 	}
 
+	/** La casilla que hay bajo ese punto. */
+	private static int columna(double x) {
+		return (int) Math.round((x - 7) / 18);
+	}
+
 	private double[] deLaPestana(int k) {
-		int ancho = this.pestanas().size() == 3 ? 54 : 81;
-		return new double[] {5 + k * (ancho + (ancho == 54 ? 2 : 4)), ancho};
+		int[] c = (switch (this.pestanas().size()) {
+			case 2 -> DOS;
+			case 3 -> TRES;
+			default -> CUATRO;
+		})[k];
+		return new double[] {c[0], c[1]};
 	}
 
 	@Override
@@ -167,11 +194,12 @@ abstract class MenuEscaparate extends Botonera {
 		Articulo a = this.elegido();
 		MutableComponent t = Toldo.cabecera(this.jugador, this.puesto(), this.nombre(), frase, false).append(LAMINA.pieza(d.getAsJsonObject("cuerpo").getAsJsonArray(this.puesto()).get(this.articulos().size() <= POR_FILA ? 1 : 0).getAsString()));
 		List<String> pestanas = this.pestanas();
+		boolean estrecha = pestanas.size() > 3;
 		for (int k = 0; k < pestanas.size(); k++) {
 			double[] c = this.deLaPestana(k);
 			boolean esta = k == this.pestana;
-			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonArray(esta ? "elegida" : this.puesto()).get(c[1] == 54 ? 0 : 1).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
-				.append(LAMINA.centrar("escaparate_pestana", 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
+			t.append(LAMINA.en(d.getAsJsonObject("pestana").getAsJsonObject(esta ? "elegida" : this.puesto()).get(String.valueOf((int) c[1])).getAsString(), (int) c[0], (int) c[1] + 1, 0xFFFFFF))
+				.append(LAMINA.centrar(estrecha ? "escaparate_pestana_chica" : "escaparate_pestana", estrecha ? 6 : 7, c[0] + c[1] / 2, pestanas.get(k), esta ? TINTA : CLARO));
 		}
 		List<Articulo> l = this.articulos();
 		boolean estante = l.size() <= POR_FILA;
@@ -180,6 +208,8 @@ abstract class MenuEscaparate extends Botonera {
 				this.etiqueta(t, n, l.get(n));
 			} else if (l.get(n).suyo) {
 				t.append(this.casilla("relleno", n, TUYO));
+			} else if (this.fondo(l.get(n)) >= 0) {
+				t.append(this.casilla("material", n, this.fondo(l.get(n))));
 			}
 			if (l.get(n).clave.equals(a.clave)) {
 				t.append(this.casilla("cerco", n, ORO));
@@ -189,7 +219,7 @@ abstract class MenuEscaparate extends Botonera {
 		for (int k = 0; k < Math.min(2, nombre.size()); k++) {
 			t.append(LAMINA.escribir("escaparate_nombre" + (nombre.size() == 1 ? 1 : k), 8.5, FICHA, nombre.get(k), CLARO));
 		}
-		t.append(LAMINA.escribir("escaparate_tipo", 5.8, FICHA, a.tipo, a.color));
+		t.append(this.rebajado(a) ? LAMINA.escribir("escaparate_tipo", 5.8, FICHA, "Antes, ¤" + this.antes(a), REBAJA) : LAMINA.escribir("escaparate_tipo", 5.8, FICHA, a.tipo, a.color));
 		if (this.tinte() >= 0) {
 			t.append(LAMINA.pieza(d.get("colores").getAsString())).append(LAMINA.en(d.getAsJsonArray("color").get(this.tinte() / 4).getAsString(), 100 + 17 * (this.tinte() % 4), 17, 0xFFFFFF));
 		} else {
@@ -229,12 +259,13 @@ abstract class MenuEscaparate extends Botonera {
 		t.append(LAMINA.en(datos().getAsJsonObject("etiquetas").get(a.suyo ? "tuyo" : precio == 0 ? "premio" : "precio").getAsString(), 7 + 18 * n, 18, 0xFFFFFF));
 		if (precio > 0 && !a.suyo) {
 			boolean largo = precio > 9_999;
-			t.append(LAMINA.centrar(largo ? "escaparate_precio_largo" : "escaparate_precio", largo ? 5 : 6, 16 + 18 * n, String.valueOf(precio), precio > this.tengo() ? Toldo.GRIS : ORO));
+			t.append(LAMINA.centrar(largo ? "escaparate_precio_largo" : "escaparate_precio", largo ? 5 : 6, 16 + 18 * n, String.valueOf(precio), precio > this.tengo() ? Toldo.GRIS : this.rebajado(a) ? REBAJA : ORO));
 		}
 	}
 
 	private MutableComponent casilla(String cual, int n, int color) {
-		return LAMINA.en(datos().getAsJsonArray(cual).get(n / POR_FILA).getAsString(), 7 + 18 * (n % POR_FILA), 18, color);
+		int c = this.lugar(n);
+		return LAMINA.en(datos().getAsJsonArray(cual).get(c / POR_FILA).getAsString(), 7 + 18 * (c % POR_FILA), 18, color);
 	}
 
 	/** Dónde va cada botón: x, y, ancho y alto. */
@@ -252,76 +283,53 @@ abstract class MenuEscaparate extends Botonera {
 		}
 	}
 
-	/** En Bedrock: la sección entera o, si se ha tocado un artículo, lo que es y lo que se puede hacer con él. */
-	private void enLista() {
-		this.imagenes.clear();
-		int n = 0;
+	/** En Bedrock: los mismos artículos y botones, con la ficha de cada uno. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		Aspecto l = Aspecto.tienda(this.jugador, this.puesto(), this.nombre(), frase);
+		for (int k = 0; k < this.pestanas().size(); k++) {
+			int cual = k;
+			l.pestana(this.pestanas().get(k), k == this.pestana, () -> this.irA(cual));
+		}
 		if (this.colores) {
+			int n = 0;
 			for (String color : Mochila.COLORES.keySet()) {
-				int cual = n;
-				this.boton(n++, 1, 1, this.color(color, cual), x -> {
+				int cual = n++;
+				l.directo(Formularios.imagen(this.jugador, this.color(color, cual)), Character.toUpperCase(color.charAt(0)) + color.substring(1), () -> {
 					this.colores = false;
 					this.tenir(cual);
 				});
 			}
-			return;
+			return l;
 		}
-		if (this.elegido == null) {
-			for (int k = 0; k < this.pestanas().size(); k++) {
-				if (k != this.pestana) {
-					int cual = k;
-					this.boton(n++, 1, 1, this.seccion(k), x -> this.irA(cual));
-				}
+		Articulo elegido = this.elegido();
+		for (Articulo a : this.articulos()) {
+			int precio = this.cuesta(a);
+			List<Component> que = new ArrayList<>(List.of(Component.literal(a.tipo).withColor(a.color)));
+			if (!a.que.isEmpty()) {
+				que.add(linea("&7" + a.que));
 			}
-			for (Articulo a : this.articulos()) {
-				this.escaparate(n++, limpio(a), List.of(linea(this.precio(a))), x -> this.elegir(a.clave));
+			List<Aspecto.Toque> toques = new ArrayList<>();
+			for (Accion x : this.acciones(a)) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.valueOf(x.tono.name()), x.texto, () -> {
+					if (!a.clave.equals(this.elegido)) {
+						this.elegido = a.clave;
+						this.armado = null;
+					}
+					x.hacer.accept(this.jugador);
+				}));
 			}
-			return;
-		}
-		Articulo a = this.elegido();
-		this.poner(n++, a.que.isEmpty() ? icono(Items.PAPER, "&f&l" + a.nombre, "&7" + a.tipo) : icono(Items.PAPER, "&f&l" + a.nombre, "&7" + a.tipo, "&f" + a.que));
-		for (Accion x : this.acciones(a)) {
-			String texto = (x.tono == Tono.GRIS ? "&7" : x.tono == Tono.ORO ? "&a&l" : "&f") + x.texto;
-			ItemStack i = x.icono == null ? limpio(a) : new ItemStack(Items.PAPER);
-			i.set(DataComponents.CUSTOM_NAME, linea(texto));
-			i.setCount(1);
-			if (x.icono != null) {
-				this.imagenes.put(n, Formularios.imagen(x.icono));
+			if (this.tinte() >= 0 && toques.size() < 3) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Cambiar el color", () -> {
+					this.elegido = a.clave;
+					this.colores = true;
+					this.contestar("Elige un color.");
+				}));
 			}
-			this.boton(n++, 1, 1, i, x.hacer);
+			String detalle = this.rebajado(a) ? "Antes, ¤" + Texto.numero(this.antes(a)) : this.detalle(a);
+			l.articulo(a.icono, a.nombre + (detalle.isEmpty() ? "" : "\n" + detalle), Math.max(0, precio), a.suyo ? "Tuyo" : precio == 0 ? "Premio" : null, a.suyo || precio <= this.tengo(), que, toques, a.clave.equals(elegido.clave));
 		}
-		if (this.tinte() >= 0) {
-			String color = List.copyOf(Mochila.COLORES.keySet()).get(this.tinte());
-			this.boton(n++, 1, 1, icono(Items.DYE.pick(Mochila.TINTES.get(color)), "&fColor: &e" + color, "&7Toca para cambiarlo"), x -> {
-				this.colores = true;
-				this.contestar("Elige un color.");
-			});
-		}
-		this.boton(n, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irA(this.pestana));
-	}
-
-	/** El botón de otra sección, con el primero de sus artículos por dibujo. */
-	private ItemStack seccion(int k) {
-		int antes = this.pestana;
-		this.pestana = k;
-		ItemStack i = limpio(this.articulos().getFirst());
-		this.pestana = antes;
-		i.setCount(1);
-		i.set(DataComponents.CUSTOM_NAME, linea("&e" + this.pestanas().get(k)));
-		return i;
-	}
-
-	/** El objeto con el nombre que lleva en la tienda y sin su descripción. */
-	private static ItemStack limpio(Articulo a) {
-		ItemStack i = a.icono.copy();
-		i.remove(DataComponents.LORE);
-		i.set(DataComponents.CUSTOM_NAME, linea("&f" + a.nombre));
-		return i;
-	}
-
-	private String precio(Articulo a) {
-		int precio = this.cuesta(a);
-		return (this.detalle(a).isEmpty() ? "" : "&7" + this.detalle(a) + " · ") + (a.suyo ? "&aTuyo" : precio > 0 ? (precio > this.tengo() ? "&c¤" : "&e¤") + Texto.numero(precio) : "&7Se consigue jugando");
+		return l;
 	}
 
 	private ItemStack color(String color, int k) {
@@ -329,22 +337,16 @@ abstract class MenuEscaparate extends Botonera {
 	}
 
 	@Override
-	protected String imagen(int hueco) {
-		return this.imagenes.get(hueco);
-	}
-
-	@Override
 	protected void rellenar() {
 		if (this.tactil) {
-			this.enLista();
 			return;
 		}
 		List<String> pestanas = this.pestanas();
 		for (int k = 0; k < pestanas.size(); k++) {
 			int cual = k;
 			double[] c = this.deLaPestana(k);
-			boolean tres = pestanas.size() == 3;
-			this.boton(tres ? 3 * k : 5 * k, tres ? 3 : 5 - k, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], 20, c[1], 13);
+			int primera = columna(c[0]), siguiente = k + 1 < pestanas.size() ? columna(this.deLaPestana(k + 1)[0]) : POR_FILA;
+			this.boton(primera, siguiente - primera, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], 20, c[1], 13);
 		}
 		List<Articulo> l = this.articulos();
 		for (int n = 0; n < Math.min(l.size(), POR_FILA * FILAS); n++) {
@@ -352,8 +354,8 @@ abstract class MenuEscaparate extends Botonera {
 			ItemStack i = a.icono.copy();
 			i.remove(DataComponents.LORE);
 			i.set(DataComponents.ITEM_NAME, Texto.de("&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")));
-			this.poner(HUECOS + n, i);
-			this.acciones.put(HUECOS + n, x -> this.elegir(a.clave));
+			this.poner(HUECOS + this.lugar(n), i);
+			this.acciones.put(HUECOS + this.lugar(n), x -> this.elegir(a.clave));
 			if (l.size() <= POR_FILA) {
 				this.poner(HUECOS + POR_FILA + n, con(icono(Items.PAPER, "&f" + a.nombre + (a.suyo ? " &7· &aTuyo" : "")), "nada"));
 				this.acciones.put(HUECOS + POR_FILA + n, x -> this.elegir(a.clave));

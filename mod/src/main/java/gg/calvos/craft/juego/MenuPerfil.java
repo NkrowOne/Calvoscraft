@@ -32,7 +32,7 @@ final class MenuPerfil extends Botonera {
 	private static final int CASILLAS = 36;
 	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
 	static final int MISIONES = 0, SEMANALES = 1, COLECCION = 2, PROGRESOS = 3;
-	private static final String PREMIO = "Completa cuatro y recibe ¤" + Semana.EXTRA + " más y una tirada gratis";
+	private static final String PREMIO = "Completa cuatro y recibe ¤" + Semana.EXTRA + " más y una tirada gratis en la Calvomática";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
 	private enum Pagina {
@@ -78,12 +78,6 @@ final class MenuPerfil extends Botonera {
 
 	static Renglon renglon(ServerPlayer j, int cual) {
 		return new MenuPerfil(0, j.getInventory(), j, Vista.PROGRESOS).principio().get(cual);
-	}
-
-	/** Cuánto ha completado de todo: capítulos, piezas y progresos. */
-	static int[] completado(ServerPlayer j) {
-		List<Renglon> l = new MenuPerfil(0, j.getInventory(), j, Vista.PROGRESOS).principio();
-		return new int[] {l.get(MISIONES).van + l.get(COLECCION).van + l.get(PROGRESOS).van, l.get(MISIONES).todos + l.get(COLECCION).todos + l.get(PROGRESOS).todos};
 	}
 
 	static void semana(ServerPlayer j) {
@@ -151,11 +145,12 @@ final class MenuPerfil extends Botonera {
 			todos += Misiones.historia(v).capitulos.size();
 		}
 		String activa = Misiones.activa(id);
+		Misiones.Cometido semanal = Serie.toca(id);
 		boolean lista = activa != null && Misiones.estado(this.jugador, activa) == Misiones.Estado.LISTA;
 		String[] marcha = activa == null ? null : MenuMisiones.enMarcha(this.jugador);
 		int quedan = Misiones.quedanHoy(id);
-		String detalle = lista ? "Vuelve con " + Misiones.historia(activa).corto + " y cobra" : activa != null ? marcha[0] + (marcha[1].isEmpty() ? "" : ": " + marcha[1])
-			: van == todos ? "Todas las historias completadas" : quedan == 0 ? "Mañana podrás continuar" : quedan == 1 ? "Hoy te queda un capítulo" : "Hoy te quedan " + quedan + " capítulos";
+		String detalle = lista ? "Vuelve con " + Misiones.corto(activa) + " y cobra" : activa != null ? marcha[0] + (marcha[1].isEmpty() ? "" : ": " + marcha[1])
+			: van == todos && semanal == null ? "Todas las historias completadas" : quedan == 0 ? "Mañana podrás continuar" : semanal != null ? "Historia semanal: capítulo " + (semanal.n() + 1) : quedan == 1 ? "Hoy te queda un capítulo" : "Hoy te quedan " + quedan + " capítulos";
 		return new Renglon("Misiones", Items.WRITABLE_BOOK, detalle, de(van, todos), van, todos, lista, "Las historias de los vecinos: capítulos pendientes, recompensas y ubicación", q -> this.irse(MenuMisiones::libreta));
 	}
 
@@ -302,7 +297,7 @@ final class MenuPerfil extends Botonera {
 			UUID id = this.jugador.getUUID();
 			int van = Semana.hechas(id), bastan = Semana.BASTAN, faltan = bastan - van;
 			MenuColeccion.resumen(t, "Recompensa semanal", de(Math.min(van, bastan), bastan), faltan <= 0 ? "Semana completa" : faltan == 1 ? "Te falta una misión" : "Te faltan " + faltan + " misiones",
-				faltan <= 0 ? "El lunes habrá misiones nuevas" : "Completa cuatro de las cinco para conseguirla", Math.min(van, bastan), bastan, "¤" + Semana.EXTRA + " y una tirada gratis", quedan());
+				faltan <= 0 ? "El lunes habrá misiones nuevas" : "Completa cuatro de las cinco. " + quedan(), Math.min(van, bastan), bastan, "¤" + Semana.EXTRA + " y una tirada gratis en la Calvomática", "");
 		} else {
 			int[] total = this.total();
 			int pagan = logros().stream().filter(a -> !Logros.tiene(this.jugador, a)).mapToInt(MenuPerfil::paga).sum();

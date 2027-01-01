@@ -6,16 +6,19 @@ import gg.calvos.craft.red.AvisoMapaPayload;
 import gg.calvos.craft.red.GentePayload;
 import gg.calvos.craft.red.GentePayload.Persona;
 import gg.calvos.craft.red.GentePayload.Trato;
+import gg.calvos.craft.red.PermisosPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.PideGentePayload;
 import gg.calvos.craft.red.SitioPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -26,9 +29,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
 /**
- * Los amigos: añadirlos y quitarlos, dónde están, y los sitios del mapa que se envían entre ellos. En los mapas de Xaero de quien lleva el
- * modpack solo se ven quienes se han añadido el uno al otro: añadir a alguien no basta para saber dónde está. Las posiciones salen de aquí
- * ya filtradas; el cliente no recibe las que no puede enseñar. Los sitios los ve solo quien los recibe: no pasan por el chat de todos.
+ * Los amigos en el mapa: dónde están, su panel y los sitios que se envían entre ellos. Quién es amigo de quién lo lleva {@link Amistades}, y quién
+ * construye con quién, {@link Permisos}. Las posiciones salen de aquí ya filtradas; el cliente no recibe las que no puede enseñar. Los sitios los
+ * ve solo quien los recibe: no pasan por el chat de todos.
  */
 public final class Amigos {
 	private static final int CADA = 10;
@@ -36,30 +39,26 @@ public final class Amigos {
 	/** Lo último que recibió cada uno: solo se manda si cambia algo. */
 	private static final Map<UUID, AmigosPayload> ENVIADO = new HashMap<>();
 	private static final Map<UUID, GentePayload> GENTE = new HashMap<>();
+	private static final Map<UUID, PermisosPayload> PERMISOS = new HashMap<>();
 	/** Cuántos resultados de una búsqueda caben en el panel del mapa. */
 	private static final int HALLADOS = 12;
 	/** Lo que se atiende a cada uno en ese tiempo, en tics: de sobra para escribir un nombre, y poco para saturar el servidor. */
 	private static final int RATO = 40, POR_RATO = 16;
 	/** Desde qué tic se cuenta y cuántas van. */
 	private static final Map<UUID, int[]> PEDIDAS = new HashMap<>();
-	/** Quitar y volver a añadir a alguien no le repite el aviso hasta pasado este tiempo. */
-	private static final int REPETIR = 5 * 60 * 20;
-	private static final Map<String, Integer> AVISADOS = new HashMap<>();
 	/** Entre dos envíos de un sitio, y lo que dura su tarjeta. */
 	private static final int ENTRE_SITIOS = 3 * 20, TARJETA = 60 * 20;
 	private static final Map<UUID, Integer> ENVIO = new HashMap<>();
 	/** De quien los ha recibido: el último sitio de cada amigo, hasta que sale del servidor. */
 	private static final Map<UUID, Map<UUID, SitioPayload>> SITIOS = new HashMap<>();
 	private static final int NOMBRE = 32;
-	/** Quién ha añadido a cada uno. Se rehace como mucho cada dos segundos, y solo si alguien tiene el mapa abierto. */
-	private static Map<UUID, Set<UUID>> anadidos = Map.of();
-	private static int anadidosHasta;
 
 	private Amigos() {
 	}
 
 	public static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(GentePayload.TYPE, GentePayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PermisosPayload.TYPE, PermisosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AvisoMapaPayload.TYPE, AvisoMapaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SitioPayload.TYPE, SitioPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PideGentePayload.TYPE, PideGentePayload.STREAM_CODEC);
@@ -68,18 +67,20 @@ public final class Amigos {
 		ServerPlayNetworking.registerGlobalReceiver(SitioPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> enviar(ctx.player(), p)));
 	}
 
+	public static void cargar() {
+		Amistades.repartir();
+	}
+
 	public static void olvidar(UUID id) {
+		Amistades.sale(id);
 		ENVIADO.remove(id);
 		GENTE.remove(id);
+		PERMISOS.remove(id);
 		SITIOS.remove(id);
 	}
 
 	private static int ahora() {
 		return CalvosCraft.servidor().getTickCount();
-	}
-
-	public static boolean mutuos(UUID uno, UUID otro) {
-		return Parcelas.esAmigo(uno, otro) && Parcelas.esAmigo(otro, uno);
 	}
 
 	/** Lleva el modpack con esta función: a los demás no hay que hablarles de un minimapa que no tienen. */
@@ -96,14 +97,14 @@ public final class Amigos {
 		return Parcelas.cuenta(j.getUUID()).ocultoEnMapa;
 	}
 
-	/** Si cada uno puede saber dónde está el otro: se han añadido los dos y ninguno se oculta. */
+	/** Si cada uno puede saber dónde está el otro: son amigos y ninguno se oculta. */
 	static boolean seVen(ServerPlayer uno, ServerPlayer otro) {
 		return !oculto(uno) && !oculto(otro) && visibles(uno).contains(otro.getUUID()) && visibles(otro).contains(uno.getUUID());
 	}
 
-	/** A quién ha añadido, sin aquellos de los que se esconde. */
+	/** Sus amigos, sin aquellos de los que se esconde. */
 	private static Set<UUID> visibles(ServerPlayer j) {
-		Set<UUID> ids = Parcelas.idsDeAmigos(j.getUUID());
+		Set<UUID> ids = new HashSet<>(Amistades.amigos(j.getUUID()));
 		ids.removeAll(Parcelas.cuenta(j.getUUID()).escondidos);
 		return ids;
 	}
@@ -139,70 +140,21 @@ public final class Amigos {
 			&& amigo.level().dimension() != CalvosCraft.LIMBO && !Juegos.juega(amigo) && !Combate.enCombate(amigo);
 	}
 
-	// ---- Añadir y quitar ----
-
-	/** @return lo que se le dice a quien añade: por el chat o, desde el mapa, sobre él */
-	static String anadir(ServerPlayer j, UUID id) {
-		String nombre = Parcelas.nombre(id), yo = j.getGameProfile().name();
-		if (id.equals(j.getUUID())) {
-			return "&eTú ya tienes permiso para construir.";
+	/** Deja de ver dónde está, o vuelve a verlo. @return lo que se le dice */
+	static String esconderse(ServerPlayer j, UUID de) {
+		if (!Amistades.son(j.getUUID(), de)) {
+			return Amistades.texto(Amistades.Accion.QUITAR, Amistades.Resultado.NO_HAY, Parcelas.nombre(de));
 		}
-		boolean nuevo = !Parcelas.esAmigo(j.getUUID(), id);
-		Parcelas.cambiar(j.getUUID(), c -> c.descartados.remove(id));
-		Parcelas.ponerAmigo(j.getUUID(), id);
-		anadidosHasta = 0;
-		boolean mutuo = mutuos(j.getUUID(), id);
-		if (nuevo && avisable(j.getUUID() + " " + id)) {
-			avisar(j, id, yo, mutuo);
-		}
-		Peticiones.quitar(j, "amigo:" + id);
-		String mapa = !conMapa(j) ? "" : mutuo ? " &fSi está en línea, lo verás en el mapa." : " &fCuando también te añada, os veréis en el mapa.";
-		return conSitio(j.getUUID()) ? "&a" + nombre + " ya puede construir contigo." + mapa : "&aHas añadido a " + nombre + "." + (mapa.isEmpty() ? " &fPodrá construir en tu parcela cuando la tengas." : mapa);
+		Parcelas.cambiar(j.getUUID(), c -> {
+			if (!c.escondidos.remove(de)) {
+				c.escondidos.add(de);
+			}
+		});
+		return escondido(j, de) ? Parcelas.nombre(de) + " ya no ve dónde estás. Tampoco verás dónde está." : Parcelas.nombre(de) + " vuelve a ver dónde estás.";
 	}
 
-	/** Si tiene dónde construir con alguien. */
-	static boolean conSitio(UUID id) {
-		return !Parcelas.de(id).isEmpty() || Bases.tiene(id);
-	}
-
-	private static boolean avisable(String cual) {
-		int t = ahora();
-		AVISADOS.values().removeIf(hasta -> hasta <= t);
-		return AVISADOS.putIfAbsent(cual, t + REPETIR) == null;
-	}
-
-	/** A quien acaban de añadir. Si no ha añadido al otro, se lo propone una tarjeta: es lo que falta para que se vean en el mapa. */
-	private static void avisar(ServerPlayer j, UUID id, String yo, boolean mutuo) {
-		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-		String puede = conSitio(j.getUUID()) ? "Puedes construir en sus parcelas y en sus bases" : "Cuando os hayáis añadido los dos, podréis construir juntos";
-		if (otro == null) {
-			Buzon.dejar(id, "amigos", yo + " te ha añadido", puede, "/perfil amigos");
-			return;
-		}
-		if (mutuo) {
-			Notificaciones.decir(otro, Notificaciones.Tipo.AMIGOS, Texto.aviso("&a" + yo + " también te ha añadido. &fYa podéis construir juntos" + (conMapa(otro) ? " y veros en el mapa." : ".")));
-			decir(otro, yo + " también te ha añadido. Ya os veis en el mapa."); // Con el mapa abierto no se lee el chat.
-			return;
-		}
-		boolean tarjeta = Peticiones.mostrar(otro, new PeticionPayload(
-			"amigo:" + j.getUUID(), "", j.getUUID(), "Amigos", yo, "Te ha añadido. Acepta para que también pueda construir contigo" + (conMapa(otro) ? " y os veáis en el mapa." : "."),
-			"Añadir", "Ahora no", TARJETA / 2, TARJETA / 2
-		), "amigos añadir " + yo, "");
-		if (!tarjeta) {
-			otro.sendSystemMessage(Texto.aviso("&a" + yo + " te ha añadido. &f" + puede + ". ").append(Texto.boton("&e[Añadir]", "/amigos añadir " + yo, "&7También podrá construir contigo")));
-		}
-	}
-
-	static String quitar(ServerPlayer j, UUID id) {
-		boolean estaba = Parcelas.quitarAmigo(j.getUUID(), id);
-		if (estaba) {
-			Parcelas.cambiar(j.getUUID(), c -> {
-				c.escondidos.remove(id);
-				c.descartados.add(id); // Lo ha quitado: no se le propone añadirlo otra vez.
-			});
-		}
-		anadidosHasta = 0;
-		return estaba ? "&e" + Parcelas.nombre(id) + " ya no puede construir contigo." : "&c" + Parcelas.nombre(id) + " no estaba en tu lista.";
+	static boolean escondido(ServerPlayer j, UUID de) {
+		return Parcelas.cuenta(j.getUUID()).escondidos.contains(de);
 	}
 
 	// ---- El panel del mapa ----
@@ -227,6 +179,7 @@ public final class Amigos {
 		}
 		UUID id = p.quien(), yo = j.getUUID();
 		boolean alguien = id != null && !id.equals(yo) && Parcelas.perfil(id).isPresent();
+		boolean amigo = alguien && Amistades.son(yo, id);
 		switch (p.que()) {
 			case VER -> {
 			}
@@ -236,28 +189,27 @@ public final class Amigos {
 			}
 			case ANADIR -> {
 				if (alguien) {
-					decir(j, anadir(j, id));
+					hacer(j, Amistades.recibidas(j.getUUID()).contains(id) ? Amistades.Accion.ACEPTAR : Amistades.Accion.PEDIR, id);
 				}
 			}
 			case QUITAR -> {
 				if (alguien) {
-					decir(j, quitar(j, id));
+					hacer(j, amigo ? Amistades.Accion.QUITAR : Amistades.Accion.CANCELAR, id);
 				}
 			}
 			case DESCARTAR -> {
-				if (alguien && Parcelas.esAmigo(id, yo)) {
-					Parcelas.cambiar(yo, c -> c.descartados.add(id));
+				if (alguien) {
+					hacer(j, Amistades.Accion.RECHAZAR, id);
 				}
 			}
 			case ESCONDERME -> {
-				if (alguien && Parcelas.esAmigo(yo, id)) {
-					Parcelas.cambiar(yo, c -> {
-						if (!c.escondidos.remove(id)) {
-							c.escondidos.add(id);
-						}
-					});
-					boolean si = Parcelas.cuenta(yo).escondidos.contains(id);
-					decir(j, si ? Parcelas.nombre(id) + " ya no ve dónde estás. Tampoco verás dónde está." : Parcelas.nombre(id) + " vuelve a ver dónde estás");
+				if (amigo) {
+					decir(j, esconderse(j, id));
+				}
+			}
+			case PERMITIR -> {
+				if (alguien) {
+					decir(j, Parcelas.permite(yo, id) ? Permisos.retirar(j, id) : Permisos.dar(j, id));
 				}
 			}
 		}
@@ -265,9 +217,18 @@ public final class Amigos {
 		if (!g.equals(GENTE.put(yo, g)) && ServerPlayNetworking.canSend(j, GentePayload.TYPE)) {
 			ServerPlayNetworking.send(j, g);
 		}
+		PermisosPayload m = new PermisosPayload(Parcelas.permitidos(yo), Amistades.amigos(yo).stream().filter(a -> Parcelas.permite(a, yo)).collect(Collectors.toSet()));
+		if (ServerPlayNetworking.canSend(j, PermisosPayload.TYPE) && !m.equals(PERMISOS.put(yo, m))) {
+			ServerPlayNetworking.send(j, m);
+		}
 	}
 
-	private static void decir(ServerPlayer j, String texto) {
+	private static void hacer(ServerPlayer j, Amistades.Accion que, UUID quien) {
+		decir(j, Amistades.texto(que, Amistades.hacer(que, j.getUUID(), quien), Parcelas.nombre(quien)));
+	}
+
+	/** Sobre el mapa abierto, donde no se lee el chat. */
+	static void decir(ServerPlayer j, String texto) {
 		if (ServerPlayNetworking.canSend(j, AvisoMapaPayload.TYPE)) {
 			String t = Texto.de(texto).getString();
 			ServerPlayNetworking.send(j, new AvisoMapaPayload(t.endsWith(".") && !t.contains(". ") ? t.substring(0, t.length() - 1) : t)); // Una sola frase, sin punto.
@@ -276,35 +237,20 @@ public final class Amigos {
 
 	private static GentePayload gente(ServerPlayer j, String busca) {
 		UUID yo = j.getUUID();
-		if (ahora() >= anadidosHasta) {
-			anadidos = Parcelas.quienesAnadieron();
-			anadidosHasta = ahora() + RATO;
-		}
-		Set<UUID> suyos = Parcelas.idsDeAmigos(yo), deEl = anadidos.getOrDefault(yo, Set.of());
-		Parcelas.Cuenta c = Parcelas.cuenta(yo);
+		Set<UUID> suyos = Amistades.amigos(yo), enviadas = Amistades.enviadas(yo), recibidas = Amistades.recibidas(yo);
 		List<Persona> l = new ArrayList<>();
-		for (UUID id : suyos) {
-			l.add(persona(j, id, trato(id, suyos, deEl), c.escondidos.contains(id), enLinea(j, id)));
-		}
-		for (UUID id : deEl) {
-			if (!suyos.contains(id) && !c.descartados.contains(id)) {
-				l.add(persona(j, id, Trato.TE_ANADIO, false, enLinea(j, id)));
+		for (UUID id : Stream.of(recibidas, suyos, enviadas).flatMap(Set::stream).distinct().toList()) {
+			if (Parcelas.perfil(id).isPresent()) {
+				l.add(persona(j, id, trato(id, suyos, enviadas, recibidas), escondido(j, id), Amistades.enLinea(yo, id)));
 			}
 		}
-		l.removeIf(p -> Parcelas.perfil(p.id()).isEmpty());
 		List<Persona> hallados = busca.isEmpty() ? List.of()
-			: Buscador.buscar(j, busca).stream().limit(HALLADOS).map(h -> new Persona(h.id(), h.nombre(), trato(h.id(), suyos, deEl), h.enLinea(), h.bedrock(), false, null)).toList();
+			: Buscador.buscar(j, busca).stream().limit(HALLADOS).map(h -> new Persona(h.id(), h.nombre(), trato(h.id(), suyos, enviadas, recibidas), h.enLinea(), h.bedrock(), false, null)).toList();
 		return new GentePayload(oculto(j), l, busca, hallados);
 	}
 
-	private static Trato trato(UUID id, Set<UUID> suyos, Set<UUID> deEl) {
-		return suyos.contains(id) ? deEl.contains(id) ? Trato.MUTUO : Trato.ESPERA : deEl.contains(id) ? Trato.TE_ANADIO : Trato.NADA;
-	}
-
-	/** Un administrador oculto consta como desconectado. */
-	private static boolean enLinea(ServerPlayer j, UUID id) {
-		ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-		return q != null && Sesion.iniciada(q) && q.broadcastToPlayer(j);
+	private static Trato trato(UUID id, Set<UUID> suyos, Set<UUID> enviadas, Set<UUID> recibidas) {
+		return suyos.contains(id) ? Trato.MUTUO : recibidas.contains(id) ? Trato.TE_ANADIO : enviadas.contains(id) ? Trato.ESPERA : Trato.NADA;
 	}
 
 	private static Persona persona(ServerPlayer j, UUID id, Trato trato, boolean escondido, boolean enLinea) {
@@ -315,23 +261,24 @@ public final class Amigos {
 	// ---- Enviar un sitio ----
 
 	private static void enviar(ServerPlayer j, SitioPayload p) {
-		if (!atendible(j)) {
-			return;
+		if (atendible(j)) {
+			decir(j, repartir(j, p));
 		}
+	}
+
+	/** @return lo que se le contesta */
+	private static String repartir(ServerPlayer j, SitioPayload p) {
 		ServerLevel mundo = CalvosCraft.servidor().getLevel(p.mundo());
 		if (mundo == null || p.mundo() == CalvosCraft.LIMBO || !mundo.getWorldBorder().isWithinBounds(p.x(), p.z())) {
-			decir(j, "Ese sitio no se puede enviar");
-			return;
+			return "Ese sitio no se puede enviar";
 		}
 		if (ENVIO.getOrDefault(j.getUUID(), 0) > ahora()) {
-			decir(j, "Espera unos segundos antes de enviar otro sitio");
-			return;
+			return "Espera unos segundos antes de enviar otro sitio";
 		}
-		List<ServerPlayer> para = Parcelas.idsDeAmigos(j.getUUID()).stream().filter(id -> (p.quien() == null || p.quien().equals(id)) && mutuos(j.getUUID(), id) && enLinea(j, id))
-			.map(id -> CalvosCraft.servidor().getPlayerList().getPlayer(id)).toList();
+		List<ServerPlayer> para = Amistades.amigos(j.getUUID()).stream().filter(id -> (p.quien() == null || p.quien().equals(id)) && Amistades.enLinea(j.getUUID(), id))
+			.map(Amistades::conectado).toList();
 		if (para.isEmpty()) {
-			decir(j, p.quien() == null ? "Ahora no hay ningún amigo en línea" : Parcelas.nombre(p.quien()) + " ya no está en línea");
-			return;
+			return p.quien() == null ? "Ahora no hay ningún amigo en línea" : Parcelas.nombre(p.quien()) + " ya no está en línea";
 		}
 		ENVIO.put(j.getUUID(), ahora() + ENTRE_SITIOS);
 		SitioPayload sitio = new SitioPayload(j.getUUID(), j.getGameProfile().name(), limpio(p.nombre()), p.mundo(), p.x(), p.y(), p.z(), false);
@@ -340,7 +287,30 @@ public final class Amigos {
 				entregar(a, sitio);
 			}
 		}
-		decir(j, para.size() == 1 ? "Sitio enviado a " + para.getFirst().getGameProfile().name() : "Sitio enviado a " + para.size() + " amigos");
+		return para.size() == 1 ? "Sitio enviado a " + para.getFirst().getGameProfile().name() : "Sitio enviado a " + para.size() + " amigos";
+	}
+
+	// ---- En Bedrock, lo que en Java se hace desde el mapa ----
+
+	/** Envía el sitio en el que está. @param quien null para todos sus amigos en línea */
+	static String enviarDonde(ServerPlayer j, UUID quien) {
+		return atendible(j) ? repartir(j, new SitioPayload(quien, "", "", j.level().dimension(), j.getBlockX(), j.getBlockY(), j.getBlockZ(), false)) : "Espera unos segundos antes de enviar otro sitio";
+	}
+
+	/** Si ahora puede saber dónde está ese amigo y va por el mismo mundo. */
+	static boolean alcanzable(ServerPlayer j, UUID id) {
+		ServerPlayer q = Amistades.enLinea(j.getUUID(), id) ? Amistades.conectado(id) : null;
+		return q != null && q.level() == j.level() && seVen(j, q) && localizable(q, j);
+	}
+
+	/** Una flecha hacia donde está ahora ese amigo. @return lo que se le dice */
+	static String seguir(ServerPlayer j, UUID id) {
+		if (!alcanzable(j, id)) {
+			return "Ahora no se puede saber dónde está " + Parcelas.nombre(id);
+		}
+		ServerPlayer q = Amistades.conectado(id);
+		Seguimiento.sitio(j, Parcelas.nombre(id), q.level().dimension(), q.blockPosition());
+		return "Sigue la flecha hasta " + Parcelas.nombre(id);
 	}
 
 	/** El nombre lo escribe un jugador: sin colores, dibujos ni saltos de línea. */

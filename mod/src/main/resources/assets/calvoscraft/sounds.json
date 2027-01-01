@@ -2728,5 +2728,21 @@
 				"preload": true
 			}
 		]
+	},
+	"tienda.compra": {
+		"sounds": [
+			{
+				"name": "calvoscraft:tienda/compra",
+				"attenuation_distance": 10
+			}
+		]
+	},
+	"tienda.falta": {
+		"sounds": [
+			{
+				"name": "calvoscraft:tienda/falta",
+				"attenuation_distance": 10
+			}
+		]
 	}
 }

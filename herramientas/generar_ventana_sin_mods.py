@@ -66,7 +66,7 @@ DIBUJOS = {
     "command_block": "titulo/escudo", "shield": "titulo/escudo", "calvoscraft:gorro_corona": "titulo/gorros", "bricks": "minecraft:block/bricks", "glass": "minecraft:block/glass",
     "note_block": "minecraft:block/note_block", "jukebox": "minecraft:block/jukebox_side", "target": "minecraft:block/target_side", "oak_fence_gate": "titulo/venta",
     "clock": "minecraft:item/clock_00", "compass": "minecraft:item/compass_00", "recovery_compass": "minecraft:item/recovery_compass_00", "sunflower": "minecraft:block/sunflower_front",
-    "tripwire_hook": "titulo/candado", "red_bed": "minecraft:block/red_bed_head_up", "redstone_torch": "minecraft:block/redstone_torch",
+    "calvoscraft:arma/trompeta": "titulo/trompeta", "calvoscraft:arma/electrica": "titulo/instrumentos", "tripwire_hook": "titulo/candado", "red_bed": "minecraft:block/red_bed_head_up", "redstone_torch": "minecraft:block/redstone_torch",
     "barrel": "minecraft:block/barrel_top", "crossbow": "minecraft:item/crossbow_standby", "lodestone": "minecraft:block/lodestone_side", "snow_block": "minecraft:block/snow",
     "skeleton_skull": "minecraft:item/bone", **{n: f"minecraft:block/{n}" for n in (
         "blackstone", "chiseled_sandstone", "crying_obsidian", "end_stone_bricks", "gilded_blackstone", "ladder", "mossy_stone_bricks", "nether_bricks", "prismarine_bricks",
@@ -88,7 +88,7 @@ def podio():
 def iconos(suelto, jar):
     """Los objetos de los botones, por el nombre que les da el servidor en «boton("tnt", ...)», y la figura de cada juego."""
     java = RAIZ / "mod/src/main/java/gg/calvos/craft/juego"
-    usados = sorted({n for f in java.glob("*.java") for n in re.findall(r'(?:\bboton\(|\(Tema\.[A-Z]+, )"([a-z_:]+)",', f.read_text())}
+    usados = sorted({n for f in java.glob("*.java") for n in re.findall(r'(?:\bboton\(|\(Tema\.[A-Z]+, )"([a-z_:/]+)",', f.read_text())}
                     | set(re.findall(r'"([a-z_]+)", \d+, "[^"]+"\),?$', (java / "Explora.java").read_text(), re.M)))
     hay, salen = set(zipfile.ZipFile(jar).namelist()), {}
     for n in usados:
@@ -102,9 +102,9 @@ def iconos(suelto, jar):
         propia = "/titulo/" in cual
         salen[n] = suelto(cual, 15 if propia else 11, -4 if propia else -2)
     # Las figuras de los menús: grandes las de los juegos, y las demás, para los botones que las llevan.
-    for f in sorted((RES / "textures/gui/titulo").glob("*.png")):
+    for f in sorted((RES / "textures/gui/boton").glob("*.png")):
         juego = f.stem.startswith("juego_")
-        salen[f.stem] = suelto(f"calvoscraft:gui/titulo/{f.stem}", 19 if juego else 16, -6 if juego else -5)
+        salen[f.stem] = suelto(f"calvoscraft:gui/boton/{f.stem}", 19 if juego else 16, -6 if juego else -5)
     salen |= {n: suelto(f"calvoscraft:gui/lista/{n}", alto, arriba) for n, alto, arriba in (("corona", 11, -2), ("discord", 9, -1))}
     return salen
 
