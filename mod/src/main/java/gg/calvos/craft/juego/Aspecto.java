@@ -49,6 +49,7 @@ final class Aspecto {
 	private final List<Boton> pestanas = new ArrayList<>(), puestos = new ArrayList<>();
 	/** Lo que se ve en la ficha al abrir, y si es un artículo o solo lo que explica. */
 	private List<Boton> entrada;
+	private Boton sinNada = VACIO;
 
 	private Aspecto(ServerPlayer j, String ventana, String figura, String dibujo, String nombre, String frase) {
 		this.j = j;
@@ -240,6 +241,13 @@ final class Aspecto {
 	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
 	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
 		this.entrada = this.ficha('i', "", nombre, imagen, que, toques);
+		return this;
+	}
+
+	/** Lo que se lee en el estante de una tienda cuando no hay nada. */
+	Aspecto sinNada(String texto, String imagen) {
+		this.sinNada = boton('n', "", texto, imagen, () -> {
+		});
 		return this;
 	}
 
@@ -460,6 +468,7 @@ final class Aspecto {
 			}
 		}
 		if (this.ventana.equals("tienda")) {
+			l.set(PESTANAS - 1, this.sinNada);
 			for (int n = 0; n < 2 + ACCIONES; n++) {
 				l.add(this.entrada == null ? VACIO : this.entrada.get(n));
 			}

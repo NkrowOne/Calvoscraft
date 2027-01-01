@@ -268,12 +268,21 @@ def ficha(k):
 CLASES = {"o": "enviar_oro", "v": "enviar_verde", "g": "enviar_gris", "n": "enviar", "r": "enviar_rojo"}
 
 
+#: En una tienda, el puesto que no usa ninguna pestaña: lo que se lee en el estante cuando no hay nada.
+ESTANTE_VACIO = 6
+
+
 def tienda():
     filas = -(-ARTICULOS // COLUMNAS)
     return {
         "calvos_tienda": marco("tienda", ["96%", "96%"], [464, 266], [
             {"pestanas": pestanas(6)},
             {"estantes": con_scroll("server_form.calvos_estantes", ["60%", "100% - 23px"], **en("bottom_left"))},
+            {"sin_nada": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["60% - 10px", "100% - 23px"], **en("bottom_left"), "controls": [
+                {"aviso": si_hay([
+                    {"dibujo": dibujo(44, **en("center", 0, -26), alpha=0.55)},
+                    {"letras": letra(texto_, CLARO, 0.9, anchor_from="center", anchor_to="top_middle", offset=[0, 4], size=["70%", "default"], text_alignment="center", line_padding=2)},
+                ], size=["100%", "100%"], collection_index=ESTANTE_VACIO)}]}},
             {"fichas": {"type": "panel", "size": ["40% - 4px", "100% - 23px"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
         ], toldo=True),
         "calvos_estantes": en_filas(76, filas, lambda f: (puesto(f * COLUMNAS), [casilla(k) for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
@@ -638,8 +647,9 @@ def naipes():
         "calvos_naipes": marco("naipes", ["96%", "96%"], [500, 266], [
             DEL_TITULO,
             {"mesa": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["62%", "100%"], **en("bottom_left"), "controls": [
-                {"pano": imagen("ruleta_pano", layer=0)}, {"raya": imagen("raya", ("100% - 20px", 1), **en("center"), layer=1, keep_ratio=False)},
+                {"pano": imagen("ruleta_pano", layer=0)},
                 {"suya": {**mano(0, 2), **en("top_middle", 0, 3), "layer": 2}}, {"mia": {**mano(1, 2 + CARTAS), **en("bottom_middle", 0, -3), "layer": 2}},
+                {"raya": si_hay([{"raya": imagen("raya", layer=1, keep_ratio=False)}], size=["100% - 20px", 1], **en("center"), collection_index=1, layer=1)},
                 {"reglas": si_hay([{"letras": letra(texto_, CLARO, 0.9, **en("center"), size=["100%", "default"], text_alignment="center", line_padding=3)}], size=["100% - 24px", "100%"], collection_index=REGLAS, layer=3)}]}},
             {"lado": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["38% - 6px", "100%"], **en("bottom_right"), "controls": [
                 {"cuenta": {"type": "panel", "size": ["100%", "100% - 84px"], **en("top_middle"), "clips_children": True, "controls": [{"fondo": imagen("ficha")}, DEL_TITULO, {"letras": letra(F, CLARO, 0.9, **en("top_left", 7, 6), size=["100% - 14px", "default"], text_alignment="left", line_padding=2)}]}},

@@ -348,8 +348,11 @@ public final class MenuInmobiliaria extends Compras {
 		List<Plano.Parcela> l = this.parcelas();
 		String[] vacio = this.vacio();
 		a.entrada(mias ? "Vende a otros jugadores" : "Parcela " + venden.nombre, dibujo(venden), Stream.of(
-			mias ? "&7Tú pones el precio, y de cada venta recibes el " + Inmobiliaria.cobra(100) + " %." : "&7" + lado + "×" + lado + " bloques", mias ? "" : "&fPrecio oficial: &e¤" + Texto.numero(venden.precio), l.isEmpty() ? "&7" + vacio[0] + ". " + vacio[1] + "." : ""
+			mias ? "&7Tú pones el precio, y de cada venta recibes el " + Inmobiliaria.cobra(100) + " %." : "&7" + lado + "×" + lado + " bloques", mias ? "" : "&fPrecio oficial: &e¤" + Texto.numero(venden.precio)
 		).filter(t -> !t.isEmpty()).<Component>map(Botonera::linea).toList(), List.of(new Aspecto.Toque(Aspecto.Papel.VERDE, "Ver parcelas libres", () -> this.irse(Ventanas::libres))));
+		if (l.isEmpty()) {
+			a.sinNada("§f" + vacio[0] + "\n§r" + vacio[1], dibujo(venden));
+		}
 		Plano.Parcela antes = this.elegida;
 		boolean seguro = this.seguro;
 		for (Plano.Parcela p : l) {
