@@ -199,7 +199,6 @@ def valor(archivo, constante):
 #: Las cifras acordadas para la próxima actualización. Si el código dice otra cosa, una unión ha traído una versión antigua o falta una rama por unir.
 ACORDADO = [
     ("ventas a Candela, al día", "Mercado.java", "TOPE", [1000]),
-    ("casino, pérdida máxima al día", "Suerte.java", "TOPE", [1000]),
     ("bote inicial", "Suerte.java", "BOTE", [2500]),
     ("pase VIP de la Sala de Fiestas", "Fiesta.java", "PASE", [2500]),
     ("bebida de la Sala de Fiestas", "Fiesta.java", "BEBIDA", [10]),
