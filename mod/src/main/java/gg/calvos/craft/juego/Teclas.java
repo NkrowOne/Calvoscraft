@@ -381,7 +381,7 @@ public final class Teclas {
 		List<?> piezas = piezas(p.clave);
 		List<ActionButton> botones = new ArrayList<>(IntStream.range(0, piezas.size()).mapToObj(i -> Ventanas.boton("music_disc_13", "&f" + nombre(piezas.get(i)), null, 220, Ventanas.orden("/instrumentos cancion " + (i + 1)))).toList());
 		botones.add(Ventanas.boton("note_block", "&fTocar sin canción", "&7Las notas que tú quieras", 220, Ventanas.orden("/instrumentos cancion 0")));
-		botones.add(Ventanas.discreto(Ventanas.boton("barrier", "&fDejar de tocar", "&7Vuelve tu barra de objetos", 220, Ventanas.orden("/instrumentos cancion -1"))));
+		botones.add(Ventanas.discreto(Ventanas.boton("arrow", "&fDejar de tocar", "&7Vuelve tu barra de objetos", 220, Ventanas.orden("/instrumentos cancion -1"))));
 		p.elige = true;
 		p.desde = ahora();
 		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("Toca la tecla que se ilumine. El ritmo lo marcas tú.")), List.of(), botones, Ventanas.boton("Cerrar", null, 120, null), 1);
