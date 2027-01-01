@@ -146,7 +146,7 @@ final class TecladoMusical extends Screen {
 		super(Component.literal(nombre));
 		this.timbre = timbre;
 		this.acaba = queda > 0 ? ahora() + queda * 50L : 0;
-		Orquesta.preparar(timbre);
+		Orquesta.preparar(timbre, true);
 	}
 
 	static void registrar() {

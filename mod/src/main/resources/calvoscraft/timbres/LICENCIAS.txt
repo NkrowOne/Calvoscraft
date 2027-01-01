@@ -5,8 +5,9 @@ Licencia Creative Commons Atribución 3.0: https://creativecommons.org/licenses/
 Cambios: se han elegido veintiuna notas a dos fuerzas, recortadas e igualadas de volumen.
 
 UNIVERSIDAD DE IOWA
-El timbre de la trompeta, el saxofón y el violín (trompeta.timbre, saxofon.timbre y violin.timbre), las cuerdas de la guitarra (guitarra/*.ogg) y los golpes
-del triángulo (musica/Triangulo.java) se han medido o tomado de Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre.
+Las notas de la trompeta, el saxofón y el violín (trompeta/*.ogg, saxofon/*.ogg y violin/*.ogg) y las cuerdas de la guitarra (guitarra/*.ogg) son de
+Musical Instrument Samples, de Electronic Music Studios, Universidad de Iowa, de uso libre. Van recortadas, afinadas e igualadas de volumen.
+De ahí se han medido también los golpes del triángulo (musica/Triangulo.java) y la resonancia de la caja del violín (musica/Vara.java).
 https://theremin.music.uiowa.edu/MIS.html
 
 FREESOUND

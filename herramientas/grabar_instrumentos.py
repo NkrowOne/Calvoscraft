@@ -52,13 +52,16 @@ def ogg(x, donde):
 def soplo(clave, zonas, tmp):
     java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas)
     for z in zonas:
-        tomas = {l: np.fromfile(Path(tmp, f"{z}_{l}.f32"), "<f4") for l in "ablc"}
+        tomas = {l: np.fromfile(Path(tmp, f"{z}_{l}.f32"), "<f4") for l in "ablmc"}
         firme = nivel(tomas["a"], FIRME)
         # Al soltar suena tan fuerte como lo que se corta.
         k = np.abs(firme).max() / np.abs(tomas["a"]).max()
         yield f"{clave}_{z}a", firme
         yield f"{clave}_{z}b", nivel(tomas["b"], FIRME)
         yield f"{clave}_{z}l", nivel(tomas["l"], FIRME)
+        if clave != "gaita":
+            # Una gaita no se desliza: le basta con una.
+            yield f"{clave}_{z}m", nivel(tomas["m"], FIRME)
         yield f"{clave}_{z}c", tomas["c"] * k
 
 

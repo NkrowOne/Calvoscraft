@@ -37,7 +37,6 @@ public final class FichaTimbre {
 	public final int grave, aguda;
 	/** Por fuerza, de 0 a 2, y nota. */
 	private final Toma[][] lisas = new Toma[3][128];
-	private final Toma[] vibradas = new Toma[128];
 
 	public FichaTimbre(InputStream entrada) throws IOException {
 		int lo = 127, hi = 0;
@@ -52,11 +51,10 @@ public final class FichaTimbre {
 			}
 			for (int quedan = e.readUnsignedShort(); quedan > 0; quedan--) {
 				int nota = e.readByte(), fuerza = e.readByte();
+				// Las que se tocaron con vibrato no se usan.
 				boolean vibrada = e.readByte() != 0;
 				Toma t = this.leer(e);
-				if (vibrada) {
-					this.vibradas[nota] = t;
-				} else {
+				if (!vibrada) {
 					this.lisas[fuerza][nota] = t;
 					lo = Math.min(lo, nota);
 					hi = Math.max(hi, nota);
@@ -72,7 +70,6 @@ public final class FichaTimbre {
 			}
 			rellenar(this.lisas[f]);
 		}
-		rellenar(this.vibradas);
 	}
 
 	private Toma leer(DataInputStream e) throws IOException {
@@ -125,9 +122,5 @@ public final class FichaTimbre {
 	/** @param fuerza 0, suave; 1, media; 2, fuerte */
 	Toma lisa(int nota, int fuerza) {
 		return this.lisas[Math.clamp(fuerza, 0, 2)][Math.clamp(nota, this.grave, this.aguda)];
-	}
-
-	Toma vibrada(int nota) {
-		return this.vibradas[Math.clamp(nota, 0, 127)];
 	}
 }
