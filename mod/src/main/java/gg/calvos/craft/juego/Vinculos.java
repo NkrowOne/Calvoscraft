@@ -242,24 +242,24 @@ public final class Vinculos {
 		}
 		List<ActionButton> botones = new ArrayList<>();
 		if (Central.conectada()) {
-			cuerpo.add(texto("&fVincula tu cuenta de Discord con la del juego" + (cobra ? "" : " para tener el rol &bMinecrafter") + ". Ivy te avisará por mensaje privado si atacan tu base."));
-			botones.add(principal(boton(cobra ? "calvoscraft:premio_monedas" : "lead", "&a&lVincular mi cuenta", null, 220, orden("/discord vincular"))));
+			cuerpo.add(texto("&fVincula tu cuenta con la del juego y entra en nuestro Discord" + (cobra ? "" : " con el rol &bMinecrafter&f") + ". Ivy te avisará por mensaje privado si atacan tu base."));
+			botones.add(principal(con(boton("&a&lVincular mi cuenta de Discord", null, 220, orden("/discord vincular")), "imagen=discord")));
 		} else {
 			cuerpo.add(texto("&fHabla con los demás jugadores, resuelve tus dudas y recibe el rol &bMinecrafter&f."));
+			botones.add(principal(entrar("Entrar en Discord")));
 		}
-		botones.add(entrar("Entrar en Discord"));
 		Ventanas.abrir(j, "&lDiscord", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 1);
 	}
 
 	private static ActionButton entrar(String como) {
-		return con(boton("&f" + como, "&7" + CalvosEnlaces.DISCORD_CORTO, 220, enlace(CalvosEnlaces.DISCORD)), "imagen=discord");
+		return con(boton("&a&l" + como, null, 220, enlace(CalvosEnlaces.DISCORD)), "imagen=discord");
 	}
 
 	private static void vinculado(ServerPlayer j, Enlace e) {
 		List<ActionButton> botones = new ArrayList<>();
 		String falta = espera(j.getUUID(), e), t = (falta == null ? "" : "&f" + falta + "\n\n") + "&fElige de qué te avisa Ivy por mensaje privado:";
 		if (!e.rol) {
-			t = "&eYa no tienes el rol Minecrafter, así que no recibes avisos. &fEntra en este enlace para recuperarlo.";
+			t = "&eYa no tienes el rol Minecrafter, así que no recibes avisos. &fPulsa «Recuperar el rol» para volver a tenerlo.";
 			botones.add(principal(entrar("Recuperar el rol")));
 		} else if (e.cerrado) {
 			t = "&eDiscord no permite que Ivy te escriba. &fEn Discord, abre los ajustes de privacidad del servidor, activa los mensajes directos y pulsa «Probar de nuevo».";

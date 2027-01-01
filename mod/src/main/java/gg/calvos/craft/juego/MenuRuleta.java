@@ -77,6 +77,7 @@ final class MenuRuleta extends MenuMesa {
 		}
 		String no = this.partida.apostar(this.jugador, this.pone);
 		if (no != null) {
+			Suerte.negar(this.jugador);
 			this.actualizar(no);
 			return;
 		}

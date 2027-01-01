@@ -234,6 +234,8 @@ def dorsales():
             (RES / f"equipment/dorsal_{i + 1}{'_barro' * barro}.json").write_text(json.dumps({"layers": {"pig_saddle": capas}}) + "\n")
         elementos, im = dibujos.modelo(dibujos.GORROS[i])
         guardar(f"suerte/gorro_{i + 1}", elementos, {"t": im})
+    elementos, im = dibujos.modelo(dibujos.flecha(), (0, 8, 0))
+    guardar("suerte/flecha", elementos, {"t": im})
 
 
 def jardin():

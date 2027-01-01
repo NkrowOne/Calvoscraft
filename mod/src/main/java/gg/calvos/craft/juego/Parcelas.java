@@ -190,13 +190,11 @@ public final class Parcelas {
 		public long diaRumor;
 		public Rumores.Rumor rumor;
 		public Map<String, Long> jefes = new TreeMap<>();
-		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** El Casino: premio apuntado y sin entregar, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;
 		public int suerteCuantos;
-		public long suerteDia;
-		public int suertePerdido;
 		public long suerteGratis;
 		/** Tiradas gratis para las tragaperras, de la Calvomática. */
 		public int suerteTiradas;

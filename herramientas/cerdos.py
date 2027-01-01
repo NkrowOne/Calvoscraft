@@ -394,6 +394,18 @@ def postes(entre, calles):
     return cajas
 
 
+def flecha():
+    """La que señala el cerdo por el que ha apostado cada uno. Plana, porque siempre mira a quien la ve, y con el borde oscuro para que se distinga sobre la tierra y sobre los cerdos."""
+    oro, claro, sombra, borde = (255, 200, 40), (255, 240, 160), (232, 148, 24), (64, 30, 12)
+    cajas = [(-3.6, 7, -1, 3.6, 16, 1, borde), (-2.4, 7.2, -1.4, 2.4, 14.8, 1.4, oro), (-2.4, 8.4, -1.5, -1.2, 14.8, 1.5, claro), (-2.4, 13.6, -1.5, 1.2, 14.8, 1.5, claro), (1.2, 8.4, -1.5, 2.4, 13.6, 1.5, sombra)]
+    for k in range(7):
+        ancho, y = 8.4 - 1.2 * k, 7.2 - 1.2 * k
+        cajas.append((-ancho, y, -1, ancho, y + 1.2, 1, borde))
+        if 0 < k < 6:
+            cajas += [(-ancho + 1.2, y, -1.4, ancho - 1.2, y + 1.2, 1.4, oro if k > 1 else claro), (ancho - 2.4, y, -1.5, ancho - 1.2, y + 1.2, 1.5, sombra)]
+    return cajas
+
+
 # --- Lo mismo, como modelo de Minecraft -------------------------------------------------------------------------------------------
 
 def modelo(cajas, eje=(0, 0, 0)):
