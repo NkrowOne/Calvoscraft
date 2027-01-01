@@ -496,9 +496,14 @@ final class Pintor {
 
 	/** Un objeto, como en el inventario, centrado en ese punto y sin deformar sus píxeles: mide lo más cercano a ese lado. */
 	void objeto(ItemStack que, float x, float y, int lado) {
+		this.objeto(que, x, y, lado, false);
+	}
+
+	/** @param justo si mide ese lado exacto: en una fila estrecha, el tamaño entero siguiente no cabe y el anterior no se distingue */
+	void objeto(ItemStack que, float x, float y, int lado, boolean justo) {
 		// Cada punto del objeto ocupa un número entero de píxeles de la pantalla, sea cual sea el tamaño de la interfaz.
 		int interfaz = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
-		float real = 16 / this.porUnidad, k = Math.max(1, Math.round(lado / real * interfaz)) / (float) interfaz;
+		float real = 16 / this.porUnidad, k = justo ? Math.round(lado * this.escala) / (16F * interfaz) : Math.max(1, Math.round(lado / real * interfaz)) / (float) interfaz;
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x - real * k / 2), this.encajar(y - real * k / 2));
 		this.g.pose().scale(k / this.porUnidad);

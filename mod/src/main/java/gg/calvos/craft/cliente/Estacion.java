@@ -1128,7 +1128,7 @@ enum Estacion {
 			return deLista(s) && !s.hasItem();
 		}
 	},
-	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO - 40, Creativo.BAJA) {
+	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO, Creativo.BAJA) {
 		@Override
 		String titulo(Recipiente r) {
 			return Creativo.nombre(Creativo.elegida(r));
@@ -1160,6 +1160,16 @@ enum Estacion {
 		}
 
 		@Override
+		int sobra() {
+			return Creativo.SOBRA;
+		}
+
+		@Override
+		float corteDesde() {
+			return Creativo.CORTE;
+		}
+
+		@Override
 		boolean centrada() {
 			return true;
 		}
@@ -1171,7 +1181,7 @@ enum Estacion {
 
 		@Override
 		float corte(Recipiente r, float y) {
-			return r.mio() - (Creativo.inventario(r) ? 5.5F : 4.5F);
+			return r.mio() - 9;
 		}
 
 		@Override

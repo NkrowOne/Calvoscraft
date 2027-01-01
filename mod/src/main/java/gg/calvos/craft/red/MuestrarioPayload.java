@@ -16,8 +16,8 @@ public record MuestrarioPayload(List<List<ItemStack>> grupos) implements CustomP
 
 	/** Cada pestaña. El orden es el de la ventana. @param icono nuestro modelo, o el objeto de Minecraft */
 	public enum Grupo {
-		ARMAS("Armas y escudos", "calvoscraft:arma/dragon"), ASPECTOS("Aspectos de armas", "calvoscraft:arma/katana_oro"), INSTRUMENTOS("Instrumentos", "calvoscraft:arma/guitarra"), JUGUETES("Juguetes y complementos", "calvoscraft:arma/balon"),
-		GORROS("Gorros y mochilas", "calvoscraft:gorro_copa"), CIUDAD("Comida de la ciudad", "calvoscraft:arma/pizza"), FOTOS("Tus fotos", "calvoscraft:foto");
+		ARMAS("Armas y escudos", "calvoscraft:arma/dragon"), ASPECTOS("Aspectos de armas", "calvoscraft:arma/katana_oro"), INSTRUMENTOS("Instrumentos", "calvoscraft:arma/guitarra"), JUGUETES("Juguetes y accesorios", "calvoscraft:arma/balon"),
+		GORROS("Gorros y mochilas", "calvoscraft:gorro_copa"), FOTOS("Tus fotos", "calvoscraft:foto");
 
 		public final String nombre, icono;
 

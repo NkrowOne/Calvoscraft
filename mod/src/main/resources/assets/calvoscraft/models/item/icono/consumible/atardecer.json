@@ -1,1 +1,0 @@
-{"gui_light":"front","textures":{"0":"calvoscraft:item/icono/consumible/atardecer","particle":"calvoscraft:item/icono/consumible/atardecer"},"elements":[{"from":[0,0,8.0],"to":[16,16,8.0],"faces":{"south":{"uv":[0,0,16,16],"texture":"#0"}}}]}

@@ -119,9 +119,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	/** Sobre qué se expone. Los nombres están escritos en el mundo: no cambiarlos. Las medidas, en píxeles, son las de herramientas/esculpir_expositor.py. */
 	enum Soporte implements StringRepresentable {
 		PEANA("Peana", "Sobre una peana de mármol", "en una peana", 13.1F, 14, 18.5F, 0.8F), VITRINA("Vitrina", "Dentro de una urna de cristal", "en una vitrina", 9.5F, 12.6F, 20, 0.8F),
-		PARED("Soporte de pared", "Colgado de un panel de nogal", "en la pared", 0, 19, 19, 0.8F), SUELO("Sin soporte", "En el suelo y a mayor tamaño", "en el suelo", 0, 19, 30, 0.85F),
-		/** Solo para la comida y la bebida: a su tamaño, sobre el bloque que haya debajo y sin estorbar. */
-		MESA("Sobre la mesa", "A su tamaño, sobre un mueble o un bloque", "sobre la mesa", 0, 12, 7, 0.5F);
+		PARED("Soporte de pared", "Colgado de un panel de nogal", "en la pared", 0, 19, 19, 0.8F), SUELO("Sin soporte", "En el suelo y a mayor tamaño", "en el suelo", 0, 19, 30, 0.85F);
 
 		final String nombre, nota, donde;
 		/** A qué altura apoya, lo que puede ocupar de ancho y de alto, y lo más que se agranda. */
@@ -146,9 +144,9 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			return PEANA;
 		}
 
-		/** Los dos bloques de alto que ocupan todos menos el de pared y el de la mesa. */
+		/** Los dos bloques de alto que ocupan todos menos el de pared. */
 		boolean dePie() {
-			return this != PARED && this != MESA;
+			return this != PARED;
 		}
 
 		@Override
@@ -245,7 +243,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		b.add(MIRA, ARRIBA, SOPORTE);
 	}
 
-	/** El de la pared y el de la mesa no estorban. */
+	/** El de la pared no estorba: se pasa por delante. */
 	@Override
 	protected VoxelShape getCollisionShape(BlockState b, BlockGetter nivel, BlockPos p, CollisionContext quien) {
 		return b.getValue(SOPORTE).dePie() ? Shapes.block() : Shapes.empty();
@@ -255,9 +253,6 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	protected VoxelShape getShape(BlockState b, BlockGetter nivel, BlockPos p, CollisionContext quien) {
 		if (b.getValue(SOPORTE).dePie()) {
 			return Shapes.block();
-		}
-		if (b.getValue(SOPORTE) == Soporte.MESA) {
-			return Block.box(3, 0, 3, 13, 8, 13);
 		}
 		return switch (b.getValue(MIRA)) {
 			case NORTH -> Block.box(0, 0, 13, 16, 16, 16);
@@ -283,7 +278,6 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			case VITRINA -> b.getValue(ARRIBA) ? "glass" : "stripped_dark_oak_wood";
 			case PARED -> "dark_oak_trapdoor[half=bottom,open=true,facing=" + b.getValue(MIRA).getSerializedName() + "]";
 			case SUELO -> "barrier";
-			case MESA -> "white_carpet";
 		};
 	}
 
@@ -313,8 +307,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 				this.addElement(placa(nombre, s, mira, dibujado));
 			}
 			if (alPulsar) {
-				// Los bloques de la pared y de la mesa no se ven ni se tocan: recoge los clics una zona en su lugar.
-				boolean mesa = s == Soporte.MESA;
+				// El bloque de la pared no se ve ni se toca: recoge los clics una zona delante de ella.
 				InteractionElement zona = new InteractionElement(new VirtualElement.InteractionHandler() {
 					@Override
 					public void interact(ServerPlayer j, InteractionHand mano, Vec3 donde, boolean agachado) {
@@ -330,16 +323,16 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 						}
 					}
 				});
-				zona.setSize(mesa ? 0.6F : 0.9F, mesa ? 0.45F : 0.96F);
+				zona.setSize(0.9F, 0.96F);
 				zona.setResponse(true);
-				zona.setOffset(mesa ? new Vec3(0, -0.5, 0) : new Vec3(mira.getStepX() * -0.75, -0.48, mira.getStepZ() * -0.75));
+				zona.setOffset(new Vec3(mira.getStepX() * -0.75, -0.48, mira.getStepZ() * -0.75));
 				zona.setVisibilityPredicate(dibujado);
 				this.addElement(zona);
 			}
 		}
 
 		private static VirtualElement suelto(ItemStack i, Soporte s, Direction mira, Predicate<ServerPlayer> quienes) {
-			double alto = s == Soporte.PARED ? -0.2 : s == Soporte.SUELO ? -0.5 : s == Soporte.MESA ? -0.43 : 0.52, fuera = s == Soporte.PARED ? -0.12 : 0;
+			double alto = s == Soporte.PARED ? -0.2 : s == Soporte.SUELO ? -0.5 : 0.52, fuera = s == Soporte.PARED ? -0.12 : 0;
 			TumbaBedrock.Objeto o = new TumbaBedrock.Objeto(i, quienes);
 			o.setOffset(new Vec3(mira.getStepX() * fuera, alto, mira.getStepZ() * fuera));
 			return o;
@@ -365,7 +358,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private static List<String> piezas(Soporte s) {
 		return switch (s) {
 			case VITRINA -> List.of("vitrina", "vitrina_cristal");
-			case SUELO, MESA -> List.of();
+			case SUELO -> List.of();
 			default -> List.of(s.getSerializedName());
 		};
 	}
@@ -413,7 +406,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private record Pose(Vector3f lugar, Quaternionf vuelta, float escala, ItemDisplayContext contexto) {
 		private static final Map<String, float[]> MEDIDAS = new HashMap<>();
 		/** Un objeto del juego es un dibujo plano, en diagonal: así queda al ponerlo de pie. Y lo que no está en la lista. */
-		private static final float[] PLANO = {-3.5F, -10.5F, -0.5F, 3.5F, 10.5F, 0.5F}, CUALQUIERA = {-8, -8, -8, 8, 8, 8}, DIBUJO = {-8, -8, -0.5F, 8, 8, 0.5F};
+		private static final float[] PLANO = {-3.5F, -10.5F, -0.5F, 3.5F, 10.5F, 0.5F}, CUALQUIERA = {-8, -8, -8, 8, 8, 8};
 
 		static {
 			try (var r = new InputStreamReader(Objects.requireNonNull(Expositor.class.getResourceAsStream("/calvoscraft/expositor.json")), StandardCharsets.UTF_8)) {
@@ -435,9 +428,6 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			Identifier modelo = i.get(DataComponents.ITEM_MODEL);
 			boolean nuestro = modelo != null && modelo.getNamespace().equals(CalvosCraft.ID);
 			float[] m = nuestro ? MEDIDAS.getOrDefault(modelo.getPath(), CUALQUIERA) : PLANO;
-			if (s == Soporte.MESA) {
-				return enLaMesa(nuestro ? m : DIBUJO);
-			}
 			float alto = m[4] - m[1], ancho = m[3] - m[0];
 			// Las espadas, con la punta hacia abajo; en la pared, lo largo va cruzado.
 			float grados = s == Soporte.PARED ? alto > 1.9F * ancho ? -45 : 0 : i.is(ItemTags.SWORDS) || Muestrario.espada(i) ? 180 : 0;
@@ -456,19 +446,6 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			float hunde = grados == 180 ? 0.8F : 0, fondo = (hi.z - lo.z) * escala / 2;
 			Vector3f lugar = s == Soporte.PARED ? new Vector3f(-centro.x, -centro.y, -6.1F + fondo - centro.z) : new Vector3f(-centro.x, s.base - hunde - lo.y * escala, -centro.z);
 			return new Pose(lugar.div(16), nuestro ? pone : pone.rotateZ((float) Math.toRadians(45)), escala, nuestro ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED);
-		}
-
-		/** Una copa, de pie; lo que es casi plano, como una pizza, tumbado. */
-		private static Pose enLaMesa(float[] m) {
-			Soporte s = Soporte.MESA;
-			boolean plano = m[5] - m[2] < 4;
-			float ancho = Math.max(m[3] - m[0], plano ? m[4] - m[1] : m[5] - m[2]), escala = Math.min(s.tope, s.ancho / ancho);
-			if (!plano) {
-				escala = Math.min(escala, s.alto / (m[4] - m[1]));
-			}
-			// El juego les da media vuelta.
-			Vector3f lugar = plano ? new Vector3f((m[0] + m[3]) / 2, -m[2], -(m[1] + m[4]) / 2) : new Vector3f((m[0] + m[3]) / 2, -m[1], (m[2] + m[5]) / 2);
-			return new Pose(lugar.mul(escala).div(16), new Quaternionf().rotationX(plano ? (float) Math.toRadians(-90) : 0), escala, ItemDisplayContext.NONE);
 		}
 
 		Transformation en(Direction mira) {
@@ -918,7 +895,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
 	}
 
-	/** Una copia de adorno, de un clic: en la mesa, en el suelo o en la pared, según qué sea y dónde se pulse. */
+	/** Una copia de adorno, de un clic: en el suelo o en la pared, según dónde se pulse. */
 	static void ponerCopia(ServerPlayer j, ItemStack i, BlockHitResult mira) {
 		BlockPos p = sitio(j.level(), mira);
 		int zona = Plano.zona(p.getX(), p.getZ());
@@ -927,7 +904,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			j.sendSystemMessage(Texto.de(t != null && !t.dueno.equals(j.getUUID()) ? "&fAquí solo puede colocar copias &6" + Parcelas.nombre(t.dueno) : "&fSolo se puede colocar dentro de tu parcela"), true);
 			return;
 		}
-		Soporte s = mira.getDirection().getAxis().isHorizontal() && !p.equals(mira.getBlockPos()) ? Soporte.PARED : Muestrario.deMesa(i) ? Soporte.MESA : Soporte.SUELO;
+		Soporte s = mira.getDirection().getAxis().isHorizontal() && !p.equals(mira.getBlockPos()) ? Soporte.PARED : Soporte.SUELO;
 		String clave = COPIA + java.util.stream.IntStream.iterate(1, n -> n + 1).filter(n -> !Parcelas.cuenta(j.getUUID()).expuestos.containsKey(COPIA + n)).findFirst().getAsInt(), pega = pega(j, new Eligiendo(clave, s, i, 0), mira);
 		if (pega == null) {
 			pega = llena(j, zona, true);
@@ -1100,10 +1077,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		List<ActionButton> l = new ArrayList<>();
 		for (Soporte s : Soporte.values()) {
-			if (s == Soporte.MESA && !Muestrario.deMesa(i)) {
-				continue;
-			}
-			l.add(Ventanas.boton(s == Soporte.SUELO || s == Soporte.MESA ? icono(i) : "calvoscraft:expositor/" + s.getSerializedName(), "&f" + s.nombre, "&7" + s.nota, 220, Ventanas.orden("/exponer poner " + clave + " " + s.getSerializedName())));
+			l.add(Ventanas.boton(s == Soporte.SUELO ? icono(i) : "calvoscraft:expositor/" + s.getSerializedName(), "&f" + s.nombre, "&7" + s.nota, 220, Ventanas.orden("/exponer poner " + clave + " " + s.getSerializedName())));
 		}
 		Ventanas.abrir(j, "&6&l" + (e == null ? "Elige un soporte" : "Cambiar de sitio"), true, DialogAction.CLOSE, List.of(Ventanas.ficha(i, "&f&l" + Toldo.nombre(j, i) + "\n&7Después, mira al lugar donde quieras colocarlo.")), List.of(), l,
 			Ventanas.boton("Volver", null, 120, Ventanas.orden(e == null ? "/exponer" : "/exponer ver " + clave)), 1);
