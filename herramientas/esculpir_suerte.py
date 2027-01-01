@@ -19,6 +19,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import esculpir_tragaperras as estilos
+import esculpir_utileria
 from escultor import Escultura, giro
 from modelador import RES
 
@@ -336,24 +337,9 @@ CORTOS = {"materiales": ("", "diamantes", "esmeraldas", "lingotes", "redstone", 
 
 
 def moneda():
-    """La que entra y cae de las tragaperras (Lluvia.java): la misma de los menús, en puntos gordos y con muy pocas caras."""
-    filas = ("....RRRR....", "..RRRRRRRR..", ".RRiiiiiiRR.", ".RiiiicciiR.", "RRiciccicirR", "RRiccccccirR", "RRiccccccirR", "RRiiiiiiiirR", ".Riccccccir.", ".rRiiiiiirr.", "..rrrrrrrr..", "....rrrr....")
-    tonos = {"R": (250, 204, 62), "r": (232, 172, 44), "i": (214, 122, 26), "c": (255, 236, 150)}
-    im = Image.new("RGBA", (16, 16), (206, 134, 30, 255))
-    for y, f in enumerate(filas):
-        for x, c in enumerate(f):
-            if c != ".":
-                im.putpixel((x, y), (*tonos[c], 255))
-    im.paste((246, 190, 66, 255), (12, 0, 16, 8))
-    l = []
-    for y0, y1, x0, x1 in ((0, 1, 4, 8), (1, 2, 2, 10), (2, 4, 1, 11), (4, 8, 0, 12), (8, 10, 1, 11), (10, 11, 2, 10), (11, 12, 4, 8)):
-        claro, oscuro = {"uv": [13, 1, 15, 7], "texture": "#t"}, {"uv": [13, 9, 15, 15], "texture": "#t"}
-        caras = {"north": {"uv": [x1, y0, x0, y1], "texture": "#t"}, "south": {"uv": [x0, y0, x1, y1], "texture": "#t"}, "west": oscuro, "east": oscuro}
-        if y0 < 5:
-            caras["up"] = claro
-        if y1 > 7:
-            caras["down"] = oscuro
-        l.append({"from": [2 + x0, 14 - y1, 6.8], "to": [2 + x1, 14 - y0, 9.2], "faces": caras})
+    """La que entra y cae de las tragaperras (Lluvia.java): la misma de los menús."""
+    im = Image.open(RAIZ / "herramientas/iconos/moneda.png").convert("RGBA")
+    l, im = esculpir_utileria.moneda(im.crop(im.getbbox())).elementos()
     guardar("suerte/moneda", l, {"t": im})
 
 

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import cerdos
 import ventanas_bedrock as ventanas
 from generar_chat import TITULO
 from plano_ciudad import BARRIOS
@@ -346,6 +347,9 @@ def letras():
     assert caras.width == lado * len(claves), "Las caras de caras.png no son las de los textos."
     for i, k in enumerate(claves):
         textos[k] = poner(caras.crop((i * lado, 0, (i + 1) * lado, lado)), CHICA, 8, Image.Resampling.NEAREST) + " "
+    # Las caras de la carrera de cerdos, para la barra de arriba (TiraCarrera.java).
+    for i in range(6):
+        textos[f"calvoscraft.cerdo.{i + 1}"] = poner(cerdos.cabeza(i, 96), CHICA, 12)
     # Los títulos, con la letra del juego: dibujados a nueve puntos no se leen.
     for clave, (titulo, color) in TITULO.items():
         rgb = [color >> n & 255 for n in (16, 8, 0)]

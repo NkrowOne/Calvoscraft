@@ -15,9 +15,10 @@ from pathlib import Path
 import numpy as np
 
 from escultor import Escultura, giro
+from esculpir_utileria import estandarte, toldo
 
 #: Los que se repiten mucho o son muy redondos, con dados algo mayores: pesan la mitad y desde donde se miran no se nota.
-GRUESO = {"brasero": 1, "provisiones": 0.75, "panaderia": 0.75, "fruteria": 0.75, "gargola": 0.75, "mejillon": 0.75, "gamba": 0.75, "estandarte": 0.75, "hogaza": 0.75, "toldo": 0.75}
+GRUESO = {"brasero": 1, "provisiones": 0.75, "panaderia": 0.75, "fruteria": 0.75, "gargola": 0.75, "mejillon": 0.75, "gamba": 0.75, "hogaza": 0.75}
 
 
 def grano(semilla, fuerza, trozo=1.0):
@@ -517,53 +518,6 @@ def escribania():
 LIBROS = dict(pagina=dict(c=(238, 228, 200), dibujo=lambda x, y, z, g: np.where((z % 1.5 < 0.5) & (np.abs(x) > 1) & (np.abs(x) < 5), 0.7, 1)), llama=dict(c=(255, 204, 92), luz=True))
 
 
-def estandarte():
-    """Dos bloques de ancho y seis de largo, colgado de su barra: cae en pliegues y termina en dos puntas."""
-    e = Escultura(dado=GRUESO.get("estandarte", 0.5))
-    x, y, z = xyz(e)
-    onda = 1.0 * np.sin(x * 0.72 + 0.5 * np.sin(y * 0.13)) * np.clip((44 - y) / 14, 0.15, 1) + 0.7 * np.sin(y * 0.2)
-    pico = 3 + 7 * np.abs(np.abs(x) - 8.4) / 8.4
-    tela = dentro(np.abs(x) - 8.4, y - 44, pico - y)
-    e.pon(dentro(tela, np.abs(z - onda) - 0.7), "rojo")
-    # La franja, el fleco y el emblema: una corona sobre dos espadas cruzadas.
-    e.tinta(dentro(np.abs(x) - 9, np.abs(z - onda) - 1.6, np.minimum(7 - np.abs(x), y - pico - 1.4)), "oro")
-    fila = [dentro(np.abs(y - 25.6) - 1.1, np.abs(x) - 4.8)]
-    for q in (-1, 0, 1):
-        fila.append(dentro(np.abs(x - q * 3.9) - np.clip((32.2 + (q == 0) - y) * 0.42, -1, 1.9), 26 - y))
-    e.tinta(dentro(np.minimum.reduce(fila), np.abs(z - onda) - 1.6), "oro")
-    for q in (-1, 1):
-        u, v = (x * q + (y - 17)) * 0.7071, (-x * q + (y - 17)) * 0.7071
-        cruz = np.minimum(dentro(np.abs(v) - 0.7, np.abs(u) - 6.4), dentro(np.abs(u + 3.6) - 0.6, np.abs(v) - 2.1))
-        e.tinta(dentro(cruz, np.abs(z - onda) - 1.6), "crema")
-    for k in range(12):
-        a = -7.7 + k * 1.4
-        h = 3 + 7 * abs(abs(a) - 8.4) / 8.4
-        e.pon(e.hueso((a, h + 0.4, 0.7 * math.sin(h * 0.2)), (a, h - 2, 0.7 * math.sin(h * 0.2)), 0.45), "oro")
-    e.pon(e.disco((0, 44.8, 0), 1.1, 10.6, 0, giro(z=90)), "viga")
-    for q in (-1, 1):
-        e.pon(e.bola((q * 11, 44.8, 0), 1.8), "oro")
-        e.pon(e.hueso((q * 7, 44.8, 0), (q * 7, 45.4, 4), 0.7), "hierro")
-    return e
-
-
-def toldo(color):
-    """La lona a rayas de un taller, con la caída y el faldón de ondas. La pared queda detrás."""
-    e = Escultura(((-24, 0, -10.5), (24, 24, 10.5)), GRUESO["toldo"])
-    x, y, z = xyz(e)
-    u = np.clip((z + 9.5) / 19, 0, 1)  # del borde a la pared
-    alto = 8 + 12 * u ** 1.25 - 0.9 * np.cos(x * math.pi / 4) * np.sin(u * math.pi) * 0.7
-    lona = dentro(np.abs(x) - 23.2, np.abs(z) - 9.5, np.abs(y - alto) - 0.6)
-    onda = 3.4 + 1.6 * np.abs(np.sin((x + 23.2) * math.pi / 5.8))
-    faldon = dentro(np.abs(x) - 23.2, np.abs(z + 9.3) - 0.5, y - 8.4, 8.4 - onda - y)
-    e.pon(np.minimum(lona, faldon), "crema")
-    e.tinta(np.where(np.floor((x + 23.2) / 5.8) % 2 == 0, -1.0, 1.0), color)
-    e.pon(e.hueso((-23.4, 8.2, -8.6), (23.4, 8.2, -8.6), 0.7), "viga")
-    for q in (-1, 1):
-        e.pon(e.hueso((q * 22.6, 8.2, -8.6), (q * 22.6, 5, 10), 0.75), "hierro")
-        e.pon(e.hueso((q * 22.6, 20, 9.4), (q * 22.6, 4, 10), 0.8), "hierro")
-    return e
-
-
 def gargola():
     """Un bicho con alas agarrado a su ménsula, con la boca abierta para echar el agua del tejado."""
     e = Escultura(dado=GRUESO.get("gargola", 0.5))
@@ -782,7 +736,7 @@ PIEZAS = {
 def hacer(nombre):
     f, propios, escala = PIEZAS[nombre]
     e = f().tallar({**TODO, **propios})
-    caras, lado = e.escribir(f"juego/{nombre}")
+    caras, lado = e.escribir(f"juego/{nombre}", (0, 24, 0))
     if "--fotos" in sys.argv:
         for g in (25, -50):
             e.foto(g, 14, 9).save(Path(sys.argv[sys.argv.index("--fotos") + 1]) / f"{nombre}_{g}.png")

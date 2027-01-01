@@ -1476,6 +1476,14 @@
 			}
 		]
 	},
+	"instrumento.bocina_58m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/bocina_58m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.bocina_58c": {
 		"sounds": [
 			{
@@ -1504,6 +1512,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/bocina_62l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.bocina_62m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/bocina_62m",
 				"preload": true
 			}
 		]
@@ -1540,6 +1556,14 @@
 			}
 		]
 	},
+	"instrumento.bocina_66m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/bocina_66m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.bocina_66c": {
 		"sounds": [
 			{
@@ -1572,6 +1596,14 @@
 			}
 		]
 	},
+	"instrumento.bocina_70m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/bocina_70m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.bocina_70c": {
 		"sounds": [
 			{
@@ -1600,6 +1632,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/bocina_74l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.bocina_74m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/bocina_74m",
 				"preload": true
 			}
 		]
@@ -1796,6 +1836,14 @@
 			}
 		]
 	},
+	"instrumento.trompeta_56m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_56m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.trompeta_56c": {
 		"sounds": [
 			{
@@ -1824,6 +1872,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/trompeta_59l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_59m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_59m",
 				"preload": true
 			}
 		]
@@ -1860,6 +1916,14 @@
 			}
 		]
 	},
+	"instrumento.trompeta_62m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_62m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.trompeta_62c": {
 		"sounds": [
 			{
@@ -1888,6 +1952,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/trompeta_65l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_65m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_65m",
 				"preload": true
 			}
 		]
@@ -1924,6 +1996,14 @@
 			}
 		]
 	},
+	"instrumento.trompeta_68m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_68m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.trompeta_68c": {
 		"sounds": [
 			{
@@ -1952,6 +2032,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/trompeta_71l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_71m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_71m",
 				"preload": true
 			}
 		]
@@ -1988,6 +2076,14 @@
 			}
 		]
 	},
+	"instrumento.trompeta_74m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_74m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.trompeta_74c": {
 		"sounds": [
 			{
@@ -2016,6 +2112,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/trompeta_77l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.trompeta_77m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/trompeta_77m",
 				"preload": true
 			}
 		]
@@ -2052,6 +2156,14 @@
 			}
 		]
 	},
+	"instrumento.saxofon_52m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_52m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.saxofon_52c": {
 		"sounds": [
 			{
@@ -2080,6 +2192,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/saxofon_56l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.saxofon_56m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_56m",
 				"preload": true
 			}
 		]
@@ -2116,6 +2236,14 @@
 			}
 		]
 	},
+	"instrumento.saxofon_60m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_60m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.saxofon_60c": {
 		"sounds": [
 			{
@@ -2144,6 +2272,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/saxofon_64l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.saxofon_64m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_64m",
 				"preload": true
 			}
 		]
@@ -2180,6 +2316,14 @@
 			}
 		]
 	},
+	"instrumento.saxofon_68m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_68m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.saxofon_68c": {
 		"sounds": [
 			{
@@ -2208,6 +2352,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/saxofon_72l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.saxofon_72m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_72m",
 				"preload": true
 			}
 		]
@@ -2244,6 +2396,14 @@
 			}
 		]
 	},
+	"instrumento.saxofon_76m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/saxofon_76m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.saxofon_76c": {
 		"sounds": [
 			{
@@ -2272,6 +2432,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/violin_57l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.violin_57m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_57m",
 				"preload": true
 			}
 		]
@@ -2308,6 +2476,14 @@
 			}
 		]
 	},
+	"instrumento.violin_61m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_61m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.violin_61c": {
 		"sounds": [
 			{
@@ -2336,6 +2512,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/violin_65l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.violin_65m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_65m",
 				"preload": true
 			}
 		]
@@ -2372,6 +2556,14 @@
 			}
 		]
 	},
+	"instrumento.violin_69m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_69m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.violin_69c": {
 		"sounds": [
 			{
@@ -2400,6 +2592,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/violin_73l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.violin_73m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_73m",
 				"preload": true
 			}
 		]
@@ -2436,6 +2636,14 @@
 			}
 		]
 	},
+	"instrumento.violin_77m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_77m",
+				"preload": true
+			}
+		]
+	},
 	"instrumento.violin_77c": {
 		"sounds": [
 			{
@@ -2464,6 +2672,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:instrumento/violin_81l",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.violin_81m": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/violin_81m",
 				"preload": true
 			}
 		]

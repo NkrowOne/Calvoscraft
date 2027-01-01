@@ -70,6 +70,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Fijas.registrar();
 		Figuras.registrar();
 		Adelantos.registrar();
+		AdelantoVentanas.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(Modpack.CANAL, Modpack.CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(Modpack.CANAL, (nada, contexto) -> {});
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAuthPayload.TYPE, LauncherAuthPayload.STREAM_CODEC);
