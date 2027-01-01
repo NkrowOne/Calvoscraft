@@ -61,8 +61,8 @@ final class JuntoAlMapa {
 
 	/** Aparte, para que sin Xaero no se cargue. */
 	private static final class Mapa {
-		/** Lo que Xaero deja libre alrededor del marco, en los píxeles de su propio dibujo. */
-		private static final float AIRE = 5;
+		/** Lo que queda libre alrededor del marco, en los píxeles del dibujo de Xaero: lo que deja él y lo que el nuestro tiene de menos (herramientas/generar_marcador.py). */
+		private static final float AIRE = 7;
 
 		/** Izquierda, arriba y derecha del marco del minimapa, en puntos de la interfaz, o null si no se ve. */
 		static float[] caja() {

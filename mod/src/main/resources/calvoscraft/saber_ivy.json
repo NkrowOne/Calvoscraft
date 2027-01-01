@@ -876,7 +876,7 @@
 
 {"id": "online", "tema": "ver quién está conectado",
  "preguntas": ["quién está conectado", "ver los jugadores en línea", "cuánta gente hay conectada", "lista de jugadores", "cuántos jugadores hay conectados"],
- "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera.",
+ "respuesta": "Mantén pulsada la tecla Tab para ver quién está conectado y quién juega desde Bedrock. Con \"/ir\" puedes además reunirte con cualquiera.",
  "bedrock": "Abre el menú de pausa para ver quién está conectado. Con \"/ir\" puedes además reunirte con cualquiera."},
 
 {"id": "lleno", "tema": "cuántos jugadores caben",
@@ -1046,6 +1046,14 @@
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
  "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Cada lunes hay un capítulo nuevo de la historia semanal.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
 
+{"id": "vecinos_gestos", "tema": "los gestos de los vecinos",
+ "preguntas": ["qué gestos hacen los vecinos", "por qué baila un vecino", "los vecinos reaccionan", "por qué se tapa los oídos un vecino", "cómo hago que un vecino salte", "los npc se mueven"],
+ "respuesta": "Salta o agáchate dos veces seguidas junto a un vecino y te imitará. Si tocas un instrumento a su lado, bailará o se tapará los oídos, según sus gustos. También reaccionan cuando compras o completas una misión."},
+
+{"id": "misiones_accion", "tema": "las pruebas de acción de las misiones",
+ "preguntas": ["cómo atrapo al zorro", "cómo atrapo al ladrón de la misión", "cómo toreo a la cabra", "cómo esquivo a la cabra de iker", "cómo vuelo entre los aros", "qué es el chorro de aire", "qué son los círculos dorados", "qué hago con los círculos rojos", "me persiguen los perros de la misión", "me persiguen las abejas", "qué son los corazones de la línea de arriba", "he fallado la prueba de la misión", "las cabras se comen la planta"],
+ "respuesta": ["En muchas misiones hay una prueba de acción. Empieza al llegar al sitio, y el objetivo aparece en pantalla. Atrapa a los ladrones tocándolos, ve a los círculos dorados, aléjate de los rojos y golpea a la cabra solo cuando se maree.", "Para volar entre los aros, pisa el chorro de aire. Si fallas una prueba, espera cinco segundos y muévete: vuelve a empezar en el mismo sitio. Los corazones de la línea superior son los intentos que te quedan."]},
+
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
  "respuesta": "Puedes completar cuatro misiones de los vecinos cada día, contando la historia semanal. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
@@ -1139,6 +1147,9 @@
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Las partidas se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Si no quieres esperar, empieza ahí mismo una guardia de la fortaleza, a solas o con amigos."]},
+
+{"id": "mirar_juego", "tema": "ver una partida desde la grada", "preguntas": ["cómo veo una partida", "ver un juego sin participar", "me han eliminado y quiero ver la partida", "cómo me siento en la grada", "cómo cambio de asiento en los juegos", "cómo me levanto del asiento", "para qué sirven los tomates"],
+ "respuesta": "Si hay una partida, escribe \"/juegos\" y elige Ver la partida: te sentarás en la grada. Agáchate para levantarte y haz clic derecho en otro asiento para cambiar. Si te eliminan, también vas allí, y casi siempre tendrás tomates para lanzar."},
 
 {"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
  "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "hay algún juego para una persona", "a qué puedo jugar sin gente", "cómo bato el récord del menú del día", "batir el récord de simón dice"],

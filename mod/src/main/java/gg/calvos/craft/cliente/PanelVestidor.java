@@ -185,8 +185,11 @@ final class PanelVestidor {
 		}
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
 		switch (d) {
-			case CASILLA_TITULO -> elegir(p, eligiendo == VestidorClic.TITULO ? NADA : VestidorClic.TITULO);
-			case CASILLA_AURA -> elegir(p, eligiendo == VestidorClic.AURA ? NADA : VestidorClic.AURA);
+			case CASILLA_TITULO, CASILLA_AURA -> {
+				int que = d == CASILLA_TITULO ? VestidorClic.TITULO : VestidorClic.AURA;
+				Recipiente.cerrarLibro(p, e);
+				elegir(p, eligiendo == que ? NADA : que);
+			}
 			case CERRAR -> elegir(p, NADA);
 			case TODOS -> coleccion("titulos");
 			default -> {
@@ -263,8 +266,8 @@ final class PanelVestidor {
 			dibujo(p, a, 2 * x + 18, 2 * y + 18, 24, 0xFFFFFFFF);
 		}
 		if (encima || abierta) {
-			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, encima ? 0x40FFFFFF : 0);
-			p.borde(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 2, abierta ? Recipiente.ORO : 0xFFFFFFFF);
+			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 0, encima ? 0x40FFFFFF : 0);
+			p.borde(2 * x + 1, 2 * y + 1, 34, 34, 0, 2, abierta ? Recipiente.ORO : 0xFFFFFFFF);
 		}
 	}
 
@@ -303,7 +306,7 @@ final class PanelVestidor {
 				Pieza a = l.get(i);
 				int n = i - fila * COLUMNAS;
 				float cx = x + 2 * (n % COLUMNAS) * (LADO + AIRE), cy = y + 2 * (REJILLA_Y + n / COLUMNAS * (LADO + AIRE));
-				ficha(p, t, cx, cy, 2 * LADO, 2 * LADO, a, encima == i);
+				ficha(p, t, cx, cy, 2 * LADO, 2 * LADO, 0, a, encima == i);
 				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, 26, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
 				if (!a.suya()) {
 					p.figura("candado", cx + 2 * LADO - 19, cy + 2 * LADO - 19, 17);
@@ -321,7 +324,7 @@ final class PanelVestidor {
 		for (int i = fila; i < Math.min(l.size(), fila + RENGLONES); i++) {
 			Pieza a = l.get(i);
 			float cy = y + 2 * (REJILLA_Y + (i - fila) * (RENGLON + 1)), ancho = w - (barra ? 9 : 0);
-			ficha(p, t, x, cy, ancho, 2 * RENGLON, a, encima == i);
+			ficha(p, t, x, cy, ancho, 2 * RENGLON, 6, a, encima == i);
 			p.centrado("gruesa_13", a.nombre(), x + ancho / 2, cy + 15, ancho - 14, 0xFF000000 | a.color());
 		}
 		if (barra) {
@@ -334,10 +337,10 @@ final class PanelVestidor {
 	}
 
 	/** Una para elegir: la que lleva, con el borde de oro. */
-	private static void ficha(Pintor p, Tinte t, float x, float y, float w, float h, Pieza a, boolean encima) {
+	private static void ficha(Pintor p, Tinte t, float x, float y, float w, float h, float radio, Pieza a, boolean encima) {
 		int fondo = !a.suya() ? ARGB.srgbLerp(encima ? .5F : .68F, t.casilla, t.pie2) : ARGB.srgbLerp(encima ? .28F : .22F, t.casilla, encima ? 0xFFFFFFFF : t.pie2);
-		p.caja(x, y, w, h, 6, fondo);
-		p.borde(x, y, w, h, 6, a.puesta() || encima ? 2 : 1, a.puesta() ? Recipiente.ORO : encima ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
+		p.caja(x, y, w, h, radio, fondo);
+		p.borde(x, y, w, h, radio, a.puesta() || encima ? 2 : 1, a.puesta() ? Recipiente.ORO : encima ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
 	}
 
 	/** Lo que se lee en la cabecera mientras se elige: así no hay un cartel encima del personaje ni de la lista. */

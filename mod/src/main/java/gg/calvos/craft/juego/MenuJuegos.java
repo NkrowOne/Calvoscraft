@@ -125,7 +125,7 @@ final class MenuJuegos {
 				botones.add(Ventanas.principal(Viajes.estaEnCasa(j) ? boton("&a&lParticipar", "&7Tu inventario queda guardado y vuelves a donde estabas", ANCHO, orden("/juegos participar"))
 					: boton("&a&lIr a la ciudad y participar", "&7Espera cinco segundos sin moverte", ANCHO, orden("/juegos participar"))));
 			} else if (!Juegos.acabada()) {
-				botones.add(Ventanas.principal(boton("&a&lVer la partida", Juegos.porElRecord() || Juegos.deGuardia() ? "&7Volando sobre el escenario" : "&7Volando sobre el escenario y con tomates", ANCHO, orden("/juegos participar"))));
+				botones.add(Ventanas.principal(boton("&a&lVer la partida", "&7Desde la grada" + (Juegos.porElRecord() || Juegos.deGuardia() ? "" : " y con tomates"), ANCHO, orden("/juegos participar"))));
 			}
 		}
 		if (j.getUUID().equals(Marcador.campeon()) && Caprichos.Clase.TITULO.puesto(j.getUUID()) != Marcador.MAQUINA) {

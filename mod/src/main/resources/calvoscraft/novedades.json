@@ -70,6 +70,16 @@
      ]
     },
     {
+     "icono": "red_carpet",
+     "dibujo": "juegos",
+     "titulo": "Gradas en los juegos",
+     "cambios": [
+      "Los seis escenarios de los Juegos del Calvo tienen gradas. Si te eliminan o llegas tarde, ves la partida sentado, junto a los demás.",
+      "Agáchate para levantarte. Haz clic derecho en otro asiento para cambiar de sitio.",
+      "En «El menú del día» hay palcos en los tres pisos: cuando uno se queda vacío, bajas con los jugadores. Usa la pluma para cambiar de piso."
+     ]
+    },
+    {
      "icono": "calvoscraft:arma/dragon",
      "dibujo": "arsenal",
      "titulo": "Escudos",
@@ -94,7 +104,10 @@
       "Elige primero el arma, por ejemplo la espada de hierro o el arco, y después su aspecto. Cada una lleva uno solo, y puedes cambiarlo gratis por otro que hayas comprado.",
       "El aspecto se ve en todas tus armas de ese tipo, también en las nuevas. Ya no hace falta ponerlo en cada una.",
       "El aspecto es de quien lo compra. Si recoges el arma de otra persona, se reinicia y puedes comprarlo en la Armería.",
-      {"solo": "bedrock", "texto": "En Minecraft Bedrock, las lanzas y el tridente se ven como los corrientes. Los jugadores de Java sí verán su aspecto."}
+      {
+       "solo": "bedrock",
+       "texto": "En Minecraft Bedrock, las lanzas y el tridente se ven como los corrientes. Los jugadores de Java sí verán su aspecto."
+      }
      ]
     },
     {
@@ -128,7 +141,10 @@
      "cambios": [
       "Ivy conversa de cualquier tema, no solo del servidor: recuerda lo que acabáis de decir y te responde a ti, no a una palabra suelta.",
       "Nómbrala en el chat para empezar. Mientras dure la conversación, puedes contestarle sin repetir su nombre.",
-      {"solo": "java", "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."}
+      {
+       "solo": "java",
+       "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."
+      }
      ]
     },
     {
@@ -146,12 +162,47 @@
      ]
     },
     {
+     "icono": "golden_sword",
+     "dibujo": "vecinos",
+     "titulo": "Misiones con acción",
+     "cambios": [
+      "Las misiones de los vecinos tienen ahora pruebas de acción: atrapa a un zorro ladrón, torea a la cabra de Iker, vuela entre aros o defiende una planta de las cabras.",
+      "Recoge lo que cae del cielo en los círculos dorados, golpea a los bichos que asoman del suelo y entrega cartas mientras te persiguen los perros.",
+      "Si fallas una prueba, puedes repetirla en el mismo sitio a los cinco segundos."
+     ]
+    },
+    {
+     "icono": "jukebox",
+     "dibujo": "vecinos",
+     "titulo": "Vecinos con más vida",
+     "cambios": [
+      "Los vecinos hablan con las manos y cada uno tiene su manera de saludar: Lola salta, Vito lanza un beso y Chema hace una reverencia.",
+      "Salta o agáchate &edos veces seguidas&f junto a uno y te imitará.",
+      "Toca un instrumento a su lado: unos bailan y otros se tapan los oídos.",
+      "También reaccionan cuando compras, ganas en el Casino o completas una misión."
+     ]
+    },
+    {
      "icono": "chest",
      "dibujo": "baul",
      "titulo": "Inventario",
      "cambios": [
       "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
-      {"solo": "bedrock", "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."}
+      {
+       "solo": "bedrock",
+       "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."
+      }
+     ]
+    },
+    {
+     "icono": "player_head",
+     "dibujo": "perfil",
+     "titulo": "Lista de jugadores",
+     "cambios": [
+      {
+       "solo": "java",
+       "texto": "Mantén pulsada la tecla &eTab&f: un icono con un bloque y el texto «Minecraft Bedrock» señala a quienes juegan desde Bedrock."
+      }
      ]
     }
    ]
