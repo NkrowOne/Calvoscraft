@@ -188,7 +188,7 @@ final class Escenario {
 		Pintor p = r.p;
 		float x = r.u(X, true), y = r.u(Y, false), w = 2 * ANCHO, h = 2 * ALTO;
 		int alto = ARGB.srgbLerp(.12F, t.cabecera, 0xFFFFFFFF), bajo = ARGB.srgbLerp(.45F, t.cabecera2, t.pie2);
-		r.caja(X, Y, ANCHO, ALTO, 0, alto, bajo, false);
+		r.caja(X, Y, ANCHO, ALTO, 3.2F, alto, bajo, false);
 		p.recortar(x + 1, y + 1, w - 2, h - 2);
 		// La ciudad, al fondo: se ve lo justo para que no compita con el personaje. Delante, el suelo.
 		float suelo = 2 * (SUELO - Y);
@@ -205,7 +205,7 @@ final class Escenario {
 		p.imagenDe("escena/brillo", r.u(MEDIO - 17, true), r.u(PIES - 4, false), 68, 17, 0xB8000000);
 		sueltas(p, r.x0, r.y0, aura, false);
 		p.sinRecortar();
-		r.borde(X, Y, ANCHO, ALTO, 0, .5F, ARGB.color(130, t.contorno));
+		r.borde(X, Y, ANCHO, ALTO, 3.2F, .5F, ARGB.color(130, t.contorno));
 	}
 
 	/** Lo que pasa por delante y, a sus pies, el título. */

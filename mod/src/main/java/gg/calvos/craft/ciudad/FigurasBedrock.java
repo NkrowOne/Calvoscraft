@@ -4,21 +4,26 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.mojang.datafixers.util.Pair;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Lo que en la ciudad es un modelo o un texto flotante de Java, para los de Bedrock. Geyser no traduce los modelos, y los textos los dibuja por encima de las paredes.
@@ -286,6 +291,12 @@ public final class FigurasBedrock {
 			this.setYBodyRot(cuerpo);
 			this.setYHeadRot(cabeza);
 			this.setXRot(altura);
+		}
+
+		/** Lo que lleva en la mano, también si ya la están viendo: su tic no hace nada, así que no lo avisa ella. */
+		void coger(ItemStack cosa) {
+			this.setItemSlot(EquipmentSlot.MAINHAND, cosa);
+			((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundSetEquipmentPacket(this.getId(), List.of(Pair.of(EquipmentSlot.MAINHAND, cosa))));
 		}
 
 		/** Llega a ese punto en esos tics, sin tirones. */

@@ -367,7 +367,7 @@ public final class Misiones {
 	/** Cuánto lleva del paso que toca. */
 	static int llevo(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
-		if (p == null || p.n == 0) {
+		if (p == null || p.n == 0 || p.accion() && Lance.de(j) == null) { // Una prueba de acción empieza siempre de cero.
 			return 0;
 		}
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());

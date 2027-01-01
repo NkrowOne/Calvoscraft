@@ -413,9 +413,10 @@ def personas():
     voces = json.loads((DATOS / "vecinos.json").read_text())
     gente = [("ivy", voces["ivy"]["nombre"], 2.12, (92, 255, 200))] + [(v["id"], v["nombre"], v["alto"] - 0.36, (255, 255, 255)) for v in voces["vecinos"]]
     de_puesto = [v["id"] for v in voces["vecinos"] if "puesto" in v and "mesa" not in v]
-    # El portero de la sala VIP: sin nombre ni gorro.
-    gente.append(("portero", "", 1.9, (255, 255, 255)))
-    de_puesto.append("portero")
+    # Quienes trabajan en el Party Club Sahur: sin nombre ni gorro.
+    del_club = ("portero", "camarera")
+    gente += [(q, "", 1.9, (255, 255, 255)) for q in del_club]
+    de_puesto += del_club
     # Las skins: seis caras de Ivy con los ojos abiertos y cerrados, y una de cada vecino.
     dibujos, pieles = [], Image.open(RAIZ / "herramientas/ivy_skin.png").convert("RGBA")
     for nombre, (o1, b1, o2, b2) in CARAS_IVY.items():
@@ -447,7 +448,7 @@ def personas():
         formas.append(geometria(f"persona.{quien}", 64, 64, huesos, (3, 4, 1.5)))
         # El gorro: la cabeza de Java va a 0,625 y su centro está a 28 píxeles.
         atlas = Atlas()
-        if quien in ("ivy", "portero"):
+        if quien in ("ivy", *del_club):
             capas = {}
             atlas.poner("nada", Image.new("RGBA", (8, 8)))
         else:
@@ -1083,7 +1084,7 @@ def obras():
     # Las que solo salen durante una partida en las máquinas de baile, y la botella de la sala VIP.
     if "fiesta" in ciudad:
         medidas = json.loads((DATOS / "fiesta.json").read_text())
-        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera")}
+        comercios |= {f"fiesta/{m}": medidas[m]["e"] for m in ("pantalla", "flecha_izq", "flecha_abajo", "flecha_arriba", "flecha_der", "cubitera", *(m for m in medidas if m.startswith("vaso_")))}
     modelos += list(comercios.items())
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())

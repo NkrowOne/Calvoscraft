@@ -134,7 +134,7 @@ final class Recordatorio {
 			A_LA_VISTA_DE.add(id);
 			int dura = A_LA_VISTA + POR_CADA_UNO * Math.clamp(n + 2, 1, CABEN + 2);
 			AvisosBedrock.poner(j, TARJETA, new AvisosBedrock.Carta(
-				true, AvisosBedrock.figura(n == 0 ? "perfil" : l.getFirst().figura()), "Mi perfil", n == 0 ? "Mira qué hay para hoy" : "Tienes pendiente",
+				AvisosBedrock.ORO, AvisosBedrock.figura(n == 0 ? "perfil" : l.getFirst().figura()), "Mi perfil", n == 0 ? "Mira qué hay para hoy" : "Tienes pendiente",
 				n == 0 ? "Consulta tus misiones, viajes y amigos." : Administracion.mayuscula(frase(l)) + ".", "", "Agáchate y abre el inventario para verlo.", dura, dura, null
 			));
 			return;

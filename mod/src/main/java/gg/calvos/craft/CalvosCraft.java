@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Altavoz;
+import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
@@ -29,6 +30,7 @@ import gg.calvos.craft.juego.Cabecillas;
 import gg.calvos.craft.juego.Cabezas;
 import gg.calvos.craft.juego.Calvomatica;
 import gg.calvos.craft.juego.Carga;
+import gg.calvos.craft.juego.Citas;
 import gg.calvos.craft.juego.Comandos;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Caza;
@@ -115,6 +117,7 @@ import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AdemanPayload;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
+import gg.calvos.craft.red.EsqueletoPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.LauncherAccion;
@@ -183,6 +186,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(EsqueletoPayload.TYPE, EsqueletoPayload.STREAM_CODEC);
+		Esqueleto.adelantar();
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
@@ -314,6 +319,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Contrarreloj.tick();
 			Carga.tick(s);
 			Concurso.tick(s);
+			Citas.tick(s);
 			Paseo.tick(s);
 			Caza.tick(s);
 			Explora.tick(s);

@@ -1,25 +1,33 @@
 package gg.calvos.craft.musica;
 
 /**
- * El dedo que aprieta las teclas de un instrumento que no se desliza, como el acordeón. La mano sube y baja sin escalones ({@link Mano}), pero lo que suena va de nota en nota.
- * Cuando la mano va deprisa, espera a que llegue: así salta a la nota que busca sin tocar las del camino.
+ * El dedo que elige la nota. La mano sube y baja sin escalones ({@link Mano}), pero lo que suena va de nota en nota, como con las llaves, los pistones, las teclas o los trastes de uno de verdad.
+ * Las del camino no suenan: mientras la mano va deprisa, espera a que llegue, y si no acaba de pararse tiene que quedarse un momento en la nota para que cuente.
  */
 public final class Dedo {
-	/** En semitonos por segundo: más deprisa, la mano va de camino. En segundos: lo más que se espera a que llegue, y en cuánto se mide lo que corre. */
-	private static final float DEPRISA = 24, ESPERA = .11F, MIDE = .02F;
-	/** Cuántos semitonos más cerca tiene que estar de la otra tecla para cambiar. */
+	/** En semitonos por segundo: más deprisa, la mano va de camino; más despacio, se ha parado. Al seguir una melodía tiene que pararse del todo: casi siempre va a otra nota. */
+	private static final float DEPRISA = 24, PARADA = 10, QUIETA = 3;
+	/** En segundos: lo que hay que quedarse en una nota si la mano no se ha parado, y lo más que se espera aunque siga moviéndose. Después, lo mismo al seguir una melodía. */
+	private static final float SE_QUEDA = .045F, ESPERA = .11F, SE_QUEDA_MELODIA = .09F, ESPERA_MELODIA = .35F;
+	/** En segundos: lo más que puede retrasarse la primera nota si la mano aún no ha llegado, y en cuánto se mide lo que corre y si ha echado a correr. */
+	private static final float EMPIEZA = .06F, MIDE = .02F, PRONTO = .008F;
+	/** Cuántos semitonos más cerca tiene que estar de la otra nota para cambiar. */
 	private static final float HOLGURA = .22F;
-	/** Qué parte de lo que se aparta la mano de la tecla se ve, y lo que tarda la luz en llegar, en segundos. */
+	/** Qué parte de lo que se aparta la mano de la nota se ve, y lo que tarda la luz en llegar, en segundos. */
 	private static final float SE_VE = .3F, LLEGA = .035F;
+	/** Lo mismo, al resbalar sin escalones. */
+	private static final float RESBALA = .012F;
 
 	private final int[] escala;
-	private int nota;
-	private float antes, corre, espera, luz;
+	private final boolean melodia;
+	private int nota, vista;
+	private float antes, corre, pronto, espera, hace, aguarda, luz;
 
-	/** @param escala las teclas entre las que se mueve, de grave a aguda */
-	public Dedo(float donde, int... escala) {
+	/** @param melodia si sigue una melodía; @param escala las notas entre las que se mueve, de grave a aguda */
+	public Dedo(float donde, boolean melodia, int... escala) {
 		this.escala = escala;
-		this.nota = this.cerca(donde);
+		this.melodia = melodia;
+		this.nota = this.vista = this.cerca(donde);
 		this.antes = this.luz = donde;
 	}
 
@@ -31,17 +39,30 @@ public final class Dedo {
 		return mejor;
 	}
 
-	/** @param altura por dónde va la mano; @param pulsa si ya está sonando: si no, va a la que tenga más cerca sin esperar a nada; @param dt los segundos que han pasado */
-	public void ve(float altura, boolean pulsa, float dt) {
+	private float corre() {
+		return Math.max(this.corre, this.pronto);
+	}
+
+	/** @param altura por dónde va la mano; @param pulsa si se quiere tocar, y suena, si ya está sonando; @param busca la nota de la melodía que toca ahora, o -1; @param dt los segundos que han pasado */
+	public void ve(float altura, boolean pulsa, boolean suena, int busca, float dt) {
 		if (dt <= 0) {
 			return;
 		}
-		this.corre += (Math.abs(altura - this.antes) / dt - this.corre) * (1 - (float) Math.exp(-dt / MIDE));
+		float va = Math.abs(altura - this.antes) / dt;
+		this.corre += (va - this.corre) * (1 - (float) Math.exp(-dt / MIDE));
+		this.pronto += (va - this.pronto) * (1 - (float) Math.exp(-dt / PRONTO));
 		this.antes = altura;
+		this.aguarda = pulsa && !suena ? this.aguarda + dt : 0;
 		int otra = this.cerca(altura);
-		if (Math.abs(altura - this.nota) - Math.abs(altura - otra) > HOLGURA) {
+		this.hace = otra == this.vista ? this.hace + dt : 0;
+		this.vista = otra;
+		if (!suena) {
+			this.nota = otra;
+			this.espera = 0;
+		} else if (Math.abs(altura - this.nota) - Math.abs(altura - otra) > HOLGURA) {
 			this.espera += dt;
-			if (!pulsa || this.corre < DEPRISA || this.espera > ESPERA) {
+			float corre = this.corre();
+			if (corre < (this.melodia ? QUIETA : PARADA) || corre < DEPRISA && (otra == busca || this.hace > (this.melodia ? SE_QUEDA_MELODIA : SE_QUEDA)) || this.espera > (this.melodia ? ESPERA_MELODIA : ESPERA)) {
 				this.nota = otra;
 				this.espera = 0;
 			}
@@ -51,24 +72,36 @@ public final class Dedo {
 		this.alumbra(altura, dt);
 	}
 
-	/** Va a esa tecla sin esperar a la mano. */
+	/** Si ya puede sonar la primera nota: la mano ha llegado, o no se puede esperar más. */
+	public boolean llega() {
+		return this.corre() < PARADA || this.aguarda > EMPIEZA;
+	}
+
+	/** Va a esa nota sin esperar a la mano. */
 	public void pon(int nota, float altura, float dt) {
-		this.nota = nota;
+		this.nota = this.vista = nota;
 		this.antes = altura;
-		this.corre = this.espera = 0;
+		this.corre = this.pronto = this.espera = this.hace = 0;
 		this.alumbra(altura, dt);
+	}
+
+	/** Resbala con la mano, sin escalones. */
+	public void sigue(float altura, float dt) {
+		float luz = this.luz;
+		this.pon(this.cerca(altura), altura, dt);
+		this.luz = luz + (altura - luz) * (1 - (float) Math.exp(-dt / RESBALA));
 	}
 
 	private void alumbra(float altura, float dt) {
 		this.luz += (this.nota + SE_VE * (altura - this.nota) - this.luz) * (1 - (float) Math.exp(-dt / LLEGA));
 	}
 
-	/** La que aprieta. */
+	/** La que suena. */
 	public int nota() {
 		return this.nota;
 	}
 
-	/** Dónde se dibuja: en la tecla que suena, pero se nota hacia dónde va la mano. */
+	/** Dónde se dibuja: en la nota que suena, pero se nota hacia dónde va la mano. */
 	public float luz() {
 		return this.luz;
 	}
