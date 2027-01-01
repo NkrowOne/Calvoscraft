@@ -23,6 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -81,6 +82,8 @@ public final class Vinculos {
 
 	/** Quién ha pedido un código y hasta cuándo vale: al terminar se le enseña en una ventana. */
 	private static final Map<UUID, Long> ESPERAN = new HashMap<>();
+	/** Los asaltos que ya tienen su mensaje en Discord: allí se cuenta también cómo acaban, aunque el dueño haya entrado. */
+	private static final Set<String> CONTADOS = new HashSet<>();
 
 	private Vinculos() {
 	}
@@ -416,14 +419,22 @@ public final class Vinculos {
 	// ---- Los avisos ----
 
 	/**
-	 * Lo que pasa en una base, para su dueño. Nunca lleva las coordenadas.
+	 * Lo que pasa en una base, para su dueño cuando no está jugando. Nunca lleva las coordenadas.
 	 * @param asalto los de un mismo asalto salen en un solo mensaje, que se va actualizando; null si es otra cosa
 	 * @param fase intruso, empieza, abierta, falla, termina, flechas, caducara o caducada: los textos están en Ivy (src/calvoscraft/avisos.js)
 	 * @param id el mismo no se repite; en un asalto basta con el suyo
 	 */
 	private static void base(UUID dueno, String asalto, String fase, String id, long dura, JsonObject datos) {
-		if (!quiere(dueno, Aviso.BASE)) {
+		boolean contado = asalto != null && CONTADOS.contains(asalto);
+		if (fase.equals("falla") || fase.equals("termina")) {
+			CONTADOS.remove(asalto);
+		}
+		// A quien está jugando se lo dice el juego.
+		if (!quiere(dueno, Aviso.BASE) || !contado && CalvosCraft.servidor().getPlayerList().getPlayer(dueno) != null) {
 			return;
+		}
+		if (fase.equals("empieza") || fase.equals("abierta")) {
+			CONTADOS.add(asalto);
 		}
 		datos.addProperty("dueno", dueno.toString());
 		datos.addProperty("fase", fase);
@@ -478,6 +489,16 @@ public final class Vinculos {
 			botin.forEach(b -> l.add(Formularios.enEspanol(b)));
 			d.add("botin", l);
 			base(dueno, asalto, "termina", null, UN_DIA, d);
+		});
+	}
+
+	/** Ya lo lee todo aquí: lo que Ivy tuviera guardado para enviárselo por la mañana deja de hacer falta. */
+	static void entra(ServerPlayer j) {
+		sinRiesgo(() -> {
+			if (de(j.getUUID()) != null) {
+				long ahora = System.currentTimeMillis();
+				Central.avisar("vinculo:entra", "vinculo:entra:" + j.getUUID() + ":" + ahora, de(j), ahora + 12 * HORA);
+			}
 		});
 	}
 
