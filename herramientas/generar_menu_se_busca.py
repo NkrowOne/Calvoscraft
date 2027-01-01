@@ -80,7 +80,7 @@ def cartel(x, semilla):
 def libre(x):
     """Un hueco en el tablón."""
     l = Lienzo(x, 34, 54, 93)
-    l.caja(x + 2.2, 35.6, 49.6, PAPEL_ALTO, 3, (20, 28, 50))
+    l.caja(x + 2.2, 35.6, 49.6, PAPEL_ALTO, 6, (20, 28, 50))
     paso = 4.4
     for k in range(10):
         for y in (37, 121.6):
@@ -99,9 +99,9 @@ def libre(x):
 def ficha(x, y):
     """Uno de los conectados o de los otros buscados: a la izquierda va su cabeza."""
     l = Lienzo(x, round(y - 1.6), 78, 18)
-    l.caja(x + 1, y + 0.6, MITAD, 16, 4.6, (10, 16, 32))
-    l.caja(x + 1, y, MITAD, 15.8, 4.6, CARTA2)
-    l.caja(x + 1.8, y + 0.8, MITAD - 1.6, 14.2, 3.9, CARTA)
+    l.caja(x + 1, y + 0.6, MITAD, 16, 6, (10, 16, 32))
+    l.caja(x + 1, y, MITAD, 15.8, 6, CARTA2)
+    l.caja(x + 1.8, y + 0.8, MITAD - 1.6, 14.2, 5.2, CARTA)
     return l.lista()
 
 
@@ -141,9 +141,9 @@ def reparto():
 
 def importe(y, elegido):
     l = Lienzo(60, round(y - 1.6), 112, 18)
-    l.caja(62, y + 0.8, 108, 15.4, 5, (10, 16, 32))
-    l.caja(62, y, 108, 15.4, 5, ORO if elegido else LINEA)
-    l.caja(62.8, y + 0.8, 106.4, 13.8, 4.3, (46, 58, 92) if elegido else CARTA)
+    l.caja(62, y + 0.8, 108, 15.4, 6, (10, 16, 32))
+    l.caja(62, y, 108, 15.4, 6, ORO if elegido else LINEA)
+    l.caja(62.8, y + 0.8, 106.4, 13.8, 5.2, (46, 58, 92) if elegido else CARTA)
     moneda(l, 69.6, y + 7.7, 3.4)
     c = ORO if elegido else SUAVE
     l.trazo([(106, y + 7.7), (122, y + 7.7)], 1, c)

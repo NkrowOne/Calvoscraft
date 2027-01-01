@@ -349,7 +349,7 @@ abstract class MenuEscaparate extends Botonera {
 			int cual = k;
 			double[] c = this.deLaPestana(k);
 			int primera = columna(c[0]), siguiente = k + 1 < pestanas.size() ? columna(this.deLaPestana(k + 1)[0]) : POR_FILA;
-			this.boton(primera, siguiente - primera, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], 20, c[1], 13);
+			this.boton(primera, siguiente - primera, 1, icono(Items.PAPER, "&f" + pestanas.get(k)), x -> this.irA(cual), c[0], Toldo.PESTANAS, c[1], Toldo.ALTO);
 		}
 		List<Articulo> l = this.articulos();
 		for (int n = 0; n < Math.min(l.size(), POR_FILA * FILAS); n++) {
