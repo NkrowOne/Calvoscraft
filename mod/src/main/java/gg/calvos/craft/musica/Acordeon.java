@@ -333,9 +333,8 @@ public final class Acordeon implements Instrumento {
 					double f = l.fase, vuela = l.paso * afina;
 					float g = a * l.fuerza, gp = paso * l.fuerza, br = c;
 					for (int i = desde; i < hasta; i++) {
-						float x = (float) (f * VUELTA);
-						int q = (int) x;
-						x -= q;
+						int q = (int) (f * VUELTA);
+						float x = (float) (f * VUELTA - q);
 						float o = oscura[q] + (oscura[q + 1] - oscura[q]) * x, s = (o + (clara[q] + (clara[q + 1] - clara[q]) * x - o) * br) * g;
 						izq[i] += s * l.izq;
 						der[i] += s * l.der;

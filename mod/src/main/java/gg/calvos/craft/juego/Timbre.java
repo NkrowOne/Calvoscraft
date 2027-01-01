@@ -148,7 +148,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		}
 		return switch (g.que()) {
 			case Instrumento.CALLA, Instrumento.PEDAL -> true;
-			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumento().equals(this.clave);
+			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
 			case Instrumento.NOTA, Instrumento.SUELTA -> g.n() >= this.grave && g.n() <= this.aguda && g.fuerza() >= 0;
 			default -> false;
 		};
