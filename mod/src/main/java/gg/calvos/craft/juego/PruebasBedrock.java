@@ -30,6 +30,7 @@ final class PruebasBedrock {
 			.then(literal("boton").then(argument("nombre", StringArgumentType.greedyString()).executes(c -> boton(c.getSource(), StringArgumentType.getString(c, "nombre")))))
 			.then(literal("escribir").then(argument("texto", StringArgumentType.greedyString()).executes(c -> escribir(c.getSource(), StringArgumentType.getString(c, "texto")))))
 			.then(literal("mandar").then(argument("archivo", StringArgumentType.word()).executes(c -> mandar(c.getSource(), StringArgumentType.getString(c, "archivo")))))
+			.then(literal("caja").then(argument("cual", StringArgumentType.word()).executes(c -> caja(c.getSource(), StringArgumentType.getString(c, "cual")))))
 			.then(literal("cerrar").executes(c -> cerrar(c.getSource())))
 			.then(literal("ver").executes(c -> ver(c.getSource())))
 			.then(literal("tocar").executes(c -> tocar(c.getSource()))));
@@ -114,6 +115,48 @@ final class PruebasBedrock {
 		} catch (java.io.IOException x) {
 			return decir(f, x.toString());
 		}
+	}
+
+	private record Caja(net.minecraft.world.inventory.MenuType<?> tipo, String titulo) {
+	}
+
+	private static final java.util.Map<String, Caja> CAJAS = new java.util.LinkedHashMap<>();
+
+	static {
+		CAJAS.put("baul", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "&fMi baúl\n&7Página 1 de 3"));
+		CAJAS.put("mochila", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x4, "&fMochila grande\n&727 huecos para llevar contigo"));
+		CAJAS.put("paquete", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "&fPaquete para Calvito\n&7Introduce hasta 6 objetos y envíalo"));
+		CAJAS.put("cofre", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "Cofre"));
+		CAJAS.put("doble", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "Cofre grande"));
+		CAJAS.put("mesa", new Caja(net.minecraft.world.inventory.MenuType.CRAFTING, "Fabricación"));
+		CAJAS.put("horno", new Caja(net.minecraft.world.inventory.MenuType.FURNACE, "Horno"));
+		CAJAS.put("yunque", new Caja(net.minecraft.world.inventory.MenuType.ANVIL, "Reparar y nombrar"));
+		CAJAS.put("encantar", new Caja(net.minecraft.world.inventory.MenuType.ENCHANTMENT, "Encantar"));
+		CAJAS.put("pociones", new Caja(net.minecraft.world.inventory.MenuType.BREWING_STAND, "Soporte para pociones"));
+		CAJAS.put("telar", new Caja(net.minecraft.world.inventory.MenuType.LOOM, "Telar"));
+		CAJAS.put("cortapiedras", new Caja(net.minecraft.world.inventory.MenuType.STONECUTTER, "Cortapiedras"));
+		CAJAS.put("cartografia", new Caja(net.minecraft.world.inventory.MenuType.CARTOGRAPHY_TABLE, "Mesa de cartografía"));
+		CAJAS.put("afilador", new Caja(net.minecraft.world.inventory.MenuType.GRINDSTONE, "Reparar y desencantar"));
+		CAJAS.put("herreria", new Caja(net.minecraft.world.inventory.MenuType.SMITHING, "Mejorar equipo"));
+		CAJAS.put("faro", new Caja(net.minecraft.world.inventory.MenuType.BEACON, "Faro"));
+		CAJAS.put("tolva", new Caja(net.minecraft.world.inventory.MenuType.HOPPER, "Tolva"));
+		CAJAS.put("soltador", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_3x3, "Soltador"));
+		CAJAS.put("fabricador", new Caja(net.minecraft.world.inventory.MenuType.CRAFTER_3x3, "Fabricador"));
+	}
+
+	/** Una ventana de Minecraft vacía, o el inventario. */
+	private static int caja(CommandSourceStack f, String cual) {
+		ServerPlayer j = f.getPlayer();
+		Caja c = CAJAS.get(cual);
+		if (j == null || c == null && !cual.equals("inventario")) {
+			return decir(f, "inventario, " + String.join(", ", CAJAS.keySet()));
+		}
+		if (c == null) {
+			AvisosBedrock.inventario.accept(j.getUUID());
+		} else {
+			j.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventario, q) -> c.tipo.create(id, inventario), Texto.de(c.titulo)));
+		}
+		return decir(f, "abierta: " + cual);
 	}
 
 	private static int cerrar(CommandSourceStack f) {
