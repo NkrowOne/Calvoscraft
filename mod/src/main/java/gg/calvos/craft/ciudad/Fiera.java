@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
@@ -17,12 +18,12 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 
 /**
- * La figura de una criatura gigante de la noche de caza, por piezas que se mueven solas. La de verdad, invisible, es {@link gg.calvos.craft.juego.Presa}.
- * Las piezas, las medidas y las posturas salen de herramientas/generar_fieras.py, que hace los mismos movimientos para Bedrock.
+ * La figura de una criatura gigante de la noche de caza. La de verdad, invisible, es {@link gg.calvos.craft.juego.Presa}.
+ * El Cerril es una {@link Criatura} con esqueleto. Las piezas, las medidas y las posturas de las otras dos salen de herramientas/generar_fieras.py, que hace los mismos movimientos para Bedrock.
  */
 public final class Fiera {
 	public enum Especie {
-		ARANA("La Tejedora", 0xF2B43A, Items.SPIDER_EYE), JABALI("El Cerril", 0xE0785A, Items.PORKCHOP), TORTUGA("El Peñasco", 0x6FD6E0, Items.TURTLE_SCUTE);
+		ARANA("La Tejedora", 0xF2B43A, Items.SPIDER_EYE, null), JABALI("El Cerril", 0xE0785A, Items.PORKCHOP, "jabali"), TORTUGA("El Peñasco", 0x6FD6E0, Items.TURTLE_SCUTE, null);
 
 		/** Lo que mide un devastador, que es quien le presta el cuerpo. */
 		private static final float ANCHO = 1.95F, ALTO = 2.2F;
@@ -31,12 +32,16 @@ public final class Fiera {
 		public final int color;
 		public final Item icono;
 		public final String clave = this.name().toLowerCase(Locale.ROOT);
-		private final Traza traza = new Gson().fromJson(TRAZAS.get(this.clave), Traza.class);
+		/** La de {@link Criatura}, o nulo si es de las de generar_fieras.py. */
+		private final String figura;
+		private final Traza traza;
 
-		Especie(String nombre, int color, Item icono) {
+		Especie(String nombre, int color, Item icono, String figura) {
 			this.nombre = nombre;
 			this.color = color;
 			this.icono = icono;
+			this.figura = figura;
+			this.traza = figura == null ? new Gson().fromJson(TRAZAS.get(this.clave), Traza.class) : null;
 		}
 
 		/** «Tejedora» */
@@ -52,11 +57,11 @@ public final class Fiera {
 
 		/** Lo que hay que ampliar ese cuerpo. */
 		public float tamano() {
-			return this.traza.ancho / ANCHO;
+			return this.ancho() / ANCHO;
 		}
 
 		public float ancho() {
-			return this.traza.ancho;
+			return this.figura == null ? this.traza.ancho : Esqueleto.de(this.figura).ancho;
 		}
 
 		public float alto() {
@@ -65,17 +70,30 @@ public final class Fiera {
 
 		/** Su nombre en el paquete de Bedrock. */
 		public String tipo() {
-			return "fiera_" + this.clave;
+			return this.figura == null ? "fiera_" + this.clave : this.figura;
+		}
+
+		/** Si es una {@link Criatura}. */
+		public boolean entera() {
+			return this.figura != null;
 		}
 
 		public static Especie de(String tipo) {
-			return valueOf(tipo.substring(6).toUpperCase(Locale.ROOT));
+			return Arrays.stream(values()).filter(e -> e.tipo().equals(tipo)).findFirst().orElseThrow();
 		}
 	}
 
-	/** En el orden de generar_fieras.py. */
+	/** Los seis primeros, en el orden de generar_fieras.py. Los otros son solo de las que tienen esqueleto: las demás, mientras tanto, hacen lo del segundo nombre. */
 	public enum Gesto {
-		NADA, PREPARA, ATACA, MAREO, ESCONDE, MUERE
+		NADA(null, 0), PREPARA("prepara", 1), ATACA("muerde", 2), MAREO("mareo", 3), ESCONDE("esconde", 4), MUERE("muere", 5), EMBISTE("embiste", 2), RUGE("ruge", 1);
+
+		private final String nombre;
+		private final int postura;
+
+		Gesto(String nombre, int postura) {
+			this.nombre = nombre;
+			this.postura = postura;
+		}
 	}
 
 	private static final class Traza {
@@ -98,6 +116,8 @@ public final class Fiera {
 
 	private final Traza traza;
 	private final boolean arana;
+	/** Nula en las de generar_fieras.py. En las demás es todo lo que hay: ni piezas ni doble aparte. */
+	private final Criatura criatura;
 	private final List<Adorno.Figura> piezas = new ArrayList<>();
 	private final FigurasBedrock.Doble deBedrock;
 	private final float[] postura = new float[8];
@@ -108,11 +128,17 @@ public final class Fiera {
 	public Fiera(ServerLevel nivel, Especie cual, LivingEntity de) {
 		this.traza = cual.traza;
 		this.arana = cual == Especie.ARANA;
+		// Es de fuera: de noche se ve como lo demás.
+		this.criatura = cual.entera() ? new Criatura(nivel, cual.figura, de).lejos(5).sinFarola() : null;
+		if (this.criatura != null) {
+			this.deBedrock = null;
+			return;
+		}
 		for (Trozo p : this.traza.piezas) {
 			Adorno.Figura f = new Adorno.Figura(nivel, p.modelo, JAVA);
 			f.setPosRotInterpolationDuration(SUAVE);
 			f.setViewRange(5);
-			f.setBrightnessOverride(null); // Es de fuera: de noche se ve como lo demás.
+			f.setBrightnessOverride(null);
 			this.piezas.add(f);
 		}
 		this.deBedrock = new FigurasBedrock.Doble(nivel, cual.tipo(), de);
@@ -129,13 +155,32 @@ public final class Fiera {
 	}
 
 	public boolean es(Entity e) {
-		return e == this.deBedrock;
+		return this.criatura == null ? e == this.deBedrock : this.criatura.es(e);
 	}
 
 	public void gesto(Gesto g) {
-		if (g != this.gesto) {
-			this.gesto = g;
-			this.deBedrock.con("gesto", g.ordinal());
+		if (g == this.gesto) {
+			return;
+		}
+		this.gesto = g;
+		if (this.criatura == null) {
+			this.deBedrock.con("gesto", g.postura);
+		} else {
+			this.criatura.gesto(g.nombre, 1);
+		}
+	}
+
+	/** Le han dado. Las de generar_fieras.py no tienen cómo notarlo. */
+	public void encajar() {
+		if (this.criatura != null) {
+			this.criatura.encajar();
+		}
+	}
+
+	/** Lo sigue con la cabeza, si es de las que pueden. @param a o nulo, a nadie */
+	public void mirar(Entity a) {
+		if (this.criatura != null) {
+			this.criatura.mirar(a);
 		}
 	}
 
@@ -155,11 +200,16 @@ public final class Fiera {
 
 	/** Una vez por tic. @param deprisa bloques por tic que avanza */
 	public void tick(LivingEntity de, double deprisa) {
+		if (this.criatura != null) {
+			this.criatura.llevar(de.getX(), de.getY(), de.getZ(), de.yBodyRot);
+			this.criatura.tick();
+			return;
+		}
 		this.t++;
 		this.colocar(de);
 		this.anda += (Mth.clamp((float) deprisa * 9, 0, 1) - this.anda) * 0.25F;
 		this.fase += (this.gesto == Gesto.ATACA ? 0.85F : 0.45F) * (0.5F + 0.5F * this.anda);
-		float[] va = this.traza.posturas[this.gesto.ordinal()];
+		float[] va = this.traza.posturas[this.gesto.postura];
 		for (int i = 0; i < va.length; i++) {
 			this.postura[i] += (va[i] - this.postura[i]) * 0.36F;
 		}
@@ -208,6 +258,10 @@ public final class Fiera {
 	}
 
 	public void quitar() {
-		this.todas().forEach(Entity::discard);
+		if (this.criatura == null) {
+			this.todas().forEach(Entity::discard);
+		} else {
+			this.criatura.quitar();
+		}
 	}
 }

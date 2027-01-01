@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Las tres criaturas gigantes de la noche de caza (mod/.../ciudad/Fiera.java) y sus trofeos: la araña, el jabalí y la tortuga.
+"""Dos de las criaturas gigantes de la noche de caza (mod/.../ciudad/Fiera.java) y sus trofeos: la araña y la tortuga. El jabalí, con esqueleto, está en criaturas/jabali.py.
 
 Cada una se esculpe por piezas (escultor.py), con el origen en su articulación, para poder moverlas. FIERAS dice dónde va cada pieza:
 de ahí salen los modelos de Java, fieras.json (lo que lee el juego) y las entidades del paquete de Bedrock.
@@ -78,18 +78,6 @@ def mezcla(a, b, t):
     return np.array(a, np.float32) * (1 - t) + np.array(b, np.float32) * t
 
 
-def pelaje(x, y, z, g):
-    """Mechones que caen hacia atrás, más claros en la panza."""
-    r = 0.55 * azar(x * 1.6, (y - z * 0.5) * 0.5, z * 1.6, 1.1) + 0.45 * azar(x, y - z * 0.4, z * 0.6, 2.6)
-    c = mezcla((92, 64, 47), (134, 100, 72), np.clip(-g[:, 1] * 0.8 + 0.1, 0, 0.9))
-    return c * (0.86 + 0.24 * r)[:, None]
-
-
-def crin(x, y, z, g):
-    r = azar(x * 1.6, y * 0.5, z * 1.6, 1.2)
-    return mezcla((74, 26, 22), (176, 62, 34), np.clip((y - 13) / 9, 0, 1) * 0.9) * (0.8 + 0.35 * r)[:, None]
-
-
 def coraza(x, y, z, g):
     """El dorso negro azulado de la araña, con una línea dorada que rodea el tórax."""
     c = np.empty((len(x), 3), np.float32)
@@ -157,18 +145,6 @@ ARANA = {
     "ojo": {"c": (255, 176, 40), "luz": True},
     "pupila": {"c": (255, 236, 150), "luz": True},
 }
-JABALI = {
-    "piel": {"c": (255, 255, 255), "dibujo": pelaje, "brillo": 0.05},
-    "crin": {"c": (255, 255, 255), "dibujo": crin},
-    "hocico": {"c": (170, 104, 92), "brillo": 0.25},
-    "negro": {"c": (34, 26, 26), "brillo": 0.3, "fino": 30},
-    "cicatriz": {"c": (176, 122, 104)},
-    "oreja": {"c": (150, 92, 78)},
-    "colmillo": HUESO,
-    "hierro": {"c": (126, 130, 140), "metal": 0.6, "brillo": 0.6},
-    "madera": {"c": (126, 88, 52), "veta": True},
-    "ojo": {"c": (255, 86, 40), "luz": True},
-}
 TORTUGA = {
     "roca": {"c": (255, 255, 255), "dibujo": roca},
     "piedra": {"c": (128, 131, 140), "dibujo": lambda x, y, z, g: 0.84 + 0.3 * azar(x, y, z, 1.8)},
@@ -217,56 +193,6 @@ def arana_pata(t):
     t.pon(t.tubo([(20, -1.5, 0), (23.6, -13, 0), (25, -20.6, 0)], (1.6, 1.1, 0.5)), "pata")
     for x, y in ((6, 7.6), (13.2, 13.4), (17.4, 6), (21.8, -4.4)):
         t.pon(t.tubo([(x, y, 0), (x + 2.6, y + 3.0, 0)], (0.9, 0.2)), "colmillo")
-
-
-# --- El jabalí -----------------------------------------------------------------------------------------------------------
-def jabali_cuerpo(t):
-    t.pon(t.bola((0, 3.4, -7.4), (12.4, 13, 13)), "piel")
-    t.pon(t.bola((0, -0.6, 9.5), (10.8, 10.8, 12.4)), "piel", 5)
-    # La crin, en tres filas: la del medio, la más alta.
-    for k in range(13):
-        z = -19 + k * 2.7
-        alto = 15.2 - 0.028 * (z + 7) ** 2 if z < 4 else 11.7 - 0.13 * (z - 4)
-        for x, m in ((0, 1.0), (3.0, 0.72), (-3.0, 0.72)):
-            y = alto - abs(x) * 0.42
-            t.pon(t.tubo([(x, y - 2.4, z), (x * 1.3, y + 5.4 * m, z + 3.0 * m)], (1.9, 0.3)), "crin")
-    # Cicatrices de otras cacerías y lo que le dejaron clavado.
-    for dz in (0, 2.7, 5.4):
-        t.tinta(t.tubo([(12.4, 8.4, -9 + dz), (12.6, -1.4, -5.6 + dz)], (0.6, 0.45)), "cicatriz")
-    t.pon(t.tubo([(-8.6, 8, 3), (-15, 15.2, 7)], (0.75, 0.75)), "madera")
-    t.pon(t.tubo([(-6.6, 9.8, -13), (-11.8, 17.6, -10.6)], (0.75, 0.75)), "madera")
-    for x, y, z in ((-14.4, 14.6, 6.6), (-11.4, 17.0, -10.8)):
-        t.pon(t.bloque((x, y, z), (0.35, 2.0, 1.6), 0, giro(z=40)), "colmillo")
-    t.pon(t.tubo([(0, 4, 21), (0, 6.6, 24), (1.8, 4.6, 25.6), (2.6, 1.2, 25)], (1.3, 0.9, 0.8, 1.2)), "crin")
-
-
-def jabali_cabeza(t):
-    t.pon(t.bola((0, 0, -1), (8.6, 9.2, 7)), "piel")
-    t.pon(t.bola((0, -1.2, -8), (7.8, 7.8, 8.6)), "piel", 3)
-    t.pon(t.tubo([(0, -3.2, -12), (0, -5.6, -21)], (5.8, 4.3)), "piel", 2)
-    t.pon(t.disco((0, -6.0, -24.4), 4.7, 1.3, 0.6, giro(x=98)), "hocico")
-    for s in (-1, 1):
-        t.quita(t.bola((s * 1.8, -5.8, -26), (0.95, 1.4, 1.2)))
-        t.tinta(t.bola((s * 1.8, -5.8, -25.2), (1.2, 1.7, 1.3)), "negro")
-        # Los colmillos grandes, uno con su aro de hierro, y los pequeños de arriba.
-        t.pon(t.tubo([(s * 4.0, -8.4, -18), (s * 7.8, -9.4, -20.8), (s * 10.4, -4.6, -22.6), (s * 10.2, 1.4, -21.6)], (1.9, 1.75, 1.25, 0.3)), "colmillo")
-        t.pon(t.tubo([(s * 4.4, -5, -20), (s * 7.2, -4.2, -22), (s * 7.6, -1.2, -22.2)], (1.3, 1.0, 0.3)), "colmillo")
-        t.pon(t.bola((s * 5.9, 1.9, -13.4), (1.9, 1.7, 1.9)), "negro")
-        t.pon(t.bola((s * 6.3, 1.8, -14.5), (1.2, 1.05, 1.0)), "ojo")
-        t.pon(t.tubo([(s * 3.2, 3.3, -15.2), (s * 8.2, 5.4, -11.6)], (1.3, 1.5)), "piel", 0.4)
-        t.pon(t.tubo([(s * 5.6, 5.8, -4), (s * 8.6, 10.6, -3.6), (s * 11.6, 13.6, -1.6)], (2.8, 2.4, 0.4)), "piel", 0.6)
-        t.tinta(t.tubo([(s * 7.0, 7.4, -6.4), (s * 10.4, 12, -4.6)], (1.5, 0.8)), "oreja")
-    t.pon(t.tubo([(7.0, -9.3, -20.2), (8.6, -8.4, -21.4)], (2.35, 2.2)), "hierro")
-    t.tinta(t.tubo([(-3.2, 6, -13), (-5.6, -3, -16)], (0.55, 0.45)), "cicatriz")
-    for k in range(5):  # el flequillo
-        t.pon(t.tubo([(0, 7.2 - k * 0.7, 1 - k * 2.9), (0, 13.4 - k * 1.5, 3.6 - k * 2.9)], (2.0, 0.3)), "crin")
-
-
-def jabali_pata(t):
-    t.pon(t.bola((0, -1.4, 0.4), (4.9, 7.6, 5.8)), "piel")
-    t.pon(t.tubo([(0, -5, 0.6), (0, -12.6, 0)], (3.5, 2.7)), "piel", 1.5)
-    for s in (-1, 1):
-        t.pon(t.bloque((s * 1.5, -14.4, -0.9), (1.4, 1.6, 2.9), 0.6), "negro")
 
 
 # --- La tortuga ----------------------------------------------------------------------------------------------------------
@@ -323,12 +249,6 @@ FIERAS = {
         "monta": [("cuerpo", "cuerpo", (0, 21, 0), 0, 1), ("abdomen", "abdomen", (0, 22, 8), 0, 1)]
         + [("pata", f"pata{k}", (s * 7.0, 20.6, z), a if s > 0 else 180 - a, 1) for k, (s, z, a) in enumerate((s, z, a) for z, a in ((-6, 48), (-2, 17), (2, -15), (6, -46)) for s in (1, -1))],
     },
-    "jabali": {
-        "escala": 1.6, "ancho": 2.8, "alto": 3.2,
-        "piezas": {"cuerpo": (jabali_cuerpo, JABALI, (0, 3, 3), 0.75, 1.5), "cabeza": (jabali_cabeza, JABALI, (0, 1, -9), 0.5, 1.0), "pata": (jabali_pata, JABALI, (0, -4, 0), 0.5, 1.0)},
-        "monta": [("cuerpo", "cuerpo", (0, 22, 0), 0, 1), ("cabeza", "cabeza", (0, 23, -18), 0, 1)]
-        + [("pata", f"pata{k}", (x, 16, z), 0, 1) for k, (x, z) in enumerate(((7, -9), (-7, -9), (6.4, 13), (-6.4, 13)))],
-    },
     "tortuga": {
         "escala": 1.75, "ancho": 3.4, "alto": 3.4,
         "piezas": {"cuerpo": (tortuga_cuerpo, TORTUGA, (0, 8, 2), 0.75, 1.5), "cabeza": (tortuga_cabeza, TORTUGA, (0, 4, -9), 0.5, 1.0), "pata": (tortuga_pata, TORTUGA, (0, -4, 0), 0.5, 1.0)},
@@ -372,7 +292,6 @@ GESTOS = ("nada", "prepara", "ataca", "mareo", "esconde", "muere")
 #: brazos (levanta las patas de delante), pliega todas y encoge (las mete en el caparazón, de 0 a 1).
 POSTURAS = {
     "arana": {"prepara": {"alza": 14, "hunde": -1, "brazos": 52}, "ataca": {"alza": -9, "hunde": 5, "brazos": -8}, "mareo": {"hunde": 7, "tiembla": 1}, "muere": {"hunde": 15, "pliega": 48, "alza": -4}},
-    "jabali": {"prepara": {"alza": -7, "hunde": 2, "brazos": 0}, "ataca": {"alza": -11, "hunde": 1}, "mareo": {"hunde": 3, "tiembla": 1}, "muere": {"vuelca": 84, "sube": 11}},
     "tortuga": {"prepara": {"alza": 17, "sube": 2, "brazos": 26}, "ataca": {"alza": -5, "hunde": 3}, "mareo": {"hunde": 5, "tiembla": 1}, "esconde": {"hunde": 7.5, "encoge": 1}, "muere": {"hunde": 7.5, "encoge": 1, "alza": -5}},
 }
 MEDIDAS = ("alza", "hunde", "sube", "vuelca", "tiembla", "brazos", "pliega", "encoge")
@@ -396,17 +315,22 @@ PEANA = {
     "oro": {"c": (226, 172, 58), "metal": 0.7, "brillo": 0.6},
 }
 #: Cuánto se reduce la criatura y lo que se retrasa para que quepa entera.
-TROFEOS = {"arana": (0.74, -0.5), "jabali": (0.66, 4.5), "tortuga": (0.64, 4.2)}
+TROFEOS = {"arana": (0.74, -0.5), "tortuga": (0.64, 4.2)}
 
 
-def trofeo(cual):
-    k, atras = TROFEOS[cual]
-    e, usada = entera(cual, k, ((-24, 0, -24), (24, 40, 24)), 0.75, (0, 8.2, atras))
+def peana(e=None, usada=None):
+    """La de todos los trofeos. @param e la escultura que va encima, sin tallar; si no se da, sale sola @param usada la paleta de esa escultura"""
+    e = e or Escultura(((-24, 0, -24), (24, 12, 24)), 0.75)
     e.pon(e.bloque((0, 1.6, 0), (21.5, 1.7, 21.5), 0.9), "oscura")
     e.pon(e.bloque((0, 5.6, 0), (19.5, 2.9, 19.5), 1.2), "madera")
     e.pon(e.bloque((0, 3.7, 0), (20.4, 0.6, 20.4), 0.4), "oro")
     e.pon(e.bloque((0, 5.9, -19.6), (8.5, 1.7, 0.8), 0.4), "oro")
-    return e.tallar({**usada, **PEANA})
+    return e.tallar({**(usada or {}), **PEANA})
+
+
+def trofeo(cual):
+    k, atras = TROFEOS[cual]
+    return peana(*entera(cual, k, ((-24, 0, -24), (24, 40, 24)), 0.75, (0, 8.2, atras)))
 
 
 # --- Bedrock --------------------------------------------------------------------------------------------------------------------

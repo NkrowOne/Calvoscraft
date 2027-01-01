@@ -58,9 +58,11 @@ final class Presa extends PathfinderMob implements Enemy {
 	private static final float ATURDIDA = 1.5F, CUBIERTA = 0.15F;
 	/** Con cuánto se cuenta que alguien ha ayudado. */
 	private static final float AYUDA = 10;
+	/** Del rugido del Cerril: cuándo abre la boca, cuándo cae de nuevo sobre las patas y cuándo acaba. */
+	private static final int ABRE = 9, CAE = 27, RUGE = 35;
 
 	private enum Hace {
-		SUELTA, MUERDE, PREPARA, SALTO, EMBISTE, GOLPEA, GIRA, ESCONDE, MAREO
+		SUELTA, MUERDE, PREPARA, SALTO, EMBISTE, GOLPEA, GIRA, ESCONDE, MAREO, RUGE
 	}
 
 	/** Una onda que avanza por el suelo. */
@@ -83,7 +85,7 @@ final class Presa extends PathfinderMob implements Enemy {
 	private final Set<UUID> tocados = new HashSet<>();
 	private Hace hace = Hace.SUELTA;
 	private int t, desde, espera = 3 * SEGUNDO, muerde, turno, vistos = 1, sola, alto, seguidas, escondidas;
-	private boolean crias;
+	private boolean crias, ruge, rugido;
 	private ServerPlayer objetivo;
 	private Vec3 rumbo = Vec3.ZERO, blanco = Vec3.ZERO;
 
@@ -234,6 +236,7 @@ final class Presa extends PathfinderMob implements Enemy {
 			if (this.objetivo == null && vale(j)) {
 				this.objetivo = j;
 			}
+			this.figura.encajar();
 			nivel.sendParticles(this.hace == Hace.MAREO ? ParticleTypes.CRIT : ParticleTypes.DAMAGE_INDICATOR, this.getX(), this.getY() + this.getBbHeight() * 0.6, this.getZ(), 5, this.getBbWidth() * 0.35, 0.5, this.getBbWidth() * 0.35, 0.1);
 		}
 		return dado;
@@ -382,7 +385,22 @@ final class Presa extends PathfinderMob implements Enemy {
 					this.descansar(3 * SEGUNDO);
 				}
 			}
+			case RUGE -> {
+				this.quieta();
+				if (this.objetivo != null) {
+					this.mirarA(this.objetivo.getX(), this.objetivo.getZ(), 8);
+				}
+				if (lleva == ABRE) {
+					this.suena(SoundEvents.HOGLIN_ANGRY, 2, 0.5F);
+				} else if (lleva == CAE) {
+					nivel.sendParticles(this.suelo(nivel), this.getX(), this.getY() + 0.2, this.getZ(), 60, 1.6, 0.1, 1.6, 0.15);
+					this.suena(SoundEvents.RAVAGER_STEP, 2, 0.6F);
+				} else if (lleva >= RUGE) {
+					this.pasar(Hace.SUELTA, Gesto.NADA);
+				}
+			}
 		}
+		this.figura.mirar(this.hace == Hace.MAREO || this.hace == Hace.EMBISTE ? null : this.objetivo);
 	}
 
 	private void quieta() {
@@ -418,7 +436,11 @@ final class Presa extends PathfinderMob implements Enemy {
 					case JABALI -> "&fHaz que choque contra un árbol";
 					case TORTUGA -> "&fSalta cuando golpee el suelo";
 				}, 5, 60, 15);
-				this.suena(this.getHurtSound(null), 2, 0.5F);
+				if (this.especie == Especie.JABALI && this.presentada.size() == 1) {
+					this.ruge = true;
+				} else {
+					this.suena(this.getHurtSound(null), 2, 0.5F);
+				}
 			}
 		}
 		this.barra.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0, 1));
@@ -467,6 +489,14 @@ final class Presa extends PathfinderMob implements Enemy {
 		if (this.especie == Especie.ARANA && !this.crias && this.enfadada()) {
 			this.crias = true;
 			this.criar(nivel);
+		}
+		if (this.especie == Especie.JABALI && !this.rugido && this.enfadada()) {
+			this.rugido = this.ruge = true;
+		}
+		if (this.ruge) { // Al ver al primero que llega y cuando se enfada.
+			this.ruge = false;
+			this.pasar(Hace.RUGE, Gesto.RUGE);
+			return;
 		}
 		ServerPlayer j = this.objetivo;
 		if (j == null) {
@@ -557,7 +587,7 @@ final class Presa extends PathfinderMob implements Enemy {
 			}
 			case JABALI -> {
 				this.rumbo = this.blanco.subtract(this.position()).multiply(1, 0, 1).normalize();
-				this.pasar(Hace.EMBISTE, Gesto.ATACA);
+				this.pasar(Hace.EMBISTE, Gesto.EMBISTE);
 			}
 			case TORTUGA -> {
 				if (this.figura.gesto() == Gesto.ESCONDE) {

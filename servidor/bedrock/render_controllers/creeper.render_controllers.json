@@ -1,1 +1,0 @@
-{"format_version":"1.10.0","render_controllers":{"controller.render.calvoscraft.creeper_entera":{"geometry":"Geometry.entera","materials":[{"*":"Material.default"}],"textures":["Texture.entera"]},"controller.render.calvoscraft.creeper_luces":{"geometry":"Geometry.luces","materials":[{"*":"Material.default"}],"textures":["Texture.luces"],"ignore_lighting":true}}}
