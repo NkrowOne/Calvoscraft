@@ -1,6 +1,25 @@
 {
  "actualizaciones": [
   {
+   "id": "maquinas-cohete-torre-garra",
+   "version": "2.4",
+   "resumen": "tres máquinas nuevas en el Casino",
+   "apartados": [
+    {
+     "icono": "calvoscraft:premio_tragaperras",
+     "dibujo": "ruleta",
+     "titulo": "Máquinas nuevas del Casino",
+     "cambios": [
+      "&eEl Cohete&f cuesta &e¤25&f y el premio crece mientras sube. Haz clic para cobrar antes de que explote: si llega a la Luna, ganas &e¤2500&f.",
+      "&eLa Torre&f cuesta &e¤50&f y tiene ocho plantas. En cada una, dos cofres guardan una esmeralda y otro, un creeper. Cobra cuando quieras o sube hasta los &e¤1150&f.",
+      "&eLa Garra&f cuesta &e¤30&f. Detén la pinza encima de un peluche: el dragón da &e¤1500&f, pero es el que más se escurre.",
+      "Están juntas en la terraza este de la planta alta. El Cohete también te espera en la entrada, y La Torre, en la terraza oeste.",
+      "Para ver los premios sin gastar monedas, haz clic en la placa de la parte de abajo."
+     ]
+    }
+   ]
+  },
+  {
    "id": "amigos-fiestas-carreras",
    "version": "2.3",
    "resumen": "trae a un amigo, Carnaval, contrarreloj y armas que no se pierden",
