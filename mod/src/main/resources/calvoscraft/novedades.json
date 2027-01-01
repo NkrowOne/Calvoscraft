@@ -65,7 +65,9 @@
       "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤150&f a &e¤220&f.",
       "Mapas del tesoro: el cofre guarda &e¤300&f con tres guardianes, &e¤375&f con cuatro y &e¤450&f con cinco. Los cabecillas más peligrosos llevan los mapas más difíciles.",
       "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
-      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias."
+      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
+      "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
+      "¿Hay una votación, una partida o un evento en curso? Lo verás el primero en &e/perfil&f, con lo que queda y un botón para votar, participar o mirar."
      ]
     },
     {
@@ -103,7 +105,12 @@
        "solo": "java",
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
-      "La trompeta, el saxofón, el violín y la bocina tienen sonidos nuevos."
+      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
+      {
+       "solo": "bedrock",
+       "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
+      }
      ]
     },
     {
@@ -208,7 +215,8 @@
       "Los vecinos hablan con las manos y cada uno tiene su manera de saludar: Lola salta, Vito lanza un beso y Chema hace una reverencia.",
       "Salta o agáchate &edos veces seguidas&f junto a uno y te imitará.",
       "Toca un instrumento a su lado: unos bailan y otros se tapan los oídos.",
-      "También reaccionan cuando compras, ganas en el Casino o completas una misión."
+      "También reaccionan cuando compras, ganas en el Casino o completas una misión.",
+      "En el Party Club Sahur, pide una copa a la camarera de &eLa Pista&f: la prepara y te la deja en la barra. Cuesta &e¤10&f."
      ]
     },
     {
@@ -236,6 +244,16 @@
        "solo": "java",
        "texto": "Mantén pulsada la tecla &eTab&f: un icono con un bloque y el texto «Minecraft Bedrock» señala a quienes juegan desde Bedrock."
       }
+     ]
+    },
+    {
+     "icono": "iron_axe",
+     "dibujo": "juego_esbirros",
+     "titulo": "Esbirros renovados",
+     "cambios": [
+      "El Alcaide, la Saetera y el Verdugo estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
+      "Ahora andan, atacan, rugen y caen con movimientos nuevos. Fíjate en cómo se preparan y sabrás qué ataque viene.",
+      "El daño llega en el instante en que golpea su arma: aprovecha el aviso para apartarte."
      ]
     }
    ]

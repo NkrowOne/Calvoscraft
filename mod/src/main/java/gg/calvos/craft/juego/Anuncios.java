@@ -20,8 +20,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
  * Aquí solo se cuenta qué hay; el canal, a quién se menciona y si se publica se eligen en Discord. Lo envía {@link Central}, que no repite ningún aviso.
  */
 public final class Anuncios {
-	/** Minutos antes con los que se anuncia un evento. */
-	private static final int ANTES = 30;
 	/** Segundos entre dos miradas al calendario, y los que se esperan desde el arranque para dar por buena la actualización. */
 	private static final int CADA = 20, MARCHA = 60;
 	/** Lo que se intenta entregar la actualización. */
@@ -72,7 +70,7 @@ public final class Anuncios {
 		contar("novedades:" + Novedades.id(), "novedades", Anuncios::novedades, Instant.now().plus(ENTREGA));
 		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
 		for (Evento e : eventos()) {
-			if (e.empieza.isAfter(ahora) && !e.empieza.isAfter(ahora.plusMinutes(ANTES)) && (!e.clave.equals("concurso") || Concurso.seVotara())) {
+			if (e.empieza.isAfter(ahora) && !e.empieza.isAfter(ahora.plusMinutes(Citas.ANTES)) && (!e.clave.equals("concurso") || Concurso.seVotara())) {
 				contar("evento:" + e.clave + ":" + e.empieza, "evento", e::datos, e.instante());
 			}
 		}
