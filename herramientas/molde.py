@@ -85,6 +85,17 @@ def _alumbra():
 ALUMBRA = _alumbra()
 
 
+def _levanta(hacia, y, n):
+    """Las normales de las esquinas, con `y` de alto por lo menos, o lo más que se pueda sin pasar al otro lado de la cara."""
+    lado = hacia * (1, 0, 1)
+    largo = np.linalg.norm(lado, axis=-1, keepdims=True)
+    plano = np.where(largo > 1e-6, lado / np.maximum(largo, 1e-6), unitario(n * (1, 0, 1) + (0, 0, -1e-6)))
+    a = hacia[..., 1:2] + np.linspace(0, 1, 40) * np.maximum(0, min(y, 0.97) - hacia[..., 1:2])
+    vale = np.sqrt(np.maximum(0, 1 - a * a)) * (plano @ n)[..., None] + a * n[1] > 0.08
+    alza = np.where(vale, a, -2).max(-1, keepdims=True)
+    return np.where(alza > -2, plano * np.sqrt(np.maximum(0, 1 - alza**2)) + np.array((0, 1, 0)) * alza, hacia)
+
+
 # --- El molde ---------------------------------------------------------------------------------------------------------------
 class Molde:
     def __init__(self, paleta, px=3.2, hondo=7.0):
@@ -113,7 +124,11 @@ class Molde:
                     if q["luz"]:  # lo que da luz no tiene sombra, mire hacia donde mire
                         q["hacia"] = np.tile(unitario(n * 0.12 + (0, 1, 0)), (2, 2, 1))
                         continue
-                    w = np.interp(q.setdefault("hacia", np.tile(n, (2, 2, 1)))[..., 1], *ALUMBRA)
+                    hay, hacia = q["im"][..., 3] > 0, q.setdefault("hacia", np.tile(n, (2, 2, 1)))
+                    claro = np.percentile(q["im"][hay, :3].max(-1), 97) / 255 if hay.any() else 0
+                    # Lo muy claro tiene que mirar hacia arriba: el juego no puede aclararlo más.
+                    hacia = q["hacia"] = _levanta(hacia, np.interp(min(claro, ALUMBRA[1][-1]), ALUMBRA[1], ALUMBRA[0]), n)
+                    w = np.interp(hacia[..., 1], *ALUMBRA)
                     h, k = q["im"].shape[:2]
                     a, b = (np.arange(k) + 0.5) / k, ((np.arange(h) + 0.5) / h)[:, None]
                     c = q["im"][..., :3] / ((w[0, 0] * (1 - a) + w[0, 1] * a) * (1 - b) + (w[1, 0] * (1 - a) + w[1, 1] * a) * b)[..., None]
