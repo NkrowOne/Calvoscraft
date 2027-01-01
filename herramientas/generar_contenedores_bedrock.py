@@ -8,6 +8,7 @@ Se mira con visor_bedrock.py, que también dibuja estas ventanas.
 """
 import io
 import json
+import math
 import sys
 
 import numpy as np
@@ -41,6 +42,8 @@ ENCIMA = (
     "loom_banner_empty loom_dye_empty loom_pattern_item_empty bottle_empty bottle_empty_pocket brewing_fuel_empty armors_and_tools_slot_overlay armors_slot_overlay smithing_material_slot_overlay "
     "templates_slot_overlay empty_armor_slot_boots empty_armor_slot_chestplate empty_armor_slot_helmet empty_armor_slot_leggings empty_armor_slot_shield empty_horse_slot_armor empty_horse_slot_saddle "
     "empty_llama_slot_carpet empty_nautilus_slot_armor").split()
+#: La opacidad de una casilla arriba y abajo, donde va la cantidad: como en Java, más oscura, para que el número blanco se lea (4,5 a 1) en todos los colores.
+ARRIBA, ABAJO = 72, 30
 #: Cada gris del juego, en blanco o en azul noche y con su opacidad.
 B, N = (255, 255, 255), (10, 17, 38)
 CRISTAL = ((0, (*N, 230)), (0x37, (*N, 150)), (0x55, (*N, 120)), (0x8B, (*N, 60)), (0xB0, (*B, 0)), (0xC6, (*B, 22)), (0xFF, (*B, 120)))
@@ -156,8 +159,17 @@ def piezas():
                 g.caja(d, (0, 0, 18, 18), 0, fondo)
             g.caja(d, (0.75, 0.75, 17.25, 17.25), 3, borde)
             g.caja(d, (1.5, 1.5, 16.5, 16.5), 2.4, relleno)
+            if relleno == clara[0]:
+                # Cada renglón con su opacidad, sin salirse de las esquinas redondas, que miden 2,4.
+                k = g.P * g.FINO
+                x0, x1, r = round(1.5 * k), round(16.5 * k) - 1, 2.4 * k
+                for y in range(x0, x1 + 1):
+                    dentro = r - min(y - x0, x1 - y)
+                    quita = math.ceil(r - math.sqrt(r * r - dentro * dentro)) if dentro > 0 else 0
+                    baja = min(1, max(0, (y / k - 5) / 8))
+                    d.line([(x0 + quita, y), (x1 - quita, y)], (*B, round(ARRIBA + (ABAJO - ARRIBA) * baja)))
         return pinta
-    clara, apagada = ((*B, 50), (*B, 78)), ((*N, 90), (*B, 30))
+    clara, apagada = ((*B, ARRIBA), (*B, 120)), ((*N, 90), (*B, 30))
     for n, (relleno, borde) in (("cell_image", clara), ("cell_image_normal", clara), ("cell_image_invert", clara), ("item_cell", clara), ("cell_image_red", ((0xB0, 0x48, 0x50, 170), (0xE8, 0x8A, 0x8A, 150))), ("slot_enabled", clara),
                                 ("slot_enabled_pocket", clara), ("slot_disabled", apagada), ("slot_disabled_pocket", apagada)):
         dibujo(n, 18, 18, casilla(relleno, borde), 5)

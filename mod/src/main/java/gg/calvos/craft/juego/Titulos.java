@@ -34,7 +34,7 @@ final class Titulos {
 			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar", Invitados.FIGURA -> 0x9E426B;
-			case Paqueteria.FIGURA -> 0xA8703A;
+			case Paqueteria.FIGURA -> 0x7A643D;
 			case "tumba" -> 0x2D3975;
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
 			case "discord" -> 0x4752C4;
