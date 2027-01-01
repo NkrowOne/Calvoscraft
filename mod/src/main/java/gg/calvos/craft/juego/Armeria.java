@@ -157,13 +157,6 @@ public final class Armeria {
 		return l;
 	}
 
-	/** Lo que se vende en Pizza Calva, sin precios. */
-	static Map<String, ItemStack> platos() {
-		Map<String, ItemStack> l = new LinkedHashMap<>();
-		COMIDA.forEach(f -> f.articulos.forEach(a -> l.put(a.ficha.id(), a.cosas.getFirst().get())));
-		return l;
-	}
-
 	static String rotulo(int fila) {
 		return COMIDA.get(fila).nombre;
 	}

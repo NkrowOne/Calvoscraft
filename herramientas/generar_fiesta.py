@@ -16,9 +16,6 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-import encuadrar
-import generar_iconos_objeto
-
 RAIZ = Path(__file__).resolve().parent.parent
 RES = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "mod/src/main/resources/assets/calvoscraft"
 PX, SS = 32, 4  # puntos por bloque y cuántas veces más grande se dibuja antes de reducir
@@ -990,19 +987,6 @@ def coctelera():
     return p
 
 
-def consumibles():
-    """Las mismas bebidas, para llevarlas en la mano en el modo creativo (juego/Muestrario.java)."""
-    for c in ("models/item", "items"):
-        shutil.rmtree(RES / c / "consumible", ignore_errors=True)
-        (RES / c / "consumible").mkdir(parents=True)
-    for n in COPAS:
-        m = json.loads((RES / f"models/item/fiesta/vaso_{n}.json").read_text())
-        ver = lambda e, y, giro=(0, 0, 0): {"rotation": giro, "translation": [0, y, 0], "scale": [e, e, e]}
-        m["display"] = {"gui": encuadrar.encuadrar(m, (18, -24, 0)), "thirdperson_righthand": ver(.2, 4), "firstperson_righthand": ver(.17, 4.4, (0, -20, 0)), "ground": ver(.2, 3), "fixed": ver(.3, 0)}
-        (RES / f"models/item/consumible/{n}.json").write_text(json.dumps(m, separators=(",", ":")))
-        (RES / f"items/consumible/{n}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/consumible/{n}"}}))
-
-
 def foto():
     """El dibujo de una foto del fotomatón en el inventario (juego/Fotomaton.java): en la mano y en el marco se ve la de verdad."""
     k = 16
@@ -1057,7 +1041,6 @@ def main():
         haz(n, c)
     pista()
     ecualizador()
-    consumibles()
     foto()
     total = sum(Image.open(f).width * Image.open(f).height for f in (RES / "textures/item/fiesta").glob("*.png"))
     for n, d in datos.items():
@@ -1068,6 +1051,5 @@ def main():
 
 if __name__ == "__main__":
     d = main()
-    generar_iconos_objeto.main()
     (RES.parent.parent / "calvoscraft/fiesta.json").parent.mkdir(parents=True, exist_ok=True)
     (RES.parent.parent / "calvoscraft/fiesta.json").write_text(json.dumps(d, indent=1))

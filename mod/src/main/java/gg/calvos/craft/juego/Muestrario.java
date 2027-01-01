@@ -42,7 +42,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Los objetos de la ciudad en el modo creativo: armas, instrumentos, juguetes, gorros, mochilas, comida y las fotos de cada uno.
+ * Los objetos de la ciudad en el modo creativo: armas, instrumentos, juguetes, gorros, mochilas y las fotos de cada uno.
  * Son copias de adorno: se colocan en la parcela (ver {@link Expositor}) y no hacen nada más. No llevan dueño ni ninguna de las marcas del objeto de verdad, así que ni valen en las tiendas ni cuentan como suyos.
  * En supervivencia no existen: al salir del modo se va el inventario de creativo entero, y a quien cambia con /gamemode se le retiran.
  */
@@ -98,36 +98,13 @@ public final class Muestrario {
 					poner(m, "mochila/" + estilo + "_" + color, new Copia(Grupo.GORROS, copia(i, null), Items.BUNDLE, false, "la Sastrería", "/sastreria"));
 				}
 			}
-			Comida.platos().forEach((clave, plato) -> poner(m, "plato/" + clave, new Copia(Grupo.CIUDAD, plato.is(Items.CAKE) ? plato : copia(plato, null), plato.is(Items.PAPER) ? Items.PUMPKIN_PIE : plato.getItem(), false, "Pizza Calva", "/comida")));
-			BEBIDAS.forEach((clave, nombre) -> {
-				// Las de la barra del Casino llegan con ella: las que aún no tienen dibujo no salen.
-				String modelo = Stream.of("consumible/", "barra/").map(d -> d + clave).filter(d -> Muestrario.class.getResource("/assets/calvoscraft/items/" + d + ".json") != null).findFirst().orElse(null);
-				if (modelo != null) {
-					boolean fiesta = FIESTA.contains(clave);
-					poner(m, "bebida/" + clave, new Copia(Grupo.CIUDAD, copia(con("calvoscraft:" + modelo, "&f" + nombre), null), Items.POTION, false, fiesta ? "el Party Club Sahur" : "el Casino", fiesta ? "/fiesta" : "/casino"));
-				}
-			});
 			todas = m;
 		}
 		return todas;
 	}
 
-	private static final Set<String> FIESTA = Set.of("atardecer", "marea", "menta", "rubi");
-	/** Lo que se sirve en las barras, con el nombre de su dibujo (generar_fiesta.py y generar_barra.py). */
-	private static final Map<String, String> BEBIDAS = new LinkedHashMap<>();
-
-	static {
-		String[] l = {"atardecer", "Atardecer", "marea", "Marea Azul", "menta", "Menta Fresca", "rubi", "Rubí", "cana", "Caña", "vino", "Vino tinto", "sidra", "Sidra", "ron", "Ron con hielo", "whisky", "Whisky", "orujo", "Orujo de la casa", "agua", "Vaso de agua",
-			"aceitunas", "Aceitunas", "bravas", "Patatas bravas", "croquetas", "Croquetas", "tortilla", "Pincho de tortilla"};
-		for (int i = 0; i < l.length; i += 2) {
-			BEBIDAS.put(l[i], l[i + 1]);
-		}
-	}
-
 	private static void poner(Map<String, Copia> m, String clave, Copia c) {
-		if (!c.objeto.is(Items.CAKE)) { // La tarta es un bloque: se coloca la de Minecraft.
-			CustomData.update(DataComponents.CUSTOM_DATA, c.objeto, t -> t.putString(MARCA, clave));
-		}
+		CustomData.update(DataComponents.CUSTOM_DATA, c.objeto, t -> t.putString(MARCA, clave));
 		m.put(clave, c);
 	}
 
@@ -170,12 +147,6 @@ public final class Muestrario {
 	static boolean espada(ItemStack i) {
 		Copia c = de(i);
 		return c != null && c.espada;
-	}
-
-	/** Lo que se pone en la mesa: la comida y la bebida. */
-	static boolean deMesa(ItemStack i) {
-		Copia c = de(i);
-		return c != null && c.grupo == Grupo.CIUDAD;
 	}
 
 	static Item corriente(ItemStack i) {
@@ -299,7 +270,7 @@ public final class Muestrario {
 		if (c == null || !Sesion.iniciada(j)) {
 			return;
 		}
-		j.sendSystemMessage(Texto.info("&fEs una copia de adorno: para colocarla, haz clic derecho en el suelo, una mesa o una pared de tu parcela. El objeto de verdad se consigue en &e" + c.tienda + "&f. ").append(Texto.boton("&e[Cómo llegar]", c.orden, "&7Una flecha te guía hasta allí")));
+		j.sendSystemMessage(Texto.info("&fEs una copia de adorno: para colocarla, haz clic derecho en el suelo o en una pared de tu parcela. El objeto de verdad se consigue en &e" + c.tienda + "&f. ").append(Texto.boton("&e[Cómo llegar]", c.orden, "&7Una flecha te guía hasta allí")));
 	}
 
 	// --- Lo que se le cuenta --------------------------------------------------------------------------------
@@ -310,7 +281,7 @@ public final class Muestrario {
 		if (!SABE_MENU.add(j.getUUID())) {
 			return;
 		}
-		String que = "&fEn el modo creativo tienes también los objetos de la ciudad: armas, instrumentos, juguetes, gorros, mochilas, comida y bebida. ";
+		String que = "&fEn el modo creativo tienes también los objetos de la ciudad: armas, instrumentos, juguetes, gorros y mochilas. ";
 		MutableComponent m = ServerPlayNetworking.canSend(j, MuestrarioPayload.TYPE) ? Texto.info(que + "Abre tu inventario y pulsa &eCalvosCraft&f.") : Texto.info(que).append(Texto.boton("&a[Ver objetos]", "/muebles", "&7Elige uno y colócalo en tu parcela"));
 		j.sendSystemMessage(m);
 	}
@@ -334,7 +305,7 @@ public final class Muestrario {
 				enviar(j); // También a los administradores, que entran en creativo por su cuenta.
 				if (!SABE_COPIAS.contains(j.getUUID()) && lleva(j)) {
 					SABE_COPIAS.add(j.getUUID());
-					j.sendSystemMessage(Texto.info("&fLos objetos de la ciudad son aquí copias de adorno: no se usan ni se venden. Para colocarlas, haz clic derecho en el suelo, una mesa o una pared de tu parcela. Al salir del modo creativo se retiran de tu inventario."));
+					j.sendSystemMessage(Texto.info("&fLos objetos de la ciudad son aquí copias de adorno: no se usan ni se venden. Para colocarlas, haz clic derecho en el suelo o en una pared de tu parcela. Al salir del modo creativo se retiran de tu inventario."));
 				}
 			} else if (lleva(j)) {
 				if (es(j.containerMenu.getCarried())) {

@@ -164,7 +164,7 @@ def medir(nombre):
 
 def medidas():
     salen = {}
-    for f in sorted([*(RES / "items/arma").glob("*.json"), *(RES / "items").glob("gorro_*.json"), *(RES / "items/mochila").glob("*.json"), *(RES / "items/consumible").glob("*.json")]):
+    for f in sorted([*(RES / "items/arma").glob("*.json"), *(RES / "items").glob("gorro_*.json"), *(RES / "items/mochila").glob("*.json")]):
         n = str(f.relative_to(RES / "items"))[:-5]
         m = medir(n)
         if m:

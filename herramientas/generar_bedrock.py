@@ -765,7 +765,6 @@ def gorros():
     modelos += ["torneo/copa"]  # La que levanta quien ganó el torneo.
     # Las armas y los objetos de feria (generar_armas.py). Las posturas al tensar y la pompa suelta son solo de Java.
     modelos += [f"arma/{q.stem}" for q in sorted((RES / "models/item/arma").glob("*.json")) if not q.stem[-1].isdigit() and q.stem != "pompa"]
-    modelos += [f"consumible/{q.stem}" for q in sorted((RES / "models/item/consumible").glob("*.json"))]  # Las bebidas del modo creativo (generar_fiesta.py).
     # Los juguetes que salen de la mano: mientras tanto se ve otra cosa, o nada, con el dibujo de siempre en el inventario.
     fuera = {f"arma/{n}_1": f"arma_{n}" for n, (_, _, q) in generar_juguetes.EN_MANO.items() if q}
     modelos += [q for q in fuera if q.split("/")[1] in generar_juguetes.EN_MANO]
@@ -833,7 +832,7 @@ def gorros():
                 (BEDROCK / f).unlink()
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
-                             "components": {"minecraft:max_stack_size": 16 if "pizza" in m else 1, **({"minecraft:food": {"nutrition": 10, "saturation": 14, "can_always_eat": False}, "minecraft:consumable": {"consume_seconds": 1.6, "animation": "eat"}} if "pizza" in m else {} if arma or m.startswith("consumible/") else {"minecraft:equippable": {"slot": "head"}})}})
+                             "components": {"minecraft:max_stack_size": 16 if "pizza" in m else 1, **({"minecraft:food": {"nutrition": 10, "saturation": 14, "can_always_eat": False}, "minecraft:consumable": {"consume_seconds": 1.6, "animation": "eat"}} if "pizza" in m else {} if arma else {"minecraft:equippable": {"slot": "head"}})}})
         for b in bases:
             herramientas.setdefault(f"minecraft:{b}", []).append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}_{b}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True, "display_handheld": True}})
     guardar(BEDROCK / "textures/entity/gorro/nada.png", Image.new("RGBA", (16, 16)))

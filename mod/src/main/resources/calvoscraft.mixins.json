@@ -24,6 +24,7 @@
     "BeaconScreenMixin",
     "CreativeModeInventoryScreenMixin",
     "CreativeModeTabsAccessor",
+    "ItemPickerMenuMixin",
     "EffectsInInventoryMixin",
     "InventoryScreenMixin",
     "GuiMixin",
