@@ -282,7 +282,7 @@ public final class Veta {
 			Maquinas.ensenar(j, t.gana == 0 ? "&7Sin premio" : t.gana == PRECIO ? "&fRecuperas tus &e¤" + PRECIO : t.gana < PRECIO ? "&fRecuperas &e¤" + t.gana : "&aHas ganado &e¤" + Texto.numero(t.gana));
 		}
 		if (t.caja.conSorpresa()) {
-			Suerte.ensenarSorpresa(t.quien, m.arriba());
+			Suerte.ensenarSorpresa(t.quien, m.debajo());
 		}
 	}
 

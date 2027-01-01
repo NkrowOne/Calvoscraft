@@ -307,7 +307,7 @@ public final class Suerte {
 		SonidoSuerte.sonar(p, quien, "rueda_otra", 0.7F, 1, SoundEvents.PLAYER_LEVELUP);
 		ServerPlayer j = jugador(quien);
 		if (j != null) {
-			j.sendSystemMessage(hastaCalvomatica(j, Texto.aviso("&fAdemás, la máquina te da &duna tirada gratis &fde la Calvomática. ")));
+			j.sendSystemMessage(hastaCalvomatica(j, Texto.aviso("&fLa máquina te regala &duna tirada gratis &fde la Calvomática. ")));
 		}
 	}
 
@@ -473,7 +473,8 @@ public final class Suerte {
 			dar(t, "Premios de las tragaperras");
 			resultado(m, t, tema);
 			if (t.fichas > 0) {
-				ensenarSorpresa(t.quien, m.frente(2.75, 1.35));
+				// Sin premio, donde saldría el suyo; si lo hay, encima de él.
+				ensenarSorpresa(t.quien, m.frente(t.monedas == 0 && t.premio == null ? 2 : 2.75, 1.35));
 			}
 		}
 	}

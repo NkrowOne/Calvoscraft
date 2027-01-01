@@ -186,6 +186,11 @@ public final class MaquinaCaida {
 		return this.sitio.en(0, 24, 8);
 	}
 
+	/** En medio del tablero, para la tirada gratis: por encima de lo que se gana y se ve también de cerca. */
+	public Vec3 centro() {
+		return this.sitio.en(0, 32.5, 9);
+	}
+
 	/** Encima del rótulo, donde se celebran los grandes premios. */
 	public Vec3 encima() {
 		return this.sitio.en(0, 58.6, 3);
