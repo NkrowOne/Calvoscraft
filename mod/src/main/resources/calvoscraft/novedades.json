@@ -79,7 +79,8 @@
       "Las tiendas tienen escaparate, pestañas y una ficha con el precio y lo que incluye cada artículo.",
       "Tu perfil está ordenado en tarjetas, con el avance de cada misión.",
       "La ruleta del Casino tiene su propio tapete: elige la ficha y toca dónde apostar.",
-      "Cada menú lleva el color y el dibujo de su tema, y cada poción, el de su frasco.", "El inventario, los cofres, las mesas y los hornos tienen los colores del servidor, y tu baúl, tu mochila y los paquetes, su propia cabecera."
+      "Cada menú lleva el color y el dibujo de su tema, y cada poción, el de su frasco.",
+      "El inventario, los cofres, las mesas y los hornos tienen los colores del servidor, y tu baúl, tu mochila y los paquetes, su propia cabecera."
      ]
     },
     {
@@ -233,6 +234,15 @@
      "titulo": "Piratear una base",
      "cambios": [
       "El aparato pirata es ahora un maletín. Mientras lo usas, lo verás abierto en el suelo, junto al Centinela."
+     ]
+    },
+    {
+     "icono": "calvoscraft:premio_tragaperras",
+     "dibujo": "ruleta",
+     "titulo": "Casino",
+     "cambios": [
+      "La sala de las tragaperras es más amplia y tiene más luz.",
+      "El rótulo se ve macizo desde cualquier lado."
      ]
     },
     {
