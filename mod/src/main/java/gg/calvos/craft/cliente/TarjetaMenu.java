@@ -73,7 +73,7 @@ final class TarjetaMenu {
 		int toca = Math.clamp((int) (visto / turno), 0, n - 1);
 		float lleva = visto - toca * turno, pasa = toca == 0 ? 1 : JuntoAlMapa.suave(lleva / PASA);
 		Pintor p = new Pintor(g);
-		float[] sitio = JuntoAlMapa.sitio(p);
+		float[] sitio = JuntoAlMapa.sitio(p, ALTO);
 		float entra = JuntoAlMapa.suave(visto / ENTRA), sale = seVa == 0 ? 0 : JuntoAlMapa.suave((ahora - seVa) / SALE), x = sitio[0] - 22 * (1 - entra) - 22 * sale, y = sitio[1], ver = entra * (1 - sale);
 		p.alfa = ver;
 		JuntoAlMapa.panel(p, x, y, ALTO, Tarjetas.PANEL, Tarjetas.PANEL2, 0x805B8BD6, 1);

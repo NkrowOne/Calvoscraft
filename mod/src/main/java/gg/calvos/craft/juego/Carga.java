@@ -451,7 +451,7 @@ public final class Carga {
 		}
 	}
 
-	private static String rumbo() {
+	static String rumbo() {
 		return RUMBOS[Math.floorMod(Math.round((float) Math.toDegrees(Math.atan2(sitio.getX(), -sitio.getZ())) / 45), 8)];
 	}
 
