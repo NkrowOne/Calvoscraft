@@ -845,13 +845,13 @@
 
 {"id": "ir", "tema": "ir con otro jugador",
  "preguntas": ["cómo voy con un amigo", "voy donde un amigo", "tp a un amigo", "ir con otro jugador", "cómo hago tpa", "teletransportarme a un amigo", "teletransportarme a un jugador", "reunirme con alguien", "ir donde está mi amigo", "tp a otro jugador"],
- "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes hacerlo en el mapa de la tecla M: abre las opciones de tu amigo y pulsa «Ir a su lado». La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja debe esperar cinco segundos sin moverse.",
- "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja debe esperar cinco segundos sin moverse."},
+ "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes pulsar «Ir a su lado» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse.",
+ "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse."},
 
 {"id": "traer", "tema": "traer a otro jugador",
  "preguntas": ["cómo traigo a un amigo", "que venga mi amigo", "tpahere", "traer a alguien conmigo", "tp a mí de otro jugador"],
- "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja debe esperar cinco segundos sin moverse.",
- "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja debe esperar cinco segundos sin moverse."},
+ "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse.",
+ "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse."},
 
 {"id": "aceptar", "tema": "aceptar una petición de teletransporte",
  "preguntas": ["cómo acepto un tp", "aceptar una petición", "tpaccept", "rechazar un tp", "cómo rechazo una solicitud", "me han enviado un tpa"],
