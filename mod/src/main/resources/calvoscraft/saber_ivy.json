@@ -1388,8 +1388,8 @@
  "respuesta": "Tras cinco minutos sin moverte apareces como ausente en la lista de jugadores. Muévete y se te quita."},
 
 {"id": "reinicio", "tema": "a qué hora se reinicia el servidor",
- "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio"],
- "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado."},
+ "preguntas": ["cuándo se reinicia el servidor", "por qué se ha reiniciado", "a qué hora es el reinicio", "se pierde algo con el reinicio", "por qué llevas casco"],
+ "respuesta": "El servidor se reinicia cada día a las 6:00, hora peninsular, y vuelve en unos minutos. Un aviso en pantalla lo anuncia y tu progreso queda guardado. Si es para instalar una actualización, me verás con el casco puesto."},
 
 {"id": "salir", "tema": "salir del servidor",
  "preguntas": ["cómo salgo del juego", "cómo me desconecto", "si me desconecto pierdo algo", "salir del servidor"],
