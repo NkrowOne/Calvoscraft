@@ -8,6 +8,15 @@
    "chars": [
     "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/misiones_cerdo.png",
+   "height": 13,
+   "ascent": 10,
+   "chars": [
+    "\ue410\ue411\ue412\ue413\ue414\ue415"
+   ]
   }
  ]
 }

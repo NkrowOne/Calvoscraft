@@ -913,7 +913,7 @@
  "respuesta": "En el jardín del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta de 10 a 100 monedas en la taquilla. Si gana tu cerdo, recibes de 3 a 14 veces tu apuesta. Escribe \"/casino\"."},
 {"id": "carreras_orden", "tema": "cuándo corren los cerdos y quién va primero",
  "preguntas": ["cuándo es la carrera de cerdos", "cuánto falta para la próxima carrera", "quién va ganando la carrera", "en qué puesto va mi cerdo", "cuál es mi cerdo en la carrera", "qué es la flecha sobre el cerdo"],
- "respuesta": "Las carreras salen una detrás de otra mientras haya alguien en el jardín del Casino. Arriba, en la pantalla, ves cuánto falta para la próxima y el orden de los seis. Cada cerdo lleva encima su puesto, y una flecha señala el tuyo."},
+ "respuesta": "Las carreras salen una detrás de otra mientras haya alguien en el jardín del Casino. Arriba, en la pantalla, ves cuánto falta para la próxima y cómo va el tuyo. Cada cerdo lleva encima su puesto, y una flecha señala el que has elegido."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
