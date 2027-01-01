@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/bengala"}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/arma/bengala"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/arma/bengala"}}}

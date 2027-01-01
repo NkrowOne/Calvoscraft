@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/vecinos/rita"}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/vecinos/rita"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/vecinos/rita"}}}

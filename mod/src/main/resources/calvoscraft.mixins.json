@@ -11,6 +11,7 @@
     "AbstractContainerScreenMixin",
     "SlotAccessor",
     "GuiGraphicsExtractorMixin",
+    "GuiRendererMixin",
     "InventoryUsableMixin",
     "ScreenMixin",
     "AnvilScreenMixin",

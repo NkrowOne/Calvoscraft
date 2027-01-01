@@ -13,6 +13,8 @@ import numpy as np
 from PIL import Image
 
 import escultor
+import generar_iconos_objeto
+from encuadrar import revisar
 from escultor import RES, Escultura, curva, giro
 from liso import Liso, Mixta, unitario
 
@@ -1314,6 +1316,8 @@ def main():
             f.write_text(json.dumps({"model": ficha(n)}, separators=(",", ":")) + "\n")
         total += cuantos
         print(f"{n:14} {cuantos:5} rectángulos, textura de {lado}")
+    revisar(pedidos)
+    generar_iconos_objeto.main()
     print("en total,", total)
 
 
