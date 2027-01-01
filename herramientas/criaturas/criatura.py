@@ -1,0 +1,41 @@
+"""Lo que comparten las criaturas: montar su esqueleto y preparar sus piezas para el juego y para la vista previa."""
+
+import numpy as np
+
+from animador import Figura, M
+
+
+def relativos(huesos):
+    """nombre -> (padre, articulación desde la del padre), que es como los quiere animador.py. @param huesos nombre -> (padre o None, dónde está la articulación en la figura entera)"""
+    return {h: (p, np.array(e, float) - (np.array(huesos[p][1], float) if p else 0)) for h, (p, e) in huesos.items()}
+
+
+def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None):
+    """Una Figura con esos huesos y, en cada uno, su pieza del molde, que tiene el centro en la articulación."""
+    f = Figura(nombre, escala, ancho, alto)
+    for h, (p, e) in relativos(huesos).items():
+        f.hueso(h, p, e, cuelga=(cuelgan or {}).get(h))
+    for h, l in molde.piezas.items():
+        if l.caras:
+            if not np.allclose(molde.ejes[h], huesos[h][1]):
+                raise ValueError(f"{nombre}: la pieza {h} y su hueso no tienen el mismo eje")
+            f.pieza(h, f"criatura/{nombre}_{h}")
+    return f
+
+
+def mallas(nombre, molde):
+    """modelo -> sus caras, para la vista previa."""
+    return {f"criatura/{nombre}_{h}": l.caras for h, l in molde.piezas.items() if l.caras}
+
+
+def espejo(postura):
+    """La misma postura, hacia el otro lado: los huesos que acaban en 0 pasan a 1 y al revés."""
+    def por(v, signos):
+        return type(v)(*(a * b for a, b in zip(v, signos))) if isinstance(v, M) else tuple(a * b for a, b in zip(v, signos))
+
+    def una(h, v):
+        if isinstance(v, dict):
+            return {k: por(x, (1, -1, -1)) if k == "giro" else por(x, (-1, 1, 1)) if k in ("sitio", "en") else x for k, x in v.items()}
+        return por(v, (-1, 1, 1) if h[0] == "@" else (1, -1, -1))
+
+    return {h[:-1] + "10"[int(h[-1])] if h[-1] in "01" else h: una(h, v) for h, v in postura.items()}
