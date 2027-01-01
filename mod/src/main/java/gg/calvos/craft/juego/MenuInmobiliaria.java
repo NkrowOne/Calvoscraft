@@ -5,7 +5,9 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Inmobiliaria.Zona;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -330,6 +332,68 @@ public final class MenuInmobiliaria extends Compras {
 		return t.append(this.pie(this.orden()));
 	}
 
+	/** En Bedrock, como las demás tiendas: las parcelas en los estantes y, a un lado, la ficha de la que se toca. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		boolean mias = this.pestana == Pestana.MIAS;
+		Aspecto a = Aspecto.tienda(this.jugador, "inmobiliaria", "Inmobiliaria", frase);
+		for (Pestana p : Pestana.values()) {
+			a.pestana(p.nombre, p == this.pestana, () -> this.ir(p, null));
+		}
+		Plano.Tamano venden = mias ? Plano.Tamano.MEDIANA : this.pestana.tamano;
+		int lado = Plano.PARCELAS.stream().filter(p -> p.tamano() == venden).findFirst().orElseThrow().lado();
+		List<Plano.Parcela> l = this.parcelas();
+		String[] vacio = this.vacio();
+		a.entrada(mias ? "Vende a otros jugadores" : "Parcela " + venden.nombre, dibujo(venden), Stream.of(
+			mias ? "&7Tú pones el precio, y de cada venta recibes el " + Inmobiliaria.cobra(100) + " %." : "&7" + lado + "×" + lado + " bloques", mias ? "" : "&fPrecio oficial: &e¤" + Texto.numero(venden.precio)
+		).filter(t -> !t.isEmpty()).<Component>map(Botonera::linea).toList(), List.of(new Aspecto.Toque(Aspecto.Papel.VERDE, "Ver parcelas libres", () -> this.irse(Ventanas::libres))));
+		if (l.isEmpty()) {
+			a.sinNada("§f" + vacio[0] + "\n§r" + vacio[1], dibujo(venden));
+		}
+		Plano.Parcela antes = this.elegida;
+		boolean seguro = this.seguro;
+		for (Plano.Parcela p : l) {
+			int precio = Inmobiliaria.precio(p);
+			this.elegida = p;
+			this.seguro = seguro && p == antes;
+			Orden o = this.orden();
+			List<Aspecto.Toque> toques = new ArrayList<>();
+			toques.add(new Aspecto.Toque(switch (o.dibujo()) {
+				case "entregar" -> Aspecto.Papel.VERDE;
+				case "seguro" -> Aspecto.Papel.ROJO;
+				case "aceptar" -> Aspecto.Papel.ORO;
+				default -> Aspecto.Papel.GRIS;
+			}, o.texto(), () -> {
+				if (p != this.elegida) {
+					this.elegida = p;
+					this.seguro = false;
+				}
+				if (this.sigue()) {
+					this.orden().accion().run();
+				} else {
+					this.elegir(p);
+				}
+			}));
+			if (this.mia(p) && precio > 0) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Cambiar el precio", () -> this.irse(q -> Ventanas.vender(q, p, null))));
+			}
+			toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Visitar la parcela", () -> this.irse(q -> Comandos.visitar(q, p))));
+			a.articulo(precio > 0 ? 'a' : 'i', precio > 0 ? String.valueOf(precio) : "", "Parcela " + p.id() + "\n" + Zona.de(p).nombre, dibujo(p.tamano()), List.of(
+				linea("&7" + tamano(p) + ", de " + medida(p) + " bloques, " + lejos(p)), linea("&7" + this.nota(p)), linea("&7Precio oficial: ¤" + Texto.numero(p.tamano().precio))
+			), toques, p == antes);
+		}
+		this.elegida = antes;
+		this.seguro = seguro;
+		return a;
+	}
+
+	private static String dibujo(Plano.Tamano t) {
+		return t == Plano.Tamano.GRANDE ? "ui/calvos/figura-parcela-grande" : "ui/calvos/figura-parcela-mediana";
+	}
+
 	// --- Los botones ------------------------------------------------------------------------------------------
 
 	@Override
@@ -386,9 +450,6 @@ public final class MenuInmobiliaria extends Compras {
 			return;
 		}
 		for (Pestana p : Pestana.values()) {
-			if (p == this.pestana && this.tactil) {
-				continue; // Allí la lista ya se lee: su propio botón sobra.
-			}
 			this.boton(p.hueco, p.casillas, 1, icono(p.icono, (p == this.pestana ? "&e&l" : "&f") + p.nombre), q -> this.ir(p, null), p.x, Toldo.PESTANAS, p.ancho, Toldo.ALTO);
 		}
 		if (this.pestana != Pestana.MIAS) {

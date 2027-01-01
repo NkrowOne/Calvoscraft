@@ -195,6 +195,7 @@ public final class ExtensionGeyser implements Extension {
 	@Subscribe
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
+		HoraGeyser.preparar();
 	}
 
 	@Subscribe

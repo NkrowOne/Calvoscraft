@@ -1,1 +1,1 @@
-{"namespace": "grindstone", "title_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "grindstone", "title_label": {"color": [0.9, 0.94, 1.0]}, "grindstone_panel/root_panel/common_panel": {"$dialog_background": "common.calvos_ventana_acero"}}
