@@ -305,9 +305,8 @@ def juguetes(s):
     s.cartel("d", 3)
     # El tren da paseos por su vía.
     s.figura("rotulo/tren", "i", 2, 4, 1.42, 0.4, "s", "tren", tramo=2)
-    for v, c in ((1, "red"), (4, "lime"), (7, "orange")):  # globos en el techo
-        s.pon("d", 1, v, 4, f"{c}_concrete")
-        s.pon("d", 1, v, 3, "iron_chain[axis=y]")
+    for v, c in ((1, "rojo"), (4, "lima"), (7, "naranja")):  # globos en el techo
+        s.figura(f"rotulo/globo_{c}", "d", 1, v, 4.25, 0.5, "s")
 
 
 def bazar(s):
@@ -417,7 +416,8 @@ def sushi(s):
     # Farolillos de papel y cortinillas.
     for ala in "id":
         for v in (2, 6):
-            s.pon(ala, 1, v, 4, "red_wool" if ala == "i" else "white_wool")
+            s.figura("rotulo/farolillo_rojo" if ala == "i" else "rotulo/farolillo_crema", ala, 1, v, 4.25, 0.5, "s")
+            s.pon(ala, 1, v, 4, "light[level=13]")
         s.pon(ala, 0, 8, 1, "potted_cherry_sapling")
     s.sale("vaho", "i", 0, 1, 2.4)
     s.sale("vaho", "d", 0, 5, 2.4)
@@ -686,12 +686,13 @@ def peluqueria(s):
         s.mueble("i", 0, v, "end_table_cabinet")
         s.silla("i", 1, v, "f")
         s.pon("i", 0, v, 2, "candle[candles=1,lit=false]")
-    s.fila("i", [2], (2, 6), 1, "cobweb")
+    for ala, v in (("i", 8), ("d", 8), ("d", 0)):  # las telarañas, en los rincones del techo: en el suelo estorbaban
+        s.pon(ala, 0, v, 4, "cobweb")
     s.fila("d", [0], (0, 1, 5), 1, "polydecorations:cardboard_box[facing=$d]")
     s.pon("d", 0, 1, 2, "polydecorations:cardboard_box[facing=$d]")
     s.mueble("d", 0, 3, "bench")
-    s.fila("d", [0, 1], (7, 8), 1, "cobweb")
-    s.pon("d", 0, 7, 2, "cobweb")
+    s.fila("d", [0], (7, 8), 1, "polydecorations:cardboard_box[facing=$d]")
+    s.pon("d", 0, 8, 2, "polydecorations:cardboard_box[facing=$d]")
     s.pon("d", 1, 2, 1, "potted_dead_bush")
     s.cartel("d", 1, 1)
     s.cartel("d", 5, 0)
