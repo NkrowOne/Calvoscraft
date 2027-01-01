@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Peticiones;
+import gg.calvos.craft.juego.Viajes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -67,6 +68,11 @@ abstract class SolsticeViajesMixin {
 	private ServerPlayer calvoscraft$aceptada(ServerPlayer quien, @Local(argsOnly = true) ServerPlayer j) {
 		Peticiones.viajeAceptado(j, quien);
 		return calvoscraft$contestada(quien, j);
+	}
+
+	@Inject(method = "acceptRequest", at = @At("RETURN"))
+	private void calvoscraft$empezado(CallbackInfo ci) {
+		Viajes.acordado();
 	}
 
 	@ModifyExpressionValue(

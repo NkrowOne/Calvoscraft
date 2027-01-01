@@ -23,6 +23,7 @@ import interiores
 import moderno as md
 import oficios
 import piezas as pz
+import portales
 import rutas
 from comprobar import parcelas_guardadas
 from lienzo import ALTO, R, Y0, Lienzo, ruido, suave
@@ -770,62 +771,11 @@ mercado(-11, 3)
 exec((Path(__file__).parent / "puestos.py").read_text())
 
 
-def portal(cx, cz, tipo):
-    """Pórtico de 13 de ancho mirando al sur con un aro que se cruza sin saltar; el velo de luz y el nombre los pone el servidor."""
-    casa = tipo == "parcela"
-    pilar, aro, borde, luz = ("quartz_pillar[axis=y]", "smooth_quartz", "light_blue_concrete", "sea_lantern") if casa else ("stripped_oak_wood[axis=y]", "moss_block", "mossy_stone_bricks", "shroomlight")
-    remate = "smooth_quartz" if casa else "dark_oak"
-    hojas = [("azalea_leaves", 3), ("flowering_azalea_leaves", 3), ("cherry_leaves", 2)] if casa else [("oak_leaves", 4), ("azalea_leaves", 3), ("jungle_leaves", 2), ("flowering_azalea_leaves", 1)]
-    # Alfombra de piedra clara con luces a ras de suelo.
-    for x in range(-7, 8):
-        for z in range(-2, 6):
-            q = (abs(x) / 7.4) ** 2 + (abs(z - 1) / 4.6) ** 2
-            if q <= 1:
-                L.pon(cx + x, P, cz + z, luz if abs(x) == 3 and z in (1, 4) else borde if abs(x) == 3 and z > 0 else "smooth_quartz" if abs(x) < 3 else "polished_deepslate" if q > 0.72 else "polished_andesite")
-    for x in range(-6, 7):
-        for y in range(1, 10):
-            q = math.hypot(x, y - 4)  # el aro se hunde en el suelo
-            if q <= 3.6:
-                continue
-            if q <= 4.6:
-                enlucido = luz if min(abs(q_ - y) for q_ in (4, 8)) == 0 and abs(x) in (0, 4) or abs(x) == 3 and y == 7 else aro
-                for z in (-1, 0, 1):
-                    L.pon(cx + x, P + y, cz + z, enlucido if z == 0 or enlucido == aro else borde)
-            elif q <= 5.5:
-                for z in (-1, 0):
-                    L.pon(cx + x, P + y, cz + z, borde)
-            elif abs(x) < 6:
-                for z in (-1, 0):  # el verde rellena las esquinas entre el aro y el marco
-                    L.pon(cx + x, P + y, cz + z, pz.mezcla(rng, hojas) + "[persistent=true]")
-    for x in (-6, 6):
-        for z in (-1, 0):
-            for y in range(1, 10):
-                L.pon(cx + x, P + y, cz + z, "polished_deepslate" if y == 1 else pilar)
-        L.pon(cx + x, P + 9, cz + 1, f"{'smooth_quartz' if casa else 'dark_oak'}_slab[type=top]")
-        L.pon(cx + x, P + 8, cz + 1, "iron_chain[axis=y]")
-        L.pon(cx + x, P + 7, cz + 1, "lantern[hanging=true]")
-        # Jardinera con flores al pie de cada pilar.
-        for i in (0, -1 if x > 0 else 1):
-            L.pon(cx + x + i, P + 1, cz + 1, "moss_block")
-            L.pon(cx + x + i, P + 2, cz + 1, "flowering_azalea" if casa else "fern")
-        L.si_libre(cx + x, P + 1, cz + 2, "flowering_azalea_leaves[persistent=true]")
-    # Dintel oscuro: sobre él se lee el nombre a cualquier hora.
-    for x in range(-6, 7):
-        for z in (-1, 0):
-            for y in (10, 11):
-                L.pon(cx + x, P + y, cz + z, "gray_concrete")
-        L.pon(cx + x, P + 12, cz, f"{remate}_slab[type=bottom]")
-        L.pon(cx + x, P + 12, cz - 1, pz.mezcla(rng, hojas) + "[persistent=true]" if x % 3 else luz)
-    if not casa:
-        for x in (-5, -4, 4, 5):
-            for y in range(rng.randint(6, 8), 10):
-                L.si_libre(cx + x, P + y, cz + 1, "cave_vines_plant[berries=true]" if y > 6 else "cave_vines[age=25,berries=true]")
-    meta[f"portal_{tipo}"] = {"x": cx + 0.5, "y": P + 1, "z": cz + 0.5}
-
-
 # Uno a cada lado del puente norte, los dos a la vista nada más aparecer.
-portal(-14, -21, "parcela")
-portal(14, -21, "salvaje")
+for lado_, tipo_ in ((-1, "parcela"), (1, "salvaje")):
+    portales.construir(L, tipo_, 14 * lado_, -21, P, meta)
+# Los anteriores gastaban 149 números del azar. Se gastan aquí para que las plantas que se dibujan después no cambien.
+rng.getrandbits(32 * 149)
 
 
 def tapa_portal(x, z):

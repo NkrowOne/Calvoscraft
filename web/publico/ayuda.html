@@ -360,6 +360,7 @@
       <ol class="lista-pasos">
         <li><b>Escribe <code>/ir</code></b> o elige «Ir con alguien» en la pestaña Amigos de <a href="#perfil">Mi perfil</a>. Aparecen los jugadores que están en línea. Elige <b>Ir con</b> para viajar hasta su posición, o <b>Traer a</b> para que venga contigo.</li>
         <li><b>La otra persona debe aceptar tu petición de teletransporte.</b> <span class="solo-java">Puede usar el botón del chat o escribir <code>/aceptar</code>. Para negarse, <code>/rechazar</code>.</span><span class="solo-bedrock">Al ver la tarjeta, se agacha y abre el inventario: ahí elige aceptarla o rechazarla. También puede escribir <code>/aceptar</code> o <code>/rechazar</code>.</span><span class="solo-java"> Con el launcher también sirven las teclas <b>F6</b>, para aceptar, y <b>F8</b>, para rechazar. Si coinciden varias peticiones, cada tarjeta muestra su tecla: <b>F6</b>, <b>F9</b> o <b>F10</b>.</span></li>
+        <li><b>Quien viaja no debe moverse.</b> Fuera de la ciudad tarda cinco segundos en salir. La otra persona ve la cuenta atrás y, si el viaje se cancela, el motivo.</li>
         <li><b>Si ya sabes su nombre,</b> escribe <code>/ir Nombre</code> o <code>/traer Nombre</code>.</li>
       </ol>
     </div>
@@ -495,7 +496,7 @@
       <ul class="ordenes texto">
         <li><b>Títulos</b><span>Se muestran junto a tu nombre, en el chat y sobre tu cabeza; el de tu <a href="#rango">rango</a>, solo sobre tu cabeza. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
         <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos, de las estatuas y de los juegos. Desde que te pones uno es solo tuyo y, si lo pierdes, lo recuperas aquí gratis.</span></li>
-        <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática, y la de estrellas, con el último <a href="#rango">rango de vecino</a>.</span></li>
+        <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática, y la de estrellas, con el último <a href="#rango">rango de vecino</a>.<span class="solo-java"> Con el launcher, el aura y el título se cambian también en el inventario.</span></span></li>
         <li><b>Entradas</b><span>El arco de todas tus parcelas. <a href="#entradas">Estilos y precios</a>.</span></li>
         <li><b>Estatuas</b><span>Los premios por aportar a las <a href="#gran-calva">obras de la ciudad</a> y los trofeos de la <a href="#noche-de-caza">noche de caza</a>.</span></li>
       </ul>
@@ -1103,7 +1104,7 @@
 <article class="capitulo" id="viajar" data-grupo="La ciudad" data-busca="poste de viaje viajar descubrir descubre lugares artes lago casino cartel señal flecha plano barrio teletransporte tp volver casa portal noria plaza spawn home sethome tpa ir guardar lugar">
   <img class="foto-guia" src="/img/ayuda-viajar.webp" alt="La plaza, con los portales Tu parcela y Mundo salvaje al fondo, detrás de la fuente" width="1120" height="630" loading="lazy">
   <h2>Moverse por el servidor</h2>
-  <p class="entradilla">En la plaza hay dos portales: el azul lleva a tu parcela y el verde, al mundo salvaje. También puedes viajar con comandos.</p>
+  <p class="entradilla">En la plaza hay dos portales: el blanco lleva a tu parcela, y el de piedra, al mundo salvaje. También puedes viajar con comandos.</p>
   <ul class="ordenes">
     <li><code>/ciudad</code><span>Vuelve a la plaza desde cualquier lugar.</span></li>
     <li><code>/parcela</code><span>Ve a tu parcela. Con <code>/parcela visitar Nombre</code>, ve a la de otra persona.</span></li>
@@ -1154,7 +1155,7 @@
   <p class="entradilla">Supervivencia con cuevas, mazmorras y pueblos. Aquí otros jugadores pueden atacarte y solo está a salvo la <a href="#bases">base que protejas</a>.</p>
   <ol class="lista-pasos">
     <li><b>Prepárate en la ciudad.</b> Compra tu equipo en <a href="#armeria">la Armería</a> y deja en <code>/baul</code> lo que no quieras perder.</li>
-    <li><b>Cruza el portal verde</b> o escribe <code>/salvaje</code>. Aparecerás en un lugar al azar, lejos de la ciudad.</li>
+    <li><b>Cruza el portal «Mundo Salvaje» de la plaza</b> o escribe <code>/salvaje</code>. Aparecerás en un lugar al azar, lejos de la ciudad.</li>
     <li><b>Construye tu base</b> a más de 128 bloques de la muralla, para poder protegerla, y guarda el lugar con <code>/casa guardar</code>.</li>
     <li><b>Protégela</b> con un <a href="#bases">Centinela</a>. El primero es gratis.</li>
   </ol>
@@ -1368,6 +1369,7 @@
     <dl class="teclas">
       <div><dt><kbd>X</kbd></dt><dd><b>Hablar,</b> mientras la mantienes pulsada</dd></div>
       <div><dt><kbd>C</kbd></dt><dd><b>Mi perfil:</b> tu partida, en seis pestañas</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd><b>Inventario:</b> desde él cambias tu título y tu aura</dd></div>
       <div><dt><kbd>I</kbd></dt><dd><b>Mochila:</b> abre la que llevas puesta</dd></div>
       <div><dt><kbd>F1</kbd></dt><dd><b>Novedades</b> de cada actualización</dd></div>
       <div><dt><kbd>F7</kbd></dt><dd><b>Ocultar</b> la interfaz (en Minecraft es F1)</dd></div>
@@ -1385,7 +1387,7 @@
       <div><dt><kbd>R</kbd></dt><dd><b>Receta</b> del objeto que señalas</dd></div>
       <div><dt><kbd>K</kbd></dt><dd><b>Activar o quitar</b> los shaders</dd></div>
     </dl>
-    <p>Puedes cambiar las teclas en <b>Opciones</b> y <b>Controles</b>.</p>
+    <p>Puedes cambiar las teclas en <b>Opciones</b> y <b>Teclas</b>. Si no encuentras un ajuste, escribe su nombre en el buscador de las opciones.</p>
     <details class="mas" id="voz">
       <summary><kbd>X</kbd><span><b>Chat de voz</b><small>Se oye más o menos según la distancia</small></span></summary>
       <div class="parte">
