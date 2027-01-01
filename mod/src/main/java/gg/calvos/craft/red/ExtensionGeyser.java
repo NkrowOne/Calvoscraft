@@ -42,7 +42,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel"), Criatura.TODAS.keySet().stream())
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel"), Criatura.TODAS.keySet().stream())
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -78,11 +78,6 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "rotulo", "cual", 1023);
 		this.entera(e, "pieza", "cual", 63);
 		this.entera(e, "avioneta", "fase", 255);
-		for (Fiera.Especie f : Fiera.Especie.values()) {
-			if (!f.entera()) {
-				this.entera(e, f.tipo(), "gesto", 7);
-			}
-		}
 		Criatura.TODAS.forEach((cual, valores) -> {
 			this.entera(e, cual, "gesto", 63);
 			this.entera(e, cual, "golpe", 3);
@@ -241,7 +236,7 @@ public final class ExtensionGeyser implements Extension {
 					case "persona" -> {
 					}
 					case "rey_creeper" -> cuerpo(figura, Esqueleto.de(f.tipo()).ancho, Esqueleto.de(f.tipo()).alto);
-					case "fiera_arana", "jabali", "fiera_tortuga" -> {
+					case "tejedora", "jabali", "penasco" -> {
 						Fiera.Especie q = Fiera.Especie.de(f.tipo());
 						cuerpo(figura, q.ancho(), q.alto());
 					}

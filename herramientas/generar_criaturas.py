@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Las criaturas propias, salvo los esbirros y los vecinos: los seis cerdos de carreras, el Cerril y el Rey Creeper.
+"""Las criaturas propias, salvo los esbirros y los vecinos: los seis cerdos de carreras, el Cerril, el Rey Creeper, Nube…
 
 Cada una se esculpe y se anima en herramientas/criaturas/. Aquí se escriben sus modelos, su esqueleto (calvoscraft/esqueletos/<cuál>.json, lo que lee ciudad/Esqueleto.java), su entidad del paquete de Bedrock y, si lo tiene, su trofeo de la noche de caza.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from criaturas import criatura
+from criaturas import criatura, del_juego
 from modelador import RES
 
 #: Cuál -> su módulo y lo que se le pasa para esculpirla y moverla. En el paquete de Bedrock y en ciudad/Criatura.java se llama igual.
@@ -49,7 +49,6 @@ FIGURAS = {n: partial(figura, n) for n in CRIATURAS}
 
 def escribir(nombre):
     """Sus modelos, su esqueleto y su entidad de Bedrock. Devuelve cuántas caras tiene y cuántos puntos de dibujo."""
-    from animador_bedrock import exportar
     from generar_bedrock import BEDROCK
 
     f, molde = figura(nombre), esculpida(nombre)[1]
@@ -62,12 +61,14 @@ def escribir(nombre):
     for h, l in molde.piezas.items():
         if l.caras and h not in igual:
             l.escribir(criatura.modelo(nombre, molde, h), rumbos=True)
-            with Image.open(RES / f"textures/item/{criatura.modelo(nombre, molde, h)}.png") as im:
-                puntos += im.width * im.height
+            dibujo = RES / f"textures/item/{criatura.modelo(nombre, molde, h)}.png"
+            if dibujo.exists():
+                with Image.open(dibujo) as im:
+                    puntos += im.width * im.height
     for p in f.datos()["piezas"]:
         caras += len(json.loads((RES / f"models/item/{p['modelo']}.json").read_text())["elements"])
     f.guardar()
-    exportar(f, nombre)
+    del_juego.exportar(f, nombre, molde.piezas.values())
     if hasattr(esculpida(nombre)[0], "trofeo"):
         print("trofeo de", nombre, *esculpida(nombre)[0].trofeo().escribir(f"trofeo/{nombre}", (0, 24, 0), rumbos=True))
     return nombre, len(f.piezas), caras, puntos
@@ -118,8 +119,9 @@ def rotulos_de_cerdos():
         q["geometry"] |= {k: f"geometry.calvoscraft.cerdo.{k}" for k in ("puesto", "flecha")}
         q["textures"] |= {k: f"textures/entity/cerdo/{k}" for k in ("flecha", *(f"puesto_{i + 1}" for i in range(6)))}
         q["animations"]["rotulos"] = "animation.calvoscraft.cerdo.rotulos"
-        q["scripts"]["animate"].append("rotulos")
-        q["render_controllers"] += [f"controller.render.calvoscraft.cerdo_{k}" for k in ("puesto", "flecha")]
+        q["scripts"]["animate"] = [*(v for v in q["scripts"]["animate"] if v != "rotulos"), "rotulos"]
+        pintores = [f"controller.render.calvoscraft.cerdo_{k}" for k in ("puesto", "flecha")]
+        q["render_controllers"] = [*(v for v in q["render_controllers"] if v not in pintores), *pintores]
         guardar(f, entidad)
 
 
@@ -145,6 +147,7 @@ if __name__ == "__main__":
         cuales = a or list(CRIATURAS)
         with ProcessPoolExecutor(min(3, len(cuales))) as taller:
             hechas = list(taller.map(escribir, cuales))
+        del_juego.al_atlas()
         for n, piezas, caras, puntos in hechas:
             print(f"{n}: {piezas} piezas, {caras} caras y {puntos // 1000} mil puntos de dibujo")
         if any(c.startswith("cerdo") for c in cuales):

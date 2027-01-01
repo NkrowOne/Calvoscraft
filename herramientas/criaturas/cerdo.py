@@ -94,7 +94,7 @@ LARGO, SUELA = 6, 2 + PATA
 def figura(molde, cual=0):
     f = montar(f"cerdo{cual + 1}", 1.0, 0.95, 1.2, huesos(cual), molde)
     aire, suelto = AIRE[cual], SUELTO[cual]
-    patas = Patas(f, "cuerpo", {h: (LARGO, SUELA, SUELA) for h in PATAS})
+    patas = Patas(f, {h: (LARGO, SUELA, SUELA) for h in PATAS})
     f.mira("cabeza", 0.8, 20, 44)
     # En la curva se tumban hacia dentro; lo que va suelto en la cabeza lo mueven el viento y los saltos.
     f.muelle("cuerpo", "gz", 90, 13, giro=3.6, tope=11).muelle("cabeza", "gy", 120, 14, giro=5, tope=20)

@@ -610,7 +610,7 @@ def dibujo():
     if (RAIZ / "herramientas/ciudad/fiesta.py").exists() and "fiesta" not in ciudad:
         aviso("Archivos", "ciudad.json no lleva el Party Club Sahur: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
     en_bedrock = datos("bedrock")["obras"]
-    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
+    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] not in ("haz", "vuela", "alas")} - set(en_bedrock))
     if faltan:
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
     vasos = sorted({f"fiesta/{m}" for m in datos("fiesta") if m.startswith("vaso_")} - set(en_bedrock))

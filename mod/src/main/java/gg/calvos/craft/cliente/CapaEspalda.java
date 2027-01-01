@@ -38,8 +38,14 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	private record Dibujo(ItemStack objeto, float baja, String colgado) {
 	}
 
-	private record Preparado(ItemStackRenderState estado, float baja, String colgado) {
+	/** @param viva nula si es un objeto */
+	private record Preparado(ItemStackRenderState estado, CriaturaPuesta viva, float baja, String colgado) {
 	}
+
+	/** Lo que está vivo, y qué figura es. */
+	private static final Map<String, String> VIVAS = Map.of("arma/buho", "buho");
+	/** Lo que abulta la ropa por encima del hombro, en puntos del dibujo. */
+	private static final float MANGA = 0.25F;
 
 	/** La luz más alta: con ella no se oscurece. */
 	private static final int ENCENDIDO = 0xF000F0;
@@ -58,6 +64,7 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 				ayuda.register(new CapaEspalda(a));
 			}
 		});
+		CriaturaPuesta.registrar();
 	}
 
 	static void recibir(List<Puesta> nuevas) {
@@ -66,6 +73,7 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 			m.put(p.quien(), dibujo(p));
 		}
 		puestas = m;
+		CriaturaPuesta.olvidar(m.keySet());
 	}
 
 	private static Dibujo dibujo(Puesta p) {
@@ -107,9 +115,17 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	}
 
 	private static void poner(LivingEntity quien, AvatarRenderState s, Dibujo d) {
-		ItemStackRenderState estado = new ItemStackRenderState();
-		Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
-		s.setData(CLAVE, new Preparado(estado, d.baja, d.colgado));
+		String figura = d.colgado == null ? null : VIVAS.get(d.colgado);
+		ItemStackRenderState estado = null;
+		CriaturaPuesta viva = null;
+		if (figura != null) {
+			viva = CriaturaPuesta.de(quien, figura);
+			viva.avanzar(quien, s);
+		} else {
+			estado = new ItemStackRenderState();
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
+		}
+		s.setData(CLAVE, new Preparado(estado, viva, d.baja, d.colgado));
 		s.showCape = false;
 		if (Espalda.DISFRAZ.equals(d.colgado)) {
 			// Dentro del disfraz no se ve a nadie: solo lo que lleva en la mano.
@@ -137,6 +153,12 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 			return;
 		}
 		this.getParentModel().body.translateAndRotate(p);
+		if (d.viva != null) {
+			posar(p, d.colgado, s, this.getParentModel().body.xRot);
+			d.viva.dibujar(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
+			p.popPose();
+			return;
+		}
 		if (d.colgado != null) {
 			luz = colgar(p, d.colgado, s, luz);
 			d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
@@ -162,6 +184,13 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		p.scale(c.escala(), c.escala(), c.escala());
 	}
 
+	/** Con las garras en el hombro. @param encorva lo que se inclina el cuerpo, que casi no lo inclina a él */
+	private static void posar(PoseStack p, String cual, AvatarRenderState s, float encorva) {
+		Espalda.Colgado c = Espalda.COLGADOS.get(cual);
+		p.translate(c.x() / 16, -MANGA / 16, (c.z() + (s.chestEquipment.isEmpty() ? 0 : 1)) / 16);
+		p.mulPose(new Matrix4f().rotateX(Mth.PI - 0.8F * encorva));
+	}
+
 	/** Lo coloca y le da su movimiento. @return la luz con la que se ve: el farolillo está siempre encendido */
 	private static int colgar(PoseStack p, String cual, AvatarRenderState s, int luz) {
 		Espalda.Colgado c = Espalda.COLGADOS.get(cual);
@@ -171,10 +200,6 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		switch (cual) {
 			// Un aleteo lento; más rápido al correr.
 			case "arma/alas" -> ancho = 1 - 0.09F * (1 + Mth.sin(t * 0.12F + s.walkAnimationPos * 0.35F));
-			case "arma/buho" -> {
-				y += 0.12F * Mth.sin(t * 0.09F);
-				vuelta += 14 * Mth.sin(t * 0.03F);
-			}
 			case "arma/farol" -> {
 				y += 0.6F * Mth.sin(t * 0.07F);
 				ladea += 4 * Mth.sin(t * 0.05F);

@@ -346,7 +346,12 @@ public final class Vida {
 
 	public static void tick(ServerLevel nivel) {
 		int t = nivel.getServer().getTickCount();
-		if (t % 2 != 0 || !hayPublico(nivel)) {
+		if (!hayPublico(nivel)) {
+			return;
+		}
+		Nube.tick(nivel, t);
+		Comercios.volar(t);
+		if (t % 2 != 0) {
 			return;
 		}
 		if (t % 20 == 0) {
