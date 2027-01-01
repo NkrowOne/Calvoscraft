@@ -208,8 +208,12 @@ abstract class MenuMesa extends Botonera {
 	protected final void fichas(int fila, int filas, double y, double alto) {
 		for (int k = 0; k < FICHAS.length; k++) {
 			int cual = k;
-			this.zona(fila, filas, 2 * k + k / 3, k == 2 ? 3 : 2, icono(new net.minecraft.world.item.Item[] {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK}[k], (k == this.ficha() ? "&a&l" : "&f") + "Apostar ¤" + FICHAS[k]), x -> this.elegir(cual), SITIOS[k] + 0.4, y, 34.4, alto);
+			this.zona(fila, filas, 2 * k + k / 3, k == 2 ? 3 : 2, this.iconoFicha(k), x -> this.elegir(cual), SITIOS[k] + 0.4, y, 34.4, alto);
 		}
+	}
+
+	protected final ItemStack iconoFicha(int k) {
+		return icono(new net.minecraft.world.item.Item[] {Items.IRON_NUGGET, Items.GOLD_NUGGET, Items.GOLD_INGOT, Items.GOLD_BLOCK}[k], (k == this.ficha() ? "&a&l" : "&f") + "Apostar ¤" + FICHAS[k]);
 	}
 
 	// --- El dibujo ------------------------------------------------------------------------------------------------------------

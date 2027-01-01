@@ -3,7 +3,7 @@
 
   python3 herramientas/generar_menu_mesas.py [hoja.png]   con una ruta, guarda además una hoja con los tres para revisarlos
 
-Después hay que ejecutar generar_precios.py: pone la moneda en estas letras. El orden del plato y los cerdos se leen de MesaRuleta.java y de CarreraCerdos.java.
+Después hay que ejecutar generar_precios.py: pone la moneda en estas letras. El orden del plato y los cerdos se leen de Tapete.java y de CarreraCerdos.java.
 """
 import json
 import math
@@ -151,14 +151,14 @@ def selector(l, y, r, letra, alto):
         ficha(l, x + 17.2, y + alto / 2 - 0.4, r, v, letra)
 
 
-def elegida(alto):
+def elegida(alto, ancho=34.4):
     # En píxeles enteros: si no, el juego la encoge un poco y corre lo que se dibuja detrás.
-    marco = 0, 0, 36, math.ceil(alto) + 2
+    marco = 0, 0, math.ceil(ancho) + 1, math.ceil(alto) + 2
     l = Lienzo(*marco)
-    l.caja(0.2, 0.8, 35.2, alto + 0.6, 6.3, HILO)
+    l.caja(0.2, 0.8, ancho + 0.8, alto + 0.6, 6.3, HILO)
     im = l.lista()
     dentro = Lienzo(*marco)
-    dentro.caja(1, 1.6, 33.6, alto - 1, 5.5, BLANCO)
+    dentro.caja(1, 1.6, ancho - 0.8, alto - 1, 5.5, BLANCO)
     im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
     return im
 
@@ -257,7 +257,7 @@ def renglon(n):
 # --- La ruleta -------------------------------------------------------------------------------------------------------------------
 
 def rojos():
-    return {int(v) for v in leer("MesaRuleta", "ROJOS").split(",")}
+    return {int(v) for v in leer("Tapete", "ROJOS").split(",")}
 
 
 def casilla(l, x, y, w, h, c, borde=HILO):
@@ -272,6 +272,8 @@ DOCENAS, SENCILLAS_Y = (109, 50.2, 20.8), (133, 20.8)
 BOTON = (22, 98, 66)
 #: Par, rojo, negro e impar en el orden del tapete: su nombre, su color, dónde empieza y lo que mide. Delante va el cero.
 CERO = ("0", VERDE, 9, 16.2)
+#: Las cuatro fichas, una por columna, y a su derecha el botón de apostar a varios números: dónde empieza y lo que mide.
+FICHA_ANCHO, VARIOS = 17.2, (80, 88.4)
 SENCILLAS = tuple((t, c, 26 + 35.5 * k, 34.7) for k, (t, c) in enumerate((("Par", BOTON), ("Rojo", ROJO), ("Negro", NEGRO), ("Impar", BOTON))))
 
 
@@ -300,9 +302,31 @@ def ruleta():
     for t, c, x, w in (CERO, *SENCILLAS):
         casilla(l, x, SENCILLAS_Y[0], w, SENCILLAS_Y[1], c)
         l.texto(t, x + w / 2, SENCILLAS_Y[0] + 13.4, 8.6, BLANCO, "ms")
-    selector(l, 158, 7.6, 6.6, 16.6)
+    for k, v in enumerate(FICHAS):
+        x = 7.4 + 18 * k
+        l.caja(x, 158, FICHA_ANCHO, 16.6, 6, (0, 0, 0, 60))
+        ficha(l, x + FICHA_ANCHO / 2, 165.9, 7.4, v, 6.2)
+    casilla(l, VARIOS[0], 158, VARIOS[1], 16.6, (96, 30, 40))
     madera(l, 176.4, 18)
     return l.lista()
+
+
+def varios():
+    """El mismo botón mientras se eligen los números."""
+    l = Lienzo(80, 157, 90, 19)
+    l.caja(VARIOS[0], 158, VARIOS[1], 16.6, 6, (255, 240, 190))
+    l.caja(VARIOS[0] + 0.7, 158.7, VARIOS[1] - 1.4, 15.2, 5.3, tono(*CLASES["oro"][1:], 158, 175))
+    return l.lista()
+
+
+def primero():
+    """El filo del número por el que se ha empezado."""
+    l, dentro = Lienzo(0, 0, 18, 19), Lienzo(0, 0, 18, 19)
+    l.caja(0.2, 0.2, 17.6, 18.6, 6.6, (255, 240, 190))
+    dentro.caja(1.8, 1.8, 14.4, 15.4, 5, BLANCO)
+    im = l.lista()
+    im.putalpha(Image.fromarray((np.asarray(im.getchannel("A")).astype(int) * (255 - np.asarray(dentro.lista().getchannel("A"))) // 255).astype("uint8")))
+    return im
 
 
 def tapada(ancho, alto, c, x=0.0, borde=HILO):
@@ -395,14 +419,14 @@ def en_bedrock():
 
 # --- Las letras ------------------------------------------------------------------------------------------------------------------
 
-#: A qué altura va la ficha en cada fila del tapete: las cuatro de números, las docenas y las sencillas.
-FICHAS_Y = (42, 60, 78, 96, DOCENAS[0] + 9, SENCILLAS_Y[0] + 9)
+#: A qué altura va la ficha en cada fila del tapete: las cuatro de números, las docenas, las sencillas y las cinco líneas que hay por encima, entre medias y por debajo de las de números.
+FICHAS_Y = (42, 60, 78, 96, DOCENAS[0] + 9, SENCILLAS_Y[0] + 9, 32, 48, 66, 84, 99)
 TEXTOS = [
     ("mesas_crupier", 7, 45.6), ("mesas_tu", 7, 90.6), ("mesas_total_a", 9, 59.8), ("mesas_total_b", 9, 104.8), ("mesas_banda", 8.4, 135),
     *((f"mesas_lista{n}", 7, 149.6 + 12.6 * n) for n in range(4)), ("mesas_pie", 7.4, 207.9), ("mesas_pie_chico", 6, 207.4),
     *((f"mesas_ficha{f}", 5.4, y + 7) for f, y in enumerate(FICHAS_Y)), *((f"mesas_numero{f}", 6.4, FILA[0] + FILA[1] * f + 7.1) for f in range(4)),
     ("mesas_salidos", 7.4, 188), ("mesas_docena", 7, DOCENAS[0] + 7.9), ("mesas_sencilla", 7, SENCILLAS_Y[0] + 7.9), *((f"mesas_paga{f}", 12, 49 + 36 * f) for f in range(2)), *((f"mesas_gana{f}", 5.8, 56 + 36 * f) for f in range(2)),
-    ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 6.4, 149.6), ("mesas_detalle1", 6.4, 157), ("mesas_detalle2", 6.8, 168.6), ("mesas_detalle3", 11, 169.6), ("mesas_detalle4", 5.6, 182.4), ("mesas_detalle5", 5.6, 189),
+    ("mesas_varios", 7.4, 168.6), ("mesas_llevas", 7.4, 118.6), ("mesas_detalle0", 6.4, 149.6), ("mesas_detalle1", 6.4, 157), ("mesas_detalle2", 6.8, 168.6), ("mesas_detalle3", 11, 169.6), ("mesas_detalle4", 5.6, 182.4), ("mesas_detalle5", 5.6, 189),
 ]
 
 
@@ -418,7 +442,7 @@ def main():
         "tapete": pieza(tapete(), -4, 33, "tapete"), "reglas_veintiuna": pieza(reglas(), 5, 50, "reglas"), "reloj_veintiuna": pieza(reloj(151, 35), 151, 35, "reloj_a"),
         "fichas_medio": pieza(fichas_medio(), 5, 139, "fichas_medio"), "elegida_medio": [sola(elegida(49), 140, "elegida_medio")],
         "renglon": [pieza(renglon(n), 5, 140, f"renglon{n}") for n in range(4)],
-        "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6), 157, "elegida")], "reloj_ruleta": pieza(reloj(151, 176, False), 151, 176, "reloj_b"),
+        "ruleta": pieza(ruleta(), -4, 33, "ruleta"), "elegida": [sola(elegida(16.6, FICHA_ANCHO), 157, "elegida")], "varios": pieza(varios(), 80, 157, "varios"), "primero": [sola(primero(), FILA[0] + FILA[1] * f - 1, f"primero{f}") for f in range(4)], "reloj_ruleta": pieza(reloj(151, 176, False), 151, 176, "reloj_b"),
         "tapada": [[sola(tapada(NUMERO[1], FILA[2], c, borde=None), FILA[0] + FILA[1] * f, f"tapada{f}{k}") for k, c in enumerate((ROJO, NEGRO))] for f in range(4)],
         "tapada_docena": [sola(tapada(*DOCENAS[1:], BOTON), DOCENAS[0], "tapada_docena")], "tapada_sencilla": [sola(tapada(w, SENCILLAS_Y[1], c, x % 1), SENCILLAS_Y[0], f"tapada_sencilla{k}") for k, (_, c, x, w) in enumerate((CERO, *SENCILLAS))],
         "ficha": [sola(con_ficha(), y, f"ficha{f}") for f, y in enumerate(FICHAS_Y)], "ficha_mesa": [sola(con_ficha(HILO, (122, 76, 22)), y, f"ficha_mesa{f}") for f, y in enumerate(FICHAS_Y)],

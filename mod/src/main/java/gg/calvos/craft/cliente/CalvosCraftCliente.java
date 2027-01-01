@@ -102,6 +102,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		CapaEspalda.registrar();
 		PanelMochila.registrar();
 		PanelVestidor.registrar();
+		RuletaPropia.registrar();
 		Contenedores.registrar();
 		Marcador.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
