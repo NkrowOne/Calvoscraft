@@ -19,6 +19,8 @@ from generar_sonidos_suerte import BEDROCK, HZ, JAVA, Pista, campana, golpe, pla
 #: Las canciones de fondo: las mismas que DURA, en SonidoCasino.java.
 TEMAS = 6
 LEJOS = {"gran_premio": 20, "premio_mayor": 40}
+# En Bedrock, la música de cada ala sale de un punto quieto: entera a 14 bloques y nada a 21 (SonidoCasino.java, FOCO). En Java, el servidor la acerca y la aleja.
+ALA = (14, 21)
 AZAR = np.random.default_rng(23)
 
 
@@ -82,5 +84,5 @@ if __name__ == "__main__":
     sonidos = [f"ambiente_{i}" for i in range(TEMAS)] + list(hechos)
     java = {f"sala.{q}": {"sounds": [{"name": f"calvoscraft:sala/{q}", "attenuation_distance": LEJOS.get(q, 100), **({"stream": True} if q not in LEJOS else {})}]} for q in sonidos}
     lista(JAVA / "sounds.json", None, java)
-    lista(BEDROCK / "sound_definitions.json", "sound_definitions", {f"calvoscraft:sala.{q}": {"category": "block" if q in LEJOS else "ambient", "min_distance": 6 if q in LEJOS else 90, "max_distance": LEJOS.get(q, 100), "sounds": [{"name": f"sounds/sala/{q}", **({"stream": True} if q not in LEJOS else {})}]} for q in sonidos})
+    lista(BEDROCK / "sound_definitions.json", "sound_definitions", {f"calvoscraft:sala.{q}": {"category": "block" if q in LEJOS else "ambient", "min_distance": 6 if q in LEJOS else ALA[0], "max_distance": LEJOS.get(q, ALA[1]), "sounds": [{"name": f"sounds/sala/{q}", **({"stream": True} if q not in LEJOS else {})}]} for q in sonidos})
     print({f.name: f.stat().st_size // 1024 for f in sorted(destinos[0].iterdir())}, "KB")
