@@ -195,27 +195,11 @@ def ballesta():
     return m
 
 
-def pirata():
-    """El aparato para piratear una base: una caja con antena y los cuatro colores de la prueba. Solo se usa para su icono."""
-    m = Modelo("pirata", (0, 0, 0), detalle=2)
-    m.caja(-5, 0, -1.6, 5, 14, 1.6, liso(PIZARRA2, 0.06))
-    m.caja(-5.5, 0, -1.9, 5.5, 1.4, 1.9, metal(COBRE, COBRE2))
-    m.caja(-5.5, 12.6, -1.9, 5.5, 14, 1.9, metal(COBRE, COBRE2))
-    m.caja(-3.8, 7.4, -2, 3.8, 11.6, -1.5, (18, 40, 34))
-    for x, alto in ((-3, 1.2), (-1.4, 2.6), (0.2, 1.8), (1.8, 3)):
-        m.caja(x, 8, -2.2, x + 1, 8 + alto, -1.9, (96, 230, 150), luz=8)
-    for x, y, c in ((-3.8, 4.7, (232, 74, 68)), (0.4, 4.7, (108, 194, 84)), (-3.8, 2, (72, 122, 232)), (0.4, 2, (250, 204, 84))):
-        m.caja(x, y, -2.5, x + 3.4, y + 2.2, -1.5, c)
-    m.caja(2.6, 14, -0.5, 3.6, 19, 0.5, metal(HIERRO, HIERRO2))
-    m.caja(2.1, 19, -1, 4.1, 21, 1, (232, 74, 68), luz=10)
-    return m
-
-
-def icono(nombre, *piezas):
-    """El dibujo para la armería: los modelos ya escritos, fotografiados. El suelo de cada uno está en su centro."""
+def icono(nombre, *piezas, centro=0):
+    """El dibujo para la armería: los modelos ya escritos, fotografiados. El suelo de cada uno está en su centro. centro: lo que hay que correrlos para que los más anchos no se corten."""
     f = Foto(256, 38, -99, math.radians(32), -math.radians(20))
     for pieza, alto in piezas:
-        f.modelo(f"base/{pieza}", np.array([0, alto, 0.0]))
+        f.modelo(f"base/{pieza}", np.array([-centro, alto, -centro], float))
     im = f.revelar()
     im = im.crop(im.getbbox())
     lienzo = Image.new("RGBA", (max(im.size),) * 2)
@@ -249,7 +233,4 @@ if __name__ == "__main__":
     icono("icono_torreta", ("torreta", 0), ("ballesta", 14))
     en_mano("atril", 180, ("atril", 0))
     en_mano("torreta", 0, ("torreta", 0), ("ballesta", 14))
-    pirata().escribir("base")
-    icono("icono_pirata", ("pirata", 0))
-    for sobra in ("textures/item/base/pirata.png", "models/item/base/pirata.json", "items/base/pirata.json"):
-        (RES / sobra).unlink()
+    icono("icono_pirata", ("aparato", 0), centro=8)  # Lo talla esculpir_pirata.py.

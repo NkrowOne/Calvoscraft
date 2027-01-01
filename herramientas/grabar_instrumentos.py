@@ -4,7 +4,8 @@
   python3 herramientas/grabar_instrumentos.py             todos; escribe los .ogg y sus listas (hacen falta Java 25 y ffmpeg)
   python3 herramientas/grabar_instrumentos.py trompeta    solo ese
 
-Con el modpack no se usan: el sonido se calcula al momento (mod/src/main/java/gg/calvos/craft/musica). Los de soplo salen de ese mismo motor y las teclas, de las notas de calvoscraft/timbres.
+Con el modpack no se usan: el sonido se calcula al momento (mod/src/main/java/gg/calvos/craft/musica). Salen de ese mismo motor, menos las del piano, que son las notas de calvoscraft/timbres.
+En las listas solo toca lo que empieza por «instrumento.» y el nombre del que se graba.
 """
 import json
 import os
@@ -15,14 +16,24 @@ from pathlib import Path
 
 import numpy as np
 
-import generar_sonidos as g
+import generar_sonidos_suerte as g
 
 AQUI = Path(__file__).resolve().parent
 MOD = g.RAIZ / "mod/src/main"
 TIMBRES = MOD / "resources/calvoscraft/timbres"
+#: Lo fuerte que suena una nota seguida, como la mide el oído (LUFS): parecido a un disco en un tocadiscos.
+FIRME = -18
 #: Las zonas de juego/Timbre.
-SOPLO = {"trompeta": range(56, 78, 3), "saxofon": range(52, 77, 4), "violin": range(57, 82, 4), "gaita": (71, 72, 74, 76, 77, 79, 81, 83, 84)}
+SOPLO = {"trompeta": range(56, 78, 3), "saxofon": range(52, 77, 4), "violin": range(57, 82, 4), "gaita": (71, 72, 74, 76, 77, 79, 81, 83, 84), "bocina": range(58, 75, 4), "acordeon": range(55, 88, 4)}
+#: Los botones de la mano izquierda del acordeón que usan sus bailes (musica/Bajos), y lo fuerte que suenan.
+BOTONES = {"acordeon": ((0, 5, 14, 16, 19, 21, 38, 40, 43, 45, 24, 26, 28, 29, 31, 33, 35), -18)}
+#: Con una toma por nota. Del teclado, solo el piano eléctrico.
+CUERDAS = {"guitarra": range(41, 78, 4), "electrica": range(41, 78, 4), "keytar": range(38, 83, 4)}
+#: Los de musica/Percusion: 0, abajo; 1, arriba; 2, los dos; 3, redoble. Y lo fuerte que suenan.
+GOLPES = {"tambor": ((0, 1, 2, 3), -21), "maracas": ((0, 1), -23), "pandereta": ((0, 1, 2, 3), -20), "triangulo": ((0, 1), -19), "castanuelas": ((0, 1, 3), -18), "cencerro": ((0, 1), -19), "silbato": ((0,), -16)}
 TECLAS = {"piano": (range(38, 79, 4), 3.6)}
+#: Por cuánto se sube la percusión al comprimirla: unos 5 dB.
+MAS = 1.8
 
 
 def java(cual, *a):
@@ -39,22 +50,61 @@ def nivel(x, lufs):
 
 
 def ogg(x, donde):
-    # Como las de generar_sonidos.py, con menos calidad: pesan la mitad y en una nota sola no se nota.
+    # Con menos calidad que los demás sonidos: pesan la mitad y en una nota sola no se nota.
     donde.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(g.HZ), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "2", str(donde)], input=x.astype("<f4").tobytes(), check=True)
 
 
 def soplo(clave, zonas, tmp):
-    java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas)
+    botones, lufs = BOTONES.get(clave, ((), 0))
+    java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas, *botones)
+    for n in botones:
+        # El oído mide tramos de 0,4 segundos: uno corto se repite para medirlo.
+        x = np.fromfile(Path(tmp, f"{n}_a.f32"), "<f4")
+        yield f"{clave}_{n}a", x * np.abs(nivel(np.tile(x[: int(g.HZ * 0.3)], 5), lufs)).max() / np.abs(x).max()
     for z in zonas:
-        tomas = {l: np.fromfile(Path(tmp, f"{z}_{l}.f32"), "<f4") for l in "ablc"}
-        firme = nivel(tomas["a"], -15)
+        # Un acordeón salta de una nota a otra: no hace falta ninguna que llegue deslizándose. A una gaita, que tampoco se desliza, le basta con una ligada.
+        ligadas = {"acordeon": "", "gaita": "l"}.get(clave, "lm")
+        tomas = {l: np.fromfile(Path(tmp, f"{z}_{l}.f32"), "<f4") for l in "abc" + ligadas}
+        firme = nivel(tomas["a"], FIRME)
         # Al soltar suena tan fuerte como lo que se corta.
         k = np.abs(firme).max() / np.abs(tomas["a"]).max()
         yield f"{clave}_{z}a", firme
-        yield f"{clave}_{z}b", nivel(tomas["b"], -15)
-        yield f"{clave}_{z}l", nivel(tomas["l"], -15)
+        yield f"{clave}_{z}b", nivel(tomas["b"], FIRME)
+        for l in ligadas:
+            yield f"{clave}_{z}{l}", nivel(tomas[l], FIRME)
         yield f"{clave}_{z}c", tomas["c"] * k
+
+
+def cuerdas(clave, zonas, tmp):
+    java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas)
+    for z in zonas:
+        yield f"{clave}_{z}a", nivel(np.fromfile(Path(tmp, f"{z}_a.f32"), "<f4"), FIRME)
+
+
+def redondea(x, desde=0.5, hasta=0.84):
+    """Sin pasar del máximo: lo que sobresale se dobla poco a poco, sin esquinas."""
+    a = np.abs(x)
+    return np.where(a < desde, x, np.sign(x) * (desde + (hasta - desde) * np.tanh((a - desde) / (hasta - desde))))
+
+
+def golpes(clave, cuales, lufs, tmp):
+    java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *cuales)
+    # Todos los de uno, con la misma ganancia: unos suenan más que otros. El oído mide tramos de 0,4 segundos.
+    x = {(n, l): np.fromfile(Path(tmp, f"{n}_{l}.f32"), "<f4") for n in cuales for l in "ab"}
+    k = min(np.abs(nivel(np.tile(y[: int(g.HZ * 0.45)], 4), lufs)).max() / np.abs(y).max() for y in (x[cuales[0], "a"],))
+    # Un golpe es casi todo pico: se sube de más y se redondea lo que se pasa, para que se oiga bien en la calle.
+    k = MAS * min(k, 0.89 / max(np.abs(y).max() for y in x.values()))
+    for (n, l), y in x.items():
+        # Sin la cola que ya no se oye.
+        hasta = np.flatnonzero(np.abs(y) > np.abs(y).max() * 0.002)[-1] + 1
+        yield f"{clave}_{n}{l}", redondea(y[:hasta] * k)
+
+
+def crudas(clave, tmp):
+    """Las grabaciones que usa el motor, abiertas."""
+    for f in (TIMBRES / clave).glob("*.ogg"):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-f", "s16le", "-ar", str(g.HZ), "-ac", "1", str(Path(tmp, f"{clave}-{f.stem}.s16"))], check=True)
 
 
 def teclas(clave, zonas, dura):
@@ -66,15 +116,15 @@ def teclas(clave, zonas, dura):
         x = np.frombuffer(crudo, "<f4")[: int(g.HZ * dura)].copy()
         cola = int(g.HZ * dura * 0.4)
         x[-cola:] *= np.cos(np.linspace(0, np.pi / 2, cola)) ** 2
-        yield f"{clave}_{z}a", nivel(x, -16)
+        yield f"{clave}_{z}a", nivel(x, FIRME)
 
 
 def main():
-    pedidos = sys.argv[1:] or [*SOPLO, *TECLAS]
+    pedidos = sys.argv[1:] or [*SOPLO, *CUERDAS, *GOLPES, *TECLAS]
     fj, fb = g.JAVA / "sounds.json", g.BEDROCK / "sound_definitions.json"
     j, b, pesa = json.loads(fj.read_text()), json.loads(fb.read_text()), 0
     with tempfile.TemporaryDirectory() as tmp:
-        if any(c in SOPLO for c in pedidos):
+        if any(c not in TECLAS for c in pedidos):
             java("javac", "-sourcepath", tmp, "-d", tmp, *(MOD / "java/gg/calvos/craft/musica").glob("*.java"), AQUI / "instrumentos/Grabar.java")
         for clave in pedidos:
             for l, hace in ((j, "instrumento."), (b["sound_definitions"], "calvoscraft:instrumento.")):
@@ -83,7 +133,9 @@ def main():
             for d in (g.JAVA / "sounds/instrumento", g.BEDROCK / "instrumento"):
                 for f in d.glob(f"{clave}_*.ogg"):
                     f.unlink()
-            for n, x in soplo(clave, SOPLO[clave], tmp) if clave in SOPLO else teclas(clave, *TECLAS[clave]):
+            if clave not in TECLAS:
+                crudas(clave, tmp)
+            for n, x in soplo(clave, SOPLO[clave], tmp) if clave in SOPLO else cuerdas(clave, CUERDAS[clave], tmp) if clave in CUERDAS else golpes(clave, *GOLPES[clave], tmp) if clave in GOLPES else teclas(clave, *TECLAS[clave]):
                 f = g.JAVA / f"sounds/instrumento/{n}.ogg"
                 ogg(x, f)
                 (g.BEDROCK / f"instrumento/{n}.ogg").write_bytes(f.read_bytes())

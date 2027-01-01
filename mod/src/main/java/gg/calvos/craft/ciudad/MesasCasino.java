@@ -7,13 +7,17 @@ import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.SalaSuerte.Sitio;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
@@ -488,6 +492,16 @@ public final class MesasCasino {
 		private final Vec3[] sitios;
 		private final float[] miran;
 		private final boolean[] sucios;
+		/** El cerdo de cada jugador que ha apostado y la flecha que lo señala. */
+		private final Map<UUID, Flecha> flechas = new HashMap<>();
+		/** La altura a la que flota la flecha desde el suelo, por encima de cualquier gorro, y cada cuántos tics cambia de postura. */
+		private static final float FLECHA = 2.1F;
+		private static final int BALANCEO = 10;
+		/** El número que lleva encima cada cerdo mientras corre: a qué altura, lo que mide y los colores, del primero al último. La flecha se aparta para dejarle sitio. */
+		private static final float PUESTO = 1.75F, TALLA = 2.6F, SITIO = 0.75F;
+		private static final int[] METALES = {0xFFD84A, 0xE4EAF2, 0xF0A060, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF};
+		private final Adorno.Letrero[] puestos;
+		private boolean numerados;
 
 		private Pista(ServerLevel nivel, JsonObject o, JsonArray podio, Sitio taquilla) {
 			this.casa = o.get("casa").getAsDouble();
@@ -513,6 +527,7 @@ public final class MesasCasino {
 			this.sitios = new Vec3[this.calles];
 			this.miran = new float[this.calles];
 			this.sucios = new boolean[this.calles];
+			this.puestos = new Adorno.Letrero[this.calles];
 			for (int i = 0; i < this.calles; i++) {
 				int n = i;
 				this.miran[i] = this.rumbo(-MEDIA);
@@ -606,7 +621,10 @@ public final class MesasCasino {
 
 		/** Lo que se levanta del suelo por ir saltando una valla. */
 		private double vuelo(double s) {
-			double x = this.x(s);
+			return this.sobreValla(this.x(s));
+		}
+
+		private double sobreValla(double x) {
 			for (double v : this.vallas) {
 				double d = Math.abs(x - v) / VUELA;
 				if (d < 1) {
@@ -683,6 +701,164 @@ public final class MesasCasino {
 					((FigurasBedrock.Persona) this.deBedrock[cual].entidad).con("barro", sucio ? 1 : 0);
 				}
 			}
+		}
+
+		// --- La flecha ------------------------------------------------------------------------------------------------------------
+
+		private static final class Flecha {
+			private final int cual;
+			/** En Bedrock es una pieza de la figura del cerdo, y aquí no hay nada. */
+			private Display entidad;
+
+			private Flecha(int cual) {
+				this.cual = cual;
+			}
+		}
+
+		/** Desde ahora ese jugador, y nadie más, ve una flecha sobre ese cerdo. */
+		public void senalar(UUID quien, int cual) {
+			this.quitar(quien);
+			this.flechas.put(quien, new Flecha(cual));
+		}
+
+		public void quitar(UUID quien) {
+			Flecha f = this.flechas.remove(quien);
+			if (f == null) {
+				return;
+			}
+			if (f.entidad != null) {
+				f.entidad.discard();
+			}
+			if (this.deBedrock[f.cual].viva()) {
+				((FigurasBedrock.Persona) this.deBedrock[f.cual].entidad).para(quien, "flecha", 0);
+			}
+		}
+
+		/** @param cual el cerdo, o -1 para quitarlas todas */
+		public void quitar(int cual) {
+			List.copyOf(this.flechas.keySet()).forEach(quien -> {
+				if (cual < 0 || this.flechas.get(quien).cual == cual) {
+					this.quitar(quien);
+				}
+			});
+		}
+
+		/** Las pone, las repone si ha desaparecido el cerdo y las hace subir y bajar. Van montadas en el cerdo, como los gorros. */
+		public void apuntar(MinecraftServer s, int tic) {
+			if (this.flechas.isEmpty() || tic % BALANCEO != 0) {
+				return;
+			}
+			int k = tic / BALANCEO;
+			this.flechas.forEach((quien, f) -> {
+				ServerPlayer j = s.getPlayerList().getPlayer(quien);
+				if (j == null) {
+					return;
+				}
+				if (Adorno.esBedrock(j)) {
+					if (this.deBedrock[f.cual].viva()) {
+						((FigurasBedrock.Persona) this.deBedrock[f.cual].entidad).para(quien, "flecha", 1);
+					}
+					return;
+				}
+				if (!this.cerdos[f.cual].viva()) {
+					return;
+				}
+				Entity cerdo = this.cerdos[f.cual].entidad;
+				if (f.entidad == null || f.entidad.isRemoved()) {
+					f.entidad = flecha((ServerLevel) cerdo.level(), quien, Adorno.conGraficos(j), k - 1, this.numerados);
+					f.entidad.setPos(cerdo.position());
+					Vida.pasajera((ServerLevel) cerdo.level(), f.entidad);
+				}
+				if (f.entidad.getVehicle() != cerdo) {
+					f.entidad.startRiding(cerdo, true, false);
+				}
+				f.entidad.setTransformationInterpolationDuration(BALANCEO);
+				f.entidad.setTransformationInterpolationDelay(0);
+				f.entidad.setTransformation(postura(f.entidad, k, this.numerados));
+			});
+		}
+
+		private static Display flecha(ServerLevel nivel, UUID quien, boolean dibujada, int k, boolean alta) {
+			Display d;
+			if (dibujada) {
+				Adorno.Figura f = new Adorno.Figura(nivel, "suerte/flecha", j -> j.getUUID().equals(quien) && Adorno.conGraficos(j));
+				f.setBrightnessOverride(SalaSuerte.PLENA);
+				f.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+				d = f;
+			} else {
+				Adorno.Letrero l = new Adorno.Letrero(nivel, gg.calvos.craft.juego.Texto.de("&e&l▼"), 1000, 0, j -> j.getUUID().equals(quien));
+				l.setFlags(Display.TextDisplay.FLAG_SHADOW);
+				d = l;
+			}
+			d.setViewRange(1);
+			d.setWidth(2);
+			d.setHeight(3);
+			d.setTransformation(postura(d, k, alta));
+			return d;
+		}
+
+		private static Transformation postura(Display d, int k, boolean alta) {
+			float y = FLECHA + (alta ? SITIO : 0) - EntityTypes.PIG.getHeight() + (k % 2 == 0 ? 0.1F : -0.1F);
+			return d instanceof Adorno.Figura ? Adorno.forma(0, y, 0, new Quaternionf(), 1) : Adorno.forma(0, y - 0.4F, 0, new Quaternionf(), 3);
+		}
+
+		// --- El puesto ------------------------------------------------------------------------------------------------------------
+
+		/** Pone sobre cada cerdo el puesto en el que va, a la vista de todos. @param orden del primero al último */
+		public void numerar(List<Integer> orden) {
+			this.numerados = true;
+			for (int k = 0; k < orden.size(); k++) {
+				int c = orden.get(k);
+				this.rotular(c, Component.literal(k + 1 + ".º").withStyle(s -> s.withBold(true)).withColor(METALES[k]), TALLA);
+				if (this.deBedrock[c].viva()) {
+					((FigurasBedrock.Persona) this.deBedrock[c].entidad).con("puesto", k + 1);
+				}
+			}
+		}
+
+		/** Un texto sobre ese cerdo, para los jugadores de Java. Va montado en él, como el gorro. */
+		public void rotular(int cual, Component texto, float talla) {
+			if (!this.cerdos[cual].viva()) {
+				return;
+			}
+			Entity cerdo = this.cerdos[cual].entidad;
+			Adorno.Letrero l = this.puestos[cual];
+			if (l == null || l.isRemoved()) {
+				l = this.puestos[cual] = new Adorno.Letrero((ServerLevel) cerdo.level(), texto, 1000, 0, j -> !Adorno.esBedrock(j));
+				l.setFlags(Display.TextDisplay.FLAG_SHADOW);
+				l.setViewRange(1);
+				l.setWidth(2);
+				l.setHeight(3);
+				l.setPos(cerdo.position());
+				Vida.pasajera((ServerLevel) cerdo.level(), l);
+			}
+			l.setText(texto);
+			l.setTransformation(Adorno.forma(0, PUESTO - EntityTypes.PIG.getHeight(), 0, new Quaternionf(), talla));
+			if (l.getVehicle() != cerdo) {
+				l.startRiding(cerdo, true, false);
+			}
+		}
+
+		public void sinNumeros() {
+			this.numerados = false;
+			for (int i = 0; i < this.calles; i++) {
+				if (this.puestos[i] != null) {
+					this.puestos[i].discard();
+					this.puestos[i] = null;
+				}
+				if (this.deBedrock[i].viva()) {
+					((FigurasBedrock.Persona) this.deBedrock[i].entidad).con("puesto", 0);
+				}
+			}
+		}
+
+		// --- El podio -------------------------------------------------------------------------------------------------------------
+
+		/** Por dónde va quien sale de su cajón hacia el podio, o vuelve de él: por la pista, saltando las vallas, hasta el pie de su escalón. @param u de 0 a 1 */
+		public Vec3 paseo(int cual, int puesto, double u) {
+			Vec3 casa = this.en(cual, this.hastaCasa()), pie = new Vec3(this.podio.get(puesto).x, this.y, this.z - this.entre / 2 + 0.6);
+			Vec3 p = casa.lerp(pie, u);
+			return p.add(0, this.sobreValla(p.x), 0);
 		}
 
 		/** El sitio del podio para el primero, el segundo o el tercero. */

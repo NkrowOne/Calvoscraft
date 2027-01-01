@@ -20,32 +20,10 @@ public final class Electrica implements Instrumento {
 	private static final float PICO = 2, SIGUE = .6F, CANTA = .16F;
 	/** El eco de los solos. */
 	private static final int ECO = (int) (.37 * HZ);
+	/** Cada cuántas muestras se mira dónde está el dedo. */
+	private static final int CADA = 64;
 
 	private record Gesto(byte que, int n, float fuerza, float dobla, float tarda) {
-	}
-
-	/** Un filtro de segundo orden. */
-	private static final class Filtro {
-		final float b0, b1, b2, a1, a2;
-		float x, y;
-
-		/** @param tipo b, deja pasar los graves; a, los agudos; p, sube o baja una zona tantos decibelios */
-		Filtro(char tipo, double hz, double q, double dB, double ritmo) {
-			double w = 2 * Math.PI * hz / ritmo, c = Math.cos(w), s = Math.sin(w) / (2 * q), g = Math.pow(10, dB / 40);
-			double a0 = tipo == 'p' ? 1 + s / g : 1 + s, m = tipo == 'b' ? 1 - c : 1 + c;
-			this.b0 = (float) ((tipo == 'p' ? 1 + s * g : m / 2) / a0);
-			this.b1 = (float) ((tipo == 'p' ? -2 * c : tipo == 'b' ? m : -m) / a0);
-			this.b2 = (float) ((tipo == 'p' ? 1 - s * g : m / 2) / a0);
-			this.a1 = (float) (-2 * c / a0);
-			this.a2 = (float) ((tipo == 'p' ? 1 - s / g : 1 - s) / a0);
-		}
-
-		float pasa(float e) {
-			float r = this.b0 * e + this.x;
-			this.x = this.b1 * e - this.a1 * r + this.y;
-			this.y = this.b2 * e - this.a2 * r;
-			return r;
-		}
 	}
 
 	private final class Cuerda {
@@ -58,8 +36,8 @@ public final class Electrica implements Instrumento {
 		int toca = -1, suelta = -1;
 		Gesto espera;
 		boolean viva, tapada;
-		/** Cuánto hace que suena, en segundos, y lo que vibra el dedo. */
-		float hace, vibra, pico;
+		/** Cuánto hace que el dedo está quieto, en segundos; lo que vibra, y lo que se aparta ahora. */
+		float hace, honda, vibra, pico;
 
 		Cuerda(int cual) {
 			this.cual = cual;
@@ -149,6 +127,9 @@ public final class Electrica implements Instrumento {
 	private final Queue<Gesto> cola = new ConcurrentLinkedQueue<>();
 	private final Random azar = new Random(5);
 	private final Cuerda[] cuerdas = new Cuerda[7];
+	/** En los solos, dónde está el dedo y cómo llega el sonido hasta él. */
+	private float dedo = 64;
+	private final Desliza desliza = new Desliza(.004F, true);
 	private volatile boolean callada = true;
 	/** Cuánto satura: más en los solos que en los acordes. */
 	private float gana = LIMPIA, ganaMeta = LIMPIA, puerta, mide, reloj, golpe, tope, aire = 1, empuje = 1, lpEco;
@@ -222,12 +203,15 @@ public final class Electrica implements Instrumento {
 				if (!c.viva || c.tapada) {
 					c.espera = g;
 					c.toca = 0;
+					this.dedo = g.n + g.dobla;
+					this.desliza.pon(this.dedo);
 					this.ganaMeta = SUCIA;
 					for (int k = 0; k < SOLA; k++) {
 						this.cuerdas[k].tapar(.02F);
 					}
 				} else {
-					c.afina(g.n + g.dobla);
+					// El dedo se desliza por la cuerda, sin volver a pulsarla.
+					this.dedo = g.n + g.dobla;
 				}
 			} else if (g.que == CALLA) {
 				for (Cuerda c : this.cuerdas) {
@@ -290,9 +274,15 @@ public final class Electrica implements Instrumento {
 			for (Cuerda c : this.cuerdas) {
 				if (c.viva || c.toca >= 0 || c.suelta >= 0) {
 					if (c.cual == SOLA) {
+						if (i % CADA == 0 && c.viva && c.toca < 0 && c.suelta < 0) {
+							float antes = this.desliza.altura();
+							c.afina(this.desliza.ve(this.dedo, CADA / (float) HZ));
+							c.hace = Math.abs(c.tono - antes) > .003F ? Math.min(c.hace, .25F) : c.hace;
+						}
 						// Al mantener una nota, el dedo vibra solo.
 						c.hace += 1F / HZ;
-						c.vibra = .0085F * Math.clamp((c.hace - .35F) / .7F, 0, 1) * (float) Math.sin(2 * Math.PI * 5.4 * this.reloj);
+						c.honda += (.0085F * Math.clamp((c.hace - .35F) / .7F, 0, 1) - c.honda) * .0006F;
+						c.vibra = c.honda * (float) Math.sin(2 * Math.PI * 5.4 * this.reloj);
 					}
 					x += c.pasa();
 				}

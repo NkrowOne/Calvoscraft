@@ -35,12 +35,12 @@ public final class Ordenes {
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
 		Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino", "aceptar", "tienda")),
-		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "materiales", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
+		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "materiales", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "pinchar", "botella", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
 	/** Lo que se escribe por costumbre o por intuición, y lo que se quería decir. Se compara sin tildes ni mayúsculas. */
 	private static final Map<String, String> COSTUMBRES = new HashMap<>();
-	/** Lo que escribe en Bedrock quien busca el chat de voz. */
-	private static final Set<String> VOZ = Set.of("voicechat", "voz", "voice", "vc", "micro", "microfono", "micrófono", "hablar", "chatdevoz");
+	/** Lo que escribe quien busca el chat de voz o el mapa. */
+	private static final Set<String> VOZ = Set.of("voicechat", "voz", "voice", "vc", "micro", "microfono", "micrófono", "hablar", "chatdevoz"), MAPA = Set.of("mapa", "map", "minimapa", "minimap");
 
 	static {
 		for (String nombre : new String[] {
@@ -54,7 +54,7 @@ public final class Ordenes {
 			VISIBLES.put(nombre, Set.of());
 		}
 		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa"));
-		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
+		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "fotos", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
 		VISIBLES.put("misiones", Set.of("recados"));
@@ -221,6 +221,16 @@ public final class Ordenes {
 		}
 		if (vale(raiz, parte)) {
 			return false;
+		}
+		String busca = Escritura.limpio(raiz).toLowerCase();
+		Necesita.Experiencia necesita = VOZ.contains(busca) ? Necesita.Experiencia.VOZ : MAPA.contains(busca) ? Necesita.Experiencia.MAPA : null;
+		if (necesita != null && Necesita.falta(j, necesita)) {
+			if (Bedrock.es(j)) {
+				j.sendSystemMessage(Texto.aviso("&f" + necesita.bedrock));
+			} else if (!Necesita.avisar(j, necesita)) {
+				j.sendSystemMessage(Texto.aviso("&fPara usar «" + necesita.titulo + "» necesitas nuestros mods. ").append(Texto.propio("&a[Ver opciones]", Ventanas.MODPACK, "&7Launcher o modpack")));
+			}
+			return true;
 		}
 		String parecido = parecido(raiz, VISIBLES.keySet());
 		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");

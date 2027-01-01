@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -42,7 +43,7 @@ public final class AvisosBedrock {
 
 	/** Los campos del texto, en orden, y los bytes que ocupa cada uno. Detrás del último va la imagen. */
 	private enum Campo {
-		TIPO(1), BARRAS(1), EFECTOS(1), PIE(1), DETALLE(1), BARRA(3), TANTAS(4), TIEMPO(8), PREMIO(24), APARTADO(48), TITULO(64), COMO(64), TEXTO(120);
+		TIPO(1), BARRAS(1), EFECTOS(1), PIE(1), DETALLE(1), BARRA(24), TANTAS(4), TIEMPO(8), PREMIO(24), APARTADO(48), TITULO(64), COMO(64), TEXTO(120);
 
 		final int mide;
 
@@ -213,7 +214,7 @@ public final class AvisosBedrock {
 		Carta c = p.carta;
 		int quedan = c.oro ? 0 : p.hasta - ahora, segundos = (quedan + 19) / 20;
 		return (j.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon) ? "s" : "n") + (c.como.isEmpty() ? "n" : "s") + (c.texto.isEmpty() ? "n" : "s")
-			+ (100 + Math.clamp(segundos * 2000L / Math.max(1, c.total), 0, 100)) // A la vez que los segundos: un solo envío cada uno.
+			+ String.format(Locale.ROOT, "textures/ui/calvos/b/t%02d", Math.clamp(segundos * 1000L / Math.max(1, c.total), 0, 50)) // A la vez que los segundos: un solo envío cada uno.
 			+ campo(Campo.TANTAS, tantas == 0 ? "" : "+" + Math.min(99, tantas), true)
 			+ campo(Campo.TIEMPO, c.oro ? "" : segundos > 90 ? (segundos + 59) / 60 + " min" : segundos + " s", true)
 			+ campo(Campo.PREMIO, letras(j, c.premio), true) + campo(Campo.APARTADO, letras(j, c.apartado), false) + campo(Campo.TITULO, letras(j, c.titulo), false)
@@ -239,12 +240,16 @@ public final class AvisosBedrock {
 
 	/** Justo los bytes del campo. Lo que sobra se rellena con un código que no se ve ni ocupa sitio, y uno o dos espacios. */
 	private static String campo(Campo c, String texto, boolean detras) {
+		return campo(c.mide, texto, detras);
+	}
+
+	static String campo(int cuanto, String texto, boolean detras) {
 		int mide = bytes(texto);
-		if (mide > c.mide) {
+		if (mide > cuanto) {
 			StringBuilder s = new StringBuilder();
 			for (int i = 0, n = 3; i < texto.length(); i += Character.charCount(texto.codePointAt(i))) {
 				String letra = Character.toString(texto.codePointAt(i));
-				if ((n += bytes(letra)) > c.mide) {
+				if ((n += bytes(letra)) > cuanto) {
 					break;
 				}
 				s.append(letra);
@@ -252,7 +257,7 @@ public final class AvisosBedrock {
 			texto = s.toString().replaceFirst("§$", "") + "…";
 			mide = bytes(texto);
 		}
-		String relleno = "§r".repeat((c.mide - mide) / 3) + " ".repeat((c.mide - mide) % 3);
+		String relleno = "§r".repeat((cuanto - mide) / 3) + " ".repeat((cuanto - mide) % 3);
 		return detras ? relleno + texto : texto + relleno;
 	}
 

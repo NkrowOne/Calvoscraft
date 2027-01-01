@@ -45,7 +45,7 @@ record FormulariosGeyser(GeyserApi geyser) implements Formularios.Emisor {
 			f.label(tal(texto));
 		}
 		for (int i = 0; i < nombres.size(); i++) {
-			f.input(tal(nombres.get(i)), "", tal(escritos.get(i)));
+			f.input(tal(nombres.get(i)), "Escribe aquí", tal(escritos.get(i)));
 		}
 		int primero = texto.isEmpty() ? 0 : 1;
 		f.closedOrInvalidResultHandler(r -> alContestar.accept(null)).validResultHandler(r -> {

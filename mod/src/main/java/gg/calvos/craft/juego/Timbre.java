@@ -1,17 +1,26 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.musica.Acordeon;
+import gg.calvos.craft.musica.Bajos;
+import gg.calvos.craft.musica.Bajos.Baile;
 import gg.calvos.craft.musica.Guitarra;
 import gg.calvos.craft.musica.Instrumento;
+import gg.calvos.craft.musica.Percusion;
+import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Los instrumentos que se tocan nota a nota. Lo usan el servidor y el juego de cada jugador. Las notas van como en MIDI: 60 es el do central.
  * Con el modpack, su sonido se calcula al momento (musica/ y cliente/Orquesta). Sin él, y en Bedrock, son grabaciones de esas mismas voces, «instrumento.CLAVE_ZONA»
- * y una letra: a y b, con dos ataques distintos; l, ligada, que empieza sin ataque; y c, la sala al soltar. Las teclas solo tienen la a.
+ * y una letra: a y b, con dos ataques distintos; l y m, ligadas, sin ataque, que llegan deslizándose desde abajo y desde arriba; y c, la sala al soltar. Las teclas solo tienen la a.
+ * En la percusión, la nota es el golpe ({@link Percusion}), y sus grabaciones son «instrumento.CLAVE_GOLPE» con la a o la b.
+ * En el acordeón, las notas por debajo de BOTONES son los de la mano izquierda ({@link Acordeon}): cada uno tiene la suya, con la a.
  *
  * @param grave y aguda, entre cuáles se puede tocar
  * @param zonas las que están grabadas; las demás salen de la más cercana, a dos semitonos como mucho. En la gaita están todas: si no, el roncón cambiaría de altura
@@ -19,19 +28,23 @@ import java.util.stream.IntStream;
  * @param melodias las que se pueden seguir, y las que suenan solas al agacharse sin el modpack
  */
 public record Timbre(String clave, Manera manera, int grave, int aguda, List<Integer> zonas, List<Escala> escalas, List<Melodia> melodias) {
-	/** Cómo se toca: soplando y moviendo el ratón, con teclas o rasgueando cuerdas ({@link Cuerdas}). */
-	public enum Manera { SOPLO, TECLAS, CUERDAS }
+	/** Cómo se toca: soplando y moviendo el ratón, con teclas, rasgueando cuerdas ({@link Cuerdas}) o a golpes ({@link Compas}). */
+	public enum Manera { SOPLO, TECLAS, CUERDAS, GOLPES }
 
 	/** El do desde el que se cuentan las melodías, y lo que va en ellas en lugar de una nota cuando no suena ninguna. */
 	public static final int DO = 60, SILENCIO = -99;
 	private static final String[] NOMBRES = {"Do", "Do♯", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"};
 
-	/** @param notas de la octava, desde el do */
-	public record Escala(String nombre, int... notas) {
+	/** @param baile el que toca sola la mano izquierda del acordeón, o null; @param notas de la octava, desde el do */
+	public record Escala(String nombre, Baile baile, int... notas) {
 		public static final Escala MAYOR = new Escala("Escala de do", 0, 2, 4, 5, 7, 9, 11);
 		public static final Escala BLUES = new Escala("Escala de blues", 0, 3, 5, 6, 7, 10), ZINGARA = new Escala("Escala zíngara", 9, 11, 0, 3, 4, 5, 8);
 		/** La de los solos de guitarra: empieza en el mi. */
 		public static final Escala BLUES_MI = new Escala("Solo de blues", 4, 7, 9, 10, 11, 2);
+
+		Escala(String nombre, int... notas) {
+			this(nombre, null, notas);
+		}
 
 		/** Las que caben entre esas dos. */
 		public int[] entre(int grave, int aguda) {
@@ -39,42 +52,76 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		}
 	}
 
-	private static final Map<String, Timbre> TODOS = Map.of(
-		"trompeta", new Timbre("trompeta", Manera.SOPLO, 55, 79, List.of(56, 59, 62, 65, 68, 71, 74, 77), List.of(Escala.MAYOR, Escala.BLUES), List.of(
+	private static final Map<String, Timbre> TODOS = Stream.of(
+		new Timbre("trompeta", Manera.SOPLO, 55, 79, List.of(56, 59, 62, 65, 68, 71, 74, 77), List.of(Escala.MAYOR, Escala.BLUES), List.of(
 			new Melodia("Himno de la alegría", 4, 10, 4, 10, 5, 10, 7, 10, 7, 10, 5, 10, 4, 10, 2, 10, 0, 10, 0, 10, 2, 10, 4, 10, 4, 15, 2, 5, 2, 20, 4, 10, 4, 10, 5, 10, 7, 10, 7, 10, 5, 10, 4, 10, 2, 10, 0, 10, 0, 10, 2, 10, 4, 10, 2, 15, 0, 5, 0, 20),
 			new Melodia("When the Saints Go Marching In", 0, 7, 4, 7, 5, 7, 7, 28, SILENCIO, 7, 0, 7, 4, 7, 5, 7, 7, 28, SILENCIO, 7, 0, 7, 4, 7, 5, 7, 7, 14, 4, 14, 0, 14, 4, 14, 2, 28, SILENCIO, 7, 4, 7, 4, 7, 2, 7, 0, 21, 0, 7, 4, 14, 7, 14, 7, 7, 5, 28, SILENCIO, 7, 4, 7, 5, 7, 7, 14, 4, 14, 0, 14, 2, 14, 0, 32),
 			new Melodia("Toque de diana", 7, 4, 12, 3, 12, 3, 12, 6, 7, 4, 12, 3, 12, 3, 12, 6, 7, 4, 12, 4, 16, 4, 19, 8, 16, 4, 12, 4, 16, 4, 12, 4, 7, 12)
 		)),
-		"saxofon", new Timbre("saxofon", Manera.SOPLO, 50, 76, List.of(52, 56, 60, 64, 68, 72, 76), List.of(Escala.MAYOR, Escala.BLUES), List.of(
+		new Timbre("saxofon", Manera.SOPLO, 50, 76, List.of(52, 56, 60, 64, 68, 72, 76), List.of(Escala.MAYOR, Escala.BLUES), List.of(
 			new Melodia("Amazing Grace", 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 30, 2, 15, 0, 30, 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 8, 9, 7, 12, 75, 9, 15, 12, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 30, 2, 15, 0, 30, 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 60),
 			new Melodia("Swing Low, Sweet Chariot", 9, 14, 5, 42, 9, 14, 5, 7, 5, 7, 2, 14, 0, 14, 5, 7, 5, 7, 5, 7, 5, 7, 9, 14, 9, 7, 12, 7, 12, 56, 12, 14, 9, 42, 12, 14, 5, 7, 5, 7, 2, 14, 0, 14, 5, 7, 5, 7, 5, 7, 5, 7, 9, 14, 9, 7, 7, 7, 5, 56),
 			new Melodia("Habanera de «Carmen», de Bizet", 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 8, 8, 7, 8, 5, 3, 7, 2, 5, 3, 4, 4, 5, 4, 7, 8, 5, 8, 4, 8, SILENCIO, 8, 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 7, 8, 5, 8, 4, 3, 5, 2, 4, 3, 2, 4, 4, 4, 5, 8, 4, 8, 2, 24)
 		)),
-		"violin", new Timbre("violin", Manera.SOPLO, 55, 81, List.of(57, 61, 65, 69, 73, 77, 81), List.of(Escala.MAYOR, Escala.ZINGARA), List.of(
+		new Timbre("violin", Manera.SOPLO, 55, 81, List.of(57, 61, 65, 69, 73, 77, 81), List.of(Escala.MAYOR, Escala.ZINGARA), List.of(
 			new Melodia("«La primavera», de Vivaldi", 12, 6, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 17, 3, 19, 3, 17, 6, 16, 6, 14, 6, 11, 6, 7, 6, 12, 6, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 17, 3, 19, 3, 17, 6, 16, 6, 14, 12, SILENCIO, 6, 12, 6, 19, 6, 17, 3, 16, 3, 17, 6, 19, 6, 21, 6, 19, 12, 12, 6, 19, 6, 17, 3, 16, 3, 17, 6, 19, 6, 21, 6, 19, 12, 12, 6, 21, 6, 19, 12, 17, 6, 16, 6, 14, 3, 12, 3, 14, 12, 12, 24),
 			new Melodia("«El invierno», de Vivaldi", 5, 12, 12, 6, 10, 6, 9, 12, 7, 6, 5, 6, 7, 12, 0, 12, SILENCIO, 12, 0, 12, 10, 6, 9, 6, 7, 6, 5, 6, 4, 12, 10, 12, 10, 12, 9, 12, SILENCIO, 12, 9, 12, 7, 12, 9, 6, 10, 6, 12, 12, 14, 6, 16, 6, 5, 12, 7, 6, 9, 6, 10, 12, 12, 6, 14, 6, 4, 12, 5, 6, 7, 6, 9, 12, 10, 6, 12, 6, 2, 12, 4, 6, 5, 6, 7, 12, 9, 6, 5, 6, 4, 24, SILENCIO, 12, 7, 6, 12, 6, 9, 12, 7, 6, 5, 6, 4, 18, 5, 6, 5, 48),
 			new Melodia("Greensleeves", 9, 6, 12, 12, 14, 6, 16, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 12, 9, 6, 9, 9, 8, 3, 9, 6, 11, 12, 8, 6, 4, 12, 9, 6, 12, 12, 14, 6, 16, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 9, 11, 3, 9, 6, 8, 9, 6, 3, 8, 6, 9, 36, 19, 18, 19, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 12, 9, 6, 9, 9, 8, 3, 9, 6, 11, 12, 8, 6, 4, 18, 19, 18, 19, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 9, 11, 3, 9, 6, 8, 9, 6, 3, 8, 6, 9, 48)
 		)),
-		"gaita", new Timbre("gaita", Manera.SOPLO, 71, 84, List.of(71, 72, 74, 76, 77, 79, 81, 83, 84), List.of(Escala.MAYOR), List.of(
+		new Timbre("gaita", Manera.SOPLO, 71, 84, List.of(71, 72, 74, 76, 77, 79, 81, 83, 84), List.of(Escala.MAYOR), List.of(
 			new Melodia("Asturias, patria querida", 12, 6, 16, 12, 16, 12, 17, 6, 16, 3, 17, 3, 19, 6, 21, 6, 19, 18, 19, 6, 21, 12, 17, 12, 21, 6, 19, 3, 17, 3, 19, 6, 19, 3, 17, 3, 16, 18, 12, 6, 16, 12, 16, 12, 17, 6, 16, 3, 17, 3, 19, 6, 21, 6, 19, 18, 19, 6, 21, 12, 17, 12, 21, 6, 19, 3, 17, 3, 19, 6, 19, 3, 17, 3, 16, 12, 12, 6, 12, 3, 12, 3, 21, 6, 21, 3, 19, 3, 21, 6, 21, 6, 23, 6, 23, 3, 21, 3, 19, 6, 16, 3, 17, 3, 19, 12, 21, 6, 21, 3, 19, 3, 17, 6, 14, 3, 16, 3, 17, 6, 17, 6, 19, 6, 19, 3, 19, 3, 21, 6, 19, 3, 17, 3, 16, 24),
 			new Melodia("Muiñeira de Chantada", 24, 8, 23, 4, 19, 8, 21, 4, 23, 8, 19, 4, 21, 12, 19, 8, 17, 4, 14, 8, 16, 4, 17, 8, 19, 4, 16, 8, 12, 4, 24, 8, 23, 4, 19, 8, 21, 4, 23, 8, 19, 4, 21, 4, 23, 4, 21, 4, 19, 8, 17, 4, 14, 8, 16, 4, 17, 8, 19, 4, 12, 12, 24, 8, 23, 4, 19, 8, 21, 4, 23, 8, 19, 4, 21, 12, 19, 8, 17, 4, 14, 8, 16, 4, 17, 8, 19, 4, 16, 8, 12, 4, 24, 8, 23, 4, 19, 8, 21, 4, 23, 8, 19, 4, 21, 4, 23, 4, 21, 4, 19, 8, 17, 4, 14, 8, 16, 4, 17, 8, 19, 4, 12, 12, 12, 8, 19, 4, 23, 8, 21, 4, 21, 4, 17, 4, 14, 4, 21, 8, 19, 4, 19, 4, 16, 4, 12, 4, 19, 8, 17, 4, 14, 8, 11, 4, 21, 8, 19, 4, 19, 4, 16, 4, 19, 4, 23, 8, 21, 4, 21, 4, 17, 4, 14, 4, 21, 8, 19, 4, 19, 4, 16, 4, 12, 4, 19, 8, 17, 4, 14, 8, 16, 4, 12, 24),
 			new Melodia("Amazing Grace", 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 30, 14, 15, 12, 30, 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 8, 21, 7, 24, 75, 21, 15, 24, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 30, 14, 15, 12, 30, 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 60),
 			new Melodia("Scotland the Brave", 12, 12, 12, 9, 14, 3, 16, 6, 12, 6, 16, 6, 19, 6, 24, 12, 24, 9, 23, 3, 24, 6, 19, 6, 16, 6, 12, 6, 17, 12, 21, 9, 17, 3, 16, 6, 19, 6, 16, 6, 12, 6, 14, 12, 19, 9, 21, 3, 19, 6, 17, 6, 16, 6, 14, 6, 12, 12, 12, 9, 14, 3, 16, 6, 12, 6, 16, 6, 19, 6, 24, 12, 24, 9, 23, 3, 24, 6, 19, 6, 16, 6, 12, 6, 17, 12, 21, 9, 17, 3, 16, 6, 19, 6, 16, 6, 12, 6, 14, 12, 12, 9, 14, 3, 12, 24)
 		)),
-		"guitarra", new Timbre("guitarra", Manera.CUERDAS, 40, 81, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(), List.of()),
-		"electrica", new Timbre("electrica", Manera.CUERDAS, 40, 86, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(Escala.BLUES_MI), List.of()),
-		"piano", new Timbre("piano", Manera.TECLAS, 36, 96, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78), List.of(Escala.MAYOR), Piezas.PIANO)
-	);
+		new Timbre("guitarra", Manera.CUERDAS, 40, 81, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(), List.of()),
+		new Timbre("electrica", Manera.CUERDAS, 40, 86, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(Escala.BLUES_MI), List.of()),
+		new Timbre("piano", Manera.TECLAS, 36, 96, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78), List.of(Escala.MAYOR), Piezas.PIANO),
+		new Timbre("keytar", Manera.TECLAS, 36, 84, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82), List.of(Escala.MAYOR), Piezas.TECLADO),
+		new Timbre("bocina", Manera.SOPLO, 57, 76, List.of(58, 62, 66, 70, 74), List.of(Escala.MAYOR, Escala.BLUES), List.of(
+			new Melodia("La cucaracha", 0, 3, 0, 3, 0, 3, 5, 9, 9, 6, 0, 3, 0, 3, 0, 3, 5, 9, 9, 12, 5, 6, 5, 3, 4, 3, 4, 3, 2, 3, 2, 3, 0, 12, 0, 3, 0, 3, 0, 3, 4, 9, 7, 6, 0, 3, 0, 3, 0, 3, 4, 9, 7, 12, 12, 6, 14, 3, 12, 3, 10, 3, 9, 3, 7, 3, 5, 12)
+		)),
+		new Timbre("acordeon", Manera.SOPLO, Acordeon.GRAVE, Acordeon.AGUDA, List.of(55, 59, 63, 67, 71, 75, 79, 83, 87), List.of(
+			new Escala("Vals", Baile.VALS, 0, 2, 4, 5, 7, 9, 11), new Escala("Polca", Baile.POLCA, 0, 2, 4, 5, 7, 9, 11), new Escala("Tango", Baile.TANGO, 9, 11, 0, 2, 4, 5, 8), new Escala("Sin acompañamiento", 0, 2, 4, 5, 7, 9, 11)
+		), List.of(
+			new Melodia("Vals de la plaza", Baile.VALS, 6, 0, new int[] {21, 21, 43, 21, 21, 14, 40, 21, 0, 0, 43, 43, 21, 14, 40, 21}, 4, 6, 16, 3, 14, 3, 16, 6, 9, 6, 12, 3, 11, 3, 12, 6, 7, 6, 14, 3, 12, 3, 11, 6, 4, 6, 12, 3, 11, 3, 9, 6, 4, 6, 16, 3, 14, 3, 16, 6, 14, 6, 17, 3, 16, 3, 14, 6, 16, 6, 11, 3, 12, 3, 14, 6, 12, 6, 11, 6, 9, 6, 19, 6, 16, 3, 17, 3, 19, 6, 16, 6, 12, 3, 14, 3, 16, 6, 14, 6, 11, 3, 12, 3, 14, 6, 11, 6, 7, 3, 9, 3, 11, 6, 12, 6, 16, 3, 14, 3, 12, 6, 14, 6, 17, 3, 16, 3, 14, 6, 16, 6, 14, 3, 12, 3, 11, 6, 9, 18),
+			new Melodia("Tarantela napolitana", Baile.TARANTELA, 3, 9, new int[] {21, 21, 21, 21, 14, 14, 21, 21, 40, 40, 21, 21, 40, 40, 21, 21, 0, 0, 43, 43, 43, 43, 0, 0, 0, 0, 43, 43, 43, 43, 0, 0, 21, 21, 21, 21, 21, 40, 21, 21, 21, 21, 0, 0, 21, 40, 21}, 21, 6, 21, 3, 16, 6, 16, 3, 21, 6, 21, 3, 16, 6, 16, 3, 16, 6, 16, 3, 17, 6, 17, 3, 17, 3, 19, 3, 17, 3, 17, 6, 16, 3, 16, 3, 17, 3, 16, 3, 16, 6, 14, 3, 14, 3, 16, 3, 14, 3, 14, 6, 12, 3, 12, 3, 14, 3, 12, 3, 12, 6, 11, 3, 12, 6, 11, 3, 9, 9, 16, 6, 17, 3, 19, 6, 19, 3, 21, 6, 19, 3, 17, 6, 16, 3, 14, 6, 16, 3, 17, 6, 17, 3, 19, 6, 17, 3, 16, 6, 14, 3, 12, 6, 16, 3, 19, 6, 19, 3, 21, 6, 19, 3, 17, 6, 16, 3, 14, 6, 16, 3, 17, 3, 19, 3, 17, 3, 16, 6, 14, 3, 12, 9, 9, 6, 11, 3, 12, 3, 11, 3, 12, 3, 14, 3, 12, 3, 11, 3, 12, 3, 11, 3, 12, 3, 14, 3, 12, 3, 11, 3, 12, 3, 11, 3, 9, 3, 8, 3, 9, 3, 11, 3, 9, 9, 9, 6, 11, 3, 12, 3, 11, 3, 12, 3, 14, 3, 12, 3, 14, 3, 16, 3, 14, 3, 16, 3, 17, 3, 16, 3, 14, 3, 12, 3, 11, 3, 9, 3, 8, 3, 9, 3, 11, 3, 9, 9),
+			new Melodia("El choclo", Baile.TANGO, 5, 15, new int[] {14, 14, 14, 45, 45, 45, 45, 14, 14, 14, 38, 19, 19, 14, 45, 14}, 9, 5, 9, 5, 10, 5, 10, 5, 9, 5, 9, 5, 14, 5, 14, 5, 17, 5, 17, 5, 22, 5, 22, 3, 24, 4, 22, 3, 21, 10, SILENCIO, 5, 21, 5, 21, 5, 26, 5, 26, 5, 21, 5, 21, 5, 17, 5, 17, 5, 19, 5, 19, 5, 17, 5, 17, 3, 19, 4, 17, 3, 16, 10, SILENCIO, 5, 9, 5, 9, 5, 10, 5, 10, 5, 9, 5, 9, 5, 13, 5, 13, 5, 16, 5, 16, 5, 22, 5, 22, 3, 24, 4, 22, 3, 21, 10, SILENCIO, 5, 21, 5, 20, 5, 21, 5, 28, 5, 25, 5, 25, 5, 21, 5, 21, 5, 19, 5, 19, 5, 17, 5, 16, 3, 17, 4, 16, 3, 14, 10, SILENCIO, 5, 9, 5, 9, 5, 10, 5, 10, 5, 9, 5, 9, 5, 14, 5, 14, 5, 17, 5, 17, 5, 22, 5, 22, 3, 24, 4, 22, 3, 21, 10, SILENCIO, 5, 21, 5, 21, 5, 26, 5, 26, 5, 21, 5, 21, 5, 18, 5, 18, 5, 21, 5, 21, 5, 24, 5, 24, 3, 26, 4, 24, 3, 22, 10, SILENCIO, 5, 10, 5, 10, 5, 22, 5, 22, 5, 21, 5, 21, 5, 19, 5, 19, 5, 17, 5, 17, 5, 16, 5, 16, 3, 17, 4, 16, 3, 14, 5, 14, 5, 14, 5, 17, 5, 16, 5, 14, 5, 14, 3, 16, 4, 14, 3, 13, 5, 16, 5, 16, 5, 19, 5, 17, 5, 16, 5, 14, 30)
+		)),
+		golpes("tambor"), golpes("maracas"), golpes("pandereta"), golpes("triangulo"), golpes("castanuelas"), golpes("cencerro"), golpes("silbato")
+	).collect(Collectors.toMap(Timbre::clave, t -> t));
 
 	/**
 	 * @param pasos parejas de semitono desde el do central, o SILENCIO, y los tics que dura
 	 * @param otra lo que acompaña, de tres en tres: en qué tic empieza, el semitono y los tics que dura; o PEDAL y SIN_PEDAL en lugar del semitono
+	 * @param baile el de la mano izquierda del acordeón, o null
 	 */
-	public record Melodia(String nombre, String autor, int[] pasos, int[] otra) {
+	public record Melodia(String nombre, String autor, int[] pasos, int[] otra, Baile baile) {
 		public static final int PEDAL = -98, SIN_PEDAL = -97;
 
 		Melodia(String nombre, int... pasos) {
 			this(nombre, "", pasos, new int[0]);
+		}
+
+		Melodia(String nombre, String autor, int[] pasos, int[] otra) {
+			this(nombre, autor, pasos, otra, null);
+		}
+
+		/** Para el acordeón. @param tics los que dura un pulso del baile, y antes, los que pasan hasta el primer compás; @param acordes uno por compás */
+		Melodia(String nombre, Baile baile, int tics, int antes, int[] acordes, int... pasos) {
+			this(nombre, "", pasos, Bajos.escribe(baile, tics, antes, acordes), baile);
+			for (int i = 1; i < this.otra.length; i += 3) {
+				this.otra[i] -= DO;
+			}
+		}
+
+		/** Quien toca con la mano izquierda del acordeón mientras suena. @param tic lo que dura cada uno, en milésimas */
+		public Bajos bajos(float tic) {
+			int[] teclas = this.otra.clone();
+			for (int i = 1; i < teclas.length; i += 3) {
+				teclas[i] += DO;
+			}
+			return new Bajos(this.baile, teclas, tic);
 		}
 
 		/** La de do, con las notas alteradas que lleva la melodía en lugar de sus vecinas. */
@@ -91,14 +138,28 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		}
 	}
 
+	private static Timbre golpes(String clave) {
+		return new Timbre(clave, Manera.GOLPES, Percusion.ABAJO, Percusion.ROCE, List.of(), List.of(), List.of());
+	}
+
 	/** @return null si no se toca nota a nota */
 	public static Timbre de(String clave) {
 		return TODOS.get(clave);
 	}
 
-	/** Si lo hace sonar un fuelle: siempre igual de fuerte, y sin cortarse entre nota y nota. */
+	/** Si lleva un odre que no deja de sonar: siempre igual de fuerte, y sin cortarse entre nota y nota. */
 	public boolean fuelle() {
 		return this.clave.equals("gaita");
+	}
+
+	/** Si es el teclado electrónico ({@link Sintetizador}), que se toca de pie. Los demás de teclas son pianos. */
+	public boolean electronico() {
+		return this.clave.equals("keytar");
+	}
+
+	/** Si no se desliza de una nota a otra, sino que salta, porque por dentro tiene teclas. */
+	public boolean salta() {
+		return this.clave.equals("acordeon");
 	}
 
 	public static String nombre(int nota) {
@@ -115,25 +176,36 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.zonas.stream().min((a, b) -> Math.abs(a - n) - Math.abs(b - n)).orElseThrow();
 	}
 
-	/** @param letra a, b, l o c */
+	/** @param letra a, b, l, m o c. En la gaita no se deslizan: le basta con una de las ligadas */
 	public String sonido(int n, char letra) {
-		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera == Manera.SOPLO ? letra : 'a');
+		if (this.manera == Manera.GOLPES) {
+			return "instrumento." + this.clave + "_" + n + letra;
+		}
+		return "instrumento." + this.clave + "_" + this.zona(n) + (this.manera != Manera.SOPLO || this.salta() && letra != 'b' && letra != 'c' ? 'a' : letra == 'm' && this.fuelle() ? 'l' : letra);
+	}
+
+	/** Si es uno de los botones de la mano izquierda. */
+	public boolean izquierda(int n) {
+		return this.salta() && n >= 0 && n < Acordeon.BOTONES;
 	}
 
 	/** Cuánto se acelera la grabación para dar esa nota. */
 	public float tono(int n) {
-		return (float) Math.pow(2, (n - this.zona(n)) / 12.0);
+		return this.manera == Manera.GOLPES ? 1 : (float) Math.pow(2, (n - this.zona(n)) / 12.0);
 	}
 
 	/** Si lo que llega tiene sentido. */
 	public boolean vale(Gesto g) {
 		int cuerda = g.que() & 7;
-		if (this.manera == Manera.CUERDAS && g.que() >= Instrumento.CUERDA && g.que() < Instrumento.TAPA + 6 && cuerda < 6) {
+		if ((this.manera == Manera.CUERDAS || this.manera == Manera.GOLPES) && g.que() >= Instrumento.CUERDA && g.que() < Instrumento.TAPA + 6 && cuerda < 6) {
 			return g.que() >= Instrumento.TAPA || g.n() >= Cuerdas.nota(cuerda, 0) && g.n() <= Cuerdas.nota(cuerda, Guitarra.TRASTES) && g.fuerza() >= 0;
 		}
 		return switch (g.que()) {
 			case Instrumento.CALLA, Instrumento.PEDAL -> true;
-			case Instrumento.NOTA, Instrumento.SUELTA -> g.n() >= this.grave && g.n() <= this.aguda && g.fuerza() >= 0;
+			case Instrumento.SONIDO -> this.electronico() && g.n() >= 0 && g.n() < Sintetizador.SONIDOS;
+			case Instrumento.PALANCA -> this.electronico();
+			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
+			case Instrumento.NOTA, Instrumento.SUELTA -> (g.n() >= this.grave && g.n() <= this.aguda || this.izquierda(g.n())) && g.fuerza() >= 0;
 			default -> false;
 		};
 	}

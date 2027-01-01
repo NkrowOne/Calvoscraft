@@ -5,6 +5,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
+import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.GuiaPayload;
 import java.util.HashMap;
@@ -36,7 +37,7 @@ public final class Seguimiento {
 	private static final int BUSCAR = 3 * 60 * 20;
 	/** Un puesto de la plaza se señala más tiempo, y al llegar se queda un rato. */
 	private static final int PUESTO = 7 * 60 * 20;
-	private static final double LLEGA = 5;
+	static final double LLEGA = 5;
 	private static final double BRILLA = 40;
 	private static final FontDescription RUMBO = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rumbo"));
 	/** Para quien juega sin los dibujos propios. */
@@ -53,6 +54,8 @@ public final class Seguimiento {
 	private static final String SITIO = "sitio";
 	/** Delante de la clave de un lugar de {@link Descubre}. */
 	private static final String LUGAR = "lugar:";
+	/** Delante del poste de viaje que se busca. */
+	private static final String POSTE = "poste:";
 
 	/** @param sitio adónde hay que ir, o null; @param icono el suyo en el minimapa (Indicacion); @param marca si conviene señalar el lugar con destellos */
 	record Meta(String clave, String texto, Vec3 sitio, String icono, float lleno, BossEvent.BossBarColor color, boolean marca) {
@@ -95,7 +98,7 @@ public final class Seguimiento {
 	static void avisar(ServerPlayer j) {
 		Linea l = linea(j);
 		l.hasta = ahora() + RATO;
-		l.busca = l.puesto || fuera(l) || deLugar(l) ? l.busca : null;
+		l.busca = l.puesto || fuera(l) || deLugar(l) || dePoste(l) ? l.busca : null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
@@ -135,6 +138,24 @@ public final class Seguimiento {
 	static String lugar(ServerPlayer j) {
 		Linea l = linea(j);
 		return deLugar(l) ? l.busca.substring(LUGAR.length()) : null;
+	}
+
+	private static boolean dePoste(Linea l) {
+		return l.busca != null && l.busca.startsWith(POSTE);
+	}
+
+	/** Señala ese poste de viaje hasta que llega. */
+	static void poste(ServerPlayer j, String id) {
+		Linea l = linea(j);
+		olvidar(l);
+		l.busca = POSTE + id;
+		l.buscaHasta = ahora() + PUESTO;
+	}
+
+	/** El poste que se le está señalando, o null. */
+	static String poste(ServerPlayer j) {
+		Linea l = linea(j);
+		return dePoste(l) ? l.busca.substring(POSTE.length()) : null;
 	}
 
 	/** Si ya señala algo de fuera de la ciudad. */
@@ -258,6 +279,13 @@ public final class Seguimiento {
 				olvidar(l);
 			} else if (Proteccion.ciudad(j)) {
 				return new Meta(l.busca, Descubre.acude(r.nombre()), r.sitio(), Indicacion.lugar(clave), 1, BossEvent.BossBarColor.WHITE, true);
+			}
+		} else if (dePoste(l)) {
+			Postes.Poste p = ahora() < l.buscaHasta ? Postes.de(l.busca.substring(POSTE.length())) : null;
+			if (p == null || Proteccion.ciudad(j) && Math.hypot(p.aX() - j.getX(), p.aZ() - j.getZ()) < LLEGA) {
+				olvidar(l);
+			} else if (Proteccion.ciudad(j)) {
+				return new Meta(l.busca, "&fPoste de viaje &8· &e" + p.nombre(), new Vec3(p.aX(), p.y(), p.aZ()), "poste", 1, BossEvent.BossBarColor.WHITE, true);
 			}
 		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
@@ -404,7 +432,7 @@ public final class Seguimiento {
 		}
 		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || fuera(l));
 		// Lo que ha pedido él se ve siempre.
-		boolean plan = m != null && m.clave.startsWith(Recorrido.CLAVE), buscando = plan || l.busca != null && (!l.puesto && !deLugar(l) || Proteccion.ciudad(j));
+		boolean plan = m != null && m.clave.startsWith(Recorrido.CLAVE), buscando = plan || l.busca != null && (!l.puesto && !deLugar(l) && !dePoste(l) || Proteccion.ciudad(j));
 		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && !plan && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(j, l);
 			return;

@@ -26,8 +26,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * La carrera de cerdos del jardín del Casino. Lo que paga cada cerdo cambia en cada carrera. Desde la primera apuesta hay unos segundos; al cerrarse se sortea el ganador y se calcula la carrera entera, con sus adelantamientos.
- * Lo que se ve está en {@link MesasCasino.Pista}, y las apuestas, en {@link MenuCarrera}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
+ * La carrera de cerdos del jardín del Casino. Mientras haya alguien cerca, corren una detrás de otra, con apuestas o sin ellas. Lo que paga cada cerdo cambia en cada una.
+ * Al acabar la cuenta atrás se sortea el ganador y se calcula la carrera entera, con sus adelantamientos. Para la siguiente se puede apostar desde que hay ganador.
+ * Lo que se ve está en {@link MesasCasino.Pista}, {@link MarcadorCarrera} y {@link TiraCarrera}, y las apuestas, en {@link MenuCarrera}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
  */
 final class CarreraCerdos {
 	static final List<String> CERDOS = List.of("Torrezno", "Salchichón", "Doña Panceta", "Lomo Plateado", "Secreto Ibérico", "Butifarra");
@@ -36,19 +37,21 @@ final class CarreraCerdos {
 	/** Lo que se recibe por cada moneda, contando la apuesta, y cuántas carreras de cada mil gana quien paga eso. */
 	static final int[] PAGAN = {3, 4, 5, 7, 9, 14}, GANAN = {300, 225, 180, 130, 100, 65};
 	private static final String JUEGO = "Carrera de cerdos";
-	/** En tics: para apostar desde que lo hace el primero, y lo que se espera si ya no queda nadie eligiendo: menos si todos están ya en la pista. */
+	/** En tics: lo que hay entre una carrera y otra, sin contar el podio, y lo que se espera si alguien ha apostado y ya no queda nadie eligiendo: menos si todos están ya en la pista. */
 	private static final int ESPERA = 25 * 20, LISTOS = 12 * 20, EN_PISTA = 4 * 20;
-	private static final int SALE = 40, CORRE = 260, ENSENA = 9 * 20;
+	private static final int SALE = 40, CORRE = 260, ENSENA = 13 * 20;
 	private static final double LEJOS = 8;
 	/** Cuántas veces cambia de ritmo cada cerdo, cada cuántos bloques se apunta por dónde va y entre cuántas carreras se elige la más reñida. */
 	private static final int TRAMOS = 8, INTENTOS = 16;
 	private static final double PASO = 0.25;
 	/** Lo que tarda en levantarse el que se lleva una valla por delante. */
 	private static final int LEVANTARSE = 16;
-	/** Con el resultado puesto: cuándo saltan al podio y cuándo bajan, y lo que tardan en cada salto. */
-	private static final int AL_PODIO = 62, DEL_PODIO = 158, SALTO = 18;
+	/** Con el resultado puesto: cuándo sale hacia el podio cada uno de los tres primeros, cuándo bajan, lo que tardan en llegar corriendo hasta su pie y lo que dura el salto. */
+	private static final int[] AL_PODIO = {78, 62, 48};
+	private static final int DEL_PODIO = 214, PASEO = 30, SALTO = 14;
 	/** Cuántos ganadores se recuerdan. */
 	static final int RECIENTES = 6;
+	private static final List<Integer> CERDOS_EN_ORDEN = IntStream.range(0, CERDOS.size()).boxed().toList();
 	/** El color de cada calle: los de herramientas/cerdos.py. */
 	private static final int[] COLORES = {0xD63434, 0x3868E0, 0xF4C630, 0x70C43C, 0xF08228, 0x964ACE};
 
@@ -85,10 +88,13 @@ final class CarreraCerdos {
 	/** Lo que se está contando, hasta cuándo, y quién iba primero. */
 	private static String cuenta = "";
 	private static int hasta, primero;
-	private static boolean mirando;
-	/** El orden que muestra el marcador grande. */
-	private static List<Integer> marcado = List.of();
+	/** Quién está cerca: se mira una vez por segundo. */
+	private static List<ServerPlayer> cerca = List.of();
+	/** El orden que muestra el cartel. */
+	private static List<Integer> marcado = CERDOS_EN_ORDEN;
 	private static MesasCasino.Pista anunciada;
+	/** Si alguien se juega algo en esta carrera. Si no, se oye más bajo: salen solas cada minuto. */
+	private static boolean apostada;
 
 	private CarreraCerdos() {
 	}
@@ -103,8 +109,18 @@ final class CarreraCerdos {
 		return fase;
 	}
 
+	/** Los que faltan para que salgan, o 0 si ya corren. */
 	static int segundos() {
-		return fase == Fase.APUESTAS ? (t + 19) / 20 : 0;
+		return fase == Fase.APUESTAS ? (t + 19) / 20 : fase == Fase.RESULTADO ? (ENSENA - t + ESPERA + 19) / 20 : 0;
+	}
+
+	static boolean corren() {
+		return fase == Fase.SALIDA || fase == Fase.CARRERA;
+	}
+
+	/** Quien está mirando ahora. */
+	static List<ServerPlayer> cerca() {
+		return cerca;
 	}
 
 	static int paga(int cerdo) {
@@ -116,9 +132,6 @@ final class CarreraCerdos {
 		return GANAN[cuotas.get(cerdo)];
 	}
 
-	static int ganador() {
-		return ganador;
-	}
 
 	/** Los últimos ganadores, el más reciente primero. */
 	static List<Integer> ganadores() {
@@ -145,26 +158,21 @@ final class CarreraCerdos {
 		if (!cerca(j)) {
 			return "Acércate a la taquilla o a la pista para apostar.";
 		}
-		if (fase == Fase.RESULTADO) {
-			recoger();
-		}
-		if (fase != Fase.LIBRE && fase != Fase.APUESTAS) {
+		if (corren()) {
 			return "Ya están corriendo. Espera a la próxima carrera.";
 		}
 		if (de(j.getUUID()) != null) {
 			return "Ya tienes un cerdo en esta carrera.";
 		}
-		Caja.Jugada jugada = Caja.abrir(j, JUEGO, monedas, monedas);
-		if (jugada == null) {
-			return "No puedes apostar ¤" + monedas + " ahora.";
+		String no = Suerte.impide(j, monedas);
+		if (no != null) {
+			return no + ".";
 		}
+		Caja.Jugada jugada = Caja.abrir(j, JUEGO, monedas, monedas);
 		Apuesta a = new Apuesta(j.getUUID(), cerdo, monedas, jugada);
 		jugada.alIrse(() -> marcharse(a));
 		APUESTAS.add(a);
-		if (fase == Fase.LIBRE) {
-			fase = Fase.APUESTAS;
-			t = ESPERA;
-		}
+		MesasCasino.pista().senalar(a.quien, cerdo);
 		Suerte.cuenta(-monedas, 0.8F, j.position().add(0, 2.4, 0));
 		SonidoSuerte.sonar(j.position(), a.quien, "mesas.fichas", 0.8F, 1, SoundEvents.CHAIN_PLACE, 8, 0.35F);
 		return null;
@@ -173,12 +181,9 @@ final class CarreraCerdos {
 	/** Se ha ido del servidor. Antes de la salida, recupera su apuesta; después, recibe lo que le toque. La caja le paga justo después. */
 	private static void marcharse(Apuesta a) {
 		a.jugada = null;
-		if (fase == Fase.APUESTAS) {
+		if (!corren()) {
 			APUESTAS.remove(a);
-			if (APUESTAS.isEmpty()) {
-				fase = Fase.LIBRE;
-				anunciar();
-			}
+			MesasCasino.pista().quitar(a.quien);
 		} else {
 			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta());
 		}
@@ -186,39 +191,47 @@ final class CarreraCerdos {
 
 	// --- La carrera -----------------------------------------------------------------------------------------------------------------------
 
+	/** El tablero de la taquilla y el rótulo del cartel, con lo que falta. */
 	private static void anunciar() {
-		int[] pagan = IntStream.range(0, CERDOS.size()).map(CarreraCerdos::paga).toArray();
-		String frase = switch (fase) {
-			case LIBRE -> "&fApuesta por tu cerdo";
-			case APUESTAS -> "&fSalen en &e" + segundos() + " s";
-			case SALIDA, CARRERA -> "&eEn carrera";
-			case RESULTADO -> "&fGana &e" + CERDOS.get(ganador);
-		};
-		MesasCasino.pista().anunciar(pagan, frase, fase == Fase.LIBRE || fase == Fase.APUESTAS ? 0 : fase == Fase.RESULTADO ? 2 : 1);
-		marcar(fase == Fase.LIBRE || fase == Fase.APUESTAS || fase == Fase.SALIDA ? CERDOS_EN_ORDEN : clasificacion());
-	}
-
-	private static final List<Integer> CERDOS_EN_ORDEN = IntStream.range(0, CERDOS.size()).boxed().toList();
-
-	/** El marcador grande de enfrente de la grada. */
-	private static void marcar(List<Integer> orden) {
-		String arriba = switch (fase) {
+		String faltan = "&fSalen en &e" + segundos() + " s";
+		boolean ganado = fase == Fase.RESULTADO;
+		MesasCasino.pista().anunciar(pagan(), corren() ? "&eEn carrera" : fase == Fase.LIBRE ? "&fApuesta por tu cerdo" : faltan, corren() ? 1 : 0);
+		marcar(corren() || ganado ? marcado : CERDOS_EN_ORDEN, switch (fase) {
 			case LIBRE -> "&fPróxima carrera";
-			case APUESTAS -> "&fSalen en &e" + segundos() + " s";
+			case APUESTAS -> faltan;
 			case SALIDA -> "&e¡Preparados!";
-			case CARRERA -> "&eEn carrera";
-			case RESULTADO -> "&fGana &e" + CERDOS.get(ganador);
-		};
-		MarcadorCarrera.poner(fase == Fase.CARRERA ? 1 : fase == Fase.RESULTADO ? 2 : 0, arriba, fase == Fase.LIBRE || fase == Fase.APUESTAS ? "&fApuesta en la taquilla" : "&fIda y vuelta: 50 metros", orden, CERDOS, IntStream.range(0, CERDOS.size()).map(CarreraCerdos::paga).toArray());
+			case CARRERA -> "&fVa primero &e" + CERDOS.get(marcado.getFirst());
+			case RESULTADO -> t < AL_PODIO[0] + PASEO + 60 ? "&f¡Gana &e" + CERDOS.get(ganador) + "&f!" : faltan;
+		});
 	}
 
-	/** Reparte las cuotas entre los cerdos y los devuelve a sus cajones. */
-	private static void recoger() {
-		APUESTAS.clear();
-		fase = Fase.LIBRE;
+	private static int[] pagan() {
+		return IntStream.range(0, CERDOS.size()).map(CarreraCerdos::paga).toArray();
+	}
+
+	private static void marcar(List<Integer> orden, String arriba) {
+		MarcadorCarrera.poner(fase == Fase.CARRERA ? 1 : fase == Fase.RESULTADO ? 2 : 0, arriba, orden, pagan());
+	}
+
+	/** Lo que cambia en el cartel y en la parte superior de la pantalla mientras corren, o al volver a los cajones. */
+	private static void mostrar() {
+		double meta = MesasCasino.pista().hastaMeta();
+		MarcadorCarrera.avanzar(Arrays.stream(VA).map(s -> s / meta).toArray(), fase == Fase.CARRERA);
+		TiraCarrera.poner(fase, marcado, Arrays.stream(VA).map(s -> Math.clamp(s / meta, 0, 1)).toArray(), segundos());
+	}
+
+	/** Reparte las cuotas entre los cerdos. */
+	private static void repartir() {
 		List<Integer> nuevas = new ArrayList<>(IntStream.range(0, PAGAN.length).boxed().toList());
 		Collections.shuffle(nuevas, Azar.SORTEO);
 		cuotas = List.copyOf(nuevas);
+	}
+
+	/** Cada cerdo, en su cajón, y empieza la cuenta atrás si hay quien la vea. */
+	private static void recoger() {
+		fase = cerca.isEmpty() && APUESTAS.isEmpty() ? Fase.LIBRE : Fase.APUESTAS;
+		t = ESPERA;
+		marcado = CERDOS_EN_ORDEN;
 		MesasCasino.Pista pista = MesasCasino.pista();
 		for (int i = 0; i < VA.length; i++) {
 			VA[i] = -MesasCasino.Pista.MEDIA;
@@ -226,7 +239,9 @@ final class CarreraCerdos {
 			pista.mover(i, VA[i], 0, 0);
 		}
 		pista.sentar();
+		pista.sinNumeros();
 		anunciar();
+		mostrar();
 	}
 
 	private static void sortear() {
@@ -340,34 +355,52 @@ final class CarreraCerdos {
 			return;
 		}
 		if (pista != anunciada) {
+			if (anunciada != null) {
+				anunciada.quitar(-1);
+			}
 			anunciada = pista;
+			MarcadorCarrera.nombrar(CERDOS);
+			APUESTAS.clear();
+			repartir();
 			recoger();
 		}
 		int reloj = s.getTickCount();
 		if (reloj % 20 == 0) {
-			mirando = s.getPlayerList().getPlayers().stream().anyMatch(CarreraCerdos::cerca);
+			cerca = s.getPlayerList().getPlayers().stream().filter(CarreraCerdos::cerca).toList();
+			TiraCarrera.ver(cerca);
 			pista.vestir();
 		}
-		if (mirando && (fase == Fase.LIBRE || fase == Fase.APUESTAS)) {
+		pista.apuntar(s, reloj);
+		if (!cerca.isEmpty() && (fase == Fase.LIBRE || fase == Fase.APUESTAS)) {
 			esperar(pista, reloj);
 		}
 		switch (fase) {
 			case LIBRE -> {
+				if (!cerca.isEmpty() || !APUESTAS.isEmpty()) {
+					recoger();
+				}
 			}
 			case APUESTAS -> {
+				if (cerca.isEmpty() && APUESTAS.isEmpty()) {
+					fase = Fase.LIBRE;
+					anunciar();
+					return;
+				}
 				if (t % 20 == 0) {
 					anunciar();
+					mostrar();
 					menus().forEach(MenuCarrera::reloj);
-					if (menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
+					if (!APUESTAS.isEmpty() && menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
 						t = Math.min(t, APUESTAS.stream().map(a -> CalvosCraft.servidor().getPlayerList().getPlayer(a.quien)).allMatch(j -> j == null || pista.mira(j)) ? EN_PISTA : LISTOS);
 					}
-					decir("&fSalen en &e" + (t == 20 ? "1 segundo" : t / 20 + " segundos") + (t > 5 * 20 ? "&f. Se ve desde el jardín." : ""));
 				}
 				if (--t <= 0) {
 					sortear();
 					fase = Fase.SALIDA;
+					apostada = !APUESTAS.isEmpty();
 					t = 0;
 					anunciar();
+					mostrar();
 					menus().forEach(m -> m.seguir("Se acabaron las apuestas. Sal al jardín a verlos.", false));
 					decir("&e&l¡Preparados!");
 					sonar(pista.enSalida(), "trompeta", 1, SoundEvents.NOTE_BLOCK_BIT.value());
@@ -385,7 +418,8 @@ final class CarreraCerdos {
 					primero = -1;
 					Arrays.fill(CAIDO, false);
 					Arrays.fill(CAMINO, true);
-					marcado = List.of();
+					pista.numerar(marcado = clasificacion());
+					anunciar();
 					sonar(pista.enSalida(), "salida", 1, SoundEvents.FIREWORK_ROCKET_LAUNCH);
 					sonar(pista.enGrada(), "publico", 1, null);
 				}
@@ -393,6 +427,13 @@ final class CarreraCerdos {
 			case CARRERA -> correr(pista);
 			case RESULTADO -> {
 				celebrar(pista, ++t);
+				if (t % 20 == 0) {
+					anunciar();
+					menus().forEach(MenuCarrera::reloj);
+				}
+				if (t % 20 == 0 || t % MarcadorCarrera.PASO == 0 && t < AL_PODIO[2]) {
+					numerar(pista);
+				}
 				if (t >= ENSENA) {
 					recoger();
 				}
@@ -463,16 +504,24 @@ final class CarreraCerdos {
 			}
 		}
 		narrar(pista, van);
-		if (t % 4 == 0) {
+		if (t % MarcadorCarrera.PASO == 0) {
+			numerar(pista);
 			retransmitir(van);
-			if (!van.equals(marcado)) {
-				marcado = van;
-				marcar(van);
-			}
 		}
 		if (t >= CORRE) {
 			resolver(pista);
 		}
+	}
+
+	/** El puesto de cada uno: sobre él, en el cartel y arriba en la pantalla. */
+	private static void numerar(MesasCasino.Pista pista) {
+		List<Integer> van = clasificacion();
+		if (!van.equals(marcado)) {
+			marcado = van;
+			anunciar();
+			pista.numerar(van);
+		}
+		mostrar();
 	}
 
 	// --- Lo que se cuenta ---------------------------------------------------------------------------------------------------------------------
@@ -520,50 +569,59 @@ final class CarreraCerdos {
 	/** Lo que falta por contar en esta carrera: la vuelta, la recta final y el charco. */
 	private static final boolean[] CAMINO = {true, true, true};
 
-	/** La frase del momento o cómo van y, para quien ha apostado, en qué puesto va el suyo. */
+	/** La frase del momento y, para quien ha apostado, en qué puesto va el suyo. */
 	private static void retransmitir(List<Integer> van) {
-		StringBuilder orden = new StringBuilder();
-		for (int k = 0; k < 3; k++) {
-			orden.append(k == 0 ? "&e" : "   &7").append(k + 1).append(".º &f").append(CERDOS.get(van.get(k)));
-		}
-		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (cerca(j)) {
-				Apuesta a = de(j.getUUID());
-				j.sendSystemMessage(Texto.de((t <= hasta ? cuenta : orden) + (a == null ? "" : "   &8|   &a" + CERDOS.get(a.cerdo) + ", " + (van.indexOf(a.cerdo) + 1) + ".º")), true);
+		for (ServerPlayer j : cerca) {
+			Apuesta a = de(j.getUUID());
+			String suyo = a == null ? "" : "&a" + CERDOS.get(a.cerdo) + ", " + (van.indexOf(a.cerdo) + 1) + ".º";
+			if (t <= hasta || a != null) {
+				j.sendSystemMessage(Texto.de(t > hasta ? "&fTu cerdo: " + suyo : cuenta + (a == null ? "" : "   &8|   " + suyo)), true);
 			}
 		}
 	}
 
 	// --- El final ----------------------------------------------------------------------------------------------------------------------------
 
-	/** Los demás terminan de llegar; después, los tres primeros saltan al podio, el tercero antes, y vuelven a su sitio. */
+	/** Los demás terminan de llegar; después, los tres primeros van al podio, el tercero antes, y vuelven a su sitio. */
 	private static void celebrar(MesasCasino.Pista pista, int tic) {
 		avanzar(pista, CORRE + tic);
 		if (tic < DEL_PODIO) {
 			pista.animar(tic, 1 - 0.6 * tic / DEL_PODIO);
 		} else if (tic == DEL_PODIO) {
 			pista.sentar();
+			pista.sinNumeros();
 		}
 		List<Integer> orden = IntStream.range(0, LLEGA.length).boxed().sorted((a, b) -> LLEGA[a] - LLEGA[b]).toList();
 		for (int k = 0; k < 3; k++) {
-			int c = orden.get(k), sube = AL_PODIO + 10 * (2 - k);
-			Vec3 arriba = pista.podio(k);
-			if (tic < sube || tic >= DEL_PODIO + SALTO) {
+			int c = orden.get(k), sube = AL_PODIO[k] + PASEO, baja = DEL_PODIO + SALTO;
+			if (tic < AL_PODIO[k] || tic > baja + PASEO) {
 				continue;
 			}
-			Vec3 casa = pista.donde(c);
-			boolean baja = tic >= DEL_PODIO;
-			double u = Math.min(1, (tic - (baja ? DEL_PODIO : sube)) / (double) SALTO), hacia = baja ? 1 - u : u;
-			double bota = u < 1 ? 2.4 * 4 * u * (1 - u) : (k == 0 ? 0.45 : 0.2) * Math.abs(Math.sin((tic + 6 * k) * (k == 0 ? 0.34 : 0.26)));
+			Vec3 arriba = pista.podio(k), pie = pista.paseo(c, k, 1);
+			if (tic < sube || tic > baja) { // Corriendo por la pista.
+				double u = tic < sube ? (double) (tic - AL_PODIO[k]) / PASEO : 1 - (double) (tic - baja) / PASEO;
+				Vec3 casa = pista.paseo(c, k, 0), p = pista.paseo(c, k, u);
+				float va = (float) Math.toDegrees(Math.atan2(casa.x - pie.x, pie.z - casa.z));
+				pista.llevar(c, p.add(0, 0.14 * Math.abs(Math.sin((tic + 5 * c) * 0.6)), 0), tic < sube ? va : va + 180, 0);
+				if ((tic + 3 * k) % 8 == 0) {
+					polvo(p, TIERRA, 2, 0.2);
+				}
+				continue;
+			}
+			double u = tic < DEL_PODIO ? Math.min(1, (tic - sube) / (double) SALTO) : 1 - (tic - DEL_PODIO) / (double) SALTO;
+			double bota = u < 1 ? 1.6 * 4 * u * (1 - u) : (k == 0 ? 0.4 : 0.16) * Math.abs(Math.sin((tic + 6 * k) * (k == 0 ? 0.34 : 0.26)));
 			// Arriba mira a la grada; el ganador, además, da una vuelta sobre sí mismo.
-			float mira = (float) (90 - 90 * hacia + (k == 0 && !baja ? 360 * Math.clamp((tic - sube - SALTO - 8) / 24.0, 0, 1) : 0));
-			pista.llevar(c, casa.lerp(arriba, hacia).add(0, bota, 0), mira, 0);
+			float mira = (float) ((tic < DEL_PODIO ? 180 * (1 - u) : 0) + (k == 0 && tic < DEL_PODIO ? 360 * Math.clamp((tic - sube - SALTO - 8) / 24.0, 0, 1) : 0));
+			pista.llevar(c, pie.lerp(arriba, u).add(0, bota, 0), mira, 0);
 			if (tic == sube || tic == DEL_PODIO) {
-				Suerte.sonar(casa, SoundEvents.SLIME_JUMP, 0.6F, 1.2F - 0.15F * k);
+				Suerte.sonar(pie, SoundEvents.SLIME_JUMP, 0.6F, 1.2F - 0.15F * k);
 			} else if (tic == sube + SALTO) {
 				Suerte.sonar(arriba, Suerte.de("pig"), 0.9F, 1.3F - 0.2F * k);
 				confeti(arriba.add(0, 1.2, 0), c, k == 0 ? 40 : 14);
-				Suerte.cartel(CalvosCraft.servidor().overworld(), (k == 0 ? "&e&l" : "&f") + (k + 1) + ".º " + CERDOS.get(c), k == 0 ? 1 : 0.7F, arriba.add(0, k == 0 ? 2.4 : 1.7, 0), DEL_PODIO - tic);
+				pista.rotular(c, Texto.de((k == 0 ? "&e&l" : "&f") + CERDOS.get(c)), 2);
+				if (k == 0) {
+					sonar(pista.enGrada(), "aplauso", 1, SoundEvents.PLAYER_LEVELUP);
+				}
 			}
 		}
 	}
@@ -575,12 +633,7 @@ final class CarreraCerdos {
 	}
 
 	private static void decir(String texto) {
-		for (Apuesta a : APUESTAS) {
-			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(a.quien);
-			if (j != null && cerca(j)) {
-				j.sendSystemMessage(Texto.de(texto), true);
-			}
-		}
+		cerca.forEach(j -> j.sendSystemMessage(Texto.de(texto), true));
 	}
 
 	private static void resolver(MesasCasino.Pista pista) {
@@ -590,9 +643,8 @@ final class CarreraCerdos {
 		if (GANADORES.size() > RECIENTES) {
 			GANADORES.removeLast();
 		}
-		anunciar();
 		Vec3 donde = pista.donde(ganador);
-		Suerte.cartel(CalvosCraft.servidor().overworld(), "&e&l" + CERDOS.get(ganador) + "\n&f×" + paga(ganador), 1.2F, donde.add(0, 2.2, 0));
+		pista.quitar(-1);
 		confeti(donde.add(0, 1, 0), ganador, 30);
 		sonar(pista.enMeta(), "aplauso", 1, SoundEvents.PLAYER_LEVELUP);
 		for (Apuesta a : APUESTAS) {
@@ -616,11 +668,16 @@ final class CarreraCerdos {
 			}
 			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, donde);
 		}
-		for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
-			if (de(j.getUUID()) == null && pista.mira(j)) {
+		for (ServerPlayer j : cerca) {
+			if (de(j.getUUID()) == null) {
 				j.sendSystemMessage(Texto.de("&f¡Gana &e" + CERDOS.get(ganador) + "&f!"), true);
 			}
 		}
+		// Ya se puede apostar en la siguiente.
+		APUESTAS.clear();
+		repartir();
+		numerar(pista);
+		anunciar();
 		menus().forEach(m -> m.seguir("Gana " + CERDOS.get(ganador) + ". ¿Y en la próxima?", false));
 	}
 
@@ -629,6 +686,6 @@ final class CarreraCerdos {
 	}
 
 	private static void sonar(Vec3 p, String cual, float volumen, SoundEvent siNo) {
-		SonidoSuerte.sonar(p, null, "mesas." + cual, volumen, 1, siNo, 28, 1);
+		SonidoSuerte.sonar(p, null, "mesas." + cual, volumen * (apostada ? 1 : 0.6F), 1, siNo, 28, 1);
 	}
 }

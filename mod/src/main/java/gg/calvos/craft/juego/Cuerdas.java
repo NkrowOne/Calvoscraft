@@ -77,7 +77,7 @@ public record Cuerdas(List<Serie> series, List<Pieza> piezas) {
 		return new Serie(nombre, List.of(l));
 	}
 
-	private static Pieza pieza(String nombre, String pasos) {
+	static Pieza pieza(String nombre, String pasos) {
 		return new Pieza(nombre, Arrays.stream(pasos.trim().split(" ")).map(p -> new Paso(Integer.parseInt(p.substring(6)), trastes(p.substring(0, 6)))).toList());
 	}
 

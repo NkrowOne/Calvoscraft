@@ -1,0 +1,1 @@
+{"textures":{"c0":"calvoscraft:item/rotulo/sahur_halo","particle":"calvoscraft:item/rotulo/sahur_halo"},"elements":[{"shade":false,"from":[-16.0,-7.0,8],"to":[32.0,23.0,8],"faces":{"south":{"uv":[0,0,16,16],"texture":"#c0"}}}]}

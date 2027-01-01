@@ -13,11 +13,13 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, un cuadro de tarjetas con pestañas o sin ellas, o el tapete de la ruleta.
  * Un formulario solo lleva un título, un texto y botones: lo demás va escrito delante de lo que se lee, en campos que miden siempre lo mismo, y lo separa herramientas/ventanas_bedrock.py.
- * Los puestos y los campos son los mismos allí.
+ * Los puestos y los campos son los mismos allí. Nada puede parecer un número: Bedrock lo convertiría y no lo escribiría. Por eso el color va en letras y las cifras llevan un relleno que no se ve.
  */
 final class Aspecto {
-	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, FICHAS = 50, POCAS = 5, SALDO = 7, DIBUJO = 33, PRECIO = 7;
-	private static final Boton VACIO = new Boton(" " + "_".repeat(PRECIO) + "|", null, () -> {
+	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, FICHAS = 50, POCAS = 5, CIFRA = 24, DIBUJO = 24;
+	/** La barra de una tarjeta, en el sitio del precio: justo los bytes de {@link #CIFRA}. */
+	private static final String BARRA = "textures/ui/calvos/b/b%02d";
+	private static final Boton VACIO = new Boton(campos('z', ""), null, () -> {
 	});
 
 	/** De qué color es un botón: oro, verde, gris, azul marino o rojo. */
@@ -67,7 +69,7 @@ final class Aspecto {
 
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
-	private static final int RENGLON = 50, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
+	private static final int RENGLON = 50, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
 
 	/**
 	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
@@ -85,10 +87,14 @@ final class Aspecto {
 	/** Una lista de siempre con el color y la figura de su tema en la cabecera. Si el texto dejaría los botones fuera de la vista, va a su lado. */
 	static void lista(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
-		int renglones = Formularios.sinColor(texto).strip().lines().mapToInt(l -> Math.max(1, Math.ceilDiv(l.length(), RENGLON))).sum();
+		int renglones = renglones(texto, RENGLON);
 		boolean alLado = !botones.isEmpty() && renglones >= LARGO && renglones * ALTO + botones.size() * ALTO_BOTON > A_LA_VISTA;
 		boolean saldo = !nombre.equals(titulo.strip()) || alLado && LINEA_DE_SALDO.matcher(texto).find();
 		Formularios.lista(j, new Aspecto(j, alLado ? "partes" : "listas", cual, dibujada(cual), nombre, "").titulo(saldo), saldo ? LINEA_DE_SALDO.matcher(texto).replaceAll("").strip() : texto, botones, vale, alCerrar);
+	}
+
+	private static int renglones(String texto, int letras) {
+		return Formularios.sinColor(texto).strip().lines().mapToInt(l -> Math.max(1, Math.ceilDiv(l.length(), letras))).sum();
 	}
 
 	/** El título de una ventana de escribir. @param de el de la ventana de la que sale: da el color y la figura */
@@ -104,11 +110,13 @@ final class Aspecto {
 	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. Los datos que una lista junta con un guion van cada uno en su línea. */
 	static void fichas(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
-		Aspecto a = new Aspecto(j, "fichas", cual, dibujada(cual), nombre, "");
+		String cuerpo = LINEA_DE_SALDO.matcher(texto).replaceAll("").strip();
+		// Con una sola fila y poco texto, la ventana es más baja.
+		Aspecto a = new Aspecto(j, botones.stream().filter(b -> !salida(b)).count() <= POCAS && renglones(cuerpo, ANCHO) <= LARGO - 1 ? "franja" : "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
 		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto().replaceAll("§r(§[7r]) - ", "\n§r$1"), b.imagen(), b.accion())));
-		Formularios.lista(j, a.titulo(), LINEA_DE_SALDO.matcher(texto).replaceAll("").strip(), l, vale, alCerrar);
+		Formularios.lista(j, a.titulo(), cuerpo, l, vale, alCerrar);
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */
@@ -132,11 +140,12 @@ final class Aspecto {
 	}
 
 	private static Boton boton(char papel, String precio, String texto, String imagen, Runnable accion) {
-		return new Boton(papel + rellenar(precio, PRECIO) + "|" + texto, imagen, accion);
+		return new Boton(campos(papel, precio) + (texto.matches("[\\d .]+") ? "§r" : "") + texto, imagen, accion);
 	}
 
-	private static String rellenar(String t, int cuanto) {
-		return "_".repeat(Math.max(0, cuanto - t.length())) + (t.length() > cuanto ? t.substring(0, cuanto) : t);
+	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio y el precio. */
+	private static String campos(char papel, String precio) {
+		return papel + (precio.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, precio, true);
 	}
 
 	Aspecto pestana(String nombre, boolean esta, Runnable abrir) {
@@ -159,7 +168,7 @@ final class Aspecto {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
 		List<Boton> l = new ArrayList<>(List.of(
-			boton(estado != null ? puede ? 't' : 'x' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", this.liso(nombre), Formularios.imagen(this.j, ver), () -> {
+			boton(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", this.liso(nombre), Formularios.imagen(this.j, ver), () -> {
 			}),
 			boton('a', "", texto.isEmpty() ? " " : texto.toString(), null, () -> {
 			})
@@ -187,7 +196,7 @@ final class Aspecto {
 	Aspecto tarjeta(String imagen, String nombre, String detalle, int van, int de, boolean avisa, boolean apagada, Runnable accion) {
 		if (this.puestos.size() < TARJETAS) {
 			String cuenta = van < 0 ? "" : "\n§r" + van + " de " + de;
-			this.puestos.add(boton(apagada ? 'x' : avisa ? 's' : 'a', van < 0 ? "" : String.valueOf(MenuPerfil.parte(van, de)), "§f" + this.liso(nombre) + (detalle.isEmpty() ? "" : "\n§r" + this.leer(detalle)) + cuenta, imagen, accion));
+			this.puestos.add(boton(apagada ? 'x' : avisa ? 's' : 'a', van < 0 ? "" : String.format(Locale.ROOT, BARRA, MenuPerfil.parte(van, de)), "§f" + this.liso(nombre) + (detalle.isEmpty() ? "" : "\n§r" + this.leer(detalle)) + cuenta, imagen, accion));
 		}
 		return this;
 	}
@@ -200,9 +209,9 @@ final class Aspecto {
 		return this;
 	}
 
-	/** El siguiente puesto de la ruleta. @param elegido si es la ficha que se está usando */
-	Aspecto casilla(boolean elegido, String texto, String imagen, Runnable accion) {
-		this.puestos.add(boton(elegido ? 's' : 'a', "", texto, imagen, accion));
+	/** El siguiente puesto de la ruleta. @param elegido si es la ficha que se está usando @param cuanto lo que hay apostado, o vacío */
+	Aspecto casilla(boolean elegido, String cuanto, String imagen, Runnable accion) {
+		this.puestos.add(boton(elegido ? 's' : cuanto.isEmpty() ? 'a' : 'b', cuanto, "", imagen, accion));
 		return this;
 	}
 
@@ -220,7 +229,18 @@ final class Aspecto {
 	private String titulo(boolean conMonedas) {
 		int saldo = Parcelas.cuenta(this.j.getUUID()).monedas;
 		String monedas = !conMonedas ? "" : saldo > 9_999_999 ? saldo / 1_000_000 + " M" : String.valueOf(saldo);
-		return this.ventana + ":" + String.format(Locale.ROOT, "%06X", Titulos.color(this.figura)) + ":" + rellenar(monedas, SALDO) + ":" + rellenar(this.dibujo, DIBUJO) + ":" + this.liso(this.nombre);
+		return this.ventana + ":" + enLetras(Titulos.color(this.figura)) + (monedas.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, monedas, true) + marca(this.dibujo) + this.liso(this.nombre);
+	}
+
+	/** Un color, con una letra de la «a» a la «p» por cada cifra. */
+	private static String enLetras(int color) {
+		return String.format(Locale.ROOT, "%06X", color).chars().map(c -> 'a' + Character.digit(c, 16)).collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString();
+	}
+
+	/** La copia de un dibujo que tiene el paquete para las cabeceras, con un nombre que mide siempre lo mismo. */
+	private static String marca(String dibujo) {
+		String nombre = dibujo.startsWith("calvoscraft/") ? "vecino-" + dibujo.substring(12) : dibujo.substring(dibujo.lastIndexOf('/') + 1);
+		return "textures/ui/calvos/m/" + nombre + "_".repeat(Math.max(0, DIBUJO - nombre.length()));
 	}
 
 	void mandar(BooleanSupplier vale, Runnable alCerrar) {

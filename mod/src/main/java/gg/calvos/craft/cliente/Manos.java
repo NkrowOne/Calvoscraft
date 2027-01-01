@@ -57,6 +57,8 @@ public final class Manos {
 		private volatile long toco;
 		/** La última cuerda que ha pulsado en una guitarra. */
 		private volatile int rasguea;
+		/** En el teclado electrónico, lo que dobla la palanca, de -1 a 1. */
+		private volatile float palanca;
 		private long visto;
 
 		private void nota(int n) {
@@ -104,6 +106,12 @@ public final class Manos {
 				this.sube = hacia(this.sube, LARGO * (1 - (float) Math.pow(2, -this.traste / 12)), dt, .07F);
 				vibra = 0;
 				this.aguda = 0;
+			} else if (this.timbre.electronico()) {
+				// La derecha va a cada tecla y la izquierda empuja la palanca.
+				this.cuerda = hacia(this.cuerda, Math.clamp((this.nota - 60) / 20, -1, 1) * Postura.TECLAS, dt, .035F);
+				this.sube = hacia(this.sube, 1.2F * this.palanca, dt, .03F);
+				vibra = 0;
+				this.aguda *= .5F;
 			} else {
 				this.cuerda = hacia(this.cuerda, Math.clamp((this.nota - CENTRO) / QUINTA, -1.5F, 1.5F) * GIRA, dt, .07F);
 				this.sube = hacia(this.sube, 3 * Math.clamp((this.nota - 74) / 9, 0, 1), dt, .08F);
@@ -161,12 +169,13 @@ public final class Manos {
 	private Manos() {
 	}
 
-	static void nota(int quien, int n, Timbre.Manera como) {
+	/** @param piano si está sentado a uno */
+	static void nota(int quien, int n, boolean piano) {
 		if (TOCAN.size() + SOPLAN.size() > 90) {
 			TOCAN.clear();
 			SOPLAN.clear();
 		}
-		if (como == Timbre.Manera.TECLAS) {
+		if (piano) {
 			TOCAN.computeIfAbsent(quien, k -> new Dedos()).nota(n);
 		} else {
 			SOPLAN.computeIfAbsent(quien, k -> new Soplido()).nota(n);
@@ -175,8 +184,16 @@ public final class Manos {
 
 	/** La mano pasa por una cuerda de la guitarra, de 0, la más grave, a 5. */
 	static void cuerda(int quien, int cual, int n) {
-		nota(quien, n, Timbre.Manera.CUERDAS);
+		nota(quien, n, false);
 		SOPLAN.get(quien).rasguea = cual;
+	}
+
+	/** En el teclado electrónico, la mano izquierda dobla las notas. @param cuanto de -1 a 1 */
+	static void palanca(int quien, float cuanto) {
+		Soplido s = SOPLAN.get(quien);
+		if (s != null) {
+			s.palanca = cuanto;
+		}
 	}
 
 	static void calla(int quien) {
@@ -187,10 +204,10 @@ public final class Manos {
 	}
 
 	/** @return el del instrumento que se lleva a la boca, al hombro o colgado, o null */
-	private static Timbre timbre(ItemStack i) {
+	static Timbre timbre(ItemStack i) {
 		Identifier m = i.get(DataComponents.ITEM_MODEL);
 		Timbre t = m == null || !m.getNamespace().equals(CalvosCraft.ID) || !m.getPath().startsWith("arma/") ? null : Timbre.de(m.getPath().substring(5));
-		return t != null && t.manera() != Timbre.Manera.TECLAS ? t : null;
+		return t != null && (t.manera() != Timbre.Manera.TECLAS || t.electronico()) ? t : null;
 	}
 
 	public static void preparar(Avatar quien, AvatarRenderState s) {
@@ -204,6 +221,10 @@ public final class Manos {
 			s.xRot = manos[5];
 		}
 		Timbre toca = usa && !quien.isPassenger() ? timbre(quien.getUseItem()) : null;
+		if (Agarre.preparar(quien, s, toca)) {
+			s.setData(TOQUE, null);
+			return;
+		}
 		Soplido como = toca != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
 		Toque t = como == null ? null : como.toque(toca, quien);
 		s.setData(TOQUE, t);
@@ -223,6 +244,9 @@ public final class Manos {
 			m.rightArm.setRotation(p[2], p[3], 0);
 		}
 		Toque t = s.getData(TOQUE);
+		if (Agarre.brazos(m, s)) {
+			return;
+		}
 		if (t != null && t.postura() != null) {
 			t.postura().brazos(m, t);
 		} else if (t != null) {

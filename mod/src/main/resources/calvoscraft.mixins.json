@@ -124,6 +124,7 @@
     "SocialInteractionsPlayerListMixin",
     "SocialInteractionsScreenMixin",
     "BufferBuilderAccessor",
+    "CameraMixin",
     "DisplayMixin",
     "EntityRenderDispatcherMixin",
     "GameRendererMixin",

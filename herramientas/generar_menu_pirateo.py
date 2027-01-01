@@ -4,21 +4,26 @@
     python3 generar_menu_pirateo.py [ver.png]
 """
 import json
+import math
 import sys
 
+import numpy as np
 from PIL import Image, ImageFont
 
-from generar_iconos_titulo import CREMA, HIERRO, MADERA, MADERA2, NEGRO, ORO as DORADO, Mini
+from generar_iconos_titulo import CREMA, MADERA, MADERA2, ORO as DORADO, Mini
 from generar_menu_ivy import ALTO, ANCHO, BLANCO, E, ESPACIOS, LETRAS, ORO, ORO2, RAIZ, RES, SS, TINTA, TITULO, X0, Y0, Lienzo, piezas, tono
+from retrato_ivy import Foto
 
 NOCHE, FONDO, CARTA, CARTA2, LINEA = (8, 27, 33), (12, 38, 45), (16, 50, 58), (24, 68, 77), (48, 116, 124)
 CABECERA, CABECERA2, SUAVE = (28, 134, 136), (14, 82, 90), (158, 204, 206)
+#: El acero de las teclas: el canto de arriba, el cuerpo y la sombra.
+ACERO, ACERO2, ACERO3 = (128, 138, 150), (66, 74, 86), (40, 46, 56)
 #: Los cuatro botones, en el orden de Pirateo.Color: el claro, el suyo y el del canto. Cada uno lleva además su figura, para quien no distingue los colores.
 COLORES = {
-    "rojo": ((255, 122, 112), (222, 58, 58), (132, 24, 34)),
-    "verde": ((142, 232, 128), (62, 176, 82), (22, 100, 48)),
-    "azul": ((120, 178, 255), (50, 108, 226), (22, 52, 138)),
-    "amarillo": ((255, 232, 130), (244, 186, 40), (158, 100, 14)),
+    "rojo": ((255, 134, 118), (196, 46, 44), (92, 16, 24)),
+    "verde": ((150, 236, 140), (44, 146, 70), (12, 68, 36)),
+    "azul": ((130, 186, 255), (38, 92, 200), (14, 36, 104)),
+    "amarillo": ((255, 230, 136), (214, 152, 28), (122, 72, 8)),
 }
 #: Dónde va cada botón y cuánto mide.
 BOTONES = {"rojo": (5, 55), "verde": (98, 55), "azul": (5, 136.6), "amarillo": (98, 136.6)}
@@ -43,18 +48,10 @@ def figura(l, cual, x, y, r, color):
 
 
 def aparato():
-    """Una caja con su pantalla, dos mandos y la antena."""
-    m = Mini(20, 28, 16)
-    m.caja(-7, 0, -4, 7, 3, 5, NEGRO)
-    m.caja(-6, 3, -1, 6, 12, 4, (58, 66, 84))
-    m.caja(-4.8, 5, -1.6, 4.8, 11, -1, (20, 60, 66), liso=True)
-    for x, y, w, c in ((-4, 9.4, 4, (110, 240, 190)), (-4, 7.8, 6, (110, 240, 190)), (-4, 6.2, 2.6, (255, 206, 80))):
-        m.caja(x, y, -1.9, x + w, y + 0.8, -1.6, c, liso=True)
-    for x, c in ((-5.4, COLORES["rojo"][1]), (-2.4, COLORES["verde"][1]), (0.6, COLORES["azul"][1]), (3.6, COLORES["amarillo"][1])):
-        m.caja(x, 3, -3.4, x + 1.8, 4.2, -1.6, c, liso=True)
-    m.caja(4, 12, 1, 4.8, 18, 1.8, HIERRO)
-    m.caja(3.4, 18, 0.4, 5.4, 20, 2.4, (240, 74, 68), liso=True)
-    return m.revelar(round(40 * E * SS))
+    """El maletín de esculpir_pirata.py, con la pantalla hacia quien juega."""
+    f = Foto(round(38 * E * SS), 27, -99, math.radians(24), -math.radians(20))
+    f.modelo("base/aparato", np.array([-8.0, 0, -8]))
+    return f.revelar()
 
 
 def cofre():
@@ -102,10 +99,15 @@ def prueba():
 
 
 def boton(l, x, y, w, h, colores, hundido=1.0):
+    """Una tecla del maletín: marco de acero y, dentro, su color encendido desde el centro."""
     claro, color, canto = colores
-    l.caja(x, y, w, h, 6, canto)
-    l.caja(x, y, w, h - 3, 6, tono(claro, color, y, y + h * 0.5))
-    l.caja(x + 1.2, y + 1, w - 2.4, h - 5.2, 5, tono(color, color, y, y + h))
+    l.caja(x, y, w, h, 5, (5, 12, 16))
+    l.caja(x, y, w, h - 2.4, 5, tono(ACERO, ACERO2, y, y + h))
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 4, 4.4, tono(ACERO2, ACERO3, y, y + h))
+    m = min(3.4, w * 0.07)
+    l.caja(x + m, y + m, w - 2 * m, h - 2.4 - 2 * m, 3, (8, 14, 18))
+    l.caja(x + m + 0.7, y + m + 0.7, w - 2 * m - 1.4, h - 3.8 - 2 * m, 2.4, tono(color, canto, y + h * 0.2, y + h))
+    l.caja(x + m + 0.7, y + m + 0.7, w - 2 * m - 1.4, 0.8, 0.4, claro)
 
 
 def mandos():
@@ -260,6 +262,10 @@ def dibujada(cual):
 def ficha(cual, lado):
     """Un color de la serie."""
     l = Lienzo(0, 0, lado, lado)
+    if lado == ENORME:
+        boton(l, 2, 2, lado - 4, lado - 3, COLORES[cual])
+        figura(l, cual, lado / 2, lado * 0.5, lado * 0.2, BLANCO)
+        return l.lista()
     claro, color, canto = COLORES[cual]
     r, x = lado * 0.22, lado * 0.05
     l.caja(x, x, lado - 2 * x, lado - 2 * x, r, canto)

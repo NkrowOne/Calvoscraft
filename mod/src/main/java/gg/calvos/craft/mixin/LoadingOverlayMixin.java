@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import gg.calvos.craft.cliente.AdelantoVentanas;
 import gg.calvos.craft.cliente.PantallaCarga;
 import java.util.function.IntSupplier;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -33,6 +34,7 @@ public abstract class LoadingOverlayMixin {
 	@Inject(method = "registerTextures", at = @At("TAIL"))
 	private static void calvoscraft$registrar(TextureManager texturas, CallbackInfo info) {
 		PantallaCarga.registrar(texturas);
+		AdelantoVentanas.imagenes(texturas);
 	}
 
 	@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I"))

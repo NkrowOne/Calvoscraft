@@ -2,9 +2,11 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.juego.Timbre.Melodia;
 import gg.calvos.craft.musica.Instrumento;
+import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.red.TecladoPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -28,7 +30,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 /**
- * El teclado de un piano, para tocarlo con las teclas del ordenador o con el ratón: varias notas a la vez, pedal y, si se quiere, acordes con una sola tecla.
+ * Las teclas de un piano o del teclado electrónico, para tocarlas con las del ordenador o con el ratón: varias notas a la vez, pedal y, si se quiere, acordes con una sola tecla.
+ * El electrónico tiene además cuatro sonidos ({@link Sintetizador}) y una palanca que dobla las notas.
  * Lo que suena deja una estela de luz. También se puede seguir una pieza: sus notas caen sobre las teclas y esperan; la otra mano la toca el juego, al ritmo que lleve el jugador.
  */
 final class TecladoMusical extends Screen {
@@ -36,8 +39,8 @@ final class TecladoMusical extends Screen {
 	private static final String TECLAS = "ZSXDCVGBHNJMQ2W3ER5T6Y7UI9O0P";
 	/** La nota de la primera de ellas, y las que se ven dibujadas, de do a do. */
 	private static final int PRIMERA = 48, BAJA = 36, ALTA = 84, OCTAVA = 12;
-	private static final int ANCHO = 780, CAMPO = 190, BLANCA = 98, NEGRA = 62, PIE = 40, BOTON = 28, AIRE = 18;
-	private static final String SALIR = "Salir";
+	private static final int ANCHO = 780, CAMPO = 190, BLANCA = 98, NEGRA = 62, PIE = 40, FILA = 23, BOTON = 28, AIRE = 18;
+	private static final String SALIR = "Salir", CON_ACORDES = "Acordes";
 	/** Lo que se espera, en milésimas, antes de volver a enseñar el título y las opciones. */
 	private static final int CALLADO = 2800;
 	/** Las teclas, cuando solo se ven ellas. */
@@ -46,8 +49,13 @@ final class TecladoMusical extends Screen {
 	private static final float SUBE = .052F, NOTA = 19;
 	/** Un tic de una pieza, en milésimas, si el jugador no lleva otro ritmo, y entre cuáles puede llevarlo. */
 	private static final float TIC = 50, RAPIDO = 24, LENTO = 115;
-	/** Lo que tardan en caer, una tras otra, las notas de un acorde, y lo que el pedal se queda levantado al cambiarlo. */
-	private static final int RASGUEO = 9, PEDALADA = 75;
+	/** Lo que caen en cada milésima las notas de una canción. */
+	private static final float CAE = .082F;
+	/** Los sonidos del electrónico; lo que hay que arrastrar el ratón para doblar del todo la nota; cada cuántas milésimas se cuenta a los demás, y a partir de cuánto silencio se les repite el sonido elegido. */
+	private static final String[] SONIDOS = {"Piano eléctrico", "Solista", "Órgano", "Cuerdas"};
+	private static final int TIRON = 64, CUENTA = 30, SE_OLVIDA = 1200;
+	/** Lo que tardan en caer, una tras otra, las notas de un acorde, lo que el pedal se queda levantado al cambiarlo y lo que deja sonar el final de una pieza. */
+	private static final int RASGUEO = 9, PEDALADA = 75, RESUENA = 2500;
 
 	/** Lo que solo hace falta andando: quedaría debajo de las teclas. */
 	private static final List<Identifier> SOBRA = List.of(VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
@@ -80,6 +88,13 @@ final class TecladoMusical extends Screen {
 	private record Luego(long cuando, int n, float fuerza, int dura) {
 	}
 
+	/** Un nombre de los de debajo de las teclas. */
+	private record Opcion(String t, boolean puesta, Runnable hace) {
+		float mide(Pintor p) {
+			return p.mide("gruesa_10", this.t) + AIRE;
+		}
+	}
+
 	/** Un botón de la ventana. */
 	private record Zona(float x, float y, float w, float h, Runnable hace) {
 		boolean dentro(float px, float py) {
@@ -106,6 +121,16 @@ final class TecladoMusical extends Screen {
 	private boolean terminada;
 	private long pisa = Long.MAX_VALUE;
 	private static float fuerza = .62F;
+	/** El sonido elegido, que se recuerda de una vez para otra. */
+	private static int sonido;
+	/** La palanca, de -1 a 1: dónde está, hacia dónde va y lo último que se ha contado; a qué altura la ha agarrado el ratón, y cuándo se contó. */
+	private float palanca, tira, contada, agarra = Float.NaN;
+	private long cuenta, huella;
+	/** Por dónde ha pasado la palanca, cada HUELLA milésimas: las estelas se tuercen igual. */
+	private final float[] camino = new float[256];
+	private static final int HUELLA = 20;
+	/** Cuándo se ha movido la rueda del ratón por última vez, que cambia la fuerza. */
+	private long rueda;
 	/** Al verse de frente, la cámara se pone del lado abierto de la tapa, donde estaría el público: los grados que se aparta y su inclinación. */
 	private static final float DEL_PUBLICO = 62, DESDE_ARRIBA = -18;
 	private float unidad = 1;
@@ -113,6 +138,8 @@ final class TecladoMusical extends Screen {
 	/** Cuándo se dibujó por última vez, cuándo sonó la última nota, cuándo se eligió lo que se toca, cuándo se movió el ratón y cuándo se terminó la pieza. */
 	private long antes, ultima, elegida = ahora(), movido = ahora(), fin;
 	private float suX, suY, suelo;
+	/** Lo que ha pasado desde la imagen anterior, en segundos. */
+	private float paso;
 	/** Lo que se ven el título y las opciones. */
 	private float titulo, opciones = 1;
 	private float[][] sitios = new float[0][];
@@ -130,6 +157,8 @@ final class TecladoMusical extends Screen {
 	private float ritmo = TIC, porTic = 1;
 	/** Lo que ya ha tocado la otra mano. */
 	private int otra;
+	/** La canción que se toca con su base, o null. */
+	private Lectura lectura;
 
 	/** La cámara de antes de sentarse, y hacia dónde miraba el jugador, mientras se ve de frente. */
 	private final CameraType camara = Minecraft.getInstance().options.getCameraType();
@@ -139,7 +168,7 @@ final class TecladoMusical extends Screen {
 		super(Component.literal(nombre));
 		this.timbre = timbre;
 		this.acaba = queda > 0 ? ahora() + queda * 50L : 0;
-		Orquesta.preparar(timbre);
+		Orquesta.preparar(timbre, true);
 	}
 
 	static void registrar() {
@@ -152,7 +181,7 @@ final class TecladoMusical extends Screen {
 		});
 		for (Identifier id : SOBRA) {
 			HudElementRegistry.replaceElement(id, antes -> (g, t) -> {
-				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe()))) {
+				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe() || Vaiven.seVe()))) {
 					antes.extractRenderState(g, t);
 				}
 			});
@@ -163,10 +192,12 @@ final class TecladoMusical extends Screen {
 	static void cerrar() {
 		if (Minecraft.getInstance().gui.screen() instanceof TecladoMusical t && !t.terminada) {
 			if (t.acaba > 0) {
-				t.poner(null);
+				t.poner((Melodia) null);
 				t.cerrado = t.terminada = true;
 				t.acordes = false;
 				t.raton = -1;
+				t.agarra = Float.NaN;
+				t.tira = t.palanca = t.contada = 0;
 				Orquesta.yo(t.timbre).gesto(Instrumento.CALLA, 0, 0, 0);
 				t.apuntes.borrar();
 			} else {
@@ -188,6 +219,10 @@ final class TecladoMusical extends Screen {
 	}
 
 	private void nota(int n, float f) {
+		if (this.timbre.electronico() && ahora() - this.ultima > SE_OLVIDA && IntStream.of(this.dedos).allMatch(d -> d == 0)) {
+			// Quien acaba de llegar no sabe cuál es.
+			this.gesto(Instrumento.SONIDO, sonido, 0);
+		}
 		// Dos pulsaciones nunca salen iguales.
 		f = Math.clamp(f + (float) (Math.random() - .5) * .05F, .08F, 1);
 		this.gesto(Instrumento.NOTA, n, f);
@@ -196,6 +231,16 @@ final class TecladoMusical extends Screen {
 		this.dedos[n]++;
 		this.brillo[n] = 1;
 		this.estelas.add(new Estela(n, ahora(), f));
+	}
+
+	/** Se levanta el dedo. Una nota acertada de una canción suena hasta donde dura. */
+	private void dejar(int n) {
+		int falta = this.lectura == null ? 0 : this.lectura.sostiene(n);
+		if (falta > 0) {
+			this.sueltas.add(new Luego(ahora() + falta, n, 0, 0));
+		} else {
+			this.suelta(n);
+		}
 	}
 
 	private void suelta(int n) {
@@ -220,12 +265,58 @@ final class TecladoMusical extends Screen {
 		}
 	}
 
+	/** La palanca sigue al ratón y, al soltarla, vuelve a su sitio. */
+	private void doblar(float dt) {
+		if (this.palanca != this.tira) {
+			this.palanca += (this.tira - this.palanca) * (1 - (float) Math.exp(-dt / .03F));
+			this.palanca = Math.abs(this.tira - this.palanca) < .004F ? this.tira : this.palanca;
+			Orquesta.yo(this.timbre).gesto(Instrumento.PALANCA, 0, 0, this.palanca);
+		}
+		if (this.contada != this.palanca && ahora() - this.cuenta >= CUENTA) {
+			this.contada = this.palanca;
+			this.cuenta = ahora();
+			this.apuntes.apuntar(Instrumento.PALANCA, 0, 0, this.palanca);
+		}
+		long h = ahora() / HUELLA;
+		float era = this.camino[(int) (this.huella & 255)];
+		for (long i = Math.max(this.huella + 1, h - 255); i <= h; i++) {
+			this.camino[(int) (i & 255)] = era + (this.palanca - era) * (i - this.huella) / (h - this.huella);
+		}
+		this.huella = h;
+	}
+
+	/** Lo que doblaba la palanca en ese momento, de -1 a 1, sin las esquinas. */
+	private float doblaba(double cuando) {
+		double i = cuando / HUELLA;
+		float suma = 0;
+		for (int k = -2; k <= 2; k++) {
+			suma += (3 - Math.abs(k)) * this.huella(i + k);
+		}
+		return suma / 9;
+	}
+
+	private float huella(double i) {
+		i = Math.clamp(i, this.huella - 254, this.huella);
+		long a = (long) i;
+		float k = (float) (i - a);
+		return this.camino[(int) (a & 255)] * (1 - k) + this.camino[(int) (Math.min(a + 1, this.huella) & 255)] * k;
+	}
+
+	private boolean doblada(long desde, long hasta) {
+		for (long i = Math.max(desde / HUELLA, this.huella - 254); i <= Math.min(hasta / HUELLA, this.huella); i++) {
+			if (Math.abs(this.camino[(int) (i & 255)]) > .01F) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Una tecla del ordenador. @param i su lugar en TECLAS */
 	private void bajar(int tecla, int i) {
 		if (this.bajadas.containsKey(tecla)) {
 			return;
 		}
-		if (this.acordes && this.pieza == null && i < OCTAVA) {
+		if (this.conAcordes() && i < OCTAVA) {
 			int[] notas = ACORDES[i].notas;
 			for (int k = 0; k < notas.length; k++) {
 				this.luego.add(new Luego(ahora() + k * RASGUEO, notas[k], fuerza - (k == 0 ? .05F : .13F), -1));
@@ -243,23 +334,33 @@ final class TecladoMusical extends Screen {
 		if (notas != null) {
 			for (int n : notas) {
 				if (!this.luego.removeIf(l -> l.dura < 0 && l.n == n)) {
-					this.suelta(n);
+					this.dejar(n);
 				}
 			}
 		}
 	}
 
 	private void pulsar(int n, float f) {
-		boolean suya = this.van >= 0 && this.pieza != null && Timbre.DO + this.pieza.pasos()[2 * this.van] == n;
+		boolean espera = this.van >= 0 && this.pieza != null && Timbre.DO + this.pieza.pasos()[2 * this.van] == n;
+		boolean suya = espera || this.lectura != null && this.lectura.pulsa(n) >= 0;
 		this.nota(n, suya ? f + .07F : f);
 		if (this.sitios.length > 0) {
 			for (int k = suya ? 14 : 5; k > 0; k--) {
 				this.motas.salta(this.medio(n), this.suelo - 3, suya ? 105 : 70, 0, color(n));
 			}
 		}
-		if (suya) {
+		if (espera) {
 			this.avanzar();
 		}
+	}
+
+	/** Si no sigue nada: ni una pieza ni una canción. */
+	private boolean libre() {
+		return this.pieza == null && this.lectura == null;
+	}
+
+	private boolean conAcordes() {
+		return this.acordes && this.libre();
 	}
 
 	/** Lo que toca el juego, cada cosa a su hora. */
@@ -306,8 +407,23 @@ final class TecladoMusical extends Screen {
 
 	// ---- La pieza ----
 
+	/** Una canción con su base, desde el principio. */
+	private void poner(Tema t) {
+		this.poner((Melodia) null);
+		this.pedal(false);
+		this.lectura = new Lectura(this.timbre, t, this.apuntes);
+	}
+
+	private void sinCancion() {
+		if (this.lectura != null) {
+			this.lectura.deja();
+			this.lectura = null;
+		}
+	}
+
 	private void poner(Melodia m) {
 		this.callar();
+		this.sinCancion();
 		this.pieza = m;
 		this.van = -1;
 		this.elegida = ahora();
@@ -357,6 +473,9 @@ final class TecladoMusical extends Screen {
 		this.suHora = ahora;
 		this.van = this.siguiente(this.van);
 		this.acompanar();
+		if (this.van < 0) {
+			this.luego.add(new Luego(ahora + Math.round((this.total - tic) * this.ritmo) + RESUENA, Melodia.SIN_PEDAL, 0, 0));
+		}
 		this.tocarLuego();
 	}
 
@@ -412,6 +531,10 @@ final class TecladoMusical extends Screen {
 			this.pisar(true);
 			return true;
 		}
+		if (this.timbre.electronico() && (e.key() == InputConstants.KEY_UP || e.key() == InputConstants.KEY_DOWN)) {
+			this.tira = e.key() == InputConstants.KEY_UP ? 1 : -1;
+			return true;
+		}
 		int i = TECLAS.indexOf(letra(e.key()));
 		if (i >= 0) {
 			this.bajar(e.key(), i);
@@ -426,6 +549,8 @@ final class TecladoMusical extends Screen {
 		}
 		if (e.key() == InputConstants.KEY_SPACE) {
 			this.pisar(false);
+		} else if (e.key() == InputConstants.KEY_UP || e.key() == InputConstants.KEY_DOWN) {
+			this.tira = 0;
 		}
 		this.subir(e.key());
 		return true;
@@ -436,7 +561,7 @@ final class TecladoMusical extends Screen {
 		LocalPlayer j = this.minecraft.player;
 		CameraType c = this.minecraft.options.getCameraType().cycle();
 		this.minecraft.options.setCameraType(c);
-		if (c == CameraType.THIRD_PERSON_FRONT) {
+		if (c == CameraType.THIRD_PERSON_FRONT && !this.timbre.electronico()) {
 			this.miraba = new float[] {j.getYRot(), j.getXRot()};
 			mirar(j, j.getYRot() + DEL_PUBLICO, DESDE_ARRIBA);
 		} else {
@@ -496,10 +621,13 @@ final class TecladoMusical extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent e, boolean doble) {
+		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
 		if (e.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+			if (e.button() == InputConstants.MOUSE_BUTTON_RIGHT && this.timbre.electronico() && !this.terminada) {
+				this.agarra = y;
+			}
 			return true;
 		}
-		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
 		int n = this.terminada ? -1 : this.tecla(x, y);
 		if (n >= 0) {
 			this.raton = n;
@@ -518,7 +646,9 @@ final class TecladoMusical extends Screen {
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
 		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
-		if (this.regula) {
+		if (!Float.isNaN(this.agarra)) {
+			this.tira = Math.clamp((this.agarra - y) / TIRON, -1, 1);
+		} else if (this.regula) {
 			this.regular(x);
 		} else if (this.raton >= 0) {
 			int n = this.tecla(x, y);
@@ -526,7 +656,7 @@ final class TecladoMusical extends Screen {
 				int antes = this.raton;
 				this.raton = n;
 				this.pulsar(n, this.conEl(n, y) - .06F);
-				this.suelta(antes);
+				this.dejar(antes);
 			}
 		}
 		return true;
@@ -534,9 +664,14 @@ final class TecladoMusical extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent e) {
+		if (e.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			this.agarra = Float.NaN;
+			this.tira = 0;
+			return true;
+		}
 		this.regula = false;
 		if (this.raton >= 0) {
-			this.suelta(this.raton);
+			this.dejar(this.raton);
 			this.raton = -1;
 		}
 		return true;
@@ -545,6 +680,7 @@ final class TecladoMusical extends Screen {
 	@Override
 	public boolean mouseScrolled(double x, double y, double dx, double dy) {
 		fuerza = Math.clamp(fuerza + (float) Math.signum(dy) * .06F, .2F, 1);
+		this.rueda = ahora();
 		return true;
 	}
 
@@ -569,6 +705,7 @@ final class TecladoMusical extends Screen {
 
 	@Override
 	public void removed() {
+		this.sinCancion();
 		// Con él se levanta del piano: para las teclas, callar es irse.
 		Orquesta.yo(this.timbre).gesto(Instrumento.CALLA, 0, 0, 0);
 		if (!this.cerrado) {
@@ -606,6 +743,13 @@ final class TecladoMusical extends Screen {
 		long ahora = ahora();
 		float rx = ratonX / this.unidad, ry = ratonY / this.unidad, dt = Math.clamp((ahora - this.antes) / 1000F, 0, .1F);
 		this.antes = ahora;
+		this.paso = dt;
+		if (!this.terminada) {
+			this.doblar(dt);
+		}
+		if (this.lectura != null) {
+			this.lectura.avanza(dt);
+		}
 		if (Math.abs(rx - this.suX) + Math.abs(ry - this.suY) > .5F) {
 			this.movido = ahora;
 			this.suX = rx;
@@ -614,7 +758,11 @@ final class TecladoMusical extends Screen {
 		// Con la cámara fuera, solo las teclas, más bajas: lo demás taparía a quien toca.
 		boolean breve = !this.terminada && !this.minecraft.options.getCameraType().isFirstPerson();
 		float w = Math.min(ANCHO, p.ancho - 20), x = Math.round((p.ancho - w) / 2), medio = x + w / 2, blanca = breve ? BLANCA_BREVE : BLANCA;
-		this.suelo = p.alto - blanca - (breve ? 14 : PIE);
+		List<Opcion> suena = this.suena(), piezas = this.piezas();
+		float juntas = mide(p, suena) + (this.libre() ? 0 : new Opcion(CON_ACORDES, false, null).mide(p)) + mide(p, piezas) + AIRE - 4;
+		// En una ventana estrecha no caben en una fila: debajo de cómo suena va lo que se toca, en las que hagan falta.
+		List<List<Opcion>> filas = juntas > w ? filas(p, piezas, w + 8) : List.of();
+		this.suelo = p.alto - blanca - (breve ? 14 : PIE + FILA * filas.size());
 		float campo = Math.min(CAMPO, this.suelo - 30), sombra = breve ? 34 : campo + 10;
 		this.colocar(x, this.suelo, w, blanca, breve ? NEGRA_BREVE : NEGRA);
 		p.velo(x - 110, this.suelo - sombra, w + 220, sombra + p.alto - this.suelo + 70, Luces.opaco(Luces.VELO, breve ? .4F : .6F));
@@ -624,8 +772,10 @@ final class TecladoMusical extends Screen {
 			this.estelas.removeIf(e -> e.hasta >= 0);
 		} else {
 			p.recortar(x - 12, this.suelo - campo, w + 24, campo - 4);
-			if (this.pieza == null) {
+			if (this.libre()) {
 				this.suben(p, campo);
+			} else if (this.lectura != null) {
+				this.corren(p, campo);
 			} else {
 				this.caen(p, campo);
 			}
@@ -638,18 +788,18 @@ final class TecladoMusical extends Screen {
 			Luces.flota(p, "gruesa_15", t, x + w - p.mide("gruesa_15", t) - 2, this.suelo - 14, Luces.ORO, 1);
 		}
 		if (!this.terminada && !breve) {
-			boolean fiesta = this.completa() && this.tic() > this.total;
+			boolean fiesta = this.lectura != null ? this.lectura.acabada() : this.completa() && this.tic() > this.total;
 			this.fin = !fiesta ? 0 : this.fin == 0 ? ahora : this.fin;
 			fiesta &= ahora - this.fin < Luces.FIESTA * 1000;
 			if (fiesta) {
-				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, "Has tocado la pieza completa");
+				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, this.lectura != null ? this.lectura.resultado() : "Has tocado la pieza completa");
 			}
 			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, reciente = ahora - this.elegida < CALLADO && this.ultima < this.elegida;
 			this.titulo += ((!fiesta && (callado || reciente) ? 1 : 0) - this.titulo) * Math.min(1, dt * 7);
 			Luces.rotulo(p, this.nombre(), this.titulo, this.ayuda(), this.titulo, medio, this.suelo - campo + 52);
 			boolean hacenFalta = callado || ahora - this.movido < CALLADO;
 			this.opciones += ((hacenFalta ? 1 : .16F) - this.opciones) * Math.min(1, dt * (hacenFalta ? 14 : 3));
-			this.opciones(p, x, this.suelo + blanca + 9, w, rx, ry);
+			this.opciones(p, x, this.suelo + blanca + 9, w, suena, piezas, filas, rx, ry);
 		}
 		boolean mano = this.zonas.stream().anyMatch(z -> z.dentro(rx, ry));
 		p.fin();
@@ -659,12 +809,18 @@ final class TecladoMusical extends Screen {
 	}
 
 	private String nombre() {
-		return this.pieza != null ? this.pieza.nombre() + ", de " + this.pieza.autor() : this.acordes ? "Tocar con acordes" : "Tocar libre";
+		return this.lectura != null ? this.lectura.tema.nombre() : this.pieza != null ? this.pieza.nombre() + (this.pieza.autor().isEmpty() ? "" : ", de " + this.pieza.autor()) : this.acordes ? "Tocar con acordes" : "Tocar libre";
 	}
 
 	private String ayuda() {
+		if (this.lectura != null) {
+			return this.lectura.indicacion();
+		}
 		if (this.pieza != null) {
 			return this.completa() ? "Haz clic en su nombre para repetirla, o elige otra." : "Pulsa la tecla iluminada: la pieza te espera.";
+		}
+		if (this.timbre.electronico() && !this.acordes) {
+			return "Toca con el teclado o con el ratón. Arrastra con el botón derecho para doblar la nota.";
 		}
 		return this.acordes ? "La fila de abajo toca acordes y la de arriba, la melodía. Prueba con Z, B, N y V."
 			: "Toca con el teclado o con el ratón. El pedal es la barra espaciadora; la cámara, " + this.minecraft.options.keyTogglePerspective.getTranslatedKeyMessage().getString() + ".";
@@ -715,14 +871,46 @@ final class TecladoMusical extends Screen {
 		this.estelas.removeIf(e -> e.hasta >= 0 && (ahora - e.hasta) * SUBE > campo + 8);
 		for (Estela e : this.estelas) {
 			float arriba = Math.max(this.suelo - campo - 8, this.suelo - (ahora - e.desde) * SUBE), abajo = e.hasta < 0 ? this.suelo + 6 : this.suelo - (ahora - e.hasta) * SUBE;
-			this.cristal(p, e.n, arriba, Math.max(abajo, arriba + 4), negra(e.n) ? 10 : 14, campo, e.hasta < 0 ? 1 : .75F);
+			if (this.timbre.electronico() && this.doblada(e.desde, e.hasta < 0 ? ahora : e.hasta)) {
+				this.torcida(p, e.n, arriba, Math.max(abajo, arriba + 4), negra(e.n) ? 10 : 14, campo, e.hasta < 0 ? 1 : .75F, ahora);
+			} else {
+				this.cristal(p, e.n, arriba, Math.max(abajo, arriba + 4), negra(e.n) ? 10 : 14, campo, e.hasta < 0 ? 1 : .75F);
+			}
 		}
 		for (Estela e : this.estelas) {
 			if (e.hasta < 0) {
 				int halo = Math.round(48 + 44 * e.fuerza);
-				p.imagenDe("escena/brillo", this.medio(e.n) - halo / 2F, this.suelo - halo / 2F, halo, Luces.opaco(color(e.n), .85F));
+				p.imagenDe("escena/brillo", this.medio(e.n) + this.corre(this.palanca) - halo / 2F, this.suelo - halo / 2F, halo, Luces.opaco(color(e.n), .85F));
 			}
 		}
+	}
+
+	/** Lo que se aparta una nota doblada, hacia la tecla que suena. */
+	private float corre(float palanca) {
+		return palanca * Sintetizador.DOBLA * (this.medio(ALTA) - this.medio(BAJA)) / (ALTA - BAJA);
+	}
+
+	/** La estela de una nota que se ha doblado: una cinta que va y viene como la palanca. */
+	private void torcida(Pintor p, int n, float arriba, float abajo, float ancho, float campo, float ve, long ahora) {
+		int puntos = Math.clamp(Math.round((abajo - arriba) / 1.6F), 6, 130);
+		float[] x = new float[puntos], y = new float[puntos], halo = new float[puntos], borde = new float[puntos], dentro = new float[puntos];
+		int[] luz = new int[puntos], filo = new int[puntos], color = new int[puntos];
+		int c = color(n);
+		for (int i = 0; i < puntos; i++) {
+			y[i] = arriba + (abajo - arriba) * i / (puntos - 1);
+			x[i] = this.medio(n) + this.corre(this.doblaba(ahora - Math.max(0, this.suelo - y[i]) / (double) SUBE));
+			// Redonda en las puntas.
+			float q = 1 - Math.min(1, Math.min(y[i] - arriba, abajo - y[i]) / (ancho / 2)), redonda = (float) Math.sqrt(1 - q * q), a = this.cielo(y[i], campo) * ve;
+			halo[i] = ancho * (1.6F + 1.1F * redonda);
+			borde[i] = ancho * redonda;
+			dentro[i] = Math.max(0, borde[i] - 2);
+			luz[i] = Luces.opaco(c, .45F * a * redonda);
+			filo[i] = Luces.opaco(Luces.claro(c, .6F), .8F * a);
+			color[i] = Luces.opaco(Luces.claro(c, .1F), .9F * a);
+		}
+		p.luz(x, y, halo, luz, puntos);
+		p.cinta(x, y, borde, filo, puntos);
+		p.cinta(x, y, dentro, color, puntos);
 	}
 
 	private void acabada(Pintor p, float medio, float y, float rx, float ry) {
@@ -773,6 +961,32 @@ final class TecladoMusical extends Screen {
 		}
 	}
 
+	/** En una canción, caen a su ritmo y no esperan. Las acertadas brillan; las demás se apagan al pasar. */
+	private void corren(Pintor p, float campo) {
+		Tema t = this.lectura.tema;
+		float techo = this.suelo - campo, pos = this.lectura.pos();
+		for (int i = 0; i < t.cuantas(); i++) {
+			float abajo = this.suelo - 4 - (t.empieza(i) - pos) * CAE, arriba = abajo - Math.max(12, (t.acaba(i) - t.empieza(i)) * CAE - 3);
+			if (abajo < techo) {
+				break;
+			}
+			if (arriba > this.suelo) {
+				continue;
+			}
+			int n = t.nota(i);
+			float ancho = negra(n) ? 15 : 19;
+			boolean bien = this.lectura.bien(i), pasada = !bien && abajo > this.suelo + 14;
+			this.cristal(p, n, arriba, abajo, ancho, campo, pasada ? .3F : 1);
+			if (bien) {
+				p.borde(this.medio(n) - ancho / 2 - 1.5F, arriba - 1.5F, ancho + 3, abajo - arriba + 3, 8, 1.4F, Luces.opaco(Luces.BLANCO, .85F * this.cielo(arriba, campo)));
+				p.imagenDe("escena/brillo", this.medio(n) - 42, this.suelo - 42, 84, Luces.opaco(color(n), .85F));
+			} else if (!pasada) {
+				String letra = this.queTecla(n);
+				p.texto("gruesa_10", letra, this.medio(n) - p.mide("gruesa_10", letra) / 2F, Math.min(abajo, this.suelo) - (abajo - arriba < 14 ? 1.3F : 4), Luces.opaco(0xFF0A1024, this.cielo(abajo, campo)));
+			}
+		}
+	}
+
 	private String queTecla(int n) {
 		return n >= PRIMERA && n < PRIMERA + TECLAS.length() ? TECLAS.substring(n - PRIMERA, n - PRIMERA + 1) : "";
 	}
@@ -780,7 +994,7 @@ final class TecladoMusical extends Screen {
 	private void teclado(Pintor p, float x, float w, float rx, float ry) {
 		int espera = this.van >= 0 && this.pieza != null ? Timbre.DO + this.pieza.pasos()[2 * this.van] : -1, sobre = this.tecla(rx, ry);
 		float late = .5F + .5F * (float) Math.sin(ahora() / 210.0), y = this.suelo;
-		boolean conAcordes = this.acordes && this.pieza == null;
+		boolean conAcordes = this.conAcordes();
 		p.alfa = .93F;
 		for (int vuelta = 0; vuelta < 2; vuelta++) {
 			for (int n = BAJA; n <= ALTA; n++) {
@@ -789,13 +1003,14 @@ final class TecladoMusical extends Screen {
 				}
 				float[] z = this.sitios[n - BAJA];
 				boolean pulsada = this.dedos[n] > 0, esta = n == espera, blanca = vuelta == 0;
-				this.brillo[n] = pulsada ? 1 : Math.max(0, this.brillo[n] - .05F);
+				this.brillo[n] = pulsada ? 1 : Math.max(0, this.brillo[n] - this.paso * 3);
 				float baja = pulsada ? 2.5F : 0, cx = z[0] + z[2] / 2, luz = this.brillo[n];
 				int c = color(n);
 				int arriba = blanca ? 0xFFE3E8F4 : sobre == n ? 0xFF4B5474 : 0xFF353D58, abajo = blanca ? sobre == n ? 0xFFFFFFFF : 0xFFFAFBFE : 0xFF141826;
-				if (esta) {
-					arriba = ARGB.srgbLerp(.35F + .45F * late, arriba, 0xFFFFC94D);
-					abajo = ARGB.srgbLerp(.35F + .45F * late, abajo, 0xFFFFC94D);
+				float viene = esta ? .35F + .45F * late : this.lectura != null ? .85F * this.lectura.viene(n) : 0;
+				if (viene > 0) {
+					arriba = ARGB.srgbLerp(viene, arriba, 0xFFFFC94D);
+					abajo = ARGB.srgbLerp(viene, abajo, 0xFFFFC94D);
 				}
 				arriba = ARGB.srgbLerp(luz * .7F, arriba, c);
 				abajo = ARGB.srgbLerp(luz * .9F, abajo, c);
@@ -824,60 +1039,137 @@ final class TecladoMusical extends Screen {
 			}
 		}
 		p.alfa = 1;
-		// La línea de luz a la que llegan las notas.
-		float[] lx = {x - 26, x + w * .12F, x + w * .88F, x + w + 26}, ly = {y - 2, y - 2, y - 2, y - 2};
-		p.luz(lx, ly, new float[] {4, 15, 15, 4}, new int[] {0x006C9CFF, 0x706C9CFF, 0x706C9CFF, 0x006C9CFF}, 4);
-		p.cinta(lx, ly, new float[] {1, 1.6F, 1.6F, 1}, new int[] {0x00DCE8FB, 0xD0DCE8FB, 0xD0DCE8FB, 0x00DCE8FB}, 4);
+		// La línea de luz a la que llegan las notas. La palanca tira de ella como de una cuerda.
+		int puntos = this.palanca == 0 ? 4 : 13;
+		float[] lx = new float[puntos], ly = new float[puntos], halo = new float[puntos], fina = new float[puntos];
+		int[] azul = new int[puntos], clara = new int[puntos];
+		for (int i = 0; i < puntos; i++) {
+			boolean borde = i == 0 || i == puntos - 1;
+			float k = i == 0 ? 0 : i == puntos - 1 ? 1 : .12F + .76F * (i - 1) / (puntos - 3);
+			lx[i] = i == 0 ? x - 26 : borde ? x + w + 26 : x + w * k;
+			ly[i] = y - 2 - 13 * this.palanca * (float) Math.sin(Math.PI * k);
+			halo[i] = borde ? 4 : 15;
+			fina[i] = borde ? 1 : 1.6F;
+			azul[i] = borde ? 0x006C9CFF : 0x706C9CFF;
+			clara[i] = borde ? 0x00DCE8FB : 0xD0DCE8FB;
+		}
+		p.luz(lx, ly, halo, azul, puntos);
+		p.cinta(lx, ly, fina, clara, puntos);
 	}
 
-	/** A la izquierda, cómo suena; a la derecha, qué se toca. Sin recuadros; mientras se toca se apartan, y vuelven al mover el ratón. */
-	private void opciones(Pintor p, float x, float y, float w, float rx, float ry) {
-		float bx = x - 4, total = 0;
-		boolean libre = this.pieza == null;
-		List<Melodia> piezas = this.timbre.melodias();
-		for (Melodia m : piezas) {
-			total += p.mide("gruesa_10", m.nombre()) + AIRE;
+	/** Cómo suena: los sonidos del teclado y los acordes. */
+	private List<Opcion> suena() {
+		List<Opcion> todas = new ArrayList<>();
+		if (this.timbre.electronico()) {
+			for (int i = 0; i < SONIDOS.length; i++) {
+				int cual = i;
+				todas.add(new Opcion(SONIDOS[i], sonido == i, () -> {
+					sonido = cual;
+					this.gesto(Instrumento.SONIDO, cual, 0);
+				}));
+			}
 		}
-		total += p.mide("gruesa_10", "Tocar libre") + p.mide("gruesa_10", SALIR) + 2 * AIRE - 4;
-		if (libre) {
-			bx += this.opcion(p, bx, y, "Acordes", this.acordes, rx, ry, () -> {
+		if (this.libre()) {
+			todas.add(new Opcion(CON_ACORDES, this.acordes, () -> {
 				this.callar();
 				this.acordes = !this.acordes;
 				this.elegida = ahora();
 				this.ultima = 0;
-			});
-			if (bx + 50 < x + w - total) {
-				bx += this.opcion(p, bx, y, "Pedal", this.pisado, rx, ry, () -> this.pisar(!this.pedal));
+			}));
+		}
+		return todas;
+	}
+
+	/** Qué se toca: la improvisación, las canciones con base y las piezas. */
+	private List<Opcion> piezas() {
+		List<Opcion> todas = new ArrayList<>();
+		todas.add(new Opcion("Tocar libre", this.libre(), () -> this.poner((Melodia) null)));
+		for (Tema t : Tema.de(this.timbre.clave())) {
+			if (TemaAbierto.hay(t)) {
+				todas.add(new Opcion(t.nombre(), this.lectura != null && this.lectura.tema == t, () -> this.poner(t)));
 			}
 		}
-		float fx = bx + AIRE / 2F;
-		this.barra = fx + p.mide("gruesa_10", "Fuerza") + 9;
+		for (Melodia m : this.timbre.melodias()) {
+			todas.add(new Opcion(m.nombre(), this.pieza == m, () -> this.poner(m)));
+		}
+		todas.add(new Opcion(SALIR, false, this::onClose));
+		return todas;
+	}
+
+	private static float mide(Pintor p, List<Opcion> cuales) {
+		float mide = 0;
+		for (Opcion o : cuales) {
+			mide += o.mide(p);
+		}
+		return mide;
+	}
+
+	private static List<List<Opcion>> filas(Pintor p, List<Opcion> cuales, float w) {
+		List<List<Opcion>> filas = new ArrayList<>();
+		float queda = 0;
+		for (Opcion o : cuales) {
+			float mide = o.mide(p);
+			if (filas.isEmpty() || mide > queda) {
+				filas.add(new ArrayList<>());
+				queda = w;
+			}
+			filas.getLast().add(o);
+			queda -= mide;
+		}
+		return filas;
+	}
+
+	/** A la izquierda, cómo suena; a la derecha, qué se toca. Sin recuadros; mientras se toca se apartan, y vuelven al mover el ratón. */
+	private void opciones(Pintor p, float x, float y, float w, List<Opcion> suena, List<Opcion> piezas, List<List<Opcion>> filas, float rx, float ry) {
+		float bx = x - 4, tope = filas.isEmpty() ? x + w + 4 - mide(p, piezas) : x + w + 4;
+		for (Opcion o : suena) {
+			bx += this.opcion(p, bx, y, o, rx, ry);
+			// Los acordes, un poco separados de los sonidos.
+			bx += o.t.equals(SONIDOS[SONIDOS.length - 1]) ? AIRE : 0;
+		}
+		if (this.libre() && bx + 50 < tope) {
+			bx += this.opcion(p, bx, y, new Opcion(this.timbre.electronico() && sonido == Sintetizador.ORGANO ? "Trémolo" : "Pedal", this.pisado, () -> this.pisar(!this.pedal)), rx, ry);
+		}
+		float mide = p.mide("gruesa_10", "Fuerza") + 9, fx = bx + AIRE / 2F;
 		this.largo = 54;
-		if (this.barra + this.largo + 12 < x + w - total) {
-			float lleno = (fuerza - .2F) / .8F * this.largo;
-			Luces.flota(p, "gruesa_10", "Fuerza", fx, y + 15.5F, Luces.BLANCO, .75F * this.opciones);
-			p.caja(this.barra, y + 11, this.largo, 3, 1.5F, Luces.opaco(Luces.BLANCO, .3F * this.opciones));
-			p.caja(this.barra, y + 11, Math.max(3, lleno), 3, 1.5F, Luces.opaco(Luces.ORO, this.opciones));
-			p.caja(this.barra + lleno - 4, y + 8.5F, 8, 8, 4, Luces.opaco(Luces.BLANCO, this.opciones));
+		if (fx + mide + this.largo + 12 < tope) {
+			this.fuerza(p, fx, y, mide, this.opciones);
 			this.zonas.add(new Zona(this.barra - 6, y, this.largo + 12, 24, () -> this.regula = true));
+		} else {
+			// No cabe con las demás: sale sobre las teclas mientras se mueve la rueda.
+			float ve = Math.clamp((this.rueda + 1500 - ahora()) / 300F, 0, 1);
+			if (ve > 0) {
+				this.fuerza(p, x + (w - mide - this.largo) / 2, this.suelo - 42, mide, ve);
+			}
 		}
-		bx = x + w - total;
-		bx += this.opcion(p, bx, y, "Tocar libre", libre, rx, ry, () -> this.poner(null));
-		for (Melodia m : piezas) {
-			bx += this.opcion(p, bx, y, m.nombre(), this.pieza == m, rx, ry, () -> this.poner(m));
+		for (List<Opcion> fila : filas.isEmpty() ? List.of(piezas) : filas) {
+			bx = filas.isEmpty() ? tope : x - 4;
+			y += filas.isEmpty() ? 0 : FILA;
+			for (Opcion o : fila) {
+				bx += this.opcion(p, bx, y, o, rx, ry);
+			}
 		}
-		this.opcion(p, bx, y, SALIR, false, rx, ry, this::onClose);
+	}
+
+	private void fuerza(Pintor p, float x, float y, float mide, float ve) {
+		float lleno = (fuerza - .2F) / .8F * this.largo;
+		this.barra = x + mide;
+		Luces.flota(p, "gruesa_10", "Fuerza", x, y + 15.5F, Luces.BLANCO, .75F * ve);
+		p.caja(this.barra, y + 11, this.largo, 3, 1.5F, Luces.opaco(Luces.BLANCO, .3F * ve));
+		p.caja(this.barra, y + 11, Math.max(3, lleno), 3, 1.5F, Luces.opaco(Luces.ORO, ve));
+		p.caja(this.barra + lleno - 4, y + 8.5F, 8, 8, 4, Luces.opaco(Luces.BLANCO, ve));
 	}
 
 	/** Solo su nombre. La que está puesta, sobre un cristal; las demás se encienden al pasar por encima. */
-	private float opcion(Pintor p, float x, float y, String t, boolean puesta, float rx, float ry, Runnable hace) {
-		Zona z = new Zona(x, y, p.mide("gruesa_10", t) + AIRE, 24, () -> this.clic(hace));
+	private float opcion(Pintor p, float x, float y, Opcion o, float rx, float ry) {
+		boolean puesta = o.puesta;
+		Zona z = new Zona(x, y, o.mide(p), FILA, () -> this.clic(o.hace));
 		this.zonas.add(z);
 		boolean sobre = z.dentro(rx, ry);
 		if (puesta || sobre) {
 			p.caja(x + 1, y + 1, z.w - 2, 22, 11, Luces.opaco(Luces.BLANCO, (puesta ? .22F : .1F) * this.opciones));
 		}
-		Luces.flota(p, "gruesa_10", t, x + AIRE / 2F, y + 15.5F, puesta ? Luces.ORO : Luces.BLANCO, (puesta || sobre ? 1 : .75F) * this.opciones);
+		Luces.flota(p, "gruesa_10", o.t, x + AIRE / 2F, y + 15.5F, puesta ? Luces.ORO : Luces.BLANCO, (puesta || sobre ? 1 : .75F) * this.opciones);
 		return z.w;
 	}
 

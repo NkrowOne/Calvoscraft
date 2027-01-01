@@ -14,6 +14,7 @@ from PIL import Image
 
 import escultor
 from escultor import RES, Escultura, curva, giro
+from liso import Liso, Mixta, unitario
 
 #: Lado de cada dado. En la mano se ven a la mitad: con dados más pequeños no se distingue y pesan el cuádruple.
 DADO = 0.5
@@ -38,6 +39,9 @@ def hoja(e, y0, y1, w0, w1, gr=.75, punta=5, cx=lambda y: 0*y):
     t = np.clip((y-y0)/(y1-y0),0,1)
     w = (w0+(w1-w0)*t)*np.clip((y1-y)/punta,0,1)**.75
     return np.maximum((np.abs(x-cx(y))/np.maximum(w,.02)+np.abs(z)/gr-1)*np.minimum(w,gr)*.7, np.maximum(y0-y,y-y1))
+def cuerda(l, a, b, m, r=.3):
+    """Las cuerdas van lisas: en diagonal, a dados, salen en escalones."""
+    l.tubo([a, b], r, m, 4, "")
 def mango(e, y0, y1, r=.95, m="cuero"):
     e.pon(e.hueso((0,y0,0),(0,y1,0),r), m)
 
@@ -290,19 +294,22 @@ def guadana():
     e.pon(e.aro((.4,5,0),1.2,.6),"cinta")
     return e,dict(madera=MAD,cuero=CUERO,acero=ACERO,filo=M((226,234,244),.6,metal=.3),oro=ORO,paja=M((206,162,70),.1),grano=M((244,196,82),.25),cinta=M((206,46,60),.2))
 
+def brazos(l, puntas, radios, m, punta, cuerda_, nudo, bola=1.0):
+    """Los brazos de una ballesta, su remate y la cuerda. @param puntas q -> por dónde pasa cada brazo @param nudo dónde se junta la cuerda"""
+    for q in (-1,1):
+        p=[np.array(k,float) for k in puntas(q)]; n=len(p)+2; l.tubo(curva(p,n),list(np.interp(np.linspace(0,1,n),np.linspace(0,1,len(radios)),radios)),m,6,"b"); fin=p[3]; v=unitario(p[3]-p[2])*bola
+        l.tronco(fin-v*.9,fin+v*.9,bola,bola*.85,punta,6); cuerda(l,fin+(0,0,-.3),nudo,cuerda_)
+
 def ballesta(tension=0.0, cargada=False):
     e=Escultura(((-14,-17,-5),(14,17,5)),DADO); x,y,z=(e.p[...,k] for k in range(3))
     e.pon(e.bloque((0,-2,0),(1.5,12.5,1.3),.4),"madera"); e.pon(e.bloque((0,-13.4,.6),(1.9,3.2,1.7),.8),"madera"); e.tinta(np.maximum(np.where((y+x)%3<1.3,-1.,1.),np.maximum(np.abs(y+7.5)-3.4,e.d)),"cinta")
     e.pon(e.bloque((0,-3.6,2.2),(.45,1.6,1.2),.3),"oro")
     baja=2.6*tension
-    for q in (-1,1):
-        p=[(0,9,0),(q*5,10-baja*.3,0),(q*9.4,8-baja,0),(q*(12-.8*tension),4.4-baja*1.6,0)]
-        e.pon(e.tubo(p,[1.4,1.2,.95,.55]),"rojo" if q<0 else "amarillo"); e.tinta(np.maximum(np.abs(q*x-6.2)-.9,np.maximum(1.6-q*x,e.d)),"oro")
-        fin=np.array(p[-1]); e.pon(e.bola(fin,(1.1,1.1,1.1)),"oro"); e.pon(e.hilo(fin,(0,4.4-9*tension if tension else 3.6,-1.5)),"cuerda")
     e.pon(e.bola((0,9.6,-.4),(2.1,2.1,1.8)),"oro"); e.pon(e.bola((0,9.6,-2),(1,1,.7)),"luz")
     if cargada:
         e.pon(e.hueso((0,-4,-1.8),(0,12,-1.8),.75),"papel"); e.tinta(np.maximum(np.where((y*1.2+x)%2.4<1.2,-1.,1.),np.maximum(np.maximum(np.abs(y-4)-8,z+1.2),np.maximum(np.abs(x)-1,e.d))),"cinta"); e.pon(e.hueso((0,12,-1.8),(0,15.6,-1.8),1.25,.1),"rosa")
-    return e,dict(madera=MAD,cinta=M((232,240,250),.2),rojo=M((206,40,58),.4),amarillo=M((250,190,48),.4),oro=ORO,cuerda=M((240,236,226),.1),luz=M((130,240,255),0,luz=True),papel=M((255,250,240),.1),rosa=M((255,96,160),.2))
+    color=lambda u,v,P: np.where((np.abs(np.abs(P[...,0])-6.2)<.9)[...,None],ORO["c"],np.where(P[...,0:1]<0,(206,40,58),(250,190,48)))
+    return Mixta(e,lambda l: brazos(l,lambda q: [(0,9,0),(q*5,10-baja*.3,0),(q*9.4,8-baja,0),(q*(12-.8*tension),4.4-baja*1.6,0)],[1.4,1.2,.95,.55],M((255,255,255),.45,pinta=color),ORO,M((240,236,226),.1),(0,4.4-9*tension if tension else 3.6,-1.5),1.1)),dict(madera=MAD,cinta=M((232,240,250),.2),oro=ORO,luz=M((130,240,255),0,luz=True),papel=M((255,250,240),.1),rosa=M((255,96,160),.2))
 
 def arco(tension=0.0):
     """El arco Enredadera con la cuerda tensada y su flecha."""
@@ -310,9 +317,9 @@ def arco(tension=0.0):
     if tension:
         c=e.materiales.index("cuerda"); hueco=(e.m==c)&(np.abs(e.p[...,1])<16.4); e.d=np.where(hueco,np.maximum(e.d,.4),e.d)
         t=3.4+8.2*tension
-        for q in (-1,1): e.pon(e.hilo((3.4,q*16.8,0),(t,0,0)),"cuerda")
         e.pon(e.hueso((t,0,0),(t-15,0,0),.42),"asta"); e.pon(e.hueso((t-14.6,0,0),(t-17.4,0,0),1.05,.1),"punta")
         for s in (-1,1): e.pon(e.bola((t-1.4,s*.8,0),(1.6,.75,.3),giro(z=-s*20)),"petalo")
+        e=Mixta(e,lambda l,p=p: [cuerda(l,(3.4,q*16.8,0),(t,0,0),p["cuerda"]) for q in (-1,1)])
     return e,{**p,"asta":M((206,168,92),.1),"punta":M((98,176,64),.3)}
 
 # --- Instrumentos
@@ -353,16 +360,22 @@ def castanuelas():
     e.pon(e.bola((0,9.4,0),(1.5,1.2,1.2)),"cordon")
     return e,dict(madera=M((92,42,30),.6,dibujo=lambda x,y,z,g:.92+.12*np.sin(y*2+np.sin(x))),oro=ORO,cordon=M((214,36,54),.2))
 
-def tambor():
-    e=Escultura(((-10,-9,-10),(10,16,10)),DADO); x,y,z=(e.p[...,k] for k in range(3)); r=np.hypot(x,z); a=np.arctan2(x,-z)
+def tambor(caja=False):
+    """@param caja sin los palillos ni el asa, con las anillas de la correa"""
+    e=Escultura(((-11,-9,-10),(11,16,10)),DADO); x,y,z=(e.p[...,k] for k in range(3)); r=np.hypot(x,z); a=np.arctan2(x,-z)
     e.pon(e.disco((0,-1,0),8,6,.3),"rojo"); e.pon(e.disco((0,5.2,0),7.7,.9,.3),"parche"); e.pon(e.disco((0,-7.2,0),7.7,.8,.3),"parche")
     for k in (4.6,-6.6): e.pon(np.maximum(np.abs(r-8.3)-.6,np.abs(y-k)-.9),"madera")
     zig=np.abs(((a/(np.pi/5))%2)-1)*9.4-5.7
     e.pon(np.maximum(np.maximum(np.abs(r-8.3)-.35,(np.abs(y-zig)-.75)*.6),np.abs(y+1)-5),"cuerda")
-    for s,(p,q) in enumerate((((-6.6,6.8,-3),(5.2,8.8,2.6)),((6,6.8,-4.4),(-4.6,8.8,3.6)))):
-        e.pon(e.hueso(p,q,.65),"palo"); e.pon(e.bola(q,(1.25,1.25,1.25)),"palo")
-    e.pon(e.tubo([(-8.2,3,0),(-6,11,0),(0,14.6,0),(6,11,0),(8.2,3,0)],[.6,.7,.8,.7,.6]),"cuero")
-    return e,dict(rojo=M((190,34,48),.45,dibujo=lambda x,y,z,g:np.where(np.abs(y+1)<1.3,1.12,1.)),parche=M((248,238,214),.2),madera=M((236,182,70),.35),cuerda=M((250,246,236),.1),palo=M((222,170,104),.3),cuero=CUERO)
+    if caja:
+        for q in (-1,1): e.pon(e.aro((q*9.5,3.4,0),1.0,.45,giro(x=90)),"madera")
+    else:
+        for s,(p,q) in enumerate((((-6.6,6.8,-3),(5.2,8.8,2.6)),((6,6.8,-4.4),(-4.6,8.8,3.6)))):
+            e.pon(e.hueso(p,q,.65),"palo"); e.pon(e.bola(q,(1.25,1.25,1.25)),"palo")
+        e.pon(e.tubo([(-8.2,3,0),(-6,11,0),(0,14.6,0),(6,11,0),(8.2,3,0)],[.6,.7,.8,.7,.6]),"cuero")
+    # De cerca se ve el parche gastado por los palillos, y el aro por debajo.
+    piel=M((198,182,150),.05,dibujo=lambda x,y,z,g:.86+.14*np.clip((np.hypot(x,z)-1.4)/2.8,0,1)-.16*(np.abs(np.hypot(x,z)-6.3)<.3)+.02*np.sin(x*5.1+z*3.7)) if caja else M((248,238,214),.2)
+    return e,dict(rojo=M((190,34,48),.45,dibujo=lambda x,y,z,g:np.where(np.abs(y+1)<1.3,1.12,1.)),parche=piel,madera=M((236,182,70),.35),cuerda=M((250,246,236),.1),palo=M((222,170,104),.3),cuero=CUERO)
 
 def gaita():
     e=Escultura(((-13,-15,-7),(13,18,7)),DADO); x,y,z=(e.p[...,k] for k in range(3))
@@ -409,22 +422,39 @@ def cencerro():
     return e,dict(cobre=M((184,112,62),.5,metal=.5),claro=ORO,hierro=ACERO2,cuero=CUERO,petalo=M((250,250,255),.1),rosa=M((222,52,86),.2))
 
 def silbato():
-    e=Escultura(((-9,-7,-4),(9,9,4)),DADO); g=giro(x=90); x,y,z=(e.p[...,k] for k in range(3))
-    e.pon(e.disco((3,-1.4,0),4.7,2.3,.5,g),"plata"); e.pon(e.bloque((-3.2,1.6,0),(5,1.7,2.3),.4),"plata"); e.quita(np.maximum(e.bloque((-.4,3,0),(1.2,1.4,1.7),0),-9)); e.pon(e.disco((3,-1.4,-2.4),2.7,.4,.1,g),"rojo"); e.pon(e.bola((-.2,1.6,0),(1.0,1.0,1.0)),"bola")
-    e.pon(e.aro((7.6,2.4,0),1.1,.4,g),"plata"); e.pon(e.tubo([(8,3.2,0),(6.4,6.8,0),(1.4,8,0),(-3.4,6.6,0)],[.4]*4),"cordon")
-    for k in (-1.7,0,1.7): e.pon(e.bola((3+k,-.1-abs(k)*.45,-2.9),(.6,.75,.35)),"blanco")
-    e.pon(e.bola((3,-2.5,-2.9),(1.5,1.05,.35)),"blanco")
-    return e,dict(plata=M((196,206,222),.7,metal=.5),rojo=M((210,44,60),.3),bola=M((214,150,84),.2),cordon=M((38,92,190),.15),blanco=M((255,250,244),.1))
+    l=Liso(3.5); g=giro(x=90); plata,cordon,rojo=M((196,206,222),.7,metal=.5),M((38,92,190),.15),(206,44,60)
+    def huella(u,v,P):
+        """La insignia: una huella de gato."""
+        x,y=P[...,0]-3,P[...,1]+1.4; r=np.hypot(x,y); q=np.ones((*x.shape,3))*(196,206,222); q[r<3.2]=(150,28,44); q[r<2.85]=rojo
+        h=(x/1.45)**2+((y+.95)/1.0)**2<1
+        for k in (-1.55,0,1.55): h|=((x-k)/.58)**2+((y-1.25+abs(k)*.35)/.78)**2<1
+        q[h]=(255,250,244); return q
+    l.tronco((3,-1.4,-2.3),(3,-1.4,2.3),4.7,4.7,plata,16,"ab",None,huella)
+    hueco=lambda u,v,P: np.where((np.abs(P[...,0]+.5)<1.1)&(np.abs(P[...,2])<1.7),.16,1.)
+    boca=lambda u,v,P: np.where((np.abs(P[...,1]-1.6)<.8)&(np.abs(P[...,2])<1.5),.2,1.)
+    l.caja((-3.2,1.6,0),(5,1.7,2.2),plata,pinta=dict(a=hueco,o=boca),filo=.12)
+    l.aro((7.9,2.0,0),1.2,.4,plata,g,7,4); l.tubo(curva([(8,3.0,0),(6.4,6.8,0),(1.4,8,0),(-3.4,6.6,0)],6),.42,cordon,4)
+    return l,None
 
-def bocina():
-    e=Escultura(((-8,-15,-8),(8,17,8)),DADO); x,y,z=(e.p[...,k] for k in range(3)); r=np.hypot(x,z)
-    w=1.0+6*np.clip((y-1)/15,0,1)**2; e.pon(np.maximum((np.abs(r-w)-.5)*.8,np.maximum(-2-y,y-16)),"oro"); e.tinta(np.maximum(np.maximum(r-w+.3,3-y),e.d),"dentro"); e.pon(e.aro((0,15.7,0),6.9,.6),"claro")
-    e.pon(e.hueso((0,-6,0),(0,-1,0),1.3),"oro"); e.pon(e.aro((0,-1.4,0),1.4,.6),"claro"); e.pon(e.bola((0,-9.8,0),(4.3,4.9,4.3)),"goma"); e.pon(e.aro((0,-5.6,0),1.6,.6),"claro")
-    # Laurel del torneo.
-    for s in (-1,1):
-        for k in range(5):
-            a=np.radians(-60+k*27); e.pon(e.bola((s*np.cos(a)*3.1,-9.8+np.sin(a)*3.3,-3.4+.0*k),(.75,1.35,.5),giro(z=s*(np.degrees(a)*1.0-6))),"laurel")
-    return e,dict(oro=M((226,160,44),.7,metal=.55),claro=M((255,214,112),.7,metal=.4),dentro=M((140,84,22),.2),goma=M((168,28,44),.55),laurel=M((250,204,84),.4))
+def bocina(que=None):
+    """@param que «cuerno» o «pera», para dibujarlos por separado al tocarla"""
+    l=Liso(2.4); oro,claro,dentro=M((226,160,44),.7,metal=.55),M((255,214,112),.7,metal=.4),M((196,126,40),.35,metal=.3)
+    if que!="pera":
+        fondo=lambda u,v,P: np.clip((P[...,1]-2)/13,.3,1.05)
+        l.torno([(-6,1.3),(0,1.4),(4,1.75),(8,2.9),(11.5,4.5),(14,6.0),(16.2,7.5)],oro,10)
+        l.torno([(4.5,1.2),(8,2.4),(11.5,4.0),(14,5.5),(16.2,7.1)],{**dentro,"pinta":fondo},10,dentro=True)
+        l.tronco((0,4.4,0),(0,4.5,0),1.3,1.3,M((40,24,12),0),10,"b",lados=())
+        l.torno([(15.1,7.1),(15.6,7.8),(16.4,7.7),(16.5,7.0)],claro,10)
+        for h,w in ((-1.4,1.9),(-5.4,2.2)): l.torno([(h-.7,1.3),(h,w),(h+.7,1.3)],claro,10)
+    if que!="cuerno":
+        def laurel(P):
+            """Las hojas del torneo, pintadas en la goma."""
+            x,y=np.abs(P[...,0]),P[...,1]; h=np.zeros(x.shape,bool)
+            for k in range(6):
+                t=np.radians(-72+k*27); c,s=np.cos(t)*3.0,np.sin(t)*3.3; w=t+np.pi/2-.45; u=(x-c)*np.cos(w)+(y-s)*np.sin(w); v=-(x-c)*np.sin(w)+(y-s)*np.cos(w); h|=(u/1.25)**2+(v/.62)**2<1
+            return np.where((h&(P[...,2]<0))[...,None],(250,204,84),(176,28,46))
+        with l.en((0,-9.8,0)): l.bola((0,0,0),(4.3,4.9,4.3),M((255,255,255),.6),6,10,laurel,3)
+    return l,None
 
 # --- Objetos de feria
 def confeti():
@@ -486,16 +516,16 @@ def pollo():
     return e,dict(goma=M((255,206,84),.55),cresta=M((228,48,52),.5),pico=M((255,132,40),.45),boca=M((170,40,44),.2),blanco=M((250,250,246),.5),negro=M((24,22,30),.6),poro=M((226,160,52),.2))
 
 def dado():
-    e=Escultura(((-9,-9,-9),(9,9,9)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    e.pon(e.bloque((0,0,0),(7,7,7),1.8),"rojo"); a=3.7
-    caras={"-z":[(0,0),(-a,a),(a,-a),(a,a),(-a,-a)],"+z":[(-a,a),(a,-a)],"+y":[(-a,-a),(-a,0),(-a,a),(a,-a),(a,0),(a,a)],"-y":[(0,0)],"+x":[(-a,-a),(0,0),(a,a)],"-x":[(-a,-a),(a,a),(-a,a),(a,-a)]}
-    for c,pp in caras.items():
-        s=7 if c[0]=="+" else -7
-        for u,v in pp:
-            p={"x":(s,u,v),"y":(u,s,v),"z":(u,v,s)}[c[1]]; r=2.1 if len(pp)==1 else 1.45
-            e.quita(e.bola(p,(r,)*3)) if hasattr(e,"quita") else None
-            e.tinta(np.maximum(e.bola(p,(r+.55,)*3),e.d),"punto")
-    return e,dict(rojo=M((214,40,52),.6),punto=M((255,250,240),.3))
+    """Un dado de verdad: seis caras planas, los puntos hundidos y las esquinas romas."""
+    a=3.6; l=Liso(3.5)
+    caras=dict(n=[(0,0),(-a,a),(a,-a),(a,a),(-a,-a)],s=[(-a,a),(a,-a)],a=[(-a,-a),(-a,0),(-a,a),(a,-a),(a,0),(a,a)],b=[(0,0)],e=[(-a,-a),(0,0),(a,a)],o=[(-a,-a),(a,a),(-a,a),(a,-a)])
+    def punto(letra):
+        """Cuánto entra cada punto en su cara: 1 en el centro y 0 fuera."""
+        i,j={"n":(0,1),"s":(0,1),"a":(0,2),"b":(0,2),"e":(1,2),"o":(1,2)}[letra]; r=2.3 if letra=="b" else 1.75
+        return lambda P: np.max([1-((P[...,i]-u)**2+(P[...,j]-v)**2)/r**2 for u,v in caras[letra]],axis=0)
+    l.caja((0,0,0),(7,7,7),M((214,40,52),.6),canto=1.3,pinta={k:(lambda u,v,P,h=punto(k): np.where(h(P)[...,None]>0,(255,250,240),(214,40,52))) for k in caras},
+           alto={k:(lambda P,h=punto(k): -1.1*np.sqrt(np.clip(h(P),0,1))) for k in caras})
+    return l,None
 
 def bengala():
     e=Escultura(((-10,-19,-10),(10,19,10)),DADO); az=np.random.default_rng(5)
@@ -553,16 +583,22 @@ def bola_nieve():
     return e,dict(madera=M((120,58,46),.35),oro=ORO,cielo=M((96,160,232),0,luz=True),nieve=M((246,250,255),.2),casa=M((196,92,64),.15),tejado=M((110,58,48),.15),puerta=M((86,50,36),.1),luz=M((255,220,110),0,luz=True),pino=M((44,130,84),.15),copo=M((255,255,255),0,luz=True),vidrio=M((214,240,255),0,luz=True))
 
 def paraguas():
-    e=Escultura(((-13,-20,-13),(13,18,13)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    a=np.arctan2(z,x); r=np.hypot(x,z); gajo=np.abs((a/(np.pi/4))%1-.5)*2
-    R=np.sqrt((r/12)**2+((y-4)/10.5)**2); borde=4+1.5*(1-gajo)**1.0*np.clip(r/12,0,1)
-    e.pon(np.maximum(np.maximum((R-1)*10,(.93-R)*10),borde-y),"rojo"); e.tinta(np.maximum(np.where((a/(np.pi/4))%2<1,-1.,1.),e.d),"crema")
+    """Ocho gajos de tela tensa, con sus varillas por dentro."""
+    l=Liso(2); tela=M((255,255,255),.35); R,H=12,10.5
+    perfil=[(4+H*np.sin(t),R*np.cos(t)) for t in np.radians((-3,20,42,64,84))]
+    def gajos(dentro):
+        def pinta(vuelta,h):
+            k=vuelta*8; c=np.where((np.floor(k)%2<1)[...,None],(222,44,66),(255,244,224))*1.; lado=np.abs(k-np.floor(k)-.5)
+            if dentro: c=c*.62; c[lado>.475]=(168,176,190)
+            return c
+        return pinta
+    l.torno(perfil,tela,8,pinta=gajos(False),desde=22.5); l.torno(perfil,M((255,255,255),.05),8,pinta=gajos(True),desde=22.5,dentro=True)
+    l.torno([(14.1,1.5),(14.9,1.1),(17.6,.25)],ORO,8); l.tronco((0,-10,0),(0,14.4,0),.55,.55,ACERO,6,"")
     for k in range(8):
-        t=k*np.pi/4; e.pon(e.bola((np.cos(t)*11.6,4.2,np.sin(t)*11.6),(.6,)*3),"oro")
-        e.pon(e.hilo((0,6,0),(np.cos(t)*7.2,9.2,np.sin(t)*7.2)),"oro")
-    e.pon(e.hueso((0,-14,0),(0,16.6,0),.6),"acero"); e.pon(e.hueso((0,14.6,0),(0,17.4,0),.9,.3),"oro")
-    e.pon(e.tubo([(0,-10,0),(0,-15,0),(1.2,-18,0),(3.6,-18.4,0),(5,-16.6,0),(5,-15,0)],[1.0,1.05,1.1,1.1,1.0,.9]),"madera"); e.pon(e.aro((0,-10,0),.8,.45),"oro")
-    return e,dict(rojo=M((222,44,66),.35),crema=M((255,244,224),.3),oro=ORO,acero=ACERO,madera=MAD)
+        t=k*np.pi/4; l.tronco((np.sin(t)*11.9,3.9,np.cos(t)*11.9),(np.sin(t)*12.3,2.4,np.cos(t)*12.3),.5,.15,ORO,4,"a")
+    l.tubo([(0,-9.6,0),(0,-15,0),(.5,-16.7,0),(1.7,-18,0),(3.3,-17.8,0),(4.6,-16.8,0),(5,-15,0)],[1.0,1.05,1.1,1.1,1.1,1.0,.9],{**MAD,"pinta":lambda u,v,P: np.where((P[...,1]+.5*np.sin(P[...,0]*2))%1.7<.3,.82,1.)},8)
+    l.torno([(-10.4,1.1),(-9.9,1.5),(-9.4,1.1)],ORO,8)
+    return l,None
 
 def lampara():
     e=Escultura(((-13,-10,-7),(13,16,7)),DADO); x,y,z=(e.p[...,k] for k in range(3))
@@ -578,10 +614,11 @@ def lampara():
 
 # --- Cómo se sujetan
 # --- La tienda de música
-def maracas():
-    e=Escultura(((-11,-15,-6),(11,15,6)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    for q,rot,c in ((-1,16,"rojo"),(1,-16,"verde")):
-        g=giro(z=rot); o=np.array((q*2.6,-1,-q*1.2)); l=(e.p-o)@g; v=l[...,1]
+def maracas(una=None):
+    """@param una «rojo» o «verde»: solo esa, derecha y por donde se coge en el centro"""
+    e=Escultura(((-11,-15,-6),(11,15,6)) if una is None else ((-6,-7,-6),(6,22,6)),DADO)
+    for q,rot,c in ((-1,16,"rojo"),(1,-16,"verde")) if una is None else ((0,0,una),):
+        g=giro(z=rot); o=np.array((q*2.6,-1,-q*1.2) if una is None else (0,8,0)); l=(e.p-o)@g; v=l[...,1]
         p=lambda *a: g@np.array(a,float)+o
         e.pon(e.hueso(p(0,-12.5,0),p(0,3,0),1.0,.8),"madera"); e.pon(e.bola(p(0,-12.8,0),(1.35,1.1,1.35),g),"oro")
         d=e.bola(p(0,7,0),(4.1,5.3,4.1),g); e.pon(d,c,.4); a=np.arctan2(l[...,0],-l[...,2])
@@ -607,14 +644,48 @@ def pandereta():
         e.pon(e.tubo([(dx*.5,-9.6,-1.8),(dx*1.5,-11.0,-2.6),(dx*2.1,-12.6,-2.2)],[.6,.55,.45]),c)
     return e,dict(madera=M((176,96,52),.35,dibujo=lambda x,y,z,g:np.where((np.arctan2(x,y)*14)%2<.3,.85,1.)),parche=M((250,240,216),.2),laton=M((240,194,84),.7,metal=.5),clavo=ACERO2,sol=M((224,62,58),.2),centro=M((255,196,62),.2),cinta1=M((214,40,60),.15),cinta2=M((252,204,64),.15),cinta3=M((40,120,206),.15))
 
-def triangulo():
-    e=Escultura(((-12,-11,-5),(12,15,5)),DADO)
-    P=[(7.0,-7.6,0),(-7.6,-7.6,0),(-8.6,-7.0,0),(-8.5,-5.8,0),(-.9,7.0,0),(0,7.7,0),(.9,7.0,0),(8.0,-4.8,0)]
-    e.pon(e.tubo(P,[.95]*8),"plata"); e.pon(e.bola((7.0,-7.6,0),(1.2,1.2,1.2)),"claro"); e.pon(e.bola((8.0,-4.8,0),(1.2,1.2,1.2)),"claro")
-    e.pon(e.aro((0,9.4,0),1.9,.4,giro(x=90)),"cordon"); e.pon(e.hueso((0,11.4,0),(0,13.6,0),1.0),"cordon"); e.pon(e.bola((0,13.7,0),(1.5,1.1,1.5)),"oro")
+def triangulo(solo=False):
+    """Una varilla doblada, con las esquinas redondas y abierta por una. @param solo sin la baqueta, y colgando de un cordel"""
+    l=Liso(3); m=PLATEADO
+    P=[(6.6,-7.6,0),(-7.0,-7.6,0),(-8.2,-7.2,0),(-8.6,-6.2,0),(-8.1,-5.1,0),(-.9,7.0,0),(0,7.6,0),(.9,7.0,0),(7.9,-4.9,0)]
+    l.tubo(P,.95,m["plata"],6)
+    if solo:
+        for q in (-1,1): l.tubo([(0,6.4,q*1.1),(q*.7,8.6,q*.5),(q*1.0,12,0),(0,15.6,0)],.4,m["cordon"],4)
+        return l,None
+    l.aro((0,9.3,0),1.9,.42,m["cordon"],giro(x=90),8,4); l.tronco((0,11.2,0),(0,13.2,0),.9,.9,m["cordon"],6,""); l.bolita((0,13.7,0),1.3,ORO)
     # La baqueta, cruzada por delante.
-    e.pon(e.hueso((-3.6,-3.6,-2.6),(9.0,5.0,-2.2),.6),"claro"); e.pon(e.hueso((5.6,2.7,-2.3),(10.0,5.7,-2.1),1.15),"mango"); e.pon(e.bola((10.2,5.8,-2.1),(1.3,1.3,1.3)),"oro"); e.pon(e.bola((-3.7,-3.7,-2.6),(1.0,1.0,1.0)),"claro")
-    return e,dict(plata=M((184,198,220),.85,metal=.6),claro=M((226,234,246),.85,metal=.4),cordon=M((206,40,60),.2),oro=ORO,mango=M((176,36,52),.4))
+    l.tronco((-3.7,-3.7,-2.6),(6.0,2.98,-2.3),.6,.6,m["claro"],6,"a"); l.tronco((5.6,2.7,-2.3),(10.2,5.8,-2.1),1,1.25,m["mango"],8,"a"); l.bolita((10.3,5.85,-2.1),1.35,ORO)
+    return l,None
+PLATEADO=dict(plata=M((184,198,220),.85,metal=.6),claro=M((226,234,246),.85,metal=.4),cordon=M((206,40,60),.2),oro=ORO,mango=M((176,36,52),.4))
+
+# Las piezas sueltas de la percusión. El origen es por donde se cogen, y arriba, hacia donde apuntan.
+def palillo():
+    e=Escultura(((-2,-6,-2),(2,15.2,2)),.4)
+    e.pon(e.tubo([(0,-5,0),(0,3,0),(0,11.6,0)],[.85,.85,.6]),"palo"); e.pon(e.bola((0,12.6,0),(1.0,1.6,1.0)),"palo"); e.tinta(np.maximum(e.d,np.abs(e.p[...,1]+4.4)-.6),"marca")
+    return e,dict(palo=M((226,176,110),.35),marca=M((190,34,48),.4))
+
+def baqueta():
+    e=Escultura(((-2,-5,-2),(2,14,2)),DADO)
+    e.pon(e.hueso((0,1,0),(0,12,0),.7),"claro"); e.pon(e.hueso((0,-3,0),(0,2.4,0),1.15),"mango"); e.pon(e.bola((0,-3.8,0),(1.3,1.1,1.3)),"oro"); e.pon(e.aro((0,2.8,0),1.0,.4),"oro")
+    return e,PLATEADO
+
+def correa():
+    """La del tambor, del cuello a las anillas, en la figura del jugador: x a su izquierda, y hacia abajo y z hacia atrás; dos unidades por píxel."""
+    e=Escultura(((-12,-26,-20),(12,2,-2)),DADO)
+    def F(x,y,z): return np.array((-x,-y,z),float)*2
+    for q in (-1,1):
+        for a,b in (((2.5,-.2,-2.6),(3.3,5.6,-2.8)),((3.3,5.6,-2.8),(4.9,11.2,-7.4))):
+            a,b=F(q*a[0],*a[1:]),F(q*b[0],*b[1:]); v=(b-a)/np.linalg.norm(b-a)
+            e.pon(e.bloque((a+b)/2,(1.0,np.linalg.norm(b-a)/2+.4,.45),.2,escultor.marco(v,(0,.35,-1))),"cuero")
+    return e,dict(cuero=CUERO)
+
+def concha():
+    """Media castañuela, con el hueco hacia atrás: cuelga del cordón, que es por donde gira."""
+    e=Escultura(((-6,-12,-4),(6,4,2)),DADO); z=e.p[...,2]; c=(0,-5.4,0)
+    d=np.maximum(e.unir(e.bola(c,(4.4,5.0,2.9)),e.bola((0,-.8,-.4),(2.3,1.5,1.5)),1.2),z); e.pon(np.maximum(d,-e.bola(c,(3.4,4.0,1.8))),"madera")
+    e.tinta(np.maximum(np.abs(np.hypot(e.p[...,0]/2.6,(e.p[...,1]+5.4)/3.1)-1)*2.6-.4,np.maximum(e.d,z+1)),"oro")
+    e.pon(e.tubo([(-1.3,-.6,-1.6),(-1.5,1.4,-.9),(-.7,2.9,0),(.7,2.9,0),(1.5,1.4,-.9),(1.3,-.6,-1.6)],[.5]*6),"cordon")
+    return e,castanuelas()[1]
 
 def electrica():
     e=Escultura(((-10,-19,-4),(10,21,4)),DADO); x,y,z=(e.p[...,k] for k in range(3)); g=giro(x=90)
@@ -644,22 +715,27 @@ def electrica():
     return e,dict(cuerpo=M((206,24,58),.9,fino=30,dibujo=lambda x,y,z,g:1.12-.05*np.clip(np.hypot(x,y+7.5)-4,0,8)),borde=M((255,226,170),.5),placa=M((32,28,40),.6),rayo=M((255,214,60),0,luz=True),pastilla=M((22,20,28),.4),plata=M((206,214,228),.8,metal=.5),oro=ORO,mastil=M((70,42,32),.25),nacar=M((250,250,255),.4))
 
 def saxofon():
-    e=Escultura(((-11,-16,-6),(11,18,6)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    # Tubo, codo y campana.
-    e.pon(e.tubo([(2.4,11.5,0),(2.4,4,0),(2.2,-5,0),(1.6,-10,0),(-.6,-12.8,0),(-3.4,-12.6,0),(-5.2,-10.0,0),(-5.6,-5.5,0)],[1.0,1.3,1.75,2.1,2.4,2.55,2.6,2.7]),"oro")
-    b=(np.array((-5.6,-5.5,0)),np.array((-7.0,3.0,0))); u=(b[1]-b[0])/np.linalg.norm(b[1]-b[0]); q=e.p-b[0].astype(np.float32); t=q@u.astype(np.float32); r=np.linalg.norm(q-t[...,None]*u.astype(np.float32),axis=-1); w=2.6+2.7*np.clip(t/8.6,0,1)**2
-    G=giro(z=np.degrees(np.arctan2(-u[0],u[1])))
-    e.pon(np.maximum((np.abs(r-w)-.45)*.85,np.maximum(-t,t-8.6)),"oro"); e.tinta(np.maximum(np.maximum(r-w+.25,1.5-t),e.d),"dentro"); e.pon(e.aro(b[0]+u*8.5,5.2,.6,G),"claro"); e.pon(e.aro(b[0],2.7,.5,G),"claro")
+    l=Liso(2.4); oro,claro=M((230,166,46),.8,metal=.55),M((255,216,118),.8,metal=.4); nacar,negro=(252,248,244),M((24,22,28),.7)
+    l.tubo([(2.4,11.5,0),(2.4,4,0),(2.2,-5,0),(1.6,-10,0),(-.9,-12.7,0),(-3.6,-12.4,0),(-5.2,-10.0,0),(-5.6,-5.5,0)],[1.0,1.3,1.75,2.1,2.4,2.55,2.6,2.65],oro,8,"")
+    # La campana, que se abre y se ve por dentro.
+    a,b=np.array((-5.6,-5.5,0)),np.array((-7.0,3.0,0)); u=(b-a)/np.linalg.norm(b-a)
+    with l.en(a,giro(z=np.degrees(np.arctan2(-u[0],u[1])))):
+        w=lambda t,g=0: 2.65+2.75*(t/8.6)**2-g
+        l.torno([(t,w(t)) for t in (0,4.6,8.6)],oro,10); l.torno([(t,w(t,.45)) for t in (1.6,5.2,8.6)],M((178,112,34),.3,metal=.3,pinta=lambda p,q,P: np.clip(P[...,1]/8.6,.25,1.05)),10,dentro=True)
+        l.tronco((0,1.5,0),(0,1.6,0),2.3,2.3,M((40,24,12),0),10,"b",lados=())
+        l.torno([(7.9,5.1),(8.5,5.9),(8.9,4.9)],claro,10); l.torno([(-.5,2.6),(0,3.05),(.5,2.65)],claro,8)
     # Cuello y boquilla.
-    e.pon(e.aro((2.4,11.6,0),1.1,.5),"claro"); e.pon(e.tubo([(2.4,11.5,0),(2.5,14,0),(3.8,15.8,0),(5.8,15.9,0)],[.95,.85,.8,.75]),"oro"); e.pon(e.hueso((5.6,15.9,0),(9.6,14.6,0),1.1,.7),"boquilla"); e.pon(e.hueso((6.5,15.6,0),(7.4,15.3,0),1.25),"claro")
+    with l.en((2.4,11.6,0)): l.tronco((0,-.4,0),(0,.4,0),1.45,1.45,claro,8)
+    l.tubo([(2.4,11.5,0),(2.5,13.8,0),(3.8,15.6,0),(6.2,15.8,0)],[.95,.85,.8,.75],oro,6,""); l.tronco((5.6,15.9,0),(9.8,14.5,0),1.15,.6,negro,6); l.tronco((6.5,15.65,0),(7.4,15.35,0),1.35,1.35,claro,6)
     # Llaves y varillas.
+    llave=lambda c,h: lambda i,j,P: np.where((np.hypot(P[...,0]-c,P[...,1]-h)<.68)[...,None],nacar,claro["c"])
     for k in range(6):
-        h=8.6-k*2.7; c=2.3-.05*k; e.pon(e.disco((c,h,-1.5-.1*k),1.15+.07*k,.65,.1,giro(x=90)),"claro"); e.pon(e.disco((c,h,-2.2-.1*k),.65,.25,.1,giro(x=90)),"nacar")
-    e.pon(e.hueso((4.2,9,-.8),(4.4,-7.5,-.8),.35),"claro")
-    for h in (7,1.6,-4): e.pon(e.hueso((2.6,h,-.6),(4.4,h,-.8),.35),"claro")
-    for h in (-9.4,-7.0): e.pon(e.disco((-5.5,h,-2.6),1.3,.4,.1,giro(x=90)),"claro")
-    e.pon(e.hueso((-3.0,-2.0,0),(1.0,-1.4,0),.4),"claro")
-    return e,dict(oro=M((230,166,46),.8,metal=.55),claro=M((255,216,118),.8,metal=.4),dentro=M((146,88,24),.2),nacar=M((252,248,244),.6),boquilla=M((24,22,28),.7))
+        h=8.6-k*2.7; c=2.3-.05*k; l.tronco((c,h,-1.1),(c,h,-2.3-.1*k),1.2+.07*k,1.2+.07*k,claro,7,"b",None,llave(c,h))
+    l.tronco((4.2,9,-.8),(4.4,-7.5,-.8),.35,.35,claro,4,"ab")
+    for h in (7,1.6,-4): l.tronco((2.6,h,-.6),(4.3,h,-.8),.35,.35,claro,4,"")
+    for h in (-9.4,-7.0): l.tronco((-5.5,h,-2.2),(-5.5,h,-3.0),1.3,1.3,claro,7,"b",None,llave(-5.5,h))
+    l.tronco((-3.0,-2.0,0),(1.0,-1.4,0),.4,.4,claro,4,"")
+    return l,None
 
 def violin(con_arco=True):
     e=Escultura(((-9,-17,-5),(11,19,5)),DADO); x,y,z=(e.p[...,k] for k in range(3)); g=giro(x=90)
@@ -685,37 +761,55 @@ def arco_de_violin():
     e.pon(e.bloque((.2,17.0,0),(1.3,.75,.6),.25),"arco"); e.pon(e.bola((.55,-18.2,0),(.75,.75,.75)),"plata")
     return e,dict(arco=M((124,54,30),.5),crin=M((250,244,228),.2),negro=M((30,22,24),.5),nacar=M((246,240,232),.6),plata=M((206,214,228),.8,metal=.5))
 
-def acordeon():
-    e=Escultura(((-14,-11,-7),(14,11,7)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    # El fuelle, abierto en abanico.
-    ang=x*.02; ple=np.abs(((x/1.45)%2)-1); e.pon(np.maximum(np.maximum(np.abs(y)-(7.4+1.1*ple),np.abs(z)-(3.9+1.0*ple)),np.abs(x)-6.6)*.6,"fuelle")
-    e.tinta(np.maximum(np.maximum(.62-ple,np.abs(x)-6.4),e.d),"doblez")
-    for q in (-1,1):
-        e.pon(e.bloque((q*8.6,0,0),(2.3,9.2,5.4),.9),"caja"); e.pon(e.bloque((q*6.5,0,0),(.45,9.4,5.6),.2),"oro")
-        e.tinta(np.maximum(np.maximum(np.abs(np.abs(y)-7.6)-.35,np.abs(np.abs(x)-8.6)-1.5),np.maximum(z+5,e.d)),"oro")
-    # Rejilla con forma de estrella en los dos lados.
-    for q in (-1,1):
-        rr=np.hypot(x-q*8.7,y); e.tinta(np.maximum(np.maximum(np.minimum(np.abs(x-q*8.7)*2.6+np.abs(y),np.abs(x-q*8.7)+np.abs(y)*2.6)-3.4,z+5),e.d),"claro")
-    # Teclado, a un lado, y botones, al otro.
-    e.pon(e.bloque((11.6,0,-1.8),(1.3,8.8,1.7),.2),"negro")
-    for k in range(9): e.pon(e.bloque((11.9,-7.6+k*1.9,-3.7),(1.35,.78,.5),.15),"blanco")
-    for k in (0,1,3,4,5,7): e.pon(e.bloque((11.3,-6.65+k*1.9,-4.4),(.8,.45,.4),.1),"negro")
-    for i in range(2):
-        for k in range(6): e.pon(e.bola((-11.1-i*.3,-6.4+k*2.5+i*1.2,-3.0+i*1.6),(.7,.6,.6)),"blanco")
-    e.pon(e.tubo([(-8.4,8.6,1.5),(-4.5,10.2,2.2),(4.5,10.2,2.2),(8.4,8.6,1.5)],[.6,.7,.7,.6]),"cuero")
+def acordeon(que=None):
+    """@param que «teclas» y «botones», cada caja, o «pliegue», para dibujarlos por separado al tocarlo: entonces el fuelle es el mismo pliegue repetido (cliente/Agarre.java)"""
+    if que=="pliegue":
+        e=Escultura(((-2,-10,-6),(2,10,6)),DADO); x,y,z=(e.p[...,k] for k in range(3)); k=np.clip(np.round(np.abs(x)*2-.5),0,2)*.5
+        e.pon(np.maximum(np.maximum(np.abs(y)-(8.5-k),np.abs(z)-(4.9-k)),np.abs(x)-1.5),"fuelle"); e.tinta(np.maximum(np.abs(x)-.5,e.d),"doblez")
+        # Las esquinas, de metal.
+        e.tinta(np.maximum(np.maximum(7.0-np.abs(y),3.6-np.abs(z)),np.maximum(np.abs(x)-.5,e.d)),"oro")
+    else:
+        e=Escultura({None:((-14,-11,-7),(14,11,7)),"teclas":((5,-11,-7),(14,11,7)),"botones":((-14,-11,-7),(-5,11,7))}[que],DADO); x,y,z=(e.p[...,k] for k in range(3))
+        if que is None:
+            # El fuelle, abierto.
+            ple=np.abs(((x/1.45)%2)-1); e.pon(np.maximum(np.maximum(np.abs(y)-(7.4+1.1*ple),np.abs(z)-(3.9+1.0*ple)),np.abs(x)-6.6)*.6,"fuelle")
+            e.tinta(np.maximum(np.maximum(.62-ple,np.abs(x)-6.4),e.d),"doblez")
+        for q in {None:(-1,1),"teclas":(1,),"botones":(-1,)}[que]:
+            e.pon(e.bloque((q*8.6,0,0),(2.3,9.2,5.4),.9),"caja"); e.pon(e.bloque((q*6.5,0,0),(.45,9.4,5.6),.2),"oro")
+            # Un filete dorado alrededor, arriba y abajo.
+            e.tinta(np.maximum(np.maximum(np.abs(np.abs(y)-7.6)-.35,np.abs(np.abs(x)-8.6)-1.5),np.maximum(4.9-np.abs(z),e.d)),"oro")
+            e.tinta(np.maximum(np.maximum(np.abs(np.hypot(np.maximum(np.abs(np.abs(x)-8.7)-.6,0),np.maximum(np.abs(z)-2.6,0))-1.0)-.3,8.7-np.abs(y)),e.d),"oro")
+            # Rejilla con forma de estrella.
+            e.tinta(np.maximum(np.maximum(np.minimum(np.abs(x-q*8.7)*2.6+np.abs(y),np.abs(x-q*8.7)+np.abs(y)*2.6)-3.4,z+5),e.d),"claro")
+        if que!="botones":
+            # El teclado, y los registros, encima de su caja.
+            e.pon(e.bloque((11.6,0,-1.8),(1.3,8.8,1.7),.2),"negro")
+            for k in range(9): e.pon(e.bloque((11.9,-7.6+k*1.9,-3.7),(1.35,.78,.5),.15),"blanco")
+            for k in (0,1,3,4,5,7): e.pon(e.bloque((11.3,-6.65+k*1.9,-4.4),(.8,.45,.4),.1),"negro")
+        if que!="teclas":
+            for i in range(2):
+                for k in range(6): e.pon(e.bola((-11.1-i*.3,-6.4+k*2.5+i*1.2,-3.0+i*1.6),(.7,.6,.6)),"blanco")
+        if que=="botones":
+            # La correa de la mano.
+            e.pon(e.tubo([(-9.6,7.6,3.4),(-12.4,5.6,2.6),(-12.8,0,2.2),(-12.4,-5.6,2.6),(-9.6,-7.6,3.4)],[.6,.7,.8,.7,.6]),"cuero")
+        if que is None:
+            e.pon(e.tubo([(-8.4,8.6,1.5),(-4.5,10.2,2.2),(4.5,10.2,2.2),(8.4,8.6,1.5)],[.6,.7,.7,.6]),"cuero")
     return e,dict(fuelle=M((196,34,52),.2),doblez=M((250,226,170),.25),caja=M((156,20,42),.85,fino=20,dibujo=lambda x,y,z,g:1+.14*np.sin(x*1.1+y*.6+np.sin(y*.9))),oro=ORO,claro=M((255,224,140),.7,metal=.3),negro=M((26,22,30),.6),blanco=M((252,248,238),.6),cuero=CUERO)
 
 def keytar():
+    """Como se cuelga: el mástil, hacia la izquierda de quien toca; las teclas, abajo, con las graves junto al mástil, y los mandos, arriba."""
     e=Escultura(((-8,-19,-4),(8,20,4)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    e.pon(np.maximum(e.bloque((0,-6,0),(5.6,11.2,1.5),1.0),-e.bloque((-7.4,-17.5,0),(4,3.4,4),0,giro(z=35))),"cuerpo"); e.tinta(np.maximum(np.maximum(-(e.bloque((0,-6,0),(5.0,10.6,9),.8)),z+.9),e.d),"filo")
-    e.pon(e.bloque((-1.6,10.2,-.1),(1.5,7.6,1.1),.4),"cuerpo"); e.pon(e.bloque((-1.6,17.6,-.1),(2.2,1.9,1.2),.5),"negro"); e.pon(e.bloque((-1.6,17.6,-1.3),(1.4,.35,.25)),"luz")
-    # Las teclas, a lo largo.
-    e.pon(e.bloque((2.6,-6,-1.5),(2.9,10.2,.35)),"negro")
-    for k in range(11): e.pon(e.bloque((2.7,-15.1+k*1.82,-2.0),(2.5,.74,.45),.1),"blanco")
-    for k in (0,1,3,4,5,7,8,10): e.pon(e.bloque((1.5,-14.2+k*1.82,-2.65),(1.35,.45,.4),.1),"negro")
-    for k,c in enumerate(("b1","b2","b3","b4")): e.pon(e.bloque((-3.0,-12.6+k*2.1,-1.7),(1.1,.65,.35),.1),c)
-    e.pon(e.bloque((-3.0,-2.0,-1.6),(1.5,2.4,.25)),"pantalla"); e.tinta(np.maximum(np.maximum(np.abs(x+3.0+0*y)-1.1,np.abs(y+2-1.3*np.sin(x*3))-.4),np.maximum(z+1.5,e.d)),"luz")
-    for k in range(3): e.pon(e.disco((-1.6,6+k*2.4,-1.3),.7,.35,.1,giro(x=90)),("b1","b3","b4")[k])
+    e.pon(np.maximum(e.bloque((0,-6,0),(5.6,11.2,1.5),1.0),-e.bloque((7.4,-17.5,0),(4,3.4,4),0,giro(z=-35))),"cuerpo"); e.tinta(np.maximum(np.maximum(-(e.bloque((0,-6,0),(5.0,10.6,9),.8)),z+.9),e.d),"filo")
+    e.pon(e.bloque((1.6,10.2,-.1),(1.5,7.6,1.1),.4),"cuerpo"); e.pon(e.bloque((1.6,17.6,-.1),(2.2,1.9,1.2),.5),"negro"); e.pon(e.bloque((1.6,17.6,-1.3),(1.4,.35,.25)),"luz")
+    # Las teclas, a lo largo, desde un do.
+    e.pon(e.bloque((-2.6,-6,-1.5),(2.9,10.2,.35)),"negro")
+    for k in range(11): e.pon(e.bloque((-2.7,3.1-k*1.82,-2.0),(2.5,.74,.45),.1),"blanco")
+    for k in (0,1,3,4,5,7,8): e.pon(e.bloque((-1.5,2.2-k*1.82,-2.65),(1.35,.45,.4),.1),"negro")
+    for k,c in enumerate(("b1","b2","b3","b4")): e.pon(e.bloque((3.0,-12.6+k*2.1,-1.7),(1.1,.65,.35),.1),c)
+    e.pon(e.bloque((3.0,-2.0,-1.6),(1.5,2.4,.25)),"pantalla"); e.tinta(np.maximum(np.maximum(np.abs(x-3.0)-1.1,np.abs(y+2-1.3*np.sin(x*3))-.4),np.maximum(z+1.5,e.d)),"luz")
+    for k in range(3): e.pon(e.disco((1.6,5+k*2.1,-1.3),.7,.35,.1,giro(x=90)),("b1","b3","b4")[k])
+    # La palanca, al alcance del pulgar.
+    e.pon(e.disco((1.6,12.6,-1.15),1.3,.3,.1,giro(x=90)),"negro"); e.pon(e.bloque((1.6,12.6,-1.75),(.95,.4,.4),.15),"luz")
     return e,dict(cuerpo=M((250,250,255),.6),filo=M((255,62,148),0,luz=True),negro=M((26,24,38),.5),blanco=M((250,248,242),.5),luz=M((80,236,255),0,luz=True),pantalla=M((22,36,64),.4),b1=M((255,86,110),0,luz=True),b2=M((255,204,70),0,luz=True),b3=M((90,226,140),0,luz=True),b4=M((90,170,255),0,luz=True))
 
 def piano():
@@ -886,11 +980,10 @@ def costillar(tension=0.0):
     e.tinta(np.maximum(np.maximum(np.abs(y + 2.1) - .26, x + 5.6), np.maximum(e.d, 0 * z - 9)), "negro")
     # Cuerda de tendón.
     t = 5.2 + 7 * tension
-    for q in (-1, 1): e.pon(e.hilo((5.2, q * 19.2, 0), (t, 0, 0)), "cuerda")
     if tension:
         e.pon(e.hueso((t, 0, 0), (t - 15, 0, 0), .42), "asta"); e.pon(e.hueso((t - 14.6, 0, 0), (t - 17.4, 0, 0), 1.05, .1), "ojo")
         for s in (-1, 1): e.pon(e.bola((t - 1.4, s * .8, 0), (1.6, .75, .3), giro(z=-s * 20)), "pluma")
-    return e, dict(hueso=M((228, 216, 186), .2, dibujo=usado(.8), patina=(86, 60, 44)), hondo=M((96, 58, 50), .1), negro=M((26, 18, 22), 0), cuero=M((58, 30, 34), .2, dibujo=CUERO["dibujo"]), ojo=M((255, 66, 48), 0, luz=True), cuerda=M((186, 60, 56), .2), asta=M((64, 44, 44), .1), pluma=M((40, 34, 40), .1))
+    return Mixta(e, lambda l: [cuerda(l, (5.2, q * 19.2, 0), (t, 0, 0), M((186, 60, 56), .2)) for q in (-1, 1)]), dict(hueso=M((228, 216, 186), .2, dibujo=usado(.8), patina=(86, 60, 44)), hondo=M((96, 58, 50), .1), negro=M((26, 18, 22), 0), cuero=M((58, 30, 34), .2, dibujo=CUERO["dibujo"]), ojo=M((255, 66, 48), 0, luz=True), asta=M((64, 44, 44), .1), pluma=M((40, 34, 40), .1))
 
 def ancla():
     """Ancla de barco hundido, con cadena, percebes y algas."""
@@ -993,7 +1086,7 @@ ESPADA = dict(base="mano", gira=Z(-45), escala=0.56, corre=(0.9, 0.9, 0), inclin
 def espada(**k): return {**ESPADA, **k}
 def suelto(escala, **k): return dict(base="mano", gira=Z(-45), escala=escala, inclina=(14, 155, 25), **k)
 
-#: nombre: (escultura, cómo se sujeta)
+#: nombre: (escultura, cómo se sujeta, o None si la coloca cliente/Agarre.java)
 MODELOS = {
     "medianoche": (medianoche, espada()), "brasa": (brasa, espada()), "rey": (rey, espada()), "colmillo": (colmillo, espada()),
     "sarten": (sarten, espada(gira=Z(-45) @ VUELTA, inclina=(12, -20, -45))), "jamon": (jamon, espada(gira=Z(-45) @ VUELTA, inclina=(12, -20, -45))), "verbena": (verbena, espada()), "campanazo": (campanazo, espada()),
@@ -1013,7 +1106,10 @@ MODELOS = {
     "violin_1": (lambda: violin(False), "violin"), "violin_2": (arco_de_violin, "violin"), "gaita_1": (gaita_puesta, "gaita"),
     "electrica": (electrica, dict(suelto(0.6, alto=42, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))), "keytar": (keytar, dict(suelto(0.6, alto=41, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
     "piano": (piano, dict(base="objeto", gira=ejes(0, 90, 0), escala=0.2, alto=47, inclina=(20, 218, 0))),
+    "tambor_1": (lambda: tambor(True), None), "tambor_2": (palillo, None), "tambor_3": (correa, None), "maracas_1": (lambda: maracas("rojo"), None), "maracas_2": (lambda: maracas("verde"), None),
+    "triangulo_1": (lambda: triangulo(True), None), "triangulo_2": (baqueta, None), "castanuelas_1": (concha, None), "bocina_1": (lambda: bocina("cuerno"), None), "bocina_2": (lambda: bocina("pera"), None),
     "saxofon": (saxofon, suelto(0.5, alto=36, corre=(1, 1, 0))), "violin": (violin, suelto(0.5, alto=38, corre=(0, 0, 0))), "acordeon": (acordeon, suelto(0.5, alto=30, corre=(-1, -1, 0))),
+    "acordeon_1": (lambda: acordeon("teclas"), None), "acordeon_2": (lambda: acordeon("botones"), None), "acordeon_3": (lambda: acordeon("pliegue"), None),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
     "pollo_goma": (pollo, suelto(0.42, alto=34)), "dado": (dado, suelto(0.42, alto=20, primera={"escala": 0.8})), "bengala": (bengala, suelto(0.5, alto=36, corre=(1, 1, 0))), "traca": (traca, suelto(0.42, alto=38, primera={"escala": 0.7})),
@@ -1082,12 +1178,13 @@ def el_arco(q=6.5):
     g = np.stack((CUERDAS, -PASADA, np.cross(CUERDAS, -PASADA)), 1)
     return g, ROCE + PASADA * q - g @ (-1.2, -15.6, 0) * TALLA, TALLA
 
-def cruzada(alza, fuera, cae, caja, escala):
-    """Una guitarra delante del cuerpo. @param alza y fuera, los grados que el mástil sube y se separa @param cae los que la tapa mira hacia arriba @param caja dónde queda el centro de la caja"""
+def cruzada(alza, fuera, cae, caja, escala, centro=-10.5):
+    """Una guitarra, o el teclado, delante del cuerpo. @param alza y fuera, los grados que el mástil sube y se separa @param cae los que la tapa mira hacia arriba @param caja dónde queda el centro de la caja, que en la escultura está a la altura de «centro»"""
     a, f, c = np.radians((alza, fuera, cae))
     mastil = np.array((np.cos(a) * np.cos(f), -np.sin(a), -np.cos(a) * np.sin(f))); tapa = np.array((0, -np.sin(c), -np.cos(c))); tapa -= mastil * (mastil @ tapa); tapa /= np.linalg.norm(tapa)
     g = np.stack((np.cross(mastil, -tapa), mastil, -tapa), 1)
-    return g, np.array(caja) - g @ (0, -10.5, 0) * escala, escala
+    return g, np.array(caja) - g @ (0, centro, 0) * escala, escala
+TECLADO = cruzada(17, 24, 24, (-3.6, 9.0, -4.4), .56, -6)
 ESPANOLA, ELECTRICA = cruzada(26, 26, 18, (-3.4, 9.3, -4.1), .6), cruzada(32, 28, 12, (-3.4, 9.3, -4), .58)
 
 #: Los que se tocan llevándoselos a la boca o al hombro, con el modelo que se ve mientras tanto: cómo queda desde fuera y para quien lo toca. Los mueve cliente/Manos.java, que tiene los puntos a los que van las manos. «violin_2» es el arco.
@@ -1098,6 +1195,7 @@ SOPLADOS = {
     "violin_2": lambda: en_la_figura(*el_arco(), ((10.08, 24.68, 79.91), (-9.21, 2.83, -.98), .46)),
     "guitarra_1": lambda: en_la_figura(*ESPANOLA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
     "electrica_1": lambda: en_la_figura(*ELECTRICA, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
+    "keytar_1": lambda: en_la_figura(*TECLADO, ((139.68, 5.16, 109.66), (-6.9, .3, -3.07), .46), mano=CRUZADA),
     "gaita_1": lambda: en_la_figura(np.diag((-1., -1, 1)), (0, 0, 0), 1 / PUESTA, ((42, -18, 0), (-15.5, 5.68, 2.66), .648), CENTRO)}
 
 def ficha(nombre):
@@ -1149,7 +1247,7 @@ def tallar(nombre):
     e, p = MODELOS[nombre][0]()
     sol = escultor.SOL
     escultor.SOL = np.array(LUZ.get(nombre, sol)) / np.linalg.norm(LUZ.get(nombre, sol))
-    e.tallar(p)
+    e = e.tallar(p)
     escultor.SOL = sol
     return e
 
@@ -1193,8 +1291,9 @@ def main():
         e = tallar(n)
         cuantos, lado = e.escribir(f"arma/{n}", eje=CENTRO if n == "gaita_1" else (0, 0, 0))
         f = RES / f"models/item/arma/{n}.json"
-        d = json.loads(f.read_text()); d["display"] = posturas(**(MODELOS[postura][1] if isinstance(postura, str) else postura)); d["gui_light"] = "front"
-        d["display"].update(SOPLADOS[n]() if n in SOPLADOS else {})
+        d = json.loads(f.read_text()); d["gui_light"] = "front"
+        if postura is not None:
+            d["display"] = posturas(**(MODELOS[postura][1] if isinstance(postura, str) else postura)); d["display"].update(SOPLADOS[n]() if n in SOPLADOS else {})
         if n in ANILLAS:
             anilla(d, n)
         if n.removesuffix("_1") in CORDAJES:
@@ -1207,7 +1306,7 @@ def main():
         if f"{n}_1" in SOPLADOS and f"{n}_1" not in MODELOS:
             otra_postura(n, SOPLADOS[f"{n}_1"]())
         f = RES / f"items/arma/{n}.json"
-        if n in SOPLADOS:
+        if n in SOPLADOS or postura is None:
             pass  # Suelto, para que el juego lo pueda mover aparte.
         elif isinstance(postura, str):
             f.unlink()

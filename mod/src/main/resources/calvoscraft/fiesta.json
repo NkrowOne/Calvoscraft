@@ -263,6 +263,17 @@
   "fondo": 0.8,
   "alto": 0.76
  },
+ "cubitera": {
+  "e": 0.2819,
+  "alza": 0.42,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 15,
+  "puntos": 3072,
+  "ancho": 0.34,
+  "fondo": 0.34,
+  "alto": 0.84
+ },
  "cordon_vip": {
   "e": 0.4497,
   "alza": 0.535,
@@ -351,60 +362,60 @@
   "fondo": 0,
   "alto": 1
  },
+ "burbuja": {
+  "e": 0.3356,
+  "alza": 0.5,
+  "x": 0.5,
+  "z": 0.0,
+  "caras": 2,
+  "puntos": 2304,
+  "ancho": 1,
+  "fondo": 0,
+  "alto": 1
+ },
  "papel_0": {
-  "e": 3.3356,
-  "alza": 1.5,
+  "e": 4.0268,
+  "alza": 2.0,
   "x": -78.0,
-  "z": -18.0,
-  "caras": 22,
-  "puntos": 7168,
-  "ancho": 9.94,
-  "fondo": 7.94,
-  "alto": 3
- },
- "papel_1": {
-  "e": 3.3557,
-  "alza": 1.5,
-  "x": -78.0,
-  "z": -18.0,
-  "caras": 24,
-  "puntos": 7168,
-  "ancho": 10,
-  "fondo": 8,
-  "alto": 3
- },
- "papel_2": {
-  "e": 2.6846,
-  "alza": 1.5,
-  "x": -79.015,
   "z": -18.0,
   "caras": 21,
-  "puntos": 7168,
-  "ancho": 7.97,
+  "puntos": 11520,
+  "ancho": 12,
   "fondo": 8,
-  "alto": 3
+  "alto": 4
+ },
+ "papel_1": {
+  "e": 4.0168,
+  "alza": 2.0,
+  "x": -77.985,
+  "z": -18.5,
+  "caras": 13,
+  "puntos": 11520,
+  "ancho": 11.97,
+  "fondo": 9,
+  "alto": 4
+ },
+ "papel_2": {
+  "e": 4.0268,
+  "alza": 2.0,
+  "x": -78.0,
+  "z": -18.5,
+  "caras": 21,
+  "puntos": 11520,
+  "ancho": 12,
+  "fondo": 9,
+  "alto": 4
  },
  "papel_3": {
-  "e": 2.6846,
-  "alza": 1.5,
-  "x": -79.5,
-  "z": -18.0,
-  "caras": 17,
-  "puntos": 7168,
-  "ancho": 7,
-  "fondo": 8,
-  "alto": 3
- },
- "papel_4": {
-  "e": 2.6745,
-  "alza": 1.5,
+  "e": 3.0,
+  "alza": 2.0,
   "x": -79.985,
-  "z": -18.015,
-  "caras": 9,
-  "puntos": 7168,
-  "ancho": 5.97,
-  "fondo": 7.97,
-  "alto": 3
+  "z": -18.5,
+  "caras": 4,
+  "puntos": 11520,
+  "ancho": 7.97,
+  "fondo": 8.94,
+  "alto": 4
  },
  "foco_coral": {
   "e": 0.2685,

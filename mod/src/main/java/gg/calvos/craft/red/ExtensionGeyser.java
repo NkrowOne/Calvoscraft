@@ -135,6 +135,8 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "fichas");
 		this.entera(e, "cerdo", "cual", 5);
 		this.entera(e, "cerdo", "barro", 1);
+		this.entera(e, "cerdo", "flecha", 1);
+		this.entera(e, "cerdo", "puesto", 6);
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "pizarra", "p" + i, 14);
 		}
@@ -143,8 +145,10 @@ public final class ExtensionGeyser implements Extension {
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "marcador", "p" + i, 14);
 			this.entera(e, "marcador", "v" + i, 5);
+			this.entera(e, "marcador", "x" + i, 127);
 		}
 		this.entera(e, "marcador", "fase", 2);
+		this.entera(e, "marcador", "corre", 1);
 		this.giro(e, "marcador");
 		// Las máquinas del Casino (ver MaquinaMegaloot, MaquinaVeta, MaquinaCaida y Cifras).
 		for (String rodillo : new String[] {"a", "b", "c", "d", "e"}) {

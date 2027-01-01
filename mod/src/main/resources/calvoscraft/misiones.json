@@ -1125,7 +1125,7 @@
 			"capitulos": [
 				{
 					"titulo": "En busca de inspiración",
-					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a Musicalvos y a la Sala de Fiestas y dime qué se escucha.",
+					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a Musicalvos y al Party Club Sahur y dime qué se escucha.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -1135,9 +1135,9 @@
 						},
 						{
 							"tipo": "visita",
-							"que": "Escucha en la Sala de Fiestas",
+							"que": "Escucha en el Party Club Sahur",
 							"sitio": "SALA DE FIESTAS",
-							"dice": "En la Sala de Fiestas suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan."
+							"dice": "En el Party Club Sahur suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan."
 						}
 					]
 				},
