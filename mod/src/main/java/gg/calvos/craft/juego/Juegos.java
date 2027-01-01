@@ -132,7 +132,8 @@ public final class Juegos {
 	private static final int PAGA_JEFE = 120, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 220, PAGA_JEFE_SOLO = 50;
 	/** La primera victoria de cada día contra los esbirros, en grupo. No cuenta para el máximo diario. */
 	static final int PAGA_ESBIRROS = 300;
-	private static final int PAGA_GANAR = 100, PAGA_SEGUNDO = 75, PAGA_JUGAR = 50;
+	static final int PAGA_GANAR = 100;
+	private static final int PAGA_SEGUNDO = 75, PAGA_JUGAR = 50;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
 	private static final Set<String> PERMITIDOS = Set.of(

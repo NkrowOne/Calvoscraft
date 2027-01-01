@@ -232,6 +232,10 @@ public final class Parcelas {
 		/** El último día que leyó un evento o un consejo al entrar, y cuántos lleva (ver Consejos). */
 		public long diaConsejo;
 		public int consejos;
+		/** Lo que ha leído en el chat de lo que se puede hacer, los minutos que llevaba jugados la última vez y lo que ya ha probado. */
+		Map<String, Consejos.Leido> consejosLeidos = new HashMap<>();
+		int consejoEn;
+		Set<String> probados = new HashSet<>();
 		/** Si tiene el baúl entero, y cuántas veces lo ha ampliado (ver Baul). */
 		public boolean baul;
 		public int baulPasos;
