@@ -361,9 +361,21 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	/** Lo que se lee tras el primer clic en algo caro. @param cuanto lo que se paga, con su moneda */
-	protected final String otroClic(String cuanto) {
-		return (this.tactil ? "Tócalo otra vez para confirmar: " : "Confirma con otro clic: ") + cuanto + ".";
+	/** Lo que pasa a decir el botón de algo caro tras el primer clic: se confirma donde se acaba de pulsar. Arriba se lee lo que queda ({@link Compras#quedaran}). @param cuanto lo que se paga, con su moneda */
+	protected final String confirma(String cuanto) {
+		return (this.tactil ? "Confirmar por " : "Confirma" + CON_OTRO + ": ") + cuanto;
+	}
+
+	/** Lo mismo cuando no se paga nada. */
+	protected final String confirma() {
+		return this.tactil ? "Confirmar" : "Confirma" + CON_OTRO;
+	}
+
+	private static final String CON_OTRO = " con otro clic";
+
+	/** Para un botón estrecho: «Confirma: ¤900». */
+	protected static String breve(String texto) {
+		return texto.replace(CON_OTRO + ": ", ": ");
 	}
 
 	/** Un formulario se cierra solo al tocar un botón. */

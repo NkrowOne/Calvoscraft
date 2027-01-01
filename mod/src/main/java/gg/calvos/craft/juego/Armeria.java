@@ -336,7 +336,7 @@ public final class Armeria {
 			if (visto >= CARO && puede && !this.entero() && (a != this.armado || visto != this.acordado)) {
 				this.armado = a;
 				this.acordado = visto;
-				this.contestar(this.otroClic("¤" + Texto.numero(visto)));
+				this.contestar(Compras.quedaran(this.jugador, visto));
 				return;
 			}
 			this.armado = null;
@@ -501,7 +501,7 @@ public final class Armeria {
 				this.enFicha(v).colocar(a, v.clave.equals(this.elegida), cual.equals(this.confirma), () -> {
 					this.elegida = v.clave;
 					this.confirma = cual;
-					this.contestar("Vas a pagar ¤" + Texto.numero(v.precio) + ".");
+					this.contestar(Compras.quedaran(this.jugador, v.precio));
 				});
 			}
 			if (this.pestana == Pestana.BASICO || this.pestana == Pestana.ARMAS) {
@@ -544,7 +544,7 @@ public final class Armeria {
 
 		/** Fuera del catálogo: cada uno puede tener unos pocos, y no se revenden (ver Bases). */
 		private void paraLaBase(int hueco, ItemStack cual, int precio, String nota, IntFunction<String> comprar) {
-			String cuesta = precio == 0 ? "&aEl primero es gratis" : (this.saldo() >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio);
+			String cuesta = precio == 0 ? "&aEl primero es gratis" : this.pieza == hueco && this.acordado == precio ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (this.saldo() >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio);
 			String clave = "base/" + hueco;
 			this.vistas.put(clave, new Vista(clave, cual, this.llamado(cual), nota, precio, "", null, () -> {
 				this.pieza = 0;
@@ -556,7 +556,7 @@ public final class Armeria {
 					this.armado = null;
 					this.pieza = hueco;
 					this.acordado = precio;
-					this.contestar(this.otroClic("¤" + Texto.numero(precio)));
+					this.contestar(Compras.quedaran(this.jugador, precio));
 					return;
 				}
 				this.pieza = 0;
@@ -592,7 +592,12 @@ public final class Armeria {
 		}
 
 		private List<Component> notas(Articulo a, int precio) {
-			return Armeria.notas(this.jugador, a, precio);
+			List<Component> l = Armeria.notas(this.jugador, a, precio);
+			if (a == this.armado && precio == this.acordado) {
+				// En el sitio de su precio, que es lo que se está mirando.
+				l.set(0, linea("&a" + this.confirma("¤" + Texto.numero(precio))));
+			}
+			return l;
 		}
 	}
 

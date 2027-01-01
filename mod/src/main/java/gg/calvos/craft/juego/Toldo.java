@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** Lo que comparten los puestos de la plaza: el toldo con quien atiende, el monedero, los estantes y las etiquetas de los precios. Lo dibuja herramientas/puesto.py. */
 final class Toldo {
 	private static final Lamina LAMINA = new Lamina("menu_puesto.json", "puesto");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC2CEE8, APAGADO = 0x150A10;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC2CEE8, APAGADO = 0x150A10, CONFIRMA = 0x7FE09A, CASILLA = 0x3E9A62;
 	/** Donde se pone el objeto de la ficha. */
 	static final int PEANA = 64;
 	/** Los precios: los normales y los que no puede pagar. */
@@ -63,6 +63,11 @@ final class Toldo {
 		String letra = precio > 9_999 ? "minimo" : precio > 999 ? "mini" : "chico";
 		t.append(suelta("precios", fila, columna, 0xFFFFFF))
 			.append(LAMINA.centrar("puesto_" + letra + fila, precio > 9_999 ? 3.6 : precio > 999 ? 4.4 : 5.2, 19 + 18 * columna, String.valueOf(precio), color));
+	}
+
+	/** Espera el segundo clic: lo pide la etiqueta de la casilla que se acaba de pulsar. La frase entera sale al pasar por encima. */
+	static void confirma(MutableComponent t, int fila, int columna) {
+		t.append(suelta("precios", fila, columna, 0xFFFFFF)).append(LAMINA.centrar("puesto_minimo" + fila, 3.6, 19 + 18 * columna, "Confirma", CONFIRMA)).append(suelta("casillas", fila, columna, CASILLA));
 	}
 
 	/** No se puede comprar ahora. */

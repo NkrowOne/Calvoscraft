@@ -533,7 +533,11 @@ public final class Mercado {
 				case JUGADORES -> {
 					int n = this.pagina == 0 ? 1 : 0;
 					for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
-						Toldo.precio(t, n / 9, n % 9, v.precio, v.dueno.equals(yo) || tengo >= v.precio);
+						if (v.equals(this.armado)) {
+							Toldo.confirma(t, n / 9, n % 9);
+						} else {
+							Toldo.precio(t, n / 9, n % 9, v.precio, v.dueno.equals(yo) || tengo >= v.precio);
+						}
 						n++;
 					}
 				}
@@ -562,7 +566,7 @@ public final class Mercado {
 		private void cobrar(Object cual, int precio, Function<ServerPlayer, String> compra) {
 			if (precio >= CARO && !this.entero() && !cual.equals(this.armado) && Parcelas.cuenta(this.jugador.getUUID()).monedas >= precio) {
 				this.armado = cual;
-				this.contestar(this.otroClic("¤" + Texto.numero(precio)));
+				this.contestar(Compras.quedaran(this.jugador, precio));
 				return;
 			}
 			this.armado = null;
@@ -623,7 +627,7 @@ public final class Mercado {
 				f.colocar(a, clave.equals(this.elegida), cual.equals(this.armado), () -> {
 					this.elegida = clave;
 					this.armado = cual;
-					this.contestar((this.pestana == Pestana.VENDER ? "Candela te dará ¤" : "Vas a pagar ¤") + Texto.numero(f.precio()) + ".");
+					this.contestar(this.pestana == Pestana.VENDER ? "Candela te dará ¤" + Texto.numero(f.precio()) + "." : Compras.quedaran(this.jugador, f.precio()));
 				});
 			});
 			int paginas = Puestos.paginas(this.jugador.getUUID());
@@ -747,7 +751,7 @@ public final class Mercado {
 				if (a.nota != null) {
 					notas.add("&7" + a.nota);
 				}
-				notas.add((tengo >= precio ? "&e" : "&c") + "¤" + precio);
+				notas.add(cual.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (tengo >= precio ? "&e" : "&c") + "¤" + precio);
 				ItemStack i = a.muestra.apply(this.jugador);
 				if (enOferta(a)) {
 					notas.add("&aOferta del día: " + REBAJA + " % menos");
@@ -836,7 +840,7 @@ public final class Mercado {
 				boolean mio = v.dueno.equals(yo);
 				List<String> notas = mio
 					? List.of("&e¤" + v.precio, Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
-					: List.of("&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
+					: List.of(v.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(v.precio)) : "&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
 				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
 			}
 		}

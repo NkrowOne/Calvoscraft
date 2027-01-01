@@ -141,8 +141,8 @@ def barra(n):
 
 
 def boton(l, x, y, w, h, como):
-    """@param como oro, acero o gris"""
-    borde, a, b = {"oro": (BRONCE, CLARO, ORO2), "acero": ((120, 138, 172), (70, 84, 112), (42, 52, 74)), "gris": ((58, 66, 84), (38, 45, 60), (30, 36, 50))}[como]
+    """@param como oro, acero, gris o verde, que es el que espera el segundo clic"""
+    borde, a, b = {"oro": (BRONCE, CLARO, ORO2), "verde": ((36, 104, 60), (132, 222, 158), (74, 172, 104)), "acero": ((120, 138, 172), (70, 84, 112), (42, 52, 74)), "gris": ((58, 66, 84), (38, 45, 60), (30, 36, 50))}[como]
     l.caja(x, y + 1, w, h, 4.4, (7, 10, 18))
     l.caja(x, y, w, h, 4.4, borde)
     l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 3.7, tono(a, b, y - (3 if como == "oro" else 0), y + h))
@@ -154,10 +154,10 @@ def fila(y, x, w, h, como):
     return l.lista()
 
 
-def tarjeta(viva):
+def tarjeta(como):
     """Un trabajo: su objeto cae en la casilla de arriba, en el centro."""
     l = Lienzo(0, 71, ANCHO + 2, 37)
-    boton(l, 1, 72.4, ANCHO, TARJETA_ALTO, "acero" if viva else "gris")
+    boton(l, 1, 72.4, ANCHO, TARJETA_ALTO, como)
     return l.lista()
 
 
@@ -213,11 +213,11 @@ def main():
     h2 = Hoja("silueta1", [silueta(k) for k in range(4)], 54, letras, prov, "taller")
     trozos["puesto"] = [(h2 if k % 2 else h).en(k, 8 if k < 2 else 152) for k in range(4)]
     for donde, y in (("", PIE_Y), ("_hondo", PIE_HONDO)):
-        trozos["principal" + donde] = {c: pieza(fila(y, *PRINCIPAL, PIE_ALTO, c), 60, y - 1, f"principal{donde}_{c}") for c in ("oro", "gris")}
-        trozos["volver" + donde] = {c: pieza(fila(y, *VOLVER, PIE_ALTO, c), 4, y - 1, f"volver{donde}_{c}") for c in ("acero", "gris")}
-    trozos["comprar"] = {c: pieza(fila(PIE_HONDO, FUERA, ENTERO, PIE_ALTO, c), 4, PIE_HONDO - 1, f"comprar_{c}") for c in ("oro", "gris")}
-    h = Hoja("tarjeta", [tarjeta(True), tarjeta(False)], 71, letras, prov, "taller")
-    trozos["tarjetas"] = [{v: h.en(n, x - 1) for n, v in enumerate(("viva", "gris"))} for x in COLUMNAS]
+        trozos["principal" + donde] = {c: pieza(fila(y, *PRINCIPAL, PIE_ALTO, c), 60, y - 1, f"principal{donde}_{c}") for c in ("oro", "gris", "verde")}
+        trozos["volver" + donde] = {c: pieza(fila(y, *VOLVER, PIE_ALTO, c), 4, y - 1, f"volver{donde}_{c}") for c in ("acero", "gris", "verde")}
+    trozos["comprar"] = {c: pieza(fila(PIE_HONDO, FUERA, ENTERO, PIE_ALTO, c), 4, PIE_HONDO - 1, f"comprar_{c}") for c in ("oro", "gris", "verde")}
+    h = Hoja("tarjeta", [tarjeta(c) for c in ("acero", "gris", "verde")], 71, letras, prov, "taller")
+    trozos["tarjetas"] = [{v: h.en(n, x - 1) for n, v in enumerate(("viva", "gris", "verde"))} for x in COLUMNAS]
     estados = ("libre", "cara", "tope", "elegida", "vacia")
     for f in range(3):
         h = Hoja(f"mejora{f}", [mejora(c, MEJORAS[f]) for c in estados], int(MEJORAS[f]), letras, prov, "taller")
@@ -227,7 +227,7 @@ def main():
     h = [Hoja(f"pieza{k}", [p.crop((0, corte * k, p.width, corte if k == 0 else p.height)) for p in ps], 34 + 46 * k, letras, prov, "taller") for k in range(2)]
     trozos["piezas"] = [{c: h[0].en(n, x - 1) + h[1].en(n, x - 1) for n, c in enumerate(estados)} for x in COLUMNAS]
     (RES / "font/taller.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
-    textos = [("taller_uso", 6.2, 54), ("taller_pista", 6.2, 45.6), ("taller_pie", 7, PIE_Y + 9.8), ("taller_pie_hondo", 7, PIE_HONDO + 9.8), ("taller_tarjeta", 6.8, 94.4), ("taller_precio", 5.8, 101.2)]
+    textos = [("taller_uso", 6.2, 54), ("taller_pista", 6.2, 45.6), ("taller_pie", 7, PIE_Y + 9.8), ("taller_pie_hondo", 7, PIE_HONDO + 9.8), ("taller_pie_chico", 5.6, PIE_Y + 9.3), ("taller_pie_hondo_chico", 5.6, PIE_HONDO + 9.3), ("taller_tarjeta", 6.8, 94.4), ("taller_precio", 5.8, 101.2)]
     textos += [(f"taller_mejora{f}", 5.6, MEJORAS[f] + 7.5) for f in range(3)] + [(f"taller_mejora{f}_chica", 4.8, MEJORAS[f] + 7.3) for f in range(3)] + [(f"taller_coste{f}", 5.6, MEJORAS[f] + 14.2) for f in range(3)]
     textos += [(f"taller_pieza{n}", 6.2, 93 + 7.4 * n) for n in range(2)] + [("taller_cuesta", 7, 114.8)]
     textos += [("taller_titulo", 8.6, 147), ("taller_sub", 5.8, 156.6), ("taller_linea0", 6.6, 172), ("taller_linea1", 6.6, 181), ("taller_nombre", 8.6, 142.6)] + [(f"taller_encanto{n}", 6.6, 157 + 18.6 * n) for n in range(2)] + [(f"taller_que{n}", 5.8, 165 + 18.6 * n) for n in range(2)]

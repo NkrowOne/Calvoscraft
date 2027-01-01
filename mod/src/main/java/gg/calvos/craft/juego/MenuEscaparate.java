@@ -46,6 +46,7 @@ abstract class MenuEscaparate extends Botonera {
 	record Articulo(String clave, String nombre, String tipo, int color, String que, ItemStack icono, String vista, int tela, boolean suyo) {
 	}
 
+	/** Oro, lo principal; azul, lo demás que se puede hacer; gris, lo que ahora no. El verde solo lo lleva el botón que espera el segundo clic. */
 	enum Tono { ORO, VERDE, GRIS, AZUL }
 
 	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. */
@@ -136,23 +137,23 @@ abstract class MenuEscaparate extends Botonera {
 		return l.stream().filter(a -> a.clave.equals(this.elegido)).findFirst().orElse(l.getFirst());
 	}
 
-	/** Lo que dice el botón de comprar; tras el primer clic, que es para confirmar. @param cual lo mismo que en {@link #confirmado} */
-	protected final String paraComprar(String cual, int precio) {
-		return (cual.equals(this.armado) ? "Confirmar por ¤" : "Comprar por ¤") + Texto.numero(precio);
+	/** El botón de algo que se paga. Tras el primer clic en algo caro, él mismo pide el segundo: cambia de texto y de color donde se acaba de pulsar. @param cual lo mismo que en {@link #seguro} @param cuanto lo que se paga, con su moneda */
+	protected final Accion cobrar(String cual, String texto, String cuanto, Tono tono, Consumer<ServerPlayer> hacer) {
+		return cual.equals(this.armado) ? new Accion(this.confirma(cuanto), Tono.VERDE, hacer) : new Accion(texto, tono, hacer);
 	}
 
 	protected final int tengo() {
 		return Parcelas.cuenta(this.jugador.getUUID()).monedas;
 	}
 
-	/** @param cual lo que se confirma con otro clic @return si ya se puede cobrar */
-	protected final boolean confirmado(String cual, String cuanto) {
+	/** @param cual lo que se confirma con otro clic @param queda lo que se lee arriba mientras tanto @return si ya se puede cobrar */
+	protected final boolean seguro(String cual, String queda) {
 		if (cual.equals(this.armado)) {
 			this.armado = null;
 			return true;
 		}
 		this.armado = cual;
-		this.contestar(this.otroClic(cuanto));
+		this.contestar(queda);
 		return false;
 	}
 
@@ -245,8 +246,9 @@ abstract class MenuEscaparate extends Botonera {
 			}
 			t.append(LAMINA.en(d.getAsJsonObject("botones").getAsJsonArray(clase(x.tono)).get(k == 0 ? 0 : 1).getAsJsonArray().get(ancho ? 0 : 1).getAsString(), (int) c[0], (int) c[2] + 1, 0xFFFFFF));
 			String letra = "escaparate_boton" + (k == 0 ? 0 : 1);
-			boolean chica = LAMINA.ancho(x.texto, 7) > c[2] - 8;
-			t.append(LAMINA.centrar(letra + (chica ? "_chico" : ""), chica ? 6 : 7, c[0] + c[2] / 2, x.texto, tinta));
+			String texto = LAMINA.ancho(x.texto, 6) > c[2] - 8 ? breve(x.texto) : x.texto;
+			boolean chica = LAMINA.ancho(texto, 7) > c[2] - 8;
+			t.append(LAMINA.centrar(letra + (chica ? "_chico" : ""), chica ? 6 : 7, c[0] + c[2] / 2, texto, tinta));
 		}
 		return t;
 	}
