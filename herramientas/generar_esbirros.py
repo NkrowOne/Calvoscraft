@@ -64,7 +64,8 @@ def alcaide():
     f.hueso("puerta", "mano_b", (0, 0, 0), (-76, -8, -8))
     f.hueso("hoja", "puerta", (-1.5, 5.2, -6.4))  # la sujeta por detrás, por un asa: gire como gire, los nudillos no salen por delante
     f.hueso("llaves", "cadera", (-9.0, -1.4, -10.6), cuelga=dict(largo=(0, -8, 0), fuerza=110, freno=4, peso=0.9, suelo=4.5))
-    poner_piezas(f, "alcaide", {"cadera": "cadera", "torso": "torso", "cabeza": "cabeza", "mandibula": "mandibula", "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante", "mango": "mango", "bola": "bola",
+    f.hueso("grilletes", "cadera", (-4.6, -0.4, 12.2), cuelga=dict(largo=(0, -9, 0.4), fuerza=90, freno=4, peso=0.9, suelo=1.5))
+    poner_piezas(f, "alcaide", {"cadera": "cadera", "grilletes": "grilletes", "torso": "torso", "cabeza": "cabeza", "mandibula": "mandibula", "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante", "mango": "mango", "bola": "bola",
                                 "hoja": "puerta", "llaves": "llaves", "muslo0": "muslo", "muslo1": "muslo", "cana0": "cana", "cana1": "cana", "pie0": "pie", "pie1": "pie"})
 
     # Respira con todo el cuerpo y pasa el peso de una pierna a otra.
@@ -115,9 +116,10 @@ def alcaide():
         (1.0, {"cadera": dict(sitio=(0, -3.2, 0), giro=(0, 20, 0)), "torso": (-8, 56, 0), "cabeza": (4, -60, 0), "@mano_a": dict(en=(-25, 29, 22)), "mango": M(14, 132, 0), "mandibula": (-18, 0, 0)}),
         (1.2, {"cadera": dict(sitio=(0, -3.6, 0), giro=(0, -6, 0)), "torso": (-6, -10, 2), "cabeza": (6, 0, 0), "@mano_a": dict(en=(-33, 23, -4)), "mango": M(-4, 90, 0), "bola": dict(giro=M(0, 0, -66), peso=0.1)}, "golpe")],
         marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
-    # Agachado, para que la bola pase a la altura de un jugador.
-    vuelta = {"cadera": dict(sitio=(0, -4, 0), giro=(0, -10, 0)), "torso": (-4, -16, -2), "cabeza": (6, -14, 4), "@mano_a": dict(en=(-34, 21, -2)), "mango": M(-6, 90, 0), "bola": dict(giro=M(0, 0, -82), peso=0.0), "brazo_b": (-20, 0, 52), "ante_b": (-20, 0, 0), "mandibula": (-20, 0, 0)}
-    f.gesto("gira", [(0, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 3, 0)}), (0.265, {**vuelta, "@pie0": (0, 3, 0), "@pie1": (0, 0, 0), "cadera": dict(sitio=(0, -4.8, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, "@pie0": (0, 0, 0), "@pie1": (0, 3, 0)})], bucle=True, entra=0.12, ondas=0, mirada=0)
+    # Con el brazo estirado hacia abajo, para que la bola pase a la altura de un jugador, y el cuerpo echado hacia el otro lado.
+    vuelta = {"cadera": dict(sitio=(0.8, -1.2, 0), giro=(0, -10, 0)), "torso": (-4, -16, -5), "cabeza": (6, -14, 7), "@mano_a": dict(en=(-32.5, 20.5, -2)), "mango": M(-6, 90, 0), "bola": dict(giro=M(0, 0, -82), peso=0.0), "brazo_b": (-20, 0, 52), "ante_b": (-20, 0, 0), "mandibula": (-20, 0, 0)}
+    pisa = lambda a, b: {"@pie0": (1.5, a, -1), "@pie1": (-1.5, b, 1)}
+    f.gesto("gira", [(0, {**vuelta, **pisa(0, 3)}), (0.265, {**vuelta, **pisa(3, 0), "cadera": dict(sitio=(0.8, -1.9, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, **pisa(0, 3)})], bucle=True, entra=0.12, ondas=0, mirada=0)
     # Detrás de la puerta: avanza encogido, con ese hombro por delante, y acaba con un portazo.
     tapa = lambda baja, asoma: {"torso": (-13 - baja, 26, 0), "cabeza": (4 + baja, -24 + asoma, 0), "@mano_b": dict(en=(6, 25 - baja * 0.4, -29)), "puerta": M(3 + baja, 2, 0), "brazo_a": (-30, 0, -12), "ante_a": (10, 0, 0)}
     f.gesto("cubre", [(0, {}), (0.3, tapa(1, 0), "rebota"), (0.9, tapa(4, 5)), (1.5, tapa(1, -3))], anda=1, entra=0.15, mirada=0.4)
@@ -142,7 +144,7 @@ def tensa(d):
 
 
 def saetera():
-    f = Figura("saetera", escala=1.5, ancho=2.2, alto=5.5)
+    f = Figura("saetera", escala=1.7, ancho=2.4, alto=6.1)
     f.hueso("cuerpo", None, (0, 0, 0))
     dos_piernas(f, 3.4, 3.4, 9.6, 10, 2.05, dobla=11, z=0.4)
     f.hueso("torso", "cadera", (0, 0.3, 0))
@@ -238,11 +240,12 @@ def verdugo():
     f.hueso("torso", "cadera", (0, 2.8, 0))
     f.hueso("cabeza", "torso", (0, 21.4, -1.6))
     f.hueso("punta", "cabeza", (0, 12.4, 0.6), cuelga=dict(largo=(0, 7, 0.4), fuerza=120, freno=7, peso=0.0))
-    f.hueso("tela", "cadera", (0, -0.2, -8.6), cuelga=dict(largo=(0, -13, -0.6), fuerza=50, freno=6, peso=0.5, suelo=0.6, delante=(("cana0", 5.6), ("cana1", 5.6))))
+    f.hueso("tela", "cadera", (0, -0.2, -7.9), cuelga=dict(largo=(0, -13, -0.6), fuerza=50, freno=6, peso=0.5, suelo=0.6, delante=(("cana0", 5.6), ("cana1", 5.6))))
+    f.hueso("cola", "cadera", (0, -0.2, 7.9), (0, 180, 0), cuelga=dict(largo=(0, -13, -0.6), fuerza=44, freno=5, peso=0.5, suelo=0.6, detras=(("cana0", 4.6), ("cana1", 4.6), ("pie0", 4.6), ("pie1", 4.6))))
     brazo(f, "a", (12.6, 15.4, 0.4), 9.8, (0, -12.6, -1), (24, 0, -20), (36, 0, 6))
     f.hueso("hacha", "mano_a", (0, 0, 0), (-60, 62, 16))
     brazo(f, "b", (12.6, 15.4, 0.4), 9.8, (0, -12.6, -1), (-8, 0, 12), (18, 0, -4))
-    poner_piezas(f, "verdugo", {**{h: h for h in ("cadera", "torso", "cabeza", "punta", "tela", "hacha")}, **{h + n: h for h in ("muslo", "cana", "pie") for n in "01"}, "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante"})
+    poner_piezas(f, "verdugo", {**{h: h for h in ("cadera", "torso", "cabeza", "punta", "tela", "hacha")}, "cola": "tela", **{h + n: h for h in ("muslo", "cana", "pie") for n in "01"}, "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante"})
 
     # Acecha: hombros caídos, el hacha que se balancea y la cabeza que se ladea de golpe.
     f.marcha("reposo", 3.8, rumbo="quieto", claves=[
@@ -257,8 +260,8 @@ def verdugo():
     f.marcha("andar", 30, 4.2, {"pie0": 0.0, "pie1": 0.5}, [(0, paso(1)), (0.25, alto(1)), (0.5, paso(-1)), (0.75, alto(-1)), (1, paso(1))], alto=5, apoyo=0.54, punta=24, retraso={"cabeza": 0.04, "brazo_a": 0.07, "brazo_b": 0.05, "hacha": 0.1})
     girarse(f, 1.1, 3)
     f.mira("cabeza", 0.75, 30, 55).mira("torso", 0.25, 10, 20)
-    f.muelle("tela", "gx", fuerza=40, freno=6, sube=-2, tope=45).muelle("tela", "gz", fuerza=36, freno=5, lado=4, giro=6, tope=25).muelle("punta", "gx", fuerza=70, freno=6, frente=-4, sube=2, tope=30)
-    f.onda("tela", "gx", 1.4, 0.4).onda("punta", "gz", 2.0, 0.5)
+    f.muelle("tela", "gx", fuerza=40, freno=6, sube=-2, tope=45).muelle("tela", "gz", fuerza=36, freno=5, lado=4, giro=6, tope=25).muelle("cola", "gx", fuerza=36, freno=5, frente=4, sube=-2, tope=45).muelle("cola", "gz", fuerza=34, freno=5, lado=-4, giro=-7, tope=25).muelle("punta", "gx", fuerza=70, freno=6, frente=-4, sube=2, tope=30)
+    f.onda("tela", "gx", 1.4, 0.4).onda("cola", "gx", 1.8, 0.37, 0.4).onda("punta", "gz", 2.0, 0.5)
 
     # El tajo: lleva el hacha atrás, gira la cadera, el torso y el brazo, en ese orden, y se pasa de largo.
     f.gesto("tajo", [
