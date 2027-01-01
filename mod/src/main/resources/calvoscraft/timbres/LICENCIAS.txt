@@ -18,7 +18,7 @@ Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
 Pandereta: el_boss, 625651.
 Cencerro: Zott820, 213125.
 Bocina: loganzsound, 774253.
-Acordeón (acordeon.lenguetas, medido): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
+Acordeón (medido): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
 Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
 
 La guitarra eléctrica se calcula entera, sin grabaciones de nadie.
