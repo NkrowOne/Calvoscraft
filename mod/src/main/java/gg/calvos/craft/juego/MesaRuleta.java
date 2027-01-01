@@ -121,6 +121,12 @@ final class MesaRuleta {
 		return casilla < DOCENA ? PAGA_NUMERO : casilla < PAR ? PAGA_DOCENA : PAGA_SENCILLA;
 	}
 
+	/** Lo mismo, para leerlo. */
+	static String premio(int casilla) {
+		int veces = paga(casilla);
+		return "recibes " + (veces == PAGA_DOCENA ? "el triple de lo que pongas" : veces == PAGA_SENCILLA ? "el doble de lo que pongas" : veces + " veces lo que pongas");
+	}
+
 	/** Lo que recibe por todo lo que ha puesto si sale ese número. */
 	static int paga(int[] pone, int n) {
 		int recibe = 0;
@@ -358,7 +364,7 @@ final class MesaRuleta {
 				this.sonar(a.quien, gana >= 10 * a.total() ? "pleno" : gana > 0 ? "gana" : a.recibe > 0 ? "empate" : "pierde", 0.9F, gana > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value());
 				Casino.premio(a.quien, JUEGO, gana, encima);
 			}
-			this.menus().forEach(m -> m.seguir("Sale el " + this.numero + ". " + (this.numero == 0 ? "Hoy cobro yo." : "Hagan sus apuestas."), false));
+			this.menus().forEach(m -> m.seguir("Sale el " + this.numero + ". " + (this.numero == 0 && this.apuestas.stream().allMatch(a -> a.recibe == 0) ? "Hoy cobro yo." : "Hagan sus apuestas."), false));
 		}
 
 		private void recoger() {
