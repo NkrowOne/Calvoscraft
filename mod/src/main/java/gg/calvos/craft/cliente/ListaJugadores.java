@@ -26,7 +26,7 @@ public final class ListaJugadores {
 	private static final int UNA_COLUMNA = 12;
 	/** Con menos ancho no cabría un nombre largo. */
 	private static final int ESTRECHA = 160;
-	private static final int LUGAR_ICONO = 16, LAUNCHER_ICONO = 15, ESCUDO = 14;
+	private static final int LUGAR_ICONO = 16, LAUNCHER_ICONO = 15, ESCUDO = 14, AMIGO = 17;
 	/** En dos líneas, para que quepa en cualquier fila. */
 	private static final String[] LAUNCHER = {"Launcher", "CalvosCraft"};
 	/** Lo que tarda en aparecer, en milisegundos. */
@@ -118,7 +118,7 @@ public final class ListaJugadores {
 		ultimo = ahora;
 		float falta = 1 - Math.min(1, (ahora - inicio) / ENTRADA);
 		falta *= falta * falta;
-		List<PlayerInfo> jugadores = mc.player.connection.getListedOnlinePlayers().stream().sorted(Comparator.comparing(j -> j.getProfile().name(), String.CASE_INSENSITIVE_ORDER)).toList();
+		List<PlayerInfo> jugadores = mc.player.connection.getListedOnlinePlayers().stream().sorted(Comparator.comparing((PlayerInfo j) -> !ficha(j).amigo()).thenComparing(j -> j.getProfile().name(), String.CASE_INSENSITIVE_ORDER)).toList();
 		if (mc.gui.screen() == null) {
 			g.blurBeforeThisStratum(); // Una ventana abierta ya desenfoca, y el juego solo lo permite una vez.
 		}
@@ -191,7 +191,7 @@ public final class ListaJugadores {
 	/** Hasta el final del título. */
 	private static int anchoNombre(Pintor p, PlayerInfo j) {
 		ListaPayload.Jugador f = ficha(j);
-		return 6 + FILA - 10 + 8 + (f.admin() ? ESCUDO : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 6);
+		return 6 + FILA - 10 + 8 + (f.admin() ? ESCUDO : 0) + (f.amigo() ? AMIGO : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 6);
 	}
 
 	private static boolean conLauncher() {
@@ -209,7 +209,7 @@ public final class ListaJugadores {
 	/** Quien acaba de llegar puede salir antes de que el servidor cuente algo de él. */
 	private static ListaPayload.Jugador ficha(PlayerInfo j) {
 		UUID id = j.getProfile().id();
-		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, "", 0));
+		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, false, "", 0));
 	}
 
 	/** La barra de desplazamiento, y un velo donde la lista continúa. */
@@ -289,6 +289,10 @@ public final class ListaJugadores {
 				p.texto("gruesa_8", LAUNCHER[0], fin + LAUNCHER_ICONO + 5, centro - 1.5F, SUAVE);
 				p.texto("gruesa_8", LAUNCHER[1], fin + LAUNCHER_ICONO + 5, centro + 7, ORO);
 			}
+		}
+		if (f.amigo()) {
+			p.imagen("amigo", tx, centro - 7, 14, 14, VERDE);
+			tx += AMIGO;
 		}
 		if (f.admin()) {
 			p.imagen("escudo", tx, centro - 6, 12, 12, 0xFFFFFFFF);

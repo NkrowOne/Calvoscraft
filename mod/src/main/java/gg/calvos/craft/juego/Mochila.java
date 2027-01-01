@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -378,7 +377,7 @@ public final class Mochila extends Item implements PolymerItem {
 		Inventory i = j.getInventory();
 		int libre = i.getFreeSlot();
 		if (libre < 0) {
-			j.sendSystemMessage(Texto.de("&cTienes el inventario lleno"), true);
+			j.sendSystemMessage(Texto.de("&c" + Compras.LLENO), true);
 			return false;
 		}
 		ItemStack antes = i.getItem(PUESTA);
@@ -458,6 +457,10 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	/** El comando /mochila. */
+	static boolean lleva(ServerPlayer j) {
+		return !suya(j).isEmpty();
+	}
+
 	static void abrir(ServerPlayer j) {
 		ItemStack i = suya(j);
 		if (Obra.impide(j)) {
@@ -476,7 +479,7 @@ public final class Mochila extends Item implements PolymerItem {
 
 	private static void abrir(ServerPlayer j, ItemStack i) {
 		if (Combate.enCombate(j)) {
-			j.sendSystemMessage(Texto.de("&cNo puedes abrir la mochila en combate"), true);
+			j.sendSystemMessage(Texto.de("&cEstás en combate: no puedes abrir la mochila"), true);
 			return;
 		}
 		int hueco = hueco(j, i);
@@ -519,7 +522,7 @@ public final class Mochila extends Item implements PolymerItem {
 		private boolean lista;
 
 		Hoja(ServerPlayer j, ItemStack de, int hueco) {
-			super(HUECOS[aspecto(de).talla] + 9);
+			super(Botonera.filasDeCofre(j, HUECOS[aspecto(de).talla]) * 9);
 			this.jugador = j;
 			this.de = de;
 			this.hueco = hueco;
@@ -666,12 +669,11 @@ public final class Mochila extends Item implements PolymerItem {
 	}
 
 	private static final class Ventana extends ChestMenu {
-		private static final List<MenuType<ChestMenu>> TIPOS = List.of(MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4);
 		private final Hoja hoja;
 		private final boolean dibujado;
 
 		Ventana(int id, Inventory inventario, Hoja h) {
-			super(TIPOS.get(h.aspecto.talla), id, inventario, h, h.cabe() / 9 + 1);
+			super(Botonera.cofre(h.getContainerSize() / 9), id, inventario, h, h.getContainerSize() / 9);
 			this.hoja = h;
 			this.dibujado = dibujado(h.jugador);
 			for (int i = 0; i < h.cabe(); i++) {
@@ -696,7 +698,8 @@ public final class Mochila extends Item implements PolymerItem {
 			Aspecto a = h.aspecto;
 			String nombre = h.de.has(DataComponents.CUSTOM_NAME) ? h.de.getHoverName().getString() : "Mochila " + TALLAS.get(a.talla);
 			if (!dibujado(h.jugador)) {
-				return Texto.de("&0" + nombre + " &8· " + a.huecos() + " huecos");
+				// En Bedrock, el paquete reconoce la mochila por su frase: herramientas/generar_contenedores_bedrock.py.
+				return Texto.de(Formularios.usa(h.jugador) ? "&f" + nombre + "\n&f" + a.huecos() + " huecos para llevar contigo" : "&0" + nombre + " &8· " + a.huecos() + " huecos");
 			}
 			var capas = LAMINA.datos.getAsJsonObject("figuras").getAsJsonArray(a.estilo).get(a.talla).getAsJsonArray();
 			MutableComponent t = Component.empty()
@@ -740,23 +743,38 @@ public final class Mochila extends Item implements PolymerItem {
 				}
 				return;
 			}
-			ItemStack nada = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
-			nada.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
-			for (int c = 0; c < 9; c++) {
-				this.hoja.setItem(pie + c, c == 0 ? ordenar : c == 2 ? repetidos : c == 6 ? espalda : c == 8 && recoge > 0 ? suelo : nada.copy());
+			if (Formularios.usa(this.hoja.jugador)) { // Con nombres cortos: se leen dentro del botón.
+				ordenar = Botonera.enCofre(Items.BOOK, "Ordenar", false);
+				repetidos = Botonera.enCofre(Items.HOPPER, "Guardar repetidos", false);
+				espalda = Botonera.enCofre(Items.LEATHER_CHESTPLATE, puesta ? "Quitártela" : "Ponértela", false);
+				suelo = Botonera.enCofre(Items.DYE.pick(recoge == 2 ? DyeColor.LIME : DyeColor.GRAY), recoge == 2 ? "Recoger: activado" : "Recoger: en pausa", recoge == 2);
+			}
+			for (int c = 0; pie + c < this.hoja.getContainerSize(); c++) {
+				ItemStack i = switch (this.cual(c)) {
+					case 0 -> ordenar;
+					case 1 -> repetidos;
+					case 2 -> espalda;
+					case 3 -> suelo;
+					default -> Botonera.cerrada(this.hoja.jugador);
+				};
+				this.hoja.setItem(pie + c, i);
 			}
 		}
 
 		/** Qué botón ocupa esa casilla del pie: ordenar, guardar repetidos, ponérsela o recoger; -1 si ninguno. */
 		private int cual(int c) {
 			if (!this.dibujado) {
+				if (Formularios.usa(this.hoja.jugador)) {
+					int k = this.hoja.cabe() + c - Botonera.plaza(this.hoja.getContainerSize(), 0);
+					return k < 0 || k > 3 || k == 3 && recoge(this.hoja.de) == 0 ? -1 : k;
+				}
 				return c == 0 ? 0 : c == 2 ? 1 : c == 6 ? 2 : c == 8 && recoge(this.hoja.de) > 0 ? 3 : -1;
 			}
 			return c < 2 ? 0 : c < 5 ? 1 : c < 7 || recoge(this.hoja.de) == 0 ? 2 : 3;
 		}
 
 		private boolean boton(int hueco) {
-			return hueco >= this.hoja.cabe() && hueco < this.hoja.cabe() + 9;
+			return hueco >= this.hoja.cabe() && hueco < this.hoja.getContainerSize();
 		}
 
 		/** Si ese clic movería la propia mochila: abierta, no se mueve de su sitio. */
@@ -829,7 +847,7 @@ public final class Mochila extends Item implements PolymerItem {
 			}
 			ItemStack que = s.getItem();
 			int cabe = this.hoja.cabe(), antes = que.getCount();
-			boolean mueve = hueco < cabe ? this.moveItemStackTo(que, cabe + 9, this.slots.size(), true) : this.moveItemStackTo(que, 0, cabe, false);
+			boolean mueve = hueco < cabe ? this.moveItemStackTo(que, this.hoja.getContainerSize(), this.slots.size(), true) : this.moveItemStackTo(que, 0, cabe, false);
 			if (mueve && que.getCount() != antes) {
 				s.setByPlayer(que.isEmpty() ? ItemStack.EMPTY : que);
 			}

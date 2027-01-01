@@ -1,5 +1,6 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -11,6 +12,7 @@ import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
+import gg.calvos.craft.juego.VentanasDeMods;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,6 +48,12 @@ abstract class ServerPlayerMixin {
 			Propio.alBaul((ServerPlayer) (Object) this, objeto);
 			cir.setReturnValue(null);
 		}
+	}
+
+	/** Las ventanas de los mods con dibujo, sin él para quien no puede verlo. */
+	@ModifyExpressionValue(method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/MenuProvider;getDisplayName()Lnet/minecraft/network/chat/Component;"))
+	private Component calvoscraft$titulo(Component titulo) {
+		return VentanasDeMods.para((ServerPlayer) (Object) this, titulo);
 	}
 
 	/** El Centinela, las torretas y el instrumento que se prueba no se tiran. */

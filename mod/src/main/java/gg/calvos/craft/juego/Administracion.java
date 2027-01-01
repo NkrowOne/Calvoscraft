@@ -113,6 +113,11 @@ final class Administracion {
 			&e/unban Nick
 			&e/clear Nick &fvacía su inventario
 			&e/clear deshacer Nick &fdevuelve cada objeto a su hueco""", "name_tag"},
+		new String[] {"Recuento", """
+			&fEn &eRecuento &fves cuántas personas distintas entran, con qué juegan y qué parcelas quedan. Quien ha unido sus cuentas de Java y Bedrock cuenta una sola vez.
+			&eCuántos vuelven &freúne a los jugadores nuevos por la semana en que llegaron. &aAl día siguiente &fson los que entraron el día después del primero, y &aA la semana&f, los que entraron entre 7 y 13 días después.
+			&ePrimeros pasos &fmuestra qué sellos del pasaporte consiguen los jugadores nuevos. Si casi nadie logra uno, conviene revisarlo.
+			&eA qué horas &fseñala cuándo hay más gente a la vez.""", "target"},
 		new String[] {"Deshacer destrozos", """
 			&f1. Ve al lugar del destrozo y abre &eDestrozos&f.
 			&f2. Pulsa &eInspeccionar bloques &fy haz clic en uno: verás quién lo cambió.
@@ -263,8 +268,8 @@ final class Administracion {
 		if (t == null) {
 			return que + (Parcelas.libre(p) ? "&alibre&f." : "&etodavía no está disponible&f.");
 		}
-		String amigos = t.amigos.isEmpty() ? "ninguno" : t.amigos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "));
-		return que + "de &6" + Parcelas.nombre(t.dueno) + "&f. Amigos: &7" + amigos + "&f.";
+		String otros = t.permisos.isEmpty() ? "nadie más" : t.permisos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "));
+		return que + "de &6" + Parcelas.nombre(t.dueno) + "&f. También construye: &7" + otros + "&f.";
 	}
 
 	static int consultar(CommandSourceStack fuente, Plano.Parcela p) {
@@ -380,6 +385,10 @@ final class Administracion {
 				.then(literal("plaza").then(jugador((j, id) -> plaza(j, id))))
 				.then(literal("clave").then(jugador((j, id) -> clave(j, id, false)).then(seguro((j, id) -> clave(j, id, true)))))
 				.then(literal("economia").executes(c -> Comandos.con(c, (j, x) -> economia(j, null))))
+				.then(literal("recuento").executes(c -> Comandos.con(c, (j, x) -> Recuento.abrir(j)))
+					.then(literal("vuelven").executes(c -> Comandos.con(c, (j, x) -> Recuento.vuelven(j))))
+					.then(literal("pasos").executes(c -> Comandos.con(c, (j, x) -> Recuento.pasos(j))))
+					.then(literal("horas").executes(c -> Comandos.con(c, (j, x) -> Recuento.horas(j)))))
 				.then(literal("regalar")
 					.then(literal("confirmar").then(resto("cuantas").executes(c -> Comandos.con(c, (j, x) -> regalar(j, leer(x, "cuantas"), true)))))
 					.then(resto("cuantas").executes(c -> Comandos.con(c, (j, x) -> regalar(j, leer(x, "cuantas"), false)))))
@@ -554,7 +563,7 @@ final class Administracion {
 		return Arrays.stream(l).flatMap(List::stream).toList();
 	}
 
-	private static Cifra libres(Plano.Tamano t) {
+	static Cifra libres(Plano.Tamano t) {
 		return new Cifra(switch (t) {
 			case PEQUENA -> "Pequeñas libres";
 			case MEDIANA -> "Medianas libres";
@@ -568,6 +577,7 @@ final class Administracion {
 			deJugador(j.getGameProfile().name(), "&lJugadores", "&7Monedas, inventario y sanciones", ANCHO, orden("/admin jugadores")),
 			boton("grass_block", "&lParcelas", "&7Consultar, asignar y liberar", ANCHO, orden("/admin parcelas")),
 			boton("calvoscraft:premio_monedas", "&lMonedas", "&7Balance del servidor y regalos", ANCHO, orden("/admin economia")),
+			boton("target", "&lRecuento", "&7Cuántos entran y cuántos vuelven", ANCHO, orden("/admin recuento")),
 			boton("tnt", "&lDestrozos", "&7Ver quién ha sido y deshacerlos", ANCHO, orden("/admin destrozos")),
 			boton("command_block", "&lServidor", "&7Estado, anuncios, hora y tiempo", ANCHO, orden("/admin servidor")),
 			boton("ender_eye", "&lMi modo", "&7Construir, creativo e invisible", ANCHO, orden("/admin modo")),
@@ -769,7 +779,7 @@ final class Administracion {
 		));
 		if (t != null) {
 			String n = Parcelas.nombre(t.dueno);
-			cuerpo.add(texto("&fPueden construir en ella: &e" + (t.amigos.isEmpty() ? "solo su dueño" : t.amigos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "))) + "&f."));
+			cuerpo.add(texto("&fPueden construir en ella: &e" + (t.permisos.isEmpty() ? "solo su dueño" : t.permisos.stream().map(Parcelas::nombre).sorted().collect(Collectors.joining(", "))) + "&f."));
 			botones.add(deJugador(n, n, "&7Dueño · Abrir su ficha", ANCHO, orden("/admin jugador " + n)));
 		} else if (Parcelas.libre(p)) {
 			campos = List.of(campo("nombre", "Nombre del nuevo dueño"));
@@ -890,7 +900,7 @@ final class Administracion {
 		);
 	}
 
-	private static String decimal(double n) {
+	static String decimal(double n) {
 		return String.format(Locale.ROOT, "%.1f", n).replace('.', ',');
 	}
 

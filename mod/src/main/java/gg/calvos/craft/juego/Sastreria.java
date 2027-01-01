@@ -102,6 +102,11 @@ final class Sastreria {
 		}
 
 		@Override
+		protected String detalle(Articulo a) {
+			return this.pestana == COMPLEMENTOS ? "" : this.deLaClave(a.clave()).huecos() + " huecos";
+		}
+
+		@Override
 		protected Puesta puesta(Articulo a) {
 			if (this.pestana == COMPLEMENTOS) {
 				return new Puesta(this.jugador.getUUID(), Feria.de(a.clave()).modelo().substring(CalvosCraft.ID.length() + 1), Espalda.SIN_TINTE, 0);
@@ -129,7 +134,7 @@ final class Sastreria {
 			Accion comprar = this.pagar("Comprar por ¤" + Texto.numero(precio), "mochila " + a.clave(), precio, () -> MenuMochila.comprar(this.jugador, cual));
 			List<Accion> l = new ArrayList<>(List.of(comprar));
 			ItemStack mejorable = Mochila.mejorable(this.jugador);
-			boolean dos = !suya.isEmpty() && !mejorable.isEmpty();
+			boolean dos = this.tactil || !suya.isEmpty() && !mejorable.isEmpty(); // En Bedrock van siempre a media altura.
 			if (!suya.isEmpty()) {
 				int talla = Mochila.aspecto(suya).talla() + 1, otro = Mochila.PRECIOS[talla];
 				l.add(this.pagar(dos ? "Ampliar a " + Mochila.HUECOS[talla] + " por ¤" + otro : "Ampliar la mía a " + Mochila.HUECOS[talla] + " huecos por ¤" + Texto.numero(otro), "ampliar " + talla, otro, () -> MenuMochila.ampliar(this.jugador, suya)));
@@ -141,11 +146,11 @@ final class Sastreria {
 		}
 
 		private Accion pagar(String texto, String que, int precio, java.util.function.Supplier<String> hacer) {
-			int falta = precio - this.tengo();
-			return new Accion(texto, falta > 0 ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : que.equals("mejora") ? Tono.AZUL : Tono.VERDE, j -> {
-				if (falta > 0) {
-					this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
-				} else if (precio < CARO || this.confirmado(que, "¤" + Texto.numero(precio))) {
+			boolean llega = this.tengo() >= precio;
+			return this.cobrar(que, texto, "¤" + Texto.numero(precio), !llega ? Tono.GRIS : que.startsWith("mochila") ? Tono.ORO : Tono.AZUL, j -> {
+				if (!llega) {
+					this.contestar(Compras.faltan(j, precio));
+				} else if (precio < CARO || this.seguro(que, Compras.quedaran(j, precio))) {
 					this.contestar(hacer.get());
 				}
 			});

@@ -1006,11 +1006,20 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/misiones_semanal.png",
+   "height": 16,
+   "ascent": -95,
+   "chars": [
+    "\ue4d3\ue4d4\ue4d5\ue4d6\ue4d7\ue4d8\ue4d9\ue4da\ue4db\ue4dc\ue4dd\ue4de\ue4df\ue4e0"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/misiones_curso2.png",
    "height": 8,
    "ascent": -130,
    "chars": [
-    "\ue4d3"
+    "\ue4e1"
    ]
   }
  ]

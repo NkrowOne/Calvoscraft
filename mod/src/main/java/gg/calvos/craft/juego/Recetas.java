@@ -401,17 +401,16 @@ final class Recetas {
 	// --- La ventana de entrada ---------------------------------------------------------------------------
 
 	static void abrir(ServerPlayer j) {
-		if (RecetasBedrock.usa(j)) {
-			RecetasBedrock.abrir(j);
-			return;
-		}
 		portada(j, "&fDescubre cómo se fabrica cualquier objeto del servidor.");
 	}
 
 	private static void portada(ServerPlayer j, String frase) {
 		List<ActionButton> l = new ArrayList<>();
-		l.add(Ventanas.principal(Ventanas.boton("spyglass", "&lBuscar", null, 320, Ventanas.plantilla("recetas $(objeto)"))));
-		l.add(Ventanas.boton("crafting_table", "&fPuedo fabricar ahora", "&7Con los materiales que llevas encima", 320, Ventanas.orden("/recetas tema ahora")));
+		l.add(Ventanas.principal(Ventanas.boton("spyglass", "&lBuscar", null, 155, Ventanas.plantilla("recetas $(objeto)"))));
+		l.add(Ventanas.boton("crafting_table", "&fPuedo fabricar ahora", "&7Con los materiales que llevas encima", 155, Ventanas.orden("/recetas tema ahora")));
+		if (RecetasBedrock.usa(j)) {
+			l.add(Ventanas.boton("bookshelf", "&fTodos los objetos", "&7La lista completa, por páginas", 155, Ventanas.orden("/recetas todas")));
+		}
 		for (Tema t : Tema.values()) {
 			l.add(Ventanas.boton(t.icono + ";fondo=" + t.foto, "&f" + t.nombre, "&7" + t.ayuda, 155, Ventanas.orden("/recetas tema " + t.name().toLowerCase(Locale.ROOT))));
 		}
@@ -425,17 +424,18 @@ final class Recetas {
 	}
 
 	static void escrito(ServerPlayer j, String que) {
-		if (RecetasBedrock.usa(j)) {
-			RecetasBedrock.buscar(j, que);
-			return;
-		}
 		if (Ordenes.llana(que.strip()).isEmpty()) {
 			abrir(j);
 			return;
 		}
 		List<Objeto> l = buscar(j, que);
 		if (l.isEmpty()) {
-			portada(j, "&fNo hay ninguna receta con «" + Escritura.limpio(que.strip()) + "». Prueba con una palabra más corta.");
+			String frase = "&fNo hay ninguna receta con «" + Escritura.limpio(que.strip()) + "». Prueba con una palabra más corta.";
+			if (RecetasBedrock.usa(j)) {
+				RecetasBedrock.otra(j, frase);
+				return;
+			}
+			portada(j, frase);
 		} else if (l.size() == 1) {
 			MenuRecetas.ver(j, l.getFirst());
 		} else {

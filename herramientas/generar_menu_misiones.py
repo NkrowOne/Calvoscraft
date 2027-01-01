@@ -9,8 +9,9 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFont
 
+import cerdos
 from generar_menu_ivy import (
-    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
+    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CORAL, E, ESPACIOS, HONDO, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
 )
 from retrato_candela import retrato
 
@@ -33,10 +34,10 @@ LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»�
 
 
 def base():
-    """El marco dorado. Dentro va el panel, del color de cada menú."""
+    """El marco, en gris: lo tiñe el juego del color de cada menú, como el filo de las ventanas (MenuMisiones.filo)."""
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-3, -3, 182, 228, 8, tono((255, 255, 255), (124, 124, 124), -3, 150))
     return l
 
 
@@ -206,6 +207,13 @@ def flecha(rumbo):
     return l.lista()
 
 
+def cerdo(i):
+    """La cara de un cerdo de las carreras, para esa misma línea (juego/TiraCarrera.java)."""
+    l = Lienzo(0, 0, 13, 13)
+    l.pegar(cerdos.cabeza(i, 13 * E * SS), 0, 0)
+    return l.lista()
+
+
 class Hoja:
     """Dibujos del mismo tamaño en un solo archivo, cada uno una letra. Devuelve cómo ponerlos en cualquier sitio de su altura."""
 
@@ -280,10 +288,15 @@ def main():
             trozos["puntos"][v] = [cuentas.en(n, x + 19) for n in range(6)]
             trozos["caras"][v] = [caras.en(2 * k + a, x + 1) for a in range(2)]
             trozos["curso"][v] = etiqueta.en(0, x + 18)
+    # La casilla que sobra es la de la historia semanal, con la cara de quien la cuenta: son las hojas de la última fila.
+    x = COLUMNAS[2]
+    caras = Hoja("semanal", [cara(b, 16) for b in bustos], y + 1, letras, prov)
+    trozos["semanal"] = {"marcos": [marcos.en(s, x) for s in range(4)], "caras": {v: caras.en(i, x + 1) for i, v in enumerate(VECINOS)}, "curso": etiqueta.en(0, x + 18)}
     trozos["en_curso"] = Hoja("curso2", [curso()], 143, letras, prov).en(0, 167 - CURSO)
     fuentes = RES / "font"
     rumbos = []
     Hoja("rumbo", [flecha(n) for n in range(16)], TITULO[1] - 9, iter(range(0xE400, 0xE410)), rumbos)
+    Hoja("cerdo", [cerdo(i) for i in range(6)], TITULO[1] - 10, iter(range(0xE410, 0xE416)), rumbos)
     (fuentes / "rumbo.json").write_text(json.dumps({"providers": rumbos}, indent=1) + "\n")
     (fuentes / "misiones.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     # Lo que avanza cada letra en el juego, que redondea a sextos de píxel: con tantos textos seguidos, medir a ojo los descolocaría.
@@ -294,7 +307,7 @@ def main():
         # La recompensa: qué es cada cosa, cuántas monedas y el regalo.
         ("lema", 5.8, 150), ("cobro", 13, 170.6), ("regalo", 6.2, 168), ("regalo0", 6.2, 164.4), ("regalo1", 6.2, 171.8), ("falta", 5.8, 185),
         # La libreta: el nombre de cada vecino y, debajo, el elegido.
-        *((f"vecino{f}", 6.2, y + 8.2) for f, y in enumerate(FILAS)), ("suma0", 5.8, FILAS[4] + 7.6), ("suma1", 6.6, FILAS[4] + 14.6),
+        *((f"vecino{f}", 6.2, y + 8.2) for f, y in enumerate(FILAS)), ("semanal", 5.8, FILAS[4] + 14.6),
         ("activa", 8, 152), ("quien", 5.8, 160), ("objetivo0", 6.2, 169.4), ("objetivo1", 6.2, 176.8), ("cuenta", 5.8, 190), ("premio", 5.8, 187), ("premio_valor", 8, 187.6),
     ):
         (fuentes / f"mision_{nombre}.json").write_text(json.dumps({"providers": [

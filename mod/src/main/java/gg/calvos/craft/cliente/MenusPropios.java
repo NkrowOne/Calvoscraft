@@ -15,8 +15,9 @@ public final class MenusPropios {
 	private MenusPropios() {
 	}
 
+	/** Los muebles de los mods llevan también un dibujo en el título, pero con el modpack los dibuja Recipiente, como un cofre: guardan objetos de verdad. */
 	public static boolean es(Screen pantalla) {
-		return pantalla instanceof AbstractContainerScreen<?> && pantalla.getTitle().visit((estilo, texto) -> propia(estilo) ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
+		return !Recipiente.lleva(pantalla) && pantalla instanceof AbstractContainerScreen<?> && pantalla.getTitle().visit((estilo, texto) -> propia(estilo) ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
 	}
 
 	/** Dónde empieza el cofre: en el centro o, si no cabe con lo que sobresale, lo justo para que se vea entero. Así la cabecera de todos cae a la misma altura. */
@@ -30,7 +31,7 @@ public final class MenusPropios {
 		return lleva(pantalla, "baul");
 	}
 
-	private static boolean lleva(Screen pantalla, String letra) {
+	static boolean lleva(Screen pantalla, String letra) {
 		return pantalla.getTitle().visit((estilo, texto) -> propia(estilo) && ((FontDescription.Resource) estilo.getFont()).id().getPath().equals(letra) ? Optional.of(true) : Optional.empty(), Style.EMPTY).isPresent();
 	}
 

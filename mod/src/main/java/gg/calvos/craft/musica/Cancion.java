@@ -30,8 +30,7 @@ public final class Cancion implements Instrumento {
 	private float base;
 	/** Lo último que se ha pedido. */
 	private volatile boolean suena;
-	private volatile int nota;
-	private volatile float fuerza, dobla;
+	private volatile float altura, fuerza;
 
 	/** @param ritmo si la parte grabada lleva el ritmo, como una guitarra que rasguea; @param notas las suyas, o ninguna si no hay parte grabada */
 	public Cancion(Fuente fuente, boolean ritmo, int... notas) {
@@ -75,9 +74,8 @@ public final class Cancion implements Instrumento {
 	@Override
 	public void gesto(byte que, int n, float fuerza, float dobla) {
 		if (que == NOTA) {
-			this.nota = n;
+			this.altura = n + dobla;
 			this.fuerza = fuerza;
-			this.dobla = dobla;
 			this.suena = true;
 		} else if (que == CALLA) {
 			this.suena = false;
@@ -118,7 +116,7 @@ public final class Cancion implements Instrumento {
 					this.grabada = this.abrir(a.suya);
 				}
 				if (this.suena) {
-					this.grabada.toca(this.nota, this.fuerza, this.dobla, p);
+					this.grabada.toca(this.altura, this.fuerza, p);
 				} else {
 					this.grabada.calla();
 				}

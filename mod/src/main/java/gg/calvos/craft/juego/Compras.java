@@ -1,11 +1,16 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -14,8 +19,10 @@ import net.minecraft.world.item.Items;
 /** Lo que comparten «Mis monedas» y «Mi colección»: el botón grande de abajo, con su precio y su segundo clic, y el de volver. */
 abstract class Compras extends Botonera {
 	protected static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, VERDE = 0x7FE09A, ORO = 0xFFD66E;
-	/** A partir de aquí, un segundo clic para confirmarlo. */
-	private static final int CARO = 200;
+	/** A partir de aquí, un segundo clic para confirmarlo. En todas las tiendas. */
+	static final int CARO = 300;
+	/** Lo que se contesta en cualquier menú cuando no cabe. */
+	static final String LLENO = "Tu inventario está lleno.";
 	/** Pide el color apagado: no hace nada, o quita algo. */
 	private static final String APAGADO = "dejar";
 
@@ -30,6 +37,68 @@ abstract class Compras extends Botonera {
 		super(id, inventario, j);
 	}
 
+	// --- Lo que se contesta y lo que suena al comprar, igual en todas las tiendas --------------------------------------
+
+	private static final SoundEvent MONEDAS = propio("compra"), NUDILLOS = propio("falta");
+
+	private static SoundEvent propio(String cual) {
+		return SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "tienda." + cual));
+	}
+
+	/**
+	 * Lo que se oye al comprar, unas monedas sobre el mostrador, o cuando no se puede, dos golpes de nudillos. Solo lo oye quien compra; ninguno es una nota, que en Musicalvos se confundiría con un instrumento.
+	 * Quien juega sin los gráficos del servidor oye en su lugar a un aldeano.
+	 */
+	static void sonar(ServerPlayer j, boolean bien) {
+		if (PaqueteRecursos.tiene(j) || Bedrock.es(j)) {
+			Misiones.sonar(j, bien ? MONEDAS : NUDILLOS, 0.8F, 0.96F + 0.08F * j.getRandom().nextFloat());
+		} else {
+			Misiones.sonar(j, bien ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.6F, bien ? 1.2F : 1);
+		}
+	}
+
+	/** «Te faltan ¤20», sin punto: para los botones. */
+	static String leFaltan(ServerPlayer j, int precio) {
+		int falta = precio - Parcelas.cuenta(j.getUUID()).monedas;
+		return (falta == 1 ? "Te falta ¤" : "Te faltan ¤") + Texto.numero(falta);
+	}
+
+	/** Lo que se contesta a quien intenta pagar sin tener bastante, con su sonido. */
+	static String faltan(ServerPlayer j, int precio) {
+		sonar(j, false);
+		return leFaltan(j, precio) + ".";
+	}
+
+	/** Lo mismo en el chat, para lo que se paga fuera de un menú. */
+	static void decirFaltan(ServerPlayer j, int precio) {
+		j.sendSystemMessage(Texto.aviso("&c" + faltan(j, precio).replace("¤", "&e¤").replace(".", "&c. ")).append(Texto.boton("&e[Cómo conseguir monedas]", "/monedas ganar", "&7Todas las formas")));
+	}
+
+	/** Lo que se lee arriba mientras el botón de algo caro espera el segundo clic. */
+	static String quedaran(ServerPlayer j, int precio) {
+		int quedan = Parcelas.cuenta(j.getUUID()).monedas - precio;
+		return quedan == 0 ? "Te quedarás sin monedas." : (quedan == 1 ? "Te quedará ¤" : "Te quedarán ¤") + Texto.numero(quedan) + ".";
+	}
+
+	/** Lo que se contesta a quien no tiene sitio, con su sonido. */
+	static String lleno(ServerPlayer j) {
+		sonar(j, false);
+		return LLENO;
+	}
+
+	/** Lo que se contesta al comprar, con su sonido. */
+	static String hecha(ServerPlayer j, int precio) {
+		sonar(j, true);
+		return "Compra realizada por ¤" + Texto.numero(precio) + ".";
+	}
+
+	/** El título de una tienda donde no se dibuja: su nombre y las monedas que tiene. */
+	static Component titulo(ServerPlayer j, String tienda) {
+		return Texto.de("&0&l" + tienda + " &8· &0¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas));
+	}
+
+	// --- El menú --------------------------------------------------------------------------------------------------------
+
 	/** Lo que se lee arriba mientras no se haga nada. */
 	protected abstract String saludo();
 
@@ -38,20 +107,16 @@ abstract class Compras extends Botonera {
 	}
 
 	protected final void sonar(boolean bien) {
-		this.jugador.level().playSound(null, this.jugador.blockPosition(), bien ? SoundEvents.PLAYER_LEVELUP : SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, bien ? 1.3F : 1);
+		sonar(this.jugador, bien);
 	}
 
 	/** Comprueba el saldo y pide el segundo clic si es caro. */
 	protected final Orden compra(String texto, int precio, String pregunta, Runnable hacer) {
-		int falta = precio - this.saldo();
-		if (falta > 0) {
-			return new Orden(APAGADO, "Te faltan ¤" + falta, Items.BARRIER, () -> {
-				this.sonar(false);
-				this.contestar("Te faltan ¤" + falta + ".");
-			});
+		if (precio > this.saldo()) {
+			return new Orden(APAGADO, leFaltan(this.jugador, precio), Items.BARRIER, () -> this.contestar(faltan(this.jugador, precio)));
 		}
 		if (precio < CARO || this.seguro) {
-			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? "Confirmar" : texto, Items.EMERALD, () -> {
+			return new Orden(this.seguro ? "entregar" : "aceptar", this.seguro ? this.confirma("¤" + Texto.numero(precio)) : texto, Items.EMERALD, () -> {
 				this.seguro = false;
 				hacer.run();
 			});

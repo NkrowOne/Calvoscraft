@@ -52,11 +52,6 @@ public final class ConCancion implements Instrumento {
 	}
 
 	@Override
-	public void viaja(float cuanto) {
-		this.voz().viaja(cuanto);
-	}
-
-	@Override
 	public void genera(float[] izq, float[] der, int cuantas) {
 		this.solo.genera(izq, der, cuantas);
 		Cancion c = this.cancion;

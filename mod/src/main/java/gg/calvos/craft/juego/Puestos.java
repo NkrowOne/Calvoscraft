@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
 /** Lo que los jugadores ponen a la venta. Quien compra paga el precio; quien vende cobra un poco menos, y esa diferencia desaparece del juego. */
@@ -148,13 +146,13 @@ final class Puestos {
 		Parcelas.ventas().add(v);
 		Parcelas.guardar();
 		Mercado.asentar(j);
-		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.0F);
+		Compras.sonar(j, true);
 		Mercado.abrirPuestos(j, "Artículo puesto a la venta.");
 	}
 
 	static String retirar(ServerPlayer j, Venta v) {
 		if (Mercado.lleno(j)) {
-			return "Tu inventario está lleno.";
+			return Compras.lleno(j);
 		}
 		if (!Parcelas.ventas().remove(v)) {
 			return "Ese artículo ya se ha vendido.";
@@ -165,13 +163,13 @@ final class Puestos {
 		return "Artículo devuelto.";
 	}
 
-	static String comprar(ServerPlayer j, Venta v) {
+	/** Por qué no puede comprarlo, o null. Se mira también antes de pedirle que confirme. */
+	static String impide(ServerPlayer j, Venta v) {
 		if (!Economia.veterano(j)) {
 			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
-		int falta = v.precio - Parcelas.cuenta(j.getUUID()).monedas;
-		if (falta > 0) {
-			return "Te faltan ¤" + falta + ".";
+		if (v.precio > Parcelas.cuenta(j.getUUID()).monedas) {
+			return Compras.faltan(j, v.precio);
 		}
 		String impide = Traspasos.impidePagar(j.getUUID(), v.precio);
 		if (impide != null) {
@@ -181,9 +179,15 @@ final class Puestos {
 		if (Traspasos.impideCobrar(v.dueno, cobra) != null) {
 			return cobra > Traspasos.DE_NUEVO ? "El vendedor aún no puede cobrar tanto." : "Podrás comprarlo mañana.";
 		}
-		if (Mercado.lleno(j)) {
-			return "Tu inventario está lleno.";
+		return Mercado.lleno(j) ? Compras.lleno(j) : null;
+	}
+
+	static String comprar(ServerPlayer j, Venta v) {
+		String impide = impide(j, v);
+		if (impide != null) {
+			return impide;
 		}
+		int cobra = v.precio - v.precio * COMISION / 100;
 		if (!Parcelas.ventas().remove(v)) {
 			return "Ese artículo ya se ha vendido.";
 		}
@@ -204,7 +208,6 @@ final class Puestos {
 		}
 		j.getInventory().add(objeto(v).copy());
 		Mercado.asentar(j);
-		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.2F);
-		return "Compra realizada: -¤" + v.precio + ".";
+		return Compras.hecha(j, v.precio);
 	}
 }

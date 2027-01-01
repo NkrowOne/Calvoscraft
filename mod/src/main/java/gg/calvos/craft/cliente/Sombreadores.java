@@ -26,7 +26,7 @@ public final class Sombreadores {
 	}
 
 	/** Si el jugador tiene alguno puesto. */
-	static boolean puestos() {
+	public static boolean puestos() {
 		if (hay) {
 			try {
 				return Iris.puestos();

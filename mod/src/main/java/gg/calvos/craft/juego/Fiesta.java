@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -39,7 +40,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lo que se puede hacer en la Sala de Fiestas: la taquilla, el pase VIP, las bebidas, la votación de la música y los asientos. Las máquinas de baile están en {@link Baile} y las fotos, en {@link Fotomaton}.
+ * Lo que se puede hacer en el Party Club Sahur: la taquilla, el pase VIP, las bebidas, la votación de la música y los asientos. Las máquinas de baile están en {@link Baile} y las fotos, en {@link Fotomaton}.
  * Qué bloque hace cada cosa lo dice herramientas/ciudad/fiesta.py, «toca».
  */
 public final class Fiesta {
@@ -50,7 +51,7 @@ public final class Fiesta {
 	/** Entre un aviso del portero y el siguiente, para quien insiste. */
 	private static final int INSISTE = 100;
 
-	/** Combinados de fruta sin alcohol. @param cuanto la fuerza del efecto, desde cero */
+	/** @param cuanto la fuerza del efecto, desde cero */
 	private enum Bebida {
 		ATARDECER("Atardecer", "naranja, piña y granada", "caminas más rápido", MobEffects.SPEED, 0),
 		MAREA("Marea Azul", "coco, lima y arándanos", "caes despacio", MobEffects.SLOW_FALLING, 0),
@@ -97,7 +98,7 @@ public final class Fiesta {
 	}
 
 	private static void tocar(ServerPlayer j, BlockPos p, String que) {
-		if (j.isSpectator() || !j.isAlive() || Baile.juega(j)) {
+		if (j.isSpectator() || !j.isAlive() || ocupado(j)) {
 			return;
 		}
 		TOCADO.put(j.getUUID(), Map.entry(p, que));
@@ -108,8 +109,19 @@ public final class Fiesta {
 			case "barra", "barra_vip" -> barra(j);
 			case "cabina" -> cabina(j);
 			case "fotomaton" -> Fotomaton.empezar(j);
-			default -> Baile.tocar(j, que.charAt(que.length() - 1) - '0');
+			default -> {
+				if (que.startsWith(Reservado.CLAVE)) {
+					Reservado.tocar(j);
+				} else {
+					Baile.tocar(j, que.charAt(que.length() - 1) - '0');
+				}
+			}
 		}
+	}
+
+	/** Si sus teclas de moverse sirven ahora para otra cosa: está en una máquina de baile o en la cabina. */
+	static boolean ocupado(ServerPlayer j) {
+		return Baile.juega(j) || Cabina.pincha(j);
 	}
 
 	/** Lo que tiene al lado y ha tocado, o "". */
@@ -119,13 +131,21 @@ public final class Fiesta {
 	}
 
 	static void encima(ServerPlayer j, String texto) {
-		j.sendSystemMessage(Texto.de(texto), true);
+		encima(j, Texto.de(texto));
+	}
+
+	static void encima(ServerPlayer j, Component texto) {
+		j.sendSystemMessage(texto, true);
 	}
 
 	/** En grande, durante esos tics. */
 	static void grande(ServerPlayer j, String titulo, String debajo, int dura) {
+		grande(j, titulo, Texto.de(debajo), dura);
+	}
+
+	static void grande(ServerPlayer j, String titulo, Component debajo, int dura) {
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(0, dura, 4));
-		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
+		j.connection.send(new ClientboundSetSubtitleTextPacket(debajo));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.de(titulo)));
 	}
 
@@ -180,22 +200,22 @@ public final class Fiesta {
 	private static void taquilla(ServerPlayer j) {
 		List<DialogBody> cuerpo = List.of(
 			Ventanas.tabla("Planta:150,Qué hay", List.of(
-				planta("Sótano", "La Pista, con cabina y barra"), planta("Primera", "Coctelería"), planta("Segunda", "Máquinas de baile y fotomatón"), planta("Tercera", "Sala tranquila"), planta("Cuarta", "Sala VIP, con jardín y terraza")
+				planta("Sótano", "La Pista, con cabina y barra: copas a ¤" + BEBIDA), planta("Primera", "Coctelería: copas a ¤" + BEBIDA), planta("Segunda", "Máquinas de baile y fotomatón"), planta("Tercera", "Sala VIP, con reservados"), planta("Azotea", "Piscina y terraza, con el pase VIP")
 			)),
-			texto(vip(j) ? "&aTienes el pase VIP&f. Sube cuando quieras: las bebidas de la sala VIP son gratis."
-				: "&fEl pase VIP da acceso a la sala VIP para siempre. Allí hay música propia, jardín, terraza y bebidas gratis.")
+			texto(vip(j) ? "&aTienes el pase VIP&f. En la sala VIP las bebidas son gratis y puedes pedir botellas con bengalas. En la cabina de La Pista puedes pinchar."
+				: "&fEl pase VIP vale para siempre: sala propia con bebidas gratis, piscina en la azotea, botellas con bengalas en los reservados y turnos para pinchar en La Pista.")
 		);
-		Ventanas.abrir(j, "&6&lSala de Fiestas", true, DialogAction.CLOSE, cuerpo, List.of(), comprar(j), Ventanas.abajo(boton("Cerrar", null, 120, null)), 1);
+		Ventanas.abrir(j, "&6&lParty Club Sahur", true, DialogAction.CLOSE, cuerpo, List.of(), comprar(j), Ventanas.abajo(boton("Cerrar", null, 120, null)), 1);
 	}
 
 	private static void portero(ServerPlayer j) {
 		if (vip(j)) {
-			encima(j, "&aTienes el pase VIP. &fSube por la escalera de mano");
+			encima(j, "&aTienes el pase VIP. &fSube por la escalera");
 			return;
 		}
 		Ventanas.abrir(
 			j, "&6&lSala VIP", true, DialogAction.CLOSE,
-			List.of(texto("&fPara subir necesitas el &epase VIP&f. Lo compras una vez y vale para siempre."), texto("&fEncontrarás una sala con música propia, un jardín, una terraza y bebidas gratis.")),
+			List.of(texto("&fPara subir necesitas el &epase VIP&f. Lo compras una vez y vale para siempre."), texto("&fIncluye las bebidas gratis, la piscina de la azotea, botellas con bengalas en los reservados y turnos para pinchar en La Pista.")),
 			List.of(), comprar(j), Ventanas.abajo(boton("Ahora no", null, 120, null)), 1
 		);
 	}
@@ -203,7 +223,7 @@ public final class Fiesta {
 	static void pase(ServerPlayer j) {
 		String junto = junto(j);
 		if (!junto.equals("taquilla") && !junto.equals("portero")) {
-			j.sendSystemMessage(Texto.aviso("&eEl pase VIP se compra en la taquilla de la Sala de Fiestas."));
+			j.sendSystemMessage(Texto.aviso("&eEl pase VIP se compra en la taquilla del Party Club Sahur."));
 			return;
 		}
 		if (vip(j)) {
@@ -214,15 +234,15 @@ public final class Fiesta {
 			return;
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.vip = true);
-		suena(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.2F);
-		j.sendSystemMessage(Texto.aviso("&a¡Ya tienes el pase VIP! &fSube por la escalera de mano hasta la cuarta planta."));
+		Compras.sonar(j, true);
+		j.sendSystemMessage(Texto.aviso("&a¡Ya tienes el pase VIP! &fLa sala VIP está en la tercera planta, y la piscina, en la azotea."));
 	}
 
-	private static boolean cobrar(ServerPlayer j, int precio, String motivo) {
+	static boolean cobrar(ServerPlayer j, int precio, String motivo) {
 		if (Parcelas.pagar(j.getUUID(), precio, motivo)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + Texto.numero(precio - Parcelas.cuenta(j.getUUID()).monedas) + "&c. ").append(Texto.boton("&e[Cómo conseguir monedas]", "/monedas ganar", "&7Todas las formas")));
+		Compras.decirFaltan(j, precio);
 		return false;
 	}
 
@@ -247,7 +267,7 @@ public final class Fiesta {
 		}
 		Ventanas.abrir(
 			j, gratis ? "&6&lBarra VIP" : "&6&lCoctelería", true, DialogAction.CLOSE,
-			List.of(texto("&fCombinados de fruta sin alcohol. " + (gratis ? "Aquí son gratis. " : "") + "Su efecto dura un minuto, mientras estés en la Sala de Fiestas."), Ventanas.saldo(j)),
+			List.of(texto("&fCombinados de la casa" + (gratis ? ", gratis con tu pase. " : " a &e¤" + BEBIDA + "&f. ") + "Su efecto dura un minuto, mientras estés en el Party Club Sahur. Si bebes varios seguidos, te mareas."), Ventanas.saldo(j)),
 			List.of(), botones, Ventanas.abajo(boton("Cerrar", null, 120, null)), 2
 		);
 	}
@@ -255,7 +275,7 @@ public final class Fiesta {
 	static void beber(ServerPlayer j, int cual) {
 		String junto = junto(j);
 		if (!junto.startsWith("barra") || cual < 1 || cual > Bebida.values().length) {
-			j.sendSystemMessage(Texto.aviso("&eAcércate a una barra de la Sala de Fiestas y haz clic en ella."));
+			j.sendSystemMessage(Texto.aviso("&eAcércate a una barra del Party Club Sahur y haz clic en ella."));
 			return;
 		}
 		if (!junto.equals("barra_vip") && !cobrar(j, BEBIDA, "Coctelería")) {
@@ -268,6 +288,7 @@ public final class Fiesta {
 		suena(j, SoundEvents.GENERIC_DRINK.value(), 0.7F, 1);
 		((ServerLevel) j.level()).sendParticles(ParticleTypes.WAX_ON, j.getX(), j.getY() + 1.4, j.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
 		encima(j, "&e" + b.nombre + " &f· Durante un minuto, " + b.hace);
+		Mareo.beber(j, SalaFiestas::dentro);
 	}
 
 	/** Se le pasa el efecto de la última. */
@@ -285,16 +306,22 @@ public final class Fiesta {
 		if (temas.isEmpty()) {
 			return;
 		}
+		String pincha = Cabina.ahora();
 		int[] votos = MusicaFiesta.votos();
 		int mio = MusicaFiesta.voto(j.getUUID()), faltan = MusicaFiesta.faltan(CalvosCraft.servidor());
 		List<ActionButton> botones = new ArrayList<>();
 		for (int i = 0; i < temas.size(); i++) {
 			botones.add(boton("calvoscraft:fiesta/cartel_vinilo", (i == mio ? "&a" : "&f") + temas.get(i) + (votos[i] == 0 ? "" : " · &e" + votos[i] + (votos[i] == 1 ? " voto" : " votos")), i == mio ? "&7Es tu voto" : "&7Votar por este tema", 160, orden("/fiesta votar " + (i + 1))));
 		}
+		if (vip(j) && pincha == null) {
+			botones.add(Ventanas.principal(boton("calvoscraft:fiesta/bola", "&a&lPinchar en La Pista", "&7Humo, confeti, bocina y subidones durante un minuto y medio", 244, orden("/fiesta pinchar"))));
+		}
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fSuena &e" + temas.get(MusicaFiesta.suena()) + "&f. El siguiente tema empieza en " + (faltan < 60 ? faltan + " s" : faltan / 60 + " min y " + faltan % 60 + " s") + ". ¿Cuál quieres escuchar?")));
+		if (pincha != null || !vip(j)) {
+			cuerpo.add(texto(pincha != null ? pincha : "&fCon el &epase VIP &ftambién puedes pinchar desde aquí."));
+		}
 		Ventanas.abrir(
-			j, "&6&lCabina", true, DialogAction.CLOSE,
-			List.of(texto("&fSuena &e" + temas.get(MusicaFiesta.suena()) + "&f. El siguiente tema empieza en " + (faltan < 60 ? faltan + " s" : faltan / 60 + " min y " + faltan % 60 + " s") + ". ¿Cuál quieres escuchar?")),
-			List.of(), botones, Ventanas.abajo(boton("Cerrar", null, 120, null)), 2
+			j, "&6&lCabina", true, DialogAction.CLOSE, cuerpo, List.of(), botones, Ventanas.abajo(boton("Cerrar", null, 120, null)), 2
 		);
 	}
 
@@ -323,9 +350,11 @@ public final class Fiesta {
 		if (SalaFiestas.datos() == null) {
 			return;
 		}
-		Baile.tick();
-		Fotomaton.tick();
 		int t = s.getTickCount();
+		Baile.tick();
+		Cabina.tick(t);
+		Reservado.tick(t);
+		Fotomaton.tick();
 		if (t % CADA == 0) {
 			for (ServerPlayer j : s.overworld().players()) {
 				vigilar(j, t);
@@ -343,8 +372,11 @@ public final class Fiesta {
 
 	public static void salir(ServerPlayer j) {
 		Baile.salir(j);
+		Cabina.salir(j);
+		Reservado.salir(j);
 		SalaFiestas.levantar(j);
 		pasar(j);
+		Mareo.quitar(j);
 		TOCADO.remove(j.getUUID());
 		AVISADO.remove(j.getUUID());
 	}
@@ -352,6 +384,8 @@ public final class Fiesta {
 	/** Al apagar. */
 	public static void cerrar() {
 		Baile.cerrar();
+		Reservado.cerrar();
+		Mareo.cerrar();
 		SalaFiestas.levantarTodos();
 	}
 }

@@ -1083,7 +1083,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "hitos.py", "ladera.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "casino.py", "alrededores.py", "postes.py", "sueltos.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "hitos.py", "ladera.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "casita.py", "remate_sur.py", "casino.py", "alrededores.py", "postes.py", "sueltos.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------
@@ -1113,9 +1113,11 @@ for q in json.loads((RECURSOS / "senales.json").read_text())["senales"]:
         for y in range(q["y"] + 1 + ("celdas" in q), q["y"] + 5):
             if "leaves" not in L.ver(x, y, z):
                 L.pon(x, y, z, "air")
-# La Sala de Fiestas por dentro, con la pista debajo de la calle: al final, para que nada la pise.
+# El Party Club Sahur por dentro, con la pista debajo de la calle: al final, para que nada lo pise.
 sala = fiesta.obra(L)
-meta["figuras"] += sala.figuras
+meta["neones"] = [q for q in meta["neones"] if q["t"] != "SALA DE FIESTAS"] + sala.letras
+meta["entradas"] = [q for q in meta["entradas"] if q["n"] != "SALA DE FIESTAS (detrás)"]  # se entra solo por la calle: detrás está la escalera
+meta["figuras"] = [q for q in meta["figuras"] if not (fiesta.sahur.X0 - 4 < q["x"] < fiesta.sahur.FRENTE + 4 and fiesta.sahur.Z0 <= q["z"] <= fiesta.sahur.Z1 + 1)] + sala.figuras  # fuera lo que llevaba el edificio de antes
 meta["ambiente"] += sala.ambiente
 meta["fiesta"] = fiesta.datos(sala)
 L.conectar()

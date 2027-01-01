@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Mostrador;
+import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Seguimiento;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -430,6 +431,13 @@ public final class Vecinos {
 		v.quieto = t + Bocadillo.duracion(frase);
 	}
 
+	/** Le contesta algo a un jugador. */
+	public static void decir(ServerPlayer j, String id, String frase) {
+		Vecino v = de(id);
+		Bocadillo.callar(id, j);
+		decir(j.level(), v, frase, j, j.level().getServer().getTickCount());
+	}
+
 	private static void alCerrar(ServerLevel nivel, int t) {
 		LUEGO.entrySet().removeIf(e -> {
 			ServerPlayer j = nivel.getServer().getPlayerList().getPlayer(e.getKey());
@@ -480,12 +488,17 @@ public final class Vecinos {
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {
 			if (e == v.muneco || e == v.sencillo || e == v.deBedrock) {
-				if (Bocadillo.pulsado(j)) {
+				if (Recorrido.toca(j, v.voz.id) || Bocadillo.pulsado(j)) {
 					return;
 				}
 				v.mirarA(j.getX(), j.getZ());
 				v.aplicar();
-				Seguimiento.encontrado(j, v.voz.id);
+				boolean buscaba = Seguimiento.encontrado(j, v.voz.id);
+				// Quien atiende un puesto abre su tienda, salvo que se le busque por su misión.
+				if (Recorrido.hablar(j, v.voz.id) || v.puesto != null && (buscaba || Recorrido.buscaMision(j)) && Misiones.ofrecer(j, v.voz.id)) {
+					Bocadillo.sonido(j, e, SoundEvents.VILLAGER_AMBIENT, 0.35F, 0.85F + VECINOS.indexOf(v) * 0.045F);
+					return;
+				}
 				String mision = Misiones.hablar(j, v.voz.id, Charla.conoce(j, v.voz), v.puesto != null);
 				if (mision != null) {
 					Bocadillo.callar(v.voz.id, j);

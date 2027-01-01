@@ -12,7 +12,6 @@ import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,11 +41,9 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 /**
  * Cofre personal al que se llega desde cualquier punto de la ciudad, para dejar cosas de supervivencia a salvo: en los cofres de las parcelas podría haber objetos creados.
@@ -188,6 +185,15 @@ public final class Baul extends SimpleContainer {
 		if (!Obra.activa(j)) {
 			return false;
 		}
+		if (Formularios.usa(j)) {
+			// En el chat de Bedrock no hay botones.
+			Formularios.lista(j, Texto.de("Tu baúl"), "§fTu baúl solo está disponible en modo supervivencia. Al salir del modo creativo recuperas tu inventario.\n", List.of(
+				new Formularios.Boton("§fSalir y abrirlo", Formularios.imagen("purple_shulker_box"), () -> Acceso.pulsar(j, Ventanas.BAUL, null)), new Formularios.Boton("Cerrar", null, () -> {
+				})
+			), () -> true, () -> {
+			});
+			return true;
+		}
 		j.sendSystemMessage(
 			Texto.aviso("&fTu baúl solo está disponible en modo supervivencia. Sal antes del modo creativo con &e/creativo&f. ").append(Texto.propio("&a[Salir y abrirlo]", Ventanas.BAUL, "&7Recupera tu inventario y abre tu baúl"))
 		);
@@ -204,7 +210,7 @@ public final class Baul extends SimpleContainer {
 		}
 		Baul b = de(j);
 		b.rellenar();
-		Hoja h = new Hoja(b, b.forma(nivel(j.getUUID())));
+		Hoja h = new Hoja(j, b, b.forma(nivel(j.getUUID())));
 		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Cofre(id, inventario, j, h), Cofre.titulo(j, h)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
 	}
@@ -375,7 +381,7 @@ public final class Baul extends SimpleContainer {
 			c.baulPasos = n + 1;
 			c.baul = n + 1 == PRECIOS.length - 1;
 		});
-		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.4F);
+		Compras.sonar(j, true);
 		j.sendSystemMessage(Texto.aviso("&aTu baúl ya tiene " + cabe + " huecos."));
 		if (Proteccion.ciudad(j) && !Obra.activa(j)) {
 			abrir(j);
@@ -389,8 +395,8 @@ public final class Baul extends SimpleContainer {
 		private int pagina;
 
 		/** De la forma del suyo o, si tiene cosas más allá de cuando era mayor, de la que haga falta para sacarlas. */
-		Hoja(Baul baul, int forma) {
-			super(FILAS[forma] * 9 + 9);
+		Hoja(ServerPlayer j, Baul baul, int forma) {
+			super(Botonera.filasDeCofre(j, FILAS[forma] * 9) * 9);
 			this.baul = baul;
 			this.casillas = FILAS[forma] * 9;
 			this.paginas = TAMANOS[forma] / this.casillas;
@@ -436,7 +442,6 @@ public final class Baul extends SimpleContainer {
 	}
 
 	private static final class Cofre extends ChestMenu {
-		private static final List<MenuType<ChestMenu>> TIPOS = List.of(MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4, MenuType.GENERIC_9x5);
 		/** Con dibujo, cada botón ocupa dos casillas y «Guardar todo», las tres últimas. Con una sola página, «Ampliar» ocupa las seis primeras. */
 		private static final double[] X = {5, 43.5, 80}, ANCHO = {37, 35, 35};
 		private final ServerPlayer jugador;
@@ -444,7 +449,7 @@ public final class Baul extends SimpleContainer {
 		private final boolean dibujado;
 
 		Cofre(int id, Inventory inventario, ServerPlayer j, Hoja hoja) {
-			super(TIPOS.get(hoja.casillas / 9 - 1), id, inventario, hoja, hoja.casillas / 9 + 1);
+			super(Botonera.cofre(hoja.getContainerSize() / 9), id, inventario, hoja, hoja.getContainerSize() / 9);
 			this.jugador = j;
 			this.hoja = hoja;
 			this.dibujado = dibujado(j);
@@ -466,7 +471,11 @@ public final class Baul extends SimpleContainer {
 			int faltan = h.baul.pendientes.size();
 			boolean sobra = h.casillas * h.paginas > h.baul.usables;
 			if (!dibujado(j)) {
-				return Texto.de("&0Mi baúl" + (h.paginas > 1 ? " &8· Página " + (h.pagina + 1) + " de " + h.paginas : " &8· " + h.baul.usables + " huecos") + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
+				String cual = h.paginas > 1 ? "Página " + (h.pagina + 1) + " de " + h.paginas : h.baul.usables + " huecos";
+				if (Formularios.usa(j)) { // El paquete de Bedrock lo reconoce por el nombre: herramientas/generar_contenedores_bedrock.py.
+					return Texto.de("&fMi baúl\n" + (faltan == 0 ? "&f" + cual : "&6Quedan " + faltan + " por entrar: haz sitio"));
+				}
+				return Texto.de("&0Mi baúl&8 · " + cual + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
 			}
 			String frase = faltan == 1 ? "Queda 1 objeto por entrar: haz sitio" : faltan > 0 ? "Quedan " + faltan + " objetos por entrar: haz sitio"
 				: sobra ? "De las filas apagadas solo puedes sacar" : "Ábrelo desde cualquier punto de la ciudad";
@@ -496,10 +505,18 @@ public final class Baul extends SimpleContainer {
 				}
 				return;
 			}
-			ItemStack hueco = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
-			hueco.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
-			for (int i = pie; i < pie + 9; i++) {
-				this.hoja.setItem(i, hueco.copy());
+			for (int i = pie; i < this.hoja.getContainerSize(); i++) {
+				this.hoja.setItem(i, Botonera.cerrada(this.jugador));
+			}
+			if (Formularios.usa(this.jugador)) {
+				for (int p = 0; p < paginas && paginas > 1; p++) {
+					this.hoja.setItem(pie + this.sitio(3) + p, Botonera.enCofre(Items.PAPER, "Página " + (p + 1), p == this.hoja.pagina));
+				}
+				if (amplia) {
+					this.hoja.setItem(pie + this.sitio(0), Botonera.enCofre(Items.CHEST, "Ampliar", false));
+				}
+				this.hoja.setItem(pie + this.sitio(8), Botonera.enCofre(Items.HOPPER, "Guardar todo", false));
+				return;
 			}
 			for (int p = 0; p < paginas && paginas > 1; p++) {
 				ItemStack i = this.pagina(p, p == this.hoja.pagina ? Items.MAP : Items.PAPER);
@@ -513,13 +530,18 @@ public final class Baul extends SimpleContainer {
 			this.hoja.setItem(pie + 8, guardar);
 		}
 
+		/** En qué casilla del pie va cada botón que se ve como un objeto: 0, ampliar; 3, la primera página; 8, guardar. En Bedrock van primero las páginas, como los dibuja el paquete. */
+		private int sitio(int de) {
+			return !Formularios.usa(this.jugador) ? de : Botonera.plaza(this.hoja.getContainerSize(), de == 3 ? 0 : de == 0 ? 3 : 4) - this.hoja.casillas;
+		}
+
 		private ItemStack pagina(int p, Item icono) {
 			int hay = (int) IntStream.range(p * this.hoja.casillas, (p + 1) * this.hoja.casillas).filter(i -> !this.hoja.baul.getItem(i).isEmpty()).count();
 			return Botonera.icono(icono, "&fPágina " + (p + 1), "&7Objetos: &f" + hay + " de " + this.hoja.casillas);
 		}
 
 		private boolean boton(int hueco) {
-			return hueco >= this.hoja.casillas && hueco < this.hoja.casillas + 9;
+			return hueco >= this.hoja.casillas && hueco < this.hoja.getContainerSize();
 		}
 
 		@Override
@@ -531,13 +553,13 @@ public final class Baul extends SimpleContainer {
 			}
 			if (tipo == ContainerInput.PICKUP && this.getCarried().isEmpty()) {
 				int c = hueco - this.hoja.casillas, paginas = this.hoja.paginas;
-				boolean guardar = this.dibujado ? c >= 6 : c == 8;
-				int p = paginas == 1 ? -1 : this.dibujado ? c / 2 : c - 3;
+				boolean guardar = this.dibujado ? c >= 6 : c == this.sitio(8);
+				int p = paginas == 1 ? -1 : this.dibujado ? c / 2 : c - this.sitio(3);
 				if (guardar) {
 					Baul.guardar(this.jugador);
 					return;
 				}
-				if (this.hoja.baul.usables < HUECOS && (this.dibujado ? paginas == 1 || p >= paginas : c == 0)) {
+				if (this.hoja.baul.usables < HUECOS && (this.dibujado ? paginas == 1 || p >= paginas : c == this.sitio(0))) {
 					this.jugador.closeContainer();
 					ampliacion(this.jugador);
 					return;
@@ -571,7 +593,7 @@ public final class Baul extends SimpleContainer {
 			ItemStack que = s.getItem();
 			ItemStack antes = que.copy();
 			if (hueco < this.hoja.casillas) {
-				if (!this.moveItemStackTo(que, this.hoja.casillas + 9, this.slots.size(), true)) {
+				if (!this.moveItemStackTo(que, this.hoja.getContainerSize(), this.slots.size(), true)) {
 					return ItemStack.EMPTY;
 				}
 			} else {

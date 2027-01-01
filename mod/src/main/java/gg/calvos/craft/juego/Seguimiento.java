@@ -1,9 +1,11 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
-import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.GuiaPayload;
 import java.util.HashMap;
@@ -19,7 +21,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
@@ -27,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * La línea de arriba de la pantalla que dice qué toca ahora, cuánto falta y hacia dónde ir. Es una sola: la misión en marcha,
- * el vecino que se busca desde la libreta o, para quien acaba de llegar, los primeros pasos.
+ * el vecino que se busca desde la libreta o el plan del pasaporte que se ha pedido (ver Recorrido).
  */
 public final class Seguimiento {
 	private static final int CADA = 4;
@@ -36,7 +37,7 @@ public final class Seguimiento {
 	private static final int BUSCAR = 3 * 60 * 20;
 	/** Un puesto de la plaza se señala más tiempo, y al llegar se queda un rato. */
 	private static final int PUESTO = 7 * 60 * 20;
-	private static final double LLEGA = 5;
+	static final double LLEGA = 5;
 	private static final double BRILLA = 40;
 	private static final FontDescription RUMBO = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rumbo"));
 	/** Para quien juega sin los dibujos propios. */
@@ -45,19 +46,19 @@ public final class Seguimiento {
 	/** Cómo se quiere ver: cuando cambia o hay que ir a algún sitio, siempre o nunca. */
 	static final int SOLO = 0, SIEMPRE = 1, NUNCA = 2;
 
-	/** Los primeros pasos de quien llega nuevo, en este orden. En {@link Parcelas.Cuenta#guia} hay un bit por cada uno hecho y otro mientras dura. */
-	static final int IVY = 0, PARCELA = 1, BAUL = 2, MERCADO = 3, SALVAJE = 4;
-	private static final int PASOS = 5;
-	static final int ESTRENO = 1 << PASOS;
+	/** En {@link Parcelas.Cuenta#guia}, mientras quien acaba de llegar no conoce a Ivy ni ha preferido ir por libre. */
+	static final int ESTRENO = 1 << 5;
 	/** Lo que se busca con {@code /globo}, {@code /caza} y {@code /tesoro}, que no son vecinos. */
 	static final String GLOBO = "globo", CAZA = "caza", TESORO = "tesoro";
 	/** El sitio del mapa que le ha enviado un amigo, para quien no lleva el mapa (ver Amigos). */
 	private static final String SITIO = "sitio";
 	/** Delante de la clave de un lugar de {@link Descubre}. */
 	private static final String LUGAR = "lugar:";
+	/** Delante del poste de viaje que se busca. */
+	private static final String POSTE = "poste:";
 
 	/** @param sitio adónde hay que ir, o null; @param icono el suyo en el minimapa (Indicacion); @param marca si conviene señalar el lugar con destellos */
-	private record Meta(String clave, String texto, Vec3 sitio, String icono, float lleno, BossEvent.BossBarColor color, boolean marca) {
+	record Meta(String clave, String texto, Vec3 sitio, String icono, float lleno, BossEvent.BossBarColor color, boolean marca) {
 	}
 
 	private static final class Linea {
@@ -97,7 +98,7 @@ public final class Seguimiento {
 	static void avisar(ServerPlayer j) {
 		Linea l = linea(j);
 		l.hasta = ahora() + RATO;
-		l.busca = l.puesto || fuera(l) || deLugar(l) ? l.busca : null;
+		l.busca = l.puesto || fuera(l) || deLugar(l) || dePoste(l) ? l.busca : null;
 	}
 
 	static void buscar(ServerPlayer j, String vecino) {
@@ -139,6 +140,35 @@ public final class Seguimiento {
 		return deLugar(l) ? l.busca.substring(LUGAR.length()) : null;
 	}
 
+	private static boolean dePoste(Linea l) {
+		return l.busca != null && l.busca.startsWith(POSTE);
+	}
+
+	/** Señala ese poste de viaje hasta que llega. */
+	static void poste(ServerPlayer j, String id) {
+		Linea l = linea(j);
+		olvidar(l);
+		l.busca = POSTE + id;
+		l.buscaHasta = ahora() + PUESTO;
+	}
+
+	/** El poste que se le está señalando, o null. */
+	static String poste(ServerPlayer j) {
+		Linea l = linea(j);
+		return dePoste(l) ? l.busca.substring(POSTE.length()) : null;
+	}
+
+	/** Si ya señala algo de fuera de la ciudad. */
+	static boolean ocupada(ServerPlayer j) {
+		return fuera(linea(j));
+	}
+
+	/** Si lo que señala es ese sitio, puesto con {@link #sitio}. */
+	static boolean senala(ServerPlayer j, BlockPos p) {
+		Linea l = linea(j);
+		return SITIO.equals(l.busca) && Vec3.atCenterOf(p).equals(l.donde);
+	}
+
 	static void dejar(ServerPlayer j) {
 		olvidar(linea(j));
 	}
@@ -163,12 +193,15 @@ public final class Seguimiento {
 		l.puesto = l.llegado = false;
 	}
 
-	/** Ha hablado con ese vecino: ya no hay que buscarlo. */
-	public static void encontrado(ServerPlayer j, String vecino) {
+	/** Ha hablado con ese vecino: ya no hay que buscarlo. @return si lo buscaba por su misión, y no por su tienda */
+	public static boolean encontrado(ServerPlayer j, String vecino) {
 		Linea l = linea(j);
+		boolean mision = false;
 		if (l.busca != null && l.busca.equals(vecino)) {
+			mision = !l.puesto;
 			olvidar(l);
 		}
+		return mision;
 	}
 
 	static void salir(UUID id) {
@@ -178,73 +211,23 @@ public final class Seguimiento {
 		}
 	}
 
-	// --- Primeros pasos ---------------------------------------------------------------------------------
-
-	/** Si aún está con los primeros pasos. */
+	/** Si acaba de llegar y aún no conoce a Ivy. */
 	static boolean estrena(ServerPlayer j) {
 		return (Parcelas.cuenta(j.getUUID()).guia & ESTRENO) != 0;
-	}
-
-	/** Si ya ha dado ese paso. */
-	static boolean dado(ServerPlayer j, int cual) {
-		return (Parcelas.cuenta(j.getUUID()).guia >> cual & 1) == 1;
 	}
 
 	static void estrenar(ServerPlayer j) {
 		Parcelas.cambiar(j.getUUID(), c -> c.guia = ESTRENO);
 	}
 
-	/** Da por hecho uno de los primeros pasos. */
-	public static void paso(ServerPlayer j, int cual) {
-		int guia = Parcelas.cuenta(j.getUUID()).guia;
-		if ((guia & ESTRENO) == 0 || (guia >> cual & 1) == 1) {
-			return;
-		}
-		int nueva = guia | 1 << cual;
-		boolean fin = nueva == (ESTRENO << 1) - 1;
-		Parcelas.cambiar(j.getUUID(), c -> {
-			c.guia = fin ? 0 : nueva;
-			c.fichas += fin ? 1 : 0;
-		});
-		Misiones.sonar(j, fin ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
-		if (fin) {
-			j.sendSystemMessage(Texto.aviso("&a&lPrimeros pasos completados. &fTienes &duna tirada gratis &fen la Calvomática. ").append(Texto.boton("&a[Descubrir la ciudad]", "/descubrir", "&7Encuentra sus lugares y consigue premios")));
-		}
-		avisar(j);
-	}
-
-	public static void saludarIvy(ServerPlayer j) {
-		paso(j, IVY);
-	}
-
-	private static Meta guia(ServerPlayer j) {
-		int guia = Parcelas.cuenta(j.getUUID()).guia;
-		if ((guia & ESTRENO) == 0) {
-			return null;
-		}
-		int cual = Integer.numberOfTrailingZeros(~guia);
-		String texto = switch (cual) {
-			case IVY -> "Habla con Ivy y recoge tu regalo";
-			case PARCELA -> "Elige tu parcela gratuita con /parcela";
-			case BAUL -> "Abre el baúl morado de tu parcela";
-			case MERCADO -> "Visita a Candela en el Mercado";
-			default -> "Explora el mundo salvaje con /salvaje";
-		};
-		Vec3 sitio = switch (cual) {
-			case IVY -> Lugares.quien("ivy");
-			case BAUL -> Parcelas.de(j.getUUID()).stream().findFirst().map(Plano.Parcela::baul).map(Vec3::atCenterOf).orElse(null);
-			case MERCADO -> Lugares.quien("candela");
-			default -> null;
-		};
-		String icono = cual == BAUL ? "baul" : cual == MERCADO ? "mercado" : "ivy";
-		int hechos = Integer.bitCount(guia) - 1;
-		return new Meta("guia" + cual, "&bPaso " + (hechos + 1) + " de " + PASOS + " &8· &f" + texto, sitio, icono, hechos / (float) PASOS, BossEvent.BossBarColor.WHITE, cual == IVY);
-	}
-
 	// --- Qué toca ----------------------------------------------------------------------------------------
 
 	private static Meta meta(ServerPlayer j, Linea l) {
 		UUID id = j.getUUID();
+		Meta prestada = Trompeta.linea(j);
+		if (prestada != null) { // Tiene el tiempo contado: va antes que lo demás.
+			return prestada;
+		}
 		if (GLOBO.equals(l.busca)) {
 			Vec3 sitio = Carga.donde();
 			if (Carga.queda() && (j.level().dimension() != Level.OVERWORLD || sitio.distanceToSqr(j.position()) > 100)) {
@@ -297,6 +280,13 @@ public final class Seguimiento {
 			} else if (Proteccion.ciudad(j)) {
 				return new Meta(l.busca, Descubre.acude(r.nombre()), r.sitio(), Indicacion.lugar(clave), 1, BossEvent.BossBarColor.WHITE, true);
 			}
+		} else if (dePoste(l)) {
+			Postes.Poste p = ahora() < l.buscaHasta ? Postes.de(l.busca.substring(POSTE.length())) : null;
+			if (p == null || Proteccion.ciudad(j) && Math.hypot(p.aX() - j.getX(), p.aZ() - j.getZ()) < LLEGA) {
+				olvidar(l);
+			} else if (Proteccion.ciudad(j)) {
+				return new Meta(l.busca, "&fPoste de viaje &8· &e" + p.nombre(), new Vec3(p.aX(), p.y(), p.aZ()), "poste", 1, BossEvent.BossBarColor.WHITE, true);
+			}
 		} else if (l.busca != null) {
 			Vec3 sitio = Lugares.quien(l.busca);
 			if (sitio != null && ahora() < l.buscaHasta && Proteccion.ciudad(j) && sitio.distanceToSqr(j.position()) > 16) {
@@ -304,8 +294,12 @@ public final class Seguimiento {
 			}
 			l.busca = null;
 		}
+		Meta plan = Recorrido.linea(j);
+		if (plan != null) {
+			return plan;
+		}
 		String v = Misiones.activa(id);
-		return v == null ? guia(j) : mision(j, v);
+		return v != null ? mision(j, v) : estrena(j) ? Recorrido.saludo() : null;
 	}
 
 	private static Meta mision(ServerPlayer j, String v) {
@@ -393,7 +387,8 @@ public final class Seguimiento {
 		if (PaqueteRecursos.tiene(j)) {
 			t.append(Component.literal(Character.toString(0xE400 + Math.floorMod(Math.round(hacia / 22.5F), 16))).withStyle(s -> s.withFont(RUMBO).withColor(0x55FFFF)));
 		} else {
-			t.append(Texto.de("&b" + FLECHAS[Math.floorMod(Math.round(hacia / 45), 8)]));
+			// En Bedrock, el dibujo de su paquete: con una flecha suelta, el juego cambia la letra de toda la frase.
+			t.append(Component.translatableWithFallback("calvoscraft.rumbo." + Math.floorMod(Math.round(hacia / 22.5F), 16), "§b" + FLECHAS[Math.floorMod(Math.round(hacia / 45), 8)]));
 		}
 		return t.append(Texto.de(" &f" + Math.round(Math.hypot(dx, dz)) + " m"));
 	}
@@ -414,25 +409,9 @@ public final class Seguimiento {
 				continue;
 			}
 			if (t % 20 == 0) {
-				guiar(j);
+				Recorrido.tick(j);
 			}
 			ver(j, t);
-		}
-	}
-
-	/** Los primeros pasos que se dan sin pasar por ningún menú. */
-	private static void guiar(ServerPlayer j) {
-		if ((Parcelas.cuenta(j.getUUID()).guia & ESTRENO) == 0) {
-			return;
-		}
-		if (!Parcelas.de(j.getUUID()).isEmpty()) {
-			paso(j, PARCELA);
-		}
-		if (Obra.activa(j)) {
-			paso(j, BAUL);
-		}
-		if (j.level().dimension() == Level.OVERWORLD && !Proteccion.ciudad(j)) {
-			paso(j, SALVAJE);
 		}
 	}
 
@@ -453,24 +432,30 @@ public final class Seguimiento {
 			l.hasta = t + RATO;
 		}
 		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || fuera(l));
-		boolean buscando = l.busca != null && (!l.puesto && !deLugar(l) || Proteccion.ciudad(j));
-		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && t >= l.hasta && Misiones.segundos(j) == 0) {
+		// Lo que ha pedido él se ve siempre.
+		boolean plan = m != null && m.clave.startsWith(Recorrido.CLAVE), buscando = plan || l.busca != null && (!l.puesto && !deLugar(l) && !dePoste(l) || Proteccion.ciudad(j));
+		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && !plan && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(j, l);
 			return;
 		}
-		MutableComponent texto = Component.empty().append(Texto.de(m.texto));
+		// El corazón, con el dibujo del juego: con el suelto, Bedrock cambia la letra de toda la frase.
+		MutableComponent texto = Component.empty().append(Texto.de(Bedrock.es(j) ? m.texto.replace("♥", "&f\uE10C") : m.texto));
+		if (m.clave.startsWith(Trompeta.TOCA)) {
+			Marca.poner(texto, Trompeta.MARCA);
+		}
 		if (ir) {
 			texto.append(rumbo(j, m.sitio));
 		}
+		Component dice = Bedrock.es(j) ? Bedrock.tactil(texto) : texto;
 		// El globo, la caza y el tesoro se buscan por el rumbo: quien los sigue no recibe el punto exacto.
 		l.mapa = Indicacion.enviar(j, l.mapa, m.icono, ir ? m.sitio : null, !fuera(l) || SITIO.equals(l.busca));
 		if (l.barra == null) {
-			l.barra = new ServerBossEvent(UUID.randomUUID(), texto, m.color, BossEvent.BossBarOverlay.PROGRESS);
+			l.barra = new ServerBossEvent(UUID.randomUUID(), dice, m.color, BossEvent.BossBarOverlay.PROGRESS);
 			l.barra.setProgress(m.lleno);
 			l.barra.addPlayer(j);
 		} else {
 			// Solo viaja por la red lo que cambia.
-			l.barra.setName(texto);
+			l.barra.setName(dice);
 			l.barra.setColor(m.color);
 			l.barra.setProgress(m.lleno);
 			if (!l.barra.getPlayers().contains(j)) {

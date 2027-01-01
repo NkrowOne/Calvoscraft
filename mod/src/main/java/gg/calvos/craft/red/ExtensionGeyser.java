@@ -29,6 +29,7 @@ import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserPostInitializeEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.util.Identifier;
 import org.geysermc.geyser.session.GeyserSession;
@@ -135,6 +136,7 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "cerdo", "cual", 5);
 		this.entera(e, "cerdo", "barro", 1);
 		this.entera(e, "cerdo", "flecha", 1);
+		this.entera(e, "cerdo", "puesto", 6);
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "pizarra", "p" + i, 14);
 		}
@@ -143,8 +145,10 @@ public final class ExtensionGeyser implements Extension {
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "marcador", "p" + i, 14);
 			this.entera(e, "marcador", "v" + i, 5);
+			this.entera(e, "marcador", "x" + i, 127);
 		}
 		this.entera(e, "marcador", "fase", 2);
+		this.entera(e, "marcador", "corre", 1);
 		this.giro(e, "marcador");
 		// Las máquinas del Casino (ver MaquinaMegaloot, MaquinaVeta, MaquinaCaida y Cifras).
 		for (String rodillo : new String[] {"a", "b", "c", "d", "e"}) {
@@ -186,6 +190,12 @@ public final class ExtensionGeyser implements Extension {
 			Musica.reparto = this.musica = new MusicaGeyser(this.geyserApi());
 		}
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
+	}
+
+	@Subscribe
+	public void lista(GeyserPostInitializeEvent e) {
+		AvisosGeyser.preparar(this.geyserApi());
+		HoraGeyser.preparar();
 	}
 
 	@Subscribe
@@ -272,6 +282,8 @@ public final class ExtensionGeyser implements Extension {
 	private void mapa(UUID jugador, boolean ve) {
 		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
 			s.sendGameRule("showdaysplayed", ve);
+			// Sin el aviso de «Nueva receta», como en Java: saldría en el sitio de nuestras tarjetas.
+			s.sendGameRule("showrecipemessages", false);
 		}
 	}
 

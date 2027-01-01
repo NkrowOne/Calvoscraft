@@ -8,13 +8,15 @@ import net.minecraft.server.level.ServerPlayer;
 /** Lo que comparten los puestos de la plaza: el toldo con quien atiende, el monedero, los estantes y las etiquetas de los precios. Lo dibuja herramientas/puesto.py. */
 final class Toldo {
 	private static final Lamina LAMINA = new Lamina("menu_puesto.json", "puesto");
-	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC2CEE8, APAGADO = 0x150A10;
+	private static final int CLARO = 0xF4F7FF, SUAVE = 0xC2CEE8, APAGADO = 0x150A10, TINTA = 0x3A2408, CASILLA = 0x84DE9E;
 	/** Donde se pone el objeto de la ficha. */
 	static final int PEANA = 64;
 	/** Los precios: los normales y los que no puede pagar. */
 	static final int ORO = 0xFFD66E, GRIS = 0xF2A7A7;
 	/** Dónde empieza el primer estante y cuánto hay hasta el siguiente, en casillas: bajo cada uno van sus precios. */
 	static final int PRIMERO = 9, PASO = 18;
+	/** El ancho del botón que pide el segundo clic en un estante, como en el generador. */
+	static final int CONFIRMA = 90;
 	/** La fila de las pestañas en el dibujo. */
 	static final double PESTANAS = 20.2, ALTO = 12.4;
 	/** Hasta dónde llega la frase de la cabecera. */
@@ -65,6 +67,23 @@ final class Toldo {
 			.append(LAMINA.centrar("puesto_" + letra + fila, precio > 9_999 ? 3.6 : precio > 999 ? 4.4 : 5.2, 19 + 18 * columna, String.valueOf(precio), color));
 	}
 
+	/** El botón que pide el segundo clic, bajo lo que se acaba de pulsar. */
+	static void confirma(MutableComponent t, int fila, int columna, String texto) {
+		int x = confirma(columna);
+		t.append(suelta("casillas", fila, columna, CASILLA)).append(LAMINA.en(LAMINA.datos.getAsJsonArray("confirma").get(fila).getAsString(), x, CONFIRMA, 0xFFFFFF))
+			.append(LAMINA.centrar("puesto_otro" + fila, 5.6, x + CONFIRMA / 2.0, texto, TINTA));
+	}
+
+	/** Dónde empieza ese botón: centrado en su casilla, sin salirse del estante. */
+	static int confirma(int columna) {
+		return Math.clamp(16 + 18 * columna - CONFIRMA / 2, 5, 171 - CONFIRMA);
+	}
+
+	/** Si ese botón tapa la etiqueta de otra casilla de su estante: entonces no se dibuja, que asomaría a medias. */
+	static boolean tapa(int columna, int otra) {
+		return 7 + 18 * otra < confirma(columna) + CONFIRMA && 25 + 18 * otra > confirma(columna);
+	}
+
 	/** No se puede comprar ahora. */
 	static void agotado(MutableComponent t, int fila, int columna) {
 		t.append(suelta("precios", fila, columna, 0xFFFFFF)).append(LAMINA.centrar("puesto_chico" + fila, 5.2, 19 + 18 * columna, "×", CLARO)).append(suelta("casillas", fila, columna, APAGADO));
@@ -73,6 +92,12 @@ final class Toldo {
 	/** En lugar del precio, si no cuesta nada. */
 	static void gratis(MutableComponent t, int fila, int columna) {
 		t.append(suelta("gratis", fila, columna, 0xFFFFFF));
+	}
+
+	/** El nombre de ese objeto en español, para la ficha. */
+	static String nombre(ServerPlayer j, net.minecraft.world.item.ItemStack i) {
+		String n = Formularios.sinColor(Formularios.texto(j, i.getHoverName()));
+		return n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1);
 	}
 
 	/** Lo elegido, debajo de los estantes: su objeto va en la casilla {@link #PEANA}. @param detalle dos líneas como mucho; @param queda a la derecha del precio, o vacío */

@@ -13,6 +13,7 @@ import json
 
 from PIL import Image
 
+import generar_avisos_bedrock
 import generar_rotulo_bedrock
 import plano_ciudad
 from generar_menus_bedrock import AZUL, BEDROCK, BLANCO, HONDO, PANEL, PANEL2, caja, dibujo
@@ -102,6 +103,7 @@ def interfaz():
     return {
         "namespace": "hud",
         **generar_rotulo_bedrock.piezas(),
+        **generar_avisos_bedrock.piezas(),
         # El plano lleva los huecos delante en cada eje: cuanto más miden, más a la derecha y más abajo queda. Todo ello empieza lo bastante a la izquierda y arriba.
         "calvos_mapa_plano": {"type": "stack_panel", "orientation": "vertical", "size": [ancho + 2 * FIJO["x"], alto + 2 * FIJO["z"]], "anchor_from": "top_left", "anchor_to": "top_left", "offset": [VE // 2 - FIJO["x"] + X0, VE // 2 - FIJO["z"] + Z0], "layer": 1, "controls": [
             *todos["z"],
@@ -123,7 +125,10 @@ def interfaz():
                 {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [vista("calvos_texto", "#player_position_text", "#text")]}}]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
         "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}},
+            {"calvos_aviso_dato@hud.calvos_aviso_dato": {}}, {"calvos_avisos@hud.calvos_avisos": {}},
             {"calvos_partida": {"type": "panel", "size": [0, 0], "bindings": [global_("#player_position_visible", binding_name_override="#coordenadas")]}}]}]},
+        # Lo que llega por ese canal son datos (generar_avisos_bedrock.py): sin esto, el juego lo escribiría encima de la barra de objetos.
+        "root_panel/hud_tip_text_factory": {"ignored": True},
         "player_position": {"type": "stack_panel", "orientation": "vertical", "size": ["100%c", "100%c"], "controls": [
             # Los datos: tienen que estar aquí y contar como visibles para que el juego los rellene.
             {"datos": {"type": "panel", "size": [0, 0], "controls": [
@@ -150,6 +155,7 @@ if __name__ == "__main__":
     plano()
     dibujos()
     generar_rotulo_bedrock.dibujos()
+    generar_avisos_bedrock.dibujos()
     (BEDROCK / "ui/hud_screen.json").write_text(json.dumps(interfaz(), ensure_ascii=False, separators=(",", ":")) + "\n")
     for i in IDIOMAS:
         f = BEDROCK / f"texts/{i}.lang"

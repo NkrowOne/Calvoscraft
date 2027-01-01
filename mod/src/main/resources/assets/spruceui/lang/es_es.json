@@ -1,0 +1,9 @@
+{
+  "spruceui.reset": "Restablecer",
+  "spruceui.gui.unbind": "Quitar la tecla",
+  "spruceui.options.generic.fancy": "Detallada",
+  "spruceui.options.generic.fast": "Rápida",
+  "spruceui.options.generic.fastest": "Muy rápida",
+  "spruceui.options.generic.simple": "Sencilla",
+  "spruceui.widget.separator": "Separador"
+}

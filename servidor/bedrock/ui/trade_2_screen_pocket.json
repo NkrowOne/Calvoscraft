@@ -1,0 +1,1 @@
+{"namespace": "trade2_pocket", "screen_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"calvos@pocket_containers.calvos_aldeano": {"layer": 1}}]}]}, "screen_panel/pocket_hotbar_and_content_panels": {"ignored": true}, "screen_panel/flying_item_renderer": {"layer": 40}}

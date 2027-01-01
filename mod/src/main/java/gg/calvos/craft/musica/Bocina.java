@@ -10,6 +10,8 @@ public final class Bocina implements Instrumento {
 	/** La nota a la que se grabó, y entre qué muestras se repite mientras suena: un número entero de vibraciones. */
 	private static final float NOTA_GRABADA = 69.22F, VOLUMEN = .42F;
 	private static final int DESDE = 1100, VUELTA = 2768, CRUZA = 1000;
+	/** Cada cuántas muestras se mira dónde está la mano. */
+	private static final int CADA = 64;
 	/** Al soltar: lo que tarda en callar, en segundos, y cuánto se oye la pera al llenarse. */
 	private static final float CALLA_EN = .016F, LLENA = .5F;
 
@@ -20,7 +22,8 @@ public final class Bocina implements Instrumento {
 	private int vistas, espera;
 	/** Por dónde van las dos grabaciones; -1, si no suenan. */
 	private double va = -1, llena = -1;
-	private float nivel, hacia, tono = 69, queda = 1;
+	private final Desliza desliza = new Desliza(.012F, true);
+	private float nivel, hacia, mano = 69, tono = 69, queda = 1;
 	private boolean apretaba;
 	private volatile boolean callada = true;
 
@@ -68,7 +71,8 @@ public final class Bocina implements Instrumento {
 			this.va = 1;
 			this.llena = -1;
 			this.queda = 1;
-			this.tono = this.nota;
+			this.tono = this.mano = this.nota;
+			this.desliza.pon(this.nota);
 			this.apretaba = true;
 		}
 		if (!aprieta && this.apretaba) {
@@ -78,7 +82,10 @@ public final class Bocina implements Instrumento {
 		this.hacia = aprieta ? .45F + .55F * this.fuerza : 0;
 		float cae = 1 - (float) Math.exp(-1 / ((aprieta ? .004F : CALLA_EN) * HZ));
 		for (int i = 0; i < cuantas; i++) {
-			this.tono += (this.nota - this.tono) * .0012F;
+			if (i % CADA == 0) {
+				this.mano = this.desliza.ve(this.nota, CADA / (float) HZ);
+			}
+			this.tono += (this.mano - this.tono) * .02F;
 			this.nivel += (this.hacia - this.nivel) * cae;
 			// La pera se va vaciando: baja un poco y empuja menos.
 			this.queda += ((aprieta ? .62F : 1) - this.queda) * .000016F;

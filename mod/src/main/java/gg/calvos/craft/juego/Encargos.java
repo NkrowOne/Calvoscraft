@@ -21,10 +21,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** El encargo del día de Ivy, el mismo para todos. Se cuenta solo mientras se juega y se cobra hablando con ella. */
+/** El encargo del día de Ivy, el mismo para todos. Se cuenta solo mientras se juega y se cobra hablando con ella; si está completo y nadie lo recoge, se paga solo al empezar el siguiente. */
 public final class Encargos {
 	static final int PAGA = 150;
 	private static final int CADA = 40;
+	private static final String MOTIVO = "Encargo de Ivy";
 
 	/** @param cuenta total de toda la vida del jugador; lo del día es lo que ha subido desde que empezó; @param pica los bloques que consiste en picar, cosechar o plantar */
 	record Encargo(String que, int cuanto, String unidad, ToIntFunction<ServerPlayer> cuenta, Predicate<Block> pica) {
@@ -136,8 +137,12 @@ public final class Encargos {
 	}
 
 	static Encargo hoy() {
+		return delDia(Economia.hoy());
+	}
+
+	private static Encargo delDia(long dia) {
 		// 7 no divide al tamaño de la lista: pasan todos antes de repetir y no salen en orden.
-		return LISTA.get((int) Math.floorMod(Economia.hoy() * 7, LISTA.size()));
+		return LISTA.get((int) Math.floorMod(dia * 7, LISTA.size()));
 	}
 
 	/** Lo que lleva hecho hoy, sin pasar del total. */
@@ -153,14 +158,36 @@ public final class Encargos {
 
 	private static void empezar(ServerPlayer j) {
 		if (Parcelas.cuenta(j.getUUID()).encargo != Economia.hoy()) {
+			boolean debe = sinCobrar(j), llega = debe && Bienvenida.ocupada(j); // Si acaba de entrar, lo lee con los demás avisos.
+			String texto = "&fTu encargo de Ivy estaba sin recoger: &e+¤" + PAGA + "&f.";
 			int base = hoy().cuenta.applyAsInt(j);
 			Parcelas.cambiar(j.getUUID(), c -> {
+				if (debe) {
+					c.monedas += PAGA;
+					Parcelas.anotar(MOTIVO, PAGA);
+				}
+				if (llega) {
+					c.avisos.add(texto);
+				}
 				c.encargo = Economia.hoy();
 				c.encargoBase = base;
 				c.encargoAvisado = false;
 				c.encargoCobrado = false;
 			});
+			if (debe && !llega) {
+				j.sendSystemMessage(Texto.aviso(texto));
+			}
 		}
+	}
+
+	/**
+	 * Si completó el último que tiene guardado y no lo ha cobrado. Hace falta que se le avisara en su día: con la cuenta sola valdría también lo que ha hecho
+	 * después de medianoche. Y la cuenta, porque el aviso no se retira si luego arranca los árboles que había plantado.
+	 */
+	private static boolean sinCobrar(ServerPlayer j) {
+		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		Encargo suyo = delDia(c.encargo);
+		return c.encargoAvisado && !c.encargoCobrado && suyo.cuenta.applyAsInt(j) - c.encargoBase >= suyo.cuanto;
 	}
 
 	public static void tick(MinecraftServer servidor) {
@@ -190,7 +217,7 @@ public final class Encargos {
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.encargoCobrado = true;
 			c.monedas += PAGA;
-			Parcelas.anotar("Encargo de Ivy", PAGA);
+			Parcelas.anotar(MOTIVO, PAGA);
 		});
 		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7F, 1.2F);
 		Mercado.asentar(j);

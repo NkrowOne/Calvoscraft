@@ -318,7 +318,7 @@ public final class Noria {
 			return;
 		}
 		if (Combate.enCombate(j)) {
-			j.sendSystemMessage(Texto.de("&cNo puedes subir a la noria en combate"), true);
+			j.sendSystemMessage(Texto.de("&cEstás en combate: no puedes subir a la noria"), true);
 			return;
 		}
 		Rueda rueda = ruedaPara(j);

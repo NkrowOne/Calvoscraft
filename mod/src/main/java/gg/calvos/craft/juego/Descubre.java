@@ -46,7 +46,7 @@ public final class Descubre {
 	private static final double DESNIVEL = 14;
 
 	/**
-	 * @param clave con la que se guarda: no debe cambiar; @param nombre con su artículo, «la armería»; @param rotulo como título, de 13 letras como mucho
+	 * @param clave con la que se guarda: no debe cambiar; @param nombre con su artículo, «la armería»; @param rotulo como título, sin el artículo: hasta 19 letras, que es lo que cabe en la tarjeta dorada
 	 * @param donde en qué parte de la ciudad; @param dice qué se puede hacer allí, en una frase; @param radio a cuántos bloques se da por encontrado
 	 * @param sitio dónde está para ese jugador, o null si aún no existe. Sale siempre de los datos de la ciudad: si algo se mueve, la flecha lo sigue
 	 */
@@ -71,13 +71,13 @@ public final class Descubre {
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
 		new Lugar("pueblo", "el Pueblo Blanco", "Pueblo Blanco", "Detrás de Calvos.gg", "Sube por sus calles hasta la iglesia y el campanario.", "bell", 9, j -> hito("pueblo")),
-		new Lugar("reloj", "la Torre del Reloj", "El Reloj", "En el Barrio Norte", "Marca la hora del juego. Sube hasta la campana.", "clock", 8, j -> hito("reloj")),
+		new Lugar("reloj", "la Torre del Reloj", "Torre del Reloj", "En el Barrio Norte", "Marca la hora del juego. Sube hasta la campana.", "clock", 8, j -> hito("reloj")),
 		new Lugar("roble", "el Gran Roble", "Gran Roble", "En el Barrio Sur", "Una escalera rodea el tronco hasta el mirador.", "oak_log", 8, j -> hito("roble")),
 		new Lugar("jardin", "la Torre Jardín", "Torre Jardín", "En el Barrio Sur", "Diez pisos con plantas en todos los balcones.", "flowering_azalea", 8, j -> hito("jardin")),
-		new Lugar("molino", "el molino", "El Molino", "En el Barrio Sur", "Sus aspas giran en el prado, junto a los animales.", "wheat", 8, j -> hito("molino")),
-		new Lugar("artes", "el Barrio de las Artes", "Las Artes", "Al sur de la ciudad", "Tiene un lago, el Casino, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
+		new Lugar("molino", "el molino", "Molino", "En el Barrio Sur", "Sus aspas giran en el prado, junto a los animales.", "wheat", 8, j -> hito("molino")),
+		new Lugar("artes", "el Barrio de las Artes", "Barrio de las Artes", "Al sur de la ciudad", "Tiene un lago, el Casino, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
 		new Lugar("suerte", "el Casino", "Casino", "En el Barrio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
-		new Lugar(Fiesta.CLAVE, "la Sala de Fiestas", "La Fiesta", "En el centro", "Baila en La Pista, juega en las máquinas y hazte una foto.", "calvoscraft:fiesta/bola", 5, j -> Fiesta.donde()),
+		new Lugar(Fiesta.CLAVE, "el Party Club Sahur", "Party Club Sahur", "En el centro", "Baila en La Pista, juega en las máquinas y hazte una foto.", "calvoscraft:fiesta/bola", 5, j -> Fiesta.donde()),
 		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
@@ -126,6 +126,11 @@ public final class Descubre {
 	/** Los que existen ahora mismo. */
 	private static List<Lugar> todos(ServerPlayer j) {
 		return Stream.concat(FIJOS.stream(), Monumento.anunciadas().stream().map(Descubre::estatua)).filter(l -> l.sitio.apply(j) != null).toList();
+	}
+
+	/** El de ese lugar, el mismo que en el minimapa, o null si no es ninguno. */
+	static String dibujo(String clave) {
+		return FIJOS.stream().anyMatch(l -> l.clave.equals(clave)) || Indicacion.lugar(clave).equals("estatuas") ? Indicacion.lugar(clave) : null;
 	}
 
 	private static Lugar cual(ServerPlayer j, String clave) {
@@ -213,8 +218,7 @@ public final class Descubre {
 			return;
 		}
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
-			// Quien acaba de llegar tiene antes sus primeros pasos, salvo que haya pedido ir a un lugar.
-			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j) || Seguimiento.estrena(j) && Seguimiento.lugar(j) == null) {
+			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j)) {
 				continue;
 			}
 			faltan(j).stream().filter(l -> en(j, l)).findFirst().ifPresent(l -> encontrar(j, l));

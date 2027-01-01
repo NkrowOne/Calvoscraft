@@ -205,7 +205,7 @@ public final class Prueba {
 		j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 0.8F);
 		j.sendSystemMessage(Texto.de(""), true);
 		var t = Texto.aviso("&fPrueba terminada: has devuelto el instrumento. ");
-		j.sendSystemMessage(Feria.tiene(j.getUUID(), p.objeto) ? t : t.append(Texto.boton("&a[" + p.objeto.nombre() + ": ¤" + Texto.numero(Bazar.precio(p.objeto.clave())) + "]", "/instrumentos ver " + p.objeto.clave(), "&7Haz clic para verlo en la tienda")));
+		j.sendSystemMessage(Feria.tiene(j.getUUID(), p.objeto) ? t : t.append(Texto.boton("&a[" + p.objeto.nombre() + ": ¤" + Texto.numero(Bazar.precioPara(j.getUUID(), p.objeto.clave())) + "]", "/instrumentos ver " + p.objeto.clave(), "&7Haz clic para verlo en la tienda")));
 	}
 
 	/** Quita de su inventario, del cursor y de las casillas de fabricar los que lleve. */
@@ -267,7 +267,7 @@ public final class Prueba {
 				} else if (fin != null) {
 					devolver(j, fin);
 				} else if ((p.hasta - ahora) % REPASO == 0 && ahora >= p.nota && (p.prueba() || segundos(p) <= AVISA)) {
-					j.sendSystemMessage(Texto.de((p.prueba() ? "&fClic derecho para tocar" : "&f" + p.objeto.nombre() + " en préstamo") + " &7· &e" + segundos(p) + " s"), true);
+					j.sendSystemMessage(Texto.de((!p.prueba() ? "&f" + p.objeto.nombre() + " en préstamo" : j.isUsingItem() ? "&fPrueba" : "&fClic derecho para tocar") + " &7· &e" + segundos(p) + " s"), true);
 				}
 			}
 		}

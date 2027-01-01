@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,7 +36,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 /**
- * El fotomatón de la Sala de Fiestas: a la de tres, fotografía a quienes estén delante y da una copia a cada uno. La foto es un mapa, así que se puede colgar en un marco y también se ve en Bedrock.
+ * El fotomatón del Party Club Sahur: a la de tres, fotografía a quienes estén delante y da una copia a cada uno. La foto es un mapa, así que se puede colgar en un marco y también se ve en Bedrock.
  * El retrato se compone aquí con la skin de cada uno, que se descarga aparte para no detener el servidor. Todas las copias son el mismo mapa: solo se guarda uno.
  */
 final class Fotomaton {
@@ -84,6 +83,23 @@ final class Fotomaton {
 			return this.size() > RECUERDA;
 		}
 	};
+	/** Cuántas se recuerdan de cada jugador. */
+	private static final int GUARDA = 6;
+
+	/** Una foto en la que ha salido, para darle copias (ver {@link Parcelas.Cuenta#susFotos}). El dibujo es el del mapa. */
+	static final class Foto {
+		int mapa;
+		String quienes, fecha;
+
+		private ItemStack objeto() {
+			ItemStack foto = new ItemStack(Items.FILLED_MAP);
+			foto.set(DataComponents.MAP_ID, new MapId(this.mapa));
+			foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en el Party Club Sahur"));
+			foto.set(DataComponents.LORE, new ItemLore(List.of(gris(this.quienes), gris(this.fecha))));
+			return foto;
+		}
+	}
+
 	private static HttpClient http;
 	private static UUID quien;
 	private static int t;
@@ -143,6 +159,7 @@ final class Fotomaton {
 		salen.forEach(j -> {
 			Fiesta.suena(j, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1, 1.3F);
 			Fiesta.encima(j, "&fRevelando la foto…");
+			Recorrido.hecho(j, Recorrido.Sello.FIESTA);
 		});
 		List<String> nombres = salen.stream().map(j -> j.getGameProfile().name()).toList();
 		List<UUID> ids = salen.stream().map(ServerPlayer::getUUID).toList();
@@ -174,19 +191,49 @@ final class Fotomaton {
 		datos.setDirty();
 		MapId id = nivel.getFreeMapId();
 		nivel.setMapData(id, datos);
-		ItemStack foto = new ItemStack(Items.FILLED_MAP);
-		foto.set(DataComponents.MAP_ID, id);
-		foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en la Sala de Fiestas"));
 		LocalDate dia = LocalDate.now(Economia.ZONA);
-		String fecha = dia.getDayOfMonth() + "/" + dia.getMonthValue() + "/" + dia.getYear();
-		foto.set(DataComponents.LORE, new ItemLore(List.of(gris(nombres.stream().collect(Collectors.joining(", "))), gris(fecha))));
+		Foto nueva = new Foto();
+		nueva.mapa = id.id();
+		nueva.quienes = String.join(", ", nombres);
+		nueva.fecha = dia.getDayOfMonth() + "/" + dia.getMonthValue() + "/" + dia.getYear();
+		ItemStack foto = nueva.objeto();
 		for (UUID quien : ids) {
+			Parcelas.cambiar(quien, c -> {
+				c.susFotos.add(nueva);
+				if (c.susFotos.size() > GUARDA) {
+					c.susFotos.removeFirst();
+				}
+			});
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
 			if (j != null) {
 				Baul.entregar(j, foto.copy());
-				Fiesta.encima(j, "&aAquí tienes tu foto. &fPuedes colgarla en un marco");
+				Fiesta.encima(j, "&aAquí tienes tu foto&f. Cuélgala en tu parcela con &e/parcela fotos");
 			}
 		}
+	}
+
+	/** /parcela fotos: en la parcela solo se cuelgan cosas en modo creativo, y ahí no entra el inventario de fuera. Por eso se dan copias. */
+	static void copias(ServerPlayer j) {
+		List<Foto> suyas = Parcelas.cuenta(j.getUUID()).susFotos;
+		if (suyas.isEmpty()) {
+			j.sendSystemMessage(Texto.aviso("&fAún no tienes fotos. Háztelas en el fotomatón del Party Club Sahur. ").append(Texto.boton("&a[Ver el camino]", "/fiesta", "&7Una flecha te lleva hasta allí")));
+			return;
+		}
+		if (!Obra.activa(j)) {
+			Obra.pedirPara(j, "&fTus fotos se cuelgan en el modo creativo de tu parcela.");
+			return;
+		}
+		int dadas = 0;
+		for (Foto f : suyas.reversed()) {
+			ItemStack foto = f.objeto();
+			if (!j.getInventory().hasAnyMatching(i -> ItemStack.isSameItemSameComponents(i, foto)) && j.getInventory().add(foto)) {
+				dadas++;
+			}
+		}
+		j.sendSystemMessage(Texto.aviso(
+			dadas == 0 ? "&fYa llevas tus fotos en el inventario, o no tienes sitio para ellas."
+				: "&fAquí " + (dadas == 1 ? "tienes tu foto" : "tienes tus " + dadas + " últimas fotos") + ". Coloca un marco en la pared y haz clic en él con una foto en la mano."
+		));
 	}
 
 	private static Component gris(String t) {
@@ -271,7 +318,9 @@ final class Fotomaton {
 		Map.entry('S', "111100111001111"), Map.entry('A', "010101111101101"), Map.entry('L', "100100100100111"), Map.entry('D', "110101101101110"), Map.entry('E', "111100110100111"),
 		Map.entry('F', "111100110100100"), Map.entry('I', "111010010010111"), Map.entry('T', "111010010010010"), Map.entry('0', "111101101101111"), Map.entry('1', "010110010010111"),
 		Map.entry('2', "111001111100111"), Map.entry('3', "111001011001111"), Map.entry('4', "101101111001001"), Map.entry('5', "111100111001111"), Map.entry('6', "111100111101111"),
-		Map.entry('7', "111001010010010"), Map.entry('8', "111101111101111"), Map.entry('9', "111101111001111"), Map.entry('/', "001001010100100"), Map.entry(' ', "000000000000000")
+		Map.entry('7', "111001010010010"), Map.entry('8', "111101111101111"), Map.entry('9', "111101111001111"), Map.entry('/', "001001010100100"), Map.entry(' ', "000000000000000"),
+		Map.entry('B', "110101110101110"), Map.entry('C', "111100100100111"), Map.entry('H', "101101111101101"), Map.entry('P', "111101111100100"), Map.entry('R', "110101110101101"),
+		Map.entry('U', "101101101101111"), Map.entry('Y', "101101010010010")
 	);
 
 	/** 128 × 128 puntos, en RGB. */
@@ -292,7 +341,7 @@ final class Fotomaton {
 			int y = n == 1 ? 38 : ABAJO - 20 * escala + 4 - atras;
 			figura(f, skins.get(k), x0 + paso * k, y, escala, n > 1 && k == 0, n == 1 || k == n - 1);
 		}
-		escribe(f, "SALA DE FIESTAS", 110, 0xB4483E);
+		escribe(f, "PARTY CLUB SAHUR", 110, 0xB4483E);
 		String fecha = (dia.getDayOfMonth() < 10 ? "0" : "") + dia.getDayOfMonth() + "/" + (dia.getMonthValue() < 10 ? "0" : "") + dia.getMonthValue() + "/" + dia.getYear();
 		escribe(f, fecha, 118, 0x6A6258);
 		return f;
@@ -346,7 +395,7 @@ final class Fotomaton {
 	private static void escribe(int[] f, String t, int y, int color) {
 		int x = (LADO - t.length() * 4 + 1) / 2;
 		for (int i = 0; i < t.length(); i++) {
-			String l = LETRAS.get(t.charAt(i));
+			String l = LETRAS.getOrDefault(t.charAt(i), LETRAS.get(' '));
 			for (int k = 0; k < 15; k++) {
 				if (l.charAt(k) == '1') {
 					f[(y + k / 3) * LADO + x + i * 4 + k % 3] = color;

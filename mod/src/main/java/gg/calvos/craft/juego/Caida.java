@@ -5,10 +5,12 @@ import static gg.calvos.craft.juego.Ventanas.texto;
 import gg.calvos.craft.ciudad.MaquinaCaida;
 import gg.calvos.craft.ciudad.SonidoSuerte;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
@@ -50,7 +52,12 @@ public final class Caida {
 		}
 	}
 
-	private static int gana(int casilla) {
+	/** «25», «0,5». */
+	private static String veces(double paga) {
+		return paga == Math.rint(paga) ? String.valueOf((int) paga) : String.valueOf(paga).replace('.', ',');
+	}
+
+	static int gana(int casilla) {
 		return (int) Math.round(PAGA[casilla] * PRECIO);
 	}
 
@@ -115,13 +122,14 @@ public final class Caida {
 			double igual = PAGA[i];
 			long caminos = IntStream.range(0, todos).filter(c -> PAGA[Integer.bitCount(c)] == igual).count();
 			filas.add(List.of(
-				Texto.de("&fx" + (igual == Math.rint(igual) ? String.valueOf((int) igual) : String.valueOf(igual).replace('.', ','))), Texto.de("&e¤" + Texto.numero(gana(i))),
+				Texto.de("&fx" + veces(igual)), Texto.de("&e¤" + Texto.numero(gana(i))),
 				Texto.de("&f" + Megaloot.porcentaje((double) caminos / todos))
 			));
 		}
 		List<DialogBody> cuerpo = List.of(
 			texto("&fLa bola baja entre los clavos hasta una casilla. Las de los extremos dan los premios más altos."),
-			Ventanas.tabla("Casilla:230,Premio:230,Probabilidad", filas)
+			Ventanas.vista("caida", "casillas=" + Arrays.stream(PAGA).mapToObj(Caida::veces).collect(Collectors.joining("/")), Ventanas.tabla("Casilla:230,Premio:230,Probabilidad", filas)),
+			Ventanas.cartel("clasica", "caida_0_3d", "Premio mayor", gana(0), Maquinas.monedas(j), new Ventanas.Cifra("Probabilidad de ir a cada lado en un clavo", "50 %").marca("titulo=En cada clavo").nota("A cada lado"))
 		);
 		Maquinas.ventana(j, "La Caída", "caida", cuerpo, PRECIO, "/casino caida");
 	}

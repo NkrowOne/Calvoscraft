@@ -206,7 +206,8 @@ public final class MenuTumba extends Botonera {
 		}
 		int experiencia = this.tumba.getXp();
 		if (experiencia > 0 && (this.tactil || this.paginas() == 1)) {
-			this.getContainer().setItem(EXPERIENCIA, icono(Items.EXPERIENCE_BOTTLE, "&fExperiencia: &a" + experiencia, this.cerca ? "&7La recuperas al recoger la tumba" : "&7La tumba también la guarda"));
+			// En una lista no hay sitios: en otra casilla, para que las flechas no la tapen.
+			this.getContainer().setItem(this.tactil ? 1 : EXPERIENCIA, icono(Items.EXPERIENCE_BOTTLE, "&fExperiencia: &a" + experiencia, this.cerca ? "&7La recuperas al recoger la tumba" : "&7La tumba también la guarda"));
 		}
 		if (this.tactil && !this.cerca) {
 			// Aquí nada se toca: en una lista es más claro un párrafo que un botón por objeto.
@@ -235,7 +236,7 @@ public final class MenuTumba extends Botonera {
 			return;
 		}
 		boolean suya = this.ofrece(Pregunta.ELIMINAR);
-		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y tócala para recoger tus objetos");
+		ItemStack brujula = icono(Items.RECOVERY_COMPASS, "&f" + donde(this.jugador, this.tumba) + " &7(" + coordenadas(this.tumba) + ")", "&7La brújula señala hacia ella", "&7Acércate y haz clic en ella para recoger tus objetos");
 		if (this.entero()) {
 			this.poner(FICHA, brujula);
 		} else {
@@ -399,7 +400,7 @@ public final class MenuTumba extends Botonera {
 		this.tumba.updateDisplay();
 		int quedan = this.llenos().size();
 		String resto = quedan == 1 ? "ueda 1 objeto" : "uedan " + quedan + " objetos";
-		this.contestar(!algo ? "Inventario lleno" : todo ? "Falta espacio: q" + resto : "Q" + resto + " dentro");
+		this.contestar(!algo ? Compras.LLENO : todo ? "Falta espacio: q" + resto : "Q" + resto + " dentro");
 	}
 
 	/** Cambia sola al pasar el tiempo o si otro se lleva algo. */

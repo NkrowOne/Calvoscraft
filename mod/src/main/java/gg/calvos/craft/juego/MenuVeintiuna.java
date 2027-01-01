@@ -4,6 +4,8 @@ import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.juego.Veintiuna.Fase;
 import gg.calvos.craft.juego.Veintiuna.Partida;
 import gg.calvos.craft.juego.Veintiuna.Puesto;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
@@ -104,34 +106,78 @@ final class MenuVeintiuna extends MenuMesa {
 		return l.stream().map(MesasCasino::nombre).collect(Collectors.joining(" "));
 	}
 
+	/** En Bedrock va en su propia mesa: ver {@link #aspecto}. */
 	@Override
 	protected void enLista() {
-		Puesto p = this.mio();
-		List<Integer> suyas = this.partida.delCrupier();
-		if (!suyas.isEmpty()) {
-			this.getContainer().setItem(0, icono(Items.PAPER, "&f" + this.partida.quien() + ": " + cartas(suyas)));
+	}
+
+	/** Con una mano en juego, la mesa le avisa cuando le toque, aunque la haya cerrado. */
+	@Override
+	protected void alCerrar() {
+		if (this.mio() == null || this.mio().recibe >= 0 || this.decido()) {
+			this.dejar();
 		}
-		if (p != null && p.vistas > 0) {
-			this.getContainer().setItem(1, icono(Items.MAP, "&fTu mano: " + cartas(p.alaVista()) + " &7(" + Veintiuna.suma(p.alaVista()) + ")", "&7Apuesta: ¤" + p.apuesta));
-		} else if (this.admite()) {
-			this.getContainer().setItem(1, icono(Items.BOOK, "&eAcércate a 21 sin pasarte", REGLAS));
+	}
+
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		Puesto p = this.mio();
+		List<Integer> suyas = this.partida.delCrupier(), mias = p == null || p.vistas == 0 ? List.of() : p.alaVista();
+		boolean tapada = suyas.contains(MesasCasino.TAPADA);
+		Aspecto a = Aspecto.naipes(this.jugador, "veintiuna", "Veintiuna", String.join("\n", this.cuenta(frase)));
+		a.manos(
+			new Aspecto.Mano(this.partida.quien(), Veintiuna.suma(tapada ? suyas.subList(0, 1) : suyas), suyas), new Aspecto.Mano("Tú", Veintiuna.suma(mias), mias),
+			"Acércate a 21 sin pasarte.\n" + Arrays.stream(REGLAS).map(r -> r.substring(2) + ".").collect(Collectors.joining("\n"))
+		);
+		boolean admite = this.admite();
+		for (int k = 0; k < FICHAS.length; k++) {
+			int cual = k;
+			if (admite) {
+				a.casilla(k == this.ficha(), "", "ui/calvos/ficha_" + FICHAS[k], () -> this.elegir(cual));
+			} else {
+				a.hueco(1);
+			}
 		}
 		if (this.decido()) {
-			this.boton(2, 1, 1, icono(Items.PAPER, "&fPedir otra carta"), j -> this.partida.pedir(j));
-			this.boton(3, 1, 1, icono(Items.SHIELD, "&fPlantarse"), j -> this.partida.plantarse(j));
+			a.toque(new Aspecto.Toque(Aspecto.Papel.ORO, "Pedir otra carta", () -> this.partida.pedir(this.jugador))).toque(new Aspecto.Toque(Aspecto.Papel.AZUL, "Plantarse", () -> this.partida.plantarse(this.jugador)));
 			if (this.partida.dobla(this.jugador)) {
-				this.boton(4, 1, 1, icono(Items.GOLD_INGOT, "&fDoblar por ¤" + p.apuesta), j -> this.partida.doblar(j));
+				a.toque(new Aspecto.Toque(Aspecto.Papel.VERDE, "Doblar por ¤" + p.apuesta, () -> this.partida.doblar(this.jugador)));
 			}
-		} else if (this.admite()) {
-			for (int k = 0; k < FICHAS.length; k++) {
-				int cual = k;
-				this.boton(5 + k, 1, 1, con(icono(Items.GOLD_NUGGET, "&fApostar ¤" + FICHAS[k]), "ficha_" + FICHAS[k]), j -> {
-					this.elegirSin(cual);
-					this.apostar();
-				});
+		} else if (admite) {
+			a.toque(new Aspecto.Toque(Aspecto.Papel.ORO, (p == null ? "Apostar ¤" : "Repetir ¤") + this.apuesta(), this::apostar));
+		}
+		return a;
+	}
+
+	/** Lo que se lee al lado de la mesa: la frase, cómo va la apuesta y, si hay más gente, cómo van los demás. */
+	private List<String> cuenta(String frase) {
+		Puesto p = this.mio();
+		List<String> l = new ArrayList<>(List.of(frase, ""));
+		if (p != null && p.recibe >= 0) {
+			int gana = p.recibe - p.apuesta;
+			l.add(gana > 0 ? "&aGanas ¤" + gana : gana == 0 ? "&eEmpate: recuperas ¤" + p.apuesta : "&cPierdes ¤" + p.apuesta);
+		} else if (p != null) {
+			l.add("Tu apuesta: &e¤" + p.apuesta);
+			l.add("&7Si ganas, recibes ¤" + 2 * p.apuesta);
+			if (this.partida.dobla(this.jugador)) {
+				l.add("&7Si doblas, recibes una sola carta más");
+			}
+		} else if (!this.admite()) {
+			l.add("&7Espera a la próxima ronda.");
+		}
+		if (this.decido()) {
+			l.addAll(List.of("", "Tienes " + this.partida.segundos() + " segundos. Después, te plantas."));
+		}
+		for (Puesto q : this.partida.puestos) {
+			if (q != null && q != p && l.size() < 11) {
+				int suma = Veintiuna.suma(q.alaVista());
+				l.add("&7" + Parcelas.nombre(q.quien) + ": &f" + (q.vistas == 0 ? "¤" + q.apuesta : suma > Veintiuna.TOPE ? "se pasa" : suma));
 			}
 		}
-		this.boton(45, 1, 1, icono(Items.ARROW, "&fCerrar"), j -> this.dejar());
+		return l;
 	}
 
 	// --- El dibujo ------------------------------------------------------------------------------------------------------------------
@@ -189,7 +235,7 @@ final class MenuVeintiuna extends MenuMesa {
 			t.append(pie("otro", 0, "Plantarse")).append(pie("oro", 1, "Pedir"));
 			t.append(this.partida.dobla(this.jugador) ? pie("otro", 2, "Doblar") : pie("gris", 2, "Doblar"));
 		} else {
-			t.append(pie("otro", 0, "Cerrar"));
+			t.append(Pie.cerrar(true));
 			t.append(this.admite() ? this.pieApostar((this.mio() == null ? "Apostar ¤" : "Repetir ¤") + this.apuesta()) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
 		}
 		return t;

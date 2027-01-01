@@ -84,6 +84,10 @@ public final class FigurasBedrock {
 		return puesto("personas", id);
 	}
 
+	static boolean hayPersona(String id) {
+		return DATOS.getAsJsonArray("personas").contains(new JsonPrimitive(id));
+	}
+
 	static int cara(String nombre) {
 		return puesto("caras", nombre);
 	}

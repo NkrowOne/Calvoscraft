@@ -1,0 +1,1 @@
+{"namespace": "horse_pocket", "horse_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"calvos@pocket_containers.calvos_montura": {"layer": 1}}]}]}, "horse_panel/base_panel": {"ignored": true}, "horse_panel/flying_item_renderer": {"layer": 40}}

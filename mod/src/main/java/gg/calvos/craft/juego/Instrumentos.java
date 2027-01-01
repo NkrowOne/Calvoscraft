@@ -43,7 +43,7 @@ public final class Instrumentos {
 
 	static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, null, frase.isEmpty() ? "Elige uno y pruébalo." : frase);
+		abrir(j, null, Trompeta.rebaja(j.getUUID()) ? "Lo prometido: ¤" + Trompeta.DESCUENTO + " menos." : frase.isEmpty() ? "Elige uno y pruébalo." : frase);
 	}
 
 	/** Con ese instrumento a la vista, o el primero. */
@@ -116,12 +116,7 @@ public final class Instrumentos {
 	}
 
 	private static void ventana(ServerPlayer j) {
-		List<ActionButton> l = new ArrayList<>();
-		for (Feria.Objeto o : todos()) {
-			boolean suyo = Feria.tiene(j.getUUID(), o);
-			l.add(boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aYa es tuyo" : o.como() != null ? "&7" + o.como() : "&e¤" + Texto.numero(Bazar.precio(o.clave())), 160, "/instrumentos ver " + o.clave()));
-		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto("&fElige un instrumento para escucharlo, probarlo o comprarlo. Tienes &e¤" + Texto.numero(Parcelas.cuenta(j.getUUID()).monedas) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
+		Ventanas.tienda(j, CLAVE, TITULO, null, Taller.articulos(j, todos()), 2);
 	}
 
 	private static void ficha(ServerPlayer j, String clave, String aviso) {
@@ -197,7 +192,7 @@ public final class Instrumentos {
 			if (o.como() != null || a.suyo()) {
 				return this.delObjeto(o);
 			}
-			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, j -> {
+			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.AZUL, j -> {
 				String pega = Prueba.empezar(j, o);
 				if (pega != null) {
 					this.contestar(pega);

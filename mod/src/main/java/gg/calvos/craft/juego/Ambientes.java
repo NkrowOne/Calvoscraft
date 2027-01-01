@@ -18,8 +18,6 @@ import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.clock.ClockNetworkState;
 import net.minecraft.world.clock.WorldClocks;
@@ -152,13 +150,13 @@ public final class Ambientes {
 			if (Parcelas.de(id).isEmpty()) {
 				aviso = "&cNecesitas una parcela.";
 			} else if (!Parcelas.pagar(id, a.precio, "Ambientes de parcela")) {
-				aviso = "&cTe faltan ¤" + Texto.numero(a.precio - Parcelas.cuenta(id).monedas) + ".";
+				aviso = "&c" + Compras.faltan(j, a.precio);
 			} else {
 				Parcelas.cambiar(id, c -> {
 					c.ambientes.add(clave);
 					c.ambiente = clave;
 				});
-				j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+				Compras.sonar(j, true);
 				aviso = "&aTus parcelas ya tienen este ambiente.";
 			}
 		} else if ("usar".equals(que) && suyo) {

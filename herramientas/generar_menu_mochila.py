@@ -41,7 +41,7 @@ def fondo(n):
     inventario = 31 + 18 * (n + 1)
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -10, 184, inventario + 97, 9, (8, 13, 27))
-    l.caja(-3, -9, 182, inventario + 95, 8, NOCHE)
+    l.caja(-3, -9, 182, inventario + 95, 8, tono((228, 228, 228), (110, 110, 110), -10, 150))
     l.caja(-1.8, -7.8, 179.6, inventario + 92.6, 7, NOCHE)
     l.caja(-1.8, -7.8, 179.6, 40, 7, tono(AZUL, AZUL2, -9, 30))
     l.caja(-1.8, 14, 179.6, inventario - 22, 0, tono(AZUL2, NOCHE, 14, inventario - 10))
@@ -58,10 +58,6 @@ def fondo(n):
 def frente(n):
     inventario = 31 + 18 * (n + 1)
     l = Lienzo(X0, Y0, ANCHO, ALTO)
-    l.caja(-3, -9, 182, inventario + 95, 8, tono(CLARO, (190, 116, 24), -10, 136))
-    dentro = Lienzo(X0, Y0, ANCHO, ALTO)
-    dentro.caja(-1.8, -7.8, 179.6, inventario + 92.6, 7, BLANCO)
-    l.im.putalpha(ImageChops.subtract(l.im.getchannel("A"), dentro.im.getchannel("A")))
     l.texto("Tu inventario", 9, inventario - 3.4, 5.8, (206, 210, 216))
     return l.lista()
 
@@ -103,12 +99,7 @@ def iconos():
         d.rectangle((x * k, 1.4 * k, (x + 2.4) * k, 3.4 * k), fill=BLANCO)
     carpeta = RES / "textures/gui/mochila"
     carpeta.mkdir(parents=True, exist_ok=True)
-    silueta = retrato("explorador_1", 480, 22, (255, 255, 255))
-    silueta = silueta.crop(silueta.getbbox())
-    lado = max(silueta.size)
-    espalda = Image.new("RGBA", (lado, lado))
-    espalda.paste((255, 255, 255, 255), ((lado - silueta.width) // 2, (lado - silueta.height) // 2), silueta.getchannel("A"))
-    for nombre, im in (("ordenar", ordenar), ("guardar", guardar), ("recoger", recoger), ("espalda", espalda)):
+    for nombre, im in (("ordenar", ordenar), ("guardar", guardar), ("recoger", recoger)):
         im.resize((48, 48), Image.Resampling.LANCZOS).save(carpeta / f"{nombre}.png", optimize=True)
         (carpeta / f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
 

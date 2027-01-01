@@ -20,6 +20,8 @@ COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None
 ARRIBA = -24
 #: Dónde caen los tres estantes.
 ESTANTES = (36, 72, 108)
+#: Lo que mide de ancho el botón que pide el segundo clic: cabe «Confirma con otro clic: ¤12 500». También en Toldo.java.
+CONFIRMA = 90
 
 
 def tenir(im, tono_, fuerza=1.0):
@@ -181,6 +183,14 @@ def gratis():
     return l.lista()
 
 
+def confirma():
+    """El botón que pide el segundo clic: va en el canto del estante, bajo lo que se acaba de pulsar."""
+    l = Lienzo(0, 0, CONFIRMA, 11)
+    l.caja(0.4, 0.4, CONFIRMA - 0.8, 10.2, 3.6, (24, 70, 42))
+    l.caja(1.1, 0.9, CONFIRMA - 2.2, 8.6, 3, tono((132, 222, 158), (74, 172, 104), 1, 9))
+    return l.lista()
+
+
 def ficha():
     """Lo elegido, debajo de los estantes: a la izquierda va su objeto, sobre una peana con luz."""
     l = Lienzo(4, 138, 168, 57)
@@ -203,17 +213,18 @@ def main():
         "fondo": {q: piezas(tenir(fondo(), *c), X0, ARRIBA, letras, prov, f"puesto_fondo_{q}") for q, c in COLORES.items()},
         "inventario": {q: piezas(tenir(inventario(), *c), 4, 136, letras, prov, f"puesto_inventario_{q}") for q, c in COLORES.items()},
         "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria", "sastreria")},
-        "ficha": {q: piezas(tenir(ficha(), *COLORES[q]), 4, 138, letras, prov, f"puesto_ficha_{q}") for q in ("armeria",)},
+        "ficha": {q: piezas(tenir(ficha(), *COLORES[q]), 4, 138, letras, prov, f"puesto_ficha_{q}") for q in ("mercado", "armeria")},
         "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
         "gratis": [suelta(gratis(), y + 17, letras, prov, f"puesto_gratis{f}") for f, y in enumerate(ESTANTES)],
+        "confirma": [suelta(confirma(), y + 16, letras, prov, f"puesto_confirma{f}") for f, y in enumerate(ESTANTES)],
     }
     h = Hoja("busto", [busto(q) for q in QUIENES.values()], -23, letras, prov, "puesto")
     trozos["bustos"] = {clave: h.en(i, 0) for i, clave in enumerate(QUIENES)}
     (RES / "font/puesto.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [("puesto_nombre", 11, 4.6), ("puesto_monedas", 9, 4.9), ("puesto_monedas_chicas", 7, 4.2), ("puesto_frase", 7, 14.2), ("puesto_frase_larga", 6, 14), ("puesto_frase_menuda", 5, 13.8)]
-    textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.2, 23), ("mini", 4.4, 22.8), ("minimo", 3.6, 22.5))]
+    textos += [(f"puesto_{nombre}{f}", tam, y + dy) for f, y in enumerate(ESTANTES) for nombre, tam, dy in (("chico", 5.2, 23), ("mini", 4.4, 22.8), ("minimo", 3.6, 22.5), ("otro", 5.6, 23.1))]
     textos += [("puesto_cosa", 8.6, 152.4), ("puesto_cosa0", 6.2, 161.6), ("puesto_cosa1", 6.2, 168.8), ("puesto_cuesta", 11, 185.6), ("puesto_queda", 6.2, 184.6)]
     medidas = dict(escritura(*t) for t in textos)
     (RAIZ / "mod/src/main/resources/calvoscraft/menu_puesto.json").write_text(json.dumps(trozos | {"medidas": medidas}) + "\n")

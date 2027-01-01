@@ -106,11 +106,164 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_00.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue609"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_01.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue60a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_02.png",
+   "height": 64,
+   "ascent": -21,
+   "chars": [
+    "\ue60b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_10.png",
+   "height": 64,
+   "ascent": -85,
+   "chars": [
+    "\ue60c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_11.png",
+   "height": 64,
+   "ascent": -85,
+   "chars": [
+    "\ue60d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_12.png",
+   "height": 64,
+   "ascent": -85,
+   "chars": [
+    "\ue60e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_20.png",
+   "height": 33,
+   "ascent": -149,
+   "chars": [
+    "\ue60f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_21.png",
+   "height": 33,
+   "ascent": -149,
+   "chars": [
+    "\ue610"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cerca_22.png",
+   "height": 33,
+   "ascent": -149,
+   "chars": [
+    "\ue611"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal0.png",
+   "height": 9,
+   "ascent": -26,
+   "chars": [
+    "\ue612\ue613\ue614\ue615\ue616\ue617"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal1.png",
+   "height": 9,
+   "ascent": -44,
+   "chars": [
+    "\ue618\ue619\ue61a\ue61b\ue61c\ue61d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal2.png",
+   "height": 9,
+   "ascent": -62,
+   "chars": [
+    "\ue61e\ue61f\ue620\ue621\ue622\ue623"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal3.png",
+   "height": 9,
+   "ascent": -80,
+   "chars": [
+    "\ue624\ue625\ue626\ue627\ue628\ue629"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal4.png",
+   "height": 9,
+   "ascent": -98,
+   "chars": [
+    "\ue62a\ue62b\ue62c\ue62d\ue62e\ue62f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal5.png",
+   "height": 9,
+   "ascent": -130,
+   "chars": [
+    "\ue630\ue631\ue632\ue633\ue634\ue635"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal6.png",
+   "height": 9,
+   "ascent": -148,
+   "chars": [
+    "\ue636\ue637\ue638\ue639\ue63a\ue63b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/postes_cristal7.png",
+   "height": 9,
+   "ascent": -166,
+   "chars": [
+    "\ue63c\ue63d\ue63e\ue63f\ue640\ue641"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/postes_aqui_plaza_00.png",
    "height": 15,
    "ascent": -77,
    "chars": [
-    "\ue609"
+    "\ue642"
    ]
   },
   {
@@ -119,7 +272,7 @@
    "height": 15,
    "ascent": -35,
    "chars": [
-    "\ue60a"
+    "\ue643"
    ]
   },
   {
@@ -128,7 +281,7 @@
    "height": 18,
    "ascent": -40,
    "chars": [
-    "\ue60b"
+    "\ue644"
    ]
   },
   {
@@ -137,7 +290,7 @@
    "height": 18,
    "ascent": -40,
    "chars": [
-    "\ue60c"
+    "\ue645"
    ]
   },
   {
@@ -146,7 +299,7 @@
    "height": 15,
    "ascent": -37,
    "chars": [
-    "\ue60d"
+    "\ue646"
    ]
   },
   {
@@ -155,7 +308,7 @@
    "height": 18,
    "ascent": -58,
    "chars": [
-    "\ue60e"
+    "\ue647"
    ]
   },
   {
@@ -164,7 +317,7 @@
    "height": 18,
    "ascent": -58,
    "chars": [
-    "\ue60f"
+    "\ue648"
    ]
   },
   {
@@ -173,7 +326,7 @@
    "height": 15,
    "ascent": -26,
    "chars": [
-    "\ue610"
+    "\ue649"
    ]
   },
   {
@@ -182,7 +335,7 @@
    "height": 18,
    "ascent": -22,
    "chars": [
-    "\ue611"
+    "\ue64a"
    ]
   },
   {
@@ -191,7 +344,7 @@
    "height": 18,
    "ascent": -22,
    "chars": [
-    "\ue612"
+    "\ue64b"
    ]
   },
   {
@@ -200,7 +353,7 @@
    "height": 15,
    "ascent": -112,
    "chars": [
-    "\ue613"
+    "\ue64c"
    ]
   },
   {
@@ -209,7 +362,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue614"
+    "\ue64d"
    ]
   },
   {
@@ -218,7 +371,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue615"
+    "\ue64e"
    ]
   },
   {
@@ -227,7 +380,7 @@
    "height": 15,
    "ascent": -82,
    "chars": [
-    "\ue616"
+    "\ue64f"
    ]
   },
   {
@@ -236,7 +389,7 @@
    "height": 18,
    "ascent": -76,
    "chars": [
-    "\ue617"
+    "\ue650"
    ]
   },
   {
@@ -245,7 +398,7 @@
    "height": 15,
    "ascent": -82,
    "chars": [
-    "\ue618"
+    "\ue651"
    ]
   },
   {
@@ -254,7 +407,7 @@
    "height": 18,
    "ascent": -76,
    "chars": [
-    "\ue619"
+    "\ue652"
    ]
   },
   {
@@ -263,7 +416,7 @@
    "height": 15,
    "ascent": -141,
    "chars": [
-    "\ue61a"
+    "\ue653"
    ]
   },
   {
@@ -272,7 +425,7 @@
    "height": 18,
    "ascent": -126,
    "chars": [
-    "\ue61b"
+    "\ue654"
    ]
   },
   {
@@ -281,7 +434,7 @@
    "height": 18,
    "ascent": -126,
    "chars": [
-    "\ue61c"
+    "\ue655"
    ]
   },
   {
@@ -290,7 +443,7 @@
    "height": 15,
    "ascent": -141,
    "chars": [
-    "\ue61d"
+    "\ue656"
    ]
   },
   {
@@ -299,7 +452,7 @@
    "height": 18,
    "ascent": -144,
    "chars": [
-    "\ue61e"
+    "\ue657"
    ]
   },
   {
@@ -308,7 +461,7 @@
    "height": 18,
    "ascent": -144,
    "chars": [
-    "\ue61f"
+    "\ue658"
    ]
   },
   {
@@ -317,7 +470,7 @@
    "height": 15,
    "ascent": -147,
    "chars": [
-    "\ue620"
+    "\ue659"
    ]
   },
   {
@@ -326,7 +479,7 @@
    "height": 18,
    "ascent": -162,
    "chars": [
-    "\ue621"
+    "\ue65a"
    ]
   },
   {
@@ -335,7 +488,7 @@
    "height": 18,
    "ascent": -162,
    "chars": [
-    "\ue622"
+    "\ue65b"
    ]
   }
  ]

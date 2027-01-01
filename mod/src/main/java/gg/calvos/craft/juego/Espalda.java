@@ -143,6 +143,11 @@ public final class Espalda {
 		return ServerPlayNetworking.canSend(j, EspaldaPayload.TYPE);
 	}
 
+	/** Lo que añade la ficha de lo que se lleva a la espalda para quien no se lo va a ver puesto. */
+	static String aviso(ServerPlayer j) {
+		return conCapa(j) ? "" : (Bedrock.es(j) ? " En Minecraft Bedrock" : " Sin el modpack") + " no verás cómo te queda. Los demás, sí.";
+	}
+
 	public static void salir(UUID id) {
 		PUESTAS.remove(id);
 		ENVIADO.remove(id);
