@@ -123,10 +123,10 @@ final class PruebasBedrock {
 	private static final java.util.Map<String, Caja> CAJAS = new java.util.LinkedHashMap<>();
 
 	static {
-		CAJAS.put("baul", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "&fMi baúl\n&7Página 1 de 3"));
-		CAJAS.put("mochila", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x4, "&fMochila grande\n&727 huecos para llevar contigo"));
-		CAJAS.put("paquete", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "&fPaquete para Calvito\n&7Introduce hasta 6 objetos y envíalo"));
-		CAJAS.put("lab", new Caja(net.minecraft.world.inventory.MenuType.CRAFTER_3x3, "&fMi baúl\n&7Página 1 de 3"));
+		CAJAS.put("baul", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "&fMi baúl\n&fPágina 1 de 3"));
+		CAJAS.put("mochila", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x4, "&fMochila grande\n&f27 huecos para llevar contigo"));
+		CAJAS.put("paquete", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "&fPaquete para Calvito\n&fIntroduce hasta 6 objetos y envíalo"));
+		CAJAS.put("lab", new Caja(net.minecraft.world.inventory.MenuType.CRAFTER_3x3, "&fMi baúl\n&fPágina 1 de 3"));
 		CAJAS.put("cofre", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x3, "Cofre"));
 		CAJAS.put("doble", new Caja(net.minecraft.world.inventory.MenuType.GENERIC_9x6, "Cofre grande"));
 		CAJAS.put("mesa", new Caja(net.minecraft.world.inventory.MenuType.CRAFTING, "Fabricación"));
@@ -154,6 +154,8 @@ final class PruebasBedrock {
 		}
 		if (c == null) {
 			AvisosBedrock.inventario.accept(j.getUUID());
+		} else if (cual.equals("paquete")) {
+			MenuEnvio.abrir(j, j.getUUID());
 		} else {
 			j.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventario, q) -> c.tipo.create(id, inventario), Texto.de(c.titulo)));
 		}
