@@ -60,7 +60,7 @@ abstract class EntityRenderDispatcherMixin {
 	private <S extends EntityRenderState> void calvoscraft$directa(S e, CameraRenderState camara, double x, double y, double z, PoseStack postura, SubmitNodeCollector destino, Operation<Void> juego) {
 		if (!(e instanceof ItemDisplayEntityRenderState figura)) {
 			juego.call(e, camara, x, y, z, postura, destino);
-		} else if (!Directas.poner(figura, destino)) {
+		} else if (!Directas.poner(figura, destino, x, y, z, postura)) {
 			try {
 				juego.call(e, camara, x, y, z, postura, destino);
 			} finally {
