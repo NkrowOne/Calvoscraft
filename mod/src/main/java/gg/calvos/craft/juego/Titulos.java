@@ -115,7 +115,7 @@ final class Titulos {
 			case "Ruleta", "Rueda de la suerte" -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
 			case "Bazar" -> "bazar";
-			case "Sala de Fiestas", "Sala VIP", "Barra VIP", "Coctelería", "Cabina", "Máquina de baile" -> "fiesta";
+			case "Party Club Sahur", "Sala VIP", "Barra VIP", "Coctelería", "Reservado", "Cabina", "Pinchar en La Pista", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
 			case "Pizza Calva" -> "comida";

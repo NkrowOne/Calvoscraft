@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Prepara un tema para la sala de fiestas (MusicaFiesta.java): lo deja a las pulsaciones justas, empezando en un golpe de bombo, y con el volumen de los demás sonidos.
 
-  python3 herramientas/preparar_musica_fiesta.py original.mp3 tema_0.ogg [pulsaciones, 120 si no se dice]
+  python3 herramientas/preparar_musica_fiesta.py original.mp3 tema_0.ogg [pulsaciones, 120 si no se dice] [franjas]
+
+Con «franjas», en vez de tema_0.ogg salen tema_0_graves.ogg, tema_0_medios.ogg y tema_0_agudos.ogg, que sumados son el tema. Es lo que necesita La Pista: desde la entrada solo llegan los graves, como a través de una pared, y los demás se abren al bajar (MusicaFiesta.java).
 
 A 120 pulsaciones, cada una dura diez tics: lo mismo que cada paso de quienes bailan (Comercios.java), y los temas se encadenan sin perder el ritmo.
 Los de las plantas tranquilas van a 100 y a 80: en lo que dura un tema también caben compases enteros.
@@ -18,6 +20,11 @@ HZ = 44100
 DURA, COLA = 96, 1.5
 #: Volumen medio (LUFS) y pico máximo (dB), iguales a los de los instrumentos y el casino.
 VOLUMEN, PICO = -14, -1
+#: Los de La Pista, más fuertes que los demás sonidos: solo se oyen así abajo.
+PISTA = -11
+#: Dónde se parte cada tema, en hercios, y lo que tarda en pasar de una franja a la siguiente, en octavas.
+CORTES, PASO = (360, 2400), 0.5
+FRANJAS = ("graves", "medios", "agudos")
 
 
 def lee(archivo):
@@ -56,7 +63,19 @@ def sonoridad(orden, x):
     return float(re.search(r"I:\s+(-?[\d.]+)", fin)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", fin)[1])
 
 
-def main(original, salida, pulsaciones=120):
+def partir(x):
+    """Las tres franjas. En cada corte, lo que pierde una lo gana la otra, sin mover nada en el tiempo: la suma es el original."""
+    f = np.maximum(np.fft.rfftfreq(len(x), 1 / HZ), 1e-3)
+    bajo = [0.5 - 0.5 * np.sin(np.pi * np.clip(np.log2(f / c) / PASO, -0.5, 0.5)) for c in CORTES]
+    q = np.fft.rfft(x)
+    return [np.fft.irfft(q * m, len(x)) for m in (bajo[0], bajo[1] - bajo[0], 1 - bajo[1])]
+
+
+def escribe(x, salida, calidad=4, filtro="anull"):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-af", filtro, "-ar", str(HZ), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(calidad), salida], input=x.tobytes(), check=True)
+
+
+def main(original, salida, pulsaciones=120, como=""):
     x, justo = lee(original), 60 / float(pulsaciones)
     p, t0, buenos, error = compas(bombos(x), justo)
     print(f"{60 / p:.3f} pulsaciones por minuto; la primera, a los {t0:.3f} s; {buenos:.0%} de los golpes en su sitio, con {error * 1000:.0f} ms de error")
@@ -69,10 +88,22 @@ def main(original, salida, pulsaciones=120):
     y[-int(COLA * HZ):] *= np.cos(np.linspace(0, np.pi / 2, int(COLA * HZ))) ** 2
     y[:64] *= np.linspace(0, 1, 64)
     limite = f"alimiter=limit={10 ** ((PICO - 1.4) / 20):.4f}:attack=3:release=60:level=disabled:latency=1,"
-    sube = VOLUMEN - sonoridad("", y)[0]
+    volumen = PISTA if como == "franjas" else VOLUMEN
+    sube = volumen - sonoridad("", y)[0]
     for _ in range(3):
-        sube += VOLUMEN - sonoridad(f"volume={sube:.3f}dB,{limite}", y)[0]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f64le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-af", f"volume={sube:.3f}dB,{limite[:-1]}", "-ar", str(HZ), "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", "4", salida], input=y.tobytes(), check=True)
+        sube += volumen - sonoridad(f"volume={sube:.3f}dB,{limite}", y)[0]
+    filtro = f"volume={sube:.3f}dB,{limite[:-1]}"
+    if como == "franjas":
+        bruto = subprocess.run(["ffmpeg", "-v", "error", "-f", "f64le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-af", filtro, "-f", "f64le", "-"], input=y.tobytes(), capture_output=True, check=True).stdout
+        suma = 0
+        for nombre, x in zip(FRANJAS, partir(np.frombuffer(bruto, float))):
+            f = salida.replace(".ogg", f"_{nombre}.ogg")
+            escribe(x, f)
+            suma = suma + lee(f)
+            print(f"{f}: volumen y pico {sonoridad('', lee(f))}")
+        print("Las tres juntas:", sonoridad("", suma))
+        return
+    escribe(y, salida, filtro=filtro)
     z = lee(salida)
     print(f"{salida}: {len(z) / HZ:.2f} s, volumen y pico {sonoridad('', z)}")
 
