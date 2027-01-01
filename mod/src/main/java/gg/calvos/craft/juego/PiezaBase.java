@@ -26,6 +26,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -45,6 +46,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -72,6 +74,10 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	static final double EJE = 14 / 16.0;
 	private static final float APARATO = 0.55F;
 	private static final DustParticleOptions LINEA = new DustParticleOptions(0x5AB4FF, 1.6F);
+	/** El saludo del Centinela: a qué distancia empieza y termina, cuánto tarda en poder sonar otra vez, lo que dura y cada cuánto se repite, ya sin sonido. */
+	private static final double CERCA = 6, LEJOS = 9;
+	private static final int SILENCIO = 60 * 20, SALUDO = 28, VUELTA = 8 * 20, SEGUNDA_NOTA = 6;
+	private static final float VOLUMEN = 1;
 	private static PiezaBase bloque;
 
 	/** Los nombres están escritos en el mundo: no cambiarlos. */
@@ -119,6 +125,19 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static final Map<UUID, Mirando> MIRANDO = new HashMap<>();
+	/** Quien está junto a un Centinela: desde cuándo gira la luz, cuándo sonó por última vez y si ya se ha alejado. */
+	private static final class Saludo {
+		final Bases.Base base;
+		int empieza, sono;
+		boolean fuera;
+
+		Saludo(Bases.Base base, int t) {
+			this.base = base;
+			this.empieza = this.sono = t;
+		}
+	}
+
+	private static final Map<UUID, Saludo> SALUDOS = new HashMap<>();
 	/** Cuándo ha colocado algo cada uno: el dedo que sigue puesto no debe abrir además su menú. */
 	private static final Map<UUID, Integer> ULTIMO = new HashMap<>();
 	/** Las ballestas que hay a la vista, para girarlas. */
@@ -252,6 +271,73 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** El centro del escudo. */
 	private static Vec3 escudo(Bases.Base b) {
 		return Vec3.atBottomCenterOf(b.sitio()).add(b.mira.getStepX() * 0.15, 1, b.mira.getStepZ() * 0.15);
+	}
+
+	/** Al acercarse a un Centinela activo, suena bajito y dos hilos de luz suben a su alrededor. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
+	private static void saludar(ServerPlayer j, int t) {
+		Saludo a = SALUDOS.get(j.getUUID());
+		Bases.Base b = j.level().dimension() == Level.OVERWORLD && !j.isSpectator() ? Bases.en(j.level(), j.getBlockX(), j.getBlockZ()) : null;
+		if (a != null && a.base != b) {
+			a.fuera = true;
+			if (t - a.sono >= SILENCIO) {
+				SALUDOS.remove(j.getUUID());
+			}
+		}
+		if (b == null || !Sesion.iniciada(j)) {
+			return;
+		}
+		Vec3 v = escudo(b);
+		double lejos = j.position().distanceTo(v);
+		if (a != null && a.base == b && lejos > LEJOS) {
+			a.fuera = true;
+		}
+		if (lejos > LEJOS || Pirateo.abierta(b)) {
+			return;
+		}
+		if (a == null || a.base != b || a.fuera) {
+			if (t % BORDE_CADA != 0 || lejos > CERCA || !aLaVista(j, b, v)) {
+				return;
+			}
+			if (a == null || a.base != b) {
+				SALUDOS.put(j.getUUID(), a = new Saludo(b, t));
+				a.sono = t - SILENCIO;
+			}
+			a.fuera = false;
+			a.empieza = t;
+			if (t - a.sono >= SILENCIO) {
+				a.sono = t;
+				nota(j, v, 0.8F);
+			}
+		}
+		int va = (t - a.empieza) % VUELTA;
+		if (va == 0 && t != a.empieza && !aLaVista(j, b, v)) {
+			a.fuera = true;
+			return;
+		}
+		if (va == SEGUNDA_NOTA && a.sono == a.empieza && t - a.empieza == va) {
+			nota(j, v, 1.2F);
+		}
+		if (va > SALUDO) {
+			return;
+		}
+		double parte = va / (double) SALUDO, giro = parte * Math.PI * 3, radio = 0.72 - 0.2 * parte, alto = v.y - 0.75 + 1.5 * parte;
+		for (int i = 0; i < 2; i++) {
+			double g = giro + i * Math.PI;
+			j.level().sendParticles(j, i == 0 ? ParticleTypes.WAX_ON : ParticleTypes.SCRAPE, false, false, v.x + Math.cos(g) * radio, alto, v.z + Math.sin(g) * radio, 1, 0, 0, 0, 0);
+		}
+		if (va == SALUDO) {
+			j.level().sendParticles(j, ParticleTypes.WAX_OFF, false, false, v.x, v.y + 0.7, v.z, 4, 0.25, 0.1, 0.25, 0);
+		}
+	}
+
+	/** Siempre con la misma semilla: las dos notas salen de la misma grabación. */
+	private static void nota(ServerPlayer j, Vec3 v, float tono) {
+		j.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.AMETHYST_BLOCK_RESONATE), SoundSource.BLOCKS, v.x, v.y, v.z, VOLUMEN, tono, 0));
+	}
+
+	private static boolean aLaVista(ServerPlayer j, Bases.Base b, Vec3 v) {
+		BlockHitResult golpe = j.level().clip(new ClipContext(j.getEyePosition(), v, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, j));
+		return golpe.getType() == HitResult.Type.MISS || golpe.getBlockPos().equals(b.sitio()) || golpe.getBlockPos().equals(b.sitio().above());
 	}
 
 	/** El aparato pirata, abierto en el suelo junto al Centinela y vuelto hacia quien lo usa, o null si no cabe. Lo que mide, como en herramientas/esculpir_pirata.py. */
@@ -407,6 +493,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		soltar(id);
 		ObjetoBase.salir(id);
 		MIRANDO.remove(id);
+		SALUDOS.remove(id);
 		ULTIMO.remove(id);
 	}
 
@@ -459,6 +546,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		ELIGIENDO.keySet().stream().filter(id -> s.getPlayerList().getPlayer(id) == null).toList().forEach(PiezaBase::soltar);
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
+			saludar(j, t);
 			Cual cual = j.level() == nivel && !Plano.enCiudad(j.getBlockX(), j.getBlockZ()) ? ObjetoBase.enMano(j) : null;
 			Eligiendo e = ELIGIENDO.get(j.getUUID());
 			if (e != null && e.cual != cual) {
