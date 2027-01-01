@@ -52,7 +52,7 @@ final class CasillaPropia extends Screen {
 	 */
 	static CasillaPropia casa(Screen anterior, List<String> casas, String cual, Consumer<String> hacer) {
 		boolean nueva = cual == null;
-		return new CasillaPropia(anterior, nueva ? "Guardar una casa" : "Renombrar la casa", "cama", nueva ? "Nombre de la casa que guardas donde estás" : "Nombre nuevo", "Guardar",
+		return new CasillaPropia(anterior, nueva ? "Establecer como casa" : "Renombrar la casa", "cama", nueva ? "Nombre para tu ubicación actual" : "Nombre nuevo", nueva ? "Establecer" : "Guardar",
 			new Campo("Por ejemplo: Granja", nueva || cual.equals("casa") ? "" : cual.replace('_', ' '), 24),
 			t -> t.isEmpty() && nueva && !casas.contains("casa") ? "casa" // La primera no necesita nombre: se vuelve con «/casa».
 				: Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\s+", "_").replaceAll("[^0-9A-Za-z_.+-]", ""),
@@ -163,7 +163,7 @@ final class CasillaPropia extends Screen {
 		this.unidad = p.unidad();
 		float rx = raton / this.unidad, ry = altura / this.unidad;
 		VentanaPropia.tintar(this.tinte);
-		p.caja(0, 0, p.ancho, p.alto, 0, 0x8C0A1022);
+		p.caja(0, 0, p.ancho, p.alto, 0, VentanaPropia.VELO);
 		float w = Math.min(ANCHO, p.ancho - 24), h = CABECERA + AIRE + 18 + Campo.ALTO + 18 + BOTON + AIRE;
 		float x = Math.round((p.ancho - w) / 2), y = Math.round((p.alto - h) / 2);
 		this.panel = new float[] {x, y, w, h};

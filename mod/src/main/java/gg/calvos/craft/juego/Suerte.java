@@ -274,7 +274,7 @@ public final class Suerte {
 
 	/** El mismo sonido que en las tiendas cuando no se puede comprar. */
 	static void negar(ServerPlayer j) {
-		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
+		Compras.sonar(j, false);
 	}
 
 	/** Cobra la apuesta y apunta el premio, en un solo cambio. @param vale si se paga con una tirada gratis de las tragaperras */
@@ -358,7 +358,7 @@ public final class Suerte {
 
 	/** Sus tiradas se gastan allí, no desde cualquier sitio. */
 	private static MutableComponent hastaCalvomatica(ServerPlayer j, MutableComponent aviso) {
-		return aviso.append(Bedrock.es(j) ? Texto.de("&fEscribe &e/calvomatica&f.") : Texto.boton("&a[Ir a la Calvomática]", "/calvomatica", "&7Una flecha te guía hasta allí"));
+		return aviso.append(Texto.boton("&a[Ir a la Calvomática]", "/calvomatica", "&7Una flecha te guía hasta allí"));
 	}
 
 	private static ServerPlayer jugador(UUID id) {
@@ -624,6 +624,9 @@ public final class Suerte {
 				return;
 			}
 			dar(t, "Premios de la rueda");
+			if (j != null) {
+				Recorrido.hecho(j, Recorrido.Sello.CASINO);
+			}
 			if (que == 0) {
 				cartel(nivel, "&f&lSUERTE\n&fla próxima vez", 2, arriba);
 				if (j != null) {

@@ -42,7 +42,7 @@ public final class SitioPropio extends Screen {
 	private Campo escribe;
 
 	private SitioPropio(Screen anterior, MinimapWorld mundo, Waypoint punto, String nombre, int x, int y, int z, WaypointColor color) {
-		super(Component.literal(punto == null ? "Guardar un sitio" : "Editar el sitio"));
+		super(Component.literal(punto == null ? titulo(x, y, z) : "Editar el sitio"));
 		this.anterior = anterior;
 		this.mundo = mundo;
 		this.punto = punto;
@@ -65,6 +65,12 @@ public final class SitioPropio extends Screen {
 	public static SitioPropio nuevo(Screen anterior, String nombre, int x, int y, int z) {
 		MinimapWorld m = Puntos.mundo();
 		return m == null ? null : new SitioPropio(anterior, m, null, nombre, x, y, z, COLORES[Puntos.todos().size() % COLORES.length]);
+	}
+
+	/** Si se guarda el lugar donde está el jugador, la ventana se llama como el botón del mapa. */
+	private static String titulo(int x, int y, int z) {
+		var j = Minecraft.getInstance().player;
+		return j != null && j.getBlockX() == x && j.getBlockY() == y && j.getBlockZ() == z ? "Marcar ubicación actual" : "Guardar un sitio";
 	}
 
 	/** Donde está el jugador. */
@@ -208,7 +214,7 @@ public final class SitioPropio extends Screen {
 		this.ratonY = altura / this.unidad;
 		this.zonas.clear();
 		VentanaPropia.tintar(this.seguro ? Tinte.ALERTA : Tinte.AZUL);
-		p.caja(0, 0, p.ancho, p.alto, 0, 0x8C0A1022);
+		p.caja(0, 0, p.ancho, p.alto, 0, VentanaPropia.VELO);
 		float w = Math.min(ANCHO, p.ancho - 24), h = this.seguro ? CABECERA + AIRE + 44 + BOTON + AIRE : CABECERA + AIRE + 2 * (18 + Campo.ALTO + 12) + 18 + 30 + 20 + BOTON + AIRE;
 		float x = Math.round((p.ancho - w) / 2), y = Math.round((p.alto - h) / 2);
 		this.panel = new float[] {x, y, w, h};

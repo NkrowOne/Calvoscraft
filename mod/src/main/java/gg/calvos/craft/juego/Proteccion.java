@@ -292,7 +292,7 @@ public final class Proteccion {
 	}
 
 	/**
-	 * Monstruos y animales: dentro de su parcela, su dueño y sus amigos también pueden vencerlos en supervivencia; en el resto de la ciudad, nadie.
+	 * Monstruos y animales: dentro de su parcela, su dueño y quienes construyen en ella también pueden vencerlos en supervivencia; en el resto de la ciudad, nadie.
 	 * Los vehículos traídos de fuera los recoge quien juega en supervivencia, y todo lo demás solo se rompe donde se puede construir.
 	 */
 	public static boolean puedeGolpear(Player j, Entity e) {
@@ -359,7 +359,7 @@ public final class Proteccion {
 		String pega = zona > 0 && t == null ? Parcelas.pega(j.getUUID(), Plano.PARCELAS.get(zona - 1)) : null;
 		String texto = zona <= 0 ? "&fEsta zona es común y no se puede modificar. Construye en &e/parcela"
 			: t != null && Parcelas.puede(zona, j.getUUID()) ? "&fPara construir, abre el baúl morado de la entrada o escribe &e/creativo"
-			: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Pídele que te añada como amigo."
+			: t != null ? "&fParcela de &6" + Parcelas.nombre(t.dueno) + "&f. Para construir aquí, pídele permiso."
 			: pega != null ? pega : "&aParcela libre. &fAbre su baúl morado para reclamarla.";
 		alColocar(j, texto, texto);
 	}
@@ -586,7 +586,7 @@ public final class Proteccion {
 			return InteractionResult.SUCCESS;
 		}
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Mostrador.en(pos) instanceof String puesto) {
-			if (mano == InteractionHand.MAIN_HAND) {
+			if (mano == InteractionHand.MAIN_HAND && !Trompeta.mostrador(sp, puesto)) {
 				Mostrador.abrir(sp, puesto);
 			}
 			return InteractionResult.SUCCESS;

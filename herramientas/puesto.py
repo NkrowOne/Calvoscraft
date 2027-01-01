@@ -203,7 +203,7 @@ def main():
         "fondo": {q: piezas(tenir(fondo(), *c), X0, ARRIBA, letras, prov, f"puesto_fondo_{q}") for q, c in COLORES.items()},
         "inventario": {q: piezas(tenir(inventario(), *c), 4, 136, letras, prov, f"puesto_inventario_{q}") for q, c in COLORES.items()},
         "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria", "sastreria")},
-        "ficha": {q: piezas(tenir(ficha(), *COLORES[q]), 4, 138, letras, prov, f"puesto_ficha_{q}") for q in ("armeria",)},
+        "ficha": {q: piezas(tenir(ficha(), *COLORES[q]), 4, 138, letras, prov, f"puesto_ficha_{q}") for q in ("mercado", "armeria")},
         "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],

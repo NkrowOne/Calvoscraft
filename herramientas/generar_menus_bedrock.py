@@ -5,11 +5,13 @@ Escribe servidor/bedrock/ui/server_form.json y sus dibujos. El juego junta ese a
 Las medidas son puntos del juego; los dibujos van a 4×.
 """
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 import cerdos
+import ventanas_bedrock as ventanas
 from generar_chat import TITULO
 from plano_ciudad import BARRIOS
 
@@ -70,6 +72,9 @@ def dibujos():
     dibujo("enviar_encima", 24, 24, fila((0x3A, 0x72, 0xBE), BARRA), 7)
     dibujo("enviar_pulsado", 24, 24, fila(AZUL2, BARRA, 1), 7)
     dibujo("barra", 4, 24, lambda d: caja(d, (0.5, 0, 3.5, 24), 1.5, blanco), [1, 3, 1, 3], (BARRA, BARRA2, 1, 3, 21))
+    # Las casillas de escribir del juego, que son grises: con estos nombres se cambian en todas sus pantallas.
+    dibujo("../edit_box_indent", 24, 24, fila(HONDO, (0x3A, 0x52, 0x80)), 7)
+    dibujo("../edit_box_indent_hover", 24, 24, fila(HONDO, BARRA), 7)
     dibujo("carril", 4, 12, lambda d: caja(d, (1, 0, 3, 12), 1, HONDO), [1, 3, 1, 3])
 
     # El cristal que flota en cada poste para viajar, del color de su barrio y con la mitad izquierda más clara, como en el menú de Java.
@@ -131,6 +136,7 @@ def dibujos():
                 c = (0xB4, 0xD6, 0xCC)
             farol.putpixel((x, y), (*c, 255))
     farol.save(BEDROCK / "textures/ui/calvos/icono_farol_mar.png", optimize=True)
+    ventanas.dibujos(sys.modules[__name__], RAIZ)
 
 
 ESCUDO = (
@@ -172,7 +178,7 @@ def fila():
                             }}],
                         }},
                         {"letra": {"type": "panel", "size": ["fill", "100%"], "controls": [{"texto": {
-                            "type": "label", "text": "#form_button_text", "color": SUAVE, "size": ["100%", "default"], "max_size": ["100%", 31], "shadow": False, "layer": 2,
+                            "type": "label", "text": "#form_button_text", "color": SUAVE, "size": ["100%", "default"], "max_size": ["100%", 34], "shadow": False, "layer": 2,
                             "text_alignment": "left", "anchor_from": "left_middle", "anchor_to": "left_middle", "line_padding": 1, "bindings": [de_la_lista("#form_button_text")],
                         }}]}},
                     ],
@@ -190,7 +196,7 @@ def fila():
 
 def marco(dentro):
     return {
-        "size": ["94%", "92%"], "max_size": [300, 236], "$show_close_button": False, "$title_text_color": BLANCO,
+        "type": "panel", "size": ["94%", "92%"], "max_size": [300, 236],
         "controls": [
             {"fondo": imagen("panel", layer=0)},
             {"cabecera": {
@@ -227,8 +233,10 @@ def aspecto():
             "size": [22, 22], "offset": [-3, 0], "anchor_from": "right_middle", "anchor_to": "right_middle", "layer": 6,
             "controls": [{n: {"type": "panel", "size": ["100%", "100%"], "controls": [{"aspa": imagen(t, (14, 14), layer=1)}]}} for n, t in (("default", "cerrar"), ("hover", "cerrar_encima"), ("pressed", "cerrar_pulsado"))],
         },
-        "long_form": marco("server_form.long_form_panel"),
-        "custom_form": marco("server_form.custom_form_panel"),
+        "long_form": {"size": ["100%", "100%"], "$show_close_button": False, "$title_text_color": BLANCO, "controls": [
+            ventanas.DEL_TITULO, {"lista": {**marco("server_form.long_form_panel"), "visible": False, "bindings": [ventanas.vista(ventanas.ninguna())]}}, *ventanas.ventanas()]},
+        "custom_form": {**ventanas.escribir(marco("server_form.custom_form_panel")), "$show_close_button": False, "$title_text_color": BLANCO},
+        **ventanas.piezas(ventanas.colores(RAIZ)),
         "long_form_panel": {"controls": [{"scrolling_panel@common.scrolling_panel": {"anchor_to": "top_left", "anchor_from": "top_left", "size": ["100%", "100%"], "$scrolling_content": "server_form.long_form_scrolling_content", **barra}}]},
         "custom_form_panel": barra,
         "long_form_scrolling_content": {
@@ -244,6 +252,8 @@ def aspecto():
         },
         "long_form_dynamic_buttons_panel": {
             "size": ["100%", "100%c"], "offset": [0, 0],
+            # En las otras ventanas la lista no se ve: así tampoco se crean sus botones, que pueden ser cientos.
+            "bindings": [{"binding_name": "#form_button_contents", "binding_name_override": "#collection_length", "binding_condition": "visible"}],
             "factory": {"name": "buttons", "control_ids": {"button": "server_form.calvos_fila", "label": "@server_form.dynamic_label", "header": "@server_form.dynamic_header", "divider": "@settings_common.option_group_section_divider"}},
         },
         "calvos_fila": {"type": "panel", "size": ["100%", 40], "controls": [{"boton@common.button": fila()}]},

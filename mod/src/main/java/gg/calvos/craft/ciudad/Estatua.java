@@ -336,6 +336,13 @@ public final class Estatua {
 		}
 	}
 
+	/** Quita el bloque que dejó {@link #asentar}, si sigue ahí. */
+	static void retirar(ServerLevel nivel, BlockPos p) {
+		if (nivel.getBlockState(p).is(bloque)) {
+			nivel.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+		}
+	}
+
 	private static boolean planta(BlockState b) {
 		return b.getBlock() instanceof VegetationBlock;
 	}

@@ -1,5 +1,7 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
@@ -10,6 +12,7 @@ import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
+import gg.calvos.craft.juego.VentanasDeMods;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +33,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** El modo creativo de las parcelas: lo que se suelta desaparece, no suma en los encargos y se acaba en cuanto se sale. */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
+	@ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
+	private boolean calvoscraft$soloMira(boolean ve, ServerPlayer para) {
+		return ve && !Juegos.oculto((ServerPlayer) (Object) this, para);
+	}
+
 	@Inject(
 		method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true
 	)
@@ -40,6 +48,12 @@ abstract class ServerPlayerMixin {
 			Propio.alBaul((ServerPlayer) (Object) this, objeto);
 			cir.setReturnValue(null);
 		}
+	}
+
+	/** Las ventanas de los mods con dibujo, sin él para quien no puede verlo. */
+	@ModifyExpressionValue(method = "openMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/MenuProvider;getDisplayName()Lnet/minecraft/network/chat/Component;"))
+	private Component calvoscraft$titulo(Component titulo) {
+		return VentanasDeMods.para((ServerPlayer) (Object) this, titulo);
 	}
 
 	/** El Centinela, las torretas y el instrumento que se prueba no se tiran. */

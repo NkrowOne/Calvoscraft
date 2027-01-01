@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -78,10 +79,15 @@ final class MenuCarrera extends MenuMesa {
 
 	@Override
 	protected void enLista() {
+		int faltan = CarreraCerdos.segundos();
+		CarreraCerdos.Apuesta mia = CarreraCerdos.de(this.jugador.getUUID());
+		List<String> l = new ArrayList<>();
 		if (!this.admite()) {
-			this.getContainer().setItem(0, icono(Items.PAPER, "&f" + (CarreraCerdos.corren() ? "La carrera ha empezado" : "Ya tienes un cerdo en esta carrera")));
+			if (mia != null) {
+				l.add("&7Llevas &e¤" + mia.monedas + " &7por " + CarreraCerdos.CERDOS.get(mia.cerdo) + ". Si gana, recibes &e¤" + mia.monedas * CarreraCerdos.paga(mia.cerdo));
+			}
 		} else {
-			this.getContainer().setItem(0, icono(Items.PAPER, "&fRecibes tu apuesta multiplicada por lo que paga tu cerdo", "&7Con ¤" + this.apuesta() + " por " + CarreraCerdos.CERDOS.get(this.elegido) + ": ¤" + this.apuesta() * CarreraCerdos.paga(this.elegido), ultimos()));
+			l.addAll(List.of("&7Con ¤" + this.apuesta() + " por " + CarreraCerdos.CERDOS.get(this.elegido) + ": ¤" + this.apuesta() * CarreraCerdos.paga(this.elegido), ultimos()));
 			this.boton(1, 1, 1, icono(Items.GOLD_NUGGET, "&fApostar ¤" + this.apuesta() + " por " + CarreraCerdos.CERDOS.get(this.elegido)), j -> this.apostar());
 			this.boton(2, 1, 1, con(icono(Items.GOLD_INGOT, "&fFicha de ¤" + this.apuesta(), "&7Cambiar"), "ficha_" + this.apuesta()), j -> this.elegir((this.ficha() + 1) % FICHAS.length));
 			for (int c = 0; c < CarreraCerdos.CERDOS.size(); c++) {
@@ -89,6 +95,11 @@ final class MenuCarrera extends MenuMesa {
 				this.boton(3 + c, 1, 1, con(this.ficha(c), "cerdo_" + (c + 1)), j -> this.elegirCerdo(cual));
 			}
 		}
+		if (faltan > 0) {
+			l.add("&7La carrera empieza en " + (faltan == 1 ? "1 segundo" : faltan + " segundos"));
+		}
+		String que = this.admite() ? "Recibes tu apuesta multiplicada por lo que paga tu cerdo" : CarreraCerdos.corren() ? "La carrera ha empezado" : "Ya tienes un cerdo en esta carrera";
+		this.getContainer().setItem(0, icono(Items.PAPER, "&f" + que, l.toArray(String[]::new)));
 		this.boton(45, 1, 1, icono(Items.ARROW, "&fCerrar"), j -> this.dejar());
 	}
 
@@ -131,7 +142,7 @@ final class MenuCarrera extends MenuMesa {
 		for (int k = 0; k < ganadores.size(); k++) {
 			t.append(en("ganador", ganadores.get(k), 94 + 13 * k, 13));
 		}
-		t.append(pie("otro", 0, "Cerrar"));
+		t.append(Pie.cerrar(true));
 		return t.append(admite ? this.pieApostar("Apostar ¤" + this.apuesta()) : pie("gris", 3, CarreraCerdos.corren() ? "En carrera" : "Apuesta hecha"));
 	}
 }

@@ -26,6 +26,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
@@ -224,7 +225,7 @@ public final class MenuTaller extends Botonera {
 			return true;
 		}
 		this.pendiente = que;
-		this.contestar(this.tactil ? aviso + " Púlsalo otra vez para confirmar." : aviso);
+		this.contestar(this.tactil ? aviso + " Tócalo otra vez para confirmar." : aviso);
 		return false;
 	}
 
@@ -253,7 +254,16 @@ public final class MenuTaller extends Botonera {
 	/** Lo que está sobre el yunque y la armadura que lleva puesta. */
 	private void sobreElYunque() {
 		ItemStack i = this.objeto();
-		if (!i.isEmpty()) {
+		if (!i.isEmpty() && this.tactil) {
+			// Un formulario no enseña la barra de desgaste ni los encantamientos.
+			ItemStack papel = i.copy();
+			papel.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+			List<Component> l = new ArrayList<>(FichaTactil.detalles(this.jugador, papel));
+			int queda = i.getMaxDamage() - i.getDamageValue();
+			l.add(linea(Propio.rota(i) ? "&cInutilizado: repáralo para volver a usarlo" : i.isDamageableItem() ? (queda * 4 < i.getMaxDamage() ? "&c" : "&f") + "Estado: " + Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage()) : "&fEstado: no se gasta"));
+			papel.set(DataComponents.LORE, new ItemLore(l));
+			this.getContainer().setItem(YUNQUE, papel);
+		} else if (!i.isEmpty()) {
 			this.getContainer().setItem(YUNQUE, i.copy());
 		} else if (!this.dibujado) {
 			this.getContainer().setItem(YUNQUE, icono(Items.ANVIL, "&fElige un objeto", "&7Haz clic en un arma, una herramienta", "&7o una armadura de tu inventario"));
@@ -360,7 +370,7 @@ public final class MenuTaller extends Botonera {
 			this.contestar("Más no puedo subirlo.");
 		} else if (!this.paga(m.precio())) {
 			this.pendiente = "";
-			this.contestar("Te faltan ¤" + Texto.numero(m.precio() - Parcelas.cuenta(this.jugador.getUUID()).monedas) + ".");
+			this.contestar(Compras.faltan(this.jugador, m.precio()));
 		} else if (this.confirmado(clave(m), "¿Te pongo " + m.siguiente() + " por ¤" + Texto.numero(m.precio()) + "?")) {
 			this.hacer(q -> this.contestar(Forja.mejorar(this.jugador, q, m)));
 		}
@@ -530,7 +540,7 @@ public final class MenuTaller extends Botonera {
 	@Override
 	protected Component titulo(String frase) {
 		if (!this.dibujado || this.tactil) {
-			return Texto.de(this.tactil ? "&lTaller" : "&0&lTaller");
+			return Compras.titulo(this.jugador, "Taller");
 		}
 		MutableComponent t = Toldo.cabecera(this.jugador, CLAVE, "Taller", frase, !this.hondo());
 		t.append(arte(LAMINA.datos.getAsJsonArray("pestanas"), this.pagina == Pagina.VITRINA ? 1 : 0));

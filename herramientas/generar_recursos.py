@@ -140,31 +140,40 @@ def menu():
     (RES / "minecraft/texts/splashes.txt").write_text("\n".join(frases) + "\n")
 
 
+E = 4  # los dibujos de los botones van a cuatro veces su tamaño, para que se vean finos
+
+
+def panel(w, h, arriba, abajo, borde, grosor, radio):
+    g = Image.new("L", (w * E * 4, h * E * 4))
+    d = ImageDraw.Draw(g)
+    d.rounded_rectangle((0, 0, g.width - 1, g.height - 1), radio * E * 4, fill=255)
+    fuera = g.resize((w * E, h * E), Image.Resampling.LANCZOS)
+    g = Image.new("L", g.size)
+    m = round(grosor * E * 4)
+    ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), radio * E * 4 - m, fill=255)
+    dentro = g.resize(fuera.size, Image.Resampling.LANCZOS)
+    relleno = Image.new("RGBA", fuera.size)
+    for y in range(relleno.height):
+        t = y / (relleno.height - 1)
+        relleno.paste(tuple(round(a + (b - a) * t) for a, b in zip(arriba, abajo)), (0, y, relleno.width, y + 1))
+    img = Image.new("RGBA", fuera.size, borde)
+    img.paste(relleno, (0, 0), dentro)
+    img.putalpha(ImageChops.multiply(img.getchannel("A"), fuera))
+    return img
+
+
+def nueve(img, ruta, ancho, alto, borde):
+    """Guarda la textura con el corte en nueve que la estira sin deformar las esquinas."""
+    guardar(img, ruta)
+    ruta.with_name(ruta.name + ".mcmeta").write_text(
+        json.dumps({"gui": {"scaling": {"type": "nine_slice", "width": ancho, "height": alto, "border": borde, "stretch_inner": True}}}) + "\n")
+
+
 def botones():
     """Botones y casillas con los colores de la casa: esquinas redondas, dibujados a 4× para que se vean finos.
 
     Son estrechos y se estiran: el atlas del juego pierde sin avisar las texturas muy anchas.
     """
-    E = 4
-
-    def panel(w, h, arriba, abajo, borde, grosor, radio):
-        g = Image.new("L", (w * E * 4, h * E * 4))
-        d = ImageDraw.Draw(g)
-        d.rounded_rectangle((0, 0, g.width - 1, g.height - 1), radio * E * 4, fill=255)
-        fuera = g.resize((w * E, h * E), Image.Resampling.LANCZOS)
-        g = Image.new("L", g.size)
-        m = round(grosor * E * 4)
-        ImageDraw.Draw(g).rounded_rectangle((m, m, g.width - 1 - m, g.height - 1 - m), radio * E * 4 - m, fill=255)
-        dentro = g.resize(fuera.size, Image.Resampling.LANCZOS)
-        relleno = Image.new("RGBA", fuera.size)
-        for y in range(relleno.height):
-            t = y / (relleno.height - 1)
-            relleno.paste(tuple(round(a + (b - a) * t) for a, b in zip(arriba, abajo)), (0, y, relleno.width, y + 1))
-        img = Image.new("RGBA", fuera.size, borde)
-        img.paste(relleno, (0, 0), dentro)
-        img.putalpha(ImageChops.multiply(img.getchannel("A"), fuera))
-        return img
-
     base = RES / "minecraft/textures/gui/sprites/widget"
     for nombre, *estilo in (
         ("button", (30, 74, 134, 240), (17, 45, 90, 240), (63, 150, 232, 255), 1, 5),
@@ -177,9 +186,63 @@ def botones():
         margen = 1 if nombre.startswith("button") else 0
         img = Image.new("RGBA", (40 * E, 20 * E))
         img.paste(panel(40 - 2 * margen, 20, *estilo), (margen * E, 0))
+        nueve(img, base / f"{nombre}.png", 40, 20, 6 + margen)
+    # El botón elegido entre varios: las pestañas y las calidades del menú de gráficos (GraficosPropios.java).
+    for nombre, *estilo in (
+        ("boton_elegido", (255, 220, 124, 255), (242, 174, 56, 255), (255, 237, 180, 255), 1, 5),
+        ("boton_elegido_encima", (255, 232, 160, 255), (250, 194, 88, 255), (255, 255, 255, 255), 1.25, 5),
+    ):
+        img = Image.new("RGBA", (40 * E, 20 * E))
+        img.paste(panel(38, 20, *estilo), (E, 0))
+        nueve(img, RES / f"calvoscraft/textures/gui/sprites/{nombre}.png", 40, 20, 7)
+    # Las barras deslizantes: la guía, hundida como una casilla de texto, y el tirador, claro para que se vea dónde está.
+    for nombre, *estilo in (
+        ("slider", (8, 20, 46, 240), (13, 32, 68, 240), (63, 150, 232, 255), 1, 5),
+        ("slider_highlighted", (12, 28, 62, 250), (18, 44, 92, 250), (190, 244, 255, 255), 1.25, 5),
+    ):
+        img = Image.new("RGBA", (40 * E, 20 * E))
+        img.paste(panel(38, 20, *estilo), (E, 0))
+        nueve(img, base / f"{nombre}.png", 40, 20, 7)
+    for nombre, *estilo in (
+        ("slider_handle", (74, 160, 240, 255), (36, 104, 188, 255), (150, 214, 255, 255), 0.75, 3),
+        ("slider_handle_highlighted", (120, 200, 255, 255), (58, 140, 226, 255), (232, 250, 255, 255), 1, 3),
+    ):
+        img = Image.new("RGBA", (8 * E, 20 * E))
+        img.paste(panel(6, 20, *estilo), (E, 0))
+        nueve(img, base / f"{nombre}.png", 8, 20, {"left": 3, "top": 4, "right": 3, "bottom": 4})
+    # Las casillas de sí o no. Marcadas, llevan un visto.
+    for nombre, marcada, *estilo in (
+        ("checkbox", False, (8, 20, 46, 240), (13, 32, 68, 240), (63, 150, 232, 255), 1, 4),
+        ("checkbox_highlighted", False, (12, 28, 62, 250), (18, 44, 92, 250), (190, 244, 255, 255), 1.25, 4),
+        ("checkbox_selected", True, (46, 118, 200, 255), (26, 80, 150, 255), (110, 190, 255, 255), 1, 4),
+        ("checkbox_selected_highlighted", True, (72, 158, 238, 255), (40, 108, 192, 255), (190, 244, 255, 255), 1.25, 4),
+    ):
+        img = panel(20, 20, *estilo)
+        if marcada:
+            g = Image.new("L", (img.width * 4, img.height * 4))
+            puntos = [(x * E * 4, y * E * 4) for x, y in ((5.6, 10.4), (8.8, 13.6), (14.6, 6.8))]
+            ImageDraw.Draw(g).line(puntos, fill=255, width=round(2.4 * E * 4), joint="curve")
+            for x, y in (puntos[0], puntos[-1]):
+                r = 1.2 * E * 4
+                ImageDraw.Draw(g).ellipse((x - r, y - r, x + r, y + r), fill=255)
+            img.paste((255, 255, 255, 255), (0, 0), g.resize(img.size, Image.Resampling.LANCZOS))
         guardar(img, base / f"{nombre}.png")
-        corte = {"gui": {"scaling": {"type": "nine_slice", "width": 40, "height": 20, "border": 6 + margen, "stretch_inner": True}}}
-        (base / f"{nombre}.png.mcmeta").write_text(json.dumps(corte) + "\n")
+    # Las pestañas de crear un mundo: redondas por arriba y unidas a la ventana por abajo.
+    for nombre, sube, *estilo in (
+        ("tab", 4, (18, 40, 78, 235), (12, 28, 58, 235), (52, 84, 134, 255), 1, 5),
+        ("tab_highlighted", 4, (40, 96, 168, 245), (24, 66, 124, 245), (190, 244, 255, 255), 1.25, 5),
+        ("tab_selected", 0, (30, 74, 134, 245), (17, 45, 90, 245), (63, 150, 232, 255), 1, 5),
+        ("tab_selected_highlighted", 0, (46, 112, 190, 250), (24, 66, 124, 250), (190, 244, 255, 255), 1.25, 5),
+    ):
+        img = Image.new("RGBA", (40 * E, 24 * E))
+        img.paste(panel(38, 32, *estilo), (E, sube * E))
+        nueve(img, base / f"{nombre}.png", 40, 24, {"left": 7, "top": 10, "right": 7, "bottom": 0})
+    # La explicación que sale junto al ratón: el mismo azul marino, en vez del morado de serie. El juego la dibuja en dos capas; el color va en la primera.
+    base = RES / "minecraft/textures/gui/sprites/tooltip"
+    img = Image.new("RGBA", (40 * E, 40 * E))
+    img.paste(panel(24, 24, (13, 32, 66, 246), (8, 20, 44, 246), (63, 150, 232, 255), 1, 4), (8 * E, 8 * E))
+    nueve(img, base / "background.png", 40, 40, 14)
+    nueve(Image.new("RGBA", (40, 40)), base / "frame.png", 40, 40, 14)
     # Al pasar por encima de una casilla: un brillo suave en vez del recuadro gris de serie.
     base = RES / "minecraft/textures/gui/sprites/container"
     guardar(panel(24, 24, (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), 1, 4), base / "slot_highlight_back.png")
@@ -195,12 +258,18 @@ def botones():
         textos = {"container.inventory": ""}
         # El aviso de «mensajes no verificados» sale siempre que se admite gente sin cuenta oficial. La web ya lo cuenta; aquí sobra.
         textos["multiplayer.unsecureserver.toast.title"] = textos["multiplayer.unsecureserver.toast"] = ""
+        # «Opciones del mundo...» no cabe en su botón del menú de Escape.
+        if idioma.startswith("es_"):
+            textos["options.worldOptions.button"] = "Mundo..."
         ruta.write_text(json.dumps(textos, indent=2, ensure_ascii=False) + "\n")
-    # Velo que se pone sobre el mundo detrás de cada ventana.
-    guardar(Image.new("RGBA", (16, 16), (6, 14, 34, 150)), RES / "minecraft/textures/gui/inworld_menu_background.png")
+    # Velo que se pone sobre el mundo detrás de cada ventana, y el de las listas largas. Los mismos, en los menús de antes de entrar.
     raya = Image.new("RGBA", (32, 2), (63, 150, 232, 90))
-    for n in ("header", "footer"):
-        guardar(raya, RES / f"minecraft/textures/gui/inworld_{n}_separator.png")
+    for donde in ("inworld_", ""):
+        guardar(Image.new("RGBA", (16, 16), (6, 14, 34, 150)), RES / f"minecraft/textures/gui/{donde}menu_background.png")
+        guardar(Image.new("RGBA", (16, 16), (6, 14, 34, 110)), RES / f"minecraft/textures/gui/{donde}menu_list_background.png")
+        for n in ("header", "footer"):
+            guardar(raya, RES / f"minecraft/textures/gui/{donde}{n}_separator.png")
+    guardar(Image.new("RGBA", (16, 16), (6, 14, 34, 120)), RES / "minecraft/textures/gui/tab_header_background.png")
 
 
 def icono(lado):

@@ -15,10 +15,13 @@ import java.nio.IntBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.StagedVertexBuffer;
@@ -41,7 +44,9 @@ import org.lwjgl.system.MemoryUtil;
 public final class Fijas {
 	/** Cuántas veces seguidas hay que verla quieta, menos si es de las que nunca se han movido, y cuántos bytes se suben como mucho en cada fotograma. */
 	private static final int QUIETA = 30, QUIETA_SIEMPRE = 4, SUBIDA = 4 << 20;
-	private static final int PRIMERO = 16 << 20, TOPE = 64 << 20;
+	private static final int PRIMERO = 16 << 20, TOPE = 128 << 20;
+	/** Cuánto se conserva un almacén que no se usa, en milisegundos: al quitar o poner los sombreadores, el anterior ya no sirve. */
+	private static final long SIN_USO = 300_000;
 	/** Vértices que se dibujan de una vez: hasta aquí bastan los índices cortos. */
 	private static final int JUNTOS = 60000;
 	/** Cuántas veces tiene que moverse una pieza para guardarla suelta, y desde cuántos vértices compensa: cada una es una orden aparte. */
@@ -182,6 +187,7 @@ public final class Fijas {
 			return false;
 		}
 		g.almacen = a;
+		p.vista = fotograma;
 		Matrix4f giro = new Matrix4f(m).scale(1 / escala);
 		for (int i = 0; i < p.desde.length; i++) {
 			Tramo t = malla.tramos.get(i);
@@ -203,6 +209,7 @@ public final class Fijas {
 		private Almacen almacen;
 		private int tanda;
 		private int[] desde;
+		private int bytes;
 		/** Cuántas veces ha cambiado de sitio. */
 		int vez;
 
@@ -226,13 +233,18 @@ public final class Fijas {
 		}
 	}
 
-	/** La memoria de la gráfica para una clase de vértice. Se llena por orden; cuando no cabe más, se vacía y se vuelve a llenar con lo que se vea. */
+	/**
+	 * La memoria de la gráfica para una clase de vértice. Se llena por orden. Cuando no cabe más, la gráfica copia lo guardado en otra el doble de grande; si ya es la mayor, solo lo último que se ha visto.
+	 * No se vacía nunca con algo a la vista: volver a subirlo de golpe se nota como un tirón al andar por la ciudad.
+	 */
 	private static final class Almacen {
 		private final int tamano;
 		private final boolean tangente;
 		private GpuBuffer memoria;
+		/** Lo que tiene guardado, para saber qué dejar cuando no cabe más. */
+		private final Set<Puesta> dentro = new HashSet<>();
 		private int bytes, tanda = 1;
-		private long usados, vaciado, pide;
+		private long usados, espera, pide, visto;
 		private double x, y, z;
 
 		Almacen(VertexFormat formato) {
@@ -262,8 +274,10 @@ public final class Fijas {
 				}
 				RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.memoria.slice(this.usados, hacen), MemoryUtil.memByteBuffer(b.lugar, (int) hacen));
 				p.desde = desde;
+				p.bytes = (int) hacen;
 				p.almacen = this;
 				p.tanda = this.tanda;
+				this.dentro.add(p);
 			} finally {
 				b.soltar();
 			}
@@ -272,47 +286,114 @@ public final class Fijas {
 			return true;
 		}
 
-		/** Entre dos fotogramas, si algo no cabía: empieza de cero, con más sitio si se llenó enseguida. Si ya no puede crecer, espera, para no estar siempre subiendo. */
+		/** Entre dos fotogramas, si algo no cabía. Si ya no puede crecer y todo está a la vista, espera, para no estar siempre subiendo. */
 		void repasar() {
+			if (this.memoria != null && !lleno && Mallas.ahora() - this.visto > SIN_USO) {
+				this.vaciar();
+				this.jubilar();
+				this.memoria = null;
+				this.bytes = 0;
+			}
 			if (this.pide == 0 || lleno) {
 				return;
 			}
-			long cabe = Math.max(this.bytes, PRIMERO), hace = fotograma - this.vaciado;
-			if (this.memoria != null && hace < 3000 && this.usados + this.pide > this.bytes) {
-				cabe *= 2;
+			Vec3 ojo = Minecraft.getInstance().gameRenderer.mainCamera().position();
+			boolean nada = this.memoria == null || ojo.distanceToSqr(this.x, this.y, this.z) > LEJOS * LEJOS;
+			if (!nada && fotograma < this.espera) {
+				return;
 			}
-			while (cabe < this.pide) {
-				cabe *= 2;
-			}
+			long falta = this.pide, cabe = Math.max(this.bytes, PRIMERO);
 			this.pide = 0;
-			if (cabe > TOPE) {
-				if (hace < 1200) {
+			List<Puesta> quedan = null;
+			while (cabe < TOPE && cabe < (nada ? 0 : this.usados) + falta) {
+				cabe *= 2;
+			}
+			if (!nada && cabe == this.bytes) {
+				quedan = this.recientes();
+				if (quedan == null) {
+					this.espera = fotograma + 1200;
 					return;
 				}
-				cabe = TOPE;
 			}
 			GpuBuffer otra;
 			try {
 				long bytes = cabe;
-				otra = RenderSystem.getDevice().createBuffer(() -> "Esculturas de CalvosCraft", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, bytes);
+				otra = RenderSystem.getDevice().createBuffer(() -> "Esculturas de CalvosCraft", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_COPY_SRC, bytes);
 			} catch (RuntimeException e) {
 				// Una gráfica con poca memoria: se queda con lo que ya tenía, y el resto se copia como antes.
 				lleno = true;
 				CalvosCraft.LOG.warn("La gráfica no tiene más sitio para las esculturas", e);
 				return;
 			}
+			if (nada) {
+				this.vaciar();
+				this.x = Math.floor(ojo.x);
+				this.y = Math.floor(ojo.y);
+				this.z = Math.floor(ojo.z);
+			} else if (quedan == null) {
+				RenderSystem.getDevice().createCommandEncoder().copyToBuffer(this.memoria.slice(0, this.usados), otra.slice(0, this.usados));
+			} else {
+				this.pasar(quedan, otra);
+			}
+			this.jubilar();
+			this.bytes = (int) cabe;
+			this.memoria = otra;
+			this.visto = Mallas.ahora();
+		}
+
+		/** Nada de lo que había vale ya: se sube otra vez según se vea. */
+		private void vaciar() {
+			this.tanda++;
+			this.usados = 0;
+			this.dentro.clear();
+		}
+
+		private void jubilar() {
 			if (this.memoria != null) {
 				VIEJOS.add(new Viejo(this.memoria, fotograma));
 			}
-			this.bytes = (int) cabe;
-			this.memoria = otra;
-			this.usados = 0;
-			this.tanda++;
-			this.vaciado = fotograma;
-			Vec3 ojo = Minecraft.getInstance().gameRenderer.mainCamera().position();
-			this.x = Math.floor(ojo.x);
-			this.y = Math.floor(ojo.y);
-			this.z = Math.floor(ojo.z);
+		}
+
+		/** Lo último que se ha visto, hasta tres cuartas partes del sitio. @return nulo si se quedaría fuera algo que está a la vista */
+		private List<Puesta> recientes() {
+			List<Puesta> todas = new ArrayList<>(this.dentro);
+			todas.removeIf(p -> p.almacen != this || p.tanda != this.tanda);
+			todas.sort(Comparator.comparingLong(p -> -p.vista));
+			long van = 0;
+			int n = 0;
+			while (n < todas.size() && van + todas.get(n).bytes <= this.bytes / 4 * 3L) {
+				van += todas.get(n++).bytes;
+			}
+			return n < todas.size() && todas.get(n).vista > fotograma - 60 ? null : new ArrayList<>(todas.subList(0, n));
+		}
+
+		/** Pasa a la otra memoria solo estas, juntas. Las copia la gráfica: no se vuelve a subir nada. */
+		private void pasar(List<Puesta> quedan, GpuBuffer otra) {
+			quedan.sort(Comparator.comparingInt(p -> p.desde[0]));
+			this.dentro.removeAll(new HashSet<>(quedan));
+			this.dentro.forEach(p -> {
+				if (p.almacen == this) {
+					p.almacen = null;
+				}
+			});
+			this.dentro.clear();
+			this.dentro.addAll(quedan);
+			long van = 0;
+			for (int i = 0, j; i < quedan.size(); i = j) {
+				long empieza = (long) quedan.get(i).desde[0] * this.tamano, acaba = empieza;
+				for (j = i; j < quedan.size() && (long) quedan.get(j).desde[0] * this.tamano == acaba; j++) {
+					acaba += quedan.get(j).bytes;
+				}
+				int corre = (int) ((empieza - van) / this.tamano);
+				for (Puesta p : quedan.subList(i, j)) {
+					for (int k = 0; k < p.desde.length; k++) {
+						p.desde[k] -= corre;
+					}
+				}
+				RenderSystem.getDevice().createCommandEncoder().copyToBuffer(this.memoria.slice(empieza, acaba - empieza), otra.slice(van, acaba - empieza));
+				van += acaba - empieza;
+			}
+			this.usados = van;
 		}
 	}
 
@@ -406,6 +487,7 @@ public final class Fijas {
 
 		Grupo cerrar() {
 			this.memoria = this.almacen.memoria;
+			this.almacen.visto = Mallas.ahora();
 			if (this.propio) {
 				Vector3f mueve = new Vector3f((float) (this.almacen.x - this.ojo.x), (float) (this.almacen.y - this.ojo.y), (float) (this.almacen.z - this.ojo.z));
 				GpuBufferSlice sitio = sitio(mueve, new Matrix4f());

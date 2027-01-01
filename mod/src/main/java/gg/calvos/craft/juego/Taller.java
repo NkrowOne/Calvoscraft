@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import gg.calvos.craft.CalvosCraft;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,8 @@ public final class Taller {
 	static final String TITULO = "Taller", ARMAS = "Mis armas", FERIA = "Instrumentos y complementos", VITRINA = "Vitrina del día";
 	/** Cuándo puede recuperar otra vez cada objeto de feria quien ya lo ha hecho, y cada cuánto. */
 	private static final Map<String, Integer> RECUPERADOS = new HashMap<>();
+	/** El precio que ha visto al confirmar. */
+	private static final Map<UUID, Integer> VISTOS = new HashMap<>();
 	private static final int ENTRE_RECUPERAR = 60 * 60 * 20;
 
 	private Taller() {
@@ -56,7 +59,7 @@ public final class Taller {
 				.then(literal("bazar").executes(c -> con(c, Bazar::abrir)))
 				.then(orden("comprar", Taller::preguntarCompra))
 				.then(orden("comprado", (j, k) -> {
-					String dice = Bazar.comprar(j, k);
+					String dice = Bazar.comprar(j, k, VISTOS.getOrDefault(j.getUUID(), Bazar.precio(k)));
 					ficha(j, k, (Bazar.suyo(j.getUUID(), k) ? "&a" : "&c") + dice);
 				}))
 				.then(literal("reparar").executes(c -> con(c, j -> Mostrador.guiar(j, MenuTaller.CLAVE))))
@@ -65,6 +68,7 @@ public final class Taller {
 				.then(literal("quitar").executes(c -> con(c, Taller::quitar)))
 				.then(literal("armas").executes(c -> con(c, Taller::armas)))
 				.then(literal("feria").executes(c -> con(c, Taller::feria)))
+				.then(literal("complementos").executes(c -> con(c, Taller::complementos)))
 				.then(literal("vitrina").executes(c -> con(c, j -> {
 					if (Mostrador.aMano(j, MenuTaller.CLAVE)) {
 						MenuTaller.vitrina(j);
@@ -83,6 +87,7 @@ public final class Taller {
 				}))
 				.then(orden("espalda", (j, k) -> espalda(j, Feria.de(k))))
 				.then(literal("aspectos").executes(c -> con(c, Taller::aspectos)))
+				.then(literal("materiales").executes(c -> con(c, Taller::materiales)))
 				.then(literal("aspecto").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, j -> aspecto(j, cual(c), null)))
 					.then(literal("comprar").executes(c -> con(c, j -> preguntarAspecto(j, cual(c)))))
 					.then(literal("comprado").executes(c -> con(c, j -> hacerAspecto(j, cual(c), Aspectos::comprar))))
@@ -230,9 +235,29 @@ public final class Taller {
 			aspectos(j, tipo);
 			return;
 		}
-		mostrar(j, Arsenal.TITULO, List.of(texto("&fPara cambiar el aspecto de un arma, sostenla en la mano al hablar con Fausto. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + "&f.")), List.of(
+		Ventanas.tienda(j, Arsenal.CLAVE, Arsenal.TITULO, "Para cambiar el aspecto de un arma, sostenla en la mano al hablar con Fausto.", List.of(
 			boton("calvoscraft:arma/medianoche", "&fArmas especiales", "&7Tienes " + cuenta(j).armas.size() + " de " + Armas.TODAS.size(), 220, orden("/taller armas")),
-			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuenta(j).aspectos.size() + " de " + Aspectos.TODOS.size(), 220, orden("/taller aspectos"))), null, 1);
+			boton("calvoscraft:arma/cometa", "&fAspectos", "&7Tienes " + cuentaAspectos(j, false), 220, orden("/taller aspectos")),
+			boton("calvoscraft:arma/dragon_espada", "&fAspectos por material", "&7Espadas y picos. Tienes " + cuentaAspectos(j, true), 220, orden("/taller materiales"))), 1);
+	}
+
+	/** Cuántos tiene de los de cada clase. */
+	private static String cuentaAspectos(ServerPlayer j, boolean porMaterial) {
+		List<Aspectos.Aspecto> l = Aspectos.TODOS.stream().filter(a -> a.material() != null == porMaterial).toList();
+		return l.stream().filter(a -> Aspectos.tiene(j, a)).count() + " de " + l.size();
+	}
+
+	/** Una espada y un pico para cada material. */
+	private static void materiales(ServerPlayer j) {
+		if (MenuEscaparate.cabe(j)) {
+			Arsenal.abrir(j, Aspectos.TODOS.getLast().clave(), "Elige el que más te guste.");
+			return;
+		}
+		mostrar(j, Aspectos.TITULO, List.of(texto("&fUna espada y un pico para cada material. Cómpralos una vez y ponlos gratis en las espadas y los picos de ese material.")), Aspectos.TODOS.stream().filter(a -> a.material() != null).sorted(Comparator.comparing(Aspectos.Aspecto::material)).map(a -> botonAspecto(j, a)).toList(), "/arsenal", 2);
+	}
+
+	private static ActionButton botonAspecto(ServerPlayer j, Aspectos.Aspecto a) {
+		return boton(a.modelo(), (Aspectos.tiene(j, a) ? "&a" : "&f") + a.nombre(), "&7" + a.para() + " · " + (Aspectos.tiene(j, a) ? "Tuyo" : "¤" + Texto.numero(a.precio())), 160, orden("/taller aspecto " + a.clave()));
 	}
 
 	static void aspectos(ServerPlayer j) {
@@ -244,13 +269,7 @@ public final class Taller {
 	}
 
 	private static void aspectos(ServerPlayer j, Armas.Tipo tipo) {
-		List<ActionButton> l = new ArrayList<>();
-		for (Aspectos.Aspecto a : Aspectos.TODOS) {
-			if (tipo != null && a.tipo() != tipo) {
-				continue;
-			}
-			l.add(boton(a.modelo(), (Aspectos.tiene(j, a) ? "&a" : "&f") + a.nombre(), "&7" + a.tipo().nombre + " · " + (Aspectos.tiene(j, a) ? "Tuyo" : "¤" + Texto.numero(a.precio())), 160, orden("/taller aspecto " + a.clave())));
-		}
+		List<ActionButton> l = Aspectos.TODOS.stream().filter(a -> tipo == null ? a.material() == null : a.tipo() == tipo && (a.material() == null || Aspectos.puede(j, a))).map(a -> botonAspecto(j, a)).toList();
 		mostrar(j, Aspectos.TITULO, List.of(texto("&fOtro diseño para tu escudo y tus armas. Cómpralo una vez y ponlo gratis en las armas que quieras.")), l, "/arsenal", 3);
 	}
 
@@ -268,7 +287,7 @@ public final class Taller {
 			l.add(boton("gold_ingot", (tiene < a.precio() ? "&7" : "&f") + "Comprar por ¤" + Texto.numero(a.precio()), "&7Tienes ¤" + Texto.numero(tiene), 220, tiene < a.precio() ? null : orden("/taller aspecto " + clave + " comprar")));
 		}
 		String solo = Formularios.usa(j) && !a.enBedrock() ? "\n&7En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : "";
-		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7" + a.tipo().nombre), texto("&f" + a.que() + " Solo cambia el aspecto." + solo)), l, "/taller aspectos", 1);
+		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Aspectos.muestra(a), "&f&l" + a.nombre() + "\n&7" + a.para()), texto("&f" + a.que() + " Solo cambia el aspecto." + solo)), l, a.material() == null ? "/taller aspectos" : "/taller materiales", 1);
 	}
 
 	private static void preguntarAspecto(ServerPlayer j, String clave) {
@@ -338,8 +357,9 @@ public final class Taller {
 		if (o.clase() == Feria.Clase.INSTRUMENTO) {
 			l.addAll(Instrumentos.botones(j, o));
 		}
-		boolean enSuTienda = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j);
-		mostrar(j, (enSuTienda ? Instrumentos.TITULO : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que()), texto(como)), l, enSuTienda ? "/" + Instrumentos.CLAVE : "/taller feria", 1);
+		// Vuelve a la tienda en la que está o, si lo mira desde otro sitio, a la lista de los que tiene.
+		boolean suena = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j), juguete = o.clase() == Feria.Clase.JUGUETE && Mostrador.aMano(j, Bazar.CLAVE), lleva = o.espalda() && Mostrador.aMano(j, Sastreria.CLAVE);
+		mostrar(j, (suena ? Instrumentos.TITULO : juguete ? "Bazar" : lleva ? "Sastrería" : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que() + (o.espalda() || o.clave().equals("disfraz_dino") ? Espalda.aviso(j) : "")), texto(como)), l, suena ? "/" + Instrumentos.CLAVE : juguete ? "/taller bazar" : lleva ? "/taller complementos" : "/taller feria", 1);
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {
@@ -408,18 +428,20 @@ public final class Taller {
 		}
 		Parcelas.cambiar(j.getUUID(), c -> c.vales -= cuesta);
 		Bazar.entregar(j, clave);
+		Compras.sonar(j, true);
 		return "Canje realizado.";
 	}
 
 	/** Con monedas, en las ventanas de quien no ve el escaparate. */
 	private static ActionButton compra(ServerPlayer j, String clave) {
-		int precio = Bazar.precio(clave), tiene = cuenta(j).monedas;
+		int precio = Bazar.precioPara(j.getUUID(), clave), tiene = cuenta(j).monedas;
 		return tiene < precio ? boton("gold_ingot", "&7Comprar por ¤" + Texto.numero(precio), "&7Tienes ¤" + Texto.numero(tiene), 220, null)
 			: Ventanas.principal(boton("gold_ingot", "&fComprar por ¤" + Texto.numero(precio), "&7Tienes ¤" + Texto.numero(tiene), 220, orden("/taller comprar " + clave)));
 	}
 
 	private static void preguntarCompra(ServerPlayer j, String clave) {
-		int precio = Bazar.precio(clave);
+		int precio = Bazar.precioPara(j.getUUID(), clave);
+		VISTOS.put(j.getUUID(), precio);
 		if (precio == 0 || Bazar.suyo(j.getUUID(), clave) || cuenta(j).monedas < precio) {
 			ficha(j, clave, null);
 			return;
@@ -440,8 +462,23 @@ public final class Taller {
 
 	/** El bazar de Gus, en ventanas. */
 	static void bazar(ServerPlayer j) {
-		mostrar(j, "Bazar", List.of(texto("&fJuguetes, objetos raros y complementos. Tienes &e¤" + Texto.numero(cuenta(j).monedas) + " &fy &e" + vales(cuenta(j).vales) + "&f.")), List.of(
-			boton("calvoscraft:arma/lampara", "&fObjetos y complementos", "&7Tienes " + cuenta(j).feria.size() + " de " + Feria.TODOS.size(), 220, orden("/taller feria"))), null, 1);
+		List<ActionButton> l = new ArrayList<>(Ventanas.grupo("Juguetes", articulos(j, Bazar.genero(false))));
+		l.addAll(Ventanas.grupo("Rarezas", articulos(j, Bazar.genero(true))));
+		Ventanas.tienda(j, Bazar.CLAVE, "Bazar", null, l, 3);
+	}
+
+	/** Los complementos de la abuela Pura, en ventanas. */
+	static void complementos(ServerPlayer j) {
+		Ventanas.tienda(j, Sastreria.CLAVE, "Sastrería", null, articulos(j, Feria.TODOS.stream().filter(Feria.Objeto::espalda).toList()), 2);
+	}
+
+	/** Los botones de esos objetos en su tienda, cada uno con su precio. */
+	static List<ActionButton> articulos(ServerPlayer j, List<Feria.Objeto> cuales) {
+		return cuales.stream().map(o -> {
+			boolean suyo = Feria.tiene(j.getUUID(), o);
+			int precio = Bazar.precioPara(j.getUUID(), o.clave());
+			return boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aTuyo" : precio > 0 ? (precio > cuenta(j).monedas ? "&c¤" : "&e¤") + Texto.numero(precio) : "&7" + o.como(), 160, orden("/taller objeto " + o.clave()));
+		}).toList();
 	}
 
 	/** Lo que cuesta en vales, o 0 si no se canjea o ya es suyo. */

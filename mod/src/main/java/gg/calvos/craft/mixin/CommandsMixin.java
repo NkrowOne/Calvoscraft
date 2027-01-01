@@ -13,6 +13,7 @@ import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Escritura;
 import gg.calvos.craft.juego.Fallos;
 import gg.calvos.craft.juego.Juegos;
+import gg.calvos.craft.juego.Llamadas;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Ordenes;
@@ -62,11 +63,11 @@ abstract class CommandsMixin {
 			ci.cancel();
 			return;
 		}
-		raiz = Nombres.original(raiz, parte);
+		raiz = raiz.equals("amigos") && Llamadas.PARTES.contains(parte) ? "voicechat" : Nombres.original(raiz, parte); // Contestar una llamada vale donde vale hablar.
 		if (Juegos.impide(j, raiz)) {
 			ci.cancel();
 		} else if (Combate.prohibido(j, raiz)) {
-			j.sendSystemMessage(Texto.aviso("&cEstás en combate. Podrás usar comandos cuando termine."));
+			j.sendSystemMessage(Texto.aviso("&cEstás en combate: no puedes viajar hasta que termine."));
 			ci.cancel();
 		} else if ((raiz.equals("enderchest") || raiz.equals("ec")) && Obra.activa(j)) {
 			Obra.impide(j);

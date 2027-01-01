@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 
 /**
- * Un aviso con la forma de un logro de Minecraft, arriba a la derecha, para quien juega sin el modpack o en Bedrock (Geyser lo convierte en su aviso de arriba).
- * Con el modpack se usa la tarjeta de {@link Peticiones#avisar}.
+ * Un aviso con la forma de un logro de Minecraft, arriba a la derecha, para quien juega sin el modpack.
+ * Con él y en Bedrock se usa la tarjeta de {@link Peticiones#avisar}.
  * El juego solo enseña ese aviso al conseguir un progreso: se le manda uno inventado, ya conseguido, y se retira en el mismo momento para que no aparezca en la pantalla de progresos.
  */
 final class LogroDeSerie {

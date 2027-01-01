@@ -71,7 +71,7 @@ public final class MenuRestaurar {
 		abrir(
 			j, "&c&l¿Seguro que quieres restaurar la parcela " + p.id() + "?",
 			"&cSe eliminará todo su contenido: construcciones, sótano, cofres con su contenido, decoración y criaturas.",
-			"&fNo se puede deshacer. Conservarás la parcela, tus amigos, tus monedas y tu baúl." + concurso,
+			"&fNo se puede deshacer. Conservarás la parcela, los permisos para construir, tus monedas y tu baúl." + concurso,
 			List.of(no(), Ventanas.boton("&cContinuar", "&7Falta otra confirmación", 150, Ventanas.orden("/parcela restaurar " + p.id() + " continuar")))
 		);
 	}

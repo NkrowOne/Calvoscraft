@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 import com.mojang.authlib.GameProfile;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Guardado;
@@ -27,7 +28,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -38,13 +39,17 @@ public final class Parcelas {
 
 	public static final class Titulo {
 		public UUID dueno;
-		public Set<UUID> amigos = new HashSet<>();
+		/** Quién más construye en ella. En el archivo conserva el nombre de cuando los amigos y los permisos eran la misma lista. */
+		@SerializedName("amigos")
+		Set<UUID> permisos = new HashSet<>();
 		/** Falso en las de antes del modo creativo hasta que su dueño recupera lo que guardaba en ellas (ver Mudanza). */
 		public boolean creativa;
 		/** Por cuánto se vende en la inmobiliaria, o 0 (ver Inmobiliaria). */
 		int venta;
 		/** Recién comprada a otro jugador: hasta que termina de vaciarse, nadie construye en ella. */
 		boolean porVaciar;
+		/** A quién le gusta y si tiene algo construido (ver Paseo). */
+		Paseo.Ficha ficha = new Paseo.Ficha();
 	}
 
 	/** Un punto de la ciudad. */
@@ -86,6 +91,10 @@ public final class Parcelas {
 		/** Los recados de los vecinos que ha entregado en {@link #diaRecados} (ver Recados). */
 		public long diaRecados;
 		public List<String> recados = new ArrayList<>();
+		/** Los que le tocan en {@link #diaRecadosDeHoy}, y qué día se le ofreció cada uno de los que tienen pasos. */
+		long diaRecadosDeHoy;
+		List<String> recadosDeHoy = new ArrayList<>();
+		Map<String, Long> recadosDados = new TreeMap<>();
 		/** Los ambientes que ha comprado y el que tienen sus parcelas, o null (ver Ambientes). */
 		public Set<String> ambientes = new TreeSet<>();
 		public String ambiente;
@@ -102,6 +111,8 @@ public final class Parcelas {
 		public long diaModpack;
 		/** Si ya ha visto la ventana que ofrece el launcher o el modpack a quien juega sin mods. */
 		public boolean sinModpack;
+		/** De qué funciones se le ha contado ya que necesitan nuestros mods (ver Necesita). */
+		public Set<String> necesita = new TreeSet<>();
 		/** Día en que se le contó a quien viene de Bedrock que en Java se ve completo (ver Vistas). */
 		public long diaVistas;
 		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
@@ -122,6 +133,8 @@ public final class Parcelas {
 		public Map<String, Integer> baile = new TreeMap<>();
 		public int fotos;
 		public long diaFotos;
+		/** Las últimas fotos en las que ha salido (ver Fotomaton). */
+		List<Fotomaton.Foto> susFotos = new ArrayList<>();
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
 		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */
@@ -136,13 +149,28 @@ public final class Parcelas {
 		/** Las misiones de los vecinos: capítulos completados de cada uno, la que está en marcha y por qué paso va (ver Misiones). */
 		public Map<String, Integer> capitulos = new TreeMap<>();
 		public String mision;
+		/** El último capítulo de la historia semanal del que ya sabe (ver Serie). */
+		int serieAvisado;
 		public int paso;
 		public int base;
 		public int avance;
 		/** Las completadas en {@link #diaMisiones}. */
 		public int misionesHoy;
 		public long diaMisiones;
-		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
+		/** Los sellos del pasaporte y el día de cada uno, o 0 si ya lo había hecho antes de que existiera; y si se ha mirado eso (ver Recorrido). */
+		Map<String, Long> sellos = new TreeMap<>();
+		boolean recorrido;
+		/** Las invitaciones rechazadas en {@link #diaRechazo}, y los días en los que se ha llegado al límite. */
+		int rechazos;
+		long diaRechazo;
+		int diasCallado;
+		/** El encargo de Lola: un bit por vecino que ya la ha oído, los préstamos en {@link #diaPrestamo} y hasta cuándo vale su descuento, que se da una sola vez (ver Trompeta). */
+		int trompeta;
+		int prestamos;
+		long diaPrestamo;
+		long rebajaHasta;
+		boolean rebajaDada;
+		/** Cuándo se ve el avance en pantalla, y si aún no conoce a Ivy (ver Seguimiento). */
 		public int avanceVisto;
 		public int guia;
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */
@@ -151,6 +179,8 @@ public final class Parcelas {
 		/** Las clases de construcciones del mundo libre que conoce, y en cuáles ha estado (ver Explora). */
 		public Set<String> mundo = new TreeSet<>();
 		public Set<String> sitios = new TreeSet<>();
+		/** Cuántas tiradas gratis ha recibido por las clases que conoce. */
+		public int mundoPremios;
 		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
 		public int libre;
 		public long diaLibre;
@@ -158,6 +188,10 @@ public final class Parcelas {
 		public long diaTesoro;
 		public Sitio tesoro;
 		public long tesoroHasta;
+		/** El día de su último rumor y el que está siguiendo, o null (ver Rumores). De cada mazmorra, el día en que cobró por vencer a su jefe (ver JefeMazmorra). */
+		public long diaRumor;
+		public Rumores.Rumor rumor;
+		public Map<String, Long> jefes = new TreeMap<>();
 		/** El Casino: premio apuntado y sin entregar, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
@@ -185,14 +219,23 @@ public final class Parcelas {
 		/** Los tipos de avisos que ha silenciado y, si los ha silenciado todos durante una hora, hasta cuándo (ver Notificaciones). */
 		Set<String> silenciados = new TreeSet<>();
 		long silencioHasta;
-		/** Los amigos que no ven dónde está, y quienes lo han añadido y ha preferido no añadir (ver Amigos). */
+		/** Los amigos que no ven dónde está (ver Amigos). */
 		Set<UUID> escondidos = new HashSet<>();
+		/** Sus amigos. Siempre lo son los dos: cada uno está en la lista del otro (ver Amistades). */
+		Set<UUID> amistades = new HashSet<>();
+		/** Las solicitudes de amistad, con la hora: las que tiene por contestar, las que ha enviado y las que ha rechazado. */
+		Map<UUID, Long> solicitudes = new HashMap<>();
+		Map<UUID, Long> pedidas = new HashMap<>();
+		Map<UUID, Long> rechazadas = new HashMap<>();
+		/** A quién prefirió no añadir cuando la amistad no se pedía. Solo se lee al repartir la lista de entonces (ver Amistades.repartir). */
 		Set<UUID> descartados = new HashSet<>();
 		/** Lo comprado para lucirlo y lo que lleva puesto; sin nada, la entrada es la clásica y no hay título (ver Caprichos). */
 		public Set<String> entradas = new TreeSet<>();
 		public String entrada;
 		public Set<String> titulos = new TreeSet<>();
 		public String titulo;
+		/** El rango de vecino más alto que ha alcanzado y cobrado, o 0 (ver Rango). */
+		int rango;
 		/** Monedas aportadas a la Gran Calva y a las obras que han venido después (ver Monumento). */
 		int aportado;
 		Map<String, Integer> aportes = new TreeMap<>();
@@ -232,8 +275,15 @@ public final class Parcelas {
 		/** Su cuenta de Discord vinculada, o null, y si ya ha cobrado por vincularla (ver Vinculos). */
 		Vinculos.Enlace discord;
 		boolean premioDiscord;
-		/** Con quién comparte sus parcelas y sus bases (ver Bases). */
-		Set<UUID> amigos = new HashSet<>();
+		/** Quién construye en sus parcelas y en sus bases (ver Bases). Ser amigos no da este permiso. Conserva en el archivo el nombre de antes, como {@link Titulo#permisos}. */
+		@SerializedName("amigos")
+		Set<UUID> permisos = new HashSet<>();
+		/** El último día que cobró por construir, y lo que lleva para la próxima vez: milisegundos y bloques (ver Jornal). */
+		long jornal;
+		int jornalTiempo;
+		int jornalBloques;
+		/** Las visitas a sus parcelas que aún no sabe, o null (ver Paseo). */
+		Paseo.Visitas visitas;
 	}
 
 	private static final class Datos {
@@ -257,6 +307,8 @@ public final class Parcelas {
 		Map<String, Monumento.Estado> obras = new TreeMap<>();
 		Marcador.Estado juegos = new Marcador.Estado();
 		Semana.Comun comun = new Semana.Comun();
+		/** El lunes de la semana en que se estrenó la historia semanal, o 0 (ver Serie). */
+		long estreno;
 		Concurso.Estado concurso = new Concurso.Estado();
 		Caza.Estado caza = new Caza.Estado();
 		/** El bote de las tragaperras, con decimales. */
@@ -265,6 +317,8 @@ public final class Parcelas {
 		Map<UUID, Cuentas.Java> unidas = new HashMap<>();
 		/** Las cuentas de Discord que ya han dado el premio por vincularse, también las desvinculadas (ver Vinculos). */
 		Set<String> premiosDiscord = new HashSet<>();
+		/** Si la lista que daba a la vez amistad y permiso para construir ya se ha repartido entre las dos (ver Amistades.repartir). */
+		boolean amistades;
 	}
 
 	private static Datos datos = new Datos();
@@ -286,6 +340,7 @@ public final class Parcelas {
 			if (Files.exists(archivo.resolveSibling("copias"))) {
 				throw new IllegalStateException("Falta " + archivo + "; restaura una de las que hay en la carpeta copias antes de arrancar");
 			}
+			datos.amistades = true;
 			CalvosCraft.LOG.info("Mundo sin parcelas con dueño: empieza de cero");
 			return true;
 		}
@@ -404,7 +459,7 @@ public final class Parcelas {
 	/** Lo que le falta para pagar ese precio, o null si le llega. */
 	static String falta(UUID jugador, int precio, String para) {
 		int falta = precio - cuenta(jugador).monedas;
-		return falta > 0 ? "&fTe faltan &e¤" + Texto.numero(falta) + " &f" + para + ". Consíguelas con &dIvy &fo en el &amercado&f." : null;
+		return falta > 0 ? "&fTe faltan &e¤" + Texto.numero(falta) + " &f" + para + ". Consíguelas con &dIvy &fo en el &aMercado&f." : null;
 	}
 
 	/** Cada parcela que se deja hay que vaciarla, y cada una que se reclama se anuncia: se puede cambiar de opinión, pero no sin parar. */
@@ -438,13 +493,13 @@ public final class Parcelas {
 		guardar();
 	}
 
-	/** Con los mismos amigos que en las que ya tiene. */
+	/** Con los mismos permisos que en las que ya tiene. */
 	private static Titulo nuevo(UUID dueno) {
 		Titulo t = new Titulo();
 		t.dueno = dueno;
 		t.creativa = true;
-		de(dueno).forEach(otra -> t.amigos.addAll(titulo(otra.id()).amigos));
-		t.amigos.addAll(cuenta(dueno).amigos);
+		de(dueno).forEach(otra -> t.permisos.addAll(titulo(otra.id()).permisos));
+		t.permisos.addAll(cuenta(dueno).permisos);
 		return t;
 	}
 
@@ -472,52 +527,67 @@ public final class Parcelas {
 		guardar();
 	}
 
-	/** Un amigo lo es en todas las parcelas y en todas las bases del dueño. */
-	public static void ponerAmigo(UUID dueno, UUID amigo) {
-		de(dueno).forEach(p -> titulo(p.id()).amigos.add(amigo));
-		cambiar(dueno, c -> c.amigos.add(amigo));
+	/** El permiso para construir vale en todas las parcelas y en todas las bases del dueño. No depende de que sean amigos (ver Amistades). */
+	static void permitir(UUID dueno, UUID quien) {
+		de(dueno).forEach(p -> titulo(p.id()).permisos.add(quien));
+		cambiar(dueno, c -> c.permisos.add(quien));
 	}
 
-	public static boolean quitarAmigo(UUID dueno, UUID amigo) {
-		boolean estaba = false;
+	/** @return si lo tenía */
+	static boolean retirar(UUID dueno, UUID quien) {
+		boolean tenia = false;
 		for (Plano.Parcela p : de(dueno)) {
-			estaba |= titulo(p.id()).amigos.remove(amigo);
+			tenia |= titulo(p.id()).permisos.remove(quien);
 		}
-		estaba |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).amigos.remove(amigo);
-		guardar();
-		return estaba;
+		tenia |= datos.cuentas.containsKey(dueno) && datos.cuentas.get(dueno).permisos.remove(quien);
+		if (tenia) {
+			guardar();
+		}
+		return tenia;
 	}
 
-	static Set<UUID> idsDeAmigos(UUID dueno) {
-		Set<UUID> ids = new HashSet<>(cuenta(dueno).amigos);
-		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).amigos));
+	/** Quiénes construyen con él. */
+	static Set<UUID> permitidos(UUID dueno) {
+		Set<UUID> ids = new HashSet<>(cuenta(dueno).permisos);
+		de(dueno).forEach(p -> ids.addAll(titulo(p.id()).permisos));
 		return ids;
 	}
 
-	public static List<String> amigos(UUID dueno) {
-		return suyos(dueno).map(Parcelas::nombre).sorted().toList();
-	}
-
-	/** Las cuentas de sus amigos. */
-	static Stream<UUID> suyos(UUID dueno) {
-		return Stream.concat(cuenta(dueno).amigos.stream(), de(dueno).stream().flatMap(p -> titulo(p.id()).amigos.stream())).distinct();
-	}
-
-	/** De cada jugador, quiénes lo han añadido. */
-	static Map<UUID, Set<UUID>> quienesAnadieron() {
-		Map<UUID, Set<UUID>> l = new HashMap<>();
-		datos.cuentas.forEach((dueno, c) -> c.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(dueno)));
-		datos.parcelas.values().stream().filter(t -> t.dueno != null).forEach(t -> t.amigos.forEach(a -> l.computeIfAbsent(a, k -> new HashSet<>()).add(t.dueno)));
-		return l;
-	}
-
-	static boolean esAmigo(UUID dueno, UUID quien) {
-		return cuenta(dueno).amigos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).amigos.contains(quien));
+	/** Si ese jugador puede construir en las parcelas y en las bases del dueño. */
+	static boolean permite(UUID dueno, UUID quien) {
+		return cuenta(dueno).permisos.contains(quien) || de(dueno).stream().anyMatch(p -> titulo(p.id()).permisos.contains(quien));
 	}
 
 	public static boolean puede(int id, UUID jugador) {
 		Titulo t = datos.parcelas.get(id);
-		return t != null && !t.porVaciar && (t.dueno.equals(jugador) || t.amigos.contains(jugador));
+		return t != null && !t.porVaciar && (t.dueno.equals(jugador) || t.permisos.contains(jugador));
+	}
+
+	/** Los que han dado permiso a alguien alguna vez. */
+	static Set<UUID> conPermisos() {
+		Set<UUID> l = new HashSet<>();
+		datos.cuentas.forEach((id, c) -> {
+			if (!c.permisos.isEmpty()) {
+				l.add(id);
+			}
+		});
+		datos.parcelas.values().stream().filter(t -> t.dueno != null && !t.permisos.isEmpty()).forEach(t -> l.add(t.dueno));
+		return l;
+	}
+
+	/** Lo que cambia a dos jugadores a la vez, o a todos: se guarda una sola vez. */
+	static void cambiarVarios(Consumer<Function<UUID, Cuenta>> cambio) {
+		cambio.accept(id -> datos.cuentas.computeIfAbsent(id, k -> new Cuenta()));
+		guardar();
+	}
+
+	/** @return true la primera vez, para repartir la lista de antes */
+	static boolean porRepartir() {
+		return !datos.amistades;
+	}
+
+	static void repartida() {
+		datos.amistades = true;
 	}
 
 	public static void recordar(UUID id, String nombre) {
@@ -610,6 +680,11 @@ public final class Parcelas {
 		guardar();
 	}
 
+	/** Para apuntar lo que no merece escribir el archivo cada vez: se guarda con el siguiente cambio, o al salir. */
+	static Cuenta paraApuntar(UUID id) {
+		return datos.cuentas.computeIfAbsent(id, k -> new Cuenta());
+	}
+
 	/** Se guarda con el siguiente cambio, o al salir: no merece escribir el archivo cada minuto. */
 	static void sumarMinuto(UUID id) {
 		datos.cuentas.computeIfAbsent(id, k -> new Cuenta()).activo++;
@@ -638,6 +713,15 @@ public final class Parcelas {
 
 	static Semana.Comun comun() {
 		return datos.comun;
+	}
+
+	static long estreno() {
+		return datos.estreno;
+	}
+
+	static void estrenar(long lunes) {
+		datos.estreno = lunes;
+		guardar();
 	}
 
 	static List<UUID> cuentas() {

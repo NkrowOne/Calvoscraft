@@ -29,6 +29,7 @@ import org.geysermc.geyser.api.event.java.ServerSpawnEntityEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineCustomBlocksEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntitiesEvent;
 import org.geysermc.geyser.api.event.lifecycle.GeyserDefineEntityPropertiesEvent;
+import org.geysermc.geyser.api.event.lifecycle.GeyserPostInitializeEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.util.Identifier;
 import org.geysermc.geyser.session.GeyserSession;
@@ -189,6 +190,11 @@ public final class ExtensionGeyser implements Extension {
 			Musica.reparto = this.musica = new MusicaGeyser(this.geyserApi());
 		}
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
+	}
+
+	@Subscribe
+	public void lista(GeyserPostInitializeEvent e) {
+		AvisosGeyser.preparar(this.geyserApi());
 	}
 
 	@Subscribe

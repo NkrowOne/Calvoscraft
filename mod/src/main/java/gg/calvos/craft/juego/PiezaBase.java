@@ -8,6 +8,7 @@ import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.FigurasBedrock;
+import gg.calvos.craft.ciudad.Maqueta;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
@@ -69,6 +70,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Dónde gira la ballesta, desde el suelo de la torreta. */
 	static final double EJE = 14 / 16.0;
+	private static final float APARATO = 0.55F;
 	private static final DustParticleOptions LINEA = new DustParticleOptions(0x5AB4FF, 1.6F);
 	private static PiezaBase bloque;
 
@@ -250,6 +252,18 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** El centro del escudo. */
 	private static Vec3 escudo(Bases.Base b) {
 		return Vec3.atBottomCenterOf(b.sitio()).add(b.mira.getStepX() * 0.15, 1, b.mira.getStepZ() * 0.15);
+	}
+
+	/** El aparato pirata, abierto en el suelo junto al Centinela y vuelto hacia quien lo usa, o null si no cabe. Lo que mide, como en herramientas/esculpir_pirata.py. */
+	static Maqueta aparato(ServerLevel nivel, Bases.Base b) {
+		BlockPos delante = b.sitio().relative(b.mira);
+		for (BlockPos p : List.of(delante, delante.relative(b.mira.getClockWise()), delante.relative(b.mira.getCounterClockWise()), b.sitio().relative(b.mira.getClockWise()), b.sitio().relative(b.mira.getCounterClockWise()))) {
+			if (nivel.getBlockState(p).getCollisionShape(nivel, p).isEmpty() && nivel.getFluidState(p).isEmpty() && nivel.getBlockState(p.below()).isFaceSturdy(nivel, p.below(), Direction.UP)) {
+				nivel.playSound(null, p, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.7F, 1.5F);
+				return new Maqueta(nivel, "base/aparato", "base/aparato", Vec3.atBottomCenterOf(p), b.mira.toYRot(), 0, Maqueta.forma(new Quaternionf(), APARATO), 0);
+			}
+		}
+		return null;
 	}
 
 	/** Mientras lo piratean, chispas. */
@@ -601,7 +615,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
 		if (cual == Cual.ATRIL) {
 			verBorde(j, Bases.en(nivel, p.getX(), p.getZ()));
-			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y tus amigos podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el Centinela para añadir torretas. ").append(Texto.boton("&a[Ver amigos]", "/amigos", "&7Tus amigos pueden construir aquí y abrir tus cofres")));
+			j.sendSystemMessage(Texto.aviso("&aBase protegida. &fSolo tú y quienes tengan tu permiso podéis construir, romper y abrir cofres hasta la línea azul. Haz clic en el Centinela para añadir torretas. ").append(Texto.boton("&a[Dar permiso]", Permisos.ABRIR, "&7Elige quién puede construir aquí y abrir tus cofres")));
 		} else {
 			boolean sinFlechas = Bases.de(j.getUUID()).flechas == 0;
 			j.sendSystemMessage(Texto.aviso("&aTorreta colocada. " + (sinFlechas ? "&fHaz clic en ella con flechas en la mano para cargarla" : "&fUsará tus flechas guardadas") + ". Haz clic para cambiar a quién dispara"));

@@ -30,6 +30,7 @@ import cartel_carrera
 import cerdos
 import esculpir_juegos
 import esculpir_salas
+import esculpir_pirata
 import generar_juguetes
 import generar_mochilas
 import generar_postes
@@ -689,6 +690,8 @@ BASES_ARMA = {
     "verbena": [f"{m}_axe" for m in MATERIALES], "guadana": [f"{m}_hoe" for m in MATERIALES], "campanazo": ["mace"], "ancla": ["mace"], "enredadera": ["bow"], "costillar": ["bow"], "ballesta": ["crossbow"],
     # Los de generar_aspectos.py. Sin escudos ni lanza: con otro objeto, Bedrock no sabría usarlos.
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
+    # Los de generar_aspectos_material.py: cada uno, solo en los de su material.
+    **{f"{n}_{q}": [f"{m}_{b}"] for n, m in {"bosque": "wooden", "runas": "stone", "reloj": "copper", "cuervo": "iron", "sol": "golden", "dragon": "diamond", "segador": "netherite"}.items() for q, b in (("espada", "sword"), ("pico", "pickaxe"))},
 }
 
 
@@ -1047,7 +1050,7 @@ def obras():
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
-    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
+    modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]

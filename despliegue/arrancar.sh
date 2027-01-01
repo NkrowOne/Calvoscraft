@@ -274,14 +274,22 @@ exec 3<>/run/calvoscraft/consola
 
 HEAP=$(memoria)
 # Las opciones G1 y FreeRatio hacen que Java devuelva la memoria que ya no usa. Si pasa un minuto sin actividad
-# (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador.
-# FreeRatio son los valores con el servidor vacío: con gente dentro, el mod los sube (Memoria.java) para que Java no pase
-# el rato limpiando.
+# (no hay nadie), hace una limpieza completa: medio segundo de pausa que no nota ningún jugador. Las siguientes las
+# espacia el mod a una cada diez minutos (Memoria.java): repetirla cada minuto gastaba procesador para nada.
+# FreeRatio son los valores con el servidor vacío: con gente dentro, el mod los sube.
+# El repaso de la memoria ocupada lo pide el mod cuando ha crecido de verdad (ExplicitGCInvokesConcurrent hace que esa
+# petición no detenga el juego). Si lo decide Java (AdaptiveIHOP), con lo justa que va la memoria no para de repasarla:
+# de un 5 a un 10 % de un núcleo con 8 jugadores. Con el 70 fijo solo empieza él si se llena antes de que el mod lo pida.
+# Las tres opciones van juntas: si falta alguna, el mod no pide nada y Java vuelve a decidir solo.
+# Xms es el suelo: con 1 GB, vacío no bajaba de ahí aunque le sobrara la mitad.
+# UseStringDeduplication deja una sola copia de los textos repetidos (nombres de bloques, de objetos, claves): 25 MB menos.
 OPCIONES=(
-	-Xms1G "-Xmx${HEAP}M"
+	-Xms512M "-Xmx${HEAP}M"
 	-XX:+UseCompactObjectHeaders
 	-XX:G1PeriodicGCInterval=60000 -XX:-G1PeriodicGCInvokesConcurrent
 	-XX:MinHeapFreeRatio=15 -XX:MaxHeapFreeRatio=30
+	-XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=70 -XX:+ExplicitGCInvokesConcurrent
+	-XX:+UseStringDeduplication
 	# Permisos que piden las librerías del juego; sin ellos, Java llena el registro de avisos.
 	--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow
 	# La web la enseña en /api/estado, para comprobar que un despliegue ha llegado al juego.

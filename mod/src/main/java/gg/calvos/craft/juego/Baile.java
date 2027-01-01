@@ -352,6 +352,9 @@ final class Baile {
 			if (b.puntos > antes) {
 				Parcelas.cambiar(id, c -> c.baile.put(p.nivel.name(), b.puntos));
 			}
+			if (b.perfectas + b.buenas > 0) {
+				Recorrido.hecho(b.j, Recorrido.Sello.FIESTA);
+			}
 			List<DialogBody> cuerpo = new ArrayList<>(List.of(Ventanas.cifras(
 				new Ventanas.Cifra("Perfectas", String.valueOf(b.perfectas)), new Ventanas.Cifra("Bien", String.valueOf(b.buenas)), new Ventanas.Cifra("Falladas", String.valueOf(b.falladas)), new Ventanas.Cifra("Mejor racha", String.valueOf(b.mejorRacha))
 			)));

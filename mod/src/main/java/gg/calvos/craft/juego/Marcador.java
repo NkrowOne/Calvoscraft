@@ -16,14 +16,15 @@ final class Marcador {
 	/** Lo más que se gana jugando en un día. */
 	static final int TOPE = 300;
 	/** Lo que recibe quien gana la semana, y cuántos tienen que haber jugado para que haya premio. */
-	static final int PREMIO = 300;
-	private static final int MINIMO = 3;
+	static final int PREMIO = 300, MINIMO = 3;
 	private static final int CADA = 10 * 20;
 	/** El título de quien ganó la semana pasada. Lo tiene hasta el lunes siguiente. */
 	static final Caprichos.Capricho MAQUINA = new Caprichos.Capricho("maquina", "Máquina", 0, 0xFF8AC4);
 
 	static final class Marca {
 		UUID quien;
+		/** Los demás, si es la marca de un grupo. */
+		List<UUID> con = new ArrayList<>();
 		int valor;
 	}
 
@@ -37,6 +38,8 @@ final class Marcador {
 		String antes;
 		boolean avisado;
 		Map<String, Marca> marcas = new TreeMap<>();
+		/** La mejor de cada uno, por el juego. */
+		Map<String, Map<UUID, Integer>> propias = new TreeMap<>();
 		long dia;
 		Map<UUID, Integer> cobrado = new HashMap<>();
 		boolean apagado;
@@ -106,14 +109,32 @@ final class Marcador {
 		return cobran;
 	}
 
+	/** La mejor marca de alguien, o 0. */
+	static int propia(String juego, UUID quien) {
+		Marca m = marca(juego);
+		return Math.max(estado().propias.getOrDefault(juego, Map.of()).getOrDefault(quien, 0), m != null && m.quien.equals(quien) ? m.valor : 0);
+	}
+
 	/** @return si es la mejor marca de todos */
 	static boolean marcar(String juego, UUID quien, int valor) {
+		return marcar(juego, List.of(quien), valor);
+	}
+
+	/** La marca de un grupo, a nombre de todos. @return si es la mejor marca de todos */
+	static boolean marcar(String juego, List<UUID> quienes, int valor) {
+		for (UUID quien : quienes) {
+			if (valor > propia(juego, quien)) {
+				estado().propias.computeIfAbsent(juego, k -> new HashMap<>()).put(quien, valor);
+				Parcelas.guardar();
+			}
+		}
 		Marca m = estado().marcas.get(juego);
 		if (m != null && m.valor >= valor) {
 			return false;
 		}
 		m = new Marca();
-		m.quien = quien;
+		m.quien = quienes.getFirst();
+		m.con = new ArrayList<>(quienes.subList(1, quienes.size()));
 		m.valor = valor;
 		estado().marcas.put(juego, m);
 		Parcelas.guardar();
@@ -153,6 +174,15 @@ final class Marcador {
 
 	static Marca marca(String juego) {
 		return estado().marcas.get(juego);
+	}
+
+	/** De quién es: «Ana», «Ana y Luis» o «Ana, Luis y Eva». */
+	static String quienes(Marca m) {
+		String nombres = Parcelas.nombre(m.quien);
+		for (int i = 0; i < m.con.size(); i++) {
+			nombres += (i == m.con.size() - 1 ? " y " : ", ") + Parcelas.nombre(m.con.get(i));
+		}
+		return nombres;
 	}
 
 	/** De más a menos puntos; si empatan, quien ha ganado más veces. */

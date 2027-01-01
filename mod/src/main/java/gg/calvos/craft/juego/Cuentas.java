@@ -90,7 +90,7 @@ public final class Cuentas {
 	static void java(ServerPlayer j) {
 		Ventanas.abrir(
 			j, "&lLa versión de Java", true, DialogAction.CLOSE,
-			List.of(Ventanas.texto("&fCon Minecraft Java, en un ordenador, desbloqueas todo CalvosCraft:\n\n&e• &fChat de voz con quien tengas cerca\n&e• &fMapa grande y tus amigos en el minimapa\n&e• &fSombreadores, con luces y reflejos\n&e• &fMenús y avisos con su propio dibujo\n\n&fDescarga gratis CalvosCraft Launcher en\n&b&lminecraft.calvos.gg")),
+			List.of(Ventanas.texto("&fCon Minecraft Java, en un ordenador, desbloqueas todo CalvosCraft:\n\n&e• &fChat de voz con quien tengas cerca\n&e• &fMapa grande y tus amigos en el minimapa\n&e• &fShaders, con luces y reflejos\n&e• &fMenús y avisos con su propio dibujo\n\n&fDescarga gratis CalvosCraft Launcher en\n&b&lminecraft.calvos.gg")),
 			List.of(), bedrock(j.getUUID()) != null ? List.of() : List.of(Ventanas.boton("&fUnir mis cuentas", "&7Juega en los dos con la misma partida", 220, Ventanas.orden("/vincular"))), Ventanas.boton("Cerrar", null, 100, null), 1
 		);
 	}
@@ -177,7 +177,7 @@ public final class Cuentas {
 			Ventanas.abrir(
 				j, "&l¿Unir con " + c.nombre + "?", true, DialogAction.CLOSE,
 				List.of(Ventanas.texto(
-					"&fAl entrar desde Bedrock usarás la partida de &b" + c.nombre + "&f: su inventario, sus monedas y sus parcelas.\n\n&eEl contenido de " + suyo
+					"&fAl entrar desde Bedrock usarás la partida de &b" + c.nombre + "&f: su inventario, sus monedas y sus parcelas. Tus amigos también pasan a ella.\n\n&eEl contenido de " + suyo
 						+ " no se añade. &fQuedará guardado, pero no podrás usarlo mientras las cuentas estén unidas. Si quieres conservar algún objeto, entrégaselo antes a " + c.nombre + "."
 				)), List.of(),
 				List.of(
@@ -197,6 +197,8 @@ public final class Cuentas {
 		}
 		guardar(j.getUUID(), new Java(c.java, c.nombre));
 		Vinculos.unir(j.getUUID(), c.java, c.nombre);
+		Recorrido.unir(j.getUUID(), c.java);
+		Amistades.trasladar(j.getUUID(), c.java);
 		CalvosCraft.LOG.info("Cuentas unidas: {} ({}) juega como {} ({})", suyo, j.getUUID(), c.nombre, c.java);
 		ServerPlayer enJava = CalvosCraft.servidor().getPlayerList().getPlayer(c.java);
 		if (enJava != null) {
@@ -213,7 +215,7 @@ public final class Cuentas {
 		}
 		Ventanas.abrir(
 			j, "&l¿Seguro que quieres separar las cuentas?", true, DialogAction.CLOSE,
-			List.of(Ventanas.texto("&fTu partida permanece en &b" + j.getGameProfile().name() + "&f, en Java.\n\nAl entrar desde Bedrock volverás a ser &b" + Parcelas.nombre(bedrock) + "&f, con el contenido anterior a la unión.")), List.of(),
+			List.of(Ventanas.texto("&fTu partida y tus amigos permanecen en &b" + j.getGameProfile().name() + "&f, en Java.\n\nAl entrar desde Bedrock volverás a ser &b" + Parcelas.nombre(bedrock) + "&f, con el contenido anterior a la unión.")), List.of(),
 			List.of(Ventanas.boton("&fNo, mantenerlas unidas", null, 220, null), Ventanas.boton("&cSí, separarlas", null, 220, Ventanas.orden("/vincular separar confirmar"))), null, 1
 		);
 	}
@@ -231,6 +233,7 @@ public final class Cuentas {
 		}
 		String nombre = Parcelas.nombre(bedrock);
 		guardar(bedrock, null);
+		Recorrido.unir(bedrock, j.getUUID());
 		CalvosCraft.LOG.info("Cuentas separadas: {} ({}) y {} ({})", nombre, bedrock, j.getGameProfile().name(), j.getUUID());
 		if (desdeBedrock) {
 			j.connection.disconnect(Component.literal("Cuentas separadas. Vuelve a entrar y jugarás como " + nombre + "."));

@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -48,6 +47,28 @@ final class Fotomaton {
 	private static final int LADO = 128;
 	/** Sus skins se piden a Mojang y no se vuelven a pedir en un rato. */
 	private static final int RECUERDA = 40;
+	private static final String MOJANG = "https://textures.minecraft.net/texture/";
+	/** Los aspectos de Minecraft para quien no tiene uno propio, en el orden del juego: alex, ari, efe, kai, makena, noor, steve, sunny y zuri, con brazos finos y después con brazos anchos. */
+	private static final List<String> DE_MINECRAFT = List.of(
+		"46acd06e8483b176e8ea39fc12fe105eb3a2a4970f5100057e9d84d4b60bdfa7",
+		"6ac6ca262d67bcfb3dbc924ba8215a18195497c780058a5749de674217721892",
+		"fece7017b1bb13926d1158864b283b8b930271f80a90482f174cca6a17e88236",
+		"226c617fde5b1ba569aa08bd2cb6fd84c93337532a872b3eb7bf66bdd5b395f8",
+		"7cb3ba52ddd5cc82c0b050c3f920f87da36add80165846f479079663805433db",
+		"6c160fbd16adbc4bff2409e70180d911002aebcfa811eb6ec3d1040761aea6dd",
+		"d5c4ee5ce20aed9e33e866c66caa37178606234b3721084bf01d13320fb2eb3f",
+		"b66bc80f002b10371e2fa23de6f230dd5e2f3affc2e15786f65bc9be4c6eb71a",
+		"eee522611005acf256dbd152e992c60c0bb7978cb0f3127807700e478ad97664",
+		"1abc803022d8300ab7578b189294cce39622d9a404cdc00d3feacfdf45be6981",
+		"4c05ab9e07b3505dc3ec11370c3bdce5570ad2fb2b562e9b9dd9cf271f81aa44",
+		"daf3d88ccb38f11f74814e92053d92f7728ddb1a7955652a60e30cb27ae6659f",
+		"e5cdc3243b2153ab28a159861be643a4fc1e3c17d291cdd3e57a7f370ad676f3",
+		"dc0fcfaf2aa040a83dc0de4e56058d1bbb2ea40157501f3e7d15dc245e493095",
+		"90e75cd429ba6331cd210b9bd19399527ee3bab467b5a9f61cb8a27b177f6789",
+		"31f477eb1a7beee631c2ca64d06f8f68fa93a3386d04452ab27f43acdf1b60cb",
+		"a3bd16079f764cd541e072e888fe43885e711f98658323db0f9a6045da91ee7a",
+		"f5dddb41dcafef616e959c2817808e0be741c89ffbfed39134a13e75b811863d"
+	);
 
 	/** Una skin. @param puntos 64 × 64, en ARGB; @param fina si tiene los brazos de tres puntos */
 	record Skin(int[] puntos, boolean fina) {
@@ -56,12 +77,29 @@ final class Fotomaton {
 		}
 	}
 
-	private static final Map<String, Skin> SKINS = new LinkedHashMap<>() {
+	private static final Map<String, CompletableFuture<Skin>> SKINS = new LinkedHashMap<>() {
 		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, Skin> e) {
+		protected boolean removeEldestEntry(Map.Entry<String, CompletableFuture<Skin>> e) {
 			return this.size() > RECUERDA;
 		}
 	};
+	/** Cuántas se recuerdan de cada jugador. */
+	private static final int GUARDA = 6;
+
+	/** Una foto en la que ha salido, para darle copias (ver {@link Parcelas.Cuenta#susFotos}). El dibujo es el del mapa. */
+	static final class Foto {
+		int mapa;
+		String quienes, fecha;
+
+		private ItemStack objeto() {
+			ItemStack foto = new ItemStack(Items.FILLED_MAP);
+			foto.set(DataComponents.MAP_ID, new MapId(this.mapa));
+			foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en la Sala de Fiestas"));
+			foto.set(DataComponents.LORE, new ItemLore(List.of(gris(this.quienes), gris(this.fecha))));
+			return foto;
+		}
+	}
+
 	private static HttpClient http;
 	private static UUID quien;
 	private static int t;
@@ -81,6 +119,7 @@ final class Fotomaton {
 		}
 		quien = j.getUUID();
 		t = CUENTA;
+		delante().forEach(Fotomaton::skin); // Así llegan antes de disparar.
 		Fiesta.encima(j, "&fPonte delante del fotomatón y sonríe");
 	}
 
@@ -115,26 +154,32 @@ final class Fotomaton {
 		if (salen.isEmpty()) {
 			return;
 		}
-		Parcelas.cambiar(paga, c -> {
-			c.fotos = c.diaFotos == Economia.hoy() ? c.fotos + 1 : 1;
-			c.diaFotos = Economia.hoy();
-		});
 		JsonObject f = SalaFiestas.datos().getAsJsonObject("fotomaton");
 		((ServerLevel) salen.getFirst().level()).sendParticles(ParticleTypes.END_ROD, f.get("x").getAsDouble(), f.get("y").getAsDouble() + 1.5, f.get("z").getAsDouble() - 0.9, 14, 0.4, 0.3, 0.05, 0.06);
 		salen.forEach(j -> {
 			Fiesta.suena(j, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1, 1.3F);
 			Fiesta.encima(j, "&fRevelando la foto…");
+			Recorrido.hecho(j, Recorrido.Sello.FIESTA);
 		});
 		List<String> nombres = salen.stream().map(j -> j.getGameProfile().name()).toList();
 		List<UUID> ids = salen.stream().map(ServerPlayer::getUUID).toList();
-		List<CompletableFuture<Skin>> skins = salen.stream().map(j -> skin(j.getGameProfile().properties().get("textures").stream().findFirst().map(p -> p.value()).orElse(null), j.getGameProfile().name())).toList();
+		List<CompletableFuture<Skin>> skins = salen.stream().map(Fotomaton::skin).toList();
 		CompletableFuture.allOf(skins.toArray(CompletableFuture[]::new))
 			.thenApply(x -> enMapa(retrato(skins.stream().map(CompletableFuture::join).toList(), LocalDate.now(Economia.ZONA))))
 			.whenCompleteAsync((puntos, fallo) -> {
 				if (fallo != null) {
 					CalvosCraft.LOG.warn("No se ha podido hacer la foto", fallo);
+					for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
+						if (ids.contains(j.getUUID())) {
+							Fiesta.encima(j, "&eLa foto no ha salido bien y no cuenta. Hazte otra");
+						}
+					}
 					return;
 				}
+				Parcelas.cambiar(paga, c -> {
+					c.fotos = c.diaFotos == Economia.hoy() ? c.fotos + 1 : 1;
+					c.diaFotos = Economia.hoy();
+				});
 				entregar(ids, nombres, puntos);
 			}, CalvosCraft.servidor());
 	}
@@ -146,19 +191,49 @@ final class Fotomaton {
 		datos.setDirty();
 		MapId id = nivel.getFreeMapId();
 		nivel.setMapData(id, datos);
-		ItemStack foto = new ItemStack(Items.FILLED_MAP);
-		foto.set(DataComponents.MAP_ID, id);
-		foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en la Sala de Fiestas"));
 		LocalDate dia = LocalDate.now(Economia.ZONA);
-		String fecha = dia.getDayOfMonth() + "/" + dia.getMonthValue() + "/" + dia.getYear();
-		foto.set(DataComponents.LORE, new ItemLore(List.of(gris(nombres.stream().collect(Collectors.joining(", "))), gris(fecha))));
+		Foto nueva = new Foto();
+		nueva.mapa = id.id();
+		nueva.quienes = String.join(", ", nombres);
+		nueva.fecha = dia.getDayOfMonth() + "/" + dia.getMonthValue() + "/" + dia.getYear();
+		ItemStack foto = nueva.objeto();
 		for (UUID quien : ids) {
+			Parcelas.cambiar(quien, c -> {
+				c.susFotos.add(nueva);
+				if (c.susFotos.size() > GUARDA) {
+					c.susFotos.removeFirst();
+				}
+			});
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
 			if (j != null) {
 				Baul.entregar(j, foto.copy());
-				Fiesta.encima(j, "&aAquí tienes tu foto. &fPuedes colgarla en un marco");
+				Fiesta.encima(j, "&aAquí tienes tu foto&f. Cuélgala en tu parcela con &e/parcela fotos");
 			}
 		}
+	}
+
+	/** /parcela fotos: en la parcela solo se cuelgan cosas en modo creativo, y ahí no entra el inventario de fuera. Por eso se dan copias. */
+	static void copias(ServerPlayer j) {
+		List<Foto> suyas = Parcelas.cuenta(j.getUUID()).susFotos;
+		if (suyas.isEmpty()) {
+			j.sendSystemMessage(Texto.aviso("&fAún no tienes fotos. Háztelas en el fotomatón de la Sala de Fiestas. ").append(Texto.boton("&a[Ir a la sala]", "/fiesta", "&7Una flecha te lleva hasta allí")));
+			return;
+		}
+		if (!Obra.activa(j)) {
+			Obra.pedirPara(j, "&fTus fotos se cuelgan en el modo creativo de tu parcela.");
+			return;
+		}
+		int dadas = 0;
+		for (Foto f : suyas.reversed()) {
+			ItemStack foto = f.objeto();
+			if (!j.getInventory().hasAnyMatching(i -> ItemStack.isSameItemSameComponents(i, foto)) && j.getInventory().add(foto)) {
+				dadas++;
+			}
+		}
+		j.sendSystemMessage(Texto.aviso(
+			dadas == 0 ? "&fYa llevas tus fotos en el inventario, o no tienes sitio para ellas."
+				: "&fAquí " + (dadas == 1 ? "tienes tu foto" : "tienes tus " + dadas + " últimas fotos") + ". Coloca un marco en la pared y haz clic en él con una foto en la mano."
+		));
 	}
 
 	private static Component gris(String t) {
@@ -167,41 +242,50 @@ final class Fotomaton {
 
 	// --- Las skins -------------------------------------------------------------------------------------------------
 
-	/** Si no tiene o no llega a tiempo, una sencilla con los colores que salgan de su nombre. */
-	private static CompletableFuture<Skin> skin(String textura, String nombre) {
-		Skin serie = deSerie(nombre);
-		if (textura == null) {
-			return CompletableFuture.completedFuture(serie);
-		}
+	/** La suya o, si no tiene, la que Minecraft le pone según su identificador: es la que ven los demás. */
+	private static CompletableFuture<Skin> skin(ServerPlayer j) {
+		int n = Math.floorMod(j.getUUID().hashCode(), DE_MINECRAFT.size());
+		String sitio = MOJANG + DE_MINECRAFT.get(n);
+		boolean fina = n < DE_MINECRAFT.size() / 2;
 		try {
-			JsonObject o = JsonParser.parseString(new String(Base64.getDecoder().decode(textura), StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("textures").getAsJsonObject("SKIN");
-			String sitio = o.get("url").getAsString();
-			boolean fina = o.has("metadata") && o.getAsJsonObject("metadata").has("model") && o.getAsJsonObject("metadata").get("model").getAsString().equals("slim");
-			URI url = URI.create(sitio.replaceFirst("^http:", "https:"));
-			// Lo escribe el perfil del jugador: solo se pide a Mojang.
-			if (!"textures.minecraft.net".equals(url.getHost())) {
-				return CompletableFuture.completedFuture(serie);
-			}
-			synchronized (SKINS) {
-				if (SKINS.containsKey(sitio)) {
-					return CompletableFuture.completedFuture(SKINS.get(sitio));
+			for (var p : j.getGameProfile().properties().get("textures")) {
+				JsonObject o = JsonParser.parseString(new String(Base64.getDecoder().decode(p.value()), StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("textures").getAsJsonObject("SKIN");
+				String suya = o == null ? "" : o.get("url").getAsString().replaceFirst("^http:", "https:");
+				// Lo escribe el perfil del jugador: solo se pide a Mojang.
+				if (suya.startsWith(MOJANG)) {
+					sitio = suya;
+					fina = o.has("metadata") && o.getAsJsonObject("metadata").has("model") && o.getAsJsonObject("metadata").get("model").getAsString().equals("slim");
 				}
+			}
+		} catch (RuntimeException e) {
+			CalvosCraft.LOG.warn("No se entiende la skin de {}", j.getScoreboardName(), e);
+		}
+		return pedir(sitio, fina);
+	}
+
+	private static CompletableFuture<Skin> pedir(String sitio, boolean fina) {
+		synchronized (SKINS) {
+			CompletableFuture<Skin> ya = SKINS.get(sitio);
+			if (ya != null && !ya.isCompletedExceptionally()) {
+				return ya;
 			}
 			if (http == null) {
 				http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 			}
-			return http.sendAsync(HttpRequest.newBuilder(url).timeout(Duration.ofSeconds(5)).build(), HttpResponse.BodyHandlers.ofByteArray()).thenApply(r -> {
-				Skin s = r.statusCode() == 200 && r.body().length < 100_000 ? leer(r.body(), fina) : null;
-				if (s != null) {
-					synchronized (SKINS) {
-						SKINS.put(sitio, s);
-					}
-				}
-				return s == null ? serie : s;
-			}).exceptionally(e -> serie);
-		} catch (RuntimeException e) {
-			return CompletableFuture.completedFuture(serie);
+			CompletableFuture<Skin> s = bajar(sitio, fina).exceptionallyCompose(e -> bajar(sitio, fina)); // Un segundo intento.
+			SKINS.put(sitio, s);
+			return s;
 		}
+	}
+
+	private static CompletableFuture<Skin> bajar(String sitio, boolean fina) {
+		return http.sendAsync(HttpRequest.newBuilder(URI.create(sitio)).timeout(Duration.ofSeconds(5)).build(), HttpResponse.BodyHandlers.ofByteArray()).thenApply(r -> {
+			Skin s = r.statusCode() == 200 && r.body().length < 100_000 ? leer(r.body(), fina) : null;
+			if (s == null) {
+				throw new IllegalStateException("No se ha podido descargar " + sitio + ": " + r.statusCode());
+			}
+			return s;
+		});
 	}
 
 	static Skin leer(byte[] png, boolean fina) {
@@ -223,36 +307,6 @@ final class Fotomaton {
 			return new Skin(p, fina);
 		} catch (java.io.IOException e) {
 			return null;
-		}
-	}
-
-	static Skin deSerie(String nombre) {
-		int n = nombre.hashCode();
-		int[] pieles = {0xFFF2CBA8, 0xFFDFA878, 0xFFB57A50, 0xFF7C4E32}, pelos = {0xFF2C1E18, 0xFF5C3A22, 0xFFA8652E, 0xFFD9A94A}, ropas = {0xFF2E8F9E, 0xFFC2544E, 0xFF6A4BA0, 0xFFD09030, 0xFF3F7F4A};
-		int piel = pieles[Math.floorMod(n, 4)], pelo = pelos[Math.floorMod(n >> 3, 4)], ropa = ropas[Math.floorMod(n >> 6, 5)];
-		int[] p = new int[64 * 64];
-		pinta(p, 8, 8, 8, 8, piel);
-		pinta(p, 8, 8, 8, 2, pelo);
-		pinta(p, 8, 10, 1, 2, pelo);
-		pinta(p, 15, 10, 1, 2, pelo);
-		for (int x : new int[] {9, 13}) {
-			pinta(p, x, 12, 1, 1, 0xFFFFFFFF);
-			pinta(p, x + 1, 12, 1, 1, 0xFF3A3A48);
-		}
-		pinta(p, 10, 14, 4, 1, 0xFF9A4A44);
-		pinta(p, 20, 20, 8, 12, ropa);
-		for (int x : new int[] {44, 36}) {
-			pinta(p, x, x == 44 ? 20 : 52, 4, 12, piel);
-			pinta(p, x, x == 44 ? 20 : 52, 4, 5, ropa);
-		}
-		return new Skin(p, false);
-	}
-
-	private static void pinta(int[] p, int x, int y, int w, int h, int c) {
-		for (int b = y; b < y + h; b++) {
-			for (int a = x; a < x + w; a++) {
-				p[b * 64 + a] = c;
-			}
 		}
 	}
 

@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.AsedioPayload;
 import gg.calvos.craft.red.AsedioPayload.Que;
@@ -51,6 +52,8 @@ final class Asedio {
 
 	private static final Map<UUID, Aviso> AVISOS = new HashMap<>();
 	private static final Map<Bases.Base, Integer> INTRUSOS = new HashMap<>();
+	/** Lo que está pasando en cada base, también en las de quien ha silenciado los avisos. */
+	private static Map<Bases.Base, Estado> ahora = Map.of();
 
 	private Asedio() {
 	}
@@ -94,6 +97,7 @@ final class Asedio {
 		Map<Bases.Base, Estado> todas = new LinkedHashMap<>();
 		Pirateo.alarmas(todas);
 		Torretas.alarmas(todas, t);
+		ahora = todas;
 		if (todas.isEmpty() && AVISOS.isEmpty()) {
 			return;
 		}
@@ -152,6 +156,10 @@ final class Asedio {
 			case PIRATEO -> "&cEstán pirateando " + cual;
 			case ABIERTA -> "&cEstán robando en " + cual;
 		});
+		if (Bedrock.es(j)) {
+			// Lo que en Java dice el aviso del modpack.
+			texto.append(Texto.de(datos(e, t)));
+		}
 		if (j.level().dimension() == Level.OVERWORLD) {
 			texto.append(Seguimiento.rumbo(j, Vec3.atCenterOf(e.base.sitio())));
 		} else {
@@ -167,6 +175,22 @@ final class Asedio {
 			a.barra.removeAllPlayers();
 			a.barra.addPlayer(j);
 		}
+	}
+
+	/** «: Pepe, 95 s, 2 pilas»: quién, lo que queda y lo que lleva robado. */
+	private static String datos(Estado e, int t) {
+		int quedan = Math.max(0, (e.hasta - t + 19) / 20);
+		return "&f: &e" + e.quien + (e.hasta == 0 ? "" : "&f, " + quedan + " s") + (e.que != Que.ABIERTA ? "" : "&f, " + (e.robadas == 1 ? "1 pila robada" : e.robadas + " pilas robadas"));
+	}
+
+	/** Si están atacando esa base, qué pasa, en una frase; o null. Para el menú de quien no tiene el aviso del modpack. */
+	static String ataque(Bases.Base b) {
+		Estado e = ahora.get(b);
+		return e == null ? null : switch (e.que) {
+			case INTRUSO -> "&cHay un intruso";
+			case PIRATEO -> "&cEstán pirateando tu Centinela";
+			case ABIERTA -> "&cEstán robando en tus cofres";
+		} + datos(e, CalvosCraft.servidor().getTickCount());
 	}
 
 	static void olvidar(Bases.Base b) {

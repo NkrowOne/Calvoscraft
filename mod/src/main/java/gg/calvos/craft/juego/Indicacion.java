@@ -23,7 +23,7 @@ public final class Indicacion {
 	private static final Map<String, String> SITIOS = Map.ofEntries(Map.entry("NORIA", "noria"), Map.entry("TORRE CALVA", "torre"), Map.entry("SALA DE FIESTAS", "fiesta"),
 		Map.entry("PELUQUERÍA (CERRADA)", "peluqueria"), Map.entry("MUSICALVOS", "instrumentos"), Map.entry("MUSEO DEL PEINE", "museo"), Map.entry("LIBRERÍA", "libro"),
 		Map.entry("HOTEL IVY", "cama"), Map.entry("FUENTE", "fuente"), Map.entry("ESCUELA", "escuela"), Map.entry("CALVOS INC.", "oficinas"), Map.entry("CAFÉ BRILLO", "cafe"),
-		Map.entry("BANCO DE PELO", "monedas"));
+		Map.entry("BANCO DE PELO", "monedas"), Map.entry("TALLER", "taller"));
 	private static final int DIRECCIONES = 16;
 
 	private Indicacion() {

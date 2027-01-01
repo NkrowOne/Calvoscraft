@@ -42,7 +42,7 @@ final class Antiguedad {
 	}
 
 	/** El momento de su primera entrada. Se guarda la primera vez que se necesita; hasta entonces lo dicen sus logros. */
-	private static long alta(UUID id) {
+	static long alta(UUID id) {
 		if (Parcelas.cuenta(id).alta == 0) {
 			long primera = primera(id);
 			if (primera == 0) {

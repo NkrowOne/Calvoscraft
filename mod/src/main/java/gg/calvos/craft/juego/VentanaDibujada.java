@@ -44,6 +44,8 @@ import net.minecraft.world.item.component.ResolvableProfile;
  */
 public final class VentanaDibujada {
 	private static final Lamina LAMINA = new Lamina("ventana.json", "ventana");
+	/** Las fotos de lo que traen nuestros mods (herramientas/generar_experiencias.py). */
+	private static final Lamina FOTOS = new Lamina("experiencias.json", "experiencia");
 	private static final double TITULO = 12, FINA = 8, GRUESA = 8.5, CIFRA = 10, BOTON = 9;
 	private static final int CENTRO = 8, MARGEN = 14, RENGLON = 9, LOSA = 64, ALTO_LOSA = 16;
 	/** Las mismas que en el generador. */
@@ -327,6 +329,14 @@ public final class VentanaDibujada {
 	/** @return si se ha podido escribir todo */
 	private static boolean escribir(List<MutableComponent> lineas, Component c, int x, int cabe) {
 		Map<String, String> marcas = Marca.leer(c);
+		if (marcas.containsKey("foto")) {
+			int ancho = FOTOS.datos.get("ancho").getAsInt(), desde = x + (cabe - ancho) / 2;
+			lineas.add(FOTOS.pieza(Lamina.mover(desde - CENTRO) + FOTOS.datos.getAsJsonObject("fotos").get(marcas.get("foto")).getAsString() + Lamina.mover(CENTRO - desde)));
+			for (int i = RENGLON; i < FOTOS.datos.get("alto").getAsInt(); i += RENGLON) {
+				lineas.add(Component.empty());
+			}
+			return ancho <= cabe;
+		}
 		if (marcas.containsKey("podio")) {
 			return podio(lineas, c, marcas.get("tabla"), x, cabe);
 		}
@@ -732,7 +742,7 @@ public final class VentanaDibujada {
 	private static ActionButton rotular(ActionButton b) {
 		boolean letrero = Marca.leer(b.button().label()).containsKey("imagen") && b.button().width() > LETRERO;
 		MutableComponent rotulo = letrero ? launcher(b.button().label()) : rotulo(b.button().label());
-		String icono = List.of("figura", "imagen", "icono").stream().map(Marca.leer(b.button().label())::get).filter(Objects::nonNull).findFirst().orElse(null);
+		String icono = List.of("figura", "dibujo", "imagen", "icono").stream().map(Marca.leer(b.button().label())::get).filter(Objects::nonNull).findFirst().orElse(null);
 		JsonObject iconos = LAMINA.datos.getAsJsonObject("iconos");
 		// Solo si cabe con el nombre: uno que no cabe, Minecraft lo pasea de lado a lado.
 		if (rotulo != null && icono != null && !letrero && iconos.has(icono) && ANCHO_ICONO + LAMINA.ancho(b.button().label().getString(), BOTON) <= b.button().width() - 4) {

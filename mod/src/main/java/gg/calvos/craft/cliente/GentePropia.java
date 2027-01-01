@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.red.AvisoMapaPayload;
 import gg.calvos.craft.red.GentePayload;
+import gg.calvos.craft.red.PermisosPayload;
 import gg.calvos.craft.red.PideGentePayload;
 import gg.calvos.craft.red.PideGentePayload.Que;
 import gg.calvos.craft.red.SitioPayload;
@@ -21,6 +22,8 @@ final class GentePropia {
 	private static final int CABEN = 8;
 	static final GentePayload NADIE = new GentePayload(false, List.of(), "", List.of());
 	static GentePayload gente = NADIE;
+	/** Quién construye con quién, o null mientras no lo diga el servidor: uno anterior no lo hace. */
+	static PermisosPayload permisos;
 	/** Del más nuevo al más antiguo. */
 	static final List<SitioPayload> sitios = new ArrayList<>();
 	/** Quien enseña lo que contesta el servidor, y quien guía hasta un sitio: los pone el mapa, si está. */
@@ -32,11 +35,13 @@ final class GentePropia {
 
 	static void registrar() {
 		PayloadTypeRegistry.clientboundPlay().register(GentePayload.TYPE, GentePayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(PermisosPayload.TYPE, PermisosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AvisoMapaPayload.TYPE, AvisoMapaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SitioPayload.TYPE, SitioPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PideGentePayload.TYPE, PideGentePayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SitioPayload.TYPE, SitioPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(GentePayload.TYPE, (g, contexto) -> gente = g);
+		ClientPlayNetworking.registerGlobalReceiver(PermisosPayload.TYPE, (p, contexto) -> permisos = p);
 		ClientPlayNetworking.registerGlobalReceiver(AvisoMapaPayload.TYPE, (a, contexto) -> aviso.accept(a.texto()));
 		ClientPlayNetworking.registerGlobalReceiver(SitioPayload.TYPE, (s, contexto) -> {
 			if (s.guia()) {
@@ -54,6 +59,7 @@ final class GentePropia {
 
 	static void olvidar() {
 		gente = NADIE;
+		permisos = null;
 		sitios.clear();
 	}
 

@@ -23,6 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -81,6 +82,8 @@ public final class Vinculos {
 
 	/** Quién ha pedido un código y hasta cuándo vale: al terminar se le enseña en una ventana. */
 	private static final Map<UUID, Long> ESPERAN = new HashMap<>();
+	/** Los asaltos que ya tienen su mensaje en Discord: allí se cuenta también cómo acaban, aunque el dueño haya entrado. */
+	private static final Set<String> CONTADOS = new HashSet<>();
 
 	private Vinculos() {
 	}
@@ -242,24 +245,24 @@ public final class Vinculos {
 		}
 		List<ActionButton> botones = new ArrayList<>();
 		if (Central.conectada()) {
-			cuerpo.add(texto("&fVincula tu cuenta de Discord con la del juego" + (cobra ? "" : " para tener el rol &bMinecrafter") + ". Ivy te avisará por mensaje privado si atacan tu base."));
-			botones.add(principal(boton(cobra ? "calvoscraft:premio_monedas" : "lead", "&a&lVincular mi cuenta", null, 220, orden("/discord vincular"))));
+			cuerpo.add(texto("&fVincula tu cuenta con la del juego y entra en nuestro Discord" + (cobra ? "" : " con el rol &bMinecrafter&f") + ". Ivy te avisará por mensaje privado si atacan tu base."));
+			botones.add(principal(con(boton("&a&lVincular mi cuenta de Discord", null, 220, orden("/discord vincular")), "imagen=discord")));
 		} else {
 			cuerpo.add(texto("&fHabla con los demás jugadores, resuelve tus dudas y recibe el rol &bMinecrafter&f."));
+			botones.add(principal(entrar("Entrar en Discord")));
 		}
-		botones.add(entrar("Entrar en Discord"));
 		Ventanas.abrir(j, "&lDiscord", true, DialogAction.CLOSE, cuerpo, List.of(), botones, boton("Cerrar", null, 100, null), 1);
 	}
 
 	private static ActionButton entrar(String como) {
-		return con(boton("&f" + como, "&7" + CalvosEnlaces.DISCORD_CORTO, 220, enlace(CalvosEnlaces.DISCORD)), "imagen=discord");
+		return con(boton("&a&l" + como, null, 220, enlace(CalvosEnlaces.DISCORD)), "imagen=discord");
 	}
 
 	private static void vinculado(ServerPlayer j, Enlace e) {
 		List<ActionButton> botones = new ArrayList<>();
 		String falta = espera(j.getUUID(), e), t = (falta == null ? "" : "&f" + falta + "\n\n") + "&fElige de qué te avisa Ivy por mensaje privado:";
 		if (!e.rol) {
-			t = "&eYa no tienes el rol Minecrafter, así que no recibes avisos. &fEntra en este enlace para recuperarlo.";
+			t = "&eYa no tienes el rol Minecrafter, así que no recibes avisos. &fPulsa «Recuperar el rol» para volver a tenerlo.";
 			botones.add(principal(entrar("Recuperar el rol")));
 		} else if (e.cerrado) {
 			t = "&eDiscord no permite que Ivy te escriba. &fEn Discord, abre los ajustes de privacidad del servidor, activa los mensajes directos y pulsa «Probar de nuevo».";
@@ -416,14 +419,22 @@ public final class Vinculos {
 	// ---- Los avisos ----
 
 	/**
-	 * Lo que pasa en una base, para su dueño. Nunca lleva las coordenadas.
+	 * Lo que pasa en una base, para su dueño cuando no está jugando. Nunca lleva las coordenadas.
 	 * @param asalto los de un mismo asalto salen en un solo mensaje, que se va actualizando; null si es otra cosa
 	 * @param fase intruso, empieza, abierta, falla, termina, flechas, caducara o caducada: los textos están en Ivy (src/calvoscraft/avisos.js)
 	 * @param id el mismo no se repite; en un asalto basta con el suyo
 	 */
 	private static void base(UUID dueno, String asalto, String fase, String id, long dura, JsonObject datos) {
-		if (!quiere(dueno, Aviso.BASE)) {
+		boolean contado = asalto != null && CONTADOS.contains(asalto);
+		if (fase.equals("falla") || fase.equals("termina")) {
+			CONTADOS.remove(asalto);
+		}
+		// A quien está jugando se lo dice el juego.
+		if (!quiere(dueno, Aviso.BASE) || !contado && CalvosCraft.servidor().getPlayerList().getPlayer(dueno) != null) {
 			return;
+		}
+		if (fase.equals("empieza") || fase.equals("abierta")) {
+			CONTADOS.add(asalto);
 		}
 		datos.addProperty("dueno", dueno.toString());
 		datos.addProperty("fase", fase);
@@ -478,6 +489,16 @@ public final class Vinculos {
 			botin.forEach(b -> l.add(Formularios.enEspanol(b)));
 			d.add("botin", l);
 			base(dueno, asalto, "termina", null, UN_DIA, d);
+		});
+	}
+
+	/** Ya lo lee todo aquí: lo que Ivy tuviera guardado para enviárselo por la mañana deja de hacer falta. */
+	static void entra(ServerPlayer j) {
+		sinRiesgo(() -> {
+			if (de(j.getUUID()) != null) {
+				long ahora = System.currentTimeMillis();
+				Central.avisar("vinculo:entra", "vinculo:entra:" + j.getUUID() + ":" + ahora, de(j), ahora + 12 * HORA);
+			}
 		});
 	}
 
