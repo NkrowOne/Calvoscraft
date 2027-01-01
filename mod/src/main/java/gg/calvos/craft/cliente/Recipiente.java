@@ -385,8 +385,8 @@ public final class Recipiente {
 		return Math.min(hasta, x + Math.max(a <= hasta - x ? a : p.mide("gruesa_18", nombre), frase == null ? 0 : falla(frase) ? SIGNO + p.mide("gruesa_13", frase.substring(1)) : p.mide("gruesa_13", frase)));
 	}
 
-	/** Lo que ocupa la exclamación de un aviso, con el aire que la separa de él. */
-	private static final int SIGNO = 21;
+	/** Lo que ocupa la exclamación de un aviso, con el aire que la separa de él, y su color: más vivo que el de la letra, porque un dibujo se distingue con menos contraste. */
+	private static final int SIGNO = 21, SENAL = 0xFFFFB3A8;
 
 	/** Las frases que dicen qué impide seguir empiezan por una exclamación: se leen en otro color y con su signo delante. */
 	private static boolean falla(String frase) {
@@ -398,8 +398,8 @@ public final class Recipiente {
 		String letra = p.mide("gruesa_21", nombre) <= hasta - x ? "gruesa_21" : "gruesa_18";
 		p.desde(letra, nombre, x, frase == null ? y + h / 2 + 7 : y + 25, hasta - x, BLANCO);
 		if (frase != null && falla(frase)) {
-			p.imagenDe("recipiente/aviso", x - 1, y + 27.5F, 18, FALTA_LETRA);
-			p.desde("gruesa_13", frase.substring(1), x + SIGNO, y + 41, hasta - x - SIGNO, FALTA_LETRA);
+			p.imagenDe("recipiente/aviso", x - 1, y + 27.5F, 18, SENAL);
+			p.desde("gruesa_13", frase.substring(1), x + SIGNO, y + 41, hasta - x - SIGNO, t.aviso);
 		} else if (frase != null) {
 			p.desde("gruesa_13", frase, x, y + 41, hasta - x, t.acompana);
 		}
