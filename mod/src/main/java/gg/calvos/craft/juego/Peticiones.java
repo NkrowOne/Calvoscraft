@@ -68,14 +68,14 @@ public final class Peticiones {
 		PayloadTypeRegistry.clientboundPlay().register(AvisoPayload.TYPE, AvisoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RespuestaPayload.TYPE, RespuestaPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RespuestaPayload.TYPE, (r, ctx) -> ctx.server().execute(() -> contestar(ctx.player(), r.id(), r.acepta())));
-		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
+		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> servidor.execute(() -> { // Llega por el hilo de la red.
 			UUID id = conexion.getPlayer().getUUID();
 			PENDIENTES.remove(id);
 			servidor.getPlayerList().getPlayers().forEach(j -> {
 				quitar(j, viaje(id));
 				quitar(j, IDA + id);
 			});
-		});
+		}));
 		ServerTickEvents.END_SERVER_TICK.register(Peticiones::tic);
 		AvisosBedrock.registrar();
 	}

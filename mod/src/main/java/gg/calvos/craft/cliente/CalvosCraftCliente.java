@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -144,8 +145,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			}
 		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> aqui = oficial(mc.getCurrentServer()));
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> recientes.guardar());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> recientes.guardar());
 		alSalir(() -> {
+			recientes.guardar();
 			ListaJugadores.recibir(null);
 			TumbasPropias.recibir(List.of());
 			AmigosEnElMapa.recibir(null);
@@ -162,9 +164,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		});
 	}
 
-	/** Lo que se olvida al desconectarse. Fabric lo avisa desde el hilo de la red: si se vaciara ahí lo que se está dibujando, el juego se cerraría. */
-	static void alSalir(Runnable olvidar) {
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> mc.execute(olvidar));
+	/** Al dejar un servidor. El aviso llega por el hilo de la red, a veces en mitad de un fotograma: lo que usa el dibujo se vacía al terminarlo. */
+	static void alSalir(Runnable que) {
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> mc.execute(que));
 	}
 
 	/** La contraseña solo se envía a CalvosCraft: cualquier otro servidor podría decir que entiende el mismo canal. */
