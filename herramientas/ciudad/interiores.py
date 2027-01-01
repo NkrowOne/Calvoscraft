@@ -717,7 +717,7 @@ def escuela(s):
 
 
 def aparte(s):
-    """La Sala de Fiestas la monta fiesta.py, planta a planta, con la ciudad ya terminada."""
+    """El Party Club Sahur lo monta fiesta.py, planta a planta, con la ciudad ya terminada."""
 
 
 def oficina(s):

@@ -78,6 +78,9 @@ public final class Gestos {
 	}
 
 	static void abrir(ServerPlayer j) {
+		if (Necesita.antes(j, Necesita.Experiencia.GESTOS, "/gestos")) {
+			return;
+		}
 		List<ActionButton> botones = new ArrayList<>();
 		if (ServerEmoteAPI.getPlayedEmote(j.getUUID()) != null) {
 			botones.add(boton("barrier", "&cDejar de hacer el gesto", null, 150, orden("/gestos parar")));
@@ -102,10 +105,11 @@ public final class Gestos {
 			j.sendSystemMessage(Texto.aviso("&fPara hacer un gesto tienes que estar de pie."));
 		} else {
 			ServerEmoteAPI.setPlayerPlayingEmote(j.getUUID(), g.animacion());
+			Necesita.avisar(j, Necesita.Experiencia.GESTOS);
 		}
 	}
 
-	/** Cuando alguien hace uno, desde el menú o con la tecla, en la pista de la Sala de Fiestas. */
+	/** Cuando alguien hace uno, desde el menú o con la tecla, en la pista del Party Club Sahur. */
 	static void alBailar(Consumer<ServerPlayer> que) {
 		ServerEmoteEvents.EMOTE_PLAY.register((animacion, tic, quien) -> CalvosCraft.servidor().execute(() -> {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);

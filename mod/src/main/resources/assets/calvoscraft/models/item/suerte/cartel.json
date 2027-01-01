@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/suerte/cartel","particle":"calvoscraft:item/suerte/cartel"},"elements":[{"from":[-16.0,-3.1999999999999993,8],"to":[32.0,19.2,8],"shade_direction_override":"up","faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}

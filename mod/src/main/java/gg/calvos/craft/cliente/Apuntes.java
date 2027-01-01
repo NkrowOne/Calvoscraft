@@ -1,5 +1,7 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.juego.Tema;
+import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.util.ArrayList;
@@ -23,6 +25,11 @@ final class Apuntes {
 		this.pendientes.add(new Apunte(this.pendientes.isEmpty() ? cuando : Math.max(cuando, this.pendientes.getLast().cuando), que, n, fuerza, dobla));
 	}
 
+	/** Por dónde va la canción. @param n cuál, o Tema.NINGUNO si se deja */
+	void tema(int n, int ms) {
+		this.apuntar(Instrumento.TEMA, n, Tema.alto(ms) / 127F, Tema.bajo(ms) / 100F);
+	}
+
 	void borrar() {
 		this.pendientes.clear();
 	}
@@ -33,7 +40,7 @@ final class Apuntes {
 		List<Apunte> van = this.pendientes.stream().filter(a -> a.cuando <= ahora).toList();
 		for (int i = 0; i < van.size(); i += GestosPayload.CABEN) {
 			List<Gesto> gestos = van.subList(i, Math.min(i + GestosPayload.CABEN, van.size())).stream()
-				.map(a -> new Gesto((int) Math.min(GestosPayload.HACE, ahora - a.cuando), a.que, (byte) a.n, (byte) Math.round(a.fuerza * 127), (byte) Math.round(Math.clamp(a.dobla, -1, 1) * 100))).toList();
+				.map(a -> new Gesto((int) Math.min(GestosPayload.HACE, ahora - a.cuando), a.que, (byte) a.n, (byte) Math.round(a.fuerza * 127), (byte) Math.round(Math.clamp(a.dobla, -1, a.que == Instrumento.TEMA ? 1.27F : 1) * 100))).toList();
 			if (ClientPlayNetworking.canSend(GestosPayload.TYPE)) {
 				ClientPlayNetworking.send(new GestosPayload(0, instrumento, 1, (int) ahora, gestos));
 			}

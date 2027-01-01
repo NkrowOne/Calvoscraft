@@ -74,6 +74,7 @@
     "ToastManagerMixin",
     "AdvancementToastAccessor",
     "BufferBuilderAccessor",
+    "CameraMixin",
     "DisplayMixin",
     "EntityRenderDispatcherMixin",
     "GameRendererMixin",

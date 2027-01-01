@@ -3,27 +3,32 @@
 Un formulario de Bedrock solo trae un título, un texto y botones. juego/Aspecto.java escribe al principio del título cómo hay que enseñarlo, en campos que miden siempre
 lo mismo, y aquí se leen con las expresiones del juego:
 
-    tienda:B8602F:___1250:____________ui/calvos/cara-comida:Pizza Calva      ventana, color, monedas, dibujo y lo que se lee
+    tienda:lidgac|       13195textures/ui/calvos/m/cara-armeria____________Armería      ventana, color, si lleva monedas, monedas, dibujo y lo que se lee
 
+Visto en un Bedrock real (1.26): lo que parece un número no se escribe ni se puede componer con ello, aunque salga de un texto; por eso el color va en letras y las cifras llevan delante
+un relleno que no se ve («§r» y espacios). Restar un texto fijo a algo ya recortado tampoco da nada. Un dato que no llega no cambia lo que depende de él: lo que puede faltar empieza oculto.
 Los botones van en puestos fijos: cada pieza de la ventana sabe cuál es el suyo. Los que sobran llegan vacíos y no se enseñan.
 En la tienda se elige un artículo sin preguntar al servidor: cada uno es un interruptor, y su ficha, con lo que se puede hacer con él, ya está puesta y se enseña al tocarlo.
 """
 import re
+import shutil
 
 from PIL import Image, ImageDraw, ImageFilter
 
 UI = "textures/ui/calvos/"
 #: Lo que ocupa cada campo del título, con sus dos puntos.
-VENTANA, COLOR, SALDO, FIGURA = 7, 7, 8, 34
-MARCA = VENTANA + COLOR + SALDO + FIGURA
+VENTANA, COLOR, HAY_SALDO, SALDO, FIGURA = 7, 6, 1, 24, 45
+MARCA = VENTANA + COLOR + HAY_SALDO + SALDO + FIGURA
 #: Los puestos de los botones: las pestañas y, en la tienda, cinco por artículo (la casilla, su ficha y tres cosas que hacer con él). El primero de ellos es el que sale al abrir.
 PESTANAS, ARTICULOS, POR_ARTICULO, COLUMNAS, TARJETAS, POR_FILA = 7, 48, 5, 4, 48, 6
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
-VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "listas", "partes")
-#: Lo que va delante de lo que se lee en un botón: su papel y su precio, con una raya detrás.
-PAPEL, PRECIO = 1, 7
-BOTON = PAPEL + PRECIO + 1
+VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "franja", "listas", "partes")
+#: Lo que va delante de lo que se lee en un botón: su papel, si lleva precio («|» o «.») y el precio.
+PAPEL, HAY_PRECIO, PRECIO = 1, 1, 24
+BOTON = PAPEL + HAY_PRECIO + PRECIO
+#: Lo que mide el nombre de un dibujo de la cabecera, con su relleno.
+NOMBRE = FIGURA - len("textures/ui/calvos/m/")
 
 T, B, F = "#title_text", "#form_button_text", "#form_text"
 CLARO, SUAVE, BLANCO, ORO, TINTA = [0.80, 0.85, 0.95], [0.72, 0.77, 0.88], [0.96, 0.97, 1.0], [1.0, 0.84, 0.43], [0.23, 0.14, 0.03]
@@ -44,13 +49,20 @@ def es_ventana(cual):
     return f"(not (({T} - '{cual}:') = {T}))"
 
 
-color_ = primeros(COLOR - 1, f"({T} - {primeros(VENTANA, T)})")
-saldo_ = f"({primeros(SALDO - 1, sin(VENTANA + COLOR, T))} - '_')"
-figura_ = f"({primeros(FIGURA - 1, sin(VENTANA + COLOR + SALDO, T))} - '_')"
+color_ = primeros(COLOR, sin(VENTANA, T))
+hay_saldo_ = f"({primeros(HAY_SALDO, sin(VENTANA + COLOR, T))} = '|')"
+saldo_ = primeros(SALDO, sin(VENTANA + COLOR + HAY_SALDO, T))
+figura_ = primeros(FIGURA, sin(MARCA - FIGURA, T))
 titulo_ = sin(MARCA, T)
 papel_ = primeros(PAPEL, B)
-precio_ = f"(({primeros(PAPEL + PRECIO, B)} - {primeros(PAPEL, B)}) - '_')"
+hay_precio_ = f"({primeros(HAY_PRECIO, sin(PAPEL, B))} = '|')"
+precio_ = primeros(PRECIO, sin(PAPEL + HAY_PRECIO, B))
 texto_ = sin(BOTON, B)
+
+
+def en_letras(color):
+    """Un color con una letra por cada cifra: como Aspecto.enLetras."""
+    return "".join(chr(ord("a") + int(c, 16)) for c in color)
 
 
 # --- Piezas -----------------------------------------------------------------------------------------------------
@@ -76,7 +88,8 @@ def hueco(ancho, alto="100%"):
 
 
 def letra(que, tinta, talla=1.0, **mas):
-    return {"type": "label", "text": "#text", "color": tinta, "font_scale_factor": talla, "shadow": False, "localize": False, "layer": 6, "bindings": [vista(que, "#text")], **mas}
+    """Con «localize», que es lo que vuelve a dejar en uno los «%%» que manda FormulariosGeyser."""
+    return {"type": "label", "text": "#text", "color": tinta, "font_scale_factor": talla, "shadow": False, "localize": True, "layer": 6, "bindings": [vista(que, "#text")], **mas}
 
 
 #: Lo que se lee del formulario. Una pieza no puede mirar dentro de un dato que recibe ella misma: lo recibe esta y lo miran sus hermanas.
@@ -98,12 +111,12 @@ def tocar(normal, encima, pulsado, **mas):
         "controls": [{"default": imagen(normal)}, {"hover": imagen(encima)}, {"pressed": imagen(pulsado)}], **mas}
 
 
-HAY = f"(not (({papel_} = ' ') or ({B} = '')))"
+HAY = f"(not (({papel_} = 'z') or ({B} = '')))"
 
 
 def si_hay(dentro, **mas):
     """Lo de un botón, que no se ve si ese puesto está vacío. Lo que decide está fuera: lo que no se ve puede no estar al día."""
-    return {"type": "panel", **mas, "controls": [DEL_BOTON, {"dentro": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(HAY)], "controls": [DEL_BOTON, *dentro]}}]}
+    return {"type": "panel", **mas, "controls": [DEL_BOTON, {"dentro": {"type": "panel", "size": ["100%", "100%"], "visible": False, "bindings": [vista(HAY)], "controls": [DEL_BOTON, *dentro]}}]}
 
 
 def boton_de_color():
@@ -120,15 +133,15 @@ def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1
     alto = 36
     return {"type": "panel", "size": tam, "max_size": tope, "visible": False, "layer": 1, "bindings": [vista(es_ventana(cual))], "controls": [
         DEL_TITULO,
-        {"fondo": imagen("panel", layer=0, bindings=[vista(f"('{UI}panel_' + {color_})", "#texture")])},
+        {"fondo@server_form.calvos_fondo": {"layer": 0}},
         {"cabecera": {"type": "panel", "size": ["100%", alto], **en("top_middle"), "layer": 2, "controls": [
             DEL_TITULO,
-            {"color": imagen("cabecera", bindings=[vista(f"('{UI}cabecera_' + {color_})", "#texture")])},
+            {"color@server_form.calvos_color": {}},
             *([{"toldo": {"type": "panel", "size": ["100% - 2px", 9], **en("top_middle"), "clips_children": True, "layer": 1, "controls": [{"rayas": imagen("toldo", (480, 9), **en("top_left"), layer=1)}]}}] if toldo else []),
-            {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(f"('textures/' + {figura_})", "#texture")]}},
+            {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(figura_, "#texture")]}},
             {"nombre": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, 11 if toldo else 7 if frase else 13), max_size=[nombre[1], 13])},
             *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["62%", 8])}] if frase else []),
-            {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "bindings": [vista(f"(not ({saldo_} = ''))")], "controls": []}},
+            {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "visible": False, "bindings": [vista(hay_saldo_)]}},
             {"monedas": letra(saldo_, ORO, **en("right_middle", -40, 2))},
             {"cerrar@server_form.calvos_cerrar": {}}, *arriba,
         ]}},
@@ -157,7 +170,7 @@ def en_filas(alto, filas, dentro):
     for f in range(filas):
         primero, piezas_ = dentro(f)
         controles += [{f"dato_{f}": {**DEL_BOTON["dato"], "collection_index": primero}}, {f"fila_{f}": {
-            "type": "stack_panel", "orientation": "horizontal", "size": ["100%", alto], "collection_name": "form_buttons", "bindings": [vista(HAY, de=f"dato_{f}")], "controls": piezas_}}]
+            "type": "stack_panel", "orientation": "horizontal", "size": ["100%", alto], "collection_name": "form_buttons", "visible": False, "bindings": [vista(HAY, de=f"dato_{f}")], "controls": piezas_}}]
     return {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 5px", "100%c"], **en("top_left"), "collection_name": "form_buttons", "controls": controles}
 
 
@@ -168,23 +181,30 @@ def con_scroll(contenido, tam, **mas):
         "$scroll_box_mouse_image_control": "server_form.calvos_barra", "$scroll_track_image_control": "server_form.calvos_carril"}}]}
 
 
-def etiqueta(papeles, fondo, tinta):
+def etiqueta(papel, fondo, tinta):
     """Lo de abajo de un artículo: su precio o, en siete letras como mucho y sin acentos, cómo está."""
-    es = " or ".join(f"({papel_} = '{p}')" for p in papeles)
-    return {f"etiqueta_{papeles}": imagen(fondo, ("100% - 12px", 11), **en("bottom_middle", 0, -5), layer=5, bindings=[vista(f"(({es}) and (not ({precio_} = '')))")])}, \
-        {f"precio_{papeles}": letra(precio_, tinta, 0.75, **en("bottom_middle", 0, -7), layer=7, bindings=[vista(precio_, "#text"), vista(f"({es})")])}
+    return {f"etiqueta_{papel}": imagen(fondo, ("100% - 12px", 11), **en("bottom_middle", 0, -5), layer=5, bindings=[vista(f"({papel_} = '{papel}')")])}, \
+        {f"precio_{papel}": letra(precio_, tinta, 0.75, **en("bottom_middle", 0, -7), layer=7, bindings=[vista(precio_, "#text"), vista(f"({papel_} = '{papel}')")])}
 
 
-def casilla():
-    """Un artículo en su estante. Al tocarlo sale su ficha; los de papel «d» no tienen: avisan al servidor."""
-    return si_hay([
-        {"$interruptor@server_form.calvos_interruptor": {"$toggle_group_forced_index": "$cual", "size": ["100% - 3px", "100% - 3px"], "layer": 2}},
+def casilla(k):
+    """Un artículo en su estante. Al tocarlo sale su ficha, que lo busca por su nombre: el interruptor va aquí y no en la plantilla, porque el juego no cambia una variable en el nombre de una pieza."""
+    return {f"casilla_{k}": {"collection_index": puesto(k), **si_hay([
+        {f"calvos_art_{k}@server_form.calvos_interruptor": {"$toggle_group_forced_index": k, "size": ["100% - 3px", "100% - 3px"], "layer": 2}},
+        {"lo_demas@server_form.calvos_articulo": {}},
+    ], size=[f"{100 / COLUMNAS:g}%", "100%"])}}
+
+
+def articulo():
+    """Lo que se ve de él encima del interruptor. Los de papel «d» no tienen ficha: avisan al servidor."""
+    return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
+        DEL_BOTON,
         {"directo": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = 'd')")], "layer": 3, "controls": [
             {"boton@common.button": tocar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")}]}},
         {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
-        {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 35), size=["100% - 8px", "default"], max_size=["100% - 8px", 16], text_alignment="center")},
+        {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 34), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center")},
         *etiqueta("a", "etiqueta", ORO), *etiqueta("r", "etiqueta", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
-    ], size=[f"{100 / COLUMNAS:g}%", "100%"])
+    ]}
 
 
 def puesto(k, cual=0):
@@ -226,9 +246,8 @@ def tienda():
             {"estantes": con_scroll("server_form.calvos_estantes", ["60%", "100% - 23px"], **en("bottom_left"))},
             {"fichas": {"type": "panel", "size": ["40% - 4px", "100% - 23px"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
         ], toldo=True),
-        "calvos_estantes": en_filas(66, filas, lambda f: (puesto(f * COLUMNAS), [
-            {f"casilla_{k}@server_form.calvos_casilla_de_tienda": {"collection_index": puesto(k), "$cual": k, "$interruptor": f"calvos_art_{k}"}} for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
-        "calvos_casilla_de_tienda": casilla(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(),
+        "calvos_estantes": en_filas(76, filas, lambda f: (puesto(f * COLUMNAS), [casilla(k) for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
+        "calvos_articulo": articulo(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(),
         "calvos_interruptor@common.toggle": {
             "$toggle_name": "calvos_articulos", "$radio_toggle_group": True, "$toggle_group_default_selected": -1, "$toggle_binding_type": "none", "$toggle_property_bag": {"#toggle_state": False},
             **{f"${a}_control": f"server_form.calvos_{'elegida' if a.startswith('checked') else 'casilla_encima' if a == 'unchecked_hover' else 'casilla'}"
@@ -243,32 +262,34 @@ def cuadro():
     tarjeta = si_hay([
         {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=["100% - 3px", "100% - 3px"])},
         {"avisa": imagen("casilla_elegida", ("100% - 3px", "100% - 3px"), layer=3, bindings=[es("s")])},
-        {"dibujo": dibujo(29, **en("top_middle", 0, 4))},
-        {"nombre": letra(texto_, SUAVE, 0.75, **en("top_middle", 0, 35), size=["100% - 7px", "default"], max_size=["100% - 7px", "100% - 41px"], text_alignment="center", line_padding=1)},
-        {"barra": {"type": "image", "size": ["100% - 14px", 4], **en("bottom_middle", 0, -5), "layer": 5, "bindings": [vista(f"('{UI}barra_' + {precio_})", "#texture"), vista(f"(not ({precio_} = ''))")]}},
+        {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
+        {"nombre": letra(texto_, SUAVE, 0.75, **en("top_middle", 0, 34), size=["100% - 7px", "default"], max_size=["100% - 7px", "100% - 38px"], text_alignment="center", line_padding=1)},
+        {"barra": {"type": "image", "size": ["100% - 14px", 4], **en("bottom_middle", 0, -5), "layer": 5, "bindings": [vista(precio_, "#texture"), vista(hay_precio_)]}},
         {"apagada": imagen("casilla_apagada", ("100% - 3px", "100% - 3px"), layer=9, bindings=[es("x")])},
-    ], size=["$ancho", "100%"], **{"$ancho|default": f"{100 / POR_FILA:.2f}%"})
+    ])
     return {
         "calvos_tarjeta": tarjeta,
         "calvos_cuadro": marco("cuadro", ["96%", "96%"], [500, 266], [
             {"pestanas": pestanas(PESTANAS)},
             {"tarjetas": con_scroll("server_form.calvos_tarjetas", ["100%", "100% - 23px"], **en("bottom_left"))},
         ]),
-        "calvos_tarjetas": en_filas(77, -(-TARJETAS // POR_FILA), lambda f: (PESTANAS + f * POR_FILA, [
-            {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": PESTANAS + k}} for k in range(f * POR_FILA, (f + 1) * POR_FILA)])),
+        "calvos_tarjetas": en_filas(83, -(-TARJETAS // POR_FILA), lambda f: (PESTANAS + f * POR_FILA, [
+            {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": PESTANAS + k, "size": [f"{100 / POR_FILA:.2f}%", "100%"]}} for k in range(f * POR_FILA, (f + 1) * POR_FILA)])),
     }
 
 
 def fichas():
     """Cualquier lista en la que cada botón tiene su dibujo: el mismo cuadro, sin pestañas, con el texto del formulario encima y «Volver» en la cabecera."""
     filas = en_filas(86, SUELTAS // SUELTAS_POR_FILA, lambda f: (1 + f * SUELTAS_POR_FILA, [
-        {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": 1 + k, "$ancho": f"{100 / SUELTAS_POR_FILA:.2f}%"}} for k in range(f * SUELTAS_POR_FILA, (f + 1) * SUELTAS_POR_FILA)]))
+        {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": 1 + k, "size": [f"{100 / SUELTAS_POR_FILA:.2f}%", "100%"]}} for k in range(f * SUELTAS_POR_FILA, (f + 1) * SUELTAS_POR_FILA)]))
     filas["controls"] = [DEL_TITULO, {"texto": {"type": "panel", "size": ["100%", "100%c + 9px"], "bindings": [vista(f"(not ({F} = ''))")], "controls": [
         DEL_TITULO, {"letras": letra(F, BLANCO, 0.9, **en("top_left", 3, 2), size=["100% - 6px", "default"], line_padding=1, text_alignment="left")}]}}, *filas["controls"]]
     volver = {"type": "stack_panel", "orientation": "horizontal", "size": [54, 17], **en("right_middle", -110, 2), "layer": 4, "collection_name": "form_buttons",
         "controls": [{"boton@server_form.calvos_pestana": {"size": ["100%", "100%"], "collection_index": 0}}]}
     return {
-        "calvos_fichas": marco("fichas", ["96%", "96%"], [500, 266], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}]),
+        # «franja», si son pocas: una sola fila, en una ventana más baja.
+        **{f"calvos_{cual}": marco(cual, ["96%", "96%"], [500, alto], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}])
+            for cual, alto in (("fichas", 266), ("franja", 178))},
         "calvos_lista_de_fichas": filas,
         # La lista de siempre, en estrecho, con el color y la figura de su tema.
         "calvos_listas": marco("listas", ["94%", "94%"], [320, 250], [{"dentro@server_form.long_form_panel": {}}], frase=False, nombre=(1.0, "100% - 74px")),
@@ -285,6 +306,8 @@ def fichas():
 
 #: En cuántos pasos se llena la barra de una tarjeta: los mismos que MenuPerfil.parte.
 BARRA = 20
+#: Y la del tiempo de un aviso: los mismos que AvisosBedrock.
+TIEMPO = 50
 ROJOS = {1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36}
 #: Los puestos de la ruleta: las casillas, en el orden de juego/MesaRuleta.java; después, las cuatro fichas y los tres botones.
 CASILLAS, FICHAS, ORDENES = 44, 4, 3
@@ -295,15 +318,21 @@ def ruleta():
     lado, alto, fuera = 30, 27, 23
 
     def casilla(n, x, y, ancho, alto, fondo, rotulo):
-        return {f"casilla_{n}@server_form.calvos_de_ruleta": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima"}}
-    plantilla = {"type": "panel", "controls": [
-        DEL_BOTON,
-        {"boton@common.button": {**tocar("casilla", "casilla", "casilla", size=["100% - 2px", "100% - 2px"]), "controls": [
-            {n: {"type": "image", "texture": t, "size": ["100%", "100%"]}} for n, t in (("default", "$fondo"), ("hover", "$encima"), ("pressed", "$encima"))]}},
-        {"rotulo": {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5}},
-        {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 1, 1), layer=6, bindings=[vista(f"(not ({texto_} = ''))")])},
-        {"cuanto": letra(texto_, TINTA, 0.6, **en("bottom_right", 1, -3), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
-    ]}
+        return {f"casilla_{n}@server_form.calvos_de_ruleta_{'numero' if n < 37 else 'grupo'}": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima"}}
+
+    def plantilla(esquina, x, y):
+        """Una casilla del tapete. Con una ficha encima (papel «b»), el rótulo se aparta a la esquina; lo que mide el hueco va escrito, porque el juego no admite variables en «offset»."""
+        rotulo = {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "visible": False}
+        con = lambda p: [vista(f"({papel_} = '{p}')")]
+        return {"type": "panel", "controls": [
+            DEL_BOTON,
+            {"boton@common.button": {**tocar("casilla", "casilla", "casilla", size=["100% - 2px", "100% - 2px"]), "controls": [
+                {n: {"type": "image", "texture": t, "size": ["100%", "100%"]}} for n, t in (("default", "$fondo"), ("hover", "$encima"), ("pressed", "$encima"))]}},
+            {"rotulo": {**rotulo, "bindings": con("a")}},
+            {"apartado": {**rotulo, **en(esquina, x, y), "bindings": con("b")}},
+            {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 0, 0), layer=6, visible=False, bindings=con("b"))},
+            {"cuanto": letra(precio_, TINTA, 0.6, **en("bottom_right", 0, -4), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
+        ]}
     tapete = [casilla(0, 0, 0, lado, 3 * alto, "ruleta_verde", "0")]
     for n in range(1, 37):
         c, f = (n - 1) // 3, 2 - (n - 1) % 3
@@ -318,7 +347,7 @@ def ruleta():
         {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=["100% - 3px", "100%"])},
         {"elegida": imagen("casilla_elegida", ("100% - 3px", "100%"), layer=3, bindings=[vista(f"({papel_} = 's')")])},
         {"dibujo": dibujo(26)}]}} for k in range(FICHAS)]
-    return {"calvos_de_ruleta": plantilla, "calvos_ruleta": marco("ruleta", [ancho + 24, "96%"], [ancho + 24, 266], [
+    return {"calvos_de_ruleta_numero": plantilla("top_left", 4, 4), "calvos_de_ruleta_grupo": plantilla("left_middle", 8, 0), "calvos_ruleta": marco("ruleta", [ancho + 24, "96%"], [ancho + 24, 266], [
         DEL_TITULO,
         {"tapete": {"type": "collection_panel", "collection_name": "form_buttons", "size": [ancho, 3 * alto + 2 * fuera], **en("top_middle", 0, 1), "controls": [{"pano": imagen("ruleta_pano", (ancho + 6, 3 * alto + 2 * fuera + 6), layer=0)}, *tapete]}},
         {"abajo": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", 34], **en("bottom_middle", 0, 0), "collection_name": "form_buttons", "controls": [
@@ -365,8 +394,22 @@ def dibujos(g, raiz):
     fondo("casilla_directa", (255, 214, 110, 20), (255, 214, 110, 90), radio=4)
     fondo("casilla_directa_encima", (255, 214, 110, 56), (255, 214, 110, 190), radio=4)
     fondo("casilla_apagada", (0x10, 0x12, 0x20, 150), radio=4)
+    # Con nombres que miden siempre lo mismo: los manda el servidor enteros. Ver Aspecto y AvisosBedrock.
+    for carpeta in ("b", "m"):
+        shutil.rmtree(g.BEDROCK / UI / carpeta, ignore_errors=True)
+        (g.BEDROCK / UI / carpeta).mkdir(parents=True)
+    for n in range(TIEMPO + 1):
+        tira = Image.new("RGBA", (TIEMPO * 2, 1), (0, 0, 0, 0))
+        tira.paste((255, 255, 255, 255), (0, 0, n * 2, 1))
+        tira.save(g.BEDROCK / f"{UI}b/t{n:02d}.png", optimize=True)
+    for ruta in sorted([*(g.BEDROCK / UI).glob("figura-*.png"), *(g.BEDROCK / UI).glob("cara-*.png"), *(g.BEDROCK / "textures/calvoscraft").glob("*.png")]):
+        nombre = ruta.stem if ruta.parent.name == "calvos" else f"vecino-{ruta.stem}"
+        if "_" in ruta.stem:
+            continue
+        assert len(nombre) <= NOMBRE, f"{nombre}: no cabe en {NOMBRE} letras"
+        shutil.copyfile(ruta, g.BEDROCK / f"{UI}m/{nombre:_<{NOMBRE}}.png")
     for n in range(BARRA + 1):
-        g.dibujo(f"barra_{n}", 80, 4, lambda d: (g.caja(d, (0, 0, 80, 4), 2, (0x0B, 0x0D, 0x18)), n and g.caja(d, (0, 0, max(4, 80 * n / BARRA), 4), 2, (0x7F, 0xE0, 0x9A) if n == BARRA else (0xFF, 0xD6, 0x6E))))
+        g.dibujo(f"b/b{n:02d}", 80, 4, lambda d: (g.caja(d, (0, 0, 80, 4), 2, (0x0B, 0x0D, 0x18)), n and g.caja(d, (0, 0, max(4, 80 * n / BARRA), 4), 2, (0x7F, 0xE0, 0x9A) if n == BARRA else (0xFF, 0xD6, 0x6E))))
     fondo("etiqueta", (8, 10, 20, 190), radio=3.5, alto=11, ancho=16, corte=[4, 4, 4, 4])
     fondo("etiqueta_tuyo", (0x2F, 0x96, 0x58, 255), radio=3.5, alto=11, ancho=16, corte=[4, 4, 4, 4])
     fondo("ficha", (0x10, 0x12, 0x1E, 255), (0x35, 0x3A, 0x52, 255), radio=5)
@@ -443,7 +486,7 @@ def dibujos(g, raiz):
             guardar(Image.open(ruta), g.BEDROCK / f"{UI}figura-{ruta.stem.replace('_', '-')}.png")
     for cual, quien in QUIENES.items():
         guardar(Image.open(raiz / f"herramientas/retrato_{quien}.png"), g.BEDROCK / f"{UI}cara-{cual}.png")
-    # Las copas de la barra de la Sala de Fiestas.
+    # Las copas de la barra del Party Club Sahur.
     for ruta in sorted((raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/fiesta").glob("copa_*.png")):
         guardar(Image.open(ruta), g.BEDROCK / f"{UI}{ruta.stem.replace('_', '-')}.png")
 
@@ -453,8 +496,14 @@ def guardar(im, ruta, lado=120):
     im.quantize(96, method=Image.Quantize.FASTOCTREE).save(ruta, optimize=True)
 
 
-def piezas():
-    return {**tienda(), **cuadro(), **fichas(), **ruleta()}
+def de_color(nombre, todos):
+    """El fondo de la ventana, o el de su cabecera: una imagen por color, y se ve la suya. Con una sola que cambie de dibujo, Bedrock no la enseña."""
+    return {"type": "panel", "size": ["100%", "100%"], "controls": [DEL_TITULO, *({c.lower(): imagen(f"{nombre}_{c}", visible=False, bindings=[vista(f"({color_} = '{en_letras(c)}')")])} for c in todos)]}
+
+
+def piezas(todos):
+    """@param todos los colores de las ventanas"""
+    return {"calvos_fondo": de_color("panel", todos), "calvos_color": de_color("cabecera", todos), **tienda(), **cuadro(), **fichas(), **ruleta()}
 
 
 def ventanas():

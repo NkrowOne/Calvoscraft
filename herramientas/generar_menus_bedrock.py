@@ -10,6 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import cerdos
 import ventanas_bedrock as ventanas
 from generar_chat import TITULO
 from plano_ciudad import BARRIOS
@@ -235,7 +236,7 @@ def aspecto():
         "long_form": {"size": ["100%", "100%"], "$show_close_button": False, "$title_text_color": BLANCO, "controls": [
             ventanas.DEL_TITULO, {"lista": {**marco("server_form.long_form_panel"), "visible": False, "bindings": [ventanas.vista(ventanas.ninguna())]}}, *ventanas.ventanas()]},
         "custom_form": {**ventanas.escribir(marco("server_form.custom_form_panel")), "$show_close_button": False, "$title_text_color": BLANCO},
-        **ventanas.piezas(),
+        **ventanas.piezas(ventanas.colores(RAIZ)),
         "long_form_panel": {"controls": [{"scrolling_panel@common.scrolling_panel": {"anchor_to": "top_left", "anchor_from": "top_left", "size": ["100%", "100%"], "$scrolling_content": "server_form.long_form_scrolling_content", **barra}}]},
         "custom_form_panel": barra,
         "long_form_scrolling_content": {
@@ -346,6 +347,9 @@ def letras():
     assert caras.width == lado * len(claves), "Las caras de caras.png no son las de los textos."
     for i, k in enumerate(claves):
         textos[k] = poner(caras.crop((i * lado, 0, (i + 1) * lado, lado)), CHICA, 8, Image.Resampling.NEAREST) + " "
+    # Las caras de la carrera de cerdos, para la barra de arriba (TiraCarrera.java).
+    for i in range(6):
+        textos[f"calvoscraft.cerdo.{i + 1}"] = poner(cerdos.cabeza(i, 96), CHICA, 12)
     # Los títulos, con la letra del juego: dibujados a nueve puntos no se leen.
     for clave, (titulo, color) in TITULO.items():
         rgb = [color >> n & 255 for n in (16, 8, 0)]

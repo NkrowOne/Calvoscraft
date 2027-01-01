@@ -4,6 +4,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.musica.Instrumento;
+import gg.calvos.craft.musica.Percusion;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import gg.calvos.craft.red.TecladoPayload;
@@ -11,15 +12,18 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,6 +32,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwingAnimationType;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
  * Los instrumentos que se tocan nota a nota ({@link Timbre}).
  * Con el modpack, el juego de cada jugador hace sonar el suyo al instante y cuenta cada gesto (cliente/Solista y cliente/TecladoMusical); aquí se comprueba y se reparte a quienes están cerca.
  * Sin él, y en Bedrock, la nota es la altura a la que se mira: dura mientras se mantiene pulsado, y al mover la vista se liga con la siguiente. En una guitarra, es un acorde.
+ * En la percusión, cada clic es un golpe, y mientras se mantiene pulsado siguen sonando.
  */
 final class Concierto {
 	private static final float VOLUMEN = 1.6F;
@@ -44,20 +51,30 @@ final class Concierto {
 	private static final int LENGUA = 45, ENTRE = 11;
 	/** Cuántos gestos por segundo se aceptan. */
 	private static final int CUOTA = 150;
+	/** En tics: lo que hay que quedarse en una nota al deslizarse para que la oiga quien no lleva el modpack. Si no, oiría una escala con todas las del camino. */
+	private static final int SE_QUEDA = 2;
 	/** La fuerza de quien toca sin el modpack, que no la elige. */
 	private static final byte FUERZA = 80;
+	/** Cada cuántos tics da un golpe la percusión de quien lo mantiene pulsado sin el modpack, cada cuántos se ve una nota de color y lo que dura grabado un redoble. */
+	private static final int REPITE = 4, SE_VE = 4, REDOBLE = 9;
+	/** A partir de cuántos grados hacia arriba o hacia abajo se da el otro golpe. */
+	private static final float APARTA = 30;
+	/** Cómo mueve el brazo en cada golpe, para quien no lleva el modpack. */
+	private static final SwingAnimation GOLPEA = new SwingAnimation(SwingAnimationType.WHACK, 5);
 
 	private static final class Musico {
 		final String clave;
 		/** La nota que suena, o -1; y, sin el modpack, lo que ha elegido con la vista. */
 		int n = -1, elige = -1;
+		/** La nota a la que se está deslizando, o -1, y cuándo se dará por buena. */
+		int va = -1, llega;
 		/** Cuándo se suelta sola o baja el instrumento. */
 		int hasta;
 		/** Si la toca su propio juego, si la elige con la vista mientras mantiene pulsado y si es una muestra de la tienda, que solo oye quien la pide. */
 		boolean propia, vista, muestra;
 		int segundo, gestos;
-		/** Cuándo se ha visto la última nota: un rasgueo cuenta como una. */
-		int visto;
+		/** Cuándo se ha visto la última nota: un rasgueo cuenta como una. Y, en la percusión, cuándo sonó el último redoble grabado y con qué mano toca. */
+		int visto, redobla, mano;
 		/** La grabación que oyen los que no llevan el modpack, para poder pararla. */
 		Identifier suena;
 
@@ -112,13 +129,18 @@ final class Concierto {
 
 	/** Los que se consiguieron cuando se tocaban de otra manera se ponen al día al usarlos. */
 	private static void ponerAlDia(ItemStack i) {
-		if (i.has(DataComponents.USE_EFFECTS)) {
-			return;
-		}
 		ItemStack nuevo = Feria.objeto(Feria.de(i));
-		i.set(DataComponents.USE_EFFECTS, nuevo.get(DataComponents.USE_EFFECTS));
-		i.set(DataComponents.CONSUMABLE, nuevo.get(DataComponents.CONSUMABLE));
-		i.set(DataComponents.LORE, nuevo.get(DataComponents.LORE));
+		copiar(i, nuevo, DataComponents.USE_EFFECTS);
+		copiar(i, nuevo, DataComponents.CONSUMABLE);
+		copiar(i, nuevo, DataComponents.LORE);
+	}
+
+	/** No basta con mirar si lo tiene: cualquier objeto trae algunos de serie. */
+	private static <T> void copiar(ItemStack i, ItemStack nuevo, DataComponentType<T> cual) {
+		T suyo = nuevo.get(cual);
+		if (!Objects.equals(i.get(cual), suyo)) {
+			i.set(cual, suyo);
+		}
 	}
 
 	/** El clic derecho. @return si lo lleva su propio juego */
@@ -136,12 +158,23 @@ final class Concierto {
 		ponerAlDia(j.getItemInHand(Feria.manoCon(j, o.clave())));
 		v.vista = true;
 		v.hasta = ahora() + CLIC;
+		if (t.manera() == Timbre.Manera.GOLPES) {
+			golpear(j, v);
+			return false;
+		}
 		int n = elige(j, t, true);
 		if (n != v.elige || t.manera() == Timbre.Manera.CUERDAS) {
 			v.elige = n;
 			sonar(j, v, gestos(t, n), ahora() * 50);
 		}
 		return false;
+	}
+
+	/** Un golpe de quien no lleva el modpack: con una mano y con la otra o, si mira muy arriba o muy abajo, el más seco. */
+	private static void golpear(ServerPlayer j, Musico v) {
+		boolean seco = Math.abs(j.getXRot()) > APARTA && (v.clave.equals("tambor") || v.clave.equals("pandereta"));
+		v.mano = 1 - v.mano;
+		sonar(j, v, List.of(new Gesto(0, Instrumento.NOTA, (byte) (seco ? Percusion.AMBOS : v.mano), FUERZA, (byte) 0)), ahora() * 50);
 	}
 
 	/** Al empezar la prueba de uno de teclas, se abre ya: los segundos cuentan. */
@@ -212,7 +245,7 @@ final class Concierto {
 		}
 		v.propia = true;
 		v.vista = false;
-		v.hasta = ahora() + (t.manera() == Timbre.Manera.CUERDAS ? RESUENA : SIN_SENAL);
+		v.hasta = ahora() + (t.manera() == Timbre.Manera.CUERDAS || t.manera() == Timbre.Manera.GOLPES ? RESUENA : SIN_SENAL);
 		sonar(j, v, p.gestos(), p.reloj());
 		if (t.manera() == Timbre.Manera.TECLAS && p.gestos().getLast().que() == Instrumento.CALLA) {
 			// Ha cerrado el teclado.
@@ -249,6 +282,39 @@ final class Concierto {
 			v.hasta = ahora() + CLIC;
 		}
 		return v == null || tic >= t;
+	}
+
+	/** Lo que hay que tocar en ese tic de un ritmo que suena solo, con su guitarra. @param muestra si es de la tienda @return si ya ha acabado */
+	static boolean sola(ServerPlayer j, String clave, Compas.Ritmo m, int tic, boolean muestra) {
+		Musico v = solo(j, clave, tic, muestra);
+		if (v == null) {
+			return true;
+		}
+		boolean silbato = clave.equals("silbato");
+		List<Gesto> gestos = new ArrayList<>();
+		int t = 0;
+		for (Compas.Golpe g : m.golpes()) {
+			boolean dura = silbato || g.que() == Percusion.REDOBLE;
+			if (dura && t + g.suena() == tic) {
+				gestos.addFirst(silbato ? calla(0) : new Gesto(0, Instrumento.SUELTA, g.que(), (byte) 0, (byte) 0));
+			}
+			if (t == tic) {
+				gestos.add(new Gesto(0, Instrumento.NOTA, g.que(), (byte) (g.fuerte() ? FUERZA * 5 / 4 : FUERZA * 3 / 4), (byte) 0));
+			}
+			t += g.dura();
+		}
+		int u = 0;
+		for (Cuerdas.Paso p : m.guitarra() == null ? List.<Cuerdas.Paso>of() : m.guitarra().pasos()) {
+			if (u == tic) {
+				gestos.addAll(rasgueo(p.trastes()));
+			}
+			u += p.dura();
+		}
+		if (!gestos.isEmpty()) {
+			sonar(j, v, gestos, ahora() * 50);
+		}
+		v.hasta = ahora() + CLIC;
+		return tic >= Math.max(t, u);
 	}
 
 	/** Lo que hay que tocar en ese tic de una melodía que suena sola, con las dos manos. @param muestra si es de la tienda @return si ya ha acabado */
@@ -300,51 +366,132 @@ final class Concierto {
 		return tic >= t;
 	}
 
+	private static float volumen(ServerPlayer j) {
+		return VOLUMEN * Prueba.volumen(j);
+	}
+
+	/** Los que lo oyen. @param con si llevan el modpack */
+	private static List<ServerPlayer> cerca(ServerPlayer j, Musico v, boolean con) {
+		float volumen = volumen(j);
+		List<ServerPlayer> todos = v.muestra ? List.of(j) : j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)).toList();
+		return todos.stream().filter(q -> ServerPlayNetworking.canSend(q, GestosPayload.TYPE) == con).toList();
+	}
+
+	/** Una nota que empieza, o a la que se pasa desde otra: la grabación, para quien no lleva el modpack, y lo que se ve. */
+	private static void empieza(ServerPlayer j, Musico v, List<ServerPlayer> sin, int n, char letra, float volumen) {
+		Timbre t = Timbre.de(v.clave);
+		grabada(j, v, sin, t.sonido(n, letra), t.tono(n), volumen, n);
+		v.n = n;
+		v.va = -1;
+		v.visto = ahora();
+		if (!v.muestra) {
+			seVe(j, v);
+		}
+		if (v.propia || v.vista) {
+			OYEN.forEach(o -> o.accept(j, v.clave));
+		}
+	}
+
+	/** La grabación de una nota que viene de otra: se desliza hasta ella desde abajo o desde arriba. */
+	private static char liga(int antes, int n) {
+		return n < antes ? 'm' : 'l';
+	}
+
 	/** Lo hace sonar para los de alrededor: quien lleva el modpack recibe los gestos y los demás, grabaciones. */
 	private static void sonar(ServerPlayer j, Musico v, List<Gesto> gestos, int reloj) {
 		Timbre t = Timbre.de(v.clave);
-		float volumen = VOLUMEN * Prueba.volumen(j);
+		float volumen = volumen(j);
 		GestosPayload aviso = new GestosPayload(j.getId(), v.clave, volumen, reloj, gestos);
-		List<ServerPlayer> cerca = v.muestra ? List.of(j) : j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)).toList();
-		List<ServerPlayer> sin = cerca.stream().filter(q -> !ServerPlayNetworking.canSend(q, GestosPayload.TYPE)).toList();
-		for (ServerPlayer q : cerca) {
-			if (!sin.contains(q) && !(v.propia && q == j)) {
+		for (ServerPlayer q : cerca(j, v, true)) {
+			if (!(v.propia && q == j)) {
 				ServerPlayNetworking.send(q, aviso);
 			}
 		}
+		List<ServerPlayer> sin = cerca(j, v, false);
 		boolean sigue = false;
 		for (int i = 0; i < gestos.size(); i++) {
 			Gesto g = gestos.get(i);
 			boolean cuerda = g.que() >= Instrumento.CUERDA && g.que() < Instrumento.TAPA;
+			if (t.manera() == Timbre.Manera.GOLPES) {
+				if (cuerda) {
+					Timbre guitarra = Timbre.de("guitarra");
+					grabada(j, v, sin, guitarra.sonido(g.n(), 'a'), guitarra.tono(g.n()), volumen * .36F * brio(g, 20), -1);
+				} else {
+					golpe(j, v, sin, g, volumen);
+				}
+				continue;
+			}
 			if (g.que() == Instrumento.CALLA && t.fuelle() && i + 1 < gestos.size()) {
 				// Una nota repetida: el fuelle no se para.
 				sigue = v.n >= 0;
 				v.n = -1;
 			} else if (cuerda || g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
-				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
-				grabada(j, v, sin, t.sonido(g.n(), ligada ? 'l' : j.getRandom().nextBoolean() ? 'a' : 'b'), t.tono(g.n()), cuerda ? volumen * .6F : volumen, g.n());
-				v.n = g.n();
-				if (cuerda && v.visto == ahora()) {
+				if (!cuerda && v.propia && v.n >= 0 && t.manera() != Timbre.Manera.TECLAS) {
+					if (g.n() != v.va) {
+						v.va = g.n();
+						v.llega = ahora() + SE_QUEDA;
+					}
 					continue;
 				}
-				v.visto = ahora();
-				if (!v.muestra) {
-					seVe(j, v);
+				float suya = cuerda ? volumen * (v.clave.equals("electrica") ? .45F : .27F) * brio(g, 20) : volumen;
+				if (cuerda && v.visto == ahora()) {
+					// Otra cuerda del mismo rasgueo.
+					grabada(j, v, sin, t.sonido(g.n(), 'a'), t.tono(g.n()), suya, g.n());
+					v.n = g.n();
+					continue;
 				}
-				if (v.propia || v.vista) {
-					OYEN.forEach(o -> o.accept(j, v.clave));
-				}
+				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
+				empieza(j, v, sin, g.n(), ligada ? liga(v.n, g.n()) : j.getRandom().nextBoolean() ? 'a' : 'b', suya);
+			} else if (g.que() == Instrumento.NOTA) {
+				v.va = -1;
 			} else if (g.que() == Instrumento.CALLA && v.n >= 0) {
 				if (t.manera() == Timbre.Manera.SOPLO) {
 					grabada(j, v, sin, t.sonido(v.n, 'c'), t.tono(v.n), volumen, -1);
 				}
-				v.n = -1;
+				v.n = v.va = -1;
 				v.suena = null;
 				if (v.propia) {
 					v.hasta = ahora() + BAJA;
 				}
 			}
 		}
+	}
+
+	/** Un golpe de la percusión. El roce solo lo oyen quienes llevan el modpack. */
+	private static void golpe(ServerPlayer j, Musico v, List<ServerPlayer> sin, Gesto g, float volumen) {
+		if (g.que() == Instrumento.CALLA) {
+			v.n = -1;
+			v.hasta = v.propia ? ahora() + BAJA : v.hasta;
+			return;
+		}
+		if (g.que() != Instrumento.NOTA || g.n() > Percusion.REDOBLE) {
+			return;
+		}
+		boolean dura = g.n() == Percusion.REDOBLE || v.clave.equals("silbato");
+		v.n = g.n();
+		if (!dura || ahora() - v.redobla >= REDOBLE) {
+			v.redobla = dura ? ahora() : v.redobla;
+			grabada(j, v, sin, Timbre.de(v.clave).sonido(g.n(), j.getRandom().nextBoolean() ? 'a' : 'b'), 1, Math.min(volumen, volumen * 2.15F * brio(g, 25)), g.n() == Percusion.ABAJO ? 66 : 69);
+			if (!v.muestra && !v.clave.equals("silbato")) {
+				// Con el modpack, cada mano da su golpe (cliente/Agarre). Sin él, se mueve el brazo.
+				sin.forEach(q -> q.connection.send(new ClientboundSwingAnimationPacket(j, g.n() == Percusion.ARRIBA ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, GOLPEA)));
+			}
+		}
+		if (ahora() - v.visto < SE_VE) {
+			return;
+		}
+		v.visto = ahora();
+		if (!v.muestra) {
+			seVe(j, v);
+		}
+		if (v.propia || v.vista) {
+			OYEN.forEach(o -> o.accept(j, v.clave));
+		}
+	}
+
+	/** @param margen los decibelios que hay entre lo más flojo y lo más fuerte @return por cuánto se multiplica el volumen */
+	private static float brio(Gesto g, float margen) {
+		return (float) Math.pow(10, -margen * (1 - g.fuerza() / 127F) / 20);
 	}
 
 	/** @param n la nota, para quien solo oye los sonidos de Minecraft, o -1 si para él no hay nada */
@@ -372,6 +519,12 @@ final class Concierto {
 			case "piano" -> SoundEvents.NOTE_BLOCK_HARP;
 			case "trompeta", "saxofon" -> SoundEvents.NOTE_BLOCK_TRUMPET;
 			case "guitarra", "electrica" -> SoundEvents.NOTE_BLOCK_GUITAR;
+			case "tambor" -> SoundEvents.NOTE_BLOCK_SNARE;
+			case "maracas", "castanuelas" -> SoundEvents.NOTE_BLOCK_HAT;
+			case "pandereta" -> SoundEvents.NOTE_BLOCK_CHIME;
+			case "triangulo" -> SoundEvents.NOTE_BLOCK_BELL;
+			case "cencerro" -> SoundEvents.NOTE_BLOCK_COW_BELL;
+			case "bocina" -> SoundEvents.NOTE_BLOCK_DIDGERIDOO;
 			default -> SoundEvents.NOTE_BLOCK_FLUTE;
 		};
 	}
@@ -384,7 +537,8 @@ final class Concierto {
 	private static void seVe(ServerPlayer j, Musico v) {
 		Vec3 p = j.getEyePosition().add(Vec3.directionFromRotation(0, j.getYRot()).scale(0.7));
 		// Con la cantidad a cero, el primer número es el color de la nota.
-		j.level().sendParticles(ParticleTypes.NOTE, p.x, p.y + 0.5, p.z, 0, Math.floorMod(v.n - 54, 25) / 24.0, 0, 0, 1);
+		int color = Timbre.de(v.clave).manera() == Timbre.Manera.GOLPES ? j.getRandom().nextInt(25) : Math.floorMod(v.n - 54, 25);
+		j.level().sendParticles(ParticleTypes.NOTE, p.x, p.y + 0.5, p.z, 0, color / 24.0, 0, 0, 1);
 		if (!v.vista && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
@@ -437,10 +591,18 @@ final class Concierto {
 					callar(j);
 				} else if (v.n < 0 && ahora == v.hasta && Timbre.de(v.clave).manera() != Timbre.Manera.TECLAS) {
 					j.stopUsingItem();
+				} else if (v.va >= 0 && ahora >= v.llega) {
+					empieza(j, v, cerca(j, v, false), v.va, liga(v.n, v.va), volumen(j));
 				}
 			} else if (v.vista && j.isAlive() && j.isUsingItem() && Feria.enMano(j, v.clave)) {
 				v.hasta = Math.max(v.hasta, ahora + 1);
 				Timbre t = Timbre.de(v.clave);
+				if (t.manera() == Timbre.Manera.GOLPES) {
+					if (++v.elige % REPITE == 0 && !v.clave.equals("triangulo")) {
+						golpear(j, v);
+					}
+					continue;
+				}
 				int n = ahora % 2 == 0 ? elige(j, t, false) : v.elige;
 				if (n != v.elige) {
 					v.elige = elige(j, t, true);

@@ -146,10 +146,10 @@ public final class Nombres {
 			}
 		})));
 		d.register(
-			literal("pagar").executes(c -> ejemplo(c, "/pagar", "el nombre y la cantidad", "/pagar Ana 100"))
+			literal("pagar").executes(c -> Comandos.con(c, (j, x) -> MenuEnvios.pagar(j, null)))
 				.then(
 					argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES)
-						.executes(c -> ejemplo(c, "/pagar", "el nombre y la cantidad", "/pagar " + StringArgumentType.getString(c, "jugador") + " 100"))
+						.executes(c -> Comandos.con(c, (j, x) -> MenuEnvios.pagar(j, StringArgumentType.getString(x, "jugador"))))
 						.then(argument("cuantas", IntegerArgumentType.integer(1, 1_000_000)).executes(c -> Comandos.con(c, Comandos::enviar)))
 				)
 		);
@@ -162,7 +162,7 @@ public final class Nombres {
 			List<String> tiene = s.getList().stream().map(Suggestion::getText).toList();
 			if (tiene.isEmpty()) {
 				j.sendSystemMessage(
-					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Guardar este lugar]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
+					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Establecer mi ubicación como casa]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
 				);
 			} else {
 				hacer(j, lista ? "homes" : tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");

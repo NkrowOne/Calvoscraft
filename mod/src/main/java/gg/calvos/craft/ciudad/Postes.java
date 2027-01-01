@@ -47,6 +47,11 @@ public final class Postes {
 	private Postes() {
 	}
 
+	/** El que tiene esa clave, o null. */
+	public static Poste de(String id) {
+		return TODOS.stream().filter(m -> m.id.equals(id)).findFirst().orElse(null);
+	}
+
 	/** El que se ha tocado, o null. */
 	public static Poste de(Entity e) {
 		return TODOS.stream().filter(m -> e.entityTags().contains(ETIQUETA + m.id)).findFirst().orElse(null);

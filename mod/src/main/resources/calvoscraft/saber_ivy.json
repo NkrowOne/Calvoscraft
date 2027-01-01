@@ -227,6 +227,9 @@
 	"salir": "salir, salgo, desconect*",
 	"calvo": "por que tienes pelo, calv*, pelo*, melena, peina*, champu, peluquer*, alopeci*, injerto*, turquia",
 	"baile_maquina": "maquina de baile, maquinas de baile, maquina de bailar, maquinas de bailar, maquina del baile, juego de las flechas, dance dance*",
+	"pincha": "pinchar, pincho, pinchas, dj, disc jockey, deejay, mesa de mezclas",
+	"botella": "botella con bengalas, botellas con bengalas, bengala*, reservado, reservados, brindar, brindo, brindis",
+	"mareo": "mareo, mareado, mareada, me mareo, mareos, borracho, borracha, borrachera",
 	"fotomaton": "fotomaton*, foto maton, cabina de fotos, maquina de fotos",
 	"gracias": "gracias, grasias, thx, ty, crack, genia, eres una maquina, eres la maquina, que maquina eres, guapa, grande ivy, eres la mejor, te quiero",
 	"adios": "adios, chao, chau, hasta luego, hasta manana, me voy, nos vemos, a dormir ya, buenas noches",
@@ -240,7 +243,7 @@
 
 {"id": "casa_guardar", "tema": "guardar un lugar para volver a él",
  "preguntas": ["sethome", "crear un home", "guardar mi home", "cómo hago un sethome", "cómo guardo mi casa", "cómo creo un punto de tp", "cómo pongo un home", "guardar un lugar para volver", "cómo creo un warp", "hacer un tp a mi base", "cómo guardo mi base", "guardar un sitio para volver después", "poner un tp en mi casa", "hay sethome", "guardar la posición de mi base", "cómo pongo mi casa", "crearcasa", "casa crear", "crear casa", "casa nueva", "añadir una casa"],
- "respuesta": "Ve al lugar y escribe \"/casa guardar\". Para volver, escribe \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Puedes guardarlas en tu parcela o fuera de la ciudad."},
+ "respuesta": "Escribe \"/casa guardar\" para establecer tu ubicación como casa. Para volver, usa \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Puedes guardarlas en tu parcela o fuera de la ciudad."},
 
 {"id": "casa_volver", "tema": "volver a un lugar guardado",
  "preguntas": ["cómo vuelvo a mi casa", "cómo voy a mi home", "ir a mi home", "no me funciona el home", "volver a mi base", "cómo voy a mi casa", "tp a mi casa", "volver al punto guardado", "ir a mi base con un comando"],
@@ -338,7 +341,7 @@
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre, o haz clic derecho en el mapa. Lo tendrás en «Mis sitios», en la tecla M. Para poder viajar a un lugar, usa \"/casa guardar\".",
+ "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar, o M y «Marcar ubicación actual». También puedes hacer clic derecho en el mapa. Lo tendrás en «Mis sitios», en la tecla M. Para poder viajar a un lugar, usa \"/casa guardar\".",
  "bedrock": "En Bedrock no hay marcas en el mapa, pero puedes guardar el lugar con \"/casa guardar\" y volver con \"/casa\"."},
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
@@ -353,7 +356,7 @@
 
 {"id": "mapa_viajar", "tema": "teletransportarte desde el mapa",
  "preguntas": ["cómo me teletransporto en el mapa", "teletransportarse desde el mapa", "no puedo teletransportarme en el mapa", "viajar desde el mapa", "tp desde el mapa", "tp a un waypoint", "teletransportarme a un punto del mapa", "tp a una marca del mapa"],
- "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con «Guíame». Para poder viajar a un lugar, guárdalo en «Mis casas».",
+ "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con «Guíame». Para poder viajar a un lugar, ve hasta él y pulsa «Establecer mi ubicación como casa».",
  "bedrock": "En Bedrock se viaja con comandos: \"/ciudad\", \"/parcela\" y \"/casa\". Guarda un lugar con \"/casa guardar\" para poder volver a él."},
 
 {"id": "coordenadas", "tema": "ver las coordenadas",
@@ -649,10 +652,13 @@
  "respuesta": ["Habla con Lola en Musicalvos y te presta su trompeta cuatro minutos. Tócala ante Vito y ante Gus, devuélvesela y tendrás 300 monedas de descuento en un instrumento de 1000 o más, durante siete días.", "Escribe \"/pasaporte\", elige «La trompeta» y sigue la flecha hasta Lola. Si se acaba el tiempo, la trompeta vuelve sola a la tienda y puedes pedírsela otra vez."]},
 
 {"id": "tocar", "tema": "tocar un instrumento",
- "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
- "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. No lo pierdes al morir.",
+ "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "cómo se toca el piano", "cómo toco la batería", "cambiar de acorde", "he perdido mi guitarra", "recuperar un instrumento"],
+ "respuesta": "Llévalo en la mano, mantén el clic derecho y mueve el ratón arriba y abajo. Así cambias de nota, rasgueas la guitarra o golpeas el tambor. Agáchate y haz clic derecho para elegir una melodía y seguir sus notas. No lo pierdes al morir.",
  "bedrock": "Llévalo en la mano y úsalo: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y úsalo para que suene una melodía. No lo pierdes al morir."},
-
+{"id": "canciones", "tema": "tocar una canción entera",
+ "preguntas": ["tocar una canción entera con la trompeta", "tocar una canción entera con el piano", "tocar una canción con su base", "qué canción se toca con la guitarra eléctrica", "la canción Trompetazo", "la canción Portazo", "la canción Mala leche", "la canción Purpurina", "la polca del puerro", "tocar la canción del puerro", "tocar el cancán", "elegir la canción que toco"],
+ "respuesta": "«Trompetazo» es de la trompeta; «Portazo» y «Mala leche», de la eléctrica; «Purpurina», del piano. La polca del puerro y el cancán, de casi todos. Agáchate y haz clic derecho hasta ver su nombre; en el piano, haz clic en él.",
+ "bedrock": "Las canciones con base solo se tocan en Java. En Bedrock, agáchate y usa el instrumento para que suene una melodía."},
 {"id": "taller", "tema": "el taller de Roque",
  "preguntas": ["qué es el taller", "dónde está el taller", "quién es Roque", "reparar mi espada con monedas", "pagar por reparar la armadura", "qué es la vitrina del día", "comprar algo encantado", "comprar una espada encantada"],
  "respuesta": "Escribe \"/taller\" en la ciudad y sigue la flecha hasta Roque: repara, mejora, graba y desguaza tu equipo. En su vitrina hay tres piezas encantadas, que cambian cada día."},
@@ -813,7 +819,7 @@
 
 {"id": "correo", "tema": "escribir a quien no está conectado",
  "preguntas": ["enviar un mensaje a alguien que no está conectado", "escribir a alguien que no está conectado",  "cómo mando un correo", "leer mi correo", "dejar un mensaje a un jugador"],
- "respuesta": "Escribe \"/correo enviar\", su nombre y tu texto: lo leerá cuando entre. Los tuyos los lees con \"/correo\"."},
+ "respuesta": "Escribe \"/perfil\", entra en «Amigos» y elige «Correo». También vale \"/correo enviar\", su nombre y tu texto. Lo leerá cuando entre, y los tuyos los lees con \"/correo\"."},
 
 {"id": "ignorar", "tema": "dejar de ver los mensajes de alguien",
  "preguntas": ["alguien me molesta", "ignorar a un jugador", "bloquear a alguien", "ocultar los mensajes de un jugador", "silenciar a alguien en el chat", "me están insultando"],
@@ -837,15 +843,24 @@
  "respuesta": "Escribe \"/ciudad\" para volver a la plaza. Si estás fuera de la muralla, espera cinco segundos sin moverte."},
 
 {"id": "postes", "tema": "viajar por la ciudad con los postes",
- "preguntas": ["cómo viajo por la ciudad", "qué son los postes de viaje", "para qué sirven los postes", "cómo me muevo rápido por la ciudad", "hay teletransporte dentro de la ciudad", "cómo voy de un barrio a otro", "qué es el poste con el bloque de cielo", "dónde hay un poste de viaje", "la ciudad es muy grande", "cómo uso el poste de estrellas", "ir más rápido por la ciudad"],
- "respuesta": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Haz clic derecho en él y elige a dónde quieres ir. Hay diez repartidos por la ciudad.",
- "bedrock": "Busca un poste de viaje: es fino y lleva en lo alto un bloque de cielo estrellado. Tócalo y elige a dónde quieres ir. Hay diez repartidos por la ciudad."},
+ "preguntas": ["cómo viajo por la ciudad", "qué son los postes de viaje", "para qué sirven los postes", "cómo me muevo rápido por la ciudad", "hay teletransporte dentro de la ciudad", "cómo voy de un barrio a otro", "qué es el poste con el bloque de cielo", "dónde hay un poste de viaje", "la ciudad es muy grande", "cómo uso el poste de estrellas", "ir más rápido por la ciudad", "dónde está el poste más cercano", "cómo encuentro un poste de viaje"],
+ "respuesta": "Hay diez postes de viaje en la ciudad. Escribe \"/perfil\", entra en «Ciudad», abre «Tiendas y lugares» y elige «Postes de viaje»: verás los más cercanos y una flecha te llevará hasta uno. Haz clic derecho en él y elige a dónde quieres ir.",
+ "bedrock": "Hay diez postes de viaje en la ciudad. Escribe \"/perfil\", entra en «Ciudad», abre «Tiendas y lugares» y elige «Postes de viaje»: verás los más cercanos y una flecha te llevará hasta uno. Tócalo y elige a dónde quieres ir."},
 {"id": "salidas", "tema": "salir de la ciudad andando",
  "preguntas": ["cómo salgo de la ciudad andando", "dónde está la salida de la ciudad", "por dónde se sale de la ciudad", "dónde están las puertas de la muralla", "cuántas puertas tiene la ciudad", "no encuentro la salida", "estoy encerrado en la ciudad", "cómo cruzo la muralla", "por dónde se sale de la muralla", "por dónde se sale", "salir por la puerta", "cómo salgo a pie"],
  "respuesta": "Sigue los carteles de «Salida» de las calles: te llevan a la puerta más cercana de las veinte que tiene la muralla. Si quieres explorar lejos, escribe \"/salvaje\"."},
 {"id": "barrios", "tema": "los barrios y qué hay en ellos",
  "preguntas": ["qué barrios hay", "qué es el barrio de las artes", "dónde está el barrio de las artes", "qué barrios tiene la ciudad", "qué hay en el barrio del sur", "dónde está el lago", "dónde está el palacio", "cómo llego al barrio norte", "qué sitios bonitos hay", "dónde está el parque infantil", "dónde está la pista de baloncesto"],
  "respuesta": "Alrededor de la plaza están los barrios Norte, Sur, Este y Oeste. Más al sur está el Barrio de las Artes, con un lago, el Casino y jardines. Ve en un momento desde cualquier poste de viaje."},
+{"id": "mirador_torre_calva", "tema": "el mirador y el ascensor de la Torre Calva",
+ "preguntas": ["cómo subo a la torre calva", "dónde está el ascensor", "cómo funciona el ascensor de burbujas", "dónde hay un mirador", "desde dónde se ve toda la ciudad", "cuál es el edificio más alto de la ciudad"],
+ "respuesta": "Entra en la Torre Calva, junto al Hotel, y métete en el ascensor de burbujas del cristal verde: te sube al mirador en unos segundos. Para bajar, usa el del cristal naranja."},
+{"id": "piscina_spa", "tema": "la piscina del Spa",
+ "preguntas": ["para qué sirve el spa", "dónde está la piscina que cura", "dónde me curo en la ciudad", "cómo me quito el veneno", "cómo subo a la piscina del spa"],
+ "respuesta": "La piscina está en la azotea del Spa. Sube por la escalera del edificio y métete en el agua: te devuelve la vida y te quita los efectos malos, como el veneno."},
+{"id": "atriles", "tema": "los atriles de los edificios",
+ "preguntas": ["para qué sirven los atriles de los edificios", "qué es el libro que hay en la entrada de los edificios", "para qué sirve la librería", "para qué sirve el hotel", "para qué sirve la escuela", "para qué sirve el museo del peine"],
+ "respuesta": "Haz clic en el atril de la entrada. El del Hotel enseña tus casas; el del Café, los recados; el del Banco, tus monedas; el de la Librería, las recetas; el de la Escuela, la ayuda, y el del Museo, tu colección."},
 {"id": "hitos", "tema": "el pueblo blanco, la torre del reloj y otros sitios de los barrios", "junto_a": "/descubrir",
  "preguntas": ["dónde está el pueblo blanco", "dónde está la torre del reloj", "dónde está el reloj de la ciudad", "qué hay detrás de Calvos.gg", "dónde está el gran roble", "dónde está el árbol gigante", "dónde está la torre jardín", "dónde está el molino", "dónde está la iglesia", "dónde está el campanario", "se puede subir a la torre del reloj"],
  "respuesta": ["Escribe \"/descubrir\", elige el Pueblo Blanco, la Torre del Reloj, el Gran Roble, la Torre Jardín o el molino y sigue la flecha. Cada uno te da 25 monedas la primera vez.", "El Pueblo Blanco está detrás del rótulo de Calvos.gg; la Torre del Reloj, en el Barrio Norte, y la Torre Jardín, el Gran Roble y el molino, en el Barrio Sur. Con \"/descubrir\", una flecha te lleva hasta el que elijas."]},
@@ -903,8 +918,11 @@
  "preguntas": ["dónde está la ruleta", "cómo se juega a la ruleta", "cuánto cuesta la ruleta", "cuánto paga la ruleta", "apostar a rojo o negro", "apostar a un número"],
  "respuesta": "Hay una en el ala este del Casino y otra en cada terraza. Pon fichas de 10 a 100 monedas: un número da 36 veces lo apostado; una docena, el triple; rojo, negro, par o impar, el doble. Escribe \"/casino\"."},
 {"id": "carreras", "tema": "las carreras de cerdos",
- "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "cuándo es la carrera de cerdos", "apostar por un cerdo", "hay carreras", "cómo se llaman los cerdos", "quién es salchichón"],
- "respuesta": "En el jardín este del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta por uno en la taquilla, de 10 a 100 monedas: puede darte de 3 a 14 veces lo apostado. Escribe \"/casino\"."},
+ "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "apostar por un cerdo", "hay carreras", "cómo se llaman los cerdos", "quién es salchichón"],
+ "respuesta": "En el jardín del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta de 10 a 100 monedas en la taquilla. Si gana tu cerdo, recibes de 3 a 14 veces tu apuesta. Escribe \"/casino\"."},
+{"id": "carreras_orden", "tema": "cuándo corren los cerdos y quién va primero",
+ "preguntas": ["cuándo es la carrera de cerdos", "cuánto falta para la próxima carrera", "quién va ganando la carrera", "en qué puesto va mi cerdo", "cuál es mi cerdo en la carrera", "qué es la flecha sobre el cerdo"],
+ "respuesta": "Las carreras salen una detrás de otra mientras haya alguien en el jardín del Casino. Arriba, en la pantalla, ves cuánto falta para la próxima y cómo va el tuyo. Cada cerdo lleva encima su puesto, y una flecha señala el que has elegido."},
 
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
@@ -953,7 +971,7 @@
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
+ "respuesta": "Escribe \"/pagar\", elige a quién y pon la cantidad. También vale \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "comprar un rango"],
@@ -1035,8 +1053,8 @@
 
 {"id": "contrasena_olvidada", "tema": "recuperar una contraseña olvidada",
  "preguntas": ["he olvidado mi contraseña", "no recuerdo la clave", "recuperar mi contraseña", "no me acuerdo de la contraseña"],
- "respuesta": "Escribe en nuestro Discord, calvos.gg/invite/p2eg-x, con tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
- "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, escribe en nuestro Discord, calvos.gg/invite/p2eg-x, y un administrador te ayudará."},
+ "respuesta": "Pulsa «Discord» en el menú principal del juego o en la web, minecraft.calvos.gg. Escribe allí tu nombre de jugador y un administrador te ayudará a entrar de nuevo.",
+ "bedrock": "En Bedrock entras con tu cuenta, sin contraseña. Si has olvidado la de Java, entra en nuestro Discord desde la web, minecraft.calvos.gg, y un administrador te ayudará."},
 
 {"id": "vincular", "tema": "unir tu cuenta de Java y la de Bedrock",
  "preguntas": ["cómo uno mi cuenta de java y bedrock", "jugar con la misma partida en el móvil", "vincular cuentas", "tener lo mismo en el móvil y en el pc", "pasar mi progreso de bedrock a java", "enlazar mi cuenta del móvil"],
@@ -1075,35 +1093,50 @@
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios"],
- "respuesta": "En el centro hay pizzería, sastrería, cine, Sala de Fiestas y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
+ "respuesta": "En el centro hay pizzería, sastrería, cine, discoteca y muchos más, y puedes entrar en ellos. Para comprar, escribe \"/comida\", \"/bazar\", \"/armeria\", \"/instrumentos\" o \"/sastreria\" y sigue la flecha."},
 
-{"id": "fiesta", "tema": "la Sala de Fiestas",
- "preguntas": ["dónde está la sala de fiestas", "qué hay en la sala de fiestas", "dónde se baila", "cómo llego a la discoteca", "qué se puede hacer en la sala de fiestas", "dónde está la pista de baile"],
- "respuesta": "Escribe \"/fiesta\" y sigue la flecha. En el sótano está La Pista, y arriba hay coctelería, máquinas de baile, fotomatón, una sala tranquila y la sala VIP."},
+{"id": "fiesta", "tema": "el Party Club Sahur, la discoteca",
+ "preguntas": ["dónde está el party club sahur", "qué hay en el party club", "qué es sahur", "dónde está la sala de fiestas", "qué hay en la sala de fiestas", "dónde se baila", "cómo llego a la discoteca", "qué se puede hacer en la sala de fiestas", "dónde está la pista de baile"],
+ "respuesta": "Escribe \"/fiesta\" y sigue la flecha. En el sótano está La Pista, y arriba hay coctelería, máquinas de baile, fotomatón y la sala VIP."},
 
-{"id": "pase_vip", "tema": "el pase VIP de la Sala de Fiestas",
+{"id": "pase_vip", "tema": "el pase VIP del Party Club Sahur",
  "preguntas": ["cómo entro en la sala vip", "cuánto cuesta el pase vip", "qué hay en la sala vip", "dónde compro el pase vip", "para qué sirve el pase vip", "el portero no me deja pasar"],
- "respuesta": "El pase VIP cuesta 2500 monedas, se compra una vez y vale para siempre. Pídelo en la taquilla de la Sala de Fiestas o al portero de la tercera planta. Tendrás una sala con música propia, jardín, terraza y bebidas gratis."},
+ "respuesta": "El pase VIP cuesta 2500 monedas y vale para siempre. Pídelo en la taquilla del Party Club Sahur o al portero. Tendrás bebidas gratis, piscina en la azotea, botellas con bengalas y turnos para pinchar en La Pista."},
 
-{"id": "cocteleria", "tema": "las bebidas de la Sala de Fiestas",
+{"id": "cocteleria", "tema": "las bebidas del Party Club Sahur",
  "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
- "respuesta": "Haz clic en una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
- "bedrock": "Toca una barra de la Sala de Fiestas y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+ "respuesta": "Haz clic en una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
+ "bedrock": "Toca una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+
+{"id": "mareo", "tema": "el mareo por beber muchas copas",
+ "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
+ "respuesta": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local. Para que la pantalla no se mueva, baja «Efectos de distorsión» en las opciones de accesibilidad.",
+ "bedrock": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local."},
+
+{"id": "pinchar", "tema": "pinchar en La Pista del Party Club Sahur",
+ "preguntas": ["cómo pincho en la pista", "cómo puedo ser dj", "puedo pinchar en el party club", "cómo uso la cabina del dj", "cuánto dura el turno de dj", "cómo tiro confeti en la discoteca"],
+ "respuesta": "Necesitas el pase VIP. Haz clic en la cabina de La Pista y elige «Pinchar en La Pista». Durante un minuto y medio, las teclas de moverte lanzan humo, confeti y la bocina, y al saltar preparas un subidón. Para terminar, agáchate.",
+ "bedrock": "Necesitas el pase VIP. Toca la cabina de La Pista y elige «Pinchar en La Pista». Durante un minuto y medio, al moverte lanzas humo, confeti y la bocina, y al saltar preparas un subidón. Para terminar, agáchate."},
+
+{"id": "botella_vip", "tema": "las botellas con bengalas de la sala VIP",
+ "preguntas": ["cómo pido una botella en la sala vip", "pedir una botella con bengalas", "quiero pedir una botella", "cuánto cuesta una botella con bengalas", "para qué sirven los reservados", "cómo brindo con mis amigos", "qué se pide en los reservados"],
+ "respuesta": "Haz clic en la mesa de un reservado de la sala VIP o de la azotea. La botella cuesta 150 monedas, llega con bengalas y se queda tres minutos. Quien esté en la sala puede brindar haciendo clic en la mesa.",
+ "bedrock": "Toca la mesa de un reservado de la sala VIP o de la azotea. La botella cuesta 150 monedas, llega con bengalas y se queda tres minutos. Quien esté en la sala puede brindar tocando la mesa."},
 
 {"id": "maquina_baile", "tema": "las máquinas de baile",
  "preguntas": ["cómo se juega a la máquina de baile", "dónde están las máquinas de baile", "cómo juego al juego de las flechas", "se puede bailar contra otro en la máquina de baile", "mejores marcas de la máquina de baile"],
- "respuesta": "Están en la segunda planta de la Sala de Fiestas. Haz clic en una y elige el nivel. Pulsa W, A, S o D cuando la flecha llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez.",
- "bedrock": "Están en la segunda planta de la Sala de Fiestas. Toca una y elige el nivel. Muévete en la dirección de cada flecha cuando llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez."},
+ "respuesta": "Están en la segunda planta del Party Club Sahur. Haz clic en una y elige el nivel. Pulsa W, A, S o D cuando la flecha llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez.",
+ "bedrock": "Están en la segunda planta del Party Club Sahur. Toca una y elige el nivel. Muévete en la dirección de cada flecha cuando llegue arriba. Si alguien elige la otra máquina durante la cuenta atrás, bailáis a la vez."},
 
 {"id": "fotomaton", "tema": "el fotomatón",
  "preguntas": ["cómo me hago una foto en el fotomatón", "dónde está el fotomatón", "cómo funciona el fotomatón", "cuántas fotos puedo hacerme", "cómo cuelgo mis fotos en la parcela", "he perdido mi foto del fotomatón", "poner mis fotos en mi casa"],
- "respuesta": "Está en la segunda planta de la Sala de Fiestas. Haz clic en él y quédate delante. Caben cuatro personas y tienes tres fotos al día. Para colgarlas en tu parcela, escribe allí \"/parcela fotos\" en modo creativo.",
- "bedrock": "Está en la segunda planta de la Sala de Fiestas. Tócalo y quédate delante. Caben cuatro personas y tienes tres fotos al día. Para colgarlas en tu parcela, escribe allí \"/parcela fotos\" en modo creativo."},
+ "respuesta": "Está en la segunda planta del Party Club Sahur. Haz clic en él y quédate delante. Caben cuatro personas y tienes tres fotos al día. Para colgarlas en tu parcela, escribe allí \"/parcela fotos\" en modo creativo.",
+ "bedrock": "Está en la segunda planta del Party Club Sahur. Tócalo y quédate delante. Caben cuatro personas y tienes tres fotos al día. Para colgarlas en tu parcela, escribe allí \"/parcela fotos\" en modo creativo."},
 
-{"id": "sala_fiestas", "tema": "la música de la Sala de Fiestas",
- "preguntas": ["qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
- "respuesta": "En la Sala de Fiestas cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
- "bedrock": "En la Sala de Fiestas cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
+{"id": "sala_fiestas", "tema": "la música del Party Club Sahur",
+ "preguntas": ["qué música suena en el party club sahur", "cómo bajo la música del party club", "qué música suena en la sala de fiestas", "cómo bajo la música de la sala de fiestas", "quitar la música de la sala de fiestas", "hay música en la sala de fiestas", "la música de la discoteca está muy alta", "no se oye la música de la sala de fiestas", "cómo voto la música de la sala de fiestas"],
+ "respuesta": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Opciones, «Música y sonido», y mueve «Bloques musicales».",
+ "bedrock": "En el Party Club Sahur cada planta tiene su música, y en la cabina de La Pista puedes votar el siguiente tema. Para cambiar su volumen, abre Ajustes, Audio, y mueve el de los bloques musicales."},
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
@@ -1147,7 +1180,7 @@
 
 {"id": "pasaporte", "tema": "tu pasaporte y sus sellos", "junto_a": "/pasaporte",
  "preguntas": ["qué es el pasaporte", "para qué sirve el pasaporte", "cómo consigo un sello", "cómo consigo los sellos", "qué sellos me faltan", "qué planes hay", "cómo completo el pasaporte", "qué dan por completar el pasaporte", "cómo consigo el título de la casa", "cuántas monedas da cada sello", "dónde veo mi pasaporte", "quitar las invitaciones del pasaporte"],
- "respuesta": ["Escribe \"/pasaporte\": tiene doce planes para conocer la ciudad, en el orden que quieras. Elige uno y sigue la flecha. Cada sello vale 25 monedas y, con los doce, consigues el título «De la casa».", "Tu pasaporte reúne doce planes: tu parcela, la trompeta de Lola, la Sala de Fiestas, el Casino y más. Escribe \"/pasaporte\" y elige el siguiente; ganas 25 monedas por cada uno."]},
+ "respuesta": ["Escribe \"/pasaporte\": tiene doce planes para conocer la ciudad, en el orden que quieras. Elige uno y sigue la flecha. Cada sello vale 25 monedas y, con los doce, consigues el título «De la casa».", "Tu pasaporte reúne doce planes: tu parcela, la trompeta de Lola, el Party Club Sahur, el Casino y más. Escribe \"/pasaporte\" y elige el siguiente; ganas 25 monedas por cada uno."]},
 
 {"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
  "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
@@ -1282,12 +1315,12 @@
 
 {"id": "discord", "tema": "el Discord y la web",
  "preguntas": ["cuál es el discord", "enlace del discord", "cuál es la web", "tenéis página web", "dónde está la guía", "link del discord"],
- "respuesta": "Escribe \"/discord\" para entrar en nuestro Discord; la dirección es calvos.gg/invite/p2eg-x. En minecraft.calvos.gg está la web, con la descarga del launcher y una guía completa del servidor."},
+ "respuesta": "Escribe \"/discord\" para vincular tu cuenta y entrar en nuestro Discord. En la web, minecraft.calvos.gg, tienes también el botón de Discord, la descarga del launcher y una guía completa del servidor."},
 
 {"id": "discord_vincular", "tema": "vincular tu cuenta de Discord",
  "preguntas": ["cómo vinculo mi cuenta de discord", "vincular discord", "monedas por discord", "recompensa de discord", "cómo consigo el rol minecrafter", "rol de discord", "desvincular discord", "conectar discord con el juego"],
- "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
- "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
+ "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta de Discord» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
+ "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta de Discord»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
 
 {"id": "discord_avisos", "tema": "los avisos por Discord",
  "preguntas": ["avisos por discord", "me avisas por discord", "quitar los avisos de discord", "avísame si atacan mi base", "me avisan si piratean mi base", "enterarme de que atacan mi base", "notificaciones de discord", "no me llegan los avisos de discord"],

@@ -45,18 +45,20 @@ for x in range(-43, 43):
 # --- Las dos alas: los soportales pasan a ser parte de la sala -----------------------------------------------------------------------------------
 LINEA = [(c - 2, c - 1, c, c + 1) for c in ARCOS_ALA]
 vano = {u: c for c in ARCOS_ALA for u in range(c - 2, c + 2)}  # las columnas de bloques que caen delante de una ventana
-PILARES = (22, 27, 34)
-pilares = lambda sg, z: PILARES if sg < 0 else (22, 27, 33) if z < 400 else (25, 34)  # al este dejan sitio a las mesas
+PILARES = (22, 27, 33)  # al oeste, pilastras pegadas al muro, entre máquina y máquina: el centro queda libre
+pilares = lambda sg, z: PILARES if sg < 0 or z < 400 else (25, 34)  # al este dejan sitio a las mesas
 
 
-def suelo_sala(u, z):
-    """Alfombra granate con rombos en el centro, filete dorado y tarima oscura junto a los muros."""
+def suelo_sala(u, z, oeste=False):
+    """Alfombra granate con rombos en el centro, filete dorado y tarima oscura junto a los muros. Al oeste, toda la tarima es clara."""
     d = min(u - 15, 39 - u, z - 389, 410 - z)
     if 397 <= z <= 402:
         rombo = abs((u - 15) % 6 - 2.5) + abs(z - 399.5)
         return "yellow_terracotta" if z in (397, 402) or rombo == 1 else "red_wool" if rombo in (2, 3) and 398 <= z <= 401 else GRANA
     if d == 0:
         return NEGRO_
+    if oeste:
+        return VIGA("x") if z in (396, 403) else "stripped_oak_log[axis=x]" if z in (392, 407) else "oak_planks"
     if 392 <= z <= 395 or 404 <= z <= 407:
         return "polished_blackstone" if (u + z) % 2 else "polished_deepslate"
     if z in (396, 403):
@@ -70,19 +72,20 @@ for sg in (1, -1):
         for z in range(389, 411):
             for y in range(P + 1, P + 9):
                 L.pon(X_(u), y, z, "air")
-            L.pon(X_(u), P, z, suelo_sala(u, z))
-            # Techo de madera con vigas; en el centro de cada casetón, un paño granate.
-            viga_x, viga_z = z in (392, 395, 404, 407), u in (16, *pilares(sg, z), 38)
-            L.pon(X_(u), P + 9, z, GRANA if 396 < z < 403 and not any(abs(u - q) < 2 for q in (16, *pilares(sg, z), 38)) else TABLA)
+            L.pon(X_(u), P, z, suelo_sala(u, z, sg < 0))
+            # Techo de madera con vigas; en el centro de cada casetón, un paño granate. Al oeste, los casetones son claros.
+            viga_x, viga_z = z in ((391, 396, 403, 408) if sg < 0 else (392, 395, 404, 407)), u in (16, *pilares(sg, z), 38)
+            L.pon(X_(u), P + 9, z, GRANA if 396 < z < 403 and not any(abs(u - q) < 2 for q in (16, *pilares(sg, z), 38)) else CREMA if sg < 0 else TABLA)
             if viga_x or viga_z:
                 L.pon(X_(u), P + 8, z, VIGA("x" if viga_x else "z"))
     # Forro de los muros: zócalo de madera, listón y tela granate. Se interrumpe en las ventanas y en los pasos.
+    zocalo = "spruce_planks" if sg < 0 else TABLA
     for z, muro in ((389, 388), (410, 411)):
         for u in range(15, 40):
             c = vano.get(u)
             if c is None:
                 for y in range(P + 1, P + 9):
-                    L.pon(X_(u), y, z, TABLA if y < P + 3 else VIGA("x") if y in (P + 3, P + 8) else GRANA)
+                    L.pon(X_(u), y, z, zocalo if y < P + 3 else VIGA("x") if y in (P + 3, P + 8) else GRANA)
                 continue
             puerta = c == 25 and muro == 388
             ciega = sg > 0 and muro == 411 and c >= 31  # detrás de la barra no hay ventana
@@ -92,7 +95,7 @@ for sg in (1, -1):
                 if ciega:
                     L.pon(X_(u), y, muro, TABLA if y != P + 4 else VIGA("x"))
                 elif not puerta:
-                    L.pon(X_(u), y, muro, TABLA if y < P + 3 else VIGA("x") if y == P + 3 else "glass_pane")
+                    L.pon(X_(u), y, muro, zocalo if y < P + 3 else VIGA("x") if y == P + 3 else "glass_pane")
             L.pon(X_(u), P + 8, z, VIGA("x"))
             L.pon(X_(u), P + 7, z, "red_wool")  # cortinas recogidas a los lados
             if u in (c - 2, c + 1):
@@ -103,7 +106,7 @@ for sg in (1, -1):
         for y in range(P + 1, P + 9):
             if z in (389, 390, 391, 408, 409, 410) and not hay(X_(40), y, z):
                 L.pon(X_(40), y, z, CREMA)
-            tela = TABLA if y < P + 3 else VIGA("z") if y in (P + 3, P + 8) else GRANA
+            tela = zocalo if y < P + 3 else VIGA("z") if y in (P + 3, P + 8) else GRANA
             hueco_o = 397 <= z <= 402 and math.hypot(z + 0.5 - 400, max(0, y + 0.5 - P - 5)) < 3
             hueco_e = 398 <= z <= 401 and y < P + 7 or z in (394, 395, 404, 405) and P + 4 <= y < P + 8
             if not hueco_e:
@@ -114,8 +117,14 @@ for sg in (1, -1):
                 L.pon(X_(15), y, z, tela)
         if z in (394, 395, 404, 405) and not hay(X_(40), P + 3, z):
             L.pon(X_(40), P + 3, z, VIGA("z"))
+        if sg < 0 and (391 <= z <= 396 or 403 <= z <= 408):  # a los lados del paso a la rotonda, un paño claro entre dos listones: el fondo de las dos La Caída
+            for y in range(P + 1, P + 8):
+                L.pon(X_(15), y, z, VIGA("y") if z in (391, 396, 403, 408) else CREMA)
     # Pilares de madera con basa y capitel dorados, en las dos filas que separan la sala de las galerías.
-    for u, tramo in [(u, range(392, 396)) for u in pilares(sg, 392)] + [(u, range(404, 408)) for u in pilares(sg, 404)]:
+    for u, z in [(u, z) for u in PILARES for z in (390, 409)] if sg < 0 else ():
+        for y in range(P + 1, P + 9):
+            L.pon(X_(u), y, z, ORO if y in (P + 1, P + 7) else VIGA("y"))
+    for u, tramo in [(u, range(392, 396)) for u in pilares(sg, 392)] + [(u, range(404, 408)) for u in pilares(sg, 404)] if sg > 0 else ():
         for z in tramo:
             if z in (394, 405):
                 for y in range(P + 1, P + 9):
@@ -133,12 +142,12 @@ for sg in (1, -1):
             L.pon(X_(u + i), P + 7, 399 + k, "lantern[hanging=true]")
 
 
-def panel(sg, u0, u1, z, alto_=5):
+def panel(sg, u0, u1, z, alto_=5, base=P):
     """Mampara de madera y tela con marco dorado: el fondo de una mesa. A los dos lados se ve igual."""
     for u in range(u0, u1 + 1):
         for j in range(1, alto_ + 1):
             canto = u in (u0, u1) or j == alto_
-            uno(sg, u, P + j, z, (ORO if u in (u0, u1) and j == alto_ else VIGA("x") if j == alto_ else VIGA("y")) if canto else TABLA if j == 1 else GRANA)
+            uno(sg, u, base + j, z, (ORO if u in (u0, u1) and j == alto_ else VIGA("x") if j == alto_ else VIGA("y")) if canto else TABLA if j == 1 else GRANA)
 
 
 def macetero(sg, u, z, alto_=2):
@@ -155,12 +164,12 @@ def sofa(sg, u0, u1, z, mira):
         uno(sg, u, P + 1, z, f"mangrove_stairs[facing={md.OPUESTO[mira]},half=bottom,shape=straight]")
 
 
-# --- Ala oeste: las tragaperras, de tres en tres y espalda con espalda, y La Veta --------------------------------------------------------------------
+# --- Ala oeste: las tragaperras, en dos filas pegadas a los muros, con un bloque entre una y otra y el centro libre; frente a la puerta, La Veta ------
 apuestas = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Suerte.java").read_text())}
 MATERIAL = {"clasica": ("azul", "oro"), "animales": ("rojo", "oro"), "materiales": ("oro", "oro"), "objetos": ("luz", "luz"), "creeper": ("luz", "luz"), "oceano": ("azul", "luz"), "nether": ("rojo", "rojo")}
 meta["suerte"] = {"maquinas": []}
-for z, giro, temas in ((395, 0, ("clasica", "animales", "materiales")), (393, 180, ("clasica", "oceano", "objetos")), (405, 180, ("animales", "clasica", "creeper")), (407, 0, ("materiales", "oceano", "nether"))):
-    for u, tema in zip((17, 19, 21), temas):
+for z, giro, temas in ((391, 0, ("clasica", "animales", "objetos", "oceano", "clasica", "materiales")), (409, 180, ("materiales", "clasica", "creeper", "animales", "nether", "oceano"))):
+    for u, tema in zip((18, 21, 29, 32, 35, 38), temas):
         for x in (-u - 1, -u):
             for k in (z - 1, z):
                 for y in range(3):
@@ -168,18 +177,27 @@ for z, giro, temas in ((395, 0, ("clasica", "animales", "materiales")), (393, 18
         L.pon(-u, P + 5, z, "light[level=13]")
         meta["suerte"]["maquinas"].append({"x": -u, "y": P + 1, "z": z, "giro": giro, "tema": tema, "apuesta": apuestas[tema]})
 casino = meta["casino"] = {"megaloot": [], "veta": [], "caidas": [], "veintiuna": [], "ruletas": []}
-for z, giro, fondo_ in ((394, 0, 392), (406, 180, 407)):
-    panel(-1, 28, 33, fondo_, 6)
-    choca_giro(-31, z, giro, 4, 2, 4, "tablas")
-    casino["veta"].append({"x": -31, "y": P + 1, "z": z, "giro": giro})
-    L.pon(-31, P + 6, z + (2 if giro == 0 else -2), "light[level=14]")
-sofa(-1, 28, 33, 391, "north")
-sofa(-1, 28, 33, 408, "south")
-for z, giro, fondo_ in ((392, 0, 391), (408, 180, 408)):  # al fondo, junto a la salida al jardín, otras dos de La Caída
-    panel(-1, 35, 38, fondo_, 7)
-    choca_giro(-37, z, giro, 4, 1.42, 5, "tablas")
-    casino["caidas"].append({"x": -37, "y": P + 1, "z": z, "giro": giro})
-    L.pon(-37, P + 7, z + (2 if giro == 0 else -3), "light[level=14]")
+
+
+def maquina(cual, x, y, z, giro, fondo_=None):
+    """La Veta («veta») o La Caída («caidas»). `x`, `z`: su centro. `giro`: 0, mira al sur; 90, al oeste; 180, al norte. `fondo_`: la fila de la mampara que lleva detrás, si la lleva."""
+    alto_, hondo = (4, 2) if cual == "veta" else (5, 1.42)
+    if fondo_ is not None:
+        panel(1 if x > 0 else -1, abs(x) - 2, abs(x) + 1, fondo_, alto_ + 2, y - 1)
+    choca_giro(x, z, giro, 4, hondo, alto_, "tablas", y)
+    casino[cual].append({"x": x, "y": y, "z": z, "giro": giro})
+    dx, dz = {0: (0, 2), 90: (-3, 0), 180: (0, -3)}[giro]
+    L.pon(x + dx, y + alto_ + 1, z + dz, "light[level=14]")
+
+
+maquina("veta", -25, P + 1, 409, 180, 410)
+for z in (394, 406):  # una a cada lado del paso a la rotonda, mirando a la sala
+    maquina("caidas", -16, P + 1, z, 90)
+for u in range(17, 39, 3):  # luz baja y repartida: la de los faroles no llega al suelo, y con sombreadores las dos alas quedaban a oscuras
+    for z in (394, 399, 405):
+        L.si_libre(-1 - u, P + 3, z, "light[level=15]")
+    for z in (397, 402):
+        L.si_libre(u, P + 3, z, "light[level=15]")
 
 # --- Ala este: tres mesas de Veintiuna, una ruleta y la barra; hay más mesas en las terrazas ------------------------------------------------------------
 def veintiuna(x, y, z, giro, lejos_=1.65):
@@ -372,11 +390,11 @@ for sg in (1, -1):
                 L.pon(X_(u + i), PA + 1, z, "spruce_planks")
                 L.pon(X_(u + i), PA + 2, z, ("flowering_azalea_leaves" if i == 1 else "azalea_leaves") + HOJA)
             L.pon(X_(u + 1), PA + 3, z, "azalea_leaves" + HOJA)
-    for u, z in ((34, 394), (34, 405)) if sg < 0 else ((20, 394), (27, 394)):
-        for z in (z,):
-            md.sombrilla(L, X_(u), PA + 1, z, "red")
-            for i, mira in ((-2, "west"), (2, "east")):
-                L.si_libre(X_(u) + i, PA + 1, z, f"mangrove_stairs[facing={mira},half=bottom,shape=straight]")
+    for u, z in ((34, 405),) if sg < 0 else ((20, 394), (27, 394)):
+        md.sombrilla(L, X_(u), PA + 1, z, "red")
+        for i, mira in ((-2, "west"), (2, "east")):
+            L.si_libre(X_(u) + i, PA + 1, z, f"mangrove_stairs[facing={mira},half=bottom,shape=straight]")
+maquina("veta", -35, PA + 1, 393, 0, 391)  # la otra La Veta, al aire libre
 toldo(-1, 17, 30, 391, 396)
 for u in (20, 27):
     veintiuna(-1 - u, PA + 1, 393.75, 0)
@@ -526,7 +544,7 @@ for j, fila in enumerate(CERDO):
             L.pon(FONDO_X + 1, y, z, CARA[c])
         if c == "O" and 1 < i < 10:  # la visera
             L.pon(FONDO_X + 1, y, z, "red_wool_slab[type=bottom]")
-for k in range(4):  # la grada, con toldo
+for k in range(4):  # la grada, con un toldo que deja ver el cartel entero de pie en la última fila
     for x in range(51, 72):
         for y in range(P + 1, P + 1 + k):
             L.pon(x, y, 408 + k, "smooth_quartz")
@@ -534,36 +552,45 @@ for k in range(4):  # la grada, con toldo
 for x in range(50, 73):
     for y in range(P + 1, P + 6):
         L.pon(x, y, 412, TABLA if y < P + 5 else "smooth_quartz")
-    for n, (y, z) in enumerate(((P + 8, 407), (P + 8, 408), (P + 9, 409), (P + 9, 410), (P + 10, 411), (P + 10, 412))):
+    for n, (y, z) in enumerate(((P + 9, 407), (P + 9, 408), (P + 10, 409), (P + 10, 410), (P + 11, 411), (P + 11, 412))):
         L.pon(x, y, z, "red_wool" if (x // 2) % 2 else "white_wool")
 for x in (50, 57, 65, 72):
-    for y in range(P + 6, P + 10):
+    for y in range(P + 6, P + 11):
         L.pon(x, y, 412, "quartz_pillar[axis=y]")
-    for y in range(P + 1, P + 8) if x in (50, 72) else ():
+    for y in range(P + 1, P + 9) if x in (50, 72) else ():
         L.pon(x, y, 407, "quartz_pillar[axis=y]")
-for x in (43, 77):
-    md.farola(L, x, P + 1, 390)
-# Enfrente de la grada, el marcador: el juego escribe en él la clasificación (MarcadorCarrera.java). Debajo se pasa andando.
-MARCA = (56, 66)
+for x, z in ((43, 390), (77, 387)):
+    md.farola(L, x, P + 1, z)
+# Enfrente de la grada, el cartel: el dibujo lo hace cartel_carrera.py y lo mueve el juego (MarcadorCarrera.java). Detrás se pasa andando.
+MARCA, CARTEL = (54, 68), range(P + 8, P + 15)
 for x in range(MARCA[0] - 1, MARCA[1] + 2):
     borde_x = x in (MARCA[0] - 1, MARCA[1] + 1)
-    for y in range(P + 1, P + 11) if borde_x else range(P + 5, P + 11):
-        L.pon(x, y, 390, VIGA("y") if borde_x and y < P + 10 else GRANA if y in (P + 5, P + 10) and not borde_x else ORO if borde_x else "black_concrete")
-        if y > P + 4:  # la espalda, de madera
-            L.pon(x, y, 389, VIGA("y") if borde_x else VIGA("x") if y in (P + 5, P + 10) else TABLA)
+    for y in CARTEL:
+        L.pon(x, y, 390, ORO if borde_x and y in (CARTEL[0], CARTEL[-1]) else VIGA("y") if borde_x else "black_concrete")
+        L.pon(x, y, 389, VIGA("y") if borde_x else VIGA("x") if y in (CARTEL[0], CARTEL[-1]) else TABLA)  # la espalda, de madera
     for z in (388, 389, 390, 391):
-        L.pon(x, P + 11, z, f"{'red' if x // 2 % 2 else 'white'}_wool_slab[type=bottom]")
-casino["marcador"] = {"x": (MARCA[0] + MARCA[1] + 1) / 2, "y": P + 6, "z": 391.06, "giro": 0, "ancho": MARCA[1] - MARCA[0] + 1, "alto": 4}
-# El podio, a la vista de la grada y del palco: oro, plata y cobre.
-PODIO = ((50, 2, ORO), (48, 1, "iron_block"), (52, 0.5, "waxed_copper_block"))
+        L.pon(x, CARTEL[-1] + 1, z, f"{'red' if x // 2 % 2 else 'white'}_wool_slab[type=bottom]")
+    for y in range(P + 1, CARTEL[0]):  # el telón del podio y, encima, sus bombillas
+        L.pon(x, y, 390, VIGA("y") if borde_x else GRANA if y == CARTEL[0] - 1 and x % 2 else "ochre_froglight[axis=y]" if y == CARTEL[0] - 1 else "red_wool" if x % 2 else "red_concrete")
+    camina[idx(x, 390)] = False
+casino["marcador"] = {"x": (MARCA[0] + MARCA[1] + 1) / 2, "y": CARTEL[0], "z": 391.03, "giro": 0, "ancho": MARCA[1] - MARCA[0] + 1, "alto": len(CARTEL)}
+# El podio, debajo: oro, plata y cobre, más altos que la valla para que se vean desde cualquier asiento.
+PODIO = ((60, 4, ORO), (57, 3, "iron_block"), (63, 2, "waxed_copper_block"))
 for x0, alto, tapa in PODIO:
-    for x in (x0, x0 + 1):
-        for z in (390, 391):
-            for y in range(int(alto - 0.5)):
-                L.pon(x, P + 1 + y, z, "smooth_quartz")
-            L.pon(x, P + 1 + int(alto - 0.5), z, tapa if alto >= 1 else "waxed_cut_copper_slab[type=bottom]")
+    for x in range(x0, x0 + 3):
+        for z in (391, 392):
+            for y in range(alto):
+                L.pon(x, P + 1 + y, z, tapa if y == alto - 1 else "smooth_quartz")
+            camina[idx(x, z)] = False
+for x in range(56, 67):  # delante, cristal en vez de valla, para que se vean los tres escalones
+    L.pon(x, P + 1, CALLE0 - 1, "glass_pane" if 56 < x < 66 else "smooth_quartz")
+for lado in (-1, 1):
+    for dx, z, y, b in ((7, 391, 1, "hay_block[axis=y]"), (7, 391, 2, "hay_block[axis=x]"), (6, 391, 1, "hay_block[axis=x]"), (7, 392, 1, "hay_block[axis=z]"), (7, 392, 2, "lantern[hanging=false]"), (6, 392, 1, "potted_red_tulip")):
+        L.pon(61 + lado * dx, P + y, z, b)
+        camina[idx(61 + lado * dx, z)] = False
+    L.si_libre(61 + lado * 5, P + 6, 392, "light[level=15]")
 # Banderas con el color de cada calle, y balas de paja para mirar desde la valla.
-for k, x in enumerate((53, 55, 57, 65, 67, 69)):
+for k, x in enumerate((50, 52, 54, 68, 70, 72)):
     L.pon(x, P + 2, CALLE0 - 1, "pale_oak_fence")
     L.pon(x, P + 3, CALLE0 - 1, f"{TINTE_CALLE[k]}_banner[rotation=0]")
 for x, y, b in ((71, 1, "hay_block[axis=x]"), (72, 1, "hay_block[axis=x]"), (73, 1, "hay_block[axis=z]"), (72, 2, "hay_block[axis=z]"), (74, 1, "barrel[facing=up]"), (74, 2, "lantern[hanging=false]"),
@@ -573,8 +600,8 @@ for x in range(46, 77, 6):
     for z in (390, 396, 402, 407):
         L.si_libre(x, P + 6, z, "light[level=13]")
 for x in (54, 61, 68):  # faroles bajo el toldo de la grada
-    L.pon(x, P + 8, 409, "lantern[hanging=true]")
-    L.pon(x, P + 7, 410, "light[level=14]")
+    L.pon(x, P + 9, 409, "lantern[hanging=true]")
+    L.pon(x, P + 8, 410, "light[level=14]")
 for z in (396, 403):
     L.si_libre(FONDO_X, P + 6, z, "light[level=14]")
 # La taquilla, en la pared del ala, bajo un toldo: se apuesta donde se corre.
@@ -584,7 +611,33 @@ for z in range(405, 411):
     for x in (41, 42, 43):
         L.pon(x, P + 7 - (x == 43), z, f"{'red' if z // 2 % 2 else 'white'}_wool_slab[type={'top' if x == 43 else 'bottom'}]")
     L.pon(42, P + 5, z, "light[level=14]")
-casino["podio"] = [{"x": x0 + 1, "y": P + 1 + alto, "z": 391} for x0, alto, _ in PODIO]
+# El paseo cubierto de al lado (artes.py) pasaba por donde está la pista: aquí recupera las columnas, el larguero y las flores de ese lado, copiados de su gemelo del oeste.
+# Entre columna y columna se entra a las carreras. Donde está el cerdo, las costillas descansan en su espalda.
+CERDO_Z = range(CALLE0 - 1, CALLE0 + 12)
+for z in range(386, 409):
+    for x in range(74, 78) if z not in CERDO_Z else ():
+        for y in range(P + 1 if z in COSTILLAS else P + 4, P + 12):
+            b = L.ver(-1 - x, y, z)
+            if "quartz" in b or y > P + 3 and b != "air":  # las plantas del suelo, no: por aquí se pasa
+                L.pon(x, y, z, reflejar(b))
+                if y == P + 1:
+                    camina[idx(x, z)] = False
+for z in range(386, 409):
+    L.pon(78, P, z, LOSA.get("borde", "borde"))
+for z in CERDO_Z:
+    L.pon(78, P + 9, z, "quartz_pillar[axis=z]")
+    L.pon(77, P, z, "grass_block")
+    L.pon(77, P + 1, z, ("azalea", "fern", "flowering_azalea", "fern")[z % 4])
+    camina[idx(77, z)] = False
+    if z in COSTILLAS:
+        for y in range(P + 1, P + 9):
+            L.pon(78, y, z, "smooth_quartz" if y == P + 1 else "quartz_pillar[axis=y]")
+        camina[idx(78, z)] = False
+for j, fila in enumerate(("sss..", "s.s..", "..sss")):  # el rabo
+    for i, c in enumerate(fila):
+        if c == "s":
+            L.pon(78, P + 7 - j, 398 + i, "stripped_cherry_log[axis=y]")
+casino["podio"] = [{"x": x0 + 1.5, "y": P + 1 + alto, "z": 392, "alto": alto} for x0, alto, _ in PODIO]
 casino["pista"] = {"y": P + 1, "casa": 46.5, "meta": 49, "vuelta": VUELTA, "vallas": [x + 0.5 for x in VALLAS], "alto": 0.5, "barro": [BARRO[0], BARRO[-1] + 1], "z": CALLE0 + 1, "entre": 2, "calles": 6}
 
 # --- Los adornos: esculturas quietas (AdornosCasino.java) --------------------------------------------------------------------------------------------------

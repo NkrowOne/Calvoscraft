@@ -1,0 +1,1 @@
+{"textures":{"t":"calvoscraft:item/suerte/podio","particle":"calvoscraft:item/suerte/podio"},"elements":[{"from":[-16.0,-2.666666666666666,8],"to":[32.0,18.666666666666664,8],"shade_direction_override":"up","faces":{"north":{"uv":[0,0,16,16],"texture":"#t"}}}]}

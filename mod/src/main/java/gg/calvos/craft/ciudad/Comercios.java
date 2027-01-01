@@ -38,7 +38,9 @@ final class Comercios {
 	private static final int ATRIL_SE_VE = 9;
 	private static final double ALTO_ATRIL = 1.75;
 	private static final float LETRA_ATRIL = 0.8F;
-	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15);
+	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15), PLENA = new Brightness(15, 15);
+	/** El giro que endereza los modelos acostados, que se dibujan con toda la luz (`acuesta`, en generar_rotulos.py). */
+	private static final float TUMBA = (float) Math.toRadians(-46);
 
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
@@ -169,11 +171,11 @@ final class Comercios {
 	/** El rótulo dibujado. El texto que lleva debajo solo lo ve quien juega sin los gráficos del servidor (Vida). */
 	static void rotulo(ServerLevel nivel, JsonObject neon) {
 		JsonObject m = neon.getAsJsonObject("m");
-		boolean dentro = m.has("dentro");
+		boolean dentro = m.has("dentro"), plena = m.has("plena");
 		String modelo = m.get("n").getAsString();
 		double x = de(dentro ? neon : m, "x"), y = de(m, "y"), z = de(dentro ? neon : m, "z");
 		float giro = (float) de(neon, "giro"), escala = (float) (de(m, "ancho") / 3);
-		quieta(nivel, modelo, x, y, z, frente(giro), escala, dentro ? 0.35F : 1.1F, dentro ? DENTRO : CALLE, Adorno::conGraficos);
+		quieta(nivel, modelo, x, y, z, plena ? frente(giro).rotateX(TUMBA) : frente(giro), escala, dentro ? 0.35F : 1.1F, plena ? PLENA : dentro ? DENTRO : CALLE, Adorno::conGraficos);
 		enBedrock(nivel, modelo, x, y, z, giro, j -> true);
 	}
 
@@ -215,7 +217,8 @@ final class Comercios {
 		Vida.Pieza bedrock = enBedrock(nivel, modelo, x, y, z, giro, veBedrock), java;
 		if (modo.isEmpty()) {
 			Quaternionf q = frente(giro);
-			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : q, escala, vista, DENTRO, ve);
+			boolean plena = o.has("plena");
+			java = quieta(nivel, modelo, x, y, z, o.has("tumbada") ? q.rotateX((float) Math.toRadians(-90)) : plena ? q.rotateX(TUMBA) : q, escala, vista, plena ? PLENA : DENTRO, ve);
 		} else {
 			float tramo = o.has("tramo") ? (float) de(o, "tramo") : 0, medio = 1.5F * escala;
 			java = mueve(nivel, modelo, x, y - medio, z, vista, 3 * escala * 1.42F + 2 * tramo, 2 * medio, ve, o.has("calle"), p -> new Movil(p, modo, giro, escala, tramo, medio, o.has("lejos") ? de(o, "lejos") : LEJOS));

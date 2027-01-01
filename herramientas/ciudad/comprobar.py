@@ -385,12 +385,18 @@ def comprobar(archivo):
                 alto = sitio[0]
                 for j in range(alto, alto + 3):
                     b = c.bloque(qx, j, qz)
-                    if b.split("[")[0] not in ("air", "light") and not (j == alto and b.endswith("_slab[type=bottom]")) and not (j == alto + 2 and b.startswith("lantern")):
+                    if b.split("[")[0] not in ("air", "light") and not (j == alto and b.endswith(("_slab[type=bottom]", "_carpet"))) and not (j == alto + 2 and b.startswith("lantern")):
                         anotar("puertas con algo delante", f"{e['n']} {(qx, j, qz)} {b}")
     for p in c.meta["parcelas"]:
         n = c.num(p["x"] + p["l"] // 2 - 1, p["y"] + 1, p["z"] + p["l"] + 1)
         if llega[n] < 0 and llega[n + c.W.shape[2]] < 0 and llega[n - c.W.shape[2]] < 0:
             anotar("parcelas a las que no se llega", str(p["id"]))
+
+    # Todas las plantas del Party Club Sahur: se llega a cada asiento por su escalera.
+    for x, y, z, _ in c.meta.get("fiesta", {}).get("asientos", ()):
+        x, y, z = (int(np.floor(v)) for v in (x, y, z))
+        if all(andando[c.num(x + i, y + h, z + k)] < 0 for i in (-1, 0, 1) for k in (-1, 0, 1) for h in (-1, 0, 1)):
+            anotar("asientos a los que no se llega", str((x, y, z)))
 
     # 2. Sitios de los que no se sale.
     for g in grupos(c, np.flatnonzero((llega >= 0) & (vuelve < 0))):

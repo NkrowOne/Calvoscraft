@@ -221,7 +221,15 @@ public final class Comandos {
 			.then(literal("silencio").executes(c -> con(c, (j, x) -> Perfil.silencio(j))))
 			.then(literal("aviso").then(argument("cual", StringArgumentType.word()).executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), false)))
 				.then(literal("discord").executes(c -> con(c, (j, x) -> Perfil.aviso(j, StringArgumentType.getString(x, "cual"), true))))))
-			.then(literal("viajar").executes(c -> con(c, (j, x) -> Perfil.viajar(j))))
+			.then(literal("postes").executes(c -> con(c, (j, x) -> Perfil.postes(j))))
+			.then(
+				literal("correo").executes(c -> con(c, (j, x) -> MenuEnvios.correo(j)))
+					.then(literal("escribir").executes(c -> con(c, (j, x) -> MenuEnvios.escribir(j, null))))
+					.then(
+						argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> MenuEnvios.escribir(j, StringArgumentType.getString(x, "jugador"))))
+							.then(argument("mensaje", StringArgumentType.greedyString()).executes(c -> con(c, (j, x) -> MenuEnvios.enviar(j, StringArgumentType.getString(x, "jugador"), StringArgumentType.getString(x, "mensaje")))))
+					)
+			)
 			.then(literal("misiones").executes(c -> con(c, (j, x) -> MenuMisiones.libreta(j))))
 			.then(literal("semana").executes(c -> con(c, (j, x) -> MenuPerfil.semana(j))))
 			.then(literal("progresos").executes(c -> con(c, (j, x) -> MenuPerfil.progresos(j))))
@@ -275,6 +283,8 @@ public final class Comandos {
 				.then(literal("pase").executes(c -> desdeCasa(c, (j, x) -> Fiesta.pase(j))))
 				.then(opcion("bebida", Fiesta::beber))
 				.then(opcion("votar", Fiesta::votar))
+				.then(literal("pinchar").executes(c -> desdeCasa(c, (j, x) -> Cabina.explicar(j))).then(literal("ya").executes(c -> desdeCasa(c, (j, x) -> Cabina.empezar(j)))))
+				.then(literal("botella").executes(c -> desdeCasa(c, (j, x) -> Reservado.pedir(j))))
 				.then(opcion("bailar", Baile::empezar))
 				.then(opcion("marcas", Baile::marcas))
 		);
@@ -672,6 +682,7 @@ public final class Comandos {
 		boolean oculto = !Amigos.oculto(j);
 		Amigos.ocultar(j, oculto);
 		j.sendSystemMessage(Texto.aviso(oculto ? "&eTus amigos ya no te ven en el mapa, ni tú a ellos. &fPara volver a aparecer, escribe &e/amigos mapa" : "&aTus amigos vuelven a verte en el mapa, y tú a ellos."));
+		Necesita.avisar(j, Necesita.Experiencia.MAPA);
 	}
 
 	private static void dejar(ServerPlayer j, Plano.Parcela p, boolean seguro) {

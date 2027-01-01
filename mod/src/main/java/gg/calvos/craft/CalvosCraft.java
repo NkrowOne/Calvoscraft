@@ -1,5 +1,6 @@
 package gg.calvos.craft;
 
+import gg.calvos.craft.ciudad.Altavoz;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
@@ -47,6 +48,7 @@ import gg.calvos.craft.juego.Explora;
 import gg.calvos.craft.juego.Ganadores;
 import gg.calvos.craft.juego.Feria;
 import gg.calvos.craft.juego.Fiesta;
+import gg.calvos.craft.juego.Mareo;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
@@ -64,6 +66,7 @@ import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
+import gg.calvos.craft.juego.Necesita;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
@@ -114,6 +117,7 @@ import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
 import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
+import gg.calvos.craft.red.MareoPayload;
 import gg.calvos.craft.red.TecladoPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -171,6 +175,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -334,8 +339,10 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Ambientes.tick(s);
 			Suerte.tick(s);
 			Fiesta.tick(s);
+			Mareo.tick(s);
 			MusicaFiesta.tick(s);
 			Servicios.tick(s);
+			Altavoz.tickTodos(); // Después de los que ponen música.
 			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
 		});
@@ -386,6 +393,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			AccesoLauncher.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());
+			Necesita.olvidar(j.getUUID());
 			Lugares.olvidar(j.getUUID());
 			TituloVisible.salir(j);
 			if (MUSICA) {

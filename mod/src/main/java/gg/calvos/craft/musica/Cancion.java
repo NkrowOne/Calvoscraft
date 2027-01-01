@@ -1,0 +1,148 @@
+package gg.calvos.craft.musica;
+
+/** Una canción para tocar con ella: la base suena sola y, encima, la parte grabada del jugador ({@link Grabada}), solo mientras la toca. Ver {@link ConCancion}. */
+public final class Cancion implements Instrumento {
+	/** Lo que tarda en irse la base al dejarla, por muestra, y lo que puede ir descolocada antes de llevarla a su sitio. */
+	private static final float SE_VA = .00006F;
+	private static final int DESCOLOCADA = 4400, EMPALME = 1300;
+	/** Lo que suenan la base y lo grabado: juntos, como el resto de la música del juego. */
+	private static final float BASE = .53F, SUYA = .62F;
+
+	/** Lo que hay que tener abierto: estéreo, alternas. @param suya la parte del jugador, o null si la toca con su instrumento de siempre */
+	public record Audio(short[] base, short[] suya) {
+	}
+
+	/** De dónde sale el sonido, que se abre aparte: null mientras no está. */
+	public interface Fuente {
+		Audio audio();
+	}
+
+	private final Fuente fuente;
+	/** De cinco en cinco, en milésimas: cuándo empieza, lo que dura, la nota, y entre cuándo y cuándo se sostiene, desde su principio. */
+	private final int[] notas;
+	private final boolean ritmo;
+	private Grabada grabada;
+	private volatile boolean anda;
+	private volatile int pos;
+	/** Adónde hay que llevarla, o -1. */
+	private volatile int adonde = -1;
+	private int iba, cruce;
+	private float base;
+	/** Lo último que se ha pedido. */
+	private volatile boolean suena;
+	private volatile float altura, fuerza;
+
+	/** @param ritmo si la parte grabada lleva el ritmo, como una guitarra que rasguea; @param notas las suyas, o ninguna si no hay parte grabada */
+	public Cancion(Fuente fuente, boolean ritmo, int... notas) {
+		this.fuente = fuente;
+		this.ritmo = ritmo;
+		this.notas = notas;
+	}
+
+	/** Si la parte del jugador sale de una grabación. */
+	public boolean grabada() {
+		return this.notas.length > 0;
+	}
+
+	private static int muestras(int ms) {
+		return (int) (ms * (long) HZ / 1000);
+	}
+
+	/** La pone en ese momento, o deja que siga si ya va por ahí. @param ms en milésimas */
+	public void situar(int ms) {
+		int p = muestras(ms);
+		if (!this.anda || Math.abs(p - this.pos) > DESCOLOCADA) {
+			this.adonde = p;
+		}
+		this.anda = true;
+	}
+
+	/** La deja: se va apagando. */
+	public void dejar() {
+		this.anda = false;
+	}
+
+	public boolean anda() {
+		return this.anda;
+	}
+
+	/** Por dónde va lo que se está preparando, en milésimas: aún no se oye. */
+	public int va() {
+		return (int) (this.pos * 1000L / HZ);
+	}
+
+	@Override
+	public void gesto(byte que, int n, float fuerza, float dobla) {
+		if (que == NOTA) {
+			this.altura = n + dobla;
+			this.fuerza = fuerza;
+			this.suena = true;
+		} else if (que == CALLA) {
+			this.suena = false;
+		}
+	}
+
+	private Grabada abrir(short[] suya) {
+		Grabada.Nota[] l = new Grabada.Nota[this.notas.length / 5];
+		for (int i = 0; i < l.length; i++) {
+			int ini = muestras(this.notas[5 * i]);
+			l[i] = new Grabada.Nota(ini, ini + muestras(this.notas[5 * i + 1]), this.notas[5 * i + 2], ini + muestras(this.notas[5 * i + 3]), ini + muestras(this.notas[5 * i + 4]));
+		}
+		return new Grabada(suya, this.ritmo, l);
+	}
+
+	private static float de(short[] x, int i, int oido) {
+		i = 2 * i + oido;
+		return i < 0 || i >= x.length ? 0 : x[i] * (BASE / 32768);
+	}
+
+	@Override
+	public void genera(float[] izq, float[] der, int cuantas) {
+		Audio a = this.fuente.audio();
+		for (int i = 0; i < cuantas; i++) {
+			izq[i] = der[i] = 0;
+		}
+		int p = this.pos;
+		if (this.adonde >= 0) {
+			this.iba = p;
+			this.cruce = this.base > .01F ? EMPALME : 0;
+			p = this.adonde;
+			this.adonde = -1;
+		}
+		boolean anda = this.anda;
+		if (a != null) {
+			if (a.suya != null && this.grabada()) {
+				if (this.grabada == null) {
+					this.grabada = this.abrir(a.suya);
+				}
+				if (this.suena) {
+					this.grabada.toca(this.altura, this.fuerza, p);
+				} else {
+					this.grabada.calla();
+				}
+				this.grabada.genera(izq, der, cuantas, p, SUYA);
+			}
+			if (anda || this.base > 1e-4F) {
+				for (int i = 0; i < cuantas; i++) {
+					this.base += ((anda ? 1 : 0) - this.base) * (anda ? .004F : SE_VA);
+					float k = this.cruce > 0 ? this.cruce-- / (float) EMPALME : 0;
+					izq[i] += this.base * (de(a.base, p + i, 0) * (1 - k) + (k > 0 ? de(a.base, this.iba + i, 0) * k : 0));
+					der[i] += this.base * (de(a.base, p + i, 1) * (1 - k) + (k > 0 ? de(a.base, this.iba + i, 1) * k : 0));
+				}
+				this.iba += cuantas;
+			}
+		}
+		if (anda || this.base > 1e-4F) {
+			p += cuantas;
+		}
+		this.pos = p;
+		if (anda && a != null && p > a.base.length / 2) {
+			this.anda = false;
+		}
+	}
+
+	@Override
+	public boolean callada() {
+		return !this.anda && !this.suena && this.base < 1e-4F && (this.grabada == null || this.grabada.callada());
+	}
+}

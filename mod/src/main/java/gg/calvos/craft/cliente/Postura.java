@@ -147,6 +147,9 @@ public enum Postura {
 
 	/** Como lo ven los demás. @return si ya no hay que dibujar lo que lleva en la mano */
 	public static boolean pintar(AvatarRenderState s, EntityModel<?> modelo, HumanoidArm brazo, PoseStack pose, SubmitNodeCollector salida, int luz) {
+		if (modelo instanceof PlayerModel m && Agarre.pintar(s, m, brazo == HumanoidArm.RIGHT, pose, salida, luz)) {
+			return true;
+		}
 		Toque t = s.getData(Manos.TOQUE);
 		if (t == null || t.postura == null || !(modelo instanceof PlayerModel m)) {
 			return false;
@@ -182,6 +185,9 @@ public enum Postura {
 
 	/** Como lo ve quien lo toca. @param quita de 0 a 1, lo que falta para tenerlo en la mano */
 	public static boolean enPrimeraPersona(AvatarRenderState s, FirstPersonHandsAndItemsRenderState manos, InteractionHand mano, float quita, PoseStack pose, SubmitNodeCollector salida, int luz) {
+		if (s != null && !manos.isScoping && Agarre.enPrimeraPersona(s, mano == InteractionHand.MAIN_HAND, quita, pose, salida, luz)) {
+			return true;
+		}
 		Toque t = s == null || manos.isScoping ? null : s.getData(Manos.TOQUE);
 		if (t == null || t.postura == null && !s.isUsingItem) {
 			return false;

@@ -74,7 +74,7 @@ final class Titulos {
 			case "Misiones" -> "vecinos";
 			case "Misiones semanales" -> "clasificacion";
 			case "Progresos" -> "progresos";
-			case "¿A qué lugar quieres ir?", "Viajar" -> "poste";
+			case "¿A qué lugar quieres ir?", "Viajar", MenuPostesCerca.TITULO -> "poste";
 			case Taller.TITULO, "Vitrina del día" -> "taller";
 			case "Vender un objeto" -> "mercado";
 			case "Tu tumba" -> "tumba";
@@ -109,12 +109,12 @@ final class Titulos {
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Permisos.TITULO, Permisos.BUSCAR, Ambientes.TITULO, MenuPaseo.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
-			case "Tragaperras", "El bote", "Megaloot", "La Veta", "La Caída", "Cómo conseguir monedas", "Monedas", MenuMonedas.TITULO -> "monedas";
+			case "Tragaperras", "El bote", "Megaloot", "La Veta", "La Caída", "Cómo conseguir monedas", "Monedas", MenuEnvios.MONEDAS, MenuMonedas.TITULO -> "monedas";
 			case "Veintiuna" -> "veintiuna";
 			case "Ruleta", "Rueda de la suerte" -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
 			case "Bazar" -> "bazar";
-			case "Sala de Fiestas", "Sala VIP", "Barra VIP", "Coctelería", "Cabina", "Máquina de baile" -> "fiesta";
+			case "Party Club Sahur", "Sala VIP", "Barra VIP", "Coctelería", "Reservado", "Cabina", "Pinchar en La Pista", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
 			case "Pizza Calva" -> "comida";
@@ -136,11 +136,13 @@ final class Titulos {
 			case "Guía de administración" -> "libro";
 			case "Mi perfil · Progreso" -> "progresos";
 			case "Mi perfil · Mi casa" -> "parcela";
-			case "Mi perfil · Ciudad" -> "poste";
+			case "Mi perfil · Ciudad", "Mi perfil · Tiendas y lugares" -> "poste";
+			case "Mi perfil · Fuera de la ciudad" -> "salvaje";
+			case MenuEnvios.CORREO, MenuEnvios.ESCRIBIR -> "mapa_correo";
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
-			default -> t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> Necesita.figura(t) != null ? Necesita.figura(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
