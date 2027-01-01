@@ -1030,6 +1030,8 @@ def figura(molde, cual=0):
     f.muelle("cuerpo", "gz", 90, 13, giro=4.2, tope=15).muelle("cabeza", "gy", 120, 14, giro=5, tope=20)
     f.muelle("cola", "gx", 120, 6, frente=-3, sube=6, tope=35).onda("cola", "gz", 13, 1.7, 0.0, "quieto").onda("cola", "gz", 20, 4.1, 0.3, "anda").onda("cola", "gy", 16, 4.1, 0.05, "anda")
     f.onda("cabeza", "gx", 0.9, 0.55, 0.2, "quieto")
+    # El barro, encogido del todo mientras no haya pasado por el charco: así no se dibuja.
+    f.valor("limpio", [(0, {f"barro_{h}": dict(talla=1) for h in ("cuerpo", "cabeza")}), (1, {f"barro_{h}": dict(talla=0.01) for h in ("cuerpo", "cabeza")}, "lineal")])
 
     tripa = 0.4 - min(q[1] - r[1] for q, r, _ in FORMAS[cual]["tronco"])  # lo que puede bajar sin tocar el suelo
 
@@ -1139,6 +1141,8 @@ def figura(molde, cual=0):
         (0, {}), (0.16, {**c(0.0, gx=4, z=0.4), **cabeza(T + 8), **orejas(-0.5)}), (0.34, {**sentado(-0.3, -0.5), **cabeza(6), **orejas(-1.3)}, "golpe"), (0.46, {**sentado(0.5, -0.3), **cabeza(-6), **orejas(gacha)}, "frena"), (0.60, {**sentado(), **cabeza(-16, -4, -4), **orejas(gacha)}),
         (1.02, {**sentado(0.3, 0.0), **cabeza(-4, -4, -2), **orejas(gacha * 0.7)}), (1.42, {**sentado(-0.1, -1.4), **cabeza(-36, 3, 4), **orejas(gacha)}), (1.70, {**cabeza(-38, 4, 5)}), (1.92, {**cabeza(-24, 26, 9), **orejas(gacha, 0, 8)}), (2.2, {**sentado(0, -1.0), **cabeza(-26, 24, 8), **orejas(gacha)})],
         marcas={"sienta": 0.34, "suspira": 1.42}, entra=0.12, ondas=1, mirada=0)
+    # Mientras espera, un brinco suelto de alegría.
+    gesto("brinca", [(0, {}), *brinco(0.10, 1), (0.58, {**c(0.3, gx=2), **cabeza(T + 5, 4, -3), **orejas(0.3)}, "frena"), (0.80, {**c(0), **cabeza(T), **orejas(0), **posa})], marcas={"brinca": 0.17, "cae": 0.46}, planta=True, entra=0.1, ondas=0.6, mirada=0.5)
     # En el cajón: resopla, se agacha, escarba dos veces y se queda con la grupa temblando, a punto de salir.
     escarba = lambda a: [(a, {**pies(m0=(0, 2.8, -2.8)), **cabeza(-15, 5, 4)}), (a + 0.09, pies(m0=(0, 0.7, -2.2)), "golpe"), (a + 0.21, {**pies(m0=(0, 1.3, 3.2)), **cabeza(-20, -3, -3)}, "frena")]
     gesto("prepara", [
