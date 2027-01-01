@@ -12,20 +12,21 @@ def relativos(huesos):
 
 def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None):
     """Una Figura con esos huesos y, en cada uno, su pieza del molde, que tiene el centro en la articulación."""
+    molde.acabar()
     f = Figura(nombre, escala, ancho, alto)
     for h, (p, e) in relativos(huesos).items():
         f.hueso(h, p, e, cuelga=(cuelgan or {}).get(h))
     for h, l in molde.piezas.items():
         if l.caras:
-            if not np.allclose(molde.ejes[h], huesos[h][1]):
+            if not np.allclose(molde.articula[h], huesos[h][1]):
                 raise ValueError(f"{nombre}: la pieza {h} y su hueso no tienen el mismo eje")
-            f.pieza(h, f"criatura/{nombre}_{h}")
+            f.pieza(h, f"criatura/{nombre}_{h}", molde.ejes[h] - molde.articula[h])
     return f
 
 
 def mallas(nombre, molde):
     """modelo -> sus caras, para la vista previa."""
-    return {f"criatura/{nombre}_{h}": l.caras for h, l in molde.piezas.items() if l.caras}
+    return {f"criatura/{nombre}_{h}": l.caras for h, l in molde.acabar().piezas.items() if l.caras}
 
 
 def espejo(postura):
