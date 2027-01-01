@@ -118,15 +118,16 @@ def _cabeza(e, que=("cara", "ojos", "cejas", "corona")):
             e.pon(e.bola((s * 5.6, 23.2, -11.2), (1.5, 1.5, 0.9)), "ojo")
         if "cejas" in que or f"ceja{s}" in que:  # de mal humor
             e.pon(e.hueso((s * 2.3, 26.6, -13.4), (s * 10.6, 30.4, -12.6), 1.7, 1.3), "pezuna", 0.4)
+    cicatriz = lambda: e.tinta(e.hueso((8.6, 32, -13.4), (5.2, 16.6, -13.6), 0.7), "negro")  # le cruza un ojo, con su ceja
     if "cara" not in que:
-        return e
+        return cicatriz() if "ceja1" in que else e
     e.quita(e.bloque((0, 13.2, -13.6), (3.2, 4.6, 2.2), 0.7))
     e.tinta(e.bloque((0, 13.2, -12.6), (3.5, 4.9, 2.6), 0.7), "negro")
     for s in (-1, 1):
         e.quita(e.bloque((s * 4.7, 11.0, -13.6), (1.9, 3.4, 2.2), 0.7))
         e.tinta(e.bloque((s * 4.7, 11.0, -12.6), (2.2, 3.7, 2.6), 0.7), "negro")
         e.pon(e.tubo([(s * 5.2, 7.6, -13), (s * 5.6, 10.4, -14.4), (s * 5.2, 13.2, -14.2)], (1.3, 1.0, 0.3)), "hueso")  # los colmillos de abajo, que le asoman
-    e.tinta(e.hueso((8.6, 32, -13.4), (5.2, 16.6, -13.6), 0.7), "negro")  # una cicatriz en un ojo
+    cicatriz()
     e.pon(e.tubo([(-13.2, 24, 2), (-15, 21.6, 1), (-14.6, 19.4, 0.4)], (1.0, 0.7, 0.8)), "oro")  # un pendiente
     return e
 
