@@ -176,7 +176,7 @@ public final class Garra {
 		boolean mayor = q.columna == PAGA.length - 1, grande = gana >= GRANDE;
 		Vec3 p = m.boca();
 		q.caja.pagar();
-		q.fin = q.t + QUEDA;
+		q.fin = q.t + (mayor ? 80 : grande ? 40 : QUEDA);
 		m.dice("¡Tuyo!", true, gana);
 		m.chispas(p, mayor ? 90 : grande ? 40 : 14);
 		SonidoSuerte.sonar(m.delante(), q.quien, mayor ? "garra_dragon" : "garra_premio", grande ? 1 : 0.85F, 1, mayor ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : grande ? SoundEvents.PLAYER_LEVELUP : SoundEvents.NOTE_BLOCK_BELL.value());
