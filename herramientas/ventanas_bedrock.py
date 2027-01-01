@@ -23,7 +23,7 @@ MARCA = VENTANA + COLOR + HAY_SALDO + SALDO + FIGURA
 PESTANAS, ARTICULOS, POR_ARTICULO, COLUMNAS, TARJETAS, POR_FILA = 7, 48, 5, 4, 48, 6
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
-VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "listas", "partes")
+VENTANAS = ("tienda", "cuadro", "ruleta", "fichas", "franja", "listas", "partes")
 #: Lo que va delante de lo que se lee en un botón: su papel, si lleva precio («|» o «.») y el precio.
 PAPEL, HAY_PRECIO, PRECIO = 1, 1, 24
 BOTON = PAPEL + HAY_PRECIO + PRECIO
@@ -181,23 +181,30 @@ def con_scroll(contenido, tam, **mas):
         "$scroll_box_mouse_image_control": "server_form.calvos_barra", "$scroll_track_image_control": "server_form.calvos_carril"}}]}
 
 
-def etiqueta(papeles, fondo, tinta):
+def etiqueta(papel, fondo, tinta):
     """Lo de abajo de un artículo: su precio o, en siete letras como mucho y sin acentos, cómo está."""
-    es = " or ".join(f"({papel_} = '{p}')" for p in papeles)
-    return {f"etiqueta_{papeles}": imagen(fondo, ("100% - 12px", 11), **en("bottom_middle", 0, -5), layer=5, bindings=[vista(f"(({es}) and {hay_precio_})")])}, \
-        {f"precio_{papeles}": letra(precio_, tinta, 0.75, **en("bottom_middle", 0, -7), layer=7, bindings=[vista(precio_, "#text"), vista(f"({es})")])}
+    return {f"etiqueta_{papel}": imagen(fondo, ("100% - 12px", 11), **en("bottom_middle", 0, -5), layer=5, bindings=[vista(f"({papel_} = '{papel}')")])}, \
+        {f"precio_{papel}": letra(precio_, tinta, 0.75, **en("bottom_middle", 0, -7), layer=7, bindings=[vista(precio_, "#text"), vista(f"({papel_} = '{papel}')")])}
 
 
-def casilla():
-    """Un artículo en su estante. Al tocarlo sale su ficha; los de papel «d» no tienen: avisan al servidor."""
-    return si_hay([
-        {"$interruptor@server_form.calvos_interruptor": {"$toggle_group_forced_index": "$cual", "size": ["100% - 3px", "100% - 3px"], "layer": 2}},
+def casilla(k):
+    """Un artículo en su estante. Al tocarlo sale su ficha, que lo busca por su nombre: el interruptor va aquí y no en la plantilla, porque el juego no cambia una variable en el nombre de una pieza."""
+    return {f"casilla_{k}": {"collection_index": puesto(k), **si_hay([
+        {f"calvos_art_{k}@server_form.calvos_interruptor": {"$toggle_group_forced_index": k, "size": ["100% - 3px", "100% - 3px"], "layer": 2}},
+        {"lo_demas@server_form.calvos_articulo": {}},
+    ], size=[f"{100 / COLUMNAS:g}%", "100%"])}}
+
+
+def articulo():
+    """Lo que se ve de él encima del interruptor. Los de papel «d» no tienen ficha: avisan al servidor."""
+    return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
+        DEL_BOTON,
         {"directo": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = 'd')")], "layer": 3, "controls": [
             {"boton@common.button": tocar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")}]}},
         {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
-        {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 35), size=["100% - 8px", "default"], max_size=["100% - 8px", 16], text_alignment="center")},
+        {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 34), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center")},
         *etiqueta("a", "etiqueta", ORO), *etiqueta("r", "etiqueta", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
-    ], size=[f"{100 / COLUMNAS:g}%", "100%"])
+    ]}
 
 
 def puesto(k, cual=0):
@@ -239,9 +246,8 @@ def tienda():
             {"estantes": con_scroll("server_form.calvos_estantes", ["60%", "100% - 23px"], **en("bottom_left"))},
             {"fichas": {"type": "panel", "size": ["40% - 4px", "100% - 23px"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
         ], toldo=True),
-        "calvos_estantes": en_filas(66, filas, lambda f: (puesto(f * COLUMNAS), [
-            {f"casilla_{k}@server_form.calvos_casilla_de_tienda": {"collection_index": puesto(k), "$cual": k, "$interruptor": f"calvos_art_{k}"}} for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
-        "calvos_casilla_de_tienda": casilla(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(),
+        "calvos_estantes": en_filas(76, filas, lambda f: (puesto(f * COLUMNAS), [casilla(k) for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
+        "calvos_articulo": articulo(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(),
         "calvos_interruptor@common.toggle": {
             "$toggle_name": "calvos_articulos", "$radio_toggle_group": True, "$toggle_group_default_selected": -1, "$toggle_binding_type": "none", "$toggle_property_bag": {"#toggle_state": False},
             **{f"${a}_control": f"server_form.calvos_{'elegida' if a.startswith('checked') else 'casilla_encima' if a == 'unchecked_hover' else 'casilla'}"
@@ -256,8 +262,8 @@ def cuadro():
     tarjeta = si_hay([
         {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=["100% - 3px", "100% - 3px"])},
         {"avisa": imagen("casilla_elegida", ("100% - 3px", "100% - 3px"), layer=3, bindings=[es("s")])},
-        {"dibujo": dibujo(29, **en("top_middle", 0, 4))},
-        {"nombre": letra(texto_, SUAVE, 0.75, **en("top_middle", 0, 35), size=["100% - 7px", "default"], max_size=["100% - 7px", "100% - 41px"], text_alignment="center", line_padding=1)},
+        {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
+        {"nombre": letra(texto_, SUAVE, 0.75, **en("top_middle", 0, 34), size=["100% - 7px", "default"], max_size=["100% - 7px", "100% - 38px"], text_alignment="center", line_padding=1)},
         {"barra": {"type": "image", "size": ["100% - 14px", 4], **en("bottom_middle", 0, -5), "layer": 5, "bindings": [vista(precio_, "#texture"), vista(hay_precio_)]}},
         {"apagada": imagen("casilla_apagada", ("100% - 3px", "100% - 3px"), layer=9, bindings=[es("x")])},
     ])
@@ -267,7 +273,7 @@ def cuadro():
             {"pestanas": pestanas(PESTANAS)},
             {"tarjetas": con_scroll("server_form.calvos_tarjetas", ["100%", "100% - 23px"], **en("bottom_left"))},
         ]),
-        "calvos_tarjetas": en_filas(77, -(-TARJETAS // POR_FILA), lambda f: (PESTANAS + f * POR_FILA, [
+        "calvos_tarjetas": en_filas(83, -(-TARJETAS // POR_FILA), lambda f: (PESTANAS + f * POR_FILA, [
             {f"tarjeta_{k}@server_form.calvos_tarjeta": {"collection_index": PESTANAS + k, "size": [f"{100 / POR_FILA:.2f}%", "100%"]}} for k in range(f * POR_FILA, (f + 1) * POR_FILA)])),
     }
 
@@ -281,7 +287,9 @@ def fichas():
     volver = {"type": "stack_panel", "orientation": "horizontal", "size": [54, 17], **en("right_middle", -110, 2), "layer": 4, "collection_name": "form_buttons",
         "controls": [{"boton@server_form.calvos_pestana": {"size": ["100%", "100%"], "collection_index": 0}}]}
     return {
-        "calvos_fichas": marco("fichas", ["96%", "96%"], [500, 266], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}]),
+        # «franja», si son pocas: una sola fila, en una ventana más baja.
+        **{f"calvos_{cual}": marco(cual, ["96%", "96%"], [500, alto], [{"tarjetas": con_scroll("server_form.calvos_lista_de_fichas", ["100%", "100% + 3px"], **en("bottom_left"))}], frase=False, arriba=[{"volver": volver}])
+            for cual, alto in (("fichas", 266), ("franja", 178))},
         "calvos_lista_de_fichas": filas,
         # La lista de siempre, en estrecho, con el color y la figura de su tema.
         "calvos_listas": marco("listas", ["94%", "94%"], [320, 250], [{"dentro@server_form.long_form_panel": {}}], frase=False, nombre=(1.0, "100% - 74px")),
@@ -310,14 +318,17 @@ def ruleta():
     lado, alto, fuera = 30, 27, 23
 
     def casilla(n, x, y, ancho, alto, fondo, rotulo):
-        return {f"casilla_{n}@server_form.calvos_de_ruleta": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima"}}
+        return {f"casilla_{n}@server_form.calvos_de_ruleta": {"size": [ancho, alto], **en("top_left", x, y), "collection_index": n, "$rotulo": rotulo, "$fondo": UI + fondo, "$encima": UI + fondo + "_encima",
+            "$esquina": "top_left" if n < 37 else "left_middle", "$aparta": 4 if n < 37 else 8, "$baja": 4 if n < 37 else 0}}
     plantilla = {"type": "panel", "controls": [
         DEL_BOTON,
         {"boton@common.button": {**tocar("casilla", "casilla", "casilla", size=["100% - 2px", "100% - 2px"]), "controls": [
             {n: {"type": "image", "texture": t, "size": ["100%", "100%"]}} for n, t in (("default", "$fondo"), ("hover", "$encima"), ("pressed", "$encima"))]}},
-        {"rotulo": {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5}},
-        {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 1, 1), layer=6, bindings=[vista(hay_precio_)])},
-        {"cuanto": letra(precio_, TINTA, 0.6, **en("bottom_right", 1, -3), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
+        # Con una ficha encima, el número se aparta a la esquina.
+        {"rotulo": {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "bindings": [vista(f"(not {hay_precio_})")]}},
+        {"apartado": {"type": "label", "text": "$rotulo", "color": BLANCO, "shadow": False, "localize": False, "layer": 5, "visible": False, **en("$esquina", "$aparta", 0), "offset": ["$aparta", "$baja"], "bindings": [vista(hay_precio_)]}},
+        {"ficha": imagen("ruleta_ficha", (18, 18), **en("bottom_right", 0, 0), layer=6, bindings=[vista(hay_precio_)])},
+        {"cuanto": letra(precio_, TINTA, 0.6, **en("bottom_right", 0, -4), layer=8, size=[18, 8], max_size=[18, 8], text_alignment="center")},
     ]}
     tapete = [casilla(0, 0, 0, lado, 3 * alto, "ruleta_verde", "0")]
     for n in range(1, 37):

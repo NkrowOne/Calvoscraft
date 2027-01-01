@@ -475,8 +475,11 @@ public final class Baul extends SimpleContainer {
 			int faltan = h.baul.pendientes.size();
 			boolean sobra = h.casillas * h.paginas > h.baul.usables;
 			if (!dibujado(j)) {
-				String punto = Formularios.usa(j) ? " - " : " · ";
-				return Texto.de("&0Mi baúl&8" + punto + (h.paginas > 1 ? "Página " + (h.pagina + 1) + " de " + h.paginas : h.baul.usables + " huecos") + (faltan == 0 ? "" : punto + "Quedan " + faltan + " por entrar"));
+				String cual = h.paginas > 1 ? "Página " + (h.pagina + 1) + " de " + h.paginas : h.baul.usables + " huecos";
+				if (Formularios.usa(j)) { // El paquete de Bedrock lo reconoce por el nombre: herramientas/generar_contenedores_bedrock.py.
+					return Texto.de("&fMi baúl\n" + (faltan == 0 ? "&7" + cual : "&6Quedan " + faltan + " por entrar: haz sitio"));
+				}
+				return Texto.de("&0Mi baúl&8 · " + cual + (faltan == 0 ? "" : " · Quedan " + faltan + " por entrar"));
 			}
 			String frase = faltan == 1 ? "Queda 1 objeto por entrar: haz sitio" : faltan > 0 ? "Quedan " + faltan + " objetos por entrar: haz sitio"
 				: sobra ? "De las filas apagadas solo puedes sacar" : "Ábrelo desde cualquier punto de la ciudad";

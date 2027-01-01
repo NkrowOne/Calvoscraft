@@ -143,6 +143,47 @@ def letras():
         ruta.write_text(json.dumps({"namespace": espacio, **{r: {"color": LETRA} for r in rotulos}}) + "\n")
 
 
+#: Las cajas del servidor que se abren como un cofre: lo que lleva su título (Baul, Mochila y MenuEnvio), su figura y el color de su menú, como en juego/Titulos.java.
+CAJAS = {"baul": ("Mi ba", "baul", "7A4BB4"), "mochila": ("para llevar contigo", "perfil", "2F65AE"), "paquete": ("Paquete para", "paquetes", "A8703A")}
+
+
+def cajas():
+    """Su cabecera, con figura y color, encima de la del cofre. Se reconocen por el título: si el juego no lo reconociera, se vería la ventana de un cofre, con su título.
+
+    El nombre y la frase son los dos renglones del título. Dentro va otra vez el aspa, porque la cabecera tapa la del juego.
+    """
+    es = lambda texto: f"(not (($container_title - '{texto}') = $container_title))"
+    en = lambda cual, x=0, y=0: {"anchor_from": cual, "anchor_to": cual, "offset": [x, y]}
+    titulo = {"type": "label", "text": "$container_title", "localize": False, "color": [0.96, 0.97, 1.0], "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": False}
+
+    def cabecera(cual, movil):
+        texto, figura, color = CAJAS[cual]
+        imagen = {"type": "image", "texture": f"textures/ui/calvos/figura-{figura}", "keep_ratio": True, "layer": 3}
+        if movil:
+            return {"type": "image", "texture": f"textures/ui/calvos/banda_{color}", "size": ["100%", 27], **en("top_left"), "layer": 8, "visible": es(texto), "controls": [
+                {"inventario": {"type": "panel", "size": ["50%", "100%"], **en("top_left"), "controls": [{"letras@pocket_containers.generic_label": {"text": "chestScreen.header.player", "localize": True}}]}},
+                {"caja": {"type": "panel", "size": ["50%", "100%"], **en("top_right"), "controls": [
+                    {"figura": {**imagen, "size": [24, 24], **en("left_middle", 28, 0)}}, {"titulo": {**titulo, "font_scale_factor": 0.9, "size": ["100% - 86px", "default"], "max_size": ["100% - 86px", 21], **en("left_middle", 58, 0)}}]}},
+                {"cerrar@common.legacy_pocket_close_button": {"layer": 4}}]}
+        return {"type": "image", "texture": f"textures/ui/calvos/cabecera_{color}", "size": ["100%", 38], **en("top_left", 0, -18), "layer": 8, "visible": es(texto), "controls": [
+            {"figura": {**imagen, "size": [32, 32], **en("left_middle", 7, 0)}},
+            {"titulo": {**titulo, "font_scale_factor": 0.9, "size": ["100% - 68px", "default"], "max_size": ["100% - 68px", 32], **en("left_middle", 45, 0)}},
+            {"cerrar@common.close_button": {"layer": 4, **en("top_right", -4, 4)}}]}
+    return {f"calvos_{cual}{'_movil' if movil else ''}": cabecera(cual, movil) for cual in CAJAS for movil in (False, True)}
+
+
+def poner_cajas():
+    detras = lambda movil: {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{f"{cual}@chest.calvos_{cual}{'_movil' if movil else ''}": {}} for cual in CAJAS]}]}
+    for fichero, nuevas in (("chest_screen", {**cajas(), "small_chest_panel/root_panel": detras(False), "large_chest_panel/root_panel": detras(False)}), ("pocket_containers", {"header_area": detras(True)})):
+        ruta = g.BEDROCK / f"ui/{fichero}.json"
+        ruta.write_text(json.dumps({**json.loads(ruta.read_text()), **nuevas}, ensure_ascii=False) + "\n")
+    blanco = (255, 255, 255)
+    mezcla = lambda a, b, k: tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+    for _, _, c in CAJAS.values():
+        color = tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+        g.dibujo(f"banda_{c}", 8, 27, lambda d: g.caja(d, (0, 0, 8, 27), 0, blanco), 2, (mezcla(color, blanco, 0.06), mezcla(color, (0, 0, 0), 0.32), 1, 0, 27))
+
+
 if __name__ == "__main__":
     recolorear(SUPERFICIES, CHAPA)
     recolorear(ADORNOS, ARTE)
@@ -151,3 +192,4 @@ if __name__ == "__main__":
     recolorear(BOTONES, BOTON)
     piezas()
     letras()
+    poner_cajas()

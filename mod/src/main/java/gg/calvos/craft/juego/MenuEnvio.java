@@ -95,7 +95,8 @@ final class MenuEnvio extends ChestMenu {
 		int suyos = Math.min(CAJA.length, Paqueteria.suyos(j.getUUID(), para).size()), caben = Paqueteria.caben(j.getUUID(), para), libres = Paqueteria.libres(para);
 		String nombre = Parcelas.nombre(para);
 		if (!dibujado(j)) {
-			return Texto.de("&0Paquete para " + nombre);
+			// El paquete de Bedrock lo reconoce por cómo empieza: herramientas/generar_contenedores_bedrock.py.
+			return Texto.de(Formularios.usa(j) ? "&fPaquete para " + nombre + "\n&7Introduce " + (caben == 1 ? "un objeto" : "hasta " + caben + " objetos") + " y envíalo" : "&0Paquete para " + nombre);
 		}
 		MutableComponent t = MenuMisiones.cabecera(j, Paqueteria.FIGURA, "Nuevo paquete", "Introduce " + (caben == 1 ? "un objeto" : "hasta " + caben + " objetos") + " y envíalo.")
 			.append(LAMINA.pieza(LAMINA.datos.get("envio").getAsString()));

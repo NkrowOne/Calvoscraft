@@ -1,1 +1,1 @@
-{"namespace": "pocket_containers", "pocket_inventory_panel/header/label_row/label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "pocket_containers", "pocket_inventory_panel/header/label_row/label": {"color": [0.9, 0.94, 1.0]}, "header_area": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"baul@chest.calvos_baul_movil": {}}, {"mochila@chest.calvos_mochila_movil": {}}, {"paquete@chest.calvos_paquete_movil": {}}]}]}}

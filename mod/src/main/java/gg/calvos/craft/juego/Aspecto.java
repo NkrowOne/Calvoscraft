@@ -69,7 +69,7 @@ final class Aspecto {
 
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, y lo que se ve sin desplazarla. */
-	private static final int RENGLON = 50, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
+	private static final int RENGLON = 50, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, LARGO = 4;
 
 	/**
 	 * Si una lista queda mejor como tarjetas: tiene bastantes botones, y todos con su dibujo.
@@ -87,10 +87,14 @@ final class Aspecto {
 	/** Una lista de siempre con el color y la figura de su tema en la cabecera. Si el texto dejaría los botones fuera de la vista, va a su lado. */
 	static void lista(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
-		int renglones = Formularios.sinColor(texto).strip().lines().mapToInt(l -> Math.max(1, Math.ceilDiv(l.length(), RENGLON))).sum();
+		int renglones = renglones(texto, RENGLON);
 		boolean alLado = !botones.isEmpty() && renglones >= LARGO && renglones * ALTO + botones.size() * ALTO_BOTON > A_LA_VISTA;
 		boolean saldo = !nombre.equals(titulo.strip()) || alLado && LINEA_DE_SALDO.matcher(texto).find();
 		Formularios.lista(j, new Aspecto(j, alLado ? "partes" : "listas", cual, dibujada(cual), nombre, "").titulo(saldo), saldo ? LINEA_DE_SALDO.matcher(texto).replaceAll("").strip() : texto, botones, vale, alCerrar);
+	}
+
+	private static int renglones(String texto, int letras) {
+		return Formularios.sinColor(texto).strip().lines().mapToInt(l -> Math.max(1, Math.ceilDiv(l.length(), letras))).sum();
 	}
 
 	/** El título de una ventana de escribir. @param de el de la ventana de la que sale: da el color y la figura */
@@ -106,11 +110,13 @@ final class Aspecto {
 	/** Una lista cualquiera, en tarjetas. Las monedas ya van en la cabecera: se quitan del título y del texto. Los datos que una lista junta con un guion van cada uno en su línea. */
 	static void fichas(ServerPlayer j, String figura, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		String nombre = SALDO_DETRAS.matcher(titulo).replaceFirst("").strip(), cual = figura != null ? figura : Titulos.enBedrock(nombre);
-		Aspecto a = new Aspecto(j, "fichas", cual, dibujada(cual), nombre, "");
+		String cuerpo = LINEA_DE_SALDO.matcher(texto).replaceAll("").strip();
+		// Con una sola fila y poco texto, la ventana es más baja.
+		Aspecto a = new Aspecto(j, botones.stream().filter(b -> !salida(b)).count() <= POCAS && renglones(cuerpo, ANCHO) <= LARGO - 1 ? "franja" : "fichas", cual, dibujada(cual), nombre, "");
 		List<Boton> l = new ArrayList<>();
 		l.add(botones.stream().filter(Aspecto::salida).findFirst().map(b -> boton('n', "", Formularios.sinColor(b.texto()), null, b.accion())).orElse(VACIO));
 		botones.stream().filter(b -> !salida(b)).forEach(b -> l.add(boton('a', "", b.texto().replaceAll("§r(§[7r]) - ", "\n§r$1"), b.imagen(), b.accion())));
-		Formularios.lista(j, a.titulo(), LINEA_DE_SALDO.matcher(texto).replaceAll("").strip(), l, vale, alCerrar);
+		Formularios.lista(j, a.titulo(), cuerpo, l, vale, alCerrar);
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */
@@ -162,7 +168,7 @@ final class Aspecto {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
 		List<Boton> l = new ArrayList<>(List.of(
-			boton(estado != null ? puede ? 't' : 'x' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", this.liso(nombre), Formularios.imagen(this.j, ver), () -> {
+			boton(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? String.valueOf(precio) : "", this.liso(nombre), Formularios.imagen(this.j, ver), () -> {
 			}),
 			boton('a', "", texto.isEmpty() ? " " : texto.toString(), null, () -> {
 			})

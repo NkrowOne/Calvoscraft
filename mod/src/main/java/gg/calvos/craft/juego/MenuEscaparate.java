@@ -305,10 +305,7 @@ abstract class MenuEscaparate extends Botonera {
 		Articulo elegido = this.elegido();
 		for (Articulo a : this.articulos()) {
 			int precio = this.cuesta(a);
-			List<Component> que = new ArrayList<>();
-			if (!this.detalle(a).equals(a.tipo)) {
-				que.add(Component.literal(a.tipo).withColor(a.color));
-			}
+			List<Component> que = new ArrayList<>(List.of(Component.literal(a.tipo).withColor(a.color)));
 			if (!a.que.isEmpty()) {
 				que.add(linea("&7" + a.que));
 			}
@@ -329,7 +326,8 @@ abstract class MenuEscaparate extends Botonera {
 					this.contestar("Elige un color.");
 				}));
 			}
-			String detalle = this.rebajado(a) ? "Antes, ¤" + Texto.numero(this.antes(a)) : this.detalle(a);
+			// El tipo ya va en su ficha.
+			String detalle = this.rebajado(a) ? "Antes, ¤" + Texto.numero(this.antes(a)) : this.detalle(a).equals(a.tipo) ? "" : this.detalle(a);
 			l.articulo(a.icono, a.nombre + (detalle.isEmpty() ? "" : "\n" + detalle), Math.max(0, precio), a.suyo ? "Tuyo" : precio == 0 ? "Premio" : null, a.suyo || precio <= this.tengo(), que, toques, a.clave.equals(elegido.clave));
 		}
 		return l;
