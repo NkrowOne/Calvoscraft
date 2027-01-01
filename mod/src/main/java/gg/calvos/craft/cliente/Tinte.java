@@ -44,6 +44,8 @@ enum Tinte {
 	final int cuerpo, cuerpo2, pie, pie2, casilla, contorno, rotulo;
 	/** Lo que lleva texto y no objetos, como la fila de un jugador: del color de la ventana, también en los ocres, donde las casillas son de gris malva. */
 	final int fila;
+	/** La letra de los avisos de la cabecera: un rojo claro que se lee en todos los colores. */
+	final int aviso;
 	/** Lo que se tiene que distinguir esa letra del fondo para leerse bien en una pantalla pequeña: lo que piden las normas de accesibilidad. */
 	private static final float LEGIBLE = 4.5F;
 	/** La luz que le queda a la mitad de abajo de una casilla, donde va la cantidad (generar_recipientes.py). */
@@ -91,6 +93,16 @@ enum Tinte {
 		this.casilla = noche(de(malva, gris, clara), .10F);
 		this.contorno = de(tono, .28F, .92F);
 		this.fila = ocre ? this.pie : this.casilla;
+		this.aviso = rojo(this.cabecera);
+	}
+
+	/** El rojo claro más vivo que todavía se lee sobre ese color. */
+	private static int rojo(int fondo) {
+		float vivo = .30F;
+		while (contraste(de(.0235F, vivo, 1), fondo) < LEGIBLE) {
+			vivo -= .01F;
+		}
+		return de(.0235F, vivo, 1);
 	}
 
 	private static int de(float tono, float vivo, float claro) {
