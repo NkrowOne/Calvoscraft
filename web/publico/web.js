@@ -39,7 +39,7 @@ document.addEventListener('visibilitychange', mirar);
 /* --- El sistema del ordenador que nos visita: su descarga, su aviso y las demás formas de instalar que le sirven --- */
 const u = navigator.userAgent;
 const movil = /Android|iPhone|iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
-const ORDEN = { windows: ['programa', 'zip', 'prism'], mac: ['prism', 'zip'], linux: ['prism', 'zip'] };
+const ORDEN = { windows: ['programa', 'zip'], mac: ['zip'], linux: ['zip'] };
 const sistemas = $('.sistemas');
 const otras = $('.otras');
 // Si no se conoce la última versión, el enlace lleva a su página en GitHub: no empieza ninguna descarga.
@@ -401,7 +401,6 @@ $('#tirar').addEventListener('click', async () => {
 
 /* --- Modpack en otros lanzadores --- */
 if (otras) {
-  for (const a of todos('a[href="#modpack"]')) a.addEventListener('click', () => { otras.open = true; });
   // El enlace de Prism lleva la dirección completa del paquete aunque se sirva desde esta misma web.
   const prism = $('#prism');
   prism.href = 'prismlauncher://import?url=' + encodeURIComponent(new URL(prism.dataset.paquete, location));
