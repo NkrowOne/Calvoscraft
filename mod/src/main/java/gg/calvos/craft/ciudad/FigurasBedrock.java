@@ -101,6 +101,10 @@ public final class FigurasBedrock {
 		return puesto("piezas", nombre);
 	}
 
+	static boolean hayObra(String modelo) {
+		return DATOS.getAsJsonArray("obras").contains(new JsonPrimitive(modelo));
+	}
+
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
 	public static int obra(String modelo) {
 		return puesto("obras", modelo);
