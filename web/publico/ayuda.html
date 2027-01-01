@@ -531,6 +531,7 @@
     <li><b>Vender a Candela</b><span>Pedidos nuevos cada día</span><strong>15 a 600</strong></li>
     <li><b><a href="#progresos">Progresos</a></b><span>Una vez cada uno</span><strong>20, 50 o 150</strong></li>
     <li><b><a href="#juegos">Juegos del Calvo</a></b><span>Hasta 300 al día</span><strong>Hasta 200</strong></li>
+    <li><b><a href="#contrarreloj">Contrarreloj</a></b><span>Por cada medalla</span><strong>50 a 200</strong></li>
     <li><b><a href="#torneo">Torneo</a></b><span>Los viernes</span><strong>300 a 1000</strong></li>
     <li><b><a href="#asalto-creeper">Asalto del Rey Creeper</a></b><span>Los sábados</span><strong>300 a 600</strong></li>
     <li><b><a href="#concurso">Concurso de construcción</a></b><span>Los domingos</span><strong>Hasta 1000</strong></li>
@@ -902,10 +903,10 @@
   </section>
 </article>
 
-<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="votar voto votación sorteo torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana guardia de la fortaleza a solas niebla horda arqueros sin escudo empezar solo">
+<article class="capitulo" id="juegos" data-grupo="La ciudad" data-busca="votar voto votación sorteo torneo viernes minijuegos eventos partida competir calva resbaladiza bacalao menú del día platos patata caliente simón dice brocha gorda pintar equipos esbirros alcaide saetera verdugo jefes guardia rey creeper jefe oleadas fortaleza corona asalto sábado horario tomates récord campeón máquina título semana guardia de la fortaleza a solas niebla horda arqueros sin escudo empezar solo contrarreloj contra el reloj cronómetro tejados azoteas barca río aros parkour medallas bronce plata oro tiempo">
   <img class="foto-guia" src="/img/ayuda-juegos.webp" alt="Un fraile gigante de mejillas coloradas, metido en una cuba de vino, en el centro de una bodega con palcos" width="1280" height="720" loading="lazy">
   <h2>Los Juegos del Calvo</h2>
-  <p class="entradilla">Seis partidas cortas que se votan y una guardia que empiezas cuando quieras. Sin riesgo: tu inventario queda guardado y al terminar vuelves a donde estabas.</p>
+  <p class="entradilla">Seis partidas cortas que se votan, y una guardia y dos carreras contra el reloj que empiezas cuando quieras. Sin riesgo: tu inventario queda guardado y al terminar vuelves a donde estabas.</p>
   <section class="parte" id="jugar-juegos">
     <img src="/img/ayuda-menu-juegos.webp" alt="Menú Juegos del Calvo, con lo que falta para la próxima votación, una tarjeta por juego y las horas del torneo, el asalto y la noche de caza" width="1210" height="678" loading="lazy">
     <div>
@@ -1008,6 +1009,24 @@
       <li><b>Horda</b><span>Vienen el doble, con media vida.</span></li>
       <li><b>Si caes</b><span>Vuelves cuando los demás acaben con la oleada. A solas tienes una segunda oportunidad.</span></li>
       <li><b>Si no puedes empezar</b><span>Falta poco para una votación o un evento. En <code>/juegos</code> ves cuándo es la próxima votación.</span></li>
+    </ul>
+  </details>
+  <section class="parte" id="contrarreloj">
+    <img src="/img/ayuda-contrarreloj.webp" alt="Un corredor salta desde un tejado a través de un aro con alas, con el siguiente aro en la azotea de enfrente" width="1120" height="630" loading="lazy">
+    <div>
+      <h3>Contrarreloj</h3>
+      <p>Corre cuando quieras, también a solas. Escribe <code>/contrarreloj</code> y elige: a pie por los tejados de la ciudad o en barca por el río. Pasa por todos los aros, en orden, y llega a la meta en el menor tiempo posible. Los aros con alas te lanzan por el aire.</p>
+      <p>Cada recorrido tiene tres medallas, que dan monedas la primera vez que las consigues: <b>50</b> la de bronce, <b>100</b> la de plata y <b>200</b> la de oro. Además, la primera carrera de cada día da <b>30 monedas</b>.</p>
+    </div>
+  </section>
+  <details class="mas" id="consejos-contrarreloj">
+    <summary><span><b>Durante la carrera</b><small>Si te caes, si quieres empezar de nuevo o si abandonas</small></span></summary>
+    <ul class="ordenes texto">
+      <li><b>El siguiente aro</b><span>Es el que brilla. La flecha de la parte superior de la pantalla indica hacia dónde está.</span></li>
+      <li><b>Si te caes</b><span>Vuelves al último aro y el tiempo sigue corriendo. También puedes volver con la brújula de la barra de objetos.</span></li>
+      <li><b>Empezar de nuevo</b><span>Usa el reloj: vuelves a la salida, con el tiempo a cero.</span></li>
+      <li><b>Abandonar</b><span>Usa el último objeto de la barra o escribe <code>/contrarreloj salir</code>. Recuperas tu inventario y vuelves a donde estabas.</span></li>
+      <li><b>Los mejores tiempos</b><span>Están en <code>/contrarreloj marcas</code> y en el cronómetro dorado de cada salida.</span></li>
     </ul>
   </details>
   <section class="parte" id="torneo">
@@ -1691,6 +1710,8 @@
       <li><button type="button" data-copiar="/casino">/casino</button><span>Una flecha te guía hasta el Casino: rueda, tragaperras, Megaloot, mesas y carreras.</span></li>
       <li><button type="button" data-copiar="/juegos">/juegos</button><span>Los Juegos del Calvo: vota el próximo o consulta cuándo es la votación.</span></li>
       <li><button type="button" data-copiar="/juegos guardia">/juegos guardia</button><span>Empieza una <a href="#guardia">guardia de la fortaleza</a> o únete a la que hay.</span></li>
+      <li><button type="button" data-copiar="/contrarreloj">/contrarreloj</button><span>Las <a href="#contrarreloj">carreras contra el reloj</a>, por los tejados y por el río.</span></li>
+      <li><button type="button" data-copiar="/contrarreloj marcas">/contrarreloj marcas</button><span>Los mejores tiempos de cada recorrido.</span></li>
       <li><button type="button" data-copiar="/juegos clasificacion">/juegos clasificacion</button><span>Los puntos de la semana y los récords.</span></li>
       <li><button type="button" data-copiar="/clasificacion">/clasificacion</button><span>Quién ha ganado más combates entre jugadores.</span></li>
     </ul>

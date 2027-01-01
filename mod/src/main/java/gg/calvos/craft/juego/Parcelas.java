@@ -133,6 +133,10 @@ public final class Parcelas {
 		public Map<String, Integer> baile = new TreeMap<>();
 		public int fotos;
 		public long diaFotos;
+		/** De las contrarreloj: su mejor tiempo en cada recorrido, en milésimas de segundo, las medallas que ha cobrado en cada uno y el último día que terminó una (ver Contrarreloj). */
+		Map<String, Integer> crono = new TreeMap<>();
+		Map<String, Integer> cronoMedallas = new TreeMap<>();
+		long diaCrono;
 		/** Las últimas fotos en las que ha salido (ver Fotomaton). */
 		List<Fotomaton.Foto> susFotos = new ArrayList<>();
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */

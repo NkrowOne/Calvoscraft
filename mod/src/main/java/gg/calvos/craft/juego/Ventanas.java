@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -170,6 +171,11 @@ public final class Ventanas {
 
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
+		return podio(j, que, todos, Texto::numero);
+	}
+
+	/** @param dice cómo se escribe lo de cada uno */
+	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos, IntFunction<String> dice) {
 		if (todos.isEmpty()) {
 			return texto("&7Todavía no hay nadie. Puedes ser quien la estrene.");
 		}
@@ -177,7 +183,7 @@ public final class Ventanas {
 		for (int i = 0; i < todos.size(); i++) {
 			boolean yo = todos.get(i).getKey().equals(j.getUUID());
 			if (i < 10 || yo) {
-				filas.add(List.of(Texto.de((i == 0 ? "&6" : yo ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(todos.get(i).getKey())), Texto.de("&e" + Texto.numero(todos.get(i).getValue()))));
+				filas.add(List.of(Texto.de((i == 0 ? "&6" : yo ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(todos.get(i).getKey())), Texto.de("&e" + dice.apply(todos.get(i).getValue()))));
 			}
 		}
 		return new PlainMessage(Marca.poner(((PlainMessage) tabla("Puesto:80,Jugador:300," + que, filas)).contents().copy(), "podio"), 320);
@@ -444,6 +450,7 @@ public final class Ventanas {
 			via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 			via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
 			via("Juegos del Calvo", "Hasta 200", "Por partida. Vota en /juegos"),
+			via(Contrarreloj.NOMBRE, Contrarreloj.Medalla.BRONCE.paga + " a " + Contrarreloj.Medalla.ORO.paga, "Por cada medalla. Escribe /contrarreloj"),
 			via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
 			via("Misiones", "40 a 100", "Por capítulo, con los vecinos"),
 			via("Recados", Recados.PAGA + " a " + Recados.PAGA_LARGO, "Dos al día. Están en /misiones recados"),

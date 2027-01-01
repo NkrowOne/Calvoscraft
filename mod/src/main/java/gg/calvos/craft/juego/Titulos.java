@@ -31,7 +31,7 @@ final class Titulos {
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
-			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval" -> 0x4D409A;
+			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
@@ -49,7 +49,7 @@ final class Titulos {
 			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
-			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA -> "ciudad";
+			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA, Contrarreloj.FIGURA -> "ciudad";
 			case "tumba" -> "noche";
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
@@ -59,16 +59,14 @@ final class Titulos {
 
 	/** La de un menú de Bedrock, donde también son ventanas los que en Java son un inventario: «Gorros - Calvomática». Si es el nombre de un vecino, él. */
 	static String enBedrock(String titulo) {
-		if (Fiestas.deTitulo(titulo) != null) { // las de las fiestas del año solo están hechas para Java
-			return "fiesta";
-		}
 		String cual = de(titulo);
 		if (cual != null) {
-			return cual;
+			return cual.startsWith("juego_") ? "juegos" : cual;
 		}
 		return switch (titulo.replaceFirst(" [-·] .*", "")) {
 			case "Mi colección" -> "coleccion";
 			case "Tragaperras" -> "monedas";
+			case Contrarreloj.NOMBRE, "Mejores tiempos" -> "juegos";
 			case "Gorros" -> "gorros";
 			case "Títulos" -> "titulos";
 			case "Auras" -> "auras";
@@ -118,6 +116,7 @@ final class Titulos {
 			case "Veintiuna" -> "veintiuna";
 			case "Ruleta", "Rueda de la suerte" -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
+			case Contrarreloj.NOMBRE -> Contrarreloj.FIGURA;
 			case "Bazar" -> "bazar";
 			case "Sala de Fiestas", "Sala VIP", "Barra VIP", "Coctelería", "Cabina", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
@@ -147,7 +146,7 @@ final class Titulos {
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
-			default -> Necesita.figura(t) != null ? Necesita.figura(t) : Fiestas.deTitulo(t) != null ? Fiestas.deTitulo(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> Necesita.figura(t) != null ? Necesita.figura(t) : Fiestas.deTitulo(t) != null ? Fiestas.deTitulo(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Contrarreloj.NOMBRE + " · ") || t.startsWith("Mejores tiempos · ") ? Contrarreloj.FIGURA : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"

@@ -21,11 +21,12 @@ VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el d
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
 SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro", "carnaval")  # las que ningún cofre lleva en su título: no gastan letra
+CON_LETRA = ("mapa_correo", "juego_contrarreloj")  # salvo estas, que van en la cabecera de su propio menú
 
 
 def sola(k):
-    """Si no gasta letra. «Correo» tiene su propio menú."""
-    return k.startswith(SOLO_VENTANA) and k != "mapa_correo"
+    """Si no gasta letra."""
+    return k.startswith(SOLO_VENTANA) and k not in CON_LETRA
 
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
@@ -1091,6 +1092,40 @@ def juego_guardia():
             m.caja(6 - w + borde, y0 + borde * 0.7, z - 1.6 + borde / 2, 6 + w - borde, y1 - (borde if y1 == 12 else -borde * 0.7), z, color, liso=borde > 0, **g)
     m.caja(5, 1.6, -11.4, 7, 10, -10.8, ORO, liso=True, **g)
     m.caja(2.8, 5.4, -11.4, 9.2, 7.4, -10.8, ORO, liso=True, **g)
+    return m
+
+
+@icono
+def juego_contrarreloj():
+    """Un cronómetro de oro en marcha, con una bandera de meta detrás."""
+    m = Mini(25, 26, 14)
+    LETRA.update({"1": (38, 176, 178), "2": (24, 138, 146), "3": (30, 52, 92)})
+    g = dict(gira=(0, 0, -18), centro=(6, 8, 4))
+    m.caja(5.4, -2, 3.4, 6.8, 25, 4.8, MADERA, **g)
+    m.caja(5, 24.6, 3, 7.2, 26.4, 5.2, ORO, **g)
+    m.caja(6.8, 14, 3.8, 16.6, 24, 4.5, BLANCO, ["wwnnwwnnww", "wwnnwwnnww", "nnwwnnwwnn", "nnwwnnwwnn", "wwnnwwnnww", "wwnnwwnnww", "nnwwnnwwnn", "nnwwnnwwnn", "wwnnwwnnww", "wwnnwwnnww"], liso=True, **g)
+    lado, medio = 20, 9.5
+    filas = []
+    for f in range(lado):
+        fila = ""
+        for c in range(lado):
+            x, y = c - medio, medio - f
+            r, a = math.hypot(x, y), math.degrees(math.atan2(x, y)) % 360
+            marca = min(a % 90, 90 - a % 90) * r * math.pi / 180 < 0.75
+            fila += "." if r > 9.9 else "O" if r > 8.9 else "o" if r > 7.5 else "3" if r > 5.8 and marca else "c" if r > 5.8 else "1" if a < 130 else "w"
+        filas.append(fila)
+    for f, fila in enumerate(reversed(filas)):
+        k, fin = len(fila) - len(fila.lstrip(".")), len(fila.rstrip("."))
+        m.caja(k * 0.9 - 11, f * 0.9 - 0.5, -3.4, fin * 0.9 - 11, (f + 1) * 0.9 - 0.5, 0.4, ORO2, [fila[k:fin]], liso=True)
+    c = (-2, 8.5, -4)
+    m.caja(-2.6, 7.6, -4.2, -1.4, 14.2, -3.4, ROJO, gira=(0, 0, -130), centro=c, liso=True)
+    m.caja(-3.3, 7.2, -4.6, -0.7, 9.8, -3.4, ORO, liso=True)
+    m.caja(-3.4, 17.2, -2.8, -0.6, 19.6, -0.2, ORO2)
+    m.caja(-4.6, 19.6, -3.6, 0.6, 22, 0.6, ORO)
+    for q in (-1, 1):
+        m.caja(-3.2, 17, -2.6, -0.8, 21, -0.4, HIERRO, gira=(0, 0, 40 * q), centro=c)
+    for k in "123":
+        LETRA.pop(k)
     return m
 
 

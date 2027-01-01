@@ -472,6 +472,9 @@ public final class Perfil {
 		if (!obra.terminada()) {
 			l.add(opcion(Forma.FILA, "estatuas", "nether_star", obra.titular(), "Fase " + (obra.fase() + 1) + " de " + Monumento.FASES + ": faltan ¤" + Texto.numero(obra.meta() - obra.lleva()), "/monedas estatua").pulsa("Ver"));
 		}
+		if (Contrarreloj.premio(id) > 0) { // La última: solo si queda sitio.
+			l.add(opcion(Forma.FILA, Contrarreloj.FIGURA, "clock", Contrarreloj.NOMBRE, "Tu primera carrera de hoy · ¤" + Contrarreloj.premio(id), "/contrarreloj").pulsa("Ver"));
+		}
 		// Las que avisan no se quedan nunca fuera.
 		l.sort(Comparator.comparing(o -> !o.destaca));
 		l = new ArrayList<>(l.subList(0, Math.min(FILAS, l.size())));

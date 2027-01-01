@@ -18,6 +18,7 @@ ANCHO, ALTO = 512, 160
 
 ESCENAS = "menus/fondos/escenas/"
 MUEBLES = "revision-textos/escenas-muebles/"
+CRONO = "revision-jugabilidad/contrarreloj/"
 #: Nombre: captura, dónde está lo que importa (de 0 a 1) y qué parte del ancho se coge. Con «espejo:», del revés. Si solo se da la captura, ya está encuadrada.
 FOTOS = {
     "torneo": (ESCENAS + "torneo.png",),
@@ -39,6 +40,9 @@ FOTOS = {
     "juego_patata": ("juegos/salas/5-patata-caliente.jpg", 0.5, 0.57, 0.90),
     "juego_dice": ("juegos/salas/3-simon-dice-presentador.jpg", 0.55, 0.47, 0.86),
     "juego_brocha": ("juegos/salas/7-brocha-gorda.jpg", 0.5, 0.60, 0.94),
+    "juego_contrarreloj": (CRONO + "2-tejados-aro.jpg", 0.506, 0.46, 0.80),
+    "crono_tejados": (CRONO + "1-tejados-impulso.jpg", 0.5, 0.54, 0.76),
+    "crono_rio": (CRONO + "4-rio-salida.jpg", 0.515, 0.37, 1),
     "juegos": ("juegos/salas/4-simon-dice-plato.jpg", 0.5, 0.45, 1),
     "calvomatica": ("web:ayuda-calvomatica.webp", 0.5, 0.42, 0.90),
     "tragaperras": ("suerte/fondos/tragaperras.jpg", 0.5, 0.54, 0.95),

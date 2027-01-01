@@ -187,6 +187,7 @@
 	"minijuego": "minijueg*, los juegos, juegos, juegos del calvo, partida, partidas, partidita, calva resbaladiza, menu del dia, patata caliente, simon dice, brocha gorda",
 	"creeper": "creeper*, criper*, kriper*",
 	"rey": "rey creeper, asalto, asaltos, jefe final, boss",
+	"contrarreloj": "contrarreloj*, contrareloj*, contra reloj, contra el reloj, cronometr*, crono, parkour, parcour, carrera por los tejados, carreras por los tejados, carrera de barcas, carreras de barcas, carrera en barca, carreras en barca",
 	"guardia": "guardia, guardias, guardia de la fortaleza, fortaleza, oleada*",
 	"esbirros": "esbirro*, alcaide, saetera, verdugo, jefes de la guardia, guardia del rey",
 	"danar": "daño, daños, dañar, daña, hago daño, hacer daño, hace daño",
@@ -1092,7 +1093,7 @@
 
 {"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
  "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "hay algún juego para una persona", "a qué puedo jugar sin gente", "cómo bato el récord del menú del día", "batir el récord de simón dice"],
- "respuesta": "Sí. En \"/juegos\", empieza una guardia de la fortaleza y gana hasta 40 monedas, o juega por el récord, sin monedas, a El menú del día o a Simón dice. Lo demás se vota y pide dos personas."},
+ "respuesta": "Sí. En \"/juegos\", elige la contrarreloj, con medallas que dan monedas, o una guardia de la fortaleza, y gana hasta 40. También puedes batir el récord de El menú del día o de Simón dice. Lo demás se vota y pide dos personas."},
 
 {"id": "comercios", "tema": "los comercios de la ciudad",
  "preguntas": ["qué comercios hay en la ciudad", "qué tiendas hay en el centro", "para qué sirven los locales del centro", "se puede entrar en los comercios"],
@@ -1157,6 +1158,22 @@
 {"id": "guardia_rey", "tema": "el Rey Creeper y la guardia de la fortaleza",
  "preguntas": ["sale el rey creeper en la guardia", "me dan la corona en la guardia", "está el rey en las oleadas"],
  "respuesta": "No. El Rey Creeper y su corona son del asalto, los sábados a las 22:00, hora peninsular."},
+
+{"id": "contrarreloj", "tema": "la contrarreloj",
+ "preguntas": ["qué es la contrarreloj", "cómo corro contra el reloj", "cómo se juega a la contrarreloj", "hay parkour", "hay carreras por los tejados", "hay carreras de barcas", "dónde empieza la contrarreloj"],
+ "respuesta": "Escribe \"/contrarreloj\" y elige: a pie por los tejados o en barca por el río. Pasa por todos los aros, en orden, y llega a la meta en el menor tiempo posible. Corres cuando quieras, también a solas."},
+
+{"id": "contrarreloj_premio", "tema": "las medallas de la contrarreloj",
+ "preguntas": ["qué se gana en la contrarreloj", "cuánto dan las medallas de la contrarreloj", "cómo consigo el oro en la contrarreloj", "premio de la contrarreloj", "monedas de la contrarreloj"],
+ "respuesta": "En cada recorrido, el bronce da 50 monedas, la plata 100 y el oro 200, una sola vez cada medalla. La primera carrera de cada día da 30. En \"/contrarreloj\" ves el tiempo que pide cada una."},
+
+{"id": "contrarreloj_caer", "tema": "caerse en la contrarreloj",
+ "preguntas": ["qué pasa si me caigo en la contrarreloj", "cómo vuelvo al último aro de la contrarreloj", "cómo abandono la contrarreloj", "cómo salgo de la contrarreloj", "pierdo mis objetos en la contrarreloj"],
+ "respuesta": "Si te caes, vuelves al último aro y el tiempo sigue corriendo. Con la brújula vuelves cuando quieras y con el reloj empiezas de nuevo. Para abandonar, escribe \"/contrarreloj salir\": recuperas tu inventario."},
+
+{"id": "contrarreloj_record", "tema": "los récords de la contrarreloj",
+ "preguntas": ["quién tiene el récord de la contrarreloj", "dónde veo los tiempos de la contrarreloj", "cuál es mi mejor marca de la contrarreloj", "clasificación de la contrarreloj"],
+ "respuesta": "Están en \"/contrarreloj marcas\", de más rápido a más lento. El récord de cada recorrido aparece también en el cronómetro dorado de su salida."},
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],

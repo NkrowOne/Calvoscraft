@@ -227,7 +227,7 @@ public final class Fiesta {
 	}
 
 	private static void vigilar(ServerPlayer j, int t) {
-		if (!SalaFiestas.enVip(j) || vip(j) || Proteccion.libre(j) || j.isSpectator() || !Sesion.iniciada(j)) {
+		if (!SalaFiestas.enVip(j) || vip(j) || Contrarreloj.corre(j) || Proteccion.libre(j) || j.isSpectator() || !Sesion.iniciada(j)) {
 			return;
 		}
 		SalaFiestas.sacar(j);
