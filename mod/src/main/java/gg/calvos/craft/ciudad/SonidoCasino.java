@@ -32,8 +32,8 @@ import net.minecraft.world.phys.Vec3;
 public final class SonidoCasino {
 	/** Lo que dura cada tema hasta que entra el siguiente, en tics. El final de uno se funde con el principio del otro. */
 	private static final int[] DURA = {1980, 1870, 1980, 1880, 1980, 1970};
-	/** De fondo: por debajo del efecto más flojo de las máquinas y unos 13 dB por debajo de la sala más tranquila de la Sala de Fiestas. */
-	private static final float AMBIENTE = 0.08F;
+	/** De fondo: por debajo del efecto más flojo de las máquinas y unos 11 dB por debajo de la sala más tranquila de la Sala de Fiestas. */
+	private static final float AMBIENTE = 0.1F;
 	/** La sala por dentro, con sus dos plantas: hasta dónde llega desde su centro. La rotonda sobresale de las alas, que empiezan a 15 bloques. */
 	private static final int CENTRO_Z = 400, ALA = 15, LARGO = 40, ANCHO_ALA = 12, ANCHO_ROTONDA = 14, SUELO = 74, TECHO = 98;
 	/** Lo que suena en la rotonda, de 0 a 1, y a cuánto del centro ha terminado de subir desde la puerta. */
