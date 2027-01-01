@@ -95,13 +95,17 @@ enum Estacion {
 
 		@Override
 		String frase(Recipiente r) {
-			return Libro.marcada(r.pantalla) ? FALTA_ALGO : libres(r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList());
+			return PanelVestidor.eligiendo() ? PanelVestidor.frase() : Libro.marcada(r.pantalla) ? FALTA_ALGO : libres(r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList());
 		}
 
-		/** Lo que sale, en la última columna del inventario. */
+		/** Lo que sale, en la última columna del inventario. Mientras se elige un aura o un título, la lista ocupa el sitio de la fabricación. */
 		@Override
 		void ordenar(Recipiente r) {
-			r.llevar(0, 152, 27);
+			boolean aparte = PanelVestidor.eligiendo();
+			r.llevar(0, aparte ? -3000 : 152, 27);
+			for (int i = 0; i < 4; i++) {
+				r.llevar(1 + i, aparte ? -3000 : 98 + i % 2 * 18, 18 + i / 2 * 18);
+			}
 		}
 
 		@Override
@@ -116,13 +120,11 @@ enum Estacion {
 
 		@Override
 		void pintar(Recipiente r) {
-			Tinte t = r.tinte;
-			// El personaje, en su escenario: con luz detrás y sombra en el suelo.
-			r.caja(25.5F, 7.5F, 50, 71, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
-			r.p.imagenDe("escena/brillo", r.u(18, true), r.u(4, false), 130, 150, ARGB.color(120, t.cielo));
-			r.p.imagenDe("escena/brillo", r.u(32, true), r.u(68, false), 74, 20, 0xB0000000);
-			r.borde(25.5F, 7.5F, 50, 71, 3.2F, .5F, ARGB.color(130, t.contorno));
-			r.texto("gruesa_13", "Fabricación", 97.5F, 13.5F, t.rotulo);
+			Escenario.detras(r, PanelVestidor.aura());
+			if (PanelVestidor.eligiendo()) {
+				return;
+			}
+			r.texto("gruesa_13", "Fabricación", 97.5F, 13.5F, r.tinte.rotulo);
 			boolean listo = r.hueco(0).hasItem();
 			r.resultado(160, 35, 18, listo);
 			r.flecha(135.75F, 31, 12, 8, listo ? 1 : 0);

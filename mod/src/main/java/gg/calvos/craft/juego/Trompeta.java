@@ -87,6 +87,7 @@ public final class Trompeta {
 	}
 
 	static void registrar() {
+		Concierto.alTocar(Vecinos::suena);
 		Concierto.alTocar(Trompeta::nota);
 	}
 
@@ -129,6 +130,9 @@ public final class Trompeta {
 				}
 				Vecinos.decir(j, vecino, "Todavía hay oídos sin castigar en esta calle. Anda, vuelve cuando termines.");
 				return true;
+			}
+			if (!Recorrido.sigue(j, Recorrido.Sello.TROMPETA) && Fiestas.primero(j, vecino)) {
+				return false;
 			}
 			propone(j); // Siempre, hasta que lo acepte: cerrar la ventana no es decir que no, y desde ella se va también a la tienda.
 			return true;
@@ -265,7 +269,7 @@ public final class Trompeta {
 			if (e.notas >= NOTAS) {
 				e.acabo = ahora();
 				Parcelas.cambiar(j.getUUID(), c -> c.trompeta |= o.bit());
-				Vecinos.decir(j, o.id, o.dice);
+				Vecinos.decir(j, o.id, o.dice, o == Oyente.VITO ? "palma" : "encoge");
 				Misiones.sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1.2F);
 			}
 			return;
@@ -303,6 +307,7 @@ public final class Trompeta {
 			c.rebajaHasta = c.rebajaDada ? c.rebajaHasta : hasta;
 			c.rebajaDada = true;
 		});
+		Vecinos.hacer(j, Instrumentos.QUIEN, "celebra");
 		boolean suya = suya(j);
 		List<String> como = new ArrayList<>(List.of("Úsalo en cualquier instrumento desde ¤" + DESDE + ".", "Vale una sola vez y dura " + DIAS + " días."));
 		if (!suya) {

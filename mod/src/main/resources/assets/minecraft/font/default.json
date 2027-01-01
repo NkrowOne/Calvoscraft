@@ -106,7 +106,7 @@
       "ascent": 7,
       "height": 8,
       "chars": [
-        "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e\ue04f\ue050\ue051\ue052\ue053\ue054"
+        "\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e\ue04f\ue050\ue051\ue052\ue053\ue054\ue055"
       ]
     },
     {
@@ -237,6 +237,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_unaycarne.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue06e"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "minecraft:item/barrier.png",
       "ascent": 7,
       "height": 8,
@@ -332,6 +341,15 @@
       "height": 9,
       "chars": [
         "\ue083"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/letrero_bedrock.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue085"
       ]
     },
     {

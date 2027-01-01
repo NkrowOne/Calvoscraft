@@ -4,6 +4,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Entierro;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -22,7 +23,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -306,7 +306,7 @@ public final class Seguimiento {
 		UUID id = j.getUUID();
 		Misiones.Capitulo c = Misiones.capitulo(id, v);
 		Misiones.Paso p = Misiones.paso(id);
-		String corto = Misiones.historia(v).corto, cabeza = "&e" + c.titulo + " &8· &f";
+		String corto = Misiones.corto(v), cabeza = "&e" + c.titulo + " &8· &f";
 		if (Misiones.estado(j, v) == Misiones.Estado.LISTA) {
 			return new Meta(v + "lista", cabeza + "&aVuelve con " + corto, Lugares.quien(v), Indicacion.vecino(v), 1, BossEvent.BossBarColor.GREEN, false);
 		}
@@ -355,26 +355,52 @@ public final class Seguimiento {
 					marca = true;
 				}
 			}
-			case "mira" -> texto = p.a.equals("luna") && !Lugares.deNoche(j) ? "Espera a que anochezca" : lleva > 0 ? texto + " &e" + lleva + " de " + p.n + " s" : texto;
-			case "quieto" -> {
-				if (Lugares.dentro(j, p.sitio)) {
-					texto += " &e" + lleva + " de " + p.n + " s";
+			case "rastro" -> {
+				sitio = Fiestas.rastro(j, p, lleva);
+				texto = sitio != null ? "Vuelve al rastro de harina" : texto + " &e" + lleva + " de " + p.n + p.unidad;
+			}
+			case "trozos" -> {
+				Fiestas.Trozo t = Fiestas.falta(j, p, Misiones.punto(j));
+				if (t != null) {
+					texto = "Recoge " + t.nombre() + " &7(" + (lleva + 1) + " de " + p.n + ")";
+					sitio = t.sitio();
+					icono = t.icono() == null ? Indicacion.PUNTO : t.icono();
+				}
+			}
+			case "escena" -> {
+				sitio = Entierro.donde();
+				icono = "fiesta";
+				marca = true;
+				if (Entierro.cerca(j)) {
+					texto = "Despide a la sardina";
+					sitio = null;
+				}
+			}
+			case "atrapa", "espanta", "golpea", "recoge", "torea", "vuela" -> {
+				Lance l = Lance.de(j);
+				if (l != null) {
+					texto += " &e" + lleva + " de " + p.n;
+					sitio = l.rumbo();
+					clave += "/" + l.vidas;
 				} else {
-					sitio = Lugares.cerca(j, p.sitio);
-					icono = Indicacion.sitio(p.sitio);
+					sitio = Lance.sitio(j, p);
+					icono = p.sitio != null ? Indicacion.sitio(p.sitio) : Indicacion.vecino(v);
 					marca = true;
 				}
 			}
-			case "cuenta" -> texto = "descubierto".equals(p.stat) && !j.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
-				? "Quítate el objeto de la cabeza" : texto + " &e" + lleva + " de " + p.n + p.unidad;
+			case "mira" -> texto = p.a.equals("luna") && !Lugares.deNoche(j) ? "Espera a que anochezca" : lleva > 0 ? texto + " &e" + lleva + " de " + p.n + " s" : texto;
 			default -> texto += " &e" + lleva + " de " + p.n + p.unidad;
 		}
 		float lleno = p.n > 0 ? lleva / (float) p.n : 1;
 		BossEvent.BossBarColor color = BossEvent.BossBarColor.YELLOW;
 		if (quedan > 0) {
-			lleno = Math.min(1, quedan / (float) p.segundos);
+			lleno = p.segundos == 0 ? 1 : Math.min(1, quedan / (float) p.segundos);
 			color = quedan <= 10 ? BossEvent.BossBarColor.RED : color;
-			texto += (quedan <= 10 ? " &c" : " &e") + quedan + " s";
+			texto += (p.accion() ? " &7·" : "") + (quedan <= 10 ? " &c" : " &e") + quedan + " s";
+		}
+		Lance prueba = Lance.de(j);
+		if (prueba != null) {
+			texto += prueba.corazones();
 		}
 		return new Meta(clave, cabeza + texto, sitio, icono, lleno, color, marca);
 	}

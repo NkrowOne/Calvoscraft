@@ -54,13 +54,13 @@ def botones(filas, paginas, elegida=0):
     y += 20.9
 
     def dorado(x, w, t):
-        l.caja(x, y + 1, w, 13.4, 5, BRONCE)
-        l.caja(x, y, w, 13.4, 5, tono(CLARO, ORO2, y - 3, y + 15))
+        l.caja(x, y + 1, w, 13.4, 6, BRONCE)
+        l.caja(x, y, w, 13.4, 6, tono(CLARO, ORO2, y - 3, y + 15))
         l.texto(t, x + w / 2, y + 9, 6.6, TINTA, "ms")
 
     def otro(x, w, t):
-        l.caja(x, y, w, 13.4, 5, (92, 132, 200))
-        l.caja(x + 0.7, y + 0.7, w - 1.4, 12, 4.4, tono((44, 74, 132), (30, 52, 98), y, y + 14))
+        l.caja(x, y, w, 13.4, 6, (92, 132, 200))
+        l.caja(x + 0.7, y + 0.7, w - 1.4, 12, 5.3, tono((44, 74, 132), (30, 52, 98), y, y + 14))
         l.texto(t, x + w / 2, y + 9, 6.6, (205, 219, 244), "ms")
 
     if paginas == 1:
@@ -71,8 +71,8 @@ def botones(filas, paginas, elegida=0):
         else:
             (dorado if p == elegida else otro)(x, w, f"Página {p + 1}")
     x, w = GUARDAR
-    l.caja(x, y + 1, w, 13.4, 5, (36, 104, 60))
-    l.caja(x, y, w, 13.4, 5, tono((132, 222, 158), (74, 172, 104), y, y + 14))
+    l.caja(x, y + 1, w, 13.4, 6, (36, 104, 60))
+    l.caja(x, y, w, 13.4, 6, tono((132, 222, 158), (74, 172, 104), y, y + 14))
     l.texto("Guardar todo", x + w / 2, y + 9, 6.6, (10, 44, 24), "ms")
     return tenir(l.lista(), *MORADO)
 

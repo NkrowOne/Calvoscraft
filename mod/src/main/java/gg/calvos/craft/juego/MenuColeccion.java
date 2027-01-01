@@ -420,7 +420,7 @@ final class MenuColeccion extends Compras {
 			int n = this.cuantas(), casillas = (ancho ? 9 : 6) / n, mide = 166 / n;
 			for (int i = 0; i < n; i++) {
 				int g = this.primera() + i;
-				this.boton((ancho ? 9 : 36) + (ancho && n == 2 ? i * 5 : i * casillas), casillas, 1, icono(g == this.grupo ? Items.MAP : Items.PAPER, (g == this.grupo ? "&e&l" : "&f") + this.grupos.get(g).nombre(), "&7Tienes " + cuenta(this.grupos.get(g).piezas())), x -> this.ver(g), IZQUIERDA + i * mide + 0.6, 37, mide - 1.2, 13);
+				this.boton((ancho ? 9 : 36) + (ancho && n == 2 ? i * 5 : i * casillas), casillas, 1, icono(g == this.grupo ? Items.MAP : Items.PAPER, (g == this.grupo ? "&e&l" : "&f") + this.grupos.get(g).nombre(), "&7Tienes " + cuenta(this.grupos.get(g).piezas())), x -> this.ver(g), IZQUIERDA + i * mide + 0.6, 37, mide - 1.2, Toldo.ALTO);
 			}
 		}
 		if (!this.dibujado) {

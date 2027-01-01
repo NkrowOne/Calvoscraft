@@ -91,8 +91,8 @@ def inventario():
 
 def balda(l, y, rotulo=True, canto=10.4):
     """Un estante iluminado: el género cae en las casillas de y y los precios van en el canto."""
-    l.caja(5, y - 2.4, 166, 18.6 + canto, 4, (7, 12, 26))
-    l.caja(5.8, y - 1.6, 164.4, 17 + canto, 3.4, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
+    l.caja(5, y - 2.4, 166, 18.6 + canto, 6, (7, 12, 26))
+    l.caja(5.8, y - 1.6, 164.4, 17 + canto, 5.2, tono((54, 88, 148), (18, 30, 60), y - 2, y + 17))
     for c in range(1 if rotulo else 0, 9):  # Un foco sobre cada cosa
         x = 16 + 18 * c
         luz = Lienzo(l.x, l.y, l.w, l.h)
@@ -101,9 +101,10 @@ def balda(l, y, rotulo=True, canto=10.4):
         l.im.alpha_composite(luz.im)
     # La primera casilla es el rótulo de la fila, no algo a la venta: va aparte
     if rotulo:
-        l.caja(5.8, y - 1.6, 19.4, 20, 3.4, (12, 20, 42))
+        l.caja(5.8, y - 1.6, 18.8, 20, 5.2, (12, 20, 42))
+        l.caja(12, y - 1.6, 12.6, 18, 0, (12, 20, 42))
         l.caja(24.6, y - 1.6, 1, 18.4, 0, (190, 116, 24))
-    l.caja(5, y + 16.4, 166, canto, 2.4, tono((222, 150, 44), (146, 84, 20), y + 16, y + 16.6 + canto))
+    l.caja(5, y + 16.4, 166, canto, 6, tono((222, 150, 44), (146, 84, 20), y + 16, y + 16.6 + canto), arriba=False)
     l.caja(5, y + 16.4, 166, 1, 0.5, CLARO)
 
 
@@ -111,16 +112,16 @@ def pestanas(l, todas, elegida):
     """Las pestañas de un puesto. @param todas nombre, dónde empieza y cuánto mide cada una"""
     for k, (nombre, x, w) in enumerate(todas):
         if k == elegida:
-            l.caja(x, 21.2, w, 12.4, 5, (150, 88, 20))
-            l.caja(x, 20.2, w, 12.4, 5, tono(CLARO, ORO2, 17, 34))
+            l.caja(x, 21.2, w, 12.4, 6, (150, 88, 20))
+            l.caja(x, 20.2, w, 12.4, 6, tono(CLARO, ORO2, 17, 34))
         else:
             boton(l, x, w)
         l.texto(nombre, x + w / 2, 29, 7, TINTA if k == elegida else (205, 219, 244), "ms")
 
 
 def boton(l, x, w):
-    l.caja(x, 20.2, w, 12.4, 5, (92, 132, 200))
-    l.caja(x + 0.7, 20.9, w - 1.4, 11, 4.4, tono((44, 74, 132), (30, 52, 98), 20, 33))
+    l.caja(x, 20.2, w, 12.4, 6, (92, 132, 200))
+    l.caja(x + 0.7, 20.9, w - 1.4, 11, 5.3, tono((44, 74, 132), (30, 52, 98), 20, 33))
 
 
 def estante(y, rotulo):
@@ -186,8 +187,8 @@ def gratis():
 def confirma():
     """El botón que pide el segundo clic: va en el canto del estante, bajo lo que se acaba de pulsar."""
     l = Lienzo(0, 0, CONFIRMA, 11)
-    l.caja(0.4, 0.4, CONFIRMA - 0.8, 10.2, 3.6, (24, 70, 42))
-    l.caja(1.1, 0.9, CONFIRMA - 2.2, 8.6, 3, tono((132, 222, 158), (74, 172, 104), 1, 9))
+    l.caja(0.4, 0.4, CONFIRMA - 0.8, 10.2, 5.1, (24, 70, 42))
+    l.caja(1.1, 0.9, CONFIRMA - 2.2, 8.6, 4.3, tono((132, 222, 158), (74, 172, 104), 1, 9))
     return l.lista()
 
 
