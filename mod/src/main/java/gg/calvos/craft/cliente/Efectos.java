@@ -168,8 +168,8 @@ public final class Efectos {
 		for (int i = 0; i < casillas; i++) {
 			float x = 2 * (x0 + X + i * PASO), y = 2 * (y0 + Y), w = 2 * LADO, h = 2 * ALTO;
 			boolean malo = i < sueltos && perjudica(l.get(i));
-			p.caja(x, y, w, h, 0, malo ? ARGB.color(150, 0xFF7C2B3A) : ARGB.color(encima == i ? 190 : 130, t.casilla));
-			p.borde(x, y, w, h, 0, encima == i ? 2 : 1, encima == i ? 0xFFFFFFFF : malo ? ARGB.color(170, Recipiente.FALTA) : ARGB.color(Recipiente.FILO_BAJO, t.contorno));
+			p.caja(x, y, w, h, 6.4F, malo ? ARGB.color(150, 0xFF7C2B3A) : ARGB.color(encima == i ? 190 : 130, t.casilla));
+			p.borde(x, y, w, h, 6.4F, encima == i ? 2 : 1, encima == i ? 0xFFFFFFFF : malo ? ARGB.color(170, Recipiente.FALTA) : ARGB.color(Recipiente.FILO_BAJO, t.contorno));
 			if (i < sueltos) {
 				MobEffectInstance e = l.get(i);
 				if (e.isInfiniteDuration()) {

@@ -18,10 +18,8 @@ public final class Cancion implements Instrumento {
 	}
 
 	private final Fuente fuente;
-	/** De cinco en cinco, en milésimas: cuándo empieza, lo que dura, la nota, y entre cuándo y cuándo se sostiene, desde su principio. */
-	private final int[] notas;
-	private final boolean ritmo;
-	private Grabada grabada;
+	private final boolean grabada;
+	private Grabada suya;
 	private volatile boolean anda;
 	private volatile int pos;
 	/** Adónde hay que llevarla, o -1. */
@@ -30,18 +28,17 @@ public final class Cancion implements Instrumento {
 	private float base;
 	/** Lo último que se ha pedido. */
 	private volatile boolean suena;
-	private volatile float altura, fuerza;
+	private volatile float dobla, fuerza;
 
-	/** @param ritmo si la parte grabada lleva el ritmo, como una guitarra que rasguea; @param notas las suyas, o ninguna si no hay parte grabada */
-	public Cancion(Fuente fuente, boolean ritmo, int... notas) {
+	/** @param grabada si la parte del jugador sale de una grabación */
+	public Cancion(Fuente fuente, boolean grabada) {
 		this.fuente = fuente;
-		this.ritmo = ritmo;
-		this.notas = notas;
+		this.grabada = grabada;
 	}
 
 	/** Si la parte del jugador sale de una grabación. */
 	public boolean grabada() {
-		return this.notas.length > 0;
+		return this.grabada;
 	}
 
 	private static int muestras(int ms) {
@@ -74,21 +71,12 @@ public final class Cancion implements Instrumento {
 	@Override
 	public void gesto(byte que, int n, float fuerza, float dobla) {
 		if (que == NOTA) {
-			this.altura = n + dobla;
+			this.dobla = dobla;
 			this.fuerza = fuerza;
 			this.suena = true;
 		} else if (que == CALLA) {
 			this.suena = false;
 		}
-	}
-
-	private Grabada abrir(short[] suya) {
-		Grabada.Nota[] l = new Grabada.Nota[this.notas.length / 5];
-		for (int i = 0; i < l.length; i++) {
-			int ini = muestras(this.notas[5 * i]);
-			l[i] = new Grabada.Nota(ini, ini + muestras(this.notas[5 * i + 1]), this.notas[5 * i + 2], ini + muestras(this.notas[5 * i + 3]), ini + muestras(this.notas[5 * i + 4]));
-		}
-		return new Grabada(suya, this.ritmo, l);
 	}
 
 	private static float de(short[] x, int i, int oido) {
@@ -111,16 +99,16 @@ public final class Cancion implements Instrumento {
 		}
 		boolean anda = this.anda;
 		if (a != null) {
-			if (a.suya != null && this.grabada()) {
-				if (this.grabada == null) {
-					this.grabada = this.abrir(a.suya);
+			if (a.suya != null && this.grabada) {
+				if (this.suya == null) {
+					this.suya = new Grabada(a.suya);
 				}
 				if (this.suena) {
-					this.grabada.toca(this.altura, this.fuerza, p);
+					this.suya.toca(this.dobla, this.fuerza);
 				} else {
-					this.grabada.calla();
+					this.suya.calla();
 				}
-				this.grabada.genera(izq, der, cuantas, p, SUYA);
+				this.suya.genera(izq, der, cuantas, p, SUYA);
 			}
 			if (anda || this.base > 1e-4F) {
 				for (int i = 0; i < cuantas; i++) {
@@ -143,6 +131,6 @@ public final class Cancion implements Instrumento {
 
 	@Override
 	public boolean callada() {
-		return !this.anda && !this.suena && this.base < 1e-4F && (this.grabada == null || this.grabada.callada());
+		return !this.anda && !this.suena && this.base < 1e-4F && (this.suya == null || this.suya.callada());
 	}
 }

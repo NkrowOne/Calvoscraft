@@ -204,7 +204,7 @@ public final class Creativo {
 			return;
 		}
 		if (nada(r)) {
-			r.hueco(8.5F + LATERAL, 17.5F, 161, LISTA - 1, 0);
+			r.hueco(8.5F + LATERAL, 17.5F, 161, LISTA - 1, 3.2F);
 			r.aviso(8.5F + LATERAL + 80.5F, 17.5F + LISTA / 2F, 150, "Ningún objeto lleva ese nombre.", "Prueba con otra palabra.");
 		}
 		r.caja(BARRA, 17.5F, GROSOR, LISTA - 1, GROSOR / 2F, 0x38000000);
@@ -216,9 +216,9 @@ public final class Creativo {
 	private static void retrato(Recipiente r) {
 		Tinte t = r.tinte;
 		float x = RETRATO[0] - .5F, y = RETRATO[1] - .5F, w = RETRATO[2] - RETRATO[0] + 1, h = RETRATO[3] - RETRATO[1] + 1;
-		r.caja(x, y, w, h, 0, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
+		r.caja(x, y, w, h, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
 		r.p.imagenDe("escena/brillo", r.u(x - 6, true), r.u(y - 8, false), 96, 96, ARGB.color(120, t.cielo));
-		r.borde(x, y, w, h, 0, .5F, ARGB.color(130, t.contorno));
+		r.borde(x, y, w, h, 3.2F, .5F, ARGB.color(130, t.contorno));
 	}
 
 	/** Dónde se dibuja el personaje, en la pantalla: los cuatro lados de su recuadro. Null si la ventana no lleva nuestro marco. */

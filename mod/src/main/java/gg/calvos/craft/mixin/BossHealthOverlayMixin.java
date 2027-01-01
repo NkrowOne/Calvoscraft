@@ -50,6 +50,7 @@ abstract class BossHealthOverlayMixin {
 	private void calvoscraft$nombre(GuiGraphicsExtractor g, Font letra, Component nombre, int x, int y, int color, Operation<Void> original, @Local LerpingBossEvent b) {
 		if (!Rotulos.propia(b)) {
 			original.call(g, letra, nombre, x, y, color);
+			Rotulos.ajena(g, letra.width(nombre), y);
 		}
 	}
 

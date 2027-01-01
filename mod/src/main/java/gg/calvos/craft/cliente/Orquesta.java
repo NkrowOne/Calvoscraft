@@ -18,7 +18,7 @@ import gg.calvos.craft.musica.Piano;
 import gg.calvos.craft.musica.Silbato;
 import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.musica.Triangulo;
-import gg.calvos.craft.musica.Vara;
+import gg.calvos.craft.musica.Voz;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.nio.ShortBuffer;
@@ -54,6 +54,10 @@ public final class Orquesta {
 	/** Cada cuánto cuenta quien toca por dónde va su canción, y cuánto se espera a que lo cuente antes de dejarla, en milésimas. */
 	static final int CUENTA = 1000;
 	private static final int SE_PIERDE = 3500;
+	/** Si lo que llega se aparta tanto de lo que toca, en milésimas, es que se cuenta con otro reloj. */
+	private static final int OTRO_RELOJ = 3000;
+	/** Lo que sigue sonando alguien que ya no está a la vista, en milésimas: quien muere tocando desaparece antes de acabar. */
+	private static final int SIN_VERLO = 2600;
 	private static final int YO = -1;
 	private static final float ALCANCE = 16, FUERA = .15F, DENTRO = .32F, CON_BASE = .1F;
 
@@ -89,6 +93,8 @@ public final class Orquesta {
 		private volatile long base;
 		private volatile boolean conBase;
 		private volatile long ultima = ahora();
+		/** Desde cuándo no está a la vista, o -1. */
+		private long perdido = -1;
 		private volatile float x, y, z, ganancia;
 		private volatile float alcance = ALCANCE, volumen = 1;
 		private int nota = -1;
@@ -105,8 +111,18 @@ public final class Orquesta {
 			this.quien = quien;
 			this.timbre = timbre;
 			this.solo = nueva(timbre);
-			this.cantor = Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(this.solo);
+			this.cantor = Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(this.solo, conBase(timbre.clave()));
 			this.mezcla = new Mezcla(this.cantor == null ? this.solo : this.cantor);
+		}
+
+		/** Lo que suena con una canción, respecto a cuando toca solo: el violín es el que menos se oye. */
+		private static float conBase(String clave) {
+			return switch (clave) {
+				case "violin" -> 1;
+				case "trompeta" -> .8F;
+				case "acordeon" -> 1.05F;
+				default -> .7F;
+			};
 		}
 
 		Instrumento voz() {
@@ -140,7 +156,7 @@ public final class Orquesta {
 			} else if (va != null && this.tema == n) {
 				va.situar(ms);
 			} else {
-				Cancion nueva = new Cancion(TemaAbierto.de(t), t.parte() == Tema.Parte.RITMO, t.grabada() ? t.notas() : new int[0]);
+				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada());
 				nueva.situar(ms);
 				this.oida = null;
 				this.cantor.pon(nueva);
@@ -177,7 +193,7 @@ public final class Orquesta {
 				Manos.palanca(de, dobla);
 				return;
 			}
-			int n = que == Instrumento.NOTA ? nota : -1;
+			int n = que == Instrumento.NOTA || que == Instrumento.DESLIZA ? nota : -1;
 			boolean teclas = this.timbre.manera() == Timbre.Manera.TECLAS && !this.timbre.electronico();
 			if (n >= 0 && (teclas || n != this.nota)) {
 				Manos.nota(de, n, teclas);
@@ -194,8 +210,8 @@ public final class Orquesta {
 			}
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
 			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
-			if (g.que() == Instrumento.NOTA || g.que() == Instrumento.CALLA) {
-				this.mantiene = g.que() == Instrumento.NOTA && this.timbre.manera() == Timbre.Manera.SOPLO;
+			if (g.que() == Instrumento.NOTA || g.que() == Instrumento.DESLIZA || g.que() == Instrumento.CALLA) {
+				this.mantiene = g.que() != Instrumento.CALLA && this.timbre.manera() == Timbre.Manera.SOPLO;
 			}
 		}
 
@@ -329,7 +345,7 @@ public final class Orquesta {
 				case "bocina" -> new Bocina(NotasGrabadas.de(t.clave()));
 				case "gaita" -> new Gaita(System.nanoTime());
 				case "acordeon" -> new Acordeon();
-				default -> new Vara(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
+				default -> new Voz(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
 			};
 			case GOLPES -> {
 				Instrumento golpes = switch (t.clave()) {
@@ -446,8 +462,8 @@ public final class Orquesta {
 		}
 		if (Percusion.es(t.clave())) {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), Percusion.tomas(t.clave()));
-		} else if (Vara.es(t.clave())) {
-			NotasGrabadas.de(t.clave()).preparar(Vara.tomas(t.clave()), Vara.tomas(t.clave()));
+		} else if (Voz.es(t.clave())) {
+			NotasGrabadas.de(t.clave()).preparar(Voz.tomas(t.clave(), true), Voz.tomas(t.clave(), false));
 		} else if (t.clave().equals("bocina")) {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), List.of(0, 1));
 		}
@@ -463,8 +479,8 @@ public final class Orquesta {
 			Mezcla m = new Mezcla(nueva(t));
 			float[] nada = new float[2 * TROZO];
 			boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS, golpes = t.manera() == Timbre.Manera.GOLPES;
-			if (Vara.es(t.clave())) {
-				NotasGrabadas.de(t.clave()).espera(Vara.tomas(t.clave()).getFirst(), 3000);
+			if (Voz.es(t.clave())) {
+				NotasGrabadas.de(t.clave()).espera(Voz.tomas(t.clave(), false).getFirst(), 3000);
 			}
 			for (int i = 0; i < 400; i++) {
 				if (golpes) {
@@ -494,6 +510,14 @@ public final class Orquesta {
 		if (!m.conBase || m.cola.isEmpty() && m.mezcla.callada()) {
 			m.base = ahora + MARGEN - primero;
 			m.conBase = true;
+		} else if (Math.abs(m.base + primero - ahora) > OTRO_RELOJ) {
+			// Lo lleva ahora el servidor, o su juego: lo que quedaba por sonar iba con el otro.
+			boolean quedaba = !m.cola.isEmpty();
+			m.cola.clear();
+			m.base = ahora + MARGEN - primero;
+			if (quedaba) {
+				m.cola.add(new Pendiente(primero, new Gesto(0, Instrumento.CALLA, (byte) 0, (byte) 0, (byte) 0)));
+			}
 		} else if (m.base + primero < ahora) {
 			// Ha llegado tarde: lo que queda se retrasa un poco, en vez de atropellarse.
 			m.base = ahora + 10 - primero;
@@ -504,10 +528,14 @@ public final class Orquesta {
 	private static void colocar(Minecraft mc, Musico m) {
 		Entity e = m.quien == YO ? mc.player : mc.level == null ? null : mc.level.getEntity(m.quien);
 		if (e == null) {
-			m.cola.clear();
-			m.voz().gesto(Instrumento.CALLA, 0, 0, 0);
+			m.perdido = m.perdido < 0 ? ahora() : m.perdido;
+			if (mc.level == null || ahora() - m.perdido > SIN_VERLO) {
+				m.cola.clear();
+				m.voz().gesto(Instrumento.CALLA, 0, 0, 0);
+			}
 			return;
 		}
+		m.perdido = -1;
 		m.x = (float) e.getX();
 		m.y = (float) e.getEyeY();
 		m.z = (float) e.getZ();
