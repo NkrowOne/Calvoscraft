@@ -29,6 +29,7 @@
     "BotonConPielMixin",
     "CartelConPielMixin",
     "DisconnectedScreenMixin",
+    "EsperaActualizacionMixin",
     "DeathScreenMixin",
     "SalirAlMorirMixin",
     "PauseScreenInvoker",
