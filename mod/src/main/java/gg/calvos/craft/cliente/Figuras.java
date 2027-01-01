@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -59,7 +58,7 @@ public final class Figuras {
 		});
 		ClientEntityEvents.ENTITY_LOAD.register((e, n) -> vale = false);
 		ClientEntityEvents.ENTITY_UNLOAD.register((e, n) -> vale = false);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
+		CalvosCraftCliente.alSalir(() -> {
 			Arrays.fill(cerca, null);
 			nivel = null;
 			vale = false;

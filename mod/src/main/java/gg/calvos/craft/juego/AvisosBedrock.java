@@ -115,11 +115,11 @@ public final class AvisosBedrock {
 
 	static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(AvisosBedrock::tic);
-		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
+		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> servidor.execute(() -> { // Llega por el hilo de la red.
 			String id = conexion.getPlayer().getUUID().toString();
 			SUYOS.remove(conexion.getPlayer().getUUID());
 			LOGROS.removeIf(l -> l.startsWith(id));
-		});
+		}));
 	}
 
 	private static int ahora() {
