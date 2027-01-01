@@ -109,7 +109,7 @@ public final class Caida {
 		}
 		Casino.premio(b.quien, "La Caída", gana, m.encima());
 		if (caja.conSorpresa()) {
-			Suerte.ensenarSorpresa(b.quien, m.encima());
+			Suerte.ensenarSorpresa(b.quien, m.centro());
 		}
 	}
 
