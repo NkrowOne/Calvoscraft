@@ -90,7 +90,7 @@ class Obra:
     def reservado(self, x, y, z):
         """Una mesa de la sala VIP: en ella se piden botellas (juego/Reservado.java)."""
         self.mueble("mesita_vip", x, y, z, "norte", f"reservado{len(self.reservados)}")
-        self.reservados.append([x, round(y + MEDIDAS["mesita_vip"]["alto"] - 0.02, 3), z])
+        self.reservados.append([x, round(y + 0.5, 3), z])  # en el tablero, entre las dos copas
 
     def persona(self, quien, x, y, z, mira, baila=False):
         self.gente.append({"quien": quien, "bedrock": DOBLES.get(quien, quien), "x": x, "y": y, "z": z, "giro": GIROS.get(mira, mira), "baila": baila})
