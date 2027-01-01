@@ -243,7 +243,7 @@ public final class Vida {
 		var c = Ciudad.centroPortal(lado);
 		poner(c.x, c.y + 3, c.z, () -> {
 			Display.BlockDisplay b = bloque(nivel, cristal, true, Adorno::sencillo);
-			b.setTransformation(new Transformation(new Vector3f(-4, -3, -0.55F), null, new Vector3f(8, 7.5F, 0.1F), null));
+			b.setTransformation(new Transformation(new Vector3f(-3, -3, -0.05F), null, new Vector3f(6, 5.5F, 0.1F), null));
 			return b;
 		});
 	}

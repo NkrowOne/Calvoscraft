@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lo que se ve al otro lado de los portales de la plaza: un paisaje pintado en láminas, una detrás de otra, a la misma resolución que los bloques (16 puntos cada uno).
+"""Lo que se ve al otro lado de los portales de la plaza: un paisaje pintado en láminas, una detrás de otra. Está pensado para un hueco de 7 x 7 bloques, a 16 puntos cada uno; ciudad/portales.py lo reduce al suyo (ESCALA).
 
   python3 generar_portales.py [imagen de muestra]
 
@@ -19,7 +19,7 @@ RAIZ = Path(__file__).resolve().parent
 RES = RAIZ.parent / "mod/src/main/resources/assets/calvoscraft"
 B = 16  # puntos por bloque
 W, H = 9 * B, 9 * B
-CENTRO = 3.5  # donde arranca el medio punto (ciudad/portales.py)
+CENTRO = 3.5  # donde arranca el medio punto, en ese hueco de 7 x 7
 E = 3.0  # `escala`: el modelo llena sus 3 bloques y quien lo coloca lo amplía tres veces
 HORIZONTE = 44  # altura de los ojos de quien mira, algo más arriba para que quepa el valle
 
@@ -552,7 +552,7 @@ def guardar(nombre, capas, detras):
         for clave, z in lista:
             w, h, x, y = alturas[clave]
             u = lambda v: round(8 + (v / B - 4.5) * k, 3)
-            zz = round(8 + z * k, 3)
+            zz = round(8 + z * 0.87 * k, 3)  # algo más juntas: el arco tiene menos fondo
             elem.append({"shade": False, "from": [u(x), u(y), zz], "to": [u(x + w), u(y + h), zz], "faces": {cara: {"uv": [0, 0, 16, 16], "texture": f"#{clave}"}}})
     tex["particle"] = next(iter(tex.values()))
     for donde, que in (("models/item", {"textures": tex, "elements": elem}), ("items", {"model": {"type": "minecraft:model", "model": f"calvoscraft:item/portal/{nombre}"}})):

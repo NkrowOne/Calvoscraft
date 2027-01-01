@@ -55,12 +55,12 @@ public final class Portales {
 		for (int lado = -1; lado <= 1; lado += 2) {
 			Vec3 c = Ciudad.centroPortal(lado);
 			boolean salvaje = lado > 0;
-			nivel.sendParticles(ParticleTypes.WAX_ON, c.x, c.y + 3, c.z + 2, 1, 1.7, 1.6, 0.3, 0.02);
+			nivel.sendParticles(ParticleTypes.WAX_ON, c.x, c.y + 2.2, c.z + 1.4, 1, 1.2, 1.1, 0.2, 0.02);
 			if (vez % 5 == 0) {
-				nivel.sendParticles(salvaje ? HOJA : ParticleTypes.CHERRY_LEAVES, c.x, c.y + 7, c.z + 3.6, 1, 2.6, 0.4, 0.4, 0);
+				nivel.sendParticles(salvaje ? HOJA : ParticleTypes.CHERRY_LEAVES, c.x, c.y + 5, c.z + 2.8, 1, 2.2, 0.3, 0.4, 0);
 			}
 			if (salvaje && vez % 10 == 0 && nivel.isDarkOutside()) {
-				nivel.sendParticles(ParticleTypes.FIREFLY, c.x, c.y + 1.5, c.z + 4, 2, 4, 0.8, 1, 0);
+				nivel.sendParticles(ParticleTypes.FIREFLY, c.x, c.y + 1.5, c.z + 3, 2, 3, 0.7, 0.8, 0);
 			}
 		}
 	}
