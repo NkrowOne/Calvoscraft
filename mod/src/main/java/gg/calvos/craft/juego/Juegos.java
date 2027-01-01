@@ -524,6 +524,19 @@ public final class Juegos {
 			: partida == null ? List.of() : partida.todos.stream().filter(p -> p.juega).map(Partida.Jugador::nombre).toList();
 	}
 
+	/** Si se está jugando, aunque sea la cuenta atrás. */
+	static boolean enJuego() {
+		return fase == Fase.CUENTA || fase == Fase.JUEGO;
+	}
+
+	static boolean enTorneo() {
+		return torneo;
+	}
+
+	static boolean enAsalto() {
+		return asalto;
+	}
+
 	static boolean acabada() {
 		return fase == Fase.FINAL;
 	}
