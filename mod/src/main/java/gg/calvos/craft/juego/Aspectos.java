@@ -9,14 +9,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Otro aspecto para armas corrientes: espadas, arcos, mazas… Solo cambia el dibujo; no tienen habilidad. Se compran una vez y se ponen gratis en cuantas armas propias se quiera.
- * Hay además una espada y un pico para cada material, que solo se ponen en los de ese material.
+ * Otro aspecto para armas corrientes: espadas, arcos, mazas… Solo cambia el dibujo; no tienen habilidad. Se compran una vez.
+ * El aspecto es del jugador y no del arma: para cada una ({@link Hueco}: la espada de hierro, el arco…) elige uno solo, que se ve en todas las suyas. Quien recoge un arma ajena no se queda con el aspecto.
  * Los escudos fueron aspectos hasta la 2.3; ahora son objetos de verdad ({@link Armas#ESCUDOS}).
  * Los modelos salen de herramientas/generar_aspectos.py y generar_aspectos_material.py; los vende Fausto ({@link Arsenal}).
  */
@@ -55,13 +55,9 @@ final class Aspectos {
 			return "calvoscraft:arma/" + this.clave;
 		}
 
-		boolean vale(ItemStack i) {
-			return this.tipo.es.test(i) && (this.material == null || this.material.es(i));
-		}
-
-		/** «Espada» o «Espada de hierro». */
-		String para() {
-			return this.tipo.nombre + (this.material == null ? "" : " de " + this.material.nombre);
+		/** Los de un solo material. Los que tienen una versión para cada uno llevan el suyo al final de la clave: katana_hierro. */
+		boolean exclusivo() {
+			return this.material != null && !this.clave.endsWith("_" + this.material.nombre);
 		}
 
 		/** Bedrock no sabe usar estos objetos con otro dibujo. */
@@ -103,7 +99,58 @@ final class Aspectos {
 		new Aspecto("segador_pico", "Pico del segador", Armas.Tipo.PICO, Material.NETHERITA, 12000, "Una calavera, dos hoces y un mango de vértebras.")
 	);
 
+	/** Lo que lleva un solo aspecto a la vez: cada espada, cada pico y cada lanza, según su material; los demás, por su tipo. */
+	record Hueco(String clave, Armas.Tipo tipo, Material material) {
+		boolean es(ItemStack i) {
+			return this.tipo.es.test(i) && (this.material == null || this.material.es(i));
+		}
+
+		/** «Espada de hierro». */
+		String nombre() {
+			return this.tipo.nombre + (this.material == null ? "" : " de " + this.material.nombre);
+		}
+
+		/** La corriente. */
+		Item arma() {
+			return this.material == null ? this.tipo.base : BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(this.material.clave + "_" + (this.tipo == Armas.Tipo.ESPADA ? "sword" : this.tipo == Armas.Tipo.PICO ? "pickaxe" : "spear")));
+		}
+
+		/** «espadas de hierro». */
+		String todas() {
+			return this.tipo.nombre.toLowerCase() + "s" + (this.material == null ? "" : " de " + this.material.nombre);
+		}
+
+		List<Aspecto> aspectos() {
+			return TODOS.stream().filter(a -> a.tipo == this.tipo && (a.material == null || a.material == this.material)).toList();
+		}
+
+		/** Sin los exclusivos, que se venden aparte. Puede que no haya ninguno: no todos los diseños existen para todas las armas. */
+		List<Aspecto> normales() {
+			return this.aspectos().stream().filter(a -> !a.exclusivo()).toList();
+		}
+	}
+
+	/** Las espadas, los picos y las lanzas, en el orden de los materiales; después, las que no tienen. */
+	static final List<Hueco> HUECOS = Stream.concat(
+		Stream.of(Armas.Tipo.ESPADA, Armas.Tipo.PICO, Armas.Tipo.LANZA).flatMap(t -> Stream.of(Material.values()).map(m -> new Hueco(t.name().toLowerCase() + "_" + m.nombre, t, m))),
+		Stream.of(Armas.Tipo.ARCO, Armas.Tipo.BALLESTA, Armas.Tipo.TRIDENTE, Armas.Tipo.MAZA).map(t -> new Hueco(t.name().toLowerCase(), t, null))).filter(h -> !h.aspectos().isEmpty()).toList();
+
 	private Aspectos() {
+	}
+
+	static Hueco hueco(String clave) {
+		return HUECOS.stream().filter(h -> h.clave.equals(clave)).findFirst().orElse(null);
+	}
+
+	/** El de esa arma, o null si no admite aspectos. */
+	static Hueco hueco(ItemStack i) {
+		return i.isEmpty() || i.getMaxStackSize() > 1 || Armas.puesto(i) != null ? null : HUECOS.stream().filter(h -> h.es(i)).findFirst().orElse(null);
+	}
+
+	/** El que ha elegido para esa arma, o null. */
+	static Aspecto elegido(ServerPlayer j, Hueco h) {
+		Aspecto a = de(Parcelas.cuenta(j.getUUID()).aspectoPuesto.get(h.clave));
+		return a != null && tiene(j, a) && h.aspectos().contains(a) ? a : null;
 	}
 
 	static Aspecto de(String clave) {
@@ -161,78 +208,90 @@ final class Aspectos {
 		}
 	}
 
-	/** Lo que lleva en la mano: si lo han mejorado en la mesa de herrería, cambia el color de la anilla o el aspecto deja de valer. */
-	static void repasar(ServerPlayer j, ItemStack i) {
+	/** Todas sus armas, con el aspecto que ha elegido para cada una. Las que recoge, compra o recibe de otro jugador, también. */
+	static void repasar(ServerPlayer j) {
+		if (Armas.lleva(j)) {
+			for (ItemStack i : j.getInventory()) {
+				vestir(j, i);
+			}
+		}
+	}
+
+	private static void vestir(ServerPlayer j, ItemStack i) {
 		retirarDeEscudo(i);
-		Aspecto a = puesto(i);
-		if (a == null) {
+		Hueco h = hueco(i);
+		if (h == null) {
 			return;
 		}
-		if (!a.vale(i)) {
-			quitar(i);
-			j.sendSystemMessage(Texto.aviso("&fEl aspecto &e" + a.nombre + " &fsolo se puede poner en " + una(a) + ". Se ha quitado, pero sigue siendo tuyo."));
-		} else if (anilla(a)) {
+		Aspecto lleva = puesto(i);
+		if (lleva != null && !tiene(j, lleva)) {
+			j.sendSystemMessage(Texto.aviso("&fEl aspecto &e" + lleva.nombre + " &fse ha reiniciado: solo lo lleva quien lo compra. Puedes comprarlo en la Armería. ").append(Texto.boton("&e[Ir a la tienda]", "/arsenal", "&fUna flecha te guía hasta Fausto")));
+		} else if (lleva != null && h.aspectos().contains(lleva) && !Parcelas.cuenta(j.getUUID()).aspectoPuesto.containsKey(h.clave)) {
+			// Hasta la 2.3 se ponía en cada arma: la primera que lo lleva decide.
+			Parcelas.cambiar(j.getUUID(), c -> c.aspectoPuesto.put(h.clave, lleva.clave));
+		}
+		Aspecto toca = elegido(j, h);
+		if (toca != lleva) {
+			if (toca == null) {
+				quitar(i);
+			} else {
+				poner(i, toca);
+			}
+		} else if (toca != null && anilla(toca)) {
 			Armas.tenirAnilla(i);
 		}
 	}
 
-	/** El arma que puede llevarlo de las que tiene en las manos, o vacío. */
-	private static ItemStack arma(ServerPlayer j, Aspecto a) {
-		return Stream.of(InteractionHand.values()).map(j::getItemInHand).filter(i -> a.vale(i) && Armas.puesto(i) == null).findFirst().orElse(ItemStack.EMPTY);
-	}
-
-	private static String una(Aspecto a) {
-		return (a.tipo.nombre.endsWith("a") ? "una " : "un ") + a.para().toLowerCase();
-	}
-
-	/** Los que puede llevar. */
-	static List<Aspecto> para(ItemStack i) {
-		return i.isEmpty() || Armas.puesto(i) != null ? List.of() : TODOS.stream().filter(a -> a.vale(i)).toList();
-	}
-
-	static boolean lleva(ServerPlayer j, Aspecto a) {
-		return a == puesto(arma(j, a));
-	}
-
 	// --- Lo que se hace -----------------------------------------------------------------------------------------------
 
-	/** Cobra y lo pone, si lleva dónde. @return lo que se le contesta */
-	static String comprar(ServerPlayer j, Aspecto a) {
+	/** Cobra y lo pone en esas armas. @return lo que se le contesta */
+	static String comprar(ServerPlayer j, Hueco h, Aspecto a) {
 		if (tiene(j, a)) {
 			return "Ya es tuyo.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), a.precio, "Aspectos")) {
 			return Compras.faltan(j, a.precio);
 		}
-		Parcelas.cambiar(j.getUUID(), c -> c.aspectos.add(a.clave));
-		return Compras.hecha(j, a.precio);
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.aspectos.add(a.clave);
+			c.aspectoPuesto.put(h.clave, a.clave);
+		});
+		repasar(j);
+		Compras.hecha(j, a.precio);
+		j.sendSystemMessage(Texto.aviso("&fHas comprado un aspecto, no un arma: &e" + a.nombre + "&f. Lo llevan puesto tus " + h.todas() + "."));
+		return "Aspecto comprado y puesto.";
 	}
 
-	/** Lo pone o, si ya lo lleva, lo quita. @return lo que se le contesta */
-	static String cambiar(ServerPlayer j, Aspecto a) {
-		ItemStack i = arma(j, a);
-		if (!tiene(j, a) || i.isEmpty()) {
-			return "Sostén " + una(a) + " en la mano.";
+	/** Lo pone en lugar del que hubiera o, si ya es el elegido, lo quita. @return lo que se le contesta */
+	static String cambiar(ServerPlayer j, Hueco h, Aspecto a) {
+		if (!tiene(j, a) || !h.aspectos().contains(a)) {
+			return "";
 		}
-		boolean lleva = a == puesto(i);
-		if (lleva) {
-			quitar(i);
-		} else {
-			poner(i, a);
-		}
-		Mercado.asentar(j);
-		j.level().playSound(null, j.blockPosition(), lleva ? SoundEvents.GRINDSTONE_USE : SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.6F, 1);
-		return lleva ? "Aspecto quitado." : "Aspecto puesto.";
+		Aspecto antes = elegido(j, h);
+		// Vacío, y no ausente: así consta que no quiere ninguno.
+		Parcelas.cambiar(j.getUUID(), c -> c.aspectoPuesto.put(h.clave, antes == a ? "" : a.clave));
+		repasar(j);
+		j.level().playSound(null, j.blockPosition(), antes == a ? SoundEvents.GRINDSTONE_USE : SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.6F, 1);
+		j.sendSystemMessage(Texto.aviso(antes == a ? "&fAspecto quitado: &e" + a.nombre + "&f. Tus " + h.todas() + " se ven como siempre." : "&fAspecto puesto: &e" + a.nombre + "&f, en tus " + h.todas() + (antes == null ? "." : ", en lugar de &e" + antes.nombre + "&f.")));
+		return antes == a ? "Aspecto quitado." : antes == null ? "Aspecto puesto." : "Puesto en lugar de " + antes.nombre + ".";
 	}
 
 	/** El botón de quien ya lo tiene. */
-	static String queHace(ServerPlayer j, Aspecto a) {
-		ItemStack i = arma(j, a);
-		return i.isEmpty() ? "Sostén " + una(a) + " para ponerlo" : (a == puesto(i) ? "Quitarlo de mi " : "Ponerlo en mi ") + a.tipo.nombre.toLowerCase();
+	static String queHace(ServerPlayer j, Hueco h, Aspecto a) {
+		return (a == elegido(j, h) ? "Quitar de mis " : "Poner en mis ") + h.todas();
 	}
 
-	static boolean puede(ServerPlayer j, Aspecto a) {
-		return !arma(j, a).isEmpty();
+	/** Lo que se lee antes de comprarlo, para que nadie crea que es un arma. */
+	static String aclara(Hueco h) {
+		return "No es un arma: cambia cómo se ven tus " + h.todas() + ".";
+	}
+
+	/** El icono de esa arma: con su aspecto, si lleva uno, o como es. */
+	static ItemStack icono(ServerPlayer j, Hueco h) {
+		Aspecto a = elegido(j, h);
+		ItemStack i = a != null ? muestra(a) : new ItemStack(h.arma());
+		i.set(DataComponents.ITEM_NAME, Texto.de("&f" + h.nombre() + " &7· " + (a == null ? "Sin aspecto" : "&a" + a.nombre)));
+		return i;
 	}
 
 	/** Para enseñarlo en un menú. */

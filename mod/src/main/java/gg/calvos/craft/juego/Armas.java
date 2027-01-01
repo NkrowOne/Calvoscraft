@@ -449,11 +449,11 @@ public final class Armas {
 			pendientes(j);
 			apuntarDesgaste(j);
 			retirar(j);
+			Aspectos.repasar(j);
 			for (EquipmentSlot m : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
 				ItemStack i = j.getItemBySlot(m);
 				Arma a = i.isEmpty() ? null : de(puesto(i));
 				if (a == null) {
-					Aspectos.repasar(j, i);
 					continue;
 				}
 				if (dueno(i) == null && (!tiene(j.getUUID(), a) || !a.tipo.es.test(i))) {

@@ -111,7 +111,12 @@ final class Bazar {
 		entregar(j, clave);
 		String hecha = Compras.hecha(j, precio);
 		Armas.Arma a = Armas.de(clave);
-		return a == null ? hecha : Armas.enBaul(j, a) ? "Compra realizada. Está en tu baúl: /baul" : "Compra realizada. Está en tu inventario.";
+		if (a == null) {
+			return hecha;
+		}
+		String donde = Armas.enBaul(j, a) ? "Está en tu baúl: /baul" : "Está en tu inventario.";
+		j.sendSystemMessage(Texto.aviso("&fHas comprado un " + (a.escudo() ? "escudo" : "arma") + ": " + a.rareza().color + a.nombre() + "&f. " + donde));
+		return "Compra realizada. " + donde;
 	}
 
 	static void entregar(ServerPlayer j, String clave) {
@@ -148,7 +153,7 @@ final class Bazar {
 		protected final Accion conMonedas(String clave) {
 			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
-			return this.cobrar("comprar " + clave, "Comprar por ¤" + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
+			return this.cobrar("comprar " + clave, (Armas.de(clave) == null ? "Comprar por ¤" : Armas.de(clave).escudo() ? "Comprar escudo por ¤" : "Comprar arma por ¤") + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.seguro("comprar " + clave, Compras.quedaran(j, precio))) {

@@ -77,6 +77,8 @@ public final class Parcelas {
 		public Set<String> armas = new TreeSet<>();
 		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
 		public Set<String> aspectos = new TreeSet<>();
+		/** El que ha elegido para cada arma; vacío si no quiere ninguno (ver Aspectos.Hueco). */
+		public Map<String, String> aspectoPuesto = new TreeMap<>();
 		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
 		/** Lo gastada que está cada arma exclusiva: la que se vuelve a entregar sale igual. */
