@@ -389,7 +389,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			MenuTaller.salir(j.getUUID());
 			Recompensas.retratar(j);
 			Combate.desconectar(j);
-			Viajes.olvidar(j.getUUID());
+			Viajes.olvidar(j, "se ha desconectado");
 			Perfil.olvidar(j.getUUID());
 			Zonas.olvidar(j.getUUID());
 			Construir.apagar(j);

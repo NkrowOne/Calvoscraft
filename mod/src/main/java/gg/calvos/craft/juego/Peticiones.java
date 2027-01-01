@@ -330,6 +330,12 @@ public final class Peticiones {
 	/** Quien la acepta no se siente molesto: solo queda la espera corta. */
 	public static void viajeAceptado(ServerPlayer j, ServerPlayer quien) {
 		ESPERAS.remove(pareja(quien, j));
+		Viajes.acordar(quien, j);
+	}
+
+	/** Se la habían aceptado y el viaje se ha cancelado: no tiene que esperar para enviar otra. */
+	static void puedeRepetir(ServerPlayer j) {
+		ESPERAS.remove(j.getUUID().toString());
 	}
 
 	private static String pareja(ServerPlayer de, ServerPlayer a) {
