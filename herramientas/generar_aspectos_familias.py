@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Cada diseño de espada, lanza y pico, en los siete materiales. Solo cambian el dibujo: ni daño, ni velocidad, ni durabilidad.
+"""Doce diseños de espada, lanza y pico, cada uno en los siete materiales. Solo cambian el dibujo: ni daño, ni velocidad, ni durabilidad.
 
   python3 herramientas/generar_aspectos_familias.py                          escribe modelos y texturas y dice cuántos rectángulos tiene cada uno
   python3 herramientas/generar_aspectos_familias.py katana_oro …             solo esos
   python3 herramientas/generar_aspectos_familias.py --foto a.png [nombre…]   lámina de prueba, una fila por diseño
 
+Los que solo existen en un material están en generar_aspectos_propios.py y generar_aspectos_material.py.
+
 Clave: <diseño>_<material>, como katana_diamante. La silueta es la del diseño; la hoja, la guarda y los remates, los del material, para que en un combate se sepa qué lleva el otro.
 Mismas normas que generar_armas.py: de pie, el mango hacia abajo y la cara hacia z negativa. Después: generar_escaparate.py y generar_bedrock.py.
 """
+import json
 import sys
-from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+import escultor
 import generar_armas as G
 import generar_aspectos as A
 import generar_aspectos_material as P
@@ -315,6 +318,38 @@ def viste(e, m, dis):
     return e
 
 
+def _rubies(e):
+    """Rubíes en el lomo."""
+    for yy, a in ((2.4, .1), (6, -.9), (9.6, -2.2)):
+        e.pon(e.bola((a, yy, -.9), (.8, .95, .55)), "joya")
+
+
+def _llamas(e):
+    """Llamas que se despegan de la hoja."""
+    for q, yy, L in ((1, -1.4, 3.6), (-1, 2.4, 3.8), (1, 6.2, 3.4), (-1, 10, 2.9), (1, 13.4, 2.2)):
+        e.pon(np.maximum(e.tubo([(q * 1.9, yy, 0), (q * (2.4 + L * .42), yy + L * .5, 0), (q * (2.0 + L * .3), yy + L * 1.35, 0)], [.95, .7, .1]), np.abs(e.p[..., 2]) - .6), "luz")
+
+
+def _carnero(e):
+    """Una cabeza de carnero en relieve."""
+    for q in (-1, 1):
+        t = np.linspace(0, 1, 26)
+        g = 1.4 + t * 5.4
+        R = 2.5 - 1.5 * t
+        e.pon(e.tubo([(q * (2.9 + R[k] * np.cos(g[k])), 14.8 + R[k] * np.sin(g[k]), -2.2 - .4 * t[k]) for k in range(26)], list(.95 - .5 * t)), "guarda2")
+    e.pon(e.hueso((0, 15.6, -2.2), (0, 11.8, -3.6), 1.6, 1.0), "guarda")
+    for q in (-1, 1):
+        e.pon(e.bola((q * .95, 14.4, -3.6), (.5, .45, .5)), "joya")
+
+
+#: Lo que solo lleva una de las versiones.
+ADORNOS = dict(cimitarra_oro=_rubies, flamigera_netherita=_llamas, zapapico_hierro=_carnero)
+
+
+def paleta(m):
+    return dict(tela=M(TELAS[m], .1), farol=M((255, 206, 104), 0, luz=True), **PALETAS[m])
+
+
 def arma(nombre):
     dis, m = nombre.rsplit("_", 1)
     if dis in DE_SIEMPRE:
@@ -327,39 +362,42 @@ def arma(nombre):
     else:
         e = NUEVOS[dis]()
     viste(e, m, dis)
-    return e, dict(tela=M(TELAS[m], .1), farol=M((120, 232, 255) if m == "diamante" else (255, 120, 50) if m == "netherita" else (255, 206, 104), 0, luz=True), **PALETAS[m])
+    if nombre in ADORNOS:
+        ADORNOS[nombre](e)
+    return e, paleta(m)
 
 
 TODOS = [f"{d}_{m}" for d in DISENOS for m in MATERIALES]
 MODELOS = {n: (lambda n=n: arma(n)) for n in TODOS}
 
 
-def retrato(n, t=9, vuelta=24):
-    e, p = arma(n)
+def retrato(par, t=9, vuelta=24):
+    e, p = par
     im = e.tallar(p).foto(vuelta, 10, t)
     im.putalpha(Image.fromarray((np.abs(np.asarray(im, int) - (138, 178, 232)).sum(-1) > 6).astype(np.uint8) * 255))
     return im.crop(im.getbbox())
 
 
-def escribir():
-    sujeta = lambda n: A.SUJETAR["lanza"][1] if n.rsplit("_", 1)[0] in LANZAS else G.espada()
-    G.MODELOS, G.ANILLAS = {n: (f, sujeta(n)) for n, f in MODELOS.items()}, {}
-    G.BASES["lanza"] = A.LANZA
-    G.main()
-
-
-if __name__ == "__main__":
-    from concurrent.futures import ProcessPoolExecutor
+def ejecutar(modelos, lanzas):
+    """Escribe los modelos o, con --foto, una lámina de prueba."""
     if "--foto" not in sys.argv:
-        escribir()
-        sys.exit()
-    quien = sys.argv[3:] or TODOS
-    with ProcessPoolExecutor(4) as f:
-        fotos = list(f.map(retrato, quien))
+        G.MODELOS, G.ANILLAS = {n: (f, A.SUJETAR["lanza"][1] if n in lanzas else G.espada()) for n, f in modelos.items()}, {}
+        G.BASES["lanza"] = A.LANZA
+        G.main()
+        for n in lanzas:
+            q = escultor.RES / f"items/arma/{n}.json"
+            q.write_text(json.dumps(json.loads(q.read_text()) | {"swap_animation_scale": 1.95}, separators=(",", ":")) + "\n")
+        return
+    quien = sys.argv[3:] or list(modelos)
     por, w, h = 7, 230, 330
     H = Image.new("RGB", (w * por, h * -(-len(quien) // por)), (38, 50, 86))
-    for i, im in enumerate(fotos):
+    for i, n in enumerate(quien):
+        im = retrato(modelos[n]())
         k = min(210 / im.width, 310 / im.height)
         im = im.resize((int(im.width * k), int(im.height * k)), Image.Resampling.LANCZOS)
         H.paste(im, (w * (i % por) + (w - im.width) // 2, h * (i // por) + (h - im.height) // 2), im)
     H.save(sys.argv[2], quality=88)
+
+
+if __name__ == "__main__":
+    ejecutar(MODELOS, [n for n in TODOS if n.rsplit("_", 1)[0] in LANZAS])

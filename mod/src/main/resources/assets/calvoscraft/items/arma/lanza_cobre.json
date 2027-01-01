@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/arma/lanza_cobre"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/arma/lanza_cobre"}}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/arma/lanza_cobre"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/arma/lanza_cobre"}},"swap_animation_scale":1.95}
