@@ -210,6 +210,23 @@ def texto(d, xy, t, alto, color, filo=0, borde=(0, 0, 0), ancho=None, grosor=700
     d.text(xy, t, fill=color, font=f, anchor=ancla, stroke_width=round(filo), stroke_fill=borde)
 
 
+def monedas(im, xy, n, alto, color, filo=0, borde=(0, 0, 0), ancho=None, ancla="mm", deja=0.16):
+    """La moneda de los menús y, a su derecha, cuántas. Es como se escribe un importe en todas las máquinas. `deja`: lo que las separa, en alturas de letra."""
+    d, t = ImageDraw.Draw(im), str(n)
+    dibujo_ = Image.open(RAIZ / "herramientas/iconos/moneda.png").convert("RGBA")
+    dibujo_ = dibujo_.crop(dibujo_.getbbox())
+    mide = lambda a: (a * 0.92 * dibujo_.width / dibujo_.height, d.textlength(t, font=fuente(a)) + 2 * filo)
+    while ancho and sum(mide(alto)) + deja * alto > ancho:
+        alto *= 0.96
+    m, largo = mide(alto)
+    x, y = xy[0] - ((m + deja * alto + largo) / 2 if ancla[0] == "m" else 0), xy[1]
+    q = dibujo_.resize((round(m), round(alto * 0.92)), Image.Resampling.LANCZOS)
+    if filo:  # el mismo filo que la letra, para que se vea también sobre dorado
+        d.ellipse((x - filo * 0.7, y - q.height / 2 - filo * 0.7, x + q.width + filo * 0.7, y + q.height / 2 + filo * 0.7), fill=borde)
+    im.paste(q, (round(x), round(y - q.height / 2)), q)
+    texto(d, (x + m + deja * alto + filo, y), t, alto, color, filo, borde, ancla="lm")
+
+
 # --- La tragaperras -----------------------------------------------------------------------------------------------
 
 
@@ -306,9 +323,7 @@ def rotulo_maquina(apuesta, letra, filo):
     """El dibujo de encima de la ventana: lo que cuesta."""
     w, h = 288, 72
     im = Image.new("RGBA", (w * 2, h * 2))
-    d = ImageDraw.Draw(im)
-    texto(d, (w, h * 0.62), str(apuesta), 92, letra, 7, filo)
-    texto(d, (w, h * 1.62), "MONEDAS", 44, letra, 5, filo)
+    monedas(im, (w, h), apuesta, 124, letra, 8, filo)
     return im.resize((w, h), Image.Resampling.LANCZOS)
 
 
@@ -320,11 +335,14 @@ def tabla(tema, fondo, letra=(255, 218, 104)):
     lado = 72
     pieza = [dibujo(tema, i, lado) for i in range(6)]
     objetos = OBJETOS.get(tema)
-    filas = [(i, 3, "BOTE" if TRES[i] == 0 else f"{objetos[i]} {CORTOS[tema][i]}" if objetos else f"{TRES[i] * apuesta} monedas") for i in range(6)] + [(0, 2, f"{DOS[0] * apuesta} monedas")]
+    filas = [(i, 3, "BOTE" if TRES[i] == 0 else f"{objetos[i]} {CORTOS[tema][i]}" if objetos else TRES[i] * apuesta) for i in range(6)] + [(0, 2, DOS[0] * apuesta)]
     for k, (s, veces, premio) in enumerate(filas):
         x, y = 18 + (k // 4) * (w + 6), 14 + (k % 4) * 108
         for v in range(veces):
             im.paste(pieza[s], (x + v * (lado - 6), y + 9), pieza[s])
+        if isinstance(premio, int):
+            monedas(im, (x + veces * (lado - 6) + 18, y + 45), premio, 76, letra, ancla="lm")
+            continue
         texto(d, (x + veces * (lado - 6) + 18, y + 47), premio, 74 if premio == "BOTE" else 62, letra if premio != "BOTE" else (255, 132, 112), ancho=w - 48 - veces * (lado - 6), ancla="lm")
     x0, y0, x1, y1 = w + 24, 14 + 3 * 108 + 10, w * 2 - 22, h * 2 - 16
     d.rounded_rectangle((x0, y0, x1, y1), 22, fill=letra)
@@ -452,7 +470,10 @@ def cara_rueda():
             hoja.alpha_composite(vale, (round(m - 66), 26))
             texto(q, (m, 172), f"×{FICHAS}", 62, letra, 6, filo)
         else:
-            texto(q, (m, 104), str(g), 104 if g < 100 else 84, letra, 7, filo)
+            texto(q, (m, 88), str(g), 104 if g < 100 else 84, letra, 7, filo)
+            una = Image.open(RAIZ / "herramientas/iconos/moneda.png").convert("RGBA").resize((68, 71), Image.Resampling.LANCZOS)
+            q.ellipse((m - 38, 138, m + 38, 217), fill=filo)
+            hoja.alpha_composite(una, (round(m - 34), 142))
         im.alpha_composite(hoja.rotate(-i * paso, Image.Resampling.BICUBIC))
     return im.resize((n * 3 // 4, n * 3 // 4), Image.Resampling.LANCZOS)
 

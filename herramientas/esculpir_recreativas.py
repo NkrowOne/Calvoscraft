@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 import esculpir_maquinas as m
 import esculpir_tragaperras as estilos
 from esculpir_maquinas import JUEGO, NOGAL, Pieza, cartel, java, marco, placa, rotulo
-from esculpir_suerte import APAGADA, CUARZO, ENCENDIDA, ORO, con_bombillas, guardar, lamina, texto, tono
+from esculpir_suerte import APAGADA, CUARZO, ENCENDIDA, ORO, con_bombillas, guardar, lamina, monedas, texto, tono
 from escultor import giro
 from liso import Liso
 
@@ -345,7 +345,7 @@ def torre():
         y0, y1 = im.height - (f + 1) * alto * por + 3, im.height - f * alto * por - 3
         d.rounded_rectangle((0, y0, im.width - 1, y1), 10, fill=tono(c, (0, 0, 0), 0.4))
         d.rounded_rectangle((3, y0 + 3, im.width - 4, y1 - 5), 8, fill=c)
-        texto(d, (im.width / 2, (y0 + y1) / 2 - 1), f"{v:g}", 37, (255, 255, 255), 3, tono(c, (0, 0, 0), 0.62), ancho=im.width - 10)
+        monedas(im, (im.width / 2, (y0 + y1) / 2 - 1), f"{v:g}", 37, (255, 255, 255), 3, tono(c, (0, 0, 0), 0.62), ancho=im.width - 10)
     l.append(cartel(e, "k", -cara + 1.7, -15, abajo, x1, arriba))
     l.append(cartel(e, "r", -4.1, -14.6, 51, 14.6, 55.4))
     l.append(cartel(e, "p", -7.7, -14.4, 1.4, 14.4, 5))
@@ -459,7 +459,7 @@ def garra():
         x0, x1 = i * entre * por + 3, (i + 1) * entre * por - 3
         d.rounded_rectangle((x0, 0, x1, im.height - 1), 9, fill=tono(c, (0, 0, 0), 0.4))
         d.rounded_rectangle((x0 + 3, 2, x1 - 3, im.height - 5), 8, fill=c)
-        texto(d, ((x0 + x1) / 2, im.height / 2 - 1), f"{v:g}", 33, (255, 255, 255), 3, tono(c, (0, 0, 0), 0.62), ancho=x1 - x0 - 8)
+        monedas(im, ((x0 + x1) / 2, im.height / 2 - 1), f"{v:g}", 33, (255, 255, 255), 3, tono(c, (0, 0, 0), 0.62), ancho=x1 - x0 - 8)
     fondo = rombos(*puntos(-19, 17, 19, 48.4, 3))
     l.append(cartel(e, "f", 3.2, -19, 17, 19, 48.4))
     l.append(cartel(e, "k", -5, -(primera + entre * (columnas - 0.5)), 17.5, -(primera - entre / 2), 20.4))
