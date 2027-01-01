@@ -19,8 +19,8 @@ from generar_sonidos_suerte import BEDROCK, HZ, JAVA, Pista, campana, golpe, pla
 #: Las canciones de fondo: las mismas que DURA, en SonidoCasino.java.
 TEMAS = 6
 LEJOS = {"gran_premio": 20, "premio_mayor": 40}
-# En Bedrock, la música de cada ala sale de un punto quieto: entera a 14 bloques y nada a 21 (SonidoCasino.java, FOCO). En Java, el servidor la acerca y la aleja.
-ALA = (14, 21)
+# En Bedrock, la música sale de un punto quieto en cada ala: entera a 14 bloques y nada a 38 (SonidoCasino.java, FOCOS). En Java, el servidor la acerca y la aleja.
+ALA = (14, 38)
 AZAR = np.random.default_rng(23)
 
 
