@@ -613,6 +613,9 @@ def dibujo():
     faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
     if faltan:
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
+    vasos = sorted({f"fiesta/{m}" for m in datos("fiesta") if m.startswith("vaso_")} - set(en_bedrock))
+    if vasos:
+        fallo("Bedrock", f"a bedrock.json le faltan copas de las barras y en Bedrock no se verían: {', '.join(vasos[:5])}. Ejecuta herramientas/generar_bedrock.py.")
 
 
 def indicaciones():
