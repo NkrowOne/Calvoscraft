@@ -48,7 +48,7 @@ public final class Instrumentos {
 
 	/** Con ese instrumento a la vista, o el primero. */
 	static void abrir(ServerPlayer j, String clave, String frase) {
-		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
+		if (!Sesion.iniciada(j) || Obra.impideVender(j) || Trompeta.cierra(j)) {
 			return;
 		}
 		Mostrador.visto(j, CLAVE);
@@ -74,7 +74,7 @@ public final class Instrumentos {
 	private static LiteralArgumentBuilder<CommandSourceStack> orden(String nombre, BiConsumer<ServerPlayer, String> hacer) {
 		return Commands.literal(nombre).then(Commands.argument("cual", StringArgumentType.word()).executes(c -> Comandos.desdeCasa(c, (j, x) -> {
 			String k = StringArgumentType.getString(x, "cual");
-			if (vende(k) && Sesion.iniciada(j) && !Obra.impideVender(j) && !Juegos.juega(j) && Proteccion.ciudad(j)) {
+			if (vende(k) && Sesion.iniciada(j) && !Obra.impideVender(j) && !Juegos.juega(j) && Proteccion.ciudad(j) && Mostrador.atiende(j, CLAVE) && !Trompeta.cierra(j)) {
 				hacer.accept(j, k);
 			}
 		})));
