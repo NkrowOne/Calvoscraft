@@ -28,7 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 final class Torneo {
 	private static final DayOfWeek DIA = DayOfWeek.FRIDAY;
 	private static final LocalTime HORA = LocalTime.of(21, 0);
-	/** Minutos antes con los que se avisa. En ese rato no se convoca solo ningún otro juego. */
+	/** Minutos antes en los que no se convoca solo ningún otro juego. El recordatorio lo da {@link Citas}. */
 	private static final int AVISO = 10;
 	/** Lo que se espera, en minutos, si a la hora hay otra partida en marcha. */
 	private static final int RETRASO = 20;
@@ -50,8 +50,6 @@ final class Torneo {
 	private static final int PRUEBA = Integer.getInteger("calvoscraft.torneo", -1);
 
 	private static LocalDateTime toca;
-	/** Quién sabe ya lo del siguiente: también se avisa a quien se conecta en los últimos minutos. */
-	private static final Set<UUID> AVISADOS = new HashSet<>();
 	/** Quién sabe ya que se está esperando a que haya bastantes. */
 	private static final Set<UUID> ESPERAN = new HashSet<>();
 
@@ -103,9 +101,6 @@ final class Torneo {
 		}
 		LocalDateTime ahora = ahora();
 		if (ahora.isBefore(toca())) {
-			if (cerca() && !Marcador.apagado()) {
-				conectados.stream().filter(j -> AVISADOS.add(j.getUUID())).forEach(Torneo::avisar);
-			}
 			return null;
 		}
 		boolean sale = libre && !Marcador.apagado() && conectados.size() >= MINIMO;
@@ -116,7 +111,6 @@ final class Torneo {
 			return null;
 		}
 		toca = siguiente(ahora);
-		AVISADOS.clear();
 		ESPERAN.clear();
 		if (!sale) {
 			if (!Marcador.apagado()) {
@@ -138,16 +132,6 @@ final class Torneo {
 	private static void esperar(List<ServerPlayer> conectados) {
 		var linea = Texto.destacado("evento", "&f&lTorneo&f. &e" + falta(conectados.size()) + " &fpara empezar. Esperamos hasta las &e" + Asalto.RELOJ.format(toca.plusMinutes(Asalto.MARGEN)) + "&f.");
 		conectados.stream().filter(j -> ESPERAN.add(j.getUUID())).forEach(j -> Notificaciones.decir(j, Notificaciones.Tipo.EVENTOS, linea));
-	}
-
-	/** A quien ha silenciado los eventos le basta con la línea del comienzo, que trae el botón. */
-	private static void avisar(ServerPlayer j) {
-		if (!Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
-			return;
-		}
-		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. Hacen falta &e" + MINIMO + " personas&f. " + premio() + " ");
-		j.sendSystemMessage(linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
-		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
 
 	/** Lo que se gana jugándolo entero, y lo más que se puede ganar. */
@@ -179,6 +163,12 @@ final class Torneo {
 		}
 		LocalDate dia = toca().toLocalDate(), hoy = ahora().toLocalDate();
 		return (dia.equals(hoy) ? "Hoy" : dia.equals(hoy.plusDays(1)) ? "Mañana" : "Viernes") + ", " + Asalto.RELOJ.format(toca);
+	}
+
+	/** Por qué no ha empezado, pasada su hora. */
+	static String espera() {
+		int hay = Juegos.conectados().size();
+		return hay < MINIMO ? falta(hay) + " para empezar" : "Está a punto de empezar";
 	}
 
 	/** «Torneo, 1 de 3» */
