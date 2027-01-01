@@ -161,6 +161,7 @@ final class CarreraCerdos {
 		Apuesta a = new Apuesta(j.getUUID(), cerdo, monedas, jugada);
 		jugada.alIrse(() -> marcharse(a));
 		APUESTAS.add(a);
+		MesasCasino.pista().senalar(a.quien, cerdo);
 		if (fase == Fase.LIBRE) {
 			fase = Fase.APUESTAS;
 			t = ESPERA;
@@ -175,6 +176,7 @@ final class CarreraCerdos {
 		a.jugada = null;
 		if (fase == Fase.APUESTAS) {
 			APUESTAS.remove(a);
+			MesasCasino.pista().quitar(a.quien);
 			if (APUESTAS.isEmpty()) {
 				fase = Fase.LIBRE;
 				anunciar();
@@ -226,6 +228,7 @@ final class CarreraCerdos {
 			pista.mover(i, VA[i], 0, 0);
 		}
 		pista.sentar();
+		pista.quitar(-1);
 		anunciar();
 	}
 
@@ -340,6 +343,9 @@ final class CarreraCerdos {
 			return;
 		}
 		if (pista != anunciada) {
+			if (anunciada != null) {
+				anunciada.quitar(-1);
+			}
 			anunciada = pista;
 			recoger();
 		}
@@ -348,6 +354,7 @@ final class CarreraCerdos {
 			mirando = s.getPlayerList().getPlayers().stream().anyMatch(CarreraCerdos::cerca);
 			pista.vestir();
 		}
+		pista.apuntar(s, reloj);
 		if (mirando && (fase == Fase.LIBRE || fase == Fase.APUESTAS)) {
 			esperar(pista, reloj);
 		}
@@ -544,6 +551,9 @@ final class CarreraCerdos {
 		} else if (tic == DEL_PODIO) {
 			pista.sentar();
 		}
+		if (tic == AL_PODIO) {
+			pista.quitar(-1);
+		}
 		List<Integer> orden = IntStream.range(0, LLEGA.length).boxed().sorted((a, b) -> LLEGA[a] - LLEGA[b]).toList();
 		for (int k = 0; k < 3; k++) {
 			int c = orden.get(k), sube = AL_PODIO + 10 * (2 - k);
@@ -592,6 +602,7 @@ final class CarreraCerdos {
 		}
 		anunciar();
 		Vec3 donde = pista.donde(ganador);
+		pista.quitar(ganador); // Ahí va su nombre.
 		Suerte.cartel(CalvosCraft.servidor().overworld(), "&e&l" + CERDOS.get(ganador) + "\n&f×" + paga(ganador), 1.2F, donde.add(0, 2.2, 0));
 		confeti(donde.add(0, 1, 0), ganador, 30);
 		sonar(pista.enMeta(), "aplauso", 1, SoundEvents.PLAYER_LEVELUP);
