@@ -3,6 +3,7 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Mostrador;
@@ -631,6 +632,12 @@ public final class Vecinos {
 
 	private static Vecino de(String id) {
 		return VECINOS.stream().filter(v -> v.voz.id.equals(id)).findFirst().orElse(null);
+	}
+
+	/** La figura suya que ve ese jugador, o null si no hay ninguna. */
+	public static Entity figura(ServerPlayer j, String id) {
+		Vecino v = de(id);
+		return v == null ? null : Bedrock.es(j) ? v.deBedrock : Adorno.conGraficos(j) ? v.muneco : v.sencillo;
 	}
 
 	/** Dónde está ahora, o null si no existe. */

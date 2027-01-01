@@ -50,17 +50,20 @@ def piezas():
     esquina = {"anchor_from": "top_left", "anchor_to": "top_left"}
     sombra = [{"requires": "(not $title_shadow)", "$show_shadow": False}, {"requires": "$title_shadow", "$show_shadow": True}]
     tarda = [{"requires": "$subtitle_initially_visible", "$anim_type": 1.0}, {"requires": "(not $subtitle_initially_visible)", "$anim_type": "@hud.anim_subtitle_text_alpha_in"}]
-    fondo = "textures/ui/hud_tip_text_background"
     color = "$title_command_text_color"
     comun = {"type": "label", "color": color, "enable_profanity_filter": True, "text": "#text", "layer": 31, "localize": False}
 
-    # El de serie, tal como viene en Minecraft 1.26, para los títulos que no son de un juego.
-    de_serie = {"type": "stack_panel", "orientation": "vertical", "offset": [0, -19], "bindings": [si(ninguno)], "controls": [
+    # El de serie, para los títulos que no son de un juego. Como viene en Minecraft 1.26, salvo la capa y el fondo: el chat se dibujaba por encima y no se leía ninguno de los dos.
+    fondo = "textures/ui/calvos/rotulo"
+    lleno = lambda de: {"binding_type": "view", "source_control_name": de, "source_property_name": "(not (#text = ''))", "target_property_name": "#visible"}
+    # El de encima lleva la animación que retira el título y se transparenta con el ajuste de cada uno; el que va dentro, no. Como vecinos, cada uno mediría al otro sin fin («%sm»).
+    dentro = lambda de: [{"calvos_fondo": {"type": "image", "size": ["100%", "100%"], "texture": fondo, "bindings": [lleno(de)]}}]
+    de_serie = {"type": "stack_panel", "orientation": "vertical", "offset": [0, -19], "layer": 40, "bindings": [si(ninguno)], "controls": [
         {"title_frame": {"type": "panel", "size": ["100%", "100%cm"], "controls": [
-            {"title_background": {"type": "image", "size": ["100%sm + 30px", "100%sm + 6px"], "texture": fondo, "alpha": "@hud.anim_title_background_alpha_in"}},
+            {"title_background": {"type": "image", "size": ["100%sm + 30px", "100%sm + 6px"], "texture": fondo, "alpha": "@hud.anim_title_background_alpha_in", "controls": dentro("calvos_titulo")}},
             {"title": {**comun, **centro, "font_size": "extra_large", "variables": sombra, "shadow": "$show_shadow", "text_alignment": "center", "offset": [0, 6], "bindings": [global_("#hud_title_text_string", "#text")]}}]}},
         {"subtitle_frame": {"type": "panel", "size": ["100%", "100%cm"], "controls": [
-            {"subtitle_background": {"type": "image", "size": ["100%sm + 20px", "100%sm + 5px"], "offset": [0, 16], "texture": fondo, "alpha": "$subtitle_bg", "variables": [
+            {"subtitle_background": {"type": "image", "size": ["100%sm + 20px", "100%sm + 5px"], "offset": [0, 16], "texture": fondo, "alpha": "$subtitle_bg", "controls": dentro("calvos_subtitulo"), "variables": [
                 {"requires": "$subtitle_initially_visible", "$subtitle_bg": "@hud.anim_title_background_alpha_in"}, {"requires": "(not $subtitle_initially_visible)", "$subtitle_bg": "@hud.anim_subtitle_background_alpha_in"}]}},
             {"subtitle": {**comun, **centro, "font_size": "large", "variables": tarda + sombra, "shadow": "$show_shadow", "alpha": "$anim_type", "text_alignment": "center", "offset": [1, 19], "bindings": [global_("#hud_subtitle_text_string", "#text")]}}]}}]}
 
@@ -83,6 +86,7 @@ def piezas():
     return {
         "hud_title_text": {"type": "panel", "size": ["100%", "100%"], "offset": [0, 0], "layer": 1, "alpha": "@hud.anim_title_text_alpha_in", "propagate_alpha": True, "controls": [
             {"calvos_titulo": {"type": "label", "text": "#text", "alpha": 0, "size": [1, 1], "localize": False, "bindings": [global_("#hud_title_text_string", "#text")]}},
+            {"calvos_subtitulo": {"type": "label", "text": "#text", "alpha": 0, "size": [1, 1], "localize": False, "bindings": [global_("#hud_subtitle_text_string", "#text")]}},
             {"de_serie": de_serie}, {"rotulo": rotulo}]},
         "boss_health_panel": {"type": "panel", "size": [182, 25], **centro, "$progress_bar_collection": "boss_bars", "bindings": [de_jefe("#bar_visible", "#visible")], "controls": [
             {"fondo": {"type": "image", "texture": "textures/ui/calvos/barra_jefe", "size": ["100%cm + 16px", 22], "min_size": [150, 22], **centro, "layer": 1, "controls": [
