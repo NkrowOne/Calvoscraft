@@ -98,6 +98,50 @@ class Pieza(Taller):
             fondo_hueco = dict(dentro)
             self.l.cara((0, 0, -0.64), (-1, 0, 0), (0, -1, 0), 6.4 * k, 6.4 * k, fondo_hueco, px=2, corte=hueco)
 
+    def fuera(self, x, y, z=None):
+        """El punto de la superficie de lo blando que queda ahí y hacia dónde mira. @param z el más cercano a esa; si no se da, el de la espalda"""
+        campo = lambda p: self.e._en(self.e.d, np.atleast_2d(p) + self.o)
+        mira = lambda p: unitario(np.array([(campo(p + q) - campo(p - q))[0] for q in np.eye(3) * 0.8]))
+        if z is None:
+            zs = np.arange(24, -24, -0.25)
+            dentro = np.flatnonzero(campo(np.stack((np.full(len(zs), x), np.full(len(zs), y), zs), 1)) < 0)
+            z = zs[dentro[0]] if len(dentro) else 0.0
+        p = np.array((x, y, z), float)
+        for _ in range(4):
+            p = p - mira(p) * np.clip(campo(p)[0], -1, 1)
+        return p, mira(p)
+
+    def correa(self, puntos, ancho, grueso=0.8, material="cuero"):
+        """Una tira plana y cosida que se ciñe a lo blando: la cara de fuera y los dos cantos. @param puntos (x, y) en la espalda, o (x, y, z) en cualquier sitio"""
+        p, n = (np.array(q) for q in zip(*[self.fuera(*q) for q in puntos]))
+        for _ in range(8):  # tirante: no se mete en los huecos
+            medio = (p[:-2] + p[2:]) / 2
+            p[1:-1] += n[1:-1] * np.maximum(0, ((medio - p[1:-1]) * n[1:-1]).sum(1))[:, None]
+        a = np.array([unitario(np.cross(d, q)) for d, q in zip(np.gradient(p, axis=0), n)]) * ancho / 2
+        m = self.m(material)
+        cosido = lambda u, v, P: np.where(np.abs(np.abs(v) - ancho / 2 + 0.45) < 0.25, 1.28, 1.0) * (0.9 + 0.18 * azar(*P.reshape(-1, 3).T, 1.2).reshape(u.shape))
+        for i in range(len(p) - 1):
+            j = i + 1
+            alto, bajo = (lambda k, s: p[k] + a[k] * s + n[k] * grueso), (lambda k, s: p[k] + a[k] * s - n[k] * 0.9)
+            for q, hacia, pinta in (((alto(i, -1), alto(i, 1), alto(j, 1), alto(j, -1)), n[i] + n[j], cosido),
+                                    ((bajo(i, 1), bajo(j, 1), alto(j, 1), alto(i, 1)), a[i] + a[j], None), ((bajo(i, -1), bajo(j, -1), alto(j, -1), alto(i, -1)), -a[i] - a[j], None)):
+                self.l.cuadro(q if np.cross(q[1] - q[0], q[2] - q[0]) @ hacia > 0 else q[::-1], m, pinta)
+
+    def cinturon(self, rx, rz, medio, n=16, material="cuero"):
+        """Una banda ovalada, cosida por los dos bordes."""
+        t = 2 * np.pi * (np.arange(n) + 0.5) / n
+        borde = dict(self.m(material))
+        borde["pinta"] = lambda u, v, P: np.where(np.abs(np.abs(P[..., 2]) - medio + 0.5) < 0.25, 1.28, 1.0) * (0.9 + 0.18 * azar(*P.reshape(-1, 3).T, 1.2).reshape(u.shape))
+        with self.l.en((0, 0, 0), giro(x=90)):
+            self.l.plancha(list(zip(rx * np.cos(t), rz * np.sin(t))), -medio, medio, self.m(material), borde)
+
+    def chapa(self, p, n, r, alto=1.0, material="hierro", lados=8):
+        """Un disco con un clavo en medio, pegado a una superficie que mira hacia `n`."""
+        x = unitario(np.cross(n, (0, 1, 0)))
+        with self.l.en(p, np.stack((x, n, np.cross(x, n)), 1)):
+            self.l.tronco((0, -0.6, 0), (0, alto, 0), r, r * 0.84, self.m(material), lados, "b")
+            self.remache((0, alto, 0), r * 0.34, "oro", (0, 1, 0))
+
     def eslabones(self, puntos, r=1.0, material="oscuro", n=6):
         """Una cadena: cada eslabón, un aro de pocas caras, girado respecto al anterior."""
         from escultor import curva
@@ -121,21 +165,46 @@ ALCAIDE = {
     "hierro": {"c": (255, 255, 255), "dibujo": oxido, "metal": 0.35, "brillo": 0.45},
     "oscuro": {"c": (62, 64, 73), "metal": 0.4, "brillo": 0.5},
     "cuero": {"c": (94, 62, 42), "brillo": 0.15, "dibujo": grano},
-    "trapo": {"c": (255, 255, 255), "dibujo": tela((112, 58, 34), (164, 92, 46))},
+    "trapo": {"c": (255, 255, 255), "dibujo": tela((112, 58, 34), (164, 92, 46))}, "parche": {"c": (150, 138, 96), "dibujo": grano},
     "tabla": {"c": (255, 255, 255), "dibujo": tablas},
     "negro": {"c": (24, 26, 28)}, "diente": HUESO, "oro": ORO, "ojo": {"c": (255, 196, 48), "luz": True},
 }
 
 
 def alcaide_cadera(t):
-    t.pon(t.disco((0, -3, 0), 11.0, 5.2, 3.0), "trapo")
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        t.pon(t.bloque((10.2 * math.cos(a), -6.4 - (k % 3) * 0.9, 9.2 * math.sin(a)), (3.0, 4.6, 0.9), 0.6, giro(y=90 - math.degrees(a))), "trapo", 0.5)
-    t.l.torno([(-1.9, 11.8), (-1.6, 12.5), (1.6, 12.5), (1.9, 11.8)], t.m("cuero"), 16)
-    t.l.tronco((0, 1.5, 0), (0, 1.9, 0), 11.8, 10, t.m("cuero"), 16, "")
+    """Unos calzones remendados. Por debajo se ven las piernas."""
+    t.pon(t.disco((0, -2.2, 0), 10.6, 4.4, 3.2), "trapo")
+    for s in (-1, 1):
+        t.pon(t.bola((s * 5.2, -3.8, 4.4), (6.2, 5.6, 7.0)), "trapo", 1.4)
+    for k in range(9):                                                              # jirones, por delante y a los lados
+        a = math.radians(168 + 204 * k / 8)
+        x, z, largo = math.cos(a), math.sin(a), (8.8, 6.4, 10.0)[k % 3]
+        t.pon(t.tubo([(x * 10.2, 0, z * 9.8), (x * 11.3, -largo * 0.6, z * 10.7), (x * 11.6, -largo, z * 11.0)], (2.1, 2.0, 0.5)), "trapo", 0.8)
+    t.tinta(t.bloque((5.6, -4.4, 11), (2.5, 2.1, 5)), "parche")
+    for k in range(4):
+        for x, y, dx, dy in ((5.6 - 1.9 + 1.27 * k, -2.3, 0, 0.7), (5.6 - 1.9 + 1.27 * k, -6.5, 0, 0.7), (3.1, -2.8 - 1.07 * k, 0.7, 0), (8.1, -2.8 - 1.07 * k, 0.7, 0)):
+            t.tinta(t.bloque((x, y, 11), (0.25 + dx, 0.25 + dy, 5)), "costura")
+    t.cinturon(12.7, 12.0, 1.9)
+    for g in range(-60, 241, 30):
+        if g not in (90,):
+            a = math.radians(g)
+            t.remache((12.55 * math.cos(a), 0, 11.85 * math.sin(a)), 0.95, "oro", (math.cos(a), 0, math.sin(a)))
     t.l.caja((0, 0, -12.3), (3.4, 2.8, 0.9), t.m("oro"), sin="s", canto=0.7)
     t.l.caja((0, 0, -13.1), (1.8, 1.3, 0.3), t.m("oscuro"), sin="s")
+    with t.l.en((11.9, -1.6, 4.4), giro(y=70)):                                      # un zurrón
+        t.l.caja((0, -1.4, 0.6), (2.5, 2.3, 1.4), t.m("cuero"), sin="n")
+        t.l.caja((0, 0.2, 0.9), (2.8, 1.1, 1.5), t.m("cuero"), sin="n", filo=0.25)
+        t.remache((0, -0.5, 2.4), 0.6, "oro", (0, 0, 1))
+
+
+def alcaide_grilletes(t):
+    """Unos grilletes, colgados del cinturón por detrás. Origen, en el cinturón."""
+    l, m = t.l, t.m
+    l.aro((0, -0.6, 0.2), 1.3, 0.45, m("oscuro"), giro(x=90), 6, 4)
+    for s, largo in ((-1, 3.6), (1, 5.4)):
+        t.eslabones([(0, -1.4, 0.2), (s * 1.5, -largo * 0.6 - 0.8, 0.5), (s * 2.3, -largo - 0.8, 0.4)], 1.05, n=4)
+        with l.en((s * 2.5, -largo - 2.8, 0.4), giro(y=s * 24)):
+            l.aro((0, 0, 0), 2.15, 0.7, m("hierro"), giro(x=90), 8, 4)
 
 
 def alcaide_llaves(t):
@@ -152,6 +221,9 @@ def alcaide_torso(t):
     t.pon(t.bola((0, 4.2, -0.5), (12.9, 9.6, 10.8)), "piel")                       # barriga
     t.pon(t.bola((0, 14, 1.6), (15.4, 9.6, 9.8)), "piel", 4)                      # pecho y joroba
     t.pon(t.bola((0, 19, 4.6), (11, 6, 7)), "piel", 3)
+    t.pon(t.bola((0, 0.5, 0.3), (12.3, 5.4, 11.2)), "piel", 1.2)                   # la molla que cae sobre el cinturón
+    for s in (-1, 1):
+        t.pon(t.bola((s * 6.2, 15.6, 7.6), (5.2, 4.8, 4.0)), "piel", 1.6)           # los omóplatos
     t.pon(t.bola((0, 2.6, -11.0), (1.0, 1.0, 1.2)), "piel", 0.8)
     t.quita(t.bola((0, 2.6, -12.3), (0.7, 0.8, 1.2)))
     t.tinta(t.tubo([(-5.4, 7.6, -10), (-2, 4.6, -11), (2.4, -1.4, -11)], (0.5, 0.5, 0.5)), "costura")
@@ -159,6 +231,8 @@ def alcaide_torso(t):
         q = k / 4
         x, y = -4.8 + 6.4 * q, 6.8 - 7.2 * q
         t.tinta(t.tubo([(x - 1.5, y - 1.2, -11), (x + 1.5, y + 1.2, -11)], (0.4, 0.4)), "costura")
+    for x, y in ((7.4, 9.6), (9.4, 9.0), (-8.6, 10.4)):                             # latigazos viejos
+        t.tinta(t.tubo([t.fuera(x + u * 1.1, y - u * 1.3)[0] for u in np.linspace(-2, 2, 7)], [0.5] * 7), "costura")
     t.pon(t.bloque((0, 14.6, -5.5), (11, 5.6, 3.8), 2.4), "hierro", 0.4)            # el peto
     for s in (-1, 1):                                                              # hombreras
         g = giro(z=-s * 24)
@@ -171,6 +245,10 @@ def alcaide_torso(t):
         for y in (11.2, 18):
             t.remache((s * 8.7, y, -9.2), 1.0, "oscuro")
         t.l.tubo([(s * 5, 20, -8.6), (s * 7.4, 22.6, -3.4), (s * 7.4, 23.2, 3)], (1.0, 1.0, 1.0), t.m("cuero"), 4, "")
+    for s in (-1, 1):                                                              # el arnés, cruzado por la espalda
+        t.correa([(s * 7.4, 24, 3), (s * 7.2, 23, 7.4), (s * 6.0, 20.0), (s * 3.2, 16.6), (0, 13.2), (-s * 4.0, 8.8), (-s * 7.6, 4.4), (-s * 9.6, 0.4)], 2.7)
+    p, n = t.fuera(0, 13.2)
+    t.chapa(p + n * 0.9, n, 3.7)
     t.emblema((0, 14.6, -10.0), 1.2)
     t.l.aro((0, 21.8, -3.0), 7.3, 1.35, t.m("oscuro"), giro(x=-24), 12, 6)        # la argolla del cuello y su cadena rota
     t.eslabones([(4.2, 19.0, -10.4), (6.6, 13.6, -10.6), (7.0, 8.4, -11.6)], 1.25)
@@ -306,7 +384,7 @@ SAETERA = {
     "hueso": {"c": (255, 255, 255), "dibujo": moteado((220, 210, 184), (242, 236, 216), 1.2, 0.1), "brillo": 0.25},
     "negro": {"c": (22, 20, 32)},
     "capa": {"c": (255, 255, 255), "dibujo": tela((30, 44, 92), (56, 80, 146))},
-    "forro": {"c": (30, 36, 70), "dibujo": grano},
+    "forro": {"c": (30, 36, 70), "dibujo": grano}, "bordado": {"c": (226, 176, 74), "dibujo": grano, "brillo": 0.3},
     "ribete": {"c": (198, 206, 226), "metal": 0.5, "brillo": 0.5},
     "cuero": {"c": (84, 54, 48), "brillo": 0.2, "dibujo": grano},
     "madera": {"c": (92, 50, 42), "brillo": 0.35, "dibujo": lambda x, y, z, g: 0.86 + 0.2 * np.abs(np.sin(x * 2.1 + y * 0.35 + z * 1.3))},
@@ -382,6 +460,8 @@ def saetera_capa1(t):
         u = -1 + 2 * k / 8
         largo = (12.5, 8, 10.5)[k % 3]
         t.pon(t.tubo([(u * 9.3, 0.6, 1.3 * (1 - u * u)), (u * 10.6, -largo * 0.6, 1.2 + 1.3 * (1 - u * u)), (u * 11.4, -largo, 1.9 + 1.2 * (1 - u * u)), (u * 11.8, -largo - 3.4, 2.4 + 1.2 * (1 - u * u))], (1.5, 1.7, 1.5, 0.3)), "capa", 1.4)
+    for x, y, a, b in ((-2, 1.2, 1, 1), (2, 1.2, 1, 1), (0, -0.8, 1, 1.3), (-1.5, -2, 0.5, 1.2), (1.5, -2, 0.5, 1.2)):  # la cara del creeper, bordada por detrás
+        t.tinta(t.bloque((x * 1.45, -5.2 + y * 1.45, 5), (a * 1.45, b * 1.45, 2.8)), "bordado")
 
 
 def saetera_cabeza(t):
@@ -507,16 +587,26 @@ VERDUGO = {
 
 
 def verdugo_cadera(t):
-    t.pon(t.bola((0, -3, 0), (7.4, 5, 5.6)), "tela")
-    for k in range(10):
-        a = 2 * math.pi * (k + 0.5) / 10
-        x, z = math.cos(a), math.sin(a)
-        t.pon(t.bloque((x * 7.8, -5.6 - (k % 2) * 1.2, z * 7.0), (2.6, 4.4, 0.8), 0.5, giro(y=90 - math.degrees(a))), "cuero")
-    t.l.torno([(-2.2, 7.9), (-1.8, 8.6), (1.8, 8.6), (2.2, 7.9)], t.m("cuero"), 14)
-    t.l.tronco((0, 2.2, 0), (0, 2.3, 0), 7.9, 6, t.m("cuero"), 14, "")
-    for x in (-5.4, 5.4):
-        t.remache((x, 0, -6.9), 1.2, "oro", (x * 0.1, 0, -1))
-    t.l.caja((0, 0, -8.6), (3.2, 2.5, 0.8), t.m("oro"), sin="s", canto=0.6)
+    """Unos bombachos rojos y, encima, un faldellín de tiras de cuero con la punta de metal. Por delante y por detrás cuelga el paño."""
+    t.pon(t.bola((0, -2.4, 0), (7.8, 5.2, 6.4)), "tela")
+    for s in (-1, 1):
+        t.pon(t.bola((s * 3.9, -3.4, 2.4), (4.4, 4.6, 4.8)), "tela", 1.0)
+    for k in range(12):
+        g = 15 + 30 * k
+        if g % 180 in (75, 105):
+            continue
+        a = math.radians(g)
+        with t.l.en((8.1 * math.cos(a), -1.4, 7.0 * math.sin(a)), giro(y=-90 - g) @ giro(x=9)):
+            largo = 6.2 - (k % 2) * 0.9
+            t.l.caja((0, -largo / 2, 0), (1.75, largo / 2, 0.4), t.m("cuero"), sin="ab", filo=0.22)
+            t.l.caja((0, -largo - 0.5, 0), (1.95, 0.9, 0.6), t.m("hierro"))
+            t.remache((0, -largo * 0.62, -0.4), 0.7, "oro")
+    t.cinturon(8.7, 7.6, 1.9, 14)
+    for g in (-54, 234, 0, 180, 30, 150, 62, 118):
+        a = math.radians(g)
+        t.remache((8.6 * math.cos(a), 0, 7.5 * math.sin(a)), 1.1, "oro", (math.cos(a), 0, math.sin(a)))
+    for s in (-1, 1):                                                               # la hebilla y, detrás, la chapa de donde cuelga el otro paño
+        t.l.caja((0, 0, s * 7.9), (3.2, 2.5, 0.8) if s < 0 else (4.6, 1.3, 0.7), t.m("oro"), sin="s" if s < 0 else "n", canto=0.6)
 
 
 def verdugo_tela(t):
@@ -537,10 +627,18 @@ def verdugo_torso(t):
         t.pon(t.bola((s * 8.4, 8.6, 1.4), (3.0, 6.0, 4.4)), "piel", 1.6)             # dorsales
         for y in (7.2, 4.0, 0.9):                                                     # abdominales
             t.pon(t.bola((s * 2.15, y, -5.0), (2.15, 1.55, 1.3)), "piel", 0.4)
+        t.pon(t.bola((s * 5.6, 14.4, 5.0), (4.4, 4.6, 3.0)), "piel", 1.0)            # omóplatos
+        t.pon(t.bola((s * 2.6, 4.6, 4.6), (2.5, 5.6, 1.9)), "piel", 0.8)             # lumbares
+    t.pon(t.bola((0, 0.2, 0), (7.7, 4.4, 6.0)), "piel", 1.0)                         # la cintura, hasta el cinturón
+    t.quita(t.tubo([(0, 18.4, 8.0), (0, 11, 8.2), (0, 2, 7.6)], (1.0, 1.1, 1.0)), 0.8)
+    for x, y in ((6.4, 15.0), (8.0, 13.6), (-6.2, 8.8), (-4.6, 7.4)):                # latigazos
+        t.tinta(t.tubo([t.fuera(x + u * 1.2, y - u * 1.1)[0] for u in np.linspace(-2, 2, 7)], [0.45] * 7), "cicatriz")
     t.tinta(t.tubo([(-7.6, 16, -7), (-3, 9, -8)], (0.45, 0.45)), "cicatriz")
     t.tinta(t.tubo([(-5.2, 16.6, -7), (-1.4, 10.4, -8)], (0.4, 0.4)), "cicatriz")
     t.pon(t.tubo([(9.4, 18.4, -2.6), (4.6, 12.6, -7.7), (-1.2, 6.6, -6.9), (-7.4, 0.4, -3.6)], (1.35, 1.35, 1.35, 1.35)), "cuero")
-    t.pon(t.tubo([(9.4, 18.4, 2), (3, 12, 7.2), (-7.4, 0.4, 4.2)], (1.35, 1.35, 1.35)), "cuero")
+    t.correa([(9.6, 20.4, 1.6), (8.4, 18.6), (5.6, 14.6), (2.4, 10.6), (-1.4, 6.4), (-4.4, 3.0), (-7.0, 0.0), (-7.9, -1.2)], 2.9, 0.9)
+    p, n = t.fuera(2.4, 10.6)
+    t.chapa(p + n * 0.8, n, 2.7, 0.9)
     t.emblema((3.4, 11.4, -9.2), 0.95, "hierro", "ojo")
     g = giro(z=-26)
     t.pon(t.bola((12.6, 17.6, 0.4), (6.3, 4.7, 6.3), g), "hierro", 0.2)
@@ -652,7 +750,7 @@ def verdugo_hacha(t):
 #: modelo -> (función, centro de su lienzo respecto a la articulación, triángulos antes de juntarlos). En el orden en que se fabrican.
 PIEZAS = {
     "alcaide": (ALCAIDE, {
-        "cadera": (alcaide_cadera, (0, -4, 0), 260), "llaves": (alcaide_llaves, (0, -6, 0), 0), "torso": (alcaide_torso, (0, 10, 0), 470), "cabeza": (alcaide_cabeza, (0, 8, -2), 330),
+        "cadera": (alcaide_cadera, (0, -4, 0), 270), "llaves": (alcaide_llaves, (0, -6, 0), 0), "grilletes": (alcaide_grilletes, (0, -5, 0), 0), "torso": (alcaide_torso, (0, 10, 0), 520), "cabeza": (alcaide_cabeza, (0, 8, -2), 330),
         "mandibula": (alcaide_mandibula, (0, 0, -5), 130), "brazo": (alcaide_brazo, (0, -5, 0), 110), "ante": (alcaide_ante, (0, -8, 0), 200), "muslo": (alcaide_muslo, (0, -4, 0), 90),
         "cana": (alcaide_cana, (0, -3, 0), 110), "pie": (alcaide_pie, (0, 0, -2), 150), "puerta": (alcaide_puerta, (0, 0, 0), 0), "mango": (alcaide_mango, (0, 0, 0), 0), "bola": (alcaide_bola, (0, -12, 0), 0)}),
     "saetera": (SAETERA, {
@@ -661,7 +759,7 @@ PIEZAS = {
         "muslo": (saetera_muslo, (0, -5, 0), 100), "cana": (saetera_cana, (0, -4, 0), 50), "pie": (saetera_pie, (0, 0, -2), 110), "arco": (saetera_arco, (0, 0, 0), 0), "cuerda": (saetera_cuerda, (0, -11, 0), 0),
         "flecha": (saetera_flecha, (0, 0, -12), 0)}),
     "verdugo": (VERDUGO, {
-        "cadera": (verdugo_cadera, (0, -4, 0), 240), "tela": (verdugo_tela, (0, -7, 0), 0), "torso": (verdugo_torso, (0, 9, 0), 480), "cabeza": (verdugo_cabeza, (0, 5, 0), 340), "punta": (verdugo_punta, (0, 3, 0), 60),
+        "cadera": (verdugo_cadera, (0, -4, 0), 120), "tela": (verdugo_tela, (0, -7, 0), 0), "torso": (verdugo_torso, (0, 9, 0), 540), "cabeza": (verdugo_cabeza, (0, 5, 0), 340), "punta": (verdugo_punta, (0, 3, 0), 60),
         "brazo": (verdugo_brazo, (0, -5, 0), 130), "ante": (verdugo_ante, (0, -7, 0), 230), "muslo": (verdugo_muslo, (0, -4, 0), 90), "cana": (verdugo_cana, (0, -4, 0), 160), "pie": (verdugo_pie, (0, 0, -2), 150),
         "hacha": (verdugo_hacha, (0, 8, 0), 0)}),
 }

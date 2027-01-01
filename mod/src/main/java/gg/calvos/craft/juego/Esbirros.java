@@ -48,6 +48,8 @@ final class Esbirros extends Patio {
 	/** Lo que tarda en desaparecer un jefe derrotado. */
 	private static final int YACE = 55;
 	private static final double MAZA = 3.4, BARRIDO = 4.2, TAJO = 4.6, SALTO = 3.6, FLECHA = 2.6;
+	/** La punta de la flecha cuando la Saetera apunta: a su izquierda, en alto y por delante. Sale de la postura de generar_esbirros.py. */
+	private static final Vec3 ARCO = new Vec3(1.1, 4.15, 2.6);
 	private static final String[] FRASES = {
 		"%s ha acabado en el calabozo. Por partes.", "%s se ha llevado una paliza de la hostia.", "A %s le han hecho la raya al medio. Con un hacha.",
 		"%s dijo «yo distraigo al grande». Y lo distrajo.", "%s tiene más agujeros que un colador.", "%s ha parado el golpe con los dientes."
@@ -429,6 +431,12 @@ final class Esbirros extends Patio {
 		return new Vec3(q.cuerpo.x(), q.cuerpo.y(), q.cuerpo.z());
 	}
 
+	/** Un punto de la figura, en bloques desde sus pies. @param lado hacia su izquierda */
+	private static Vec3 desde(Jefe q, double lado, double alto, double frente) {
+		double a = Math.toRadians(q.giro), c = Math.cos(a), s = Math.sin(a);
+		return pies(q).add(c * lado - s * frente, alto, s * lado + c * frente);
+	}
+
 	private static double hasta(Jefe q, Jugador p) {
 		return Math.hypot(p.j.getX() - q.cuerpo.x(), p.j.getZ() - q.cuerpo.z());
 	}
@@ -806,10 +814,12 @@ final class Esbirros extends Patio {
 		q.vz = Math.cos(a);
 		boolean sale = va >= q.dura;
 		if (va % 4 == 0 || sale) {
-			for (double k = 2; k < 44; k += sale ? 0.5 : 2) {
+			for (double k = sale ? 3 : 2; k < 44; k += sale ? 0.5 : 2) {
 				double x = q.cuerpo.x() + q.vx * k, z = q.cuerpo.z() + q.vz * k;
 				if (Math.hypot(x - this.cx, z) < RADIO + 3) {
-					this.polvo(sale ? ParticleTypes.CRIT : ROJO, new Vec3(x, this.suelo + (sale ? 2.2 : 1.2), z), 2, 0.1, 0.02, 0);
+					// La estela sale del arco y baja hasta la línea roja.
+					double arco = Math.max(0, 1 - (k - 3) / 7);
+					this.polvo(sale ? ParticleTypes.CRIT : ROJO, sale ? desde(q, ARCO.x * arco, Mth.lerp(arco, 1.2, ARCO.y), k) : new Vec3(x, this.suelo + 1.2, z), 2, 0.1, 0.02, 0);
 				}
 			}
 		}
@@ -895,10 +905,8 @@ final class Esbirros extends Patio {
 			q.cuerpo.gesto("rafaga", 1);
 		}
 		if (va >= RAFAGA && va % 5 == 0) {
-			double a = Math.toRadians(q.giro);
-			Vec3 de = new Vec3(q.cuerpo.x() - Math.sin(a) * 2, this.suelo + 4.2, q.cuerpo.z() + Math.cos(a) * 2);
-			double d = hasta(q, q.objetivo), y = q.objetivo.j.getY() + 1 + d * d * 0.007 - de.y;
-			this.flecha(q, de, new Vec3(-Math.sin(a) * d, y, Math.cos(a) * d), false);
+			Vec3 de = desde(q, ARCO.x, ARCO.y, ARCO.z), alli = desde(q, 0, 0, Math.max(ARCO.z + 0.5, hasta(q, q.objetivo))).subtract(de);
+			this.flecha(q, de, new Vec3(alli.x, q.objetivo.j.getY() + 1 + alli.horizontalDistanceSqr() * 0.007 - de.y, alli.z), false);
 			this.sonido(q, SoundEvents.CROSSBOW_SHOOT, 1.4F, 1.1F);
 		}
 		if (va >= q.dura) {

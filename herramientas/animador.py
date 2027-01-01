@@ -163,7 +163,7 @@ class Figura:
     def hueso(self, nombre, de, eje, reposo=(0, 0, 0), cuelga=None):
         """@param de el hueso que lo sujeta, ya puesto, o None @param reposo sus grados cuando no hace nada
         @param cuelga si se mueve por inercia: dict(largo=(0, -10, 0), fuerza=60, freno=7, peso=0.5). largo: hacia dónde cae; fuerza: cuánto tira hacia su postura; peso: de 0 a 1, cuánto lo endereza la gravedad; suelo: a qué altura se para;
-        delante: ((hueso, grueso), …), las rodillas que empujan un faldón que cuelga por delante, con lo que abulta cada una"""
+        delante: ((hueso, grueso), …), las rodillas que empujan un faldón que cuelga por delante, con lo que abulta cada una; detras, lo mismo para uno que cuelga por detrás"""
         self.huesos[nombre] = dict(de=de, eje=np.array(eje, float), reposo=np.array(reposo, float), cuelga=cuelga)
         return self
 
@@ -310,8 +310,8 @@ class Figura:
                         if "peso" in pistas.get(h, {}):
                             p = float(_numeros(pistas[h]["peso"], t, vuelve))
                             c = {**c, "peso": p, "fuerza": c["fuerza"] * (1 + 7 * max(0, c["peso"] - p))}
-                        topes = [(salen[r][0], grueso * k) for r, grueso in c.get("delante", ())]
-                        g = self._cae(pesos[h], c, donde, g, k, 1 / MUESTRAS, v == 0 and i == 0, m @ (0, 0, -1.0), topes)
+                        topes = [(salen[r][0], grueso * k) for r, grueso in c.get("detras", c.get("delante", ()))]
+                        g = self._cae(pesos[h], c, donde, g, k, 1 / MUESTRAS, v == 0 and i == 0, m @ (0, 0, 1.0 if "detras" in c else -1.0), topes)
                         locales[h][0] = m.T @ g
                     salen[h] = donde, g, k * z
                 if v == vueltas - 1:
@@ -392,7 +392,7 @@ class Figura:
 
     @staticmethod
     def _cae(e, c, donde, g, k, dt, nace, frente, topes):
-        """Un peso al final de lo que cuelga: tira hacia su postura y hacia abajo, y llega tarde. @param topes lo que lo empuja desde atrás: (dónde está, cuánto abulta)"""
+        """Un peso al final de lo que cuelga: tira hacia su postura y hacia abajo, y llega tarde. @param frente hacia dónde lo empujan las rodillas @param topes lo que lo empuja: (dónde está, cuánto abulta)"""
         largo = np.array(c["largo"], float) * k
         n = np.linalg.norm(largo)
         u = g @ largo / n
