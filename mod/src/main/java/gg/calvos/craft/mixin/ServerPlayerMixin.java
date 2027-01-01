@@ -1,5 +1,6 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
@@ -30,6 +31,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** El modo creativo de las parcelas: lo que se suelta desaparece, no suma en los encargos y se acaba en cuanto se sale. */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
+	@ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
+	private boolean calvoscraft$soloMira(boolean ve, ServerPlayer para) {
+		return ve && !Juegos.oculto((ServerPlayer) (Object) this, para);
+	}
+
 	@Inject(
 		method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true
 	)
