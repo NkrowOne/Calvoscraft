@@ -45,8 +45,9 @@ public final class Bienvenida {
 	/** Lo que se espera para lo que no corre prisa. */
 	private static final int LUEGO = 5 * 60 * 20;
 	private static final int SEMANA = 7;
+	private static final long ESTRENO = 3 * 24 * 60 * 60_000L;
 	/** En cuántas entradas recuerda Ivy que se le puede preguntar. */
-	private static final int PRESENTACIONES = 10;
+	private static final int PRESENTACIONES = 3;
 	private static final Map<UUID, Llegada> LLEGADAS = new HashMap<>();
 	/** Hasta cuándo no se le cuenta nada más que pueda esperar. */
 	private static final Map<UUID, Integer> CALMA = new HashMap<>();
@@ -208,12 +209,20 @@ public final class Bienvenida {
 
 	/** A quien juega en Java sin nuestros mods, una ventana una sola vez. Quien acaba de llegar tiene el botón en la bienvenida, y la ventana espera a su siguiente entrada. */
 	private static boolean ofrecerModpack(ServerPlayer j) {
+		if (regaloAntes(j)) {
+			return false;
+		}
 		if (Modpack.de(j) == Modpack.Estado.NO && !Parcelas.cuenta(j.getUUID()).sinModpack && j.containerMenu == j.inventoryMenu) {
 			anotarModpack(j); // La línea del chat, dentro de una semana.
 			Ventanas.sinModpack(j, false);
 			return true;
 		}
 		return false;
+	}
+
+	/** En sus tres primeros días, mientras no haya recogido el regalo, no se le habla del modpack: taparía el recordatorio de ese regalo. */
+	private static boolean regaloAntes(ServerPlayer j) {
+		return Economia.pendiente(j.getUUID()) && System.currentTimeMillis() - Antiguedad.alta(j.getUUID()) < ESTRENO;
 	}
 
 	private static void anotarModpack(ServerPlayer j) {
@@ -227,7 +236,7 @@ public final class Bienvenida {
 	static boolean recordarModpack(ServerPlayer j) {
 		Modpack.Estado estado = Modpack.de(j);
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE || Acceso.conLauncher(j)
+		if (estado == Modpack.Estado.AL_DIA || estado == Modpack.Estado.NO_PUEDE || Acceso.conLauncher(j) || estado == Modpack.Estado.NO && regaloAntes(j)
 			|| Modpack.VERSION.equals(c.modpack) && Economia.hoy() - c.diaModpack < SEMANA) {
 			return false;
 		}

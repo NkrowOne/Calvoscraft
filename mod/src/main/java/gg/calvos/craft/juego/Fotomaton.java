@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -62,6 +61,23 @@ final class Fotomaton {
 			return this.size() > RECUERDA;
 		}
 	};
+	/** Cuántas se recuerdan de cada jugador. */
+	private static final int GUARDA = 6;
+
+	/** Una foto en la que ha salido, para darle copias (ver {@link Parcelas.Cuenta#susFotos}). El dibujo es el del mapa. */
+	static final class Foto {
+		int mapa;
+		String quienes, fecha;
+
+		private ItemStack objeto() {
+			ItemStack foto = new ItemStack(Items.FILLED_MAP);
+			foto.set(DataComponents.MAP_ID, new MapId(this.mapa));
+			foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en la Sala de Fiestas"));
+			foto.set(DataComponents.LORE, new ItemLore(List.of(gris(this.quienes), gris(this.fecha))));
+			return foto;
+		}
+	}
+
 	private static HttpClient http;
 	private static UUID quien;
 	private static int t;
@@ -147,19 +163,49 @@ final class Fotomaton {
 		datos.setDirty();
 		MapId id = nivel.getFreeMapId();
 		nivel.setMapData(id, datos);
-		ItemStack foto = new ItemStack(Items.FILLED_MAP);
-		foto.set(DataComponents.MAP_ID, id);
-		foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en la Sala de Fiestas"));
 		LocalDate dia = LocalDate.now(Economia.ZONA);
-		String fecha = dia.getDayOfMonth() + "/" + dia.getMonthValue() + "/" + dia.getYear();
-		foto.set(DataComponents.LORE, new ItemLore(List.of(gris(nombres.stream().collect(Collectors.joining(", "))), gris(fecha))));
+		Foto nueva = new Foto();
+		nueva.mapa = id.id();
+		nueva.quienes = String.join(", ", nombres);
+		nueva.fecha = dia.getDayOfMonth() + "/" + dia.getMonthValue() + "/" + dia.getYear();
+		ItemStack foto = nueva.objeto();
 		for (UUID quien : ids) {
+			Parcelas.cambiar(quien, c -> {
+				c.susFotos.add(nueva);
+				if (c.susFotos.size() > GUARDA) {
+					c.susFotos.removeFirst();
+				}
+			});
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
 			if (j != null) {
 				Baul.entregar(j, foto.copy());
-				Fiesta.encima(j, "&aAquí tienes tu foto. &fPuedes colgarla en un marco");
+				Fiesta.encima(j, "&aAquí tienes tu foto&f. Cuélgala en tu parcela con &e/parcela fotos");
 			}
 		}
+	}
+
+	/** /parcela fotos: en la parcela solo se cuelgan cosas en modo creativo, y ahí no entra el inventario de fuera. Por eso se dan copias. */
+	static void copias(ServerPlayer j) {
+		List<Foto> suyas = Parcelas.cuenta(j.getUUID()).susFotos;
+		if (suyas.isEmpty()) {
+			j.sendSystemMessage(Texto.aviso("&fAún no tienes fotos. Háztelas en el fotomatón de la Sala de Fiestas. ").append(Texto.boton("&a[Ir a la sala]", "/fiesta", "&7Una flecha te lleva hasta allí")));
+			return;
+		}
+		if (!Obra.activa(j)) {
+			Obra.pedirPara(j, "&fTus fotos se cuelgan en el modo creativo de tu parcela.");
+			return;
+		}
+		int dadas = 0;
+		for (Foto f : suyas.reversed()) {
+			ItemStack foto = f.objeto();
+			if (!j.getInventory().hasAnyMatching(i -> ItemStack.isSameItemSameComponents(i, foto)) && j.getInventory().add(foto)) {
+				dadas++;
+			}
+		}
+		j.sendSystemMessage(Texto.aviso(
+			dadas == 0 ? "&fYa llevas tus fotos en el inventario, o no tienes sitio para ellas."
+				: "&fAquí " + (dadas == 1 ? "tienes tu foto" : "tienes tus " + dadas + " últimas fotos") + ". Coloca un marco en la pared y haz clic en él con una foto en la mano."
+		));
 	}
 
 	private static Component gris(String t) {

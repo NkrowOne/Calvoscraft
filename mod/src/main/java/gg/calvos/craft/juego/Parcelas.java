@@ -131,6 +131,8 @@ public final class Parcelas {
 		public Map<String, Integer> baile = new TreeMap<>();
 		public int fotos;
 		public long diaFotos;
+		/** Las últimas fotos en las que ha salido (ver Fotomaton). */
+		List<Fotomaton.Foto> susFotos = new ArrayList<>();
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
 		public Map<String, Integer> hechos = new TreeMap<>();
 		/** Monedas que Candela le ha pagado en {@link #diaVenta}. */

@@ -376,6 +376,7 @@ public final class Comandos {
 				.then(literal("ver").then(numero().executes(c -> desdeCasa(c, Comandos::ver))))
 				.then(literal("quedarme").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
 				.then(literal("reclamar").then(numero().executes(c -> desdeCasa(c, (j, x) -> conseguir(j, cual(x))))))
+				.then(literal("fotos").executes(c -> con(c, (j, x) -> Fotomaton.copias(j))))
 				.then(literal("info").executes(c -> con(c, (j, x) -> info(j))))
 				.then(literal("opciones").then(numero().executes(c -> con(c, (j, x) -> {
 					if (Parcelas.de(j.getUUID()).contains(cual(x))) {

@@ -402,9 +402,13 @@ public final class Obra {
 		}
 	}
 
-	/** Los muebles son del modo creativo: si está en una parcela suya, con el botón para activarlo. */
 	static void sinMuebles(ServerPlayer j) {
-		MutableComponent linea = Texto.aviso("&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f.");
+		pedirPara(j, "&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f.");
+	}
+
+	/** Algo que solo se hace en modo creativo: si está en una parcela suya, con el botón para activarlo. */
+	static void pedirPara(ServerPlayer j, String que) {
+		MutableComponent linea = Texto.aviso(que);
 		if (suya(j) != null) {
 			linea.append(" ").append(Texto.boton("&a[Activar]", "/creativo", "&7Tu inventario queda guardado en el baúl y lo recuperas al salir"));
 		}
