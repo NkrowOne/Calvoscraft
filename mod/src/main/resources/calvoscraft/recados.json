@@ -199,9 +199,9 @@
 	},
 	"gira": {
 		"quien": "gus", "titulo": "La gira de Gus",
-		"pide": "Me voy de gira: tres escenarios y sin salir del barrio. Pasa por la Sala de Fiestas, el Bar Ivy y Musicalvos, y mira cuántas entradas he vendido.",
+		"pide": "Me voy de gira: tres escenarios y sin salir del barrio. Pasa por el Party Club Sahur, el Bar Ivy y Musicalvos, y mira cuántas entradas he vendido.",
 		"pasos": [
-			{"tipo": "visita", "que": "Pregunta en la Sala de Fiestas", "sitio": "SALA DE FIESTAS", "dice": "En la Sala de Fiestas han colgado el cartel de Gus. Está dentro, tapando una gotera."},
+			{"tipo": "visita", "que": "Pregunta en el Party Club Sahur", "sitio": "SALA DE FIESTAS", "dice": "En el Party Club Sahur han colgado el cartel de Gus. Está dentro, tapando una gotera."},
 			{"tipo": "visita", "que": "Pregunta en el Bar Ivy", "sitio": "BAR IVY", "dice": "En el Bar Ivy han vendido una entrada. La compró Nuria, para saber a qué hora marcharse."},
 			{"tipo": "habla", "con": "lola", "que": "Pregunta a Lola, en Musicalvos", "dice": "¿Que Gus toca aquí? Qué pena, ese día me pongo mala. Y mi hermana. Y la tienda."}
 		],
