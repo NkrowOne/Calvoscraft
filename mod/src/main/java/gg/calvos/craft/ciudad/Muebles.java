@@ -7,6 +7,7 @@ import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Entradas;
+import gg.calvos.craft.juego.Expositor;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.PiezaBase;
 import java.util.IdentityHashMap;
@@ -248,6 +249,7 @@ public final class Muebles {
 			case "entrada" -> Entradas.normal(m);
 			case "obra" -> Estatua.normal(m);
 			case "miniatura" -> Miniaturas.normal(m);
+			case "expositor" -> Expositor.normal(m);
 			case "base" -> PiezaBase.normal(m);
 			case "senal" -> "barrier";
 			case "baul_morado" -> "amethyst_block";

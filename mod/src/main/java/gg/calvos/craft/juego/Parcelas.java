@@ -260,6 +260,8 @@ public final class Parcelas {
 		public Set<String> trofeos = new TreeSet<>();
 		/** Dónde ha puesto la miniatura de cada obra y cada trofeo; los que no están aquí los tiene guardados (ver Miniaturas). */
 		public Map<String, Sitio> miniaturas = new TreeMap<>();
+		/** Lo que tiene expuesto en sus parcelas: mientras está aquí, no está en ningún otro sitio (ver Expositor). */
+		Map<String, Expositor.Expuesto> expuestos = new TreeMap<>();
 		/** Su aspecto, para su figura junto a la estatua (ver Recompensas). */
 		public String aspecto;
 		public String firma;

@@ -65,6 +65,7 @@ import gg.calvos.craft.juego.MenuRestaurar;
 import gg.calvos.craft.juego.MenuTaller;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Jornal;
+import gg.calvos.craft.juego.Expositor;
 import gg.calvos.craft.juego.Miniaturas;
 import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
@@ -201,6 +202,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Entradas.registrar();
 		Estatua.registrar();
 		Miniaturas.registrar();
+		Expositor.registrar();
 		Bases.registrar();
 		Mochila.registrar();
 		Vestidor.registrar();
@@ -320,6 +322,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			JefeMazmorra.tick(s);
 			Rumores.tick(s);
 			Miniaturas.tick(s);
+			Expositor.tick(s);
 			Bases.tick(s);
 			Mochila.tick(s);
 			Vestidor.tick(s);
@@ -388,6 +391,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vestidor.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
+			Expositor.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());
 			Bases.visto(j);
 			MenuRestaurar.salir(j.getUUID());

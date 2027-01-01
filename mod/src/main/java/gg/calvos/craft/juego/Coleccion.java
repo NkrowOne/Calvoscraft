@@ -307,7 +307,7 @@ final class Coleccion {
 
 	// --- Lo que se lleva en la cabeza -------------------------------------------------------------------------
 
-	enum Sitio { CABEZA, ENCIMA, BAUL, NINGUNO }
+	enum Sitio { CABEZA, ENCIMA, BAUL, EXPUESTO, NINGUNO }
 
 	/** Los gorros son objetos: se reconocen por su nombre de serie, que un yunque no cambia. */
 	static Predicate<ItemStack> es(String nombre) {
@@ -357,11 +357,14 @@ final class Coleccion {
 	/** Mientras construye, su inventario es el que tiene guardado. */
 	static Sitio donde(ServerPlayer j, Predicate<ItemStack> es) {
 		Map<Integer, ItemStack> lleva = Obra.lleva(j);
-		return es.test(lleva.getOrDefault(CASCO, ItemStack.EMPTY)) ? Sitio.CABEZA : lleva.values().stream().anyMatch(es) ? Sitio.ENCIMA : Baul.hay(j, es) ? Sitio.BAUL : Sitio.NINGUNO;
+		return es.test(lleva.getOrDefault(CASCO, ItemStack.EMPTY)) ? Sitio.CABEZA : lleva.values().stream().anyMatch(es) ? Sitio.ENCIMA : Baul.hay(j, es) ? Sitio.BAUL : Expositor.cual(j.getUUID(), es) != null ? Sitio.EXPUESTO : Sitio.NINGUNO;
 	}
 
 	/** @param nuevo de dónde sale si no lo tiene, o null si no se puede sacar otro */
 	private static Accion ponerse(ServerPlayer j, Predicate<ItemStack> es, Sitio sitio, Supplier<ItemStack> nuevo) {
+		if (sitio == Sitio.EXPUESTO) {
+			return Accion.hacer("Recogerlo", q -> Expositor.recoger(q, Expositor.cual(q.getUUID(), es)));
+		}
 		if (Obra.activa(j)) {
 			return Accion.nada("Sal del modo creativo");
 		}
@@ -410,7 +413,7 @@ final class Coleccion {
 			return Compras.LLENO + " Deja un hueco libre para el objeto que llevas en la cabeza.";
 		}
 		ItemStack gorro = hueco >= 0 ? lleva.getItem(hueco).split(1) : Proteccion.ciudad(j) ? Baul.sacar(j, es) : ItemStack.EMPTY;
-		if (gorro.isEmpty() && nuevo != null && !Baul.hay(j, es)) {
+		if (gorro.isEmpty() && nuevo != null && !Baul.hay(j, es) && Expositor.cual(j.getUUID(), es) == null) {
 			gorro = nuevo.get();
 		}
 		if (gorro.isEmpty()) {
@@ -430,6 +433,7 @@ final class Coleccion {
 			case CABEZA -> "Lo llevas puesto";
 			case ENCIMA -> "En tu inventario";
 			case BAUL -> "En tu baúl";
+			case EXPUESTO -> "Expuesto en tu parcela";
 			case NINGUNO -> "";
 		};
 	}

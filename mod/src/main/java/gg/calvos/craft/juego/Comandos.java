@@ -298,6 +298,7 @@ public final class Comandos {
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
 		d.register(Comida.ordenes(literal("comida")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Comida.CLAVE))));
+		d.register(Expositor.ordenes());
 		d.register(literal("arsenal").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Arsenal.CLAVE))));
 		d.register(Instrumentos.ordenes(literal("instrumentos")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Instrumentos.CLAVE))));
 		d.register(literal("bazar").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Bazar.CLAVE))));

@@ -33,7 +33,7 @@ public final class Ordenes {
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
-		Map.entry("contrarreloj", Set.of("ver", "volver")), Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion", "invitado")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("contrarreloj", Set.of("ver", "volver")), Map.entry("exponer", Set.of("objeto", "ver", "ir", "poner", "recoger")), Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion", "invitado")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino", "aceptar", "tienda")),
 		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "materiales", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "pinchar", "botella", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
@@ -45,7 +45,7 @@ public final class Ordenes {
 	static {
 		for (String nombre : new String[] {
 			"ayuda", "ivy", "novedades", "discord",
-			"creativo", "muebles", "baul", "mochila", "paquetes",
+			"creativo", "muebles", "exponer", "baul", "mochila", "paquetes",
 			"ciudad", "salvaje", "tumba", "noria", "casa", "pasaporte",
 			"perfil", "rango", "pagar", "mercado", "armeria", "arsenal", "taller", "sastreria", "bazar", "instrumentos", "comida", "inmobiliaria", "misiones", "calvomatica", "casino", "fiesta", "clasificacion", "sebusca", "juegos", "globo", "concurso", "caza", "descubrir", "tesoro", "base",
 			"ir", "traer", "aceptar", "rechazar", "mensaje", "responder", "correo", "ignorar",
@@ -149,6 +149,7 @@ public final class Ordenes {
 		costumbre("gestos", "gesto", "emote", "emotes", "bailar", "baile", "bailes", "animaciones");
 		costumbre("musica", "cancion", "canciones", "disco", "discos", "music");
 		costumbre("muebles", "mueble", "decoracion");
+		costumbre("exponer", "expositor", "expositores", "exponerobjetos", "exposicion", "peana", "vitrinas", "museo", "trofeos");
 		costumbre("ivy", "pregunta", "preguntar", "duda");
 		costumbre("novedades", "novedad", "cambios", "actualizacion", "actualizaciones", "version", "changelog", "news");
 		costumbre("ayuda", "comandos", "commands");

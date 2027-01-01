@@ -647,6 +647,7 @@
         <li><b>Recupérala en la Armería</b><span>Abre «Mis armas» y paga la cuarta parte de su precio. Vuelve con sus encantamientos y su desgaste, y la que perdiste desaparece.</span></li>
         <li><b>Si está en tu tumba</b><span>Mientras <a href="#tumba">la tumba</a> esté protegida, recógela allí. Después, también puedes recuperarla en la Armería.</span></li>
         <li><b>Registra otras</b><span>Lleva encima el arma que hayas fabricado o encontrado, abre «Mis armas» y paga la cuarta parte de su precio. Las de madera y piedra no se registran.</span></li>
+        <li><b>Expuestas en tu parcela</b><span>«Mis armas» indica en qué parcela está cada arma que <a href="#exponer">tienes expuesta</a>, y puedes recogerla desde allí.</span></li>
       </ul>
       <h4 id="arsenal">Armas especiales, escudos y aspectos</h4>
       <p>Las vende Fausto, en la misma Armería. Escribe <code>/arsenal</code> y sigue la flecha.</p>
@@ -1584,7 +1585,7 @@
   </details>
 </article>
 
-<article class="capitulo" id="muebles" data-grupo="Los mods" data-busca="silla mesa armario banco estantería sofá decoración adornos carpintería fabricar receta lienzo cuadro estatua buzón vitrina señales salón sofá cocina baño jardín nevera color pintura ajedrez">
+<article class="capitulo" id="muebles" data-grupo="Los mods" data-busca="exponer exposición expositor peana museo silla mesa armario banco estantería sofá decoración adornos carpintería fabricar receta lienzo cuadro estatua buzón vitrina señales salón sofá cocina baño jardín nevera color pintura ajedrez">
   <img class="foto-guia" src="/img/ayuda-muebles.webp" alt="Una terraza con mesas, sillas, un banco de madera, un buzón y una hoguera" width="1120" height="630" loading="lazy">
   <h2>Muebles y decoración</h2>
   <p class="entradilla">Muebles de madera, salones, cocinas y baños completos, y adornos para tu casa.</p>
@@ -1599,6 +1600,20 @@
   <!--si:bedrock-->
   <p class="aviso solo-bedrock"><b>En Bedrock</b> los muebles se ven con su forma. Solo los estantes de pared y algunos adornos pequeños se muestran como bloques normales parecidos.</p>
   <!--fin:bedrock-->
+  <section class="parte" id="exponer">
+    <img src="/img/ayuda-exponer.webp" alt="Una sala con una trompeta sobre una peana, una espada en una vitrina, un piano de cola y varias armas colgadas de la pared" width="800" height="450" loading="lazy">
+    <div>
+      <h3>Expón tus objetos</h3>
+      <p>Escribe <code>/exponer</code> y elige un arma a tu nombre, un escudo, un instrumento, un juguete, un gorro o una mochila vacía. Después, elige una peana, una vitrina, un soporte de pared o el suelo, mira al lugar que prefieras y haz clic derecho.</p>
+      <ul class="ordenes texto">
+        <li><b>Nadie más puede cogerlos</b><span>Tus visitas ven el objeto y su nombre, pero solo tú puedes moverlo.</span></li>
+        <li><b>Recógelos cuando quieras</b><span><span class="solo-java">Haz clic en</span><span class="solo-bedrock">Toca</span> el objeto y elige <b>Recogerlo</b>. También puedes hacerlo con <code>/exponer</code>, estés donde estés.</span></li>
+        <li><b>Las tiendas te dicen dónde están</b><span>La Armería, Musicalvos, el Bazar, el Taller y la Sastrería indican en qué parcela tienes cada uno.</span></li>
+        <li><b>Si vendes o vacías la parcela</b><span>Tus objetos vuelven a tu baúl.</span></li>
+      </ul>
+      <p>Puedes exponer 20 objetos en cada parcela.</p>
+    </div>
+  </section>
   <section class="parte" id="muebles-color">
     <img src="/img/ayuda-tienda-muebles.webp" alt="El Mercado, con sillones, mesas y muebles de cocina en rojo" width="800" height="417" loading="lazy">
     <div>
@@ -1699,6 +1714,7 @@
       <li><button type="button" data-copiar="/inmobiliaria">/inmobiliaria</button><span>Una flecha te guía hasta Amparo, para comprar y vender parcelas.</span></li>
       <li><button type="button" data-copiar="/creativo">/creativo</button><span>Entra o sal del modo creativo.</span></li>
       <li><button type="button" data-copiar="/muebles">/muebles</button><span>Muebles y adornos, gratis en tu parcela, en modo creativo.</span></li>
+      <li><button type="button" data-copiar="/exponer">/exponer</button><span>Expón tus armas, instrumentos y juguetes en tu parcela.</span></li>
       <li><button type="button" data-copiar="/baul">/baul</button><span>Abre tu baúl personal desde cualquier punto de la ciudad.</span></li>
       <li><button type="button" data-copiar="/baul guardar">/baul guardar</button><span>Guarda en él los objetos de tu inventario.</span></li>
       <li><button type="button" data-copiar="/baul ampliar">/baul ampliar</button><span>Consigue más huecos a cambio de monedas.</span></li>
