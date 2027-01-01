@@ -101,21 +101,13 @@ final class Vaiven {
 		return que >= Percusion.AMBOS ? Luces.ORO : color(lado(que));
 	}
 
-	/** Al empezar, cómo se toca. Mientras suena no hay nada que leer: lo demás se dice en silencio. */
+	/** Lo que no está en su ficha. Mientras suena no hay nada que leer: se dice en silencio. */
 	private static String indicacion(Golpeo.Vista v, boolean callado) {
 		if (v.completa()) {
 			return callado ? "Haz clic derecho para repetirlo, o agáchate y haz clic derecho para elegir otro." : "";
 		}
-		if (tocado > 2 && !callado) {
+		if (tocado < 4 || !callado || Solista.dejado()) {
 			return "";
-		}
-		if (tocado < 4) {
-			return switch (v.clave()) {
-				case "silbato" -> "Mantén el clic derecho para pitar. Hacia arriba, el ratón sopla más fuerte.";
-				case "maracas", "pandereta", "cencerro" -> "Mantén el clic derecho y agita el ratón arriba y abajo.";
-				case "triangulo" -> "Haz clic derecho para golpearlo y mantenlo pulsado para que siga sonando.";
-				default -> "Mantén el clic derecho y mueve el ratón arriba y abajo: en cada extremo suena un golpe.";
-			};
 		}
 		if (v.ritmo() != null) {
 			return tocado < 12 ? "Toca a tu ritmo: cada golpe es el siguiente." : "Agáchate y haz clic derecho para cambiar de ritmo.";
