@@ -106,6 +106,7 @@
 	"volver": "volver, vuelvo, regres*, back",
 	"salvaje": "salvaj*, wild, rtp, survival, supervivencia, explor*, fuera de la ciudad, muralla, salir de la ciudad",
 	"morir": "muer*, mori*, murio, mataron, me matan, me han matado",
+	"personal": "intransferible*, arma personal, armas personales, objeto personal, objetos personales, mis armas, registr* un arma, registrar mi, registro un arma, registro mi, registrar un arma, registrar la espada",
 	"tumba": "tumba*, lapida, grave, recuperar mis cosas, recuperar las cosas",
 	"pvp": "pvp, pelea*, combat*, atacar, atacan, pegar, luchar, matar jugadores, matar a un jugador, matar a otro",
 	"clasificacion": "clasificacion*, ranking, top, calvas, trofeo*",
@@ -748,8 +749,8 @@
  "respuesta": "Abre la mochila y pulsa «Ponértela»: va a la espalda y no ocupa un hueco. Con el modpack la ves junto a tu inventario. La abuela Pura vende por 900 monedas la mejora «Recoger objetos»: lo que recojas irá a la mochila puesta."},
 
 {"id": "mochila_muerte", "tema": "tu mochila si mueres o peleas",
- "preguntas": ["pierdo la mochila si muero", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
- "respuesta": "Si mueres en el mundo salvaje, la mochila te espera en tu tumba con lo que guardas en ella. No se abre en combate, en los juegos ni en modo creativo, y no admite otras mochilas ni cajas de shulker."},
+ "preguntas": ["pierdo la mochila si muero", "he perdido mi mochila", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
+ "respuesta": "Si mueres en el mundo salvaje, la mochila te espera en tu tumba con lo que guardas en ella. Si la pierdes, la abuela Pura te da otra igual, vacía, por la cuarta parte de su precio: \"/sastreria\". No se abre en combate ni en los juegos."},
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
@@ -970,7 +971,7 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo."},
+ "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis."},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
@@ -1032,6 +1033,10 @@
 {"id": "armeria", "tema": "comprar armas, armaduras y pociones",
  "preguntas": ["dónde compro armas", "comprar una armadura", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
  "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en el centro: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
+
+{"id": "arma_personal", "tema": "recuperar un arma que has perdido",
+ "preguntas": ["he perdido mi espada", "recuperar un arma perdida", "me han quitado mi arma", "qué es un arma personal", "por qué no puedo coger esta espada", "este objeto es intransferible", "registrar un arma personal", "qué es mis armas", "el arma sigue en la tumba"],
+ "respuesta": "Las armas que compras o registras en la Armería son solo tuyas. Si pierdes una, abre allí \"Mis armas\" y recupérala por la cuarta parte de su precio. Si sigue en tu tumba protegida, recógela allí. Para llegar, escribe \"/armeria\"."},
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],

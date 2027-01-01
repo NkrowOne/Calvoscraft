@@ -8,12 +8,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -38,6 +41,8 @@ public final class MenuTumba extends Botonera {
 	/** Dónde empieza el nombre, a la derecha de la lápida. */
 	private static final int LETRERO = 40;
 	private static final int PRIMERO = 9, POR_PAGINA = 36;
+	/** Los objetos que tienen dibujo en gris (herramientas/generar_grises.py). */
+	private static final Map<String, Boolean> GRISES = new ConcurrentHashMap<>();
 	/** Fila de arriba: la experiencia y lo que llevaba puesto. */
 	private static final int EXPERIENCIA = 2, PUESTO = 4;
 	/** Casco, peto, grebas, botas y la otra mano, por su número en el inventario. */
@@ -174,13 +179,23 @@ public final class MenuTumba extends Botonera {
 		return Math.max(1, (this.sueltos + POR_PAGINA - 1) / POR_PAGINA);
 	}
 
-	/** Dejarla abierta a todos, y eliminarla de lejos, solo lo decide su dueño. */
+	/** Dejarla abierta a todos, y eliminarla de lejos, solo lo decide su dueño. Otro tampoco la rompe si guarda algo personal: ahí lo espera su dueño. */
 	private boolean ofrece(Pregunta p) {
 		return switch (p) {
 			case ABRIR -> this.tumba.isProtected() && this.tumba.isOwner(this.jugador);
-			case SOLTAR -> this.cerca && !this.tumba.isProtected();
+			case SOLTAR -> this.cerca && !this.tumba.isProtected() && !this.guardaAlgoPersonal();
 			case ELIMINAR, VIAJAR -> !this.cerca && this.tumba.isOwner(this.jugador);
 		};
+	}
+
+	private boolean guardaAlgoPersonal() {
+		Container dentro = this.tumba.asInventory();
+		for (int i = 0; i < dentro.getContainerSize(); i++) {
+			if (Personales.intransferible(this.jugador, dentro.getItem(i)) != null) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
@@ -295,10 +310,10 @@ public final class MenuTumba extends Botonera {
 		}
 	}
 
-	/** Lo personal de otro: con los gráficos del servidor se ve debajo de un velo gris; sin ellos, es un cristal gris con su nombre. */
+	/** Lo personal de otro: con los gráficos del servidor, su dibujo en gris; sin ellos, un cristal gris con su nombre. */
 	private ItemStack vetado(ItemStack i, String de) {
 		boolean llena = Mochila.es(i) && i.has(DataComponents.CONTAINER);
-		ItemStack v = this.dibujado || this.tactil ? i : icono(Items.STAINED_GLASS_PANE.pick(DyeColor.LIGHT_GRAY), "");
+		ItemStack v = this.dibujado && Mochila.es(i) ? icono(Items.LEATHER, "") : this.dibujado || this.tactil ? i : icono(Items.STAINED_GLASS_PANE.pick(DyeColor.LIGHT_GRAY), "");
 		v.set(DataComponents.CUSTOM_NAME, Component.empty().withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY)).append(i.getHoverName().copy().withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY))));
 		List<Component> l = new ArrayList<>();
 		l.add(linea("&cEs intransferible: pertenece a &f" + de));
@@ -309,6 +324,13 @@ public final class MenuTumba extends Botonera {
 		v.set(DataComponents.LORE, new ItemLore(l));
 		v.remove(DataComponents.ENCHANTMENTS);
 		v.remove(DataComponents.CONTAINER);
+		if (this.dibujado) {
+			// Un arma con aspecto se ve como la corriente: el aspecto no es del arma.
+			String modelo = Mochila.es(i) ? Mochila.aspecto(i).modelo() : Armeria.vale(i) > 0 ? Personales.clave(i) : i.get(DataComponents.ITEM_MODEL).getPath();
+			if (GRISES.computeIfAbsent(modelo, k -> MenuTumba.class.getResource("/assets/" + CalvosCraft.ID + "/items/gris/" + k + ".json") != null)) {
+				v.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "gris/" + modelo));
+			}
+		}
 		return v;
 	}
 

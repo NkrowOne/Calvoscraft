@@ -206,6 +206,7 @@ final class MenuMochila extends Botonera {
 		ItemStack nueva = Mochila.crear(a);
 		Personales.ponerDueno(j, nueva);
 		Mochila.estrenar(j, nueva);
+		Personales.contar(j, nueva, (libre ? " la llevas puesta" : " está en tu inventario") + " y es solo tuya. Si la pierdes, recupérala aquí.");
 		Mercado.asentar(j);
 		Compras.sonar(j, true);
 		return "Compra realizada. " + (libre ? "Ábrela con /mochila." : "Úsala para abrirla.");

@@ -763,7 +763,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_gris0_00.png",
+   "file": "calvoscraft:font/tumba_gris0.png",
    "height": 18,
    "ascent": -4,
    "chars": [
@@ -772,7 +772,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_gris1_00.png",
+   "file": "calvoscraft:font/tumba_gris1.png",
    "height": 18,
    "ascent": -22,
    "chars": [
@@ -781,7 +781,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_gris2_00.png",
+   "file": "calvoscraft:font/tumba_gris2.png",
    "height": 18,
    "ascent": -40,
    "chars": [
@@ -790,7 +790,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_gris3_00.png",
+   "file": "calvoscraft:font/tumba_gris3.png",
    "height": 18,
    "ascent": -58,
    "chars": [
@@ -799,7 +799,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/tumba_gris4_00.png",
+   "file": "calvoscraft:font/tumba_gris4.png",
    "height": 18,
    "ascent": -76,
    "chars": [

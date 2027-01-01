@@ -173,7 +173,8 @@ public final class Personales {
 		return i;
 	}
 
-	private static void contar(ServerPlayer j, ItemStack i, String que) {
+	/** En el chat, qué es y dónde está. */
+	static void contar(ServerPlayer j, ItemStack i, String que) {
 		j.sendSystemMessage(Texto.aviso("&e" + Toldo.nombre(j, i) + "&f:" + que));
 	}
 
@@ -367,15 +368,16 @@ public final class Personales {
 		return de == null || de.equals(quien.getUUID()) ? null : de;
 	}
 
-	private static void decirDeQuien(ServerPlayer j, ItemStack i, UUID de) {
-		j.sendSystemMessage(Component.empty().append(i.getHoverName().copy()).append(Texto.de("&f es de &e" + Parcelas.nombre(de) + "&f: nadie más puede cogerl" + (Mochila.es(i) || es(i) ? "a" : "o"))), true);
+	/** @param barra si no hay un menú delante que tape lo de encima del inventario rápido */
+	private static void decirDeQuien(ServerPlayer j, ItemStack i, UUID de, boolean barra) {
+		j.sendSystemMessage(Component.empty().append(i.getHoverName().copy()).append(Texto.de("&f es de &e" + Parcelas.nombre(de) + "&f: nadie más puede cogerl" + (Mochila.es(i) || es(i) ? "a" : "o"))), barra);
 	}
 
 	/** Si no puede llevárselo del suelo. */
 	public static boolean noEsSuyo(Player quien, ItemEntity e) {
 		UUID de = quien instanceof ServerPlayer ? ajeno(quien, e.getItem()) : null;
 		if (de != null && quien.tickCount % 20 == 0) {
-			decirDeQuien((ServerPlayer) quien, e.getItem(), de);
+			decirDeQuien((ServerPlayer) quien, e.getItem(), de, true);
 		}
 		return de != null;
 	}
@@ -388,7 +390,7 @@ public final class Personales {
 		ItemStack i = menu.getSlot(hueco).getItem();
 		UUID de = ajeno(j, i);
 		if (de != null) {
-			decirDeQuien(j, i, de);
+			decirDeQuien(j, i, de, false);
 		}
 		return de != null;
 	}

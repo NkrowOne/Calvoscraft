@@ -8,6 +8,7 @@ from PIL import Image, ImageChops
 
 from generar_iconos_titulo import CREMA, PIEDRA, PIEDRA2, ROJO, VERDE, Mini
 from generar_menu_ivy import AZUL, AZUL2, ALTO, ANCHO, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, RAIZ, RES, SS, SUAVE, TITULO, X0, Y0, Lienzo, letra, moneda, mover, piezas, tono
+from puesto import suelta
 
 HUECO, FONDO_HUECO = (40, 56, 94), (22, 32, 56)
 MUSGO = (92, 148, 96)
@@ -221,7 +222,7 @@ def main():
     trozos |= {k: piezas(f(), 4, 197, letras, prov, f"tumba_{k}") for k, f in LEJOS.items()}
     trozos |= {f"pregunta_{k}": piezas(pregunta(*PREGUNTAS[k]), 4, 34, letras, prov, f"tumba_pregunta_{k}") for k in ("abrir", "soltar")}
     trozos |= {f"lejos_{k}": piezas(pregunta(*PREGUNTAS[k], pago=k == "viajar", cerca=False), 4, 110, letras, prov, f"tumba_lejos_{k}") for k in ("abrir", "eliminar", "viajar")}
-    trozos["grises"] = [piezas(im, 7, y, letras, prov, f"tumba_gris{f}") for f, (im, y) in enumerate(map(gris, range(5)))]
+    trozos["grises"] = [suelta(im, y, letras, prov, f"tumba_gris{f}") for f, (im, y) in enumerate(map(gris, range(5)))]
     trozos["vacios"] = []
     for n, cual in enumerate(VACIOS):
         c = chr(next(letras))

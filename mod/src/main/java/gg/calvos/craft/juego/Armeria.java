@@ -110,6 +110,7 @@ public final class Armeria {
 				uno("mechero", 45, 6, "hierro", Items.FLINT_AND_STEEL, 1), uno("experiencia", 135, 6, null, Items.EXPERIENCE_BOTTLE, 8), uno("totem", 1350, 1, "oro", Items.TOTEM_OF_UNDYING, 1)
 			))
 		));
+		GENERO.put(Pestana.MIAS, List.of()); // Lo que hay en ella depende de cada uno.
 		GENERO.put(Pestana.POCIONES, List.of(
 			new Fila(Items.POTION, "Para el combate", List.of(
 				pocion("curacion", 90, 8, Items.POTION, Potions.STRONG_HEALING), pocion("regeneracion", 100, 6, Items.POTION, Potions.REGENERATION), pocion("fuerza", 105, 6, Items.POTION, Potions.STRENGTH),
@@ -433,7 +434,7 @@ public final class Armeria {
 			if (this.pestana == Pestana.BASICO) {
 				FotosPuesto.estante(t, "defensa", 2, 3);
 			}
-			List<Fila> filas = GENERO.getOrDefault(this.pestana, List.of());
+			List<Fila> filas = GENERO.get(this.pestana);
 			for (int n = 0; n < filas.size(); n++) {
 				List<Articulo> l = filas.get(n).articulos;
 				if (this.pestana == Pestana.KITS) {
@@ -510,7 +511,7 @@ public final class Armeria {
 			if (this.pestana == Pestana.MIAS) {
 				this.mias();
 			}
-			List<Fila> filas = GENERO.getOrDefault(this.pestana, List.of());
+			List<Fila> filas = GENERO.get(this.pestana);
 			for (int f = 0; f < filas.size(); f++) {
 				Fila fila = filas.get(f);
 				int hueco = Toldo.PRIMERO + Toldo.PASO * f;

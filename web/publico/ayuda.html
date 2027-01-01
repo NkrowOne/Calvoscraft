@@ -494,7 +494,7 @@
       <h3>Mi colección</h3>
       <ul class="ordenes texto">
         <li><b>Títulos</b><span>Se muestran junto a tu nombre, en el chat y sobre tu cabeza; el de tu <a href="#rango">rango</a>, solo sobre tu cabeza. <a href="#titulos">Cuáles hay y cuánto cuestan</a>.</span></li>
-        <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos, de las estatuas y de los juegos. Para ponértelo desde el menú, llévalo encima o guárdalo en tu baúl.</span></li>
+        <li><b>Gorros</b><span>De la <a href="#calvomatica">Calvomática</a>, de los vecinos, de las estatuas y de los juegos. Desde que te pones uno es solo tuyo y, si lo pierdes, lo recuperas aquí gratis.</span></li>
         <li><b>Auras</b><span>Efectos que te rodean. Se consiguen en la Calvomática, y la de estrellas, con el último <a href="#rango">rango de vecino</a>.</span></li>
         <li><b>Entradas</b><span>El arco de todas tus parcelas. <a href="#entradas">Estilos y precios</a>.</span></li>
         <li><b>Estatuas</b><span>Los premios por aportar a las <a href="#gran-calva">obras de la ciudad</a> y los trofeos de la <a href="#noche-de-caza">noche de caza</a>.</span></li>
@@ -626,6 +626,14 @@
         <li><b>Kits</b><span>Equipos completos de guerrero, arquero o campeón.</span></li>
         <li><b>Armas</b><span>Espadas, arcos, flechas y armaduras, por piezas.</span></li>
         <li><b>Pociones</b><span>Para el combate, para explorar y para lanzar.</span></li>
+        <li><b>Mis armas</b><span>Recupera las que hayas perdido y registra las que fabriques o encuentres.</span></li>
+      </ul>
+      <h4 id="arma-personal">Si pierdes un arma</h4>
+      <ul class="ordenes texto">
+        <li><b>Es solo tuya</b><span>Las armas que compras en la Armería llevan tu nombre. Nadie más puede cogerlas, ni del suelo ni de un cofre ni de tu tumba.</span></li>
+        <li><b>Recupérala en la Armería</b><span>Abre «Mis armas» y paga la cuarta parte de su precio. Vuelve con sus encantamientos y su desgaste, y la que perdiste desaparece.</span></li>
+        <li><b>Si está en tu tumba</b><span>Mientras <a href="#tumba">la tumba</a> esté protegida, recógela allí. Después, también puedes recuperarla en la Armería.</span></li>
+        <li><b>Registra otras</b><span>Lleva encima el arma que hayas fabricado o encontrado, abre «Mis armas» y paga la cuarta parte de su precio. Las de madera y piedra no se registran.</span></li>
       </ul>
       <h4 id="arsenal">Armas especiales, escudos y aspectos</h4>
       <p>Las vende Fausto, en la misma Armería. Escribe <code>/arsenal</code> y sigue la flecha.</p>
@@ -634,7 +642,7 @@
         <li><b>Escudos</b><span>Dieciocho diseños, de 550 a 1200 monedas. No los pierdes al morir y, cuando se gastan, Roque los repara en el Taller.<span class="solo-bedrock"> En Bedrock se ven como un escudo corriente.</span></span></li>
         <li><b>Aspectos</b><span>Un aspecto no es un arma: cambia cómo se ven las que ya tienes. Elige el arma en la tienda de Fausto y después su aspecto, desde 500 monedas. Cada arma lleva uno solo, y cambiarlo por otro tuyo es gratis. Si otra persona recoge tu arma, no se queda con el aspecto.<span class="solo-bedrock"> En Bedrock, el tridente y la lanza se ven como los de siempre.</span></span></li>
         <li id="aspectos-material"><b>Aspectos exclusivos</b><span>Una espada y un pico para cada material: 1000 monedas los de madera y piedra, 2500 los de cobre e hierro, 6000 los de oro, 8000 los de diamante y 12 000 los de netherita. Cada uno se ve solo en su material.</span></li>
-        <li><b>Son tuyos para siempre</b><span>Las armas especiales y los escudos no se pierden al morir y nadie puede quitártelos. Se gastan con el uso, pero no se rompen: si uno queda inutilizado, acude al <a href="#taller">taller</a> para su mantenimiento.</span></li>
+        <li><b>Son tuyos para siempre</b><span>Las armas especiales y los escudos no se pierden al morir y nadie puede quitártelos. Se gastan con el uso, pero no se rompen: si uno queda inutilizado, acude al <a href="#taller">taller</a> para su mantenimiento. Si te falta alguno, recupéralo gratis en la Armería.</span></li>
       </ul>
     </div>
   </section>
@@ -727,7 +735,8 @@
       <ul class="ordenes texto">
         <li><b>Recoger objetos</b><span>Por 900 monedas, los objetos que recojas del suelo van a la mochila. Puedes pausarlo desde su ventana.</span></li>
         <li><b>Quitártela</b><span>Pulsa ese botón en su ventana y pasará al inventario. Para volver a llevarla, ábrela y elige «Ponértela».</span></li>
-        <li><b>Si mueres</b><span>Te espera en <a href="#tumba">la tumba</a>, con su contenido.</span></li>
+        <li><b>Si mueres</b><span>Te espera en <a href="#tumba">la tumba</a>, con su contenido. La mochila es solo tuya, pero, cuando la tumba deja de estar protegida, otro jugador puede llevarse lo que hay dentro.</span></li>
+        <li><b>Si la pierdes</b><span>Recupérala en la pestaña «Perdidas» de la Sastrería, por la cuarta parte de su precio. Vuelve vacía.</span></li>
       </ul>
     </div>
     <div class="parte solo-java">
@@ -1319,12 +1328,12 @@
   <p class="aviso"><b>En la ciudad no hay combates.</b> Dentro de la muralla nadie puede atacarte.</p>
 </article>
 
-<article class="capitulo" id="tumba" data-grupo="Fuera de la muralla" data-busca="muerte morir perder objetos recuperar brújula experiencia">
+<article class="capitulo" id="tumba" data-grupo="Fuera de la muralla" data-busca="muerte morir perder objetos recuperar brújula experiencia personal intransferible gris">
   <img class="foto-guia arriba" src="/img/ayuda-tumba.webp" alt="Una lápida con el nombre del jugador, en el lugar del mundo salvaje donde cayó" width="1120" height="630" loading="lazy">
   <h2>Si mueres</h2>
   <p class="entradilla">Tus objetos y tu experiencia no se pierden: quedan en una tumba, en el lugar donde caíste.</p>
   <ol class="lista-pasos">
-    <li><b>Tus objetos te esperan sin fecha límite.</b> Durante 8 minutos, solo tú puedes abrir la tumba. Después, cualquiera.</li>
+    <li><b>Tus objetos te esperan sin fecha límite.</b> Durante 8 minutos, solo tú puedes abrir la tumba. Después, cualquiera, pero nadie puede llevarse <a href="#arma-personal">tus objetos personales</a>.</li>
     <li class="solo-java"><b>Sigue la brújula</b> que recibes al reaparecer: señala la tumba. Con el launcher, si la llevas en la mano, el mapa también marca el lugar.</li>
     <li><b>Escribe <code>/tumba</code></b> para ver qué hay dentro, dónde está y cuánto tiempo sigue protegida. Desde allí también puedes dejar que otros la abran o eliminarla.</li>
     <li><b>Viaja hasta ella por 100 monedas</b> si está lejos: pulsa «Viajar por 100 monedas» en ese mismo menú y apareces a su lado. Fuera de la ciudad tienes que esperar cinco segundos sin moverte, y en combate no puedes viajar.</li>
@@ -1337,7 +1346,7 @@
       <ul class="ordenes texto">
         <li><b>Recoger los objetos</b><span>Recuperas los objetos y la experiencia. También puedes <span class="solo-java">hacer clic en</span><span class="solo-bedrock">tocar</span> uno para recoger solo ese.</span></li>
         <li class="solo-java"><b>Desde lejos</b><span>Usa la brújula para ver qué hay dentro, a qué distancia está y cuánto tiempo sigue protegida.</span></li>
-        <li><b>Dejar que otros la abran</b><span>Cualquier jugador podrá llevarse lo que hay dentro. No se puede deshacer.</span></li>
+        <li><b>Dejar que otros la abran</b><span>Cualquier jugador podrá llevarse lo que hay dentro, menos tus objetos personales: esos los ve en gris. No se puede deshacer.</span></li>
       </ul>
     </div>
   </section>
