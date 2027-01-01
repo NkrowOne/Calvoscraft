@@ -322,9 +322,10 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	/** Lo que mide el dibujo de un botón de esas casillas en la mayoría de los menús: x, y, ancho y alto en píxeles del cofre. */
-	private static double[] caja(int hueco, int ancho, int alto) {
+	private double[] caja(int hueco, int ancho, int alto) {
 		int c = hueco % 9, f = hueco / 9;
-		boolean pie = f == 5 || f == 9;
+		// La última fila del cofre es el pie solo si debajo va el inventario; con el panel entero, es una más de la lista.
+		boolean pie = f == 9 || f == 5 && !this.entero();
 		// Entre el cofre y las filas de debajo hay catorce píxeles sin casillas.
 		double y = f < 6 ? 17.6 + 18 * f : 31.6 + 18 * f;
 		if (ancho == 9 && alto == 1 && !pie) {
@@ -332,7 +333,7 @@ abstract class Botonera extends ChestMenu {
 		}
 		double x = c == 0 ? 5 : c == 3 ? 61.5 : c == 6 && ancho == 3 ? 118 : 7.4 + 18 * c;
 		double fin = c + ancho == 9 ? 171 : c == 0 && ancho == 3 ? 58 : c == 3 && ancho == 3 ? 114.5 : 6.6 + 18 * (c + ancho);
-		return new double[] {x, f == 9 ? 198 : f == 5 ? 110 : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
+		return new double[] {x, pie ? this.altoPie() : y, fin - x, pie ? 14.6 : 18 * alto - 2.2};
 	}
 
 	/**

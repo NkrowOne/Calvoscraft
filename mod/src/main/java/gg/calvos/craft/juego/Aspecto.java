@@ -361,9 +361,11 @@ final class Aspecto {
 				case "regalo" -> "ivy";
 				case "registro" -> "fortaleza";
 				case "parcela_mediana", "parcela_grande" -> "parcela";
+				case "juego_creeper" -> "asalto";
 				default -> cual;
 			};
-			if (HAY_FOTO.computeIfAbsent(suya, c -> Aspecto.class.getResource("/assets/calvoscraft/textures/gui/foto/" + c + ".png") != null)) {
+			// Las mismas que deja fuera ventanas_bedrock.py: una ruta más larga que su campo no se puede escribir.
+			if (!suya.startsWith("juego_") && !suya.startsWith("mueble_") && suya.length() <= FOTO - FOTOS.length() - 2 && HAY_FOTO.computeIfAbsent(suya, c -> Aspecto.class.getResource("/assets/calvoscraft/textures/gui/foto/" + c + ".png") != null)) {
 				String ruta = FOTOS + (entera ? "f/" : "l/") + suya;
 				this.foto = ruta + "_".repeat(FOTO - ruta.length());
 			}
