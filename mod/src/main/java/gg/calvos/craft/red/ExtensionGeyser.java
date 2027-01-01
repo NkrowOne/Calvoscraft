@@ -184,6 +184,7 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "cifras", "monedas", 99999);
 		this.entera(e, "cifras", "resta", 1);
 		this.decimal(e, "cifras", "talla", 4);
+		this.giro(e, "cifras");
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = new MapaBedrock.Avisador() {

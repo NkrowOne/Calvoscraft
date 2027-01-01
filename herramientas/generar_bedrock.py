@@ -671,7 +671,7 @@ def rotulos():
         "arrays": {"geometries": {"Array.formas": [f"Geometry.{f}" for f, _ in lista]}, "textures": {"Array.dibujos": [f"Texture.{d}" for _, d in lista]}},
         "geometry": f"Array.formas[{cual}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{cual}]"], **brillo(1, 0.95)}},
         animaciones={"giro": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}, "mirar": {"loop": True, "bones": {"todo": {"rotation": [0, DE_FRENTE, 0]}}}},
-        scripts={"animate": [{"giro": f"!({vueltas})"}, {"mirar": vueltas}]})
+        scripts={"animate": [{"giro": f"{P('giro')} != 0 || !({vueltas})"}, {"mirar": f"{P('giro')} == 0 && ({vueltas})"}]})  # el giro lo pone Globo.fijo
     print(f"Rótulos: {len(lista) - 1}")
     return {"rotulos": claves}
 

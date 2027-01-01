@@ -166,6 +166,11 @@ public final class MesasCasino {
 			return this.sitio.en(puntos(radio * Math.sin(a)), puntos(alto), puntos(radio * Math.cos(a) / APLASTA - 3));
 		}
 
+		/** Hacia donde están los jugadores. */
+		public float rumbo() {
+			return this.sitio.giro();
+		}
+
 		/** Encima de ese sitio, para el globo con lo que gana. */
 		public Vec3 encima(int cual) {
 			return this.delante(cual, 13, 24);
