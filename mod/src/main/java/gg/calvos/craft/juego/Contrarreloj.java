@@ -18,6 +18,7 @@ import gg.calvos.craft.mixin.TrackedEntityAccessor;
 import gg.calvos.craft.red.GuiaPayload;
 import gg.calvos.craft.red.RotuloPayload;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -82,16 +84,19 @@ public final class Contrarreloj {
 		}
 	}
 
+	/** Los tics en los que quien cruza un aro por un lado entra en su curva. */
+	private static final double CENTRAR = 6;
+
 	/** Lo que se lleva la primera carrera terminada de cada día. */
 	static final int PAGA_DIA = 30;
 
-	/** La curva con la que un aro lanza hasta ese sitio. @param sube cuánto tira hacia arriba al salir; baja, desde cuánto más alto llega; sale y llega, qué parte del camino se adelanta en cada extremo */
-	private record Vuelo(Vec3 a, int tics, double sube, double baja, double sale, double llega) {
+	/** La curva con la que un aro lanza hasta ese sitio. Sale de su centro: quien lo cruza por un lado entra en ella en los primeros tics. @param de el pie del aro; sube, cuánto tira hacia arriba al salir; baja, desde cuánto más alto llega; sale y llega, qué parte del camino se adelanta en cada extremo */
+	private record Vuelo(Vec3 de, Vec3 a, int tics, double sube, double baja, double sale, double llega) {
 		private Vec3 en(Vec3 desde, int tic) {
 			double u = Mth.clamp(tic / (double) this.tics, 0, 1), w = 1 - u, c1 = 3 * w * w * u, c2 = 3 * w * u * u, c3 = u * u * u, s = c1 * this.sale + c2 * (1 - this.llega) + c3;
 			return new Vec3(
-				desde.x + (this.a.x - desde.x) * s, w * w * w * desde.y + c1 * (desde.y + this.sube) + c2 * (this.a.y + this.baja) + c3 * this.a.y, desde.z + (this.a.z - desde.z) * s
-			);
+				this.de.x + (this.a.x - this.de.x) * s, w * w * w * this.de.y + c1 * (this.de.y + this.sube) + c2 * (this.a.y + this.baja) + c3 * this.a.y, this.de.z + (this.a.z - this.de.z) * s
+			).add(desde.subtract(this.de).scale(Math.max(0, 1 - tic / CENTRAR)));
 		}
 	}
 
@@ -156,12 +161,14 @@ public final class Contrarreloj {
 
 	/** Lo más deprisa que se va a pie y en barca, en bloques por segundo, con margen; y lo cerca que hay que pasar del centro de un aro. */
 	private static final double CORRE = 9, REMA = 10.5, CERCA = 1.9, CERCA_BARCA = 2.8, ALTO = 3;
+	/** Cada cuántos tics mira lo que ha avanzado. */
+	private static final int TRAMO = 60;
 	/** De «3» a «¡Ya!», y lo que se celebra la llegada antes de volver. */
 	private static final int CUENTA = 70, FIESTA = 70;
 	/** Lo que se puede estar sin pasar por ningún aro y corriendo en total, en tics. */
 	private static final int QUIETO = 90 * 20, MAXIMO = 15 * 60 * 20;
-	/** Lo que se puede caer por debajo del tramo antes de volver al último aro, y lo que una barca se puede apartar. */
-	private static final double CAIDA = 4, LEJOS = 32;
+	/** Lo que se puede caer por debajo del tramo antes de volver al último aro; si se queda de pie en un sitio del que no se sube con un salto, basta con menos. Y lo que se puede apartar. */
+	private static final double CAIDA = 4, ESCALON = 2.2, LEJOS = 32;
 	/** Hasta dónde se ocultan los nenúfares a quien va en barca, y a qué altura están. */
 	private static final int NENUFARES = 20, AGUA = 72;
 
@@ -189,10 +196,12 @@ public final class Contrarreloj {
 		private final Set<BlockPos> jaula = new HashSet<>(), nenufares = new HashSet<>();
 		private ServerBossEvent barra;
 		private GuiaPayload mapa = GuiaPayload.NADA;
-		/** Lo que ha avanzado en el último segundo, y los segundos en los que ha sido más de lo que se corre o se rema. */
+		/** Lo que ha avanzado en el último tramo, y los tramos en los que ha sido más de lo que se corre o se rema. */
 		private double metros;
 		private int raros;
-		private int fin = -1, ms, medalla, paga, delDia, mejor;
+		/** Los tics que lleva de pie por debajo del tramo. */
+		private int abajo;
+		private int fin = -1, ms, medalla, nuevas, paga, delDia, mejor;
 		private boolean vale, record;
 		private Marca batida;
 
@@ -243,13 +252,13 @@ public final class Contrarreloj {
 			JsonObject p = e.getAsJsonObject(), v = p.getAsJsonObject("vuelo");
 			Punto q = new Punto(
 				p.get("nombre").getAsString(), sitio(p.getAsJsonArray("en")), p.get("giro").getAsFloat(),
-				v == null ? null : new Vuelo(sitio(v.getAsJsonArray("a")), v.get("tics").getAsInt(), v.get("sube").getAsDouble(), v.get("baja").getAsDouble(), v.get("sale").getAsDouble(), v.get("llega").getAsDouble())
+				v == null ? null : new Vuelo(sitio(p.getAsJsonArray("en")), sitio(v.getAsJsonArray("a")), v.get("tics").getAsInt(), v.get("sube").getAsDouble(), v.get("baja").getAsDouble(), v.get("sale").getAsDouble(), v.get("llega").getAsDouble())
 			);
 			s += Math.max(0, plano(antes, q.en) - 2 * (r.barca() ? CERCA_BARCA : CERCA)) / (r.barca() ? REMA : CORRE) + (v == null ? 0 : q.vuelo.tics / 20.0 * 0.9);
 			antes = q.despues();
 			r.puntos.add(q);
 		}
-		r.minimo = (int) (s * 1000);
+		r.minimo = (int) Math.max(s * 1000, r.segundos(Medalla.ORO) * 720);
 	}
 
 	private static double plano(Vec3 a, Vec3 b) {
@@ -474,9 +483,12 @@ public final class Contrarreloj {
 		c.pasados.removeIf(a -> a.tick(c.t, false));
 		c.aros.forEach((i, a) -> a.tick(c.t, i == c.va));
 		if (c.fin >= 0) {
+			if (c.barca == null && j.isUnderWater()) { // La de los tejados es un chapuzón: sale a flote para leer su tiempo.
+				j.connection.send(new ClientboundSetEntityMotionPacket(j.getId(), new Vec3(0, 0.3, 0)));
+			}
 			if (++c.fin >= FIESTA) {
 				soltar(c, true);
-				MenuContrarreloj.resultado(j, c.r, c.ms, c.mejor, c.medalla, c.paga, c.delDia, c.vale, c.record, c.batida);
+				MenuContrarreloj.resultado(j, c.r, c.ms, c.mejor, c.medalla, c.nuevas, c.paga, c.delDia, c.vale, c.record, c.batida);
 			}
 			return;
 		}
@@ -537,6 +549,11 @@ public final class Contrarreloj {
 		}
 	}
 
+	/** «Bronce 2:10 · Plata 1:20 · Oro 1:00». */
+	private static String tiempos(Trazado r) {
+		return Arrays.stream(Medalla.values()).map(m -> m.color + m.nombre + " &f" + redondo(r.segundos(m))).collect(Collectors.joining(" &7· "));
+	}
+
 	private static void contar(Corredor c) {
 		ServerPlayer j = c.j;
 		BlockPos pie = BlockPos.containing(c.r.salida);
@@ -559,6 +576,7 @@ public final class Contrarreloj {
 		if (c.t < 0) {
 			if (faltan % 5 == 0) {
 				barra(c);
+				encima(j, tiempos(c.r)); // También tapa «Pulsa Mayús para bajarte».
 			}
 			return;
 		}
@@ -686,8 +704,8 @@ public final class Contrarreloj {
 		Entity e = c.quien();
 		Punto p = c.r.puntos.get(c.va);
 		c.metros += plano(c.antes, e.position());
-		if (c.t % 20 == 0) {
-			c.raros += c.metros > (c.r.barca() ? 20 : 17) ? 1 : 0;
+		if (c.t % TRAMO == 0) {
+			c.raros += c.metros > (c.r.barca() ? 34 : 30) ? 1 : 0;
 			c.metros = 0;
 		}
 		if (c.t - c.desde > QUIETO || c.t > MAXIMO) {
@@ -695,7 +713,9 @@ public final class Contrarreloj {
 			soltar(c, true);
 			return;
 		}
-		boolean cae = !c.r.barca() && e.getY() < Math.min(c.vuelve.y, p.en.y) - CAIDA;
+		double falta = Math.min(c.vuelve.y, p.en.y) - e.getY();
+		c.abajo = !c.r.barca() && falta > ESCALON && e.onGround() ? c.abajo + 1 : 0;
+		boolean cae = !c.r.barca() && falta > CAIDA || c.abajo > 10;
 		boolean lejos = Math.min(plano(e.position(), c.vuelve), plano(e.position(), p.en)) > Math.max(LEJOS, plano(c.vuelve, p.en));
 		if (cae || lejos) {
 			volver(c);
@@ -786,6 +806,7 @@ public final class Contrarreloj {
 		for (Medalla m : Medalla.values()) {
 			c.paga += m.ordinal() >= tenia && m.ordinal() <= c.medalla ? m.paga : 0;
 		}
+		c.nuevas = Math.max(0, c.medalla + 1 - tenia);
 		boolean primera = Parcelas.cuenta(id).diaCrono != Economia.hoy();
 		Parcelas.cambiar(id, x -> {
 			if (mejora) {
@@ -819,6 +840,7 @@ public final class Contrarreloj {
 			jaula(c, false);
 			c.nenufares.forEach(p -> j.connection.send(new ClientboundBlockUpdatePacket(ciudad(), p)));
 			Indicacion.enviar(j, c.mapa, null, null, true);
+			encima(j, "");
 			if (tapados != null) {
 				tapados.forEach(e -> mirar(e, j));
 			}

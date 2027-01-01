@@ -60,11 +60,12 @@ final class Titulos {
 	static String enBedrock(String titulo) {
 		String cual = de(titulo);
 		if (cual != null) {
-			return cual;
+			return cual.startsWith("juego_") ? "juegos" : cual;
 		}
 		return switch (titulo.replaceFirst(" [-·] .*", "")) {
 			case "Mi colección" -> "coleccion";
 			case "Tragaperras" -> "monedas";
+			case Contrarreloj.NOMBRE, "Mejores tiempos" -> "juegos";
 			case "Gorros" -> "gorros";
 			case "Títulos" -> "titulos";
 			case "Auras" -> "auras";

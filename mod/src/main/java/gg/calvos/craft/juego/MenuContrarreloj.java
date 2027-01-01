@@ -9,6 +9,7 @@ import gg.calvos.craft.juego.Contrarreloj.Medalla;
 import gg.calvos.craft.juego.Contrarreloj.Trazado;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
@@ -32,6 +33,16 @@ final class MenuContrarreloj {
 		int ms = Contrarreloj.propia(r, id);
 		Medalla m = ms == 0 ? null : r.medalla(ms);
 		return ms == 0 ? "Sin marca" : Contrarreloj.tiempo(ms) + (m == null ? "" : " · " + m.nombre);
+	}
+
+	/** «bronce, plata y oro»: esa y las anteriores, tantas como se pidan. */
+	private static String nombres(int hasta, int cuantas) {
+		StringBuilder s = new StringBuilder();
+		for (int i = hasta - cuantas + 1; i <= hasta; i++) {
+			Medalla m = Medalla.values()[i];
+			s.append(s.isEmpty() ? "" : i == hasta ? " &fy " : "&f, ").append(m.color).append(m.nombre.toLowerCase(Locale.ROOT));
+		}
+		return s.toString();
 	}
 
 	/** /contrarreloj: los recorridos o, si ya está corriendo, lo que puede hacer. */
@@ -91,8 +102,8 @@ final class MenuContrarreloj {
 		);
 	}
 
-	/** @param antes su mejor marca hasta ahora, o 0; medalla, la de este tiempo, o −1; paga, las medallas nuevas; delDia, la primera carrera de hoy; batida, el récord que había, o null */
-	static void resultado(ServerPlayer j, Trazado r, int ms, int antes, int medalla, int paga, int delDia, boolean vale, boolean record, Marca batida) {
+	/** @param antes su mejor marca hasta ahora, o 0; medalla, la de este tiempo, o −1; nuevas, cuántas consigue ahora, y paga, lo que dan; delDia, la primera carrera de hoy; batida, el récord que había, o null */
+	static void resultado(ServerPlayer j, Trazado r, int ms, int antes, int medalla, int nuevas, int paga, int delDia, boolean vale, boolean record, Marca batida) {
 		List<Ventanas.Cifra> cifras = new ArrayList<>(List.of(new Ventanas.Cifra("Tu tiempo", Contrarreloj.tiempo(ms)).con("crono_" + r.clave())));
 		if (antes > 0) {
 			cifras.add(new Ventanas.Cifra("Tu mejor marca", Contrarreloj.tiempo(vale ? Math.min(ms, antes) : antes)));
@@ -108,7 +119,7 @@ final class MenuContrarreloj {
 			dice.append("&fEsta carrera no puntúa: el tiempo no es válido.");
 		} else {
 			Medalla m = medalla < 0 ? null : Medalla.values()[medalla];
-			dice.append(m == null ? "&fLa medalla de bronce es para quien llega en &e" + Contrarreloj.redondo(r.segundos(Medalla.BRONCE)) + "&f." : "&fMedalla de " + m.color + m.nombre.toLowerCase() + "&f." + (paga > 0 ? " &e+¤" + paga + "&f." : ""));
+			dice.append(m == null ? "&fLa medalla de bronce es para quien llega en &e" + Contrarreloj.redondo(r.segundos(Medalla.BRONCE)) + "&f." : "&fMedalla" + (nuevas > 1 ? "s" : "") + " de " + nombres(medalla, Math.max(1, nuevas)) + (paga > 0 ? "&f: &e+¤" + paga + "&f." : "&f."));
 			if (m != null && m != Medalla.ORO) {
 				Medalla otra = Medalla.values()[medalla + 1];
 				dice.append(" Para conseguir ").append(otra.la).append(", llega en &e").append(Contrarreloj.redondo(r.segundos(otra))).append("&f.");
