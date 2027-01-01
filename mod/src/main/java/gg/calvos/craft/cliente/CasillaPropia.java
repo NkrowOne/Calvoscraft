@@ -163,7 +163,7 @@ final class CasillaPropia extends Screen {
 		this.unidad = p.unidad();
 		float rx = raton / this.unidad, ry = altura / this.unidad;
 		VentanaPropia.tintar(this.tinte);
-		p.caja(0, 0, p.ancho, p.alto, 0, 0x8C0A1022);
+		p.caja(0, 0, p.ancho, p.alto, 0, VentanaPropia.VELO);
 		float w = Math.min(ANCHO, p.ancho - 24), h = CABECERA + AIRE + 18 + Campo.ALTO + 18 + BOTON + AIRE;
 		float x = Math.round((p.ancho - w) / 2), y = Math.round((p.alto - h) / 2);
 		this.panel = new float[] {x, y, w, h};

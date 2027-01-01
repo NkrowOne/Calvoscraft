@@ -58,7 +58,9 @@ import net.minecraft.world.item.Items;
  */
 public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	static final int BLANCO = 0xFFF4F7FF, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, TINTA = 0xFF3E2608;
-	private static final int NOCHE = 0x8C0A1022, PELIGRO = 0xFF5A2430, PELIGRO2 = 0xFF7A3040, ROJO = 0xFFB23A3E, ROJO2 = 0xFF7E2430;
+	/** Lo que se oscurece el juego detrás de una ventana. */
+	public static final int VELO = 0x8C0A1022;
+	private static final int PELIGRO = 0xFF5A2430, PELIGRO2 = 0xFF7A3040, ROJO = 0xFFB23A3E, ROJO2 = 0xFF7E2430;
 	/** Los de la ventana que se está dibujando: cambian con su tema (Tinte). */
 	static int PANEL, PANEL2, CARTA, CARTA2, HUNDIDA, AZUL, AZUL2, BARRA, BARRA2, LINEA, OTRO, OTRO2, FILO, FILO_BOTON, SUAVE, APAGADO, CIELO, ACOMPANA;
 
@@ -480,7 +482,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private void pintarPanel(Pintor p) {
 		this.sitio = p.ancho;
 		if (this.perfil != null) {
-			p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
+			p.caja(0, 0, p.ancho, p.alto, 0, VELO);
 			float[] q = this.perfil.pintar(p, this.salida);
 			this.panelX = q[0];
 			this.panelY = q[1];
@@ -511,7 +513,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.panelY = y;
 		this.panelW = ancho;
 		this.panelH = total;
-		p.caja(0, 0, p.ancho, p.alto, 0, NOCHE);
+		p.caja(0, 0, p.ancho, p.alto, 0, VELO);
 		String figura = this.marcas.get("figura"), maquina = this.marcas.get("maquina");
 		boolean alerta = this.tinte == Tinte.ALERTA && !this.marcas.containsKey("peligro");
 		// El paisaje, solo si no se mete debajo del nombre.
@@ -803,6 +805,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** Uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */
+	/** El dibujo de un botón (herramientas/generar_iconos_boton.py), algo mayor que un objeto: lleva aire alrededor. */
+	private static void menudo(Pintor p, String cual, float cx, float cy, int lado) {
+		int real = Math.round(lado * 1.16F);
+		p.imagenDe("boton/" + cual, cx - real / 2F, cy - real / 2F, real, BLANCO);
+	}
+
 	private static ItemStack objeto(String cual) {
 		Identifier id = Identifier.parse(cual);
 		ItemStack i = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
@@ -837,7 +845,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			hueco(p, x, y, w, this.alto());
 			float largo = Math.max(p.mide("gruesa_15", this.titulo), this.cambios.stream().map(Parrafo::ancho).max(Float::compare).orElse(0F) + 13);
 			Fotos.lado(p, this.marcas, x + 1, y + 1, w - 2, this.alto() - 2, x + LADO + largo, x + w, .85F);
-			p.objeto(this.icono, x + LADO / 2F, y + 29, 32);
+			if (this.marcas.containsKey("dibujo")) {
+				menudo(p, this.marcas.get("dibujo"), x + LADO / 2F, y + 29, 34);
+			} else {
+				p.objeto(this.icono, x + LADO / 2F, y + 29, 32);
+			}
 			p.texto("gruesa_15", this.titulo, x + LADO, y + 24, BLANCO);
 			float cy = y + CABEZA;
 			for (Parrafo q : this.cambios) {
@@ -1592,7 +1604,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				boolean corona = this.marcas.get("imagen").equals("corona");
 				p.imagen(this.marcas.get("imagen"), x + (corona ? 14 : 13), y + h / 2 - (corona ? 13 : 10.5F), corona ? 26 : 28, corona ? 26 : 21, corona ? ORO : 0xFFFFFFFF);
 			} else if (dibujo) {
-				p.objeto(this.objeto(), x + 27, y + h / 2 - 1.5F * s, 32);
+				this.dibujo(p, x + 27, y + h / 2 - 1.5F * s, 32);
 			}
 			if (this.lineas != null) {
 				this.cortado = false;
@@ -1666,6 +1678,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			} else if (this.marcas.containsKey("cara")) {
 				int cara = lado - 4;
 				p.cara(piel(this.marcas.get("cara")), true, cx - cara / 2F, cy - cara / 2F, cara, 5, ARGB.srgbLerp(this.sobre, HUNDIDA, this.peligro ? PELIGRO : CARTA2));
+			} else if (this.marcas.containsKey("dibujo")) {
+				menudo(p, this.marcas.get("dibujo"), cx, cy, lado);
 			} else if (this.icono() != null) {
 				p.objeto(this.objeto(), cx, cy, lado);
 			}

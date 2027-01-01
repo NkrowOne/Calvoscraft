@@ -119,7 +119,7 @@ public final class Perfil {
 				b = Ventanas.con(b, "cara=" + this.cara);
 			}
 			if (!propia) {
-				return this.cara != null ? b : Ventanas.con(b, "icono=" + this.icono + ";figura=" + this.figura);
+				return this.cara != null ? b : Ventanas.con(b, "icono=" + this.icono + ";dibujo=" + this.figura + ";figura=" + this.figura);
 			}
 			StringBuilder m = new StringBuilder("zona=" + this.forma.name().toLowerCase() + ";de=" + p.clave() + ";figura=" + this.figura);
 			if (this.seccion != null) {
@@ -475,7 +475,7 @@ public final class Perfil {
 	private static List<Opcion> casa(ServerPlayer j) {
 		List<Opcion> l = new ArrayList<>();
 		for (Plano.Parcela p : Parcelas.de(j.getUUID())) {
-			l.add(opcion(Forma.FICHA, p.tamano() == Plano.Tamano.PEQUENA ? "parcela" : p.tamano() == Plano.Tamano.MEDIANA ? "parcela_mediana" : "parcela_grande", "grass_block", "Parcela " + p.id(), Administracion.mayuscula(p.tamano().nombre) + " · " + Inmobiliaria.Zona.de(p).nombre.replace("Barrio ", "").replace("de las", "Las"), "/parcela visitar " + p.id()).enCiudad(j).pulsa("Ir"));
+			l.add(opcion(Forma.FICHA, Dibujo.parcela(p.tamano()), "grass_block", "Parcela " + p.id(), Administracion.mayuscula(p.tamano().nombre) + " · " + Inmobiliaria.Zona.de(p).nombre.replace("Barrio ", "").replace("de las", "Las"), "/parcela visitar " + p.id()).enCiudad(j).pulsa("Ir"));
 			l.add(opcion(Forma.DENTRO, "parcela", "comparator", "Opciones de la " + p.id(), "Amigos, entrada, venta y más", "/parcela opciones " + p.id()).pulsa("Opciones"));
 		}
 		Plano.Tamano falta = Parcelas.siguiente(j.getUUID());

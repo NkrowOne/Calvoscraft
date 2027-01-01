@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * en el borde y con una punta que dice hacia dónde.
  */
 public final class GuiaMapa {
-	private static final int LADO = 34;
+	private static final int LADO = 18;
 	/** Lo que ocupa el marco del minimapa, en sus unidades. */
 	private static final int MARCO = 9;
 	private static final long SALE = 260;

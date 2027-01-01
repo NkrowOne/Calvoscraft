@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageFont
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CLARO, CORAL, E, ESPACIOS, HONDO, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
+    ALTO, ANCHO, BLANCO, CARTA, CARTA2, CORAL, E, ESPACIOS, HONDO, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, VERDE, X0, Y0, Lienzo, moneda, mover, piezas, tono, velo,
 )
 from retrato_candela import retrato
 
@@ -33,10 +33,10 @@ LETRAS = [*map(chr, range(32, 127)), *"áéíóúüñÁÉÍÓÚÜÑ¡¿·×«»�
 
 
 def base():
-    """El marco dorado. Dentro va el panel, del color de cada menú."""
+    """El marco, en gris: lo tiñe el juego del color de cada menú, como el filo de las ventanas (MenuMisiones.filo)."""
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-3, -3, 182, 228, 8, tono((255, 255, 255), (124, 124, 124), -3, 150))
     return l
 
 

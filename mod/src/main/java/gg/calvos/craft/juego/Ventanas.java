@@ -96,9 +96,13 @@ public final class Ventanas {
 		return new ActionButton(new CommonButtonData(Texto.de(nombre), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
 	}
 
-	/** Con un objeto que lo representa, para quien lleva el modpack: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»). */
+	/**
+	 * Con un objeto que lo representa, para quien lleva el modpack: uno del juego («tnt») o uno nuestro («calvoscraft:premio_monedas»).
+	 * Si la orden lleva a un menú o a un lugar, se ve su dibujo, el mismo en todas partes (ver Dibujo).
+	 */
 	static ActionButton boton(String icono, String nombre, String ayuda, int ancho, Action accion) {
-		return new ActionButton(new CommonButtonData(Marca.poner(Texto.de(nombre), "icono=" + icono), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
+		String dibujo = Dibujo.de(icono, accion);
+		return new ActionButton(new CommonButtonData(Marca.poner(Texto.de(nombre), "icono=" + icono + (dibujo == null ? "" : ";dibujo=" + dibujo)), Optional.ofNullable(ayuda).map(Texto::de), ancho), Optional.ofNullable(accion));
 	}
 
 	/** El mismo botón con una marca más: anterior, siguiente, volver... */
