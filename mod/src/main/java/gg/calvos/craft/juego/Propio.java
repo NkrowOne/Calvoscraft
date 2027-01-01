@@ -200,9 +200,7 @@ public final class Propio {
 		if (j != null && i.getDamageValue() < tope) {
 			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al Taller. ")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
-			if (i == j.getUseItem()) {
-				j.stopUsingItem(); // Un escudo en alto deja de parar.
-			}
+			Armas.bajar(j, i);
 		}
 		return tope;
 	}

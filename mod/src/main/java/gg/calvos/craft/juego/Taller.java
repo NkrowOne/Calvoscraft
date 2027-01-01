@@ -41,7 +41,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 
 /** La orden /taller, que lleva hasta Roque ({@link MenuTaller}), y las ventanas de lo que se gana: recuperar lo de {@link Armas} y {@link Feria}, los aspectos y el canje de vales. Sus órdenes solo funcionan en la ciudad. */
 public final class Taller {
-	static final String TITULO = "Taller", ARMAS = "Mis armas", FERIA = "Instrumentos y complementos", VITRINA = "Vitrina del día";
+	static final String TITULO = "Taller", ARMAS = "Mis armas", ESCUDOS = "Escudos", FERIA = "Instrumentos y complementos", VITRINA = "Vitrina del día";
 	/** Cuándo puede recuperar otra vez cada objeto de feria quien ya lo ha hecho, y cada cuánto. */
 	private static final Map<String, Integer> RECUPERADOS = new HashMap<>();
 	/** El precio que ha visto al confirmar. */
@@ -189,7 +189,7 @@ public final class Taller {
 			Arsenal.abrir(j, Armas.ESCUDOS.getFirst().clave(), "Elige el que más te guste.");
 			return;
 		}
-		mostrar(j, "Escudos", List.of(texto("&fTienes &e" + Armas.cuantas(j.getUUID(), Armas.ESCUDOS) + " de " + Armas.ESCUDOS.size() + "&f. No los pierdes al morir. Se gastan con el uso: si uno necesita mantenimiento, acude al Taller.")), Armas.ESCUDOS.stream().map(a -> {
+		mostrar(j, ESCUDOS, List.of(texto("&fTienes &e" + Armas.cuantas(j.getUUID(), Armas.ESCUDOS) + " de " + Armas.ESCUDOS.size() + "&f. No los pierdes al morir. Se gastan con el uso: si uno necesita mantenimiento, acude al Taller.")), Armas.ESCUDOS.stream().map(a -> {
 			boolean suyo = Armas.tiene(j.getUUID(), a);
 			return boton(a.modelo(), (suyo ? "&a" : "&f") + a.nombre(), suyo ? "&aTuyo" : (a.precio() > cuenta(j).monedas ? "&c¤" : "&e¤") + Texto.numero(a.precio()), 160, orden("/taller ver " + a.clave()));
 		}).toList(), "/arsenal", 3);

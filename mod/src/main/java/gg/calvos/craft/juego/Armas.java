@@ -304,6 +304,18 @@ public final class Armas {
 		}
 	}
 
+	/** Un escudo en alto que se queda sin durabilidad deja de parar. Su juego lo sabe antes de bajarlo: si no, a quien no suelta el botón se le vería otra vez en alto. */
+	static void bajar(ServerPlayer j, ItemStack i) {
+		if (i != j.getUseItem()) {
+			return;
+		}
+		if (i.is(Items.SHIELD)) {
+			i.remove(DataComponents.BLOCKS_ATTACKS);
+			j.containerMenu.broadcastChanges();
+		}
+		j.stopUsingItem();
+	}
+
 	/** Si lleva encima o tiene en el baúl la suya, pero sin durabilidad. */
 	static boolean gastada(ServerPlayer j, Arma a) {
 		return Propio.encima(j, i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i) && Propio.rota(i));
@@ -335,7 +347,7 @@ public final class Armas {
 		for (Arma a : Stream.concat(TODAS.stream(), ESCUDOS.stream()).toList()) {
 			if (c.armas.contains(a.clave) && !c.ejemplares.containsKey(a.clave)) {
 				entregar(j, a);
-				j.sendSystemMessage(Texto.aviso(a.escudo() ? "&fHas recibido " + a.rareza.color + "&l" + a.nombre + "&f. Ahora es un escudo de verdad y no lo pierdes al morir." : "&fHas recibido tu arma " + a.rareza.color + "&l" + a.nombre + "&f, lista para usar."));
+				j.sendSystemMessage(Texto.aviso(a.escudo() ? "&fHas recibido tu escudo: " + a.rareza.color + "&l" + a.nombre + "&f. Ahora es un objeto de verdad y no lo pierdes al morir." : "&fHas recibido tu arma " + a.rareza.color + "&l" + a.nombre + "&f, lista para usar."));
 			}
 		}
 	}

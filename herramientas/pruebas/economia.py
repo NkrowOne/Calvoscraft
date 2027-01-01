@@ -210,6 +210,7 @@ PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
 PASE_VIP, COPA = numero("Fiesta.java", "PASE"), numero("Fiesta.java", "BEBIDA")  # sala VIP, una sola vez, y coctelería
 BAUL, MOCHILA = numeros("Baul.java", "PRECIOS")[1:], numeros("Mochila.java", "PRECIOS")
 ASPECTOS = [numero("Aspectos.java", "NORMAL") if p == "NORMAL" else int(p) for p in todos("Aspectos.java", r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, (\w+),', 10)]
+ESCUDOS = [int(p) for p in todos("Armas.java", r'escudo\("\w+", "[^"]+", (\d+),', 10)]
 POR_MATERIAL = [int(p) for p in re.findall(r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, Material\.\w+, (\d+)', fuente("Aspectos.java"))]
 plano = (JUEGO.parent / "ciudad/Plano.java").read_text(encoding="utf-8")
 MEDIANA, GRANDE = (int(re.search(t + r'\("\w+", (\d+)\)', plano)[1]) for t in ("MEDIANA", "GRANDE"))
@@ -222,7 +223,7 @@ CESTA = {
     "Básicos": (20, "comida, suministros, reparaciones y viajes a la tumba"),
     "Ocio": (25, "Calvomática, casino, juguetes, instrumentos y títulos"),
     "Vivienda": (25, "parcelas, pórticos, ambientes, muebles, baúl y defensas"),
-    "Lujo": (20, "armas especiales, aspectos, vitrina y mochilas"),
+    "Lujo": (20, "armas especiales, escudos, aspectos, vitrina y mochilas"),
     "Ciudad": (10, "obras de la ciudad y ahorro"),
 }
 
@@ -242,6 +243,8 @@ METAS = [
     ("Parcela mediana", "Vivienda", MEDIANA, {"3 h": 7, "7 h, construyendo": 7, "7 h": 3}),
     ("Parcela grande", "Vivienda", GRANDE, {"7 h": 12, "21 h": 6}),
     ("Pase VIP", "Lujo", PASE_VIP, {"7 h": 3, "21 h": 2}),
+    ("Escudo más barato", "Lujo", min(ESCUDOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
+    ("Escudo más caro", "Lujo", max(ESCUDOS), {"3 h": 4, "7 h": 2}),
     ("Aspecto sencillo", "Lujo", min(ASPECTOS), {"3 h": 2, "7 h, construyendo": 2, "7 h": 1}),
     ("Aspecto más caro", "Lujo", max(ASPECTOS), {"3 h": 4, "7 h": 2}),
     ("Aspecto por material más barato", "Lujo", min(POR_MATERIAL), {"3 h": 3, "7 h": 1}),
@@ -259,7 +262,7 @@ def permanentes():
     tramo = {"MECHON": 0, "MELENA": 1, "CALVA": 2}
     return {
         "Armas especiales": sum(ARMAS[tramo[r]] for r in armas), "Juguetes, instrumentos y espalda": sum(FERIA[tramo[r]] for r in objetos), "Objetos con precio propio": sum(p for _, p in PROPIOS),
-        "Aspectos": sum(ASPECTOS), "Aspectos por material": sum(POR_MATERIAL), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
+        "Escudos": sum(ESCUDOS), "Aspectos": sum(ASPECTOS), "Aspectos por material": sum(POR_MATERIAL), "Parcelas mediana y grande": MEDIANA + GRANDE, "Pórticos": sum(PORTICOS), "Ambientes": sum(AMBIENTES),
         "Baúl": sum(BAUL), "Mochila": sum(MOCHILA) + 900, "Pase VIP": PASE_VIP, "Títulos": sum(TITULOS),
     }
 

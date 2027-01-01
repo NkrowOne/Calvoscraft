@@ -732,7 +732,7 @@ public final class Perfil {
 		for (Opcion o : List.of(
 			opcion(Forma.LINEA, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado"),
 			opcion(Forma.LINEA, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria"),
-			opcion(Forma.LINEA, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y otros aspectos", "/arsenal"),
+			opcion(Forma.LINEA, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y escudos y aspectos", "/arsenal"),
 			opcion(Forma.LINEA, "taller", "anvil", "Taller", "Repara y mejora", "/taller"),
 			opcion(Forma.LINEA, "sastreria", "brown_bundle", "Sastrería", "Mochilas y alas", "/sastreria"),
 			opcion(Forma.LINEA, "bazar", "calvoscraft:arma/lampara", "Bazar", "Juguetes y rarezas", "/bazar"),

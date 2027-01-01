@@ -123,7 +123,7 @@ final class Titulos {
 			case "Bazar" -> "bazar";
 			case "Party Club Sahur", "Sala VIP", "Barra VIP", "Coctelería", "Reservado", "Cabina", "Pinchar en La Pista", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
-			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
+			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS, Taller.ESCUDOS -> "arsenal";
 			case "Pizza Calva" -> "comida";
 			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
