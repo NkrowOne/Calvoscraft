@@ -82,9 +82,9 @@ abstract class Partida {
 			this.crear = crear;
 		}
 
-		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
+		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 8 ya no se usan, y el 11 tampoco. */
 		int sitio() {
-			return this == CREEPER || this == ESBIRROS || this == GUARDIA ? 7 : 9 + this.ordinal();
+			return this == CREEPER || this == ESBIRROS || this == GUARDIA ? 12 : this == PATATA ? 15 : 9 + this.ordinal();
 		}
 
 		/** Como se escribe en la orden. */
@@ -190,6 +190,7 @@ abstract class Partida {
 	final int grada;
 	final RandomSource azar;
 	final List<Jugador> todos = new ArrayList<>();
+	final Gradas gradas;
 	/** Tics desde que se puede jugar. */
 	int t;
 	/** Lo que se lee encima de la barra de objetos, y hasta cuándo. */
@@ -204,6 +205,7 @@ abstract class Partida {
 		this.suelo = ALTURA + this.datos.get("suelo").getAsInt();
 		this.grada = ALTURA + this.datos.get("grada").getAsInt();
 		this.azar = nivel.getRandom();
+		this.gradas = new Gradas(this);
 	}
 
 	/** Lo esculpido de todos los escenarios, al arrancar el servidor. */

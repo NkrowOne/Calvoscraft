@@ -740,6 +740,34 @@ def patio(o):
         brasero(o, x, z)
 
 
+#: Las tribunas: a cuántos bloques del centro están la barandilla, los asientos y los pasillos, medidos hacia el lado inclinado.
+TRAMO = 5.6
+
+
+def tribunas(o):
+    """El sitio del público: cuatro galerías de madera colgadas de los lados inclinados, al nivel del paso de ronda y sobre los talleres. Desde cada asiento se ve el patio (pruebas/vista_gradas.py)."""
+    v = o.en(-34, 33, -34, 33, S, ADARVE + 9)
+    lado, inclinado = a_lo_largo(v)
+    d, y, q = (np.abs(v.X) + np.abs(v.Z)) * 0.7071, v.Y, np.abs(lado)
+    ancho = inclinado & (q < TRAMO * 1.5 + 0.2)
+    v.pinta(ancho & (d >= 21.7) & (d < 26.6) & (y > ADARVE) & (y < ADARVE + 7), "air")  # el peto
+    v.pinta(ancho & (d >= 21.7) & (d < 24.7) & (y == ADARVE), OBRA.format("tablas"))
+    fuera = inclinado & (q < TRAMO * 1.5 + 1.2) & (d < 24.7) & ((d >= 20.9) & (d < 21.7) | (d >= 21.7) & ~ancho)
+    v.pinta(v.aire() & fuera & (y > ADARVE) & (y < ADARVE + 3), "barrier")
+    v.pinta(ancho & (d >= 22.3) & (d < 23.3) & (y == ADARVE + 1), "spruce_slab[type=bottom]")
+    o.asientos = []
+    for mx, mz in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        sitio = lambda d, q: (mx * (d + q) * 0.7071, mz * (d - q) * 0.7071)
+        giro = math.degrees(math.atan2(mx, -mz))
+        for k in (-1, 0, 1):
+            x, z = sitio(24, k * TRAMO)
+            o.piezas.append(("tribuna_roja" if mx * mz > 0 else "tribuna_azul", x, ADARVE + 1.02 - 14 * TRAMO / 48, z, giro))
+            for h in (-17.4, -5.8, 5.8, 17.4):
+                w = k * TRAMO + h * TRAMO / 48
+                (a, b), (c, e) = sitio(22.65, w), sitio(24.6, w)
+                o.asientos.append([round(t, 2) for t in (a, ADARVE + 1.56, b, c, ADARVE + 1, e)])
+
+
 def talleres(o):
     """Cada arco de la muralla es un taller, con su toldo: la gente de la fortaleza ha salido corriendo, pero sus cosas siguen ahí."""
     v = o.en(-26, 25, -26, 25, S, ADARVE)
@@ -1053,6 +1081,7 @@ def fortaleza():
     homenaje(o)
     rejas = [None] + [puerta(o, g) for g in PUERTAS]
     patio(o)
+    tribunas(o)
     rejas[0] = [[x, y, F] for x in range(-3, 3) for y in range(S + 1, S + 10)]
     for q in rejas:
         for x, y, z in q:

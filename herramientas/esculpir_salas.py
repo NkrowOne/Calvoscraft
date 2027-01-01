@@ -39,8 +39,8 @@ def en_arco(radio, escala, r, grados, h):
 
 # --- Los palcos --------------------------------------------------------------------------------------------------
 
-def palco():
-    """Terciopelo, molduras doradas y una fila de butacas. El suelo queda a 5,06 bloques de la base."""
+def palco(delante=0.0):
+    """Terciopelo, molduras doradas y una fila de butacas. El suelo queda a 5,06 bloques de la base. delante: cuánto se acercan las butacas a la barandilla; atrás, el propio palco tapa media pista."""
     e = Escultura(((-24, 0, -13), (24, 48, 13)), 0.5)
     s, u = 6, 16 / 6
     r, a, _ = arco(e, 30, s)
@@ -65,10 +65,10 @@ def palco():
     for k in range(5):
         g = -12 + k * 6
         q = np.abs(a - g) * math.pi / 180 * r * u
-        e.pon(dentro(q - 3.6, (30.75 - r) * u, (r - 32.2) * u, 13 - h, h - 16.2), "terciopelo")
-        respaldo = dentro(q - 3.6, (32.0 - r) * u, (r - 32.6) * u, 13 - h, h - 20.4 + 0.12 * q * q)
+        e.pon(dentro(q - 3.6, (30.75 - delante - r) * u, (r + delante - 32.2) * u, 13 - h, h - 16.2), "terciopelo")
+        respaldo = dentro(q - 3.6, (32.0 - delante - r) * u, (r + delante - 32.6) * u, 13 - h, h - 20.4 + 0.12 * q * q)
         e.pon(respaldo, "terciopelo")
-        e.tinta(dentro(np.abs(h - 20.6 + 0.12 * q * q) - 0.9, (31.9 - r) * u, (r - 32.7) * u, q - 3.8), "oro")
+        e.tinta(dentro(np.abs(h - 20.6 + 0.12 * q * q) - 0.9, (31.9 - delante - r) * u, (r + delante - 32.7) * u, q - 3.8), "oro")
     # El antepecho de detrás.
     e.pon(dentro((32.6 - r) * u, (r - 33.4) * u, 13 - h, h - 20.4), "marfil")
     e.pon(dentro((32.4 - r) * u, (r - 33.7) * u, np.abs(h - 21) - 0.8), "oro")
@@ -1287,7 +1287,7 @@ NARANJA, CELESTE = (249, 128, 29), (58, 179, 218)  # los de los equipos de «Bro
 
 #: nombre -> (función, colores propios, cuánto se amplía)
 SALAS = {
-    "palco": (palco, PALCO, 6), "pilar": (pilar, PALCO, 2.2),
+    "palco": (palco, PALCO, 6), "palco_cerca": (partial(palco, 3.2), PALCO, 6), "pilar": (pilar, PALCO, 2.2),
     # El taller.
     "bote_naranja": (partial(bote, "naranja"), BOTE(NARANJA), 2), "bote_celeste": (partial(bote, "celeste"), BOTE(CELESTE), 2), "goma": (goma, GOMA, 2.2), "lapiz": (lapiz, LAPIZ, 4),
     "tubo_magenta": (partial(tubo_oleo, "magenta"), TUBO((206, 48, 140)), 3), "tubo_verde": (partial(tubo_oleo, "verde"), TUBO((74, 176, 80)), 3), "marco": (marco, MARCO, 3.75),
