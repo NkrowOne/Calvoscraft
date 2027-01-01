@@ -12,7 +12,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
@@ -70,16 +72,77 @@ public final class Creativo {
 	}
 
 	private static boolean hojas(AbstractContainerScreen<?> s) {
-		return ((FabricCreativeModeInventoryScreen) s).hasAdditionalPages();
+		// Con nuestra puerta a la vista, sobran.
+		return ((FabricCreativeModeInventoryScreen) s).hasAdditionalPages() && puerta() == null;
 	}
 
 	// ---- Las clases de objetos ----
 
-	/** Izquierda, arriba y ancho. El inventario ocupa dos sitios si no están las herramientas de administración, que van a su lado. */
+	/** Izquierda, arriba y ancho. El inventario ocupa dos sitios si al lado no están ni las herramientas de administración ni la puerta a lo nuestro. */
 	private static float[] sitio(CreativeModeTab t) {
 		float x = IZQUIERDA + PASO * t.column(), y = FRANJA + 3 + (t.row() == CreativeModeTab.Row.TOP ? 0 : FILA);
-		boolean solo = t.getType() == Type.INVENTORY && t.column() > 0 && CreativeModeTabs.tabs().stream().noneMatch(o -> o.row() == t.row() && o.isAlignedRight() && o.column() == t.column() - 1);
+		boolean solo = t.getType() == Type.INVENTORY && hueco(t) && PestanasPropias.primera() == null;
 		return new float[]{solo ? x - PASO : x, y, solo ? ANCHO + PASO : ANCHO};
+	}
+
+	/** Si la casilla de la izquierda del inventario está vacía: es la de las herramientas de administración. */
+	private static boolean hueco(CreativeModeTab t) {
+		return t.column() > 0 && CreativeModeTabs.tabs().stream().noneMatch(o -> o.row() == t.row() && o.isAlignedRight() && o.column() == t.column() - 1);
+	}
+
+	// ---- La puerta a las pestañas de CalvosCraft ----
+
+	private static CreativeModeTab inventario() {
+		return CreativeModeTabs.tabs().stream().filter(t -> t.getType() == Type.INVENTORY).findFirst().orElseThrow();
+	}
+
+	/** Dónde va: en la casilla libre junto al inventario. Null si no hay nada nuestro que enseñar o si la ocupan las herramientas de administración; entonces se pasa de página con las flechas. */
+	private static float[] puerta() {
+		CreativeModeTab t = inventario();
+		return PestanasPropias.primera() != null && hueco(t) ? new float[]{IZQUIERDA + PASO * (t.column() - 1), FRANJA + 3 + FILA} : null;
+	}
+
+	private static boolean enLaPuerta(double x, double y) {
+		float[] m = puerta();
+		return m != null && x >= m[0] - 1 && x < m[0] + ANCHO + 1 && y >= m[1] - 1 && y < m[1] + ALTO + 1;
+	}
+
+	private static boolean enLoNuestro(AbstractContainerScreen<?> s) {
+		FabricCreativeModeInventoryScreen f = (FabricCreativeModeInventoryScreen) s;
+		return f.getCurrentPage() == f.getPage(PestanasPropias.primera());
+	}
+
+	/** Lleva de las pestañas de Minecraft a las nuestras, y al revés. @return si el clic era para ella */
+	public static boolean cruzar(AbstractContainerScreen<?> s, double raton, double altura) {
+		if (!Recipiente.lleva(s) || !enLaPuerta(raton - ((AbstractContainerScreenAccessor) s).calvoscraft$izquierda(), altura - ((AbstractContainerScreenAccessor) s).calvoscraft$arriba())) {
+			return false;
+		}
+		CreativeModeTab a = enLoNuestro(s) ? CreativeModeTabs.getDefaultTab() : PestanasPropias.primera();
+		FabricCreativeModeInventoryScreen f = (FabricCreativeModeInventoryScreen) s;
+		f.switchToPage(f.getPage(a));
+		f.setSelectedTab(a);
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
+		return true;
+	}
+
+	private static void puerta(GuiGraphicsExtractor g, AbstractContainerScreen<?> s, int raton, int altura) {
+		float[] m = puerta();
+		if (m == null) {
+			return;
+		}
+		int x = ((AbstractContainerScreenAccessor) s).calvoscraft$izquierda(), y = ((AbstractContainerScreenAccessor) s).calvoscraft$arriba();
+		boolean encima = enLaPuerta(raton - x, altura - y), nuestro = enLoNuestro(s);
+		float a = 2 * (x + m[0]), b = 2 * (y + m[1]);
+		Pintor p = Pintor.enPuntos(g);
+		Recipiente.pestana(p, Recipiente.color(), a, b, 2 * ANCHO, 2 * ALTO, false, encima);
+		// El filo dorado la distingue de las clases: no enseña objetos, lleva a otra página.
+		p.borde(a, b, 2 * ANCHO, 2 * ALTO, 8, 1.5F, ARGB.color(encima ? 255 : 190, Recipiente.ORO));
+		p.objeto(nuestro ? CreativeModeTabs.getDefaultTab().getIconItem() : PestanasPropias.icono("calvoscraft:launcher"), a + ANCHO, b + 17.5F, 32);
+		p.fin();
+		if (encima) {
+			g.requestCursor(CursorTypes.POINTING_HAND);
+			g.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(Component.literal(nuestro ? "Minecraft" : "CalvosCraft"), Component.literal(nuestro ? "Vuelve a los bloques y objetos del juego" : "Armas, instrumentos, juguetes, gorros, comida y tus fotos").withColor(0xB4BED6)), raton, altura);
+		}
 	}
 
 	/** Si esa clase está en la página que se ve. */
@@ -124,6 +187,9 @@ public final class Creativo {
 		if (encima) {
 			g.requestCursor(CursorTypes.POINTING_HAND);
 		}
+		if (t.getType() == Type.INVENTORY) {
+			puerta(g, s, raton, altura);
+		}
 	}
 
 	// ---- La cabecera ----
@@ -166,6 +232,7 @@ public final class Creativo {
 		for (AbstractWidget b : Screens.getWidgets(s)) {
 			if (b.getClass().getSimpleName().equals("CreativeModeTabButton")) {
 				b.setPosition(x + Math.round(DERECHA) - 10 - 12 * n++, medio - 6);
+				b.visible = hojas(s);
 			}
 		}
 	}

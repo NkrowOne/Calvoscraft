@@ -420,6 +420,8 @@ public final class Proteccion {
 			if (j instanceof ServerPlayer sp && Expositor.es(nivel.getBlockState(pos))) {
 				if (golpea(sp)) {
 					Expositor.tocar(sp, pos);
+				} else if (!Bedrock.es(sp)) {
+					Expositor.golpear(sp, pos);
 				}
 				return InteractionResult.FAIL;
 			}
@@ -615,7 +617,7 @@ public final class Proteccion {
 		if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && !libre(j) && (atiende(sp, golpe.getBlockPos()) || PiezaBase.es(nivel.getBlockState(golpe.getBlockPos())) || Expositor.es(nivel.getBlockState(golpe.getBlockPos()))) && Formularios.repetido(sp)) {
 			return InteractionResult.SUCCESS;
 		}
-		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe) || Expositor.usar(sp, mano, golpe))) {
+		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe) || Expositor.usar(sp, mano, golpe) || Muestrario.usar(sp, mano, golpe))) {
 			reenviar(j);
 			return InteractionResult.SUCCESS;
 		}

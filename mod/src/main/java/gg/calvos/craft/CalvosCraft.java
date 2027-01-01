@@ -73,6 +73,7 @@ import gg.calvos.craft.juego.Indicacion;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Monumento;
 import gg.calvos.craft.juego.Necesita;
+import gg.calvos.craft.juego.Muestrario;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Nombres;
 import gg.calvos.craft.juego.Novedades;
@@ -128,6 +129,7 @@ import gg.calvos.craft.red.ListaPayload;
 import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
 import gg.calvos.craft.red.MareoPayload;
+import gg.calvos.craft.red.MuestrarioPayload;
 import gg.calvos.craft.red.TecladoPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
@@ -190,6 +192,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Esqueleto.adelantar();
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MuestrarioPayload.TYPE, MuestrarioPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -208,6 +211,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Estatua.registrar();
 		Miniaturas.registrar();
 		Expositor.registrar();
+		Muestrario.registrar();
 		Bases.registrar();
 		Mochila.registrar();
 		Vestidor.registrar();
@@ -329,6 +333,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Rumores.tick(s);
 			Miniaturas.tick(s);
 			Expositor.tick(s);
+			Muestrario.tick(s);
 			Bases.tick(s);
 			Mochila.tick(s);
 			Vestidor.tick(s);
@@ -398,6 +403,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			Expositor.salir(j.getUUID());
+			Muestrario.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());
 			Bases.visto(j);
 			MenuRestaurar.salir(j.getUUID());

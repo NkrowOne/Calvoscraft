@@ -16,6 +16,9 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import encuadrar
+import generar_iconos_objeto
+
 RAIZ = Path(__file__).resolve().parent.parent
 RES = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "mod/src/main/resources/assets/calvoscraft"
 PX, SS = 32, 4  # puntos por bloque y cuántas veces más grande se dibuja antes de reducir
@@ -987,6 +990,48 @@ def coctelera():
     return p
 
 
+def consumibles():
+    """Las mismas bebidas, para llevarlas en la mano en el modo creativo (juego/Muestrario.java)."""
+    for c in ("models/item", "items"):
+        shutil.rmtree(RES / c / "consumible", ignore_errors=True)
+        (RES / c / "consumible").mkdir(parents=True)
+    for n in COPAS:
+        m = json.loads((RES / f"models/item/fiesta/vaso_{n}.json").read_text())
+        ver = lambda e, y, giro=(0, 0, 0): {"rotation": giro, "translation": [0, y, 0], "scale": [e, e, e]}
+        m["display"] = {"gui": encuadrar.encuadrar(m, (18, -24, 0)), "thirdperson_righthand": ver(.2, 4), "firstperson_righthand": ver(.17, 4.4, (0, -20, 0)), "ground": ver(.2, 3), "fixed": ver(.3, 0)}
+        (RES / f"models/item/consumible/{n}.json").write_text(json.dumps(m, separators=(",", ":")))
+        (RES / f"items/consumible/{n}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"calvoscraft:item/consumible/{n}"}}))
+
+
+def foto():
+    """El dibujo de una foto del fotomatón en el inventario (juego/Fotomaton.java): en la mano y en el marco se ve la de verdad."""
+    k = 16
+    g = Image.new("RGBA", (64 * k, 64 * k))
+    d = ImageDraw.Draw(g)
+    p = lambda *v: [round(q * k) for q in v]
+    d.rounded_rectangle(p(11, 5, 53, 59), 2 * k, (40, 34, 58, 255))
+    d.rounded_rectangle(p(12, 6, 52, 58), 1.5 * k, (253, 250, 243, 255))
+    d.rectangle(p(16, 10, 48, 46), (92, 44, 138, 255))
+    for x in range(16, 48, 8):  # el telón
+        d.rectangle(p(x, 10, x + 4, 46), (112, 56, 160, 255))
+    for x, y, r, c in ((21, 16, 2.5, (250, 196, 90)), (42, 15, 3, (70, 196, 214)), (44, 28, 2, (244, 112, 140)), (20, 30, 2, (126, 226, 170))):
+        d.ellipse(p(x - r, y - r, x + r, y + r), c + (255,))
+    d.rounded_rectangle(p(22, 35, 42, 46.9), 3 * k, (232, 96, 84, 255))
+    d.rectangle(p(22, 42, 42, 46), (232, 96, 84, 255))
+    d.rounded_rectangle(p(25, 20, 39, 36), 2.5 * k, (240, 184, 140, 255))
+    d.rounded_rectangle(p(24, 17, 40, 24), 2.5 * k, (74, 44, 32, 255))
+    for x in (29, 35):
+        d.ellipse(p(x - 1.2, 26.5, x + 1.2, 29.5), (40, 30, 44, 255))
+    d.arc(p(28.5, 27, 35.5, 33), 25, 155, (150, 60, 50, 255), round(1.2 * k))
+    d.rectangle(p(16, 46, 48, 47), (222, 214, 200, 255))
+    d.rounded_rectangle(p(22, 51, 42, 53.2), k, (214, 76, 92, 255))
+    im = g.rotate(-9, Image.BICUBIC).resize((64, 64), Image.LANCZOS)
+    (RES / "textures/item").mkdir(parents=True, exist_ok=True)
+    im.save(RES / "textures/item/foto.png")
+    (RES / "models/item/foto.json").write_text('{"parent": "minecraft:item/generated", "textures": {"layer0": "calvoscraft:item/foto"}}\n')
+    (RES / "items/foto.json").write_text('{"model": {"type": "minecraft:model", "model": "calvoscraft:item/foto"}}\n')
+
+
 def burbuja():
     """La de quien ha bebido de más (ciudad/Burbujas.java): casi todo es aire, con el borde claro, un brillo y un reflejo."""
     p, f = Pieza("burbuja"), Cara(1, 1, px=32)
@@ -1012,6 +1057,8 @@ def main():
         haz(n, c)
     pista()
     ecualizador()
+    consumibles()
+    foto()
     total = sum(Image.open(f).width * Image.open(f).height for f in (RES / "textures/item/fiesta").glob("*.png"))
     for n, d in datos.items():
         print(f"{n:15} {d['caras']:4} caras  {d['puntos']:7} puntos  escala {d['e']}")
@@ -1021,5 +1068,6 @@ def main():
 
 if __name__ == "__main__":
     d = main()
+    generar_iconos_objeto.main()
     (RES.parent.parent / "calvoscraft/fiesta.json").parent.mkdir(parents=True, exist_ok=True)
     (RES.parent.parent / "calvoscraft/fiesta.json").write_text(json.dumps(d, indent=1))
