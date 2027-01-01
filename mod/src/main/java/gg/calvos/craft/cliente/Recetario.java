@@ -1,0 +1,519 @@
+package gg.calvos.craft.cliente;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import mezz.jei.api.gui.IRecipeLayoutDrawable;
+import mezz.jei.api.gui.ingredient.IRecipeSlotView;
+import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.recipe.IFocus;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.transfer.IRecipeTransferError;
+import mezz.jei.common.Internal;
+import mezz.jei.common.gui.JeiTooltip;
+import mezz.jei.common.util.ImmutableRect2i;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+
+/**
+ * Las recetas de JEI y su lista de objetos, con el marco, los márgenes, las casillas y la flecha de las demás ventanas (Recipiente).
+ * JEI busca las recetas y responde al ratón; aquí se decide dónde va cada cosa y cómo se ve. Llega a través de los mixins de mixin/jei, así que sin JEI esta clase no se carga.
+ *
+ * Las medidas que comparte con JEI van en puntos de la interfaz del juego; las de dibujar, en unidades del pintor, que son medios puntos.
+ */
+public final class Recetario {
+	/** El aire por dentro del marco, lo que separa dos tarjetas y lo que mide una receta de la mesa con su borde. */
+	private static final int MARGEN = 8, ENTRE = 6, NORMAL = 62;
+	/** El ancho de la ventana, el de lo que va a la derecha de cada receta, como poco, y el alto de los botones. */
+	private static final int ANCHO = 214, LADO = 62, BOTON = 16;
+	private static final int PESTANA = 21;
+
+	/** La figura y el color de cada clase de receta: los de la ventana en la que se hace. */
+	private record Clase(String figura, Tinte tinte) {
+	}
+
+	private static final Clase OTRA = new Clase(null, Tinte.AZUL);
+	private static final Map<String, Clase> CLASES = Map.ofEntries(
+		Map.entry("crafting", new Clase("mesa", Tinte.ACERO)), Map.entry("stonecutting", new Clase("cortapiedras", Tinte.ACERO)), Map.entry("smithing", new Clase("herreria", Tinte.ACERO)),
+		Map.entry("anvil", new Clase("yunque", Tinte.ACERO)), Map.entry("grindstone", new Clase("afiladora", Tinte.ACERO)),
+		Map.entry("smelting", new Clase("horno", Tinte.BRONCE)), Map.entry("blasting", new Clase("alto_horno", Tinte.BRONCE)), Map.entry("smoking", new Clase("ahumador", Tinte.BRONCE)), Map.entry("campfire_cooking", new Clase("fogata", Tinte.BRONCE)),
+		Map.entry("smelting_fuel", new Clase("combustible", Tinte.BRONCE)), Map.entry("blasting_fuel", new Clase("combustible", Tinte.BRONCE)), Map.entry("smoking_fuel", new Clase("combustible", Tinte.BRONCE)),
+		Map.entry("brewing", new Clase("pociones", Tinte.MORADO)), Map.entry("compostable", new Clase("compostador", Tinte.CAMPO))
+	);
+
+	private static Clase clase = OTRA;
+	/** Dónde está la ventana, el ancho que queda para las tarjetas, cuántas caben a lo ancho, según los ajustes, y cuántas recetas hay a la vista. */
+	private static ImmutableRect2i marco = ImmutableRect2i.EMPTY;
+	private static int cabe, tope = 2, recetas;
+	/** Mientras se dibuja la ventana: lo demás (la lista, el buscador) va siempre en azul. */
+	private static boolean dentro;
+	private static final Map<String, Boolean> SUYAS = new HashMap<>();
+
+	private Recetario() {
+	}
+
+	// ---- Cuándo ----
+
+	/** Si esa pieza es la de JEI o la nuestra, y no la de un paquete de recursos que haya puesto el jugador. */
+	private static boolean deSerie(String pieza) {
+		return SUYAS.computeIfAbsent(pieza, q -> Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath("jei", "textures/gui/sprites/" + q + ".png")).filter(x -> !x.sourcePackId().startsWith("file/")).isPresent());
+	}
+
+	/** Si la ventana de recetas lleva nuestro marco. */
+	public static boolean activo() {
+		return deSerie("gui_background_v2");
+	}
+
+	static void olvidar() {
+		SUYAS.clear();
+	}
+
+	// ---- El reparto ----
+
+	/** Dónde va la ventana: con dos recetas de la mesa queda centrada, y de una clase a otra no se mueve. */
+	public static ImmutableRect2i sitio(ImmutableRect2i suyo, int ancho, int alto) {
+		int w = Math.max(suyo.width(), Math.min(ANCHO, ancho - 56)), filas = Math.max(1, (suyo.height() - Recipiente.CABECERA - 2 * MARGEN + ENTRE) / (NORMAL + ENTRE));
+		int lleno = alto(filas, NORMAL), y = Math.max(suyo.y(), (alto - lleno + PESTANA) / 2);
+		return new ImmutableRect2i((ancho - w) / 2, y, w, suyo.y() + suyo.height() - y);
+	}
+
+	private static int alto(int filas, int receta) {
+		return Recipiente.CABECERA + 2 * MARGEN + filas * receta + (filas - 1) * ENTRE;
+	}
+
+	/** Donde van las tarjetas. @param barra lo que ocupa la de desplazamiento, si la hay */
+	public static ImmutableRect2i dentro(ImmutableRect2i area, int barra) {
+		return new ImmutableRect2i(area.x() + MARGEN, area.y() + Recipiente.CABECERA + MARGEN, Math.max(0, area.width() - 2 * MARGEN - barra), Math.max(0, area.height() - Recipiente.CABECERA - 2 * MARGEN));
+	}
+
+	/** Antes de repartir las recetas de una clase. */
+	public static void empezar(IRecipeCategory<?> cual, ImmutableRect2i tarjetas) {
+		Identifier q = cual.getRecipeType().getUid();
+		clase = q.getNamespace().equals("minecraft") ? CLASES.getOrDefault(q.getPath(), OTRA) : OTRA;
+		cabe = tarjetas.width();
+	}
+
+	/** Lo que mide una tarjeta, con lo que va a la derecha de la receta; 0 si no cabe y los botones se quedan donde los pone JEI. */
+	public static int tarjeta(int receta) {
+		if (!activo() || receta + LADO > cabe) {
+			return 0;
+		}
+		int n = Math.clamp((cabe + ENTRE) / (receta + LADO + ENTRE), 1, tope);
+		return (cabe - (n - 1) * ENTRE) / n;
+	}
+
+	public static int filas(int alto, int receta) {
+		return Math.max(1, (alto + ENTRE) / (receta + ENTRE));
+	}
+
+	public static int columnas(int ancho, int receta, int maximo) {
+		tope = maximo;
+		return Math.clamp((ancho + ENTRE) / (receta + ENTRE), 1, maximo);
+	}
+
+	/** El sitio de cada receta: desde arriba y con la misma separación, haya las que haya. */
+	public static ImmutableRect2i sitio(int cual, int columnas, ImmutableRect2i tarjetas, int alto, int ancho) {
+		int columna = (tarjetas.width() - (columnas - 1) * ENTRE) / columnas;
+		return new ImmutableRect2i(tarjetas.x() + cual % columnas * (columna + ENTRE) + Math.max(0, columna - ancho) / 2, tarjetas.y() + cual / columnas * (alto + ENTRE), ancho, alto);
+	}
+
+	/**
+	 * La ventana, con el alto de lo que lleva.
+	 * @param cuantas las recetas a la vista; filas, las de una página llena si hay varias páginas: así no cambia de tamaño al pasarlas
+	 */
+	public static ImmutableRect2i medir(ImmutableRect2i ideal, int pantalla, int ancho, int alto, int cuantas, int filas, int muebles) {
+		recetas = cuantas;
+		int w = Math.max(ideal.width(), ancho + 2 * MARGEN);
+		// Lo que va a la izquierda también tiene que caber: los muebles en los que se hace y el orden de las recetas.
+		int minimo = Recipiente.CABECERA + 4 + (muebles > 0 ? 12 + 16 * Math.min(muebles, 4) + 4 : 0) + (sinOrden() ? 4 : 52);
+		return marco = new ImmutableRect2i((pantalla - w) / 2, ideal.y(), w, Math.min(ideal.height(), Math.max(minimo, alto(Math.max(1, filas), alto))));
+	}
+
+	/** Con una receta no hay nada que ordenar. */
+	public static boolean sinOrden() {
+		return activo() && recetas < 2;
+	}
+
+	/** Los botones de la cabecera, de derecha a izquierda: 0, volver; 1, página siguiente; 2, página anterior. */
+	public static ImmutableRect2i boton(int cual) {
+		int x = marco.x() + marco.width() - MARGEN - Recipiente.ANCHO_RECETAS, y = marco.y() + (Recipiente.CABECERA - BOTON) / 2;
+		return switch (cual) {
+			case 0 -> new ImmutableRect2i(x, y, Recipiente.ANCHO_RECETAS, BOTON);
+			case 1 -> new ImmutableRect2i(x - 4 - 14, y, 14, BOTON);
+			default -> new ImmutableRect2i(x - 4 - 14 - PAGINA - 14, y, 14, BOTON);
+		};
+	}
+
+	private static final int PAGINA = 26;
+
+	/** Donde se lee el nombre: al pulsarlo, JEI enseña todas las recetas de esa clase. */
+	public static ImmutableRect2i titulo(boolean paginas) {
+		int fin = boton(paginas ? 2 : 0).x() - 4;
+		return new ImmutableRect2i(marco.x() + MARGEN, marco.y() + 2, Math.max(0, fin - marco.x() - MARGEN), Recipiente.CABECERA - 4);
+	}
+
+	// ---- La ventana ----
+
+	public static void dentro(boolean si) {
+		dentro = si;
+	}
+
+	private static Tinte tinte() {
+		return dentro ? clase.tinte : Tinte.AZUL;
+	}
+
+	/** El marco y la cabecera. @param pagina «1/3», o null si solo hay una */
+	public static void pintar(GuiGraphicsExtractor g, IRecipeCategory<?> cual, List<IFocus<?>> busca, String pagina) {
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = clase.tinte;
+		float x = 2 * marco.x(), y = 2 * marco.y(), w = 2 * marco.width(), h = 2 * marco.height(), d = 2 * Recipiente.CABECERA;
+		Recipiente.marco(p, t, t.cuerpo, t.cuerpo2, x, y, w, h);
+		Recipiente.cabecera(p, t, x, y, w, d);
+		int lado = 44;
+		float fx = x + 2 * MARGEN - 2, fy = y + (d - lado) / 2;
+		p.imagenDe("escena/brillo", fx - lado / 2F, y + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
+		if (clase.figura == null) {
+			p.figura("recetas", fx, fy, lado);
+		} else {
+			p.imagenDe("recipiente/figura/" + clase.figura, fx, fy, lado, 0xFFFFFFFF);
+		}
+		ImmutableRect2i hasta = boton(pagina == null ? 0 : 2);
+		Recipiente.rotulos(p, t, cual.getTitle().getString(), frase(busca), fx + lado + 9, y, d, 2 * hasta.x() - 8);
+		if (pagina != null) {
+			ImmutableRect2i antes = boton(2);
+			p.centrado("gruesa_13", pagina, 2 * (antes.x() + antes.width()) + PAGINA, y + d / 2 + 4.5F, 2 * PAGINA - 4, Recipiente.BLANCO);
+		}
+		p.fin();
+	}
+
+	/** Lo que se ha buscado: JEI no lo dice en ningún sitio. */
+	private static String frase(List<IFocus<?>> busca) {
+		if (busca.isEmpty()) {
+			return "Todas las recetas";
+		}
+		IFocus<?> f = busca.getFirst();
+		return (f.getRole() == RecipeIngredientRole.OUTPUT ? "Recetas de: " : "Usos de: ") + nombre(f.getTypedValue());
+	}
+
+	private static <T> String nombre(ITypedIngredient<T> cual) {
+		return Internal.getJeiRuntime().getIngredientManager().getIngredientHelper(cual.getType()).getDisplayName(cual.getIngredient());
+	}
+
+	public static void botonVolver(GuiGraphicsExtractor g, boolean encima) {
+		ImmutableRect2i b = boton(0);
+		Pintor p = Pintor.enPuntos(g);
+		Recipiente.boton(p, "volver", 2 * b.x(), 2 * b.y(), 2 * b.width(), 2 * b.height(), clase.tinte, encima);
+		p.fin();
+	}
+
+	// ---- Cada receta ----
+
+	/** Lo que se ve debajo de una receta. @param w lo que mide la tarjeta, con el nombre del resultado a la derecha; si solo es la receta, sin nombre */
+	public static void tarjeta(GuiGraphicsExtractor g, IRecipeLayoutDrawable<?> receta, int x, int y, int w, int h, boolean entera, boolean botones, boolean encima) {
+		Tinte t = clase.tinte;
+		Pintor p = Pintor.enPuntos(g);
+		float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
+		p.caja(a, b + 2, c, d, 10, 0x38000000);
+		p.caja(a, b, c, d, 10, ARGB.srgbLerp(.50F, t.cuerpo, t.carta), ARGB.srgbLerp(.62F, t.cuerpo2, t.carta), false);
+		p.caja(a + 10, b + 1, c - 20, 1, 0, 0x22FFFFFF);
+		p.borde(a, b, c, d, 10, 1, encima ? ARGB.color(210, t.contorno) : ARGB.color(96, t.contorno));
+		if (entera) {
+			String nombre = resultado(receta);
+			float izquierda = a + 2 * receta.getRectWithBorder().getWidth() + 4, cabe = a + c - 12 - izquierda;
+			int lineas = Math.max(1, (int) ((d - 16 - (botones ? 2 * BOTON + 4 : 0)) / 15));
+			List<String> trozos = partir(p, nombre, cabe, Math.min(3, lineas));
+			float alto = trozos.size() * 15, base = botones ? b + 21 : b + (d - alto) / 2 + 11.5F;
+			for (String s : trozos) {
+				p.texto("gruesa_13", s, izquierda, base, Recipiente.BLANCO);
+				base += 15;
+			}
+		}
+		p.fin();
+	}
+
+	/** El nombre de lo que se consigue; si la receta no da nada (un combustible), el de lo que se gasta. */
+	private static String resultado(IRecipeLayoutDrawable<?> receta) {
+		for (RecipeIngredientRole r : List.of(RecipeIngredientRole.OUTPUT, RecipeIngredientRole.INPUT)) {
+			for (IRecipeSlotView s : receta.getRecipeSlotsView().getSlotViews(r)) {
+				var hay = s.getDisplayedIngredient();
+				if (hay.isPresent()) {
+					return nombre(hay.get());
+				}
+			}
+		}
+		return "";
+	}
+
+	/** Un texto en varias líneas; si no cabe en esas, la última acaba en puntos suspensivos. */
+	private static List<String> partir(Pintor p, String t, float ancho, int lineas) {
+		List<String> l = new ArrayList<>();
+		String queda = t;
+		while (!queda.isEmpty()) {
+			if (l.size() == lineas - 1 || p.mide("gruesa_13", queda) <= ancho) {
+				l.add(p.recortar("gruesa_13", queda, ancho));
+				break;
+			}
+			int corte = queda.length();
+			while (corte > 0 && p.mide("gruesa_13", queda.substring(0, corte)) > ancho) {
+				corte = queda.lastIndexOf(' ', corte - 1);
+			}
+			if (corte <= 0) {
+				l.add(p.recortar("gruesa_13", queda, ancho));
+				break;
+			}
+			l.add(queda.substring(0, corte));
+			queda = queda.substring(corte + 1);
+		}
+		return l;
+	}
+
+	/** El sitio de los botones de una tarjeta: 0, colocar; 1, guardar; los demás, sobre ese. */
+	public static ImmutableRect2i boton(int cual, int x, int y, int w, int h, int receta, boolean colocar) {
+		int fin = x + w - 6, abajo = y + h - 6 - BOTON, izquierda = x + receta + 2;
+		if (!colocar) {
+			// Sin el de colocar, guardar va arriba a la derecha, o en el centro si la tarjeta es baja.
+			return new ImmutableRect2i(fin - BOTON, Math.max(y + (Math.min(h, 28) - BOTON) / 2, abajo) - (cual - 1) * (BOTON + 2), BOTON, BOTON);
+		}
+		return cual == 0 ? new ImmutableRect2i(izquierda, abajo, fin - BOTON - 3 - izquierda, BOTON) : new ImmutableRect2i(fin - BOTON, abajo - (cual - 1) * (BOTON + 2), BOTON, BOTON);
+	}
+
+	/** «Colocar» lleva los ingredientes a la mesa; si no se puede, dice por qué. */
+	public static void colocar(GuiGraphicsExtractor g, ImmutableRect2i b, IRecipeTransferError pega, boolean encima) {
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = clase.tinte;
+		float x = 2 * b.x(), y = 2 * b.y(), w = 2 * b.width(), h = 2 * b.height();
+		if (pega == null || pega.getType().allowsTransfer) {
+			VentanaPropia.dorado(p, x, y, w, h, encima ? 1 : 0, 0);
+			p.centrado("gruesa_13", "Colocar", x + w / 2, y + h / 2 + 3, w - 10, 0xFF3A2405);
+		} else {
+			p.caja(x, y, w, h - 1, 8, ARGB.color(120, t.pie2));
+			p.borde(x, y, w, h - 1, 8, 1, ARGB.color(90, t.contorno));
+			p.centrado("gruesa_13", motivo(pega), x + w / 2, y + h / 2 + 3.5F, w - 8, pega.getMissingCountHint() > 0 ? 0xFFFFB4A4 : t.suave);
+		}
+		p.fin();
+	}
+
+	private static String motivo(IRecipeTransferError pega) {
+		int faltan = pega.getMissingCountHint();
+		if (faltan > 0) {
+			return faltan == 1 ? "Falta 1" : "Faltan " + faltan;
+		}
+		JeiTooltip texto = new JeiTooltip();
+		pega.getTooltip(texto);
+		for (Component c : texto.getLegacyComponents()) {
+			if (c.getContents() instanceof TranslatableContents q) {
+				if (q.getKey().endsWith("too.large.player.inventory")) {
+					return "Usa la mesa";
+				}
+				if (q.getKey().endsWith("inventory.full")) {
+					return "Sin espacio";
+				}
+			}
+		}
+		return "No se puede";
+	}
+
+	// ---- Las piezas sueltas ----
+
+	/** Las que se estiran: paneles, botones y pestañas de los lados. @return si ya se ha dibujado la nuestra */
+	public static boolean pieza(GuiGraphicsExtractor g, String cual, int x, int y, int w, int h) {
+		if (w <= 0 || h <= 0) {
+			return true;
+		}
+		if (!deSerie(cual)) {
+			return false;
+		}
+		Tinte t = tinte();
+		float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
+		switch (cual) {
+			// Las dibuja la ventana.
+			case "gui_background_v2", "single_recipe_background_v2" -> {
+				return dentro;
+			}
+			case "button_enabled_v2", "button_highlight_v2", "button_pressed_v2", "button_pressed_highlight_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				boolean pulsado = cual.startsWith("button_pressed");
+				VentanaPropia.macizo(p, a, b, c, d, pulsado ? t.cabecera2 : t.boton, pulsado ? t.boton2 : t.boton2, pulsado ? Recipiente.ORO : t.filo, cual.contains("highlight") ? 1 : 0, 0);
+				p.fin();
+			}
+			case "button_disabled_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(a, b, c, d - 1, 8, ARGB.color(110, t.pie2));
+				p.borde(a, b, c, d - 1, 8, 1, ARGB.color(70, t.contorno));
+				p.fin();
+			}
+			case "catalyst_tab_v2", "recipe_options_tab_v2" -> {
+				if (!dentro || !activo()) {
+					return false;
+				}
+				lengua(g, a, b, 2 * marco.x(), d);
+			}
+			case "recipe_catalyst_slot_background_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(a, b, c, d, 7, t.casilla);
+				p.caja(a, b, c, 3, 3, 0x26000000, 0, false);
+				p.borde(a, b, c, d, 7, 1, ARGB.color(96, t.contorno));
+				p.fin();
+			}
+			case "ingredient_list_background_v2", "bookmark_list_background_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				Recipiente.marco(p, t, t.pie, t.pie2, a + 2, b + 2, c - 4, d - 4);
+				p.fin();
+			}
+			case "ingredient_list_slot_background_v2", "bookmark_list_slot_background_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(a, b, c, d, 8, ARGB.srgbLerp(.55F, t.pie, t.casilla));
+				p.borde(a, b, c, d, 8, 1, ARGB.color(80, t.contorno));
+				p.fin();
+			}
+			default -> {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Una pestaña que sale por la izquierda del marco y se une a él. @param hasta donde empieza el marco */
+	private static void lengua(GuiGraphicsExtractor g, float x, float y, float hasta, float h) {
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = clase.tinte;
+		float w = hasta - x + 20, arriba = 2 * (marco.y() + Recipiente.CABECERA), alto = 2 * marco.height() - 2 * Recipiente.CABECERA;
+		int desde = ARGB.srgbLerp(Math.clamp((y - arriba) / alto, 0, 1), t.cuerpo, t.cuerpo2), fin = ARGB.srgbLerp(Math.clamp((y + h - arriba) / alto, 0, 1), t.cuerpo, t.cuerpo2);
+		p.recortar(x - 6, y - 4, hasta - 2 - x + 6, h + 14);
+		p.caja(x - 1, y + 3, w, h + 2, 12, 0x50000000);
+		p.caja(x - 2, y - 2, w, h + 4, 14, t.filo);
+		p.sinRecortar();
+		p.recortar(x, y, hasta - x + 1, h);
+		p.caja(x, y, w, h, 12, desde, fin, false);
+		p.sinRecortar();
+		p.fin();
+	}
+
+	/** Las de tamaño fijo. Las medidas de fuera son lo que JEI tapa de cada lado para animarlas. */
+	public static boolean dibujo(GuiGraphicsExtractor g, String cual, int x, int y, int w, int h, int arriba, int abajo, int izquierda, int derecha) {
+		if (!deSerie(cual)) {
+			return false;
+		}
+		Tinte t = tinte();
+		float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
+		switch (cual) {
+			case "slot" -> {
+				Pintor p = Pintor.enPuntos(g);
+				int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
+				p.imagenDe("recipiente/casilla_" + s, a, b, 36, t.casilla);
+				p.imagenDe("recipiente/filo_" + s, a, b, 36, ARGB.color(96, t.contorno));
+				p.fin();
+			}
+			case "output_slot" -> {
+				Pintor p = Pintor.enPuntos(g);
+				Recipiente.resultado(p, t, a + c / 2, b + d / 2, 48, true);
+				p.fin();
+			}
+			case "recipe_arrow", "recipe_arrow_filled" -> {
+				Pintor p = Pintor.enPuntos(g);
+				boolean llena = cual.endsWith("filled");
+				p.recortar(a + 2 * izquierda, b + 2 * arriba, c - 2 * (izquierda + derecha), d - 2 * (arriba + abajo));
+				if (!llena) {
+					p.imagenDe("recipiente/flecha", a, b + 2.5F, 44, 29, 0x50000000);
+				}
+				p.imagenDe("recipiente/flecha", a, b + 1, 44, 29, llena ? Recipiente.ORO : ARGB.color(225, t.contorno));
+				p.sinRecortar();
+				p.fin();
+			}
+			case "icons/flame", "icons/flame_empty" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.recortar(a + 2 * izquierda, b + 2 * arriba, c - 2 * (izquierda + derecha), d - 2 * (arriba + abajo));
+				boolean viva = cual.endsWith("flame");
+				p.imagenDe(viva ? "recipiente/llama" : "recipiente/llama_hueco", a, b, 28, viva ? 0xFFFFFFFF : ARGB.color(215, t.contorno));
+				p.sinRecortar();
+				p.fin();
+			}
+			case "recipe_plus_sign" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.imagenDe("recipiente/mas", a + 3, b + 3, 20, ARGB.color(225, t.contorno));
+				p.fin();
+			}
+			case "icons/arrow_next_v2", "icons/arrow_previous_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.flecha(a + c / 2, b + d / 2, 9, cual.contains("next") ? 90 : 270, Recipiente.BLANCO);
+				p.fin();
+			}
+			case "tab_selected", "tab_unselected" -> {
+				if (!dentro || !activo()) {
+					return false;
+				}
+				pestana(g, a, b, cual.equals("tab_selected"));
+			}
+			default -> {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** La pestaña de una clase de receta: la elegida se une a la cabecera y lleva el canto dorado. */
+	private static void pestana(GuiGraphicsExtractor g, float x, float y, boolean elegida) {
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = clase.tinte;
+		float w = 48, techo = 2 * marco.y();
+		if (elegida) {
+			int color = ARGB.srgbLerp(Math.clamp((x + w / 2 - 2 * marco.x()) / (2 * marco.width()), 0, 1), t.cabecera, t.cabecera2);
+			p.recortar(x - 4, y - 4, w + 8, techo - 2 - y + 4);
+			p.caja(x - 1, y - 1, w + 2, 70, 13, t.filo);
+			p.sinRecortar();
+			p.recortar(x - 4, y - 4, w + 8, techo + 2 - y + 4);
+			p.caja(x + 1, y + 1, w - 2, 68, 11, ARGB.srgbLerp(.14F, color, 0xFFFFFFFF), color, false);
+			p.caja(x + 10, y + 1, w - 20, 3, 1.5F, Recipiente.ORO);
+			p.sinRecortar();
+		} else {
+			p.recortar(x - 4, y - 4, w + 8, techo - 2 - y + 4);
+			p.caja(x + 1, y + 3, w - 2, 70, 12, ARGB.srgbLerp(.45F, t.filo, t.pie2));
+			p.caja(x + 3, y + 5, w - 6, 68, 10, t.pie, t.pie2, false);
+			p.caja(x + 1, techo - 10, w - 2, 8, 0, 0, 0x50000000, false);
+			p.sinRecortar();
+		}
+		p.fin();
+	}
+
+	// ---- La lista de objetos ----
+
+	/** La página de la lista, entre sus dos flechas. */
+	public static void pagina(GuiGraphicsExtractor g, String cual, ImmutableRect2i antes, ImmutableRect2i despues) {
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = tinte();
+		float x = 2 * (antes.x() + antes.width()) + 6, y = 2 * antes.y(), w = 2 * despues.x() - 6 - x, h = 2 * antes.height();
+		p.caja(x, y, w, h - 1, 8, ARGB.color(215, t.pie2));
+		p.borde(x, y, w, h - 1, 8, 1, ARGB.color(110, t.contorno));
+		p.centrado("gruesa_13", cual, x + w / 2, y + h / 2 + 4, w - 8, Recipiente.BLANCO);
+		p.fin();
+	}
+
+	/** El buscador: con su lupa y, mientras está vacío, lo que se puede escribir. */
+	public static boolean buscador(GuiGraphicsExtractor g, ImmutableRect2i donde, boolean escribiendo, boolean vacio, boolean nada) {
+		if (donde.isEmpty() || !deSerie("search_background_v2")) {
+			return false;
+		}
+		Pintor p = Pintor.enPuntos(g);
+		Tinte t = Tinte.AZUL;
+		float x = 2 * donde.x(), y = 2 * donde.y(), w = 2 * donde.width(), h = 2 * donde.height();
+		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
+		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? Recipiente.ORO : ARGB.color(190, t.filo));
+		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? Recipiente.BLANCO : t.suave);
+		if (vacio && !escribiendo) {
+			p.texto("gruesa_13", p.recortar("gruesa_13", "Buscar objeto…", w - 42), x + 33, y + h / 2 + 4, t.suave);
+		}
+		p.fin();
+		return true;
+	}
+
+	/** Lo que ocupa la lupa a la izquierda de lo escrito. */
+	public static final int LUPA = 12;
+	/** Lo que baja la primera pestaña de los muebles, para quedar al lado de la primera tarjeta. */
+	public static final int BAJO_CABECERA = 30;
+}

@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Las piezas con las que cliente/Recipiente.java dibuja el inventario, los cofres, las mesas, los hornos, la olla y las recetas: casillas, flechas, llamas e iconos.
+
+  python3 herramientas/generar_recipientes.py
+
+Las casillas salen una vez por cada escala de la interfaz (de 2 a 8), con sus píxeles exactos, y son blancas: el juego las tiñe con el color de cada ventana.
+Lo demás se dibuja a ocho píxeles por punto de la interfaz y el juego lo suaviza.
+"""
+import json
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+from generar_lista import ESCALAS as TAMANOS
+from generar_menu_ivy import RES
+
+HOJA = RES / "textures/gui/recipiente"
+#: Las escalas de la interfaz que tienen casilla propia, los píxeles por punto de lo demás y cuánto más grande se dibuja antes de reducirlo.
+ESCALAS, P, SS = range(2, 9), 8, 6
+RADIO = 3.2
+
+
+def guardar(im, nombre, suave=True):
+    HOJA.mkdir(parents=True, exist_ok=True)
+    im.save(HOJA / f"{nombre}.png", optimize=True)
+    if suave:
+        (HOJA / f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+
+
+def reducir(im, w, h):
+    return im.resize((w, h), Image.Resampling.BOX)
+
+
+def redondo(lado, x0, y0, x1, y1, r):
+    """Una máscara con un cuadrado redondeado, en píxeles de la imagen final."""
+    k = 16
+    m = Image.new("L", (lado * k, lado * k))
+    ImageDraw.Draw(m).rounded_rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), r * k, fill=255)
+    return reducir(m, lado, lado)
+
+
+def casilla(s):
+    """El fondo, un poco hundido: la sombra arriba y la luz abajo. El filo va aparte, para iluminarlo."""
+    lado, a = 18 * s, s // 2
+    b = lado - (s - a)
+    dentro = redondo(lado, a, a, b, b, RADIO * s)
+    y = (np.arange(lado) + 0.5 - a) / s
+    # Arriba, la sombra que echa el canto; hacia abajo se aclara.
+    luz = np.interp(y, [0, 1.2, 4, 12, 15.8, 17], [0.80, 0.865, 0.90, 0.93, 0.965, 1.0])
+    im = np.zeros((lado, lado, 4), "uint8")
+    im[..., :3] = np.round(luz[:, None, None] * 255)
+    im[..., 3] = np.asarray(dentro)
+    guardar(Image.fromarray(im, "RGBA"), f"casilla_{s}", False)
+    t = max(1, round(s * 0.5))
+    anillo = ImageChops.subtract(dentro, redondo(lado, a + t, a + t, b - t, b - t, RADIO * s - t))
+    guardar(Image.merge("RGBA", [Image.new("L", (lado, lado), 255)] * 3 + [anillo]), f"filo_{s}", False)
+
+
+class Hoja:
+    """Un dibujo en puntos de la interfaz, con decimales."""
+
+    def __init__(self, w, h):
+        self.w, self.h, self.k = w, h, P * SS
+        self.im = Image.new("RGBA", (w * self.k, h * self.k))
+
+    def mascara(self, pintar):
+        m = Image.new("L", self.im.size)
+        pintar(ImageDraw.Draw(m), self.k)
+        return m
+
+    def poner(self, m, color):
+        """@param color uno, o dos para un degradado de arriba abajo en lo que ocupa"""
+        if isinstance(color[0], tuple):
+            caja = m.getbbox()
+            t = np.clip((np.arange(self.im.height) - caja[1]) / max(1, caja[3] - caja[1]), 0, 1)[:, None]
+            filas = np.array(color[0]) * (1 - t) + np.array(color[1]) * t
+            relleno = Image.fromarray(np.repeat(np.round(filas)[:, None].astype("uint8"), self.im.width, 1), "RGB").convert("RGBA")
+        else:
+            relleno = Image.new("RGBA", self.im.size, (*color[:3], 255))
+            if len(color) == 4:
+                m = m.point(lambda v: v * color[3] // 255)
+        relleno.putalpha(m)
+        self.im.alpha_composite(relleno)
+
+    def forma(self, puntos, color, redondez=0.0):
+        m = self.mascara(lambda d, k: d.polygon([(x * k, y * k) for x, y in puntos], fill=255))
+        if redondez:
+            # Cerrar y abrir con un disco redondea las puntas sin cambiar el tamaño.
+            r = redondez * self.k
+            m = m.filter(ImageFilter.GaussianBlur(r)).point(lambda v: 255 if v > 127 else 0)
+        self.poner(m, color)
+
+    def caja(self, x, y, w, h, r, color):
+        self.poner(self.mascara(lambda d, k: d.rounded_rectangle((x * k, y * k, (x + w) * k - 1, (y + h) * k - 1), r * k, fill=255)), color)
+
+    def disco(self, x, y, r, color):
+        self.poner(self.mascara(lambda d, k: d.ellipse(((x - r) * k, (y - r) * k, (x + r) * k, (y + r) * k), fill=255)), color)
+
+    def quitar(self, pintar):
+        self.im.putalpha(ImageChops.subtract(self.im.getchannel("A"), self.mascara(pintar)))
+
+    def lista(self):
+        # Sin mezclar con el negro de lo transparente.
+        a = np.asarray(self.im).astype(float)
+        alfa = a[..., 3:] / 255
+        color = Image.fromarray(np.round(a[..., :3] * alfa).astype("uint8"), "RGB")
+        w, h = self.w * P, self.h * P
+        peq, tapa = np.asarray(reducir(color, w, h)).astype(float), np.asarray(reducir(self.im.getchannel("A"), w, h)).astype(float)
+        fuera = np.zeros((h, w, 4), "uint8")
+        fuera[..., :3] = np.where(tapa[..., None] > 0, np.clip(peq * 255 / np.maximum(tapa[..., None], 1), 0, 255), 255).round()
+        fuera[..., 3] = tapa.round()
+        return Image.fromarray(fuera, "RGBA")
+
+
+BLANCO = (255, 255, 255)
+
+
+def flecha():
+    """La única flecha de todas las ventanas: 24 × 16. Blanca, para que se llene de dorado según avanza."""
+    h = Hoja(24, 16)
+    h.forma([(1.2, 6), (13.2, 6), (13.2, 2.1), (22.8, 8), (13.2, 13.9), (13.2, 10), (1.2, 10)], BLANCO, 0.5)
+    return h.lista()
+
+
+def flecha_abajo():
+    h = Hoja(16, 12)
+    h.forma([(6.2, 0.6), (9.8, 0.6), (9.8, 5), (13.6, 5), (8, 11.4), (2.4, 5), (6.2, 5)], BLANCO, 0.45)
+    return h.lista()
+
+
+def curva(puntos, pasos=18):
+    """Una línea suave que pasa por esos puntos y se cierra."""
+    n, l = len(puntos), []
+    for i in range(n):
+        a, b, c, d = (np.array(puntos[(i + j) % n], float) for j in (-1, 0, 1, 2))
+        for t in np.linspace(0, 1, pasos, endpoint=False):
+            l.append(tuple(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return l
+
+
+LENGUA = [(7.2, 0.4), (8.0, 3.4), (10.6, 5.6), (11.2, 3.9), (12.7, 7.0), (12.9, 9.6), (11.2, 12.6), (7, 13.7), (2.8, 12.6), (1.1, 9.6), (1.5, 6.9), (3.1, 4.6), (3.9, 6.5), (5.9, 4.0)]
+LENGUA2 = [(7.1, 5.0), (8.2, 7.4), (9.9, 8.4), (10.4, 10.3), (9.3, 12.4), (7, 13.1), (4.7, 12.4), (3.6, 10.4), (4.4, 8.3), (6.0, 7.4)]
+LENGUA3 = [(7, 8.7), (8.2, 10.2), (8.4, 11.6), (7, 12.7), (5.6, 11.6), (5.8, 10.2)]
+
+
+def llama():
+    h = Hoja(14, 14)
+    h.forma(curva(LENGUA), ((255, 150, 48), (236, 84, 40)))
+    h.forma(curva(LENGUA2), ((255, 206, 84), (255, 160, 50)))
+    h.forma(curva(LENGUA3), ((255, 246, 190), (255, 224, 120)))
+    return h.lista()
+
+
+def llama_hueco():
+    """La misma, apagada: blanca y solo su contorno, con el centro más tenue."""
+    h = Hoja(14, 14)
+    h.forma(curva(LENGUA), BLANCO)
+    m = h.im.getchannel("A")
+    dentro = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(h.k * 0.42)).point(lambda v: 255 if v > 210 else 0)
+    h.im.putalpha(ImageChops.subtract(m, dentro.point(lambda v: v * 168 // 255)))
+    return h.lista()
+
+
+def libro():
+    """El botón de las recetas: un libro abierto."""
+    h = Hoja(12, 12)
+    for q in (-1, 1):
+        h.forma([(6 + 0.35 * q, 3.0), (6 + 2.6 * q, 1.9), (6 + 5.2 * q, 2.2), (6 + 5.2 * q, 9.3), (6 + 2.6 * q, 9.0), (6 + 0.35 * q, 10.1)], BLANCO, 0.25)
+    h.quitar(lambda d, k: [d.line(((6 + q * 1.7) * k, (y + 0.25) * k, (6 + q * 3.9) * k, (y - 0.15) * k), fill=150, width=round(0.7 * k)) for q in (-1, 1) for y in (4.7, 6.6)])
+    return h.lista()
+
+
+def lupa():
+    h = Hoja(12, 12)
+    h.disco(5, 5, 3.9, BLANCO)
+    h.quitar(lambda d, k: d.ellipse((2.5 * k, 2.5 * k, 7.5 * k, 7.5 * k), fill=255))
+    h.forma([(7.3, 8.5), (8.5, 7.3), (11.3, 10.1), (10.1, 11.3)], BLANCO, 0.3)
+    return h.lista()
+
+
+def mas():
+    h = Hoja(12, 12)
+    h.caja(4.6, 0.8, 2.8, 10.4, 1, BLANCO)
+    h.caja(0.8, 4.6, 10.4, 2.8, 1, BLANCO)
+    return h.lista()
+
+
+def marca():
+    """Guardar una receta: una cinta."""
+    h = Hoja(12, 12)
+    h.forma([(2.6, 0.9), (9.4, 0.9), (9.4, 11.1), (6, 8.2), (2.6, 11.1)], BLANCO, 0.3)
+    return h.lista()
+
+
+def volver():
+    """Una flecha hacia la izquierda."""
+    h = Hoja(12, 12)
+    h.forma([(5.9, 1.5), (5.9, 4.6), (11.2, 4.6), (11.2, 7.4), (5.9, 7.4), (5.9, 10.5), (0.8, 6)], BLANCO, 0.4)
+    return h.lista()
+
+
+def cuenco():
+    """La silueta de lo que va en la casilla del cuenco."""
+    h = Hoja(16, 16)
+    h.caja(2, 5.6, 12, 2.2, 0.9, BLANCO)
+    h.forma([(2.7, 7.4), (13.3, 7.4), (12.2, 10.6), (9.9, 12.6), (6.1, 12.6), (3.8, 10.6)], BLANCO, 0.5)
+    return h.lista()
+
+
+def vientre(d, k):
+    """El cuerpo de la olla, más estrecho abajo."""
+    d.polygon([(x * k, y * k) for x, y in curva([(4, 5), (20, 4.6), (36, 5), (36.4, 16), (34.4, 26), (29.5, 31), (20, 32), (10.5, 31), (5.6, 26), (3.6, 16)], 24)], fill=255)
+
+
+def olla_calor():
+    """La luz del fuego en la base de la olla, encima de ella: 40 × 34."""
+    h = Hoja(40, 34)
+    luz = h.mascara(lambda d, k: d.ellipse((7 * k, 24.5 * k, 33 * k, 40 * k), fill=255)).filter(ImageFilter.GaussianBlur(1.9 * h.k))
+    h.poner(ImageChops.multiply(luz, h.mascara(vientre)), (255, 152, 62, 118))
+    return h.lista()
+
+
+def olla():
+    """La olla de hierro, de frente: 40 × 34. En la boca se ve lo que se cocina; en el centro del cuerpo hay un hueco para el plato hecho."""
+    h = Hoja(40, 34)
+    claro, medio, oscuro = (150, 158, 184), (98, 105, 132), (58, 63, 86)
+    # Las asas, detrás.
+    for q in (-1, 1):
+        x = 20 + q * 17.2
+        h.poner(h.mascara(lambda d, k: d.rounded_rectangle(((x - 2.6) * k, 8.2 * k, (x + 2.6) * k, 16.6 * k), 2.4 * k, fill=255)), (medio, oscuro))
+    h.quitar(lambda d, k: [d.rounded_rectangle(((20 + q * 17.2 - 0.9) * k, 10.0 * k, (20 + q * 17.2 + 0.9) * k, 14.8 * k), 0.9 * k, fill=255) for q in (-1, 1)])
+    # El cuerpo, con luz a la izquierda y sombra a la derecha.
+    cuerpo = h.mascara(vientre)
+    h.poner(cuerpo, ((104, 111, 140), (52, 57, 79)))
+    for x, w, c, fuerza in ((9.2, 3.0, (214, 222, 244), 74), (31.5, 5.5, (20, 24, 42), 92)):
+        m = h.mascara(lambda d, k: d.rounded_rectangle(((x - w / 2) * k, 7 * k, (x + w / 2) * k, 27 * k), w / 2 * k, fill=255)).filter(ImageFilter.GaussianBlur(1.1 * h.k))
+        h.poner(ImageChops.multiply(m, cuerpo), (*c, fuerza))
+    # El borde, que sobresale.
+    h.caja(2.0, 6.2, 36, 1.6, 0.8, (22, 26, 44, 120))
+    h.caja(1.4, 2.0, 37.2, 5.0, 2.3, (claro, (88, 95, 122)))
+    h.caja(3.2, 2.9, 33.6, 0.9, 0.45, (236, 241, 255, 150))
+    # Los dos pies.
+    for x in (10.5, 29.5):
+        h.caja(x - 2, 30.4, 4, 3.0, 1.1, (oscuro, (38, 42, 60)))
+    return h.lista()
+
+
+def vapor():
+    """Lo que sale de la olla mientras cuece: tres hilos, 24 × 12. Blancos."""
+    h = Hoja(24, 12)
+    for x, alto in ((5, 8.5), (12, 11), (19, 8.5)):
+        puntos = [(x + 1.15 * np.sin(t * np.pi * 2.1), 11.4 - alto * t, 1.25 * np.sin(np.pi * min(1, t * 1.02)) ** 0.6 + 0.12) for t in np.linspace(0, 1, 60)]
+        h.poner(h.mascara(lambda d, k: [d.ellipse(((a - r) * k, (b - r) * k, (a + r) * k, (b + r) * k), fill=255) for a, b, r in puntos]), BLANCO)
+    return h.lista()
+
+
+def main():
+    for s in ESCALAS:
+        casilla(s)
+    for f in (flecha, flecha_abajo, llama, llama_hueco, libro, lupa, mas, marca, volver, cuenco, olla, olla_calor, vapor):
+        guardar(f(), f.__name__)
+    # La letra de los títulos, entre las dos que ya había.
+    for e in TAMANOS:
+        (RES / f"font/lista/gruesa_21_{round(e * 2)}.json").write_text(json.dumps({"providers": [
+            {"type": "ttf", "file": "calvoscraft:fredoka.ttf", "size": 21, "oversample": e, "shift": [0, 0]}, {"type": "reference", "id": "minecraft:default"}]}) + "\n")
+    print(len(list(HOJA.glob("*.png"))), "piezas")
+
+
+if __name__ == "__main__":
+    main()

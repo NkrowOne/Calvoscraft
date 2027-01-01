@@ -39,6 +39,8 @@ enum Tinte {
 
 	final String escena;
 	final int cabecera, cabecera2, panel, panel2, carta, carta2, hundida, linea, barra, barra2, boton, boton2, filo, cielo, suave, apagado, acompana;
+	/** Los de las ventanas con objetos (Recipiente), más claros: la parte de arriba, la de «Tu inventario», las casillas y su filo. */
+	final int cuerpo, cuerpo2, pie, pie2, casilla, contorno;
 
 	Tinte(float tono, float vivo, float claro, String escena) {
 		this.escena = escena;
@@ -59,6 +61,12 @@ enum Tinte {
 		this.suave = de(tono, .17F, .84F);
 		this.apagado = de(tono, .22F, .66F);
 		this.acompana = de(tono, .10F, .94F);
+		this.cuerpo = noche(de(tono, .56F, .54F), .12F);
+		this.cuerpo2 = noche(de(tono, .58F, .46F), .14F);
+		this.pie = noche(de(tono, .58F, .40F), .18F);
+		this.pie2 = noche(de(tono, .60F, .34F), .22F);
+		this.casilla = noche(de(tono, .36F, .70F), .10F);
+		this.contorno = de(tono, .28F, .92F);
 	}
 
 	private static int de(float tono, float vivo, float claro) {

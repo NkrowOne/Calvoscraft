@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -36,13 +37,20 @@ public final class Contenedores {
 	}
 
 	static void registrar() {
+		boolean jei = FabricLoader.getInstance().isModLoaded("jei");
 		ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
 			puesto = cambia(pantalla);
 			// Por si entre una y otra ha cambiado de paquetes de recursos.
 			DIBUJO.clear();
 			PIEZA.clear();
-			if (puesto) {
-				ScreenEvents.remove(pantalla).register(s -> puesto = false);
+			if (jei) {
+				Recetario.olvidar();
+			}
+			if (puesto || Recipiente.lleva(pantalla)) {
+				ScreenEvents.remove(pantalla).register(s -> {
+					puesto = false;
+					Recipiente.quitar(s);
+				});
 			}
 		});
 	}
@@ -84,6 +92,11 @@ public final class Contenedores {
 	private static boolean cambia(Identifier suyo, Identifier nuestro) {
 		ResourceManager r = Minecraft.getInstance().getResourceManager();
 		return r.getResource(nuestro).isPresent() && r.getResource(suyo).filter(x -> x.sourcePackId().equals("vanilla")).isPresent();
+	}
+
+	/** Si el fondo de esa ventana es el de Minecraft, y no el de un paquete de recursos que haya puesto el jugador. */
+	static boolean deSerie(String ventana) {
+		return Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(DIBUJOS + "container/" + ventana + ".png")).filter(x -> x.sourcePackId().equals("vanilla")).isPresent();
 	}
 
 	public static int color(int color) {

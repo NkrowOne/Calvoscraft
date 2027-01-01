@@ -45,6 +45,8 @@ dependencies {
     compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
     compileOnly "maven.modrinth:iris:${project.iris_version}"
+    // La ventana de las recetas (Recetario).
+    compileOnly "maven.modrinth:jei:${project.jei_version}"
     // Las opciones del menú «Gráficos» (GraficosDeLosMods).
     compileOnly "maven.modrinth:sodium:${project.sodium_version}"
     compileOnly "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"

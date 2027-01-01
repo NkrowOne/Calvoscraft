@@ -41,9 +41,18 @@ final class Pintor {
 	float alfa = 1;
 
 	Pintor(GuiGraphicsExtractor g) {
+		this(g, Math.clamp(Math.round(Math.min(Minecraft.getInstance().getWindow().getHeight() / ALTO, Minecraft.getInstance().getWindow().getWidth() / ANCHO) * 2) / 2F, 1, 4));
+	}
+
+	/** Para las ventanas con objetos (Recipiente): cada unidad es medio punto de la interfaz del juego, y así todo cae justo donde él pone sus casillas. */
+	static Pintor enPuntos(GuiGraphicsExtractor g) {
+		return new Pintor(g, Math.max(1, Minecraft.getInstance().getWindow().getGuiScale()) / 2F);
+	}
+
+	private Pintor(GuiGraphicsExtractor g, float escala) {
 		this.g = g;
 		var ventana = Minecraft.getInstance().getWindow();
-		this.escala = Math.clamp(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2) / 2F, 1, 4);
+		this.escala = escala;
 		this.porUnidad = this.escala / ventana.getGuiScale();
 		this.ancho = Math.round(ventana.getWidth() / this.escala);
 		this.alto = Math.round(ventana.getHeight() / this.escala);
@@ -197,7 +206,7 @@ final class Pintor {
 	}
 
 	private Component letra(String cual, String texto) {
-		return Component.literal(texto).withStyle(s -> s.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista/" + cual + "_" + Math.round(this.escala * 2)))));
+		return Component.literal(texto).withStyle(s -> s.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista/" + cual + "_" + Math.clamp(Math.round(this.escala * 2), 2, 8)))));
 	}
 
 	int mide(String cual, String texto) {
@@ -292,6 +301,11 @@ final class Pintor {
 			n--;
 		}
 		return texto.substring(0, n) + "…";
+	}
+
+	/** Cuántos píxeles de la pantalla mide una unidad. */
+	float escala() {
+		return this.escala;
 	}
 
 	/** Cuántos puntos de la interfaz del juego mide una unidad. */
