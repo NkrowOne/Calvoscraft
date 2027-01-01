@@ -50,9 +50,7 @@ SEMANAL_SERVIDOR, SEMANALES = numero("Semana.java", "PAGA_SERVIDOR"), numero("Se
 TOPE_JUEGOS, TOPE_VENTAS = numero("Marcador.java", "TOPE"), numero("Mercado.java", "TOPE")
 
 # Lo que llega con la próxima actualización, con el hilo que lo lleva. Son importes acordados, no leídos del código.
-EN_CAMINO = {
-    "aspectos_material": [1000, 1000, 2500, 2500, 6000, 8000, 12_000],  # una espada y un pico de cada material, de madera a netherita (cupones)
-}
+EN_CAMINO = {}
 TOPE_MUNDO, MUNDO_MINUTO = numero("Explora.java", "TOPE"), 4.5  # máximo diario por explorar en supervivencia, y lo que da cada minuto, además del botín
 JUEGOS_MINUTO = 12.5  # lo que da de media cada minuto de los juegos y los esbirros
 # Construir en una parcela: una vez al día, a quien construye ese rato.
@@ -197,7 +195,7 @@ PORTICOS, TITULOS = CAPRICHOS[:6], CAPRICHOS[6:]
 PASE_VIP, COPA = numero("Fiesta.java", "PASE"), numero("Fiesta.java", "BEBIDA")  # sala VIP, una sola vez, y coctelería
 BAUL, MOCHILA = numeros("Baul.java", "PRECIOS")[1:], numeros("Mochila.java", "PRECIOS")
 ASPECTOS = [numero("Aspectos.java", "NORMAL") if p == "NORMAL" else int(p) for p in todos("Aspectos.java", r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, (\w+),', 10)]
-POR_MATERIAL = [int(p) for p in re.findall(r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, Material\.\w+, (\d+)', fuente("Aspectos.java"))] or EN_CAMINO["aspectos_material"] * 2
+POR_MATERIAL = [int(p) for p in re.findall(r'new Aspecto\("\w+", "[^"]+", Armas\.Tipo\.\w+, Material\.\w+, (\d+)', fuente("Aspectos.java"))]
 plano = (JUEGO.parent / "ciudad/Plano.java").read_text(encoding="utf-8")
 MEDIANA, GRANDE = (int(re.search(t + r'\("\w+", (\d+)\)', plano)[1]) for t in ("MEDIANA", "GRANDE"))
 RAREZAS = [int(p) for p in re.findall(r'0x[0-9A-F]{6}, (\d+), \d+\)', fuente("Premios.java"))[:4]]
