@@ -743,6 +743,16 @@ public final class Fiestas {
 			: "&f&l" + c.fiesta.nombre + "&f, hasta el &e" + CORTO.format(c.edicion.ultimo()) + "&f. " + c.fiesta.aviso + " ");
 	}
 
+	/** El día grande de la que hay ahora, o null. */
+	static Citas.Cita cita() {
+		Cual c = hoy();
+		if (c == null || c.fiesta.grande == null || !diaGrande(c)) {
+			return null;
+		}
+		String sitio = Character.toUpperCase(c.fiesta.grande.sitio.charAt(0)) + c.fiesta.grande.sitio.substring(1) + ".";
+		return new Citas.Cita(LocalDate.now(Economia.ZONA).atTime(hora(c)), c.fiesta.grande.nombre, sitio, sitio, "Más información", orden(), j -> true);
+	}
+
 	/** La orden de la que hay ahora: «/carnaval». */
 	static String orden() {
 		return "/" + hoy().fiesta.clave;

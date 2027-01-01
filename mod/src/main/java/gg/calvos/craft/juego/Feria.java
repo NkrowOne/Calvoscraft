@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.Holder;
@@ -41,6 +43,7 @@ import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -168,6 +171,8 @@ public final class Feria {
 	private static final Map<UUID, Integer> LLAMAN = new HashMap<>();
 	/** Desde cuándo puede volver a pasar lo que pasa al tocar algunos: mientras suena una nota tras otra, no se repite. */
 	private static final Map<UUID, Integer> PASAN = new HashMap<>();
+	/** Detrás de todos los que atienden un bloque. */
+	private static final Identifier AL_FINAL = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "feria");
 
 	private Feria() {
 	}
@@ -183,6 +188,8 @@ public final class Feria {
 		Concierto.alTocar(Feria::efecto);
 		// Apuntando a un bloque o a alguien, también suena: si no, en la ciudad casi nunca se podría tocar.
 		UseEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> e instanceof Player && !nivel.isClientSide() && de(j.getItemInHand(mano)) != null ? usar(j, nivel, mano) : InteractionResult.PASS);
+		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, AL_FINAL);
+		UseBlockCallback.EVENT.register(AL_FINAL, (j, nivel, mano, golpe) -> j instanceof ServerPlayer sp && sinAviso(sp, mano) ? sobre(sp, mano, golpe) : InteractionResult.PASS);
 	}
 
 	static Objeto de(String clave) {
@@ -298,6 +305,30 @@ public final class Feria {
 			return false;
 		}
 		usar(j, j.level(), InteractionHand.MAIN_HAND);
+		return true;
+	}
+
+	/** Bedrock, cuando se toca un bloque, solo cuenta el bloque: de lo que se lleva en la mano no avisa. @return si lleva uno de estos */
+	private static boolean sinAviso(ServerPlayer j, InteractionHand mano) {
+		return mano == InteractionHand.MAIN_HAND && Bedrock.es(j) && de(j.getMainHandItem()) != null;
+	}
+
+	/** El toque en un bloque que no ha atendido nadie. Primero va lo que haga el bloque: una puerta se abre. */
+	private static InteractionResult sobre(ServerPlayer j, InteractionHand mano, BlockHitResult golpe) {
+		BlockState b = j.level().getBlockState(golpe.getBlockPos());
+		InteractionResult r = j.isSecondaryUseActive() ? InteractionResult.PASS : b.useItemOn(j.getItemInHand(mano), j.level(), j, mano, golpe);
+		if (r instanceof InteractionResult.TryEmptyHandInteraction) {
+			r = b.useWithoutItem(j.level(), j, golpe);
+		}
+		return !r.consumesAction() && usaAnte(j, mano) ? InteractionResult.SUCCESS : r;
+	}
+
+	/** El toque en un bloque que no hace nada. @return si lo ha usado */
+	static boolean usaAnte(ServerPlayer j, InteractionHand mano) {
+		if (!sinAviso(j, mano)) {
+			return false;
+		}
+		usar(j, j.level(), mano);
 		return true;
 	}
 
