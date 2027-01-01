@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Los dos aros de la plaza. */
+/** Los dos portales de la plaza. */
 public final class Portales {
 	/** Jugadores que siguen dentro del arco: no se vuelve a disparar hasta que salgan. */
 	private static final Set<UUID> DENTRO = new HashSet<>();
@@ -45,7 +45,7 @@ public final class Portales {
 		if (hayAlguien) {
 			for (int lado = -1; lado <= 1; lado += 2) {
 				Vec3 c = Ciudad.centroPortal(lado);
-				nivel.sendParticles(lado < 0 ? ParticleTypes.WAX_ON : ParticleTypes.HAPPY_VILLAGER, c.x, c.y + 4, c.z, 5, 1.6, 1.8, 0.4, 0.02);
+				nivel.sendParticles(ParticleTypes.WAX_ON, c.x, c.y + 1.7, c.z, 1, 0.7, 0.8, 0.2, 0.02);
 			}
 		}
 	}

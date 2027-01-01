@@ -556,7 +556,7 @@
 
 {"id": "parcela_ir", "tema": "ir a tu parcela",
  "preguntas": ["cómo voy a mi parcela", "dónde está mi parcela", "volver a mi parcela", "ir a mi parcela", "tp a mi parcela", "no encuentro mi parcela"],
- "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal azul de la plaza."},
+ "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal «Tu Parcela» de la plaza."},
 
 {"id": "parcela_cuantas", "tema": "cuántas parcelas puedes tener",
  "preguntas": ["cuántas parcelas puedo tener", "cuánto cuesta una parcela", "cómo consigo una parcela más grande", "cómo amplío mi parcela", "quiero otra parcela", "comprar la parcela mediana", "comprar la parcela grande", "tener una segunda parcela", "tamaño de las parcelas", "precio de las parcelas"],
@@ -845,13 +845,13 @@
 
 {"id": "ir", "tema": "ir con otro jugador",
  "preguntas": ["cómo voy con un amigo", "voy donde un amigo", "tp a un amigo", "ir con otro jugador", "cómo hago tpa", "teletransportarme a un amigo", "teletransportarme a un jugador", "reunirme con alguien", "ir donde está mi amigo", "tp a otro jugador"],
- "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes hacerlo en el mapa de la tecla M: abre las opciones de tu amigo y pulsa «Ir a su lado». La otra persona debe aceptar tu petición de teletransporte.",
- "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/ir\" y elige con quién reunirte. También puedes pulsar «Ir a su lado» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse.",
+ "bedrock": "Escribe \"/ir\" y elige con quién reunirte, o directamente \"/ir\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse."},
 
 {"id": "traer", "tema": "traer a otro jugador",
  "preguntas": ["cómo traigo a un amigo", "que venga mi amigo", "tpahere", "traer a alguien conmigo", "tp a mí de otro jugador"],
- "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición de teletransporte.",
- "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte."},
+ "respuesta": "Escribe \"/traer\" y su nombre. Si es tu amigo, también puedes pulsar «Que venga aquí» en sus opciones, en el mapa de la tecla M. La otra persona debe aceptar tu petición. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse.",
+ "bedrock": "Escribe \"/traer\" y su nombre. La otra persona debe aceptar tu petición de teletransporte. Fuera de la ciudad, quien viaja espera cinco segundos sin moverse."},
 
 {"id": "aceptar", "tema": "aceptar una petición de teletransporte",
  "preguntas": ["cómo acepto un tp", "aceptar una petición", "tpaccept", "rechazar un tp", "cómo rechazo una solicitud", "me han enviado un tpa"],
@@ -911,7 +911,7 @@
  "respuesta": ["Escribe \"/descubrir\", elige el Pueblo Blanco, la Torre del Reloj, el Gran Roble, la Torre Jardín o el molino y sigue la flecha. Cada uno te da 25 monedas la primera vez.", "El Pueblo Blanco está detrás del rótulo de Calvos.gg; la Torre del Reloj, en el Barrio Norte, y la Torre Jardín, el Gran Roble y el molino, en el Barrio Sur. Con \"/descubrir\", una flecha te lleva hasta el que elijas."]},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
- "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
+ "respuesta": ["Escribe \"/salvaje\" o cruza el portal «Mundo Salvaje» de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
@@ -1132,6 +1132,10 @@
  "preguntas": ["qué minijuegos hay", "cómo juego a los juegos del calvo", "hay juegos", "apuntarme a una partida", "jugar una partida", "salir de la partida", "cómo salgo de los juegos"],
  "respuesta": ["Escribe \"/juegos\": hay partidas cortas que se votan, desde dos personas, y la guardia de la fortaleza, que empiezas cuando quieras. Tu inventario queda guardado. Para salir antes de que terminen, \"/juegos salir\".", "Vota en \"/juegos\" cuando haya votación y participarás en la partida; bastan dos personas. Hay desde patatas calientes hasta tres jefes de la guardia con muy mal genio."]},
 
+{"id": "minijuegos_premio", "tema": "los premios de los Juegos del Calvo",
+ "preguntas": ["cuánto se gana en los juegos del calvo", "qué dan por ganar una partida", "cuántas monedas da ganar un juego", "premio de los minijuegos", "cuántas monedas dan los juegos", "qué me llevo por quedar segundo en una partida"],
+ "respuesta": "Ganar una partida da 200 monedas; quedar en segundo puesto, 140, y participar, 90. Entre dos jugadores, la mitad. El lunes, quien suma más puntos recibe 600 y un título."},
+
 {"id": "votar_juego", "tema": "la votación del próximo juego",
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Las partidas se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Si no quieres esperar, empieza ahí mismo una guardia de la fortaleza, a solas o con amigos."]},
@@ -1201,7 +1205,7 @@
 
 {"id": "guardia_premio", "tema": "el premio de la guardia",
  "preguntas": ["cuánto se gana en la guardia", "qué dan las oleadas", "monedas de la guardia", "premio de la guardia de la fortaleza"],
- "respuesta": "Ganas 8 monedas por cada oleada que superes, hasta la quinta; en grupo, 16 cada uno. Después, lo que cuenta es el récord."},
+ "respuesta": "Ganas 15 monedas por cada oleada que superes, hasta la quinta; en grupo, 30 cada uno. Después, lo que cuenta es el récord."},
 
 {"id": "guardia_amigos", "tema": "jugar la guardia con amigos",
  "preguntas": ["cómo invito a mis amigos a la guardia", "cuántos caben en la guardia", "me puedo unir a una guardia", "jugar a la guardia con un amigo"],
@@ -1247,6 +1251,9 @@
  "preguntas": ["qué es el pasaporte", "para qué sirve el pasaporte", "cómo consigo un sello", "cómo consigo los sellos", "qué sellos me faltan", "qué planes hay", "cómo completo el pasaporte", "qué dan por completar el pasaporte", "cómo consigo el título de la casa", "cuántas monedas da cada sello", "dónde veo mi pasaporte", "quitar las invitaciones del pasaporte"],
  "respuesta": ["Escribe \"/pasaporte\": tiene doce planes para conocer la ciudad, en el orden que quieras. Elige uno y sigue la flecha. Cada sello vale 25 monedas y, con los doce, consigues el título «De la casa».", "Tu pasaporte reúne doce planes: tu parcela, la trompeta de Lola, el Party Club Sahur, el Casino y más. Escribe \"/pasaporte\" y elige el siguiente; ganas 25 monedas por cada uno."]},
 
+{"id": "limite_mundo", "tema": "hasta dónde llega el mundo salvaje",
+ "preguntas": ["hay un tope del mundo", "hasta dónde llega el mundo", "cuál es el límite del mundo", "qué tamaño tiene el mundo", "dónde acaba el mundo", "no puedo avanzar más, hay una barrera azul", "el borde del mundo", "cómo de grande es el mundo"],
+ "respuesta": "El mundo salvaje llega a 16000 bloques del centro de la ciudad en cada dirección. Allí verás una pared de rayas que no se puede cruzar: da media vuelta y explora hacia otro lado."},
 {"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
  "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
  "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta y un tipos de lugar: aldeas, templos, mazmorras y más. El primero de cada tipo da de 40 a 200 monedas; los siguientes, 25. Si no sabes por dónde empezar, escribe \"/rumor\".", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. Cada diez tipos recibes una tirada gratis. En \"/descubrir mundo\" ves dónde está cada una."]},

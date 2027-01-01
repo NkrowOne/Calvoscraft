@@ -129,10 +129,10 @@ public final class Juegos {
 	private static final int GRUPO = 2;
 	/** Entre dos, las rondas que hay que ganar. */
 	static final int RONDAS = 2;
-	private static final int PAGA_JEFE = 100, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 200, PAGA_JEFE_SOLO = 40;
+	private static final int PAGA_JEFE = 180, PAGA_POR_CADA = 10, PAGA_JEFE_TOPE = 280, PAGA_JEFE_SOLO = 100;
 	/** La primera victoria de cada día contra los esbirros, en grupo. No cuenta para el máximo diario. */
 	static final int PAGA_ESBIRROS = 300;
-	private static final int PAGA_GANAR = 80, PAGA_SEGUNDO = 60, PAGA_JUGAR = 40;
+	private static final int PAGA_GANAR = 200, PAGA_SEGUNDO = 140, PAGA_JUGAR = 90;
 	private static final int PUNTOS_GANAR = 3, PUNTOS_SEGUNDO = 2, PUNTOS_JUGAR = 1;
 	/** Lo que se puede hacer sin salir de la partida. */
 	private static final Set<String> PERMITIDOS = Set.of(
@@ -1001,7 +1001,7 @@ public final class Juegos {
 			encima(j, "&fEstabas en modo creativo · Volverás en supervivencia, con tu inventario"); // En lugar de «Has recuperado tu inventario».
 		}
 		Construir.apagar(j);
-		Viajes.olvidar(j.getUUID());
+		Viajes.olvidar(j, "ha entrado en una partida");
 		Noria.salir(j);
 		j.stopRiding();
 		j.closeContainer();

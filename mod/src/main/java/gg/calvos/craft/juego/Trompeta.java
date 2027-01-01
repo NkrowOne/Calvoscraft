@@ -6,10 +6,8 @@ import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.network.chat.MutableComponent;
@@ -84,8 +82,6 @@ public final class Trompeta {
 	private static final Map<UUID, Encargo> ENCARGOS = new HashMap<>();
 	/** Cuándo se la prestó por última vez. No se borra al salir. */
 	private static final Map<UUID, Integer> ULTIMO = new HashMap<>();
-	/** A quién se lo ha propuesto ya en esta visita: la siguiente vez, Lola abre la tienda. */
-	private static final Set<UUID> PROPUESTO = new HashSet<>();
 
 	private Trompeta() {
 	}
@@ -112,7 +108,6 @@ public final class Trompeta {
 
 	static void salir(UUID id) {
 		ENCARGOS.remove(id);
-		PROPUESTO.remove(id);
 	}
 
 	// --- Hablar con ellos ---------------------------------------------------------------------------------------------
@@ -135,11 +130,10 @@ public final class Trompeta {
 				Vecinos.decir(j, vecino, "Todavía hay oídos sin castigar en esta calle. Anda, vuelve cuando termines.");
 				return true;
 			}
-			boolean pedido = Recorrido.sigue(j, Recorrido.Sello.TROMPETA);
-			if (!pedido && (Fiestas.primero(j, vecino) || !PROPUESTO.add(j.getUUID()))) {
+			if (!Recorrido.sigue(j, Recorrido.Sello.TROMPETA) && Fiestas.primero(j, vecino)) {
 				return false;
 			}
-			propone(j);
+			propone(j); // Siempre, hasta que lo acepte: cerrar la ventana no es decir que no, y desde ella se va también a la tienda.
 			return true;
 		}
 		for (Oyente o : Oyente.values()) {
@@ -151,8 +145,11 @@ public final class Trompeta {
 		return false;
 	}
 
-	/** El clic en ese vecino o en su mostrador con la trompeta en la mano: es una nota más, y no una visita a su tienda. @return si la ha tocado */
+	/** El clic en ese vecino o en su mostrador con la trompeta en la mano, o en Lola mientras se prueba un instrumento: es una nota más, y no una visita a su tienda. @return si la ha tocado */
 	static boolean toca(ServerPlayer j, String vecino) {
+		if (vecino.equals(Instrumentos.QUIEN)) {
+			return Prueba.toca(j);
+		}
 		Encargo e = ENCARGOS.get(j.getUUID());
 		if (e == null) {
 			return false;
@@ -168,7 +165,7 @@ public final class Trompeta {
 	/** El clic en el mostrador de una tienda: vale lo mismo que en quien la atiende. @return si ya está atendido */
 	static boolean mostrador(ServerPlayer j, String puesto) {
 		return switch (puesto) {
-			case Instrumentos.CLAVE -> Sesion.iniciada(j) && hablar(j, Instrumentos.QUIEN);
+			case Instrumentos.CLAVE -> toca(j, Instrumentos.QUIEN) || Sesion.iniciada(j) && hablar(j, Instrumentos.QUIEN);
 			case Comida.CLAVE -> toca(j, Comida.QUIEN);
 			case Bazar.CLAVE -> toca(j, Bazar.QUIEN);
 			default -> false;
@@ -245,7 +242,6 @@ public final class Trompeta {
 	/** Ha vuelto sola a la tienda. */
 	private static void fin(ServerPlayer j, Prueba.Fin motivo) {
 		ENCARGOS.remove(j.getUUID());
-		PROPUESTO.remove(j.getUUID());
 		if (motivo == Prueba.Fin.SALIDA) {
 			return;
 		}
