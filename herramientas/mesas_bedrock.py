@@ -19,7 +19,7 @@ def puesto(x, y, pieza):
 
 
 def casillero(nombre, coleccion, c, x, y, base="common.container_item", **mas):
-    return {f"{nombre}@{base}": {**casilla(c), "$item_collection_name": coleccion, "collection_name": coleccion, **en("top_left", x, y), **mas}}
+    return {f"{nombre}@{base}": {**casilla(c), "$item_collection_name": coleccion, **en("top_left", x, y), **mas}}
 
 
 def resultado(nombre, coleccion, c, x, y, base="common.container_item", **mas):
