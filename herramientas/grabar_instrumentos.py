@@ -23,6 +23,8 @@ MOD = g.RAIZ / "mod/src/main"
 TIMBRES = MOD / "resources/calvoscraft/timbres"
 #: Lo fuerte que suena una nota seguida, como la mide el oído (LUFS): parecido a un disco en un tocadiscos.
 FIRME = -18
+#: Los que tocan varias notas a la vez: lo fuerte que empieza cada una. Más fuertes, entre todas se pasan y se rompen.
+JUNTAS = {"piano": -19, "keytar": -22}
 #: Las zonas de juego/Timbre.
 SOPLO = {"trompeta": range(56, 78, 3), "saxofon": range(52, 77, 4), "violin": range(57, 82, 4), "gaita": (71, 72, 74, 76, 77, 79, 81, 83, 84), "bocina": range(58, 75, 4), "acordeon": range(55, 88, 4)}
 #: Los botones de la mano izquierda del acordeón que usan sus bailes (musica/Bajos), y lo fuerte que suenan.
@@ -49,6 +51,11 @@ def nivel(x, lufs):
     return x * min(10 ** ((lufs - mide) / 20), 0.89 / np.abs(x).max())
 
 
+def al_empezar(x, lufs, dura=0.45):
+    """Esa fuerza, solo para el principio. El oído mide tramos de 0,4 segundos: se repite para medirlo."""
+    return x * np.abs(nivel(np.tile(x[: int(g.HZ * dura)], 5), lufs)).max() / np.abs(x).max()
+
+
 def ogg(x, donde):
     # Con menos calidad que los demás sonidos: pesan la mitad y en una nota sola no se nota.
     donde.parent.mkdir(parents=True, exist_ok=True)
@@ -59,9 +66,7 @@ def soplo(clave, zonas, tmp):
     botones, lufs = BOTONES.get(clave, ((), 0))
     java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas, *botones)
     for n in botones:
-        # El oído mide tramos de 0,4 segundos: uno corto se repite para medirlo.
-        x = np.fromfile(Path(tmp, f"{n}_a.f32"), "<f4")
-        yield f"{clave}_{n}a", x * np.abs(nivel(np.tile(x[: int(g.HZ * 0.3)], 5), lufs)).max() / np.abs(x).max()
+        yield f"{clave}_{n}a", al_empezar(np.fromfile(Path(tmp, f"{n}_a.f32"), "<f4"), lufs, 0.3)
     for z in zonas:
         # Un acordeón salta de una nota a otra: no hace falta ninguna que llegue deslizándose. A una gaita, que tampoco se desliza, le basta con una ligada.
         ligadas = {"acordeon": "", "gaita": "l"}.get(clave, "lm")
@@ -79,7 +84,8 @@ def soplo(clave, zonas, tmp):
 def cuerdas(clave, zonas, tmp):
     java("java", "-cp", os.pathsep.join((tmp, str(MOD / "resources"))), "Grabar", clave, tmp, *zonas)
     for z in zonas:
-        yield f"{clave}_{z}a", nivel(np.fromfile(Path(tmp, f"{z}_a.f32"), "<f4"), FIRME)
+        x = np.fromfile(Path(tmp, f"{z}_a.f32"), "<f4")
+        yield f"{clave}_{z}a", al_empezar(x, JUNTAS[clave]) if clave in JUNTAS else nivel(x, FIRME)
 
 
 def redondea(x, desde=0.5, hasta=0.84):
@@ -116,7 +122,7 @@ def teclas(clave, zonas, dura):
         x = np.frombuffer(crudo, "<f4")[: int(g.HZ * dura)].copy()
         cola = int(g.HZ * dura * 0.4)
         x[-cola:] *= np.cos(np.linspace(0, np.pi / 2, cola)) ** 2
-        yield f"{clave}_{z}a", nivel(x, FIRME)
+        yield f"{clave}_{z}a", al_empezar(x, JUNTAS[clave])
 
 
 def main():
