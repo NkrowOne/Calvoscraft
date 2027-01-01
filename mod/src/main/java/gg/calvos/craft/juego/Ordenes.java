@@ -236,7 +236,8 @@ public final class Ordenes {
 			}
 			return true;
 		}
-		String parecido = parecido(raiz, VISIBLES.keySet());
+		CommandNode<CommandSourceStack> todos = quien.getServer().getCommands().getDispatcher().getRoot();
+		String parecido = parecido(raiz, VISIBLES.keySet().stream().filter(v -> todos.getChild(v) == null || todos.getChild(v).canUse(quien)).toList());
 		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");
 		j.sendSystemMessage(parecido == null
 			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(" ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))

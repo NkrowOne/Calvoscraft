@@ -652,7 +652,7 @@ public final class Perfil {
 		int casas = Casas.de(j.getUUID()).size();
 		for (Opcion o : List.of(
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", casas > 1 ? "Elige entre tus " + casas + " casas" : "Al lugar guardado", casas > 1 ? "/casa lista" : "/casa"),
-			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Establecer casa", "En tu ubicación actual", "/casa guardar"),
+			opcion(Forma.AZULEJO, "bienvenida", "oak_door", "Establecer casa", "Ubicación actual", "/casa guardar"),
 			opcion(Forma.AZULEJO, "base", "shield", "Mi base", Bases.tiene(j.getUUID()) ? "Centinela y torretas" : "Protege tu casa", "/base")
 		)) {
 			l.add(o.en("Mis casas"));

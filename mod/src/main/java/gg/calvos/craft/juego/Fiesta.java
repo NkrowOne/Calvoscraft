@@ -263,7 +263,7 @@ public final class Fiesta {
 		boolean gratis = junto(j).equals("barra_vip");
 		List<ActionButton> botones = new ArrayList<>();
 		for (Bebida b : Bebida.values()) {
-			botones.add(boton("calvoscraft:fiesta/copa_" + b.name().toLowerCase(), "&f" + b.nombre + (gratis ? "" : " · &e¤" + BEBIDA), "&7Lleva " + b.lleva + ". Con ella, " + b.hace, 160, orden("/fiesta bebida " + (b.ordinal() + 1))));
+			botones.add(boton("calvoscraft:fiesta/copa_" + b.name().toLowerCase(), "&f" + b.nombre + (gratis ? "" : " · &e¤" + BEBIDA), "&7Lleva " + b.lleva + "\nCon ella, " + b.hace, 160, orden("/fiesta bebida " + (b.ordinal() + 1))));
 		}
 		Ventanas.abrir(
 			j, gratis ? "&6&lBarra VIP" : "&6&lCoctelería", true, DialogAction.CLOSE,
@@ -314,7 +314,7 @@ public final class Fiesta {
 			botones.add(boton("calvoscraft:fiesta/cartel_vinilo", (i == mio ? "&a" : "&f") + temas.get(i) + (votos[i] == 0 ? "" : " · &e" + votos[i] + (votos[i] == 1 ? " voto" : " votos")), i == mio ? "&7Es tu voto" : "&7Votar por este tema", 160, orden("/fiesta votar " + (i + 1))));
 		}
 		if (vip(j) && pincha == null) {
-			botones.add(Ventanas.principal(boton("calvoscraft:fiesta/bola", "&a&lPinchar en La Pista", "&7Humo, confeti, bocina y subidones durante un minuto y medio", 244, orden("/fiesta pinchar"))));
+			botones.add(Ventanas.principal(boton("calvoscraft:fiesta/bola", "&a&lPinchar en La Pista", "&7Un minuto y medio de humo, confeti y bocina", 244, orden("/fiesta pinchar"))));
 		}
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fSuena &e" + temas.get(MusicaFiesta.suena()) + "&f. El siguiente tema empieza en " + (faltan < 60 ? faltan + " s" : faltan / 60 + " min y " + faltan % 60 + " s") + ". ¿Cuál quieres escuchar?")));
 		if (pincha != null || !vip(j)) {
