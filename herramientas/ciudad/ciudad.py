@@ -1083,7 +1083,7 @@ exec((Path(__file__).parent / "barrios.py").read_text())
 exec((Path(__file__).parent / "luces.py").read_text())
 
 # --- Barrio norte y paseos entre parcelas: se dibujan encima de la ciudad ya terminada ------------------------------
-for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "hitos.py", "ladera.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "casino.py", "alrededores.py", "postes.py", "sueltos.py"):
+for parte in ("norte.py", "paseos.py", "rincones.py", "parques.py", "hitos.py", "casita.py", "ladera.py", "tunel.py", "tunel_norte.py", "nivelar.py", "umbrales.py", "salidas.py", "puentes.py", "arboledas.py", "sur.py", "artes.py", "remate_sur.py", "casino.py", "alrededores.py", "postes.py", "sueltos.py"):
     exec((Path(__file__).parent / parte).read_text())
 
 # --- Metadatos y salida -----------------------------------------------------------------------------------

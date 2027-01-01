@@ -16,6 +16,8 @@ public final class Piano implements Instrumento {
 	private static final float FUERTE = .68F, SUAVES = -4.8F;
 	/** Hasta dónde llegan los apagadores: las más agudas se dejan sonar, como en uno de verdad. */
 	private static final int SIN_APAGADOR = 90;
+	/** En segundos: lo que tarda en caer el apagador si no entra otra nota, y lo que se juntan dos seguidas. En un teclado de ordenador, casi siempre se levanta un dedo antes de bajar el siguiente, y sin esto saldrían sueltas. */
+	private static final float LIGA = .14F, JUNTA = .045F;
 	private static final int VOCES = 56;
 	/** Lo que se espera a que se abra una grabación, en trozos, antes de darla por perdida. */
 	private static final int PACIENCIA = 90;
@@ -41,6 +43,8 @@ public final class Piano implements Instrumento {
 		double i;
 		float nivel = 1, cae = 1, izq, der;
 		boolean suelta;
+		/** En muestras, lo que falta para que caiga el apagador de una tecla ya suelta, o -1. */
+		int falta = -1;
 
 		Cuerda(short[] x, int n, double paso, float fuerza, float abre) {
 			this.x = x;
@@ -170,21 +174,22 @@ public final class Piano implements Instrumento {
 						return;
 					}
 					this.espera = 0;
+					for (Cuerda c : this.suenan) {
+						c.falta = Math.min(c.falta, Math.round(JUNTA * HZ));
+					}
 				}
 				case SUELTA -> {
 					for (Cuerda c : this.suenan) {
 						if (c.n == g.n && !c.suelta) {
 							c.suelta = true;
-							if (!this.pedal) {
-								this.apagar(c);
-							}
+							c.falta = Math.round(LIGA * HZ);
 						}
 					}
 				}
 				case PEDAL -> {
 					this.pedal = g.n > 0;
 					if (!this.pedal) {
-						this.suenan.stream().filter(c -> c.suelta).forEach(this::apagar);
+						this.suenan.stream().filter(c -> c.suelta && c.falta < 0).forEach(this::apagar);
 					}
 				}
 				default -> {
@@ -204,6 +209,11 @@ public final class Piano implements Instrumento {
 		this.hacer();
 		Arrays.fill(izq, 0, cuantas, 0);
 		Arrays.fill(der, 0, cuantas, 0);
+		for (Cuerda c : this.suenan) {
+			if (c.falta >= 0 && (c.falta -= cuantas) < 0 && !this.pedal) {
+				this.apagar(c);
+			}
+		}
 		this.suenan.removeIf(c -> !c.suma(izq, der, cuantas));
 		for (int i = 0; i < cuantas; i++) {
 			float x = Math.max(Math.abs(izq[i]), Math.abs(der[i]));
