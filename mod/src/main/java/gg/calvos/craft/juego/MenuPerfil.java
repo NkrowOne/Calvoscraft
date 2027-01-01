@@ -32,7 +32,7 @@ final class MenuPerfil extends Botonera {
 	private static final int CASILLAS = 36;
 	/** Lo que lleva de cada cosa, por el orden de {@link #principio}. */
 	static final int MISIONES = 0, SEMANALES = 1, COLECCION = 2, PROGRESOS = 3;
-	private static final String PREMIO = "Completa cuatro y recibe ¤" + Semana.EXTRA + " más y una tirada gratis en la Calvomática";
+	private static final String PREMIO = "Completa cuatro y recibe ¤" + Semana.EXTRA + " más, " + Semana.TIRADAS + " tiradas de la Calvomática y " + Semana.TRAGAPERRAS + " de las tragaperras";
 
 	/** Las páginas de Minecraft, con el mismo orden que PROGRESOS en el dibujo. */
 	private enum Pagina {
@@ -297,7 +297,7 @@ final class MenuPerfil extends Botonera {
 			UUID id = this.jugador.getUUID();
 			int van = Semana.hechas(id), bastan = Semana.BASTAN, faltan = bastan - van;
 			MenuColeccion.resumen(t, "Recompensa semanal", de(Math.min(van, bastan), bastan), faltan <= 0 ? "Semana completa" : faltan == 1 ? "Te falta una misión" : "Te faltan " + faltan + " misiones",
-				faltan <= 0 ? "El lunes habrá misiones nuevas" : "Completa cuatro de las cinco. " + quedan(), Math.min(van, bastan), bastan, "¤" + Semana.EXTRA + " y una tirada gratis en la Calvomática", "");
+				faltan <= 0 ? "El lunes habrá misiones nuevas" : "Completa cuatro de las cinco. " + quedan(), Math.min(van, bastan), bastan, "¤" + Semana.EXTRA + ", " + Semana.TIRADAS + " tiradas de la Calvomática y " + Semana.TRAGAPERRAS + " de tragaperras", "");
 		} else {
 			int[] total = this.total();
 			int pagan = logros().stream().filter(a -> !Logros.tiene(this.jugador, a)).mapToInt(MenuPerfil::paga).sum();

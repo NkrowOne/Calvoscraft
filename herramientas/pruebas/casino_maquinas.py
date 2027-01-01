@@ -12,6 +12,8 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from tiradas import EN_TIRADAS
+
 JUEGO = Path(__file__).resolve().parents[2] / "mod/src/main/java/gg/calvos/craft/juego"
 LEE = {n: (JUEGO / f"{n}.java").read_text() for n in ("Megaloot", "Veta", "Caida", "Cohete", "Torre", "Garra", "Mercado", "Caja", "../ciudad/MaquinaCohete", "../ciudad/MaquinaTorre")}
 lista = lambda j, n: [float(v) for v in re.search(r"\b" + n + r" = \{([-\d., ]+)\}", LEE[j])[1].split(",")]
@@ -42,8 +44,8 @@ def caida():
     paga = lista("Caida", "PAGA")
     filas = len(paga) - 1
     vuelve = sum(math.comb(filas, i) * v for i, v in enumerate(paga)) / 2 ** filas
-    print(f"La Caída: {vuelve:.1%}; recupera la apuesta o más, {sum(math.comb(filas, i) for i, v in enumerate(paga) if v >= 1) / 2 ** filas:.1%}")
-    assert paga == paga[::-1] and 0.84 < vuelve < 0.90
+    print(f"La Caída: {vuelve:.1%} en monedas y {vuelve + EN_TIRADAS:.1%} con las tiradas de la Calvomática; recupera la apuesta o más, {sum(math.comb(filas, i) for i, v in enumerate(paga) if v >= 1) / 2 ** filas:.1%}")
+    assert paga == paga[::-1] and 0.84 < vuelve and vuelve + EN_TIRADAS < 0.90
 
 
 def cohete():
@@ -121,5 +123,5 @@ if __name__ == "__main__":
     n, precio = miles * 1000 // 16 * 16, numero("Veta", "PRECIO")
     total, cuadrados, dan = (sum(v) for v in zip(*q))
     media, error = total / n / precio, math.sqrt(cuadrados / n - (total / n) ** 2) / math.sqrt(n) / precio
-    print(f"La Veta: {media:.1%}, con un error de {2 * error:.1%} en {n} tiradas; dan algo, {dan / n:.1%}")
-    assert 0.85 < media < 0.90
+    print(f"La Veta: {media:.1%} en monedas y {media + EN_TIRADAS:.1%} con las tiradas de la Calvomática, con un error de {2 * error:.1%} en {n} tiradas; dan algo, {dan / n:.1%}")
+    assert 0.85 < media and media + EN_TIRADAS < 0.90

@@ -28,7 +28,7 @@ public final class Economia {
 	/** Lo que se suma al primer regalo, para que quien empieza pueda pagarse el kit básico de la armería. */
 	private static final int ESTRENO = 50;
 	/** Los días que no la traen de serie, uno de cada tantos regalos lleva una tirada gratis por sorpresa. */
-	private static final int SORPRESA = 4;
+	private static final int SORPRESA = 2;
 	/** Sin hacer nada durante este tiempo, el que pasa conectado deja de contar. */
 	private static final long AUSENTE = 2 * 60 * 1000;
 	private static final int SEGUNDO = 20, MINUTO = 1200;

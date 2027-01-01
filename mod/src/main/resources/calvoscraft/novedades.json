@@ -3,7 +3,7 @@
   {
    "id": "maquinas-cohete-torre-garra",
    "version": "2.4",
-   "resumen": "tres máquinas nuevas en el Casino",
+   "resumen": "tres máquinas nuevas en el Casino y más tiradas gratis",
    "apartados": [
     {
      "icono": "calvoscraft:premio_tragaperras",
@@ -15,6 +15,19 @@
       "&eLa Garra&f cuesta &e¤30&f. Detén la pinza encima de un peluche: el dragón da &e¤1500&f, pero es el que más se escurre.",
       "Están juntas en la terraza este de la planta alta. El Cohete también te espera en la entrada, y La Torre, en la terraza oeste.",
       "Para ver los premios sin gastar monedas, haz clic en la placa de la parte de abajo."
+     ]
+    },
+    {
+     "icono": "calvoscraft:premio_tirada",
+     "dibujo": "calvomatica",
+     "titulo": "Más tiradas gratis",
+     "cambios": [
+      "La rueda del Casino tiene ahora dos casillas con &dtres tiradas gratis&f de la Calvomática.",
+      "En las tragaperras, La Veta y La Caída, una jugada puede darte además &duna tirada gratis&f de la Calvomática.",
+      "En la Calvomática salen más tiradas gratis, suyas y de las tragaperras. Las cápsulas de feria y de armas también las dan.",
+      "El regalo diario de Ivy trae &duna tirada gratis&f más a menudo.",
+      "Completa las misiones de la semana y recibe &ddos tiradas&f de la Calvomática y &dtres&f de las tragaperras.",
+      "En las tragaperras cambian dos premios por tres símbolos iguales: el de 15 veces la apuesta es ahora de 14, y el de 8 veces, de 7."
      ]
     }
    ]

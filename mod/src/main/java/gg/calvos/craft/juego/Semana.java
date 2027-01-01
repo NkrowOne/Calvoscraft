@@ -31,8 +31,10 @@ public final class Semana {
 	/** Las del vecino van primero; después, la de grupo y la del servidor. */
 	private static final int SUYAS = 3, GRUPO = 3, SERVIDOR = 4;
 	static final int TAREAS = 5, BASTAN = 4;
-	/** Lo que paga cada una, y lo que se añade, con una tirada gratis, al completar la semana. */
+	/** Lo que paga cada una, y lo que se añade, con las tiradas gratis, al completar la semana. */
 	static final int PAGA = 150, PAGA_SERVIDOR = 300, EXTRA = 100;
+	/** Las tiradas gratis de la semana completa: de la Calvomática y de las tragaperras. */
+	static final int TIRADAS = 2, TRAGAPERRAS = 3;
 	/** Para cobrar la del servidor hay que aportar, como mínimo, una de cada tantas partes de lo que toca a cada jugador. */
 	private static final int PARTE = 5;
 	/** En {@link Parcelas.Cuenta#semanaHechas}, después de los bits de cada una: la semana ya está completa y cobrada. */
@@ -401,13 +403,14 @@ public final class Semana {
 			Parcelas.anotar("Misiones semanales", paga);
 			if (semana) {
 				c.semanaHechas |= COMPLETA;
-				c.fichas++;
+				c.fichas += TIRADAS;
+				c.suerteTiradas += TRAGAPERRAS;
 				if (++c.semanas == PARA_TITULO) {
 					c.titulos.add(CURRANTE.clave());
 				}
 			}
 		});
-		String premio = "&e+¤" + paga + (semana ? " &fy &duna tirada gratis &fen la Calvomática. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
+		String premio = "&e+¤" + paga + (semana ? "&f, &d" + TIRADAS + " tiradas gratis &fen la Calvomática y &d" + TRAGAPERRAS + " &fen las tragaperras. " : "&f. "), hecho = i == SERVIDOR ? "&aHas participado en la misión del servidor. " : "&aMisión semanal completada: &f" + que(i) + ". ";
 		int semanas = Parcelas.cuenta(id).semanas;
 		if (semana) {
 			hecho += "&a&lSemana completada. ";

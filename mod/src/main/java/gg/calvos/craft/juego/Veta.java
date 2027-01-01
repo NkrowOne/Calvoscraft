@@ -196,7 +196,7 @@ public final class Veta {
 		if (caja == null) {
 			return;
 		}
-		Tirada t = new Tirada(j.getUUID(), pasos, caja);
+		Tirada t = new Tirada(j.getUUID(), pasos, caja.sorpresa());
 		TIRADAS.put(m, t);
 		t.sigue.add(() -> {
 			m.vaciar();
@@ -280,6 +280,9 @@ public final class Veta {
 		}
 		if (j != null) {
 			Maquinas.ensenar(j, t.gana == 0 ? "&7Sin premio" : t.gana == PRECIO ? "&fRecuperas tus &e¤" + PRECIO : t.gana < PRECIO ? "&fRecuperas &e¤" + t.gana : "&aHas ganado &e¤" + Texto.numero(t.gana));
+		}
+		if (t.caja.conSorpresa()) {
+			Suerte.ensenarSorpresa(t.quien, m.arriba());
 		}
 	}
 
