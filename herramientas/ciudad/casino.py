@@ -45,18 +45,20 @@ for x in range(-43, 43):
 # --- Las dos alas: los soportales pasan a ser parte de la sala -----------------------------------------------------------------------------------
 LINEA = [(c - 2, c - 1, c, c + 1) for c in ARCOS_ALA]
 vano = {u: c for c in ARCOS_ALA for u in range(c - 2, c + 2)}  # las columnas de bloques que caen delante de una ventana
-PILARES = (22, 27, 34)
-pilares = lambda sg, z: PILARES if sg < 0 else (22, 27, 33) if z < 400 else (25, 34)  # al este dejan sitio a las mesas
+PILARES = (22, 27, 33)  # al oeste, pilastras pegadas al muro, entre máquina y máquina: el centro queda libre
+pilares = lambda sg, z: PILARES if sg < 0 or z < 400 else (25, 34)  # al este dejan sitio a las mesas
 
 
-def suelo_sala(u, z):
-    """Alfombra granate con rombos en el centro, filete dorado y tarima oscura junto a los muros."""
+def suelo_sala(u, z, oeste=False):
+    """Alfombra granate con rombos en el centro, filete dorado y tarima oscura junto a los muros. Al oeste, toda la tarima es clara."""
     d = min(u - 15, 39 - u, z - 389, 410 - z)
     if 397 <= z <= 402:
         rombo = abs((u - 15) % 6 - 2.5) + abs(z - 399.5)
         return "yellow_terracotta" if z in (397, 402) or rombo == 1 else "red_wool" if rombo in (2, 3) and 398 <= z <= 401 else GRANA
     if d == 0:
         return NEGRO_
+    if oeste:
+        return VIGA("x") if z in (396, 403) else "stripped_oak_log[axis=x]" if z in (392, 407) else "oak_planks"
     if 392 <= z <= 395 or 404 <= z <= 407:
         return "polished_blackstone" if (u + z) % 2 else "polished_deepslate"
     if z in (396, 403):
@@ -70,19 +72,20 @@ for sg in (1, -1):
         for z in range(389, 411):
             for y in range(P + 1, P + 9):
                 L.pon(X_(u), y, z, "air")
-            L.pon(X_(u), P, z, suelo_sala(u, z))
-            # Techo de madera con vigas; en el centro de cada casetón, un paño granate.
-            viga_x, viga_z = z in (392, 395, 404, 407), u in (16, *pilares(sg, z), 38)
-            L.pon(X_(u), P + 9, z, GRANA if 396 < z < 403 and not any(abs(u - q) < 2 for q in (16, *pilares(sg, z), 38)) else TABLA)
+            L.pon(X_(u), P, z, suelo_sala(u, z, sg < 0))
+            # Techo de madera con vigas; en el centro de cada casetón, un paño granate. Al oeste, los casetones son claros.
+            viga_x, viga_z = z in ((391, 396, 403, 408) if sg < 0 else (392, 395, 404, 407)), u in (16, *pilares(sg, z), 38)
+            L.pon(X_(u), P + 9, z, GRANA if 396 < z < 403 and not any(abs(u - q) < 2 for q in (16, *pilares(sg, z), 38)) else CREMA if sg < 0 else TABLA)
             if viga_x or viga_z:
                 L.pon(X_(u), P + 8, z, VIGA("x" if viga_x else "z"))
     # Forro de los muros: zócalo de madera, listón y tela granate. Se interrumpe en las ventanas y en los pasos.
+    zocalo = "spruce_planks" if sg < 0 else TABLA
     for z, muro in ((389, 388), (410, 411)):
         for u in range(15, 40):
             c = vano.get(u)
             if c is None:
                 for y in range(P + 1, P + 9):
-                    L.pon(X_(u), y, z, TABLA if y < P + 3 else VIGA("x") if y in (P + 3, P + 8) else GRANA)
+                    L.pon(X_(u), y, z, zocalo if y < P + 3 else VIGA("x") if y in (P + 3, P + 8) else GRANA)
                 continue
             puerta = c == 25 and muro == 388
             ciega = sg > 0 and muro == 411 and c >= 31  # detrás de la barra no hay ventana
@@ -92,7 +95,7 @@ for sg in (1, -1):
                 if ciega:
                     L.pon(X_(u), y, muro, TABLA if y != P + 4 else VIGA("x"))
                 elif not puerta:
-                    L.pon(X_(u), y, muro, TABLA if y < P + 3 else VIGA("x") if y == P + 3 else "glass_pane")
+                    L.pon(X_(u), y, muro, zocalo if y < P + 3 else VIGA("x") if y == P + 3 else "glass_pane")
             L.pon(X_(u), P + 8, z, VIGA("x"))
             L.pon(X_(u), P + 7, z, "red_wool")  # cortinas recogidas a los lados
             if u in (c - 2, c + 1):
@@ -103,7 +106,7 @@ for sg in (1, -1):
         for y in range(P + 1, P + 9):
             if z in (389, 390, 391, 408, 409, 410) and not hay(X_(40), y, z):
                 L.pon(X_(40), y, z, CREMA)
-            tela = TABLA if y < P + 3 else VIGA("z") if y in (P + 3, P + 8) else GRANA
+            tela = zocalo if y < P + 3 else VIGA("z") if y in (P + 3, P + 8) else GRANA
             hueco_o = 397 <= z <= 402 and math.hypot(z + 0.5 - 400, max(0, y + 0.5 - P - 5)) < 3
             hueco_e = 398 <= z <= 401 and y < P + 7 or z in (394, 395, 404, 405) and P + 4 <= y < P + 8
             if not hueco_e:
@@ -114,8 +117,14 @@ for sg in (1, -1):
                 L.pon(X_(15), y, z, tela)
         if z in (394, 395, 404, 405) and not hay(X_(40), P + 3, z):
             L.pon(X_(40), P + 3, z, VIGA("z"))
+        if sg < 0 and (391 <= z <= 396 or 403 <= z <= 408):  # a los lados del paso a la rotonda, un paño claro entre dos listones: el fondo de las dos La Caída
+            for y in range(P + 1, P + 8):
+                L.pon(X_(15), y, z, VIGA("y") if z in (391, 396, 403, 408) else CREMA)
     # Pilares de madera con basa y capitel dorados, en las dos filas que separan la sala de las galerías.
-    for u, tramo in [(u, range(392, 396)) for u in pilares(sg, 392)] + [(u, range(404, 408)) for u in pilares(sg, 404)]:
+    for u, z in [(u, z) for u in PILARES for z in (390, 409)] if sg < 0 else ():
+        for y in range(P + 1, P + 9):
+            L.pon(X_(u), y, z, ORO if y in (P + 1, P + 7) else VIGA("y"))
+    for u, tramo in [(u, range(392, 396)) for u in pilares(sg, 392)] + [(u, range(404, 408)) for u in pilares(sg, 404)] if sg > 0 else ():
         for z in tramo:
             if z in (394, 405):
                 for y in range(P + 1, P + 9):
@@ -133,12 +142,12 @@ for sg in (1, -1):
             L.pon(X_(u + i), P + 7, 399 + k, "lantern[hanging=true]")
 
 
-def panel(sg, u0, u1, z, alto_=5):
+def panel(sg, u0, u1, z, alto_=5, base=P):
     """Mampara de madera y tela con marco dorado: el fondo de una mesa. A los dos lados se ve igual."""
     for u in range(u0, u1 + 1):
         for j in range(1, alto_ + 1):
             canto = u in (u0, u1) or j == alto_
-            uno(sg, u, P + j, z, (ORO if u in (u0, u1) and j == alto_ else VIGA("x") if j == alto_ else VIGA("y")) if canto else TABLA if j == 1 else GRANA)
+            uno(sg, u, base + j, z, (ORO if u in (u0, u1) and j == alto_ else VIGA("x") if j == alto_ else VIGA("y")) if canto else TABLA if j == 1 else GRANA)
 
 
 def macetero(sg, u, z, alto_=2):
@@ -155,12 +164,12 @@ def sofa(sg, u0, u1, z, mira):
         uno(sg, u, P + 1, z, f"mangrove_stairs[facing={md.OPUESTO[mira]},half=bottom,shape=straight]")
 
 
-# --- Ala oeste: las tragaperras, de tres en tres y espalda con espalda, y La Veta --------------------------------------------------------------------
+# --- Ala oeste: las tragaperras, en dos filas pegadas a los muros, con un bloque entre una y otra y el centro libre; frente a la puerta, La Veta ------
 apuestas = {t: int(a) for t, a in re.findall(r'new Tema\("(\w+)", (\d+)', (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Suerte.java").read_text())}
 MATERIAL = {"clasica": ("azul", "oro"), "animales": ("rojo", "oro"), "materiales": ("oro", "oro"), "objetos": ("luz", "luz"), "creeper": ("luz", "luz"), "oceano": ("azul", "luz"), "nether": ("rojo", "rojo")}
 meta["suerte"] = {"maquinas": []}
-for z, giro, temas in ((395, 0, ("clasica", "animales", "materiales")), (393, 180, ("clasica", "oceano", "objetos")), (405, 180, ("animales", "clasica", "creeper")), (407, 0, ("materiales", "oceano", "nether"))):
-    for u, tema in zip((17, 19, 21), temas):
+for z, giro, temas in ((391, 0, ("clasica", "animales", "objetos", "oceano", "clasica", "materiales")), (409, 180, ("materiales", "clasica", "creeper", "animales", "nether", "oceano"))):
+    for u, tema in zip((18, 21, 29, 32, 35, 38), temas):
         for x in (-u - 1, -u):
             for k in (z - 1, z):
                 for y in range(3):
@@ -168,18 +177,27 @@ for z, giro, temas in ((395, 0, ("clasica", "animales", "materiales")), (393, 18
         L.pon(-u, P + 5, z, "light[level=13]")
         meta["suerte"]["maquinas"].append({"x": -u, "y": P + 1, "z": z, "giro": giro, "tema": tema, "apuesta": apuestas[tema]})
 casino = meta["casino"] = {"megaloot": [], "veta": [], "caidas": [], "veintiuna": [], "ruletas": []}
-for z, giro, fondo_ in ((394, 0, 392), (406, 180, 407)):
-    panel(-1, 28, 33, fondo_, 6)
-    choca_giro(-31, z, giro, 4, 2, 4, "tablas")
-    casino["veta"].append({"x": -31, "y": P + 1, "z": z, "giro": giro})
-    L.pon(-31, P + 6, z + (2 if giro == 0 else -2), "light[level=14]")
-sofa(-1, 28, 33, 391, "north")
-sofa(-1, 28, 33, 408, "south")
-for z, giro, fondo_ in ((392, 0, 391), (408, 180, 408)):  # al fondo, junto a la salida al jardín, otras dos de La Caída
-    panel(-1, 35, 38, fondo_, 7)
-    choca_giro(-37, z, giro, 4, 1.42, 5, "tablas")
-    casino["caidas"].append({"x": -37, "y": P + 1, "z": z, "giro": giro})
-    L.pon(-37, P + 7, z + (2 if giro == 0 else -3), "light[level=14]")
+
+
+def maquina(cual, x, y, z, giro, fondo_=None):
+    """La Veta («veta») o La Caída («caidas»). `x`, `z`: su centro. `giro`: 0, mira al sur; 90, al oeste; 180, al norte. `fondo_`: la fila de la mampara que lleva detrás, si la lleva."""
+    alto_, hondo = (4, 2) if cual == "veta" else (5, 1.42)
+    if fondo_ is not None:
+        panel(1 if x > 0 else -1, abs(x) - 2, abs(x) + 1, fondo_, alto_ + 2, y - 1)
+    choca_giro(x, z, giro, 4, hondo, alto_, "tablas", y)
+    casino[cual].append({"x": x, "y": y, "z": z, "giro": giro})
+    dx, dz = {0: (0, 2), 90: (-3, 0), 180: (0, -3)}[giro]
+    L.pon(x + dx, y + alto_ + 1, z + dz, "light[level=14]")
+
+
+maquina("veta", -25, P + 1, 409, 180, 410)
+for z in (394, 406):  # una a cada lado del paso a la rotonda, mirando a la sala
+    maquina("caidas", -16, P + 1, z, 90)
+for u in range(17, 39, 3):  # luz baja y repartida: la de los faroles no llega al suelo, y con sombreadores las dos alas quedaban a oscuras
+    for z in (394, 399, 405):
+        L.si_libre(-1 - u, P + 3, z, "light[level=15]")
+    for z in (397, 402):
+        L.si_libre(u, P + 3, z, "light[level=15]")
 
 # --- Ala este: tres mesas de Veintiuna, una ruleta y la barra; hay más mesas en las terrazas ------------------------------------------------------------
 def veintiuna(x, y, z, giro, lejos_=1.65):
@@ -372,11 +390,11 @@ for sg in (1, -1):
                 L.pon(X_(u + i), PA + 1, z, "spruce_planks")
                 L.pon(X_(u + i), PA + 2, z, ("flowering_azalea_leaves" if i == 1 else "azalea_leaves") + HOJA)
             L.pon(X_(u + 1), PA + 3, z, "azalea_leaves" + HOJA)
-    for u, z in ((34, 394), (34, 405)) if sg < 0 else ((20, 394), (27, 394)):
-        for z in (z,):
-            md.sombrilla(L, X_(u), PA + 1, z, "red")
-            for i, mira in ((-2, "west"), (2, "east")):
-                L.si_libre(X_(u) + i, PA + 1, z, f"mangrove_stairs[facing={mira},half=bottom,shape=straight]")
+    for u, z in ((34, 405),) if sg < 0 else ((20, 394), (27, 394)):
+        md.sombrilla(L, X_(u), PA + 1, z, "red")
+        for i, mira in ((-2, "west"), (2, "east")):
+            L.si_libre(X_(u) + i, PA + 1, z, f"mangrove_stairs[facing={mira},half=bottom,shape=straight]")
+maquina("veta", -35, PA + 1, 393, 0, 391)  # la otra La Veta, al aire libre
 toldo(-1, 17, 30, 391, 396)
 for u in (20, 27):
     veintiuna(-1 - u, PA + 1, 393.75, 0)

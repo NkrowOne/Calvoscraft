@@ -15,6 +15,7 @@ from PIL import Image, ImageDraw
 
 from escultor import Escultura, giro
 from esculpir_suerte import APAGADA, ENCENDIDA, ORO, con_bombillas, fuente, guardar, lamina, texto
+from generar_rotulos import arista, contornos, simplifica
 
 EJE = (0, 24, 0)
 GRANATE = dict(c=(126, 24, 34), brillo=0.35, fino=20)
@@ -52,23 +53,21 @@ def recorte(im):
     return im
 
 
-def canto(im, k=0.42):
-    """La misma silueta en oscuro: varias juntas, detrás, hacen el grosor."""
-    q = np.array(im).astype(float)
-    q[..., :3] *= k
-    return Image.fromarray(q.astype(np.uint8))
-
-
-def rotulo(ruta, t, w, h, alto, filo, grueso=2.4, capas=4, fotos=None):
-    """Letras sueltas con grosor: pocas láminas recortadas. w y h, en píxeles; siempre mide 48 puntos de ancho."""
+def rotulo(ruta, t, w, h, alto, filo, grueso=2.4, canto=(172, 106, 34), fotos=None):
+    """Letras sueltas y macizas: el dibujo delante y un canto liso que sigue su silueta, como los rótulos de los comercios. Van contra un muro: sin espalda. No darles grosor repitiendo el dibujo: de lado se ven los huecos. w y h, en píxeles; siempre mide 48 puntos de ancho."""
     im = recorte(dorado(t, w, h, alto, filo))
-    x, y = 24, 24 * h / w
+    x, y, paso = 24, 24 * h / w, 48 / w
     l = [lamina(-grueso, -x, 24 - y, x, 24 + y, "t", EJE)]
-    for i in range(1, capas + 1):
-        q = lamina(-grueso + grueso * i / capas, -x, 24 - y, x, 24 + y, "c", EJE)
-        q["light_emission"] = 0
-        l.append(q)
-    guardar(ruta, l, {"t": im, "c": canto(im)})
+    # Mira hacia z negativa: la x del dibujo va al revés que la del modelo, así que cada vuelta se recorre también al revés.
+    u = lambda q: (8 + x - q[0] * paso, 8 + y - q[1] * paso)
+    for v in contornos(im):
+        if abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(v, v[1:] + v[:1]))) / 2 < 12:
+            continue  # motas de la letra: el canto ni se vería
+        v = [u(q) for q in simplifica(v, 1)[::-1]]
+        for p, q in zip(v, v[1:] + v[:1]):
+            e, cara = arista(*p, *q, 8 - grueso, 8, 0.03)
+            l.append({**e, "faces": {cara: {"uv": [0, 0, 16, 16], "texture": "#c"}}})
+    guardar(ruta, l, {"t": im, "c": Image.new("RGBA", (4, 4), (*canto, 255))})
     if fotos:
         im.save(f"{fotos}/{ruta.split('/')[1]}.png")
 
