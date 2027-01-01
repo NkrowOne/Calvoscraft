@@ -2131,11 +2131,38 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/puesto_agotado0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue3ea"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_agotado1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue3eb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_agotado2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue3ec"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/puesto_confirma0_0.png",
    "height": 11,
    "ascent": -39,
    "chars": [
-    "\ue3ea"
+    "\ue3ed"
    ]
   },
   {
@@ -2144,7 +2171,7 @@
    "height": 11,
    "ascent": -39,
    "chars": [
-    "\ue3eb"
+    "\ue3ee"
    ]
   },
   {
@@ -2153,7 +2180,7 @@
    "height": 11,
    "ascent": -75,
    "chars": [
-    "\ue3ec"
+    "\ue3ef"
    ]
   },
   {
@@ -2162,7 +2189,7 @@
    "height": 11,
    "ascent": -75,
    "chars": [
-    "\ue3ed"
+    "\ue3f0"
    ]
   },
   {
@@ -2171,7 +2198,7 @@
    "height": 11,
    "ascent": -111,
    "chars": [
-    "\ue3ee"
+    "\ue3f1"
    ]
   },
   {
@@ -2180,7 +2207,7 @@
    "height": 11,
    "ascent": -111,
    "chars": [
-    "\ue3ef"
+    "\ue3f2"
    ]
   },
   {
@@ -2189,7 +2216,7 @@
    "height": 40,
    "ascent": 36,
    "chars": [
-    "\ue3f0\ue3f1\ue3f2\ue3f3\ue3f4\ue3f5\ue3f6\ue3f7\ue3f8"
+    "\ue3f3\ue3f4\ue3f5\ue3f6\ue3f7\ue3f8\ue3f9\ue3fa\ue3fb"
    ]
   }
  ]

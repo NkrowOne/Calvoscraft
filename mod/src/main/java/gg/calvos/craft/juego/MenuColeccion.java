@@ -8,6 +8,7 @@ import gg.calvos.craft.juego.Coleccion.Apartado;
 import gg.calvos.craft.juego.Coleccion.Estado;
 import gg.calvos.craft.juego.Coleccion.Grupo;
 import gg.calvos.craft.juego.Coleccion.Pieza;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -237,6 +238,11 @@ final class MenuColeccion extends Compras {
 		return this.entero() && this.apartado == Apartado.TITULOS && this.visibles().size() <= 8;
 	}
 
+	/** Sin pestañas encima, las grandes empiezan en su sitio, una fila más arriba. */
+	private boolean subidas() {
+		return this.entero() && this.grandes() && this.grupos.size() == 1;
+	}
+
 	/** Cuántas columnas ocupa cada pieza. */
 	private int celdas() {
 		return this.anchas() ? 4 : this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
@@ -255,6 +261,11 @@ final class MenuColeccion extends Compras {
 			r |= (int) ((color >> i & 255) * 0.38 + (TARJETA >> i & 255) * 0.62) << i;
 		}
 		return r;
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color(this.apartado == null ? "coleccion" : this.apartado.name().toLowerCase(Locale.ROOT));
 	}
 
 	@Override
@@ -278,7 +289,7 @@ final class MenuColeccion extends Compras {
 			int van = (int) m.values().stream().filter(x -> x).count();
 			resumen(t, "Tu colección", van + " de " + m.size(), van == m.size() ? "Colección completa" : "Te faltan " + (m.size() - van) + " premios", "Se consiguen con misiones, eventos y monedas", van, m.size(),
 				LAMINA.recortar("Título: " + this.ahora(Apartado.TITULOS, this.piezas(Apartado.TITULOS)), 6.6, 148), "");
-			return t.append(Pie.volver(this.entero()));
+			return t.append(Pie.volver(this.entero(), this.tono()));
 		}
 		this.dibujarPiezas(t);
 		if (this.grupos.size() > 1) {
@@ -287,7 +298,7 @@ final class MenuColeccion extends Compras {
 				int g = this.primera() + i;
 				String nombre = this.grupos.get(g).nombre();
 				boolean cabe = LAMINA.ancho(nombre, 5.8) <= ancho - 7;
-				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, CLARO))
+				t.append(LAMINA.en(objeto("pestanas").getAsJsonArray(String.valueOf(n)).get(g == this.grupo ? 1 : 0).getAsString(), IZQUIERDA + i * ancho, ancho, g == this.grupo ? CLARO : Pie.claro(this.tono())))
 					.append(LAMINA.centrar(cabe ? "coleccion_pestana" : "coleccion_pestana_chica", cabe ? 5.8 : 5, IZQUIERDA + (i + 0.5) * ancho, LAMINA.recortar(nombre, cabe ? 5.8 : 5, ancho - 6), g == this.grupo ? MenuMisiones.TINTA : CLARO));
 			}
 		}
@@ -304,7 +315,7 @@ final class MenuColeccion extends Compras {
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
-			int f = i / columnas, x = desde + i % columnas * ancho, tono = p.suya() ? CLARO : OSCURO;
+			int f = i / columnas + (this.subidas() ? 2 : 0), x = desde + i % columnas * ancho, tono = p.suya() ? CLARO : OSCURO;
 			t.append(LAMINA.en(marcos.get(f).getAsJsonArray().get(p.estado().ordinal() * 2 + (p == this.pieza ? 1 : 0)).getAsString(), x, ancho, CLARO));
 			boolean titulo = p.clave().startsWith("titulo/"), solo = titulo && (this.apartado == Apartado.TITULOS || LAMINA.ancho(p.nombre(), 6.2) > 32);
 			if (grandes) {
@@ -313,7 +324,8 @@ final class MenuColeccion extends Compras {
 				} else {
 					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("titulos").get(f).getAsString(), x + 11, 32, tono));
 				}
-				t.append(LAMINA.centrar("coleccion_nombre_grande" + f, 5.8, x + 27, LAMINA.recortar(p.nombre(), 5.8, 48), p.color()));
+				boolean menor = LAMINA.ancho(p.nombre(), 5.8) > 48 && LAMINA.ancho(p.nombre(), 5) <= 48;
+				t.append(LAMINA.centrar("coleccion_nombre_" + (menor ? "chico" : "grande") + f, menor ? 5 : 5.8, x + 27, menor ? p.nombre() : corto(p.nombre(), 5.8, 48, 1), p.color()));
 				continue;
 			}
 			if (anchas) {
@@ -333,16 +345,25 @@ final class MenuColeccion extends Compras {
 				} else if (solo) {
 					t.append(LAMINA.centrar(letra, 6.2, x + 27, LAMINA.recortar(p.nombre(), 6.2, 48), p.color()));
 				} else {
-					List<String> partes = LAMINA.ancho(p.nombre(), 6.2) <= 33 ? List.of() : LAMINA.partir(p.nombre(), 5.4, 34);
+					List<String> partes = LAMINA.ancho(p.nombre(), 6.2) <= 33 ? List.of() : LAMINA.partir(corto(p.nombre(), 5.4, 34, 2), 5.4, 34);
 					if (partes.isEmpty()) {
 						t.append(LAMINA.escribir(letra, 6.2, x + 19, p.nombre(), p.color()));
 					}
 					for (int k = 0; k < Math.min(2, partes.size()); k++) {
-						t.append(LAMINA.escribir(letra.replace("ficha", "doble") + "_" + k, 5.4, x + 19, LAMINA.recortar(k == 1 && partes.size() > 2 ? partes.get(1) + "……" : partes.get(k), 5.4, 34), p.color()));
+						t.append(LAMINA.escribir(letra.replace("ficha", "doble") + "_" + k, 5.4, x + 19, LAMINA.recortar(partes.get(k), 5.4, 34), p.color()));
 					}
 				}
 			}
 		}
+	}
+
+	/** El nombre, sin sus últimas palabras si no cabe en esas líneas: entero se lee en la ficha. */
+	private static String corto(String nombre, double alto, double ancho, int lineas) {
+		String n = nombre;
+		while (LAMINA.partir(n, alto, ancho).size() > lineas && n.indexOf(' ') > 0) {
+			n = n.substring(0, n.lastIndexOf(' ')).replaceAll("( (de|del|la|las|el|los|con|y|a|en))+$", "");
+		}
+		return n;
 	}
 
 	private void dibujarFicha(MutableComponent t) {
@@ -359,12 +380,19 @@ final class MenuColeccion extends Compras {
 			t.append(LAMINA.en(LAMINA.datos.get("disco").getAsString(), FOTO, ANCHO_FOTO, apagar(p.color())))
 				.append(LAMINA.en(objeto("vistas").get(p.clave()).getAsString(), FOTO + 1, ANCHO_FOTO - 3, CLARO));
 		}
-		t.append(LAMINA.escribir("coleccion_nombre", 8.6, TEXTO, LAMINA.recortar(p.nombre(), 8.6, HUECO), p.color()));
-		List<String> l = LAMINA.partir(p.que(), 6.2, HUECO);
+		explicar(t, p.nombre(), p.color(), p.que(), p.pie(), p.suya());
+	}
+
+	/** Lo que se lee a la derecha del dibujo, en la ficha de lo elegido: cómo se llama, qué es y, abajo, si ya es suyo o cómo se consigue. */
+	static void explicar(MutableComponent t, String nombre, int color, String que, String pie, boolean suyo) {
+		double alto = LAMINA.ancho(nombre, 8.6) <= HUECO ? 8.6 : LAMINA.ancho(nombre, 7.4) <= HUECO ? 7.4 : 6.4;
+		List<String> n = LAMINA.partir(nombre, alto, HUECO), l = new ArrayList<>(n.subList(1, n.size()));
+		t.append(LAMINA.escribir("coleccion_nombre" + (alto > 8 ? "" : alto > 7 ? "_mediano" : "_menudo"), alto, TEXTO, LAMINA.recortar(n.getFirst(), alto, HUECO), color));
+		l.addAll(LAMINA.partir(que.replace('\n', ' '), 6.2, HUECO));
 		for (int i = 0; i < Math.min(3, l.size()); i++) {
-			t.append(LAMINA.escribir("coleccion_que" + i, 6.2, TEXTO, i == 2 && l.size() > 3 ? LAMINA.recortar(l.get(i) + "……", 6.2, HUECO) : l.get(i), SUAVE));
+			t.append(LAMINA.escribir("coleccion_que" + i, 6.2, TEXTO, i == 2 && l.size() > 3 ? LAMINA.recortar(l.get(i) + "……", 6.2, HUECO) : l.get(i), i < n.size() - 1 ? color : SUAVE));
 		}
-		t.append(LAMINA.escribir("coleccion_pie", 6.6, TEXTO, LAMINA.recortar(p.pie(), 6.6, HUECO), p.suya() ? VERDE : ORO));
+		t.append(LAMINA.escribir("coleccion_pie", 6.6, TEXTO, LAMINA.recortar(pie, 6.6, HUECO), suyo ? VERDE : ORO));
 	}
 
 	/** La ficha de una lista: cuánto se lleva de todo, con su barra. */
@@ -404,7 +432,7 @@ final class MenuColeccion extends Compras {
 			return;
 		}
 		boolean ancho = this.entero();
-		int celdas = this.celdas(), columnas = this.anchas() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho ? 18 : 9;
+		int celdas = this.celdas(), columnas = this.anchas() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho && !this.subidas() ? 18 : 9;
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
@@ -414,7 +442,7 @@ final class MenuColeccion extends Compras {
 			}
 			int paso = this.anchas() ? 83 : this.chicas() ? 36 : 54;
 			this.boton(primero + i % columnas * (this.anchas() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
-				IZQUIERDA + (this.anchas() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, 53.9 + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
+				IZQUIERDA + (this.anchas() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, (this.subidas() ? 35.9 : 53.9) + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
 		}
 		if (this.grupos.size() > 1) {
 			int n = this.cuantas(), casillas = (ancho ? 9 : 6) / n, mide = 166 / n;

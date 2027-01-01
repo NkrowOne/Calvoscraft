@@ -69,7 +69,7 @@ public final class BotonesDibujados {
 		return nombre == null ? null : Marca.leer(nombre).get("boton");
 	}
 
-	/** El botón dibujado en ese punto cuando no cae en ningún hueco: entre las filas del inventario y la de la mano hay una franja sin ellos, y un botón grande la cruza por el centro. */
+	/** El botón dibujado en ese punto cuando no cae en ningún hueco o cae en uno vacío: entre las filas del inventario y la de la mano hay una franja sin ellos, y dos botones iguales se reparten la casilla del centro. */
 	public static Slot entreHuecos(AbstractContainerScreen<?> pantalla, double x, double y) {
 		if (!MenusPropios.es(pantalla)) {
 			return null;

@@ -72,6 +72,11 @@ final class MenuBuzon extends Compras {
 	}
 
 	@Override
+	protected int tono() {
+		return Titulos.color(Paqueteria.FIGURA);
+	}
+
+	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
 			return Texto.de("&0&lMi buzón");
