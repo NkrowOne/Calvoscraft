@@ -3,6 +3,7 @@ package gg.calvos.craft.mixin;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.cliente.Contenedores;
 import gg.calvos.craft.cliente.Recipiente;
+import gg.calvos.craft.cliente.Sociales;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -27,14 +28,14 @@ abstract class GuiGraphicsExtractorMixin {
 
 	@Inject(method = "blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$piezaPropia(RenderPipeline modo, Identifier cual, int x, int y, int w, int h, int color, CallbackInfo ci) {
-		if (Recipiente.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h)) {
+		if (Recipiente.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h) || Sociales.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h)) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIIII)V", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$partePropia(RenderPipeline modo, Identifier cual, int ancho, int alto, int u, int v, int x, int y, int w, int h, int color, CallbackInfo ci) {
-		if (Recipiente.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h)) {
+		if (Recipiente.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h) || Sociales.pieza((GuiGraphicsExtractor) (Object) this, cual, x, y, w, h)) {
 			ci.cancel();
 		}
 	}

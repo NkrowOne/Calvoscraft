@@ -5,7 +5,9 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -105,7 +107,12 @@ final class Pintor {
 
 	/** Tapa las cuatro esquinas de un cuadrado para que parezca redondeado. */
 	private void esquinas(float x, float y, float lado, float radio, int color) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + lado, y + lado, radio, -1, 1 / this.escala, this.color(color), this.color(color), false));
+		this.esquinas(x, y, lado, lado, radio, color, color);
+	}
+
+	/** Las de un rectángulo, sobre un fondo que cambia de un color a otro hacia abajo. */
+	void esquinas(float x, float y, float w, float h, float radio, int desde, int hasta) {
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, radio, -1, 1 / this.escala, this.color(desde), this.color(hasta), false));
 	}
 
 	private void poner(GuiElementRenderState f) {
@@ -274,6 +281,29 @@ final class Pintor {
 		this.g.text(this.letra, c, 0, -7, this.color(color), false);
 		this.g.pose().popMatrix();
 		return true;
+	}
+
+	/** Un texto en varias líneas; si no cabe en esas, la última acaba en puntos suspensivos. */
+	List<String> partir(String cual, String t, float ancho, int lineas) {
+		List<String> l = new ArrayList<>();
+		String queda = t;
+		while (!queda.isEmpty()) {
+			if (l.size() == lineas - 1 || this.mide(cual, queda) <= ancho) {
+				l.add(this.recortar(cual, queda, ancho));
+				break;
+			}
+			int corte = queda.length();
+			while (corte > 0 && this.mide(cual, queda.substring(0, corte)) > ancho) {
+				corte = queda.lastIndexOf(' ', corte - 1);
+			}
+			if (corte <= 0) {
+				l.add(this.recortar(cual, queda, ancho));
+				break;
+			}
+			l.add(queda.substring(0, corte));
+			queda = queda.substring(corte + 1);
+		}
+		return l;
 	}
 
 	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */

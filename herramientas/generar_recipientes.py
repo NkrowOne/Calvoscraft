@@ -221,6 +221,34 @@ def volver():
     return h.lista()
 
 
+def bocadillo():
+    """Los mensajes de un jugador: un bocadillo con dos renglones."""
+    h = Hoja(12, 12)
+    h.caja(0.6, 1.2, 10.8, 7.6, 2.1, BLANCO)
+    h.forma([(2.5, 8.2), (6.1, 8.2), (2.7, 11.5)], BLANCO, 0.2)
+    h.quitar(lambda d, k: [d.rounded_rectangle((2.9 * k, y * k, hasta * k, (y + 1.05) * k), 0.5 * k, fill=255) for y, hasta in ((3.5, 9.1), (5.6, 7.3))])
+    return h.lista()
+
+
+def callado():
+    """Lo mismo, tachado: no se ven."""
+    h = Hoja(12, 12)
+    h.caja(0.6, 1.2, 10.8, 7.6, 2.1, BLANCO)
+    h.forma([(2.5, 8.2), (6.1, 8.2), (2.7, 11.5)], BLANCO, 0.2)
+    h.quitar(lambda d, k: d.line((0.6 * k, 0.1 * k, 11.9 * k, 11.4 * k), fill=255, width=round(3.5 * k)))
+    h.quitar(lambda d, k: d.polygon([(0, 0), (1.2 * k, 0), (0, 1.2 * k)], fill=255))
+    h.poner(h.mascara(lambda d, k: [d.line((1.0 * k, 0.9 * k, 11.1 * k, 11.0 * k), fill=255, width=round(1.45 * k)), *(d.ellipse(((a - 0.72) * k, (a - 0.72 - 0.1) * k, (a + 0.72) * k, (a + 0.72 - 0.1) * k), fill=255) for a in (1.0, 11.1))]), BLANCO)
+    return h.lista()
+
+
+def bandera():
+    """Denunciar a alguien."""
+    h = Hoja(12, 12)
+    h.caja(1.7, 0.7, 1.6, 10.8, 0.75, BLANCO)
+    h.forma([(3.9, 1.3), (6.3, 1.0), (8.2, 1.7), (10.9, 1.3), (10.9, 6.6), (8.2, 7.0), (6.3, 6.3), (3.9, 6.6)], BLANCO, 0.25)
+    return h.lista()
+
+
 def cuenco():
     """La silueta de lo que va en la casilla del cuenco."""
     h = Hoja(16, 16)
@@ -279,7 +307,7 @@ def vapor():
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, mochila, marca, volver, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, mochila, marca, volver, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:

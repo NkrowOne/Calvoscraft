@@ -265,6 +265,9 @@ public final class Recetario {
 		if (conLetra && caben > 0) {
 			p.texto("gruesa_13", clase.donde, 2 * x + 1, 2 * y + 22.5F, t.rotulo);
 			x += letra;
+		} else if (clases > 0 && caben > 0) {
+			// Sin sitio para las palabras, una línea los separa de las clases de receta.
+			p.caja(2 * x - 9, 2 * y + 3, 1.5F, 30, .7F, ARGB.color(150, t.filo));
 		}
 		for (int i = 0; i < n; i++) {
 			if (i >= caben) {
@@ -304,7 +307,7 @@ public final class Recetario {
 			String nombre = resultado(receta);
 			float izquierda = a + 2 * receta.getRectWithBorder().getWidth() + 4, cabe = a + c - 12 - izquierda - (botones ? 0 : 2 * BOTON + 6);
 			int lineas = Math.max(1, (int) ((d - 16 - (botones ? 2 * BOTON + 4 : 0)) / 15));
-			List<String> trozos = partir(p, nombre, cabe, Math.min(3, lineas));
+			List<String> trozos = p.partir("gruesa_13", nombre, cabe, Math.min(3, lineas));
 			float alto = trozos.size() * 15, base = botones ? b + 21 : b + (d - alto) / 2 + 11.5F;
 			for (String s : trozos) {
 				p.texto("gruesa_13", s, izquierda, base, Recipiente.BLANCO);
@@ -325,29 +328,6 @@ public final class Recetario {
 			}
 		}
 		return "";
-	}
-
-	/** Un texto en varias líneas; si no cabe en esas, la última acaba en puntos suspensivos. */
-	private static List<String> partir(Pintor p, String t, float ancho, int lineas) {
-		List<String> l = new ArrayList<>();
-		String queda = t;
-		while (!queda.isEmpty()) {
-			if (l.size() == lineas - 1 || p.mide("gruesa_13", queda) <= ancho) {
-				l.add(p.recortar("gruesa_13", queda, ancho));
-				break;
-			}
-			int corte = queda.length();
-			while (corte > 0 && p.mide("gruesa_13", queda.substring(0, corte)) > ancho) {
-				corte = queda.lastIndexOf(' ', corte - 1);
-			}
-			if (corte <= 0) {
-				l.add(p.recortar("gruesa_13", queda, ancho));
-				break;
-			}
-			l.add(queda.substring(0, corte));
-			queda = queda.substring(corte + 1);
-		}
-		return l;
 	}
 
 	/** El sitio de los botones de una tarjeta: 0, colocar; 1, guardar; los demás, sobre ese. */
@@ -525,6 +505,23 @@ public final class Recetario {
 				p.flecha(a + c / 2, b + d / 2, 9, cual.contains("next") ? 90 : 270, Recipiente.BLANCO);
 				p.fin();
 			}
+			// El soporte para pociones, como en su ventana: del ingrediente baja un tubo a cada frasco y se llena de dorado.
+			case "brewing_stand_background_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				tubos(p, a, b + 1.5F, 0x50000000, 1);
+				tubos(p, a, b, ARGB.color(225, t.contorno), 1);
+				for (int[] q : FRASCOS) {
+					Recipiente.casilla(p, a + 2 * q[0], b + 2 * q[1], t.casilla, ARGB.color(96, t.contorno));
+				}
+				p.fin();
+			}
+			case "brewing_stand_arrow" -> {
+				Pintor p = Pintor.enPuntos(g);
+				tubos(p, a - 86, b - 4, Recipiente.ORO, (h - arriba - abajo) / (float) h);
+				p.fin();
+			}
+			case "brewing_stand_bubbles", "brewing_stand_blaze_heat" -> {
+			}
 			case "tab_selected", "tab_unselected" -> {
 				if (!dentro || !activo()) {
 					return false;
@@ -536,6 +533,24 @@ public final class Recetario {
 			}
 		}
 		return true;
+	}
+
+	/** Dónde pone JEI los tres frascos y el ingrediente, desde la esquina de su dibujo. */
+	private static final int[][] FRASCOS = {{0, 35}, {23, 42}, {46, 35}, {23, 1}};
+
+	/** @param parte cuánto ha bajado, de 0 a 1: primero hasta el cruce, después a los lados y al final a los frascos */
+	private static void tubos(Pintor p, float x, float y, int color, float parte) {
+		float baja = Math.clamp(parte / .35F, 0, 1), abre = Math.clamp((parte - .35F) / .4F, 0, 1), cae = Math.clamp((parte - .75F) / .25F, 0, 1);
+		if (baja > 0) {
+			p.caja(x + 61.5F, y + 38, 5, 18 * baja + 28 * Math.clamp((parte - .35F) / .65F, 0, 1), 2.4F, color);
+		}
+		if (abre > 0) {
+			p.caja(x + 64 - 48.5F * abre, y + 51, 97 * abre, 5, 2.4F, color);
+		}
+		if (cae > 0) {
+			p.caja(x + 15.5F, y + 52, 5, 18 * cae, 2.4F, color);
+			p.caja(x + 107.5F, y + 52, 5, 18 * cae, 2.4F, color);
+		}
 	}
 
 	private static void pestana(GuiGraphicsExtractor g, float x, float y, boolean elegida) {

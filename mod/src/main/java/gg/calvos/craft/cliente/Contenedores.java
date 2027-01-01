@@ -52,6 +52,8 @@ public final class Contenedores {
 				ScreenEvents.remove(pantalla).register(s -> {
 					puesto = false;
 					Recipiente.quitar(s);
+					Progresos.quitar(s);
+					Sociales.quitar(s);
 				});
 			}
 		});
@@ -103,7 +105,12 @@ public final class Contenedores {
 
 	/** Si el fondo de esa ventana es el de Minecraft, y no el de un paquete de recursos que haya puesto el jugador. */
 	static boolean deSerie(String ventana) {
-		return Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(DIBUJOS + "container/" + ventana + ".png")).filter(x -> x.sourcePackId().equals("vanilla")).isPresent();
+		return delJuego("container/" + ventana);
+	}
+
+	/** Lo mismo con las que no son de objetos, como los progresos. */
+	static boolean delJuego(String dibujo) {
+		return Minecraft.getInstance().getResourceManager().getResource(Identifier.withDefaultNamespace(DIBUJOS + dibujo + ".png")).filter(x -> x.sourcePackId().equals("vanilla")).isPresent();
 	}
 
 	public static int color(int color) {
