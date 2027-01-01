@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 /** La tienda de la abuela Pura: las mochilas y los complementos para la espalda. Se los prueba el propio jugador, con su skin ({@link MenuEscaparate#puesta}). En Bedrock y sin los gráficos del servidor, las mochilas se eligen en {@link MenuMochila}. */
 final class Sastreria {
 	static final String CLAVE = "sastreria", QUIEN = "pura";
-	private static final int MOCHILAS = 0, COMPLEMENTOS = 1;
+	private static final int MOCHILAS = 0, COMPLEMENTOS = 1, PERDIDAS = 2;
 	private static final String SALUDO = "Elige la que más te guste.";
 
 	private Sastreria() {
@@ -21,7 +21,8 @@ final class Sastreria {
 
 	static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, MOCHILAS, null, frase.isEmpty() ? SALUDO : frase);
+		boolean perdida = !Personales.mochilas(j).isEmpty();
+		abrir(j, perdida && MenuEscaparate.cabe(j) ? PERDIDAS : MOCHILAS, null, perdida ? "¿Has perdido tu mochila?" : frase.isEmpty() ? SALUDO : frase);
 	}
 
 	static void complemento(ServerPlayer j, String clave) {
@@ -44,6 +45,9 @@ final class Sastreria {
 	private static final class Tienda extends Bazar.Tiendas {
 		private static final List<String> ESTILOS = List.copyOf(Mochila.ESTILOS.keySet()), COLORES = List.copyOf(Mochila.COLORES.keySet());
 		private int color;
+		/** Las que ha perdido. El escaparate gira en cada tic: basta con volver a mirarlas de vez en cuando. */
+		private List<Personales.Perdida> perdidas;
+		private int miradas;
 
 		Tienda(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
 			super(id, inventario, j, pestana, elegido);
@@ -67,7 +71,11 @@ final class Sastreria {
 
 		@Override
 		protected List<String> pestanas() {
-			return List.of("Mochilas", "Complementos");
+			boolean perdidas = !this.perdidas().isEmpty();
+			if (!perdidas && this.pestana == PERDIDAS) {
+				this.pestana = MOCHILAS; // Acaba de recuperar la última.
+			}
+			return perdidas ? List.of("Mochilas", "Complementos", "Perdidas") : List.of("Mochilas", "Complementos");
 		}
 
 		@Override
@@ -83,6 +91,14 @@ final class Sastreria {
 
 		@Override
 		protected List<Articulo> articulos() {
+			if (this.pestanas().size() > PERDIDAS && this.pestana == PERDIDAS) {
+				return this.perdidas().stream().limit(9).map(q -> {
+					Mochila.Aspecto a = Mochila.aspecto(q.objeto());
+					String donde = q.activa() ? "Aún está activa en tu tumba, con lo que lleva dentro. Recógela allí" + (q.espera().isEmpty() ? "." : " o espera " + q.espera() + ".")
+						: "Es solo tuya. Se recupera vacía" + (q.tumba() != null ? ": lo que llevaba dentro sigue en tu tumba." : ".");
+					return new Articulo(String.valueOf(q.numero()), "Mochila " + Mochila.TALLAS.get(a.talla()), a.huecos() + " huecos · " + a.color(), 0xFFD66E, donde, Mochila.expuesta(Mochila.crear(a), a, true), "mochila_" + a.estilo() + "_" + a.talla(), a.tela(), false);
+				}).toList();
+			}
 			if (this.pestana == COMPLEMENTOS) {
 				return Feria.TODOS.stream().filter(Feria.Objeto::espalda).map(o -> this.de(o, true)).toList();
 			}
@@ -98,12 +114,12 @@ final class Sastreria {
 
 		@Override
 		protected int cuesta(Articulo a) {
-			return this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
+			return this.pestana == PERDIDAS ? this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
 		}
 
 		@Override
 		protected String detalle(Articulo a) {
-			return this.pestana == COMPLEMENTOS ? "" : this.deLaClave(a.clave()).huecos() + " huecos";
+			return this.pestana != MOCHILAS ? "" : this.deLaClave(a.clave()).huecos() + " huecos";
 		}
 
 		@Override
@@ -111,8 +127,20 @@ final class Sastreria {
 			if (this.pestana == COMPLEMENTOS) {
 				return new Puesta(this.jugador.getUUID(), Feria.de(a.clave()).modelo().substring(CalvosCraft.ID.length() + 1), Espalda.SIN_TINTE, 0);
 			}
-			Mochila.Aspecto cual = this.deLaClave(a.clave());
+			Mochila.Aspecto cual = this.pestana == PERDIDAS ? Mochila.aspecto(this.perdida(a).objeto()) : this.deLaClave(a.clave());
 			return new Puesta(this.jugador.getUUID(), cual.modelo(), cual.tela(), cual.baja());
+		}
+
+		private List<Personales.Perdida> perdidas() {
+			if (this.perdidas == null || this.jugador.tickCount - this.miradas > 20) {
+				this.perdidas = Personales.mochilas(this.jugador);
+				this.miradas = this.jugador.tickCount;
+			}
+			return this.perdidas;
+		}
+
+		private Personales.Perdida perdida(Articulo a) {
+			return this.perdidas().stream().filter(q -> a.clave().equals(String.valueOf(q.numero()))).findFirst().orElseThrow();
 		}
 
 		private Mochila.Aspecto deLaClave(String clave) {
@@ -127,6 +155,14 @@ final class Sastreria {
 		protected List<Accion> acciones(Articulo a) {
 			if (this.pestana == COMPLEMENTOS) {
 				return this.delObjeto(Feria.de(a.clave()));
+			}
+			if (this.pestana == PERDIDAS) {
+				Personales.Perdida q = this.perdida(a);
+				return List.of(q.activa() ? new Accion(q.espera().isEmpty() ? "Está en tu tumba" : "Está en tu tumba: " + q.espera(), Tono.GRIS, j -> this.contestar(Personales.sigueEnTumba(q)))
+					: this.pagar("Recuperar por ¤" + Texto.numero(q.precio()), "mochila perdida", q.precio(), () -> {
+						this.perdidas = null;
+						return Personales.recuperar(this.jugador, q.numero(), q.precio());
+					}));
 			}
 			Mochila.Aspecto cual = this.deLaClave(a.clave());
 			int precio = MenuMochila.precio(cual.talla());

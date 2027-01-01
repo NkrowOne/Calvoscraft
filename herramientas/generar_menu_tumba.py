@@ -176,6 +176,14 @@ def pregunta(titulo, lineas, no, si, pago=False, cerca=True):
     return l.lista()
 
 
+def gris(f):
+    """El velo de lo que no se puede coger, para la casilla de esa fila: la primera es la de lo que llevaba puesto. El tono lo pone el servidor."""
+    y = 18 if f == 0 else 18 + 18 * f
+    l = Lienzo(7, y - 1, 18, 18)
+    l.caja(8, y, 16, 16, 3, (255, 255, 255, 190))
+    return l.lista(), y - 1
+
+
 def flechas():
     l = Lienzo(42, 18, 36, 16)
     for x, s in ((44, -1), (61, 1)):
@@ -213,6 +221,7 @@ def main():
     trozos |= {k: piezas(f(), 4, 197, letras, prov, f"tumba_{k}") for k, f in LEJOS.items()}
     trozos |= {f"pregunta_{k}": piezas(pregunta(*PREGUNTAS[k]), 4, 34, letras, prov, f"tumba_pregunta_{k}") for k in ("abrir", "soltar")}
     trozos |= {f"lejos_{k}": piezas(pregunta(*PREGUNTAS[k], pago=k == "viajar", cerca=False), 4, 110, letras, prov, f"tumba_lejos_{k}") for k in ("abrir", "eliminar", "viajar")}
+    trozos["grises"] = [piezas(im, 7, y, letras, prov, f"tumba_gris{f}") for f, (im, y) in enumerate(map(gris, range(5)))]
     trozos["vacios"] = []
     for n, cual in enumerate(VACIOS):
         c = chr(next(letras))
