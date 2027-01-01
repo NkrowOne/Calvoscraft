@@ -556,7 +556,7 @@
 
 {"id": "parcela_ir", "tema": "ir a tu parcela",
  "preguntas": ["cómo voy a mi parcela", "dónde está mi parcela", "volver a mi parcela", "ir a mi parcela", "tp a mi parcela", "no encuentro mi parcela"],
- "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal azul de la plaza."},
+ "respuesta": "Escribe \"/parcela\" y viajarás a la tuya. Si tienes varias, elige una en el menú. También te lleva el portal «Tu Parcela» de la plaza."},
 
 {"id": "parcela_cuantas", "tema": "cuántas parcelas puedes tener",
  "preguntas": ["cuántas parcelas puedo tener", "cuánto cuesta una parcela", "cómo consigo una parcela más grande", "cómo amplío mi parcela", "quiero otra parcela", "comprar la parcela mediana", "comprar la parcela grande", "tener una segunda parcela", "tamaño de las parcelas", "precio de las parcelas"],
@@ -911,7 +911,7 @@
  "respuesta": ["Escribe \"/descubrir\", elige el Pueblo Blanco, la Torre del Reloj, el Gran Roble, la Torre Jardín o el molino y sigue la flecha. Cada uno te da 25 monedas la primera vez.", "El Pueblo Blanco está detrás del rótulo de Calvos.gg; la Torre del Reloj, en el Barrio Norte, y la Torre Jardín, el Gran Roble y el molino, en el Barrio Sur. Con \"/descubrir\", una flecha te lleva hasta el que elijas."]},
 {"id": "salvaje", "tema": "salir al mundo salvaje",
  "preguntas": ["cómo salgo de la ciudad", "ir al mundo salvaje", "dónde está el survival", "cómo exploro", "rtp", "salir a explorar", "jugar en supervivencia"],
- "respuesta": ["Escribe \"/salvaje\" o cruza el portal verde de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
+ "respuesta": ["Escribe \"/salvaje\" o cruza el portal «Mundo Salvaje» de la plaza: aparecerás lejos de la ciudad. Allí te pueden atacar otros jugadores, así que guarda en \"/baul\" los objetos que no quieras perder.", "El mundo salvaje está fuera de la muralla: escribe \"/salvaje\" para ir. Lleva comida y armas, y guarda el lugar con \"/casa guardar\"."]},
 
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
