@@ -95,13 +95,13 @@ final class Cordaje {
 		return Luces.color((Cuerdas.nota(c, Math.max(0, traste)) - 40) / 32F);
 	}
 
-	/** Las primeras veces, cómo se toca; después, solo en silencio, cómo se cambia. */
+	/** Lo que no está en su ficha: al principio, qué más se puede hacer; después, solo en silencio, cómo se cambia. */
 	private static String indicacion(Rasgueo.Vista v, boolean callado) {
 		if (v.completa()) {
 			return callado ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra." : "";
 		}
-		if (tocado < 4) {
-			return "Mantén el clic derecho y mueve el ratón arriba y abajo para rasguear.";
+		if (tocado < 4 || Solista.dejado()) {
+			return "";
 		}
 		if (tocado < 14 && v.serie() != null) {
 			return "Cambia de acorde con los números del 1 al " + v.serie().acordes().size() + " o con la rueda del ratón.";

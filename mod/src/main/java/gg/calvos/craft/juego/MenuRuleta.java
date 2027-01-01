@@ -253,7 +253,7 @@ final class MenuRuleta extends MenuMesa {
 				if (c < MesaRuleta.DOCENA) {
 					// El número, pequeño y arriba, para que no lo tape la ficha.
 					int borde = x - 8;
-					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tapada").get(fila).getAsJsonArray().get(color(c)).getAsString(), borde, 18, 0xFFFFFF)).append(LAMINA.centrar("mesas_numero" + fila, 6.4, borde + 5.5, String.valueOf(c), CLARO));
+					t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tapada").get(fila).getAsJsonArray().get(color(c)).getAsString(), borde, 18, 0xFFFFFF)).append(LAMINA.centrar("mesas_numero" + fila, 6.4, borde + 6.8, String.valueOf(c), CLARO));
 				}
 				if (c >= MesaRuleta.DOCENA) {
 					// Y en las anchas, el nombre se aparta.
