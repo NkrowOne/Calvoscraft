@@ -1,1 +1,0 @@
-{"textures":{"nubes":"calvoscraft:item/portal/parcela_nubes_nubes","particle":"calvoscraft:item/portal/parcela_nubes_nubes"},"elements":[{"shade":false,"from":[-16.0,-16.0,8.0],"to":[32.0,32.0,8.0],"faces":{"south":{"uv":[0,0,16,16],"texture":"#nubes"}}}]}

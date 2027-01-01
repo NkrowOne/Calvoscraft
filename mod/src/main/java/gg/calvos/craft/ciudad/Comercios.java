@@ -32,8 +32,6 @@ import org.joml.Vector3f;
 final class Comercios {
 	/** Cada cuántos tics cambia de postura lo que se mueve: entre una y otra, el movimiento lo dibuja el cliente. */
 	private static final int PASO = 40, COMPAS = 10;
-	/** Las nubes de los portales: en cuántas posturas van y vuelven. */
-	private static final int DERIVA = 24;
 	/** La abeja de la casita: cada cuánto cambia de sitio, cada cuánto bate las alas y en cuántas posturas da la vuelta. */
 	private static final int VUELO = 10, ALETEO = 2, VUELTA = 32;
 	/** Del centro de su cuerpo al lomo, donde nacen las alas. */
@@ -53,7 +51,7 @@ final class Comercios {
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, deriva (de un lado a otro, despacio, hasta `tramo`), vuela (da vueltas a un sitio, a `tramo` bloques), alas (las suyas), horas o minutos; @param medio a cuánto de sus pies está el centro */
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, vuela (da vueltas a un sitio, a `tramo` bloques), alas (las suyas), horas o minutos; @param medio a cuánto de sus pies está el centro */
 	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
@@ -65,7 +63,7 @@ final class Comercios {
 				return this.vuelo(k, (fin - k * VUELO) / (float) VUELO, vez % 2 == 0 ? 1 : 0.2F);
 			}
 			Quaternionf q = frente(this.giro);
-			float x = 0, z = 0;
+			float z = 0;
 			switch (this.modo) {
 				case "giro" -> q.rotateY((float) Math.toRadians(vez % 4 * 90));
 				case "rueda" -> q.rotateZ((float) Math.toRadians(vez % 8 * -45));
@@ -73,11 +71,10 @@ final class Comercios {
 				case "horas" -> q.rotateZ((float) Math.toRadians((hora + 6000) % 12000 * 0.03));
 				case "minutos" -> q.rotateZ((float) Math.toRadians(hora % 1000 * 0.36));
 				case "tren" -> z = vez % 2 == 0 ? this.tramo : -this.tramo;
-				case "deriva" -> x = this.tramo * (float) Math.sin(vez % DERIVA * Math.TAU / DERIVA);
 				default -> {
 				}
 			}
-			var donde = frente(this.giro).transform(new Vector3f(x, 0, z));
+			var donde = frente(this.giro).transform(new Vector3f(0, 0, z));
 			return Adorno.forma(donde.x, donde.y + this.medio, donde.z, q, this.escala);
 		}
 

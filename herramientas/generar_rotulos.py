@@ -1049,72 +1049,11 @@ def inmobiliaria():
     return armar(r, t, r.nombre_("Inmobiliaria", "Righteous-Regular", 0.62, 3.4, 0.55, 0, (255, 255, 250), (255, 222, 140), (16, 28, 62), 0.03, 0.13, t), 0.07, 0.11)
 
 
-def sierra_y_abetos():
-    f = Figura()
-    for i, (a, c) in enumerate(((9, "gris"), (7.6, "gris"), (6.2, "gris"), (4.8, "plata"), (3.4, "blanco"), (2, "blanco"), (0.8, "blanco"))):
-        f.caja(-a + 1, -7 + i * 2.1, a + 1, -4.9 + i * 2.1, -2, 2.4 - i * 0.2, c)
-    for x, y, k in ((-6.6, -8, 1), (7.4, -8, 0.8)):  # un abeto a cada lado
-        f.caja(x - 0.7 * k, y, x + 0.7 * k, y + 2.4 * k, 3, 4.2, "nogal")
-        for i, a in enumerate((4, 3.1, 2.1, 1)):
-            f.caja(x - a * k, y + (2 + i * 2.6) * k, x + a * k, y + (4.7 + i * 2.6) * k, 2.4, 5 - i * 0.3, "bosque" if i % 2 == 0 else "verde")
-    return f
-
-
-def mata(im, r, x0, x1, y, alto, tonos, semilla, flores=(), cada=0.14):
-    """Musgo u hojas que caen por un borde de la plancha: y es el borde, hacia abajo."""
-    d, z = ImageDraw.Draw(im), random.Random(semilla)
-    x = x0
-    while x < x1:
-        a = alto * (0.45 + 0.55 * z.random())
-        for j in range(4):
-            m, c = z.uniform(0.09, 0.15), tonos[min(len(tonos) - 1, j)]
-            q = y + a * (1 - j / 4) - 0.05
-            d.ellipse(r.b(x + z.uniform(-0.06, 0.06) - m, q - m, x + m, q + m), c + (255,))
-        x += cada
-    for i in range(round((x1 - x0) * 1.6) if flores else 0):
-        x, q, m, c = z.uniform(x0, x1), y + z.uniform(0, alto * 0.7), 0.1, flores[i % len(flores)]
-        for a, b_ in ((-m, 0), (m, 0), (0, -m), (0, m)):
-            d.ellipse(r.b(x + a - 0.07, q + b_ - 0.07, x + a + 0.07, q + b_ + 0.07), c + (255,))
-        d.ellipse(r.b(x - 0.05, q - 0.05, x + 0.05, q + 0.05), (255, 226, 120, 255))
-
-
-def portal_salvaje():
-    """Un tablón con su corteza, mal cortado a propósito, al que le ha crecido el bosque."""
-    r = calle("portal_salvaje")
-    z = random.Random(3)
-    onda = [z.uniform(0.0, 0.16) for _ in range(44)]
-
-    def silueta(dentro):
-        arriba = [(-4.85 + i * 9.7 / 21, -1.02 + onda[i] + dentro) for i in range(22)]
-        abajo = [(4.85 - i * 9.7 / 21, 1.12 - onda[22 + i] - dentro) for i in range(22)]
-        p = [(max(-4.85 + dentro * 1.6, min(4.85 - dentro * 1.6, x)), y) for x, y in arriba + abajo]
-        return [v for q in p for v in r.b(*q)]
-    t = r.lienzo()
-    ImageDraw.Draw(t).polygon(silueta(0), (66, 44, 28, 255))
-    dentro = r.lienzo()
-    ImageDraw.Draw(dentro).polygon(silueta(0.14), (255, 255, 255, 255))
-    r.madera(dentro, -1.1, 1.1, (146, 98, 58), 12, 3)
-    t.alpha_composite(dentro)
-    t = bisel(t, 60, 90, 6)
-    l = r.nombre_("Mundo Salvaje", "AlfaSlabOne-Regular", 1.5, 6.9, 1.02, 0.08, (255, 246, 214), (240, 206, 140), (44, 28, 18), 0.07, 0.34, t)
-    verdes = ((44, 92, 40), (70, 130, 48), (104, 164, 60), (146, 196, 84))
-    mata(t, r, -4.8, -1.2, -1.06, 0.34, verdes, 5, ((246, 240, 232), (232, 120, 160)))
-    mata(t, r, 2.6, 4.85, -1.06, 0.42, verdes, 6, ((246, 240, 232), (150, 120, 226)))
-    r.figura(sierra_y_abetos(), 0.108, -3.7, 0.02, 0.28)
-    return armar(r, t, l, 0.14, 0.26)
-
-
-def portal_parcela():
-    """Tablas blancas con marco de madera y un rosal que lo abraza."""
-    r = calle("portal_parcela")
-    t = tablero(r, "suave", (((120, 78, 44), 0.08), ((170, 118, 70), 0.1), ((110, 70, 40), 0.04)), lambda im: r.madera(im, -0.95, 0.95, (238, 232, 218), 21, 4))
-    l = r.nombre_("Tu Parcela", "OleoScript-Bold", 1.75, 6.2, 1.0, 0, (70, 132, 74), (38, 88, 56), (255, 252, 244), 0.05, 0.34, t, 60)
-    verdes = ((50, 104, 52), (76, 140, 62), (116, 172, 84), (150, 198, 104))
-    rosas = ((240, 128, 160), (250, 196, 212), (226, 84, 120))
-    mata(t, r, 2.9, 4.8, -1.16, 0.44, verdes, 8, rosas)
-    mata(t, r, -4.8, -3.2, 0.72, 0.4, verdes, 9, rosas)
-    r.figura(casa(), 0.112, -3.65, 0.02, 0.36)
-    return armar(r, t, l)
+def portal(nombre, texto, fuente, alto, marco, tono, arriba, abajo, borde):
+    """Los de los dos portales de la plaza: una tabla lisa y el nombre, sin más."""
+    r = calle(f"portal_{nombre}")
+    t = tablero(r, "suave", ((marco, 0.14),), lambda im: r.madera(im, -1.1, 1.1, tono, 21, 2), my=0.2)
+    return armar(r, t, r.nombre_(texto, fuente, alto, 8.6, 0, 0, arriba, abajo, borde, 0.05, 0.28, t))
 
 
 def corneta(lado=64):
@@ -1406,7 +1345,9 @@ def main():
     for c in ("models/item", "items", "textures/item"):
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
-    fuera = [f() for f in CALLE] + sahur() + [mercado("mercado_puesto", 5, 1.25, 38.4), portal_salvaje(), portal_parcela()]
+    fuera = [f() for f in CALLE] + sahur() + [mercado("mercado_puesto", 5, 1.25, 38.4), 
+        portal("salvaje", "Mundo Salvaje", "AlfaSlabOne-Regular", 1.5, (58, 40, 28), (120, 82, 50), (255, 246, 220), (240, 216, 160), (40, 26, 18)),
+        portal("parcela", "Tu Parcela", "AlfaSlabOne-Regular", 1.5, (150, 112, 72), (240, 236, 226), (78, 124, 96), (48, 88, 66), (255, 253, 246))]
     dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica()]
     puntos = 0
     for r in fuera + dentro:
