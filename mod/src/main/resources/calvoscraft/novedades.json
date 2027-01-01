@@ -208,7 +208,8 @@
       "Tu perfil está ordenado en tarjetas, con el avance de cada misión.",
       "La ruleta del Casino tiene su propio tapete: elige la ficha y toca dónde apostar.",
       "Cada menú lleva el color y el dibujo de su tema, y cada poción, el de su frasco.",
-      "El inventario, los cofres, las mesas y los hornos tienen los colores del servidor, y tu baúl, tu mochila y los paquetes, su propia cabecera."
+      "El inventario, los cofres, las mesas y los hornos tienen los colores del servidor, y tu baúl, tu mochila y los paquetes, su propia cabecera.",
+      "Las ventanas de objetos llevan un paisaje en la cabecera, rótulos en el telar, el cortapiedras y los intercambios, y cantidades más fáciles de leer."
      ]
     },
     {
@@ -272,7 +273,8 @@
      "titulo": "Rumores del mundo",
      "cambios": [
       "Cada día puedes oír un rumor: una flecha te lleva hasta un lugar que te falta por descubrir. Escribe &e/rumor&f o pregunta a los vecinos.",
-      "Por cada diez tipos de lugar que descubras fuera de la ciudad, recibes una tirada gratis en la Calvomática. Cuentan también los que ya conocías."
+      "Por cada diez tipos de lugar que descubras fuera de la ciudad, recibes una tirada gratis en la Calvomática. Cuentan también los que ya conocías.",
+      "El mundo salvaje es más grande: ahora llega a &e16 000 bloques&f de la ciudad en cada dirección."
      ]
     },
     {
@@ -333,7 +335,11 @@
        "texto": "El teclado tiene cuatro sonidos: piano eléctrico, solista, órgano y cuerdas. Arrastra con el botón derecho del ratón para doblar la nota.",
        "solo": "java"
       },
-      "Los instrumentos que ya tenías también se ven en las manos al tocarlos."
+      "Los instrumentos que ya tenías también se ven en las manos al tocarlos.",
+      {
+       "texto": "Cada toque en la pantalla es ahora una nota, un acorde o un golpe.",
+       "solo": "bedrock"
+      }
      ]
     },
     {
@@ -416,7 +422,11 @@
      "cambios": [
       "En el Mercado, cada artículo tiene su ficha y su botón de comprar, como en la Armería.",
       "Desde &e¤300&f, las tiendas te piden confirmar la compra con otro clic en el mismo botón.",
-      "Al comprar oirás las monedas sobre el mostrador. Si no te llega, dos golpes de nudillos."
+      "Al comprar oirás las monedas sobre el mostrador. Si no te llega, dos golpes de nudillos.",
+      {
+       "texto": "En la Calvomática, el botón de la tirada gratis se lee mejor, y el monedero cuenta hasta 99 tiradas.",
+       "solo": "java"
+      }
      ]
     },
     {
@@ -472,6 +482,10 @@
       "Envía monedas y correos desde la pestaña «Amigos»: elige a quién, sin escribir el comando. Las recetas están ahora en «Ajustes».",
       "«Postes de viaje», en «Tiendas y lugares», te enseña los más cercanos y una flecha te lleva hasta el que elijas. Para viajar a otro barrio, haz clic en el poste.",
       "Al morir, el mensaje de tu tumba dice quién puede abrirla.",
+      {
+       "texto": "Cuando se acaba la protección de tu tumba, cada botón de su ventana vuelve a decir lo que hace.",
+       "solo": "java"
+      },
       "Si sigues la flecha hasta Gus o hasta la abuela Pura por una misión, te la ofrecen al hablar con ellos."
      ]
     }
