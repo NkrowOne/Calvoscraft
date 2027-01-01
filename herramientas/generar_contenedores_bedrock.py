@@ -1,0 +1,153 @@
+"""El inventario, los cofres, las mesas, los hornos, el yunque y las demás ventanas de Minecraft Bedrock, con el aspecto que tienen en Java.
+
+  python3 herramientas/generar_contenedores_bedrock.py
+
+Allí el juego coloca las casillas, distintas en el móvil y en el ordenador: aquí se cambian sus dibujos y el color de sus letras, con los mismos nombres que usa el juego. Los colores salen de
+generar_contenedores.py. Lo que en el juego es un adorno gris (flechas, tubos, pestañas) se pasa a azul desde el original, que visor_bedrock.py baja de las muestras de Mojang.
+Se mira con visor_bedrock.py, que también dibuja estas ventanas.
+"""
+import io
+import json
+import sys
+
+from PIL import Image, ImageDraw
+
+import generar_menus_bedrock as g
+import visor_bedrock as visor
+from generar_contenedores import ARTE, AZUL, AZUL2, BOTON, CASILLA, CHAPA, HONDO, LINEA, PANEL, TARJETA, VENTANA, al_azul
+
+UI = g.BEDROCK / "textures/ui"
+#: El color de las letras, que en el juego son gris oscuro.
+LETRA = [0.90, 0.94, 1.0]
+#: Los adornos grises del juego, según lo que son: superficies, dibujos, ventanas hundidas y botones.
+SUPERFICIES = (
+    "TabLeftBackTopMost TabLeftBack TabLeftBackBottomMost TabLeftFront TabLeftFrontTopMost TabLeftFrontBottomMost TabRightBackTopMost TabRightBack TabRightBackBottomMost TabRightFront "
+    "TabRightFrontTopMost TabRightFrontBottomMost TabTopFrontRightMost TabTopBackRightMost TabTopFrontLeftMost TabTopBackLeftMost TabTopFront TabTopBack background_with_border middle_strip "
+    "craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background").split()
+ADORNOS = (
+    "arrow_large arrow arrow_active arrow_inactive arrow_down_large arrow_down_small arrow_dark_left_stretch arrow_dark_right_stretch brewing_arrow_empty brewing_arrow_large_empty brewing_pipes "
+    "brewing_pipes_large brewing_fuel_pipes brewing_fuel_pipes_pocket brewing_fuel_bar_empty bubbles_empty bubbles_empty_pocket flame_empty_image anvil-plus smithing-table-plus").split()
+HUNDIDAS = "enchanting_dark_background slot_enabled slot_enabled_pocket crafter_item_border disabledButtonNoBorder".split()
+#: Las siluetas de lo que va en una casilla vacía, que llevan la casilla dibujada.
+SILUETAS = "lapis_image ingot_image lapis".split()
+SILUETA = ((0, HONDO), (0x37, (50, 72, 115)), (0x8B, CASILLA), (0xC6, (120, 148, 200)), (0xFF, LINEA))
+BOTONES = (
+    "button_borderless_light button_borderless_lighthover button_borderless_lightpressed button_borderless_lightpressednohover pocket_button_default pocket_button_hover "
+    "pocket_button_pressed recipe_book_button_borderless_lightpressednohover recipe_book_button_borderless_light recipe_book_button_borderless_lighthover").split()
+#: Por espacio de nombres y fichero, cómo se llama el rótulo que lleva el color de los diálogos del juego, que también usan otras: se cambia uno a uno.
+ROTULOS = {
+    ("common", "ui_common"): ["section_heading_label"],
+    ("chest", "chest_screen"): ["chest_label"],
+    ("pocket_containers", "pocket_containers"): ["pocket_inventory_panel/header/label_row/label"],
+    ("crafting", "inventory_screen"): ["creative_label", "crafting_label", "inventory_label"],
+    ("crafting_pocket", "inventory_screen_pocket"): ["output_grid_and_label/recipe_item_label", "pocket_armor_tab_content/label_and_renderer/label_panel/armor_label"],
+    ("furnace", "furnace_screen"): ["tab_label", "furnace_label"],
+    ("anvil", "anvil_screen"): ["generic_label"],
+    ("brewing_stand", "brewing_stand_screen"): ["brewing_label"],
+    ("enchanting", "enchanting_screen"): ["enchanting_label"],
+    ("enchanting_pocket", "enchanting_screen_pocket"): ["header/panel/title_label"],
+    ("beacon_pocket", "beacon_screen_pocket"): ["header/panel/title_label"],
+    ("grindstone", "grindstone_screen"): ["title_label"],
+    ("grindstone_pocket", "grindstone_screen_pocket"): ["repair_title_label"],
+    ("loom", "loom_screen"): ["loom_label"],
+    ("stonecutter", "stonecutter_screen"): ["stonecutter_label"],
+    ("cartography", "cartography_screen"): ["title_label", "text_box_panel/map_name_label", "output_description_label"],
+    ("smithing_table", "smithing_table_screen"): ["upgrade_label"],
+    ("smithing_table_pocket", "smithing_table_screen_pocket"): ["upgrade_label"],
+    ("smithing_table_2", "smithing_table_2_screen"): ["upgrade_label"],
+    ("smithing_table_2_pocket", "smithing_table_2_screen_pocket"): ["upgrade_label"],
+    ("trade2", "trade_2_screen"): ["villager_name_label"],
+    ("trade_pocket", "trade_screen_pocket"): ["result_item_panel/output_item_name"],
+    ("redstone", "redstone_screen"): ["item_dropper_label"],
+    ("virtual_container", "virtual_container_screen"): ["container_label"],
+    ("data_driven_container", "data_driven_container_screen"): ["container_label"],
+}
+
+
+def original(nombre):
+    """El dibujo del juego y lo que dice de él, o None."""
+    for ext in (".png", ".tga"):
+        datos = visor.bajar(f"textures/ui/{nombre}{ext}")
+        if datos:
+            j = visor.bajar(f"textures/ui/{nombre}.json")
+            return Image.open(io.BytesIO(datos)).convert("RGBA"), j
+    return None
+
+
+def recolorear(nombres, rampa, todo=False):
+    for n in nombres:
+        o = original(n)
+        if not o:
+            print(f"no está en el juego: {n}", file=sys.stderr)
+            continue
+        al_azul(o[0], rampa, todo).save(UI / f"{n}.png", optimize=True)
+        if o[1]:
+            (UI / f"{n}.json").write_bytes(o[1])
+
+
+def caja(relleno, borde=None, radio=3, ancho=24, alto=24, baja=0):
+    return lambda d: g.caja(d, (baja, baja, ancho - baja, alto - baja), radio, relleno, borde)
+
+
+def piezas():
+    """Las que se ven en todas las ventanas, dibujadas de nuevo."""
+    dibujo = lambda n, *a: g.dibujo(f"../{n}", *a)
+    blanco = (255, 255, 255)
+
+    def ventana(d):
+        g.caja(d, (0, 0, 24, 24), 5, HONDO)
+        g.caja(d, (1, 1, 23, 23), 4.2, LINEA)
+        g.caja(d, (2, 2, 22, 22), 3.4, PANEL)
+    dibujo("dialog_background_opaque", 24, 24, ventana, 7)
+    dibujo("background_panel", 24, 24, caja(PANEL, radio=0), 4)
+    for n in ("header_bar", "header_bar_2"):
+        dibujo(n, 8, 24, lambda d: g.caja(d, (0, 0, 8, 24), 0, blanco), 2, (AZUL, AZUL2, 1, 0, 24))
+
+    def casilla(relleno, borde):
+        def pinta(d):
+            g.caja(d, (0, 0, 18, 18), 0, TARJETA)
+            g.caja(d, (0.75, 0.75, 17.25, 17.25), 3, borde)
+            g.caja(d, (1.5, 1.5, 16.5, 16.5), 2.4, relleno)
+        return pinta
+    filo = tuple(round(a * 0.62) for a in CASILLA)
+    for n, relleno, borde in (("cell_image", CASILLA, filo), ("cell_image_normal", CASILLA, filo), ("cell_image_invert", CASILLA, filo), ("item_cell", CASILLA, filo), ("cell_image_red", (0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C))):
+        dibujo(n, 18, 18, casilla(relleno, borde), 5)
+    for n in ("recipe_back_panel", "recipe_book_pane_bg", "panel_outline"):
+        dibujo(n, 24, 24, caja(TARJETA, HONDO, 4), 6)
+    dibujo("toolbar_background", 24, 24, caja(TARJETA, LINEA, 5), 7)
+    dibujo("ScrollRail", 4, 12, lambda d: g.caja(d, (0, 0, 4, 12), 0, TARJETA), [1, 3, 1, 3])
+
+    def aspa(fondo):
+        def pinta(d):
+            k = g.P * g.FINO
+            if fondo:
+                g.caja(d, (0.5, 0.5, 17.5, 17.5), 4.5, fondo)
+            for a, b in (((6, 6), (12, 12)), ((12, 6), (6, 12))):
+                d.line([(a[0] * k, a[1] * k), (b[0] * k, b[1] * k)], blanco, round(1.7 * k))
+                for x, y in (a, b):
+                    d.ellipse([(x - .85) * k, (y - .85) * k, (x + .85) * k, (y + .85) * k], blanco)
+        return pinta
+    for base in ("close_button_default", "close_button_default_light", "close_button_default_compact", "legacy_pocket_close_button_default"):
+        dibujo(base, 18, 18, aspa(HONDO))
+    for base in ("close_button_hover", "close_button_hover_light", "close_button_hover_compact", "legacy_pocket_close_button_hover"):
+        dibujo(base, 18, 18, aspa(AZUL))
+    for base in ("close_button_pressed", "close_button_pressed_light", "close_button_pressed_compact", "legacy_pocket_close_button_pressed"):
+        dibujo(base, 18, 18, aspa(AZUL2))
+
+
+def letras():
+    """Los rótulos, en claro. Cada espacio de nombres está en un fichero del juego, y lo del paquete se le suma."""
+    g.BEDROCK.joinpath("ui/_global_variables.json").write_text(json.dumps({"$pocket_title_text_color": LETRA}) + "\n")
+    for (espacio, fichero), rotulos in ROTULOS.items():
+        ruta = g.BEDROCK / f"ui/{fichero}.json"
+        ruta.write_text(json.dumps({"namespace": espacio, **{r: {"color": LETRA} for r in rotulos}}) + "\n")
+
+
+if __name__ == "__main__":
+    recolorear(SUPERFICIES, CHAPA)
+    recolorear(ADORNOS, ARTE)
+    recolorear(HUNDIDAS, VENTANA, True)
+    recolorear(SILUETAS, SILUETA)
+    recolorear(BOTONES, BOTON)
+    piezas()
+    letras()

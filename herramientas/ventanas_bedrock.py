@@ -88,7 +88,8 @@ def hueco(ancho, alto="100%"):
 
 
 def letra(que, tinta, talla=1.0, **mas):
-    return {"type": "label", "text": "#text", "color": tinta, "font_scale_factor": talla, "shadow": False, "localize": False, "layer": 6, "bindings": [vista(que, "#text")], **mas}
+    """Con «localize», que es lo que vuelve a dejar en uno los «%%» que manda FormulariosGeyser."""
+    return {"type": "label", "text": "#text", "color": tinta, "font_scale_factor": talla, "shadow": False, "localize": True, "layer": 6, "bindings": [vista(que, "#text")], **mas}
 
 
 #: Lo que se lee del formulario. Una pieza no puede mirar dentro de un dato que recibe ella misma: lo recibe esta y lo miran sus hermanas.

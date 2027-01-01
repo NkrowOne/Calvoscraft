@@ -118,7 +118,7 @@ def piezas():
                 {"titulo": letra("TITULO", DORADO["titulo"], size=["fill", "default"], max_size=["100%", 21])}, {"premio": letra("PREMIO", DORADO["titulo"])}]}}])},
         {"pie": pie(DORADO)},
         {"final": hueco("100%", 5)}]
-    baja = [es("BARRAS", "a"), f"({es('BARRAS', 'c')} or {es('BARRAS', 'd')})", es("BARRAS", "d")]
+    baja = [f"(({es('BARRAS', 'b')} or {es('BARRAS', 'c')}) or {es('BARRAS', 'd')})", f"({es('BARRAS', 'c')} or {es('BARRAS', 'd')})", es("BARRAS", "d")]
     return {
         # El juego olvida el texto al poco de llegar o al llegar otro: se guarda el último de los nuestros, como hace el indicador de ataque de Geyser con los suyos.
         "calvos_aviso_dato": {"type": "panel", "size": [0, 0], "bindings": [
@@ -126,7 +126,7 @@ def piezas():
             {"binding_name": "#tip_text", "binding_name_override": dato, "binding_condition": "visibility_changed"},
             suya(f"((not (#tip_text = {dato})) and (not ((#tip_text - '{PREFIJO}') = #tip_text)))", "#visible")]},
         "calvos_avisos": {"type": "stack_panel", "orientation": "vertical", "size": [ANCHO + EFECTOS, "100%c"], **esquina("top_right"), "offset": [-2, ARRIBA], "layer": 22, "controls": [
-            {"jefe": {**hueco(1, BARRAS[0]), "bindings": [vista(f"(not {baja[0]})")]}},
+            {"jefe": {**hueco(1, BARRAS[0]), "bindings": [vista(baja[0])]}},
             {"jefe_2": {**hueco(1, BARRAS[1]), "bindings": [vista(baja[1])]}},
             {"jefe_3": {**hueco(1, BARRAS[2]), "bindings": [vista(baja[2])]}},
             {"sitio": {"type": "panel", "size": ["100%", "100%c"], "controls": [

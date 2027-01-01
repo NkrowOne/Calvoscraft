@@ -271,7 +271,10 @@ abstract class MenuEscaparate extends Botonera {
 		Articulo elegido = this.elegido();
 		for (Articulo a : this.articulos()) {
 			int precio = this.cuesta(a);
-			List<Component> que = new ArrayList<>(List.of(Component.literal(a.tipo).withColor(a.color)));
+			List<Component> que = new ArrayList<>();
+			if (!this.detalle(a).equals(a.tipo)) {
+				que.add(Component.literal(a.tipo).withColor(a.color));
+			}
 			if (!a.que.isEmpty()) {
 				que.add(linea("&7" + a.que));
 			}
