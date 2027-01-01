@@ -1171,9 +1171,9 @@
  "respuesta": "El pase VIP cuesta 2500 monedas y vale para siempre. Pídelo en la taquilla del Party Club Sahur o al portero. Tendrás bebidas gratis, piscina en la azotea, botellas con bengalas y turnos para pinchar en La Pista."},
 
 {"id": "cocteleria", "tema": "las bebidas del Party Club Sahur",
- "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
- "respuesta": "Haz clic en una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
- "bedrock": "Toca una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+ "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una copa en la pista de baile", "la camarera sirve bebidas", "cómo hablo con la camarera", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
+ "respuesta": "Haz clic en quien atiende una barra del Party Club Sahur, por ejemplo la camarera de La Pista, y elige un combinado de fruta: te lo prepara y te lo deja delante. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
+ "bedrock": "Toca a quien atiende una barra del Party Club Sahur, por ejemplo la camarera de La Pista, y elige un combinado de fruta: te lo prepara y te lo deja delante. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
  "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],

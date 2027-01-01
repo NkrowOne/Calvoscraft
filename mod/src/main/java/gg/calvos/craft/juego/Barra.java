@@ -1,7 +1,10 @@
 package gg.calvos.craft.juego;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Copa;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,6 +23,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * La barra del Casino, en el ala este, que atiende Manoli. Se toma allí mismo: las copas emborrachan ({@link Mareo}), y las tapas y el agua lo quitan.
@@ -32,6 +36,9 @@ final class Barra {
 	private static final int SUAVE = 10, FUERTE = 20, ORUJO = 30, TAPA = 10, ACEITUNAS = 5;
 	/** El mostrador entero y la botellería, en bloques: el puesto de ciudad.json solo cubre el centro. */
 	private static final int OESTE = 28, ESTE = 38, DELANTE = 405, DETRAS = 406, ESTANTES = 409, SUELO = 75;
+	private static final double ENCIMERA = 76.5;
+	/** Desde qué tic puede Manoli preparar otra copa. */
+	private static int libre;
 
 	/** @param copas las que cuenta; en las tapas y el agua, las que quita @param hambre lo que alimenta, en medios puntos */
 	private enum Cosa {
@@ -144,6 +151,9 @@ final class Barra {
 			return Compras.faltan(j, c.precio);
 		}
 		Compras.sonar(j, true);
+		if (c.copa() || c == Cosa.AGUA) {
+			servir(j, c);
+		}
 		if (c.copa()) {
 			Fiesta.suena(j, SoundEvents.GENERIC_DRINK.value(), 0.7F, 1);
 			j.level().sendParticles(ParticleTypes.WAX_ON, j.getX(), j.getY() + 1.4, j.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
@@ -160,6 +170,18 @@ final class Barra {
 		}
 		Mareo.despejar(j, c.copas);
 		return !iba ? c == Cosa.AGUA ? "Agua fresca. Invita la casa." : "¡Buen provecho!" : Mareo.lleva(j) == 0 ? "¡Listo! Se te ha pasado el mareo." : "Come, que esto baja el pedo.";
+	}
+
+	/** La prepara y la deja un momento en la barra. Con otra a medias no empieza de nuevo: el efecto ya está dado. */
+	private static void servir(ServerPlayer j, Cosa c) {
+		int t = j.level().getServer().getTickCount();
+		if (t < libre) {
+			return;
+		}
+		libre = t + Copa.SE_BEBE + 10;
+		JsonObject m = Boceto.DATOS.getAsJsonObject(CLAVE);
+		Vecinos.hacer(j, QUIEN, "sirve");
+		Copa.servir(j.level(), "vaso_" + c.clave(), new Vec3(m.get("x").getAsDouble(), ENCIMERA, DELANTE + 0.55), m.get("giro").getAsFloat(), () -> { });
 	}
 
 	// --- En ventanas, para quien no ve el escaparate ---------------------------------------------------------------
