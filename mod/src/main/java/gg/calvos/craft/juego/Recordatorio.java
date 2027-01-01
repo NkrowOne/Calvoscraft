@@ -17,7 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * A los diez segundos de entrar, lo que tiene pendiente y con qué tecla se abre «Mi perfil». Con el modpack, un tablón con notas al lado del minimapa (cliente/TarjetaMenu).
+ * A los diez segundos de entrar, lo que tiene pendiente y con qué tecla se abre «Mi perfil». Con el modpack, una tarjeta al lado del minimapa (cliente/TarjetaMenu).
  * En Bedrock, una tarjeta dorada, y «Mi perfil» se abre con el gesto de {@link AvisosBedrock}. Sin el modpack no existe la tecla: una línea en el chat, con su botón.
  * No insiste: ver {@link #DESCANSA}. Se puede silenciar (ver Notificaciones).
  */

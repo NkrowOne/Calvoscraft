@@ -486,6 +486,13 @@ public final class Recipiente {
 		}
 	}
 
+	/** El libro tapa lo que va a salir en su sitio: se recoge como si se pulsara su botón. */
+	static void cerrarLibro(Screen s, InputWithModifiers clic) {
+		if (Libro.abierto(s) != null && lleva(s) && puesto.recetas() instanceof ImageButton b) {
+			b.onPress(clic);
+		}
+	}
+
 	public static boolean conBoton(Screen s) {
 		return lleva(s) && puesto.estacion.recetas() != null;
 	}
@@ -623,8 +630,8 @@ public final class Recipiente {
 
 	/** Lo que falta: la casilla, en rojo. Va detrás del objeto, que así se sigue viendo. @param x la esquina de la casilla */
 	static void falta(Pintor p, float x, float y) {
-		p.caja(x + 1, y + 1, 34, 34, 6.4F, ARGB.color(190, ROJO));
-		p.borde(x + 1, y + 1, 34, 34, 6.4F, 1, FALTA);
+		p.caja(x + 1, y + 1, 34, 34, 0, ARGB.color(190, ROJO));
+		p.borde(x + 1, y + 1, 34, 34, 0, 1, FALTA);
 	}
 
 	/** Y su señal, para quien no distingue el rojo: en la esquina de arriba, delante del objeto. */
@@ -647,9 +654,8 @@ public final class Recipiente {
 
 	static void resultado(Pintor p, Tinte t, float cx, float cy, float lado, boolean listo) {
 		float x = cx - lado / 2, y = cy - lado / 2;
-		p.caja(x, y + 2, lado, lado, 8, 0x50000000);
-		p.caja(x, y, lado, lado, 8, listo ? ORO : ARGB.srgbLerp(.45F, ORO, t.cuerpo2), listo ? ORO2 : ARGB.srgbLerp(.5F, ORO2, t.cuerpo2), false);
-		p.caja(x + 2.5F, y + 2.5F, lado - 5, lado - 5, 6, ARGB.srgbLerp(.22F, t.casilla, 0xFF000000), t.casilla, false);
+		p.caja(x, y, lado, lado, 0, ARGB.srgbLerp(.22F, t.casilla, 0xFF000000), t.casilla, false);
+		p.borde(x, y, lado, lado, 0, 2, listo ? ORO : ARGB.srgbLerp(.45F, ORO, t.cuerpo2));
 		if (listo) {
 			p.imagenDe("escena/brillo", x, y, Math.round(lado), ARGB.color(90, ORO));
 		}
@@ -782,11 +788,11 @@ public final class Recipiente {
 	private static void opcion(Pintor q, Tinte t, float x, float y, float w, float h, int estado, boolean vale) {
 		float a = 2 * x + 1, b = 2 * y + 1, c = 2 * w - 2, d = 2 * h - 2;
 		if (estado == 2) {
-			q.caja(a, b, c, d, 5, ORO, ORO2, false);
-			q.caja(a + 2.5F, b + 2.5F, c - 5, d - 5, 3, ARGB.srgbLerp(.25F, ARGB.srgbLerp(.55F, t.casilla, t.pie2), ORO));
+			q.caja(a, b, c, d, 0, ARGB.srgbLerp(.25F, ARGB.srgbLerp(.55F, t.casilla, t.pie2), ORO));
+			q.borde(a, b, c, d, 0, 2, ORO);
 		} else {
-			q.caja(a, b, c, d, 5, !vale ? ARGB.srgbLerp(estado == 1 ? .5F : .68F, t.casilla, t.pie2) : estado == 1 ? ARGB.srgbLerp(.28F, t.casilla, 0xFFFFFFFF) : ARGB.srgbLerp(.22F, t.casilla, t.pie2));
-			q.borde(a, b, c, d, 5, estado == 1 ? 2 : 1, estado == 1 ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
+			q.caja(a, b, c, d, 0, !vale ? ARGB.srgbLerp(estado == 1 ? .5F : .68F, t.casilla, t.pie2) : estado == 1 ? ARGB.srgbLerp(.28F, t.casilla, 0xFFFFFFFF) : ARGB.srgbLerp(.22F, t.casilla, t.pie2));
+			q.borde(a, b, c, d, 0, estado == 1 ? 2 : 1, estado == 1 ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
 		}
 	}
 
@@ -868,9 +874,9 @@ public final class Recipiente {
 		}
 		Pintor q = Pintor.enPuntos(g);
 		if (delante) {
-			q.borde(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, 2, 0xFFFFFFFF);
+			q.borde(2 * a, 2 * b, 2 * lado, 2 * lado, 0, 2, 0xFFFFFFFF);
 		} else {
-			q.caja(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, 0x59FFFFFF);
+			q.caja(2 * a, 2 * b, 2 * lado, 2 * lado, 0, 0x59FFFFFF);
 		}
 		q.fin();
 	}
