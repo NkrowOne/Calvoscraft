@@ -89,7 +89,7 @@ public final class Proteccion {
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
 	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
-	private static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
+	static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
 	/** Lienzos y estatuas del mod de decoración. */
 	private static final Set<String> DE_PIE = Set.of("eu.pb4.polydecorations.item.CanvasItem", "eu.pb4.polydecorations.item.StatueItem");
 	/** Lo que tarda en poder repetirse el mismo aviso. */

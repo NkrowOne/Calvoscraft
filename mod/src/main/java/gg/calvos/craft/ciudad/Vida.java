@@ -176,7 +176,7 @@ public final class Vida {
 		}
 	}
 
-	static Entity deNbt(ServerLevel nivel, String nbt) {
+	public static Entity deNbt(ServerLevel nivel, String nbt) {
 		try {
 			return EntityType.loadEntityRecursive(TagParser.parseCompoundFully(nbt), nivel, new EntitySpawnRequest(EntitySpawnReason.STRUCTURE, true), EntityProcessor.NOP);
 		} catch (CommandSyntaxException e) {

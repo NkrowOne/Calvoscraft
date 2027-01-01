@@ -1148,6 +1148,9 @@
  "preguntas": ["cómo se vota el próximo juego", "quién elige el juego", "cuándo es la próxima partida", "cuándo es la siguiente partida", "cada cuánto hay juegos", "convocar un juego", "puedo empezar yo una partida", "no ha salido el juego que voté", "cómo se elige el juego", "votar un juego"],
  "respuesta": ["El servidor propone tres juegos y sortea uno entre todos los votos: cuantos más votos tenga, más probable es que salga. Si votas, participas. En \"/juegos\" ves cuándo es la próxima votación.", "Las partidas se votan en \"/juegos\", donde ves cuánto falta. Hacen falta dos votos. Si no quieres esperar, empieza ahí mismo una guardia de la fortaleza, a solas o con amigos."]},
 
+{"id": "mirar_juego", "tema": "ver una partida desde la grada", "preguntas": ["cómo veo una partida", "ver un juego sin participar", "me han eliminado y quiero ver la partida", "cómo me siento en la grada", "cómo cambio de asiento en los juegos", "cómo me levanto del asiento", "para qué sirven los tomates"],
+ "respuesta": "Si hay una partida, escribe \"/juegos\" y elige Ver la partida: te sentarás en la grada. Agáchate para levantarte y haz clic derecho en otro asiento para cambiar. Si te eliminan, también vas allí, y casi siempre tendrás tomates para lanzar."},
+
 {"id": "jugar_solo", "tema": "jugar a los juegos sin compañía",
  "preguntas": ["puedo jugar a los juegos solo", "jugar yo solo a un minijuego", "hay algún juego para una persona", "a qué puedo jugar sin gente", "cómo bato el récord del menú del día", "batir el récord de simón dice"],
  "respuesta": "Sí. En \"/juegos\", elige la contrarreloj, con medallas que dan monedas, o una guardia de la fortaleza, y gana hasta 40. También puedes batir el récord de El menú del día o de Simón dice. Lo demás se vota y pide dos personas."},
