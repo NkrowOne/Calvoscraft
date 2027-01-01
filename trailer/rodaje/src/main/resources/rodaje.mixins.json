@@ -3,6 +3,6 @@
   "package": "rodaje.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["ConexionAcceso", "PantallaAcceso", "PantallaBloqueAcceso"],
-  "client": ["RelojMixin", "CamaraMixin", "JuegoMixin", "VentanaMixin", "RatonMixin", "SonidoMixin", "SkinMixin", "IrisRelojMixin", "RedMixin", "BarraMixin", "CartelMixin"],
+  "client": ["RelojMixin", "CamaraMixin", "JuegoMixin", "VentanaMixin", "RatonMixin", "SonidoMixin", "SkinMixin", "IrisRelojMixin", "RedMixin", "BarraMixin", "CartelMixin", "SolistaMixin"],
   "injectors": { "defaultRequire": 1 }
 }
