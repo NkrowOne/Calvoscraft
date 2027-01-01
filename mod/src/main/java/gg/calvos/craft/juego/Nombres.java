@@ -162,7 +162,7 @@ public final class Nombres {
 			List<String> tiene = s.getList().stream().map(Suggestion::getText).toList();
 			if (tiene.isEmpty()) {
 				j.sendSystemMessage(
-					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Guardar este lugar]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
+					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Establecer mi ubicación como casa]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
 				);
 			} else {
 				hacer(j, lista ? "homes" : tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");

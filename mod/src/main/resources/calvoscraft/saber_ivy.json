@@ -240,7 +240,7 @@
 
 {"id": "casa_guardar", "tema": "guardar un lugar para volver a él",
  "preguntas": ["sethome", "crear un home", "guardar mi home", "cómo hago un sethome", "cómo guardo mi casa", "cómo creo un punto de tp", "cómo pongo un home", "guardar un lugar para volver", "cómo creo un warp", "hacer un tp a mi base", "cómo guardo mi base", "guardar un sitio para volver después", "poner un tp en mi casa", "hay sethome", "guardar la posición de mi base", "cómo pongo mi casa", "crearcasa", "casa crear", "crear casa", "casa nueva", "añadir una casa"],
- "respuesta": "Ve al lugar y escribe \"/casa guardar\". Para volver, escribe \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Puedes guardarlas en tu parcela o fuera de la ciudad."},
+ "respuesta": "Escribe \"/casa guardar\" para establecer tu ubicación como casa. Para volver, usa \"/casa\". Puedes tener tres si les pones nombre: \"/casa guardar mina\" y, después, \"/casa mina\". Puedes guardarlas en tu parcela o fuera de la ciudad."},
 
 {"id": "casa_volver", "tema": "volver a un lugar guardado",
  "preguntas": ["cómo vuelvo a mi casa", "cómo voy a mi home", "ir a mi home", "no me funciona el home", "volver a mi base", "cómo voy a mi casa", "tp a mi casa", "volver al punto guardado", "ir a mi base con un comando"],
@@ -338,7 +338,7 @@
 
 {"id": "marcas", "tema": "marcar un lugar en el mapa",
  "preguntas": ["cómo pongo un waypoint", "marcar un lugar en el mapa", "crear una marca en el mapa", "cómo marco un sitio", "poner un marcador", "poner un punto en el mapa"],
- "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar y ponle nombre, o haz clic derecho en el mapa. Lo tendrás en «Mis sitios», en la tecla M. Para poder viajar a un lugar, usa \"/casa guardar\".",
+ "respuesta": "Con CalvosCraft Launcher, pulsa H en el lugar, o M y «Marcar ubicación actual». También puedes hacer clic derecho en el mapa. Lo tendrás en «Mis sitios», en la tecla M. Para poder viajar a un lugar, usa \"/casa guardar\".",
  "bedrock": "En Bedrock no hay marcas en el mapa, pero puedes guardar el lugar con \"/casa guardar\" y volver con \"/casa\"."},
 
 {"id": "marcas_quitar", "tema": "quitar una marca del mapa",
@@ -353,7 +353,7 @@
 
 {"id": "mapa_viajar", "tema": "teletransportarte desde el mapa",
  "preguntas": ["cómo me teletransporto en el mapa", "teletransportarse desde el mapa", "no puedo teletransportarme en el mapa", "viajar desde el mapa", "tp desde el mapa", "tp a un waypoint", "teletransportarme a un punto del mapa", "tp a una marca del mapa"],
- "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con «Guíame». Para poder viajar a un lugar, guárdalo en «Mis casas».",
+ "respuesta": "Pulsa M y haz clic en «Viajar» para ir a la ciudad, a tu parcela o a tus casas. A los demás sitios se va a pie, con «Guíame». Para poder viajar a un lugar, ve hasta él y pulsa «Establecer mi ubicación como casa».",
  "bedrock": "En Bedrock se viaja con comandos: \"/ciudad\", \"/parcela\" y \"/casa\". Guarda un lugar con \"/casa guardar\" para poder volver a él."},
 
 {"id": "coordenadas", "tema": "ver las coordenadas",
