@@ -54,7 +54,8 @@ public final class Recipiente {
 	final Tinte tinte;
 	/** Dónde empieza y acaba el marco, y dónde, la primera fila del inventario del jugador. */
 	private int arriba, abajo, mio;
-	private boolean compacta;
+	/** Cuando la pantalla es baja: justa, sin el rótulo del inventario y con menos aire abajo; compacta, además, con la cabecera estrecha y sin su frase. */
+	private boolean justa, compacta;
 	private final List<Slot> suyos = new ArrayList<>(), propios = new ArrayList<>();
 	/** Solo mientras se dibuja. */
 	Pintor p;
@@ -140,11 +141,19 @@ public final class Recipiente {
 		this.estacion.ordenar(this);
 		int contenido = this.estacion.contenido, baja = this.estacion.baja;
 		int cabecera = CABECERA + AIRE, pie = FONDO;
-		this.compacta = ultima + baja + 17 + pie + cabecera - contenido > alto - 6;
-		if (this.compacta) {
-			cabecera = 21;
-			baja = 0;
+		this.justa = ultima + baja + 17 + pie + cabecera - contenido > alto - 6;
+		this.compacta = false;
+		if (this.justa) {
+			baja = Math.min(baja, 0);
 			pie = 5;
+			int sobra = alto - 6 - (ultima + baja + 17 + pie + cabecera - contenido);
+			this.compacta = sobra < -2;
+			if (this.compacta) {
+				cabecera = 21 + Math.clamp(sobra + CABECERA + AIRE - 21, 0, 3);
+			} else {
+				cabecera += Math.min(0, sobra);
+				pie += Math.clamp(sobra, 0, FONDO - pie);
+			}
 		}
 		for (Slot s : this.propios) {
 			mover(s, origen(s)[0] + this.estacion.lateral(), origen(s)[1] + baja);
@@ -289,7 +298,7 @@ public final class Recipiente {
 			this.p.caja(this.u(desde, true), this.u(corte + .5F, false), 2 * (x + w - desde), 8, 0, 0x30000000, 0, false);
 		}
 		this.cabecera(x, y, w, cabecera);
-		if (corte > bajo && !this.compacta && this.estacion.rotulada()) {
+		if (corte > bajo && this.estacion.rotulada() && this.cabeRotulo()) {
 			this.texto("gruesa_13", "Tu inventario", this.propios.getFirst().x, this.mio - 4.5F, t.rotulo);
 		}
 		this.estacion.pintar(this);
@@ -356,7 +365,12 @@ public final class Recipiente {
 
 	/** Donde empieza la parte del jugador. */
 	private float corte() {
-		return this.estacion.corte(this, this.compacta ? this.mio - 2 : this.mio - 14);
+		return this.estacion.corte(this, this.cabeRotulo() ? this.mio - 14 : this.mio - 2);
+	}
+
+	/** Si hay sitio para «Tu inventario»: en una pantalla baja, solo cuando la ventana de Minecraft ya lo dejaba. */
+	private boolean cabeRotulo() {
+		return !this.justa || this.estacion.baja <= 0;
 	}
 
 	int mio() {

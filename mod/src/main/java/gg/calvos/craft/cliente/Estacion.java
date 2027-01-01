@@ -1241,13 +1241,8 @@ enum Estacion {
 			return s.index % 9 < 3 || s.index % 9 > 5;
 		}
 	},
-	/** Lo que ha dejado una persona en un buzón. Lleva el mismo dibujo que la estantería doble. */
-	CORREO("generic_54", null, Tinte.CARTON, "buzon", 17, 8) {
-		@Override
-		String titulo(Recipiente r) {
-			return trozo(r.pantalla, "contenedor");
-		}
-
+	/** Lo que se ha dejado en el buzón de una persona. */
+	CORREO("generic_54", "correo", Tinte.CARTON, "buzon", 17, 8) {
 		@Override
 		void ordenar(Recipiente r) {
 			r.apartar(s -> this.propia(r, s));
@@ -1407,7 +1402,7 @@ enum Estacion {
 		}
 		for (Estacion e : values()) {
 			if (e.mod != null && suyo.startsWith(Datos.MODS.get(e.mod).getAsString())) {
-				return e == BALDA_DOBLE && clave(s.getTitle(), "mailbox") ? CORREO : e;
+				return e;
 			}
 		}
 		return null;
@@ -1448,7 +1443,7 @@ enum Estacion {
 
 	String titulo(Recipiente r) {
 		if (this.mod != null) {
-			return trozo(r.pantalla, "contenedor");
+			return trozo(r.pantalla, this == CARPINTERIA ? "mueble_bajo" : "mueble");
 		}
 		Component suyo = r.pantalla.getTitle();
 		String bloque = suyo.getContents() instanceof TranslatableContents t ? BLOQUES.get(t.getKey()) : null;

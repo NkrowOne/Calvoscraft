@@ -80,7 +80,7 @@ public final class Efectos {
 			p.caja(x + d, y + d, 2 * ICONO, 2 * ICONO, 8, malo ? ARGB.srgbLerp(.55F, t.casilla, 0xFFB93A33) : t.casilla);
 			p.borde(x + d, y + d, 2 * ICONO, 2 * ICONO, 8, 1, malo ? ARGB.color(190, Recipiente.FALTA) : ARGB.color(96, t.contorno));
 			if (estrechas) {
-				p.centrado("gruesa_13", plazos.get(i), x + w / 2, y + h - 7, w - 4, plazo);
+				p.centrado(p.mide("gruesa_13", plazos.get(i)) <= w - 4 ? "gruesa_13" : "gruesa_10", plazos.get(i), x + w / 2, y + h - 7, w - 4, plazo);
 			} else {
 				float desde = x + 2 * d + 2 * ICONO, sitio = x + w - 9 - desde;
 				p.texto("gruesa_13", p.recortar("gruesa_13", nombres.get(i), sitio), desde, y + 21, Recipiente.BLANCO);

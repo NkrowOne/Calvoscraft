@@ -186,6 +186,8 @@ public final class Recetario {
 	}
 
 	private static final int PAGINA = 26;
+	/** El de los datos de una receta en assets/jei/gui/colors.json. */
+	private static final int DATOS = 0xFFC2D0EC;
 
 	/** Donde se lee el nombre: al pulsarlo, JEI enseña todas las recetas de esa clase. */
 	public static ImmutableRect2i titulo(boolean paginas) {
@@ -207,6 +209,11 @@ public final class Recetario {
 		return dentro ? color() : Tinte.AZUL;
 	}
 
+	/** La experiencia, el tiempo, los pasos…, con la letra de la ventana de cada clase: en assets/jei/gui/colors.json solo cabe un color. */
+	public static int letra(int color) {
+		return color == DATOS && activo() ? tinte().rotulo : color;
+	}
+
 	/** El marco y la cabecera. @param pagina «1/3», o null si solo hay una */
 	public static void pintar(GuiGraphicsExtractor g, IRecipeCategory<?> cual, List<IFocus<?>> busca, String pagina) {
 		Pintor p = Pintor.enPuntos(g);
@@ -218,7 +225,8 @@ public final class Recetario {
 		int lado = 44;
 		float fx = x + 2 * MARGEN - 2, fy = y + (d - lado) / 2, letras = fx + lado + 9, hasta = 2 * boton(pagina == null ? 0 : 2).x() - 8;
 		String nombre = clase.nombre == null ? cual.getTitle().getString() : clase.nombre, frase = frase(busca);
-		Recipiente.cabecera(p, t, x, y, w, d, Recipiente.fin(p, nombre, frase, letras, hasta));
+		// Con páginas, sus botones ocupan el sitio del paisaje y el número no se leería encima.
+		Recipiente.cabecera(p, t, x, y, w, d, pagina != null ? x + w : Recipiente.fin(p, nombre, frase, letras, hasta));
 		p.imagenDe("escena/brillo", fx - lado / 2F, y + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		if (clase.figura == null) {
 			p.figura("recetas", fx, fy, lado);
@@ -513,6 +521,8 @@ public final class Recetario {
 				for (int[] q : FRASCOS) {
 					Recipiente.casilla(p, a + 2 * q[0], b + 2 * q[1], t.casilla, ARGB.color(96, t.contorno));
 				}
+				// La casilla de lo que sale la dibuja JEI encima: aquí, su borde de oro.
+				Recipiente.resultado(p, t, a + 2 * 89, b + 2 * 10, 48, true);
 				p.fin();
 			}
 			case "brewing_stand_arrow" -> {
@@ -566,9 +576,13 @@ public final class Recetario {
 		Pintor p = Pintor.enPuntos(g);
 		Tinte t = tinte();
 		float x = 2 * (antes.x() + antes.width()) + 6, y = 2 * antes.y(), w = 2 * despues.x() - 6 - x, h = 2 * antes.height();
-		p.caja(x, y, w, h - 1, 8, ARGB.color(215, t.pie2));
-		p.borde(x, y, w, h - 1, 8, 1, ARGB.color(110, t.contorno));
-		p.centrado("gruesa_13", cual, x + w / 2, y + h / 2 + 4, w - 8, Recipiente.BLANCO);
+		// Cuando la lista es estrecha no cabe «1/46»: queda solo la página en la que está.
+		String cabe = p.mide("gruesa_13", cual) <= w - 6 ? cual : cual.replaceAll("/.*", "");
+		if (p.mide("gruesa_13", cabe) <= w - 4) {
+			p.caja(x, y, w, h - 1, 8, ARGB.color(215, t.pie2));
+			p.borde(x, y, w, h - 1, 8, 1, ARGB.color(110, t.contorno));
+			p.centrado("gruesa_13", cabe, x + w / 2, y + h / 2 + 4, w, Recipiente.BLANCO);
+		}
 		p.fin();
 	}
 
@@ -582,7 +596,12 @@ public final class Recetario {
 		float x = 2 * donde.x(), y = 2 * donde.y(), w = 2 * donde.width() - 6, h = 2 * donde.height();
 		Recipiente.buscador(p, t, x, y, w, h, escribiendo, nada);
 		if (vacio && !escribiendo) {
-			p.texto("gruesa_13", p.recortar("gruesa_13", "Buscar objeto…", w - 42), x + 33, y + h / 2 + 4, t.rotulo);
+			for (String pista : new String[]{"Buscar objeto…", "Buscar…"}) {
+				if (p.mide("gruesa_13", pista) <= w - 42) {
+					p.texto("gruesa_13", pista, x + 33, y + h / 2 + 4, t.rotulo);
+					break;
+				}
+			}
 		}
 		p.fin();
 		return true;
