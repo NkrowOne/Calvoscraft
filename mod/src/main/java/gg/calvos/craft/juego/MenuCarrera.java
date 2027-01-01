@@ -52,11 +52,12 @@ final class MenuCarrera extends MenuMesa {
 	private void apostar() {
 		String no = CarreraCerdos.apostar(this.jugador, this.elegido, this.apuesta());
 		if (no != null) {
+			Suerte.negar(this.jugador);
 			this.actualizar(no);
 			return;
 		}
 		this.dejar();
-		this.irse(j -> this.decir("Has apostado &e¤" + this.apuesta() + "&f por " + CarreraCerdos.CERDOS.get(this.elegido) + ". Sal al jardín."));
+		this.irse(j -> this.decir("Has apostado &e¤" + this.apuesta() + "&f por " + CarreraCerdos.CERDOS.get(this.elegido) + ". Sal al jardín: lo señala una flecha."));
 	}
 
 	private static String tanto(int deMil) {
@@ -148,6 +149,6 @@ final class MenuCarrera extends MenuMesa {
 			t.append(en("ganador", ganadores.get(k), 94 + 13 * k, 13));
 		}
 		t.append(Pie.cerrar(true));
-		return t.append(admite ? pie("oro", 3, "Apostar ¤" + this.apuesta()) : pie("gris", 3, corren() ? "En carrera" : "Apuesta hecha"));
+		return t.append(admite ? this.pieApostar("Apostar ¤" + this.apuesta()) : pie("gris", 3, corren() ? "En carrera" : "Apuesta hecha"));
 	}
 }

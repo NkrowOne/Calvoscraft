@@ -55,9 +55,10 @@ final class Pintor {
 		this.g.pose().popMatrix();
 	}
 
-	/** Lo que se dibuje a continuación solo se ve dentro de ese rectángulo. */
+	/** Lo que se dibuje a continuación solo se ve dentro de ese rectángulo. Lo que sobresale de la pantalla se descarta: el juego se cerraría. */
 	void recortar(float x, float y, float w, float h) {
-		int x0 = Math.round(x), y0 = Math.round(y), x1 = Math.round(x + w), y1 = Math.round(y + h);
+		int x0 = Math.clamp(Math.round(x), 0, this.ancho - 1), y0 = Math.clamp(Math.round(y), 0, this.alto - 1);
+		int x1 = Math.clamp(Math.round(x + w), x0 + 1, this.ancho), y1 = Math.clamp(Math.round(y + h), y0 + 1, this.alto);
 		this.g.enableScissor(x0, y0, x1, y1);
 		this.recorte = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformAxisAligned(this.g.pose());
 	}

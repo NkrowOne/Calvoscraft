@@ -18,6 +18,7 @@ LADO, BEDROCK = 96, 96  # con la escala de una pantalla 4K, un botón los enseñ
 SERVIDOR = RES.parents[5] / "servidor/bedrock/textures/ui/calvos/boton"
 # Los que no lleva ningún botón: solo hacen de cabecera o van en tarjetas.
 SOBRAN = ("mapa_", "lola", "vito", "gus", "libreta", "pasaporte_oro")
+LLEVAN = ("mapa_correo", "mapa_mensaje")  # los del mapa que sí lleva un botón de «Mi perfil»
 ACCIONES = {}
 
 
@@ -127,7 +128,7 @@ def ligera(im):
 
 def main():
     pide = "".join((RES.parents[4] / f"src/main/{f}").read_text() for f in ("java/gg/calvos/craft/juego/Dibujo.java", "java/gg/calvos/craft/juego/Descubre.java", "resources/calvoscraft/novedades.json"))
-    figuras = sorted({c for c in ICONOS if not c.startswith(SOBRAN)} | {c for c in PROPIOS if f'"{c}"' in pide} | set(ACCIONES))
+    figuras = sorted({c for c in ICONOS if c in LLEVAN or not c.startswith(SOBRAN)} | {c for c in PROPIOS if f'"{c}"' in pide} | set(ACCIONES))
     destino = RES / "textures/gui/boton"
     with Pool() as varios:
         fotos = varios.map(foto, figuras)

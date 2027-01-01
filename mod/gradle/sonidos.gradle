@@ -2,6 +2,7 @@
 // aquí están cifrados, en mod/sonidos/<grupo>/<nombre>.ogg.cifrado (los guarda herramientas/sonidos_aparte.py), y se abren al montar el .jar.
 // Cada uno ocupa el sitio del que haya con su nombre en assets/calvoscraft/sounds. Sin la clave, CALVOSCRAFT_SONIDOS, se quedan los del repositorio.
 // En build/sonidos queda una copia para el paquete de Bedrock (ver Dockerfile).
+// Las canciones de «temas» van a assets/calvoscraft/temas: las reparte el servidor con sus gráficos y las abre el juego de quien lleva el modpack (cliente/TemaAbierto).
 import java.security.MessageDigest
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
@@ -39,7 +40,8 @@ processResources {
             } catch (AEADBadTagException e) {
                 throw new GradleException("CALVOSCRAFT_SONIDOS no es la clave con la que se guardó ${nombre}")
             }
-            [new File(destinationDir, 'assets/calvoscraft/sounds'), paraBedrock].each { carpeta ->
+            def carpetas = nombre.startsWith('temas/') ? [new File(destinationDir, 'assets/calvoscraft')] : [new File(destinationDir, 'assets/calvoscraft/sounds'), paraBedrock]
+            carpetas.each { carpeta ->
                 def salida = new File(carpeta, nombre)
                 salida.parentFile.mkdirs()
                 salida.bytes = ogg

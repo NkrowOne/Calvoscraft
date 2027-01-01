@@ -10,6 +10,7 @@ import static gg.calvos.craft.juego.Ventanas.texto;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Maqueta;
 import gg.calvos.craft.juego.Ventanas.Cifra;
 import gg.calvos.craft.red.AsedioPayload.Que;
 import java.util.ArrayList;
@@ -133,12 +134,16 @@ public final class Pirateo {
 		/** En Bedrock: si tiene delante el formulario, y lo que se le dice en el siguiente. */
 		boolean abierta;
 		String aviso = "";
+		/** El aparato, en el suelo junto al Centinela, o null si no cabía. */
+		Maqueta aparato;
 	}
 
 	private static final class Asalto {
 		UUID pirata;
 		String nombre;
 		int hasta, quedan = BOTIN;
+		/** Sigue en el suelo hasta que termina el asalto. */
+		Maqueta aparato;
 		final List<Component> botin = new ArrayList<>();
 	}
 
@@ -240,6 +245,7 @@ public final class Pirateo {
 		p.tipo = Tipo.values()[j.getRandom().nextInt(Tipo.values().length)];
 		p.hasta = ahora() + leer(j);
 		PRUEBAS.put(j.getUUID(), p);
+		p.aparato = PiezaBase.aparato(j.level(), b);
 		Asedio.empieza(b, Que.PIRATEO, j);
 		Vinculos.pirateo(b.dueno, j.getUUID(), p.nombre, "empieza");
 		ver(j, p);
@@ -530,6 +536,7 @@ public final class Pirateo {
 		a.pirata = j.getUUID();
 		a.nombre = p.nombre;
 		a.hasta = ahora() + ASALTO;
+		a.aparato = p.aparato;
 		ASALTOS.put(p.base, a);
 		PiezaBase.repasar(j.level(), p.base);
 		sonar(j, SoundEvents.PLAYER_LEVELUP, 1);
@@ -604,8 +611,15 @@ public final class Pirateo {
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F);
 		j.sendSystemMessage(Texto.aviso(porque));
 		if (p != null) {
+			recoger(p.aparato);
 			avisar(p.base, "&aTu base sigue protegida: &e" + j.getGameProfile().name() + " &fno ha conseguido piratearla");
 			Vinculos.pirateo(p.base.dueno, j.getUUID(), p.nombre, "falla");
+		}
+	}
+
+	private static void recoger(Maqueta aparato) {
+		if (aparato != null) {
+			aparato.quitar();
 		}
 	}
 
@@ -643,6 +657,7 @@ public final class Pirateo {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			if (j == null) {
 				PRUEBAS.remove(id);
+				recoger(p.aparato);
 				Vinculos.pirateo(p.base.dueno, id, p.nombre, "falla");
 			} else if (!j.isAlive() || !p.base.dentro(j.getBlockX(), j.getBlockZ()) || Bases.en(j) != p.base) {
 				fallar(j, "&cHas salido de la base. &fHas perdido el aparato");
@@ -676,6 +691,7 @@ public final class Pirateo {
 				continue;
 			}
 			it.remove();
+			recoger(a.aparato);
 			PiezaBase.repasar(s.overworld(), e.getKey());
 			if (j != null) {
 				j.sendSystemMessage(Texto.aviso("&fEl asalto ha terminado. Sal de la base: las torretas vuelven a funcionar"));

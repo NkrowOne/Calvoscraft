@@ -27,8 +27,10 @@ import org.joml.Vector3f;
 /** El podio de la plaza, con la figura de quien ganó el último torneo. Los modelos los dibuja herramientas/generar_torneo.py. */
 public final class Campeon {
 	public static final String ETIQUETA = "calvoscraft_campeon";
-	/** Entre el sitio donde se aparece y la Armería, mirando hacia quien llega. */
-	private static final double X = 10.5, Y = 75, Z = 11.5;
+	/** En línea con el banco de la plaza, pasada su jardinera, y mirando hacia quien llega: así deja libre el paso. */
+	private static final double X = 12.5, Y = 75, Z = 9.5;
+	/** Donde estaba al principio, en mitad del paso. */
+	private static final BlockPos ANTES = new BlockPos(10, 75, 11);
 	private static final float GIRO = 72, TAMANO = 1.15F;
 	private static final double ALTO = 1;
 	private static final int FONDO = 0xD01E1A2C;
@@ -45,6 +47,7 @@ public final class Campeon {
 
 	static void preparar(ServerLevel nivel) {
 		PIEZAS.clear();
+		Estatua.retirar(nivel, ANTES);
 		colocar(nivel);
 	}
 

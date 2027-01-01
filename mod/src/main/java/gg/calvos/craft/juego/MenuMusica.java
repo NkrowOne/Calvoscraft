@@ -94,6 +94,9 @@ public final class MenuMusica {
 	}
 
 	static void abrir(ServerPlayer j) {
+		if (Necesita.antes(j, Necesita.Experiencia.MUSICA, "/musica")) {
+			return;
+		}
 		List<ActionButton> botones = new ArrayList<>();
 		int n = 0;
 		for (AudioFileMetadata m : Musica.delServidor()) {

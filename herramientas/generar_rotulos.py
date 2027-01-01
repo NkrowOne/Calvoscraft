@@ -194,6 +194,26 @@ def simplifica(v, tolerancia, asoma=0.25):
     return min((con_inicio(v[i:] + v[:i + 1]) for i in range(min(4, len(v)))), key=lambda q: q[0])[1]
 
 
+def arista(px, py, qx, qy, z0, z1, solape=0):
+    """Un tramo del canto de una plancha, entre dos esquinas en medidas del modelo (la y, hacia arriba; visto de cara, lo pintado queda a la derecha según se avanza). Devuelve la pieza, sin caras, y cuál es la suya.
+    `solape`: lo que se alarga por cada punta, para que entre tramo y tramo no asomen puntos de luz."""
+    largo = math.hypot(qx - px, qy - py)
+    dx, dy = (qx - px) / largo * solape, (qy - py) / largo * solape
+    px, py, qx, qy, e = px - dx, py - dy, qx + dx, qy + dy, {}
+    if px == qx or py == qy:
+        cara = ("down" if qx < px else "up") if py == qy else ("east" if qy < py else "west")
+        (ex, fx), (ey, fy) = sorted((px, qx)), sorted((py, qy))
+    else:  # la más próxima de las cuatro caras, girada como mucho 45 grados desde el punto medio: así no se sale de lo que admite el juego
+        giro = math.degrees(math.atan2(qy - py, qx - px))
+        vueltas = round(giro / 90) % 4
+        cara = ("up", "west", "down", "east")[vueltas]
+        mx, my, m = (px + qx) / 2, (py + qy) / 2, min(math.hypot(qx - px, qy - py) / 2, 24)
+        lx, ly = (0, m) if vueltas % 2 else (m, 0)
+        ex, fx, ey, fy = mx - lx, mx + lx, my - ly, my + ly
+        e["rotation"] = {"axis": "z", "angle": round((giro - vueltas * 90 + 180) % 360 - 180, 2), "origin": [round(mx, 3), round(my, 3), 8]}
+    return {**e, "from": [*(max(-16, round(v, 3)) for v in (ex, ey)), z0], "to": [*(min(32, round(v, 3)) for v in (fx, fy)), z1]}, cara
+
+
 def color_del_canto(im):
     """El punto del borde con el color que más se repite en él, y mejor si a su alrededor es igual."""
     p, (w, h) = im.load(), im.size
@@ -337,19 +357,8 @@ class Rotulo:
             v = simplifica(v, 0.0625 / paso)
             for p, q in zip(v, v[1:] + v[:1]):
                 (px, py), (qx, qy) = u(*p), u(*q)
-                e = {"shade": False}
-                if px == qx or py == qy:
-                    cara = ("down" if qx < px else "up") if py == qy else ("east" if q[1] > p[1] else "west")
-                    (ex, fx), (ey, fy) = sorted((px, qx)), sorted((py, qy))
-                else:  # la más próxima de las cuatro caras, girada como mucho 45 grados desde el punto medio: así no se sale de lo que admite el juego
-                    giro = math.degrees(math.atan2(qy - py, qx - px))
-                    vueltas = round(giro / 90) % 4
-                    cara = ("up", "west", "down", "east")[vueltas]
-                    mx, my, m = (px + qx) / 2, (py + qy) / 2, min(math.hypot(qx - px, qy - py) / 2, 24)
-                    lx, ly = (0, m) if vueltas % 2 else (m, 0)
-                    ex, fx, ey, fy = mx - lx, mx + lx, my - ly, my + ly
-                    e["rotation"] = {"axis": "z", "angle": round((giro - vueltas * 90 + 180) % 360 - 180, 2), "origin": [round(mx, 3), round(my, 3), 8]}
-                elem.append({**e, "from": [*(max(-16, round(v, 3)) for v in (ex, ey)), z0], "to": [*(min(32, round(v, 3)) for v in (fx, fy)), z1], "faces": {cara: {"uv": liso, "texture": tex, "tintindex": tinte}}})
+                e, cara = arista(px, py, qx, qy, z0, z1)
+                elem.append({"shade": False, **e, "faces": {cara: {"uv": liso, "texture": tex, "tintindex": tinte}}})
         return elem
 
     def planchas(self):

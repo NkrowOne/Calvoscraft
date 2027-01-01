@@ -12,7 +12,7 @@
     "forced_address": ""
   },
   "_c5": "Message sent to clients before pack is loaded",
-  "message": "Gráficos de CalvosCraft: 3MB, descarga automática.",
+  "message": "Son los gráficos y los sonidos de CalvosCraft. Acéptalos para entrar.",
   "_c6": "Disconnect message in case of failure",
   "disconnect_message": "No se han cargado los gráficos de CalvosCraft.\nVuelve a entrar y acéptalos.",
   "_c20": "Show more information when disconnecting the player",
