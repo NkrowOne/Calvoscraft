@@ -254,7 +254,7 @@ public final class Cabecillas {
 			double a = azar.nextDouble() * Math.PI * 2, lejos = CERCA + azar.nextDouble() * (LARGO - CERCA);
 			int x = (int) (j.getX() + Math.sin(a) * lejos), z = (int) (j.getZ() + Math.cos(a) * lejos);
 			LevelChunk chunk = nivel.getChunkSource().getChunkNow(x >> 4, z >> 4);
-			if (chunk == null || chunk.getInhabitedTime() > Carga.HABITADO || Proteccion.ciudad(nivel, x, z) || Bases.cerca(chunk.getPos()) && nivel.dimension() == Level.OVERWORLD) {
+			if (chunk == null || chunk.getInhabitedTime() > Carga.HABITADO || !nivel.getWorldBorder().isWithinBounds(x, z) || Proteccion.ciudad(nivel, x, z) || Bases.cerca(chunk.getPos()) && nivel.dimension() == Level.OVERWORLD) {
 				continue;
 			}
 			for (int y = j.getBlockY() + 7; y > j.getBlockY() - 8; y--) {

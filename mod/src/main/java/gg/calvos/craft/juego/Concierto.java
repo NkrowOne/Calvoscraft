@@ -11,9 +11,11 @@ import gg.calvos.craft.red.GestosPayload.Gesto;
 import gg.calvos.craft.red.TecladoPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
@@ -22,9 +24,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSwingAnimationPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,13 +45,15 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Los instrumentos que se tocan nota a nota ({@link Timbre}).
  * Con el modpack, el juego de cada jugador hace sonar el suyo al instante y cuenta cada gesto (cliente/Solista y cliente/TecladoMusical); aquí se comprueba y se reparte a quienes están cerca.
- * Sin él, y en Bedrock, la nota es la altura a la que se mira: dura mientras se mantiene pulsado, y al mover la vista se liga con la siguiente. En una guitarra, es un acorde.
- * En la percusión, cada clic es un golpe, y mientras se mantiene pulsado siguen sonando.
+ * Sin él, la nota es la altura a la que se mira: dura mientras se mantiene pulsado, y al mover la vista se liga con la siguiente. En una guitarra, es un acorde.
+ * En la percusión, cada clic es un golpe, y mientras se mantiene pulsado siguen sonando. En Bedrock, cada toque es una nota corta, un acorde o un golpe: su juego no avisa al soltar.
  */
 final class Concierto {
 	private static final float VOLUMEN = 1.6F;
 	/** Lo que dura un clic suelto y lo que tarda en bajar el instrumento, en tics; y cuánto puede estar sin dar señales quien mantiene una nota, y quien deja sonar un acorde. */
 	private static final int CLIC = 7, BAJA = 10, SIN_SENAL = 40, RESUENA = 160;
+	/** Lo que dura en Bedrock la nota de un toque, en tics: su juego no cuenta cuándo se levanta el dedo, pero repite el toque mientras no se levanta. Uno que llega tan seguido es ese mismo. */
+	private static final int TOQUE = 12, SEGUIDO = 6;
 	/** Lo que se calla entre dos notas sin ligar y lo que se tarda de una cuerda a la siguiente, en milésimas. */
 	private static final int LENGUA = 45, ENTRE = 11;
 	/** Cuántos gestos por segundo se aceptan. */
@@ -83,6 +89,10 @@ final class Concierto {
 		int visto, redobla, mano = Percusion.ARRIBA;
 		/** La grabación que oyen los que no llevan el modpack, para poder pararla. */
 		Identifier suena;
+		/** Los que la oyen con el modpack: a quien se aleja a mitad de una nota también hay que decirle que ha acabado. */
+		Set<UUID> oyen = Set.of();
+		/** Cuándo llegó su último toque, en Bedrock. */
+		int toco = -SEGUIDO - 1;
 
 		Musico(String clave) {
 			this.clave = clave;
@@ -128,13 +138,21 @@ final class Concierto {
 		return v;
 	}
 
-	/** El de quien se pone a tocar: si estaba escuchando una muestra, se para. */
+	/** El de quien se pone a tocar. Si estaba sonando una melodía sola, se para antes: desde que toca su propio juego ya no se le cuenta nada, y la última nota no acabaría nunca. */
 	private static Musico suyo(ServerPlayer j, String clave) {
 		Musico v = MUSICOS.get(j.getUUID());
-		if (v != null && v.muestra) {
+		if (v != null && !v.propia && !v.vista) {
 			callar(j);
 		}
 		return musico(j, clave);
+	}
+
+	/** Corta la melodía que suena sola, si hay alguna. */
+	static void parar(ServerPlayer j) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v != null && !v.propia && !v.vista) {
+			callar(j);
+		}
 	}
 
 	/** Andar no cuesta más por ir tocando. */
@@ -178,14 +196,22 @@ final class Concierto {
 		Musico v = suyo(j, o.clave());
 		ponerAlDia(j.getItemInHand(Feria.manoCon(j, o.clave())));
 		v.vista = true;
-		v.hasta = ahora() + CLIC;
+		boolean toque = Bedrock.es(j), sigue = toque && ahora() - v.toco <= SEGUIDO;
+		v.toco = ahora();
+		v.hasta = ahora() + (toque && t.manera() == Timbre.Manera.SOPLO ? TOQUE : CLIC);
+		if (toque) {
+			alzar(j, Feria.manoCon(j, o.clave()));
+		}
 		if (t.manera() == Timbre.Manera.GOLPES) {
 			v.elige = 0;
 			golpear(j, v, true);
 			return false;
 		}
 		int n = elige(j, t, true);
-		if (n != v.elige || t.manera() == Timbre.Manera.CUERDAS) {
+		if (toque && n == v.n && !sigue) {
+			sonar(j, v, List.of(calla(0)), ahora() * 50);
+		}
+		if (n != v.elige || (toque ? !sigue : t.manera() == Timbre.Manera.CUERDAS)) {
 			v.elige = n;
 			sonar(j, v, gestos(t, n), ahora() * 50);
 		}
@@ -287,18 +313,17 @@ final class Concierto {
 		}
 	}
 
-	/** Quien toca una melodía que suena sola, o null si ha dejado de escucharla para tocar. */
+	/** Quien toca una melodía que suena sola, o null si ha dejado de escucharla para tocar, ese instrumento u otro. */
 	private static Musico solo(ServerPlayer j, String clave, int tic, boolean muestra) {
+		Musico v = MUSICOS.get(j.getUUID());
 		if (tic == 0) {
 			callar(j);
-		}
-		Musico v = musico(j, clave);
-		if (tic == 0) {
-			v.muestra = muestra;
-		} else if (v.propia) {
+		} else if (v != null && (v.propia || v.vista)) {
 			return null;
 		}
-		v.vista = false;
+		v = musico(j, clave);
+		// Siempre: entre dos notas puede haber callado, y entonces es otro.
+		v.muestra = muestra;
 		return v;
 	}
 
@@ -443,11 +468,16 @@ final class Concierto {
 		Timbre t = Timbre.de(v.clave);
 		float volumen = volumen(j);
 		GestosPayload aviso = new GestosPayload(j.getId(), v.clave, volumen, reloj, gestos);
+		Set<UUID> antes = v.oyen;
+		v.oyen = new HashSet<>();
 		for (ServerPlayer q : cerca(j, v, true)) {
 			if (!(v.propia && q == j)) {
 				ServerPlayNetworking.send(q, aviso);
+				v.oyen.add(q.getUUID());
 			}
 		}
+		antes.stream().filter(id -> !v.oyen.contains(id)).map(CalvosCraft.servidor().getPlayerList()::getPlayer).filter(q -> q != null && ServerPlayNetworking.canSend(q, GestosPayload.TYPE))
+			.forEach(q -> ServerPlayNetworking.send(q, new GestosPayload(j.getId(), v.clave, volumen, reloj, List.of(calla(0)))));
 		List<ServerPlayer> sin = cerca(j, v, false);
 		boolean sigue = false;
 		for (int i = 0; i < gestos.size(); i++) {
@@ -611,8 +641,32 @@ final class Concierto {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
 			ponerAlDia(i);
-			if (i.has(DataComponents.CONSUMABLE)) {
-				j.startUsingItem(mano);
+			alzar(j, mano);
+		}
+	}
+
+	/** Lo levanta para tocar. En Bedrock, solo a la vista de los demás: mientras Geyser creyera que lo está usando, no dejaría pasar ningún toque más. */
+	private static void alzar(ServerPlayer j, InteractionHand mano) {
+		if (j.isUsingItem() || !j.getItemInHand(mano).has(DataComponents.CONSUMABLE)) {
+			return;
+		}
+		if (!Bedrock.es(j)) {
+			j.startUsingItem(mano);
+			return;
+		}
+		contar(j, true);
+		j.startUsingItem(mano);
+		contar(j, false);
+	}
+
+	/** Lo que ha cambiado a la vista, ya y sin esperar al final del tic. @param suyo si también se le cuenta a él */
+	private static void contar(ServerPlayer j, boolean suyo) {
+		List<SynchedEntityData.DataValue<?>> cambios = j.getEntityData().packDirty();
+		if (cambios != null) {
+			ClientboundSetEntityDataPacket p = new ClientboundSetEntityDataPacket(j.getId(), cambios);
+			j.level().getChunkSource().sendToTrackingPlayers(j, p);
+			if (suyo) {
+				j.connection.send(p);
 			}
 		}
 	}
@@ -633,7 +687,7 @@ final class Concierto {
 			sonar(j, v, List.of(calla(0)), reloj(v));
 		}
 		PianoDeCola.recoger(j);
-		if (!v.vista && !v.muestra) {
+		if (!v.muestra && (!v.vista || Bedrock.es(j))) {
 			j.stopUsingItem();
 		}
 		if (v.propia) {
@@ -672,10 +726,14 @@ final class Concierto {
 				} else if (v.va >= 0 && ahora >= v.llega) {
 					empieza(j, v, cerca(j, v, false), v.va, liga(v.n, v.va), volumen(j));
 				}
-			} else if (v.vista && j.isAlive() && j.isUsingItem() && Feria.enMano(j, v.clave)) {
+			} else if (v.vista && j.isAlive() && (Bedrock.es(j) ? ahora < v.hasta : j.isUsingItem()) && Feria.enMano(j, v.clave)) {
 				v.hasta = Math.max(v.hasta, ahora + 1);
 				Timbre t = Timbre.de(v.clave);
 				if (t.manera() == Timbre.Manera.GOLPES) {
+					if (Bedrock.es(j)) {
+						// Un toque, un golpe.
+						continue;
+					}
 					int lleva = v.elige++;
 					if (lleva > 0 && lleva % (v.clave.equals("silbato") ? PITIDO : REPITE) == 0 && !v.clave.equals("triangulo")) {
 						golpear(j, v, false);

@@ -349,7 +349,7 @@ def main():
     # Las mismas letras a distintas alturas, para escribir en cualquier sitio del menú.
     medidas = {}
     for nombre, tam, y in (
-        ("frase", 8, 25.5), ("cuenta", 6.4, 120.2), ("encargo", 6.8, 103), ("paga", 10, 110),
+        ("frase", 8, 25.5), ("cuenta", 6.4, 120.2), ("encargo", 6.4, 103), ("paga", 10, 110),
         ("detalle0", 6.4, 170), ("detalle1", 6.4, 179.4), ("detalle2", 8, 180),
         ("recibo_titulo", 9.6, 53), ("recibo_cuanto", 8.6, 97), ("recibo_que0", 5.6, 102.8), ("recibo_que1", 5.6, 107.8), ("recibo_saldo", 14, 169), ("recibo_pie", 6.8, 182.5),
     ):
