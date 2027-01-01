@@ -94,6 +94,11 @@ final class Toldo {
 		t.append(suelta("agotados", fila, columna, 0xFFFFFF)).append(suelta("casillas", fila, columna, APAGADO));
 	}
 
+	/** El marco dorado de lo que enseña la ficha. */
+	static void elegido(MutableComponent t, int fila, int columna) {
+		t.append(suelta("casillas", fila, columna, ORO));
+	}
+
 	/** En lugar del precio, si no cuesta nada. */
 	static void gratis(MutableComponent t, int fila, int columna) {
 		t.append(suelta("gratis", fila, columna, 0xFFFFFF));

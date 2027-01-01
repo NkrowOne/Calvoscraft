@@ -1,6 +1,33 @@
 {
  "actualizaciones": [
   {
+   "id": "maquinas-cohete-torre-garra",
+   "version": "2.4",
+   "resumen": "tiendas y menús renovados",
+   "apartados": [
+    {
+     "icono": "golden_apple",
+     "dibujo": "mercado",
+     "titulo": "Tiendas renovadas",
+     "cambios": [
+      "En &ePizza Calva&f, el Bazar, la Sastrería, Musicalvos y el Arsenal, lo que eliges se luce en un escenario. Debajo, un mostrador enseña los demás artículos con su precio.",
+      "En el &eMercado&f y en la &eArmería&f, el artículo elegido se ve en grande, y cada kit cuenta qué incluye.",
+      "&ePizza Calva&f indica cuánta hambre recupera cada plato."
+     ]
+    },
+    {
+     "icono": "knowledge_book",
+     "dibujo": "perfil",
+     "titulo": "Menús más claros",
+     "cambios": [
+      "En «Mi perfil», haz clic en un progreso para ver qué hay que hacer y cuántas monedas da.",
+      "Los progresos de las mazmorras, del Nether y del End están en español.",
+      "El botón principal es dorado, y el de eliminar, rojo. Los demás llevan el color de cada menú."
+     ]
+    }
+   ]
+  },
+  {
    "id": "amigos-fiestas-carreras",
    "version": "2.3",
    "resumen": "trae a un amigo, Carnaval, contrarreloj y armas que no se pierden",

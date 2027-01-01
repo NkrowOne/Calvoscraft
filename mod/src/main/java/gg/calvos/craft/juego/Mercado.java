@@ -515,11 +515,18 @@ public final class Mercado {
 			switch (this.pestana) {
 				case COMPRAR -> {
 					List<Articulo> l = this.genero();
+					Vista esta = this.entero() && !this.eligiendo ? this.vista() : null;
 					for (int n = 0; n < l.size(); n++) {
 						if (l.get(n) != null) {
 							int precio = precio(l.get(n));
 							Toldo.precio(t, n / 8, 1 + n % 8, precio, tengo < precio ? Toldo.GRIS : enOferta(l.get(n)) ? VERDE : ORO);
+							if (esta != null && this.vistas.get(l.get(n).ficha.id()) == esta) {
+								Toldo.elegido(t, n / 8, 1 + n % 8);
+							}
 						}
+					}
+					if (this.eligiendo) {
+						Toldo.elegido(t, this.color / 8, 1 + this.color % 8);
 					}
 				}
 				case VENDER -> {

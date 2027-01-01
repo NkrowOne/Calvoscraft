@@ -482,6 +482,10 @@ public final class Armeria {
 			}
 			Vista v = this.vista();
 			int falta = v.precio - this.saldo();
+			int[] donde = this.huecos.get(v.clave);
+			if (donde != null) {
+				Toldo.elegido(t, donde[0], donde[1]);
+			}
 			Toldo.ficha(t, CLAVE, v.nombre, v.detalle, v.precio == TUYA ? "" : v.precio == 0 ? "Gratis" : "¤" + Texto.numero(v.precio), v.queda);
 			String pega = v.pega != null ? v.corta() : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : null;
 			return t.append(Pie.cerrar(this.entero(), Toldo.color(CLAVE))).append(Pie.principal(this.entero(), pega != null ? Pie.DEJAR : Pie.ACEPTAR, pega != null ? pega : v.boton()));
@@ -526,6 +530,7 @@ public final class Armeria {
 						i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); // Para distinguirlo del peto suelto.
 					}
 					this.apuntar(a, precio, fila.nombre);
+					this.huecos.put(a.ficha.id(), new int[] {f, 1 + c});
 					this.escaparate(hueco + 1 + c, i, this.notas(a, precio), this.alPulsar(a.ficha.id(), () -> this.pedir(a, precio)));
 				}
 			}
@@ -610,6 +615,7 @@ public final class Armeria {
 			String cuesta = precio == 0 ? "&aEl primero es gratis" : this.pieza == hueco && this.acordado == precio ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (this.saldo() >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio);
 			String clave = "base/" + hueco;
 			this.suelto(clave, cual, this.llamado(cual), precio, nota, null, COMPRAR, comprar);
+			this.huecos.put(clave, new int[] {(hueco - Toldo.PRIMERO) / Toldo.PASO, (hueco - Toldo.PRIMERO) % Toldo.PASO});
 			this.escaparate(hueco, cual, List.of(linea(cuesta), linea("&7" + nota)), this.alPulsar(clave, () -> {
 				if (precio >= CARO && this.saldo() >= precio && !this.entero() && (this.pieza != hueco || this.acordado != precio)) {
 					this.armado = null;
@@ -698,6 +704,7 @@ public final class Armeria {
 			int precio = Existencias.precio(a.ficha);
 			List<Component> notas = this.notas(a, precio);
 			this.apuntar(a, precio, "");
+			this.huecos.put(a.ficha.id(), new int[] {(hueco - Toldo.PRIMERO) / Toldo.PASO, 0});
 			Consumer<ServerPlayer> pulsa = this.alPulsar(a.ficha.id(), () -> this.pedir(a, precio));
 			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre);
 			double[] sitio = {5, 33.6 + (hueco - Toldo.PRIMERO) * 2, 166, 29};
