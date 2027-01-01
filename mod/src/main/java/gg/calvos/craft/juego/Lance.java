@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Aros;
 import gg.calvos.craft.ciudad.Boceto;
-import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.red.PeticionPayload;
@@ -48,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Las pruebas de acción de las misiones: atrapar a un ladrón, espantar a quien viene a llevarse algo, golpear lo que asoma, recoger lo que cae del cielo,
  * torear a un animal y volar entre aros. Además, {@link Acoso} persigue a quien lleva un encargo.
- * Cada jugador tiene la suya, y solo él ve sus animales y sus objetos. Ninguna empieza sola: al llegar al sitio, una tarjeta la explica y empieza al aceptarla; si sale mal, ofrece repetirla.
+ * Cada jugador tiene la suya, y solo él ve sus animales y sus objetos. Ninguna empieza sola: se habla con un vecino, una tarjeta la explica y empieza al aceptarla; si sale mal, ofrece repetirla.
  * Lo que pide cada una está en los pasos de misiones.json, recados.json y serie.json (ver {@link Misiones.Paso}).
  */
 abstract class Lance {
@@ -57,20 +56,31 @@ abstract class Lance {
 	private static final int SEGUNDO = 20;
 	/** Lo que se tarda en empezar, para leer de qué va, y lo que se espera para ofrecerla otra vez. */
 	private static final int AVISO = 60, DESCANSO = 2 * SEGUNDO;
-	/** La tarjeta que la ofrece, lo que se queda a la vista y lo que tarda en volver a salir para quien se va sin contestar o dice que no. */
+	/** La tarjeta que la ofrece y lo que se queda a la vista. */
 	private static final String TARJETA = "prueba";
-	private static final int A_LA_VISTA = 60 * SEGUNDO, CALLA = 20 * SEGUNDO;
-	/** Desde dónde empieza junto a un vecino, y hasta dónde puede alejarse quien juega. */
-	private static final double JUNTO = 9, LEJOS = 52;
+	private static final int A_LA_VISTA = 60 * SEGUNDO;
+	/** Lo que puede alejarse de donde se la han propuesto, de donde ha fallado, para repetirla, y quien ya la está jugando. */
+	private static final double JUNTO = 12, REPITE = 24, LEJOS = 52;
 	private static final int ORO = 0xFFC83C, ROJO = 0xFF3030;
 
 	private static final Map<UUID, Lance> VIVOS = new HashMap<>();
 
-	/** Cómo va la tarjeta de cada uno: para qué paso es, desde cuándo puede salir, si ya ha salido desde que llegó y si es para repetir. */
+	/** Cómo va la tarjeta de cada uno: para qué paso es, dónde se la han propuesto, desde cuándo puede salir, si ya ha salido y si es para repetir. */
 	private static final class Oferta {
-		private Misiones.Paso de;
+		private final Misiones.Paso de;
+		private final Vec3 donde;
 		private int cuando;
 		private boolean vista, repite;
+
+		private Oferta(Misiones.Paso de, Vec3 donde) {
+			this.de = de;
+			this.donde = donde;
+		}
+
+		/** Un encargo con perseguidores empieza donde esté quien lo lleva. */
+		private boolean cerca(ServerPlayer j) {
+			return this.de.acosan != null || this.donde.distanceTo(j.position()) < (this.repite ? REPITE : JUNTO);
+		}
 	}
 
 	private static final Map<UUID, Oferta> OFERTAS = new HashMap<>();
@@ -137,17 +147,9 @@ abstract class Lance {
 		return VIVOS.get(j.getUUID());
 	}
 
-	/** Adónde hay que ir para empezarla. */
-	static Vec3 sitio(ServerPlayer j, Misiones.Paso p) {
-		return p.sitio != null ? Lugares.cerca(j, p.sitio) : Lugares.quien(Misiones.activa(j.getUUID()));
-	}
-
-	private static boolean junto(ServerPlayer j, Misiones.Paso p) {
-		if (p.acosan != null) { // Empieza donde esté quien lleva el encargo.
-			return true;
-		}
-		Vec3 sitio = sitio(j, p);
-		return sitio != null && (p.sitio != null ? Lugares.dentro(j, p.sitio) : sitio.distanceTo(j.position()) < JUNTO);
+	/** Con quién se habla para empezarla: el vecino que está junto al sitio o, si no se dice, quien encarga la misión. */
+	static String quien(ServerPlayer j, Misiones.Paso p) {
+		return p.avisa != null ? p.avisa : Misiones.activa(j.getUUID());
 	}
 
 	/** Lo que se hace en ella, para quien aún no la ha empezado. En Bedrock, la tarjeta solo enseña la primera frase si no caben las dos. */
@@ -170,24 +172,23 @@ abstract class Lance {
 		return ("a " + el(especie)).replace("a el ", "al ");
 	}
 
-	/** Cada medio segundo, con una prueba como paso que toca: si ya está en el sitio, se la ofrece. */
+	/** Ha hablado con quien la propone: se la explica una tarjeta, ahora o en cuanto deje el menú que tenga abierto. */
+	static void ofrecer(ServerPlayer j, Misiones.Paso p) {
+		olvidar(j);
+		OFERTAS.put(j.getUUID(), new Oferta(p, j.position()));
+		mirar(j, p);
+		Seguimiento.avisar(j);
+	}
+
+	/** Cada medio segundo, con una prueba como paso que toca: enseña la tarjeta pendiente y la retira si se aleja. Sin haber hablado con nadie no hay ninguna. */
 	static void mirar(ServerPlayer j, Misiones.Paso p) {
-		if (VIVOS.containsKey(j.getUUID())) {
+		Oferta o = OFERTAS.get(j.getUUID());
+		if (o == null || VIVOS.containsKey(j.getUUID())) {
 			return;
 		}
-		Oferta o = OFERTAS.computeIfAbsent(j.getUUID(), k -> new Oferta());
-		if (o.de != p) {
-			o.de = p;
-			o.cuando = 0;
-			o.vista = false;
-			o.repite = false;
-		}
-		if (!puede(j) || !junto(j, p)) {
-			if (o.vista) { // Se va sin contestar, o ha dicho que no.
-				Peticiones.quitar(j, TARJETA);
-				o.vista = false;
-				o.cuando = ahora() + CALLA;
-			}
+		if (o.de != p || !puede(j) || !o.cerca(j)) {
+			olvidar(j);
+			Seguimiento.avisar(j);
 			return;
 		}
 		if (o.vista || ahora() < o.cuando || Formularios.ocupado(j) || j.containerMenu != j.inventoryMenu) {
@@ -223,7 +224,8 @@ abstract class Lance {
 		Oferta o = OFERTAS.get(j.getUUID());
 		if (o != null && o.vista) {
 			o.cuando = ahora() - A_LA_VISTA;
-			j.sendSystemMessage(Texto.de(o.de.acosan != null ? "&fCuando quieras empezar, habla con " + Misiones.corto(Misiones.activa(j.getUUID())) : "&fCuando quieras empezar, aléjate y vuelve aquí"), true);
+			Peticiones.quitar(j, TARJETA);
+			j.sendSystemMessage(Texto.de("&fCuando quieras empezar, habla con " + Misiones.corto(quien(j, o.de))), true);
 			Seguimiento.avisar(j);
 		}
 	}
@@ -238,8 +240,9 @@ abstract class Lance {
 			j.sendSystemMessage(Texto.de("&fAhora no tienes ninguna prueba pendiente"), true);
 			return;
 		}
-		if (!puede(j) || !junto(j, p)) {
-			j.sendSystemMessage(Texto.de("&fSigue la flecha para llegar al sitio de la prueba"), true);
+		Oferta o = OFERTAS.get(j.getUUID());
+		if (!puede(j) || o == null || o.de != p || !o.cerca(j)) {
+			j.sendSystemMessage(Texto.de("&fHabla con " + Misiones.corto(quien(j, p)) + " para empezar"), true);
 			Seguimiento.avisar(j);
 			return;
 		}
@@ -347,8 +350,7 @@ abstract class Lance {
 	void pierde(String motivo) {
 		this.quitar();
 		Parcelas.cuenta(this.id).avance = 0;
-		Oferta o = new Oferta();
-		o.de = this.p;
+		Oferta o = new Oferta(this.p, this.j.position());
 		o.cuando = ahora() + DESCANSO;
 		o.repite = true;
 		OFERTAS.put(this.id, o);

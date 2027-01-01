@@ -680,7 +680,8 @@ public final class Recorrido {
 	static void ordenes(CommandDispatcher<CommandSourceStack> d) {
 		var raiz = Commands.literal("pasaporte").executes(c -> Comandos.con(c, (j, x) -> abrir(j)))
 			.then(Commands.literal("libre").executes(c -> Comandos.con(c, (j, x) -> libre(j))))
-			.then(Commands.literal("trompeta").executes(c -> Comandos.con(c, (j, x) -> Trompeta.aceptar(j))));
+			.then(Commands.literal("trompeta").executes(c -> Comandos.con(c, (j, x) -> Trompeta.aceptar(j))))
+			.then(Commands.literal("dejar").executes(c -> Comandos.con(c, (j, x) -> Trompeta.dejar(j))));
 		var guiar = Commands.literal("guiar");
 		var luego = Commands.literal("luego");
 		for (Sello s : Sello.values()) {
