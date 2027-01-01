@@ -134,6 +134,8 @@
 	"pagar": "paso, doy, dono, dar, dar dinero a, pagar, pago, pay, enviar, envio, pasar, darle, dar dinero, dar monedas, transferir, regalar monedas",
 	"mas_misiones": "mas misiones, otra mision, mas encargos de los vecinos, misiones al dia, misiones cada dia, misiones por dia, misiones diarias, misiones hoy",
 	"mision": "mision*, quest*",
+	"carnaval": "carnaval*, sardina*, antifaz, antifaces, mascara de carnaval",
+	"entierro": "entierro*, entierro de la sardina",
 	"hito": "pueblo blanco, torre del reloj, reloj de la ciudad, big ben, gran roble, roble gigante, arbol gigante, torre jardin, torre con plantas, torre de las plantas, campanario, iglesia, molino",
 	"vecino": "vecin*, npc*, aldeano de la ciudad, paco, maruja, anselmo, chema, lucia, remedios, iker, berto, nuria, fermin, gus, pura, fausto, lola",
 	"encargo": "encarg*, tarea*, mision diaria, misiones diarias, mision del dia",
@@ -703,6 +705,22 @@
 {"id": "serie_quien", "tema": "quién hace los favores de noche",
  "preguntas": ["quién hace los favores", "quién es el de los favores de noche", "de quién es el botón del sobre", "quién ha pagado a paco"],
  "respuesta": "Si lo supiera, ya se lo habría contado a Maruja. Sigue la historia semanal en \"/misiones\" y averígualo tú."},
+
+{"id": "carnaval", "tema": "Carnaval",
+ "preguntas": ["qué hay en carnaval", "cuándo es carnaval", "qué fiesta hay ahora", "cómo empiezo la historia de la sardina", "quién se ha llevado la sardina", "por qué está decorada la plaza", "qué hace /carnaval"],
+ "respuesta": "Carnaval dura del 5 al 14 de febrero. Habla con Vito en Pizza Calva: alguien se ha llevado su sardina. La historia tiene seis partes y cada una da 50 monedas. Escribe \"/carnaval\" para ver por dónde vas."},
+
+{"id": "carnaval_mascara", "tema": "la máscara de Carnaval",
+ "preguntas": ["cómo consigo la máscara de carnaval", "he perdido la máscara de carnaval", "he perdido la máscara", "se puede comprar la máscara de carnaval", "qué dan por la historia de la sardina", "volverá a salir la máscara"],
+ "respuesta": "La Máscara de Carnaval 2027 se recibe al completar la historia de la sardina, antes del 15 de febrero. No se vende ni volverá a salir. Si la pierdes, escribe \"/carnaval recuperar\"."},
+
+{"id": "carnaval_entierro", "tema": "el Entierro de la Sardina",
+ "preguntas": ["cuándo es el entierro de la sardina", "qué es el entierro de la sardina", "a qué hora es el entierro de la sardina", "me he perdido el entierro de la sardina", "dónde se quema la sardina"],
+ "respuesta": "Es el final de la historia de Carnaval y se celebra en la plaza cada vez que alguien la termina. El martes 9 de febrero, a las 21:00, hora peninsular, es para todos."},
+
+{"id": "carnaval_patata", "tema": "la patata caliente en Carnaval",
+ "preguntas": ["por qué llevamos todos máscara en la patata caliente", "cómo sé quién tiene la patata", "qué cambia en la patata caliente en carnaval", "no veo los nombres en la patata caliente"],
+ "respuesta": "En Carnaval, todos llevan la misma máscara y una patata en la mano, sin nombres a la vista. Quien tiene la que quema echa humo de vez en cuando. Si eres tú, golpea a alguien para pasársela."},
 
 {"id": "se_compra", "tema": "pedir materiales a otros jugadores",
  "preguntas": ["cómo pido materiales a otros jugadores", "pagar a otros por materiales", "poner un anuncio de se compra", "encargar materiales a otro jugador"],

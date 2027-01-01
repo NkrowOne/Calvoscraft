@@ -15,7 +15,9 @@ final class Titulos {
 
 	/** Para la cabecera de un cofre dibujado. Si falta su dibujo, el menú se abre sin él. */
 	static MutableComponent figura(String cual) {
-		return LAMINA.datos.has(cual) ? LAMINA.pieza(LAMINA.datos.get(cual).getAsString()) : Component.empty();
+		// Las de las fiestas del año solo están dibujadas para las ventanas propias.
+		String hay = LAMINA.datos.has(cual) || !Fiestas.esFigura(cual) ? cual : "fiesta";
+		return LAMINA.datos.has(hay) ? LAMINA.pieza(LAMINA.datos.get(hay).getAsString()) : Component.empty();
 	}
 
 	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
@@ -29,7 +31,7 @@ final class Titulos {
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
-			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola" -> 0x4D409A;
+			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval" -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
@@ -44,7 +46,7 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "veintiuna", "ruleta", "carrera" -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA -> "ciudad";
@@ -57,6 +59,9 @@ final class Titulos {
 
 	/** La de un menú de Bedrock, donde también son ventanas los que en Java son un inventario: «Gorros - Calvomática». Si es el nombre de un vecino, él. */
 	static String enBedrock(String titulo) {
+		if (Fiestas.deTitulo(titulo) != null) { // las de las fiestas del año solo están hechas para Java
+			return "fiesta";
+		}
 		String cual = de(titulo);
 		if (cual != null) {
 			return cual;
@@ -142,7 +147,7 @@ final class Titulos {
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
-			default -> Necesita.figura(t) != null ? Necesita.figura(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> Necesita.figura(t) != null ? Necesita.figura(t) : Fiestas.deTitulo(t) != null ? Fiestas.deTitulo(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"

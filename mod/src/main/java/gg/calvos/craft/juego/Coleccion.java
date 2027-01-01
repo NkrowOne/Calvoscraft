@@ -282,10 +282,10 @@ final class Coleccion {
 
 	// --- Lo que se lleva en la cabeza -------------------------------------------------------------------------
 
-	private enum Sitio { CABEZA, ENCIMA, BAUL, NINGUNO }
+	enum Sitio { CABEZA, ENCIMA, BAUL, NINGUNO }
 
 	/** Los gorros son objetos: se reconocen por su nombre de serie, que un yunque no cambia. */
-	private static Predicate<ItemStack> es(String nombre) {
+	static Predicate<ItemStack> es(String nombre) {
 		return i -> {
 			Component n = i.get(DataComponents.ITEM_NAME);
 			return n != null && i.has(DataComponents.EQUIPPABLE) && n.getString().equals(nombre);
@@ -293,7 +293,7 @@ final class Coleccion {
 	}
 
 	/** Mientras construye, su inventario es el que tiene guardado. */
-	private static Sitio donde(ServerPlayer j, Predicate<ItemStack> es) {
+	static Sitio donde(ServerPlayer j, Predicate<ItemStack> es) {
 		Map<Integer, ItemStack> lleva = Obra.lleva(j);
 		return es.test(lleva.getOrDefault(CASCO, ItemStack.EMPTY)) ? Sitio.CABEZA : lleva.values().stream().anyMatch(es) ? Sitio.ENCIMA : Baul.hay(j, es) ? Sitio.BAUL : Sitio.NINGUNO;
 	}

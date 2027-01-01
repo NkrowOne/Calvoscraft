@@ -4,6 +4,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Entierro;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Vecinos;
@@ -306,7 +307,7 @@ public final class Seguimiento {
 		UUID id = j.getUUID();
 		Misiones.Capitulo c = Misiones.capitulo(id, v);
 		Misiones.Paso p = Misiones.paso(id);
-		String corto = Misiones.historia(v).corto, cabeza = "&e" + c.titulo + " &8· &f";
+		String corto = Misiones.corto(v), cabeza = "&e" + c.titulo + " &8· &f";
 		if (Misiones.estado(j, v) == Misiones.Estado.LISTA) {
 			return new Meta(v + "lista", cabeza + "&aVuelve con " + corto, Lugares.quien(v), Indicacion.vecino(v), 1, BossEvent.BossBarColor.GREEN, false);
 		}
@@ -353,6 +354,27 @@ public final class Seguimiento {
 					sitio = Lugares.cerca(j, "NORIA");
 					icono = Indicacion.sitio("NORIA");
 					marca = true;
+				}
+			}
+			case "rastro" -> {
+				sitio = Fiestas.rastro(j, p, lleva);
+				texto = sitio != null ? "Vuelve al rastro de harina" : texto + " &e" + lleva + " de " + p.n + p.unidad;
+			}
+			case "trozos" -> {
+				Fiestas.Trozo t = Fiestas.falta(j, p, Misiones.punto(j));
+				if (t != null) {
+					texto = "Recoge " + t.nombre() + " &7(" + (lleva + 1) + " de " + p.n + ")";
+					sitio = t.sitio();
+					icono = t.icono() == null ? Indicacion.PUNTO : t.icono();
+				}
+			}
+			case "escena" -> {
+				sitio = Entierro.donde();
+				icono = "fiesta";
+				marca = true;
+				if (Entierro.cerca(j)) {
+					texto = "Despide a la sardina";
+					sitio = null;
 				}
 			}
 			case "mira" -> texto = p.a.equals("luna") && !Lugares.deNoche(j) ? "Espera a que anochezca" : lleva > 0 ? texto + " &e" + lleva + " de " + p.n + " s" : texto;

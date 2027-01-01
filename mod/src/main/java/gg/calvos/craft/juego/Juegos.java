@@ -479,7 +479,7 @@ public final class Juegos {
 				}
 			} else if (!votacion.otra() && !juega(j) && !Notificaciones.quiere(j, Notificaciones.Tipo.JUEGOS)) {
 				var linea = Texto.destacado("evento", "&f&lJuegos del Calvo&f: " + partida.tipo.nombre + " empieza en " + faltan + " segundos. ");
-				j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+				j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas() + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 			}
 		}
 	}
@@ -634,11 +634,11 @@ public final class Juegos {
 				sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F);
 			}
 			boolean fuera = !Viajes.estaEnCasa(j);
-			if (quiere && Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, premio(j, cual) + (fuera ? cual.breve + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas), fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
+			if (quiere && Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_" + cual.clave(), null, cabecera(), cual.nombre, premio(j, cual) + (fuera ? cual.breve() + ". Se juega en la ciudad: viajas al aceptar." : cual.reglas()), fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA, ESPERA), "/juegos participar", "", fuera)) {
 				continue;
 			}
 			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " + Asalto.premio() + " " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " + Torneo.premio() + " " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. " + (hasta(j, cual) == 0 ? "" : "Gana hasta &e¤" + hasta(j, cual) + "&f. "));
-			j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+			j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas() + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 		}
 	}
 
@@ -752,13 +752,13 @@ public final class Juegos {
 			}
 			CONVOCADOS.put(j.getUUID(), ahora() + REINVITA);
 			boolean fuera = !Viajes.estaEnCasa(j);
-			String que = "Te invita " + nombre + ". " + (fuera ? "Se juega en la ciudad: viajas al aceptar." : Tipo.GUARDIA.breve + " durante cinco oleadas.");
+			String que = "Te invita " + nombre + ". " + (fuera ? "Se juega en la ciudad: viajas al aceptar." : Tipo.GUARDIA.breve() + " durante cinco oleadas.");
 			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_guardia", null, cabecera(), Tipo.GUARDIA.nombre, premio(j, Tipo.GUARDIA) + que, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA_GUARDIA, ESPERA_GUARDIA), "/juegos participar", "", fuera)) {
 				continue;
 			}
 			var linea = Texto.aviso("&e" + nombre + " &fte invita a La guardia de la fortaleza. Empieza en " + ESPERA_GUARDIA / 20 + " segundos. ");
 			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
-				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + Tipo.GUARDIA.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + Tipo.GUARDIA.reglas() + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 		}
 		alDia();
 		nota(quien);
@@ -936,7 +936,7 @@ public final class Juegos {
 		boolean tarjeta = Peticiones.mostrar(otro, new PeticionPayload(DE_AMIGO + j.getUUID(), "", j.getUUID(), "Juegos del Calvo", yo, detalle.strip(), vota ? "Votar" : "Participar", "Ahora no", quedan, Math.max(quedan, ESPERA)), orden, "");
 		if (!tarjeta) {
 			var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a " + a + ". ");
-			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas))));
+			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas()))));
 		}
 		return tarjeta;
 	}
@@ -1479,8 +1479,8 @@ public final class Juegos {
 		for (int i = 0; i < van.size(); i++) {
 			entrar(van.get(i), true, i, van.size());
 			boolean rotulo = ServerPlayNetworking.canSend(van.get(i), RotuloPayload.TYPE) || Bedrock.es(van.get(i)); // El nombre ya va en su pestaña. Sin él, en grande no cabe en una ventana pequeña.
-			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
-			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas + (van.size() == 2 && partida.tipo.rondas() ? " Sois dos: gana quien se lleve dos rondas." : "")));
+			titulo(van.get(i), rotulo ? "&6&l¡Prepárate!" : "", rotulo ? "&f" + partida.tipo.breve() : "&6&l" + partida.tipo.nombre, 5, CUENTA - 65, 5);
+			van.get(i).sendSystemMessage(Texto.aviso("&6" + (torneo ? Torneo.cual() + "&f. &6" : "") + partida.tipo.nombre + "&f: " + partida.tipo.reglas() + (van.size() == 2 && partida.tipo.rondas() ? " Sois dos: gana quien se lleve dos rondas." : "")));
 		}
 		partida.preparar();
 		pasar(Fase.CUENTA);
@@ -1495,7 +1495,7 @@ public final class Juegos {
 				llevar(p, partida.salida(i, l.size())); // Todavía no cuenta.
 			}
 			if (faltan > 0 && faltan <= 60 && faltan % 20 == 0) {
-				titulo(p.j, "&e&l" + faltan / 20, "&f" + partida.tipo.breve, 0, 22, 0);
+				titulo(p.j, "&e&l" + faltan / 20, "&f" + partida.tipo.breve(), 0, 22, 0);
 				sonar(p.j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.7F, 1);
 			}
 		}

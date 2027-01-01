@@ -141,9 +141,13 @@ public final class Comandos {
 				.then(literal("tienda").then(argument("vecino", StringArgumentType.word()).executes(c -> enCiudad(c, j -> Recados.tienda(j, StringArgumentType.getString(c, "vecino"))))))
 				.then(
 					literal("poner").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.concat(Misiones.vecinos().stream(), Stream.of(Serie.CLAVE)), b)).then(argument("capitulos", IntegerArgumentType.integer(0, Serie.total())).executes(c -> {
+						.then(argument("jugador", EntityArgument.player()).then(argument("vecino", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(Stream.of(Misiones.vecinos(), Fiestas.ediciones(), List.of(Serie.CLAVE)).flatMap(List::stream), b)).then(argument("capitulos", IntegerArgumentType.integer(0, Serie.total())).executes(c -> {
 							String cual = StringArgumentType.getString(c, "vecino");
 							int n = IntegerArgumentType.getInteger(c, "capitulos");
+							if (Fiestas.ediciones().contains(cual)) { // «carnaval2027»
+								Misiones.poner(EntityArgument.getPlayer(c, "jugador"), Fiestas.CLAVE + cual, n);
+								return 1;
+							}
 							if (!cual.equals(Serie.CLAVE) && (!Misiones.tiene(cual) || n > Misiones.historia(cual).capitulos.size())) {
 								return 0;
 							}
@@ -432,6 +436,7 @@ public final class Comandos {
 		}
 		Juegos.comandos(d);
 		Concurso.comandos(d);
+		Fiestas.comandos(d);
 		Caza.comandos(d);
 		Tesoros.comandos(d);
 		Rumores.comandos(d);

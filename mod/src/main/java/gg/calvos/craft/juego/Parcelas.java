@@ -151,6 +151,8 @@ public final class Parcelas {
 		public String mision;
 		/** El último capítulo de la historia semanal del que ya sabe (ver Serie). */
 		int serieAvisado;
+		/** La última fiesta que se le ha anunciado: «carnaval2027» (ver Fiestas). */
+		String fiestaAvisada;
 		public int paso;
 		public int base;
 		public int avance;

@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.MutableComponent;
@@ -40,7 +41,7 @@ final class MenuJuegos {
 	/** Se ha pulsado en esta ventana: se vuelve a ella. */
 	private static final String LISTA = "lista";
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
-	private static final Map<String, String> DIBUJOS = Map.of(
+	static final Map<String, String> DIBUJOS = Map.of(
 		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye", "guardia", "iron_sword"
 	);
 
@@ -104,7 +105,7 @@ final class MenuJuegos {
 				new Ventanas.Cifra(p.tipo.nombre, espera ? "Empieza en " + Juegos.faltan() + " s" : Juegos.acabada() ? "Ha terminado" : "En juego").con("juego_" + p.tipo.clave()),
 				new Ventanas.Cifra("Participantes", quienes.size() + (espera && Juegos.deGuardia() ? " de " + Juegos.CUPO : ""))
 			));
-			cuerpo.add(texto((aviso == null ? "" : "&e" + aviso + "\n") + (apuntado ? "&aParticipas. &fViajarás a la partida al empezar.\n" : juega ? "&aEstás en la partida.\n" : "") + "&7" + p.tipo.reglas));
+			cuerpo.add(texto((aviso == null ? "" : "&e" + aviso + "\n") + (apuntado ? "&aParticipas. &fViajarás a la partida al empezar.\n" : juega ? "&aEstás en la partida.\n" : "") + "&7" + p.tipo.reglas()));
 			if (!quienes.isEmpty()) {
 				cuerpo.add(participantes(quienes));
 			}
@@ -154,7 +155,7 @@ final class MenuJuegos {
 			int votos = v.votos(i);
 			boolean suyo = mio != null && mio == i;
 			String cuantos = votos == 0 ? "" : votos == 1 ? "1 voto" : votos + " votos";
-			botones.add(tarjeta(k, (suyo ? "&a" : "&f") + k.nombre + (sinDetalle(j) && votos > 0 ? " &7(" + cuantos + ")" : ""), "&f" + k.breve + "\n" + (suyo ? "&aTu voto" + (votos > 1 ? " y " + (votos - 1) + " más" : "") : votos == 0 ? "&7Desde " + Math.max(Votacion.MINIMO, k.minimo()) + " jugadores" : "&e" + cuantos), "/juegos votar " + k.clave()));
+			botones.add(tarjeta(k, (suyo ? "&a" : "&f") + k.nombre + (sinDetalle(j) && votos > 0 ? " &7(" + cuantos + ")" : ""), "&f" + k.breve() + "\n" + (suyo ? "&aTu voto" + (votos > 1 ? " y " + (votos - 1) + " más" : "") : votos == 0 ? "&7Desde " + Math.max(Votacion.MINIMO, k.minimo()) + " jugadores" : "&e" + cuantos), "/juegos votar " + k.clave()));
 		}
 		if (mio != null) {
 			botones.addAll(amigos(j, MEDIO));
@@ -190,7 +191,7 @@ final class MenuJuegos {
 			}
 			boolean solo = k.conMarca() && Juegos.ocupado() == null, guardia = k == Tipo.GUARDIA && Juegos.sinRato() == null;
 			String nombre = k == Tipo.GUARDIA && sinDetalle(j) ? "La guardia" : k.nombre; // Entero no cabe en un botón de Minecraft.
-			botones.add(tarjeta(k, (solo || guardia ? "&a" : "&f") + nombre, "&f" + k.breve + "\n" + (solo ? "&aJuega por el récord" : (guardia ? "&a" : "&7") + desde(k) + (guardia ? ", cuando quieras" : "")), "/juegos reglas " + k.clave()));
+			botones.add(tarjeta(k, (solo || guardia ? "&a" : "&f") + nombre, "&f" + k.breve() + "\n" + (solo ? "&aJuega por el récord" : (guardia ? "&a" : "&7") + desde(k) + (guardia ? ", cuando quieras" : "")), "/juegos reglas " + k.clave()));
 		}
 		botones.add(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion"))));
 		botones.add(Ventanas.discreto(boton("clock", "Eventos", "&7Qué se hace y qué se gana", MEDIO, orden("/juegos eventos"))));
@@ -222,7 +223,7 @@ final class MenuJuegos {
 		String ocupado = Juegos.ocupado();
 		List<ActionButton> botones = k.conMarca() && ocupado == null ? List.of(Ventanas.principal(boton("&a&lJugar por el récord", "&7Sin compañía y sin monedas", ANCHO, orden("/juegos solo " + k.clave())))) : List.of();
 		Ventanas.abrir(
-			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas + "\n&7Tu inventario queda guardado mientras juegas." + (k.conMarca() && ocupado != null ? "\n&e" + ocupado + ": podrás jugar por el récord después." : ""))),
+			j, TITULO, true, DialogAction.CLOSE, List.of(Ventanas.cifras(cifras.toArray(new Ventanas.Cifra[0])), texto("&f" + k.reglas() + "\n&7Tu inventario queda guardado mientras juegas." + (k.conMarca() && ocupado != null ? "\n&e" + ocupado + ": podrás jugar por el récord después." : ""))),
 			List.of(), botones, boton("Volver", null, MEDIO, orden("/juegos")), 1
 		);
 	}
@@ -233,7 +234,7 @@ final class MenuJuegos {
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(Ventanas.cifras(new Ventanas.Cifra(k.nombre, desde(k)).con("juego_" + k.clave()))));
 		int sin = Marcador.cabe(j.getUUID(), Guardia.premio(false)), con = Marcador.cabe(j.getUUID(), Guardia.premio(true));
 		String ocupado = Juegos.sinRato();
-		cuerpo.add(texto("&f" + k.reglas + "\nCada vez cambia una regla: a oscuras, solo arqueros, sin escudo o una horda."
+		cuerpo.add(texto("&f" + k.reglas() + "\nCada vez cambia una regla: a oscuras, solo arqueros, sin escudo o una horda."
 			+ (con == 0 ? "" : "\nGana hasta &e¤" + sin + " &fsi juegas a solas y hasta &e¤" + con + " &fcada uno en grupo.")
 			+ "\n&7Al empezar, avisamos a tus amigos conectados. Tu inventario queda guardado mientras juegas."
 			+ (ocupado == null ? "" : "\n&e" + ocupado + ": podrás empezar la guardia después.")));
@@ -271,9 +272,10 @@ final class MenuJuegos {
 	}
 
 	static void eventos(ServerPlayer j) {
+		DialogBody fiesta = Fiestas.evento();
 		Ventanas.abrir(
 			j, "&6&l" + EVENTOS, true, DialogAction.CLOSE,
-			List.of(
+			Stream.concat(Stream.ofNullable(fiesta), Stream.of(
 				Novedades.apartado("golden_helmet;dibujo=clasificacion;fondo=torneo", "Torneo · " + Torneo.cuando(), List.of(
 					"Tres juegos seguidos, desde &e" + Torneo.MINIMO + " jugadores&f. Gana &e¤" + Torneo.participar() + " &fpor participar.", "Podio: &e¤" + Torneo.total(0) + "&f, &e¤" + Torneo.total(1) + " &fy &e¤" + Torneo.total(2) + "&f, y &euna tirada gratis &fen la Calvomática."
 				)),
@@ -284,7 +286,7 @@ final class MenuJuegos {
 					"Tres criaturas gigantes. Gana &e¤" + Caza.PARTICIPAR + " &fpor participar.", "Por cada una que ayudes a vencer, &e¤" + Caza.MONEDAS + " &fmás.",
 					"Escribe &e/caza &fpara encontrarlas."
 				))
-			),
+			)).toList(),
 			List.of(), List.of(Ventanas.discreto(boton("gold_ingot", "Clasificación", "&7Puntos de la semana y récords", MEDIO, orden("/juegos clasificacion")))), boton("Volver", null, MEDIO, orden("/juegos")), 2
 		);
 	}

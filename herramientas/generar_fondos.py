@@ -57,6 +57,7 @@ FOTOS = {
     "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
     "lola": ("novatos/fondos/lola.png",),
     "pasaporte": ("novatos/fondos/pasaporte.png",),
+    "carnaval": ("revision-jugabilidad/fiestas/fondo-carnaval.png",),
     # Las portadas de «Ciudad» y de «Fuera de la ciudad», en «Mi perfil»
     "casino": ("casino/sala/3-rotonda.jpg", 0.5, 0.64, 0.78),
     "sala_fiestas": ("sala-fiestas/terminada/01-la-pista.jpg", 0.5, 0.60, 0.80),

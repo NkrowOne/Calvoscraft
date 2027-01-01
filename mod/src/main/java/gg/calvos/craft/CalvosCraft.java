@@ -47,6 +47,7 @@ import gg.calvos.craft.juego.Explora;
 import gg.calvos.craft.juego.Ganadores;
 import gg.calvos.craft.juego.Feria;
 import gg.calvos.craft.juego.Fiesta;
+import gg.calvos.craft.juego.Fiestas;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
 import gg.calvos.craft.juego.IvyChat;
@@ -289,6 +290,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Economia.tick(s);
 			Recuento.tick(s);
 			Misiones.tick(s);
+			Fiestas.tick(s);
 			Zonas.tick(s);
 			Prueba.tick(s); // Antes de los que guardan el inventario.
 			Obra.tick(s);

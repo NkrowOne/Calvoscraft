@@ -171,9 +171,7 @@ public final class Recompensas {
 		i.set(DataComponents.LORE, new ItemLore(List.of(
 			Botonera.linea("&7Premio de &f" + Parcelas.nombre(j.getUUID())), Botonera.linea("&7Por aportar " + m.a()), Botonera.linea("&7Úsalo en la mano para ponértelo")
 		)));
-		CompoundTag marca = new CompoundTag();
-		marca.putString(MARCA, j.getUUID().toString());
-		i.set(DataComponents.CUSTOM_DATA, CustomData.of(marca));
+		marcar(j, i);
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		if (dibujado) {
@@ -185,6 +183,13 @@ public final class Recompensas {
 			i.remove(DataComponents.ENCHANTABLE);
 		}
 		return i;
+	}
+
+	/** Lo deja a su nombre: nadie más puede llevarlo ni venderlo. */
+	static void marcar(ServerPlayer j, ItemStack i) {
+		CompoundTag marca = new CompoundTag();
+		marca.putString(MARCA, j.getUUID().toString());
+		i.set(DataComponents.CUSTOM_DATA, CustomData.of(marca));
 	}
 
 	/** De quién es este premio, o null si no es uno. */
