@@ -705,6 +705,9 @@ public final class Proteccion {
 		if (dentro && enMano.isEmpty()) {
 			return InteractionResult.PASS;
 		}
+		if (j instanceof ServerPlayer sp && Feria.usaAnte(sp, mano)) {
+			return InteractionResult.SUCCESS;
+		}
 		if (enMano.has(DataComponents.CONSUMABLE)) {
 			// Comer mirando al suelo de la ciudad.
 			return mano == InteractionHand.MAIN_HAND ? comer(j, nivel, mano) : InteractionResult.FAIL;
