@@ -112,6 +112,10 @@ public final class Formularios {
 	private static final Map<String, String> NOMBRES = new HashMap<>();
 	/** El menú que tiene abierto cada uno: una respuesta a otro anterior ya no vale. */
 	private static final Map<UUID, Object> ABIERTOS = new HashMap<>();
+	/** Hasta qué tic no se atiende otro toque de cada uno: ver {@link #repetido}. */
+	private static final Map<UUID, Integer> QUIETO = new HashMap<>();
+	/** En tics: lo que puede tardar en verse una ventana, lo que se espera al cerrarla y lo que separa dos avisos de un mismo toque mantenido. */
+	private static final int EN_CAMINO = 60, AL_CERRAR = 10, MANTENIDO = 8;
 
 	static {
 		String[][] ordenes = {
@@ -203,6 +207,28 @@ public final class Formularios {
 
 	public static void salir(UUID id) {
 		ABIERTOS.remove(id);
+		QUIETO.remove(id);
+	}
+
+	/**
+	 * Si ese toque sobra. Bedrock repite el aviso mientras no suelta la pantalla o el botón, y la ventana tarda en salir: cada toque abriría otra encima, y para salir habría que cerrarlas todas.
+	 * Con una delante no se puede tocar nada: si pasa un rato y sigue tocando, es que no le ha llegado, y se atiende.
+	 */
+	static boolean repetido(ServerPlayer j) {
+		int ahora = CalvosCraft.servidor().getTickCount(), hasta = QUIETO.getOrDefault(j.getUUID(), ahora);
+		if (!usa(j) || ahora >= hasta) {
+			return false;
+		}
+		QUIETO.put(j.getUUID(), Math.max(hasta, ahora + MANTENIDO));
+		return true;
+	}
+
+	/** Le deja una ventana delante. @return la marca para reconocer su respuesta */
+	private static Object abierto(UUID id) {
+		Object este = new Object();
+		ABIERTOS.put(id, este);
+		QUIETO.put(id, CalvosCraft.servidor().getTickCount() + EN_CAMINO);
+		return este;
 	}
 
 	// ---- Los textos ----
@@ -512,9 +538,8 @@ public final class Formularios {
 
 	/** Con el título ya escrito, y en él cómo hay que dibujarla: ver {@link Aspecto}. */
 	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		Object este = new Object();
 		UUID id = j.getUUID();
-		ABIERTOS.put(id, este);
+		Object este = abierto(id);
 		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
 		IntConsumer alContestar = n -> contestado(id, este, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
@@ -534,6 +559,7 @@ public final class Formularios {
 		servidor.execute(() -> {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
 			if (ABIERTOS.remove(id, cual) && j != null) {
+				QUIETO.put(id, servidor.getTickCount() + AL_CERRAR);
 				accion.accept(j);
 			}
 		});
@@ -591,9 +617,8 @@ public final class Formularios {
 
 	/** @param de el título de la ventana de la que sale */
 	private static void rellenar(ServerPlayer j, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
-		Object este = new Object();
 		UUID id = j.getUUID();
-		ABIERTOS.put(id, este);
+		Object este = abierto(id);
 		List<String> nombres = campos.stream().map(c -> c.control() instanceof TextInput t ? texto(j, t.label()) + (String.valueOf(t.label().getStyle().getInsertion()).contains("secreta") ? "\n§7Bedrock no oculta lo que escribes: comprueba que nadie mira tu pantalla." : "") : c.key()).toList();
 		Consumer<List<String>> alContestar = escrito -> contestado(id, este, q -> {
 			if (escrito == null) {
