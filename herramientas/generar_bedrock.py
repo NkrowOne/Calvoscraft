@@ -31,6 +31,7 @@ import cerdos
 import esculpir_juegos
 import esculpir_salas
 import esculpir_pirata
+import generar_iconos_objeto
 import generar_juguetes
 import generar_mochilas
 import generar_postes
@@ -731,7 +732,7 @@ def mochilas(iconos, dibujos):
                 c = f"{n}_{color}"
                 dibujo = generar_mochilas.tenida(n, rgb)
                 guardar(BEDROCK / f"textures/entity/mochila/{c}.png", dibujo.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
-                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", miniatura(forma, dibujo, medio, grande, 64))
+                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", generar_iconos_objeto.entero(f"calvoscraft:item/mochila/{n}", rgb))
                 iconos[f"calvoscraft_mochila_{c}"] = {"textures": f"textures/items/calvoscraft/mochila_{c}"}
                 dibujos[f"calvoscraft:mochila/{c}"] = f"items/calvoscraft/mochila_{c}"
                 for puesta in (False, True):
@@ -761,6 +762,7 @@ def gorros():
     fuera = {f"arma/{n}_1": f"arma_{n}" for n, (_, _, q) in generar_juguetes.EN_MANO.items() if q}
     modelos += [q for q in fuera if q.split("/")[1] in generar_juguetes.EN_MANO]
     iconos, formas = {}, []
+    tintes = {h["model"]: generar_iconos_objeto.rgb(h.get("tints")) for _, _, puesto in generar_iconos_objeto.objetos() for h in puesto}
     for carpeta in ("attachables", "textures/items/calvoscraft", "textures/entity/gorro", "models/entity/gorro", "animations/gorro"):
         shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
     definiciones, herramientas = [], {}
@@ -816,7 +818,8 @@ def gorros():
         if m in fuera:
             definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{fuera[m]}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
             continue
-        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
+        # El mismo icono que en Java, con el color de fábrica en lo que allí se tiñe.
+        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", generar_iconos_objeto.entero(f"calvoscraft:item/{m}", tintes.get(f"calvoscraft:item/{m}")))
         if arma and m.split("/")[-1] in SOLO_DIBUJO:
             for f in (f"attachables/{n}.json", f"textures/entity/gorro/{n}.png", f"models/entity/gorro/{n}.geo.json", f"animations/gorro/{n}.animation.json"):
                 (BEDROCK / f).unlink()

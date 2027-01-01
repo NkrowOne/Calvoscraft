@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/dragon_papel"}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/arma/dragon_papel"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/arma/dragon_papel"}}}

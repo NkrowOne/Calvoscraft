@@ -660,6 +660,7 @@ def limites():
 OTRAS_PRUEBAS = [
     ("Novedades", ["python3", "herramientas/comprobar_novedades.py"]),
     ("Economía", ["python3", "herramientas/pruebas/economia.py", "--comprobar"]),
+    ("Iconos de las esculturas", ["python3", "herramientas/generar_iconos_objeto.py", "--mirar"]),
     ("Letras con la moneda", ["python3", "herramientas/generar_precios.py", "--comprobar"]),
     ("Tragaperras y rueda", ["python3", "herramientas/pruebas/suerte.py"]),
     ("Máquinas nuevas del casino", ["python3", "herramientas/pruebas/casino_maquinas.py"]),

@@ -8,6 +8,7 @@ import sys
 
 import numpy as np
 
+import generar_iconos_objeto
 from colocar_gorros import colocar
 from escultor import Escultura, giro
 from generar_recompensas import CHAPA, MARMOL, ORO2
@@ -79,6 +80,7 @@ def main():
             archivo.write_text(json.dumps(modelo, separators=(",", ":")) + "\n")
         if fotos:
             e.foto(25, 10, 14).save(f"{fotos}/{nombre}.png")
+    generar_iconos_objeto.main()
 
 
 if __name__ == "__main__":
