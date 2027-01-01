@@ -8,11 +8,8 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.TextStyle;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -35,10 +32,6 @@ final class Consejos {
 		}
 	}
 
-	/** @param que lo que se añade después de la hora */
-	private record Evento(LocalDateTime cuando, String nombre, String que, String orden) {
-	}
-
 	private static final List<Consejo> TODOS = leer();
 
 	private Consejos() {
@@ -52,10 +45,19 @@ final class Consejos {
 		}
 	}
 
-	/** El que está en marcha o el siguiente de hoy. @return si lo ha dicho */
+	/** El que está a punto de empezar, el que está en marcha o el siguiente de hoy. @return si lo ha dicho */
 	static boolean evento(ServerPlayer j) {
+		if (Citas.recordar(j)) {
+			return true;
+		}
 		if (haceDias(j) < 1 || avisanYa()) {
 			return false;
+		}
+		MutableComponent fiesta = Fiestas.aviso(j);
+		if (fiesta != null) {
+			anotar(j);
+			enviar(j, fiesta, "Más información", Fiestas.orden());
+			return true;
 		}
 		if (Caza.enMarcha()) {
 			anotar(j);
@@ -63,8 +65,8 @@ final class Consejos {
 			enviar(j, Texto.destacado("evento", "&f&lNoche de caza &fen marcha hasta las &e" + Caza.hasta() + "&f. " + Caza.premio() + (tactil ? " " : " Escribe &e/caza &fy sigue la flecha. ")), tactil ? "Ver el camino" : null, "/caza");
 			return true;
 		}
-		Evento e = proximo();
-		if (e == null || !e.cuando.toLocalDate().equals(LocalDate.now(Economia.ZONA))) {
+		Citas.Cita e = proximo();
+		if (e == null || !e.cuando().toLocalDate().equals(LocalDate.now(Economia.ZONA))) {
 			return false;
 		}
 		anotar(j);
@@ -84,7 +86,7 @@ final class Consejos {
 		int turno = Parcelas.cuenta(j.getUUID()).consejos;
 		Parcelas.cambiar(j.getUUID(), c -> c.consejos++);
 		anotar(j);
-		Evento e = turno % 2 == 0 ? null : proximo();
+		Citas.Cita e = turno % 2 == 0 ? null : proximo();
 		if (e != null) {
 			decir(j, e);
 			return true;
@@ -105,28 +107,27 @@ final class Consejos {
 
 	/** Hay algo tan cerca que ya se anuncia por su cuenta. */
 	private static boolean avisanYa() {
-		return !Marcador.apagado() && (Torneo.cerca() || Asalto.cerca()) || Concurso.fase() == Concurso.Fase.VOTAR;
+		return Citas.cerca() || !Marcador.apagado() && (Torneo.cerca() || Asalto.cerca()) || Concurso.fase() == Concurso.Fase.VOTAR;
 	}
 
-	private static Evento proximo() {
-		List<Evento> l = new ArrayList<>();
-		if (!Marcador.apagado()) {
-			l.add(new Evento(Torneo.toca(), "Torneo", "Tres juegos seguidos. " + Torneo.premio(), "/juegos"));
-			l.add(new Evento(Asalto.toca(), "Asalto del Rey Creeper", Asalto.premio(), "/juegos"));
-		}
-		l.add(new Evento(Caza.siguiente(), "Noche de caza", "Tres criaturas gigantes fuera de la ciudad. " + Caza.premio(), null));
-		if (Concurso.seVotara()) {
-			l.add(new Evento(Concurso.abre(), "Concurso de construcción", "Vota tu obra favorita y gana &e¤" + Concurso.VOTAR + "&f.", "/concurso"));
-		}
-		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
-		return l.stream().filter(e -> e.cuando.isAfter(ahora)).min(Comparator.comparing(Evento::cuando)).orElse(null);
+	private static Citas.Cita proximo() {
+		return Citas.lista().stream().findFirst().orElse(null);
 	}
 
-	private static void decir(ServerPlayer j, Evento e) {
-		long dias = ChronoUnit.DAYS.between(LocalDate.now(Economia.ZONA), e.cuando.toLocalDate());
-		String dia = e.cuando.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.of("es", "ES"));
-		String cuando = dias == 0 ? "hoy" : dias == 1 ? "mañana" : dias < 7 ? "el " + dia : "el próximo " + dia;
-		enviar(j, Texto.destacado("evento", "&f&l" + e.nombre + "&f, " + cuando + " a las &e" + Asalto.RELOJ.format(e.cuando) + "&f. " + e.que + " "), "Más información", e.orden);
+	/** El próximo evento, en una frase y sin colores, o null. */
+	static String siguiente() {
+		Citas.Cita e = proximo();
+		return e == null ? null : (e.nombre() + ", " + cuando(e) + " a las " + Asalto.RELOJ.format(e.cuando()) + ". " + e.que()).replaceAll("&[0-9a-fk-or]", "").replaceAll("¤(\\d+(?: \\d{3})*)", "$1 monedas");
+	}
+
+	private static String cuando(Citas.Cita e) {
+		long dias = ChronoUnit.DAYS.between(LocalDate.now(Economia.ZONA), e.cuando().toLocalDate());
+		String dia = e.cuando().getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.of("es", "ES"));
+		return dias == 0 ? "hoy" : dias == 1 ? "mañana" : dias < 7 ? "el " + dia : "el próximo " + dia;
+	}
+
+	private static void decir(ServerPlayer j, Citas.Cita e) {
+		enviar(j, Texto.destacado("evento", "&f&l" + e.nombre() + "&f, " + cuando(e) + " a las &e" + Asalto.RELOJ.format(e.cuando()) + "&f. " + e.que() + " "), e.boton(), e.orden());
 	}
 
 	private static void enviar(ServerPlayer j, MutableComponent linea, String boton, String orden) {

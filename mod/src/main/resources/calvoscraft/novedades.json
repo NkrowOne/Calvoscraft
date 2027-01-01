@@ -1,6 +1,268 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-fiestas-carreras",
+   "version": "2.3",
+   "resumen": "trae a un amigo, Carnaval, contrarreloj y armas que no se pierden",
+   "apartados": [
+    {
+     "icono": "player_head",
+     "dibujo": "latas",
+     "titulo": "Trae a un amigo",
+     "cambios": [
+      "Invita a alguien que todavía no conozca CalvosCraft: cuando juegue &etres horas&f, ganáis un premio los dos.",
+      "Recibís &e¤500&f cada uno y el título &e«Uña y carne»&f. Puedes cobrar por cinco amigos al mes.",
+      "Además, un teléfono de lata a juego para la cabeza: el tuyo es naranja y el de tu amigo, azul. Si los lleváis puestos, os une un cordel al estar cerca.",
+      "Envíale la dirección, &eminecraft.calvos.gg&f. Cuando entre, debe elegir «Me ha invitado un amigo» y escribir tu nombre.",
+      "Escribe &e/amigos invitar&f para ver cuánto ha jugado cada uno.",
+      "¿Os reunís con &e/ir&f o &e/traer&f? Los dos veis la cuenta atrás y, si el viaje se cancela, el motivo. Quien envió la petición puede repetirla desde la tarjeta."
+     ]
+    },
+    {
+     "icono": "firework_rocket",
+     "dibujo": "carnaval",
+     "titulo": "Carnaval",
+     "cambios": [
+      "Del &e5 al 14 de febrero&f, la plaza se llena de guirnaldas, farolillos y globos.",
+      "Alguien se ha llevado la sardina de Vito. Habla con él en &ePizza Calva&f y sigue la historia: tiene seis partes y cada una da &e¤50&f.",
+      "Termina con el Entierro de la Sardina y un regalo que no volverá a salir: la &eMáscara de Carnaval 2027&f.",
+      "El &emartes 9&f, a las 21:00, hora peninsular, el entierro se celebra para todos en la plaza.",
+      "En &eLa patata caliente&f, todos llevan la misma máscara y nadie ve quién tiene la que quema.",
+      "Escribe &e/carnaval&f para ver por dónde vas."
+     ]
+    },
+    {
+     "icono": "clock",
+     "dibujo": "juego_contrarreloj",
+     "titulo": "Contrarreloj",
+     "cambios": [
+      "Corre contra el reloj por las azoteas de la ciudad o en barca por el río. Escribe &e/contrarreloj&f y elige el recorrido.",
+      "Pasa por todos los aros, en orden. Los que llevan alas te lanzan por el aire hasta el tejado siguiente, e incluso a lo alto de la Torre Calva.",
+      "Corre cuando quieras, también a solas. Si te caes, vuelves al último aro, y tu inventario queda guardado hasta que termines.",
+      "Consigue el bronce, la plata y el oro de cada recorrido: la primera vez dan &e¤50&f, &e¤100&f y &e¤200&f. La primera carrera de cada día da &e¤30&f.",
+      "Al llegar, compara tu tiempo con tu mejor marca y con el récord del servidor. Los mejores tiempos están en &e/contrarreloj marcas&f."
+     ]
+    },
+    {
+     "icono": "bricks",
+     "dibujo": "descubre",
+     "titulo": "Edificios del centro",
+     "cambios": [
+      "Los comercios, la Torre Calva y los cuatro chalés estrenan edificio, cada uno con su propio estilo y con flores, hiedra y plantas en la fachada.",
+      "Sube al mirador de la Torre Calva en el ascensor de burbujas: el del cristal verde sube y el del naranja baja.",
+      "Báñate en la piscina de la azotea del Spa: te devuelve la vida y te quita los efectos malos.",
+      "Nueve edificios tienen un libro abierto junto a la entrada. Haz clic en él para consultar, por ejemplo, los recados en el Café, tus casas en el Hotel o las recetas en la Librería.",
+      "Las letras gigantes de Calvos.gg tienen ahora un fondo oscuro y se leen bien de día y de noche.",
+      "Los dos portales de la plaza son ahora más pequeños y están esculpidos con detalle: el de piedra y hiedra lleva al mundo salvaje; el blanco con rosas, a tu parcela."
+     ]
+    },
+    {
+     "icono": "filled_map",
+     "dibujo": "tesoro",
+     "titulo": "Más recompensas",
+     "cambios": [
+      "Los Juegos del Calvo: ganar una partida da ahora &e¤100&f; quedar en segundo puesto, &e¤75&f, y participar, &e¤50&f. Quien gana la semana recibe &e¤400&f.",
+      "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤150&f a &e¤220&f.",
+      "Mapas del tesoro: el cofre guarda &e¤300&f con tres guardianes, &e¤375&f con cuatro y &e¤450&f con cinco. Los cabecillas más peligrosos llevan los mapas más difíciles.",
+      "Asaltos a bases: el aparato pirata cuesta ahora &e¤850&f en la Armería.",
+      "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
+      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
+      "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
+      "¿Hay una votación, una partida o un evento en curso? Lo verás el primero en &e/perfil&f, con lo que queda y un botón para votar, participar o mirar.",
+      "Una exclamación te guía en &e/perfil&f hasta lo que tienes pendiente: una votación, un evento, tu baúl, tu pasaporte o un premio. Desaparece cuando lo atiendes."
+     ]
+    },
+    {
+     "icono": "red_carpet",
+     "dibujo": "juegos",
+     "titulo": "Gradas en los juegos",
+     "cambios": [
+      "Los seis escenarios de los Juegos del Calvo tienen gradas. Si te eliminan o llegas tarde, ves la partida sentado, junto a los demás.",
+      "Agáchate para levantarte. Haz clic derecho en otro asiento para cambiar de sitio.",
+      "En «El menú del día» hay palcos en los tres pisos: cuando uno se queda vacío, bajas con los jugadores. Usa la pluma para cambiar de piso."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/electrica",
+     "dibujo": "instrumentos",
+     "titulo": "Instrumentos",
+     "cambios": [
+      {
+       "solo": "java",
+       "texto": "La «Polca del puerro», el «Cancán», «Trompetazo» y «Mala leche» estrenan música, mucho más natural."
+      },
+      {
+       "solo": "java",
+       "texto": "En «Mala leche», las púas bajan por cuatro cuerdas de luz. Elige la cuerda con los números &e1&f a &e4&f y toca con el clic derecho."
+      },
+      {
+       "solo": "java",
+       "texto": "Algunas notas se deslizan: sigue la cinta con el ratón, sin soltar el clic. Valen el doble."
+      },
+      {
+       "solo": "java",
+       "texto": "Al tocar por tu cuenta la trompeta o el saxofón, mantén pulsados los dos botones del ratón para deslizar la nota."
+      },
+      {
+       "solo": "java",
+       "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
+      },
+      "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
+      {
+       "solo": "bedrock",
+       "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
+      }
+     ]
+    },
+    {
+     "icono": "gold_ingot",
+     "dibujo": "ruleta",
+     "titulo": "Casino",
+     "cambios": [
+      "La ruleta tiene otro tapete: cada docena va pegada a sus doce números. El botón dice cuánto apuestas en total.",
+      "En la carrera de cerdos hay más sitio entre la valla y la grada, y una entrada nueva desde el paseo del sur.",
+      {
+       "solo": "bedrock",
+       "texto": "Al volver a abrir la taquilla, el cerdo por el que has apostado lleva «Tuyo» en verde."
+      }
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/dragon",
+     "dibujo": "arsenal",
+     "titulo": "Escudos",
+     "cambios": [
+      "Los dieciocho escudos de Fausto son ahora objetos de verdad: compras uno, lo recibes en tu inventario y lo usas.",
+      "No los pierdes al morir. Se gastan como las armas especiales y, si uno se queda sin durabilidad, Roque lo repara en &e/taller&f.",
+      "¿Ya tenías el aspecto de un escudo? Recibes el escudo al entrar, sin pagar nada.",
+      {
+       "texto": "En Minecraft Bedrock verás un escudo corriente. Los jugadores de Java sí verán el tuyo.",
+       "solo": "bedrock"
+      }
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/katana_diamante",
+     "dibujo": "arsenal",
+     "titulo": "Aspectos",
+     "cambios": [
+      "Espadas, picos y lanzas estrenan aspectos del mismo material que el arma: doce diseños, cada uno en madera, piedra, cobre, hierro, oro, diamante y netherita. Cuestan de &e¤700&f a &e¤7000&f, según el material.",
+      "Dieciséis diseños más existen en un solo material, como la Espada del narval, de diamante, o el Pico del volcán, de netherita. Búscalos en la pestaña «Exclusivos»: de &e¤1000&f a &e¤12 000&f.",
+      "Un aspecto no es un arma: cambia cómo se ven las que ya tienes. Fausto los vende en &e/arsenal&f, separados de las armas y los escudos; los exclusivos tienen su propia pestaña.",
+      "Elige primero el arma, por ejemplo la espada de hierro o el arco, y después su aspecto. Cada una lleva uno solo, y puedes cambiarlo gratis por otro que hayas comprado.",
+      "El aspecto se ve en todas tus armas de ese tipo, también en las nuevas. Ya no hace falta ponerlo en cada una.",
+      "El aspecto es de quien lo compra. Si recoges el arma de otra persona, se reinicia y puedes comprarlo en la Armería.",
+      {
+       "solo": "bedrock",
+       "texto": "En Minecraft Bedrock, las lanzas y el tridente se ven como los corrientes. Los jugadores de Java sí verán su aspecto."
+      }
+     ]
+    },
+    {
+     "icono": "name_tag",
+     "dibujo": "armeria",
+     "titulo": "Objetos personales",
+     "cambios": [
+      "Las armas que compras en la Armería son &esolo tuyas&f: nadie más puede cogerlas, ni del suelo ni de un cofre ni de tu tumba.",
+      "¿Has perdido una? Escribe &e/armeria&f, abre &eMis armas&f y recupérala por la cuarta parte de su precio, con sus encantamientos. La que perdiste desaparece.",
+      "Si aún está en tu tumba, Casilda te avisa: recógela allí. Cuando la tumba deje de estar protegida, también podrás recuperarla en la tienda.",
+      "Registra en &eMis armas&f las que fabriques o encuentres, y también serán solo tuyas.",
+      "Con las mochilas ocurre lo mismo en la &eSastrería&f. Vuelven vacías.",
+      "Los gorros son tuyos desde que te los pones. Si pierdes uno, recupéralo gratis en tu colección. Tampoco pierdes las armas especiales, los instrumentos ni los juguetes."
+     ]
+    },
+    {
+     "icono": "player_head",
+     "dibujo": "ivy",
+     "titulo": "Conversa con Ivy",
+     "cambios": [
+      "Ivy conversa de cualquier tema, no solo del servidor: recuerda lo que acabáis de decir y te responde a ti, no a una palabra suelta.",
+      "Nómbrala en el chat para empezar. Mientras dure la conversación, puedes contestarle sin repetir su nombre.",
+      {
+       "solo": "java",
+       "texto": "Haz clic en los comandos que te diga: quedan escritos en el chat y solo tienes que pulsar Intro."
+      },
+      "¿Llega una actualización? Ivy se pone el casco y te avisa antes del reinicio. Con &eCalvosCraft Launcher&f, espera en la pantalla de la obra: te dirá cuándo puedes volver."
+     ]
+    },
+    {
+     "icono": "painting",
+     "dibujo": "ajustes",
+     "titulo": "Menús de CalvosCraft Launcher",
+     "solo": "java",
+     "cambios": [
+      "Cambia tu título y tu aura en el inventario, con la tecla &eE&f. Los ves puestos en tu personaje, junto a los efectos activos y lo que les queda.",
+      "El menú principal y el de &eEscape&f tienen diseño nuevo, con acceso directo a tu perfil, el mapa, tus amigos y las novedades.",
+      "Las &eOpciones&f están en una sola ventana. Escribe en el buscador lo que necesites: el brillo, una tecla o el volumen de la música.",
+      "Al morir, la pantalla te dice en qué coordenadas ha sido y si tus objetos están en la tumba.",
+      "El aviso de asuntos pendientes ocupa mucho menos y te los enseña de uno en uno."
+     ]
+    },
+    {
+     "icono": "golden_sword",
+     "dibujo": "vecinos",
+     "titulo": "Misiones con acción",
+     "cambios": [
+      "Las misiones de los vecinos tienen ahora pruebas de acción: atrapa a un zorro ladrón, torea a la cabra de Iker, vuela entre aros o defiende una planta de las cabras.",
+      "Recoge lo que cae del cielo en los círculos dorados, golpea a los bichos que asoman del suelo y entrega cartas mientras te persiguen los perros.",
+      "Antes de cada prueba, una tarjeta te explica qué hay que hacer. Solo empieza si la aceptas y, si fallas, puedes repetirla."
+     ]
+    },
+    {
+     "icono": "jukebox",
+     "dibujo": "vecinos",
+     "titulo": "Vecinos con más vida",
+     "cambios": [
+      "Los vecinos hablan con las manos y cada uno tiene su manera de saludar: Lola salta, Vito lanza un beso y Chema hace una reverencia.",
+      "Salta o agáchate &edos veces seguidas&f junto a uno y te imitará.",
+      "Toca un instrumento a su lado: unos bailan y otros se tapan los oídos.",
+      "También reaccionan cuando compras, ganas en el Casino o completas una misión.",
+      "En el Party Club Sahur, pide una copa a la camarera de &eLa Pista&f: la prepara y te la deja en la barra. Cuesta &e¤10&f."
+     ]
+    },
+    {
+     "icono": "chest",
+     "dibujo": "baul",
+     "titulo": "Inventario",
+     "cambios": [
+      "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
+      {
+       "solo": "bedrock",
+       "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "En el faro, cada poder lleva su nombre al lado."
+      }
+     ]
+    },
+    {
+     "icono": "player_head",
+     "dibujo": "perfil",
+     "titulo": "Lista de jugadores",
+     "cambios": [
+      {
+       "solo": "java",
+       "texto": "Mantén pulsada la tecla &eTab&f: un icono con un bloque y el texto «Minecraft Bedrock» señala a quienes juegan desde Bedrock."
+      }
+     ]
+    },
+    {
+     "icono": "iron_axe",
+     "dibujo": "juego_esbirros",
+     "titulo": "Criaturas renovadas",
+     "cambios": [
+      "Los esbirros (el Alcaide, la Saetera y el Verdugo) y el Cerril de la noche de caza estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
+      "El Rey Creeper conserva su aspecto y estrena movimientos: ruge al entrar y se prepara de una manera distinta para cada ataque.",
+      "Fíjate en cómo se prepara cada criatura y sabrás qué ataque viene. El daño llega en el instante del golpe: aprovecha el aviso para apartarte.",
+      "El Cerril embiste con el hocico por delante: haz que choque contra un árbol o un muro y atácalo mientras está aturdido.",
+      "En la noche de caza, los golpes de espada y de hacha también hieren a las criaturas."
+     ]
+    }
+   ]
+  },
+  {
    "id": "guardia-rumores-rango",
    "version": "2.2",
    "resumen": "la guardia de la fortaleza, historia semanal y amigos con solicitud",

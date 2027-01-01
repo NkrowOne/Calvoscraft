@@ -579,7 +579,7 @@ public final class Calvomatica {
 		Premios.Rareza r = t.premio.rareza();
 		Vec3 p = t.ruleta.frente(1.2, 0);
 		Vec3 arriba = t.ruleta.frente(1.2, 2.75);
-		t.letrero = Globo.aviso(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F).poner(nivel, arriba.x, arriba.y, arriba.z);
+		t.letrero = Globo.aviso(nivel, r.color + "&l¡" + r.nivel + "!\n" + r.color + t.premio.nombre(), 1.5F).fijo(t.ruleta.rumbo()).poner(nivel, arriba.x, arriba.y, arriba.z);
 		nivel.sendParticles(new DustParticleOptions(r.tinte, 1.4F), p.x, p.y, p.z, 20 + 25 * r.ordinal(), 1.6, 1.6, 1.6, 0);
 		sonar(nivel, SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2F);
 		if (r.ordinal() >= Premios.Rareza.MELENA.ordinal()) {
@@ -626,8 +626,14 @@ public final class Calvomatica {
 				ServerLevel nivel = (ServerLevel) j.level();
 				Vec3 mira = Vec3.directionFromRotation(0, j.getYRot());
 				for (ServerPlayer otro : nivel.players()) {
-					// En Bedrock son mucho más grandes y a quien la lleva le tapan la vista: la suya le sale a la espalda.
-					double atras = otro == j && Bedrock.es(j) ? 2.2 : 0;
+					if (otro == j && !Bedrock.es(j)) {
+						// A quien la lleva le rodea a un paso, salvo por delante: tan cerca de los ojos, un pétalo le taparía la pantalla.
+						Vec3 lado = Vec3.directionFromRotation(0, j.getYRot() + 180 + (nivel.getRandom().nextFloat() - 0.5F) * 200);
+						nivel.sendParticles(j, a.particula(), false, false, j.getX() + lado.x * 0.9, j.getY() + 2, j.getZ() + lado.z * 0.9, 1, 0.08, 0.12, 0.08, 0);
+						continue;
+					}
+					// En Bedrock son mucho más grandes: la suya le sale a la espalda.
+					double atras = otro == j ? 2.2 : 0;
 					nivel.sendParticles(otro, a.particula(), false, false, j.getX() - mira.x * atras, j.getY() + 2.1, j.getZ() - mira.z * atras, 1, 0.3, 0.12, 0.3, 0);
 				}
 			}

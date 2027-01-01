@@ -64,16 +64,26 @@ public final class AvisosBedrock {
 	private static final int OTRA_VEZ = 3 * 20, DEL_CHAT = 90 * 20;
 	/** Los mensajes con botones que se recuerdan, y lo que cabe en dos líneas de la tarjeta. */
 	private static final int MENSAJES = 3, LARGO = 68, RENGLON = 40;
-	static final String RESPONDER = "Agáchate y abre el inventario para responder.";
+	/** Por dónde empieza cada tarjeta: la que se contesta o está en marcha, la que solo informa, lo que ha salido bien y lo que se ha cancelado. */
+	static final char AZUL = 'a', ORO = 'o', VERDE = 'v', ROJA = 'r';
+	static final String RESPONDER = "Agáchate y abre el inventario para responder.", VER = "Agáchate y abre el inventario para verlo.", GUIAR = "Agáchate y abre el inventario para que te guíe.";
 
 	/**
-	 * @param oro si solo informa
+	 * @param tipo {@link #AZUL}, {@link #ORO}, {@link #VERDE} o {@link #ROJA}
 	 * @param imagen sin «textures/»
 	 * @param como cómo se contesta, o vacío
 	 * @param dura los tics que está, y total, sobre cuántos se cuenta
 	 * @param abre lo que hace el gesto; null si solo informa
 	 */
-	record Carta(boolean oro, String imagen, String apartado, String titulo, String texto, String premio, String como, int dura, int total, Consumer<ServerPlayer> abre) {
+	record Carta(char tipo, String imagen, String apartado, String titulo, String texto, String premio, String como, int dura, int total, Consumer<ServerPlayer> abre) {
+		boolean oro() {
+			return this.tipo == ORO;
+		}
+
+		/** Si se ve cuánto le queda: lo que se contesta y lo que está en marcha. */
+		boolean cuenta() {
+			return this.tipo == AZUL || this.abre != null;
+		}
 	}
 
 	/** Lo que se puede elegir de un mensaje del chat. */
@@ -105,11 +115,11 @@ public final class AvisosBedrock {
 
 	static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(AvisosBedrock::tic);
-		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
+		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> servidor.execute(() -> { // Llega por el hilo de la red.
 			String id = conexion.getPlayer().getUUID().toString();
 			SUYOS.remove(conexion.getPlayer().getUUID());
 			LOGROS.removeIf(l -> l.startsWith(id));
-		});
+		}));
 	}
 
 	private static int ahora() {
@@ -129,10 +139,10 @@ public final class AvisosBedrock {
 		Puesta p = s.cartas.get(id);
 		if (p == null) {
 			s.cartas.put(id, p = new Puesta());
-			s.gesto = c.oro ? s.gesto : 0; // Lo que acaba de llegar se contesta a la primera.
+			s.gesto = c.oro() ? s.gesto : 0; // Lo que acaba de llegar se contesta a la primera.
 		}
 		p.carta = c;
-		p.hasta = c.oro ? c.dura : ahora() + c.dura;
+		p.hasta = c.oro() ? c.dura : ahora() + c.dura;
 	}
 
 	static void quitar(ServerPlayer j, String id) {
@@ -145,7 +155,7 @@ public final class AvisosBedrock {
 	/** Lo mismo que la tarjeta dorada de Java. */
 	static boolean avisar(ServerPlayer j, AvisoPayload que) {
 		quitar(j, que.id());
-		poner(j, que.id(), new Carta(true, figura(que.figura()), que.apartado(), que.titulo(), que.detalle(), que.premio(), "", que.quedan(), que.quedan(), null));
+		poner(j, que.id(), new Carta(ORO, figura(que.figura()), que.apartado(), que.titulo(), que.detalle(), que.premio(), "", que.quedan(), que.quedan(), null));
 		return true;
 	}
 
@@ -153,7 +163,7 @@ public final class AvisosBedrock {
 	static boolean logro(ServerPlayer j, AdvancementHolder logro, DisplayInfo ficha, int monedas) {
 		String imagen = Formularios.imagen(ficha.icon().create());
 		LOGROS.add(j.getUUID() + " " + logro.id());
-		poner(j, AvisoPayload.LOGRO + logro.id(), new Carta(true, imagen == null ? figura("progresos") : imagen, switch (ficha.type()) {
+		poner(j, AvisoPayload.LOGRO + logro.id(), new Carta(ORO, imagen == null ? figura("progresos") : imagen, switch (ficha.type()) {
 			case TASK -> "Progreso conseguido";
 			case GOAL -> "Objetivo conseguido";
 			case CHALLENGE -> "Desafío superado";
@@ -184,7 +194,7 @@ public final class AvisosBedrock {
 			boolean ocupado = Formularios.ocupado(j);
 			s.gesto = s.gesto == 0 ? 0 : ocupado ? ahora : ahora - s.gesto > OTRA_VEZ ? 0 : s.gesto;
 			s.mensajes.removeIf(m -> ahora >= m.hasta);
-			s.cartas.values().removeIf(p -> p.carta.oro ? p.hasta <= 0 : ahora >= p.hasta);
+			s.cartas.values().removeIf(p -> p.carta.oro() ? p.hasta <= 0 : ahora >= p.hasta + (p.carta.abre == null ? REPITE : 0)); // Lo que está en marcha cambia justo al acabar: si se fuera antes, parpadearía.
 			Puesta p = s.cartas.isEmpty() ? null : s.cartas.lastEntry().getValue();
 			if (p == null) {
 				if (s.adios > 0 && ahora - s.cuando >= (s.dicho.isEmpty() ? REPITE : 0)) {
@@ -195,7 +205,7 @@ public final class AvisosBedrock {
 				}
 				return;
 			}
-			if (p.carta.oro && !ocupado) {
+			if (p.carta.oro() && !ocupado) {
 				p.hasta -= PASO; // La dorada solo gasta su tiempo mientras se ve.
 			}
 			String resto = resto(j, p, s.cartas.size() - 1, ahora);
@@ -203,7 +213,7 @@ public final class AvisosBedrock {
 				s.dicho = resto;
 				s.cuando = ahora;
 				s.adios = ADIOS;
-				String tipo = PREFIJO + (p.carta.oro ? "o" : "a");
+				String tipo = PREFIJO + p.carta.tipo;
 				a.manda(id, barras -> tipo + (char) ('a' + Math.clamp(barras, 0, 3)) + resto);
 			}
 		});
@@ -212,18 +222,18 @@ public final class AvisosBedrock {
 	/** Desde los efectos. */
 	private static String resto(ServerPlayer j, Puesta p, int tantas, int ahora) {
 		Carta c = p.carta;
-		int quedan = c.oro ? 0 : p.hasta - ahora, segundos = (quedan + 19) / 20;
+		int quedan = c.cuenta() ? Math.max(0, p.hasta - ahora) : c.total, segundos = (quedan + 19) / 20;
 		return (j.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon) ? "s" : "n") + (c.como.isEmpty() ? "n" : "s") + (c.texto.isEmpty() ? "n" : "s")
 			+ String.format(Locale.ROOT, "textures/ui/calvos/b/t%02d", Math.clamp(segundos * 1000L / Math.max(1, c.total), 0, 50)) // A la vez que los segundos: un solo envío cada uno.
 			+ campo(Campo.TANTAS, tantas == 0 ? "" : "+" + Math.min(99, tantas), true)
-			+ campo(Campo.TIEMPO, c.oro ? "" : segundos > 90 ? (segundos + 59) / 60 + " min" : segundos + " s", true)
+			+ campo(Campo.TIEMPO, !c.cuenta() ? "" : segundos > 90 ? (segundos + 59) / 60 + " min" : segundos + " s", true)
 			+ campo(Campo.PREMIO, letras(j, c.premio), true) + campo(Campo.APARTADO, letras(j, c.apartado), false) + campo(Campo.TITULO, letras(j, c.titulo), false)
 			+ campo(Campo.COMO, c.como, false) + campo(Campo.TEXTO, letras(j, resumen(c.texto)), false) + "textures/" + c.imagen;
 	}
 
 	/** Sin colores, que los pone la tarjeta, y con la letra de la moneda en blanco para que no se tiña. */
 	private static String letras(ServerPlayer j, String texto) {
-		return texto.isEmpty() ? "" : Formularios.sinColor(Formularios.texto(j, Texto.de(texto))).replaceAll("([\uE000-\uF8FF])[ \u00A0]?", "§f$1§r");
+		return texto.isEmpty() ? "" : Formularios.sinColor(Formularios.texto(j, Texto.de(texto))).replaceAll("([\uE000-\uF8FF])([ \u00A0]?)", "§f$1§r$2");
 	}
 
 	/** Las primeras frases que caben enteras; si no cabe ni una, hasta donde llegue. Lo demás se lee al abrirla. */

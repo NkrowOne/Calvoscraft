@@ -354,8 +354,13 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
-	private static ItemStack callar(int hueco, ItemStack i) {
-		return hueco == RATON ? sinRecuadro(i) : i;
+	private ItemStack callar(int hueco, ItemStack i) {
+		return hueco == RATON && !this.explicaTodo() ? sinRecuadro(i) : i;
+	}
+
+	/** Si también explica lo que queda debajo del ratón al abrirse. */
+	protected boolean explicaTodo() {
+		return false;
 	}
 
 	/** Con dibujo, no sale nada al pasar por encima: para lo que ya se lee en él. */
@@ -463,6 +468,23 @@ abstract class Botonera extends ChestMenu {
 	private boolean toca() {
 		Integer ahora = CalvosCraft.servidor().getTickCount();
 		return !ahora.equals(ULTIMO.put(this.jugador, ahora));
+	}
+
+	/** Lo que separa dos clics de dos golpes distintos, en tics. */
+	private static final int PAUSA = 8;
+	/** El último clic en un botón que deja otro en su sitio. */
+	private int golpe = -PAUSA;
+
+	/** Para lo que deja otro botón bajo el ratón: el segundo clic de un doble clic, o el que siga sin una pausa, pulsaría también el nuevo. */
+	protected final void unaVez(Runnable hacer) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		boolean sigue = ahora - this.golpe < PAUSA;
+		this.golpe = ahora;
+		if (sigue) {
+			this.sendAllDataToRemote();
+		} else {
+			hacer.run();
+		}
 	}
 
 	private void sonar() {

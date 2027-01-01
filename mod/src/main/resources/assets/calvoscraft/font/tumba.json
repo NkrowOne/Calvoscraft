@@ -763,11 +763,56 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/tumba_gris0.png",
+   "height": 18,
+   "ascent": -4,
+   "chars": [
+    "\ue352"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_gris1.png",
+   "height": 18,
+   "ascent": -22,
+   "chars": [
+    "\ue353"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_gris2.png",
+   "height": 18,
+   "ascent": -40,
+   "chars": [
+    "\ue354"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_gris3.png",
+   "height": 18,
+   "ascent": -58,
+   "chars": [
+    "\ue355"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/tumba_gris4.png",
+   "height": 18,
+   "ascent": -76,
+   "chars": [
+    "\ue356"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "minecraft:gui/sprites/container/slot/helmet.png",
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue352"
+    "\ue357"
    ]
   },
   {
@@ -776,7 +821,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue353"
+    "\ue358"
    ]
   },
   {
@@ -785,7 +830,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue354"
+    "\ue359"
    ]
   },
   {
@@ -794,7 +839,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue355"
+    "\ue35a"
    ]
   },
   {
@@ -803,7 +848,7 @@
    "height": 16,
    "ascent": -5,
    "chars": [
-    "\ue356"
+    "\ue35b"
    ]
   }
  ]

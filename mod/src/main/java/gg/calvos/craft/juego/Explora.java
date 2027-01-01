@@ -41,7 +41,7 @@ public final class Explora {
 	static final String TITULO = "Descubre el mundo";
 	/** Lo que paga cada construcción nueva de una clase que ya se conoce. */
 	static final int SITIO = 25;
-	/** Lo que se puede cobrar en un día por lo que se repite: construcciones, cabecillas y tesoros. La primera de cada clase va aparte. */
+	/** Lo que se puede cobrar en un día por lo que se repite: construcciones y cabecillas. La primera de cada clase, el tesoro y el jefe de mazmorra van aparte. */
 	private static final int TOPE = 300;
 	/** Cada cuántos lugares nuevos se da una tirada gratis de la Calvomática. */
 	private static final int ESCALON = 10;
@@ -122,28 +122,15 @@ public final class Explora {
 
 	// --- Lo que se cobra --------------------------------------------------------------------------------------
 
-	/** Lo que aún puede cobrar hoy por lo que se repite, con lo del tesoro. */
-	static int queda(UUID id) {
+	/** Lo que aún puede cobrar hoy por lo que se repite. */
+	static int resta(UUID id) {
 		Parcelas.Cuenta c = Parcelas.cuenta(id);
 		return c.diaLibre == Economia.hoy() ? Math.max(0, TOPE - c.libre) : TOPE;
 	}
 
-	/** Lo que aún puede cobrar hoy por construcciones y cabecillas. Lo del tesoro se le guarda hasta que lo abre o se le pasa: si no, explorar mucho dejaría sin mapa. */
-	static int resta(UUID id) {
-		int queda = queda(id);
-		return Tesoros.pendiente(id) && queda >= Tesoros.PAGA ? queda - Tesoros.PAGA : queda;
-	}
-
 	/** Paga lo que se repite. @return lo que cobra */
 	static int cobrar(UUID id, int cuanto, String motivo) {
-		return pagar(id, Math.min(cuanto, resta(id)), motivo);
-	}
-
-	static int cobrarTesoro(UUID id) {
-		return pagar(id, Math.min(Tesoros.PAGA, queda(id)), "Tesoros");
-	}
-
-	private static int pagar(UUID id, int n, String motivo) {
+		int n = Math.min(cuanto, resta(id));
 		if (n > 0) {
 			Parcelas.cambiar(id, c -> {
 				c.libre = (c.diaLibre == Economia.hoy() ? c.libre : 0) + n;

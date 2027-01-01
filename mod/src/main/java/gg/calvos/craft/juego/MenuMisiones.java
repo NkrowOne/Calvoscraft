@@ -58,6 +58,10 @@ final class MenuMisiones {
 
 	/** @param puesto si en lugar de volver a la libreta se pasa a la tienda de quien lo encarga */
 	private static void abrir(ServerPlayer j, Misiones.Cometido que, boolean puesto) {
+		if (que.deFiesta()) { // El menú dibujado solo tiene la cara de quien cuenta su propia historia.
+			Fiestas.abrir(j, que, null);
+			return;
+		}
 		Mision m = new Mision(j, que, puesto);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())), "«" + m.saludo() + "»");
 	}
@@ -182,8 +186,8 @@ final class MenuMisiones {
 		List<Fila> l = new ArrayList<>();
 		for (int i = 0; i < c.pasos.size(); i++) {
 			Misiones.Paso p = c.pasos.get(i);
-			String cuenta = p.n < 2 ? "" : i == van && mia ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") ? " s" : p.unidad);
-			l.add(i > van ? new Fila(0, "Por descubrir", "") : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() ? p.segundos + " s" : cuenta));
+			String cuenta = p.n < 2 ? "" : i == van && mia ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") && !p.accion() ? " s" : p.unidad);
+			l.add(i > van ? new Fila(0, "Por descubrir", "") : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() && p.segundos > 0 ? p.segundos + " s" : cuenta));
 		}
 		for (Misiones.Entrega e : c.entrega) {
 			int tiene = Math.min(e.n, e.tiene(j));
@@ -565,7 +569,7 @@ final class MenuMisiones {
 		static String primero(ServerPlayer j) {
 			UUID id = j.getUUID();
 			Misiones.Cometido activo = Misiones.enMarcha(id);
-			return activo != null ? activo.clave() : Serie.toca(id) != null ? Serie.CLAVE
+			return activo != null && !activo.deFiesta() ? activo.clave() : Serie.toca(id) != null ? Serie.CLAVE
 				: Misiones.vecinos().stream().filter(v -> !Misiones.terminada(id, v)).max(Comparator.comparingInt((String v) -> Misiones.hechos(id, v)).thenComparing(v -> -Misiones.vecinos().indexOf(v))).orElse(Serie.CLAVE);
 		}
 

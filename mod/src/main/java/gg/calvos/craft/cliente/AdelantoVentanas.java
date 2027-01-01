@@ -27,7 +27,7 @@ import net.minecraft.util.Util;
  */
 public final class AdelantoVentanas {
 	/** Las carpetas de textures/gui con imágenes sueltas. Las de las máquinas de la suerte ocupan mucho y se ven poco: esperan a que se abran. */
-	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "lista", "mochila", "monedas", "recipiente", "recipiente/figura", "titulo", "ventana");
+	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "hud", "lista", "mochila", "monedas", "recipiente", "recipiente/figura", "titulo", "ventana");
 	private static final String[] LETRAS = {"gruesa_13", "fina_12", "gruesa_10", "fina_10", "gruesa_15", "gruesa_18", "gruesa_21", "fina_14"};
 	private static final String SIGNOS = "aábcdeéfghiíjklmnñoópqrstuúvwxyzAÁBCDEÉFGHIÍJKLMNÑOÓPQRSTUÚVWXYZ0123456789.,:;()%¿?¡!·-+/«»¤×";
 	private static final String VANILLA = "net.minecraft.client.gui.screens.";
@@ -56,7 +56,7 @@ public final class AdelantoVentanas {
 			escrito = 0;
 		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> tics = 0);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> tics = -1);
+		CalvosCraftCliente.alSalir(() -> tics = -1);
 		ClientTickEvents.END_CLIENT_TICK.register(AdelantoVentanas::tic);
 	}
 

@@ -106,7 +106,19 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.imagenDe("escena/brillo", x + w * .58F - 210, y - 40, 420, 200, ARGB.color(46, BARRA));
 		p.caja(x + 14, y + 1, w - 28, 1, 0, 0x40FFFFFF);
 		if (cual != null) {
-			p.imagenDe(cual.indexOf('/') < 0 ? "escena/" + cual : cual, x + w - ancho, y + h - alto, ancho, alto, 0xFFFFFFFF);
+			paisaje(p, x, y, w, h, cual.indexOf('/') < 0 ? "escena/" + cual : cual, x + w - ancho, ancho, alto);
+		}
+	}
+
+	/** El paisaje de una cabecera, desde el punto que se pida. Si es más ancho que ella, sin salirse. */
+	static void paisaje(Pintor p, float x, float y, float w, float h, String cual, float desde, int ancho, int alto) {
+		boolean sale = desde < x || desde + ancho > x + w;
+		if (sale) {
+			p.recortar(x, y, w, h);
+		}
+		p.imagenDe(cual, desde, y + h - alto, ancho, alto, 0xFFFFFFFF);
+		if (sale) {
+			p.sinRecortar();
 		}
 	}
 
@@ -163,7 +175,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 	}
 
-	private static final ItemStack CATALEJO = new ItemStack(Items.SPYGLASS);
+	/** El de la casilla de buscar. Se crea al usarlo: antes de entrar en un mundo, los objetos de Minecraft no existen. */
+	private static ItemStack catalejo;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
 
@@ -552,10 +565,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		String nombre = p.recortar("gruesa_18", plano(this.title), cabe), placa = this.marcas.get("placa");
 		p.texto("gruesa_18", nombre, tx, y + cab / 2F + 6, 0xFFFFFFFF);
 		if (placa != null) {
-			float px = tx + p.mide("gruesa_18", nombre) + 12, pw = p.mide("gruesa_13", placa) + 20;
-			p.caja(px, y + cab / 2F - 11, pw, 22, 11, 0xD0081024);
-			p.borde(px, y + cab / 2F - 11, pw, 22, 11, 1, FILO);
-			p.texto("gruesa_13", placa, px + 10, y + cab / 2F + 4.5F, ORO);
+			float px = tx + p.mide("gruesa_18", nombre) + 12;
+			p.caja(px, y + cab / 2F - 9, 1, 18, 0, 0x80FFFFFF);
+			p.texto("gruesa_13", placa, px + 12, y + cab / 2F + 5, ORO);
 		}
 		this.desplazable(p, cuerpo, x + m, y + cab + m, ancho - 2 * m, total - cab - m - (pie > 0 ? pie : m), 10);
 		if (pie > 0) {
@@ -952,7 +964,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 				if (t.isEmpty()) {
 					p.texto("fina_12", "Escribe tres letras o más", x + 16, y + CAJA / 2F + 4, APAGADO);
 				}
-				p.objeto(CATALEJO, x + w - 18, y + CAJA / 2F, 20);
+				if (catalejo == null) {
+					catalejo = new ItemStack(Items.SPYGLASS);
+				}
+				p.objeto(catalejo, x + w - 18, y + CAJA / 2F, 20);
 			}
 			float techo = VentanaPropia.this.techo, suelo = VentanaPropia.this.suelo;
 			float y0 = Math.max(y, techo), y1 = Math.min(y + CAJA, suelo);
@@ -1234,7 +1249,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					continue;
 				}
 				String quien = p.recortar("gruesa_13", this.puestos.get(i).get(1), cada), van = this.puestos.get(i).get(2);
-				van += " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que);
+				van += van.contains(":") ? "" : " " + (van.equals("1") ? this.que.substring(0, this.que.length() - 1) : this.que); // Un tiempo no lleva unidad.
 				p.texto("fina_12", van, cx - p.mide("fina_12", van) / 2F, techo - 9, ORO);
 				p.texto("gruesa_13", quien, cx - p.mide("gruesa_13", quien) / 2F, techo - 25, BLANCO);
 				p.cara(piel(this.puestos.get(i).get(1)), true, cx - CARA[i] / 2F, techo - 42 - CARA[i], CARA[i], 8, HUNDIDA);
@@ -1585,6 +1600,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			return this.objeto;
 		}
 
+		/** La exclamación de lo que espera al jugador. */
+		private void avisa(Pintor p, float x, float y, float w) {
+			if (this.marcas.containsKey("avisa")) {
+				PerfilPropio.bolita(p, "!", x + w - 8, y + 6 + 2 * this.hundido);
+			}
+		}
+
 		String icono() {
 			return this.marcas.get("icono");
 		}
@@ -1594,6 +1616,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 
 		void pintar(Pintor p, float x, float y, float w, float h) {
+			this.entero(p, x, y, w, h);
+			this.avisa(p, x, y, w);
+		}
+
+		private void entero(Pintor p, float x, float y, float w, float h) {
 			float s = this.sobre, k = this.hundido;
 			boolean lleno = this.principal || !this.conDibujo();
 			if (this.principal) {
@@ -1667,7 +1694,17 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			this.dibujo(p, x + 21, y + h / 2, 26);
 			this.enLinea(p, x + 31, y + h / 2 + 10, ARGB.srgbLerp(s, HUNDIDA, CARTA2));
-			this.nombre(p, x + 42, y + h / 2 + 4.5F, w - (this.quitar ? 72 : 50), false);
+			float cabe = w - (this.quitar ? 72 : 50);
+			String entero = plano(this.getMessage());
+			if (this.trozos.size() > 1 || p.mide("gruesa_13", entero) * .88F <= cabe) {
+				this.nombre(p, x + 42, y + h / 2 + 4.5F, cabe, false);
+			} else {
+				// Cortados, «Tronco de roble» y «Tronco de roble oscuro» parecían el mismo.
+				List<String> l = p.partir("gruesa_10", entero, cabe, 2);
+				for (int i = 0; i < l.size(); i++) {
+					p.texto("gruesa_10", l.get(i), x + 42, y + h / 2 + (l.size() == 1 ? 3.5F : -2 + 11.5F * i), this.peligro ? 0xFFFFC2BF : BLANCO);
+				}
+			}
 			if (this.quitar) {
 				p.icono("cerrar", x + w - 16, y + h / 2, 12, ARGB.srgbLerp(s, CORAL, 0xFFFFB0AE));
 			}
@@ -1683,6 +1720,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			float todo = p.mide("fina_12", t) + 24, tx = x + (w - todo) / 2;
 			this.dibujo(p, tx + 8, y + h / 2, 18);
 			p.texto("fina_12", t, tx + 24, y + h / 2 + 4, BLANCO);
+			this.avisa(p, x, y - 2 * k + 1.5F, w);
 			this.cortado = this.ayuda != null;
 		}
 
@@ -1757,6 +1795,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			if (centrado) {
 				x += Math.max(0, (cabe - todo) / 2);
+			}
+			if (this.trozos.size() == 1) {
+				p.desde("gruesa_13", this.trozos.getFirst().texto, x, base, cabe, this.principal ? TINTA : this.peligro && this.conDibujo() ? 0xFFFFC2BF : BLANCO);
+				return;
 			}
 			float queda = cabe;
 			for (int i = 0; i < this.trozos.size() && queda > 12; i++) {

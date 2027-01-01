@@ -163,6 +163,17 @@ restaurar_pedida() {
 	decir "Copia restaurada. Lo que había antes está en antes-de-restaurar/"
 }
 
+# Polymer baja una vez el juego de los jugadores, para preparar los gráficos, y lo guarda con su huella SHA-1 por nombre.
+# Si el servidor se cierra a mitad de esa descarga, el archivo queda cortado, no lo vuelve a bajar y nadie recibe los gráficos.
+quitar_descargas_cortadas() {
+	local f
+	for f in $D/polymer/cached_client_jars/*.jar; do
+		[[ -f $f && $(sha1sum "$f" | cut -d' ' -f1) != "$(basename "$f" .jar)" ]] || continue
+		rm -f "$f"
+		decir "Una descarga de los gráficos se quedó a medias: se repite en este arranque"
+	done
+}
+
 ajustar() {
 	local p=$D/server.properties
 	touch $p
@@ -311,6 +322,7 @@ fi
 
 while (( ! parar )); do
 	restaurar_pedida
+	quitar_descargas_cortadas
 	ajustar
 	rm -f /run/calvoscraft/listo /run/calvoscraft/parada-avisada /run/calvoscraft/guardado
 	touch $REF/en-marcha

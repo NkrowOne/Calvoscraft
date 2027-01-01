@@ -38,7 +38,11 @@ public final class Peticiones {
 	private static final int VOZ = 60 * 20;
 	/** Las letras que caben en la cabecera de la tarjeta de Bedrock. */
 	private static final int CABECERA = 32;
-	private static final String GRUPO = "voz:";
+	private static final String GRUPO = "voz:", VIAJE = "viaje:";
+	/** La de quien espera a alguien que está a punto de teletransportarse, y cómo va: lo lee cliente/Tarjetas en el sitio de la figura, que esta no usa porque lleva una cara. */
+	private static final String IDA = "ida:";
+	static final String VA = "va", LLEGA = "llega", CANCELADO = "cancelado";
+	private static final int OTRA = 20 * 20;
 
 	/**
 	 * @param acepta la orden que se ejecuta como el jugador; vacía, ninguna
@@ -64,11 +68,14 @@ public final class Peticiones {
 		PayloadTypeRegistry.clientboundPlay().register(AvisoPayload.TYPE, AvisoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RespuestaPayload.TYPE, RespuestaPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RespuestaPayload.TYPE, (r, ctx) -> ctx.server().execute(() -> contestar(ctx.player(), r.id(), r.acepta())));
-		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> {
+		ServerPlayConnectionEvents.DISCONNECT.register((conexion, servidor) -> servidor.execute(() -> { // Llega por el hilo de la red.
 			UUID id = conexion.getPlayer().getUUID();
 			PENDIENTES.remove(id);
-			servidor.getPlayerList().getPlayers().forEach(j -> quitar(j, viaje(id)));
-		});
+			servidor.getPlayerList().getPlayers().forEach(j -> {
+				quitar(j, viaje(id));
+				quitar(j, IDA + id);
+			});
+		}));
 		ServerTickEvents.END_SERVER_TICK.register(Peticiones::tic);
 		AvisosBedrock.registrar();
 	}
@@ -78,7 +85,7 @@ public final class Peticiones {
 	}
 
 	private static String viaje(UUID quien) {
-		return "viaje:" + quien;
+		return VIAJE + quien;
 	}
 
 	/** @return si ya no hace falta decirlo en el chat */
@@ -89,7 +96,7 @@ public final class Peticiones {
 	/** De qué tipo de avisos es; null si no se puede silenciar, como la de quien ya se ha apuntado. */
 	private static Notificaciones.Tipo tipo(String id) {
 		return switch (id.split(":", 2)[0]) {
-			case "viaje", "voz", "amistad", "partida", "sitio" -> Notificaciones.Tipo.AMIGOS;
+			case "viaje", "ida", "voz", "amistad", "partida", "sitio" -> Notificaciones.Tipo.AMIGOS;
 			case Concurso.TARJETA, Juegos.INVITACION -> Notificaciones.Tipo.EVENTOS;
 			case Recorrido.TARJETA -> Notificaciones.Tipo.ENTRADA;
 			default -> null;
@@ -116,7 +123,7 @@ public final class Peticiones {
 			AvisosBedrock.quitar(j, que.id());
 		}
 		mandar(j, que);
-		if (!tarjeta && tipo == Notificaciones.Tipo.AMIGOS) {
+		if (!tarjeta && tipo == Notificaciones.Tipo.AMIGOS && !que.id().startsWith(IDA)) {
 			Misiones.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.4F); // En un móvil la tarjeta es pequeña, y quien la envía está esperando.
 		}
 		return true;
@@ -140,6 +147,12 @@ public final class Peticiones {
 		if (suyas != null && suyas.remove(id) != null) {
 			mandar(j, PeticionPayload.retirar(id));
 		}
+	}
+
+	/** Lo mismo, aunque sea de las que no se contestan. */
+	private static void retirar(ServerPlayer j, String id) {
+		quitar(j, id);
+		mandar(j, PeticionPayload.retirar(id));
 	}
 
 	/** Todas las de una clase, que empiezan igual y llevan detrás de quién son. */
@@ -188,11 +201,11 @@ public final class Peticiones {
 		} else if (que.quedan() <= 0) {
 			AvisosBedrock.quitar(j, que.id());
 		} else if (AvisosBedrock.puede(j)) {
-			String id = que.id(), figura = AvisosBedrock.figura(que.figura().isEmpty() ? "amigos" : que.figura());
+			String id = que.id(), figura = AvisosBedrock.figura(id.startsWith(IDA) || id.startsWith(VIAJE) ? "viaje" : que.figura().isEmpty() ? "amigos" : que.figura());
 			// Con el nombre del evento más largo no cabe cuántos van: lo dice al abrirla.
 			String apartado = que.apartado().length() > CABECERA ? que.apartado().split(" · ")[0] : que.apartado();
 			AvisosBedrock.poner(j, id, new AvisosBedrock.Carta(
-				false, figura, apartado, que.titulo(), que.detalle(), "", id.equals(Juegos.APUNTADO) ? "Agáchate y abre el inventario para verlo." : AvisosBedrock.RESPONDER, que.quedan(), que.total(), q -> abrir(q, id)
+				id.startsWith(IDA) ? AvisosBedrock.ROJA : AvisosBedrock.AZUL, figura, apartado, que.titulo(), que.detalle(), "", id.equals(Juegos.APUNTADO) ? AvisosBedrock.VER : id.equals(Recorrido.TARJETA) ? AvisosBedrock.GUIAR : AvisosBedrock.RESPONDER, que.quedan(), que.total(), q -> abrir(q, id)
 			));
 		}
 	}
@@ -296,6 +309,8 @@ public final class Peticiones {
 	/** La petición de teletransporte de Solstice. */
 	public static boolean viaje(ServerPlayer j, ServerPlayer quien, boolean aqui, int segundos) {
 		String nombre = quien.getGameProfile().name();
+		retirar(quien, IDA + j.getUUID()); // Lo que ha pasado con el viaje anterior ya no importa.
+		retirar(j, IDA + quien.getUUID());
 		return mostrar(
 			j, new PeticionPayload(viaje(quien.getUUID()), "", quien.getUUID(), "Teletransporte", nombre, aqui ? "Quiere que vayas a su posición." : "Quiere venir a tu posición.", "Aceptar", "Rechazar", segundos * 20, segundos * 20),
 			Nombres.boton("/tpaccept " + nombre), Nombres.boton("/tpdeny " + nombre)
@@ -330,6 +345,34 @@ public final class Peticiones {
 	/** Quien la acepta no se siente molesto: solo queda la espera corta. */
 	public static void viajeAceptado(ServerPlayer j, ServerPlayer quien) {
 		ESPERAS.remove(pareja(quien, j));
+		Viajes.acordar(quien, j);
+	}
+
+	/** Si ve la tarjeta que sigue un teletransporte. Un modpack anterior no sabe dibujarla. */
+	static boolean sigueViaje(ServerPlayer j) {
+		return Notificaciones.quiere(j, Notificaciones.Tipo.AMIGOS) && (AvisosBedrock.puede(j) || Modpack.de(j) == Modpack.Estado.AL_DIA);
+	}
+
+	/** Cómo va el viaje de quien viene. Es la misma tarjeta de principio a fin, y no se contesta. @param estado {@link #VA}, {@link #LLEGA} o {@link #CANCELADO} */
+	static void viajando(ServerPlayer j, ServerPlayer quien, String estado, String apartado, String detalle, int quedan, int total) {
+		String id = IDA + quien.getUUID(), nombre = quien.getGameProfile().name();
+		if (AvisosBedrock.puede(j)) {
+			AvisosBedrock.poner(j, id, new AvisosBedrock.Carta(
+				estado.equals(VA) ? AvisosBedrock.AZUL : estado.equals(LLEGA) ? AvisosBedrock.VERDE : AvisosBedrock.ROJA, AvisosBedrock.figura("viaje"), apartado, nombre, detalle, "", "", quedan, total, null
+			));
+		} else {
+			ServerPlayNetworking.send(j, new PeticionPayload(id, estado, quien.getUUID(), apartado, nombre, detalle, "", "", quedan, total));
+		}
+	}
+
+	/** El viaje se ha cancelado y quien envió la petición puede repetirla desde la tarjeta. @return false si no la ve */
+	static boolean ofrecer(ServerPlayer j, ServerPlayer a, String detalle, String orden) {
+		return mostrar(j, new PeticionPayload(IDA + a.getUUID(), CANCELADO, a.getUUID(), "Viaje cancelado", a.getGameProfile().name(), detalle, "Enviar otra", "Ahora no", OTRA, OTRA), orden, "");
+	}
+
+	/** Se la habían aceptado y el viaje se ha cancelado: no tiene que esperar para enviar otra. */
+	static void puedeRepetir(ServerPlayer j) {
+		ESPERAS.remove(j.getUUID().toString());
 	}
 
 	private static String pareja(ServerPlayer de, ServerPlayer a) {

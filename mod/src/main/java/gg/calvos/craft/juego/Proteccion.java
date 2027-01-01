@@ -4,11 +4,13 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.SalaFiestas;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.mixin.BlockItemAccessor;
@@ -89,7 +91,7 @@ public final class Proteccion {
 	private static final int FRANJA = 64;
 	/** El único mueble con cajones. */
 	private static final Identifier COFRE_DE_MUEBLES = Identifier.parse("tsa:darkoak_chest");
-	private static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
+	static final Identifier ANTES = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "antes");
 	/** Lienzos y estatuas del mod de decoración. */
 	private static final Set<String> DE_PIE = Set.of("eu.pb4.polydecorations.item.CanvasItem", "eu.pb4.polydecorations.item.StatueItem");
 	/** Lo que tarda en poder repetirse el mismo aviso. */
@@ -137,11 +139,11 @@ public final class Proteccion {
 
 	/** Quienes contestan al tocarlos. */
 	private static boolean atiende(Entity e) {
-		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Postes.de(e) != null;
+		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(SalaFiestas.ATIENDE) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null;
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
-		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null || Fiesta.en(pos) != null;
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null || Fiesta.en(pos) != null || Servicios.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -463,6 +465,12 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && (atiende(e) || e.entityTags().contains(MesasCasino.CARRERA)) && Formularios.repetido(sp)) {
 				return InteractionResult.SUCCESS;
 			}
@@ -510,9 +518,22 @@ public final class Proteccion {
 				}
 				return InteractionResult.SUCCESS;
 			}
+			String crono = Contrarreloj.de(e);
+			if (crono != null) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					MenuContrarreloj.ver(sp, Contrarreloj.Trazado.de(crono));
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Vida.VECINO)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Vecinos.hablar(sp, e);
+				}
+				return InteractionResult.SUCCESS;
+			}
+			if (e.entityTags().contains(SalaFiestas.ATIENDE)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Sesion.iniciada(sp)) {
+					Fiesta.hablar(sp, e.position());
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -547,6 +568,16 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.FAIL;
+			}
+			if (e instanceof Fiera.Cabeza c) {
+				j.attack(c.de);
+				return InteractionResult.FAIL;
+			}
 			if (golpea(j) && atiende(e)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
@@ -555,7 +586,11 @@ public final class Proteccion {
 				Suelto.clicEn(sp, e, true);
 				return InteractionResult.FAIL;
 			}
-			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
+			if (e.entityTags().contains(Vida.VECINO) && j instanceof ServerPlayer sp) {
+				Vecinos.golpear(sp, e);
+				return InteractionResult.FAIL;
+			}
+			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA) && !Vida.sePelea(e)) {
 				return InteractionResult.FAIL;
 			}
 			return e instanceof Player || puedeGolpear(j, e) ? InteractionResult.PASS : InteractionResult.FAIL;
@@ -620,6 +655,12 @@ public final class Proteccion {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Servicios.en(pos) instanceof String orden) {
+			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				Servicios.usar(sp, orden);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		Plano.Parcela delBaul = nivel.dimension() == Level.OVERWORLD ? BaulMorado.en(pos) : null;
 		if (delBaul != null && j instanceof ServerPlayer sp && !libre(j)) {
 			if (mano == InteractionHand.MAIN_HAND) {
@@ -675,6 +716,9 @@ public final class Proteccion {
 		}
 		if (dentro && enMano.isEmpty()) {
 			return InteractionResult.PASS;
+		}
+		if (j instanceof ServerPlayer sp && Feria.usaAnte(sp, mano)) {
+			return InteractionResult.SUCCESS;
 		}
 		if (enMano.has(DataComponents.CONSUMABLE)) {
 			// Comer mirando al suelo de la ciudad.

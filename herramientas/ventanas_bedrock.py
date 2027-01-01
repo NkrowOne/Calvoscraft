@@ -324,6 +324,8 @@ def perfil():
     hueco_ = ("100% - 3px", "100% - 3px")
     boton = {"boton@common.button": tocar("casilla", "casilla_encima", "casilla_pulsada", size=list(hueco_))}
     avisa = {"avisa": imagen("casilla_elegida", hueco_, layer=3, bindings=[vista(es("s"))])}
+    # La exclamación, como en Java: algo espera al jugador ahí o más adelante.
+    bolita = {"bolita": {**imagen("globo", (12, 10)), **en("top_right", -4, 4), "layer": 8, "bindings": [vista(es("s"))], "controls": [{"signo": {"type": "label", "text": "!", "color": BLANCO, "font_scale_factor": 0.7, "shadow": False, "layer": 1}}]}}
     apagada = {"apagada": imagen("casilla_apagada", hueco_, layer=9, bindings=[vista(es("x"))])}
     nombre = lambda talla, x, y, ancho, **mas: letra(nombrada_, BLANCO, talla, **{**en("left_middle", x, y), "max_size": [ancho, 10 if talla > .8 else 9], **mas})
     detalle = lambda x, y, ancho, alto=8, **mas: letra(detalle_, SUAVE, 0.75, **{**en("left_middle", x, y), "max_size": [ancho, alto], "line_padding": 1, **mas})
@@ -340,7 +342,7 @@ def perfil():
             {"recorte": {"type": "panel", "size": ["100% - 5px", "100% - 5px"], "clips_children": True, "layer": 1, "controls": [
                 DEL_BOTON, {"foto": {"type": "image", "size": ["320%y", "100%"], **en("center"), "layer": 1, "bindings": [vista(foto_, "#texture")]}},
                 {"velo": imagen("velo", ("100%", 34 if grande else 28), **en("bottom_middle"), layer=2, keep_ratio=False)}]}},
-            {"boton@common.button": tocar("orla", "orla_encima", "orla_pulsada", size=list(hueco_), layer=4)},
+            {"boton@common.button": tocar("orla", "orla_encima", "orla_pulsada", size=list(hueco_), layer=4)}, bolita,
             {"dibujo": dibujo(figura, **en("bottom_left", 6, -5))},
             {"nombre": nombre(1.0 if grande else 0.8, x, -14 if grande else -12, f"100% - {x + 5}px", **en("bottom_left", x, -14 if grande else -12))},
             {"detalle": {**detalle(x, 0, f"100% - {x + 4}px", **en("bottom_left", x, -6 if grande else -5), color=CLARO), "font_scale_factor": 0.75 if grande else 0.68}},
@@ -371,7 +373,7 @@ def perfil():
     def renglon():
         """Una fila: a la izquierda, lo que es; a la derecha, su botón o lo que lleva."""
         return si_hay([
-            boton, avisa, a_un_lado("50%", -48), {"dibujo": dibujo(26, **en("left_middle", 6, 0))},
+            boton, avisa, bolita, a_un_lado("50%", -48), {"dibujo": dibujo(26, **en("left_middle", 6, 0))},
             {"nombre": nombre(0.95, 38, -5, "100% - 100px")}, {"detalle": detalle(38, 6, "100% - 100px")},
             {"pastilla": {**imagen("casilla_encima", ("100%c + 12px", 15)), **en("right_middle", -8, 0), "layer": 5, "bindings": [vista(f"({como_} = 'p')")], "controls": [DEL_BOTON, {"letras": letra(cuenta_, BLANCO, 0.8, layer=2)}]}},
             {"cuenta": letra(cuenta_, ORO, 0.8, **en("right_middle", -10, -5), bindings=[vista(cuenta_, "#text"), vista(hay_precio_)])},
@@ -382,7 +384,7 @@ def perfil():
     def medida():
         """Una ficha con su barra, y debajo, cuánto lleva."""
         return si_hay([
-            boton, avisa, {"dibujo": dibujo(26, **en("top_left", 7, 7))},
+            boton, avisa, bolita, {"dibujo": dibujo(26, **en("top_left", 7, 7))},
             {"nombre": nombre(0.95, 0, 0, "100% - 44px", **en("top_left", 39, 9))}, {"detalle": detalle(0, 0, "100% - 44px", 18, **en("top_left", 39, 20))},
             {"barra": barra("100% - 18px", **en("bottom_middle", 0, -15))},
             {"cuenta": letra(cuenta_, ORO, 0.8, **en("bottom_left", 9, -6), bindings=[vista(cuenta_, "#text"), vista(hay_precio_)])},
@@ -393,7 +395,7 @@ def perfil():
     def ficha_():
         """Corta: figura, nombre y explicación, y a la derecha, si se enciende y se apaga, su interruptor."""
         return si_hay([
-            boton, avisa, {"dibujo": dibujo(24, **en("left_middle", 6, 0))},
+            boton, avisa, bolita, {"dibujo": dibujo(24, **en("left_middle", 6, 0))},
             {"letras": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 42px", "100%c"], **en("left_middle", 36, 0), "layer": 5, "controls": [
                 # En una línea o en dos; si lleva interruptor, en una y más pequeña, para que quepa a su lado.
                 {"arriba": {"type": "panel", "size": ["100%", "100%cm"], "controls": [
@@ -408,7 +410,7 @@ def perfil():
     def azulejo(conDetalle):
         """Un cuadrado con su figura y, debajo, el nombre."""
         return si_hay([
-            boton, avisa,
+            boton, avisa, bolita,
             {"pila": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 6px", "100%c"], "layer": 5, "controls": [
                 {"figura": {"type": "panel", "size": ["100%", 30 if conDetalle else 26], "controls": [{"dibujo": dibujo(28 if conDetalle else 24, **en("top_middle"))}]}},
                 {"letras": {"type": "panel", "size": ["100%", "100%c"], "controls": [DEL_BOTON, {"nombre": letra(nombrada_, BLANCO, 0.8, size=["100%", "default"], max_size=["100%", 18], text_alignment="center")}]}},
@@ -420,7 +422,7 @@ def perfil():
     def puerta():
         """Lo que lleva a otra página."""
         return si_hay([
-            boton, a_un_lado("50%", -20), {"dibujo": dibujo(26, **en("left_middle", 7, 0))}, {"nombre": nombre(1.0, 40, -5, "60%")}, {"detalle": detalle(40, 6, "60%")},
+            boton, bolita, a_un_lado("50%", -20), {"dibujo": dibujo(26, **en("left_middle", 7, 0))}, {"nombre": nombre(1.0, 40, -5, "60%")}, {"detalle": detalle(40, 6, "60%")},
             {"flecha": imagen("flecha", (7, 10), layer=5, **en("right_middle", -9, 0))},
         ])
 
@@ -785,11 +787,11 @@ def dibujos(g, raiz):
         for corto in ("", "_c"):
             shutil.copyfile(texturas / f"gui/escena/{cual}{corto}.png", g.BEDROCK / f"{UI}e/{cual}{corto}.png")
     for ruta in sorted((texturas / "gui/foto").glob("*.png")):
-        if ruta.stem.startswith(("mueble_", "juego_")):
+        # Las que no caben en su campo no las pide nadie: Aspecto.java las cambia por otra o va sin foto.
+        largo = FOTO - len(f"{UI}f/")
+        if ruta.stem.startswith(("mueble_", "juego_")) or len(ruta.stem) > largo:
             continue
         nombre, foto = ruta.stem, Image.open(ruta).convert("RGB")
-        largo = FOTO - len(f"{UI}f/")
-        assert len(nombre) <= largo, f"{nombre}: no cabe en {largo} letras"
         foto.quantize(160, method=Image.Quantize.MEDIANCUT).save(g.BEDROCK / f"{UI}f/{nombre:_<{largo}}.png", optimize=True)
         # A un lado del texto: el centro, fundido por la izquierda y por la derecha.
         ancho = round(foto.height * 1.9)

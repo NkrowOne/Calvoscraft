@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/gorro_helice"}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/gorro_helice"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/gorro_helice"}}}

@@ -42,7 +42,7 @@ public final class Combate {
 				return;
 			}
 			PELEAS.remove(v.getUUID());
-			Viajes.olvidar(v.getUUID());
+			Viajes.olvidar(v, "ha muerto");
 			if (fuente.getEntity() instanceof ServerPlayer a && a != v) {
 				trofeo(a, v);
 			}

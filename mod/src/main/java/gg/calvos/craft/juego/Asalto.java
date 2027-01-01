@@ -8,13 +8,10 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 
 /**
  * El asalto: los sábados a las 22:00 se convoca al Rey Creeper para todos los conectados. Es la única vez que sale en la semana.
@@ -25,7 +22,7 @@ final class Asalto {
 	private static final LocalTime HORA = LocalTime.of(22, 0);
 	/** Por participar, aunque no se venza al rey, y en total si se le vence. */
 	static final int PARTICIPAR = 300, GANAR = 600;
-	/** Minutos antes con los que se avisa. En ese rato no se convoca solo ningún otro juego. */
+	/** Minutos antes en los que no se convoca solo ningún otro juego. El recordatorio lo da {@link Citas}. */
 	private static final int AVISO = 10;
 	/** Lo que se espera, en minutos, si a la hora hay otra partida en marcha. */
 	private static final int RETRASO = 20;
@@ -36,8 +33,6 @@ final class Asalto {
 	static final DateTimeFormatter RELOJ = DateTimeFormatter.ofPattern("H:mm");
 
 	private static LocalDateTime toca;
-	/** Quién sabe ya lo del siguiente: también se avisa a quien se conecta en los últimos minutos. */
-	private static final Set<UUID> AVISADOS = new HashSet<>();
 
 	private Asalto() {
 	}
@@ -72,27 +67,13 @@ final class Asalto {
 	static boolean tick(List<ServerPlayer> conectados, boolean libre) {
 		LocalDateTime ahora = ahora();
 		if (ahora.isBefore(toca())) {
-			if (cerca() && !Marcador.apagado()) {
-				conectados.stream().filter(j -> AVISADOS.add(j.getUUID())).forEach(Asalto::avisar);
-			}
 			return false;
 		}
 		boolean sale = libre && !Marcador.apagado() && !conectados.isEmpty();
 		if (sale || Marcador.apagado() || ahora.isAfter(toca.plusMinutes(conectados.isEmpty() ? MARGEN : RETRASO))) {
 			toca = siguiente(ahora);
-			AVISADOS.clear();
 		}
 		return sale;
-	}
-
-	/** A quien ha silenciado los eventos le basta con la línea del comienzo, que trae el botón. */
-	private static void avisar(ServerPlayer j) {
-		if (!Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
-			return;
-		}
-		var linea = Texto.destacado("evento", "&f&lAsalto del Rey Creeper &fa las &e" + RELOJ.format(toca) + "&f. " + premio() + " ");
-		j.sendSystemMessage(linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
-		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
 
 	/** Lo que se lee en los anuncios. */

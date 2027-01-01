@@ -204,15 +204,18 @@ ACORDADO = [
     ("pase VIP del Party Club Sahur", "Fiesta.java", "PASE", [2500]),
     ("bebida del Party Club Sahur", "Fiesta.java", "BEBIDA", [10]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
-    ("juegos, al día", "Marcador.java", "TOPE", [300]),
-    ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [300]),
+    ("juegos, al día", "Marcador.java", "TOPE", [400]),
+    ("juegos, ganar una partida", "Juegos.java", "PAGA_GANAR", [100]),
+    ("juegos, segundo puesto", "Juegos.java", "PAGA_SEGUNDO", [75]),
+    ("juegos, participar", "Juegos.java", "PAGA_JUGAR", [50]),
+    ("mejor de la semana en los juegos", "Marcador.java", "PREMIO", [400]),
     ("/pagar, envía al día", "Comandos.java", "ENVIAR_AL_DIA", [500]),
     ("/pagar, recibe al día", "Comandos.java", "RECIBIR_AL_DIA", [1000]),
     ("baúl", "Baul.java", "PRECIOS", [0, 200, 400, 1000, 2500]),
     ("mochilas, por pasos", "Mochila.java", "PRECIOS", [150, 600, 1500]),
     ("Centinela", "Bases.java", "PRECIO", [1000]),
     ("torreta", "Bases.java", "PRECIO_TORRETA", [400]),
-    ("aparato pirata", "Pirateo.java", "PRECIO", [350]),
+    ("aparato pirata", "Pirateo.java", "PRECIO", [850]),
     ("viaje a la tumba", "ViajeTumba.java", "PRECIO", [100]),
     ("Calvomática", "Calvomatica.java", "PRECIO", [100]),
     ("encargo del día", "Encargos.java", "PAGA", [150]),
@@ -235,7 +238,12 @@ ACORDADO = [
     ("construir, minutos", "Jornal.java", "MINUTOS", [15]),
     ("guardia, por oleada", "Guardia.java", "POR_OLEADA", [8]),
     ("guardia, veces más en grupo", "Guardia.java", "EN_GRUPO", [2]),
-    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [200]),
+    # Las recompensas difíciles, de 300 a 450 (Edgar, 1-1-2027).
+    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [450]),
+    ("tesoro, con tres guardianes", "Tesoros.java", "PAGA", [300]),
+    ("tesoro, por cada guardián de más", "Tesoros.java", "POR_GUARDIAN", [75]),
+    ("globo de carga, el primero del día", "Carga.java", "PREMIO", [300]),
+    ("esbirros, la primera victoria del día", "Juegos.java", "PAGA_ESBIRROS", [300]),
     ("obras, lo mínimo para los premios por puesto", "Recompensas.java", "MINIMO", [1500]),
 ]
 
@@ -254,13 +262,15 @@ def de_lista(archivo, nuevo, cual):
     return r
 
 
-def por_material():
-    """Lo que cuesta la espada de cada material, y el pico, que ha de costar lo mismo."""
-    precios = re.findall(r"Armas\.Tipo\.(\w+), Material\.(\w+), ([\d_]+)", lee(JUEGO / "Aspectos.java"))
-    espadas, picos = ({m: int(p.replace("_", "")) for t, m, p in precios if t == cual} for cual in ("ESPADA", "PICO"))
-    if espadas != picos:
-        fallo("Cifras", "Aspectos.java: la espada y el pico de un mismo material no cuestan lo mismo.")
-    return sorted(set(espadas.values()))
+def por_material(cual=1):
+    """Lo que cuesta un aspecto de cada material, de menos a más. @param cual 0, los diseños que existen en todos; 1, los de un solo material"""
+    return sorted({int(m[cual]) for m in re.findall(r'[A-Z]+\("\w+", "\w+", 0x\w+, (\d+), (\d+)\)', lee(JUEGO / "Aspectos.java"))})
+
+
+def aspectos():
+    """Cuántos hay: los diseños que se reparten por los siete materiales, los de armas que no tienen y los de un solo material."""
+    s = lee(JUEGO / "Aspectos.java")
+    return len(re.findall(r"new Diseno\(", s)), len(re.findall(r'new Aspecto\("[^\n]*NORMAL', s)), len(re.findall(r'new Aspecto\("[^\n]*Material\.', s))
 
 
 def tamanos():
@@ -284,13 +294,16 @@ def contadas():
         ("torreta", valor("Bases.java", "PRECIO_TORRETA"), "torretas", "torretas"),
         ("aparato pirata", valor("Pirateo.java", "PRECIO"), "asaltos", None),
         ("viaje a la tumba", valor("ViajeTumba.java", "PRECIO"), "tumba", "tumba"),
-        ("aspectos por material", por_material(), "aspectos-material", None),
-        ("aspectos por material, de menos a más", [min(por_material()), max(por_material())], None, "aspectos_material"),
+        ("aspectos exclusivos", por_material(), "aspectos-material", None),
+        ("aspectos exclusivos, de menos a más", [min(por_material()), max(por_material())], None, "aspectos_material"),
+        ("aspectos en todos los materiales", por_material(0), "aspectos-disenos", None),
+        ("aspectos en todos los materiales, de menos a más", [min(por_material(0)), max(por_material(0))], None, "aspectos_material"),
         ("rueda", valor("Suerte.java", "PRECIO_RUEDA"), "rueda", "suerte"),
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
         ("bebida del Party Club Sahur", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
         ("recados", valor("Recados.java", "PAGA") + valor("Recados.java", "PAGA_LARGO"), "vecinos", "recados"),
+        ("Carnaval, por parte", sorted({e["historia"]["paga"] for f in datos("fiestas")["fiestas"] for e in f["ediciones"] if f["clave"] == "carnaval"}), None, "carnaval"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
         ("encargo del día", valor("Encargos.java", "PAGA"), "monedas", None),
         ("misiones de la semana", valor("Semana.java", "PAGA") + valor("Semana.java", "EXTRA"), "misiones-semana", None),
@@ -298,12 +311,16 @@ def contadas():
         ("asalto", valor("Asalto.java", "PARTICIPAR") + valor("Asalto.java", "GANAR"), "asalto-creeper", "rey"),
         ("torneo", [p + sum(juego) for p in podio] if juego else [], "torneo", "torneo"),
         ("noche de caza", valor("Caza.java", "MONEDAS"), "noche-de-caza", "caza_premio"),
-        ("mejor de la semana en los juegos", valor("Marcador.java", "PREMIO"), "premios-juegos", None),
+        ("juegos, los premios de una partida", [valor("Juegos.java", c)[0] for c in ("PAGA_GANAR", "PAGA_SEGUNDO", "PAGA_JUGAR")], "premios-juegos", "minijuegos_premio"),
+        ("mejor de la semana en los juegos", valor("Marcador.java", "PREMIO"), "premios-juegos", "minijuegos_premio"),
         ("juegos, al día", valor("Marcador.java", "TOPE"), "monedas", None),
         ("construir, al día", valor("Jornal.java", "PAGA") + valor("Jornal.java", "MINUTOS"), "parcela", "construir_monedas"),
         ("concurso, ayudar", valor("Concurso.java", "AYUDAR"), "concurso", "concurso_ayudar"),
         ("guardia, por oleada", [n * v for n in valor("Guardia.java", "POR_OLEADA") for v in [1] + valor("Guardia.java", "EN_GRUPO")], "guardia", "guardia_premio"),
         ("jefe de mazmorra", valor("JefeMazmorra.java", "PAGA"), "mazmorras", "jefe_mazmorra"),
+        ("tesoro", [valor("Tesoros.java", "PAGA")[0] + n * valor("Tesoros.java", "POR_GUARDIAN")[0] for n in range(3)], "cabecillas", "tesoro"),
+        ("globo de carga", valor("Carga.java", "PREMIO") + valor("Carga.java", "MONEDAS"), "globo-carga", "globo"),
+        ("esbirros, la primera victoria del día", valor("Juegos.java", "PAGA_ESBIRROS"), "premios-juegos", "esbirros"),
         ("rangos de vecino, puntos", [int(n) for n in re.findall(r'escalon\(\d+, "[^"]+", (\d+),', lee(JUEGO / "Rango.java"))], "rango", None),
     ]
 
@@ -340,8 +357,8 @@ def en_letra(n):
 def cuentas():
     """Cuántos hay de cada cosa, cuando las novedades o la guía lo dicen con número."""
     hay = {
-        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))),  # Los que valen para cualquier material.
-        "aspectos nuevos": len(re.findall(r"new Aspecto\([^\n]*Material\.", lee(JUEGO / "Aspectos.java"))),
+        "diseños": aspectos()[0],
+        "aspectos exclusivos": aspectos()[2],
         "armas especiales": len(re.findall(r"new Arma\(", lee(JUEGO / "Armas.java"))),
         "instrumentos": len(re.findall(r"new Objeto\([^\n]*Clase\.INSTRUMENTO", lee(JUEGO / "Feria.java"))),
         "ambientes": len(re.findall(r"new Ambiente\(", lee(JUEGO / "Ambientes.java"))),
@@ -363,6 +380,8 @@ def ordenes():
     lista = re.search(r"for \(String nombre : new String\[\] \{(.*?)\}\)", s, re.S)[1]
     ven = {n: set() for n in re.findall(r'"([^"]+)"', lista)}
     ven |= {m[1]: set(re.findall(r'"([^"]+)"', m[2])) for m in re.finditer(r'VISIBLES\.put\("([^"]+)", Set\.of\((.*?)\)\)', s)}
+    partes = re.search(r"Fiestas\.claves\(\)\.forEach\(f -> VISIBLES\.put\(f, Set\.of\((.*?)\)\)\)", s)[1]
+    ven |= {f["clave"]: set(re.findall(r'"([^"]+)"', partes)) for f in datos("fiestas")["fiestas"]}
     ocultas = {m[1]: set(re.findall(r'"([^"]+)"', m[2])) for m in re.finditer(r'Map\.entry\("([^"]+)", Set\.of\((.*?)\)\)', s)}
     return ven, ocultas
 
@@ -594,6 +613,9 @@ def dibujo():
     faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
     if faltan:
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
+    vasos = sorted({f"fiesta/{m}" for m in datos("fiesta") if m.startswith("vaso_")} - set(en_bedrock))
+    if vasos:
+        fallo("Bedrock", f"a bedrock.json le faltan copas de las barras y en Bedrock no se verían: {', '.join(vasos[:5])}. Ejecuta herramientas/generar_bedrock.py.")
 
 
 def indicaciones():
@@ -677,6 +699,7 @@ def limites():
 OTRAS_PRUEBAS = [
     ("Novedades", ["python3", "herramientas/comprobar_novedades.py"]),
     ("Economía", ["python3", "herramientas/pruebas/economia.py", "--comprobar"]),
+    ("Iconos de las esculturas", ["python3", "herramientas/generar_iconos_objeto.py", "--mirar"]),
     ("Letras con la moneda", ["python3", "herramientas/generar_precios.py", "--comprobar"]),
     ("Tragaperras y rueda", ["python3", "herramientas/pruebas/suerte.py"]),
     ("Máquinas nuevas del casino", ["python3", "herramientas/pruebas/casino_maquinas.py"]),

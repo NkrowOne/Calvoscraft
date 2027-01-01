@@ -231,7 +231,7 @@ final class MenuSeBusca extends Compras {
 	private void cartel(int columna, UUID id, boolean boton) {
 		ItemStack i = this.buscado(id);
 		if (boton) {
-			this.boton(this.dibujado ? 9 + 3 * columna : 20 + 2 * columna, 3, this.entero() ? 5 : this.dibujado ? 4 : 1, i, q -> this.ir(Pantalla.PAGAR, id), 9.2 + 54 * columna, 35.6, 49.6, 88);
+			this.boton(this.dibujado ? 9 + 3 * columna : 20 + 2 * columna, 3, this.entero() ? 5 : this.dibujado ? 4 : 1, i, q -> this.ir(Pantalla.PAGAR, id), 7.6 + 54 * columna, 34, 52.8, 91.2); // Por fuera del papel, que tiene las esquinas rectas.
 			this.icono(19 + 3 * columna, con(i.copy(), "cabeza_grande"));
 		} else if (this.dibujado) {
 			i.set(DataComponents.ITEM_NAME, Marca.poner(Component.empty(), "rotulo"));

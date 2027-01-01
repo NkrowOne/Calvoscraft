@@ -12,9 +12,12 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.MusicaFiesta;
 import gg.calvos.craft.ciudad.SalaFiestas;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -34,9 +37,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -50,6 +55,8 @@ public final class Fiesta {
 	private static final int CADA = 10, MINUTO = 1200;
 	/** Entre un aviso del portero y el siguiente, para quien insiste. */
 	private static final int INSISTE = 100;
+	/** Por debajo de esta altura está La Pista. */
+	private static final int PISTA = 73;
 
 	/** @param cuanto la fuerza del efecto, desde cero */
 	private enum Bebida {
@@ -76,6 +83,8 @@ public final class Fiesta {
 	/** Lo último que ha tocado cada uno: sus botones solo valen si sigue al lado. */
 	private static final Map<UUID, Map.Entry<BlockPos, String>> TOCADO = new HashMap<>();
 	private static final Map<UUID, Bebida> BEBIDO = new HashMap<>();
+	/** Quienes han pedido una copa y aún no se la han servido. */
+	private static final Set<UUID> ESPERAN = new HashSet<>();
 	private static final Map<UUID, Integer> AVISADO = new HashMap<>();
 
 	private Fiesta() {
@@ -95,6 +104,13 @@ public final class Fiesta {
 		}
 		String que = TOCA.get(p);
 		return que == null ? null : j -> tocar(j, p.immutable(), que);
+	}
+
+	/** Al hacer clic en alguien de la sala: lo mismo que en su barra, su taquilla o su cabina. @param donde los pies de esa persona */
+	static void hablar(ServerPlayer j, Vec3 donde) {
+		en(BlockPos.ZERO);
+		TOCA.entrySet().stream().filter(t -> !t.getValue().equals("asiento") && Math.abs(t.getKey().getY() - donde.y) < 1.6)
+			.min(Comparator.comparingDouble(t -> t.getKey().distToCenterSqr(donde))).filter(t -> t.getKey().closerToCenterThan(donde, 4)).ifPresent(t -> tocar(j, t.getKey(), t.getValue()));
 	}
 
 	private static void tocar(ServerPlayer j, BlockPos p, String que) {
@@ -247,7 +263,7 @@ public final class Fiesta {
 	}
 
 	private static void vigilar(ServerPlayer j, int t) {
-		if (!SalaFiestas.enVip(j) || vip(j) || Proteccion.libre(j) || j.isSpectator() || !Sesion.iniciada(j)) {
+		if (!SalaFiestas.enVip(j) || vip(j) || Contrarreloj.corre(j) || Proteccion.libre(j) || j.isSpectator() || !Sesion.iniciada(j)) {
 			return;
 		}
 		SalaFiestas.sacar(j);
@@ -260,33 +276,54 @@ public final class Fiesta {
 	// --- Las bebidas -----------------------------------------------------------------------------------------------
 
 	private static void barra(ServerPlayer j) {
-		boolean gratis = junto(j).equals("barra_vip");
+		boolean gratis = junto(j).equals("barra_vip"), pista = TOCADO.get(j.getUUID()).getKey().getY() < PISTA;
 		List<ActionButton> botones = new ArrayList<>();
 		for (Bebida b : Bebida.values()) {
-			botones.add(boton("calvoscraft:fiesta/copa_" + b.name().toLowerCase(), "&f" + b.nombre + (gratis ? "" : " · &e¤" + BEBIDA), "&7Lleva " + b.lleva + ". Con ella, " + b.hace, 160, orden("/fiesta bebida " + (b.ordinal() + 1))));
+			botones.add(boton("calvoscraft:fiesta/copa_" + b.name().toLowerCase(), "&f" + b.nombre + (gratis ? "" : " · &e¤" + BEBIDA), "&7Lleva " + b.lleva + "\nCon ella, " + b.hace, 160, orden("/fiesta bebida " + (b.ordinal() + 1))));
 		}
 		Ventanas.abrir(
-			j, gratis ? "&6&lBarra VIP" : "&6&lCoctelería", true, DialogAction.CLOSE,
+			j, gratis ? "&6&lBarra VIP" : pista ? "&6&lBarra de La Pista" : "&6&lCoctelería", true, DialogAction.CLOSE,
 			List.of(texto("&fCombinados de la casa" + (gratis ? ", gratis con tu pase. " : " a &e¤" + BEBIDA + "&f. ") + "Su efecto dura un minuto, mientras estés en el Party Club Sahur. Si bebes varios seguidos, te mareas."), Ventanas.saldo(j)),
 			List.of(), botones, Ventanas.abajo(boton("Cerrar", null, 120, null)), 2
 		);
 	}
 
+	/** Se la piden a quien atiende la barra, que la prepara y se la deja delante. Se paga al servirla. */
 	static void beber(ServerPlayer j, int cual) {
 		String junto = junto(j);
 		if (!junto.startsWith("barra") || cual < 1 || cual > Bebida.values().length) {
-			j.sendSystemMessage(Texto.aviso("&eAcércate a una barra del Party Club Sahur y haz clic en ella."));
+			j.sendSystemMessage(Texto.aviso("&eAcércate a una barra del Party Club Sahur y habla con quien la atiende."));
 			return;
 		}
-		if (!junto.equals("barra_vip") && !cobrar(j, BEBIDA, "Coctelería")) {
+		if (ESPERAN.contains(j.getUUID())) {
+			encima(j, "&fYa te están preparando una copa");
+			return;
+		}
+		boolean gratis = junto.equals("barra_vip");
+		if (!gratis && Parcelas.cuenta(j.getUUID()).monedas < BEBIDA) {
+			Compras.decirFaltan(j, BEBIDA);
 			return;
 		}
 		Bebida b = Bebida.values()[cual - 1];
+		if (SalaFiestas.servir(j, "vaso_" + b.name().toLowerCase(), () -> tomar(j, b, gratis), () -> ESPERAN.remove(j.getUUID()))) {
+			ESPERAN.add(j.getUUID());
+			encima(j, "&e" + b.nombre + " &f· ¡Marchando!");
+		} else {
+			tomar(j, b, gratis);
+		}
+	}
+
+	private static void tomar(ServerPlayer j, Bebida b, boolean gratis) {
+		ESPERAN.remove(j.getUUID());
+		if (j.hasDisconnected() || !j.isAlive() || !SalaFiestas.dentro(j) || !gratis && !cobrar(j, BEBIDA, "Coctelería")) {
+			return;
+		}
 		pasar(j);
 		BEBIDO.put(j.getUUID(), b);
 		j.addEffect(new MobEffectInstance(b.efecto, MINUTO, b.cuanto, false, false, true));
+		j.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		suena(j, SoundEvents.GENERIC_DRINK.value(), 0.7F, 1);
-		((ServerLevel) j.level()).sendParticles(ParticleTypes.WAX_ON, j.getX(), j.getY() + 1.4, j.getZ(), 8, 0.3, 0.3, 0.3, 0.1);
+		((ServerLevel) j.level()).sendParticles(ParticleTypes.WAX_ON, j.getX(), j.getY() + 2.2, j.getZ(), 8, 0.3, 0.1, 0.3, 0.1);
 		encima(j, "&e" + b.nombre + " &f· Durante un minuto, " + b.hace);
 		Mareo.beber(j, SalaFiestas::dentro);
 	}
@@ -314,7 +351,7 @@ public final class Fiesta {
 			botones.add(boton("calvoscraft:fiesta/cartel_vinilo", (i == mio ? "&a" : "&f") + temas.get(i) + (votos[i] == 0 ? "" : " · &e" + votos[i] + (votos[i] == 1 ? " voto" : " votos")), i == mio ? "&7Es tu voto" : "&7Votar por este tema", 160, orden("/fiesta votar " + (i + 1))));
 		}
 		if (vip(j) && pincha == null) {
-			botones.add(Ventanas.principal(boton("calvoscraft:fiesta/bola", "&a&lPinchar en La Pista", "&7Humo, confeti, bocina y subidones durante un minuto y medio", 244, orden("/fiesta pinchar"))));
+			botones.add(Ventanas.principal(boton("calvoscraft:fiesta/bola", "&a&lPinchar en La Pista", "&7Un minuto y medio de humo, confeti y bocina", 244, orden("/fiesta pinchar"))));
 		}
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(texto("&fSuena &e" + temas.get(MusicaFiesta.suena()) + "&f. El siguiente tema empieza en " + (faltan < 60 ? faltan + " s" : faltan / 60 + " min y " + faltan % 60 + " s") + ". ¿Cuál quieres escuchar?")));
 		if (pincha != null || !vip(j)) {
@@ -378,6 +415,7 @@ public final class Fiesta {
 		pasar(j);
 		Mareo.quitar(j);
 		TOCADO.remove(j.getUUID());
+		ESPERAN.remove(j.getUUID());
 		AVISADO.remove(j.getUUID());
 	}
 

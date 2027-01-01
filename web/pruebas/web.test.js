@@ -13,6 +13,9 @@ const { crear } = require('./servidor_falso');
 // Los comandos que ve cada jugador
 const RUTA_ORDENES = path.join(__dirname, '../../mod/src/main/java/gg/calvos/craft/juego/Ordenes.java');
 const ORDENES = fs.existsSync(RUTA_ORDENES) && fs.readFileSync(RUTA_ORDENES, 'utf8');
+// Cada fiesta del año tiene el suyo
+const RUTA_FIESTAS = path.join(__dirname, '../../mod/src/main/resources/calvoscraft/fiestas.json');
+const FIESTAS = fs.existsSync(RUTA_FIESTAS) ? JSON.parse(fs.readFileSync(RUTA_FIESTAS, 'utf8')).fiestas.map((f) => f.clave) : [];
 
 const escuchar = (s) => new Promise((bien) => s.listen(0, '127.0.0.1', () => bien(s.address().port)));
 
@@ -195,7 +198,7 @@ test('guía: completa, con sus recursos y enlaces a capítulos que existen', asy
 
 test('guía: los comandos que explica son los que tienen los jugadores', { skip: !ORDENES && 'el juego aún no limita los comandos' }, async () => {
   const lista = ORDENES.match(/String nombre : new String\[\] \{([\s\S]*?)\}/)[1];
-  const visibles = new Set([...lista.matchAll(/"([^"]+)"/g), ...ORDENES.matchAll(/VISIBLES\.put\("([^"]+)"/g)].map((m) => m[1]));
+  const visibles = new Set([...lista.matchAll(/"([^"]+)"/g), ...ORDENES.matchAll(/VISIBLES\.put\("([^"]+)"/g)].map((m) => m[1]).concat(FIESTAS));
   const html = await (await fetch(url + '/ayuda')).text();
   for (const [, comando] of html.matchAll(/(?:data-copiar="|<code>)\/([\p{L}\d]+)/gu)) assert.ok(visibles.has(comando), '/' + comando);
 });

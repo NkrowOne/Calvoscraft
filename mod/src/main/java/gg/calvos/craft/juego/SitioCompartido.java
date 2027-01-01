@@ -57,6 +57,10 @@ final class SitioCompartido {
 		return m;
 	}
 
+	static boolean es(String t) {
+		return PARTES.matcher(t.strip()).matches();
+	}
+
 	/** Lo mismo, sin colores ni botón. Si no es un sitio, el texto tal cual. */
 	static String escrito(String t) {
 		Matcher p = PARTES.matcher(t == null ? "" : t.strip());

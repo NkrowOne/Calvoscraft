@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -56,6 +57,7 @@ public final class Ventanas {
 	static final Identifier BIENVENIDA = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "bienvenida");
 	static final String SIN_MODPACK = "Juega con el modpack";
 	static final String VERSION_NUEVA = "Nueva versión del modpack";
+	private static final String AVISA = "avisa";
 	/** Con cuántos de los que están conectados se ofrece viajar. */
 	private static final int CERCANOS = 6;
 	/** Cuatro caben en la ventana más estrecha de Minecraft. */
@@ -133,6 +135,24 @@ public final class Ventanas {
 		return botones.stream().map(b -> con(new ActionButton(new CommonButtonData(b.button().label(), b.button().tooltip(), CORTO), b.action()), "grupo=" + tema)).toList();
 	}
 
+	/** Con una exclamación, si lo que abre espera al jugador: el camino desde «Mi perfil» hasta ello. El modpack la dibuja; en las demás ventanas va delante del nombre. */
+	static ActionButton avisa(ActionButton b, boolean si) {
+		return si ? con(b, AVISA) : b;
+	}
+
+	static boolean avisa(ActionButton b) {
+		return Marca.leer(b.button().label()).containsKey(AVISA);
+	}
+
+	private static ActionButton escrita(ActionButton b) {
+		if (!avisa(b)) {
+			return b;
+		}
+		Component nombre = b.button().label();
+		MutableComponent t = Component.empty().append(Texto.de("&c&l! ")).append(nombre.copy());
+		return new ActionButton(new CommonButtonData(t.withStyle(s -> s.withInsertion(nombre.getStyle().getInsertion())), b.button().tooltip(), b.button().width()), b.action());
+	}
+
 	/** El que hace lo que promete la ventana: uno por ventana, relleno de azul. */
 	static ActionButton principal(ActionButton b) {
 		return con(b, "principal");
@@ -180,6 +200,11 @@ public final class Ventanas {
 
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
+		return podio(j, que, todos, Texto::numero);
+	}
+
+	/** @param dice cómo se escribe lo de cada uno */
+	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos, IntFunction<String> dice) {
 		if (todos.isEmpty()) {
 			return texto("&7Todavía no hay nadie. Puedes ser quien la estrene.");
 		}
@@ -187,7 +212,7 @@ public final class Ventanas {
 		for (int i = 0; i < todos.size(); i++) {
 			boolean yo = todos.get(i).getKey().equals(j.getUUID());
 			if (i < 10 || yo) {
-				filas.add(List.of(Texto.de((i == 0 ? "&6" : yo ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(todos.get(i).getKey())), Texto.de("&e" + Texto.numero(todos.get(i).getValue()))));
+				filas.add(List.of(Texto.de((i == 0 ? "&6" : yo ? "&a" : "&f") + (i + 1)), jugador(Parcelas.nombre(todos.get(i).getKey())), Texto.de("&e" + dice.apply(todos.get(i).getValue()))));
 			}
 		}
 		return new PlainMessage(Marca.poner(((PlainMessage) tabla("Puesto:80,Jugador:300," + que, filas)).contents().copy(), "podio"), 320);
@@ -266,7 +291,7 @@ public final class Ventanas {
 		return new StaticAction(new ClickEvent.OpenUrl(URI.create(url)));
 	}
 
-	private static Action propia(Identifier id) {
+	static Action propia(Identifier id) {
 		return new CustomAll(id, Optional.empty());
 	}
 
@@ -296,6 +321,9 @@ public final class Ventanas {
 		if (Formularios.usa(j)) {
 			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
 			return;
+		}
+		if (Modpack.de(j) == Modpack.Estado.NO) {
+			botones = botones.stream().map(Ventanas::escrita).toList();
 		}
 		Dialog dibujada = VentanaDibujada.usa(j) ? VentanaDibujada.de(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas) : null;
 		if (dibujada != null) {
@@ -338,6 +366,9 @@ public final class Ventanas {
 			principal(boton("chest", "&d&lConocer a Ivy", "&7Sigue la flecha hasta ella: está en esta plaza", 210, null)),
 			boton("compass", "&6&lIr por libre", "&7Tu pasaporte te espera en «Mi perfil»", 210, orden("/pasaporte libre"))
 		));
+		if (Invitados.puedeDecirlo(j.getUUID())) {
+			botones.add(boton("player_head", "&fMe ha invitado un amigo", "&7Ganaréis un premio los dos", 210, orden(Invitados.DECIR)));
+		}
 		if (Modpack.de(j) == Modpack.Estado.NO) {
 			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
 			botones.add(new ActionButton(
@@ -462,17 +493,18 @@ public final class Ventanas {
 			via("Regalo de Ivy", "50 a 110", "Cada día. El séptimo seguido, 310"),
 			via("Encargo de Ivy", String.valueOf(Encargos.PAGA), "Uno al día"),
 			via("Misiones semanales", String.valueOf((Semana.TAREAS - 1) * Semana.PAGA + Semana.PAGA_SERVIDOR + Semana.EXTRA), "Por las cinco. Están en /perfil"),
-			via("Juegos del Calvo", "Hasta 200", "Por partida. Vota en /juegos"),
+			via("Juegos del Calvo", "Hasta " + Juegos.PAGA_ESBIRROS, "Por partida. Vota en /juegos"),
+			via(Contrarreloj.NOMBRE, Contrarreloj.Medalla.BRONCE.paga + " a " + Contrarreloj.Medalla.ORO.paga, "Por cada medalla. Escribe /contrarreloj"),
 			via("Eventos", "Hasta " + Torneo.total(0), "Torneo, asalto, caza y concurso. Están en /juegos"),
 			via("Misiones", "40 a 100", "Por capítulo, con los vecinos"),
 			via("Recados", Recados.PAGA + " a " + Recados.PAGA_LARGO, "Dos al día. Están en /misiones recados"),
 			via("Lugares de la ciudad", String.valueOf(Descubre.PAGA), "Por cada uno. Están en /descubrir"),
 			via("Lugares del mundo", Explora.SITIO + " a 200", "Están en /descubrir mundo"),
 			via("Cabecillas", "20 a 40", "Criaturas con nombre propio"),
-			via("Mapas del tesoro", String.valueOf(Tesoros.PAGA), "Los llevan algunos cabecillas"),
+			via("Mapas del tesoro", Tesoros.PAGA + " a " + Tesoros.paga(Tesoros.MUCHOS), "Uno al día. Los llevan algunos cabecillas"),
 			via("Construir", String.valueOf(Jornal.PAGA), "Al día, en tu parcela o en la de un amigo"),
 			via(JefeMazmorra.MOTIVO, String.valueOf(JefeMazmorra.PAGA), "Uno al día, en la última planta"),
-			via("Globo de carga", "100", "Vence a los guardias. Búscalo con /globo"),
+			via("Globo de carga", "Hasta " + Carga.PREMIO, "Vence a los guardias. Búscalo con /globo"),
 			via("Progresos", "20 a 150", "Por cada progreso de Minecraft"),
 			via("Mercado", "Variable", "Vende a Candela o a otros jugadores")
 		));

@@ -399,8 +399,8 @@ def fachada(M, ancho, tipo, a, b, fondo=None):
             M.pon(i, 4, -2, f"{'brick' if a == 'bricks' else a}_slab[type=top]")
 
 
-def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
-    """Entrada a ras de suelo: hueco de 2 o 3 de ancho, marco de color, marquesina con luz y dos macetones a los lados."""
+def portal_edificio(M, ancho, acento, rotulo=True, frente=None, marco=None, visera=None):
+    """Entrada a ras de suelo: hueco de 2 o 3 de ancho, marco, marquesina con luz y dos macetones a los lados. `marco` y `visera`: los bloques, si no van del color del acento."""
     c0, c1 = centro(ancho)
     for i in range(c0, c1 + 1):
         for k in range(-2, 3):
@@ -411,7 +411,7 @@ def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
     for i in (c0 - 1, c1 + 1):
         for k in (0, 1):
             for j in (1, 2, 3):
-                M.pon(i, j, k, f"{acento}_concrete")
+                M.pon(i, j, k, marco or f"{acento}_concrete")
     vuelo = range(1, ancho - 1) if rotulo else range(c0 - 1, c1 + 2)
     for i in vuelo:
         if rotulo:
@@ -424,7 +424,7 @@ def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
             if M.ver(i, 4, 0) == "air":
                 M.pon(i, 4, 0, "gray_concrete")
         else:
-            M.pon(i, 4, -1, f"{acento}_concrete_slab[type=bottom]")
+            M.pon(i, 4, -1, visera or f"{acento}_concrete_slab[type=bottom]")
     if frente:
         fachada(M, ancho, *frente)
     for i in (c0 - 2, c1 + 2):
@@ -734,6 +734,20 @@ def globo_terraqueo(L, cx, cy, cz, r, lon0=-12.0, lat0=22.0, cara=-1):
                 L.pon(cx + i, cy + j, cz + k, b)
 
 
+def respaldo(contorno, base, alto):
+    """Lo que se rellena detrás de las letras para que por sus huecos no se vea lo que haya al otro lado: de la línea base a `alto` filas más arriba, de la primera a la última; por encima, solo los rincones."""
+    r = 6
+    n = [(a, b) for a in range(-r, r + 1) for b in range(-r, r + 1) if a * a + b * b <= r * r]
+    m = np.pad(contorno, 2 * r)
+    mueve = lambda q: [np.roll(q, d, (0, 1)) for d in n]
+    m = np.logical_and.reduce(mueve(np.logical_or.reduce(mueve(m))))[2 * r:-2 * r, 2 * r:-2 * r] | contorno
+    for j in range(base - alto, base + 1):
+        c = np.flatnonzero(contorno[j])
+        m[j, c[0]:c[-1] + 1] = True
+    m[base + 1:] &= contorno[base + 1:]
+    return m
+
+
 def cartel(L, texto, cx, y, z, alto, cara=-1, frente="yellow_concrete", marca="white_concrete", fondo="black_concrete"):
     """Tierra + «Calvos.gg» de pie. `y` es la línea base; cara -1 mira al norte."""
     m = rotulo(texto, alto)
@@ -752,11 +766,14 @@ def cartel(L, texto, cx, y, z, alto, cara=-1, frente="yellow_concrete", marca="w
     lleno = m.reshape(f, 2, w, 2).any((1, 3))
     contorno = np.pad(lleno, 1)
     contorno = contorno | np.roll(contorno, 1, 0) | np.roll(contorno, -1, 0) | np.roll(contorno, 1, 1) | np.roll(contorno, -1, 1)
+    placa = respaldo(contorno, base + 1, 17)
     for j in range(-1, f + 1):
         for i in range(-1, w + 1):
             if contorno[j + 1, i + 1]:
                 for t in (1, 2):
                     L.pon(X(u0 + i), y + base - j, z - t * cara, fondo)
+            elif placa[j + 1, i + 1]:
+                L.pon(X(u0 + i), y + base - j, z - 2 * cara, fondo)
     for j in range(f):
         for i in range(w):
             sub = m[2 * j:2 * j + 2, 2 * i:2 * i + 2]

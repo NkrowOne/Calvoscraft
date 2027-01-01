@@ -52,7 +52,7 @@ final class Adorno {
 	}
 
 	/** Modelo del paquete del servidor. */
-	static final class Figura extends Display.ItemDisplay {
+	static class Figura extends Display.ItemDisplay {
 		private final Predicate<ServerPlayer> ve;
 		private Transformation forma;
 
@@ -117,7 +117,7 @@ final class Adorno {
 	}
 
 	/** Zona invisible que recoge los clics. */
-	static final class Zona extends Interaction {
+	static class Zona extends Interaction {
 		private final Predicate<ServerPlayer> ve;
 
 		Zona(ServerLevel nivel, float ancho, float alto, String etiqueta, Predicate<ServerPlayer> ve) {

@@ -30,7 +30,7 @@ Servidor de Minecraft Java 26.3 (Fabric) para hasta 30 jugadores: ciudad propia,
 | `IP_PUBLICA` | Para Bedrock: la IP de la máquina, con números |
 | `DISCORD_WEBHOOK_URL` | Opcional: canal al que contar quién entra, el chat y las muertes |
 | `DISCORD_BOT_TOKEN` y `DISCORD_CHANNEL_ID` | Opcionales: para que lo que se escriba en un canal de Discord salga también en el chat del juego |
-| `IVY_API_URL` e `IVY_API_KEY` | Opcionales: por si quieres conectar a Ivy en el chat del juego con un servicio externo de respuestas (sin ellas, Ivy ya responde sola en español) |
+| `IVY_API_URL` e `IVY_API_KEY` | Opcionales: para que Ivy responda en el chat del juego con otro servicio. Sin ellas, responde a través de la Ivy de Discord si el juego está conectado (`/admin discord CÓDIGO`) y, si no, con lo que sabe |
 | `MEMORIA_JAVA_MB` | Opcional, mejor sin poner: Java toma la memoria del servicio menos 2 GB. Si la pones, manda sobre ese cálculo |
 | `AHORRO_CRIATURAS` | Opcional. Cuando el servidor no da abasto, las criaturas que están lejos de todos los jugadores van más despacio. Con `0`, van siempre igual |
 | `CALVOSCRAFT_SONIDOS` | La clave de los sonidos con licencia ([mod/sonidos](mod/sonidos/LEEME.md)). En «Variables compartidas» del proyecto, porque la usan el juego y la web al construirse. Sin ella, suenan los sonidos del repositorio |

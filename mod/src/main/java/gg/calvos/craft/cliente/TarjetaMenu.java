@@ -14,13 +14,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
 /**
- * El recordatorio de «Mi perfil» al entrar (juego/Recordatorio): un tablón al lado del minimapa, con una nota por asunto pendiente y la tecla que abre el menú.
+ * El recordatorio de «Mi perfil» al entrar (juego/Recordatorio): una tarjeta pequeña al lado del minimapa que enseña, de uno en uno, lo que hay pendiente y la tecla que abre el menú.
  * No se contesta. Su tiempo solo corre mientras se ve: con una ventana abierta, espera.
  */
 final class TarjetaMenu {
-	private static final float ENTRA = 240, SALE = 240, TECLA = 22;
-	/** Cuándo se clava la primera nota, lo que tarda y lo que espera la siguiente. */
-	private static final float PRIMERA = 160, CLAVA = 240, OTRA = 110;
+	private static final float ALTO = 42, ENTRA = 260, SALE = 240, PASA = 280, TECLA = 22;
+	/** Lo que ocupa la figura, y dónde empieza el texto. */
+	private static final float FIGURA = 30, TEXTO = 48;
 	private static KeyMapping abre;
 	private static RecordatorioPayload que;
 	/** Lo que lleva a la vista y desde cuándo se va, en milisegundos. */
@@ -68,56 +68,43 @@ final class TarjetaMenu {
 		if (seVa == 0 && visto > que.quedan() * 50F) {
 			seVa = ahora;
 		}
+		int n = que.notas().size(), todos = n + que.mas();
+		float turno = que.quedan() * 50F / n;
+		int toca = Math.clamp((int) (visto / turno), 0, n - 1);
+		float lleva = visto - toca * turno, pasa = toca == 0 ? 1 : JuntoAlMapa.suave(lleva / PASA);
 		Pintor p = new Pintor(g);
-		float[] sitio = Tablon.sitio(p);
+		float[] sitio = JuntoAlMapa.sitio(p, ALTO);
+		float entra = JuntoAlMapa.suave(visto / ENTRA), sale = seVa == 0 ? 0 : JuntoAlMapa.suave((ahora - seVa) / SALE), x = sitio[0] - 22 * (1 - entra) - 22 * sale, y = sitio[1], ver = entra * (1 - sale);
+		p.alfa = ver;
+		JuntoAlMapa.panel(p, x, y, ALTO, Tarjetas.PANEL, Tarjetas.PANEL2, 0x805B8BD6, 1);
 		// La que tenga puesta en Controles; si la ha quitado, la orden.
-		boolean sin = abre.isUnbound();
-		String nombre = sin ? "/perfil" : abre.getTranslatedKeyMessage().getString(), letra = nombre.length() > 1 ? "gruesa_10" : "gruesa_13", tecla = p.recortar(letra, nombre, 96), dice, otros;
-		float ancho = Math.max(TECLA + 2, p.mide(letra, tecla) + 14), pie, w, h = Tablon.ALTO, barras;
-		// Las que caben sin tapar las barras de jefe ni las tarjetas de la derecha: casi siempre, todas.
-		int caben = que.notas().size() + 1;
-		do {
-			caben--;
-			int mas = que.mas() + que.notas().size() - caben;
-			dice = sin ? "Escribe" : caben == 1 ? "Mi perfil" : "Abre tu perfil";
-			otros = mas == 0 ? "" : "y " + mas + " más";
-			pie = ancho + 7 + p.mide("gruesa_13", dice);
-			w = Math.max(Tablon.ancho(caben), pie + (otros.isEmpty() ? 0 : p.mide("fina_12", otros) + 8) + 16);
-			barras = Rotulos.debajoDeBarras(p.ancho / 2F - sitio[0] - w);
-		} while (caben > 1 && (barras != 0 || sitio[0] + w > derecha(p)));
-		float y = barras == 0 ? sitio[1] : Math.max(sitio[1], barras + Tarjetas.HUECO);
-		float entra = suave(visto / ENTRA), sale = seVa == 0 ? 0 : suave((ahora - seVa) / SALE), x = sitio[0] - 26 * (1 - entra) - 26 * sale;
-		p.alfa = entra * (1 - sale);
-		Tablon.tabla(p, x, y, w, h);
-		float nx = x + (w - Tablon.ancho(caben)) / 2 + Tablon.MARCO + Tablon.SEPARA, alto = h - Tablon.MARCO - Tablon.PIE - 15;
-		for (int i = 0; i < caben; i++) {
-			float k = suave((visto - PRIMERA - OTRA * i) / CLAVA);
-			if (k > 0) {
-				Tablon.nota(p, que.notas().get(i).figura(), que.notas().get(i).texto(), nx, y + Tablon.MARCO + 8, Tablon.NOTA, alto, i % 3, k);
-			}
-			nx += Tablon.NOTA + Tablon.SEPARA;
+		String nombre = abre.isUnbound() ? "/perfil" : abre.getTranslatedKeyMessage().getString(), letra = nombre.length() > 1 ? "gruesa_10" : "gruesa_13", tecla = p.recortar(letra, nombre, 70);
+		float ancho = Math.max(TECLA + 2, p.mide(letra, tecla) + 14), tx = x + JuntoAlMapa.ANCHO - 9 - ancho, ty = y + 8;
+		VentanaPropia.dorado(p, tx, ty, ancho, TECLA, 0, 0);
+		p.texto(letra, tecla, tx + (ancho - p.mide(letra, tecla)) / 2, ty + (letra.equals("gruesa_13") ? 14.5F : 13.5F), VentanaPropia.TINTA);
+		float cabe = tx - 8 - x - TEXTO;
+		p.recortar(x + 4, y + 2, tx - x - 8, ALTO - 9);
+		if (pasa < 1) {
+			nota(p, que.notas().get(toca - 1), x, y - 16 * pasa, cabe, toca, todos, ver * (1 - pasa), 1);
 		}
-		float borde = caben == 1 ? 8 : 12, tx = otros.isEmpty() ? x + (w - pie) / 2 : x + borde, ty = y + h - Tablon.PIE + 2;
-		float donde = sin ? tx + p.mide("gruesa_13", dice) + 7 : tx;
-		VentanaPropia.dorado(p, donde, ty, ancho, TECLA, 0, 0);
-		p.texto(letra, tecla, donde + (ancho - p.mide(letra, tecla)) / 2, ty + (letra.equals("gruesa_13") ? 14.5F : 13.5F), VentanaPropia.TINTA);
-		float dx = sin ? tx : tx + ancho + 7;
-		p.texto("gruesa_13", dice, dx, ty + 16, 0x90000000);
-		p.texto("gruesa_13", dice, dx, ty + 15, Tablon.CREMA);
-		if (!otros.isEmpty()) {
-			p.texto("fina_12", otros, x + w - borde - p.mide("fina_12", otros), ty + 15, 0xFFF3D9B0);
+		nota(p, que.notas().get(toca), x, y + 16 * (1 - pasa), cabe, toca + 1, todos, ver * pasa, toca == 0 ? .7F + .3F * JuntoAlMapa.suave((visto - 90) / 260) : 1);
+		p.sinRecortar();
+		p.alfa = ver;
+		// Una raya por asunto: se llena la del que se lee.
+		float largo = (JuntoAlMapa.ANCHO - 24 - 4 * (n - 1)) / n;
+		for (int i = 0; i < n; i++) {
+			JuntoAlMapa.raya(p, x + 12 + i * (largo + 4), y + ALTO - 6, largo, i < toca ? 1 : i > toca ? 0 : Math.min(1, lleva / turno), VentanaPropia.ORO);
 		}
 		p.alfa = 1;
 		p.fin();
 	}
 
-	/** Hasta dónde puede llegar: si hay tarjetas en la otra esquina, hasta ellas. */
-	private static float derecha(Pintor p) {
-		return p.ancho - Tarjetas.MARGEN - (Tarjetas.vacia() ? 0 : Tarjetas.ANCHO + Tarjetas.HUECO);
-	}
-
-	private static float suave(float k) {
-		k = Math.clamp(k, 0, 1);
-		return 1 - (1 - k) * (1 - k);
+	/** Un asunto: su figura, qué hacer y dónde. @param cual cuál es de todos, desde 1 */
+	private static void nota(Pintor p, RecordatorioPayload.Nota q, float x, float y, float cabe, int cual, int todos, float ver, float tamano) {
+		p.alfa = ver;
+		VentanaPropia.posada(p, q.figura(), x + 26, y + 19, FIGURA * tamano, 0);
+		String letra = p.mide("gruesa_13", q.texto()) <= cabe ? "gruesa_13" : "gruesa_10";
+		p.texto(letra, p.recortar(letra, q.texto(), cabe), x + TEXTO, y + 17.5F, VentanaPropia.BLANCO);
+		p.texto("fina_10", todos > 1 ? "Mi perfil · " + cual + " de " + todos : "Mi perfil", x + TEXTO, y + 29.5F, Tarjetas.SUAVE);
 	}
 }

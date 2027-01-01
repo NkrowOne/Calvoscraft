@@ -4,26 +4,28 @@ import java.util.Arrays;
 
 /**
  * Una bocina de pera de goma. Al apretarla, el aire hace vibrar la lengüeta y suena mientras queda; al soltarla, la pera se llena otra vez y la lengüeta vuelve a sonar un instante, más aguda y con más aire.
- * Las dos cosas están grabadas de una de verdad. Como la mano manda sobre el aire, la nota sube y baja sin escalones.
+ * Las dos cosas están grabadas de una de verdad. Cada nota es otro apretón, aunque no se suelte.
  */
 public final class Bocina implements Instrumento {
 	/** La nota a la que se grabó, y entre qué muestras se repite mientras suena: un número entero de vibraciones. */
 	private static final float NOTA_GRABADA = 69.22F, VOLUMEN = .42F;
-	private static final int DESDE = 1100, VUELTA = 2768, CRUZA = 1000;
-	/** Cada cuántas muestras se mira dónde está la mano. */
-	private static final int CADA = 64;
+	private static final int DESDE = 6712, VUELTA = 58238, CRUZA = 1000;
+	/** Lo que queda del apretón anterior en cada muestra: se va en unas milésimas. */
+	private static final float SE_VA = .9962F;
 	/** Al soltar: lo que tarda en callar, en segundos, y cuánto se oye la pera al llenarse. */
 	private static final float CALLA_EN = .016F, LLENA = .5F;
 
 	private final Piano.Notas notas;
 	private volatile float nota = 69, fuerza = .7F;
 	private volatile boolean aprieta;
-	private volatile int veces;
+	private volatile int veces, tecla;
 	private int vistas, espera;
 	/** Por dónde van las dos grabaciones; -1, si no suenan. */
 	private double va = -1, llena = -1;
-	private final Desliza desliza = new Desliza(.012F, true);
-	private float nivel, hacia, mano = 69, tono = 69, queda = 1;
+	private float nivel, hacia, tono = 69, queda = 1;
+	/** El apretón anterior: por dónde iba, lo que avanza en cada muestra y lo que aún se oye. */
+	private double iba, avanza = 1;
+	private float deja;
 	private boolean apretaba;
 	private volatile boolean callada = true;
 
@@ -36,7 +38,8 @@ public final class Bocina implements Instrumento {
 		if (que == NOTA) {
 			this.nota = n + dobla;
 			this.fuerza = fuerza;
-			this.veces += this.aprieta ? 0 : 1;
+			this.veces += this.aprieta && n == this.tecla ? 0 : 1;
+			this.tecla = n;
 			this.callada = false;
 		}
 		this.aprieta = que == NOTA;
@@ -68,11 +71,14 @@ public final class Bocina implements Instrumento {
 		boolean aprieta = this.aprieta;
 		if (this.veces != this.vistas) {
 			this.vistas = this.veces;
+			if (this.va >= 0) {
+				this.iba = this.va;
+				this.deja = this.nivel * this.queda;
+			}
 			this.va = 1;
 			this.llena = -1;
 			this.queda = 1;
-			this.tono = this.mano = this.nota;
-			this.desliza.pon(this.nota);
+			this.tono = this.nota;
 			this.apretaba = true;
 		}
 		if (!aprieta && this.apretaba) {
@@ -82,24 +88,27 @@ public final class Bocina implements Instrumento {
 		this.hacia = aprieta ? .45F + .55F * this.fuerza : 0;
 		float cae = 1 - (float) Math.exp(-1 / ((aprieta ? .004F : CALLA_EN) * HZ));
 		for (int i = 0; i < cuantas; i++) {
-			if (i % CADA == 0) {
-				this.mano = this.desliza.ve(this.nota, CADA / (float) HZ);
-			}
-			this.tono += (this.mano - this.tono) * .02F;
+			this.tono += (this.nota - this.tono) * .004F;
 			this.nivel += (this.hacia - this.nivel) * cae;
 			// La pera se va vaciando: baja un poco y empuja menos.
 			this.queda += ((aprieta ? .62F : 1) - this.queda) * .000016F;
 			double paso = Math.pow(2, (this.tono - NOTA_GRABADA - .8F * (1 - this.queda)) / 12);
 			float s = 0;
+			if (this.deja > 1e-3F) {
+				s = lee(moc, this.iba) * this.deja;
+				this.iba += this.avanza;
+				this.deja *= SE_VA;
+			}
 			if (this.va >= 0) {
-				s = lee(moc, this.va);
+				float a = lee(moc, this.va);
 				double falta = DESDE + VUELTA - this.va;
 				if (falta < CRUZA) {
 					float k = (float) (1 - falta / CRUZA);
-					s = s * (float) Math.cos(k * Math.PI / 2) + lee(moc, this.va - VUELTA) * (float) Math.sin(k * Math.PI / 2);
+					a += (lee(moc, this.va - VUELTA) - a) * k;
 				}
-				s *= this.nivel * this.queda;
+				s += a * this.nivel * this.queda;
 				this.va += paso;
+				this.avanza = paso;
 				if (this.va >= DESDE + VUELTA) {
 					this.va -= VUELTA;
 				}

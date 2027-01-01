@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/tarta_nata"}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/arma/tarta_nata"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/arma/tarta_nata"}}}

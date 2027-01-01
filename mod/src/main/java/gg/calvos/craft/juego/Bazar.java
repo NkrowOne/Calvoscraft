@@ -60,6 +60,9 @@ final class Bazar {
 		if (a != null ? a.como() != null : o == null || o.como() != null) {
 			return 0;
 		}
+		if (a != null && a.precio() > 0) {
+			return a.precio();
+		}
 		if (o != null && o.precio() > 0) {
 			return o.precio();
 		}
@@ -100,13 +103,20 @@ final class Bazar {
 		if (Parcelas.cuenta(id).monedas < precio) {
 			return Compras.faltan(j, precio);
 		}
-		Parcelas.anotar(Armas.de(clave) != null ? "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar", -precio);
+		Parcelas.anotar(Armas.de(clave) != null ? Armas.de(clave).escudo() ? "Escudos" : "Armas especiales" : Instrumentos.vende(clave) ? "Instrumentos" : "Bazar", -precio);
 		Parcelas.cambiar(id, c -> {
 			c.monedas -= precio;
 			c.rebajaHasta = rebajado ? 0 : c.rebajaHasta; // Vale una sola vez.
 		});
 		entregar(j, clave);
-		return Compras.hecha(j, precio);
+		String hecha = Compras.hecha(j, precio);
+		Armas.Arma a = Armas.de(clave);
+		if (a == null) {
+			return hecha;
+		}
+		String donde = Armas.enBaul(j, a) ? "Está en tu baúl: /baul" : "Está en tu inventario.";
+		j.sendSystemMessage(Texto.aviso("&fHas comprado un " + (a.escudo() ? "escudo" : "arma") + ": " + a.rareza().color + a.nombre() + "&f. " + donde));
+		return "Compra realizada. " + donde;
 	}
 
 	static void entregar(ServerPlayer j, String clave) {
@@ -143,7 +153,7 @@ final class Bazar {
 		protected final Accion conMonedas(String clave) {
 			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
-			return this.cobrar("comprar " + clave, "Comprar por ¤" + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
+			return this.cobrar("comprar " + clave, (Armas.de(clave) == null ? "Comprar por ¤" : Armas.de(clave).escudo() ? "Comprar escudo por ¤" : "Comprar arma por ¤") + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.seguro("comprar " + clave, Compras.quedaran(j, precio))) {
@@ -170,16 +180,16 @@ final class Bazar {
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
-				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
+				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : a.escudo() ? List.of(this.conMonedas(clave)) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
-			return List.of(new Accion(la ? "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
+			return List.of(new Accion(la ? a.escudo() ? "Ya lo tienes" : "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
 		}
 
 		protected final List<Accion> delObjeto(Feria.Objeto o) {
 			boolean suyo = Feria.tiene(this.jugador.getUUID(), o);
 			Accion suena = Feria.suena(o) ? new Accion("Escuchar", Tono.AZUL, j -> {
-				Feria.oir(j, o);
+				Feria.oir(j, o, this.quien());
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {
