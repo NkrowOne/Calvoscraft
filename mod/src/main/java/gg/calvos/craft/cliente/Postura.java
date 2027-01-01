@@ -21,12 +21,14 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
  * Cómo se sujetan el saxofón, el violín, la gaita, las guitarras y el teclado electrónico mientras se tocan. No van en la mano, sino con el cuerpo: se mueven con la música, y los dos brazos llegan hasta ellos.
+ * Las guitarras y el teclado llevan correa: sin tocarlos siguen colgados delante, y quien los lleva apoya las manos.
  * Las medidas son píxeles de la figura desde el cuello: x hacia su izquierda, y hacia abajo y z hacia atrás. Van con las de herramientas/generar_armas.py (SOPLADOS).
  */
 public enum Postura {
@@ -40,6 +42,9 @@ public enum Postura {
 	/** En el teclado, los píxeles que recorre la mano derecha desde la tecla del medio hasta las de los extremos. */
 	static final float TECLAS = 4.2F;
 
+	/** Con correa y la otra mano ocupada, el mástil va más derecho, para no dar en lo que lleva en ella: lo que sube visto de frente, en radianes; por dónde gira, y lo más que se adelanta entonces ese brazo al andar. */
+	private static final float DERECHO = .9F, ADELANTA = -.42F;
+	private static final Vector3fc CAJA = p(-3.4F, 9.3F, -4.1F);
 	/** El arco está dibujado con la mano a estos píxeles de las cuerdas. */
 	private static final float MEDIA = 6.5F;
 	/** De la barbilla a la voluta; por dónde roza el arco, y hacia dónde queda la mano que lo lleva. */
@@ -63,11 +68,14 @@ public enum Postura {
 	 * Un momento de la música, para quien lo dibuja.
 	 *
 	 * @param alza de 0, abajo, a 1, tocando
+	 * @param lleva de 0 a 1, lo que han llegado los brazos hasta él; con correa, también cuando no se toca
+	 * @param libre si la mano izquierda no lleva otra cosa
 	 * @param inclina hacia abajo, y ladea, hacia un lado; en radianes
 	 * @param arco a cuántos píxeles de las cuerdas va la mano, y cuerda, lo que gira para llegar a cada una; en una guitarra, los píxeles que se aparta del medio
 	 * @param sube cuánto se acerca la mano izquierda por el mástil
+	 * @param bota lo que baja con cada paso, en píxeles
 	 */
-	record Toque(Postura postura, float alza, float inclina, float ladea, float arco, float cuerda, float sube, ItemStackRenderState[] fuera, ItemStackRenderState[] mio) {
+	record Toque(Postura postura, float alza, float lleva, boolean libre, float inclina, float ladea, float arco, float cuerda, float sube, float bota, ItemStackRenderState[] fuera, ItemStackRenderState[] mio) {
 	}
 
 	Postura(Vector3fc eje, Vector3fc derecha, Vector3fc izquierda, float baja, float vuelve, float ladeada, String... modelos) {
@@ -107,6 +115,11 @@ public enum Postura {
 		};
 	}
 
+	/** @return si lleva correa */
+	boolean cuelga() {
+		return this.mastil != null;
+	}
+
 	void preparar(ItemStackRenderState[] piezas, ItemDisplayContext como, Avatar quien) {
 		for (int i = 0; i < this.piezas.length; i++) {
 			Minecraft.getInstance().getItemModelResolver().updateForLiving(piezas[i], this.piezas[i], como, quien);
@@ -133,21 +146,28 @@ public enum Postura {
 			izda.fma(-t.sube, this.mastil);
 		}
 		this.apunta(m.rightArm, m.body, dcha, t);
-		this.apunta(m.leftArm, m.body, izda, t);
+		if (t.libre || t.alza > 0) {
+			this.apunta(m.leftArm, m.body, izda, t);
+		} else {
+			m.leftArm.xRot = Math.max(m.leftArm.xRot, ADELANTA);
+		}
 	}
 
 	private void apunta(ModelPart brazo, ModelPart cuerpo, Vector3f mano, Toque t) {
-		mano.sub(this.eje).rotate(this.giro(t)).add(this.eje).add(0, this.caida(t), 0);
+		this.sitio(t).transformPosition(mano);
 		mano.rotate(new Quaternionf().rotationZYX(cuerpo.zRot, cuerpo.yRot, cuerpo.xRot)).add(cuerpo.x - brazo.x, cuerpo.y - brazo.y, cuerpo.z - brazo.z).normalize();
-		brazo.setRotation(Mth.lerp(t.alza, brazo.xRot, -(float) Math.acos(mano.y)), Mth.rotLerpRad(t.alza, brazo.yRot, (float) Math.atan2(-mano.x, -mano.z)), (1 - t.alza) * brazo.zRot);
+		brazo.setRotation(Mth.lerp(t.lleva, brazo.xRot, -(float) Math.acos(mano.y)), Mth.rotLerpRad(t.lleva, brazo.yRot, (float) Math.atan2(-mano.x, -mano.z)), (1 - t.lleva) * brazo.zRot);
 	}
 
-	private Quaternionf giro(Toque t) {
-		return new Quaternionf().rotationZYX(t.ladea, 0, t.inclina + (this == VIOLIN ? .5F * (1 - t.alza) : 0));
-	}
-
-	private float caida(Toque t) {
-		return 5 * (1 - t.alza);
+	/** Dónde queda el instrumento respecto al cuerpo, en píxeles. */
+	private Matrix4f sitio(Toque t) {
+		Quaternionf gira = new Quaternionf().rotationZYX(t.ladea, 0, t.inclina + (this == VIOLIN ? .5F * (1 - t.alza) : 0));
+		Matrix4f m = new Matrix4f().translation(0, 5 * (1 - t.lleva) + t.bota, 0).rotateAround(gira, this.eje.x(), this.eje.y(), this.eje.z());
+		if (this.cuelga() && !t.libre) {
+			float sube = DERECHO - (float) Math.atan2(-this.mastil.y(), this.mastil.x());
+			m.rotateAround(new Quaternionf().rotationZ(-sube * (1 - t.alza)), CAJA.x(), CAJA.y(), CAJA.z());
+		}
+		return m;
 	}
 
 	/** Como lo ven los demás. @return si ya no hay que dibujar lo que lleva en la mano */
@@ -156,7 +176,7 @@ public enum Postura {
 			return true;
 		}
 		Toque t = s.getData(Manos.TOQUE);
-		if (t == null || t.postura == null || !(modelo instanceof PlayerModel m)) {
+		if (t == null || t.postura == null || !(modelo instanceof PlayerModel m) || brazo == HumanoidArm.LEFT && !t.libre && t.alza <= 0) {
 			return false;
 		}
 		if (brazo == HumanoidArm.RIGHT) {
@@ -164,8 +184,7 @@ public enum Postura {
 			pose.pushPose();
 			m.root().translateAndRotate(pose);
 			m.body.translateAndRotate(pose);
-			pose.translate(0, p.caida(t) / 16, 0);
-			pose.rotateAround(p.giro(t), p.eje.x() / 16, p.eje.y() / 16, p.eje.z() / 16);
+			pose.mulPose(new Matrix4f().scaling(1 / 16F).mul(p.sitio(t)).scale(16));
 			for (int i = 0; i < p.piezas.length; i++) {
 				pose.pushPose();
 				if (i == 1) {
@@ -194,7 +213,7 @@ public enum Postura {
 			return true;
 		}
 		Toque t = s == null || manos.isScoping ? null : s.getData(Manos.TOQUE);
-		if (t == null || t.postura == null && !s.isUsingItem) {
+		if (t == null || t.alza <= 0 || t.postura == null && !s.isUsingItem) {
 			return false;
 		}
 		// Las teclas que salen en la pantalla hacen las veces de las suyas.

@@ -7,7 +7,10 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-/** Una guitarra española grabada cuerda a cuerda. Cada cuerda da una sola nota: al volver a pulsarla o al cambiar de traste, la anterior se corta, como en una de verdad. */
+/**
+ * Una guitarra española grabada cuerda a cuerda. Cada cuerda da una sola nota: al volver a pulsarla o al cambiar de traste, la anterior se corta, como en una de verdad.
+ * Las notas sueltas de un punteo no dicen en qué cuerda van: busca la que queda más a mano.
+ */
 public final class Guitarra implements Instrumento {
 	/** La nota de cada cuerda al aire, de la más grave a la más aguda, y hasta qué traste se toca. */
 	public static final int[] AIRE = {40, 45, 50, 55, 59, 64};
@@ -21,7 +24,9 @@ public final class Guitarra implements Instrumento {
 	private static final float[] NIVEL = {1.5F, 1, .5F, -.5F, 0, .5F};
 	private static final float VOLUMEN = .68F;
 	/** En segundos, lo que tarda en quedarse en un tercio: al volver a pulsarla, al taparla con la mano izquierda y al posar la derecha sobre todas. */
-	private static final float CORTA = .004F, TAPADA = .035F, POSADA = .1F;
+	private static final float CORTA = .004F, TAPADA = .035F, POSADA = .1F, LEVANTA = .3F;
+	/** El vibrato de la mano izquierda: cuántas veces por segundo y cuántos semitonos se aparta, como mucho. */
+	private static final float TIEMBLA = 5.6F, APARTA = .22F;
 	/** El roce de la uña al soltar la cuerda: unos cuantos distintos, de pocas milésimas. */
 	private static final float[][] ROCES = new float[12][700];
 	private static final float ROCE = .15F;
@@ -56,6 +61,7 @@ public final class Guitarra implements Instrumento {
 		final float[] roce;
 		final int cuerda;
 		final float fuerza, izq, der, rasca;
+		final double suyo;
 		double i, paso;
 		float nivel = 1, cae = 1, abre, y;
 		/** Cuántas muestras faltan para que empiece, y para que se corte. */
@@ -66,7 +72,7 @@ public final class Guitarra implements Instrumento {
 			this.roce = roce;
 			this.rasca = rasca;
 			this.cuerda = cuerda;
-			this.paso = paso;
+			this.suyo = this.paso = paso;
 			this.fuerza = fuerza;
 			this.abre = abre;
 			this.espera = espera;
@@ -120,6 +126,9 @@ public final class Guitarra implements Instrumento {
 	private final List<Toque> suenan = new ArrayList<>();
 	private final Random azar = new Random(3);
 	private int espera;
+	/** La nota que se puntea, o -1; en qué cuerda está, y por qué traste anda la mano izquierda. */
+	private int punteada = -1, enCuerda;
+	private float mano = 2, sacude, vibra, fase;
 	private float pico, media = MEDIA, gana = 1;
 	private volatile boolean callada = true;
 
@@ -197,6 +206,35 @@ public final class Guitarra implements Instrumento {
 		return false;
 	}
 
+	/** En cuál se puntea esa nota: la que pide mover menos la mano, mejor si es la misma, y mejor cerca de la cejuela. */
+	private int cuerda(int n) {
+		int mejor = 0;
+		float menos = Float.MAX_VALUE;
+		for (int c = 0; c < AIRE.length; c++) {
+			int t = n - AIRE[c];
+			if (t >= 0 && t <= TRASTES) {
+				float cuesta = (t == 0 ? .8F : Math.abs(t - this.mano)) + .12F * t + (c == this.enCuerda ? 0 : .6F);
+				if (cuesta < menos) {
+					menos = cuesta;
+					mejor = c;
+				}
+			}
+		}
+		return mejor;
+	}
+
+	/** La cuerda punteada tiembla con la mano izquierda. */
+	private void temblar(int cuantas) {
+		this.vibra += (this.sacude - this.vibra) * Math.min(1, cuantas / (.06F * HZ));
+		this.fase = (this.fase + TIEMBLA * cuantas / HZ) % 1;
+		float tono = this.punteada < 0 ? 0 : APARTA * this.vibra * (float) Math.sin(2 * Math.PI * this.fase);
+		for (Toque t : this.suenan) {
+			if (t.corta < 0) {
+				t.paso = t.suyo * (t.cuerda == this.enCuerda ? 1 + tono * .05946F : 1);
+			}
+		}
+	}
+
 	private void hacer() {
 		Gesto g;
 		while ((g = this.cola.peek()) != null) {
@@ -206,6 +244,30 @@ public final class Guitarra implements Instrumento {
 					return;
 				}
 				this.espera = 0;
+			} else if (g.que == NOTA) {
+				if (g.n != this.punteada) {
+					int cuerda = this.cuerda(g.n);
+					if (this.pulsar(cuerda, g) && ++this.espera < PACIENCIA) {
+						return;
+					}
+					for (Toque t : this.suenan) {
+						if (this.punteada >= 0 && t.cuerda == this.enCuerda && cuerda != this.enCuerda) {
+							t.apagar(POSADA);
+						}
+					}
+					this.punteada = g.n;
+					this.enCuerda = cuerda;
+					this.mano = g.n == AIRE[cuerda] ? this.mano : g.n - AIRE[cuerda];
+				}
+				this.espera = 0;
+			} else if (g.que == PALANCA) {
+				this.sacude = g.fuerza;
+			} else if (g.que == CALLA && this.punteada >= 0) {
+				// El dedo se levanta: la cuerda se apaga sin prisa.
+				for (Toque t : this.suenan) {
+					t.apagar(t.cuerda == this.enCuerda ? LEVANTA : POSADA);
+				}
+				this.punteada = -1;
 			} else {
 				for (Toque t : this.suenan) {
 					if (g.que == CALLA) {
@@ -222,6 +284,7 @@ public final class Guitarra implements Instrumento {
 	@Override
 	public void genera(float[] izq, float[] der, int cuantas) {
 		this.hacer();
+		this.temblar(cuantas);
 		Arrays.fill(izq, 0, cuantas, 0);
 		Arrays.fill(der, 0, cuantas, 0);
 		this.suenan.removeIf(t -> !t.suma(izq, der, cuantas));

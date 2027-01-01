@@ -1,19 +1,24 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Repertorio.Ficha;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
-/** Mientras se toca un instrumento, cómo se deja: la tecla y lo que hace, pequeño y en una esquina. Es la misma para todos ({@link Solista}). */
+/**
+ * Mientras se toca un instrumento, abajo a la derecha: qué se está tocando y las teclas para cambiar de canción, de manera de tocar o dejarlo. Es igual para todos ({@link Solista}).
+ * Los textos empiezan todos a la misma altura, y las teclas quedan fuera, a su izquierda.
+ */
 final class Salida {
-	/** Lo que separa de los bordes, lo que mide de alto la tecla y lo que se sigue viendo al callar, en milésimas. */
-	private static final int BORDE = 16, TECLA = 17, SE_QUEDA = 2200;
-	private static final String DICE = "Dejar de tocar";
+	/** Lo que separa de los bordes, lo que mide de alto una tecla y lo que hay entre dos líneas. */
+	private static final int BORDE = 18, TECLA = 17, LINEA = 23;
 
-	private static float alfa;
+	private static float alfa, sitio, titulo;
 	private static long antes;
 
 	private Salida() {
@@ -23,24 +28,64 @@ final class Salida {
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "dejar_de_tocar"), Salida::dibujar);
 	}
 
+	private static float acerca(float a, float b, float cuanto) {
+		return a + (b - a) * Math.min(1, cuanto);
+	}
+
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
 		long ahora = Solista.ahora();
 		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
 		antes = ahora;
-		boolean toca = Solista.ocupado() || Solista.quieta() < SE_QUEDA && Solista.haTocado();
-		alfa += ((toca ? 1 : 0) - alfa) * Math.min(1, dt * (toca ? 4 : 9));
-		if (alfa < .02F || Minecraft.getInstance().gui.screen() != null) {
+		boolean ve = Solista.conTeclas();
+		alfa = acerca(alfa, ve ? 1 : 0, dt * (ve ? 5 : 9));
+		if (alfa < .02F || Minecraft.getInstance().gui.screen() != null || Solista.cuantas() == 0) {
 			return;
 		}
 		Pintor p = new Pintor(g);
 		p.alfa = alfa;
-		String tecla = Solista.teclaDeDejarlo();
-		float ancho = p.mide("gruesa_10", tecla) + 14, x = p.ancho - BORDE - p.mide("gruesa_13", DICE), y = p.alto - BORDE;
-		p.velo(x - ancho - 40, y - 34, p.ancho - x + ancho + 60, 56, Luces.opaco(Luces.VELO, .45F));
-		p.caja(x - ancho - 8, y - TECLA + 4.5F, ancho, TECLA, 5, Luces.opaco(Luces.BLANCO, .16F));
-		p.borde(x - ancho - 8, y - TECLA + 4.5F, ancho, TECLA, 5, 1.1F, Luces.opaco(Luces.CLARO, .7F));
-		Luces.flota(p, "gruesa_10", tecla, x - ancho - 1, y - .5F, Luces.BLANCO, .95F);
-		Luces.flota(p, "gruesa_13", DICE, x, y, Luces.CLARO, .9F);
+		Ficha f = Solista.ficha();
+		Options o = Minecraft.getInstance().options;
+		String manera = Solista.otraManera(), cuantas = Solista.cual() + " de " + Solista.cuantas();
+		String[] dice = {"Otra canción", manera == null ? "" : "Cambiar a " + manera, "Dejar de tocar"};
+		KeyMapping[] teclas = {o.keySwapOffhand, o.keyDrop, o.keyShift};
+		float ancho = Math.max(p.mide("gruesa_18", f.titulo()), p.mide("fina_14", f.autor()));
+		for (String d : dice) {
+			ancho = Math.max(ancho, p.mide("gruesa_13", d));
+		}
+		ancho = Math.max(ancho, p.mide("gruesa_13", dice[0]) + 10 + p.mide("fina_14", cuantas));
+		// Con otro título, los textos no dan un salto: se apartan.
+		sitio = sitio == 0 || alfa < .1F ? ancho : acerca(sitio, ancho, dt * 14);
+		// Mientras se enseña en grande, aquí no se repite.
+		titulo = acerca(titulo, Solista.enGrande() ? 0 : 1, dt * 6);
+		float x = p.ancho - BORDE - sitio, y = p.alto - BORDE;
+		p.velo(x - 120, y - 138, sitio + 230, 230, Luces.opaco(Luces.VELO, .66F));
+		for (int i = dice.length - 1; i >= 0; i--) {
+			if (dice[i].isEmpty()) {
+				continue;
+			}
+			// En una canción, las manos están ocupadas: esa tecla no cambia nada.
+			float vale = i == 1 && Solista.enCancion() ? .35F : 1;
+			tecla(p, teclas[i].getTranslatedKeyMessage().getString().replaceFirst(" (izdo|dcho|izquierda|derecha)\\.?$", ""), x - 11, y, vale);
+			Luces.flota(p, "gruesa_13", dice[i], x, y, Luces.CLARO, .92F * vale);
+			if (i == 0) {
+				Luces.flota(p, "fina_14", cuantas, x + p.mide("gruesa_13", dice[0]) + 10, y, Luces.CLARO, .7F);
+			}
+			y -= LINEA;
+		}
+		y -= 5;
+		if (!f.autor().isEmpty()) {
+			Luces.flota(p, "fina_14", f.autor(), x, y, Luces.BLANCO, .88F * titulo);
+			y -= 18;
+		}
+		Luces.flota(p, "gruesa_18", f.titulo(), x, y, Luces.BLANCO, titulo);
 		p.fin();
+	}
+
+	/** Una tecla que acaba en «der», con su letra en el centro. */
+	private static void tecla(Pintor p, String cual, float der, float y, float ve) {
+		float mide = p.mide("gruesa_10", cual), ancho = Math.max(TECLA, mide + 12), x = der - ancho;
+		p.caja(x, y - TECLA + 4.5F, ancho, TECLA, 5, Luces.opaco(Luces.BLANCO, .16F * ve));
+		p.borde(x, y - TECLA + 4.5F, ancho, TECLA, 5, 1.1F, Luces.opaco(Luces.CLARO, .7F * ve));
+		Luces.flota(p, "gruesa_10", cual, x + (ancho - mide) / 2, y - .5F, Luces.BLANCO, .95F * ve);
 	}
 }

@@ -23,6 +23,9 @@ public final class Voz implements Instrumento {
 	private static final float DT = PASO / (float) HZ;
 	/** En muestras: desde dónde está ya firme una nota sostenida, lo que dura el empalme al dar la vuelta en ella y lo que se mira para que las dos ondas coincidan. */
 	private static final int FIRME = 7000, EMPALME = 5200, MIRA = 520;
+	/** Entre cuántos sitios se elige al dar la vuelta, y lo que se suben las notas que se grabaron tocando suave. */
+	private static final int PRUEBA = 6;
+	private static final float SUAVES = 2.2387F;
 	/** De decibelios a logaritmo natural. */
 	private static final float DB = .1151293F;
 	/** Lo deprisa que se descontrola la caña al rugir, y cuántas muestras se adelanta o se retrasa. */
@@ -123,6 +126,7 @@ public final class Voz implements Instrumento {
 	private final Caracter caracter;
 	private final Piano.Notas notas;
 	private final Random azar;
+	private final Ahogo ahogo;
 
 	/** Lo que pide quien toca: la nota, lo que la dobla, la fuerza, cuánto sacude la mano y cuántos semitonos cae al soltar. Y las veces que ha empezado a soplar. */
 	private volatile int nota = 50, cae, veces;
@@ -137,17 +141,20 @@ public final class Voz implements Instrumento {
 	private final class Toma {
 		final short[] x;
 		final int nota, desde, hasta;
-		final boolean vuelve;
+		final boolean fuerte, vuelve;
 		/** Por dónde va, por dónde iba antes de dar la vuelta, y cuánto avanza en cada muestra. */
 		double lee, leia, paso, dPaso;
 		/** Lo que lleva de la vuelta, de 0 a 1; lo que pesa respecto a las demás y lo que eso cambia en cada muestra; y lo que se sube, a cuánto va y en cuántos segundos llega. */
 		float cruce = 1, peso, cambia, gana = 1, dGana, ganaA = 1, tarda = .2F;
+		/** Lo que se subía donde estaba antes de dar la vuelta, y lo que se parecen las dos ondas al encajar: 1, iguales. */
+		float ganaba = 1, parecido;
 		/** Si ya se va, la altura a la que se queda: así no resbala hacia la que llega. */
 		float suya = Float.NaN;
 
-		Toma(int nota, short[] x, int desde, int cuantas, boolean vuelve) {
+		Toma(int nota, short[] x, boolean fuerte, int desde, int cuantas, boolean vuelve) {
 			this.nota = nota;
 			this.x = x;
+			this.fuerte = fuerte;
 			this.desde = desde;
 			this.hasta = Math.min(desde + cuantas, x.length);
 			this.lee = desde + 1;
@@ -164,6 +171,11 @@ public final class Voz implements Instrumento {
 			return b + .5F * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
 		}
 
+		/** Las que se grabaron tocando suave se suben, para que al pasar de unas a otras no se note. */
+		float sube() {
+			return this.fuerte ? 1 : SUAVES;
+		}
+
 		boolean acabada() {
 			return !this.vuelve && this.lee + 4 >= this.hasta || this.peso <= 0 && this.cambia < 0;
 		}
@@ -173,9 +185,10 @@ public final class Voz implements Instrumento {
 			float vuelta = (float) (HZ / (440 * Math.pow(2, (this.nota - 69) / 12.0))), suyo = -Float.MAX_VALUE;
 			double mejor = adonde;
 			float aaM = 1, bbM = 1;
+			int mira = Math.max(MIRA, (int) (1.6F * vuelta));
 			for (float d = 0; d < vuelta; d += 1.5F) {
 				float ab = 0, bb = 1, aa = 1;
-				for (int k = 0; k < MIRA; k += 5) {
+				for (int k = 0; k < mira; k += 5) {
 					float a = otra.en(otra.lee + k * otra.paso), b = this.en(adonde + d + k * suyaPaso);
 					ab += a * b;
 					bb += b * b;
@@ -190,9 +203,32 @@ public final class Voz implements Instrumento {
 				}
 			}
 			if (iguala) {
-				this.gana = Math.clamp((float) Math.sqrt(aaM / bbM) * otra.gana, .4F, 2.6F);
+				this.gana = Math.clamp((float) Math.sqrt(aaM / bbM) * otra.gana * otra.sube() / this.sube(), .4F, 2.6F);
 			}
+			this.parecido = suyo / (float) Math.sqrt(aaM);
 			return mejor;
+		}
+
+		/** Se acaba lo sostenido: vuelve a un sitio de más atrás. De unos cuantos al azar, el que más se parece a lo que está sonando: así no se nota la costura. */
+		private void volver() {
+			double mejor = this.desde + FIRME * 2;
+			float suyo = -Float.MAX_VALUE, sube = 1, subia = this.gana;
+			for (int i = 0; i < PRUEBA; i++) {
+				this.gana = subia;
+				double donde = this.encaja(this, this.desde + FIRME * 2 + Voz.this.azar.nextFloat() * Math.max(0, this.hasta - this.desde - 4 * FIRME - 2 * EMPALME), (float) this.paso, true);
+				float vale = this.parecido - .5F * Math.abs((float) Math.log(this.gana / subia));
+				if (vale > suyo) {
+					suyo = vale;
+					mejor = donde;
+					sube = this.gana;
+				}
+			}
+			this.leia = this.lee;
+			this.lee = mejor;
+			this.ganaba = subia;
+			this.gana = sube;
+			this.tarda = .5F;
+			this.cruce = 0;
 		}
 
 		void prepara(float altura) {
@@ -201,25 +237,23 @@ public final class Voz implements Instrumento {
 			this.dPaso = (va - this.paso) / PASO;
 			this.dGana = (this.ganaA - this.gana) * (1 - (float) Math.exp(-DT / this.tarda)) / PASO;
 			if (this.vuelve && this.cruce >= 1 && this.lee + (EMPALME + 2 * PASO) * this.paso + 4 > this.hasta) {
-				this.leia = this.lee;
-				this.lee = this.encaja(this, this.desde + FIRME * 2 + Voz.this.azar.nextFloat() * Math.max(0, this.hasta - this.desde - 4 * FIRME - 2 * EMPALME), (float) this.paso, false);
-				this.cruce = 0;
+				this.volver();
 			}
 		}
 
 		float muestra(float tembleque) {
-			float s = this.en(this.lee + tembleque);
+			float s = this.en(this.lee + tembleque) * this.gana;
 			this.paso += this.dPaso;
 			this.lee += this.paso;
 			if (this.cruce < 1) {
 				float w = suave(this.cruce);
-				s = s * w + this.en(this.leia + tembleque) * (1 - w);
+				s = s * w + this.en(this.leia + tembleque) * this.ganaba * (1 - w);
 				this.leia += this.paso;
 				this.cruce += 1F / EMPALME;
 			}
 			this.peso = Math.clamp(this.peso + this.cambia, 0, 1);
 			this.gana += this.dGana;
-			return s * suave(this.peso) * this.gana;
+			return s * suave(this.peso) * this.sube();
 		}
 	}
 
@@ -243,8 +277,8 @@ public final class Voz implements Instrumento {
 	private float curva, entra, entraDura, deriva, derivaA;
 	/** El vibrato: cuánto hay, por dónde va y lo deprisa que va esta vez. */
 	private float vibrando, balanceo, compas = 1;
-	/** La fuerza, sin saltos; el empujón del principio, lo que se ha ido al soltar, y lo que esta nota suena más o menos que las demás, en decibelios. Y lo que baja al soltar, en semitonos. */
-	private float firme, empuje, ido, fantasma, baja;
+	/** La fuerza, sin saltos; el empujón del principio, lo que se ha ido al soltar, lo que esta nota suena más o menos que las demás y lo que baja por quedarse sin aire, en decibelios. Y lo que baja al soltar, en semitonos. */
+	private float firme, empuje, ido, fantasma, ahogado, baja;
 	/** El rugido: cuánto hay, cuánto debería y lo que tarda en irse; por dónde va la voz que canta dentro del tubo y cómo es; y la lengua, que también tiembla. */
 	private float ruge, rugeA, rugeCae, voz, vozHz = 90, vozDesvia, vozFuerza = 1, vozFuerzaA = 1, lengua, lenguaHz = 27, loco1, loco2;
 	/** El volumen, los agudos, lo que tapa al soltar y el aire, con lo que cambia cada uno en una muestra; y los filtros. */
@@ -256,6 +290,7 @@ public final class Voz implements Instrumento {
 		this.caracter = Caracter.de(clave);
 		this.notas = notas;
 		this.azar = new Random(semilla);
+		this.ahogo = new Ahogo(this.azar);
 	}
 
 	/** Si ese instrumento es de estos. */
@@ -320,7 +355,7 @@ public final class Voz implements Instrumento {
 	/** La nota sostenida de esa grabación. @return null si aún no se ha abierto */
 	private Toma sostenida(int n, boolean fuerte) {
 		short[] x = this.notas.de(n, fuerte);
-		return x == null || x.length < SOSTENIDA ? null : new Toma(n, x, 0, SOSTENIDA, true);
+		return x == null || x.length < SOSTENIDA ? null : new Toma(n, x, fuerte, 0, SOSTENIDA, true);
 	}
 
 	/** Lo que suena se va en ese rato, en segundos: llega otra cosa. */
@@ -353,7 +388,8 @@ public final class Voz implements Instrumento {
 	/** Con la lengua o con el arco: una nota nueva, por su ataque. @param sigue si la anterior no se ha soltado @return si ya está abierta su grabación */
 	private boolean atacar(boolean sigue) {
 		int n = this.nota, grabada = this.cercana(n), cual = this.azar.nextInt(ATAQUES);
-		short[] x = this.notas.de(grabada, this.fuerza > .5F);
+		boolean fuerte = this.fuerza > .5F;
+		short[] x = this.notas.de(grabada, fuerte);
 		if (x == null) {
 			return false;
 		}
@@ -365,7 +401,7 @@ public final class Voz implements Instrumento {
 			t.ganaA = t.gana *= (float) Math.exp(-this.ido * DB);
 		}
 		this.apartar(sigue ? this.caracter.corte > 0 ? .012F : .018F : .009F);
-		this.actual = new Toma(grabada, x, SOSTENIDA + HUECO + cual * (ATAQUE + HUECO), ATAQUE, false);
+		this.actual = new Toma(grabada, x, fuerte, SOSTENIDA + HUECO + cual * (ATAQUE + HUECO), ATAQUE, false);
 		this.actual.peso = this.actual.cambia = 1;
 		this.actual.lee -= sigue ? this.caracter.corte * HZ : 0;
 		this.tomas.add(this.actual);
@@ -445,7 +481,7 @@ public final class Voz implements Instrumento {
 		// El ruido de la llave.
 		short[] l = this.caracter.llave == 0 ? null : this.notas.de(0, false);
 		if (l != null && l.length >= LLAVES * LLAVE && this.azar.nextInt(3) > 0) {
-			this.llave = new Toma(60, l, this.azar.nextInt(LLAVES) * LLAVE, LLAVE, false);
+			this.llave = new Toma(60, l, true, this.azar.nextInt(LLAVES) * LLAVE, LLAVE, false);
 			this.llave.peso = 1;
 			this.llave.paso = 1.1 + .5 * this.azar.nextFloat();
 			this.llave.gana = this.llave.ganaA = this.caracter.llave * (1 + 1.4F * this.azar.nextFloat());
@@ -513,7 +549,7 @@ public final class Voz implements Instrumento {
 	private float ocurre() {
 		float e = this.entra > 0 && this.entraDura > 0 ? this.entra * (1 - suave((this.tNota - .012F) / this.entraDura)) : 0;
 		float sacude = Math.min(1, 2 * this.sacude), arriba = this.caracter.arriba + (this.caracter.sacudeArriba - this.caracter.arriba) * sacude, baja = this.vibrando * (.5F - .5F * (float) Math.cos(2 * Math.PI * this.balanceo) - arriba);
-		return this.curva - e - baja + this.deriva - this.baja;
+		return this.curva - e - baja + this.deriva - this.baja - this.ahogo.semitonos();
 	}
 
 	private void calcular() {
@@ -525,6 +561,8 @@ public final class Voz implements Instrumento {
 			this.suelta = true;
 			this.tSuelta = 0;
 			this.baja = 0;
+			this.ahogado = this.ahogo.decibelios();
+			this.ahogo.corta();
 		}
 		if (!this.sonando) {
 			this.nivel = this.dNivel = 0;
@@ -551,6 +589,10 @@ public final class Voz implements Instrumento {
 		this.curva += (this.dobla - this.curva) * k;
 		this.tQuieta = Math.abs(this.curva - antes) < 1.5F * DT ? this.tQuieta + DT : 0;
 		this.firme += (this.fuerza - this.firme) * (1 - (float) Math.exp(-DT / .07F));
+		if (!this.suelta) {
+			this.ahogo.sopla(this.firme, DT);
+			this.ahogado = this.ahogo.decibelios();
+		}
 		if (this.azar.nextInt(140) == 0) {
 			this.derivaA = this.al(.05F);
 		}
@@ -589,8 +631,8 @@ public final class Voz implements Instrumento {
 		// Con los pistones a medio pisar, el sonido se ahoga un poco por el camino.
 		float ahoga = Math.min(1, this.corre / 10);
 		this.ventolera = Math.max(this.ventolera, .3F * ahoga);
-		float db = -10 * (1 - this.firme) * (1 - .25F * this.firme) + (this.firme > .5F ? 0 : 7) + this.empuje + this.fantasma - this.caracter.bache * bache + .9F * ola - 1.8F * ahoga;
-		float claro = (this.firme > .5F ? -2 + 9 * (this.firme - .6F) : -5 + 11 * this.firme) + .7F * this.empuje - 5.5F * tapon - 4 * ahoga + 1.3F * ola + 2.5F * this.ruge;
+		float db = -10 * (1 - this.firme) * (1 - .25F * this.firme) + this.empuje + this.fantasma - this.caracter.bache * bache + .9F * ola - 1.8F * ahoga - this.ahogado;
+		float claro = (this.actual.fuerte ? -2 + 9 * (this.firme - .6F) : -5 + 11 * this.firme) + .7F * this.empuje - 5.5F * tapon - 4 * ahoga + 1.3F * ola + 2.5F * this.ruge - 6 * this.ahogo.cuanto();
 		float tapa = 1;
 		if (this.suelta) {
 			this.tSuelta += DT;
@@ -617,7 +659,7 @@ public final class Voz implements Instrumento {
 		this.dNivel = (nivel - this.nivel) / PASO;
 		this.dBrillo = ((float) Math.exp(claro * DB) - this.brillo) / PASO;
 		this.dTapa = (tapa - this.tapa) / PASO;
-		float aire = this.caracter.aire * (.006F + .012F * (1 - this.firme) + .05F * this.ventolera * (.4F + .6F * this.firme) + .05F * this.ruge) * (float) Math.exp(-this.ido * DB);
+		float aire = this.caracter.aire * (.006F + .012F * (1 - this.firme) + .05F * this.ventolera * (.4F + .6F * this.firme) + .05F * this.ruge + .03F * this.ahogo.cuanto()) * (float) Math.exp(-this.ido * DB);
 		this.dSoplido = (aire - this.soplido) / PASO;
 		if (this.suelta && this.ido > 62) {
 			this.sonando = false;
@@ -635,8 +677,9 @@ public final class Voz implements Instrumento {
 				this.queda = PASO;
 			}
 			this.queda--;
+			float jadeo = this.ahogo.bocanada();
 			if (!this.sonando) {
-				izq[i] = der[i] = 0;
+				izq[i] = der[i] = jadeo;
 				continue;
 			}
 			float s = 0, tembleque = 0, abre = 1;
@@ -679,8 +722,8 @@ public final class Voz implements Instrumento {
 				this.llave = this.llave.acabada() ? null : this.llave;
 			}
 			this.cerrado += this.tapa * (s - this.cerrado);
-			izq[i] = der[i] = this.cerrado;
+			izq[i] = der[i] = this.cerrado + jadeo;
 		}
-		this.callada = !this.sonando && !this.sopla;
+		this.callada = !this.sonando && !this.sopla && !this.ahogo.jadea();
 	}
 }

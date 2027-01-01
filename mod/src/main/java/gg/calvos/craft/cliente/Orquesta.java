@@ -199,6 +199,9 @@ public final class Orquesta {
 			}
 			int n = que == Instrumento.NOTA || que == Instrumento.DESLIZA ? nota : -1;
 			boolean teclas = this.timbre.manera() == Timbre.Manera.TECLAS && !this.timbre.electronico();
+			if (n >= 0 && !teclas) {
+				Manos.sopla(de, fuerza);
+			}
 			if (n >= 0 && (teclas || n != this.nota)) {
 				Manos.nota(de, n, teclas);
 			} else if (n < 0 && !teclas) {

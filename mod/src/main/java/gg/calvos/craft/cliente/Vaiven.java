@@ -42,8 +42,8 @@ final class Vaiven {
 	private static final float[] FUERZA = new float[2];
 	/** Cada semilla: dónde está respecto a la mano, a cuánto va y lo que tarda en seguirla. */
 	private static final float[] SX = new float[SEMILLAS], SY = new float[SEMILLAS], VX = new float[SEMILLAS], VY = new float[SEMILLAS];
-	private static float alfa, linea = -1, brilla, titulo, pista, tocado, posicion, salta, tiembla;
-	private static String dicho = "";
+	private static final Rotulo ROTULO = new Rotulo();
+	private static float alfa, linea = -1, brilla, tocado, posicion, salta, tiembla;
 	private static long antes, terminada;
 	private static final Luces LUCES = new Luces();
 
@@ -103,14 +103,17 @@ final class Vaiven {
 
 	/** Lo que no está en su ficha. Mientras suena no hay nada que leer: se dice en silencio. */
 	private static String indicacion(Golpeo.Vista v, boolean callado) {
+		if (Solista.ALIENTO.cortado()) {
+			return Partitura.sinAire(v.clave());
+		}
 		if (v.completa()) {
-			return callado ? "Haz clic derecho para repetirlo, o agáchate y haz clic derecho para elegir otro." : "";
+			return callado ? "Haz clic derecho para repetirlo." : "";
 		}
 		if (tocado < 4 || !callado || Solista.dejado()) {
 			return "";
 		}
 		if (v.ritmo() != null) {
-			return tocado < 12 ? "Toca a tu ritmo: cada golpe es el siguiente." : "Agáchate y haz clic derecho para cambiar de ritmo.";
+			return tocado < 12 ? "Toca a tu ritmo: cada golpe es el siguiente." : "";
 		}
 		if (tocado < 12) {
 			switch (v.clave()) {
@@ -166,14 +169,7 @@ final class Vaiven {
 		mano(p, v, ahora, dt, medio);
 
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
-		String dice = indicacion(v, callado);
-		titulo = acerca(titulo, callado && !fiesta ? 1 : 0, dt, 7);
-		boolean cambia = !dice.equals(dicho);
-		pista = acerca(pista, dice.isEmpty() || cambia || fiesta ? 0 : 1, dt, 7);
-		if (cambia && (pista < .06F || dicho.isEmpty())) {
-			dicho = dice;
-		}
-		Luces.rotulo(p, Solista.nombre(), titulo, dicho, pista, p.ancho / 2F, arriba - 9);
+		ROTULO.dibuja(p, indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, arriba - 9, dt);
 		if (!v.completa()) {
 			terminada = 0;
 		} else {
@@ -229,7 +225,7 @@ final class Vaiven {
 			cuantos = Math.min(cuantos + 1, PUNTOS);
 			CUANDO[ultimo] = ahora;
 			DONDE[ultimo] = v.mano() + (v.redobla() > 0 ? .1F * v.redobla() * (float) Math.sin(ahora / 11.0) : 0);
-			VIVA[ultimo] = v.clave().equals("silbato") ? v.sopla() ? .55F - .4F * v.mano() : 0 : v.pulsa() ? Math.max(.16F, Math.min(1, Math.abs(v.rapidez()) / 260)) : .05F;
+			VIVA[ultimo] = v.clave().equals("silbato") ? v.sopla() : v.pulsa() ? Math.max(.16F, Math.min(1, Math.abs(v.rapidez()) / 260)) : .05F;
 		}
 		boolean silbato = v.clave().equals("silbato");
 		float[] x = new float[PUNTOS], y = new float[PUNTOS], halo = new float[PUNTOS], cuerpo = new float[PUNTOS];
@@ -298,6 +294,9 @@ final class Vaiven {
 		LUCES.dibuja(p, dt);
 		if (!v.tope()) {
 			semillas(p, v, dt, y);
+		}
+		if (v.clave().equals("silbato")) {
+			Luces.aliento(p, linea, y, Solista.ALIENTO, suyo, ahora);
 		}
 		float r = 4.4F + 2 * brilla;
 		int lejos = Math.round(28 + 48 * brilla), cerca = Math.round(16 + 16 * brilla);

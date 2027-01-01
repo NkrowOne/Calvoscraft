@@ -8,8 +8,8 @@ public final class Cancion implements Instrumento {
 	/** Lo que suenan la base y lo grabado: juntos, como el resto de la música del juego. */
 	private static final float BASE = .53F, SUYA = .62F;
 
-	/** Lo que hay que tener abierto: estéreo, alternas. @param suya la parte del jugador, o null si la toca con su instrumento de siempre */
-	public record Audio(short[] base, short[] suya) {
+	/** Lo que hay que tener abierto: estéreo, alternas. @param suya la parte del jugador o, si rasguea, la melodía; null si toca con su instrumento de siempre; @param ritmo la guitarra que acompaña, o null */
+	public record Audio(short[] base, short[] suya, short[] ritmo) {
 	}
 
 	/** De dónde sale el sonido, que se abre aparte: null mientras no está. */
@@ -79,8 +79,11 @@ public final class Cancion implements Instrumento {
 		}
 	}
 
-	private static float de(short[] x, int i, int oido) {
-		i = 2 * i + oido;
+	private static float de(Audio a, int i, int oido) {
+		return de(a.base, 2 * i + oido) + (a.ritmo == null ? 0 : de(a.ritmo, 2 * i + oido));
+	}
+
+	private static float de(short[] x, int i) {
 		return i < 0 || i >= x.length ? 0 : x[i] * (BASE / 32768);
 	}
 
@@ -114,8 +117,8 @@ public final class Cancion implements Instrumento {
 				for (int i = 0; i < cuantas; i++) {
 					this.base += ((anda ? 1 : 0) - this.base) * (anda ? .004F : SE_VA);
 					float k = this.cruce > 0 ? this.cruce-- / (float) EMPALME : 0;
-					izq[i] += this.base * (de(a.base, p + i, 0) * (1 - k) + (k > 0 ? de(a.base, this.iba + i, 0) * k : 0));
-					der[i] += this.base * (de(a.base, p + i, 1) * (1 - k) + (k > 0 ? de(a.base, this.iba + i, 1) * k : 0));
+					izq[i] += this.base * (de(a, p + i, 0) * (1 - k) + (k > 0 ? de(a, this.iba + i, 0) * k : 0));
+					der[i] += this.base * (de(a, p + i, 1) * (1 - k) + (k > 0 ? de(a, this.iba + i, 1) * k : 0));
 				}
 				this.iba += cuantas;
 			}

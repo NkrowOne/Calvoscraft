@@ -2,6 +2,8 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import gg.calvos.craft.juego.Repertorio.Ficha;
+import gg.calvos.craft.juego.Repertorio;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.juego.Timbre.Melodia;
@@ -12,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -143,7 +146,8 @@ final class TecladoMusical extends Screen {
 	/** Lo que ha pasado desde la imagen anterior, en segundos. */
 	private float paso;
 	/** Lo que se ven el título y las opciones. */
-	private float titulo, opciones = 1;
+	private final Rotulo rotulo = new Rotulo();
+	private float opciones = 1;
 	private float[][] sitios = new float[0][];
 	private final List<Zona> zonas = new ArrayList<>();
 
@@ -815,9 +819,10 @@ final class TecladoMusical extends Screen {
 			} else if (fiesta) {
 				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, "Has tocado la pieza completa");
 			}
-			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, reciente = ahora - this.elegida < CALLADO && this.ultima < this.elegida;
-			this.titulo += ((!fiesta && (callado || reciente) ? 1 : 0) - this.titulo) * Math.min(1, dt * 7);
-			Luces.rotulo(p, this.nombre(), this.titulo, this.ayuda(), this.titulo, medio, this.suelo - campo + 52);
+			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, presenta = ahora - this.elegida < Solista.PRESENTA;
+			Ficha f = this.ficha();
+			String dice = fiesta ? "" : presenta && !f.autor().isEmpty() ? f.autor() : callado ? this.ayuda() : "";
+			this.rotulo.dibuja(p, f.titulo(), !fiesta && (callado || presenta), dice, medio, this.suelo - campo + 52, dt);
 			boolean hacenFalta = callado || ahora - this.movido < CALLADO;
 			this.opciones += ((hacenFalta ? 1 : .16F) - this.opciones) * Math.min(1, dt * (hacenFalta ? 14 : 3));
 			this.opciones(p, x, this.suelo + blanca + 9, w, suena, piezas, filas, rx, ry);
@@ -829,8 +834,8 @@ final class TecladoMusical extends Screen {
 		}
 	}
 
-	private String nombre() {
-		return this.lectura != null ? this.lectura.tema.nombre() : this.pieza != null ? this.pieza.nombre() + (this.pieza.autor().isEmpty() ? "" : ", de " + this.pieza.autor()) : this.acordes ? "Tocar con acordes" : "Tocar libre";
+	private Ficha ficha() {
+		return this.lectura != null ? Repertorio.de(this.lectura.tema.nombre()) : this.pieza != null ? Repertorio.de(this.pieza.nombre()) : Repertorio.libre(this.acordes ? "Con acordes" : "");
 	}
 
 	private String ayuda() {
@@ -1105,14 +1110,16 @@ final class TecladoMusical extends Screen {
 	private List<Opcion> piezas() {
 		List<Opcion> todas = new ArrayList<>();
 		todas.add(new Opcion("Tocar libre", this.libre(), () -> this.poner((Melodia) null)));
+		Map<Ficha, Opcion> suyas = new TreeMap<>(Repertorio.ORDEN);
 		for (Tema t : Tema.de(this.timbre.clave())) {
 			if (TemaAbierto.hay(t)) {
-				todas.add(new Opcion(t.nombre(), this.lectura != null && this.lectura.tema == t, () -> this.poner(t)));
+				suyas.put(Repertorio.de(t.nombre()), new Opcion(t.nombre(), this.lectura != null && this.lectura.tema == t, () -> this.poner(t)));
 			}
 		}
 		for (Melodia m : this.timbre.melodias()) {
-			todas.add(new Opcion(m.nombre(), this.pieza == m, () -> this.poner(m)));
+			suyas.put(Repertorio.de(m.nombre()), new Opcion(m.nombre(), this.pieza == m, () -> this.poner(m)));
 		}
+		todas.addAll(suyas.values());
 		todas.add(new Opcion(SALIR, false, this::onClose));
 		return todas;
 	}

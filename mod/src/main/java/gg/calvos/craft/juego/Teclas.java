@@ -9,6 +9,7 @@ import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -273,7 +274,8 @@ public final class Teclas {
 	/** Las que se pueden tocar con ese instrumento. */
 	private static List<?> piezas(String clave) {
 		List<?> suyas = Cuerdas.de(clave) != null ? Cuerdas.de(clave).piezas() : Compas.de(clave) != null ? Compas.de(clave) : Timbre.de(clave).melodias();
-		return Stream.concat(SUELTAS.stream().flatMap(s -> Tema.de(clave).stream().filter(t -> t.clave().equals(s.clave)).map(t -> suelta(s, t, Timbre.de(clave).desde() + t.baja(Timbre.de(clave).aguda())))), suyas.stream()).toList();
+		return Stream.concat(SUELTAS.stream().flatMap(s -> Tema.de(clave).stream().filter(t -> t.clave().equals(s.clave) && !t.acordes()).map(t -> suelta(s, t, Timbre.de(clave).desde() + t.baja(Timbre.de(clave).aguda())))), suyas.stream())
+			.sorted(Comparator.comparing(p -> Repertorio.de(nombre(p)), Repertorio.ORDEN)).toList();
 	}
 
 	/** Esa parte de la canción, como una melodía. Lo que dura una corchea se sigue de nota en nota, porque hay canciones que se aceleran. @param desde qué nota es el cero */
@@ -379,8 +381,12 @@ public final class Teclas {
 
 	private static void lista(ServerPlayer j, Puestas p) {
 		List<?> piezas = piezas(p.clave);
-		List<ActionButton> botones = new ArrayList<>(IntStream.range(0, piezas.size()).mapToObj(i -> Ventanas.boton("music_disc_13", "&f" + nombre(piezas.get(i)), null, 220, Ventanas.orden("/instrumentos cancion " + (i + 1)))).toList());
-		botones.add(Ventanas.boton("note_block", "&fTocar sin canción", "&7Las notas que tú quieras", 220, Ventanas.orden("/instrumentos cancion 0")));
+		List<ActionButton> botones = new ArrayList<>();
+		botones.add(Ventanas.boton("note_block", "&fTocar libre", "&7Las notas que tú quieras", 220, Ventanas.orden("/instrumentos cancion 0")));
+		for (int i = 0; i < piezas.size(); i++) {
+			String titulo = nombre(piezas.get(i));
+			botones.add(Ventanas.boton("music_disc_13", "&f" + titulo, "&7" + Repertorio.de(titulo).autor(), 220, Ventanas.orden("/instrumentos cancion " + (i + 1))));
+		}
 		botones.add(Ventanas.discreto(Ventanas.boton("arrow", "&fDejar de tocar", "&7Vuelve tu barra de objetos", 220, Ventanas.orden("/instrumentos cancion -1"))));
 		p.elige = true;
 		p.desde = ahora();

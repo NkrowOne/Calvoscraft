@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.juego.Cuerdas;
 import gg.calvos.craft.juego.Cuerdas.Pieza;
 import gg.calvos.craft.juego.Cuerdas.Serie;
+import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Instrumento;
 import java.util.Arrays;
@@ -20,13 +21,16 @@ final class Rasgueo {
 	/** Si la mano va a menos cuerdas por segundo, un clic rasguea solo; y lo que tarda entonces de una cuerda a otra, en milésimas. */
 	private static final float QUIETA = 7, ENTRE = 9.5F;
 	/** Lo que las cuerdas siguen sonando al soltar, en milésimas: así, la mano puede volver por el aire para dar otro golpe igual. */
-	private static final int SIGUEN = 220;
+	private static final int SIGUEN = 220, SIGUEN_EN_CANCION = 900;
 	/** Qué parte de lo que dura un paso hay que esperar para poder dejarlo a medias. */
 	private static final float PRONTO = .45F;
 
 	private static Timbre timbre;
 	private static Serie serie;
 	private static Pieza pieza;
+	/** La canción que se acompaña ({@link Acompana}), o null, y los trastes de su último acorde. */
+	private static Tema tema;
+	private static int[] iba;
 	private static int acorde;
 	/** Dónde está la mano: 0 es la cuerda más grave, que queda arriba, como en una guitarra de verdad; y a cuántas cuerdas por segundo va. */
 	private static float mano = -ORILLA, rapidez;
@@ -48,8 +52,11 @@ final class Rasgueo {
 	private Rasgueo() {
 	}
 
-	/** Uno de los dos, la serie de acordes o la pieza, es null. */
-	static void elegir(Timbre t, Serie s, Pieza p) {
+	/** Solo uno de los tres, la serie de acordes, la pieza o la canción, no es null. */
+	static void elegir(Timbre t, Serie s, Pieza p, Tema cancion) {
+		tema = cancion;
+		iba = null;
+		Acompana.elegir(t, cancion);
 		timbre = t;
 		serie = s;
 		pieza = p;
@@ -70,6 +77,16 @@ final class Rasgueo {
 	static void mueve(float grados, float dt, boolean pulsa) {
 		float antes = mano, corre = grados / GRADOS;
 		rapidez += (corre / Math.max(dt, .001F) - rapidez) * Math.min(1, dt / .02F);
+		if (tema != null) {
+			boolean andaba = Acompana.anda();
+			Acompana.mueve(dt, pulsa && !pulsaba);
+			if (!andaba) {
+				// Ese clic empieza la canción: aún no rasguea.
+				pulsaba = pulsa;
+				return;
+			}
+			cambiar();
+		}
 		if (pulsa && !pulsaba) {
 			if (completa) {
 				completa = false;
@@ -81,7 +98,7 @@ final class Rasgueo {
 			}
 		} else if (!pulsa && pulsaba) {
 			solto = Solista.ahora();
-		} else if (!pulsa && solto > 0 && Solista.ahora() - solto > SIGUEN) {
+		} else if (!pulsa && solto > 0 && Solista.ahora() - solto > (tema == null ? SIGUEN : SIGUEN_EN_CANCION)) {
 			callar();
 		}
 		pulsaba = pulsa;
@@ -120,6 +137,9 @@ final class Rasgueo {
 
 	/** La mano pasa por una cuerda. @param hacia 1, si va hacia las agudas, o -1 */
 	private static void cruzar(int c, int hacia, float fuerza, float tarda) {
+		if (tema != null && c == (hacia > 0 ? 2 : 3)) {
+			Acompana.golpe();
+		}
 		if (pieza == null) {
 			int t = trastes()[c];
 			if (t != Cuerdas.MUDA) {
@@ -196,7 +216,16 @@ final class Rasgueo {
 	// ---- Los acordes ----
 
 	private static int[] trastes() {
-		return serie.acordes().get(acorde).trastes();
+		return tema != null ? Acompana.acorde().trastes() : serie.acordes().get(acorde).trastes();
+	}
+
+	/** En una canción, el acorde cambia solo. */
+	private static void cambiar() {
+		int[] ahora = trastes();
+		if (iba != null && iba != ahora) {
+			tapar(iba, ahora);
+		}
+		iba = ahora;
 	}
 
 	/** Al cambiar de acorde, las cuerdas que cambian de traste dejan de sonar, y las demás siguen. */
@@ -206,7 +235,10 @@ final class Rasgueo {
 		}
 		int[] antes = trastes();
 		acorde = cual;
-		int[] ahora = trastes();
+		tapar(antes, trastes());
+	}
+
+	private static void tapar(int[] antes, int[] ahora) {
 		for (int c = 0; c < 6; c++) {
 			if (SUENA[c] && antes[c] != ahora[c]) {
 				SUENA[c] = false;
@@ -224,6 +256,21 @@ final class Rasgueo {
 		}
 	}
 
+	/** Si acompaña una canción que está sonando, y si ha llegado al final. */
+	static boolean anda() {
+		return tema != null && Acompana.anda();
+	}
+
+	static boolean acabada() {
+		return tema != null && Acompana.acabada();
+	}
+
+	/** La mano se posa y, si sonaba una canción, se deja. */
+	static void dejar() {
+		callar();
+		Acompana.dejar();
+	}
+
 	/** Si los números eligen acorde. */
 	static boolean conAcordes() {
 		return serie != null;
@@ -235,14 +282,14 @@ final class Rasgueo {
 	 * @param toco cuándo se pulsó cada cuerda por última vez, brio, con cuánta fuerza, y traste, en cuál; suena, si no se ha tapado
 	 * @param paso por cuál va la pieza, y faltan, las cuerdas que quedan por pulsar de él, una por bit
 	 */
-	record Vista(Serie serie, int acorde, Pieza pieza, int paso, int faltan, boolean completa, float mano, float rapidez, boolean pulsa, long[] toco, float[] brio, int[] traste, boolean[] suena, long calla) {
+	record Vista(Serie serie, int acorde, Pieza pieza, int paso, int faltan, boolean completa, float mano, float rapidez, boolean pulsa, long[] toco, float[] brio, int[] traste, boolean[] suena, long calla, Tema tema) {
 		/** Dónde están los dedos de la mano izquierda. */
 		int[] dedos() {
-			return this.pieza == null ? this.serie.acordes().get(this.acorde).trastes() : this.pieza.pasos().get(this.paso).trastes();
+			return this.tema != null ? Acompana.acorde().trastes() : this.pieza == null ? this.serie.acordes().get(this.acorde).trastes() : this.pieza.pasos().get(this.paso).trastes();
 		}
 	}
 
 	static Vista vista() {
-		return new Vista(serie, acorde, pieza, van, faltan, completa, mano, rapidez, pulsaba, TOCO, BRIO, TRASTE, SUENA, calla);
+		return new Vista(serie, acorde, pieza, van, faltan, completa, mano, rapidez, pulsaba, TOCO, BRIO, TRASTE, SUENA, calla, tema);
 	}
 }

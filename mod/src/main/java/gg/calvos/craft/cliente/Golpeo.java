@@ -74,6 +74,7 @@ final class Golpeo {
 	private static float redoble, roce, suRedoble, suRoce;
 	private static long contoRedoble, contoRoce;
 	private static boolean sopla;
+	private static float soplo;
 
 	// El ritmo que se sigue.
 	private static Compas.Ritmo ritmo;
@@ -133,7 +134,7 @@ final class Golpeo {
 		pulsaba = pulsa;
 		acompanar(ahora);
 		if (esSilbato()) {
-			silbar(grados, empieza, ahora);
+			silbar(grados, dt, ahora);
 			return;
 		}
 		if (Math.abs(rapidez) > QUIETA) {
@@ -377,13 +378,23 @@ final class Golpeo {
 
 	// ---- El silbato ----
 
-	private static void silbar(float grados, boolean empieza, long ahora) {
+	private static void silbar(float grados, float dt, long ahora) {
 		mano = Math.clamp(mano + 2 * grados / ficha.ancho, -1, 1);
 		if (!pulsaba) {
+			Solista.ALIENTO.suelta(dt);
 			return;
 		}
-		float f = .55F - .4F * mano;
-		if (empieza) {
+		float f = Solista.ALIENTO.sopla(.55F - .4F * mano, dt);
+		soplo = f;
+		if (f <= 0) {
+			if (sopla) {
+				sopla = false;
+				suRoce = 0;
+				contar(Instrumento.CALLA, 0, 0, 0);
+			}
+			return;
+		}
+		if (!sopla) {
 			sopla = true;
 			golpeo = 0;
 			if (ritmo != null) {
@@ -393,7 +404,7 @@ final class Golpeo {
 				Vaiven.golpe((byte) Percusion.ABAJO, f);
 			}
 		}
-		if (sopla && (ahora - golpeo > LATIDO || ahora - golpeo > MINIMO && Math.abs(f - suRoce) > .03F)) {
+		if (sopla && (ahora - golpeo > LATIDO || ahora - golpeo > MINIMO && Math.abs(f - suRoce) > Math.min(.03F, .2F * f))) {
 			golpeo = ahora;
 			suRoce = f;
 			contar(Instrumento.NOTA, Percusion.ABAJO, f, 0);
@@ -432,14 +443,14 @@ final class Golpeo {
 	/**
 	 * @param tope si es la mano la que choca; @param dentro dónde está lo de dentro, de -1 a 1
 	 * @param van cuántos golpes del ritmo se han dado, y lleva, qué parte del último ha pasado, de 0 a 1
-	 * @param redobla con cuánta fuerza, o 0; @param sopla si suena el silbato
+	 * @param redobla con cuánta fuerza, o 0; @param sopla con cuánta suena el silbato, o 0
 	 */
-	record Vista(String clave, boolean tope, Compas.Ritmo ritmo, int van, float lleva, boolean completa, float mano, float rapidez, float dentro, boolean pulsa, float redobla, boolean sopla) {
+	record Vista(String clave, boolean tope, Compas.Ritmo ritmo, int van, float lleva, boolean completa, float mano, float rapidez, float dentro, boolean pulsa, float redobla, float sopla) {
 	}
 
 	static Vista vista() {
 		float lleva = ritmo == null || van == 0 ? 1 : Math.clamp((Solista.ahora() - empezo) / (ritmo.golpes().get(van - 1).dura() * TIC * tempo), 0, 1);
-		return new Vista(timbre.clave(), ficha.hueco == 0, ritmo, van, lleva, completa, mano, rapidez, ficha.hueco == 0 ? 0 : bola / ficha.hueco, pulsaba, redoble, sopla);
+		return new Vista(timbre.clave(), ficha.hueco == 0, ritmo, van, lleva, completa, mano, rapidez, ficha.hueco == 0 ? 0 : bola / ficha.hueco, pulsaba, redoble, sopla ? soplo : 0);
 	}
 
 	/** Dónde está la mano, para moverla en la pantalla: de -1, arriba, a 1, abajo. */

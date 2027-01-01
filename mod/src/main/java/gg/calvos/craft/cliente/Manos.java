@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -46,9 +47,11 @@ public final class Manos {
 		private static final float CENTRO = 68.5F, QUINTA = 7, GIRA = .24F;
 		/** En una guitarra: lo que la mano se mueve de una cuerda a otra y lo que mide el mástil hasta el puente, en píxeles. */
 		private static final float PASO = .85F, LARGO = 13;
+		/** Por debajo de esta fuerza se nota que le falta el aire. */
+		private static final float FLOJEA = .16F;
 		private final ItemStackRenderState[] fuera = {new ItemStackRenderState(), new ItemStackRenderState()}, mio = {new ItemStackRenderState(), new ItemStackRenderState()};
 		private Timbre timbre;
-		private float alza, aguda, viva, fase, arco = CERCA, corre, cuerda, sube, traste;
+		private float alza, lleva, aguda, viva, fase, arco = CERCA, corre, cuerda, sube, traste;
 		private int sentido = 1, pasadas;
 		private volatile float nota = 67;
 		private volatile boolean suena;
@@ -60,6 +63,10 @@ public final class Manos {
 		/** En el teclado electrónico, lo que dobla la palanca, de -1 a 1. */
 		private volatile float palanca;
 		private long visto;
+		/** Con qué fuerza sopla; cuándo se ha quedado sin aire por última vez, y cuánto le cuesta ahora sostener la nota. */
+		private volatile float fuerza = 1;
+		private volatile long sinAire;
+		private float apuro;
 
 		private void nota(int n) {
 			if (!this.suena) {
@@ -70,18 +77,20 @@ public final class Manos {
 			this.toco = Solista.ahora();
 		}
 
-		/** @param t lo que toca, o null si ha dejado de tocar @return null si ya lo ha bajado */
-		private Toque toque(Timbre t, Avatar quien) {
+		/** @param t lo que toca, o null si no está tocando @param cuelga lo que lleva colgado en la mano, aunque no lo toque, o null @return null si ya no lleva nada */
+		private Toque toque(Timbre t, Timbre cuelga, Avatar quien, AvatarRenderState s) {
 			long ahora = Solista.ahora();
 			float dt = Math.clamp(ahora - this.visto, 0, 100) / 1000F;
 			this.visto = ahora;
 			if (t != null) {
 				this.timbre = t;
 			} else if (this.timbre != timbre(quien.getMainHandItem())) {
-				this.alza = 0;
+				this.alza = this.lleva = 0;
+				this.timbre = cuelga;
 			}
 			this.alza = Math.clamp(this.alza + (t != null ? dt / .16F : -dt / .2F), 0, 1);
-			if (this.alza <= 0) {
+			this.lleva = cuelga == null ? this.alza : Math.min(1, this.lleva + dt / .16F);
+			if (this.lleva <= 0) {
 				return null;
 			}
 			boolean suena = t != null && this.suena;
@@ -97,6 +106,10 @@ public final class Manos {
 			this.corre = hacia(this.corre, suena ? this.sentido * CORRE : 0, dt, .05F);
 			this.arco = Math.clamp(this.arco + this.corre * dt, CERCA, LEJOS);
 			float vibra = .2F * this.viva * Mth.sin(ahora % 100000 / 1000F * 35);
+			// Con lo último que le queda se encoge y tiembla; después levanta la cabeza para tomar aire.
+			this.apuro = hacia(this.apuro, suena && this.timbre.aguanta() > 0 ? Math.clamp(1.6F * (1 - this.fuerza / FLOJEA), 0, 1) : 0, dt, .12F);
+			float jadea = Math.clamp((ahora - this.sinAire) / 1000F, 0, 1);
+			float aliento = .17F * this.apuro + .022F * this.apuro * Mth.sin(ahora % 100000 / 1000F * 52) - .2F * Mth.sin(Mth.PI * Mth.sqrt(jadea));
 			Postura p = Postura.de(this.timbre);
 			if (this.timbre.manera() == Timbre.Manera.CUERDAS) {
 				// La derecha va a cada cuerda y la izquierda, al traste.
@@ -122,8 +135,11 @@ public final class Manos {
 					p.preparar(this.mio, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, quien);
 				}
 			}
-			return new Toque(p, this.alza * this.alza * (3 - 2 * this.alza), -.09F * this.aguda + .05F * golpe + .018F * this.viva * Mth.sin(this.fase * 1.7F),
-				.05F * this.viva * Mth.sin(this.fase), this.arco, this.cuerda, this.sube + vibra, this.fuera, this.mio);
+			// Colgado de la correa, respira con quien lo lleva y se mueve con sus pasos.
+			float suelta = p != null && p.cuelga() ? 1 - .6F * this.alza : 0, anda = suelta * Math.min(1, s.walkAnimationSpeed), paso = s.walkAnimationPos * .6662F;
+			return new Toque(p, Luces.suave(this.alza), Luces.suave(this.lleva), quien.getOffhandItem().isEmpty(),
+				aliento - .09F * this.aguda + .05F * golpe + .018F * this.viva * Mth.sin(this.fase * 1.7F) + .012F * suelta * Mth.sin(s.ageInTicks * .067F) + .03F * anda * Mth.cos(2 * paso),
+				.05F * this.viva * Mth.sin(this.fase) + .045F * anda * Mth.sin(paso), this.arco, this.cuerda, this.sube + vibra, .5F * anda * Mth.abs(Mth.sin(paso)), this.fuera, this.mio);
 		}
 
 		private static float hacia(float x, float va, float dt, float tarda) {
@@ -196,9 +212,20 @@ public final class Manos {
 		}
 	}
 
+	/** Con qué fuerza sopla, de 0 a 1: con muy poca, es que se queda sin aire. */
+	static void sopla(int quien, float fuerza) {
+		Soplido s = SOPLAN.get(quien);
+		if (s != null) {
+			s.fuerza = fuerza;
+		}
+	}
+
 	static void calla(int quien) {
 		Soplido s = SOPLAN.get(quien);
 		if (s != null) {
+			if (s.suena && s.fuerza < .08F) {
+				s.sinAire = Solista.ahora();
+			}
 			s.suena = false;
 		}
 	}
@@ -225,8 +252,11 @@ public final class Manos {
 			s.setData(TOQUE, null);
 			return;
 		}
-		Soplido como = toca != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
-		Toque t = como == null ? null : como.toque(toca, quien);
+		Timbre lleva = timbre(quien.getMainHandItem());
+		Postura suya = lleva == null ? null : Postura.de(lleva);
+		Timbre cuelga = suya != null && suya.cuelga() && (quien.getPose() == Pose.STANDING || quien.getPose() == Pose.CROUCHING) ? lleva : null;
+		Soplido como = toca != null || cuelga != null ? SOPLAN.computeIfAbsent(quien.getId(), k -> new Soplido()) : SOPLAN.get(quien.getId());
+		Toque t = como == null ? null : como.toque(toca, cuelga, quien, s);
 		s.setData(TOQUE, t);
 		if (t != null && t.postura() != null) {
 			t.postura().cuerpo(s, t.alza());

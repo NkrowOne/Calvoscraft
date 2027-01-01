@@ -18,6 +18,8 @@ public final class Silbato implements Instrumento {
 	private volatile float fuerza;
 	private volatile boolean sopla;
 	private float aire, bolita, vueltas = 40, tapa = .7F, fase, sopladas, a, b, c, d, agudo;
+	private final Ahogo ahogo = new Ahogo(this.azar);
+	private boolean soplaba;
 	private volatile boolean callada = true;
 
 	@Override
@@ -36,7 +38,16 @@ public final class Silbato implements Instrumento {
 
 	@Override
 	public void genera(float[] izq, float[] der, int cuantas) {
-		float hasta = this.sopla ? .3F + .7F * this.fuerza : 0, tarda = 1 - (float) Math.exp(-1 / ((this.sopla ? LLEGA : SE_VA) * HZ));
+		boolean sopla = this.sopla;
+		if (sopla) {
+			this.ahogo.sopla(this.fuerza, cuantas / (float) HZ);
+		} else if (this.soplaba) {
+			this.ahogo.corta();
+		}
+		this.soplaba = sopla;
+		// Sin aire, la bolita ya casi no da vueltas y el pitido se cae.
+		float queda = 1 - this.ahogo.cuanto() * (.72F + .2F * (this.ahogo.decibelios() / 15 - 1));
+		float hasta = sopla ? (.3F + .7F * this.fuerza) * queda : 0, tarda = 1 - (float) Math.exp(-1 / ((sopla ? LLEGA : SE_VA) * HZ));
 		if (this.callada) {
 			Arrays.fill(izq, 0, cuantas, 0);
 			Arrays.fill(der, 0, cuantas, 0);
@@ -67,11 +78,11 @@ public final class Silbato implements Instrumento {
 			this.b = this.a;
 			this.a = y;
 			this.agudo += .6F * (ruido - this.agudo);
-			float sale = (tono * cuanto + y * p * (.35F + .3F * k) + (ruido - this.agudo) * .1F * p) * VOLUMEN;
+			float sale = (tono * cuanto + y * p * (.35F + .3F * k) + (ruido - this.agudo) * .1F * p) * VOLUMEN + this.ahogo.bocanada();
 			izq[i] = sale;
 			der[i] = sale;
 		}
-		if (!this.sopla && this.aire < 1e-3F) {
+		if (!this.sopla && this.aire < 1e-3F && !this.ahogo.jadea()) {
 			this.aire = 0;
 			this.callada = true;
 		}

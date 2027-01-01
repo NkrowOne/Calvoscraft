@@ -30,7 +30,7 @@ final class Partitura {
 	private static final int RECUERDA = 3600, SE_VE = 5000, SE_VA = 700, CALLADO = 800;
 	private static final int PUNTOS = 480, TRAMOS = 24;
 	/** En milésimas: lo que se ve el título de una canción al empezar, lo que tarda en decir cómo se repite y lo que se queda el resultado. */
-	private static final int PRESENTA = 3400, REPITE = 3600, SE_QUEDA = 9000;
+	private static final int REPITE = 3600, SE_QUEDA = 9000;
 
 	private static final long[] CUANDO = new long[PUNTOS];
 	private static final float[] DONDE = new float[PUNTOS], FUERZA = new float[PUNTOS], SACUDE = new float[PUNTOS];
@@ -47,9 +47,9 @@ final class Partitura {
 	private static int ultimo = -1, cuantos;
 	/** Lo que lleva tocado desde que abrió el juego, en segundos: las indicaciones se van quitando. Y, de ello, lo acompañado por la mano izquierda. */
 	private static float tocado, acompanado;
-	private static float alfa, linea = -1, posicion, brilla, titulo, pista, lluvia, corre = CORRE;
+	private static final Rotulo ROTULO = new Rotulo();
+	private static float alfa, linea = -1, posicion, brilla, lluvia, corre = CORRE;
 	private static final Luces LUCES = new Luces();
-	private static String dicho = "";
 	private static long antes, terminada;
 	private static int iba = -1;
 	private static boolean salta;
@@ -100,14 +100,21 @@ final class Partitura {
 		FUERZA[ultimo] = fuerza;
 	}
 
+	static String sinAire(String clave) {
+		return clave.equals("bocina") ? "La pera se ha vaciado. Suelta el clic para que se llene." : "Te has quedado sin aire. Suelta el clic para respirar.";
+	}
+
 	private static int color(float altura) {
 		return Luces.color((altura - grave) / Math.max(1, aguda - grave));
 	}
 
 	/** Lo que no está en su ficha: al principio, qué más se puede hacer; después, solo en silencio, cómo se cambia. */
 	private static String indicacion(Solista.Vista v, boolean callado) {
+		if (Solista.ALIENTO.cortado()) {
+			return sinAire(v.timbre().clave());
+		}
 		if (v.completa()) {
-			return callado ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra." : "";
+			return callado ? "Haz clic derecho para repetirla." : "";
 		}
 		if (tocado < 4 || Solista.dejado()) {
 			return "";
@@ -124,7 +131,7 @@ final class Partitura {
 		if (v.melodia() != null && tocado < 40) {
 			return "Sigue las notas a tu ritmo: te esperan.";
 		}
-		return !callado ? "" : v.melodia() == null ? "Agáchate y haz clic derecho para seguir una melodía." : "Agáchate y haz clic derecho para cambiar de melodía.";
+		return "";
 	}
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
@@ -172,6 +179,8 @@ final class Partitura {
 		estela(p, ahora, cima, izq, cancion ? Puntuacion.llama() : 0);
 		chispas(p, v, cy, suyo, dt);
 
+		Luces.aliento(p, linea, cy, Solista.ALIENTO, suyo, ahora);
+
 		// La voz: una luz, no un botón.
 		float r = 4.2F + 2.6F * brilla, late = 1 + .06F * (float) Math.sin(ahora / 90.0) * brilla;
 		int halo = Math.round((26 + 62 * brilla) * late), cerca = Math.round((15 + 19 * brilla) * late);
@@ -188,21 +197,15 @@ final class Partitura {
 		p.fin();
 	}
 
-	/** El nombre, las indicaciones y cómo ha ido. Solo están cuando no se toca; en una canción, el nombre se ve también al empezar. */
+	/** El título, las indicaciones y cómo ha ido. */
 	private static void rotulos(Pintor p, Solista.Vista v, boolean cancion, boolean anda, float cima, long ahora, float dt) {
 		long hace = ahora - terminada;
 		boolean callado = cancion ? !anda : !v.suena() && v.quieta() > CALLADO, fiesta = v.completa() && hace < Luces.FIESTA * 1000;
-		String dice = !cancion ? indicacion(v, callado) : v.completa() && hace < REPITE ? "" : Actuacion.indicacion();
-		titulo = acerca(titulo, cancion ? anda ? Actuacion.pos() < PRESENTA ? 1 : 0 : v.completa() ? 0 : 1 : callado && !fiesta ? 1 : 0, dt, 7);
-		boolean cambia = !dice.equals(dicho);
-		pista = acerca(pista, dice.isEmpty() || cambia || fiesta && !cancion ? 0 : 1, dt, 7);
-		if (cambia && (pista < .06F || dicho.isEmpty())) {
-			dicho = dice;
-		}
+		String dice = !cancion || Solista.ALIENTO.cortado() ? indicacion(v, callado) : v.completa() && hace < REPITE ? "" : Actuacion.indicacion();
 		// Con la cámara de concierto, arriba: en medio está quien toca.
 		arriba = cancion ? acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
 		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + .115F * p.alto * arriba;
-		Luces.rotulo(p, v.nombre(), titulo, dicho, pista, medio, cancion && v.completa() ? p.alto - 104 : base);
+		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, cancion && v.completa() ? p.alto - 104 : base, dt);
 		if (anda) {
 			Puntuacion.aviso(p, medio, base - 15, ahora);
 		}

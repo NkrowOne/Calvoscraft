@@ -153,6 +153,7 @@ final class Actuacion {
 			pedida |= clic;
 			mano.afina(dt, -1);
 			dedo.ve(mano.donde(), false, false, -1, dt);
+			Solista.ALIENTO.suelta(dt);
 			if (pedida && TemaAbierto.de(tema).audio() != null) {
 				empezar();
 			}
@@ -192,13 +193,20 @@ final class Actuacion {
 			tocada = cual;
 		}
 		repite &= pulsa && bien && pos < tema.empieza(cual);
+		boolean quiere = pulsa && !gastado && !(cual < 0 && sonaba || repite) && (suena || bien || dedo.llega());
+		float aire = quiere ? Solista.sopla(dt) : 0;
+		if (!pulsa) {
+			Solista.ALIENTO.suelta(dt);
+		} else if (!quiere) {
+			Solista.ALIENTO.respira(dt);
+		}
 		if (!pulsa || gastado) {
 			silencio();
 			sonaba = false;
-		} else if (cual < 0 && sonaba || repite) {
-			// Ha tocado la nota hasta el final y aún no ha soltado: se queda callada hasta la siguiente.
+		} else if (cual < 0 && sonaba || repite || quiere && aire <= 0) {
+			// Ha tocado la nota hasta el final y aún no ha soltado, o se ha quedado sin aire: callada hasta la siguiente.
 			silencio();
-		} else if (suena || bien || dedo.llega()) {
+		} else if (quiere) {
 			if (bien != sonaba && bien) {
 				Partitura.salpica(altura());
 			}
@@ -208,9 +216,9 @@ final class Actuacion {
 				Solista.sacuda(musico, sacude());
 			}
 			if (resbala) {
-				Solista.deslice(musico, desliza(cual), Solista.fuerza());
+				Solista.deslice(musico, desliza(cual), aire);
 			} else {
-				Solista.suene(musico, dedo.nota(), 0, Solista.fuerza());
+				Solista.suene(musico, dedo.nota(), 0, aire);
 			}
 			suena = true;
 			if (bien) {
@@ -326,7 +334,7 @@ final class Actuacion {
 	}
 
 	static String indicacion() {
-		return acabada ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra."
+		return acabada ? "Haz clic derecho para repetirla."
 			: !anda ? "Haz clic derecho para empezar la canción."
 			: Puntuacion.tocadas() < 2 ? "Mantén el clic derecho cuando la nota llegue a la luz, y mueve el ratón hasta su altura."
 			: viene() ? "Sigue la cinta con el ratón, sin soltar el clic." : "";

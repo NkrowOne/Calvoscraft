@@ -41,9 +41,9 @@ public final class Compas {
 	private static final String SALSA = ".3..588 .....34 ....584 ..3...4 ....684 .....54 ....684 3.....4 ....8a4 .....74 ....8a4 ..3...4 ....684 .....54 ....584 .3..dc8 .....34 ....dc4 ..3...4 ....dd4 .....54 ....dd4 3.....4 ....ff4 .....74 ....ff4 ..3...4 ....dd4 .....54 ....dc4 ";
 	private static final Map<String, List<Ritmo>> TODOS = Map.of(
 		"tambor", List.of(
-			ritmo("«Guillermo Tell», de Rossini", TELL_GOLPES, TELL + TELL + TELL_B + TELL + "3200034 3200034 32000324"),
-			ritmo("«Marcha Radetzky», de Strauss", RADETZKY_GOLPES, RADETZKY),
-			ritmo("«Bolero», de Ravel", BOLERO.repeat(3) + "B18", ".3....18 ...01018 ...01018 3.....18 ...01018 ...01018 ".repeat(3) + ".3201018"),
+			ritmo("Guillermo Tell", TELL_GOLPES, TELL + TELL + TELL_B + TELL + "3200034 3200034 32000324"),
+			ritmo("Marcha Radetzky", RADETZKY_GOLPES, RADETZKY),
+			ritmo("Bolero", BOLERO.repeat(3) + "B18", ".3....18 ...01018 ...01018 3.....18 ...01018 ...01018 ".repeat(3) + ".3201018"),
 			ritmo("Redoble de circo", "r70+10 J16 r50+6 B8 a8 J24")
 		),
 		"maracas", List.of(
@@ -56,7 +56,7 @@ public final class Compas {
 			ritmo("Tarantela napolitana", "J6 a3 b6 a3 ".repeat(32) + "J18", TARANTELA + TARANTELA + TARANTELA_B + TARANTELA + ".0221018")
 		),
 		"triangulo", List.of(
-			ritmo("«El Danubio azul», de Strauss", DANUBIO_GOLPES, DANUBIO),
+			ritmo("El Danubio azul", DANUBIO_GOLPES, DANUBIO),
 			ritmo("Noche de paz", "B24 a24 ".repeat(11) + "B24 A24", NOCHE)
 		),
 		"castanuelas", List.of(

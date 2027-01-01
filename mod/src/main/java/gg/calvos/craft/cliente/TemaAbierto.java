@@ -24,7 +24,7 @@ final class TemaAbierto implements Cancion.Fuente {
 	private TemaAbierto(Tema t) {
 		Thread.ofPlatform().daemon().name("CalvosCraft: canción").priority(Thread.NORM_PRIORITY - 1).start(() -> {
 			try {
-				this.audio = new Cancion.Audio(abrir(donde(t, "")), t.grabada() ? abrir(donde(t, "_suya")) : null);
+				this.audio = new Cancion.Audio(abrir(donde(t, "")), t.grabada() ? abrir(donde(t, "_suya")) : null, !t.acordes() && esta(donde(t, "_ritmo")) ? abrir(donde(t, "_ritmo")) : null);
 			} catch (IOException | RuntimeException e) {
 				CalvosCraft.LOG.warn("No se ha podido abrir la canción {}", t.clave(), e);
 			}
@@ -37,7 +37,11 @@ final class TemaAbierto implements Cancion.Fuente {
 
 	/** Si ha llegado: sin la clave de los sonidos, al construir el servidor no entra. */
 	static boolean hay(Tema t) {
-		return Minecraft.getInstance().getResourceManager().getResource(donde(t, "")).isPresent();
+		return esta(donde(t, ""));
+	}
+
+	private static boolean esta(Identifier donde) {
+		return Minecraft.getInstance().getResourceManager().getResource(donde).isPresent();
 	}
 
 	static TemaAbierto de(Tema t) {
