@@ -374,7 +374,7 @@ final class Concierto {
 			if (t.manera() == Timbre.Manera.GOLPES) {
 				if (cuerda) {
 					Timbre guitarra = Timbre.de("guitarra");
-					grabada(j, v, sin, guitarra.sonido(g.n(), 'a'), guitarra.tono(g.n()), volumen * .4F, -1);
+					grabada(j, v, sin, guitarra.sonido(g.n(), 'a'), guitarra.tono(g.n()), volumen * .36F * brio(g, 20), -1);
 				} else {
 					golpe(j, v, sin, g, volumen);
 				}
@@ -386,7 +386,7 @@ final class Concierto {
 				v.n = -1;
 			} else if (cuerda || g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
 				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
-				grabada(j, v, sin, t.sonido(g.n(), ligada ? 'l' : j.getRandom().nextBoolean() ? 'a' : 'b'), t.tono(g.n()), cuerda ? volumen * .6F : volumen, g.n());
+				grabada(j, v, sin, t.sonido(g.n(), ligada ? 'l' : j.getRandom().nextBoolean() ? 'a' : 'b'), t.tono(g.n()), cuerda ? volumen * (v.clave.equals("electrica") ? .45F : .27F) * brio(g, 20) : volumen, g.n());
 				v.n = g.n();
 				if (cuerda && v.visto == ahora()) {
 					continue;
@@ -425,7 +425,7 @@ final class Concierto {
 		v.n = g.n();
 		if (!dura || ahora() - v.redobla >= REDOBLE) {
 			v.redobla = dura ? ahora() : v.redobla;
-			grabada(j, v, sin, Timbre.de(v.clave).sonido(g.n(), j.getRandom().nextBoolean() ? 'a' : 'b'), 1, volumen * Math.min(1, .1F + g.fuerza() / 100F), g.n() == Percusion.ABAJO ? 66 : 69);
+			grabada(j, v, sin, Timbre.de(v.clave).sonido(g.n(), j.getRandom().nextBoolean() ? 'a' : 'b'), 1, Math.min(volumen, volumen * 2.15F * brio(g, 25)), g.n() == Percusion.ABAJO ? 66 : 69);
 			if (!v.muestra && !v.clave.equals("silbato")) {
 				// Con el modpack, cada mano da su golpe (cliente/Agarre). Sin él, se mueve el brazo.
 				sin.forEach(q -> q.connection.send(new ClientboundSwingAnimationPacket(j, g.n() == Percusion.ARRIBA ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, GOLPEA)));
@@ -441,6 +441,11 @@ final class Concierto {
 		if (v.propia || v.vista) {
 			OYEN.forEach(o -> o.accept(j, v.clave));
 		}
+	}
+
+	/** @param margen los decibelios que hay entre lo más flojo y lo más fuerte @return por cuánto se multiplica el volumen */
+	private static float brio(Gesto g, float margen) {
+		return (float) Math.pow(10, -margen * (1 - g.fuerza() / 127F) / 20);
 	}
 
 	/** @param n la nota, para quien solo oye los sonidos de Minecraft, o -1 si para él no hay nada */
