@@ -137,7 +137,7 @@ enum Estacion {
 		@Override
 		String frase(Recipiente r) {
 			ItemStack i = r.hueco(0).getItem();
-			return !i.isEmpty() ? "Listo: " + i.getHoverName().getString() : r.suyos().stream().anyMatch(s -> s.index > 0 && s.hasItem()) ? "Con esto no sale ninguna receta" : "Coloca los materiales en la cuadrícula";
+			return !i.isEmpty() ? "Listo: " + i.getHoverName().getString() : r.suyos().stream().anyMatch(s -> s.index > 0 && s.hasItem()) ? "Esta combinación no tiene receta" : "Coloca los materiales";
 		}
 
 		@Override
@@ -248,7 +248,7 @@ enum Estacion {
 			if (IntStream.of(1, 2, 3, 10, 11, 12).noneMatch(i -> r.hueco(i).hasItem())) {
 				return "Añade hasta seis ingredientes";
 			}
-			return fuego(r) ? "Con esto no sale ninguna receta" : "Sin calor: enciende un fuego debajo";
+			return fuego(r) ? "Esta combinación no tiene receta" : "Sin calor: enciende un fuego debajo";
 		}
 
 		@Override
@@ -424,12 +424,7 @@ enum Estacion {
 			return "flecha";
 		}
 	},
-	CUBO("generic_54", "cubo", Tinte.ROJO, "papelera", 17, 8) {
-		@Override
-		Tinte tinte(AbstractContainerScreen<?> s) {
-			return Tinte.AZUL;
-		}
-
+	CUBO("generic_54", "cubo", Tinte.AZUL, "papelera", 17, 8) {
 		@Override
 		String frase(Recipiente r) {
 			return "Cuando se llena, la fila roja se elimina";
@@ -629,9 +624,9 @@ enum Estacion {
 			return dentro.getHoverName().getString() + ": " + Math.round(m.getBurnProgress() * 100) + " %";
 		}
 		if (!dentro.isEmpty() && !m.isLit() && !r.hueco(1).hasItem()) {
-			return "Falta combustible: carbón, madera…";
+			return "Falta combustible, como carbón";
 		}
-		return !hecho.isEmpty() ? "Listo: " + hecho.getHoverName().getString() : dentro.isEmpty() ? "Introduce arriba lo que quieras cocinar o fundir" : "No se puede fundir aquí";
+		return !hecho.isEmpty() ? "Listo: " + hecho.getHoverName().getString() : dentro.isEmpty() ? r.estacion == AHUMADOR ? "Añade un alimento y combustible" : "Añade un material y combustible" : r.estacion == AHUMADOR ? "No se puede cocinar aquí" : "No se puede fundir aquí";
 	}
 
 	private static void horno(Recipiente r) {
@@ -639,7 +634,7 @@ enum Estacion {
 		r.resultado(124, 43, 26, r.hueco(2).hasItem());
 		r.flecha(79, 35, 24, 16, m.getBurnProgress());
 		r.llama(56.5F, 36, 14, m.isLit() ? Math.max(.12F, m.getLitProgress()) : 0);
-		r.aLaDerecha("gruesa_13", "Material", 50, 27.3F, r.tinte.suave);
+		r.aLaDerecha("gruesa_13", r.estacion == AHUMADOR ? "Alimento" : "Material", 50, 27.3F, r.tinte.suave);
 		r.aLaDerecha("gruesa_13", "Combustible", 50, 63.3F, r.tinte.suave);
 	}
 }

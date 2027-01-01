@@ -36,7 +36,7 @@ public final class Recipiente {
 	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38;
 	private static final Map<Slot, int[]> ORIGEN = new WeakHashMap<>();
 	private static Recipiente puesto;
-	static boolean prueba;
+	static int prueba;
 
 	final AbstractContainerScreen<?> pantalla;
 	final Estacion estacion;
@@ -52,7 +52,7 @@ public final class Recipiente {
 	private Recipiente(AbstractContainerScreen<?> pantalla, Estacion estacion) {
 		this.pantalla = pantalla;
 		this.estacion = estacion;
-		this.tinte = estacion.tinte(pantalla);
+		this.tinte = prueba == 2 ? Tinte.AZUL : estacion.tinte(pantalla);
 		for (Slot s : pantalla.getMenu().slots) {
 			(s.container instanceof Inventory && s.getContainerSlot() < 36 ? this.propios : this.suyos).add(s);
 		}
@@ -193,7 +193,7 @@ public final class Recipiente {
 		float x = -LADO, y = this.arriba;
 		Tinte t = this.tinte;
 		float corte = this.corte(), cabecera = this.cabecera();
-		Tinte suya = prueba ? Tinte.AZUL : t;
+		Tinte suya = prueba == 1 ? Tinte.AZUL : t;
 		// El marco, con su sombra. Debajo queda la parte de «Tu inventario» y, encima, la de la ventana.
 		marco(this.p, t, suya.pie, suya.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h);
 		float bajo = y + cabecera;

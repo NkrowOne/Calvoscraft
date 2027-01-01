@@ -23,7 +23,7 @@ abstract class RecipeOptionButtonsMixin {
 
 	@ModifyVariable(method = "updateLayout", at = @At("HEAD"), argsOnly = true)
 	private ImmutableRect2i calvoscraft$subir(ImmutableRect2i ventana) {
-		return Recetario.activo() ? ventana.cropBottom(4) : ventana;
+		return Recetario.activo() ? ventana.cropBottom(10) : ventana;
 	}
 
 	@Inject(method = "updateLayout", at = @At("TAIL"))

@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IFocus;
@@ -14,6 +15,7 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.common.Internal;
 import mezz.jei.common.gui.JeiTooltip;
 import mezz.jei.common.util.ImmutableRect2i;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -29,22 +31,23 @@ import net.minecraft.util.ARGB;
  */
 public final class Recetario {
 	/** El aire por dentro del marco, lo que separa dos tarjetas y lo que mide una receta de la mesa con su borde. */
-	private static final int MARGEN = 8, ENTRE = 6, NORMAL = 62;
+	public static final int MARGEN = 8;
+	private static final int ENTRE = 6, NORMAL = 62;
 	/** El ancho de la ventana, el de lo que va a la derecha de cada receta, como poco, y el alto de los botones. */
 	private static final int ANCHO = 214, LADO = 62, BOTON = 16;
 	private static final int PESTANA = 21;
 
-	/** La figura y el color de cada clase de receta: los de la ventana en la que se hace. */
-	private record Clase(String figura, Tinte tinte) {
+	/** El nombre, la figura y el color de cada clase de receta: los de la ventana en la que se hace. Los nombres de JEI no caben en la cabecera. */
+	private record Clase(String nombre, String figura, Tinte tinte) {
 	}
 
-	private static final Clase OTRA = new Clase(null, Tinte.AZUL);
+	private static final Clase OTRA = new Clase(null, null, Tinte.AZUL);
 	private static final Map<String, Clase> CLASES = Map.ofEntries(
-		Map.entry("crafting", new Clase("mesa", Tinte.ACERO)), Map.entry("stonecutting", new Clase("cortapiedras", Tinte.ACERO)), Map.entry("smithing", new Clase("herreria", Tinte.ACERO)),
-		Map.entry("anvil", new Clase("yunque", Tinte.ACERO)), Map.entry("grindstone", new Clase("afiladora", Tinte.ACERO)),
-		Map.entry("smelting", new Clase("horno", Tinte.BRONCE)), Map.entry("blasting", new Clase("alto_horno", Tinte.BRONCE)), Map.entry("smoking", new Clase("ahumador", Tinte.BRONCE)), Map.entry("campfire_cooking", new Clase("fogata", Tinte.BRONCE)),
-		Map.entry("smelting_fuel", new Clase("combustible", Tinte.BRONCE)), Map.entry("blasting_fuel", new Clase("combustible", Tinte.BRONCE)), Map.entry("smoking_fuel", new Clase("combustible", Tinte.BRONCE)),
-		Map.entry("brewing", new Clase("pociones", Tinte.MORADO)), Map.entry("compostable", new Clase("compostador", Tinte.CAMPO))
+		Map.entry("crafting", new Clase("Fabricación", "mesa", Tinte.ACERO)), Map.entry("stonecutting", new Clase("Cortapiedras", "cortapiedras", Tinte.ACERO)), Map.entry("smithing", new Clase("Mesa de herrería", "herreria", Tinte.ACERO)),
+		Map.entry("anvil", new Clase("Yunque", "yunque", Tinte.ACERO)), Map.entry("grindstone", new Clase("Afiladora", "afiladora", Tinte.ACERO)),
+		Map.entry("smelting", new Clase("Horno", "horno", Tinte.BRONCE)), Map.entry("blasting", new Clase("Alto horno", "alto_horno", Tinte.BRONCE)), Map.entry("smoking", new Clase("Ahumador", "ahumador", Tinte.BRONCE)), Map.entry("campfire_cooking", new Clase("Fogata", "fogata", Tinte.BRONCE)),
+		Map.entry("smelting_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE)), Map.entry("blasting_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE)), Map.entry("smoking_fuel", new Clase("Combustible", "combustible", Tinte.BRONCE)),
+		Map.entry("brewing", new Clase("Pociones", "pociones", Tinte.MORADO)), Map.entry("compostable", new Clase("Compostador", "compostador", Tinte.CAMPO))
 	);
 
 	private static Clase clase = OTRA;
@@ -164,14 +167,18 @@ public final class Recetario {
 		dentro = si;
 	}
 
+	private static Tinte color() {
+		return Recipiente.prueba == 2 ? Tinte.AZUL : clase.tinte;
+	}
+
 	private static Tinte tinte() {
-		return dentro ? clase.tinte : Tinte.AZUL;
+		return dentro ? color() : Tinte.AZUL;
 	}
 
 	/** El marco y la cabecera. @param pagina «1/3», o null si solo hay una */
 	public static void pintar(GuiGraphicsExtractor g, IRecipeCategory<?> cual, List<IFocus<?>> busca, String pagina) {
 		Pintor p = Pintor.enPuntos(g);
-		Tinte t = clase.tinte;
+		Tinte t = color();
 		float x = 2 * marco.x(), y = 2 * marco.y(), w = 2 * marco.width(), h = 2 * marco.height(), d = 2 * Recipiente.CABECERA;
 		Recipiente.marco(p, t, t.cuerpo, t.cuerpo2, x, y, w, h);
 		Recipiente.cabecera(p, t, x, y, w, d);
@@ -184,7 +191,7 @@ public final class Recetario {
 			p.imagenDe("recipiente/figura/" + clase.figura, fx, fy, lado, 0xFFFFFFFF);
 		}
 		ImmutableRect2i hasta = boton(pagina == null ? 0 : 2);
-		Recipiente.rotulos(p, t, cual.getTitle().getString(), frase(busca), fx + lado + 9, y, d, 2 * hasta.x() - 8);
+		Recipiente.rotulos(p, t, clase.nombre == null ? cual.getTitle().getString() : clase.nombre, frase(busca), fx + lado + 9, y, d, 2 * hasta.x() - 8);
 		if (pagina != null) {
 			ImmutableRect2i antes = boton(2);
 			p.centrado("gruesa_13", pagina, 2 * (antes.x() + antes.width()) + PAGINA, y + d / 2 + 4.5F, 2 * PAGINA - 4, Recipiente.BLANCO);
@@ -208,7 +215,7 @@ public final class Recetario {
 	public static void botonVolver(GuiGraphicsExtractor g, boolean encima) {
 		ImmutableRect2i b = boton(0);
 		Pintor p = Pintor.enPuntos(g);
-		Recipiente.boton(p, "volver", 2 * b.x(), 2 * b.y(), 2 * b.width(), 2 * b.height(), clase.tinte, encima);
+		Recipiente.boton(p, "volver", 2 * b.x(), 2 * b.y(), 2 * b.width(), 2 * b.height(), color(), encima);
 		p.fin();
 	}
 
@@ -216,7 +223,7 @@ public final class Recetario {
 
 	/** Lo que se ve debajo de una receta. @param w lo que mide la tarjeta, con el nombre del resultado a la derecha; si solo es la receta, sin nombre */
 	public static void tarjeta(GuiGraphicsExtractor g, IRecipeLayoutDrawable<?> receta, int x, int y, int w, int h, boolean entera, boolean botones, boolean encima) {
-		Tinte t = clase.tinte;
+		Tinte t = color();
 		Pintor p = Pintor.enPuntos(g);
 		float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
 		p.caja(a, b + 2, c, d, 10, 0x38000000);
@@ -225,7 +232,7 @@ public final class Recetario {
 		p.borde(a, b, c, d, 10, 1, encima ? ARGB.color(210, t.contorno) : ARGB.color(96, t.contorno));
 		if (entera) {
 			String nombre = resultado(receta);
-			float izquierda = a + 2 * receta.getRectWithBorder().getWidth() + 4, cabe = a + c - 12 - izquierda;
+			float izquierda = a + 2 * receta.getRectWithBorder().getWidth() + 4, cabe = a + c - 12 - izquierda - (botones ? 0 : 2 * BOTON + 6);
 			int lineas = Math.max(1, (int) ((d - 16 - (botones ? 2 * BOTON + 4 : 0)) / 15));
 			List<String> trozos = partir(p, nombre, cabe, Math.min(3, lineas));
 			float alto = trozos.size() * 15, base = botones ? b + 21 : b + (d - alto) / 2 + 11.5F;
@@ -286,7 +293,7 @@ public final class Recetario {
 	/** «Colocar» lleva los ingredientes a la mesa; si no se puede, dice por qué. */
 	public static void colocar(GuiGraphicsExtractor g, ImmutableRect2i b, IRecipeTransferError pega, boolean encima) {
 		Pintor p = Pintor.enPuntos(g);
-		Tinte t = clase.tinte;
+		Tinte t = color();
 		float x = 2 * b.x(), y = 2 * b.y(), w = 2 * b.width(), h = 2 * b.height();
 		if (pega == null || pega.getType().allowsTransfer) {
 			VentanaPropia.dorado(p, x, y, w, h, encima ? 1 : 0, 0);
@@ -317,6 +324,20 @@ public final class Recetario {
 			}
 		}
 		return "No se puede";
+	}
+
+	/** Lo que se lee con el ratón encima de «Colocar». El de JEI ocupaba media ventana y tapaba el propio botón. */
+	public static void consejo(IRecipeTransferError pega, ITooltipBuilder texto) {
+		int faltan = pega == null ? 0 : pega.getMissingCountHint();
+		if (pega == null || pega.getType().allowsTransfer) {
+			texto.add(Component.literal("Coloca los ingredientes"));
+			texto.add(Component.literal("Con Mayús, para fabricar varios").withStyle(ChatFormatting.GRAY));
+		} else if (faltan > 0) {
+			texto.add(Component.literal(faltan == 1 ? "Te falta 1 ingrediente" : "Te faltan " + faltan + " ingredientes"));
+			texto.add(Component.literal(faltan == 1 ? "Está señalado en rojo" : "Están señalados en rojo").withStyle(ChatFormatting.GRAY));
+		} else {
+			pega.getTooltip(texto);
+		}
 	}
 
 	// ---- Las piezas sueltas ----
@@ -361,6 +382,17 @@ public final class Recetario {
 				p.borde(a, b, c, d, 7, 1, ARGB.color(96, t.contorno));
 				p.fin();
 			}
+			case "scrollbar_background_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(a, b, c, d, 8, ARGB.color(150, t.pie2));
+				p.borde(a, b, c, d, 8, 1, ARGB.color(80, t.contorno));
+				p.fin();
+			}
+			case "scrollbar_marker_v2" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.caja(a + 1, b + 1, c - 2, d - 2, 6, t.barra, t.barra2, false);
+				p.fin();
+			}
 			case "ingredient_list_background_v2", "bookmark_list_background_v2" -> {
 				Pintor p = Pintor.enPuntos(g);
 				Recipiente.marco(p, t, t.pie, t.pie2, a + 2, b + 2, c - 4, d - 4);
@@ -382,7 +414,7 @@ public final class Recetario {
 	/** Una pestaña que sale por la izquierda del marco y se une a él. @param hasta donde empieza el marco */
 	private static void lengua(GuiGraphicsExtractor g, float x, float y, float hasta, float h) {
 		Pintor p = Pintor.enPuntos(g);
-		Tinte t = clase.tinte;
+		Tinte t = color();
 		float w = hasta - x + 20, arriba = 2 * (marco.y() + Recipiente.CABECERA), alto = 2 * marco.height() - 2 * Recipiente.CABECERA;
 		int desde = ARGB.srgbLerp(Math.clamp((y - arriba) / alto, 0, 1), t.cuerpo, t.cuerpo2), fin = ARGB.srgbLerp(Math.clamp((y + h - arriba) / alto, 0, 1), t.cuerpo, t.cuerpo2);
 		p.recortar(x - 6, y - 4, hasta - 2 - x + 6, h + 14);
@@ -439,6 +471,11 @@ public final class Recetario {
 				p.imagenDe("recipiente/mas", a + 3, b + 3, 20, ARGB.color(225, t.contorno));
 				p.fin();
 			}
+			case "icons/recipe_bookmark" -> {
+				Pintor p = Pintor.enPuntos(g);
+				p.imagenDe("recipiente/marca", a + c / 2 - 10, b + d / 2 - 10, 20, Recipiente.BLANCO);
+				p.fin();
+			}
 			case "icons/arrow_next_v2", "icons/arrow_previous_v2" -> {
 				Pintor p = Pintor.enPuntos(g);
 				p.flecha(a + c / 2, b + d / 2, 9, cual.contains("next") ? 90 : 270, Recipiente.BLANCO);
@@ -460,7 +497,7 @@ public final class Recetario {
 	/** La pestaña de una clase de receta: la elegida se une a la cabecera y lleva el canto dorado. */
 	private static void pestana(GuiGraphicsExtractor g, float x, float y, boolean elegida) {
 		Pintor p = Pintor.enPuntos(g);
-		Tinte t = clase.tinte;
+		Tinte t = color();
 		float w = 48, techo = 2 * marco.y();
 		if (elegida) {
 			int color = ARGB.srgbLerp(Math.clamp((x + w / 2 - 2 * marco.x()) / (2 * marco.width()), 0, 1), t.cabecera, t.cabecera2);
@@ -501,7 +538,7 @@ public final class Recetario {
 		}
 		Pintor p = Pintor.enPuntos(g);
 		Tinte t = Tinte.AZUL;
-		float x = 2 * donde.x(), y = 2 * donde.y(), w = 2 * donde.width(), h = 2 * donde.height();
+		float x = 2 * donde.x(), y = 2 * donde.y(), w = 2 * donde.width() - 6, h = 2 * donde.height();
 		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
 		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? Recipiente.ORO : ARGB.color(190, t.filo));
 		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? Recipiente.BLANCO : t.suave);

@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -53,6 +54,11 @@ public final class Contenedores {
 				});
 			}
 		});
+	}
+
+	/** El mismo texto, con la letra de nuestras ventanas. */
+	public static FormattedText conLetra(FormattedText t) {
+		return t instanceof Component c ? Component.empty().withStyle(Style.EMPTY.withFont(LETRA)).append(c) : t;
 	}
 
 	/** Los menús que llegan con letra propia, del servidor o de un mod, traen ya su dibujo. */

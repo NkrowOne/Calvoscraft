@@ -375,6 +375,7 @@
   "gui.jei.category.craftingTable": "Fabricación",
   "gui.jei.category.stoneCutter": "Corte de piedra",
   "gui.jei.category.smelting": "Fundición",
+  "gui.jei.category.smelting.time.seconds": "%s s",
   "gui.jei.category.smoking": "Ahumado",
   "gui.jei.category.blasting": "Fundición en alto horno",
   "gui.jei.category.campfire": "Cocción en hoguera",
