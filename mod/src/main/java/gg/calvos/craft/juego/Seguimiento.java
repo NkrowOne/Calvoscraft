@@ -438,7 +438,8 @@ public final class Seguimiento {
 			ocultar(j, l);
 			return;
 		}
-		MutableComponent texto = Component.empty().append(Texto.de(m.texto));
+		// El corazón, con el dibujo del juego: con el suelto, Bedrock cambia la letra de toda la frase.
+		MutableComponent texto = Component.empty().append(Texto.de(Bedrock.es(j) ? m.texto.replace("♥", "&f\uE10C") : m.texto));
 		if (m.clave.startsWith(Trompeta.TOCA)) {
 			Marca.poner(texto, Trompeta.MARCA);
 		}
