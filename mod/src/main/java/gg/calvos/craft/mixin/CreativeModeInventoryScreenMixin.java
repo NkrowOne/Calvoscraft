@@ -98,6 +98,12 @@ abstract class CreativeModeInventoryScreenMixin implements Creativo.Interior {
 		return this.calvoscraft$lleva() ? Creativo.LISTA : alto;
 	}
 
+	/** Y está más a la derecha, en el margen. */
+	@ModifyExpressionValue(method = "insideScrollbar", at = @At(value = "CONSTANT", args = "intValue=175"))
+	private int calvoscraft$agarre(int x) {
+		return this.calvoscraft$lleva() ? Creativo.AGARRE : x;
+	}
+
 	@WrapOperation(method = "extractBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/InventoryScreen;extractEntityInInventoryFollowsMouse(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIFFFLnet/minecraft/world/entity/LivingEntity;)V"))
 	private void calvoscraft$retrato(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int talla, float baja, float raton, float altura, LivingEntity quien, Operation<Void> original) {
 		int[] m = Creativo.retrato(this.calvoscraft$yo());

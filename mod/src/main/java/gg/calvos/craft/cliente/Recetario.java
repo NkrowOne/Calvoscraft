@@ -283,7 +283,7 @@ public final class Recetario {
 				continue;
 			}
 			int a = Math.round(x);
-			Recipiente.casilla(p, 2 * a, 2 * y, t.casilla, ARGB.color(96, t.contorno));
+			Recipiente.casilla(p, 2 * a, 2 * y, t.casilla, ARGB.color(Recipiente.FILO, t.contorno));
 			cuales.get(i).setPosition(a + 1, y + 1);
 			x = a + 18;
 			if (conNombre) {
@@ -471,7 +471,7 @@ public final class Recetario {
 				Pintor p = Pintor.enPuntos(g);
 				int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
 				p.imagenDe("recipiente/casilla_" + s, a, b, 36, t.casilla);
-				p.imagenDe("recipiente/filo_" + s, a, b, 36, ARGB.color(96, t.contorno));
+				p.imagenDe("recipiente/filo_" + s, a, b, 36, ARGB.color(Recipiente.FILO, t.contorno));
 				p.fin();
 			}
 			case "output_slot" -> {
@@ -519,7 +519,7 @@ public final class Recetario {
 				tubos(p, a, b + 1.5F, 0x50000000, 1);
 				tubos(p, a, b, ARGB.color(225, t.contorno), 1);
 				for (int[] q : FRASCOS) {
-					Recipiente.casilla(p, a + 2 * q[0], b + 2 * q[1], t.casilla, ARGB.color(96, t.contorno));
+					Recipiente.casilla(p, a + 2 * q[0], b + 2 * q[1], t.casilla, ARGB.color(Recipiente.FILO, t.contorno));
 				}
 				// La casilla de lo que sale la dibuja JEI encima: aquí, su borde de oro.
 				Recipiente.resultado(p, t, a + 2 * 89, b + 2 * 10, 48, true);
@@ -597,8 +597,8 @@ public final class Recetario {
 		Recipiente.buscador(p, t, x, y, w, h, escribiendo, nada);
 		if (vacio && !escribiendo) {
 			for (String pista : new String[]{"Buscar objeto…", "Buscar…"}) {
-				if (p.mide("gruesa_13", pista) <= w - 42) {
-					p.texto("gruesa_13", pista, x + 33, y + h / 2 + 4, t.rotulo);
+				if (p.mide("gruesa_13", pista) <= w - 45) {
+					p.texto("gruesa_13", pista, x + 36, y + h / 2 + 4, t.rotulo);
 					break;
 				}
 			}
@@ -608,5 +608,5 @@ public final class Recetario {
 	}
 
 	/** Lo que ocupa la lupa a la izquierda de lo escrito. */
-	public static final int LUPA = 12;
+	public static final int LUPA = 14;
 }

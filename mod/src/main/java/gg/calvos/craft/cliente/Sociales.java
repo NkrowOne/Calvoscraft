@@ -34,7 +34,7 @@ public final class Sociales {
 	/** Lo que mide como mucho, el aire que deja alrededor y el que hay dentro. */
 	private static final int ANCHO = 300, ALTO = 300, BORDE = 8, MARGEN = 7;
 	/** Las fichas para elegir a quién se ve, con el buscador a su altura, y el sitio de la lupa. */
-	private static final int FICHA = 56, RENGLON = 18, ENTRE = 3, LUPA = 13;
+	private static final int FICHA = 56, RENGLON = 18, ENTRE = 3, LUPA = 14;
 	/** A qué altura empieza la lista, lo que mide su barra y lo que se guarda debajo para el botón de la cuenta. */
 	private static final int LISTA = Recipiente.CABECERA + MARGEN + RENGLON + 2, BARRA = 6, CUENTA = 23;
 	/** Lo que mide el botón de ocultar o mostrar, con su nombre. */
@@ -72,6 +72,7 @@ public final class Sociales {
 			f.setPosition(desde, arriba);
 			desde += FICHA + ENTRE;
 		}
+		CajaDelChat.letra(busca);
 		busca.setRectangle(x + ancho - MARGEN - desde - ENTRE - LUPA, RENGLON, desde + ENTRE + LUPA, arriba);
 		busca.setHint(Component.literal("Buscar…").withColor(T.rotulo & 0xFFFFFF));
 		cuenta.setRectangle(Math.min(200, ancho - 2 * MARGEN), 20, s.width / 2 - Math.min(200, ancho - 2 * MARGEN) / 2, y + alto - MARGEN - 20);

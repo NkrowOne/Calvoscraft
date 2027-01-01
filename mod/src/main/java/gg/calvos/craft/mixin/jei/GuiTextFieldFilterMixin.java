@@ -1,5 +1,6 @@
 package gg.calvos.craft.mixin.jei;
 
+import gg.calvos.craft.cliente.CajaDelChat;
 import gg.calvos.craft.cliente.Recetario;
 import java.util.function.BooleanSupplier;
 import mezz.jei.common.util.ImmutableRect2i;
@@ -30,6 +31,7 @@ abstract class GuiTextFieldFilterMixin extends EditBox {
 	@Inject(method = "updateBounds", at = @At("TAIL"))
 	private void calvoscraft$sitio(ImmutableRect2i donde, CallbackInfo ci) {
 		if (Recetario.activo()) {
+			CajaDelChat.letra(this);
 			this.setX(this.getX() + Recetario.LUPA);
 			this.width = Math.max(0, this.width - Recetario.LUPA);
 		}

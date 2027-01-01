@@ -30,7 +30,7 @@ public final class Libro {
 	/** A qué altura van la franja de las clases, el buscador y la primera fila de recetas, y lo que mide cada una. */
 	private static final int FRANJA = 24, BUSCA = Recipiente.CABECERA + FRANJA + 4, RENGLON = 16, REJILLA = BUSCA + RENGLON + 3, CASILLA = 25, FILAS = 4, COLUMNAS = 5;
 	/** El botón de «Fabricables» y las flechas de las páginas. */
-	private static final int FILTRO = 44, FLECHA = 15, HOJAS = 13, LUPA = 12;
+	private static final int FILTRO = 44, FLECHA = 15, HOJAS = 13, LUPA = 14;
 	private static final Map<ExtendedRecipeBookCategory, String> CLASES = Map.ofEntries(
 		Map.entry(SearchRecipeBookCategory.CRAFTING, "Todas"), Map.entry(RecipeBookCategories.CRAFTING_EQUIPMENT, "Herramientas y armas"), Map.entry(RecipeBookCategories.CRAFTING_BUILDING_BLOCKS, "Construcción"),
 		Map.entry(RecipeBookCategories.CRAFTING_MISC, "Varios"), Map.entry(RecipeBookCategories.CRAFTING_REDSTONE, "Redstone"),
@@ -115,6 +115,7 @@ public final class Libro {
 	public static void repartir(int[] m, EditBox busca, AbstractWidget filtro, AbstractWidget antes, AbstractWidget despues) {
 		int x = m[0] + MARGEN, fin = m[0] + ANCHO - MARGEN;
 		busca.setHint(Component.literal("Buscar…").withColor(Recipiente.color().rotulo & 0xFFFFFF));
+		CajaDelChat.letra(busca);
 		busca.setRectangle(fin - x - FILTRO - 3 - LUPA, RENGLON, x + LUPA, m[1] + BUSCA);
 		filtro.setRectangle(FILTRO, RENGLON, fin - FILTRO, m[1] + BUSCA);
 		int y = hojas(m);

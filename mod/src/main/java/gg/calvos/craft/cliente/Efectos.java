@@ -74,11 +74,11 @@ public final class Efectos {
 			int[] m = sitios.get(i);
 			float x = 2 * m[0], y = 2 * m[1], w = 2 * m[2], h = 2 * m[3], d = 2 * MARGEN;
 			boolean malo = e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
-			int plazo = !e.isInfiniteDuration() && e.getDuration() < SE_ACABA ? Recipiente.FALTA : t.rotulo;
+			int plazo = !e.isInfiniteDuration() && e.getDuration() < SE_ACABA ? Recipiente.FALTA_LETRA : t.rotulo;
 			Pintor p = Pintor.enPuntos(g);
 			Recipiente.marco(p, t, t.cuerpo, t.cuerpo2, x, y, w, h);
 			p.caja(x + d, y + d, 2 * ICONO, 2 * ICONO, 8, malo ? ARGB.srgbLerp(.55F, t.casilla, 0xFFB93A33) : t.casilla);
-			p.borde(x + d, y + d, 2 * ICONO, 2 * ICONO, 8, 1, malo ? ARGB.color(190, Recipiente.FALTA) : ARGB.color(96, t.contorno));
+			p.borde(x + d, y + d, 2 * ICONO, 2 * ICONO, 8, 1, malo ? ARGB.color(190, Recipiente.FALTA) : ARGB.color(Recipiente.FILO, t.contorno));
 			if (estrechas) {
 				p.centrado(p.mide("gruesa_13", plazos.get(i)) <= w - 4 ? "gruesa_13" : "gruesa_10", plazos.get(i), x + w / 2, y + h - 7, w - 4, plazo);
 			} else {

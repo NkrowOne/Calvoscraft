@@ -336,6 +336,7 @@ enum Estacion {
 			}
 			for (GuiEventListener l : r.pantalla.children()) {
 				if (l instanceof EditBox e) {
+					CajaDelChat.letra(e);
 					e.setRectangle(122, 12, (int) r.x0 + 42, (int) r.y0 + 20);
 					// Sin objeto no hay nada que escribir, y el juego deja ahí el cursor.
 					e.setVisible(hay);
@@ -347,7 +348,7 @@ enum Estacion {
 			r.flecha(98.5F, 47, listo, r.hueco(1).hasItem() && !listo);
 			r.resultado(155, 55, 27, listo);
 			if (listo && cuesta > 0) {
-				r.aLaDerecha("gruesa_13", niveles(cuesta), 168.5F, 77, r.hueco(2).mayPickup(Recipiente.juego().player) ? BIEN : FALTA);
+				r.aLaDerecha("gruesa_13", niveles(cuesta), 168.5F, 77, r.hueco(2).mayPickup(Recipiente.juego().player) ? BIEN : Recipiente.FALTA_LETRA);
 			}
 		}
 
@@ -1082,7 +1083,7 @@ enum Estacion {
 		@Override
 		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
 			if (q.startsWith("container/creative_inventory/scroller")) {
-				Recipiente.mando(g, r.tinte, x + 3, y, w, h, !q.endsWith("_disabled"));
+				Recipiente.mando(g, r.tinte, r.x0 + Creativo.BARRA, y, Creativo.GROSOR, h, !q.endsWith("_disabled"));
 				return true;
 			}
 			return q.startsWith("container/creative_inventory/");
@@ -1168,7 +1169,7 @@ enum Estacion {
 			if (falta) {
 				r.p.imagenDe("escena/brillo", r.u(114, true), r.u(51, false), 72, ARGB.color(130, ORO));
 			}
-			r.casilla(123, 60, t.casilla, falta ? ORO : ARGB.color(96, t.contorno));
+			r.casilla(123, 60, t.casilla, falta ? ORO : ARGB.color(Recipiente.FILO, t.contorno));
 			if (!r.hueco(CUENCO).hasItem()) {
 				r.dibujo("cuenco", 124, 61, 16, 16, ARGB.color(falta ? 230 : 150, BLANCO));
 			}

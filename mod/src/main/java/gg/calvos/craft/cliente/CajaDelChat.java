@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.mixin.EditBoxAccessor;
 import gg.calvos.craft.mixin.FontAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -62,6 +63,11 @@ public final class CajaDelChat {
 			});
 		}
 		return letra;
+	}
+
+	/** La misma, para los buscadores y el nombre del yunque. */
+	public static void letra(EditBox caja) {
+		((EditBoxAccessor) caja).calvoscraft$letra(letra(Minecraft.getInstance().font));
 	}
 
 	/** El ancho de la caja, que depende de los ajustes de cada jugador. */

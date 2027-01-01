@@ -69,8 +69,8 @@ def baja(alfa, y0, y1):
     return lambda y: (0, 0, 0, round(alfa * min(1, max(0, (y1 - y) / (y1 - y0)))))
 
 
-def casilla(l, x, y, fondo=None, filo=None, alfa=96):
-    """La de 18 × 18 de todas las ventanas, para un objeto en ese punto."""
+def casilla(l, x, y, fondo=None, filo=None, alfa=144):
+    """La de 18 × 18 de todas las ventanas, para un objeto en ese punto. El filo, como en cliente/Recipiente.java: más fuerte arriba, que es más claro."""
     imagen(l, f"recipiente/casilla_{E}", x - 1, y - 1, 18, 18, fondo or l.tema["casilla"])
     imagen(l, f"recipiente/filo_{E}", x - 1, y - 1, 18, 18, filo or l.tema["contorno"], alfa)
 
@@ -101,7 +101,7 @@ def ventana(filas, color, figura, largo, frase=None, cabecera=ALTA, rotulada=Tru
         l.texto("Tu inventario", columna(0), mio - 3.4, 6.5, t["rotulo"])
     for f in range(4):
         for c in range(9):
-            casilla(l, columna(c), mio + 18 * f + (4 if f == 3 else 0))
+            casilla(l, columna(c), mio + 18 * f + (4 if f == 3 else 0), alfa=96)
     return l
 
 

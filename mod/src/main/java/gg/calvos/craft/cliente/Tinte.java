@@ -46,7 +46,13 @@ enum Tinte {
 
 	Tinte(float tono, float vivo, float claro, String escena) {
 		this.escena = escena;
-		this.cabecera = de(tono, vivo, claro);
+		// Con la misma luz, el verde, el turquesa y los ocres se ven más claros que el azul: se bajan hasta que la letra se lea igual.
+		this.acompana = de(tono, .10F, .94F);
+		float frente = claro;
+		while (contraste(this.acompana, de(tono, vivo, frente)) < LEGIBLE) {
+			frente -= .01F;
+		}
+		this.cabecera = de(tono, vivo, frente);
 		this.cabecera2 = de(tono, vivo + .02F, claro * .72F);
 		this.panel = noche(de(tono, .62F, .225F), .30F);
 		this.panel2 = noche(de(tono, .66F, .15F), .40F);
@@ -62,9 +68,7 @@ enum Tinte {
 		this.cielo = de(tono, .30F, .95F);
 		this.suave = de(tono, .17F, .84F);
 		this.apagado = de(tono, .22F, .66F);
-		this.acompana = de(tono, .10F, .94F);
 		this.rotulo = de(tono, .12F, .92F);
-		// Con la misma luz, el verde y el turquesa se ven más claros que el azul: se bajan hasta que la letra se lea igual.
 		float luz = .54F;
 		while (contraste(this.rotulo, noche(de(tono, .56F, luz), .12F)) < LEGIBLE) {
 			luz -= .01F;

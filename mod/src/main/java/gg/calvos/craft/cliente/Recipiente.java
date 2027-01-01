@@ -45,7 +45,9 @@ public final class Recipiente {
 	public static final int CORRE_TELAR = 7;
 	/** Los márgenes de dentro: donde empiezan y acaban las nueve columnas. */
 	static final float IZQUIERDA = 7.5F, DERECHA = 168.5F;
-	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38, FALTA = 0xFFFFA99C, BIEN = 0xFF9BF0B4;
+	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38, FALTA = 0xFFFFA99C, FALTA_LETRA = 0xFFFFC2B8, BIEN = 0xFF9BF0B4;
+	/** Lo que se ve el filo de las casillas: más en la parte de arriba, que es más clara, para que se distingan igual en las dos. */
+	static final int FILO = 144, FILO_BAJO = 96;
 	private static final Map<Slot, int[]> ORIGEN = new WeakHashMap<>();
 	private static Recipiente puesto;
 
@@ -308,7 +310,7 @@ public final class Recipiente {
 			}
 		}
 		for (Slot s : this.propios) {
-			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(96, t.contorno));
+			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(FILO_BAJO, t.contorno));
 		}
 		this.p.fin();
 		this.p = null;
@@ -513,7 +515,7 @@ public final class Recipiente {
 
 	/** Una casilla de 18 × 18, con su filo. */
 	void casilla(float x, float y) {
-		this.casilla(x, y, this.tinte.casilla, ARGB.color(96, this.tinte.contorno));
+		this.casilla(x, y, this.tinte.casilla, ARGB.color(FILO, this.tinte.contorno));
 	}
 
 	void casilla(float x, float y, int fondo, int filo) {

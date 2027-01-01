@@ -25,18 +25,20 @@ import net.minecraft.world.item.ItemStack;
  * Las medidas van en puntos de la interfaz del juego y cuentan desde donde empieza el dibujo de Minecraft (leftPos, topPos).
  */
 public final class Creativo {
-	/** Dónde empieza y acaba la franja de las clases, y cuánto baja lo del jugador para que se distinga de la lista. */
+	/** Dónde empieza y acaba la franja de las clases; cuánto baja lo del jugador para que se distinga de la lista, y cuánto van a la derecha las casillas de los dos, para que queden en el centro y una columna debajo de la otra. */
 	static final int FRANJA = -34, CONTENIDO = 12, BAJA = 6, LATERAL = 9;
 	/** Los márgenes de dentro. */
 	static final float IZQUIERDA = 7.5F, DERECHA = 187.5F;
 	/** Lo que mide cada clase y lo que hay de una a la siguiente. */
 	private static final float ANCHO = 24, ALTO = 19, PASO = 26, FILA = 21;
 	/** El buscador: lo que mide y dónde empieza a escribirse. */
-	private static final float BUSCA = 84, RENGLON = 16, LUPA = 16;
+	private static final float BUSCA = 84, RENGLON = 16, LUPA = 18;
 	/** Lo que ocupan las flechas para pasar de página, si algún mod añade tantas clases que no caben en una. */
 	private static final int HOJAS = 26;
-	/** Lo que mide la lista de alto; su barra, igual. */
-	public static final int LISTA = 90;
+	/** Lo que mide la lista de alto; su barra, igual. La barra va en el margen de la derecha: desde dónde se puede coger y dónde se dibuja. */
+	public static final int LISTA = 90, AGARRE = 180;
+	static final float BARRA = 181.5F;
+	static final int GROSOR = 6;
 	/** Las casillas de la ventana del inventario: la primera de la armadura, la otra mano y la de eliminar. */
 	static final int ARMADURA = 5, MANO = 45, ELIMINAR = 46;
 
@@ -158,6 +160,7 @@ public final class Creativo {
 		}
 		int x = ((AbstractContainerScreenAccessor) s).calvoscraft$izquierda(), medio = ((AbstractContainerScreenAccessor) s).calvoscraft$arriba() + FRANJA - Recipiente.CABECERA / 2;
 		int desde = Math.round(DERECHA - BUSCA + LUPA), sobra = hojas(s) ? HOJAS : 0;
+		CajaDelChat.letra(((Interior) s).calvoscraft$busca());
 		((Interior) s).calvoscraft$busca().setRectangle(Math.round(BUSCA - LUPA) - 4 - sobra, 9, x + desde, medio - 4);
 		int n = 0;
 		for (AbstractWidget b : Screens.getWidgets(s)) {
@@ -179,7 +182,7 @@ public final class Creativo {
 			return;
 		}
 		for (int i = 0; i < 45; i++) {
-			r.llevar(i, 8 + 18 * (i % 9), 18 + 18 * (i / 9));
+			r.llevar(i, 9 + LATERAL + 18 * (i % 9), 18 + 18 * (i / 9));
 		}
 	}
 
@@ -201,10 +204,10 @@ public final class Creativo {
 			return;
 		}
 		if (nada(r)) {
-			r.hueco(IZQUIERDA, 17.5F, 161, LISTA - 1, 3.2F);
-			r.aviso(IZQUIERDA + 80.5F, 17.5F + LISTA / 2F, 150, "Ningún objeto lleva ese nombre.", "Prueba con otra palabra.");
+			r.hueco(8.5F + LATERAL, 17.5F, 161, LISTA - 1, 3.2F);
+			r.aviso(8.5F + LATERAL + 80.5F, 17.5F + LISTA / 2F, 150, "Ningún objeto lleva ese nombre.", "Prueba con otra palabra.");
 		}
-		r.carril(DERECHA - 9.5F, 17.5F, LISTA - 1);
+		r.caja(BARRA, 17.5F, GROSOR, LISTA - 1, GROSOR / 2F, 0x38000000);
 	}
 
 	/** El personaje, de cintura para arriba, en su escenario. */

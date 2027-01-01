@@ -181,7 +181,7 @@ final class PanelMochila {
 		Pintor p = Pintor.enPuntos(g);
 		Tinte t = Tinte.AZUL;
 		// Su casilla, en el inventario. Con la mochila puesta, del color de la tela y más clara, para que se distinga.
-		casilla(p, hx, hy, puesta ? ARGB.srgbLerp(.55F, oscura(lleva.tela()), 0xFFFFFFFF) : t.casilla, ARGB.color(96, t.contorno), encima == MochilaClic.ESPALDA);
+		casilla(p, hx, hy, puesta ? ARGB.srgbLerp(.55F, oscura(lleva.tela()), 0xFFFFFFFF) : t.casilla, ARGB.color(Recipiente.FILO, t.contorno), encima == MochilaClic.ESPALDA);
 		if (!puesta) {
 			p.imagenDe("recipiente/mochila", 2 * hx + 4, 2 * hy + 4, 28, 0xA0FFFFFF);
 		}

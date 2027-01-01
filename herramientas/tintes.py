@@ -39,9 +39,10 @@ def tinte(nombre):
     tono, vivo, claro, escena = re.search(rf"^\t{nombre}\(([\d.]+)F, ([\d.]+)F, ([\d.]+)F, (null|\"\w+\")\)", JAVA, re.M).groups()
     que = {"tono": float(tono), "vivo": float(vivo), "claro": float(claro), "de": de, "noche": noche, "max": max}
     cuentas = [(k, re.sub(r"([\d.]+)F", r"\1", v).replace("Math.max", "max")) for k, v in re.findall(r"^\t\tthis\.(\w+) = ((?:de|noche)\(.*\));", JAVA, re.M)]
-    # El rótulo no depende de los demás; el cuerpo baja de luz hasta que se lea encima.
-    que["luz"] = float(re.search(r"float luz = ([\d.]+)F", JAVA)[1])
     cuentas = dict(cuentas)
-    while contraste(eval(cuentas["rotulo"], que), eval(cuentas["cuerpo"], que)) < LEGIBLE:
-        que["luz"] -= 0.01
+    # La cabecera y el cuerpo bajan de luz hasta que su letra se lea encima.
+    for luz_, desde, letra, fondo in (("frente", que["claro"], "acompana", "cabecera"), ("luz", float(re.search(r"float luz = ([\d.]+)F", JAVA)[1]), "rotulo", "cuerpo")):
+        que[luz_] = desde
+        while contraste(eval(cuentas[letra], que), eval(cuentas[fondo], que)) < LEGIBLE:
+            que[luz_] -= 0.01
     return {k: eval(v, que) for k, v in cuentas.items()} | {"escena": escena.strip('"')}
