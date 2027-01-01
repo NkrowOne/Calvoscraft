@@ -2946,6 +2946,14 @@
 			"sounds": [
 				"sounds/base/alarma"
 			]
+		},
+		"calvoscraft:base.observa": {
+			"category": "block",
+			"min_distance": 4,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/base/observa"
+			]
 		}
 	}
 }
