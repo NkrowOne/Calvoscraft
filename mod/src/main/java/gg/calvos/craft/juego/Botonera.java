@@ -465,6 +465,23 @@ abstract class Botonera extends ChestMenu {
 		return !ahora.equals(ULTIMO.put(this.jugador, ahora));
 	}
 
+	/** Lo que separa dos clics de dos golpes distintos, en tics. */
+	private static final int PAUSA = 8;
+	/** El último clic en un botón que deja otro en su sitio. */
+	private int golpe = -PAUSA;
+
+	/** Para lo que deja otro botón bajo el ratón: el segundo clic de un doble clic, o el que siga sin una pausa, pulsaría también el nuevo. */
+	protected final void unaVez(Runnable hacer) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		boolean sigue = ahora - this.golpe < PAUSA;
+		this.golpe = ahora;
+		if (sigue) {
+			this.sendAllDataToRemote();
+		} else {
+			hacer.run();
+		}
+	}
+
 	private void sonar() {
 		Vec3 p = this.jugador.position();
 		this.jugador.connection.send(new ClientboundSoundPacket(SoundEvents.UI_BUTTON_CLICK, SoundSource.MASTER, p.x, p.y, p.z, 0.3F, 1.1F, 0));

@@ -34,6 +34,7 @@ import esculpir_salas
 import esculpir_pirata
 import generar_aspectos_familias as familias
 import generar_aspectos_propios as propios
+import generar_ademanes
 import generar_iconos_objeto
 import generar_juguetes
 import generar_mochilas
@@ -473,6 +474,8 @@ def personas():
     paso = "math.cos(q.modified_distance_moved * 38.17) * math.min(q.modified_move_speed, 1)"
     gesto = lambda n: f"{P('gesto')} == {n}"
     onda = "math.sin(q.life_time * 720)"
+    # Los de los vecinos; de 1 a 4, los de Ivy. El primer número, el mismo que en Reaccion.java.
+    ademanes, mando = generar_ademanes.bedrock(16)
     entidad(
         "persona", [q["description"]["identifier"].split("persona.")[1] for q in formas + gorros + rotulos], [*dibujos, *(f"gorro_{q}" for q in ids), "letras"],
         {
@@ -502,8 +505,10 @@ def personas():
             "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
             # El cartel mira siempre a quien lo lee. De cerca encoge: si no, a dos pasos ocupa media pantalla.
             "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0], "scale": "math.clamp(q.distance_from_camera / 5, 0.35, 1)"}}},
+            **ademanes,
         },
-        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
+        mandos={"ademan": mando},
+        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "ademan", "cartel"]},
         enable_attachables=True,
     )
     return {"personas": ids, "caras": list(CARAS_IVY)}

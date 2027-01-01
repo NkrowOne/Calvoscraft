@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Vecinos;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
@@ -50,6 +51,7 @@ abstract class Compras extends Botonera {
 	 * Quien juega sin los gráficos del servidor oye en su lugar a un aldeano.
 	 */
 	static void sonar(ServerPlayer j, boolean bien) {
+		Vecinos.atiende(j, false, bien ? j.getRandom().nextBoolean() ? "aplaude" : "salta" : "encoge");
 		if (PaqueteRecursos.tiene(j) || Bedrock.es(j)) {
 			Misiones.sonar(j, bien ? MONEDAS : NUDILLOS, 0.8F, 0.96F + 0.08F * j.getRandom().nextFloat());
 		} else {

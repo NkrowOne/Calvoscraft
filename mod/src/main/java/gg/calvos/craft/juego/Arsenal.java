@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.List;
 import java.util.stream.Stream;
@@ -113,12 +112,9 @@ final class Arsenal {
 	 */
 	private static final class Tienda extends Bazar.Tiendas {
 		private static final int DORADO = 0xFFC93C;
-		private static final int DOBLE_CLIC = 8;
 		/** En qué paso está: null mientras elige el tipo y el arma. */
 		private Armas.Tipo tipo;
 		private Aspectos.Hueco hueco;
-		/** Cuándo cambió de paso con un botón. */
-		private int pasado;
 
 		Tienda(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido, Aspectos.Hueco hueco) {
 			super(id, inventario, j, pestana, elegido);
@@ -262,17 +258,6 @@ final class Arsenal {
 			this.contestar("Aspectos para tus " + this.hueco.todas() + ".");
 		}
 
-		/** Los botones de un paso ocupan el sitio de los del siguiente: el segundo clic de un doble clic lo desharía. */
-		private void pasar(Runnable paso) {
-			int ahora = CalvosCraft.servidor().getTickCount();
-			if (ahora - this.pasado < DOBLE_CLIC) {
-				this.sendAllDataToRemote();
-				return;
-			}
-			this.pasado = ahora;
-			paso.run();
-		}
-
 		/** Un paso atrás, con la misma arma elegida. */
 		private void volver() {
 			String clave = this.tipo.name();
@@ -314,9 +299,9 @@ final class Arsenal {
 					Mostrador.guiar(j, MenuTaller.CLAVE);
 				}));
 			}
-			Accion volver = this.tipo == null ? null : new Accion("Elegir otra arma", Tono.AZUL, j -> this.pasar(this::volver));
+			Accion volver = this.tipo == null ? null : new Accion("Elegir otra arma", Tono.AZUL, j -> this.unaVez(this::volver));
 			if (this.eligiendo()) {
-				return lista(new Accion(this.pestana == ASPECTOS && this.tipo == null && huecos(Armas.Tipo.valueOf(x.clave())).size() > 1 ? "Elegir el material" : "Ver sus aspectos", Tono.ORO, j -> this.pasar(() -> this.entrar(x.clave()))), volver);
+				return lista(new Accion(this.pestana == ASPECTOS && this.tipo == null && huecos(Armas.Tipo.valueOf(x.clave())).size() > 1 ? "Elegir el material" : "Ver sus aspectos", Tono.ORO, j -> this.unaVez(() -> this.entrar(x.clave()))), volver);
 			}
 			Aspectos.Aspecto a = Aspectos.de(x.clave());
 			Aspectos.Hueco h = this.hueco != null ? this.hueco : suyo(a);
