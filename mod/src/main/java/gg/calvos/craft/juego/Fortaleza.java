@@ -1,7 +1,6 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.ciudad.ReyCreeper;
-import gg.calvos.craft.ciudad.ReyCreeper.Gesto;
+import gg.calvos.craft.ciudad.Criatura;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -30,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * El Rey Creeper: todos contra su ejército, en el patio de su fortaleza. Cinco oleadas de criaturas y, después, el rey, que sigue pidiendo refuerzos.
  * Todo crece con cada oleada y con los que juegan. Aquí se pierde salud de verdad; quien cae vuelve cuando los demás acaban la oleada.
+ * Su figura y sus movimientos los hace herramientas/criaturas/rey_creeper.py: si cambia lo que tarda un gesto, hay que cambiarlo aquí.
  */
 public final class Fortaleza extends Oleadas {
 	private static final int DURA = 14 * 60 * 20;
@@ -50,9 +50,19 @@ public final class Fortaleza extends Oleadas {
 		OLEADAS, SALIDA, REY
 	}
 
+	/** Lo que hace, con su gesto. */
 	private enum Hace {
-		ANDA, HINCHA, APUNTA, EMBISTE, MAREO, BRILLO, POSA, DINAMITA, GUARDIA
+		RUGE("ruge"), ANDA(null), HINCHA("hincha"), APUNTA("apunta"), EMBISTE("embiste"), MAREO("mareo"), BRILLO("brilla"), REVIENTA("revienta"), POSA("posa"), DINAMITA("dinamita"), GUARDIA("llama");
+
+		private final String gesto;
+
+		Hace(String gesto) {
+			this.gesto = gesto;
+		}
 	}
+
+	/** En tics, lo que tarda en abrir la boca cuando ruge, y lo que dura su mareo entero. */
+	private static final int ABRE = 12, MAREADO = 75;
 
 	/** Los que protegen al rey mientras no se le puede hacer daño. */
 	private final Set<Mob> escolta = new HashSet<>();
@@ -63,7 +73,7 @@ public final class Fortaleza extends Oleadas {
 	private int entra;
 	private int refuerzo;
 
-	private ReyCreeper jefe;
+	private Criatura jefe;
 	private double vida, total;
 	private Hace hace = Hace.ANDA;
 	/** Lo último que hizo, para no repetirse. */
@@ -120,7 +130,7 @@ public final class Fortaleza extends Oleadas {
 	void preparar() {
 		this.limpiar();
 		this.ponerRejas();
-		this.jefe = new ReyCreeper(this.nivel, this.cx, this.suelo + 1, -29);
+		this.jefe = new Criatura(this.nivel, "rey_creeper", "cc_creeper", this.cx, this.suelo + 1, -29, 0).lejos(4);
 	}
 
 	private void decir(String que) {
@@ -150,6 +160,7 @@ public final class Fortaleza extends Oleadas {
 		this.cuidar();
 		this.rejas.forEach(Reja::tick);
 		this.bombas.removeIf(this::caer);
+		this.jefe.mirar(this.objetivo == null || this.etapa != Etapa.REY ? null : this.objetivo.j);
 		this.jefe.tick();
 	}
 
@@ -190,13 +201,23 @@ public final class Fortaleza extends Oleadas {
 			return;
 		}
 		this.giro = 0;
-		this.jefe.llevar(this.cx, Math.min(-13, this.jefe.z() + 0.2), 0);
+		this.jefe.llevar(this.cx, this.suelo + 1, Math.min(-13, this.jefe.z() + 0.2), 0);
 		if (va % 9 == 0) {
 			this.sonido(SoundEvents.RAVAGER_STEP, 2, 0.5F);
 			this.polvo(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState()), this.pies(), 20, 1.4, 0.1, 0.1);
 		}
 		if (this.jefe.z() >= -13) {
 			this.rejas.getFirst().abierta = false;
+			this.refuerzo = this.t + 15 * 20;
+			this.pasar(Etapa.REY);
+			this.pasar(Hace.RUGE, 40);
+		}
+	}
+
+	/** Se presenta: aparta a quien tenga delante y se abren las demás rejas. */
+	private void rugir(int va) {
+		this.quieto();
+		if (va == ABRE) {
 			this.sonido(SoundEvents.RAVAGER_ROAR, 2, 0.6F);
 			for (Jugador p : this.vivos()) {
 				if (this.hasta(p) < 8) {
@@ -206,9 +227,9 @@ public final class Fortaleza extends Oleadas {
 			for (int i = 1; i < 4; i++) {
 				this.rejas.get(i).abierta = true;
 			}
-			this.refuerzo = this.t + 15 * 20;
-			this.pasar(Etapa.REY);
-			this.pasar(Hace.ANDA, 40);
+		}
+		if (va >= this.dura) {
+			this.pasar(Hace.ANDA, 20);
 		}
 	}
 
@@ -234,7 +255,13 @@ public final class Fortaleza extends Oleadas {
 		this.hace = a;
 		this.desde = this.t;
 		this.dura = cuanto;
-		this.jefe.gesto(a == Hace.HINCHA ? Gesto.HINCHA : a == Hace.MAREO ? Gesto.MAREO : a == Hace.EMBISTE ? Gesto.EMBISTE : Gesto.NADA);
+		if (a.gesto == null) {
+			this.jefe.gesto(null, 1);
+		} else if (a == Hace.DINAMITA || a == Hace.GUARDIA) { // Duran más, o menos, que lo que hace: al acabar se sueltan solos.
+			this.jefe.una(a.gesto, 1);
+		} else {
+			this.jefe.gesto(a.gesto, a == Hace.MAREO ? (float) MAREADO / cuanto : 1);
+		}
 	}
 
 	private boolean furioso() {
@@ -252,6 +279,7 @@ public final class Fortaleza extends Oleadas {
 		}
 		int va = this.t - this.desde;
 		switch (this.hace) {
+			case RUGE -> this.rugir(va);
 			case ANDA -> this.andar(va);
 			case HINCHA -> this.hinchar(va);
 			case APUNTA -> this.apuntar(va);
@@ -265,7 +293,7 @@ public final class Fortaleza extends Oleadas {
 				}
 			}
 			case BRILLO -> this.brillar(va);
-			case POSA -> {
+			case REVIENTA, POSA -> {
 				if (va >= this.dura) {
 					this.seguir();
 				}
@@ -300,17 +328,18 @@ public final class Fortaleza extends Oleadas {
 
 	private void llevar(double x, double z) {
 		double r = Math.hypot(x - this.cx - 0.5, z - 0.5), k = r > RADIO ? RADIO / r : 1;
-		this.jefe.llevar(this.cx + 0.5 + (x - this.cx - 0.5) * k, 0.5 + (z - 0.5) * k, this.giro);
+		this.jefe.llevar(this.cx + 0.5 + (x - this.cx - 0.5) * k, this.suelo + 1, 0.5 + (z - 0.5) * k, this.giro);
 		this.aplastar(this.jefe.x(), this.jefe.z());
 	}
 
 	private void quieto() {
-		this.jefe.llevar(this.jefe.x(), this.jefe.z(), this.giro);
+		this.jefe.llevar(this.jefe.x(), this.suelo + 1, this.jefe.z(), this.giro);
 	}
 
+	/** Si acaba de lanzar la dinamita, antes se recoloca. */
 	private void andar(int va) {
 		this.mirar(this.objetivo.j.getX(), this.objetivo.j.getZ(), 9);
-		double d = this.hasta(this.objetivo), v = d < 2.4 ? 0 : this.furioso() ? 0.2 : 0.15, a = Math.toRadians(this.giro);
+		double d = this.hasta(this.objetivo), v = d < 2.4 || this.jefe.haciendo() != null ? 0 : this.furioso() ? 0.2 : 0.15, a = Math.toRadians(this.giro);
 		this.llevar(this.jefe.x() - Math.sin(a) * v, this.jefe.z() + Math.cos(a) * v);
 		if (v > 0 && va % 8 == 0) {
 			this.sonido(SoundEvents.IRON_GOLEM_STEP, 0.9F, 0.7F);
@@ -364,18 +393,20 @@ public final class Fortaleza extends Oleadas {
 
 	private void hinchar(int va) {
 		this.quieto();
-		this.jefe.hincha((float) va / this.dura);
+		if (va % 2 == 0) {
+			this.jefe.valor("hincha", (float) va / this.dura);
+		}
 		if (va % 5 == 0) {
 			this.circulo(ROJO, this.jefe.x(), this.jefe.z(), EXPLOSION, 36);
 		}
 		if (va < this.dura) {
 			return;
 		}
-		this.jefe.hincha(0);
+		this.jefe.valor("hincha", 0);
 		this.reventar(this.pies(), EXPLOSION, 12, 1.1);
 		this.polvo(ParticleTypes.EXPLOSION, this.pies().add(0, 1.5, 0), 14, 3, 1, 0);
 		this.sonido(SoundEvents.GENERIC_EXPLODE.value(), 2, 0.8F);
-		this.pasar(Hace.POSA, 25);
+		this.pasar(Hace.REVIENTA, 25);
 	}
 
 	private void apuntar(int va) {
@@ -414,7 +445,7 @@ public final class Fortaleza extends Oleadas {
 			this.sonido(SoundEvents.ANVIL_LAND, 1, 0.7F);
 			this.polvo(ParticleTypes.EXPLOSION, this.cabeza(), 3, 0.8, 0.6, 0);
 			this.avisar("&a&l¡Está mareado! &fAtácalo ahora: el doble de daño", 70);
-			this.pasar(Hace.MAREO, this.furioso() ? 55 : 75);
+			this.pasar(Hace.MAREO, this.furioso() ? 55 : MAREADO);
 		}
 	}
 
@@ -455,7 +486,10 @@ public final class Fortaleza extends Oleadas {
 			this.bombas.add(new Bomba(this.nivel, this.cabeza(), new Vec3(x, this.suelo + 1, z), this.t + i * 2));
 		}
 		this.sonido(SoundEvents.TNT_PRIMED, 1.6F, 0.8F);
-		this.pasar(Hace.ANDA, 55);
+		// Sigue con el gesto: le queda volver a su sitio.
+		this.hace = Hace.ANDA;
+		this.desde = this.t;
+		this.dura = 55;
 	}
 
 	/** Un cartucho por el aire. En las dos ediciones se ve como dinamita encendida. */
@@ -511,7 +545,7 @@ public final class Fortaleza extends Oleadas {
 		this.decir(this.fase == 1 ? "¡Eso ha dolido, joder! ¡Guardias! ¿Para qué cojones os pago?" : "¡La corona no! ¡Todos aquí! ¡Que no quede ni uno vivo!");
 		this.avisar("&e&l¡Llama a su guardia! &fAcabad con ella: él no recibe daño", 90);
 		this.suena(SoundEvents.RAID_HORN.value(), 0.8F);
-		this.jefe.hincha(0);
+		this.jefe.valor("hincha", 0);
 		int n = Math.min(24, 2 + (int) Math.round(this.son * 0.7));
 		for (int i = 0; i < n; i++) {
 			this.escolta.add(this.nacer(ESCOLTA.get(i % 2), 1 + i % 3));
@@ -522,14 +556,19 @@ public final class Fortaleza extends Oleadas {
 		this.pasar(Hace.GUARDIA, 40 * 20);
 	}
 
-	/** Espera en el centro; mientras le quede guardia, no se le puede hacer daño. */
+	/** Llama a los suyos y espera en el centro; mientras le quede guardia, no se le puede hacer daño. */
 	private void guardarse(int va) {
 		double dx = this.cx + 0.5 - this.jefe.x(), dz = 0.5 - this.jefe.z(), d = Math.hypot(dx, dz);
-		if (d > 0.4) {
+		if (Hace.GUARDIA.gesto.equals(this.jefe.haciendo())) {
+			this.quieto();
+		} else if (d > 0.4) {
 			this.mirar(this.cx + 0.5, 0.5, 20);
 			this.llevar(this.jefe.x() + dx / d * Math.min(d, 0.35), this.jefe.z() + dz / d * Math.min(d, 0.35));
 		} else {
-			this.giro += 3;
+			if (this.jefe.haciendo() == null) {
+				this.jefe.gesto("guardia", 1);
+			}
+			this.mirar(this.objetivo.j.getX(), this.objetivo.j.getZ(), 2);
 			this.quieto();
 		}
 		if (va % 5 == 0) {
@@ -576,7 +615,7 @@ public final class Fortaleza extends Oleadas {
 		}
 		if (this.jefe.es(e) && this.t - a.golpea >= 8) {
 			a.golpea = this.t;
-			this.danar(a.j, this.hace == Hace.MAREO || this.hace == Hace.POSA ? 2 : 1);
+			this.danar(a.j, this.hace == Hace.MAREO || this.hace == Hace.POSA || this.hace == Hace.REVIENTA ? 2 : 1);
 		}
 		return false;
 	}
@@ -597,6 +636,7 @@ public final class Fortaleza extends Oleadas {
 			return;
 		}
 		this.vida -= cuanto;
+		this.jefe.encajar();
 		this.polvo(cuanto > 1 ? ParticleTypes.CRIT : ParticleTypes.DAMAGE_INDICATOR, this.pies().add(0, 2.4, 0), cuanto > 1 ? 10 : 2, 0.9, 0.8, 0.2);
 		this.nivel.playSound(null, j.blockPosition(), SoundEvents.CREEPER_HURT, SoundSource.HOSTILE, 0.8F, cuanto > 1 ? 0.8F : 0.6F);
 		if (this.vida <= 0) {
@@ -639,7 +679,7 @@ public final class Fortaleza extends Oleadas {
 		this.bombas.forEach(Entity::discard);
 		this.bombas.clear();
 		this.cola.clear();
-		this.jefe.hincha(0);
+		this.jefe.valor("hincha", 0);
 		if (this.gana()) {
 			for (Mob m : this.tropa) {
 				this.polvo(ParticleTypes.POOF, m.position().add(0, 1, 0), 14, 0.3, 0.6, 0.05);
@@ -647,7 +687,8 @@ public final class Fortaleza extends Oleadas {
 			}
 			this.tropa.clear();
 			this.decir("Vale, cabrones, la corona es vuestra. Pero el castillo tiene hipoteca.");
-			this.jefe.gesto(Gesto.MUERE);
+			this.jefe.mirar(null);
+			this.jefe.gesto("muere", 1);
 			this.polvo(ParticleTypes.EXPLOSION, this.pies().add(0, 2, 0), 12, 1.6, 1.6, 0);
 			this.polvo(ParticleTypes.TOTEM_OF_UNDYING, this.cabeza(), 200, 1, 1.5, 0.7);
 			this.sonido(SoundEvents.CREEPER_DEATH, 2, 0.5F);

@@ -117,7 +117,7 @@ final class Adorno {
 	}
 
 	/** Zona invisible que recoge los clics. */
-	static final class Zona extends Interaction {
+	static class Zona extends Interaction {
 		private final Predicate<ServerPlayer> ve;
 
 		Zona(ServerLevel nivel, float ancho, float alto, String etiqueta, Predicate<ServerPlayer> ve) {
