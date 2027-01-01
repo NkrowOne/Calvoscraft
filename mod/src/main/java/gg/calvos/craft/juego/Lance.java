@@ -6,12 +6,14 @@ import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.red.RotuloPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -268,7 +270,12 @@ abstract class Lance {
 		this.j.sendSystemMessage(Texto.de(texto), true);
 	}
 
+	/** Con el modpack, en el rótulo de los juegos, que no tapa el centro de la pantalla. */
 	private void titulo(String titulo, String debajo) {
+		if (ServerPlayNetworking.canSend(this.j, RotuloPayload.TYPE)) {
+			ServerPlayNetworking.send(this.j, new RotuloPayload("vecinos", Misiones.titulo(this.id), titulo, debajo, 4, 46, 10));
+			return;
+		}
 		this.j.connection.send(new ClientboundSetTitlesAnimationPacket(4, 46, 10));
 		this.j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
 		this.j.connection.send(new ClientboundSetTitleTextPacket(Texto.de(titulo)));

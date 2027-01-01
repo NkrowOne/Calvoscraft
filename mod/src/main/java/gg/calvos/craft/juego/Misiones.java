@@ -294,6 +294,12 @@ public final class Misiones {
 		return m == null ? null : m.quien;
 	}
 
+	/** El de la misión en marcha. */
+	static String titulo(UUID id) {
+		Cometido m = enMarcha(id);
+		return m == null ? "Misión" : m.capitulo.titulo;
+	}
+
 	static boolean conRecado(UUID id) {
 		Cometido m = enMarcha(id);
 		return m != null && m.recado();
