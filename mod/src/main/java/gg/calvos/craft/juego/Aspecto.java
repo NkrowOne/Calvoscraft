@@ -363,7 +363,7 @@ final class Aspecto {
 				case "parcela_mediana", "parcela_grande" -> "parcela";
 				default -> cual;
 			};
-			if (HAY_FOTO.computeIfAbsent(suya, c -> Aspecto.class.getResource("/assets/calvoscraft/textures/gui/foto/" + c + ".png") != null)) {
+			if (suya.length() <= FOTO - FOTOS.length() - 2 && HAY_FOTO.computeIfAbsent(suya, c -> Aspecto.class.getResource("/assets/calvoscraft/textures/gui/foto/" + c + ".png") != null)) {
 				String ruta = FOTOS + (entera ? "f/" : "l/") + suya;
 				this.foto = ruta + "_".repeat(FOTO - ruta.length());
 			}

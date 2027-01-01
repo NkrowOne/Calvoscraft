@@ -226,6 +226,7 @@
     "LienzoMixin",
     "LevelMixin",
     "LightningBoltMixin",
+    "LilyPadBlockMixin",
     "LivingEntityMixin",
     "MazmorraEsperaMixin",
     "MazmorraMixin",

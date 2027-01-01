@@ -1,6 +1,50 @@
 {
  "actualizaciones": [
   {
+   "id": "amigos-fiestas-carreras",
+   "version": "2.3",
+   "resumen": "trae a un amigo, fiestas del año y contrarreloj",
+   "apartados": [
+    {
+     "icono": "player_head",
+     "dibujo": "latas",
+     "titulo": "Trae a un amigo",
+     "cambios": [
+      "Invita a alguien que todavía no conozca CalvosCraft: cuando juegue &etres horas&f, ganáis un premio los dos.",
+      "Recibís &e¤500&f cada uno y el título &e«Uña y carne»&f. Puedes cobrar por cinco amigos al mes.",
+      "Además, un teléfono de lata a juego para la cabeza: el tuyo es naranja y el de tu amigo, azul. Si los lleváis puestos, os une un cordel al estar cerca.",
+      "Envíale la dirección, &eminecraft.calvos.gg&f. Cuando entre, debe elegir «Me ha invitado un amigo» y escribir tu nombre.",
+      "Escribe &e/amigos invitar&f para ver cuánto ha jugado cada uno."
+     ]
+    },
+    {
+     "icono": "firework_rocket",
+     "dibujo": "carnaval",
+     "titulo": "Carnaval",
+     "cambios": [
+      "Del &e5 al 14 de febrero&f, la plaza se llena de guirnaldas, farolillos y globos.",
+      "Alguien se ha llevado la sardina de Vito. Habla con él en &ePizza Calva&f y sigue la historia: tiene seis partes y cada una da &e¤50&f.",
+      "Termina con el Entierro de la Sardina y un regalo que no volverá a salir: la &eMáscara de Carnaval 2027&f.",
+      "El &emartes 9&f, a las 21:00, hora peninsular, el entierro se celebra para todos en la plaza.",
+      "En &eLa patata caliente&f, todos llevan la misma máscara y nadie ve quién tiene la que quema.",
+      "Escribe &e/carnaval&f para ver por dónde vas."
+     ]
+    },
+    {
+     "icono": "clock",
+     "dibujo": "juego_contrarreloj",
+     "titulo": "Contrarreloj",
+     "cambios": [
+      "Corre contra el reloj por las azoteas de la ciudad o en barca por el río. Escribe &e/contrarreloj&f y elige el recorrido.",
+      "Pasa por todos los aros, en orden. Los que llevan alas te lanzan por el aire hasta el tejado siguiente, e incluso a lo alto de la Torre Calva.",
+      "Corre cuando quieras, también a solas. Si te caes, vuelves al último aro, y tu inventario queda guardado hasta que termines.",
+      "Consigue el bronce, la plata y el oro de cada recorrido: la primera vez dan &e¤50&f, &e¤100&f y &e¤200&f. La primera carrera de cada día da &e¤30&f.",
+      "Al llegar, compara tu tiempo con tu mejor marca y con el récord del servidor. Los mejores tiempos están en &e/contrarreloj marcas&f."
+     ]
+    }
+   ]
+  },
+  {
    "id": "guardia-rumores-rango",
    "version": "2.2",
    "resumen": "la guardia de la fortaleza, historia semanal y amigos con solicitud",

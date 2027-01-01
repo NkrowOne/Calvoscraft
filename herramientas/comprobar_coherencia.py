@@ -291,6 +291,7 @@ def contadas():
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
         ("bebida del Party Club Sahur", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
         ("recados", valor("Recados.java", "PAGA") + valor("Recados.java", "PAGA_LARGO"), "vecinos", "recados"),
+        ("Carnaval, por parte", sorted({e["historia"]["paga"] for f in datos("fiestas")["fiestas"] for e in f["ediciones"] if f["clave"] == "carnaval"}), None, "carnaval"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
         ("encargo del día", valor("Encargos.java", "PAGA"), "monedas", None),
         ("misiones de la semana", valor("Semana.java", "PAGA") + valor("Semana.java", "EXTRA"), "misiones-semana", None),
@@ -363,6 +364,8 @@ def ordenes():
     lista = re.search(r"for \(String nombre : new String\[\] \{(.*?)\}\)", s, re.S)[1]
     ven = {n: set() for n in re.findall(r'"([^"]+)"', lista)}
     ven |= {m[1]: set(re.findall(r'"([^"]+)"', m[2])) for m in re.finditer(r'VISIBLES\.put\("([^"]+)", Set\.of\((.*?)\)\)', s)}
+    partes = re.search(r"Fiestas\.claves\(\)\.forEach\(f -> VISIBLES\.put\(f, Set\.of\((.*?)\)\)\)", s)[1]
+    ven |= {f["clave"]: set(re.findall(r'"([^"]+)"', partes)) for f in datos("fiestas")["fiestas"]}
     ocultas = {m[1]: set(re.findall(r'"([^"]+)"', m[2])) for m in re.finditer(r'Map\.entry\("([^"]+)", Set\.of\((.*?)\)\)', s)}
     return ven, ocultas
 

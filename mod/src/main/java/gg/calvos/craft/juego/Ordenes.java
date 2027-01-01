@@ -33,7 +33,7 @@ public final class Ordenes {
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
-		Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("contrarreloj", Set.of("ver", "volver")), Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion", "invitado")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino", "aceptar", "tienda")),
 		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "materiales", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "pinchar", "botella", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
@@ -53,11 +53,13 @@ public final class Ordenes {
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa"));
+		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa", "invitar"));
+		VISIBLES.put("contrarreloj", Set.of("tejados", "rio", "marcas", "salir"));
 		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "fotos", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
 		VISIBLES.put("mercado", Set.of("encargos", "pedir"));
 		VISIBLES.put("misiones", Set.of("recados"));
+		Fiestas.claves().forEach(f -> VISIBLES.put(f, Set.of("recuperar")));
 		VISIBLES.put("rumor", Set.of("seguir", "dejar", "otro"));
 		VISIBLES.put("taller", Set.of("reparar", "aspectos", "armas", "feria", "vitrina"));
 		VISIBLES.put("monedas", Set.of("estatua", "premios", "ganar"));
@@ -77,6 +79,7 @@ public final class Ordenes {
 		costumbre("base", "bases", "proteger", "proteccion", "protector", "torreta", "torretas", "atril", "centinela");
 		costumbre("amigos", "amigo", "amistad", "amistades", "solicitudes", "friend", "friends");
 		costumbre("amigos llamar", "llamar", "llamada", "telefono", "call");
+		costumbre("amigos invitar", "invitados", "invitado", "traeaunamigo", "referidos", "referido", "refer", "padrino", "apadrinar");
 		costumbre("juegos invitar", "invitar", "invitacion", "invite");
 		costumbre("parcela permisos", "permisos", "permiso", "permitir", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");
@@ -118,6 +121,7 @@ public final class Ordenes {
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");
+		costumbre("contrarreloj", "contrareloj", "crono", "cronometro", "carreras", "parkour", "tejados");
 		costumbre("juegos reglas guardia", "guardia", "guardias", "fortaleza", "oleadas");
 		costumbre("globo", "carga", "globodecarga", "airdrop", "suministros");
 		costumbre("concurso", "concursos", "obras", "votar", "obra", "contest");
@@ -178,7 +182,7 @@ public final class Ordenes {
 			return true;
 		}
 		if (padre instanceof RootCommandNode) {
-			return VISIBLES.containsKey(parte.getName()) && !(parte.getName().equals("voicechat") && quien.getPlayer() != null && Bedrock.es(quien.getPlayer()));
+			return VISIBLES.containsKey(parte.getName()) && !Fiestas.fuera(parte.getName()) && !(parte.getName().equals("voicechat") && quien.getPlayer() != null && Bedrock.es(quien.getPlayer()));
 		}
 		Set<String> sirven = VISIBLES.getOrDefault(padre.getName(), Set.of());
 		return sirven.isEmpty() || sirven.contains(parte.getName());
@@ -189,7 +193,7 @@ public final class Ordenes {
 	 * En Bedrock no hace falta, y ahí sí se vería.
 	 */
 	public static boolean guarda(CommandNode<?> orden, CommandSourceStack quien) {
-		return !admin(quien) && PARTES_OCULTAS.containsKey(orden.getName()) && !VISIBLES.getOrDefault(orden.getName(), Set.of()).isEmpty()
+		return !admin(quien) && (PARTES_OCULTAS.containsKey(orden.getName()) || Fiestas.claves().contains(orden.getName())) && !VISIBLES.getOrDefault(orden.getName(), Set.of()).isEmpty()
 			&& !(quien.getPlayer() != null && Bedrock.es(quien.getPlayer()));
 	}
 
@@ -201,7 +205,7 @@ public final class Ordenes {
 	private static boolean vale(String raiz, String parte) {
 		Set<String> sirven = VISIBLES.get(raiz);
 		return OCULTOS.contains(raiz) || sirven != null && (sirven.isEmpty() || parte.isEmpty() || sirven.contains(parte))
-			|| PARTES_OCULTAS.getOrDefault(raiz, Set.of()).contains(parte);
+			|| PARTES_OCULTAS.getOrDefault(raiz, Set.of()).contains(parte) || Fiestas.claves().contains(raiz) && Fiestas.PARTES.contains(parte);
 	}
 
 	/** Antes de ejecutar lo que ha escrito un jugador. @return si ya está atendido */
@@ -232,7 +236,8 @@ public final class Ordenes {
 			}
 			return true;
 		}
-		String parecido = parecido(raiz, VISIBLES.keySet());
+		CommandNode<CommandSourceStack> todos = quien.getServer().getCommands().getDispatcher().getRoot();
+		String parecido = parecido(raiz, VISIBLES.keySet().stream().filter(v -> todos.getChild(v) == null || todos.getChild(v).canUse(quien)).toList());
 		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");
 		j.sendSystemMessage(parecido == null
 			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(" ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))

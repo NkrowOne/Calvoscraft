@@ -197,7 +197,7 @@ final class Votacion {
 		int premio = this.premio(j);
 		var linea = Texto.destacado("evento", (this.otra() ? "&f&l¿Otra partida? &fVota un juego. " : "&f&lJuegos del Calvo&f: vota el próximo juego. ") + (premio == 0 || this.otra() ? "" : "Gana hasta &e¤" + premio + "&f. "));
 		for (Tipo k : this.opciones) {
-			linea.append(Texto.boton("&a[" + k.nombre + "]", "/juegos votar " + k.clave(), "&f" + k.reglas + "\n&7Al votar, participas")).append(" ");
+			linea.append(Texto.boton("&a[" + k.nombre + "]", "/juegos votar " + k.clave(), "&f" + k.reglas() + "\n&7Al votar, participas")).append(" ");
 		}
 		j.sendSystemMessage(linea);
 	}
@@ -245,7 +245,7 @@ final class Votacion {
 		for (int i = 0; i < this.opciones.size(); i++) {
 			Tipo k = this.opciones.get(i);
 			String cual = TARJETA + ":" + i;
-			l.add(new Formularios.Boton("§f" + k.nombre + "\n§r" + k.breve, AvisosBedrock.figura("juego_" + k.clave()), () -> Juegos.contestar(j, cual, true)));
+			l.add(new Formularios.Boton("§f" + k.nombre + "\n§r" + k.breve(), AvisosBedrock.figura("juego_" + k.clave()), () -> Juegos.contestar(j, cual, true)));
 		}
 		l.add(new Formularios.Boton("§fAhora no", "ui/cancel", () -> Juegos.contestar(j, TARJETA, false)));
 		l.add(AvisosBedrock.perfil(j));
@@ -261,7 +261,7 @@ final class Votacion {
 		for (int i = 0; i < this.opciones.size(); i++) {
 			Tipo k = this.opciones.get(i);
 			int cual = i;
-			l.add(new VotacionPayload.Opcion(k.clave(), k.nombre, k.breve, this.votos.entrySet().stream().filter(e -> e.getValue() == cual).map(Map.Entry::getKey).toList()));
+			l.add(new VotacionPayload.Opcion(k.clave(), k.nombre, k.breve(), this.votos.entrySet().stream().filter(e -> e.getValue() == cual).map(Map.Entry::getKey).toList()));
 		}
 		return new VotacionPayload(
 			muestra, this.otra(), !Viajes.estaEnCasa(j), this.hacenFalta(), this.premio(j), Math.max(1, quedan), this.dura(), this.votos.getOrDefault(j.getUUID(), -1), l, this.papeletas, this.sale

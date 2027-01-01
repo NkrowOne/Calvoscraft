@@ -785,7 +785,7 @@ def dibujos(g, raiz):
         for corto in ("", "_c"):
             shutil.copyfile(texturas / f"gui/escena/{cual}{corto}.png", g.BEDROCK / f"{UI}e/{cual}{corto}.png")
     for ruta in sorted((texturas / "gui/foto").glob("*.png")):
-        if ruta.stem.startswith(("mueble_", "juego_")):
+        if ruta.stem.startswith(("mueble_", "juego_", "crono_")):
             continue
         nombre, foto = ruta.stem, Image.open(ruta).convert("RGB")
         largo = FOTO - len(f"{UI}f/")

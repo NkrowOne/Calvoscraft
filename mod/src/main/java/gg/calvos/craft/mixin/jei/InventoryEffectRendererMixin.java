@@ -7,10 +7,12 @@ import mezz.jei.common.gui.InventoryEffectRenderer;
 import mezz.jei.common.util.ImmutableRect2i;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+@Pseudo
 @Mixin(value = InventoryEffectRenderer.class, remap = false)
 abstract class InventoryEffectRendererMixin {
 	/** La lista de objetos deja sitio a los efectos donde están ahora. */

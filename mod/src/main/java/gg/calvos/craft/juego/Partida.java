@@ -1,7 +1,9 @@
 package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Boceto;
 import gg.calvos.craft.ciudad.Llamarada;
 import gg.calvos.craft.ciudad.Utileria;
@@ -39,6 +41,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -67,19 +70,27 @@ abstract class Partida {
 
 		final String escenario;
 		final String nombre;
-		final String reglas;
-		/** Lo mismo en 30 letras: es lo que cabe en grande, bajo la cuenta atrás, en una ventana pequeña. */
-		final String breve;
+		private final String siempre, corto;
 		final BossEvent.BossBarColor color;
 		private final Function<ServerLevel, Partida> crear;
 
 		Tipo(String escenario, String nombre, String reglas, String breve, BossEvent.BossBarColor color, Function<ServerLevel, Partida> crear) {
 			this.escenario = escenario;
 			this.nombre = nombre;
-			this.reglas = reglas;
-			this.breve = breve;
+			this.siempre = reglas;
+			this.corto = breve;
 			this.color = color;
 			this.crear = crear;
+		}
+
+		/** Cómo se juega. Durante una fiesta puede ser de otra manera (ver {@link Fiestas}). */
+		String reglas() {
+			return Fiestas.reglas(this, this.siempre);
+		}
+
+		/** Lo mismo en 30 letras: es lo que cabe en grande, bajo la cuenta atrás, en una ventana pequeña. */
+		String breve() {
+			return Fiestas.breve(this, this.corto);
 		}
 
 		/** En qué hueco del mundo está. Las estructuras no escriben el aire: cuando un escenario cambia de forma, estrena hueco. Del 0 al 6 ya no se usan, y el 8 tampoco. */
@@ -823,6 +834,7 @@ abstract class Partida {
 		void recoger() {
 			this.fuegos.stream().filter(f -> f.llama != null).forEach(f -> f.llama.quitar());
 			this.fuegos.clear();
+			TituloVisible.ocultar(List.of());
 		}
 
 		/** En el suelo de la sartén y con sitio delante: nadie empieza con la cara en una patata frita. */
@@ -849,12 +861,51 @@ abstract class Partida {
 			return objeto(Items.WOODEN_SHOVEL, "&fEspátula", "&7Aparta a quien se acerque. Si te pasan la patata, golpea para soltarla");
 		}
 
+		// --- En Carnaval, todos con la misma máscara y una patata en la mano: hay que descubrir quién lleva la que quema.
+
+		/** Cada cuánto echa humo quien la lleva, si van con máscara. */
+		private static final int SENAL = 50;
+		private final boolean mascaras = Fiestas.regla(Tipo.PATATA, "mascaras");
+
+		/** Entre dos no hay nada que descubrir: se ve como siempre. */
+		private boolean aEscondidas() {
+			return this.mascaras && this.vivos().size() > 2;
+		}
+
+		/** La misma para todos: si alguien juega sin los gráficos del servidor, una cabeza que también ve él. */
+		private ItemStack mascara() {
+			boolean dibujada = this.todos.stream().allMatch(p -> PaqueteRecursos.tiene(p.j) || Bedrock.es(p.j));
+			ItemStack i = objeto(dibujada ? Items.PAPER : Items.PIGLIN_HEAD, "&dMáscara", "&7La llevan todos");
+			if (dibujada) {
+				i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, Fiestas.mascara()));
+			}
+			return i;
+		}
+
+		private void disfrazar(Jugador p) {
+			p.j.setItemSlot(EquipmentSlot.HEAD, this.mascara());
+			EquipmentSlot[] huecos = {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+			Item[] prendas = {Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS};
+			for (int k = 0; k < 3; k++) {
+				ItemStack i = objeto(prendas[k], "&dDisfraz", "&7El mismo para todos");
+				i.set(DataComponents.DYED_COLOR, new DyedItemColor(0x3A2A66));
+				p.j.setItemSlot(huecos[k], i);
+			}
+		}
+
+		@Override
+		void equipar(Jugador p) {
+			p.j.getInventory().setItem(0, this.mascaras ? objeto(Items.BAKED_POTATO, "&fPatata templada", "&7Esta no quema. Aparta con ella a quien se acerque") : this.arma());
+		}
+
 		private void dar(Jugador p, Jugador de) {
 			this.llevan.put(p, this.t);
 			this.deQuien.put(p, de);
 			p.j.getInventory().setItem(0, objeto(Items.BAKED_POTATO, "&c&lPatata caliente", "&7Golpea a alguien para pasársela"));
-			p.j.setItemSlot(EquipmentSlot.HEAD, objeto(Items.TNT, "&cMecha", "&7Le queda poco"));
-			p.j.addEffect(new MobEffectInstance(MobEffects.GLOWING, MECHA + 40, 0, false, false));
+			if (!this.aEscondidas()) {
+				p.j.setItemSlot(EquipmentSlot.HEAD, objeto(Items.TNT, "&cMecha", "&7Le queda poco"));
+				p.j.addEffect(new MobEffectInstance(MobEffects.GLOWING, MECHA + 40, 0, false, false));
+			}
 			p.j.addEffect(new MobEffectInstance(MobEffects.SPEED, MECHA + 40, 2, false, false));
 			Juegos.titulo(p.j, "&c&l¡La patata!", "&fGolpea a alguien para pasársela", 0, 25, 8);
 			Juegos.sonar(p.j, SoundEvents.TNT_PRIMED, 0.9F, 1.2F);
@@ -863,7 +914,7 @@ abstract class Partida {
 		private void quitar(Jugador p) {
 			this.llevan.remove(p);
 			this.deQuien.remove(p);
-			p.j.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+			p.j.setItemSlot(EquipmentSlot.HEAD, this.mascaras ? this.mascara() : ItemStack.EMPTY);
 			p.j.removeEffect(MobEffects.GLOWING);
 			this.equipar(p);
 			this.correr(p);
@@ -878,6 +929,10 @@ abstract class Partida {
 		void tick() {
 			if (this.t == 1) {
 				this.vivos().forEach(this::correr);
+				if (this.mascaras) {
+					this.vivos().forEach(this::disfrazar);
+					TituloVisible.ocultar(this.vivos().stream().map(p -> p.j.getUUID()).toList());
+				}
 			}
 			this.arder();
 			this.llevan.keySet().removeIf(p -> !p.vivo);
@@ -903,11 +958,14 @@ abstract class Partida {
 					this.nivel.playSound(null, p.j.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1.2F, faltan > 60 ? 1 : 1.6F);
 				}
 			}
-			if (this.t % 3 == 0) {
+			boolean aEscondidas = this.aEscondidas();
+			if (aEscondidas ? this.t % SENAL < 8 && this.t % 4 == 0 : this.t % 3 == 0) {
 				// El humo la señala también en Bedrock, donde no se ve el brillo.
 				for (Jugador p : this.llevan.keySet()) {
 					Vec3 c = p.j.position().add(0, 2.5, 0);
-					this.polvo(ParticleTypes.FLAME, c, 3, 0.15, 0.2, 0.01);
+					if (!aEscondidas) {
+						this.polvo(ParticleTypes.FLAME, c, 3, 0.15, 0.2, 0.01);
+					}
 					this.polvo(ParticleTypes.LARGE_SMOKE, c, 2, 0.12, 0.3, 0.01);
 				}
 			}
@@ -976,6 +1034,9 @@ abstract class Partida {
 			int s = (this.explota - this.t + 19) / 20;
 			if (this.llevan.containsKey(p)) {
 				return "&c&lExplota en " + s + " &f· Golpea a alguien";
+			}
+			if (this.aEscondidas()) {
+				return (this.llevan.size() == 1 ? "&fAlguien lleva la patata" : "&f" + this.llevan.size() + " llevan la patata") + " &7· &f" + s;
 			}
 			List<String> l = this.llevan.keySet().stream().limit(3).map(Jugador::nombre).toList();
 			return "&fLa patata: &c" + String.join("&f, &c", l) + " &7· &f" + s;

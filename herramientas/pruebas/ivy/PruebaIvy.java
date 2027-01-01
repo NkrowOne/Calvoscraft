@@ -17,6 +17,9 @@ public final class PruebaIvy {
 		Set<String> visibles = new TreeSet<>();
 		String lista = ordenes.substring(ordenes.indexOf("for (String nombre : new String[] {"), ordenes.indexOf("costumbre(\"ciudad\""));
 		Pattern.compile("\"([^\"]+)\"").matcher(lista.replaceAll("Set\\.of\\([^)]*\\)", "")).results().forEach(m -> visibles.add(SaberIvy.normalizar(m.group(1))));
+		// Cada fiesta del año tiene el suyo.
+		com.google.gson.JsonParser.parseString(Files.readString(repo.resolve("mod/src/main/resources/calvoscraft/fiestas.json"))).getAsJsonObject().getAsJsonArray("fiestas")
+			.forEach(f -> visibles.add(SaberIvy.normalizar(f.getAsJsonObject().get("clave").getAsString())));
 		Map<String, String> valores = new HashMap<>();
 		for (String v : List.of("encargo", "tirada", "dias", "horas", "mediana", "grande")) {
 			valores.put(v, "1");

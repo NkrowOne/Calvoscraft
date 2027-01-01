@@ -538,10 +538,10 @@ public final class Carga {
 		if (!abierto) {
 			abierto = true;
 			falta = RECOGIDA;
-			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
+			int cobra = Marcador.sumar(j.getUUID(), MONEDAS, "Globo de carga");
 			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> {
 				Semana.sumar(x, "globo", 1);
-				int suyo = x != j && PELEAN.contains(x.getUUID()) ? Marcador.carga(x.getUUID(), MONEDAS) : 0;
+				int suyo = x != j && PELEAN.contains(x.getUUID()) ? Marcador.sumar(x.getUUID(), MONEDAS, "Globo de carga") : 0;
 				if (suyo > 0) {
 					x.sendSystemMessage(Texto.aviso("&aHas ayudado a conseguir la carga del globo. &e+¤" + suyo));
 				}

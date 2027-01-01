@@ -34,6 +34,7 @@ import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Caza;
 import gg.calvos.craft.juego.Concurso;
 import gg.calvos.craft.juego.Construir;
+import gg.calvos.craft.juego.Contrarreloj;
 import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Deshacer;
@@ -48,9 +49,11 @@ import gg.calvos.craft.juego.Explora;
 import gg.calvos.craft.juego.Ganadores;
 import gg.calvos.craft.juego.Feria;
 import gg.calvos.craft.juego.Fiesta;
+import gg.calvos.craft.juego.Fiestas;
 import gg.calvos.craft.juego.Mareo;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
+import gg.calvos.craft.juego.Invitados;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
@@ -209,6 +212,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Amigos.registrar();
 		AccesoLauncher.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
+		Contrarreloj.registrar();
 		Carga.registrar();
 		Cabecillas.registrar();
 		Tesoros.registrar();
@@ -293,10 +297,12 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Economia.tick(s);
 			Recuento.tick(s);
 			Misiones.tick(s);
+			Fiestas.tick(s);
 			Zonas.tick(s);
 			Prueba.tick(s); // Antes de los que guardan el inventario.
 			Obra.tick(s);
 			Juegos.tick(s);
+			Contrarreloj.tick();
 			Carga.tick(s);
 			Concurso.tick(s);
 			Paseo.tick(s);
@@ -314,6 +320,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
+			Invitados.tick(s);
 			Rango.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);

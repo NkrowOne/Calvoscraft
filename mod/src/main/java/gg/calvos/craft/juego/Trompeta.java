@@ -136,7 +136,7 @@ public final class Trompeta {
 				return true;
 			}
 			boolean pedido = Recorrido.sigue(j, Recorrido.Sello.TROMPETA);
-			if (!PROPUESTO.add(j.getUUID()) && !pedido) {
+			if (!pedido && (Fiestas.primero(j, vecino) || !PROPUESTO.add(j.getUUID()))) {
 				return false;
 			}
 			propone(j);

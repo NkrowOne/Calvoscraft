@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Las misiones de los vecinos: cada historia son cinco capítulos y cada capítulo, una misión. Lo que piden está en calvoscraft/misiones.json
  * y lo que cuentan al terminar, en vecinos.json. Se lleva una a la vez y se completan como mucho cuatro al día.
- * Con los mismos pasos funcionan los capítulos de la historia semanal ({@link Serie}) y los recados largos ({@link Recados}): cada uno es un {@link Cometido}.
+ * Con los mismos pasos funcionan los capítulos de la historia semanal ({@link Serie}), los recados largos ({@link Recados}) y las historias de {@link Fiestas}: cada uno es un {@link Cometido}.
  * Aquí se decide qué cuenta y cuándo; cómo se ve está en {@link MenuMisiones} y {@link Seguimiento}.
  */
 public final class Misiones {
@@ -64,6 +64,9 @@ public final class Misiones {
 		List<String> opciones, sitios, tramos;
 		int n, segundos;
 		boolean noche, sinsaltar;
+		/** Solo en una fiesta: por dónde va un rastro, en puntos «x, z», y los trozos que hay que recoger (ver {@link Fiestas}). */
+		List<double[]> camino;
+		List<Fiestas.Trozo> trozos;
 
 		boolean es(String cual) {
 			return this.tipo.equals(cual);
@@ -95,6 +98,8 @@ public final class Misiones {
 	/** Los de la historia semanal y los recados dicen además quién los encarga y lo que cuenta al terminar; los de un vecino están en su historia. */
 	static final class Capitulo {
 		String titulo, pide, quien, ofrece, despues;
+		/** En una fiesta, con qué recibe a quien vuelve con todo hecho. */
+		String listo;
 		List<Paso> pasos = List.of();
 		List<Entrega> entrega = List.of();
 	}
@@ -117,6 +122,11 @@ public final class Misiones {
 
 		boolean recado() {
 			return this.clave.startsWith(Recados.CLAVE);
+		}
+
+		/** De la historia de una fiesta del año. */
+		boolean deFiesta() {
+			return this.clave.startsWith(Fiestas.CLAVE);
 		}
 
 		boolean ultimo() {
@@ -166,6 +176,8 @@ public final class Misiones {
 		HISTORIAS.forEach((quien, h) -> h.capitulos.forEach(c -> comprobar(quien, c)));
 		Serie.capitulos().forEach(c -> comprobar(c.quien, c));
 		Recados.largos().forEach(c -> comprobar(c.quien, c));
+		Fiestas.preparar();
+		Fiestas.capitulos().forEach(c -> comprobar(c.quien, c));
 	}
 
 	private static void comprobar(String quien, Capitulo c) {
@@ -234,7 +246,7 @@ public final class Misiones {
 
 	/** Lo siguiente que hay con esa clave, o null si está terminado, aún no ha llegado o ya no existe. */
 	static Cometido cometido(UUID id, String clave) {
-		return clave.equals(Serie.CLAVE) ? Serie.toca(id) : clave.startsWith(Recados.CLAVE) ? Recados.cometido(clave) : propio(id, clave);
+		return clave.equals(Serie.CLAVE) ? Serie.toca(id) : clave.startsWith(Fiestas.CLAVE) ? Fiestas.cometido(id, clave) : clave.startsWith(Recados.CLAVE) ? Recados.cometido(clave) : propio(id, clave);
 	}
 
 	/** El siguiente capítulo de la historia de ese vecino, o null si no tiene o ya está terminada. */
@@ -252,6 +264,10 @@ public final class Misiones {
 		Cometido activo = enMarcha(id);
 		if (activo != null && activo.quien.equals(vecino)) {
 			return activo;
+		}
+		Cometido fiesta = Fiestas.toca(id);
+		if (fiesta != null && fiesta.quien.equals(vecino)) {
+			return fiesta;
 		}
 		Cometido semanal = Serie.toca(id);
 		return semanal != null && semanal.quien.equals(vecino) ? semanal : propio(id, vecino);
@@ -286,7 +302,7 @@ public final class Misiones {
 		if (activo != null) {
 			return marcha(j).lista ? Estado.LISTA : Estado.EN_MARCHA;
 		}
-		return m.recado() || quedanHoy(j.getUUID()) > 0 ? Estado.DISPONIBLE : Estado.NADA;
+		return m.recado() || m.deFiesta() || quedanHoy(j.getUUID()) > 0 ? Estado.DISPONIBLE : Estado.NADA;
 	}
 
 	private static Marcha marcha(ServerPlayer j) {
@@ -476,6 +492,9 @@ public final class Misiones {
 		m.saltos = contador(j, "salta");
 		m.sitio = j.position();
 		MARCHAS.put(j.getUUID(), m);
+		if (p.es("trozos")) { // Se recogen todos de una vez: al empezar otra vez, vuelven a estar los que tenía.
+			Parcelas.cambiar(j.getUUID(), c -> c.avance = 0);
+		}
 		Seguimiento.avisar(j);
 	}
 
@@ -529,6 +548,9 @@ public final class Misiones {
 		UUID id = j.getUUID();
 		String v = activa(id);
 		if (v == null) {
+			if (Fiestas.hablar(j, quien)) {
+				return "";
+			}
 			if (conocido && !EN_SU_TIENDA.contains(quien) && estado(j, quien) == Estado.DISPONIBLE) {
 				MenuMisiones.abrir(j, quien);
 				return "";
@@ -596,6 +618,12 @@ public final class Misiones {
 		j.sendSystemMessage(Texto.aviso("&f" + que));
 	}
 
+	/** El último paso ha terminado él solo, sin nadie a quien volver a ver: se da por hecho y se cobra. */
+	static Cobro concluir(ServerPlayer j) {
+		Parcelas.cambiar(j.getUUID(), c -> c.paso++);
+		return entregar(j);
+	}
+
 	/** Entrega lo que pedía, cobra y escucha cómo sigue la historia. @return lo que ha cobrado, o null si falta algo */
 	static Cobro entregar(ServerPlayer j) {
 		UUID id = j.getUUID();
@@ -626,6 +654,9 @@ public final class Misiones {
 			if (m.recado()) {
 				Recados.apuntar(c, m.clave);
 				Parcelas.anotar("Recados", paga);
+			} else if (m.deFiesta()) { // No gasta los capítulos de ese día.
+				c.capitulos.put(m.clave, m.n + 1);
+				Parcelas.anotar("Fiestas", paga);
 			} else {
 				c.capitulos.put(m.clave, m.n + 1);
 				Parcelas.anotar("Misiones", paga);
@@ -643,7 +674,7 @@ public final class Misiones {
 		MARCHAS.remove(id);
 		vuelta.forEach(i -> Baul.entregar(j, i));
 		if (fin && !m.deSerie()) {
-			Baul.entregar(j, premio(j, m.quien));
+			Baul.entregar(j, m.deFiesta() ? Fiestas.objeto(j, m.clave) : premio(j, m.quien));
 		}
 		Mercado.asentar(j);
 		celebrar(j, m, fin);
@@ -657,15 +688,15 @@ public final class Misiones {
 			j.level().sendParticles(fin ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, fin ? 60 : 16, 0.5, 0.6, 0.5, fin ? 0.3 : 0);
 		}
 		// Queda escrito, por si se cierra el menú sin leerlo.
-		String premio = !fin ? "" : m.deSerie() ? "&f, &e" + Serie.TIRADAS + " tiradas gratis &fy el título &e«" + Serie.TITULO.nombre() + "»" : " &fy &e" + HISTORIAS.get(m.quien).premio;
-		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : m.recado() ? "Recado completado" : "Capítulo completado") + ": &e¤" + m.paga + premio + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
+		String premio = !fin ? "" : m.deSerie() ? "&f, &e" + Serie.TIRADAS + " tiradas gratis &fy el título &e«" + Serie.TITULO.nombre() + "»" : " &fy &e" + (m.deFiesta() ? Fiestas.nombre(m.clave) : HISTORIAS.get(m.quien).premio);
+		j.sendSystemMessage(Texto.aviso("&f" + (fin ? "Historia completada" : m.recado() ? "Recado completado" : m.deFiesta() ? "Parte completada" : "Capítulo completado") + ": &e¤" + m.paga + premio + "&f. Ahora tienes &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 		Seguimiento.avisar(j);
 		if (!fin) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.7F, 1.2F);
 			return;
 		}
 		sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.6F, 1);
-		Discord.ivy("📖 **" + j.getGameProfile().name() + "** ha completado la historia " + (m.deSerie() ? "semanal, «" + Serie.titulo() + "»" : "de " + Vecinos.nombre(m.quien)));
+		Discord.ivy("📖 **" + j.getGameProfile().name() + "** ha completado la historia " + (m.deSerie() ? "semanal, «" + Serie.titulo() + "»" : m.deFiesta() ? "de " + Fiestas.nombre() : "de " + Vecinos.nombre(m.quien)));
 	}
 
 	/** Lo que lleva en la cabeza ese vecino. Quien no ve los modelos propios recibe un gorro teñido de su color. Ninguno protege. */
@@ -715,6 +746,9 @@ public final class Misiones {
 		boolean lista = paso(id) == null && !Obra.activa(j) && todo(j, activo.capitulo);
 		if (lista && !m.lista) {
 			sonar(j, SoundEvents.PLAYER_LEVELUP, 0.6F, 1.4F);
+		}
+		// Quien acaba de acertar una pregunta ya está con el vecino.
+		if (lista && !m.lista && !(activo.capitulo.entrega.isEmpty() && !activo.capitulo.pasos.isEmpty() && activo.capitulo.pasos.getLast().es("adivina"))) {
 			avisar(j, (!activo.capitulo.entrega.isEmpty() ? "&aYa tienes todos los objetos. " : activo.recado() ? "&aRecado cumplido. " : "&aMisión cumplida. ") + "&fVuelve con " + corto(activo.quien));
 		}
 		m.lista = lista;
@@ -763,6 +797,12 @@ public final class Misiones {
 					return;
 				}
 			}
+			case "rastro" -> sumar(j, Fiestas.rastrear(j, p, llevo(j)));
+			case "trozos" -> {
+				int antes = m.punto;
+				m.punto = Fiestas.recoger(j, p, antes);
+				sumar(j, Integer.bitCount(m.punto) - Integer.bitCount(antes));
+			}
 			case "carrera" -> {
 				if (Lugares.dentro(j, p.sitios.get(m.punto))) {
 					if (++m.punto == p.sitios.size()) {
@@ -788,6 +828,9 @@ public final class Misiones {
 		}
 		int lleva = llevo(j);
 		if (p.n > 0 && lleva >= p.n) {
+			if (p.dice != null && !p.es("habla")) {
+				contar(j, p.dice);
+			}
 			hecho(j);
 		} else if (lleva != m.visto) {
 			if (m.visto >= 0) {
@@ -817,6 +860,7 @@ public final class Misiones {
 		}
 		Seguimiento.salir(j.getUUID());
 		Semana.salir(j.getUUID());
+		Fiestas.salir(j.getUUID());
 	}
 
 	/** Para arreglar a mano lo que haga falta: cuántos capítulos lleva con ese vecino, o de la historia semanal. */
