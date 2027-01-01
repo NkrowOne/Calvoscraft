@@ -171,6 +171,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private final Map<String, String> marcas;
 	/** Si es «Mi perfil», quien reparte sus botones en pestañas; si no, null. */
 	private final PerfilPropio perfil;
+	private final PasaportePropio pasaporte;
 	/** Si se elige a un jugador, la lista que cambia mientras se escribe; si no, null. */
 	private BusquedaPropia busqueda;
 	private DialogControlSet controles;
@@ -201,6 +202,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.marcas = Marca.leer(datos.common().title());
 		this.tinte = this.marcas.containsKey("peligro") || plano(datos.common().title()).startsWith("¿Seguro") ? Tinte.ALERTA : Tinte.por(this.marcas.get("figura"));
 		this.perfil = this.marcas.containsKey("perfil") ? new PerfilPropio(this, this.marcas) : null;
+		this.pasaporte = this.marcas.containsKey("pasaporte") ? new PasaportePropio(this, this.marcas) : null;
 	}
 
 	List<Boton> botones() {
@@ -481,9 +483,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	private void pintarPanel(Pintor p) {
 		this.sitio = p.ancho;
-		if (this.perfil != null) {
+		if (this.perfil != null || this.pasaporte != null) {
 			p.caja(0, 0, p.ancho, p.alto, 0, VELO);
-			float[] q = this.perfil.pintar(p, this.salida);
+			float[] q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
 			this.panelX = q[0];
 			this.panelY = q[1];
 			this.panelW = q[2];
@@ -1750,6 +1752,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void onPress(InputWithModifiers e) {
+			if (VentanaPropia.this.pasaporte != null && VentanaPropia.this.pasaporte.pulsar(this)) {
+				return;
+			}
 			if (VentanaPropia.this.perfil == null || !VentanaPropia.this.perfil.pulsar(this)) {
 				this.elegir();
 			}

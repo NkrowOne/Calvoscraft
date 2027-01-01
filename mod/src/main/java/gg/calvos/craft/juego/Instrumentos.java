@@ -43,7 +43,7 @@ public final class Instrumentos {
 
 	static void abrir(ServerPlayer j) {
 		String frase = Vecinos.fraseTienda(j, CLAVE);
-		abrir(j, null, frase.isEmpty() ? "Elige uno y pruébalo." : frase);
+		abrir(j, null, Trompeta.rebaja(j.getUUID()) ? "Lo prometido: ¤" + Trompeta.DESCUENTO + " menos." : frase.isEmpty() ? "Elige uno y pruébalo." : frase);
 	}
 
 	/** Con ese instrumento a la vista, o el primero. */
@@ -85,6 +85,8 @@ public final class Instrumentos {
 		String pega = o.como() != null || Feria.tiene(j.getUUID(), o) ? "Este instrumento no se puede probar." : Prueba.empezar(j, o);
 		if (pega != null) {
 			ficha(j, clave, "&c" + pega);
+		} else {
+			Concierto.ponerse(j, o);
 		}
 	}
 
@@ -141,7 +143,7 @@ public final class Instrumentos {
 
 	private static final class Tienda extends Bazar.Tiendas {
 		private static final List<List<String>> FAMILIAS = List.of(
-			List.of("guitarra", "electrica", "violin", "keytar", "acordeon"),
+			List.of("guitarra", "electrica", "piano", "violin", "keytar", "acordeon"),
 			List.of("trompeta", "saxofon", "gaita", "silbato", "bocina"),
 			List.of("tambor", "maracas", "pandereta", "triangulo", "castanuelas", "cencerro"));
 
@@ -196,6 +198,7 @@ public final class Instrumentos {
 					this.contestar(pega);
 				} else {
 					j.closeContainer();
+					Concierto.ponerse(j, o);
 				}
 			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, "jukebox", j -> {
 				Feria.oir(j, o);

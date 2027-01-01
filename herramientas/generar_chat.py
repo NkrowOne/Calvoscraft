@@ -42,6 +42,7 @@ TITULO = {
     "bolsillo": ("Bolsillo roto", 0xFFD66E), "brillo": ("Brillo propio", 0xFFF3B0), "leyenda": ("Leyenda calva", 0xE0A6FF), "pelon": ("Pelón", 0xFFC93C),
     "lobo": ("Lobo de mar", 0xFF8A80), "maquina": ("Máquina", 0xFF8AC4), "currante": ("Currante", 0x9BE36B),
     "domadragones": ("Domadragones", 0x62E0AE), "guardian": ("Guardián", 0x7FD6FF), "buenapersona": ("Buena persona", 0xFFC2D6),
+    "casa": ("De la casa", 0xFFA873),
 }
 
 

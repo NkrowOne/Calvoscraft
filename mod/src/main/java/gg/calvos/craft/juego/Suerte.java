@@ -621,6 +621,9 @@ public final class Suerte {
 				return;
 			}
 			dar(t, "Premios de la rueda");
+			if (j != null) {
+				Recorrido.hecho(j, Recorrido.Sello.CASINO);
+			}
 			if (que == 0) {
 				cartel(nivel, "&f&lSUERTE\n&fla próxima vez", 2, arriba);
 				if (j != null) {

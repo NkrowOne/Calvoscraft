@@ -3,8 +3,10 @@ package gg.calvos.craft.mixin;
 import gg.calvos.craft.juego.Bases;
 import gg.calvos.craft.juego.Jornal;
 import gg.calvos.craft.juego.Proteccion;
+import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Rehechos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -34,6 +36,9 @@ abstract class BlockItemMixin {
 			Rehechos.puesto(nivel, donde.getClickedPos(), donde.getPlayer());
 			Jornal.puesto(nivel, donde.getClickedPos(), donde.getPlayer());
 			Bases.puesto(nivel, donde.getClickedPos(), donde.getPlayer());
+			if (donde.getPlayer() instanceof ServerPlayer j) {
+				Recorrido.puesto(j, nivel, donde.getClickedPos());
+			}
 		}
 	}
 }

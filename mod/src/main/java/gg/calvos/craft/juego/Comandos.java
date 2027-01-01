@@ -164,6 +164,7 @@ public final class Comandos {
 		);
 		d.register(literal("tumba").executes(c -> con(c, (j, x) -> MuertesSeguidas.ver(j))));
 		MenuBase.registrar(d);
+		Recorrido.ordenes(d);
 		Deshacer.registrar(d);
 		d.register(
 			literal("novedades").executes(c -> con(c, (j, x) -> Novedades.abrir(j, 1)))

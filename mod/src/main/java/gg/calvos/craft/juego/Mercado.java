@@ -347,6 +347,7 @@ public final class Mercado {
 			c.diaVenta = Economia.hoy();
 		});
 		Semana.sumar(j, "ventas", p.paga);
+		Recorrido.hecho(j, Recorrido.Sello.MERCADO);
 		asentar(j);
 		Armeria.llega(p.item);
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F);
@@ -377,7 +378,6 @@ public final class Mercado {
 		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
 			return;
 		}
-		Seguimiento.paso(j, Seguimiento.MERCADO);
 		Mostrador.visto(j, "mercado");
 		Puesto m = new Puesto(0, j.getInventory(), j, p, pagina);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p, pagina), m.titulo(frase)), frase);

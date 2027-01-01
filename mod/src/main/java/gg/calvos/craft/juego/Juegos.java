@@ -1350,6 +1350,7 @@ public final class Juegos {
 	}
 
 	private static void empezar(List<ServerPlayer> van) {
+		van.forEach(Recorrido::callar);
 		barra = new ServerBossEvent(UUID.randomUUID(), Texto.de("&f" + partida.tipo.nombre), partida.tipo.color, BossEvent.BossBarOverlay.PROGRESS);
 		java.util.Collections.shuffle(van);
 		for (int i = 0; i < van.size(); i++) {
@@ -1439,6 +1440,7 @@ public final class Juegos {
 		for (Jugador p : partida instanceof Guardia g ? g.cuentan() : partida.todos) {
 			if (p.juega && sigue(p) && p.participa()) {
 				Semana.sumar(p.j, "juegos", 1);
+				Recorrido.hecho(p.j, Recorrido.Sello.PARTIDA);
 				if (enGrupo) {
 					Semana.sumar(p.j, "grupo", 1);
 				}

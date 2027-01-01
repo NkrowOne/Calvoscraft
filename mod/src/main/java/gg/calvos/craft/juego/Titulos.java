@@ -28,7 +28,8 @@ final class Titulos {
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
-			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta" -> 0x4D409A;
+			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola" -> 0x4D409A;
+			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
@@ -42,10 +43,10 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "veintiuna", "ruleta", "carrera" -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "veintiuna", "ruleta", "carrera" -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
-			case "juegos", "musica", "poste", "viaje", "fiesta" -> "ciudad";
+			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA -> "ciudad";
 			case "tumba" -> "noche";
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
@@ -60,6 +61,8 @@ final class Titulos {
 			case "La Calvomática", "¿Cómo funciona?", "Premios" -> "calvomatica";
 			case "¿Qué quieres hacer?" -> "ayuda";
 			case Descubre.TITULO -> "descubre";
+			case Recorrido.TITULO -> Recorrido.FIGURA;
+			case "Lola Corchea" -> "lola";
 			case Explora.TITULO, "Rumor del día" -> "salvaje";
 			case "Juegos del Calvo", MenuJuegos.EVENTOS -> "juegos";
 			case MenuConcurso.TITULO, MenuConcurso.ULTIMO -> "concurso";

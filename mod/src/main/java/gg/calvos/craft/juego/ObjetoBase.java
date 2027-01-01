@@ -255,7 +255,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 	}
 
 	public static void avisar(ServerPlayer j) {
-		j.sendSystemMessage(Texto.de(Prueba.activa(j) ? "&fNo puedes mover este instrumento mientras lo pruebas" : "&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
+		j.sendSystemMessage(Texto.de(Prueba.activa(j) ? "&fNo puedes mover este instrumento: es de la tienda" : "&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
 	}
 
 	/** Al morir no van a la tumba: vuelven al reaparecer. */

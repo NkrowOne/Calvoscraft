@@ -6,13 +6,17 @@ import static gg.calvos.craft.juego.Ventanas.texto;
 
 import com.zigythebird.playeranimcore.animation.Animation;
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
+import gg.calvos.craft.ciudad.SalaFiestas;
 import io.github.kosmx.emotes.api.events.server.ServerEmoteAPI;
+import io.github.kosmx.emotes.api.events.server.ServerEmoteEvents;
 import io.github.kosmx.emotes.server.serializer.UniversalEmoteSerializer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
@@ -99,6 +103,16 @@ public final class Gestos {
 		} else {
 			ServerEmoteAPI.setPlayerPlayingEmote(j.getUUID(), g.animacion());
 		}
+	}
+
+	/** Cuando alguien hace uno, desde el menú o con la tecla, en la pista de la Sala de Fiestas. */
+	static void alBailar(Consumer<ServerPlayer> que) {
+		ServerEmoteEvents.EMOTE_PLAY.register((animacion, tic, quien) -> CalvosCraft.servidor().execute(() -> {
+			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(quien);
+			if (j != null && SalaFiestas.dentro(j)) {
+				que.accept(j);
+			}
+		}));
 	}
 
 	static void parar(ServerPlayer j) {

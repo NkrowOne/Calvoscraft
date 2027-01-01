@@ -146,6 +146,8 @@
 	"bazar": "bazar, matasuegras, pompero*, confeti, pollo de goma, dado, dado gigante, bengala*, traca, bola de cristal, bola de nieve de feria, paraguas, lampara maravillosa, lampara magica, genio, pistola de agua, juguete*, avion de papel, cojin pedorro, balon de playa, caja sorpresa, tarta de nata, cometa*, platillo*, bola de discoteca, discoteca, dragon de papel, disfraz*, tiovivo, detonador",
 	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, musicalvos, radio calvos, lola",
 	"tienda_musica": "tienda de musica, tienda de instrumentos",
+	"pasaporte": "pasaporte*, sello, sellos, plan, planes, titulo de la casa",
+	"prestar": "prest*, devolver, devuelv*, devolverle, devolversela",
 	"fausto": "fausto, petardo, inventor",
 	"taller": "taller, vitrina, roque, herrer*, forja, desguaz*, desguac*, grabar, grabado",
 	"armeria": "armeri*, casilda, armero",
@@ -636,6 +638,10 @@
 {"id": "instrumentos", "tema": "la tienda de instrumentos",
  "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Musicalvos", "dónde está Radio Calvos", "comprar un violín"],
  "respuesta": "Lola Corchea los vende en Musicalvos, en el centro. Escribe \"/instrumentos\" y sigue la flecha. Puedes probar cualquiera durante 15 segundos dentro de la tienda. El más barato es el triángulo: 100 monedas."},
+{"id": "trompeta_lola", "tema": "la trompeta que presta Lola", "junto_a": "/pasaporte",
+ "preguntas": ["Lola me presta su trompeta", "me prestan una trompeta", "cómo devuelvo la trompeta", "dónde devuelvo la trompeta de Lola", "he perdido la trompeta que me prestó Lola", "cómo consigo el descuento de Musicalvos", "descuento para comprar un instrumento", "para qué sirve la trompeta prestada", "se me ha acabado el tiempo de la trompeta"],
+ "respuesta": ["Habla con Lola en Musicalvos y te presta su trompeta cuatro minutos. Tócala ante Vito y ante Gus, devuélvesela y tendrás 300 monedas de descuento en un instrumento de 1000 o más, durante siete días.", "Escribe \"/pasaporte\", elige «La trompeta» y sigue la flecha hasta Lola. Si se acaba el tiempo, la trompeta vuelve sola a la tienda y puedes pedírsela otra vez."]},
+
 {"id": "tocar", "tema": "tocar un instrumento",
  "preguntas": ["cómo se toca la guitarra", "cómo toco la trompeta", "cómo toco un instrumento", "cómo suena una melodía", "tocar notas más agudas", "he perdido mi guitarra", "recuperar un instrumento"],
  "respuesta": "Llévalo en la mano y haz clic derecho: mira hacia arriba para tocar notas agudas y hacia abajo para las graves. Agáchate y haz clic para que suene una melodía. No lo pierdes al morir.",
@@ -1115,6 +1121,10 @@
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],
  "respuesta": ["Escribe \"/descubrir\", elige un lugar o pulsa Empezar y sigue la flecha de la parte superior de la pantalla. Cada lugar da 25 monedas la primera vez y, al encontrarlos todos, recibes una tirada gratis.", "Con \"/descubrir\" conoces la ciudad: la Calvomática, el Mercado, la noria, las estatuas y más. Una flecha te guía, y cada lugar nuevo te da 25 monedas."]},
 
+{"id": "pasaporte", "tema": "tu pasaporte y sus sellos", "junto_a": "/pasaporte",
+ "preguntas": ["qué es el pasaporte", "para qué sirve el pasaporte", "cómo consigo un sello", "cómo consigo los sellos", "qué sellos me faltan", "qué planes hay", "cómo completo el pasaporte", "qué dan por completar el pasaporte", "cómo consigo el título de la casa", "cuántas monedas da cada sello", "dónde veo mi pasaporte", "quitar las invitaciones del pasaporte"],
+ "respuesta": ["Escribe \"/pasaporte\": tiene doce planes para conocer la ciudad, en el orden que quieras. Elige uno y sigue la flecha. Cada sello vale 25 monedas y, con los doce, consigues el título «De la casa».", "Tu pasaporte reúne doce planes: tu parcela, la trompeta de Lola, la Sala de Fiestas, el Casino y más. Escribe \"/pasaporte\" y elige el siguiente; ganas 25 monedas por cada uno."]},
+
 {"id": "descubrir_mundo", "tema": "los lugares del mundo salvaje", "junto_a": "/descubrir",
  "preguntas": ["qué lugares hay fuera de la ciudad", "lugares del mundo salvaje", "dan monedas por explorar", "cómo gano monedas explorando", "ganar monedas en survival", "conseguir monedas en el mundo salvaje", "qué dan por encontrar una aldea", "monedas por visitar aldeas", "encontrar estructuras", "qué construcciones hay en el mundo"],
  "respuesta": ["Escribe \"/descubrir mundo\" y verás treinta y un tipos de lugar: aldeas, templos, mazmorras y más. El primero de cada tipo da de 40 a 200 monedas; los siguientes, 25. Si no sabes por dónde empezar, escribe \"/rumor\".", "Fuera de la ciudad, cada construcción que visites da monedas: de 40 a 200 si es la primera de su tipo y 25 las siguientes. Cada diez tipos recibes una tirada gratis. En \"/descubrir mundo\" ves dónde está cada una."]},
@@ -1269,7 +1279,7 @@
 
 {"id": "ayuda", "tema": "cómo empezar",
  "preguntas": ["cómo empiezo", "soy nuevo", "qué puedo hacer aquí", "ayuda", "necesito ayuda", "por dónde empiezo", "qué hay para hacer", "no sé qué hacer", "qué me recomiendas hacer"],
- "respuesta": ["Te propongo tres pasos, {nombre}: ven a verme a la plaza y recoge tu regalo, reclama tu parcela gratis con \"/parcela\" y sube a la noria con \"/noria\".", "Escribe \"/ayuda\" y verás un menú con parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
+ "respuesta": ["Abre tu pasaporte con \"/pasaporte\", {nombre}: tiene doce planes para conocer la ciudad, y cada uno da 25 monedas. Elige el que quieras y sigue la flecha.", "Escribe \"/ayuda\" y verás un menú con parcelas, amigos, noria, Calvomática y mundo salvaje. Y si te surge una duda concreta, pregúntame."]},
 
 {"id": "ivy_puede", "tema": "qué puedes preguntarme",
  "preguntas": ["qué te puedo preguntar", "qué cosas te puedo preguntar", "cómo te pregunto algo", "cómo pregunto a ivy"],

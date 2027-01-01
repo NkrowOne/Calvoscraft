@@ -3,8 +3,11 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
@@ -14,22 +17,24 @@ import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Lo que cuenta Ivy a quien llega nuevo, la primera vez que hace clic en ella: tres ventanas cortas, y la última le da su parcela. */
+/** Lo que cuenta Ivy a quien llega nuevo, la primera vez que hace clic en ella: tres ventanas cortas. En la última pone el primer sello del pasaporte (ver Recorrido) y ofrece la parcela. */
 public final class Presentacion {
 	static final Identifier BOTON = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "presentacion");
 	private static final int PAGINAS = 3;
+	/** Quienes han hecho clic en ella desde que han entrado: solo a ellos les valen los botones. */
+	private static final Set<UUID> HABLANDO = new HashSet<>();
 
 	private Presentacion() {
 	}
 
-	/** Solo a quien está con los primeros pasos y aún no tiene parcela. */
+	/** Si aún no tiene el sello de haberla conocido. */
 	private static boolean nuevo(ServerPlayer j) {
-		return Seguimiento.estrena(j) && Parcelas.de(j.getUUID()).isEmpty();
+		return Parcelas.cuenta(j.getUUID()).recorrido && !Recorrido.tiene(j.getUUID(), Recorrido.Sello.IVY);
 	}
 
 	/** @return si Ivy se ha presentado; si no, que atienda como siempre */
 	public static boolean empezar(ServerPlayer j) {
-		if (!nuevo(j) || Seguimiento.dado(j, Seguimiento.IVY)) {
+		if (!nuevo(j)) {
 			return false;
 		}
 		// El regalo se da aquí y no al pulsar: así solo lo recibe quien ha ido a verla.
@@ -37,12 +42,13 @@ public final class Presentacion {
 		if (r != null) {
 			MenuIvy.apuntar(j, r);
 		}
+		HABLANDO.add(j.getUUID());
 		primera(j, r);
 		return true;
 	}
 
 	static void pulsar(ServerPlayer j, CompoundTag t) {
-		if (!nuevo(j)) {
+		if (!HABLANDO.contains(j.getUUID())) {
 			return;
 		}
 		switch (t.getIntOr("pagina", 0)) {
@@ -52,6 +58,10 @@ public final class Presentacion {
 			default -> {
 			}
 		}
+	}
+
+	static void salir(UUID id) {
+		HABLANDO.remove(id);
 	}
 
 	private static Action pagina(int n) {
@@ -73,7 +83,7 @@ public final class Presentacion {
 
 	private static void primera(ServerPlayer j, Economia.Recibo r) {
 		ventana(j, 1, List.of(
-			Ventanas.texto("&f¡Hola, &b" + j.getGameProfile().name() + "&f! Soy Ivy, la anfitriona de la plaza.\n&fTe explico los primeros pasos y te entrego tu parcela."),
+			Ventanas.texto("&f¡Hola, &b" + j.getGameProfile().name() + "&f! Soy Ivy, la anfitriona de la plaza.\n&fTe cuento lo que puedes hacer aquí."),
 			Novedades.apartado("chest;dibujo=regalo;fondo=ivy", r != null ? "Tu primer regalo" : "Un regalo cada día", List.of(
 				r != null ? MenuIvy.lista(r) + "&f." : "Ya tienes el de hoy.",
 				"Si me visitas todos los días, la recompensa es mejor."
@@ -83,31 +93,36 @@ public final class Presentacion {
 
 	private static void segunda(ServerPlayer j) {
 		ventana(j, 2, List.of(
-			Ventanas.texto("&fLa muralla separa dos zonas muy distintas."),
-			Novedades.apartado("bell;dibujo=poste;fondo=poste", "Dentro, la ciudad", List.of(
-				"Aquí ningún jugador puede atacarte.",
-				"Cumple las misiones de los vecinos y ganarás monedas."
+			Ventanas.texto("&fEste es tu &bpasaporte&f: doce planes para conocer la ciudad.\n&fCada uno te deja un sello."),
+			Novedades.apartado("calvoscraft:premio_monedas;fondo=pasaporte", "Doce sellos, ¤" + Recorrido.PAGA + " por cada uno", List.of(
+				"Consíguelos en el orden que quieras.",
+				"Te propongo el siguiente y te guío hasta él."
 			)),
-			Novedades.apartado("iron_sword;dibujo=salvaje;fondo=salvaje", "Fuera, el mundo salvaje", List.of(
-				"Escribe &e/salvaje &fpara explorar y conseguir materiales.",
-				"Hay monstruos, y otros jugadores pueden atacarte."
+			Novedades.apartado("calvoscraft:arma/trompeta;fondo=lola", "Para empezar, una trompeta", List.of(
+				"Lola te presta la suya en Musicalvos.",
+				"Devuélvesela y te hará un descuento de &e¤" + Trompeta.DESCUENTO + "&f."
 			))
 		), List.of());
 	}
 
 	private static void tercera(ServerPlayer j) {
-		Seguimiento.paso(j, Seguimiento.IVY);
-		Plano.Tamano t = Parcelas.siguiente(j.getUUID());
+		Parcelas.cambiar(j.getUUID(), c -> c.guia = 0);
+		Recorrido.hecho(j, Recorrido.Sello.IVY);
+		boolean tiene = !Parcelas.de(j.getUUID()).isEmpty();
+		Plano.Tamano t = tiene ? null : Parcelas.siguiente(j.getUUID());
 		ventana(j, 3, List.of(
-			Ventanas.texto("&fYa solo te falta tu parcela. La primera es &agratuita&f."),
+			Ventanas.texto(tiene ? "&fYa tienes tu parcela. Ahora, la ciudad es tuya." : "&fY ahora, un sitio solo para ti. La primera parcela es &agratuita&f."),
 			Novedades.apartado("grass_block;dibujo=parcela;fondo=parcela", "Tu parcela" + (t == null ? "" : " de " + Ventanas.medida(t)), List.of(
 				"Abre su baúl morado y construye en modo creativo.",
 				"Escribe &e/parcela &fpara volver a ella cuando quieras."
 			)),
 			Novedades.apartado("writable_book;dibujo=ivy", "¿Tienes dudas?", List.of("Escribe &e/ivy &fy tu pregunta. Respondo desde cualquier lugar."))
-		), List.of(
+		), tiene ? List.of(
+			Ventanas.principal(Ventanas.boton("book", "&a&lVer mi pasaporte", "&7Elige el siguiente plan", 220, Ventanas.orden("/pasaporte")))
+		) : List.of(
 			Ventanas.principal(Ventanas.boton("grass_block", "&a&lReclamar mi parcela", "&7Es gratuita y te acompaño hasta ella", 220, Ventanas.orden("/parcela"))),
-			Ventanas.boton("oak_sign", "&eVer otras parcelas", "&7Visítalas antes de elegir", 220, Ventanas.orden("/parcela libres"))
+			Ventanas.boton("oak_sign", "&eVer otras parcelas", "&7Visítalas antes de elegir", 220, Ventanas.orden("/parcela libres")),
+			Ventanas.discreto(Ventanas.boton("Más tarde", null, 220, Ventanas.orden("/pasaporte luego parcela")))
 		));
 	}
 }

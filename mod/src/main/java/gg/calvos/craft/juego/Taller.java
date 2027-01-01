@@ -43,6 +43,8 @@ public final class Taller {
 	static final String TITULO = "Taller", ARMAS = "Mis armas", FERIA = "Instrumentos y complementos", VITRINA = "Vitrina del día";
 	/** Cuándo puede recuperar otra vez cada objeto de feria quien ya lo ha hecho, y cada cuánto. */
 	private static final Map<String, Integer> RECUPERADOS = new HashMap<>();
+	/** El precio que ha visto al confirmar. */
+	private static final Map<UUID, Integer> VISTOS = new HashMap<>();
 	private static final int ENTRE_RECUPERAR = 60 * 60 * 20;
 
 	private Taller() {
@@ -56,7 +58,7 @@ public final class Taller {
 				.then(literal("bazar").executes(c -> con(c, Bazar::abrir)))
 				.then(orden("comprar", Taller::preguntarCompra))
 				.then(orden("comprado", (j, k) -> {
-					String dice = Bazar.comprar(j, k);
+					String dice = Bazar.comprar(j, k, VISTOS.getOrDefault(j.getUUID(), Bazar.precio(k)));
 					ficha(j, k, (Bazar.suyo(j.getUUID(), k) ? "&a" : "&c") + dice);
 				}))
 				.then(literal("reparar").executes(c -> con(c, j -> Mostrador.guiar(j, MenuTaller.CLAVE))))
@@ -416,13 +418,14 @@ public final class Taller {
 
 	/** Con monedas, en las ventanas de quien no ve el escaparate. */
 	private static ActionButton compra(ServerPlayer j, String clave) {
-		int precio = Bazar.precio(clave), tiene = cuenta(j).monedas;
+		int precio = Bazar.precioPara(j.getUUID(), clave), tiene = cuenta(j).monedas;
 		return tiene < precio ? boton("gold_ingot", "&7Comprar por ¤" + Texto.numero(precio), "&7Tienes ¤" + Texto.numero(tiene), 220, null)
 			: Ventanas.principal(boton("gold_ingot", "&fComprar por ¤" + Texto.numero(precio), "&7Tienes ¤" + Texto.numero(tiene), 220, orden("/taller comprar " + clave)));
 	}
 
 	private static void preguntarCompra(ServerPlayer j, String clave) {
-		int precio = Bazar.precio(clave);
+		int precio = Bazar.precioPara(j.getUUID(), clave);
+		VISTOS.put(j.getUUID(), precio);
 		if (precio == 0 || Bazar.suyo(j.getUUID(), clave) || cuenta(j).monedas < precio) {
 			ficha(j, clave, null);
 			return;
@@ -457,7 +460,7 @@ public final class Taller {
 	static List<ActionButton> articulos(ServerPlayer j, List<Feria.Objeto> cuales) {
 		return cuales.stream().map(o -> {
 			boolean suyo = Feria.tiene(j.getUUID(), o);
-			int precio = Bazar.precio(o.clave());
+			int precio = Bazar.precioPara(j.getUUID(), o.clave());
 			return boton(o.modelo(), (suyo ? "&a" : "&f") + o.nombre(), suyo ? "&aTuyo" : precio > 0 ? (precio > cuenta(j).monedas ? "&c¤" : "&e¤") + Texto.numero(precio) : "&7" + o.como(), 160, orden("/taller objeto " + o.clave()));
 		}).toList();
 	}

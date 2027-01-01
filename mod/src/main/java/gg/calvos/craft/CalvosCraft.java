@@ -36,6 +36,7 @@ import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Deshacer;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
 import gg.calvos.craft.juego.Encargos;
@@ -103,6 +104,7 @@ import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
+import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
 import gg.calvos.craft.red.LauncherClaveIncorrecta;
@@ -110,6 +112,7 @@ import gg.calvos.craft.red.LauncherRechazo;
 import gg.calvos.craft.red.ListaPayload;
 import gg.calvos.craft.red.LugaresPayload;
 import gg.calvos.craft.red.LuzPropia;
+import gg.calvos.craft.red.TecladoPayload;
 import gg.calvos.craft.red.TumbasPayload;
 import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.event.Event;
@@ -163,6 +166,9 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -228,6 +234,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Feria.registrar();
 		Propio.registrar();
 		Taller.registrar();
+		Recorrido.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
@@ -342,7 +349,8 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
 			Armas.salir(j.getUUID());
-			Feria.salir(j.getUUID());
+			Feria.salir(j);
+			Recorrido.salir(j.getUUID());
 			Ambientes.salir(j.getUUID());
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());

@@ -124,6 +124,7 @@ final class Fotomaton {
 		salen.forEach(j -> {
 			Fiesta.suena(j, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, 1, 1.3F);
 			Fiesta.encima(j, "&fRevelando la foto…");
+			Recorrido.hecho(j, Recorrido.Sello.FIESTA);
 		});
 		List<String> nombres = salen.stream().map(j -> j.getGameProfile().name()).toList();
 		List<UUID> ids = salen.stream().map(ServerPlayer::getUUID).toList();

@@ -44,7 +44,7 @@ public final class Caprichos {
 			if (this == TITULO && Rango.es(clave)) {
 				return Rango.titulo(id);
 			}
-			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA, Semana.CURRANTE, Serie.TITULO)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
+			return Stream.concat(this.lista.stream(), this == TITULO ? Stream.concat(Monumento.titulos(), Stream.of(Marcador.MAQUINA, Semana.CURRANTE, Serie.TITULO, Recorrido.DE_LA_CASA)) : Stream.empty()).filter(x -> x.clave.equals(clave)).findFirst().orElse(null);
 		}
 
 		boolean tiene(UUID id, Capricho x) {

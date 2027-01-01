@@ -150,7 +150,20 @@ public final class Parcelas {
 		/** Las completadas en {@link #diaMisiones}. */
 		public int misionesHoy;
 		public long diaMisiones;
-		/** Cuándo se ve el avance en pantalla, y los primeros pasos de quien llega nuevo (ver Seguimiento). */
+		/** Los sellos del pasaporte y el día de cada uno, o 0 si ya lo había hecho antes de que existiera; y si se ha mirado eso (ver Recorrido). */
+		Map<String, Long> sellos = new TreeMap<>();
+		boolean recorrido;
+		/** Las invitaciones rechazadas en {@link #diaRechazo}, y los días en los que se ha llegado al límite. */
+		int rechazos;
+		long diaRechazo;
+		int diasCallado;
+		/** El encargo de Lola: un bit por vecino que ya la ha oído, los préstamos en {@link #diaPrestamo} y hasta cuándo vale su descuento, que se da una sola vez (ver Trompeta). */
+		int trompeta;
+		int prestamos;
+		long diaPrestamo;
+		long rebajaHasta;
+		boolean rebajaDada;
+		/** Cuándo se ve el avance en pantalla, y si aún no conoce a Ivy (ver Seguimiento). */
 		public int avanceVisto;
 		public int guia;
 		/** Los lugares de la ciudad que ha descubierto y los que ya sabe que existen (ver Descubre). */

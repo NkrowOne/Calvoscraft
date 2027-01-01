@@ -218,8 +218,7 @@ public final class Descubre {
 			return;
 		}
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
-			// Quien acaba de llegar tiene antes sus primeros pasos, salvo que haya pedido ir a un lugar.
-			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j) || Seguimiento.estrena(j) && Seguimiento.lugar(j) == null) {
+			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j)) {
 				continue;
 			}
 			faltan(j).stream().filter(l -> en(j, l)).findFirst().ifPresent(l -> encontrar(j, l));
