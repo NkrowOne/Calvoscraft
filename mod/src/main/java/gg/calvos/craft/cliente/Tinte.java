@@ -42,6 +42,8 @@ enum Tinte {
 	final int cabecera, cabecera2, panel, panel2, carta, carta2, hundida, linea, barra, barra2, boton, boton2, filo, cielo, suave, apagado, acompana;
 	/** Los de las ventanas con objetos (Recipiente), más claros: la parte de arriba, la de «Tu inventario», las casillas, su filo y la letra de los nombres. */
 	final int cuerpo, cuerpo2, pie, pie2, casilla, contorno, rotulo;
+	/** Lo que lleva texto y no objetos, como la fila de un jugador: del color de la ventana, también en los ocres, donde las casillas son de gris malva. */
+	final int fila;
 	/** Lo que se tiene que distinguir esa letra del fondo para leerse bien en una pantalla pequeña: lo que piden las normas de accesibilidad. */
 	private static final float LEGIBLE = 4.5F;
 	/** La luz que le queda a la mitad de abajo de una casilla, donde va la cantidad (generar_recipientes.py). */
@@ -88,6 +90,7 @@ enum Tinte {
 		}
 		this.casilla = noche(de(malva, gris, clara), .10F);
 		this.contorno = de(tono, .28F, .92F);
+		this.fila = ocre ? this.pie : this.casilla;
 	}
 
 	private static int de(float tono, float vivo, float claro) {

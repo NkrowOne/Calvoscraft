@@ -354,7 +354,7 @@ enum Estacion {
 				return "!Cuesta " + cuesta + " niveles y el máximo es 39";
 			}
 			if (!r.hueco(2).hasItem()) {
-				return r.hueco(1).hasItem() ? "!Estos objetos no se pueden combinar" : "Añade un material o renómbralo";
+				return r.hueco(1).hasItem() ? "!No se pueden combinar" : "Añade un material o renómbralo";
 			}
 			return cuesta > tiene && !gratis ? "!Cuesta " + niveles(cuesta) + " y tienes " + tiene : "Cuesta " + niveles(cuesta) + " · Tienes " + tiene;
 		}
@@ -416,7 +416,7 @@ enum Estacion {
 				return "Listo: " + sale.getHoverName().getString();
 			}
 			boolean molde = r.hueco(0).hasItem(), pieza = r.hueco(1).hasItem(), mineral = r.hueco(2).hasItem();
-			return molde && pieza && mineral ? "!Este objeto no se puede mejorar así" : molde && pieza ? "Falta el material" : molde ? "Añade el objeto que quieras mejorar" : "Coloca molde, objeto y material";
+			return molde && pieza && mineral ? "!No se puede mejorar así" : molde && pieza ? "Falta el material" : molde ? "Añade el objeto que quieras mejorar" : "Coloca molde, objeto y material";
 		}
 
 		@Override
@@ -1261,7 +1261,7 @@ enum Estacion {
 			if (IntStream.of(1, 2, 3, 10, 11, 12).noneMatch(i -> r.hueco(i).hasItem())) {
 				return "Añade hasta seis ingredientes";
 			}
-			return plato == null ? fuego(r) ? "!Esta combinación no tiene receta" : "!Sin calor: enciende un fuego debajo" : !sale ? "!Esta combinación no tiene receta" : fuego(r) ? plato + ": 0 %" : "!Sin calor: enciende un fuego debajo";
+			return plato == null ? fuego(r) ? "!Esta combinación no tiene receta" : "!Sin calor: enciende fuego debajo" : !sale ? "!Esta combinación no tiene receta" : fuego(r) ? plato + ": 0 %" : "!Sin calor: enciende fuego debajo";
 		}
 
 		@Override

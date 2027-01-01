@@ -109,7 +109,7 @@ public final class Recetario {
 		}
 		MutableComponent t = Component.literal(nombre);
 		if (!l.isEmpty()) {
-			MutableComponent a = Component.literal("\nCon el ratón sobre un objeto, pulsa:").withStyle(ChatFormatting.GRAY);
+			MutableComponent a = Component.literal("\nCon el ratón sobre un objeto:").withStyle(ChatFormatting.GRAY);
 			l.forEach(a::append);
 			t.append(a);
 		}

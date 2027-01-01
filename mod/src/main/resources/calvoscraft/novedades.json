@@ -100,7 +100,9 @@
      "titulo": "Inventario y cofres",
      "solo": "java",
      "cambios": [
-      "El inventario, los cofres, la mesa de trabajo, los hornos y las demás pantallas de Minecraft tienen el aspecto de los menús del servidor.",
+      "El inventario, los cofres, las mesas de trabajo, los hornos y los aldeanos tienen ventanas nuevas: cada tipo lleva su color, y las casillas especiales, su nombre.",
+      "La cabecera te dice qué hacer en cada momento: añadir combustible, poner lapislázuli o elegir un intercambio.",
+      "Las categorías del modo creativo, del libro de recetas y de los progresos están dentro de la ventana, con su nombre.",
       "Cada menú y cada lugar lleva el mismo dibujo en su botón, en su cabecera y en el minimapa."
      ]
     },
@@ -285,7 +287,7 @@
      "titulo": "Tiendas",
      "cambios": [
       "En el Mercado, cada artículo tiene su ficha y su botón de comprar, como en la Armería.",
-      "Desde &e¤300&f, las tiendas te piden confirmar la compra con un segundo clic.",
+      "Desde &e¤300&f, las tiendas te piden confirmar la compra con otro clic en el mismo botón.",
       "Al comprar oirás las monedas sobre el mostrador. Si no te llega, dos golpes de nudillos."
      ]
     },
@@ -295,7 +297,7 @@
      "titulo": "Cocina, muebles y mods",
      "cambios": [
       {
-       "texto": "La olla, la mesa de carpintería, las estanterías, el buzón y el cubo de basura tienen ventanas nuevas.",
+       "texto": "La olla, la mesa de carpintería, las estanterías, el buzón y el cubo de basura tienen ventanas nuevas. La olla te dice qué plato se cocina y si le falta fuego o un cuenco.",
        "solo": "java"
       },
       {
@@ -303,7 +305,11 @@
        "solo": "java"
       },
       {
-       "texto": "El chat de voz y la lista de recetas del inventario tienen el aspecto de los demás menús.",
+       "texto": "Pon el ratón sobre un objeto y pulsa &eR&f para ver cómo se hace. Lo que te falta sale en rojo, y el botón «Colocar» pone los ingredientes en su sitio.",
+       "solo": "java"
+      },
+      {
+       "texto": "El chat de voz tiene el aspecto de los demás menús.",
        "solo": "java"
       },
       "Las criaturas, las armas y los libros de las construcciones del mundo salvaje tienen el nombre y el texto en español.",

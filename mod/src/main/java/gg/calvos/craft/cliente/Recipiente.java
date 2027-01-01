@@ -718,13 +718,18 @@ public final class Recipiente {
 	}
 
 	static void pestana(Pintor p, Tinte t, float x, float y, float w, float h, boolean elegida, boolean encima) {
+		pestana(p, t, t.casilla, x, y, w, h, elegida, encima);
+	}
+
+	/** @param color el de la pestaña, si no es el de las casillas */
+	static void pestana(Pintor p, Tinte t, int color, float x, float y, float w, float h, boolean elegida, boolean encima) {
 		if (elegida) {
 			p.caja(x, y + 2, w, h, 8, 0x46000000);
-			p.caja(x, y, w, h, 8, ARGB.srgbLerp(.25F, t.casilla, t.boton), ARGB.srgbLerp(.55F, t.casilla, t.boton2), false);
+			p.caja(x, y, w, h, 8, ARGB.srgbLerp(.25F, color, t.boton), ARGB.srgbLerp(.55F, color, t.boton2), false);
 			p.borde(x, y, w, h, 8, 1, t.contorno);
 			p.caja(x + 9, y + h - 3.5F, w - 18, 3, 1.5F, ORO);
 		} else {
-			p.caja(x, y, w, h, 8, ARGB.color(encima ? 150 : 70, t.casilla));
+			p.caja(x, y, w, h, 8, ARGB.color(encima ? 150 : 70, color));
 			p.borde(x, y, w, h, 8, 1, ARGB.color(encima ? 200 : 70, t.contorno));
 		}
 	}

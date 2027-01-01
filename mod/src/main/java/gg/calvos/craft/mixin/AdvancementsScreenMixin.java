@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.cliente.Progresos;
+import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.gui.Font;
@@ -14,9 +15,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -24,6 +27,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** La ventana de progresos se dibuja en cliente/Progresos.java, con sus categorías dentro. */
 @Mixin(AdvancementsScreen.class)
 abstract class AdvancementsScreenMixin {
+	@Unique
+	private static final Identifier CALVOSCRAFT$MINECRAFT = Identifier.withDefaultNamespace("story/root");
 	@Shadow
 	private int leftPos;
 	@Shadow
@@ -48,6 +53,13 @@ abstract class AdvancementsScreenMixin {
 		}
 		Progresos.cerrar((Screen) (Object) this);
 		return hecho;
+	}
+
+	/** La primera vez se abre por «Minecraft»: el orden lo pone el servidor, y delante podía ir una categoría con un solo progreso. */
+	@WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Ljava/util/Iterator;next()Ljava/lang/Object;"))
+	private Object calvoscraft$primera(Iterator<AdvancementTab> todas, Operation<Object> suya) {
+		Object otra = suya.call(todas);
+		return Progresos.deSerie() ? this.tabs.entrySet().stream().filter(t -> t.getKey().id().equals(CALVOSCRAFT$MINECRAFT)).<Object>map(Map.Entry::getValue).findFirst().orElse(otra) : otra;
 	}
 
 	@Inject(method = "repositionElements", at = @At("TAIL"))

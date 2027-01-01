@@ -39,10 +39,12 @@ public final class Sociales {
 	private static final int LISTA = Recipiente.CABECERA + MARGEN + RENGLON + 2, BARRA = 6, CUENTA = 23;
 	/** Lo que miden los botones de cada jugador con su nombre, y lo que los separa: que nadie denuncie queriendo ocultar. Si la ventana es estrecha, denunciar es solo la bandera. */
 	private static final int OCULTAR = 58, DENUNCIAR = 66, BANDERA = 20, APARTE = 10;
+	private static final String BUSCA = "Buscar jugador…";
 	/** El aire que el juego deja encima de la primera fila y debajo de la última. */
 	private static final int AIRE = 4;
 	private static Screen puesta;
 	private static Recipiente.Cerrar cerrar;
+	private static EditBox busca;
 	private static int x, y, ancho, alto, fin;
 
 	private Sociales() {
@@ -64,7 +66,7 @@ public final class Sociales {
 	}
 
 	/** Coloca lo que ha creado el juego. @param suyos sus tres botones, que aquí son las fichas. @return si la ventana es la nuestra */
-	public static boolean colocar(Screen s, EditBox busca, AbstractWidget cuenta, AbstractWidget[] suyos, Ficha[] fichas) {
+	public static boolean colocar(Screen s, EditBox caja, AbstractWidget cuenta, AbstractWidget[] suyos, Ficha[] fichas) {
 		puesta = deSerie() ? s : null;
 		for (int i = 0; i < fichas.length; i++) {
 			suyos[i].visible = puesta == null;
@@ -83,9 +85,10 @@ public final class Sociales {
 			f.setPosition(desde, arriba);
 			desde += FICHA + ENTRE;
 		}
+		busca = caja;
 		CajaDelChat.letra(busca);
 		busca.setRectangle(x + ancho - MARGEN - desde - ENTRE - LUPA, RENGLON, desde + ENTRE + LUPA, arriba);
-		busca.setHint(Component.literal("Buscar jugador…").withColor(T.rotulo & 0xFFFFFF));
+		busca.setHint(Component.literal(BUSCA).withColor(T.rotulo & 0xFFFFFF));
 		cuenta.setRectangle(Math.min(200, ancho - 2 * MARGEN), 20, s.width / 2 - Math.min(200, ancho - 2 * MARGEN) / 2, y + alto - MARGEN - 20);
 		return true;
 	}
@@ -175,12 +178,16 @@ public final class Sociales {
 		Pintor p = Pintor.enPuntos(g);
 		if (q.startsWith("widget/")) {
 			Recipiente.buscador(p, T, 2 * (x - LUPA), 2 * y, 2 * (w + LUPA), 2 * h, sobre, false);
+			if (sobre && busca.getValue().isEmpty()) {
+				// Al abrir la ventana ya se puede escribir, y el juego solo lo dice cuando no se puede.
+				p.texto("gruesa_13", BUSCA, 2 * x + 22, 2 * y + h + 4.5F, ARGB.color(190, T.rotulo));
+			}
 		} else {
 			recortar(p);
 			float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
 			String dibujo = q.contains("/report") ? "bandera" : q.contains("/unmute") ? "bocadillo" : "callado", nombre = q.contains("/report") ? w > BANDERA ? "Denunciar" : null : q.contains("/unmute") ? "Mostrar" : "Ocultar";
 			if (no) {
-				p.caja(a, b, c, d, 8, ARGB.color(70, T.casilla));
+				p.caja(a, b, c, d, 8, ARGB.color(70, T.pie2));
 				p.borde(a, b, c, d, 8, 1, ARGB.color(70, T.contorno));
 			} else if (q.contains("/report")) {
 				p.caja(a, b, c, d, 8, ARGB.color(sobre ? 150 : 60, T.pie2));
@@ -211,7 +218,7 @@ public final class Sociales {
 		Pintor p = Pintor.enPuntos(g);
 		recortar(p);
 		float u = 2 * q.getX(), v = 2 * arriba, w = 2 * q.getWidth(), h = 2 * alta;
-		int fondo = ARGB.srgbLerp(fuera ? .62F : sobre ? 0 : .22F, T.casilla, T.pie2);
+		int fondo = fuera ? ARGB.srgbLerp(.7F, T.fila, T.pie2) : sobre ? ARGB.srgbLerp(.5F, T.fila, T.cuerpo) : T.fila;
 		p.caja(u, v, w, h, 9, fondo);
 		p.borde(u, v, w, h, 9, 1, ARGB.color(sobre ? 200 : 80, T.contorno));
 		p.cara(q.getSkinGetter().get().body().texturePath(), true, u + 8, v + (h - 48) / 2, 48, 6, fondo);
@@ -251,7 +258,7 @@ public final class Sociales {
 			Pintor p = Pintor.enPuntos(g);
 			boolean es = this.de.calvoscraft$pagina() == this.cual;
 			float u = 2 * this.getX(), v = 2 * this.getY(), w = 2 * this.getWidth(), h = 2 * this.getHeight();
-			Recipiente.pestana(p, T, u, v, w, h, es, this.isHoveredOrFocused());
+			Recipiente.pestana(p, T, es ? ARGB.srgbLerp(.35F, T.fila, T.boton) : T.fila, u, v, w, h, es, this.isHoveredOrFocused());
 			p.centrado("gruesa_13", this.getMessage().getString(), u + w / 2, v + h / 2 + 4, w - 10, es || this.isHoveredOrFocused() ? Recipiente.BLANCO : T.rotulo);
 			p.fin();
 		}
