@@ -112,6 +112,10 @@ paquetes_envios	como se si ha recogido el paquete
 paquetes_envios	quiero recuperar un paquete que envie
 permisos	como meto a un amigo en mi parcela
 amigos	como añado amigos
+amigos_invitar	que gano si traigo a un amigo al servidor
+amigos_invitar	hay premio por invitar amigos al servidor
+amigos_invitado	me ha invitado un amigo donde lo digo
+telefono_lata	que es el telefono de lata
 permisos	quiero que mi colega pueda construir conmigo
 permisos_quitar	como echo a un amigo de la parcela
 permisos_quitar	como le quito el permiso de construir
@@ -359,8 +363,10 @@ arsenal	donde esta fausto
 aspecto	si me muero pierdo la espada medianoche
 bazar	que vende gus
 aspectos	como le pongo el aspecto a mi espada
-aspectos	hay skins para el escudo
-aspectos	quiero el escudo del dragon
+escudos	hay skins para el escudo
+escudos	quiero el escudo del dragon
+escudos	he comprado un escudo y no lo encuentro
+escudos	se me ha gastado el escudo
 aspectos	como quito el aspecto del arco
 tocar	como toco la trompeta
 taller	que es la vitrina
@@ -384,7 +390,7 @@ casa_cambiar	renombrar casa
 aspecto	se me ha roto el arma especial
 aspecto	como recupero la espada medianoche
 arsenal	donde compro la motosierra
-aspectos	quiero el escudo de medusa
+escudos	quiero el escudo de medusa
 aspectos_material	hay skins para los picos
 aspectos_material	quiero la espada del segador
 aspectos_material	cuanto cuesta el aspecto del pico de diamante
@@ -456,3 +462,7 @@ serie_premio	que dan por completar la historia semanal
 serie_quien	quien hace los favores de noche
 recados_pasos	puedo dejar un recado a medias
 semana	que son las misiones semanales
+carnaval_entierro	entierro de la sardina
+carnaval_mascara	dónde consigo la máscara
+carnaval	quién robó la sardina
+carnaval_patata	por qué van todos con máscara en la patata

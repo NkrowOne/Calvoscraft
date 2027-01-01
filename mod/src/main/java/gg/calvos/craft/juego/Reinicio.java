@@ -227,6 +227,7 @@ public final class Reinicio {
 	/** Devuelve a cada uno lo que tiene a medias. Al cerrar, el juego guarda los inventarios sin cerrar antes las ventanas: lo que se lleva en el ratón o en la mesa de trabajo se perdería. */
 	public static void recoger() {
 		Juegos.terminar();
+		Contrarreloj.cerrar();
 		for (ServerPlayer j : List.copyOf(CalvosCraft.servidor().getPlayerList().getPlayers())) {
 			if (j.isAlive()) {
 				j.closeContainer();

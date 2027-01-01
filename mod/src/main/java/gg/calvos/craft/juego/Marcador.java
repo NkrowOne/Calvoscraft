@@ -90,10 +90,10 @@ final class Marcador {
 		return Math.clamp(TOPE - (e.dia == Economia.hoy() ? e.cobrado.getOrDefault(id, 0) : 0), 0, monedas);
 	}
 
-	/** El premio en monedas del globo de carga, dentro del mismo tope del día. @return lo que cobra */
-	static int carga(UUID id, int monedas) {
+	/** Un premio en monedas que no es de una partida, dentro del mismo tope del día. @return lo que cobra */
+	static int sumar(UUID id, int monedas, String motivo) {
 		int n = cobrar(id, monedas);
-		Parcelas.repartir(Map.of(id, n), "Globo de carga");
+		Parcelas.repartir(Map.of(id, n), motivo);
 		return n;
 	}
 

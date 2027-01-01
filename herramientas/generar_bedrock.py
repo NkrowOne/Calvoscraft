@@ -28,9 +28,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import cartel_carrera
 import cerdos
+import esculpir_contrarreloj
 import esculpir_juegos
 import esculpir_salas
 import esculpir_pirata
+import generar_iconos_objeto
 import generar_juguetes
 import generar_mochilas
 import generar_postes
@@ -192,7 +194,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "suerte/cartel", "suerte/podio", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "carnaval/guirnalda", "carnaval/farolillos", "carnaval/globos", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "suerte/cartel", "suerte/podio", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -342,7 +344,7 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + [(f"&e&l{t}\n&e&lToca &faquí", 0.8, True) for t in re.findall(r'new Servicio\("([^"]+)"', (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Servicios.java").read_text())] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
 
 
 def monedas_suerte():
@@ -702,6 +704,10 @@ BASES_ARMA = {
 COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4), "disfraz_dino": (0, 2.44, 0, 180, 0, 0.98)}
 
 
+# El dibujo de objetos de Minecraft pide siempre las dos caras, la normal y la encantada; sin la segunda, Bedrock apunta un error por cada objeto.
+MATERIALES, BRILLO = {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, {"enchanted": "textures/misc/enchanted_item_glint"}
+
+
 def mochilas(iconos, dibujos):
     """Bedrock no tiñe los objetos: hay uno por estilo, tamaño y color, y todos los colores comparten forma. El que se ve en la espalda (juego/Espalda.java) es otro objeto, que va en el pecho."""
     for carpeta in ("textures/entity/mochila", "models/entity/mochila", "animations/mochila"):
@@ -731,13 +737,13 @@ def mochilas(iconos, dibujos):
                 c = f"{n}_{color}"
                 dibujo = generar_mochilas.tenida(n, rgb)
                 guardar(BEDROCK / f"textures/entity/mochila/{c}.png", dibujo.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
-                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", miniatura(forma, dibujo, medio, grande, 64))
+                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", generar_iconos_objeto.entero(f"calvoscraft:item/mochila/{n}", rgb))
                 iconos[f"calvoscraft_mochila_{c}"] = {"textures": f"textures/items/calvoscraft/mochila_{c}"}
                 dibujos[f"calvoscraft:mochila/{c}"] = f"items/calvoscraft/mochila_{c}"
                 for puesta in (False, True):
                     cual = f"mochila_puesta_{c}" if puesta else f"mochila_{c}"
                     guardar(BEDROCK / f"attachables/{cual}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
-                        "identifier": f"calvoscraft:{cual}", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/mochila/{c}"},
+                        "identifier": f"calvoscraft:{cual}", "materials": MATERIALES, "textures": {"default": f"textures/entity/mochila/{c}", **BRILLO},
                         "geometry": {"default": f"geometry.calvoscraft.mochila.{n}"}, "animations": {a: f"animation.calvoscraft.mochila.{n}.{a}" for a in posturas},
                         "scripts": {"animate": ["puesta"] if puesta else [{"mano": "!c.is_first_person"}, {"primera": "c.is_first_person"}]},
                         "render_controllers": ["controller.render.item_default"]}}})
@@ -761,6 +767,7 @@ def gorros():
     fuera = {f"arma/{n}_1": f"arma_{n}" for n, (_, _, q) in generar_juguetes.EN_MANO.items() if q}
     modelos += [q for q in fuera if q.split("/")[1] in generar_juguetes.EN_MANO]
     iconos, formas = {}, []
+    tintes = {h["model"]: generar_iconos_objeto.rgb(h.get("tints")) for _, _, puesto in generar_iconos_objeto.objetos() for h in puesto}
     for carpeta in ("attachables", "textures/items/calvoscraft", "textures/entity/gorro", "models/entity/gorro", "animations/gorro"):
         shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
     definiciones, herramientas = [], {}
@@ -799,7 +806,7 @@ def gorros():
             guardar(BEDROCK / f"animations/gorro/{n}_puesta.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{n}.espalda": {"loop": True, "bones": {
                 "gorro": {"position": [x, r(16 - y), z]}, "x": {"scale": escala}, "y": {"rotation": [0, 180 + vuelta, 0]}, "z": {"rotation": [0, 0, ladea]}}}}})
             guardar(BEDROCK / f"attachables/{n}_puesta.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
-                "identifier": f"calvoscraft:{n}_puesta", "materials": {"default": "entity_alphatest"}, "textures": {"default": f"textures/entity/gorro/{n}"},
+                "identifier": f"calvoscraft:{n}_puesta", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
                 "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
                 "scripts": {"animate": ["espalda"]}, "render_controllers": ["controller.render.item_default"]}}})
             definiciones.append({"type": "definition", "model": f"calvoscraft:arma/puesta/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_puesta", "bedrock_options": {"icon": f"calvoscraft_{n}"},
@@ -808,7 +815,7 @@ def gorros():
         bases = BASES_ARMA.get(m.split("/")[-1], []) if arma else []
         for quien in (n, *(f"{n}_{b}" for b in bases)):
             guardar(BEDROCK / f"attachables/{quien}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
-            "identifier": f"calvoscraft:{quien}", "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"}, "textures": {"default": f"textures/entity/gorro/{n}", "enchanted": "textures/misc/enchanted_item_glint"},
+            "identifier": f"calvoscraft:{quien}", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
             "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {a: f"animation.calvoscraft.{n}.{a}" for a in ("puesto", "mano", "primera")},
             "scripts": {"pre_animation": ["v.puesto = c.item_slot == 'head';"],
                         "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
@@ -816,7 +823,8 @@ def gorros():
         if m in fuera:
             definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{fuera[m]}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
             continue
-        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
+        # El mismo icono que en Java, con el color de fábrica en lo que allí se tiñe.
+        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", generar_iconos_objeto.entero(f"calvoscraft:item/{m}", tintes.get(f"calvoscraft:item/{m}")))
         if arma and m.split("/")[-1] in SOLO_DIBUJO:
             for f in (f"attachables/{n}.json", f"textures/entity/gorro/{n}.png", f"models/entity/gorro/{n}.geo.json", f"animations/gorro/{n}.animation.json"):
                 (BEDROCK / f).unlink()
@@ -830,8 +838,8 @@ def gorros():
     for m, dibujo in fuera.items():
         n = m.replace("/", "_")
         if m not in modelos:
-            guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"calvoscraft:{n}", "materials": {"default": "entity_alphatest"},
-                "textures": {"default": "textures/entity/gorro/nada"}, "geometry": {"default": "geometry.calvoscraft.gorro.nada"}, "render_controllers": ["controller.render.item_default"]}}})
+            guardar(BEDROCK / f"attachables/{n}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {"identifier": f"calvoscraft:{n}", "materials": MATERIALES,
+                "textures": {"default": "textures/entity/gorro/nada", **BRILLO}, "geometry": {"default": "geometry.calvoscraft.gorro.nada"}, "render_controllers": ["controller.render.item_default"]}}})
             definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{dibujo}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
     iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
     dibujos = {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones if "/puesta/" not in d["model"]}
@@ -1049,12 +1057,15 @@ def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
     # Las de la plaza (ver Esculpidas.java).
     modelos += [("calvomatica/base", 4), ("calvomatica/tapa", 4), ("calvomatica/cristal", 4), ("glorieta/arcos", 4), ("glorieta/cristal", 4), ("glorieta/suelo", 14 / 3)]
+    # Lo del Carnaval (ver generar_carnaval.py y fiestas.json).
+    modelos += [("carnaval/guirnalda", 8), ("carnaval/farolillos", 8), ("carnaval/globos", 3.5), ("gorro_mascara2027", 3.2), *((f"carnaval/sardina_{t}", 1) for t in ("cabeza", "lomo", "cola")), ("carnaval/andas", 1.5), ("carnaval/hoguera", 1.3)]
     # El monumento del parque de las Artes.
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
+    modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     # Las mesas del Casino y la taquilla de la carrera (ver MesasCasino.java); lo que se mueve, en mesas().

@@ -785,11 +785,11 @@ def dibujos(g, raiz):
         for corto in ("", "_c"):
             shutil.copyfile(texturas / f"gui/escena/{cual}{corto}.png", g.BEDROCK / f"{UI}e/{cual}{corto}.png")
     for ruta in sorted((texturas / "gui/foto").glob("*.png")):
-        if ruta.stem.startswith(("mueble_", "juego_")):
+        # Las que no caben en su campo no las pide nadie: Aspecto.java las cambia por otra o va sin foto.
+        largo = FOTO - len(f"{UI}f/")
+        if ruta.stem.startswith(("mueble_", "juego_")) or len(ruta.stem) > largo:
             continue
         nombre, foto = ruta.stem, Image.open(ruta).convert("RGB")
-        largo = FOTO - len(f"{UI}f/")
-        assert len(nombre) <= largo, f"{nombre}: no cabe en {largo} letras"
         foto.quantize(160, method=Image.Quantize.MEDIANCUT).save(g.BEDROCK / f"{UI}f/{nombre:_<{largo}}.png", optimize=True)
         # A un lado del texto: el centro, fundido por la izquierda y por la derecha.
         ancho = round(foto.height * 1.9)

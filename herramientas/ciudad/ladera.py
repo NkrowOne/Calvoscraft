@@ -21,6 +21,44 @@ def despejar_ladera(x0, z0, x1, z1):
 
 despejar_ladera(-98, 103, 72, 137)
 
+# --- La loma de delante de «.gg» ----------------------------------------------------------------------------------------
+# Tapaba el pie de la última «g», que desde la avenida parecía una «r». Se rebaja hasta la línea de la vista y el roble que tenía encima pasa al pie de la cuesta.
+rng_loma = random.Random(810702)
+
+
+def mudar_arbol(de, a):
+    """Lleva entero un árbol de un sitio a otro; los dos son el bloque (x, z) del tronco."""
+    for n, (pie_, bl) in enumerate(L.arboles):
+        if (pie_[0], pie_[2]) == de:
+            d = (a[0] - de[0], s(*a) + 1 - pie_[1], a[1] - de[1])
+            for c, m in bl.items():
+                if L.ver(*c) == m:
+                    L.pon(*c, "air")
+            nuevo = {(c[0] + d[0], c[1] + d[1], c[2] + d[2]): m for c, m in bl.items()}
+            for c, m in nuevo.items():
+                L.si_libre(*c, m)
+            L.arboles[n] = ((a[0], s(*a) + 1, a[1]), nuevo)
+            return
+    raise ValueError(f"no hay ningún árbol en {de}")
+
+
+mudar_arbol((-81, 92), (-85, 80))
+for x in range(-96, -61):
+    for z in range(82, CZ):
+        tope, alto_ = min(CS, int(P + 1.6 + 17.4 * (z - 40) / 60 - 1.4)), s(x, z)
+        ocupado[idx(x, z)] = True
+        if alto_ <= tope:
+            continue
+        cesped = L.ver(x, alto_, z)
+        for y in range(tope + 1, alto_ + 4):
+            if not L.ver(x, y, z).startswith(("white_concrete", "black_concrete")) and "leaves" not in L.ver(x, y, z):
+                L.pon(x, y, z, "air")
+        L.pon(x, tope, z, cesped if cesped in ("moss_block", "grass_block") else "grass_block")
+        SUELO[idx(x, z)] = tope
+        t = rng_loma.random()
+        if t < 0.42:
+            L.si_libre(x, tope + 1, z, "short_grass" if t < 0.24 else "oxeye_daisy" if t < 0.3 else "azure_bluet" if t < 0.35 else "allium" if t < 0.39 else "cornflower")
+
 
 # --- El pueblo de la ladera ---------------------------------------------------------------------------------------------
 # Detrás de «Calvos.gg», por el sur: tres calles escalonadas de casas encaladas que tapan el revés del rótulo. Por encima no asoma nada que se vea desde la plaza.
@@ -30,11 +68,13 @@ ZOCALOS = [None, "blue_concrete", None, "terracotta", "light_blue_concrete", Non
 TEJAS_L = ["brick", "waxed_cut_copper", "brick"]
 MADERAS_L = ["warped", "spruce", "dark_oak", "warped", "mangrove"]
 FLOR_L = ["flowering_azalea_leaves[persistent=true]", "cherry_leaves[persistent=true]", "azalea_leaves[persistent=true]"]
+CASAS_L = []
 HUECOS = {5: (1, 3), 6: (1, 4), 7: (1, 3, 5), 8: (1, 4, 6), 9: (1, 4, 7), 10: (1, 4, 8), 11: (1, 3, 5, 7, 9)}
 
 
 def casa_blanca(x0, zf, y, w, d, pisos, techo, muro, zoc, mad, teja, puerta=True):
     """Fachada al sur en zf; y es el primer bloque de aire."""
+    CASAS_L.append((x0, x0 + w - 1, zf - d + 1, zf, y, pisos))
     x1, z0, alto = x0 + w - 1, zf - d + 1, y + 4 * pisos
     m = lambda: pz.mezcla(rng, muro)
     contras = rng.random() < 0.6
@@ -147,6 +187,17 @@ def casa_blanca(x0, zf, y, w, d, pisos, techo, muro, zoc, mad, teja, puerta=True
             if rng.random() < 0.8:
                 L.si_libre(x, yy, zf + 1, "cherry_leaves[persistent=true]" if rng.random() < 0.75 else "azalea_leaves[persistent=true]")
     return alto
+
+
+def bajar_planta(x0, x1, z0, zf, y, pisos):
+    """Quita la última planta: el tejado o la azotea bajan cuatro bloques con lo que llevan encima. Se hace después para no cambiar el azar de las demás casas."""
+    quita, sube = y + 4 * (pisos - 1) - 1, y + 4 * pisos - 1
+    for x in range(x0, x1 + 1):
+        for z in range(z0 - 1, zf + 2):
+            for j in range(13):
+                L.pon(x, quita + j, z, L.ver(x, sube + j, z))
+            for j in range(13, 17):
+                L.pon(x, quita + j, z, "air")
 
 
 def cipres(x, y, z, h):
@@ -283,7 +334,7 @@ def campanario(x0, zf, y, w=9, alto=17):
             m_ = max(i, k)
             for j in range(0, 30):
                 if j < alto:
-                    b = "air" if m_ < 4 else S if j in (0, 8, alto - 1) or i == k == 4 else M
+                    b = "air" if m_ < 4 else S if j in (0, alto // 2, alto - 1) or i == k == 4 else M
                 elif j < alto + 7:
                     # Cuerpo de campanas: dos arcos por cara.
                     n = min(i, k)
@@ -300,13 +351,13 @@ def campanario(x0, zf, y, w=9, alto=17):
                 f = {(True, True): "east", (True, False): "west"}.get((x != cx + 4 and x != cx - 4, t > 0)) if z in (cz + 4, cz - 4) else ("south" if t > 0 else "north")
                 L.pon(x, y + alto + 5, z, f"smooth_quartz_stairs[facing={f},half=top,shape=straight]") if abs(t) == 2 else None
     for z in (zf, z0):
-        for j in (3, 4, 5, 11, 12, 13):
+        for j in (2, 3, 4, alto - 5, alto - 4, alto - 3):
             L.pon(cx, y + j, z, "light_blue_stained_glass_pane")
     L.pon(cx, y + alto + 6, cz, S)
     L.pon(cx, y + alto + 5, cz, "bell[attachment=ceiling,facing=north,powered=false]")
     for i in (-2, 2):
         L.si_libre(cx + i, y + alto + 3, cz, "light[level=15]")
-    for j in (4, 11, 18):
+    for j in (4, alto - 6, alto + 1):
         L.si_libre(cx, y + j, zf + 3, "light[level=15]")
     for j, r in enumerate((4.4, 3.6, 2.5, 1.2)):
         for i in range(-4, 5):
@@ -387,14 +438,31 @@ def muro_visto(x0, x1, z, y0, y1):
 
 Y3, Y2, Y1 = 99, 91, 83
 azar_desde(810700)
+rng_seto = random.Random(810701)
 # Calle alta: casas a los dos lados de la iglesia.
 bancal(-92, 66, 103, 114, Y3)
 pretil(-92, 66, 114, Y3)
 fila_casas(-87, -7, 110, Y3, 7, lambda x, t: 5 if t == "a" else 4)
 fila_casas(7, 13, 110, Y3, 7, lambda x, t: 4)
 fila_casas(23, 65, 110, Y3, 7, lambda x, t: 5 if x > 43 or t == "a" else 4)
+# Una planta menos las más altas: desde la plaza asomaban por encima de las letras. Las de cuatro tapan el revés del rótulo.
+for c in CASAS_L:
+    if c[5] > 4:
+        bajar_planta(*c)
+# Lo que aún se veía junto a las letras: el muro del bancal, debajo del punto, y la pared de la última casa, entre la «C» y la Tierra.
+for x in range(-64, -33):
+    for y in range(CS, CS + 9):
+        L.si_libre(x, y, CZ + 1, "moss_block")
+for x in range(57, 70):
+    for y in range(Y3, Y3 + 9 - abs(x - 62) // 3):
+        L.si_libre(x, y, 103, rng_seto.choice(("oak_leaves", "azalea_leaves", "oak_leaves", "flowering_azalea_leaves")))
 iglesia(0, 111, Y3)
-campanario(14, 111, Y3)
+campanario(14, 111, Y3, alto=13)
+# El hueco entre las letras y las casas, macizo: con el fondo negro ya no se sale por ahí.
+for x in range(-90, 58):
+    for y in range(Y3, Y3 + 16):
+        if L.ver(x, y, 104) != "air":
+            L.si_libre(x, y, 103, "stone_bricks")
 torreon(-93, 109, Y3, 16)
 # Calle media, con una plaza en el centro.
 bancal(-76, 60, 115, 124, Y2)

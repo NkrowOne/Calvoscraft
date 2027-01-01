@@ -5,10 +5,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Servicios;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -37,6 +40,9 @@ final class Comercios {
 	private static final double CERCA = 16;
 	/** Desde donde se ve moverse lo de una tienda. */
 	private static final double LEJOS = 72;
+	private static final int ATRIL_SE_VE = 9;
+	private static final double ALTO_ATRIL = 1.75;
+	private static final float LETRA_ATRIL = 0.8F;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15), PLENA = new Brightness(15, 15);
 	/** La cara de delante de los rótulos con toda la luz, como texto (`con_luz`, en generar_rotulos.py): qué se escribe, lo que mide un punto de su dibujo y dónde cae. */
 	private static final JsonObject LUCES = Boceto.json("rotulos_luz.json");
@@ -151,6 +157,21 @@ final class Comercios {
 			figura(nivel, e.getAsJsonObject());
 		}
 		SalaFiestas.preparar(nivel);
+		Servicios.rotulos((p, texto) -> atril(nivel, p, texto));
+	}
+
+	/** Lo que pone sobre un atril. Cada letrero es una pieza aparte: así vuelve a salir si se descarga. */
+	private static void atril(ServerLevel nivel, BlockPos p, String texto) {
+		double x = p.getX() + 0.5, y = p.getY() + ALTO_ATRIL, z = p.getZ() + 0.5;
+		Supplier<Globo> crear = () -> Globo.aviso(nivel, texto, LETRA_ATRIL).hasta(ATRIL_SE_VE);
+		Globo g = crear.get();
+		for (int i = 0; i < g.piezas().size(); i++) {
+			int cual = i;
+			Vida.poner(x, y, z, () -> crear.get().piezas().get(cual));
+		}
+		if (g.dibujado() != null) {
+			Vida.poner(x, y, z, () -> crear.get().dibujado());
+		}
 	}
 
 	/** El rótulo dibujado. El texto que lleva debajo solo lo ve quien juega sin los gráficos del servidor (Vida). */

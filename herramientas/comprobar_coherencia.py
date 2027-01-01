@@ -235,7 +235,12 @@ ACORDADO = [
     ("construir, minutos", "Jornal.java", "MINUTOS", [15]),
     ("guardia, por oleada", "Guardia.java", "POR_OLEADA", [8]),
     ("guardia, veces más en grupo", "Guardia.java", "EN_GRUPO", [2]),
-    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [200]),
+    # Las recompensas difíciles, de 300 a 450 (Edgar, 1-1-2027).
+    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [450]),
+    ("tesoro, con tres guardianes", "Tesoros.java", "PAGA", [300]),
+    ("tesoro, por cada guardián de más", "Tesoros.java", "POR_GUARDIAN", [75]),
+    ("globo de carga, el primero del día", "Carga.java", "PREMIO", [300]),
+    ("esbirros, la primera victoria del día", "Juegos.java", "PAGA_ESBIRROS", [300]),
     ("obras, lo mínimo para los premios por puesto", "Recompensas.java", "MINIMO", [1500]),
 ]
 
@@ -291,6 +296,7 @@ def contadas():
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
         ("bebida del Party Club Sahur", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
         ("recados", valor("Recados.java", "PAGA") + valor("Recados.java", "PAGA_LARGO"), "vecinos", "recados"),
+        ("Carnaval, por parte", sorted({e["historia"]["paga"] for f in datos("fiestas")["fiestas"] for e in f["ediciones"] if f["clave"] == "carnaval"}), None, "carnaval"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
         ("encargo del día", valor("Encargos.java", "PAGA"), "monedas", None),
         ("misiones de la semana", valor("Semana.java", "PAGA") + valor("Semana.java", "EXTRA"), "misiones-semana", None),
@@ -304,6 +310,9 @@ def contadas():
         ("concurso, ayudar", valor("Concurso.java", "AYUDAR"), "concurso", "concurso_ayudar"),
         ("guardia, por oleada", [n * v for n in valor("Guardia.java", "POR_OLEADA") for v in [1] + valor("Guardia.java", "EN_GRUPO")], "guardia", "guardia_premio"),
         ("jefe de mazmorra", valor("JefeMazmorra.java", "PAGA"), "mazmorras", "jefe_mazmorra"),
+        ("tesoro", [valor("Tesoros.java", "PAGA")[0] + n * valor("Tesoros.java", "POR_GUARDIAN")[0] for n in range(3)], "cabecillas", "tesoro"),
+        ("globo de carga", valor("Carga.java", "PREMIO") + valor("Carga.java", "MONEDAS"), "globo-carga", "globo"),
+        ("esbirros, la primera victoria del día", valor("Juegos.java", "PAGA_ESBIRROS"), "premios-juegos", "esbirros"),
         ("rangos de vecino, puntos", [int(n) for n in re.findall(r'escalon\(\d+, "[^"]+", (\d+),', lee(JUEGO / "Rango.java"))], "rango", None),
     ]
 
@@ -340,7 +349,7 @@ def en_letra(n):
 def cuentas():
     """Cuántos hay de cada cosa, cuando las novedades o la guía lo dicen con número."""
     hay = {
-        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))),  # Los que valen para cualquier material.
+        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))) + len(re.findall(r'^\s+escudo\("', lee(JUEGO / "Armas.java"), re.M)),  # Los que valen para cualquier material y los escudos, que se vendían con ellos.
         "aspectos nuevos": len(re.findall(r"new Aspecto\([^\n]*Material\.", lee(JUEGO / "Aspectos.java"))),
         "armas especiales": len(re.findall(r"new Arma\(", lee(JUEGO / "Armas.java"))),
         "instrumentos": len(re.findall(r"new Objeto\([^\n]*Clase\.INSTRUMENTO", lee(JUEGO / "Feria.java"))),
@@ -363,6 +372,8 @@ def ordenes():
     lista = re.search(r"for \(String nombre : new String\[\] \{(.*?)\}\)", s, re.S)[1]
     ven = {n: set() for n in re.findall(r'"([^"]+)"', lista)}
     ven |= {m[1]: set(re.findall(r'"([^"]+)"', m[2])) for m in re.finditer(r'VISIBLES\.put\("([^"]+)", Set\.of\((.*?)\)\)', s)}
+    partes = re.search(r"Fiestas\.claves\(\)\.forEach\(f -> VISIBLES\.put\(f, Set\.of\((.*?)\)\)\)", s)[1]
+    ven |= {f["clave"]: set(re.findall(r'"([^"]+)"', partes)) for f in datos("fiestas")["fiestas"]}
     ocultas = {m[1]: set(re.findall(r'"([^"]+)"', m[2])) for m in re.finditer(r'Map\.entry\("([^"]+)", Set\.of\((.*?)\)\)', s)}
     return ven, ocultas
 
@@ -660,6 +671,7 @@ def limites():
 OTRAS_PRUEBAS = [
     ("Novedades", ["python3", "herramientas/comprobar_novedades.py"]),
     ("Economía", ["python3", "herramientas/pruebas/economia.py", "--comprobar"]),
+    ("Iconos de las esculturas", ["python3", "herramientas/generar_iconos_objeto.py", "--mirar"]),
     ("Letras con la moneda", ["python3", "herramientas/generar_precios.py", "--comprobar"]),
     ("Tragaperras y rueda", ["python3", "herramientas/pruebas/suerte.py"]),
     ("Máquinas nuevas del casino", ["python3", "herramientas/pruebas/casino_maquinas.py"]),

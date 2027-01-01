@@ -8,6 +8,8 @@ import json
 import math
 from pathlib import Path
 
+import generar_iconos_objeto
+
 CARPETA = Path(__file__).resolve().parent.parent / "mod/src/main/resources/assets/calvoscraft/models/item/vecinos"
 #: Vista de cada caso: giro, y cuánto ocupa el lado mayor en píxeles de la casilla.
 VISTAS = {
@@ -41,3 +43,4 @@ def colocar(archivo, mano=1):
 if __name__ == "__main__":
     for archivo in sorted(CARPETA.glob("*.json")):
         colocar(archivo)
+    generar_iconos_objeto.main()

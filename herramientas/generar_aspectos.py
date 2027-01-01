@@ -3,6 +3,7 @@
 
   python3 herramientas/generar_aspectos.py                          escribe modelos y texturas y dice cuántos rectángulos tiene cada uno
   python3 herramientas/generar_aspectos.py --foto a.png [nombre…]   lámina de prueba, sin abrir el juego
+  python3 herramientas/generar_aspectos.py --posturas                solo cómo se sujetan los escudos, sin esculpirlos otra vez
 
 Mismas normas que generar_armas.py: de pie, el mango hacia abajo y la cara hacia z negativa. Después: generar_escaparate.py y generar_bedrock.py. Se venden en juego/Aspectos.java.
 """
@@ -807,8 +808,11 @@ SUJETAR = {
 LANZA = {"thirdperson_righthand": ((5, 270, -40), (0, 2, 2), 1.7), "firstperson_righthand": ((-20, 90, -35), (3.13, 2, .13), 1.36)}
 BAJADO = {"thirdperson_righthand": ((0, 90, 0), (10, 6, -4), 1), "thirdperson_lefthand": ((0, 90, 0), (10, 6, 12), 1), "firstperson_righthand": ((0, 180, 5), (-10, 0, -10), 1.25), "firstperson_lefthand": ((0, 180, 5), (10, -1, -10), 1.25)}
 EN_ALTO = {"thirdperson_righthand": ((45, 155, 0), (-3.49, 11, -2), 1), "thirdperson_lefthand": ((45, 155, 0), (11.51, 7, 2.5), 1), "firstperson_righthand": ((0, 180, -5), (-15, 3.25, -11), 1.25), "firstperson_lefthand": ((0, 180, -5), (5, 5, -11), 1.25)}
-#: Los escudos se dibujan mirando hacia el otro lado. En primera persona, algo menores, para que no tapen.
-sujeto = lambda posturas: G.como_el_del_juego(posturas, (-8, -8, -6.6), (.7, .6), G.VUELTA)
+#: Lo que suben en primera persona: son más bajos que el del juego y, sin esto, solo asomaban por el borde de la pantalla.
+SUBE = 4
+def sujeto(posturas):
+    """Los escudos se dibujan mirando hacia el otro lado. En primera persona, algo menores, para que no tapen."""
+    return G.como_el_del_juego({n: (g, (t[0], t[1] + SUBE * ("first" in n), t[2]), s) for n, (g, t, s) in posturas.items()}, (-8, -8, -6.6), (.7, .6), G.VUELTA)
 
 def ficha(n):
     m = lambda k: {"type": "minecraft:model", "model": f"calvoscraft:item/arma/{k}", **({"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xD8DCE4}]} if k in ANILLAS else {})}
@@ -826,13 +830,16 @@ def escribir():
     G.MODELOS, G.ANILLAS, G.ficha = SUJETAR, ANILLAS, ficha
     G.BASES["lanza"] = LANZA
     G.main()
+    sujetar_escudos()
+    q = RES / "items/arma/lanza.json"
+    q.write_text(json.dumps(json.loads(q.read_text()) | {"swap_animation_scale": 1.95}, separators=(",", ":")) + "\n")
+
+def sujetar_escudos():
     for f in ESCUDOS:
         q = RES / f"models/item/arma/{f.__name__}.json"
         d = json.loads(q.read_text()); d["display"] |= sujeto(BAJADO)
         q.write_text(json.dumps(d, separators=(",", ":")) + "\n")
         G.otra_postura(f.__name__, sujeto(EN_ALTO))
-    q = RES / "items/arma/lanza.json"
-    q.write_text(json.dumps(json.loads(q.read_text()) | {"swap_animation_scale": 1.95}, separators=(",", ":")) + "\n")
 
 
 def retrato(n):
@@ -850,7 +857,7 @@ if __name__ == "__main__":
 
     from PIL import ImageDraw, ImageFont
     if "--foto" not in sys.argv:
-        escribir()
+        (sujetar_escudos if "--posturas" in sys.argv else escribir)()
         sys.exit()
     quien = sys.argv[3:] or list(MODELOS)
     with ProcessPoolExecutor(4) as f:

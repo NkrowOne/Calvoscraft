@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.ciudad.TextosBedrock;
+import gg.calvos.craft.juego.Contrarreloj;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Cruce;
 import net.minecraft.server.level.ServerLevel;
@@ -31,10 +32,10 @@ abstract class EntityMixin {
 		}
 	}
 
-	/** En Bedrock los textos flotantes se ven a través de las paredes: los que están tapados no se mandan. */
+	/** En Bedrock los textos flotantes se ven a través de las paredes: los que están tapados no se mandan. Y quien corre una contrarreloj no choca con los demás. */
 	@ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
 	private boolean calvoscraft$sinTextosTapados(boolean ve, ServerPlayer j) {
-		return ve && !((Object) this instanceof Display.TextDisplay t && TextosBedrock.tapado(t, j));
+		return ve && !((Object) this instanceof Display.TextDisplay t && TextosBedrock.tapado(t, j)) && !Contrarreloj.tapa((Entity) (Object) this, j);
 	}
 
 	/** Lo que suelta un animal de supervivencia dentro de una parcela lo puede recoger quien lo trajo. */

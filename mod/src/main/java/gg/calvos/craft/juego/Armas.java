@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
@@ -71,8 +72,9 @@ public final class Armas {
 		ESPADA("Espada", Items.DIAMOND_SWORD, 7, i -> i.is(ItemTags.SWORDS)), HACHA("Hacha", Items.DIAMOND_AXE, 9, i -> i.is(ItemTags.AXES)),
 		AZADA("Azada", Items.DIAMOND_HOE, 0, i -> i.is(ItemTags.HOES)), ARCO("Arco", Items.BOW, 0, i -> i.is(Items.BOW)), BALLESTA("Ballesta", Items.CROSSBOW, 0, i -> i.is(Items.CROSSBOW)),
 		TRIDENTE("Tridente", Items.TRIDENT, 9, i -> i.is(Items.TRIDENT)), MAZA("Maza", Items.MACE, 6, i -> i.is(Items.MACE)),
+		ESCUDO("Escudo", Items.SHIELD, 0, i -> i.is(Items.SHIELD)),
 		// Estos, solo para los aspectos (ver Aspectos).
-		ESCUDO("Escudo", Items.SHIELD, 0, i -> i.is(Items.SHIELD)), LANZA("Lanza", Items.DIAMOND_SPEAR, 0, i -> i.is(ItemTags.SPEARS)),
+		LANZA("Lanza", Items.DIAMOND_SPEAR, 0, i -> i.is(ItemTags.SPEARS)),
 		PICO("Pico", Items.DIAMOND_PICKAXE, 0, i -> i.is(ItemTags.PICKAXES));
 
 		final String nombre;
@@ -99,15 +101,23 @@ public final class Armas {
 		}
 	}
 
-	/** @param como cómo se consigue la que no sale en la cápsula, o null */
-	record Arma(String clave, String nombre, Rareza rareza, Tipo tipo, String que, String como) {
+	/** @param como cómo se consigue la que no sale en la cápsula, o null; @param precio en monedas, o 0 si depende de su rareza */
+	record Arma(String clave, String nombre, Rareza rareza, Tipo tipo, String que, String como, int precio) {
+		Arma(String clave, String nombre, Rareza rareza, Tipo tipo, String que, String como) {
+			this(clave, nombre, rareza, tipo, que, como, 0);
+		}
+
+		boolean escudo() {
+			return this.tipo == Tipo.ESCUDO;
+		}
+
 		String modelo() {
 			return "calvoscraft:arma/" + this.clave;
 		}
 
-		/** Vales que cuesta elegirla: el doble que un adorno. */
+		/** Vales que cuesta elegirla: el doble que un adorno. Los escudos no salen en la cápsula ni se canjean. */
 		int canje() {
-			return this.rareza.canje() * 2;
+			return this.escudo() ? 0 : this.rareza.canje() * 2;
 		}
 	}
 
@@ -130,6 +140,32 @@ public final class Armas {
 		new Arma("llave", "Llave del Quince", Rareza.MECHON, Tipo.ESPADA, "Recupera algo de durabilidad con cada criatura hostil que vences.", null),
 		new Arma("rey", "Mecha Corta", Rareza.CALVA, Tipo.ESPADA, "Suelta chispas y empuja con más fuerza a las criaturas.", "Vence " + REYES + " veces al Rey Creeper."),
 		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena durante cuatro segundos a las criaturas que no son inmunes al veneno.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza.")
+	);
+
+	private static Arma escudo(String clave, String nombre, int precio, String que) {
+		return new Arma(clave, nombre, Rareza.MECHON, Tipo.ESCUDO, que, null, precio);
+	}
+
+	/** Los escudos de Fausto: paran y se gastan como uno corriente, sin habilidad. No salen en la cápsula. Los modelos, de herramientas/generar_aspectos.py. */
+	static final List<Arma> ESCUDOS = List.of(
+		escudo("rodela", "Rodela", 550, "Tablas azules y crema con el centro de hierro."),
+		escudo("cometa", "Escudo de caballero", 550, "Cuartelado en rojo y crema, con una cruz dorada."),
+		escudo("roble", "Escudo de roble", 600, "Tablas de roble reforzadas con hierro."),
+		escudo("pavesina", "Escudo de torre", 600, "Alto, de acero, con remaches y dos rendijas."),
+		escudo("broquel", "Broquel de bronce", 650, "Redondo, con una flor en relieve."),
+		escudo("adarga", "Adarga", 650, "Cuero verde con ribete dorado y dos borlas."),
+		escudo("creeper", "Escudo del creeper", 820, "Un creeper asoma la cabeza. No explota."),
+		escudo("dragon", "Escudo del dragón", 1200, "Un dragón rojo asoma con las fauces encendidas."),
+		escudo("lobo", "Escudo del lobo", 1000, "Un lobo de tormenta entre rayos grabados."),
+		escudo("tiburon", "Escudo del tiburón", 1050, "Un tiburón lo atraviesa con la boca abierta."),
+		escudo("pirata", "Escudo pirata", 930, "Una calavera con parche, tricornio y dos sables."),
+		escudo("samurai", "Escudo del samurái", 920, "Casco de media luna y máscara lacada en rojo."),
+		escudo("medusa", "Escudo de Medusa", 1200, "Melena de serpientes y mirada de pocos amigos."),
+		escudo("kraken", "Escudo del kraken", 1150, "Los tentáculos rompen la madera."),
+		escudo("faraon", "Escudo del faraón", 1100, "Máscara de oro, con cobra y ojos encendidos."),
+		escudo("minotauro", "Escudo del minotauro", 1000, "Un toro furioso, con argolla y laberinto grabado."),
+		escudo("warden", "Escudo del Warden", 1000, "Cabeza ciega y almas entre las costillas."),
+		escudo("espartano", "Escudo espartano", 980, "Casco de bronce y penacho rojo.")
 	);
 
 	/** Lo que se cocina al vencer con El Espetón. */
@@ -177,7 +213,12 @@ public final class Armas {
 	}
 
 	static Arma de(String clave) {
-		return TODAS.stream().filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
+		return Stream.concat(TODAS.stream(), ESCUDOS.stream()).filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
+	}
+
+	/** Cuántas tiene de esa lista. */
+	static long cuantas(UUID id, List<Arma> de) {
+		return de.stream().filter(a -> tiene(id, a)).count();
 	}
 
 	static boolean tiene(UUID id, Arma a) {
@@ -209,7 +250,7 @@ public final class Armas {
 			t.putInt(EJEMPLAR, ejemplar);
 		});
 		i.set(DataComponents.ITEM_NAME, Texto.de(a.rareza.color + a.nombre));
-		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que), Texto.de(a.rareza.color + a.rareza.nivel))));
+		i.set(DataComponents.LORE, new ItemLore(a.escudo() ? List.of(Texto.de("&7" + a.que)) : List.of(Texto.de("&7" + a.que), Texto.de(a.rareza.color + a.rareza.nivel))));
 		return i;
 	}
 
@@ -243,6 +284,7 @@ public final class Armas {
 			if (!i.isDamageableItem() || !suya(j.getUUID(), i) || puesto(i) == null) {
 				continue;
 			}
+			alzable(i);
 			int dano = i.getDamageValue(), iba = van.getOrDefault(puesto(i), 0);
 			if (dano != iba && (dano < iba || Propio.rota(i) || dano - iba >= i.getMaxDamage() / APUNTE)) {
 				Parcelas.cambiar(j.getUUID(), c -> c.desgaste.put(puesto(i), dano));
@@ -250,9 +292,37 @@ public final class Armas {
 		}
 	}
 
+	/** Un escudo sin durabilidad no se puede levantar hasta que se repara. Así tampoco lo parece en la pantalla de quien lo lleva. */
+	private static void alzable(ItemStack i) {
+		if (!i.is(Items.SHIELD) || i.has(DataComponents.BLOCKS_ATTACKS) != Propio.rota(i)) {
+			return;
+		}
+		if (Propio.rota(i)) {
+			i.remove(DataComponents.BLOCKS_ATTACKS);
+		} else {
+			i.set(DataComponents.BLOCKS_ATTACKS, i.getItem().components().get(DataComponents.BLOCKS_ATTACKS));
+		}
+	}
+
+	/** Un escudo en alto que se queda sin durabilidad deja de parar. Su juego lo sabe antes de bajarlo: si no, a quien no suelta el botón se le vería otra vez en alto. */
+	static void bajar(ServerPlayer j, ItemStack i) {
+		if (i != j.getUseItem()) {
+			return;
+		}
+		if (i.is(Items.SHIELD)) {
+			i.remove(DataComponents.BLOCKS_ATTACKS);
+			j.containerMenu.broadcastChanges();
+		}
+		j.stopUsingItem();
+	}
+
 	/** Si lleva encima o tiene en el baúl la suya, pero sin durabilidad. */
 	static boolean gastada(ServerPlayer j, Arma a) {
 		return Propio.encima(j, i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i) && Propio.rota(i));
+	}
+
+	static boolean enBaul(ServerPlayer j, Arma a) {
+		return Baul.hay(j, i -> a.clave.equals(puesto(i)) && suya(j.getUUID(), i));
 	}
 
 	/** Si la lleva encima o la tiene en el baúl. */
@@ -263,13 +333,21 @@ public final class Armas {
 	/** Las que ha ganado sin estar conectado y las de cuando solo se entregaba el aspecto. */
 	private static void pendientes(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		// Quien compró el aspecto de un escudo recibe el escudo.
+		List<String> eran = ESCUDOS.stream().map(Arma::clave).filter(c.aspectos::contains).toList();
+		if (!eran.isEmpty()) {
+			Parcelas.cambiar(j.getUUID(), x -> {
+				x.armas.addAll(eran);
+				x.aspectos.removeAll(eran);
+			});
+		}
 		if (c.ejemplares.size() >= c.armas.size() || !lleva(j)) {
 			return;
 		}
-		for (Arma a : TODAS) {
+		for (Arma a : Stream.concat(TODAS.stream(), ESCUDOS.stream()).toList()) {
 			if (c.armas.contains(a.clave) && !c.ejemplares.containsKey(a.clave)) {
 				entregar(j, a);
-				j.sendSystemMessage(Texto.aviso("&fHas recibido tu arma " + a.rareza.color + "&l" + a.nombre + "&f, lista para usar."));
+				j.sendSystemMessage(Texto.aviso(a.escudo() ? "&fHas recibido tu escudo: " + a.rareza.color + "&l" + a.nombre + "&f. Ahora es un objeto de verdad y no lo pierdes al morir." : "&fHas recibido tu arma " + a.rareza.color + "&l" + a.nombre + "&f, lista para usar."));
 			}
 		}
 	}
@@ -315,6 +393,10 @@ public final class Armas {
 		i.set(DataComponents.ITEM_NAME, Texto.de(a.rareza.color + a.nombre));
 		i.set(DataComponents.ITEM_MODEL, Identifier.parse(a.modelo()));
 		i.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(MATERIALES.get("iron"))));
+		if (a.escudo()) {
+			i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que))));
+			return i;
+		}
 		i.set(DataComponents.LORE, new ItemLore(List.of(Texto.de("&7" + a.que), Texto.de("&f" + a.tipo.cifras() + (a.tipo.diamante() ? " · De diamante" : "")), Texto.de(a.rareza.color + a.rareza.nivel))));
 		return i;
 	}
@@ -354,7 +436,7 @@ public final class Armas {
 			if (!i.isEmpty() && anulada(i)) {
 				Arma a = de(puesto(i));
 				lleva.setItem(n, ItemStack.EMPTY);
-				j.sendSystemMessage(Texto.aviso("&fEste ejemplar de " + (a == null ? "&e" + i.getHoverName().getString() : a.rareza.color + a.nombre) + " &fha desaparecido: su dueño ha recuperado el arma."));
+				j.sendSystemMessage(Texto.aviso("&fEste ejemplar de " + (a == null ? "&e" + i.getHoverName().getString() : a.rareza.color + a.nombre) + " &fha desaparecido: su dueño ha recuperado el " + (a != null && a.escudo() ? "escudo" : "arma") + "."));
 			}
 		}
 	}

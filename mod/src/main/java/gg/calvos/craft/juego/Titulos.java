@@ -15,7 +15,9 @@ final class Titulos {
 
 	/** Para la cabecera de un cofre dibujado. Si falta su dibujo, el menú se abre sin él. */
 	static MutableComponent figura(String cual) {
-		return LAMINA.datos.has(cual) ? LAMINA.pieza(LAMINA.datos.get(cual).getAsString()) : Component.empty();
+		// Las de las fiestas del año solo están dibujadas para las ventanas propias.
+		String hay = LAMINA.datos.has(cual) || !Fiestas.esFigura(cual) ? cual : "fiesta";
+		return LAMINA.datos.has(hay) ? LAMINA.pieza(LAMINA.datos.get(hay).getAsString()) : Component.empty();
 	}
 
 	/** El de la cabecera del menú que lleva esa figura: los mismos temas que cliente/Tinte.java. Los que no salen aquí van en el azul de la casa. */
@@ -29,10 +31,10 @@ final class Titulos {
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "salvaje", "descubre" -> 0x367A47;
 			case "estatuas" -> 0x5E7288;
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
-			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola" -> 0x4D409A;
+			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
-			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
-			case Paqueteria.FIGURA -> 0xA8703A;
+			case "amigos", "gestos", "ivy", "bazar", Invitados.FIGURA -> 0x9E426B;
+			case Paqueteria.FIGURA -> 0x7A643D;
 			case "tumba" -> 0x2D3975;
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
 			case "discord" -> 0x4752C4;
@@ -44,10 +46,10 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "veintiuna", "ruleta", "carrera" -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera", Invitados.FIGURA -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
-			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA -> "ciudad";
+			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA, Contrarreloj.FIGURA -> "ciudad";
 			case "tumba" -> "noche";
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> "taller";
 			case "alerta" -> null;
@@ -60,12 +62,13 @@ final class Titulos {
 		// En Bedrock el punto medio se escribe como un guion.
 		String cual = de(titulo.replace(" - ", " · "));
 		if (cual != null) {
-			return cual;
+			return cual.startsWith("juego_") ? "juegos" : cual;
 		}
 		return switch (titulo.replaceFirst(" [-·] .*", "")) {
 			case "Mi colección" -> "coleccion";
 			case "Se busca" -> "busca";
 			case "Tragaperras" -> "monedas";
+			case Contrarreloj.NOMBRE, "Mejores tiempos" -> "juegos";
 			case "Gorros" -> "gorros";
 			case "Títulos" -> "titulos";
 			case "Auras" -> "auras";
@@ -106,6 +109,7 @@ final class Titulos {
 			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
 			case Rango.TITULO -> "titulos";
 			case MenuAmigos.TITULO, MenuAmigos.ANADIR, "Jugadores" -> "amigos";
+			case Invitados.TITULO, Invitados.QUIEN -> Invitados.FIGURA;
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
@@ -115,10 +119,11 @@ final class Titulos {
 			case "Veintiuna" -> "veintiuna";
 			case "Ruleta", "Rueda de la suerte" -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
+			case Contrarreloj.NOMBRE -> Contrarreloj.FIGURA;
 			case "Bazar" -> "bazar";
 			case "Party Club Sahur", "Sala VIP", "Barra VIP", "Coctelería", "Reservado", "Cabina", "Pinchar en La Pista", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
-			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS -> "arsenal";
+			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS, Taller.ESCUDOS -> "arsenal";
 			case "Pizza Calva" -> "comida";
 			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
@@ -144,13 +149,14 @@ final class Titulos {
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
-			default -> Necesita.figura(t) != null ? Necesita.figura(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> Necesita.figura(t) != null ? Necesita.figura(t) : Fiestas.deTitulo(t) != null ? Fiestas.deTitulo(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Contrarreloj.NOMBRE + " · ") || t.startsWith("Mejores tiempos · ") ? Contrarreloj.FIGURA : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
 				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
 				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
 				: t.startsWith("¿Seguro que quieres quitar a ") || t.startsWith(MenuAmigos.TITULO + " · ") ? "amigos"
+				: t.startsWith("¿Te ha invitado ") ? Invitados.FIGURA
 				: t.startsWith("¿Seguro que quieres retirar el permiso a ") ? "parcela"
 				: t.startsWith("Paquete ") || t.startsWith("¿Seguro que quieres recuperar el paquete ") ? Paqueteria.FIGURA
 				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"
