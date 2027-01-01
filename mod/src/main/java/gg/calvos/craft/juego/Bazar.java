@@ -189,7 +189,7 @@ final class Bazar {
 		protected final List<Accion> delObjeto(Feria.Objeto o) {
 			boolean suyo = Feria.tiene(this.jugador.getUUID(), o);
 			Accion suena = Feria.suena(o) ? new Accion("Escuchar", Tono.AZUL, j -> {
-				Feria.oir(j, o);
+				Feria.oir(j, o, this.quien());
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {

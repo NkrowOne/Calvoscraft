@@ -67,7 +67,8 @@
       "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
       "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
       "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
-      "¿Hay una votación, una partida o un evento en curso? Lo verás el primero en &e/perfil&f, con lo que queda y un botón para votar, participar o mirar."
+      "¿Hay una votación, una partida o un evento en curso? Lo verás el primero en &e/perfil&f, con lo que queda y un botón para votar, participar o mirar.",
+      "Una exclamación te guía en &e/perfil&f hasta lo que tienes pendiente: una votación, un evento, tu baúl, tu pasaporte o un premio. Desaparece cuando lo atiendes."
      ]
     },
     {
@@ -106,6 +107,7 @@
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
       "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
       {
        "solo": "bedrock",
        "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
@@ -248,11 +250,14 @@
     {
      "icono": "iron_axe",
      "dibujo": "juego_esbirros",
-     "titulo": "Esbirros renovados",
+     "titulo": "Criaturas renovadas",
      "cambios": [
-      "El Alcaide, la Saetera y el Verdugo estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
-      "Ahora andan, atacan, rugen y caen con movimientos nuevos. Fíjate en cómo se preparan y sabrás qué ataque viene.",
-      "El daño llega en el instante en que golpea su arma: aprovecha el aviso para apartarte."
+      "Los esbirros (el Alcaide, la Saetera y el Verdugo), el Cerril de la noche de caza y los seis cerdos de la carrera estrenan figura: más detalle, formas redondeadas y la misma cara de pocos amigos.",
+      "El Rey Creeper conserva su aspecto y estrena movimientos: ruge al entrar y se prepara de una manera distinta para cada ataque.",
+      "Fíjate en cómo se prepara cada criatura y sabrás qué ataque viene. El daño llega en el instante del golpe: aprovecha el aviso para apartarte.",
+      "Los cerdos esperan mirando a la taquilla, saltan las vallas, chapotean en el barro y celebran en el podio. A veces, alguno tropieza.",
+      "El Cerril embiste con el hocico por delante: haz que choque contra un árbol o un muro y atácalo mientras está aturdido.",
+      "En la noche de caza, los golpes de espada y de hacha también hieren a las criaturas."
      ]
     }
    ]

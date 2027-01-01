@@ -177,6 +177,10 @@ public final class Parcelas {
 		int rechazos;
 		long diaRechazo;
 		int diasCallado;
+		/** El día en que abrió su pasaporte por última vez, o 0 si desde entonces ha conseguido otro sello: hasta que lo abre, «Mi perfil» lo destaca. */
+		long pasaporteVisto;
+		/** Si ha llegado algo a su baúl y aún no lo ha abierto. */
+		boolean baulNuevo;
 		/** El encargo de Lola: un bit por vecino que ya la ha oído, los préstamos en {@link #diaPrestamo} y hasta cuándo vale su descuento, que se da una sola vez (ver Trompeta). */
 		int trompeta;
 		int prestamos;
