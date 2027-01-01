@@ -357,8 +357,8 @@ def creeper():
     for g, l in ((56, 3.0), (80, 4.6), (108, 3.4), (128, 2.4), (-54, 2.4), (-74, 3.6), (-101, 4.6), (-126, 2.8)):
         c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); b = 7.4 / max(abs(c), abs(s))
         e.pon(np.maximum(e.hueso((c * b, s * b, -.4), (c * (b + l), s * (b + l), -3.4), 1.5, .05), np.abs((z + .4) + 3 / l * (x * c + y * s - b)) - .7), "astilla")
-    # La cabeza, limpia: un dado con cuatro manchas y la cara hundida.
-    g = giro(); q = lambda *p: tuple(g @ np.array(p, float) + (0, 0, -5.4))
+    # La cabeza, limpia: un dado con cuatro manchas y la cara hundida. Solo asoma medio dado; el resto queda dentro del escudo.
+    g = giro(); q = lambda *p: tuple(g @ np.array(p, float) + (0, 0, -.2))
     e.pon(e.bloque(q(0, 0, 0), (5.8, 5.8, 5.8), .4, g), "piel")
     cara = lambda px, py, ancho, alto, m, hondo=1.2: (e.quita(e.bloque(q(px, py, -5.7), (ancho, alto, hondo), 0, g)), e.tinta(np.maximum(e.bloque(q(px, py, -5.7), (ancho + .45, alto + .45, hondo + .45), 0, g), np.maximum(e.d, e.bloque(q(px, py, -5.7), (ancho + .02, alto + .02, hondo + .6), 0, g))), m))
     for px, py, m in ((-4.3, 4.3, "clara"), (1.4, 4.3, "honda"), (4.3, -1.4, "clara"), (-4.3, -4.3, "honda")):
