@@ -395,6 +395,9 @@ public final class Feria {
 			if (Concierto.usar(j, o)) {
 				return InteractionResult.FAIL;
 			}
+			if (!Prueba.es(lleva)) { // En la prueba de la tienda cuentan los segundos.
+				Necesita.avisar(j, Necesita.Experiencia.INSTRUMENTOS);
+			}
 		} else {
 			hacer(nivel, j, o);
 		}

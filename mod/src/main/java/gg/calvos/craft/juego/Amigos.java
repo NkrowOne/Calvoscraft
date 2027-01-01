@@ -346,6 +346,7 @@ public final class Amigos {
 			j.sendSystemMessage(Texto.aviso("&c" + Parcelas.nombre(de) + " no te ha enviado ningún sitio."));
 		} else if (!ServerPlayNetworking.canSend(j, SitioPayload.TYPE)) {
 			Seguimiento.sitio(j, s.nombre().isEmpty() ? "Sitio de " + s.de() : s.nombre(), s.mundo(), new BlockPos(s.x(), 0, s.z()));
+			Necesita.avisar(j, Necesita.Experiencia.MAPA);
 		} else if (j.level().dimension() != s.mundo()) {
 			j.sendSystemMessage(Texto.aviso("&eEse sitio está " + donde(s.mundo()) + ". &fCuando llegues, abre el mapa con la tecla &eM&f: lo tienes en «Te han enviado»."));
 		} else {

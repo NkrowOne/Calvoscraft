@@ -672,6 +672,7 @@ public final class Comandos {
 		boolean oculto = !Amigos.oculto(j);
 		Amigos.ocultar(j, oculto);
 		j.sendSystemMessage(Texto.aviso(oculto ? "&eTus amigos ya no te ven en el mapa, ni tú a ellos. &fPara volver a aparecer, escribe &e/amigos mapa" : "&aTus amigos vuelven a verte en el mapa, y tú a ellos."));
+		Necesita.avisar(j, Necesita.Experiencia.MAPA);
 	}
 
 	private static void dejar(ServerPlayer j, Plano.Parcela p, boolean seguro) {
