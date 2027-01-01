@@ -1,1 +1,1 @@
-{"textures":{"velo":"calvoscraft:item/portal/parcela_cristal","particle":"calvoscraft:item/portal/parcela_cristal"},"elements":[{"shade":false,"from":[-16,-16,8],"to":[32,32,8],"faces":{"south":{"uv":[0,0,16,16],"texture":"#velo"},"north":{"uv":[0,0,16,16],"texture":"#velo"}}}]}
+{"textures":{"velo":"calvoscraft:item/portal/parcela_cristal","particle":"calvoscraft:item/portal/parcela_cristal"},"elements":[{"shade":false,"from":[-8,-16,8],"to":[24,16,8],"faces":{"south":{"uv":[0,0,16,16],"texture":"#velo"},"north":{"uv":[0,0,16,16],"texture":"#velo"}}}]}

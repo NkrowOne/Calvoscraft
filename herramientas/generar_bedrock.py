@@ -196,7 +196,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "carnaval/guirnalda", "carnaval/farolillos", "carnaval/globos", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "suerte/cartel", "suerte/podio", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "portal/", "carnaval/guirnalda", "carnaval/farolillos", "carnaval/globos", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "suerte/cartel", "suerte/podio", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -1099,7 +1099,7 @@ def obras():
         else:
             # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
             piezas = sum(cubos(m, atlas, escala, sitios.get(m, (16 * vuelos.get(m, 0), 0, 0))).values(), [])
-            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
+            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in ("portal/salvaje", "portal/parcela") or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
             if vivas.get(m):  # lo mueve una_talla() por ese hueso
@@ -1134,7 +1134,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith(("suerte_", "casino_", "rotulo_", "portal_")):
+        if n.startswith(("suerte_", "casino_", "rotulo_")) or n.startswith("portal_") and n.endswith("_cristal"):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
         elif n.startswith(("juguete_bola", "juguete_pista", "juguete_rayo", "juguete_charco", "juguete_focos")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png")

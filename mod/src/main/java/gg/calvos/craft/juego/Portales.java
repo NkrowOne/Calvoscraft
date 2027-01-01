@@ -45,7 +45,7 @@ public final class Portales {
 		if (hayAlguien) {
 			for (int lado = -1; lado <= 1; lado += 2) {
 				Vec3 c = Ciudad.centroPortal(lado);
-				nivel.sendParticles(ParticleTypes.WAX_ON, c.x, c.y + 2.2, c.z, 1, 1.2, 1.1, 0.2, 0.02);
+				nivel.sendParticles(ParticleTypes.WAX_ON, c.x, c.y + 1.7, c.z, 1, 0.7, 0.8, 0.2, 0.02);
 			}
 		}
 	}

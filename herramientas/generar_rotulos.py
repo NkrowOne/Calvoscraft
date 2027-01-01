@@ -1049,11 +1049,59 @@ def inmobiliaria():
     return armar(r, t, r.nombre_("Inmobiliaria", "Righteous-Regular", 0.62, 3.4, 0.55, 0, (255, 255, 250), (255, 222, 140), (16, 28, 62), 0.03, 0.13, t), 0.07, 0.11)
 
 
-def portal(nombre, texto, fuente, alto, marco, tono, arriba, abajo, borde):
-    """Los de los dos portales de la plaza: una tabla lisa y el nombre, sin más."""
-    r = calle(f"portal_{nombre}")
-    t = tablero(r, "suave", ((marco, 0.14),), lambda im: r.madera(im, -1.1, 1.1, tono, 21, 2), my=0.2)
-    return armar(r, t, r.nombre_(texto, fuente, alto, 8.6, 0, 0, arriba, abajo, borde, 0.05, 0.28, t))
+def mata(im, r, x0, x1, y, alto, tonos, semilla, flores=(), cada=0.14):
+    """Musgo u hojas que caen por un borde de la plancha: y es el borde, hacia abajo."""
+    d, z = ImageDraw.Draw(im), random.Random(semilla)
+    x = x0
+    while x < x1:
+        a = alto * (0.45 + 0.55 * z.random())
+        for j in range(4):
+            m, c = z.uniform(0.09, 0.15), tonos[min(len(tonos) - 1, j)]
+            q = y + a * (1 - j / 4) - 0.05
+            d.ellipse(r.b(x + z.uniform(-0.06, 0.06) - m, q - m, x + m, q + m), c + (255,))
+        x += cada
+    for i in range(round((x1 - x0) * 1.6) if flores else 0):
+        x, q, m, c = z.uniform(x0, x1), y + z.uniform(0, alto * 0.7), 0.1, flores[i % len(flores)]
+        for a, b_ in ((-m, 0), (m, 0), (0, -m), (0, m)):
+            d.ellipse(r.b(x + a - 0.07, q + b_ - 0.07, x + a + 0.07, q + b_ + 0.07), c + (255,))
+        d.ellipse(r.b(x - 0.05, q - 0.05, x + 0.05, q + 0.05), (255, 226, 120, 255))
+
+
+VERDES = ((44, 92, 40), (70, 130, 48), (104, 164, 60), (146, 196, 84))
+
+
+def portal_salvaje():
+    """Un tablón con su corteza, mal cortado a propósito, con musgo en dos esquinas."""
+    r = calle("portal_salvaje")
+    z = random.Random(3)
+    onda = [z.uniform(0.0, 0.16) for _ in range(44)]
+
+    def silueta(dentro):
+        arriba = [(-4.85 + i * 9.7 / 21, -1.08 + onda[i] + dentro) for i in range(22)]
+        abajo = [(4.85 - i * 9.7 / 21, 1.16 - onda[22 + i] - dentro) for i in range(22)]
+        p = [(max(-4.85 + dentro * 1.6, min(4.85 - dentro * 1.6, x)), y) for x, y in arriba + abajo]
+        return [v for q in p for v in r.b(*q)]
+    t, dentro = r.lienzo(), r.lienzo()
+    ImageDraw.Draw(t).polygon(silueta(0), (58, 38, 24, 255))
+    ImageDraw.Draw(dentro).polygon(silueta(0.14), (255, 255, 255, 255))
+    r.madera(dentro, -1.1, 1.1, (138, 92, 54), 12, 3)
+    t.alpha_composite(dentro)
+    t = bisel(t, 60, 90, 6)
+    l = r.nombre_("Mundo Salvaje", "AlfaSlabOne-Regular", 1.5, 8.5, 0, 0.06, (255, 246, 214), (240, 206, 140), (40, 26, 16), 0.07, 0.34, t)
+    mata(t, r, -4.8, -3.5, -1.1, 0.3, VERDES, 5, ((246, 240, 232),))
+    mata(t, r, 3.9, 4.8, -1.1, 0.34, VERDES, 6, ((246, 240, 232),))
+    return armar(r, t, l, 0.14, 0.26)
+
+
+def portal_parcela():
+    """Tablas blancas con marco de madera y unas rosas en dos esquinas."""
+    r = calle("portal_parcela")
+    t = tablero(r, "suave", (((120, 78, 44), 0.08), ((170, 118, 70), 0.1), ((110, 70, 40), 0.04)), lambda im: r.madera(im, -0.95, 0.95, (238, 232, 218), 21, 4))
+    l = r.nombre_("Tu Parcela", "OleoScript-Bold", 1.85, 7.4, 0, 0, (70, 132, 74), (38, 88, 56), (255, 252, 244), 0.05, 0.34, t, 60)
+    rosas = ((240, 128, 160), (250, 196, 212), (206, 74, 112))
+    mata(t, r, 3.7, 4.7, -1.0, 0.4, VERDES, 8, rosas)
+    mata(t, r, -4.7, -3.9, 0.76, 0.36, VERDES, 9, rosas)
+    return armar(r, t, l)
 
 
 def corneta(lado=64):
@@ -1346,8 +1394,7 @@ def main():
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
     fuera = [f() for f in CALLE] + sahur() + [mercado("mercado_puesto", 5, 1.25, 38.4), 
-        portal("salvaje", "Mundo Salvaje", "AlfaSlabOne-Regular", 1.5, (58, 40, 28), (120, 82, 50), (255, 246, 220), (240, 216, 160), (40, 26, 18)),
-        portal("parcela", "Tu Parcela", "AlfaSlabOne-Regular", 1.5, (150, 112, 72), (240, 236, 226), (78, 124, 96), (48, 88, 66), (255, 253, 246))]
+        portal_salvaje(), portal_parcela()]
     dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica()]
     puntos = 0
     for r in fuera + dentro:

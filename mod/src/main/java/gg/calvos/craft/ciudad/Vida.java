@@ -238,12 +238,12 @@ public final class Vida {
 		return b;
 	}
 
-	/** Lo que llena un portal para quien juega sin los gráficos del servidor. Los demás ven un velo de luz (herramientas/generar_portales.py). */
+	/** Lo que llena un portal para quien juega sin los gráficos del servidor. Los demás ven un remolino de luz (herramientas/generar_portales.py). */
 	private static void velo(ServerLevel nivel, int lado, String cristal) {
 		var c = Ciudad.centroPortal(lado);
 		poner(c.x, c.y + 3, c.z, () -> {
 			Display.BlockDisplay b = bloque(nivel, cristal, true, Adorno::sencillo);
-			b.setTransformation(new Transformation(new Vector3f(-2.5F, -3, -0.55F), null, new Vector3f(5, 5, 0.1F), null));
+			b.setTransformation(new Transformation(new Vector3f(-1.5F, -3, -0.05F), null, new Vector3f(3, 3, 0.1F), null));
 			return b;
 		});
 	}
