@@ -130,6 +130,39 @@
 				}
 			]
 		},
+		"calvoscraft:sala.ambiente_3": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_4": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:sala.ambiente_5": {
+			"category": "ambient",
+			"min_distance": 90,
+			"max_distance": 100,
+			"sounds": [
+				{
+					"name": "sounds/sala/ambiente_5",
+					"stream": true
+				}
+			]
+		},
 		"calvoscraft:sala.gran_premio": {
 			"category": "block",
 			"min_distance": 6,
