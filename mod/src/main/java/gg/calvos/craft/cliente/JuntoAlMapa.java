@@ -24,7 +24,7 @@ final class JuntoAlMapa {
 
 	/** Hasta dónde baja, si llega a esa distancia de la izquierda; si no, 0. En puntos de la interfaz. */
 	static float debajo(float izquierda) {
-		return Util.getMillis() - vista < 150 && izquierda < derecha + 4 ? fondo + 4 : 0;
+		return Util.getMillis() - vista < 400 && izquierda < derecha + 4 ? fondo + 4 : 0;
 	}
 
 	/** El panel, con su sombra y su filo. */
