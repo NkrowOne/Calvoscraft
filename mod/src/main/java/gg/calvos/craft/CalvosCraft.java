@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Altavoz;
+import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
@@ -177,6 +178,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(TecladoPayload.TYPE, TecladoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EsqueletoPayload.TYPE, EsqueletoPayload.STREAM_CODEC);
+		Esqueleto.adelantar();
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);

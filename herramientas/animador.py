@@ -12,7 +12,7 @@ Una `Figura` es un esqueleto: huesos con cualquier nombre, cada uno con su padre
 Medidas y giros, los de escultor.py: en píxeles, con `y` hacia arriba y la cara hacia `z` negativa; grados (x, y, z), aplicados en el orden z, x, y.
 
 **Gestos.** Posturas en momentos. Una postura dice lo que cambia cada hueso respecto al reposo: `(x, y, z)` en grados, `M(x, y, z)` si es la orientación respecto a la figura (un arma que apunta a un sitio)
-o `dict(giro=, sitio=, talla=)`. En lo que cuelga, `peso=0` hace que siga su postura, como una bola que sale volando, y no la gravedad. `"@pezuña0"` mueve el sitio donde pisa esa pata (con `dict(en=)` se dice el punto exacto) y vale también para las manos. Un hueso que no sale en una postura sigue de la anterior a la siguiente.
+o `dict(giro=, sitio=, talla=)`. En lo que cuelga, `peso=0` hace que siga su postura, como una bola que sale volando, y no la gravedad. `"@pezuña0"` mueve el sitio donde pisa esa pata (con `dict(en=)` se dice el punto exacto) y vale también para las manos; `dict(codo=(x, y, z))` dice hacia dónde se dobla el codo o la rodilla, respecto a lo que sujeta esa pata. Un hueso que no sale en una postura sigue de la anterior a la siguiente.
 
     f.gesto("embiste", [(0, {}), (0.35, {"torso": (-14, 0, 0)}), (0.48, {"torso": (22, 0, 0)}, "golpe"), (0.9, {"torso": (0, 0, 0)})], marcas={"golpe": 0.48})
 
@@ -239,7 +239,7 @@ class Figura:
         fin = claves[-1][0]
         for n, p in pistas.items():
             for que, l in p.items():
-                nada = 1.0 if que == "talla" else self.huesos[n]["cuelga"]["peso"] if que == "peso" else (0, 0, 0)
+                nada = 1.0 if que == "talla" else self.huesos[n]["cuelga"]["peso"] if que == "peso" else self.patas[n[1:]]["dobla"] if que == "codo" else (0, 0, 0)
                 # Antes de la primera vez que se menciona está en reposo; después de la última, como quedó.
                 if l[0][0] > claves[0][0]:
                     l.insert(0, (claves[0][0], nada, "suave"))
@@ -378,7 +378,7 @@ class Figura:
         if q["planta"] or pie in agarra:
             self.lejos[pie] = max(self.lejos.get(pie, 0), np.linalg.norm(d) - la - lb)
         d = d / max(np.linalg.norm(d), 1e-9)
-        polo = m @ q["dobla"]
+        polo = m @ (_numeros(p["codo"], t, vuelve) if "codo" in p else q["dobla"])
         polo = polo - d * (polo @ d)
         polo /= max(np.linalg.norm(polo), 1e-9)
         cos = (la * la + largo * largo - lb * lb) / (2 * la * largo)

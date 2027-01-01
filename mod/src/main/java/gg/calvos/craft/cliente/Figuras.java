@@ -45,6 +45,8 @@ public final class Figuras {
 	private static Entity[] cerca = new Entity[256];
 	private static AABB[] cajas = new AABB[256];
 	private static boolean[] letreros = new boolean[256];
+	/** Las que son parte de una criatura que se mueve aquí (ver Esqueletos). */
+	private static Esqueletos.Pieza[] piezas = new Esqueletos.Pieza[256];
 	private static int cuantas;
 	private static boolean vale, tormenta;
 	private static Object nivel;
@@ -61,6 +63,7 @@ public final class Figuras {
 		ClientEntityEvents.ENTITY_UNLOAD.register((e, n) -> vale = false);
 		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
 			Arrays.fill(cerca, null);
+			Arrays.fill(piezas, null);
 			nivel = null;
 			vale = false;
 		});
@@ -82,11 +85,12 @@ public final class Figuras {
 			repasar(todas, ojo);
 		}
 		boolean sombras = Sombreadores.enSombras();
+		Esqueletos.repasar(sombras);
 		return () -> new Iterator<>() {
 			private int i = this.sigue(0);
 
 			private int sigue(int i) {
-				while (i < cuantas && (cajas[i] != null && !pantalla.isVisible(cajas[i]) || sombras && letreros[i])) {
+				while (i < cuantas && (cajas[i] != null && !pantalla.isVisible(cajas[i]) || sombras && letreros[i] || piezas[i] != null && piezas[i].sobra(sombras))) {
 					i++;
 				}
 				return i;
@@ -138,14 +142,17 @@ public final class Figuras {
 				cerca = Arrays.copyOf(cerca, n * 2);
 				cajas = Arrays.copyOf(cajas, n * 2);
 				letreros = Arrays.copyOf(letreros, n * 2);
+				piezas = Arrays.copyOf(piezas, n * 2);
 			}
 			cerca[n] = e;
 			cajas[n] = caja;
+			piezas[n] = e instanceof Esqueletos.Movida m ? m.calvoscraft$pieza() : null;
 			letreros[n++] = e instanceof Display.TextDisplay;
 		}
 		cuantas = n;
 		if (n < antes) {
 			Arrays.fill(cerca, n, antes, null);
+			Arrays.fill(piezas, n, antes, null);
 		}
 	}
 }
