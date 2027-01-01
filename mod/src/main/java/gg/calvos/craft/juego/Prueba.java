@@ -181,7 +181,7 @@ public final class Prueba {
 		if (hueco < 0) {
 			return "Deja libre un hueco de la barra de objetos para " + (p.prueba() ? "probarlo." : "llevarlo.");
 		}
-		ItemStack prestado = Feria.objeto(p.objeto);
+		ItemStack prestado = Feria.objeto(p.objeto, j);
 		CustomData.update(DataComponents.CUSTOM_DATA, prestado, t -> t.putString(SELLO, p.sello));
 		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
 		prestado.set(DataComponents.CUSTOM_NAME, Texto.de(p.objeto.rareza().color + p.objeto.nombre() + (p.prueba() ? " &7(prueba)" : " &7(préstamo)")).withStyle(s -> s.withItalic(false)));
