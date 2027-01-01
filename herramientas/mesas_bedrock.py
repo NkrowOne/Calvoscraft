@@ -159,19 +159,20 @@ def horno():
 def telar():
     c = LADO
     tapa = lambda cual: {"$cell_overlay_ref": f"loom.{cual}_empty_image", "layer": 2}
-    cuerpo = [casillero("tela", "loom_input_items", c, 0, 9, **tapa("banner")), casillero("tinte", "loom_dye_items", c, c + 2, 9, **tapa("dye")),
-              casillero("patron", "loom_material_items", c, 13, 9 + c + 8, **tapa("pattern_item"), **{"$item_renderer_binding_condition": "always_when_visible", "$background_images": "loom.container_cell_image",
+    cuerpo = [*({f"r{i}": letra(texto, c + 3, 5 + i * c + 8, 54, "left")} for i, texto in enumerate(("Estandarte", "Tinte", "Patrón"))),
+              casillero("tela", "loom_input_items", c, 0, 5, **tapa("banner")), casillero("tinte", "loom_dye_items", c, 0, 5 + c, **tapa("dye")),
+              casillero("patron", "loom_material_items", c, 0, 5 + 2 * c, **tapa("pattern_item"), **{"$item_renderer_binding_condition": "always_when_visible", "$background_images": "loom.container_cell_image",
                                                                                                      "$cell_images_binding_condition": "always_when_visible"}),
-              {"hondo": hondo(54, 5, 102, 72)},
-              {"dibujos@loom.scroll_panel": {"size": [98, 68], **en("top_left", 56, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_dibujo"}},
-              {"vista": puesto(173, 5, imagen("textures/ui/Banners", 22, 44, layer=2, controls=[{"tela@loom.result_banner_renderer": {"layer": 1, "size": ["100% - 2px", "100% - 2px"]}}]))},
-              *resultado("sale", "loom_result_items", c, 172, 53, layer=2, **{"$button_ref": "loom.result_slot_button"})]
+              {"hondo": hondo(83, 5, 102, 72)},
+              {"dibujos@loom.scroll_panel": {"size": [98, 68], **en("top_left", 85, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_dibujo"}},
+              {"vista": puesto(190, 5, imagen("textures/ui/Banners", 22, 44, layer=2, controls=[{"tela@loom.result_banner_renderer": {"layer": 1, "size": ["100% - 2px", "100% - 2px"]}}]))},
+              *resultado("sale", "loom_result_items", c, 189, 53, layer=2, **{"$button_ref": "loom.result_slot_button"})]
     return mesa("rosa", "telar", "Telar", cuerpo, 82, c, frase="Coloca un estandarte y un tinte")
 
 
 def cortapiedras():
     c = LADO
-    cuerpo = [casillero("entra", "stonecutter_input_items", c, 4, 5 + 24, layer=2), {"hondo": hondo(40, 5, 112, 72)},
+    cuerpo = [{"rotulo": letra("Bloque", 0, 5 + 14, 36)}, casillero("entra", "stonecutter_input_items", c, 6, 5 + 24, layer=2), {"hondo": hondo(40, 5, 112, 72)},
               {"formas@stonecutter.scroll_panel": {"size": [108, 68], **en("top_left", 42, 7), "layer": 2, **SIN_FONDO, "$grid_item_template": "pocket_containers.calvos_piedra"}},
               {"flecha": puesto(156, 5 + 36 - 6, imagen("textures/ui/arrow_inactive", 18, 12, layer=3))}, *resultado("sale", "stonecutter_result_items", 32, 180, 5 + 36 - 16, layer=2, **{"$button_ref": "stonecutter.result_slot_button"})]
     return mesa("acero", "cortapiedras", "Cortapiedras", cuerpo, 82, c, frase="Coloca un bloque y elige la forma")
@@ -200,10 +201,11 @@ def herreria():
 
 def aldeano():
     c = LADO
-    cuerpo = [{"experiencia@trade2.exp_progress_bar": {"size": ["100% - 8px", 5], **en("top_middle", 0, 5)}}, {"trato@trade2.item_slots_stack_panel": {"size": [110, "100%cm"], **en("top_middle", 0, 17), "layer": 2}},
+    cuerpo = [{"experiencia@trade2.exp_progress_bar": {"size": ["100% - 8px", 5], **en("top_middle", 0, 5)}}, {"trato@trade2.item_slots_stack_panel": {"size": [110, "100%cm"], **en("top_middle", 0, 23), "layer": 2}},
+              {"das": letra("Tú das", 53, 13, 50)}, {"recibes": letra("Recibes", 126, 13, 50)},
               {"boton@trade2.trade_button": {"size": ["100% - 8px", 22], **en("bottom_middle", 0, -5), "layer": 2}}]
     nombre = {"titulo@trade2.villager_name_label": {**en("left_middle", 33, 0), "color": BLANCA, "size": ["100% - 56px", "default"], "text_alignment": "left", "layer": 2}}
-    tratos = {"tratos@trade2.trade_scroll_panel": {"size": ["100% - 8px", "100% - 8px"], "layer": 2, "$toggle_size": ["100%", 32], "$item_renderer_size": [20, 20]}}
+    tratos = {"lista": {"type": "panel", "size": ["100%", "100%"], "layer": 2, "controls": [{"rotulo": letra("Intercambios", 5, 5, 100, "left")}, {"tratos@trade2.trade_scroll_panel": {"size": ["100% - 8px", "100% - 20px"], **en("bottom_middle", 0, -4), "$toggle_size": ["100%", 32], "$item_renderer_size": [20, 20]}}]}}
     return mesa("verde", "aldeano", "", cuerpo, 82, c, None, tratos, True, nombre)
 
 
