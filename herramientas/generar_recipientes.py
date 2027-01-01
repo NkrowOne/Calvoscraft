@@ -17,7 +17,6 @@ from generar_menu_ivy import RES
 HOJA = RES / "textures/gui/recipiente"
 #: Las escalas de la interfaz que tienen casilla propia, los píxeles por punto de lo demás y cuánto más grande se dibuja antes de reducirlo.
 ESCALAS, P, SS = range(2, 9), 8, 6
-RADIO = 3.2
 
 
 def guardar(im, nombre, suave=True):
@@ -31,28 +30,22 @@ def reducir(im, w, h):
     return im.resize((w, h), Image.Resampling.BOX)
 
 
-def redondo(lado, x0, y0, x1, y1, r):
-    """Una máscara con un cuadrado redondeado, en píxeles de la imagen final."""
-    k = 16
-    m = Image.new("L", (lado * k, lado * k))
-    ImageDraw.Draw(m).rounded_rectangle((x0 * k, y0 * k, x1 * k - 1, y1 * k - 1), r * k, fill=255)
-    return reducir(m, lado, lado)
-
-
 def casilla(s):
     """El fondo, un poco hundido: la sombra del canto arriba y, debajo, la luz. La mitad de abajo es más oscura, para que se lea la cantidad: lo que baja está también en Tinte.java (BAJO). El filo va aparte, para iluminarlo."""
     lado, a = 18 * s, s // 2
     b = lado - (s - a)
-    dentro = redondo(lado, a, a, b, b, RADIO * s)
+    dentro = np.zeros((lado, lado), "uint8")
+    dentro[a:b, a:b] = 255
     y = (np.arange(lado) + 0.5 - a) / s
     luz = np.interp(y, [0, 1.1, 2.6, 5, 9, 17], [0.86, 0.965, 1.0, 0.985, 0.875, 0.855])
     im = np.zeros((lado, lado, 4), "uint8")
     im[..., :3] = np.round(luz[:, None, None] * 255)
-    im[..., 3] = np.asarray(dentro)
+    im[..., 3] = dentro
     guardar(Image.fromarray(im, "RGBA"), f"casilla_{s}", False)
     t = max(1, round(s * 0.5))
-    anillo = ImageChops.subtract(dentro, redondo(lado, a + t, a + t, b - t, b - t, RADIO * s - t))
-    guardar(Image.merge("RGBA", [Image.new("L", (lado, lado), 255)] * 3 + [anillo]), f"filo_{s}", False)
+    dentro[a + t:b - t, a + t:b - t] = 0
+    im[..., :3], im[..., 3] = 255, dentro
+    guardar(Image.fromarray(im, "RGBA"), f"filo_{s}", False)
 
 
 class Hoja:
