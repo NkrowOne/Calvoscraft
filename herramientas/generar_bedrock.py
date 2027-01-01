@@ -1077,6 +1077,9 @@ def obras():
     modelos += list(comercios.items())
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())
+    # El piano que se despliega al tocarlo (ver PianoDeCola.java, que dice su talla y dónde quedan en el modelo la banqueta y el suelo).
+    modelos.append(("arma/piano", 16 / 22))
+    sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0)}
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
     vuelos = {q["m"]: q["tramo"] for q in ciudad["figuras"] if q["modo"] in ("vuela", "alas")}
     lista, pesos = [("nada", "nada", "nada")], 0
@@ -1091,7 +1094,7 @@ def obras():
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
             # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
-            piezas = sum(cubos(m, atlas, escala, (16 * vuelos.get(m, 0), 0, 0)).values(), [])
+            piezas = sum(cubos(m, atlas, escala, sitios.get(m, (16 * vuelos.get(m, 0), 0, 0))).values(), [])
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
