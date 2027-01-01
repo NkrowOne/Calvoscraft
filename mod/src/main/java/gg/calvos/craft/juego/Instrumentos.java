@@ -192,7 +192,7 @@ public final class Instrumentos {
 			if (o.como() != null || a.suyo()) {
 				return this.delObjeto(o);
 			}
-			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.VERDE, j -> {
+			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.AZUL, j -> {
 				String pega = Prueba.empezar(j, o);
 				if (pega != null) {
 					this.contestar(pega);

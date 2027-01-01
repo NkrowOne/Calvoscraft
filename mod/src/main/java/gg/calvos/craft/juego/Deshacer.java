@@ -280,10 +280,10 @@ public final class Deshacer {
 		return l.stream().mapToInt(i -> i.stack().getCount()).sum();
 	}
 
-	/** Si después de perderlo se lo han vuelto a entregar en el taller: la anterior ya no vale, o tendría dos. */
+	/** Si después de perderlo se lo han vuelto a entregar en su tienda: la anterior ya no vale, o tendría dos. */
 	private static boolean repetido(ServerPlayer j, ItemStack i) {
 		UUID dueno = Armas.dueno(i);
-		return dueno != null ? !Armas.suya(dueno, i) : Feria.repetido(j, i);
+		return dueno != null ? !Armas.suya(dueno, i) : Feria.repetido(j, i) || Personales.anulada(i);
 	}
 
 	/** Cada uno a su hueco o, si está ocupado, a otro. @return lo que no cabe */

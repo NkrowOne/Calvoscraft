@@ -62,9 +62,9 @@ def renglones(cuales):
     """Cinco renglones con sitio para un objeto, un detalle, una cuenta y una barra. Sin nombre, lo escribe el juego."""
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, cuales):
-        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
-        l.caja(5, y, 166, 16.6, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        l.caja(5, y + 0.8, 166, 16.6, 6, (10, 16, 32))
+        l.caja(5, y, 166, 16.6, 6, CARTA2)
+        l.caja(5.8, y + 0.8, 164.4, 15, 5.2, CARTA)
         l.texto(nombre, 28, y + 7.3, 6.4, BLANCO)
         l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
     return l.lista()
@@ -100,9 +100,9 @@ def logro(hecho):
 def inicio():
     l = Lienzo(4, 34, 168, 92)
     for y, nombre in zip(FILAS, ("Títulos", "Gorros", "Auras", "Entradas", "Estatuas")):
-        l.caja(5, y + 0.8, 166, 16.6, 5, (10, 16, 32))
-        l.caja(5, y, 166, 16.6, 5, CARTA2)
-        l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
+        l.caja(5, y + 0.8, 166, 16.6, 6, (10, 16, 32))
+        l.caja(5, y, 166, 16.6, 6, CARTA2)
+        l.caja(5.8, y + 0.8, 164.4, 15, 5.2, CARTA)
         l.texto(nombre, 28, y + 10.9, 7.4, BLANCO)
         l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
     # Después del velo, que aclararía sus azules: la figura de cada apartado, la misma que lleva por dentro.
@@ -122,8 +122,8 @@ def disco():
 def marco(ancho, alto, estado):
     l = Lienzo(0, 0, ancho, alto)
     borde, fondo = ESTADOS[estado]
-    l.caja(0.6, 0.9, ancho - 1.2, alto - 1.2, 4, borde)
-    l.caja(1.4, 1.7, ancho - 2.8, alto - 2.8, 3.3, fondo)
+    l.caja(0.6, 0.9, ancho - 1.2, alto - 1.2, 6, borde)  # las esquinas, como las del contorno del modpack
+    l.caja(1.4, 1.7, ancho - 2.8, alto - 2.8, 5.2, fondo)
     if estado > 3:
         l.disco(ancho - 3.9, 4.3, 2.9, VERDE)
         l.trazo([(ancho - 5.2, 4.4), (ancho - 4.2, 5.4), (ancho - 2.5, 3.4)], 0.8, BLANCO)
@@ -138,11 +138,11 @@ def pestana(ancho, elegida):
     """Como las de las tiendas (puesto.pestanas): la elegida, dorada."""
     l = Lienzo(0, 0, ancho, 18)
     if elegida:
-        l.caja(0.6, 3.8, ancho - 1.2, 12.4, 5, (150, 88, 20))
-        l.caja(0.6, 2.8, ancho - 1.2, 12.4, 5, tono(CLARO, ORO2, 1, 17))
+        l.caja(0.6, 3.8, ancho - 1.2, 12.4, 6, (150, 88, 20))
+        l.caja(0.6, 2.8, ancho - 1.2, 12.4, 6, tono(CLARO, ORO2, 1, 17))
         return l.lista()
-    l.caja(0.6, 2.8, ancho - 1.2, 12.4, 5, (92, 132, 200))
-    l.caja(1.3, 3.5, ancho - 2.6, 11, 4.4, tono((44, 74, 132), (30, 52, 98), 4, 15))
+    l.caja(0.6, 2.8, ancho - 1.2, 12.4, 6, (92, 132, 200))
+    l.caja(1.3, 3.5, ancho - 2.6, 11, 5.3, tono((44, 74, 132), (30, 52, 98), 4, 15))
     return velo(l.lista())
 
 
@@ -283,7 +283,7 @@ def main():
     letras = iter(range(0xE800, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("progresos", velo(renglones(PROGRESOS)), 4, 34), ("semana", velo(renglones([""] * 5)), 4, 34))}
-    que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", "obra/corona_creeper", "obra/corona_creeper")]
+    que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", n, n) for n in ("obra/corona_creeper", "gorro_lata_naranja", "gorro_lata_azul", *re.findall(r'"modelo": "(gorro_\w+)"', (DATOS / "fiestas.json").read_text(encoding="utf-8")))]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
     que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]

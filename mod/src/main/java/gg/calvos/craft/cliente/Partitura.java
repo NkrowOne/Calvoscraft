@@ -36,8 +36,8 @@ final class Partitura {
 	private static final float[] X = new float[PUNTOS], Y = new float[PUNTOS], HALO = new float[PUNTOS], CUERPO = new float[PUNTOS], ALMA = new float[PUNTOS];
 	private static final int[] LUZ = new int[PUNTOS], COLOR = new int[PUNTOS], BLANCO = new int[PUNTOS];
 	private static int ultimo = -1, cuantos;
-	/** Lo que lleva tocado desde que abrió el juego, en segundos: las indicaciones se van quitando. */
-	private static float tocado;
+	/** Lo que lleva tocado desde que abrió el juego, en segundos: las indicaciones se van quitando. Y, de ello, lo acompañado por la mano izquierda. */
+	private static float tocado, acompanado;
 	private static float alfa, linea = -1, posicion, brilla, titulo, pista, lluvia, corre = CORRE;
 	private static final Luces LUCES = new Luces();
 	private static String dicho = "";
@@ -85,7 +85,7 @@ final class Partitura {
 		return Luces.color((altura - grave) / Math.max(1, aguda - grave));
 	}
 
-	/** Las primeras veces, cómo se toca; después, solo en silencio, cómo se cambia. */
+	/** Lo que no está en su ficha: al principio, qué más se puede hacer; después, solo en silencio, cómo se cambia. */
 	private static String indicacion(Solista.Vista v, boolean callado) {
 		if (v.tema() != null) {
 			return callado || Actuacion.anda() ? Actuacion.indicacion() : "";
@@ -93,8 +93,11 @@ final class Partitura {
 		if (v.completa()) {
 			return callado ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra." : "";
 		}
-		if (tocado < 4) {
-			return "Mantén el clic derecho y mueve el ratón arriba y abajo.";
+		if (tocado < 4 || Solista.dejado()) {
+			return "";
+		}
+		if (Solista.acompanado() && acompanado < 7) {
+			return "La mano izquierda toca sola el acompañamiento.";
 		}
 		if (tocado < 11 && !v.timbre().fuelle()) {
 			return "Gira la rueda del ratón para tocar más fuerte o más suave.";
@@ -116,6 +119,7 @@ final class Partitura {
 		}
 		if (v.suena()) {
 			tocado += dt;
+			acompanado += Solista.acompanado() ? dt : 0;
 		}
 		alfa += ((v.quieta() < SE_VE ? 1 : 1 - Math.clamp((v.quieta() - SE_VE) / (float) SE_VA, 0, 1)) - alfa) * Math.min(1, dt * 9);
 		if (alfa < .02F) {

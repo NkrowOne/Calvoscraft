@@ -22,11 +22,21 @@ public final class Viajes {
 	/** Cada cuánto se repite en el chat que algo es solo desde la ciudad; entre medias, sobre la barra de objetos. */
 	private static final int REPETIR = 15 * 20;
 
-	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida) {
+	/** @param con con quién se reúne, si es una petición aceptada; si no, null */
+	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con) {
+	}
+
+	/** Una petición de teletransporte aceptada. Según cuál sea, viaja quien la pidió o quien la aceptó. */
+	private record Acuerdo(UUID pide, UUID acepta) {
+		UUID otro(UUID viajero) {
+			return viajero.equals(this.pide) ? this.acepta : viajero.equals(this.acepta) ? this.pide : null;
+		}
 	}
 
 	private static final Map<UUID, Espera> ESPERAS = new HashMap<>();
 	private static final Map<UUID, Integer> AVISADOS = new HashMap<>();
+	/** La que se está aceptando en este momento: el viaje que empieza ahora es el suyo. */
+	private static Acuerdo acuerdo;
 
 	private Viajes() {
 	}
@@ -41,14 +51,75 @@ public final class Viajes {
 
 	/** Hace el viaje ya, o tras la espera si se está fuera de la ciudad. */
 	public static void salir(ServerPlayer j, Runnable salida) {
+		Acuerdo con = acuerdo != null && acuerdo.otro(j.getUUID()) != null ? acuerdo : null;
 		if (Combate.enCombate(j)) {
 			decir(j, "&cEstás en combate: no puedes viajar");
+			cancelado(j, con, "está en combate");
 		} else if (Proteccion.ciudad(j) || Proteccion.libre(j) || j.isSpectator()) {
 			salida.run();
 		} else {
 			decir(j, "&fNo te muevas: viajas en &e5");
-			ESPERAS.put(j.getUUID(), new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida));
+			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con), antes = ESPERAS.put(j.getUUID(), nueva);
+			if (antes != null && (con == null || !con.equals(antes.con))) {
+				cancelado(j, antes.con, "ha elegido otro destino");
+			}
+			contar(j, nueva, QUIETO / 20);
 		}
+	}
+
+	// --- La otra persona ------------------------------------------------------------------------------
+
+	/** Se acepta una petición de teletransporte: lo que tarde o impida el viaje se le cuenta también a quien no viaja. */
+	static void acordar(ServerPlayer pide, ServerPlayer acepta) {
+		acuerdo = new Acuerdo(pide.getUUID(), acepta.getUUID());
+	}
+
+	public static void acordado() {
+		acuerdo = null;
+	}
+
+	private static ServerPlayer espera(ServerPlayer viajero, Acuerdo con) {
+		return con == null ? null : CalvosCraft.servidor().getPlayerList().getPlayer(con.otro(viajero.getUUID()));
+	}
+
+	/** A quien espera. Si vienen varios, solo el que llega antes; si también está a punto de viajar, le importa más su propia cuenta. */
+	private static void contar(ServerPlayer j, Espera v, int segundos) {
+		ServerPlayer otro = espera(j, v.con);
+		if (otro == null || sale(otro) || !Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
+			return;
+		}
+		boolean primero = ESPERAS.entrySet().stream().noneMatch(e -> e.getValue().con != null && e.getValue().cuando < v.cuando && otro.getUUID().equals(e.getValue().con.otro(e.getKey())));
+		if (primero) {
+			decir(otro, "&e" + j.getGameProfile().name() + "&f no puede moverse: llega en &e" + segundos);
+		}
+	}
+
+	/** El viaje no se hace. Se le dice a quien espera, y quien envió la petición puede repetirla. */
+	private static void cancelado(ServerPlayer j, Acuerdo con, String porque) {
+		if (con == null) {
+			return;
+		}
+		ServerPlayer otro = espera(j, con);
+		String nombre = j.getGameProfile().name();
+		if (otro != null) {
+			String dice = "&cViaje de " + nombre + " cancelado: " + porque;
+			if (Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
+				decir(otro, dice);
+				Misiones.sonar(otro, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 0.8F);
+			} else {
+				otro.sendSystemMessage(Texto.aviso(dice));
+			}
+		}
+		ServerPlayer pide = CalvosCraft.servidor().getPlayerList().getPlayer(con.pide);
+		if (otro == null || pide == null || j.hasDisconnected()) {
+			return;
+		}
+		Peticiones.puedeRepetir(pide);
+		boolean viaja = pide == j;
+		String a = viaja ? otro.getGameProfile().name() : nombre;
+		pide.sendSystemMessage(Texto.aviso("&fPuedes enviar otra petición a &e" + a + "&f. ").append(
+			Texto.boton("&e[Enviar otra petición]", (viaja ? "/ir " : "/traer ") + a, viaja ? "&7Para viajar hasta su posición" : "&7Para que viaje hasta tu posición")
+		));
 	}
 
 	/** Si está quieto a la espera de salir. */
@@ -89,28 +160,40 @@ public final class Viajes {
 				i.remove();
 				continue;
 			}
-			String impide = Combate.enCombate(j) ? "estás en combate" : j.getHealth() < v.vida ? "has recibido daño" : j.position().distanceToSqr(v.sitio) > 0.6 ? "te has movido" : null;
+			String[] impide = Combate.enCombate(j) ? new String[] {"estás en combate", "está en combate"}
+				: j.getHealth() < v.vida ? new String[] {"has recibido daño", "ha recibido daño"}
+				: j.position().distanceToSqr(v.sitio) > 0.6 ? new String[] {"te has movido", "se ha movido"} : null;
 			if (impide != null) {
 				i.remove();
-				decir(j, "&cViaje cancelado: " + impide);
+				decir(j, "&cViaje cancelado: " + impide[0]);
+				cancelado(j, v.con, impide[1]);
 				continue;
 			}
 			int faltan = v.cuando - ahora();
 			if (faltan <= 0) {
 				i.remove();
 				v.salida.run();
+				ServerPlayer otro = espera(j, v.con);
+				if (otro != null && !sale(otro) && Notificaciones.quiere(otro, Notificaciones.Tipo.AMIGOS)) {
+					decir(otro, "&a" + j.getGameProfile().name() + " ha llegado");
+				}
 				return; // La salida puede haber apuntado otra espera.
 			}
 			if (faltan % 20 == 0) {
 				decir(j, "&fNo te muevas: viajas en &e" + faltan / 20);
 				j.level().playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
+				contar(j, v, faltan / 20);
 			}
 		}
 	}
 
-	public static void olvidar(UUID id) {
-		ESPERAS.remove(id);
-		AVISADOS.remove(id);
+	/** Ya no viaja. @param porque lo que se le dice a quien lo espera: «se ha desconectado» */
+	public static void olvidar(ServerPlayer j, String porque) {
+		Espera v = ESPERAS.remove(j.getUUID());
+		AVISADOS.remove(j.getUUID());
+		if (v != null) {
+			cancelado(j, v.con, porque);
+		}
 	}
 
 	/** Órdenes de otros mods que aquí funcionan a nuestra manera. @return si ya está atendida */

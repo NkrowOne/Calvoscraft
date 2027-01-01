@@ -138,7 +138,7 @@ public final class BotonesDibujados {
 	}
 
 	private static void dibujar(Pintor p, Boton b) {
-		float u = p.unidad(), dentro = 1.5F * b.hundido, radio = Math.min(Math.min(b.h / 2, 6) / u, 12);
+		float u = p.unidad(), dentro = 1.5F * b.hundido, radio = Math.min(b.h / 2, 6) / u;
 		float x = b.x / u + dentro, y = b.y / u + dentro, w = b.w / u - 2 * dentro, h = b.h / u - 2 * dentro;
 		p.alfa = b.sobre;
 		p.caja(x, y, w, h, radio, ARGB.srgbLerp(b.hundido, 0x1CFFFFFF, 0x55060A18));

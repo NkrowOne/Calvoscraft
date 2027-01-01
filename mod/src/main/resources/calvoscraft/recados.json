@@ -10,9 +10,9 @@
 	},
 	"pano": {
 		"quien": "paco", "titulo": "El paño perdido",
-		"pide": "He perdido un paño y sin él me siento desnudo. Me lo dejé en el Hotel Ivy o en casa de Maruja. No me preguntes qué hacía allí.",
+		"pide": "Un zorro me ha vuelto a quitar el paño y sin él me siento desnudo. Lo han visto en el Hotel Ivy. Si no lo lleva, mira en casa de Maruja.",
 		"pasos": [
-			{"tipo": "visita", "que": "Pregunta en el Hotel Ivy", "sitio": "HOTEL IVY", "dice": "En el hotel no tienen el paño. Se acuerdan de Paco porque abrillantó el timbre, la lámpara y al director."},
+			{"tipo": "atrapa", "que": "Atrapa al zorro en el Hotel Ivy", "grito": "&e&l¡Otra vez él!", "n": 3, "sitio": "HOTEL IVY", "bicho": "fox", "segundos": 90, "dice": "El zorro llevaba el timbre del hotel, pero ningún paño. En recepción se acuerdan de Paco: abrillantó la lámpara y al director."},
 			{"tipo": "habla", "con": "maruja", "que": "Pregunta a Maruja por el paño", "dice": "¿Es de Paco? Llevo dos días secándome la cara con él. Ya decía yo que me encontraba más brillante que nunca."}
 		],
 		"despues": "¡Mi paño! Huele a champú y a mujer valiente. Hoy duermo abrazado a él. Y eso tampoco lo cuentes."
@@ -73,9 +73,9 @@
 	},
 	"caliente": {
 		"quien": "tono", "titulo": "Un café para la Armería",
-		"pide": "Casilda quiere el café caliente. Tienes 45 segundos y no puedes saltar: el último se lo llevó Iker y llegó hecho mantequilla.",
+		"pide": "Casilda quiere el café caliente. Tienes 60 segundos, y cuidado con las abejas: el último se lo llevó Iker y llegó con aguijones.",
 		"pasos": [
-			{"tipo": "habla", "con": "casilda", "que": "Lleva el café a Casilda sin saltar", "dice": "Caliente y sin derramar: se nota que no lo ha traído Iker. Toma, la taza de ayer. Y la cucharilla no la tengo yo.", "segundos": 45, "sinsaltar": true},
+			{"tipo": "habla", "con": "casilda", "que": "Lleva el café a Casilda", "dice": "Caliente y sin derramar: se nota que no lo ha traído Iker. Toma, la taza de ayer. Y la cucharilla no la tengo yo.", "segundos": 60, "acosan": "bee", "cuantos": 2, "grito": "&e&l¡Café urgente!"},
 			{"tipo": "visita", "que": "Deja la taza en el Café Brillo", "sitio": "CAFÉ BRILLO", "dice": "Has dejado la taza en la barra, al lado de un cartel que pone: «Aquí no falta de nada, salvo una cucharilla»."}
 		],
 		"despues": "¿Ha dicho que la cucharilla no la tiene ella? Qué curioso. Yo no le había preguntado por ninguna cucharilla."
@@ -109,10 +109,10 @@
 	},
 	"circuito": {
 		"quien": "iker", "titulo": "Circuito de barrio",
-		"pide": "¡Cine Calvo, Taller y Hotel Ivy en 50 segundos! Después salta 40 veces para bajar pulsaciones. Yo te animo desde aquí, sentado.",
+		"pide": "¡Cine Calvo, Taller y Hotel Ivy en 50 segundos! Después, torea a mi cabra en la fuente para bajar pulsaciones. Yo te animo desde aquí, sentado.",
 		"pasos": [
 			{"tipo": "carrera", "que": "Corre al cine, al Taller y al hotel", "sitios": ["CINE CALVO", "TALLER", "HOTEL IVY"], "tramos": ["Corre hasta el Cine Calvo", "Corre hasta el Taller", "Corre hasta el Hotel Ivy"], "segundos": 50},
-			{"tipo": "cuenta", "que": "Salta 40 veces", "stat": "salta", "n": 40}
+			{"tipo": "torea", "que": "Torea a la cabra de Iker", "sitio": "FUENTE", "grito": "&e&l¡Que embiste!", "n": 3, "bicho": "goat", "talla": 1.8}
 		],
 		"despues": "¡Vaya tiempazo! Yo también he mejorado mi marca: cuatro minutos sentado sin parar. ¡Mañana voy a por los cinco!"
 	},
@@ -136,12 +136,12 @@
 	},
 	"informe": {
 		"quien": "berto", "titulo": "La paloma no contesta",
-		"pide": "Una paloma me pasa los informes junto a la fuente, pero hoy no ha venido. Quédate allí 20 segundos sin moverte y mira después la avioneta.",
+		"pide": "Una paloma me pasa los informes junto a la fuente. Hoy los ha soltado desde el aire, y los de humo son falsos. Recógelos y mira la avioneta.",
 		"pasos": [
-			{"tipo": "quieto", "que": "Espera a la paloma en la fuente", "sitio": "FUENTE", "n": 20},
-			{"tipo": "mira", "que": "Mira la avioneta", "a": "avioneta", "n": 4}
+			{"tipo": "recoge", "que": "Recoge los informes en la fuente", "grito": "&e&l¡Caen informes!", "n": 6, "sitio": "FUENTE", "bloque": "minecraft:barrel", "trampa": "minecraft:tnt", "segundos": 85},
+			{"tipo": "mira", "que": "Mira la avioneta", "a": "avioneta", "n": 2}
 		],
-		"despues": "¿Ni rastro de la paloma y la avioneta seguía en el aire? Entonces todo encaja. No sé el qué, pero encaja."
+		"despues": "¿Los informes estaban en blanco y la avioneta seguía en el aire? Entonces todo encaja. No sé el qué, pero encaja."
 	},
 	"tornillo": {
 		"quien": "nuria", "titulo": "Me sobra un tornillo",
@@ -154,12 +154,12 @@
 	},
 	"cabina": {
 		"quien": "nuria", "titulo": "La cabina seis",
-		"pide": "He apretado la cabina seis, que es la mala. Sube a la noria 30 segundos y cuéntame si se mueve raro. Y trae cobre, por si acaso.",
+		"pide": "He apretado la cabina seis, que es la mala, y han vuelto las lepismas a por los tornillos. Dales una paliza y trae cobre, por si acaso.",
 		"pasos": [
-			{"tipo": "noria", "que": "Sube a la noria", "n": 30}
+			{"tipo": "golpea", "que": "Golpea a las lepismas de la noria", "grito": "&e&l¡Han vuelto!", "n": 12, "sitio": "NORIA", "bicho": "silverfish", "talla": 2.2, "segundos": 75}
 		],
 		"entrega": [{"que": "Lingotes de cobre", "item": "minecraft:copper_ingot", "n": 6}],
-		"despues": "¿Treinta segundos y has bajado por tu propio pie? Aprobada. Firma aquí. No, lo de arriba no lo leas."
+		"despues": "¿Doce lepismas y ni un tornillo perdido? Aprobada. La cabina, digo. Firma aquí. No, lo de arriba no lo leas."
 	},
 	"anchoas": {
 		"quien": "fermin", "titulo": "Olor a mar",

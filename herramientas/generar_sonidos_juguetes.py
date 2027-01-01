@@ -4,7 +4,7 @@
   python3 herramientas/generar_sonidos_juguetes.py               escribe los .ogg y sus entradas en las listas de Java y de Bedrock (hace falta ffmpeg)
   python3 herramientas/generar_sonidos_juguetes.py --oir a.wav   todos seguidos, para escucharlos
 
-En las listas solo toca lo que empieza por «juguete.». generar_sonidos.py escribe las listas enteras: después de él hay que repetir este.
+En las listas solo toca lo que empieza por «juguete.».
 «tiovivo», «disco» y «platillo» se repiten sin corte: duran lo que dice VUELTAS, y el servidor los vuelve a empezar con esa misma cuenta.
 """
 import json

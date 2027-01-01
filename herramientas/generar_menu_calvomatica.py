@@ -10,7 +10,7 @@ import sys
 from PIL import Image, ImageChops, ImageFont
 
 from generar_menu_ivy import (
-    ALTO, ANCHO, AZUL, AZUL2, BLANCO, BRONCE, CARTA2, CLARO, E, ESPACIOS, HONDO, LETRAS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, moneda, mover, piezas, tono, vale,
+    ALTO, ANCHO, AZUL, AZUL2, BLANCO, BRONCE, CARTA2, CLARO, E, ESPACIOS, HONDO, LETRAS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, letra, moneda, mover, piezas, tono, vale,
 )
 
 #: Los colores de cada rareza (Premios.Rareza) y su probabilidad.
@@ -78,9 +78,9 @@ def dorado(l, x, y, w, h, r, grosor, dentro):
 
 
 def pildora(l, x, y, w, h, nombre):
-    l.caja(x, y + 1, w, h, 4.6, HONDO)
-    l.caja(x, y, w, h, 4.6, tono((92, 132, 200), (52, 80, 138), y, y + h))
-    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 4, tono((44, 74, 132), (30, 52, 98), y, y + h))
+    l.caja(x, y + 1, w, h, 6, HONDO)
+    l.caja(x, y, w, h, 6, tono((92, 132, 200), (52, 80, 138), y, y + h))
+    l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 5.3, tono((44, 74, 132), (30, 52, 98), y, y + h))
     l.texto(nombre, x + w / 2, y + h / 2 + 2.3, 6.4, BLANCO, "ms")
 
 
@@ -128,7 +128,7 @@ def fondo():
     l.caja(94, 69, 78, 5, 2.5, HONDO)
     # El pie
     for x, nombre in ((5, "Premios"), (61.5, "Mi colección"), (118, "Cómo funciona")):
-        pildora(l, x, 198, 53, 14, nombre)
+        pildora(l, x, 198, 53, 14.6, nombre)
     return l.lista()
 
 
@@ -160,14 +160,11 @@ def tirar(clase):
         l.caja(x, y, w, h, 6.4, LINEA)
         l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 5.6, CARTA2)
         return l.lista()
+    boton(l, x, y, w, h, (CLARO, (240, 158, 34), (138, 78, 14)))
+    l.texto("Tirar", x + w / 2, 102.6, 10, TINTA, "ms")
     if clase == "gratis":
-        boton(l, x, y, w, h, ((198, 156, 255), (134, 88, 214), (74, 42, 132)))
-        l.texto("Tirada", x + w / 2, 102, 8, (255, 255, 255), "ms")
-        l.texto("gratis", 110, 112, 8, (255, 255, 255))
-        l.pegar(tique(10), 98.4, 103.6)
+        l.pegar(billete("gratis"), x + w / 2 - 16.5, 104.7)
     else:
-        boton(l, x, y, w, h, (CLARO, (240, 158, 34), (138, 78, 14)))
-        l.texto("Tirar", x + w / 2, 102.6, 10, TINTA, "ms")
         importe(l, x + w / 2, 110.2, str(clase), TINTA)
     return l.lista()
 
@@ -185,7 +182,7 @@ def cinco(clase, precio):
         boton(l, x, y, w, h, ((255, 148, 120), (206, 54, 66), (104, 20, 34)))
         tinta = (255, 255, 255)
     l.texto("Tirar 5", x + w / 2, 102.6, 9.4, tinta, "ms")
-    importe(l, x + w / 2 + (1 if precio > 200 else 0), 110.2, f"{precio * 5:,}".replace(",", ".") if precio * 5 >= 10000 else str(precio * 5), tinta)
+    importe(l, x + w / 2, 110.2, f"{precio * 5:,}".replace(",", ".") if precio * 5 >= 10000 else str(precio * 5), tinta)
     return l.lista()
 
 
@@ -249,19 +246,39 @@ def boton(l, x, y, w, h, colores):
 
 def importe(l, x, y, n, tinta):
     """Una moneda y lo que cuesta, centrados."""
-    moneda(l, x - 8, y, 3.9)
-    l.texto(n, x - 2.6, y + 2.8, 8, tinta)
+    x -= (9.3 + letra(8).getlength(n) / (E * SS)) / 2
+    moneda(l, x + 3.9, y, 3.9)
+    l.texto(n, x + 9.3, y + 2.8, 8, tinta)
+
+
+def calado(v, ancho, alto, muescas, r):
+    """Un vale con las muescas caladas, para que valga sobre cualquier fondo."""
+    m = Lienzo(0, 0, ancho, alto)
+    for x, y in muescas:
+        m.disco(x, y, r, (255, 255, 255))
+    v.im.putalpha(ImageChops.subtract(v.im.getchannel("A"), m.im.getchannel("A")))
+    return v.im
 
 
 def tique(lado):
-    """El vale de una tirada, con las muescas caladas para que valga sobre cualquier fondo."""
+    """El vale de una tirada."""
     v = Lienzo(0, 0, 16, 16)
     vale(v)
-    m = Lienzo(0, 0, 16, 16)
-    for x in (0.6, 15.4):
-        m.disco(x, 7.6, 1.9, (255, 255, 255))
-    v.im.putalpha(ImageChops.subtract(v.im.getchannel("A"), m.im.getchannel("A")))
-    return v.im.resize((round(lado * E * SS),) * 2, Image.Resampling.LANCZOS)
+    return calado(v, 16, 16, ((0.6, 7.6), (15.4, 7.6)), 1.9).resize((round(lado * E * SS),) * 2, Image.Resampling.LANCZOS)
+
+
+def billete(t):
+    """El mismo vale, apaisado: la estrella en la matriz y, pasado el corte, lo que se lee. Mide 32 por 8,6 y empieza en 0,5."""
+    w, h = 32, 8.6
+    v = Lienzo(0, 0, 34, 12)
+    v.caja(0.5, 1.4, w, h, 1.9, (66, 32, 124))
+    v.caja(0.5, 0.5, w, h, 1.9, tono((206, 170, 255), (150, 104, 232), 0, h))
+    v.caja(1.15, 1.15, w - 1.3, h - 1.3, 1.3, tono((132, 82, 216), (98, 54, 178), 0, h))
+    v.forma([(6.1 + r * math.sin(k * math.pi / 5), 4.95 - r * math.cos(k * math.pi / 5)) for k in range(10) for r in ((2.55, 1.15)[k % 2],)], ORO)
+    for k in range(4):
+        v.caja(10.1, 1.5 + 1.85 * k, 0.5, 1.1, 0.25, (186, 146, 248))
+    v.texto(t, 20.9, 7.05, 6.9, (255, 255, 255), "ms")
+    return calado(v, 34, 12, ((0.5, 4.8), (0.5 + w, 4.8)), 1.45)
 
 
 def boleto():

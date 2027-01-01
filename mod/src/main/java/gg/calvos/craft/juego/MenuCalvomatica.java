@@ -2,9 +2,11 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.juego.Premios.Capsula;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -68,12 +70,16 @@ final class MenuCalvomatica extends Botonera {
 		}
 		int faltan = faltan(j, k);
 		MutableComponent t = Component.empty().append(LAMINA.pieza(LAMINA.datos.get("fondo").getAsString())).append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("capsulas").get(k.ordinal()).getAsString()));
+		// Con más de nueve tiradas gratis, el vale se aparta: así el número no toca el borde.
+		String vales = c.fichas > 99 ? "99+" : String.valueOf(c.fichas), monedas = c.monedas > 999_999 ? c.monedas / 1_000_000 + " M" : Texto.numero(c.monedas);
+		int aparta = (int) Math.max(0, Math.ceil(LAMINA.ancho(vales, 8) - 5));
 		if (c.fichas > 0) {
-			t.append(LAMINA.pieza(LAMINA.datos.get("boleto").getAsString())).append(LAMINA.escribir("calvomatica_vales", 8, 161, c.fichas > 9 ? "9+" : String.valueOf(c.fichas), 0xE3CFFF));
+			t.append(LAMINA.pieza(Lamina.mover(-aparta) + LAMINA.datos.get("boleto").getAsString() + Lamina.mover(aparta))).append(LAMINA.escribir("calvomatica_vales", 8, 161 - aparta, vales, 0xE3CFFF));
 		}
+		boolean cabe = c.fichas == 0 || LAMINA.ancho(monedas, 10) <= 36 - aparta;
 		t.append(LAMINA.pieza(LAMINA.datos.getAsJsonArray("medidor").get(Math.min(20, Calvomatica.sinOro(c, k) * 20 / (Calvomatica.SEGURO - 1))).getAsString()))
 			.append(LAMINA.pieza(LAMINA.datos.get(gratis(j, k) ? "gratis" : faltan > 0 ? "falta" : "tirar_" + k.precio).getAsString()))
-			.append(LAMINA.escribir("calvomatica_saldo", 10, 109, c.monedas > 999_999 ? c.monedas / 1_000_000 + " M" : Texto.numero(c.monedas), 0xFFD966))
+			.append(LAMINA.escribir(cabe ? "calvomatica_saldo" : "calvomatica_vales", cabe ? 10 : 8, 109, monedas, 0xFFD966))
 			.append(LAMINA.centrar("calvomatica_seguro", 6, 133, seguro(j, k), 0xFFDE8A));
 		if (faltan == 0) {
 			t.append(LAMINA.pieza(LAMINA.datos.get((c.monedas >= k.precio * Calvomatica.SEGUIDAS ? "cinco_encendido_" : "cinco_apagado_") + k.precio).getAsString()));
@@ -105,6 +111,60 @@ final class MenuCalvomatica extends Botonera {
 	@Override
 	protected int primero() {
 		return TIRAR;
+	}
+
+	/** En Bedrock, como en Java: arriba, las tres cápsulas; en el estante, sus premios, cada uno con lo que puede salir, y a un lado, tirar. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		Capsula k = this.capsula;
+		Aspecto a = Aspecto.taquilla(j, "calvomatica", "Calvomática", frase.isEmpty() ? k.nombre + ": " + seguro(j, k).toLowerCase(Locale.ROOT) : frase);
+		for (Capsula q : Capsula.values()) {
+			a.pestana(q.corto, q == k, () -> {
+				this.capsula = q;
+				this.contestar("");
+			});
+		}
+		a.pestana("Mi colección", false, () -> this.irse(MenuColeccion::abrir)).pestana("Cómo funciona", false, () -> this.irse(VentanaCalvomatica::ayuda));
+		int fichas = cuenta(j).fichas;
+		List<Component> que = new ArrayList<>(List.of(linea("&f" + k.que + ". Toca un premio para verlo."), linea("&7Cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula, un &6ultrarraro &7seguro.")));
+		if (k == Capsula.CLASICA && fichas > 0) {
+			que.add(linea("&fTienes &d" + fichas + (fichas == 1 ? " tirada gratis" : " tiradas gratis")));
+		}
+		List<Aspecto.Toque> tirar = this.tirar();
+		a.entrada(k.nombre, VentanaCalvomatica.dibujo(k), que, tirar);
+		for (Premios.Premio p : dentro(k)) {
+			Premios.Rareza r = p.rareza();
+			ItemStack i = p.icono().get();
+			String cada = Premios.cada(k, r);
+			List<Component> suyo = new ArrayList<>(List.of(linea(r.color + r.nivel + "&f: sale en el " + cada + " de las tiradas")));
+			// Su nivel y de dónde sale ya están dichos.
+			i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().filter(l -> !l.getString().isBlank() && !l.getString().startsWith(r.nivel)).limit(3).forEach(suyo::add);
+			if (i.getCount() > 1) {
+				suyo.add(linea("&7Recibes " + i.getCount()));
+			}
+			a.articulo('a', r.color.replace('&', '§') + cada, p.nombre(), Formularios.imagen(j, i), suyo, tirar, false);
+		}
+		return a;
+	}
+
+	private List<Aspecto.Toque> tirar() {
+		Capsula k = this.capsula;
+		int faltan = faltan(this.jugador, k), varias = k.precio * Calvomatica.SEGUIDAS;
+		List<Aspecto.Toque> l = new ArrayList<>();
+		if (faltan > 0) {
+			l.add(new Aspecto.Toque(Aspecto.Papel.GRIS, "Te faltan ¤" + Texto.numero(faltan), () -> this.irse(MenuMonedas::abrir)));
+			return l;
+		}
+		boolean gratis = gratis(this.jugador, k);
+		l.add(new Aspecto.Toque(gratis ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, gratis ? "Usar una tirada gratis" : "Tirar por ¤" + k.precio, () -> this.irse(q -> Calvomatica.tirar(q, k, false))));
+		if (cuenta(this.jugador).monedas >= varias) {
+			l.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Tirar " + Calvomatica.SEGUIDAS + " veces por ¤" + Texto.numero(varias), () -> this.irse(q -> Calvomatica.tirar(q, k, true))));
+		}
+		return l;
 	}
 
 	@Override

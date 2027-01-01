@@ -8,10 +8,14 @@ Se mira con visor_bedrock.py, que también dibuja estas ventanas.
 """
 import io
 import json
+import math
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw
 
+import cofres_bedrock as cofres
+import mesas_bedrock as mesas
 import generar_menus_bedrock as g
 import visor_bedrock as visor
 from generar_contenedores import ARTE, AZUL, AZUL2, BOTON, CASILLA, CHAPA, HONDO, LINEA, PANEL, TARJETA, VENTANA, al_azul
@@ -20,15 +24,16 @@ UI = g.BEDROCK / "textures/ui"
 #: El color de las letras, que en el juego son gris oscuro.
 LETRA = [0.90, 0.94, 1.0]
 #: Los adornos grises del juego, según lo que son: superficies, dibujos, ventanas hundidas y botones.
-SUPERFICIES = (
+PESTANAS = (
     "TabLeftBackTopMost TabLeftBack TabLeftBackBottomMost TabLeftFront TabLeftFrontTopMost TabLeftFrontBottomMost TabRightBackTopMost TabRightBack TabRightBackBottomMost TabRightFront "
-    "TabRightFrontTopMost TabRightFrontBottomMost TabTopFrontRightMost TabTopBackRightMost TabTopFrontLeftMost TabTopBackLeftMost TabTopFront TabTopBack background_with_border middle_strip "
-    "craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background "
-    "cell_image_darkgrey recipe_book_item_bg recipe_book_dark_button recipe_book_dark_button_pressed recipe_book_light_button player_preview_border dialog_background_opaque_overlap_bottom").split()
+    "TabRightFrontTopMost TabRightFrontBottomMost TabTopFrontRightMost TabTopBackRightMost TabTopFrontLeftMost TabTopBackLeftMost TabTopFront TabTopBack dialog_background_opaque_overlap_bottom").split()
+SUPERFICIES = (
+    "background_with_border middle_strip craft_toggle_off craft_toggle_off_hover craft_toggle_on craft_toggle_on_hover furnace_toggle_off furnace_toggle_off_hover furnace_toggle_on furnace_toggle_on_hover effect_background "
+    "cell_image_darkgrey recipe_book_item_bg recipe_book_dark_button recipe_book_dark_button_pressed recipe_book_light_button player_preview_border").split()
 ADORNOS = (
     "arrow_large arrow arrow_active arrow_inactive arrow_down_large arrow_down_small arrow_dark_left_stretch arrow_dark_right_stretch brewing_arrow_empty brewing_arrow_large_empty brewing_pipes "
     "brewing_pipes_large brewing_fuel_pipes brewing_fuel_pipes_pocket brewing_fuel_bar_empty bubbles_empty bubbles_empty_pocket flame_empty_image anvil-plus smithing-table-plus arrow_down arrow_icon arrow_dark_right "
-    "item_seperator beacon_item_seperator_pocket").split()
+    "item_seperator").split()
 HUNDIDAS = "enchanting_dark_background crafter_item_border disabledButtonNoBorder".split()
 #: Las siluetas de lo que va en una casilla vacía, que llevan la casilla dibujada.
 SILUETAS = "lapis_image ingot_image lapis".split()
@@ -37,10 +42,23 @@ ENCIMA = (
     "loom_banner_empty loom_dye_empty loom_pattern_item_empty bottle_empty bottle_empty_pocket brewing_fuel_empty armors_and_tools_slot_overlay armors_slot_overlay smithing_material_slot_overlay "
     "templates_slot_overlay empty_armor_slot_boots empty_armor_slot_chestplate empty_armor_slot_helmet empty_armor_slot_leggings empty_armor_slot_shield empty_horse_slot_armor empty_horse_slot_saddle "
     "empty_llama_slot_carpet empty_nautilus_slot_armor").split()
-SOMBRA = ((0, (34, 54, 94)), (0x60, (44, 68, 114)), (0xFF, (64, 92, 146)))
-SILUETA = ((0, HONDO), (0x37, (50, 72, 115)), (0x8B, CASILLA), (0xC6, (120, 148, 200)), (0xFF, LINEA))
+#: La opacidad de una casilla arriba y abajo, donde va la cantidad: como en Java, más oscura, para que el número blanco se lea (4,5 a 1) en todos los colores.
+ARRIBA, ABAJO = 72, 30
+#: Cada gris del juego, en blanco o en azul noche y con su opacidad.
+B, N = (255, 255, 255), (10, 17, 38)
+CRISTAL = ((0, (*N, 230)), (0x37, (*N, 150)), (0x55, (*N, 120)), (0x8B, (*N, 60)), (0xB0, (*B, 0)), (0xC6, (*B, 22)), (0xFF, (*B, 120)))
+TRAZO = ((0, (*N, 220)), (0x30, (*N, 150)), (0x37, (*B, 70)), (0x8B, (*B, 140)), (0xC6, (*B, 205)), (0xFF, (*B, 245)))
+HUNDIDO = ((0, (*N, 150)), (0x8B, (*N, 130)), (0xC6, (*N, 60)), (0xFF, (*B, 90)))
+SOMBRA = ((0, (*N, 140)), (0x60, (*N, 115)), (0xFF, (*N, 80)))
+SILUETA = ((0, (*N, 150)), (0x37, (*N, 110)), (0x8B, (*B, 46)), (0xC6, (*B, 70)), (0xFF, (*B, 90)))
+PULSADOR = ((0, (*N, 210)), (0x37, (*N, 120)), (0x55, (*B, 20)), (0x8B, (*B, 60)), (0xC6, (*B, 95)), (0xFF, (*B, 170)))
+#: Las pestañas van por fuera de la ventana: las de detrás, oscuras, y la de delante, algo más clara.
+FUNDA = ((0, HONDO), (0x37, (18, 28, 56)), (0x55, (20, 31, 62)), (0x8B, (30, 44, 82)), (0xC6, (52, 70, 116)), (0xFF, (150, 172, 216)))
 BOTONES = (
-    "button_borderless_light button_borderless_lighthover button_borderless_lightpressed button_borderless_lightpressednohover pocket_button_default pocket_button_hover "
+    "button_borderless_light button_borderless_lighthover button_borderless_lightpressed button_borderless_lightpressednohover").split()
+#: Los que solo salen dentro de una ventana con objetos.
+INTERIORES = (
+    "pocket_button_default pocket_button_hover "
     "pocket_button_pressed recipe_book_button_borderless_lightpressednohover recipe_book_button_borderless_light recipe_book_button_borderless_lighthover beacon_button_default beacon_button_locked "
     "beacon_button_pressed beacon_default_button_pocket beacon_selected_button_pocket").split()
 #: Por espacio de nombres y fichero, cómo se llama el rótulo que lleva el color de los diálogos del juego, que también usan otras: se cambia uno a uno.
@@ -92,15 +110,29 @@ def original(nombre):
     return None
 
 
-def recolorear(nombres, rampa, todo=False):
+def recolorear(nombres, rampa, todo=False, pasa=al_azul):
     for n in nombres:
         o = original(n)
         if not o:
             print(f"no está en el juego: {n}", file=sys.stderr)
             continue
-        al_azul(o[0], rampa, todo).save(UI / f"{n}.png", optimize=True)
+        pasa(o[0], rampa, todo).save(UI / f"{n}.png", optimize=True)
         if o[1]:
             (UI / f"{n}.json").write_bytes(o[1])
+
+
+def al_cristal(im, rampa, todo=False):
+    """Como al_azul, pero translúcido: cada gris pasa a un blanco o a un azul noche con su opacidad, y el dibujo toma el color de la ventana donde está."""
+    a = np.asarray(im.convert("RGBA")).astype(float)
+    alto, bajo = a[..., :3].max(-1), a[..., :3].min(-1)
+    gris = (alto - bajo <= 12) | (a[..., 2] == alto) & (abs(a[..., 0] - a[..., 1]) < 24) & (alto - bajo < 90) | todo
+    xs = [x for x, _ in rampa]
+    canal = lambda c: np.interp(alto, xs, [t[c] for _, t in rampa])
+    opaco = canal(3) / 255 * a[..., 3]
+    for c in range(3):
+        a[..., c] = np.where(gris, canal(c), a[..., c])
+    a[..., 3] = np.where(gris, opaco, a[..., 3])
+    return Image.fromarray(a.round().astype("uint8"), "RGBA")
 
 
 def caja(relleno, borde=None, radio=3, ancho=24, alto=24, baja=0):
@@ -121,25 +153,37 @@ def piezas():
     for n in ("header_bar", "header_bar_2"):
         dibujo(n, 8, 24, lambda d: g.caja(d, (0, 0, 8, 24), 0, blanco), 2, (AZUL, AZUL2, 1, 0, 24))
 
-    def casilla(relleno, borde):
+    def casilla(relleno, borde, fondo=None):
         def pinta(d):
-            g.caja(d, (0, 0, 18, 18), 0, TARJETA)
+            if fondo:
+                g.caja(d, (0, 0, 18, 18), 0, fondo)
             g.caja(d, (0.75, 0.75, 17.25, 17.25), 3, borde)
             g.caja(d, (1.5, 1.5, 16.5, 16.5), 2.4, relleno)
+            if relleno == clara[0]:
+                # Cada renglón con su opacidad, sin salirse de las esquinas redondas, que miden 2,4.
+                k = g.P * g.FINO
+                x0, x1, r = round(1.5 * k), round(16.5 * k) - 1, 2.4 * k
+                for y in range(x0, x1 + 1):
+                    dentro = r - min(y - x0, x1 - y)
+                    quita = math.ceil(r - math.sqrt(r * r - dentro * dentro)) if dentro > 0 else 0
+                    baja = min(1, max(0, (y / k - 5) / 8))
+                    d.line([(x0 + quita, y), (x1 - quita, y)], (*B, round(ARRIBA + (ABAJO - ARRIBA) * baja)))
         return pinta
-    filo = tuple(round(a * 0.62) for a in CASILLA)
-    for n, relleno, borde in (("cell_image", CASILLA, filo), ("cell_image_normal", CASILLA, filo), ("cell_image_invert", CASILLA, filo), ("item_cell", CASILLA, filo), ("cell_image_red", (0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C)),
-                              ("slot_enabled", CASILLA, filo), ("slot_enabled_pocket", CASILLA, filo), ("slot_disabled", HONDO, filo), ("slot_disabled_pocket", HONDO, filo)):
+    clara, apagada = ((*B, ARRIBA), (*B, 120)), ((*N, 90), (*B, 30))
+    for n, (relleno, borde) in (("cell_image", clara), ("cell_image_normal", clara), ("cell_image_invert", clara), ("item_cell", clara), ("cell_image_red", ((0xB0, 0x48, 0x50, 170), (0xE8, 0x8A, 0x8A, 150))), ("slot_enabled", clara),
+                                ("slot_enabled_pocket", clara), ("slot_disabled", apagada), ("slot_disabled_pocket", apagada)):
         dibujo(n, 18, 18, casilla(relleno, borde), 5)
     for n in ("recipe_back_panel", "recipe_book_pane_bg", "panel_outline"):
-        dibujo(n, 24, 24, caja(TARJETA, HONDO, 4), 6)
-    dibujo("toolbar_background", 24, 24, caja(TARJETA, LINEA, 5), 7)
-    dibujo("calvos/hundida", 4, 4, lambda d: g.caja(d, (0, 0, 4, 4), 0, TARJETA), 1)
+        dibujo(n, 24, 24, caja((*N, 105), (*N, 150), 4), 6)
+    dibujo("toolbar_background", 24, 24, caja((*FUNDA[3][1], 240), (*B, 90), 5), 7)
+    dibujo("calvos/hundida", 4, 4, lambda d: g.caja(d, (0, 0, 4, 4), 0, (*N, 105)), 1)
     dibujo("calvos/tirador", 6, 12, lambda d: g.caja(d, (0.5, 0.5, 5.5, 11.5), 2, LINEA), [3, 3, 3, 3])
-    dibujo("calvos/cofre_boton", 18, 18, casilla(AZUL2, LINEA), 5)
-    dibujo("calvos/cofre_principal", 18, 18, casilla(AZUL, (0xFF, 0xD6, 0x6D)), 5)
+    # Entre los pagos del faro, un punto: la raya del juego parece una letra.
+    dibujo("beacon_item_seperator_pocket", 5, 18, lambda d: g.caja(d, (1.5, 8, 3.5, 10), 1, (*B, 110)))
+    dibujo("calvos/cofre_boton", 18, 18, casilla((*B, 46), (*B, 120)), 5)
+    dibujo("calvos/cofre_principal", 18, 18, casilla((*B, 62), (0xFF, 0xD6, 0x6D)), 5)
     # El estandarte del telar, mientras está vacío.
-    dibujo("Banners", 8, 8, lambda d: g.caja(d, (0, 0, 8, 8), 0, TARJETA, HONDO), 2)
+    dibujo("Banners", 8, 8, lambda d: g.caja(d, (0, 0, 8, 8), 0, (*N, 105), (*N, 150)), 2)
     dibujo("recipe_book_red_button", 18, 18, casilla((0x9E, 0x46, 0x50), (0x5E, 0x22, 0x2C)), 5)
 
     def aspa(fondo):
@@ -172,112 +216,44 @@ def letras():
         ruta.write_text(json.dumps({**ya, **{pieza: {"texture": f"textures/ui/calvos/{dibujo}"} for pieza, dibujo in cambios.items()}}) + "\n")
 
 
-#: Las cajas del servidor que se abren como un cofre: lo que lleva su título (Baul, Mochila y MenuEnvio), su figura y el color de su menú, como en juego/Titulos.java.
-CAJAS = {"baul": ("Mi ba", "baul", "7A4BB4"), "mochila": ("para llevar contigo", "perfil", "2F65AE"), "paquete": ("Paquete para", "paquetes", "A8703A")}
+def poner_cofres():
+    sumar("pocket_containers", cofres.moviles())
+    for de_cada_uno in (cofres.de_ordenador(), cofres.marcos(), mesas.moviles()):
+        for fichero, nuevas in de_cada_uno.items():
+            sumar(fichero, nuevas, {**cofres.ESPACIOS, **mesas.ESPACIOS}.get(fichero))
 
 
-def es_caja(texto):
-    """El juego no opera con «$container_title», pero sí con una copia suya: probado en un Bedrock real."""
-    return f"(not (($titulo - '{texto}') = $titulo))"
+def mapas():
+    """El pergamino de la mesa de cartografía, sin la mesa que lleva pintada debajo: se ve sobre el fondo de la ventana."""
+    de = lambda cual: np.asarray(original(f"cartography_table_{cual}")[0].convert("RGBA")).copy()
+    mesa = de("empty")
+    for cual in ("map", "copy", "zoom", "glass"):
+        papel = de(cual)
+        papel[(papel == mesa).all(axis=2)] = 0
+        Image.fromarray(papel).save(UI / f"cartography_table_{cual}.png", optimize=True)
+    Image.new("RGBA", (1, 1)).save(UI / "cartography_table_empty.png")
 
 
-def cajas():
-    """Su cabecera, con figura y color, encima de la del cofre. Se reconocen por el título: si el juego no lo reconociera, se vería la ventana de un cofre, con su título.
-
-    El nombre y la frase son los dos renglones del título. Dentro va otra vez el aspa, porque la cabecera tapa la del juego.
-    """
-    en = lambda cual, x=0, y=0: {"anchor_from": cual, "anchor_to": cual, "offset": [x, y]}
-    titulo = {"type": "label", "text": "$container_title", "localize": False, "color": [0.96, 0.97, 1.0], "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": False}
-
-    def cabecera(cual, movil):
-        texto, figura, color = CAJAS[cual]
-        imagen = {"type": "image", "texture": f"textures/ui/calvos/figura-{figura}", "keep_ratio": True, "layer": 3}
-        if movil:
-            return {"type": "image", "texture": f"textures/ui/calvos/banda_{color}", "size": ["100%", 27], **en("top_left"), "layer": 8, "$titulo": "$container_title", "visible": es_caja(texto), "controls": [
-                {"inventario": {"type": "panel", "size": ["50%", "100%"], **en("top_left"), "controls": [{"letras@pocket_containers.generic_label": {"text": "chestScreen.header.player", "localize": True}}]}},
-                {"caja": {"type": "panel", "size": ["50%", "100%"], **en("top_right"), "controls": [
-                    {"figura": {**imagen, "size": [24, 24], **en("left_middle", 28, 0)}}, {"titulo": {**titulo, "font_scale_factor": 0.9, "size": ["100% - 86px", "default"], "max_size": ["100% - 86px", 21], **en("left_middle", 58, 0)}}]}},
-                {"cerrar@common.legacy_pocket_close_button": {"layer": 4}}]}
-        return {"type": "image", "texture": f"textures/ui/calvos/cabecera_{color}", "size": ["100%", 38], **en("top_left", 0, -18), "layer": 8, "$titulo": "$container_title", "visible": es_caja(texto), "controls": [
-            {"figura": {**imagen, "size": [32, 32], **en("left_middle", 7, 0)}},
-            {"titulo": {**titulo, "font_scale_factor": 0.9, "size": ["100% - 68px", "default"], "max_size": ["100% - 68px", 32], **en("left_middle", 45, 0)}},
-            {"cerrar@common.close_button": {"layer": 4, **en("top_right", -4, 4)}}]}
-    return {f"calvos_{cual}{'_movil' if movil else ''}": cabecera(cual, movil) for cual in CAJAS for movil in (False, True)}
-
-
-#: Lo que llevan en el nombre, sin que se vea, las casillas que no son huecos, como en Botonera.java: cualquiera de ellas, una cerrada, un botón y el botón principal.
-ALGUNA, CERRADA, PULSABLE, PRINCIPAL = "§0§", "§0§1", "§0§2", "§0§3"
-#: Los botones del pie en un móvil, por filas y de arriba abajo: cuál de las seis últimas casillas es cada uno, como en Baul.java, Mochila.java y MenuEnvio.java.
-PIES = {"baul": ((3, 4), (0, 1, 2)), "mochila": ((0, 1), (2, 3)), "paquete": ((0, 1),)}
-
-
-def botones():
-    """Las casillas que no son huecos. Bedrock solo tiene cofres de 27 y de 54: las que sobran se tapan.
-
-    En un móvil, los botones se dibujan al pie y con su nombre, porque no hay ratón que lo enseñe; son las mismas casillas, colocadas en otro sitio. En un ordenador se quedan en la suya, resaltada.
-    """
-    ui = "textures/ui/calvos/"
-    en = lambda cual, x=0, y=0: {"anchor_from": cual, "anchor_to": cual, "offset": [x, y]}
-    nombre = lambda como: {"binding_type": "collection", "binding_collection_name": "$item_collection_name", "binding_name": "#hover_text", "binding_name_override": como}
-    dato = {"dato": {"type": "panel", "size": [0, 0], "property_bag": {"#nombre": ""}, "bindings": [nombre("#nombre")]}}
-    si = lambda marca: {"visible": False, "bindings": [{"binding_type": "view", "source_control_name": "dato", "resolve_sibling_scope": True,
-                                                       "source_property_name": f"(not ((#nombre - '{marca}') = #nombre))", "target_property_name": "#visible"}]}
-    dibujo = lambda cual, marca, capa: {"type": "image", "texture": ui + cual, "size": ["100%", "100%"], "layer": capa, **si(marca)}
-    resalte = [{"boton": dibujo("cofre_boton", PULSABLE, 2)}, {"principal": dibujo("cofre_principal", PRINCIPAL, 2)}]
-    casilla = {"$background_images": "chest.calvos_fondo"}
-    piezas = {
-        "calvos_fondo": {"type": "panel", "controls": [dato, {"casilla@common.cell_image_panel": {}}, *resalte]},
-        "calvos_fondo_boton": {"type": "panel", "controls": [dato, *resalte]},
-        "calvos_tapa": {"type": "panel", "controls": [dato, {"tapa": dibujo("hundida", CERRADA, 40)}]},
-        "calvos_tapa_movil": {"type": "panel", "controls": [dato, {"tapa": dibujo("hundida", ALGUNA, 40)}]},
-        "chest_grid_item": {**casilla, "$cell_overlay_ref": "chest.calvos_tapa"},
-    }
-    alto, entre, total = 28, 3, 190
-
-    def plaza(n, k, ancho, x, y):
-        """El botón k de un cofre de n casillas. Solo se ve si en la suya hay un botón: así están a la vez los de 27 y los de 54."""
-        boton = {"objeto@common.container_item": {
-            "size": [ancho, alto], "$item_collection_name": "container_items", "$cell_image_size": [ancho, alto], "$item_renderer_panel_size": [alto, alto], "$item_renderer_size": [18, 18],
-            "$item_renderer_offset": [14 - ancho // 2, 0], "$background_images": "chest.calvos_fondo_boton", "$stack_count_required": False, "$durability_bar_required": False, "$storage_bar_required": False}}
-        rotulo = {"nombre": {"type": "label", "text": "#text", "localize": False, "color": [0.96, 0.97, 1.0], "shadow": False, "font_scale_factor": 0.75, "layer": 12, "text_alignment": "left",
-                             "size": [ancho - 30, "default"], "max_size": [ancho - 30, 20], **en("left_middle", 27, 0), "bindings": [nombre("#text")]}}
-        return {f"plaza_{n}_{k}": {"type": "panel", "size": [ancho, alto], **en("top_left", x, y), "collection_index": n - 6 + k, "$item_collection_name": "container_items", "controls": [
-            dato, {"con_boton": {"type": "panel", "size": ["100%", "100%"], **si(PULSABLE), "controls": [boton, rotulo]}}, {"con_principal": {"type": "panel", "size": ["100%", "100%"], **si(PRINCIPAL), "controls": [boton, rotulo]}}]}}
-
-    for cual, filas in PIES.items():
-        plazas = []
-        for f, fila in enumerate(filas):
-            ancho = (total - entre * (len(fila) - 1)) // len(fila)
-            plazas += [plaza(n, k, ancho, c * (ancho + entre), entre + f * (alto + entre)) for c, k in enumerate(fila) for n in (27, 54)]
-        mide = entre + len(filas) * (alto + entre)
-        piezas[f"calvos_pie_{cual}"] = {"type": "panel", "size": ["50%", "100% - 27px"], **en("bottom_right"), "layer": 50, "$titulo": "$container_title", "visible": es_caja(CAJAS[cual][0]), "controls": [
-            {"hueco": {"type": "panel", "size": ["80%", "95%"], "controls": [{"pie": {"type": "image", "texture": ui + "hundida", "size": ["100%", mide], **en("bottom_middle"), "controls": [
-                {"plazas": {"type": "collection_panel", "collection_name": "container_items", "size": [total, mide], "layer": 2, "controls": plazas}}]}}]}}]}
-    return piezas
-
-
-def poner_cajas():
-    detras = lambda movil: {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{f"{cual}@chest.calvos_{cual}{'_movil' if movil else ''}": {}} for cual in CAJAS]}]}
-    de_pie = {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{f"pie_{cual}@chest.calvos_pie_{cual}": {}} for cual in PIES]}]}
-    movil = {"calvos_casilla@common.pocket_ui_container_item": {"$cell_overlay_ref": "chest.calvos_tapa_movil"},
-             "inventory_grid": {"grid_item_template": "pocket_containers.calvos_casilla"}, "header_area": detras(True), "panel": de_pie}
-    for fichero, nuevas in (("chest_screen", {**cajas(), **botones(), "small_chest_panel/root_panel": detras(False), "large_chest_panel/root_panel": detras(False)}), ("pocket_containers", movil)):
-        ruta = g.BEDROCK / f"ui/{fichero}.json"
-        ruta.write_text(json.dumps({**json.loads(ruta.read_text()), **nuevas}, ensure_ascii=False) + "\n")
-    blanco = (255, 255, 255)
-    mezcla = lambda a, b, k: tuple(round(x + (y - x) * k) for x, y in zip(a, b))
-    for _, _, c in CAJAS.values():
-        color = tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
-        g.dibujo(f"banda_{c}", 8, 27, lambda d: g.caja(d, (0, 0, 8, 27), 0, blanco), 2, (mezcla(color, blanco, 0.06), mezcla(color, (0, 0, 0), 0.32), 1, 0, 27))
+def sumar(fichero, nuevas, espacio=None):
+    """Añade piezas a un fichero del paquete, sin perder lo que ya tuviera cada una."""
+    ruta = g.BEDROCK / f"ui/{fichero}.json"
+    ya = json.loads(ruta.read_text()) if ruta.exists() else {"namespace": espacio}
+    for k, v in nuevas.items():
+        ya[k] = {**ya.get(k, {}), **v}
+    ruta.write_text(json.dumps(ya, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
-    recolorear(SUPERFICIES, CHAPA)
-    recolorear(ADORNOS, ARTE)
-    recolorear(HUNDIDAS, VENTANA, True)
-    recolorear(SILUETAS, SILUETA)
-    recolorear(ENCIMA, SOMBRA, True)
+    recolorear(PESTANAS, FUNDA)
+    recolorear(SUPERFICIES, CRISTAL, pasa=al_cristal)
+    recolorear(ADORNOS, TRAZO, pasa=al_cristal)
+    recolorear(HUNDIDAS, HUNDIDO, True, al_cristal)
+    recolorear(SILUETAS, SILUETA, pasa=al_cristal)
+    recolorear(ENCIMA, SOMBRA, True, al_cristal)
+    recolorear(INTERIORES, PULSADOR, pasa=al_cristal)
     recolorear(BOTONES, BOTON)
+    mapas()
     piezas()
     letras()
-    poner_cajas()
+    cofres.dibujos()
+    poner_cofres()

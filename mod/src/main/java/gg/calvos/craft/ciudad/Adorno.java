@@ -52,7 +52,7 @@ final class Adorno {
 	}
 
 	/** Modelo del paquete del servidor. */
-	static final class Figura extends Display.ItemDisplay {
+	static class Figura extends Display.ItemDisplay {
 		private final Predicate<ServerPlayer> ve;
 		private Transformation forma;
 

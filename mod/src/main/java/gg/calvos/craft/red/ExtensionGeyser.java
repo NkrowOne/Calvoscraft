@@ -72,7 +72,7 @@ public final class ExtensionGeyser implements Extension {
 		this.cual = e.registerIntegerProperty(SENAL.identifier(), Identifier.of("calvoscraft:senal"), 0, Senales.cuantos(), 0);
 		this.entera(e, "persona", "cual", 63);
 		this.entera(e, "persona", "cara", 15);
-		this.entera(e, "persona", "gesto", 15);
+		this.entera(e, "persona", "gesto", 63); // Los de Ivy y, desde 16, dos por cada gesto de los vecinos (ver Reaccion).
 		this.entera(e, "persona", "senal", 3);
 		this.entera(e, "rotulo", "cual", 1023);
 		this.entera(e, "pieza", "cual", 63);
@@ -195,6 +195,7 @@ public final class ExtensionGeyser implements Extension {
 	@Subscribe
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
+		HoraGeyser.preparar();
 	}
 
 	@Subscribe
@@ -281,6 +282,8 @@ public final class ExtensionGeyser implements Extension {
 	private void mapa(UUID jugador, boolean ve) {
 		if (this.geyserApi().connectionByUuid(jugador) instanceof GeyserSession s) {
 			s.sendGameRule("showdaysplayed", ve);
+			// Sin el aviso de «Nueva receta», como en Java: saldría en el sitio de nuestras tarjetas.
+			s.sendGameRule("showrecipemessages", false);
 		}
 	}
 

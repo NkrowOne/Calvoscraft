@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.juego.Compas;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Acordeon;
 import gg.calvos.craft.musica.Bocina;
 import gg.calvos.craft.musica.Cancion;
 import gg.calvos.craft.musica.ConCancion;
@@ -15,6 +16,7 @@ import gg.calvos.craft.musica.Mezcla;
 import gg.calvos.craft.musica.Percusion;
 import gg.calvos.craft.musica.Piano;
 import gg.calvos.craft.musica.Silbato;
+import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.musica.Triangulo;
 import gg.calvos.craft.musica.Vara;
 import gg.calvos.craft.red.GestosPayload;
@@ -73,6 +75,7 @@ public final class Orquesta {
 	/** Alguien que toca: su voz, dónde está y por dónde suena. */
 	static final class Musico {
 		private final Timbre timbre;
+		private final Instrumento solo;
 		private final Mezcla mezcla;
 		/** Si hay canciones para su instrumento, quien las toca; si no, null. */
 		private final ConCancion cantor;
@@ -89,6 +92,8 @@ public final class Orquesta {
 		private volatile float x, y, z, ganancia;
 		private volatile float alcance = ALCANCE, volumen = 1;
 		private int nota = -1;
+		/** Si su última nota sigue hasta que se diga otra cosa. */
+		private boolean mantiene;
 		private int fuente;
 		private final int[] libres = new int[TROZOS];
 		private int cuantos;
@@ -99,9 +104,9 @@ public final class Orquesta {
 		private Musico(int quien, Timbre timbre) {
 			this.quien = quien;
 			this.timbre = timbre;
-			Instrumento solo = nueva(timbre);
-			this.cantor = Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(solo);
-			this.mezcla = new Mezcla(this.cantor == null ? solo : this.cantor);
+			this.solo = nueva(timbre);
+			this.cantor = Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(this.solo);
+			this.mezcla = new Mezcla(this.cantor == null ? this.solo : this.cantor);
 		}
 
 		Instrumento voz() {
@@ -118,7 +123,7 @@ public final class Orquesta {
 			this.ultima = ahora();
 			this.voz().gesto(que, n, fuerza, dobla, tarda);
 			if (Minecraft.getInstance().player != null) {
-				this.mano(Minecraft.getInstance().player.getId(), que, n, fuerza);
+				this.mano(Minecraft.getInstance().player.getId(), que, n, fuerza, dobla);
 			}
 		}
 
@@ -157,7 +162,7 @@ public final class Orquesta {
 		}
 
 		/** Una nota nueva mueve las manos; al soplar, la misma que sigue no cuenta. */
-		private void mano(int de, byte que, int nota, float fuerza) {
+		private void mano(int de, byte que, int nota, float fuerza, float dobla) {
 			if (Agarre.de(this.timbre) != null) {
 				Agarre.oye(de, this.timbre, que, nota, fuerza);
 				return;
@@ -168,10 +173,14 @@ public final class Orquesta {
 				}
 				return;
 			}
+			if (que == Instrumento.SONIDO || que == Instrumento.PALANCA) {
+				Manos.palanca(de, dobla);
+				return;
+			}
 			int n = que == Instrumento.NOTA ? nota : -1;
-			boolean teclas = this.timbre.manera() == Timbre.Manera.TECLAS;
+			boolean teclas = this.timbre.manera() == Timbre.Manera.TECLAS && !this.timbre.electronico();
 			if (n >= 0 && (teclas || n != this.nota)) {
-				Manos.nota(de, n, this.timbre.manera());
+				Manos.nota(de, n, teclas);
 			} else if (n < 0 && !teclas) {
 				Manos.calla(de);
 			}
@@ -184,7 +193,10 @@ public final class Orquesta {
 				return;
 			}
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
-			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F);
+			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
+			if (g.que() == Instrumento.NOTA || g.que() == Instrumento.CALLA) {
+				this.mantiene = g.que() == Instrumento.NOTA && this.timbre.manera() == Timbre.Manera.SOPLO;
+			}
 		}
 
 		/** Los gestos de los demás, cada uno a su hora: la de cuando se va a oír lo que se prepara. */
@@ -195,9 +207,15 @@ public final class Orquesta {
 				this.hacer(p.gesto);
 				this.ultima = ahora;
 			}
-			if (this.quien != YO && this.cantor != null && this.cantor.cancion() != null && ahora - this.contada > SE_PIERDE) {
-				// Ya no se sabe nada de quien la tocaba.
+			if (this.quien == YO) {
+				return;
+			}
+			// Ya no se sabe nada de quien tocaba: ni la canción ni la nota se quedan sonando solas.
+			if (this.cantor != null && this.cantor.cancion() != null && ahora - this.contada > SE_PIERDE) {
 				this.cantor.deja();
+			}
+			if (this.mantiene && ahora - this.ultima > SE_PIERDE) {
+				this.hacer(new Gesto(0, Instrumento.CALLA, (byte) 0, (byte) 0, (byte) 0));
 			}
 		}
 
@@ -305,11 +323,12 @@ public final class Orquesta {
 
 	private static Instrumento nueva(Timbre t) {
 		return switch (t.manera()) {
-			case TECLAS -> new Piano(NotasGrabadas.de(t.clave()));
+			case TECLAS -> t.electronico() ? new Sintetizador() : new Piano(NotasGrabadas.de(t.clave()));
 			case CUERDAS -> t.clave().equals("electrica") ? new Electrica() : new Guitarra(NotasGrabadas.de(t.clave()));
 			case SOPLO -> switch (t.clave()) {
 				case "bocina" -> new Bocina(NotasGrabadas.de(t.clave()));
 				case "gaita" -> new Gaita(System.nanoTime());
+				case "acordeon" -> new Acordeon();
 				default -> new Vara(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
 			};
 			case GOLPES -> {
@@ -411,9 +430,16 @@ public final class Orquesta {
 		return musico(YO, t);
 	}
 
+	/** El acordeón que está tocando alguien, para dibujar su fuelle, o null. */
+	static Acordeon acordeon(Entity quien) {
+		Musico m = quien == Minecraft.getInstance().player ? MUSICOS.get(YO) : null;
+		m = m == null || m.voz().callada() && MUSICOS.containsKey(quien.getId()) ? MUSICOS.get(quien.getId()) : m;
+		return m != null && m.solo instanceof Acordeon a ? a : null;
+	}
+
 	/** Abre las grabaciones que usa. */
 	private static void abrir(Timbre t) {
-		if (t.manera() == Timbre.Manera.TECLAS) {
+		if (t.manera() == Timbre.Manera.TECLAS && !t.electronico()) {
 			NotasGrabadas.de(t.clave()).preparar(Piano.tomas(), Piano.tomas());
 		} else if (t.clave().equals("guitarra") || Compas.conGuitarra(t.clave())) {
 			NotasGrabadas.de("guitarra").preparar(Guitarra.tomas(true), Guitarra.tomas(false));

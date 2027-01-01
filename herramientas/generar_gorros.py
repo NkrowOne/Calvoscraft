@@ -10,6 +10,8 @@ import math
 import numpy as np
 from PIL import Image
 
+import generar_iconos_objeto
+from encuadrar import encuadrar
 from escultor import RES, giro
 from liso import Liso, arco, mirando, relleno, unitario
 
@@ -259,8 +261,10 @@ def halo():
     return l
 
 
-#: nombre: (escultura, la altura a la que queda su centro). La altura coloca el gorro en el hueco del inventario y en la vitrina.
+#: nombre: (escultura, la altura a la que queda su centro). La altura coloca el gorro en la mano, en el suelo y en la vitrina.
 GORROS = {"ducha": (ducha, 6.4), "pato": (pato, 11.4), "peine": (peine, 10.6), "gafas": (gafas, 0), "afro": (afro, 6.5), "copa": (copa, 11.9), "helice": (helice, 7.6), "corona": (corona, 8.8), "halo": (halo, 12)}
+#: Cómo se ve cada uno en el inventario: de tres cuartos, y de frente los que solo así se reconocen en pequeño.
+VISTA = {"ducha": (18, 200, 0), "pato": (18, 215, 0), "peine": (4, 180, 22.5), "gafas": (4, 190, 0), "afro": (10, 190, 0), "copa": (14, 190, 0), "helice": (24, 205, 0), "corona": (14, 190, 0), "halo": (38, 205, 0)}
 
 
 def retrato(nombre, giro_y=28, alto=20, t=12, en_cabeza=False):
@@ -278,15 +282,16 @@ def main():
     for nombre, (f, medio) in GORROS.items():
         print(nombre, *f().escribir(f"gorro_{nombre}"))
         ruta = RES / f"models/item/gorro_{nombre}.json"
-        modelo = json.loads(ruta.read_text())
+        modelo = json.loads(ruta.read_text()) | {"gui_light": "front"}
         modelo["display"] = {
-            "gui": {"rotation": [22, 205, 0], "translation": [0, round(-medio * 0.6, 2), 0], "scale": [0.62] * 3},
+            "gui": encuadrar(modelo, VISTA[nombre]),
             "ground": {"translation": [0, round(3 - medio * 0.35, 2), 0], "scale": [0.4] * 3},
             "fixed": {"rotation": [0, 180, 0], "translation": [0, round(-medio * 0.8, 2), 0], "scale": [0.8] * 3},
             "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, round(2 - medio * 0.4, 2), 0], "scale": [0.4] * 3},
             "thirdperson_righthand": {"rotation": [75, 200, 0], "translation": [0, 2.5, round(-medio * 0.3, 2)], "scale": [0.375] * 3},
         }
         ruta.write_text(json.dumps(modelo, separators=(",", ":")) + "\n")
+    generar_iconos_objeto.main()
 
 
 if __name__ == "__main__":

@@ -24,8 +24,8 @@ HUECOS = ("9 huecos", "18 huecos", "27 huecos")
 
 
 def pildora(l, x, y, w, h, colores=(CLARO, ORO2), sombra=BRONCE):
-    l.caja(x, y + 1, w, h, 5, sombra)
-    l.caja(x, y, w, h, 5, tono(*colores, y - 2, y + h + 1))
+    l.caja(x, y + 1, w, h, 6, sombra)
+    l.caja(x, y, w, h, 6, tono(*colores, y - 2, y + h + 1))
 
 
 # --- La ventana ---------------------------------------------------------------------------------------------------
@@ -99,12 +99,7 @@ def iconos():
         d.rectangle((x * k, 1.4 * k, (x + 2.4) * k, 3.4 * k), fill=BLANCO)
     carpeta = RES / "textures/gui/mochila"
     carpeta.mkdir(parents=True, exist_ok=True)
-    silueta = retrato("explorador_1", 480, 22, (255, 255, 255))
-    silueta = silueta.crop(silueta.getbbox())
-    lado = max(silueta.size)
-    espalda = Image.new("RGBA", (lado, lado))
-    espalda.paste((255, 255, 255, 255), ((lado - silueta.width) // 2, (lado - silueta.height) // 2), silueta.getchannel("A"))
-    for nombre, im in (("ordenar", ordenar), ("guardar", guardar), ("recoger", recoger), ("espalda", espalda)):
+    for nombre, im in (("ordenar", ordenar), ("guardar", guardar), ("recoger", recoger)):
         im.resize((48, 48), Image.Resampling.LANCZOS).save(carpeta / f"{nombre}.png", optimize=True)
         (carpeta / f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
 
@@ -151,8 +146,8 @@ def cuerpo():
     for fila, textos in ((36, NOMBRES), (54, HUECOS)):
         for k, t in enumerate(textos):
             puesto_x = 61.5 + 36.4 * k
-            l.caja(puesto_x, fila + 1, 35.6, 14.6, 5, (92, 132, 200))
-            l.caja(puesto_x + 0.7, fila + 1.7, 34.2, 13.2, 4.4, tono((52, 86, 148), (32, 56, 104), fila, fila + 15))
+            l.caja(puesto_x, fila + 1, 35.6, 14.6, 6, (92, 132, 200))
+            l.caja(puesto_x + 0.7, fila + 1.7, 34.2, 13.2, 5.3, tono((52, 86, 148), (32, 56, 104), fila, fila + 15))
             l.texto(t, puesto_x + 17.8, fila + 10.4, 5.9, (214, 226, 248), "ms")
     l.caja(61.5, 71.4, 109.5, 35, 5, (10, 17, 36))
     return l
@@ -163,8 +158,8 @@ def muestras():
     l = Lienzo(4, 18, 168, 108)
     for k, c in enumerate(COLORES.values()):
         a, b = 61 + 18 * (k % 6) + 9.4, 72 + 18 * (k // 6) + 8.4
-        l.caja(a - 6.4, b - 5.4, 12.8, 12.8, 3.6, tuple(round(v * 0.55) for v in c))
-        l.caja(a - 6.4, b - 6.4, 12.8, 12.8, 3.6, tono(tuple(min(255, round(v * 1.18 + 10)) for v in c), c, b - 6, b + 6))
+        l.caja(a - 6.4, b - 5.4, 12.8, 12.8, 4.2, tuple(round(v * 0.55) for v in c))
+        l.caja(a - 6.4, b - 6.4, 12.8, 12.8, 4.2, tono(tuple(min(255, round(v * 1.18 + 10)) for v in c), c, b - 6, b + 6))
     return l.lista()
 
 
@@ -179,9 +174,9 @@ def elegida(fila, k):
 def marca():
     """El cerco del color elegido."""
     l = Lienzo(0, 0, 18, 18)
-    l.caja(1.2, 0.2, 16.4, 16.4, 5, BLANCO)
+    l.caja(1.2, 0.2, 16.4, 16.4, 6, BLANCO)
     dentro = Lienzo(0, 0, 18, 18)
-    dentro.caja(2.7, 1.7, 13.4, 13.4, 3.8, BLANCO)
+    dentro.caja(2.7, 1.7, 13.4, 13.4, 4.5, BLANCO)
     im = l.lista()
     im.putalpha(ImageChops.subtract(im.getchannel("A"), dentro.lista().getchannel("A")))
     return im

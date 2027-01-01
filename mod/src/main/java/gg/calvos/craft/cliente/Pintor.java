@@ -6,9 +6,12 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,19 +43,25 @@ final class Pintor {
 	private final Font letra = Minecraft.getInstance().font;
 	private final float escala;
 	private final float porUnidad;
+	private final int tamano;
 	private ScreenRectangle recorte;
 	/** Opacidad de todo lo que se dibuja a continuación, de 0 a 1. */
 	float alfa = 1;
 
 	Pintor(GuiGraphicsExtractor g) {
+		this(g, tamano(Minecraft.getInstance().getWindow()) / 2F);
+	}
+
+	/** Para las ventanas con objetos (Recipiente): cada unidad es medio punto de la interfaz del juego, y así todo cae justo donde él pone sus casillas. */
+	static Pintor enPuntos(GuiGraphicsExtractor g) {
+		return new Pintor(g, Math.max(1, Minecraft.getInstance().getWindow().getGuiScale()) / 2F);
+	}
+
+	private Pintor(GuiGraphicsExtractor g, float escala) {
 		this.g = g;
 		var ventana = Minecraft.getInstance().getWindow();
-		int t = tamano(ventana);
-		if (t != medida) {
-			medida = t;
-			olvidar();
-		}
-		this.escala = t / 2F;
+		this.escala = escala;
+		this.tamano = entre(Math.round(escala * 2));
 		this.porUnidad = this.escala / ventana.getGuiScale();
 		this.ancho = Math.round(ventana.getWidth() / this.escala);
 		this.alto = Math.round(ventana.getHeight() / this.escala);
@@ -60,9 +69,28 @@ final class Pintor {
 		g.pose().scale(this.porUnidad);
 	}
 
+	/** Lo que mide la pantalla en estas unidades, y cuántos puntos de la interfaz son cada una: para colocar los botones antes de dibujar. */
+	record Medida(int ancho, int alto, float unidad) {
+		static Medida ahora() {
+			Window v = Minecraft.getInstance().getWindow();
+			float escala = tamano(v) / 2F;
+			return new Medida(Math.round(v.getWidth() / escala), Math.round(v.getHeight() / escala), escala / v.getGuiScale());
+		}
+	}
+
 	/** Los puntos de la pantalla que ocupa cada unidad, por dos: el número con el que acaban los nombres de las letras. */
 	static int tamano(Window ventana) {
-		return Math.clamp(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2), 2, 8);
+		return entre(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2));
+	}
+
+	/** El mismo número, en las ventanas con objetos. */
+	static int tamanoEnPuntos(Window ventana) {
+		return entre(ventana.getGuiScale());
+	}
+
+	/** Los tamaños que hay dibujados (herramientas/generar_lista.py). */
+	private static int entre(int tamano) {
+		return Math.clamp(tamano, 2, 8);
 	}
 
 	void fin() {
@@ -75,6 +103,11 @@ final class Pintor {
 		int x1 = Math.clamp(Math.round(x + w), x0 + 1, this.ancho), y1 = Math.clamp(Math.round(y + h), y0 + 1, this.alto);
 		this.g.enableScissor(x0, y0, x1, y1);
 		this.recorte = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformAxisAligned(this.g.pose());
+	}
+
+	/** Para otro Pintor mientras el recorte de este sigue puesto: las formas no lo saben por su cuenta. */
+	void dentroDe(Pintor otro) {
+		this.recorte = otro.recorte;
 	}
 
 	void sinRecortar() {
@@ -105,13 +138,27 @@ final class Pintor {
 		this.poner(new Velo(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, this.color(color)));
 	}
 
+	/** Con las esquinas rectas, el grosor va en puntos enteros de la pantalla: así los cuatro lados miden lo mismo. */
 	void borde(float x, float y, float w, float h, float radio, float grosor, int color) {
+		if (radio == 0) {
+			float a = this.encajar(x), b = this.encajar(y), c = this.encajar(x + w), d = this.encajar(y + h), t = Math.max(1, Math.round(grosor * this.escala)) / this.escala;
+			this.caja(a, b, c - a, t, 0, color);
+			this.caja(a, d - t, c - a, t, 0, color);
+			this.caja(a, b + t, t, d - b - 2 * t, 0, color);
+			this.caja(c - t, b + t, t, d - b - 2 * t, 0, color);
+			return;
+		}
 		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, 1 / this.escala, this.color(color), this.color(color), false));
 	}
 
 	/** Tapa las cuatro esquinas de un cuadrado para que parezca redondeado. */
 	private void esquinas(float x, float y, float lado, float radio, int color) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + lado, y + lado, radio, -1, 1 / this.escala, this.color(color), this.color(color), false));
+		this.esquinas(x, y, lado, lado, radio, color, color);
+	}
+
+	/** Las de un rectángulo, sobre un fondo que cambia de un color a otro hacia abajo. */
+	void esquinas(float x, float y, float w, float h, float radio, int desde, int hasta) {
+		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, radio, -1, 1 / this.escala, this.color(desde), this.color(hasta), false));
 	}
 
 	private void poner(GuiElementRenderState f) {
@@ -142,20 +189,9 @@ final class Pintor {
 
 	/** Una punta de flecha centrada ahí. Con 0 grados apunta hacia arriba; giran como las agujas del reloj. */
 	void flecha(float x, float y, float lado, float grados, int color) {
-		this.g.pose().pushMatrix();
-		this.g.pose().translate(x, y);
-		this.g.pose().rotate((float) Math.toRadians(grados));
-		int filas = Math.round(lado);
-		for (int i = 0; i < filas; i++) {
-			float medio = (i + 1) * 0.42F, hueco = Math.max(0, i - filas * 0.72F) * 1.5F, alto = -lado / 2 + i;
-			if (hueco == 0) {
-				this.caja(-medio, alto, medio * 2, 1.5F, 0, color);
-			} else {
-				this.caja(-medio, alto, medio - hueco, 1.5F, 0, color);
-				this.caja(hueco, alto, medio - hueco, 1.5F, 0, color);
-			}
-		}
-		this.g.pose().popMatrix();
+		this.girar(x, y, lado / 32, (float) Math.toRadians(grados));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, archivo("ventana/rumbo"), -16, -16, 0, 0, 32, 32, 32, 32, this.color(color));
+		this.soltar();
 	}
 
 	void imagen(String cual, float x, float y, int w, int h, int color) {
@@ -223,32 +259,91 @@ final class Pintor {
 		this.g.pose().popMatrix();
 	}
 
+	/** Una partícula de Minecraft, centrada ahí y girada (en radianes). */
+	void particula(Identifier cual, float x, float y, float lado, float giro, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		this.g.pose().rotate(giro);
+		this.g.pose().scale(lado / 16);
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, -8, -8, 0, 0, 16, 16, 16, 16, this.color(color));
+		this.g.pose().popMatrix();
+	}
+
+	/** El dibujo de un paquete de recursos, con sus puntos enteros. */
+	void imagenDeMinecraft(Identifier cual, float x, float y, int lado) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, 0, 0, 0, 0, lado, lado, lado, lado, this.color(0xFFFFFFFF));
+		this.g.pose().popMatrix();
+	}
+
+	void imagenDeMinecraft(Identifier cual, float x, float y, int w, int h) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, 0, 0, 0, 0, w, h, w, h, this.color(0xFFFFFFFF));
+		this.g.pose().popMatrix();
+	}
+
+	/** Si nuestra letra tiene todos sus signos. Un nombre con unos signos de cada letra queda peor que entero en la de Minecraft. */
+	static boolean tiene(String texto) {
+		return texto.chars().allMatch(c -> c >= ' ' && c <= '~' || "¡ª«·º»¿ÁÉÍÑÓ×ÚÜáéíñóúü…".indexOf(c) >= 0);
+	}
+
+	/** Centrado y con un contorno oscuro en lugar de un fondo, para que se lea encima de cualquier cosa. */
+	void contorno(String letra, String t, float cx, float base, float grosor, int color) {
+		float x = cx - this.mide(letra, t) / 2F;
+		for (int i = 0; i < 8; i++) {
+			double giro = Math.PI / 4 * i;
+			this.texto(letra, t, x + grosor * (float) Math.cos(giro), base + grosor * (float) Math.sin(giro), 0xFF0A1430);
+		}
+		this.texto(letra, t, x, base, color);
+	}
+
+	/** Centrado, con la letra de Minecraft. */
+	void centradoDeMinecraft(String texto, float x, float medio, int color) {
+		Font f = Minecraft.getInstance().font;
+		float k = Math.max(1, Math.round(1.5F * this.escala)) / this.escala;
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - f.width(texto) * k / 2), this.encajar(medio - 4 * k));
+		this.g.pose().scale(k);
+		this.g.text(f, texto, 0, 0, this.color(color), false);
+		this.g.pose().popMatrix();
+	}
+
+	/** Lo que medirá un texto, para repartir el sitio antes de dibujar. */
+	static int medir(String cual, String texto) {
+		return Minecraft.getInstance().font.width(letra(cual, tamano(Minecraft.getInstance().getWindow()), texto));
+	}
+
 	/** Un texto ya preparado para dibujarlo, y lo que mide. */
 	private record Escrito(FormattedCharSequence orden, int ancho) {
 	}
 
-	/** Los textos de una ventana son los mismos en todos sus fotogramas, y prepararlos gastaba la mitad de la memoria que costaba dibujarla. */
+	/**
+	 * Los textos de una ventana son los mismos en todos sus fotogramas, y prepararlos gastaba la mitad de la memoria que costaba dibujarla.
+	 * Van por tamaños: las ventanas con objetos pueden llevar uno distinto que lo demás de la pantalla.
+	 */
 	private static final int CABEN = 2000;
-	private static final Map<String, Map<String, Escrito>> ESCRITOS = new HashMap<>();
+	private static final List<Map<String, Map<String, Escrito>>> ESCRITOS = IntStream.rangeClosed(0, 8).<Map<String, Map<String, Escrito>>>mapToObj(t -> new HashMap<>()).toList();
 	private static final Map<String, Identifier> IMAGENES = new HashMap<>();
-	private static int guardados, medida;
+	private static int guardados;
 
 	/** Con otras letras o en otro idioma, lo preparado ya no vale. */
 	static void olvidar() {
-		ESCRITOS.clear();
+		ESCRITOS.forEach(Map::clear);
 		guardados = 0;
 	}
 
 	private Escrito letra(String cual, String texto) {
-		Map<String, Escrito> suyos = ESCRITOS.get(cual);
+		Map<String, Escrito> suyos = ESCRITOS.get(this.tamano).get(cual);
 		Escrito e = suyos == null ? null : suyos.get(texto);
 		if (e == null) {
 			if (guardados >= CABEN) {
 				olvidar();
 			}
-			Component c = letra(cual, medida, texto);
+			Component c = letra(cual, this.tamano, texto);
 			e = new Escrito(c.getVisualOrderText(), this.letra.width(c));
-			ESCRITOS.computeIfAbsent(cual, k -> new HashMap<>()).put(texto, e);
+			ESCRITOS.get(this.tamano).computeIfAbsent(cual, k -> new HashMap<>()).put(texto, e);
 			guardados++;
 		}
 		return e;
@@ -313,20 +408,53 @@ final class Pintor {
 
 	/** Una línea centrada en x. Si no cabe por poco, un poco más pequeña; si no, con puntos suspensivos. @return si está entera */
 	boolean centrado(String cual, String texto, float x, float base, float ancho, int color) {
+		return this.ajustado(cual, texto, x, base, ancho, color, .5F);
+	}
+
+	/** Lo mismo, pero empezando en x. Con la interfaz pequeña cada letra ocupa casi una décima más, y lo que cabía justo se cortaba. */
+	boolean desde(String cual, String texto, float x, float base, float ancho, int color) {
+		return this.ajustado(cual, texto, x, base, ancho, color, 0);
+	}
+
+	/** @param lado qué punto de la línea cae en x: 0, donde empieza; .5, el centro; 1, donde acaba */
+	boolean ajustado(String cual, String texto, float x, float base, float ancho, int color, float lado) {
 		float k = Math.min(1, ancho / Math.max(1, this.mide(cual, texto)));
 		boolean entera = k > .88F;
 		String t = entera ? texto : this.recortar(cual, texto, ancho);
 		if (!entera || k == 1) {
-			this.texto(cual, t, x - this.mide(cual, t) / 2F, base, color);
+			this.texto(cual, t, x - this.mide(cual, t) * lado, base, color);
 			return entera;
 		}
 		Escrito e = this.letra(cual, t);
 		this.g.pose().pushMatrix();
-		this.g.pose().translate(this.encajar(x - e.ancho * k / 2F), this.encajar(base));
+		this.g.pose().translate(this.encajar(x - e.ancho * k * lado), this.encajar(base));
 		this.g.pose().scale(k);
 		this.g.text(this.letra, e.orden, 0, -7, this.color(color), false);
 		this.g.pose().popMatrix();
 		return true;
+	}
+
+	/** Un texto en varias líneas; si no cabe en esas, la última acaba en puntos suspensivos. */
+	List<String> partir(String cual, String t, float ancho, int lineas) {
+		List<String> l = new ArrayList<>();
+		String queda = t;
+		while (!queda.isEmpty()) {
+			if (l.size() == lineas - 1 || this.mide(cual, queda) <= ancho) {
+				l.add(this.recortar(cual, queda, ancho));
+				break;
+			}
+			int corte = queda.length();
+			while (corte > 0 && this.mide(cual, queda.substring(0, corte)) > ancho) {
+				corte = queda.lastIndexOf(' ', corte - 1);
+			}
+			if (corte <= 0) {
+				l.add(this.recortar(cual, queda, ancho));
+				break;
+			}
+			l.add(queda.substring(0, corte));
+			queda = queda.substring(corte + 1);
+		}
+		return l;
 	}
 
 	/** Un dibujo de una letra propia, al tamaño que tiene en la interfaz del juego, no en estas unidades. */
@@ -354,6 +482,11 @@ final class Pintor {
 			n--;
 		}
 		return texto.substring(0, n) + "…";
+	}
+
+	/** Cuántos píxeles de la pantalla mide una unidad. */
+	float escala() {
+		return this.escala;
 	}
 
 	/** Cuántos puntos de la interfaz del juego mide una unidad. */

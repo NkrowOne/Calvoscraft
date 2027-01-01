@@ -1,1 +1,1 @@
-{"namespace": "beacon_pocket", "header/panel/title_label": {"color": [0.9, 0.94, 1.0]}}
+{"namespace": "beacon_pocket", "header/panel/title_label": {"color": [0.9, 0.94, 1.0]}, "beacon_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"calvos@pocket_containers.calvos_faro": {"layer": 1}}]}]}, "beacon_panel/bg": {"ignored": true}, "beacon_panel/root_panel": {"ignored": true}, "beacon_panel/header_and_content_stack_panel": {"ignored": true}, "beacon_panel/flying_item_renderer": {"layer": 40}}

@@ -18,7 +18,7 @@ TAMANO = {"dresser": (2, 2), "large_cabinet": (2, 3), "cabinet": (2, 2), "shelf"
 
 
 # Lo que se ve en los escaparates (Estantes.java) y las tiendas en las que se compra, con el sitio de quien atiende (Vecinos.java y Mostrador.java).
-ESTANTES, PIEZAS, TIENDAS = [], [], {}
+ESTANTES, PIEZAS, TIENDAS, SERVICIOS = [], [], {}, []
 # Las figuras de los locales y lo que sale de ellas: vaho, humo, notas... (Comercios.java).
 FIGURAS, AMBIENTE = [], []
 
@@ -176,6 +176,13 @@ class Local:
         giro = {(-1, 0): 90, (1, 0): -90, (0, 1): 0, (0, -1): 180}[c - a, d - b]
         FIGURAS.append({"m": modelo, "x": round(a + 0.5 + (c - a) * fuera, 3), "y": round(y + h, 3), "z": round(b + 0.5 + (d - b) * fuera, 3), "giro": giro, "e": e, "modo": modo, "vista": vista, **mas})
 
+    def servicio(self, ala, u, v, clave):
+        """Un atril que abre algo útil, en un local sin dependiente. Qué abre y qué pone encima está en Servicios.java."""
+        x, z = self.sitio(ala, u, v)
+        self.pon(ala, u, v, 1, "lectern[facing=$d,has_book=true]")
+        x, y, z = self.M.abs(int(x), self.y + 1, int(z))
+        SERVICIOS.append({"x": x, "y": y, "z": z, "clave": clave})
+
     def sale(self, que, ala, u, v, h):
         """Partículas, solo con alguien cerca."""
         x, z = self.sitio(ala, u, v)
@@ -256,6 +263,7 @@ def banco(s):
     s.fila("i", [0], (1, 7), 1, "gold_block")
     s.fila("i", [0], (1, 7), 2, "lantern[hanging=false]")
     s.sale("oro", "d", 1, 5, 1.5)
+    s.servicio("i", 2, 0, "monedas")
 
 
 def libreria(s):
@@ -265,9 +273,10 @@ def libreria(s):
         s.fila(ala, [0], range(0, 9), 1, "bookshelf")
         s.fila(ala, [0], range(0, 9), 2, ["bookshelf", "bookshelf", f"chiseled_bookshelf[facing=$d,slot_0_occupied=true,slot_1_occupied=true,slot_2_occupied=false,slot_3_occupied=true,slot_4_occupied=true,slot_5_occupied=true]"])
     s.alfombra("i", [1, 2], range(1, 6), "blue")
-    s.pon("i", 2, 0, 1, "lectern[facing=$d,has_book=true]")
+    s.servicio("i", 2, 0, "recetas")
     for v in (2, 5):
         s.mueble("d", 2, v, "slim_shelf", "d")
+    s.fila("d", [0], (0, 1, 2), 3, "bookshelf")  # sin esto, desde la mesa se sube uno a la estantería
     s.mesa("d", 0, "polydecorations:globe[facing=$d]")
     s.mesa("i", 6, "lantern[hanging=false]")
     s.cartel("i", 3)
@@ -363,6 +372,7 @@ def cafeteria(s, base="spruce_planks"):
     for v in (1, 5):
         s.lampara("d", 1, v)
     s.sale("vaho", "i", 0, 3, 2.1)
+    s.servicio("i", 2, 0, "recados")
 
 
 def restaurante(s, color, mesa="candle[candles=3,lit=true]"):
@@ -465,6 +475,7 @@ def bar(s):
     s.cartel("d", 3)
     s.figura("rotulo/jukebox", "d", 0, 7, 2.12, 0.75, fuera=0.0)
     s.sale("notas", "d", 0, 7, 3.5)
+    s.servicio("i", 2, 0, "rumor")
     for v in (1, 4, 7):
         s.lampara("i", 1, v)
     s.lampara("d", 1, 5)
@@ -558,6 +569,7 @@ def cine(s):
     s.pon("d", 2, 0, 1, "polydecorations:trashcan[facing=$d]")
     s.neones.append(dict(s.punto("d", 4, 2.35), t="3...", e=1.15, m={"n": "rotulo/pantalla", "y": round(s.punto("d", 4, 3.0)["y"], 2), "ancho": 5.2, "dentro": True}))
     s.pon("i", 1, 8, 1, "polydecorations:cardboard_box[facing=$n]")
+    s.servicio("i", 2, 0, "juegos")
     s.cartel("i", 1, 0)
     s.cartel("i", 5, 1)
 
@@ -578,6 +590,7 @@ def hotel(s):
     s.planta("d", 0, 3)
     s.planta("i", 0, 0)
     s.fila("d", [0], (7, 8), 1, "polydecorations:cardboard_box[facing=$d]")
+    s.servicio("i", 2, 0, "casa")
     s.cartel("i", 3)
     s.cartel("d", 3)
     for ala in "id":
@@ -696,7 +709,7 @@ def escuela(s):
         s.pon("i", 2, v, 1, "polydecorations:oak_table")
         s.pon("i", 2, v, 2, "tsa:document_stack[rotation=2]")
         s.silla("i", 1, v, "d", "oak")
-    s.pon("d", 1, 2, 1, "lectern[facing=$d,has_book=true]")
+    s.servicio("d", 1, 2, "ayuda")
     s.pon("d", 0, 8, 1, "polydecorations:globe[facing=$d]")
     s.mueble("d", 0, 0, "shelf")
     s.fila("i", [0], (0, 8), 1, "bookshelf")
@@ -721,6 +734,7 @@ def oficina(s):
         s.silla("d", 0, v, "d", "paleoak")
     s.silla("d", 1, 1, "s", "paleoak")
     s.silla("d", 1, 6, "n", "paleoak")
+    s.servicio("i", 2, 0, "discord")
     s.planta("i", 0, 0 + 1)
     s.planta("d", 0, 8)
     s.cartel("i", 3)
@@ -764,6 +778,7 @@ def museo(s):
     s.cartel("d", 3)
     # La joya de la colección, en el centro de la sala.
     s.pon("i", 2, 5, 1, "gold_block")
+    s.servicio("i", 2, 0, "coleccion")
     s.figura("rotulo/gira_peine", "i", 2, 5, 2.75, 0.36, modo="giro")
     for ala in "id":
         s.lampara(ala, 1, 4)

@@ -2131,11 +2131,65 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/puesto_confirma0_0.png",
+   "height": 11,
+   "ascent": -39,
+   "chars": [
+    "\ue3ea"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_confirma0_1.png",
+   "height": 11,
+   "ascent": -39,
+   "chars": [
+    "\ue3eb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_confirma1_0.png",
+   "height": 11,
+   "ascent": -75,
+   "chars": [
+    "\ue3ec"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_confirma1_1.png",
+   "height": 11,
+   "ascent": -75,
+   "chars": [
+    "\ue3ed"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_confirma2_0.png",
+   "height": 11,
+   "ascent": -111,
+   "chars": [
+    "\ue3ee"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_confirma2_1.png",
+   "height": 11,
+   "ascent": -111,
+   "chars": [
+    "\ue3ef"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/puesto_busto.png",
    "height": 40,
    "ascent": 36,
    "chars": [
-    "\ue3ea\ue3eb\ue3ec\ue3ed\ue3ee\ue3ef\ue3f0\ue3f1\ue3f2"
+    "\ue3f0\ue3f1\ue3f2\ue3f3\ue3f4\ue3f5\ue3f6\ue3f7\ue3f8"
    ]
   }
  ]

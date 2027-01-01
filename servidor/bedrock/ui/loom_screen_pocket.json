@@ -1,0 +1,1 @@
+{"namespace": "loom_pocket", "loom_panel": {"modifications": [{"array_name": "controls", "operation": "insert_front", "value": [{"calvos@pocket_containers.calvos_telar": {"layer": 1}}]}]}, "loom_panel/pocket_hotbar_and_content_panels": {"ignored": true}, "loom_panel/flying_item_renderer": {"layer": 40}}

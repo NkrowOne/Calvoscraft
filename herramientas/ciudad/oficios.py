@@ -39,7 +39,7 @@ COMERCIOS = {
     "CALVOS INC.": dict(id="inc", fachada=("marquesina", "light_gray_concrete", "cyan_terracotta"), carteles=(
         ("grafico", "Ventas de peines", ""), ("lamina", "Reunión", "Para fijar la\npróxima reunión"))),
     "SPA": dict(id="spa", fachada=("alero", "birch", "stripped_birch_wood"), carteles=(
-        ("lamina", "Masajes", "Espalda · Pies\nCalva con abrillantado"), ("lamina", "Sauna", "Aquí se suda\nen silencio"))),
+        ("lamina", "Masajes", "Espalda · Pies\nCalva con abrillantado"), ("lamina", "Piscina", "En la azotea.\nEl agua cura"))),
     "CALVOBURGER": dict(id="burger", fachada=("toldo", "yellow", "red", "red_concrete"), carteles=(
         ("cartelera", "Doble de carne", "Cero de pelo"), ("cartelera", "Patatas", "Pequeñas, medianas\ny sin vergüenza"))),
     "SASTRERÍA": dict(id="sastreria", fachada=("toldo", "pink", "white", "birch_planks"), carteles=(
@@ -49,7 +49,7 @@ COMERCIOS = {
     "MUSEO DEL PEINE": dict(id="museo", fachada=("cornisa", "smooth_quartz", "red_terracotta"), carteles=(
         ("placa", "Peine de 1998", "Sin estrenar"), ("placa", "Peine de un solo pelo", "Autor desconocido"))),
     "TORRE CALVA": dict(id="torre", fachada=("marquesina", "smooth_quartz", "gray_concrete"), carteles=(
-        ("placa", "Torre Calva", "21 plantas\ny un ascensor de mano"), ("placa", "Mirador", "Arriba del todo.\nSujete el sombrero"))),
+        ("placa", "Torre Calva", "21 plantas\ny ascensor de agua"), ("placa", "Mirador", "Arriba del todo.\nSujete el sombrero"))),
 }
 
 

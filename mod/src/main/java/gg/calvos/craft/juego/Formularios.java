@@ -74,7 +74,7 @@ public final class Formularios {
 		Boton {
 			if (imagen == null) {
 				imagen = switch (sinColor(texto)) {
-					case "Volver" -> IMAGENES.get("arrow");
+					case "Volver" -> "ui/calvos/icono_volver";
 					case "Cerrar", "Cancelar", "Ahora no", "Más tarde" -> "ui/cancel";
 					case "Anterior", "Más reciente" -> "items/book_normal";
 					case "Añadir" -> "ui/color_plus";
@@ -94,6 +94,7 @@ public final class Formularios {
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
 	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), CABECERA = Pattern.compile("tabla=([^;]*[^;, ])(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
 	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)(?:;dibujo=([^;]+))?");
+	private static final Pattern SIMBOLOS = Pattern.compile("([✔✖→←▶★♪⚔]) ?");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -111,6 +112,10 @@ public final class Formularios {
 	private static final Map<String, String> NOMBRES = new HashMap<>();
 	/** El menú que tiene abierto cada uno: una respuesta a otro anterior ya no vale. */
 	private static final Map<UUID, Object> ABIERTOS = new HashMap<>();
+	/** Hasta qué tic no se atiende otro toque de cada uno: ver {@link #repetido}. */
+	private static final Map<UUID, Integer> QUIETO = new HashMap<>();
+	/** En tics: lo que puede tardar en verse una ventana, lo que se espera al cerrarla y lo que separa dos avisos de un mismo toque mantenido. */
+	private static final int EN_CAMINO = 60, AL_CERRAR = 10, MANTENIDO = 8;
 
 	static {
 		String[][] ordenes = {
@@ -152,11 +157,15 @@ public final class Formularios {
 		for (String copa : List.of("atardecer", "marea", "menta", "rubi")) {
 			IMAGENES.put("calvoscraft:fiesta/copa_" + copa, "ui/calvos/copa-" + copa);
 		}
+		for (String plano : List.of("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo")) {
+			IMAGENES.put("calvoscraft:fiesta/" + plano, "ui/calvos/fiesta-" + plano.replace('_', '-'));
+		}
 		IMAGENES.put("calvoscraft:fiesta/bola", IMAGENES.get("calvoscraft:arma/bola_disco"));
 		// El cristal que flota en cada poste, del color de su barrio.
 		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
 			IMAGENES.put("calvoscraft:cristal_" + z.clave, "ui/calvos/cristal_" + z.clave);
 		}
+		IMAGENES.put("calvoscraft:calvomatica/capsula_rojo", "ui/calvos/figura-calvomatica");
 		IMAGENES.put("calvoscraft:premio_tirada", "ui/calvos/icono_tirada");
 		IMAGENES.put("calvoscraft:premio_tragaperras", "ui/calvos/icono_tragaperras");
 		IMAGENES.put("calvoscraft:premio_monedas", "ui/calvos/icono_monedas");
@@ -198,6 +207,28 @@ public final class Formularios {
 
 	public static void salir(UUID id) {
 		ABIERTOS.remove(id);
+		QUIETO.remove(id);
+	}
+
+	/**
+	 * Si ese toque sobra. Bedrock repite el aviso mientras no suelta la pantalla o el botón, y la ventana tarda en salir: cada toque abriría otra encima, y para salir habría que cerrarlas todas.
+	 * Con una delante no se puede tocar nada: si pasa un rato y sigue tocando, es que no le ha llegado, y se atiende.
+	 */
+	static boolean repetido(ServerPlayer j) {
+		int ahora = CalvosCraft.servidor().getTickCount(), hasta = QUIETO.getOrDefault(j.getUUID(), ahora);
+		if (!usa(j) || ahora >= hasta) {
+			return false;
+		}
+		QUIETO.put(j.getUUID(), Math.max(hasta, ahora + MANTENIDO));
+		return true;
+	}
+
+	/** Le deja una ventana delante. @return la marca para reconocer su respuesta */
+	private static Object abierto(UUID id) {
+		Object este = new Object();
+		ABIERTOS.put(id, este);
+		QUIETO.put(id, CalvosCraft.servidor().getTickCount() + EN_CAMINO);
+		return este;
 	}
 
 	// ---- Los textos ----
@@ -233,6 +264,22 @@ public final class Formularios {
 		return String.valueOf(l);
 	}
 
+	/** Con un solo símbolo que no tenga su letra, Bedrock cambia la de todo el texto: se ponen los dibujos del paquete o algo que sí tenga. */
+	private static String conSimbolos(UUID quien, String t, String codigo) {
+		return quien == null ? t : SIMBOLOS.matcher(t).replaceAll(m -> Matcher.quoteReplacement(switch (m.group(1)) {
+			case "✔" -> dibujado(quien, "hecho", codigo);
+			case "✖" -> dibujado(quien, "error", codigo);
+			case "→", "▶" -> "» ";
+			case "←" -> "« ";
+			default -> "";
+		}));
+	}
+
+	private static String dibujado(UUID quien, String icono, String codigo) {
+		String s = nombre(quien, "calvoscraft.icono." + icono, "");
+		return s.isEmpty() ? "" : "§f" + s + codigo;
+	}
+
 	private static void escribir(UUID quien, Component c, Style de, boolean boton, StringBuilder s) {
 		Style e = c.getStyle().applyTo(de);
 		StringBuilder codigo = new StringBuilder("§r");
@@ -248,7 +295,7 @@ public final class Formularios {
 			case PlainTextContents t -> {
 				String limpio = limpio(t.text());
 				if (!limpio.isEmpty()) {
-					s.append(codigo).append(limpio);
+					s.append(codigo).append(conSimbolos(quien, limpio, codigo.toString()));
 				}
 			}
 			case TranslatableContents t when t.getKey().equals(Precio.CLAVE) -> {
@@ -477,18 +524,22 @@ public final class Formularios {
 
 	/** @param figura la de la cabecera, como en {@link Titulos}, o null si se sabe por el título */
 	static void lista(ServerPlayer j, String figura, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		if (Aspecto.caben(botones)) {
+		lista(j, figura, null, titulo, texto, botones, vale, alCerrar);
+	}
+
+	/** @param retrato el dibujo de lo que se trata, para enseñarlo en grande, o null */
+	static void lista(ServerPlayer j, String figura, String retrato, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		if (retrato == null && Aspecto.caben(botones)) {
 			Aspecto.fichas(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
 		} else {
-			Aspecto.lista(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
+			Aspecto.lista(j, figura, retrato, titulo(j, titulo), texto, botones, vale, alCerrar);
 		}
 	}
 
 	/** Con el título ya escrito, y en él cómo hay que dibujarla: ver {@link Aspecto}. */
 	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
-		Object este = new Object();
 		UUID id = j.getUUID();
-		ABIERTOS.put(id, este);
+		Object este = abierto(id);
 		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
 		IntConsumer alContestar = n -> contestado(id, este, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
@@ -508,6 +559,7 @@ public final class Formularios {
 		servidor.execute(() -> {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
 			if (ABIERTOS.remove(id, cual) && j != null) {
+				QUIETO.put(id, servidor.getTickCount() + AL_CERRAR);
 				accion.accept(j);
 			}
 		});
@@ -565,9 +617,8 @@ public final class Formularios {
 
 	/** @param de el título de la ventana de la que sale */
 	private static void rellenar(ServerPlayer j, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
-		Object este = new Object();
 		UUID id = j.getUUID();
-		ABIERTOS.put(id, este);
+		Object este = abierto(id);
 		List<String> nombres = campos.stream().map(c -> c.control() instanceof TextInput t ? texto(j, t.label()) + (String.valueOf(t.label().getStyle().getInsertion()).contains("secreta") ? "\n§7Bedrock no oculta lo que escribes: comprueba que nadie mira tu pantalla." : "") : c.key()).toList();
 		Consumer<List<String>> alContestar = escrito -> contestado(id, este, q -> {
 			if (escrito == null) {

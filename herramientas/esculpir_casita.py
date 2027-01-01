@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""La casita de los pomelos y el globo de la abeja: los modelos que van encima de los bloques de ciudad/casita.py, que dice dónde está cada uno.
+"""La casita de los pomelos y su abeja: los modelos que van encima de los bloques de ciudad/casita.py, que dice dónde está cada uno.
 
   python3 esculpir_casita.py [piezas sueltas] [--fotos carpeta]
 
 Miran hacia z negativa. Aquí se mide en bloques: `Pieza` los pasa a las unidades del modelo según su escala, la misma que lleva en casita.py.
-Son piezas quietas, menos la abeja y sus alas, que mueve Comercios.java (modos «flota» y «ala»).
+Son piezas quietas, menos la abeja y sus alas, que mueve Comercios.java (modos «vuela» y «alas»).
 """
 import math
 import re
@@ -146,6 +146,7 @@ def de_la_ciudad():
 
 CIUDAD = de_la_ciudad()
 MODELOS = CIUDAD["MODELOS"]
+ABEJA = 0.25  # la abeja y sus alas se esculpen a lo grande, con un cuerpo de 16 bloques, y se colocan a esta escala
 
 
 def frutos():
@@ -293,7 +294,7 @@ def monton():
     return e, pal
 
 
-# --- El globo de la abeja ----------------------------------------------------------------------------------------------
+# --- La abeja ----------------------------------------------------------------------------------------------
 LANA = dict(amarilla=(226, 160, 24), miel=(222, 124, 24), parda=(62, 38, 32), negra=(34, 22, 24), roja=(112, 46, 30), cielo=(118, 212, 206))
 
 
@@ -311,16 +312,15 @@ def lana(c, k):
 
 
 def abeja():
-    """Como la abeja del juego, a lo grande: cuerpo de lana, antenas y, colgada debajo, la barquilla con su piloto. y = 0, la panza."""
-    e, pal = Pieza((-6, -10.5, -12.2), (6, 13.2, 9.2), MODELOS["abeja"][0], 8), base()
-    k = e.k
-    pal |= {n: lana(c, k) for n, c in LANA.items()}
-    pal["nogal"], pal["cedro"] = madera((118, 66, 40), k, 0, 0.5, 1), madera((134, 78, 46), k, 1, 0.5, 0)
+    """Como la del juego: cuerpo a rayas, antenas, aguijón y patitas. Las alas van aparte, porque se mueven. y = 0, la panza."""
+    e, pal = Pieza((-6, -2.2, -12.2), (6, 12.2, 9.4), MODELOS["abeja"][0] / ABEJA, 4), base()
+    pal |= {n: lana(c, e.k) for n, c in LANA.items()}
     X, Y, Z = 5.5, 11, 8
     e.pon(e.caja(-X, 0, -Z, X, Y, Z), "amarilla")
     for z0, z1 in ((0.5, 2), (3.5, 5), (6.5, 8)):
         e.tinta(e.caja(-9, -1, z0, 9, 12, z1), "parda")
     e.tinta(e.caja(-9, -1, -9, 9, 1, -1), "miel")
+    pal["antena"] = lana((84, 52, 40), e.k)
     for s in (-1, 1):
         c = lambda x0, y0, x1, y1, n: e.tinta(e.caja(*sorted((s * x0, s * x1))[:1], y0, -9, sorted((s * x0, s * x1))[1], y1, -Z + 1), n)
         c(3.5, 1, 6, 4, "negra")
@@ -328,62 +328,32 @@ def abeja():
         c(3.5, 1, 4.5, 2, "roja")
         c(3.5, 3, 4.5, 4, "cielo")
         # Antenas.
-        pal["antena"] = lana((84, 52, 40), k)
         e.pon(e.caja(min(s * 1.5, s * 2.5), 10, -10, max(s * 1.5, s * 2.5), 11, -8), "miel")
         e.pon(e.caja(min(s * 1.5, s * 2.5), 11, -12, max(s * 1.5, s * 2.5), 12, -9.5), "antena")
-    e.pon(e.caja(-0.5, 4.5, 8, 0.5, 5.5, 9), "negra")  # el aguijón
-    # La boca del globo y los cuatro brazos escalonados que bajan hasta la barquilla.
-    e.pon(np.maximum(e.caja(-3.5, -3, -3.5, 3.5, 0.2, 3.5), -e.caja(-2.5, -4, -2.5, 2.5, -1, 2.5)), "amarilla")
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            for n in range(9):
-                t = 5 - n * 0.32
-                e.pon(e.caja(sx * t - 0.5, -0.5 - n * 0.5 - 0.5, sz * t - 0.5, sx * t + 0.5, -0.5 - n * 0.5, sz * t + 0.5), "nogal")
-            e.pon(e.caja(sx * 2.25 - 0.2, -8, sz * 2.25 - 0.2, sx * 2.25 + 0.2, -5, sz * 2.25 + 0.2), "cedro")
-    e.pon(np.maximum(e.caja(-2.75, -5.6, -2.75, 2.75, -4.8, 2.75), -e.caja(-1.75, -9, -1.75, 1.75, 9, 1.75)), "nogal")
-    e.pon(np.maximum(e.caja(-2.6, -10, -2.6, 2.6, -8.2, 2.6), -e.caja(-2.2, -9.7, -2.2, 2.2, 0, 2.2)), "cedro")
-    for y in (-10.2, -8.4):
-        e.pon(np.maximum(e.caja(-2.8, y, -2.8, 2.8, y + 0.4, 2.8), -e.caja(-2.2, -9.7, -2.2, 2.2, 0, 2.2)), "nogal")
-    # El quemador.
-    pal["laton"] = dict(c=(214, 160, 62), metal=0.5, brillo=0.4)
-    pal["llama"], pal["brasa"] = dict(c=(255, 196, 72), luz=True), dict(c=(255, 122, 36), luz=True)
-    for a, b in (((-2, 0), (2, 0)), ((0, -2), (0, 2))):
-        e.pon(e.palo((a[0], -5.2, a[1]), (b[0], -5.2, b[1]), 0.13), "laton")
-    e.pon(e.caja(-0.45, -5.6, -0.45, 0.45, -4.7, 0.45), "laton")
-    e.pon(e.esfera((0, -4.1, 0), (0.42, 0.8, 0.42)), "brasa")
-    e.pon(e.esfera((0, -4.0, 0), (0.44, 0.45, 0.44)), "llama")
-    # El piloto: un osito con gafas de aviador y bufanda naranja.
-    pal |= dict(pelo=dict(c=(150, 92, 52)), hocico=dict(c=(220, 178, 128)), cuero=dict(c=(78, 48, 34)), cristal=dict(c=(150, 220, 236), brillo=0.5), bufanda=dict(c=(236, 120, 32)), ojo=dict(c=(24, 18, 18)))
-    b = lambda *a: e.caja(*(v + d for v, d in zip(a, (0, -9.7, -0.9) * 2)))
-    e.pon(b(-0.6, 0, -0.4, 0.6, 1.9, 0.4), "pelo")
-    e.pon(b(-0.7, 1.75, -0.5, 0.7, 2.1, 0.5), "bufanda")
-    e.pon(b(0.3, 1.1, -0.6, 0.6, 1.9, -0.4), "bufanda")
-    e.pon(b(-0.75, 2.05, -0.65, 0.75, 3.3, 0.65), "pelo")
-    for s in (-1, 1):
-        e.pon(b(min(s * 0.45, s * 0.9), 3.15, -0.2, max(s * 0.45, s * 0.9), 3.6, 0.15), "pelo")
-        e.pon(b(min(s * 0.1, s * 0.65), 2.85, -0.82, max(s * 0.1, s * 0.65), 3.25, -0.6), "cristal")
-        e.pon(b(min(s * 0.2, s * 0.4), 2.5, -0.72, max(s * 0.2, s * 0.4), 2.75, -0.6), "ojo")
-        e.pon(b(min(s * 0.6, s * 0.9), 1.1, -1.35, max(s * 0.6, s * 0.9), 1.8, 0.2), "pelo")
-    e.pon(b(-0.8, 2.95, -0.7, 0.8, 3.15, 0.7), "cuero")
-    e.pon(b(-0.35, 2.1, -0.85, 0.35, 2.5, -0.6), "hocico")
-    e.pon(b(-0.14, 2.36, -0.95, 0.14, 2.52, -0.8), "ojo")
+        for z in (-4.5, 0, 4.5):  # patitas, recogidas hacia atrás
+            e.pon(e.caja(min(s * 2, s * 3), -1.25, z - 0.5, max(s * 2, s * 3), 0, z + 0.5), "antena")
+            e.pon(e.caja(min(s * 2, s * 3), -2, z, max(s * 2, s * 3), -1, z + 1), "antena")
+    e.pon(e.caja(-0.5, 4.5, 8, 0.5, 5.5, 9.25), "antena")  # el aguijón
     return e, pal
 
 
-def ala_cristal():
-    """Un ala, del cuerpo hacia fuera (x positiva). Es igual por delante que por detrás: la otra es la misma, girada media vuelta."""
-    e, pal = Pieza((-0.4, -0.6, -3.2), (7, 2.8, 3.2), MODELOS["ala_cristal"][0], 8), base()
+def alas_cristal():
+    """Las dos alas. El centro del modelo está donde nacen: Comercios.java las bate aplastándolas hacia ahí."""
+    e, pal = Pieza((-11, -0.6, -4.2), (11, 4.8, 4.2), MODELOS["alas_cristal"][0] / ABEJA, 4), base()
+
     def pinta(x, y, z, g):
-        x, z = x / e.k, z / e.k
+        x, z = np.abs(x / e.k), z / e.k
         borde = np.minimum.reduce([(x + 0.02) % 1, 1 - (x + 0.02) % 1, (z + 0.5) % 1, 1 - (z + 0.5) % 1])
-        return np.where(borde < 0.09, 1.0, 0.86)
+        return np.where(borde < 0.13, 1.0, 0.86)
+
     pal["ala"] = dict(c=(226, 226, 232), dibujo=pinta, alfa=150, hueco=0.1)
-    for x0, x1, y0, m in ((0, 2, 0, 1.5), (1, 4, 0.9, 2.5), (4, 6, 1.8, 2.5), (6, 7, 1.8, 1.5)):
-        e.pon(e.caja(x0, y0, -m, x1, y0 + 0.9, m), "ala")
+    for s in (-1, 1):
+        for x0, x1, y0, m in ((1, 3.5, 0, 2), (3.5, 6.5, 1.2, 3.5), (6.5, 9, 2.4, 3.5), (9, 10.5, 3.6, 2.5)):
+            e.pon(e.caja(min(s * x0, s * x1), y0, -m, max(s * x0, s * x1), y0 + 1, m), "ala")
     return e, pal
 
 
-PIEZAS = {f.__name__: f for f in (frutos, cajon, frente, lado, buhardilla, gigante, monton, abeja, ala_cristal)}
+PIEZAS = {f.__name__: f for f in (frutos, cajon, frente, lado, buhardilla, gigante, monton, abeja, alas_cristal)}
 
 
 def main():
@@ -392,7 +362,7 @@ def main():
     for n in pedidas:
         e, pal = PIEZAS[n]()
         e.tallar(pal)
-        caras, lado = e.escribir(f"casita/{n}", (0, MODELOS[n][1] * e.k, 0))
+        caras, lado = e.escribir(f"casita/{n}", (0, MODELOS[n][1] / (ABEJA if n in ("abeja", "alas_cristal") else 1) * e.k, 0))
         print(n, "caras", caras, "dibujo", lado, flush=True)
         if fotos:
             for g in (20, -35):

@@ -101,13 +101,13 @@ def prueba():
 def boton(l, x, y, w, h, colores, hundido=1.0):
     """Una tecla del maletín: marco de acero y, dentro, su color encendido desde el centro."""
     claro, color, canto = colores
-    l.caja(x, y, w, h, 5, (5, 12, 16))
-    l.caja(x, y, w, h - 2.4, 5, tono(ACERO, ACERO2, y, y + h))
-    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 4, 4.4, tono(ACERO2, ACERO3, y, y + h))
+    l.caja(x, y, w, h, 6, (5, 12, 16))
+    l.caja(x, y, w, h - 2.4, 6, tono(ACERO, ACERO2, y, y + h))
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 4, 5.2, tono(ACERO2, ACERO3, y, y + h))
     m = min(3.4, w * 0.07)
     l.caja(x + m, y + m, w - 2 * m, h - 2.4 - 2 * m, 3, (8, 14, 18))
-    l.caja(x + m + 0.7, y + m + 0.7, w - 2 * m - 1.4, h - 3.8 - 2 * m, 2.4, tono(color, canto, y + h * 0.2, y + h))
-    l.caja(x + m + 0.7, y + m + 0.7, w - 2 * m - 1.4, 0.8, 0.4, claro)
+    l.caja(x + m + 0.7, y + m + 0.7, w - 2 * m - 1.4, h - 3.8 - 2 * m, 2.4, claro)
+    l.caja(x + m + 0.7, y + m + 1.5, w - 2 * m - 1.4, h - 4.6 - 2 * m, 2.4, tono(color, canto, y + h * 0.2, y + h))
 
 
 def mandos():
@@ -304,7 +304,7 @@ def saco(n):
 def flechas():
     l = Lienzo(133, 16, 40, 14)
     for x, s in ((134, -1), (153.4, 1)):
-        l.caja(x, 17.4, 17.8, 11.2, 5, (6, 40, 46))
+        l.caja(x, 17.4, 17.8, 11.2, 5.6, (6, 40, 46))
         m = x + 8.9
         l.trazo([(m - 1.6 * s, 19.8), (m + 1.6 * s, 23), (m - 1.6 * s, 26.2)], 1.5, BLANCO)
     return l.lista()

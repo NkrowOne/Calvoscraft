@@ -133,11 +133,38 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/armeria_pestana4_00.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue30c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_pestana4_01.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue30d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_pestana4_02.png",
+   "height": 16,
+   "ascent": -6,
+   "chars": [
+    "\ue30e"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/armeria_kits_00.png",
    "height": 64,
    "ascent": -20,
    "chars": [
-    "\ue30c"
+    "\ue30f"
    ]
   },
   {
@@ -146,7 +173,7 @@
    "height": 64,
    "ascent": -20,
    "chars": [
-    "\ue30d"
+    "\ue310"
    ]
   },
   {
@@ -155,7 +182,7 @@
    "height": 64,
    "ascent": -20,
    "chars": [
-    "\ue30e"
+    "\ue311"
    ]
   },
   {
@@ -164,7 +191,7 @@
    "height": 39,
    "ascent": -84,
    "chars": [
-    "\ue30f"
+    "\ue312"
    ]
   },
   {
@@ -173,7 +200,7 @@
    "height": 39,
    "ascent": -84,
    "chars": [
-    "\ue310"
+    "\ue313"
    ]
   },
   {
@@ -182,7 +209,7 @@
    "height": 39,
    "ascent": -84,
    "chars": [
-    "\ue311"
+    "\ue314"
    ]
   },
   {
@@ -191,7 +218,7 @@
    "height": 16,
    "ascent": -26,
    "chars": [
-    "\ue312"
+    "\ue315"
    ]
   },
   {
@@ -200,7 +227,7 @@
    "height": 16,
    "ascent": -62,
    "chars": [
-    "\ue313"
+    "\ue316"
    ]
   },
   {
@@ -209,7 +236,34 @@
    "height": 16,
    "ascent": -98,
    "chars": [
-    "\ue314"
+    "\ue317"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_tumba0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue318"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_tumba1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue319"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/armeria_tumba2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue31a"
    ]
   }
  ]

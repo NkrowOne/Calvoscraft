@@ -26,7 +26,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * Cómo se sujetan el saxofón, el violín, la gaita y las guitarras mientras se tocan. No van en la mano, sino con el cuerpo: se mueven con la música, y los dos brazos llegan hasta ellos.
+ * Cómo se sujetan el saxofón, el violín, la gaita, las guitarras y el teclado electrónico mientras se tocan. No van en la mano, sino con el cuerpo: se mueven con la música, y los dos brazos llegan hasta ellos.
  * Las medidas son píxeles de la figura desde el cuello: x hacia su izquierda, y hacia abajo y z hacia atrás. Van con las de herramientas/generar_armas.py (SOPLADOS).
  */
 public enum Postura {
@@ -34,7 +34,11 @@ public enum Postura {
 	VIOLIN(p(3.2F, .3F, -1.6F), p(0, 0, 0), p(9.4F, 0, -9.7F), .12F, -25.8F, .16F, "violin_1", "violin_2"),
 	GAITA(p(0, -1.8F, -4.3F), p(-.8F, 10.7F, -8.1F), p(1.1F, 7.7F, -7.5F), .06F, 0, 0, "gaita_1"),
 	GUITARRA(p(-1, 4, -3), p(-1.87F, 7.69F, -7.24F), p(7.42F, 3.56F, -9.8F), .2F, -17, .03F, p(.808F, -.438F, -.394F), p(.343F, .893F, -.29F), "guitarra_1"),
-	ELECTRICA(p(-1, 4, -3), p(-2.35F, 8.05F, -6.92F), p(6.77F, 2.3F, -9.78F), .2F, -17, .03F, p(.749F, -.53F, -.398F), p(.503F, .846F, -.18F), "electrica_1");
+	ELECTRICA(p(-1, 4, -3), p(-2.35F, 8.05F, -6.92F), p(6.77F, 2.3F, -9.78F), .2F, -17, .03F, p(.749F, -.53F, -.398F), p(.503F, .846F, -.18F), "electrica_1"),
+	TECLADO(p(-1, 4, -3), p(-4.2F, 9.86F, -6.4F), p(5.36F, 5.31F, -8.27F), .32F, -6, .03F, p(.874F, -.292F, -.389F), p(-.874F, .292F, .389F), "keytar_1");
+
+	/** En el teclado, los píxeles que recorre la mano derecha desde la tecla del medio hasta las de los extremos. */
+	static final float TECLAS = 4.2F;
 
 	/** El arco está dibujado con la mano a estos píxeles de las cuerdas. */
 	private static final float MEDIA = 6.5F;
@@ -51,7 +55,7 @@ public enum Postura {
 	private final Vector3fc eje, derecha, izquierda;
 	/** Cómo queda la cabeza: lo que baja, en radianes; lo que se vuelve, en grados, y lo que se inclina hacia un lado, en radianes. */
 	private final float baja, vuelve, ladeada;
-	/** En una guitarra, hacia dónde va el mástil y hacia dónde se pasa de una cuerda a la siguiente. En los demás, null. */
+	/** En una guitarra, hacia dónde va el mástil y hacia dónde se pasa de una cuerda a la siguiente, o, en el teclado, a las teclas agudas. En los demás, null. */
 	private final Vector3fc mastil, rasga;
 	private final ItemStack[] piezas;
 
@@ -98,6 +102,7 @@ public enum Postura {
 			case "gaita" -> GAITA;
 			case "guitarra" -> GUITARRA;
 			case "electrica" -> ELECTRICA;
+			case "keytar" -> TECLADO;
 			default -> null;
 		};
 	}
@@ -192,7 +197,8 @@ public enum Postura {
 		if (t == null || t.postura == null && !s.isUsingItem) {
 			return false;
 		}
-		if (mano == InteractionHand.MAIN_HAND) {
+		// Las teclas que salen en la pantalla hacen las veces de las suyas.
+		if (mano == InteractionHand.MAIN_HAND && t.postura != TECLADO) {
 			pose.pushPose();
 			pose.rotateAround(new Quaternionf().rotationZYX(.35F * t.ladea, .3F * t.ladea, -.45F * t.inclina), 0, -.8F, -.3F);
 			pose.translate(.56F, -.52F - .6F * quita - .4F * (1 - t.alza), -.72F);

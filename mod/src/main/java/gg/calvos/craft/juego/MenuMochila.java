@@ -139,6 +139,7 @@ final class MenuMochila extends Botonera {
 		}
 		if (!this.dibujado) {
 			this.boton(36, 3, 1, icono(Items.LEATHER_CHESTPLATE, "&fComplementos", "&7Para llevar a la espalda"), x -> this.irse(Taller::complementos));
+			Personales.mochilas(this.jugador).stream().findFirst().ifPresent(q -> this.boton(39, 1, 1, this.perdida(q), x -> this.cobrar("perdida", q.precio(), j -> Personales.recuperar(j, q.numero(), q.precio()))));
 		}
 		if (!Mochila.mejorable(this.jugador).isEmpty()) {
 			this.boton(3, 6, 1, this.mejora(), x -> this.mejorarla(), 55, Toldo.PESTANAS, 116, Toldo.ALTO);
@@ -149,18 +150,28 @@ final class MenuMochila extends Botonera {
 		return icono(Items.DYE.pick(Mochila.TINTES.get(c)), (c.equals(this.elegida.color()) ? "&a&l" : "&f") + Character.toUpperCase(c.charAt(0)) + c.substring(1));
 	}
 
+	/** El precio, o lo que pide el botón tras el primer clic. */
+	private String cuesta(String cual, int precio) {
+		return cual.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (this.tengo() >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio);
+	}
+
 	private ItemStack comprar() {
 		int p = precio(this.elegida.talla());
-		return icono(Items.EMERALD, "&a&lComprar", "&7" + this.elegida.huecos() + " huecos", (this.tengo() >= p ? "&e" : "&c") + "¤" + Texto.numero(p));
+		return icono(Items.EMERALD, "&a&lComprar", "&7" + this.elegida.huecos() + " huecos", this.cuesta("comprar", p));
 	}
 
 	private ItemStack ampliar(ItemStack suya) {
 		int t = Mochila.aspecto(suya).talla() + 1;
-		return icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos", "&7Conserva su estilo, su color y lo que llevas dentro", (this.tengo() >= Mochila.PRECIOS[t] ? "&e" : "&c") + "¤" + Texto.numero(Mochila.PRECIOS[t]));
+		return icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos", "&7Conserva su estilo, su color y lo que llevas dentro", this.cuesta("ampliar " + t, Mochila.PRECIOS[t]));
+	}
+
+	private ItemStack perdida(Personales.Perdida q) {
+		Mochila.Aspecto a = Mochila.aspecto(q.objeto());
+		return icono(Items.CHEST, "&a&lRecuperar mi mochila " + Mochila.TALLAS.get(a.talla()), q.activa() ? "&cAún está activa en tu tumba" + (q.espera().isEmpty() ? "" : ": " + q.espera()) : "&7Se recupera vacía" + (q.tumba() != null ? ": lo que llevaba dentro sigue en tu tumba" : ""), this.cuesta("perdida", q.precio()));
 	}
 
 	private ItemStack mejora() {
-		return icono(Items.HOPPER, "&a&lRecoger objetos", "&7Con la mochila puesta, lo que recojas irá directamente a ella", (this.tengo() >= Mochila.MEJORA ? "&e" : "&c") + "¤" + Texto.numero(Mochila.MEJORA));
+		return icono(Items.HOPPER, "&a&lRecoger objetos", "&7Con la mochila puesta, lo que recojas irá directamente a ella", this.cuesta("mejora", Mochila.MEJORA));
 	}
 
 	// --- Lo que se hace -----------------------------------------------------------------------------------
@@ -171,10 +182,10 @@ final class MenuMochila extends Botonera {
 			this.contestar(Compras.faltan(this.jugador, precio));
 		} else if (precio >= CARO && !cual.equals(this.armado)) {
 			this.armado = cual;
-			this.contestar(this.otroClic("¤" + Texto.numero(precio)));
+			this.contestar(Compras.quedaran(this.jugador, precio));
 		} else {
 			this.armado = null;
-			this.contestar(hacer.apply(this.jugador));
+			this.unaVez(() -> this.contestar(hacer.apply(this.jugador)));
 		}
 	}
 
@@ -192,7 +203,10 @@ final class MenuMochila extends Botonera {
 		if (!Parcelas.pagar(j.getUUID(), precio(a.talla()), "Mochilas")) {
 			return Compras.faltan(j, precio(a.talla()));
 		}
-		Mochila.estrenar(j, Mochila.crear(a));
+		ItemStack nueva = Mochila.crear(a);
+		Personales.ponerDueno(j, nueva);
+		Personales.contar(j, nueva, (libre ? " la llevas puesta" : " está en tu inventario") + " y es solo tuya. Si la pierdes, recupérala aquí.");
+		Mochila.estrenar(j, nueva);
 		Mercado.asentar(j);
 		Compras.sonar(j, true);
 		return "Compra realizada. " + (libre ? "Ábrela con /mochila." : "Úsala para abrirla.");

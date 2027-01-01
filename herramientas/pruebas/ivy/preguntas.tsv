@@ -112,6 +112,10 @@ paquetes_envios	como se si ha recogido el paquete
 paquetes_envios	quiero recuperar un paquete que envie
 permisos	como meto a un amigo en mi parcela
 amigos	como añado amigos
+amigos_invitar	que gano si traigo a un amigo al servidor
+amigos_invitar	hay premio por invitar amigos al servidor
+amigos_invitado	me ha invitado un amigo donde lo digo
+telefono_lata	que es el telefono de lata
 permisos	quiero que mi colega pueda construir conmigo
 permisos_quitar	como echo a un amigo de la parcela
 permisos_quitar	como le quito el permiso de construir
@@ -182,6 +186,9 @@ mercado_jugadores	como vendo algo a otro jugador
 armeria	donde compro una espada
 comida	donde compro comida
 misiones	donde veo las misiones
+misiones_accion	como atrapo al zorro de paco
+misiones_accion	como vuelo por los aros
+misiones_accion	que hago con los circulos rojos
 semana	cuales son las misiones semanales
 encargo	cual es el encargo de hoy
 regalo	donde cojo el regalo diario
@@ -359,8 +366,10 @@ arsenal	donde esta fausto
 aspecto	si me muero pierdo la espada medianoche
 bazar	que vende gus
 aspectos	como le pongo el aspecto a mi espada
-aspectos	hay skins para el escudo
-aspectos	quiero el escudo del dragon
+escudos	hay skins para el escudo
+escudos	quiero el escudo del dragon
+escudos	he comprado un escudo y no lo encuentro
+escudos	se me ha gastado el escudo
 aspectos	como quito el aspecto del arco
 tocar	como toco la trompeta
 taller	que es la vitrina
@@ -384,7 +393,7 @@ casa_cambiar	renombrar casa
 aspecto	se me ha roto el arma especial
 aspecto	como recupero la espada medianoche
 arsenal	donde compro la motosierra
-aspectos	quiero el escudo de medusa
+escudos	quiero el escudo de medusa
 aspectos_material	hay skins para los picos
 aspectos_material	quiero la espada del segador
 aspectos_material	cuanto cuesta el aspecto del pico de diamante
@@ -422,6 +431,10 @@ guardia	que es la guardia de la fortaleza
 guardia	como se juega a las oleadas
 guardia	quiero defender la fortaleza
 guardia_premio	cuanto dan en la guardia
+minijuegos_premio	cuanto ganas por ganar una partida de los juegos del calvo
+minijuegos_premio	cuantas monedas dan los minijuegos
+minijuegos_premio	que dan si gano un juego
+minijuegos_premio	que te llevas por quedar segundo en una partida
 guardia_amigos	puedo jugar la guardia con mis amigos
 guardia_reglas	por que no tengo escudo en la guardia
 guardia_no_puedo	no puedo empezar la guardia
@@ -456,3 +469,32 @@ serie_premio	que dan por completar la historia semanal
 serie_quien	quien hace los favores de noche
 recados_pasos	puedo dejar un recado a medias
 semana	que son las misiones semanales
+carnaval_entierro	entierro de la sardina
+carnaval_mascara	dónde consigo la máscara
+carnaval	quién robó la sardina
+carnaval_patata	por qué van todos con máscara en la patata
+arma_personal	he perdido la espada que compre
+arma_personal	donde recupero mi espada perdida
+arma_personal	por que no me deja coger la espada del suelo
+arma_personal	que significa intransferible
+arma_personal	como registro un arma
+arma_personal	que es mis armas
+mochila_muerte	he perdido mi mochila
+piropo	Ivy como dejo de ser tan guapa
+sosa	Ivy q sosa eres
+sosa	ivy eres un mueble
+chiste	ivy cuentame un chiste
+-	Ivy es cierto que la buenas van al cielo y las malas a todas partes?
+-	Ivy sigues siendo paya?
+-	ivy sigues ahi?
+-	ivy estas loca
+-	ivy te casas conmigo?
+-	ivy soy tu jefe
+-	ivy que te pasa
+-	ivy eres catalana?
+-	ivy siempre dices lo mismo
+ayuda	ivy me aburro
+nube	ivy tu gato es feo
+vecinos_gestos	por que baila un vecino
+vecinos_gestos	los vecinos reaccionan a lo que hago
+vecinos_gestos	por que lola se tapa los oidos

@@ -162,8 +162,8 @@ def ojo(modo):
 
 def marco(estado):
     l = Lienzo(0, 0, 54, 18)
-    l.caja(0.6, 0.6, 52.8, 16.8, 4, (LINEA, LINEA, VERDE, ORO)[estado])
-    l.caja(1.4, 1.4, 51.2, 15.2, 3.3, (30, 42, 70) if estado == 0 else (50, 72, 118))
+    l.caja(0.6, 0.6, 52.8, 16.8, 6, (LINEA, LINEA, VERDE, ORO)[estado])  # las esquinas, como las del contorno del modpack
+    l.caja(1.4, 1.4, 51.2, 15.2, 5.2, (30, 42, 70) if estado == 0 else (50, 72, 118))
     return l.lista()
 
 
@@ -197,6 +197,14 @@ def cara(im, alto, apagada=False):
     if apagada:
         c.putalpha(c.getchannel("A").point(lambda v: v * 80 // 100))
     return c
+
+
+def dentro(im):
+    """El retrato de una casilla, recortado con sus esquinas: si no, los hombros tapan el filo."""
+    l = Lienzo(0, 0, 16, 16)
+    l.caja(0.4, 0.4, 51.2, 15.2, 5.2, BLANCO)  # Por dentro del marco, que empieza un píxel antes.
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), l.lista().getchannel("A")))
+    return im
 
 
 def flecha(rumbo):
@@ -280,7 +288,7 @@ def main():
         suyos = [(i, v) for i, v in enumerate(VECINOS) if i // 3 == f]
         marcos = Hoja(f"marco{f}", [velo(marco(s)) for s in range(4)], y, letras, prov)
         cuentas = Hoja(f"puntos{f}", [velo(puntos(n)) for n in range(6)], y + 11, letras, prov)
-        caras = Hoja(f"caras{f}", [cara(bustos[i], 16, a) for i, _ in suyos for a in (True, False)], y + 1, letras, prov)
+        caras = Hoja(f"caras{f}", [dentro(cara(bustos[i], 16, a)) for i, _ in suyos for a in (True, False)], y + 1, letras, prov)
         etiqueta = Hoja(f"curso{f}", [curso()], y + 9, letras, prov)
         for k, (i, v) in enumerate(suyos):
             x = COLUMNAS[k]
@@ -290,7 +298,7 @@ def main():
             trozos["curso"][v] = etiqueta.en(0, x + 18)
     # La casilla que sobra es la de la historia semanal, con la cara de quien la cuenta: son las hojas de la última fila.
     x = COLUMNAS[2]
-    caras = Hoja("semanal", [cara(b, 16) for b in bustos], y + 1, letras, prov)
+    caras = Hoja("semanal", [dentro(cara(b, 16)) for b in bustos], y + 1, letras, prov)
     trozos["semanal"] = {"marcos": [marcos.en(s, x) for s in range(4)], "caras": {v: caras.en(i, x + 1) for i, v in enumerate(VECINOS)}, "curso": etiqueta.en(0, x + 18)}
     trozos["en_curso"] = Hoja("curso2", [curso()], 143, letras, prov).en(0, 167 - CURSO)
     fuentes = RES / "font"
