@@ -44,6 +44,8 @@ public final class Esbirro {
 	private static final Predicate<ServerPlayer> JAVA = j -> !Adorno.esBedrock(j);
 	/** Cada cuántos tics se nota otro golpe. */
 	private static final int ENCAJA = 6;
+	/** Lo que vuelve la cabeza en Bedrock sin que el juego le gire también el cuerpo. */
+	private static final float CUELLO = 70;
 
 	private final Quien quien;
 	private final Animada cuerpo;
@@ -150,7 +152,7 @@ public final class Esbirro {
 		this.cuerpo.llevar(this.x, this.y, this.z, this.giro);
 		this.zona.setPos(this.x, this.y, this.z);
 		this.deBedrock.setPos(this.x, this.y, this.z);
-		this.deBedrock.mirar(this.giro, this.giro, 0);
+		this.deBedrock.mirar(this.giro, this.giro - Math.clamp(this.cuerpo.miraY(), -CUELLO, CUELLO), -this.cuerpo.miraX());
 	}
 
 	/** Una vez por tic. */

@@ -131,6 +131,16 @@ public final class Animada {
 		}
 	}
 
+	/** Cuántos grados a su izquierda tiene a quien mira. */
+	float miraY() {
+		return this.mira == null ? 0 : -Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(this.x - this.mira.getX(), this.mira.getZ() - this.z)) - this.giro);
+	}
+
+	/** Y cuántos por encima. */
+	float miraX() {
+		return this.mira == null ? 0 : (float) Math.toDegrees(Math.atan2(this.mira.getEyeY() - this.y - this.esqueleto.alto * 0.8, Math.hypot(this.mira.getX() - this.x, this.mira.getZ() - this.z)));
+	}
+
 	/** Algo que se gradúa de 0 a 1. */
 	void valor(String nombre, float cuanto) {
 		int i = this.esqueleto.valor(nombre);
@@ -182,12 +192,8 @@ public final class Animada {
 		this.viva.lado = (float) (Math.cos(a) * dx + Math.sin(a) * dz);
 		this.viva.sube = (float) (this.y - this.antesY) * 20 / CADA;
 		this.viva.gira = -Mth.wrapDegrees(this.giro - this.antesGiro) * 20 / CADA;
-		if (this.mira == null) {
-			this.viva.miraX = this.viva.miraY = 0;
-		} else {
-			this.viva.miraY = -Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-(this.mira.getX() - this.x), this.mira.getZ() - this.z)) - this.giro);
-			this.viva.miraX = (float) Math.toDegrees(Math.atan2(this.mira.getEyeY() - this.y - this.esqueleto.alto * 0.8, Math.hypot(this.mira.getX() - this.x, this.mira.getZ() - this.z)));
-		}
+		this.viva.miraY = this.miraY();
+		this.viva.miraX = this.miraX();
 		System.arraycopy(this.valores, 0, this.viva.valores, 0, this.valores.length);
 		this.viva.avanza((this.t - this.calculada) / 20F);
 		this.calculada = this.t;

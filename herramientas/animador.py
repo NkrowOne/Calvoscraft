@@ -25,7 +25,7 @@ La de rumbo `quieto` es lo que hace cuando no se mueve: avanza con el tiempo y s
 **Valores.** Lo que el servidor gradúa de 0 a 1, como hincharse.
 **Muelles.** Capas, colas y orejas que se retrasan al andar, al girar y al saltar.
 
-`f.guardar()` escribe lo que lee el juego; `f.bedrock(...)`, la entidad del paquete; `f.ver(...)`, fotos y vídeo.
+`f.guardar()` escribe lo que lee el juego; `animador_bedrock.exportar(f, "jabali")`, la entidad del paquete; `f.ver(...)`, fotos y vídeo.
 """
 import json
 import math

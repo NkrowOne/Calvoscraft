@@ -214,12 +214,12 @@ def mismo_hueco(formas):
     return formas
 
 
-def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, **resto):
-    """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor. dibujos puede traer también dónde está cada uno."""
+def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, mandos=(), **resto):
+    """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor. dibujos puede traer también dónde está cada uno. mandos: los de animation_controllers, que pasan de una animación a otra."""
     guardar(BEDROCK / f"entity/{nombre}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"calvoscraft:{nombre}", "materials": materiales or {"default": "entity_alphatest"},
         "textures": dibujos if isinstance(dibujos, dict) else {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
-        **({"animations": {a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}} if animaciones else {}), **resto,
+        **({"animations": {**{a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}, **{m: f"controller.animation.calvoscraft.{nombre}.{m}" for m in mandos}}} if animaciones else {}), **resto,
         "render_controllers": [f"controller.render.calvoscraft.{nombre}_{p}" for p in pintores]}}})
     guardar(BEDROCK / f"render_controllers/{nombre}.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {f"controller.render.calvoscraft.{nombre}_{p}": q for p, q in pintores.items()}})
     if animaciones:

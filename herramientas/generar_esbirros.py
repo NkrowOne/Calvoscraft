@@ -357,6 +357,8 @@ def fotos(carpeta, cuales, giro_y=28):
 
 
 def main():
+    from animador_bedrock import exportar
+
     for c, figura in FIGURAS.items():
         for carpeta in ("models/item", "textures/item", "items", "rumbos/item"):
             for viejo in (RES / carpeta / "esbirro").glob(f"{c}_*"):
@@ -366,7 +368,9 @@ def main():
             caras, dibujo = pieza(c, p).escribir(f"esbirro/{c}_{p}", (0, 24, 0), rumbos=True)
             total += caras
             print(c, p, caras, dibujo)
-        print(c, "en total", total, "caras;", figura().guardar().stat().st_size // 1024, "KB de movimientos")
+        f = figura()
+        print(c, "en total", total, "caras;", f.guardar().stat().st_size // 1024, "KB de movimientos")
+        exportar(f, f"esbirro_{c}")
 
 
 if __name__ == "__main__":
