@@ -2,40 +2,19 @@
 
 Lo usa generar_contenedores_bedrock.py. Los colores son los de cliente/Tinte.java y el reparto, el de cliente/Estacion.java. Las figuras salen de generar_figuras_ventanas.py.
 """
-import colorsys
-
 import generar_menus_bedrock as g
+import tintes
 
-#: Tono, viveza y luz de cada tema, como en cliente/Tinte.java.
-TONOS = {"azul": (.597, .73, .62), "morado": (.755, .56, .58), "rosa": (.925, .58, .62), "bronce": (.075, .70, .58), "verde": (.375, .56, .48), "campo": (.36, .56, .46), "acero": (.525, .66, .50), "carton": (.075, .56, .60)}
-NOCHE = (0x14, 0x1F, 0x40)
+#: Los temas de estas ventanas, con los nombres de cliente/Tinte.java en minúsculas.
+TEMAS = ("azul", "morado", "rosa", "bronce", "verde", "campo", "acero", "carton")
 #: La carpeta de sus dibujos, dentro de textures/ui/calvos.
 V = "textures/ui/calvos/v/"
 LETRA, BLANCA = [0.90, 0.94, 1.0], [0.96, 0.97, 1.0]
 
 
-def de(tono, vivo, claro):
-    return tuple(round(x * 255) for x in colorsys.hsv_to_rgb(tono, vivo, claro))
-
-
-def noche(c, cuanto):
-    return tuple(round(x + (y - x) * cuanto) for x, y in zip(c, NOCHE))
-
-
-def contraste(a, b):
-    def luz(c):
-        lineal = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in (v / 255 for v in c)]
-        return .2126 * lineal[0] + .7152 * lineal[1] + .0722 * lineal[2] + .05
-    return max(luz(a), luz(b)) / min(luz(a), luz(b))
-
-
 def tinte(tema):
-    tono, vivo, claro = TONOS[tema]
-    rotulo, luz = de(tono, .12, .92), .54
-    while contraste(rotulo, noche(de(tono, .56, luz), .12)) < 4.5:
-        luz -= .01
-    return {"cabecera": de(tono, vivo, claro), "cabecera2": de(tono, vivo + .02, claro * .72), "filo": de(tono, .44, .82), "cuerpo": noche(de(tono, .56, luz), .12), "cuerpo2": noche(de(tono, .58, luz - .08), .14),
-            "pie": noche(de(tono, .58, .40), .18), "pie2": noche(de(tono, .60, .34), .22), "hondo": noche(de(tono, .62, .18), .30)}
+    """Los mismos colores que calcula el cliente de Java: si allí cambian, aquí también."""
+    return tintes.tinte(tema.upper())
 
 
 #: Lo que miden, en una ventana de ordenador, la cabecera que lleva pintada y la parte del inventario.
@@ -45,13 +24,13 @@ BANDA, INVENTARIO = 17, 93
 def dibujos():
     """El marco de las ventanas, en cada color. Las casillas y los adornos son translúcidos: toman el de la suya."""
     blanco = (255, 255, 255)
-    for tema in TONOS:
+    for tema in TEMAS:
         t = tinte(tema)
 
         def marco(alto, banda=0, pie=0):
             """Todo de una pieza: el dibujo se estira solo por el centro, así que la cabecera y la parte del inventario miden siempre lo mismo."""
             def pinta(d):
-                g.caja(d, (0, 0, 24, alto), 5, t["hondo"])
+                g.caja(d, (0, 0, 24, alto), 5, t["hundida"])
                 g.caja(d, (1, 1, 23, alto - 1), 4.2, t["filo"])
                 g.caja(d, (2, 2, 22, alto - 2), 3.4, t["cuerpo"])
                 k = g.P * g.FINO
@@ -126,13 +105,20 @@ def rejilla(coleccion, columnas, filas, c):
     return {"type": "grid", "size": [columnas * c, filas * c], "grid_dimensions": [columnas, filas], "grid_item_template": f"pocket_containers.calvos_casilla_{c}", "collection_name": coleccion, "$item_collection_name": coleccion}
 
 
+def paisaje(tema, frase=None):
+    """El de su color, a la derecha de la cabecera, sin estirar y a media luz, como en Java. Allí no se cruza con las letras; aquí, detrás de una frase larga, casi se apaga. Los dibujos los pone ventanas_bedrock.py."""
+    escena, larga = tinte(tema)["escena"], frase and len(frase) > 22
+    return [{"paisaje": {"type": "panel", "size": ["100%", "100% - 1px"], **en("top_left"), "clips_children": True, "layer": 1, "controls": [
+        {"escena": imagen(f"textures/ui/calvos/e/{escena}_c", "808%y", "100%", **en("bottom_right", 24), alpha=0.25 if larga else 0.55)}]}}]
+
+
 def cabecera(tema, figura, titulo, frase=None):
     """@param frase una línea pequeña debajo del nombre: un texto o, si lo escribe el juego, sus datos"""
     sube = -5 if frase else 0
     debajo = [{"frase": {"type": "label", "localize": False, "color": LETRA, "shadow": False, "font_scale_factor": 0.75, "layer": 2, "text_alignment": "left", "size": ["100% - 56px", "default"], "max_size": ["100% - 56px", 9],
                          **en("left_middle", 33, 6), **({"text": frase} if isinstance(frase, str) else frase)}}] if frase else []
     return imagen(f"{V}cabecera_{tema}", "100%", 26, layer=2, controls=[
-        {"raya": imagen(f"{V}filo_{tema}", "100%", 1, **en("bottom_left"))},
+        *paisaje(tema, frase), {"raya": imagen(f"{V}filo_{tema}", "100%", 1, **en("bottom_left"))},
         {"figura": imagen(figura, 22, 22, **{"keep_ratio": True}, layer=2, **en("left_middle", 5, 0))},
         {"titulo": {"type": "label", "text": titulo, "localize": titulo == "$container_title", "color": BLANCA, "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": True,
                     "size": ["100% - 56px", "default"], "max_size": ["100% - 56px", 22], **en("left_middle", 33, sube)}}, *debajo,
@@ -338,7 +324,7 @@ def marcos():
     """@return lo de cada fichero, para todas las ventanas que no son cofres"""
     fig = lambda n, lado, **mas: {"calvos_figura": imagen(f"{V}figura_{n}", lado, lado, **{"keep_ratio": True}, **mas)}
     añade = lambda *l: {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": list(l)}]}
-    d = {"ui_common": {f"calvos_{forma}_{tema}@common.dialog_background_common": {"texture": f"{V}{forma}_{tema}"} for tema in TONOS for forma in ("lisa", "inventario", "ventana", "rotulada")}}
+    d = {"ui_common": {f"calvos_{forma}_{tema}@common.dialog_background_common": {"texture": f"{V}{forma}_{tema}"} for tema in TEMAS for forma in ("lisa", "inventario", "ventana", "rotulada")}}
     for figura, (tema, ficheros) in MARCOS.items():
         for fichero, partes in ficheros.items():
             f = d.setdefault(fichero, {})

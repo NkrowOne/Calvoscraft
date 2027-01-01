@@ -88,24 +88,17 @@ final class Lamina {
 			Precio.repartir(texto, t -> n[0] += this.ancho(t, alto), t -> n[0] += Precio.ancho(alto) + this.ancho(t, alto));
 			return n[0];
 		}
-		if (this.datos.has("medidas")) {
-			JsonObject letras = this.datos.getAsJsonObject("medidas").getAsJsonObject(Double.toString(alto));
-			return texto.chars().mapToObj(Character::toString).mapToInt(c -> letras.has(c) ? letras.get(c).getAsInt() : (int) (3 * alto)).sum() / (double) FINO;
-		}
-		JsonObject anchos = this.datos.getAsJsonObject("anchos");
-		return texto.chars().mapToObj(Character::toString).mapToDouble(c -> anchos.has(c) ? anchos.get(c).getAsInt() : 500).sum() * alto / 1000;
+		JsonObject letras = this.datos.getAsJsonObject("medidas").getAsJsonObject(Double.toString(alto));
+		return texto.chars().mapToObj(Character::toString).mapToInt(c -> letras.has(c) ? letras.get(c).getAsInt() : (int) (3 * alto)).sum() / (double) FINO;
 	}
 
 	/** Escribe a partir de x y vuelve al principio del título. */
 	MutableComponent escribir(String letra, double alto, double x, String texto, int color) {
 		int ida = (int) Math.round(x) - BORDE_TITULO;
 		double ancho = this.ancho(texto, alto);
-		String vuelta = mover(-ida - (int) Math.round(ancho));
-		if (this.datos.has("medidas")) {
-			// Exacto, con espacios de un sexto de píxel: si no, el error de cada texto se suma al siguiente.
-			int resto = (int) Math.round((Math.ceil(ancho) - ancho) * FINO);
-			vuelta = mover(-ida - (int) Math.ceil(ancho)) + (resto > 0 ? Character.toString(0xE120 + resto) : "");
-		}
+		// Exacto, con espacios de un sexto de píxel: si no, el error de cada texto se suma al siguiente y los botones salen corridos del contorno que ilumina el modpack.
+		int resto = (int) Math.round((Math.ceil(ancho) - ancho) * FINO);
+		String vuelta = mover(-ida - (int) Math.ceil(ancho)) + (resto > 0 ? Character.toString(0xE120 + resto) : "");
 		if (Precio.lleva(texto)) {
 			MutableComponent t = Component.empty().withStyle(s -> s.withFont(letra(letra)).withColor(color)).append(mover(ida));
 			Precio.repartir(texto, t::append, n -> t.append(Component.literal(String.valueOf(Precio.MONEDA)).withColor(Precio.moneda(color))).append(Component.literal(n).withColor(Precio.tono(color))));
