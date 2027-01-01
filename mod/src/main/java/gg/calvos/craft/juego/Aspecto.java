@@ -4,6 +4,8 @@ import gg.calvos.craft.juego.Formularios.Boton;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
@@ -11,12 +13,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, un cuadro de tarjetas con pestañas o sin ellas, o el tapete de la ruleta.
+ * Cómo se ve un menú en Bedrock cuando no es una lista: una tienda con su ficha, «Mi perfil» con sus páginas, unas tarjetas, o el tapete de la ruleta.
  * Un formulario solo lleva un título, un texto y botones: lo demás va escrito delante de lo que se lee, en campos que miden siempre lo mismo, y lo separa herramientas/ventanas_bedrock.py.
  * Los puestos y los campos son los mismos allí. Nada puede parecer un número: Bedrock lo convertiría y no lo escribiría. Por eso el color va en letras y las cifras llevan un relleno que no se ve.
  */
 final class Aspecto {
-	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, TARJETAS = 48, POR_FILA = 6, FICHAS = 50, POCAS = 5, CIFRA = 24, DIBUJO = 24;
+	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, FICHAS = 50, POCAS = 5, CIFRA = 24, DIBUJO = 24;
+	/** Lo que miden, en «Mi perfil», la foto, el nombre y lo que va a la derecha de una tarjeta. */
+	private static final int FOTO = 33, NOMBRE = 40, CUENTA = 16;
+	private static final String FOTOS = "textures/ui/calvos/";
 	/** La barra de una tarjeta, en el sitio del precio: justo los bytes de {@link #CIFRA}. */
 	private static final String BARRA = "textures/ui/calvos/b/b%02d";
 	private static final Boton VACIO = new Boton(campos('z', ""), null, () -> {
@@ -39,6 +44,8 @@ final class Aspecto {
 
 	private final ServerPlayer j;
 	private final String ventana, figura, dibujo, nombre, frase;
+	/** En «Mi perfil», la letra de su página. */
+	private char reparto = '.';
 	private final List<Boton> pestanas = new ArrayList<>(), puestos = new ArrayList<>();
 	private List<Boton> entrada;
 
@@ -56,9 +63,17 @@ final class Aspecto {
 		return new Aspecto(j, "tienda", puesto, "ui/calvos/cara-" + puesto, nombre, frase);
 	}
 
-	/** Tarjetas, seis por fila. @param figura la de la cabecera, como en {@link Titulos} */
-	static Aspecto cuadro(ServerPlayer j, String figura, String nombre, String frase) {
-		return new Aspecto(j, "cuadro", figura, dibujada(figura), nombre, frase);
+	/**
+	 * «Mi perfil»: las pestañas, la campana y una página, con el mismo reparto que en Java.
+	 *
+	 * @param tema la figura de {@link Titulos} que da el color y el paisaje
+	 * @param reparto la letra de la página: «c», la ciudad; «f», fuera de ella; «p», el progreso; «d» o «e», filas a la izquierda y a la derecha tres o cuatro pares de azulejos; «h», la casa, y «l», una lista de fichas
+	 * @param van cuánto lleva de lo que pide el siguiente rango
+	 */
+	static Aspecto perfil(ServerPlayer j, String tema, char reparto, String rango, int van, int de) {
+		Aspecto a = new Aspecto(j, "perfil", tema, dibujada("perfil"), j.getGameProfile().name(), barra(van, de) + rango);
+		a.reparto = reparto;
+		return a;
 	}
 
 	static Aspecto ruleta(ServerPlayer j, String figura, String nombre, String texto) {
@@ -192,21 +207,115 @@ final class Aspecto {
 		return this;
 	}
 
-	/** @param van cuánto lleva, o -1 si no se cuenta @param avisa si hay algo que hacer en ella @param apagada si ahora no se puede */
-	Aspecto tarjeta(String imagen, String nombre, String detalle, int van, int de, boolean avisa, boolean apagada, Runnable accion) {
-		if (this.puestos.size() < TARJETAS) {
-			String cuenta = van < 0 ? "" : "\n§r" + van + " de " + de;
-			this.puestos.add(boton(apagada ? 'x' : avisa ? 's' : 'a', van < 0 ? "" : String.format(Locale.ROOT, BARRA, MenuPerfil.parte(van, de)), "§f" + this.liso(nombre) + (detalle.isEmpty() ? "" : "\n§r" + this.leer(detalle)) + cuenta, imagen, accion));
+	// --- Mi perfil ----------------------------------------------------------------------------------------------------
+
+	private static String barra(int van, int de) {
+		return String.format(Locale.ROOT, BARRA, MenuPerfil.parte(van, de));
+	}
+
+	/** Una pestaña, o la campana, que es la última. @param cuantos lo que lleva en su globo rojo, o 0 */
+	Aspecto pestana(String nombre, boolean esta, int cuantos, Runnable abrir) {
+		this.pestanas.add(boton(esta ? 's' : 'n', cuantos == 0 ? "" : String.valueOf(cuantos), this.liso(nombre), null, abrir));
+		return this;
+	}
+
+	/** El botón de arriba de una página, o el nombre de un grupo. */
+	Aspecto rotulo(String texto, Runnable accion) {
+		this.puestos.add(boton('a', "", this.liso(texto), null, accion));
+		return this;
+	}
+
+	Aspecto rotulo(String texto) {
+		return this.rotulo(texto, () -> {
+		});
+	}
+
+	Aspecto hueco(int cuantos) {
+		for (int n = 0; n < cuantos; n++) {
+			this.puestos.add(VACIO);
 		}
 		return this;
 	}
 
-	/** Las que siguen, en otra fila. */
-	Aspecto fila() {
-		while (this.puestos.size() % POR_FILA != 0) {
-			this.puestos.add(VACIO);
+	/** Una cosa de una página. Con «van» se ve su barra; con «pulsa», su botón; con «puesto», su interruptor. */
+	static final class Cosa {
+		private final String imagen, nombre, detalle;
+		private final Runnable accion;
+		private String precio = "", foto = "", cuenta = "";
+		private char como = '.', papel = 'a';
+
+		Cosa(String imagen, String nombre, String detalle, Runnable accion) {
+			this.imagen = imagen;
+			this.nombre = nombre;
+			this.detalle = detalle;
+			this.accion = accion;
 		}
+
+		Cosa lleva(int van, int de) {
+			this.como = '|';
+			this.precio = barra(van, de);
+			this.cuenta = van + " de " + de;
+			return this;
+		}
+
+		Cosa pulsa(String texto) {
+			this.como = 'p';
+			this.cuenta = texto;
+			return this;
+		}
+
+		/** En grande, a la derecha. */
+		Cosa puesto(String texto) {
+			this.como = 'c';
+			this.cuenta = texto;
+			return this;
+		}
+
+		Cosa encendida(boolean si) {
+			this.como = si ? 'y' : 'n';
+			return this;
+		}
+
+		/** @param cual la foto de Java (cliente/Fotos.java) @param entera si llena la tarjeta o va a un lado del texto */
+		Cosa foto(String cual, boolean entera) {
+			String suya = switch (cual) {
+				case "regalo" -> "ivy";
+				case "registro" -> "fortaleza";
+				case "parcela_mediana", "parcela_grande" -> "parcela";
+				default -> cual;
+			};
+			if (HAY_FOTO.computeIfAbsent(suya, c -> Aspecto.class.getResource("/assets/calvoscraft/textures/gui/foto/" + c + ".png") != null)) {
+				String ruta = FOTOS + (entera ? "f/" : "l/") + suya;
+				this.foto = ruta + "_".repeat(FOTO - ruta.length());
+			}
+			return this;
+		}
+
+		Cosa avisa(boolean si) {
+			this.papel = si ? 's' : this.papel;
+			return this;
+		}
+
+		Cosa apagada(boolean si) {
+			this.papel = si ? 'x' : this.papel;
+			return this;
+		}
+	}
+
+	private static final Map<String, Boolean> HAY_FOTO = new ConcurrentHashMap<>();
+
+	Aspecto cosa(Cosa c) {
+		// Las cifras van pegadas a la derecha; el texto de un botón, en medio.
+		String cuenta = c.como == '|' || c.como == 'c' ? AvisosBedrock.campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
+		String texto = (c.foto.isEmpty() ? "." : "|") + AvisosBedrock.campo(FOTO, c.foto, false) + AvisosBedrock.campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
+		this.puestos.add(new Boton("" + c.papel + c.como + AvisosBedrock.campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
 		return this;
+	}
+
+	/** Como {@link AvisosBedrock#campo}, con los espacios que hagan falta repartidos a los lados. */
+	private static String centrado(int cuanto, String texto) {
+		String campo = AvisosBedrock.campo(cuanto, texto, false);
+		return campo.endsWith("  ") ? " " + campo.substring(0, campo.length() - 1) : campo;
 	}
 
 	/** El siguiente puesto de la ruleta. @param elegido si es la ficha que se está usando @param cuanto lo que hay apostado, o vacío */
@@ -229,7 +338,22 @@ final class Aspecto {
 	private String titulo(boolean conMonedas) {
 		int saldo = Parcelas.cuenta(this.j.getUUID()).monedas;
 		String monedas = !conMonedas ? "" : saldo > 9_999_999 ? saldo / 1_000_000 + " M" : String.valueOf(saldo);
-		return this.ventana + ":" + enLetras(Titulos.color(this.figura)) + (monedas.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, monedas, true) + marca(this.dibujo) + this.liso(this.nombre);
+		return this.ventana + ":" + enLetras(Titulos.color(this.figura)) + (monedas.isEmpty() ? "." : "|") + AvisosBedrock.campo(CIFRA, monedas, true) + paisaje(Titulos.escena(this.figura)) + this.reparto + marca(this.dibujo) + this.liso(this.nombre);
+	}
+
+	/** La letra de un paisaje: la misma que en PAISAJES, en herramientas/ventanas_bedrock.py. */
+	private static char paisaje(String escena) {
+		return switch (escena) {
+			case "amanecer" -> 'a';
+			case "barrio" -> 'b';
+			case "ciudad" -> 'c';
+			case "cumbres" -> 'm';
+			case "feria" -> 'f';
+			case "noche" -> 'n';
+			case "taller" -> 't';
+			case "tesoro" -> 's';
+			case null, default -> '.';
+		};
 	}
 
 	/** Un color, con una letra de la «a» a la «p» por cada cifra. */
@@ -260,6 +384,6 @@ final class Aspecto {
 		while (l.getLast() == VACIO) {
 			l.removeLast();
 		}
-		Formularios.lista(this.j, this.titulo(), this.leer("&f" + this.frase), l, vale, alCerrar);
+		Formularios.lista(this.j, this.titulo(), this.ventana.equals("perfil") ? this.frase : this.leer("&f" + this.frase), l, vale, alCerrar);
 	}
 }

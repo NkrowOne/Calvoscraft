@@ -65,16 +65,23 @@ def dibujos():
 
     def fila(relleno, borde=None, baja=0):
         return lambda d: caja(d, (baja, baja, 24 - baja, 24 - baja), 5, relleno, borde)
-    dibujo("fila", 24, 24, fila(CARTA), 7)
-    dibujo("fila_encima", 24, 24, fila(CARTA2, BARRA), 7)
-    dibujo("fila_pulsada", 24, 24, fila(HUNDIDA, BARRA, 1), 7)
+    # Translúcidas: toman el color de la ventana.
+    def clara(relleno, borde, baja=0):
+        def pinta(d):
+            k = P * FINO
+            d.rounded_rectangle([baja * k, baja * k, (24 - baja) * k - 1, (24 - baja) * k - 1], 5 * k, borde)
+            d.rounded_rectangle([(baja + 1) * k, (baja + 1) * k, (23 - baja) * k - 1, (23 - baja) * k - 1], 4 * k, relleno)
+        return pinta
+    dibujo("fila", 24, 24, clara((*blanco, 22), (*blanco, 34)), 7)
+    dibujo("fila_encima", 24, 24, clara((*blanco, 46), (*blanco, 130)), 7)
+    dibujo("fila_pulsada", 24, 24, clara((0, 0, 0, 70), (*blanco, 130), 1), 7)
     dibujo("enviar", 24, 24, fila(AZUL), 7)
     dibujo("enviar_encima", 24, 24, fila((0x3A, 0x72, 0xBE), BARRA), 7)
     dibujo("enviar_pulsado", 24, 24, fila(AZUL2, BARRA, 1), 7)
     dibujo("barra", 4, 24, lambda d: caja(d, (0.5, 0, 3.5, 24), 1.5, blanco), [1, 3, 1, 3], (BARRA, BARRA2, 1, 3, 21))
     # Las casillas de escribir del juego, que son grises: con estos nombres se cambian en todas sus pantallas.
-    dibujo("../edit_box_indent", 24, 24, fila(HONDO, (0x3A, 0x52, 0x80)), 7)
-    dibujo("../edit_box_indent_hover", 24, 24, fila(HONDO, BARRA), 7)
+    dibujo("../edit_box_indent", 24, 24, clara((6, 8, 18, 205), (*blanco, 74)), 7)
+    dibujo("../edit_box_indent_hover", 24, 24, clara((6, 8, 18, 205), (*blanco, 190)), 7)
     dibujo("carril", 4, 12, lambda d: caja(d, (1, 0, 3, 12), 1, HONDO), [1, 3, 1, 3])
 
     # El cristal que flota en cada poste para viajar, del color de su barrio y con la mitad izquierda más clara, como en el menú de Java.
@@ -96,9 +103,9 @@ def dibujos():
                 for x, y in (a, b):
                     d.ellipse([(x - .65) * k, (y - .65) * k, (x + .65) * k, (y + .65) * k], blanco)
         return pinta
-    dibujo("cerrar", 14, 14, aspa((0x1D, 0x37, 0x62)))
-    dibujo("cerrar_encima", 14, 14, aspa((0x3A, 0x72, 0xBE)))
-    dibujo("cerrar_pulsado", 14, 14, aspa(HUNDIDA))
+    dibujo("cerrar", 14, 14, aspa((8, 16, 36, 150)))
+    dibujo("cerrar_encima", 14, 14, aspa((255, 255, 255, 90)))
+    dibujo("cerrar_pulsado", 14, 14, aspa((0, 0, 0, 190)))
 
     def flecha(d):
         k = P * FINO

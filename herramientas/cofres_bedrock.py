@@ -96,6 +96,8 @@ hueco = lambda x, y: {"type": "panel", "size": [x, y]}
 #: Lo que llevan en el nombre, sin que se vea, las casillas que no son huecos, como en Botonera.java: cualquiera de ellas, una cerrada, un botón y el botón principal.
 ALGUNA, CERRADA, PULSABLE, PRINCIPAL = "§0§", "§0§1", "§0§2", "§0§3"
 LADO = 92
+#: Lo que se lee del nombre de un botón: detrás van su marca y lo que el juego añade por su cuenta. Como NOMBRE en Botonera.java.
+NOMBRE = 30
 
 
 def nombre_de(coleccion, como, **mas):
@@ -120,7 +122,7 @@ def cabecera(tema, figura, titulo, frase=None):
     return imagen(f"{V}cabecera_{tema}", "100%", 26, layer=2, controls=[
         {"raya": imagen(f"{V}filo_{tema}", "100%", 1, **en("bottom_left"))},
         {"figura": imagen(figura, 22, 22, **{"keep_ratio": True}, layer=2, **en("left_middle", 5, 0))},
-        {"titulo": {"type": "label", "text": titulo, "localize": False, "color": BLANCA, "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": True,
+        {"titulo": {"type": "label", "text": titulo, "localize": titulo == "$container_title", "color": BLANCA, "shadow": False, "layer": 2, "text_alignment": "left", "line_padding": 1, "enable_profanity_filter": True,
                     "size": ["100% - 56px", "default"], "max_size": ["100% - 56px", 22], **en("left_middle", 33, sube)}}, *debajo,
         {"cerrar@common.legacy_pocket_close_button": {"layer": 4, "offset": [-4, 4]}}])
 
@@ -209,7 +211,8 @@ def piezas():
         {"objeto@common.container_item": {"size": [ancho, alto], "layer": 2, "$cell_image_size": [ancho, alto], "$item_renderer_panel_size": [alto, alto], "$item_renderer_size": [18, 18], "$item_renderer_offset": [14 - ancho // 2, 0],
                                           "$background_images": "pocket_containers.calvos_nada", "$stack_count_required": False, "$durability_bar_required": False, "$storage_bar_required": False}},
         {"nombre": {"type": "label", "text": "#text", "localize": False, "color": BLANCA, "shadow": False, "font_scale_factor": 0.75, "layer": 12, "text_alignment": "left", "size": [ancho - 30, "default"],
-                    "max_size": [ancho - 30, 20], **en("left_middle", 27, 0), "bindings": [nombre_de("container_items", "#text")]}}]}
+                    "max_size": [ancho - 30, 20], **en("left_middle", 27, 0), "bindings": [
+                        {"binding_type": "view", "source_control_name": "dato", "resolve_sibling_scope": True, "source_property_name": f"('%.{NOMBRE}s' * #nombre)", "target_property_name": "#text"}]}}]}
     d["calvos_nada"] = hueco(0, 0)
     for c in (18, 20):
         d[f"calvos_filas_{c}"] = {"type": "panel", "size": ["100%", 6 * c], "controls": [{"rejilla": rejilla("container_items", 9, 6, c)}]}

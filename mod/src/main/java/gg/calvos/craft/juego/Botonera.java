@@ -255,10 +255,13 @@ abstract class Botonera extends ChestMenu {
 		return i;
 	}
 
+	/** Lo que ocupa el nombre de un botón antes de su marca. Detrás, el juego escribe cosas suyas del objeto («Almacenamiento»), y el paquete solo lee hasta aquí. */
+	private static final int NOMBRE = 30;
+
 	/** Un botón de un cofre de Bedrock, con su nombre escrito al lado. Los botones van en las seis últimas casillas, {@link #plaza}: el paquete sabe dónde dibujar cada uno. @param principal si va resaltado */
 	static ItemStack enCofre(Item icono, String nombre, boolean principal) {
 		ItemStack i = new ItemStack(icono);
-		i.set(DataComponents.ITEM_NAME, Component.literal(nombre + (principal ? PRINCIPAL : BOTON)));
+		i.set(DataComponents.ITEM_NAME, Component.literal(AvisosBedrock.campo(NOMBRE, nombre, false) + (principal ? PRINCIPAL : BOTON)));
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		return i;
 	}

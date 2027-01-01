@@ -268,8 +268,10 @@ def encantar():
     c, x = MENUDO, 58
     cuerpo = [{"libro@enchanting_pocket.enchanting_book_contents_panel": {**en("top_left", 6, 8), "layer": 2}}, casillero("objeto", "enchanting_input_items", c, 2, 62, layer=2),
               casillero("lapis", "enchanting_lapis_items", c, 4 + c, 62, layer=2, **{"$cell_overlay_ref": "enchanting_pocket.lapis_image"}),
-              {"opciones@enchanting_pocket.enchant_selection_panel": {"size": [9 * c - x, 72], **en("top_left", x, 5), "layer": 2}}, {"aceptar@enchanting_pocket.enchanting_confirm_button": {"size": [9 * c - x, 20], **en("top_left", x, 77), "layer": 2}}]
-    return mesa("morado", "encantar", "$container_title", cuerpo, 101, c, frase={"text": "#text", "bindings": [{"binding_name": "#enchant_hint", "binding_name_override": "#text"}]})
+              {"opciones@enchanting_pocket.enchant_selection_panel": {"size": [9 * c - x, 72], **en("top_left", x, 5), "layer": 2}}, {"aceptar@enchanting_pocket.enchanting_confirm_button": {"size": [9 * c - x, 20], **en("top_left", x, 77), "layer": 2}},
+              {"pista": {"type": "label", "text": "#text", "localize": False, "color": LETRA, "shadow": False, "font_scale_factor": 0.6, "layer": 3, "text_alignment": "center", "size": [x - 6, "default"], "max_size": [x - 6, 14], **en("top_left", 0, 86),
+                         "bindings": [{"binding_name": "#enchant_hint", "binding_name_override": "#text"}]}}]
+    return mesa("morado", "encantar", "$container_title", cuerpo, 101, c, frase="Coloca un objeto y lapislázuli")
 
 
 def faro():
