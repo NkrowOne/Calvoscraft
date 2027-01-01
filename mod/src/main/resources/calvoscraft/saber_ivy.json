@@ -1168,9 +1168,9 @@
  "respuesta": "El pase VIP cuesta 2500 monedas y vale para siempre. Pídelo en la taquilla del Party Club Sahur o al portero. Tendrás bebidas gratis, piscina en la azotea, botellas con bengalas y turnos para pinchar en La Pista."},
 
 {"id": "cocteleria", "tema": "las bebidas del Party Club Sahur",
- "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
- "respuesta": "Haz clic en una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar.",
- "bedrock": "Toca una barra del Party Club Sahur y elige un combinado de fruta. Cuesta 10 monedas y te da un efecto durante un minuto, mientras estés dentro: caminar más rápido, caer despacio, saltar más alto o brillar."},
+ "preguntas": ["qué bebidas hay en la coctelería", "cómo pido una copa en la pista de baile", "la camarera sirve bebidas", "cómo hablo con la camarera", "cómo pido una bebida en la sala de fiestas", "qué hacen los combinados", "cuánto cuesta una bebida en la coctelería"],
+ "respuesta": "Haz clic en quien atiende una barra del Party Club Sahur, como la camarera de La Pista, y elige una copa. Cuesta 10 monedas y, durante un minuto y dentro del club, caminas más rápido, caes despacio, saltas más alto o brillas.",
+ "bedrock": "Toca a quien atiende una barra del Party Club Sahur, como la camarera de La Pista, y elige una copa. Cuesta 10 monedas y, durante un minuto y dentro del club, caminas más rápido, caes despacio, saltas más alto o brillas."},
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
  "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
@@ -1252,7 +1252,7 @@
 
 {"id": "torneo", "tema": "el torneo de los viernes", "junto_a": "/concurso",
  "preguntas": ["cuándo es el torneo", "qué eventos hay", "a qué hora es el torneo", "hay torneo", "qué se gana en el torneo", "cómo participo en el torneo"],
- "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y los tres primeros se llevan 1000, 700 y 500. Pulsa Participar."},
+ "respuesta": "El torneo es los viernes a las 21:00, hora peninsular: tres juegos seguidos. Hacen falta tres personas; si no las hay, se espera 15 minutos. Jugar los tres da 300 monedas, y el podio, 1000, 700 y 500. El chat avisa 30 minutos antes."},
 
 {"id": "descubrir", "tema": "descubrir los lugares de la ciudad", "junto_a": "/descubrir",
  "preguntas": ["qué es descubrir", "cómo conozco la ciudad", "conocer la ciudad", "qué hay en la ciudad", "lugares de la ciudad", "qué lugares me faltan por descubrir", "hay una visita guiada", "qué dan por descubrir los lugares", "recorrer la ciudad"],

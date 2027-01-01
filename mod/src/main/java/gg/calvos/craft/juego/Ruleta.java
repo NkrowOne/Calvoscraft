@@ -404,6 +404,11 @@ final class Ruleta {
 		return new Transformation(q.transform(new Vector3f(t.translation())).add(0, 0, RADIO + 0.4F), q, t.scale(), null);
 	}
 
+	/** Hacia dónde mira el marco. */
+	float rumbo() {
+		return (float) this.marca;
+	}
+
 	/** Punto del mundo delante del marco, a cierta distancia de las tarjetas. */
 	Vec3 frente(double delante, double arriba) {
 		double a = Math.toRadians(this.marca + 90), r = RADIO + delante;
