@@ -3,9 +3,10 @@ package gg.calvos.craft.mixin.jei;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gg.calvos.craft.cliente.Recetario;
+import java.util.Collection;
 import java.util.List;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
-import mezz.jei.api.recipe.transfer.IRecipeTransferError;
+import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.gui.elements.IconButton;
 import mezz.jei.gui.recipes.RecipeLayoutWithButtons;
 import mezz.jei.gui.recipes.RecipeTransferButtonController;
@@ -30,6 +31,9 @@ abstract class RecipeLayoutWithButtonsMixin {
 	@Shadow @Final private List<IconButton> buttons;
 	/** Dónde empieza la tarjeta y lo que mide; 0 de ancho si los botones se quedan donde los pone JEI. */
 	@Unique private int calvoscraft$x, calvoscraft$y, calvoscraft$ancho;
+	/** Los ingredientes que faltan; null si toca volver a mirarlo. */
+	@Unique private Collection<IRecipeSlotView> calvoscraft$faltan;
+	@Unique private int calvoscraft$turno;
 
 	@Inject(method = "totalWidth", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$mide(CallbackInfoReturnable<Integer> cir) {
@@ -63,15 +67,23 @@ abstract class RecipeLayoutWithButtonsMixin {
 			boolean entera = this.calvoscraft$ancho > 0;
 			int w = entera ? this.calvoscraft$ancho : r.getWidth(), a = entera ? this.calvoscraft$x : r.getX(), b = entera ? this.calvoscraft$y : r.getY();
 			Recetario.tarjeta(g, this.recipeLayout, a, b, w, r.getHeight(), entera, this.buttons.getFirst().isVisible(), x >= a && y >= b && x < a + w && y < b + r.getHeight());
+			if (this.calvoscraft$faltan == null) {
+				this.calvoscraft$faltan = Recetario.losQueFaltan(this.recipeLayout, this.transferButton.getRecipeTransferError());
+			}
+			// Lo que falta se ve en rojo siempre, no solo con el ratón encima del botón.
+			Recetario.faltan(this.calvoscraft$faltan);
 		}
 	}
 
-	/** Lo que falta se ve en rojo siempre, no solo con el ratón encima del botón. */
 	@Inject(method = "draw", at = @At(value = "INVOKE", target = "Lmezz/jei/gui/recipes/RecipeLayoutWithButtons;isMouseOverNonSlotLayout(II)Z"))
-	private void calvoscraft$loQueFalta(GuiGraphicsExtractor g, int x, int y, float parte, CallbackInfo ci) {
-		IRecipeTransferError pega = this.transferButton.getRecipeTransferError();
-		if (Recetario.activo() && pega != null && pega.getMissingCountHint() > 0) {
-			pega.showError(g, x, y, this.recipeLayout.getRecipeSlotsView(), this.recipeLayout.getRect().getX(), this.recipeLayout.getRect().getY());
+	private void calvoscraft$ya(GuiGraphicsExtractor g, int x, int y, float parte, CallbackInfo ci) {
+		Recetario.faltan(List.of());
+	}
+
+	@Inject(method = "tick", at = @At("RETURN"))
+	private void calvoscraft$repasa(CallbackInfo ci) {
+		if (++this.calvoscraft$turno % 4 == 0) {
+			this.calvoscraft$faltan = null;
 		}
 	}
 

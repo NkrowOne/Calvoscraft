@@ -1,9 +1,15 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.mixin.jei.RecipeTransferErrorMissingSlotsAccessor;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.builder.ITooltipBuilder;
@@ -16,14 +22,21 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.common.Internal;
 import mezz.jei.common.gui.JeiTooltip;
+import mezz.jei.common.input.IInternalKeyMappings;
+import mezz.jei.common.transfer.RecipeTransferUtil;
 import mezz.jei.common.util.ImmutableRect2i;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractCraftingMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Las recetas de JEI y su lista de objetos, con el marco, los márgenes, las casillas y la flecha de las demás ventanas (Recipiente).
@@ -82,6 +95,25 @@ public final class Recetario {
 
 	static void olvidar() {
 		SUYAS.clear();
+	}
+
+	/** El nombre del botón y las teclas de JEI, que no se ven en ningún otro sitio. */
+	static Component ayuda(String nombre) {
+		IInternalKeyMappings teclas = Internal.getKeyMappings();
+		List<Component> l = new ArrayList<>();
+		if (!teclas.getShowRecipe().isUnbound()) {
+			l.add(Component.literal("\n").append(teclas.getShowRecipe().getTranslatedKeyMessage().copy().withStyle(ChatFormatting.GOLD)).append(": cómo se hace"));
+		}
+		if (!teclas.getShowUses().isUnbound()) {
+			l.add(Component.literal("\n").append(teclas.getShowUses().getTranslatedKeyMessage().copy().withStyle(ChatFormatting.GOLD)).append(": para qué sirve"));
+		}
+		MutableComponent t = Component.literal(nombre);
+		if (!l.isEmpty()) {
+			MutableComponent a = Component.literal("\nCon el ratón sobre un objeto, pulsa:").withStyle(ChatFormatting.GRAY);
+			l.forEach(a::append);
+			t.append(a);
+		}
+		return t;
 	}
 
 	/** Las recetas de una mesa (Estacion.recetas). */
@@ -224,7 +256,11 @@ public final class Recetario {
 		p.caja(x, y + d + 2 * FRANJA - 1, w, 1, 0, ARGB.color(120, t.filo));
 		int lado = 44;
 		float fx = x + 2 * MARGEN - 2, fy = y + (d - lado) / 2, letras = fx + lado + 9, hasta = 2 * boton(pagina == null ? 0 : 2).x() - 8;
-		String nombre = clase.nombre == null ? cual.getTitle().getString() : clase.nombre, frase = frase(busca);
+		String deQue = clase.nombre == null ? cual.getTitle().getString() : clase.nombre, nombre = busca.isEmpty() ? deQue : nombre(busca.getFirst().getTypedValue());
+		String frase = busca.isEmpty() ? "Todas las recetas" : busca.getFirst().getRole() == RecipeIngredientRole.OUTPUT ? "Cómo se hace" : "Para qué sirve";
+		if (!busca.isEmpty() && p.mide("gruesa_13", frase + " · " + deQue) <= hasta - letras) {
+			frase += " · " + deQue;
+		}
 		// Con páginas, sus botones ocupan el sitio del paisaje y el número no se leería encima.
 		Recipiente.cabecera(p, t, x, y, w, d, pagina != null ? x + w : Recipiente.fin(p, nombre, frase, letras, hasta));
 		p.imagenDe("escena/brillo", fx - lado / 2F, y + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
@@ -239,15 +275,6 @@ public final class Recetario {
 			p.centrado("gruesa_13", pagina, 2 * (antes.x() + antes.width()) + PAGINA, y + d / 2 + 4.5F, 2 * PAGINA - 4, Recipiente.BLANCO);
 		}
 		p.fin();
-	}
-
-	/** Lo que se ha buscado: JEI no lo dice en ningún sitio. */
-	private static String frase(List<IFocus<?>> busca) {
-		if (busca.isEmpty()) {
-			return "Todas las recetas";
-		}
-		IFocus<?> f = busca.getFirst();
-		return (f.getRole() == RecipeIngredientRole.OUTPUT ? "Recetas de: " : "Usos de: ") + nombre(f.getTypedValue());
 	}
 
 	private static <T> String nombre(ITypedIngredient<T> cual) {
@@ -315,14 +342,92 @@ public final class Recetario {
 			String nombre = resultado(receta);
 			float izquierda = a + 2 * receta.getRectWithBorder().getWidth() + 4, cabe = a + c - 12 - izquierda - (botones ? 0 : 2 * BOTON + 6);
 			int lineas = Math.max(1, (int) ((d - 16 - (botones ? 2 * BOTON + 4 : 0)) / 15));
-			List<String> trozos = p.partir("gruesa_13", nombre, cabe, Math.min(3, lineas));
-			float alto = trozos.size() * 15, base = botones ? b + 21 : b + (d - alto) / 2 + 11.5F;
+			List<String> trozos = p.partir("gruesa_13", nombre, cabe, Math.min(3, lineas)), nota = enDosPorDos(receta) ? p.partir("gruesa_13", "También en tu inventario", cabe, 3) : List.of();
+			if (trozos.size() + nota.size() > lineas || nota.size() > 2) {
+				nota = List.of();
+			}
+			float alto = (trozos.size() + nota.size()) * 15, base = botones ? b + 21 : b + (d - alto) / 2 + 11.5F;
 			for (String s : trozos) {
 				p.texto("gruesa_13", s, izquierda, base, Recipiente.BLANCO);
 				base += 15;
 			}
+			for (String s : nota) {
+				p.texto("gruesa_13", s, izquierda, base + 1, t.rotulo);
+				base += 15;
+			}
 		}
 		p.fin();
+	}
+
+	/** Si cabe en la cuadrícula de 2×2 del inventario: JEI solo enseña la mesa de trabajo. */
+	private static boolean enDosPorDos(IRecipeLayoutDrawable<?> receta) {
+		if (!deLaMesa(receta)) {
+			return false;
+		}
+		List<IRecipeSlotView> piden = receta.getRecipeSlotsView().getSlotViews(RecipeIngredientRole.INPUT);
+		return IntStream.range(0, piden.size()).allMatch(i -> i % 3 < 2 && i < 6 || piden.get(i).isEmpty());
+	}
+
+	private static boolean deLaMesa(IRecipeLayoutDrawable<?> receta) {
+		return receta.getRecipeCategory().getRecipeType().equals(RecipeTypes.CRAFTING);
+	}
+
+	// ---- Lo que falta ----
+
+	/** Los ingredientes que faltan en la receta que se está dibujando. */
+	private static Collection<IRecipeSlotView> faltan = List.of();
+
+	public static void faltan(Collection<IRecipeSlotView> cuales) {
+		faltan = cuales;
+	}
+
+	public static boolean falta(IRecipeSlotView cual) {
+		return faltan.stream().anyMatch(v -> v == cual);
+	}
+
+	/**
+	 * Los ingredientes que no llevas. JEI lo sabe si la receta se hace en la mesa que está abierta; las de la mesa de trabajo se miran también desde el inventario o un cofre,
+	 * para saber si se pueden hacer antes de ir hasta ella.
+	 */
+	public static Collection<IRecipeSlotView> losQueFaltan(IRecipeLayoutDrawable<?> receta, IRecipeTransferError pega) {
+		Player yo = Minecraft.getInstance().player;
+		if (pega instanceof RecipeTransferErrorMissingSlotsAccessor q) {
+			return q.calvoscraft$cuales();
+		}
+		if (yo == null || pega == null || pega.getType().allowsTransfer || !deLaMesa(receta)) {
+			return List.of();
+		}
+		Map<Slot, ItemStack> hay = new HashMap<>();
+		Stream.concat(yo.inventoryMenu.slots.stream().filter(s -> s.index > 0 && s.index < 5 || s.index > 8 && s.index < 45), yo.containerMenu instanceof AbstractCraftingMenu m && m != yo.inventoryMenu ? m.getInputGridSlots().stream() : Stream.empty())
+			.filter(Slot::hasItem).forEach(s -> hay.put(s, s.getItem()));
+		List<IRecipeSlotView> piden = receta.getRecipeSlotsView().getSlotViews(RecipeIngredientRole.INPUT);
+		return RecipeTransferUtil.getRecipeTransferOperations(Internal.getJeiRuntime().getJeiHelpers().getStackHelper(), hay, piden, Collections.nCopies(piden.size(), yo.inventoryMenu.slots.get(1))).missingItems;
+	}
+
+	/** La casilla de un ingrediente que falta, en rojo y detrás de él: así se sigue viendo qué es. Las medidas son las de JEI. */
+	public static void rojo(GuiGraphicsExtractor g, int x, int y) {
+		Pintor p = Pintor.enPuntos(g);
+		Recipiente.falta(p, 2 * x - 2, 2 * y - 2);
+		p.fin();
+	}
+
+	public static void signo(GuiGraphicsExtractor g, int x, int y) {
+		Pintor p = Pintor.enPuntos(g);
+		Recipiente.signoFalta(p, 2 * x - 2, 2 * y - 2);
+		p.fin();
+	}
+
+	/** «8 × Pepita de hierro», una línea por ingrediente. */
+	private static void nombres(Collection<IRecipeSlotView> cuales, ITooltipBuilder texto) {
+		Map<String, Integer> cuantos = new LinkedHashMap<>();
+		for (IRecipeSlotView v : cuales) {
+			v.getDisplayedIngredient().ifPresent(q -> {
+				boolean otros = v.getDisplayedIngredients().map(Recetario::nombre).distinct().limit(2).count() > 1;
+				cuantos.merge(nombre(q) + (otros ? " o similar" : ""), q.getItemStack().map(ItemStack::getCount).orElse(1), Integer::sum);
+			});
+		}
+		texto.add(Component.literal(cuales.size() == 1 ? "Te falta:" : "Te faltan:"));
+		cuantos.forEach((que, n) -> texto.add(Component.literal(n + " × " + que).withColor(Recipiente.FALTA_LETRA & 0xFFFFFF)));
 	}
 
 	/** El nombre de lo que se consigue; si la receta no da nada (un combustible), el de lo que se gasta. */
@@ -385,16 +490,18 @@ public final class Recetario {
 	}
 
 	/** Lo que se lee con el ratón encima de «Colocar». El de JEI ocupaba media ventana y tapaba el propio botón. */
-	public static void consejo(IRecipeTransferError pega, ITooltipBuilder texto) {
-		int faltan = pega == null ? 0 : pega.getMissingCountHint();
+	public static void consejo(IRecipeLayoutDrawable<?> receta, IRecipeTransferError pega, ITooltipBuilder texto) {
 		if (pega == null || pega.getType().allowsTransfer) {
 			texto.add(Component.literal("Coloca los ingredientes"));
 			texto.add(Component.literal("Con Mayús, para fabricar varios").withStyle(ChatFormatting.GRAY));
-		} else if (faltan > 0) {
-			texto.add(Component.literal(faltan == 1 ? "Te falta 1 ingrediente" : "Te faltan " + faltan + " ingredientes"));
-			texto.add(Component.literal(faltan == 1 ? "Está señalado en rojo" : "Están señalados en rojo").withStyle(ChatFormatting.GRAY));
-		} else {
+			return;
+		}
+		Collection<IRecipeSlotView> faltan = losQueFaltan(receta, pega);
+		if (pega.getMissingCountHint() == 0) {
 			pega.getTooltip(texto);
+		}
+		if (!faltan.isEmpty()) {
+			nombres(faltan, texto);
 		}
 	}
 
@@ -482,12 +589,13 @@ public final class Recetario {
 			case "recipe_arrow", "recipe_arrow_filled" -> {
 				Pintor p = Pintor.enPuntos(g);
 				boolean llena = cual.endsWith("filled");
-				p.recortar(a + 2 * izquierda, b + 2 * arriba, c - 2 * (izquierda + derecha), d - 2 * (arriba + abajo));
-				if (!llena) {
-					p.imagenDe("recipiente/flecha", a, b + 2.5F, 44, 29, 0x50000000);
+				if (llena) {
+					p.recortar(a + 2 * izquierda, b + 2 * arriba, c - 2 * (izquierda + derecha), d - 2 * (arriba + abajo));
+					p.imagenDe("recipiente/flecha", a, b + 1, 44, 29, Recipiente.ORO);
+					p.sinRecortar();
+				} else {
+					Recipiente.flecha(p, t, a, b + 1, 44, 29, 0);
 				}
-				p.imagenDe("recipiente/flecha", a, b + 1, 44, 29, llena ? Recipiente.ORO : ARGB.color(225, t.contorno));
-				p.sinRecortar();
 				p.fin();
 			}
 			case "icons/flame", "icons/flame_empty" -> {
@@ -570,6 +678,17 @@ public final class Recetario {
 	}
 
 	// ---- La lista de objetos ----
+
+	/** Lo que se le quita al borde de su panel por cada lado: así cabe una columna más. */
+	public static final int MENOS_BORDE = 2;
+	/** Dónde acaba el icono del chat de voz, en la esquina de abajo a la izquierda. */
+	public static final int VOZ = 36;
+	/** Lo que ocupa «100/146» entre las dos flechas de la página, y lo mínimo que mide cada una. */
+	private static final int NUMERO = 33, FLECHA = 10;
+
+	public static int flecha(int lado, int barra) {
+		return Math.min(lado, Math.max(FLECHA, (barra - NUMERO) / 2));
+	}
 
 	/** La página de la lista, entre sus dos flechas. */
 	public static void pagina(GuiGraphicsExtractor g, String cual, ImmutableRect2i antes, ImmutableRect2i despues) {

@@ -5,7 +5,6 @@ import static gg.calvos.craft.cliente.Recipiente.BLANCO;
 import static gg.calvos.craft.cliente.Recipiente.FALTA;
 import static gg.calvos.craft.cliente.Recipiente.ORO;
 
-import com.google.common.base.Suppliers;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
@@ -14,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.Set;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -739,6 +738,16 @@ enum Estacion {
 		}
 	},
 	ALDEANO("villager", Tinte.VERDE, "aldeano", 16, 8) {
+		/** Los oficios con figura propia: los de generar_figuras_ventanas.py. */
+		private static final Set<String> OFICIOS = Set.of("armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher", "leatherworker", "librarian", "mason", "nitwit", "shepherd", "toolsmith", "wandering_trader", "weaponsmith");
+
+		/** El oficio solo llega al cliente en el título de la ventana. Si el aldeano tiene nombre propio, no se sabe. */
+		@Override
+		String figura(Recipiente r) {
+			String oficio = r.pantalla.getTitle().getContents() instanceof TranslatableContents q ? q.getKey().substring(q.getKey().lastIndexOf('.') + 1) : "";
+			return OFICIOS.contains(oficio) ? "aldeano_" + oficio : super.figura(r);
+		}
+
 		/** La lista va a la izquierda, de arriba abajo: dónde empieza el primer renglón, lo que mide cada uno y cuántos caben. */
 		private static final int LISTA = 26, ALTO = 20, CABEN = 7;
 
@@ -899,6 +908,17 @@ enum Estacion {
 	},
 	MONTURA("horse", Tinte.CAMPO, "montura", 17, 8) {
 		@Override
+		String figura(Recipiente r) {
+			String cual = BuiltInRegistries.ENTITY_TYPE.getKey(((Recipiente.Jinete) r.pantalla).calvoscraft$montura().getType()).getPath();
+			return switch (cual) {
+				case "donkey", "mule", "skeleton_horse", "zombie_horse" -> "montura_" + cual;
+				case "llama", "trader_llama" -> "montura_llama";
+				case "camel", "camel_husk" -> "montura_camel";
+				default -> super.figura(r);
+			};
+		}
+
+		@Override
 		String frase(Recipiente r) {
 			return montar(r);
 		}
@@ -913,7 +933,7 @@ enum Estacion {
 			return pieza.equals("container/slot") || super.calla(pieza);
 		}
 	},
-	NAUTILO("nautilus", Tinte.CAMPO, "montura", 17, 8) {
+	NAUTILO("nautilus", Tinte.CAMPO, "montura_nautilus", 17, 8) {
 		@Override
 		String frase(Recipiente r) {
 			return montar(r);
@@ -1044,7 +1064,7 @@ enum Estacion {
 				r.llevar(MADERA + i, 8, 60 + 21 * i);
 			}
 			for (int i = 0; i < COLUMNAS * FILAS; i++) {
-				r.llevar(4 + i % COLUMNAS + 9 * (i / COLUMNAS), 63 + 18 * (i % COLUMNAS), 54 + 18 * (i / COLUMNAS));
+				r.llevar(4 + i % COLUMNAS + 9 * (i / COLUMNAS), 64 + 18 * (i % COLUMNAS), 54 + 18 * (i / COLUMNAS));
 			}
 			r.llevar(HECHO, 147, 81);
 		}
@@ -1075,10 +1095,10 @@ enum Estacion {
 					r.texto("gruesa_13", DEBAJO[i], s.x + 21, s.y + 14.3F, r.tinte.rotulo);
 				}
 			}
-			r.hueco(59.5F, 50.5F, 77, 77, 3.2F);
+			r.hueco(60.5F, 50.5F, 77, 77, 3.2F);
 			r.resultado(155, 89, 26, r.hueco(HECHO).hasItem());
 			if (!hayMuebles(r)) {
-				r.aviso(98, 89, 70, "Aquí aparecen", "los muebles");
+				r.aviso(99, 89, 70, "Aquí aparecen", "los muebles");
 				return;
 			}
 			String elegido = Marca.leer(r.pantalla.getTitle()).get("elegido");
@@ -1400,7 +1420,7 @@ enum Estacion {
 
 		@Override
 		void pintar(Recipiente r) {
-			r.hueco(6.5F, 16.5F, 163, 55, 4);
+			r.hueco(5, 15, 166, 58, 4);
 			if (personas(r) == 0) {
 				r.aviso(88, 44, 150, "Aquí aparece quién", "te ha dejado objetos");
 			}

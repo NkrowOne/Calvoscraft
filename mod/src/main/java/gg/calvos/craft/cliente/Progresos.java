@@ -3,11 +3,11 @@ package gg.calvos.craft.cliente;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.Collection;
 import java.util.List;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
@@ -55,8 +55,9 @@ public final class Progresos {
 	private static final int PASO = 22, ENTRE = 2;
 	/** El centro de la casilla de un progreso, desde donde lo pone el juego; por dónde bajan las líneas, y la mitad de lo que mide. */
 	private static final int CX = 16, CY = 13, BAJAN = 30, MEDIA = 11;
-	private static final int CONSEGUIDO = 0xFFD9A23C, CONSEGUIDO2 = 0xFF94611A;
+	private static final int CONSEGUIDO = 0xFF94611A;
 	private static Screen puesta;
+	private static Recipiente.Cerrar cerrar;
 	private static int x, y, ancho, alto, columna, cuantas;
 
 	private Progresos() {
@@ -67,17 +68,23 @@ public final class Progresos {
 		return Contenedores.delJuego("advancements/window");
 	}
 
+	/** En lugar del «Hecho» de Minecraft. El juego dibuja los botones antes que la ventana, así que se vuelve a dibujar después. */
+	public static void cerrar(Screen s) {
+		cerrar = new Recipiente.Cerrar(s);
+		Screens.getWidgets(s).add(cerrar);
+	}
+
 	/** @return dónde empieza el mapa, o null si la ventana se queda como estaba */
 	public static int[] colocar(Screen s) {
 		puesta = deSerie() ? s : null;
 		if (puesta == null) {
 			return null;
 		}
-		int cabe = s.height - HeaderAndFooterLayout.DEFAULT_HEADER_AND_FOOTER_HEIGHT;
 		ancho = Math.min(s.width - 2 * BORDE, ANCHO);
-		alto = Math.min(cabe - 2 * BORDE, ALTO);
+		alto = Math.min(s.height - 2 * BORDE, ALTO);
 		x = (s.width - ancho) / 2;
-		y = (cabe - alto) / 2;
+		y = (s.height - alto) / 2;
+		cerrar.colocar(x + ancho, y);
 		columna = Math.min(COLUMNA, ancho * 3 / 8);
 		return new int[]{x + columna + MARGEN, y + Recipiente.CABECERA + MARGEN};
 	}
@@ -152,16 +159,17 @@ public final class Progresos {
 		p.caja(a, bajo, c, 14, 0, T.pie, ARGB.srgbLerp(14 / resto, T.pie, T.pie2), false);
 		p.caja(a + c - 14, bajo, 14, resto, 0, T.pie, T.pie2, false);
 		p.caja(a + c, bajo, 1, resto, 0, ARGB.color(150, T.filo));
-		long total = categorias.stream().mapToLong(Progresos::conseguidos).sum();
-		String nombre = "Progresos", frase = total == 0 ? "Todavía no has conseguido ninguno" : total == 1 ? "Has conseguido uno" : "Has conseguido " + total;
-		float letras = a + 73, hasta = a + w - 24;
+		long total = categorias.stream().mapToLong(Progresos::conseguidos).sum(), faltan = categorias.stream().flatMap(q -> ((Categoria) q).calvoscraft$logros().stream()).filter(Progresos::seVe).count() - total;
+		String nombre = "Progresos", frase = total == 0 ? "Todavía no has conseguido ninguno" : total + (total == 1 ? " conseguido" : " conseguidos") + (faltan == 0 ? "" : " · " + faltan + " por conseguir");
+		float izquierda = a + 2 * MARGEN, letras = izquierda + 53, hasta = a + w - Recipiente.SIN_CERRAR;
 		Recipiente.cabecera(p, T, a, b, w, cabecera, Recipiente.fin(p, nombre, frase, letras, hasta));
-		p.imagenDe("escena/brillo", a + 42 - 44, b + cabecera / 2 - 44, 88, ARGB.color(70, T.barra));
-		p.figura("progresos", a + 20, b + (cabecera - 44) / 2, 44);
+		p.imagenDe("escena/brillo", izquierda + 22 - 44, b + cabecera / 2 - 44, 88, ARGB.color(70, T.barra));
+		p.figura("progresos", izquierda, b + (cabecera - 44) / 2, 44);
 		Recipiente.rotulos(p, T, nombre, frase, letras, b, cabecera, hasta);
 		if (elegida == null) {
 			vacio(p, a + c, bajo, w - c, resto);
 			p.fin();
+			cerrar.extractRenderState(g, raton, altura, 0);
 			return;
 		}
 		p.texto("gruesa_13", "Categorías", a + 2 * MARGEN + 2, bajo + 21, T.rotulo);
@@ -180,7 +188,7 @@ public final class Progresos {
 			String n = String.valueOf(conseguidos(q));
 			float fin = u + largo - 9 - p.mide("gruesa_13", n), desde = u + 15 + icono;
 			p.texto("gruesa_13", p.recortar("gruesa_13", q.getTitle().getString(), fin - 6 - desde), desde, v + alta / 2 + 4.5F, Recipiente.BLANCO);
-			p.texto("gruesa_13", n, fin, v + alta / 2 + 4.5F, es ? Recipiente.ORO : T.rotulo);
+			p.texto("gruesa_13", n, fin, v + alta / 2 + 4.5F, es ? Recipiente.BLANCO : T.rotulo);
 			if (sobre && !es) {
 				g.requestCursor(CursorTypes.POINTING_HAND);
 			}
@@ -190,6 +198,7 @@ public final class Progresos {
 		}
 		AdvancementWidget senalado = mapa(g, p, (Categoria) elegida, raton, altura);
 		p.fin();
+		cerrar.extractRenderState(g, raton, altura, 0);
 		if (senalado != null) {
 			g.nextStratum();
 			ficha(g, senalado, ((Categoria) elegida).calvoscraft$sitio());
@@ -212,7 +221,7 @@ public final class Progresos {
 		p.recortar(u, v, w, h);
 		g.blit(RenderPipelines.GUI_TEXTURED, c.calvoscraft$fondo(), 2 * mx, 2 * my, -2 * sitio[0], -2 * sitio[1], 2 * mw, 2 * mh, 32, 32);
 		// El dibujo de cada categoría se adivina debajo, sin quitarles sitio a los objetos.
-		p.caja(u, v, w, h, 0, ARGB.color(215, ARGB.srgbLerp(.5F, T.pie, T.pie2)));
+		p.caja(u, v, w, h, 0, ARGB.color(233, ARGB.srgbLerp(.5F, T.pie, T.pie2)));
 		int linea = ARGB.srgbLerp(.65F, T.pie2, T.contorno);
 		for (int vuelta = 0; vuelta < 3; vuelta++) {
 			for (AdvancementWidget q : c.calvoscraft$logros()) {
@@ -249,11 +258,14 @@ public final class Progresos {
 		p.caja(x2 - medio, y2 - medio, x3 - x2 + medio, 2 * medio, 0, color);
 	}
 
-	/** La de un progreso normal es cuadrada; la de un objetivo, redonda; y la de un desafío, una estrella. */
+	/**
+	 * La de un progreso normal es cuadrada; la de un objetivo, redonda; y la de un desafío, una estrella.
+	 * Conseguido, como el resultado de cualquier ventana: la casilla clara, para que se vea lo que hay dentro, con el borde de oro. Sin conseguir, oscura y con el borde fino.
+	 */
 	private static void casilla(Pintor p, float cx, float cy, AdvancementType tipo, boolean hecho, boolean sobre) {
-		int desde = hecho ? CONSEGUIDO : T.casilla, hasta = hecho ? CONSEGUIDO2 : ARGB.srgbLerp(.35F, T.casilla, T.pie2);
+		int desde = ARGB.srgbLerp(hecho ? 0 : .45F, T.casilla, T.pie2), hasta = ARGB.srgbLerp(hecho ? .2F : .65F, T.casilla, T.pie2);
 		int filo = sobre ? Recipiente.BLANCO : hecho ? Recipiente.ORO : ARGB.srgbLerp(.6F, T.pie2, T.contorno);
-		float lado = 2 * MEDIA * (tipo == AdvancementType.CHALLENGE ? .86F : 1), radio = tipo == AdvancementType.GOAL ? lado : tipo == AdvancementType.CHALLENGE ? 4 : 8, grosor = sobre ? 3 : 2;
+		float lado = 2 * MEDIA * (tipo == AdvancementType.CHALLENGE ? .86F : 1), radio = tipo == AdvancementType.GOAL ? lado : tipo == AdvancementType.CHALLENGE ? 4 : 8, grosor = sobre || hecho ? 3 : 1.5F;
 		if (tipo == AdvancementType.CHALLENGE) {
 			p.girar(cx, cy, 1, Mth.PI / 4);
 			p.caja(-lado - grosor, -lado - grosor, 2 * (lado + grosor), 2 * (lado + grosor), radio + grosor, filo);
@@ -289,8 +301,8 @@ public final class Progresos {
 		float cx = 2 * (x + columna + MARGEN + sitio[0] + q.getX() + CX), cy = 2 * (y + Recipiente.CABECERA + MARGEN + sitio[1] + q.getY() + CY), aire = 2 * MEDIA + 12;
 		float u = cx + aire + w <= p.ancho - 8 ? cx + aire : Math.max(8, cx - aire - w), v = Mth.clamp(cy - 2 * MEDIA - 2, 8, Math.max(8, p.alto - h - 8));
 		Recipiente.marco(p, T, T.cuerpo, T.cuerpo2, u, v, w, h);
-		p.caja(u, v, w, cabeza, 14, hecho ? CONSEGUIDO2 : T.cabecera, hecho ? ARGB.srgbLerp(.3F, CONSEGUIDO2, 0xFF000000) : T.cabecera2, true);
-		p.caja(u, v + cabeza - 14, w, 14, 0, hecho ? CONSEGUIDO2 : T.cabecera, hecho ? ARGB.srgbLerp(.3F, CONSEGUIDO2, 0xFF000000) : T.cabecera2, true);
+		p.caja(u, v, w, cabeza, 14, hecho ? CONSEGUIDO : T.cabecera, hecho ? ARGB.srgbLerp(.3F, CONSEGUIDO, 0xFF000000) : T.cabecera2, true);
+		p.caja(u, v + cabeza - 14, w, 14, 0, hecho ? CONSEGUIDO : T.cabecera, hecho ? ARGB.srgbLerp(.3F, CONSEGUIDO, 0xFF000000) : T.cabecera2, true);
 		p.caja(u, v + cabeza - 1, w, 1.5F, 0, hecho ? Recipiente.ORO2 : T.filo);
 		for (int i = 0; i < nombre.size(); i++) {
 			p.texto("gruesa_18", nombre.get(i), u + borde, v + 26 + 20 * i, Recipiente.BLANCO);

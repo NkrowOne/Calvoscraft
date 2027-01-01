@@ -301,40 +301,199 @@ def faro():
     return m
 
 
-@figura
-def aldeano():
+def vecino(tunica, mangas=None, sobre=None, cara=None):
+    """Un aldeano de medio cuerpo. @param sobre lo que lleva en la cabeza y delante de la ropa"""
     m = Mini(21, 26, 10)
-    piel, tunica = (206, 158, 124), (132, 84, 58)
-    cara = ["kkkkkkkk", "kkkkkkkk", "kkkkkkkk", "xxxxxxxx", "kwvkkvwk", "kkkkkkkk", "kkkkkkkk", "kkKKKKkk", "kkkkkkkk"]
+    piel = (206, 158, 124)
     viejo = {c: LETRA[c] for c in "kK"}
     LETRA.update({"k": piel, "K": tuple(v * 0.8 for v in piel)})
-    m.caja(-4.4, 6.6, -4.4, 4.4, 16.6, 4.4, piel, cara)
+    m.caja(-4.4, 6.6, -4.4, 4.4, 16.6, 4.4, piel, cara or ["kkkkkkkk", "kkkkkkkk", "kkkkkkkk", "xxxxxxxx", "kwvkkvwk", "kkkkkkkk", "kkkkkkkk", "kkKKKKkk", "kkkkkkkk"])
     LETRA.update(viejo)
     m.caja(-1.1, 7.4, -6.4, 1.1, 11.4, -4.4, tuple(v * 0.9 for v in piel))
-    m.caja(-5.4, 0, -3.4, 5.4, 6.6, 3.4, tunica, ["22222222222", "22222222222", "xxxxxxxxxxx", "xxxxxxxxxxx", "xxxxxxxxxxx", "xxxxxxxxxxx"])
-    m.caja(-6.6, 1.4, -5.6, 6.6, 4.6, -3.2, tuple(v * 1.14 for v in tunica))
+    m.caja(-5.4, 0, -3.4, 5.4, 6.6, 3.4, tunica)
+    m.caja(-6.6, 1.4, -5.6, 6.6, 4.6, -3.2, mangas or tuple(v * 1.14 for v in tunica))
+    if sobre:
+        sobre(m)
+    return m
+
+
+def mandil(m, color):
+    m.caja(-3.6, 0, -3.8, 3.6, 1.5, -3.3, color, liso=True)
+    m.caja(-3.6, 4.5, -3.8, 3.6, 6.4, -3.3, color, liso=True)
+
+
+def paja(m):
     m.caja(-4.9, 15, -4.9, 4.9, 17.6, 4.9, (226, 182, 84))
     m.caja(-7, 14.6, -7, 7, 15.4, 7, (238, 198, 98))
+
+
+def libro_encima(m):
+    """El bibliotecario: gafas y un libro abierto en la cabeza."""
+    for x in (-3.9, 0.7):
+        m.caja(x, 10.6, -5.0, x + 3.2, 13.4, -4.4, (244, 206, 96), ["ooo", "oio", "ooo"], liso=True)
+    m.caja(-6.4, 16.6, -4.8, 6.4, 17.6, 4.8, (170, 40, 48))
+    m.caja(-5.8, 17.6, -4.3, -0.2, 18.8, 4.3, (246, 238, 214))
+    m.caja(0.2, 17.6, -4.3, 5.8, 18.8, 4.3, (246, 238, 214))
+
+
+def monoculo(m):
+    """El cartógrafo: un monóculo y un mapa enrollado."""
+    m.caja(0.5, 10.4, -5.0, 3.9, 13.6, -4.4, (244, 206, 96), ["ooo", "oio", "ooo"], liso=True)
+    m.caja(3.4, 7.4, -4.9, 3.9, 10.4, -4.5, (244, 206, 96), liso=True)
+    m.caja(-5.2, 4.8, -7.2, 5.2, 6.8, -5.2, (238, 220, 172), gira=(0, 0, 8))
+
+
+def casulla(m):
+    """El clérigo: capucha y banda de oro."""
+    m.caja(-4.8, 14.6, -4.7, 4.8, 17.4, 4.8, (126, 62, 142))
+    m.caja(-4.9, 9, -2, 4.9, 15, 4.9, (126, 62, 142))
+    m.caja(-1.2, 4.6, -3.8, 1.2, 6.6, -3.3, ORO, liso=True)
+    m.caja(-1.2, 0, -3.8, 1.2, 1.5, -3.3, ORO, liso=True)
+
+
+def carnicero(m):
+    m.caja(-4.7, 14.2, -4.7, 4.7, 16, 4.7, (198, 48, 52))
+    mandil(m, (236, 232, 226))
+
+
+def pescador(m):
+    m.caja(-4.8, 15, -4.8, 4.8, 18, 4.8, (156, 132, 96))
+    m.caja(-6, 14.4, -6, 6, 15.4, 6, (134, 110, 78))
+    m.caja(1.4, 15.6, -5.2, 3.8, 17.6, -4.8, (92, 190, 214), liso=True)
+
+
+def flechero(m):
+    m.caja(-4.8, 14.8, -4.8, 4.8, 17.8, 4.8, (92, 124, 62))
+    m.caja(-4.8, 14.4, -7.4, 4.8, 15.4, -4.6, (76, 104, 50))
+    m.caja(3.6, 16, -1, 4.6, 22, 0.8, (240, 240, 236), gira=(0, 0, -16))
+
+
+def peletero(m):
+    mandil(m, (150, 88, 46))
+    for x in (-6.9, 3.5):
+        m.caja(x, 1.1, -5.9, x + 3.4, 4.9, -2.9, (122, 70, 36))
+
+
+def albanil(m):
+    mandil(m, (70, 74, 86))
+    for x in (-6.9, 3.5):
+        m.caja(x, 1.1, -5.9, x + 3.4, 4.9, -2.9, (172, 176, 186))
+
+
+def pastor(m):
+    m.caja(-4.9, 14.8, -4.9, 4.9, 18, 4.9, (244, 240, 230))
+    m.caja(-5.6, 14.2, -5.6, 5.6, 15.6, 5.6, (226, 220, 206))
+
+
+def herrero(m):
+    mandil(m, (64, 58, 60))
+    m.caja(-5, 4.7, -7.2, 6.4, 6.3, -5.6, MADERA)
+    m.caja(-7.6, 3, -8, -4, 7.8, -4.8, HIERRO)
+
+
+def parche(m):
+    """El armero que vende armas: un parche en el ojo."""
+    mandil(m, (64, 58, 60))
+    m.caja(-4.6, 13.2, -4.6, 4.6, 14.2, 4.6, CARBON, liso=True)
+    m.caja(0.6, 10.4, -4.9, 3.8, 13.6, -4.4, CARBON, liso=True)
+
+
+def careta(m):
+    """El que hace armaduras: la careta de soldar levantada."""
+    m.caja(-4.9, 13.4, -7.6, 4.9, 18.6, -4.4, (88, 92, 104), ["6666666666", "6777777776", "6788888876", "6777777776", "6666666666"], gira=(-24, 0, 0))
+    m.caja(-4.8, 13, -4.6, 4.8, 14.4, 4.7, CARBON)
+    mandil(m, (64, 58, 60))
+
+
+def capucha(m):
+    """El vendedor ambulante."""
+    azul, rosa = (54, 92, 168), (222, 92, 128)
+    m.caja(-5, 15.2, -5, 5, 18.2, 5, azul)
+    m.caja(-5.1, 8, -2.4, 5.1, 15.4, 5.1, azul)
+    m.caja(-5.15, 14.6, -5.15, 5.15, 15.6, 5.15, ORO, liso=True)
+    m.caja(-1.2, 4.6, -3.8, 1.2, 6.6, -3.3, rosa, liso=True)
+    m.caja(-1.2, 0, -3.8, 1.2, 1.5, -3.3, rosa, liso=True)
+
+
+PARDO = (132, 84, 58)
+# Con el nombre que da Minecraft a cada oficio: lo lee Estacion.java del título de la ventana. «aldeano» es el que no tiene ninguno o lleva puesto otro nombre.
+for oficio, como in {
+    "": (PARDO,),
+    "_farmer": (PARDO, None, paja), "_librarian": ((226, 220, 206), (206, 198, 180), libro_encima), "_cartographer": ((206, 196, 172), (150, 104, 62), monoculo), "_cleric": ((126, 62, 142), (150, 82, 166), casulla),
+    "_butcher": ((206, 200, 190), (186, 92, 84), carnicero), "_fisherman": ((118, 96, 70), (140, 116, 86), pescador), "_fletcher": ((112, 82, 52), (134, 102, 68), flechero), "_leatherworker": ((112, 80, 58), None, peletero),
+    "_mason": ((108, 88, 76), None, albanil), "_shepherd": ((150, 110, 84), None, pastor), "_toolsmith": ((108, 82, 64), None, herrero), "_weaponsmith": ((96, 76, 64), None, parche), "_armorer": ((104, 84, 70), None, careta),
+    "_nitwit": ((84, 128, 72),), "_wandering_trader": ((54, 92, 168), (74, 116, 194), capucha),
+}.items():
+    FIGURAS["aldeano" + oficio] = lambda como=como: vecino(*como)
+
+
+def caballo(pelo, crin, hocico=(226, 190, 158), orejas=3.4, riendas=ROJO):
+    """La cabeza de un caballo con sus riendas."""
+    m = Mini(23 if orejas < 4 else 25, 40, 12)
+    m.caja(-3, 0, 0, 3, 12, 7, pelo, gira=(-22, 0, 0), centro=(0, 4, 4))
+    m.caja(-3.2, 10, -6, 3.2, 16.6, 4, pelo)
+    m.caja(-2.7, 9.4, -12, 2.7, 14, -6, tuple(min(255, v * 1.14) for v in pelo))
+    m.caja(-2.8, 9.3, -12.2, 2.8, 11.6, -10.4, hocico)
+    for x in (-2.8, 1.2):
+        m.caja(x, 16.6, 1, x + 1.6, 16.6 + orejas, 2.6, pelo)
+    m.caja(-1.1, 6, 4, 1.1, 18.4, 8.4, crin, gira=(-14, 0, 0), centro=(0, 12, 5))
+    m.caja(-3.3, 13.6, -3.4, 3.3, 15, -1.6, CARBON, liso=True)
+    for z, y in ((-8.4, 9.2), (-1, 9.8)):
+        m.caja(-3.35, y, z, 3.35, y + (5.2 if z < -5 else 7), z + 1.1, riendas)
+    m.caja(-3.4, 11.4, -8, -3.0, 12.4, 0, riendas)
+    m.caja(3.0, 11.4, -8, 3.4, 12.4, 0, riendas)
+    return m
+
+
+for cual, como in {
+    "": ((168, 108, 62), (74, 46, 30)), "_donkey": ((148, 138, 128), (86, 78, 72), (226, 218, 206), 6.6), "_mule": ((110, 72, 50), (58, 38, 28), (196, 160, 128), 5.8),
+    "_skeleton_horse": ((214, 212, 200), (168, 166, 154), (232, 230, 220)), "_zombie_horse": ((96, 138, 88), (52, 84, 52), (128, 164, 112)),
+}.items():
+    FIGURAS["montura" + cual] = lambda como=como: caballo(*como)
+
+
+@figura
+def montura_llama():
+    m = Mini(25, 38, 12)
+    lana, clara = (222, 200, 160), (240, 226, 196)
+    m.caja(-5, 0, -1, 5, 5, 11, (188, 62, 58), ["ooooooooooo", "rrrrrrrrrrr", "zzzzzzzzzzz", "rrrrrrrrrrr", "ooooooooooo"], ["ooooooooooo", "rrrrrrrrrrr", "zzzzzzzzzzz", "rrrrrrrrrrr", "ooooooooooo"])
+    m.caja(-3.6, 1, -4, 3.6, 19, 2.6, lana)
+    m.caja(-2.2, 13, -9.4, 2.2, 17, -4, clara)
+    m.caja(-1.2, 15.6, -9.7, 1.2, 17.1, -9.3, (96, 70, 56), liso=True)
+    for x in (-3.4, 1.4):
+        m.caja(x, 19, -1.6, x + 2, 22.4, 0.4, lana)
+    for x in (-3.0, 1.6):
+        m.caja(x, 16.6, -4.3, x + 1.4, 18, -3.9, CARBON, liso=True)
     return m
 
 
 @figura
-def montura():
-    """La cabeza de un caballo con sus riendas."""
-    m = Mini(23, 40, 12)
-    pelo, crin = (168, 108, 62), (74, 46, 30)
-    m.caja(-3, 0, 0, 3, 12, 7, pelo, gira=(-22, 0, 0), centro=(0, 4, 4))
-    m.caja(-3.2, 10, -6, 3.2, 16.6, 4, pelo)
-    m.caja(-2.7, 9.4, -12, 2.7, 14, -6, tuple(v * 1.14 for v in pelo))
-    m.caja(-2.8, 9.3, -12.2, 2.8, 11.6, -10.4, (226, 190, 158))
-    for x in (-2.8, 1.2):
-        m.caja(x, 16.6, 1, x + 1.6, 20, 2.6, pelo)
-    m.caja(-1.1, 6, 4, 1.1, 18.4, 8.4, crin, gira=(-14, 0, 0), centro=(0, 12, 5))
-    m.caja(-3.3, 13.6, -3.4, 3.3, 15, -1.6, CARBON, liso=True)
-    for z, y in ((-8.4, 9.2), (-1, 9.8)):
-        m.caja(-3.35, y, z, 3.35, y + (5.2 if z < -5 else 7), z + 1.1, ROJO)
-    m.caja(-3.4, 11.4, -8, -3.0, 12.4, 0, ROJO)
-    m.caja(3.0, 11.4, -8, 3.4, 12.4, 0, ROJO)
+def montura_camel():
+    m = Mini(27, 40, 12)
+    arena, oscura = (214, 168, 98), (178, 130, 70)
+    m.caja(-4.6, 0, 2, 4.6, 8, 15, arena)
+    m.caja(-3, 8, 5, 3, 13, 12, oscura)
+    m.caja(-2.4, 2, -4, 2.4, 20, 1.6, arena)
+    m.caja(-2.6, 15, -11.6, 2.6, 20, -2, arena)
+    m.caja(-2.7, 15, -11.9, 2.7, 17, -9.4, (238, 206, 150))
+    for x in (-3.4, 1.6):
+        m.caja(x, 20, -1, x + 1.8, 21.8, 0.4, oscura)
+    for x in (-2.75, 2.35):
+        m.caja(x, 17.6, -6.4, x + 0.4, 19.2, -5, CARBON, liso=True)
+    m.caja(-2.75, 15.6, -7.4, 2.75, 16.4, 1, ROJO, liso=True)
+    return m
+
+
+@figura
+def montura_nautilus():
+    m = Mini(25, 40, 16)
+    nacar, raya, cuerpo = (238, 214, 190), (190, 92, 74), (226, 168, 148)
+    m.caja(-4, 2, -2, 4, 17, 12, nacar, lado=["ccccrrcccrrccc", "cccrrcccrrcccc", "ccrrcccrrccccc", "ccrrcccrrcccrr", "crrcccrrcccrrc", "crrcccrrcccrrc", "crrcccrrccrrcc", "crrcccrrrrrccc", "crrccccrrrcccc", "ccrrcccccccccc", "ccrrrccccccccc", "cccrrrrccccccr", "ccccrrrrrrrrrr", "cccccccrrrrrcc", "cccccccccccccc"])
+    m.caja(-3.4, 2, -8, 3.4, 10, -2, cuerpo)
+    for x in (-3.7, 3.3):
+        m.caja(x, 6, -6.4, x + 0.4, 8.6, -3.8, CARBON, liso=True)
+    for x, y, largo in ((-3, 2.2, 5.4), (-0.8, 3.4, 6.6), (1.6, 2.2, 5.4), (-2, 5.4, 4.2), (0.8, 5.6, 4.2)):
+        m.caja(x, y, -8 - largo, x + 1.5, y + 1.5, -8, tuple(v * 0.92 for v in cuerpo))
     return m
 
 

@@ -477,7 +477,7 @@ public final class Recipiente {
 		if (jei && conBoton(s)) {
 			Screens.getWidgets(s).add(new Recetas(puesto));
 		} else if (lleva(s) && puesto.recetas() instanceof ImageButton b) {
-			b.setTooltip(Tooltip.create(Component.literal("Libro de recetas")));
+			b.setTooltip(Tooltip.create(jei ? Recetario.ayuda("Libro de recetas") : Component.literal("Libro de recetas")));
 		}
 	}
 
@@ -491,7 +491,7 @@ public final class Recipiente {
 		Recetas(Recipiente de) {
 			super(0, 0, ANCHO_RECETAS, ALTO_RECETAS, Component.literal("Recetas"));
 			this.de = de;
-			this.setTooltip(Tooltip.create(Component.literal("Recetas")));
+			this.setTooltip(Tooltip.create(Recetario.ayuda("Recetas")));
 		}
 
 		@Override
@@ -504,6 +504,48 @@ public final class Recipiente {
 			// Con las flechas del teclado, el botón se quedaría con el foco al volver.
 			this.de.pantalla.setFocused(null);
 			Recetario.abrir(this.de.estacion.recetas());
+		}
+
+		@Override
+		protected void updateWidgetNarration(NarrationElementOutput o) {
+			this.defaultButtonNarrationText(o);
+		}
+	}
+
+	/** Lo que mide el botón de cerrar y lo que se separa del borde, como en «Mi perfil». */
+	private static final int CERRAR = 14, AIRE_CERRAR = 6;
+	/** Lo que le quita a la frase de la cabecera, en unidades. */
+	static final int SIN_CERRAR = 2 * (CERRAR + AIRE_CERRAR) + 8;
+
+	/** Cierra los progresos y las interacciones sociales: el «Hecho» de Minecraft quedaba suelto, debajo de la ventana. */
+	static final class Cerrar extends AbstractButton {
+		private final Screen de;
+
+		Cerrar(Screen de) {
+			super(0, 0, CERRAR, CERRAR, Component.literal("Cerrar"));
+			this.de = de;
+			this.setTooltip(Tooltip.create(Component.literal("Cerrar")));
+		}
+
+		/** @param derecha el borde derecho de la ventana, y el de arriba */
+		void colocar(int derecha, int arriba) {
+			this.setPosition(derecha - AIRE_CERRAR - CERRAR, arriba + AIRE_CERRAR);
+		}
+
+		@Override
+		protected void extractContents(GuiGraphicsExtractor g, int raton, int altura, float a) {
+			Pintor p = Pintor.enPuntos(g);
+			float x = 2 * this.getX(), y = 2 * this.getY(), lado = 2 * CERRAR;
+			boolean sobre = this.isHoveredOrFocused();
+			p.caja(x, y, lado, lado, 8, sobre ? 0xB0081024 : 0x70081024);
+			p.borde(x, y, lado, lado, 8, 1, sobre ? 0x90FFFFFF : 0x40FFFFFF);
+			p.icono("cerrar", x + lado / 2, y + lado / 2, 14, BLANCO);
+			p.fin();
+		}
+
+		@Override
+		public void onPress(InputWithModifiers i) {
+			this.de.onClose();
 		}
 
 		@Override
@@ -567,6 +609,21 @@ public final class Recipiente {
 	}
 
 	/** Con las medidas en unidades del pintor. */
+	/** El rojo de la casilla de algo que falta. */
+	static final int ROJO = 0xFFB93A33;
+
+	/** Lo que falta: la casilla, en rojo. Va detrás del objeto, que así se sigue viendo. @param x la esquina de la casilla */
+	static void falta(Pintor p, float x, float y) {
+		p.caja(x + 1, y + 1, 34, 34, 6.4F, ARGB.color(190, ROJO));
+		p.borde(x + 1, y + 1, 34, 34, 6.4F, 1, FALTA);
+	}
+
+	/** Y su señal, para quien no distingue el rojo: en la esquina de arriba, delante del objeto. */
+	static void signoFalta(Pintor p, float x, float y) {
+		p.caja(x + 19, y - 2, 18, 18, 9, 0xFF5E1720);
+		p.imagenDe("recipiente/aviso", x + 19.5F, y - 1.5F, 17, FALTA_LETRA);
+	}
+
 	static void casilla(Pintor p, float x, float y, int fondo, int filo) {
 		int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
 		p.imagenDe("recipiente/casilla_" + s, x, y, 36, fondo);
@@ -718,14 +775,6 @@ public final class Recipiente {
 			}
 		}
 		q.fin();
-	}
-
-	/** Lo que va en una casilla vacía, medio transparente. Hay que dibujarla antes. */
-	void fantasma(Slot s, ItemStack que) {
-		if (!s.hasItem()) {
-			this.p.objeto(que, this.u(s.x + 8, true), this.u(s.y + 8, false), 32);
-			this.caja(s.x, s.y, 16, 16, 1.5F, ARGB.color(150, this.tinte.casilla));
-		}
 	}
 
 	void carril(float x, float y, float alto) {

@@ -9,6 +9,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
@@ -37,6 +38,16 @@ abstract class AdvancementsScreenMixin {
 	@WrapWithCondition(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addTitleHeader(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;)V"))
 	private boolean calvoscraft$sinTitulo(HeaderAndFooterLayout l, Component titulo, Font letra) {
 		return !Progresos.deSerie();
+	}
+
+	/** El «Hecho» de debajo es aquí la equis de la cabecera. */
+	@WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addToFooter(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;"))
+	private LayoutElement calvoscraft$cerrar(HeaderAndFooterLayout l, LayoutElement hecho, Operation<LayoutElement> suya) {
+		if (!Progresos.deSerie()) {
+			return suya.call(l, hecho);
+		}
+		Progresos.cerrar((Screen) (Object) this);
+		return hecho;
 	}
 
 	@Inject(method = "repositionElements", at = @At("TAIL"))

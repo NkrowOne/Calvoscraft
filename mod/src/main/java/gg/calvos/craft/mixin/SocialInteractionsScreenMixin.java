@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsPlayerList;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
@@ -64,6 +65,16 @@ abstract class SocialInteractionsScreenMixin extends Screen implements Sociales.
 	@WrapWithCondition(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addTitleHeader(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;)V"))
 	private boolean calvoscraft$sinTitulo(HeaderAndFooterLayout l, Component titulo, Font letra) {
 		return !Sociales.deSerie();
+	}
+
+	/** El «Hecho» de debajo es aquí la equis de la cabecera. */
+	@WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addToFooter(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;"))
+	private LayoutElement calvoscraft$cerrar(HeaderAndFooterLayout l, LayoutElement hecho, Operation<LayoutElement> suya) {
+		if (!Sociales.deSerie()) {
+			return suya.call(l, hecho);
+		}
+		Sociales.cerrar(this);
+		return hecho;
 	}
 
 	/** Las fichas, antes que el buscador, para recorrerlo todo con el tabulador en el orden en que se ve. */

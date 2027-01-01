@@ -322,16 +322,16 @@ public final class Libro {
 		float x = 2 * s.x, y = 2 * s.y;
 		Pintor p = Pintor.enPuntos(g);
 		if (delante) {
-			p.caja(x, y, 32, 32, 3, ARGB.color(120, resultado ? ARGB.srgbLerp(.5F, t.casilla, t.pie2) : ARGB.srgbLerp(.5F, t.casilla, ROJO)));
+			p.caja(x, y, 32, 32, 3, ARGB.color(resultado ? 120 : 70, resultado ? ARGB.srgbLerp(.5F, t.casilla, t.pie2) : ARGB.srgbLerp(.5F, t.casilla, Recipiente.ROJO)));
+			if (!resultado) {
+				Recipiente.signoFalta(p, x - 2, y - 2);
+			}
 		} else if (!resultado) {
-			p.caja(x - 1, y - 1, 34, 34, 6.4F, ARGB.color(165, ROJO));
-			p.borde(x - 1, y - 1, 34, 34, 6.4F, 1, Recipiente.FALTA);
+			Recipiente.falta(p, x - 2, y - 2);
 		}
 		p.fin();
 		return true;
 	}
-
-	private static final int ROJO = 0xFFB93A33;
 
 	/** Qué pasa al pulsar una receta: el libro de Minecraft no lo dice en ningún sitio. */
 	public static Component consejo(boolean vale) {

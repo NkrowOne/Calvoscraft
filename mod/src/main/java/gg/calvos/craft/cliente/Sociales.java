@@ -1,11 +1,11 @@
 package gg.calvos.craft.cliente;
 
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.PlayerEntry;
@@ -29,19 +29,20 @@ public final class Sociales {
 		void calvoscraft$ver(Page cual);
 	}
 
-	/** Como los menús de amigos, que también tratan de personas. */
-	private static final Tinte T = Tinte.ROSA;
+	/** Como el buzón: también trata de los mensajes de los demás. */
+	private static final Tinte T = Tinte.CARTON;
 	/** Lo que mide como mucho, el aire que deja alrededor y el que hay dentro. */
 	private static final int ANCHO = 300, ALTO = 300, BORDE = 8, MARGEN = 7;
 	/** Las fichas para elegir a quién se ve, con el buscador a su altura, y el sitio de la lupa. */
 	private static final int FICHA = 56, RENGLON = 18, ENTRE = 3, LUPA = 14;
 	/** A qué altura empieza la lista, lo que mide su barra y lo que se guarda debajo para el botón de la cuenta. */
 	private static final int LISTA = Recipiente.CABECERA + MARGEN + RENGLON + 2, BARRA = 6, CUENTA = 23;
-	/** Lo que mide el botón de ocultar o mostrar, con su nombre. */
-	private static final int OCULTAR = 58;
+	/** Lo que miden los botones de cada jugador con su nombre, y lo que los separa: que nadie denuncie queriendo ocultar. Si la ventana es estrecha, denunciar es solo la bandera. */
+	private static final int OCULTAR = 58, DENUNCIAR = 66, BANDERA = 20, APARTE = 10;
 	/** El aire que el juego deja encima de la primera fila y debajo de la última. */
 	private static final int AIRE = 4;
 	private static Screen puesta;
+	private static Recipiente.Cerrar cerrar;
 	private static int x, y, ancho, alto, fin;
 
 	private Sociales() {
@@ -50,6 +51,16 @@ public final class Sociales {
 	/** Si la ventana es la de Minecraft, y no la de un paquete de recursos que haya puesto el jugador. */
 	public static boolean deSerie() {
 		return Contenedores.delJuego("sprites/social_interactions/background");
+	}
+
+	/** En lugar del «Hecho» de Minecraft. */
+	public static void cerrar(Screen s) {
+		cerrar = new Recipiente.Cerrar(s);
+		Screens.getWidgets(s).add(cerrar);
+	}
+
+	private static int denunciar() {
+		return ancho < ANCHO ? BANDERA : DENUNCIAR;
 	}
 
 	/** Coloca lo que ha creado el juego. @param suyos sus tres botones, que aquí son las fichas. @return si la ventana es la nuestra */
@@ -62,11 +73,11 @@ public final class Sociales {
 		if (puesta == null) {
 			return false;
 		}
-		int cabe = s.height - HeaderAndFooterLayout.DEFAULT_HEADER_AND_FOOTER_HEIGHT;
 		ancho = Math.min(s.width - 2 * BORDE, ANCHO);
-		alto = Math.min(cabe - 2 * BORDE, ALTO);
+		alto = Math.min(s.height - 2 * BORDE, ALTO);
 		x = (s.width - ancho) / 2;
-		y = (cabe - alto) / 2;
+		y = (s.height - alto) / 2;
+		cerrar.colocar(x + ancho, y);
 		int arriba = y + Recipiente.CABECERA + MARGEN, desde = x + MARGEN;
 		for (Ficha f : fichas) {
 			f.setPosition(desde, arriba);
@@ -74,7 +85,7 @@ public final class Sociales {
 		}
 		CajaDelChat.letra(busca);
 		busca.setRectangle(x + ancho - MARGEN - desde - ENTRE - LUPA, RENGLON, desde + ENTRE + LUPA, arriba);
-		busca.setHint(Component.literal("Buscar…").withColor(T.rotulo & 0xFFFFFF));
+		busca.setHint(Component.literal("Buscar jugador…").withColor(T.rotulo & 0xFFFFFF));
 		cuenta.setRectangle(Math.min(200, ancho - 2 * MARGEN), 20, s.width / 2 - Math.min(200, ancho - 2 * MARGEN) / 2, y + alto - MARGEN - 20);
 		return true;
 	}
@@ -127,12 +138,12 @@ public final class Sociales {
 
 	public static void fondo(GuiGraphicsExtractor g) {
 		Pintor p = Pintor.enPuntos(g);
-		float a = 2 * x, b = 2 * y, w = 2 * ancho, h = 2 * alto, cabecera = 2 * Recipiente.CABECERA, letras = a + 73, hasta = a + w - 24;
+		float a = 2 * x, b = 2 * y, w = 2 * ancho, h = 2 * alto, cabecera = 2 * Recipiente.CABECERA, izquierda = a + 2 * MARGEN, letras = izquierda + 53, hasta = a + w - Recipiente.SIN_CERRAR;
 		String nombre = "Interacciones sociales", frase = "Elige de quién ves los mensajes";
 		Recipiente.marco(p, T, T.cuerpo, T.cuerpo2, a, b, w, h);
 		Recipiente.cabecera(p, T, a, b, w, cabecera, Recipiente.fin(p, nombre, frase, letras, hasta));
-		p.imagenDe("escena/brillo", a + 42 - 44, b + cabecera / 2 - 44, 88, ARGB.color(70, T.barra));
-		p.figura("mapa_mensaje", a + 20, b + (cabecera - 44) / 2, 44);
+		p.imagenDe("escena/brillo", izquierda + 22 - 44, b + cabecera / 2 - 44, 88, ARGB.color(70, T.barra));
+		p.figura("mapa_mensaje", izquierda, b + (cabecera - 44) / 2, 44);
 		Recipiente.rotulos(p, T, nombre, frase, letras, b, cabecera, hasta);
 		p.fin();
 	}
@@ -167,10 +178,13 @@ public final class Sociales {
 		} else {
 			recortar(p);
 			float a = 2 * x, b = 2 * y, c = 2 * w, d = 2 * h;
-			String dibujo = q.contains("/report") ? "bandera" : q.contains("/unmute") ? "bocadillo" : "callado", nombre = q.contains("/report") ? null : q.contains("/unmute") ? "Mostrar" : "Ocultar";
+			String dibujo = q.contains("/report") ? "bandera" : q.contains("/unmute") ? "bocadillo" : "callado", nombre = q.contains("/report") ? w > BANDERA ? "Denunciar" : null : q.contains("/unmute") ? "Mostrar" : "Ocultar";
 			if (no) {
 				p.caja(a, b, c, d, 8, ARGB.color(70, T.casilla));
 				p.borde(a, b, c, d, 8, 1, ARGB.color(70, T.contorno));
+			} else if (q.contains("/report")) {
+				p.caja(a, b, c, d, 8, ARGB.color(sobre ? 150 : 60, T.pie2));
+				p.borde(a, b, c, d, 8, 1, ARGB.color(sobre ? 230 : 130, T.contorno));
 			} else {
 				VentanaPropia.macizo(p, a, b, c, d, T.boton, T.boton2, T.filo, sobre ? 1 : 0, 0);
 			}
@@ -206,17 +220,17 @@ public final class Sociales {
 		}
 		String estado = ocultar == null ? "Tú" : bloqueado ? "Bloqueado en tu cuenta de Microsoft" : callado ? "No ves sus mensajes" : fuera ? null : "Ves sus mensajes";
 		estado = !fuera ? estado : estado == null ? "Desconectado" : "Desconectado · " + estado;
-		float letras = u + 70, cabe = (ocultar == null ? u + w - 16 : 2 * (fin - 20 - 4 - OCULTAR) - 10) - letras;
+		float letras = u + 70, cabe = (ocultar == null ? u + w - 16 : 2 * (fin - denunciar() - APARTE - OCULTAR) - 10) - letras;
 		p.texto("gruesa_18", p.recortar("gruesa_18", q.getPlayerName(), cabe), letras, v + h / 2 - 2, fuera ? T.rotulo : Recipiente.BLANCO);
-		p.texto("gruesa_13", p.recortar("gruesa_13", estado, cabe), letras, v + h / 2 + 17, T.rotulo);
+		p.texto("gruesa_13", p.recortar("gruesa_13", estado, cabe), letras, v + h / 2 + 17, fuera ? T.rotulo : T.acompana);
 		p.sinRecortar();
 		p.fin();
 		if (ocultar != null && mostrar != null && denunciar != null) {
 			for (AbstractWidget b : new AbstractWidget[]{ocultar, mostrar}) {
-				b.setRectangle(OCULTAR, 20, fin - 20 - 4 - OCULTAR, arriba + (alta - 20) / 2);
+				b.setRectangle(OCULTAR, 20, fin - denunciar() - APARTE - OCULTAR, arriba + (alta - 20) / 2);
 				b.extractRenderState(g, raton, altura, a);
 			}
-			denunciar.setPosition(fin - 20, arriba + (alta - 20) / 2);
+			denunciar.setRectangle(denunciar(), 20, fin - denunciar(), arriba + (alta - 20) / 2);
 			denunciar.extractRenderState(g, raton, altura, a);
 		}
 	}

@@ -210,13 +210,6 @@ def aviso():
     return h.lista()
 
 
-def vale():
-    """Se puede: una marca de visto."""
-    h = Hoja(12, 12)
-    h.forma([(1.1, 6.5), (2.9, 4.7), (4.9, 6.7), (9.3, 2.2), (11.1, 4.0), (4.9, 10.3)], BLANCO, 0.3)
-    return h.lista()
-
-
 def contorno(h, grosor=0.85):
     """Deja solo el borde de lo dibujado, como las siluetas de Minecraft."""
     m = h.im.getchannel("A")
@@ -368,7 +361,7 @@ def vapor():
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, vale, tablones, clavos, adorno, mochila, marca, volver, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, marca, volver, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:
