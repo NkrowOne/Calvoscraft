@@ -104,10 +104,10 @@ public final class Vida {
 		});
 		Charla.registrar();
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Charla.guardar());
-		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
+		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> s.execute(() -> { // Llega por el hilo de la red.
 			Charla.olvidar(red.player.getUUID());
 			Vecinos.olvidar(red.player.getUUID());
-		});
+		}));
 	}
 
 	// --- Creación ---------------------------------------------------------------------------------

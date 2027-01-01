@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
 	@Shadow
-	private double accumulatedDY;
+	private double accumulatedDX, accumulatedDY;
 
 	@Inject(method = "handleAccumulatedMovement", at = @At("HEAD"))
 	private void calvoscraft$toca(CallbackInfo ci) {
-		if (Solista.mueve(this.accumulatedDY)) {
-			this.accumulatedDY = 0;
-		}
+		Solista.Raton suyo = Solista.mueve(this.accumulatedDX, this.accumulatedDY);
+		this.accumulatedDX = suyo == Solista.Raton.TODO ? 0 : this.accumulatedDX;
+		this.accumulatedDY = suyo == Solista.Raton.LIBRE ? this.accumulatedDY : 0;
 	}
 
 	@Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)

@@ -11,7 +11,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
@@ -280,7 +279,7 @@ public final class Esqueletos {
 			}
 		});
 		ClientEntityEvents.ENTITY_UNLOAD.register((e, n) -> PIEZAS.remove(e.getId()));
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> PIEZAS.clear());
+		CalvosCraftCliente.alSalir(PIEZAS::clear);
 	}
 
 	private static void recibir(EsqueletoPayload p, Minecraft mc) {

@@ -1,8 +1,8 @@
 package gg.calvos.craft.musica;
 
 /**
- * La mano que sube y baja al tocar. Lo que suena va siempre con ella, sin escalones, como con la vara de un trombón: entre dos notas se oye el camino.
- * En cuanto se queda quieta, acaba de afinarse sola con la nota más cercana. Las alturas van como en MIDI, con decimales.
+ * La mano que sube y baja al tocar, sin escalones. Lo que suena lo elige el dedo ({@link Dedo}), que va de nota en nota.
+ * En cuanto se queda quieta, acaba de ponerse sola en la nota más cercana. Las alturas van como en MIDI, con decimales.
  */
 public final class Mano {
 	/** Lo que puede pasarse por los extremos, en semitonos. */
@@ -35,8 +35,7 @@ public final class Mano {
 	}
 
 	private final int[] escala;
-	/** Dónde está, y cuánto se aparta de ella lo que suena. */
-	private final Muelle donde = new Muelle(), aparta = new Muelle();
+	private final Muelle donde = new Muelle();
 	private float movida, quieta;
 
 	/** @param escala las notas con las que se afina, de grave a aguda */
@@ -69,19 +68,14 @@ public final class Mano {
 		this.donde.ve(nota, dt, tarda);
 	}
 
-	/** Lleva lo que suena hasta una nota sin mover la mano: si ella va hacia otra, el sonido se va con ella. @param nota la que sea, o -1 para que vuelva donde la mano */
-	public void corrige(int nota, float dt, float tarda) {
-		this.aparta.ve(nota < 0 ? 0 : nota - this.donde.x, dt, tarda);
+	/** No la deja salir de entre esas dos alturas. */
+	public void limita(float una, float otra) {
+		this.donde.x = Math.clamp(this.donde.x, Math.min(una, otra), Math.max(una, otra));
 	}
 
 	/** La altura a la que está. */
 	public float donde() {
 		return this.donde.x;
-	}
-
-	/** La altura de lo que suena. */
-	public float suena() {
-		return this.cabe(this.donde.x + this.aparta.x);
 	}
 
 	private int nota(int conviene) {
@@ -95,10 +89,5 @@ public final class Mano {
 			}
 		}
 		return mejor;
-	}
-
-	/** La nota de la escala que tiene más cerca. */
-	public int nota() {
-		return this.nota(-1);
 	}
 }

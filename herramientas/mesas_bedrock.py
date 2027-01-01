@@ -48,15 +48,17 @@ def hondo(x, y, ancho, alto):
 SIN_FONDO = {"$scroll_background_image_control": "pocket_containers.calvos_nada"}
 
 
-def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, siempre=False, rotulo=None, frase=None):
-    """@param cuerpo lo suyo, en un sitio de 9 huecos de ancho y «alto» puntos
+def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, siempre=False, rotulo=None, frase=None, ancho=None):
+    """@param cuerpo lo suyo, en un sitio de «alto» puntos
+    @param ancho lo que mide de ancho ese sitio, si no es lo que los 9 huecos del inventario
     @param pestanas las del libro, a la izquierda
     @param libro lo que lleva el libro
     @param siempre si el libro está siempre abierto
     @param rotulo el nombre, si no es un texto fijo
     @param frase la línea de debajo del nombre, que dice qué hacer"""
-    abajo = inventario(tema, c)
+    abajo, ancho = inventario(tema, c), ancho or 9 * c
     todo = 4 + 26 + alto + abajo["size"][1]
+    abajo["controls"][1]["rotulo"]["offset"][0] += (ancho - 9 * c) // 2  # Donde empieza la primera casilla.
     assert todo <= TOPE, (figura, todo)
     arriba = cabecera(tema, f"{V}figura_{figura}", titulo, frase)
     if rotulo:
@@ -68,9 +70,9 @@ def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, 
     if libro:
         abre = {} if siempre else {"bindings": [{"binding_type": "global", "binding_name": "(not #is_left_tab_inventory)", "binding_name_override": "#visible"}]}
         fila += [{"libro@common.root_panel": {**marco(LIBRO, [libro]), **abre, "layer": 2}}]
-    fila.append({"mesa@common.root_panel": {**marco(9 * c + 14, [
+    fila.append({"mesa@common.root_panel": {**marco(ancho + 14, [
         {"cabecera": {**arriba, **en("top_left")}},
-        {"cuerpo": {"type": "panel", "size": [9 * c, alto], "layer": 1, **en("top_left", 5, 26), "controls": cuerpo}},
+        {"cuerpo": {"type": "panel", "size": [ancho, alto], "layer": 1, **en("top_left", 5, 26), "controls": cuerpo}},
         {"inventario": {**abajo, **en("bottom_left")}}]), "layer": 2}})
     return {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", todo], "controls": fila}
 
@@ -285,17 +287,29 @@ def encantar():
 PAGO_FARO = (("netherite", 48627712), ("emerald", 25427968), ("diamond", 17301504), ("gold", 17432576), ("iron", 17367040))
 
 
+#: Los poderes, como los llama Minecraft en español. En un móvil no se puede pasar por encima para ver el nombre.
+PODERES = {"speed": "Velocidad", "haste": "Prisa minera", "resist": "Resistencia", "jump": "Supersalto", "strength": "Fuerza", "regen": "Regeneración"}
+
+
 def faro():
-    c = 20
-    cuadro = lambda nombre, x, y, **mas: {f"poder_{nombre}@beacon_pocket.panel_template": {**en("top_left", x, y), "$image_texture": f"textures/ui/{mas.pop('dibujo', nombre)}_effect", "$button_name": nombre, "layer": 2, **mas}}
+    """Más ancha que su inventario, para que cada poder lleve su nombre al lado."""
+    c, principal, ancho = 20, 164, 250
+    nombre = lambda texto, x, y, sitio, **mas: letra(texto, x + 26, y + 9, sitio, "left", font_scale_factor=0.7, **mas)
+    poder = lambda cual, x, y, sitio, dibujo=None: [
+        {f"poder_{cual}@beacon_pocket.panel_template": {**en("top_left", x, y), "$image_texture": f"textures/ui/{dibujo or cual}_effect", "$button_name": cual, "layer": 2}}, {f"nombre_{cual}": nombre(PODERES[cual], x, y, sitio)}]
     nivel = lambda n, x, y: {f"nivel_{n}@beacon_pocket.pyramid_panel": {**en("top_left", x, y), "$image_texture": f"textures/ui/pyramid_level_{n}"}}
-    cuerpo = [{"hondo": hondo(0, 3, 103, 83)}, {"hondo2": hondo(106, 3, 74, 83)}, {"r1": letra("Poder principal", 0, 5, 103, font_scale_factor=0.75)}, {"r2": letra("Secundario", 106, 5, 74, font_scale_factor=0.75)},
-              nivel(1, 8, 13), cuadro("speed", 40, 13), cuadro("haste", 66, 13), nivel(2, 8, 37), cuadro("resist", 40, 37, dibujo="resistance"), cuadro("jump", 66, 37, dibujo="jump_boost"), nivel(3, 8, 61), cuadro("strength", 53, 61),
-              nivel(4, 133, 15), cuadro("regen", 118, 44, dibujo="regeneration"), {"poder_extra@beacon_pocket.panel_template": {**en("top_left", 144, 44), "$button_name": "extra", "$image_control": "beacon_pocket.secondary_effect_images", "layer": 2}},
-              {"vale": {"type": "panel", "size": [100, 18], **en("top_left", 0, 88), "layer": 2, "controls": [
+    otro = principal + 3
+    cuerpo = [{"hondo": hondo(0, 3, principal, 83)}, {"hondo2": hondo(otro, 3, ancho - otro, 83)}, {"r1": letra("Poder principal", 0, 5, principal, font_scale_factor=0.75)}, {"r2": letra("Secundario", otro, 5, ancho - otro, font_scale_factor=0.75)},
+              nivel(1, 5, 13), *poder("speed", 27, 13, 40), *poder("haste", 92, 13, 46), nivel(2, 5, 37), *poder("resist", 27, 37, 40, "resistance"), *poder("jump", 92, 37, 46, "jump_boost"), nivel(3, 5, 61), *poder("strength", 27, 61, 40),
+              nivel(4, otro + 32, 13), *poder("regen", otro + 2, 37, 54, "regeneration"),
+              {"poder_extra@beacon_pocket.panel_template": {**en("top_left", otro + 2, 61), "$button_name": "extra", "$image_control": "beacon_pocket.secondary_effect_images", "layer": 2}},
+              # El principal otra vez, más fuerte: el juego dice cuál por el mismo camino que su dibujo.
+              *({f"nombre_{cual}_2": nombre(f"{PODERES[cual]} II", otro + 2, 61, 54, bindings=[{"binding_name": "#extra_image_selection", "binding_name_override": "#visible", "binding_collection_name": cual, "binding_type": "collection"}])} for cual in PODERES if cual != "regen"),
+              {"r3": letra("Pago", 2, 93, 26, "left")},
+              {"vale": {"type": "panel", "size": [100, 18], **en("top_left", 30, 88), "layer": 2, "controls": [
                   {f"{n}@beacon_pocket.item_renderer": {"offset": [2 + 20 * i, 0], "property_bag": {"#item_id_aux": cual}, **({"bindings": [{"binding_name": "#supports_netherite", "binding_name_override": "#visible"}]} if n == "netherite" else {})}}
                   for i, (n, cual) in enumerate(PAGO_FARO)]}}, {"paga@beacon_pocket.confirm_panel": {"size": [68, 20], **en("top_right", 0, 87), "layer": 2}}]
-    return mesa("morado", "faro", "Faro", cuerpo, 109, c, frase="Elige un poder y coloca el pago")
+    return mesa("morado", "faro", "Faro", cuerpo, 109, c, frase="Elige un poder y coloca el pago", ancho=ancho)
 
 
 #: Por cada ventana: el fichero, el panel que la lleva, lo que el juego pone dentro y se deja sin crear, y la nueva.

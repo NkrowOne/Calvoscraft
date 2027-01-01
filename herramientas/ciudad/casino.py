@@ -507,7 +507,7 @@ for x in range(META_X - 3, FONDO_X + 2):
         L.pon(x, P, CALLE0 + k, "hay_block[axis=y]" if paja else tinte if x == META_X - 3 else "soul_soil" if x in BARRO or x in (BARRO[0] - 1, BARRO[-1] + 1) and (7 * k + 3 * x) % 5 < 2 else ("coarse_dirt", "packed_mud")[(k // 2) % 2])
     for z in (CALLE0 - 1, CALLE0 + 12):
         L.pon(x, P, z, "red_concrete" if x // 2 % 2 else "white_concrete")  # el piano, como en los circuitos
-        if x > META_X - 2:  # detrás de la meta queda un paso a cada lado: quien caiga a la pista puede salir
+        if x > META_X:  # detrás de la meta queda un paso de tres a cada lado: quien caiga a la pista puede salir
             L.pon(x, P + 1, z, "pale_oak_fence")
 for k in range(12):
     for x in (META_X, META_X + 1):
@@ -544,21 +544,41 @@ for j, fila in enumerate(CERDO):
             L.pon(FONDO_X + 1, y, z, CARA[c])
         if c == "O" and 1 < i < 10:  # la visera
             L.pon(FONDO_X + 1, y, z, "red_wool_slab[type=bottom]")
-for k in range(4):  # la grada, con un toldo que deja ver el cartel entero de pie en la última fila
+# La grada, con un toldo que deja ver el cartel entero de pie en la última fila. Entre ella y la valla quedan tres bloques libres, sin ningún pilar en las puntas.
+GRADA_Z, BOCA = CALLE0 + 16, range(56, 60)  # la primera fila y el pasadizo que la cruza, a continuación del camino del sur
+MURO_Z = GRADA_Z + 4
+for k in range(4):
     for x in range(51, 72):
         for y in range(P + 1, P + 1 + k):
-            L.pon(x, y, 408 + k, "smooth_quartz")
-        L.pon(x, P + 1 + k, 408 + k, "mangrove_stairs[facing=south,half=bottom,shape=straight]")
+            L.pon(x, y, GRADA_Z + k, "smooth_quartz")
+        L.pon(x, P + 1 + k, GRADA_Z + k, "mangrove_stairs[facing=south,half=bottom,shape=straight]")
 for x in range(50, 73):
     for y in range(P + 1, P + 6):
-        L.pon(x, y, 412, TABLA if y < P + 5 else "smooth_quartz")
-    for n, (y, z) in enumerate(((P + 9, 407), (P + 9, 408), (P + 10, 409), (P + 10, 410), (P + 11, 411), (P + 11, 412))):
-        L.pon(x, y, z, "red_wool" if (x // 2) % 2 else "white_wool")
+        L.pon(x, y, MURO_Z, TABLA if y < P + 5 else "smooth_quartz")
+    for n, (y, z) in enumerate(((P + 9, 0), (P + 9, 1), (P + 10, 2), (P + 10, 3), (P + 11, 4), (P + 11, 5))):
+        L.pon(x, y, GRADA_Z - 1 + z, "red_wool" if (x // 2) % 2 else "white_wool")
 for x in (50, 57, 65, 72):
     for y in range(P + 6, P + 11):
-        L.pon(x, y, 412, "quartz_pillar[axis=y]")
+        L.pon(x, y, MURO_Z, "quartz_pillar[axis=y]")
     for y in range(P + 1, P + 9) if x in (50, 72) else ():
-        L.pon(x, y, 407, "quartz_pillar[axis=y]")
+        L.pon(x, y, GRADA_Z, "quartz_pillar[axis=y]")
+# El pasadizo: se abre en las dos primeras filas, pasa por debajo de las otras dos y sale al camino por el seto.
+for x in range(BOCA[0] - 1, BOCA[-1] + 2):
+    for z in range(GRADA_Z, MURO_Z + 2):
+        if x in BOCA:
+            for y in range(P + 1, P + (3 if z == GRADA_Z + 2 else 4)):
+                L.pon(x, y, z, "air")
+            L.pon(x, P, z, "smooth_stone" if (x // 2 + z // 2) % 2 else "polished_andesite")
+            camina[idx(x, z)] = True
+    if x not in BOCA:  # las jambas
+        for y in range(P + 1, P + 4):
+            L.pon(x, y, MURO_Z, "quartz_pillar[axis=y]")
+    L.pon(x, P + 4, MURO_Z, "chiseled_quartz_block" if x in (BOCA[0] - 1, BOCA[-1] + 1) else "smooth_quartz")
+    L.pon(x, P + 4, MURO_Z + 1, f"{'white' if x in BOCA[1:3] else 'red'}_wool_slab[type=bottom]")
+for x in (BOCA[0] - 1, BOCA[-1] + 1):
+    L.pon(x, P + 1, MURO_Z + 1, "smooth_quartz")
+    L.pon(x, P + 2, MURO_Z + 1, "lantern[hanging=false]")
+L.pon(BOCA[1], P + 3, GRADA_Z + 3, "light[level=14]")
 for x, z in ((43, 390), (77, 387)):
     md.farola(L, x, P + 1, z)
 # Enfrente de la grada, el cartel: el dibujo lo hace cartel_carrera.py y lo mueve el juego (MarcadorCarrera.java). Detrás se pasa andando.
@@ -600,8 +620,8 @@ for x in range(46, 77, 6):
     for z in (390, 396, 402, 407):
         L.si_libre(x, P + 6, z, "light[level=13]")
 for x in (54, 61, 68):  # faroles bajo el toldo de la grada
-    L.pon(x, P + 9, 409, "lantern[hanging=true]")
-    L.pon(x, P + 8, 410, "light[level=14]")
+    L.pon(x, P + 9, GRADA_Z + 1, "lantern[hanging=true]")
+    L.pon(x, P + 8, GRADA_Z + 2, "light[level=14]")
 for z in (396, 403):
     L.si_libre(FONDO_X, P + 6, z, "light[level=14]")
 # La taquilla, en la pared del ala, bajo un toldo: se apuesta donde se corre.
@@ -622,6 +642,15 @@ for z in range(386, 409):
                 L.pon(x, y, z, reflejar(b))
                 if y == P + 1:
                     camina[idx(x, z)] = False
+# El último arco es la portada del paseo y cae delante de la grada: con las patas rectas, bajo el larguero, deja libre la entrada.
+for pata, fuera in ((76, (74, 75)), (86, (87, 88))):
+    for y in range(P + 1, P + 9):
+        for x in fuera:
+            L.pon(x, y, COSTILLAS[-1], "air")
+        L.pon(pata, y, COSTILLAS[-1], "smooth_quartz" if y in (P + 1, P + 8) else "quartz_pillar[axis=y]")
+    camina[idx(pata, COSTILLAS[-1])] = False
+camina[idx(74, COSTILLAS[-1])] = camina[idx(75, COSTILLAS[-1])] = True
+L.pon(88, P + 1, COSTILLAS[-1], "flowering_azalea")
 for z in range(386, 409):
     L.pon(78, P, z, LOSA.get("borde", "borde"))
 for z in CERDO_Z:
@@ -638,7 +667,7 @@ for j, fila in enumerate(("sss..", "s.s..", "..sss")):  # el rabo
         if c == "s":
             L.pon(78, P + 7 - j, 398 + i, "stripped_cherry_log[axis=y]")
 casino["podio"] = [{"x": x0 + 1.5, "y": P + 1 + alto, "z": 392, "alto": alto} for x0, alto, _ in PODIO]
-casino["pista"] = {"y": P + 1, "casa": 46.5, "meta": 49, "vuelta": VUELTA, "vallas": [x + 0.5 for x in VALLAS], "alto": 0.5, "barro": [BARRO[0], BARRO[-1] + 1], "z": CALLE0 + 1, "entre": 2, "calles": 6}
+casino["pista"] = {"y": P + 1, "casa": 46.5, "meta": 49, "vuelta": VUELTA, "vallas": [x + 0.5 for x in VALLAS], "alto": 0.5, "barro": [BARRO[0], BARRO[-1] + 1], "z": CALLE0 + 1, "entre": 2, "calles": 6, "grada": GRADA_Z}
 
 # --- Los adornos: esculturas quietas (AdornosCasino.java) --------------------------------------------------------------------------------------------------
 adornos = casino["adornos"] = []

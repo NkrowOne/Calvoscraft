@@ -48,6 +48,11 @@ final class Curso {
 		return this.pos + this.tarda;
 	}
 
+	/** Por dónde va lo que se está oyendo, en milésimas. */
+	float oye() {
+		return this.pos;
+	}
+
 	/** La base se va apagando. */
 	void deja() {
 		Orquesta.yo(this.timbre).tema(Tema.NINGUNO, 0);
