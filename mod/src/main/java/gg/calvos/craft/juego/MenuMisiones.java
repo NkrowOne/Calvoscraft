@@ -159,10 +159,13 @@ final class MenuMisiones {
 		return t;
 	}
 
-	/** El paisaje, a la derecha de la frase: las dos primeras columnas, a medio ver. */
+	/** El paisaje, a la derecha de la frase: las dos primeras columnas, a medio ver. Con una frase larga no se dibuja: se quedaría en un retal. */
 	private static MutableComponent paisaje(String escena, double desde) {
 		JsonArray luces = PAISAJES.datos.getAsJsonObject("escenas").getAsJsonArray(escena);
 		int x = PAISAJES.datos.get("x").getAsInt(), paso = PAISAJES.datos.get("columna").getAsInt(), n = luces.get(0).getAsString().length(), primera = Math.clamp((int) Math.ceil((desde - x) / paso), 0, n);
+		if (n - primera < 6) {
+			return Component.empty();
+		}
 		StringBuilder s = new StringBuilder();
 		for (int c = primera; c < n; c++) {
 			s.append(luces.get(Math.min(c - primera, luces.size() - 1)).getAsString().charAt(c)).append(Lamina.mover(-1));

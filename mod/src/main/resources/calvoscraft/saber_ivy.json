@@ -998,6 +998,11 @@
  "respuesta": "Escribe \"/perfil\": la pestaña «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas, tus amigos y los ajustes.",
  "bedrock": "Agáchate y abre el inventario, o escribe \"/perfil\": «Hoy» muestra las tareas pendientes y «Progreso», tus logros. Arriba ves tu rango de vecino. También tienes ahí tus parcelas, las tiendas y tus amigos."},
 
+{"id": "progresos", "tema": "qué hay que hacer en cada progreso",
+ "preguntas": ["qué hay que hacer en un progreso", "cómo consigo un progreso", "ver los progresos de minecraft", "cuánto paga un progreso", "qué progresos me faltan"],
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página. Haz clic en uno para ver qué hay que hacer y cuánto paga: 20, 50 o 150 monedas, la primera vez.",
+ "bedrock": "Escribe \"/perfil\", entra en «Progreso» y «Progresos» y elige una página: cada uno dice qué hay que hacer y cuánto paga, 20, 50 o 150 monedas la primera vez."},
+
 {"id": "monedas", "tema": "ganar monedas",
  "preguntas": ["cómo consigo monedas", "cómo gano dinero", "ganar monedas rápido", "cómo me hago rico", "conseguir dinero", "farmear monedas"],
  "respuesta": ["Recoge mi regalo diario, completa el encargo del día ({encargo} monedas), ayuda a los vecinos con sus misiones y recados, juega en \"/juegos\" y vende a Candela en el Mercado. Las demás formas están en \"/monedas ganar\".", "Lo más rápido: el regalo y el encargo del día, que te doy yo en la plaza. Después, las misiones y los recados de los vecinos, los juegos de \"/juegos\" y vender a Candela. La lista completa está en \"/monedas ganar\".", "Dentro de la ciudad: mi regalo, el encargo del día, los vecinos, los Juegos del Calvo y construir en tu parcela. Fuera: los lugares, los jefes de mazmorra, los cabecillas y el globo de carga. La lista completa está en \"/monedas ganar\"."]},
