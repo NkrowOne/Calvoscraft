@@ -739,6 +739,7 @@ public final class Perfil {
 		if (Formularios.usa(j) && todos.stream().anyMatch(id -> Amistades.enLinea(yo, id))) {
 			otros.add(opcion(Forma.AZULEJO, "amigos", "filled_map", "Enviar mi ubicación", "A tus amigos en línea", "/amigos ubicacion"));
 		}
+		otros.add(opcion(Forma.AZULEJO, Invitados.FIGURA, "writable_book", Invitados.TITULO, Invitados.resumen(yo), Invitados.ABRIR));
 		otros.add(opcion(Forma.AZULEJO, "parcela", "oak_fence_gate", "Permisos", "Quién construye contigo", Permisos.ABRIR));
 		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		otros.add(opcion(Forma.AZULEJO, "monedas", "gold_ingot", MenuEnvios.MONEDAS, "A otro jugador", "/pagar"));

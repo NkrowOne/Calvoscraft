@@ -51,6 +51,7 @@ import gg.calvos.craft.juego.Fiesta;
 import gg.calvos.craft.juego.Fiestas;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Inmobiliaria;
+import gg.calvos.craft.juego.Invitados;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
@@ -315,6 +316,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Monumento.tick(s);
 			TumbasCerca.tick(s);
 			Recompensas.tick(s);
+			Invitados.tick(s);
 			Rango.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);

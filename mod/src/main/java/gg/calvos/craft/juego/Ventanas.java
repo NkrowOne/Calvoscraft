@@ -253,7 +253,7 @@ public final class Ventanas {
 		return new StaticAction(new ClickEvent.OpenUrl(URI.create(url)));
 	}
 
-	private static Action propia(Identifier id) {
+	static Action propia(Identifier id) {
 		return new CustomAll(id, Optional.empty());
 	}
 
@@ -325,6 +325,9 @@ public final class Ventanas {
 			principal(boton("chest", "&d&lConocer a Ivy", "&7Sigue la flecha hasta ella: está en esta plaza", 210, null)),
 			boton("compass", "&6&lIr por libre", "&7Tu pasaporte te espera en «Mi perfil»", 210, orden("/pasaporte libre"))
 		));
+		if (Invitados.puedeDecirlo(j.getUUID())) {
+			botones.add(boton("player_head", "&fMe ha invitado un amigo", "&7Ganaréis un premio los dos", 210, orden(Invitados.DECIR)));
+		}
 		if (Modpack.de(j) == Modpack.Estado.NO) {
 			botones.add(boton("", null, 2, null)); // Las ventanas no admiten huecos entre botones. Este mide lo que los dos bordes transparentes de su textura: no se ve.
 			botones.add(new ActionButton(

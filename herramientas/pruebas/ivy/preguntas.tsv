@@ -112,6 +112,10 @@ paquetes_envios	como se si ha recogido el paquete
 paquetes_envios	quiero recuperar un paquete que envie
 permisos	como meto a un amigo en mi parcela
 amigos	como añado amigos
+amigos_invitar	que gano si traigo a un amigo al servidor
+amigos_invitar	hay premio por invitar amigos al servidor
+amigos_invitado	me ha invitado un amigo donde lo digo
+telefono_lata	que es el telefono de lata
 permisos	quiero que mi colega pueda construir conmigo
 permisos_quitar	como echo a un amigo de la parcela
 permisos_quitar	como le quito el permiso de construir

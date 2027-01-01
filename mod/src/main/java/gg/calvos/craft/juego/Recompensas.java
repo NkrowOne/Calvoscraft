@@ -18,6 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
@@ -178,6 +179,32 @@ public final class Recompensas {
 			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
 			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo(m, pieza.modelo)));
 		} else {
+			i.remove(DataComponents.MAX_DAMAGE);
+			i.remove(DataComponents.DAMAGE);
+			i.remove(DataComponents.ENCHANTABLE);
+		}
+		return i;
+	}
+
+	/**
+	 * Algo personal que se lleva en la cabeza. No protege, no se vende y solo lo puede llevar su dueño.
+	 * @param nombre con su color delante; @param liso el del gorro de cuero que recibe quien no ve los modelos propios
+	 */
+	static ItemStack gorro(ServerPlayer j, String nombre, String motivo, String modelo, int liso) {
+		boolean dibujado = PaqueteRecursos.tiene(j) || Bedrock.es(j);
+		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.LEATHER_HELMET);
+		i.set(DataComponents.ITEM_NAME, Texto.de(nombre));
+		i.set(DataComponents.LORE, new ItemLore(List.of(
+			Botonera.linea("&7De &f" + j.getGameProfile().name()), Botonera.linea("&7" + motivo), Botonera.linea("&7Úsalo en la mano para ponértelo")
+		)));
+		marcar(j, i);
+		i.set(DataComponents.MAX_STACK_SIZE, 1);
+		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		if (dibujado) {
+			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
+			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, modelo));
+		} else {
+			i.set(DataComponents.DYED_COLOR, new DyedItemColor(liso));
 			i.remove(DataComponents.MAX_DAMAGE);
 			i.remove(DataComponents.DAMAGE);
 			i.remove(DataComponents.ENCHANTABLE);

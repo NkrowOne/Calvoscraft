@@ -23,26 +23,20 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.ItemLore;
-import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -647,28 +641,22 @@ public final class Fiestas {
 		return TODAS.stream().flatMap(f -> f.ediciones.stream().map(e -> new Cual(f, e))).filter(c -> c.clave().equals(clave)).findFirst().orElseThrow();
 	}
 
-	/** Quien no ve los modelos propios recibe un gorro de cuero de su color. No protege, no se vende y solo lo puede llevar su dueño. */
 	private static ItemStack objeto(ServerPlayer j, Cual c) {
 		Objeto o = c.edicion.objeto;
-		boolean dibujado = PaqueteRecursos.tiene(j) || Bedrock.es(j);
-		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.LEATHER_HELMET);
-		i.set(DataComponents.ITEM_NAME, Texto.de("&d" + o.nombre));
-		i.set(DataComponents.LORE, new ItemLore(List.of(
-			Botonera.linea("&7De &f" + j.getGameProfile().name()), Botonera.linea("&7" + o.motivo), Botonera.linea("&7Úsalo en la mano para ponértelo")
-		)));
-		Recompensas.marcar(j, i);
-		i.set(DataComponents.MAX_STACK_SIZE, 1);
-		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-		if (dibujado) {
-			i.set(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setSwappable(true).build());
-			i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, o.modelo));
-		} else {
-			i.set(DataComponents.DYED_COLOR, new DyedItemColor(Integer.parseInt(o.liso.substring(1), 16)));
-			i.remove(DataComponents.MAX_DAMAGE);
-			i.remove(DataComponents.DAMAGE);
-			i.remove(DataComponents.ENCHANTABLE);
-		}
-		return i;
+		return Recompensas.gorro(j, "&d" + o.nombre, o.motivo, o.modelo, Integer.parseInt(o.liso.substring(1), 16));
+	}
+
+	/** Lo que se gana en una, para la colección. @param fiesta «Carnaval 2027» */
+	record Premio(String nombre, String modelo, String motivo, String fiesta, boolean ganado, Function<ServerPlayer, ItemStack> objeto, Consumer<ServerPlayer> abrir) {
+	}
+
+	/** Los que tiene y el de la fiesta que hay ahora: los demás ya no se pueden conseguir. */
+	static List<Premio> premios(UUID id) {
+		Cual ahora = hoy();
+		return TODAS.stream().flatMap(f -> f.ediciones.stream().map(e -> new Cual(f, e))).filter(c -> c.equals(ahora) || c.terminada(id)).map(c -> {
+			Objeto o = c.edicion.objeto;
+			return new Premio(o.nombre, o.modelo, o.motivo, c.fiesta.nombre + " " + c.edicion.anio, c.terminada(id), j -> objeto(j, c), j -> portada(j, c.fiesta));
+		}).toList();
 	}
 
 	/** Los que ha ganado y ha perdido. */

@@ -33,7 +33,7 @@ public final class Ordenes {
 	);
 	/** Partes que funcionan sin salir en la lista. */
 	private static final Map<String, Set<String>> PARTES_OCULTAS = Map.ofEntries(
-		Map.entry("contrarreloj", Set.of("ver", "volver")), Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
+		Map.entry("contrarreloj", Set.of("ver", "volver")), Map.entry(Recorrido.CLAVE, Set.of("guiar", "luego", "libre", "trompeta")), Map.entry("parcela", Set.of("ir", "ver", "quedarme", "amigo", "gusta")), Map.entry("amigos", Set.of("ficha", "pagina", "cancelar", "esconder", "sitio", "contestar", "colgar", "seguir", "ubicacion", "invitado")), Map.entry("monedas", Set.of("enviar")), Map.entry("skin", Set.of("set", "clear", "reset", "refresh")),
 		Map.entry("musica", Set.of("grabar", "subida")), Map.entry("mercado", Set.of("precio", "pedido", "encargo", "entregar", "recoger", "cancelar")), Map.entry("misiones", Set.of("entregar", "camino", "aceptar", "tienda")),
 		Map.entry("taller", Set.of("bazar", "complementos", "reparar", "grabar", "borrar", "comprar", "comprado", "quitar", "ver", "poner", "objeto", "recuperar", "espalda", "aspecto", "materiales", "canjear", "canjeado")), Map.entry("comida", Set.of("comprar")), Map.entry("instrumentos", Set.of("ver", "probar", "oir")), Map.entry("paquetes", Set.of("ver", "recuperar", "mision")), Map.entry("casino", Set.of("girar", "jugar", "megaloot", "veta", "caida")), Map.entry("fiesta", Set.of("pase", "bebida", "votar", "bailar", "marcas")), Map.entry("recetas", Set.of("tema")), Map.entry("polymer", Set.of("creative")), Map.entry("account", Set.of("changePassword"))
 	);
@@ -53,7 +53,7 @@ public final class Ordenes {
 		}) {
 			VISIBLES.put(nombre, Set.of());
 		}
-		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa"));
+		VISIBLES.put("amigos", Set.of("añadir", "aceptar", "rechazar", "quitar", "llamar", "mapa", "invitar"));
 		VISIBLES.put("contrarreloj", Set.of("tejados", "rio", "marcas", "salir"));
 		VISIBLES.put("parcela", Set.of("permisos", "lista", "libres", "ambiente", "fotos", "visitar", "pasear", "reclamar", "info", "opciones", "restaurar", "dejar"));
 		VISIBLES.put("musica", Set.of("mias", "subir", "borrar", "eliminar"));
@@ -79,6 +79,7 @@ public final class Ordenes {
 		costumbre("base", "bases", "proteger", "proteccion", "protector", "torreta", "torretas", "atril", "centinela");
 		costumbre("amigos", "amigo", "amistad", "amistades", "solicitudes", "friend", "friends");
 		costumbre("amigos llamar", "llamar", "llamada", "telefono", "call");
+		costumbre("amigos invitar", "invitados", "invitado", "traeaunamigo", "referidos", "referido", "refer", "padrino", "apadrinar");
 		costumbre("juegos invitar", "invitar", "invitacion", "invite");
 		costumbre("parcela permisos", "permisos", "permiso", "permitir", "trust");
 		costumbre("creativo", "creative", "gmc", "construccion");

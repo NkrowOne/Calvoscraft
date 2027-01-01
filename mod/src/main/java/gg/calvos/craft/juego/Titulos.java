@@ -33,7 +33,7 @@ final class Titulos {
 			case "baul", "coleccion", "titulos", "gorros", "auras", "entradas", "sastreria" -> 0x7A4BB4;
 			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
-			case "amigos", "gestos", "ivy", "bazar" -> 0x9E426B;
+			case "amigos", "gestos", "ivy", "bazar", Invitados.FIGURA -> 0x9E426B;
 			case Paqueteria.FIGURA -> 0xA8703A;
 			case "tumba" -> 0x2D3975;
 			case "taller", "ajustes", "campana", "skin", "candado", "cuentas", "servidor", "mazo", "escudo", "actualizar", "arsenal", Recetas.FIGURA -> 0x2B7380;
@@ -46,7 +46,7 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera" -> "feria";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera", Invitados.FIGURA -> "feria";
 			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA, Contrarreloj.FIGURA -> "ciudad";
@@ -107,6 +107,7 @@ final class Titulos {
 			case "Clasificación de combates", MenuJuegos.CLASIFICACION -> "clasificacion";
 			case Rango.TITULO -> "titulos";
 			case MenuAmigos.TITULO, MenuAmigos.ANADIR, "Jugadores" -> "amigos";
+			case Invitados.TITULO, Invitados.QUIEN -> Invitados.FIGURA;
 			case "Ir con alguien" -> "viaje";
 			case Baul.AMPLIAR -> "baul";
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
@@ -153,6 +154,7 @@ final class Titulos {
 				: t.equals("¿Seguro que quieres eliminarla?") || t.equals("¿Seguro que quieres borrar la grabación?") ? "musica"
 				: t.equals("¿Seguro que quieres retirar tu obra?") ? "concurso"
 				: t.startsWith("¿Seguro que quieres quitar a ") || t.startsWith(MenuAmigos.TITULO + " · ") ? "amigos"
+				: t.startsWith("¿Te ha invitado ") ? Invitados.FIGURA
 				: t.startsWith("¿Seguro que quieres retirar el permiso a ") ? "parcela"
 				: t.startsWith("Paquete ") || t.startsWith("¿Seguro que quieres recuperar el paquete ") ? Paqueteria.FIGURA
 				: t.startsWith("Base de ") || t.equals("¿Seguro que quieres retirar el Centinela?") ? "base"

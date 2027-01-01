@@ -69,6 +69,7 @@ final class MenuAmigos {
 				}
 			}));
 		l.then(parte("añadir", MenuAmigos::pedir).executes(c -> Comandos.con(c, (j, x) -> Buscador.abrir(j, A_QUIEN, "", null))));
+		l.then(Invitados.invitar()).then(Invitados.invitado());
 		return l.then(
 			literal("quitar").then(
 				argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES).executes(c -> Comandos.con(c, MenuAmigos::preguntar))
@@ -181,6 +182,7 @@ final class MenuAmigos {
 		if (!enviadas.isEmpty()) {
 			botones.addAll(Ventanas.grupo("Sin respuesta", enviadas.stream().limit(ENVIADAS).map(id -> persona(id, "&7", "Le has enviado una solicitud")).toList()));
 		}
+		otros.add(boton("writable_book", "&e" + Invitados.TITULO, "&7Ganáis un premio los dos", 220, orden(Invitados.ABRIR)));
 		otros.add(boton("oak_fence_gate", "&bPermisos", "&7Quién puede construir contigo", 220, orden(Permisos.ABRIR)));
 		if (!todos.isEmpty()) {
 			boolean oculto = Amigos.oculto(j);

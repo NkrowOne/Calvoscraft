@@ -7,10 +7,14 @@
    "apartados": [
     {
      "icono": "player_head",
-     "dibujo": "amigos",
+     "dibujo": "latas",
      "titulo": "Trae a un amigo",
      "cambios": [
-      "Pendiente."
+      "Invita a alguien que todavía no conozca CalvosCraft: cuando juegue &etres horas&f, ganáis un premio los dos.",
+      "Recibís &e¤500&f cada uno y el título &e«Uña y carne»&f. Puedes cobrar por cinco amigos al mes.",
+      "Además, un teléfono de lata a juego para la cabeza: el tuyo es naranja y el de tu amigo, azul. Si los lleváis puestos, os une un cordel al estar cerca.",
+      "Envíale la dirección, &eminecraft.calvos.gg&f. Cuando entre, debe elegir «Me ha invitado un amigo» y escribir tu nombre.",
+      "Escribe &e/amigos invitar&f para ver cuánto ha jugado cada uno."
      ]
     },
     {

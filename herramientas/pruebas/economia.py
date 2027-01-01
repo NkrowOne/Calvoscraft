@@ -68,6 +68,7 @@ GUARDIA_GRUPO, MINUTOS_GUARDIA = GUARDIA * numero("Guardia.java", "EN_GRUPO"), 6
 # La contrarreloj, a cualquier hora y a solas: la primera carrera de cada día, dentro del máximo diario de los juegos, y las medallas de cada recorrido, una sola vez.
 CRONO_DIA, MINUTOS_CRONO = numero("Contrarreloj.java", "PAGA_DIA"), 2.5
 MEDALLAS = sum(int(n) for n in todos("Contrarreloj.java", r'(?:BRONCE|PLATA|ORO)\("[^"]+", "[^"]+", "[^"]+", (\d+)\)', 3))
+INVITAR, INVITADOS = numero("Invitados.java", "PAGA"), numero("Invitados.java", "TOPE")
 RECORRIDOS = len(json.loads((RAIZ / "mod/src/main/resources/calvoscraft/contrarreloj.json").read_text(encoding="utf-8"))["recorridos"])
 # Con dos o tres conectados: no hay torneo ni, con dos, esbirros; cada partida que se vota paga la mitad y el resto del rato se juega a la guardia.
 MINUTOS_PARTIDA = 5
@@ -334,6 +335,7 @@ def principal():
         tiradas, calvomatica = tiradas_de_rango(), numero("Calvomatica.java", "PRECIO")
         print(f"Una sola vez, los rangos de vecino: {tiradas} tiradas gratis de la Calvomática, que valen {tiradas * calvomatica}.\n")
         print(f"Una sola vez, las medallas de la contrarreloj: {MEDALLAS * RECORRIDOS}, las tres de los {RECORRIDOS} recorridos.\n")
+        print(f"Por traer a un amigo que juegue tres horas: {INVITAR} para cada uno, por {INVITADOS} amigos al mes como máximo.\n")
         print("## Lo permanente que hay a la venta\n")
         suma = permanentes()
         tabla(["Grupo", "Suma"], [[k, v] for k, v in suma.items()] + [["**Total**", sum(suma.values())]])

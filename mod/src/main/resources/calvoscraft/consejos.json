@@ -6,6 +6,7 @@
  {"texto": "Vota el próximo juego y participa en él. Con &e/juegos &fsabrás cuándo es la votación.", "boton": "Ver juegos", "orden": "/juegos"},
  {"texto": "Si mueres, tus objetos te esperan en tu tumba. Los 8 primeros minutos, solo puedes abrirla tú."},
  {"texto": "Envía una solicitud de amistad con &e/amigos&f. Cuando la acepten, os veréis en el mapa.", "boton": "Añadir", "orden": "/amigos añadir"},
+ {"texto": "Trae a un amigo a CalvosCraft. Cuando juegue tres horas, ganáis un premio los dos.", "boton": "Ver cómo", "orden": "/amigos invitar"},
  {"texto": "Elige quién construye en tus parcelas y en tus bases con &e/parcela permisos&f.", "boton": "Elegir", "orden": "/parcela permisos"},
  {"texto": "Mantén pulsada la &eX &fpara hablar por voz con quien esté cerca.", "solo": "modpack"},
  {"texto": "Candela compra objetos distintos cada día. Encuentra su puesto con &e/mercado&f."},

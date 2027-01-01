@@ -1524,6 +1524,30 @@ class Retratada(Mini):
 
 
 @icono
+def latas():
+    """Dos latas unidas por un cordel, el teléfono de «Trae a un amigo»."""
+    m = Mini(25, 20, 16)
+    CORDEL = (240, 218, 166)
+    def lata(x, y, z, color, grados):
+        g = dict(gira=(0, 0, grados), centro=(x, y + 5, z))
+        for w, d in ((4.6, 2.4), (2.4, 4.6), (3.7, 3.7)):
+            for y0, y1, tono, r in ((0, 1, HIERRO, 0.3), (1, 3.6, color, 0), (3.6, 5.8, CREMA, 0), (5.8, 8.6, color, 0), (8.6, 9.6, HIERRO, 0.3)):
+                m.caja(x - w - r, y + y0, z - d - r, x + w + r, y + y1, z + d + r, tono, **g)
+            m.caja(x - w + 0.7, y + 9.5, z - d + 0.7, x + w - 0.7, y + 9.7, z + d - 0.7, PIEDRA2, **g)
+        m.caja(x - 0.9, y + 9.6, z - 0.9, x + 0.9, y + 10.8, z + 0.9, CORDEL, **g)
+    lata(-6.4, 0, -1, (244, 128, 36), 12)
+    lata(6.4, 4.6, 2, (48, 136, 238), -12)
+    # El cordel va de una tapa a la otra, con comba.
+    a, b, n = (-8.6, 10.4, -1), (8.8, 15, 2), 14
+    puntos = [tuple(p + (q - p) * k / n for p, q in zip(a, b)) for k in range(n + 1)]
+    puntos = [(x, y + 20 * (k / n) * (1 - k / n) * (0.9 if k <= n else 1), z) for k, (x, y, z) in enumerate(puntos)]
+    for (x0, y0, z0), (x1, y1, z1) in zip(puntos, puntos[1:]):
+        largo, c = math.hypot(x1 - x0, y1 - y0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+        m.caja(c[0] - largo / 2 - 0.2, c[1] - 0.5, c[2] - 0.5, c[0] + largo / 2 + 0.2, c[1] + 0.5, c[2] + 0.5, CORDEL, gira=(0, 0, math.degrees(math.atan2(y1 - y0, x1 - x0))), centro=c, liso=True)
+    return m
+
+
+@icono
 def lola():
     return Retratada("lola")
 

@@ -265,6 +265,13 @@ public final class Parcelas {
 		int activo = -1;
 		/** El momento de su primera entrada, en milisegundos, o 0 si aún no se ha mirado (ver Antiguedad). */
 		long alta;
+		/** Quién le habló del servidor, o null, si ya se ha cobrado por ello y si se le ha preguntado al entrar; y a quiénes ha traído, con el momento en que cobró por cada uno, o 0. Los teléfonos de lata, un bit por color: ganados y recibidos (ver Invitados). */
+		UUID invitador;
+		boolean invitadorPagado;
+		boolean invitadoPreguntado;
+		Map<UUID, Long> invitados = new HashMap<>();
+		int latas;
+		int latasDadas;
 		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
 		int entregadas;
 		/** Lo que ha pagado y lo que ha cobrado por artículos y encargos de otros jugadores en {@link #diaTratos} (ver Traspasos). */

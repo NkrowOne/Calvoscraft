@@ -3283,7 +3283,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/libro.png",
+   "file": "calvoscraft:gui/boton/latas.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3292,7 +3292,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/mapa_correo.png",
+   "file": "calvoscraft:gui/boton/libro.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3301,7 +3301,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/mapa_mensaje.png",
+   "file": "calvoscraft:gui/boton/mapa_correo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3310,7 +3310,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/mazo.png",
+   "file": "calvoscraft:gui/boton/mapa_mensaje.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3319,7 +3319,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/mercado.png",
+   "file": "calvoscraft:gui/boton/mazo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3328,7 +3328,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/molino.png",
+   "file": "calvoscraft:gui/boton/mercado.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3337,7 +3337,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/monedas.png",
+   "file": "calvoscraft:gui/boton/molino.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3346,7 +3346,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/musica.png",
+   "file": "calvoscraft:gui/boton/monedas.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3355,7 +3355,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/noria.png",
+   "file": "calvoscraft:gui/boton/musica.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3364,7 +3364,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/novedades.png",
+   "file": "calvoscraft:gui/boton/noria.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3373,7 +3373,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/paquetes.png",
+   "file": "calvoscraft:gui/boton/novedades.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3382,7 +3382,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/parcela.png",
+   "file": "calvoscraft:gui/boton/paquetes.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3391,7 +3391,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/parcela_grande.png",
+   "file": "calvoscraft:gui/boton/parcela.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3400,7 +3400,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/parcela_mediana.png",
+   "file": "calvoscraft:gui/boton/parcela_grande.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3409,7 +3409,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/pasaporte.png",
+   "file": "calvoscraft:gui/boton/parcela_mediana.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3418,7 +3418,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/perfil.png",
+   "file": "calvoscraft:gui/boton/pasaporte.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3427,7 +3427,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/poste.png",
+   "file": "calvoscraft:gui/boton/perfil.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3436,7 +3436,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/progresos.png",
+   "file": "calvoscraft:gui/boton/poste.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3445,7 +3445,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/pueblo.png",
+   "file": "calvoscraft:gui/boton/progresos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3454,7 +3454,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/recetas.png",
+   "file": "calvoscraft:gui/boton/pueblo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3463,7 +3463,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/regalo.png",
+   "file": "calvoscraft:gui/boton/recetas.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3472,7 +3472,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/registro.png",
+   "file": "calvoscraft:gui/boton/regalo.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3481,7 +3481,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/reloj.png",
+   "file": "calvoscraft:gui/boton/registro.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3490,7 +3490,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/roble.png",
+   "file": "calvoscraft:gui/boton/reloj.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3499,7 +3499,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/ruleta.png",
+   "file": "calvoscraft:gui/boton/roble.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3508,7 +3508,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/salvaje.png",
+   "file": "calvoscraft:gui/boton/ruleta.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3517,7 +3517,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/sastreria.png",
+   "file": "calvoscraft:gui/boton/salvaje.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3526,7 +3526,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/servidor.png",
+   "file": "calvoscraft:gui/boton/sastreria.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3535,7 +3535,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/skin.png",
+   "file": "calvoscraft:gui/boton/servidor.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3544,7 +3544,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/taller.png",
+   "file": "calvoscraft:gui/boton/skin.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3553,7 +3553,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/tesoro.png",
+   "file": "calvoscraft:gui/boton/taller.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3562,7 +3562,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/titulos.png",
+   "file": "calvoscraft:gui/boton/tesoro.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3571,7 +3571,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/trompeta.png",
+   "file": "calvoscraft:gui/boton/titulos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3580,7 +3580,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/tumba.png",
+   "file": "calvoscraft:gui/boton/trompeta.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3589,7 +3589,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/vecinos.png",
+   "file": "calvoscraft:gui/boton/tumba.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3598,7 +3598,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/veintiuna.png",
+   "file": "calvoscraft:gui/boton/vecinos.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3607,7 +3607,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/venta.png",
+   "file": "calvoscraft:gui/boton/veintiuna.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3616,7 +3616,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:gui/boton/viaje.png",
+   "file": "calvoscraft:gui/boton/venta.png",
    "height": 16,
    "ascent": 12,
    "chars": [
@@ -3625,11 +3625,20 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:gui/boton/viaje.png",
+   "height": 16,
+   "ascent": 12,
+   "chars": [
+    "\ue530"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:gui/lista/corona.png",
    "height": 11,
    "ascent": 9,
    "chars": [
-    "\ue530"
+    "\ue531"
    ]
   },
   {
@@ -3638,7 +3647,7 @@
    "height": 9,
    "ascent": 8,
    "chars": [
-    "\ue531"
+    "\ue532"
    ]
   }
  ]

@@ -793,6 +793,18 @@
  "respuesta": "Escribe \"/amigos\" y envíale una solicitud, o búscalo en el mapa (tecla M) con tres letras de su nombre. Cuando la acepte, os veréis en el mapa y podréis enviaros sitios. Las solicitudes que recibes también están en \"/amigos\".",
  "bedrock": "Escribe \"/amigos\" y envíale una solicitud: basta con tres letras de su nombre. Si no está en línea, la verá al entrar. Las solicitudes que recibes también están en \"/amigos\"."},
 
+{"id": "amigos_invitar", "tema": "traer a un amigo al servidor",
+ "preguntas": ["qué gano si traigo a un amigo", "premio por invitar a un amigo al servidor", "qué gano si invito a gente nueva", "cuánto dan por traer amigos", "hay recompensa por invitar amigos", "programa de referidos"],
+ "respuesta": "Envíale la dirección, minecraft.calvos.gg. Al entrar, debe decir que lo has invitado tú. Cuando juegue tres horas, ganáis los dos 500 monedas, un título y un teléfono de lata a juego. Lo ves en \"/amigos invitar\"."},
+
+{"id": "amigos_invitado", "tema": "decir quién te ha invitado",
+ "preguntas": ["cómo digo quién me ha invitado", "dónde pongo el nombre de quien me invitó", "he venido por un amigo", "se me olvidó decir quién me invitó"],
+ "respuesta": "Escribe \"/amigos invitar\", elige «Me ha invitado un amigo» y busca su nombre. Puedes hacerlo en tus siete primeros días, antes de jugar tres horas."},
+
+{"id": "telefono_lata", "tema": "el teléfono de lata",
+ "preguntas": ["qué es el teléfono de lata", "cómo consigo el teléfono de lata", "para qué sirve el teléfono de lata", "he perdido el teléfono de lata", "título uña y carne"],
+ "respuesta": "Es un adorno para la cabeza que se gana, con el título «Uña y carne», al traer a un amigo o al venir con él. Si los dos lo lleváis puesto, os une un cordel al estar cerca. Si lo pierdes, recupéralo en \"/amigos invitar\"."},
+
 {"id": "amigos_quitar", "tema": "quitar a un amigo",
  "preguntas": ["cómo quito a un amigo", "eliminar a un amigo", "borrar a un amigo de la lista", "dejar de ser amigos", "cancelar una solicitud de amistad", "rechazar una solicitud de amistad"],
  "respuesta": "Escribe \"/amigos\", haz clic en su nombre y pulsa «Quitar de mis amigos». Si además puede construir contigo, retírale el permiso con \"/parcela permisos\"."},
