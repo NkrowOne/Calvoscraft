@@ -129,7 +129,7 @@ public final class Ordenes {
 		costumbre("rumor", "rumores", "rumordeldia", "pista", "pistas");
 		costumbre("descubrir mazmorra", "mazmorra", "mazmorras", "dungeon");
 		costumbre("ir", "tp", "teleport", "viajar");
-		costumbre("traer", "invitar", "tph");
+		costumbre("traer", "tph");
 		costumbre("mensaje", "susurrar", "privado", "dm", "whisper");
 		costumbre("responder", "reply");
 		costumbre("correo", "carta", "buzon");
