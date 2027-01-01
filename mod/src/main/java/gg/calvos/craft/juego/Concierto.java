@@ -57,18 +57,18 @@ final class Concierto {
 	/** La fuerza de quien toca sin el modpack, que no la elige, y lo que suena la mano izquierda de un acordeón al lado de la derecha. */
 	private static final byte FUERZA = 80;
 	private static final float IZQUIERDA = .55F;
-	/** Cada cuántos tics da un golpe la percusión de quien lo mantiene pulsado sin el modpack, cada cuántos se ve una nota de color y lo que dura grabado un redoble. */
-	private static final int REPITE = 4, SE_VE = 4, REDOBLE = 9;
+	/** Cada cuántos tics da un golpe la percusión de quien lo mantiene pulsado sin el modpack, cada cuántos se ve una nota de color, cuánto hay que esperar para repetir un redoble grabado y lo que dura un pitido. */
+	private static final int REPITE = 4, SE_VE = 4, REDOBLE = 9, PITIDO = 10;
 	/** Cada cuántos tics vuelve a coger el teclado electrónico quien lo toca: así lo ve en sus manos también quien llega después. */
 	private static final int SUJETA = 40;
-	/** A partir de cuántos grados hacia arriba o hacia abajo se da el otro golpe. */
+	/** A partir de cuántos grados hacia arriba o hacia abajo se da con las dos manos. */
 	private static final float APARTA = 30;
 	/** Cómo mueve el brazo en cada golpe, para quien no lleva el modpack. */
 	private static final SwingAnimation GOLPEA = new SwingAnimation(SwingAnimationType.WHACK, 5);
 
 	private static final class Musico {
 		final String clave;
-		/** La nota que suena, o -1; y, sin el modpack, lo que ha elegido con la vista. */
+		/** La nota que suena, o -1; y, sin el modpack, lo que ha elegido con la vista o, en la percusión, los tics que lleva pulsado. */
 		int n = -1, elige = -1;
 		/** La nota a la que se está deslizando, o -1, y cuándo se dará por buena. */
 		int va = -1, llega;
@@ -79,8 +79,8 @@ final class Concierto {
 		/** Cuánto va el reloj de su juego por delante del de aquí, en milésimas. */
 		int desfase;
 		int segundo, gestos;
-		/** Cuándo se ha visto la última nota: un rasgueo cuenta como una. Y, en la percusión, cuándo sonó el último redoble grabado y con qué mano toca. */
-		int visto, redobla, mano;
+		/** Cuándo se ha visto la última nota: un rasgueo cuenta como una. Y, en la percusión, cuándo sonó el último redoble grabado y con qué mano ha dado el último golpe. */
+		int visto, redobla, mano = Percusion.ARRIBA;
 		/** La grabación que oyen los que no llevan el modpack, para poder pararla. */
 		Identifier suena;
 
@@ -180,7 +180,8 @@ final class Concierto {
 		v.vista = true;
 		v.hasta = ahora() + CLIC;
 		if (t.manera() == Timbre.Manera.GOLPES) {
-			golpear(j, v);
+			v.elige = 0;
+			golpear(j, v, true);
 			return false;
 		}
 		int n = elige(j, t, true);
@@ -191,11 +192,17 @@ final class Concierto {
 		return false;
 	}
 
-	/** Un golpe de quien no lleva el modpack: con una mano y con la otra o, si mira muy arriba o muy abajo, el más seco. */
-	private static void golpear(ServerPlayer j, Musico v) {
-		boolean seco = Math.abs(j.getXRot()) > APARTA && (v.clave.equals("tambor") || v.clave.equals("pandereta"));
-		v.mano = 1 - v.mano;
-		sonar(j, v, List.of(new Gesto(0, Instrumento.NOTA, (byte) (seco ? Percusion.AMBOS : v.mano), FUERZA, (byte) 0)), ahora() * 50);
+	/** Un golpe de quien no lleva el modpack: con una mano y con la otra, o con las dos. Un silbato solo se toca de una manera. @param clic si acaba de pulsar */
+	private static void golpear(ServerPlayer j, Musico v, boolean clic) {
+		boolean mira = Math.abs(j.getXRot()) > APARTA;
+		boolean dos = switch (v.clave) {
+			case "tambor" -> mira;
+			case "pandereta" -> clic || mira;
+			case "castanuelas" -> clic;
+			default -> false;
+		};
+		v.mano = v.clave.equals("silbato") ? Percusion.ABAJO : 1 - v.mano;
+		sonar(j, v, List.of(new Gesto(0, Instrumento.NOTA, (byte) (dos ? Percusion.AMBOS : v.mano), FUERZA, (byte) 0)), ahora() * 50);
 	}
 
 	/** Al empezar la prueba de uno de teclas, se abre ya: los segundos cuentan. */
@@ -322,10 +329,12 @@ final class Concierto {
 		int t = 0;
 		for (Compas.Golpe g : m.golpes()) {
 			boolean dura = silbato || g.que() == Percusion.REDOBLE;
-			if (dura && t + g.suena() == tic) {
+			int va = tic - t;
+			if (dura && va == g.suena()) {
 				gestos.addFirst(silbato ? calla(0) : new Gesto(0, Instrumento.SUELTA, g.que(), (byte) 0, (byte) 0));
 			}
-			if (t == tic) {
+			// Un pitido largo, para quien no lleva el modpack, son varios seguidos.
+			if (va == 0 || silbato && va > 0 && va < g.suena() && va % PITIDO == 0) {
 				gestos.add(new Gesto(0, Instrumento.NOTA, g.que(), (byte) (g.fuerte() ? FUERZA * 5 / 4 : FUERZA * 3 / 4), (byte) 0));
 			}
 			t += g.dura();
@@ -498,20 +507,33 @@ final class Concierto {
 
 	/** Un golpe de la percusión. El roce solo lo oyen quienes llevan el modpack. */
 	private static void golpe(ServerPlayer j, Musico v, List<ServerPlayer> sin, Gesto g, float volumen) {
+		boolean silbato = v.clave.equals("silbato");
 		if (g.que() == Instrumento.CALLA) {
 			v.n = -1;
 			v.hasta = v.propia ? ahora() + BAJA : v.hasta;
+			if (silbato && v.suena != null) {
+				// Un golpe se deja sonar; un pitido acaba cuando se deja de soplar.
+				sin.stream().filter(q -> PaqueteRecursos.tiene(q) || Bedrock.es(q)).forEach(q -> q.connection.send(new ClientboundStopSoundPacket(v.suena, SoundSource.RECORDS)));
+				v.suena = null;
+				v.redobla = 0;
+			}
 			return;
 		}
 		if (g.que() != Instrumento.NOTA || g.n() > Percusion.REDOBLE) {
 			return;
 		}
-		boolean dura = g.n() == Percusion.REDOBLE || v.clave.equals("silbato");
+		if (g.n() == Percusion.AMBOS && v.clave.equals("castanuelas")) {
+			// Cada mano tiene su grabación.
+			golpe(j, v, sin, new Gesto(g.hace(), g.que(), (byte) Percusion.ABAJO, g.fuerza(), g.dobla()), volumen);
+			golpe(j, v, sin, new Gesto(g.hace(), g.que(), (byte) Percusion.ARRIBA, g.fuerza(), g.dobla()), volumen);
+			return;
+		}
+		boolean dura = silbato || g.n() == Percusion.REDOBLE;
 		v.n = g.n();
 		if (!dura || ahora() - v.redobla >= REDOBLE) {
 			v.redobla = dura ? ahora() : v.redobla;
 			grabada(j, v, sin, Timbre.de(v.clave).sonido(g.n(), j.getRandom().nextBoolean() ? 'a' : 'b'), 1, Math.min(volumen, volumen * 2.15F * brio(g, 25)), g.n() == Percusion.ABAJO ? 66 : 69);
-			if (!v.muestra && !v.clave.equals("silbato")) {
+			if (!v.muestra && !silbato) {
 				// Con el modpack, cada mano da su golpe (cliente/Agarre). Sin él, se mueve el brazo.
 				sin.forEach(q -> q.connection.send(new ClientboundSwingAnimationPacket(j, g.n() == Percusion.ARRIBA ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, GOLPEA)));
 			}
@@ -654,8 +676,9 @@ final class Concierto {
 				v.hasta = Math.max(v.hasta, ahora + 1);
 				Timbre t = Timbre.de(v.clave);
 				if (t.manera() == Timbre.Manera.GOLPES) {
-					if (++v.elige % REPITE == 0 && !v.clave.equals("triangulo")) {
-						golpear(j, v);
+					int lleva = v.elige++;
+					if (lleva > 0 && lleva % (v.clave.equals("silbato") ? PITIDO : REPITE) == 0 && !v.clave.equals("triangulo")) {
+						golpear(j, v, false);
 					}
 					continue;
 				}
