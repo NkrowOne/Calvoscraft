@@ -319,8 +319,8 @@ enum Estacion {
 		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
 			if (q.endsWith("/disabled_slot")) {
 				Pintor p = Pintor.enPuntos(g);
-				p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, ARGB.srgbLerp(.55F, r.tinte.pie2, 0xFF0A1228));
-				p.borde(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 1, ARGB.color(90, r.tinte.contorno));
+				p.caja(2 * x + 1, 2 * y + 1, 34, 34, 0, ARGB.srgbLerp(.55F, r.tinte.pie2, 0xFF0A1228));
+				p.borde(2 * x + 1, 2 * y + 1, 34, 34, 0, 1, ARGB.color(90, r.tinte.contorno));
 				p.imagenDe("recipiente/equis", 2 * x + 10, 2 * y + 10, 16, r.tinte.apagado);
 				p.fin();
 				return true;
@@ -369,10 +369,10 @@ enum Estacion {
 			// El nombre, que se escribe ahí mismo.
 			r.texto("gruesa_13", "Nombre", 8, 26.4F, t.rotulo);
 			r.p.alfa = hay ? 1 : .55F;
-			r.hueco(36.5F, 16, 132, 16, 3.2F);
+			r.hueco(36.5F, 16, 132, 16, 0);
 			r.p.alfa = 1;
 			if (hay) {
-				r.borde(36.5F, 16, 132, 16, 3.2F, .5F, ARGB.color(230, t.contorno));
+				r.borde(36.5F, 16, 132, 16, 0, .5F, ARGB.color(230, t.contorno));
 			}
 			for (GuiEventListener l : r.pantalla.children()) {
 				if (l instanceof EditBox e) {
@@ -430,9 +430,9 @@ enum Estacion {
 			r.flecha(57, 37, listo, ((SmithingMenu) r.pantalla.getMenu()).hasRecipeError());
 			r.resultado(97, 45, 26, listo);
 			// Cómo queda puesta.
-			r.caja(116, 16, 52.5F, 58, 3.2F, ARGB.srgbLerp(.10F, r.tinte.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, r.tinte.cabecera2, r.tinte.pie2), false);
+			r.caja(116, 16, 52.5F, 58, 0, ARGB.srgbLerp(.10F, r.tinte.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, r.tinte.cabecera2, r.tinte.pie2), false);
 			r.p.imagenDe("escena/brillo", r.u(112, true), r.u(14, false), 124, ARGB.color(110, r.tinte.cielo));
-			r.borde(116, 16, 52.5F, 58, 3.2F, .5F, ARGB.color(130, r.tinte.contorno));
+			r.borde(116, 16, 52.5F, 58, 0, .5F, ARGB.color(130, r.tinte.contorno));
 		}
 
 		@Override
@@ -512,7 +512,7 @@ enum Estacion {
 			boolean listo = r.hueco(1).hasItem();
 			int formas = formas(r);
 			r.texto("gruesa_13", "Bloque", 7.5F, 27, r.tinte.rotulo);
-			r.hueco(42, 12.5F, 83, 59, 3.2F);
+			r.hueco(42, 12.5F, 83, 59, 0);
 			r.flecha(127.5F, 37, 12, 8, listo ? 1 : 0);
 			r.resultado(155, 41, 26, listo);
 			if (formas > CABEN) {
@@ -576,7 +576,7 @@ enum Estacion {
 			r.nombre("Estandarte", 0, 63);
 			r.nombre("Tinte", 1, 63);
 			r.nombre("Patrón", 2, 63);
-			r.hueco(66, 11, 75, 60, 3.2F);
+			r.hueco(66, 11, 75, 60, 0);
 			if (hay) {
 				if (dibujos(r).size() > 16) {
 					r.carril(127, 13, 56);
@@ -589,8 +589,8 @@ enum Estacion {
 			} else {
 				r.aviso(103.5F, 41, 68, "Aquí aparecen", "los dibujos");
 			}
-			r.caja(143.5F, 11, 25, 42, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
-			r.borde(143.5F, 11, 25, 42, 3.2F, .5F, ARGB.color(130, t.contorno));
+			r.caja(143.5F, 11, 25, 42, 0, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
+			r.borde(143.5F, 11, 25, 42, 0, .5F, ARGB.color(130, t.contorno));
 			if (!listo) {
 				r.p.imagenDe("sprites/contenedor/slot/banner", r.u(144, true), r.u(20, false), 48, ARGB.color(110, BLANCO));
 			}
@@ -642,7 +642,7 @@ enum Estacion {
 			r.nombre("Mapa", 0, false);
 			r.nombre("Material", 1, false);
 			r.signo("mas", 46, 46, 10, r.tinte.rotulo);
-			r.hueco(65, 11, 70, 70, 3.2F);
+			r.hueco(65, 11, 70, 70, 0);
 			r.resultado(155, 46, 26, r.hueco(2).hasItem());
 		}
 
@@ -734,9 +734,9 @@ enum Estacion {
 
 		@Override
 		void pintar(Recipiente r) {
-			r.hueco(7.5F, 14, 49, 30, 3.2F);
+			r.hueco(7.5F, 14, 49, 30, 0);
 			if (Arrays.stream(((EnchantmentMenu) r.pantalla.getMenu()).costs).allMatch(n -> n == 0)) {
-				r.hueco(60, 14, 108.5F, 56, 3.2F);
+				r.hueco(60, 14, 108.5F, 56, 0);
 				r.aviso(114.25F, 42, 100, "Aquí aparecen", "los encantamientos");
 			}
 		}
@@ -829,7 +829,7 @@ enum Estacion {
 			int n = m.getOffers().size(), primero = lista(r).calvoscraft$primero();
 			boolean nivel = nivel(r), listo = r.hueco(2).hasItem();
 			r.texto("gruesa_13", "Intercambios", 0, 20.5F, t.rotulo);
-			r.hueco(-.5F, 24.5F, 98, 143, 3.2F);
+			r.hueco(-.5F, 24.5F, 98, 143, 0);
 			if (n > CABEN) {
 				r.aLaDerecha("gruesa_13", (primero + 1) + " a " + (primero + CABEN) + " de " + n, 97.5F, 20.5F, t.rotulo);
 				r.caja(91, LISTA + 1, 4, 139, 2, 0x38000000);
@@ -997,8 +997,8 @@ enum Estacion {
 			r.caja(152.75F, 24, .5F, 59, 0, ARGB.color(110, t.filo));
 			if (principal(r) == null) {
 				// Aquí sale el principal, para doblar su fuerza, en cuanto se elige.
-				r.caja(156.5F, 44.5F, 66, 18, 2.5F, ARGB.color(70, t.pie2));
-				r.borde(156.5F, 44.5F, 66, 18, 2.5F, .5F, ARGB.color(56, t.contorno));
+				r.caja(156.5F, 44.5F, 66, 18, 0, ARGB.color(70, t.pie2));
+				r.borde(156.5F, 44.5F, 66, 18, 0, .5F, ARGB.color(56, t.contorno));
 				r.centrado("gruesa_13", "Principal, nivel II", 189.5F, 55.8F, 62, t.rotulo);
 			}
 			// La pirámide, con los pisos que tiene hechos.
@@ -1012,8 +1012,8 @@ enum Estacion {
 			r.texto("gruesa_13", n + " de 4", 192, 81, n == 4 ? ORO : BLANCO);
 			// Con qué se paga: los cinco minerales, sobre un fondo claro en el que se ve hasta el lingote de netherita.
 			r.desde("gruesa_13", "Paga con uno:", 7.5F, 99.3F, 41, t.rotulo);
-			r.caja(51, 88.5F, 78, 17, 3.2F, ARGB.srgbLerp(.18F, t.casilla, t.rotulo));
-			r.borde(51, 88.5F, 78, 17, 3.2F, .5F, ARGB.color(110, t.contorno));
+			r.caja(51, 88.5F, 78, 17, 0, ARGB.srgbLerp(.18F, t.casilla, t.rotulo));
+			r.borde(51, 88.5F, 78, 17, 0, .5F, ARGB.color(110, t.contorno));
 		}
 
 		@Override
@@ -1099,7 +1099,7 @@ enum Estacion {
 					r.desde("gruesa_13", DEBAJO[i], s.x + 21, s.y + 14.3F, 36.5F - s.x, r.tinte.rotulo);
 				}
 			}
-			r.hueco(60.5F, 50.5F, 77, 77, 3.2F);
+			r.hueco(60.5F, 50.5F, 77, 77, 0);
 			r.resultado(155, 89, 26, r.hueco(HECHO).hasItem());
 			if (!hayMuebles(r)) {
 				r.aviso(99, 89, 70, "Aquí aparecen", "los muebles");
@@ -1728,10 +1728,10 @@ enum Estacion {
 		Tinte t = r.tinte;
 		int[] m = recuadro(r, r.suyos().size() > 2);
 		float x = m[0] - .5F, w = m[1] - m[0] + 1;
-		r.caja(x, 17.5F, w, 53, 3.2F, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
+		r.caja(x, 17.5F, w, 53, 0, ARGB.srgbLerp(.10F, t.cabecera, 0xFFFFFFFF), ARGB.srgbLerp(.35F, t.cabecera2, t.pie2), false);
 		r.p.imagenDe("escena/brillo", r.u(x + w / 2 - 42, true), r.u(13, false), 168, 122, ARGB.color(120, t.cielo));
 		r.p.imagenDe("escena/brillo", r.u(x + w / 2 - 22, true), r.u(59, false), 88, 20, 0xA0000000);
-		r.borde(x, 17.5F, w, 53, 3.2F, .5F, ARGB.color(130, t.contorno));
+		r.borde(x, 17.5F, w, 53, 0, .5F, ARGB.color(130, t.contorno));
 	}
 
 	private static String montar(Recipiente r) {
