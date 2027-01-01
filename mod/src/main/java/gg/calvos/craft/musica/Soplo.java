@@ -19,6 +19,8 @@ final class Soplo implements Instrumento {
 	private static final float TITILA = .9F;
 	/** A cuántos semitonos de la nota medida que suena se pasa a otra, lo que lleva quieta la altura y lo que se tarda, en segundos. */
 	private static final float LEJOS = 1.3F, QUIETA = .06F, CAMBIA = .15F;
+	/** Lo que tarda la altura en pasar de una nota a otra, en segundos. */
+	private static final float DESTAPA = .004F;
 
 	private final FichaTimbre ficha;
 	private final Random azar;
@@ -93,8 +95,6 @@ final class Soplo implements Instrumento {
 	private Lectura actual, anterior;
 	private float mezcla = 1;
 	private boolean sonando, suelta;
-	/** En una gaita, las notas de una melodía que suena sola no se deslizan: los dedos tapan y destapan agujeros. */
-	private final Desliza desliza = new Desliza(.003F, false);
 	/** La altura de ahora. */
 	private float p;
 	/** Los segundos que lleva la nota, los que lleva quieta la altura y los que hace que se soltó. */
@@ -154,7 +154,6 @@ final class Soplo implements Instrumento {
 		this.anterior = this.sonando ? this.actual : null;
 		this.mezcla = this.sonando ? 0 : 1;
 		this.p = this.pide;
-		this.desliza.pon(this.p);
 		this.actual = new Lectura(Math.round(this.p) + this.azar.nextInt(3) - 1, 0);
 		this.desafinaA = 6 * (float) this.azar.nextGaussian();
 		// El primer instante entra algo bajo.
@@ -164,10 +163,10 @@ final class Soplo implements Instrumento {
 		this.sonando = true;
 	}
 
-	/** La altura va donde la mano. */
+	/** Los dedos tapan y destapan agujeros: la altura cambia en unas milésimas. */
 	private void seguir() {
 		float antes = this.p;
-		this.p = this.desliza.ve(this.pide, DT);
+		this.p += (this.pide - this.p) * (1 - (float) Math.exp(-DT / DESTAPA));
 		this.tQuieta = Math.abs(this.p - antes) < 4 * DT ? this.tQuieta + DT : 0;
 		if (this.anterior != null) {
 			this.mezcla = Math.min(1, this.mezcla + DT / (this.tNota < CAMBIA ? .012F : CAMBIA));

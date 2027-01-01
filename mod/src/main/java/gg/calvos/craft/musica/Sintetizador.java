@@ -8,7 +8,7 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Un teclado electrónico con cuatro sonidos, cada uno hecho como el aparato de verdad: un piano eléctrico de láminas, un solista que se desliza de una nota a la siguiente,
+ * Un teclado electrónico con cuatro sonidos, cada uno hecho como el aparato de verdad: un piano eléctrico de láminas, un solista que canta,
  * un órgano de ruedas con su altavoz giratorio y una orquesta de cuerda de las antiguas.
  * La palanca dobla lo que suena. El pedal lo mantiene; en el órgano, hace girar el altavoz más deprisa.
  */
@@ -285,9 +285,10 @@ public final class Sintetizador implements Instrumento {
 
 	// ---- El solista ----
 
-	/** Dos dientes de sierra que casi coinciden y una onda cuadrada una octava más abajo, por un filtro que se abre con cada nota. Entre dos notas seguidas, el tono se desliza. */
+	/** Dos dientes de sierra que casi coinciden y una onda cuadrada una octava más abajo, por un filtro que se abre con cada nota. Cada nota empieza en su sitio: para doblarla está la palanca. */
 	private static final class Solo extends Voz {
-		private static final float DESLIZA = .042F;
+		/** Lo que tarda el tono en llegar, en segundos: lo justo para que no chasquee. */
+		private static final float LLEGA = .006F;
 		private int va;
 		private float fuerza;
 		private double altura, fa, fb, fc, fd;
@@ -299,8 +300,7 @@ public final class Sintetizador implements Instrumento {
 			this.azar = azar;
 			this.va = n;
 			this.fuerza = f;
-			// Entra un pelo por debajo, como quien ataca la nota.
-			this.altura = n - .35;
+			this.altura = n;
 			this.abre = 1;
 			this.fa = azar.nextDouble();
 			this.fb = azar.nextDouble();
@@ -321,7 +321,7 @@ public final class Sintetizador implements Instrumento {
 		@Override
 		void suma(float[] izq, float[] der, int desde, int hasta, double hz) {
 			float dt = (hasta - desde) / (float) HZ;
-			this.altura += (this.va - this.altura) * (1 - Math.exp(-dt / DESLIZA));
+			this.altura += (this.va - this.altura) * (1 - Math.exp(-dt / LLEGA));
 			this.deriva1 += (float) this.azar.nextGaussian() * .0035F - this.deriva1 * .01F;
 			this.deriva2 += (float) this.azar.nextGaussian() * .0035F - this.deriva2 * .01F;
 			this.lleva += dt;

@@ -107,7 +107,7 @@ final class MenuCarrera extends MenuMesa {
 				que.add(linea("&7La carrera empieza en " + (faltan == 1 ? "1 segundo" : faltan + " segundos")));
 			}
 			que.add(linea(ultimos()));
-			a.articulo('a', "×" + paga, (c + 1) + ". " + CarreraCerdos.CERDOS.get(c), "ui/calvos/cerdo_" + (c + 1), que, !admite ? List.of() : List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Apostar ¤" + this.apuesta(), () -> {
+			a.articulo(suyo ? 't' : 'a', suyo ? "Tuyo" : "×" + paga, (c + 1) + ". " + CarreraCerdos.CERDOS.get(c), "ui/calvos/cerdo_" + (c + 1), que, !admite ? List.of() : List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Apostar ¤" + this.apuesta(), () -> {
 				this.elegido = cual;
 				this.apostar();
 			})), c == this.elegido);
