@@ -135,6 +135,11 @@ public final class Proteccion {
 		return j.level().dimension() == Level.OVERWORLD && (atiendeATodos(pos) || BaulMorado.en(pos) != null);
 	}
 
+	/** Quienes contestan al tocarlos. */
+	private static boolean atiende(Entity e) {
+		return e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null;
+	}
+
 	private static boolean atiendeATodos(BlockPos pos) {
 		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null || Fiesta.en(pos) != null || Servicios.en(pos) != null;
 	}
@@ -458,6 +463,9 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && (atiende(e) || e.entityTags().contains(MesasCasino.CARRERA)) && Formularios.repetido(sp)) {
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Ivy.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Ivy.hablar(sp);
@@ -546,7 +554,7 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
-			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Contrarreloj.de(e) != null || Estatua.de(e) != null || Postes.de(e) != null)) {
+			if (golpea(j) && atiende(e)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
 			}
@@ -574,6 +582,9 @@ public final class Proteccion {
 		}
 		if (sinVetados(j, mano)) {
 			return InteractionResult.FAIL;
+		}
+		if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && !libre(j) && (atiende(sp, golpe.getBlockPos()) || PiezaBase.es(nivel.getBlockState(golpe.getBlockPos()))) && Formularios.repetido(sp)) {
+			return InteractionResult.SUCCESS;
 		}
 		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe))) {
 			reenviar(j);
