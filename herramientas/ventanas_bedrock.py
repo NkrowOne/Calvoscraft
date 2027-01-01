@@ -164,7 +164,7 @@ def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1
             {"nombre": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, 11 if toldo else 7 if frase else 13), max_size=[nombre[1], 13])},
             *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["62%", 8])}] if frase else []),
             {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "visible": False, "bindings": [vista(hay_saldo_)]}},
-            {"monedas": letra(saldo_, ORO, **en("right_middle", -40, 2))},
+            {"monedas": letra(saldo_, ORO, **en("right_middle", -32, 2), size=[56, 10], text_alignment="center")},
             {"cerrar@server_form.calvos_cerrar": {}}, *arriba,
         ]}},
         {"cuerpo": {"type": "panel", "size": ["100% - 16px", f"100% - {alto + 12}px"], **en("bottom_middle", 0, -7), "layer": 2, "controls": dentro}},
