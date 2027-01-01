@@ -81,6 +81,17 @@
      ]
     },
     {
+     "icono": "calvoscraft:arma/katana",
+     "dibujo": "arsenal",
+     "titulo": "Aspectos",
+     "cambios": [
+      "Un aspecto no es un arma: cambia cómo se ven las que ya tienes. Fausto los vende en &e/arsenal&f, separados de las armas y los escudos; los exclusivos tienen su propia pestaña.",
+      "Elige primero el arma, por ejemplo la espada de hierro o el arco, y después su aspecto. Cada una lleva uno solo, y puedes cambiarlo gratis por otro que hayas comprado.",
+      "El aspecto se ve en todas tus armas de ese tipo, también en las nuevas. Ya no hace falta ponerlo en cada una.",
+      "El aspecto es de quien lo compra. Si recoges el arma de otra persona, se reinicia y puedes comprarlo en la Armería."
+     ]
+    },
+    {
      "icono": "chest",
      "dibujo": "baul",
      "titulo": "Inventario",
