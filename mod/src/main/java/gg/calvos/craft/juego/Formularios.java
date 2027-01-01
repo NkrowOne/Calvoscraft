@@ -67,7 +67,17 @@ public final class Formularios {
 
 		/** Un nombre del propio Minecraft en el idioma del jugador, o null. */
 		String traducir(UUID quien, String clave);
+
+		/** PROVISIONAL, para las pruebas. */
+		void cerrar(UUID quien);
 	}
+
+	// PROVISIONAL: para recorrer los menús sin ratón. Quitar antes de la entrega.
+	record Prueba(String titulo, String texto, List<String> botones, IntConsumer pulsar, Consumer<List<String>> escribir) {
+	}
+
+	static final Map<UUID, Prueba> PRUEBAS = new HashMap<>();
+	static final java.util.Set<UUID> MUDOS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	/** Un botón: lo que se lee, la imagen (sin «textures/»; puede faltar) y lo que hace. */
 	record Boton(String texto, String imagen, Runnable accion) {
@@ -497,7 +507,12 @@ public final class Formularios {
 				alCerrar.run();
 			}
 		});
-		if (!emisor.lista(id, titulo, texto, l, alContestar)) {
+		PRUEBAS.put(id, new Prueba(titulo, texto, botones.stream().map(b -> b.texto + " [" + b.imagen + "]").toList(), alContestar, null));
+		if (!emisor.lista(id, titulo, texto, l, n -> {
+			if (n >= 0 || !MUDOS.remove(id)) {
+				alContestar.accept(n);
+			}
+		})) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -581,7 +596,12 @@ public final class Formularios {
 			}
 			hacer(q, b, valores);
 		});
-		if (!emisor.casillas(id, Aspecto.campos(j, titulo(j, de), titulo(j, titulo)), texto, nombres, campos.stream().map(c -> c.control() instanceof TextInput t ? t.initial() : "").toList(), alContestar)) {
+		PRUEBAS.put(id, new Prueba(titulo(j, titulo), texto, nombres, null, alContestar));
+		if (!emisor.casillas(id, Aspecto.campos(j, titulo(j, de), titulo(j, titulo)), texto, nombres, campos.stream().map(c -> c.control() instanceof TextInput t ? t.initial() : "").toList(), t -> {
+			if (t != null || !MUDOS.remove(id)) {
+				alContestar.accept(t);
+			}
+		})) {
 			ABIERTOS.remove(id, este);
 		}
 	}
