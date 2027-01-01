@@ -266,9 +266,14 @@ def pociones():
     return mesa("morado", "pociones", "$container_title", cuerpo, 82, c, frase="Coloca frascos con agua y un ingrediente")
 
 
+#: Las runas de las opciones, que no dicen nada, más apagadas que los textos; y el precio que no se puede pagar.
+RUNAS, FALTA = [0.78, 0.72, 0.92], [1.0, 0.62, 0.56]
+
+
 def encantar():
     c, x = MENUDO, 58
     cuerpo = [{"libro@enchanting_pocket.enchanting_book_contents_panel": {**en("top_left", 6, 8), "layer": 2}}, casillero("objeto", "enchanting_input_items", c, 2, 62, layer=2),
+              {"nivel": letra("Nivel", 0, 46, 29, "right")},
               casillero("lapis", "enchanting_lapis_items", c, 4 + c, 62, layer=2, **{"$cell_overlay_ref": "enchanting_pocket.lapis_image"}),
               {"opciones@enchanting_pocket.enchant_selection_panel": {"size": [9 * c - x, 72], **en("top_left", x, 5), "layer": 2}}, {"aceptar@enchanting_pocket.enchanting_confirm_button": {"size": [9 * c - x, 20], **en("top_left", x, 77), "layer": 2}},
               {"pista": {"type": "label", "text": "#text", "localize": False, "color": LETRA, "shadow": False, "font_scale_factor": 0.6, "layer": 3, "text_alignment": "center", "size": [x - 6, "default"], "max_size": [x - 6, 14], **en("top_left", 0, 86),
@@ -334,6 +339,15 @@ def moviles():
         f.update({f"{panel}/{s}": {"ignored": True} for s in sobra})
         f[f"{panel}/flying_item_renderer"] = {"layer": 40}
     d["pocket_containers"].update(calvos_mesa=fabricacion(), calvos_propio=propio())
+    # Las opciones de encantar y el botón de aceptar eran los de serie, de color arena: ahora son como los demás botones, con el borde dorado en la elegida. Debajo del libro queda solo el nivel, sin las runas que lo tapaban.
+    pinta = lambda cual: {"texture": f"{V}{cual}"}
+    d["enchanting_screen"] = {"active_background": pinta("boton"), "active_background_with_hover_text": pinta("boton_encima"), "dark_background": pinta("boton_cerrado"), "dark_background_with_hover_text": pinta("boton_cerrado"),
+                              "fail_runes": {"color": RUNAS}, "fail_cost": {"color": FALTA}}
+    d["enchanting_screen_pocket"].update({
+        "inactive_background": pinta("boton_cerrado"), "enchant_text_runes": {"color": RUNAS}, "show_highlighted_slot_control": {**pinta("salida"), "size": ["100%", "100%"]}, "enchant_button_panel/highlight": {"layer": 30},
+        "enchant_button_panel/dust": {"offset": [4, 0]}, "enchant_button_panel/rune_text": {"offset": [22, 2]},
+        "confirm_default_control": pinta("boton"), "enchanting_confirm_button/hover": pinta("boton_encima"), "enchanting_confirm_button/pressed": pinta("boton_pulsado"),
+        "enchanting_book_contents_panel/player_level_label": {"ignored": True}, "enchanting_book_contents_panel/level_label": {**en("bottom_left", 27, 7)}})
     # El nombre de la pestaña del libro, para que quepa entero junto al botón de «solo lo que puedo hacer».
     d["inventory_screen"] = {"creative_label": {"font_scale_factor": 0.8}}
     d["furnace_screen"] = {"tab_label": {"font_scale_factor": 0.8}}
