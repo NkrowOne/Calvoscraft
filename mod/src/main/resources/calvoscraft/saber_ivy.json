@@ -1032,6 +1032,10 @@
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
  "respuesta": ["Busca a los vecinos con el signo «!» y haz clic en ellos: te darán una misión y monedas al terminarla. En \"/misiones\" ves cómo vas y dónde está cada uno. Cada lunes hay un capítulo nuevo de la historia semanal.", "Escribe \"/misiones\" y haz clic en el nombre de un vecino: una guía te llevará hasta él."]},
 
+{"id": "vecinos_gestos", "tema": "los gestos de los vecinos",
+ "preguntas": ["qué gestos hacen los vecinos", "por qué baila un vecino", "los vecinos reaccionan", "por qué se tapa los oídos un vecino", "cómo hago que un vecino salte", "los npc se mueven"],
+ "respuesta": "Salta o agáchate dos veces seguidas junto a un vecino y te imitará. Si tocas un instrumento a su lado, bailará o se tapará los oídos, según sus gustos. También reaccionan cuando compras o completas una misión."},
+
 {"id": "misiones_hoy", "tema": "cuántas misiones de los vecinos hay cada día",
  "preguntas": ["cuántas misiones puedo hacer al día", "los vecinos no me dan más misiones", "cuándo hay más misiones", "no me deja hacer más misiones hoy", "cuántas misiones hay cada día", "por qué el vecino me espera mañana", "ya no hay más misiones"],
  "respuesta": "Puedes completar cuatro misiones de los vecinos cada día, contando la historia semanal. Cuando las termines, te esperan mañana con el siguiente capítulo de su historia. Con \"/misiones\" ves cómo vas."},
