@@ -111,6 +111,8 @@ public final class Parcelas {
 		public long diaModpack;
 		/** Si ya ha visto la ventana que ofrece el launcher o el modpack a quien juega sin mods. */
 		public boolean sinModpack;
+		/** De qué funciones se le ha contado ya que necesitan nuestros mods (ver Necesita). */
+		public Set<String> necesita = new TreeSet<>();
 		/** Día en que se le contó a quien viene de Bedrock que en Java se ve completo (ver Vistas). */
 		public long diaVistas;
 		/** El encargo de Ivy: de qué día es, por dónde iba la cuenta al empezar y en qué punto está. */
@@ -190,13 +192,11 @@ public final class Parcelas {
 		public long diaRumor;
 		public Rumores.Rumor rumor;
 		public Map<String, Long> jefes = new TreeMap<>();
-		/** El Casino: premio apuntado y sin entregar, lo perdido en {@link #suerteDia}, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
+		/** El Casino: premio apuntado y sin entregar, el día de la última tirada gratis y las ventanas que ya ha visto (ver Suerte). */
 		public int suertePremio;
 		public int suerteFichas;
 		public String suerteObjeto;
 		public int suerteCuantos;
-		public long suerteDia;
-		public int suertePerdido;
 		public long suerteGratis;
 		/** Tiradas gratis para las tragaperras, de la Calvomática. */
 		public int suerteTiradas;

@@ -55,6 +55,9 @@ final class MenuVeintiuna extends MenuMesa {
 		if (no == null && this.tactil) {
 			this.decir("Has apostado &e¤" + this.apuesta() + "&f. Mira la mesa.");
 		}
+		if (no != null) {
+			Suerte.negar(this.jugador);
+		}
 		this.seguir(no == null ? "Hecho. Suerte." : no, no != null);
 	}
 
@@ -199,7 +202,7 @@ final class MenuVeintiuna extends MenuMesa {
 			t.append(this.partida.dobla(this.jugador) ? pie("otro", 2, "Doblar") : pie("gris", 2, "Doblar"));
 		} else {
 			t.append(Pie.cerrar(true));
-			t.append(this.admite() ? pie("oro", 3, this.mio() == null ? "Apostar ¤" + this.apuesta() : "Repetir ¤" + this.apuesta()) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
+			t.append(this.admite() ? this.pieApostar((this.mio() == null ? "Apostar ¤" : "Repetir ¤") + this.apuesta()) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
 		}
 		return t;
 	}

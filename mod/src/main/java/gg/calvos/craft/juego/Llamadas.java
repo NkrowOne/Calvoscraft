@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.red.PeticionPayload;
 import java.util.HashMap;
@@ -72,7 +73,8 @@ public final class Llamadas {
 	/** Si tiene sentido ofrecérselo. */
 	static boolean posible(ServerPlayer j, UUID quien) {
 		ServerPlayer otro = conectado(quien);
-		return otro != null && puede(j) && puede(otro) && !juntos(j, otro);
+		// A quien juega en Java sin mods también: así descubre que existe.
+		return otro != null && puede(otro) && (puede(j) ? !juntos(j, otro) : !Bedrock.es(j) && Necesita.falta(j, Necesita.Experiencia.VOZ));
 	}
 
 	private static boolean juntos(ServerPlayer j, ServerPlayer otro) {
@@ -80,7 +82,7 @@ public final class Llamadas {
 		return grupo != null && grupo.equals(telefono.grupo(otro.getUUID()));
 	}
 
-	/** @return lo que se le dice a quien llama */
+	/** @return lo que se le dice a quien llama, o null si ya se le ha enseñado una ventana */
 	static String llamar(ServerPlayer j, UUID quien) {
 		UUID id = Cuentas.titular(quien);
 		String nombre = Parcelas.nombre(id), yo = j.getGameProfile().name();
@@ -92,7 +94,7 @@ public final class Llamadas {
 			return nombre + " no está en línea.";
 		}
 		if (!puede(j)) {
-			return sinVoz(j);
+			return Necesita.avisar(j, Necesita.Experiencia.VOZ) ? null : sinVoz(j);
 		}
 		if (!puede(otro)) {
 			return nombre + " no tiene ahora el chat de voz.";

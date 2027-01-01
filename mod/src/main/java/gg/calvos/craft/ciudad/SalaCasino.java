@@ -192,9 +192,14 @@ public final class SalaCasino {
 			return this.mejores ? Ganadores.mejores() : Ganadores.ultimos();
 		}
 
-		/** Las letras de los premios empiezan junto a las caras. El aviso de que aún no hay ninguno va centrado. */
+		/** Las letras de los premios empiezan junto a las caras. El aviso de que aún no hay ganadores va centrado. */
 		private void alinear(Adorno.Letrero l) {
-			l.setFlags((byte) (Display.TextDisplay.FLAG_SHADOW | (this.premios().isEmpty() ? 0 : Display.TextDisplay.FLAG_ALIGN_LEFT)));
+			l.setFlags((byte) (Display.TextDisplay.FLAG_SHADOW | (this.avisa() ? 0 : Display.TextDisplay.FLAG_ALIGN_LEFT)));
+		}
+
+		/** En la de los mejores, los puestos libres enseñan premios por ganar; la de los últimos, mientras esté vacía, lo dice. */
+		private boolean avisa() {
+			return !this.mejores && this.premios().isEmpty();
 		}
 
 		private void cambiar() {
@@ -216,7 +221,7 @@ public final class SalaCasino {
 			List<Ganadores.Ganado> l = this.premios();
 			MutableComponent t = Component.empty();
 			for (int i = 0; i < Ganadores.CABEN; i++) {
-				t.append(i == 0 ? "" : "\n").append(i < l.size() ? l.get(i).cara() : Component.literal(" "));
+				t.append(i == 0 ? "" : "\n").append(i < l.size() ? l.get(i).cara() : this.mejores ? Ganadores.POR_GANAR.get(i - l.size()).icono() : Component.literal(" "));
 			}
 			return t;
 		}
@@ -225,13 +230,14 @@ public final class SalaCasino {
 			List<Ganadores.Ganado> l = this.premios();
 			// El primer renglón en blanco mide siempre lo mismo: así las letras no se mueven de su sitio con cada nombre.
 			Component ancho = VentanaDibujada.espacio(ANCHO);
-			if (l.isEmpty()) {
+			if (this.avisa()) {
 				// La columna no está en medio de la pantalla: el espacio del final lleva cada renglón a su centro.
-				MutableComponent t = Component.empty().append(ancho).append("\n".repeat(8));
-				for (String r : this.mejores ? List.of("El primer", "gran premio", "aparecerá aquí") : List.of("Todavía no hay", "ganadores")) {
-					t.append(Component.literal(r).withColor(this.mejores ? 0xFFD65C : 0xC9A3A0)).append(VentanaDibujada.espacio(CENTRADO)).append("\n");
+				MutableComponent t = Component.empty().append(ancho).append("\n".repeat(4));
+				String[] dice = {"Todavía no hay", "ganadores", "", "", "", "", "", "", "El primero", "puedes ser tú"};
+				for (int i = 0; i < dice.length; i++) {
+					t.append(Component.literal(dice[i]).withColor(i < 2 ? 0xFFFFFF : 0xFFD65C)).append(VentanaDibujada.espacio(CENTRADO)).append("\n");
 				}
-				return t.append("\n".repeat(this.mejores ? 7 : 8)).append(" ");
+				return t.append("\n".repeat(4)).append(" ");
 			}
 			MutableComponent t = Component.empty();
 			for (int i = 0; i < Ganadores.CABEN; i++) {
@@ -241,6 +247,9 @@ public final class SalaCasino {
 				if (i < l.size()) {
 					Ganadores.Ganado g = l.get(i);
 					t.append(Texto.de("&f")).append(Component.literal(g.nombre()).withColor(0xFFFFFF)).append("\n").append(Component.literal(g.juego()).withColor(0xC9A3A0)).append("\n").append(Texto.de("&e" + g.corto(ANCHO)));
+				} else if (this.mejores) {
+					Ganadores.PorGanar g = Ganadores.POR_GANAR.get(i - l.size());
+					t.append(Component.literal(g.juego()).withColor(0xC9A3A0)).append("\n").append(Component.literal("Por ganar").withColor(0x8E6F70)).append("\n").append(Texto.de("&e" + g.premio()));
 				} else {
 					t.append("\n\n");
 				}

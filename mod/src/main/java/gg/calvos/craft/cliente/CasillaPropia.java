@@ -52,7 +52,7 @@ final class CasillaPropia extends Screen {
 	 */
 	static CasillaPropia casa(Screen anterior, List<String> casas, String cual, Consumer<String> hacer) {
 		boolean nueva = cual == null;
-		return new CasillaPropia(anterior, nueva ? "Guardar una casa" : "Renombrar la casa", "cama", nueva ? "Nombre de la casa que guardas donde estás" : "Nombre nuevo", "Guardar",
+		return new CasillaPropia(anterior, nueva ? "Establecer como casa" : "Renombrar la casa", "cama", nueva ? "Nombre para tu ubicación actual" : "Nombre nuevo", nueva ? "Establecer" : "Guardar",
 			new Campo("Por ejemplo: Granja", nueva || cual.equals("casa") ? "" : cual.replace('_', ' '), 24),
 			t -> t.isEmpty() && nueva && !casas.contains("casa") ? "casa" // La primera no necesita nombre: se vuelve con «/casa».
 				: Normalizer.normalize(t, Normalizer.Form.NFD).replaceAll("\\s+", "_").replaceAll("[^0-9A-Za-z_.+-]", ""),

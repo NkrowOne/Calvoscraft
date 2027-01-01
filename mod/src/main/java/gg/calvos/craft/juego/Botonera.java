@@ -27,11 +27,11 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -239,6 +239,43 @@ abstract class Botonera extends ChestMenu {
 
 	static Component linea(String texto) {
 		return Texto.de(texto).withStyle(s -> s.withItalic(false));
+	}
+
+	/** Lo que llevan en el nombre, sin que se vea, las casillas de un cofre que no son huecos. El paquete de Bedrock lo busca: tapa la cerrada y dibuja los botones (herramientas/generar_contenedores_bedrock.py). */
+	static final String CERRADA = "§0§1§r", BOTON = "§0§2§r", PRINCIPAL = "§0§3§r";
+
+	/** Una casilla que no se usa. */
+	static ItemStack cerrada(ServerPlayer j) {
+		ItemStack i = new ItemStack(Items.STAINED_GLASS_PANE.pick(DyeColor.GRAY));
+		if (Formularios.usa(j)) {
+			i.set(DataComponents.ITEM_NAME, Component.literal(CERRADA));
+		} else {
+			i.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+		}
+		return i;
+	}
+
+	/** Un botón de un cofre de Bedrock, con su nombre escrito al lado. Los botones van en las seis últimas casillas, {@link #plaza}: el paquete sabe dónde dibujar cada uno. @param principal si va resaltado */
+	static ItemStack enCofre(Item icono, String nombre, boolean principal) {
+		ItemStack i = new ItemStack(icono);
+		i.set(DataComponents.ITEM_NAME, Component.literal(nombre + (principal ? PRINCIPAL : BOTON)));
+		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		return i;
+	}
+
+	/** Qué casilla es el botón k de un cofre de Bedrock con todas esas casillas. */
+	static int plaza(int todas, int k) {
+		return todas - 6 + k;
+	}
+
+	/** Las filas de un cofre con esas casillas y una más de botones. En Bedrock solo los hay de tres y de seis: las que sobran se cierran. */
+	static int filasDeCofre(ServerPlayer j, int casillas) {
+		int filas = casillas / 9 + 1;
+		return !Formularios.usa(j) ? filas : filas <= 3 ? 3 : 6;
+	}
+
+	static MenuType<ChestMenu> cofre(int filas) {
+		return List.of(MenuType.GENERIC_9x1, MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4, MenuType.GENERIC_9x5, MenuType.GENERIC_9x6).get(filas - 1);
 	}
 
 	static ItemStack con(ItemStack i, String modelo) {

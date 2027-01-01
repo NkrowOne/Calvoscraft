@@ -65,6 +65,11 @@ public final class Ventanas {
 	private Ventanas() {
 	}
 
+	/** @param corto lo mismo en menos palabras, para el modpack: allí se ve además en un dibujo */
+	static DialogBody texto(String t, String corto) {
+		return new PlainMessage(Marca.poner(Texto.de(t), "corto=" + corto), 320);
+	}
+
 	static DialogBody texto(String t) {
 		return new PlainMessage(Texto.de(t), 320);
 	}
@@ -168,6 +173,11 @@ public final class Ventanas {
 		return new PlainMessage(Marca.poner(t, "tabla=" + columnas), 320);
 	}
 
+	/** Los premios de una máquina grande del Casino: con el modpack, dentro de la máquina en pequeño (cliente/TableroPremios); sin él, la tabla. @param datos lo que no está en la tabla, como «clave=valor» */
+	static DialogBody vista(String cual, String datos, DialogBody tabla) {
+		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), "vista=" + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
+	}
+
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
 		if (todos.isEmpty()) {
@@ -215,7 +225,11 @@ public final class Ventanas {
 
 		/** Una explicación corta debajo de la cantidad, a los lados del cartel del bote. */
 		Cifra nota(String texto) {
-			return new Cifra(this.que, this.cuanto, this.marca + ";nota=" + texto);
+			return this.marca("nota=" + texto);
+		}
+
+		Cifra marca(String otra) {
+			return new Cifra(this.que, this.cuanto, this.marca + ";" + otra);
 		}
 	}
 
@@ -232,11 +246,16 @@ public final class Ventanas {
 
 	/** Con el modpack, el bote en un cartel, con una cifra a cada lado si son dos; sin él, todas en una lista. @param tema de qué máquina */
 	static DialogBody cartel(String tema, String que, int bote, Cifra... demas) {
+		return cartel(tema, tema + "_0_3d", que, bote, demas);
+	}
+
+	/** @param dibujo el que va a los dos lados de la cantidad, en textures/gui/suerte */
+	static DialogBody cartel(String tema, String dibujo, String que, int bote, Cifra... demas) {
 		MutableComponent t = Component.empty().append(Marca.poner(Component.empty().append(Texto.de("&6&l" + que.toUpperCase(Locale.ROOT) + ": ")).append(Texto.de("&e&l¤" + Texto.numero(bote))), "cifra"));
 		if (demas.length > 0) {
 			t.append("\n\n").append(((PlainMessage) cifras(demas)).contents());
 		}
-		return new PlainMessage(Marca.poner(t, "cifras;cartel=" + tema + ";cuanto=" + bote), 320);
+		return new PlainMessage(Marca.poner(t, "cifras;cartel=" + tema + ";dibujo=" + dibujo + ";cuanto=" + bote), 320);
 	}
 
 	static Action orden(String comando) {
@@ -354,6 +373,7 @@ public final class Ventanas {
 	/** A quien juega sin nuestros mods: qué se pierde y las dos formas de tenerlo. Si viene de la bienvenida, vuelve a ella. */
 	static void sinModpack(ServerPlayer j, boolean bienvenida) {
 		Parcelas.cambiar(j.getUUID(), c -> c.sinModpack = true);
+		Necesita.ofrecido(j);
 		abrir(
 			j, SIN_MODPACK, true, DialogAction.CLOSE,
 			List.of(
@@ -362,11 +382,28 @@ public final class Ventanas {
 				ficha(new ItemStack(Items.CHEST), "&eModpack\n&fPara otros lanzadores. Requiere actualización manual.")
 			),
 			List.of(),
-			List.of(
-				principal(boton("&a&lDescargar el launcher", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.LAUNCHER))),
-				boton("&fInstalar el modpack", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))
-			),
-			bienvenida ? boton("Volver", null, 100, propia(BIENVENIDA)) : boton("Ahora no", null, 100, null), 2
+			descargas(), bienvenida ? boton("Volver", null, 100, propia(BIENVENIDA)) : boton("Ahora no", null, 100, null), 2
+		);
+	}
+
+	private static List<ActionButton> descargas() {
+		return List.of(
+			principal(boton("&a&lDescargar el launcher", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.LAUNCHER))),
+			boton("&fInstalar el modpack", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))
+		);
+	}
+
+	/** Lo que se pierde sin nuestros mods al usar una función, con su foto. Cuándo sale lo decide {@link Necesita}. */
+	static void necesita(ServerPlayer j, Necesita.Experiencia e, String trae, String orden) {
+		Necesita.ofrecido(j);
+		List<DialogBody> cuerpo = new ArrayList<>();
+		if (VentanaDibujada.usa(j)) {
+			cuerpo.add(new PlainMessage(Marca.poner(Component.empty(), "foto=" + e.clave()), 320));
+		}
+		cuerpo.add(texto("&f" + trae + "\n&7Juega con &eCalvosCraft Launcher&7, que instala los mods por ti, o con el modpack."));
+		abrir(
+			j, e.titulo, true, DialogAction.CLOSE, cuerpo, List.of(), descargas(),
+			orden == null ? boton("Ahora no", null, 150, null) : boton("Continuar", null, 150, orden(orden)), 2
 		);
 	}
 

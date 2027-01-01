@@ -26,7 +26,7 @@ public final class Notificaciones {
 		VENTAS("paquetes", "barrel", "Ventas y paquetes", "Lo que vendes y lo que te envían", "Se guardan en tus avisos", Aviso.BUZON),
 		LUGARES("descubre", "compass", "Lugares y progresos", "Lo que descubres y tus progresos", "Recibes las monedas sin aviso", null),
 		JUGADORES("novedades", "gold_ingot", "Otros jugadores", "Sus premios, anuncios y visitas", "No aparecen", null),
-		ENTRADA("bienvenida", "oak_door", "Al entrar", "Tus asuntos pendientes y un consejo", "No aparecen", null);
+		ENTRADA("bienvenida", "oak_door", "Al entrar", "Tus asuntos pendientes y consejos", "No aparecen", null);
 
 		final String figura, icono, nombre, trae;
 		/** Lo que pasa con ellos al silenciarlos. */

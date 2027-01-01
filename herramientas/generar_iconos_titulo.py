@@ -20,7 +20,13 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro")  # las que ningún cofre lleva en su título: no gastan letra
+
+
+def sola(k):
+    """Si no gasta letra. «Correo» tiene su propio menú."""
+    return k.startswith(SOLO_VENTANA) and k != "mapa_correo"
+
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)
@@ -1473,6 +1479,70 @@ def gus():
     return Retratada("gus")
 
 
+@icono
+def noria():
+    m = Mini(25, 24, 8)
+    m.caja(-7, 0, -3.5, 7, 1.6, 3.5, PIEDRA)
+    for q in (-1, 1):
+        m.caja(q * 3.6 - 0.8, 1, -2.2, q * 3.6 + 0.8, 12.6, -0.8, BLANCO, gira=(0, 0, 17 * q), centro=(q * 3.6, 6, -1.5))
+    for k in range(4):
+        m.caja(-9, 11.6, 0, 9, 12.4, 0.8, HIERRO, gira=(0, 0, 45 * k), centro=(0, 12, 0.4))
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        x, y = 9 * math.sin(a), 12 + 9 * math.cos(a)
+        m.caja(x - 2, y - 0.7, -0.6, x + 2, y + 0.7, 1.4, BLANCO, gira=(0, 0, 360 * k / 16), centro=(x, y, 0.4))
+    m.caja(-1.6, 10.4, -1.6, 1.6, 13.6, 1.6, ORO)
+    for k, c in enumerate((ROJO, ORO, CELESTE, MORADO, ROSA, VERDE, AZUL, (255, 150, 60))):
+        a = 2 * math.pi * k / 8
+        x, y = 9 * math.sin(a), 11 + 9 * math.cos(a)
+        m.caja(x - 1.9, y - 2, -2, x + 1.9, y + 1.2, 1.8, c)
+    return m
+
+
+@icono
+def globo():
+    """El globo de carga: la tela a rayas y el cofre en la cesta."""
+    m = Mini(27, 28, 8)
+    AZULON = (48, 62, 168)
+    tiras = {True: AZULON, False: BLANCO}
+    for i, (r, y0, y1) in enumerate(((2.4, 9.4, 10.8), (4.2, 10.8, 12.6), (6, 12.6, 15), (7, 15, 21), (6, 21, 23.2), (4.2, 23.2, 24.8), (2.2, 24.8, 25.8))):
+        for k in range(5):  # Las rayas, de arriba abajo.
+            a, b = -r + 2 * r * k / 5, -r + 2 * r * (k + 1) / 5
+            m.caja(a, y0, -r, b, y1, r, tiras[k % 2 == 0])
+        for k in range(5):
+            a, b = -r + 2 * r * k / 5, -r + 2 * r * (k + 1) / 5
+            for q in (-1, 1):
+                x0, x1 = sorted((q * r, q * (r + 0.05)))
+                m.caja(x0, y0, a, x1, y1, b, tiras[k % 2 == 0])
+    m.caja(-7.3, 16.6, -7.3, 7.3, 18.8, 7.3, ORO)
+    for x in (-2.8, 2.8):
+        for z in (-2.8, 2.8):
+            m.caja(x - 0.25, 4, z - 0.25, x + 0.25, 10, z + 0.25, MADERA2)
+    m.caja(-3.4, 0, -3.4, 3.4, 4, 3.4, MADERA, ["MmmMmmM", "mMmmMmm", "MmmMmmM", "MMMMMMM"], ["MmmMmmM", "mMmmMmm", "MmmMmmM", "MMMMMMM"])
+    m.caja(-2, 3.4, -2, 2, 5.8, 2, ORO2)
+    m.caja(-0.6, 4, -2.4, 0.6, 5.2, -2, HIERRO)
+    return m
+
+
+@icono
+def tesoro():
+    """Un cofre abierto lleno de monedas."""
+    m = Mini(22, 28, 18)
+    m.caja(-8, 0, -5, 8, 7, 5, MADERA)
+    for x in (-8.3, 6.5):
+        m.caja(x, -0.2, -5.4, x + 1.8, 7.2, 5.4, ORO2)
+    m.caja(-1.6, 3.4, -5.8, 1.6, 7.4, -5, ORO)
+    m.caja(-6.8, 6.6, -4, 6.8, 7.6, 4, ORO)
+    for x, y, z in ((-4, 7.4, -1.4), (1, 7.4, -2), (4, 7.4, 1), (-1.4, 8.6, 0.6)):
+        m.moneda(x, y, z, 2.8)
+    m.caja(3, 9, -2.4, 5, 11, -0.4, ROJO)
+    g = dict(gira=(-62, 0, 0), centro=(0, 7, 5))
+    m.caja(-8, 7, -5, 8, 11, 5, MADERA, **g)
+    m.caja(-8.3, 7, -5.3, -6.5, 11.4, 5.3, ORO2, **g)
+    m.caja(6.5, 7, -5.3, 8.3, 11.4, 5.3, ORO2, **g)
+    return m
+
+
 def main():
     fotos = {k: f() for k, f in ICONOS.items()}
     destino = RES / "textures/gui/titulo"
@@ -1480,10 +1550,10 @@ def main():
     for viejo in destino.glob("*.png"):
         viejo.unlink()
     letras = {}
-    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8)))
+    hoja = Image.new("RGBA", (COFRE * E * 8, COFRE * E * math.ceil(sum(not sola(k) for k in fotos) / 8)))
     for k, m in fotos.items():
         m.revelar(VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(destino / f"{k}.png", optimize=True)
-        if k.startswith(SOLO_VENTANA):
+        if sola(k):
             continue
         d = m.revelar(COFRE * E)
         d.putpixel((d.width - 1, 0), (0, 0, 0, 1))  # así miden todas lo mismo
@@ -1491,7 +1561,7 @@ def main():
         hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
         letras[k] = chr(0xE200 + i)
     hoja.save(RES / "textures/font/titulos.png", optimize=True)
-    todas = "".join(letras.values()).ljust(math.ceil(sum(not k.startswith(SOLO_VENTANA) for k in fotos) / 8) * 8, "\0")
+    todas = "".join(letras.values()).ljust(math.ceil(sum(not sola(k) for k in fotos) / 8) * 8, "\0")
     (RES / "font/titulos.json").write_text(json.dumps({"providers": [
         {"type": "space", "advances": ESPACIOS},
         {"type": "bitmap", "file": "calvoscraft:font/titulos.png", "height": COFRE, "ascent": TITULO[1] - SITIO[1], "chars": [todas[k:k + 8] for k in range(0, len(todas), 8)]},

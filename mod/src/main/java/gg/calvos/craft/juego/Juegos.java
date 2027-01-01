@@ -17,6 +17,8 @@ import gg.calvos.craft.ciudad.Noria;
 import gg.calvos.craft.ciudad.Utileria;
 import gg.calvos.craft.juego.Partida.Jugador;
 import gg.calvos.craft.juego.Partida.Tipo;
+import gg.calvos.craft.mixin.ChunkMapAccessor;
+import gg.calvos.craft.mixin.TrackedEntityAccessor;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -204,6 +206,32 @@ public final class Juegos {
 
 	public static boolean juega(Entity j) {
 		return j.hasAttached(ANTES);
+	}
+
+	/** Si está en la partida solo para verla, porque lo han eliminado o porque ha llegado tarde. No cuenta para nada de lo que pasa en el escenario: ni empuja, ni para golpes o flechas, ni recoge nada, ni lo persiguen. */
+	public static boolean mira(Entity e) {
+		return e instanceof ServerPlayer j && DENTRO.get(j.getUUID()) instanceof Jugador p && p.j == j && !p.vivo;
+	}
+
+	/** Quien juega no recibe a quien mira: si su juego no sabe que está ahí, no puede chocar con él ni darle un golpe destinado a otro. */
+	public static boolean oculto(Entity e, ServerPlayer para) {
+		return mira(e) && DENTRO.get(para.getUUID()) instanceof Jugador p && p.vivo;
+	}
+
+	/** Ha pasado de jugar a mirar, o al revés: se envía o se retira ahora mismo, sin esperar a que cambie de cubo. */
+	private static void mostrar(Jugador p) {
+		var seguidas = ((ChunkMapAccessor) partida.nivel.getChunkSource().chunkMap).calvoscraft$seguidas();
+		for (Jugador otro : DENTRO.values()) {
+			if (otro == p || otro.j.level() != partida.nivel || p.j.level() != partida.nivel) {
+				continue;
+			}
+			if (seguidas.get(p.j.getId()) instanceof TrackedEntityAccessor s) {
+				s.calvoscraft$mirar(otro.j);
+			}
+			if (seguidas.get(otro.j.getId()) instanceof TrackedEntityAccessor s) {
+				s.calvoscraft$mirar(p.j);
+			}
+		}
 	}
 
 	/** Lo que llevaba encima antes de entrar. */
@@ -1004,6 +1032,7 @@ public final class Juegos {
 		p.j.removeAllEffects();
 		tomates(p.j);
 		asomar(p);
+		mostrar(p);
 	}
 
 	/** Se vuela porque desde un sitio fijo siempre hay algo delante: el peto de la muralla, el borde de la sartén o el propio suelo. */
@@ -1188,6 +1217,7 @@ public final class Juegos {
 		p.j.connection.send(new ClientboundSetHeldSlotPacket(0));
 		posar(p.j);
 		llevar(p, donde);
+		mostrar(p);
 		titulo(p.j, "&a&l¡Vuelves!", debajo, 0, 30, 10);
 		sonar(p.j, SoundEvents.PLAYER_LEVELUP, 0.8F, 1.4F);
 		return true;
@@ -1238,7 +1268,7 @@ public final class Juegos {
 		}
 	}
 
-	/** Un tomate que da a alguien. @return si es de los juegos */
+	/** Un tomate que da a alguien: lo mancha, pero no lo mueve. @return si es de los juegos */
 	public static boolean tomatazo(Entity bola, Entity victima) {
 		if (bola.level().dimension() != MUNDO) {
 			return false;
@@ -1249,15 +1279,13 @@ public final class Juegos {
 		}
 		if (p == null && fase == Fase.JUEGO && ((Snowball) bola).getOwner() instanceof ServerPlayer j) {
 			partida.polvo(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CONCRETE.red().defaultBlockState()), bola.position(), 14, 0.25, 0.25, 0.05);
-			partida.tomate(j, victima);
+			if (DENTRO.get(j.getUUID()) instanceof Jugador a && a.juega) { // Ayuda a los suyos quien ha caído, no quien solo ha venido a ver.
+				partida.tomate(j, victima);
+			}
 		}
 		if (p != null) {
 			partida.polvo(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CONCRETE.red().defaultBlockState()), victima.position().add(0, 1.4, 0), 14, 0.25, 0.25, 0.05);
 			victima.level().playSound(null, victima.blockPosition(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.PLAYERS, 1, 1.2F);
-			if (p.vivo && fase == Fase.JUEGO) {
-				Vec3 v = bola.getDeltaMovement();
-				Partida.empujar(p, v.x, v.z, 0.34, 0.22);
-			}
 		}
 		return true;
 	}
