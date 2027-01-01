@@ -4,6 +4,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
@@ -564,6 +565,10 @@ public final class Proteccion {
 				if (j instanceof ServerPlayer sp) {
 					Lance.golpe(sp, e);
 				}
+				return InteractionResult.FAIL;
+			}
+			if (e instanceof Fiera.Cabeza c) {
+				j.attack(c.de);
 				return InteractionResult.FAIL;
 			}
 			if (golpea(j) && atiende(e)) {

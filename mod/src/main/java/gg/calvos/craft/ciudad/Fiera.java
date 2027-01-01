@@ -96,6 +96,24 @@ public final class Fiera {
 		}
 	}
 
+	/** La cabeza del Cerril sale mucho del cuerpo que le presta el devastador: lo que le den en ella también le duele. */
+	public static final class Cabeza extends Adorno.Zona {
+		/** Lo que mide, a qué altura empieza y cuánto sale del centro. */
+		private static final float ANCHO = 2.4F, ALTO = 2.9F, ALZA = 0.8F, SALE = 2.8F;
+		public final LivingEntity de;
+
+		private Cabeza(ServerLevel nivel, LivingEntity de) {
+			super(nivel, ANCHO, ALTO, "cc_fiera", j -> true);
+			this.de = de;
+			this.seguir();
+		}
+
+		private void seguir() {
+			double a = Math.toRadians(this.de.yBodyRot);
+			this.setPos(this.de.getX() - Math.sin(a) * SALE, this.de.getY() + ALZA, this.de.getZ() + Math.cos(a) * SALE);
+		}
+	}
+
 	private static final class Traza {
 		float escala, ancho;
 		List<Trozo> piezas;
@@ -118,6 +136,7 @@ public final class Fiera {
 	private final boolean arana;
 	/** Nula en las de generar_fieras.py. En las demás es todo lo que hay: ni piezas ni doble aparte. */
 	private final Criatura criatura;
+	private final Cabeza cabeza;
 	private final List<Adorno.Figura> piezas = new ArrayList<>();
 	private final FigurasBedrock.Doble deBedrock;
 	private final float[] postura = new float[8];
@@ -130,6 +149,10 @@ public final class Fiera {
 		this.arana = cual == Especie.ARANA;
 		// Es de fuera: de noche se ve como lo demás.
 		this.criatura = cual.entera() ? new Criatura(nivel, cual.figura, de).lejos(5).sinFarola() : null;
+		this.cabeza = cual == Especie.JABALI ? new Cabeza(nivel, de) : null;
+		if (this.cabeza != null) {
+			Vida.pasajera(nivel, this.cabeza);
+		}
 		if (this.criatura != null) {
 			this.deBedrock = null;
 			return;
@@ -203,6 +226,9 @@ public final class Fiera {
 		if (this.criatura != null) {
 			this.criatura.llevar(de.getX(), de.getY(), de.getZ(), de.yBodyRot);
 			this.criatura.tick();
+			if (this.cabeza != null) {
+				this.cabeza.seguir();
+			}
 			return;
 		}
 		this.t++;
@@ -262,6 +288,9 @@ public final class Fiera {
 			this.todas().forEach(Entity::discard);
 		} else {
 			this.criatura.quitar();
+		}
+		if (this.cabeza != null) {
+			this.cabeza.discard();
 		}
 	}
 }

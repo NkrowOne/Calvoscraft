@@ -64,9 +64,9 @@ final class Presa extends PathfinderMob implements Enemy {
 	/** Del rugido del Cerril: cuándo abre la boca, cuándo cae de nuevo sobre las patas y cuándo acaba. */
 	private static final int ABRE = 9, CAE = 27, RUGE = 35;
 	/** Del centro del Cerril a la punta del hocico, que es con lo que choca, y la mitad de lo que mide su frente. */
-	private static final double HOCICO = 2.4, FRENTE = 0.5;
-	/** De su costado a quien ataca, desde dónde no se acerca más: ya lo tiene delante del hocico. */
-	private static final double JUNTO = 1.3;
+	private static final double HOCICO = 3.9, FRENTE = 0.6;
+	/** De su costado a quien ataca: desde dónde no se acerca más, porque ya lo tiene delante del hocico, y desde dónde muerde. */
+	private static final double JUNTO = 2.3, MUERDE = 2.8;
 	/** Lo que corre al embestir, y lo que tarda en verse dónde está: la pantalla va por detrás. */
 	private static final double VELOZ = 0.82;
 	private static final int RETRASO = 2;
@@ -365,7 +365,7 @@ final class Presa extends PathfinderMob implements Enemy {
 			case MUERDE -> {
 				this.quieta();
 				if (lleva == 5) {
-					this.alrededor(nivel, 2.4, MORDISCO, 0.7, true);
+					this.alrededor(nivel, this.especie == Especie.JABALI ? MUERDE + 0.5 : 2.4, MORDISCO, 0.7, true);
 				} else if (lleva > 11) {
 					this.muerde = this.especie == Especie.TORTUGA ? 26 : 18;
 					this.pasar(Hace.SUELTA, Gesto.NADA);
@@ -424,6 +424,11 @@ final class Presa extends PathfinderMob implements Enemy {
 		this.setYRot(giro);
 		this.yBodyRot = giro;
 		this.setYHeadRot(giro);
+	}
+
+	/** Si lo tiene delante: para morder no se gira de golpe. */
+	private boolean encara(Entity e) {
+		return e.position().subtract(this.position()).multiply(1, 0, 1).normalize().dot(this.frente()) > 0.85;
 	}
 
 	private Vec3 frente() {
@@ -519,7 +524,7 @@ final class Presa extends PathfinderMob implements Enemy {
 		double d = this.hueco(j);
 		if (this.especie == Especie.JABALI && d < JUNTO) {
 			this.getNavigation().stop();
-			this.mirarA(j.getX(), j.getZ(), 10);
+			this.mirarA(j.getX(), j.getZ(), 8);
 		} else if (this.t % 8 == 0) {
 			this.getNavigation().moveTo(j, 1);
 		}
@@ -529,7 +534,7 @@ final class Presa extends PathfinderMob implements Enemy {
 			this.turno++;
 			this.seguidas = 0;
 			this.avisa(j);
-		} else if (this.muerde <= 0 && d < 1.7 && Math.abs(j.getY() - this.getY()) < 4) {
+		} else if (this.muerde <= 0 && (this.especie == Especie.JABALI ? d < MUERDE && this.encara(j) : d < 1.7) && Math.abs(j.getY() - this.getY()) < 4) {
 			this.mirarA(j.getX(), j.getZ(), 90);
 			this.pasar(Hace.MUERDE, Gesto.ATACA);
 			this.suena(this.especie == Especie.ARANA ? SoundEvents.SPIDER_AMBIENT : this.especie == Especie.JABALI ? SoundEvents.HOGLIN_ATTACK : SoundEvents.RAVAGER_ATTACK, 1.4F, 0.7F);
