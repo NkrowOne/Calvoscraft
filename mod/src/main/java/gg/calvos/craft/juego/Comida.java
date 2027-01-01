@@ -104,7 +104,7 @@ final class Comida {
 			boolean puede = p.pega() == null && tengo >= p.precio();
 			l.add(Ventanas.boton(icono, (puede ? "&f" : "&7") + carta(p).nombre + " ×" + p.muestra().getCount(), p.pega() != null ? "&c" + p.pega() : (puede ? "&e" : "&c") + "¤" + Texto.numero(p.precio()), 160, p.pega() == null ? Ventanas.orden("/comida comprar " + p.id()) : null));
 		}
-		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto((aviso == null ? "" : "&e" + aviso + " ") + "&fTienes &e¤" + Texto.numero(tengo) + "&f.")), List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 2);
+		Ventanas.tienda(j, CLAVE, TITULO, aviso, l, 2);
 	}
 
 	// --- El escaparate -----------------------------------------------------------------------------------------------

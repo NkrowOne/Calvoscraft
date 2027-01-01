@@ -141,7 +141,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 		if (!falta) {
 			SIN_SITIO.remove(j.getUUID());
 		} else if (SIN_SITIO.add(j.getUUID())) {
-			j.sendSystemMessage(Texto.aviso("&cTienes el inventario lleno. &fLibera un hueco para recibir los elementos de tu base sin colocar"));
+			j.sendSystemMessage(Texto.aviso("&c" + Compras.LLENO + " &fDeja un hueco libre para recibir los elementos de tu base sin colocar"));
 		}
 	}
 
@@ -201,7 +201,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 		if (cabe(j, cuales)) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTienes el inventario lleno. &fDeja un hueco libre para " + (cuales.length > 1 ? "el Centinela y las torretas" : cuales[0].el())));
+		j.sendSystemMessage(Texto.aviso("&c" + Compras.LLENO + " &fDeja un hueco libre para " + (cuales.length > 1 ? "el Centinela y las torretas" : cuales[0].el())));
 		return false;
 	}
 
@@ -255,7 +255,7 @@ public final class ObjetoBase extends Item implements PolymerItem {
 	}
 
 	public static void avisar(ServerPlayer j) {
-		j.sendSystemMessage(Texto.de(Prueba.activa(j) ? "&fNo puedes mover este instrumento mientras lo pruebas" : "&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
+		j.sendSystemMessage(Texto.de(Prueba.activa(j) ? "&fNo puedes mover este instrumento: es de la tienda" : "&fNo puedes tirar ni guardar este objeto: colócalo en tu base"), true);
 	}
 
 	/** Al morir no van a la tumba: vuelven al reaparecer. */

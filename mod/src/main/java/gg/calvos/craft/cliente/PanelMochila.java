@@ -152,7 +152,7 @@ final class PanelMochila {
 		int claro = ARGB.srgbLerp(.45F, tela, 0xFFFFFFFF);
 		p.caja((x - 1) / u, (y + 1) / u, (w + 2) / u, (h + 1) / u, 8 / u, 0x55000000);
 		p.caja(x / u, y / u, w / u, h / u, 7 / u, claro, ARGB.srgbLerp(.25F, tela, 0xFF000000), false);
-		p.caja((x + 1) / u, (y + 1) / u, (w - 2) / u, (h - 2) / u, 6 / u, ARGB.srgbLerp(.62F, tela, 0xFF0A1022), ARGB.srgbLerp(.84F, tela, 0xFF0A1022), false);
+		p.caja((x + 1) / u, (y + 1) / u, (w - 2) / u, (h - 2) / u, 6 / u, ARGB.srgbLerp(.28F, tela, 0xFF0A1022), ARGB.srgbLerp(.40F, tela, 0xFF0A1022), false);
 		int x0 = x + BORDE, y0 = y + BORDE;
 		casilla(p, u, x0, y0, encima == MochilaClic.ESPALDA, tela);
 		if (!lleva.mochila().isEmpty()) {
@@ -179,7 +179,7 @@ final class PanelMochila {
 	}
 
 	private static void casilla(Pintor p, float u, float x, float y, boolean encima, int tela) {
-		p.caja((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, ARGB.srgbLerp(.60F, tela, 0xFF0A1022));
+		p.caja((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, ARGB.srgbLerp(.14F, tela, 0xFFFFFFFF));
 		p.borde((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, 1, 0x2EFFFFFF);
 		if (encima) {
 			p.caja((x + .5F) / u, (y + .5F) / u, 17 / u, 17 / u, 3 / u, 0x40FFFFFF);
@@ -209,7 +209,7 @@ final class PanelMochila {
 			return;
 		}
 		List<Component> l = switch (que) {
-			case MochilaClic.ESPALDA -> !lleva.mochila().isEmpty() ? List.of(lleva.mochila().getHoverName(), texto("Clic para quitártela", 0xB8C4DE), texto("Clic derecho para abrirla", 0xFFCC4D)) : List.of(texto("Tu espalda", 0xFFCC4D), texto("Coloca aquí una mochila para llevarla puesta", 0xB8C4DE));
+			case MochilaClic.ESPALDA -> !lleva.mochila().isEmpty() ? List.of(lleva.mochila().getHoverName(), texto("Haz clic para quitártela", 0xB8C4DE), texto("Haz clic derecho para abrirla", 0xFFCC4D)) : List.of(texto("Tu espalda", 0xFFCC4D), texto("Coloca aquí una mochila para llevarla puesta", 0xB8C4DE));
 			case MochilaClic.ORDENAR -> List.of(texto("Ordenar", 0xFFCC4D));
 			case MochilaClic.REPETIDOS -> List.of(texto("Guardar repetidos", 0x84DE9E), texto("Guarda lo que ya tenga iguales dentro", 0xB8C4DE));
 			case MochilaClic.RECOGER -> List.of(texto(lleva.recoge() == 2 ? "Recoger objetos: activado" : "Recoger objetos: en pausa", lleva.recoge() == 2 ? 0x84DE9E : 0xF0B078), texto("Haz clic para cambiarlo", 0xB8C4DE));

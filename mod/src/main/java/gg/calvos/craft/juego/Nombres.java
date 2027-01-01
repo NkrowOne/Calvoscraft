@@ -73,6 +73,12 @@ public final class Nombres {
 		return j != null ? ignora(j, autor) : ignoradosDe.test(quien, autor.getUUID());
 	}
 
+	/** Ninguno de los dos tiene por qué estar conectado. */
+	static boolean ignora(UUID quien, UUID autor) {
+		ServerPlayer a = CalvosCraft.servidor().getPlayerList().getPlayer(autor);
+		return a != null ? ignora(quien, a) : ignoradosDe.test(quien, autor);
+	}
+
 	public static Optional<GameProfile> perfil(String nombre) {
 		return perfil(Parcelas.buscar(nombre));
 	}
@@ -128,7 +134,7 @@ public final class Nombres {
 		})));
 		d.register(
 			literal("recetas").executes(c -> Comandos.con(c, (j, x) -> Recetas.abrir(j)))
-				.then(literal("todas").executes(c -> RecetasBedrock.usa(c.getSource().getPlayer()) ? hacer(c, "polydex") : Comandos.con(c, (j, x) -> Recetas.todas(j))))
+				.then(literal("todas").executes(c -> Comandos.con(c, (j, x) -> Recetas.todas(j))))
 				.then(literal("tema").then(argument("cual", StringArgumentType.word()).executes(c -> Comandos.con(c, (j, x) -> Recetas.tema(j, StringArgumentType.getString(x, "cual"))))))
 				.then(argument("objeto", StringArgumentType.greedyString()).executes(c -> Comandos.con(c, (j, x) -> Recetas.escrito(j, StringArgumentType.getString(x, "objeto")))))
 		);
@@ -136,7 +142,7 @@ public final class Nombres {
 			if (j.hasInfiniteMaterials()) {
 				hacer(j, "polymer creative");
 			} else {
-				j.sendSystemMessage(Texto.aviso("&fElige tus muebles en el modo creativo de tu parcela. En supervivencia, cómpralos en &e/mercado&f."));
+				Obra.sinMuebles(j);
 			}
 		})));
 		d.register(

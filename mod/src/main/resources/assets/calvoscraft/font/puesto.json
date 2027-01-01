@@ -1969,7 +1969,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_ficha_armeria_00.png",
+   "file": "calvoscraft:font/puesto_ficha_mercado_00.png",
    "height": 57,
    "ascent": -125,
    "chars": [
@@ -1978,7 +1978,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_ficha_armeria_01.png",
+   "file": "calvoscraft:font/puesto_ficha_mercado_01.png",
    "height": 57,
    "ascent": -125,
    "chars": [
@@ -1987,7 +1987,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_ficha_armeria_02.png",
+   "file": "calvoscraft:font/puesto_ficha_mercado_02.png",
    "height": 57,
    "ascent": -125,
    "chars": [
@@ -1996,11 +1996,38 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/puesto_ficha_armeria_00.png",
+   "height": 57,
+   "ascent": -125,
+   "chars": [
+    "\ue3db"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_ficha_armeria_01.png",
+   "height": 57,
+   "ascent": -125,
+   "chars": [
+    "\ue3dc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_ficha_armeria_02.png",
+   "height": 57,
+   "ascent": -125,
+   "chars": [
+    "\ue3dd"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/puesto_casilla0.png",
    "height": 18,
    "ascent": -22,
    "chars": [
-    "\ue3db"
+    "\ue3de"
    ]
   },
   {
@@ -2009,7 +2036,7 @@
    "height": 18,
    "ascent": -58,
    "chars": [
-    "\ue3dc"
+    "\ue3df"
    ]
   },
   {
@@ -2018,7 +2045,7 @@
    "height": 18,
    "ascent": -94,
    "chars": [
-    "\ue3dd"
+    "\ue3e0"
    ]
   },
   {
@@ -2027,7 +2054,7 @@
    "height": 9,
    "ascent": -40,
    "chars": [
-    "\ue3de"
+    "\ue3e1"
    ]
   },
   {
@@ -2036,7 +2063,7 @@
    "height": 9,
    "ascent": -76,
    "chars": [
-    "\ue3df"
+    "\ue3e2"
    ]
   },
   {
@@ -2045,7 +2072,7 @@
    "height": 9,
    "ascent": -112,
    "chars": [
-    "\ue3e0"
+    "\ue3e3"
    ]
   },
   {
@@ -2054,7 +2081,7 @@
    "height": 9,
    "ascent": -40,
    "chars": [
-    "\ue3e1"
+    "\ue3e4"
    ]
   },
   {
@@ -2063,7 +2090,7 @@
    "height": 9,
    "ascent": -76,
    "chars": [
-    "\ue3e2"
+    "\ue3e5"
    ]
   },
   {
@@ -2072,7 +2099,7 @@
    "height": 9,
    "ascent": -112,
    "chars": [
-    "\ue3e3"
+    "\ue3e6"
    ]
   },
   {
@@ -2081,7 +2108,7 @@
    "height": 9,
    "ascent": -40,
    "chars": [
-    "\ue3e4"
+    "\ue3e7"
    ]
   },
   {
@@ -2090,7 +2117,7 @@
    "height": 9,
    "ascent": -76,
    "chars": [
-    "\ue3e5"
+    "\ue3e8"
    ]
   },
   {
@@ -2099,7 +2126,7 @@
    "height": 9,
    "ascent": -112,
    "chars": [
-    "\ue3e6"
+    "\ue3e9"
    ]
   },
   {
@@ -2108,7 +2135,7 @@
    "height": 40,
    "ascent": 36,
    "chars": [
-    "\ue3e7\ue3e8\ue3e9\ue3ea\ue3eb\ue3ec\ue3ed\ue3ee\ue3ef"
+    "\ue3ea\ue3eb\ue3ec\ue3ed\ue3ee\ue3ef\ue3f0\ue3f1\ue3f2"
    ]
   }
  ]

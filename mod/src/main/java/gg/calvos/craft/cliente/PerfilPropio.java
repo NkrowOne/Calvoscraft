@@ -143,9 +143,13 @@ final class PerfilPropio {
 		p.cara(VentanaPropia.piel(quien), true, x + MARGEN, y + 13, 46, 8, VentanaPropia.FILO);
 		float tx = x + MARGEN + 59, der = x + w - MARGEN;
 		p.texto("gruesa_18", p.recortar("gruesa_18", quien, 300), tx, y + 33, 0xFFFFFFFF);
-		String t = hecho + " % completado";
-		p.texto("fina_12", t, tx, y + 51, 0xFFFFFFFF);
-		barra(p, tx + p.mide("fina_12", t) + 10, y + 43, 110, 8, hecho, 100);
+		for (Boton b : this.zonas("rango")) {
+			String t = VentanaPropia.plano(b.getMessage());
+			float largo = p.mide("fina_12", t);
+			this.poner(b, tx - 4, y + 37, largo + 128, 20, true);
+			p.texto("fina_12", t, tx, y + 51, ARGB.srgbLerp(b.sobre, 0xFFFFFFFF, VentanaPropia.ORO));
+			barra(p, tx + largo + 10, y + 43, 110, 8, hecho, 100);
+		}
 		if (salida != null) {
 			this.cuadro(p, salida, der - 32, y + 20);
 			p.icono("cerrar", der - 16, y + 36, 14, 0xFFFFFFFF);

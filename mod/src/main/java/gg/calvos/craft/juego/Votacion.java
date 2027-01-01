@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Partida.Tipo;
 import gg.calvos.craft.red.VotacionPayload;
@@ -30,6 +29,8 @@ final class Votacion {
 	private static final int OPCIONES = 3;
 	/** Lo que dura; la de jugar otra, menos: están todos delante. Lo que queda cuando ya han votado todos, y lo mínimo para enseñársela a quien tenía otra petición por contestar. */
 	private static final int DURA = 45 * 20, DURA_OTRA = 25 * 20, CORTA = 4 * 20, TARDE = 20 * 20;
+	/** Los que tienen que estar conectados para proponer un juego, y los votos para que se juegue. */
+	static final int MINIMO = 2;
 	/** A quien acaba de llegar no se le pide nada. */
 	private static final int LLEGA = 60 * 20;
 
@@ -57,16 +58,16 @@ final class Votacion {
 
 	// --- Qué se propone -------------------------------------------------------------------------------
 
-	/** Los conectados con los que un juego tiene gracia. Los esbirros duran y pagan más: hace falta más gente. El de la misión de la semana sale en cuanto se puede jugar. */
-	private static int desde(Tipo k) {
-		return Semana.pide(k) ? k.minimo() : k == Tipo.ESBIRROS ? 5 : k == Tipo.BROCHA ? 4 : 2;
+	/** Los conectados con los que un juego tiene gracia: los que hacen falta para jugarlo y, en Brocha gorda, dos por equipo. El de la misión de la semana sale en cuanto se puede jugar. */
+	static int desde(Tipo k) {
+		return k == Tipo.BROCHA && !Semana.pide(k) ? 4 : Math.max(MINIMO, k.minimo());
 	}
 
 	/** Tres distintos, sin los dos últimos mientras haya otros. El que pide la misión de la semana, si no es de esos, va siempre. */
 	private static List<Tipo> proponer(int hay) {
 		List<Tipo> l = new ArrayList<>();
 		for (Tipo k : Tipo.values()) {
-			if (k.convocable() && desde(k) <= Math.max(2, hay) && (k != Tipo.ESBIRROS || ahora() >= esbirros)) {
+			if (k.seVota() && desde(k) <= Math.max(MINIMO, hay) && (k != Tipo.ESBIRROS || Juegos.ahora() >= esbirros)) {
 				l.add(k);
 			}
 		}
@@ -78,7 +79,7 @@ final class Votacion {
 		return List.copyOf(l);
 	}
 
-	/** Se ha empezado a jugar a ese. @param descanso lo que tardan en volver a salir Los esbirros, en tics */
+	/** Se ha empezado a jugar a ese. @param descanso lo que tardan en volver a salir Los esbirros */
 	static void anotar(Tipo cual, int descanso) {
 		ULTIMOS.remove(cual);
 		ULTIMOS.addFirst(cual);
@@ -86,12 +87,8 @@ final class Votacion {
 			ULTIMOS.removeLast();
 		}
 		if (cual == Tipo.ESBIRROS) {
-			esbirros = ahora() + descanso;
+			esbirros = Juegos.ahora() + descanso;
 		}
-	}
-
-	private static int ahora() {
-		return CalvosCraft.servidor().getTickCount();
 	}
 
 	// --- Los votos ------------------------------------------------------------------------------------
@@ -135,7 +132,7 @@ final class Votacion {
 
 	/** Lo que hace falta para que se juegue: dos votos y, para jugar otra, más de la mitad de los que han jugado. Sin nadie más conectado basta uno: es una prueba de un administrador. */
 	int hacenFalta() {
-		return this.otra() ? this.jugaron.size() / 2 + 1 : Math.min(2, Juegos.conectados().size());
+		return this.otra() ? this.jugaron.size() / 2 + 1 : Math.min(MINIMO, Juegos.conectados().size());
 	}
 
 	boolean bastan() {
@@ -195,29 +192,68 @@ final class Votacion {
 		return true;
 	}
 
-	/** Sin tarjetas, una línea en el chat. En Bedrock sus botones no se pueden pulsar. */
+	/** Sin tarjetas, una línea en el chat con un botón por juego. */
 	private void escribir(ServerPlayer j) {
 		int premio = this.premio(j);
 		var linea = Texto.destacado("evento", (this.otra() ? "&f&l¿Otra partida? &fVota un juego. " : "&f&lJuegos del Calvo&f: vota el próximo juego. ") + (premio == 0 || this.otra() ? "" : "Gana hasta &e¤" + premio + "&f. "));
-		if (Bedrock.es(j)) {
-			j.sendSystemMessage(linea.append(Texto.de("Escribe &e/juegos")));
-			return;
-		}
 		for (Tipo k : this.opciones) {
 			linea.append(Texto.boton("&a[" + k.nombre + "]", "/juegos votar " + k.clave(), "&f" + k.reglas + "\n&7Al votar, participas")).append(" ");
 		}
 		j.sendSystemMessage(linea);
 	}
 
-	/** A quien lleva el modpack, su tarjeta. @return si la tiene */
+	/** A quien lleva el modpack o juega en Bedrock, su tarjeta. @return si la tiene */
 	private boolean mandar(ServerPlayer j, int quedan, boolean muestra) {
 		if (!conTarjeta(j)) {
-			return false;
+			return this.enBedrock(j, quedan);
 		}
 		VotacionPayload que = this.de(j, quedan, muestra);
 		this.tarjetas.put(j.getUUID(), que.sinReloj());
 		ServerPlayNetworking.send(j, que);
 		return true;
+	}
+
+	private boolean enBedrock(ServerPlayer j, int quedan) {
+		if (!AvisosBedrock.puede(j)) {
+			return false;
+		}
+		if (this.sale >= 0) { // El sorteo lo ve en grande: ver pasa.
+			this.retirar(j);
+			return true;
+		}
+		this.tarjetas.put(j.getUUID(), this.de(j, quedan, false).sinReloj());
+		Integer voto = this.voto(j);
+		int premio = this.premio(j), van = this.votos.size();
+		List<String> l = this.opciones.stream().map(k -> k.nombre).toList();
+		String juegos = l.size() < 2 ? l.getFirst() : String.join(", ", l.subList(0, l.size() - 1)) + " o " + l.getLast();
+		AvisosBedrock.poner(j, TARJETA, new AvisosBedrock.Carta(
+			false, AvisosBedrock.figura(voto == null ? "juegos" : "juego_" + this.opciones.get(voto).clave()), "Juegos del Calvo",
+			voto != null ? "Tu voto: " + this.opciones.get(voto).nombre : this.otra() ? "¿Otra partida?" : "Vota el próximo juego",
+			voto != null ? "Se sortea entre todos los votos. " + (van == 1 ? "De momento, solo el tuyo." : "Ya habéis votado " + van + ".") : juegos + "." + (premio == 0 ? "" : " Gana hasta ¤" + premio + "."),
+			"", voto != null ? "Agáchate y abre el inventario para cambiarlo." : AvisosBedrock.RESPONDER, Math.max(1, quedan), this.dura(), this::abrir
+		));
+		return true;
+	}
+
+	/** En Bedrock, para votar con el dedo. Quien ya ha votado puede cambiarlo o dejarlo en el menú de los juegos. */
+	private void abrir(ServerPlayer j) {
+		if (Juegos.votacion() != this || this.voto(j) != null) {
+			MenuJuegos.abrir(j);
+			return;
+		}
+		List<Formularios.Boton> l = new ArrayList<>();
+		for (int i = 0; i < this.opciones.size(); i++) {
+			Tipo k = this.opciones.get(i);
+			String cual = TARJETA + ":" + i;
+			l.add(new Formularios.Boton("§f" + k.nombre + "\n§r" + k.breve, AvisosBedrock.figura("juego_" + k.clave()), () -> Juegos.contestar(j, cual, true)));
+		}
+		l.add(new Formularios.Boton("§fAhora no", "ui/cancel", () -> Juegos.contestar(j, TARJETA, false)));
+		l.add(AvisosBedrock.perfil(j));
+		int premio = this.premio(j);
+		Formularios.lista(j, Texto.de("Juegos del Calvo"), Formularios.texto(j, Texto.de(
+			(this.otra() ? "&f¿Otra partida? Vota un juego." : "&fVota el próximo juego y participas.") + " Se sortea entre todos los votos." + (premio == 0 ? "" : " Gana hasta &e¤" + premio + "&f.") + (Viajes.estaEnCasa(j) ? "" : "\n&7Se juega en la ciudad: al votar, viajas allí.")
+		)), l, () -> true, () -> {
+		});
 	}
 
 	private VotacionPayload de(ServerPlayer j, int quedan, boolean muestra) {
@@ -236,13 +272,24 @@ final class Votacion {
 		return this.opciones.stream().mapToInt(k -> Juegos.hasta(j, k)).max().orElse(0);
 	}
 
+	/** Con el modpack. En Bedrock también sale en una tarjeta, pero el sorteo y el juego elegido van en grande. */
 	static boolean conTarjeta(ServerPlayer j) {
 		return ServerPlayNetworking.canSend(j, VotacionPayload.TYPE);
 	}
 
+	/** Le ha llegado la invitación de un amigo: una tarjeta basta. La suya vuelve cuando vote. */
+	void apartar(ServerPlayer j) {
+		this.avisados.add(j.getUUID());
+		this.retirar(j);
+	}
+
 	private void retirar(ServerPlayer j) {
 		if (this.tarjetas.remove(j.getUUID()) != null) {
-			ServerPlayNetworking.send(j, VotacionPayload.retirar());
+			if (conTarjeta(j)) {
+				ServerPlayNetworking.send(j, VotacionPayload.retirar());
+			} else {
+				AvisosBedrock.quitar(j, TARJETA);
+			}
 		}
 	}
 
@@ -257,9 +304,9 @@ final class Votacion {
 		}
 	}
 
-	/** Los que han visto el aviso y no han contestado. */
+	/** Los que han tenido la tarjeta delante y no han contestado. Una línea del chat se pierde sin querer: quien solo ha recibido eso no cuenta. */
 	List<UUID> callan() {
-		return this.avisados.stream().filter(id -> !this.contestan.contains(id)).toList();
+		return this.tarjetas.keySet().stream().filter(id -> !this.contestan.contains(id)).toList();
 	}
 
 	/** El nombre que se ve pasar en ese instante del sorteo sin el modpack: cada vez más despacio, hasta el elegido. Null si no toca cambiar. */

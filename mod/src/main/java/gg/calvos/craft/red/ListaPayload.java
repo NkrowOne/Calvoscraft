@@ -19,13 +19,17 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 	}
 
 	/** Lo ocupa el byte alto del color del título, que estaba libre: así una versión anterior del modpack o del servidor sigue leyendo la lista. */
-	private static final int CON_LAUNCHER = 1 << 24;
+	private static final int CON_LAUNCHER = 1 << 24, AMIGO = 1 << 25;
 
 	/**
+	 * @param amigo si es amigo de quien recibe la lista
 	 * @param launcher si ha abierto el juego con CalvosCraft Launcher
 	 * @param titulo el que lleva en el chat, o vacío
 	 */
-	public record Jugador(UUID id, Lugar lugar, boolean ausente, boolean admin, boolean launcher, String titulo, int color) {
+	public record Jugador(UUID id, Lugar lugar, boolean ausente, boolean admin, boolean launcher, boolean amigo, String titulo, int color) {
+		public Jugador amigo(boolean es) {
+			return es == this.amigo ? this : new Jugador(this.id, this.lugar, this.ausente, this.admin, this.launcher, es, this.titulo, this.color);
+		}
 	}
 
 	public static final Type<ListaPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "lista"));
@@ -40,7 +44,7 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 			b.writeBoolean(j.ausente);
 			b.writeBoolean(j.admin);
 			b.writeUtf(j.titulo, 64);
-			b.writeInt(j.color & 0xFFFFFF | (j.launcher ? CON_LAUNCHER : 0));
+			b.writeInt(j.color & 0xFFFFFF | (j.launcher ? CON_LAUNCHER : 0) | (j.amigo ? AMIGO : 0));
 		}
 	}
 
@@ -53,7 +57,7 @@ public record ListaPayload(int plazas, List<Jugador> jugadores) implements Custo
 			boolean ausente = b.readBoolean(), admin = b.readBoolean();
 			String titulo = b.readUtf(64);
 			int color = b.readInt();
-			jugadores.add(new Jugador(id, lugar >= 0 && lugar < Lugar.TODOS.length ? Lugar.TODOS[lugar] : Lugar.NINGUNO, ausente, admin, (color & CON_LAUNCHER) != 0, titulo, color & 0xFFFFFF));
+			jugadores.add(new Jugador(id, lugar >= 0 && lugar < Lugar.TODOS.length ? Lugar.TODOS[lugar] : Lugar.NINGUNO, ausente, admin, (color & CON_LAUNCHER) != 0, (color & AMIGO) != 0, titulo, color & 0xFFFFFF));
 		}
 		return new ListaPayload(plazas, jugadores);
 	}

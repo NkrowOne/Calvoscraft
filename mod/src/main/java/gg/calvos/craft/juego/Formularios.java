@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import gg.calvos.craft.Bedrock;
-import gg.calvos.craft.Precio;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
@@ -24,16 +23,17 @@ import java.util.function.IntConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.action.Action;
@@ -43,9 +43,14 @@ import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 /**
  * Los menús de quien juega en Bedrock: listas de botones grandes, hechas para tocar con el dedo. Los de Java son cofres
@@ -57,8 +62,8 @@ public final class Formularios {
 		/** Contesta con el número del botón, o -1 si se cierra. @return si se ha podido mandar */
 		boolean lista(UUID quien, String titulo, String texto, List<String[]> botones, IntConsumer alContestar);
 
-		/** Contesta con lo escrito en cada casilla, o null si se cierra. */
-		boolean casillas(UUID quien, String titulo, String texto, List<String> nombres, String enviar, Consumer<List<String>> alContestar);
+		/** Contesta con lo escrito en cada casilla, o null si se cierra. @param escritos lo que trae escrito cada una al abrirse */
+		boolean casillas(UUID quien, String titulo, String texto, List<String> nombres, List<String> escritos, Consumer<List<String>> alContestar);
 
 		/** Un nombre del propio Minecraft en el idioma del jugador, o null. */
 		String traducir(UUID quien, String clave);
@@ -70,9 +75,11 @@ public final class Formularios {
 			if (imagen == null) {
 				imagen = switch (sinColor(texto)) {
 					case "Volver" -> IMAGENES.get("arrow");
-					case "Cerrar" -> "ui/cancel";
+					case "Cerrar", "Cancelar", "Ahora no", "Más tarde" -> "ui/cancel";
 					case "Anterior", "Más reciente" -> "items/book_normal";
 					case "Añadir" -> "ui/color_plus";
+					case String t when t.startsWith("No, ") -> "ui/cancel";
+					case String t when t.startsWith("Sí, ") -> "ui/confirm";
 					default -> null;
 				};
 			}
@@ -85,8 +92,8 @@ public final class Formularios {
 	private static final int LARGO = 42, LINEAS = 2;
 	/** Lo que queda suelto donde había un dibujo: el espacio del principio de la línea y el signo de interrogación que hacía de icono. */
 	private static final Pattern SUELTO = Pattern.compile("(?m)^((?:§.)*)(?: +|\\?(?:§.)* +)+");
-	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
-	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)");
+	private static final Pattern COLUMNAS = Pattern.compile("tabla=[^,;]*,[^,;]*(?:;|$)"), CABECERA = Pattern.compile("tabla=([^;]*[^;, ])(?:;|$)"), DOS_COLUMNAS = Pattern.compile("(?m)^(.*?)((?:§.)*) - ");
+	private static final Pattern ICONO = Pattern.compile("[:;](icono|cara|imagen)=([^;]+)(?:;dibujo=([^;]+))?");
 	private static final Pattern COLORES_DEL_PRINCIPIO = Pattern.compile("(?:§.)*");
 	private static final Pattern HUECO = Pattern.compile("%(?:(\\d+)\\$)?[sd]|%%");
 	/** El fondo de los menús es azul noche: los colores oscuros del chat no se leen encima. */
@@ -97,7 +104,9 @@ public final class Formularios {
 	};
 	/** El dibujo del botón según la orden que manda. */
 	private static final Map<String, String> POR_ORDEN = new LinkedHashMap<>();
-	private static final Map<String, String> POR_AVISO = Map.of("ivy", "calvoscraft/ivy", "amigo", "ui/icon_multiplayer", "baul", "blocks/chest_front");
+	/** Lo que sale en varios menús lleva en todos la misma figura: la de su cabecera. */
+	private static final Map<String, String> POR_NOMBRE = new HashMap<>();
+	private static final Map<String, String> POR_AVISO = Map.of("ivy", "ui/calvos/figura-ivy", "amigo", "ui/calvos/figura-amigos", "baul", "ui/calvos/figura-baul");
 	private static final Map<String, String> IMAGENES = new HashMap<>();
 	private static final Map<String, String> NOMBRES = new HashMap<>();
 	/** El menú que tiene abierto cada uno: una respuesta a otro anterior ya no vale. */
@@ -105,20 +114,31 @@ public final class Formularios {
 
 	static {
 		String[][] ordenes = {
-			{"parcela amigo quitar", "ui/cancel"}, {"parcela amigo", "ui/color_plus"}, {"parcela ir", "blocks/grass_side_carried"}, {"parcela ver", "blocks/grass_side_carried"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
-			{"parcela", "blocks/grass_side_carried"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "items/sign"}, {"baul", "blocks/chest_front"}, {"mochila", "items/bundle"}, {"sastreria", "items/bundle"}, {"bazar", "items/goat_horn"}, {"instrumentos", "blocks/jukebox_top"}, {"comida", "items/beef_cooked"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "items/book_writable"}, {"paquetes", "items/bundle"}, {"ciudad", "items/compass_item"}, {"salvaje", "items/ender_pearl"}, {"mercado", "items/emerald"}, {"armeria", "items/iron_sword"}, {"arsenal", "items/diamond_sword"}, {"taller", "blocks/anvil_top_damaged_0"}, {"fiesta", "items/record_otherside"},
-			{"calvomatica premios", "items/diamond"}, {"calvomatica auras", "items/nether_star"}, {"calvomatica aura", "items/nether_star"}, {"calvomatica ayuda", "items/book_normal"}, {"calvomatica", "items/gold_nugget"},
-			{"juegos titulo", "items/name_tag"}, {"juegos salir", "ui/cancel"}, {"juegos", "items/snowball"},
-			{"casino girar", "items/gold_nugget"}, {"casino", "items/gold_nugget"}, {"monedas", "items/gold_ingot"}, {"misiones", "items/book_writable"}, {"perfil coleccion", "items/armor_stand"}, {"perfil progresos", "items/experience_bottle"}, {"perfil", "ui/icon_steve"}, {"sethome", "items/bed_red"}, {"home", "items/door_wood"}, {"menu", "calvoscraft/ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
-			{"skin quitar", "ui/refresh_light"}, {"skin", "items/name_tag"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "items/lead"}, {"java", "ui/calvos/icono_corona"}, {"discord", "ui/calvos/icono_discord"}
+			{"parcela permisos retirar", "ui/cancel"}, {"parcela permisos dar", "ui/color_plus"}, {"parcela permisos", "items/door_wood"}, {"amigos aceptar", "ui/confirm"}, {"amigos rechazar", "ui/cancel"}, {"amigos cancelar", "ui/cancel"}, {"amigos quitar", "ui/cancel"}, {"amigos añadir", "ui/color_plus"}, {"amigos mapa", "items/map_filled"}, {"amigos esconder", "items/map_filled"}, {"amigos ubicacion", "items/map_filled"}, {"amigos seguir", "items/compass_item"}, {"juegos invitar", "ui/calvos/figura-juegos"}, {"parcela ir", "ui/calvos/figura-parcela"}, {"parcela ver", "ui/calvos/figura-parcela"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
+			{"parcela", "ui/calvos/figura-parcela"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "ui/calvos/figura-venta"}, {"baul", "ui/calvos/figura-baul"}, {"mochila", "ui/calvos/figura-perfil"}, {"sastreria", "ui/calvos/figura-sastreria"}, {"bazar", "ui/calvos/figura-bazar"}, {"pasaporte", "ui/calvos/figura-pasaporte"}, {"rango", "ui/calvos/figura-titulos"}, {"rumor", "ui/calvos/figura-descubre"}, {"instrumentos", "ui/calvos/figura-instrumentos"}, {"comida", "ui/calvos/figura-comida"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "ui/calvos/figura-mapa-correo"}, {"paquetes", "ui/calvos/figura-paquetes"}, {"ciudad", "ui/calvos/figura-viaje"}, {"salvaje", "ui/calvos/figura-salvaje"}, {"mercado", "ui/calvos/figura-mercado"}, {"armeria", "ui/calvos/figura-armeria"}, {"arsenal", "ui/calvos/figura-arsenal"}, {"taller", "ui/calvos/figura-taller"}, {"fiesta", "ui/calvos/figura-fiesta"},
+			{"calvomatica premios", "ui/calvos/figura-coleccion"}, {"calvomatica auras", "ui/calvos/figura-auras"}, {"calvomatica aura", "ui/calvos/figura-auras"}, {"calvomatica ayuda", "ui/calvos/figura-ayuda"}, {"calvomatica", "ui/calvos/figura-calvomatica"},
+			{"juegos titulo", "ui/calvos/figura-titulos"}, {"juegos salir", "ui/cancel"}, {"juegos guardia", "ui/calvos/juego_guardia"}, {"juegos", "ui/calvos/figura-juegos"},
+			{"casino girar", "ui/calvos/icono_tirada"}, {"casino", "ui/calvos/figura-ruleta"}, {"monedas", "ui/calvos/figura-monedas"}, {"misiones", "ui/calvos/figura-vecinos"}, {"perfil coleccion", "ui/calvos/figura-coleccion"}, {"perfil progresos", "ui/calvos/figura-progresos"}, {"perfil", "ui/calvos/figura-perfil"}, {"sethome", "ui/calvos/figura-cama"}, {"home", "ui/calvos/figura-cama"}, {"menu", "ui/calvos/figura-ivy"}, {"ivy", "ui/calvos/figura-ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
+			{"skin quitar", "ui/refresh_light"}, {"skin", "ui/calvos/figura-skin"}, {"vincular separar", "ui/icon_trash"}, {"vincular", "ui/calvos/figura-cuentas"}, {"java", "ui/calvos/icono_corona"}, {"discord", "ui/calvos/figura-discord"}
 		};
 		for (String[] o : ordenes) {
 			POR_ORDEN.put(o[0], o[1]);
 		}
-		String[][] juegos = {{"calva", "items/egg"}, {"menu", "items/bread"}, {"patata", "items/potato_baked"}, {"dice", "items/breeze_rod"}, {"brocha", "items/snowball"}, {"esbirros", "items/iron_axe"}};
-		for (String[] o : juegos) {
+		String[][] nombres = {
+			{"ivy", "Pregunta a Ivy", "Conocer a Ivy"}, {"novedades", "Novedades"}, {"parcela", "Mis parcelas", "Parcelas", "Reclamar mi parcela", "Ir a la parcela"}, {"monedas", "Ganar monedas", "Conseguir monedas", "Mis monedas", "Monedas"},
+			{"descubre", "Descubre lugares", "Lugares de la ciudad"}, {"poste", "Ir a la plaza", "Volver a la ciudad", "Ir a la ciudad"}, {"cama", "Volver a casa"}, {"tumba", "Mi tumba"}, {"viaje", "Ir con alguien", "Ir a su lado"},
+			{"escudo", "Administración", "Administradores"}, {"clasificacion", "Clasificación", "Combates"}, {"campana", "Eventos", "Elegir avisos", "Anunciar"}, {"juegos", "Juegos"}, {"busca", "Se busca"}, {"venta", "Inmobiliaria", "Poner en venta", "Gestionar la venta", "Ver la oferta"},
+			{"concurso", "Concurso"}, {"amigos", "Amigos"}, {"perfil", "Mi perfil"}, {"vecinos", "Misiones"}, {"registro", "Registro"}, {"servidor", "Servidor", "Estado"}, {"mazo", "Destrozos", "Sanciones"}, {"candado", "Bloqueados", "Contraseña nueva"},
+			{"libro", "Guía"}, {"musica", "Canciones", "Mis canciones"}, {"baul", "Abrir el baúl"}, {"salvaje", "Explorar", "Explorar el mundo"}, {"arsenal", "Armas especiales"}, {"cuentas", "Java y Bedrock"}
+		};
+		for (String[] n : nombres) {
+			for (int k = 1; k < n.length; k++) {
+				POR_NOMBRE.put(n[k], n[0]);
+			}
+		}
+		for (String juego : List.of("calva", "menu", "patata", "dice", "brocha", "esbirros", "guardia")) {
 			for (String orden : List.of("votar", "reglas", "solo")) {
-				POR_ORDEN.put("juegos " + orden + " " + o[0], o[1]);
+				POR_ORDEN.put("juegos " + orden + " " + juego, "ui/calvos/juego_" + juego);
 			}
 		}
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
@@ -129,6 +149,10 @@ public final class Formularios {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
 		}
 		IMAGENES.put("player_head", "ui/icon_steve");
+		for (String copa : List.of("atardecer", "marea", "menta", "rubi")) {
+			IMAGENES.put("calvoscraft:fiesta/copa_" + copa, "ui/calvos/copa-" + copa);
+		}
+		IMAGENES.put("calvoscraft:fiesta/bola", IMAGENES.get("calvoscraft:arma/bola_disco"));
 		// El cristal que flota en cada poste, del color de su barrio.
 		for (Inmobiliaria.Zona z : Inmobiliaria.Zona.values()) {
 			IMAGENES.put("calvoscraft:cristal_" + z.clave, "ui/calvos/cristal_" + z.clave);
@@ -356,7 +380,26 @@ public final class Formularios {
 	}
 
 	private static List<Component> notas(ItemStack i) {
-		return i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+		List<Component> l = i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+		ItemEnchantments e = i.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+		boolean lleva = !e.isEmpty() && i.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT).shows(DataComponents.ENCHANTMENTS);
+		if (!lleva && !i.isDamaged()) {
+			return l;
+		}
+		// Lo que Java enseña al pasar por encima.
+		l = new ArrayList<>(l);
+		if (lleva) {
+			MutableComponent todos = Component.empty();
+			e.entrySet().forEach(x -> todos.append(todos.getSiblings().isEmpty() ? "" : ", ").append(Enchantment.getFullname(x.getKey(), x.getIntValue())));
+			String primero = Enchantment.getFullname(e.entrySet().iterator().next().getKey(), e.entrySet().iterator().next().getIntValue()).getString();
+			if (l.stream().noneMatch(x -> x.getString().contains(primero))) {
+				l.addFirst(todos);
+			}
+		}
+		if (i.isDamaged() && l.stream().noneMatch(x -> x.getString().contains(" de " + Texto.numero(i.getMaxDamage())))) {
+			l.add(Component.literal("Le queda el " + Math.max(1, 100 - 100 * i.getDamageValue() / i.getMaxDamage()) + " %"));
+		}
+		return l;
 	}
 
 	/** Le pone al icono de un botón el dibujo de esa pieza, si lo tiene. Solo para los menús táctiles. */
@@ -366,6 +409,11 @@ public final class Formularios {
 			i.set(DataComponents.ITEM_MODEL, modelo);
 		}
 		return i;
+	}
+
+	/** El dibujo de un icono con el nombre que se le da en las ventanas. */
+	static String imagen(String icono) {
+		return IMAGENES.get(icono);
 	}
 
 	static String imagen(ItemStack i) {
@@ -380,18 +428,33 @@ public final class Formularios {
 				return propia;
 			}
 		}
-		return IMAGENES.get(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
+		String pocion = pocion(i);
+		return pocion != null ? pocion : IMAGENES.get(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
+	}
+
+	/** Bedrock tiene un frasco de cada color, con el nombre de su efecto. */
+	private static final Map<String, String> FRASCOS = Map.ofEntries(
+		Map.entry("swiftness", "moveSpeed"), Map.entry("slowness", "moveSlowdown"), Map.entry("strength", "damageBoost"), Map.entry("healing", "heal"), Map.entry("harming", "harm"), Map.entry("leaping", "jump"),
+		Map.entry("regeneration", "regeneration"), Map.entry("fire_resistance", "fireResistance"), Map.entry("water_breathing", "waterBreathing"), Map.entry("invisibility", "invisibility"), Map.entry("night_vision", "nightVision"),
+		Map.entry("weakness", "weakness"), Map.entry("poison", "poison"), Map.entry("turtle_master", "turtleMaster"), Map.entry("slow_falling", "slowFall"), Map.entry("wind_charged", "windCharged"), Map.entry("weaving", "weaving"),
+		Map.entry("oozing", "oozing"), Map.entry("infested", "infested")
+	);
+
+	private static String pocion(ItemStack i) {
+		String forma = i.is(Items.POTION) ? "" : i.is(Items.SPLASH_POTION) ? "splash_" : i.is(Items.LINGERING_POTION) ? "lingering_" : null;
+		var lleva = forma == null ? null : i.get(DataComponents.POTION_CONTENTS);
+		String cual = lleva == null ? null : lleva.potion().flatMap(p -> p.unwrapKey()).map(k -> FRASCOS.get(k.identifier().getPath().replaceFirst("^(long|strong)_", ""))).orElse(null);
+		return cual == null ? null : "items/potion_bottle_" + forma + cual;
+	}
+
+	static String imagen(ServerPlayer j, ItemStack i) {
+		String imagen = imagen(i);
+		// Si es de un mod y no tiene dibujo propio, el del objeto normal con el que se ve en la mano.
+		return imagen != null || i.isEmpty() ? imagen : imagen(PolymerItemUtils.getPolymerItemStack(i, j.connection.getPacketContext(), j.registryAccess()));
 	}
 
 	static Boton boton(ServerPlayer j, ItemStack i, String imagen, Runnable accion) {
-		if (imagen == null) {
-			imagen = imagen(i);
-		}
-		if (imagen == null && !i.isEmpty()) {
-			// Es de un mod y no tiene dibujo propio: el del objeto normal con el que se ve en la mano.
-			imagen = imagen(PolymerItemUtils.getPolymerItemStack(i, j.connection.getPacketContext(), j.registryAccess()));
-		}
-		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen, accion);
+		return new Boton(rotulo(j, nombre(i), i.getCount(), notas(i), true), imagen != null ? imagen : imagen(j, i), accion);
 	}
 
 	/** Lo que en Java es un objeto que solo se mira. Si su nombre no tiene color, va en amarillo para que se distinga de la explicación. */
@@ -409,6 +472,20 @@ public final class Formularios {
 
 	/** @param vale si al contestar sigue teniendo sentido: puede haberse ido lejos con el menú abierto */
 	static void lista(ServerPlayer j, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		lista(j, null, titulo, texto, botones, vale, alCerrar);
+	}
+
+	/** @param figura la de la cabecera, como en {@link Titulos}, o null si se sabe por el título */
+	static void lista(ServerPlayer j, String figura, Component titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		if (Aspecto.caben(botones)) {
+			Aspecto.fichas(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
+		} else {
+			Aspecto.lista(j, figura, titulo(j, titulo), texto, botones, vale, alCerrar);
+		}
+	}
+
+	/** Con el título ya escrito, y en él cómo hay que dibujarla: ver {@link Aspecto}. */
+	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
 		Object este = new Object();
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
@@ -420,7 +497,7 @@ public final class Formularios {
 				alCerrar.run();
 			}
 		});
-		if (!emisor.lista(id, titulo(j, titulo), texto, l, alContestar)) {
+		if (!emisor.lista(id, titulo, texto, l, alContestar)) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -461,31 +538,37 @@ public final class Formularios {
 		todos.removeIf(b -> sinColor(texto(j, b.button().label())).isBlank() || direccion(b).equals(CalvosEnlaces.MODPACK));
 		List<ActionButton> escriben = campos.isEmpty() ? List.of() : todos.stream().filter(Formularios::escribe).toList();
 		if (todos.size() == 1 && escriben.size() == 1) {
-			rellenar(j, titulo, s.toString(), campos, escriben.getFirst(), otraVez);
+			rellenar(j, titulo, titulo, s.toString(), campos, escriben.getFirst(), otraVez);
 			return;
 		}
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
 				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
-				escriben.contains(b) ? () -> rellenar(j, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
+				escriben.contains(b) ? () -> rellenar(j, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}
 		lista(j, titulo, s + "\n", l, () -> true, otraVez);
 	}
 
-	/** En las tablas de dos columnas, el valor va detrás de dos puntos: «Tres diamantes: 1000». */
+	/** En las tablas de dos columnas, el valor va detrás de dos puntos: «Tres diamantes: 1000». En las demás, la primera línea dice qué es cada cosa. */
 	private static String tabla(Component c, String t) {
 		String marca = c.getStyle().getInsertion();
 		Matcher m = COLUMNAS.matcher(marca != null ? marca : "");
-		return m.find() ? DOS_COLUMNAS.matcher(t).replaceAll("$1§r:$2 ") : t;
+		if (m.find()) {
+			return DOS_COLUMNAS.matcher(t).replaceAll("$1§r:$2 ");
+		}
+		Matcher k = CABECERA.matcher(marca != null ? marca : "");
+		// Si cada celda ya dice lo que es, la cabecera sobra.
+		return k.find() && !t.contains(k.group(1).replaceAll("^.*, *|:\\d+", "")) ? "§7" + k.group(1).replaceAll(":\\d+", "").replaceAll(", *", " - ") + "\n" + t : t;
 	}
 
-	private static void rellenar(ServerPlayer j, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
+	/** @param de el título de la ventana de la que sale */
+	private static void rellenar(ServerPlayer j, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
 		Object este = new Object();
 		UUID id = j.getUUID();
 		ABIERTOS.put(id, este);
-		List<String> nombres = campos.stream().map(c -> texto(j, c.control() instanceof net.minecraft.server.dialog.input.TextInput t ? t.label() : Component.literal(c.key()))).toList();
+		List<String> nombres = campos.stream().map(c -> c.control() instanceof TextInput t ? texto(j, t.label()) + (String.valueOf(t.label().getStyle().getInsertion()).contains("secreta") ? "\n§7Bedrock no oculta lo que escribes: comprueba que nadie mira tu pantalla." : "") : c.key()).toList();
 		Consumer<List<String>> alContestar = escrito -> contestado(id, este, q -> {
 			if (escrito == null) {
 				alCerrar.run();
@@ -493,11 +576,12 @@ public final class Formularios {
 			}
 			Map<String, Action.ValueGetter> valores = new HashMap<>();
 			for (int i = 0; i < campos.size(); i++) {
-				valores.put(campos.get(i).key(), Action.ValueGetter.of(escrito.get(i)));
+				String s = escrito.get(i);
+				valores.put(campos.get(i).key(), Action.ValueGetter.of(campos.get(i).control() instanceof TextInput t && s.length() > t.maxLength() ? s.substring(0, t.maxLength()) : s));
 			}
 			hacer(q, b, valores);
 		});
-		if (!emisor.casillas(id, titulo(j, titulo), texto, nombres, sinColor(texto(j, b.button().label())), alContestar)) {
+		if (!emisor.casillas(id, Aspecto.campos(j, titulo(j, de), titulo(j, titulo)), texto, nombres, campos.stream().map(c -> c.control() instanceof TextInput t ? t.initial() : "").toList(), alContestar)) {
 			ABIERTOS.remove(id, este);
 		}
 	}
@@ -510,19 +594,29 @@ public final class Formularios {
 		return b.action().orElse(null) instanceof StaticAction a && a.value() instanceof ClickEvent.OpenUrl u ? u.uri().toString() : "";
 	}
 
-	/** El dibujo propio, si esa orden lo tiene; si no, el mismo objeto que lleva el botón en Java, y si no, el que mejor le va a la orden. */
+	/**
+	 * El mismo que en Java (ver Dibujo): el del menú o el lugar al que lleva; si no, el que tenga esa orden, y si no, el objeto del botón.
+	 * La marca la pone Ventanas: «cc:icono=bell;dibujo=poste», «cc:cara=Nombre» o «cc:imagen=discord».
+	 */
 	private static String dibujo(ActionButton b) {
+		String marca = b.button().label().getStyle().getInsertion();
+		Matcher m = ICONO.matcher(marca != null ? marca : "");
+		boolean hay = m.find();
+		if (hay && m.group(3) != null) {
+			return "ui/calvos/boton/" + m.group(3);
+		}
 		String propio = porOrden(b);
-		if (propio != null && (propio.startsWith("calvoscraft/"))) {
+		if (propio != null && POR_ORDEN.get(orden(b)) == propio) {
 			return propio;
 		}
-		// La marca la pone Ventanas: «cc:icono=bell;…», «cc:cara=Nombre» o «cc:imagen=discord».
 		if (direccion(b).equals(CalvosEnlaces.DISCORD)) {
 			return "ui/calvos/icono_discord";
 		}
-		String marca = b.button().label().getStyle().getInsertion();
-		Matcher m = ICONO.matcher(marca != null ? marca : "");
-		String deJava = !m.find() ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
+		String figura = POR_NOMBRE.get(sinColor(b.button().label().getString()));
+		if (figura != null) {
+			return "ui/calvos/figura-" + figura;
+		}
+		String deJava = !hay ? null : m.group(1).equals("cara") ? "ui/icon_steve" : m.group(1).equals("imagen") ? "ui/calvos/icono_" + m.group(2) : IMAGENES.get(m.group(2));
 		return deJava != null ? deJava : propio;
 	}
 
@@ -530,20 +624,22 @@ public final class Formularios {
 		if (b.action().orElse(null) instanceof CustomAll a) {
 			return POR_AVISO.get(a.id().getPath());
 		}
+		String orden = orden(b);
+		return orden == null ? null : POR_ORDEN.containsKey(orden) ? POR_ORDEN.get(orden) : POR_ORDEN.entrySet().stream().filter(o -> orden.startsWith(o.getKey() + " ")).map(Map.Entry::getValue).findFirst().orElse(null);
+	}
+
+	/** La orden que manda, sin la barra. Ninguna en «Volver», que ya tiene su flecha. */
+	private static String orden(ActionButton b) {
 		String escrita = switch (b.action().orElse(null)) {
 			case StaticAction a when a.value() instanceof ClickEvent.RunCommand c -> c.command();
 			case CommandTemplate t -> t.template().instantiate(Map.of());
 			case null, default -> null;
 		};
-		if (escrita != null && !b.button().label().getString().equals("Volver")) {
-			String orden = escrita.startsWith("/") ? escrita.substring(1) : escrita;
-			return POR_ORDEN.entrySet().stream().filter(o -> orden.equals(o.getKey()) || orden.startsWith(o.getKey() + " ")).map(Map.Entry::getValue).findFirst().orElse(null);
-		}
-		return null;
+		return escrita == null || b.button().label().getString().equals("Volver") ? null : escrita.startsWith("/") ? escrita.substring(1) : escrita;
 	}
 
 	/** Lo mismo que haría Minecraft al pulsarlo. */
-	private static void hacer(ServerPlayer j, ActionButton b, Map<String, Action.ValueGetter> valores) {
+	static void hacer(ServerPlayer j, ActionButton b, Map<String, Action.ValueGetter> valores) {
 		switch (b.action().flatMap(a -> a.createAction(valores)).orElse(null)) {
 			case ClickEvent.RunCommand c -> j.connection.handleChatCommand(new ServerboundChatCommandPacket(c.command().startsWith("/") ? c.command().substring(1) : c.command()));
 			case ClickEvent.Custom c -> Acceso.pulsar(j, c.id(), c.payload().orElse(null));

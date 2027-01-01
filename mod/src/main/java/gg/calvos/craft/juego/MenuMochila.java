@@ -1,13 +1,12 @@
 package gg.calvos.craft.juego;
 
+import gg.calvos.craft.ciudad.Vecinos;
 import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -17,14 +16,12 @@ import net.minecraft.world.item.Items;
 /** Las mochilas de la sastrería: se elige el estilo, el tamaño y el color, y se compra. También amplía la que ya se lleva. El dibujo sale de herramientas/generar_menu_mochila.py. */
 final class MenuMochila extends Botonera {
 	/** Desde este precio hay que hacer clic dos veces, como en los demás puestos. */
-	private static final int CARO = 300;
+	private static final int CARO = Compras.CARO;
 	private static final Lamina LAMINA = new Lamina("menu_mochila.json", "mochila");
 	private static final List<String> ESTILOS = List.copyOf(Mochila.ESTILOS.keySet()), COLORES = List.copyOf(Mochila.COLORES.keySet());
 	private static final List<Item> MUESTRAS = List.of(Items.LEATHER, Items.IRON_INGOT, Items.BARREL), TAMANOS = List.of(Items.CHEST, Items.BARREL, Items.ENDER_CHEST);
 	private static final int TINTA = 0x3A2408, VERDE = 0x0A2C18, CLARO = 0xF4F7FF;
 	private Mochila.Aspecto elegida;
-	/** Si se está eligiendo el color en la lista de Bedrock. */
-	private boolean colores;
 	/** Lo caro que ya lleva un clic. */
 	private String armado;
 
@@ -52,7 +49,7 @@ final class MenuMochila extends Botonera {
 		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
 			return;
 		}
-		String frase = "Elige cómo la quieres.";
+		String suya = Vecinos.fraseTienda(j, Sastreria.CLAVE), frase = suya.isEmpty() ? "Elige cómo la quieres." : suya;
 		MenuMochila m = new MenuMochila(0, j.getInventory(), j, a);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMochila(id, inventario, j, a), m.titulo(frase)), frase);
 	}
@@ -73,7 +70,7 @@ final class MenuMochila extends Botonera {
 	@Override
 	protected Component titulo(String frase) {
 		if (!this.dibujado) {
-			return Texto.de("&5&lMochilas &8· &0¤" + Texto.numero(this.tengo()));
+			return Compras.titulo(this.jugador, "Sastrería");
 		}
 		var d = LAMINA.datos;
 		Mochila.Aspecto a = this.elegida;
@@ -110,16 +107,11 @@ final class MenuMochila extends Botonera {
 	private void elegir(Mochila.Aspecto a) {
 		this.elegida = a;
 		this.armado = null;
-		this.colores = false;
 		this.contestar(Character.toUpperCase(this.resumen().charAt(0)) + this.resumen().substring(1) + ".");
 	}
 
 	@Override
 	protected void rellenar() {
-		if (this.tactil) {
-			this.lista();
-			return;
-		}
 		Mochila.Aspecto a = this.elegida;
 		this.boton(0, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar(), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
 		ItemStack vista = Mochila.crear(a);
@@ -145,6 +137,9 @@ final class MenuMochila extends Botonera {
 		if (dos) {
 			this.boton(49, 5, 1, this.ampliar(suya), x -> this.ampliarla(), 89, 110, 82, 14.6);
 		}
+		if (!this.dibujado) {
+			this.boton(36, 3, 1, icono(Items.LEATHER_CHESTPLATE, "&fComplementos", "&7Para llevar a la espalda"), x -> this.irse(Taller::complementos));
+		}
 		if (!Mochila.mejorable(this.jugador).isEmpty()) {
 			this.boton(3, 6, 1, this.mejora(), x -> this.mejorarla(), 55, Toldo.PESTANAS, 116, Toldo.ALTO);
 		}
@@ -165,50 +160,18 @@ final class MenuMochila extends Botonera {
 	}
 
 	private ItemStack mejora() {
-		return icono(Items.HOPPER, "&a&lRecoger objetos" + (this.tactil ? " por ¤" + Texto.numero(Mochila.MEJORA) : ""), "&7Con la mochila puesta, lo que recojas irá directamente a ella", (this.tengo() >= Mochila.MEJORA ? "&e" : "&c") + "¤" + Texto.numero(Mochila.MEJORA));
-	}
-
-	/** En Bedrock, una lista corta: lo que se elige cambia al tocarlo. */
-	private void lista() {
-		Mochila.Aspecto a = this.elegida;
-		if (this.colores) {
-			for (int k = 0; k < COLORES.size(); k++) {
-				String c = COLORES.get(k);
-				this.boton(k, 1, 1, this.color(c), x -> this.elegir(new Mochila.Aspecto(a.estilo(), a.talla(), c)));
-			}
-			return;
-		}
-		this.getContainer().setItem(0, icono(Items.PAPER, "&fHas elegido: &e" + this.resumen()));
-		this.escaparate(1, Mochila.crear(a), List.of(), x -> this.pagarla());
-		this.getContainer().getItem(1).set(DataComponents.CUSTOM_NAME, linea("&a&lComprar por ¤" + Texto.numero(precio(a.talla()))));
-		int e = ESTILOS.indexOf(a.estilo());
-		this.boton(2, 1, 1, icono(MUESTRAS.get(e), "&fEstilo: &e" + Mochila.ESTILOS.get(a.estilo()), "&7Toca para cambiarlo"), x -> this.elegir(new Mochila.Aspecto(ESTILOS.get((e + 1) % ESTILOS.size()), a.talla(), a.color())));
-		this.boton(3, 1, 1, icono(TAMANOS.get(a.talla()), "&fTamaño: &e" + a.huecos() + " huecos", "&7Toca para cambiarlo"), x -> this.elegir(a.con((a.talla() + 1) % Mochila.HUECOS.length)));
-		this.boton(4, 1, 1, icono(Items.DYE.pick(Mochila.TINTES.get(a.color())), "&fColor: &e" + a.color(), "&7Toca para cambiarlo"), x -> {
-			this.colores = true;
-			this.contestar("Elige un color.");
-		});
-		ItemStack suya = Mochila.ampliable(this.jugador);
-		if (!suya.isEmpty()) {
-			int t = Mochila.aspecto(suya).talla() + 1;
-			this.boton(5, 1, 1, icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos por ¤" + Texto.numero(Mochila.PRECIOS[t]), "&7Conserva lo que llevas dentro"), x -> this.ampliarla());
-		}
-		if (!Mochila.mejorable(this.jugador).isEmpty()) {
-			this.boton(6, 1, 1, this.mejora(), x -> this.mejorarla());
-		}
-		this.boton(7, 1, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
+		return icono(Items.HOPPER, "&a&lRecoger objetos", "&7Con la mochila puesta, lo que recojas irá directamente a ella", (this.tengo() >= Mochila.MEJORA ? "&e" : "&c") + "¤" + Texto.numero(Mochila.MEJORA));
 	}
 
 	// --- Lo que se hace -----------------------------------------------------------------------------------
 
 	private void cobrar(String cual, int precio, Function<ServerPlayer, String> hacer) {
-		int falta = precio - this.tengo();
-		if (falta > 0) {
+		if (precio > this.tengo()) {
 			this.armado = null;
-			this.contestar("Te faltan ¤" + Texto.numero(falta) + ".");
+			this.contestar(Compras.faltan(this.jugador, precio));
 		} else if (precio >= CARO && !cual.equals(this.armado)) {
 			this.armado = cual;
-			this.contestar(this.tactil ? "Tócalo otra vez para confirmar: ¤" + Texto.numero(precio) + "." : "Confirma con otro clic: ¤" + Texto.numero(precio) + ".");
+			this.contestar(this.otroClic("¤" + Texto.numero(precio)));
 		} else {
 			this.armado = null;
 			this.contestar(hacer.apply(this.jugador));
@@ -224,15 +187,15 @@ final class MenuMochila extends Botonera {
 	static String comprar(ServerPlayer j, Mochila.Aspecto a) {
 		boolean libre = j.getInventory().getItem(Mochila.PUESTA).isEmpty();
 		if (!libre && Mercado.lleno(j)) {
-			return "Tu inventario está lleno.";
+			return Compras.lleno(j);
 		}
 		if (!Parcelas.pagar(j.getUUID(), precio(a.talla()), "Mochilas")) {
-			return "Te faltan monedas.";
+			return Compras.faltan(j, precio(a.talla()));
 		}
 		Mochila.estrenar(j, Mochila.crear(a));
 		Mercado.asentar(j);
-		sonar(j);
-		return libre ? "Ya la llevas puesta. Ábrela con /mochila." : "Tuya. Úsala para abrirla.";
+		Compras.sonar(j, true);
+		return "Compra realizada. " + (libre ? "Ábrela con /mochila." : "Úsala para abrirla.");
 	}
 
 	private void ampliarla() {
@@ -253,7 +216,7 @@ final class MenuMochila extends Botonera {
 		}
 		Mochila.ampliar(suya);
 		Mercado.asentar(j);
-		sonar(j);
+		Compras.sonar(j, true);
 		return "Ampliada: " + Mochila.HUECOS[talla] + " huecos.";
 	}
 
@@ -273,11 +236,7 @@ final class MenuMochila extends Botonera {
 		}
 		Mochila.recoge(suya, 2);
 		Mercado.asentar(j);
-		sonar(j);
+		Compras.sonar(j, true);
 		return "Mejorada. Llévala puesta para que recoja.";
-	}
-
-	private static void sonar(ServerPlayer j) {
-		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.PLAYERS, 0.6F, 1.2F);
 	}
 }

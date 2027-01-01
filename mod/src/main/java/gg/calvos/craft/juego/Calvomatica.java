@@ -227,7 +227,7 @@ public final class Calvomatica {
 		if (gratis(j.getUUID(), pide) || c.monedas >= precio) {
 			return true;
 		}
-		j.sendSystemMessage(Texto.aviso("&cTe faltan &e¤" + (precio - c.monedas) + "&c. Consíguelas con Ivy o en el Mercado."));
+		Compras.decirFaltan(j, precio);
 		return false;
 	}
 
@@ -360,6 +360,7 @@ public final class Calvomatica {
 			j.sendSystemMessage(Texto.aviso("&fÚsalas en cualquier tragaperras del Casino. ").append(Texto.boton("&a[Ir al Casino]", "/casino", "&7Una flecha te guía hasta allí")));
 		}
 		t.premios.forEach(p -> anunciar(j, p));
+		Recorrido.hecho(j, Recorrido.Sello.CALVOMATICA);
 	}
 
 	/** Entrega uno. Un adorno que ya tiene se cambia por vales. @return lo que se añade a su nombre en el chat */

@@ -783,7 +783,6 @@ public final class Ivy {
 		if (Presentacion.empezar(jugador)) {
 			return;
 		}
-		Seguimiento.saludarIvy(jugador);
 		String mision = Misiones.hablar(jugador, voz.id, true, true);
 		if (mision != null) {
 			decir(jugador, Charla.rellenar(mision, jugador));

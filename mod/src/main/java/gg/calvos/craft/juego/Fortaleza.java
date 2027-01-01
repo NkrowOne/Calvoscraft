@@ -31,36 +31,23 @@ import net.minecraft.world.phys.Vec3;
  * El Rey Creeper: todos contra su ejército, en el patio de su fortaleza. Cinco oleadas de criaturas y, después, el rey, que sigue pidiendo refuerzos.
  * Todo crece con cada oleada y con los que juegan. Aquí se pierde salud de verdad; quien cae vuelve cuando los demás acaban la oleada.
  */
-public final class Fortaleza extends Patio {
-	private static final int DURA = 14 * 60 * 20, OLEADAS = 5;
+public final class Fortaleza extends Oleadas {
+	private static final int DURA = 14 * 60 * 20;
 	/** Lo que se espera a que acaben con una oleada antes de mandar la siguiente. */
 	private static final int AGUANTA = 75 * 20;
 	/** Salud del rey: una parte fija y otra por cada jugador. */
 	private static final int AGUANTE = 60, POR_JUGADOR = 45;
 	private static final double EXPLOSION = 6.5, CARTUCHO = 2.8;
 	private static final double[] FASES = {0.66, 0.33};
-	private static final String[] FRASES = {
-		"%s ha caído con honor. Con poco, pero con honor.", "%s se ha llevado una paliza de la hostia.", "A %s le han dejado el culo como un bebedero de patos.",
-		"%s dijo «yo voy delante». Y fue.", "%s descansa en la muralla. Y en trocitos.", "%s ha parado el golpe con los dientes."
-	};
-	private static final String[] AVISAN = {"&fZombis por las puertas", "&fHay arqueros: usa el escudo", "&fArañas: saltan desde lejos", "&fNo dejes que se te peguen", "&fLa guardia real"};
 	private static final String[] PROVOCA = {
 		"¿Venís a mi casa sin invitación? Soltad a los muertos.", "¿Y los arqueros? ¡Que alguien despierte a los putos arqueros!", "Bonito escudo. A ver si aguanta ocho patas.",
 		"Mis primos no saben abrazar despacio.", "Se acabó la broma. ¡Guardia real, traedme sus cojones en una bandeja!"
 	};
 
-	/** Lo que trae cada oleada, repetido según lo a menudo que sale. */
-	private static final List<List<Clase>> MEZCLA = List.of(
-		List.of(Clase.ZOMBI),
-		List.of(Clase.ZOMBI, Clase.ZOMBI, Clase.ZOMBI, Clase.ESQUELETO, Clase.ESQUELETO),
-		List.of(Clase.ZOMBI, Clase.ZOMBI, Clase.ESQUELETO, Clase.ARANA, Clase.ARANA),
-		List.of(Clase.MOMIA, Clase.MOMIA, Clase.ESQUELETO, Clase.ARANA, Clase.CREEPER, Clase.CREEPER),
-		List.of(Clase.GUARDIA, Clase.GUARDIA, Clase.VERDUGO, Clase.ESQUELETO, Clase.CREEPER)
-	);
 	private static final List<Clase> REFUERZOS = List.of(Clase.ZOMBI, Clase.MOMIA, Clase.ESQUELETO, Clase.ARANA), ESCOLTA = List.of(Clase.GUARDIA, Clase.VERDUGO);
 
 	private enum Etapa {
-		PAUSA, OLEADA, SALIDA, REY
+		OLEADAS, SALIDA, REY
 	}
 
 	private enum Hace {
@@ -71,10 +58,9 @@ public final class Fortaleza extends Patio {
 	private final Set<Mob> escolta = new HashSet<>();
 	private final Set<Jugador> embestidos = new HashSet<>();
 	private final List<Bomba> bombas = new ArrayList<>();
-	private Etapa etapa = Etapa.PAUSA;
+	private Etapa etapa = Etapa.OLEADAS;
 	/** Cuándo empezó la etapa. */
 	private int entra;
-	private int oleada, superadas, deLaOleada;
 	private int refuerzo;
 
 	private ReyCreeper jefe;
@@ -98,12 +84,6 @@ public final class Fortaleza extends Patio {
 		return this.total > 0 && this.vida <= 0;
 	}
 
-	/** Hasta cinco. */
-	@Override
-	int superadas() {
-		return this.superadas;
-	}
-
 	@Override
 	int porParte() {
 		return 10;
@@ -111,13 +91,7 @@ public final class Fortaleza extends Patio {
 
 	@Override
 	String balance(boolean gana, int n) {
-		return gana ? "&fEl Rey Creeper ha caído. " : "&fEl Rey Creeper conserva la corona. "
-			+ (this.superadas == 0 ? "" : (n == 1 ? "Has superado " : "Habéis superado ") + this.superadas + (this.superadas == 1 ? " oleada. " : " oleadas. "));
-	}
-
-	@Override
-	int dureza() {
-		return this.oleada;
+		return gana ? "&fEl Rey Creeper ha caído. " : "&fEl Rey Creeper conserva la corona. " + this.lasSuperadas(n);
 	}
 
 	@Override
@@ -150,7 +124,7 @@ public final class Fortaleza extends Patio {
 	}
 
 	private void decir(String que) {
-		this.todos.forEach(p -> p.j.sendSystemMessage(Texto.de("&a&lRey Creeper&7: &f" + que)));
+		this.dentro().forEach(p -> p.j.sendSystemMessage(Texto.de("&a&lRey Creeper&7: &f" + que)));
 	}
 
 	// --- Las oleadas --------------------------------------------------------------------------------------
@@ -166,31 +140,11 @@ public final class Fortaleza extends Patio {
 			this.son = Math.max(1, (int) this.jugaban());
 			this.total = this.vida = AGUANTE + POR_JUGADOR * this.son;
 			this.decir("Anda, si han venido a morirse a mi patio. Qué detalle.");
-			this.pasar(Etapa.PAUSA);
 		}
-		int va = this.t - this.entra;
 		switch (this.etapa) {
-			case PAUSA -> {
-				if (va >= PAUSA) {
-					if (this.oleada < OLEADAS) {
-						this.empezarOleada();
-					} else {
-						this.salir();
-					}
-				}
-			}
-			case OLEADA -> {
-				if (va % 18 == 0) {
-					this.soltar(1 + this.son / 7);
-				}
-				if (this.cola.isEmpty() && this.tropa.isEmpty() || va > AGUANTA) {
-					this.acabarOleada();
-				} else if (va > 20 * 20 && this.cola.isEmpty() && this.tropa.size() <= 3 && va % 20 == 0) {
-					this.tropa.forEach(m -> m.setGlowingTag(true)); // Que no haya que buscar al último.
-				}
-			}
-			case SALIDA -> this.entrar(va);
-			case REY -> this.reinar(va);
+			case OLEADAS -> this.oleadas();
+			case SALIDA -> this.entrar(this.t - this.entra);
+			case REY -> this.reinar(this.t - this.entra);
 		}
 		this.mandar();
 		this.cuidar();
@@ -199,50 +153,33 @@ public final class Fortaleza extends Patio {
 		this.jefe.tick();
 	}
 
-	private void empezarOleada() {
-		this.oleada++;
-		int w = this.oleada, n = 2 + w + (int) Math.round(this.son * (0.9 + 0.35 * w));
-		List<Clase> l = new ArrayList<>();
-		for (int i = 0; i < n; i++) {
-			l.add(i < MEZCLA.get(w - 1).size() ? MEZCLA.get(w - 1).get(i) : this.una(MEZCLA.get(w - 1)));
-		}
-		Collections.shuffle(l, new java.util.Random(this.azar.nextLong()));
-		this.cola.addAll(l);
-		if (w == OLEADAS) {
-			for (int i = 0; i < 1 + this.son / 8; i++) {
-				this.cola.addLast(Clase.CAPITAN);
-			}
-		}
-		this.deLaOleada = this.cola.size() + this.tropa.size();
-		// La primera, por los lados; desde la segunda, también por la espalda.
-		this.rejas.get(1).abierta = this.rejas.get(3).abierta = true;
-		this.rejas.get(2).abierta = w > 1;
-		this.todos.forEach(p -> Juegos.titulo(p.j, "&e&lOleada " + w, AVISAN[w - 1], 5, 35, 10));
-		this.suena(SoundEvents.RAID_HORN.value(), 1);
-		this.decir(PROVOCA[w - 1]);
-		this.pasar(Etapa.OLEADA);
+	@Override
+	boolean sigue() {
+		return this.oleada < OLEADAS;
 	}
 
-	private void acabarOleada() {
-		this.superadas = this.oleada;
-		boolean limpio = this.tropa.isEmpty();
-		if (limpio) {
-			for (int i = 1; i < 4; i++) {
-				this.rejas.get(i).abierta = false;
-			}
-		}
-		this.volver();
-		this.vivos().forEach(p -> p.j.heal(8));
-		this.avisar(this.oleada < OLEADAS ? "&a&l¡Oleada superada! &fRecuperas salud" : "&a&l¡Oleadas superadas! &fSe oyen pasos detrás del portón", PAUSA);
-		this.suena(SoundEvents.PLAYER_LEVELUP, 1);
-		this.pasar(Etapa.PAUSA);
+	@Override
+	int aguanta() {
+		return AGUANTA;
+	}
+
+	@Override
+	void empezarOleada() {
+		super.empezarOleada();
+		this.decir(PROVOCA[this.oleada - 1]);
+	}
+
+	@Override
+	String superada() {
+		return this.oleada < OLEADAS ? "&a&l¡Oleada superada! &fRecuperas salud" : "&a&l¡Oleadas superadas! &fSe oyen pasos detrás del portón";
 	}
 
 	// --- El rey -------------------------------------------------------------------------------------------
 
-	private void salir() {
+	@Override
+	void sinOleadas() {
 		this.rejas.getFirst().abierta = true;
-		this.todos.forEach(p -> Juegos.titulo(p.j, "&a&lRey Creeper", "&fSe abre el portón", 5, 45, 10));
+		this.dentro().forEach(p -> Juegos.titulo(p.j, "&a&lRey Creeper", "&fSe abre el portón", 5, 45, 10));
 		this.suena(SoundEvents.ENDER_DRAGON_GROWL, 0.7F);
 		this.decir("Ya bajo yo. Si quieres algo bien hecho, revienta tú mismo a la gente.");
 		this.pasar(Etapa.SALIDA);
@@ -674,37 +611,22 @@ public final class Fortaleza extends Patio {
 	// --- Reglas --------------------------------------------------------------------------------------------------------
 
 	@Override
-	void golpe(Jugador a, Jugador v) {
-	}
-
-	@Override
-	String frase(Jugador p) {
-		return this.elegir(p, FRASES, new String[0]);
-	}
-
-	@Override
 	String linea(Jugador p) {
-		return p.vivo || !p.juega ? super.linea(p) : this.etapa == Etapa.REY ? "&fVuelves si acaban con la próxima guardia del rey" : "&fVuelves en cuanto acaben con la oleada";
+		return p.vivo || !p.juega || this.etapa != Etapa.REY ? super.linea(p) : "&fVuelves si acaban con la próxima guardia del rey";
 	}
 
 	@Override
 	String barra() {
-		int n = this.cola.size() + this.tropa.size();
-		return switch (this.etapa) {
-			case OLEADA -> "&eOleada " + this.oleada + " de " + OLEADAS + " &7· &f" + (n == 1 ? "Queda 1 enemigo" : "Quedan " + n + " enemigos");
-			case PAUSA -> this.oleada == 0 ? "&fEl Rey Creeper" : this.oleada < OLEADAS ? "&fViene la oleada " + (this.oleada + 1) : "&fEl portón se mueve";
-			default -> "&aRey Creeper" + (this.hace == Hace.GUARDIA ? " &7· &eProtegido por " + this.escolta.size() + (this.escolta.size() == 1 ? " guardia" : " guardias") : "")
-				+ (this.t > DURA - 60 * 20 ? " &7· &c" + Math.max(0, (DURA - this.t) / 20) + " s" : "");
-		};
+		if (this.etapa == Etapa.OLEADAS) {
+			return this.atacan() || this.oleada > 0 && this.sigue() ? super.barra() : this.oleada == 0 ? "&fEl Rey Creeper" : "&fEl portón se mueve";
+		}
+		return "&aRey Creeper" + (this.hace == Hace.GUARDIA ? " &7· &eProtegido por " + this.escolta.size() + (this.escolta.size() == 1 ? " guardia" : " guardias") : "")
+			+ (this.t > DURA - 60 * 20 ? " &7· &c" + Math.max(0, (DURA - this.t) / 20) + " s" : "");
 	}
 
 	@Override
 	float queda() {
-		return switch (this.etapa) {
-			case OLEADA -> (float) (this.cola.size() + this.tropa.size()) / Math.max(1, this.deLaOleada);
-			case PAUSA -> 1;
-			default -> this.total == 0 ? 1 : (float) (this.vida / this.total);
-		};
+		return this.etapa == Etapa.OLEADAS ? super.queda() : this.total == 0 ? 1 : (float) (this.vida / this.total);
 	}
 
 	@Override
@@ -746,11 +668,9 @@ public final class Fortaleza extends Patio {
 		if (this.jefe != null) {
 			this.jefe.quitar();
 			this.jefe = null;
-			this.limpiar();
 		}
+		super.recoger();
 		this.bombas.forEach(Entity::discard);
 		this.bombas.clear();
-		this.tropa.forEach(Entity::discard);
-		this.tropa.clear();
 	}
 }

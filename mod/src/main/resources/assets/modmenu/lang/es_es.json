@@ -62,7 +62,7 @@
   "modmenu.descriptionTranslation.fabric-api": "Biblioteca principal de Fabric, que necesitan casi todos los mods.",
   "modmenu.descriptionTranslation.fabricloader": "El cargador de mods de Fabric.",
   "modmenu.descriptionTranslation.ferritecore": "Reduce el uso de memoria.",
-  "modmenu.descriptionTranslation.iris": "Añade sombreadores (shaders) a Minecraft y admite los paquetes creados para OptiFine.",
+  "modmenu.descriptionTranslation.iris": "Añade shaders a Minecraft y admite los paquetes creados para OptiFine.",
   "modmenu.descriptionTranslation.jei": "Muestra las recetas y los usos de todos los objetos.",
   "modmenu.descriptionTranslation.conditional-mixin": "Biblioteca que permite aplicar cambios al juego solo en determinadas condiciones.",
   "modmenu.descriptionTranslation.lithium": "Mod de optimización libre que mejora el rendimiento general del juego.",

@@ -167,7 +167,7 @@ def boton(l, x, y, w, h, nombre, color):
 def fondo():
     l = Lienzo(X0, Y0, ANCHO, ALTO)
     l.caja(-4, -4, 184, 230, 9, (8, 13, 27))
-    l.caja(-3, -3, 182, 228, 8, tono(CLARO, (190, 116, 24), -3, 136))
+    l.caja(-3, -3, 182, 228, 8, tono((236, 158, 196), (112, 56, 88), -3, 150))
     l.caja(-1.8, -1.8, 179.6, 225.6, 7, NOCHE)
     l.caja(-1.8, 20, 179.6, 108, 0, tono(MALVA2, NOCHE, 20, 110))
     # Cabecera

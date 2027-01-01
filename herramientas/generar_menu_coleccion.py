@@ -13,7 +13,8 @@ import numpy as np
 from PIL import Image, ImageFont
 
 import generar_tarjetas as tarjetas
-from generar_menu_ivy import AZUL, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, RAIZ, RES, SUAVE, TITULO, VERDE, Lienzo, piezas, velo
+from generar_menu_ivy import BLANCO, CLARO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TITULO, VERDE, Lienzo, piezas, tono, velo
+from generar_iconos_titulo import ICONOS
 from generar_menu_misiones import BARRA_VACIA, DATOS, FINO, VECINOS
 from generar_menu_monedas import ENTRADAS, LETRAS, OBRAS, calvo, foto, i_titulo
 from puesto import suelta
@@ -21,7 +22,7 @@ from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
 GORROS = re.findall(r'gorro\(Rareza\.\w+, "(\w+)"', tarjetas.PREMIOS)
-AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None}
+AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None, "estrellas": None}
 #: Las cinco líneas del principio, una por fila del cofre.
 FILAS = [35.2 + 18 * n for n in range(5)]
 #: Donde empieza cada fila de piezas, y las dos de las grandes.
@@ -104,7 +105,11 @@ def inicio():
         l.caja(5.8, y + 0.8, 164.4, 15, 4.3, CARTA)
         l.texto(nombre, 28, y + 10.9, 7.4, BLANCO)
         l.trazo([(163.6, y + 5.6), (166.2, y + 8.3), (163.6, y + 11)], 1.1, SUAVE)
-    return l.lista()
+    # Después del velo, que aclararía sus azules: la figura de cada apartado, la misma que lleva por dentro.
+    f = Lienzo(4, 34, 168, 92)
+    for y, cual in zip(FILAS, ("titulos", "gorros", "auras", "entradas", "estatuas")):
+        f.pegar(ICONOS[cual]().revelar(round(15.4 * E * SS)), 8.6, y + 0.6)
+    return Image.alpha_composite(velo(l.lista()), f.lista())
 
 
 def disco():
@@ -130,13 +135,15 @@ PESTANA = {2: 83, 3: 55}
 
 
 def pestana(ancho, elegida):
+    """Como las de las tiendas (puesto.pestanas): la elegida, dorada."""
     l = Lienzo(0, 0, ancho, 18)
     if elegida:
-        l.caja(0.6, 3, ancho - 1.2, 13, 6, AZUL)
-    else:
-        l.caja(0.6, 3, ancho - 1.2, 13, 6, LINEA)
-        l.caja(1.3, 3.7, ancho - 2.6, 11.6, 5.3, NOCHE)
-    return l.lista()
+        l.caja(0.6, 3.8, ancho - 1.2, 12.4, 5, (150, 88, 20))
+        l.caja(0.6, 2.8, ancho - 1.2, 12.4, 5, tono(CLARO, ORO2, 1, 17))
+        return l.lista()
+    l.caja(0.6, 2.8, ancho - 1.2, 12.4, 5, (92, 132, 200))
+    l.caja(1.3, 3.5, ancho - 2.6, 11, 4.4, tono((44, 74, 132), (30, 52, 98), 4, 15))
+    return velo(l.lista())
 
 
 def bocadillo():
@@ -275,7 +282,7 @@ def main():
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))
     prov = [{"type": "space", "advances": ESPACIOS}]
-    trozos = {n: piezas(velo(im), x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("progresos", renglones(PROGRESOS), 4, 34), ("semana", renglones([""] * 5), 4, 34))}
+    trozos = {n: piezas(im, x, y, letras, prov, f"coleccion_{n}") for n, im, x, y in (("inicio", inicio(), 4, 34), ("progresos", velo(renglones(PROGRESOS)), 4, 34), ("semana", velo(renglones([""] * 5)), 4, 34))}
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", "obra/corona_creeper", "obra/corona_creeper")]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
@@ -294,9 +301,9 @@ def main():
     trozos["titulos"] = [x[0] for x in Hoja("titulo", [hueco], [y + 3 for y in GRANDES], letras, prov).letras]
     trozos["disco"] = Hoja("disco", [disco()], (VISTA[1],), letras, prov).letras[0][0]
     trozos["bocadillo"] = Hoja("bocadillo", [bocadillo()], (VISTA[1],), letras, prov).letras[0][0]
-    for nombre, ancho, alto, alturas in (("chico", 36, 18, CHICAS), ("ficha", 54, 18, CHICAS), ("grande", 54, 36, GRANDES)):
+    for nombre, ancho, alto, alturas in (("chico", 36, 18, CHICAS), ("ficha", 54, 18, CHICAS), ("doble", 83, 18, CHICAS), ("grande", 54, 36, GRANDES)):
         trozos[f"marco_{nombre}"] = Hoja(f"marco_{nombre}", [velo(marco(ancho, alto, n)) for n in range(6)], alturas, letras, prov, 6).letras
-    trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [velo(pestana(PESTANA[n], q)) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
+    trozos["pestanas"] = {str(n): Hoja(f"pestana{n}", [pestana(PESTANA[n], q) for q in (False, True)], (PESTANAS,), letras, prov).letras[0] for n in (2, 3)}
     trozos["barras"] = Hoja("barra", [barra(36, 3, n) for n in range(21)], [round(y + 10.8) for y in FILAS], letras, prov, 11).letras
     # Una letra del juego mide como mucho 256 píxeles: la barra larga va en cuatro trozos.
     enteras = [barra(152, 5, n) for n in range(21)]
@@ -308,10 +315,10 @@ def main():
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
-        *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), *((f"doble{i}_{k}", 5.4, y + 7.8 + 6.2 * k) for i, y in enumerate(CHICAS) for k in range(2)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
+        *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), *((f"ancha{i}", 7.4, y + 11.8) for i, y in enumerate(CHICAS)), *((f"doble{i}_{k}", 5.4, y + 7.8 + 6.2 * k) for i, y in enumerate(CHICAS) for k in range(2)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
         ("nombre_grande0", 5.8, GRANDES[0] + 32.8), ("nombre_grande1", 5.8, GRANDES[1] + 32.8),
         # La ficha: la pieza elegida y, en las listas, cuánto se lleva de todo.
-        ("nombre", 8.6, 151.6), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
+        ("nombre", 8.6, 151.6), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo0_chico", 5.4, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
         ("suma", 8.6, 152), ("suma0", 6.2, 162), ("suma1", 6.6, 185.6),
     ):
         (fuentes / f"coleccion_{nombre}.json").write_text(json.dumps({"providers": [

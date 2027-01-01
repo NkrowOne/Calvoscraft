@@ -13,8 +13,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.item.DyeColor;
@@ -92,7 +90,7 @@ public final class Inmobiliaria {
 		if (t.porVaciar) {
 			return "La parcela " + p.id() + " todavía se está vaciando.";
 		}
-		return Economia.veterano(j) ? null : "Podrás vender parcelas cuando lleves " + Economia.HORAS + " horas de juego.";
+		return Economia.veterano(j) ? null : "Podrás vender parcelas tras " + Economia.HORAS + " horas de juego.";
 	}
 
 	/** Pone en venta la parcela o cambia su precio. */
@@ -151,7 +149,7 @@ public final class Inmobiliaria {
 			return "Esa parcela ya es tuya.";
 		}
 		if (!Economia.veterano(j)) {
-			return "Podrás comprar parcelas a otros jugadores cuando lleves " + Economia.HORAS + " horas de juego.";
+			return "Podrás comprar parcelas a otros jugadores tras " + Economia.HORAS + " horas de juego.";
 		}
 		String turno = Parcelas.turno(j.getUUID(), p.tamano());
 		return turno == null ? null : turno.replaceAll("&.", "");
@@ -185,7 +183,7 @@ public final class Inmobiliaria {
 			return "El precio ha cambiado: ahora cuesta ¤" + Texto.numero(precio) + ".";
 		}
 		if (Parcelas.cuenta(j.getUUID()).monedas < precio) {
-			return "No tienes monedas suficientes.";
+			return Compras.faltan(j, precio);
 		}
 		String limite = limite(j, p);
 		if (limite != null) {
@@ -259,6 +257,6 @@ public final class Inmobiliaria {
 	}
 
 	private static void sonar(ServerPlayer j) {
-		j.level().playSound(null, j.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.3F);
+		Compras.sonar(j, true);
 	}
 }

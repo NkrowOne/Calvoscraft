@@ -182,7 +182,7 @@ public final class MenuInmobiliaria extends Compras {
 				this.contestar(impide);
 			});
 		}
-		return this.compra("Comprar por " + Texto.numero(precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
+		return this.compra("Comprar por ¤" + Texto.numero(precio), precio, "¿Comprar la parcela " + p.id() + " por ¤" + Texto.numero(precio) + "?", () -> {
 			String error = Inmobiliaria.comprar(this.jugador, p, precio);
 			if (error == null) {
 				this.cerrar();
@@ -316,7 +316,7 @@ public final class MenuInmobiliaria extends Compras {
 	@Override
 	protected Component titulo(String frase) {
 		if (!PaqueteRecursos.tiene(this.jugador)) {
-			return Texto.de("&0&lInmobiliaria &8· &0¤" + Texto.numero(this.saldo()));
+			return titulo(this.jugador, "Inmobiliaria");
 		}
 		MutableComponent t = Toldo.cabecera(this.jugador, "inmobiliaria", "Inmobiliaria", frase, false);
 		if (this.elegida != null) {

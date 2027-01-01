@@ -108,24 +108,36 @@ final class MenuVeintiuna extends MenuMesa {
 	protected void enLista() {
 		Puesto p = this.mio();
 		List<Integer> suyas = this.partida.delCrupier();
-		if (!suyas.isEmpty()) {
-			this.getContainer().setItem(0, icono(Items.PAPER, "&f" + this.partida.quien() + ": " + cartas(suyas)));
+		boolean juega = p != null && p.vistas > 0, tapada = suyas.contains(MesasCasino.TAPADA);
+		int n = 0;
+		if (p != null && p.recibe >= 0) {
+			int gana = p.recibe - p.apuesta;
+			this.poner(n++, icono(Items.PAPER, gana > 0 ? "&a&lGanas ¤" + gana : gana == 0 ? "&e&lEmpate" : "&c&lPierdes ¤" + p.apuesta, gana > 0 ? "&fRecibes ¤" + p.recibe + ", contando tu apuesta de ¤" + p.apuesta : gana == 0 ? "&fRecuperas tus ¤" + p.apuesta : "&fGana " + this.partida.quien()));
 		}
-		if (p != null && p.vistas > 0) {
-			this.getContainer().setItem(1, icono(Items.MAP, "&fTu mano: " + cartas(p.alaVista()) + " &7(" + Veintiuna.suma(p.alaVista()) + ")", "&7Apuesta: ¤" + p.apuesta));
-		} else if (this.admite()) {
-			this.getContainer().setItem(1, icono(Items.BOOK, "&eAcércate a 21 sin pasarte", REGLAS));
+		if (juega) {
+			int suma = Veintiuna.suma(p.alaVista());
+			this.poner(n++, icono(Items.PAPER, "&eTu mano: " + suma + (suma > Veintiuna.TOPE ? " &c(te pasas)" : ""), "&f" + cartas(p.alaVista()), "&7Apuesta: ¤" + p.apuesta));
+		}
+		if (!suyas.isEmpty()) {
+			this.poner(n++, icono(Items.PAPER, "&eMano de " + this.partida.quien() + ": " + Veintiuna.suma(tapada ? suyas.subList(0, 1) : suyas) + (tapada ? " y una carta tapada" : ""), "&f" + cartas(tapada ? suyas.subList(0, 1) : suyas)));
+		}
+		if (!juega && this.admite()) {
+			this.poner(n++, icono(Items.PAPER, "&eAcércate a 21 sin pasarte", REGLAS));
+		}
+		String espera = this.decido() ? "Tienes " + this.partida.segundos() + " segundos para decidir. Después, te plantas." : this.admite() ? "" : p == null ? "Espera a la próxima ronda." : p.recibe >= 0 ? "" : p.hecho ? "Esperando a los demás." : "Repartiendo.";
+		if (!espera.isEmpty()) {
+			this.poner(n++, icono(Items.PAPER, "&7" + espera));
 		}
 		if (this.decido()) {
-			this.boton(2, 1, 1, icono(Items.PAPER, "&fPedir otra carta"), j -> this.partida.pedir(j));
-			this.boton(3, 1, 1, icono(Items.SHIELD, "&fPlantarse"), j -> this.partida.plantarse(j));
+			this.boton(n++, 1, 1, icono(Items.PAPER, "&fPedir otra carta"), j -> this.partida.pedir(j));
+			this.boton(n++, 1, 1, icono(Items.SHIELD, "&fPlantarse"), j -> this.partida.plantarse(j));
 			if (this.partida.dobla(this.jugador)) {
-				this.boton(4, 1, 1, icono(Items.GOLD_INGOT, "&fDoblar por ¤" + p.apuesta), j -> this.partida.doblar(j));
+				this.boton(n, 1, 1, icono(Items.GOLD_INGOT, "&fDoblar por ¤" + p.apuesta, "&7Recibes una sola carta más"), j -> this.partida.doblar(j));
 			}
 		} else if (this.admite()) {
 			for (int k = 0; k < FICHAS.length; k++) {
 				int cual = k;
-				this.boton(5 + k, 1, 1, con(icono(Items.GOLD_NUGGET, "&fApostar ¤" + FICHAS[k]), "ficha_" + FICHAS[k]), j -> {
+				this.boton(n++, 1, 1, con(icono(Items.GOLD_NUGGET, "&fApostar ¤" + FICHAS[k]), "ficha_" + FICHAS[k]), j -> {
 					this.elegirSin(cual);
 					this.apostar();
 				});
@@ -189,7 +201,7 @@ final class MenuVeintiuna extends MenuMesa {
 			t.append(pie("otro", 0, "Plantarse")).append(pie("oro", 1, "Pedir"));
 			t.append(this.partida.dobla(this.jugador) ? pie("otro", 2, "Doblar") : pie("gris", 2, "Doblar"));
 		} else {
-			t.append(pie("otro", 0, "Cerrar"));
+			t.append(Pie.cerrar(true));
 			t.append(this.admite() ? this.pieApostar((this.mio() == null ? "Apostar ¤" : "Repetir ¤") + this.apuesta()) : pie("gris", 3, p == null ? "Espera a la próxima ronda" : p.hecho ? "Esperando a los demás" : "Repartiendo"));
 		}
 		return t;

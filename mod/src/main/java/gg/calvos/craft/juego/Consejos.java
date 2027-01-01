@@ -59,7 +59,8 @@ final class Consejos {
 		}
 		if (Caza.enMarcha()) {
 			anotar(j);
-			enviar(j, Texto.destacado("evento", "&f&lNoche de caza &fen marcha hasta las &e" + Caza.hasta() + "&f. " + Caza.premio() + " Escribe &e/caza &fy sigue la flecha. "), null, null);
+			boolean tactil = Bedrock.es(j);
+			enviar(j, Texto.destacado("evento", "&f&lNoche de caza &fen marcha hasta las &e" + Caza.hasta() + "&f. " + Caza.premio() + (tactil ? " " : " Escribe &e/caza &fy sigue la flecha. ")), tactil ? "Ver el camino" : null, "/caza");
 			return true;
 		}
 		Evento e = proximo();
@@ -128,14 +129,9 @@ final class Consejos {
 		enviar(j, Texto.destacado("evento", "&f&l" + e.nombre + "&f, " + cuando + " a las &e" + Asalto.RELOJ.format(e.cuando) + "&f. " + e.que + " "), "Más información", e.orden);
 	}
 
-	/** En Bedrock no se puede pulsar el chat: el botón se queda en su comando, si el texto no lo dice ya. */
 	private static void enviar(ServerPlayer j, MutableComponent linea, String boton, String orden) {
 		if (boton != null && orden != null) {
-			if (!Bedrock.es(j)) {
-				linea.append(Texto.boton("&a[" + boton + "]", orden, "&7" + orden));
-			} else if (!linea.getString().contains(orden)) {
-				linea.append(Texto.de("Más información: &e" + orden));
-			}
+			linea.append(Texto.boton("&a[" + boton + "]", orden, "&7" + orden));
 		}
 		j.sendSystemMessage(linea);
 	}

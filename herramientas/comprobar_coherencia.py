@@ -216,6 +216,7 @@ ACORDADO = [
     ("Calvomática", "Calvomatica.java", "PRECIO", [100]),
     ("encargo del día", "Encargos.java", "PAGA", [150]),
     ("recado", "Recados.java", "PAGA", [40]),
+    ("recado con varios pasos", "Recados.java", "PAGA_LARGO", [60]),
     ("lugar descubierto", "Descubre.java", "PAGA", [25]),
     ("misión de la semana", "Semana.java", "PAGA", [150]),
     ("misión del servidor", "Semana.java", "PAGA_SERVIDOR", [300]),
@@ -228,6 +229,13 @@ ACORDADO = [
     ("concurso, podio", "Concurso.java", "PREMIOS", [1000, 700, 500]),
     ("concurso, presentar", "Concurso.java", "PARTICIPAR", [300]),
     ("concurso, votar", "Concurso.java", "VOTAR", [100]),
+    ("concurso, ayudar", "Concurso.java", "AYUDAR", [100]),
+    ("construir, al día", "Jornal.java", "PAGA", [100]),
+    ("construir, minutos", "Jornal.java", "MINUTOS", [15]),
+    ("guardia, por oleada", "Guardia.java", "POR_OLEADA", [8]),
+    ("guardia, veces más en grupo", "Guardia.java", "EN_GRUPO", [2]),
+    ("jefe de mazmorra", "JefeMazmorra.java", "PAGA", [200]),
+    ("obras, lo mínimo para los premios por puesto", "Recompensas.java", "MINIMO", [1500]),
 ]
 
 
@@ -243,6 +251,15 @@ def de_lista(archivo, nuevo, cual):
         if len(cifras) > cual:
             r.append(int(cifras[cual].replace("_", "")))
     return r
+
+
+def por_material():
+    """Lo que cuesta la espada de cada material, y el pico, que ha de costar lo mismo."""
+    precios = re.findall(r"Armas\.Tipo\.(\w+), Material\.(\w+), ([\d_]+)", lee(JUEGO / "Aspectos.java"))
+    espadas, picos = ({m: int(p.replace("_", "")) for t, m, p in precios if t == cual} for cual in ("ESPADA", "PICO"))
+    if espadas != picos:
+        fallo("Cifras", "Aspectos.java: la espada y el pico de un mismo material no cuestan lo mismo.")
+    return sorted(set(espadas.values()))
 
 
 def tamanos():
@@ -266,11 +283,13 @@ def contadas():
         ("torreta", valor("Bases.java", "PRECIO_TORRETA"), "torretas", "torretas"),
         ("aparato pirata", valor("Pirateo.java", "PRECIO"), "asaltos", None),
         ("viaje a la tumba", valor("ViajeTumba.java", "PRECIO"), "tumba", "tumba"),
+        ("aspectos por material", por_material(), "aspectos-material", None),
+        ("aspectos por material, de menos a más", [min(por_material()), max(por_material())], None, "aspectos_material"),
         ("rueda", valor("Suerte.java", "PRECIO_RUEDA"), "rueda", "suerte"),
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
         ("bebida de la Sala de Fiestas", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
-        ("recado", valor("Recados.java", "PAGA"), None, "recados"),
+        ("recados", valor("Recados.java", "PAGA") + valor("Recados.java", "PAGA_LARGO"), "vecinos", "recados"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
         ("encargo del día", valor("Encargos.java", "PAGA"), "monedas", None),
         ("misiones de la semana", valor("Semana.java", "PAGA") + valor("Semana.java", "EXTRA"), "misiones-semana", None),
@@ -280,6 +299,11 @@ def contadas():
         ("noche de caza", valor("Caza.java", "MONEDAS"), "noche-de-caza", "caza_premio"),
         ("mejor de la semana en los juegos", valor("Marcador.java", "PREMIO"), "premios-juegos", None),
         ("juegos, al día", valor("Marcador.java", "TOPE"), "monedas", None),
+        ("construir, al día", valor("Jornal.java", "PAGA") + valor("Jornal.java", "MINUTOS"), "parcela", "construir_monedas"),
+        ("concurso, ayudar", valor("Concurso.java", "AYUDAR"), "concurso", "concurso_ayudar"),
+        ("guardia, por oleada", [n * v for n in valor("Guardia.java", "POR_OLEADA") for v in [1] + valor("Guardia.java", "EN_GRUPO")], "guardia", "guardia_premio"),
+        ("jefe de mazmorra", valor("JefeMazmorra.java", "PAGA"), "mazmorras", "jefe_mazmorra"),
+        ("rangos de vecino, puntos", [int(n) for n in re.findall(r'escalon\(\d+, "[^"]+", (\d+),', lee(JUEGO / "Rango.java"))], "rango", None),
     ]
 
 
@@ -315,16 +339,19 @@ def en_letra(n):
 def cuentas():
     """Cuántos hay de cada cosa, cuando las novedades o la guía lo dicen con número."""
     hay = {
-        "diseños": len(re.findall(r"new Aspecto\(", lee(JUEGO / "Aspectos.java"))),
+        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))),  # Los que valen para cualquier material.
+        "aspectos nuevos": len(re.findall(r"new Aspecto\([^\n]*Material\.", lee(JUEGO / "Aspectos.java"))),
         "armas especiales": len(re.findall(r"new Arma\(", lee(JUEGO / "Armas.java"))),
         "instrumentos": len(re.findall(r"new Objeto\([^\n]*Clase\.INSTRUMENTO", lee(JUEGO / "Feria.java"))),
         "ambientes": len(re.findall(r"new Ambiente\(", lee(JUEGO / "Ambientes.java"))),
+        "tipos de lugar": len(re.findall(r"new Clase\(", lee(JUEGO / "Explora.java"))),
+        "rangos": len(re.findall(r'escalon\(\d+, "', lee(JUEGO / "Rango.java"))),
     }
     numero = r"((?:treinta|cuarenta|cincuenta) y \w+|" + "|".join(sorted(NUMEROS[4:], key=len, reverse=True)) + r"|\d+)"
     for sitio, t in itertools.chain(de_novedades(), de_ivy(), de_guia()):
         for que, n in hay.items():
-            for m in re.finditer(rf"\b(?<!de )(?:los|las|hay|con|entre)\s+{numero} {que}\b", t, re.I):
-                if m[1].lower() not in (en_letra(n), str(n)):
+            for m in re.finditer(rf"\b(?<!de )(?:los|las|hay|con|entre|verás)\s+{numero} {que}\b", t, re.I):
+                if m[1].lower() not in (en_letra(n), re.sub("uno$", "un", en_letra(n)), str(n)):
                     aviso("Cifras", f"{sitio}: «{recorte(t, m)}», y en el juego hay {n}.")
 
 
@@ -372,6 +399,26 @@ def comandos():
         m = re.fullmatch(r"/([a-zñ]+)(?: ([a-zñA-Z]+))?(?: .*)?", t)
         if m and m[1] not in OTRAS and m[1] not in ven and m[1] not in ocultas and re.search(rf'literal\("{m[1]}"\)', codigo):
             fallo("Comandos", f"{sitio}: un botón ejecuta /{m[1]}, que no está en Ordenes. El juego pediría confirmarlo.")
+
+
+def atajos():
+    """Lo que un jugador escribe por costumbre lleva a un solo comando: si se repite, el último gana sin avisar. Y si ya es un comando, no hace nada."""
+    ven, _ = ordenes()
+    donde = {}
+    for m in re.finditer(r'\bcostumbre\((".*?")\);', lee(JUEGO / "Ordenes.java")):
+        destino, *escritos = re.findall(r'"([^"]*)"', m[1])
+        for e in escritos:
+            donde.setdefault(e, []).append(destino)
+    if not donde:
+        aviso("Atajos", "No encuentro las costumbres en Ordenes.java. Corrige «atajos» en este archivo.")
+    comandos_llanos = {llana(v): v for v in ven}
+    for e, destinos in donde.items():
+        if len(destinos) > 1:
+            aviso("Atajos", f"Ordenes.java: «{e}» está {len(destinos)} veces, en {' y en '.join('/' + d for d in destinos)}. Solo vale la última.")
+        if llana(e) in comandos_llanos:
+            aviso("Atajos", f"Ordenes.java: «{e}», de /{destinos[-1]}, ya es el comando /{comandos_llanos[llana(e)]}: el atajo sobra.")
+        elif llana(e) != e:
+            aviso("Atajos", f"Ordenes.java: «{e}», de /{destinos[-1]}, se busca sin tildes ni mayúsculas: escríbelo «{llana(e)}».")
 
 
 # ---- Menús ------------------------------------------------------------------------------------------------------------
@@ -677,7 +724,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, atajos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()

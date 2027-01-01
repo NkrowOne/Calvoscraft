@@ -15,12 +15,14 @@ import java.util.function.LongConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.entity.Visibility;
 
 /**
@@ -40,6 +42,17 @@ public final class Autoguardado {
 
 	private static final Deque<Tarea> TAREAS = new ArrayDeque<>();
 	private static boolean repartiendo;
+
+	/**
+	 * Mientras se avisa de una parte de una zona cuya luz empieza a contar pero no ha cambiado (LuzIniciadaMixin): los jugadores
+	 * la reciben igual, y la zona no se da por cambiada. Solo lo usa el hilo del juego.
+	 */
+	public static boolean luzIgual;
+
+	/** Las zonas de un mundo, vistas desde el cálculo de la luz (LuzAvisadaMixin). */
+	public interface LuzIniciada {
+		void calvoscraft$luzIniciada(LightLayer capa, SectionPos parte);
+	}
 
 	private Autoguardado() {
 	}

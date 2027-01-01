@@ -32,6 +32,7 @@ FOTOS = {
     "juego_creeper": (ESCENAS + "juego_creeper.png",),
     "juego_esbirros": (ESCENAS + "juego_esbirros.png",),
     "fortaleza": ("juegos/rey-creeper/rehecha/4-puente-despues.jpg", 0.5, 0.41, 0.94),
+    "juego_guardia": ("juegos/rey-creeper/rehecha/4-puente-despues.jpg", 0.5, 0.41, 0.94),
     "caza": ("espejo:jugabilidad/noche-de-caza/1-la-tejedora.jpg", 0.58, 0.46, 0.68),
     "juego_calva": ("juegos/salas/1-calva-resbaladiza-fraile.jpg", 0.5, 0.56, 0.96),
     "juego_menu": ("juegos/menu-del-dia/2-desde-arriba.jpg", 0.5, 0.52, 0.92),
@@ -54,6 +55,8 @@ FOTOS = {
     "coleccion": ("web:ayuda-trofeos.webp", 0.5, 0.45, 0.90),
     "amigos": ("web:ayuda-amigos.webp", 0.5, 0.55, 0.90),
     "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
+    "lola": ("novatos/fondos/lola.png",),
+    "pasaporte": ("novatos/fondos/pasaporte.png",),
     # Las estancias del catálogo de recetas (CatalogoRecetas.java)
     "mueble_salon": (MUEBLES + "salon.png", 0.56, 0.36, 0.80),
     "mueble_dormitorio": (MUEBLES + "dormitorio.png", 0.5, 0.33, 0.80),

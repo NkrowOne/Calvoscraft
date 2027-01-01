@@ -20,7 +20,7 @@ repositories {
     maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 }
 
-configurations { geyser; floodgate; animaciones; mapas }
+configurations { geyser; floodgate; animaciones; mapas; luces }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -45,16 +45,22 @@ dependencies {
     compileOnly "maven.modrinth:universal-graves:${project.graves_version}"
     compileOnly "maven.modrinth:jade:${project.jade_version}"
     compileOnly "maven.modrinth:iris:${project.iris_version}"
+    // Las opciones del menú «Gráficos» (GraficosDeLosMods).
+    compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+    compileOnly "maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}"
+    luces("maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}") { transitive = false }
+    compileOnly files({ configurations.luces.files.collectMany { zipTree(it).matching { include 'META-INF/jars/*.jar' }.files } })
     compileOnly "maven.modrinth:filament:${project.filament_version}"
     compileOnly "maven.modrinth:fallingtree:${project.fallingtree_version}"
     compileOnly "maven.modrinth:polydex:${project.polydex_version}"
+    compileOnly "maven.modrinth:roguelikedungeons:${project.roguelike_version}"
     // La lleva dentro Polydex, para los letreros de sus páginas.
     compileOnly "eu.pb4:sgui:2.2.1+26.3"
     // La lleva dentro Solstice, que escribe el chat.
     compileOnly "eu.pb4:placeholder-api:3.2.0+26.3"
     // El mismo archivo que lleva el servidor (mods/mods.lock.json), y dentro de él, lo que usa su interfaz.
     geyser "maven.modrinth:geyser:${project.geyser_version}"
-    compileOnly files({ configurations.geyser.files + configurations.geyser.files.collectMany { zipTree(it).matching { include 'META-INF/jars/events-*.jar', 'META-INF/jars/base-api-*.jar', 'META-INF/jars/cumulus-*.jar', 'META-INF/jars/api-*.jar', 'META-INF/jars/immutable-*.jar' }.files } })
+    compileOnly files({ configurations.geyser.files + configurations.geyser.files.collectMany { zipTree(it).matching { include 'META-INF/jars/events-*.jar', 'META-INF/jars/base-api-*.jar', 'META-INF/jars/cumulus-*.jar', 'META-INF/jars/api-*.jar', 'META-INF/jars/immutable-*.jar', 'META-INF/jars/nbt-*.jar' }.files } })
     floodgate "maven.modrinth:floodgate:${project.floodgate_version}"
     compileOnly files({ configurations.floodgate.files + configurations.floodgate.files.collectMany { zipTree(it).matching { include 'META-INF/jars/common-*.jar' }.files } })
 }

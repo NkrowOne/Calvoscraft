@@ -30,6 +30,8 @@ public final class Recompensas {
 	/** Lo que llevan escrito los objetos: de quién son. */
 	private static final String MARCA = "calvoscraft_premio";
 	private static final int CADA = 20;
+	/** Lo que hay que haber aportado a una obra para los premios por puesto (ver {@link Monumento#minimo}). */
+	static final int MINIMO = 1500;
 
 	/** Con los colores que usa Minecraft para sus objetos. */
 	enum Rareza {
@@ -57,7 +59,7 @@ public final class Recompensas {
 	enum Premio {
 		TITULO(-1, Rareza.COMUN, 500, 0, "Título", "", Items.NAME_TAG),
 		SENCILLO(0, Rareza.COMUN, 500, 0, null, null, null),
-		VISTOSO(1, Rareza.POCO_COMUN, 1500, 0, null, null, null),
+		VISTOSO(1, Rareza.POCO_COMUN, MINIMO, 0, null, null, null),
 		CORONA(2, Rareza.RARO, 0, 5, null, null, null),
 		FIGURA(-1, Rareza.RARO, 0, 5, "Figura", "Al terminar la obra, los cinco primeros tendrán su figura en la plaza.", Items.ARMOR_STAND),
 		MINIATURA(-1, Rareza.EPICO, 0, 3, "Miniatura", "La estatua en pequeño para tu parcela. Solo para los tres que más aporten.", Items.CHISELED_QUARTZ_BLOCK);
@@ -127,8 +129,12 @@ public final class Recompensas {
 		if (p.precio > 0) {
 			return Parcelas.aportado(id, m) >= p.precio;
 		}
-		int puesto = puesto(id, m);
-		return m.terminada() && puesto > 0 && puesto <= p.puestos;
+		return premiados(m, p).stream().anyMatch(e -> e.getKey().equals(id));
+	}
+
+	/** Quienes reciben un premio por puesto, de más a menos. Es la única cuenta: la usan la colección, las figuras de la plaza y las miniaturas. */
+	private static List<Map.Entry<UUID, Integer>> premiados(Monumento m, Premio p) {
+		return !m.terminada() ? List.of() : Parcelas.mecenas(m, p.puestos).stream().filter(e -> e.getValue() >= m.minimo()).toList();
 	}
 
 	/** El primero que todavía no ha conseguido con sus monedas, o null. */
@@ -245,9 +251,9 @@ public final class Recompensas {
 			: "{properties:[{name:\"textures\",value:\"" + textura + "\"" + (firma == null ? "" : ",signature:\"" + firma + "\"") + "}]}";
 	}
 
-	/** Los cinco que más han aportado, cuando la obra está terminada. */
+	/** Los que tienen figura en la plaza, cuando la obra está terminada. */
 	public static List<Primero> primeros(Monumento m) {
-		return !m.terminada() ? List.of() : Parcelas.mecenas(m, Premio.FIGURA.puestos).stream().map(e -> {
+		return premiados(m, Premio.FIGURA).stream().map(e -> {
 			Parcelas.Cuenta c = Parcelas.cuenta(e.getKey());
 			return new Primero(Parcelas.nombre(e.getKey()), aspecto(c.aspecto, c.firma));
 		}).toList();

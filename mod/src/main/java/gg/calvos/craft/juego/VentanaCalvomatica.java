@@ -49,20 +49,26 @@ final class VentanaCalvomatica {
 
 	static void ayuda(ServerPlayer j) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
+		boolean lista = Formularios.usa(j); // En Bedrock, las tablas no llevan los nombres de las columnas.
 		mostrar(
 			j, "&6&l¿Cómo funciona?",
 			List.of(
 				texto("&fHay tres cápsulas. Las tiradas gratis de la Calvomática son para la clásica. Las monedas se consiguen cada día con Ivy y en el Mercado."),
-				Ventanas.tabla("Cápsula:120,Precio:90,Qué contiene", Arrays.stream(Capsula.values()).map(x -> fila("&f" + x.nombre, "&e" + x.precio, "&7" + x.que)).toList()),
+				Ventanas.tabla("Cápsula:120,Precio:90,Qué contiene", Arrays.stream(Capsula.values()).map(x -> fila("&f" + x.nombre, (lista ? "&e¤" : "&e") + x.precio, "&7" + x.que)).toList()),
 				Ventanas.tabla(
 					"Rareza:90,Probabilidad:90,Repetido:70,Elegir uno",
-					Arrays.stream(Premios.Rareza.values()).map(r -> fila(r.color + r.nivel, "&f" + r.peso + " %", r.vales == 0 ? "&7—" : "&f" + r.vales + (r.vales == 1 ? " vale" : " vales"), r.vales == 0 ? "&7—" : "&f" + r.canje() + " vales")).toList()
+					Arrays.stream(Premios.Rareza.values()).map(r -> lista ? enLista(r) : fila(r.color + r.nivel, "&f" + r.peso + " %", r.vales == 0 ? "&7—" : "&f" + r.vales + (r.vales == 1 ? " vale" : " vales"), r.vales == 0 ? "&7—" : "&f" + r.canje() + " vales")).toList()
 				),
 				Ventanas.barra(c.sinOro, Calvomatica.SEGURO, "&6Ultrarraro &fgarantizado cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula. En la clásica te quedan &6" + (Calvomatica.SEGURO - c.sinOro) + "&f."),
 				texto("&fLos premios permanentes repetidos se convierten en vales. Con ellos eliges el gorro o el aura que te falte en «Mi colección», el arma en la Armería, con Fausto; el instrumento en Musicalvos, el objeto en el Bazar y el complemento en la Sastrería. Un arma cuesta el doble. Tienes &e" + c.vales + (c.vales == 1 ? " vale" : " vales") + "&f.\n&7No se admite dinero real. Agáchate para omitir la animación.")
 			),
 			List.of(dibujado("chest", boton("&bPremios", "&7Todos los que pueden tocar", 244, "/calvomatica premios"))), volver(), 1
 		);
+	}
+
+	private static List<MutableComponent> enLista(Premios.Rareza r) {
+		return r.vales == 0 ? fila(r.color + r.nivel, "&f" + r.peso + " %")
+			: fila(r.color + r.nivel, "&f" + r.peso + " %", "&7Repetido, &f" + r.vales + (r.vales == 1 ? " vale" : " vales"), "&7Elegir uno, &f" + r.canje() + " vales");
 	}
 
 	static void premios(ServerPlayer j, Capsula capsula) {

@@ -20,7 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus")  # las que ningún cofre lleva en su título: no gastan letra
 
 ORO, ORO2, CREMA, BLANCO, NEGRO = (255, 200, 62), (214, 148, 34), (250, 238, 210), (246, 248, 252), (34, 36, 48)
 MADERA, MADERA2, PIEDRA, PIEDRA2, HIERRO = (178, 124, 72), (124, 82, 48), (164, 172, 184), (120, 128, 142), (206, 214, 224)
@@ -1065,6 +1065,30 @@ def juego_esbirros():
 
 
 @icono
+def juego_guardia():
+    """Una torre de la fortaleza, con su bandera y el rastrillo echado; delante, el escudo de quien hace la guardia."""
+    m = Mini(25, 28, 16)
+    LETRA.update({"5": (150, 158, 172), "6": (126, 134, 150), "7": (88, 96, 112)})
+    muro = ["55565555556555", "56555565555565", "555n5555655n55", "555n5555555n65", "655n5655555n55", "555n5555565n55", "55555777755555", "55567nnnn75555", "5557nhnnhn7565", "5657nhnnhn7555", "5557hhhhhh7555", "5557nhnnhn7655", "5557nhnnhn7555", "6557hhhhhh7555"]
+    lado = ["55565555555655", "56555556555555", "555555n5555565", "555555n5555555", "655555n5556555", "555555n5555555", "55565555555565", "55555555655555", "56555555555555", "55555655555655", "55555555555555", "56555555655555", "55555565555555", "55655555555565"]
+    m.caja(-7, 0, -6, 7, 14, 8, PIEDRA2, muro, lado)
+    m.caja(-8.4, 14, -7.4, 8.4, 16.4, 9.4, (138, 146, 162))
+    for x in (-8.4, -1.7, 5):
+        for z in (-7.4, -0.7, 6):
+            if (x, z) != (-1.7, -0.7):
+                m.caja(x, 16.4, z, x + 3.4, 19.4, z + 3.4, (150, 158, 172))
+    m.caja(-0.7, 16.4, 0.4, 0.7, 27.4, 1.8, MADERA)
+    m.caja(0.7, 20.4, 0.7, 10.4, 26.8, 1.5, ROJO, ["rrrrrrrrrr", "rrrryyrrrr", "rrryooyrrr", "rrryooyrrr", "rrrryyrrrr", "rrrrrrrrrr"])
+    g = dict(gira=(0, 0, -8), centro=(6, 4, -9))
+    for borde, z, color in ((0, -8.4, HIERRO), (1.3, -10, AZUL)):
+        for w, y0, y1 in ((6, 4.4, 12), (5, 2.2, 4.4), (3.5, 0.2, 2.2), (1.8, -1.4, 0.2)):
+            m.caja(6 - w + borde, y0 + borde * 0.7, z - 1.6 + borde / 2, 6 + w - borde, y1 - (borde if y1 == 12 else -borde * 0.7), z, color, liso=borde > 0, **g)
+    m.caja(5, 1.6, -11.4, 7, 10, -10.8, ORO, liso=True, **g)
+    m.caja(2.8, 5.4, -11.4, 9.2, 7.4, -10.8, ORO, liso=True, **g)
+    return m
+
+
+@icono
 def juego_dice():
     """El micrófono del presentador, sobre los cuatro colores del plató."""
     m = Mini(23, 30, 24)
@@ -1362,6 +1386,91 @@ def fiesta():
         m.caja(x - r, y - 0.35, -8.6, x + r, y + 0.35, -8.2, BLANCO, liso=True)
         m.caja(x - 0.35, y - r, -8.6, x + 0.35, y + r, -8.2, BLANCO, liso=True)
     return m
+
+
+@icono
+def trompeta():
+    """La de Musicalvos, en diagonal y con la campana hacia quien mira."""
+    m = Mini(27, 34, 16)
+    laton, laton2, laton3 = (252, 206, 84), (222, 164, 44), (176, 120, 30)
+    G = dict(gira=(0, 0, 24), centro=(0, 8, 0))
+    # Tubo principal y campana.
+    m.caja(-12, 9, -1, 5, 11, 1, laton, **G)
+    for i, r in enumerate((1.5, 2.1, 2.9, 4.0, 5.2)):
+        m.caja(5 + i * 1.5, 10 - r, -r, 6.5 + i * 1.5, 10 + r, r, laton2 if i % 2 else laton, **G)
+    m.caja(12.5, 4.0, -6, 13.6, 16, 6, laton, **G)
+    m.caja(13.4, 5.2, -4.8, 13.9, 14.8, 4.8, laton3, liso=True, **G)
+    # Boquilla y vuelta de abajo.
+    m.caja(-14, 8.6, -1.4, -12, 11.4, 1.4, HIERRO, **G)
+    m.caja(-7, 4, -1, 5, 5.6, 1, laton2, **G)
+    m.caja(-8.4, 4, -1, -6.8, 11, 1, laton2, **G)
+    m.caja(4, 4, -1, 5.6, 11, 1, laton2, **G)
+    # Los tres pistones, con sus botones.
+    for x in (-4.6, -1.8, 1.0):
+        m.caja(x, 3, -1.6, x + 2, 12.4, 1.6, HIERRO, **G)
+        m.caja(x + 0.5, 12.4, -0.6, x + 1.5, 14.4, 0.6, laton3, **G)
+        m.caja(x - 0.1, 14.4, -1.1, x + 2.1, 15.2, 1.1, BLANCO, **G)
+    # Un banderín, para que se distinga de lejos.
+    m.caja(-6.4, -1.6, -1.3, -0.4, 4, -1.0, ROJO, ["rrrrrr", "roooor", "rooror", "roooor", "rrrrrr", "r.rr.r"], **G)
+    return m
+
+
+def libreta(tapa, canto, dorado):
+    """El pasaporte cerrado, con su emblema en la tapa."""
+    m = Mini(23, 24, 12)
+    G = dict(gira=(0, 0, 8), centro=(0, 8, 0))
+    m.caja(-5.6, 0.4, -0.7, 6.2, 16.6, 1.5, CREMA, **G)
+    m.caja(-6, 0, 1.2, 6.4, 17, 2, canto, **G)
+    LETRA.update({"1": tapa, "2": dorado})
+    dibujo = ["111111111111", "111111111111", "112222222211", "111111111111", "111112211111", "111122221111", "111222222111", "112221122211", "111222222111",
+              "111122221111", "111112211111", "111111111111", "111222222111", "111111111111", "111122221111", "111111111111"]
+    m.caja(-6.4, 0, -1.6, 6, 17, -0.7, tapa, dibujo, liso=True, **G)
+    for c in "12":
+        LETRA.pop(c)
+    m.caja(-6.8, 0, -1.6, -6.2, 17, 2, canto, **G)
+    return m
+
+
+@icono
+def pasaporte():
+    return libreta((158, 40, 58), (104, 22, 38), ORO)
+
+
+@icono
+def pasaporte_oro():
+    """El de quien lo ha completado."""
+    return libreta((244, 184, 58), (184, 124, 26), (255, 250, 226))
+
+
+class Retratada(Mini):
+    """Un vecino, con el retrato de sus misiones (retrato_*.png)."""
+
+    def __init__(self, nombre):
+        self.f = self
+        self.nombre = nombre
+
+    def revelar(self, lado):
+        im = Image.open(Path(__file__).parent / f"retrato_{self.nombre}.png").convert("RGBA")
+        im = im.crop(im.getbbox())
+        im.thumbnail((round(lado * 0.957),) * 2, Image.Resampling.LANCZOS)
+        hoja = Image.new("RGBA", (lado, lado))
+        hoja.alpha_composite(im, ((lado - im.width) // 2, lado - im.height - lado // 92))
+        return hoja
+
+
+@icono
+def lola():
+    return Retratada("lola")
+
+
+@icono
+def vito():
+    return Retratada("vito")
+
+
+@icono
+def gus():
+    return Retratada("gus")
 
 
 def main():

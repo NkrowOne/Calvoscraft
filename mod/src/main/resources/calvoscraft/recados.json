@@ -1,0 +1,219 @@
+{
+	"cera": {
+		"quien": "paco", "titulo": "Cera a domicilio",
+		"pide": "Roque me ha pedido cera para el yunque y Casilda, para los escudos. Llévasela tú, que yo tengo a don Anselmo a medio frotar.",
+		"pasos": [
+			{"tipo": "habla", "con": "roque", "que": "Lleva la cera a Roque, en el Taller", "dice": "¡Cómo brilla el yunque! El martillo también. Tanto que se me acaba de escapar por la ventana."},
+			{"tipo": "habla", "con": "casilda", "que": "Lleva la cera a Casilda, en la Armería", "dice": "Ahora el enemigo se verá la cara en el escudo. Y con algunas caras, media pelea ya está ganada."}
+		],
+		"despues": "¿Han pagado los dos? Dos clientes en un día, y ninguno se ha quejado de mis manos. Toma lo tuyo, antes de que me lo gaste en paños."
+	},
+	"pano": {
+		"quien": "paco", "titulo": "El paño perdido",
+		"pide": "He perdido un paño y sin él me siento desnudo. Me lo dejé en el Hotel Ivy o en casa de Maruja. No me preguntes qué hacía allí.",
+		"pasos": [
+			{"tipo": "visita", "que": "Pregunta en el Hotel Ivy", "sitio": "HOTEL IVY", "dice": "En el hotel no tienen el paño. Se acuerdan de Paco porque abrillantó el timbre, la lámpara y al director."},
+			{"tipo": "habla", "con": "maruja", "que": "Pregunta a Maruja por el paño", "dice": "¿Es de Paco? Llevo dos días secándome la cara con él. Ya decía yo que me encontraba más brillante que nunca."}
+		],
+		"despues": "¡Mi paño! Huele a champú y a mujer valiente. Hoy duermo abrazado a él. Y eso tampoco lo cuentes."
+	},
+	"mechon": {
+		"quien": "maruja", "titulo": "Pelo para practicar",
+		"pide": "Necesito pelo para practicar moños. Ivy no se deja, pero su gato lo suelta a puñados. Acaricia a Nube y tráeme lo que salga, y también hilo.",
+		"pasos": [
+			{"tipo": "caricia", "que": "Acaricia a Nube, el gato de Ivy", "dice": "Nube te ha regalado un puñado de pelo blanco y una mirada de desprecio."}
+		],
+		"entrega": [{"que": "Hilo", "item": "minecraft:string", "n": 6}],
+		"despues": "¡Qué suavidad! Le he hecho un moño a la fregona y ha quedado para ir de boda. Ese gato tiene mejor pelo que mi exmarido. Y mejor carácter."
+	},
+	"cita": {
+		"quien": "maruja", "titulo": "Una cita con bigote",
+		"pide": "Hoy viene Toño a arreglarse el bigote y quiero estar guapa. Pide consejo a Pura y a Amparo: entre las dos suman cuatro maridos.",
+		"pasos": [
+			{"tipo": "habla", "con": "pura", "que": "Pide consejo a la abuela Pura", "dice": "Que se ponga el vestido azul, cielo. Y que suelte las tijeras antes de abrir la puerta, que el último salió corriendo."},
+			{"tipo": "habla", "con": "amparo", "que": "Pide consejo a Amparo", "dice": "Un hombre es como un piso: que firme antes de mirar las tuberías."}
+		],
+		"despues": "Vestido azul y ni una palabra de las tuberías. Le he dejado el bigote torcido de los nervios, y aun así me ha dado propina. Eso es amor. O miedo."
+	},
+	"queja": {
+		"quien": "anselmo", "titulo": "Una queja de 40 páginas",
+		"pide": "He escrito una queja de cuarenta páginas sobre las farolas. Llévala a la ventanilla de Calvos Inc. y tráeme papel, que ya voy por la segunda parte.",
+		"pasos": [
+			{"tipo": "visita", "que": "Entrega la queja en Calvos Inc.", "sitio": "CALVOS INC.", "dice": "En Calvos Inc. han puesto una ventanilla solo para don Anselmo. Está tapiada."}
+		],
+		"entrega": [{"que": "Hojas de papel", "item": "minecraft:paper", "n": 6}],
+		"despues": "¿Tapiada? ¿Con ladrillo y sin enlucir? ¡Menuda chapuza! Pues ya tengo tema para la tercera parte."
+	},
+	"calidad": {
+		"quien": "anselmo", "titulo": "Control de calidad",
+		"pide": "Vito hace las pizzas demasiado redondas y Roque da los martillazos sin compás. Ve a decírselo de mi parte y fíjate en qué cara ponen.",
+		"pasos": [
+			{"tipo": "habla", "con": "vito", "que": "Lleva la queja a Vito, en Pizza Calva", "dice": "¿Demasiado redondas? Dile que la próxima se la hago cuadrada. A ver por dónde le entra."},
+			{"tipo": "habla", "con": "roque", "que": "Lleva la queja a Roque, en el Taller", "dice": "¿Sin compás? Llevo treinta años dando en el mismo sitio. Si no se lo cree, que venga y ponga el dedo."}
+		],
+		"despues": "¿Que vaya y ponga el dedo? ¡Por fin alguien que me pide opinión! Mañana estoy allí a primera hora."
+	},
+	"brillo": {
+		"quien": "lucia", "titulo": "La Luna brilla demasiado",
+		"pide": "La Luna brilla un tres por ciento más. O ha cambiado, o alguien le ha dado cera. Mírala de noche y pregunta después a Paco dónde estuvo.",
+		"pasos": [
+			{"tipo": "mira", "que": "Mira la Luna de noche", "a": "luna", "n": 5},
+			{"tipo": "habla", "con": "paco", "que": "Pregunta a Paco dónde estuvo", "dice": "¿Yo, a la Luna? ¡Ojalá! Eso sí que es una señora calva. Pero no llego, y mira que me he subido a la mesa."}
+		],
+		"despues": "Paco, descartado. Entonces la Luna se cuida sola. Lo publicaré con un gráfico muy serio y tu nombre en letra pequeñísima."
+	},
+	"jupiter": {
+		"quien": "lucia", "titulo": "Un saludo a Júpiter",
+		"pide": "Voy a saludar a Júpiter. Avisa a Casilda, que la última vez salió a defender la ciudad en camisón, y lanza después dos cohetes fuera de la muralla.",
+		"pasos": [
+			{"tipo": "habla", "con": "casilda", "que": "Avisa a Casilda, en la Armería", "dice": "Gracias por avisar. La otra noche salí en camisón, con espada y escudo. Oye, y vendí cuatro."},
+			{"tipo": "cuenta", "que": "Lanza 2 cohetes fuera de la ciudad", "stat": "cohete", "n": 2}
+		],
+		"despues": "Júpiter no ha contestado. Tiene más de noventa lunas y ni una ha tenido el detalle. A mí me suelen ignorar de uno en uno."
+	},
+	"caliente": {
+		"quien": "tono", "titulo": "Un café para la Armería",
+		"pide": "Casilda quiere el café caliente. Tienes 45 segundos y no puedes saltar: el último se lo llevó Iker y llegó hecho mantequilla.",
+		"pasos": [
+			{"tipo": "habla", "con": "casilda", "que": "Lleva el café a Casilda sin saltar", "dice": "Caliente y sin derramar: se nota que no lo ha traído Iker. Toma, la taza de ayer. Y la cucharilla no la tengo yo.", "segundos": 45, "sinsaltar": true},
+			{"tipo": "visita", "que": "Deja la taza en el Café Brillo", "sitio": "CAFÉ BRILLO", "dice": "Has dejado la taza en la barra, al lado de un cartel que pone: «Aquí no falta de nada, salvo una cucharilla»."}
+		],
+		"despues": "¿Ha dicho que la cucharilla no la tiene ella? Qué curioso. Yo no le había preguntado por ninguna cucharilla."
+	},
+	"cuenta": {
+		"quien": "tono", "titulo": "Treinta y dos cafés",
+		"pide": "Fermín me debe treinta y dos cafés: ve a cobrar. Y ya que pasas por el Mercado, pregunta a Candela si hoy me ha echado de menos.",
+		"pasos": [
+			{"tipo": "habla", "con": "fermin", "que": "Reclama los cafés a Fermín", "dice": "¿Treinta y dos? Yo llevo treinta y uno. El último me lo tomé con los ojos cerrados, para no verlo."},
+			{"tipo": "habla", "con": "candela", "que": "Pregunta a Candela por Toño", "dice": "¿Echarlo de menos? Ha venido a las nueve, a las once y hace diez minutos. Dile que el pan se puede congelar."}
+		],
+		"despues": "Fermín no paga y Candela sabe a qué horas voy. ¡Lo sabe! ¡Se ha fijado! Toma, tu parte. Hoy no me quita la sonrisa ni don Anselmo."
+	},
+	"pepinos": {
+		"quien": "remedios", "titulo": "Los pepinos de Remedios",
+		"pide": "Este año mis pepinos dan que hablar. Enseña uno a Vito y otro a Candela, y fíjate bien en qué cara ponen.",
+		"pasos": [
+			{"tipo": "habla", "con": "vito", "que": "Enseña un pepino a Vito", "dice": "Madre mía. Con uno así doy de cenar a toda la terraza. ¿Y dice que no le echa nada?"},
+			{"tipo": "habla", "con": "candela", "que": "Enseña un pepino a Candela", "dice": "¿Eso es un pepino? Déjalo ahí, en el mostrador, donde se vea bien. Hoy se me llena el puesto."}
+		],
+		"despues": "Todo el mundo me pregunta por el secreto, y no lo hay: hablarles al oído, mucha agua y no apretar."
+	},
+	"ernesto": {
+		"quien": "remedios", "titulo": "Compañía para Ernesto",
+		"pide": "Ernesto, mi cerezo, se siente solo. Planta cinco árboles fuera de la ciudad y busca después otro árbol soltero en la escuela.",
+		"pasos": [
+			{"tipo": "cuenta", "que": "Planta 5 árboles", "stat": "planta", "n": 5},
+			{"tipo": "visita", "que": "Busca un árbol en la escuela", "sitio": "ESCUELA", "dice": "En la escuela hay un árbol dibujado en la pizarra. Es bajito y torcido, pero sonríe."}
+		],
+		"despues": "¿Bajito, torcido y sonriente? A Ernesto le encanta. Dice que los de la revista de jardinería siempre están retocados."
+	},
+	"circuito": {
+		"quien": "iker", "titulo": "Circuito de barrio",
+		"pide": "¡Cine Calvo, Taller y Hotel Ivy en 50 segundos! Después salta 40 veces para bajar pulsaciones. Yo te animo desde aquí, sentado.",
+		"pasos": [
+			{"tipo": "carrera", "que": "Corre al cine, al Taller y al hotel", "sitios": ["CINE CALVO", "TALLER", "HOTEL IVY"], "tramos": ["Corre hasta el Cine Calvo", "Corre hasta el Taller", "Corre hasta el Hotel Ivy"], "segundos": 50},
+			{"tipo": "cuenta", "que": "Salta 40 veces", "stat": "salta", "n": 40}
+		],
+		"despues": "¡Vaya tiempazo! Yo también he mejorado mi marca: cuatro minutos sentado sin parar. ¡Mañana voy a por los cinco!"
+	},
+	"huevos": {
+		"quien": "iker", "titulo": "Una pizza sin pizza",
+		"pide": "Vito dice que no sabe hacer una pizza sin masa, sin queso y sin tomate. Explícaselo tú y tráeme seis huevos, que es casi la hora de los seis huevos.",
+		"pasos": [
+			{"tipo": "habla", "con": "vito", "que": "Encarga la pizza a Vito", "dice": "Claro que sé hacerla: es un plato. Dile que hoy tengo oferta, dos por uno."}
+		],
+		"entrega": [{"que": "Huevos", "item": "minecraft:egg", "n": 6}],
+		"despues": "¿Dos platos por uno? ¡Así se cuida a un deportista! Me como los huevos y voy corriendo a repetir."
+	},
+	"gorro": {
+		"quien": "berto", "titulo": "Papel de plata nuevo",
+		"pide": "Mi gorro ya no funciona: ayer oí pensar a Nuria. Pide papel de plata a Vito y no le digas que es para mí. Después, comprueba la señal en la Torre Calva.",
+		"pasos": [
+			{"tipo": "habla", "con": "vito", "que": "Pide papel de plata a Vito", "dice": "¿Para un bocadillo? Ya. Dile a Berto que es la talla de siempre y que me debe el del martes."},
+			{"tipo": "visita", "que": "Comprueba la Torre Calva", "sitio": "TORRE CALVA", "dice": "En la Torre Calva no hay ninguna antena. Hay una paloma, y te ha saludado por tu nombre."}
+		],
+		"despues": "¿Vito sabía que era para mí? Entonces él también me oye. Esta vez me hago el gorro doble, con visera y sin pensar en nada."
+	},
+	"informe": {
+		"quien": "berto", "titulo": "La paloma no contesta",
+		"pide": "Una paloma me pasa los informes junto a la fuente, pero hoy no ha venido. Quédate allí 20 segundos sin moverte y mira después la avioneta.",
+		"pasos": [
+			{"tipo": "quieto", "que": "Espera a la paloma en la fuente", "sitio": "FUENTE", "n": 20},
+			{"tipo": "mira", "que": "Mira la avioneta", "a": "avioneta", "n": 4}
+		],
+		"despues": "¿Ni rastro de la paloma y la avioneta seguía en el aire? Entonces todo encaja. No sé el qué, pero encaja."
+	},
+	"tornillo": {
+		"quien": "nuria", "titulo": "Me sobra un tornillo",
+		"pide": "Me ha sobrado un tornillo y no sé de dónde es. Pregunta a Roque y después a Vito. Si se les cae el techo encima, yo no he sido.",
+		"pasos": [
+			{"tipo": "habla", "con": "roque", "que": "Pregunta a Roque, en el Taller", "dice": "Mío no es: a los míos se les nota el martillazo. Pregunta a Vito, que ayer se le cayó la puerta del horno."},
+			{"tipo": "habla", "con": "vito", "que": "Pregunta a Vito, en Pizza Calva", "dice": "¡El tornillo del horno! Llevaba dos días abriéndose solo. Pensaba que la masa había cogido fuerza."}
+		],
+		"despues": "Claro, el horno. Lo arreglé yo el martes y quedó perfecto. Bueno, quedó abierto. Así ventila."
+	},
+	"cabina": {
+		"quien": "nuria", "titulo": "La cabina seis",
+		"pide": "He apretado la cabina seis, que es la mala. Sube a la noria 30 segundos y cuéntame si se mueve raro. Y trae cobre, por si acaso.",
+		"pasos": [
+			{"tipo": "noria", "que": "Sube a la noria", "n": 30}
+		],
+		"entrega": [{"que": "Lingotes de cobre", "item": "minecraft:copper_ingot", "n": 6}],
+		"despues": "¿Treinta segundos y has bajado por tu propio pie? Aprobada. Firma aquí. No, lo de arriba no lo leas."
+	},
+	"anchoas": {
+		"quien": "fermin", "titulo": "Olor a mar",
+		"pide": "Mi mujer cree que hoy pesco en alta mar. Pide a Vito cualquier cosa que huela a puerto y pesca dos peces, que no puedo volver con las manos vacías.",
+		"pasos": [
+			{"tipo": "habla", "con": "vito", "que": "Pide a Vito olor a puerto", "dice": "Toma, el agua de las anchoas. Dos gotas detrás de cada oreja, y que no bese a nadie que le importe."},
+			{"tipo": "cuenta", "que": "Pesca 2 peces", "stat": "pesca", "n": 2}
+		],
+		"despues": "Dos peces y peste a anchoa: ya soy un lobo de mar. Mi mujer se lo ha creído todo. Tanto que esta noche duermo en la barca. Y barca no tengo."
+	},
+	"botas": {
+		"quien": "fermin", "titulo": "La cuarta bota",
+		"pide": "He pescado otra bota en la fuente y ya tengo cuatro. ¡Abro zapatería! Pregunta a Amparo por un local y a Pura si sabe coser botas.",
+		"pasos": [
+			{"tipo": "habla", "con": "amparo", "que": "Pregunta a Amparo por un local", "dice": "¿Un local para cuatro botas mojadas? Tengo uno con humedades. Ni se van a enterar de la mudanza."},
+			{"tipo": "habla", "con": "pura", "que": "Pregunta a Pura por las botas", "dice": "¿Dos son del mismo par y las otras dos, del pie izquierdo? Eso no es una zapatería, corazón. Eso es un accidente."}
+		],
+		"despues": "Un local con humedades: así las botas no extrañan la fuente. Y dile a Pura que el pie izquierdo también tiene derecho a ir calzado."
+	},
+	"tictac": {
+		"quien": "chema", "titulo": "El paquete que hace tictac",
+		"pide": "Tengo un paquete que hace tictac y en el que solo pone «Para el más listo». Pregunta a Fausto y a Berto si esperaban alguno.",
+		"pasos": [
+			{"tipo": "habla", "con": "fausto", "que": "Pregunta a Fausto, en la Armería", "dice": "¿Para el más listo? Evidentemente, es mío. ¿Que hace tictac? Entonces no. Dáselo a Berto."},
+			{"tipo": "habla", "con": "berto", "que": "Pregunta a Berto por el paquete", "dice": "¿Hace tictac? Llevo toda la vida esperando este momento. Déjalo en el suelo y vete andando hacia atrás."}
+		],
+		"despues": "Lo he abierto yo. Era un despertador. Me lo envió mi jefe hace dos meses, con una nota: «Para el más listo. A ver si llegas»."
+	},
+	"bolero": {
+		"quien": "candela", "titulo": "Una masa con ritmo",
+		"pide": "Conchi, mi masa madre, está mustia y ya no sube. Pregunta a Vito qué le pone a la suya y pide música a Lola, por probar.",
+		"pasos": [
+			{"tipo": "habla", "con": "vito", "que": "Pregunta a Vito por su masa", "dice": "Le pongo ópera y le hablo de mi madre. Ella sube y yo lloro. La pizza es sacrificio."},
+			{"tipo": "habla", "con": "lola", "que": "Pide música a Lola, en Musicalvos", "dice": "¿Música para una masa? He tocado en bodas con menos ambiente. Llévale un bolero, que con el rock se agrieta."}
+		],
+		"despues": "¡Ha subido hasta el borde! Con el bolero se ha puesto tierna, y yo también, para qué te voy a engañar. Hoy hay bollos y mi marido cena tarde."
+	},
+	"gira": {
+		"quien": "gus", "titulo": "La gira de Gus",
+		"pide": "Me voy de gira: tres escenarios y sin salir del barrio. Pasa por la Sala de Fiestas, el Bar Ivy y Musicalvos, y mira cuántas entradas he vendido.",
+		"pasos": [
+			{"tipo": "visita", "que": "Pregunta en la Sala de Fiestas", "sitio": "SALA DE FIESTAS", "dice": "En la Sala de Fiestas han colgado el cartel de Gus. Está dentro, tapando una gotera."},
+			{"tipo": "visita", "que": "Pregunta en el Bar Ivy", "sitio": "BAR IVY", "dice": "En el Bar Ivy han vendido una entrada. La compró Nuria, para saber a qué hora marcharse."},
+			{"tipo": "habla", "con": "lola", "que": "Pregunta a Lola, en Musicalvos", "dice": "¿Que Gus toca aquí? Qué pena, ese día me pongo mala. Y mi hermana. Y la tienda."}
+		],
+		"despues": "¡Una entrada vendida! El año pasado fueron cero. Ese crecimiento ya lo quisiera cualquier banco."
+	},
+	"jersey": {
+		"quien": "pura", "titulo": "Un jersey para don Anselmo",
+		"pide": "Le estoy tejiendo un jersey a don Anselmo y es una sorpresa. Pregunta a Iker cuánto mide, que lo levanta tres veces por semana, y tráeme lana.",
+		"pasos": [
+			{"tipo": "habla", "con": "iker", "que": "Pide las medidas a Iker", "dice": "¿Don Anselmo? Dos brazos de ancho y ochenta kilos en seco. ¡Es la mejor pesa que he tenido! Y la única que protesta."}
+		],
+		"entrega": [{"que": "Bloques de lana", "item": "#wool", "n": 4}],
+		"despues": "Dos brazos de ancho. Pues le haré el cuello bien alto, corazón, hasta la nariz. Así va calentito y no se le oye."
+	}
+}
