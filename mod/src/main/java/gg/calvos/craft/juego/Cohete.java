@@ -132,7 +132,7 @@ public final class Cohete {
 		caja.alIrse(() -> irse(v));
 		m.despega();
 		m.pagar(v.quien, 1);
-		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), 30);
+		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), m.rumbo(), 30);
 		SonidoSuerte.sonar(m.delante(), v.quien, "cohete_sale", 0.9F, 1, SoundEvents.FIREWORK_ROCKET_LAUNCH);
 	}
 
@@ -194,13 +194,13 @@ public final class Cohete {
 		v.caja.pagar();
 		m.cobra(dice(veces), gana, luna ? 90 : grande ? 45 : 18, luna ? 80 : grande ? 40 : MaquinaCohete.VUELVE);
 		SonidoSuerte.sonar(m.delante(), v.quien, luna ? "cohete_luna" : "cohete_cobra", grande ? 1 : 0.85F, 1, luna ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : grande ? SoundEvents.PLAYER_LEVELUP : SoundEvents.NOTE_BLOCK_BELL.value());
-		Maquinas.cifras(gana, grande ? 1.3F : 1, p, grande ? 50 : 30);
+		Maquinas.cifras(gana, grande ? 1.3F : 1, p, m.rumbo(), grande ? 50 : 30);
 		m.dar(v.quien, Maquinas.caen(gana, PRECIO));
 		ServerPlayer j = Maquinas.jugador(v.quien);
 		if (j != null) {
 			Maquinas.ensenar(j, luna ? "&6&l¡Has llegado a la Luna! &aGanas &e¤" + Texto.numero(gana) : "&aCobras en " + dice(veces) + ": &e¤" + Texto.numero(gana));
 		}
-		Casino.premio(v.quien, "El Cohete", gana, m.encima());
+		Casino.premio(v.quien, "El Cohete", gana, m.encima(), m.rumbo());
 	}
 
 	/** Se va del servidor a mitad del vuelo, o el servidor se apaga: cobra lo que llevaba y, si era pronto para cobrar, recupera la apuesta. */

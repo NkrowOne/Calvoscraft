@@ -110,7 +110,7 @@ public final class Torre {
 		caja.alIrse(() -> irse(q));
 		m.empieza();
 		m.pagar(q.quien, 2);
-		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), 30);
+		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), m.rumbo(), 30);
 		SonidoSuerte.sonar(m.delante(), q.quien, "torre_abre", 0.7F, 0.8F, SoundEvents.IRON_DOOR_OPEN);
 		Maquinas.ensenar(j, "&fElige un cofre de la planta iluminada");
 	}
@@ -185,13 +185,13 @@ public final class Torre {
 		m.acaba(cima ? "¡Cima!" : "Cobras", true, gana);
 		m.chispas(m.cofre(q.planta - 1, 1), cima ? 90 : grande ? 40 : 14);
 		SonidoSuerte.sonar(m.delante(), q.quien, cima ? "torre_cima" : grande ? "caida_grande" : "caida_gana", grande ? 1 : 0.85F, 1, cima ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : grande ? SoundEvents.PLAYER_LEVELUP : SoundEvents.NOTE_BLOCK_BELL.value());
-		Maquinas.cifras(gana, grande ? 1.3F : 1, m.cofre(q.planta - 1, 1), grande ? 50 : 30);
+		Maquinas.cifras(gana, grande ? 1.3F : 1, m.letrero(), m.rumbo(), grande ? 50 : 30);
 		m.dar(q.quien, Maquinas.caen(gana, PRECIO));
 		ServerPlayer j = Maquinas.jugador(q.quien);
 		if (j != null) {
 			Maquinas.ensenar(j, (cima ? "&6&l¡Has llegado a la cima! &aGanas &e¤" : "&aCobras &e¤") + Texto.numero(gana));
 		}
-		Casino.premio(q.quien, "La Torre", gana, m.encima());
+		Casino.premio(q.quien, "La Torre", gana, m.encima(), m.rumbo());
 	}
 
 	private static void acabar(Partida q) {
