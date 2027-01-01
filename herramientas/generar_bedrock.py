@@ -727,6 +727,8 @@ MATERIALES, BRILLO = {"default": "entity_alphatest", "enchanted": "entity_alphat
 #: La mano en primera persona, para que un objeto caiga donde en Java: abajo a la derecha, saliendo de la esquina. Medido en un Bedrock de Windows, a 1440 puntos de alto.
 #: Con [4, 10, 4], la que se suele usar, queda más lejos y más alto: se ve entero y flotando.
 PRIMERA = {"rotation": [90, 60, -40], "position": [1.58, 14.89, 2.38]}
+#: Lo que se puede llevar en la cabeza: Geyser le pone la posición de los cascos («render_offsets»), que lo acerca y lo gira. Con la otra, un pato ocupaba un cuarto de la pantalla.
+PRIMERA_GORRO = {"rotation": [22.1, 67, -122.6], "position": [18.02, 8.54, 7.22]}
 
 
 def mochilas(iconos, dibujos):
@@ -814,7 +816,7 @@ def gorros():
         posturas = {f"animation.calvoscraft.{n}.puesto": {"loop": True, "bones": {"gorro": {"position": [0, 19.9, 0]}, "x": {"scale": 0.625}}}}
         ver = json.loads((RES / f"models/item/{m}.json").read_text())["display"]
         for nombre, java, mano in (("mano", "thirdperson_righthand", {"rotation": [90, 0, 0], "position": [0, 13, -3]}),
-                                   ("primera", "firstperson_righthand", {**PRIMERA, "scale": 1.5})):
+                                   ("primera", "firstperson_righthand", {**(PRIMERA if arma or "pizza" in m else PRIMERA_GORRO), "scale": 1.5})):
             d = ver[java]
             (gx, gy, gz), (tx, ty, tz) = d.get("rotation", (0, 0, 0)), d.get("translation", (0, 0, 0))
             posturas[f"animation.calvoscraft.{n}.{nombre}"] = {"loop": True, "bones": {
