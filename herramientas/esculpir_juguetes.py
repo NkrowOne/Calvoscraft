@@ -8,6 +8,7 @@ import numpy as np
 import escultor
 from escultor import Escultura, giro
 from generar_armas import ACERO, ACERO2, CARA, DADO, M, MAD, ORO, ORO2, xyz
+from liso import Liso, Mixta, mirando, unitario
 
 # --- Ayudas --------------------------------------------------------------------------------------------------------
 
@@ -67,22 +68,29 @@ MADERA = M((196, 138, 82), .3, dibujo=lambda x, y, z, g: np.where((y + .5 * np.s
 # --- Para todos ----------------------------------------------------------------------------------------------------
 
 def avion():
-    """Avión de papel hecho con un examen suspendido."""
-    e = Escultura(((-13, -8, -17), (13, 8, 17)), DADO); x, y, z = xyz(e)
-    morro, cola = -16, 14.0
+    """Avión de papel hecho con un examen suspendido: cuatro hojas dobladas."""
+    l = Liso(3); morro, cola = -16, 14
+    papel, sombra = M((232, 231, 224), .06, metal=0), M((186, 192, 204), .06)
+
+    def examen(u, v, P):
+        """Los renglones, el margen, la nota y el revés doblado sobre el morro."""
+        x, z = P[..., 0], P[..., 2]; q = np.ones((*x.shape, 3)) * papel["c"]
+        q[np.abs(z % 3 - 1.5) < .2] = (150, 186, 228); q[np.abs(x + 8.7) < .2] = (230, 104, 116)
+        doblez = z + .6 + .55 * np.abs(x); q[doblez < 0] = (208, 211, 216); q[np.abs(doblez) < .22] = (150, 158, 176)
+        r = np.hypot(x - 5.2, z - 9); q[r < 4.0] = papel["c"]; q[np.abs(r - 3.9) < .34] = (206, 14, 34)
+        q[rotulo(x - 5.2, 9 - z, "2", 4.6, 3.3) < 0] = (206, 14, 34)
+        return q
+
     for q in (-1, 1):
-        # El ala, lisa, y el pliegue de debajo, por donde se sujeta.
-        e.pon(tri(e, (q * .6, 2.25, morro), (q * .6, 2.25, cola), (q * 11.8, 2.25, cola), .8), "papel")
-        e.pon(tri(e, (0, 2.2, morro), (q * .7, 2.2, cola), (0, -6.0, cola - 1.0), .5), "doblez")
-    arriba = np.maximum(e.d, 1.2 - y)
-    # El revés doblado sobre el morro, los renglones, el margen y la nota.
-    e.tinta(np.maximum(np.maximum(np.abs(z % 3 - 1.5) - .26, -.6 - z), arriba), "linea")
-    e.tinta(np.maximum(np.maximum(np.abs(x + 8.7) - .3, -.6 - z), arriba), "margen")
-    e.tinta(np.maximum(np.maximum(z + .6 + .55 * np.abs(x), arriba), 0 * x - 9), "papel2"); e.tinta(np.maximum(np.maximum(np.abs(z + .6 + .55 * np.abs(x)) - .32, arriba), .4 - np.abs(x)), "doblez")
-    r = np.hypot(x - 5.2, z - 9.0)
-    e.tinta(np.maximum(r - 4.0, arriba), "papel"); e.tinta(np.maximum(np.abs(r - 4.25) - .45, arriba), "nota")
-    e.tinta(np.maximum(rotulo(x - 5.2, -(z - 9.0), "2", 5.25, 3.75), arriba), "nota")
-    return e, dict(papel=M((226, 225, 218), .08, hueco=.25), papel2=M((206, 208, 212), .08, hueco=.25), doblez=M((158, 166, 182), .08, hueco=.25), linea=M((138, 178, 224), .08, hueco=.25), margen=M((230, 104, 116), .08, hueco=.25), nota=M((206, 14, 34), .08, hueco=.25))
+        ala = escultor.giro(z=9 * q); fuera, arriba = ala @ (q, 0, 0), ala @ (0, 1, 0)
+        puntos = [(0, morro), (0, cola), (11.6, cola)]
+        l.poligono((.45 * q, 1.2, 0), arriba, fuera, puntos, (0, 0, 1), papel, examen)
+        l.poligono((.45 * q, 1.2, 0), -arriba, fuera, puntos, (0, 0, 1), sombra)
+        # El pliegue de debajo, por donde se sujeta.
+        baja = unitario((-.45 * q, -7.4, 0)); mira = np.cross(baja, (0, 0, 1)) * q
+        for s in (1, -1):
+            l.poligono((.45 * q, 1.2, 0), mira * s, baja, [(0, morro), (0, cola), (7.4, cola - 1.5)], (0, 0, 1), papel if s * mira[0] * q > 0 else sombra)
+    return l, None
 
 def cojin():
     """Cojín de goma con boquilla: el de toda la vida."""
@@ -106,36 +114,51 @@ def cojin():
 
 def caja_sorpresa(abierta=True):
     """Caja con manivela: al abrirse sale un guante de boxeo."""
-    e = Escultura(((-13, -16, -12), (13, 19, 12)), DADO); x, y, z = xyz(e)
-    # La caja, hueca, con marcos dorados y rombos.
-    e.pon(e.bloque((0, -9, 0), (7.4, 6.6, 7.4), .3), "caja"); e.quita(e.bloque((0, -5, 0), (6.0, 6.6, 6.0)))
-    lado = np.where(np.abs(x) > np.abs(z), z, x)
-    e.tinta(np.maximum(np.where((np.floor((lado + (y + 9) * .95) / 3.7) + np.floor((lado - (y + 9) * .95) / 3.7)) % 2 == 0, -1., 1.), np.maximum(e.d, 6.8 - np.maximum(np.abs(x), np.abs(z)))), "rombo")
-    for yy in (-15.0, -2.9):
-        e.pon(np.maximum(e.bloque((0, yy, 0), (7.9, .85, 7.9), .25), -e.bloque((0, yy, 0), (5.9, 3, 5.9))), "oro")
-    for a in (-1, 1):
-        for b in (-1, 1): e.pon(e.bloque((a * 7.3, -9, b * 7.3), (.75, 6.6, .75), .2), "oro")
-    if abierta:
-        # Tapa abierta hacia atrás.
-        g = giro(x=-28); e.pon(e.bloque((0, 4.0, 9.6), (7.4, 6.6, .8), .3, g), "caja"); e.pon(np.maximum(e.bloque((0, 4.0, 9.6), (7.9, 7.1, 1.0), .3, g), -e.bloque((0, 4.0, 9.6), (6.5, 5.7, 3), 0, g)), "oro")
-        e.pon(e.bloque((0, 4.0, 8.8), (2.6, 2.6, .3), 0, g @ giro(z=45)), "rombo")
-    else:
-        e.pon(e.bloque((0, -1.3, 0), (7.4, .8, 7.4), .3), "caja"); e.pon(np.maximum(e.bloque((0, -1.2, 0), (7.9, 1.0, 7.9), .3), -e.bloque((0, -1.2, 0), (6.5, 3, 6.5))), "oro")
-        e.pon(e.bloque((0, -.6, 0), (2.6, .3, 2.6), 0, giro(y=45)), "rombo")
-    # Manivela.
-    e.pon(e.hueso((-7, -9, 0), (-10, -9, 0), .9), "oro"); e.pon(e.hueso((-10, -9, 0), (-10, -5, -2.4), .75), "oro"); e.pon(e.hueso((-10, -5, -2.4), (-12, -5, -2.4), 1.15), "rojo")
-    if abierta:
+    lila, cian, rojo = (82, 44, 146), (40, 178, 178), M((214, 30, 40), .75, fino=14)
+
+    def rombos(u, v, P):
+        """Los paños de los lados, a rombos."""
+        w = P[..., 1] + 9; lado = np.where(np.abs(P[..., 0]) > 7.2, P[..., 2], P[..., 0])
+        return np.where(((np.floor((lado + w) / 3.7) + np.floor((lado - w) / 3.7)) % 2 == 0)[..., None], cian, lila)
+
+    def tapa(u, v, P):
+        """El tablero de la tapa: marco dorado y un rombo."""
+        borde, r = np.maximum(np.abs(u), np.abs(v)), np.abs(u) + np.abs(v)
+        return np.where((borde > 6.3)[..., None], ORO["c"], np.where((np.abs(r - 4.6) < .6)[..., None], ORO["c"], np.where((r < 4.6)[..., None], cian, lila)))
+
+    def caja(l):
+        pano, dentro = M((255, 255, 255), .35, pinta=rombos, px=3), M((46, 24, 84), .1)
+        l.caja((0, -9, 0), (7.3, 5.4, 7.3), pano, "ab"); l.caja((0, -15, 0), (7.9, .85, 7.9), ORO)
+        for a in (-1, 1):
+            for b in (-1, 1): l.caja((a * 7.3, -8.9, b * 7.3), (.75, 5.3, .75), ORO, "ab")
+        # La boca: cuatro listones y, si está abierta, el interior.
+        if abierta:
+            for a in (-1, 1): l.caja((0, -2.9, a * 6.95), (7.9, .85, .95), ORO); l.caja((a * 6.95, -2.9, 0), (.95, .85, 6), ORO, "ns")
+            for a in (-1, 1): l.cara((a * 6, -7.4, 0), *mirando((-a, 0, 0)), 12, 7.4, dentro); l.cara((0, -7.4, a * 6), *mirando((0, 0, -a)), 12, 7.4, dentro)
+            l.cara((0, -10.9, 0), *mirando((0, 1, 0)), 12, 12, dentro)
+            # La tapa, abierta hacia atrás.
+            with l.en((0, 4, 9.6), giro(x=-28)): l.caja((0, 0, 0), (7.9, 7.1, 1), ORO, pinta={"n": tapa, "s": tapa}, px=2.5)
+        else:
+            l.caja((0, -2.9, 0), (7.9, .85, 7.9), ORO, "ab"); l.caja((0, -1.1, 0), (7.9, .95, 7.9), ORO, pinta={"a": tapa}, px=2.5)
+        # Manivela.
+        l.tronco((-10.6, -9, 0), (-7.5, -9, 0), .8, .8, ORO, 6, "a"); l.tronco((-10, -9.5, .3), (-10, -4.6, -2.6), .7, .7, ORO, 6); l.tronco((-12.6, -5, -2.4), (-9.4, -5, -2.4), 1.15, 1.15, rojo, 8)
+
+    if not abierta:
+        l = Liso(2); caja(l)
+        return l, None
+    e = Escultura(((-9, -3, -12), (9, 19, 2)), DADO); x, y, z = xyz(e)
+    e.pon(e.disco((0, 6.9, -2.8), 3.7, 1.7, .5, giro(x=-14)), "puno"); e.pon(e.aro((0, 8.2, -3.1), 3.5, .5, giro(x=-14)), "costura")
+    e.pon(e.bola((.2, 12.9, -4.2), (5.2, 4.9, 4.7)), "rojo", .8); e.pon(e.bola((-.2, 12.0, -6.6), (4.4, 3.4, 2.6)), "rojo", 1.0)
+    e.pon(e.tubo([(4.0, 9.4, -4.6), (5.8, 11.4, -6.0), (4.6, 14.0, -7.0)], [1.9, 1.95, 1.6]), "rojo", .35)
+    e.tinta(np.maximum(np.abs(np.hypot(x - 5.0, (y - 11.6)) - 2.55) - .3, np.maximum(np.maximum(e.d, z + 5.2), 3.0 - x)), "costura")
+    e.tinta(np.maximum(np.hypot((x + 2.0) * .8, (y - 15.4) * 1.35) - 1.15, np.maximum(e.d, z + 4)), "brillo")
+
+    def resto(l):
+        caja(l)
         # Muelle, inclinado hacia quien mira.
-        t = np.linspace(0, 1, 74); an = t * 2 * np.pi * 4.4
-        eje = lambda s: np.stack((0 * s, -11 + 17.5 * s, .8 - 3.4 * s ** 2), -1)
-        e.pon(e.tubo([tuple(p) for p in eje(t) + np.stack((3.0 * np.cos(an), 0 * an, 3.0 * np.sin(an)), -1)], [.62] * 74), "muelle")
-        # Guante.
-        e.pon(e.disco((0, 6.9, -2.8), 3.7, 1.7, .5, giro(x=-14)), "puno"); e.pon(e.aro((0, 8.2, -3.1), 3.5, .5, giro(x=-14)), "costura")
-        e.pon(e.bola((.2, 12.9, -4.2), (5.2, 4.9, 4.7)), "rojo", .8); e.pon(e.bola((-.2, 12.0, -6.6), (4.4, 3.4, 2.6)), "rojo", 1.0)
-        e.pon(e.tubo([(4.0, 9.4, -4.6), (5.8, 11.4, -6.0), (4.6, 14.0, -7.0)], [1.9, 1.95, 1.6]), "rojo", .35)
-        e.tinta(np.maximum(np.abs(np.hypot(x - 5.0, (y - 11.6)) - 2.55) - .3, np.maximum(np.maximum(e.d, z + 5.2), 3.0 - x)), "costura")
-        e.tinta(np.maximum(np.hypot((x + 2.0) * .8, (y - 15.4) * 1.35) - 1.15, np.maximum(e.d, z + 4)), "brillo")
-    return e, dict(caja=M((82, 44, 146), .35), rombo=M((40, 178, 178), .35), oro=ORO, rojo=M((214, 30, 40), .75, fino=14), muelle=ACERO, puno=M((250, 246, 238), .3), costura=M((140, 12, 26), .2), brillo=M((255, 178, 172), .3))
+        t = np.linspace(0, 1, 30); an = t * 2 * np.pi * 3.6
+        l.tubo(np.stack((3.0 * np.cos(an), -10.4 + 16.4 * t, .8 - 3.4 * t ** 2 + 3.0 * np.sin(an)), -1), .55, ACERO, 4, "")
+    return Mixta(e, resto), dict(rojo=rojo, puno=M((250, 246, 238), .3), costura=M((140, 12, 26), .2), brillo=M((255, 178, 172), .3))
 
 def tarta():
     """Tarta de nata para la cara de alguien."""
@@ -443,12 +466,29 @@ def dragon_cabeza():
     e = Escultura(((-13, -12, -14), (13, 17, 12)), DADO); cabeza_dragon(e, Sitio((0, 0, 0), giro(), 1.15))
     return e, PAPEL_DRAGON
 
+def piel_dragon(u, v, P):
+    """Escamas rojas con el borde dorado, montadas unas sobre otras hacia la cola, y la panza a franjas."""
+    x, y, z = (P[..., k] for k in range(3)); w = np.arctan2(x, y - .02 * np.clip(z, 0, 12) ** 2) * 8 / (2 * np.pi); q = np.ones((*x.shape, 3)) * (214, 34, 38)
+    for k in range(10, -8, -1):
+        c = w - k % 2 / 2; d = np.hypot((c - np.round(c)) * 2.75, z - k * 1.4); dentro = (d < 1.7) & (z > k * 1.4)
+        q[dentro] = (214, 34, 38); q[dentro & (d > 1.42)] = (250, 190, 54)
+    panza = np.abs(w) > 2.75; q[panza] = (255, 222, 150); q[panza & (np.abs(z % 1.9 - .95) < .17)] = (214, 160, 90); q[np.abs(np.abs(w) - 2.75) < .1] = (250, 190, 54)
+    return q
+
+def cresta(l, *sitios):
+    for y, z, r in sitios: l.tronco((0, y - .4, z), (0, y + 2.9 * r, z + 1.7 * r), 1.05 * r, .12, PAPEL_DRAGON["verde"], 4, "")
+
 def dragon_tramo():
-    """Mide 8 y sobresale por los dos lados: así no se abren huecos en las curvas."""
-    e = Escultura(((-6, -6, -8), (6, 9, 8)), DADO); cuerpo_dragon(e, escultor.Cuerda([(0, 0, -4.2), (0, 0, 0), (0, 0, 4.2)], [3.5, 3.6, 3.5], n=30, panza=(0, -1, 0)), 3.5)
-    return e, PAPEL_DRAGON
+    """Mide 8 y sobresale por los dos lados: así no se abren huecos en las curvas. La cabeza queda hacia z negativa."""
+    l = Liso(3); l.tubo([(0, 0, -7.3), (0, 0, -5.4), (0, 0, -3.2), (0, 0, 3.2), (0, 0, 5.4), (0, 0, 7.3)], [1.6, 3.0, 3.55, 3.55, 3.0, 1.6], M((255, 255, 255), .4, pinta=piel_dragon), 11)
+    cresta(l, (3.5, -2.6, 1), (3.5, 1.4, 1))
+    return l, None
 
 def dragon_cola():
-    e = Escultura(((-7, -7, -8), (7, 11, 16)), DADO); cuerpo_dragon(e, escultor.Cuerda([(0, 0, -4.2), (0, 0, 0), (0, .6, 6), (0, 2.6, 11)], [3.5, 3.1, 2.0, .7], n=40), 3.2)
-    for k in range(5): t = np.radians((k - 2) * 24); e.pon(e.hueso((0, 2.2, 10.0), (np.sin(t) * 5.4, 4.0 + np.cos(t) * 3.4, 14.4 - abs(k - 2) * .9), .95, .15), "verde")
-    return e, PAPEL_DRAGON
+    l = Liso(3); l.tubo([(0, 0, -7.3), (0, 0, -5.4), (0, 0, -3.2), (0, 0, 1), (0, .5, 5.4), (0, 1.5, 9), (0, 2.6, 11.4)], [1.6, 3.0, 3.55, 3.1, 2.1, 1.2, .6], M((255, 255, 255), .4, pinta=piel_dragon), 11, "a")
+    cresta(l, (3.5, -2.6, 1), (3.0, 1.4, .9), (2.6, 4.9, .7), (2.3, 7.8, .5))
+    # El abanico de la cola, en llamas de papel.
+    for k in range(5):
+        t = np.radians((k - 2) * 25); v = unitario((np.sin(t) * 5.4, 1.6 + np.cos(t) * 2.6, 5.4 - abs(k - 2) * .8)); a = np.array((0, 2.3, 9.9)); lado = unitario(np.cross(v, (0, 1, 0))); largo = 6.2 - .5 * abs(k - 2)
+        for s in (1, -1): l.poligono(a, np.cross(lado, v) * s, lado, [(-.35, 0), (-1.05, largo * .45), (-.5, largo * .75), (0, largo), (.5, largo * .75), (1.05, largo * .45), (.35, 0)], v, PAPEL_DRAGON["verde"], lambda i, j, P: np.where(np.abs(i) < .22, 1.35, 1.))
+    return l, None

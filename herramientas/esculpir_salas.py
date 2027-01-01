@@ -11,6 +11,7 @@ import numpy as np
 
 import esculpir_juegos as b
 from escultor import Escultura, giro
+from esculpir_utileria import bote, caballete, foco, tubo_oleo
 from esculpir_juegos import dentro, grano, tabla, xyz
 
 LADO = 31  # lo que mide un paño de pared o de suelo, en bloques
@@ -117,32 +118,6 @@ def pilar():
 
 # --- El taller del pintor ------------------------------------------------------------------------------------------
 
-def bote(color):
-    """Un bote de pintura abierto, con los churretes por fuera. Ocupa 2,6 bloques de radio y 3 de alto."""
-    e = Escultura(((-24, 0, -24), (24, 34, 24)), 0.75)
-    x, y, z = xyz(e)
-    r, a = np.hypot(x, z), np.arctan2(z, x)
-    e.pon(dentro(r - 20.4, y - 23.4, -y), "acero")
-    e.quita(dentro(r - 18.4, 20.8 - y))
-    for v in (1.2, 22.8):
-        e.pon(e.aro((0, v, 0), 20.4, 1.2), "acero")
-    e.pon(dentro(r - 20.8, 4 - y, y - 18), "papel")
-    e.tinta(dentro(r - 21.4, np.abs(y - 11) - 3.6, np.abs(np.abs(a * 20) - 31) - 14), "pintura")
-    e.pon(dentro(r - 18.8, y - 21.2 - 0.5 * np.sin(x * 0.4) * np.cos(z * 0.3), 18 - y), "pintura")
-    m = np.random.default_rng(5)
-    for k in range(9):
-        g, largo = k * math.tau / 9 + m.random() * 0.4, 4 + 14 * m.random()
-        p = A(math.cos(g), 0, math.sin(g))
-        e.pon(e.tubo([p * 18 + (0, 22, 0), p * 20.8 + (0, 24, 0), p * 21.6 + (0, 21, 0), p * 21.6 + (0, 22 - largo, 0)], [1.8, 1.9, 1.7, 2.1]), "pintura", 0.8)
-    for q in (-1, 1):
-        e.pon(e.disco((q * 21, 19, 0), 2, 1, 0.3, giro(z=90)), "hierro")
-    e.pon(e.tubo([(-21.6, 19, 0), (-20, 25, 7), (-11, 30.6, 14), (0, 32.4, 16.4), (11, 30.6, 14), (20, 25, 7), (21.6, 19, 0)], [0.7] * 7), "hierro")
-    return e
-
-
-BOTE = lambda c: dict(pintura=dict(c=c, brillo=0.5, fino=10), papel=liso((240, 236, 224)))
-
-
 def goma():
     """Seis bloques por tres, y dos de alto: de las de dos colores, con una esquina gastada."""
     e = Escultura(((-24, 0, -13), (24, 16, 13)), 0.5)
@@ -182,27 +157,6 @@ def lapiz():
 
 
 LAPIZ = dict(barniz=liso((242, 178, 34), 0.45, fino=14), abeto=liso((226, 178, 122), dibujo=grano(34, 0.12)), mina=liso((46, 46, 54), 0.4), rosa=GOMA["rosa"])
-
-
-def tubo_oleo(color):
-    """Estrujado, con el tapón al lado y la pintura fuera. Nueve bloques."""
-    e = Escultura(((-24, 0, -12), (24, 15, 12)), 0.75)
-    x, y, z = xyz(e)
-    t = np.clip((x + 13) / 34, 0, 1)
-    ancho, alto = 6.4 + 2.2 * t, 5.4 * (1 - t) ** 0.8 + 0.8
-    arruga = 0.5 * np.sin(x * 1.1 + 0.4 * z) * t
-    e.pon(dentro((np.hypot(z / ancho, (y - alto) / alto) - 1) * np.minimum(ancho, alto), -13 - x, x - 20) + arruga * 0.4, "plomo")
-    e.tinta(dentro(np.abs(x - 1) - 9), "papel")
-    e.tinta(dentro(np.abs(x - 1) - 6.6), "pintura")
-    e.pon(e.bloque((20.6, 1.6, 0), (1.6, 1.6, 9), 0.4), "plomo")
-    e.pon(e.hueso((-12, 5.4, 0), (-15, 5, 0), 5, 2.6), "plomo")
-    e.pon(e.disco((-16.6, 5, 0), 2.4, 1.6, 0.2, giro(z=90)), "acero")
-    e.pon(e.tubo([(-17, 4.8, 0), (-19.6, 3, 0.6), (-19, 1.6, 4), (-21, 1.3, 7), (-17, 1.4, 9)], [1.9, 2.1, 2, 1.8, 1]), "pintura", 0.6)
-    e.pon(e.disco((-9, 1.8, -9.6), 2.4, 1.8, 0.3), "tapon")
-    return e
-
-
-TUBO = lambda c: dict(pintura=dict(c=c, brillo=0.45, fino=10), papel=liso((240, 238, 230)), plomo=dict(c=(196, 200, 208), brillo=0.55, metal=0.6, fino=12), tapon=liso((40, 40, 48), 0.3))
 
 
 def marco():
@@ -305,30 +259,6 @@ def cuadro(x, y, cual):
             c[(np.abs(y - 0.02 - (np.abs(x) - 0.2) * 0.2 * q) < 0.014) & (x * q > 0.1) & (x * q < 0.6)] = (250, 246, 236)
         c[(np.abs(x) < 0.06 - np.abs(y - 0.08)) ] = (214, 96, 104)
     return np.clip(c * (0.94 + 0.08 * n[:, None]), 0, 255)
-
-
-def caballete():
-    """Con el gato a medio secar. Treinta y tres bloques de alto."""
-    e = Escultura(dado=0.5)
-    x, y, z = xyz(e)
-    for q in (-1, 1):
-        e.pon(e.hueso((q * 15, 0, -6), (q * 3, 46, 5), 1.3), "madera")
-    e.pon(e.hueso((0, 0, 20), (0, 44, 5.6), 1.2), "madera")
-    e.pon(e.bloque((0, 12.4, -5), (17, 1.1, 2.6), 0.3), "madera")
-    e.pon(e.bloque((0, 25, 2.6), (8, 1, 0.9)), "madera")
-    g = giro(x=13.5)
-    c = (0, 28.4, -1.2)
-    q = e._local(c, g)
-    e.pon(e.bloque(c, (13.6, 15, 1), 0.2, g), "oro")
-    e.pon(e.bloque(c, (12.2, 13.6, 1.3), 0, g), "gato")
-    e.pon(e.bloque((0, 43.6, 2), (2.6, 1.6, 2.4), 0.3, g), "viga")
-    e.pon(e.disco((10, 14.2, -5.4), 1.9, 1.4, 0.2), "acero")
-    for k in range(3):
-        pincel(e, (4 + k * 1.4, 14, -5.6), (-9 + k * 2, 14.2, -5.4 - k * 0.3), 0.7, ("rojo", "azul", "viga")[k])
-    return e
-
-
-CABALLETE = dict(gato=dict(c=(255, 255, 255), dibujo=lambda x, y, z, g: cuadro(x / 12.2, (y - 28.4) / 13.2, 2)), cerda=TARRO["cerda"])
 
 
 def paleta():
@@ -1210,28 +1140,6 @@ def pared_plato(e, x, y, z):
         e.pon(dentro(np.abs(y - h) - 0.4, -3.8 - z), "oro")
 
 
-def foco():
-    """Un proyector con sus aletas, colgado y mirando hacia abajo. Seis bloques."""
-    e = Escultura(((-16, 0, -20), (16, 48, 16)), 1)
-    x, y, z = xyz(e)
-    g = giro(x=-48)
-    c = A(0, 20, 0)
-    q = e._local(c, g)
-    d = np.hypot(q[..., 0], q[..., 1])
-    e.pon(dentro(d - 9, np.abs(q[..., 2] - 2) - 10), "tapon")
-    for k in (4, 7, 10):
-        e.pon(dentro(np.abs(d - 9) - 1.1, np.abs(q[..., 2] - k) - 0.7), "hierro")
-    e.pon(dentro(np.abs(d - 9.4) - 1.2, np.abs(q[..., 2] + 8) - 1.4), "oro")
-    e.pon(dentro(d - 8.4, np.abs(q[..., 2] + 8) - 1), "lente")
-    for s, t in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        a = q[..., 0] * s + q[..., 1] * t
-        w = np.abs(q[..., 0] * t) + np.abs(q[..., 1] * s)
-        e.pon(dentro(np.abs(a - 9.6 + (q[..., 2] + 9) * 0.5) - 0.7, w - 7.4, np.abs(q[..., 2] + 13) - 4.6), "tapon")
-    e.pon(e.tubo([(-11.6, 20, 0), (-11.6, 36, 0), (11.6, 36, 0), (11.6, 20, 0)], [1.1] * 4), "hierro")
-    e.pon(e.hueso((0, 36, 0), (0, 47, 0), 1.4), "hierro")
-    return e
-
-
 def celosia():
     """Un tramo de la estructura del techo. Treinta y un bloques."""
     e = Escultura(((-24, 0, -3), (24, 6, 3)), 0.5)
@@ -1289,9 +1197,9 @@ NARANJA, CELESTE = (249, 128, 29), (58, 179, 218)  # los de los equipos de «Bro
 SALAS = {
     "palco": (palco, PALCO, 6), "pilar": (pilar, PALCO, 2.2),
     # El taller.
-    "bote_naranja": (partial(bote, "naranja"), BOTE(NARANJA), 2), "bote_celeste": (partial(bote, "celeste"), BOTE(CELESTE), 2), "goma": (goma, GOMA, 2.2), "lapiz": (lapiz, LAPIZ, 4),
-    "tubo_magenta": (partial(tubo_oleo, "magenta"), TUBO((206, 48, 140)), 3), "tubo_verde": (partial(tubo_oleo, "verde"), TUBO((74, 176, 80)), 3), "marco": (marco, MARCO, 3.75),
-    "bote_grande": (partial(bote, "celeste"), BOTE((214, 48, 60)), 5), "tarro": (tarro, TARRO, 10), "caballete": (caballete, CABALLETE, 11), "paleta": (paleta, PALETA, 6.6),
+    "bote_naranja": (partial(bote, NARANJA), {}, 2), "bote_celeste": (partial(bote, CELESTE), {}, 2), "goma": (goma, GOMA, 2.2), "lapiz": (lapiz, LAPIZ, 4),
+    "tubo_magenta": (partial(tubo_oleo, (206, 48, 140)), {}, 3), "tubo_verde": (partial(tubo_oleo, (74, 176, 80)), {}, 3), "marco": (marco, MARCO, 3.75),
+    "bote_grande": (partial(bote, (214, 48, 60)), {}, 5), "tarro": (tarro, TARRO, 10), "caballete": (partial(caballete, partial(cuadro, cual=2)), {}, 11), "paleta": (paleta, PALETA, 6.6),
     "suelo_taller": (partial(suelo, 0), dict(suelo=dict(c=(255, 255, 255), brillo=0, dibujo=entarimado)), SALA),
     "suelo_comedor": (partial(suelo, 4), dict(suelo=liso((150, 104, 66), 0, dibujo=tabla(2, 4))), SALA),
     "pared_taller": (partial(pared, pared_taller), TALLER, SALA), "pared_cuadros": (partial(pared, pared_cuadros), TALLER, SALA), "ventana_taller": (partial(pared, partial(pared_ventana, pared_taller)), TALLER, SALA),

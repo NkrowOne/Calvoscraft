@@ -16,7 +16,8 @@ from PIL import Image
 import escultor
 import generar_armas as G
 from escultor import RES, Escultura, giro
-from generar_armas import ACERO, ACERO2, CAJA, CARA, CUERO, DADO, M, MAD, MAD2, ORO, ORO2, hoja, mango, usado, xyz
+from liso import Mixta
+from generar_armas import ACERO, ACERO2, CAJA, CARA, CUERO, DADO, M, MAD, MAD2, ORO, ORO2, brazos, cuerda, hoja, mango, usado, xyz
 
 ESCUDO = ((-13, -17, -5), (13, 17, 5))
 TABLAS = lambda paso: (lambda x, y, z, g: np.where(np.abs((x / paso) % 1 - .5) > .43, .6, 1.) * np.where((y + .7 * np.sin(x * 3)) % 3.1 < .4, .9, 1.))
@@ -145,13 +146,14 @@ def ancha():
     e.pon(e.bola((0, -17.8, 0), (2.4, 2.1, 2)), "madera"); e.pon(e.bola((0, -20, 0), (.8, .5, .8)), "laton")
     return e, dict(acero=ACERO, canal=ACERO2, madera=MAD, laton=ORO, hueso=M((226, 212, 180), .2))
 
+CUERDA = M((238, 232, 216), .1)
 def _cuerda(e, x, alto, tension):
-    """La cuerda, suelta o tensada con su flecha."""
+    """La cuerda, suelta o tensada con su flecha. Devuelve la escultura con ella puesta."""
     t = x + 8.2 * tension
-    for q in (-1, 1): e.pon(e.hilo((x, q * alto, 0), (t, 0, 0)), "cuerda")
     if tension:
         e.pon(e.hueso((t, 0, 0), (t - 15, 0, 0), .42), "flecha"); e.pon(e.hueso((t - 14.6, 0, 0), (t - 17.4, 0, 0), 1.05, .1), "punta")
         for s in (-1, 1): e.pon(e.bola((t - 1.4, s * .8, 0), (1.6, .75, .3), giro(z=-s * 20)), "pluma")
+    return Mixta(e, lambda l: [cuerda(l, (x, q * alto, 0), (t, 0, 0), CUERDA) for q in (-1, 1)])
 FLECHA = dict(flecha=M((206, 168, 92), .1), punta=ACERO, pluma=M((236, 236, 232), .1))
 
 def arco_largo(tension=0.0):
@@ -161,7 +163,7 @@ def arco_largo(tension=0.0):
     e.tinta(np.maximum(-np.abs(y) + 17.6, e.d), "asta")
     e.pon(e.hueso((-3.3, -3, 0), (-3.3, 3, 0), 1.6), "cuero")
     for yy in (-3.4, 3.4, -10, 10): e.pon(e.aro((-3.2 if abs(yy) < 5 else -1.9, yy, 0), 1.35, .38), "laton")
-    _cuerda(e, 3.8, 19.6, tension)
+    e = _cuerda(e, 3.8, 19.6, tension)
     return e, dict(**FLECHA, tejo=M((166, 96, 48), .2, dibujo=MAD["dibujo"]), asta=M((232, 218, 184), .25), cuero=M((52, 84, 60), .2, dibujo=CUERO["dibujo"]), laton=ORO, cuerda=M((238, 232, 216), .1))
 
 def arco_curvo(tension=0.0):
@@ -172,7 +174,7 @@ def arco_curvo(tension=0.0):
     e.tinta(np.maximum(np.where(np.abs(np.abs(y) - 9) < .9, -1., 1.), e.d), "oro"); e.tinta(np.maximum(np.where(np.abs(np.abs(y) - 13.4) < .5, -1., 1.), e.d), "oro")
     e.tinta(np.maximum(16.8 - np.abs(y), e.d), "asta")
     e.pon(e.tubo([(-3.9, -3, 0), (-3, 0, 0), (-3.9, 3, 0)], [1.6, 1.5, 1.6]), "cuero");
-    _cuerda(e, 2.3, 17, tension)
+    e = _cuerda(e, 2.3, 17, tension)
     return e, dict(**FLECHA, laca=M((126, 28, 34), .5), oro=ORO, asta=M((54, 40, 38), .3), cuero=M((44, 34, 36), .2, dibujo=CUERO["dibujo"]), cuerda=M((238, 232, 216), .1))
 
 def ballesta_caza(tension=0.0, cargada=False):
@@ -181,14 +183,13 @@ def ballesta_caza(tension=0.0, cargada=False):
     e.pon(e.bloque((0, -1, -1.3), (.75, 10.6, .4), .1), "laton"); e.pon(e.bloque((0, -3.6, 2.2), (.45, 1.6, 1.2), .3), "acero")
     for yy in (-9.6, 5.4): e.pon(e.bloque((0, yy, 0), (1.9, .8, 1.7), .3), "acero")
     for q in (-1, 1):
-        baja = 2.6 * tension; p = [(0, 9, 0), (q * 5, 10 - baja * .3, 0), (q * 9.4, 8 - baja, 0), (q * (12 - .8 * tension), 4.4 - baja * 1.6, 0)]
-        e.pon(e.tubo(p, [1.35, 1.15, .95, .6]), "acero"); e.pon(e.bola(p[-1], (1, 1, 1)), "laton"); e.pon(e.hilo(p[-1], (0, 4.4 - 9 * tension if tension else 3.6, -1.5)), "cuerda")
         e.pon(e.tubo([(q * 1.4, 7.2, 0), (0, 10, -1.4), (-q * 1.4, 12, 0)], [.45] * 3), "cuerda")
     e.pon(e.aro((0, 13.6, 0), 2.2, .5, CARA), "acero")
     if cargada:
         e.pon(e.hueso((0, -4, -2), (0, 11, -2), .5), "flecha"); e.pon(e.hueso((0, 11, -2), (0, 14.4, -2), 1.05, .1), "punta")
         for s in (-1, 1): e.pon(e.bola((s * .8, -3, -2), (.7, 1.8, .35)), "pluma")
-    return e, dict(**FLECHA, madera=M((84, 50, 32), .2, dibujo=MAD["dibujo"]), acero=ACERO2, laton=ORO, cuerda=M((236, 230, 214), .1))
+    baja = 2.6 * tension
+    return Mixta(e, lambda l: brazos(l, lambda q: [(0, 9, 0), (q * 5, 10 - baja * .3, 0), (q * 9.4, 8 - baja, 0), (q * (12 - .8 * tension), 4.4 - baja * 1.6, 0)], [1.35, 1.15, .95, .6], ACERO2, ORO, CUERDA, (0, 4.4 - 9 * tension if tension else 3.6, -1.5))), dict(**FLECHA, madera=M((84, 50, 32), .2, dibujo=MAD["dibujo"]), acero=ACERO2, laton=ORO, cuerda=M((236, 230, 214), .1))
 
 def tridente():
     e = Escultura(CAJA, DADO); x, y, z = xyz(e)
@@ -747,7 +748,7 @@ def arco_plata(tension=0.0):
     e.pon(e.tubo([(-3.9, -2.8, 0), (-3.3, 0, 0), (-3.9, 2.8, 0)], [1.55, 1.45, 1.55]), "cuero")
     for yy in (-3.2, 3.2): e.pon(e.aro((-4.0, yy, 0), 1.45, .4), "oro")
     e.pon(e.bola((-4.9, 0, 0), (.7, 1.0, .9)), "gema")
-    _cuerda(e, 1.9, 18.2, tension)
+    e = _cuerda(e, 1.9, 18.2, tension)
     return e, dict(**FLECHA, clara=M((222, 206, 172), .3, dibujo=MAD["dibujo"]), plata=M((198, 208, 224), .7, metal=.5), verde=M((60, 142, 104), .4), oro=ORO, cuero=M((44, 74, 66), .2, dibujo=CUERO["dibujo"]), gema=M((70, 206, 150), .8), cuerda=M((240, 238, 228), .1))
 
 def ballesta_repeticion(tension=0.0, cargada=False):
@@ -762,13 +763,11 @@ def ballesta_repeticion(tension=0.0, cargada=False):
     for yy in (-3.6, 1.4, 6.4): e.pon(e.bloque((0, yy, -3.4), (2.05, .55, 2.6), .1), "acero")
     for u in (-.7, .7): e.pon(e.hueso((u, 7, -3.2), (u, 9.4, -3.2), .4), "flecha"); e.pon(e.hueso((u, 9.2, -3.2), (u, 10.8, -3.2), .62, .1), "punta")
     e.pon(e.tubo([(1.9, -4.4, -2), (2.6, -7.4, -4.4 + 2 * tension), (2.6, -11.4, -5.4 + 3.4 * tension)], [.55, .55, .55]), "acero"); e.pon(e.hueso((1.0, -11.6, -5.4 + 3.4 * tension), (4.2, -11.6, -5.4 + 3.4 * tension), .95), "madera2")
-    for q in (-1, 1):
-        baja = 2.6 * tension; p = [(0, 9, 0), (q * 4.4, 10.6 - baja * .3, 0), (q * 8.8, 9.4 - baja, 0), (q * (11.4 - .8 * tension), 5.6 - baja * 1.6, 0), (q * (12.8 - .8 * tension), 6.4 - baja * 1.6, 0)]
-        e.pon(e.tubo(p, [1.35, 1.25, 1.0, .7, .35]), "hueso"); e.tinta(np.maximum(np.abs(q * x - 4.6) - .8, np.maximum(1.6 - q * x, np.maximum(e.d, 7 - y))), "laton"); f = p[3]; e.pon(e.hilo(f, (0, 4.4 - 9 * tension if tension else 4, -1.5)), "cuerda")
     e.pon(e.bloque((0, 9.6, 0), (2.0, 1.6, 1.6), .4), "acero"); e.pon(e.aro((0, 13.0, 0), 2.0, .5, CARA), "acero")
     if cargada:
         e.pon(e.hueso((0, -4, -1.6), (0, 12, -1.6), .5), "flecha"); e.pon(e.hueso((0, 12, -1.6), (0, 15.2, -1.6), 1.05, .1), "punta")
-    return e, dict(**FLECHA, madera=M((112, 58, 34), .3, dibujo=MAD["dibujo"]), madera2=MAD2, caja=M((74, 44, 32), .3, dibujo=MAD["dibujo"]), laton=ORO, acero=ACERO2, hueso=M((224, 206, 166), .3), cuerda=M((236, 230, 214), .1))
+    baja = 2.6 * tension; hueso = M((255, 255, 255), .3, pinta=lambda u, v, P: np.where((np.abs(np.abs(P[..., 0]) - 4.6) < .8)[..., None], ORO["c"], (224, 206, 166)))
+    return Mixta(e, lambda l: brazos(l, lambda q: [(0, 9, 0), (q * 4.4, 10.6 - baja * .3, 0), (q * 8.8, 9.4 - baja, 0), (q * (11.4 - .8 * tension), 5.6 - baja * 1.6, 0), (q * (12.8 - .8 * tension), 6.4 - baja * 1.6, 0)], [1.35, 1.25, 1.0, .7, .35], hueso, ORO, CUERDA, (0, 4.4 - 9 * tension if tension else 4, -1.5), .8)), dict(**FLECHA, madera=M((112, 58, 34), .3, dibujo=MAD["dibujo"]), madera2=MAD2, caja=M((74, 44, 32), .3, dibujo=MAD["dibujo"]), laton=ORO, acero=ACERO2, hueso=M((224, 206, 166), .3), cuerda=M((236, 230, 214), .1))
 
 def lucero():
     """Lucero del alba: bola de pinchos sobre un mango forrado."""
