@@ -2,12 +2,12 @@ package gg.calvos.craft.juego;
 
 import static gg.calvos.craft.juego.Ventanas.texto;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.MaquinaVeta;
 import gg.calvos.craft.ciudad.SonidoSuerte;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
@@ -106,6 +107,11 @@ public final class Veta {
 			t--;
 		}
 		return PAGAN[mineral] * TAMANO[t] * CAIDAS[Math.min(caida, CAIDAS.length - 1)];
+	}
+
+	/** Lo que da el mejor grupo, sin contar que vaya detrás de otros. */
+	static int mayor() {
+		return paga(MINERALES.length - 1, DESDE[DESDE.length - 1], 0);
 	}
 
 	private static int suma(List<Paso> pasos) {
@@ -288,13 +294,12 @@ public final class Veta {
 			}
 			filas.add(fila);
 		}
-		List<DialogBody> cuerpo = new ArrayList<>(List.of(
-			texto("&fSe rompen los grupos de &e" + DESDE[0] + " &fo más bloques iguales que se tocan por un lado. Los de encima caen y, si forman otro grupo, su premio vale el doble; el tercero, el triple, y a partir del cuarto, cinco veces más."),
-			Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8 bloques:160,9 o más", filas)
-		));
-		if (Bedrock.es(j)) { // Allí las tablas no llevan los nombres de las columnas
-			cuerpo.add(1, texto("&fPremios con 5 o 6 bloques, con 7 u 8 y con 9 o más:"));
-		}
+		List<DialogBody> cuerpo = List.of(
+			texto("&fSe rompen los grupos de &e" + DESDE[0] + " &fo más bloques iguales que se tocan por un lado. Los de encima caen y, si forman otro grupo, su premio vale el doble; el tercero, el triple, y a partir del cuarto, cinco veces más.", "Ganas si se juntan " + DESDE[0] + " o más bloques iguales. Los de encima caen y, si forman otro grupo, vale más."),
+			Ventanas.vista("veta", "veces=" + Arrays.stream(CAIDAS).mapToObj(String::valueOf).collect(Collectors.joining("/")), Ventanas.tabla("Mineral:210,5 o 6 bloques:160,7 u 8 bloques:160,9 o más", filas)),
+			Ventanas.cartel("materiales", "materiales_1_3d", DESDE[DESDE.length - 1] + " diamantes o más", mayor(), Maquinas.monedas(j),
+				new Ventanas.Cifra("Grupos seguidos", Arrays.stream(CAIDAS).mapToObj(c -> "x" + c).collect(Collectors.joining(", "))).marca("grupos").nota("Cada grupo multiplica su premio"))
+		);
 		Maquinas.ventana(j, "La Veta", "veta", cuerpo, PRECIO, "/casino veta");
 	}
 }
