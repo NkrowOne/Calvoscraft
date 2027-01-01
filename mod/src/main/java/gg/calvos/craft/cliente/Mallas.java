@@ -44,6 +44,10 @@ public final class Mallas {
 
 	private static final Map<Clave, Malla> TODAS = new HashMap<>();
 	private static long ocupan, repaso, hora, empezo, plazo, gastado;
+	/** Las caras a la vista de la pieza de criatura que se está escribiendo. Solo la usa el hilo de dibujo. */
+	private static int[] vistas = new int[1024];
+	/** Lo que puede apartarse el ojo del centro de la cámara, en bloques: al andar se balancea una décima. */
+	private static final float BALANCEO = 0.15F;
 
 	private Mallas() {}
 
@@ -118,7 +122,7 @@ public final class Mallas {
 			return true;
 		}
 		for (Tramo t : malla.tramos) {
-			malla.copiar(t, (BufferBuilder) destino.apply(t.clase), m, escala);
+			malla.copiar(t, (BufferBuilder) destino.apply(t.clase), m, escala, -1);
 		}
 		return true;
 	}
@@ -126,8 +130,8 @@ public final class Mallas {
 	/** Dibuja una pieza de una criatura donde toca en este fotograma. @param natural su tamaño cuando ningún gesto la encoge ni la estira @return si sus vértices siguen siendo como los que se piden */
 	static boolean mover(Malla malla, Matrix4f m, float natural, Function<RenderType, VertexConsumer> destino) {
 		float escala = escala(m);
-		if (escala <= 0) {
-			return true; // Encogida del todo.
+		if (escala < natural * 0.02F) {
+			return true; // Encogida del todo: así se esconde una pieza.
 		}
 		for (int i = 0; i < malla.tramos.size(); i++) {
 			Tramo t = malla.tramos.get(i);
@@ -138,7 +142,7 @@ public final class Mallas {
 			if (i == 0 && Fijas.mover(malla, m, natural, malla.formato)) {
 				return true;
 			}
-			malla.copiar(t, b, m, escala);
+			malla.copiar(t, b, m, escala, malla.mirar(i, m, escala));
 		}
 		return true;
 	}
@@ -276,6 +280,22 @@ public final class Mallas {
 			return new Tramo(clase, datos, vertices, sitios, rumbos.toIntArray(), normales, tangentes, suave);
 		}
 
+		/** Hacia dónde mira cada cara y a qué distancia pasa del centro del modelo, cuatro números por cara. */
+		float[] planos() {
+			float[] p = new float[this.vertices], s = this.sitios;
+			for (int c = 0, k = 0; k < p.length; c += 12, k += 4) {
+				float ax = s[c + 3] - s[c], ay = s[c + 4] - s[c + 1], az = s[c + 5] - s[c + 2], bx = s[c + 6] - s[c], by = s[c + 7] - s[c + 1], bz = s[c + 8] - s[c + 2];
+				float x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, largo = (float) Math.sqrt(x * x + y * y + z * z);
+				if (largo > 0) {
+					p[k] = x / largo;
+					p[k + 1] = y / largo;
+					p[k + 2] = z / largo;
+					p[k + 3] = -(p[k] * s[c] + p[k + 1] * s[c + 1] + p[k + 2] * s[c + 2]);
+				}
+			}
+			return p;
+		}
+
 		private static short cual(int rumbo, Int2IntOpenHashMap vistos, IntArrayList rumbos) {
 			int n = vistos.putIfAbsent(rumbo, rumbos.size());
 			if (n < 0) {
@@ -305,8 +325,12 @@ public final class Mallas {
 		byte fija;
 		private final int tamano, donde, normal, tangente;
 		long vista;
+		/** El 1 de los giros con números enteros. */
+		private static final float UNO = 1 << 16;
 		/** Donde se dejan las direcciones de la pieza que se está escribiendo. Solo las usa el hilo de dibujo. */
 		private static int[] giradas = new int[4096];
+		/** Hacia dónde mira cada cara y a qué distancia pasa del centro del modelo, cuatro números por cara. Solo en las piezas de una criatura. */
+		private float[][] planos;
 
 		Malla(List<Tramo> tramos, List<TextureAtlasSprite> animadas, VertexFormat formato, int donde, int normal, int tangente) {
 			this.tramos = tramos;
@@ -347,15 +371,64 @@ public final class Mallas {
 			return true;
 		}
 
-		void copiar(Tramo t, BufferBuilder b, Matrix4f m, float escala) {
+		/**
+		 * Busca las caras de una pieza que dan a la cámara o, en las sombras, al sol, y las deja en «vistas».
+		 * Las demás, que son la mitad, las tapa la propia figura y la gráfica las descarta: así ni se calculan ni se le envían.
+		 * @return cuántas hay
+		 */
+		int mirar(int cual, Matrix4f m, float escala) {
+			if (this.planos == null) {
+				this.planos = new float[this.tramos.size()][];
+			}
+			Tramo t = this.tramos.get(cual);
+			int caras = t.vertices / 4, n = 0;
+			if (vistas.length < caras) {
+				vistas = new int[caras * 2];
+			}
+			float[] p = this.planos[cual] == null ? this.planos[cual] = t.planos() : this.planos[cual];
+			float x, y, z, w, tope;
+			if (!t.clase.pipeline().isCull()) {
+				x = y = z = w = 0; // Esta clase de dibujo se ve por las dos caras.
+				tope = -1;
+			} else if (Sombreadores.enSombras() && Sombreadores.lejos()) {
+				x = m.m02() / escala;
+				y = m.m12() / escala;
+				z = m.m22() / escala;
+				w = 0;
+				tope = -0.02F;
+			} else {
+				float a = -1 / (escala * escala);
+				x = (m.m00() * m.m30() + m.m01() * m.m31() + m.m02() * m.m32()) * a;
+				y = (m.m10() * m.m30() + m.m11() * m.m31() + m.m12() * m.m32()) * a;
+				z = (m.m20() * m.m30() + m.m21() * m.m31() + m.m22() * m.m32()) * a;
+				w = 1;
+				tope = -BALANCEO / escala;
+			}
+			int[] v = vistas;
+			for (int c = 0, k = 0; c < caras; c++, k += 4) {
+				v[n] = c;
+				n += p[k] * x + p[k + 1] * y + p[k + 2] * z + p[k + 3] * w > tope ? 1 : 0;
+			}
+			return n;
+		}
+
+		/** @param vistas cuántas caras hay en «vistas», o -1 si van todas */
+		void copiar(Tramo t, BufferBuilder b, Matrix4f m, float escala, int vistas) {
+			if (vistas == 0) {
+				return;
+			}
 			BufferBuilderAccessor a = (BufferBuilderAccessor) b;
-			int bytes = t.vertices * this.tamano;
+			int vertices = vistas < 0 ? t.vertices : vistas * 4, bytes = vertices * this.tamano;
 			// La cara suelta que hubiera delante se da por terminada antes de seguir.
 			a.calvoscraft$cerrar();
 			long p = a.calvoscraft$memoria().reserve(bytes);
-			a.calvoscraft$vertices(a.calvoscraft$vertices() + t.vertices);
+			a.calvoscraft$vertices(a.calvoscraft$vertices() + vertices);
 			a.calvoscraft$faltan(0);
-			this.escribir(t, p, m, escala);
+			if (vistas < 0) {
+				this.escribir(t, p, m, escala);
+			} else {
+				this.escribirVistas(t, p, m, escala, vistas);
+			}
 			// Iris cuenta los vértices de cuatro en cuatro según se cierran, para calcular la luz de cada cara. Se cierra aquí la última cara
 			// como lo haría el juego (el cuarto vértice lo cierra lo que venga después): si no, la cuenta se corre y las piezas pequeñas salen oscuras.
 			for (int v = 4; v > 0; v--) {
@@ -387,23 +460,55 @@ public final class Mallas {
 			}
 		}
 
-		/**
-		 * Gira con la pieza unas direcciones guardadas en tres bytes; el cuarto se queda como está.
-		 * Las figuras con luz suave llevan una distinta en casi cada vértice: con números enteros cuesta varias veces menos que con decimales.
-		 */
+		/** Lo mismo con las primeras caras de «vistas». Con luz suave casi no hay dos direcciones iguales: cada una se gira al escribir su vértice, y solo las que se ven. */
+		private void escribirVistas(Tramo t, long p, Matrix4f m, float escala, int caras) {
+			float xx = m.m00(), xy = m.m01(), xz = m.m02(), yx = m.m10(), yy = m.m11(), yz = m.m12(), zx = m.m20(), zy = m.m21(), zz = m.m22(), ox = m.m30(), oy = m.m31(), oz = m.m32(), uno = UNO / escala;
+			int gxx = Math.round(xx * uno), gxy = Math.round(xy * uno), gxz = Math.round(xz * uno), gyx = Math.round(yx * uno), gyy = Math.round(yy * uno), gyz = Math.round(yz * uno),
+				gzx = Math.round(zx * uno), gzy = Math.round(zy * uno), gzz = Math.round(zz * uno), cada = this.tamano, donde = this.donde, normal = this.normal, tangente = this.tangente;
+			int[] v = vistas;
+			for (int i = 0, j; i < caras; i = j) {
+				for (j = i + 1; j < caras && v[j] == v[j - 1] + 1; j++) {
+				}
+				// Las caras seguidas, de una vez.
+				long de = t.datos + 4L * v[i] * cada, largo = 4L * (j - i) * cada;
+				MemoryUtil.memCopy(de, p, largo);
+				for (long fin = p + largo; p < fin; ) {
+					int hacia = tangente < 0 ? 0 : girar(MemoryUtil.memGetInt(de + tangente), gxx, gxy, gxz, gyx, gyy, gyz, gzx, gzy, gzz);
+					for (int k = 0; k < 4; k++, de += cada, p += cada) {
+						float x = MemoryUtil.memGetFloat(de + donde), y = MemoryUtil.memGetFloat(de + donde + 4), z = MemoryUtil.memGetFloat(de + donde + 8);
+						MemoryUtil.memPutFloat(p + donde, xx * x + yx * y + zx * z + ox);
+						MemoryUtil.memPutFloat(p + donde + 4, xy * x + yy * y + zy * z + oy);
+						MemoryUtil.memPutFloat(p + donde + 8, xz * x + yz * y + zz * z + oz);
+						if (normal >= 0) {
+							MemoryUtil.memPutInt(p + normal, girar(MemoryUtil.memGetInt(de + normal), gxx, gxy, gxz, gyx, gyy, gyz, gzx, gzy, gzz));
+						}
+						if (tangente >= 0) {
+							MemoryUtil.memPutInt(p + tangente, hacia);
+						}
+					}
+				}
+			}
+		}
+
+		/** Gira con la pieza unas direcciones guardadas en tres bytes; el cuarto se queda como está. */
 		private static int[] girar(int[] de, Matrix4f m, float escala) {
 			int[] a = giradas;
 			if (a.length < de.length) {
 				giradas = a = new int[de.length * 2];
 			}
-			float uno = (1 << 16) / escala;
+			float uno = UNO / escala;
 			int xx = Math.round(m.m00() * uno), xy = Math.round(m.m01() * uno), xz = Math.round(m.m02() * uno), yx = Math.round(m.m10() * uno), yy = Math.round(m.m11() * uno), yz = Math.round(m.m12() * uno),
 				zx = Math.round(m.m20() * uno), zy = Math.round(m.m21() * uno), zz = Math.round(m.m22() * uno);
 			for (int i = 0; i < de.length; i++) {
-				int d = de[i], x = (byte) d, y = (byte) (d >> 8), z = (byte) (d >> 16);
-				a[i] = octeto(xx * x + yx * y + zx * z) | octeto(xy * x + yy * y + zy * z) << 8 | octeto(xz * x + yz * y + zz * z) << 16 | d & 0xFF000000;
+				a[i] = girar(de[i], xx, xy, xz, yx, yy, yz, zx, zy, zz);
 			}
 			return a;
+		}
+
+		/** Con números enteros cuesta varias veces menos que con decimales. */
+		private static int girar(int d, int xx, int xy, int xz, int yx, int yy, int yz, int zx, int zy, int zz) {
+			int x = (byte) d, y = (byte) (d >> 8), z = (byte) (d >> 16);
+			return octeto(xx * x + yx * y + zx * z) | octeto(xy * x + yy * y + zy * z) << 8 | octeto(xz * x + yz * y + zz * z) << 16 | d & 0xFF000000;
 		}
 
 		private static int octeto(int v) {
