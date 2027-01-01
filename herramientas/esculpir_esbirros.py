@@ -10,7 +10,7 @@ import numpy as np
 from escultor import giro
 from generar_fieras import HUESO, Taller, azar, mezcla
 from liso import Liso, arco, unitario
-from piel import Piel
+from piel import Piel, sangrar
 
 ORO = {"c": (236, 180, 60), "metal": 0.7, "brillo": 0.7}
 
@@ -671,4 +671,4 @@ def pieza(cual, nombre):
     f, centro, caras = todas[nombre]
     t = Pieza(paleta, centro, caras or 4)
     f(t)
-    return t.acabar()
+    return sangrar(t.acabar())

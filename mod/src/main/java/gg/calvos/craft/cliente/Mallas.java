@@ -115,6 +115,7 @@ public final class Mallas {
 		List<BakedQuad> caras = s.quads();
 		List<Tramo> tramos = new ArrayList<>();
 		List<TextureAtlasSprite> animadas = new ArrayList<>(0);
+		int[] hacia = normal < 0 ? null : Suaves.de(caras);
 		QuadInstance una = new QuadInstance();
 		una.setLightCoords(s.lightCoords());
 		una.setOverlayCoords(s.overlayCoords());
@@ -144,7 +145,14 @@ public final class Mallas {
 						b.putBakedQuad(quieta, q, una);
 					}
 					try (MeshData hecha = b.buildOrThrow()) {
-						Tramo t = Tramo.de(clase, MemoryUtil.memAddress(hecha.vertexBuffer()), (j - i) * 4, tamano, donde, normal, tangente);
+						long datos = MemoryUtil.memAddress(hecha.vertexBuffer());
+						if (hacia != null) {
+							for (int v = i * 4; v < j * 4; v++) {
+								long p = datos + (long) (v - i * 4) * tamano + normal;
+								MemoryUtil.memPutInt(p, MemoryUtil.memGetInt(p) & 0xFF000000 | hacia[v]);
+							}
+						}
+						Tramo t = Tramo.de(clase, datos, (j - i) * 4, tamano, donde, normal, tangente, hacia != null);
 						if (t == null) {
 							return soltar(tramos);
 						}
@@ -197,12 +205,12 @@ public final class Mallas {
 
 	/**
 	 * Caras seguidas de la misma clase.
-	 * @param datos los vértices tal como los quiere la gráfica @param sitios su lugar en el modelo @param rumbos cada pareja distinta de normal y tangente @param rumbo cuál lleva cada cara
+	 * @param datos los vértices tal como los quiere la gráfica @param sitios su lugar en el modelo @param rumbos cada pareja distinta de normal y tangente @param rumbo cuál lleva cada cara o, si es suave, cada vértice
 	 */
-	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, short[] rumbo) {
-		static Tramo de(RenderType clase, long origen, int vertices, int tamano, int donde, int normal, int tangente) {
+	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, short[] rumbo, boolean suave) {
+		static Tramo de(RenderType clase, long origen, int vertices, int tamano, int donde, int normal, int tangente, boolean suave) {
 			float[] sitios = new float[vertices * 3];
-			short[] rumbo = new short[vertices / 4];
+			short[] rumbo = new short[suave ? vertices : vertices / 4];
 			int[] rumbos = new int[8];
 			Long2IntOpenHashMap vistos = new Long2IntOpenHashMap();
 			vistos.defaultReturnValue(-1);
@@ -232,15 +240,15 @@ public final class Mallas {
 					rumbos[cual * 2] = n;
 					rumbos[cual * 2 + 1] = t;
 				}
-				if (v % 4 > 0 && rumbo[v / 4] != cual) {
+				if (!suave && v % 4 > 0 && rumbo[v / 4] != cual) {
 					return null;
 				}
-				rumbo[v / 4] = (short) cual;
+				rumbo[suave ? v : v / 4] = (short) cual;
 			}
 			rumbos = Arrays.copyOf(rumbos, vistos.size() * 2);
 			long bytes = (long) vertices * tamano, datos = MemoryUtil.nmemAllocChecked(bytes);
 			MemoryUtil.memCopy(origen, datos, bytes);
-			return new Tramo(clase, datos, vertices, sitios, rumbos, rumbo);
+			return new Tramo(clase, datos, vertices, sitios, rumbos, rumbo, suave);
 		}
 	}
 
@@ -315,9 +323,9 @@ public final class Mallas {
 				rumbos[i] = girar(t.rumbos[i], m, escala);
 			}
 			float[] s = t.sitios;
-			for (int c = 0, k = 0; c < t.rumbo.length; c++) {
+			for (int c = 0, k = 0, cada = t.suave ? 1 : 4; c < t.rumbo.length; c++) {
 				int r = t.rumbo[c] * 2, n = rumbos[r], g = rumbos[r + 1];
-				for (int v = 0; v < 4; v++, k += 3, p += this.tamano) {
+				for (int v = 0; v < cada; v++, k += 3, p += this.tamano) {
 					float x = s[k], y = s[k + 1], z = s[k + 2];
 					MemoryUtil.memPutFloat(p + this.donde, xx * x + yx * y + zx * z + ox);
 					MemoryUtil.memPutFloat(p + this.donde + 4, xy * x + yy * y + zy * z + oy);

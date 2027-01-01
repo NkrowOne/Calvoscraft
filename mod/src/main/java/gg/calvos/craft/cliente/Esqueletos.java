@@ -54,7 +54,9 @@ public final class Esqueletos {
 		private final Esqueleto.Viva viva;
 		private final int[] ids;
 		private int vez, sumas, mira = -1;
-		private long fotograma = -1, hora;
+		private long fotograma = -1;
+		/** Cuándo se calculó, en tics de la entidad. */
+		private double hora = -1;
 		private float miraY, miraX;
 
 		private Criatura(EsqueletoPayload p) {
@@ -66,6 +68,9 @@ public final class Esqueletos {
 		}
 
 		private void cambiar(EsqueletoPayload p) {
+			if (this.hora >= 0) {
+				this.calcular(); // Si no se estaba viendo, primero llega hasta ahora.
+			}
 			if (p.vez() != this.vez) {
 				this.vez = p.vez();
 				this.viva.toca(p.gesto(), p.va(), p.ritmo());
@@ -85,13 +90,15 @@ public final class Esqueletos {
 			}
 			this.fotograma = f;
 			Minecraft mc = Minecraft.getInstance();
-			long ya = System.nanoTime();
-			float dt = this.hora == 0 ? 0 : Math.min(0.25F, (ya - this.hora) / 1e9F);
-			this.hora = ya;
 			Entity e = mc.level == null ? null : mc.level.getEntity(this.ids[0]);
-			if (e != null) {
-				this.sentir(e, mc.level.getEntity(this.mira), dt);
+			if (e == null) {
+				return;
 			}
+			// El tiempo del juego, no el del reloj: así va a la vez que su sitio, aunque se cambie el ritmo de los tics.
+			double ya = e.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isEntityFrozen(e));
+			float dt = this.hora < 0 ? 0 : (float) Math.max(0, ya - this.hora) / 20;
+			this.hora = ya;
+			this.sentir(e, mc.level.getEntity(this.mira), dt);
 			this.viva.avanza(dt);
 		}
 

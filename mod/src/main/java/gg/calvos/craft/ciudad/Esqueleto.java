@@ -382,13 +382,15 @@ public final class Esqueleto {
 				};
 				this.e[o.donde] += p * this.capas[1] * o.amplitud * (float) Math.sin(2 * Math.PI * (o.hz * this.t + o.fase));
 			}
-			int pasos = Math.max(2, (int) Math.ceil(dt / 0.02F));
+			// Si llevaba un rato sin verse, lo que cuelga solo necesita el último medio segundo.
+			float corto = Math.min(0.5F, dt);
+			int pasos = Math.max(2, (int) Math.ceil(corto / 0.02F));
 			for (int i = 0; i < Esqueleto.this.muelles.length; i++) {
 				Muelle q = Esqueleto.this.muelles[i];
 				float meta = acota(q.frente * this.frente + q.lado * this.lado + q.giro * this.gira / 100 + q.sube * this.sube, q.tope);
 				for (int k = 0; k < pasos; k++) {
-					this.muelles[2 * i + 1] += (q.fuerza * (meta - this.muelles[2 * i]) - q.freno * this.muelles[2 * i + 1]) * dt / pasos;
-					this.muelles[2 * i] += this.muelles[2 * i + 1] * dt / pasos;
+					this.muelles[2 * i + 1] += (q.fuerza * (meta - this.muelles[2 * i]) - q.freno * this.muelles[2 * i + 1]) * corto / pasos;
+					this.muelles[2 * i] += this.muelles[2 * i + 1] * corto / pasos;
 				}
 				this.e[q.donde] += this.muelles[2 * i];
 			}

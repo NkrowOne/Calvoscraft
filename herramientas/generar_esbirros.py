@@ -353,12 +353,12 @@ def fotos(carpeta, cuales, giro_y=28):
 
 def main():
     for c, figura in FIGURAS.items():
-        for carpeta in ("models/item", "textures/item", "items"):
+        for carpeta in ("models/item", "textures/item", "items", "rumbos/item"):
             for viejo in (RES / carpeta / "esbirro").glob(f"{c}_*"):
                 viejo.unlink()
         total = 0
         for p in PIEZAS[c][1]:
-            caras, dibujo = pieza(c, p).escribir(f"esbirro/{c}_{p}", (0, 24, 0))
+            caras, dibujo = pieza(c, p).escribir(f"esbirro/{c}_{p}", (0, 24, 0), rumbos=True)
             total += caras
             print(c, p, caras, dibujo)
         print(c, "en total", total, "caras;", figura().guardar().stat().st_size // 1024, "KB de movimientos")

@@ -28,7 +28,7 @@ public final class Animada {
 	private final float[] valores;
 	private double x, y, z, antesX, antesY, antesZ;
 	private float giro, antesGiro;
-	private int gesto = -1, vez, suma = -1, sumas, t, calculada = -100;
+	private int gesto = -1, vez, suma = -1, sumas, t, calculada;
 	private float va, ritmo = 1;
 	private Entity mira;
 	private boolean nueva, hayOtros;
@@ -189,7 +189,7 @@ public final class Animada {
 			this.viva.miraX = (float) Math.toDegrees(Math.atan2(this.mira.getEyeY() - this.y - this.esqueleto.alto * 0.8, Math.hypot(this.mira.getX() - this.x, this.mira.getZ() - this.z)));
 		}
 		System.arraycopy(this.valores, 0, this.viva.valores, 0, this.valores.length);
-		this.viva.avanza(Math.min(0.25F, (this.t - this.calculada) / 20F));
+		this.viva.avanza((this.t - this.calculada) / 20F);
 		this.calculada = this.t;
 	}
 
