@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -54,6 +55,8 @@ public final class Tarjetas {
 	private static final int DEBAJO = 2;
 	/** La pequeña, y lo que tarda en ampliarse. */
 	private static final int CHICA = 38, CRECE = 200;
+	/** La de un amigo que se ha conectado, de una sola línea. */
+	private static final int FINA = 24;
 	/** Las que salen pequeñas. La del concurso solo informa: su primera frase se lee sin ampliarla y no lleva cuenta atrás. */
 	private static final String JUEGOS = "juegos", CONCURSO = "concurso", VOTACION = "votacion";
 	/** La de quien ya se ha apuntado a un juego: se queda hasta que empieza. */
@@ -104,6 +107,16 @@ public final class Tarjetas {
 
 		boolean aviso() {
 			return this.premio != null;
+		}
+
+		/** Un amigo que se ha conectado. */
+		boolean fina() {
+			return this.que.id().startsWith(AvisoPayload.AMIGO);
+		}
+
+		/** Las que van al final de la columna, para no resumir a las demás. */
+		boolean alFinal() {
+			return this.logro != null || this.fina();
 		}
 
 		/** La de quien espera a alguien que se teletransporta. */
@@ -216,7 +229,7 @@ public final class Tarjetas {
 			PREMIOS.put(que.id(), que.premio());
 			return;
 		}
-		recibir(new PeticionPayload(que.id(), que.figura(), null, que.apartado(), que.titulo(), que.detalle(), "", "", que.quedan(), Math.max(1, que.quedan())), que.premio(), null);
+		recibir(new PeticionPayload(que.id(), que.figura(), que.fina() ? UUID.fromString(que.id().substring(AvisoPayload.AMIGO.length())) : null, que.apartado(), que.titulo(), que.detalle(), "", "", que.quedan(), Math.max(1, que.quedan())), que.premio(), null);
 	}
 
 	private static void recibir(PeticionPayload que) {
@@ -261,9 +274,9 @@ public final class Tarjetas {
 			t.que = que;
 			t.premio = premio;
 			t.logro = logro;
-			if (t.aviso()) { // Detrás de todo lo que se contesta, y los logros, al final.
+			if (t.aviso()) { // Detrás de todo lo que se contesta; los logros y los amigos, al final.
 				int i = 0;
-				while (i < TODAS.size() && (!TODAS.get(i).aviso() || logro != null && TODAS.get(i).logro == null)) {
+				while (i < TODAS.size() && (!TODAS.get(i).aviso() || t.alFinal() && !TODAS.get(i).alFinal())) {
 					i++;
 				}
 				TODAS.add(i, t);
@@ -533,7 +546,7 @@ public final class Tarjetas {
 			float x = p.ancho - MARGEN - corre - ANCHO + 26 * (1 - entra) + 26 * sale;
 			p.alfa = entra * (1 - sale);
 			t.entera = seVa ? t.entera : completa;
-			float alto = t.logro != null ? logro(p, t, x, t.y) : t.viaje() ? t.entera ? viaje(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.voto() ? TarjetaVotacion.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
+			float alto = t.logro != null ? logro(p, t, x, t.y) : t.fina() ? fina(p, t, x, t.y) : t.viaje() ? t.entera ? viaje(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora) : t.aviso() ? dorada(p, t, x, t.y) : t.juego() ? TarjetaJuego.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.voto() ? TarjetaVotacion.dibujar(p, t, x, t.y, completa || seVa ? t.ampliada(ahora) : 0, ahora) : t.discreta() && ahora - t.abre >= CRECE && t.abre != 0 && (seVa || completa) ? entera(p, t, x, t.y, ahora) : t.discreta() ? chica(p, t, x + ANCHO, t.y, ahora, completa || seVa) : seVa || completa ? entera(p, t, x, t.y, ahora) : resumida(p, t, x, t.y, ahora);
 			t.alto = alto;
 			if (seVa && ahora >= t.seVa) { // La que se va a convertir en otra conserva su sitio.
 				continue;
@@ -714,6 +727,19 @@ public final class Tarjetas {
 			p.texto("fina_12", l, x + 64, ty += 15, TINTA2);
 		}
 		return alto;
+	}
+
+	/** Un amigo que se ha conectado: su cara y una línea. */
+	private static float fina(Pintor p, Tarjeta t, float x, float y) {
+		p.caja(x - 1, y + 2, ANCHO + 2, FINA + 1, 9, 0x44000000);
+		p.caja(x, y, ANCHO, FINA, 8, ORO, ORO2, false);
+		p.borde(x, y, ANCHO, FINA, 8, 1, BRILLO);
+		retrato(p, t.que, x + 9, y + (FINA - 16) / 2F, 16, ORO);
+		float base = y + FINA / 2F + 4.5F, fin = ANCHO - 12 - p.mide("fina_12", t.que.detalle());
+		String nombre = p.recortar("gruesa_13", t.que.titulo(), fin - 32 - 5);
+		p.texto("gruesa_13", nombre, x + 32, base, TINTA);
+		p.texto("fina_12", t.que.detalle(), x + 32 + p.mide("gruesa_13", nombre) + 5, base, TINTA2);
+		return FINA;
 	}
 
 	/** Un logro de Minecraft: siempre pequeña y en el azul de la interfaz, para que destaque menos que lo demás. */

@@ -347,8 +347,8 @@ final class Amistades {
 			if (q == null || !enLinea(id, yo) || !Sesion.iniciada(q) || Juegos.juega(q) || Combate.enCombate(q) || !Notificaciones.quiere(q, Notificaciones.Tipo.AMIGOS)) {
 				continue;
 			}
-			if (!Peticiones.avisar(q, new AvisoPayload("amigo:" + yo, "amigos", "Amigos", nombre, "", "Acaba de conectarse.", AVISO))) {
-				q.sendSystemMessage(Texto.de("&a" + nombre + " &facaba de conectarse"), true);
+			if (!Peticiones.avisar(q, new AvisoPayload(AvisoPayload.AMIGO + yo, "amigos", "Amigos", nombre, "", "se ha conectado", AVISO))) {
+				q.sendSystemMessage(Texto.de("&a" + nombre + " &fse ha conectado"), true);
 			}
 		}
 	}
