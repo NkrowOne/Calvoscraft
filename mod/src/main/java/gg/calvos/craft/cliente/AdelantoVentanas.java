@@ -27,7 +27,7 @@ import net.minecraft.util.Util;
  */
 public final class AdelantoVentanas {
 	/** Las carpetas de textures/gui con imágenes sueltas. Las de las máquinas de la suerte y las demás ventanas de Minecraft ocupan mucho y se ven poco: esperan a que se abran. */
-	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "lista", "mochila", "titulo", "ventana");
+	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "lista", "mochila", "monedas", "titulo", "ventana");
 	private static final List<String> CONTENEDORES = List.of("inventory", "generic_54", "crafting_table", "furnace");
 	private static final String[] LETRAS = {"gruesa_13", "fina_12", "gruesa_10", "fina_10", "gruesa_15", "gruesa_18", "fina_14"};
 	private static final String SIGNOS = "aábcdeéfghiíjklmnñoópqrstuúvwxyzAÁBCDEÉFGHIÍJKLMNÑOÓPQRSTUÚVWXYZ0123456789.,:;()%¿?¡!·-+/«»¤×";
@@ -69,8 +69,9 @@ public final class AdelantoVentanas {
 		}
 	}
 
-	/** Solo cargarlas, sin ponerlas en marcha: eso último, en su hilo. */
+	/** Solo cargarlas, sin ponerlas en marcha: eso último, en su hilo. Salvo la de las monedas, que solo lee sus medidas y las de la ciudad. */
 	private static void clases() {
+		clase("gg.calvos.craft.cliente.Monedas", true);
 		INVENTARIO.forEach(c -> clase(VANILLA + c, false));
 		paquete(CalvosCraft.ID, "gg/calvos/craft/cliente");
 		JEI.forEach(c -> paquete("jei", "mezz/jei/" + c));
