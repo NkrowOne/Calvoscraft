@@ -307,8 +307,8 @@ final class Aspecto {
 	private static final Map<String, Boolean> HAY_FOTO = new ConcurrentHashMap<>();
 
 	Aspecto cosa(Cosa c) {
-		// Las cifras van pegadas a la derecha, menos en el progreso, que están bajo la barra; el texto de un botón, en medio.
-		String cuenta = c.como == '|' || c.como == 'c' ? AvisosBedrock.campo(CUENTA, c.cuenta, c.como == 'c' || this.reparto != 'p') : centrado(CUENTA, c.cuenta);
+		// Las cifras van pegadas a la derecha, menos en el progreso, que están bajo la barra (y no pueden empezar por una cifra, o Bedrock no las escribe); el texto de un botón, en medio.
+		String cuenta = c.como == '|' && this.reparto == 'p' ? AvisosBedrock.campo(CUENTA, "§r" + c.cuenta, false) : c.como == '|' || c.como == 'c' ? AvisosBedrock.campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
 		String texto = (c.foto.isEmpty() ? "." : "|") + AvisosBedrock.campo(FOTO, c.foto, false) + AvisosBedrock.campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
 		this.puestos.add(new Boton("" + c.papel + c.como + AvisosBedrock.campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
 		return this;

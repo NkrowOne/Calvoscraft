@@ -347,7 +347,8 @@ def letras():
             textos[k] = poner(im, CHICA, im.height) + " "
     # La moneda de las cantidades: a nueve puntos, la de los menús sería una mancha.
     im = pinta(MONEDA)
-    textos["calvoscraft.moneda"] = poner(im, CHICA, im.height) + " "
+    # Con un espacio que no se parte: la cifra no se queda sola en la línea siguiente.
+    textos["calvoscraft.moneda"] = poner(im, CHICA, im.height) + "\u00a0"
     textos["calvoscraft.monedas"] = textos["calvoscraft.moneda"] + "%1$s"
     caras, claves = Image.open(LETRAS / "chat/caras.png").convert("RGBA"), [k for k in propias if k.startswith("calvoscraft.cara.")]
     lado = caras.height
