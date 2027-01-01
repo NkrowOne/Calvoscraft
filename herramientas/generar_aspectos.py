@@ -670,12 +670,14 @@ def warden():
     v = np.abs(np.sin(x * .62 + 1.7 * np.sin(y * .37)) + np.sin(y * .55 + 1.3 * np.sin(x * .5))) - .11; e.tinta(np.maximum(v, np.maximum(np.maximum(canto + 1.8, z), e.d)), "alma2")
     for k, (a, b) in enumerate(((-7.2, 11.6), (7.6, 8.4), (-7.8, -13.6), (7.0, -14.2), (-8.2, 2), (8.4, -6), (0, 13.4))): e.pon(e.bloque((a, b, -1.0), (.75, .75, .6)), "alma")
     x, y, z = cabeza_menor(e, k=.94, y0=-.6)
-    # Pecho abierto: costillas y almas.
+    # Pecho abierto: costillas y almas. Se hunde en la placa, igual que la cabeza, para que no sobresalga tanto.
+    sin_hundir = e.p; hundido = lambda cuanto: setattr(e, "p", sin_hundir - np.array((0, 0, cuanto), np.float32)); hundido(3.2)
     e.pon(e.bloque((0, -10.2, -3.4), (7.4, 6, 3.6), .4), "piel"); h = e.bloque((0, -10, -6.6), (5.4, 4.6, 2.8)); e.quita(h); e.tinta(np.maximum(e.bloque((0, -10, -6.6), (5.7, 4.9, 3.1)), e.d), "hondo")
     for a, b, s in ((0, -9.6, 1.7), (-2.9, -11.6, 1.0), (3.1, -8, 1.05), (2.6, -12.4, .8), (-3, -7.4, .8)): e.pon(e.bloque((a, b, -4.4), (s, s, .9)), "alma")
     for q in (-1, 1):
         for k in range(3): e.pon(e.tubo([(q * 7, -6.4 - 3.1 * k, -5.6), (q * 5.2, -6.8 - 3.1 * k, -8), (q * (1.7 + .5 * k), -7.5 - 3.1 * k, -8.6)], [.85, .8, .6]), "hueso")
-    # Cabeza, un dado ancho.
+    # Cabeza, un dado ancho: solo asoma la mitad.
+    hundido(5.8)
     c = (0, 4, -7); e.pon(e.bloque(c, (7, 6.6, 6.2), .3), "piel")
     for a, b, u, v2, m in ((-4.6, 8.2, 1.6, 1.4, "clara"), (3.4, 6.2, 2.2, 1.0, "clara"), (5.4, 1.4, 1.2, 1.8, "honda"), (-5, 3.4, 1.4, 1.2, "honda"), (.4, 9.2, 1.4, .8, "honda")): e.tinta(np.maximum(e.bloque((a, b, -13.2), (u, v2, .8)), e.d), m)
     # Sin ojos: solo la boca, de lado a lado, con la mandíbula de hueso.
@@ -686,6 +688,7 @@ def warden():
     for u, w in ((-3.4, .8), (-.1, .6), (3.6, .8)): e.pon(e.bloque((u, 1.5 - w * .6, -13.0), (.45, w, .5)), "hueso")
     for q in (-1, 1): e.tinta(np.maximum(e.bloque((q * 3.6, 4.6, -13.2), (1.5, .5, .8)), e.d), "honda")
     # Antenas: dos ramas planas que laten.
+    hundido(4.0); x, y, z = xyz(e)
     for q in (-1, 1):
         for p, g in ((((7, 6, -6), (10, 8, -6), (10.4, 13, -6), (12.8, 15.6, -6)), 1.15), (((10, 8, -6), (13.4, 7.4, -6), (13.6, 4, -6)), .95), (((10.4, 12, -6), (7.8, 15.2, -6), (8, 17.6, -6)), .85)):
             t = e.tubo([(q * u, w, s) for u, w, s in p], [g] * len(p)); e.pon(np.maximum(t, np.abs(z + 6) - .9), "piel"); e.tinta(np.maximum(np.maximum(t + g * .55, np.abs(z + 6) - 1), np.maximum(e.d, 5 - 99 * (np.abs(x) > 7.4))), "alma")
