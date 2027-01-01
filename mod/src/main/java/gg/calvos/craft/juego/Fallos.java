@@ -5,6 +5,7 @@ import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.tree.CommandNode;
 import gg.calvos.craft.Bedrock;
 import java.util.Arrays;
 import java.util.List;
@@ -152,7 +153,13 @@ public final class Fallos {
 
 	/** Lo que se puede escribir en ese punto del comando. */
 	private static List<String> opciones(CommandDispatcher<CommandSourceStack> comandos, CommandSourceStack quien, String hasta) {
-		var hay = comandos.getCompletionSuggestions(comandos.parse(hasta, quien)).getNow(null);
-		return hay == null ? List.of() : hay.getList().stream().map(Suggestion::getText).map(s -> s.replaceFirst("^minecraft:", "")).distinct().toList();
+		var leido = comandos.parse(hasta, quien);
+		var hay = comandos.getCompletionSuggestions(leido).getNow(null);
+		if (hay == null) {
+			return List.of();
+		}
+		// Brigadier sugiere también lo que esa persona no puede usar: a uno de Java que escribe «/java», que es de Bedrock, le proponía «/java».
+		CommandNode<CommandSourceStack> padre = leido.getContext().findSuggestionContext(hasta.length()).parent;
+		return hay.getList().stream().map(Suggestion::getText).filter(s -> padre.getChild(s) == null || padre.getChild(s).canUse(quien)).map(s -> s.replaceFirst("^minecraft:", "")).distinct().toList();
 	}
 }

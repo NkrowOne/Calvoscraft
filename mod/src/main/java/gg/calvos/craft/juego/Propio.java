@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Lo que solo sirve a su dueño: las armas especiales ({@link Armas}) y los instrumentos y objetos del bazar ({@link Feria}). No lo pierde: al morir se queda en su inventario,
+ * Lo que solo sirve a su dueño: las armas y los escudos especiales ({@link Armas}) y los instrumentos y objetos del bazar ({@link Feria}). No lo pierde: al morir se queda en su inventario,
  * no se tira y solo se guarda en su baúl. Las armas se desgastan como cualquiera, pero no se rompen: al quedarse sin durabilidad dejan de servir hasta que Roque las repara en su taller ({@link Forja}).
  * Ni el yunque, ni la piedra de afilar, ni el encantamiento Reparación les quitan desgaste.
  */
@@ -185,10 +185,10 @@ public final class Propio {
 		return i;
 	}
 
-	/** Si es un arma especial o una pieza de {@link #sinRomper}. */
+	/** Si es un arma especial, un arma personal o una pieza de {@link #sinRomper}. */
 	public static boolean noSeRompe(ItemStack i) {
 		CustomData d = i.get(DataComponents.CUSTOM_DATA);
-		return d != null && (d.copyTag().getBooleanOr(ENTERO, false) || Armas.dueno(i) != null);
+		return d != null && (d.copyTag().getBooleanOr(ENTERO, false) || Armas.dueno(i) != null || Personales.es(i));
 	}
 
 	/** El daño que le queda después de un uso: a lo que no se rompe le falta siempre un punto para romperse. @param j quien la usa, para avisarle, o null */
@@ -200,14 +200,17 @@ public final class Propio {
 		if (j != null && i.getDamageValue() < tope) {
 			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al Taller. ")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
+			Armas.bajar(j, i);
 		}
 		return tope;
 	}
 
-	/** Ha intentado reparar un arma especial en el yunque. */
-	public static void soloEnElTaller(Player quien) {
-		if (quien instanceof ServerPlayer j) {
-			alTaller(j, Texto.aviso("&fLas armas especiales no se reparan en el yunque. Acude al Taller. "));
+	/** Ha intentado reparar un arma especial en el yunque, o gastar una personal. */
+	public static void soloEnElTaller(Player quien, ItemStack otra) {
+		if (quien instanceof ServerPlayer j && Personales.es(otra)) {
+			j.sendSystemMessage(Texto.aviso("&fUn arma personal no se puede gastar para mejorar otra. Ponla en la primera casilla del yunque."));
+		} else if (quien instanceof ServerPlayer j) {
+			alTaller(j, Texto.aviso("&fLas armas y los escudos especiales no se reparan en el yunque. Acude al Taller. "));
 		}
 	}
 
@@ -227,6 +230,9 @@ public final class Propio {
 
 	/** Las armas especiales solo se reparan en el taller. @param pieza lo que se ha puesto en el yunque @param otra lo que se le añade @param sale lo que saldría @return lo que sale */
 	public static ItemStack yunque(ItemStack pieza, ItemStack otra, ItemStack sale) {
+		if (Personales.es(otra)) {
+			return ItemStack.EMPTY; // Se gastaría, y la tienda daría otra.
+		}
 		if (sale.isEmpty() || Armas.dueno(pieza) == null && Armas.dueno(otra) == null) {
 			return sale;
 		}

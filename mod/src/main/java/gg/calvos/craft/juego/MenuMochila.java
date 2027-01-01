@@ -139,6 +139,7 @@ final class MenuMochila extends Botonera {
 		}
 		if (!this.dibujado) {
 			this.boton(36, 3, 1, icono(Items.LEATHER_CHESTPLATE, "&fComplementos", "&7Para llevar a la espalda"), x -> this.irse(Taller::complementos));
+			Personales.mochilas(this.jugador).stream().findFirst().ifPresent(q -> this.boton(39, 1, 1, this.perdida(q), x -> this.cobrar("perdida", q.precio(), j -> Personales.recuperar(j, q.numero(), q.precio()))));
 		}
 		if (!Mochila.mejorable(this.jugador).isEmpty()) {
 			this.boton(3, 6, 1, this.mejora(), x -> this.mejorarla(), 55, Toldo.PESTANAS, 116, Toldo.ALTO);
@@ -164,6 +165,11 @@ final class MenuMochila extends Botonera {
 		return icono(Items.ANVIL, "&a&lAmpliar la mía a " + Mochila.HUECOS[t] + " huecos", "&7Conserva su estilo, su color y lo que llevas dentro", this.cuesta("ampliar " + t, Mochila.PRECIOS[t]));
 	}
 
+	private ItemStack perdida(Personales.Perdida q) {
+		Mochila.Aspecto a = Mochila.aspecto(q.objeto());
+		return icono(Items.CHEST, "&a&lRecuperar mi mochila " + Mochila.TALLAS.get(a.talla()), q.activa() ? "&cAún está activa en tu tumba" + (q.espera().isEmpty() ? "" : ": " + q.espera()) : "&7Se recupera vacía" + (q.tumba() != null ? ": lo que llevaba dentro sigue en tu tumba" : ""), this.cuesta("perdida", q.precio()));
+	}
+
 	private ItemStack mejora() {
 		return icono(Items.HOPPER, "&a&lRecoger objetos", "&7Con la mochila puesta, lo que recojas irá directamente a ella", this.cuesta("mejora", Mochila.MEJORA));
 	}
@@ -179,7 +185,7 @@ final class MenuMochila extends Botonera {
 			this.contestar(Compras.quedaran(this.jugador, precio));
 		} else {
 			this.armado = null;
-			this.contestar(hacer.apply(this.jugador));
+			this.unaVez(() -> this.contestar(hacer.apply(this.jugador)));
 		}
 	}
 
@@ -197,7 +203,10 @@ final class MenuMochila extends Botonera {
 		if (!Parcelas.pagar(j.getUUID(), precio(a.talla()), "Mochilas")) {
 			return Compras.faltan(j, precio(a.talla()));
 		}
-		Mochila.estrenar(j, Mochila.crear(a));
+		ItemStack nueva = Mochila.crear(a);
+		Personales.ponerDueno(j, nueva);
+		Personales.contar(j, nueva, (libre ? " la llevas puesta" : " está en tu inventario") + " y es solo tuya. Si la pierdes, recupérala aquí.");
+		Mochila.estrenar(j, nueva);
 		Mercado.asentar(j);
 		Compras.sonar(j, true);
 		return "Compra realizada. " + (libre ? "Ábrela con /mochila." : "Úsala para abrirla.");

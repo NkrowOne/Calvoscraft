@@ -1,6 +1,6 @@
 package gg.calvos.craft.mixin;
 
-import gg.calvos.craft.cliente.GraficosPropios;
+import gg.calvos.craft.cliente.GraficosDeLosMods;
 import net.irisshaders.iris.gui.NavigationController;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Desde nuestro menú de gráficos, la pantalla de Iris se abre en los ajustes del paquete: la lista y la carpeta ya están en el menú. */
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.gui.screen.ShaderPackScreen", remap = false)
-abstract class PantallaDeIrisMixin extends Screen implements GraficosPropios.SoloAjustes {
+abstract class PantallaDeIrisMixin extends Screen implements GraficosDeLosMods.SoloAjustes {
 	@Shadow
 	private boolean optionMenuOpen;
 	@Shadow

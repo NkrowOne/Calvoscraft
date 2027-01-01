@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -199,6 +200,25 @@ public final class Mochila extends Item implements PolymerItem {
 
 	private static List<ItemStack> dentro(ItemStack i) {
 		return i.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().toList();
+	}
+
+	/** Le saca lo que lleva dentro y lo entrega. */
+	static void vaciar(ItemStack i, Consumer<ItemStack> a) {
+		List<ItemStack> cosas = dentro(i);
+		i.remove(DataComponents.CONTAINER);
+		cosas.forEach(a);
+	}
+
+	/** Pasa lo que lleva dentro a ese inventario. Lo que no quepa se queda en ella. */
+	static void pasar(ItemStack i, Inventory a) {
+		List<ItemStack> cosas = dentro(i);
+		cosas.forEach(a::add);
+		cosas = cosas.stream().filter(x -> !x.isEmpty()).toList();
+		if (cosas.isEmpty()) {
+			i.remove(DataComponents.CONTAINER);
+		} else {
+			i.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(cosas));
+		}
 	}
 
 	/** El hueco del inventario en el que está justo ese objeto, o -1. */
@@ -467,7 +487,8 @@ public final class Mochila extends Item implements PolymerItem {
 			return;
 		}
 		if (i.isEmpty()) {
-			j.sendSystemMessage(Texto.aviso("&fNo llevas ninguna mochila. La abuela Pura las vende en la Sastrería. ").append(Texto.boton("&e[Ir a la Sastrería]", "/sastreria", "&7Una flecha te guía hasta allí")));
+			Personales.Perdida q = Personales.mochilas(j).stream().findFirst().orElse(null);
+			j.sendSystemMessage(Texto.aviso(q == null ? "&fNo llevas ninguna mochila. La abuela Pura las vende en la Sastrería. " : q.tumba() != null ? "&fTu mochila está en tu tumba. " : "&fHas perdido tu mochila. Recupérala en la Sastrería por ¤" + q.precio() + ". ").append(Texto.boton("&e[Ir a la Sastrería]", "/sastreria", "&7Una flecha te guía hasta allí")));
 			return;
 		}
 		abrir(j, i);

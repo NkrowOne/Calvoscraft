@@ -168,7 +168,7 @@ public final class Bienvenida {
 			Recordatorio.dejar(j);
 		}
 		boolean calla = !Notificaciones.quiere(j, Notificaciones.Tipo.ENTRADA);
-		boolean dicho = instalar || calla || Novedades.avisar(j) || Consejos.evento(j);
+		boolean dicho = instalar || calla || Novedades.avisar(j) || Consejos.evento(j) || Invitados.preguntar(j);
 		boolean presentada = !dicho && Parcelas.cuenta(j.getUUID()).presentaciones < PRESENTACIONES;
 		if (presentada) {
 			Parcelas.cambiar(j.getUUID(), c -> c.presentaciones++);
@@ -179,6 +179,7 @@ public final class Bienvenida {
 			Parcelas.cambiar(j.getUUID(), c -> c.avisos.clear());
 		}
 		Paqueteria.alEntrar(j);
+		Invitados.entregar(j);
 		dicho = dicho || presentada || Descubre.avisar(j);
 		Calvomatica.devolver(j);
 		Suerte.devolver(j);

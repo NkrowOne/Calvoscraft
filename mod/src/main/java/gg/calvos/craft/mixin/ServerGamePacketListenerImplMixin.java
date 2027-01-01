@@ -5,11 +5,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import gg.calvos.craft.juego.Escritura;
+import gg.calvos.craft.juego.MenuTumba;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Ordenes;
 import gg.calvos.craft.juego.Pirateo;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
+import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
@@ -62,6 +64,12 @@ abstract class ServerGamePacketListenerImplMixin {
 		if (paquete.getContainerId() != 0 && paquete.getContainerId() != this.player.containerMenu.containerId) {
 			ci.cancel();
 		}
+	}
+
+	/** Cuando algo no deja tocar un bloque, Minecraft dice siempre que se ha llegado al límite de altura. Aquí, lo que no se deja tocar son las tumbas protegidas de otros. */
+	@WrapOperation(method = "handleUseItemOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;sendBuildLimitMessage(ZI)V", ordinal = 5))
+	private void calvoscraft$tumbaAjena(ServerPlayer j, boolean arriba, int limite, Operation<Void> original, ServerboundUseItemOnPacket paquete) {
+		MenuTumba.ajena(j, paquete.hitResult().getBlockPos());
 	}
 
 	@ModifyVariable(method = "parseCommand", at = @At("HEAD"), argsOnly = true)

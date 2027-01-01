@@ -1,7 +1,6 @@
 package gg.calvos.craft.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import gg.calvos.craft.juego.Avisos;
@@ -10,6 +9,7 @@ import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
+import gg.calvos.craft.juego.Personales;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
 import gg.calvos.craft.juego.VentanasDeMods;
@@ -33,11 +33,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** El modo creativo de las parcelas: lo que se suelta desaparece, no suma en los encargos y se acaba en cuanto se sale. */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
-	@ModifyReturnValue(method = "broadcastToPlayer", at = @At("RETURN"))
-	private boolean calvoscraft$soloMira(boolean ve, ServerPlayer para) {
-		return ve && !Juegos.oculto((ServerPlayer) (Object) this, para);
-	}
-
 	@Inject(
 		method = "drop(Lnet/minecraft/world/item/ItemStack;ZLnet/minecraft/util/Prediction;)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("HEAD"), cancellable = true
 	)
@@ -47,6 +42,8 @@ abstract class ServerPlayerMixin {
 		} else if (Propio.suyo((ServerPlayer) (Object) this, objeto)) {
 			Propio.alBaul((ServerPlayer) (Object) this, objeto);
 			cir.setReturnValue(null);
+		} else {
+			Personales.soltar((ServerPlayer) (Object) this, objeto);
 		}
 	}
 
@@ -75,6 +72,7 @@ abstract class ServerPlayerMixin {
 	@WrapMethod(method = "die")
 	private void calvoscraft$conserva(DamageSource golpe, Operation<Void> original) {
 		ServerPlayer yo = (ServerPlayer) (Object) this;
+		Personales.soltar(yo);
 		Propio.apartar(yo);
 		try {
 			original.call(golpe);

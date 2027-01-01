@@ -28,9 +28,14 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import cartel_carrera
 import cerdos
+import esculpir_contrarreloj
 import esculpir_juegos
 import esculpir_salas
 import esculpir_pirata
+import generar_aspectos_familias as familias
+import generar_aspectos_propios as propios
+import generar_ademanes
+import generar_iconos_objeto
 import generar_juguetes
 import generar_mochilas
 import generar_postes
@@ -192,7 +197,7 @@ OPUESTA = {a: b for q in (("east", "west"), ("up", "down"), ("north", "south")) 
 
 #: Las figuras de una lista que miden mucho más que las demás van en otra entidad, con otro hueco (ver mismo_hueco y FigurasBedrock.Figura).
 def talla(modelo):
-    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "suerte/cartel", "suerte/podio", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
+    return "_juguete" if modelo in generar_juguetes.EN_BEDROCK else "_juego" if modelo.startswith("juego/") else "_rotulo" if modelo.startswith(("rotulo/", "arma/")) and not modelo.startswith("rotulo/hito_") else "_grande" if modelo.startswith(("calvomatica/", "glorieta/", "portal/", "carnaval/guirnalda", "carnaval/farolillos", "carnaval/globos", "descartada/", "monumento/", "suerte/aro", "suerte/bote", "suerte/mesa", "suerte/postes", "suerte/cartel", "suerte/podio", "casino/letrero", "casino/pantalla", "casino/mega", "casino/veta", "casino/caida", "rotulo/hito_", "fiesta/papel", "fiesta/pista", "fiesta/ecualizador")) else ""
 
 
 def geometria(nombre, ancho, alto, huesos, ve=(4, 4, 1.5)):
@@ -214,16 +219,18 @@ def mismo_hueco(formas):
     return formas
 
 
-def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, **resto):
+def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, mandos=None, **resto):
     """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor. dibujos puede traer también dónde está cada uno."""
     guardar(BEDROCK / f"entity/{nombre}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"calvoscraft:{nombre}", "materials": materiales or {"default": "entity_alphatest"},
         "textures": dibujos if isinstance(dibujos, dict) else {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
-        **({"animations": {a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}} if animaciones else {}), **resto,
+        **({"animations": {**{a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}, **{m: f"controller.animation.calvoscraft.{nombre}.{m}" for m in mandos or ()}}} if animaciones else {}), **resto,
         "render_controllers": [f"controller.render.calvoscraft.{nombre}_{p}" for p in pintores]}}})
     guardar(BEDROCK / f"render_controllers/{nombre}.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {f"controller.render.calvoscraft.{nombre}_{p}": q for p, q in pintores.items()}})
     if animaciones:
         guardar(BEDROCK / f"animations/{nombre}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{nombre}.{a}": q for a, q in animaciones.items()}})
+    if mandos:
+        guardar(BEDROCK / f"animation_controllers/{nombre}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.calvoscraft.{nombre}.{m}": q for m, q in mandos.items()}})
 
 
 def fotogramas(entidad, clave, tira, alto, tics):
@@ -342,7 +349,7 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + [(f"&e&l{t}\n&e&lToca &faquí", 0.8, True) for t in re.findall(r'new Servicio\("([^"]+)"', (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Servicios.java").read_text())] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
 
 
 def monedas_suerte():
@@ -467,6 +474,8 @@ def personas():
     paso = "math.cos(q.modified_distance_moved * 38.17) * math.min(q.modified_move_speed, 1)"
     gesto = lambda n: f"{P('gesto')} == {n}"
     onda = "math.sin(q.life_time * 720)"
+    # Los de los vecinos; de 1 a 4, los de Ivy. El primer número, el mismo que en Reaccion.java.
+    ademanes, mando = generar_ademanes.bedrock(16)
     entidad(
         "persona", [q["description"]["identifier"].split("persona.")[1] for q in formas + gorros + rotulos], [*dibujos, *(f"gorro_{q}" for q in ids), "letras"],
         {
@@ -496,8 +505,10 @@ def personas():
             "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
             # El cartel mira siempre a quien lo lee. De cerca encoge: si no, a dos pasos ocupa media pantalla.
             "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0], "scale": "math.clamp(q.distance_from_camera / 5, 0.35, 1)"}}},
+            **ademanes,
         },
-        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
+        mandos={"ademan": mando},
+        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "ademan", "cartel"]},
         enable_attachables=True,
     )
     return {"personas": ids, "caras": list(CARAS_IVY)}
@@ -543,7 +554,7 @@ def zona():
 def rotulos():
     """Cada uno mide lo mismo que en Java. El servidor los busca por su texto y su tamaño; si falta alguno, se ve como texto flotante."""
     textos = [(q["t"], q["e"], (255, 255, 255), None, False) for q in datos_ciudad()["neones"] if "m" not in q]
-    textos += [("TU PARCELA", 5, COLORES["b"], None, False), ("MUNDO SALVAJE", 5, COLORES["a"], None, False), (" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
+    textos += [(" LA CALVOMÁTICA ", 3, COLORES["6"], (16, 17, 20), True)]
     puestos = {v["id"]: v["nombre"] for v in json.loads((DATOS / "vecinos.json").read_text())["vecinos"] if "puesto" in v and "mesa" not in v}
     claves, formas, dibujos, hechos, gira = {}, [], [], {}, []
     # El 0 no dibuja nada.
@@ -600,7 +611,7 @@ def rotulos():
     return {"rotulos": claves}
 
 
-# --- El regalo, los velos de los portales y la avioneta ------------------------------------------------------------
+# --- El regalo y la avioneta ------------------------------------------------------------
 
 def piezas():
     formas, nombres = [geometria("pieza.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])], ["nada"]
@@ -612,18 +623,6 @@ def piezas():
         formas.append(geometria(f"pieza.{nombre}", atlas.ancho, atlas.alto, [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(capas.values(), [])}], (4, 4, 0)))
         nombres.append(nombre)
         guardar(BEDROCK / f"textures/entity/pieza/{nombre}.png", atlas.imagen())
-    for nombre, c in (("velo_azul", (102, 153, 216)), ("velo_verde", (127, 204, 25))):
-        im = Image.new("RGBA", (64, 64))
-        for x in range(64):
-            for y in range(64):
-                borde = min(x, y, 63 - x, 63 - y)
-                im.putpixel((x, y), (*(min(255, v + (60 if (x - y) % 32 in (3, 4, 5) else 0)) for v in c), 190 if borde < 2 else 96))
-        guardar(BEDROCK / f"textures/entity/pieza/{nombre}.png", im)
-        lado = 7.2 * 16
-        cara = {q: {"uv": [0, 0], "uv_size": [64, 64]} for q in ("north", "south")}
-        # En Java va de -0,55 a -0,45 en z; en Bedrock la z se cuenta al revés.
-        formas.append(geometria(f"pieza.{nombre}", 64, 64, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(-lado / 2), r(-lado / 2), 7.2], "size": [r(lado), r(lado), 1.6], "uv": cara}]}], (9, 9, 0)))
-        nombres.append(nombre)
     guardar(BEDROCK / "models/entity/pieza.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     cual = P("cual")
     entidad("pieza", nombres, nombres, {"todo": {
@@ -686,7 +685,8 @@ def miniatura(forma, dibujo, medio, grande, lado):
 
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
 #: En Bedrock solo se ven en los menús: allí el objeto conserva el dibujo de Minecraft.
-SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano", "tridente", "lanza"}
+SOLO_DIBUJO = {"rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano", "tridente", "lanza",
+               *(f"{d}_{m}" for d in familias.LANZAS for m in familias.MATERIALES), *(n for n in propios.TODOS if n.endswith("_lanza"))}
 #: En qué objetos se pone cada aspecto (Armas.java). El tridente no está: con otro objeto, Bedrock no sabría lanzarlo, así que allí se ve el de siempre.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
@@ -695,6 +695,9 @@ BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("larga", "sable", "ancha", "katana", "ropera", "mandoble")}, "maza_bridas": ["mace"], "lucero": ["mace"], "arco_largo": ["bow"], "arco_curvo": ["bow"], "arco_plata": ["bow"], "ballesta_caza": ["crossbow"], "ballesta_repeticion": ["crossbow"],
     # Los de generar_aspectos_material.py: cada uno, solo en los de su material.
     **{f"{n}_{q}": [f"{m}_{b}"] for n, m in {"bosque": "wooden", "runas": "stone", "reloj": "copper", "cuervo": "iron", "sol": "golden", "dragon": "diamond", "segador": "netherite"}.items() for q, b in (("espada", "sword"), ("pico", "pickaxe"))},
+    # Los de generar_aspectos_familias.py y generar_aspectos_propios.py, igual.
+    **{f"{d}_{m}": [f"{b}_{'pickaxe' if d in familias.PICOS else 'sword'}"] for d in familias.DISENOS if d not in familias.LANZAS for m, b in zip(familias.MATERIALES, MATERIALES)},
+    **{n: [f"{dict(zip(familias.MATERIALES, MATERIALES))[propios.MATERIAL[n]]}_{'pickaxe' if n.endswith('_pico') else 'sword'}"] for n in propios.TODOS if not n.endswith("_lanza")},
 }
 
 
@@ -735,7 +738,7 @@ def mochilas(iconos, dibujos):
                 c = f"{n}_{color}"
                 dibujo = generar_mochilas.tenida(n, rgb)
                 guardar(BEDROCK / f"textures/entity/mochila/{c}.png", dibujo.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE))
-                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", miniatura(forma, dibujo, medio, grande, 64))
+                guardar(BEDROCK / f"textures/items/calvoscraft/mochila_{c}.png", generar_iconos_objeto.entero(f"calvoscraft:item/mochila/{n}", rgb))
                 iconos[f"calvoscraft_mochila_{c}"] = {"textures": f"textures/items/calvoscraft/mochila_{c}"}
                 dibujos[f"calvoscraft:mochila/{c}"] = f"items/calvoscraft/mochila_{c}"
                 for puesta in (False, True):
@@ -765,6 +768,7 @@ def gorros():
     fuera = {f"arma/{n}_1": f"arma_{n}" for n, (_, _, q) in generar_juguetes.EN_MANO.items() if q}
     modelos += [q for q in fuera if q.split("/")[1] in generar_juguetes.EN_MANO]
     iconos, formas = {}, []
+    tintes = {h["model"]: generar_iconos_objeto.rgb(h.get("tints")) for _, _, puesto in generar_iconos_objeto.objetos() for h in puesto}
     for carpeta in ("attachables", "textures/items/calvoscraft", "textures/entity/gorro", "models/entity/gorro", "animations/gorro"):
         shutil.rmtree(BEDROCK / carpeta, ignore_errors=True)
     definiciones, herramientas = [], {}
@@ -820,7 +824,8 @@ def gorros():
         if m in fuera:
             definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{fuera[m]}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
             continue
-        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", miniatura(forma, dibujo, medio, grande, 64))
+        # El mismo icono que en Java, con el color de fábrica en lo que allí se tiñe.
+        guardar(BEDROCK / f"textures/items/calvoscraft/{n}.png", generar_iconos_objeto.entero(f"calvoscraft:item/{m}", tintes.get(f"calvoscraft:item/{m}")))
         if arma and m.split("/")[-1] in SOLO_DIBUJO:
             for f in (f"attachables/{n}.json", f"textures/entity/gorro/{n}.png", f"models/entity/gorro/{n}.geo.json", f"animations/gorro/{n}.animation.json"):
                 (BEDROCK / f).unlink()
@@ -1053,12 +1058,15 @@ def obras():
     modelos = [(f"{c}/{q.stem}", escala) for c, escala in (("entrada", 2), ("monumento", 4)) for q in sorted((RES / f"models/item/{c}").glob("*.json"))]
     # Las de la plaza (ver Esculpidas.java).
     modelos += [("calvomatica/base", 4), ("calvomatica/tapa", 4), ("calvomatica/cristal", 4), ("glorieta/arcos", 4), ("glorieta/cristal", 4), ("glorieta/suelo", 14 / 3)]
+    # Lo del Carnaval (ver generar_carnaval.py y fiestas.json).
+    modelos += [("carnaval/guirnalda", 8), ("carnaval/farolillos", 8), ("carnaval/globos", 3.5), ("gorro_mascara2027", 3.2), *((f"carnaval/sardina_{t}", 1) for t in ("cabeza", "lomo", "cola")), ("carnaval/andas", 1.5), ("carnaval/hoguera", 1.3)]
     # El monumento del parque de las Artes.
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), ("base/atril", 1), ("base/atril_roto", 1), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga"))]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
+    modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
     # Lo que está quieto en el Casino (ver SalaSuerte.java); lo que se mueve, en suerte().
     modelos += [*((f"suerte/maquina_{t}", 1) for t in temas_suerte()[0]), ("suerte/cristal", 1), ("suerte/aro", 2.5), ("suerte/bote", 2.2)]
     # Las mesas del Casino y la taquilla de la carrera (ver MesasCasino.java); lo que se mueve, en mesas().
@@ -1098,7 +1106,7 @@ def obras():
         else:
             # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
             piezas = sum(cubos(m, atlas, escala, sitios.get(m, (16 * vuelos.get(m, 0), 0, 0))).values(), [])
-            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
+            if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in ("portal/salvaje", "portal/parcela") or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
             if vivas.get(m):  # lo mueve una_talla() por ese hueso
@@ -1133,7 +1141,7 @@ def obras():
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
-        if n.startswith(("suerte_", "casino_", "rotulo_")):
+        if n.startswith(("suerte_", "casino_", "rotulo_")) or n.startswith("portal_") and n.endswith("_cristal"):
             luce(BEDROCK / f"textures/entity/obra/{n}.png", SALA)
         elif n.startswith(("juguete_bola", "juguete_pista", "juguete_rayo", "juguete_charco", "juguete_focos")):
             luce(BEDROCK / f"textures/entity/obra/{n}.png")

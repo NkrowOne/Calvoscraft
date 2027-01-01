@@ -29,6 +29,8 @@ CABE = (80, 80)
 CABECEO = 14
 TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal")}
 VACIOS = {"pompa", "nata"}
+#: Aspectos sin material que ya no se venden: los sustituyen los de generar_aspectos_familias.py. Su modelo sigue en las armas que aún los lleven.
+RETIRADOS = {"larga", "sable", "ancha", "katana", "ropera", "mandoble", "lanza"}
 #: Lo que miden las pestañas: con dos o tres, y las cuatro del arsenal. Las mismas medidas que en MenuEscaparate.java.
 PESTANAS = (54, 81), (37, 32, 45, 46)
 #: Los platos sin escultura: el dibujo del juego, con cuerpo y vaivén, para que siempre se vea de cara. La clave es la de Armeria.java.
@@ -230,8 +232,8 @@ def muestras():
     l = Lienzo(97, 71, 76, 56)
     for k, c in enumerate(TELAS.values()):
         a, b = 108.5 + 17 * (k % 4), 80 + 18 * (k // 4)
-        l.caja(a - 6.4, b - 5.4, 12.8, 12.8, 3.6, tuple(round(v * 0.55) for v in c))
-        l.caja(a - 6.4, b - 6.4, 12.8, 12.8, 3.6, tono(tuple(min(255, round(v * 1.18 + 10)) for v in c), c, b - 6, b + 6))
+        l.caja(a - 6.4, b - 5.4, 12.8, 12.8, 4.8, tuple(round(v * 0.55) for v in c))
+        l.caja(a - 6.4, b - 6.4, 12.8, 12.8, 4.8, tono(tuple(min(255, round(v * 1.18 + 10)) for v in c), c, b - 6, b + 6))
     return l.lista()
 
 
@@ -241,8 +243,8 @@ BOTONES = {"oro": ((CLARO, ORO2), BRONCE), "verde": (((132, 222, 158), (74, 172,
 def boton(ancho, clase, alto=14.4):
     l = Lienzo(0, 0, ancho + 1, math.ceil(alto) + 2)
     (a, b), sombra = BOTONES[clase]
-    l.caja(0.2, 1.4, ancho - 0.4, alto, 5, sombra)
-    l.caja(0.2, 0.2, ancho - 0.4, alto, 5, tono(a, b, -1, alto + 0.6))
+    l.caja(0, 1.2, ancho, alto, 6, sombra)
+    l.caja(0, 0, ancho, alto, 6, tono(a, b, -1, alto + 0.6))
     return l.lista()
 
 
@@ -262,9 +264,8 @@ def etiqueta(clase):
     return l.lista()
 
 
-def cerco(ancho=18):
-    l = puesto.marco(ancho, 4)
-    return l
+def cerco(ancho=18, r=4):
+    return puesto.marco(ancho, r)
 
 
 def relleno(opaco=255):
@@ -285,7 +286,7 @@ def main():
     maniqui()
     quieto = np.eye(4)
     for q in sorted((RES / "models/item/arma").glob("*.json")):
-        if not q.stem[-1].isdigit() and q.stem not in VACIOS:
+        if not q.stem[-1].isdigit() and q.stem not in VACIOS | RETIRADOS:
             if q.stem in COLGADOS and q.stem != "guitarra":
                 partes = [("escaparate/maniqui", quieto, False), (f"arma/{q.stem}", en_la_espalda(*COLGADOS[q.stem]), False)]
                 vista(q.stem, partes, 0, cabeza=True)
@@ -308,7 +309,7 @@ def main():
         "etiquetas": {q: puesto.suelta(etiqueta(q), 157, letras, prov, f"escaparate_etiqueta_{q}") for q in ("precio", "tuyo", "premio")},
         "pestana": {},
         "colores": piezas(muestras(), 97, 71, letras, prov, "escaparate_colores"),
-        "color": [puesto.suelta(cerco(17), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
+        "color": [puesto.suelta(cerco(17, 6.7), 71 + 18 * f, letras, prov, f"escaparate_color{f}") for f in range(3)],
         "cerco": [puesto.suelta(cerco(), 139 + 18 * f, letras, prov, f"escaparate_cerco{f}") for f in range(2)],
         "relleno": [puesto.suelta(relleno(), 139 + 18 * f, letras, prov, f"escaparate_relleno{f}") for f in range(2)],
         "material": [puesto.suelta(relleno(120), 139 + 18 * f, letras, prov, f"escaparate_material{f}") for f in range(2)],
@@ -327,7 +328,7 @@ def main():
 def pestana(ancho, color):
     """@param color el de la tienda, o None si es la elegida"""
     l = Lienzo(0, 20, ancho + 1, 15)
-    puesto.pestanas(l, (("", 0.2, ancho - 0.4),), -1 if color else 0)
+    puesto.pestanas(l, (("", 0, ancho),), -1 if color else 0)
     return puesto.tenir(l.lista(), *color) if color else l.lista()
 
 
