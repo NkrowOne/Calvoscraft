@@ -527,8 +527,20 @@ class Liso:
         n = [np.rot90(q.get("hacia", np.tile(np.cross(q["v"], q["u"]), (2, 2, 1))), k).reshape(4, 3) for q, k in zip(self.caras, giros)]
         return np.round(np.array(n) * 127).astype(np.int8).tobytes()
 
+    def _seguir(self):
+        """Pone cada cara detrás de la que mira hacia un lado más parecido: de una criatura, el juego solo copia las que están a la vista, y si van seguidas las copia de una vez (cliente/Mallas.java)."""
+        n = np.array([np.cross(q["v"], q["u"]) for q in self.caras]).reshape(-1, 3)
+        quedan, orden = np.ones(len(n), bool), []
+        while quedan.any():
+            i = int(np.where(quedan, n @ n[orden[-1]], -9).argmax()) if orden else 0
+            quedan[i] = False
+            orden.append(i)
+        self.caras = [self.caras[i] for i in orden]
+
     def escribir(self, ruta, eje=(0, 0, 0), rumbos=False, **_):
         """@param rumbos si se guarda también hacia dónde mira cada esquina, para la luz suave de cliente/Suaves.java"""
+        if rumbos:
+            self._seguir()
         l, im = self.elementos(eje)
         if rumbos:
             f = RES / f"rumbos/item/{ruta}.bin"
