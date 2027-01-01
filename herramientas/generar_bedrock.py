@@ -1070,6 +1070,7 @@ def obras():
     # Los juguetes de Gus que salen de la mano (ver Suelto.java).
     modelos += list(generar_juguetes.EN_BEDROCK.items())
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
+    vuelos = {q["m"]: q["tramo"] for q in ciudad["figuras"] if q["modo"] in ("vuela", "alas")}
     lista, pesos = [("nada", "nada", "nada")], 0
     formas = [geometria("obra.nada", 16, 16, [{"name": "todo", "pivot": [0, 0, 0]}])]
     guardar(BEDROCK / "textures/entity/obra/nada.png", Image.new("RGBA", (16, 16)))
@@ -1081,7 +1082,8 @@ def obras():
             cuerpo, tapa = (sum(cubos(f"baul/{q}", atlas, 1, lugar).values(), []) for q, lugar in (("cuerpo", (0, 0, 0)), ("tapa", (0, 9, 7))))
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": cuerpo}, {"name": "tapa", "parent": "todo", "pivot": [0, 9, 7], "cubes": tapa}]
         else:
-            piezas = sum(cubos(m, atlas, escala).values(), [])
+            # Lo que vuela da vueltas a su sitio: aquí está al oeste, mirando al norte, y lo que gira es el hueso entero.
+            piezas = sum(cubos(m, atlas, escala, (16 * vuelos.get(m, 0), 0, 0)).values(), [])
             if m.startswith(("calvomatica/", "glorieta/", "descartada/", "suerte/", "casino/")) and m != "glorieta/suelo" or m in generar_juguetes.EN_BEDROCK and not m.endswith(("_cristal", "pista_a", "pista_b")):
                 piezas = esculpida(piezas, m == "glorieta/cristal")
             huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": piezas}]
@@ -1139,7 +1141,7 @@ def obras():
 
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
 VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
-         "flota": {"position": [0, "math.sin(q.life_time * 22.5) * 9.6", 0]}, "ala": {"position": [0, "math.sin(q.life_time * 22.5) * 9.6", 0], "rotation": [0, 0, "6 + math.sin(q.life_time * 90) * 14"]},
+         "vuela": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0]}, "alas": {"position": [0, "math.sin(q.life_time * 90) * 11.2", 0], "rotation": [0, "q.life_time * 22.5", 0], "scale": [1, "0.6 + math.sin(q.life_time * 1800) * 0.4", 1]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
 
 

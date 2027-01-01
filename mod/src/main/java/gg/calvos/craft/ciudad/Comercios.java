@@ -24,6 +24,10 @@ import org.joml.Vector3f;
 final class Comercios {
 	/** Cada cuántos tics cambia de postura lo que se mueve: entre una y otra, el movimiento lo dibuja el cliente. */
 	private static final int PASO = 40, COMPAS = 10;
+	/** La abeja de la casita: cada cuánto cambia de sitio, cada cuánto bate las alas y en cuántas posturas da la vuelta. */
+	private static final int VUELO = 10, ALETEO = 2, VUELTA = 32;
+	/** Del centro de su cuerpo al lomo, donde nacen las alas. */
+	private static final float LOMO = 1.375F;
 	/** Fuera del local no se ven ni se oyen. */
 	private static final double CERCA = 16;
 	/** Desde donde se ve moverse lo de una tienda. */
@@ -33,34 +37,56 @@ final class Comercios {
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, flota (sube y baja despacio), ala (igual, y además aletea), horas o minutos; @param medio a cuánto de sus pies está el centro */
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, vuela (da vueltas a un sitio, a `tramo` bloques), alas (las suyas), horas o minutos; @param medio a cuánto de sus pies está el centro */
 	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
+			if (this.modo.equals("vuela")) {
+				return this.vuelo(vez, 1, 1);
+			}
+			if (this.modo.equals("alas")) { // Van por donde va el cuerpo en ese momento, entre una postura y la siguiente.
+				int fin = (vez + 1) * ALETEO, k = (fin - 1) / VUELO;
+				return this.vuelo(k, (fin - k * VUELO) / (float) VUELO, vez % 2 == 0 ? 1 : 0.2F);
+			}
 			Quaternionf q = frente(this.giro);
-			float y = 0, z = 0;
+			float z = 0;
 			switch (this.modo) {
 				case "giro" -> q.rotateY((float) Math.toRadians(vez % 4 * 90));
 				case "rueda" -> q.rotateZ((float) Math.toRadians(vez % 8 * -45));
 				case "vaiven" -> q.rotateY((float) Math.toRadians(vez % 2 == 0 ? 28 : -28));
 				case "horas" -> q.rotateZ((float) Math.toRadians((hora + 6000) % 12000 * 0.03));
 				case "minutos" -> q.rotateZ((float) Math.toRadians(hora % 1000 * 0.36));
-				case "flota" -> y = sube(vez);
-				case "ala" -> {
-					y = sube(vez);
-					q.rotateZ((float) Math.toRadians(vez % 2 == 0 ? -20 : 8));
-				}
 				case "tren" -> z = vez % 2 == 0 ? this.tramo : -this.tramo;
 				default -> {
 				}
 			}
 			var donde = frente(this.giro).transform(new Vector3f(0, 0, z));
-			return Adorno.forma(donde.x, donde.y + y + this.medio, donde.z, q, this.escala);
+			return Adorno.forma(donde.x, donde.y + this.medio, donde.z, q, this.escala);
 		}
 
-		/** Una subida y una bajada completas son ocho posturas. */
-		private float sube(int vez) {
-			return this.tramo * Mth.sin((float) Math.toRadians(vez % 8 * 45));
+		@Override
+		public int paso() {
+			return this.modo.equals("vuela") ? VUELO : this.modo.equals("alas") ? ALETEO : PASO;
+		}
+
+		/** @param cuanto qué parte lleva hecha de la postura anterior a esta; @param alto cuánto se levantan las alas */
+		private Transformation vuelo(int vez, float cuanto, float alto) {
+			Vector3f p = this.lugar(vez - 1).lerp(this.lugar(vez), cuanto);
+			Quaternionf q = rumbo(vez - 1).slerp(rumbo(vez), cuanto);
+			if (this.modo.equals("alas")) { // Al inclinarse el cuerpo, el lomo se va a un lado.
+				p.add(q.transform(new Vector3f(0, LOMO, 0))).sub(0, LOMO, 0);
+			}
+			return Adorno.forma(p.x, p.y + this.medio, p.z, q, this.escala, this.escala * alto, this.escala);
+		}
+
+		private Vector3f lugar(int vez) {
+			double a = Math.floorMod(vez, VUELTA) * Math.TAU / VUELTA;
+			return new Vector3f((float) (this.tramo * Math.sin(a)), (float) (0.7 * Math.sin(4 * a)), (float) (-this.tramo * Math.cos(a)));
+		}
+
+		/** Hacia delante y algo inclinada hacia dentro de la curva. */
+		private static Quaternionf rumbo(int vez) {
+			return frente(Math.floorMod(vez, VUELTA) * 360F / VUELTA + 90).rotateZ((float) Math.toRadians(-10));
 		}
 	}
 
@@ -80,6 +106,11 @@ final class Comercios {
 		Vida.Pieza pieza();
 
 		Transformation forma(int vez);
+
+		/** Cada cuántos tics cambia de postura. */
+		default int paso() {
+			return PASO;
+		}
 
 		/** A cuánto tiene que estar alguien para que se mueva. */
 		default double lejos() {
@@ -187,12 +218,12 @@ final class Comercios {
 		return new Vector3f((float) (p.get(0).getAsDouble() - x), (float) (p.get(1).getAsDouble() - y), (float) (p.get(2).getAsDouble() - z));
 	}
 
-	/** Algo que cambia de postura cada {@link #PASO} tics. @param y sus pies, desde donde el cliente mide lo que ocupa */
+	/** Algo que cambia de postura cada poco ({@link Mueve#paso}). @param y sus pies, desde donde el cliente mide lo que ocupa */
 	private static Vida.Pieza mueve(ServerLevel nivel, String modelo, double x, double y, double z, float vista, float ancho, float alto, Predicate<ServerPlayer> ve, boolean calle, Function<Vida.Pieza, Mueve> como) {
 		Mueve[] este = new Mueve[1];
 		Vida.Pieza p = Vida.poner(x, y, z, () -> {
 			Adorno.Figura f = new Adorno.Figura(nivel, modelo, ve);
-			f.setTransformation(este[0].forma(vez(nivel)));
+			f.setTransformation(este[0].forma(nivel.getServer().getTickCount() / este[0].paso()));
 			f.setBrightnessOverride(calle ? null : DENTRO);
 			f.setViewRange(vista);
 			f.setWidth(ancho);
@@ -202,10 +233,6 @@ final class Comercios {
 		este[0] = como.apply(p);
 		MOVILES.add(este[0]);
 		return p;
-	}
-
-	private static int vez(ServerLevel nivel) {
-		return nivel.getServer().getTickCount() / PASO;
 	}
 
 	private static boolean alguien(ServerLevel nivel, double x, double y, double z, double lejos) {
@@ -222,10 +249,10 @@ final class Comercios {
 	static void tick(ServerLevel nivel, int t) {
 		if (t % PASO == 0) {
 			mirarHora(nivel);
-			for (Mueve m : MOVILES) {
-				if (m.pieza().viva() && alguien(nivel, m.pieza().x, m.pieza().y, m.pieza().z, m.lejos())) {
-					((Adorno.Figura) m.pieza().entidad).mover(m.forma(t / PASO), PASO);
-				}
+		}
+		for (Mueve m : MOVILES) {
+			if (t % m.paso() == 0 && m.pieza().viva() && alguien(nivel, m.pieza().x, m.pieza().y, m.pieza().z, m.lejos())) {
+				((Adorno.Figura) m.pieza().entidad).mover(m.forma(t / m.paso()), m.paso());
 			}
 		}
 		if (t % COMPAS == 0) {
