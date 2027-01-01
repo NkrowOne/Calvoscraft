@@ -93,7 +93,7 @@ public final class Salvaje {
 			sitio -> j.sendSystemMessage(
 				Casas.de(j.getUUID()).isEmpty()
 					// El próximo viaje lleva a otro lugar: si no lo guarda, no volverá a encontrar lo que construya aquí.
-					? Texto.aviso("&fMundo salvaje: hay PvP. Cada viaje te lleva a un lugar distinto: guarda el que te guste y podrás volver con &e/casa&f. ").append(Texto.boton("&a[Guardar este lugar]", "/casa guardar", "&7Lo encontrarás en /casa"))
+					? Texto.aviso("&fMundo salvaje: hay PvP. Cada viaje te lleva a un lugar distinto: guarda el que te guste y podrás volver con &e/casa&f. ").append(Texto.boton("&a[Establecer mi ubicación como casa]", "/casa guardar", "&7Lo encontrarás en /casa"))
 					: Texto.aviso("&fMundo salvaje: hay PvP. Protege tu base con &e/base &fy vuelve con &e/ciudad")
 			),
 			() -> {

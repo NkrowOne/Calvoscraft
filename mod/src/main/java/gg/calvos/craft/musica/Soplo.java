@@ -34,6 +34,8 @@ public final class Soplo implements Instrumento {
 		float ataque = .03F, matiz;
 		/** Cuánto resuena la caja de madera, en decibelios. */
 		float caja;
+		/** Lo que se sube o se baja entero, en decibelios, para que ningún instrumento tape a los demás. */
+		float gana;
 
 		/** Los que reciben el aire de un fuelle suenan siempre igual de fuerte y no flojean al cambiar de nota. */
 		private void fijo(float entra, float ataque) {
@@ -52,6 +54,7 @@ public final class Soplo implements Instrumento {
 		static Caracter de(String clave) {
 			Caracter c = new Caracter();
 			switch (clave) {
+				case "trompeta" -> c.gana = -3;
 				case "saxofon" -> {
 					c.hoyo = 4;
 					c.adelanta = .15F;
@@ -415,7 +418,7 @@ public final class Soplo implements Instrumento {
 		brillo -= 9 * cae;
 		cents -= this.caracter.cede * cae * cae;
 		this.tiembla += (this.caracter.temblor * (float) this.azar.nextGaussian() - this.tiembla) * .8F;
-		this.repartir(440 * (float) Math.pow(2, (this.p - 69 + (cents + this.desafina + this.deriva + this.tiembla) / 100) / 12), nivel, brillo, ruido);
+		this.repartir(440 * (float) Math.pow(2, (this.p - 69 + (cents + this.desafina + this.deriva + this.tiembla) / 100) / 12), nivel + this.caracter.gana, brillo, ruido);
 		if (this.suelta && this.ido > 62) {
 			this.sonando = false;
 		}

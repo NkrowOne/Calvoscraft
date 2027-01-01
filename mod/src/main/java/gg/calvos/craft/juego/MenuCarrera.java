@@ -57,7 +57,7 @@ final class MenuCarrera extends MenuMesa {
 			return;
 		}
 		this.dejar();
-		this.irse(j -> this.decir("Has apostado &e¤" + this.apuesta() + "&f por " + CarreraCerdos.CERDOS.get(this.elegido) + ". Sal al jardín."));
+		this.irse(j -> this.decir("Has apostado &e¤" + this.apuesta() + "&f por " + CarreraCerdos.CERDOS.get(this.elegido) + ". Sal al jardín: lo señala una flecha."));
 	}
 
 	private static String tanto(int deMil) {

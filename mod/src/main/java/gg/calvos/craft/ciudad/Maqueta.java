@@ -39,7 +39,10 @@ public final class Maqueta {
 		this.java.setYRot(rumbo);
 		this.java.setXRot(cabeceo);
 		Vida.pasajera(nivel, this.java);
-		this.bedrock = enBedrock == null ? null : new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(enBedrock)).con("giro", Mth.wrapDegrees(rumbo)).con("cabeceo", cabeceo).poner(p.x, p.y, p.z);
+		this.bedrock = enBedrock == null ? null : new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(enBedrock)).con("giro", Mth.wrapDegrees(rumbo)).poner(p.x, p.y, p.z);
+		if (this.bedrock != null && cabeceo != 0) {
+			this.bedrock.con("cabeceo", cabeceo); // Solo lo tienen las de los juguetes.
+		}
 	}
 
 	/** Con luz propia: focos, rayos y suelos de discoteca. */

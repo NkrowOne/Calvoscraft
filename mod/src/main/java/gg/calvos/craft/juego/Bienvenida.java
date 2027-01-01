@@ -132,6 +132,12 @@ public final class Bienvenida {
 		return !RECIBIDOS.contains(j.getUUID()) || l != null && l.nuevo;
 	}
 
+	/** Si está a punto de salir la ventana de la entrada, que taparía otra. */
+	static boolean entrando(ServerPlayer j) {
+		Llegada l = LLEGADAS.get(j.getUUID());
+		return l != null && !l.tarde;
+	}
+
 	/** Acaba de entrar y ya ha leído, o va a leer, los avisos de la entrada. */
 	static boolean reciente(ServerPlayer j) {
 		return LLEGADAS.containsKey(j.getUUID()) || CALMA.getOrDefault(j.getUUID(), 0) > CalvosCraft.servidor().getTickCount();
@@ -225,7 +231,7 @@ public final class Bienvenida {
 		return Economia.pendiente(j.getUUID()) && System.currentTimeMillis() - Antiguedad.alta(j.getUUID()) < ESTRENO;
 	}
 
-	private static void anotarModpack(ServerPlayer j) {
+	static void anotarModpack(ServerPlayer j) {
 		Parcelas.cambiar(j.getUUID(), c -> {
 			c.modpack = Modpack.VERSION;
 			c.diaModpack = Economia.hoy();
@@ -287,6 +293,7 @@ public final class Bienvenida {
 		Economia.activo(j);
 		Antiguedad.alEntrar(j.getUUID());
 		Amistades.llega(j);
+		Vinculos.entra(j);
 		j.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
 		j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(nuevo ? "&fBienvenido, &b" + nombre : "&fHola de nuevo, &b" + nombre)));
 		j.connection.send(new ClientboundSetTitleTextPacket(Texto.titulo()));

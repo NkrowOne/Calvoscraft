@@ -30,7 +30,13 @@ public final class Bedrock {
 	private static boolean entraUnida;
 
 	static {
+		String clic = "mantén el clic derecho ", mira = "toca la pantalla y mira más arriba o más abajo para cambiar de ";
 		String[][] cambios = {
+			{clic + "(?:para pasar el arco |para soplar )?y mueve el ratón arriba y abajo para cambiar de nota", mira + "nota"}, {"al usarlo se despliega delante de ti, con su banqueta\\. Toca notas y acordes con el teclado", mira + "nota"},
+			{clic + "y mueve el ratón arriba y abajo para rasguear\\. Los números y la rueda cambian de acorde", mira + "acorde"}, {"acordes con distorsión y solos: " + clic + "y mueve el ratón arriba y abajo", "acordes con distorsión: " + mira + "acorde"},
+			{clic + "y mueve el ratón arriba y abajo(?:: cada movimiento es un golpe)?\\. Con la mano quieta, (?:redobla|los dedos redoblan)", "cada toque en la pantalla es un golpe"}, {"haz clic derecho para golpearlo y mantenlo pulsado para que siga sonando", "cada toque en la pantalla es un golpe"},
+			{clic + "y agítalo con el ratón", "toca la pantalla para agitarlo"}, {clic + "y agítalas con el ratón arriba y abajo", "toca la pantalla para agitarlas"}, {clic + "y agítala con el ratón", "toca la pantalla para agitarla"},
+			{"un clic sin moverlo es una palmada en el parche", "si miras muy arriba o muy abajo, das una palmada en el parche"}, {"pita mientras mantienes el clic derecho", "toca la pantalla para pitar"},
 			{"apunta y haz &e&lclic derecho", "&e&ltoca &fla cabeza"},
 			{"haz clic (?:derecho )?en mí", "tócame"}, {"hacer clic (?:derecho )?en mí", "tocarme"}, {"haz clic (?:derecho )?en él", "tócalo"}, {"haz clic (?:derecho )?en ella\\b", "tócala"},
 			{"haz clic (?:derecho )?en ellos", "tócalos"}, {"haz clic (?:derecho )?en alguien", "toca a alguien"}, {"haz clic (?:derecho )?en Candela", "toca a Candela"}, {"clic derecho para ponértelo", "mantén pulsada la pantalla para ponértelo"},

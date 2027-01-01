@@ -274,7 +274,7 @@ public final class Suerte {
 
 	/** El mismo sonido que en las tiendas cuando no se puede comprar. */
 	static void negar(ServerPlayer j) {
-		j.level().playSound(null, j.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1);
+		Compras.sonar(j, false);
 	}
 
 	/** Cobra la apuesta y apunta el premio, en un solo cambio. @param vale si se paga con una tirada gratis de las tragaperras */

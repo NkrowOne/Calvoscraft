@@ -1,0 +1,56 @@
+package gg.calvos.craft.cliente;
+
+import gg.calvos.craft.juego.Tema;
+import gg.calvos.craft.juego.Timbre;
+
+/**
+ * Una canción que se está tocando, desde que empieza: sigue a lo que se oye y, cada poco, cuenta a los demás por dónde va.
+ * Una nota que se toca ahora se oye un poco después, así que el momento que se enseña va esa pizca por delante: si se toca cuando llega la nota, suena con la base.
+ */
+final class Curso {
+	/** En milésimas: lo que se puede separar de lo que se oye antes de saltar, y lo más que puede tardar en oírse una nota. */
+	private static final int LEJOS = 150, TARDA = 110;
+
+	private final Timbre timbre;
+	private final Tema tema;
+	private final Apuntes apuntes;
+	private float pos, tarda = 40;
+	private long contada = Solista.ahora();
+
+	Curso(Timbre timbre, Tema tema, Apuntes apuntes) {
+		this.timbre = timbre;
+		this.tema = tema;
+		this.apuntes = apuntes;
+		Orquesta.yo(timbre).tema(tema.numero(), 0);
+		apuntes.tema(tema.numero(), 0);
+	}
+
+	/** @param dt segundos desde la última vez @return en qué momento de la canción sonará lo que se toque ahora, en milésimas */
+	float avanza(float dt) {
+		Orquesta.Musico musico = Orquesta.yo(this.timbre);
+		float oye = musico.oye();
+		this.pos += dt * 1000;
+		if (oye >= 0) {
+			this.pos += Math.abs(oye - this.pos) > LEJOS ? oye - this.pos : (oye - this.pos) * Math.min(1, dt * 5);
+			this.tarda += (Math.clamp(musico.prepara() - oye, 0, TARDA) - this.tarda) * Math.min(1, dt * 2);
+		}
+		long ahora = Solista.ahora();
+		if (ahora - this.contada > Orquesta.CUENTA) {
+			this.contada = ahora;
+			int va = musico.prepara();
+			if (oye < 0) {
+				// No hay sonido: al volver, seguirá por donde se ve.
+				va = Math.round(this.pos);
+				musico.tema(this.tema.numero(), va);
+			}
+			this.apuntes.tema(this.tema.numero(), Math.max(0, va));
+		}
+		return this.pos + this.tarda;
+	}
+
+	/** La base se va apagando. */
+	void deja() {
+		Orquesta.yo(this.timbre).tema(Tema.NINGUNO, 0);
+		this.apuntes.tema(Tema.NINGUNO, 0);
+	}
+}

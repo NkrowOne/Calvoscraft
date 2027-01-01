@@ -316,12 +316,17 @@ public final class Rumores {
 
 	// --- Quién lo cuenta ----------------------------------------------------------------------------------------------
 
+	/** Cómo lleva el de hoy, en pocas palabras. */
+	static String resumen(ServerPlayer j) {
+		Rumor r = de(j);
+		return r != null ? Explora.rotulo(r.clave) + " · Sigue la flecha" : puede(j) ? "Pide una pista" : "Mañana habrá otro";
+	}
+
 	/** El de la ventana de {@link Explora}. */
 	static ActionButton boton(ServerPlayer j) {
-		Rumor r = de(j);
-		return r != null ? Ventanas.boton("compass", "&b&lRumor del día", "&7" + Explora.rotulo(r.clave) + " · Sigue la flecha", 150, orden("/rumor"))
+		return de(j) != null ? Ventanas.boton("compass", "&b&lRumor del día", "&7" + resumen(j), 150, orden("/rumor"))
 			: puede(j) ? Ventanas.boton("writable_book", "&b&lRumor del día", "&7Una pista de un lugar que te falta", 150, orden("/rumor"))
-			: Ventanas.boton("book", "&7Rumor del día", "&7Mañana habrá otro", 150, null);
+			: Ventanas.boton("book", "&7Rumor del día", "&7" + resumen(j), 150, null);
 	}
 
 	/** Al hacer clic en un vecino sin nada más que tratar con él: cada día hay uno que se ha enterado de algo, y lo ofrece una vez. @return si lo ha ofrecido */

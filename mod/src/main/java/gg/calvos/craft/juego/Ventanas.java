@@ -373,6 +373,7 @@ public final class Ventanas {
 	/** A quien juega sin nuestros mods: qué se pierde y las dos formas de tenerlo. Si viene de la bienvenida, vuelve a ella. */
 	static void sinModpack(ServerPlayer j, boolean bienvenida) {
 		Parcelas.cambiar(j.getUUID(), c -> c.sinModpack = true);
+		Necesita.ofrecido(j);
 		abrir(
 			j, SIN_MODPACK, true, DialogAction.CLOSE,
 			List.of(
@@ -381,11 +382,28 @@ public final class Ventanas {
 				ficha(new ItemStack(Items.CHEST), "&eModpack\n&fPara otros lanzadores. Requiere actualización manual.")
 			),
 			List.of(),
-			List.of(
-				principal(boton("&a&lDescargar el launcher", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.LAUNCHER))),
-				boton("&fInstalar el modpack", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))
-			),
-			bienvenida ? boton("Volver", null, 100, propia(BIENVENIDA)) : boton("Ahora no", null, 100, null), 2
+			descargas(), bienvenida ? boton("Volver", null, 100, propia(BIENVENIDA)) : boton("Ahora no", null, 100, null), 2
+		);
+	}
+
+	private static List<ActionButton> descargas() {
+		return List.of(
+			principal(boton("&a&lDescargar el launcher", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.LAUNCHER))),
+			boton("&fInstalar el modpack", "&7Abre minecraft.calvos.gg", 150, enlace(CalvosEnlaces.OTROS_LANZADORES))
+		);
+	}
+
+	/** Lo que se pierde sin nuestros mods al usar una función, con su foto. Cuándo sale lo decide {@link Necesita}. */
+	static void necesita(ServerPlayer j, Necesita.Experiencia e, String trae, String orden) {
+		Necesita.ofrecido(j);
+		List<DialogBody> cuerpo = new ArrayList<>();
+		if (VentanaDibujada.usa(j)) {
+			cuerpo.add(new PlainMessage(Marca.poner(Component.empty(), "foto=" + e.clave()), 320));
+		}
+		cuerpo.add(texto("&f" + trae + "\n&7Juega con &eCalvosCraft Launcher&7, que instala los mods por ti, o con el modpack."));
+		abrir(
+			j, e.titulo, true, DialogAction.CLOSE, cuerpo, List.of(), descargas(),
+			orden == null ? boton("Ahora no", null, 150, null) : boton("Continuar", null, 150, orden(orden)), 2
 		);
 	}
 
