@@ -103,7 +103,6 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PanelMochila.registrar();
 		PanelVestidor.registrar();
 		Contenedores.registrar();
-		Marcador.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
