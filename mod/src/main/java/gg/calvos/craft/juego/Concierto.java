@@ -19,6 +19,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
@@ -58,8 +60,6 @@ final class Concierto {
 	private static final int LENGUA = 45, ENTRE = 11;
 	/** Cuántos gestos por segundo se aceptan. */
 	private static final int CUOTA = 150;
-	/** En tics: lo que hay que quedarse en una nota al deslizarse para que la oiga quien no lleva el modpack. Si no, oiría una escala con todas las del camino. */
-	private static final int SE_QUEDA = 2;
 	/** La fuerza de quien toca sin el modpack, que no la elige, y lo que suena la mano izquierda de un acordeón al lado de la derecha. */
 	private static final byte FUERZA = 80;
 	private static final float IZQUIERDA = .55F;
@@ -67,6 +67,8 @@ final class Concierto {
 	private static final int REPITE = 4, SE_VE = 4, REDOBLE = 9, PITIDO = 10;
 	/** Cada cuántos tics vuelve a coger el teclado electrónico quien lo toca: así lo ve en sus manos también quien llega después. */
 	private static final int SUJETA = 40;
+	/** En tics: hasta cuánto después de la última nota se cuenta que alguien ha muerto tocando. */
+	private static final int AUN_TOCA = 40;
 	/** A partir de cuántos grados hacia arriba o hacia abajo se da con las dos manos. */
 	private static final float APARTA = 30;
 	/** Cómo mueve el brazo en cada golpe, para quien no lleva el modpack. */
@@ -76,8 +78,6 @@ final class Concierto {
 		final String clave;
 		/** La nota que suena, o -1; y, sin el modpack, lo que ha elegido con la vista o, en la percusión, los tics que lleva pulsado. */
 		int n = -1, elige = -1;
-		/** La nota a la que se está deslizando, o -1, y cuándo se dará por buena. */
-		int va = -1, llega;
 		/** Cuándo se suelta sola o baja el instrumento. */
 		int hasta;
 		/** Si la toca su propio juego, si la elige con la vista mientras mantiene pulsado y si es una muestra de la tienda, que solo oye quien la pide. */
@@ -93,6 +93,9 @@ final class Concierto {
 		Set<UUID> oyen = Set.of();
 		/** Cuándo llegó su último toque, en Bedrock. */
 		int toco = -SEGUIDO - 1;
+		/** La última nota que ha sonado, o -1. Si ha muerto tocando, cuántos tics hace, o -1; y por cuánto se multiplica entonces el tono de las grabaciones, que así también desafinan. */
+		int ultima = -1, cae = -1;
+		float tono = 1;
 
 		Musico(String clave) {
 			this.clave = clave;
@@ -107,6 +110,11 @@ final class Concierto {
 	}
 
 	static void registrar() {
+		ServerLivingEntityEvents.AFTER_DEATH.register((quien, fuente) -> {
+			if (quien instanceof ServerPlayer j) {
+				morir(j);
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(GestosPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> recibir(ctx.player(), p)));
 	}
 
@@ -121,6 +129,33 @@ final class Concierto {
 
 	private static int milesimas() {
 		return (int) (System.nanoTime() / 1_000_000);
+	}
+
+	/** Si ha muerto tocando, o nada más dejar de tocar, el instrumento acaba desafinando ({@link Desafina}). */
+	private static void morir(ServerPlayer j) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v == null || !v.propia && !v.vista || v.n < 0 && ahora() - v.visto > AUN_TOCA) {
+			return;
+		}
+		callar(j);
+		Musico m = new Musico(v.clave);
+		m.ultima = v.ultima;
+		m.cae = 0;
+		MUSICOS.put(j.getUUID(), m);
+	}
+
+	/** Un tic de eso. */
+	private static void desafinar(ServerPlayer j, Musico v) {
+		Timbre t = Timbre.de(v.clave);
+		if (j.isAlive() || v.cae > Desafina.DURA) {
+			callar(j);
+			return;
+		}
+		List<Gesto> gestos = Desafina.gestos(t, v.ultima, v.cae++);
+		if (!gestos.isEmpty()) {
+			v.tono = (float) Math.pow(2, gestos.getLast().dobla() / 1200.0);
+			sonar(j, v, gestos, ahora() * 50);
+		}
 	}
 
 	/** La hora de quien toca, en milésimas: la de su juego o, si el instrumento lo lleva el servidor, la de los tics. Quien le oye ordena lo que le llega por ella. */
@@ -275,7 +310,7 @@ final class Concierto {
 		int[] escala = t.aLaVista();
 		int n = escala[Feria.altura(j, escala.length)];
 		if (dice) {
-			j.sendSystemMessage(Texto.de("&e♪ &f" + Timbre.nombre(n) + (n >= Timbre.DO + 12 ? " &7agudo" : n < Timbre.DO ? " &7grave" : "") + Prueba.queda(j)), true);
+			j.sendSystemMessage(Texto.de("&e♪ &f" + Timbre.nombre(n) + (n >= t.desde() + 12 ? " &7agudo" : n < t.desde() ? " &7grave" : "") + Prueba.queda(j)), true);
 		}
 		return n;
 	}
@@ -392,19 +427,19 @@ final class Concierto {
 			gestos.add(new Gesto(0, Instrumento.SONIDO, (byte) Sintetizador.ELECTRICO, (byte) 0, (byte) 0));
 		}
 		int[] p = m.pasos(), o = m.otra();
-		int t = 0;
+		int t = 0, suyo = Timbre.de(clave).desde();
 		for (int i = 0; i < p.length; i += 2) {
 			int n = p[i], fin = t + p[i + 1];
 			if (n != Timbre.SILENCIO && fin == tic && teclas) {
-				gestos.addFirst(new Gesto(0, Instrumento.SUELTA, (byte) (Timbre.DO + n), (byte) 0, (byte) 0));
+				gestos.addFirst(new Gesto(0, Instrumento.SUELTA, (byte) (suyo + n), (byte) 0, (byte) 0));
 			}
 			if (n != Timbre.SILENCIO && t == tic) {
 				// Al soplar, las notas vecinas en parte débil van ligadas; con un fuelle, todas.
-				boolean ligada = v.n != Timbre.DO + n && (Timbre.de(clave).fuelle() || m.baile() != null || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
+				boolean ligada = v.n != suyo + n && (Timbre.de(clave).fuelle() || m.baile() != null || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
 				if (!teclas && v.n >= 0 && !ligada) {
 					gestos.add(calla(LENGUA));
 				}
-				gestos.add(nota(Timbre.DO + n));
+				gestos.add(nota(suyo + n));
 				v.hasta = ahora() + p[i + 1];
 			}
 			t = fin;
@@ -439,16 +474,17 @@ final class Concierto {
 	/** Los que lo oyen. @param con si llevan el modpack */
 	private static List<ServerPlayer> cerca(ServerPlayer j, Musico v, boolean con) {
 		float volumen = volumen(j);
-		List<ServerPlayer> todos = v.muestra ? List.of(j) : j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen)).toList();
+		// Quien ha muerto deja de estar en el mundo antes de que acabe de sonar lo suyo.
+		List<ServerPlayer> todos = v.muestra ? List.of(j)
+			: Stream.concat(j.isRemoved() ? Stream.of(j) : Stream.empty(), j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen))).distinct().toList();
 		return todos.stream().filter(q -> ServerPlayNetworking.canSend(q, GestosPayload.TYPE) == con).toList();
 	}
 
 	/** Una nota que empieza, o a la que se pasa desde otra: la grabación, para quien no lleva el modpack, y lo que se ve. */
 	private static void empieza(ServerPlayer j, Musico v, List<ServerPlayer> sin, int n, char letra, float volumen) {
 		Timbre t = Timbre.de(v.clave);
-		grabada(j, v, sin, t.sonido(n, letra), t.tono(n), volumen, n);
-		v.n = n;
-		v.va = -1;
+		grabada(j, v, sin, t.sonido(n, letra), t.tono(n) * v.tono, volumen, n);
+		v.n = v.ultima = n;
 		v.visto = ahora();
 		if (!v.muestra) {
 			seVe(j, v);
@@ -458,7 +494,7 @@ final class Concierto {
 		}
 	}
 
-	/** La grabación de una nota que viene de otra: se desliza hasta ella desde abajo o desde arriba. */
+	/** La grabación de una nota que sigue a otra sin soltar: viene de una más grave o de una más aguda. */
 	private static char liga(int antes, int n) {
 		return n < antes ? 'm' : 'l';
 	}
@@ -502,15 +538,8 @@ final class Concierto {
 			if (g.que() == Instrumento.CALLA && t.fuelle() && gestos.subList(i + 1, gestos.size()).stream().anyMatch(x -> x.que() == Instrumento.NOTA && !t.izquierda(x.n()))) {
 				// Una nota repetida: el fuelle no se para.
 				sigue = v.n >= 0;
-				v.n = v.va = -1;
+				v.n = -1;
 			} else if (cuerda || g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
-				if (!cuerda && v.propia && v.n >= 0 && t.manera() != Timbre.Manera.TECLAS) {
-					if (g.n() != v.va) {
-						v.va = g.n();
-						v.llega = ahora() + SE_QUEDA;
-					}
-					continue;
-				}
 				float suya = cuerda ? volumen * (v.clave.equals("electrica") ? .45F : .27F) * brio(g, 20) : volumen;
 				if (cuerda && v.visto == ahora()) {
 					// Otra cuerda del mismo rasgueo.
@@ -520,13 +549,11 @@ final class Concierto {
 				}
 				boolean ligada = (v.n >= 0 || sigue) && t.manera() == Timbre.Manera.SOPLO;
 				empieza(j, v, sin, g.n(), ligada ? liga(v.n, g.n()) : j.getRandom().nextBoolean() ? 'a' : 'b', suya);
-			} else if (g.que() == Instrumento.NOTA) {
-				v.va = -1;
 			} else if (g.que() == Instrumento.CALLA && v.n >= 0) {
 				if (t.manera() == Timbre.Manera.SOPLO) {
 					grabada(j, v, sin, t.sonido(v.n, 'c'), t.tono(v.n), volumen, -1);
 				}
-				v.n = v.va = -1;
+				v.n = -1;
 				v.suena = null;
 				if (v.propia) {
 					v.hasta = ahora() + BAJA;
@@ -637,7 +664,7 @@ final class Concierto {
 				j.level().sendParticles(q, ParticleTypes.NOTE, false, false, p.x, p.y + 0.5, p.z, 0, color / 24.0, 0, 0, 1);
 			}
 		}
-		if (!v.vista && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
+		if (!v.vista && v.cae < 0 && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
 			ponerAlDia(i);
@@ -707,6 +734,8 @@ final class Concierto {
 			Musico v = MUSICOS.get(id);
 			if (j == null) {
 				MUSICOS.remove(id);
+			} else if (v.cae >= 0) {
+				desafinar(j, v);
 			} else if (v.propia) {
 				boolean teclas = Timbre.de(v.clave).manera() == Timbre.Manera.TECLAS;
 				if (!j.isAlive() || !Feria.enMano(j, v.clave) || PianoDeCola.levantado(j)) {
@@ -723,8 +752,6 @@ final class Concierto {
 						j.stopUsingItem();
 					}
 					j.startUsingItem(Feria.manoCon(j, v.clave));
-				} else if (v.va >= 0 && ahora >= v.llega) {
-					empieza(j, v, cerca(j, v, false), v.va, liga(v.n, v.va), volumen(j));
 				}
 			} else if (v.vista && j.isAlive() && (Bedrock.es(j) ? ahora < v.hasta : j.isUsingItem()) && Feria.enMano(j, v.clave)) {
 				v.hasta = Math.max(v.hasta, ahora + 1);

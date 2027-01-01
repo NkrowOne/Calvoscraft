@@ -36,6 +36,8 @@ AVISOS = {
 # Con lo que avanza cada uno, en píxeles del juego.
 OBJETOS = {"error": ("barrier", 9), "evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9), "lugar": ("compass_16", 9), "novedades": ("firework_rocket", 8), "consejo": ("writable_book", 9)}
 VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda", "amparo", "vito", "lola", "fausto", "roque", "manoli"]
+# Detrás de los vecinos: Ivy con el casco de las actualizaciones (juego/Reinicio.java).
+CON_CASCO = "obras"
 # Los de juego/Caprichos.java, con el mismo color.
 TITULO = {
     "billar": ("Bola de billar", 0x8FD3FF), "frente": ("Frente infinita", 0xFFB27A), "champu": ("Sin champú", 0x8CF0C0),
@@ -105,10 +107,15 @@ def icono(nombre):
 
 
 def cara(nombre):
-    ruta = RAIZ / "herramientas/ivy_skin.png" if nombre == "ivy" else RES / f"calvoscraft/textures/entity/vecino_{nombre}.png"
+    ruta = RAIZ / "herramientas/ivy_skin.png" if nombre in ("ivy", CON_CASCO) else RES / f"calvoscraft/textures/entity/vecino_{nombre}.png"
     piel = Image.open(ruta).convert("RGBA")
     im = piel.crop((8, 8, 16, 16))
     im.alpha_composite(piel.crop((40, 8, 48, 16)))
+    if nombre == CON_CASCO:
+        casco = {"c": (255, 200, 40), "l": (255, 232, 130), "o": (206, 144, 20)}
+        for y, fila in enumerate((".clllc..", "cccllccc", "oooooooo")):
+            for x, c in enumerate(fila):
+                im.putpixel((x, y), (*casco[c], 255) if c in casco else (0, 0, 0, 0))
     return im
 
 
@@ -301,7 +308,7 @@ def main():
         proveedores.append({"type": "bitmap", "file": f"calvoscraft:font/chat/{archivo}.png", "ascent": sube, "height": alto, "chars": ["".join(chr(desde + i) for i in range(len(dibujos)))]})
 
     hoja("iconos", [(n, icono(n)) for n in AVISOS], ICONOS, 8, 7, "icono")
-    hoja("caras", [(n, cara(n)) for n in VECINOS], CARAS, 8, 7, "cara")
+    hoja("caras", [(n, cara(n)) for n in (*VECINOS, CON_CASCO)], CARAS, 8, 7, "cara")
     for i, (clave, (texto, color)) in enumerate(TITULO.items()):
         hoja(f"titulo_{clave}", [(clave, etiqueta(texto, color))], TITULOS + i, 8, 7, "titulo")
 
