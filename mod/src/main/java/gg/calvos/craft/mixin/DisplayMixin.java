@@ -1,6 +1,7 @@
 package gg.calvos.craft.mixin;
 
 import gg.calvos.craft.cliente.Directas;
+import gg.calvos.craft.cliente.Esqueletos;
 import gg.calvos.craft.cliente.Figuras;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
@@ -18,10 +19,11 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Solo en el juego, no en el servidor: cada figura recuerda su caja, desde dónde se ve y su último dibujo (ver Figuras). */
 @Mixin(Display.class)
-abstract class DisplayMixin extends Entity implements Figuras.Figura {
+abstract class DisplayMixin extends Entity implements Figuras.Figura, Esqueletos.Movida {
 	@Shadow
 	private AABB cullingBoundingBox;
 	@Shadow
@@ -38,6 +40,12 @@ abstract class DisplayMixin extends Entity implements Figuras.Figura {
 	private DisplayEntityRenderState calvoscraft$estado;
 	@Unique
 	private int calvoscraft$tic;
+
+	/** Si es parte de una criatura que se mueve aquí, y su estado, con la postura de cada fotograma. */
+	@Unique
+	private Esqueletos.Pieza calvoscraft$pieza;
+	@Unique
+	private Display.RenderState calvoscraft$movida, calvoscraft$deQuien;
 
 	private DisplayMixin(EntityType<?> tipo, Level nivel) {
 		super(tipo, nivel);
@@ -56,6 +64,34 @@ abstract class DisplayMixin extends Entity implements Figuras.Figura {
 		if (this.calvoscraft$medida) {
 			this.calvoscraft$medida = false;
 			Figuras.cambia();
+		}
+	}
+
+	@Override
+	public void calvoscraft$pieza(Esqueletos.Pieza p) {
+		this.calvoscraft$pieza = p;
+		this.calvoscraft$movida = null;
+		this.calvoscraft$estado = null;
+	}
+
+	@Inject(method = "renderState", at = @At("RETURN"), cancellable = true)
+	private void calvoscraft$postura(CallbackInfoReturnable<Display.RenderState> cir) {
+		Display.RenderState e = cir.getReturnValue();
+		Esqueletos.Pieza p = this.calvoscraft$pieza;
+		if (p == null || e == null) {
+			return;
+		}
+		if (this.calvoscraft$movida == null || this.calvoscraft$deQuien != e) {
+			this.calvoscraft$deQuien = e;
+			this.calvoscraft$movida = new Display.RenderState(x -> p.ahora(), e.billboardConstraints(), e.brightnessOverride(), e.shadowRadius(), e.shadowStrength(), e.glowColorOverride());
+		}
+		cir.setReturnValue(this.calvoscraft$movida);
+	}
+
+	@Inject(method = "calculateInterpolationProgress", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$avance(float parcial, CallbackInfoReturnable<Float> cir) {
+		if (this.calvoscraft$pieza != null) {
+			cir.setReturnValue(Esqueletos.Pieza.avance());
 		}
 	}
 

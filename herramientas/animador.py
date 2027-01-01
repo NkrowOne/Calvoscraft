@@ -12,7 +12,7 @@ Una `Figura` es un esqueleto: huesos con cualquier nombre, cada uno con su padre
 Medidas y giros, los de escultor.py: en píxeles, con `y` hacia arriba y la cara hacia `z` negativa; grados (x, y, z), aplicados en el orden z, x, y.
 
 **Gestos.** Posturas en momentos. Una postura dice lo que cambia cada hueso respecto al reposo: `(x, y, z)` en grados, `M(x, y, z)` si es la orientación respecto a la figura (un arma que apunta a un sitio)
-o `dict(giro=, sitio=, talla=)`. `"@pezuña0"` mueve el sitio donde pisa esa pata (con `dict(en=)` se dice el punto exacto) y vale también para las manos. Un hueso que no sale en una postura sigue de la anterior a la siguiente.
+o `dict(giro=, sitio=, talla=)`. En lo que cuelga, `peso=0` hace que siga su postura, como una bola que sale volando, y no la gravedad. `"@pezuña0"` mueve el sitio donde pisa esa pata (con `dict(en=)` se dice el punto exacto) y vale también para las manos. Un hueso que no sale en una postura sigue de la anterior a la siguiente.
 
     f.gesto("embiste", [(0, {}), (0.35, {"torso": (-14, 0, 0)}), (0.48, {"torso": (22, 0, 0)}, "golpe"), (0.9, {"torso": (0, 0, 0)})], marcas={"golpe": 0.48})
 
@@ -198,7 +198,7 @@ class Figura:
     def gesto(self, nombre, claves, marcas=None, bucle=False, entra=0.12, anda=0.0, ondas=1.0, mirada=1.0, agarra=None, retraso=None, suma=False, planta=None):
         """@param claves [(segundo, postura, curva)], la curva, si no es «suave» @param marcas momentos que lee el servidor: {"golpe": 0.42} @param entra lo que tarda en llegar desde lo que estuviera haciendo
         @param anda de 0 a 1, cuánto se ve la marcha mientras tanto (las patas dejan de estar plantadas) @param ondas, mirada lo mismo con las ondas y la mirada
-        @param agarra pie o mano -> (hueso, punto) o [(segundo, hueso, punto, cuánto)]: esa mano va cogida a ese punto @param retraso hueso -> segundos que llega tarde @param suma si se añade a lo que esté haciendo, como encajar un golpe
+        @param agarra pie o mano -> (hueso, punto) o [(segundo, hueso, punto, cuánto)]: esa mano va cogida a ese punto y pasa de uno a otro; con hueso None, el punto es de la figura @param retraso hueso -> segundos que llega tarde @param suma si se añade a lo que esté haciendo, como encajar un golpe
         @param planta si las patas que no se mencionan se quedan en el suelo; de serie, sí, salvo que se ande o se sume"""
         planta = not suma and anda < 0.5 if planta is None else planta
         self.gestos[nombre] = dict(claves=claves, marcas=marcas or {}, bucle=bucle, entra=entra, anda=anda, ondas=ondas, mirada=mirada, agarra=agarra or {}, retraso=retraso or {}, suma=suma, planta=planta)
@@ -238,7 +238,7 @@ class Figura:
         fin = claves[-1][0]
         for n, p in pistas.items():
             for que, l in p.items():
-                nada = 1.0 if que == "talla" else (0, 0, 0)
+                nada = 1.0 if que == "talla" else self.huesos[n]["cuelga"]["peso"] if que == "peso" else (0, 0, 0)
                 # Antes de la primera vez que se menciona está en reposo; después de la última, como quedó.
                 if l[0][0] > claves[0][0]:
                     l.insert(0, (claves[0][0], nada, "suave"))
@@ -305,7 +305,11 @@ class Figura:
                             self._dobla(p, q, t, pistas, agarra or {}, pasos or {}, reposo, salen, locales, donde, m, g, k, vuelve)
                             g = m @ locales[h][0]
                     if h in pesos:
-                        g = self._cae(pesos[h], d["cuelga"], donde, g, k, 1 / MUESTRAS, v == 0 and i == 0)
+                        c = d["cuelga"]
+                        if "peso" in pistas.get(h, {}):
+                            p = float(_numeros(pistas[h]["peso"], t, vuelve))
+                            c = {**c, "peso": p, "fuerza": c["fuerza"] * (1 + 7 * max(0, c["peso"] - p))}
+                        g = self._cae(pesos[h], c, donde, g, k, 1 / MUESTRAS, v == 0 and i == 0)
                         locales[h][0] = m.T @ g
                     salen[h] = donde, g, k * z
                 if v == vueltas - 1:
@@ -348,10 +352,15 @@ class Figura:
         if pie in agarra:
             l = agarra[pie] if isinstance(agarra[pie], list) else [(0, *agarra[pie], 1.0)]
             i = max([x for x in range(len(l)) if l[x][0] <= t] or [0])
-            c = l[i]
-            cuanto = float(_numeros([(x[0], x[3], "suave") for x in l], t, False)) if len(l) > 1 else c[3]
-            o, r, e = salen[c[1]]
-            va = o + r @ np.array(c[2], float) * e
+            j = min(i + 1, len(l) - 1)
+
+            def punto(c):
+                o, r, e = salen[c[1]] if c[1] else (np.zeros(3), np.eye(3), 1.0)
+                return o + r @ np.array(c[2], float) * e
+
+            u = 0.0 if i == j else _llega(min(1.0, max(0.0, (t - l[i][0]) / (l[j][0] - l[i][0]))), "suave")
+            cuanto = l[i][3] + (l[j][3] - l[i][3]) * u
+            va = punto(l[i]) * (1 - u) + punto(l[j]) * u
             mira = None
         # Dónde estaría sin doblar nada, por si solo va cogido a medias.
         suelto = donde + g @ (a + locales[pierna][0] @ b)
@@ -498,7 +507,7 @@ class Figura:
         return f
 
     # --- Vista previa ----------------------------------------------------------------------------------------------------
-    def ver(self, modelos, carpeta, escena=None, gestos=None, t=6.0, medida=(420, 500), centro=None, giro_y=28, fps=30, hojas=True):
+    def ver(self, modelos, carpeta, escena=None, gestos=None, t=5.2, medida=(520, 500), centro=None, giro_y=28, fps=30, hojas=True):
         """Un vídeo y una hoja de fotogramas por gesto. @param modelos modelo -> lista de caras de un Liso ya tallado @param gestos cuáles; también valen «anda», «lado» y «giro»"""
         from PIL import Image
 
@@ -507,7 +516,7 @@ class Figura:
         carpeta = Path(carpeta)
         carpeta.mkdir(parents=True, exist_ok=True)
         cam = Camara({n: Modelo(c) for n, c in modelos.items()})
-        centro = centro or (0, self.alto * 16 / self.escala / 2 * 0.95, 0)
+        centro = centro or (0, self.alto * 16 / self.escala / 2 * 1.08, 0)
         for g in gestos or [*self.gestos, *dict.fromkeys(m["rumbo"] for m in self.marchas)]:
             v, fotos = Viva(self), []
             marcha = next((m for m in self.marchas if m["rumbo"] == g), None)
@@ -625,9 +634,10 @@ class Viva:
             e[o["hueso"], o["canal"]] += p * o["amplitud"] * math.sin(2 * math.pi * (o["hz"] * self.t + o["fase"]))
         for q, s in zip(self.d["muelles"], self.muelles):
             meta = max(-q["tope"], min(q["tope"], q["frente"] * v["frente"] + q["lado"] * v["lado"] + q["giro"] * v["giro"] / 100 + q["sube"] * self.sube))
-            for _ in range(2):
-                s[1] += (q["fuerza"] * (meta - s[0]) - q["freno"] * s[1]) * dt / 2
-                s[0] += s[1] * dt / 2
+            pasos = max(2, math.ceil(dt / 0.02))
+            for _ in range(pasos):
+                s[1] += (q["fuerza"] * (meta - s[0]) - q["freno"] * s[1]) * dt / pasos
+                s[0] += s[1] * dt / pasos
             e[q["hueso"], q["canal"]] += s[0]
         for q in self.d["mirada"]:
             e[q["hueso"], 0] += max(-q["tope"][0], min(q["tope"][0], self.mirada[1] * q["parte"])) * self.capas[2]

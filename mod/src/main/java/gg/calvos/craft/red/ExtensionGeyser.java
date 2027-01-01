@@ -89,7 +89,9 @@ public final class ExtensionGeyser implements Extension {
 		}
 		this.decimal(e, "obra_juguete", "cabeceo", 90);
 		for (Esbirro.Quien q : Esbirro.Quien.values()) {
-			this.entera(e, q.tipo(), "gesto", 15);
+			this.entera(e, q.tipo(), "gesto", 63);
+			this.entera(e, q.tipo(), "golpe", 3);
+			this.decimal(e, q.tipo(), "ritmo", 4);
 		}
 		this.entera(e, "cielo", "cual", 7);
 		this.entera(e, "mueble", "cual", 4095); // Por encima del tope, Geyser deja el tope: todos saldrían con la misma figura.
