@@ -11,7 +11,8 @@ import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.vertex.VertexFormatElement;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.mixin.BufferBuilderAccessor;
-import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -32,21 +33,27 @@ import org.lwjgl.system.MemoryUtil;
  * Aquí se calculan una vez, con el mismo código del juego (y de Sodium e Iris, si están), y después se copian enteras: solo cambian el lugar y hacia dónde miran.
  */
 public final class Mallas {
-	/** Con menos caras no compensa. */
+	/** Con menos caras no compensa, salvo en una criatura: sus piezas van todas juntas. */
 	private static final int MINIMO = 12;
+	/** Lo que se dedica en cada fotograma, como mucho, a preparar criaturas que acaban de llegar: la cuarta parte de lo que dura, entre estos dos topes, en nanosegundos. */
+	private static final long PLAZO = 2_000_000, PLAZO_LENTO = 10_000_000;
 	/** Lo que dura una que no se dibuja, en milisegundos: con sitio de sobra, un minuto, para no rehacerla al darse la vuelta. Y cuánta memoria pueden ocupar entre todas. */
 	private static final long CADUCA = 60_000, CON_PRISA = 5000, TOPE = 128L << 20;
 	/** Una pieza que hay que dibujar como siempre. */
-	private static final Malla NADA = new Malla(List.of(), List.of(), 0, 0, 0, 0);
+	private static final Malla NADA = new Malla(List.of(), List.of(), null, 0, 0, 0);
 
 	private static final Map<Clave, Malla> TODAS = new HashMap<>();
-	private static long ocupan, repaso, hora;
+	private static long ocupan, repaso, hora, empezo, plazo, gastado;
 
 	private Mallas() {}
 
 	/** Una vez por fotograma. */
 	static void fotograma() {
 		hora = System.currentTimeMillis();
+		long ahora = System.nanoTime();
+		plazo = Math.clamp((ahora - empezo) / 4, PLAZO, PLAZO_LENTO);
+		empezo = ahora;
+		gastado = 0;
 	}
 
 	/** La hora de este fotograma. */
@@ -57,9 +64,14 @@ public final class Mallas {
 	/** @param destino dónde se escribe cada clase de dibujo. @return si la ha puesto; si no, la dibuja el juego */
 	public static boolean poner(ItemFeatureRenderer.Submit s, Function<RenderType, VertexConsumer> destino) {
 		List<BakedQuad> caras = s.quads();
-		if (caras.size() < MINIMO || s.foilType() != ItemStackRenderState.FoilType.NONE) {
+		Esqueletos.Pieza pieza = Directas.pieza(s);
+		if (caras.size() < (pieza == null ? MINIMO : 1) || s.foilType() != ItemStackRenderState.FoilType.NONE) {
 			return false;
 		}
+		if (pieza != null && pieza.lleva()) {
+			return pieza.dibujar(destino);
+		}
+		boolean llega = pieza != null && pieza.llega();
 		Matrix4f m = s.pose().pose();
 		float escala = escala(m);
 		if (escala <= 0 || !(destino.apply(caras.getFirst().materialInfo().itemRenderType()) instanceof BufferBuilder primero)) {
@@ -78,15 +90,28 @@ public final class Mallas {
 			if (ocupan > TOPE) {
 				return false;
 			}
+			if (llega && gastado > plazo) {
+				pieza.falta();
+				return true;
+			}
+			long antes = System.nanoTime();
 			malla = hacer(s, formato);
+			gastado += System.nanoTime() - antes;
 			if (malla == NADA) {
-				malla = new Malla(List.of(), List.of(), 0, 0, 0, 0);
+				malla = new Malla(List.of(), List.of(), null, 0, 0, 0);
 			}
 			TODAS.put(clave.fija(), malla);
 		}
 		malla.viva(ahora);
 		if (malla.tramos.isEmpty()) {
-			return false;
+			return llega;
+		}
+		if (pieza != null) {
+			pieza.apuntar(malla);
+			if (!llega) {
+				mover(malla, m, pieza.natural(), destino);
+			}
+			return true;
 		}
 		if (Fijas.poner(malla, m, escala, formato)) {
 			Directas.fija(s, malla, Fijas.ultima());
@@ -98,8 +123,28 @@ public final class Mallas {
 		return true;
 	}
 
+	/** Dibuja una pieza de una criatura donde toca en este fotograma. @param natural su tamaño cuando ningún gesto la encoge ni la estira @return si sus vértices siguen siendo como los que se piden */
+	static boolean mover(Malla malla, Matrix4f m, float natural, Function<RenderType, VertexConsumer> destino) {
+		float escala = escala(m);
+		if (escala <= 0) {
+			return true; // Encogida del todo.
+		}
+		for (int i = 0; i < malla.tramos.size(); i++) {
+			Tramo t = malla.tramos.get(i);
+			BufferBuilder b = (BufferBuilder) destino.apply(t.clase);
+			if (((BufferBuilderAccessor) b).calvoscraft$formato() != malla.formato) {
+				return false;
+			}
+			if (i == 0 && Fijas.mover(malla, m, natural, malla.formato)) {
+				return true;
+			}
+			malla.copiar(t, b, m, escala);
+		}
+		return true;
+	}
+
 	/** Cuánto amplía; 0 si además deforma o da la vuelta, que no vale. */
-	private static float escala(Matrix4f m) {
+	static float escala(Matrix4f m) {
 		float a = m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02(), b = m.m10() * m.m10() + m.m11() * m.m11() + m.m12() * m.m12(), c = m.m20() * m.m20() + m.m21() * m.m21() + m.m22() * m.m22();
 		float poco = a * 1e-3F;
 		boolean vale = Math.abs(a - b) < poco && Math.abs(a - c) < poco && Math.abs(m.m00() * m.m10() + m.m01() * m.m11() + m.m02() * m.m12()) < poco
@@ -166,7 +211,7 @@ public final class Mallas {
 		}
 		long bytes = tramos.stream().mapToLong(t -> (long) t.vertices * tamano).sum();
 		ocupan += bytes;
-		return new Malla(tramos, animadas, tamano, donde, normal, tangente);
+		return new Malla(tramos, animadas, formato, donde, normal, tangente);
 	}
 
 	private static Malla soltar(List<Tramo> tramos) {
@@ -205,50 +250,39 @@ public final class Mallas {
 
 	/**
 	 * Caras seguidas de la misma clase.
-	 * @param datos los vértices tal como los quiere la gráfica @param sitios su lugar en el modelo @param rumbos cada pareja distinta de normal y tangente @param rumbo cuál lleva cada cara o, si es suave, cada vértice
+	 * @param datos los vértices tal como los quiere la gráfica @param sitios su lugar en el modelo @param rumbos cada dirección distinta @param normales cuál es la normal de cada cara o, si es suave, de cada vértice @param tangentes cuál es la tangente de cada cara
 	 */
-	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, short[] rumbo, boolean suave) {
+	record Tramo(RenderType clase, long datos, int vertices, float[] sitios, int[] rumbos, short[] normales, short[] tangentes, boolean suave) {
 		static Tramo de(RenderType clase, long origen, int vertices, int tamano, int donde, int normal, int tangente, boolean suave) {
 			float[] sitios = new float[vertices * 3];
-			short[] rumbo = new short[suave ? vertices : vertices / 4];
-			int[] rumbos = new int[8];
-			Long2IntOpenHashMap vistos = new Long2IntOpenHashMap();
+			short[] normales = new short[suave ? vertices : vertices / 4], tangentes = new short[vertices / 4];
+			IntArrayList rumbos = new IntArrayList();
+			Int2IntOpenHashMap vistos = new Int2IntOpenHashMap();
 			vistos.defaultReturnValue(-1);
-			long antes = 0;
-			int cual = -1;
 			for (int v = 0; v < vertices; v++) {
 				long p = origen + (long) v * tamano;
 				for (int k = 0; k < 3; k++) {
 					sitios[v * 3 + k] = MemoryUtil.memGetFloat(p + donde + k * 4);
 				}
-				int n = normal < 0 ? 0 : MemoryUtil.memGetInt(p + normal), t = tangente < 0 ? 0 : MemoryUtil.memGetInt(p + tangente);
-				long rumboDe = (long) n << 32 | t & 0xFFFFFFFFL;
-				// Casi siempre es el mismo que el del vértice anterior.
-				if (cual < 0 || rumboDe != antes) {
-					antes = rumboDe;
-					cual = vistos.get(rumboDe);
-				}
-				if (cual < 0) {
-					cual = vistos.size();
-					if (cual > Short.MAX_VALUE) {
-						return null;
-					}
-					vistos.put(rumboDe, cual);
-					if (cual * 2 == rumbos.length) {
-						rumbos = Arrays.copyOf(rumbos, cual * 4);
-					}
-					rumbos[cual * 2] = n;
-					rumbos[cual * 2 + 1] = t;
-				}
-				if (!suave && v % 4 > 0 && rumbo[v / 4] != cual) {
+				short n = normal < 0 ? 0 : cual(MemoryUtil.memGetInt(p + normal), vistos, rumbos), t = tangente < 0 ? 0 : cual(MemoryUtil.memGetInt(p + tangente), vistos, rumbos);
+				if (v % 4 > 0 && (tangentes[v / 4] != t || !suave && normales[v / 4] != n) || rumbos.size() > Short.MAX_VALUE) {
 					return null;
 				}
-				rumbo[suave ? v : v / 4] = (short) cual;
+				normales[suave ? v : v / 4] = n;
+				tangentes[v / 4] = t;
 			}
-			rumbos = Arrays.copyOf(rumbos, vistos.size() * 2);
 			long bytes = (long) vertices * tamano, datos = MemoryUtil.nmemAllocChecked(bytes);
 			MemoryUtil.memCopy(origen, datos, bytes);
-			return new Tramo(clase, datos, vertices, sitios, rumbos, rumbo, suave);
+			return new Tramo(clase, datos, vertices, sitios, rumbos.toIntArray(), normales, tangentes, suave);
+		}
+
+		private static short cual(int rumbo, Int2IntOpenHashMap vistos, IntArrayList rumbos) {
+			int n = vistos.putIfAbsent(rumbo, rumbos.size());
+			if (n < 0) {
+				n = rumbos.size();
+				rumbos.add(rumbo);
+			}
+			return (short) n;
 		}
 	}
 
@@ -258,22 +292,39 @@ public final class Mallas {
 		private final List<TextureAtlasSprite> animadas;
 		/** Dónde se la ha visto quieta (ver Fijas). */
 		final List<Fijas.Puesta> puestas = new ArrayList<>();
-		/** La misma, guardada sin colocar porque no para, y cuántas veces se ha movido. */
-		Fijas.Puesta suelta;
+		/** La misma, guardada sin colocar porque no para, una por tamaño; y cuántas veces se ha movido. */
+		final List<Fijas.Puesta> sueltas = new ArrayList<>(0);
 		int movida;
+		/** Cómo son sus vértices: con sombreadores llevan más datos. */
+		private final VertexFormat formato;
+		private final boolean sombreadores = Sombreadores.puestos();
+		/** Si ya se han borrado sus vértices. */
+		boolean borrada;
 		/** Si puede quedarse en la gráfica. */
 		static final byte SIN_MIRAR = 0, SI = 1, NO = 2;
 		byte fija;
 		private final int tamano, donde, normal, tangente;
 		long vista;
+		/** Donde se dejan las direcciones de la pieza que se está escribiendo. Solo las usa el hilo de dibujo. */
+		private static int[] giradas = new int[4096];
 
-		Malla(List<Tramo> tramos, List<TextureAtlasSprite> animadas, int tamano, int donde, int normal, int tangente) {
+		Malla(List<Tramo> tramos, List<TextureAtlasSprite> animadas, VertexFormat formato, int donde, int normal, int tangente) {
 			this.tramos = tramos;
 			this.animadas = animadas;
-			this.tamano = tamano;
+			this.formato = formato;
+			this.tamano = formato == null ? 0 : formato.getVertexSize();
 			this.donde = donde;
 			this.normal = normal;
 			this.tangente = tangente;
+		}
+
+		/** Se va a dibujar en este fotograma. @return si sigue entera y no se han puesto o quitado los sombreadores desde que se hizo */
+		boolean vale() {
+			if (this.borrada || this.tramos.isEmpty() || this.sombreadores != Sombreadores.puestos()) {
+				return false;
+			}
+			this.viva(hora);
+			return true;
 		}
 
 		/** Se dibuja en este fotograma. */
@@ -288,6 +339,7 @@ public final class Mallas {
 			if (this.vista >= antesDe) {
 				return false;
 			}
+			this.borrada = true;
 			for (Tramo t : this.tramos) {
 				ocupan -= (long) t.vertices * this.tamano;
 				MemoryUtil.nmemFree(t.datos);
@@ -318,36 +370,44 @@ public final class Mallas {
 		void escribir(Tramo t, long p, Matrix4f m, float escala) {
 			MemoryUtil.memCopy(t.datos, p, (long) t.vertices * this.tamano);
 			float xx = m.m00(), xy = m.m01(), xz = m.m02(), yx = m.m10(), yy = m.m11(), yz = m.m12(), zx = m.m20(), zy = m.m21(), zz = m.m22(), ox = m.m30(), oy = m.m31(), oz = m.m32();
-			int[] rumbos = new int[t.rumbos.length];
-			for (int i = 0; i < rumbos.length; i++) {
-				rumbos[i] = girar(t.rumbos[i], m, escala);
-			}
+			int[] rumbos = girar(t.rumbos, m, escala);
 			float[] s = t.sitios;
-			for (int c = 0, k = 0, cada = t.suave ? 1 : 4; c < t.rumbo.length; c++) {
-				int r = t.rumbo[c] * 2, n = rumbos[r], g = rumbos[r + 1];
-				for (int v = 0; v < cada; v++, k += 3, p += this.tamano) {
-					float x = s[k], y = s[k + 1], z = s[k + 2];
-					MemoryUtil.memPutFloat(p + this.donde, xx * x + yx * y + zx * z + ox);
-					MemoryUtil.memPutFloat(p + this.donde + 4, xy * x + yy * y + zy * z + oy);
-					MemoryUtil.memPutFloat(p + this.donde + 8, xz * x + yz * y + zz * z + oz);
-					if (this.normal >= 0) {
-						MemoryUtil.memPutInt(p + this.normal, n);
-					}
-					if (this.tangente >= 0) {
-						MemoryUtil.memPutInt(p + this.tangente, g);
-					}
+			short[] normales = t.normales, tangentes = t.tangentes;
+			for (int v = 0, k = 0, cada = t.suave ? 0 : 2; v < t.vertices; v++, k += 3, p += this.tamano) {
+				float x = s[k], y = s[k + 1], z = s[k + 2];
+				MemoryUtil.memPutFloat(p + this.donde, xx * x + yx * y + zx * z + ox);
+				MemoryUtil.memPutFloat(p + this.donde + 4, xy * x + yy * y + zy * z + oy);
+				MemoryUtil.memPutFloat(p + this.donde + 8, xz * x + yz * y + zz * z + oz);
+				if (this.normal >= 0) {
+					MemoryUtil.memPutInt(p + this.normal, rumbos[normales[v >> cada]]);
+				}
+				if (this.tangente >= 0) {
+					MemoryUtil.memPutInt(p + this.tangente, rumbos[tangentes[v >> 2]]);
 				}
 			}
 		}
 
-		/** Una dirección guardada en tres bytes, girada con la pieza; el cuarto se queda como está. */
-		private static int girar(int d, Matrix4f m, float escala) {
-			float x = (byte) d / (127 * escala), y = (byte) (d >> 8) / (127 * escala), z = (byte) (d >> 16) / (127 * escala);
-			return octeto(m.m00() * x + m.m10() * y + m.m20() * z) | octeto(m.m01() * x + m.m11() * y + m.m21() * z) << 8 | octeto(m.m02() * x + m.m12() * y + m.m22() * z) << 16 | d & 0xFF000000;
+		/**
+		 * Gira con la pieza unas direcciones guardadas en tres bytes; el cuarto se queda como está.
+		 * Las figuras con luz suave llevan una distinta en casi cada vértice: con números enteros cuesta varias veces menos que con decimales.
+		 */
+		private static int[] girar(int[] de, Matrix4f m, float escala) {
+			int[] a = giradas;
+			if (a.length < de.length) {
+				giradas = a = new int[de.length * 2];
+			}
+			float uno = (1 << 16) / escala;
+			int xx = Math.round(m.m00() * uno), xy = Math.round(m.m01() * uno), xz = Math.round(m.m02() * uno), yx = Math.round(m.m10() * uno), yy = Math.round(m.m11() * uno), yz = Math.round(m.m12() * uno),
+				zx = Math.round(m.m20() * uno), zy = Math.round(m.m21() * uno), zz = Math.round(m.m22() * uno);
+			for (int i = 0; i < de.length; i++) {
+				int d = de[i], x = (byte) d, y = (byte) (d >> 8), z = (byte) (d >> 16);
+				a[i] = octeto(xx * x + yx * y + zx * z) | octeto(xy * x + yy * y + zy * z) << 8 | octeto(xz * x + yz * y + zz * z) << 16 | d & 0xFF000000;
+			}
+			return a;
 		}
 
-		private static int octeto(float v) {
-			return Math.round(Math.clamp(v, -1, 1) * 127) & 0xFF;
+		private static int octeto(int v) {
+			return Math.max(-127, Math.min(127, v + (1 << 15) >> 16)) & 0xFF;
 		}
 	}
 }

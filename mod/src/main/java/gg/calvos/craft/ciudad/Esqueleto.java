@@ -3,12 +3,19 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.CalvosCraft;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -84,6 +91,18 @@ public final class Esqueleto {
 		return TODOS.computeIfAbsent(nombre, n -> new Esqueleto(n, Boceto.json("esqueletos/" + n + ".json")));
 	}
 
+	/** Los lee todos en otro hilo, al arrancar: el primero tarda 20 ms, y si no sería al aparecer la criatura. */
+	public static void adelantar() {
+		Path carpeta = FabricLoader.getInstance().getModContainer(CalvosCraft.ID).flatMap(m -> m.findPath("calvoscraft/esqueletos")).orElseThrow();
+		Util.nonCriticalIoPool().execute(() -> {
+			try (Stream<Path> todos = Files.list(carpeta)) {
+				todos.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json")).forEach(n -> de(n.substring(0, n.length() - 5)));
+			} catch (IOException e) {
+				CalvosCraft.LOG.warn("No se pueden adelantar los esqueletos", e);
+			}
+		});
+	}
+
 	private Esqueleto(String nombre, JsonObject o) {
 		this.nombre = nombre;
 		this.escala = o.get("escala").getAsFloat();
@@ -141,7 +160,7 @@ public final class Esqueleto {
 		}).toArray(Mirada[]::new);
 	}
 
-	private static java.util.stream.Stream<JsonObject> lista(JsonObject o, String cual) {
+	private static Stream<JsonObject> lista(JsonObject o, String cual) {
 		return o.getAsJsonArray(cual).asList().stream().map(JsonElement::getAsJsonObject);
 	}
 
