@@ -495,7 +495,7 @@ enum Estacion {
 		/** Con barra, la lista se corre para dejarle sitio; sin ella, va en el centro de su hueco. */
 		@Override
 		int correLista(Recipiente r) {
-			return formas(r) > CABEN ? -8 : 0;
+			return formas(r) > CABEN ? -6 : 0;
 		}
 
 		@Override
@@ -510,11 +510,11 @@ enum Estacion {
 			boolean listo = r.hueco(1).hasItem();
 			int formas = formas(r);
 			r.texto("gruesa_13", "Bloque", 7.5F, 27, r.tinte.rotulo);
-			r.hueco(42, 12.5F, 83, 57, 3.2F);
+			r.hueco(42, 12.5F, 83, 59, 3.2F);
 			r.flecha(127.5F, 37, 12, 8, listo ? 1 : 0);
 			r.resultado(155, 41, 26, listo);
 			if (formas > CABEN) {
-				r.carril(111, 14.5F, 53);
+				r.carril(111, 14.5F, 55);
 			} else if (formas == 0) {
 				r.aviso(83.5F, 41, 76, "Aquí aparecen", "las formas");
 			}
@@ -527,7 +527,9 @@ enum Estacion {
 
 		@Override
 		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
-			return r.hueco(0).hasItem() && lista(r, g, q, x, y, w, h) || super.pieza(r, g, q, x, y, w, h);
+			// El mando del juego recorre 41 puntos y se saldría del carril, que tiene 39.
+			int baja = q.contains("/scroller") ? y - Math.round((y - r.y0 - 15) * 2 / 41F) : y;
+			return r.hueco(0).hasItem() && lista(r, g, q, x, baja, w, h) || super.pieza(r, g, q, x, y, w, h);
 		}
 
 		@Override
@@ -547,7 +549,7 @@ enum Estacion {
 		/** Para que quepa el nombre de cada casilla y, sin barra, para que los dibujos vayan en el centro de su recuadro. */
 		@Override
 		int correLista(Recipiente r) {
-			return dibujos(r).size() > 16 ? 8 : 15;
+			return dibujos(r).size() > 16 ? 10 : 15;
 		}
 
 		private static List<Holder<BannerPattern>> dibujos(Recipiente r) {
@@ -1486,7 +1488,7 @@ enum Estacion {
 	/** Cuando la receta elegida en el libro se ve sobre las casillas. */
 	private static final String FALTA_ALGO = "!Te falta lo señalado en rojo";
 	/** Lo que se ve, de 0 a 255, el dibujo de lo que va en una casilla vacía. */
-	private static final int FANTASMA = 170;
+	private static final int FANTASMA = 200;
 	/** Cuánto van a la derecha, respecto a los de Minecraft, las casillas y la flecha de los hornos: así quedan en el centro. */
 	private static final int CORRE_HORNO = 13;
 	/** Las que Minecraft no titula con el nombre de su bloque, sino con lo que hacen: «Reparar y renombrar». */
@@ -1740,7 +1742,8 @@ enum Estacion {
 	private static boolean lista(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
 		if (q.contains("/scroller")) {
 			if (!q.endsWith("_disabled")) {
-				Recipiente.mando(g, r.tinte, x, y, w, h, true);
+				// Dos puntos a la izquierda de donde se pulsa: así la barra queda a la misma distancia de la lista que del borde.
+				Recipiente.mando(g, r.tinte, x - 2, y, w, h, true);
 			}
 			return true;
 		}

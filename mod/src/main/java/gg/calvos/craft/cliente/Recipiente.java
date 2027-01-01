@@ -43,7 +43,7 @@ public final class Recipiente {
 	static final int LADO = 4, CABECERA = 26, AIRE = 6, FONDO = 11;
 	/** Los márgenes de dentro: donde empiezan y acaban las nueve columnas. */
 	static final float IZQUIERDA = 7.5F, DERECHA = 168.5F;
-	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38, FALTA = 0xFFFFA99C, FALTA_LETRA = 0xFFFFC2B8, BIEN = 0xFF9BF0B4;
+	static final int BLANCO = VentanaPropia.BLANCO, ORO = 0xFFFFD262, ORO2 = 0xFFF2AE38, FALTA = 0xFFFFA99C, FALTA_LETRA = 0xFFFFCEC6, BIEN = 0xFF9BF0B4;
 	/** Lo que se ve el filo de las casillas: más en la parte de arriba, que es más clara, para que se distingan igual en las dos. */
 	static final int FILO = 168, FILO_BAJO = 96;
 	private static final Map<Slot, int[]> ORIGEN = new WeakHashMap<>();

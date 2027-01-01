@@ -4,6 +4,7 @@ import eu.pb4.polydex.api.v1.recipe.PolydexCategory;
 import eu.pb4.polydex.api.v1.recipe.PolydexPage;
 import eu.pb4.polydex.api.v1.recipe.PolydexPageUtils;
 import eu.pb4.sgui.api.SlotHolder;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.Arrays;
@@ -24,8 +25,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.crafting.RecipeInput;
 
 /** La olla, las estanterías, el buzón, el cubo de basura y la mesa de carpintería llevan en el título el dibujo de su mod: aquí se cambia por el nuestro (herramientas/generar_ventanas_mods.py). */
 public final class VentanasDeMods {
@@ -55,20 +57,31 @@ public final class VentanasDeMods {
 		return Arrays.stream(INGREDIENTES).mapToObj(olla::getCustomSlot).filter(s -> s != null && s.hasItem()).map(s -> s.getItem().getItem()).toList();
 	}
 
-	/** El nombre del plato que sale de esos ingredientes, o que no sale ninguno; null si no hay nada en la olla. Cuenta los ingredientes como los cuenta el mod: uno de cada hueco. */
+	/** El nombre del plato que sale de esos ingredientes, o que no sale ninguno; null si no hay nada en la olla o no se puede saber. Cuenta los ingredientes como los cuenta el mod: uno de cada hueco. */
 	public static Component plato(ServerLevel mundo, List<Item> dentro) {
 		if (dentro.isEmpty()) {
 			return null;
 		}
 		StackedItemContents lleva = new StackedItemContents();
 		dentro.forEach(i -> lleva.accountStack(new ItemStack(i)));
-		for (RecipeHolder<?> r : mundo.recipeAccess().getRecipes()) {
-			if (COCINAR.equals(BuiltInRegistries.RECIPE_TYPE.getKey(r.value().getType())) && r.value().placementInfo().ingredients().size() == dentro.size() && lleva.canCraft(r.value(), null)) {
-				ItemStack sale = r.value().display().getFirst().result().resolveForFirstStack(SlotDisplayContext.fromLevel(mundo));
-				return Marca.poner(sale.getHoverName().copy().withStyle(s -> s.withItalic(false)), "plato=1");
+		try {
+			for (RecipeHolder<?> r : mundo.recipeAccess().getRecipes()) {
+				if (COCINAR.equals(BuiltInRegistries.RECIPE_TYPE.getKey(r.value().getType())) && r.value().placementInfo().ingredients().size() == dentro.size() && lleva.canCraft(r.value(), null)) {
+					return Marca.poner(hecho(r.value()).getHoverName().copy().withStyle(s -> s.withItalic(false)), "plato=1");
+				}
 			}
+		} catch (RuntimeException e) {
+			// El nombre del plato es un añadido nuestro: si el mod cambia, la olla tiene que abrirse igual.
+			CalvosCraft.LOG.warn("No se puede saber qué plato sale de la olla", e);
+			return null;
 		}
 		return Marca.poner(Component.literal("Esta combinación no tiene receta").withStyle(s -> s.withItalic(false)), "plato=0");
+	}
+
+	/** Lo que sale de una receta de la olla. No se puede mirar en lo que la receta enseña en el libro, que aquí está vacío; y para decirlo, esta no necesita saber qué hay dentro. */
+	@SuppressWarnings("unchecked")
+	private static ItemStack hecho(Recipe<?> r) {
+		return ((Recipe<RecipeInput>) r).assemble(null);
 	}
 
 	/** Lo que pone el dibujo delante del título, o lo de siempre si no es uno de esos. */
