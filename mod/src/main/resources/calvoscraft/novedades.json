@@ -207,7 +207,11 @@
        "texto": "El teclado tiene cuatro sonidos: piano eléctrico, solista, órgano y cuerdas. Arrastra con el botón derecho del ratón para doblar la nota.",
        "solo": "java"
       },
-      "Los instrumentos que ya tenías también se ven en las manos al tocarlos."
+      "Los instrumentos que ya tenías también se ven en las manos al tocarlos.",
+      {
+       "texto": "Cada toque en la pantalla es ahora una nota, un acorde o un golpe.",
+       "solo": "bedrock"
+      }
      ]
     },
     {
