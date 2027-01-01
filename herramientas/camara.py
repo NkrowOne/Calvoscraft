@@ -11,8 +11,8 @@ FONDO = (138, 178, 232)
 
 
 @numba.njit(cache=True, parallel=True)
-def _pinta(alto, ancho, tira, q, tx, ty, tw, th, hoja, fondo):
-    """q: por cara, esquina y los dos lados, ya en la pantalla (x, y, fondo). Cada hilo, su franja."""
+def _pinta(alto, ancho, tira, q, tx, ty, tw, th, hoja, fondo, luz):
+    """q: por cara, esquina y los dos lados, ya en la pantalla (x, y, fondo). luz: la de sus esquinas. Cada hilo, su franja."""
     im, z = np.empty((alto, ancho, 3), np.uint8), np.full((alto, ancho), 1e9, np.float32)
     n = (alto + tira - 1) // tira
     for f in numba.prange(n):
@@ -42,8 +42,16 @@ def _pinta(alto, ancho, tira, q, tx, ty, tw, th, hoja, fondo):
                     if hoja[t, s, 3] < 26:
                         continue
                     z[y, x] = k
-                    im[y, x, 0], im[y, x, 1], im[y, x, 2] = hoja[t, s, 0], hoja[t, s, 1], hoja[t, s, 2]
+                    # Como la gráfica: cada cara, en dos triángulos.
+                    w = luz[i, 0] + (b * (luz[i, 2] - luz[i, 0]) + a * (luz[i, 3] - luz[i, 2]) if b >= a else a * (luz[i, 1] - luz[i, 0]) + b * (luz[i, 3] - luz[i, 1]))
+                    im[y, x, 0], im[y, x, 1], im[y, x, 2] = np.uint8(hoja[t, s, 0] * w), np.uint8(hoja[t, s, 1] * w), np.uint8(hoja[t, s, 2] * w)
     return im
+
+
+def luz_del_juego(n):
+    """Lo que alumbra el juego a lo que mira hacia ahí: dos luces altas, una por delante y otra por detrás."""
+    a, b = np.array((0.2, 1, -0.7)) / 1.53 ** 0.5, np.array((-0.2, 1, 0.7)) / 1.53 ** 0.5
+    return np.minimum(1, (np.maximum(0, n @ a) + np.maximum(0, n @ b)) * 0.6 + 0.4)
 
 
 class Modelo:
@@ -54,6 +62,7 @@ class Modelo:
         self.c = np.array([q["c"] - q["u"] * q["ancho"] / 2 - q["v"] * q["alto"] / 2 for q in caras], float).reshape(-1, 3)
         self.u = np.array([q["u"] * q["ancho"] for q in caras], float).reshape(-1, 3)
         self.v = np.array([q["v"] * q["alto"] for q in caras], float).reshape(-1, 3)
+        self.n = np.array([q.get("hacia", np.tile(np.cross(q["v"], q["u"]), (2, 2, 1))) for q in caras], float).reshape(-1, 4, 3)
         self.ims = [np.clip(q["im"], 0, 255).astype(np.uint8) for q in caras]
 
 
@@ -77,13 +86,13 @@ class Camara:
             self.hoja[y:y + h, x:x + w] = im
         self.modelos, self.sitio = modelos, {n: np.array([sitio[n, i] for i in range(len(m.ims))]).reshape(-1, 4) for n, m in modelos.items()}
 
-    def foto(self, piezas, giro_y=28, alto=8, centro=(0, 28, 0), t=7.0, medida=(480, 560), suelo=True, fondo=FONDO):
-        """@param piezas lista de (modelo, matriz 4 × 4) @param t puntos por píxel de modelo @param suelo una cuadrícula de un bloque, para ver si los pies resbalan; un número la desplaza"""
+    def foto(self, piezas, giro_y=28, alto=8, centro=(0, 28, 0), t=7.0, medida=(480, 560), suelo=True, fondo=FONDO, luz=True):
+        """@param piezas lista de (modelo, matriz 4 × 4) @param luz si se ve con la del juego o solo con la pintada @param t puntos por píxel de modelo @param suelo una cuadrícula de un bloque, para ver si los pies resbalan; un número la desplaza"""
         r = giro(-alto) @ giro(0, giro_y).T
         W, H = (2 * v for v in medida)
         k = 2 * t
         pantalla = lambda p: np.stack((W / 2 - p[..., 0] * k, H / 2 - p[..., 1] * k, p[..., 2]), -1)
-        todo, sit = [], []
+        todo, sit, luces = [], [], []
         for n, m in piezas:
             q = self.modelos[n]
             if not len(q.c):
@@ -94,8 +103,10 @@ class Camara:
             s = np.array((-k, -k, 1))
             todo.append(np.concatenate((e, u * s, v * s), 1))
             sit.append(self.sitio[n])
+            giro_de = m[:3, :3] / np.cbrt(np.linalg.det(m[:3, :3]))
+            luces.append(luz_del_juego(q.n @ giro_de.T) if luz else np.ones((len(q.c), 4)))
         q, s = np.concatenate(todo), np.concatenate(sit)
-        im = _pinta(H, W, 64, q, s[:, 0], s[:, 1], s[:, 2], s[:, 3], self.hoja, fondo)
+        im = _pinta(H, W, 64, q, s[:, 0], s[:, 1], s[:, 2], s[:, 3], self.hoja, fondo, np.concatenate(luces))
         hay = (im != np.array(fondo, np.uint8)).any(-1)
         if suelo is not False:
             base = Image.new("RGB", (W, H), fondo)

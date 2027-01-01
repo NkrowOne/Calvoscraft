@@ -13,10 +13,23 @@ import numpy as np
 
 import escultor
 from escultor import Escultura
-from liso import Liso, unitario
+from liso import Liso, esquinas, unitario
 
 #: Lo que se separan dos caras para contarse como una: grados entre ellas y distancia, en píxeles de modelo.
 GRADOS, HOLGURA = 10.0, 0.17
+
+
+def sangrar(l):
+    """Lo recortado de cada cara lleva el color del borde. La gráfica lo mezcla al alejarse, y con otro color se ve una raya en la arista."""
+    from scipy.ndimage import distance_transform_edt
+
+    for q in l.caras:
+        no = q["im"][..., 3] < 128
+        if no.any() and not no.all():
+            d, (y, x) = distance_transform_edt(no, return_indices=True)
+            cerca = no & (d < 3.5)
+            q["im"][cerca, :3] = q["im"][y[cerca], x[cerca], :3]
+    return l
 
 
 class Piel(Escultura):
@@ -162,7 +175,7 @@ class Piel(Escultura):
             self._cara(l, v[c[g]], u)
         for f in self.sobre:
             f(l)
-        return l
+        return sangrar(l)
 
     def _cara(self, l, triangulos, n):
         """Un rectángulo, el más pequeño que los abarca, recortado por su borde."""
@@ -217,6 +230,7 @@ class Piel(Escultura):
         g = self._rumbo(P)
         g = np.where((g @ n < 0.1)[:, None], n, g)
         color, brilla = self._color(P, l._hacia(g))
+        hacia = esquinas(a[hay], b[hay], g, ancho, alto)
         for luz in (False, True):
             k = brilla == luz
             if not k.any():
@@ -226,4 +240,4 @@ class Piel(Escultura):
             cual = np.zeros(a.shape, bool)
             cual[hay] = k
             im[cual] = np.concatenate((color[k], np.full((int(k.sum()), 1), 255.0)), 1)
-            l.caras.append(dict(c=c, u=u3, v=v3, ancho=ancho, alto=alto, im=im, luz=luz))
+            l.caras.append(dict(c=c, u=u3, v=v3, ancho=ancho, alto=alto, im=im, luz=luz, hacia=hacia))

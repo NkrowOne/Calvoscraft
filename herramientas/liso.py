@@ -101,6 +101,15 @@ def distancia(anillos, x, y):
     return d
 
 
+def esquinas(a, b, n, ancho, alto):
+    """Hacia dónde mirarían las esquinas de una cara para que, entre ellas, salga lo que mira cada punto: [arriba, abajo][izquierda, derecha]. Así la luz del juego pasa de una cara a otra sin que se note la arista.
+    @param a, b dónde está cada punto, desde el centro @param n hacia dónde mira"""
+    m = np.stack((np.ones(len(a)), a, b), 1)
+    k = np.linalg.lstsq(m, n, rcond=None)[0] if len(a) > 3 else np.stack((n.mean(0), np.zeros(3), np.zeros(3)))
+    q = np.array([[(1, x * ancho / 2, y * alto / 2) for x in (-1, 1)] for y in (-1, 1)]) @ k
+    return q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-9)
+
+
 def relieve(alto, n, e=0.06):
     """Hacia dónde mira cada punto de una cara plana para que parezca grabada. @param alto P -> cuánto sobresale @param n hacia dónde mira la cara"""
     n = np.array(n, float)
@@ -171,7 +180,9 @@ class Liso:
             if not hay.any():
                 return self
             im[~hay] = (*im[hay][:, :3].mean(0), 0)
-        self.caras.append(dict(c=self._t + self._g @ c * self._k, u=self._g @ u, v=self._g @ v, ancho=ancho * self._k, alto=alto * self._k, im=np.clip(im, 0, 255), luz=bool(m.get("luz"))))
+        ve = np.ones(a.shape, bool) if corte is None else hay
+        self.caras.append(dict(c=self._t + self._g @ c * self._k, u=self._g @ u, v=self._g @ v, ancho=ancho * self._k, alto=alto * self._k, im=np.clip(im, 0, 255), luz=bool(m.get("luz")),
+                               hacia=np.tile(np.cross(v, u) @ self._g.T, (2, 2, 1)) if normal is None else esquinas(a[ve], b[ve], n[ve] @ self._g.T, ancho, alto)))
         return self
 
     # --- Formas ------------------------------------------------------------------------------------------------
@@ -453,7 +464,7 @@ class Liso:
 
     def elementos(self, eje=(0, 0, 0)):
         """Como en escultor.py: la lista de piezas y su dibujo."""
-        distintos, salen = {}, []
+        distintos, salen, self.giros = {}, [], []
         for q in self.caras:
             T, modos = np.stack((q["u"], q["v"], np.cross(q["v"], q["u"])), 1), []
             for cara, B in BASES:
@@ -472,6 +483,7 @@ class Liso:
                     break
             else:
                 raise ValueError(f"La figura se sale de lo que admite el juego, de -16 a 32: {a.round(2)} a {b.round(2)}")
+            self.giros.append(k)
             im = np.round(np.rot90(q["im"], k) / 3).clip(0, 85).astype(np.uint8) * 3
             e = {"from": [round(float(v), 3) for v in a], "to": [round(float(v), 3) for v in b]}
             vuelta = vueltas(R)
@@ -510,8 +522,18 @@ class Liso:
             l.append(e)
         return l, Image.fromarray(im)
 
-    def escribir(self, ruta, eje=(0, 0, 0), **_):
+    def rumbos(self, giros):
+        """Hacia dónde mira cada esquina de cada pieza, en el orden de elementos(): las de arriba, de izquierda a derecha según su dibujo, y las de abajo. @param giros los cuartos de vuelta que se dio a cada dibujo"""
+        n = [np.rot90(q.get("hacia", np.tile(np.cross(q["v"], q["u"]), (2, 2, 1))), k).reshape(4, 3) for q, k in zip(self.caras, giros)]
+        return np.round(np.array(n) * 127).astype(np.int8).tobytes()
+
+    def escribir(self, ruta, eje=(0, 0, 0), rumbos=False, **_):
+        """@param rumbos si se guarda también hacia dónde mira cada esquina, para la luz suave de cliente/Suaves.java"""
         l, im = self.elementos(eje)
+        if rumbos:
+            f = RES / f"rumbos/item/{ruta}.bin"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(self.rumbos(self.giros))
         f = RES / f"textures/item/{ruta}.png"
         f.parent.mkdir(parents=True, exist_ok=True)
         im.save(f, optimize=True)
