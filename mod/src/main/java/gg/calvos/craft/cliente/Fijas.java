@@ -46,6 +46,8 @@ public final class Fijas {
 	private static final int JUNTOS = 60000;
 	/** Cuántas veces tiene que moverse una pieza para guardarla suelta, y desde cuántos vértices compensa: cada una es una orden aparte. */
 	private static final int INQUIETA = 20, GRANDE = 600;
+	/** En cuántos tamaños a la vez se guarda una suelta: una máscara puesta y la misma en la mano son dos. */
+	private static final int TAMANOS = 4;
 	/** Lo que puede bailar una pieza sin contar como movida, en bloques, y a cuánto del ancla se empieza de nuevo. */
 	private static final double POCO = 2e-3, LEJOS = 1024;
 
@@ -159,16 +161,34 @@ public final class Fijas {
 
 	/** Una pieza grande que se mueve, como la noria: se guarda sin colocar, y cada fotograma solo se le dice a la gráfica dónde va. */
 	private static boolean suelta(Malla malla, Matrix4f m, float escala, VertexFormat formato, Grupo g) {
-		Puesta p = malla.suelta;
-		if (p == null) {
-			int vertices = 0;
-			for (Tramo t : malla.tramos) {
-				vertices += t.vertices();
+		Puesta p = null, vieja = null;
+		for (Puesta s : malla.sueltas) {
+			if (s.mide(escala)) {
+				p = s;
+				break;
 			}
-			if (vertices < GRANDE) {
+			if (vieja == null || s.vista < vieja.vista) {
+				vieja = s;
+			}
+		}
+		if (p == null) {
+			if (vieja == null) {
+				int vertices = 0;
+				for (Tramo t : malla.tramos) {
+					vertices += t.vertices();
+				}
+				if (vertices < GRANDE) {
+					return false;
+				}
+			}
+			if (malla.sueltas.size() < TAMANOS) {
+				malla.sueltas.add(p = new Puesta());
+			} else if (vieja.vista < fotograma - 600) {
+				p = vieja;
+				p.almacen = null;
+			} else {
 				return false;
 			}
-			malla.suelta = p = new Puesta();
 		}
 		Almacen a = ALMACENES.computeIfAbsent(formato, Almacen::new);
 		if (p.almacen == null || p.tanda != p.almacen.tanda) {
@@ -178,6 +198,7 @@ public final class Fijas {
 				return false;
 			}
 		}
+		p.vista = fotograma;
 		if (g.almacen != null && g.almacen != a) {
 			return false;
 		}
@@ -215,6 +236,11 @@ public final class Fijas {
 			this.vista = fotograma;
 			this.almacen = null;
 			this.vez++;
+		}
+
+		/** Si se guardó con ese tamaño. Solo para las sueltas, que no llevan giro. */
+		boolean mide(float escala) {
+			return Math.abs(this.giro.m00() - escala) < escala * 1e-3F;
 		}
 
 		boolean es(Matrix4f m, double x, double y, double z, float escala) {

@@ -100,6 +100,15 @@ public final class Fiestas {
 
 	/** Lo que se gana al completar la historia. @param liso el color del gorro de quien no ve los modelos propios */
 	private record Objeto(String nombre, String corto, String modelo, String liso, String motivo) {
+		/** «la Máscara de Carnaval 2027», con el artículo de su nombre corto. */
+		String entero(String color) {
+			return this.corto.substring(0, this.corto.indexOf(' ') + 1) + color + this.nombre;
+		}
+
+		/** «lo» o «la». */
+		String lo() {
+			return this.corto.startsWith("el ") ? "lo" : "la";
+		}
 	}
 
 	private record Historia(String titulo, int paga, List<Misiones.Capitulo> capitulos) {
@@ -459,7 +468,7 @@ public final class Fiestas {
 		));
 		List<ActionButton> l = new ArrayList<>();
 		if (otra == null) {
-			cuerpo.add(Ventanas.ficha(objeto(j, f), "&e" + f.edicion.objeto.nombre + "\n&7Este año y ninguno más. Úsala en la mano para ponértela."));
+			cuerpo.add(Ventanas.ficha(objeto(j, f), "&e" + f.edicion.objeto.nombre + "\n&7Este año y ninguno más. Úsa" + f.edicion.objeto.lo() + " en la mano para ponérte" + f.edicion.objeto.lo() + "."));
 		} else {
 			l.add(Ventanas.principal(Ventanas.boton("compass", "&fSeguir con " + Misiones.corto(otra.quien()), "&7Una flecha te guía hasta allí", 220, Ventanas.orden(orden("camino")))));
 		}
@@ -677,7 +686,7 @@ public final class Fiestas {
 		}
 		for (Cual c : faltan) {
 			Baul.entregar(j, objeto(j, c));
-			j.sendSystemMessage(Texto.aviso("&fHas recuperado &e" + c.edicion.objeto.nombre + "&f."));
+			j.sendSystemMessage(Texto.aviso("&fHas recuperado " + c.edicion.objeto.entero("&e") + "&f."));
 		}
 	}
 
@@ -702,22 +711,22 @@ public final class Fiestas {
 			Historia h = c.edicion.historia;
 			cuerpo.add(Ventanas.texto("&fDura hasta el &e" + DIA.format(c.edicion.ultimo()) + "&f."));
 			cuerpo.add(Novedades.apartado("filled_map;dibujo=vecinos", h.titulo, m == null
-				? List.of("&aHistoria completada.", "&fTienes " + c.edicion.objeto.corto + " de este año. No volverá a salir.")
+				? List.of("&aHistoria completada.", "&fHas ganado " + c.edicion.objeto.corto + " de este año. No volverá a salir.")
 				: List.of(m.n() == 0 ? f.cuenta : "Parte " + (m.n() + 1) + " de " + m.de() + ": &e" + m.capitulo().titulo + "&f, con " + Misiones.corto(m.quien()) + ".",
-					"Gana &e¤" + h.paga + " &fpor cada una de las " + m.de() + " partes y, al final, la &e" + c.edicion.objeto.nombre + "&f. No volverá a salir.")));
+					"Gana &e¤" + h.paga + " &fpor cada una de las " + m.de() + " partes y, al final, " + c.edicion.objeto.entero("&e") + "&f. No volverá a salir.")));
 			if (f.grande != null) {
 				cuerpo.add(Novedades.apartado(f.icono + ";dibujo=" + f.figura, f.grande.nombre, List.of((diaGrande(c) ? "Hoy a las &e" + f.grande.hora + "&f, hora peninsular, " : Character.toUpperCase(cuando(c).charAt(0)) + cuando(c).substring(1) + " ") + f.grande.sitio + ".")));
 			}
 			if (f.juego != null) {
 				Partida.Tipo t = Partida.Tipo.valueOf(f.juego.tipo);
-				cuerpo.add(Novedades.apartado("baked_potato;dibujo=juego_" + t.clave(), t.nombre, List.of(f.juego.reglas, "Vótala en &e/juegos&f.")));
+				cuerpo.add(Novedades.apartado(MenuJuegos.DIBUJOS.getOrDefault(t.clave(), "filled_map") + ";dibujo=juego_" + t.clave(), t.nombre, List.of(f.juego.reglas, "Vótala en &e/juegos&f.")));
 			}
 			if (m != null) {
 				l.add(Ventanas.principal(mia(id, m) ? Ventanas.boton("filled_map", "&fVer mi misión", null, 220, Ventanas.orden("/" + f.clave + " ver")) : Ventanas.boton("compass", "&fIr con " + Misiones.corto(m.quien()), "&7Una flecha te guía hasta allí", 220, Ventanas.orden("/" + f.clave + " camino"))));
 			}
 		}
 		if (!perdidos(j, f).isEmpty()) {
-			l.add(Ventanas.boton("leather_helmet", "&fRecuperar " + perdidos(j, f).getFirst().edicion.objeto.corto, "&7No la llevas encima ni la tienes en el baúl", 220, Ventanas.orden("/" + f.clave + " recuperar")));
+			l.add(Ventanas.boton("leather_helmet", "&fRecuperar " + perdidos(j, f).getFirst().edicion.objeto.corto, "&7No " + f.ediciones.getLast().objeto.lo() + " llevas encima ni " + f.ediciones.getLast().objeto.lo() + " tienes en el baúl", 220, Ventanas.orden("/" + f.clave + " recuperar")));
 		}
 		Ventanas.abrir(j, "&6&l" + f.nombre, true, DialogAction.CLOSE, cuerpo, List.of(), l, Ventanas.boton("Cerrar", null, 120, null), 1);
 	}
@@ -782,9 +791,9 @@ public final class Fiestas {
 		if (c == null) {
 			return null;
 		}
-		List<String> l = new ArrayList<>(List.of(c.fiesta.cuenta + " Escribe &e/" + c.fiesta.clave + "&f."));
+		List<String> l = new ArrayList<>(List.of(c.edicion.historia.titulo + " Escribe &e/" + c.fiesta.clave + "&f."));
 		if (c.fiesta.grande != null) {
-			l.add(c.fiesta.grande.nombre + ": " + cuando(c) + " " + c.fiesta.grande.sitio + ".");
+			l.add(c.fiesta.grande.nombre + ": &e" + (diaGrande(c) ? "hoy" : CORTO.format(c.edicion.mejor())) + ", " + c.fiesta.grande.hora + "&f.");
 		}
 		if (c.fiesta.juego != null) {
 			l.add("&e" + Partida.Tipo.valueOf(c.fiesta.juego.tipo).nombre + "&f cambia de regla: " + c.fiesta.juego.breve.toLowerCase(Locale.ROOT) + ".");

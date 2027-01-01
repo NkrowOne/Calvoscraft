@@ -41,7 +41,7 @@ final class MenuJuegos {
 	/** Se ha pulsado en esta ventana: se vuelve a ella. */
 	private static final String LISTA = "lista";
 	/** El objeto de cada juego en su tarjeta, por el nombre de su orden. */
-	private static final Map<String, String> DIBUJOS = Map.of(
+	static final Map<String, String> DIBUJOS = Map.of(
 		"calva", "cod", "menu", "wind_charge", "patata", "baked_potato", "esbirros", "iron_axe", "dice", "breeze_rod", "brocha", "orange_dye", "guardia", "iron_sword"
 	);
 

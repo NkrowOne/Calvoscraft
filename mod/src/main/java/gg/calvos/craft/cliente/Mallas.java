@@ -250,8 +250,8 @@ public final class Mallas {
 		private final List<TextureAtlasSprite> animadas;
 		/** Dónde se la ha visto quieta (ver Fijas). */
 		final List<Fijas.Puesta> puestas = new ArrayList<>();
-		/** La misma, guardada sin colocar porque no para, y cuántas veces se ha movido. */
-		Fijas.Puesta suelta;
+		/** La misma, guardada sin colocar porque no para, una por tamaño; y cuántas veces se ha movido. */
+		final List<Fijas.Puesta> sueltas = new ArrayList<>(0);
 		int movida;
 		/** Si puede quedarse en la gráfica. */
 		static final byte SIN_MIRAR = 0, SI = 1, NO = 2;
