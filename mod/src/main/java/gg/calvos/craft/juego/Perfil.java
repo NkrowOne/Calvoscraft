@@ -41,7 +41,9 @@ public final class Perfil {
 	private enum Pestana {
 		HOY("Hoy", "bell"), PROGRESO("Progreso", "target"), CASA("Mi casa", "grass_block"), CIUDAD("Ciudad", "compass"), AMIGOS("Amigos", "player_head"), AJUSTES("Ajustes", "comparator"), AVISOS("Avisos", "bell"),
 		/** Se abre desde Ajustes. */
-		NOTIFICACIONES("Notificaciones", "bell");
+		NOTIFICACIONES("Notificaciones", "bell"),
+		/** Se abre desde Ciudad: lo que no es una actividad. */
+		TIENDAS("Tiendas y lugares", "emerald");
 
 		final String nombre, icono;
 
@@ -56,13 +58,14 @@ public final class Perfil {
 
 		/** Si sale entre las pestañas. */
 		boolean aLaVista() {
-			return this != NOTIFICACIONES;
+			return this != NOTIFICACIONES && this != TIENDAS;
 		}
 	}
 
-	/** Cómo se dibuja: una fila entera, un cuadrado con su figura, una ficha con más datos, un botón dentro de la ficha anterior, una línea al pie, un interruptor o el botón de arriba. */
+	/** Cómo se dibuja: una fila entera, un cuadrado con su figura, una ficha con más datos, un botón dentro de la ficha anterior, una línea al pie, un interruptor, el botón de arriba,
+	 * una foto grande, una foto pequeña, una línea corta o lo que lleva a otra página. */
 	private enum Forma {
-		FILA, AZULEJO, FICHA, DENTRO, PIE, INTERRUPTOR, ARRIBA
+		FILA, AZULEJO, FICHA, DENTRO, PIE, INTERRUPTOR, ARRIBA, PORTADA, ESTAMPA, LINEA, PUERTA
 	}
 
 	/** Una cosa que se puede abrir. Se crea con {@link #opcion} y se completa con lo que haga falta. */
@@ -70,7 +73,7 @@ public final class Perfil {
 		final Forma forma;
 		final String figura, icono, nombre, detalle;
 		final Action accion;
-		String seccion, cara, pulsa, grande, abre;
+		String seccion, cara, pulsa, grande, abre, foto;
 		int van = -1, de;
 		boolean destaca, lejos;
 		Boolean puesto;
@@ -98,6 +101,12 @@ public final class Perfil {
 		/** Lo que se lee en su botón. */
 		Opcion pulsa(String texto) {
 			this.pulsa = texto;
+			return this;
+		}
+
+		/** La de su tarjeta (herramientas/generar_fondos.py), si no se llama como su figura. */
+		Opcion foto(String cual) {
+			this.foto = cual;
 			return this;
 		}
 
@@ -134,6 +143,9 @@ public final class Perfil {
 			}
 			if (this.abre != null) {
 				m.append(";abre=").append(this.abre);
+			}
+			if (this.foto != null) {
+				m.append(";fondo=").append(this.foto);
 			}
 			if (this.puesto != null) {
 				m.append(";puesto=").append(this.puesto ? 1 : 0);
@@ -263,7 +275,7 @@ public final class Perfil {
 			Buzon.vistos(j.getUUID());
 		}
 		Aspecto a = Aspecto.cuadro(j, "perfil", "Mi perfil", p == Pestana.AVISOS && l.isEmpty() ? "No tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."
-			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : resumen(j));
+			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : p == Pestana.TIENDAS ? "Tiendas y lugares. Toca «Ciudad» para volver." : resumen(j));
 		for (Pestana q : Pestana.values()) {
 			if (q.aLaVista()) {
 				a.pestana(q.nombre + (q == Pestana.AVISOS && p != q && nuevos > 0 ? " (" + nuevos + ")" : ""), q == p || q == Pestana.AJUSTES && p == Pestana.NOTIFICACIONES, () -> abrir(j, q));
@@ -285,7 +297,7 @@ public final class Perfil {
 		}
 		String seccion = null;
 		for (Opcion o : p == Pestana.NOTIFICACIONES ? List.<Opcion>of() : l) {
-			if (seccion != null && !seccion.equals(o.seccion)) {
+			if (seccion != null && !seccion.equals(o.seccion) && p != Pestana.TIENDAS) { // Seguidas, las doce caben sin desplazar la ventana.
 				a.fila();
 			}
 			seccion = o.seccion;
@@ -345,6 +357,7 @@ public final class Perfil {
 			case PROGRESO -> progreso(j);
 			case CASA -> casa(j);
 			case CIUDAD -> ciudad(j);
+			case TIENDAS -> tiendas(j);
 			case AMIGOS -> amigos(j);
 			case AJUSTES -> ajustes(j);
 			case AVISOS -> avisos(j);
@@ -561,32 +574,56 @@ public final class Perfil {
 		return l;
 	}
 
+	/** Primero, a qué se puede jugar. Las tiendas y los lugares van en otra página, {@link #tiendas}. */
 	private static List<Opcion> ciudad(ServerPlayer j) {
-		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, venta = Inmobiliaria.enVenta(null).size(), busca = SeBusca.buscados().size();
+		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, busca = SeBusca.buscados().size();
+		Opcion evento = evento();
+		// El torneo y el asalto de hoy también se juegan desde ahí.
+		String juegos = Juegos.enEspera() ? "Partida a punto de empezar" : evento != null && !evento.figura.equals("salvaje") && !evento.figura.equals("concurso") ? evento.nombre + ", " + evento.detalle.replace("Hoy", "hoy") : "Partidas en grupo";
+		List<Opcion> l = List.of(
+			opcion(Forma.PORTADA, "juegos", "tnt", "Juegos del Calvo", juegos, "/juegos"),
+			opcion(Forma.PORTADA, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Mesas, máquinas y carreras", "/casino").enCiudad(j).foto("casino"),
+			opcion(Forma.PORTADA, "fiesta", "calvoscraft:fiesta/bola", "Sala de Fiestas", "Música y baile", "/fiesta").enCiudad(j).foto("sala_fiestas"),
+			opcion(Forma.ESTAMPA, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota tu favorita" : Concurso.fase() == Concurso.Fase.CONSTRUIR ? Concurso.tema() : "El lunes, otro tema", "/concurso"),
+			opcion(Forma.ESTAMPA, "salvaje", "crossbow", "Noche de caza", Caza.fecha(), "/caza").foto("caza"),
+			opcion(Forma.ESTAMPA, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
+			opcion(Forma.ESTAMPA, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios al azar" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
+			opcion(Forma.PUERTA, "mercado", "emerald", Pestana.TIENDAS.nombre, Formularios.usa(j) ? "Compras y direcciones" : "Mercado, Armería, Taller, postes de viaje y más", "/perfil " + Pestana.TIENDAS.clave())
+		);
+		l.getLast().abre = Pestana.TIENDAS.clave();
+		l.forEach(o -> o.en("Actividades"));
+		return l;
+	}
+
+	private static List<Opcion> tiendas(ServerPlayer j) {
+		int venta = Inmobiliaria.enVenta(null).size();
 		List<Opcion> l = new ArrayList<>();
-		if (Formularios.usa(j)) {
-			// En Java están también en el mapa.
-			l.add(opcion(Forma.AZULEJO, "descubre", "filled_map", "Lugares de la ciudad", "Elige uno y una flecha te guía", "/descubrir ciudad").enCiudad(j));
+		for (Opcion o : List.of(
+			opcion(Forma.LINEA, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado"),
+			opcion(Forma.LINEA, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria"),
+			opcion(Forma.LINEA, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y otros aspectos", "/arsenal"),
+			opcion(Forma.LINEA, "taller", "anvil", "Taller", "Repara y mejora", "/taller"),
+			opcion(Forma.LINEA, "sastreria", "brown_bundle", "Sastrería", "Mochilas y alas", "/sastreria"),
+			opcion(Forma.LINEA, "bazar", "calvoscraft:arma/lampara", "Bazar", "Juguetes y rarezas", "/bazar"),
+			opcion(Forma.LINEA, "instrumentos", "calvoscraft:arma/electrica", "Musicalvos", "Instrumentos", "/instrumentos"),
+			opcion(Forma.LINEA, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida"),
+			opcion(Forma.LINEA, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria")
+		)) {
+			l.add(o.enCiudad(j).en("Tiendas"));
 		}
-		l.addAll(List.of(
-			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
-			opcion(Forma.AZULEJO, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Rueda y máquinas", "/casino").enCiudad(j),
-			opcion(Forma.AZULEJO, "fiesta", "calvoscraft:fiesta/bola", "Sala de Fiestas", "Música y baile", "/fiesta").enCiudad(j),
-			opcion(Forma.AZULEJO, "mercado", "emerald", "Mercado", "Compra y vende", "/mercado").enCiudad(j),
-			opcion(Forma.AZULEJO, "armeria", "iron_sword", "Armería", "Armas y kits", "/armeria").enCiudad(j),
-			opcion(Forma.AZULEJO, "arsenal", "calvoscraft:arma/medianoche", "Armas especiales", "Y otros aspectos", "/arsenal").enCiudad(j),
-			opcion(Forma.AZULEJO, "taller", "anvil", "Taller", "Repara y mejora", "/taller").enCiudad(j),
-			opcion(Forma.AZULEJO, "sastreria", "brown_bundle", "Sastrería", "Mochilas y alas", "/sastreria").enCiudad(j),
-			opcion(Forma.AZULEJO, "bazar", "calvoscraft:arma/lampara", "Bazar", "Juguetes y rarezas", "/bazar").enCiudad(j),
-			opcion(Forma.AZULEJO, "instrumentos", "calvoscraft:arma/electrica", "Musicalvos", "Instrumentos", "/instrumentos").enCiudad(j),
-			opcion(Forma.AZULEJO, "comida", "calvoscraft:arma/pizza", "Pizza Calva", "Pizzas y dulces", "/comida").enCiudad(j),
-			opcion(Forma.AZULEJO, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios al azar" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
-			opcion(Forma.AZULEJO, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota tu favorita" : Concurso.fase() == Concurso.Fase.CONSTRUIR ? "Tema: " + Concurso.tema() : "El lunes, otro tema", "/concurso"),
-			opcion(Forma.AZULEJO, "parcela", "spyglass", "Ver parcelas", "Las de los demás", "/parcela pasear").enCiudad(j),
-			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
-			opcion(Forma.AZULEJO, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
-			opcion(Forma.AZULEJO, "poste", "compass", MenuPostesCerca.TITULO, MenuPostesCerca.resumen(j), "/perfil postes").enCiudad(j)
-		));
+		for (Opcion o : List.of(
+			opcion(Forma.LINEA, "poste", "compass", MenuPostesCerca.TITULO, MenuPostesCerca.resumen(j), "/perfil postes"),
+			opcion(Forma.LINEA, "descubre", "filled_map", "Lugares de la ciudad", "Una flecha te guía", "/descubrir ciudad"),
+			opcion(Forma.LINEA, "parcela", "spyglass", "Ver parcelas", "Las de los demás", "/parcela pasear")
+		)) {
+			l.add(o.enCiudad(j).en("Lugares"));
+		}
+		if (dibuja(j)) {
+			// En las demás ventanas basta con la pestaña.
+			Opcion vuelve = opcion(Forma.ARRIBA, "juegos", "tnt", "Actividades", "Vuelve a la página anterior", "/perfil " + Pestana.CIUDAD.clave()).en("Lugares");
+			vuelve.abre = Pestana.CIUDAD.clave();
+			l.add(vuelve);
+		}
 		return l;
 	}
 

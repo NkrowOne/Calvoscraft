@@ -13,12 +13,16 @@ import net.minecraft.util.ARGB;
  * aquí se enseñan solo los de la que está abierta. Mide siempre lo mismo, para que al cambiar de pestaña nada se mueva.
  */
 final class PerfilPropio {
-	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, FILA = 75, AVISO = 54, ARRIBA = 40;
+	private static final int ANCHO = 780, CABECERA = 104, DENTRO = 348, MARGEN = 16, AIRE = 8, TITULO = 24, LADO = 270, PIE = 40, PUERTA = 58, VOLVER = 32, FILA = 75, AVISO = 54, ARRIBA = 40;
 	private static final int ROJO = 0xFFF0504C;
 	private static final String NOTIFICACIONES = "notificaciones";
+	/** La segunda página de Ciudad. */
+	private static final String CIUDAD = "ciudad", TIENDAS = "tiendas";
+	/** Lo que asoma a la derecha del botón que lleva a ella. */
+	private static final List<String> MUESTRA = List.of("armeria", "taller", "bazar", "venta", "poste");
 	/** Lo que se ve la foto del fondo de una tarjeta, de 0 a 1. */
 	private static final float FOTO = .88F;
-	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
+	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, TIENDAS, Tinte.INDIGO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
 	/** La que se vio la última vez: al volver de otro menú se abre en ella. */
 	private static String ultima = "hoy";
 
@@ -59,6 +63,10 @@ final class PerfilPropio {
 			this.abierta = ultima = "ajustes";
 			this.avisos = false;
 			this.notificaciones = true;
+			return true;
+		}
+		if (b.marcas.containsKey("abre")) {
+			this.abierta = ultima = b.marcas.get("abre");
 			return true;
 		}
 		if (zona.equals("campana")) {
@@ -116,6 +124,10 @@ final class PerfilPropio {
 		this.cabecera(p, x, y, w, salida);
 		if (this.notificaciones) {
 			this.notificaciones(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
+		} else if (this.abierta.equals(CIUDAD) && this.de(CIUDAD).stream().anyMatch(b -> zona(b).equals("portada"))) {
+			this.ciudad(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
+		} else if (this.abierta.equals(TIENDAS)) {
+			this.tiendas(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
 		} else {
 			this.cuerpo(p, x + MARGEN, y + CABECERA + MARGEN, w - 2 * MARGEN);
 		}
@@ -172,7 +184,7 @@ final class PerfilPropio {
 		List<Boton> pestanas = this.zonas("pestana");
 		float cada = (w - 2 * MARGEN - 7 * (pestanas.size() - 1)) / Math.max(1, pestanas.size()), px = x + MARGEN;
 		for (Boton b : pestanas) {
-			boolean esta = b.marcas.get("clave").equals(this.abierta);
+			boolean esta = b.marcas.get("clave").equals(this.abierta.equals(TIENDAS) ? CIUDAD : this.abierta);
 			this.poner(b, px, y + 70, cada, 34, true);
 			Tinte suyo = TINTES.getOrDefault(b.marcas.get("clave"), Tinte.AZUL);
 			if (esta) {
@@ -268,6 +280,112 @@ final class PerfilPropio {
 			float h = filas * cada + (filas - 1) * AIRE;
 			this.rejilla(p, s.getValue(), columnas(s.getValue()), x, y, w, h);
 			y += h + MARGEN;
+		}
+	}
+
+	// ---- Ciudad ----
+
+	/** Las actividades: las de siempre, grandes; las que van por días, debajo. Y al pie, lo que lleva a las tiendas. */
+	private void ciudad(Pintor p, float x, float y, float w) {
+		List<Boton> todas = this.de(CIUDAD);
+		VentanaPropia.seccion(p, "Actividades", x, y + 13, w);
+		float libre = DENTRO - TITULO - PUERTA - 2 * AIRE - 4, grande = Math.round(libre * .58F), fy = y + TITULO;
+		this.fotos(p, todas.stream().filter(b -> zona(b).equals("portada")).toList(), x, fy, w, grande, true);
+		this.fotos(p, todas.stream().filter(b -> zona(b).equals("estampa")).toList(), x, fy + grande + AIRE, w, libre - grande, false);
+		for (Boton b : todas) {
+			if (zona(b).equals("puerta")) {
+				this.puerta(p, b, x, y + DENTRO - PUERTA, w);
+			}
+		}
+	}
+
+	private void fotos(Pintor p, List<Boton> l, float x, float y, float w, float h, boolean grande) {
+		float cada = (w - AIRE * (l.size() - 1)) / Math.max(1, l.size());
+		for (Boton b : l) {
+			this.portada(p, b, x, y, cada, h, grande);
+			x += cada + AIRE;
+		}
+	}
+
+	/** Una foto que llena la tarjeta, con su nombre abajo sobre lo oscuro. */
+	private void portada(Pintor p, Boton b, float x, float y, float w, float h, boolean grande) {
+		this.poner(b, x, y, w, h, !this.avisos);
+		fondo(p, b, x, y, w, h);
+		y += 2 * b.hundido;
+		float alto = h - 5, base = y + h - 3, centro = base - (grande ? 31 : 25);
+		Fotos.entera(p, b.marcas, x + 1, y + 1, w - 2, alto, b.marcas.containsKey("lejos") ? .4F : 1);
+		float velo = Math.min(alto, grande ? 80 : 64);
+		p.caja(x + 1, base - velo - 1, w - 2, velo, 9, 0x000B0E24, 0xE60B0E24, false);
+		p.borde(x, y, w, h - 3, 10, b.sobre > .02F ? 1.5F : 1, ARGB.srgbLerp(b.sobre, 0x60FFFFFF, VentanaPropia.BARRA));
+		int lado = grande ? 44 : 32;
+		float tx = x + 10 + lado + (grande ? 11 : 8), cabe = x + w - 10 - tx;
+		figura(p, b, x + 10 + lado / 2F, centro, lado, b.sobre);
+		p.texto(grande ? "gruesa_18" : "gruesa_13", p.recortar(grande ? "gruesa_18" : "gruesa_13", VentanaPropia.plano(b.getMessage()), cabe), tx, centro - 1, blanco(b));
+		if (b.ayuda != null) {
+			String d = p.recortar("fina_12", b.ayuda, cabe);
+			p.texto("fina_12", d, tx, centro + (grande ? 17 : 15), 0xFFD5DAF0);
+			b.cortado = !d.equals(b.ayuda);
+		}
+	}
+
+	private void puerta(Pintor p, Boton b, float x, float y, float w) {
+		this.poner(b, x, y, w, PUERTA, !this.avisos);
+		fondo(p, b, x, y, w, PUERTA);
+		float c = y + PUERTA / 2F - 1.5F + 2 * b.hundido, der = x + w - 16;
+		p.icono("siguiente", der, c, 12, ARGB.srgbLerp(b.sobre, VentanaPropia.BARRA, VentanaPropia.BLANCO));
+		der -= 24;
+		for (String f : MUESTRA.reversed()) {
+			p.figura(f, der - 32, c - 16, 32);
+			der -= 42;
+		}
+		figura(p, b, x + 32, c, 40, b.sobre);
+		p.texto("gruesa_15", VentanaPropia.plano(b.getMessage()), x + 64, c - 2, VentanaPropia.BLANCO);
+		if (b.ayuda != null) {
+			p.texto("fina_12", p.recortar("fina_12", b.ayuda, der - x - 72), x + 64, c + 15, VentanaPropia.SUAVE);
+		}
+	}
+
+	/** Las tiendas y los lugares, en líneas cortas de tres en tres. Arriba, lo que vuelve a las actividades. */
+	private void tiendas(Pintor p, float x, float y, float w) {
+		Map<String, List<Boton>> secciones = new LinkedHashMap<>();
+		for (Boton b : this.de(TIENDAS)) {
+			if (!zona(b).equals("arriba")) {
+				secciones.computeIfAbsent(b.marcas.getOrDefault("sec", ""), s -> new ArrayList<>()).add(b);
+			}
+		}
+		float bw = p.mide("gruesa_13", "Actividades") + 44;
+		for (Boton b : this.de(TIENDAS)) {
+			if (zona(b).equals("arriba")) {
+				this.poner(b, x + w - bw, y, bw, 28, !this.avisos);
+				VentanaPropia.macizo(p, x + w - bw, y, bw, 28, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO, b.sobre, b.hundido);
+				p.icono("anterior", x + w - bw + 16, y + 12.5F + 2 * b.hundido, 10, 0xFFFFFFFF);
+				p.texto("gruesa_13", VentanaPropia.plano(b.getMessage()), x + w - bw + 29, y + 17 + 2 * b.hundido, 0xFFFFFFFF);
+			}
+		}
+		int filas = secciones.values().stream().mapToInt(l -> Math.ceilDiv(l.size(), 3)).sum();
+		float cw = (w - 2 * AIRE) / 3, ch = (DENTRO - VOLVER - TITULO * (secciones.size() - 1) - MARGEN * (secciones.size() - 1) - AIRE * (filas - secciones.size())) / Math.max(1, filas);
+		boolean primera = true;
+		for (Map.Entry<String, List<Boton>> s : secciones.entrySet()) {
+			VentanaPropia.seccion(p, s.getKey(), x, y + (primera ? 18 : 13), primera ? w - bw - 12 : w);
+			y += primera ? VOLVER : TITULO;
+			primera = false;
+			for (int i = 0; i < s.getValue().size(); i++) {
+				this.linea(p, s.getValue().get(i), x + i % 3 * (cw + AIRE), y + i / 3 * (ch + AIRE), cw, ch);
+			}
+			y += Math.ceilDiv(s.getValue().size(), 3) * (ch + AIRE) - AIRE + MARGEN;
+		}
+	}
+
+	private void linea(Pintor p, Boton b, float x, float y, float w, float h) {
+		this.poner(b, x, y, w, h, !this.avisos);
+		fondo(p, b, x, y, w, h);
+		float c = y + h / 2 - 1.5F + 2 * b.hundido, tx = x + 64, cabe = w - 76;
+		figura(p, b, x + 33, c, 42, b.sobre);
+		p.texto("gruesa_15", p.recortar("gruesa_15", VentanaPropia.plano(b.getMessage()), cabe), tx, c - 2, blanco(b));
+		if (b.ayuda != null) {
+			String d = p.recortar("fina_12", b.ayuda, cabe);
+			p.texto("fina_12", d, tx, c + 15, VentanaPropia.SUAVE);
+			b.cortado = !d.equals(b.ayuda);
 		}
 	}
 

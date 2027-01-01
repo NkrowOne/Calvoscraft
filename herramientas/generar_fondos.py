@@ -57,6 +57,9 @@ FOTOS = {
     "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
     "lola": ("novatos/fondos/lola.png",),
     "pasaporte": ("novatos/fondos/pasaporte.png",),
+    # Las portadas de «Ciudad», en «Mi perfil»
+    "casino": ("casino/sala/3-rotonda.jpg", 0.5, 0.64, 0.78),
+    "sala_fiestas": ("sala-fiestas/terminada/01-la-pista.jpg", 0.5, 0.60, 0.80),
     # Las estancias del catálogo de recetas (CatalogoRecetas.java)
     "mueble_salon": (MUEBLES + "salon.png", 0.56, 0.36, 0.80),
     "mueble_dormitorio": (MUEBLES + "dormitorio.png", 0.5, 0.33, 0.80),

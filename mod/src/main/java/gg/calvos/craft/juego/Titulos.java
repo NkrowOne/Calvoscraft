@@ -136,7 +136,7 @@ final class Titulos {
 			case "Guía de administración" -> "libro";
 			case "Mi perfil · Progreso" -> "progresos";
 			case "Mi perfil · Mi casa" -> "parcela";
-			case "Mi perfil · Ciudad" -> "poste";
+			case "Mi perfil · Ciudad", "Mi perfil · Tiendas y lugares" -> "poste";
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
