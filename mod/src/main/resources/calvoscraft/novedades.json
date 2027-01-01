@@ -65,7 +65,9 @@
       "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤150&f a &e¤220&f.",
       "Mapas del tesoro: el cofre guarda &e¤300&f con tres guardianes, &e¤375&f con cuatro y &e¤450&f con cinco. Los cabecillas más peligrosos llevan los mapas más difíciles.",
       "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
-      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias."
+      "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
+      "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
+      "¿Hay una votación, una partida o un evento en curso? Lo verás el primero en &e/perfil&f, con lo que queda y un botón para votar, participar o mirar."
      ]
     },
     {
@@ -104,6 +106,7 @@
        "texto": "Anda y salta mientras tocas. Agáchate para dejar de tocar."
       },
       "La trompeta, el saxofón, el violín, el acordeón, el triángulo y la bocina tienen sonidos nuevos.",
+      "En las tiendas, la muestra de cada instrumento suena desde quien atiende y dura diez segundos como mucho.",
       {
        "solo": "bedrock",
        "texto": "Los instrumentos y los juguetes suenan también al tocar el suelo o una pared."
