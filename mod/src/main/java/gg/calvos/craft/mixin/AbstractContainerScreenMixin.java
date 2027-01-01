@@ -1,12 +1,16 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import gg.calvos.craft.cliente.BotonesDibujados;
 import gg.calvos.craft.cliente.Etiqueta;
 import gg.calvos.craft.cliente.MenusPropios;
+import gg.calvos.craft.cliente.Libro;
 import gg.calvos.craft.cliente.LucesMaquina;
 import gg.calvos.craft.cliente.NocheTumba;
 import gg.calvos.craft.cliente.Probador;
+import gg.calvos.craft.cliente.Recipiente;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -38,9 +42,19 @@ abstract class AbstractContainerScreenMixin {
 	@Inject(method = "init", at = @At("TAIL"))
 	private void calvoscraft$centrar(CallbackInfo ci) {
 		AbstractContainerScreen<?> yo = (AbstractContainerScreen<?>) (Object) this;
-		if (MenusPropios.es(yo)) {
+		Integer arriba = Recipiente.colocar(yo);
+		if (arriba != null) {
+			this.topPos = arriba;
+			this.leftPos += Recipiente.corre(yo);
+		} else if (MenusPropios.es(yo)) {
 			this.topPos = MenusPropios.arriba(yo, this.imageHeight);
 		}
+	}
+
+	/** Nuestro marco es más grande que el dibujo del juego: pulsar en él no es pulsar fuera. */
+	@ModifyExpressionValue(method = {"mouseClicked", "mouseReleased"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;hasClickedOutside(DDII)Z"))
+	private boolean calvoscraft$enElMarco(boolean fuera, @Local(argsOnly = true) MouseButtonEvent e) {
+		return fuera && !Recipiente.dentro((AbstractContainerScreen<?>) (Object) this, e.x(), e.y());
 	}
 
 	/** Pulsar fuera del panel lo cierra. Con un objeto cogido no hace nada: ni se cae al suelo ni se pierde de vista. */
@@ -51,6 +65,13 @@ abstract class AbstractContainerScreenMixin {
 			if (e.button() == InputConstants.MOUSE_BUTTON_LEFT && yo.getMenu().getCarried().isEmpty()) {
 				yo.onClose();
 			}
+			ci.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "mouseScrolled", at = @At("HEAD"), cancellable = true)
+	private void calvoscraft$rueda(double x, double y, double deLado, double cuanto, CallbackInfoReturnable<Boolean> ci) {
+		if (Libro.rueda((AbstractContainerScreen<?>) (Object) this, x, y, cuanto)) {
 			ci.setReturnValue(true);
 		}
 	}
@@ -71,7 +92,7 @@ abstract class AbstractContainerScreenMixin {
 
 	@Inject(method = "extractSlot", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$probador(GuiGraphicsExtractor g, Slot hueco, int x, int y, CallbackInfo ci) {
-		if (Probador.pintar(hueco.getItem(), g, this.leftPos, this.topPos)) {
+		if (Recipiente.oculta((AbstractContainerScreen<?>) (Object) this, hueco) || Probador.pintar(hueco.getItem(), g, this.leftPos, this.topPos)) {
 			ci.cancel();
 		}
 	}

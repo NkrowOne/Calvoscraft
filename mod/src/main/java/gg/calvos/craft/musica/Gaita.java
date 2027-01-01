@@ -4,7 +4,7 @@ package gg.calvos.craft.musica;
 public final class Gaita implements Instrumento {
 	/** La nota del roncón, dos octavas por debajo del do del puntero, y cuánto suena. */
 	private static final int RONCON = 48;
-	private static final float CUANTO = .36F;
+	private static final float CUANTO = .57F;
 	/** En muestras: lo que espera al soltar, por si solo era para repetir la nota, y lo que dura un adorno. */
 	private static final int SIGUE = HZ * 6 / 100, ADORNO = HZ * 45 / 1000;
 

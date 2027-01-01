@@ -5,6 +5,7 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Percusion;
+import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import gg.calvos.craft.red.TecladoPayload;
@@ -53,10 +54,13 @@ final class Concierto {
 	private static final int CUOTA = 150;
 	/** En tics: lo que hay que quedarse en una nota al deslizarse para que la oiga quien no lleva el modpack. Si no, oiría una escala con todas las del camino. */
 	private static final int SE_QUEDA = 2;
-	/** La fuerza de quien toca sin el modpack, que no la elige. */
+	/** La fuerza de quien toca sin el modpack, que no la elige, y lo que suena la mano izquierda de un acordeón al lado de la derecha. */
 	private static final byte FUERZA = 80;
+	private static final float IZQUIERDA = .55F;
 	/** Cada cuántos tics da un golpe la percusión de quien lo mantiene pulsado sin el modpack, cada cuántos se ve una nota de color y lo que dura grabado un redoble. */
 	private static final int REPITE = 4, SE_VE = 4, REDOBLE = 9;
+	/** Cada cuántos tics vuelve a coger el teclado electrónico quien lo toca: así lo ve en sus manos también quien llega después. */
+	private static final int SUJETA = 40;
 	/** A partir de cuántos grados hacia arriba o hacia abajo se da el otro golpe. */
 	private static final float APARTA = 30;
 	/** Cómo mueve el brazo en cada golpe, para quien no lleva el modpack. */
@@ -72,6 +76,8 @@ final class Concierto {
 		int hasta;
 		/** Si la toca su propio juego, si la elige con la vista mientras mantiene pulsado y si es una muestra de la tienda, que solo oye quien la pide. */
 		boolean propia, vista, muestra;
+		/** Cuánto va el reloj de su juego por delante del de aquí, en milésimas. */
+		int desfase;
 		int segundo, gestos;
 		/** Cuándo se ha visto la última nota: un rasgueo cuenta como una. Y, en la percusión, cuándo sonó el último redoble grabado y con qué mano toca. */
 		int visto, redobla, mano;
@@ -101,6 +107,15 @@ final class Concierto {
 
 	private static int ahora() {
 		return CalvosCraft.servidor().getTickCount();
+	}
+
+	private static int milesimas() {
+		return (int) (System.nanoTime() / 1_000_000);
+	}
+
+	/** La hora de quien toca, en milésimas: la de su juego o, si el instrumento lo lleva el servidor, la de los tics. Quien le oye ordena lo que le llega por ella. */
+	private static int reloj(Musico v) {
+		return v.propia ? milesimas() + v.desfase : ahora() * 50;
 	}
 
 	private static Musico musico(ServerPlayer j, String clave) {
@@ -149,7 +164,13 @@ final class Concierto {
 		if (ServerPlayNetworking.canSend(j, GestosPayload.TYPE)) {
 			if (t.manera() == Timbre.Manera.TECLAS) {
 				suyo(j, o.clave()).propia = true;
-				PianoDeCola.abrir(j);
+				if (t.electronico()) {
+					InteractionHand mano = Feria.manoCon(j, o.clave());
+					ponerAlDia(j.getItemInHand(mano));
+					j.startUsingItem(mano);
+				} else {
+					PianoDeCola.abrir(j);
+				}
 				ServerPlayNetworking.send(j, new TecladoPayload(o.clave(), o.nombre(), Prueba.faltan(j)));
 			}
 			return true;
@@ -245,8 +266,14 @@ final class Concierto {
 		}
 		v.propia = true;
 		v.vista = false;
-		v.hasta = ahora() + (t.manera() == Timbre.Manera.CUERDAS || t.manera() == Timbre.Manera.GOLPES ? RESUENA : SIN_SENAL);
+		v.desfase = p.reloj() - milesimas();
+		int espera = ahora() + (t.manera() == Timbre.Manera.CUERDAS || t.manera() == Timbre.Manera.GOLPES ? RESUENA : SIN_SENAL);
+		v.hasta = espera;
 		sonar(j, v, p.gestos(), p.reloj());
+		if (v.n >= 0) {
+			// Ha soltado una nota y, en el mismo tic, ya ha empezado la siguiente.
+			v.hasta = espera;
+		}
 		if (t.manera() == Timbre.Manera.TECLAS && p.gestos().getLast().que() == Instrumento.CALLA) {
 			// Ha cerrado el teclado.
 			callar(j);
@@ -325,6 +352,11 @@ final class Concierto {
 		}
 		boolean teclas = Timbre.de(clave).manera() == Timbre.Manera.TECLAS;
 		List<Gesto> gestos = new ArrayList<>();
+		if (tic == 0 && m.baile() != null) {
+			gestos.add(new Gesto(0, Instrumento.PEDAL, (byte) m.baile().registro, (byte) 0, (byte) 0));
+		} else if (tic == 0 && Timbre.de(clave).electronico()) {
+			gestos.add(new Gesto(0, Instrumento.SONIDO, (byte) Sintetizador.ELECTRICO, (byte) 0, (byte) 0));
+		}
 		int[] p = m.pasos(), o = m.otra();
 		int t = 0;
 		for (int i = 0; i < p.length; i += 2) {
@@ -334,7 +366,7 @@ final class Concierto {
 			}
 			if (n != Timbre.SILENCIO && t == tic) {
 				// Al soplar, las notas vecinas en parte débil van ligadas; con un fuelle, todas.
-				boolean ligada = v.n != Timbre.DO + n && (Timbre.de(clave).fuelle() || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
+				boolean ligada = v.n != Timbre.DO + n && (Timbre.de(clave).fuelle() || m.baile() != null || i % 4 == 2 && Math.abs(p[i - 2] - n) <= 2);
 				if (!teclas && v.n >= 0 && !ligada) {
 					gestos.add(calla(LENGUA));
 				}
@@ -421,10 +453,17 @@ final class Concierto {
 				}
 				continue;
 			}
-			if (g.que() == Instrumento.CALLA && t.fuelle() && i + 1 < gestos.size()) {
+			if ((g.que() == Instrumento.NOTA || g.que() == Instrumento.SUELTA) && t.izquierda(g.n())) {
+				if (g.que() == Instrumento.NOTA) {
+					Holder<SoundEvent> boton = Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "instrumento." + v.clave + "_" + g.n() + "a")));
+					sin.stream().filter(q -> PaqueteRecursos.tiene(q) || Bedrock.es(q)).forEach(q -> enviar(q, j, boton, volumen * IZQUIERDA, 1));
+				}
+				continue;
+			}
+			if (g.que() == Instrumento.CALLA && t.fuelle() && gestos.subList(i + 1, gestos.size()).stream().anyMatch(x -> x.que() == Instrumento.NOTA && !t.izquierda(x.n()))) {
 				// Una nota repetida: el fuelle no se para.
 				sigue = v.n >= 0;
-				v.n = -1;
+				v.n = v.va = -1;
 			} else if (cuerda || g.que() == Instrumento.NOTA && (g.n() != v.n || t.manera() == Timbre.Manera.TECLAS)) {
 				if (!cuerda && v.propia && v.n >= 0 && t.manera() != Timbre.Manera.TECLAS) {
 					if (g.n() != v.va) {
@@ -525,6 +564,8 @@ final class Concierto {
 			case "triangulo" -> SoundEvents.NOTE_BLOCK_BELL;
 			case "cencerro" -> SoundEvents.NOTE_BLOCK_COW_BELL;
 			case "bocina" -> SoundEvents.NOTE_BLOCK_DIDGERIDOO;
+			case "acordeon" -> SoundEvents.NOTE_BLOCK_BIT;
+			case "keytar" -> SoundEvents.NOTE_BLOCK_PLING;
 			default -> SoundEvents.NOTE_BLOCK_FLUTE;
 		};
 	}
@@ -538,7 +579,12 @@ final class Concierto {
 		Vec3 p = j.getEyePosition().add(Vec3.directionFromRotation(0, j.getYRot()).scale(0.7));
 		// Con la cantidad a cero, el primer número es el color de la nota.
 		int color = Timbre.de(v.clave).manera() == Timbre.Manera.GOLPES ? j.getRandom().nextInt(25) : Math.floorMod(v.n - 54, 25);
-		j.level().sendParticles(ParticleTypes.NOTE, p.x, p.y + 0.5, p.z, 0, color / 24.0, 0, 0, 1);
+		for (ServerPlayer q : j.level().players()) {
+			if (q != j || !v.propia) {
+				// Quien toca con el modpack ya ve la suya, y esta le taparía la vista.
+				j.level().sendParticles(q, ParticleTypes.NOTE, false, false, p.x, p.y + 0.5, p.z, 0, color / 24.0, 0, 0, 1);
+			}
+		}
 		if (!v.vista && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
@@ -562,7 +608,7 @@ final class Concierto {
 			return;
 		}
 		if (v.n >= 0) {
-			sonar(j, v, List.of(calla(0)), ahora() * 50);
+			sonar(j, v, List.of(calla(0)), reloj(v));
 		}
 		PianoDeCola.recoger(j);
 		if (!v.vista && !v.muestra) {
@@ -586,11 +632,21 @@ final class Concierto {
 			if (j == null) {
 				MUSICOS.remove(id);
 			} else if (v.propia) {
-				// Se acaba la prueba, cambia de objeto o muere.
-				if (!j.isAlive() || !Feria.enMano(j, v.clave) || PianoDeCola.levantado(j) || v.n >= 0 && ahora >= v.hasta && Timbre.de(v.clave).manera() != Timbre.Manera.TECLAS) {
+				boolean teclas = Timbre.de(v.clave).manera() == Timbre.Manera.TECLAS;
+				if (!j.isAlive() || !Feria.enMano(j, v.clave) || PianoDeCola.levantado(j)) {
+					// Se acaba la prueba, cambia de objeto o muere.
 					callar(j);
-				} else if (v.n < 0 && ahora == v.hasta && Timbre.de(v.clave).manera() != Timbre.Manera.TECLAS) {
+				} else if (!teclas && v.n >= 0 && ahora >= v.hasta) {
+					// Su juego no da señales: los demás dejan de oír la nota. Si ha sido un tirón, él sigue por donde iba.
+					sonar(j, v, List.of(calla(0)), reloj(v));
+				} else if (!teclas && v.n < 0 && ahora == v.hasta) {
 					j.stopUsingItem();
+				} else if (Timbre.de(v.clave).electronico()) {
+					// Con sus teclas en la pantalla lo sujeta, aunque haya soltado el botón del ratón.
+					if (j.getTicksUsingItem() > SUJETA) {
+						j.stopUsingItem();
+					}
+					j.startUsingItem(Feria.manoCon(j, v.clave));
 				} else if (v.va >= 0 && ahora >= v.llega) {
 					empieza(j, v, cerca(j, v, false), v.va, liga(v.n, v.va), volumen(j));
 				}

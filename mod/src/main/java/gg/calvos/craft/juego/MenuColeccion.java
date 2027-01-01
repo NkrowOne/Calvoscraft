@@ -137,7 +137,7 @@ final class MenuColeccion extends Compras {
 			return this.compra(a.texto(), a.precio(), a.pregunta(), () -> this.hacer(a));
 		}
 		if (a.pregunta() != null) {
-			return this.seguro ? new Orden("entregar", "Confirmar", Items.EMERALD, () -> {
+			return this.seguro ? new Orden("entregar", this.confirma(), Items.EMERALD, () -> {
 				this.seguro = false;
 				this.hacer(a);
 				this.sonar(true);

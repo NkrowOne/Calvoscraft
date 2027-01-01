@@ -84,6 +84,11 @@ abstract class MenuMesa extends Botonera {
 		EN_LISTA.remove(this.jugador.getUUID(), this);
 	}
 
+	@Override
+	protected void alCerrar() {
+		this.dejar();
+	}
+
 	/** Cuál de las fichas tiene elegida: de 0 a 3. */
 	protected final int ficha() {
 		return ULTIMA.getOrDefault(this.jugador.getUUID(), 0);

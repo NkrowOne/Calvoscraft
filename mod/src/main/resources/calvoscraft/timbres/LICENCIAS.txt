@@ -22,7 +22,7 @@ Bocina: loganzsound, 774253.
 Acordeón (medido): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
 Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
 
-La guitarra eléctrica se calcula entera, sin grabaciones de nadie.
+La guitarra eléctrica y el teclado electrónico se calculan enteros, sin grabaciones de nadie.
 
 CANCIONES PARA TOCAR
 La polca del puerro y el cancán (assets/calvoscraft/temas/puerro.ogg y cancan.ogg) son arreglos propios, tocados con las grabaciones de esta lista: se pueden repartir con el resto.

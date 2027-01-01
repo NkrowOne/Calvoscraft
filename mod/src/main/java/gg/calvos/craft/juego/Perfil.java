@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -267,56 +268,119 @@ public final class Perfil {
 		Ventanas.abrir(j, Marca.poner(Texto.de("&lMi perfil"), marcas), true, DialogAction.CLOSE, List.of(), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
-	/** Su rango y lo que falta para el siguiente, en una línea. */
-	private static String resumen(ServerPlayer j) {
-		String rango = Rango.nombre(j.getUUID());
-		int[] tramo = Rango.tramo(j.getUUID());
-		int faltan = tramo[1] - tramo[0];
-		if (faltan == 0 && tramo[1] != 1) {
-			// Ya los tiene: se lo dan en la próxima revisión.
-			return rango == null ? "Estás a punto de recibir tu primer rango de vecino." : "Rango de vecino: " + rango + ". Estás a punto de subir al siguiente.";
-		}
-		return (rango == null ? "Aún no tienes rango de vecino." : "Rango de vecino: " + rango + ".") + (tramo[1] == 1 ? "" : " " + (faltan == 1 ? "Te falta un punto" : "Te faltan " + faltan + " puntos") + (rango == null ? " para el primero." : " para el siguiente."));
-	}
-
-	/** En Bedrock: las mismas pestañas, y dentro, una tarjeta por cosa. */
+	/** En Bedrock: las mismas pestañas y, en cada una, el mismo reparto que en Java. */
 	private static void enTarjetas(ServerPlayer j, Pestana p, int nuevos) {
 		List<Opcion> l = opciones(j, p);
 		if (p == Pestana.AVISOS) {
 			Buzon.vistos(j.getUUID());
 		}
-		Aspecto a = Aspecto.cuadro(j, "perfil", "Mi perfil", p == Pestana.AVISOS && l.isEmpty() ? "No tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."
-			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : p.deCiudad() ? p.nombre + ". Toca «Ciudad» para volver." : resumen(j));
+		List<Opcion> azulejos = l.stream().filter(o -> o.forma == Forma.AZULEJO).toList();
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		Aspecto a = Aspecto.perfil(j, switch (p) {
+			case HOY, AVISOS -> "perfil";
+			case PROGRESO -> "progresos";
+			case CASA -> "parcela";
+			case CIUDAD, TIENDAS -> "juegos";
+			case FUERA -> "salvaje";
+			case AMIGOS -> "amigos";
+			case AJUSTES, NOTIFICACIONES -> "ajustes";
+		}, switch (p) {
+			case HOY, AMIGOS -> azulejos.size() > 6 ? 'e' : 'd';
+			case PROGRESO -> 'p';
+			case CASA -> 'h';
+			case CIUDAD -> 'c';
+			case FUERA -> 'f';
+			default -> 'l';
+		}, rango == null ? "Tu primer rango" : rango, tramo[0], tramo[1]);
 		for (Pestana q : Pestana.values()) {
-			if (q.aLaVista()) {
-				a.pestana(q.nombre + (q == Pestana.AVISOS && p != q && nuevos > 0 ? " (" + nuevos + ")" : ""), q == p || q == Pestana.AJUSTES && p == Pestana.NOTIFICACIONES, () -> abrir(j, q));
+			if (q.aLaVista() && q != Pestana.AVISOS) {
+				boolean esta = q == p || q == Pestana.AJUSTES && p == Pestana.NOTIFICACIONES || q == Pestana.CIUDAD && p.deCiudad();
+				a.pestana(q.nombre, esta, esta ? 0 : (int) opciones(j, q).stream().filter(o -> o.destaca).count(), () -> abrir(j, q));
 			}
 		}
-		if (p == Pestana.NOTIFICACIONES) {
-			for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
-				boolean si = Notificaciones.activado(j, t);
-				a.tarjeta(Aspecto.figura(t.figura), t.nombre, si ? "&aActivadas" : "&7Silenciadas", -1, 0, false, !si, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave()));
+		a.pestana("", p == Pestana.AVISOS, p == Pestana.AVISOS ? 0 : nuevos, () -> abrir(j, Pestana.AVISOS));
+		if (p.deCiudad()) {
+			a.rotulo("Actividades", () -> abrir(j, Pestana.CIUDAD));
+		} else if (p == Pestana.NOTIFICACIONES) {
+			a.rotulo(Notificaciones.silencio(j) ? "Reactivar" : "Silenciar una hora", () -> AvisosBedrock.ordenar(j, "/perfil silencio"));
+		} else {
+			a.hueco(1);
+		}
+		switch (p) {
+			case HOY, AMIGOS -> {
+				List<Opcion> filas = l.stream().filter(o -> o.forma == Forma.FILA).toList();
+				a.rotulo(filas.isEmpty() ? "Para hoy" : filas.getFirst().seccion).rotulo(azulejos.getFirst().seccion);
+				filas.forEach(o -> a.cosa(cosa(j, p, o)));
+				a.hueco(FILAS - filas.size());
+				azulejos.forEach(o -> a.cosa(cosa(j, p, o)));
 			}
-			a.fila();
-			for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
-				Boolean discord = t.discord == null ? null : Vinculos.elegido(j, t.discord);
-				if (discord != null) {
-					a.tarjeta(Aspecto.figura("discord"), t.nombre, discord ? "&aTambién en Discord" : "&7Sin avisos en Discord", -1, 0, false, !discord, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave() + " discord"));
+			case PROGRESO -> l.forEach(o -> a.cosa(cosa(j, p, o)));
+			case CASA -> {
+				a.rotulo("Mis parcelas");
+				int puestos = 0;
+				for (Opcion o : l.stream().filter(o -> o.forma != Forma.AZULEJO).toList()) {
+					// Cada una, con sus dos botones.
+					if (o.forma == Forma.FICHA && puestos % 2 == 1) {
+						a.hueco(1);
+						puestos++;
+					}
+					a.cosa(cosa(j, p, o));
+					puestos++;
 				}
+				a.hueco(2 * Plano.Tamano.values().length - puestos).rotulo("Mis casas").rotulo("Mis objetos");
+				azulejos.forEach(o -> a.cosa(cosa(j, p, o)));
 			}
-			a.fila().tarjeta(Aspecto.figura("campana"), Notificaciones.silencio(j) ? "Reactivar todas" : "Silenciar una hora", "", -1, 0, false, false, () -> AvisosBedrock.ordenar(j, "/perfil silencio"));
-		}
-		Opcion antes = null;
-		for (Opcion o : p == Pestana.NOTIFICACIONES ? List.<Opcion>of() : l) {
-			// Las secciones de cosas iguales van seguidas: así caben sin desplazar la ventana.
-			if (antes != null && !Objects.equals(antes.seccion, o.seccion) && (antes.forma == Forma.AZULEJO) != (o.forma == Forma.AZULEJO)) {
-				a.fila();
+			case CIUDAD, FUERA -> {
+				a.rotulo(l.getFirst().seccion);
+				l.forEach(o -> a.cosa(cosa(j, p, o)));
 			}
-			antes = o;
-			a.tarjeta(o.cara != null ? "ui/icon_steve" : Aspecto.figura(o.figura), o.nombre, o.ayuda(), o.van, o.de, o.destaca, o.lejos, () -> Formularios.hacer(j, o.boton(p, false), Map.of()));
+			case NOTIFICACIONES -> {
+				List<Aspecto.Cosa> tipos = new ArrayList<>(), discord = new ArrayList<>();
+				for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+					boolean si = Notificaciones.activado(j, t);
+					tipos.add(new Aspecto.Cosa(Aspecto.figura(t.figura), t.nombre, si ? t.trae : t.calla, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave())).encendida(si).apagada(!si || Notificaciones.silencio(j)));
+					Boolean ivy = t.discord == null ? null : Vinculos.elegido(j, t.discord);
+					if (ivy != null) {
+						discord.add(new Aspecto.Cosa(Aspecto.figura("discord"), t.nombre, ivy ? "Ivy te avisa" : "Ivy no te avisa", () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave() + " discord")).encendida(ivy).apagada(!ivy));
+					}
+				}
+				enFilas(a, Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat" : "Elige qué avisos aparecen en tu pantalla", tipos);
+				enFilas(a, "También en Discord", discord);
+			}
+			default -> {
+				Map<String, List<Aspecto.Cosa>> secciones = new LinkedHashMap<>();
+				l.forEach(o -> secciones.computeIfAbsent(Objects.requireNonNullElse(o.seccion, p == Pestana.AVISOS ? "Avisos" : "Administración"), s -> new ArrayList<>()).add(cosa(j, p, o)));
+				if (secciones.isEmpty()) {
+					a.rotulo("No tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia");
+				}
+				secciones.forEach((nombre, suyas) -> enFilas(a, nombre, suyas));
+			}
 		}
 		a.mandar(() -> true, () -> {
 		});
+	}
+
+	/** Un grupo de una página de fichas: de tres en tres, con su nombre delante de la primera fila. */
+	private static void enFilas(Aspecto a, String nombre, List<Aspecto.Cosa> l) {
+		for (int i = 0; i < l.size(); i += 3) {
+			if (i == 0) {
+				a.rotulo(nombre);
+			} else {
+				a.hueco(1);
+			}
+			List<Aspecto.Cosa> fila = l.subList(i, Math.min(i + 3, l.size()));
+			fila.forEach(a::cosa);
+			a.hueco(3 - fila.size());
+		}
+	}
+
+	private static Aspecto.Cosa cosa(ServerPlayer j, Pestana p, Opcion o) {
+		Aspecto.Cosa c = new Aspecto.Cosa(o.cara != null ? "ui/icon_steve" : Aspecto.figura(o.figura), o.nombre, o.ayuda(), () -> Formularios.hacer(j, o.boton(p, false), Map.of())).avisa(o.destaca).apagada(o.lejos);
+		if (o.forma == Forma.PORTADA || o.forma == Forma.ESTAMPA || o.forma == Forma.PUERTA || o.forma == Forma.FILA && p != Pestana.AVISOS) {
+			c.foto(o.foto != null ? o.foto : o.figura, o.forma == Forma.PORTADA || o.forma == Forma.ESTAMPA);
+		}
+		return o.van >= 0 ? c.lleva(o.van, o.de) : o.grande != null ? c.puesto(o.grande) : o.forma == Forma.FICHA && o.puesto != null ? c.encendida(o.puesto) : o.pulsa != null ? c.pulsa(o.pulsa) : c;
 	}
 
 	private static void suelta(ServerPlayer j, Pestana p, int nuevos) {

@@ -163,7 +163,8 @@ final class Puestos {
 		return "Artículo devuelto.";
 	}
 
-	static String comprar(ServerPlayer j, Venta v) {
+	/** Por qué no puede comprarlo, o null. Se mira también antes de pedirle que confirme. */
+	static String impide(ServerPlayer j, Venta v) {
 		if (!Economia.veterano(j)) {
 			return "Disponible tras " + Economia.HORAS + " horas de juego.";
 		}
@@ -178,9 +179,15 @@ final class Puestos {
 		if (Traspasos.impideCobrar(v.dueno, cobra) != null) {
 			return cobra > Traspasos.DE_NUEVO ? "El vendedor aún no puede cobrar tanto." : "Podrás comprarlo mañana.";
 		}
-		if (Mercado.lleno(j)) {
-			return Compras.lleno(j);
+		return Mercado.lleno(j) ? Compras.lleno(j) : null;
+	}
+
+	static String comprar(ServerPlayer j, Venta v) {
+		String impide = impide(j, v);
+		if (impide != null) {
+			return impide;
 		}
+		int cobra = v.precio - v.precio * COMISION / 100;
 		if (!Parcelas.ventas().remove(v)) {
 			return "Ese artículo ya se ha vendido.";
 		}

@@ -140,12 +140,6 @@ def panel(im, rampa=ARTE, mas=()):
     resto[ventana] = (*HONDO, 255)
     resto = Image.fromarray(resto, "RGBA")
     final.alpha_composite(resto.resize(final.size, Image.Resampling.NEAREST))
-    # La ventana de los logros está hueca: por ahí se ve el mapa.
-    vacio = a[..., 3] < 255
-    vacio[:4], vacio[:, :4], vacio[h - 4:], vacio[:, w - 4:] = False, False, False, False
-    if vacio.any():
-        hueco = Image.fromarray((vacio * 255).astype("uint8")).resize(final.size, Image.Resampling.NEAREST)
-        final.paste(im.convert("RGBA").resize(final.size, Image.Resampling.NEAREST), (0, 0), hueco)
     return final
 
 
@@ -157,7 +151,7 @@ def pestana(nombre, ancho, alto):
     w, h = (alto, ancho) if tumbada else (ancho, alto)
     elegida = nombre.endswith("_selected") or "_selected_" in nombre
     borde = (33 if elegida else 31) if libro else 28
-    sale = 0 if elegida or libro else 4 if "advancements" in nombre else 2
+    sale = 0 if elegida or libro else 2
     l = Lienzo(0, 0, w, h)
     l.caja(0, sale, w, h + 9, 5, (8, 13, 27))
     l.caja(0.7, sale + 0.7, w - 1.4, h + 9, 4.4, LINEA)
@@ -183,6 +177,11 @@ def receta(filo):
     return l.lista()
 
 
+def silueta(im):
+    """Lo que dice qué va en una casilla vacía: un casco, un frasco. En el juego es gris oscuro y en nuestras casillas no se distingue: en blanco."""
+    return Image.merge("RGBA", [Image.new("L", im.size, 255)] * 3 + [im.getchannel("A").point(lambda v: v * 200 // 255)])
+
+
 def guardar(im, donde, liso=True):
     donde.parent.mkdir(parents=True, exist_ok=True)
     im.save(donde, optimize=True)
@@ -196,7 +195,7 @@ PISADOS = {"brewing_stand": ((78, 57, 18, 18), (101, 50, 18, 18)), "enchanting_t
 #: Las piezas que se ponen encima, y con qué colores.
 SUELTAS = {"container/creative_inventory/tab_": CHAPA, "container/creative_inventory/scroller": BOTON, "container/villager/scroller": BOTON, "container/loom/scroller": BOTON, "container/stonecutter/scroller": BOTON,
            "container/loom/pattern": BOTON, "container/stonecutter/recipe": BOTON, "container/anvil/text_field": VENTANA, "container/beacon/button": BOTON, 
-           "container/villager/trade_arrow": ARTE, "container/crafter/disabled_slot": CHAPA, "recipe_book/": BOTON, "advancements/tab_": CHAPA, "social_interactions/background": CHAPA}
+           "container/villager/trade_arrow": ARTE, "container/crafter/disabled_slot": CHAPA, "recipe_book/": BOTON}
 
 
 def main():
@@ -204,7 +203,7 @@ def main():
         shutil.rmtree(d, ignore_errors=True)
     with zipfile.ZipFile(sys.argv[1]) as z:
         leer = lambda n: Image.open(io.BytesIO(z.read(DENTRO + n))).convert("RGBA")
-        for n in (*PANELES, "../recipe_book", "../advancements/window"):
+        for n in (*PANELES, "../recipe_book"):
             q = n.removeprefix("../")
             im = leer(f"{q if n != q else 'container/' + n}.png")
             if q == "enchanting_table":
@@ -212,7 +211,9 @@ def main():
             guardar(panel(im, ARTE if n == q else VENTANA, PISADOS.get(q, ())), DIBUJOS / f"{q}.png")
         for n in z.namelist():
             q = n.removeprefix(DENTRO + "sprites/")
-            if q != n and q.endswith(".png"):
+            if q.startswith("container/slot/") and q.endswith(".png"):
+                guardar(silueta(leer(f"sprites/{q}")), PIEZAS / q.removeprefix("container/"), False)
+            elif q != n and q.endswith(".png"):
                 for p, rampa in SUELTAS.items():
                     if q.startswith(p) and ("/tab_" in q or q.startswith("recipe_book/tab")):
                         guardar(pestana(q.removesuffix(".png"), *leer(f"sprites/{q}").size), PIEZAS / q.removeprefix("container/"))

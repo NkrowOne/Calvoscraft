@@ -99,12 +99,7 @@ def iconos():
         d.rectangle((x * k, 1.4 * k, (x + 2.4) * k, 3.4 * k), fill=BLANCO)
     carpeta = RES / "textures/gui/mochila"
     carpeta.mkdir(parents=True, exist_ok=True)
-    silueta = retrato("explorador_1", 480, 22, (255, 255, 255))
-    silueta = silueta.crop(silueta.getbbox())
-    lado = max(silueta.size)
-    espalda = Image.new("RGBA", (lado, lado))
-    espalda.paste((255, 255, 255, 255), ((lado - silueta.width) // 2, (lado - silueta.height) // 2), silueta.getchannel("A"))
-    for nombre, im in (("ordenar", ordenar), ("guardar", guardar), ("recoger", recoger), ("espalda", espalda)):
+    for nombre, im in (("ordenar", ordenar), ("guardar", guardar), ("recoger", recoger)):
         im.resize((48, 48), Image.Resampling.LANCZOS).save(carpeta / f"{nombre}.png", optimize=True)
         (carpeta / f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
 

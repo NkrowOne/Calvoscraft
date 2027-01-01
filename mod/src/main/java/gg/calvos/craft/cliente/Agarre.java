@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import com.mojang.blaze3d.vertex.PoseStack;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Acordeon;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Percusion;
 import java.util.Map;
@@ -28,17 +29,23 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * Cómo se sujetan la percusión y la bocina mientras se tocan. Cada pieza va por su lado: un palillo en cada mano, una maraca en cada una, el triángulo colgando y su baqueta aparte.
+ * Cómo se sujetan la percusión, la bocina y el acordeón mientras se tocan. Cada pieza va por su lado: un palillo en cada mano, una maraca en cada una, el triángulo colgando y su baqueta aparte.
  * Los brazos van a donde se golpea y las piezas salen de las manos. Quien toca las ve seguir a su ratón ({@link Golpeo}); los demás, dar cada golpe cuando lo oyen.
  * Las medidas de fuera son las de {@link Postura}: píxeles desde el cuello, x hacia su izquierda, y hacia abajo y z hacia atrás. Las de quien toca, bloques desde los ojos: x a la derecha, y hacia arriba.
  * Las piezas están en herramientas/generar_armas.py, con el origen por donde se cogen y la punta hacia arriba.
  */
 enum Agarre {
 	TAMBOR("tambor_1", "tambor_2", "tambor_3"), MARACAS("maracas_1", "maracas_2"), PANDERETA("pandereta"), TRIANGULO("triangulo_1", "triangulo_2"),
-	CASTANUELAS("castanuelas_1"), CENCERRO("cencerro"), SILBATO("silbato"), BOCINA("bocina_1", "bocina_2");
+	CASTANUELAS("castanuelas_1"), CENCERRO("cencerro"), SILBATO("silbato"), BOCINA("bocina_1", "bocina_2"), ACORDEON("acordeon_1", "acordeon_2", "acordeon_3");
 
 	private static final RenderStateDataKey<Paso> PASO = RenderStateDataKey.create(() -> "calvoscraft:agarre");
 	private static final Map<Integer, Manejo> TOCAN = new ConcurrentHashMap<>();
+	/** Los pliegues del fuelle del acordeón. De su escultura: lo que mide cada uno de ancho y de alto desde el medio, y dónde acaba cada caja. */
+	private static final int PLIEGUES = 9;
+	private static final float ANCHO = 3, ALTO = 8.5F, CAJA = 6;
+	/** Dónde lleva el acordeón la caja de las teclas, que no se mueve, y su escala. */
+	private static final Vector3fc TECLAS = new Vector3f(-1.5F, 6.4F, -5.2F);
+	private static final float ACORDEON_PUESTO = .5F;
 	private final ItemStack[] piezas;
 
 	/**
@@ -48,10 +55,10 @@ enum Agarre {
 	 * @param derecha dónde está cada mano, y lo mismo la izquierda: 0, levantada, y 1, dando el golpe; en lo que se agita, de -1, arriba, a 1, abajo
 	 * @param mia lo mismo para quien toca, que sigue a su ratón, y suya, la izquierda
 	 * @param golpe lo que queda del último, de 1 a 0; @param oscila lo que se balancea lo que cuelga, en radianes
-	 * @param sopla si suena el silbato o la bocina, de 0 a 1; @param aguda lo aguda que es la nota
-	 * @param fase para mecerse; @param tiembla el redoble
+	 * @param sopla si suena el silbato, la bocina o el acordeón, de 0 a 1; @param aguda lo aguda que es la nota
+	 * @param fase para mecerse; @param tiembla el redoble; @param abierto lo que está el fuelle del acordeón, de 0 a 1
 	 */
-	private record Paso(Agarre agarre, float alza, float derecha, float izquierda, float mia, float suya, float golpe, float oscila, float sopla, float aguda, float fase, float tiembla, ItemStackRenderState[] piezas) {
+	private record Paso(Agarre agarre, float alza, float derecha, float izquierda, float mia, float suya, float golpe, float oscila, float sopla, float aguda, float fase, float tiembla, float abierto, ItemStackRenderState[] piezas) {
 	}
 
 	/** El golpe de una mano. @param donde 1 abajo y -1 arriba */
@@ -64,7 +71,7 @@ enum Agarre {
 		private static final float LLEGA = 30, VUELVE = 95, AGITA = 260;
 		private final ItemStackRenderState[] piezas = {new ItemStackRenderState(), new ItemStackRenderState(), new ItemStackRenderState()};
 		private Timbre timbre;
-		private float alza, sopla, aguda, fase, viva, oscila, corre, tiembla;
+		private float alza, sopla, aguda, fase, viva, oscila, corre, tiembla, abierto = .25F;
 		private final float[] esta = new float[2];
 		private volatile Golpe derecha = Golpe.NADA, izquierda = Golpe.NADA;
 		private volatile boolean redobla, suena;
@@ -128,6 +135,8 @@ enum Agarre {
 			this.tiembla = hacia(this.tiembla, toca && this.redobla ? 1 : 0, dt, .04F);
 			this.sopla = hacia(this.sopla, toca && this.suena ? 1 : 0, dt, .035F);
 			this.aguda = hacia(this.aguda, (this.nota - 67) / 12, dt, .1F);
+			Acordeon fuelle = a == ACORDEON ? Orquesta.acordeon(quien) : null;
+			this.abierto = hacia(this.abierto, fuelle == null ? this.abierto : fuelle.abierto(), dt, .05F);
 			this.viva = hacia(this.viva, ahora - u.cuando < 900 || this.suena || this.redobla ? 1 : 0, dt, .5F);
 			this.fase += dt * (.5F + 1.6F * this.viva);
 			// Lo que cuelga recibe un empujón con cada golpe y se balancea hasta pararse.
@@ -165,7 +174,7 @@ enum Agarre {
 				Minecraft.getInstance().getItemModelResolver().updateForLiving(this.piezas[k], a.piezas[k], ItemDisplayContext.NONE, quien);
 			}
 			return new Paso(a, this.alza * this.alza * (3 - 2 * this.alza), this.esta[0], this.esta[1], mia, suya, u.fuerza * (float) Math.exp(-(ahora - u.cuando) / 110F), this.oscila, this.sopla, this.aguda, this.fase,
-				this.tiembla * Mth.sin(ahora % 100000 / 1000F * 60), this.piezas);
+				this.tiembla * Mth.sin(ahora % 100000 / 1000F * 60), this.abierto, this.piezas);
 		}
 
 		private void sigue(int m, Agarre a, Golpe g, long ahora, float dt) {
@@ -187,21 +196,46 @@ enum Agarre {
 		 * @param coge dónde queda el punto por el que se coge, y x, y, z, cuál es en la escultura
 		 * @param arriba hacia dónde apunta; @param frente hacia dónde mira
 		 */
-		private void pon(int cual, Vector3fc coge, Vector3fc arriba, Vector3fc frente, float ancho, float alto, float x, float y, float z) {
+		private void pon(int cual, Vector3fc coge, Vector3fc arriba, Vector3fc frente, float ancho, float alto, float fondo, float x, float y, float z) {
 			Vector3f v = new Vector3f(arriba).normalize(), f = new Vector3f(frente);
 			f.fma(-f.dot(v), v).normalize().negate();
 			this.pose.pushPose();
 			this.pose.translate(coge.x(), coge.y(), coge.z());
 			this.pose.rotate(new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(v).cross(f), v, f)));
-			this.pose.scale(ancho * this.unidad, alto * this.unidad, ancho * this.unidad);
+			this.pose.scale(ancho * this.unidad, alto * this.unidad, fondo * this.unidad);
 			this.pose.translate(-x / 16, -y / 16, -z / 16);
 			this.piezas[cual].submit(this.pose, this.salida, this.luz, OverlayTexture.NO_OVERLAY, this.borde);
 			this.pose.popPose();
 		}
 
 		private void pon(int cual, Vector3fc coge, Vector3fc arriba, Vector3fc frente, float escala, float y) {
-			this.pon(cual, coge, arriba, frente, escala, escala, 0, y, 0);
+			this.pon(cual, coge, arriba, frente, escala, escala, escala, 0, y, 0);
 		}
+
+		/** El acordeón: la caja de las teclas está quieta, y el fuelle se abre en abanico, más por arriba. @param teclas dónde acaba esa caja; @param derecha, arriba y detras hacia dónde van las suyas */
+		private void acordeon(Vector3fc teclas, Vector3fc derecha, Vector3fc arriba, Vector3fc detras, float escala, float abierto) {
+			float gira = gira(abierto), radio = largo(abierto) / gira, mide = escala * this.unidad / 16;
+			Vector3f delante = new Vector3f(detras).negate();
+			this.pon(0, teclas, arriba, delante, escala, escala, escala, CAJA, 0, 0);
+			for (int k = 0; k <= PLIEGUES; k++) {
+				float a = k == PLIEGUES ? gira : gira * (k + .5F) / PLIEGUES;
+				Vector3f donde = new Vector3f(teclas).fma(-radio * Mth.sin(a) * mide, derecha).fma(radio * (Mth.cos(a) - 1) * mide, arriba), sube = new Vector3f(arriba).mul(Mth.cos(a)).fma(-Mth.sin(a), derecha);
+				if (k == PLIEGUES) {
+					this.pon(1, donde, sube, delante, escala, escala, escala, -CAJA, 0, 0);
+				} else {
+					this.pon(2, donde, sube, delante, escala * (radio + ALTO) * gira / PLIEGUES / ANCHO, escala, escala, 0, 0, 0);
+				}
+			}
+		}
+	}
+
+	/** Lo que gira el fuelle del acordeón de una caja a la otra, en radianes, y lo que mide por el medio. */
+	private static float gira(float abierto) {
+		return Mth.lerp(abierto, .06F, .62F);
+	}
+
+	private static float largo(float abierto) {
+		return Mth.lerp(abierto, 9.5F, 20);
 	}
 
 	Agarre(String... modelos) {
@@ -223,6 +257,7 @@ enum Agarre {
 			case "cencerro" -> CENCERRO;
 			case "silbato" -> SILBATO;
 			case "bocina" -> BOCINA;
+			case "acordeon" -> ACORDEON;
 			default -> null;
 		};
 	}
@@ -234,8 +269,16 @@ enum Agarre {
 		}
 		Agarre a = de(t);
 		Manejo m = TOCAN.computeIfAbsent(quien, k -> new Manejo());
-		if (que == Instrumento.CALLA || que == Instrumento.SUELTA) {
+		if (que == Instrumento.CALLA || que == Instrumento.SUELTA && a != ACORDEON) {
 			m.suena = m.redobla = false;
+		} else if (que == Instrumento.NOTA && t.izquierda(nota)) {
+			m.izquierda = new Golpe(Solista.ahora(), 1, fuerza);
+		} else if (que == Instrumento.NOTA && a == ACORDEON) {
+			if (!m.suena || m.nota != nota) {
+				m.derecha = new Golpe(Solista.ahora(), 1, fuerza);
+			}
+			m.suena = true;
+			m.nota = nota;
 		} else if (que == Instrumento.NOTA && (a == SILBATO || a == BOCINA)) {
 			m.suena = true;
 			m.nota = a == BOCINA ? nota : 60 + 14 * fuerza;
@@ -296,6 +339,17 @@ enum Agarre {
 			case BOCINA -> {
 				a.set(-4.6F, 6 - .8F * p.sopla - .6F * p.aguda, -8.9F);
 				return !izquierda;
+			}
+			case ACORDEON -> {
+				if (izquierda) {
+					// Va con su caja, metida por la correa.
+					float g = gira(p.abierto), r = largo(p.abierto) / g, mide = ACORDEON_PUESTO;
+					a.set(TECLAS).add((r * Mth.sin(g) + 5 * Mth.cos(g)) * mide, (r * (1 - Mth.cos(g)) + 5 * Mth.sin(g)) * mide, -2.6F + .25F * h);
+					a.x = -a.x;
+				} else {
+					// Las notas agudas están abajo.
+					a.set(TECLAS).add(-3.2F, .5F + 2.4F * Math.clamp(p.aguda, -1, 1.5F), -3.4F + .3F * h);
+				}
 			}
 		}
 		if (izquierda) {
@@ -402,13 +456,14 @@ enum Agarre {
 				float g = .5F * p.derecha + .5F * p.oscila;
 				l.pon(0, d, gira(c, v(0, -Mth.cos(g), Mth.sin(g))), gira(c, v(0, 0, -1)), .42F, 11.6F);
 			}
-			case SILBATO -> l.pon(0, pasa(m.head, v(0, -1.9F, -4.2F)), gira(m.head, v(0, -1, 0)), gira(m.head, v(1, 0, 0)), .34F, .34F, -8, 1.8F, 0);
+			case SILBATO -> l.pon(0, pasa(m.head, v(0, -1.9F, -4.2F)), gira(m.head, v(0, -1, 0)), gira(m.head, v(1, 0, 0)), .34F, .34F, .34F, -8, 1.8F, 0);
 			case BOCINA -> {
 				Vector3f sale = gira(c, v(.16F, -.42F - .2F * p.aguda, -.89F));
 				Vector3f pera = palma(m, false, 11);
 				l.pon(0, pera, sale, gira(c, v(0, 0, -1)), .42F, -9.8F);
-				l.pon(1, pera, sale, gira(c, v(0, 0, -1)), .42F * (1 - .28F * p.sopla), .42F * (1 + .06F * p.sopla), 0, -9.8F, 0);
+				l.pon(1, pera, sale, gira(c, v(0, 0, -1)), .42F * (1 - .28F * p.sopla), .42F * (1 + .06F * p.sopla), .42F * (1 - .28F * p.sopla), 0, -9.8F, 0);
 			}
+			case ACORDEON -> l.acordeon(pasa(c, new Vector3f(TECLAS).add(0, cae, 0)), gira(c, v(-1, 0, 0)), gira(c, v(0, -1, 0)), gira(c, v(0, 0, 1)), ACORDEON_PUESTO, p.abierto);
 		}
 	}
 
@@ -474,7 +529,12 @@ enum Agarre {
 			case BOCINA -> {
 				Vector3f pera = v(.98F, -.6F + .03F * p.sopla, -1), sale = v(-.2F, .66F + .12F * p.aguda, -.72F);
 				l.pon(0, pera, sale, v(0, 0, 1), .46F, -9.8F);
-				l.pon(1, pera, sale, v(0, 0, 1), .46F * (1 - .28F * p.sopla), .46F * (1 + .06F * p.sopla), 0, -9.8F, 0);
+				l.pon(1, pera, sale, v(0, 0, 1), .46F * (1 - .28F * p.sopla), .46F * (1 + .06F * p.sopla), .46F * (1 - .28F * p.sopla), 0, -9.8F, 0);
+			}
+			case ACORDEON -> {
+				// Visto desde arriba, como lo ve quien lo lleva colgado.
+				float cae = .72F + .008F * p.sopla * Mth.sin(p.fase * 2);
+				l.acordeon(v(.2F + .16F * p.abierto, -.74F, -1.12F), v(1, 0, 0), v(0, Mth.cos(cae), Mth.sin(cae)), v(0, -Mth.sin(cae), Mth.cos(cae)), .56F, p.abierto);
 			}
 		}
 	}

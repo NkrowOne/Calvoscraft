@@ -367,7 +367,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_volver_acero_00.png",
+   "file": "calvoscraft:font/taller_principal_verde_00.png",
    "height": 17,
    "ascent": -96,
    "chars": [
@@ -376,7 +376,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_volver_gris_00.png",
+   "file": "calvoscraft:font/taller_principal_verde_01.png",
    "height": 17,
    "ascent": -96,
    "chars": [
@@ -385,34 +385,34 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_principal_hondo_oro_00.png",
+   "file": "calvoscraft:font/taller_volver_acero_00.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -96,
    "chars": [
     "\ue356"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_principal_hondo_oro_01.png",
+   "file": "calvoscraft:font/taller_volver_gris_00.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -96,
    "chars": [
     "\ue357"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_principal_hondo_gris_00.png",
+   "file": "calvoscraft:font/taller_volver_verde_00.png",
    "height": 17,
-   "ascent": -184,
+   "ascent": -96,
    "chars": [
     "\ue358"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_principal_hondo_gris_01.png",
+   "file": "calvoscraft:font/taller_principal_hondo_oro_00.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -421,7 +421,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_volver_hondo_acero_00.png",
+   "file": "calvoscraft:font/taller_principal_hondo_oro_01.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -430,7 +430,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_volver_hondo_gris_00.png",
+   "file": "calvoscraft:font/taller_principal_hondo_gris_00.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -439,7 +439,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_comprar_oro_00.png",
+   "file": "calvoscraft:font/taller_principal_hondo_gris_01.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -448,7 +448,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_comprar_oro_01.png",
+   "file": "calvoscraft:font/taller_principal_hondo_verde_00.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -457,7 +457,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_comprar_oro_02.png",
+   "file": "calvoscraft:font/taller_principal_hondo_verde_01.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -466,7 +466,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_comprar_gris_00.png",
+   "file": "calvoscraft:font/taller_volver_hondo_acero_00.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -475,7 +475,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_comprar_gris_01.png",
+   "file": "calvoscraft:font/taller_volver_hondo_gris_00.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -484,7 +484,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/taller_comprar_gris_02.png",
+   "file": "calvoscraft:font/taller_volver_hondo_verde_00.png",
    "height": 17,
    "ascent": -184,
    "chars": [
@@ -493,11 +493,92 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_oro_00.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_oro_01.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_oro_02.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_gris_00.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_gris_01.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue366"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_gris_02.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue367"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_verde_00.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue368"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_verde_01.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue369"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/taller_comprar_verde_02.png",
+   "height": 17,
+   "ascent": -184,
+   "chars": [
+    "\ue36a"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/taller_tarjeta.png",
    "height": 37,
    "ascent": -58,
    "chars": [
-    "\ue362\ue363"
+    "\ue36b\ue36c\ue36d"
    ]
   },
   {
@@ -506,7 +587,7 @@
    "height": 19,
    "ascent": -59,
    "chars": [
-    "\ue364\ue365\ue366\ue367\ue368"
+    "\ue36e\ue36f\ue370\ue371\ue372"
    ]
   },
   {
@@ -515,7 +596,7 @@
    "height": 19,
    "ascent": -77,
    "chars": [
-    "\ue369\ue36a\ue36b\ue36c\ue36d"
+    "\ue373\ue374\ue375\ue376\ue377"
    ]
   },
   {
@@ -524,7 +605,7 @@
    "height": 19,
    "ascent": -95,
    "chars": [
-    "\ue36e\ue36f\ue370\ue371\ue372"
+    "\ue378\ue379\ue37a\ue37b\ue37c"
    ]
   },
   {
@@ -533,7 +614,7 @@
    "height": 46,
    "ascent": -21,
    "chars": [
-    "\ue373\ue374\ue375"
+    "\ue37d\ue37e\ue37f"
    ]
   },
   {
@@ -542,7 +623,7 @@
    "height": 47,
    "ascent": -67,
    "chars": [
-    "\ue376\ue377\ue378"
+    "\ue380\ue381\ue382"
    ]
   }
  ]

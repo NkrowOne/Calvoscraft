@@ -17,21 +17,23 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 /**
  * Un acordeón: cada tecla abre el paso del aire a varias lengüetas de metal, que nunca están afinadas igual del todo. De ahí sale su temblor.
  * Las teclas no dan fuerza, la da el fuelle, que empuja todo lo que suena a la vez y al llegar al final cambia de sentido.
+ * La mano derecha toca la melodía, de nota en nota y sin huecos entre ellas; la izquierda, los bajos y los acordes ({@link Bajos}).
  * La voz de cada lengüeta se ha medido en un acordeón de verdad (timbres/LICENCIAS.txt).
  */
 public final class Acordeon implements Instrumento {
 	/** Los botones de la mano izquierda, cada uno con su grupo de doce desde el do: acordes mayores, menores, bajos y acordes de séptima. Desde GRAVE, las teclas de la derecha. */
-	public static final int MAYOR = 0, MENOR = 12, BAJO = 24, SEPTIMA = 36, GRAVE = 53, AGUDA = 89;
+	public static final int MAYOR = 0, MENOR = 12, BAJO = 24, SEPTIMA = 36, BOTONES = 48, GRAVE = 53, AGUDA = 89;
 	/** Los registros: qué lengüetas suenan con cada tecla. Se eligen con PEDAL. */
 	public static final int MUSETTE = 0, BANDONEON = 1, LLENO = 2;
-	/** La fuerza del fuelle, aunque no se toque ninguna tecla más. Con n a 1, el fuelle tiembla. */
-	public static final byte AIRE = 4;
 	private static final int SELLO = 0x4C454E31, VUELTA = 2048, TROZO = 32;
-	private static final float VOLUMEN = .11F, IZQUIERDA = .62F;
+	private static final float VOLUMEN = .155F, IZQUIERDA = .62F;
 	/** Lo que tarda el fuelle en dar la vuelta, en segundos, y lo que espera como poco entre dos vueltas. */
-	private static final float GIRA = .014F, VUELVE = .04F, DESCANSA = 1.5F, TIEMBLA = .105F;
+	private static final float GIRA = .014F, VUELVE = .04F, DESCANSA = 1.5F;
+	/** En segundos: lo que se juntan dos notas seguidas, lo que tarda una lengüeta en pararse al soltar la tecla y al soltarla del todo, y lo más que aguanta sola la mano izquierda. */
+	private static final float JUNTA = .026F, PARA = .0085F, SUELTA_SUAVE = .05F, SOLA = 1.3F;
 
-	private record Gesto(byte que, int n, float fuerza) {
+	/** @param cuando a partir de qué muestra */
+	private record Gesto(byte que, int n, float fuerza, long cuando) {
 	}
 
 	/** Una vuelta de la onda de una lengüeta: con mucho aire, más brillante; con poco, más apagada. */
@@ -65,6 +67,8 @@ public final class Acordeon implements Instrumento {
 		final float arranca;
 		/** Cuánto vibra, y lo de la medida anterior. */
 		float vibra = .05F, antes;
+		/** Cuánto le queda antes de soltarla, en segundos, y lo que tarda entonces en pararse. */
+		float queda = Float.MAX_VALUE, para = PARA;
 		boolean suelta;
 
 		Voz(int n, float arranca) {
@@ -80,7 +84,10 @@ public final class Acordeon implements Instrumento {
 	private final Random azar = new Random();
 	private int registro = MUSETTE;
 	private float aire = .62F, presion, acento, pulso, claro, antesClaro, hueco, hace = 9, sentido = 1, soplo, soplo2, golpe, golpe1, golpe2, cuerpo;
-	private boolean gira, tiembla;
+	private boolean gira;
+	/** Las muestras que se han calculado: así se sabe cuándo toca lo que se pide con antelación. */
+	private volatile long hechas;
+	private final List<Gesto> esperan = new ArrayList<>();
 	/** Para dibujarlo: lo abierto que está el fuelle, de 0 a 1, y el aire que lleva. */
 	private volatile float abierto = .25F, lleva;
 	private volatile boolean callada = true;
@@ -159,8 +166,13 @@ public final class Acordeon implements Instrumento {
 
 	@Override
 	public void gesto(byte que, int n, float fuerza, float dobla) {
+		this.gesto(que, n, fuerza, dobla, 0);
+	}
+
+	@Override
+	public void gesto(byte que, int n, float fuerza, float dobla, float tarda) {
 		this.callada = false;
-		this.cola.add(new Gesto(que, n, fuerza));
+		this.cola.add(new Gesto(que, n, fuerza, tarda > 0 ? this.hechas + Math.round(tarda / 1000 * HZ) : 0));
 	}
 
 	@Override
@@ -236,41 +248,68 @@ public final class Acordeon implements Instrumento {
 		return v;
 	}
 
-	private void hacer() {
+	/** Lo que se ha pedido para antes de esa muestra. */
+	private void hacer(long hasta) {
 		Gesto g;
 		while ((g = this.cola.poll()) != null) {
-			int n = g.n;
-			switch (g.que) {
-				case NOTA -> {
-					this.voces.stream().filter(v -> v.n == n).forEach(v -> v.suelta = true);
-					boolean derecha = n >= GRAVE, sola = this.voces.stream().allMatch(v -> v.suelta);
-					if (derecha || sola) {
+			this.esperan.add(g);
+		}
+		for (int i = 0; i < this.esperan.size(); i++) {
+			if (this.esperan.get(i).cuando < hasta) {
+				this.hacer(this.esperan.remove(i--));
+			}
+		}
+	}
+
+	private void hacer(Gesto g) {
+		boolean derecha = g.n >= GRAVE;
+		switch (g.que) {
+			case NOTA -> {
+				boolean sola = true;
+				for (Voz v : this.voces) {
+					if (derecha && v.n == g.n && !v.suelta && v.queda == Float.MAX_VALUE) {
+						// La misma, que sigue: solo cambia el aire.
 						this.aire = g.fuerza;
+						return;
 					}
-					// Quien toca da la vuelta al fuelle entre dos notas, no en mitad de una.
-					if (!this.tiembla && (sola || derecha) && this.hace > DESCANSA && (this.sentido > 0 ? this.abierto > .6F : this.abierto < .4F)) {
-						this.gira = true;
-					}
-					this.acento = Math.max(this.acento, derecha ? .1F : .04F);
-					this.golpe = Math.max(this.golpe, derecha ? .5F : .8F);
-					this.voces.add(this.abrir(n));
+					sola &= v.suelta;
 				}
-				case SUELTA -> {
-					for (Voz v : this.voces) {
-						if (v.n == n && !v.suelta) {
-							v.suelta = true;
-							this.golpe = Math.max(this.golpe, .9F);
-						}
+				for (Voz v : this.voces) {
+					if (derecha && v.n >= GRAVE) {
+						v.queda = Math.min(v.queda, JUNTA);
+					} else if (v.n == g.n) {
+						v.suelta = true;
 					}
 				}
-				case PEDAL -> this.registro = Math.clamp(n, MUSETTE, LLENO);
-				case AIRE -> {
+				if (derecha || sola) {
 					this.aire = g.fuerza;
-					this.tiembla = n == 1;
 				}
-				default -> {
-					this.voces.forEach(v -> v.suelta = true);
-					this.tiembla = false;
+				// Quien toca da la vuelta al fuelle entre dos notas, no en mitad de una.
+				if ((sola || derecha) && this.hace > DESCANSA && (this.sentido > 0 ? this.abierto > .6F : this.abierto < .4F)) {
+					this.gira = true;
+				}
+				this.acento = Math.max(this.acento, derecha ? .1F : .04F);
+				this.golpe = Math.max(this.golpe, derecha ? .5F : .8F);
+				Voz nueva = this.abrir(g.n);
+				nueva.queda = derecha ? Float.MAX_VALUE : SOLA;
+				this.voces.add(nueva);
+			}
+			case SUELTA -> {
+				for (Voz v : this.voces) {
+					if (v.n == g.n && !v.suelta) {
+						v.suelta = true;
+						this.golpe = Math.max(this.golpe, .9F);
+					}
+				}
+			}
+			case PEDAL -> this.registro = Math.clamp(g.n, MUSETTE, LLENO);
+			default -> {
+				// La mano izquierda va por su cuenta.
+				for (Voz v : this.voces) {
+					if (v.n >= GRAVE && !v.suelta) {
+						v.suelta = true;
+						v.para = SUELTA_SUAVE;
+					}
 				}
 			}
 		}
@@ -286,7 +325,7 @@ public final class Acordeon implements Instrumento {
 		if (abiertas > 0) {
 			float a = this.abierto + this.sentido * this.presion * (.09F + .028F * Math.min(abiertas, 14)) * dt;
 			this.abierto = Math.clamp(a, 0, 1);
-			this.gira |= a >= 1 && this.sentido > 0 || a <= 0 && this.sentido < 0 || this.tiembla && this.hace > TIEMBLA;
+			this.gira |= a >= 1 && this.sentido > 0 || a <= 0 && this.sentido < 0;
 		}
 		if (this.gira) {
 			this.hueco += (1 - this.hueco) * Math.min(1, dt / GIRA * 1.6F);
@@ -296,7 +335,7 @@ public final class Acordeon implements Instrumento {
 				this.hace = 0;
 			}
 		} else {
-			this.hueco *= (float) Math.exp(-dt / (this.tiembla ? VUELVE * .6F : VUELVE));
+			this.hueco *= (float) Math.exp(-dt / VUELVE);
 		}
 		// El brazo nunca empuja igual del todo.
 		this.pulso += (float) this.azar.nextGaussian() * .05F * (float) Math.sqrt(2 * dt / .22F) * .7F - this.pulso * dt / .22F;
@@ -309,20 +348,23 @@ public final class Acordeon implements Instrumento {
 
 	@Override
 	public void genera(float[] izq, float[] der, int cuantas) {
-		this.hacer();
 		Arrays.fill(izq, 0, cuantas, 0);
 		Arrays.fill(der, 0, cuantas, 0);
 		for (int desde = 0; desde < cuantas; desde += TROZO) {
 			int hasta = Math.min(cuantas, desde + TROZO);
+			this.hacer(this.hechas + hasta - desde);
+			this.hechas += hasta - desde;
 			float dt = (hasta - desde) / (float) HZ, p = this.fuelle(dt), fuerte = (float) Math.pow(p / .62F, 1.35), suman = 0;
 			this.antesClaro = this.claro;
 			this.claro = Math.clamp((p - .24F) * 1.3F, 0, 1);
 			// Con más aire, una lengüeta da la nota un pelo más baja.
 			double afina = 1 - (this.presion - .62) * .0032;
 			for (Voz v : this.voces) {
+				v.queda -= dt;
+				v.suelta |= v.queda <= 0;
 				// Empieza a vibrar sola, cada vez más, hasta que no da más de sí. Con más aire, antes.
 				if (v.suelta) {
-					v.vibra *= (float) Math.exp(-dt / .0085F);
+					v.vibra *= (float) Math.exp(-dt / v.para);
 				} else {
 					v.vibra += v.vibra * (1 - v.vibra) * dt / v.arranca * (.55F + .75F * p);
 				}
@@ -351,7 +393,7 @@ public final class Acordeon implements Instrumento {
 			this.ruidos(izq, der, desde, hasta, p * Math.min(1, suman));
 		}
 		this.voces.removeIf(v -> v.suelta && v.vibra < 2e-4F);
-		this.callada = this.voces.isEmpty() && this.cola.isEmpty() && this.golpe < 1e-3F;
+		this.callada = this.voces.isEmpty() && this.cola.isEmpty() && this.esperan.isEmpty() && this.golpe < 1e-3F;
 	}
 
 	/** El aire que se escapa y los golpes de las teclas en la caja. */

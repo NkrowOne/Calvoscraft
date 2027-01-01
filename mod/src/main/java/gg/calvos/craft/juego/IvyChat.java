@@ -259,7 +259,7 @@ public final class IvyChat {
 
 	/** Con cuatro cifras, juntas; con más, separadas: «3000» y «15 000». */
 	private static String miles(int n) {
-		return n < 10_000 ? String.valueOf(n) : n / 1000 + " " + String.format("%03d", n % 1000);
+		return Texto.numero(n);
 	}
 
 	private static String elegir(List<String> frases) {

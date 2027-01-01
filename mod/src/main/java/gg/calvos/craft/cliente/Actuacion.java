@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Dedo;
 import gg.calvos.craft.musica.Mano;
 import java.util.Arrays;
 
@@ -19,6 +20,8 @@ final class Actuacion {
 	/** En segundos: lo que tarda el sonido en deslizarse hasta la nota que toca, según lo larga que sea, y lo que tarda la mano en ir hacia la que viene. Y desde cuándo la llama, en milésimas. */
 	private static final float DESLIZA = .16F, DEPRISA = .034F, DESPACIO = .08F, LLAMA = .3F;
 	private static final int LLEGA = 450;
+	/** En un acordeón, cuánto antes de su hora se aprieta la tecla siguiente, en milésimas. */
+	private static final int TECLA = 12;
 	/** Una nota está acertada si ha sonado esta parte o estas milésimas. */
 	private static final float PARTE = .4F;
 	private static final int BASTA = 250;
@@ -33,6 +36,8 @@ final class Actuacion {
 	/** Las alturas que lleva, de grave a aguda, y la de cada nota. */
 	private static int[] filas = {}, notas = {};
 	private static Mano mano;
+	/** En un acordeón, el que aprieta las teclas; si no, null. */
+	private static Dedo dedo;
 	/** A cuántos semitonos de la nota se acierta. */
 	private static float cerca, pos;
 	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado, repite;
@@ -52,6 +57,7 @@ final class Actuacion {
 		Arrays.setAll(notas, i -> cual.nota(i) - baja);
 		cerca = CERCA * (filas[filas.length - 1] - filas[0]) / Math.max(1, filas.length - 1);
 		mano = new Mano(notas[0], filas);
+		dedo = t.salta() ? new Dedo(notas[0], filas) : null;
 		pos = 0;
 		anda = acabada = pedida = suena = false;
 		marcas = new boolean[cual.dura() / MARCA + 2];
@@ -115,6 +121,9 @@ final class Actuacion {
 			pedida |= clic;
 			mano.afina(dt, -1);
 			mano.corrige(-1, dt, DESPACIO);
+			if (dedo != null) {
+				dedo.ve(mano.donde(), false, dt);
+			}
 			if (pedida && TemaAbierto.de(tema).audio() != null) {
 				empezar();
 			}
@@ -136,6 +145,12 @@ final class Actuacion {
 		}
 		boolean bien = cual >= 0 && lejos(cual) <= cerca;
 		mano.corrige(bien ? notas[cual] : -1, dt, bien ? Math.clamp(DESLIZA * (tema.acaba(cual) - tema.empieza(cual)) / 1000, DEPRISA, DESPACIO) : DESPACIO);
+		if (dedo != null && !bien) {
+			dedo.ve(mano.donde(), suena, dt);
+		} else if (dedo != null) {
+			// La siguiente, justo a su hora: hasta entonces sigue la que suena.
+			dedo.pon(suena && pos < tema.empieza(cual) - TECLA ? dedo.nota() : notas[cual], mano.donde(), dt);
+		}
 		if (bien && cual != tocada) {
 			// La misma nota otra vez, sin soltar: el instrumento las separa solo.
 			repite = suena && !tema.grabada() && tocada >= 0 && notas[tocada] == notas[cual];
@@ -150,11 +165,11 @@ final class Actuacion {
 			silencio();
 		} else {
 			if (bien != sonaba && bien) {
-				Partitura.salpica(mano.suena());
+				Partitura.salpica(altura());
 			}
 			sonaba |= bien;
 			musico = Orquesta.yo(timbre);
-			Solista.suene(musico, tema.parte() == Tema.Parte.RITMO ? bien ? notas[cual] : mano.nota() : mano.suena(), Solista.fuerza());
+			Solista.suene(musico, dedo != null ? dedo.nota() : tema.parte() == Tema.Parte.RITMO ? bien ? notas[cual] : mano.nota() : mano.suena(), Solista.fuerza());
 			suena = true;
 			if (bien) {
 				for (int k = Math.round(antes) / MARCA; k <= Math.round(pos) / MARCA && k < marcas.length; k++) {
@@ -215,11 +230,11 @@ final class Actuacion {
 
 	/** La altura de lo que suena, y la nota que tiene más cerca la mano. */
 	static float altura() {
-		return mano.suena();
+		return dedo != null ? dedo.luz() : mano.suena();
 	}
 
 	static int nota() {
-		return mano.nota();
+		return dedo != null ? dedo.nota() : mano.nota();
 	}
 
 	static boolean anda() {
