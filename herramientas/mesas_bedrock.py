@@ -276,6 +276,10 @@ def encantar():
     return mesa("morado", "encantar", "$container_title", cuerpo, 101, c, frase="Coloca un objeto y lapislázuli")
 
 
+#: Los cinco minerales con los que se paga el faro, como los nombra Bedrock en su ventana. La fila de Minecraft, con sus puntos en medio, es más ancha y pisa la casilla.
+PAGO_FARO = (("netherite", 48627712), ("emerald", 25427968), ("diamond", 17301504), ("gold", 17432576), ("iron", 17367040))
+
+
 def faro():
     c = 20
     cuadro = lambda nombre, x, y, **mas: {f"poder_{nombre}@beacon_pocket.panel_template": {**en("top_left", x, y), "$image_texture": f"textures/ui/{mas.pop('dibujo', nombre)}_effect", "$button_name": nombre, "layer": 2, **mas}}
@@ -283,7 +287,9 @@ def faro():
     cuerpo = [{"hondo": hondo(0, 3, 103, 83)}, {"hondo2": hondo(106, 3, 74, 83)}, {"r1": letra("Poder principal", 0, 5, 103, font_scale_factor=0.75)}, {"r2": letra("Secundario", 106, 5, 74, font_scale_factor=0.75)},
               nivel(1, 8, 13), cuadro("speed", 40, 13), cuadro("haste", 66, 13), nivel(2, 8, 37), cuadro("resist", 40, 37, dibujo="resistance"), cuadro("jump", 66, 37, dibujo="jump_boost"), nivel(3, 8, 61), cuadro("strength", 53, 61),
               nivel(4, 133, 15), cuadro("regen", 118, 44, dibujo="regeneration"), {"poder_extra@beacon_pocket.panel_template": {**en("top_left", 144, 44), "$button_name": "extra", "$image_control": "beacon_pocket.secondary_effect_images", "layer": 2}},
-              {"vale@beacon_pocket.usable_items_panel": {**en("top_left", 2, 88), "layer": 2}}, {"paga@beacon_pocket.confirm_panel": {"size": [68, 20], **en("top_right", 0, 87), "layer": 2}}]
+              {"vale": {"type": "panel", "size": [100, 18], **en("top_left", 0, 88), "layer": 2, "controls": [
+                  {f"{n}@beacon_pocket.item_renderer": {"offset": [2 + 20 * i, 0], "property_bag": {"#item_id_aux": cual}, **({"bindings": [{"binding_name": "#supports_netherite", "binding_name_override": "#visible"}]} if n == "netherite" else {})}}
+                  for i, (n, cual) in enumerate(PAGO_FARO)]}}, {"paga@beacon_pocket.confirm_panel": {"size": [68, 20], **en("top_right", 0, 87), "layer": 2}}]
     return mesa("morado", "faro", "Faro", cuerpo, 109, c, frase="Elige un poder y coloca el pago")
 
 
