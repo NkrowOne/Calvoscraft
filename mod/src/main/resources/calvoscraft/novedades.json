@@ -81,14 +81,17 @@
      ]
     },
     {
-     "icono": "calvoscraft:arma/katana",
+     "icono": "calvoscraft:arma/katana_diamante",
      "dibujo": "arsenal",
      "titulo": "Aspectos",
      "cambios": [
+      "Espadas, picos y lanzas estrenan aspectos del mismo material que el arma: doce diseños, cada uno en madera, piedra, cobre, hierro, oro, diamante y netherita. Cuestan de &e¤500&f a &e¤6000&f, según el material.",
+      "Dieciséis diseños más existen en un solo material, como la Espada del narval, de diamante, o el Pico del volcán, de netherita. Búscalos en la pestaña «Exclusivos»: de &e¤1000&f a &e¤12 000&f.",
       "Un aspecto no es un arma: cambia cómo se ven las que ya tienes. Fausto los vende en &e/arsenal&f, separados de las armas y los escudos; los exclusivos tienen su propia pestaña.",
       "Elige primero el arma, por ejemplo la espada de hierro o el arco, y después su aspecto. Cada una lleva uno solo, y puedes cambiarlo gratis por otro que hayas comprado.",
       "El aspecto se ve en todas tus armas de ese tipo, también en las nuevas. Ya no hace falta ponerlo en cada una.",
-      "El aspecto es de quien lo compra. Si recoges el arma de otra persona, se reinicia y puedes comprarlo en la Armería."
+      "El aspecto es de quien lo compra. Si recoges el arma de otra persona, se reinicia y puedes comprarlo en la Armería.",
+      {"solo": "bedrock", "texto": "En Minecraft Bedrock, las lanzas y el tridente se ven como los corrientes. Los jugadores de Java sí verán su aspecto."}
      ]
     },
     {
