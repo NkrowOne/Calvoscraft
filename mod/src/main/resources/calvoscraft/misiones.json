@@ -15,15 +15,16 @@
 			"lista": "¡Olé! Da gusto trabajar con gente que cumple, joder.",
 			"capitulos": [
 				{
-					"titulo": "Un paseo sin casco",
-					"pide": "Solo cuento mi secreto a quien va con la cabeza al aire y sin vergüenza. Quítate el casco y pasea 300 metros.",
+					"titulo": "El ladrón del paño",
+					"pide": "Un zorro me ha robado el paño de abrillantar y tengo a un cliente a medio frotar. Atrápalo, joder, y te cuento un secreto.",
 					"pasos": [
 						{
-							"tipo": "cuenta",
-							"que": "Pasea sin nada en la cabeza",
-							"stat": "descubierto",
-							"n": 300,
-							"unidad": " m"
+							"tipo": "atrapa",
+							"que": "Atrapa al zorro del paño",
+							"grito": "&e&l¡A por el zorro!",
+							"n": 3,
+							"bicho": "fox",
+							"segundos": 90
 						}
 					]
 				},
@@ -35,13 +36,17 @@
 							"tipo": "visita",
 							"que": "Busca en el Museo del Peine",
 							"sitio": "MUSEO DEL PEINE",
-							"dice": "En el museo hay una nota del abuelo de Paco: «Aquí no está, listillo. Prueba en la librería»."
+							"dice": "En el museo hay una nota del abuelo de Paco: «Aquí no está, listillo. Prueba en la librería, antes de que tiren los libros viejos»."
 						},
 						{
-							"tipo": "visita",
-							"que": "Busca la libreta en la librería",
+							"tipo": "recoge",
+							"que": "Salva los libros de la librería",
+							"grito": "&e&l¡Llueven libros!",
+							"n": 6,
 							"sitio": "LIBRERÍA",
-							"dice": "Has encontrado la libreta del abuelo de Paco. Estaba detrás de un libro que nadie ha abierto: «Peinados para el verano»."
+							"bloque": "minecraft:bookshelf",
+							"segundos": 75,
+							"dice": "Has cazado al vuelo la libreta del abuelo de Paco. Estaba dentro de un libro que nadie ha abierto: «Peinados para el verano»."
 						}
 					]
 				},
@@ -123,14 +128,17 @@
 					]
 				},
 				{
-					"titulo": "Consulta con la almohada",
-					"pide": "Necesito una idea para atraer clientes, joder. Dicen que las mejores llegan en la cama. Duerme una noche fuera de la ciudad y me cuentas.",
+					"titulo": "Melenas a la fuga",
+					"pide": "Había traído una oveja para practicar la permanente, y se me ha escapado a medio peinar, joder. Tráemela, que lleva puestos mis rulos.",
 					"pasos": [
 						{
-							"tipo": "cuenta",
-							"que": "Duerme en una cama fuera de la ciudad",
-							"stat": "duerme",
-							"n": 1
+							"tipo": "atrapa",
+							"que": "Atrapa a la oveja de los rulos",
+							"grito": "&e&l¡Oveja a la fuga!",
+							"n": 4,
+							"bicho": "sheep",
+							"talla": 1,
+							"segundos": 100
 						}
 					]
 				},
@@ -202,20 +210,22 @@
 			"capitulos": [
 				{
 					"titulo": "Inspector de obras",
-					"pide": "Voy a hacer un banco, pero antes hay que revisar el suelo. Agáchate y camina así 60 metros. Yo no puedo, por la espalda.",
+					"pide": "Voy a hacer un banco y tengo la obra llena de armadillos, cojones. Dales según asomen. Y si asoma un creeper, las manos quietas.",
 					"pasos": [
 						{
-							"tipo": "cuenta",
-							"que": "Camina mientras te agachas",
-							"stat": "agachado",
-							"n": 60,
-							"unidad": " m"
+							"tipo": "golpea",
+							"que": "Golpea a los armadillos que asomen",
+							"grito": "&e&l¡Ya asoman!",
+							"n": 10,
+							"bicho": "armadillo",
+							"trampa": "creeper",
+							"segundos": 70
 						}
 					]
 				},
 				{
 					"titulo": "En busca de un modelo",
-					"pide": "Quiero ver los asientos de los demás, para ponerlos a parir. Visita el hotel y la escuela y cuéntame.",
+					"pide": "Quiero ver los asientos de los demás, para ponerlos a parir. Mira los del hotel y los de la escuela, que a la hora del recreo se llena de gallinas.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -224,10 +234,14 @@
 							"dice": "Los sillones del hotel son blandísimos. Si don Anselmo se sienta en uno, no lo levanta ni una grúa."
 						},
 						{
-							"tipo": "visita",
-							"que": "Mira los bancos de la escuela",
+							"tipo": "espanta",
+							"que": "Defiende el banco de la escuela",
+							"grito": "&e&l¡Hora del recreo!",
+							"n": 10,
 							"sitio": "ESCUELA",
-							"dice": "Los bancos de la escuela son duros, rectos e incómodos. A don Anselmo le van a encantar."
+							"bicho": "chicken",
+							"bloque": "minecraft:oak_stairs",
+							"dice": "Los bancos de la escuela son duros, rectos e incómodos, y las gallinas se pelean por ellos. A don Anselmo le van a encantar."
 						}
 					]
 				},
@@ -297,31 +311,38 @@
 			"capitulos": [
 				{
 					"titulo": "Correo atrasado",
-					"pide": "Tengo tres cartas atrasadas desde… mejor no preguntes. Entrega una a Iker, otra a Lucía y otra a Gus.",
+					"pide": "Tengo tres cartas atrasadas: para Iker, para Lucía y para Gus. No las reparto porque me persiguen los perros. Todos. Siempre. Corre.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "iker",
 							"que": "Entrega la carta de Iker",
-							"dice": "¡Una carta de mi madre! Dice que me ve flojo. ¡Flojo, yo! ¡Me cago en todo, si levanto a don Anselmo con una mano!"
+							"dice": "¡Una carta de mi madre! Dice que me ve flojo. ¡Flojo, yo! ¡Me cago en todo, si levanto a don Anselmo con una mano!",
+							"acosan": "wolf",
+							"cuantos": 2,
+							"grito": "&e&l¡Que vienen!"
 						},
 						{
 							"tipo": "habla",
 							"con": "lucia",
 							"que": "Entrega la carta de Lucía",
-							"dice": "Es del observatorio. Me felicitan la Navidad. La de hace tres años."
+							"dice": "Es del observatorio. Me felicitan la Navidad. La de hace tres años.",
+							"acosan": "wolf",
+							"cuantos": 2
 						},
 						{
 							"tipo": "habla",
 							"con": "gus",
 							"que": "Entrega la carta de Gus",
-							"dice": "Es una factura de la luz. Por un momento pensé que alguien me quería."
+							"dice": "Es una factura de la luz. Por un momento pensé que alguien me quería.",
+							"acosan": "wolf",
+							"cuantos": 2
 						}
 					]
 				},
 				{
 					"titulo": "La carta sin nombre",
-					"pide": "En este sobre solo pone «Para quien tenga más pelo». Busca a esa persona en la peluquería, el Banco de Pelo y la Torre Calva.",
+					"pide": "En este sobre solo pone «Para quien tenga más pelo». Busca en la peluquería y en el Banco de Pelo. Y desde el aire, sobre la fuente.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -336,10 +357,13 @@
 							"dice": "En el Banco de Pelo guardan muchísimo pelo, pero todos los empleados son calvos. Qué crueldad."
 						},
 						{
-							"tipo": "visita",
-							"que": "Busca en la Torre Calva",
-							"sitio": "TORRE CALVA",
-							"dice": "En la Torre Calva no hay nadie con pelo. El nombre ya daba una pista."
+							"tipo": "vuela",
+							"que": "Busca desde el aire, sobre la fuente",
+							"grito": "&e&l¡A volar!",
+							"n": 8,
+							"sitio": "FUENTE",
+							"segundos": 90,
+							"dice": "Desde el aire se ven todas las cabezas de la ciudad. Brillan tanto que hay que apartar la vista. Con pelo, ni una."
 						}
 					]
 				},
@@ -381,14 +405,17 @@
 				},
 				{
 					"titulo": "Una carta para Ivy",
-					"pide": "La carta es para Ivy. Llévasela a la plaza en menos de 60 segundos, antes de que la pierda otra vez.",
+					"pide": "La carta es para Ivy. Llévasela a la plaza en menos de 75 segundos. Los perros ya saben que la llevas tú, y lo siento mucho.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "ivy",
 							"que": "Entrega la carta a Ivy",
 							"dice": "¿Esta carta es para mí? ¡Gracias! Tiene fecha de hace tres semanas y una mancha de bocadillo. Seguro que es cosa de Chema.",
-							"segundos": 60
+							"segundos": 75,
+							"acosan": "wolf",
+							"cuantos": 3,
+							"grito": "&e&l¡Carta urgente!"
 						}
 					]
 				}
@@ -402,14 +429,15 @@
 			"lista": "Excelente. Te citaré en mi próximo artículo, al final del todo.",
 			"capitulos": [
 				{
-					"titulo": "Observa la Luna",
-					"pide": "Antes de escribir a la Luna quiero otra opinión. Espera a que sea de noche y mírala fijamente durante cinco segundos.",
+					"titulo": "Más cerca de la Luna",
+					"pide": "Antes de escribir a la Luna quiero medir la distancia. He construido un chorro de aire que te lanza hacia ella. El aterrizaje está en estudio.",
 					"pasos": [
 						{
-							"tipo": "mira",
-							"que": "Mira la Luna de noche",
-							"a": "luna",
-							"n": 5
+							"tipo": "vuela",
+							"que": "Cruza los aros de Lucía",
+							"grito": "&e&l¡Despegue!",
+							"n": 8,
+							"segundos": 90
 						}
 					]
 				},
@@ -473,19 +501,16 @@
 				},
 				{
 					"titulo": "La respuesta de la Luna",
-					"pide": "Creo que la Luna contestará esta noche. Sube a la noria cuando oscurezca y mira la Luna desde arriba.",
+					"pide": "¡La Luna contesta! Están cayendo pedazos de luz sobre la ciudad. Recógelos antes de que se rompan. Los que arden son meteoritos: no los abraces.",
 					"pasos": [
 						{
-							"tipo": "noria",
-							"que": "Sube a la noria de noche",
-							"n": 3,
-							"noche": true
-						},
-						{
-							"tipo": "mira",
-							"que": "Mira la Luna desde la noria",
-							"a": "luna",
-							"n": 4
+							"tipo": "recoge",
+							"que": "Recoge los pedazos de luz",
+							"grito": "&e&l¡Lluvia de luz!",
+							"n": 8,
+							"bloque": "minecraft:sea_lantern",
+							"trampa": "minecraft:magma_block",
+							"segundos": 100
 						}
 					]
 				}
@@ -534,15 +559,17 @@
 				},
 				{
 					"titulo": "Café recién hecho",
-					"pide": "Lleva esta taza a don Anselmo en menos de 75 segundos, que se enfría. No saltes, o acabará en tus pantalones.",
+					"pide": "Lleva esta taza a don Anselmo en menos de 90 segundos, que se enfría. Lleva tanto azúcar que las abejas van a ir a por ti. Suerte, joder.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "anselmo",
-							"que": "Lleva el café sin saltar",
+							"que": "Lleva el café a don Anselmo",
 							"dice": "Hostias, qué bueno está. Que no se entere Toño de que he dicho algo agradable.",
-							"segundos": 75,
-							"sinsaltar": true
+							"segundos": 90,
+							"acosan": "bee",
+							"cuantos": 3,
+							"grito": "&e&l¡Vienen abejas!"
 						}
 					]
 				},
@@ -554,13 +581,18 @@
 							"tipo": "habla",
 							"con": "fermin",
 							"que": "Pregunta a Fermín por la receta",
-							"dice": "¿La madre de Toño? Qué mujer. Guardaba la receta en el Café Brillo, detrás de la barra. No me preguntes cómo lo sé."
+							"dice": "¿La madre de Toño? Qué mujer. Guardaba la receta en el Café Brillo, pero la tiene un conejo que roba papeles. No me preguntes cómo lo sé."
 						},
 						{
-							"tipo": "visita",
-							"que": "Busca la receta en el Café Brillo",
+							"tipo": "atrapa",
+							"que": "Atrapa al conejo en el Café Brillo",
+							"grito": "&e&l¡A por el conejo!",
+							"n": 4,
 							"sitio": "CAFÉ BRILLO",
-							"dice": "Detrás de la barra hay una receta antigua: «Café, leche, cacao y una cucharada de miel». Y un corazón con el nombre de Fermín."
+							"bicho": "rabbit",
+							"talla": 1.6,
+							"segundos": 100,
+							"dice": "El conejo llevaba una receta antigua: «Café, leche, cacao y una cucharada de miel». Y un corazón con el nombre de Fermín."
 						}
 					]
 				},
@@ -607,8 +639,18 @@
 				},
 				{
 					"titulo": "Una planta con pelo",
-					"pide": "A mi planta nueva le crece pelo en lugar de hojas. Cuéntaselo a Maruja, que es peluquera y sabrá qué hacer.",
+					"pide": "A mi planta nueva le crece pelo en lugar de hojas, y las cabras han venido a probarla. Defiéndela y cuéntaselo después a Maruja, que es peluquera.",
 					"pasos": [
+						{
+							"tipo": "espanta",
+							"que": "Espanta a las cabras de la planta",
+							"grito": "&e&l¡Que se la comen!",
+							"n": 10,
+							"bicho": "goat",
+							"talla": 0.9,
+							"bloque": "minecraft:flowering_azalea",
+							"dice": "Las cabras se han ido con hambre. A la planta se le ha puesto el pelo de punta, pero está entera."
+						},
 						{
 							"tipo": "habla",
 							"con": "maruja",
@@ -667,13 +709,16 @@
 			"capitulos": [
 				{
 					"titulo": "Calentamiento",
-					"pide": "¡Voy a echarle una carrera a la noria! Pero sin calentar te da un tirón y a tomar por saco. ¡Venga, salta 100 veces!",
+					"pide": "¡Voy a echarle una carrera a la noria! Pero antes se calienta, hostia. Torea a mi cabra en la fuente: apártate y dale cuando se maree.",
 					"pasos": [
 						{
-							"tipo": "cuenta",
-							"que": "Salta 100 veces",
-							"stat": "salta",
-							"n": 100
+							"tipo": "torea",
+							"que": "Torea a la cabra de Iker",
+							"grito": "&e&l¡Que embiste!",
+							"n": 3,
+							"bicho": "goat",
+							"talla": 1.8,
+							"sitio": "FUENTE"
 						}
 					]
 				},
@@ -698,7 +743,7 @@
 				},
 				{
 					"titulo": "Conoce a tu rival",
-					"pide": "Quiero saber por qué es tan rápida la noria. Pregúntaselo a Nuria y después sube a una cabina para estudiarla por dentro.",
+					"pide": "Quiero saber por qué es tan rápida la noria. Pregúntaselo a Nuria y ponte después a su altura, pero sin montarte: ¡volando, joder!",
 					"pasos": [
 						{
 							"tipo": "habla",
@@ -707,9 +752,12 @@
 							"dice": "Es una noria, coño. Da vueltas y no se cansa. Dile a Iker que deje de gritarle, que me acojona a los clientes."
 						},
 						{
-							"tipo": "noria",
-							"que": "Sube a la noria",
-							"n": 15
+							"tipo": "vuela",
+							"que": "Vuela junto a la noria",
+							"grito": "&e&l¡A su altura!",
+							"n": 9,
+							"sitio": "NORIA",
+							"segundos": 100
 						}
 					]
 				},
@@ -731,7 +779,7 @@
 				},
 				{
 					"titulo": "La carrera final",
-					"pide": "Corre desde aquí a la Torre Calva, después a la librería y acaba en la noria. Tienes 95 segundos desde que aceptes.",
+					"pide": "Corre a la Torre Calva, a la librería y a la noria. Tienes 105 segundos. ¡Y he soltado a las cabras, para que no te duermas!",
 					"pasos": [
 						{
 							"tipo": "carrera",
@@ -746,7 +794,10 @@
 								"Corre hasta la librería",
 								"Corre hasta la noria"
 							],
-							"segundos": 95
+							"segundos": 105,
+							"acosan": "goat",
+							"cuantos": 2,
+							"grito": "&e&l¡La carrera final!"
 						}
 					]
 				}
@@ -761,13 +812,16 @@
 			"capitulos": [
 				{
 					"titulo": "La avioneta sospechosa",
-					"pide": "Hay una avioneta que da vueltas sobre la ciudad y nunca aterriza. Mírala durante cinco segundos. Con disimulo, por favor.",
+					"pide": "Hay una avioneta que da vueltas sobre la ciudad y suelta paquetes. Hazte con seis. Si uno echa humo, no es para ti. O sí, y por eso corre.",
 					"pasos": [
 						{
-							"tipo": "mira",
-							"que": "Mira la avioneta",
-							"a": "avioneta",
-							"n": 5
+							"tipo": "recoge",
+							"que": "Recoge los paquetes de la avioneta",
+							"grito": "&e&l¡Caen paquetes!",
+							"n": 6,
+							"bloque": "minecraft:barrel",
+							"trampa": "minecraft:tnt",
+							"segundos": 85
 						}
 					]
 				},
@@ -809,36 +863,38 @@
 				},
 				{
 					"titulo": "Una vista mejor",
-					"pide": "Desde la noria se ve muy bien la avioneta. Sube a una cabina, mira la avioneta y descubre quién la pilota. Yo cubro la salida.",
+					"pide": "Hay que ver quién pilota la avioneta, y desde el suelo no se puede. Te voy a lanzar al aire. Yo cubro la salida, desde debajo de un banco.",
 					"pasos": [
 						{
-							"tipo": "noria",
-							"que": "Sube a la noria",
-							"n": 5
-						},
-						{
-							"tipo": "mira",
-							"que": "Mira la avioneta desde la noria",
-							"a": "avioneta",
-							"n": 4
+							"tipo": "vuela",
+							"que": "Vuela y espía al piloto",
+							"grito": "&e&l¡Misión aérea!",
+							"n": 10,
+							"segundos": 110,
+							"dice": "Has visto al piloto de la avioneta. Tiene gafas, orejas redondas y mucho relleno. Cuéntaselo a Berto."
 						}
 					]
 				},
 				{
 					"titulo": "Carta para el piloto",
-					"pide": "He escrito al piloto de la avioneta. Da la carta a Chema para que la envíe y guarda mi informe en Calvos Inc.",
+					"pide": "He escrito al piloto de la avioneta. Da la carta a Chema y guarda mi informe en Calvos Inc. Te seguirán drones disfrazados de abeja.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "chema",
 							"que": "Entrega la carta a Chema",
-							"dice": "¿Una carta para una avioneta en marcha? He entregado cosas más difíciles. Bueno, no. Pero lo intentaré."
+							"dice": "¿Una carta para una avioneta en marcha? He entregado cosas más difíciles. Bueno, no. Pero lo intentaré.",
+							"acosan": "bee",
+							"cuantos": 2,
+							"grito": "&e&l¡Te siguen!"
 						},
 						{
 							"tipo": "visita",
 							"que": "Guarda el informe en Calvos Inc.",
 							"sitio": "CALVOS INC.",
-							"dice": "Has archivado el informe de Berto en la carpeta «Tonterías». Es la más llena del edificio."
+							"dice": "Has archivado el informe de Berto en la carpeta «Tonterías». Es la más llena del edificio.",
+							"acosan": "bee",
+							"cuantos": 2
 						}
 					]
 				}
@@ -853,13 +909,18 @@
 			"capitulos": [
 				{
 					"titulo": "Un ruido en la noria",
-					"pide": "He oído un ruido raro en la noria, pero con el vértigo se me aflojan hasta las tuercas. Acércate tú y escucha.",
+					"pide": "Algo cruje en la noria, y con el vértigo se me aflojan hasta las tuercas. Ve tú, y si son bichos, dales con ganas, coño.",
 					"pasos": [
 						{
-							"tipo": "visita",
-							"que": "Acércate a la noria",
+							"tipo": "golpea",
+							"que": "Golpea a las lepismas de la noria",
+							"grito": "&e&l¡Hay lepismas!",
+							"n": 12,
 							"sitio": "NORIA",
-							"dice": "Se oye un crujido cada poco tiempo. La noria sigue en pie, que ya es bastante."
+							"bicho": "silverfish",
+							"talla": 2.2,
+							"segundos": 75,
+							"dice": "Las lepismas se estaban merendando los tornillos. La noria sigue en pie, que ya es bastante."
 						}
 					]
 				},
@@ -922,12 +983,18 @@
 				},
 				{
 					"titulo": "El gran día",
-					"pide": "Hoy subo a la puta noria aunque me muera. Monta tú antes durante 40 segundos, para que yo vea que nadie se mata.",
+					"pide": "Hoy subo a la puta noria aunque me muera. Pero hay loros robándome las herramientas. Quítamelos de encima mientras aprieto los tornillos.",
 					"pasos": [
 						{
-							"tipo": "noria",
-							"que": "Sube a la noria",
-							"n": 40
+							"tipo": "espanta",
+							"que": "Espanta a los loros de la noria",
+							"grito": "&e&l¡Loros ladrones!",
+							"n": 14,
+							"sitio": "NORIA",
+							"bicho": "parrot",
+							"talla": 1.5,
+							"bloque": "minecraft:barrel",
+							"dice": "La caja de herramientas está a salvo. Un loro se ha ido gritando lo mismo que grita Nuria. Toda la ciudad lo ha oído."
 						}
 					]
 				}
@@ -941,14 +1008,19 @@
 			"lista": "¡Muchas gracias! Eso ha sido una buena captura.",
 			"capitulos": [
 				{
-					"titulo": "Silencio en la fuente",
-					"pide": "En la fuente hay un pez, pero se asusta con el ruido. Quédate a su lado 20 segundos sin moverte. Yo llevo así nueve años.",
+					"titulo": "Peces voladores",
+					"pide": "En la fuente hay un pez que salta y se ríe de mí. Ponte a su lado y dale un manotazo en el aire. Siete veces, a ver si aprende.",
 					"pasos": [
 						{
-							"tipo": "quieto",
-							"que": "No te muevas junto a la fuente",
+							"tipo": "golpea",
+							"que": "Golpea a los peces que saltan",
+							"grito": "&e&l¡Están saltando!",
+							"n": 7,
 							"sitio": "FUENTE",
-							"n": 20
+							"bicho": "salmon",
+							"talla": 1.9,
+							"salta": true,
+							"segundos": 75
 						}
 					]
 				},
@@ -1043,8 +1115,8 @@
 					]
 				},
 				{
-					"titulo": "Más masa",
-					"pide": "El primer pan con forma de gato me ha salido plano, como si lo hubieran atropellado. Tráeme trigo y huevos para otra masa.",
+					"titulo": "La masa se rebela",
+					"pide": "Me pasé con la levadura, y la masa del pan con forma de gato embiste en la fuente. Bájale los humos y tráeme trigo y huevos para hacer otra.",
 					"entrega": [
 						{
 							"que": "Trigo",
@@ -1055,6 +1127,17 @@
 							"que": "Huevos",
 							"item": "minecraft:egg",
 							"n": 4
+						}
+					],
+					"pasos": [
+						{
+							"tipo": "torea",
+							"que": "Torea a la masa de Candela",
+							"grito": "&e&l¡Que embiste!",
+							"n": 4,
+							"bicho": "slime",
+							"talla": 3.2,
+							"sitio": "FUENTE"
 						}
 					]
 				},
@@ -1084,7 +1167,7 @@
 				},
 				{
 					"titulo": "El crítico más duro",
-					"pide": "Quiero saber si a Nube le gusta el pan. Lleva un pan en la mano y enséñaselo en menos de 60 segundos, que se enfría.",
+					"pide": "Quiero saber si a Nube le gusta el pan. Enséñale uno en menos de 75 segundos, y no te fíes de las gallinas: por un pan matan.",
 					"pasos": [
 						{
 							"tipo": "caricia",
@@ -1092,7 +1175,10 @@
 							"dice": "Nube ha olido el pan, se ha sentado encima y se ha dormido. En un gato, eso son cinco estrellas.",
 							"lleva": "minecraft:bread",
 							"conque": "un pan",
-							"segundos": 60
+							"segundos": 75,
+							"acosan": "chicken",
+							"cuantos": 3,
+							"grito": "&e&l¡Gallinas!"
 						}
 					]
 				},
@@ -1125,7 +1211,7 @@
 			"capitulos": [
 				{
 					"titulo": "En busca de inspiración",
-					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Ve a Musicalvos y a la Sala de Fiestas y dime qué se escucha.",
+					"pide": "Escribo una canción sobre los calvos y no se me ocurre nada. Escucha qué suena en Musicalvos y caza unas notas en la Sala de Fiestas.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -1134,10 +1220,15 @@
 							"dice": "En Musicalvos suena una balada sobre un hombre al que abandonó su flequillo. Lola está llorando."
 						},
 						{
-							"tipo": "visita",
-							"que": "Escucha en la Sala de Fiestas",
+							"tipo": "recoge",
+							"que": "Caza notas en la Sala de Fiestas",
+							"grito": "&e&l¡Notas al vuelo!",
+							"n": 7,
 							"sitio": "SALA DE FIESTAS",
-							"dice": "En la Sala de Fiestas suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan."
+							"bloque": "minecraft:note_block",
+							"trampa": "minecraft:anvil",
+							"segundos": 90,
+							"dice": "En la Sala de Fiestas suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan. Lo de los yunques era el batería."
 						}
 					]
 				},
@@ -1184,13 +1275,15 @@
 				},
 				{
 					"titulo": "Ensayo general",
-					"pide": "Antes del estreno hay que ensayar. Toca dieciséis notas en un bloque musical, fuera de la ciudad. Si alguien se queja, es que tiene envidia.",
+					"pide": "Antes del estreno hay que ensayar, pero vienen las gallinas, se suben al tocadiscos y me lo dejan perdido. Espántalas hasta que acabe.",
 					"pasos": [
 						{
-							"tipo": "cuenta",
-							"que": "Toca un bloque musical fuera",
-							"stat": "toca",
-							"n": 16
+							"tipo": "espanta",
+							"que": "Protege el tocadiscos de Gus",
+							"grito": "&e&l¡Público difícil!",
+							"n": 14,
+							"bicho": "chicken",
+							"bloque": "minecraft:jukebox"
 						}
 					]
 				},
@@ -1242,12 +1335,17 @@
 				},
 				{
 					"titulo": "La cinta métrica perdida",
-					"pide": "Fui a medirle la cabeza a Nube, el gato de Ivy, y perdí la cinta métrica. Acaricia al gato y mira si la tiene él.",
+					"pide": "Fui a medirle la cabeza a Nube, el gato de Ivy, y un cerdito me ha quitado la cinta métrica. Atrápalo, cielo, que yo ya no estoy para trotes.",
 					"pasos": [
 						{
-							"tipo": "caricia",
-							"que": "Acaricia a Nube y busca la cinta",
-							"dice": "Nube estaba sentado encima de la cinta métrica y te ha bufado. Has recuperado la cinta. La dignidad, no tanto."
+							"tipo": "atrapa",
+							"que": "Atrapa al cerdito de la cinta",
+							"grito": "&e&l¡Alto, gorrino!",
+							"n": 4,
+							"bicho": "pig",
+							"talla": 0.9,
+							"segundos": 100,
+							"dice": "El cerdito ha soltado la cinta métrica. Está llena de babas, pero los centímetros siguen siendo los mismos."
 						}
 					]
 				},
@@ -1272,14 +1370,17 @@
 				},
 				{
 					"titulo": "El gorro en la fuente",
-					"pide": "¡El gorro del gato se me ha caído a la fuente, me cago en la mar! Avisa a Fermín en menos de 60 segundos, antes de que se hunda.",
+					"pide": "¡El gorro se me ha caído a la fuente, me cago en la mar! Avisa a Fermín en 75 segundos. Y ojo, que te he echado colonia y gusta a las abejas.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "fermin",
 							"que": "Pide ayuda a Fermín",
 							"dice": "¡Ya lo tengo! Nueve años pescando en esta fuente y mi mejor captura es un gorro de gato. No se lo cuentes a nadie.",
-							"segundos": 60
+							"segundos": 75,
+							"acosan": "bee",
+							"cuantos": 2,
+							"grito": "&e&l¡Que se hunde!"
 						}
 					]
 				},

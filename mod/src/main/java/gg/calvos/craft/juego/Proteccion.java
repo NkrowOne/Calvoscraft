@@ -458,6 +458,12 @@ public final class Proteccion {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
 			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.SUCCESS;
+			}
 			if (e.entityTags().contains(Ivy.ETIQUETA)) {
 				if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp) {
 					Ivy.hablar(sp);
@@ -538,6 +544,12 @@ public final class Proteccion {
 		AttackEntityCallback.EVENT.register((j, nivel, mano, e, golpe) -> {
 			if (nivel.isClientSide()) {
 				return InteractionResult.PASS;
+			}
+			if (e.entityTags().contains(Lance.ETIQUETA)) {
+				if (j instanceof ServerPlayer sp) {
+					Lance.golpe(sp, e);
+				}
+				return InteractionResult.FAIL;
 			}
 			if (golpea(j) && (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.VECINO) || e.entityTags().contains(Noria.ETIQUETA) || e.entityTags().contains(Campeon.ETIQUETA) || Estatua.de(e) != null || Postes.de(e) != null)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);

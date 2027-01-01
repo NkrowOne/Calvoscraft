@@ -182,8 +182,8 @@ final class MenuMisiones {
 		List<Fila> l = new ArrayList<>();
 		for (int i = 0; i < c.pasos.size(); i++) {
 			Misiones.Paso p = c.pasos.get(i);
-			String cuenta = p.n < 2 ? "" : i == van && mia ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") ? " s" : p.unidad);
-			l.add(i > van ? new Fila(0, "Por descubrir", "") : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() ? p.segundos + " s" : cuenta));
+			String cuenta = p.n < 2 ? "" : i == van && mia ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") && !p.accion() ? " s" : p.unidad);
+			l.add(i > van ? new Fila(0, "Por descubrir", "") : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() && p.segundos > 0 ? p.segundos + " s" : cuenta));
 		}
 		for (Misiones.Entrega e : c.entrega) {
 			int tiene = Math.min(e.n, e.tiene(j));
