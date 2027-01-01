@@ -1,5 +1,6 @@
 package gg.calvos.craft;
 
+import gg.calvos.craft.ciudad.Altavoz;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
@@ -334,6 +335,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Suerte.tick(s);
 			Fiesta.tick(s);
 			MusicaFiesta.tick(s);
+			Altavoz.tickTodos(); // Después de los que ponen música.
 			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
 		});
