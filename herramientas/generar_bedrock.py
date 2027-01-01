@@ -34,7 +34,6 @@ import esculpir_pirata
 import generar_juguetes
 import generar_mochilas
 import generar_postes
-import generar_rotulos
 import generar_tarjetas
 import ver_bedrock
 from generar_ivy import cara as cara_ivy
@@ -124,8 +123,6 @@ def cubos(ruta, atlas, escala=1.0, lugar=(0, 0, 0), animadas=None):
     ruta: con «@3» detrás, quieta en el cuarto fotograma de su dibujo."""
     ruta, _, fotograma = ruta.partition("@")
     modelo = json.loads((RES / f"models/item/{ruta}.json").read_text())
-    if modelo.get("acostado"):
-        generar_rotulos.de_pie(modelo["elements"])
     tenidos = json.loads((RES / f"items/{ruta}.json").read_text())["model"].get("tints") if ruta.startswith("rotulo/") else None
     capas = {}
     for e in modelo["elements"]:
