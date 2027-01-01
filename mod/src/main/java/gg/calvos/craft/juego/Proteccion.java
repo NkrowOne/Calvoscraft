@@ -136,7 +136,7 @@ public final class Proteccion {
 	}
 
 	private static boolean atiendeATodos(BlockPos pos) {
-		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null || Fiesta.en(pos) != null;
+		return Calvomatica.es(pos) || Mostrador.en(pos) != null || Postes.en(pos) != null || Suerte.en(pos) != null || Fiesta.en(pos) != null || Servicios.en(pos) != null;
 	}
 
 	/** Los administradores construyen en cualquier sitio si están en creativo o con /construir; si no, son uno más. */
@@ -613,6 +613,12 @@ public final class Proteccion {
 		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Fiesta.en(pos) instanceof Consumer<ServerPlayer> fiesta) {
 			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
 				fiesta.accept(sp);
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (nivel.dimension() == Level.OVERWORLD && !libre(j) && j instanceof ServerPlayer sp && Servicios.en(pos) instanceof String orden) {
+			if (mano == InteractionHand.MAIN_HAND && Sesion.iniciada(sp)) {
+				Servicios.usar(sp, orden);
 			}
 			return InteractionResult.SUCCESS;
 		}

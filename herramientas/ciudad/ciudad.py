@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+import fachadas
 import fiesta
 import interiores
 import moderno as md
@@ -887,7 +888,7 @@ ACENTOS = {"CINE CALVO": "red", "TALLER": "gray", "PIZZA CALVA": "red", "BANCO D
 def puertas(M, ancho, texto, atras, acento, rotulo=True):
     """Abre una entrada con su marquesina y apunta dónde queda, para el rótulo, el despeje de la calle y el comprobador."""
     oficio = oficios.COMERCIOS.get(texto)
-    c0, c1 = md.portal_edificio(M, ancho, acento, rotulo, oficio and oficio["fachada"])
+    c0, c1 = md.portal_edificio(M, ancho, acento, rotulo, oficio and oficio["fachada"], *fachadas.MARCOS.get(texto, ()))
     (x0, y, z0), (x1, _, z1), (xf, _, zf) = M.abs(c0, 1, 0), M.abs(c1, 1, 0), M.abs(c0, 1, -1)
     meta["entradas"].append({"n": texto + (" (detrás)" if atras else ""), "x": min(x0, x1), "y": y, "z": min(z0, z1), "dx": xf - x0, "dz": zf - z0, "ancho": c1 - c0 + 1,
                              "libre": 4 if atras or not rotulo else 5})
@@ -912,7 +913,10 @@ for xa, za, n, w, d, pisos, estilo, op, rotulo_t, (sx, sz) in SOLARES:
             L.pon(x, n, z, "polished_andesite")  # también las esquinas que quedan bajo los voladizos
             for y in range(n + 1, n + 5):
                 L.pon(x, y, z, "air")
-    if estilo in md.ESTILOS:
+    suyo = fachadas.azar(rng, rotulo_t)
+    if rotulo_t in fachadas.OBRAS:
+        alto = fachadas.construir(L, rotulo_t, xa, za, w, d, n, pisos, sx, suyo)
+    elif estilo in md.ESTILOS:
         alto = md.edificio(L, xa, za, w, d, n, pisos, estilo, rng, cara=sx, **op)
     else:
         alto = md.diseno(L, xa, za, w, d, n, pisos, estilo, rng, cara=sx, **op)
@@ -920,17 +924,20 @@ for xa, za, n, w, d, pisos, estilo, op, rotulo_t, (sx, sz) in SOLARES:
     meta["edificios"].append({"n": rotulo_t, "x0": xa, "z0": za, "x1": xa + w - 1, "z1": za + d - 1, "y0": n, "y1": alto})
     for atras in (False, True):
         puertas(md.en_marco(L, xa, za, w, d, n, sx, atras), d, rotulo_t, atras, ACENTOS.get(rotulo_t, op.get("acento", "light_blue")))
-    interiores.amueblar(md.en_marco(L, xa, za, w, d, 0, sx), rotulo_t, d, w, n, pisos, rng, meta["neones"])
-alto = md.rascacielos(L, xt, zt, nt, rng)
+    interiores.amueblar(md.en_marco(L, xa, za, w, d, 0, sx), rotulo_t, d, w, n, pisos, suyo, meta["neones"])
+suyo = fachadas.azar(rng, "TORRE CALVA")
+alto = fachadas.torre(L, xt, zt, nt, suyo)
 reservar(xt - 1, zt - 1, xt + 18, zt + 18)
 meta["edificios"].append({"n": "TORRE CALVA", "x0": xt, "z0": zt, "x1": xt + 17, "z1": zt + 17, "y0": nt, "y1": alto})
 for atras in (False, True):
     puertas(md.en_marco(L, xt, zt, 18, 18, nt, 1, atras), 18, "TORRE CALVA", atras, "light_blue")
-interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18, nt, 1, rng, meta["neones"], {(i, k) for i in range(6, 12) for k in range(6, 12)})
+interiores.amueblar(md.en_marco(L, xt, zt, 18, 18, 0, 1), "TORRE CALVA", 18, 18, nt, 1, suyo, meta["neones"], {(i, k) for i in range(6, 12) for k in range(6, 12)})
 meta["estantes"] += interiores.ESTANTES
 meta["vitrinas"] = interiores.PIEZAS
 meta["figuras"] += interiores.FIGURAS
 meta["ambiente"] = interiores.AMBIENTE
+L.pon(xt + 6, alto + 1, zt + 5, "lectern[facing=south,has_book=true]")  # en el mirador
+meta["servicios"] = interiores.SERVICIOS + [{"x": xt + 6, "y": alto + 1, "z": zt + 5, "clave": "descubrir"}]
 meta |= interiores.TIENDAS
 eje = md.noria_base(L, NORIA[0], nn + 1, NORIA[1], NORIA[2])
 meta["norias"].append({"x": eje[0], "y": eje[1], "z": eje[2], "r": NORIA[2]})
@@ -950,17 +957,18 @@ reservar(xc1 - 1, zc1 - 1, xc2 + 1, zc2 + 1)
 (xc1, zc1, xc2, zc2), n = LATERALES[2], niveles_lat[2]
 md.parque_infantil(L, (xc1 + xc2) // 2, (zc1 + zc2) // 2, n, rng)
 reservar(xc1 - 1, zc1 - 1, xc2 + 1, zc2 + 1)
-for q_, est in zip((1, 3, 4, 5), ("curva", "cubos", "escalones", "curva")):
+for q_ in (1, 3, 4, 5):
     (xc1, zc1, xc2, zc2), n = LATERALES[q_], niveles_lat[q_]
     sx = 1 if xc1 > 0 else -1
     for x in range(xc1 + 1, xc1 + 11):
         for z in range(zc1, zc1 + 13):
             L.pon(x, n, z, "polished_andesite" if z < zc1 + 9 else "smooth_stone")
-    alto = md.diseno(L, xc1 + 1, zc1, 10, 9, n, 2, est, rng, acento="light_blue", verde=0.6, cara=sx, puerta=(md.Marco(L, xc1 + 10, n, zc1 + 8, 2), 10, 9))
     nombre = f"CHALÉ {len(meta['edificios']) - len(SOLARES)}"
+    suyo = fachadas.azar(rng, nombre)
+    alto = fachadas.chale(L, len(meta["edificios"]) - len(SOLARES) - 1, xc1 + 1, zc1, n, suyo)
     meta["edificios"].append({"n": nombre, "x0": xc1 + 1, "z0": zc1, "x1": xc1 + 10, "z1": zc1 + 8, "y0": n, "y1": alto})
     puertas(md.Marco(L, xc1 + 10, n, zc1 + 8, 2), 10, nombre, False, "light_blue", rotulo=False)  # la puerta da a la piscina
-    interiores.amueblar(md.Marco(L, xc1 + 10, 0, zc1 + 8, 2), nombre, 10, 9, n, 2, rng, meta["neones"])
+    interiores.amueblar(md.Marco(L, xc1 + 10, 0, zc1 + 8, 2), nombre, 10, 9, n, 2, suyo, meta["neones"])
     for x in range(xc1 + 2, xc1 + 10):
         for z in range(zc1 + 13, zc2):
             orilla = x in (xc1 + 2, xc1 + 9) or z in (zc1 + 13, zc2 - 1)
