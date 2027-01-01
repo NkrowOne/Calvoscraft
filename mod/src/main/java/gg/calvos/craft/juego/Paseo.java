@@ -260,7 +260,7 @@ public final class Paseo {
 	static List<Plano.Parcela> parcelas(ServerPlayer j, Clase cual) {
 		UUID yo = j.getUUID();
 		long hoy = Economia.hoy();
-		Set<UUID> amigos = cual == Clase.AMIGOS ? Parcelas.idsDeAmigos(yo) : Set.of();
+		Set<UUID> amigos = cual == Clase.AMIGOS ? Amistades.amigos(yo) : Set.of();
 		// El orden lo deciden quienes ya llevan un tiempo jugando, como los votos del concurso.
 		Map<Plano.Parcela, Long> orden = new HashMap<>();
 		Plano.PARCELAS.stream().filter(p -> seVisita(p, yo)).filter(p -> switch (cual) {

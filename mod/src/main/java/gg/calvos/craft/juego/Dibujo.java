@@ -32,11 +32,11 @@ final class Dibujo {
 		Map.entry("admin", "servidor"), Map.entry("admin jugadores", "amigos"), Map.entry("admin parcelas", "parcela"), Map.entry("admin parcelas lista 1", "registro"), Map.entry("admin economia", "monedas"), Map.entry("admin servidor", "servidor"),
 		Map.entry("admin discord", "discord"), Map.entry("admin administradores", "escudo"), Map.entry("admin guia", "libro"), Map.entry("admin registro", "registro"), Map.entry("admin estado", "registro"), Map.entry("admin musica", "musica"),
 		Map.entry("admin tiempo", "hora"), Map.entry("admin aqui", "descubre"), Map.entry("juegos activar", "juegos"), Map.entry("juegos desactivar", "juegos"),
-		Map.entry("perfil hoy", "ivy"), Map.entry("rango", "titulos"), Map.entry("rumor", "descubre"), Map.entry("rumor seguir", "descubre"), Map.entry("parcela pasear", "parcela"), Map.entry("juegos guardia", "juego_guardia"), Map.entry("juegos reglas guardia", "juego_guardia")
+		Map.entry("perfil hoy", "ivy"), Map.entry("pasaporte", "pasaporte"), Map.entry("rango", "titulos"), Map.entry("rumor", "descubre"), Map.entry("rumor seguir", "descubre"), Map.entry("parcela pasear", "parcela"), Map.entry("parcela permisos", "candado"), Map.entry("amigos añadir", "amigos"), Map.entry("amigos mapa", "brujula"), Map.entry("amigos ubicacion", "descubre"), Map.entry("juegos guardia", "juego_guardia"), Map.entry("juegos reglas guardia", "juego_guardia")
 	);
 	/** Las órdenes que siguen con un nombre o un número. */
-	private static final Map<String, String> EMPIEZAN = Map.of(
-		"admin monedas ", "monedas", "admin plaza ", "poste", "inmobiliaria ver ", "venta", "inmobiliaria vender ", "venta", "concurso visitar ", "concurso", "concurso votar ", "concurso", "tp ", "viaje", "tpoffline ", "viaje", "parcela ver ", "viaje"
+	private static final Map<String, String> EMPIEZAN = Map.ofEntries(
+		Map.entry("admin monedas ", "monedas"), Map.entry("admin plaza ", "poste"), Map.entry("inmobiliaria ver ", "venta"), Map.entry("inmobiliaria vender ", "venta"), Map.entry("concurso visitar ", "concurso"), Map.entry("concurso votar ", "concurso"), Map.entry("tp ", "viaje"), Map.entry("tpoffline ", "viaje"), Map.entry("parcela ver ", "viaje"), Map.entry("parcela permisos ", "candado"), Map.entry("amigos añadir ", "amigos"), Map.entry("amigos ubicacion ", "descubre"), Map.entry("juegos invitar ", "juegos"), Map.entry("paquetes enviar ", "paquetes"), Map.entry("ir ", "viaje"), Map.entry("traer ", "viaje")
 	);
 	/** Lo que se repite en muchos menús, por el objeto que lo representa. */
 	private static final Map<String, String> ACCIONES = Map.ofEntries(
@@ -54,7 +54,6 @@ final class Dibujo {
 			case CommandTemplate t -> t.template().instantiate(Map.of());
 			case CustomAll a when a.id().equals(Administracion.BOTON) -> a.additions().map(t -> t.getStringOr("orden", "")).orElse("");
 			case CustomAll a when a.id().equals(Ventanas.IVY) -> "ivy";
-			case CustomAll a when a.id().equals(Ventanas.AMIGO) -> "amigos";
 			case null, default -> "";
 		};
 		orden = orden.startsWith("/") ? orden.substring(1) : orden;

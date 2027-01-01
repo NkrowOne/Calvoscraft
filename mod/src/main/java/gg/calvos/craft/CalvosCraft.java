@@ -14,6 +14,7 @@ import gg.calvos.craft.juego.Ambientes;
 import gg.calvos.craft.juego.Anuncios;
 import gg.calvos.craft.juego.Armas;
 import gg.calvos.craft.juego.Acceso;
+import gg.calvos.craft.juego.AccesoLauncher;
 import gg.calvos.craft.juego.Administradores;
 import gg.calvos.craft.juego.Amigos;
 import gg.calvos.craft.juego.Bases;
@@ -201,6 +202,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vida.registrar();
 		MapaBedrock.registrar();
 		Amigos.registrar();
+		AccesoLauncher.registrar();
 		Juegos.registrar(); // Antes que Proteccion: en su mundo mandan sus reglas.
 		Carga.registrar();
 		Cabecillas.registrar();
@@ -239,6 +241,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
 			Cuentas.cargar();
+			Amigos.cargar();
 			Administradores.cargar(s);
 			Existencias.cargar(s);
 			Ganadores.cargar(s);
@@ -248,6 +251,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Paqueteria.cargar(s);
 			Novedades.cargar(s);
 			Central.cargar(s);
+			AccesoLauncher.cargar(s);
 			Obras.abrir(s, mundoNuevo);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(CalvosCraft::preparar);
@@ -308,6 +312,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Rango.tick(s);
 			Portales.tick(s);
 			Acceso.tick(s);
+			AccesoLauncher.tick(s);
 			Voz.tick(s);
 			Bienvenida.tick(s);
 			Vistas.tick(s);
@@ -376,6 +381,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Suerte.cerrar(j.getUUID());
 			Fiesta.salir(j);
 			Acceso.olvidar(j.getUUID());
+			AccesoLauncher.olvidar(j.getUUID());
 			Lista.olvidar(j.getUUID());
 			Amigos.olvidar(j.getUUID());
 			Lugares.olvidar(j.getUUID());

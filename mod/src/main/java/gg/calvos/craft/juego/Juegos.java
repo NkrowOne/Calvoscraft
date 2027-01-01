@@ -20,6 +20,7 @@ import gg.calvos.craft.juego.Partida.Tipo;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +95,8 @@ public final class Juegos {
 	private static final int SEGUIDO = 20 * 20;
 	/** La tarjeta de la convocatoria. */
 	static final String INVITACION = "juegos";
+	/** La de un amigo, con quién invita detrás. */
+	private static final String DE_AMIGO = "partida:";
 	/** La tarjeta de quien ya se ha apuntado: sigue a la vista hasta que empieza, con los que se van sumando. */
 	static final String APUNTADO = "apuntado";
 	private static final int CUENTA = 5 * 20;
@@ -158,6 +161,10 @@ public final class Juegos {
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
 	private static final Set<UUID> APUNTADOS = new LinkedHashSet<>();
+	/** Las invitaciones de amigos a esta votación y a su partida: «quien invita» «a quién». */
+	private static final Set<String> INVITADOS = new HashSet<>();
+	/** A quién invitará cada uno en cuanto vote o se apunte. */
+	private static final Map<UUID, Set<UUID>> ELEGIDOS = new HashMap<>();
 	/** Los últimos que se han enseñado en las tarjetas; nada, si no se ha enseñado ninguno en esta partida. */
 	private static List<UUID> caras;
 	/** Los que están ahora en el mundo de los juegos, con su partida. */
@@ -185,7 +192,7 @@ public final class Juegos {
 	/** Las veces seguidas que cada uno ha dejado pasar la votación sin contestar. */
 	private static final Map<UUID, Integer> CALLAN = new HashMap<>();
 	/** Hasta cuándo no se vuelve a invitar a cada uno a una guardia. */
-	private static final Map<UUID, Integer> INVITADOS = new HashMap<>();
+	private static final Map<UUID, Integer> CONVOCADOS = new HashMap<>();
 
 	private Juegos() {
 	}
@@ -313,6 +320,7 @@ public final class Juegos {
 		t = 0;
 		espera = votacion.dura();
 		APUNTADOS.clear();
+		INVITADOS.clear();
 	}
 
 	/** La votación que está abierta, o null. */
@@ -338,6 +346,7 @@ public final class Juegos {
 			if (!Votacion.conTarjeta(j) && !AvisosBedrock.puede(j)) {
 				votado(j);
 			}
+			traer(j);
 		}
 	}
 
@@ -407,6 +416,8 @@ public final class Juegos {
 
 	/** Se acaba de votar. Si hay con quién jugar, sale un voto; si no, se queda para otro rato. */
 	private static void sortear(List<ServerPlayer> hay) {
+		ELEGIDOS.clear();
+		hay.forEach(j -> Peticiones.quitarTodas(j, DE_AMIGO));
 		if (!votacion.otra()) { // A quien no hace caso, cada vez se le pregunta menos.
 			for (UUID id : votacion.callan()) {
 				CALLADOS.put(id, ahora() + (CALMA_NO << Math.min(2, CALLAN.merge(id, 1, Integer::sum) - 1)));
@@ -572,6 +583,7 @@ public final class Juegos {
 			return;
 		}
 		APUNTADOS.clear();
+		INVITADOS.clear();
 		if (torneo && !Torneo.primera()) {
 			APUNTADOS.addAll(Torneo.siguen());
 			return; // El resto ya sabe que hay torneo: puede entrar desde /juegos.
@@ -707,10 +719,10 @@ public final class Juegos {
 		APUNTADOS.add(quien.getUUID());
 		String nombre = quien.getGameProfile().name();
 		for (ServerPlayer j : conectados()) {
-			if (j == quien || !Amigos.mutuos(quien.getUUID(), j.getUUID()) || !Notificaciones.quiere(j, Notificaciones.Tipo.JUEGOS) || ahora() < Math.max(CALLADOS.getOrDefault(j.getUUID(), 0), INVITADOS.getOrDefault(j.getUUID(), 0))) {
+			if (j == quien || !Amistades.son(quien.getUUID(), j.getUUID()) || !Notificaciones.quiere(j, Notificaciones.Tipo.JUEGOS) || ahora() < Math.max(CALLADOS.getOrDefault(j.getUUID(), 0), CONVOCADOS.getOrDefault(j.getUUID(), 0))) {
 				continue;
 			}
-			INVITADOS.put(j.getUUID(), ahora() + REINVITA);
+			CONVOCADOS.put(j.getUUID(), ahora() + REINVITA);
 			boolean fuera = !Viajes.estaEnCasa(j);
 			String que = "Te invita " + nombre + ". " + (fuera ? "Se juega en la ciudad: viajas al aceptar." : Tipo.GUARDIA.breve + " durante cinco oleadas.");
 			if (Peticiones.mostrar(j, new PeticionPayload(INVITACION, "juego_guardia", null, cabecera(), Tipo.GUARDIA.nombre, premio(j, Tipo.GUARDIA) + que, fuera ? "Ir a jugar" : "Participar", "Ahora no", ESPERA_GUARDIA, ESPERA_GUARDIA), "/juegos participar", "", fuera)) {
@@ -825,9 +837,88 @@ public final class Juegos {
 			alDia();
 			sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6F, 1);
 			nota(j);
+			traer(j);
 		} else {
 			entrar(j, false, 0, 1);
 			titulo(j, "", "&fVuela para ver mejor" + (conTomates(j) ? ". &eLanza tomates" : ""), 5, 50, 15);
+		}
+	}
+
+	// --- Invitar a un amigo ---------------------------------------------------------------------------
+
+	/** Si se está votando o esperando a que empiece la partida. */
+	private static boolean abierta() {
+		return fase == Fase.VOTO || fase == Fase.ESPERA;
+	}
+
+	/** Si participa y aún puede invitar a esa persona. */
+	static boolean invitable(ServerPlayer j, UUID id) {
+		return abierta() && apuntado(j) && !APUNTADOS.contains(id) && !INVITADOS.contains(j.getUUID() + " " + id);
+	}
+
+	/** @return lo que se le dice, o null si antes tiene que votar o apuntarse: se le abre el menú */
+	static String invitar(ServerPlayer j, UUID quien) {
+		UUID id = Cuentas.titular(quien);
+		String nombre = Parcelas.nombre(id);
+		if (!Amistades.son(j.getUUID(), id)) {
+			return "Solo puedes invitar a tus amigos. Envíale antes una solicitud a " + nombre + ".";
+		}
+		ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (otro == null || !Amistades.enLinea(j.getUUID(), id)) {
+			return nombre + " no está en línea.";
+		}
+		if (Marcador.apagado()) {
+			return "Los Juegos del Calvo están desactivados.";
+		}
+		if (abierta() && APUNTADOS.contains(id)) {
+			return nombre + " ya participa.";
+		}
+		if (!abierta() || !apuntado(j)) { // Se guarda: la recibe en cuanto vote o se apunte quien invita.
+			ELEGIDOS.computeIfAbsent(j.getUUID(), k -> new LinkedHashSet<>()).add(id);
+			if (abierta()) {
+				MenuJuegos.abrir(j, (fase == Fase.VOTO ? "Vota un juego y " : "Participa y ") + nombre + " recibirá tu invitación.");
+				return null;
+			}
+			CALLADOS.remove(j.getUUID()); // Quiere jugar: que no se le pase la votación.
+			String cuando = cuando();
+			return "Cuando votes el próximo juego, " + nombre + " recibirá tu invitación." + (fase == Fase.NADA ? " Próxima votación: " + cuando.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + cuando.substring(1) + "." : "");
+		}
+		if (!INVITADOS.add(j.getUUID() + " " + id)) {
+			return "Ya has invitado a " + nombre + ".";
+		}
+		if (!Nombres.ignora(otro, j)) {
+			CALLADOS.put(id, ahora() + CALMA);
+			boolean tarjeta = convidar(j, otro); // Con una basta. Si solo le llega la línea del chat, la que tenga se queda.
+			if (tarjeta && fase == Fase.VOTO) {
+				votacion.apartar(otro);
+			} else if (tarjeta) {
+				Peticiones.quitar(otro, INVITACION);
+			}
+		}
+		return "Has invitado a " + nombre + (fase == Fase.VOTO ? " a votar el próximo juego." : " a «" + partida.tipo.nombre + "».");
+	}
+
+	/** @return si le ha salido la tarjeta */
+	private static boolean convidar(ServerPlayer j, ServerPlayer otro) {
+		String yo = j.getGameProfile().name();
+		boolean vota = fase == Fase.VOTO;
+		int quedan = Math.max(20, espera - t);
+		String a = vota ? "votar el próximo juego" : "jugar a «" + partida.tipo.nombre + "»", orden = vota ? "/juegos" : "/juegos participar";
+		String detalle = "Te invita a " + a + ". " + (vota ? "" : premio(otro, partida.tipo)) + (Viajes.estaEnCasa(otro) ? "" : "Se juega en la ciudad.");
+		boolean tarjeta = Peticiones.mostrar(otro, new PeticionPayload(DE_AMIGO + j.getUUID(), "", j.getUUID(), "Juegos del Calvo", yo, detalle.strip(), vota ? "Votar" : "Participar", "Ahora no", quedan, Math.max(quedan, ESPERA)), orden, "");
+		if (!tarjeta) {
+			var linea = Texto.destacado("evento", "&f&l" + yo + "&f te invita a " + a + ". ");
+			otro.sendSystemMessage(Bedrock.es(otro) ? linea.append(Texto.de("Para jugar: &e/juegos")) : linea.append(Texto.boton(vota ? "&a[Votar]" : "&a[Participar]", orden, "&f" + (vota ? "Ver los tres juegos" : partida.tipo.reglas))));
+		}
+		return tarjeta;
+	}
+
+	/** Acaba de votar o de apuntarse: ya no espera ninguna invitación, y salen las que había guardado. */
+	private static void traer(ServerPlayer j) {
+		Peticiones.quitarTodas(j, DE_AMIGO);
+		Set<UUID> suyos = ELEGIDOS.remove(j.getUUID());
+		if (suyos != null) {
+			suyos.stream().map(id -> invitar(j, id)).filter(java.util.Objects::nonNull).forEach(dice -> j.sendSystemMessage(Texto.aviso("&f" + dice)));
 		}
 	}
 
@@ -954,7 +1045,7 @@ public final class Juegos {
 			return;
 		}
 		// En Bedrock solo se lanza lo que ya se lanza de por sí.
-		ItemStack i = Bedrock.es(j) ? Partida.objeto(Items.SNOWBALL, "&fBola de arroz", "&7Lánzala a los que siguen jugando") : Partida.objeto(Items.BEETROOT, "&cTomate", "&7Lánzalo a los que siguen jugando");
+		ItemStack i = Partida.objeto(Bedrock.es(j) ? Items.SNOWBALL : Items.BEETROOT, "&cTomate", "&7Lánzalo a los que siguen jugando");
 		i.setCount(16);
 		j.getInventory().setItem(0, i);
 	}
@@ -1345,7 +1436,9 @@ public final class Juegos {
 			conectados().forEach(j -> {
 				Peticiones.quitar(j, INVITACION);
 				Peticiones.quitar(j, APUNTADO);
+				Peticiones.quitarTodas(j, DE_AMIGO);
 			});
+			ELEGIDOS.clear();
 		}
 		fase = a;
 		t = 0;
@@ -1776,6 +1869,7 @@ public final class Juegos {
 				.then(literal("participar").executes(c -> Comandos.con(c, (j, x) -> participar(j))))
 				.then(literal("guardia").executes(c -> Comandos.con(c, (j, x) -> guardia(j))))
 				.then(literal("salir").executes(c -> Comandos.con(c, (j, x) -> dejar(j))))
+				.then(MenuJuegos.invitar())
 				.then(literal("clasificacion").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.clasificacion(j))))
 				.then(literal("eventos").executes(c -> Comandos.con(c, (j, x) -> MenuJuegos.eventos(j))))
 				.then(literal("titulo").executes(c -> Comandos.con(c, (j, x) -> encima(j, Marcador.titulo(j.getUUID()) ? "&fLlevas puesto el título &dMáquina" : "&fEl título &dMáquina &fes de quien gana la semana"))))

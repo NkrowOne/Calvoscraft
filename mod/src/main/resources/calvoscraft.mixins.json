@@ -185,6 +185,7 @@
     "ChunkMapAccessor",
     "TrackedEntityAccessor",
     "MinecraftServerMixin",
+    "ServerHandshakePacketListenerImplMixin",
     "MobMixin",
     "MuebleDePieMixin",
     "MuebleQueGuardaMixin",

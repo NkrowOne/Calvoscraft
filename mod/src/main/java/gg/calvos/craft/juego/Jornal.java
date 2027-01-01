@@ -13,7 +13,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-/** Monedas por construir: una vez al día, tras un rato de obra en una parcela propia o en la de un amigo. De aquí salen también los bloques que cuentan para {@link Concurso} y {@link Paseo}. */
+/** Monedas por construir: una vez al día, tras un rato de obra en una parcela propia o en la de quien le ha dado permiso. De aquí salen también los bloques que cuentan para {@link Concurso} y {@link Paseo}. */
 public final class Jornal {
 	static final int PAGA = 100, MINUTOS = 15;
 	private static final int BLOQUES = 100, MINUTO = 60_000;

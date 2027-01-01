@@ -17,7 +17,7 @@ from generar_menu_ivy import RES
 LADO, BEDROCK = 96, 96  # con la escala de una pantalla 4K, un botón los enseña a 96; en un iPhone, las tarjetas de Bedrock también
 SERVIDOR = RES.parents[5] / "servidor/bedrock/textures/ui/calvos/boton"
 # Los que no lleva ningún botón: solo hacen de cabecera o van en tarjetas.
-SOBRAN = ("mapa_", "candado")
+SOBRAN = ("mapa_", "lola", "vito", "gus", "libreta", "pasaporte_oro")
 ACCIONES = {}
 
 
@@ -144,7 +144,7 @@ def main():
         hoja = Image.new("RGB", (n * 104, math.ceil(len(figuras) / n) * 104), (30, 62, 116))
         for i, k in enumerate(figuras):
             im = Image.open(destino / f"{k}.png")
-            hoja.paste(im, (i % n * 104 + 4, i // n * 104 + 4), im)
+            hoja.paste(im, (i % n * 104 + 4, i // n * 104 + 4), im.convert("RGBA"))
         hoja.save(sys.argv[1])
 
 

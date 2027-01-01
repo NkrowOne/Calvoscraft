@@ -134,7 +134,7 @@ public final class Torretas {
 			return false;
 		}
 		if (e instanceof ServerPlayer j) {
-			return t.modo.intrusos() && !Pirateo.abierta(b) && !j.isCreative() && !j.isSpectator() && Sesion.iniciada(j) && !Proteccion.libre(j) && !Bases.permite(b, j);
+			return t.modo.intrusos() && !Pirateo.abierta(b) && !j.isCreative() && !j.isSpectator() && Sesion.iniciada(j) && !Proteccion.libre(j) && !Bases.visita(b, j);
 		}
 		return t.modo.monstruos() && e instanceof Enemy && !e.hasCustomName() && !(e instanceof WitherBoss) && !(e instanceof Presa) && !(e instanceof NeutralMob n && !n.isAngry());
 	}

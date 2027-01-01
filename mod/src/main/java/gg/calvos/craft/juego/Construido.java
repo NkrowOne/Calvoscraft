@@ -87,7 +87,7 @@ final class Construido {
 		return b.isAir() || b.canBeReplaced() || !b.getFluidState().isEmpty() && b.liquid();
 	}
 
-	/** Si en ese trozo de mundo o a {@code lado} de él ha construido alguien que no es amigo suyo, o null si aún se está consultando. */
+	/** Si en ese trozo de mundo o a {@code lado} de él ha construido alguien que no le ha dado permiso, o null si aún se está consultando. */
 	static Boolean deOtro(ServerLevel nivel, ServerPlayer j, int cx, int cz, int lado) {
 		int ahora = CalvosCraft.servidor().getTickCount();
 		CONSULTAS.values().removeIf(c -> ahora > c.hasta);
@@ -107,7 +107,7 @@ final class Construido {
 		Map<UUID, Integer> cuantos = new HashMap<>();
 		for (var e : puestos.entrySet()) {
 			UUID id = e.getValue();
-			if (cercano.computeIfAbsent(id, k -> k.equals(j.getUUID()) || Parcelas.esAmigo(k, j.getUUID()))) {
+			if (cercano.computeIfAbsent(id, k -> k.equals(j.getUUID()) || Parcelas.permite(k, j.getUUID()))) {
 				continue;
 			}
 			BlockPos p = BlockPos.of(e.getKey());

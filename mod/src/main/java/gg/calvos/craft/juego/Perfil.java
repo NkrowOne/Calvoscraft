@@ -484,6 +484,10 @@ public final class Perfil {
 			String quien = Misiones.corto(Serie.toca(id).quien());
 			l.add(!l.isEmpty() && l.getFirst().figura.equals("tumba") ? 1 : 0, Serie.hechos(id) == 0 ? new Pendiente("vecinos", "Empieza la historia semanal", "la historia semanal") : new Pendiente("vecinos", "Capítulo nuevo de " + quien, "el capítulo nuevo de " + quien));
 		}
+		int piden = Amistades.recibidas(id).size();
+		if (piden > 0) {
+			l.add(piden == 1 ? new Pendiente("amigos", "Contesta una solicitud", "una solicitud de amistad") : new Pendiente("amigos", "Contesta " + piden + " solicitudes", piden + " solicitudes de amistad"));
+		}
 		int paquetes = Paqueteria.porRecoger(id);
 		if (paquetes > 0) {
 			l.add(paquetes == 1 ? new Pendiente("paquetes", "Recoge un paquete", "un paquete") : new Pendiente("paquetes", "Recoge " + paquetes + " paquetes", paquetes + " paquetes"));
@@ -592,57 +596,53 @@ public final class Perfil {
 		return CalvosCraft.servidor().getCommands().getDispatcher().getRoot().getChild(comando) != null;
 	}
 
-	/** Solo dice por dónde anda si los dos se han añadido y no se oculta, como en el mapa. */
-	static String donde(ServerPlayer j, ServerPlayer amigo) {
-		if (!Amigos.seVen(j, amigo) || !Amigos.localizable(amigo, j)) {
+	/** De alguien que está en línea. Solo dice por dónde anda si son amigos y ninguno se oculta, como en el mapa. */
+	static String donde(ServerPlayer j, UUID id) {
+		ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+		if (q == null || !Amigos.seVen(j, q) || !Amigos.localizable(q, j)) {
 			return "En línea";
 		}
-		var mundo = amigo.level().dimension();
+		var mundo = q.level().dimension();
 		// En Bedrock no hay minimapa: se dice a cuánto está.
-		String lejos = Formularios.usa(j) && mundo == j.level().dimension() ? ", a " + Texto.numero((int) Math.round(j.position().distanceTo(amigo.position()))) + " bloques" : "";
-		return lejos.isEmpty() ? enQueMundo(amigo) : enQueMundo(amigo) + lejos;
+		return (mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : Proteccion.ciudad(q) ? "En la ciudad" : "En el mundo salvaje")
+			+ (Formularios.usa(j) && mundo == j.level().dimension() ? ", a " + Texto.numero((int) Math.round(j.position().distanceTo(q.position()))) + " bloques" : "");
 	}
 
-	private static String enQueMundo(ServerPlayer amigo) {
-		var mundo = amigo.level().dimension();
-		return mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : Proteccion.ciudad(amigo) ? "En la ciudad" : "En el mundo salvaje";
-	}
-
+	/** Primero, las solicitudes que esperan respuesta. */
 	private static List<Opcion> amigos(ServerPlayer j) {
+		UUID yo = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
-		Map<String, ServerPlayer> estan = new HashMap<>();
-		Map<String, String> rangos = new HashMap<>();
-		for (UUID id : Parcelas.idsDeAmigos(j.getUUID())) {
-			rangos.put(Parcelas.nombre(id), Rango.nombre(id));
-			ServerPlayer q = CalvosCraft.servidor().getPlayerList().getPlayer(id);
-			if (q != null && Sesion.iniciada(q) && q.broadcastToPlayer(j)) {
-				estan.put(Parcelas.nombre(id), q);
-			}
+		List<UUID> todos = Amistades.ordenados(yo), recibidas = List.copyOf(Amistades.recibidas(yo));
+		int piden = recibidas.size() > 2 ? 1 : recibidas.size();
+		for (UUID id : recibidas.subList(0, piden)) {
+			l.add(amigo(Parcelas.nombre(id), "Te ha enviado una solicitud", "/amigos ficha " + id).pulsa("Responder"));
 		}
-		List<String> todos = new ArrayList<>(Parcelas.amigos(j.getUUID()));
-		todos.sort(Comparator.comparing((String n) -> !estan.containsKey(n)).thenComparing(String.CASE_INSENSITIVE_ORDER));
-		int caben = todos.size() > FILAS ? FILAS - 1 : FILAS;
-		for (String n : todos.stream().limit(caben).toList()) {
-			ServerPlayer q = estan.get(n);
-			String rango = rangos.get(n);
-			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, (q == null ? "Sin conexión" : donde(j, q)) + (rango == null ? "" : " · " + rango), Formularios.usa(j) ? "/amigos ver " + n : q == null ? "/amigos" : "/ir " + n);
-			o.cara = n;
-			o.puesto = q != null;
-			l.add(o.pulsa(q == null ? "Ver" : "Ir"));
+		if (recibidas.size() > piden) {
+			l.add(opcion(Forma.FILA, "amigos", "player_head", "Otras " + (recibidas.size() - piden) + " solicitudes", "Esperan tu respuesta", "/amigos").pulsa("Ver"));
 		}
-		if (todos.isEmpty()) {
-			l.add(opcion(Forma.FILA, "amigos", "player_head", "Añade a tus amigos", "Podrán construir contigo", "/amigos").pulsa("Añadir"));
+		l.forEach(o -> o.destaca = true);
+		int quedan = FILAS - l.size(), caben = todos.size() > quedan ? quedan - 1 : quedan;
+		for (UUID id : todos.stream().limit(caben).toList()) {
+			boolean esta = Amistades.enLinea(yo, id);
+			String rango = Rango.nombre(id);
+			Opcion o = amigo(Parcelas.nombre(id), (esta ? donde(j, id) : "Sin conexión") + (rango == null ? "" : " · " + rango), "/amigos ficha " + id).pulsa("Opciones");
+			o.puesto = esta;
+			l.add(o);
+		}
+		if (l.isEmpty()) {
+			l.add(opcion(Forma.FILA, "amigos", "player_head", "Añade a tus amigos", "Envía una solicitud a otro jugador", "/amigos añadir").pulsa("Añadir"));
 		} else if (todos.size() > caben) {
 			l.add(opcion(Forma.FILA, "amigos", "player_head", "Todos mis amigos", todos.size() + " en total", "/amigos").pulsa("Ver"));
 		}
 		l.forEach(o -> o.en("Mis amigos"));
 		List<Opcion> otros = new ArrayList<>();
 		if (!todos.isEmpty() || !Formularios.usa(j)) {
-			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Construid juntos", "/amigos"));
+			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Envía una solicitud", "/amigos añadir"));
 		}
-		if (Formularios.usa(j) && !estan.isEmpty()) {
+		if (Formularios.usa(j) && todos.stream().anyMatch(id -> Amistades.enLinea(yo, id))) {
 			otros.add(opcion(Forma.AZULEJO, "amigos", "filled_map", "Enviar mi ubicación", "A tus amigos en línea", "/amigos ubicacion"));
 		}
+		otros.add(opcion(Forma.AZULEJO, "parcela", "oak_fence_gate", "Permisos", "Quién construye contigo", Permisos.ABRIR));
 		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		if (hay("gestos")) {
 			otros.add(opcion(Forma.AZULEJO, "gestos", "armor_stand", "Gestos", "Saluda o baila", "/gestos"));
@@ -652,6 +652,12 @@ public final class Perfil {
 		}
 		otros.forEach(o -> l.add(o.en("Con otros")));
 		return l;
+	}
+
+	private static Opcion amigo(String nombre, String detalle, String orden) {
+		Opcion o = opcion(Forma.FILA, "amigos", "player_head", nombre, detalle, orden);
+		o.cara = nombre;
+		return o;
 	}
 
 	private static List<Opcion> ajustes(ServerPlayer j) {

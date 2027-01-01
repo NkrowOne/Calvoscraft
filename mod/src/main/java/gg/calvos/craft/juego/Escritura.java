@@ -44,7 +44,10 @@ public final class Escritura {
 		parte("casa", "renombrar", "rename", "nombre", "nombrar", "llamar");
 		parte("casa", "lista", "listar", "list", "ver", "todas", "mias");
 		parte("casa", "", "ir", "volver", "visitar", "tp");
-		parte("amigos", "añadir", "crear", "poner", "nuevo", "nueva", "agregar", "invitar", "meter", "guardar", "add");
+		parte("amigos", "añadir", "crear", "poner", "nuevo", "nueva", "agregar", "invitar", "meter", "guardar", "add", "pedir", "solicitar", "solicitud");
+		parte("amigos", "aceptar", "accept");
+		parte("amigos", "llamar", "voz", "call", "llamada");
+		parte("amigos", "rechazar", "deny", "decline");
 		parte("amigos", "quitar", "eliminar", "borrar", "echar", "expulsar", "sacar", "delete", "remove");
 		parte("amigos", "", "lista", "ver", "list");
 		parte("amigos", "mapa", "minimapa", "ocultar", "ocultarme", "esconder", "mostrar", "mostrarme");
@@ -56,8 +59,9 @@ public final class Escritura {
 		parte("parcela", "dejar", "eliminar", "quitar", "borrar", "abandonar", "delete", "remove");
 		parte("parcela", "restaurar", "vaciar", "limpiar", "reiniciar", "resetear", "reset", "clear");
 		parte("parcela", "visitar", "tp");
-		parte("parcela", "/amigos añadir", "anadir", "agregar", "invitar", "add", "trust");
-		parte("parcela", "/amigos", "amigos");
+		parte("parcela", "permisos dar", "anadir", "agregar", "invitar", "permitir", "add", "trust");
+		parte("parcela", "permisos retirar", "expulsar", "echar", "untrust");
+		parte("parcela", "permisos", "amigos", "permiso", "companeros");
 		parte("parcela", "/inmobiliaria vender", "vender");
 		parte("inmobiliaria", "vender", "crear", "poner", "nueva", "nuevo", "anadir", "publicar");
 		parte("inmobiliaria", "retirar", "eliminar", "quitar", "borrar", "cancelar");
@@ -237,6 +241,7 @@ public final class Escritura {
 			case "mensaje" -> "/mensaje " + nombre + " ¡Hola!";
 			case "pagar" -> "/pagar " + nombre + " 100";
 			case "parcela reclamar" -> "/parcela libres";
+			case "parcela permisos" -> "/parcela permisos dar " + nombre;
 			case "parcela dejar", "parcela restaurar", "parcela visitar" -> "/parcela lista";
 			case "mercado precio" -> "/mercado precio 100";
 			default -> "/" + raiz;

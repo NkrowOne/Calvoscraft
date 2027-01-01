@@ -98,6 +98,9 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		if (FabricLoader.getInstance().isModLoaded("xaeroworldmap") && FabricLoader.getInstance().isModLoaded("xaerominimap")) {
 			MapaPropio.registrar();
 		}
+		if (FabricLoader.getInstance().isModLoaded("voicechat")) {
+			CarasVoz.registrar();
+		}
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(EspaldaPayload.TYPE, (quienes, contexto) -> CapaEspalda.recibir(quienes.puestas()));
 		CapaEspalda.registrar();
@@ -109,6 +112,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			ClientPlayNetworking.registerGlobalReceiver(LuzPropia.TYPE, (nada, contexto) -> {});
 		}
 		sesionLauncher = leerSesion();
+		LlaveAmigos.registrar(sesionLauncher == null ? null : CARPETA_LAUNCHER.resolve("friends-key.json"));
 		KeyMappingHelper.registerKeyMapping(PERFIL);
 		Tarjetas.registrar();
 		Rotulos.registrar();

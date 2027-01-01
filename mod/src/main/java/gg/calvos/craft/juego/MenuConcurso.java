@@ -62,7 +62,7 @@ final class MenuConcurso {
 			: puede ? "&fConstruye el tema en tu parcela y preséntala. Ganas &e" + Concurso.premio() + "&f."
 			: "&fConstruye el tema en tu parcela. Podrás presentarla tras " + Economia.HORAS + " horas de juego."));
 		if (mia == null && puede) {
-			cuerpo.add(texto("&fTambién puedes ayudar en la obra de un amigo y ganar &e¤" + Concurso.AYUDAR + "&f."));
+			cuerpo.add(texto("&fTambién puedes ayudar en la obra de quien te haya dado permiso y ganar &e¤" + Concurso.AYUDAR + "&f."));
 		}
 		cuerpo.add(Ventanas.cifras(
 			new Ventanas.Cifra("Tema", Concurso.tema().replaceAll("[«»]", "")), new Ventanas.Cifra("Votación", Concurso.cuando()), new Ventanas.Cifra("Tu obra", mia == null ? "Sin presentar" : "Parcela " + mia.id()).con("concurso")

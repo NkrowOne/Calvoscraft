@@ -72,7 +72,7 @@ public final class Recorrido {
 	/** En el orden en el que se proponen: tres por página del pasaporte. */
 	enum Sello {
 		IVY("ivy", "chest", "Ivy", "Conoce a Ivy", "Está en la plaza. Haz clic en ella y recoge tu primer regalo.", "Regalo de bienvenida", "Te espera en la plaza con un regalo.", "Conoce a Ivy en la plaza"),
-		PARCELA("parcela", "grass_block", "Tu parcela", "Elige tu parcela", "La primera es gratuita y solo construyes tú, salvo que invites a un amigo.", "", "La primera es gratuita.", "Elige tu parcela"),
+		PARCELA("parcela", "grass_block", "Tu parcela", "Elige tu parcela", "La primera es gratuita y solo construyes tú, salvo que des permiso a alguien.", "", "La primera es gratuita.", "Elige tu parcela"),
 		CONSTRUIR("concurso", "bricks", "Tu primera obra", "Haz tu primera obra", "Abre el baúl morado de tu parcela y coloca diez bloques.", "1 tirada gratis", "Coloca diez bloques en tu parcela.", "Construye en tu parcela"),
 		TROMPETA("trompeta", "calvoscraft:arma/trompeta", "La trompeta", "La trompeta de Lola", "Lola te presta su trompeta. Tócala por el barrio y devuélvesela.", "¤300 de descuento en Musicalvos", "Tócala por el barrio y consigue un descuento.", "Toca la trompeta"),
 		CALVOMATICA("calvomatica", "calvoscraft:premio_tirada", "Calvomática", "Prueba la Calvomática", "Usa tu tirada gratis en la máquina que hay junto a la fuente.", "Un premio sorpresa", "Tienes una tirada gratis.", "Usa tu tirada gratis"),

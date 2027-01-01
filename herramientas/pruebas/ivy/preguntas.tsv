@@ -110,10 +110,18 @@ paquetes_recoger	como recojo el paquete que me han enviado
 paquetes_recoger	mi buzon esta lleno
 paquetes_envios	como se si ha recogido el paquete
 paquetes_envios	quiero recuperar un paquete que envie
-amigos	como meto a un amigo en mi parcela
+permisos	como meto a un amigo en mi parcela
 amigos	como añado amigos
-amigos	quiero que mi colega pueda construir conmigo
-amigos_quitar	como echo a un amigo de la parcela
+permisos	quiero que mi colega pueda construir conmigo
+permisos_quitar	como echo a un amigo de la parcela
+permisos_quitar	como le quito el permiso de construir
+permisos	doy permiso a alguien que no es mi amigo
+permisos	mi amigo no puede construir en mi parcela
+amigos	como acepto una solicitud de amistad
+amigos	como envio una solicitud de amistad
+amigos_quitar	como dejo de ser amigo de alguien
+amigos_voz	como llamo a un amigo
+amigos_jugar	como invito a un amigo a los juegos
 ir	como me teletransporto a un amigo
 ir	como hago tpa
 ir	tp a un amigo

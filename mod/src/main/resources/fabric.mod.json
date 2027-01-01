@@ -28,6 +28,9 @@
     ],
     "jade": [
       "gg.calvos.craft.cliente.PanelJade"
+    ],
+    "voicechat": [
+      "gg.calvos.craft.juego.Telefonia"
     ]
   },
   "mixins": [
