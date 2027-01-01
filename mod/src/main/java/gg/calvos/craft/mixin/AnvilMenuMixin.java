@@ -39,7 +39,7 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
 				this.cost.set(0);
 				if (!this.calvoscraft$avisado) {
 					this.calvoscraft$avisado = true;
-					Propio.soloEnElTaller(this.player);
+					Propio.soloEnElTaller(this.player, this.inputSlots.getItem(1));
 				}
 			}
 			this.broadcastChanges();

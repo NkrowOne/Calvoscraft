@@ -10,6 +10,7 @@ import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.ObjetoBase;
 import gg.calvos.craft.juego.Obra;
 import gg.calvos.craft.juego.Peticiones;
+import gg.calvos.craft.juego.Personales;
 import gg.calvos.craft.juego.Propio;
 import gg.calvos.craft.juego.Prueba;
 import gg.calvos.craft.juego.VentanasDeMods;
@@ -47,6 +48,8 @@ abstract class ServerPlayerMixin {
 		} else if (Propio.suyo((ServerPlayer) (Object) this, objeto)) {
 			Propio.alBaul((ServerPlayer) (Object) this, objeto);
 			cir.setReturnValue(null);
+		} else {
+			Personales.soltar((ServerPlayer) (Object) this, objeto);
 		}
 	}
 
@@ -75,6 +78,7 @@ abstract class ServerPlayerMixin {
 	@WrapMethod(method = "die")
 	private void calvoscraft$conserva(DamageSource golpe, Operation<Void> original) {
 		ServerPlayer yo = (ServerPlayer) (Object) this;
+		Personales.soltar(yo);
 		Propio.apartar(yo);
 		try {
 			original.call(golpe);
