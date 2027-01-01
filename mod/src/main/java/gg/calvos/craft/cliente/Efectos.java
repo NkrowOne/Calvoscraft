@@ -1,7 +1,9 @@
 package gg.calvos.craft.cliente;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
@@ -17,8 +19,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 
 /**
- * Los efectos de las pociones y los faros, a la derecha del inventario: un solo panel con el color de la ventana, y en cada renglón el dibujo del efecto, su nombre y lo que le queda.
- * Si ahí está la lista de objetos, solo caben el dibujo y el tiempo; el nombre sale al pasar por encima.
+ * Los efectos de las pociones y los faros. En el inventario van dentro, debajo de la fabricación ({@link #dentro}).
+ * En el modo creativo, a la derecha de la ventana: un solo panel de su color, y en cada renglón el dibujo del efecto, su nombre y lo que le queda. Si ahí está la lista de objetos, solo caben el dibujo y el tiempo; el nombre sale al pasar por encima.
  */
 public final class Efectos {
 	/** Lo que separa el panel del marco, su borde, y el dibujo de un efecto. */
@@ -62,7 +64,7 @@ public final class Efectos {
 	/** Lo que ocupan, para que la lista de objetos les deje sitio. */
 	public static List<int[]> zonas(Screen s, boolean estrecho) {
 		int n = Minecraft.getInstance().player.getActiveEffects().size();
-		if (n == 0) {
+		if (n == 0 || dentro(s)) {
 			return List.of();
 		}
 		Panel l = panel(s, n, estrecho, 1000);
@@ -71,7 +73,7 @@ public final class Efectos {
 
 	/** Hasta dónde llega sin los nombres, para que la lista de objetos empiece después. Cero si no hay ninguno. */
 	public static int derecha(AbstractContainerScreen<?> s) {
-		if (!Recipiente.lleva(s) || !s.showsActiveEffects() || Minecraft.getInstance().player.getActiveEffects().isEmpty()) {
+		if (!Recipiente.lleva(s) || dentro(s) || !s.showsActiveEffects() || Minecraft.getInstance().player.getActiveEffects().isEmpty()) {
 			return 0;
 		}
 		Panel l = panel(s, 1, true, ESTRECHO);
@@ -95,7 +97,7 @@ public final class Efectos {
 		for (int i = 0; i < l.size(); i++) {
 			MobEffectInstance e = l.get(i);
 			float y = 2 * q.renglon(i);
-			int plazo = !e.isInfiniteDuration() && e.getDuration() < SE_ACABA ? Recipiente.FALTA_LETRA : Recipiente.BLANCO;
+			int plazo = acaba(e) ? Recipiente.FALTA_LETRA : Recipiente.BLANCO;
 			if (i > 0) {
 				p.caja(x + 8, y - .5F, w - 16, 1, 0, ARGB.color(110, t.contorno));
 			}
@@ -114,7 +116,7 @@ public final class Efectos {
 		// Los que perjudican llevan una señal, para distinguirlos sin saberse los dibujos.
 		Pintor r = Pintor.enPuntos(g);
 		for (int i = 0; i < l.size(); i++) {
-			if (l.get(i).getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+			if (perjudica(l.get(i))) {
 				Recipiente.signoFalta(r, 2 * (dibujo + ICONO) - 32, 2 * arriba(q, i) + 1);
 			}
 		}
@@ -123,6 +125,110 @@ public final class Efectos {
 		if (raton >= q.x && raton < q.x + q.ancho && altura >= q.y + BORDE && cual < l.size() && (q.estrecho || q.ancho < ancho)) {
 			g.setTooltipForNextFrame(Minecraft.getInstance().font, List.of(Component.literal(nombres.get(cual)), Component.literal(plazos.get(cual)).withColor(0xC2CEE8)), Optional.empty(), raton, altura);
 		}
+	}
+
+	// ---- Dentro del inventario ----
+
+	/** El sitio que les queda debajo de la fabricación, en puntos y desde donde empieza la ventana: cuatro casillas alineadas con las suyas. */
+	private static final float X = 97.5F, Y = 57.5F, PASO = 18, LADO = 17, ALTO = 21;
+	private static final int CABEN = 4;
+	/** Lo que hace cada uno, para quien no se sabe los dibujos. */
+	private static final Map<String, String> QUE = Map.ofEntries(
+		Map.entry("speed", "Te mueves más rápido."), Map.entry("slowness", "Te mueves más despacio."), Map.entry("haste", "Picas y atacas más rápido."),
+		Map.entry("mining_fatigue", "Picas y atacas más despacio."), Map.entry("strength", "Haces más daño cuerpo a cuerpo."), Map.entry("weakness", "Haces menos daño cuerpo a cuerpo."),
+		Map.entry("jump_boost", "Saltas más alto y las caídas te hacen menos daño."), Map.entry("nausea", "La vista se te tambalea."), Map.entry("regeneration", "Recuperas salud poco a poco."),
+		Map.entry("resistance", "Recibes menos daño."), Map.entry("fire_resistance", "Ni el fuego ni la lava te hacen daño."), Map.entry("water_breathing", "Respiras bajo el agua."),
+		Map.entry("invisibility", "No se te ve, pero sí tu armadura y lo que llevas en la mano."), Map.entry("blindness", "Apenas ves a tu alrededor."), Map.entry("night_vision", "Ves en la oscuridad y bajo el agua."),
+		Map.entry("hunger", "Te entra hambre más deprisa."), Map.entry("poison", "Pierdes salud poco a poco, sin llegar a morir."), Map.entry("wither", "Pierdes salud poco a poco y puedes morir."),
+		Map.entry("health_boost", "Tienes más corazones."), Map.entry("absorption", "Tienes corazones dorados, que se gastan antes que los tuyos."), Map.entry("saturation", "Te quita el hambre."),
+		Map.entry("glowing", "Tu silueta se ve a través de las paredes."), Map.entry("levitation", "Asciendes sin poder evitarlo."), Map.entry("luck", "Consigues mejores objetos al pescar y en algunos cofres."),
+		Map.entry("unluck", "Consigues peores objetos al pescar y en algunos cofres."), Map.entry("slow_falling", "Caes despacio y sin hacerte daño."), Map.entry("conduit_power", "Bajo el agua respiras, ves mejor y picas más rápido."),
+		Map.entry("dolphins_grace", "Nadas más rápido."), Map.entry("bad_omen", "Si entras en una aldea, la atacarán los saqueadores."), Map.entry("raid_omen", "Cuando se acabe, los saqueadores atacarán esta aldea."),
+		Map.entry("trial_omen", "Las cámaras de desafíos son más difíciles y dan mejores premios."), Map.entry("hero_of_the_village", "Los aldeanos te hacen descuento."), Map.entry("darkness", "La vista se te oscurece a ratos."),
+		Map.entry("wind_charged", "Si mueres, sueltas una ráfaga de viento."), Map.entry("weaving", "Si mueres, aparecen telarañas. Te frenan menos."), Map.entry("oozing", "Si mueres, aparecen dos slimes."),
+		Map.entry("infested", "Cuando te hacen daño, pueden salir lepismas.")
+	);
+
+	/** Si van dentro de esa ventana, y no a su lado: así la lista de objetos no pierde columnas. */
+	public static boolean dentro(Screen s) {
+		return Recipiente.lleva(s) && Recipiente.de() == Estacion.INVENTARIO;
+	}
+
+	/** Cada uno en su casilla, con lo que le queda debajo; si no caben, la última dice cuántos más hay. */
+	static void dentro(GuiGraphicsExtractor g, float x0, float y0, int raton, int altura) {
+		List<MobEffectInstance> l = Minecraft.getInstance().player.getActiveEffects().stream().sorted().toList();
+		if (l.isEmpty()) {
+			return;
+		}
+		Tinte t = Recipiente.color();
+		int sueltos = l.size() > CABEN ? CABEN - 1 : l.size(), casillas = Math.min(CABEN, l.size());
+		float a = raton - x0 - X, b = altura - y0 - Y;
+		int encima = b >= 0 && b < ALTO && a >= 0 && a % PASO < LADO && (int) (a / PASO) < casillas ? (int) (a / PASO) : -1;
+		Pintor p = Pintor.enPuntos(g);
+		for (int i = 0; i < casillas; i++) {
+			float x = 2 * (x0 + X + i * PASO), y = 2 * (y0 + Y), w = 2 * LADO, h = 2 * ALTO;
+			boolean malo = i < sueltos && perjudica(l.get(i));
+			p.caja(x, y, w, h, 6.4F, malo ? ARGB.color(150, 0xFF7C2B3A) : ARGB.color(encima == i ? 190 : 130, t.casilla));
+			p.borde(x, y, w, h, 6.4F, encima == i ? 2 : 1, encima == i ? 0xFFFFFFFF : malo ? ARGB.color(170, Recipiente.FALTA) : ARGB.color(Recipiente.FILO_BAJO, t.contorno));
+			if (i < sueltos) {
+				MobEffectInstance e = l.get(i);
+				if (e.isInfiniteDuration()) {
+					infinito(p, x + w / 2, y + h - 9.5F);
+					continue;
+				}
+				String plazo = plazo(e);
+				p.centrado(p.mide("gruesa_13", plazo) <= w - 4 ? "gruesa_13" : "gruesa_10", plazo, x + w / 2, y + h - 5, w - 3, acaba(e) ? Recipiente.FALTA_LETRA : Recipiente.BLANCO);
+			} else {
+				p.centrado("gruesa_18", "+" + (l.size() - sueltos), x + w / 2, y + h / 2 + 6, w - 4, Recipiente.BLANCO);
+			}
+		}
+		p.fin();
+		// Su dibujo, al tamaño que no le deforma los puntos.
+		float escala = Minecraft.getInstance().getWindow().getGuiScale(), lado = escala < 3 ? 13.5F : 18 * Math.round(13.5F * escala / 18) / escala;
+		for (int i = 0; i < sueltos; i++) {
+			g.pose().pushMatrix();
+			g.pose().translate(x0 + X + i * PASO + (LADO - lado) / 2, y0 + Y + 7.6F - lado / 2);
+			g.pose().scale(lado / ICONO);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Hud.getMobEffectSprite(l.get(i).getEffect()), 0, 0, ICONO, ICONO);
+			g.pose().popMatrix();
+		}
+		if (encima >= 0) {
+			g.setComponentTooltipForNextFrame(Minecraft.getInstance().font, encima < sueltos ? explicar(l.get(encima)) : l.subList(sueltos, l.size()).stream().<Component>map(e -> Component.literal(nombre(e) + "  ").withColor(perjudica(e) ? 0xFFB3A8 : 0xFFFFFF).append(Component.literal(plazo(e)).withColor(0xB8C4DE))).toList(), raton, altura);
+		}
+	}
+
+	/** El signo de los que no se acaban, que no está en la letra: un ocho tumbado, de una sola línea. */
+	private static void infinito(Pintor p, float cx, float cy) {
+		int n = 41;
+		float[] x = new float[n], y = new float[n], grosor = new float[n];
+		int[] color = new int[n];
+		for (int i = 0; i < n; i++) {
+			double t = 2 * Math.PI * i / (n - 1), d = 1 + Math.sin(t) * Math.sin(t);
+			x[i] = cx + (float) (9 * Math.cos(t) / d);
+			y[i] = cy + (float) (10.5 * Math.sin(t) * Math.cos(t) / d);
+			grosor[i] = 2.1F;
+			color[i] = Recipiente.BLANCO;
+		}
+		p.cinta(x, y, grosor, color, n);
+	}
+
+	private static boolean perjudica(MobEffectInstance e) {
+		return e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
+	}
+
+	private static boolean acaba(MobEffectInstance e) {
+		return !e.isInfiniteDuration() && e.getDuration() < SE_ACABA;
+	}
+
+	private static List<Component> explicar(MobEffectInstance e) {
+		List<Component> r = new ArrayList<>();
+		r.add(Component.literal(nombre(e)).withColor(perjudica(e) ? 0xFFB3A8 : 0x84DE9E));
+		String que = e.getEffect().unwrapKey().map(k -> QUE.get(k.identifier().getPath())).orElse(null);
+		if (que != null) {
+			PanelVestidor.renglones(que).forEach(x -> r.add(Component.literal(x).withColor(0xFFFFFF)));
+		}
+		r.add(Component.literal(e.isInfiniteDuration() ? "No se acaba" : "Le quedan " + plazo(e)).withColor(0xB8C4DE));
+		return r;
 	}
 
 	private static int arriba(Panel q, int cual) {

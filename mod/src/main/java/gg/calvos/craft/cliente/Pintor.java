@@ -69,6 +69,15 @@ final class Pintor {
 		g.pose().scale(this.porUnidad);
 	}
 
+	/** Lo que mide la pantalla en estas unidades, y cuántos puntos de la interfaz son cada una: para colocar los botones antes de dibujar. */
+	record Medida(int ancho, int alto, float unidad) {
+		static Medida ahora() {
+			Window v = Minecraft.getInstance().getWindow();
+			float escala = tamano(v) / 2F;
+			return new Medida(Math.round(v.getWidth() / escala), Math.round(v.getHeight() / escala), escala / v.getGuiScale());
+		}
+	}
+
 	/** Los puntos de la pantalla que ocupa cada unidad, por dos: el número con el que acaban los nombres de las letras. */
 	static int tamano(Window ventana) {
 		return entre(Math.round(Math.min(ventana.getHeight() / ALTO, ventana.getWidth() / ANCHO) * 2));
@@ -94,6 +103,11 @@ final class Pintor {
 		int x1 = Math.clamp(Math.round(x + w), x0 + 1, this.ancho), y1 = Math.clamp(Math.round(y + h), y0 + 1, this.alto);
 		this.g.enableScissor(x0, y0, x1, y1);
 		this.recorte = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformAxisAligned(this.g.pose());
+	}
+
+	/** Para otro Pintor mientras el recorte de este sigue puesto: las formas no lo saben por su cuenta. */
+	void dentroDe(Pintor otro) {
+		this.recorte = otro.recorte;
 	}
 
 	void sinRecortar() {
@@ -166,20 +180,9 @@ final class Pintor {
 
 	/** Una punta de flecha centrada ahí. Con 0 grados apunta hacia arriba; giran como las agujas del reloj. */
 	void flecha(float x, float y, float lado, float grados, int color) {
-		this.g.pose().pushMatrix();
-		this.g.pose().translate(x, y);
-		this.g.pose().rotate((float) Math.toRadians(grados));
-		int filas = Math.round(lado);
-		for (int i = 0; i < filas; i++) {
-			float medio = (i + 1) * 0.42F, hueco = Math.max(0, i - filas * 0.72F) * 1.5F, alto = -lado / 2 + i;
-			if (hueco == 0) {
-				this.caja(-medio, alto, medio * 2, 1.5F, 0, color);
-			} else {
-				this.caja(-medio, alto, medio - hueco, 1.5F, 0, color);
-				this.caja(hueco, alto, medio - hueco, 1.5F, 0, color);
-			}
-		}
-		this.g.pose().popMatrix();
+		this.girar(x, y, lado / 32, (float) Math.toRadians(grados));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, archivo("ventana/rumbo"), -16, -16, 0, 0, 32, 32, 32, 32, this.color(color));
+		this.soltar();
 	}
 
 	void imagen(String cual, float x, float y, int w, int h, int color) {
@@ -245,6 +248,52 @@ final class Pintor {
 		this.g.pose().scale(real / 16);
 		this.g.blit(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("textures/" + cual + ".png"), 0, 0, 0, 0, 16, 16, 16, 16, this.color(color));
 		this.g.pose().popMatrix();
+	}
+
+	/** Una partícula de Minecraft, centrada ahí y girada (en radianes). */
+	void particula(Identifier cual, float x, float y, float lado, float giro, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(x, y);
+		this.g.pose().rotate(giro);
+		this.g.pose().scale(lado / 16);
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, -8, -8, 0, 0, 16, 16, 16, 16, this.color(color));
+		this.g.pose().popMatrix();
+	}
+
+	/** El dibujo de un paquete de recursos, con sus puntos enteros. */
+	void imagenDeMinecraft(Identifier cual, float x, float y, int lado) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, 0, 0, 0, 0, lado, lado, lado, lado, this.color(0xFFFFFFFF));
+		this.g.pose().popMatrix();
+	}
+
+	void imagenDeMinecraft(Identifier cual, float x, float y, int w, int h) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, cual, 0, 0, 0, 0, w, h, w, h, this.color(0xFFFFFFFF));
+		this.g.pose().popMatrix();
+	}
+
+	/** Si nuestra letra tiene todos sus signos. Un nombre con unos signos de cada letra queda peor que entero en la de Minecraft. */
+	static boolean tiene(String texto) {
+		return texto.chars().allMatch(c -> c >= ' ' && c <= '~' || "¡ª«·º»¿ÁÉÍÑÓ×ÚÜáéíñóúü…".indexOf(c) >= 0);
+	}
+
+	/** Centrado, con la letra de Minecraft. */
+	void centradoDeMinecraft(String texto, float x, float medio, int color) {
+		Font f = Minecraft.getInstance().font;
+		float k = Math.max(1, Math.round(1.5F * this.escala)) / this.escala;
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - f.width(texto) * k / 2), this.encajar(medio - 4 * k));
+		this.g.pose().scale(k);
+		this.g.text(f, texto, 0, 0, this.color(color), false);
+		this.g.pose().popMatrix();
+	}
+
+	/** Lo que medirá un texto, para repartir el sitio antes de dibujar. */
+	static int medir(String cual, String texto) {
+		return Minecraft.getInstance().font.width(letra(cual, tamano(Minecraft.getInstance().getWindow()), texto));
 	}
 
 	/** Un texto ya preparado para dibujarlo, y lo que mide. */

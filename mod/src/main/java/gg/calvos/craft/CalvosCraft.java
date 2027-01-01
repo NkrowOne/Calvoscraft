@@ -105,6 +105,7 @@ import gg.calvos.craft.juego.Rumores;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.juego.Vestidor;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
@@ -198,6 +199,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Miniaturas.registrar();
 		Bases.registrar();
 		Mochila.registrar();
+		Vestidor.registrar();
 		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
@@ -316,6 +318,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Miniaturas.tick(s);
 			Bases.tick(s);
 			Mochila.tick(s);
+			Vestidor.tick(s);
 			Espalda.tick(s);
 			Vinculos.tick(s);
 			Monumento.tick(s);
@@ -376,6 +379,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Luz.salir(j.getUUID());
 			Espalda.salir(j.getUUID());
 			Mochila.salir(j.getUUID());
+			Vestidor.salir(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());

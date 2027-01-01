@@ -129,13 +129,16 @@ def menu():
     logo = a_ancho(800)
     lienzo.alpha_composite(logo, ((1024 - logo.width) // 2, 0))
     guardar(lienzo, RES / "minecraft/textures/gui/title/minecraft.png")
+    # Suave al reducirse: el menú principal (InicioPropio) lo dibuja del mismo tamaño con cualquier escala de la interfaz.
+    (RES / "minecraft/textures/gui/title/minecraft.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}')
     guardar(lienzo, RES / "minecraft/textures/gui/title/minceraft.png")
     guardar(Image.new("RGBA", (128, 16)), RES / "minecraft/textures/gui/title/edition.png")
     (RES / "minecraft/texts").mkdir(parents=True, exist_ok=True)
     frases = [
-        "¡Sin pelo, pero con parcela!", "¡Catorce vecinos y ningún peine!", "¡Vincula tu Discord con /discord!", "¡Ivy te espera en la plaza!",
-        "¡Aquí el casco nunca despeina!", "¡Menos champú, más diamantes!", "¡Una parcela gratuita para cada calvo!", "¡Con mercado propio!",
-        "¡Brilla como tu cabeza!", "¡La aventura empieza tras la muralla!", "¡La calva es mérito, no herencia!", "calvos.gg",
+        "¡Ivy te espera en la plaza!", "¡Vincula tu Discord con /discord!", "¡La aventura empieza tras la muralla!", "¡Con mercado propio!",
+        "¡Tu parcela es gratuita!", "¡Tus misiones, con la tecla C!", "¡Pide una pizza con /comida!", "¡Los sábados, a por el Rey Creeper!",
+        "¡La noria tiene las mejores vistas!", "¡Tu tumba guarda tus objetos!", "¡La ruleta no tiene memoria!", "¡Sin pelo, pero con parcela!",
+        "¡Aquí el casco nunca despeina!", "¡Menos champú, más diamantes!", "calvos.gg",
     ]
     (RES / "minecraft/texts/splashes.txt").write_text("\n".join(frases) + "\n")
 
