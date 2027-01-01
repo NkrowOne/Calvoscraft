@@ -51,6 +51,12 @@ abstract class LivingEntityMixin {
 		return puede && !Obra.ajeno((LivingEntity) (Object) this);
 	}
 
+	/** Quien mira una partida no estorba: ni se choca con él ni detiene una flecha. */
+	@ModifyReturnValue(method = {"isPushable", "isPickable"}, at = @At("RETURN"))
+	private boolean calvoscraft$soloMira(boolean si) {
+		return si && !Juegos.mira((Entity) (Object) this);
+	}
+
 	@ModifyReturnValue(method = "createItemStackToDrop", at = @At("RETURN"))
 	private ItemEntity calvoscraft$deQuien(ItemEntity soltado) {
 		if (soltado != null && (Object) this instanceof ServerPlayer j) {

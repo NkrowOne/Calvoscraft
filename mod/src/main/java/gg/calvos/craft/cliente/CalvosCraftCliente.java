@@ -78,6 +78,11 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(LauncherAccion.TYPE, LauncherAccion.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LauncherRechazo.TYPE, LauncherRechazo.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(LauncherRechazo.TYPE, (rechazo, contexto) -> anotarRechazo(rechazo.motivo(), contexto.client().getUser().getName()));
+		Solista.registrar();
+		Partitura.registrar();
+		Cordaje.registrar();
+		Vaiven.registrar();
+		TecladoMusical.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);

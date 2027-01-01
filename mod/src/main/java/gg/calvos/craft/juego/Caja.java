@@ -8,7 +8,7 @@ import net.minecraft.world.item.Item;
 
 /**
  * La caja del Casino, la misma para todos los juegos. Cobra la apuesta y apunta en ese mismo cambio lo que se debe, así que un corte del servidor nunca se queda con nada.
- * Lleva también el límite diario, que se comparte con las tragaperras y la rueda, y la parte de cada apuesta que va al bote.
+ * Nadie apuesta lo que no tiene. Lleva también la parte de cada apuesta que va al bote.
  *
  * <p>Uso: {@code Caja.Jugada t = Caja.abrir(j, "Ruleta", 50, 50)}, y si no es null, se juega; al saber el resultado, {@code t.debe(premio)}; al terminar de enseñarlo, {@code t.pagar()}.
  */
@@ -56,7 +56,7 @@ public final class Caja {
 
 		/** Apuesta más en la misma jugada: doblar, otra ficha. Lo añadido se le debe hasta que se sepa el resultado. @return si ha podido */
 		public boolean subir(ServerPlayer j, int mas) {
-			if (!Suerte.alcanza(j, mas)) {
+			if (Suerte.faltan(j, mas) != null) {
 				return false;
 			}
 			cobrar(this, mas, mas);

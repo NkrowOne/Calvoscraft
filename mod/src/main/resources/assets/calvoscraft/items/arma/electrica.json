@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/arma/electrica"}}
+{"model":{"type":"minecraft:condition","property":"minecraft:using_item","on_false":{"type":"minecraft:model","model":"calvoscraft:item/arma/electrica"},"on_true":{"type":"minecraft:model","model":"calvoscraft:item/arma/electrica_1"}}}
