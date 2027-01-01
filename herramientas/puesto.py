@@ -13,9 +13,9 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, E, ESPACIOS, LINE
 from generar_menu_misiones import Hoja
 
 #: Quién atiende cada puesto.
-QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito", "instrumentos": "lola", "arsenal": "fausto", "taller": "roque"}
+QUIENES = {"mercado": "candela", "armeria": "casilda", "inmobiliaria": "amparo", "sastreria": "pura", "bazar": "gus", "comida": "vito", "instrumentos": "lola", "arsenal": "fausto", "taller": "roque", "barra": "manoli"}
 #: El color de cada puesto: tono, en grados, y cuánto. Lo que sale en azul en el dibujo toma ese; None lo deja en azul marino.
-COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95), "instrumentos": (184, 0.95), "arsenal": (196, 0.95), "taller": (212, 0.36)}
+COLORES = {"mercado": (158, 0.95), "armeria": (354, 0.95), "inmobiliaria": (None, 1), "sastreria": (276, 0.8), "bazar": (322, 0.85), "comida": (22, 0.95), "instrumentos": (184, 0.95), "arsenal": (196, 0.95), "taller": (212, 0.36), "barra": (342, 0.8)}
 #: Lo más alto del dibujo. El panel sube más que los otros menús para que quepa el toldo con quien atiende.
 ARRIBA = -24
 #: Dónde caen los tres estantes.
@@ -208,7 +208,7 @@ def ficha():
 def main():
     for viejo in (RES / "textures/font").glob("puesto_*.png"):
         viejo.unlink()
-    letras = iter(range(0xE300, 0xE3FF))
+    letras = iter(range(0xE300, 0xE500))
     prov = [{"type": "space", "advances": ESPACIOS}]
     trozos = {
         "fondo": {q: piezas(tenir(fondo(), *c), X0, ARRIBA, letras, prov, f"puesto_fondo_{q}") for q, c in COLORES.items()},

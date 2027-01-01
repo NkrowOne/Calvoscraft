@@ -12,6 +12,7 @@ import sys
 import numpy as np
 from PIL import Image
 
+import generar_barra
 import puesto
 from generar_menu_calvomatica import CLARO, HONDO, escritura, moneda
 from generar_menu_ivy import BLANCO, BRONCE, E, ESPACIOS, NOCHE, ORO2, RAIZ, RES, TINTA, Lienzo, piezas, tono
@@ -27,7 +28,7 @@ SUELO = 125.5
 CABE = (80, 80)
 #: Desde cuánto por encima se mira, en grados.
 CABECEO = 14
-TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal")}
+TIENDAS = {q: puesto.COLORES[q] for q in ("bazar", "sastreria", "comida", "instrumentos", "arsenal", "barra")}
 VACIOS = {"pompa", "nata"}
 #: Aspectos sin material que ya no se venden: los sustituyen los de generar_aspectos_familias.py. Su modelo sigue en las armas que aún los lleven.
 RETIRADOS = {"larga", "sable", "ancha", "katana", "ropera", "mandoble", "lanza"}
@@ -38,6 +39,8 @@ PLATOS = {
     "filete": "minecraft:item/cooked_beef", "chuletas": "minecraft:item/cooked_porkchop", "cordero": "minecraft:item/cooked_mutton", "pollo": "minecraft:item/cooked_chicken", "salmon": "minecraft:item/cooked_salmon", "conejo": "minecraft:item/cooked_rabbit",
     "hamburguesa": "farmersdelight:item/hamburger", "pasta": "farmersdelight:item/pasta_with_meatballs", "galletas_miel": "farmersdelight:item/honey_cookie",
     "pan": "minecraft:item/bread", "manzanas": "minecraft:item/apple", "zanahorias_oro": "minecraft:item/golden_carrot", "manzanas_oro": "minecraft:item/golden_apple", "galletas": "minecraft:item/cookie", "tarta_calabaza": "minecraft:item/pumpkin_pie",
+    # Lo que se toma en la barra del Casino: la clave es la de Barra.java, y el dibujo, de generar_barra.py.
+    **{q: f"calvoscraft:item/barra/{q}" for q in generar_barra.CARTA},
 }
 #: Lo que va en el maniquí: los mismos números que COLGADOS, en juego/Espalda.java.
 COLGADOS = {"guitarra": (0, 5.5, 3.1, 0, -38, 0.42), "alas": (0, 4, 2.6, 0, 0, 0.62), "buho": (5.6, -4.6, 0.4, 180, 0, 0.36), "farol": (-9, -6, 4, 180, 0, 0.4)}

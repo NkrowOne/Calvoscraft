@@ -800,6 +800,41 @@
    "fin": ["Ya te he contado mi vida, y normalmente eso va aparte. Venga, dime: ¿mediana o grande?"]
   },
   {
+   "id": "manoli", "nombre": "Manoli Grifo", "oficio": "camarera del Casino", "puesto": "barra", "ruta": -1, "sentido": 1, "mano": "potion",
+   "saluda": "beso", "habla": ["explica", "recalca"], "musica": "oidos",
+   "ropa": ["#C4284A", "#262430", "#28283A"], "alto": 2.6,
+   "hola": "Soy Manoli y esta es mi barra. Hay copas, tapas y agua gratis. Haz clic en mí y dime qué te pongo.",
+   "frases": [
+    "Aquí se viene a beber y a contar penas. Las penas las cobro aparte.",
+    "El orujo lo hago yo. Una vez cayó una gota en la barra y todavía estamos buscando la barra.",
+    "He visto a tíos perder a los cerdos, ganar a los cerdos y enamorarse de un cerdo. En ese orden.",
+    "Si se te mueve el suelo, siéntate. Si se te mueve el taburete, para de beber, coño.",
+    "Toño Espuma dice que tira mejor las cañas que yo. Con esa muñeca tiesa solo tira el dinero.",
+    "Regla de la casa: el agua es gratis, los consejos también, y las croquetas ni se te ocurra pedirlas de gorra.",
+    "Baltasar me guiña un ojo cada noche desde la ruleta. O liga fatal, o necesita gafas.",
+    "Las monedas que no quieras perder, guárdatelas. La banca no te va a dar un abrazo, y yo, según el día.",
+    "Un cliente me pidió algo fuerte. Le puse a mi suegra al teléfono.",
+    "La tortilla, con cebolla. Si vienes a discutirlo, la puerta está al fondo y abre hacia fuera.",
+    "Marcial pide el whisky «a la orden». Se lo sirvo en posición de firmes y se lo bebe cuerpo a tierra.",
+    "Diez años en la barra me han enseñado una cosa: nadie, nunca, se ha tomado «solo una»."
+   ],
+   "manana": ["Buenos días. Si vienes a seguir, te pongo un café en vaso de chupito y nadie se entera."],
+   "tienda": ["¿Qué te pongo?", "Primero come algo.", "La caña está helada.", "El agua la pago yo.", "Con calma, que hay para más.", "Ojo con el orujo.", "Hoy bordé las croquetas.", "Siéntate y cuéntame."],
+   "noche": ["De noche todo el mundo es guapo. Es la luz. Y la tercera copa, que tampoco ayuda a ver."],
+   "lluvia": ["Con esta lluvia nadie se va. Me llevo media caja y tres historias de exnovios."],
+   "finde": ["Fin de semana: barra llena, hielo justo y paciencia, la que me sobró del jueves."],
+   "parcela": ["Si te montas una barra en la parcela, no me copies el orujo. Te quedas sin cejas."],
+   "sinparcela": ["¿Sin parcela? Escribe /parcela, que la primera es gratis. No vas a dormir la mona en mi barra."],
+   "racha": ["{racha} días seguidos viéndote. Un día más y te pongo un cajón para el cepillo de dientes."],
+   "derrota": ["Menuda cara de paliza. Unas bravas, un vaso de agua y mañana le partes tú la suya."],
+   "historia": [
+    "Empecé a servir con dieciocho en la taberna de mi tía. Se llamaba «La Última». Nadie pedía nunca la última.",
+    "Un día me dejaron plantada en el altar. Me llevé el vino del convite y abrí un bar. La mejor boda de mi vida.",
+    "Aposté una sola vez, al cerdo Torrezno. Quedó último. Desde entonces solo me fío de los cerdos en croqueta."
+   ],
+   "fin": ["Ya sabes más de mí que mi psicóloga. Anda, pide algo, que los secretos dan sed."]
+  },
+  {
    "id": "rita", "nombre": "Rita Barajas", "oficio": "crupier de Veintiuna", "puesto": "veintiuna_0", "mesa": true, "ruta": -1, "sentido": 1, "mano": "paper",
    "saluda": "asiente", "habla": ["encoge", "asiente"], "musica": "oidos",
    "ropa": ["#7A1628", "#1E1E26", "#FAF8F2"], "alto": 2.62,

@@ -273,6 +273,7 @@ public final class Comandos {
 				.then(literal("megaloot").executes(c -> desdeCasa(c, (j, x) -> Megaloot.jugar(j))))
 				.then(literal("veta").executes(c -> desdeCasa(c, (j, x) -> Veta.jugar(j))))
 				.then(literal("caida").executes(c -> desdeCasa(c, (j, x) -> Caida.jugar(j))))
+				.then(Barra.ordenes(literal(Barra.CLAVE)))
 		);
 		// El nombre de antes.
 		d.register(
