@@ -532,13 +532,16 @@ public final class Mercado {
 				}
 				case JUGADORES -> {
 					int n = this.pagina == 0 ? 1 : 0;
-					for (Puestos.Venta v : Puestos.pagina(yo, this.pagina)) {
-						if (v.equals(this.armado)) {
-							Toldo.confirma(t, n / 9, n % 9);
-						} else {
+					List<Puestos.Venta> l = Puestos.pagina(yo, this.pagina);
+					int espera = l.indexOf(this.armado) < 0 ? -1 : n + l.indexOf(this.armado);
+					for (Puestos.Venta v : l) {
+						if (espera < 0 || n / 9 != espera / 9 || !Toldo.tapa(espera % 9, n % 9)) {
 							Toldo.precio(t, n / 9, n % 9, v.precio, v.dueno.equals(yo) || tengo >= v.precio);
 						}
 						n++;
+					}
+					if (espera >= 0) {
+						Toldo.confirma(t, espera / 9, espera % 9, this.confirma("¤" + Texto.numero(((Puestos.Venta) this.armado).precio)));
 					}
 				}
 			}
@@ -571,6 +574,17 @@ public final class Mercado {
 			}
 			this.armado = null;
 			this.contestar(compra.apply(this.jugador));
+		}
+
+		/** Lo de otro jugador. Si algo lo impide, se dice antes de pedirle que confirme. */
+		private void comprarle(Puestos.Venta v) {
+			String impide = Puestos.impide(this.jugador, v);
+			if (impide != null) {
+				this.armado = null;
+				this.contestar(impide);
+				return;
+			}
+			this.cobrar(v, v.precio, j -> Puestos.comprar(j, v));
 		}
 
 		@Override
@@ -841,7 +855,13 @@ public final class Mercado {
 				List<String> notas = mio
 					? List.of("&e¤" + v.precio, Puestos.caducada(v) ? "&cPlazo terminado. &7Haz clic para recuperarlo" : "&aArtículo tuyo. &7Haz clic para retirarlo")
 					: List.of(v.equals(this.armado) ? "&a" + this.confirma("¤" + Texto.numero(v.precio)) : "&e¤" + v.precio, "&7Vendedor: &f" + Parcelas.nombre(v.dueno));
-				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.cobrar(v, v.precio, j -> Puestos.comprar(j, v)));
+				Consumer<ServerPlayer> pulsa = mio ? x -> this.contestar(Puestos.retirar(x, v)) : x -> this.comprarle(v);
+				if (this.dibujado && v.equals(this.armado) && n / 9 < 2) {
+					// El botón que pide el segundo clic también se puede pulsar. Bajo el tercer estante ya no hay casillas.
+					int x = Toldo.confirma(n % 9), primera = (x - 7) / 18;
+					this.boton(PRIMERO + n / 9 * PASO + 9 + primera, (x + Toldo.CONFIRMA - 8) / 18 - primera + 1, 1, icono(Items.EMERALD, notas.getFirst()), pulsa, x, n / 9 * 36 + 52.4, Toldo.CONFIRMA, 9.4);
+				}
+				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, pulsa);
 			}
 		}
 
