@@ -1,9 +1,12 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import eu.pb4.graves.grave.Grave;
 import eu.pb4.graves.grave.PositionedItemStack;
 import gg.calvos.craft.juego.MenuTumba;
 import gg.calvos.craft.juego.MuertesSeguidas;
+import gg.calvos.craft.juego.Personales;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -42,6 +45,12 @@ abstract class GraveMixin implements MuertesSeguidas.Ampliable {
 		if (MenuTumba.abrir(j, (Grave) (Object) this, modificar, traer)) {
 			c.cancel();
 		}
+	}
+
+	/** Quien abre la de otro no se lleva lo que es personal. */
+	@WrapOperation(method = "quickEquip", at = @At(value = "INVOKE", target = "Leu/pb4/graves/grave/PositionedItemStack;isEmpty()Z"))
+	private boolean calvoscraft$deSuDueno(PositionedItemStack cosa, Operation<Boolean> original, ServerPlayer j) {
+		return original.call(cosa) || Personales.seQueda(j, cosa.stack());
 	}
 
 	/** La lista con la que nace una tumba no puede crecer: se cambia por otra. */

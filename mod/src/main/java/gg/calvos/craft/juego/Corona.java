@@ -32,11 +32,12 @@ final class Corona {
 		return true;
 	}
 
-	private static ItemStack objeto(ServerPlayer j) {
+	static ItemStack objeto(ServerPlayer j) {
 		boolean dibujado = PaqueteRecursos.tiene(j) || Bedrock.es(j);
 		ItemStack i = new ItemStack(dibujado ? Items.PAPER : Items.GOLDEN_HELMET);
 		i.set(DataComponents.ITEM_NAME, Texto.de("&e" + NOMBRE));
 		i.set(DataComponents.LORE, new ItemLore(List.of(Botonera.linea("&7Se la quitaste al Rey Creeper"), Botonera.linea("&7Úsala en la mano para ponértela"))));
+		Recompensas.marcar(j, i);
 		i.set(DataComponents.MAX_STACK_SIZE, 1);
 		i.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		if (dibujado) {

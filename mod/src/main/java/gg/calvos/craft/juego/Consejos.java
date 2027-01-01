@@ -128,11 +128,20 @@ final class Consejos {
 		return l.stream().filter(e -> e.cuando.isAfter(ahora)).min(Comparator.comparing(Evento::cuando)).orElse(null);
 	}
 
-	private static void decir(ServerPlayer j, Evento e) {
+	/** El próximo evento, en una frase y sin colores, o null. */
+	static String siguiente() {
+		Evento e = proximo();
+		return e == null ? null : (e.nombre + ", " + cuando(e) + " a las " + Asalto.RELOJ.format(e.cuando) + ". " + e.que).replaceAll("&[0-9a-fk-or]", "").replaceAll("¤(\\d+(?: \\d{3})*)", "$1 monedas");
+	}
+
+	private static String cuando(Evento e) {
 		long dias = ChronoUnit.DAYS.between(LocalDate.now(Economia.ZONA), e.cuando.toLocalDate());
 		String dia = e.cuando.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.of("es", "ES"));
-		String cuando = dias == 0 ? "hoy" : dias == 1 ? "mañana" : dias < 7 ? "el " + dia : "el próximo " + dia;
-		enviar(j, Texto.destacado("evento", "&f&l" + e.nombre + "&f, " + cuando + " a las &e" + Asalto.RELOJ.format(e.cuando) + "&f. " + e.que + " "), "Más información", e.orden);
+		return dias == 0 ? "hoy" : dias == 1 ? "mañana" : dias < 7 ? "el " + dia : "el próximo " + dia;
+	}
+
+	private static void decir(ServerPlayer j, Evento e) {
+		enviar(j, Texto.destacado("evento", "&f&l" + e.nombre + "&f, " + cuando(e) + " a las &e" + Asalto.RELOJ.format(e.cuando) + "&f. " + e.que + " "), "Más información", e.orden);
 	}
 
 	private static void enviar(ServerPlayer j, MutableComponent linea, String boton, String orden) {

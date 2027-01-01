@@ -1,7 +1,8 @@
 {
-"vacias": "miro mirar mirando toco tocar pongas mejor peor gente luego despues ahora hoy a al algo alguna algun alli ahi ante aqui asi aun ay bien bueno cada cosa cosas con da dame de del decir dice dices dime dinos e el ella ellos en entonces era eres es esa ese eso esta estan estar estas este esto estoy favor explicame fue gustaria ha haber habia hace hacer haces hacia hago han hasta hay he hey ire ivy ivi la las le les lo los mas me mi mio mis mismo mucho muy nada necesito ni no nos nosotros o oye os para pero pf plis pls por porfa porfi podeis podemos poder podria podrias porque pudiera pues puede puedes puedo q que queria quiero quisiera saber sabes se sea ser si sido sin sobre solo son soy su sus tal tambien tan te ten tenemos tener tengo ti tiene tienen tienes todo todos tu tus un una uno unos vale va vamos voy vaya vez ver y ya yo como k ke cual cuales cuando quien alguien hacerlo juego server servidor minecraft calvoscraft mc manera forma usar uso usa utilizar utilizo sirve sirven funciona funcionan funcionar existe existen hola buenas ola",
+"vacias": "siendo sigues miro mirar mirando toco tocar pongas mejor peor gente luego despues ahora hoy a al algo alguna algun alli ahi ante aqui asi aun ay bien bueno cada cosa cosas con da dame de del decir dice dices dime dinos e el ella ellos en entonces era eres es esa ese eso esta estan estar estas este esto estoy favor explicame fue gustaria ha haber habia hace hacer haces hacia hago han hasta hay he hey ire ivy ivi la las le les lo los mas me mi mio mis mismo mucho muy nada necesito ni no nos nosotros o oye os para pero pf plis pls por porfa porfi podeis podemos poder podria podrias porque pudiera pues puede puedes puedo q que queria quiero quisiera saber sabes se sea ser si sido sin sobre solo son soy su sus tal tambien tan te ten tenemos tener tengo ti tiene tienen tienes todo todos tu tus un una uno unos vale va vamos voy vaya vez ver y ya yo como k ke cual cuales cuando quien alguien hacerlo juego server servidor minecraft calvoscraft mc manera forma usar uso usa utilizar utilizo sirve sirven funciona funcionan funcionar existe existen hola buenas ola",
 "flojas": "fallo donde ir crear poner quitar cambiar cuanto abr ganar jugador para_que anadir jugar veo cerca otr gratis volver",
-"corrientes": "cuentame cuentas cuento cierro cerrar entero enteros madera entero entera dado dada alta alto caido caida lava pasa cara carta primo prima copa luna pico hierba casco mano manos perro mundial madrid futbol chiste cuento tiempo tarde tonto tonta boca roca rosa verde rojo azul negro blanco puerta puertas cartel carteles piedra arena tierra agua fuego norma normas regla reglas hermano hermana padre madre rapido color colores izquierda derecha detras delante encima debajo libro libros papel barco pesca pescar caña cana flecha flechas cobre carbon aldea aldeano aldeanos redstone comparador observador tolva piston",
+"a_ella": "(eres|estas|sigues|sigues siendo|pareces|seguro que (eres|sigues)|te (gusta|casas|huele|huelen|has|aburres|quiero|odio|crees|ries|pasa)|que te (pasa|gusta)|a que te (gusta|dedicas)|me (odias|quieres|echas|amas)|a quien quieres|sientes|soy tu|mi (novi|ex )|feliz|vaya (tela|respuesta)|menuda|siempre (dices|estas)|nunca (dices|contestas)|tu (gato|pelo|melena|novio|madre|familia)|quien es mas|cena|cenas|canta|callate|calla|saluda|dile|que (pesada|sosa|lista|borde|tonta|mal|opinas|piensas|has (hecho|comido|sonado))|mientes|cuantos anos|de donde eres|tienes (hambre|sueno|novio|novia|amigos|hermanos|miedo|frio|calor)|quien te ha).*",
+ "corrientes": "siendo sigues loca loco viva vivo catalana callate menuda jefe tela canta barça soso sosos bueno buenas malas malo cielo cuentame cuentas cuento cierro cerrar entero enteros madera entero entera dado dada alta alto caido caida lava pasa cara carta primo prima copa luna pico hierba casco mano manos perro mundial madrid futbol chiste cuento tiempo tarde tonto tonta boca roca rosa verde rojo azul negro blanco puerta puertas cartel carteles piedra arena tierra agua fuego norma normas regla reglas hermano hermana padre madre rapido color colores izquierda derecha detras delante encima debajo libro libros papel barco pesca pescar caña cana flecha flechas cobre carbon aldea aldeano aldeanos redstone comparador observador tolva piston",
 "vocabulario": {
 	"fallo": "fallo*, falla*, no funciona, no funcionan, no me funciona, no va, no me va, no puedo, no me deja, no deja, no se puede, no avanza, no se abre, no se abren, error, errores, bug, bugs, roto, bugueado, bugeado, que hago si no",
 	"ir": "ir, voy, vaya, llego, llegar, ir a, camino, encuentro, encontrar, encontrarla",
@@ -106,6 +107,7 @@
 	"volver": "volver, vuelvo, regres*, back",
 	"salvaje": "salvaj*, wild, rtp, survival, supervivencia, explor*, fuera de la ciudad, muralla, salir de la ciudad",
 	"morir": "muer*, mori*, murio, mataron, me matan, me han matado",
+	"personal": "intransferible*, arma personal, armas personales, objeto personal, objetos personales, mis armas, registr* un arma, registrar mi, registro un arma, registro mi, registrar un arma, registrar la espada",
 	"tumba": "tumba*, lapida, grave, recuperar mis cosas, recuperar las cosas",
 	"pvp": "pvp, pelea*, combat*, atacar, atacan, pegar, luchar, matar jugadores, matar a un jugador, matar a otro",
 	"clasificacion": "clasificacion*, ranking, top, calvas, trofeo*",
@@ -234,7 +236,10 @@
 	"botella": "botella con bengalas, botellas con bengalas, bengala*, reservado, reservados, brindar, brindo, brindis",
 	"mareo": "mareo, mareado, mareada, me mareo, mareos, borracho, borracha, borrachera",
 	"fotomaton": "fotomaton*, foto maton, cabina de fotos, maquina de fotos",
-	"gracias": "gracias, grasias, thx, ty, crack, genia, eres una maquina, eres la maquina, que maquina eres, guapa, grande ivy, eres la mejor, te quiero",
+	"gracias": "gracias, grasias, thx, ty, crack, genia, eres una maquina, eres la maquina, que maquina eres, grande ivy, eres la mejor",
+	"piropo": "guapa, preciosa, hermosa, bonita, te quiero, te amo, me gustas, casate conmigo, quieres salir conmigo, tienes novio, me encantas",
+	"sosa": "sosa, sosaina, eres borde, eres muy borde, que borde, eres pesada, que pesada eres, eres un mueble, no tienes gracia, no tienes ni gracia, inutil, eres tonta, que tonta eres, no sabes nada, no te enteras",
+	"chiste": "cuentame un chiste, cuenta un chiste, dime un chiste, otro chiste, hazme reir, algo gracioso",
 	"adios": "adios, chao, chau, hasta luego, hasta manana, me voy, nos vemos, a dormir ya, buenas noches",
 	"hola": "hola ivy, que tal, como estas, saludos, wenas, holi, holaa, holaaa, buenos dias, buenas tardes"
 },
@@ -633,7 +638,7 @@
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
  "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
- "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle. También vende escudos."},
+ "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos para ella. También vende escudos."},
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
@@ -641,16 +646,16 @@
 
 {"id": "aspectos", "tema": "los aspectos para armas",
  "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "skin para la espada", "skins de armas", "quitar el aspecto del arco", "aspectos para arcos", "katana", "cómo consigo una katana"],
- "respuesta": "Habla con Fausto, en la Armería, con el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
+ "respuesta": "Un aspecto no es un arma: cambia cómo se ven las que ya tienes. Habla con Fausto, en la Armería, abre \"Aspectos\" y elige el arma: cada una lleva uno solo, y cambiarlo por otro tuyo es gratis. Para llegar, escribe \"/arsenal\"."},
 
 {"id": "escudos", "tema": "los escudos de Fausto",
  "preguntas": ["he comprado un escudo y no lo encuentro", "dónde está mi escudo", "no encuentro mi escudo", "he perdido mi escudo", "dónde compro un escudo", "escudos especiales", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skins para el escudo", "escudo del dragón", "escudo del creeper", "escudo pirata", "escudo de medusa", "escudo del kraken", "escudo espartano", "pierdo el escudo si muero", "se me ha roto el escudo", "mi escudo se ha gastado", "cómo arreglo mi escudo"],
  "respuesta": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. Se gasta, pero no se rompe: Roque lo repara en \"/taller\".",
  "bedrock": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. En Bedrock se ve como un escudo corriente. Roque lo repara en \"/taller\"."},
 
-{"id": "aspectos_material", "tema": "los aspectos de espadas y picos por material",
- "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
- "respuesta": "Fausto vende una espada y un pico para cada material, de la madera a la netherita. Cuestan de 1000 a 12 000 monedas y solo se ponen en ese material. Habla con él con la espada o el pico en la mano: \"/arsenal\"."},
+{"id": "aspectos_material", "tema": "los aspectos de espadas, picos y lanzas por material",
+ "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "aspecto para la lanza", "skin para la lanza", "katana de diamante", "espada del narval", "pico del volcán", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
+ "respuesta": "Cada espada, pico y lanza tiene aspectos de su material. Hay doce diseños en los siete materiales, de 700 monedas en madera a 7000 en netherita, y otros exclusivos de uno solo, de 1000 a 12 000. Los vende Fausto: \"/arsenal\"."},
 
 {"id": "instrumentos", "tema": "la tienda de instrumentos",
  "preguntas": ["dónde compro una guitarra", "comprar un instrumento", "tienda de instrumentos", "tienda de música", "cómo consigo la trompeta", "dónde se prueban los instrumentos", "probar un instrumento", "qué vende Lola", "dónde está Musicalvos", "dónde está Radio Calvos", "comprar un violín"],
@@ -748,8 +753,8 @@
  "respuesta": "Abre la mochila y pulsa «Ponértela»: va a la espalda y no ocupa un hueco. Con el modpack la ves junto a tu inventario. La abuela Pura vende por 900 monedas la mejora «Recoger objetos»: lo que recojas irá a la mochila puesta."},
 
 {"id": "mochila_muerte", "tema": "tu mochila si mueres o peleas",
- "preguntas": ["pierdo la mochila si muero", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
- "respuesta": "Si mueres en el mundo salvaje, la mochila te espera en tu tumba con lo que guardas en ella. No se abre en combate, en los juegos ni en modo creativo, y no admite otras mochilas ni cajas de shulker."},
+ "preguntas": ["pierdo la mochila si muero", "he perdido mi mochila", "qué pasa con la mochila al morir", "no puedo abrir la mochila", "puedo meter una mochila dentro de otra", "por qué no puedo guardar una shulker en la mochila"],
+ "respuesta": "Si mueres en el mundo salvaje, la mochila te espera en tu tumba con lo que guardas en ella. Si la pierdes, la abuela Pura te da otra igual, vacía, por la cuarta parte de su precio: \"/sastreria\". No se abre en combate ni en los juegos."},
 
 {"id": "paquetes", "tema": "enviar objetos a otro jugador",
  "preguntas": ["cómo envío un paquete", "enviar objetos a un jugador", "dejar cosas a un amigo que no está conectado", "cómo regalo un objeto a alguien", "mandar un paquete", "cómo mando un paquete a un amigo", "dejarle cosas a otro jugador", "dónde está la paquetería", "cuántos objetos puedo enviar", "para qué sirve la paquetería"],
@@ -970,7 +975,7 @@
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],
- "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo."},
+ "respuesta": "Escribe \"/perfil\" y entra en «Progreso» y «Mi colección»: haz clic en un gorro, un aura o un título para ponértelo, y otra vez para quitártelo. Si pierdes un gorro que ya te habías puesto, recupéralo ahí gratis."},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
@@ -1032,6 +1037,10 @@
 {"id": "armeria", "tema": "comprar armas, armaduras y pociones",
  "preguntas": ["dónde compro armas", "comprar una armadura", "comprar un kit", "dónde está la armería", "comprar pociones", "quién vende espadas", "hay kits", "dónde está casilda"],
  "respuesta": ["Escribe \"/armeria\" y sigue la flecha hasta Casilda: vende armas, armaduras, kits y pociones por monedas.", "Casilda vende armas, herramientas y armaduras en el centro: escribe \"/armeria\". Si te has quedado sin nada, empieza por la pestaña Básico."]},
+
+{"id": "arma_personal", "tema": "recuperar un arma que has perdido",
+ "preguntas": ["he perdido mi espada", "recuperar un arma perdida", "me han quitado mi arma", "qué es un arma personal", "por qué no puedo coger esta espada", "este objeto es intransferible", "registrar un arma personal", "qué es mis armas", "el arma sigue en la tumba"],
+ "respuesta": "Las armas que compras o registras en la Armería son solo tuyas. Si pierdes una, abre allí \"Mis armas\" y recupérala por la cuarta parte de su precio. Si sigue en tu tumba protegida, recógela allí. Para llegar, escribe \"/armeria\"."},
 
 {"id": "misiones", "tema": "las misiones de los vecinos",
  "preguntas": ["cómo hago misiones", "dónde están las misiones", "qué hacen los vecinos", "cómo hablo con un vecino", "para qué sirven los npc", "ver mis misiones", "qué es el signo de exclamación", "dónde está berto"],
@@ -1396,7 +1405,7 @@
 
 {"id": "ivy_puede", "tema": "qué puedes preguntarme",
  "preguntas": ["qué te puedo preguntar", "qué cosas te puedo preguntar", "cómo te pregunto algo", "cómo pregunto a ivy"],
- "respuesta": "Escribe \"/ivy\" y tu pregunta. Sé de comandos, parcelas, monedas, viajes, controles y ajustes del juego y de los mods. Cuanto más concreta sea la pregunta, mejor te respondo."},
+ "respuesta": "Nómbrame en el chat o escribe \"/ivy\" y tu pregunta. Sé de comandos, parcelas, monedas, viajes, controles y ajustes. Y si solo quieres conversación, también me vale."},
 
 {"id": "alojado", "tema": "dónde está alojado el servidor",
  "preguntas": ["dónde está alojado el servidor", "qué hosting usáis", "qué es nubimio"],
@@ -1406,15 +1415,15 @@
  "preguntas": ["quién es el dueño del servidor", "quién ha creado el servidor", "de quién es el servidor", "quién es itsnkrow"],
  "respuesta": ["El dueño de CalvosCraft es ItsNkrow, y el servidor pertenece a la comunidad Calvos Inc.", "CalvosCraft es de ItsNkrow y de toda la comunidad Calvos Inc. Yo me encargo de recibiros en la plaza."]},
 
-{"id": "bot", "tema": "si soy una persona",
+{"id": "bot", "suyo": true, "tema": "si soy una persona",
  "preguntas": ["eres una ia", "eres un bot", "eres una persona", "eres real"],
  "respuesta": "Soy un personaje del servidor, {nombre}: respondo de forma automática. Si necesitas hablar con una persona, entra en nuestro Discord con \"/discord\"."},
 
-{"id": "ivy", "tema": "quién soy",
+{"id": "ivy", "suyo": true, "tema": "quién soy",
  "preguntas": ["quién eres", "qué eres", "dónde estás ivy", "cómo te llamas"],
  "respuesta": ["Soy Ivy, la anfitriona de la plaza. Reparto los regalos diarios y resuelvo dudas sobre el servidor.", "Soy Ivy, {nombre}. Me encontrarás bajo la cúpula de cristal de la plaza, junto a Nube, mi gato."]},
 
-{"id": "nube", "tema": "mi gato, Nube",
+{"id": "nube", "suyo": true, "tema": "mi gato, Nube",
  "preguntas": ["cómo se llama tu gato", "quién es nube", "dónde está nube", "puedo acariciar al gato"],
  "respuesta": ["Nube es mi gato blanco. Me acompaña por la plaza y duerme donde más le apetece.", "Si quieres acariciar a Nube, acércate a mi zona y haz clic en él. Si ronronea, es buena señal."]},
 
@@ -1425,6 +1434,18 @@
 {"id": "gracias", "tema": "dar las gracias", "cortesia": true,
  "preguntas": ["gracias"],
  "respuesta": ["¡De nada, {nombre}! Es un placer ayudarte.", "Gracias a ti, {nombre}. Te espero en la plaza cuando quieras."]},
+
+{"id": "piropo", "tema": "echarme piropos", "cortesia": true,
+ "preguntas": ["qué guapa eres", "te quiero ivy", "tienes novio"],
+ "respuesta": ["Lo sé, {nombre}, pero dilo más alto, que hay gente en la noria que no te ha oído.", "Mi corazón está ocupado, {nombre}: pesa cuatro kilos, es blanco y maúlla a las seis de la mañana.", "Sigue por ahí, {nombre}, que vas bien. La melena no se cuida sola, y el ego tampoco."]},
+
+{"id": "sosa", "tema": "meterte conmigo", "cortesia": true,
+ "preguntas": ["qué sosa eres", "eres muy borde", "no tienes gracia"],
+ "respuesta": ["¿Sosa yo? Tengo la melena verde y vivo en una bola de cristal, {nombre}. Más especias no me caben.", "Anotado, {nombre}. Nube también me lo dice, y a él le doy de comer igualmente.", "Vale, {nombre}, me ha dolido un poco. Dame otro tema y te lo devuelvo con intereses."]},
+
+{"id": "chiste", "tema": "un chiste", "cortesia": true,
+ "preguntas": ["cuéntame un chiste", "hazme reír"],
+ "respuesta": ["¿Sabes por qué nadie invita al creeper a las fiestas? Porque llega, se pone a silbar y deja el salón perdido.", "¿Qué le dice un esqueleto a otro en el taller de Roque? Nada, no le salen las palabras: no tiene lengua.", "Fui a contarle un chiste a un enderman, pero no me miraba a los ojos. Y menos mal."]},
 
 {"id": "adios", "tema": "despedirte", "cortesia": true,
  "preguntas": ["adiós"],

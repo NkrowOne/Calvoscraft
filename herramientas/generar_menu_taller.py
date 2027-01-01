@@ -143,9 +143,9 @@ def barra(n):
 def boton(l, x, y, w, h, como):
     """@param como oro, acero, gris o verde, que es el que espera el segundo clic"""
     borde, a, b = {"oro": (BRONCE, CLARO, ORO2), "verde": ((36, 104, 60), (132, 222, 158), (74, 172, 104)), "acero": ((120, 138, 172), (70, 84, 112), (42, 52, 74)), "gris": ((58, 66, 84), (38, 45, 60), (30, 36, 50))}[como]
-    l.caja(x, y + 1, w, h, 4.4, (7, 10, 18))
-    l.caja(x, y, w, h, 4.4, borde)
-    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 3.7, tono(a, b, y - (3 if como == "oro" else 0), y + h))
+    l.caja(x, y + 1, w, h, 6, (7, 10, 18))
+    l.caja(x, y, w, h, 6, borde)
+    l.caja(x + 0.8, y + 0.8, w - 1.6, h - 1.6, 5.2, tono(a, b, y - (3 if como == "oro" else 0), y + h))
 
 
 def fila(y, x, w, h, como):
@@ -165,7 +165,7 @@ def mejora(como, y):
     """Un encantamiento: con sitio, al máximo, elegido o el hueco de uno que no hay."""
     l = Lienzo(0, 0, ANCHO + 2, 19)
     if como == "vacia":
-        l.caja(1, y % 1, ANCHO, MEJORA_ALTO, 4.4, (27, 32, 44))
+        l.caja(1, y % 1, ANCHO, MEJORA_ALTO, 6, (27, 32, 44))
     else:
         boton(l, 1, y % 1, ANCHO, MEJORA_ALTO, {"libre": "acero", "tope": "gris", "elegida": "oro", "cara": "gris"}[como])
     return l.lista()
@@ -176,8 +176,8 @@ def pieza_vitrina(como):
     l = Lienzo(0, 34, ANCHO + 2, 93)
     boton(l, 1, 35.6, ANCHO, 89.4, "gris" if como == "vendida" else "acero")
     if como == "elegida":
-        l.caja(1, 35.6, ANCHO, 89.4, 4.4, CLARO)
-        l.caja(2.2, 36.8, ANCHO - 2.4, 87, 3.4, tono((70, 84, 112), (42, 52, 74), 35, 125))
+        l.caja(1, 35.6, ANCHO, 89.4, 6, CLARO)
+        l.caja(2.2, 36.8, ANCHO - 2.4, 87, 4.8, tono((70, 84, 112), (42, 52, 74), 35, 125))
     l.caja(4, 38.6, 46, 45, 3, (12, 16, 28))
     if como != "vendida":
         halo(l, 27, 61, 21, (255, 214, 130), 130)

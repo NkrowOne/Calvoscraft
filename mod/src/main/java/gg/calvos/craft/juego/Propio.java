@@ -185,10 +185,10 @@ public final class Propio {
 		return i;
 	}
 
-	/** Si es un arma especial o una pieza de {@link #sinRomper}. */
+	/** Si es un arma especial, un arma personal o una pieza de {@link #sinRomper}. */
 	public static boolean noSeRompe(ItemStack i) {
 		CustomData d = i.get(DataComponents.CUSTOM_DATA);
-		return d != null && (d.copyTag().getBooleanOr(ENTERO, false) || Armas.dueno(i) != null);
+		return d != null && (d.copyTag().getBooleanOr(ENTERO, false) || Armas.dueno(i) != null || Personales.es(i));
 	}
 
 	/** El daño que le queda después de un uso: a lo que no se rompe le falta siempre un punto para romperse. @param j quien la usa, para avisarle, o null */
@@ -205,9 +205,11 @@ public final class Propio {
 		return tope;
 	}
 
-	/** Ha intentado reparar un arma especial en el yunque. */
-	public static void soloEnElTaller(Player quien) {
-		if (quien instanceof ServerPlayer j) {
+	/** Ha intentado reparar un arma especial en el yunque, o gastar una personal. */
+	public static void soloEnElTaller(Player quien, ItemStack otra) {
+		if (quien instanceof ServerPlayer j && Personales.es(otra)) {
+			j.sendSystemMessage(Texto.aviso("&fUn arma personal no se puede gastar para mejorar otra. Ponla en la primera casilla del yunque."));
+		} else if (quien instanceof ServerPlayer j) {
 			alTaller(j, Texto.aviso("&fLas armas y los escudos especiales no se reparan en el yunque. Acude al Taller. "));
 		}
 	}
@@ -228,6 +230,9 @@ public final class Propio {
 
 	/** Las armas especiales solo se reparan en el taller. @param pieza lo que se ha puesto en el yunque @param otra lo que se le añade @param sale lo que saldría @return lo que sale */
 	public static ItemStack yunque(ItemStack pieza, ItemStack otra, ItemStack sale) {
+		if (Personales.es(otra)) {
+			return ItemStack.EMPTY; // Se gastaría, y la tienda daría otra.
+		}
 		if (sale.isEmpty() || Armas.dueno(pieza) == null && Armas.dueno(otra) == null) {
 			return sale;
 		}
