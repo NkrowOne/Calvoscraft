@@ -135,6 +135,17 @@
      ]
     },
     {
+     "icono": "jukebox",
+     "dibujo": "vecinos",
+     "titulo": "Vecinos con más vida",
+     "cambios": [
+      "Los vecinos hablan con las manos y cada uno tiene su manera de saludar: Lola salta, Vito lanza un beso y Chema hace una reverencia.",
+      "Salta o agáchate &edos veces seguidas&f junto a uno y te imitará.",
+      "Toca un instrumento a su lado: unos bailan y otros se tapan los oídos.",
+      "También reaccionan cuando compras, ganas en el Casino o completas una misión."
+     ]
+    },
+    {
      "icono": "chest",
      "dibujo": "baul",
      "titulo": "Inventario",

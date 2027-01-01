@@ -56,6 +56,8 @@ public final class Misiones {
 	private static final int CADA = 10;
 	/** Más que esto entre dos miradas no se corre: es un viaje. */
 	private static final double ATAJO = 14;
+	/** Desde dónde se ven los gestos del vecino. */
+	private static final double JUNTO = 8;
 
 	/** Una parte de la misión; van en orden y las siguientes no se enseñan hasta que tocan. */
 	static final class Paso {
@@ -478,6 +480,7 @@ public final class Misiones {
 			correr(j);
 		}
 		sonar(j, SoundEvents.VILLAGER_YES, 0.5F, 1.2F);
+		junto(j, m.quien, "aplaude");
 		return true;
 	}
 
@@ -528,8 +531,10 @@ public final class Misiones {
 		}
 		if (opcion != 0) {
 			sonar(j, SoundEvents.VILLAGER_NO, 0.5F, 1.1F);
+			junto(j, activa(j.getUUID()), "niega");
 			return false;
 		}
+		junto(j, activa(j.getUUID()), "salta");
 		hecho(j);
 		return true;
 	}
@@ -682,7 +687,16 @@ public final class Misiones {
 		return new Cobro(paga, m.n, fin);
 	}
 
+	/** El gesto de ese vecino, si lo tiene delante. */
+	private static void junto(ServerPlayer j, String quien, String gesto) {
+		Vec3 p = quien == null ? null : Vecinos.donde(quien);
+		if (p != null && p.distanceToSqr(j.position()) < JUNTO * JUNTO) {
+			Vecinos.hacer(j, quien, gesto);
+		}
+	}
+
 	private static void celebrar(ServerPlayer j, Cometido m, boolean fin) {
+		junto(j, m.quien, fin ? "celebra" : "salta");
 		Vec3 p = Vecinos.donde(m.quien);
 		if (p != null) {
 			j.level().sendParticles(fin ? ParticleTypes.TOTEM_OF_UNDYING : ParticleTypes.HAPPY_VILLAGER, p.x, p.y + 1.4, p.z, fin ? 60 : 16, 0.5, 0.6, 0.5, fin ? 0.3 : 0);

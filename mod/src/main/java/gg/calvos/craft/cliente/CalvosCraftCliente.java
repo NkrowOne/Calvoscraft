@@ -77,6 +77,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Vaiven.registrar();
 		TecladoMusical.registrar();
 		Tambaleo.registrar();
+		Ademanes.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);

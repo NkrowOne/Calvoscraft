@@ -562,6 +562,10 @@ public final class Proteccion {
 				Suelto.clicEn(sp, e, true);
 				return InteractionResult.FAIL;
 			}
+			if (e.entityTags().contains(Vida.VECINO) && j instanceof ServerPlayer sp) {
+				Vecinos.golpear(sp, e);
+				return InteractionResult.FAIL;
+			}
 			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
 				return InteractionResult.FAIL;
 			}

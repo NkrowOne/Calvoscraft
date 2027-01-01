@@ -34,6 +34,7 @@ import esculpir_salas
 import esculpir_pirata
 import generar_aspectos_familias as familias
 import generar_aspectos_propios as propios
+import generar_ademanes
 import generar_iconos_objeto
 import generar_juguetes
 import generar_mochilas
@@ -218,16 +219,18 @@ def mismo_hueco(formas):
     return formas
 
 
-def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, **resto):
+def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, mandos=None, **resto):
     """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor. dibujos puede traer también dónde está cada uno."""
     guardar(BEDROCK / f"entity/{nombre}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"calvoscraft:{nombre}", "materials": materiales or {"default": "entity_alphatest"},
         "textures": dibujos if isinstance(dibujos, dict) else {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
-        **({"animations": {a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}} if animaciones else {}), **resto,
+        **({"animations": {**{a: f"animation.calvoscraft.{nombre}.{a}" for a in animaciones}, **{m: f"controller.animation.calvoscraft.{nombre}.{m}" for m in mandos or ()}}} if animaciones else {}), **resto,
         "render_controllers": [f"controller.render.calvoscraft.{nombre}_{p}" for p in pintores]}}})
     guardar(BEDROCK / f"render_controllers/{nombre}.render_controllers.json", {"format_version": "1.10.0", "render_controllers": {f"controller.render.calvoscraft.{nombre}_{p}": q for p, q in pintores.items()}})
     if animaciones:
         guardar(BEDROCK / f"animations/{nombre}.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{nombre}.{a}": q for a, q in animaciones.items()}})
+    if mandos:
+        guardar(BEDROCK / f"animation_controllers/{nombre}.animation_controllers.json", {"format_version": "1.10.0", "animation_controllers": {f"controller.animation.calvoscraft.{nombre}.{m}": q for m, q in mandos.items()}})
 
 
 def fotogramas(entidad, clave, tira, alto, tics):
@@ -471,6 +474,8 @@ def personas():
     paso = "math.cos(q.modified_distance_moved * 38.17) * math.min(q.modified_move_speed, 1)"
     gesto = lambda n: f"{P('gesto')} == {n}"
     onda = "math.sin(q.life_time * 720)"
+    # Los de los vecinos; de 1 a 4, los de Ivy. El primer número, el mismo que en Reaccion.java.
+    ademanes, mando = generar_ademanes.bedrock(16)
     entidad(
         "persona", [q["description"]["identifier"].split("persona.")[1] for q in formas + gorros + rotulos], [*dibujos, *(f"gorro_{q}" for q in ids), "letras"],
         {
@@ -500,8 +505,10 @@ def personas():
             "ritmo": {"loop": True, "bones": {"head": {"rotation": [0, 0, "math.sin(q.life_time * 300) * 7"]}}},
             # El cartel mira siempre a quien lo lee. De cerca encoge: si no, a dos pasos ocupa media pantalla.
             "cartel": {"loop": True, "bones": {"cartel": {"rotation": [0, DE_FRENTE, 0], "scale": "math.clamp(q.distance_from_camera / 5, 0.35, 1)"}}},
+            **ademanes,
         },
-        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "cartel"]},
+        mandos={"ademan": mando},
+        scripts={"scale": str(K), "animate": ["mirar", "andar", "respirar", {"en_mano": f"{cual} > 0"}, {"saludo": gesto(1)}, {"fiesta": gesto(2)}, {"jugar": gesto(3)}, {"ritmo": gesto(4)}, "ademan", "cartel"]},
         enable_attachables=True,
     )
     return {"personas": ids, "caras": list(CARAS_IVY)}
