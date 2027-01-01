@@ -237,6 +237,10 @@ final class MenuAmigos {
 			suyos.add(boton("grass_block", "&fVisitar su parcela", null, 220, orden("/parcela visitar " + n)));
 		}
 		if (amigo) {
+			if (!esta) {
+				suyos.add(boton("writable_book", "&fEnviar un correo", "&7Lo leerá cuando entre", 220, orden("/perfil correo " + id)));
+			}
+			suyos.add(boton("gold_ingot", "&f" + MenuEnvios.MONEDAS, "&7Elige la cantidad", 220, orden("/pagar " + id)));
 			suyos.add(boton("bundle", "&fEnviar un paquete", "&7Llega a su buzón, esté o no en línea", 220, orden("/paquetes enviar " + id)));
 			boolean oculto = Amigos.escondido(j, id);
 			amistad.add(boton("filled_map", oculto ? "&fMostrarme en su mapa" : "&fOcultarme en su mapa", oculto ? "&7Volveréis a veros en el mapa" : "&7Dejaréis de veros en el mapa", 220, orden("/amigos esconder " + id + " " + FICHA)));

@@ -57,6 +57,14 @@ FOTOS = {
     "base": ("torretas/base-completa.jpg", 0.5, 0.45, 0.94),
     "lola": ("novatos/fondos/lola.png",),
     "pasaporte": ("novatos/fondos/pasaporte.png",),
+    # Las portadas de «Ciudad» y de «Fuera de la ciudad», en «Mi perfil»
+    "casino": ("casino/sala/3-rotonda.jpg", 0.5, 0.64, 0.78),
+    "sala_fiestas": ("sala-fiestas/terminada/01-la-pista.jpg", 0.5, 0.60, 0.80),
+    "noria": ("postes-cerca/fondos/noria.jpg", 0.53, 0.305, 0.72),
+    "mundo": ("web:ayuda-mazmorra.webp", 0.49, 0.47, 0.95),
+    "rumor": ("web:ayuda-mundo.webp", 0.5, 0.50, 0.90),
+    "tesoro": ("postes-cerca/fondos/tesoro.jpg", 0.5, 0.575, 0.88),
+    "globo": ("web:ayuda-globo-carga.webp", 0.5, 0.41, 0.96),
     # Las estancias del catálogo de recetas (CatalogoRecetas.java)
     "mueble_salon": (MUEBLES + "salon.png", 0.56, 0.36, 0.80),
     "mueble_dormitorio": (MUEBLES + "dormitorio.png", 0.5, 0.33, 0.80),

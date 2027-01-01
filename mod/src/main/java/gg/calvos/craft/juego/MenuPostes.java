@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 
 /** A qué parte de la ciudad ir desde uno de los postes. El dibujo sale de herramientas/generar_menu_postes.py. */
 final class MenuPostes extends Compras {
-	private static final Lamina LAMINA = new Lamina("menu_postes.json", "postes_menu");
+	static final Lamina LAMINA = new Lamina("menu_postes.json", "postes_menu");
 	private static final Poste PLAZA = Postes.TODOS.getFirst();
 
 	/** En el que se está. */
@@ -65,7 +65,7 @@ final class MenuPostes extends Compras {
 		return t.append(Pie.cerrar(this.entero())).append(this.dibujar(this.orden()));
 	}
 
-	private static Inmobiliaria.Zona zona(Poste m) {
+	static Inmobiliaria.Zona zona(Poste m) {
 		return Inmobiliaria.Zona.valueOf(m.barrio().toUpperCase(Locale.ROOT));
 	}
 
