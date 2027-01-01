@@ -178,6 +178,15 @@
      ]
     },
     {
+     "icono": "calvoscraft:arma/trompeta",
+     "dibujo": "instrumentos",
+     "titulo": "Instrumentos",
+     "cambios": [
+      "La trompeta, el saxofón, el violín, la gaita, los solos de la guitarra eléctrica y la bocina se deslizan de una nota a otra, sin cortes.",
+      "Los instrumentos que ya tenías también se ven en las manos al tocarlos."
+     ]
+    },
+    {
      "icono": "tnt",
      "dibujo": "juegos",
      "titulo": "Juegos para pocos",

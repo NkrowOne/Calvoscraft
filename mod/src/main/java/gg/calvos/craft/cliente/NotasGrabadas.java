@@ -101,7 +101,18 @@ final class NotasGrabadas implements Piano.Notas {
 		}
 	}
 
-	/** Mientras el teclado está abierto, aunque no se toque. */
+	/** Espera a que se abra una, como mucho esos milisegundos. Nunca en el hilo del juego ni en el del sonido. */
+	void espera(int nota, int ms) {
+		try {
+			for (; this.de(nota, false) == null && ms > 0; ms -= 10) {
+				Thread.sleep(10);
+			}
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	/** Mientras se tiene en la mano, aunque no se toque. */
 	void enUso() {
 		this.usada = System.currentTimeMillis();
 	}
