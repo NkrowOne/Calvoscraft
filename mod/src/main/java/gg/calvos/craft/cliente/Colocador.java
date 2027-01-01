@@ -48,6 +48,11 @@ public final class Colocador {
 				this.clic(s.index, 0, ContainerInput.QUICK_MOVE);
 			}
 		}
+		ingredientes.forEach(this::cambiar);
+		if (rejilla.stream().anyMatch(s -> s.hasItem() && ingredientes.stream().noneMatch(i -> i.donde.containsKey(s) && i.es(s.getItem())))) {
+			Recipiente.avisar(this.menu, "Inventario lleno: haz sitio y repítelo");
+			return;
+		}
 		int veces = muchas ? this.veces(ingredientes) : 1;
 		for (Ingrediente i : ingredientes) {
 			this.repartir(i, veces);
@@ -76,6 +81,19 @@ public final class Colocador {
 			suyo.donde.merge(donde, o.count(), Integer::sum);
 		}
 		return todos;
+	}
+
+	/** Con el inventario lleno, lo que estorba en una casilla se cambia por el ingrediente, si hay un montón con la cantidad justa: tres pociones hechas por tres frascos de agua. */
+	private void cambiar(Ingrediente i) {
+		i.donde.forEach((s, cuantos) -> {
+			if (s.hasItem() && !i.es(s.getItem())) {
+				this.propias.stream().filter(o -> i.es(o.getItem()) && o.getItem().getCount() == cuantos && o.mayPlace(s.getItem())).findFirst().ifPresent(o -> {
+					this.clic(o.index, 0, ContainerInput.PICKUP);
+					this.clic(s.index, 0, ContainerInput.PICKUP);
+					this.clic(o.index, 0, ContainerInput.PICKUP);
+				});
+			}
+		});
 	}
 
 	/** Cuántas veces se puede hacer la receta con lo que lleva el jugador y lo que cabe en cada casilla. */

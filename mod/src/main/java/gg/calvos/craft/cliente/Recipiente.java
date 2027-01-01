@@ -24,8 +24,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -86,6 +88,25 @@ public final class Recipiente {
 			puesto.repartir();
 			puesto.medir();
 		}
+	}
+
+	// ---- Un aviso de paso ----
+
+	/** Lo que tarda en volver la frase de siempre. */
+	private static final long DURA = 5000;
+	private static AbstractContainerMenu avisado;
+	private static String aviso;
+	private static long desde;
+
+	/** Dice algo, durante unos segundos, en el sitio de la frase de esa ventana. */
+	static void avisar(AbstractContainerMenu donde, String que) {
+		avisado = donde;
+		aviso = que;
+		desde = Util.getMillis();
+	}
+
+	private boolean avisa() {
+		return this.pantalla.getMenu() == avisado && Util.getMillis() - desde < DURA;
 	}
 
 	// ---- Cuándo ----
@@ -354,10 +375,14 @@ public final class Recipiente {
 
 	/** El nombre y, debajo, su frase. @param hasta dónde acaba el sitio */
 	static void rotulos(Pintor p, Tinte t, String nombre, String frase, float x, float y, float h, float hasta) {
+		rotulos(p, nombre, frase, x, y, h, hasta, t.acompana);
+	}
+
+	private static void rotulos(Pintor p, String nombre, String frase, float x, float y, float h, float hasta, int color) {
 		String letra = p.mide("gruesa_21", nombre) <= hasta - x ? "gruesa_21" : "gruesa_18";
 		p.texto(letra, p.recortar(letra, nombre, hasta - x), x, frase == null ? y + h / 2 + 7 : y + 25, BLANCO);
 		if (frase != null) {
-			p.texto("gruesa_13", p.recortar("gruesa_13", frase, hasta - x), x, y + 41, t.acompana);
+			p.texto("gruesa_13", p.recortar("gruesa_13", frase, hasta - x), x, y + 41, color);
 		}
 	}
 
@@ -383,7 +408,7 @@ public final class Recipiente {
 		Tinte t = this.tinte;
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
-		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.estacion.frase(this);
+		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
 		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
 		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, frase, letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
@@ -401,7 +426,7 @@ public final class Recipiente {
 			Slot s = this.hueco(this.estacion.boton());
 			boton(this.p, this.estacion.signo(), this.u(s.x + 8 - ANCHO_RECETAS / 2, true), this.u(s.y + 8 - ALTO_RECETAS / 2, false), 2 * ANCHO_RECETAS, 2 * ALTO_RECETAS, t, this.senalado() == s);
 		}
-		rotulos(this.p, t, nombre, frase, letras, b, d, hasta);
+		rotulos(this.p, nombre, frase, letras, b, d, hasta, this.avisa() ? FALTA_LETRA : t.acompana);
 	}
 
 	// ---- El botón de las recetas, arriba a la derecha ----
