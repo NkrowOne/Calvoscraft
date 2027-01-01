@@ -215,7 +215,7 @@ ACORDADO = [
     ("mochilas, por pasos", "Mochila.java", "PRECIOS", [150, 600, 1500]),
     ("Centinela", "Bases.java", "PRECIO", [1000]),
     ("torreta", "Bases.java", "PRECIO_TORRETA", [400]),
-    ("aparato pirata", "Pirateo.java", "PRECIO", [350]),
+    ("aparato pirata", "Pirateo.java", "PRECIO", [850]),
     ("viaje a la tumba", "ViajeTumba.java", "PRECIO", [100]),
     ("Calvomática", "Calvomatica.java", "PRECIO", [100]),
     ("encargo del día", "Encargos.java", "PAGA", [150]),

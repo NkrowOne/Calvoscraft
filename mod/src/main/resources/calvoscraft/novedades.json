@@ -64,6 +64,7 @@
       "Los Juegos del Calvo: ganar una partida da ahora &e¤100&f; quedar en segundo puesto, &e¤75&f, y participar, &e¤50&f. Quien gana la semana recibe &e¤400&f.",
       "Los esbirros: la primera victoria de cada día da &e¤300&f a cada uno, y las siguientes, de &e¤150&f a &e¤220&f.",
       "Mapas del tesoro: el cofre guarda &e¤300&f con tres guardianes, &e¤375&f con cuatro y &e¤450&f con cinco. Los cabecillas más peligrosos llevan los mapas más difíciles.",
+      "Asaltos a bases: el aparato pirata cuesta ahora &e¤850&f en la Armería.",
       "Jefes de mazmorra: &e¤450&f para cada persona que ayude a vencerlos.",
       "Globo de carga: el primero de cada día da &e¤300&f a quienes ayuden a vencer a los guardias.",
       "¿Un torneo, un asalto o una noche de caza? El chat te lo recuerda &e30 minutos&f antes, con la hora y el premio.",
@@ -205,7 +206,7 @@
      "cambios": [
       "Las misiones de los vecinos tienen ahora pruebas de acción: atrapa a un zorro ladrón, torea a la cabra de Iker, vuela entre aros o defiende una planta de las cabras.",
       "Recoge lo que cae del cielo en los círculos dorados, golpea a los bichos que asoman del suelo y entrega cartas mientras te persiguen los perros.",
-      "Si fallas una prueba, puedes repetirla en el mismo sitio a los cinco segundos."
+      "Antes de cada prueba, una tarjeta te explica qué hay que hacer. Solo empieza si la aceptas y, si fallas, puedes repetirla."
      ]
     },
     {
