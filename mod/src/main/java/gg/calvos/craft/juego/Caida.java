@@ -71,7 +71,7 @@ public final class Caida {
 		if (caja == null) {
 			return;
 		}
-		BOLAS.put(m.soltar(j.getUUID(), camino), caja);
+		BOLAS.put(m.soltar(j.getUUID(), camino), caja.sorpresa());
 		m.pagar(j.getUUID(), 1);
 		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), 30);
 		SonidoSuerte.sonar(m.delante(), j.getUUID(), "caida_suelta", 0.8F, 1, SoundEvents.DISPENSER_LAUNCH);
@@ -108,6 +108,9 @@ public final class Caida {
 			Maquinas.ensenar(j, gana < PRECIO ? "&fRecuperas &e¤" + gana : gana == PRECIO ? "&fRecuperas tus &e¤" + gana : "&aHas ganado &e¤" + Texto.numero(gana));
 		}
 		Casino.premio(b.quien, "La Caída", gana, m.encima());
+		if (caja.conSorpresa()) {
+			Suerte.ensenarSorpresa(b.quien, m.encima());
+		}
 	}
 
 	// --- La ventana ------------------------------------------------------------------------------------------------------
