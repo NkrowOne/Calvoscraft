@@ -38,6 +38,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -80,8 +81,10 @@ final class Concierto {
 		int n = -1, elige = -1;
 		/** Cuándo se suelta sola o baja el instrumento. */
 		int hasta;
-		/** Si la toca su propio juego, si la elige con la vista mientras mantiene pulsado y si es una muestra de la tienda, que solo oye quien la pide. */
-		boolean propia, vista, muestra;
+		/** Si la toca su propio juego y si la elige con la vista mientras mantiene pulsado. */
+		boolean propia, vista;
+		/** En una muestra de la tienda, que solo oye quien la pide, de quién sale; si no, null. */
+		Entity muestra;
 		/** Cuánto va el reloj de su juego por delante del de aquí, en milésimas. */
 		int desfase;
 		int segundo, gestos;
@@ -349,7 +352,7 @@ final class Concierto {
 	}
 
 	/** Quien toca una melodía que suena sola, o null si ha dejado de escucharla para tocar, ese instrumento u otro. */
-	private static Musico solo(ServerPlayer j, String clave, int tic, boolean muestra) {
+	private static Musico solo(ServerPlayer j, String clave, int tic, Entity muestra) {
 		Musico v = MUSICOS.get(j.getUUID());
 		if (tic == 0) {
 			callar(j);
@@ -362,8 +365,8 @@ final class Concierto {
 		return v;
 	}
 
-	/** Lo que hay que tocar en ese tic de una pieza de guitarra que suena sola. @param muestra si es de la tienda @return si ya ha acabado */
-	static boolean sola(ServerPlayer j, String clave, Cuerdas.Pieza m, int tic, boolean muestra) {
+	/** Lo que hay que tocar en ese tic de una pieza de guitarra que suena sola. @param muestra si es de la tienda, de quién sale; si no, null @return si ya ha acabado */
+	static boolean sola(ServerPlayer j, String clave, Cuerdas.Pieza m, int tic, Entity muestra) {
 		Musico v = solo(j, clave, tic, muestra);
 		int t = 0;
 		for (Cuerdas.Paso p : m.pasos()) {
@@ -378,8 +381,8 @@ final class Concierto {
 		return v == null || tic >= t;
 	}
 
-	/** Lo que hay que tocar en ese tic de un ritmo que suena solo, con su guitarra. @param muestra si es de la tienda @return si ya ha acabado */
-	static boolean sola(ServerPlayer j, String clave, Compas.Ritmo m, int tic, boolean muestra) {
+	/** Lo que hay que tocar en ese tic de un ritmo que suena solo, con su guitarra. @param muestra si es de la tienda, de quién sale; si no, null @return si ya ha acabado */
+	static boolean sola(ServerPlayer j, String clave, Compas.Ritmo m, int tic, Entity muestra) {
 		Musico v = solo(j, clave, tic, muestra);
 		if (v == null) {
 			return true;
@@ -413,8 +416,8 @@ final class Concierto {
 		return tic >= Math.max(t, u);
 	}
 
-	/** Lo que hay que tocar en ese tic de una melodía que suena sola, con las dos manos. @param muestra si es de la tienda @return si ya ha acabado */
-	static boolean sola(ServerPlayer j, String clave, Timbre.Melodia m, int tic, boolean muestra) {
+	/** Lo que hay que tocar en ese tic de una melodía que suena sola, con las dos manos. @param muestra si es de la tienda, de quién sale; si no, null @return si ya ha acabado */
+	static boolean sola(ServerPlayer j, String clave, Timbre.Melodia m, int tic, Entity muestra) {
 		Musico v = solo(j, clave, tic, muestra);
 		if (v == null) {
 			return true;
@@ -475,7 +478,7 @@ final class Concierto {
 	private static List<ServerPlayer> cerca(ServerPlayer j, Musico v, boolean con) {
 		float volumen = volumen(j);
 		// Quien ha muerto deja de estar en el mundo antes de que acabe de sonar lo suyo.
-		List<ServerPlayer> todos = v.muestra ? List.of(j)
+		List<ServerPlayer> todos = v.muestra != null ? List.of(j)
 			: Stream.concat(j.isRemoved() ? Stream.of(j) : Stream.empty(), j.level().players().stream().filter(q -> q.distanceToSqr(j) < 256 * Math.max(1, volumen * volumen))).distinct().toList();
 		return todos.stream().filter(q -> ServerPlayNetworking.canSend(q, GestosPayload.TYPE) == con).toList();
 	}
@@ -486,7 +489,7 @@ final class Concierto {
 		grabada(j, v, sin, t.sonido(n, letra), t.tono(n) * v.tono, volumen, n);
 		v.n = v.ultima = n;
 		v.visto = ahora();
-		if (!v.muestra) {
+		if (v.muestra != j) {
 			seVe(j, v);
 		}
 		if (v.propia || v.vista) {
@@ -503,7 +506,8 @@ final class Concierto {
 	private static void sonar(ServerPlayer j, Musico v, List<Gesto> gestos, int reloj) {
 		Timbre t = Timbre.de(v.clave);
 		float volumen = volumen(j);
-		GestosPayload aviso = new GestosPayload(j.getId(), v.clave, volumen, reloj, gestos);
+		int quien = quien(j, v).getId();
+		GestosPayload aviso = new GestosPayload(quien, v.clave, volumen, reloj, gestos);
 		Set<UUID> antes = v.oyen;
 		v.oyen = new HashSet<>();
 		for (ServerPlayer q : cerca(j, v, true)) {
@@ -513,7 +517,7 @@ final class Concierto {
 			}
 		}
 		antes.stream().filter(id -> !v.oyen.contains(id)).map(CalvosCraft.servidor().getPlayerList()::getPlayer).filter(q -> q != null && ServerPlayNetworking.canSend(q, GestosPayload.TYPE))
-			.forEach(q -> ServerPlayNetworking.send(q, new GestosPayload(j.getId(), v.clave, volumen, reloj, List.of(calla(0)))));
+			.forEach(q -> ServerPlayNetworking.send(q, new GestosPayload(quien, v.clave, volumen, reloj, List.of(calla(0)))));
 		List<ServerPlayer> sin = cerca(j, v, false);
 		boolean sigue = false;
 		for (int i = 0; i < gestos.size(); i++) {
@@ -531,7 +535,7 @@ final class Concierto {
 			if ((g.que() == Instrumento.NOTA || g.que() == Instrumento.SUELTA) && t.izquierda(g.n())) {
 				if (g.que() == Instrumento.NOTA) {
 					Holder<SoundEvent> boton = Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "instrumento." + v.clave + "_" + g.n() + "a")));
-					sin.stream().filter(q -> PaqueteRecursos.tiene(q) || Bedrock.es(q)).forEach(q -> enviar(q, j, boton, volumen * IZQUIERDA, 1));
+					sin.stream().filter(q -> PaqueteRecursos.tiene(q) || Bedrock.es(q)).forEach(q -> enviar(q, quien(j, v), boton, volumen * IZQUIERDA, 1));
 				}
 				continue;
 			}
@@ -590,7 +594,7 @@ final class Concierto {
 		if (!dura || ahora() - v.redobla >= REDOBLE) {
 			v.redobla = dura ? ahora() : v.redobla;
 			grabada(j, v, sin, Timbre.de(v.clave).sonido(g.n(), j.getRandom().nextBoolean() ? 'a' : 'b'), 1, Math.min(volumen, volumen * 2.15F * brio(g, 25)), g.n() == Percusion.ABAJO ? 66 : 69);
-			if (!v.muestra && !silbato) {
+			if (v.muestra == null && !silbato) {
 				// Con el modpack, cada mano da su golpe (cliente/Agarre). Sin él, se mueve el brazo.
 				sin.forEach(q -> q.connection.send(new ClientboundSwingAnimationPacket(j, g.n() == Percusion.ARRIBA ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, GOLPEA)));
 			}
@@ -599,7 +603,7 @@ final class Concierto {
 			return;
 		}
 		v.visto = ahora();
-		if (!v.muestra) {
+		if (v.muestra != j) {
 			seVe(j, v);
 		}
 		if (v.propia || v.vista) {
@@ -621,11 +625,11 @@ final class Concierto {
 				if (v.suena != null && soplo) {
 					q.connection.send(new ClientboundStopSoundPacket(v.suena, SoundSource.RECORDS));
 				}
-				enviar(q, j, Holder.direct(SoundEvent.createVariableRangeEvent(nuevo)), volumen, tono);
+				enviar(q, quien(j, v), Holder.direct(SoundEvent.createVariableRangeEvent(nuevo)), volumen, tono);
 			} else if (n >= 0) {
 				// Los bloques de notas llegan de un fa sostenido (54) a otro dos octavas más agudo (78).
 				int s = n < 54 ? Math.floorMod(n - 54, 12) : n > 78 ? 12 + Math.floorMod(n - 54, 12) : n - 54;
-				enviar(q, j, parecido(v.clave), volumen, (float) Math.pow(2, (s - 12) / 12.0));
+				enviar(q, quien(j, v), parecido(v.clave), volumen, (float) Math.pow(2, (s - 12) / 12.0));
 			}
 		}
 		v.suena = nuevo;
@@ -649,22 +653,28 @@ final class Concierto {
 		};
 	}
 
-	private static void enviar(ServerPlayer q, ServerPlayer j, Holder<SoundEvent> s, float volumen, float tono) {
-		q.connection.send(new ClientboundSoundPacket(s, SoundSource.RECORDS, j.getX(), j.getEyeY(), j.getZ(), volumen, tono, 0));
+	private static void enviar(ServerPlayer q, Entity de, Holder<SoundEvent> s, float volumen, float tono) {
+		q.connection.send(new ClientboundSoundPacket(s, SoundSource.RECORDS, de.getX(), de.getEyeY(), de.getZ(), volumen, tono, 0));
+	}
+
+	/** De quién sale lo que toca: en una muestra, de quien atiende la tienda. */
+	private static Entity quien(ServerPlayer j, Musico v) {
+		return v.muestra == null ? j : v.muestra;
 	}
 
 	/** La nota de color, y cómo se pone el instrumento en su sitio. */
 	private static void seVe(ServerPlayer j, Musico v) {
-		Vec3 p = j.getEyePosition().add(Vec3.directionFromRotation(0, j.getYRot()).scale(0.7));
+		Entity de = quien(j, v);
+		Vec3 p = de.getEyePosition().add(Vec3.directionFromRotation(0, de.getYRot()).scale(0.7));
 		// Con la cantidad a cero, el primer número es el color de la nota.
 		int color = Timbre.de(v.clave).manera() == Timbre.Manera.GOLPES ? j.getRandom().nextInt(25) : Math.floorMod(v.n - 54, 25);
-		for (ServerPlayer q : j.level().players()) {
+		for (ServerPlayer q : v.muestra == null ? j.level().players() : List.of(j)) {
 			if (q != j || !v.propia) {
 				// Quien toca con el modpack ya ve la suya, y esta le taparía la vista.
 				j.level().sendParticles(q, ParticleTypes.NOTE, false, false, p.x, p.y + 0.5, p.z, 0, color / 24.0, 0, 0, 1);
 			}
 		}
-		if (!v.vista && v.cae < 0 && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
+		if (v.muestra == null && !v.vista && v.cae < 0 && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
 			ponerAlDia(i);
@@ -714,7 +724,7 @@ final class Concierto {
 			sonar(j, v, List.of(calla(0)), reloj(v));
 		}
 		PianoDeCola.recoger(j);
-		if (!v.muestra && (!v.vista || Bedrock.es(j))) {
+		if (v.muestra == null && (!v.vista || Bedrock.es(j))) {
 			j.stopUsingItem();
 		}
 		if (v.propia) {
