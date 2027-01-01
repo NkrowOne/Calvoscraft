@@ -1,6 +1,8 @@
 package gg.calvos.craft.mixin;
 
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.VentanasDeMods;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.MenuType;
@@ -22,6 +24,13 @@ abstract class CarpinteriaMixin {
 	@Inject(method = "<init>", at = @At("RETURN"))
 	private void calvoscraft$apunta(MenuType<?> tipo, ServerPlayer j, boolean inventario, CallbackInfo ci) {
 		this.calvoscraft$quien = j;
+	}
+
+	@Inject(method = "updateTitle", at = @At("HEAD"))
+	private void calvoscraft$caben(int columna, int fila, List<?> muebles, CallbackInfo ci) {
+		if (muebles.size() > 16) {
+			CalvosCraft.LOG.warn("La mesa de carpintería ofrece {} muebles y la ventana del modpack solo enseña 16: cliente/Estacion.java", muebles.size());
+		}
 	}
 
 	/** La primera vez va sin jugador: de quien no tiene los gráficos se encarga entonces ServerPlayerMixin. */

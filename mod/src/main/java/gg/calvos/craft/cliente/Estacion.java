@@ -5,13 +5,16 @@ import static gg.calvos.craft.cliente.Recipiente.BLANCO;
 import static gg.calvos.craft.cliente.Recipiente.FALTA;
 import static gg.calvos.craft.cliente.Recipiente.ORO;
 
+import com.google.common.base.Suppliers;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Boceto;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,6 +31,7 @@ import net.minecraft.client.gui.screens.inventory.CartographyTableScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CrafterScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.DispenserScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
@@ -56,6 +60,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
 import net.minecraft.world.entity.npc.villager.VillagerData;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
@@ -931,6 +936,158 @@ enum Estacion {
 			return super.pieza(r, g, q, x, y, w, h);
 		}
 	},
+	/** La mesa de carpintería: la madera, los clavos y el adorno, a la izquierda; los muebles que salen, en la lista; y el elegido, a la derecha. */
+	CARPINTERIA("generic_54", "carpinteria", Tinte.ACERO, "carpinteria", 50, 8) {
+		private static final int MADERA = 9, CLAVOS = 10, ADORNO = 11, HECHO = 37;
+		/** El mod tiene seis filas, pero ninguna mezcla da más de 16 muebles: mixin/CarpinteriaMixin.java avisa si eso cambia. */
+		private static final int COLUMNAS = 4, FILAS = 4;
+		private static final String[] NOMBRES = {"Madera", "Clavos", "Adorno"};
+		private static final Supplier<ItemStack[]> MUESTRAS = Suppliers.memoize(() -> new ItemStack[]{deMod("tsa", "cut_oak_planks"), deMod("tsa", "nails"), new ItemStack(Items.IRON_BLOCK)});
+
+		private static boolean deLista(Slot s) {
+			return s.index % 9 >= 4 && s.index % 9 < 4 + COLUMNAS && s.index / 9 < FILAS;
+		}
+
+		@Override
+		void ordenar(Recipiente r) {
+			r.apartar(s -> !deLista(s) && s.index != HECHO && (s.index < MADERA || s.index > ADORNO));
+			for (int i = 0; i < 3; i++) {
+				r.llevar(MADERA + i, 8, 60 + 21 * i);
+			}
+			for (int i = 0; i < COLUMNAS * FILAS; i++) {
+				r.llevar(4 + i % COLUMNAS + 9 * (i / COLUMNAS), 61 + 18 * (i % COLUMNAS), 54 + 18 * (i / COLUMNAS));
+			}
+			r.llevar(HECHO, 147, 81);
+		}
+
+		private static boolean hayMuebles(Recipiente r) {
+			return r.hueco(4).hasItem();
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			ItemStack sale = r.hueco(HECHO).getItem();
+			boolean madera = r.hueco(MADERA).hasItem(), clavos = r.hueco(CLAVOS).hasItem();
+			return !sale.isEmpty() ? "Listo: " + sale.getHoverName().getString() : hayMuebles(r) ? "Elige un mueble de la lista" : madera && clavos ? "Estos materiales no sirven juntos" : madera ? "Faltan los clavos" : clavos ? "Faltan los tablones cortados" : "Coloca tablones cortados y clavos";
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			for (int i = 0; i < 3; i++) {
+				Slot s = r.hueco(MADERA + i);
+				r.casilla(s.x - 1, s.y - 1);
+				r.fantasma(s, MUESTRAS.get()[i]);
+				r.nombre(NOMBRES[i], MADERA + i, true);
+			}
+			r.hueco(57.5F, 50.5F, 77, 77, 3.2F);
+			r.resultado(155, 89, 27, r.hueco(HECHO).hasItem());
+			if (!hayMuebles(r)) {
+				r.aviso(96, 89, 70, "Aquí aparecen", "los muebles");
+				return;
+			}
+			String elegido = Marca.leer(r.pantalla.getTitle()).get("elegido");
+			for (Slot s : r.suyos()) {
+				if (deLista(s) && s.hasItem()) {
+					r.opcion(s.x - 1, s.y - 1, 18, 18, (s.index % 9 - 4 + "/" + s.index / 9).equals(elegido) ? 2 : r.senalado() == s ? 1 : 0);
+				}
+			}
+		}
+
+		@Override
+		float lado(Recipiente r, Slot s) {
+			return s.index == HECHO ? 27 : 0;
+		}
+
+		@Override
+		boolean propia(Recipiente r, Slot s) {
+			return true;
+		}
+
+		@Override
+		boolean oculta(Recipiente r, Slot s) {
+			return deLista(s) && !s.hasItem();
+		}
+	},
+	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO - 40, Creativo.BAJA) {
+		@Override
+		String titulo(Recipiente r) {
+			return Creativo.nombre(Creativo.elegida(r));
+		}
+
+		@Override
+		ItemStack muestra(Recipiente r) {
+			return Creativo.elegida(r).getIconItem();
+		}
+
+		@Override
+		String frase(Recipiente r) {
+			return Creativo.frase(r);
+		}
+
+		@Override
+		int reserva(Recipiente r) {
+			return Creativo.reserva(r);
+		}
+
+		@Override
+		boolean delJugador(Recipiente r, Slot s, int sitio) {
+			return Creativo.inventario(r) ? sitio >= 9 && sitio < Creativo.MANO : s.container instanceof Inventory;
+		}
+
+		@Override
+		int lateral() {
+			return Creativo.LATERAL;
+		}
+
+		@Override
+		boolean centrada() {
+			return true;
+		}
+
+		@Override
+		boolean rotulada() {
+			return false;
+		}
+
+		@Override
+		float corte(Recipiente r, float y) {
+			return r.mio() - (Creativo.inventario(r) ? 5.5F : 4.5F);
+		}
+
+		@Override
+		void ordenar(Recipiente r) {
+			Creativo.ordenar(r);
+		}
+
+		@Override
+		void pintar(Recipiente r) {
+			Creativo.pintar(r);
+		}
+
+		@Override
+		boolean propia(Recipiente r, Slot s) {
+			return Creativo.nada(r) || Creativo.inventario(r) && s == r.hueco(Creativo.ELIMINAR);
+		}
+
+		@Override
+		boolean tapa(String ruta) {
+			return ruta.startsWith("textures/gui/container/creative_inventory/tab_");
+		}
+
+		@Override
+		boolean calla(Recipiente r, Component texto) {
+			return texto == Creativo.elegida(r).getDisplayName();
+		}
+
+		@Override
+		boolean pieza(Recipiente r, GuiGraphicsExtractor g, String q, int x, int y, int w, int h) {
+			if (q.startsWith("container/creative_inventory/scroller")) {
+				Recipiente.mando(g, r.tinte, x + 3, y, w, h, !q.endsWith("_disabled"));
+				return true;
+			}
+			return q.startsWith("container/creative_inventory/");
+		}
+	},
 	OLLA("generic_54", "olla", Tinte.BRONCE, "olla", 17, 14) {
 		/** Lo que el mod enseña en cada hueco del cofre: lo que se va cociendo, el plato hecho, el botón de las recetas, el fuego, el cuenco y el plato servido. */
 		private static final int COCIENDO = 4, HECHO = 6, RECETAS = 18, FUEGO = 20, CUENCO = 23, SERVIDO = 25;
@@ -1185,6 +1342,13 @@ enum Estacion {
 	/** Las que Minecraft no titula con el nombre de su bloque, sino con lo que hacen: «Reparar y renombrar». */
 	private static final Map<String, String> BLOQUES = Map.of("container.crafting", "crafting_table", "container.repair", "anvil", "container.upgrade", "smithing_table", "container.grindstone_title", "grindstone", "container.enchant", "enchanting_table");
 
+	/** Un objeto de un mod del servidor, que en el cliente solo es un dibujo. */
+	private static ItemStack deMod(String mod, String cual) {
+		ItemStack i = new ItemStack(Items.PAPER);
+		i.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(mod, cual));
+		return i;
+	}
+
 	/** Cómo se llama su dibujo en Minecraft, qué figura lleva en la cabecera, a qué altura empieza lo de dentro y cuánto baja lo del jugador. */
 	final String dibujo;
 	private final Tinte tinte;
@@ -1230,6 +1394,7 @@ enum Estacion {
 			case HorseInventoryScreen x -> MONTURA;
 			case NautilusInventoryScreen x -> NAUTILO;
 			case BeaconScreen x -> FARO;
+			case CreativeModeInventoryScreen x -> CREATIVO;
 			default -> null;
 		};
 	}
@@ -1330,6 +1495,36 @@ enum Estacion {
 		return y;
 	}
 
+	/** Si esa casilla es de «Tu inventario». @param sitio el que ocupa en la lista de la ventana */
+	boolean delJugador(Recipiente r, Slot s, int sitio) {
+		return s.container instanceof Inventory && s.getContainerSlot() < 36;
+	}
+
+	/** Cuánto se corren hacia la derecha las casillas del jugador. */
+	int lateral() {
+		return 0;
+	}
+
+	/** Si va en el centro de la pantalla, porque lo del jugador no está siempre a la misma altura de la ventana. */
+	boolean centrada() {
+		return false;
+	}
+
+	/** Los fondos del juego que no se ven. */
+	boolean tapa(String ruta) {
+		return ruta.equals("textures/gui/container/" + this.dibujo + ".png");
+	}
+
+	/** El objeto que va en la cabecera en lugar de la figura, o null. */
+	ItemStack muestra(Recipiente r) {
+		return null;
+	}
+
+	/** Lo que ocupa a la derecha de la cabecera lo que lleve además del botón de las recetas, en puntos. */
+	int reserva(Recipiente r) {
+		return 0;
+	}
+
 	/** Los rótulos del juego que sobran. */
 	boolean calla(Recipiente r, Component texto) {
 		return texto == Recipiente.juego().player.getInventory().getDisplayName();
@@ -1419,7 +1614,7 @@ enum Estacion {
 		r.caja(54.5F, y + .25F, 67, .75F, .3F, 0x80FFE3B8);
 	}
 
-	private static String libres(List<Slot> l) {
+	static String libres(List<Slot> l) {
 		long n = l.stream().filter(s -> !s.hasItem()).count();
 		return n == 0 ? "Está lleno" : n == l.size() ? "Está vacío · " + n + " huecos" : n == 1 ? "Queda 1 hueco libre" : "Quedan " + n + " huecos libres";
 	}

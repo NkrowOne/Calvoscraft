@@ -3,6 +3,7 @@ package gg.calvos.craft.juego;
 import eu.pb4.polydex.api.v1.recipe.PolydexCategory;
 import eu.pb4.polydex.api.v1.recipe.PolydexPage;
 import eu.pb4.polydex.api.v1.recipe.PolydexPageUtils;
+import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.HashSet;
 import java.util.List;
@@ -48,7 +49,9 @@ public final class VentanasDeMods {
 			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("elegido").get(fila).getAsString(), LISTA + HUECO * columna, 20, 0xFFFFFF));
 		}
 		t.append(LAMINA.en(barra < 0 ? LAMINA.datos.get("quieta").getAsString() : LAMINA.datos.getAsJsonArray("barra").get(Math.round(ALTURAS * Math.min(1, barra))).getAsString(), BARRA, 8, 0xFFFFFF));
-		return t.append(Component.translatable("block.tsa.carpentry_table").withStyle(s -> s.withFont(TITULO).withColor(CLARO)));
+		t.append(Component.translatable("block.tsa.carpentry_table").withStyle(s -> s.withFont(TITULO).withColor(CLARO)));
+		// El modpack la dibuja de otra manera (cliente/Estacion.java) y necesita saber lo mismo.
+		return Marca.poner(t, "elegido=" + columna + "/" + fila);
 	}
 
 	/** Quien no tiene los gráficos vería las letras con las que se hace el dibujo: a ese, solo el título. */

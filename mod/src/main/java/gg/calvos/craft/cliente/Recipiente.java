@@ -26,8 +26,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * El marco de las ventanas con objetos: el inventario, los cofres, las mesas, los hornos y las de los mods del servidor.
@@ -64,8 +64,24 @@ public final class Recipiente {
 		this.pantalla = pantalla;
 		this.estacion = estacion;
 		this.tinte = estacion.tinte(pantalla);
-		for (Slot s : pantalla.getMenu().slots) {
-			(s.container instanceof Inventory && s.getContainerSlot() < 36 ? this.propios : this.suyos).add(s);
+		this.repartir();
+	}
+
+	/** Cuáles son del jugador y cuáles, de la ventana. */
+	private void repartir() {
+		this.suyos.clear();
+		this.propios.clear();
+		List<Slot> l = this.pantalla.getMenu().slots;
+		for (int i = 0; i < l.size(); i++) {
+			(this.estacion.delJugador(this, l.get(i), i) ? this.propios : this.suyos).add(l.get(i));
+		}
+	}
+
+	/** En el modo creativo, al cambiar de clase de objetos, la ventana cambia todas sus casillas. */
+	public static void releer(AbstractContainerScreen<?> s) {
+		if (lleva(s)) {
+			puesto.repartir();
+			puesto.medir();
 		}
 	}
 
@@ -131,7 +147,7 @@ public final class Recipiente {
 			pie = 5;
 		}
 		for (Slot s : this.propios) {
-			mover(s, origen(s)[0], origen(s)[1] + baja);
+			mover(s, origen(s)[0] + this.estacion.lateral(), origen(s)[1] + baja);
 		}
 		this.mio = primera - 1 + baja;
 		this.arriba = contenido - cabecera;
@@ -140,14 +156,14 @@ public final class Recipiente {
 		}
 		this.abajo = ultima + baja + 17 + pie;
 		int y = alto / 2 + CENTRO - this.mio, minimo = 3 - this.arriba, maximo = alto - 3 - this.abajo;
-		return minimo > maximo ? (alto - this.arriba - this.abajo) / 2 : Math.clamp(y, minimo, maximo);
+		return minimo > maximo || this.estacion.centrada() ? (alto - this.arriba - this.abajo) / 2 : Math.clamp(y, minimo, maximo);
 	}
 
 	// ---- Lo que hace el juego y aquí no se ve ----
 
 	/** El fondo que trae la ventana: ya está el nuestro. */
 	public static boolean tapa(Identifier cual) {
-		return puesto != null && cual.getPath().equals("textures/gui/container/" + puesto.estacion.dibujo + ".png") && cual.getNamespace().equals("minecraft");
+		return puesto != null && cual.getNamespace().equals("minecraft") && puesto.estacion.tapa(cual.getPath());
 	}
 
 	/** Los rótulos del juego: el título va en la cabecera y el del inventario, sobre sus casillas. */
@@ -352,11 +368,14 @@ public final class Recipiente {
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
 		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.estacion.frase(this);
-		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8);
+		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
 		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, frase, letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		String figura = this.estacion.figura(this);
-		if (figura == null) {
+		ItemStack muestra = this.estacion.muestra(this);
+		if (muestra != null) {
+			this.p.objeto(muestra, a + 20 + lado / 2F, b + d / 2, lado - 4);
+		} else if (figura == null) {
 			this.p.caja(a + 22, b + (d - lado) / 2 + 4, lado - 4, lado - 4, 9, 0x50000000);
 			this.p.cara(juego().player.getSkin().body().texturePath(), true, a + 24, b + (d - lado) / 2 + 4, lado - 8, 7, ARGB.srgbLerp(.12F, t.cabecera, t.cabecera2));
 		} else {
@@ -439,7 +458,7 @@ public final class Recipiente {
 	}
 
 	/** La casilla que está bajo el ratón, o null. */
-	private Slot senalado() {
+	Slot senalado() {
 		return ((AbstractContainerScreenAccessor) this.pantalla).calvoscraft$senalado();
 	}
 
@@ -569,14 +588,18 @@ public final class Recipiente {
 
 	/** Una clase de receta, en la franja de debajo de la cabecera: la elegida, más clara y con el canto dorado. */
 	static void pestana(Pintor p, Tinte t, float x, float y, boolean elegida, boolean encima) {
+		pestana(p, t, x + 2, y + 4, 44, 38, elegida, encima);
+	}
+
+	static void pestana(Pintor p, Tinte t, float x, float y, float w, float h, boolean elegida, boolean encima) {
 		if (elegida) {
-			p.caja(x + 2, y + 6, 44, 38, 8, 0x46000000);
-			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.srgbLerp(.25F, t.casilla, t.boton), ARGB.srgbLerp(.55F, t.casilla, t.boton2), false);
-			p.borde(x + 2, y + 4, 44, 38, 8, 1, t.contorno);
-			p.caja(x + 11, y + 38.5F, 26, 3, 1.5F, ORO);
+			p.caja(x, y + 2, w, h, 8, 0x46000000);
+			p.caja(x, y, w, h, 8, ARGB.srgbLerp(.25F, t.casilla, t.boton), ARGB.srgbLerp(.55F, t.casilla, t.boton2), false);
+			p.borde(x, y, w, h, 8, 1, t.contorno);
+			p.caja(x + 9, y + h - 3.5F, w - 18, 3, 1.5F, ORO);
 		} else {
-			p.caja(x + 2, y + 4, 44, 38, 8, ARGB.color(encima ? 150 : 70, t.casilla));
-			p.borde(x + 2, y + 4, 44, 38, 8, 1, ARGB.color(encima ? 200 : 70, t.contorno));
+			p.caja(x, y, w, h, 8, ARGB.color(encima ? 150 : 70, t.casilla));
+			p.borde(x, y, w, h, 8, 1, ARGB.color(encima ? 200 : 70, t.contorno));
 		}
 	}
 
@@ -596,6 +619,15 @@ public final class Recipiente {
 	/** Una de las opciones de una lista. @param estado 0, sin más; 1, bajo el ratón; 2, la elegida. @param vale si se puede conseguir con lo que se lleva */
 	static void opcion(GuiGraphicsExtractor g, Tinte t, float x, float y, float w, float h, int estado, boolean vale) {
 		Pintor q = Pintor.enPuntos(g);
+		opcion(q, t, x, y, w, h, estado, vale);
+		q.fin();
+	}
+
+	void opcion(float x, float y, float w, float h, int estado) {
+		opcion(this.p, this.tinte, this.x0 + x, this.y0 + y, w, h, estado, true);
+	}
+
+	private static void opcion(Pintor q, Tinte t, float x, float y, float w, float h, int estado, boolean vale) {
 		float a = 2 * x + 1, b = 2 * y + 1, c = 2 * w - 2, d = 2 * h - 2;
 		if (estado == 2) {
 			q.caja(a, b, c, d, 5, ORO, ORO2, false);
@@ -604,7 +636,6 @@ public final class Recipiente {
 			q.caja(a, b, c, d, 5, !vale ? ARGB.srgbLerp(estado == 1 ? .5F : .68F, t.casilla, t.pie2) : estado == 1 ? ARGB.srgbLerp(.28F, t.casilla, 0xFFFFFFFF) : ARGB.srgbLerp(.22F, t.casilla, t.pie2));
 			q.borde(a, b, c, d, 5, estado == 1 ? 2 : 1, estado == 1 ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
 		}
-		q.fin();
 	}
 
 	/** El mando de la barra de una lista, que corre por su carril. Sin nada más que ver, apagado. */
@@ -618,6 +649,14 @@ public final class Recipiente {
 			}
 		}
 		q.fin();
+	}
+
+	/** Lo que va en una casilla vacía, medio transparente. Hay que dibujarla antes. */
+	void fantasma(Slot s, ItemStack que) {
+		if (!s.hasItem()) {
+			this.p.objeto(que, this.u(s.x + 8, true), this.u(s.y + 8, false), 32);
+			this.caja(s.x, s.y, 16, 16, 1.5F, ARGB.color(150, this.tinte.casilla));
+		}
 	}
 
 	void carril(float x, float y, float alto) {

@@ -2,6 +2,7 @@ package gg.calvos.craft.mixin.jei;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import gg.calvos.craft.cliente.Efectos;
 import gg.calvos.craft.cliente.Recipiente;
 import mezz.jei.api.gui.handlers.IGuiProperties;
 import mezz.jei.common.gui.GuiProperties;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** La lista de objetos se aparta del marco entero, que sobresale de la ventana de Minecraft, y de la mochila. */
+/** La lista de objetos se aparta del marco entero, que sobresale de la ventana de Minecraft, de la mochila y de los efectos. */
 @Pseudo
 @Mixin(value = AbstractContainerScreenHandler.class, remap = false)
 abstract class AbstractContainerScreenHandlerMixin {
@@ -26,7 +27,7 @@ abstract class AbstractContainerScreenHandlerMixin {
 			return suyo;
 		}
 		int x = Math.max(0, m[0] - calvoscraft$AIRE), y = Math.max(0, m[1]);
-		int w = Math.min(s.width, m[0] + m[2] + calvoscraft$AIRE) - x, h = Math.min(s.height, m[1] + m[3]) - y;
+		int w = Math.min(s.width, Math.max(m[0] + m[2], Efectos.derecha(s)) + calvoscraft$AIRE) - x, h = Math.min(s.height, m[1] + m[3]) - y;
 		return w > 0 && h > 0 ? new GuiProperties(s.getClass(), x, y, w, h, s.width, s.height) : suyo;
 	}
 }
