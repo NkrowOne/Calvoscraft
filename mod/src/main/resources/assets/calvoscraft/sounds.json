@@ -1,22 +1,450 @@
 {
-	"instrumento.acordeon_0": {
+	"instrumento.acordeon_0a": {
 		"sounds": [
-			"calvoscraft:instrumento/acordeon_0"
+			{
+				"name": "calvoscraft:instrumento/acordeon_0a",
+				"preload": true
+			}
 		]
 	},
-	"instrumento.acordeon_1": {
+	"instrumento.acordeon_5a": {
 		"sounds": [
-			"calvoscraft:instrumento/acordeon_1"
+			{
+				"name": "calvoscraft:instrumento/acordeon_5a",
+				"preload": true
+			}
 		]
 	},
-	"instrumento.keytar_0": {
+	"instrumento.acordeon_14a": {
 		"sounds": [
-			"calvoscraft:instrumento/keytar_0"
+			{
+				"name": "calvoscraft:instrumento/acordeon_14a",
+				"preload": true
+			}
 		]
 	},
-	"instrumento.keytar_1": {
+	"instrumento.acordeon_16a": {
 		"sounds": [
-			"calvoscraft:instrumento/keytar_1"
+			{
+				"name": "calvoscraft:instrumento/acordeon_16a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_19a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_19a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_21a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_21a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_38a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_38a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_40a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_40a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_43a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_43a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_45a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_45a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_24a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_24a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_26a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_26a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_28a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_28a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_29a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_29a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_31a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_31a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_33a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_33a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_35a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_35a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_55a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_55a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_55b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_55b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_55c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_55c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_59a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_59a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_59b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_59b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_59c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_59c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_63a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_63a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_63b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_63b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_63c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_63c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_67a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_67a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_67b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_67b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_67c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_67c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_71a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_71a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_71b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_71b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_71c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_71c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_75a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_75a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_75b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_75b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_75c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_75c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_79a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_79a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_79b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_79b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_79c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_79c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_83a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_83a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_83b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_83b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_83c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_83c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_87a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_87a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_87b": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_87b",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.acordeon_87c": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/acordeon_87c",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_38a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_38a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_42a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_42a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_46a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_46a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_50a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_50a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_54a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_54a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_58a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_58a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_62a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_62a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_66a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_66a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_70a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_70a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_74a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_74a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_78a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_78a",
+				"preload": true
+			}
+		]
+	},
+	"instrumento.keytar_82a": {
+		"sounds": [
+			{
+				"name": "calvoscraft:instrumento/keytar_82a",
+				"preload": true
+			}
 		]
 	},
 	"sala.ambiente_0": {
