@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Lo que solo sirve a su dueño: las armas especiales ({@link Armas}) y los instrumentos y objetos del bazar ({@link Feria}). No lo pierde: al morir se queda en su inventario,
+ * Lo que solo sirve a su dueño: las armas y los escudos especiales ({@link Armas}) y los instrumentos y objetos del bazar ({@link Feria}). No lo pierde: al morir se queda en su inventario,
  * no se tira y solo se guarda en su baúl. Las armas se desgastan como cualquiera, pero no se rompen: al quedarse sin durabilidad dejan de servir hasta que Roque las repara en su taller ({@link Forja}).
  * Ni el yunque, ni la piedra de afilar, ni el encantamiento Reparación les quitan desgaste.
  */
@@ -200,6 +200,9 @@ public final class Propio {
 		if (j != null && i.getDamageValue() < tope) {
 			alTaller(j, Texto.aviso("").append(nombre(i, ChatFormatting.YELLOW)).append(Texto.de("&f se ha quedado sin durabilidad y necesita mantenimiento. Acude al Taller. ")));
 			j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
+			if (i == j.getUseItem()) {
+				j.stopUsingItem(); // Un escudo en alto deja de parar.
+			}
 		}
 		return tope;
 	}
@@ -207,7 +210,7 @@ public final class Propio {
 	/** Ha intentado reparar un arma especial en el yunque. */
 	public static void soloEnElTaller(Player quien) {
 		if (quien instanceof ServerPlayer j) {
-			alTaller(j, Texto.aviso("&fLas armas especiales no se reparan en el yunque. Acude al Taller. "));
+			alTaller(j, Texto.aviso("&fLas armas y los escudos especiales no se reparan en el yunque. Acude al Taller. "));
 		}
 	}
 

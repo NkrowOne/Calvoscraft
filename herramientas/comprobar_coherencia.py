@@ -349,7 +349,7 @@ def en_letra(n):
 def cuentas():
     """Cuántos hay de cada cosa, cuando las novedades o la guía lo dicen con número."""
     hay = {
-        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))),  # Los que valen para cualquier material.
+        "diseños": len(re.findall(r"new Aspecto\((?![^\n]*Material\.)", lee(JUEGO / "Aspectos.java"))) + len(re.findall(r'^\s+escudo\("', lee(JUEGO / "Armas.java"), re.M)),  # Los que valen para cualquier material y los escudos, que se vendían con ellos.
         "aspectos nuevos": len(re.findall(r"new Aspecto\([^\n]*Material\.", lee(JUEGO / "Aspectos.java"))),
         "armas especiales": len(re.findall(r"new Arma\(", lee(JUEGO / "Armas.java"))),
         "instrumentos": len(re.findall(r"new Objeto\([^\n]*Clase\.INSTRUMENTO", lee(JUEGO / "Feria.java"))),

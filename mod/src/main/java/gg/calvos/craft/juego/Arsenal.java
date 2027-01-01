@@ -8,8 +8,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-/** El mostrador de Fausto, en la Armería: las armas especiales y los aspectos. A quien llega con un arma en la mano le enseña directamente lo que puede hacer con ella. */
+/** El mostrador de Fausto, en la Armería: las armas especiales, los escudos y los aspectos. A quien llega con un arma en la mano le enseña directamente lo que puede hacer con ella. */
 final class Arsenal {
 	static final String CLAVE = "arsenal", QUIEN = "fausto", TITULO = "Arsenal";
 	private static final int ESPECIALES = 0, ESCUDOS = 1, OTRAS = 2, MATERIALES = 3;
@@ -23,7 +24,12 @@ final class Arsenal {
 		}
 		ItemStack i = Stream.of(InteractionHand.values()).map(j::getItemInHand).filter(x -> Armas.suya(j.getUUID(), x) || !Aspectos.para(x).isEmpty()).findFirst().orElse(ItemStack.EMPTY);
 		if (Armas.suya(j.getUUID(), i)) {
-			abrir(j, Armas.puesto(i), Propio.rota(i) ? "Menuda paliza le has dado. Llévala al Taller." : "Buena elección. Esa es de las mías.");
+			abrir(j, Armas.puesto(i), Propio.rota(i) ? "Menuda paliza le has dado. Acude al Taller." : i.is(Items.SHIELD) ? "Buen escudo. Es de los míos." : "Buena elección. Esa es de las mías.");
+			return;
+		}
+		if (i.isEmpty() && j.isHolding(Items.SHIELD)) {
+			// Con un escudo corriente, los que puede comprar.
+			abrir(j, Armas.ESCUDOS.getFirst().clave(), "¿Con eso sales? Mira estos.");
 			return;
 		}
 		List<Aspectos.Aspecto> valen = Aspectos.para(i);
@@ -51,15 +57,20 @@ final class Arsenal {
 		}
 		Mostrador.visto(j, CLAVE);
 		Aspectos.Aspecto a = Aspectos.de(clave);
+		boolean escudo = Armas.de(clave) != null && Armas.de(clave).escudo();
 		if (!MenuEscaparate.cabe(j)) {
-			Taller.arsenal(j, a == null ? null : a.tipo());
+			if (escudo) {
+				Taller.escudos(j);
+			} else {
+				Taller.arsenal(j, a == null ? null : a.tipo());
+			}
 			return;
 		}
-		abrir(j, a == null ? ESPECIALES : pestana(a), clave, frase);
+		abrir(j, escudo ? ESCUDOS : a == null ? ESPECIALES : pestana(a), clave, frase);
 	}
 
 	private static int pestana(Aspectos.Aspecto a) {
-		return a.material() != null ? MATERIALES : a.tipo() == Armas.Tipo.ESCUDO ? ESCUDOS : OTRAS;
+		return a.material() != null ? MATERIALES : OTRAS;
 	}
 
 	/** @param clave lo que se ve primero, o null */
@@ -91,7 +102,7 @@ final class Arsenal {
 
 		@Override
 		protected List<String> pestanas() {
-			return List.of("Especiales", "Escudos", "Otras armas", "Por material");
+			return List.of("Especiales", "Escudos", "Aspectos", "Por material");
 		}
 
 		@Override
@@ -99,8 +110,15 @@ final class Arsenal {
 			if (this.pestana == ESPECIALES) {
 				return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : "") + (this.tactil && a.tipo() == Armas.Tipo.TRIDENTE ? " En Minecraft Bedrock verás un tridente corriente." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
 			}
+			if (this.pestana == ESCUDOS) {
+				return Armas.ESCUDOS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().nombre, 0xFFC93C, a.que() + " No lo pierdes al morir." + (this.tactil ? " En Minecraft Bedrock verás un escudo corriente. Los jugadores de Java sí verán este." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
+			}
 			return Aspectos.TODOS.stream().filter(a -> pestana(a) == this.pestana)
 				.map(a -> new Articulo(a.clave(), a.nombre(), a.para(), a.material() == null ? 0xFFC93C : a.material().color, a.que() + " Solo cambia el aspecto." + (this.tactil && !a.enBedrock() ? " En Minecraft Bedrock verás el de siempre. Los jugadores de Java sí verán este." : ""), Aspectos.muestra(a), a.clave(), -1, Aspectos.tiene(this.jugador, a))).toList();
+		}
+
+		private boolean deArmas() {
+			return this.pestana == ESPECIALES || this.pestana == ESCUDOS;
 		}
 
 		/** Las espadas en una fila y los picos en la otra, cada uno bajo la suya. */
@@ -117,17 +135,17 @@ final class Arsenal {
 
 		@Override
 		protected int cuesta(Articulo a) {
-			return this.pestana == ESPECIALES ? super.cuesta(a) : Aspectos.de(a.clave()).precio();
+			return this.deArmas() ? super.cuesta(a) : Aspectos.de(a.clave()).precio();
 		}
 
 		@Override
 		protected String detalle(Articulo a) {
-			return this.pestana == ESPECIALES ? "" : a.tipo();
+			return this.deArmas() ? "" : a.tipo();
 		}
 
 		@Override
 		protected List<Accion> acciones(Articulo x) {
-			if (this.pestana == ESPECIALES) {
+			if (this.deArmas()) {
 				Armas.Arma arma = Armas.de(x.clave());
 				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el Taller", Tono.ORO, j -> {
 					j.closeContainer();

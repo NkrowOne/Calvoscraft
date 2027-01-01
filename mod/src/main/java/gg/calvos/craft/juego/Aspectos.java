@@ -15,8 +15,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Otro aspecto para armas corrientes: escudos, espadas, arcos… Solo cambia el dibujo; no tienen habilidad. Se compran una vez y se ponen gratis en cuantas armas propias se quiera.
+ * Otro aspecto para armas corrientes: espadas, arcos, mazas… Solo cambia el dibujo; no tienen habilidad. Se compran una vez y se ponen gratis en cuantas armas propias se quiera.
  * Hay además una espada y un pico para cada material, que solo se ponen en los de ese material.
+ * Los escudos fueron aspectos hasta la 2.3; ahora son objetos de verdad ({@link Armas#ESCUDOS}).
  * Los modelos salen de herramientas/generar_aspectos.py y generar_aspectos_material.py; los vende Fausto ({@link Arsenal}).
  */
 final class Aspectos {
@@ -65,29 +66,11 @@ final class Aspectos {
 
 		/** Bedrock no sabe usar estos objetos con otro dibujo. */
 		boolean enBedrock() {
-			return this.tipo != Armas.Tipo.ESCUDO && this.tipo != Armas.Tipo.TRIDENTE && this.tipo != Armas.Tipo.LANZA;
+			return this.tipo != Armas.Tipo.TRIDENTE && this.tipo != Armas.Tipo.LANZA;
 		}
 	}
 
 	static final List<Aspecto> TODOS = List.of(
-		new Aspecto("rodela", "Rodela", Armas.Tipo.ESCUDO, 550, "Tablas azules y crema con el centro de hierro."),
-		new Aspecto("cometa", "Escudo de caballero", Armas.Tipo.ESCUDO, 550, "Cuartelado en rojo y crema, con una cruz dorada."),
-		new Aspecto("roble", "Escudo de roble", Armas.Tipo.ESCUDO, 600, "Tablas de roble reforzadas con hierro."),
-		new Aspecto("pavesina", "Escudo de torre", Armas.Tipo.ESCUDO, 600, "Alto, de acero, con remaches y dos rendijas."),
-		new Aspecto("broquel", "Broquel de bronce", Armas.Tipo.ESCUDO, 650, "Redondo, con una flor en relieve."),
-		new Aspecto("adarga", "Adarga", Armas.Tipo.ESCUDO, 650, "Cuero verde con ribete dorado y dos borlas."),
-		new Aspecto("creeper", "Escudo del creeper", Armas.Tipo.ESCUDO, 820, "Un creeper asoma la cabeza. No explota."),
-		new Aspecto("dragon", "Escudo del dragón", Armas.Tipo.ESCUDO, 1200, "Un dragón rojo asoma con las fauces encendidas."),
-		new Aspecto("lobo", "Escudo del lobo", Armas.Tipo.ESCUDO, 1000, "Un lobo de tormenta entre rayos grabados."),
-		new Aspecto("tiburon", "Escudo del tiburón", Armas.Tipo.ESCUDO, 1050, "Un tiburón lo atraviesa con la boca abierta."),
-		new Aspecto("pirata", "Escudo pirata", Armas.Tipo.ESCUDO, 930, "Una calavera con parche, tricornio y dos sables."),
-		new Aspecto("samurai", "Escudo del samurái", Armas.Tipo.ESCUDO, 920, "Casco de media luna y máscara lacada en rojo."),
-		new Aspecto("medusa", "Escudo de Medusa", Armas.Tipo.ESCUDO, 1200, "Melena de serpientes y mirada de pocos amigos."),
-		new Aspecto("kraken", "Escudo del kraken", Armas.Tipo.ESCUDO, 1150, "Los tentáculos rompen la madera."),
-		new Aspecto("faraon", "Escudo del faraón", Armas.Tipo.ESCUDO, 1100, "Máscara de oro, con cobra y ojos encendidos."),
-		new Aspecto("minotauro", "Escudo del minotauro", Armas.Tipo.ESCUDO, 1000, "Un toro furioso, con argolla y laberinto grabado."),
-		new Aspecto("warden", "Escudo del Warden", Armas.Tipo.ESCUDO, 1000, "Cabeza ciega y almas entre las costillas."),
-		new Aspecto("espartano", "Escudo espartano", Armas.Tipo.ESCUDO, 980, "Casco de bronce y penacho rojo."),
 		new Aspecto("larga", "Espada larga", Armas.Tipo.ESPADA, NORMAL, "Hoja recta y guarda dorada."),
 		new Aspecto("sable", "Sable", Armas.Tipo.ESPADA, NORMAL, "Hoja curva y guardamano de latón."),
 		new Aspecto("ancha", "Espada ancha", Armas.Tipo.ESPADA, NORMAL, "Corta y ancha, con puño de hueso."),
@@ -169,8 +152,18 @@ final class Aspectos {
 		}
 	}
 
+	/** Los escudos ya no llevan aspecto: el que lo tuviera puesto vuelve a ser uno corriente, con sus encantamientos. */
+	static void retirarDeEscudo(ItemStack i) {
+		CustomData d = i.is(Items.SHIELD) ? i.get(DataComponents.CUSTOM_DATA) : null;
+		if (d != null && d.copyTag().contains(MARCA)) {
+			CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.remove(MARCA));
+			i.set(DataComponents.ITEM_MODEL, i.getItem().components().get(DataComponents.ITEM_MODEL));
+		}
+	}
+
 	/** Lo que lleva en la mano: si lo han mejorado en la mesa de herrería, cambia el color de la anilla o el aspecto deja de valer. */
 	static void repasar(ServerPlayer j, ItemStack i) {
+		retirarDeEscudo(i);
 		Aspecto a = puesto(i);
 		if (a == null) {
 			return;

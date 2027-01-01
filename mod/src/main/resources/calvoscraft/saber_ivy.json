@@ -633,15 +633,20 @@
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
  "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
- "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle."},
+ "respuesta": "Fausto Petardo vende las armas especiales en la Armería, al lado de Casilda. Escribe \"/arsenal\" y sigue la flecha. Si le hablas con un arma en la mano, te enseña los aspectos que puedes ponerle. También vende escudos."},
 
 {"id": "aspecto", "tema": "las armas especiales",
  "preguntas": ["he perdido mi arma especial", "recuperar la espada medianoche", "se me ha roto el arma especial", "pierdo el arma especial si muero", "se pierden las armas especiales al morir", "para qué sirven las armas especiales", "las armas especiales hacen más daño", "qué hace el arma medianoche"],
  "respuesta": "Las armas especiales hacen el mismo daño que una normal y añaden una habilidad contra las criaturas. No las pierdes al morir y nadie puede quitártelas. Se gastan con el uso, pero no se rompen: acude al Taller con \"/taller\"."},
 
-{"id": "aspectos", "tema": "los aspectos para escudos y armas",
- "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skin para la espada", "skins de armas", "skins para el escudo", "quitar el aspecto del arco", "escudo del dragón", "escudo del creeper", "escudo pirata", "aspectos para arcos", "escudo de medusa", "escudo del kraken", "escudo espartano", "katana", "cómo consigo una katana"],
- "respuesta": "Habla con Fausto, en la Armería, con el escudo o el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
+{"id": "aspectos", "tema": "los aspectos para armas",
+ "preguntas": ["cómo pongo el aspecto a mi espada", "cambiar el aspecto de mi arma", "quitar el aspecto de un arma", "skin para la espada", "skins de armas", "quitar el aspecto del arco", "aspectos para arcos", "katana", "cómo consigo una katana"],
+ "respuesta": "Habla con Fausto, en la Armería, con el arma en la mano, y elige un diseño. Lo compras una vez y lo pones o lo quitas gratis. Para llegar, escribe \"/arsenal\"."},
+
+{"id": "escudos", "tema": "los escudos de Fausto",
+ "preguntas": ["he comprado un escudo y no lo encuentro", "dónde está mi escudo", "no encuentro mi escudo", "he perdido mi escudo", "dónde compro un escudo", "escudos especiales", "cambiar el diseño del escudo", "poner un dibujo a mi escudo", "skins para el escudo", "escudo del dragón", "escudo del creeper", "escudo pirata", "escudo de medusa", "escudo del kraken", "escudo espartano", "pierdo el escudo si muero", "se me ha roto el escudo", "mi escudo se ha gastado", "cómo arreglo mi escudo"],
+ "respuesta": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. Se gasta, pero no se rompe: Roque lo repara en \"/taller\".",
+ "bedrock": "Fausto vende dieciocho escudos en la Armería: \"/arsenal\". El tuyo está en tu inventario o en \"/baul\"; si no, Fausto te lo devuelve gratis. No lo pierdes al morir. En Bedrock se ve como un escudo corriente. Roque lo repara en \"/taller\"."},
 
 {"id": "aspectos_material", "tema": "los aspectos de espadas y picos por material",
  "preguntas": ["aspectos por material", "aspecto para el pico", "skin para el pico", "skins de picos", "cambiar el diseño de mi pico", "aspecto para la espada de netherita", "aspecto para la espada de diamante", "espada del segador", "pico del dragón", "espada del dragón", "espada del cuervo", "espada del bosque", "pico de las runas", "cuánto cuestan los aspectos de los picos", "he mejorado mi espada a netherita y ha perdido el aspecto"],
