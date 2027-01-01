@@ -267,7 +267,7 @@ public final class Prueba {
 				} else if (fin != null) {
 					devolver(j, fin);
 				} else if ((p.hasta - ahora) % REPASO == 0 && ahora >= p.nota && (p.prueba() || segundos(p) <= AVISA)) {
-					j.sendSystemMessage(Texto.de((p.prueba() ? "&fClic derecho para tocar" : "&f" + p.objeto.nombre() + " en préstamo") + " &7· &e" + segundos(p) + " s"), true);
+					j.sendSystemMessage(Texto.de((!p.prueba() ? "&f" + p.objeto.nombre() + " en préstamo" : j.isUsingItem() ? "&fPrueba" : "&fClic derecho para tocar") + " &7· &e" + segundos(p) + " s"), true);
 				}
 			}
 		}
