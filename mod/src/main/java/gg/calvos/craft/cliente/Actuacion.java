@@ -33,9 +33,9 @@ final class Actuacion {
 	private static int[] filas = {}, fila = {};
 	private static Iman iman;
 	private static float mano, lugar, pos;
-	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado;
+	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado, repite;
 	private static boolean[] marcas = {};
-	private static int van, aciertos, falladas;
+	private static int van, aciertos, falladas, tocada;
 	private static Curso curso;
 
 	private Actuacion() {
@@ -44,10 +44,11 @@ final class Actuacion {
 	static void elegir(Timbre t, Tema cual) {
 		timbre = t;
 		tema = cual;
-		filas = cual.filas();
+		int baja = cual.baja(t.aguda());
+		filas = Arrays.stream(cual.filas()).map(n -> n - baja).toArray();
 		fila = new int[cual.cuantas()];
 		for (int i = 0; i < fila.length; i++) {
-			fila[i] = Arrays.binarySearch(filas, cual.nota(i));
+			fila[i] = Arrays.binarySearch(filas, cual.nota(i) - baja);
 		}
 		iman = new Iman(filas);
 		mano = lugar = fila[0];
@@ -62,7 +63,8 @@ final class Actuacion {
 		Arrays.fill(marcas, false);
 		pos = van = aciertos = falladas = 0;
 		anda = gastado = true;
-		acabada = pedida = false;
+		acabada = pedida = repite = false;
+		tocada = -1;
 		iman = new Iman(filas);
 		musico = Orquesta.yo(timbre);
 		curso = new Curso(timbre, tema, Solista.APUNTES);
@@ -129,11 +131,17 @@ final class Actuacion {
 		}
 		boolean bien = suya >= 0 && Math.abs(mano - suya) <= CERCA;
 		iman.mueve(mano, dt, pulsa, suya);
+		if (bien && cual != tocada) {
+			// La misma nota otra vez, sin soltar: el instrumento las separa solo.
+			repite = suena && !tema.grabada() && tocada >= 0 && fila[tocada] == suya;
+			tocada = cual;
+		}
+		repite &= pulsa && bien && pos < tema.empieza(cual);
 		float meta = mano;
 		if (!pulsa || gastado) {
 			silencio();
 			sonaba = false;
-		} else if (suya < 0 && sonaba) {
+		} else if (suya < 0 && sonaba || repite) {
 			// Ha tocado la nota hasta el final y aún no ha soltado: se queda callada hasta la siguiente.
 			silencio();
 		} else {
