@@ -117,7 +117,7 @@ class Pieza(Taller):
 # --- El Alcaide: manda sobre los zombis. Ancho y lento, con la puerta de una celda por escudo --------------------------
 ALCAIDE = {
     "piel": {"c": (255, 255, 255), "dibujo": moteado((90, 128, 106), (124, 156, 122), 1.3, 0.18), "brillo": 0.1},
-    "costura": {"c": (52, 62, 56)}, "carne": {"c": (150, 74, 72), "brillo": 0.2},
+    "costura": {"c": (52, 62, 56)}, "boca": {"c": (40, 20, 24)}, "lengua": {"c": (126, 44, 50), "brillo": 0.3},
     "hierro": {"c": (255, 255, 255), "dibujo": oxido, "metal": 0.35, "brillo": 0.45},
     "oscuro": {"c": (62, 64, 73), "metal": 0.4, "brillo": 0.5},
     "cuero": {"c": (94, 62, 42), "brillo": 0.15, "dibujo": grano},
@@ -190,7 +190,7 @@ def alcaide_cabeza(t):
     t.l.bolita((3.5, 6.4, -8.0), 1.45, t.m("ojo"))
     t.l.bolita((-3.5, 6.4, -8.0), 0.95, t.m("ojo"))
     for x in (-3.4, -1.1, 1.3, 3.6):
-        t.pincho((x, 2.1, -8.8), (x * 0.98, -0.3, -9.2), 0.95, n=5)
+        t.pincho((x, 2.2, -8.9), (x * 0.98, -0.5, -9.4), 1.25, n=5)
     # Casco de carcelero: un cubo de hierro con remaches y media reja levantada.
     with t.l.en((0, 0, -1.6)):
         t.l.torno([(7.8, 9.0), (8.0, 9.6), (9.4, 9.6), (9.6, 8.8)], t.m("oscuro"), 12)
@@ -210,8 +210,9 @@ def alcaide_cabeza(t):
 def alcaide_mandibula(t):
     t.pon(t.bloque((0, -1.2, -5.2), (6.5, 2.2, 5.6), 1.9), "piel")
     t.pon(t.bola((0, -1.9, -9.6), (3.4, 1.7, 1.8)), "piel", 1.2)
-    t.tinta(t.bloque((0, 1.3, -5.6), (5.2, 0.9, 4.6)), "carne")
-    for x, h, r in ((-4.5, 2.5, 1.0), (-2.2, 1.5, 0.85), (0.1, 1.3, 0.8), (2.3, 1.6, 0.85), (4.6, 3.9, 1.15)):
+    t.tinta(t.bloque((0, 1.3, -5.6), (5.2, 0.9, 4.6)), "boca")
+    t.tinta(t.bola((0, 1.2, -5.0), (3.0, 1.2, 3.0)), "lengua")
+    for x, h, r in ((-4.5, 2.9, 1.25), (-2.2, 2.0, 1.1), (0.1, 1.7, 1.05), (2.3, 2.0, 1.1), (4.6, 4.2, 1.4)):
         t.pincho((x, 0.4, -9.7), (x * 1.02, 0.5 + h, -10.0), r, n=5)
 
 
@@ -274,7 +275,7 @@ def alcaide_puerta(t):
     for x, y in ((-7.4, 1.2), (8.4, 9.2), (-8.6, -10.4)):                          # flechas clavadas
         l.tronco((x, y, -1), (x - 1.4, y + 1.2, -7.4), 0.42, 0.42, m("diente"), 4, "")
         for s in (0, 90):
-            l.hoja((x - 1.28, y + 1.1, -6.8), giro(z=s + 30) @ (1, 0.2, 0), 2.6, 1.7, m("carne"))
+            l.hoja((x - 1.28, y + 1.1, -6.8), giro(z=s + 30) @ (1, 0.2, 0), 2.6, 1.7, m("diente"))
 
 
 def alcaide_mango(t):
@@ -402,16 +403,17 @@ def saetera_cabeza(t):
         t.l.bolita((s * 2.1, 6.2, -5.5), 1.05, t.m("ojo"))
     t.quita(t.bola((0, 4.4, -7.2), (0.6, 0.9, 0.9)))
     t.tinta(t.bola((0, 4.4, -6.6), (0.7, 0.95, 1.2)), "negro")
-    for x in (-1.9, -0.95, 0, 0.95, 1.9):
-        t.tinta(t.bloque((x, 2.3, -6.6), (0.12, 0.8, 1.2)), "negro")
+    t.tinta(t.bloque((0, 1.75, -6.4), (2.9, 0.3, 1.4)), "negro")
+    for x in (-2.2, -1.1, 0, 1.1, 2.2):
+        t.tinta(t.bloque((x, 2.3, -6.6), (0.26, 1.0, 1.4)), "negro")
     t.l.caja((0, 12.0, -6.3), (1.0, 1.3, 0.5), t.m("oro"), canto=0.3)
 
 
 def saetera_mandibula(t):
     t.pon(t.tubo([(-3.3, 0.6, 0), (-2.9, -1.6, -2.4), (-1.2, -2.3, -4.9), (1.2, -2.3, -4.9), (2.9, -1.6, -2.4), (3.3, 0.6, 0)], (0.7, 0.85, 1.05, 1.05, 0.85, 0.7)), "hueso")
     t.pon(t.bloque((0, -1.3, -4.9), (2.2, 0.8, 0.9), 0.4), "hueso", 0.5)
-    for x in (-1.6, -0.55, 0.55, 1.6):
-        t.tinta(t.bloque((x, -0.9, -5.4), (0.12, 0.6, 1.2)), "negro")
+    for x in (-1.65, -0.55, 0.55, 1.65):
+        t.tinta(t.bloque((x, -0.9, -5.6), (0.26, 0.9, 1.4)), "negro")
 
 
 def saetera_brazo(t):
@@ -552,7 +554,7 @@ def verdugo_torso(t):
 def verdugo_cabeza(t):
     # Capucha de verdugo: con las cuencas recortadas y el faldón sobre los hombros.
     t.pon(t.bola((0, 5, -0.6), (6.0, 6.8, 6.2)), "capucha")
-    t.pon(t.tubo([(0, 9, 0), (0, 12.4, 0.6)], (4.8, 3.3)), "capucha", 2)
+    t.pon(t.tubo([(0, 9, 0), (0, 12.2, 0.6)], (4.8, 3.2)), "capucha", 2)
     t.pon(t.tubo([(0, 1.6, 0), (0, -2.4, 0)], (5.4, 7.0)), "capucha", 1.6)
     for k in range(12):
         a = 2 * math.pi * k / 12
@@ -567,14 +569,14 @@ def verdugo_cabeza(t):
     t.tinta(t.bloque((0, 1.1, -6.4), (3.0, 0.5, 1.6)), "negro")
     for k in range(5):                                                              # la boca, cosida con alambre
         x = -2.4 + 1.2 * k
-        t.l.tronco((x, 0.0, -6.5), (x, 2.1, -6.9), 0.32, 0.32, t.m("filo"), 4, "ab")
+        t.l.tronco((x, -0.1, -6.5), (x, 2.4, -6.9), 0.42, 0.42, t.m("filo"), 4, "ab")
     t.l.aro((0, -0.9, 0), 6.7, 0.85, t.m("hierro"), None, 12, 5)
     t.l.aro((0, -2.3, -7.4), 1.3, 0.4, t.m("oro"), giro(x=90), 8, 4)
 
 
 def verdugo_punta(t):
     """El pico de la capucha, que se dobla."""
-    t.pon(t.tubo([(0, -0.6, 0), (0, 2.6, 0.5), (0.6, 7.4, 2.8)], (3.25, 2.4, 0.35)), "capucha")
+    t.pon(t.tubo([(0, -0.9, 0), (0, 2.4, 0.5), (0.25, 5.2, 1.6), (0.6, 8.0, 3.4)], (3.75, 2.9, 1.8, 0.7)), "capucha")
 
 
 def verdugo_brazo(t):

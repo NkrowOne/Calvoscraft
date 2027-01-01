@@ -8,6 +8,7 @@ De aquí salen los modelos de Java, calvoscraft/esqueletos/<cual>.json (lo que l
     generar_esbirros.py --fotos CARPETA         los dibuja enteros, sin abrir el juego
     generar_esbirros.py --ver CARPETA [cual [gesto...]]   un vídeo y una hoja de fotogramas de cada gesto
 """
+import math
 import sys
 from pathlib import Path
 
@@ -225,7 +226,7 @@ def verdugo():
     f.hueso("torso", "cadera", (0, 2.8, 0))
     f.hueso("cabeza", "torso", (0, 21.4, -1.6))
     f.hueso("punta", "cabeza", (0, 12.4, 0.6), cuelga=dict(largo=(0, 7, 0.4), fuerza=120, freno=7, peso=0.0))
-    f.hueso("tela", "cadera", (0, -0.2, -8.6), cuelga=dict(largo=(0, -13, -0.6), fuerza=50, freno=6, peso=0.5, suelo=0.6))
+    f.hueso("tela", "cadera", (0, -0.2, -8.6), cuelga=dict(largo=(0, -13, -0.6), fuerza=50, freno=6, peso=0.5, suelo=0.6, delante=(("cana0", 5.6), ("cana1", 5.6))))
     brazo(f, "a", (12.6, 15.4, 0.4), 9.8, (0, -12.6, -1), (24, 0, -20), (36, 0, 6))
     f.hueso("hacha", "mano_a", (0, 0, 0), (-60, 62, 16))
     brazo(f, "b", (12.6, 15.4, 0.4), 9.8, (0, -12.6, -1), (-8, 0, 12), (18, 0, -4))
@@ -244,7 +245,7 @@ def verdugo():
     f.marcha("andar", 30, 4.2, {"pie0": 0.0, "pie1": 0.5}, [(0, paso(1)), (0.25, alto(1)), (0.5, paso(-1)), (0.75, alto(-1)), (1, paso(1))], alto=5, apoyo=0.54, punta=24, retraso={"cabeza": 0.04, "brazo_a": 0.07, "brazo_b": 0.05, "hacha": 0.1})
     girarse(f, 1.1, 3)
     f.mira("cabeza", 0.75, 30, 55).mira("torso", 0.25, 10, 20)
-    f.muelle("tela", "gx", fuerza=40, freno=6, frente=-5, sube=-2, tope=45).muelle("tela", "gz", fuerza=36, freno=5, lado=4, giro=6, tope=25).muelle("punta", "gx", fuerza=70, freno=6, frente=-4, sube=2, tope=30)
+    f.muelle("tela", "gx", fuerza=40, freno=6, sube=-2, tope=45).muelle("tela", "gz", fuerza=36, freno=5, lado=4, giro=6, tope=25).muelle("punta", "gx", fuerza=70, freno=6, frente=-4, sube=2, tope=30)
     f.onda("tela", "gx", 1.4, 0.4).onda("punta", "gz", 2.0, 0.5)
 
     # El tajo: lleva el hacha atrás, gira la cadera, el torso y el brazo, en ese orden, y se pasa de largo.
@@ -300,8 +301,12 @@ def comunes(f, arma, otra, arriba, tumbado, boca, caida=None):
     f.gesto("ruge", [(0, {}), (0.35, {"cadera": dict(sitio=(0, -3, 1)), "torso": (-22, 0, 0), "cabeza": (-14, 0, 0), **arma, **m(0)}), (0.62, {"cadera": dict(sitio=(0, 0.6, -1)), "torso": (16, 0, 0), "cabeza": (20, 0, 0), **arriba, **m(boca)}, "rebota"),
                      *[(0.75 + 0.08 * k, {"cabeza": (20, 5 * (-1) ** k, 3 * (-1) ** k), "torso": (16 + (-1) ** k, 0, 0)}) for k in range(9)], (1.5, {"torso": (13, 0, 0), "cabeza": (14, 0, 0), **arriba, **m(boca * 0.8)}),
                      (1.95, {"cadera": dict(sitio=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), **{k: (0, 0, 0) for k in arriba}, **m(0)})], marcas={"golpe": 0.62}, mirada=0.3, ondas=0.3)
-    rie = lambda a, b: {**arriba, "torso": (a, 0, 0), "cabeza": (b, 0, 0), "cadera": dict(sitio=(0, -0.4 - a * 0.06, 0)), **m(boca * (0.9 if b > 12 else 0.35))}
-    f.gesto("burla", [(0.24 * k, rie(*((12, 18) if k % 2 == 0 else (6, 8)))) for k in range(7)], bucle=True, entra=0.3, mirada=0.5)
+    # La risa: dos botes hacia cada lado, con los brazos en alto.
+    def rie(k):
+        sube, lado = k % 2, math.sin(k * math.pi / 4)
+        brazos = {h: (v[0] + 11 * sube - 4, v[1], v[2] + 5 * lado) if type(v) is tuple else v for h, v in arriba.items()}
+        return {**brazos, "torso": (4 + 11 * sube, 4 * lado, 6 * lado), "cabeza": (4 + 17 * sube, 0, -5 * lado), "cadera": dict(sitio=(1.3 * lado, -2.3 + 2.5 * sube, 0), giro=(0, 0, -2 * lado)), **m(boca * (0.95 if sube else 0.3))}
+    f.gesto("burla", [(0.19 * k, rie(k)) for k in range(9)], bucle=True, entra=0.3, mirada=0.5)
     # Cae de rodillas, se vence hacia atrás, da contra el suelo y rebota.
     suelo = {"cuerpo": dict(giro=(86, 0, 4), sitio=(0, tumbado, -4)), "cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (4, 0, 0), "cabeza": (-6, 24, 0), "brazo_a": (-30, 0, -62), "ante_a": (-20, 0, 0), "brazo_b": (-24, 0, 58), "ante_b": (-24, 0, 0),
              "muslo0": (-6, 0, 12), "cana0": (6, 0, 0), "muslo1": (18, 0, -10), "cana1": (-30, 0, 0), "pie0": (-20, 0, 0), "pie1": (-10, 0, 0), **m(boca), **(caida or {})}
