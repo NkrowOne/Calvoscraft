@@ -77,11 +77,18 @@ public final class Parcelas {
 		public Set<String> armas = new TreeSet<>();
 		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
 		public Set<String> aspectos = new TreeSet<>();
+		/** El que ha elegido para cada arma; vacío si no quiere ninguno (ver Aspectos.Hueco). */
+		public Map<String, String> aspectoPuesto = new TreeMap<>();
 		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
 		/** Lo gastada que está cada arma exclusiva: la que se vuelve a entregar sale igual. */
 		public Map<String, Integer> desgaste = new TreeMap<>();
 		public int arreglos;
+		/** Las armas y las mochilas a su nombre, por su número, y cuántas van (ver Personales). */
+		Map<Integer, Personales.Pieza> personales = new TreeMap<>();
+		int personal;
+		/** Los gorros de la Calvomática que se ha puesto: ya son solo suyos (ver Coleccion). */
+		Set<String> gorros = new TreeSet<>();
 		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */
 		public Set<String> feria = new TreeSet<>();
 		/** El complemento que lleva a la espalda, o null. */

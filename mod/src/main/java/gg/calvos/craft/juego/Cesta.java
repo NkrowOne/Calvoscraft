@@ -8,7 +8,7 @@ import java.util.TreeMap;
 /** El recuento semanal de monedas para administradores: en qué se gasta, frente al reparto de referencia, y cuánto gana y gasta cada jugador. El reparto sale de herramientas/pruebas/economia.py. */
 final class Cesta {
 	enum Parte {
-		BASICOS("Básicos", 20, List.of("Comida", "Compras en la armería", "Reparaciones del taller", "Viajes a la tumba")),
+		BASICOS("Básicos", 20, List.of("Comida", "Compras en la armería", "Reparaciones del taller", "Viajes a la tumba", "Recuperaciones de", "Registro de armas")),
 		OCIO("Ocio", 25, List.of("Calvomática", "Tragaperras", "Rueda de la suerte", "Casino", "Premios de", "Bazar", "Instrumentos", "Títulos", "Coctelería")),
 		VIVIENDA("Vivienda", 25, List.of("Parcelas", "Estilos de entrada", "Ambientes de parcela", "Ampliación del baúl", "Bases protegidas", "Compras en el mercado")),
 		LUJO("Lujo", 20, List.of("Armas", "Escudos", "Aspectos", "Mochilas", "Vitrina del taller", "Mejoras del taller", "Grabados del taller", "Pase VIP")),

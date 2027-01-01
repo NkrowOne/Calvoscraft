@@ -81,6 +81,7 @@ import gg.calvos.craft.juego.Paseo;
 import gg.calvos.craft.juego.PiezaBase;
 import gg.calvos.craft.juego.Portales;
 import gg.calvos.craft.juego.Perfil;
+import gg.calvos.craft.juego.Personales;
 import gg.calvos.craft.juego.Peticiones;
 import gg.calvos.craft.juego.Proteccion;
 import gg.calvos.craft.juego.Propio;
@@ -344,6 +345,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Noria.tick(s.overworld());
 			Calvomatica.tick(s);
 			Armas.tick(s);
+			Personales.tick(s);
 			Feria.tick(s);
 			SeCompra.tick(s);
 			Ambientes.tick(s);
@@ -373,6 +375,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Obra.deshacer(j);
 			Mercado.salir(j.getUUID());
 			Armas.salir(j.getUUID());
+			Personales.soltar(j);
 			Feria.salir(j);
 			Recorrido.salir(j.getUUID());
 			Ambientes.salir(j.getUUID());
