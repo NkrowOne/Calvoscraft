@@ -65,6 +65,8 @@ final class Presa extends PathfinderMob implements Enemy {
 	private static final int ABRE = 9, CAE = 27, RUGE = 35;
 	/** Del centro del Cerril a la punta del hocico, que es con lo que choca, y la mitad de lo que mide su frente. */
 	private static final double HOCICO = 2.4, FRENTE = 0.5;
+	/** De su costado a quien ataca, desde dónde no se acerca más: ya lo tiene delante del hocico. */
+	private static final double JUNTO = 1.3;
 	/** Lo que corre al embestir, y lo que tarda en verse dónde está: la pantalla va por detrás. */
 	private static final double VELOZ = 0.82;
 	private static final int RETRASO = 2;
@@ -514,11 +516,14 @@ final class Presa extends PathfinderMob implements Enemy {
 			}
 			return;
 		}
-		if (this.t % 8 == 0) {
+		double d = this.hueco(j);
+		if (this.especie == Especie.JABALI && d < JUNTO) {
+			this.getNavigation().stop();
+			this.mirarA(j.getX(), j.getZ(), 10);
+		} else if (this.t % 8 == 0) {
 			this.getNavigation().moveTo(j, 1);
 		}
 		this.getLookControl().setLookAt(j, 20, 20);
-		double d = this.hueco(j);
 		this.muerde--;
 		if (--this.espera <= 0 && d < 24) {
 			this.turno++;
@@ -681,7 +686,7 @@ final class Presa extends PathfinderMob implements Enemy {
 			}
 			return;
 		}
-		double antes = this.getDeltaMovement().horizontalDistance(), va = lleva > 3 ? this.libre(nivel) : VELOZ;
+		double antes = this.getDeltaMovement().horizontalDistance(), va = this.libre(nivel);
 		this.topa = va < VELOZ ? RETRASO : 0;
 		this.setDeltaMovement(this.rumbo.x * va, this.getDeltaMovement().y, this.rumbo.z * va);
 		this.mirarA(this.getX() + this.rumbo.x, this.getZ() + this.rumbo.z, 90);
