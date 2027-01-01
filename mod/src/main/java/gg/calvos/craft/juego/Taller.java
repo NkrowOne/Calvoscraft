@@ -164,7 +164,7 @@ public final class Taller {
 			return a.escudo() ? "Todavía no has comprado este escudo." : "Todavía no has conseguido esta arma.";
 		}
 		if (Armas.laTiene(j, a)) {
-			return "Está en tu inventario o en tu baúl.";
+			return Expositor.dondeEsta(Expositor.cual(j, a));
 		}
 		Armas.entregar(j, a);
 		Mercado.asentar(j);
@@ -221,6 +221,9 @@ public final class Taller {
 				l.add(canje(j, a.clave(), a.canje()));
 				l.add(boton("calvoscraft:premio_tirada", "&fCápsula de armas", "&7En la Calvomática", 220, orden("/calvomatica armas")));
 			}
+		} else if (Expositor.cual(j, a) != null) {
+			como = "&aEstá " + Expositor.cual(j, a).donde() + ".";
+			l.add(Ventanas.principal(boton("calvoscraft:expositor/vitrina", a.escudo() ? "&fVerlo o recogerlo" : "&fVerla o recogerla", "&7En tu exposición", 220, orden("/exponer ver a" + a.clave()))));
 		} else if (Armas.gastada(j, a)) {
 			como = "&cEstá " + (a.escudo() ? "inutilizado" : "inutilizada") + ". Acude al Taller.";
 			l.add(Ventanas.principal(boton("anvil", "&fMantenimiento en el Taller", "&7Una flecha te guía hasta el Taller", 220, orden("/taller"))));
@@ -361,7 +364,10 @@ public final class Taller {
 		} else {
 			if (o.clase() != Feria.Clase.ESPALDA) {
 				boolean lo = loTiene(j, o);
-				como = lo ? "&7Está en tu inventario o en tu baúl." : "&7No está ni en tu inventario ni en tu baúl.";
+				if (Expositor.cual(j, o) != null) {
+					l.add(Ventanas.principal(boton("calvoscraft:expositor/vitrina", "&fVerlo o recogerlo", "&7En tu exposición", 220, orden("/exponer ver f" + o.clave()))));
+				}
+				como = lo ? "&7" + Expositor.dondeEsta(Expositor.cual(j, o)) : "&7No está ni en tu inventario ni en tu baúl.";
 				if (!lo) {
 					l.add(Ventanas.principal(boton("chest", "&fRecuperarlo", "&7Es gratis", 220, orden("/taller recuperar " + o.clave()))));
 				}
@@ -395,7 +401,7 @@ public final class Taller {
 	/** Le da otra vez uno que ha perdido. */
 	static String devolver(ServerPlayer j, Feria.Objeto o) {
 		if (!Feria.tiene(j.getUUID(), o) || loTiene(j, o)) {
-			return "Está en tu inventario o en tu baúl.";
+			return Expositor.dondeEsta(Expositor.cual(j, o));
 		}
 		String cual = j.getUUID() + o.clave();
 		int ahora = CalvosCraft.servidor().getTickCount(), falta = RECUPERADOS.getOrDefault(cual, ahora) - ahora;

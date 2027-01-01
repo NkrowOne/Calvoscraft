@@ -161,6 +161,7 @@
 	"comida": "comida*, comer, como carne, pan, alimento*, pizz*, vito, hamburguesa*",
 	"inmobiliaria": "inmobiliari*, amparo",
 	"dinero_real": "dinero real, euros, paypal, vip, donar, donacion*, donativo*, rango de pago, rangos de pago, comprar rangos, comprar un rango, comprar el rango, pagar de verdad, con tarjeta",
+	"exponer": "expon*, exposi*, expuest*, exhib*, vitrina*, peana*, expositor*, museo, colgar mi, cuelgo mi",
 	"mueble": "mueble*, silla*, sofa*, mesa, mesas, decora*, estanteria*, cocina, lampara*, adorno*",
 	"sentarse": "sentar*, siento, sentado, sit, asiento*",
 	"musica": "music*, cancion*, disco, discos, tocadiscos, mp3, jukebox",
@@ -1085,6 +1086,10 @@
 {"id": "muebles", "tema": "conseguir muebles",
  "preguntas": ["cómo consigo muebles", "dónde compro una silla", "poner muebles en mi casa", "decorar mi casa", "cómo pongo un sofá", "hay muebles", "comprar decoración"],
  "respuesta": "En el modo creativo de tu parcela, escribe \"/muebles\" y elige los que quieras, gratis. Para tu casa de fuera de la ciudad, Candela los vende en el Mercado: escribe \"/mercado\"."},
+
+{"id": "exponer", "tema": "exponer tus objetos",
+ "preguntas": ["cómo expongo mis armas", "cómo expongo mi espada", "exponer un instrumento en mi parcela", "poner una espada en una vitrina", "colgar mi guitarra en la pared", "hacer un museo en mi parcela", "me pueden quitar lo que tengo expuesto", "recoger un objeto expuesto"],
+ "respuesta": "Escribe \"/exponer\", elige un arma, un instrumento, un juguete o un gorro y colócalo en tu parcela, en una peana, en una vitrina o en la pared. Nadie más puede cogerlo. Para recogerlo, haz clic en él."},
 
 {"id": "sentarse", "tema": "sentarte",
  "preguntas": ["cómo me siento", "sentarme en una silla", "cómo uso el comando para sentarse", "cómo me levanto de la silla"],
