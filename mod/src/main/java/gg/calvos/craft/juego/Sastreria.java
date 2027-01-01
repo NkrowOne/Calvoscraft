@@ -94,7 +94,7 @@ final class Sastreria {
 			if (this.pestanas().size() > PERDIDAS && this.pestana == PERDIDAS) {
 				return this.perdidas().stream().limit(9).map(q -> {
 					Mochila.Aspecto a = Mochila.aspecto(q.objeto());
-					String donde = q.activa() ? "Aún está activa en tu tumba, con lo que lleva dentro. Recógela allí" + (q.espera().isEmpty() ? "." : " o espera " + q.espera() + ".")
+					String donde = q.activa() ? "Esta mochila aún está activa en tu tumba, con lo que lleva dentro: recógela allí."
 						: "Es solo tuya. Se recupera vacía" + (q.tumba() != null ? ": lo que llevaba dentro sigue en tu tumba." : ".");
 					return new Articulo(String.valueOf(q.numero()), "Mochila " + Mochila.TALLAS.get(a.talla()), a.huecos() + " huecos · " + a.color(), 0xFFD66E, donde, Mochila.expuesta(Mochila.crear(a), a, true), "mochila_" + a.estilo() + "_" + a.talla(), a.tela(), false);
 				}).toList();
@@ -158,7 +158,7 @@ final class Sastreria {
 			}
 			if (this.pestana == PERDIDAS) {
 				Personales.Perdida q = this.perdida(a);
-				return List.of(q.activa() ? new Accion(q.espera().isEmpty() ? "Está en tu tumba" : "Está en tu tumba: " + q.espera(), Tono.GRIS, j -> this.contestar(Personales.sigueEnTumba(q)))
+				return List.of(q.activa() ? new Accion(q.espera().isEmpty() ? "Está en tu tumba" : "Disponible en " + q.espera(), Tono.GRIS, j -> this.contestar(Personales.sigueEnTumba()))
 					: this.pagar("Recuperar por ¤" + Texto.numero(q.precio()), "mochila perdida", q.precio(), () -> {
 						this.perdidas = null;
 						return Personales.recuperar(this.jugador, q.numero(), q.precio());

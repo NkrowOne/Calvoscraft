@@ -168,8 +168,13 @@ public final class Personales {
 	static ItemStack comprada(ServerPlayer j, ItemStack i) {
 		if (sirve(i)) {
 			ponerDueno(j, i);
+			contar(j, i, " está en tu inventario y es solo tuya. Si la pierdes, recupérala aquí, en «Mis armas».");
 		}
 		return i;
+	}
+
+	private static void contar(ServerPlayer j, ItemStack i, String que) {
+		j.sendSystemMessage(Texto.aviso("&e" + Toldo.nombre(j, i) + "&f:" + que));
 	}
 
 	/** A partir de ahora es suya. Vale también para una mochila. */
@@ -200,21 +205,21 @@ public final class Personales {
 		}));
 	}
 
-	/** La que se registraría ahora: la de la mano o, si no, la mejor que lleve. Vacío si no hay ninguna. */
-	static ItemStack registrable(ServerPlayer j) {
-		ItemStack mano = j.getMainHandItem();
-		return Obra.activa(j) ? ItemStack.EMPTY : sirve(mano) ? mano : j.getInventory().getNonEquipmentItems().stream().filter(Personales::sirve).min(MEJOR).orElse(ItemStack.EMPTY);
+	/** Las armas corrientes que lleva encima y puede registrar, la mejor primero. */
+	static List<ItemStack> registrables(ServerPlayer j) {
+		return Obra.activa(j) ? List.of() : j.getInventory().getNonEquipmentItems().stream().filter(Personales::sirve).sorted(MEJOR).toList();
 	}
 
 	/** @param cual la que se le ha enseñado @param visto el precio que tenía delante */
 	static String registrar(ServerPlayer j, ItemStack cual, int visto) {
-		if (cual.isEmpty() || registrable(j) != cual || precio(cual) != visto) {
+		if (registrables(j).stream().noneMatch(i -> i == cual) || precio(cual) != visto) {
 			return "Ya no llevas esa arma.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), visto, "Registro de armas")) {
 			return Compras.faltan(j, visto);
 		}
 		ponerDueno(j, cual);
+		contar(j, cual, " es solo tuya y nadie más puede cogerla. Si la pierdes, recupérala aquí, en «Mis armas».");
 		Mercado.asentar(j);
 		Compras.sonar(j, true);
 		return "Registrada. Ya es solo tuya.";
@@ -292,6 +297,12 @@ public final class Personales {
 		return otra;
 	}
 
+	/** Las armas a su nombre que lleva encima o tiene en el baúl, la mejor primero. */
+	static List<ItemStack> suyas(ServerPlayer j) {
+		Set<Integer> lleva = lleva(j);
+		return Parcelas.cuenta(j.getUUID()).personales.entrySet().stream().filter(e -> lleva.contains(e.getKey())).map(e -> e.getValue().visto()).filter(i -> !i.isEmpty() && !Mochila.es(i)).sorted(MEJOR).map(Personales::limpia).toList();
+	}
+
 	/** Las armas que no lleva encima ni tiene en el baúl, la mejor primero. */
 	static List<Perdida> armas(ServerPlayer j) {
 		return perdidas(j, i -> !Mochila.es(i));
@@ -307,9 +318,8 @@ public final class Personales {
 	}
 
 	/** Por qué no se le da todavía. */
-	static String sigueEnTumba(Perdida q) {
-		String falta = q.espera();
-		return (q.mochila() ? "Esta mochila" : "Esta arma") + " aún está activa en tu tumba. " + (falta.isEmpty() ? "Recógela allí." : "Recógela allí o vuelve en " + falta + ".");
+	static String sigueEnTumba() {
+		return "Aún está activa en tu tumba.";
 	}
 
 	/** Le da otra igual, y la anterior deja de valer. @param visto el precio que tenía delante */
@@ -319,7 +329,7 @@ public final class Personales {
 			return "Ya la tienes: mira en tu inventario o en tu baúl.";
 		}
 		if (q.activa()) {
-			return sigueEnTumba(q);
+			return sigueEnTumba();
 		}
 		boolean puesta = q.mochila() && j.getInventory().getItem(Mochila.PUESTA).isEmpty();
 		if (!puesta && Mercado.lleno(j)) {
@@ -339,6 +349,7 @@ public final class Personales {
 		} else {
 			j.getInventory().add(i);
 		}
+		contar(j, i, puesta ? " la llevas puesta." : " está en tu inventario.");
 		limpiarTumbas(j);
 		Mercado.asentar(j);
 		Compras.sonar(j, true);
@@ -451,7 +462,7 @@ public final class Personales {
 		String tienda = mochila ? "Sastrería" : "Armería", orden = mochila ? "/sastreria" : "/armeria";
 		Consumer<String> decir = t -> j.sendSystemMessage(Texto.aviso("").append(i.getHoverName().copy()).append(Texto.de(t)));
 		if (repetida) {
-			decir.accept(" &fha desaparecido: su dueño ya la ha recuperado en la " + tienda + "." + (mochila ? " Te quedas con lo que llevaba dentro." : ""));
+			decir.accept(" &fha desaparecido: " + (de.equals(j.getUUID()) ? "ya recuperaste otra" : "su dueño ya ha recuperado otra") + " en la " + tienda + "." + (mochila ? " Te quedas con lo que llevaba dentro." : ""));
 			return;
 		}
 		decir.accept(" &fes de &e" + Parcelas.nombre(de) + "&f y ha vuelto a la " + tienda + "." + (mochila ? " Te quedas con lo que llevaba dentro." : ""));
