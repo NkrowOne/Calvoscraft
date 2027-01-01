@@ -61,7 +61,7 @@ public final class Cuentas {
 	}
 
 	/** La cuenta de Bedrock unida a esta de Java, o null. */
-	private static UUID bedrock(UUID java) {
+	static UUID bedrock(UUID java) {
 		for (Map.Entry<UUID, Java> e : UNIDAS.entrySet()) {
 			if (e.getValue().id().equals(java)) {
 				return e.getKey();
@@ -199,6 +199,7 @@ public final class Cuentas {
 		Vinculos.unir(j.getUUID(), c.java, c.nombre);
 		Recorrido.unir(j.getUUID(), c.java);
 		Amistades.trasladar(j.getUUID(), c.java);
+		Invitados.trasladar(j.getUUID(), c.java);
 		CalvosCraft.LOG.info("Cuentas unidas: {} ({}) juega como {} ({})", suyo, j.getUUID(), c.nombre, c.java);
 		ServerPlayer enJava = CalvosCraft.servidor().getPlayerList().getPlayer(c.java);
 		if (enJava != null) {

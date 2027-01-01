@@ -33,8 +33,10 @@ def hueco(l, x, y):
 def ficha_objeto():
     """La tarjeta de un objeto en la lista: su hueco y, al lado, sitio para el nombre."""
     l = Lienzo(0, 0, 54, 18)
-    l.caja(0.6, 0.6, 52.8, 16.8, 3.4, CARTA2)
-    l.caja(0.6, 0.6, 17.6, 16.8, 3.4, (13, 20, 38))
+    l.caja(0.6, 0.6, 52.8, 16.8, 6, CARTA2)
+    # Por la izquierda, la esquina de la tarjeta; por la derecha, una más cerrada.
+    l.caja(0.6, 0.6, 14, 16.8, 6, (13, 20, 38))
+    l.caja(3.2, 0.6, 15, 16.8, 3.4, (13, 20, 38))
     return velo(l.lista())
 
 
@@ -109,8 +111,8 @@ def flechas(x1, x2, y, r):
     x0 = int(x1) - 1
     l = Lienzo(x0, int(y) - 1, int(x2 + 2 * r) + 3 - x0, int(2 * r) + 3)
     for x, d in ((x1 + r, -1), (x2 + r, 1)):
-        l.disco(x, y + r, r, LINEA)
-        l.disco(x, y + r, r - 0.7, CARTA2)
+        l.caja(x - r, y, 2 * r, 2 * r, 6, LINEA)
+        l.caja(x - r + 0.7, y + 0.7, 2 * r - 1.4, 2 * r - 1.4, 5.3, CARTA2)
         l.trazo([(x - 1.2 * d, y + r - 2.6), (x + 1.4 * d, y + r), (x - 1.2 * d, y + r + 2.6)], 1.2, BLANCO)
     return velo(l.lista()), x0, int(y) - 1
 

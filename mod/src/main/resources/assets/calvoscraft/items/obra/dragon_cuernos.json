@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"calvoscraft:item/obra/dragon_cuernos"}}
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":"gui","model":{"type":"minecraft:model","model":"calvoscraft:item/icono/obra/dragon_cuernos"}}],"fallback":{"type":"minecraft:model","model":"calvoscraft:item/obra/dragon_cuernos"}}}

@@ -76,6 +76,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Carga {
 	static final String ETIQUETA = "cc_carga";
+	private static final String MOTIVO = "Globo de carga";
 	private static final int SEGUNDO = 20, MINUTO = 60 * SEGUNDO;
 	/** Para probarlo sin esperar: los minutos de {@link #MARGEN}. Con esto puesto, los de {@link #cada} pasan a ser segundos. */
 	private static final Integer PRUEBA = Integer.getInteger("calvoscraft.globo");
@@ -86,8 +87,12 @@ public final class Carga {
 	private static final int RECOGIDA = 2 * MINUTO;
 	private static final int OTRO_INTENTO = 5 * MINUTO;
 	private static final int INTENTOS = 60;
-	/** Para quien abre el cofre y para cada uno que ha peleado con los guardias. */
+	/** Para quien ayuda a vencer a los guardias, una vez al día y aparte del máximo de los juegos. */
+	static final int PREMIO = 300;
+	/** Para quien abre el cofre o ha peleado, las demás veces. */
 	private static final int MONEDAS = 100;
+	/** Cuánto daño hay que haberles hecho, entre todos ellos, para el premio. Con vencer a uno también basta. */
+	private static final float AYUDA = 15;
 	private static final int GUARDIAS = 4;
 	/** Los puntos que se miran alrededor de la cesta. */
 	private static final int RONDA = 16;
@@ -119,8 +124,8 @@ public final class Carga {
 	/** Cuánto ha subido, o -1 si está posado. */
 	private static int sube = -1;
 	private static final List<Entity> SOBRAN = new ArrayList<>();
-	/** Quienes han herido a algún guardia del que está ahora. */
-	private static final Set<UUID> PELEAN = new HashSet<>();
+	/** Quienes han herido a algún guardia del que está ahora, y cuánto daño les han hecho. */
+	private static final Map<UUID, Float> PELEAN = new HashMap<>();
 	/** Quienes han pedido el camino al que está ahora. */
 	private static final Set<UUID> VAN = new HashSet<>();
 
@@ -130,7 +135,13 @@ public final class Carga {
 	public static void registrar() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victima, fuente, base, dano, bloqueado) -> {
 			if (dano > 0 && fuente.getEntity() instanceof ServerPlayer j && victima.entityTags().contains(ETIQUETA)) {
-				PELEAN.add(j.getUUID());
+				PELEAN.merge(j.getUUID(), dano, Float::sum);
+			}
+		});
+		// El golpe que lo vence no pasa por AFTER_DAMAGE.
+		ServerLivingEntityEvents.AFTER_DEATH.register((victima, fuente) -> {
+			if (fuente.getEntity() instanceof ServerPlayer j && victima.entityTags().contains(ETIQUETA)) {
+				PELEAN.merge(j.getUUID(), AYUDA, Float::sum);
 			}
 		});
 		// Los guardias que quedaron en una zona sin cargar cuando se fue el globo.
@@ -218,7 +229,7 @@ public final class Carga {
 
 	/** Cómo ha acabado: solo a quienes iban a por él. */
 	private static void decir(UUID menos, String texto) {
-		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", texto), j -> !j.getUUID().equals(menos) && (VAN.contains(j.getUUID()) || PELEAN.contains(j.getUUID())));
+		Notificaciones.aTodos(Notificaciones.Tipo.EVENTOS, Texto.destacado("evento", texto), j -> !j.getUUID().equals(menos) && (VAN.contains(j.getUUID()) || PELEAN.containsKey(j.getUUID())));
 	}
 
 	// --- Cuándo -------------------------------------------------------------------------------------------
@@ -433,7 +444,7 @@ public final class Carga {
 	}
 
 	private static void avisar(ServerPlayer j) {
-		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. " + (Marcador.cabe(j.getUUID(), MONEDAS) < MONEDAS ? "" : "&e¤" + MONEDAS + " &fpara cada participante. "));
+		var linea = Texto.destacado("evento", "&f&lUn globo de carga &fha aterrizado al &e" + rumbo() + " &fde la ciudad. Vence a los guardias y abre el cofre para conseguir la carga. " + (primero(j.getUUID()) ? "&e¤" + PREMIO + " &fpara cada uno que ayude a vencerlos. " : Marcador.cabe(j.getUUID(), MONEDAS) < MONEDAS ? "" : "&e¤" + MONEDAS + " &fpara cada participante. "));
 		j.sendSystemMessage(linea.append(Texto.boton("&a[Ver el camino]", "/globo", "&fTe indica por dónde ir")));
 		if (Notificaciones.quiere(j, Notificaciones.Tipo.EVENTOS)) {
 			Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
@@ -538,10 +549,10 @@ public final class Carga {
 		if (!abierto) {
 			abierto = true;
 			falta = RECOGIDA;
-			int cobra = Marcador.carga(j.getUUID(), MONEDAS);
+			int cobra = cobrar(j.getUUID());
 			j.level().getEntitiesOfClass(ServerPlayer.class, new AABB(sitio).inflate(48), x -> !x.isSpectator()).forEach(x -> {
 				Semana.sumar(x, "globo", 1);
-				int suyo = x != j && PELEAN.contains(x.getUUID()) ? Marcador.carga(x.getUUID(), MONEDAS) : 0;
+				int suyo = x != j && PELEAN.containsKey(x.getUUID()) ? cobrar(x.getUUID()) : 0;
 				if (suyo > 0) {
 					x.sendSystemMessage(Texto.aviso("&aHas ayudado a conseguir la carga del globo. &e+¤" + suyo));
 				}
@@ -552,6 +563,21 @@ public final class Carga {
 			CalvosCraft.LOG.info("{} abre el globo de carga y se lleva {} monedas", j.getGameProfile().name(), cobra);
 		}
 		return true;
+	}
+
+	/** Si hoy no ha cobrado aún el premio. */
+	private static boolean primero(UUID id) {
+		return Parcelas.cuenta(id).diaGlobo != Economia.hoy();
+	}
+
+	/** Su parte, si ha ayudado a conseguir la carga o ha abierto el cofre. @return lo que cobra */
+	private static int cobrar(UUID id) {
+		if (!primero(id) || PELEAN.getOrDefault(id, 0F) < AYUDA) {
+			return Marcador.sumar(id, MONEDAS, MOTIVO);
+		}
+		Parcelas.cambiar(id, c -> c.diaGlobo = Economia.hoy());
+		Parcelas.repartir(Map.of(id, PREMIO), MOTIVO);
+		return PREMIO;
 	}
 
 	/** {@code /globo} */

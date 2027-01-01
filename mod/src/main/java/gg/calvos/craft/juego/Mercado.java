@@ -860,7 +860,7 @@ public final class Mercado {
 				if (this.dibujado && v.equals(this.armado) && n / 9 < 2) {
 					// El botón que pide el segundo clic también se puede pulsar. Bajo el tercer estante ya no hay casillas.
 					int x = Toldo.confirma(n % 9), primera = (x - 7) / 18;
-					this.boton(PRIMERO + n / 9 * PASO + 9 + primera, (x + Toldo.CONFIRMA - 8) / 18 - primera + 1, 1, icono(Items.EMERALD, notas.getFirst()), pulsa, x, n / 9 * 36 + 52.4, Toldo.CONFIRMA, 9.4);
+					this.boton(PRIMERO + n / 9 * PASO + 9 + primera, (x + Toldo.CONFIRMA - 8) / 18 - primera + 1, 1, icono(Items.EMERALD, notas.getFirst()), pulsa, x + 0.4, n / 9 * 36 + 52.4, Toldo.CONFIRMA - 0.8, 10.2);
 				}
 				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, pulsa);
 			}

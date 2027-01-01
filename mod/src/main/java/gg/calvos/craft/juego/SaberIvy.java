@@ -31,7 +31,7 @@ final class SaberIvy {
 	private static final double SEGURA = 0.60, DUDOSA = 0.42;
 	private static final int PALABRAS = 5;
 
-	record Tema(String id, String nombre, boolean cortesia, List<Set<String>> ejemplos, Set<String> todo, List<String> java, List<String> bedrock) {
+	record Tema(String id, String nombre, boolean cortesia, boolean suyo, List<Set<String>> ejemplos, Set<String> todo, List<String> java, List<String> bedrock) {
 	}
 
 	/** @param seguro si es la respuesta, y no solo algo parecido */
@@ -47,6 +47,8 @@ final class SaberIvy {
 	private final Set<String> flojas = new HashSet<>();
 	/** Palabras que se parecen a otras, pero no son erratas. */
 	private final Set<String> corrientes = new HashSet<>();
+	/** Así empieza quien le habla a ella de ella o de su vida: «¿sigues siendo…?» no pregunta por las sillas. */
+	private final Pattern aElla;
 	private final Set<String> conocidas = new HashSet<>();
 	private final Map<String, Double> peso = new HashMap<>();
 	private final double raro;
@@ -58,6 +60,7 @@ final class SaberIvy {
 		this.vacias.addAll(List.of(o.get("vacias").getAsString().split(" ")));
 		this.flojas.addAll(List.of(o.get("flojas").getAsString().split(" ")));
 		this.corrientes.addAll(List.of(o.get("corrientes").getAsString().split(" ")));
+		this.aElla = Pattern.compile("(?:(?:oye|hola|ivy|ivi|y|pero|tu|q|que) )*?" + o.get("a_ella").getAsString());
 		for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("vocabulario").entrySet()) {
 			for (String f : e.getValue().getAsString().split(", *")) {
 				if (f.endsWith("*")) {
@@ -82,7 +85,7 @@ final class SaberIvy {
 				todo.addAll(s);
 			}
 			todo.forEach(c -> veces.merge(c, 1, Integer::sum));
-			this.temas.add(new Tema(t.get("id").getAsString(), t.get("tema").getAsString(), t.has("cortesia"), ejemplos, todo, java, bedrock));
+			this.temas.add(new Tema(t.get("id").getAsString(), t.get("tema").getAsString(), t.has("cortesia"), t.has("suyo") || t.has("cortesia"), ejemplos, todo, java, bedrock));
 		}
 		veces.forEach((c, n) -> this.peso.put(c, Math.log(1 + (double) this.temas.size() / n)));
 		this.raro = Math.log(1 + this.temas.size() / 6.0);
@@ -259,7 +262,11 @@ final class SaberIvy {
 			return List.of();
 		}
 		List<Hallazgo> l = new ArrayList<>();
+		boolean aElla = this.aElla.matcher(normalizar(pregunta)).matches();
 		for (Tema t : this.temas) {
+			if (aElla && !t.suyo) {
+				continue;
+			}
 			double suyo = q.stream().filter(t.todo::contains).mapToDouble(c -> this.peso.getOrDefault(c, 0.0)).sum();
 			double mejor = 0;
 			for (Set<String> e : t.ejemplos) {

@@ -77,11 +77,18 @@ public final class Parcelas {
 		public Set<String> armas = new TreeSet<>();
 		/** Los aspectos que ha comprado para armas corrientes (ver Aspectos). */
 		public Set<String> aspectos = new TreeSet<>();
+		/** El que ha elegido para cada arma; vacío si no quiere ninguno (ver Aspectos.Hueco). */
+		public Map<String, String> aspectoPuesto = new TreeMap<>();
 		public Map<String, Integer> ejemplares = new TreeMap<>();
 		public Map<String, Integer> victorias = new TreeMap<>();
 		/** Lo gastada que está cada arma exclusiva: la que se vuelve a entregar sale igual. */
 		public Map<String, Integer> desgaste = new TreeMap<>();
 		public int arreglos;
+		/** Las armas y las mochilas a su nombre, por su número, y cuántas van (ver Personales). */
+		Map<Integer, Personales.Pieza> personales = new TreeMap<>();
+		int personal;
+		/** Los gorros de la Calvomática que se ha puesto: ya son solo suyos (ver Coleccion). */
+		Set<String> gorros = new TreeSet<>();
 		/** Los instrumentos y objetos de feria que ha conseguido (ver Feria). */
 		public Set<String> feria = new TreeSet<>();
 		/** El complemento que lleva a la espalda, o null. */
@@ -133,6 +140,10 @@ public final class Parcelas {
 		public Map<String, Integer> baile = new TreeMap<>();
 		public int fotos;
 		public long diaFotos;
+		/** De las contrarreloj: su mejor tiempo en cada recorrido, en milésimas de segundo, las medallas que ha cobrado en cada uno y el último día que terminó una (ver Contrarreloj). */
+		Map<String, Integer> crono = new TreeMap<>();
+		Map<String, Integer> cronoMedallas = new TreeMap<>();
+		long diaCrono;
 		/** Las últimas fotos en las que ha salido (ver Fotomaton). */
 		List<Fotomaton.Foto> susFotos = new ArrayList<>();
 		/** Lo que ha hecho desde siempre y Minecraft no cuenta: partidas, ventas, misiones… */
@@ -151,6 +162,8 @@ public final class Parcelas {
 		public String mision;
 		/** El último capítulo de la historia semanal del que ya sabe (ver Serie). */
 		int serieAvisado;
+		/** La última fiesta que se le ha anunciado: «carnaval2027» (ver Fiestas). */
+		String fiestaAvisada;
 		public int paso;
 		public int base;
 		public int avance;
@@ -181,13 +194,17 @@ public final class Parcelas {
 		public Set<String> sitios = new TreeSet<>();
 		/** Cuántas tiradas gratis ha recibido por las clases que conoce. */
 		public int mundoPremios;
-		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones, cabecillas y tesoros. */
+		/** Lo cobrado en {@link #diaLibre} por lo que se repite fuera de la ciudad: construcciones y cabecillas. */
 		public int libre;
 		public long diaLibre;
-		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, y hasta cuándo (ver Tesoros). */
+		/** El día de su último mapa del tesoro, adónde lleva el que tiene, o null, hasta cuándo y cuántos lo guardan (ver Tesoros). */
 		public long diaTesoro;
 		public Sitio tesoro;
 		public long tesoroHasta;
+		public int tesoroGuardianes;
+		/** El último día que cobró el premio grande del globo de carga y el de Los esbirros (ver Carga y Juegos). */
+		public long diaGlobo;
+		public long diaEsbirros;
 		/** El día de su último rumor y el que está siguiendo, o null (ver Rumores). De cada mazmorra, el día en que cobró por vencer a su jefe (ver JefeMazmorra). */
 		public long diaRumor;
 		public Rumores.Rumor rumor;
@@ -259,6 +276,13 @@ public final class Parcelas {
 		int activo = -1;
 		/** El momento de su primera entrada, en milisegundos, o 0 si aún no se ha mirado (ver Antiguedad). */
 		long alta;
+		/** Quién le habló del servidor, o null, si ya se ha cobrado por ello y si se le ha preguntado al entrar; y a quiénes ha traído, con el momento en que cobró por cada uno, o 0. Los teléfonos de lata, un bit por color: ganados y recibidos (ver Invitados). */
+		UUID invitador;
+		boolean invitadorPagado;
+		boolean invitadoPreguntado;
+		Map<UUID, Long> invitados = new HashMap<>();
+		int latas;
+		int latasDadas;
 		/** Lo que ha entregado a otros jugadores menos lo que ha recibido de ellos (ver Traspasos). */
 		int entregadas;
 		/** Lo que ha pagado y lo que ha cobrado por artículos y encargos de otros jugadores en {@link #diaTratos} (ver Traspasos). */

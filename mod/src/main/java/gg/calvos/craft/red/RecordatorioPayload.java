@@ -9,7 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * El recordatorio de «Mi perfil» poco después de entrar (juego/Recordatorio): un tablón al lado del minimapa, con una nota por asunto pendiente y la tecla que abre el menú.
+ * El recordatorio de «Mi perfil» poco después de entrar (juego/Recordatorio): una tarjeta al lado del minimapa, con un asunto pendiente cada vez y la tecla que abre el menú.
  *
  * @param notas de una a tres, primero la más importante
  * @param mas los asuntos que no caben

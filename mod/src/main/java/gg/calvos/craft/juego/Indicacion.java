@@ -18,7 +18,8 @@ public final class Indicacion {
 	static final String PUNTO = "descubre";
 	/** Las tiendas y los lugares cuyo dibujo tiene otro nombre. */
 	private static final Map<String, String> LUGARES = Map.ofEntries(Map.entry("inmobiliaria", "venta"), Map.entry("paqueteria", "paquetes"), Map.entry("suerte", "ruleta"),
-		Map.entry("podio", "clasificacion"), Map.entry("laureada", "concurso"), Map.entry("descartada", "calvomatica"));
+		Map.entry("podio", "clasificacion"), Map.entry("laureada", "concurso"), Map.entry("descartada", "calvomatica"),
+		Map.entry("tejados", "juego_contrarreloj"), Map.entry("rio", "juego_contrarreloj"));
 	/** Los sitios de las misiones, por su rótulo. */
 	private static final Map<String, String> SITIOS = Map.ofEntries(Map.entry("NORIA", "noria"), Map.entry("TORRE CALVA", "torre"), Map.entry("SALA DE FIESTAS", "fiesta"),
 		Map.entry("PELUQUERÍA (CERRADA)", "peluqueria"), Map.entry("MUSICALVOS", "instrumentos"), Map.entry("MUSEO DEL PEINE", "museo"), Map.entry("LIBRERÍA", "libro"),

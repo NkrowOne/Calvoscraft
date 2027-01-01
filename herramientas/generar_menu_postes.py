@@ -60,9 +60,9 @@ def destinos(postes):
         senal(l, m)
         if m["id"] in SITIOS:
             x, y, w = hueco(m)
-            l.caja(x, y + 0.8, w, ALTO, 5, SOMBRA)
-            l.caja(x, y, w, ALTO, 5, CARTA2)
-            l.caja(x + 0.7, y + 0.7, w - 1.4, ALTO - 1.4, 4.4, CARTA)
+            l.caja(x, y + 0.8, w, ALTO, 6, SOMBRA)
+            l.caja(x, y, w, ALTO, 6, CARTA2)
+            l.caja(x + 0.7, y + 0.7, w - 1.4, ALTO - 1.4, 5.3, CARTA)
             celda(l, m, x, y, w)
     l.texto("Barrio de las Artes", 100, 134.8, 6.6, BLANCO)
     return l.lista()
@@ -75,10 +75,10 @@ def cerca(postes):
     for m in postes:
         senal(l, m)
     for n, y in enumerate(CERCA):
-        l.caja(97.5, y + 0.8, 73.5, ALTO, 5, SOMBRA)
-        l.caja(97.5, y, 73.5, ALTO, 5, CARTA2 if n else ORO)
+        l.caja(97.5, y + 0.8, 73.5, ALTO, 6, SOMBRA)
+        l.caja(97.5, y, 73.5, ALTO, 6, CARTA2 if n else ORO)
         g = 1 if n == 0 else 0.7
-        l.caja(97.5 + g, y + g, 73.5 - 2 * g, ALTO - 2 * g, 4.2, CARTA)
+        l.caja(97.5 + g, y + g, 73.5 - 2 * g, ALTO - 2 * g, 6 - g, CARTA)
     l.texto("Más lejos", 100, 134.8, 6.6, BLANCO)
     return l.lista()
 
@@ -105,8 +105,8 @@ def marco(m):
     """Su nombre, con el borde dorado."""
     x, y, w = hueco(m)
     l = Lienzo(int(x), int(y), round(w) + 2, 18)
-    l.caja(x, y, w, ALTO, 5, ORO)
-    l.caja(x + 1, y + 1, w - 2, ALTO - 2, 4, CARTA)
+    l.caja(x, y, w, ALTO, 6, ORO)
+    l.caja(x + 1, y + 1, w - 2, ALTO - 2, 5, CARTA)
     celda(l, m, x, y, w)
     return l.lista()
 
