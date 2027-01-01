@@ -142,8 +142,11 @@ public final class Trompeta {
 		return false;
 	}
 
-	/** El clic en ese vecino o en su mostrador con la trompeta en la mano: es una nota más, y no una visita a su tienda. @return si la ha tocado */
+	/** El clic en ese vecino o en su mostrador con la trompeta en la mano, o en Lola mientras se prueba un instrumento: es una nota más, y no una visita a su tienda. @return si la ha tocado */
 	static boolean toca(ServerPlayer j, String vecino) {
+		if (vecino.equals(Instrumentos.QUIEN)) {
+			return Prueba.toca(j);
+		}
 		Encargo e = ENCARGOS.get(j.getUUID());
 		if (e == null) {
 			return false;
@@ -159,7 +162,7 @@ public final class Trompeta {
 	/** El clic en el mostrador de una tienda: vale lo mismo que en quien la atiende. @return si ya está atendido */
 	static boolean mostrador(ServerPlayer j, String puesto) {
 		return switch (puesto) {
-			case Instrumentos.CLAVE -> Sesion.iniciada(j) && hablar(j, Instrumentos.QUIEN);
+			case Instrumentos.CLAVE -> toca(j, Instrumentos.QUIEN) || Sesion.iniciada(j) && hablar(j, Instrumentos.QUIEN);
 			case Comida.CLAVE -> toca(j, Comida.QUIEN);
 			case Bazar.CLAVE -> toca(j, Bazar.QUIEN);
 			default -> false;
