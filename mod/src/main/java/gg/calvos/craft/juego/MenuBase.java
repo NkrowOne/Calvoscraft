@@ -162,7 +162,8 @@ final class MenuBase {
 				: boton("calvoscraft:base/icono_atril", "&a&lConseguir un Centinela", coste(Bases.precio(j.getUUID(), PiezaBase.Cual.ATRIL)) + " &7en la Armería", ANCHO, orden("/armeria"))));
 		}
 		for (Bases.Base b : d.bases) {
-			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
+			String ataque = Formularios.usa(j) ? Asedio.ataque(b) : null;
+			botones.add(boton("filled_map", "&fBase " + numero(b) + " &7· &e" + b.x + ", " + b.z, ataque != null ? ataque : "&7Torretas, flechas y protección", ANCHO, orden("/base ver " + numero(b))));
 		}
 		String explica = d.bases.isEmpty()
 			? "&fColoca un Centinela en el mundo salvaje. Protege 48 × 48 bloques a su alrededor, de arriba abajo: solo tú y tus amigos podréis construir, romper y abrir cofres." + (d.atriles == 0 ? "\n&aEl primero es gratis. &7Los siguientes cuestan ¤" + Texto.numero(Bases.PRECIO) : "")
@@ -195,6 +196,10 @@ final class MenuBase {
 		String nota = d.flechas == 0 && !b.torretas.isEmpty() ? "&cTus torretas no tienen flechas."
 			: b.torretas.isEmpty() ? "&fUna torreta dispara a los monstruos y a los intrusos que entran en tu base. Nunca a ti ni a tus amigos."
 			: "&fHaz clic en una torreta para cambiar a quién dispara.";
+		String ataque = Formularios.usa(j) ? Asedio.ataque(b) : null;
+		if (ataque != null) {
+			nota = ataque + ".\n" + nota;
+		}
 		abrir(
 			j, "&lBase " + n, true, DialogAction.CLOSE,
 			List.of(cifras(new Cifra("Torretas", b.torretas.size() + " de " + Bases.TORRETAS), new Cifra("Flechas", Texto.numero(d.flechas)), new Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas))), texto(nota)),

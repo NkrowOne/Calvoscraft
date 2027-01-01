@@ -164,7 +164,23 @@ abstract class Botonera extends ChestMenu {
 		return null;
 	}
 
+	/** En Bedrock, la figura de la cabecera, como en {@link Titulos}, o null si se sabe por el título. */
+	protected String figura() {
+		return null;
+	}
+
+	/** En Bedrock, cómo se ve si no es una lista, o null. */
+	protected Aspecto aspecto(String frase) {
+		return null;
+	}
+
 	private void enviar(String frase) {
+		Aspecto a = this.aspecto(frase);
+		if (a != null) {
+			a.mandar(() -> this.stillValid(this.jugador), () -> {
+			});
+			return;
+		}
 		StringBuilder texto = new StringBuilder(Formularios.texto(this.jugador, Texto.de("&f" + frase)));
 		List<Formularios.Boton> botones = new ArrayList<>(), ultimos = new ArrayList<>();
 		for (int n = 0; n < HUECOS; n++) {
@@ -190,7 +206,7 @@ abstract class Botonera extends ChestMenu {
 			}
 		}
 		botones.addAll(ultimos);
-		Formularios.lista(this.jugador, this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
+		Formularios.lista(this.jugador, this.figura(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), () -> {
 		});
 	}
 

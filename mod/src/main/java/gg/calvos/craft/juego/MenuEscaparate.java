@@ -9,9 +9,7 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -50,17 +48,16 @@ abstract class MenuEscaparate extends Botonera {
 
 	enum Tono { ORO, VERDE, GRIS, AZUL }
 
-	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. @param icono el que lleva en la lista de Bedrock, o null para el del propio artículo */
-	record Accion(String texto, Tono tono, String icono, Consumer<ServerPlayer> hacer) {
+	/** Un botón de abajo. El primero va a todo lo ancho; si no hay más, también a todo lo alto. */
+	record Accion(String texto, Tono tono, Consumer<ServerPlayer> hacer) {
 	}
 
 	protected int pestana;
 	private String elegido;
 	private String armado;
 	private int paso;
-	/** En Bedrock: si está eligiendo el color, y el dibujo de los botones que no son un artículo. */
+	/** En Bedrock: si está eligiendo el color. */
 	private boolean colores;
-	private final Map<Integer, String> imagenes = new HashMap<>();
 	private final ResolvableProfile cara;
 
 	protected MenuEscaparate(int id, Inventory inventario, ServerPlayer j, int pestana, String elegido) {
@@ -286,76 +283,53 @@ abstract class MenuEscaparate extends Botonera {
 		}
 	}
 
-	/** En Bedrock: la sección entera o, si se ha tocado un artículo, lo que es y lo que se puede hacer con él. */
-	private void enLista() {
-		this.imagenes.clear();
-		int n = 0;
+	/** En Bedrock: los mismos artículos y botones, con la ficha de cada uno. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		Aspecto l = Aspecto.tienda(this.jugador, this.puesto(), this.nombre(), frase);
+		for (int k = 0; k < this.pestanas().size(); k++) {
+			int cual = k;
+			l.pestana(this.pestanas().get(k), k == this.pestana, () -> this.irA(cual));
+		}
 		if (this.colores) {
+			int n = 0;
 			for (String color : Mochila.COLORES.keySet()) {
-				int cual = n;
-				this.boton(n++, 1, 1, this.color(color, cual), x -> {
+				int cual = n++;
+				l.directo(Formularios.imagen(this.jugador, this.color(color, cual)), Character.toUpperCase(color.charAt(0)) + color.substring(1), () -> {
 					this.colores = false;
 					this.tenir(cual);
 				});
 			}
-			return;
+			return l;
 		}
-		if (this.elegido == null) {
-			for (int k = 0; k < this.pestanas().size(); k++) {
-				if (k != this.pestana) {
-					int cual = k;
-					this.boton(n++, 1, 1, this.seccion(k), x -> this.irA(cual));
-				}
+		Articulo elegido = this.elegido();
+		for (Articulo a : this.articulos()) {
+			int precio = this.cuesta(a);
+			List<Component> que = new ArrayList<>(List.of(Component.literal(a.tipo).withColor(a.color)));
+			if (!a.que.isEmpty()) {
+				que.add(linea("&7" + a.que));
 			}
-			for (Articulo a : this.articulos()) {
-				this.escaparate(n++, limpio(a), List.of(linea(this.precio(a))), x -> this.elegir(a.clave));
+			List<Aspecto.Toque> toques = new ArrayList<>();
+			for (Accion x : this.acciones(a)) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.valueOf(x.tono.name()), x.texto, () -> {
+					if (!a.clave.equals(this.elegido)) {
+						this.elegido = a.clave;
+						this.armado = null;
+					}
+					x.hacer.accept(this.jugador);
+				}));
 			}
-			return;
-		}
-		Articulo a = this.elegido();
-		this.poner(n++, a.que.isEmpty() ? icono(Items.PAPER, "&f&l" + a.nombre, "&7" + a.tipo) : icono(Items.PAPER, "&f&l" + a.nombre, "&7" + a.tipo, "&f" + a.que));
-		for (Accion x : this.acciones(a)) {
-			String texto = (x.tono == Tono.GRIS ? "&7" : x.tono == Tono.ORO ? "&a&l" : "&f") + x.texto;
-			ItemStack i = x.icono == null ? limpio(a) : new ItemStack(Items.PAPER);
-			i.set(DataComponents.CUSTOM_NAME, linea(texto));
-			i.setCount(1);
-			if (x.icono != null) {
-				this.imagenes.put(n, Formularios.imagen(x.icono));
+			if (this.tinte() >= 0 && toques.size() < 3) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Cambiar el color", () -> {
+					this.elegido = a.clave;
+					this.colores = true;
+					this.contestar("Elige un color.");
+				}));
 			}
-			this.boton(n++, 1, 1, i, x.hacer);
+			String detalle = this.rebajado(a) ? "Antes, ¤" + Texto.numero(this.antes(a)) : this.detalle(a);
+			l.articulo(a.icono, a.nombre + (detalle.isEmpty() ? "" : "\n" + detalle), Math.max(0, precio), a.suyo ? "Tuyo" : precio == 0 ? "Premio" : null, a.suyo || precio <= this.tengo(), que, toques, a.clave.equals(elegido.clave));
 		}
-		if (this.tinte() >= 0) {
-			String color = List.copyOf(Mochila.COLORES.keySet()).get(this.tinte());
-			this.boton(n++, 1, 1, icono(Items.DYE.pick(Mochila.TINTES.get(color)), "&fColor: &e" + color, "&7Toca para cambiarlo"), x -> {
-				this.colores = true;
-				this.contestar("Elige un color.");
-			});
-		}
-		this.boton(n, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irA(this.pestana));
-	}
-
-	/** El botón de otra sección, con el primero de sus artículos por dibujo. */
-	private ItemStack seccion(int k) {
-		int antes = this.pestana;
-		this.pestana = k;
-		ItemStack i = limpio(this.articulos().getFirst());
-		this.pestana = antes;
-		i.setCount(1);
-		i.set(DataComponents.CUSTOM_NAME, linea("&e" + this.pestanas().get(k)));
-		return i;
-	}
-
-	/** El objeto con el nombre que lleva en la tienda y sin su descripción. */
-	private static ItemStack limpio(Articulo a) {
-		ItemStack i = a.icono.copy();
-		i.remove(DataComponents.LORE);
-		i.set(DataComponents.CUSTOM_NAME, linea("&f" + a.nombre));
-		return i;
-	}
-
-	private String precio(Articulo a) {
-		int precio = this.cuesta(a);
-		return (this.detalle(a).isEmpty() ? "" : "&7" + this.detalle(a) + " · ") + (a.suyo ? "&aTuyo" : precio > 0 ? (precio > this.tengo() ? "&c¤" : "&e¤") + Texto.numero(precio) + (this.rebajado(a) ? " &7(antes, ¤" + Texto.numero(this.antes(a)) + ")" : "") : "&7Se consigue jugando");
+		return l;
 	}
 
 	private ItemStack color(String color, int k) {
@@ -363,14 +337,8 @@ abstract class MenuEscaparate extends Botonera {
 	}
 
 	@Override
-	protected String imagen(int hueco) {
-		return this.imagenes.get(hueco);
-	}
-
-	@Override
 	protected void rellenar() {
 		if (this.tactil) {
-			this.enLista();
 			return;
 		}
 		List<String> pestanas = this.pestanas();

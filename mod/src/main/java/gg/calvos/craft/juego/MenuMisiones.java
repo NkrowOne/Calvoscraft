@@ -552,6 +552,8 @@ final class MenuMisiones {
 		private static final int SEMANAL = Misiones.vecinos().size(), HUECO_SEMANAL = 22;
 		/** La clave de lo que se ve abajo: un vecino, la historia semanal o el recado en marcha. */
 		private String elegido;
+		/** En Bedrock, si se está viendo solo lo del elegido. */
+		private boolean ficha;
 
 		Libreta(int id, Inventory inventario, ServerPlayer j) {
 			super(id, inventario, j);
@@ -729,12 +731,16 @@ final class MenuMisiones {
 			return hueco >= 10 && hueco < 44 && i < Misiones.vecinos().size() ? "calvoscraft/" + Misiones.vecinos().get(i) : null;
 		}
 
-		/** Una casilla: al pulsarla, lo suyo se ve abajo. */
+		/** Una casilla: al pulsarla, lo suyo se ve abajo y, en Bedrock, en su propia ficha. */
 		private void casilla(int i, int hueco, String clave, ItemStack icono) {
 			boolean ancha = this.entero();
 			this.boton(ancha ? 9 + 3 * (i % 3) + 9 * (i / 3) : hueco, ancha ? 3 : 1, 1, icono, x -> {
 				this.elegido = clave;
-				this.contestar(this.tactil ? frase(this.jugador) : "");
+				if (this.tactil) {
+					this.ver(true);
+				} else {
+					this.contestar("");
+				}
 			}, 7.6 + 54 * (i % 3), 35.6 + 18 * (i / 3), 52.8, 16.8);
 		}
 
@@ -754,8 +760,35 @@ final class MenuMisiones {
 			return icono;
 		}
 
+		/** Lo que en Java se lee abajo al elegir una casilla. */
+		private void enFicha() {
+			String clave = this.elegido;
+			UUID id = this.jugador.getUUID();
+			Misiones.Cometido m = Misiones.cometido(id, clave);
+			boolean serie = clave.equals(Serie.CLAVE);
+			Avance a = pendiente(this.jugador, clave);
+			Ir ir = ir(this.jugador, clave);
+			String regalo = m == null || m.recado() ? "" : "&7Al completar la historia: &f" + (serie ? "título «" + Serie.TITULO.nombre() + "»" : Misiones.historia(clave).premio);
+			this.poner(0, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, clave), m == null ? new String[] {"&a" + a.que} : new String[] {
+				(serie ? "&7" + Serie.titulo() + ", con " + Misiones.corto(m.quien()) + "\n" : "") + "&f" + a.que, (suya(id, m) ? "&7Progreso: &f" : "&7Recompensa: &e") + a.cuenta, regalo
+			}));
+			if (ir.accion != null) {
+				this.boton(49, 1, 1, icono(Items.COMPASS, "&a" + ir.texto), x -> this.irse(ir.accion));
+			}
+			this.boton(53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(false));
+		}
+
+		private void ver(boolean ficha) {
+			this.ficha = ficha;
+			this.contestar(ficha ? Vecinos.nombre(quien(this.jugador.getUUID(), this.elegido)) + "." : frase(this.jugador));
+		}
+
 		@Override
 		protected void rellenar() {
+			if (this.ficha) {
+				this.enFicha();
+				return;
+			}
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
 			this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
@@ -796,6 +829,11 @@ final class MenuMisiones {
 				return;
 			}
 			boolean suya = clave.equals(activa);
+			if (this.tactil && ir.accion == null) {
+				// Un botón que no hace nada cerraría el formulario: se lee arriba.
+				this.poner(49, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, clave), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta)));
+				return;
+			}
 			this.boton(45, 9, 1, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, clave) + (suya ? EN_CURSO : ""), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta), ir.accion == null ? "" : "&7Haz clic: " + ir.texto.substring(0, 1).toLowerCase() + ir.texto.substring(1)), accion);
 		}
 	}

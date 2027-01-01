@@ -221,7 +221,11 @@ public final class Perfil {
 		} else {
 			Pestana p = pedida != null ? pedida : ULTIMA.getOrDefault(id, Pestana.HOY);
 			ULTIMA.put(id, p);
-			suelta(j, p, nuevos);
+			if (Formularios.usa(j)) {
+				enTarjetas(j, p, nuevos);
+			} else {
+				suelta(j, p, nuevos);
+			}
 		}
 		ABIERTO.put(id, ahora() + CAMINO);
 	}
@@ -246,6 +250,53 @@ public final class Perfil {
 		Ventanas.abrir(j, Marca.poner(Texto.de("&lMi perfil"), marcas), true, DialogAction.CLOSE, List.of(), List.of(), botones, Ventanas.boton("Cerrar", null, 100, null), 3);
 	}
 
+	/** Su rango y lo que falta para el siguiente, en una línea. */
+	private static String resumen(ServerPlayer j) {
+		String rango = Rango.nombre(j.getUUID());
+		int[] tramo = Rango.tramo(j.getUUID());
+		int faltan = tramo[1] - tramo[0];
+		return (rango == null ? "Aún no tienes rango de vecino." : "Rango de vecino: " + rango + ".") + (tramo[1] == 1 ? "" : " " + (faltan == 1 ? "Te falta un punto" : "Te faltan " + faltan + " puntos") + (rango == null ? " para el primero." : " para el siguiente."));
+	}
+
+	/** En Bedrock: las mismas pestañas, y dentro, una tarjeta por cosa. */
+	private static void enTarjetas(ServerPlayer j, Pestana p, int nuevos) {
+		List<Opcion> l = opciones(j, p);
+		if (p == Pestana.AVISOS) {
+			Buzon.vistos(j.getUUID());
+		}
+		Aspecto a = Aspecto.cuadro(j, "perfil", "Mi perfil", p == Pestana.AVISOS && l.isEmpty() ? "No tienes avisos. Aquí aparecerán las novedades ocurridas en tu ausencia."
+			: p == Pestana.NOTIFICACIONES ? Notificaciones.silencio(j) ? "Silenciadas hasta las " + Notificaciones.hasta(j) + ". Lo importante llega al chat." : "Toca una para activarla o silenciarla." : resumen(j));
+		for (Pestana q : Pestana.values()) {
+			if (q.aLaVista()) {
+				a.pestana(q.nombre + (q == Pestana.AVISOS && p != q && nuevos > 0 ? " (" + nuevos + ")" : ""), q == p || q == Pestana.AJUSTES && p == Pestana.NOTIFICACIONES, () -> abrir(j, q));
+			}
+		}
+		if (p == Pestana.NOTIFICACIONES) {
+			for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+				boolean si = Notificaciones.activado(j, t);
+				a.tarjeta(Aspecto.figura(t.figura), t.nombre, si ? "&aActivadas" : "&7Silenciadas", -1, 0, false, !si, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave()));
+			}
+			a.fila();
+			for (Notificaciones.Tipo t : Notificaciones.Tipo.values()) {
+				Boolean discord = t.discord == null ? null : Vinculos.elegido(j, t.discord);
+				if (discord != null) {
+					a.tarjeta(Aspecto.figura("discord"), t.nombre, discord ? "&aTambién en Discord" : "&7Sin avisos en Discord", -1, 0, false, !discord, () -> AvisosBedrock.ordenar(j, "/perfil aviso " + t.clave() + " discord"));
+				}
+			}
+			a.fila().tarjeta(Aspecto.figura("campana"), Notificaciones.silencio(j) ? "Reactivar todas" : "Silenciar una hora", "", -1, 0, false, false, () -> AvisosBedrock.ordenar(j, "/perfil silencio"));
+		}
+		String seccion = null;
+		for (Opcion o : p == Pestana.NOTIFICACIONES ? List.<Opcion>of() : l) {
+			if (seccion != null && !seccion.equals(o.seccion)) {
+				a.fila();
+			}
+			seccion = o.seccion;
+			a.tarjeta(o.cara != null ? "ui/icon_steve" : Aspecto.figura(o.figura), o.nombre, o.ayuda(), o.van, o.de, o.destaca, o.lejos, () -> Formularios.hacer(j, o.boton(p, false), Map.of()));
+		}
+		a.mandar(() -> true, () -> {
+		});
+	}
+
 	private static void suelta(ServerPlayer j, Pestana p, int nuevos) {
 		if (p == Pestana.NOTIFICACIONES) {
 			notificacionesSueltas(j);
@@ -256,8 +307,7 @@ public final class Perfil {
 		if (p == Pestana.HOY) {
 			cuerpo.add(Ventanas.cifras(new Ventanas.Cifra("Rango", Objects.requireNonNullElse(Rango.nombre(j.getUUID()), "Sin rango")), new Ventanas.Cifra("Monedas", Texto.numero(Parcelas.cuenta(j.getUUID()).monedas)), new Ventanas.Cifra("Avisos", nuevos == 0 ? "Ninguno" : nuevos == 1 ? "1 nuevo" : nuevos + " nuevos")));
 		}
-		// En Bedrock cada botón ya lleva su explicación debajo: arriba solo ocuparía media pantalla del móvil.
-		String lineas = Formularios.usa(j) ? "" : String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
+		String lineas = String.join("\n", l.stream().filter(o -> o.forma == Forma.FILA || o.van >= 0).map(Opcion::enTexto).toList());
 		if (!lineas.isEmpty()) {
 			cuerpo.add(Ventanas.texto(lineas));
 		} else if (p == Pestana.AVISOS && l.isEmpty()) {
@@ -498,6 +548,10 @@ public final class Perfil {
 		)) {
 			l.add(o.en("Mis objetos"));
 		}
+		if (Formularios.usa(j) && Mochila.lleva(j)) {
+			// En Java se abre con una tecla o con un clic en el inventario.
+			l.add(opcion(Forma.AZULEJO, "mochila", "brown_bundle", "Mi mochila", "Abre la que llevas", "/mochila").en("Mis objetos"));
+		}
 		if (hay("paquetes")) {
 			int porRecoger = Paqueteria.porRecoger(j.getUUID());
 			l.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge objetos" : porRecoger + " por recoger", "/paquetes").enCiudad(j).en("Mis objetos"));
@@ -507,7 +561,12 @@ public final class Perfil {
 
 	private static List<Opcion> ciudad(ServerPlayer j) {
 		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, venta = Inmobiliaria.enVenta(null).size(), busca = SeBusca.buscados().size();
-		return List.of(
+		List<Opcion> l = new ArrayList<>();
+		if (Formularios.usa(j)) {
+			// En Java están también en el mapa.
+			l.add(opcion(Forma.AZULEJO, "descubre", "filled_map", "Lugares de la ciudad", "Elige uno y una flecha te guía", "/descubrir ciudad").enCiudad(j));
+		}
+		l.addAll(List.of(
 			opcion(Forma.AZULEJO, "juegos", "tnt", "Juegos del Calvo", "Partidas en grupo", "/juegos"),
 			opcion(Forma.AZULEJO, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Rueda y máquinas", "/casino").enCiudad(j),
 			opcion(Forma.AZULEJO, "fiesta", "calvoscraft:fiesta/bola", "Sala de Fiestas", "Música y baile", "/fiesta").enCiudad(j),
@@ -525,7 +584,8 @@ public final class Perfil {
 			opcion(Forma.AZULEJO, "venta", "oak_hanging_sign", "Inmobiliaria", venta == 0 ? "Vende tu parcela" : venta + " en venta", "/inmobiliaria").enCiudad(j),
 			opcion(Forma.AZULEJO, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
 			opcion(Forma.AZULEJO, "poste", "compass", "Viajar", "A otro barrio", "/perfil viajar").enCiudad(j)
-		);
+		));
+		return l;
 	}
 
 	private static boolean hay(String comando) {
@@ -533,10 +593,17 @@ public final class Perfil {
 	}
 
 	/** Solo dice por dónde anda si los dos se han añadido y no se oculta, como en el mapa. */
-	private static String donde(ServerPlayer j, ServerPlayer amigo) {
+	static String donde(ServerPlayer j, ServerPlayer amigo) {
 		if (!Amigos.seVen(j, amigo) || !Amigos.localizable(amigo, j)) {
 			return "En línea";
 		}
+		var mundo = amigo.level().dimension();
+		// En Bedrock no hay minimapa: se dice a cuánto está.
+		String lejos = Formularios.usa(j) && mundo == j.level().dimension() ? ", a " + Texto.numero((int) Math.round(j.position().distanceTo(amigo.position()))) + " bloques" : "";
+		return lejos.isEmpty() ? enQueMundo(amigo) : enQueMundo(amigo) + lejos;
+	}
+
+	private static String enQueMundo(ServerPlayer amigo) {
 		var mundo = amigo.level().dimension();
 		return mundo == Level.NETHER ? "En el Nether" : mundo == Level.END ? "En el End" : Proteccion.ciudad(amigo) ? "En la ciudad" : "En el mundo salvaje";
 	}
@@ -558,7 +625,7 @@ public final class Perfil {
 		for (String n : todos.stream().limit(caben).toList()) {
 			ServerPlayer q = estan.get(n);
 			String rango = rangos.get(n);
-			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, (q == null ? "Sin conexión" : donde(j, q)) + (rango == null ? "" : " · " + rango), q == null ? "/amigos" : "/ir " + n);
+			Opcion o = opcion(Forma.FILA, "amigos", "player_head", n, (q == null ? "Sin conexión" : donde(j, q)) + (rango == null ? "" : " · " + rango), Formularios.usa(j) ? "/amigos ver " + n : q == null ? "/amigos" : "/ir " + n);
 			o.cara = n;
 			o.puesto = q != null;
 			l.add(o.pulsa(q == null ? "Ver" : "Ir"));
@@ -572,6 +639,9 @@ public final class Perfil {
 		List<Opcion> otros = new ArrayList<>();
 		if (!todos.isEmpty() || !Formularios.usa(j)) {
 			otros.add(opcion(Forma.AZULEJO, "amigos", "player_head", "Añadir amigo", "Construid juntos", "/amigos"));
+		}
+		if (Formularios.usa(j) && !estan.isEmpty()) {
+			otros.add(opcion(Forma.AZULEJO, "amigos", "filled_map", "Enviar mi ubicación", "A tus amigos en línea", "/amigos ubicacion"));
 		}
 		otros.add(opcion(Forma.AZULEJO, "viaje", "ender_pearl", "Ir con alguien", "O tráelo contigo", "/ir"));
 		if (hay("gestos")) {

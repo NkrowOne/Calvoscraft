@@ -131,7 +131,7 @@ public final class Novedades {
 		conocer(j);
 		MutableComponent linea = Texto.destacado("novedades", "&f&lNovedades&f: " + todas.getFirst().resumen + ". ");
 		if (Bedrock.es(j)) {
-			linea.append(Texto.de("Escribe &e/novedades &fpara verlas todas."));
+			linea.append(Texto.boton("&a[Ver todas]", "/novedades", "&7/novedades"));
 		} else if (Modpack.de(j) == Modpack.Estado.AL_DIA) {
 			// La tecla que tenga puesta en Controles; de serie, F1.
 			linea.append(Texto.de("Pulsa ")).append(Component.keybind("key.calvoscraft.novedades").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" para verlas todas."));

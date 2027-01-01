@@ -221,7 +221,7 @@ public final class Ordenes {
 		String parecido = parecido(raiz, VISIBLES.keySet());
 		MutableComponent aviso = Texto.aviso("&cEl comando «/" + Escritura.limpio(raiz) + "» no está disponible. ");
 		j.sendSystemMessage(parecido == null
-			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(Bedrock.es(j) ? " · " : " ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))
+			? aviso.append(Texto.boton("&e[Ver los comandos]", "/ayuda", "&7Abre la ayuda")).append(" ").append(Texto.propio("&d[Preguntar a Ivy]", Ventanas.IVY, "&7También puedes escribir &e/ivy &7y tu pregunta"))
 			: aviso.append(Texto.de("&f¿Querías escribir ")).append(Texto.sugerir("&e[/" + parecido + "]", "/" + parecido, "&7Haz clic para escribirlo")).append(Texto.de("&f?")));
 		return true;
 	}

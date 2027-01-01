@@ -403,9 +403,12 @@ public final class Misiones {
 		j.sendSystemMessage(Texto.de(texto), true);
 	}
 
-	/** Cómo se llega a la misión en marcha: con la tecla de «Mi perfil», la que tenga puesta, o con el comando si juega sin el mod. */
+	/** Cómo se llega a la misión en marcha: con la tecla de «Mi perfil», la que tenga puesta, con el gesto en Bedrock o con el comando si juega sin el mod. */
 	private static Component dondeVerla(ServerPlayer j, Cometido m) {
 		String verla = m.recado() ? "verlo" : "verla";
+		if (AvisosBedrock.puede(j)) {
+			return Texto.de("&f. &eAgáchate y abre el inventario &fpara " + verla);
+		}
 		return ServerPlayNetworking.canSend(j, ListaPayload.TYPE)
 			? Texto.de("&f. Pulsa ").append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" &fpara " + verla))
 			: Texto.de("&f. Escribe &e/perfil &fpara " + verla);

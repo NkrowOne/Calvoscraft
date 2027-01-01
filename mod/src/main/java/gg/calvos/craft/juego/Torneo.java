@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.juego.Partida.Tipo;
@@ -147,7 +146,7 @@ final class Torneo {
 			return;
 		}
 		var linea = Texto.destacado("evento", "&f&lTorneo &fa las &e" + Asalto.RELOJ.format(toca) + "&f: tres juegos seguidos. Hacen falta &e" + MINIMO + " personas&f. " + premio() + " ");
-		j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Más información: &e/juegos")) : linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
+		j.sendSystemMessage(linea.append(Texto.boton("&a[Más información]", "/juegos", "&fAbre los Juegos del Calvo")));
 		Juegos.sonar(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.4F, 1.2F);
 	}
 
@@ -265,7 +264,7 @@ final class Torneo {
 			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (j != null) {
 				var linea = Texto.aviso("&fSiguiente juego del torneo: &6" + juegos.get(ronda).nombre + "&f. Ya estás dentro. ");
-				j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para dejarlo: &e/juegos salir")) : linea.append(Texto.boton("&c[Dejar el torneo]", "/juegos salir", "&fConservas los puntos que tienes")));
+				j.sendSystemMessage(linea.append(Texto.boton("&c[Dejar el torneo]", "/juegos salir", "&fConservas los puntos que tienes")));
 			}
 		}
 	}

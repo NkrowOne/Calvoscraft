@@ -206,7 +206,8 @@ public final class MenuTumba extends Botonera {
 		}
 		int experiencia = this.tumba.getXp();
 		if (experiencia > 0 && (this.tactil || this.paginas() == 1)) {
-			this.getContainer().setItem(EXPERIENCIA, icono(Items.EXPERIENCE_BOTTLE, "&fExperiencia: &a" + experiencia, this.cerca ? "&7La recuperas al recoger la tumba" : "&7La tumba también la guarda"));
+			// En una lista no hay sitios: en otra casilla, para que las flechas no la tapen.
+			this.getContainer().setItem(this.tactil ? 1 : EXPERIENCIA, icono(Items.EXPERIENCE_BOTTLE, "&fExperiencia: &a" + experiencia, this.cerca ? "&7La recuperas al recoger la tumba" : "&7La tumba también la guarda"));
 		}
 		if (this.tactil && !this.cerca) {
 			// Aquí nada se toca: en una lista es más claro un párrafo que un botón por objeto.

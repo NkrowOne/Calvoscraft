@@ -129,17 +129,17 @@ final class Arsenal {
 		protected List<Accion> acciones(Articulo x) {
 			if (this.pestana == ESPECIALES) {
 				Armas.Arma arma = Armas.de(x.clave());
-				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el Taller", Tono.ORO, "anvil", j -> {
+				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el Taller", Tono.ORO, j -> {
 					j.closeContainer();
 					Mostrador.guiar(j, MenuTaller.CLAVE);
 				}));
 			}
 			Aspectos.Aspecto a = Aspectos.de(x.clave());
 			if (Aspectos.tiene(this.jugador, a)) {
-				return List.of(new Accion(Aspectos.queHace(this.jugador, a), !Aspectos.puede(this.jugador, a) ? Tono.GRIS : Aspectos.lleva(this.jugador, a) ? Tono.AZUL : Tono.ORO, "anvil", j -> this.contestar(Aspectos.cambiar(j, a))));
+				return List.of(new Accion(Aspectos.queHace(this.jugador, a), !Aspectos.puede(this.jugador, a) ? Tono.GRIS : Aspectos.lleva(this.jugador, a) ? Tono.AZUL : Tono.ORO, j -> this.contestar(Aspectos.cambiar(j, a))));
 			}
 			boolean llega = this.tengo() >= a.precio();
-			return List.of(new Accion(this.paraComprar("aspecto " + a.clave(), a.precio()), llega ? Tono.ORO : Tono.GRIS, null, j -> {
+			return List.of(new Accion(this.paraComprar("aspecto " + a.clave(), a.precio()), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, a.precio()));
 				} else if (this.confirmado("aspecto " + a.clave(), "¤" + Texto.numero(a.precio()))) {

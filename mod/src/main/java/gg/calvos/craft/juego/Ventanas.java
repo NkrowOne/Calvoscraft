@@ -447,10 +447,8 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lCómo conseguir monedas", true, DialogAction.CLOSE,
-			List.of(
-				saldo(j),
-				tabla("Cómo:150,Cuánto:120,Dónde", vias)
-			),
+			// En Bedrock, las tablas no llevan los nombres de las columnas.
+			Formularios.usa(j) ? List.of(saldo(j), texto("&fCuántas monedas da cada actividad y dónde se consiguen:"), tabla("", vias)) : List.of(saldo(j), tabla("Cómo:150,Cuánto:120,Dónde", vias)),
 			List.of(),
 			List.of(boton("filled_map", "&6Misiones", "&7Historias de los vecinos", 100, orden("/misiones")), boton("emerald", "&aIr al Mercado", "&7Una flecha te guía", 100, orden("/mercado")), boton("gold_ingot", "&eMis monedas", "&7Compras y estatuas", 100, orden("/monedas"))),
 			boton("Volver", null, 100, orden("/monedas")), 3
@@ -503,7 +501,7 @@ public final class Ventanas {
 		conectados(j).stream().filter(p -> !tiene.contains(p)).limit(CERCANOS)
 			.forEach(p -> botones.add(deJugador(p, "&aAñadir a &f" + p, "&7Está en línea. Podrá construir contigo", 220, orden("/amigos añadir " + p + " 0"))));
 		for (String a : tiene) {
-			botones.add(deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
+			botones.add(Formularios.usa(j) ? deJugador(a, "&f" + a, "&7Dónde está y qué puedes hacer", 220, orden("/amigos ver " + a)) : deJugador(a, "&f" + a + "  &c✕", "&7Retirar el permiso de construcción", 220, orden("/amigos quitar " + a + " 0")));
 		}
 		if (!tiene.isEmpty()) {
 			boolean oculto = Amigos.oculto(j);
@@ -511,7 +509,7 @@ public final class Ventanas {
 		}
 		abrir(
 			j, "&lAmigos", true, DialogAction.CLOSE,
-			List.of(texto((Amigos.conSitio(j.getUUID()) ? "&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." : "&fPodrán construir contigo cuando tengas una parcela. La primera es &agratuita&f: escribe &e/parcela&f.") + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
+			List.of(texto((Amigos.conSitio(j.getUUID()) ? "&fPueden construir y abrir cofres en tus parcelas y en tus bases, aunque no estés en línea." : "&fPodrán construir contigo cuando tengas una parcela. La primera es &agratuita&f: escribe &e/parcela&f.") + (Amigos.conMapa(j) ? " Si tu amigo también te añade, os veréis en el minimapa." : "") + (tiene.isEmpty() ? "" : Formularios.usa(j) ? "\n&7Toca el nombre de un amigo para ver qué puedes hacer." : "\n&7Haz clic en un nombre con &c✕ &7para retirarle el permiso."))),
 			List.of(campo("nombre", "Nombre del amigo")), botones, boton("Cerrar", null, 100, null), 1
 		);
 	}

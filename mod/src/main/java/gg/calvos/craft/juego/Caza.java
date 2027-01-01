@@ -289,7 +289,7 @@ public final class Caza {
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
 			if (Sesion.iniciada(j) && !Bienvenida.ocupada(j) && quienes.test(j)) {
 				var linea = Texto.destacado("evento", texto);
-				j.sendSystemMessage(para == null || Juegos.juega(j) ? linea : Bedrock.es(j) ? linea.append(Texto.de(para + ": &e/caza")) : linea.append(Texto.boton(boton, "/caza", "&fTe indica por dónde ir")));
+				j.sendSystemMessage(para == null || Juegos.juega(j) ? linea : linea.append(Texto.boton(boton, "/caza", "&fTe indica por dónde ir")));
 			}
 		}
 	}
@@ -435,7 +435,7 @@ public final class Caza {
 			Juegos.titulo(j, "&6&l¡Victoria!", "&e+¤" + cobra + (nuevo ? " &fy &dun trofeo" : ""), 5, 70, 15);
 			Juegos.sonar(j, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8F, 1);
 			var linea = Texto.aviso(texto);
-			j.sendSystemMessage(!nuevo ? linea : Bedrock.es(j) ? linea.append(Texto.de("Lo tienes en &e/perfil coleccion")) : linea.append(Texto.boton("&a[Ver el trofeo]", "/perfil trofeos", "&fAbre «Mi colección»")));
+			j.sendSystemMessage(!nuevo ? linea : linea.append(Texto.boton("&a[Ver el trofeo]", Bedrock.es(j) ? "/perfil coleccion" : "/perfil trofeos", "&fAbre «Mi colección»")));
 		}
 		if (l.isEmpty()) {
 			acabar(s);

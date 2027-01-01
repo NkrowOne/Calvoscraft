@@ -1,6 +1,5 @@
 package gg.calvos.craft.juego;
 
-import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Partida.Tipo;
 import gg.calvos.craft.red.VotacionPayload;
@@ -193,29 +192,68 @@ final class Votacion {
 		return true;
 	}
 
-	/** Sin tarjetas, una línea en el chat. En Bedrock sus botones no se pueden pulsar. */
+	/** Sin tarjetas, una línea en el chat con un botón por juego. */
 	private void escribir(ServerPlayer j) {
 		int premio = this.premio(j);
 		var linea = Texto.destacado("evento", (this.otra() ? "&f&l¿Otra partida? &fVota un juego. " : "&f&lJuegos del Calvo&f: vota el próximo juego. ") + (premio == 0 || this.otra() ? "" : "Gana hasta &e¤" + premio + "&f. "));
-		if (Bedrock.es(j)) {
-			j.sendSystemMessage(linea.append(Texto.de("Escribe &e/juegos")));
-			return;
-		}
 		for (Tipo k : this.opciones) {
 			linea.append(Texto.boton("&a[" + k.nombre + "]", "/juegos votar " + k.clave(), "&f" + k.reglas + "\n&7Al votar, participas")).append(" ");
 		}
 		j.sendSystemMessage(linea);
 	}
 
-	/** A quien lleva el modpack, su tarjeta. @return si la tiene */
+	/** A quien lleva el modpack o juega en Bedrock, su tarjeta. @return si la tiene */
 	private boolean mandar(ServerPlayer j, int quedan, boolean muestra) {
 		if (!conTarjeta(j)) {
-			return false;
+			return this.enBedrock(j, quedan);
 		}
 		VotacionPayload que = this.de(j, quedan, muestra);
 		this.tarjetas.put(j.getUUID(), que.sinReloj());
 		ServerPlayNetworking.send(j, que);
 		return true;
+	}
+
+	private boolean enBedrock(ServerPlayer j, int quedan) {
+		if (!AvisosBedrock.puede(j)) {
+			return false;
+		}
+		if (this.sale >= 0) { // El sorteo lo ve en grande: ver pasa.
+			this.retirar(j);
+			return true;
+		}
+		this.tarjetas.put(j.getUUID(), this.de(j, quedan, false).sinReloj());
+		Integer voto = this.voto(j);
+		int premio = this.premio(j), van = this.votos.size();
+		List<String> l = this.opciones.stream().map(k -> k.nombre).toList();
+		String juegos = l.size() < 2 ? l.getFirst() : String.join(", ", l.subList(0, l.size() - 1)) + " o " + l.getLast();
+		AvisosBedrock.poner(j, TARJETA, new AvisosBedrock.Carta(
+			false, AvisosBedrock.figura(voto == null ? "juegos" : "juego_" + this.opciones.get(voto).clave()), "Juegos del Calvo",
+			voto != null ? "Tu voto: " + this.opciones.get(voto).nombre : this.otra() ? "¿Otra partida?" : "Vota el próximo juego",
+			voto != null ? "Se sortea entre todos los votos. " + (van == 1 ? "De momento, solo el tuyo." : "Ya habéis votado " + van + ".") : juegos + "." + (premio == 0 ? "" : " Gana hasta ¤" + premio + "."),
+			"", voto != null ? "Agáchate y abre el inventario para cambiarlo." : AvisosBedrock.RESPONDER, Math.max(1, quedan), this.dura(), this::abrir
+		));
+		return true;
+	}
+
+	/** En Bedrock, para votar con el dedo. Quien ya ha votado puede cambiarlo o dejarlo en el menú de los juegos. */
+	private void abrir(ServerPlayer j) {
+		if (Juegos.votacion() != this || this.voto(j) != null) {
+			MenuJuegos.abrir(j);
+			return;
+		}
+		List<Formularios.Boton> l = new ArrayList<>();
+		for (int i = 0; i < this.opciones.size(); i++) {
+			Tipo k = this.opciones.get(i);
+			String cual = TARJETA + ":" + i;
+			l.add(new Formularios.Boton("§f" + k.nombre + "\n§r" + k.breve, AvisosBedrock.figura("juego_" + k.clave()), () -> Juegos.contestar(j, cual, true)));
+		}
+		l.add(new Formularios.Boton("§fAhora no", "ui/cancel", () -> Juegos.contestar(j, TARJETA, false)));
+		l.add(AvisosBedrock.perfil(j));
+		int premio = this.premio(j);
+		Formularios.lista(j, Texto.de("Juegos del Calvo"), Formularios.texto(j, Texto.de(
+			(this.otra() ? "&f¿Otra partida? Vota un juego." : "&fVota el próximo juego y participas.") + " Se sortea entre todos los votos." + (premio == 0 ? "" : " Gana hasta &e¤" + premio + "&f.") + (Viajes.estaEnCasa(j) ? "" : "\n&7Se juega en la ciudad: al votar, viajas allí.")
+		)), l, () -> true, () -> {
+		});
 	}
 
 	private VotacionPayload de(ServerPlayer j, int quedan, boolean muestra) {
@@ -234,13 +272,18 @@ final class Votacion {
 		return this.opciones.stream().mapToInt(k -> Juegos.hasta(j, k)).max().orElse(0);
 	}
 
+	/** Con el modpack. En Bedrock también sale en una tarjeta, pero el sorteo y el juego elegido van en grande. */
 	static boolean conTarjeta(ServerPlayer j) {
 		return ServerPlayNetworking.canSend(j, VotacionPayload.TYPE);
 	}
 
 	private void retirar(ServerPlayer j) {
 		if (this.tarjetas.remove(j.getUUID()) != null) {
-			ServerPlayNetworking.send(j, VotacionPayload.retirar());
+			if (conTarjeta(j)) {
+				ServerPlayNetworking.send(j, VotacionPayload.retirar());
+			} else {
+				AvisosBedrock.quitar(j, TARJETA);
+			}
 		}
 	}
 

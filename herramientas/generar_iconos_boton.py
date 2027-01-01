@@ -14,7 +14,7 @@ from generar_iconos_guia import PROPIOS
 from generar_iconos_titulo import BLANCO, CREMA, HIERRO, ICONOS, MADERA, MADERA2, NEGRO, ORO, ORO2, PIEDRA, PIEDRA2, ROJO, ROJO2, Mini
 from generar_menu_ivy import RES
 
-LADO, BEDROCK = 96, 64  # con la escala de una pantalla 4K, un botón los enseña a 96
+LADO, BEDROCK = 96, 96  # con la escala de una pantalla 4K, un botón los enseña a 96; en un iPhone, las tarjetas de Bedrock también
 SERVIDOR = RES.parents[5] / "servidor/bedrock/textures/ui/calvos/boton"
 # Los que no lleva ningún botón: solo hacen de cabecera o van en tarjetas.
 SOBRAN = ("mapa_", "candado")

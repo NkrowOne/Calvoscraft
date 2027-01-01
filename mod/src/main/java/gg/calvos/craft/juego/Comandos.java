@@ -333,6 +333,14 @@ public final class Comandos {
 						.then(literal("confirmar").executes(c -> con(c, (j, x) -> amigo(j, x, false)))))))
 				.then(literal("mapa").executes(c -> con(c, (j, x) -> enElMapa(j))))
 				.then(literal("sitio").then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, Comandos::sitioDeAmigo))))
+				// Lo que en Java se hace desde el mapa.
+				.then(literal("ver").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).then(argument("jugador", StringArgumentType.word()).suggests(NOMBRES).executes(c -> con(c, (j, x) -> {
+					UUID id = pedido(j, x);
+					if (id != null) {
+						Amigos.ficha(j, id, "");
+					}
+				}))))
+				.then(literal("ubicacion").requires(c -> c.getPlayer() == null || Bedrock.es(c.getPlayer())).executes(c -> con(c, (j, x) -> j.sendSystemMessage(Texto.aviso("&f" + Amigos.enviarDonde(j, null) + ".")))))
 		);
 		d.register(
 			literal("ampliacion").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

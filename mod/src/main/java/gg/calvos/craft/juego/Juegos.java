@@ -335,7 +335,7 @@ public final class Juegos {
 			if (antes == null || antes != cual) {
 				sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.5F, 1);
 			}
-			if (!Votacion.conTarjeta(j)) {
+			if (!Votacion.conTarjeta(j) && !AvisosBedrock.puede(j)) {
 				votado(j);
 			}
 		}
@@ -385,7 +385,7 @@ public final class Juegos {
 			if (votacion.ensenar(j, faltan, antes, calla) && !votacion.otra()) {
 				CALLADOS.put(j.getUUID(), ahora() + CALMA);
 			}
-			if (!Votacion.conTarjeta(j)) {
+			if (!Votacion.conTarjeta(j) && !AvisosBedrock.puede(j)) {
 				votado(j);
 			}
 		}
@@ -440,7 +440,7 @@ public final class Juegos {
 				}
 			} else if (!votacion.otra() && !juega(j) && !Notificaciones.quiere(j, Notificaciones.Tipo.JUEGOS)) {
 				var linea = Texto.destacado("evento", "&f&lJuegos del Calvo&f: " + partida.tipo.nombre + " empieza en " + faltan + " segundos. ");
-				j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos participar")) : linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+				j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + partida.tipo.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 			}
 		}
 	}
@@ -517,8 +517,12 @@ public final class Juegos {
 
 	/** Al dejar la lista o decir que no: cómo volver. */
 	private static void comoVolver(ServerPlayer j, String antes) {
+		if (Bedrock.es(j)) {
+			j.sendSystemMessage(Texto.aviso(antes + "Puedes unirte a cualquier partida en curso. ").append(Texto.boton("&a[Ver los juegos]", "/juegos", "")));
+			return;
+		}
 		var linea = Texto.aviso(antes + "Con ");
-		linea.append(Bedrock.es(j) ? Texto.de("&e/juegos") : Texto.boton("&e/juegos", "/juegos", "&fAbrir los Juegos del Calvo"));
+		linea.append(Texto.boton("&e/juegos", "/juegos", "&fAbrir los Juegos del Calvo"));
 		j.sendSystemMessage(linea.append(Texto.de(" &fpuedes unirte a cualquier partida en curso.")));
 	}
 
@@ -534,7 +538,7 @@ public final class Juegos {
 		Peticiones.titular(INVITACION, cabecera());
 	}
 
-	/** A quien ya está apuntado y lleva el modpack, su tarjeta al día. A los demás, cuántos van. @return si la tiene */
+	/** A quien ya está apuntado y ve las tarjetas, la suya al día. A los demás, cuántos van. @return si la tiene */
 	private static boolean ficha(ServerPlayer j) {
 		if (!Peticiones.conTarjetas(j)) {
 			return false;
@@ -594,9 +598,7 @@ public final class Juegos {
 				continue;
 			}
 			var linea = Texto.destacado("evento", asalto ? "&f&lAsalto del Rey Creeper &fen 1 minuto. " + Asalto.premio() + " " : torneo ? "&f&lTorneo &fen 1 minuto. Primer juego: " + cual.nombre + ". " + Torneo.premio() + " " : "&f&lJuegos del Calvo&f: " + cual.nombre + " en 1 minuto. " + (hasta(j, cual) == 0 ? "" : "Gana hasta &e¤" + hasta(j, cual) + "&f. "));
-			// En Bedrock los botones del chat no se pueden pulsar.
-			j.sendSystemMessage(Bedrock.es(j) ? linea.append(Texto.de("Para jugar: &e/juegos"))
-				: linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
+			j.sendSystemMessage(linea.append(Texto.boton("&a[Participar]", "/juegos participar", "&f" + cual.reglas + "\n&7Tu inventario queda guardado y vuelves a donde estabas")));
 		}
 	}
 
