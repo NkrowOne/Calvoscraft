@@ -20,6 +20,9 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "ciudad"))
+import esculpir_calle  # noqa: E402
+from escultor import giro  # noqa: E402
+from liso import NORMAL, girar, vueltas  # noqa: E402
 from oficios import COMERCIOS  # noqa: E402
 
 RES = RAIZ.parent / "mod/src/main/resources/assets/calvoscraft"
@@ -108,15 +111,24 @@ def modelo_ajeno(ruta, escala, cx, cy, cz, rol=0, tex=None, letra="", vuelta=Fal
     claves = {k: f"{letra}{k}" for k in m["textures"] if k != "particle"}
     tex.update({claves[k]: v for k, v in m["textures"].items() if k in claves})
     salen = []
-    for e in map(media_vuelta, m["elements"]) if vuelta else m["elements"]:
+    for e in m["elements"]:
+        if "rotation" in e:  # ya venía girada: se suman los giros alrededor de su centro
+            g, medio = girar(e["rotation"]), (np.array(e["from"]) + e["to"]) / 2
+            o, a = np.array(e["rotation"]["origin"], float), giro(0, 180) if vuelta else np.eye(3)
+            centro = np.array((8 + cx, 8 + cy, 8 + cz)) + giro(0, 0, rol) @ a @ (o + g @ (medio - o) - 8) * escala
+            g, mitad = giro(0, 0, rol) @ a @ g, (np.array(e["to"]) - e["from"]) / 2 * escala
+            caras = {c: {**f, "texture": "#" + claves[f["texture"][1:]]} for c, f in e["faces"].items() if (g @ NORMAL[c])[2] > -0.99}
+            if caras:
+                salen.append({**e, "from": [round(float(v), 3) for v in centro - mitad], "to": [round(float(v), 3) for v in centro + mitad], "rotation": {"origin": [round(float(v), 3) for v in centro], **vueltas(g)}, "faces": caras})
+            continue
+        if vuelta:
+            e = media_vuelta(e)
         p = lambda q: [round(8 + (q[0] - 8) * escala + cx, 3), round(8 + (q[1] - 8) * escala + cy, 3), round(8 + (q[2] - 8) * escala + cz, 3)]
         n = {"from": p(e["from"]), "to": p(e["to"]), "faces": {c: {**f, "texture": "#" + claves[f["texture"][1:]]} for c, f in e["faces"].items() if c != "north"}}  # la espalda queda contra la pared
         if not n["faces"]:
             continue
         if e.get("shade") is False:
             n["shade"] = False
-        g = e.get("rotation", {})
-        assert all(abs(g.get(q, 0)) < 3 for q in ("x", "y", "z", "angle")), e  # las cuerdas de una guitarra van algo inclinadas: en un rótulo no se nota
         if rol:
             n["rotation"] = {"axis": "z", "angle": rol, "origin": [round(8 + cx, 3), round(8 + cy, 3), 8]}
         salen.append(n)
@@ -406,8 +418,10 @@ def escribir(nombre, tex, elementos, tintes=(), **mas):
         f.write_text(json.dumps(que, separators=(",", ":")) + "\n")
 
 
-def suelta(nombre, f, lado):
+def suelta(nombre, f, lado=0):
     """Figura en un modelo propio, que llena los 3 bloques. `lado`: los puntos que mide como mucho."""
+    if not lado:  # las de esculpir_calle.py, que ya llenan los 3 bloques
+        return f.escribir(f"rotulo/{nombre}")[0]
     e = f.elementos(48 / lado, 0, 0, 0)
     escribir(nombre, {"p": "calvoscraft:item/rotulo/paleta"}, e)
     return sum(len(q["faces"]) for q in e)
@@ -530,17 +544,6 @@ def corcheas():
     return f.caja(-4.2, 5, 5, 7.6, 0.3, 2.1, "blanco", ("z", 12.5, (0.4, 6.3, 0)))
 
 
-def moneda():
-    f = Figura()
-    f.disco(0, 0, 9, -1.2, 1.2, "bronce").disco(0, 0, 7.5, -1.5, 1.5, "oro")
-    # Un peine: en este banco es la divisa.
-    for z0, z1 in ((1.5, 2), (-2, -1.5)):
-        f.caja(-4.5, 1.2, 4.5, 3.4, z0, z1, "nogal")
-        for i in range(5):
-            f.caja(-4.5 + i * 2, -3.4, -3.5 + i * 2, 1.2, z0, z1, "nogal")
-    return f
-
-
 def jarra():
     f = Figura()
     f.caja(-6, -8, 5, 3, -4, 4, "amarillo").caja(-6.6, -9, 5.6, -7.6, -4.6, 4.6, "crema")
@@ -562,27 +565,6 @@ def libro():
             a, b_ = x(1.6, 7.6 if i % 2 else 6.4)
             f.caja(a, 3.6 - i * 2, b_, 4.3 - i * 2, 1.8, 1.95, "gris", g, ("east", "west", "up", "down"))
     return f.caja(1.4, -10, 2.8, 5.8, 1.6, 2.2, "oro")
-
-
-def poste():
-    """El de las barberías: tres tambores girados, uno sobre otro, para que las rayas suban."""
-    f = Figura()
-    f.tarta(-9, -7.4, 3.6, "oro").tarta(7.4, 9, 3.6, "oro").caja(-1.6, 9, 1.6, 11, -1.6, 1.6, "oro").caja(-1.6, -11, 1.6, -9, -1.6, 1.6, "oro")
-    f.caja(-2.4, -7.4, 2.4, 7.4, -2.4, 2.4, "blanco")
-    for i in range(12):
-        c, y = ("rojo", "azul")[i % 2], -7.4 + i * 1.2
-        for s in range(4):
-            q = -2.4 + (i + 2 * s) % 4 * 1.2
-            a, b_ = (q, q + 1.2), 2.45
-            if s == 0:
-                f.caja(a[0], y, a[1], y + 1.2, b_ - 0.1, b_, c, None, ("east", "west", "up", "down", "north"))
-            elif s == 1:
-                f.caja(b_ - 0.1, y, b_, y + 1.2, -a[1], -a[0], c, None, ("south", "west", "up", "down", "north"))
-            elif s == 2:
-                f.caja(-a[1], y, -a[0], y + 1.2, -b_, -b_ + 0.1, c, None, ("east", "west", "up", "down", "south"))
-            else:
-                f.caja(-b_, y, -b_ + 0.1, y + 1.2, a[0], a[1], c, None, ("east", "south", "up", "down", "north"))
-    return f
 
 
 def nigiri():
@@ -1274,22 +1256,6 @@ def panoplia():
     return r
 
 
-def herramientas():
-    """Lo que cuelga sobre el mostrador del taller."""
-    r = Rotulo("herramientas", 5, 1.2)
-    for x in (-1.5, 0, 1.5):
-        f = Figura()
-        f.caja(-0.8, -6, 0.8, 6, -0.8, 0.8, "madera")
-        if x == 0:  # martillo
-            f.caja(-5, 5, 5, 9.4, -2, 2, "gris").caja(-5.4, 4.6, -3.6, 9.8, -2.3, 2.3, "plata").caja(3.6, 4.6, 5.4, 9.8, -2.3, 2.3, "plata").caja(-1.1, -6.4, 1.1, -2.5, -1.1, 1.1, "granate")
-        elif x < 0:  # pico
-            f.caja(-2, 5, 2, 8.4, -1.2, 1.2, "cian").caja(-5, 4, -2, 7.2, -1, 1, "cian").caja(2, 4, 5, 7.2, -1, 1, "cian").caja(-7, 1.6, -4.6, 5, -0.8, 0.8, "agua").caja(4.6, 1.6, 7, 5, -0.8, 0.8, "agua")
-        else:  # hacha
-            f.caja(-1.2, 3, 1.4, 9, -1.2, 1.2, "hierro").caja(1.4, 2, 4, 9.6, -1, 1, "gris").caja(4, 1, 5.8, 10.2, -0.7, 0.7, "plata")
-        r.figura(f, 0.062, x, 0, 0.12)
-    return r
-
-
 def panoplia_clasica():
     """Un escudo entre dos espadas, sobre el mostrador de Casilda."""
     r = Rotulo("panoplia_clasica", 5, 1.2)
@@ -1297,16 +1263,6 @@ def panoplia_clasica():
     for ruta, x, y, tamano, rol in (("arma/larga", -1.7, 0, 0.62, -62), ("arma/cometa", 0, 0.05, 0.32, 0), ("arma/sable", 1.7, 0, 0.62, 62)):
         r.ajena(ruta, tamano, x, y, 0.1, rol)
     return r
-
-
-def tren():
-    f = Figura()
-    f.caja(-3, -5, 3, -2, -8, 8, "rojo").caja(-3.4, -5.6, 3.4, -4.6, -9, 9, "negro").caja(-2.4, -2, 2.4, 2.4, -1, 8, "verde").caja(-3, -2, 3, 5, -8, -2, "azul").caja(-3.6, 5, 3.6, 6, -8.8, -1.2, "amarillo")
-    f.caja(-1, 2.4, 1, 6, 4, 6, "negro").caja(-1.4, 6, 1.4, 7, 3.6, 6.4, "oro").caja(-1, -1.4, 1, 0.8, 8, 8.6, "amarillo")
-    for z in (-6, 0, 5):
-        for x in (-3.6, 3):
-            f.caja(x, -7, x + 0.6, -4, z - 1.5, z + 1.5, "oro")
-    return f
 
 
 def haz():
@@ -1394,15 +1350,15 @@ def main():
         shutil.rmtree(RES / c / "rotulo", ignore_errors=True)
     paleta()
     fuera = [f() for f in CALLE] + sahur() + [mercado("mercado_puesto", 5, 1.25, 38.4)]
-    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica(), herramientas()]
+    dentro = [encerado() if c[0] == "encerado" else cartel(q["id"], n, *c) for q in COMERCIOS.values() for n, c in enumerate(q["carteles"])] + [pantalla(), jukebox(), panoplia(), panoplia_clasica()]
     puntos = 0
     for r in fuera + dentro:
         r.guardar()
         puntos += sum(q[0].width * q[0].height for q in r.capas)
         assert r.caras <= CARAS, (r.nombre, r.caras)
-    gira = {n: suelta(f"gira_{n}", f, lado) for n, f, lado in (("moneda", moneda(), 18), ("poste", poste(), 22), ("bola", bola_espejos(), 10), ("peine", peine(), 20))}
+    gira = {n: suelta(f"gira_{n}", f, lado) for n, f, lado in (("moneda", esculpir_calle.moneda(), 0), ("poste", esculpir_calle.poste(), 0), ("bola", bola_espejos(), 10), ("peine", esculpir_calle.peine(), 0))}
     assert max(gira.values()) <= 250, gira
-    suelta("tren", tren(), 18)
+    assert max(suelta(f.__name__, f()) for f in (esculpir_calle.tren, esculpir_calle.herramientas)) <= 400
     suelta("haz", haz(), 34)
     assert suelta("hito_aspas", aspas(), 34.8) <= 250
     esfera()
