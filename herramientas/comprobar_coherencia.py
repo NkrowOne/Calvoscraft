@@ -448,6 +448,17 @@ def menus():
             for q in (DATOS / m[1], NUESTROS / "font" / f"{m[2]}.json"):
                 if not q.exists():
                     fallo("Menús", f"{f.name}: falta {q.relative_to(RAIZ)}.")
+        # Un texto mal medido corre lo que se dibuja detrás, y el contorno que ilumina el modpack deja de coincidir con su botón.
+        for nombre, archivo in re.findall(r'\b([A-Z]+) = new Lamina\("([^"]+)"', s):
+            medidas = json.loads(lee(DATOS / archivo)).get("medidas", {}) if (DATOS / archivo).exists() else {}
+            for alto in sorted(set(re.findall(rf'\b{nombre}\.(?:escribir|centrar)\("\w+"(?: \+ [^,]+)?, ([\d.]+),', s))):
+                if str(float(alto)) not in medidas:
+                    fallo("Menús", f"{f.name}: escribe a {alto} y {archivo} no trae esas medidas. Su generador debe usar «escritura».")
+    for f in sorted((NUESTROS / "font").glob("*.json")):
+        l = json.loads(lee(f))["providers"]
+        espacios = {c for q in l for c in q.get("advances", {})}
+        if "\ue100" in espacios and "\ue121" not in espacios and any(q["type"] == "ttf" for q in l):
+            fallo("Menús", f"font/{f.name}: le faltan los espacios de un sexto de píxel, así que un texto suyo corre lo que va detrás. Hazla con «escritura» (generar_menu_calvomatica.py).")
 
 
 # ---- Archivos e identificadores ---------------------------------------------------------------------------------------
