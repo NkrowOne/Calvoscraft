@@ -41,7 +41,7 @@ def pestana(n):
     return l.lista()
 
 
-def tarjeta(l, x, y, w, h, r=5):
+def tarjeta(l, x, y, w, h, r=6):
     l.caja(x, y, w, h, r, CARTA)
 
 
@@ -83,7 +83,7 @@ def filtro(b):
     if b == "todas":
         puesto.boton(l, 134.4, 36.6)
     else:
-        l.caja(134.4, 20.2, 36.6, 12.4, 5, BARRIOS[b])
+        l.caja(134.4, 20.2, 36.6, 12.4, 6, BARRIOS[b])
     l.texto(NOMBRES.get(b, "Zona").removeprefix("de las "), 149.4, 29, 7, BLANCO, "ms")
     l.trazo([(162, 25.2), (164.4, 27.6), (166.8, 25.2)], 1.1, BLANCO)
     return l.lista()
@@ -110,8 +110,8 @@ def marco(b):
     """La zona elegida, con el borde dorado."""
     y = FILAS[ZONAS.index(b)]
     l = Lienzo(97, int(y), 75, 19)
-    l.caja(DERECHA, y, ANCHO, 16.6, 5, ORO)
-    l.caja(DERECHA + 1, y + 1, ANCHO - 2, 14.6, 4, CARTA)
+    l.caja(DERECHA, y, ANCHO, 16.6, 6, ORO)
+    l.caja(DERECHA + 1, y + 1, ANCHO - 2, 14.6, 5, CARTA)
     linea(l, b, y)
     return l.lista()
 
@@ -237,9 +237,9 @@ def senalada(p, x0, y0):
 def accion(y, icono, texto):
     """Un botón debajo de los datos."""
     l = Lienzo(97, int(y), 75, 18)
-    l.caja(DERECHA, y + 0.9, ANCHO, 15.4, 5.4, SOMBRA)
-    l.caja(DERECHA, y, ANCHO, 15.4, 5.4, LINEA)
-    l.caja(DERECHA + 0.8, y + 0.8, ANCHO - 1.6, 13.8, 4.7, CARTA2)
+    l.caja(DERECHA, y + 0.9, ANCHO, 15.4, 6, SOMBRA)
+    l.caja(DERECHA, y, ANCHO, 15.4, 6, LINEA)
+    l.caja(DERECHA + 0.8, y + 0.8, ANCHO - 1.6, 13.8, 5.2, CARTA2)
     ancho = letra(6.6).getlength(texto) / (E * 3)
     i = DERECHA + (ANCHO - ancho - 11) / 2
     icono(l, i + 4, y + 7.7)

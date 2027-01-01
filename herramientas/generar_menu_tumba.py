@@ -188,7 +188,7 @@ def gris(f):
 def flechas():
     l = Lienzo(42, 18, 36, 16)
     for x, s in ((44, -1), (61, 1)):
-        l.caja(x, 20.4, 15.4, 11, 5, (20, 38, 74))
+        l.caja(x, 20.4, 15.4, 11, 5.5, (20, 38, 74))
         m = x + 7.7
         l.trazo([(m - 1.8 * s, 22.7), (m + 1.6 * s, 25.9), (m - 1.8 * s, 29.1)], 1.5, BLANCO)
     return l.lista()
