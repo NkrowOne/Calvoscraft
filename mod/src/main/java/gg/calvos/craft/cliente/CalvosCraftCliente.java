@@ -142,8 +142,8 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			}
 		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> aqui = oficial(mc.getCurrentServer()));
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> {
-			recientes.guardar();
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> recientes.guardar());
+		alSalir(() -> {
 			ListaJugadores.recibir(null);
 			TumbasPropias.recibir(List.of());
 			AmigosEnElMapa.recibir(null);
@@ -158,6 +158,11 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			BaseAtacada.vaciar();
 			GuiaMapa.vaciar();
 		});
+	}
+
+	/** Lo que se olvida al desconectarse. Fabric lo avisa desde el hilo de la red: si se vaciara ahí lo que se está dibujando, el juego se cerraría. */
+	static void alSalir(Runnable olvidar) {
+		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> mc.execute(olvidar));
 	}
 
 	/** La contraseña solo se envía a CalvosCraft: cualquier otro servidor podría decir que entiende el mismo canal. */
