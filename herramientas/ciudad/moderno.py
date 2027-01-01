@@ -399,8 +399,8 @@ def fachada(M, ancho, tipo, a, b, fondo=None):
             M.pon(i, 4, -2, f"{'brick' if a == 'bricks' else a}_slab[type=top]")
 
 
-def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
-    """Entrada a ras de suelo: hueco de 2 o 3 de ancho, marco de color, marquesina con luz y dos macetones a los lados."""
+def portal_edificio(M, ancho, acento, rotulo=True, frente=None, marco=None, visera=None):
+    """Entrada a ras de suelo: hueco de 2 o 3 de ancho, marco, marquesina con luz y dos macetones a los lados. `marco` y `visera`: los bloques, si no van del color del acento."""
     c0, c1 = centro(ancho)
     for i in range(c0, c1 + 1):
         for k in range(-2, 3):
@@ -411,7 +411,7 @@ def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
     for i in (c0 - 1, c1 + 1):
         for k in (0, 1):
             for j in (1, 2, 3):
-                M.pon(i, j, k, f"{acento}_concrete")
+                M.pon(i, j, k, marco or f"{acento}_concrete")
     vuelo = range(1, ancho - 1) if rotulo else range(c0 - 1, c1 + 2)
     for i in vuelo:
         if rotulo:
@@ -424,7 +424,7 @@ def portal_edificio(M, ancho, acento, rotulo=True, frente=None):
             if M.ver(i, 4, 0) == "air":
                 M.pon(i, 4, 0, "gray_concrete")
         else:
-            M.pon(i, 4, -1, f"{acento}_concrete_slab[type=bottom]")
+            M.pon(i, 4, -1, visera or f"{acento}_concrete_slab[type=bottom]")
     if frente:
         fachada(M, ancho, *frente)
     for i in (c0 - 2, c1 + 2):

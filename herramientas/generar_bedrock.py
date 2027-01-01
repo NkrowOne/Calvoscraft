@@ -340,7 +340,7 @@ def globos():
     """Los que siempre dicen lo mismo: (texto, tamaño, si se vuelve hacia quien mira). Tienen que coincidir con lo que pone Globo en Bedrock."""
     niveles = {k: (nombre, color[1]) for k, nombre, color in re.findall(r'(PELUSILLA|MECHON|MELENA|CALVA)\("[^"]+", "([^"]+)", "(&\w)"', PREMIOS)}
     assert len(niveles) == 4
-    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
+    return [("Nube", 1, True), *(("&eToca &fla cabeza", e, False) for e in (1.55, 1.1)), ("&eToca &faquí para subir", 1.1, True)] + [(f"&{niveles[q][1]}¡{niveles[q][0]}!\n&{niveles[q][1]}{nombre}", 1.5, True) for q, nombre, _ in generar_tarjetas.premios()] + [(f"&e&l{t}\n&e&lToca &faquí", 0.8, True) for t in re.findall(r'new Servicio\("([^"]+)"', (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Servicios.java").read_text())] + monedas_suerte() + monedas_mesas() + bedrock_maquinas.textos()
 
 
 def monedas_suerte():

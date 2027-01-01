@@ -89,6 +89,7 @@ import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
 import gg.calvos.craft.juego.SeCompra;
 import gg.calvos.craft.juego.Taller;
+import gg.calvos.craft.juego.Servicios;
 import gg.calvos.craft.juego.Suelto;
 import gg.calvos.craft.juego.Suerte;
 import gg.calvos.craft.juego.Tesoros;
@@ -334,6 +335,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Suerte.tick(s);
 			Fiesta.tick(s);
 			MusicaFiesta.tick(s);
+			Servicios.tick(s);
 			Baul.tick(s); // Después de los que dan premios.
 			Luz.tick(s);
 		});
