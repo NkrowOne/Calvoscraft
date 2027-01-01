@@ -100,6 +100,8 @@ class Molde:
         self.pieza("", (0, 0, 0))
         self._o, self._g, self._s = np.zeros(3), np.eye(3), 1.0
         self._hecho, self._acabado = None, False
+        #: P -> los puntos que no se dibujan: un hueco de verdad en una cara, como el de una boca. Lo de dentro se hace con caja().
+        self.abre = None
 
     def acabar(self):
         """Descuenta de lo pintado la luz que pone el juego, para que de pie se vea como se ha pintado y, al moverse o caer, se alumbre lo que queda hacia arriba. Solo la primera vez."""
@@ -207,10 +209,11 @@ class Molde:
 
     # --- La malla ------------------------------------------------------------------------------------------------------------------
 
-    def funda(self, parte, eje, lados=10, anillos=None, puntas="ab", arriba=(0, 1, 0), desde=0.0, lejos=60.0, con=(), crece=0.55, px=None, entre=None, sin=(), sale=3.0):
+    def funda(self, parte, eje, lados=10, anillos=None, puntas="ab", arriba=(0, 1, 0), desde=0.0, lejos=60.0, con=(), crece=0.55, px=None, entre=None, sin=(), sale=3.0, angulos=None, mete=0.0, como=None):
         """Envuelve una parte: anillos de vértices alrededor de un eje, ajustados a la forma, y una cara entre cada cuatro.
         @param eje por dónde pasa el centro, de un extremo a otro @param anillos cuántos, o en qué puntos del eje de 0 a 1 @param puntas qué extremos se cierran: en minúscula, con una sola cara; en mayúscula, en punta
-        @param con otras partes que salen pintadas en esta malla @param crece cuánto se separan las aristas para que mida lo mismo que la redonda @param entre los grados del contorno que se hacen @param sin caras que no hacen falta: (anillo, lado)"""
+        @param con otras partes que salen pintadas en esta malla @param crece cuánto se separan las aristas para que mida lo mismo que la redonda @param entre los grados del contorno que se hacen @param sin caras que no hacen falta: (anillo, lado)
+        @param angulos a qué grados va cada vértice, para lo que tiene esquinas; véase esquinado() @param mete cuánto queda por dentro de la forma @param como otra forma de pintarla, como en cara()"""
         eje = np.array([self._p(p) for p in eje])
         t = 0.5 - 0.5 * np.cos(np.linspace(0.16, 1 - 0.16, 9 if anillos is None else anillos) * np.pi) if anillos is None or np.ndim(anillos) == 0 else np.array(anillos, float)
         fino = curva(eje, 200) if len(eje) > 2 else np.linspace(eje[0], eje[1], 200)
@@ -223,7 +226,7 @@ class Molde:
         suyas = {parte} if isinstance(parte, str) else set(parte)
         usa = self._usa(suyas)
         entero = entre is None
-        a = np.radians(desde) + (np.arange(lados) * 2 * np.pi / lados if entero else np.radians(np.linspace(*entre, lados + 1)))
+        a = np.radians(desde) + (np.arange(lados) * 2 * np.pi / lados if entero else np.radians(np.linspace(*entre, lados + 1))) if angulos is None else np.radians(angulos)
         m = len(a)
         V = np.empty((len(t), m, 3))
         D = np.empty_like(V)
@@ -232,7 +235,7 @@ class Molde:
         O = centro[:, None] + D * lejos
         h = _llega(_plano(O), _plano(-D), lejos * 1.0, *self._listo(), usa).reshape(len(t), m)
         r = np.where(h < 0, 0.05, lejos - h)
-        r = r * (1 + (1 / math.cos((a[1] - a[0]) / 2) - 1) * crece)
+        r = r * (1 + (1 / math.cos((a[1] - a[0]) / 2) - 1) * crece if angulos is None else 1) - mete
         V = centro[:, None] + D * r[..., None]
         filas = [V[i] for i in range(len(t))]
         polos = [None, None]
@@ -249,7 +252,7 @@ class Molde:
             filas.append(np.repeat(polos[1][None], m, 0))
         M = np.stack(filas)
         N = _normal(_plano(M), 0.35, *self._listo(), usa).reshape(M.shape)
-        return self._malla(M, N, entero, polos[0] is not None, polos[1] is not None, suyas | set(con), px, sale, sin, "".join(x for x in puntas if x in "ab"))
+        return self._malla(M, N, entero, polos[0] is not None, polos[1] is not None, suyas | set(con), px, sale, sin, "".join(x for x in puntas if x in "ab"), como)
 
     def cuerno(self, puntos, radios, material, lados=5, anillos=5, suave=0.0, parte=None, puntas="b", arriba=(0, 1, 0), desde=0.0, aplasta=(1.0, 1.0), con=(), px=None, sale=1.2, curvo=True):
         """Un cuerno, un colmillo, una garra, un mechón o un tramo de pata: la forma y su malla, de una vez.
@@ -295,13 +298,13 @@ class Molde:
                 M, N = (np.concatenate((M, fila)), np.concatenate((N, nf))) if cual else (np.concatenate((fila, M)), np.concatenate((nf, N)))
         return self._malla(M, N, True, cierra[0], cierra[1], {parte} | set(con), px, sale)
 
-    def _malla(self, M, N, entero, polo_a, polo_b, partes, px=None, sale=3.0, sin=(), tapas=""):
+    def _malla(self, M, N, entero, polo_a, polo_b, partes, px=None, sale=3.0, sin=(), tapas="", como=None):
         m = M.shape[1]
         M = _aplanar(M, entero, polo_a, polo_b)
         if "a" in tapas:
-            self.cara(list(M[0][::-1]), list(N[0][::-1]), partes, px, sale)
+            self.cara(list(M[0][::-1]), list(N[0][::-1]), partes, px, sale, como)
         if "b" in tapas:
-            self.cara(list(M[-1]), list(N[-1]), partes, px, sale)
+            self.cara(list(M[-1]), list(N[-1]), partes, px, sale, como)
         for i in range(len(M) - 1):
             for j in range(m if entero else m - 1):
                 if (i, j) in sin:
@@ -318,14 +321,15 @@ class Molde:
                     if alabeo > 0.35:  # no hay forma de que quede plana: dos triángulos
                         corta = np.linalg.norm(e[2] - e[0]) < np.linalg.norm(e[3] - e[1])
                         for k in ((0, 1, 2), (0, 2, 3)) if corta else ((0, 1, 3), (1, 2, 3)):
-                            self.cara([e[x] for x in k], [n[x] for x in k], partes, px, sale)
+                            self.cara([e[x] for x in k], [n[x] for x in k], partes, px, sale, como)
                         continue
-                self.cara(e, n, partes, px, sale)
+                self.cara(e, n, partes, px, sale, como)
         return self
 
-    def cara(self, esquinas, normales, partes, px=None, sale=3.0):
-        """Una cara de tres o cuatro esquinas, en sentido contrario al reloj vistas desde fuera, con el dibujo de lo que envuelve."""
-        q, nq = [np.array(p, float) for p in esquinas], np.array(normales, float)
+    def cara(self, esquinas, normales, partes=(), px=None, sale=3.0, como=None):
+        """Una cara de tres o cuatro esquinas, en sentido contrario al reloj vistas desde fuera, con el dibujo de lo que envuelve.
+        @param como otra forma de pintarla: (puntos, hacia dónde miran, cuánto cuenta cada esquina) -> colores, dónde da luz y, si se recorta, dónde hay dibujo"""
+        q, nq, orden = [np.array(p, float) for p in esquinas], np.array(normales, float), np.arange(len(esquinas))
         c, n = np.mean(q, 0), np.zeros(3)
         for p, r in zip(q, [*q[1:], q[0]]):
             n += np.cross(p - c, r - c)
@@ -333,7 +337,7 @@ class Molde:
             return self
         n = unitario(n)
         if n @ nq.mean(0) < 0:
-            q, nq, n = q[::-1], nq[::-1], -n
+            q, nq, n, orden = q[::-1], nq[::-1], -n, orden[::-1]
         if len(q) > 4:  # una tapa: el centro mira hacia donde mira la cara
             nq = nq * 0.6 + n * 0.4
         px = px or self.px
@@ -361,12 +365,24 @@ class Molde:
         w, h = max(1, round(ancho * px)), max(1, round(alto * px))
         A, B = np.meshgrid(x0 + (np.arange(w) + 0.5) / w * ancho, y0 + (np.arange(h) + 0.5) / h * alto)
         hay = np.ones(A.shape, bool) if recto else relleno([[tuple(p) for p in crece]], A, B)
+        if self.abre is not None:
+            hay[hay] = ~self.abre(c + A[hay][:, None] * u + B[hay][:, None] * v)
         if not hay.any():
             return self
         A, B = A[hay], B[hay]
-        N = (_pesos(plano, A, B)[..., None] * nq).sum(-2)
+        W = _pesos(plano, A, B)
+        N = (W[..., None] * nq).sum(-2)
         N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
-        color, da = self.pintar(c + A[:, None] * u + B[:, None] * v, N, partes, sale)
+        if como is None:
+            color, da = self.pintar(c + A[:, None] * u + B[:, None] * v, N, partes, sale)
+        else:
+            color, da, *queda = como(c + A[:, None] * u + B[:, None] * v, N, W[:, np.argsort(orden)])
+            if queda:
+                queda = queda[0]
+                hay[hay] = queda
+                if not hay.any():
+                    return self
+                A, B, N, color, da = A[queda], B[queda], N[queda], color[queda], da[queda]
         im, brilla = np.zeros((h, w, 4)), np.zeros((h, w), bool)
         im[:] = (*color.mean(0), 0)
         im[hay, :3], im[hay, 3], brilla[hay] = color, 255, da
@@ -384,6 +400,68 @@ class Molde:
             im = im[e:f, a:b].copy()
             im[~brilla[e:f, a:b], 3] = 0
             self.liso.caras.append(dict(c=centro + n * 0.03 + u * ((a + b) / 2 / w - 0.5) * ancho + v * ((e + f) / 2 / h - 0.5) * alto, u=u, v=v, ancho=(b - a) / w * ancho, alto=(f - e) / h * alto, im=im, luz=True))
+
+    def caja(self, a, b, pinta, sin="", px=None):
+        """Lo que se ve dentro de un hueco: las caras de una caja, vistas desde dentro. @param a, b dos esquinas opuestas @param pinta P -> color y dónde da luz @param sin las que no hacen falta: x, X, y, Y, z, Z, en minúscula la del lado negativo"""
+        a, b = np.minimum(a, b).astype(float), np.maximum(a, b).astype(float)
+        for i, letra in enumerate("xyz"):
+            for s, l in ((0, letra), (1, letra.upper())):
+                if l in sin:
+                    continue
+                j, k = (i + 1) % 3, (i + 2) % 3
+                q = []
+                for x, y in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                    p = np.empty(3)
+                    p[i], p[j], p[k] = (a, b)[s][i], (a, b)[x][j], (a, b)[y][k]
+                    q.append(self._p(p))
+                n = np.zeros(3)
+                n[i] = 1 - 2 * s
+                self.cara(q, [self._g @ n] * 4, (), px, como=lambda P, N, W: pinta(P))
+        return self
+
+    def tela(self, S, us, vs, cara, reves=None, centro=(0, 0), px=None):
+        """Una tela con dos caras: una superficie cortada en rejilla, con los pliegues grandes en la malla y los finos pintados.
+        @param S (u, v) -> puntos; u va a lo ancho y v hacia abajo @param us, vs por dónde se corta, de 0 a 1 @param cara, reves (u, v, P, N, hondo) -> color ya con su luz; hondo va de -1, en el fondo de un pliegue, a 1, en lo que sobresale
+        @param centro x y z de la línea vertical que queda por dentro"""
+        def fina(u, v, e=0.004):
+            a, b, p = S(u + e, v) - S(u - e, v), S(u, v + e) - S(u, v - e), S(u, v)
+            n = np.cross(a, b)
+            n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+            n *= np.where(((p - np.stack((np.full(p.shape[:-1], centro[0]), p[..., 1], np.full(p.shape[:-1], centro[1])), -1)) * n).sum(-1) < 0, -1, 1)[..., None]
+            d = 0.02
+            return p, n, np.clip(-((S(u + d, v) + S(u - d, v) - 2 * p) * n).sum(-1) * 2.2, -1, 1)
+
+        U, V = np.meshgrid(us, vs)
+        M, C = S(U, V), np.stack((U, V), -1)
+        M = self._o + (M * self._s) @ self._g.T
+        H, W = U.shape
+        N = np.zeros_like(M)  # hacia dónde mira cada vértice: la media de las caras que lo tocan
+        medio = self._o + (np.array((centro[0], 0, centro[1])) * self._s) @ self._g.T
+        for i in range(H - 1):
+            for j in range(W - 1):
+                n = np.cross(M[i + 1, j + 1] - M[i, j], M[i + 1, j] - M[i, j + 1])
+                n = n * (1 if n @ ((M[i, j] + M[i + 1, j + 1]) / 2 - medio) * 1.0 > 0 or abs(n[1]) > 0.999 * np.linalg.norm(n) else -1)
+                N[i:i + 2, j:j + 2] += n
+        N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+        for lado, pinta in ((1, cara), (-1, reves)):
+            if pinta is None:
+                continue
+            for i in range(H - 1):
+                for j in range(W - 1):
+                    k = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+                    e = [M[x] for x in k]
+                    d = np.cross(e[2] - e[0], e[3] - e[1])
+                    trozos = [(0, 1, 2, 3)] if abs((e[1] - e[0]) @ d) / max(np.linalg.norm(d), 1e-9) < 0.30 else [(0, 1, 2), (0, 2, 3)] if np.linalg.norm(e[2] - e[0]) < np.linalg.norm(e[3] - e[1]) else [(0, 1, 3), (1, 2, 3)]
+                    for z in trozos:
+                        c = np.array([C[k[x]] for x in z])
+
+                        def como(P, n, w, c=c):
+                            u, v = (w @ c).T
+                            p, f, hondo = fina(u, v)
+                            return np.clip(pinta(u, v, p, f @ self._g.T * lado, hondo * lado), 0, 255), np.zeros(len(P), bool)
+
+                        self.cara([e[x] for x in z], [N[k[x]] * lado for x in z], (), px, como=como)
+        return self
 
     def flecos(self, linea, hacia, alto, color, tramos=4, mechon=3.0, echado=0.0, raiz=0.25, dos=True, px=None, semilla=1, luz=None, hondo=0.55):
         """Pelo suelto: una tira recortada en mechones, que se ve por los dos lados.
@@ -517,6 +595,16 @@ class _Dentro:
 
     def __exit__(self, *_):
         self.m._o, self.m._g, self.m._s = self.antes
+
+
+def esquinado(x, z, canto, n=3):
+    """A qué grados van los vértices de algo cuadrado con las esquinas redondeadas, para funda(). @param x, z la mitad de lo que mide @param n cuántos en cada esquina"""
+    l = []
+    for i, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for t in np.linspace(0, 90, n) if n > 1 else (45,):
+            t = math.radians(t if i % 2 == 0 else 90 - t)
+            l.append(math.degrees(math.atan2(sz * (z - canto + canto * math.sin(t)), sx * (x - canto + canto * math.cos(t)))) % 360)
+    return sorted(l)
 
 
 def _marcos(va, arriba):
