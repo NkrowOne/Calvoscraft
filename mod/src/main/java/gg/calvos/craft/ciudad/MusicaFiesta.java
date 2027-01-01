@@ -246,7 +246,8 @@ public final class MusicaFiesta {
 		}
 	}
 
-	private static void sinLaDelJuego(ServerPlayer j) {
+	/** Calla la música de Minecraft, para que no suenen dos a la vez. Hay que repetirlo: el juego la vuelve a poner. */
+	static void sinLaDelJuego(ServerPlayer j) {
 		if (Bedrock.es(j)) {
 			DE_BEDROCK.forEach(m -> j.connection.send(new ClientboundStopSoundPacket(Identifier.withDefaultNamespace(m), SoundSource.MUSIC)));
 		} else {
