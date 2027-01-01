@@ -7,6 +7,7 @@ import gg.calvos.craft.CalvosCraft;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -14,6 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -102,8 +104,13 @@ public final class Personales {
 		return dueno(i) != null;
 	}
 
+	/** Cuál es, entre las de su dueño. */
+	static int numero(ItemStack i) {
+		return marca(i).getIntOr(NUMERO, 0);
+	}
+
 	private static Pieza pieza(UUID de, ItemStack i) {
-		return Parcelas.cuenta(de).personales.get(marca(i).getIntOr(NUMERO, 0));
+		return Parcelas.cuenta(de).personales.get(numero(i));
 	}
 
 	/** Si su dueño ya ha recuperado otra en su lugar. */
@@ -206,14 +213,19 @@ public final class Personales {
 		}));
 	}
 
-	/** Las armas corrientes que lleva encima y puede registrar, la mejor primero. */
-	static List<ItemStack> registrables(ServerPlayer j) {
-		return Obra.activa(j) ? List.of() : j.getInventory().getNonEquipmentItems().stream().filter(Personales::sirve).sorted(MEJOR).toList();
+	/** Las armas corrientes que lleva encima y puede registrar, la mejor primero, con la casilla de cada una. */
+	static Map<Integer, ItemStack> registrables(ServerPlayer j) {
+		Map<Integer, ItemStack> van = new LinkedHashMap<>();
+		if (!Obra.activa(j)) {
+			List<ItemStack> lleva = j.getInventory().getNonEquipmentItems();
+			IntStream.range(0, lleva.size()).boxed().filter(n -> sirve(lleva.get(n))).sorted(Comparator.comparing(lleva::get, MEJOR)).forEach(n -> van.put(n, lleva.get(n)));
+		}
+		return van;
 	}
 
 	/** @param cual la que se le ha enseñado @param visto el precio que tenía delante */
 	static String registrar(ServerPlayer j, ItemStack cual, int visto) {
-		if (registrables(j).stream().noneMatch(i -> i == cual) || precio(cual) != visto) {
+		if (registrables(j).values().stream().noneMatch(i -> i == cual) || precio(cual) != visto) {
 			return "Ya no llevas esa arma.";
 		}
 		if (!Parcelas.pagar(j.getUUID(), visto, "Registro de armas")) {
@@ -241,7 +253,7 @@ public final class Personales {
 			return;
 		}
 		if (id.equals(dueno(i)) && !anulada(i)) {
-			van.add(marca(i).getIntOr(NUMERO, 0));
+			van.add(numero(i));
 		}
 		i.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream().forEach(x -> contar(id, x, van));
 		i.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).itemCopies().forEach(x -> contar(id, x, van));
@@ -298,10 +310,13 @@ public final class Personales {
 		return otra;
 	}
 
-	/** Las armas a su nombre que lleva encima o tiene en el baúl, la mejor primero. */
-	static List<ItemStack> suyas(ServerPlayer j) {
+	/** Las armas a su nombre que lleva encima o tiene en el baúl, la mejor primero, con el número de cada una. */
+	static Map<Integer, ItemStack> suyas(ServerPlayer j) {
 		Set<Integer> lleva = lleva(j);
-		return Parcelas.cuenta(j.getUUID()).personales.entrySet().stream().filter(e -> lleva.contains(e.getKey())).map(e -> e.getValue().visto()).filter(i -> !i.isEmpty() && !Mochila.es(i)).sorted(MEJOR).map(Personales::limpia).toList();
+		Map<Integer, ItemStack> van = new LinkedHashMap<>();
+		Parcelas.cuenta(j.getUUID()).personales.entrySet().stream().filter(e -> lleva.contains(e.getKey()) && !e.getValue().visto().isEmpty() && !Mochila.es(e.getValue().visto()))
+			.sorted(Comparator.comparing(e -> e.getValue().visto(), MEJOR)).forEach(e -> van.put(e.getKey(), limpia(e.getValue().visto())));
+		return van;
 	}
 
 	/** Las armas que no lleva encima ni tiene en el baúl, la mejor primero. */

@@ -232,8 +232,8 @@ final class PanelMochila {
 	private static void casilla(Pintor p, int x, int y, int fondo, int filo, boolean encima) {
 		Recipiente.casilla(p, 2 * x, 2 * y, fondo, filo);
 		if (encima) {
-			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 0x40FFFFFF);
-			p.borde(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 2, 0xFFFFFFFF);
+			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 0, 0x40FFFFFF);
+			p.borde(2 * x + 1, 2 * y + 1, 34, 34, 0, 2, 0xFFFFFFFF);
 		}
 	}
 

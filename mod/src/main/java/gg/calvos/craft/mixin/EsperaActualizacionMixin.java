@@ -47,6 +47,18 @@ abstract class EsperaActualizacionMixin extends Screen {
 		}
 	}
 
+	/** Sin el marco que Piel y Marco ponen alrededor de los botones de Minecraft: esta ventana ya trae el suyo. */
+	@Override
+	public void extractBackground(GuiGraphicsExtractor g, int raton, int altura, float a) {
+		if (this.calvoscraft$espera != null) {
+			this.extractPanorama(g, a);
+			this.extractBlurredBackground(g);
+			this.extractMenuBackground(g);
+		} else {
+			super.extractBackground(g, raton, altura, a);
+		}
+	}
+
 	@Override
 	public void tick() {
 		super.tick();

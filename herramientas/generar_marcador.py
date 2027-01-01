@@ -303,32 +303,28 @@ def reducir(i, lado):
     return r.filter(ImageFilter.UnsharpMask(0.6, 55, 0)) if lado < 30 else r
 
 
-#: El marco del minimapa: la misma lámina de Xaero (256 puntos), al cuádruple de tamaño y con las esquinas redondeadas.
-#: De fuera adentro, lo que ocupa cada banda, en sus puntos, y su color.
-MARCO = ((1.0, (91, 130, 196)), (2.1, (27, 47, 96)), (0.9, (9, 18, 44)))
-FINURA, RADIO = 4, 10
+#: El marco del minimapa: la misma lámina de Xaero (256 puntos), al cuádruple de tamaño. Él lo hace de cuatro puntos; el nuestro es más fino y lo de fuera queda vacío.
+#: De fuera adentro, lo que ocupa cada banda, en sus puntos, y su color. Lo vacío está también en JuntoAlMapa.java (AIRE).
+MARCO = ((2, (0, 0, 0, 0)), (1, (91, 130, 196, 255)), (1, (10, 20, 48, 255)))
+FINURA = 4
 
 
 def marco_del_mapa():
-    g = FINURA * 4
     hoja = Image.new("RGBA", (256 * FINURA, 256 * FINURA), (0, 0, 0, 0))
-
-    def pegar(pieza, u, v):
-        hoja.paste(pieza, (round(u * FINURA), round(v * FINURA)))
+    lado = 32
 
     # Un cuadrado entero de 32 puntos, del que salen las cuatro esquinas y los lados.
-    lado = 32
-    todo = Image.new("RGBA", (lado * g, lado * g), (0, 0, 0, 0))
-    d = ImageDraw.Draw(todo)
+    todo = Image.new("RGBA", (lado * FINURA, lado * FINURA), (0, 0, 0, 0))
     mete = 0
-    for ancho, color in MARCO:
-        d.rounded_rectangle((mete * g, mete * g, (lado - mete) * g - 1, (lado - mete) * g - 1), radius=(RADIO - mete) * g, fill=color + (255,))
+    for ancho, color in (*MARCO, (0, (0, 0, 0, 0))):
+        todo.paste(color, (mete * FINURA, mete * FINURA, (lado - mete) * FINURA, (lado - mete) * FINURA))
         mete += ancho
-    d.rounded_rectangle((mete * g, mete * g, (lado - mete) * g - 1, (lado - mete) * g - 1), radius=(RADIO - mete) * g, fill=(0, 0, 0, 0))
-    todo = todo.convert("RGBa").resize((lado * FINURA, lado * FINURA), Image.LANCZOS).convert("RGBA")
 
     def trozo(x, y, w, h):
         return todo.crop((x * FINURA, y * FINURA, (x + w) * FINURA, (y + h) * FINURA))
+
+    def pegar(pieza, u, v):
+        hoja.paste(pieza, (u * FINURA, v * FINURA))
 
     for n, (x, y) in enumerate(((0, 0), (16, 0), (0, 16), (16, 16))):
         pegar(trozo(x, y, 16, 16), 192, 97 + 16 * n)

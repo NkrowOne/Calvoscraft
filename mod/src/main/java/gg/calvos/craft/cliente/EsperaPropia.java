@@ -35,7 +35,7 @@ public final class EsperaPropia {
 		"Casco puesto, mazo en mano y ningún plano.",
 		"Se ruega no pisar el cemento. Ni probarlo.",
 		"Ha sobrado una pieza. Seguro que no era importante.",
-		"Las gallinas no colaboran, pero supervisan la obra.",
+		"Las gallinas supervisan la obra. No ayudan.",
 		"Fuera los bloques viejos. Entran otros iguales.",
 		"Si cruje, va bien. Si deja de crujir, corred."
 	);

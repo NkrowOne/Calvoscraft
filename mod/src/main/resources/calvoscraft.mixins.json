@@ -109,7 +109,6 @@
     "TextosFijosMixin",
     "XaeroDatosMixin",
     "XaeroBrujulaMixin",
-    "XaeroLetraMixin",
     "XaeroMarcoMixin",
     "XaeroDimensionMixin",
     "XaeroMapaMixin",
