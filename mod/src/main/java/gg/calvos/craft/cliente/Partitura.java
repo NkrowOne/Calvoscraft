@@ -85,7 +85,7 @@ final class Partitura {
 		return Luces.color((altura - grave) / Math.max(1, aguda - grave));
 	}
 
-	/** Las primeras veces, cómo se toca; después, solo en silencio, cómo se cambia. */
+	/** Lo que no está en su ficha: al principio, qué más se puede hacer; después, solo en silencio, cómo se cambia. */
 	private static String indicacion(Solista.Vista v, boolean callado) {
 		if (v.tema() != null) {
 			return callado || Actuacion.anda() ? Actuacion.indicacion() : "";
@@ -93,8 +93,8 @@ final class Partitura {
 		if (v.completa()) {
 			return callado ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra." : "";
 		}
-		if (tocado < 4) {
-			return "Mantén el clic derecho y mueve el ratón arriba y abajo.";
+		if (tocado < 4 || Solista.dejado()) {
+			return "";
 		}
 		if (Solista.acompanado() && acompanado < 7) {
 			return "La mano izquierda toca sola el acompañamiento.";

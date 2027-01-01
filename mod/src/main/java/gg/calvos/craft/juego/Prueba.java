@@ -26,7 +26,8 @@ import net.minecraft.world.item.component.CustomData;
  */
 public final class Prueba {
 	static final int DURA = 15 * 20;
-	private static final String SELLO = "calvoscraft_prueba";
+	/** Lo que lleva el objeto para saber que es prestado, y cómo empieza si es para probarlo en la tienda. */
+	public static final String SELLO = "calvoscraft_prueba", DE_TIENDA = "tienda-";
 	/** Cuántos pueden probar a la vez, para que no sea un ruido. */
 	private static final int A_LA_VEZ = 4;
 	private static final float MENOS_FUERTE = 0.6F;
@@ -49,7 +50,7 @@ public final class Prueba {
 
 		Prestado(Feria.Objeto objeto, int hasta, Predicate<ServerPlayer> zona, BiConsumer<ServerPlayer, Fin> alAcabar) {
 			this.objeto = objeto;
-			this.sello = UUID.randomUUID().toString();
+			this.sello = (alAcabar == null ? DE_TIENDA : "") + UUID.randomUUID();
 			this.hasta = hasta;
 			this.zona = zona;
 			this.alAcabar = alAcabar;
@@ -86,6 +87,12 @@ public final class Prueba {
 	static boolean vale(ServerPlayer j, ItemStack i) {
 		Prestado p = EN_MARCHA.get(j.getUUID());
 		return p != null && p.sello.equals(sello(i));
+	}
+
+	/** El clic en Lola o en su mostrador mientras prueba uno: es una nota más. @return si la ha tocado */
+	static boolean toca(ServerPlayer j) {
+		Prestado p = EN_MARCHA.get(j.getUUID());
+		return p != null && p.prueba() && vale(j, j.getMainHandItem()) && Feria.toca(j, p.objeto.clave());
 	}
 
 	static boolean dentro(ServerPlayer j) {
@@ -179,6 +186,7 @@ public final class Prueba {
 		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
 		prestado.set(DataComponents.CUSTOM_NAME, Texto.de(p.objeto.rareza().color + p.objeto.nombre() + (p.prueba() ? " &7(prueba)" : " &7(préstamo)")).withStyle(s -> s.withItalic(false)));
 		EN_MARCHA.put(j.getUUID(), p);
+		Feria.parar(j);
 		i.setItem(hueco, prestado);
 		i.setSelectedSlot(hueco);
 		j.connection.send(new ClientboundSetHeldSlotPacket(hueco));

@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Compas;
 import gg.calvos.craft.juego.Cuerdas;
+import gg.calvos.craft.juego.Prueba;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre.Escala;
 import gg.calvos.craft.juego.Timbre.Melodia;
@@ -56,6 +57,8 @@ public final class Solista {
 	private static final int LENGUA = 45, TIC = 50;
 	/** Cuánto sigue el baile de la mano izquierda al soltar el clic, en segundos: así no se para entre dos notas. */
 	private static final float SIGUE_EL_BAILE = .36F;
+	/** Hace tanto que es como si nunca lo hubiera tocado. */
+	private static final long NUNCA = Long.MIN_VALUE / 2;
 	/** La nota más grave de los solos: por debajo están los acordes. */
 	private static final int SOLO = 52;
 
@@ -88,7 +91,8 @@ public final class Solista {
 	private static boolean pulsaba, sopla, suena, cede, nada;
 	/** Si alguien espera oírla: entonces, el clic no abre su tienda. */
 	private static boolean encargo;
-	private static long antes, ultima = -SIGUE, cogido, calla;
+	private static boolean dejado;
+	private static long antes, ultima = NUNCA, cogido = NUNCA, calla;
 	private static final Set<Timbre> AFINADOS = new HashSet<>();
 	static final Apuntes APUNTES = new Apuntes();
 	/** Qué números tiene pulsados: el acorde se elige al pulsar, sin esperar al siguiente tic. */
@@ -153,19 +157,20 @@ public final class Solista {
 		encargo = si;
 	}
 
-	/** Si apunta a algo que el clic derecho abre o acciona. */
+	/** Si apunta a algo que el clic derecho abre o acciona. Con un encargo, o al probar un instrumento en la tienda, el clic es una nota aunque tenga delante a un vecino. */
 	private static boolean apuntaAAlgo(Minecraft mc) {
+		boolean nota = encargo || sello(mc).startsWith(Prueba.DE_TIENDA);
 		if (mc.hitResult instanceof EntityHitResult e) {
-			return !encargo && !(e.getEntity() instanceof Player);
+			return !nota && !(e.getEntity() instanceof Player);
 		}
 		if (!(mc.hitResult instanceof BlockHitResult b) || mc.level == null || b.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
 			return false;
 		}
 		Block bloque = mc.level.getBlockState(b.getBlockPos()).getBlock();
-		if (encargo && !(bloque instanceof DoorBlock)) {
+		if (nota && !(bloque instanceof DoorBlock)) {
 			return false;
 		}
-		if (bloque instanceof NoteBlock || bloque instanceof JukeboxBlock || bloque instanceof ShelfBlock && prestado(mc)) {
+		if (bloque instanceof NoteBlock || bloque instanceof JukeboxBlock || bloque instanceof ShelfBlock && !sello(mc).isEmpty()) {
 			return false;
 		}
 		return ACCIONAN.computeIfAbsent(bloque.getClass(), Solista::acciona);
@@ -184,15 +189,21 @@ public final class Solista {
 		return false;
 	}
 
-	/** Si es el que se prueba en la tienda (juego/Prueba). */
-	private static boolean prestado(Minecraft mc) {
+	/** El del instrumento prestado que lleva en la mano ({@link Prueba}), o nada si es suyo. */
+	private static String sello(Minecraft mc) {
 		for (InteractionHand m : InteractionHand.values()) {
 			CustomData d = mc.player.getItemInHand(m).get(DataComponents.CUSTOM_DATA);
-			if (d != null && d.copyTag().contains("calvoscraft_prueba")) {
-				return true;
+			String s = d == null ? "" : d.copyTag().getStringOr(Prueba.SELLO, "");
+			if (!s.isEmpty()) {
+				return s;
 			}
 		}
-		return false;
+		return "";
+	}
+
+	/** Si se lo han dejado, para probarlo o para un encargo: cómo se toca ya se lo han dicho, y solo se ven las notas. */
+	static boolean dejado() {
+		return dejado;
 	}
 
 	private static void pulsar(Minecraft mc) {
@@ -316,7 +327,7 @@ public final class Solista {
 			return;
 		}
 		Orquesta.preparar(t, AFINADOS.add(t));
-		cogido = ahora();
+		dejado = !sello(mc).isEmpty();
 		pulsaba = mc.options.keyUse.isDown();
 		nada = pulsaba;
 		List<Modo> l = new ArrayList<>();
@@ -337,6 +348,8 @@ public final class Solista {
 		l.addAll(1, Tema.de(t.clave()).stream().filter(TemaAbierto::hay).map(Modo::new).toList());
 		modos = l;
 		elegir(0);
+		// Al recibirlo no se enseña nada: cómo se toca ya lo dicen su ficha y quien se lo da. Lo que se dibuja espera a que toque o cambie de melodía.
+		ultima = cogido = NUNCA;
 	}
 
 	private static void elegir(int cual) {

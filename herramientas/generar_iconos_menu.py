@@ -22,6 +22,9 @@ BLOQUES = {"grass_block"}
 #: Las piezas de la vitrina del taller, más grandes que su casilla.
 VITRINA, EN_VITRINA = sorted({n.lower() for n in re.findall(r"new Pieza\(\"[^\"]+\", Items\.([A-Z_]+)", (JUEGO / "Forja.java").read_text())}), 2.1
 
+#: La brújula de la tumba, al doble. Su casilla queda pegada al borde del recuadro: cuánto hay que moverla, en píxeles, a la derecha y hacia abajo.
+BRUJULA, EN_BRUJULA, CORRE = "recovery_compass", 2, (14, 5)
+
 
 def main():
     nombres = {n.lower() for m in MENUS for n in re.findall(r"\bItems\.([A-Z_]+)\b(?!\.pick)", (JUEGO / f"{m}.java").read_text())} | {"white_bed", "written_book"}
@@ -56,6 +59,14 @@ def main():
                 "transformation": {"translation": [(1 - EN_VITRINA) / 2] * 3, "left_rotation": [0, 0, 0, 1], "scale": [EN_VITRINA] * 3, "right_rotation": [0, 0, 0, 1]},
             }
             (SALIDA / f"grande_{n}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
+        suyo = json.loads(jar.read(f"assets/minecraft/items/{BRUJULA}.json"))
+        suyo["oversized_in_gui"] = True
+        centro = (1 - EN_BRUJULA) / 2
+        suyo["model"] = {
+            "type": "minecraft:composite", "models": [suyo["model"]],
+            "transformation": {"translation": [centro + CORRE[0] / 16, centro - CORRE[1] / 16, centro], "left_rotation": [0, 0, 0, 1], "scale": [EN_BRUJULA] * 3, "right_rotation": [0, 0, 0, 1]},
+        }
+        (SALIDA / f"grande_{BRUJULA}.json").write_text(json.dumps(suyo, separators=(",", ":")) + "\n")
     print(len(nombres), "iconos y", len(TARJETAS), "de tarjeta")
 
 

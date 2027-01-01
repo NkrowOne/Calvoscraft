@@ -21,9 +21,10 @@ ALTO = 14.6
 
 def boton(ancho, color, sombra, volver=False):
     l = Lienzo(0, 0, ancho + 1, 18)
-    w = ancho - (0.5 if ancho == 110 else 0)
-    l.caja(0, 1.4, w, 15.2, 6, sombra)
-    l.caja(0, 0, w, ALTO, 6, color)
+    # El de la derecha empieza en 61,5: se coloca en 61 y lleva dentro ese medio píxel, para coincidir con el contorno del modpack.
+    x = 0.5 if ancho == 110 else 0
+    l.caja(x, 1.4, ancho - x, 15.2, 6, sombra)
+    l.caja(x, 0, ancho - x, ALTO, 6, color)
     if volver:
         l.trazo([(10.4, 4.4), (7.4, 7.3), (10.4, 10.2)], 1.2, BLANCO)
     return velo(l.lista()) if color == CARTA2 else l.lista()
