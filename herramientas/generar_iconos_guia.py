@@ -19,7 +19,7 @@ from retrato_candela import retrato
 LADO = 48
 DE_MENU = (
     "taller", "armeria", "arsenal", "mercado", "venta", "paquetes", "sastreria", "bazar", "instrumentos", "comida", "calvomatica", "poste", "ruleta", "clasificacion",
-    "concurso", "estatuas", "ivy", "baul", "busca", "descubre", "libro", "monedas", "cama",
+    "concurso", "estatuas", "ivy", "baul", "busca", "descubre", "libro", "monedas", "cama", "noria", "globo", "tesoro",
 )
 PROPIOS = {}
 
@@ -33,26 +33,6 @@ def redondo(m, y0, y1, r, color, z=0, x=0):
     """Un cilindro de pie, aproximado por tres cajas."""
     for w, d in ((r, r * 0.42), (r * 0.42, r), (r * 0.78, r * 0.78)):
         m.caja(x - w, y0, z - d, x + w, y1, z + d, color)
-
-
-@lugar
-def noria():
-    m = Mini(25, 24, 8)
-    m.caja(-7, 0, -3.5, 7, 1.6, 3.5, PIEDRA)
-    for q in (-1, 1):
-        m.caja(q * 3.6 - 0.8, 1, -2.2, q * 3.6 + 0.8, 12.6, -0.8, BLANCO, gira=(0, 0, 17 * q), centro=(q * 3.6, 6, -1.5))
-    for k in range(4):
-        m.caja(-9, 11.6, 0, 9, 12.4, 0.8, HIERRO, gira=(0, 0, 45 * k), centro=(0, 12, 0.4))
-    for k in range(16):
-        a = 2 * math.pi * k / 16
-        x, y = 9 * math.sin(a), 12 + 9 * math.cos(a)
-        m.caja(x - 2, y - 0.7, -0.6, x + 2, y + 0.7, 1.4, BLANCO, gira=(0, 0, 360 * k / 16), centro=(x, y, 0.4))
-    m.caja(-1.6, 10.4, -1.6, 1.6, 13.6, 1.6, ORO)
-    for k, c in enumerate((ROJO, ORO, CELESTE, MORADO, ROSA, VERDE, AZUL, (255, 150, 60))):
-        a = 2 * math.pi * k / 8
-        x, y = 9 * math.sin(a), 11 + 9 * math.cos(a)
-        m.caja(x - 1.9, y - 2, -2, x + 1.9, y + 1.2, 1.8, c)
-    return m
 
 
 def arbol(copa, copa2, tronco, flores=None):
@@ -336,40 +316,6 @@ def fiesta():
         else:
             LETRA[c] = q
     m.caja(-0.5, 18.6, -0.5, 0.5, 23, 0.5, HIERRO)
-    return m
-
-
-@lugar
-def globo():
-    m = Mini(28, 24, 6)
-    for y0, y1, r in ((10, 12, 3.4), (12, 15, 5.8), (15, 22, 7.6), (22, 25, 5.8), (25, 26.6, 3.4)):
-        for w, d in ((r, r * 0.5), (r * 0.5, r), (r * 0.8, r * 0.8)):
-            f = ["rwrwr"] if w >= r * 0.8 else ["wrw"]
-            m.caja(-w, y0, -d, w, y1, d, ROJO, f, f)
-    for x in (-2.6, 2.6):
-        for z in (-2.6, 2.6):
-            m.caja(x - 0.3, 4.6, z - 0.3, x + 0.3, 10.4, z + 0.3, MADERA2)
-    m.caja(-3.4, 0, -3.4, 3.4, 4.6, 3.4, MADERA, ["mMmMmM", "MmMmMm", "mMmMmM"], ["mMmMmM", "MmMmMm", "mMmMmM"])
-    m.caja(-3.8, 4, -3.8, 3.8, 5.2, 3.8, MADERA2)
-    return m
-
-
-@lugar
-def tesoro():
-    """Un cofre abierto lleno de monedas."""
-    m = Mini(22, 28, 18)
-    m.caja(-8, 0, -5, 8, 7, 5, MADERA)
-    for x in (-8.3, 6.5):
-        m.caja(x, -0.2, -5.4, x + 1.8, 7.2, 5.4, ORO2)
-    m.caja(-1.6, 3.4, -5.8, 1.6, 7.4, -5, ORO)
-    m.caja(-6.8, 6.6, -4, 6.8, 7.6, 4, ORO)
-    for x, y, z in ((-4, 7.4, -1.4), (1, 7.4, -2), (4, 7.4, 1), (-1.4, 8.6, 0.6)):
-        m.moneda(x, y, z, 2.8)
-    m.caja(3, 9, -2.4, 5, 11, -0.4, ROJO)
-    g = dict(gira=(-62, 0, 0), centro=(0, 7, 5))
-    m.caja(-8, 7, -5, 8, 11, 5, MADERA, **g)
-    m.caja(-8.3, 7, -5.3, -6.5, 11.4, 5.3, ORO2, **g)
-    m.caja(6.5, 7, -5.3, 8.3, 11.4, 5.3, ORO2, **g)
     return m
 
 

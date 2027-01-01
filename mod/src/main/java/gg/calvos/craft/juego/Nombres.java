@@ -146,10 +146,10 @@ public final class Nombres {
 			}
 		})));
 		d.register(
-			literal("pagar").executes(c -> ejemplo(c, "/pagar", "el nombre y la cantidad", "/pagar Ana 100"))
+			literal("pagar").executes(c -> Comandos.con(c, (j, x) -> MenuEnvios.pagar(j, null)))
 				.then(
 					argument("jugador", StringArgumentType.word()).suggests(Comandos.NOMBRES)
-						.executes(c -> ejemplo(c, "/pagar", "el nombre y la cantidad", "/pagar " + StringArgumentType.getString(c, "jugador") + " 100"))
+						.executes(c -> Comandos.con(c, (j, x) -> MenuEnvios.pagar(j, StringArgumentType.getString(x, "jugador"))))
 						.then(argument("cuantas", IntegerArgumentType.integer(1, 1_000_000)).executes(c -> Comandos.con(c, Comandos::enviar)))
 				)
 		);

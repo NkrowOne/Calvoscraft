@@ -813,7 +813,7 @@
 
 {"id": "correo", "tema": "escribir a quien no está conectado",
  "preguntas": ["enviar un mensaje a alguien que no está conectado", "escribir a alguien que no está conectado",  "cómo mando un correo", "leer mi correo", "dejar un mensaje a un jugador"],
- "respuesta": "Escribe \"/correo enviar\", su nombre y tu texto: lo leerá cuando entre. Los tuyos los lees con \"/correo\"."},
+ "respuesta": "Escribe \"/perfil\", entra en «Amigos» y elige «Correo». También vale \"/correo enviar\", su nombre y tu texto. Lo leerá cuando entre, y los tuyos los lees con \"/correo\"."},
 
 {"id": "ignorar", "tema": "dejar de ver los mensajes de alguien",
  "preguntas": ["alguien me molesta", "ignorar a un jugador", "bloquear a alguien", "ocultar los mensajes de un jugador", "silenciar a alguien en el chat", "me están insultando"],
@@ -953,7 +953,7 @@
 
 {"id": "pagar", "tema": "enviar monedas a otra persona",
  "preguntas": ["cómo envío monedas", "dar dinero a un amigo", "pasar monedas a otro jugador", "pagar a alguien", "transferir dinero", "por qué no puedo enviar monedas", "cuándo podré enviar monedas"],
- "respuesta": "Escribe \"/pagar\", su nombre y la cantidad, por ejemplo \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
+ "respuesta": "Escribe \"/pagar\", elige a quién y pon la cantidad. También vale \"/pagar Ana 100\". Los nombres de Bedrock empiezan por un punto. Los dos debéis llevar {dias} días en el servidor o {horas} horas de juego."},
 
 {"id": "dinero_real", "tema": "si se compra algo con dinero real",
  "preguntas": ["se puede comprar vip", "puedo donar", "hay rangos de pago", "comprar monedas con dinero real", "cuánto cuesta el vip", "comprar un rango"],
