@@ -37,13 +37,13 @@ def dibujo(ruta):
 
 @lru_cache(None)
 def silueta(ruta, uv):
-    """Lo pintado del trozo de dibujo de una cara, en una cuadrícula; None si no tiene huecos."""
+    """Lo pintado del trozo de dibujo de una cara, en una cuadrícula; None si no tiene huecos, o solo le faltan las esquinas: los escalones de un borde redondeado."""
     im = dibujo(ruta)
     if im is None:
         return None
     x0, y0, x1, y1 = (v / 16 * t for v, t in zip(uv, im.size * 2))
     a = np.asarray(im.transform((48, 48), Image.Transform.EXTENT, (x0, y0, x1, y1))) > 100
-    return a if 0.03 < a.mean() < 0.97 else None
+    return a if 0.03 < a.mean() < 0.9 else None
 
 
 def repetidas(modelo):
