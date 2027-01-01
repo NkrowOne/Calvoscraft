@@ -186,6 +186,9 @@ mercado_jugadores	como vendo algo a otro jugador
 armeria	donde compro una espada
 comida	donde compro comida
 misiones	donde veo las misiones
+misiones_accion	como atrapo al zorro de paco
+misiones_accion	como vuelo por los aros
+misiones_accion	que hago con los circulos rojos
 semana	cuales son las misiones semanales
 encargo	cual es el encargo de hoy
 regalo	donde cojo el regalo diario
@@ -492,3 +495,6 @@ chiste	ivy cuentame un chiste
 -	ivy siempre dices lo mismo
 ayuda	ivy me aburro
 nube	ivy tu gato es feo
+vecinos_gestos	por que baila un vecino
+vecinos_gestos	los vecinos reaccionan a lo que hago
+vecinos_gestos	por que lola se tapa los oidos

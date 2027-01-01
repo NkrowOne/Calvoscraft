@@ -345,6 +345,15 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/chat/letrero_bedrock.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue085"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "calvoscraft:font/chat/escudo.png",
       "ascent": 7,
       "height": 8,

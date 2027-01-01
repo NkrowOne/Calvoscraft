@@ -14,7 +14,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -47,25 +46,11 @@ abstract class GuiGraphicsExtractorMixin {
 		}
 	}
 
-	// Los carteles, la cantidad y el desgaste, con nuestra letra y nuestras formas (Piel).
+	// Los carteles, con nuestra letra y nuestras formas (Piel).
 
 	@Inject(method = "tooltip", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$cartel(Font letra, List<ClientTooltipComponent> lineas, int x, int y, ClientTooltipPositioner donde, Identifier estilo, boolean aparte, CallbackInfo ci) {
 		if (Piel.cartel((GuiGraphicsExtractor) (Object) this, lineas, x, y, donde, estilo)) {
-			ci.cancel();
-		}
-	}
-
-	@Inject(method = "itemCount", at = @At("HEAD"), cancellable = true)
-	private void calvoscraft$cantidad(Font letra, ItemStack objeto, int x, int y, String otra, CallbackInfo ci) {
-		if (Piel.cantidad((GuiGraphicsExtractor) (Object) this, objeto, x, y, otra)) {
-			ci.cancel();
-		}
-	}
-
-	@Inject(method = "itemBar", at = @At("HEAD"), cancellable = true)
-	private void calvoscraft$desgaste(ItemStack objeto, int x, int y, CallbackInfo ci) {
-		if (Piel.desgaste((GuiGraphicsExtractor) (Object) this, objeto, x, y)) {
 			ci.cancel();
 		}
 	}

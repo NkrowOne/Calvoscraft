@@ -103,7 +103,10 @@ public final class Vida {
 		});
 		Charla.registrar();
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> Charla.guardar());
-		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> Charla.olvidar(red.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((red, s) -> {
+			Charla.olvidar(red.player.getUUID());
+			Vecinos.olvidar(red.player.getUUID());
+		});
 	}
 
 	// --- Creación ---------------------------------------------------------------------------------
@@ -173,7 +176,7 @@ public final class Vida {
 		}
 	}
 
-	static Entity deNbt(ServerLevel nivel, String nbt) {
+	public static Entity deNbt(ServerLevel nivel, String nbt) {
 		try {
 			return EntityType.loadEntityRecursive(TagParser.parseCompoundFully(nbt), nivel, new EntitySpawnRequest(EntitySpawnReason.STRUCTURE, true), EntityProcessor.NOP);
 		} catch (CommandSyntaxException e) {
