@@ -49,7 +49,7 @@
  },
  "vecinos": [
   {
-   "id": "paco", "nombre": "Paco Brillos", "oficio": "abrillantador de calvas", "ruta": 0, "sentido": 1, "mano": "sponge",
+   "id": "paco", "genio": true, "nombre": "Paco Brillos", "oficio": "abrillantador de calvas", "ruta": 0, "sentido": 1, "mano": "sponge",
    "saluda": "saluda", "habla": ["risa", "explica", "recalca"], "musica": "oidos",
    "ropa": ["#F6C84A", "#2C385C"], "alto": 2.62,
    "hola": "Soy Paco Brillos y abrillanto calvas. Veinte años frotando cabezas y ni una sola denuncia, que tal como está todo es para presumir.",
@@ -86,7 +86,7 @@
    "fin": ["Con la cera de mi abuelo, las calvas brillan tanto que Lucía me ha denunciado por contaminación lumínica.", "Maruja me ha pedido un tarro de cera. Dice que es para una amiga. Ya. Una amiga con su misma cabeza."]
   },
   {
-   "id": "maruja", "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "ruta": 11, "sentido": -1, "mano": "shears",
+   "id": "maruja", "genio": true, "nombre": "Maruja Tijeras", "oficio": "peluquera en paro", "ruta": 11, "sentido": -1, "mano": "shears",
    "saluda": "saluda", "habla": ["recalca", "risa", "palma"], "musica": "oidos",
    "ropa": ["#F482B2", "#463C54"], "alto": 2.58,
    "hola": "Soy Maruja, peluquera. Monté una peluquería en una ciudad de calvos. Con dos ovarios y sin mirar antes, como lo hago yo todo.",
@@ -123,7 +123,7 @@
    "fin": ["Ahora arreglo barbas, bigotes y cejas. Y lo que surja, que una es profesional y ya no se asusta de nada, coño.", "Toño viene a que le recorte el bigote y se queda dos horas. Del bigote ya le queda la mitad, pero él sigue viniendo."]
   },
   {
-   "id": "anselmo", "nombre": "Don Anselmo", "oficio": "supervisor de obras ajenas", "ruta": 1, "sentido": 1, "mano": "stick",
+   "id": "anselmo", "genio": true, "nombre": "Don Anselmo", "oficio": "supervisor de obras ajenas", "ruta": 1, "sentido": 1, "mano": "stick",
    "saluda": "niega", "habla": ["niega", "recalca", "palma"], "musica": "oidos",
    "ropa": ["#8E6842", "#686460", "#564E4A"], "alto": 2.58,
    "hola": "Soy Anselmo, jubilado. Vigilo las obras de la ciudad. No me lo ha pedido nadie, y así van todas, como el culo.",
@@ -346,7 +346,7 @@
    "fin": ["La noria y yo ahora somos amigos. Quedamos los martes. Ella siempre me hace dar vueltas.", "Mi próximo rival es la avioneta. Ya me he comprado las zapatillas."]
   },
   {
-   "id": "berto", "nombre": "Berto Papel de Plata", "oficio": "investigador por libre", "ruta": 5, "sentido": 1, "mano": "recovery_compass",
+   "id": "berto", "genio": true, "nombre": "Berto Papel de Plata", "oficio": "investigador por libre", "ruta": 5, "sentido": 1, "mano": "recovery_compass",
    "saluda": "susto", "habla": ["susto", "explica", "niega"], "musica": "oidos",
    "ropa": ["#968C74", "#464642", "#CED6E0"], "alto": 2.85,
    "hola": "Soy Berto, investigador. Habla en voz baja: esa farola lleva todo el día escuchando.",
@@ -578,7 +578,7 @@
    "fin": ["Ahora le estoy tejiendo unos calcetines a Nube, el gato de Ivy. Cuatro, claro. Es el doble de trabajo.", "He empezado un gorro para la noria. Voy por la fila cuatro mil y me cago en la hora en que se me ocurrió."]
   },
   {
-   "id": "vito", "nombre": "Vito Mozzarella", "oficio": "pizzero", "puesto": "comida", "ruta": -1, "sentido": 1, "mano": "bowl",
+   "id": "vito", "genio": true, "nombre": "Vito Mozzarella", "oficio": "pizzero", "puesto": "comida", "ruta": -1, "sentido": 1, "mano": "bowl",
    "saluda": "beso", "habla": ["beso", "explica", "recalca"], "musica": "oidos",
    "ropa": ["#FAF8F0", "#343846", "#CE3030"], "alto": 2.5,
    "hola": "Soy Vito y aquí se come de verdad. Pizzas, carne a la brasa y dulces. Haz clic en mí para ver la carta.",
@@ -648,7 +648,7 @@
    "fin": ["Ya te he contado mi vida. Si la oyes mañana en una canción, haz como que te sorprende."]
   },
   {
-   "id": "roque", "nombre": "Roque Yunque", "oficio": "herrero", "puesto": "taller", "ruta": -1, "sentido": 1, "mano": "mace",
+   "id": "roque", "genio": true, "nombre": "Roque Yunque", "oficio": "herrero", "puesto": "taller", "ruta": -1, "sentido": 1, "mano": "mace",
    "saluda": "asiente", "habla": ["asiente", "recalca"], "musica": "oidos",
    "ropa": ["#C8BEA8", "#3C4456", "#6E4628"], "alto": 2.6,
    "hola": "Soy Roque y este es mi taller. Arreglo lo que has roto, mejoro lo que no y grabo nombres. Haz clic en mí y enséñame qué traes.",
@@ -683,7 +683,7 @@
    "fin": ["Ya te lo he contado casi todo. Lo de Concha sigue siendo un secreto profesional."]
   },
   {
-   "id": "casilda", "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
+   "id": "casilda", "genio": true, "nombre": "Casilda Mandoble", "oficio": "armera", "puesto": "armeria", "ruta": -1, "sentido": 1, "mano": "iron_sword",
    "saluda": "asiente", "habla": ["recalca", "risa"], "musica": "oidos",
    "ropa": ["#8C3236", "#3A3230", "#5C3A28"], "alto": 2.5,
    "hola": "Soy Casilda. Vendo espadas, escudos y pociones, y tengo el estofado al fuego, pero ese es mío. Haz clic en mí para ver qué tengo.",
@@ -800,7 +800,7 @@
    "fin": ["Ya te he contado mi vida, y normalmente eso va aparte. Venga, dime: ¿mediana o grande?"]
   },
   {
-   "id": "manoli", "nombre": "Manoli Grifo", "oficio": "camarera del Casino", "puesto": "barra", "ruta": -1, "sentido": 1, "mano": "potion",
+   "id": "manoli", "genio": true, "nombre": "Manoli Grifo", "oficio": "camarera del Casino", "puesto": "barra", "ruta": -1, "sentido": 1, "mano": "potion",
    "saluda": "beso", "habla": ["explica", "recalca"], "musica": "oidos",
    "ropa": ["#C4284A", "#262430", "#28283A"], "alto": 2.6,
    "hola": "Soy Manoli y esta es mi barra. Hay copas, tapas y agua gratis. Haz clic en mí y dime qué te pongo.",

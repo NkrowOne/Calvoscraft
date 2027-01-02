@@ -5,6 +5,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Vida;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 /** Las pompas de jabón del pompero: suben despacio y estallan solas. En Bedrock, que no las dibuja, son burbujas. */
-final class Pompas {
+public final class Pompas {
 	/** Las que puede haber a la vez en todo el servidor. */
 	private static final int TOPE = 60;
 
@@ -72,6 +73,11 @@ final class Pompas {
 			Vida.pasajera(nivel, d);
 			TODAS.add(new Pompa(nivel, d, mira.scale(0.05 + azar.nextDouble() * 0.06).add(azar.nextGaussian() * 0.012, 0.012 + azar.nextDouble() * 0.02, azar.nextGaussian() * 0.012), 50 + azar.nextInt(50)));
 		}
+	}
+
+	/** Explota la que esté más cerca de ahí, a esa distancia como mucho. */
+	public static void pinchar(ServerLevel nivel, Vec3 donde, double lejos) {
+		TODAS.stream().filter(p -> p.nivel == nivel && p.dibujo.position().distanceTo(donde) < lejos).min(Comparator.comparingDouble(p -> p.dibujo.position().distanceToSqr(donde))).ifPresent(p -> p.queda = 1);
 	}
 
 	static void tick() {

@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Sucesos;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Premios.Rareza;
 import java.util.ArrayList;
@@ -382,6 +383,7 @@ public final class Feria {
 		Teclas.salir(id);
 		Concierto.salir(j);
 		Suelto.salir(id);
+		Curioseo.salir(id);
 	}
 
 	// --- Usarlos ------------------------------------------------------------------------------------------------
@@ -429,6 +431,15 @@ public final class Feria {
 		}
 		usar(j, j.level(), InteractionHand.MAIN_HAND);
 		return true;
+	}
+
+	/** Lo que se usa contra un vecino que pasea, en lugar de ponerse a hablar con él. */
+	private static final Set<String> BROMAS = Set.of("pistola", "tarta_nata", "pompero");
+
+	/** @return si lleva una broma en la mano y la ha gastado */
+	static boolean broma(ServerPlayer j) {
+		Objeto o = de(j.getMainHandItem());
+		return o != null && BROMAS.contains(o.clave) && usar(j, j.level(), InteractionHand.MAIN_HAND) != InteractionResult.PASS;
 	}
 
 	private static InteractionResult usar(Player quien, Level mundo, InteractionHand mano) {
@@ -504,6 +515,9 @@ public final class Feria {
 
 	private static void hacer(ServerLevel nivel, ServerPlayer j, Objeto o) {
 		Vec3 ojos = j.getEyePosition(), mira = j.getLookAngle();
+		if (!o.suelto()) {
+			Curioseo.juguete(j, o.clave, ojos);
+		}
 		switch (o.clave) {
 			case "matasuegras" -> {
 				sonar(j, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 1.8F);
@@ -553,6 +567,7 @@ public final class Feria {
 			case "bocina" -> {
 				// Solo al empezar y a unos pasos: mientras suena una melodía, taparía las notas.
 				if (!espera) {
+					Curioseo.juguete(j, clave, j.getEyePosition());
 					Armas.confeti(j.level(), j.getEyePosition().add(j.getLookAngle().scale(3.5)).add(0, 1, 0), 10, 0.3);
 				}
 				PASAN.put(j.getUUID(), ahora + 60);
@@ -566,6 +581,7 @@ public final class Feria {
 		sonar(j, SoundEvents.PLAYER_SPLASH, 0.25F, 1.8F);
 		Vec3 fin = nivel.clip(new ClipContext(ojos, ojos.add(mira.scale(9)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j)).getLocation();
 		double largo = fin.distanceTo(ojos);
+		Sucesos.mojar(j, ojos, fin);
 		LivingEntity toca = nivel.getEntitiesOfClass(LivingEntity.class, new AABB(ojos, fin).inflate(0.6), e -> e != j && e.isAlive() && !e.isSpectator() && e.getBoundingBox().inflate(0.3).clip(ojos, fin).isPresent()).stream()
 			.min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(ojos))).orElse(null);
 		if (toca != null) {
@@ -630,6 +646,7 @@ public final class Feria {
 
 	public static void tick(MinecraftServer s) {
 		Pompas.tick();
+		Curioseo.tick(s);
 		Juguetes.tick(s);
 		Teclas.tick(s);
 		Concierto.tick(s);
