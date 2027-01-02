@@ -70,7 +70,7 @@ final class Personaje {
 		Model.Simple m = this.modelos.computeIfAbsent(piel.model(), q -> new Model.Simple(Minecraft.getInstance().getEntityModels().bakeLayer(q == PlayerModelType.SLIM ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), RenderTypes::entityTranslucent));
 		m.resetPose();
 		ModelPart todo = m.root(), cara = todo.getChild("head"), der = todo.getChild("right_arm"), izq = todo.getChild("left_arm");
-		cara.yRot = (float) Math.toRadians(this.lado - giro);
+		cara.yRot = (float) Math.toRadians(giro - this.lado);
 		cara.xRot = (float) Math.toRadians(this.arriba);
 		float aire = Mth.sin(t * 1.7F);
 		der.zRot = .07F + .025F * aire;

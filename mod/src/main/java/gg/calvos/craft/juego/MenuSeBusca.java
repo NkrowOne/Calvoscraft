@@ -4,15 +4,18 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -57,8 +60,82 @@ final class MenuSeBusca extends Compras {
 
 	/** @param quien a quien se quiere buscar, o null para ver los carteles */
 	static void abrir(ServerPlayer j, UUID quien) {
-		MenuSeBusca m = new MenuSeBusca(0, j.getInventory(), j, quien);
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuSeBusca(id, inventario, j, quien), m.titulo(m.saludo())), m.saludo());
+		mostrar(j, new MenuSeBusca(0, j.getInventory(), j, quien).saludo(), (id, inventario) -> new MenuSeBusca(id, inventario, j, quien));
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** Con el modpack, un tablón con el cartel de quien se elija (cliente/SeBuscaPropia.java): allí se ve a todos a la vez, y cuánto se ofrece se elige junto al cartel. */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "sebusca", "busca", "Se busca").dato("monedas", this.saldo()).dato("caro", CARO)
+			.dato("importes", juntos(n -> n)).dato("cobran", juntos(SeBusca::cobra));
+		if (!frase.isEmpty() && !frase.equals(this.saludo())) {
+			v.dato("dice", frase);
+		}
+		List<UUID> buscados = SeBusca.buscados(), otros = new ArrayList<>(this.conectados().stream().map(ServerPlayer::getUUID).filter(id -> !buscados.contains(id)).toList());
+		if (this.quien != null) {
+			v.dato("elegido", this.quien);
+			if (!buscados.contains(this.quien) && !otros.contains(this.quien)) {
+				otros.addFirst(this.quien); // Lo ha pedido por su nombre.
+			}
+		}
+		buscados.forEach(id -> this.cartel(v, id, 0));
+		otros.forEach(id -> this.cartel(v, id, 1));
+		return v;
+	}
+
+	private static String juntos(IntUnaryOperator que) {
+		return Arrays.stream(IMPORTES).map(que).mapToObj(String::valueOf).collect(Collectors.joining("/"));
+	}
+
+	/** @param sec 0, a quien ya se busca; 1, los demás conectados */
+	private void cartel(VentanaDeMenu v, UUID id, int sec) {
+		List<SeBusca.Oferta> ofertas = sec == 0 ? Parcelas.cuenta(id).cartel.ofertas : List.of();
+		List<Object> m = new ArrayList<>(List.of("sec", sec, "pagado", SeBusca.pagado(id), "cobra", SeBusca.cobra(SeBusca.pagado(id))));
+		if (!ofertas.isEmpty()) {
+			List<String> pagan = new ArrayList<>(ofertas.stream().map(SeBusca.Oferta::de).filter(q -> !q.equals(this.jugador.getUUID())).map(Parcelas::nombre).distinct().toList());
+			boolean suya = ofertas.stream().anyMatch(o -> o.de().equals(this.jugador.getUUID()));
+			String verbo = suya ? pagan.isEmpty() ? "ofreces " : "ofrecéis " : pagan.size() > 1 ? "ofrecen " : "ofrece ";
+			if (suya) {
+				pagan.addFirst("tú");
+			}
+			m.addAll(List.of("pagan", "La " + verbo + (pagan.size() > 2 ? pagan.getFirst() + " y " + (pagan.size() - 1) + " más" : String.join(" y ", pagan)) + "."));
+			m.addAll(List.of("dias", ofertas.stream().mapToLong(o -> o.dia() + SeBusca.DIAS - Economia.hoy()).max().orElse(0)));
+		}
+		if (id.equals(this.jugador.getUUID())) {
+			m.addAll(List.of("yo", 1));
+		}
+		for (int k = 0; k < IMPORTES.length; k++) {
+			int n = IMPORTES[k];
+			String impide = SeBusca.impide(this.jugador, id, n);
+			boolean faltan = impide != null && n > this.saldo() && impide.startsWith(leFaltan(this.jugador, n));
+			m.addAll(List.of("a" + k, impide == null ? "ORO " + rotulo("Ofrecer", n) : faltan ? "GRIS " + leFaltan(this.jugador, n) : "GRIS Ahora no se puede"));
+			if (impide != null && !faltan) {
+				m.addAll(List.of("no" + k, impide));
+			}
+		}
+		v.cosa(id.toString(), Parcelas.nombre(id), null, SeBusca.cabeza(id), VentanaDeMenu.marcas(m.toArray()), Arrays.stream(VentanaDeMenu.cada(IMPORTES.length, k -> this.ofrecer(id, IMPORTES[k]))).toList());
+	}
+
+	private void ofrecer(UUID id, int n) {
+		this.quien = id;
+		String impide = SeBusca.impide(this.jugador, id, n);
+		boolean bien = impide == null && SeBusca.ofrecer(this.jugador, id, n);
+		this.sonar(bien);
+		this.contestar(bien ? "Ya se busca a " + Parcelas.nombre(id) + ": ¤" + Texto.numero(SeBusca.cobra(SeBusca.pagado(id))) + " para quien gane el combate." : Objects.requireNonNullElse(impide, "Ahora no se puede."));
+	}
+
+	@Override
+	protected void mirando(String clave) {
+		try {
+			this.quien = UUID.fromString(clave);
+		} catch (IllegalArgumentException e) {
+			this.quien = null;
+		}
 	}
 
 	@Override

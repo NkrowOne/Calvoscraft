@@ -5,14 +5,15 @@ import gg.calvos.craft.juego.Recompensas.Premio;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -64,9 +65,66 @@ final class MenuMonedas extends Compras {
 	}
 
 	static void obra(ServerPlayer j, Monumento obra) {
-		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuMonedas m = new MenuMonedas(0, j.getInventory(), j, obra);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuMonedas(id, inventario, j, obra), m.titulo(m.saludo())), m.saludo());
+		mostrar(j, new MenuMonedas(0, j.getInventory(), j, obra).saludo(), (id, inventario) -> new MenuMonedas(id, inventario, j, obra));
+	}
+
+	// --- Con el modpack, la estatua en 3D (cliente/ObraPropia.java) ---------------------------------------------
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		Monumento m = this.obra;
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "obra", "estatuas", m.titular()).dato("titulo", m.titular()).dato("monedas", this.saldo()).dato("caro", CARO)
+			.dato("obra", m.clave).dato("color", m.titulo.color()).dato("fase", m.fase()).dato("fases", Monumento.FASES).dato("donde", m.donde())
+			.dato("suyo", Parcelas.aportado(this.id, m)).dato("puesto", Recompensas.puesto(this.id, m)).dato("saluda", this.saludo());
+		if (!frase.isEmpty() && !frase.equals(this.saludo())) {
+			v.dato("dice", frase);
+		}
+		if (!m.empezada()) {
+			v.dato("desde", m.fecha());
+		} else if (!m.terminada()) {
+			int falta = m.meta() - m.lleva();
+			int[] l = Arrays.stream(APORTES).map(n -> Math.min(n, falta)).distinct().toArray();
+			v.dato("lleva", m.lleva()).dato("meta", m.meta()).dato("importes", Arrays.stream(l).mapToObj(String::valueOf).collect(Collectors.joining("/"))).hace("aportar", VentanaDeMenu.cada(l.length, k -> this.aportar(l[k])));
+			for (int k = 0; k < l.length; k++) {
+				v.dato("a" + k, l[k] > this.saldo() ? "GRIS " + leFaltan(this.jugador, l[k]) : "ORO " + rotulo("Aportar", l[k]));
+			}
+		}
+		for (int i = 0; i < 2; i++) {
+			Monumento otra = this.otra(i * 2 - 1);
+			if (otra != null) {
+				v.dato(i == 0 ? "anterior" : "siguiente", otra.rotulo()).hace(i == 0 ? "anterior" : "siguiente", () -> {
+					this.obra = otra;
+					this.cambiar();
+				});
+			}
+		}
+		for (Premio p : Premio.values()) {
+			String clave = p == Premio.TITULO ? "titulo/" + m.titulo.clave() : p == Premio.FIGURA || p == Premio.MINIATURA ? m.clave + "/" + p.name().toLowerCase(Locale.ROOT) : Recompensas.modelo(m, p.pieza(m).modelo());
+			v.cosa("p" + p.ordinal(), p == Premio.TITULO ? "Título «" + m.titulo.nombre() + "»" : p.nombre(m), null, ItemStack.EMPTY,
+				VentanaDeMenu.marcas("premio", clave, "color", p == Premio.TITULO ? m.titulo.color() : p.rareza.color, "precio", p.precio, "como", p.precio > 0 ? "al aportar ¤" + Texto.numero(p.precio) : "para los " + (p.puestos == 3 ? "tres" : "cinco") + " que más aporten", "tuyo", Recompensas.tiene(this.id, m, p) ? 1 : null),
+				List.of(() -> MenuColeccion.obra(this.jugador, m, clave)));
+		}
+		List<Map.Entry<UUID, Integer>> primeros = Parcelas.mecenas(m, 3);
+		for (int i = 0; i < primeros.size(); i++) {
+			UUID q = primeros.get(i).getKey();
+			v.cosa("m" + i, Parcelas.nombre(q), null, SeBusca.cabeza(q), VentanaDeMenu.marcas("mecenas", i + 1, "yo", q.equals(this.id) ? 1 : null), List.of());
+		}
+		return v.hace("premios", this::premios);
+	}
+
+	private void aportar(int n) {
+		if (n > this.saldo()) {
+			this.contestar(faltan(this.jugador, n));
+			return;
+		}
+		int puestas = this.obra.aportar(this.jugador, n);
+		this.sonar(puestas > 0);
+		this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, this.obra, puestas) : this.saludo());
 	}
 
 	// --- Qué toca en cada pantalla ------------------------------------------------------------------------
@@ -97,11 +155,7 @@ final class MenuMonedas extends Compras {
 			return new Orden("aceptar", "Ver los premios", Items.CHEST, this::premios);
 		}
 		int n = Math.min(this.aporte, m.meta() - m.lleva());
-		return this.compra(Compras.rotulo("Aportar", n), n, "¿Aportar ¤" + n + "? No se devuelven.", () -> {
-			int puestas = m.aportar(this.jugador, n);
-			this.sonar(puestas > 0);
-			this.contestar(puestas > 0 ? Recompensas.tras(this.jugador, m, puestas) : this.saludo());
-		});
+		return this.compra(Compras.rotulo("Aportar", n), n, "¿Aportar ¤" + n + "? No se devuelven.", () -> this.aportar(n));
 	}
 
 	private void premios() {

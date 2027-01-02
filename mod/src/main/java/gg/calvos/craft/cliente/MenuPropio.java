@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.VentanaPropia.Boton;
@@ -8,12 +9,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -32,6 +35,7 @@ import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.phys.AABB;
 
@@ -60,6 +64,8 @@ abstract class MenuPropio extends VitrinaPropia {
 			case "taller" -> new TallerPropio(v, marcas);
 			case "calvomatica" -> new CalvomaticaPropia(v, marcas);
 			case "postes" -> new PostesPropio(v, marcas);
+			case "sebusca" -> new SeBuscaPropia(v, marcas);
+			case "obra" -> new ObraPropia(v, marcas);
 			case "misiones" -> new MisionesPropias(v, marcas);
 			case "mision" -> new MisionPropia(v, marcas);
 			case "semana" -> new SemanaPropia(v, marcas);
@@ -84,6 +90,11 @@ abstract class MenuPropio extends VitrinaPropia {
 	@Override
 	final Boton senalada(List<Boton> l) {
 		return l.contains(this.senalado) ? this.senalado : null;
+	}
+
+	/** Si el ratón está sobre ese botón. El juego no lo sabe (isHovered): los dibuja la ventana, no él. */
+	final boolean encima(Boton b) {
+		return b == this.senalado;
 	}
 
 	/** Solo se pulsa lo que se dibuje. @return dónde queda el panel */
@@ -188,6 +199,25 @@ abstract class MenuPropio extends VitrinaPropia {
 			p.texto("fina_12", letras >= q.length() ? q : q.substring(0, letras), bx + 12, by + 17.5F + i * RENGLON, LETRA);
 			letras -= q.length();
 		}
+	}
+
+	// ---- Los jugadores ----
+
+	private final Map<Boton, Supplier<PlayerSkin>> pieles = new IdentityHashMap<>();
+
+	/** El aspecto del jugador de ese botón, que viaja en su cabeza: el que ve todo el mundo si está en línea; si no, el último que llevaba. */
+	final PlayerSkin piel(Boton b) {
+		return this.pieles.computeIfAbsent(b, q -> {
+			Minecraft mc = Minecraft.getInstance();
+			ResolvableProfile de = this.objeto(q).get(DataComponents.PROFILE);
+			if (de == null) {
+				PlayerSkin s = DefaultPlayerSkin.getDefaultSkin();
+				return () -> s;
+			}
+			GameProfile g = de.partialProfile();
+			var esta = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(g.id());
+			return esta != null ? esta::getSkin : mc.getSkinManager().createLookup(g, false);
+		}).get();
 	}
 
 	// ---- El color de la escena ----

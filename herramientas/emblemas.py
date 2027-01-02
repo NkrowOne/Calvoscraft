@@ -350,6 +350,81 @@ def maquina():
     return m
 
 
+# ---- Los de quienes aportan a las estatuas ----
+
+@emblema
+def lobo():
+    """Un ancla con su cabo."""
+    m = Mini(22, 24, 12)
+    relieve(m, [
+        "......ooo......",
+        "......o.o......",
+        "......ooo......",
+        "...mmmmmmmmm...",
+        "...MMMMMMMMM...",
+        "......caa......",
+        "......caa......",
+        "......caa......",
+        "......caa......",
+        "c.....caa.....a",
+        "cc....caa....aA",
+        "caa...caa...aaA",
+        ".caa..caa..aaA.",
+        "..caaacaaaaaA..",
+        "...caaaaaaAA...",
+        ".....AAAAA.....",
+    ], {"c": ((255, 176, 164), 0.5), "a": ((240, 98, 92), 0.3), "A": (182, 54, 62), "o": ((255, 206, 76), 0.4), "m": ((178, 120, 72), 0.9), "M": ((136, 86, 50), 0.9)}, y=0.5, fondo=2.8)
+    for y in (10.4, 8.9):  # El cabo, enrollado en la caña.
+        m.caja(-1.8, y - 0.5, -2, 1.8, y + 0.5, 2, (246, 226, 176), gira=(0, 0, 12))
+    return m
+
+
+@emblema
+def domadragones():
+    """La cabeza de un dragón."""
+    m = Mini(20, 26, 20)
+    verde, hondo, claro, hueso = (62, 200, 146), (30, 134, 104), (150, 244, 196), (255, 240, 200)
+    m.caja(-5, 4, -2, 5, 13, 6, verde)
+    m.caja(-4.2, 3, -8.4, 4.2, 7.6, -2, verde)
+    m.caja(-4.5, 1, -8, 4.5, 3, -1, hondo)
+    m.caja(-3, 7.6, -8, 3, 8.8, -2, claro)
+    m.caja(-5.4, 12, -2.6, 5.4, 13.4, 5, hondo)
+    for s in (-1, 1):
+        m.caja(s * 4.2 - 1.3, 8.6, -2.7, s * 4.2 + 1.3, 11.6, -1.8, (255, 214, 76), liso=True)
+        m.caja(s * 4 - 0.45, 8.7, -2.9, s * 4 + 0.45, 11.5, -2.6, TINTA, liso=True)
+        m.caja(s * 2.4 - 0.7, 6, -8.7, s * 2.4 + 0.7, 7.2, -8.2, (18, 70, 60), liso=True)
+        m.caja(s * 3.2 - 0.6, 1.6, -8.9, s * 3.2 + 0.6, 3.8, -8, hueso, liso=True)
+        for base, punta, k in ((12.6, 16, 1.3), (16, 18.6, 0.95), (18.6, 20.6, 0.6)):
+            m.caja(s * 4.4 - k, base, 1.6 - k, s * 4.4 + k, punta, 1.6 + k, hueso, gira=(24, 0, s * 20), centro=(s * 4.4, 12.6, 1.6))
+        m.caja(s * 6.6 - 1.8, 7.4, 1.4, s * 6.6 + 1.8, 11.4, 2.4, claro, gira=(0, s * -24, s * 24))
+    for i, z in enumerate((-1, 1.4, 3.8)):
+        m.caja(-0.8, 13.2, z, 0.8, 16.4 - i * 0.6, z + 1.6, claro)
+    return m
+
+
+@emblema
+def guardian():
+    """El escudo del gólem, con su amapola."""
+    m = Mini(20, 24, 12)
+    relieve(m, [
+        "fffffffffffff",
+        "fwiiiiiiiiiIf",
+        "fwiiirrriiiIf",
+        "fwiirrRrriiIf",
+        "fwiirRnRriiIf",
+        "fwiirrRrriiIf",
+        "fwiiirrriiiIf",
+        ".fwiiigiiiIf.",
+        ".fwiggghiiIf.",
+        "..fwiighiIf..",
+        "...fwighIf...",
+        "....fwgIf....",
+        ".....fIf.....",
+        "......f......",
+    ], {"f": ((92, 150, 196), 0.9), "w": ((248, 253, 255), 0.3), "i": ((214, 230, 242), 0.1), "I": (160, 186, 208), "r": ((246, 78, 74), 0.9), "R": ((196, 40, 50), 0.9), "n": ((44, 30, 44), 1.2), "g": ((86, 190, 92), 0.7), "h": ((54, 144, 76), 0.7)}, y=0.5, fondo=3.4)
+    return m
+
+
 # ---- Los que ya no se venden: los conserva quien los compró ----
 
 @emblema

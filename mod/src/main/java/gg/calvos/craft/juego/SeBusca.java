@@ -13,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -186,8 +187,9 @@ public final class SeBusca {
 		ItemStack i = new ItemStack(Items.PLAYER_HEAD);
 		ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 		Cartel c = Parcelas.cuenta(id).cartel;
-		GameProfile p = j != null ? j.getGameProfile()
-			: new GameProfile(id, Parcelas.nombre(id), c == null || c.cara == null ? PropertyMap.EMPTY : new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", c.cara))));
+		String nombre = Parcelas.nombre(id);
+		GameProfile p = j != null ? j.getGameProfile() // Con un nombre que Minecraft no admita, quien abriese el menú perdería la conexión.
+			: new GameProfile(id, StringUtil.isValidPlayerName(nombre) ? nombre : "", c == null || c.cara == null ? PropertyMap.EMPTY : new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", c.cara))));
 		i.set(DataComponents.PROFILE, ResolvableProfile.createResolved(p));
 		return i;
 	}
