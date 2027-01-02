@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from animador import M, sueltos
+from animador import M, _numeros, sueltos
 from criaturas.bloques import LADOS
 from criaturas.cajas import Cajas
 from criaturas.criatura import junta, montar
@@ -213,6 +213,95 @@ def suelto(f, postura, hueso, en, grados):
     """Un hueso que se ha soltado, para que con esa postura quede en ese punto de la figura y girado así respecto a ella."""
     o, m, _ = _puesto(f, {h: v for h, v in postura.items() if h != hueso})[f.huesos[hueso]["de"]]
     return {hueso: dict(sitio=tuple(m.T @ (np.array(en, float) - o) - f.huesos[hueso]["eje"]), giro=tuple(sueltos(m.T @ giro(*grados), f.huesos[hueso].get("cerca", (0, 0, 0)))))}
+
+
+# Los codos se buscan solos: en las claves basta decir hacia dónde tira cada uno.
+_CODO = 90
+#: El tronco y la cabeza, con la mitad del grueso de un brazo de más por cada lado.
+CUERPO_DE_HUESO = [((-5, 13, -3), (5, 25, 3)), ((-5, 23, -5), (5, 33, 5))]
+CUERPO_DE_CARNE = [((-6.5, 8.9, -5.5), (6.5, 26.5, 5.5)), ((-6, 22, -6), (6, 36, 6))]
+
+
+def _brazos(f, claves, vuelve, **mas):
+    """Por dónde pasan las manos de un gesto: mano -> [(momento, dónde queda desde el hombro, hacia dónde se pide el codo)], en los ejes del tronco."""
+    visto, dobla = {}, f._dobla
+
+    def apunta(mano, q, t, pistas, *otros):
+        dobla(mano, q, t, pistas, *otros)
+        if mano in ("mano_a", "mano_b"):
+            locales, m, k = otros[4], otros[6], otros[8]
+            r = locales[q["muslo"]][0]
+            en = r @ (f.huesos[q["pierna"]]["eje"] + locales[q["pierna"]][0] @ f.huesos[mano]["eje"]) * k
+            codo = pistas.get("@" + mano, {}).get("codo")
+            visto.setdefault(mano, []).append((t, en, _numeros(codo, t, vuelve) if codo else q["dobla"]))
+
+    f._dobla = apunta
+    try:
+        f._preparar(claves, vuelve, **mas)
+    finally:
+        del f._dobla
+    return visto
+
+
+def _camino(f, mano, visto, vuelve, cuerpo):
+    """El camino del codo que menos se aparta de lo que se pide sin dar tirones ni meterse en el cuerpo: en cada momento puede estar en un círculo, y se elige el recorrido entero a la vez.
+    @param cuerpo cajas que no debe tocar, en la figura en reposo. Devuelve hacia dónde va en cada momento"""
+    la, lb = (np.linalg.norm(f.huesos[h]["eje"]) for h in (f.patas[mano]["pierna"], mano))
+    hombro = f.poner()[f.patas[mano]["muslo"]][0]
+    vueltas, n = 3 if vuelve else 1, len(visto)
+    en, pide = (np.array([v[i] for v in visto], float) for i in (1, 2))
+    largo = np.linalg.norm(en, axis=1, keepdims=True)
+    d = en / largo
+    cos = np.clip((la * la + largo * largo - lb * lb) / (2 * la * largo), -1, 1)
+    u = np.cross(d, np.where(np.abs(d[:, :1]) < 0.9, (1.0, 0, 0), (0, 1.0, 0)))
+    u /= np.linalg.norm(u, axis=1, keepdims=True)
+    a = np.arange(_CODO) * 2 * math.pi / _CODO
+    hacia_ = np.cos(a)[None, :, None] * u[:, None] + np.sin(a)[None, :, None] * np.cross(d, u)[:, None]  # momento, ángulo, xyz
+    codo = (d * la * cos)[:, None] + hacia_ * (la * np.sqrt(1 - cos * cos))[:, None]
+    polo = pide / np.linalg.norm(pide, axis=1, keepdims=True)
+    polo = polo - d * (polo * d).sum(1, keepdims=True)  # cuanto más a lo largo del brazo, menos cuenta
+    coste = np.linalg.norm(polo, axis=1, keepdims=True) - (hacia_ * polo[:, None]).sum(2)
+    for parte in (codo * 0.55, codo, codo + (en[:, None] - codo) * 0.3, codo + (en[:, None] - codo) * 0.6):
+        for (x0, y0, z0), (x1, y1, z1) in cuerpo:
+            p = hombro + parte
+            dentro = np.minimum(p - (x0, y0, z0), (x1, y1, z1) - p).min(2) - 0.6
+            coste += 0.5 * np.maximum(0, dentro) ** 2
+    # De atrás adelante: lo que cuesta llegar a cada sitio y desde dónde.
+    total, vino = coste[0], []
+    for i in range(1, vueltas * n):
+        paso = total[:, None] + ((codo[(i - 1) % n][:, None] - codo[i % n][None]) ** 2).sum(2)
+        vino.append(paso.argmin(0))
+        total = paso.min(0) + coste[i % n]
+    l = [int(total.argmin())]
+    for v in reversed(vino):
+        l.append(int(v[l[-1]]))
+    l = l[::-1][n:2 * n] if vuelve else l[::-1]
+    q = hacia_[np.arange(n), l]
+    ancho = np.exp(-0.5 * (np.arange(-4, 5) / 1.6) ** 2)
+    q = np.pad(q, ((4, 4), (0, 0)), mode="wrap" if vuelve else "edge")
+    return np.stack([np.convolve(q[:, i], ancho / ancho.sum(), "valid") for i in range(3)], 1)
+
+
+def codos(f, cuerpo):
+    """Cambia en todos sus gestos y marchas lo que se pide a los codos por el camino que encuentra cada uno. Se llama cuando ya están todos.
+    @param cuerpo [(esquina, esquina)] lo que no debe tocar un brazo, contando la mitad de lo que mide de grueso"""
+    for q in (*f.gestos.values(), *f.marchas):
+        if q.get("suma"):
+            continue
+        marcha, dura, mas = "zancada" in q, 1.0, {}
+        if marcha:
+            dura = q["zancada"] if q["rumbo"] == "quieto" else q["zancada"] / q["velocidad"] * (1 if q["rumbo"] == "giro" else f.escala / 16)
+            mas = dict(pasos={p: (lambda t, g=g, dura=dura: g(t / dura)) for p, g in f._pasos(q).items()})
+        else:
+            mas = dict(agarra=q["agarra"], planta=q["planta"])
+        claves = [(k[0] * dura, *k[1:]) for k in q["claves"]]
+        sin = [(t, {h: {n: x for n, x in v.items() if n != "codo"} if isinstance(v, dict) else v for h, v in postura.items()}, *curva) for t, postura, *curva in q["claves"]]
+        nuevas = []
+        for mano, visto in _brazos(f, claves, marcha or q["bucle"], retraso=q["retraso"], **mas).items():
+            for (t, _, _), v in zip(visto, _camino(f, mano, visto, marcha or q["bucle"], cuerpo)):
+                nuevas.append((round(t / dura, 6), {"@" + mano: dict(codo=tuple(v))}, "lineal"))
+        q["claves"] = sorted([*sin, *nuevas], key=lambda k: k[0])
+    return f
 
 
 def anda(f, nombre, zancada, velocidad, claves, alto=3.0, apoyo=0.6, punta=20, media=1.0, mete=0.0, patea=(0, 0), retraso=None):
