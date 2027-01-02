@@ -892,8 +892,7 @@ def en_izquierda(huesos):
 
 def guion_escudo():
     """Un escudo tiene ocho posturas: en cada mano, desde dentro o desde fuera, y bajo o en alto."""
-    return {"pre_animation": ["v.izquierda = c.item_slot == 'off_hand';", "v.dentro = c.is_first_person;", "v.cubre = q.blocking;"],
-            "animate": [{f"{vista}{mano}{cubre}": f"{a}v.dentro && {b}v.izquierda && {c}v.cubre"} for vista, a in (("mano", "!"), ("primera", "")) for mano, b in (("", "!"), ("_izquierda", "")) for cubre, c in (("", "!"), ("_cubre", ""))]}
+    return {"animate": [{f"{vista}{mano}{cubre}": f"{a}c.is_first_person && c.item_slot {b}= 'off_hand' && {c}q.blocking"} for vista, a in (("mano", "!"), ("primera", "")) for mano, b in (("", "!"), ("_izquierda", "=")) for cubre, c in (("", "!"), ("_cubre", ""))]}
 
 
 def al_cuerpo(forma):
@@ -1021,9 +1020,9 @@ def gorros():
         for quien in (n, *(f"{n}_{b}" for b in bases)):
             guardar(BEDROCK / f"attachables/{quien}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
             "identifier": f"calvoscraft:{quien}", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
+            # Sin variables: «pre_animation» aún no ha pasado en el primer fotograma, y cada una dejaba un error en el registro al coger el objeto.
             "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {a.split(".")[-1]: a for a in posturas}, "scripts": guion_escudo() if escudo else {
-                        "pre_animation": ["v.puesto = c.item_slot == 'head';"],
-                        "animate": [{"puesto": "v.puesto"}, {"mano": "!v.puesto && !c.is_first_person"}, {"primera": "!v.puesto && c.is_first_person"}]},
+                        "animate": [{"puesto": "c.item_slot == 'head'"}, {"mano": "c.item_slot != 'head' && !c.is_first_person"}, {"primera": "c.item_slot != 'head' && c.is_first_person"}]},
             "render_controllers": ["controller.render.item_default"]}}})
         if m in fuera:
             definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{fuera[m]}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
