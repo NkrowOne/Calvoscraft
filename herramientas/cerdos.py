@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""La carrera de cerdos del Casino, salvo los propios cerdos, que se esculpen y se animan en criaturas/cerdo.py: el color y el paño de cada calle, los retratos de los menús, el público de la grada, las banderas y la flecha.
+"""Los seis cerdos de la carrera del Casino: su piel, su paño y lo que llevan en la cabeza. Se dibujan una sola vez, aquí, y de aquí salen el cerdo de Java, el de Bedrock y los retratos de los menús.
 
-  python3 cerdos.py hoja.png     los retratos y el público, para revisarlos
+  python3 cerdos.py hoja.png     los seis, para revisarlos
 
-Lo que va a cajas está en puntos del modelo, visto de frente: x hacia la derecha, y hacia arriba y z hacia el fondo.
+La piel usa el reparto de la imagen del cerdo de Minecraft (64 por 64). Lo de la cabeza son cajas en puntos del modelo, vistas de frente: x hacia la derecha, y desde la barbilla y z hacia el fondo, con el centro de la cabeza en 0.
 """
+import math
 import sys
 from functools import lru_cache
 
@@ -12,10 +13,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from esculpir_suerte import texto
+from retrato_ivy import Foto, giro
 
 #: El color de cada calle: el de su cajón en herramientas/ciudad/casino.py.
 CALLES = ((214, 52, 52), (56, 104, 224), (244, 198, 48), (112, 196, 60), (240, 130, 40), (150, 74, 206))
 CREMA, NEGRO, BLANCO = (255, 246, 222), (30, 26, 32), (252, 252, 250)
+#: Puntos de imagen por cada uno del modelo: los del dibujo a trazos gordos y los de la imagen final.
+G, K = 2, 8
 
 
 def oscuro(c, cuanto=0.55):
@@ -41,60 +45,305 @@ def pano(i, w, h):
     return im
 
 
+# --- La piel -------------------------------------------------------------------------------------------------------------------
+
+#: Dónde está cada cara en la imagen: x, y, ancho y alto.
+CARA = {"derecha": (0, 8, 8, 8), "frente": (8, 8, 8, 8), "izquierda": (16, 8, 8, 8), "nuca": (24, 8, 8, 8), "coronilla": (8, 0, 8, 8), "papada": (16, 0, 8, 8)}
+MORRO = {"derecha": (16, 17, 1, 3), "frente": (17, 17, 4, 3), "izquierda": (21, 17, 1, 3), "arriba": (17, 16, 4, 1), "abajo": (21, 16, 4, 1)}
+PATA = (0, 20, 16, 6)
+
+
+class Piel:
+    """La imagen de un cerdo. Los costados se dibujan de perfil, con el morro a la derecha, y se colocan tumbados, como los lleva el modelo."""
+
+    def __init__(self, i, base, tripa=None, casco=(92, 58, 56), hocico=None, grano=0.05):
+        self.i, self.base, self.azar = i, base, np.random.default_rng(40 + i)
+        self.im = Image.new("RGB", (64 * G, 64 * G), base)
+        self.d = ImageDraw.Draw(self.im)
+        self.lado = Image.new("RGB", (16 * G, 8 * G), base)
+        self.lomo = Image.new("RGB", (10 * G, 16 * G), base)
+        self.grano = grano
+        tripa, hocico = tripa or mezcla(base, BLANCO, 0.12), hocico or mezcla(base, (190, 70, 90), 0.35)
+        self.tripa = tripa
+        for q in MORRO.values():
+            self.caja(q, hocico)
+        self.caja((36, 16, 10, 16), tripa)
+        self.caja((PATA[0], PATA[1] + 4.5, 16, 1.5), casco)
+        self.caja((8, 16, 4, 4), casco)
+        x, y, *_ = MORRO["frente"]
+        for u in (0.5, 2.5):
+            self.caja((x + u, y + 1, 1, 1.5), oscuro(hocico, 0.42))
+
+    def caja(self, q, c):
+        x, y, w, h = q
+        self.d.rectangle((round(x * G), round(y * G), round((x + w) * G) - 1, round((y + h) * G) - 1), fill=c)
+
+    def en(self, cara, filas, colores, x=0, y=0):
+        """Un dibujo de letras en esa cara de la cabeza, a medio punto cada una."""
+        x0, y0, *_ = CARA[cara]
+        for f, fila in enumerate(filas):
+            for c, q in enumerate(fila):
+                if q in colores:
+                    self.im.putpixel((x0 * G + x + c, y0 * G + y + f), colores[q])
+
+    def cinta(self, y, alto, color):
+        """Alrededor de la cabeza."""
+        self.caja((0, 8 + y, 32, alto), color)
+
+    def motas(self, cuantas, color, tam=(1, 1), costillas=True):
+        """Repartidas por todo el cuerpo."""
+        def en(im, w, h, n):
+            d = ImageDraw.Draw(im)
+            for _ in range(n):
+                x, y = self.azar.integers(0, w), self.azar.integers(0, h)
+                a, b = (int(self.azar.integers(1, t + 1)) for t in tam)
+                d.rectangle((x, y, x + a - 1, y + b - 1), fill=color)
+        en(self.lado, *self.lado.size, cuantas)
+        en(self.lomo, *self.lomo.size, cuantas)
+        for q in (CARA["derecha"], CARA["izquierda"], CARA["nuca"], CARA["coronilla"], (0, 20, 16, 4)):
+            trozo = Image.new("RGB", (q[2] * G, q[3] * G), self.base)
+            trozo.paste(self.im.crop((q[0] * G, q[1] * G, (q[0] + q[2]) * G, (q[1] + q[3]) * G)))
+            en(trozo, *trozo.size, max(2, cuantas * q[2] * q[3] // 160))
+            self.im.paste(trozo, (q[0] * G, q[1] * G))
+
+    def cuello(self, colores, desde=0.0, ancho=1.0):
+        """Un collar o una bufanda: rodea el cuerpo junto a la cabeza. @param colores se van alternando"""
+        n = round(ancho * G)
+        for im, largo, tumbado in ((self.lado, 8 * G, False), (self.lomo, 10 * G, True)):
+            for k in range(largo):
+                c = colores[k // G % len(colores)] if len(colores) > 1 else colores[0]
+                for v in range(n):
+                    p = round(desde * G) + v
+                    im.putpixel((k, p) if tumbado else (16 * G - 1 - p, k), c)
+        for k in range(10 * G):
+            for v in range(n):
+                self.im.putpixel((36 * G + k, 16 * G + round(desde * G) + v), colores[k // G % len(colores)])
+
+    def hecha(self):
+        lado, lomo = self.lado, self.lomo
+        self.im.paste(lado.transpose(Image.Transpose.ROTATE_90), (28 * G, 16 * G))
+        self.im.paste(lado.transpose(Image.Transpose.FLIP_LEFT_RIGHT).transpose(Image.Transpose.ROTATE_270), (46 * G, 16 * G))
+        self.im.paste(lomo, (54 * G, 16 * G))
+        a = np.asarray(self.im).astype(float) * (1 + self.azar.uniform(-self.grano, self.grano, (64 * G, 64 * G, 1)))
+        im = Image.fromarray(np.clip(a, 0, 255).astype("uint8")).convert("RGBA").resize((64 * K, 64 * K), Image.Resampling.NEAREST)
+        # El paño: a los dos lados y encima, con más detalle que la piel.
+        i, c = self.i, CALLES[self.i]
+        lado = pano(i, 9 * K, 7 * K)
+        for x, vuelta, quita in ((28, 90, 0), (47, -90, 0)):
+            im.paste(lado.rotate(vuelta, expand=True), (x * K, 20 * K))
+        lomo = Image.new("RGBA", (10 * K, 9 * K), c)
+        d = ImageDraw.Draw(lomo)
+        for y in (0, 9 * K - 6):
+            d.rectangle((0, y, 10 * K - 1, y + 5), fill=oscuro(c))
+        texto(d, (5 * K, 4.5 * K), str(i + 1), 7 * K, (255, 252, 244), 4, oscuro(c), grosor=800)
+        im.paste(lomo, (54 * K, 20 * K))
+        im.paste((*oscuro(c, 0.8), 255), (36 * K, 21 * K, 46 * K, 23 * K))  # la cincha
+        return im
+
+
+def ojos(p, filas, colores, y=5):
+    p.en("frente", filas, colores, 0, y)
+
+
+def torrezno():
+    corteza, tostado, claro = (206, 128, 58), (150, 78, 34), (240, 186, 112)
+    p = Piel(0, corteza, (232, 170, 112), hocico=(186, 100, 60))
+    d = ImageDraw.Draw(p.lado)
+    for y, c in ((0, tostado), (1, oscuro(corteza, 0.88)), (9, claro), (10, claro), (13, claro)):  # corteza arriba y, abajo, las vetas
+        d.line((0, y, 32, y), fill=c)
+    p.motas(26, tostado, (3, 1))
+    p.motas(14, claro, (1, 1))
+    p.cinta(0.5, 1.5, CALLES[0])
+    p.cinta(0.5, 0.5, mezcla(CALLES[0], BLANCO, 0.25))
+    ojos(p, [".dd..........dd.", "..ddd......ddd..", "..wwn......nww..", "..wwn......nww.."], dict(d=(84, 40, 18), w=BLANCO, n=NEGRO), 4)
+    return p
+
+
+def salchichon():
+    carne, grasa = (158, 48, 52), (246, 214, 200)
+    p = Piel(1, carne, (176, 66, 66), hocico=(206, 112, 104), casco=(70, 26, 30))
+    p.motas(46, grasa, (2, 2))
+    p.motas(22, (104, 26, 34), (1, 1))
+    ojos(p, [".bbbb......bbbb.", ".wwnn......nnww.", ".wwnn......nnww.", "................", "................", "g..............g", "..............gg", ".g..............", "gg...........g.."], dict(b=(104, 26, 34), w=BLANCO, n=NEGRO, g=grasa), 5)
+    p.cuello([CALLES[1]], 0.5, 1.5)
+    return p
+
+
+def panceta():
+    magro, veta, grasa = (226, 122, 124), (200, 82, 92), (253, 230, 212)
+    p = Piel(2, (244, 176, 170), grasa, hocico=(238, 136, 146), casco=(150, 40, 62))
+    for im, w in ((p.lado, 32), (p.lomo, 32)):
+        d = ImageDraw.Draw(im)
+        for k, c in enumerate((veta, magro, grasa, grasa, magro, veta, magro, grasa) * 3):
+            if im is p.lado:
+                d.line((0, 15 - k, w, 15 - k), fill=c)
+            else:
+                d.line((k, 0, k, w), fill=c)
+    ojos(p, ["l.l.l......l.l.l", ".lllll....lllll.", "..zzz......zzz..", "..wwn......nww..", "..wwn......nww..", "................", ".ss..........ss.", ".ss..........ss."], dict(l=NEGRO, z=(120, 176, 226), w=BLANCO, n=(66, 38, 40), s=(250, 132, 142)), 2)
+    p.en("frente", ["rrrrrr", ".rrrr."], dict(r=(206, 28, 58)), 5, 14)
+    p.cuello([BLANCO, (222, 214, 226)], 0.5, 1)
+    return p
+
+
+def lomo():
+    pelo, plata, brillo = (72, 74, 84), (186, 194, 206), (232, 238, 244)
+    p = Piel(3, pelo, (98, 100, 110), hocico=(126, 112, 120), casco=(34, 34, 40))
+    d = ImageDraw.Draw(p.lado)
+    d.rectangle((0, 0, 23, 6), fill=plata)
+    d.line((0, 7, 21, 7), fill=mezcla(pelo, plata, 0.5))
+    d.line((0, 1, 23, 1), fill=brillo)
+    d = ImageDraw.Draw(p.lomo)
+    d.rectangle((0, 8, 19, 31), fill=plata)
+    for x in (4, 9, 15):
+        d.line((x, 8, x, 31), fill=brillo)
+    p.motas(10, oscuro(pelo, 0.8), (2, 1))
+    ojos(p, ["ddddd......ddddd", "dddddd....dddddd", "..wwn......nww..", "..www......www.."], dict(d=(40, 40, 48), w=BLANCO, n=NEGRO), 3)
+    p.cuello([(250, 204, 74), (206, 146, 34)], 0.5, 1)
+    p.caja((0, 22, 16, 1), CALLES[3])  # muñequeras
+    return p
+
+
+def secreto():
+    pelo = (88, 78, 84)
+    p = Piel(4, pelo, (112, 98, 102), hocico=(158, 118, 122), casco=(36, 30, 34))
+    p.motas(18, (106, 95, 100), (2, 1))
+    p.motas(10, (66, 58, 64), (3, 1))
+    p.en("frente", ["....mmmm", "mmmm...."], dict(m=(190, 120, 124)), 4, 14)
+    p.cuello([(196, 164, 116)], 0, 1)  # el cuello de la gabardina
+    p.cuello([(168, 134, 88)], 1, 0.5)
+    return p
+
+
+def butifarra():
+    p = Piel(5, (244, 222, 204), (250, 236, 222), hocico=(236, 170, 166), casco=(140, 96, 84))
+    p.motas(34, (150, 118, 104), (1, 1))
+    p.motas(12, (212, 178, 160), (2, 1))
+    ojos(p, ["..nnn......nnn..", ".nwwn......nwwn.", ".nwnn......nwnn.", "..nnn......nnn..", "................", ".ss..........ss.", ".ss..........ss."], dict(n=NEGRO, w=BLANCO, s=(250, 160, 160)), 3)
+    p.cuello([CALLES[5]], 0.5, 1.5)
+    return p
+
+
+@lru_cache
+def piel(i):
+    return [torrezno, salchichon, panceta, lomo, secreto, butifarra][i]().hecha()
+
+
+@lru_cache
+def barro():
+    """Lo que se les queda al cruzar el charco: una sola imagen para los seis, encima de la suya."""
+    n, k = 64, 4
+    dado = np.random.default_rng(3)
+    a = np.zeros((n * 2, n * 2), bool)
+    v = dado.random(a.shape)
+    y, x = np.mgrid[0:n * 2, 0:n * 2] / 2
+    dentro = lambda q: (x >= q[0]) & (x < q[0] + q[2]) & (y >= q[1]) & (y < q[1] + q[3])
+    a |= dentro((0, 22, 16, 4)) & (v < 0.35 + (y - 22) * 0.22)  # las patas
+    a |= dentro((8, 16, 4, 4))
+    a |= dentro((36, 16, 10, 16)) & (v < 0.75)  # la barriga
+    a |= dentro((28, 16, 8, 16)) & (v < np.clip((x - 32) * 0.26, 0, 1))  # los costados, por abajo
+    a |= dentro((46, 16, 8, 16)) & (v < np.clip((50 - x) * 0.26, 0, 1))
+    a |= dentro((0, 8, 32, 8)) & (v < np.clip((y - 12) * 0.14, 0, 1))  # la cara
+    a |= dentro((16, 16, 10, 4)) & (v < 0.35)
+    tono = np.where(dado.random(a.shape)[..., None] < 0.4, np.array([[(84, 58, 40)]]), np.array([[(66, 45, 32)]]))
+    im = Image.fromarray(np.dstack([tono, a * 255]).astype("uint8"), "RGBA")
+    return im.resize((n * k, n * k), Image.Resampling.NEAREST)
+
+
 def espejo(*cajas):
     """Esas cajas y las mismas al otro lado."""
     return [q for c in cajas for q in (c, (-c[3], c[1], c[2], -c[0], c[4], c[5], *c[6:]))]
 
 
-# --- Los retratos ----------------------------------------------------------------------------------------------------------------
+# --- Lo de la cabeza -------------------------------------------------------------------------------------------------------------
+
+PAJA, CINTA, LANA, LANA2, FIELTRO = (246, 212, 112), (222, 66, 96), (204, 40, 46), (170, 28, 36), (62, 58, 66)
+TOSTADO, DORADO, CUERO, LATON, CRISTAL = (178, 96, 40), (238, 176, 88), (112, 70, 44), (214, 168, 74), (130, 206, 250)
+
+#: Cada caja: x0, y0, z0, x1, y1, z1 y color y, si va inclinada, (eje, grados).
+GORROS = (
+    # Torrezno: la cresta de corteza y el nudo de la cinta.
+    [(-1, 8, -3.6, 1, 9.6, -1.6, DORADO), (-1.2, 8, -1.8, 1.2, 10.6, 0.4, TOSTADO), (-0.9, 8, 0.2, 0.9, 10.1, 2.2, DORADO), (-0.7, 8, 2, 0.7, 9.2, 3.6, TOSTADO),
+     (-1, 5.4, 4.3, 1, 7.8, 5.5, oscuro(CALLES[0], 0.8)), (-3.4, 2.2, 4.8, -1.8, 6.4, 5.3, CALLES[0], ("z", -24)), (1.4, 1.4, 4.8, 3, 6.2, 5.3, CALLES[0], ("z", 18))],
+    # Salchichón: el casco de aviador, con las gafas en la frente.
+    [(-4.8, 6.2, -4.8, 4.8, 8.9, 4.8, CUERO), *espejo((4.4, 1.4, -1.6, 5, 6.4, 2.6, CUERO), (4.7, 0.2, -0.4, 5.1, 1.6, 1, LATON)), (-1.2, 8.9, -4.8, 1.2, 9.3, 4.8, oscuro(CUERO, 0.75)),
+     (-4.95, 6.7, -4.95, 4.95, 7.7, 4.95, (48, 40, 44)), *espejo((0.4, 5.9, -5.9, 4.2, 8.7, -4.9, LATON), (0.9, 6.4, -6.1, 3.7, 8.2, -5.8, CRISTAL), (1.3, 7.5, -6.2, 2.1, 8, -6, BLANCO))],
+    # Doña Panceta: la pamela, con su flor.
+    [(-7, 8.1, -7, 7, 8.8, 7, PAJA), (-4.3, 8.8, -4.3, 4.3, 11.8, 4.3, mezcla(PAJA, BLANCO, 0.2)), (-4.6, 8.8, -4.6, 4.6, 10, 4.6, CINTA),
+     (2.6, 9, -5.8, 5.4, 11.8, -4.6, (252, 246, 250)), (3.1, 8.5, -5.7, 4.9, 12.3, -4.7, (250, 206, 222)), (2.1, 9.5, -5.7, 5.9, 11.3, -4.7, (250, 206, 222)), (3.3, 9.7, -6.2, 4.7, 11.1, -5.6, (250, 196, 60))],
+    # Lomo Plateado: la gorra hacia atrás.
+    [(-4.8, 6.6, -4.8, 4.8, 9.6, 4.8, CALLES[3]), (-3.8, 6.6, 4.8, 3.8, 7.4, 8.4, oscuro(CALLES[3], 0.7)), (-2, 6.6, -5, 2, 7.9, -4.7, (40, 40, 48)), (-2.4, 6.4, -5.05, 2.4, 6.9, -4.6, oscuro(CALLES[3], 0.7)),
+     (-0.7, 9.6, -0.7, 0.7, 10.1, 0.7, BLANCO), *espejo((4.7, 7.2, -1.4, 4.95, 9.2, 1.4, BLANCO))],
+    # Secreto Ibérico: sombrero y gafas de sol.
+    [(-6.2, 7.5, -6.2, 6.2, 8.1, 6, FIELTRO), (-4.4, 8.1, -4.2, 4.4, 11.2, 4.2, mezcla(FIELTRO, BLANCO, 0.08)), (-4.6, 8.1, -4.4, 4.6, 9.3, 4.4, CALLES[4]), *espejo((1, 11.2, -4, 4.2, 12, 4, FIELTRO)),
+     *espejo((0.5, 3.9, -5.2, 4.5, 6.1, -4.5, (22, 20, 26)), (4.5, 5, -4.8, 4.9, 5.7, 1, (22, 20, 26)), (3.1, 5.2, -5.3, 4.1, 5.8, -5.1, (130, 150, 190))), (-0.6, 5.2, -5, 0.6, 5.8, -4.6, (22, 20, 26))],
+    # Butifarra: la barretina, caída a un lado.
+    [(-4.8, 6.9, -4.8, 4.8, 8.4, 4.8, (40, 30, 34)), (-4.5, 8.4, -4.5, 4.5, 10.8, 4.5, LANA), (-3.6, 10.8, -3.8, 4.4, 12.6, 3.8, LANA), (2.6, 9.2, -3.6, 7.4, 12.2, 2.6, LANA2), (5, 5.4, -3.4, 8.2, 10.4, 2, LANA), (5.4, 3.2, -2.8, 7.8, 5.6, 0.8, LANA2)],
+)
+
+
+# --- El retrato -----------------------------------------------------------------------------------------------------------------
+
+def suelto(c, w, h, azar):
+    w, h = max(1, round(w * 2)), max(1, round(h * 2))
+    a = np.empty((h, w, 4))
+    a[..., :3] = np.array(c) * (1 + azar.uniform(-0.05, 0.05, (h, w, 1)))
+    a[..., 3] = 255
+    return np.clip(a, 0, 255)
+
+
+LUZ = dict(north=1, up=1.12, down=0.62, east=0.82, west=0.82, south=0.7)
+
+
+class Retrato:
+    def __init__(self, unidades, vuelta, cabeceo, detalle=420):
+        self.f = Foto(detalle, unidades * 1.5, -99, math.radians(vuelta), -math.radians(cabeceo))
+        self.azar = np.random.default_rng(7)
+
+    def caja(self, x0, y0, z0, x1, y1, z1, caras, gira=None, hincha=0.0):
+        """@param caras un color o la imagen de cada cara"""
+        a, b = (-x1 - hincha, y0 - hincha, z0 - hincha), (-x0 + hincha, y1 + hincha, z1 + hincha)
+        m, c = np.eye(3), np.zeros(3)
+        if gira:
+            m, c = giro(gira[0], math.radians(-gira[1])), np.array([-(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2])
+        w, h, d = x1 - x0, y1 - y0, z1 - z0
+        for cara, (u, v) in dict(north=(w, h), up=(w, d), down=(w, d), east=(d, h), west=(d, h), south=(w, h)).items():
+            t = suelto(caras, u, v, self.azar) if isinstance(caras, tuple) else np.asarray(caras[cara]).astype(float).copy()
+            t[..., :3] = np.clip(t[..., :3] * LUZ[cara], 0, 255)
+            self.f.cara(cara, a, b, t, (0, 0, 1, 1), m, c)
+
+    def cerdo(self, i, solo_cabeza=False):
+        im = piel(i)
+        q = lambda x, y, w, h: im.crop((x * K, y * K, (x + w) * K, (y + h) * K))
+        y, z = (0, 0) if solo_cabeza else (8, -10)
+        caras = dict(north=q(*CARA["frente"]), up=q(*CARA["coronilla"]), down=q(*CARA["papada"]), west=q(*CARA["izquierda"]), east=q(*CARA["derecha"]), south=q(*CARA["nuca"]))
+        self.caja(-4, y, z - 4, 4, y + 8, z + 4, caras, hincha=0.5)
+        self.caja(-2, y + 1, z - 5, 2, y + 4, z - 4, dict(north=q(*MORRO["frente"]), up=q(*MORRO["arriba"]), down=q(*MORRO["abajo"]), west=q(*MORRO["izquierda"]), east=q(*MORRO["derecha"]), south=q(*MORRO["frente"])), hincha=0.5)
+        for x0, y0, z0, x1, y1, z1, c, *g in GORROS[i]:
+            self.caja(x0, y + y0, z + z0, x1, y + y1, z + z1, c, g[0] if g else None)
+        if solo_cabeza:
+            return self
+        gira = lambda t, n: t.transpose(n)
+        R = Image.Transpose
+        self.caja(-5, 6, -8, 5, 14, 8, dict(north=q(36, 8, 10, 8), south=q(46, 8, 10, 8), up=q(54, 16, 10, 16), down=q(36, 16, 10, 16), east=gira(q(28, 16, 8, 16), R.ROTATE_270), west=gira(q(46, 16, 8, 16), R.ROTATE_90)), hincha=0.5)
+        for x in (-3, 3):
+            for w in (-5, 7):
+                p = q(4, 20, 4, 6)
+                self.caja(x - 2, 0, w - 2, x + 2, 6, w + 2, dict(north=p, south=p, east=p, west=p, up=p, down=p), hincha=0.45)
+        return self
+
+    def revelar(self, lado):
+        from generar_iconos_titulo import Mini
+        return Mini.revelar(self, lado)
+
 
 @lru_cache
-def _posa(i):
-    """El cerdo de criaturas/cerdo.py, quieto y sin barro: la cámara que lo dibuja y sus piezas, cada una en su sitio."""
-    from animador import Viva
-    from camara import Camara, Modelo
-    from generar_criaturas import CERDOS, figura, mallas
-
-    v = Viva(figura(CERDOS[i]))
-    v.avanza(0)
-    return Camara({n: Modelo(q) for n, q in mallas(CERDOS[i]).items()}), [q for q in v.piezas() if "_barro_" not in q[0]]
-
-
-def recortada(camara, piezas, **como):
-    """Una foto sin fondo: la misma sobre negro y sobre blanco, y lo que cambia de una a otra es lo que se transparenta."""
-    negro, blanco = (np.asarray(camara.foto(piezas, suelo=False, fondo=(q,) * 3, **como)).astype(float) for q in (0, 255))
-    hay = np.clip(1 - (blanco - negro).mean(-1, keepdims=True) / 255, 0, 1)
-    return Image.fromarray(np.dstack([np.clip(negro / np.maximum(hay, 1e-3), 0, 255), hay * 255]).round().astype("uint8"))
-
-
-#: Lo que se gira cada uno hacia la derecha, en grados: solo la cabeza y entero. Al cuarto, que es muy ancho de pecho, hay que girarlo más para que se lea su número. La cabeza del sexto se dibuja hacia el otro lado y se le da la vuelta a la foto, porque si no su barretina esconde la punta.
-VUELTA = ((26, 48), (26, 48), (26, 48), (26, 60), (26, 48), (-26, 44))
+def cabeza(i, lado):
+    return Retrato(19, 24, 12).cerdo(i, True).revelar(lado)
 
 
 @lru_cache
-def foto(i, solo_cabeza=False):
-    """Grande y recortado, para reducirlo después."""
-    camara, piezas = _posa(i)
-    if solo_cabeza:
-        piezas = [q for q in piezas if q[0].rsplit("_", 1)[1] in ("cabeza", "oreja0", "oreja1")]
-        como = dict(alto=8, centro=(0, 14, -6), t=34)
-    else:
-        como = dict(alto=12, centro=(0, 11, 0), t=26)
-    vuelta = VUELTA[i][not solo_cabeza]
-    im = recortada(camara, piezas, giro_y=-vuelta, medida=(1000, 1000), luz=False, **como)
-    im = im.crop(im.getbbox())
-    return im if vuelta > 0 else im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-
-
-@lru_cache
-def cabeza(i, lado, solo_cabeza=True):
-    from generar_iconos_titulo import Criatura
-
-    return Criatura(foto(i, solo_cabeza)).revelar(lado)
-
-
 def entero(i, lado):
-    return cabeza(i, lado, False)
+    return Retrato(30, 38, 14).cerdo(i).revelar(lado)
 
 
 # --- El público ------------------------------------------------------------------------------------------------------------------
@@ -201,14 +450,17 @@ def modelo(cajas, eje=(0, 0, 0)):
 
 
 if __name__ == "__main__":
-    from generar_iconos_titulo import Mini
-
     hoja = Image.new("RGBA", (6 * 330, 1310), (58, 34, 34, 255))
     for i in range(6):
         hoja.alpha_composite(entero(i, 320), (i * 330 + 5, 5))
         hoja.alpha_composite(cabeza(i, 320), (i * 330 + 5, 335))
-    for n in range(len(PUBLICO)):  # tal como lo ha dejado esculpir_mesas.py
-        f = Mini(52, 24, 12)
-        f.f.modelo(f"suerte/publico_{n}", np.zeros(3) - 8)
+    for n in range(len(PUBLICO)):
+        f = Retrato(52, 24, 12)
+        for x0, y0, z0, x1, y1, z1, c, *g in grupo(n):
+            if isinstance(c[0], int):
+                f.caja(x0, y0, z0, x1, y1, z1, c, g[0] if g else None)
+            else:
+                lisa = suelto(c[0], x1 - x0, y1 - y0, f.azar)
+                f.caja(x0, y0, z0, x1, y1, z1, {**dict.fromkeys(LUZ, lisa), "north": np.array([[(*({**c[2], ".": c[0]}[q]), 255) for q in fila] for fila in c[1]], float)})
         hoja.alpha_composite(f.revelar(640), (n * 660 + 5, 660))
     hoja.convert("RGB").save(sys.argv[1])
