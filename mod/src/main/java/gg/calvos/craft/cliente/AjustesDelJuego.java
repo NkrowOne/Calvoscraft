@@ -307,11 +307,18 @@ final class AjustesDelJuego {
 		/** Primero las que se usan al jugar; después, las nuestras y las de los mods; al final, las que casi nadie cambia. */
 		private static final List<KeyMapping.Category> ANTES = List.of(KeyMapping.Category.MOVEMENT, KeyMapping.Category.GAMEPLAY, KeyMapping.Category.INVENTORY, KeyMapping.Category.MULTIPLAYER),
 			DESPUES = List.of(KeyMapping.Category.MISC, KeyMapping.Category.CREATIVE, KeyMapping.Category.SPECTATOR, KeyMapping.Category.DEBUG);
+		/** Las de la lista de objetos que no son para jugar: trucos, edición y herramientas de quien la programa. */
+		private static final Set<String> TECNICAS = Set.of("jei:cheat.mode", "jei:hover.config.button", "jei:edit.mode", "jei:dev.tools");
 		/** La que espera a que se pulse otra. */
 		private KeyMapping espera;
 
 		private static int puesto(KeyMapping.Category c) {
 			return ANTES.contains(c) ? ANTES.indexOf(c) : DESPUES.contains(c) ? 100 + DESPUES.indexOf(c) : c.id().getNamespace().startsWith("calvos") ? 10 : 20;
+		}
+
+		/** Si el jugador cambió una, la sigue viendo: así puede dejarla como estaba. */
+		private static boolean escondida(KeyMapping k) {
+			return TECNICAS.contains(k.getCategory().id().toString()) && k.isDefault();
 		}
 
 		@Override
@@ -325,6 +332,9 @@ final class AjustesDelJuego {
 			Arrays.sort(todas);
 			Map<KeyMapping.Category, List<Pieza>> por = new LinkedHashMap<>();
 			for (KeyMapping k : todas) {
+				if (escondida(k)) {
+					continue;
+				}
 				Component nombre = Component.translatable(k.getName());
 				String grupo = k.getCategory().label().getString(), tecla = k.getTranslatedKeyMessage().getString();
 				if (busca.isEmpty() || tecla.equalsIgnoreCase(busca) || (nombre.getString() + " " + grupo).toLowerCase().contains(busca)) {
@@ -337,7 +347,7 @@ final class AjustesDelJuego {
 
 		/** Como el juego: dos que vienen de serie con la misma tecla se usan en sitios distintos, y no molestan. */
 		private static String choca(KeyMapping k) {
-			return k.isUnbound() ? "" : Arrays.stream(juego().options.keyMappings).filter(o -> o != k && k.same(o) && !(k.isDefault() && o.isDefault())).map(o -> Component.translatable(o.getName()).getString()).collect(Collectors.joining(", "));
+			return k.isUnbound() ? "" : Arrays.stream(juego().options.keyMappings).filter(o -> o != k && k.same(o) && !(k.isDefault() && o.isDefault()) && !escondida(o)).map(o -> Component.translatable(o.getName()).getString()).collect(Collectors.joining(", "));
 		}
 
 		boolean esperando() {
