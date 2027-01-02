@@ -1,5 +1,6 @@
 package gg.calvos.craft.red;
 
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.ciudad.Criatura;
 import gg.calvos.craft.ciudad.Esbirro;
 import gg.calvos.craft.ciudad.Esqueleto;
@@ -36,6 +37,7 @@ import org.geysermc.geyser.api.event.lifecycle.GeyserPostInitializeEvent;
 import org.geysermc.geyser.api.extension.Extension;
 import org.geysermc.geyser.api.util.Identifier;
 import org.geysermc.geyser.session.GeyserSession;
+import org.geysermc.floodgate.util.DeviceOs;
 
 /**
  * Enseña a Geyser las entidades propias que dibuja el paquete de servidor/bedrock. La carga Geyser, no Fabric: ver {@link PrepararGeyser}.
@@ -224,10 +226,20 @@ public final class ExtensionGeyser implements Extension {
 		Formularios.emisor = new FormulariosGeyser(this.geyserApi());
 	}
 
+	private static Bedrock.Aparato aparato(DeviceOs cual) {
+		return switch (cual) {
+			case GOOGLE, IOS, AMAZON, WINDOWS_PHONE -> Bedrock.Aparato.MOVIL;
+			case PS4, NX, XBOX, TVOS -> Bedrock.Aparato.CONSOLA;
+			case UWP, WIN32, OSX, LINUX -> Bedrock.Aparato.ORDENADOR;
+			case null, default -> Bedrock.Aparato.OTRO;
+		};
+	}
+
 	@Subscribe
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
 		TeclasGeyser.preparar(this.geyserApi());
+		Bedrock.aparatos = quien -> this.geyserApi().connectionByUuid(quien) instanceof GeyserSession s && s.getClientData() != null ? aparato(s.getClientData().getDeviceOs()) : Bedrock.Aparato.OTRO;
 		HoraGeyser.preparar();
 	}
 
