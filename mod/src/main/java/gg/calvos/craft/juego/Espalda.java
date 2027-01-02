@@ -62,8 +62,8 @@ public final class Espalda {
 	/** Lo que no es una mochila (ver {@link Feria}). También lo usa cliente/CapaEspalda.java. */
 	public static final Map<String, Colgado> COLGADOS = Map.of(
 		"arma/guitarra", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/electrica", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/alas", new Colgado(0, 4, 2.6F, 0, 0, 0.62F),
-		"arma/buho", new Colgado(5.6F, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F),
-		"arma/manto", new Colgado(0, 8, 2.4F, 0, 0, 0.62F), "arma/mechita", new Colgado(5.9F, -4.7F, 0.4F, 180, 0, 0.38F),
+		"arma/buho", new Colgado(7, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F),
+		"arma/manto", new Colgado(0, 8, 2.4F, 0, 0, 0.62F), "arma/mechita", new Colgado(7, -4.7F, 0.4F, 180, 0, 0.38F),
 		DISFRAZ, new Colgado(0, 2.44F, 0, 180, 0, 0.98F));
 
 	/** Lo que se lleva en el hombro y deja libre la espalda. */

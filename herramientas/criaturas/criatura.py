@@ -11,9 +11,14 @@ def relativos(huesos):
     return {h: (p, np.array(e, float) - (np.array(huesos[p][1], float) if p else 0)) for h, (p, e) in huesos.items()}
 
 
+#: Lo que se lleva puesto lo dibuja el modpack con su propio esqueleto, pero con los modelos que envía el servidor. Si cambia la forma de uno ya publicado, se sube su número: sus piezas pasan a llamarse de otra manera y
+#: quien juega con el modpack anterior sigue viendo entero el diseño que trae el suyo. Con el mismo nombre, vería las piezas nuevas en los sitios de antes.
+EDICION = {"buho": 2, "dinosaurio": 2}
+
+
 def modelo(nombre, molde, hueso):
     """El de lo que lleva ese hueso. Varios pueden llevar el mismo."""
-    return f"criatura/{nombre}_{getattr(molde, 'igual', {}).get(hueso, hueso)}"
+    return f"criatura/{nombre}_{f'{EDICION[nombre]}_' if nombre in EDICION else ''}{getattr(molde, 'igual', {}).get(hueso, hueso)}"
 
 
 def montar(nombre, escala, ancho, alto, huesos, molde, cuelgan=None, reposos=None):

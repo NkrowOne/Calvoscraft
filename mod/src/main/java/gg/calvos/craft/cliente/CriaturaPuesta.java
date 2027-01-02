@@ -29,7 +29,7 @@ final class CriaturaPuesta {
 	private record Clave(UUID quien, String figura) {
 	}
 
-	/** Lo que gradúa el valor de una figura, si lo tiene: encogerse con quien la lleva o apartarse de su cabeza cuando la vuelve. */
+	/** Lo que gradúan los valores de una figura, si los tiene: encogerse con quien la lleva o apartarse de su cabeza. */
 	private enum Nota {
 		NADA, AGACHA, APARTA
 	}
@@ -38,7 +38,7 @@ final class CriaturaPuesta {
 	private record Modo(String cae, String aburre, Nota nota) {
 	}
 
-	private static final Map<String, Modo> MODOS = Map.of("buho", new Modo("aletea", "ulula", Nota.NADA), "dinosaurio", new Modo("cae", "bosteza", Nota.AGACHA), "mechita", new Modo("patalea", "amaga", Nota.APARTA));
+	private static final Map<String, Modo> MODOS = Map.of("buho", new Modo("aletea", "ulula", Nota.APARTA), "dinosaurio", new Modo("cae", "bosteza", Nota.AGACHA), "mechita", new Modo("patalea", "amaga", Nota.APARTA));
 
 	/** Desde qué velocidad se nota que cae, en bloques por segundo. */
 	private static final float CAE = -4;
@@ -127,9 +127,10 @@ final class CriaturaPuesta {
 		// Mira hacia donde mira él.
 		this.viva.miraY += (-Mth.wrapDegrees(s.yRot) - this.viva.miraY) * vuelve;
 		this.viva.miraX += (-s.xRot - this.viva.miraX) * vuelve;
-		if (this.modo.nota != Nota.NADA) {
-			float nota = this.modo.nota == Nota.APARTA ? estorba(s.yRot) : s.isCrouching ? 1 : 0;
-			this.viva.valores[0] += (nota - this.viva.valores[0]) * suave;
+		if (this.modo.nota == Nota.AGACHA) {
+			this.notar(0, s.isCrouching ? 1 : 0, suave);
+		} else if (this.modo.nota == Nota.APARTA) {
+			this.apartar(Mth.wrapDegrees(s.yRot), s.xRot, !s.headEquipment.isEmpty() || !s.headItem.isEmpty(), suave);
 		}
 		this.acaba -= dt;
 		this.aburrida = Math.abs(this.viva.frente) + Math.abs(this.viva.lado) > 0.5F ? ABURRE : this.aburrida - dt;
@@ -153,10 +154,20 @@ final class CriaturaPuesta {
 		}
 	}
 
-	/** De 0 a 1, lo que se acerca al hombro la cabeza de un jugador, que es un cubo, al volverla esos grados: lo que más, a 45. */
-	private static float estorba(float grados) {
-		float g = grados * Mth.DEG_TO_RAD;
-		return Math.min(1, (Math.abs(Mth.cos(g)) + Math.abs(Mth.sin(g)) - 1) / 0.4142F);
+	private void notar(int valor, float nota, float suave) {
+		this.viva.valores[valor] += (nota - this.viva.valores[valor]) * suave;
+	}
+
+	/**
+	 * Para que no toque la cabeza de quien la lleva, que es un cubo. Sus valores son, por orden, lo que se echa hacia fuera, hacia atrás y hacia delante, de 0 a 1.
+	 * La cabeza se acerca más al hombro cuanto más vuelta está, hasta 45 grados, y con algo puesto abulta más. Si se vuelve hacia la criatura mirando abajo, se le echa encima por delante; si se vuelve hacia el otro lado mirando arriba, por detrás.
+	 */
+	private void apartar(float vuelta, float baja, boolean lleva, float suave) {
+		float g = vuelta * Mth.DEG_TO_RAD, cerca = Math.min(1, (Math.abs(Mth.cos(g)) + Math.abs(Mth.sin(g)) - 1) / 0.4142F);
+		float mucho = (float) Math.pow(Math.clamp((Math.abs(vuelta) - 10) / 40, 0, 1), 1.5);
+		this.notar(0, Math.max(cerca, lleva ? 0.35F : 0), suave);
+		this.notar(1, vuelta < 0 ? mucho * Math.clamp(baja / 30, 0, 1) : 0, suave);
+		this.notar(2, vuelta > 0 ? mucho * Math.clamp(-baja / 30, 0, 1) : 0, suave);
 	}
 
 	/** De 0 a 1, lo que blanquea mientras arde su mecha: parpadea como un creeper a punto de estallar. Solo en la figura que tenga esas marcas. */

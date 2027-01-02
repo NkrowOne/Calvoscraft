@@ -71,8 +71,9 @@ def escribir(nombre):
     del_juego.exportar(f, nombre, molde.piezas.values())
     if nombre in puesta.CRIATURAS:
         puesta.preparar(nombre)
-    if hasattr(esculpida(nombre)[0], "trofeo"):
-        print("trofeo de", nombre, *esculpida(nombre)[0].trofeo().escribir(f"trofeo/{nombre}", (0, 24, 0), rumbos=True))
+    suyo = esculpida(nombre)[0]
+    if hasattr(suyo, "trofeo"):
+        print("trofeo de", nombre, *suyo.trofeo().escribir(f"trofeo/{getattr(suyo, 'TROFEO', nombre)}", (0, 24, 0), rumbos=True))
     return nombre, len(f.piezas), caras, puntos
 
 

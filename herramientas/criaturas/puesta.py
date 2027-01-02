@@ -9,7 +9,7 @@ import animador_bedrock as motor
 from modelador import RES
 
 #: Objeto -> su criatura, lo que hace si cae quien lo lleva, lo que hace de vez en cuando si está quieto y dónde tiene el origen la figura, desde los hombros del jugador: su izquierda, abajo y detrás. Como MODOS, en CriaturaPuesta.java, y como CapaEspalda.java.
-PUESTAS = {"buho": ("buho", "aletea", "ulula", (5.6, -0.25, 0.4)), "mechita": ("mechita", "patalea", "amaga", (5.9, -0.25, 0.4)), "disfraz_dino": ("dinosaurio", "cae", "bosteza", (0, 2.44, 0))}
+PUESTAS = {"buho": ("buho", "aletea", "ulula", (7, -0.25, 0.4)), "mechita": ("mechita", "patalea", "amaga", (7, -0.25, 0.4)), "disfraz_dino": ("dinosaurio", "cae", "bosteza", (0, 2.44, 0))}
 CRIATURAS = {q[0] for q in PUESTAS.values()}
 #: Desde qué velocidad se nota que cae, en bloques por segundo, y cada cuántos segundos hace algo porque sí: los primeros, más una parte de los segundos.
 CAE, ABURRE, ABURRE_MAS = -4, 22, 30
@@ -63,15 +63,19 @@ def _guion(d, cae, aburre):
         f"v.aburre = math.abs(v.frente) + math.abs(v.lado) > 0.5 ? {ABURRE} : (v.aburre - v.d);", "v.toca = !v.cae && v.acaba <= 0 && v.aburre <= 0;",
         f"v.q = v.cae ? {numero(cae)} : (v.toca ? {numero(aburre)} : (v.acaba > 0 ? v.q : 0));", f"v.acaba = v.cae ? 0 : (v.toca ? {d['gestos'][aburre]['dura']} : v.acaba);",
         f"v.aburre = v.toca ? ({ABURRE} + math.random(0, {ABURRE_MAS})) : v.aburre;"]
+    sigue = lambda v, a: f"v.{v} = v.{v} + ({a} - v.{v}) * (1 - math.exp(-14 * v.d));"
+    vuelta = "math.pow(math.clamp((math.abs(q.target_y_rotation) - 10) / 40, 0, 1), 1.5)"
     suyos = {"v.q = q.property('calvoscraft:gesto');": decide, "v.agachado = q.property('calvoscraft:agachado');": ["v.agachado = v.agachado + ((q.is_sneaking ? 1 : 0) - v.agachado) * (1 - math.exp(-14 * v.d));"],
-              # Lo que se acerca al hombro la cabeza de quien la lleva al volverla, como en CriaturaPuesta.java.
-              "v.aparta = q.property('calvoscraft:aparta');": ["v.aparta = v.aparta + (math.min(1, (math.abs(math.cos(q.target_y_rotation)) + math.abs(math.sin(q.target_y_rotation)) - 1) / 0.4142) - v.aparta) * (1 - math.exp(-14 * v.d));"]}
+              # Lo que se aparta de la cabeza de quien la lleva: hacia fuera, hacia atrás y hacia delante, como en CriaturaPuesta.java.
+              "v.aparta = q.property('calvoscraft:aparta');": ["v.casco = q.has_head_gear;", sigue("aparta", "math.max(v.casco * 0.35, math.min(1, (math.abs(math.cos(q.target_y_rotation)) + math.abs(math.sin(q.target_y_rotation)) - 1) / 0.4142))")],
+              "v.atras = q.property('calvoscraft:atras');": [sigue("atras", f"(q.target_y_rotation < 0 ? 1 : 0) * {vuelta} * math.clamp(q.target_x_rotation / 30, 0, 1)")],
+              "v.delante = q.property('calvoscraft:delante');": [sigue("delante", f"(q.target_y_rotation > 0 ? 1 : 0) * {vuelta} * math.clamp(-q.target_x_rotation / 30, 0, 1)")]}
     sale = []
     for l in antes:
         sale += suyos.get(l, ["v.ritmo = 1;"] if l.startswith("v.ritmo = ") else [l])
     if any("q.property" in l for l in sale):
         raise ValueError("Este esqueleto espera algo del servidor que aquí no llega.")
-    return [*nacen, "v.cae = 0;", "v.toca = 0;", "v.acaba = 0;", f"v.aburre = {ABURRE};"], sale
+    return [*nacen, *(["v.casco = 0;"] if "aparta" in d["valores"] else []), "v.cae = 0;", "v.toca = 0;", "v.acaba = 0;", f"v.aburre = {ABURRE};"], sale
 
 
 def colgar(n, clave):

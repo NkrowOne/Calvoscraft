@@ -7,8 +7,9 @@ import numpy as np
 
 import escultor
 from escultor import Escultura, giro
-from generar_armas import ACERO, ACERO2, CARA, DADO, M, MAD, ORO, ORO2, xyz
+from generar_armas import ACERO, CARA, DADO, M, ORO, ORO2, xyz
 from liso import Liso, Mixta, mirando, unitario
+from molde import descontar, encendidas
 
 # --- Ayudas --------------------------------------------------------------------------------------------------------
 
@@ -40,18 +41,6 @@ def rotulo(u, v, texto, alto, ancho=None):
     dentro = (i >= 0) & (i < n) & (j >= 0) & (j < 7)
     return np.where(dentro & mapa[np.clip(j, 0, 6), np.clip(i, 0, n - 1)], -1.0, 1.0)
 
-def tri(e, a, b, c, g=0.45):
-    """Una lámina triangular de grosor 2g."""
-    a, b, c = (np.array(v, float) for v in (a, b, c))
-    n = np.cross(b - a, c - a); n /= np.linalg.norm(n)
-    p = e.p
-    d = np.abs((p - a.astype(np.float32)) @ n.astype(np.float32)) - g
-    for u, v, w in ((a, b, c), (b, c, a), (c, a, b)):
-        m = np.cross(v - u, n); m /= np.linalg.norm(m)
-        if m @ (w - u) > 0:
-            m = -m
-        d = np.maximum(d, (p - u.astype(np.float32)) @ m.astype(np.float32))
-    return d
 
 def torno(e, perfil, c=(0, 0, 0), g=None):
     """Una pieza de torno: perfil es una lista de (altura, radio)."""
@@ -60,8 +49,6 @@ def torno(e, perfil, c=(0, 0, 0), g=None):
     R = np.interp(q[..., 1], h, r)
     return np.maximum((np.hypot(q[..., 0], q[..., 2]) - R) * .72, np.maximum(h[0] - q[..., 1], q[..., 1] - h[-1]))
 
-def lunares(paso, r, claro=1.35):
-    return lambda x, y, z, g: np.where(np.hypot((x + y) % paso - paso / 2, (x - y) % paso - paso / 2) < r, claro, 1.)
 
 MADERA = M((196, 138, 82), .3, dibujo=lambda x, y, z, g: np.where((y + .5 * np.sin(x * 1.4 + z)) % 1.9 < .4, .86, 1.))
 
@@ -274,6 +261,7 @@ def bola_disco(dado=DADO, sola=False):
         e.pon(np.maximum(np.minimum(u * 3.4 + v, u + v * 3.4) - l, np.abs(z - c) - .45), "destello")
     return e, dict(espejo=dict(c=(255, 255, 255), brillo=.5, fino=14, dibujo=espejos), oro=ORO, cromo=M((206, 214, 228), .8, metal=.6), destello=M((255, 255, 250), 0, luz=True))
 
+
 class Sitio:
     """Para montar una cabeza en cualquier postura: puntos y giros respecto a ella."""
     def __init__(self, c, g, k=1.0):
@@ -337,101 +325,120 @@ def dragon(dado=DADO):
     for x0, y0 in ((8.4, 0), (-10.4, 0)): e.pon(e.hueso((x0, y0, .8), (x0, -19, .8), .62), "palo"); e.pon(e.bola((x0, -19.2, .8), .95), "oro"); e.pon(e.aro((x0, y0 - 3.0, .8), .8, .4), "oro")
     return e, PAPEL_DRAGON
 
-#: Por dónde se mueve el disfraz. Las púas van con lo que tienen debajo.
-TROZOS_DINO = ("cuerpo", "cabeza", "mandibula", "brazo1", "brazo-1", "pata1", "pata-1", "cola0", "cola1")
 
-def dinosaurio(dado=DADO, puesto=False, que=TROZOS_DINO):
-    """Disfraz hinchable de tiranosaurio. puesto: con las botas de quien lo lleva. @param que los trozos que se esculpen"""
-    e = Escultura(((-14, -22, -17), (14, 25, 20)), dado); x, y, z = xyz(e); va = lambda t: t in que
-    # Tripa, cuello, cabeza y cola: todo a gajos hinchados.
-    if va("cuerpo"): e.pon(e.bola((0, -5.4, 0), (9.4, 10.6, 8.6)), "piel"); e.pon(e.hueso((0, 2, -.6), (0, 13, -2.0), 6.6, 5.2), "piel", 3)
-    for t, l, r in (("cola0", [(0, -7.5, 5), (0, -9.4, 11)], [6.4, 4.4]), ("cola1", [(0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.6)], [4.4, 2.6, .7])):
-        if va(t) and not ("cola0" in que and "cola1" in que): e.pon(e.tubo(l, r), "piel", 2)
-    if va("cola0") and va("cola1"): e.pon(e.tubo([(0, -7.5, 5), (0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.6)], [6.4, 4.4, 2.6, .7]), "piel", 2)
-    if va("cabeza"): e.pon(e.bola((0, 16.6, -4.2), (6.2, 5.6, 7.2)), "piel", 2); e.pon(e.bola((0, 16.4, -10.2), (4.9, 3.1, 5.0)), "piel", 1.5)
-    # Quijada caída, boca y dientes.
-    m = giro(x=16)
-    if va("mandibula"): e.pon(e.bola((0, 11.4, -9.2), (4.2, 1.6, 5.4), m), "piel", .3); e.pon(e.bola((0, 12.6, -9.0), (3.6, 1.3, 5.0), m), "boca")
-    if va("cabeza"): e.pon(e.bola((0, 13.9, -9.0), (4.1, 1.0, 5.2)), "boca")
-    for q in (-1, 1):
-        for k in range(5 * va("cabeza")): t = k / 4; e.pon(e.hueso((q * (2.0 + 2.3 * t), 14.3, -14.2 + 6.6 * t), (q * (2.0 + 2.3 * t), 12.5, -14.0 + 6.6 * t), .75, .12), "diente")
-        for k in range(3 * va("mandibula")): t = k / 2; e.pon(e.hueso((q * (1.4 + 2.0 * t), 11.2 + .9 * t, -13.4 + 5.2 * t), (q * (1.4 + 2.0 * t), 13.0 + .6 * t, -13.4 + 5.2 * t), .65, .12), "diente")
-        # Ojos pequeños, con el ceño, y narices.
-        if va("cabeza"):
-            e.pon(e.bola((q * 5.0, 18.6, -6.2), (1.4, 1.7, 1.7)), "blanco"); e.pon(e.bola((q * 5.9, 18.5, -7.0), (.7, 1.0, .95)), "negro"); e.pon(e.hueso((q * 4.6, 20.4, -8.4), (q * 5.4, 20.9, -4.4), .95), "raya")
-            e.pon(e.bola((q * 1.9, 18.3, -14.0), (.65, .6, .6)), "negro")
-        # Bracitos ridículos.
-        if va(f"brazo{q}"):
-            e.pon(e.tubo([(q * 6.6, 3.6, -4.0), (q * 7.4, 1.6, -7.4), (q * 6.2, 2.4, -10.0)], [1.7, 1.45, 1.1]), "piel", .6)
-            for w in (-1, 1): e.pon(e.hueso((q * 6.2 + w * .7, 2.4, -10.2), (q * 6.2 + w * 1.0, 1.2, -12.0), .55, .2), "diente")
-        # Patas.
-        if not va(f"pata{q}"): continue
-        e.pon(e.hueso((q * 5.0, -11, -.6), (q * 4.6, -18.2, -.4), 4.4, 2.9), "piel", 1.5)
-        if puesto:
-            e.pon(e.bloque((q * 4.0, -20.4, -.8), (1.9, 1.6, 2.4), .3), "bota")
-        else:
-            e.pon(e.bola((q * 4.7, -20.0, -2.0), (3.0, 1.9, 4.0)), "piel", .8)
-            for w in (-1, 0, 1): e.pon(e.hueso((q * 4.7 + w * 1.7, -20.4, -5.0), (q * 4.7 + w * 1.9, -20.9, -7.0), .8, .25), "diente")
-    d = e.d
-    # Barriga clara a gajos, rayas en el lomo, costuras y púas.
-    e.tinta(np.maximum(np.maximum(np.hypot(x / 6.4, (y + 5.0) / 11.0) - 1, z + 2.5), d), "tripa"); e.tinta(np.maximum(np.maximum(np.maximum(np.hypot(x / 6.4, (y + 5.0) / 11.0) - 1, z + 2.5), np.abs((y + .06 * x * x) % 3.4 - 1.7) - .28), d), "costura")
-    lomo = np.maximum(d, np.maximum(-1.0 - z + .35 * np.abs(x), -12 - y)); e.tinta(np.maximum(lomo, np.abs(((y - .55 * z) % 6.2) - 3.1) - 1.0 + .10 * np.abs(x)), "raya")
-    for t, yy, zz, r in (("cabeza", 21.6, .6, 1.6), ("cabeza", 17.0, 3.0, 1.9), ("cuerpo", 11.6, 3.8, 2.1), ("cuerpo", 5.6, 6.0, 2.3), ("cuerpo", 0.0, 8.4, 2.3), ("cola0", -4.4, 11.4, 1.9), ("cola1", -4.6, 15.2, 1.4)):
-        if va(t): e.pon(e.hueso((0, yy, zz), (0, yy + 1.7 * (r / 2), zz + 1.9 * (r / 2) + .6), r * .8, .2), "pua")
-    # Ventanilla del cuello: por ahí ve quien lo lleva. Y el ventilador que lo infla.
-    v = np.maximum(np.maximum(np.abs(x) - 3.5, np.abs(y - 6.4) - 2.2), z); e.tinta(np.maximum(np.maximum(np.abs(x) - 4.2, np.abs(y - 6.4) - 2.9), np.maximum(z, d)), "costura"); e.tinta(np.maximum(v, d), "negro")
-    for q in (-1, 1): e.tinta(np.maximum(np.maximum(np.abs(x - q * 1.7) - .85, np.abs(y - 6.8) - .55), np.maximum(z, d)), "blanco"); e.tinta(np.maximum(np.maximum(np.abs(x - q * 1.35) - .4, np.abs(y - 6.8) - .55), np.maximum(z, d)), "ojo")
-    if va("cuerpo"): e.pon(e.disco((-8.9, -6.6, 1.0), 2.2, .9, .3, giro(z=90)), "negro"); e.pon(e.aro((-9.7, -6.6, 1.0), 1.7, .4, giro(z=90)), "gris")
-    return e, dict(piel=M((58, 158, 84), .5, fino=12), tripa=M((240, 214, 128), .4), costura=M((186, 146, 70), .1), raya=M((24, 96, 68), .4), pua=M((246, 128, 42), .4), boca=M((132, 20, 40), .2), diente=M((252, 248, 232), .4), blanco=M((250, 250, 246), .4), negro=M((24, 26, 34), .3), ojo=M((52, 108, 190), .1), gris=M((130, 138, 152), .4, metal=.4), bota=M((84, 58, 44), .2))
+class Feria(Liso):
+    """Para lo que gira: igual de claro por todos los lados y con su color, sin quemarse, porque el juego ya lo alumbra entero (ver encendidas() y al_cielo() en molde.py)."""
 
-#: Por dónde se dobla un caballo: las patas, de la cadera (a) a la rodilla y de ahí (b) al casco.
-TROZOS_CABALLO = ("cuerpo", "cuello", "cabeza", "cola0", "cola1", *(f"{p}{q}{t}" for p in ("mano", "pie") for q in (1, -1) for t in "ab"))
+    def __init__(self, px):
+        super().__init__(px, "todos")
 
-def caballito(e, c, ang, sube, m, silla, barra=True, que=TROZOS_CABALLO):
-    """Un caballo de tiovivo, que mira en el sentido de la vuelta. @param que los trozos que se esculpen"""
-    s = Sitio((c[0], c[1] + sube, c[2]), giro(y=ang))
-    if "cuerpo" in que: e.pon(e.bola(s(0, 0, 0), (1.35, 1.5, 2.9), s.g), m)
-    if "cuello" in que: e.pon(e.hueso(s(0, .8, -2.0), s(0, 3.6, -3.2), 1.15, .85), m, .4)
-    if "cabeza" in que: e.pon(e.hueso(s(0, 3.7, -3.1), s(0, 2.8, -5.2), .95, .6), m, .2)
-    for q in (-1, 1):
-        for n, l, r in (("mano", [(-.8, -1.9), (-1.6, -3.6), (-3.0, -3.2)], [.6, .5, .42]), ("pie", [(-.8, 1.9), (-2.4, 2.6), (-3.2, 4.0)], [.65, .5, .42])):
-            for t, k in (("a", 0), ("b", 1)):
-                if f"{n}{q}{t}" in que: e.pon(e.hueso(s(q * .8, *l[k]), s(q * .8, *l[k + 1]), r[k], r[k + 1]), m)
-        if "cabeza" in que: e.pon(e.hueso(s(q * .5, 4.3, -2.8), s(q * .6, 5.2, -2.6), .35, .12), m)
-    if "cuello" in que:
-        for k in range(4): e.pon(e.bola(s(0, 4.2 - k * .95, -2.3 + k * .42), (.5, .8, .8), s.g), silla)
-    if "cola0" in que: e.pon(e.hueso(s(0, .6, 2.6), s(0, .8, 4.2), .6, .75), silla)
-    if "cola1" in que: e.pon(e.hueso(s(0, .8, 4.2), s(0, -1.2, 5.0), .75, .25), silla)
-    if "cuerpo" in que: e.pon(e.bola(s(0, 1.1, .2), (1.45, .7, 1.4), s.g), silla); e.pon(e.aro(s(0, 0, .2), 1.45, .3, s.g @ giro(x=90)), "oro")
-    if barra: e.pon(e.hilo((c[0], -11, c[2]), (c[0], 6.4, c[2]), .55), "oro")
+    def cara(self, c, u, v, ancho, alto, m, pinta=None, *a, **k):
+        if pinta is None:
+            pinta = lambda x, y, P: np.ones(x.shape)
+        return super().cara(c, u, v, ancho, alto, m, pinta if m.get("luz") else lambda x, y, P: 0.70 * np.asarray(pinta(x, y, P), float), *a, **k)
 
-CABALLOS = (("blanco", "azul"), ("negro", "fuego"), ("castano", "verde"), ("blanco", "rosa"))
 
-def tiovivo(dado=DADO, solo=False):
-    """Tiovivo de feria antigua con cuatro caballos. @param solo sin ellos, que en el mundo suben y bajan aparte"""
-    e = Escultura(((-18, -18, -18), (18, 23, 18)), dado); x, y, z = xyz(e); r = np.hypot(x, z); a = np.arctan2(z, x)
-    gajo = lambda n: np.abs(((a / (2 * np.pi / n)) % 1) - .5) * 2
-    e.pon(e.disco((0, -15.6, 0), 15.6, 1.4, .3), "rojo"); e.pon(e.aro((0, -14.2, 0), 15.3, .6), "oro"); e.pon(e.disco((0, -13.2, 0), 14.2, 1.2, .3), "madera"); e.pon(e.aro((0, -16.6, 0), 15.6, .55), "oro")
-    for k in range(20): t = k * np.pi / 10; e.pon(e.bola((np.cos(t) * 15.6, -15.3, np.sin(t) * 15.6), .7), "luz")
-    # Columna de espejos.
-    e.pon(e.disco((0, -2, 0), 3.3, 11, .2), "crema"); e.tinta(np.maximum(np.maximum(.38 - gajo(8) * 1.0 + .0, np.abs(y + 2) - 7.4), np.maximum(e.d, 2.6 - r)), "espejo")
-    for yy in (-11.2, -2.4, 6.4): e.pon(e.aro((0, yy, 0), 3.4, .65), "oro")
-    # Toldo a rayas, con faldón ondulado, bombillas y bandera.
-    h = np.clip((y - 8.0) / 9.2, 0, 1); techo = 16.0 * (1 - h) ** .86 + .9
-    e.pon(np.maximum((r - techo) * .6, np.maximum(8.0 - y, y - 17.2)), "rojo")
-    onda = 5.6 + 1.5 * np.abs(np.cos(a * 8)) ** .7; e.pon(np.maximum(np.abs(r - 16.1) - .75, np.maximum(5.6 + (1 - np.abs(np.cos(a * 8)) ** .6) * 1.6 - y, y - 9.2)), "rojo")
-    e.tinta(np.maximum(np.maximum(np.where((a / (np.pi / 8) + .5) % 2 < 1, -1., 1.), 5.0 - y), np.maximum(e.d, 2.6 - r)), "crema")
-    e.pon(e.aro((0, 9.3, 0), 16.2, .62), "oro")
-    for k in range(16): t = (k + .5) * np.pi / 8; e.pon(e.bola((np.cos(t) * 16.9, 9.3, np.sin(t) * 16.9), .75), "luz")
-    e.pon(e.bola((0, 17.6, 0), 1.5), "oro"); e.pon(e.hueso((0, 18, 0), (0, 22, 0), .4), "oro"); e.pon(np.maximum(np.maximum(np.abs(z) - .4, np.abs(y - 20.9 + .12 * x) - 1.1 + .16 * -x), np.maximum(x, -5.0 - x)), "azul")
-    for k, (m, s) in enumerate(CABALLOS):
-        if solo:
-            t = np.radians(-90 + 90 * k); e.pon(e.hilo((np.cos(t) * 10.2, -12, np.sin(t) * 10.2), (np.cos(t) * 10.2, 8.4, np.sin(t) * 10.2), .6), "oro")
-            continue
-        t = np.radians(-68 + 90 * k); caballito(e, (np.cos(t) * 10.2, -5.0, np.sin(t) * 10.2), -np.degrees(t) + 0, (1.6, -1.2, 1.2, -.6)[k], m, s)
-    return e, dict(TIOVIVO)
+def tiovivo(solo=False):
+    """Tiovivo de feria antigua con cuatro caballos. @param solo sin ellos, que en el mundo suben y bajan aparte (criaturas/caballito.py)"""
+    l, N = Feria(2.2), 16
+    color = lambda c, a: np.ones((*np.shape(a), 3)) * c
+    mezcla = lambda c, d, t: c + (np.array(d, float) - c) * np.clip(t, 0, 1)[..., None]
+    roja, crema, oro, noche = (204, 34, 52), (252, 240, 214), (246, 188, 66), (40, 62, 128)
+    dorado, tela, suelo = M(oro, .4), M((255, 255, 255), .06), M((255, 255, 255), .12)
+    lado = lambda v, n: ((v * n + .5) % 1) - .5  # desde el centro de cada cara, de -0,5 a 0,5
+    par = lambda v, n: np.floor(v * n + .5) % 2 < 1
 
-TIOVIVO = dict(rojo=M((206, 36, 54), .4), crema=M((250, 238, 210), .3), oro=ORO, madera=M((176, 116, 68), .3, dibujo=lambda x, y, z, g: np.where(np.hypot(x, z) % 2.4 < .4, .8, 1.)), espejo=M((168, 222, 244), .8, fino=8), luz=M((255, 226, 130), 0, luz=True), azul=M((44, 104, 206), .4), blanco=M((236, 232, 226), .4), negro=M((52, 46, 60), .6), castano=M((168, 92, 46), .4), fuego=M((236, 60, 48), .4), verde=M((36, 160, 110), .4), rosa=M((240, 110, 168), .4))
+    def friso(v, h):
+        """Paneles rojos y crema, cada uno con su rombo, entre listones dorados."""
+        x, y = lado(v, 12) * 8.1, (h - .5) * 2.0
+        fondo, otro = np.where(par(v, 12)[..., None], roja, crema), np.where(par(v, 12)[..., None], crema, roja)
+        q = mezcla(fondo, oro, (np.abs(x) > 3.8) * 1.0)
+        rombo, punto = np.abs(x) / 2.3 + np.abs(y) / .82, np.hypot(np.abs(x) - 3.05, y)
+        return mezcla(mezcla(q, otro, (rombo < 1) * 1.0), oro, (np.abs(rombo - 1) < .14) | (rombo < .26) | (punto < .30))
+
+    def tablas(a, b, P):
+        """La tarima: dos coronas de tablas, con una cenefa de estrellas entre ellas."""
+        r, t = np.hypot(P[..., 0], P[..., 2]), np.arctan2(P[..., 2], P[..., 0]) / (2 * np.pi)
+        n = np.where(r > 8.6, 36, 24)
+        q = color((188, 124, 72), r) * (.94 + .12 * np.sin(np.floor(t * n) * 2.4))[..., None]
+        q = mezcla(q, (112, 66, 38), (np.abs(((t * n) % 1) - .5) > .5 - .11 * 36 / n / np.maximum(r / 13, .3) * .5) * 1.0)
+        estrella = np.cos(t * 2 * np.pi * 16) * .5 + .5 > np.abs(r - 8.6) * 1.1 + .15
+        q = np.where((np.abs(r - 8.6) < 1.25)[..., None], np.where(estrella[..., None], oro, noche), q)
+        return mezcla(q, oro, (np.abs(np.abs(r - 8.6) - 1.3) < .2) | (r > 13.4))
+
+    def espejos(v, h):
+        """Un espejo alto en cada cara, entre pilastras crema y con el arco dorado."""
+        x, y = np.abs(lado(v, 8)) * 2.9, h * 16.9
+        y = np.where(y > 8.45, y - 8.45, y)  # dos pisos, separados por el anillo
+        arco = np.where(y > 6.3, np.hypot(x, y - 6.3), np.where(y < 1.0, x + (1.0 - y) * 9, x))
+        luna = mezcla(color((150, 206, 236), x), (232, 248, 255), ((lado(v, 8) * 2.9 * .8 + y * .45) % 2.6 < .7) * .85)
+        return np.where((arco < .82)[..., None], luna, np.where((arco < 1.08)[..., None], oro, mezcla(color(crema, x), (214, 186, 140), (x > 1.36) * .8)))
+
+    def lona(v, h):
+        """Gajos rojos y crema que se hunden un poco entre costura y costura, con el cordón dorado."""
+        x = np.abs(lado(v, N))
+        return mezcla(np.where(par(v, N)[..., None], roja, crema) * (1.02 - .55 * (x - .16) ** 2)[..., None], oro, (x > .465) * 1.0)
+
+    def techo(a, b, P):
+        r, t = np.hypot(P[..., 0], P[..., 2]), np.arctan2(P[..., 2], P[..., 0]) / (2 * np.pi)
+        q = np.where(par(t, N)[..., None], noche, (58, 88, 164))
+        lucero = np.hypot((lado(t, N)) * r * .393, (r % 4.0) - 2.0) < .42
+        return mezcla(mezcla(q, (255, 236, 170), lucero * 1.0), oro, (np.abs(lado(t, N)) * r * .393 > r * .196 - .28) | (r > 15.0) | (np.abs(r - 10.2) < .3))
+
+    # La tarima, en dos escalones.
+    l.torno([(-17.4, 15.9), (-16.7, 15.9), (-16.6, 15.5)], dorado, 24).torno([(-16.6, 15.5), (-14.6, 15.5)], M((255, 255, 255), .2), 24, pinta=friso, px=5)
+    l.torno([(-14.65, 15.5), (-14.6, 15.9), (-14.1, 15.9), (-13.95, 14.2)], dorado, 24).torno([(-13.95, 14.2), (-12.0, 14.2)], M((168, 108, 62), .15), 24, pinta=lambda v, h: 1 - .28 * (np.abs(lado(v, 24)) > .46) - .2 * (h > .82))
+    l.poligono((0, -12, 0), (0, 1, 0), (1, 0, 0), [(14.0 * np.cos(t), 14.0 * np.sin(t)) for t in (np.arange(24) + .5) * np.pi / 12], (0, 0, 1), suelo, tablas, 1.5)
+    l.torno([(-12.1, 14.3), (-11.78, 14.3), (-11.72, 13.3)], dorado, 24)
+    l.poligono((0, -17.4, 0), (0, -1, 0), (1, 0, 0), [(15.2 * np.cos(t), 15.2 * np.sin(t)) for t in (np.arange(24) + .5) * np.pi / 12], (0, 0, 1), M((120, 74, 44), .05), None, .5)
+    # La columna de espejos.
+    l.torno([(-12, 4.5), (-10.9, 4.5), (-10.4, 3.7)], dorado, 8).torno([(-10.4, 3.6), (6.5, 3.6)], M((255, 255, 255), .3), 8, pinta=espejos, suave=False, px=3.5)
+    l.torno([(-2.5, 3.6), (-2.3, 4.1), (-1.6, 4.1), (-1.4, 3.6)], dorado, 8).torno([(6.5, 3.6), (7.2, 4.8), (8.3, 5.1)], dorado, 8)
+    # El toldo, con el techo estrellado, el faldón de ondas y las bombillas.
+    l.torno([(9.5, 16.5), (11.6, 11.5), (13.8, 7.6), (15.8, 4.1), (17.3, 1.1)], tela, N, pinta=lona)
+    l.poligono((0, 8.3, 0), (0, -1, 0), (1, 0, 0), [(15.9 * np.cos(t), 15.9 * np.sin(t)) for t in (np.arange(N) + .5) * np.pi / 8], (0, 0, 1), suelo, techo, 1.5)
+    l.torno([(8.5, 16.6), (8.9, 17.1), (9.5, 17.1), (9.9, 16.2)], dorado, N)
+    ancho, alto = 2 * 16.5 * np.sin(np.pi / N) + .1, 4.3
+    onda = lambda a: alto / 2 - 1.9 * (np.abs(a) * 2 / ancho) ** 2.2
+    for k in range(N):
+        t, suya, otra = 2 * np.pi * k / N, *((roja, crema) if k % 2 == 0 else (crema, roja))
+
+        def panel(a, b, P, suya=suya, otra=otra):
+            q = mezcla(color(suya, a) * (1.0 - .10 * np.abs(a * 2 / ancho) ** 2)[..., None], oro, onda(a) - b < .55)
+            lis = np.abs(a) / 1.15 + np.abs(b - .15) / 1.35
+            return mezcla(mezcla(q, otra, (lis < 1) * 1.0), oro, lis < .42)
+        # Las caras de un torno de eje vertical empiezan en -z y van hacia -x.
+        fuera = np.array((-np.sin(t), 0, -np.cos(t)))
+        l.hoja(fuera * 16.5 * np.cos(np.pi / N) + (0, 6.7, 0), fuera, ancho, alto, tela, panel, lambda a, b: b < onda(a))
+    # Cada bombilla, con su casquillo y más clara hacia la punta.
+    luz, vidrio = M((255, 255, 255), 0, luz=True), lambda v, h: mezcla(color((255, 186, 62), h), (255, 248, 206), h ** .7)
+    for n, r, y in ((N, 17.1, 9.2), (24, 15.9, -14.35)):
+        for k in range(0, n, 1 if n == N else 2):
+            t = 2 * np.pi * (k + .5) / n
+            d = np.array((-np.sin(t), 0, -np.cos(t)))
+            p = d * r + (0, y, 0)
+            l.tronco(p - d * .3, p + d * .25, .62, .62, dorado, 6, "").tronco(p + d * .2, p + d * .55, .6, .92, luz, 6, "", lambda v, h: color((255, 178, 56), h))
+            l.tronco(p + d * .55, p + d * 1.15, .92, .5, luz, 6, "b", vidrio)
+    # El remate y la bandera.
+    l.bola((0, 18.0, 0), 1.5, dorado, 4, 8).tronco((0, 19, 0), (0, 22.6, 0), .32, .32, dorado, 5)
+    pico = lambda a, b: np.abs(b) < 1.45 - .9 * np.clip((a + 2.7) / 5.4, 0, 1) - 9 * np.maximum(np.abs(a) - 2.7, 0)
+    l.hoja((-2.9, 21.1, 0), (0, 0, -1), 5.4, 2.9, tela, lambda a, b, P: mezcla(mezcla(color((52, 120, 224), a), (255, 255, 255), (np.abs(b) < .3) * 1.0), oro, np.abs(b) > 1.15 - .9 * np.clip((a + 2.7) / 5.4, 0, 1)), pico, px=4)
+    # Las barras, retorcidas.
+    barras = [np.radians((-90 if solo else -68) + 90 * k) for k in range(4)]
+    for t in barras:
+        x, z = np.cos(t) * 10.2, np.sin(t) * 10.2
+        l.tronco((x, -12, z), (x, 8.4, z), .58, .58, M(oro, .4), 6, "", lambda v, h: np.where((v + h * 9) % 1 < .42, .74, 1.12))
+        for y0, y1, r0, r1 in ((-12, -11.3, 1.3, .8), (7.7, 8.4, .8, 1.3)):
+            l.tronco((x, y0, z), (x, y1, z), r0, r1, dorado, 6, "")
+    l = encendidas(descontar(l, (0, 1, 0)))
+    if not solo:
+        from criaturas import caballito
+        from criaturas.criatura import quieta
+        for k, t in enumerate(barras):
+            molde, g = caballito.esculpir(k, True).acabar(), giro(y=-np.degrees(t))
+            for q in quieta(caballito.figura(molde, k), molde).caras:
+                l.caras.append({**q, "c": g @ q["c"] + (np.cos(t) * 10.2, -5 + caballito.SILLA + (1.6, -1.2, 1.2, -.6)[k], np.sin(t) * 10.2), "u": g @ q["u"], "v": g @ q["v"], "hacia": q["hacia"] @ g.T})
+    return l
 
 def detonador(dado=DADO, abajo=False):
     """Detonador de dinamitero, conectado a los fuegos artificiales. @param abajo con la palanca bajada"""
@@ -461,15 +468,6 @@ def detonador(dado=DADO, abajo=False):
 
 # --- Lo que solo se ve fuera de la mano ------------------------------------------------------------------------------
 
-def caballo(k, que=TROZOS_CABALLO):
-    """Uno de los cuatro del tiovivo, con ojos y riendas: aquí se ve de cerca."""
-    e = Escultura(((-3, -5, -7), (3, 7, 7)), .25); caballito(e, (0, 0, 0), 0, 0, *CABALLOS[k], barra=False, que=que)
-    for q in (-1, 1):
-        if "cabeza" in que: e.pon(e.bola((q * .78, 3.75, -3.9), (.22, .3, .3)), "ojo")
-        if "cuello" in que: e.pon(e.tubo([(q * .8, 3.0, -4.6), (q * 1.1, 2.6, -3.2), (q * 1.2, 2.2, -1.4)], [.17] * 3), "oro")
-        for n, y, z in (("mano", -3.1, -3.2), ("pie", -3.3, 4.1)):
-            if f"{n}{q}b" in que: e.pon(e.bola((q * .8, y, z), (.55, .4, .6)), "oro")
-    return e, dict(TIOVIVO, ojo=M((20, 18, 26), .8))
 
 def carrete():
     """El carrete del hilo: lo que queda en la mano mientras la cometa vuela."""

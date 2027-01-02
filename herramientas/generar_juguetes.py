@@ -13,6 +13,7 @@ from PIL import Image
 
 import esculpir_juguetes as J
 import generar_iconos_objeto
+from criaturas import dinosaurio
 from encuadrar import revisar
 from escultor import RES
 from generar_armas import posturas, suelto
@@ -39,15 +40,15 @@ EN_MANO = {
     "tarta_nata": (con_dado(.625, J.tarta), suelto(.42, alto=27, primera={"escala": .85}), NADA),
     "cometa_tiburon": (J.cometa, suelto(.5, alto=44), m("cometa_tiburon_1")), "cometa_tiburon_1": (J.carrete, suelto(.42, alto=22), None),
     "platillo": (lambda: J.platillo(.75), suelto(.4, alto=38, primera={"escala": .8}), NADA), "bola_disco": (J.bola_disco, suelto(.42, alto=34, primera={"escala": .8}), NADA),
-    "dragon_papel": (lambda: J.dragon(.75), suelto(.5, alto=42), NADA), "disfraz_dino": (lambda: J.dinosaurio(.75), suelto(.42, alto=46, primera={"escala": .8}), NADA),
-    "tiovivo": (lambda: J.tiovivo(1.0), suelto(.42, alto=42, primera={"escala": .8}), NADA),
+    "dragon_papel": (lambda: J.dragon(.75), suelto(.5, alto=42), NADA), "disfraz_dino": (lambda: dinosaurio.entero(True), suelto(.42, alto=46, primera={"escala": .8}), NADA),
+    "tiovivo": (J.tiovivo, suelto(.42, alto=42, primera={"escala": .8}), NADA),
     "detonador": (J.detonador, suelto(.42, alto=34, primera={"escala": .8}), m("detonador_1")), "detonador_1": (lambda: J.detonador(abajo=True), "detonador", None),
     # No se vende: es lo que se queda en la cara. En Bedrock va como si fuera un casco.
     "nata": (J.nata, suelto(.42, alto=20), None),
 }
 #: Piezas del mundo. Los caballos, la cabeza del dragón y el disfraz puesto se mueven: los parte y los anima generar_criaturas.py. «dino» es el disfraz entero, para quien juega sin el modpack.
 SUELTAS = {
-    "platillo": J.platillo, "bola": lambda: J.bola_disco(sola=True), "dino": lambda: J.dinosaurio(.6, True), "tiovivo": lambda: J.tiovivo(.6, True),
+    "platillo": J.platillo, "bola": lambda: J.bola_disco(sola=True), "dino": lambda: dinosaurio.entero(False), "tiovivo": lambda: J.tiovivo(True),
     "dragon_tramo": J.dragon_tramo, "dragon_cola": J.dragon_cola,
 }
 
@@ -144,29 +145,32 @@ def luces():
     lamina("focos_cristal", {k: haz(c, 32, .2, 150, .12) for k, c in COLORES.items()}, l)
 
 
+def escribe(f, ruta):
+    """Las que llegan solas, sin su paleta, son lisas y llevan también la luz suave (cliente/Suaves.java)."""
+    pieza = f()
+    cuantos, lado = pieza[0].tallar(pieza[1]).escribir(ruta, eje=(0, 0, 0)) if isinstance(pieza, tuple) else pieza.escribir(ruta, rumbos=True)
+    print(f"{ruta:22} {cuantos:5} rectángulos, dibujo de {lado}")
+
+
 def main():
-    pedidos, total = [a for a in sys.argv[1:] if not a.startswith("-")], 0
+    pedidos = [a for a in sys.argv[1:] if not a.startswith("-")]
     for d in ("models/item", "items", "textures/item"):
         (RES / d / "juguete").mkdir(parents=True, exist_ok=True)
     for n, f in SUELTAS.items():
         if pedidos and n not in pedidos:
             continue
-        e, p = f()
-        cuantos, lado = e.tallar(p).escribir(f"juguete/{n}", eje=(0, 0, 0))
-        print(f"juguete/{n:14} {cuantos:5} rectángulos, dibujo de {lado}")
+        escribe(f, f"juguete/{n}")
     luces()
     letras()
     for n, (f, postura, fuera) in EN_MANO.items():
         if pedidos and n not in pedidos:
             continue
-        e, p = f()
-        cuantos, lado = e.tallar(p).escribir(f"arma/{n}", eje=(0, 0, 0))
+        escribe(f, f"arma/{n}")
         g = RES / f"models/item/arma/{n}.json"
         d = json.loads(g.read_text())
         d["display"] = posturas(**(EN_MANO[postura][1] if isinstance(postura, str) else postura))
         d["gui_light"] = "front"
         g.write_text(json.dumps(d, separators=(",", ":")) + "\n")
-        print(f"arma/{n:17} {cuantos:5} rectángulos, dibujo de {lado}")
     # Al final: esculpir «nombre_1» escribe también su ficha.
     for n, (_, _, fuera) in EN_MANO.items():
         if not n[-1].isdigit():
