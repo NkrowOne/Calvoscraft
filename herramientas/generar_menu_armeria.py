@@ -43,6 +43,15 @@ def en_tumba():
     return l.lista()
 
 
+def expuesta():
+    """En lugar del precio: la tiene expuesta en su parcela."""
+    l = Lienzo(0, 0, 18, 9)
+    l.caja(0.4, 0.4, 17.2, 8.2, 2, (60, 34, 8))
+    l.caja(0.9, 0.7, 16.2, 7.2, 1.7, (30, 70, 140))
+    l.texto("Parcela", 9, 5.7, 4.1, (244, 247, 255), "ms")
+    return l.lista()
+
+
 def main():
     for viejo in (RES / "textures/font").glob("armeria_*.png"):
         viejo.unlink()
@@ -53,6 +62,7 @@ def main():
         "kits": piezas(kits(), 4, 33, letras, prov, "armeria_kits"),
         "monedas": [piezas(una_moneda(f), 120, 39 + 36 * f, letras, prov, f"armeria_moneda{f}") for f in range(3)],
         "tumbas": [puesto.suelta(en_tumba(), y + 17, letras, prov, f"armeria_tumba{f}") for f, y in enumerate(puesto.ESTANTES)],
+        "expuestas": [puesto.suelta(expuesta(), y + 17, letras, prov, f"armeria_expuesta{f}") for f, y in enumerate(puesto.ESTANTES)],
     }
     (RES / "font/armeria.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     textos = [(f"armeria_{nombre}{f}", tam, y + 36 * f) for f in range(3) for nombre, tam, y in (("precio", 9, 49.8), ("aviso", 7, 49.2), ("vacio", 7, 45.4))]

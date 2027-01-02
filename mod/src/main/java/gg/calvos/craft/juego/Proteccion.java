@@ -402,8 +402,8 @@ public final class Proteccion {
 
 	public static void registrar() {
 		PlayerBlockBreakEvents.BEFORE.register((nivel, j, pos, estado, be) -> {
-			if (PiezaBase.es(estado)) {
-				return false; // Se retira desde su menú.
+			if (PiezaBase.es(estado) || Expositor.es(estado)) {
+				return false; // Se retiran desde su menú.
 			}
 			boolean ok = (puede(j, nivel, pos) || tumba(estado) && Bases.hay(nivel, pos.getX(), pos.getZ())) && !(Obra.activa(j) && Obra.cimientos(nivel, pos));
 			return ok && (deTodos(estado) || !enFranja(j, pos)) && !(j instanceof ServerPlayer sp && Miniaturas.romper(sp, pos, estado));
@@ -415,7 +415,13 @@ public final class Proteccion {
 				}
 				return InteractionResult.FAIL;
 			}
-			if (j instanceof ServerPlayer sp && Miniaturas.cancelar(sp)) {
+			if (j instanceof ServerPlayer sp && (Miniaturas.cancelar(sp) || Expositor.cancelar(sp))) {
+				return InteractionResult.FAIL;
+			}
+			if (j instanceof ServerPlayer sp && Expositor.es(nivel.getBlockState(pos))) {
+				if (golpea(sp)) {
+					Expositor.tocar(sp, pos);
+				}
 				return InteractionResult.FAIL;
 			}
 			if (nivel.isClientSide()) {
@@ -611,10 +617,10 @@ public final class Proteccion {
 		if (sinVetados(j, mano)) {
 			return InteractionResult.FAIL;
 		}
-		if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && !libre(j) && (atiende(sp, golpe.getBlockPos()) || PiezaBase.es(nivel.getBlockState(golpe.getBlockPos()))) && Formularios.repetido(sp)) {
+		if (mano == InteractionHand.MAIN_HAND && j instanceof ServerPlayer sp && Bedrock.es(sp) && !libre(j) && (atiende(sp, golpe.getBlockPos()) || PiezaBase.es(nivel.getBlockState(golpe.getBlockPos())) || Expositor.es(nivel.getBlockState(golpe.getBlockPos()))) && Formularios.repetido(sp)) {
 			return InteractionResult.SUCCESS;
 		}
-		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe))) {
+		if (j instanceof ServerPlayer sp && (PiezaBase.usar(sp, mano, golpe) || Miniaturas.usar(sp, mano, golpe) || Expositor.usar(sp, mano, golpe))) {
 			reenviar(j);
 			return InteractionResult.SUCCESS;
 		}

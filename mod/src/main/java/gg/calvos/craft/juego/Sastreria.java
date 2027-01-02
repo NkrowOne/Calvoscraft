@@ -5,6 +5,7 @@ import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -75,7 +76,7 @@ final class Sastreria {
 			if (!perdidas && this.pestana == PERDIDAS) {
 				this.pestana = MOCHILAS; // Acaba de recuperar la última.
 			}
-			return perdidas ? List.of("Mochilas", "Complementos", "Perdidas") : List.of("Mochilas", "Complementos");
+			return perdidas ? List.of("Mochilas", "Complementos", Personales.mochilas(this.jugador).isEmpty() ? "Expuestas" : "Perdidas") : List.of("Mochilas", "Complementos");
 		}
 
 		@Override
@@ -94,7 +95,8 @@ final class Sastreria {
 			if (this.pestanas().size() > PERDIDAS && this.pestana == PERDIDAS) {
 				return this.perdidas().stream().limit(9).map(q -> {
 					Mochila.Aspecto a = Mochila.aspecto(q.objeto());
-					String donde = q.activa() ? "Esta mochila aún está activa en tu tumba, con lo que lleva dentro: recógela allí."
+					Expositor.Expuesto e = Expositor.cual(this.jugador, q.numero());
+					String donde = e != null ? "Está " + e.donde() + "." : q.activa() ? "Esta mochila aún está activa en tu tumba, con lo que lleva dentro: recógela allí."
 						: "Es solo tuya. Se recupera vacía" + (q.tumba() != null ? ": lo que llevaba dentro sigue en tu tumba." : ".");
 					return new Articulo(String.valueOf(q.numero()), "Mochila " + Mochila.TALLAS.get(a.talla()), a.huecos() + " huecos · " + a.color(), 0xFFD66E, donde, Mochila.expuesta(Mochila.crear(a), a, true), "mochila_" + a.estilo() + "_" + a.talla(), a.tela(), false);
 				}).toList();
@@ -114,7 +116,7 @@ final class Sastreria {
 
 		@Override
 		protected int cuesta(Articulo a) {
-			return this.pestana == PERDIDAS ? this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
+			return this.pestana == PERDIDAS ? Expositor.cual(this.jugador, this.perdida(a).numero()) != null ? -1 : this.perdida(a).precio() : this.pestana == COMPLEMENTOS ? super.cuesta(a) : MenuMochila.precio(a.clave().charAt(a.clave().length() - 1) - '0');
 		}
 
 		@Override
@@ -133,7 +135,7 @@ final class Sastreria {
 
 		private List<Personales.Perdida> perdidas() {
 			if (this.perdidas == null || this.jugador.tickCount - this.miradas > 20) {
-				this.perdidas = Personales.mochilas(this.jugador);
+				this.perdidas = Stream.concat(Expositor.mochilas(this.jugador).map(e -> new Personales.Perdida(Personales.numero(e.visto()), e.visto(), 0, null)), Personales.mochilas(this.jugador).stream()).toList();
 				this.miradas = this.jugador.tickCount;
 			}
 			return this.perdidas;
@@ -158,6 +160,10 @@ final class Sastreria {
 			}
 			if (this.pestana == PERDIDAS) {
 				Personales.Perdida q = this.perdida(a);
+				if (Expositor.cual(this.jugador, q.numero()) != null) {
+					this.perdidas = null;
+					return List.of(this.recoger(Expositor.cual(this.jugador, q.numero())));
+				}
 				return List.of(q.activa() ? new Accion(q.espera().isEmpty() ? "Está en tu tumba" : "Disponible en " + q.espera(), Tono.GRIS, j -> this.contestar(Personales.sigueEnTumba()))
 					: this.pagar("Recuperar por ¤" + Texto.numero(q.precio()), "mochila perdida", q.precio(), () -> {
 						this.perdidas = null;

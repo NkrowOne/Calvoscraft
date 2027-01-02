@@ -716,6 +716,7 @@ public final class Ventanas {
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
 			botones.add(boton("red_bed", "&dMuebles", "&7Gratis en el modo creativo", 220, orden("/muebles")));
+			botones.add(boton("calvoscraft:expositor/vitrina", "&dExponer objetos", "&7Luce tus armas, instrumentos y juguetes", 220, orden("/exponer")));
 			botones.add(boton("item_frame", "&dTus fotos", "&7Cuelga aquí las del fotomatón", 220, orden("/parcela fotos")));
 			botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
 			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
