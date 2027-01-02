@@ -7,12 +7,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.item.ItemStack;
 
-/** «Mi colección»: a la izquierda, el propio jugador con su título, su gorro, su aura y lo que lleva a la espalda; a la derecha, los cinco apartados, con lo que lleva de cada uno y cuánto ha reunido (juego/VentanaColeccion.java). */
+/** «Mi colección»: a la izquierda, el propio jugador con su título, su gorro, su aura y lo que lleva a la espalda; a la derecha, los apartados, con lo que lleva de cada uno y cuánto ha reunido (juego/VentanaColeccion.java). */
 final class MiColeccionPropia extends VitrinaPropia {
 	private static final float ENTRE = 8;
 	/** El color de un apartado del que no lleva nada. */
 	private static final int APAGADO = 0xFF8C86C8;
+
+	/** Lo que lleva a la espalda, cuando ya se ha dibujado. */
+	private ItemStack objeto;
 
 	MiColeccionPropia(VentanaPropia ventana, Map<String, String> marcas) {
 		super(ventana, marcas);
@@ -104,7 +108,12 @@ final class MiColeccionPropia extends VitrinaPropia {
 			float cx = fin - bw - 12 - dibujo / 2;
 			int halo = Math.round(dibujo * 1.5F);
 			p.imagenDe("escena/brillo", cx - halo / 2F, medio - halo / 2F, halo, halo, ARGB.color(Math.round(80 + 60 * b.sobre), color));
-			DibujoDePieza.pintar(p, b.marcas.get("lleva"), b.marcas.get("apartado").equals("entradas"), cx, medio - 1.5F * b.sobre, dibujo, h - 10, 0xFFFFFFFF);
+			if (b.marcas.get("apartado").equals("objetos")) {
+				this.objeto = this.objeto == null ? suObjeto(b) : this.objeto;
+				p.objeto(this.objeto, cx, medio - 1.5F * b.sobre, Math.round(h - 12));
+			} else {
+				DibujoDePieza.pintar(p, b.marcas.get("lleva"), b.marcas.get("apartado").equals("entradas"), cx, medio - 1.5F * b.sobre, dibujo, h - 10, 0xFFFFFFFF);
+			}
 			libre -= dibujo + 8;
 		}
 		p.desde("gruesa_18", nombre(b), tx, medio - 1, libre, 0xFFFFFFFF);

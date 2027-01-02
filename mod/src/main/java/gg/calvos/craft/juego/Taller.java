@@ -21,6 +21,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderLookup;
@@ -188,6 +189,9 @@ public final class Taller {
 	// --- Las armas ------------------------------------------------------------------------------------------------
 
 	private static void armas(ServerPlayer j) {
+		if (enColeccion(j, Arsenal.CLAVE, null)) {
+			return;
+		}
 		List<ActionButton> l = new ArrayList<>();
 		for (Armas.Arma a : Armas.TODAS) {
 			boolean suya = Armas.tiene(j.getUUID(), a);
@@ -246,7 +250,7 @@ public final class Taller {
 			como = a.escudo() ? "&7Recibirás otro sin encantamientos e igual de gastado. El anterior dejará de servir." : "&7Recibirás otra sin encantamientos e igual de gastada. La anterior dejará de servir.";
 			l.add(Ventanas.principal(boton("chest", a.escudo() ? "&fRecuperarlo" : "&fRecuperarla", "&7Es gratis", 220, orden("/taller recuperar " + a.clave()))));
 		}
-		mostrar(j, TITULO + " · " + a.nombre(), cuerpo(aviso, Ventanas.ficha(Armas.muestra(a), a.escudo() ? "&f&l" + a.nombre() + "\n&7Escudo" : a.rareza().color + "&l" + a.nombre() + "\n" + a.rareza().color + a.rareza().nivel + "\n&f" + a.tipo().cifras() + (a.tipo().diamante() ? " · De diamante" : "")), texto("&f" + a.que() + (a.escudo() ? "\n" : "\n&7La habilidad solo afecta a las criaturas.\n") + como)), l, a.escudo() ? "/taller escudos" : "/taller armas", 1);
+		mostrar(j, a.nombre(), cuerpo(aviso, Ventanas.ficha(Armas.muestra(a), a.escudo() ? "&f&l" + a.nombre() + "\n&7Escudo" : a.rareza().color + "&l" + a.nombre() + "\n" + a.rareza().color + a.rareza().nivel + "\n&f" + a.tipo().cifras() + (a.tipo().diamante() ? " · De diamante" : "")), texto("&f" + a.que() + (a.escudo() ? "\n" : "\n&7La habilidad solo afecta a las criaturas.\n") + como)), l, a.escudo() ? "/taller escudos" : "/taller armas", 1);
 	}
 
 	/** Cuánto le falta para ganar un arma que no se vende. */
@@ -346,14 +350,12 @@ public final class Taller {
 	// --- Lo de la feria --------------------------------------------------------------------------------------------
 
 	private static void feria(ServerPlayer j) {
+		if (enColeccion(j, Bazar.CLAVE, null)) {
+			return;
+		}
 		List<ActionButton> l = new ArrayList<>();
 		for (Feria.Clase k : Feria.Clase.values()) {
-			String tema = switch (k) {
-				case INSTRUMENTO -> "Instrumentos";
-				case JUGUETE -> "Objetos";
-				case ESPALDA -> "Para la espalda";
-			};
-			l.addAll(Ventanas.grupo(tema, Feria.TODOS.stream().filter(o -> o.clase() == k).map(o -> {
+			l.addAll(Ventanas.grupo(k.varios, Feria.TODOS.stream().filter(o -> o.clase() == k).map(o -> {
 				boolean suyo = Feria.tiene(j.getUUID(), o);
 				return boton(o.modelo(), (suyo ? o.rareza().color : "&7") + o.nombre(), suyo ? "&aConseguido" : "&7Sin conseguir", 160, orden("/taller objeto " + o.clave()));
 			}).toList()));
@@ -398,7 +400,12 @@ public final class Taller {
 		}
 		// Vuelve a la tienda en la que está o, si lo mira desde otro sitio, a la lista de los que tiene.
 		boolean suena = o.clase() == Feria.Clase.INSTRUMENTO && Prueba.dentro(j), juguete = o.clase() == Feria.Clase.JUGUETE && Mostrador.aMano(j, Bazar.CLAVE), lleva = o.espalda() && Mostrador.aMano(j, Sastreria.CLAVE);
-		mostrar(j, (suena ? Instrumentos.TITULO : juguete ? "Bazar" : lleva ? "Sastrería" : TITULO) + " · " + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que() + (o.espalda() || o.clave().equals("disfraz_dino") ? Espalda.aviso(j) : "")), texto(como)), l, suena ? "/" + Instrumentos.CLAVE : juguete ? "/taller bazar" : lleva ? "/taller complementos" : "/taller feria", 1);
+		mostrar(j, (suena ? Instrumentos.TITULO + " · " : juguete ? "Bazar · " : lleva ? "Sastrería · " : "") + o.nombre(), cuerpo(aviso, Ventanas.ficha(Feria.objeto(o), o.rareza().color + "&l" + o.nombre() + "\n" + o.rareza().color + o.rareza().nivel), texto("&f" + o.que() + (o.espalda() || o.clave().equals("disfraz_dino") ? Espalda.aviso(j) : "")), texto(como)), l, suena ? "/" + Instrumentos.CLAVE : juguete ? "/taller bazar" : lleva ? "/taller complementos" : "/taller feria", 1);
+	}
+
+	/** La figura de la ficha de uno de estos objetos, cuyo título es su nombre, o null si no es ninguno. */
+	static String figura(String titulo) {
+		return Stream.concat(Armas.TODAS.stream(), Armas.ESCUDOS.stream()).anyMatch(a -> a.nombre().equals(titulo)) ? "arsenal" : Feria.TODOS.stream().anyMatch(o -> o.nombre().equals(titulo)) ? "objetos" : null;
 	}
 
 	static boolean loTiene(ServerPlayer j, Feria.Objeto o) {
@@ -459,7 +466,21 @@ public final class Taller {
 		return a != null ? a.canje() : Feria.de(clave).rareza().canje();
 	}
 
-	/** Cobra los vales y lo entrega. @return lo que se le contesta */
+	/** Cobra los vales y lo entrega, sin sonar. @return qué es y dónde está, o null si ya no puede */
+	static String porVales(ServerPlayer j, String clave) {
+		int cuesta = cuesta(j, clave);
+		if (cuesta == 0 || cuenta(j).vales < cuesta) {
+			return null;
+		}
+		Parcelas.cambiar(j.getUUID(), c -> c.vales -= cuesta);
+		Bazar.entregar(j, clave);
+		Armas.Arma a = Armas.de(clave);
+		Feria.Objeto o = Feria.de(clave);
+		boolean baul = Coleccion.donde(j, a != null ? i -> clave.equals(Armas.puesto(i)) : Feria.es(o)) == Coleccion.Sitio.BAUL;
+		return "Has conseguido «" + (a != null ? a.nombre() : o.nombre()) + "». " + (o != null && o.clase() == Feria.Clase.ESPALDA ? "Ya lo llevas a la espalda." : baul ? "Está en tu baúl." : "Está en tu inventario.");
+	}
+
+	/** Lo mismo, en su tienda. @return lo que se le contesta */
 	static String conVales(ServerPlayer j, String clave) {
 		int cuesta = cuesta(j, clave);
 		if (cuesta == 0 || cuenta(j).vales < cuesta) {
@@ -468,10 +489,9 @@ public final class Taller {
 		if (Instrumentos.vende(clave) && Trompeta.aMedias(j)) {
 			return "Termina antes el encargo de Lola.";
 		}
-		Parcelas.cambiar(j.getUUID(), c -> c.vales -= cuesta);
-		Bazar.entregar(j, clave);
+		String dice = porVales(j, clave);
 		Compras.sonar(j, true);
-		return "Canje realizado.";
+		return dice;
 	}
 
 	/** Con monedas, en las ventanas de quien no ve el escaparate. */
@@ -493,10 +513,25 @@ public final class Taller {
 			List.of(Ventanas.principal(boton("gold_ingot", "&fComprar", null, 220, orden("/taller comprado " + clave)))), (a != null ? "/taller ver " : "/taller objeto ") + clave, 1);
 	}
 
+	/** Lejos de su puesto, lo que tiene se ve en «Mi colección». @param clave cuál, o null para verlos todos. @return si lo ha abierto: con un cofre, en Java, no están allí */
+	private static boolean enColeccion(ServerPlayer j, String puesto, String clave) {
+		if (Mostrador.aMano(j, puesto) || !Coleccion.Apartado.de(j).contains(Coleccion.Apartado.OBJETOS)) {
+			return false;
+		}
+		if (clave == null) {
+			MenuColeccion.abrir(j, Coleccion.Apartado.OBJETOS);
+		} else {
+			MenuColeccion.pieza(j, Coleccion.Apartado.OBJETOS, "arma." + clave);
+		}
+		return true;
+	}
+
 	/** Un artículo de una tienda: en grande, si se puede. Lo que ya es suyo se ve desde cualquier sitio, para recuperarlo o ponérselo. */
 	private static void ensenar(ServerPlayer j, String clave) {
 		if (Bazar.suyo(j.getUUID(), clave) && !Mostrador.aMano(j, Bazar.puesto(clave))) {
-			ficha(j, clave, null);
+			if (!enColeccion(j, Bazar.puesto(clave), clave)) {
+				ficha(j, clave, null);
+			}
 		} else if (!Mostrador.atiende(j, Bazar.puesto(clave))) {
 			return;
 		} else if (MenuEscaparate.cabe(j)) {

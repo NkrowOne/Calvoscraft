@@ -247,6 +247,7 @@ public final class Comandos {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))).then(
 				argument("pieza", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuColeccion.pieza(j, a, StringArgumentType.getString(x, "pieza"))))
 					.then(literal("elegir").executes(c -> con(c, (j, x) -> VentanaColeccion.elegir(j, a, StringArgumentType.getString(x, "pieza")))))
+					.then(literal("escuchar").executes(c -> con(c, (j, x) -> VentanaColeccion.escuchar(j, a, StringArgumentType.getString(x, "pieza")))))
 			));
 		}
 		for (String p : Perfil.pestanas()) {

@@ -161,7 +161,8 @@ abstract class VitrinaPropia {
 	/** Al abrir, la que se pide, la que se lleva o la primera. @return la que se ve: la que se señala o, si no, la elegida */
 	final Boton mira(List<Boton> l, String pedida) {
 		if (this.elegida == null) {
-			this.elegida = l.stream().filter(b -> b.marcas.get("pieza").equals(pedida)).findFirst().or(() -> l.stream().filter(b -> en(b, "EN_USO")).findFirst()).orElse(l.getFirst());
+			this.elegida = l.stream().filter(b -> b.marcas.get("pieza").equals(pedida)).findFirst().or(() -> l.stream().filter(b -> en(b, "EN_USO")).findFirst())
+				.or(() -> l.stream().filter(b -> !en(b, "FALTA")).findFirst()).orElse(l.getFirst());
 		}
 		Boton b = this.senalada(l);
 		return b == null ? this.elegida : b;
@@ -339,6 +340,11 @@ abstract class VitrinaPropia {
 		return i;
 	}
 
+	/** El de una pieza que se ve en 3D o a la espalda. */
+	static ItemStack suObjeto(Boton b) {
+		return objeto(b.marcas.getOrDefault("modelo", b.marcas.get("espalda")));
+	}
+
 	private static final Display.RenderState QUIETA = new Display.RenderState(
 		Display.GenericInterpolator.constant(Transformation.IDENTITY), Display.BillboardConstraints.FIXED, LightCoordsUtil.FULL_BRIGHT, Display.FloatInterpolator.constant(0), Display.FloatInterpolator.constant(0), -1
 	);
@@ -393,6 +399,11 @@ abstract class VitrinaPropia {
 		}
 	}
 
+	/** La pieza de {@link #medidas}, girando sobre su propio centro: los escudos y otros objetos no lo tienen en el origen de su modelo. */
+	final void centrada(Pintor p, float x, float y, float w, float h, float medio, float suelo, float bloque, float cabeceo) {
+		this.centrada(p, this.figura, x, y, w, h, medio, suelo, bloque, cabeceo, this.vuelta());
+	}
+
 	/** @param base a qué altura de la pieza, en bloques desde su centro, toca el suelo. @param vuelta hacia dónde está vuelta */
 	final void pieza(Pintor p, Figura f, float x, float y, float w, float h, float medio, float suelo, float base, float bloque, float cabeceo, float vuelta) {
 		pieza(this.ventana.lienzo, p, f, x, y, w, h, medio, suelo, base, bloque, cabeceo, vuelta);
@@ -409,7 +420,7 @@ abstract class VitrinaPropia {
 		lienzo.pose().popMatrix();
 	}
 
-	/** La misma, girando sobre su propio centro: los escudos y otros objetos no lo tienen en el origen de su modelo. */
+	/** La misma, girando sobre su propio centro. */
 	final void centrada(Pintor p, Figura f, float x, float y, float w, float h, float medio, float suelo, float bloque, float cabeceo, float vuelta) {
 		AABB m = f.medidas;
 		float[] va = cae((float) -m.getCenter().x, (float) m.minY, (float) -m.getCenter().z, 0, 0, (float) m.minY, bloque, cabeceo, vuelta);

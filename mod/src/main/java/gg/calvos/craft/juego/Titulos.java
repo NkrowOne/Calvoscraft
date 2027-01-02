@@ -27,9 +27,9 @@ final class Titulos {
 			case "progresos", "clasificacion", "concurso", "registro" -> 0x94582C;
 			case "busca", "armeria", "alerta" -> 0xA8383C;
 			case "veintiuna", "ruleta", "carrera", "barra" -> 0x8C2B3F;
-			case "monedas", "regalo", "calvomatica" -> 0xA87418;
+			case "monedas", "regalo" -> 0xA87418;
 			case "base", "parcela", "venta", "inmobiliaria", "cama", "mercado", "bienvenida", "salvaje", "descubre", "entradas" -> 0x367A47;
-			case "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> 0x7A4BB4;
+			case "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "objetos", "sastreria" -> 0x7A4BB4;
 			case "juegos", "musica", "poste", "viaje", "instrumentos", "fiesta", "lola", "carnaval", Contrarreloj.FIGURA -> 0x4D409A;
 			case Recorrido.FIGURA -> 0x8C2B3F;
 			case "amigos", "gestos", "ivy", "bazar", Invitados.FIGURA -> 0x9E426B;
@@ -45,8 +45,8 @@ final class Titulos {
 	static String escena(String cual) {
 		return switch (cual) {
 			case "progresos", "clasificacion", "concurso", "registro" -> "cumbres";
-			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera", "barra", Invitados.FIGURA -> "feria";
-			case "monedas", "regalo", "calvomatica", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "sastreria" -> "tesoro";
+			case "busca", "armeria", "amigos", "gestos", "ivy", "vecinos", "bazar", "comida", "instrumentos", "lola", "carnaval", "veintiuna", "ruleta", "carrera", "barra", "calvomatica", Invitados.FIGURA -> "feria";
+			case "monedas", "regalo", "baul", "coleccion", "titulos", "gorros", "auras", "estatuas", "objetos", "sastreria" -> "tesoro";
 			case "base", "parcela", "venta", "inmobiliaria", "cama", "mercado", "bienvenida", "entradas", "paquetes" -> "barrio";
 			case "juegos", "musica", "poste", "viaje", "fiesta", Recorrido.FIGURA, Contrarreloj.FIGURA -> "ciudad";
 			case "tumba" -> "noche";
@@ -73,6 +73,7 @@ final class Titulos {
 			case "Auras" -> "auras";
 			case "Entradas" -> "entradas";
 			case "Estatuas", "La Gran Calva" -> "estatuas";
+			case "Objetos" -> "objetos";
 			case "Calvomática" -> "calvomatica";
 			case "Inmobiliaria" -> "venta";
 			case "Misiones" -> "vecinos";
@@ -126,7 +127,8 @@ final class Titulos {
 			case Instrumentos.TITULO, Teclas.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS, Taller.ESCUDOS -> "arsenal";
 			case "Pizza Calva" -> "comida";
-			case Taller.TITULO, "Grabar un nombre", Taller.FERIA, Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
+			case Taller.TITULO, "Grabar un nombre", Taller.VITRINA, "¿Canjear tus vales?" -> "taller";
+			case Taller.FERIA -> "objetos";
 			case SeCompra.TITULO, SeCompra.PEDIR, SeCompra.CUANTO -> "mercado";
 			case Recados.TITULO -> "vecinos";
 			case "Pregunta a Ivy", "Ivy · 1 de 3", "Ivy · 2 de 3", "Ivy · 3 de 3" -> "ivy";
@@ -151,7 +153,7 @@ final class Titulos {
 			case "Mi perfil · Amigos" -> "amigos";
 			case "Mi perfil · Ajustes" -> "ajustes";
 			case "Mi perfil · Notificaciones" -> "campana";
-			default -> Necesita.figura(t) != null ? Necesita.figura(t) : Fiestas.deTitulo(t) != null ? Fiestas.deTitulo(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Contrarreloj.NOMBRE + " · ") || t.startsWith("Mejores tiempos · ") ? Contrarreloj.FIGURA : t.startsWith(Taller.TITULO + " ·") ? "taller" : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
+			default -> Necesita.figura(t) != null ? Necesita.figura(t) : Fiestas.deTitulo(t) != null ? Fiestas.deTitulo(t) : t.startsWith("Novedades") ? "novedades" : t.startsWith("Tragaperras · ") ? "monedas" : t.startsWith("Mejores marcas · ") ? "fiesta" : t.startsWith(Contrarreloj.NOMBRE + " · ") || t.startsWith("Mejores tiempos · ") ? Contrarreloj.FIGURA : t.startsWith("Recado de ") ? "vecinos" : t.startsWith("Ambiente · ") ? "parcela" : t.startsWith("Mi perfil") ? "perfil" : t.startsWith("Parcela ") || t.startsWith("Elegir parcela ") || t.startsWith("¿Seguro que quieres dejar la parcela ") || t.startsWith("¿Liberar la parcela ") ? "parcela"
 				: t.startsWith("¿Seguro que quieres restaurar la parcela ") || t.equals("Última confirmación") ? "parcela"
 				: t.startsWith("Vender la parcela ") ? "venta"
 				: t.startsWith("¿Unir con ") ? "cuentas"
@@ -165,7 +167,7 @@ final class Titulos {
 				: t.startsWith("Monedas de ") || t.startsWith("¿Regalar ") ? "monedas"
 				: t.startsWith("Contraseña de ") || t.startsWith("¿Cambiar la contraseña") ? "candado"
 				: t.startsWith("Sanciones a ") || t.equals("¿Seguro?") || t.startsWith("¿Seguro que quieres bloquear a ") || t.startsWith("¿Dejar entrar a ") ? "mazo"
-				: t.startsWith("¿Nombrar a ") || t.startsWith("¿Retirar a ") ? "escudo" : null;
+				: t.startsWith("¿Nombrar a ") || t.startsWith("¿Retirar a ") ? "escudo" : Taller.figura(t);
 		};
 	}
 }

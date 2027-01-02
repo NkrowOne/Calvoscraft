@@ -150,6 +150,7 @@
 	"sastreria": "sastre*, sastra, tienda de ropa",
 	"mi_juguete": "mi juguete, mis juguetes, mi tiovivo, mi cometa, mi platillo, mi balon, mi avion de papel, mi bola de discoteca",
 	"bazar": "bazar, matasuegras, pompero*, confeti, pollo de goma, dado, dado gigante, bengala*, traca, bola de cristal, bola de nieve de feria, paraguas, lampara maravillosa, lampara magica, genio, pistola de agua, juguete*, avion de papel, cojin pedorro, balon de playa, caja sorpresa, tarta de nata, cometa*, platillo*, bola de discoteca, discoteca, dragon de papel, disfraz*, tiovivo, detonador",
+	"lo_tuyo": "mis instrumentos, instrumentos tengo, juguetes tengo, armas especiales tengo, mis armas especiales, mis escudos, escudos tengo",
 	"instrumento": "instrumento*, guitarra*, trompeta*, tambor*, gaita*, castanuela*, cencerro*, silbato*, maraca*, pandereta*, triangulo, acordeon*, violin*, saxo*, saxofon*, teclado para tocar, keytar, musicalvos, radio calvos, lola",
 	"tienda_musica": "tienda de musica, tienda de instrumentos",
 	"pasaporte": "pasaporte*, sello, sellos, plan, planes, titulo de la casa",
@@ -640,7 +641,7 @@
 
 {"id": "bazar_recoger", "tema": "recoger un juguete",
  "preguntas": ["cómo recojo un juguete", "dónde está mi juguete", "no encuentro mi juguete", "mi tiovivo ha desaparecido", "he perdido mi juguete", "se me ha olvidado el tiovivo", "qué pasa si me alejo del juguete"],
- "respuesta": "Vuelve a usar el juguete y se recoge. También vuelve solo a tu inventario si te alejas más de 32 bloques. Si no lo encuentras, mira en tu baúl con \"/baul\". Y si lo has perdido, Gus te lo devuelve gratis en su Bazar."},
+ "respuesta": "Vuelve a usar el juguete y se recoge. También vuelve solo a tu inventario si te alejas más de 32 bloques. Si no lo encuentras, escribe \"/perfil objetos\": ves dónde está y, si lo has perdido, lo recuperas gratis."},
 
 {"id": "arsenal", "tema": "la tienda de armas especiales",
  "preguntas": ["dónde está Fausto", "qué vende Fausto", "quién vende las armas especiales", "tienda de armas especiales", "comprar la espada medianoche", "armas especiales", "armas exclusivas", "dónde compro la guadaña", "cómo consigo la sartén de la abuela", "armas raras", "comprar la motosierra", "dónde está la espada de hielo", "arco de huesos"],
@@ -922,7 +923,7 @@
 {"id": "tumba", "tema": "recuperar tus objetos al morir",
  "preguntas": ["he muerto y he perdido mis cosas", "cómo recupero mis objetos al morir", "dónde está mi tumba", "qué pasa si muero", "volver a donde he muerto", "me han matado", "pierdo el inventario al morir", "comando back"],
  "respuesta": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos, solo la abres tú o el jugador que te haya derrotado. Escribe \"/tumba\" para verla y viajar por 100 monedas. Luego, agáchate y haz clic en ella.",
- "bedrock": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos, solo la abres tú o quien te haya derrotado. Sigue la lápida de la barra que hay sobre tus objetos, o escribe \"/tumba\" para viajar por 100 monedas. Luego, tócala agachado."},
+ "bedrock": "Tus objetos te esperan en una tumba, donde caíste, sin fecha límite. Los 8 primeros minutos solo la abres tú o quien te derrotó. Sigue la lápida que hay sobre la barra de objetos o escribe \"/tumba\" y viaja por 100 monedas. Tócala agachado."},
 
 {"id": "pvp", "tema": "los combates entre jugadores",
  "preguntas": ["hay pvp", "me pueden atacar", "dónde se puede pelear", "me pueden matar en la ciudad", "cómo ataco a un jugador", "se puede matar a otros jugadores", "quitar el pvp"],
@@ -946,7 +947,7 @@
 
 {"id": "vales", "tema": "los vales de la Calvomática",
  "preguntas": ["para qué sirven los vales", "cómo consigo vales", "qué pasa si repito un gorro", "me ha salido un gorro repetido", "me ha tocado un aura repetida", "cómo canjeo los vales", "elegir un premio de la calvomática"],
- "respuesta": "Si te toca un premio que ya tienes, recibes vales. Canjéalos por un gorro o un aura en «Mi colección» (\"/perfil\") o por lo que te falte en la Armería, el Bazar, Musicalvos y la Sastrería."},
+ "respuesta": "Si te toca un premio que ya tienes, recibes vales. Con ellos eliges el que te falte: abre la Calvomática, haz clic en su dibujo y usa «Canjear». También valen en la Armería, el Bazar, Musicalvos y la Sastrería."},
 
 {"id": "tragaperras_gratis", "tema": "las tiradas gratis de las tragaperras",
  "preguntas": ["cómo consigo tiradas gratis para las tragaperras", "dónde uso las tiradas gratis de las tragaperras", "se puede jugar gratis a las tragaperras"],
@@ -994,6 +995,10 @@
 {"id": "tiradas_gratis", "tema": "conseguir tiradas gratis",
  "preguntas": ["cómo consigo tiradas gratis", "tirada gratis calvomática", "ganar más tiradas"],
  "respuesta": "Recoge mi regalo cada día en la plaza: muchos traen una tirada gratis. También las dan la rueda, las tragaperras, La Veta y La Caída del Casino, los eventos, las misiones de la semana y algunos rangos (\"/rango\")."},
+
+{"id": "mis_objetos", "tema": "los instrumentos, juguetes, armas y escudos que tienes",
+ "preguntas": ["qué instrumentos tengo", "dónde están mis instrumentos", "qué juguetes tengo", "ver mis armas especiales", "qué armas especiales tengo", "ver mis escudos", "qué escudos tengo"],
+ "respuesta": "Escribe \"/perfil objetos\": ves tus instrumentos, juguetes, armas y escudos, y dónde está cada uno. Ahí mismo los sacas del baúl, los expones en tu parcela o, si los has perdido, los recuperas gratis."},
 
 {"id": "gorro_poner", "tema": "ponerte un gorro, un aura o un título",
  "preguntas": ["cómo me pongo un gorro", "quitarme el gorro", "poner un aura", "quitar el aura", "cambiar mi título", "cómo me pongo un título", "dónde están mis gorros", "dónde están mis premios", "quitar las partículas", "mi colección"],

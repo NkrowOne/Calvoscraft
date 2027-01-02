@@ -64,7 +64,16 @@ public final class Feria {
 	private static final float VISTA = 45;
 	private static final float VOLUMEN = 1.6F;
 
-	enum Clase { INSTRUMENTO, JUGUETE, ESPALDA }
+	enum Clase {
+		INSTRUMENTO("Instrumentos"), JUGUETE("Juguetes"), ESPALDA("Para la espalda");
+
+		/** Cómo se llaman varios. */
+		final String varios;
+
+		Clase(String varios) {
+			this.varios = varios;
+		}
+	}
 
 	/**
 	 * @param uso lo que hace el brazo mientras se mantiene pulsado; @param espera ticks entre un uso y otro

@@ -62,7 +62,7 @@ public final class Camino {
 		"mercado (encargos|encargo \\S+|pedir \\S+)", "misiones( (recados|tienda \\S+))?", "monedas( (estatua|ganar|premios|semana( 1)?))?", "musica( (mias|eliminar|subir|mias \\d+))?",
 		"muebles", "novedades( \\d+)?", "pagar( \\S+)?", "paquetes( (enviar|envios( \\d+)?|ver \\S+))?",
 		"parcela( (lista|libres|pasear|opciones \\S+|ambiente( \\S+)?|(permisos|amigo)( dar)?|(dejar|restaurar) \\S+))?", "pasaporte",
-		"perfil( (ajustes|auras|avisos|casa|ciudad|coleccion|correo( escribir( \\S+)?)?|entradas|estatuas|fuera|gorros|hoy|misiones|notificaciones|postes|progreso|progresos|semana|tiendas|titulos|trofeos|volver))?",
+		"perfil( (ajustes|auras|avisos|casa|ciudad|coleccion|correo( escribir( \\S+)?)?|entradas|estatuas|fuera|gorros|hoy|misiones|notificaciones|objetos( \\S+)?|postes|progreso|progresos|semana|tiendas|titulos|trofeos|volver))?",
 		"recetas( (todas|tema \\S+))?", "taller( (armas|aspectos|bazar|complementos|escudos|feria|(ver|objeto|materiales|comprar|canjear) \\S+|aspecto \\S+ \\S+))?", "vincular( separar)?",
 		"admin( (administradores|administrador \\S+|bloqueados|destrozos|economia|estado|guia( \\d+)?|jugadores|(jugador|monedas|parcela|plaza|rango|sanciones) \\S+|musica( \\d+)?|parcelas( lista \\d+)?|recuento( \\S+)?|registro( \\d+)?|servidor|tiempo))?"
 	));

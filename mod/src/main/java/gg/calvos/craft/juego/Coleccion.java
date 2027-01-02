@@ -9,6 +9,7 @@ import gg.calvos.craft.juego.Recompensas.Premio;
 import gg.calvos.craft.red.VestidorPayload;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,7 +100,7 @@ final class Coleccion {
 	/** @param icono para quien no ve el dibujo */
 	enum Apartado {
 		TITULOS("Títulos", "Sin título", Items.NAME_TAG), GORROS("Gorros", "Ninguno", Items.GOLDEN_HELMET), AURAS("Auras", "Ninguna", Items.NETHER_STAR),
-		ENTRADAS("Entradas", "Clásica", Items.OAK_FENCE_GATE), ESTATUAS("Estatuas", "", Items.GOLD_BLOCK);
+		ENTRADAS("Entradas", "Clásica", Items.OAK_FENCE_GATE), ESTATUAS("Estatuas", "", Items.GOLD_BLOCK), OBJETOS("Objetos", "Instrumentos, juguetes y armas", Items.GOAT_HORN);
 
 		final String nombre;
 		/** Lo que se lee si no lleva nada. */
@@ -110,6 +111,11 @@ final class Coleccion {
 			this.nombre = nombre;
 			this.nada = nada;
 			this.icono = icono;
+		}
+
+		/** Los que ve ese jugador. El cofre, para quien juega en Java sin el modpack, está dibujado con letras y no tiene los objetos: los enseña {@link Taller}. */
+		static List<Apartado> de(ServerPlayer j) {
+			return Formularios.usa(j) || VentanaColeccion.usa(j) ? List.of(values()) : List.of(TITULOS, GORROS, AURAS, ENTRADAS, ESTATUAS);
 		}
 
 		List<Grupo> grupos(ServerPlayer j) {
@@ -136,6 +142,10 @@ final class Coleccion {
 					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
 					Stream.of(new Grupo(TROFEOS, Arrays.stream(Especie.values()).map(x -> trofeo(j, x)).toList()), new Grupo("Rey Creeper", Arrays.stream(Botin.Pieza.values()).map(x -> botin(j, x)).toList()))
 				).toList();
+				case OBJETOS -> Stream.concat(
+					Arrays.stream(Feria.Clase.values()).map(k -> new Grupo(k.varios, porPrecio(Feria.TODOS.stream().filter(o -> o.clase() == k), Feria.Objeto::clave).map(o -> objeto(j, o)).toList())),
+					Stream.of(new Grupo("Armas", porPrecio(Armas.TODAS.stream(), Armas.Arma::clave).map(a -> arma(j, a)).toList()), new Grupo("Escudos", porPrecio(Armas.ESCUDOS.stream(), Armas.Arma::clave).map(a -> arma(j, a)).toList()))
+				).toList();
 			};
 		}
 	}
@@ -143,10 +153,15 @@ final class Coleccion {
 	private Coleccion() {
 	}
 
-	/** Lo que tiene de cada apartado y el total sin repetir: lo de las estatuas está también en su sitio. */
+	/** De lo más barato a lo más caro y, al final, lo que no se vende. */
+	private static <T> Stream<T> porPrecio(Stream<T> l, Function<T, String> clave) {
+		return l.sorted(Comparator.comparingInt(x -> Bazar.precio(clave.apply(x)) == 0 ? Integer.MAX_VALUE : Bazar.precio(clave.apply(x))));
+	}
+
+	/** Lo que tiene de cada apartado de los que ve y el total sin repetir: lo de las estatuas está también en su sitio. */
 	static Map<String, Boolean> todas(ServerPlayer j) {
 		Map<String, Boolean> m = new HashMap<>();
-		for (Apartado a : Apartado.values()) {
+		for (Apartado a : Apartado.de(j)) {
 			a.grupos(j).forEach(g -> g.piezas.forEach(p -> m.put(p.clave, p.suya())));
 		}
 		return m;
@@ -537,6 +552,103 @@ final class Coleccion {
 		);
 	}
 
+	// --- Lo que se compra en una tienda o sale de una cápsula, y no se viste ------------------------------------------
+
+	private static final Map<String, String> TIENDAS = Map.of(Bazar.CLAVE, "Ir al Bazar", Instrumentos.CLAVE, "Ir a Musicalvos", Sastreria.CLAVE, "Ir a la Sastrería", Arsenal.CLAVE, "Ir a la Armería");
+
+	/** Por qué ahora no se puede mover lo que tiene, o null. */
+	private static String impide(ServerPlayer j) {
+		return Juegos.juega(j) ? "Termina antes el juego" : Obra.activa(j) ? "Sal del modo creativo" : !Proteccion.ciudad(j) ? "Solo en la ciudad" : null;
+	}
+
+	private static Accion mover(ServerPlayer j, String texto, Function<ServerPlayer, String> hacer) {
+		String no = impide(j);
+		return no != null ? Accion.nada(no) : Accion.hacer(texto, q -> impide(q) != null ? impide(q) + "." : hacer.apply(q));
+	}
+
+	/** Del baúl al inventario. */
+	private static String sacar(ServerPlayer j, Predicate<ItemStack> es) {
+		if (j.getInventory().getFreeSlot() < 0) {
+			return Compras.LLENO + " Deja un hueco libre.";
+		}
+		ItemStack i = Baul.sacar(j, es);
+		if (i.isEmpty()) {
+			return null;
+		}
+		j.getInventory().placeItemBackInInventory(i, Prediction.SERVER_ONLY);
+		Mercado.asentar(j);
+		return "Lo tienes en tu inventario.";
+	}
+
+	/** Lo que se puede hacer con uno, según dónde esté. @param e su exposición, o null. @param clave la que tiene allí. @param otro le da otro igual si lo ha perdido */
+	private static Accion segun(ServerPlayer j, Sitio s, Expositor.Expuesto e, String clave, Predicate<ItemStack> es, Function<ServerPlayer, String> otro) {
+		return switch (s) {
+			case EXPUESTO -> Accion.hacer(e.sitio == null ? "Recogerlo" : "Recoger de mi parcela", q -> Expositor.recoger(q, e));
+			case BAUL -> mover(j, "Sacar del baúl", q -> sacar(q, es));
+			case NINGUNO -> mover(j, "Recuperar gratis", otro);
+			default -> Parcelas.de(j.getUUID()).isEmpty() ? Accion.nada("Lo llevas encima") : Accion.ir("Exponer en mi parcela", q -> Expositor.exponer(q, clave));
+		};
+	}
+
+	private static String pie(Sitio s, Expositor.Expuesto e) {
+		return s == Sitio.NINGUNO ? "No lo llevas encima" : s != Sitio.EXPUESTO ? pie(s) : e.sitio == null ? "De camino a tu baúl" : "Expuesto en tu parcela " + e.parcela();
+	}
+
+	/** Un instrumento, un juguete o un complemento para la espalda. */
+	static Pieza objeto(ServerPlayer j, Feria.Objeto o) {
+		UUID id = j.getUUID();
+		if (!Feria.tiene(id, o)) {
+			return falta(j, o.clave(), o.nombre(), o.rareza(), o.que(), o.como(), o.enCapsula(), o.como() != null && !Botin.es(o.clave()) ? "Torneo del viernes" : null);
+		}
+		boolean complemento = o.clase() == Feria.Clase.ESPALDA, puesto = o.espalda() && o.clave().equals(Parcelas.cuenta(id).espalda);
+		Predicate<ItemStack> es = Feria.es(o);
+		Expositor.Expuesto e = complemento ? null : Expositor.cual(j, o);
+		Sitio s = complemento ? Sitio.ENCIMA : e != null ? Sitio.EXPUESTO : donde(j, es);
+		Accion a = o.espalda() && (puesto || s == Sitio.ENCIMA) ? Accion.hacer(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", q -> {
+			Taller.aLaEspalda(q, o);
+			return puesto ? "Ya no lo llevas a la espalda." : Espalda.conCapa(q) ? "Ya lo llevas a la espalda, en lugar de tu capa." : "Ya lo llevas a la espalda. Los demás también lo ven.";
+		}) : segun(j, s, e, "f" + o.clave(), es, q -> Taller.devolver(q, o));
+		return new Pieza(
+			"arma/" + o.clave(), o.nombre(), o.rareza().tinte, o.rareza().color, Items.PAPER, s == Sitio.NINGUNO ? "Es tuyo, pero no está ni en tu inventario ni en tu baúl. Recupéralo: es gratis." : o.que(),
+			puesto ? "A tu espalda" : complemento ? "Es tuyo" : pie(s, e), puesto ? Estado.EN_USO : Estado.TIENE, a
+		);
+	}
+
+	/** Un arma especial o un escudo de los de Fausto. */
+	static Pieza arma(ServerPlayer j, Armas.Arma a) {
+		UUID id = j.getUUID();
+		String que = (a.escudo() ? "" : a.tipo().cifras() + (a.tipo().diamante() ? " · De diamante" : "") + ". ") + a.que();
+		if (!Armas.tiene(id, a)) {
+			return falta(j, a.clave(), a.nombre(), a.rareza(), que, a.como(), !a.escudo(), a.como() == null || Botin.es(a.clave()) ? null : Taller.progreso(j, a).replace("Llevas ", ""));
+		}
+		Predicate<ItemStack> es = i -> a.clave().equals(Armas.puesto(i)) && Armas.suya(id, i);
+		Expositor.Expuesto e = Expositor.cual(j, a);
+		Sitio s = e != null ? Sitio.EXPUESTO : donde(j, es);
+		boolean perdida = s == Sitio.NINGUNO, rota = !perdida && e == null && Armas.gastada(j, a);
+		return new Pieza(
+			"arma/" + a.clave(), a.nombre(), a.rareza().tinte, a.rareza().color, Items.PAPER, perdida ? "No está ni en tu inventario ni en tu baúl. Recibirás otro ejemplar gratis, sin encantamientos e igual de gastado. El anterior dejará de servir." : que,
+			rota ? "Necesita una reparación" : pie(s, e), Estado.TIENE, rota ? Accion.ir("Repararlo en el Taller", q -> Mostrador.guiar(q, MenuTaller.CLAVE)) : segun(j, s, e, "a" + a.clave(), es, q -> Taller.recuperar(q, a))
+		);
+	}
+
+	/** Uno que aún no tiene. Con vales suficientes se canjea aquí mismo; si no, el botón lleva a su tienda o a donde se gana. @param gana lo que le falta para ganarlo, si no se vende ni sale en el asalto */
+	private static Pieza falta(ServerPlayer j, String clave, String nombre, Premios.Rareza r, String que, String como, boolean canjeable, String gana) {
+		int cuesta = canjeable && como == null ? Taller.enVales(clave) : 0;
+		String tienda = Bazar.puesto(clave);
+		Accion a = como != null ? Accion.ir(Botin.es(clave) ? "Ver el asalto" : "Ver los juegos", MenuJuegos::abrir)
+			: Instrumentos.vende(clave) && Trompeta.aMedias(j) ? Accion.nada("Termina antes el encargo de Lola")
+			: cuesta > 0 && Parcelas.cuenta(j.getUUID()).vales >= cuesta ? Accion.preguntar(Precio.boton("Canjear", Taller.vales(cuesta)), "¿Canjear " + Taller.vales(cuesta) + " por «" + nombre + "»?", q -> Taller.porVales(q, clave))
+			: Accion.ir(TIENDAS.get(tienda), q -> Mostrador.guiar(q, tienda));
+		return new Pieza(
+			"arma/" + clave, nombre, r.tinte, r.color, Items.PAPER, como == null ? que : que + " " + como, como == null ? "¤" + Texto.numero(Bazar.precioPara(j.getUUID(), clave)) : gana != null ? gana : "Sábado, 22:00", Estado.FALTA, a
+		);
+	}
+
+	/** La ficha de un premio de la Calvomática, o null si es de los que se gastan. */
+	static Pieza de(ServerPlayer j, Premios.Premio p) {
+		return p.arma() != null ? arma(j, p.arma()) : p.feria() != null ? objeto(j, p.feria()) : p.aura() != null ? aura(j, p.aura()) : Premios.esGorro(p) ? gorro(j, p) : null;
+	}
+
 	// --- Los premios de las obras -------------------------------------------------------------------------------
 
 	private static Accion conseguir(ServerPlayer j, Monumento m, Premio p) {
@@ -572,7 +684,7 @@ final class Coleccion {
 				Taller.aLaEspalda(q, lleva);
 				return puesta ? "Ya no lo llevas puesto." : "Ya lo llevas puesto.";
 			})
-			: !trono ? Accion.ir("Ver el arma", q -> Taller.arma(q, Armas.de(x.clave), null))
+			: !trono ? arma(j, Armas.de(x.clave)).accion()
 			: Parcelas.de(id).isEmpty() ? Accion.nada("Necesitas una parcela") : Accion.ir(puesta ? "Mover o guardar" : "Colocar en mi parcela", q -> {
 				if (Viajes.enCasa(q)) {
 					Miniaturas.colocar(q, Miniaturas.Figura.TRONO);

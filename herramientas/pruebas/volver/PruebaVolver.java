@@ -774,7 +774,10 @@ public final class PruebaVolver implements ModInitializer {
 	/** Las que se abren al tocar un bloque o a un vecino, o en mitad de algo: ninguna orden lleva a ellas. */
 	private void delMundo(List<Raiz> l) throws ReflectiveOperationException {
 		l.add(new Raiz("toca carrera", MenuCarrera::abrir));
-		l.add(new Raiz("toca calvomatica", Calvomatica::abrir));
+		l.add(new Raiz("toca calvomatica", q -> { // Junto a la máquina: desde lejos no se tira.
+			q.snapTo(-6, 75, -4.5, 90, 0);
+			Calvomatica.abrir(q);
+		}));
 		l.add(new Raiz("toca poste", q -> MenuPostes.abrir(q, Postes.TODOS.getFirst())));
 		l.add(new Raiz("toca ivy", MenuIvy::abrir));
 		Field f = Misiones.class.getDeclaredField("HISTORIAS");

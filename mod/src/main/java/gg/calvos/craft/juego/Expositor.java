@@ -1141,6 +1141,13 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		Ventanas.abrir(j, "&6&l" + TITULO, true, DialogAction.CLOSE, List.of(Ventanas.texto(que)), List.of(), botones, Ventanas.boton("Cerrar", null, 120, null), 2);
 	}
 
+	/** Uno que tiene, desde otra ventana. */
+	static void exponer(ServerPlayer j, String clave) {
+		if (puede(j)) {
+			soportes(j, clave);
+		}
+	}
+
 	/** Elegir el soporte, del que se va a colocar o del que se mueve. */
 	private static void soportes(ServerPlayer j, String clave) {
 		Expuesto e = Parcelas.cuenta(j.getUUID()).expuestos.get(clave);

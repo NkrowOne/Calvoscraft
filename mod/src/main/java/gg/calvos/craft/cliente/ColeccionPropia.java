@@ -6,26 +6,33 @@ import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import gg.calvos.craft.red.VestidorPayload;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.dialog.ActionButton;
+import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Los títulos, los gorros, las entradas y las estatuas. A la izquierda, la pieza que se mira como es en el juego: sobre el propio jugador, si se lleva puesta, o en 3D en la tarima, y qué se puede hacer con ella;
+ * Los títulos, los gorros, las entradas, las estatuas y los objetos. A la izquierda, la pieza que se mira como es en el juego: sobre el propio jugador, si se lleva puesta, o en 3D en la tarima, y qué se puede hacer con ella;
  * a la derecha, todas. Los títulos van en tarjetas con su nombre; lo demás, en casillas con su dibujo ({@link DibujoDePieza}). Lo que tiene y lo que puede hacer lo dice juego/VentanaColeccion.java.
  */
 final class ColeccionPropia extends VitrinaPropia {
 	/** Cuánto ocupa lo de la izquierda, entre esos dos anchos, y cuántas casillas caben en un renglón; con 0, tarjetas. */
 	private enum Apartado {
-		TITULOS("Títulos", .375F, 290, 336, 0), GORROS("Gorros", .40F, 300, 352, 7), ENTRADAS("Entradas", .50F, 360, 440, 4), ESTATUAS("Estatuas", .42F, 310, 370, 6);
+		TITULOS("Títulos", .375F, 290, 336, 0), GORROS("Gorros", .40F, 300, 352, 7), ENTRADAS("Entradas", .50F, 360, 440, 4), ESTATUAS("Estatuas", .42F, 310, 370, 6), OBJETOS("Objetos", .40F, 300, 352, 7);
 
 		final String clave = this.name().toLowerCase(Locale.ROOT), nombre;
 		final float izquierda;
@@ -59,6 +66,9 @@ final class ColeccionPropia extends VitrinaPropia {
 	private long desde;
 	private float sobra;
 	private boolean abierta;
+	/** Para oír el instrumento elegido. */
+	private Boton escuchar;
+	private final Map<Boton, ItemStack> objetos = new IdentityHashMap<>();
 
 	ColeccionPropia(VentanaPropia ventana, Map<String, String> marcas) {
 		super(ventana, marcas);
@@ -74,7 +84,23 @@ final class ColeccionPropia extends VitrinaPropia {
 	}
 
 	@Override
+	boolean pulsar(Boton b) {
+		if (b != this.escuchar) {
+			return super.pulsar(b);
+		}
+		this.ventana.runAction(Optional.of(new ClickEvent.RunCommand("/perfil objetos " + this.elegida.marcas.get("pieza") + " escuchar")));
+		return true;
+	}
+
+	@Override
 	float[] pintar(Pintor p, Boton salida) {
+		if (this.escuchar == null) {
+			this.escuchar = this.ventana.boton(new ActionButton(new CommonButtonData(Component.literal("Escuchar"), 100), Optional.empty()));
+			List<Boton> todos = new ArrayList<>(this.ventana.botones());
+			todos.add(this.escuchar);
+			this.ventana.cambiar(todos);
+		}
+		this.escuchar.visible = false;
 		List<Boton> l = this.piezas();
 		Boton mira = this.mira(l, this.marcas.get(this.cual.clave));
 		int w = Math.min(p.ancho - 32, ANCHO), h = Math.min(p.alto - 24, ALTO), izq = Math.clamp(Math.round(w * this.cual.izquierda), this.cual.poco, this.cual.mucho);
@@ -173,7 +199,11 @@ final class ColeccionPropia extends VitrinaPropia {
 				if (!entrada) { // Debajo de una entrada se pasa: no hay nada que dé sombra.
 					sombra(p, medio, pies, largo * bloque * .95F);
 				}
-				this.pieza(p, x, y, w, h, medio, pies, bloque, cabeceo);
+				if (this.cual == Apartado.OBJETOS) {
+					this.centrada(p, x, y, w, h, medio, pies, bloque, cabeceo);
+				} else {
+					this.pieza(p, x, y, w, h, medio, pies, bloque, cabeceo);
+				}
 				if (gorro != null && yo != null) {
 					AvatarRenderState s = con(yo, gorro);
 					this.personaje(p, s, x, y, w, h, medio, pies - (float) m.getYsize() * bloque * Mth.cos(cabeceo * Mth.DEG_TO_RAD), bloque, cabeceo, this.vuelta(), false);
@@ -220,13 +250,18 @@ final class ColeccionPropia extends VitrinaPropia {
 		float tx = x + (dibujo ? 76 : 14), tw = w - (tx - x) - 12;
 		if (dibujo) {
 			p.imagenDe("escena/brillo", x - 4, y - 6, 88, 84, ARGB.color(96, color));
-			DibujoDePieza.pintar(p, mira.marcas.get("pieza"), false, x + 40, y + 36, titulo(mira) ? 50 : 62, 50, 0xFFFFFFFF);
+			this.dibujo(p, mira, false, x + 40, y + 36, titulo(mira) ? 50 : 62, 50, 0xFFFFFFFF);
+		}
+		if (mira.marcas.containsKey("suena")) {
+			float an = p.mide("gruesa_10", "Escuchar") + 26;
+			this.macizo(p, this.escuchar, Color.OTRO, "Escuchar", x + w - 12 - an, y + 10, an, 24);
+			tw -= an + 8;
 		}
 		String estado = this.estado(mira);
 		int letra = !falta ? VentanaPropia.VERDE : mira.marcas.get("pie").startsWith("¤") ? VentanaPropia.ACOMPANA : VentanaPropia.ORO;
 		if (dibujo) {
 			p.matizado("gruesa_18", nombre(mira), tx, y + 29, tw, letra(mira));
-			p.desde("fina_12", estado, tx, y + 47, tw, letra);
+			p.desde("fina_12", estado, tx, y + 47, x + w - 12 - tx, letra);
 		} else {
 			float ancho = p.mide("gruesa_13", estado);
 			p.matizado("gruesa_18", nombre(mira), tx, y + 29, tw - ancho - 10, letra(mira));
@@ -243,7 +278,7 @@ final class ColeccionPropia extends VitrinaPropia {
 	private String estado(Boton b) {
 		String pie = b.marcas.get("pie");
 		if (en(b, "FALTA")) {
-			return pie.startsWith("¤") ? "Vista previa" : pie;
+			return !pie.startsWith("¤") ? pie : this.cual == Apartado.OBJETOS ? "Se vende por " + pie : "Vista previa"; // El botón de un objeto lleva a su tienda.
 		}
 		if (this.cual == Apartado.ENTRADAS) {
 			return en(b, "EN_USO") ? "En tus parcelas" : b.marcas.containsKey("serie") ? "De serie" : "Es tuya";
@@ -400,10 +435,19 @@ final class ColeccionPropia extends VitrinaPropia {
 			ARGB.srgbLerp(s, en(b, "EN_USO") ? VentanaPropia.VERDE : ARGB.srgbLerp(claro ? .35F : .12F, VentanaPropia.FILO, color), 0xFFFFFFFF), this.destaca(b));
 	}
 
-	/** Lo que tiene y lo que puede conseguir ahora mismo, comprándolo o con los vales que lleva. */
-	private static boolean claro(Boton b) {
+	/** Lo que tiene y lo que puede conseguir aquí mismo, comprándolo o con los vales que lleva. Los objetos se compran en su tienda. */
+	private boolean claro(Boton b) {
 		float[] va = avance(b);
-		return !en(b, "FALTA") || b.marcas.get("pie").startsWith("¤") || va != null && va[0] >= va[1];
+		return !en(b, "FALTA") || this.cual != Apartado.OBJETOS && b.marcas.get("pie").startsWith("¤") || va != null && va[0] >= va[1];
+	}
+
+	/** El de una pieza. Los objetos se dibujan como en el inventario. */
+	private void dibujo(Pintor p, Boton b, boolean entrada, float cx, float cy, float w, float h, int color) {
+		if (this.cual == Apartado.OBJETOS) {
+			p.objeto(this.objetos.computeIfAbsent(b, VitrinaPropia::suObjeto), cx, cy, Math.round(Math.min(w, h)), color);
+		} else {
+			DibujoDePieza.pintar(p, b.marcas.get("pieza"), entrada, cx, cy, w, h, color);
+		}
 	}
 
 	/** Lo que aún no ha conseguido, apagado. */
@@ -467,7 +511,7 @@ final class ColeccionPropia extends VitrinaPropia {
 		int halo = Math.round(Math.min(w, h) * 1.3F);
 		p.imagenDe("escena/brillo", cx - halo / 2F, cy - halo / 2F, halo, halo, ARGB.color(Math.round((claro ? 84 : 26) + 70 * b.sobre), color));
 		float crece = 1 + .05F * Math.max(b.sobre, e);
-		DibujoDePieza.pintar(p, b.marcas.get("pieza"), entrada, cx, cy - 1.5F * b.sobre, (w - 6) * crece, dh * crece, apagado(b, claro));
+		this.dibujo(p, b, entrada, cx, cy - 1.5F * b.sobre, (w - 6) * crece, dh * crece, apagado(b, claro));
 		if (entrada) {
 			p.centrado("gruesa_13", nombre(b), cx, y + baja + h - 20, w - 8, VentanaPropia.BLANCO);
 			p.centrado("gruesa_10", puesta ? "En uso" : suya ? b.marcas.containsKey("serie") ? "De serie" : "Tuya" : b.marcas.get("pie"), cx, y + baja + h - 7, w - 8, ARGB.srgbLerp(e, puesta ? VentanaPropia.VERDE : suya ? VentanaPropia.ACOMPANA : VentanaPropia.ORO, 0xFFF4F0E4));

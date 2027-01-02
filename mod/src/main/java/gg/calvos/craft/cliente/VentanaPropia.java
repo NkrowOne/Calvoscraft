@@ -58,7 +58,7 @@ import net.minecraft.world.item.Items;
  * y lo que hace cada botón sigue siendo cosa del juego. Sin el modpack se ven las originales.
  */
 public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
-	static final int BLANCO = 0xFFF4F7FF, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, TINTA = 0xFF3E2608;
+	static final int BLANCO = 0xFFF4F7FF, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575, TINTA = 0xFF3E2608, LILA = 0xFFDFB6FF;
 	/** Lo que se oscurece el juego detrás de una ventana. */
 	public static final int VELO = 0x8C0A1022;
 	private static final int PELIGRO = 0xFF5A2430, PELIGRO2 = 0xFF7A3040, ROJO = 0xFFB23A3E, ROJO2 = 0xFF7E2430;
@@ -1269,7 +1269,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			case "yellow", "gold" -> ORO;
 			case "green", "dark_green" -> VERDE;
 			case "red", "dark_red" -> CORAL;
-			case "aqua", "blue", "dark_aqua", "dark_blue", "light_purple", "dark_purple" -> CIELO;
+			case "aqua", "blue", "dark_aqua", "dark_blue" -> CIELO;
+			case "light_purple", "dark_purple" -> LILA;
 			case "gray", "dark_gray" -> SUAVE;
 			case "white" -> BLANCO;
 			default -> 0xFF000000 | c.getValue();

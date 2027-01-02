@@ -58,10 +58,14 @@ final class VentanaColeccion {
 				return ";modelo=" + Recompensas.modelo(m, "miniatura");
 			}
 		}
+		if (a == Apartado.OBJETOS) {
+			Feria.Objeto o = Feria.de(c.substring("arma/".length()));
+			return o != null && o.clase() == Feria.Clase.ESPALDA ? ";espalda=" + c : ";modelo=" + c + (o != null && Feria.suena(o) ? ";suena" : "");
+		}
 		return a == Apartado.AURAS || c.startsWith("titulo/") ? "" : a == Apartado.GORROS || c.startsWith("obra/") ? ";gorro=" + c : Espalda.COLGADOS.containsKey(c) ? ";espalda=" + c : ";modelo=" + c;
 	}
 
-	/** Los cinco apartados: lo que lleva de cada uno y cuánto ha reunido. */
+	/** Los apartados: lo que lleva de cada uno y cuánto ha reunido. */
 	static void inicio(ServerPlayer j) {
 		List<ActionButton> botones = new ArrayList<>();
 		for (Apartado a : Apartado.values()) {
@@ -131,6 +135,15 @@ final class VentanaColeccion {
 		}
 		long van = Long.parseLong(m.group(1)), todos = Math.max(1, Long.parseLong(m.group(2)));
 		return todos < 100 ? van + " de " + todos : Math.min(99, 100 * van / todos) + " %";
+	}
+
+	/** Cómo suena un instrumento. Solo lo oye quien lo pide. */
+	static void escuchar(ServerPlayer j, Apartado en, String clave) {
+		Feria.Objeto o = en == Apartado.OBJETOS && clave.startsWith("arma.") ? Feria.de(clave.substring("arma.".length())) : null;
+		if (o != null && Feria.suena(o) && usa(j)) {
+			Feria.oir(j, o, Instrumentos.QUIEN);
+			abrir(j, en, clave, "Así suena.");
+		}
 	}
 
 	/** El botón grande de esa pieza: ponérsela, quitársela, comprarla o ir a donde se consigue. Se decide con lo que tiene ahora. */

@@ -143,7 +143,7 @@ public final class Calvomatica {
 		MenuCalvomatica.abrir(j, Capsula.CLASICA);
 	}
 
-	private static boolean junto(ServerPlayer j) {
+	static boolean junto(ServerPlayer j) {
 		return Proteccion.ciudad(j) && EJE.distanceTo(j.position()) <= CERCA;
 	}
 
@@ -352,6 +352,9 @@ public final class Calvomatica {
 			lineas.add(p.rareza().color + "&l" + p.nombre() + dar(j, p));
 		}
 		boolean varias = t.premios.size() > 1, gratis = !varias && t.premio.fichas() > 0;
+		if (!varias) {
+			lineas.set(0, lineas.getFirst() + donde(j, t.premio, lineas.getFirst()));
+		}
 		j.sendSystemMessage(
 			Texto.aviso(varias ? "&fHas obtenido:\n&8· " + String.join("\n&8· ", lineas) + "\n" : "&fHas obtenido " + lineas.getFirst() + "  ")
 				.append(varias ? Texto.boton("&b[Otras " + SEGUIDAS + "]", t.pedido.orden(), "&7¤" + t.pedido.precio()) : Texto.boton(gratis ? "&b[Usarla]" : "&b[Otra tirada]", t.pedido.orden(), "&7¤" + t.pedido.precio() + (t.pedido.equals(UNA) ? " o una tirada gratis" : "")))
@@ -396,6 +399,12 @@ public final class Calvomatica {
 			Mercado.asentar(j);
 		}
 		return "";
+	}
+
+	/** Dónde está lo que acaba de salir. Lo que va a la espalda ya lo cuenta {@link Feria#conseguir}. */
+	private static String donde(ServerPlayer j, Premios.Premio p, String linea) {
+		Coleccion.Pieza suya = linea.endsWith(")") ? null : Coleccion.de(j, p); // Repetido: se ha cambiado por vales.
+		return suya == null ? "" : p.aura() != null ? "&f. Ya la llevas puesta." : suya.pie().startsWith("En tu ") ? "&f. Está en t" + suya.pie().substring("En t".length()) + "." : "";
 	}
 
 	/** Los épicos y los ultrarraros se cuentan a todo el servidor. */

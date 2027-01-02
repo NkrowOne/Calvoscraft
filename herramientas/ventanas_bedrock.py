@@ -296,15 +296,15 @@ def elegido(k):
 
 
 def articulo():
-    """Lo que se ve de él encima del interruptor. Los de papel «d» no tienen ficha: avisan al servidor. Si no lleva nada debajo del nombre, su dibujo es mayor, y los dos van más centrados."""
+    """Lo que se ve de él encima del interruptor. Los de papel «d», y los de papel «e», con algo debajo del nombre, no tienen ficha: avisan al servidor. Si no lleva nada debajo del nombre, su dibujo es mayor, y los dos van más centrados."""
     return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
         DEL_BOTON,
-        {"directo": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = 'd')")], "layer": 3, "controls": [
-            DEL_BOTON, *pulsar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")]}},
+        *({f"directo_{de}": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = '{de}')")], "layer": 3, "controls": [
+            DEL_BOTON, *pulsar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")]}} for de in "de"),
         *(pieza for cual, suyo, tam, y in (("", f"({como_} = '{AL_LADO}')", 28, 4), ("_solo", f"({como_} = '{SIN_PRECIO}')", 36, 10)) for pieza in (
             {f"ver{cual}": {"type": "panel", "size": ["100%", tam], **en("top_middle", 0, y), "bindings": [vista(suyo)], "layer": 4, "controls": [{"dibujo": dibujo(tam)}]}},
             {f"nombre{cual}": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, y + tam + 2), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center", bindings=[vista(texto_, "#text"), vista(suyo)])})),
-        *etiqueta("a", "etiqueta_precio", ORO), *etiqueta("r", "etiqueta_precio", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
+        *etiqueta("a", "etiqueta_precio", ORO), *etiqueta("r", "etiqueta_precio", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE), *etiqueta("e", "etiqueta", SUAVE),
     ]}
 
 
@@ -836,12 +836,6 @@ def dibujos(g, raiz):
         tira = Image.new("RGBA", (TIEMPO * 2, 1), (0, 0, 0, 0))
         tira.paste((255, 255, 255, 255), (0, 0, n * 2, 1))
         tira.save(g.BEDROCK / f"{UI}b/t{n:02d}.png", optimize=True)
-    for ruta in sorted([*(g.BEDROCK / UI).glob("figura-*.png"), *(g.BEDROCK / UI).glob("cara-*.png"), *(g.BEDROCK / "textures/calvoscraft").glob("*.png")]):
-        nombre = ruta.stem if ruta.parent.name == "calvos" else f"vecino-{ruta.stem}"
-        if "_" in ruta.stem:
-            continue
-        assert len(nombre) <= NOMBRE, f"{nombre}: no cabe en {NOMBRE} letras"
-        shutil.copyfile(ruta, g.BEDROCK / f"{UI}m/{nombre:_<{NOMBRE}}.png")
     for n in range(BARRA + 1):
         g.dibujo(f"b/b{n:02d}", 80, 4, lambda d: (g.caja(d, (0, 0, 80, 4), 2, (0x0B, 0x0D, 0x18)), n and g.caja(d, (0, 0, max(4, 80 * n / BARRA), 4), 2, (0x7F, 0xE0, 0x9A) if n == BARRA else (0xFF, 0xD6, 0x6E))))
     fondo("etiqueta", (8, 10, 20, 190), radio=3.5, alto=11, ancho=16, corte=[4, 4, 4, 4])
@@ -1066,6 +1060,13 @@ def dibujos(g, raiz):
         cuadro = Image.new("RGBA", (max(im.size),) * 2, (0, 0, 0, 0))
         cuadro.paste(im, ((cuadro.width - im.width) // 2, (cuadro.height - im.height) // 2))
         cuadro.resize((cuadro.width * 2, cuadro.height * 2), Image.Resampling.NEAREST).save(g.BEDROCK / f"{UI}fiesta-{cual.replace('_', '-')}.png", optimize=True)
+    # Las de las cabeceras, otra vez, con nombres de la misma medida: cuando ya están todas.
+    for ruta in sorted([*(g.BEDROCK / UI).glob("figura-*.png"), *(g.BEDROCK / UI).glob("cara-*.png"), *(g.BEDROCK / "textures/calvoscraft").glob("*.png")]):
+        nombre = ruta.stem if ruta.parent.name == "calvos" else f"vecino-{ruta.stem}"
+        if "_" in ruta.stem:
+            continue
+        assert len(nombre) <= NOMBRE, f"{nombre}: no cabe en {NOMBRE} letras"
+        shutil.copyfile(ruta, g.BEDROCK / f"{UI}m/{nombre:_<{NOMBRE}}.png")
 
 
 def guardar(im, ruta, lado=120):

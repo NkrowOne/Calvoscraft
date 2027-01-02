@@ -118,6 +118,7 @@ public final class Ordenes {
 		costumbre("perfil gorros", "gorro", "gorros", "sombreros");
 		costumbre("perfil auras", "aura", "auras");
 		costumbre("perfil entradas", "entrada", "entradas");
+		costumbre("perfil objetos", "objetos", "misobjetos");
 		costumbre("clasificacion", "ranking", "top");
 		costumbre("sebusca", "recompensa", "recompensas", "buscados", "cartel", "carteles", "bounty", "bounties", "wanted");
 		costumbre("juegos", "juego", "minijuegos", "minijuego", "jugar", "games", "eventos", "evento");

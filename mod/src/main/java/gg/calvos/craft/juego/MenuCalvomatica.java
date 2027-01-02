@@ -31,6 +31,8 @@ final class MenuCalvomatica extends Botonera {
 	private static final Item[] ICONOS = {Items.GOLDEN_HELMET, Items.GOAT_HORN, Items.DIAMOND_SWORD};
 
 	private Capsula capsula;
+	/** La clave del premio que tiene puesto en su ventana, o null si van pasando; la del que ha tocado en Bedrock, y la del que espera otro clic para canjearse. Valen mientras no cambie de cápsula. */
+	private String mira, tocado, armado;
 	private int pasos;
 	private int siguiente;
 
@@ -56,6 +58,70 @@ final class MenuCalvomatica extends Botonera {
 
 	private static int faltan(ServerPlayer j, Capsula k) {
 		return gratis(j, k) ? 0 : Math.max(0, k.precio - cuenta(j).monedas);
+	}
+
+	/** Lejos de la máquina se ven los premios, pero no se tira. */
+	private boolean lejos() {
+		return !Calvomatica.junto(this.jugador);
+	}
+
+	private void cambiar(Capsula k) {
+		this.capsula = k;
+		this.mira = this.tocado = this.armado = null;
+		this.contestar("");
+	}
+
+	@Override
+	protected void mirando(String clave) {
+		this.mira = clave;
+		this.armado = clave.equals(this.armado) ? clave : null;
+	}
+
+	@Override
+	protected void soltar() {
+		super.soltar();
+		this.armado = null;
+	}
+
+	/** Lo que cuesta en vales. */
+	private static int canje(Premios.Premio p) {
+		return p.arma() != null ? p.arma().canje() : p.rareza().canje();
+	}
+
+	/** Si se puede elegir con los vales que lleva. */
+	private static boolean canjeable(Coleccion.Pieza x) {
+		return x != null && !x.suya() && x.accion().pregunta() != null;
+	}
+
+	/** Lo que se puede hacer con uno que ya tiene, o con los vales si no lo tiene. Con el objeto como esté ahora. */
+	private void hacer(String clave, Premios.Premio p) {
+		Coleccion.Pieza x = Coleccion.de(this.jugador, p);
+		boolean otra = clave.equals(this.armado);
+		this.armado = null;
+		if (x == null || !x.suya() && !canjeable(x)) {
+			this.contestar("");
+			return;
+		}
+		Coleccion.Accion a = x.accion();
+		if (a.irse() != null) {
+			this.irse(a.irse());
+		} else if (a.hacer() == null) {
+			this.contestar(a.texto() + ".");
+		} else if (a.pregunta() != null && !otra) {
+			this.armado = clave;
+			this.contestar(a.pregunta());
+		} else {
+			String dice = a.hacer().apply(this.jugador);
+			if (!a.directa()) {
+				Compras.sonar(this.jugador, dice != null);
+			}
+			this.contestar(dice == null ? "" : dice);
+		}
+	}
+
+	private void escuchar(Premios.Premio p) {
+		Feria.oir(this.jugador, p.feria(), Instrumentos.QUIEN);
+		this.contestar("Así suena.");
 	}
 
 	private static String seguro(ServerPlayer j, Capsula k) {
@@ -125,46 +191,59 @@ final class MenuCalvomatica extends Botonera {
 		Parcelas.Cuenta c = cuenta(j);
 		Capsula k = this.capsula;
 		int faltan = faltan(j, k), varias = k.precio * Calvomatica.SEGUIDAS;
+		boolean lejos = this.lejos();
 		VentanaDeMenu v = new VentanaDeMenu(j, "calvomatica", "calvomatica", "Calvomática").dato("monedas", c.monedas).dato("capsula", k.ordinal()).dato("quedan", Calvomatica.SEGURO - Calvomatica.sinOro(c, k)).dato("de", Calvomatica.SEGURO)
 			.dato("niveles", niveles(r -> r.nivel)).dato("tintes", niveles(r -> String.valueOf(r.tinte))).dato("pesos", niveles(r -> String.valueOf(r.peso))).dato("vales", niveles(r -> String.valueOf(r.vales)))
-			.dato("a0", faltan > 0 ? "GRIS Te faltan ¤" + Texto.numero(faltan) : "ORO " + (gratis(j, k) ? "Usar una tirada gratis" : Compras.rotulo("Tirar", k.precio))).hace("tirar", () -> {
-				if (faltan(j, k) > 0) {
+			.dato("a0", lejos ? "ORO Ir a la Calvomática" : faltan > 0 ? "GRIS Te faltan ¤" + Texto.numero(faltan) : "ORO " + (gratis(j, k) ? "Usar una tirada gratis" : Compras.rotulo("Tirar", k.precio))).hace("tirar", () -> {
+				if (this.lejos()) {
+					this.irse(q -> Calvomatica.ir(q, k));
+				} else if (faltan(j, k) > 0) {
 					this.irse(MenuMonedas::abrir);
 				} else {
 					this.irse(q -> Calvomatica.tirar(q, k, false));
 				}
 			})
-			.hace("coleccion", () -> this.irse(MenuColeccion::abrir)).hace("ayuda", () -> this.irse(VentanaCalvomatica::ayuda));
+			.hace("elige", () -> this.contestar("")).hace("coleccion", () -> this.irse(MenuColeccion::abrir)).hace("ayuda", () -> this.irse(VentanaCalvomatica::ayuda));
 		if (!frase.isEmpty()) {
 			v.dato("dice", frase);
 		}
-		if (c.monedas >= varias) {
+		if (this.mira != null) { // Con el próximo clic llega el que tenga entonces, si tiene alguno.
+			v.dato("elegido", this.mira);
+			this.mira = null;
+		}
+		if (!lejos && c.monedas >= varias) {
 			v.dato("a1", "OTRO " + Compras.rotulo(Calvomatica.SEGUIDAS + " veces", varias)).hace("varias", () -> this.irse(q -> Calvomatica.tirar(q, k, true)));
 		}
 		for (Capsula q : Capsula.values()) {
-			v.cosa("c" + q.ordinal(), q.nombre, q.que, ItemStack.EMPTY, VentanaDeMenu.marcas("capsula", q.ordinal(), "corto", q.corto, "cuesta", q.precio, "gratis", q == Capsula.CLASICA && c.fichas > 0 ? c.fichas : null), List.of(() -> {
-				this.capsula = q;
-				this.contestar("");
-			}));
+			v.cosa("c" + q.ordinal(), q.nombre, q.que, ItemStack.EMPTY, VentanaDeMenu.marcas("capsula", q.ordinal(), "corto", q.corto, "cuesta", q.precio, "gratis", q == Capsula.CLASICA && c.fichas > 0 ? c.fichas : null), List.of(() -> this.cambiar(q)));
 		}
 		List<Premios.Premio> dentro = dentro(k);
 		for (int n = 0; n < dentro.size(); n++) {
 			Premios.Premio p = dentro.get(n);
 			ItemStack i = p.icono().get();
-			v.cosa("p" + n, p.nombre(), que(p, i), i, VentanaDeMenu.marcas(
-				"nivel", p.rareza().ordinal(), "cada", Premios.cada(k, p.rareza()), "aura", p.aura() == null ? null : p.aura().clave(), "gorro", Premios.esGorro(p) ? i.get(DataComponents.ITEM_MODEL).getPath() : null, "tuyo", Coleccion.repetido(j, p) ? 1 : null
-			), List.of());
+			Coleccion.Pieza x = Coleccion.de(j, p);
+			boolean suyo = x != null && x.suya(), falta = x != null && !suyo;
+			String clave = "p" + n;
+			v.cosa(clave, p.nombre(), que(p, i), i, VentanaDeMenu.marcas(
+				"nivel", p.rareza().ordinal(), "cada", Premios.cada(k, p.rareza()), "aura", p.aura() == null ? null : p.aura().clave(), "gorro", Premios.esGorro(p) ? i.get(DataComponents.ITEM_MODEL).getPath() : null, "tuyo", suyo ? 1 : null,
+				"dura", x == null ? null : 1, "donde", suyo ? x.pie() : null, "b0", this.boton(clave, x), "suena", p.feria() != null && Feria.suena(p.feria()) ? 1 : null, "van", falta ? c.vales : null, "todos", falta ? canje(p) : null
+			), List.of(() -> this.hacer(clave, p), () -> this.escuchar(p)));
 		}
 		return v;
+	}
+
+	/** El botón de su ficha, o null si no hay nada que hacer. */
+	private String boton(String clave, Coleccion.Pieza x) {
+		return x == null || !x.suya() && !canjeable(x) || x.accion().hacer() == null && x.accion().irse() == null ? null : clave.equals(this.armado) ? "VERDE Confirmar" : "OTRO " + x.accion().texto();
 	}
 
 	private static String niveles(java.util.function.Function<Premios.Rareza, String> que) {
 		return Arrays.stream(Premios.Rareza.values()).map(que).collect(Collectors.joining("/"));
 	}
 
-	/** Lo que se dice de él, sin su nivel, que va aparte. */
+	/** Lo que se dice de él, sin su nivel, que va aparte. De un gorro, sin cómo se pone: aquí lo hace su botón. */
 	private static String que(Premios.Premio p, ItemStack i) {
-		return p.aura() != null ? p.aura().que() : i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().map(Component::getString).filter(l -> !l.isBlank() && !l.startsWith(p.rareza().nivel)).limit(2)
+		return p.aura() != null ? p.aura().que() : i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().map(Component::getString).filter(l -> !l.isBlank() && !l.startsWith(p.rareza().nivel)).limit(Premios.esGorro(p) ? 1 : 2)
 			.map(l -> ".?!".indexOf(l.charAt(l.length() - 1)) < 0 ? l + "." : l).collect(Collectors.joining(" "));
 	}
 
@@ -178,30 +257,55 @@ final class MenuCalvomatica extends Botonera {
 		Capsula k = this.capsula;
 		Aspecto a = Aspecto.taquilla(j, "calvomatica", "Calvomática", frase.isEmpty() ? k.nombre + ": " + seguro(j, k).toLowerCase(Locale.ROOT) : frase);
 		for (Capsula q : Capsula.values()) {
-			a.pestana(q.corto, q == k, () -> {
-				this.capsula = q;
-				this.contestar("");
-			});
+			a.pestana(q.corto, q == k, () -> this.cambiar(q));
 		}
 		a.pestana("Mi colección", false, () -> this.irse(MenuColeccion::abrir)).pestana("Cómo funciona", false, () -> this.irse(VentanaCalvomatica::ayuda));
-		int fichas = cuenta(j).fichas;
+		Parcelas.Cuenta c = cuenta(j);
+		int fichas = c.fichas;
 		List<Component> que = new ArrayList<>(List.of(linea("&f" + k.que + ". Toca un premio para verlo."), linea("&7Cada " + Calvomatica.SEGURO + " tiradas de una misma cápsula, un &6ultrarraro &7seguro.")));
 		if (k == Capsula.CLASICA && fichas > 0) {
 			que.add(linea("&fTienes &d" + fichas + (fichas == 1 ? " tirada gratis" : " tiradas gratis")));
 		}
 		List<Aspecto.Toque> tirar = this.tirar();
 		a.entrada(k.nombre, VentanaCalvomatica.dibujo(k), que, tirar);
-		for (Premios.Premio p : dentro(k)) {
+		List<Premios.Premio> dentro = dentro(k);
+		for (int n = 0; n < dentro.size(); n++) {
+			Premios.Premio p = dentro.get(n);
+			String clave = "p" + n;
 			Premios.Rareza r = p.rareza();
 			ItemStack i = p.icono().get();
 			String cada = Premios.cada(k, r);
 			List<Component> suyo = new ArrayList<>(List.of(linea(r.color + r.nivel + "&f: sale en el " + cada + " de las tiradas")));
-			// Su nivel y de dónde sale ya están dichos.
-			i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().filter(l -> !l.getString().isBlank() && !l.getString().startsWith(r.nivel)).limit(3).forEach(suyo::add);
+			// Su nivel y de dónde sale ya están dichos, y cómo se usa está en su botón o en lo que hace.
+			i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream().filter(l -> !l.getString().isBlank() && !l.getString().startsWith(r.nivel)).limit(Premios.esGorro(p) || p.feria() != null ? 1 : 3).forEach(suyo::add);
 			if (i.getCount() > 1) {
 				suyo.add(linea("&7Recibes " + i.getCount()));
 			}
-			a.articulo('x', r.color.replace('&', '§') + cada, p.nombre(), Formularios.imagen(j, i), suyo, tirar, false);
+			Coleccion.Pieza x = Coleccion.de(j, p);
+			boolean tiene = x != null && x.suya();
+			if (tiene) {
+				suyo.addFirst(linea("&a" + x.pie() + "&7. Repetido, son " + Taller.vales(r.vales)));
+			} else if (x != null) {
+				suyo.add(1, linea(c.vales < canje(p) ? "&7Tienes &e" + c.vales + " de " + Taller.vales(canje(p)) + "&7 para elegirlo" : "&7Tienes &e" + Taller.vales(c.vales)));
+			}
+			List<Aspecto.Toque> toques = new ArrayList<>(tirar.subList(0, 1)); // Tirar, siempre en el mismo sitio.
+			String boton = this.boton(clave, x);
+			if (boton != null) {
+				toques.add(new Aspecto.Toque(boton.startsWith("VERDE") ? Aspecto.Papel.VERDE : Aspecto.Papel.AZUL, boton.substring(boton.indexOf(' ') + 1), () -> {
+					this.tocado = clave;
+					this.hacer(clave, p);
+				}));
+			}
+			if (p.feria() != null && Feria.suena(p.feria())) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Escuchar", () -> {
+					this.tocado = clave;
+					this.escuchar(p);
+				}));
+			}
+			if (toques.size() == 1) {
+				toques.addAll(tirar.subList(1, tirar.size()));
+			}
+			a.articulo(tiene ? 't' : 'x', tiene ? a.tuyo(x.estado() == Coleccion.Estado.EN_USO) : r.color.replace('&', '§') + cada, p.nombre(), Formularios.imagen(j, i), suyo, toques, clave.equals(this.tocado));
 		}
 		return a;
 	}
@@ -210,6 +314,10 @@ final class MenuCalvomatica extends Botonera {
 		Capsula k = this.capsula;
 		int faltan = faltan(this.jugador, k), varias = k.precio * Calvomatica.SEGUIDAS;
 		List<Aspecto.Toque> l = new ArrayList<>();
+		if (this.lejos()) {
+			l.add(new Aspecto.Toque(Aspecto.Papel.ORO, "Ir a la Calvomática", () -> this.irse(q -> Calvomatica.ir(q, k))));
+			return l;
+		}
 		if (faltan > 0) {
 			l.add(new Aspecto.Toque(Aspecto.Papel.GRIS, "Te faltan ¤" + Texto.numero(faltan), () -> this.irse(MenuMonedas::abrir)));
 			return l;
@@ -242,10 +350,7 @@ final class MenuCalvomatica extends Botonera {
 				continue;
 			}
 			int i = q.ordinal();
-			this.boton(CAPSULAS[i], 1, 1, icono(ICONOS[i], (q == k ? "&a&l" : "&f&l") + q.nombre, "&7" + q.que, "&e¤" + q.precio), x -> {
-				this.capsula = q;
-				this.contestar("");
-			}, 6, 18 + 19 * i, 18, 18);
+			this.boton(CAPSULAS[i], 1, 1, icono(ICONOS[i], (q == k ? "&a&l" : "&f&l") + q.nombre, "&7" + q.que, "&e¤" + q.precio), x -> this.cambiar(q), 6, 18 + 19 * i, 18, 18);
 		}
 		if (!this.tactil) {
 			for (int i = 0; i < 4; i++) {

@@ -20,7 +20,7 @@ from retrato_ivy import Foto, giro
 VENTANA, COFRE = 184, 25  # lado del dibujo de las ventanas, en píxeles, y el de los cofres, en píxeles de menú
 SITIO = (8, 3)  # dónde va en la cabecera de los cofres
 ICONOS = {}
-SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro", "carnaval", "op_")  # las que ningún cofre lleva en su título: no gastan letra
+SOLO_VENTANA = ("juego_", "mapa_", "pasaporte_oro", "trompeta", "vito", "gus", "noria", "globo", "tesoro", "carnaval", "objetos", "op_")  # las que ningún cofre lleva en su título: no gastan letra
 CON_LETRA = ("mapa_correo", "juego_contrarreloj")  # salvo estas, que van en la cabecera de su propio menú
 
 
@@ -1296,6 +1296,37 @@ def instrumentos():
     m.caja(-5.2, 20, -4.6, -3, 24, -3.2, CUERPO, **g)
     for y in (20.6, 22.4):
         m.caja(-6, y, -4.4, -5.2, y + 0.9, -3.6, ORO, **g)
+    return m
+
+
+@icono
+def objetos():
+    """Una guitarra y una espada, cruzadas: lo que se compra en las tiendas."""
+    m = Mini(25, 20, 10)
+    CAJA, CUERPO, CUERPO2, CREMA, ACERO = (44, 48, 62), (226, 66, 54), (168, 38, 38), (248, 236, 208), (92, 206, 228)
+    g = dict(gira=(0, 0, 44), centro=(0, 9, 1))
+    m.caja(-1.5, 5, 0.3, 1.5, 21, 1.7, ACERO, **g)
+    m.caja(-0.5, 5, -0.1, 0.5, 20, 0.3, BLANCO, **g)
+    m.caja(-0.8, 21, 0.4, 0.8, 22.4, 1.6, ACERO, **g)
+    m.caja(-4, 3.2, 0, 4, 5, 2, ORO, **g)
+    m.caja(-1, -1.6, 0.3, 1, 3.2, 1.7, MADERA2, **g)
+    m.caja(-1.5, -3.2, 0, 1.5, -1.6, 2, ORO, **g)
+    g = dict(gira=(0, 0, -40), centro=(0, 9, -3))
+    m.caja(-4.6, -4, -4.6, 4.6, 1.8, -1.6, CUERPO, **g)
+    m.caja(-3.6, -5, -4.6, 3.6, -4, -1.6, CUERPO2, **g)
+    m.caja(-3.5, 1.8, -4.6, 3.5, 4.4, -1.6, CUERPO, **g)
+    m.caja(-4.2, 4.4, -4.6, -2, 7.2, -1.6, CUERPO, **g)
+    m.caja(2, 4.4, -4.6, 3.9, 6.2, -1.6, CUERPO, **g)
+    m.caja(-2.3, -3, -5.1, 2.3, 4, -4.6, CREMA, **g)
+    for y in (-1.8, 1):
+        m.caja(-1.6, y, -5.5, 1.6, y + 1.1, -5, CAJA, **g)
+    m.caja(-0.9, 3.4, -5.2, 0.9, 19, -3.8, MADERA, **g)
+    for y in (6, 8.6, 11.2, 13.8, 16.4):
+        m.caja(-0.9, y, -5.4, 0.9, y + 0.5, -5.1, CREMA, **g)
+    m.caja(-1.4, 19, -5.2, 1.4, 23.4, -3.8, CUERPO2, **g)
+    for y in (19.8, 21.8):
+        m.caja(-2.4, y, -5, -1.4, y + 1, -4, ORO, **g)
+        m.caja(1.4, y, -5, 2.4, y + 1, -4, ORO, **g)
     return m
 
 

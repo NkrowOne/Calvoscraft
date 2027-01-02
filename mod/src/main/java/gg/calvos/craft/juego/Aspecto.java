@@ -350,10 +350,15 @@ final class Aspecto {
 
 	/** En el estante, algo que no se vende: al tocarlo se hace en el momento. */
 	Aspecto directo(String imagen, String nombre, Runnable accion) {
+		return this.directo(imagen, nombre, "", accion);
+	}
+
+	/** @param debajo lo que se lee bajo su nombre */
+	Aspecto directo(String imagen, String nombre, String debajo, Runnable accion) {
 		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
 			return this;
 		}
-		this.puestos.add(boton('d', "", this.liso(nombre), imagen, accion));
+		this.puestos.add(boton(debajo.isEmpty() ? 'd' : 'e', debajo, this.liso(nombre), imagen, accion));
 		for (int n = 0; n <= ACCIONES; n++) {
 			this.puestos.add(VACIO);
 		}
