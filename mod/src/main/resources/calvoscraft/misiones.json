@@ -44,7 +44,7 @@
 							"grito": "&e&l¡Llueven libros!",
 							"n": 6,
 							"sitio": "LIBRERÍA",
-							"bloque": "minecraft:bookshelf",
+							"bloque": "minecraft:bookshelf", "uno": "un libro", "varios": "libros",
 							"segundos": 75,
 							"dice": "Has cazado al vuelo la libreta del abuelo de Paco. Estaba dentro de un libro que nadie ha abierto: «Peinados para el verano»."
 						}
@@ -509,7 +509,7 @@
 							"grito": "&e&l¡Lluvia de luz!",
 							"n": 8,
 							"bloque": "minecraft:sea_lantern",
-							"trampa": "minecraft:magma_block",
+							"trampa": "minecraft:magma_block", "uno": "un pedazo de luz", "varios": "pedazos de luz", "malo": "una roca ardiendo", "malos": "rocas ardiendo",
 							"segundos": 100
 						}
 					]
@@ -820,7 +820,7 @@
 							"grito": "&e&l¡Caen paquetes!",
 							"n": 6,
 							"bloque": "minecraft:barrel",
-							"trampa": "minecraft:tnt",
+							"trampa": "minecraft:tnt", "uno": "un paquete", "varios": "paquetes", "malo": "dinamita", "malos": "cartuchos de dinamita",
 							"segundos": 85
 						}
 					]
@@ -1226,7 +1226,7 @@
 							"n": 7,
 							"sitio": "SALA DE FIESTAS",
 							"bloque": "minecraft:note_block",
-							"trampa": "minecraft:anvil",
+							"trampa": "minecraft:anvil", "uno": "una nota", "varios": "notas", "malo": "un yunque", "malos": "yunques",
 							"segundos": 90,
 							"dice": "En el Party Club Sahur suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan. Lo de los yunques era el batería."
 						}
