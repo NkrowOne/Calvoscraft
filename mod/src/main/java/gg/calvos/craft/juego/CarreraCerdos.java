@@ -6,6 +6,7 @@ import gg.calvos.craft.ciudad.GuionCerdo;
 import gg.calvos.craft.ciudad.MarcadorCarrera;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.SonidoSuerte;
+import gg.calvos.craft.red.CarreraPayload;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -31,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * La carrera de cerdos del jardín del Casino. Mientras haya alguien cerca, corren una detrás de otra, con apuestas o sin ellas. Lo que paga cada cerdo cambia en cada una.
  * Al acabar la cuenta atrás se sortea el ganador y se escribe todo lo que va a pasar hasta que vuelven del podio, en un {@link GuionCerdo} por cerdo. Para la siguiente se puede apostar desde que hay ganador.
- * Lo que se ve está en {@link MesasCasino.Pista}, {@link MarcadorCarrera} y {@link TiraCarrera}, y las apuestas, en {@link MenuCarrera}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
+ * Lo que se ve está en {@link MesasCasino.Pista}, {@link MarcadorCarrera} y {@link TiraCarrera}, y las apuestas, en {@link MenuCarrera} o, con el modpack, en {@link VentanaCarrera}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
  */
 final class CarreraCerdos {
 	static final List<String> CERDOS = List.of("Torrezno", "Salchichón", "Doña Panceta", "Lomo Plateado", "Secreto Ibérico", "Butifarra");
@@ -41,7 +42,7 @@ final class CarreraCerdos {
 	static final int[] PAGAN = {3, 4, 5, 7, 9, 14}, GANAN = {300, 225, 180, 130, 100, 65};
 	private static final String JUEGO = "Carrera de cerdos";
 	/** En tics: lo que hay entre una carrera y otra, sin contar el podio, y lo que se espera si alguien ha apostado y ya no queda nadie eligiendo: menos si todos están ya en la pista. Lo último, sin apuestas: así quien elige no se encuentra de pronto con la salida. */
-	private static final int ESPERA = 25 * 20, LISTOS = 12 * 20, EN_PISTA = 8 * 20, CIERRE = 5 * 20;
+	private static final int ESPERA = 25 * 20, LISTOS = 12 * 20, EN_PISTA = 8 * 20, CIERRE = CarreraPayload.CIERRE;
 	private static final int SALE = 40, CORRE = 260, ENSENA = 17 * 20;
 	/** Hasta dónde se cuenta a quien está junto a la taquilla y a qué distancia se fijan en alguien los cerdos que esperan. */
 	private static final double LEJOS = 8, MIRAN = 7;
@@ -62,7 +63,7 @@ final class CarreraCerdos {
 	static final int RECIENTES = 6;
 	private static final List<Integer> CERDOS_EN_ORDEN = IntStream.range(0, CERDOS.size()).boxed().toList();
 	/** El color de cada calle: los de herramientas/cerdos.py. */
-	private static final int[] COLORES = {0xD63434, 0x3868E0, 0xF4C630, 0x70C43C, 0xF08228, 0x964ACE};
+	static final int[] COLORES = {0xD63434, 0x3868E0, 0xF4C630, 0x70C43C, 0xF08228, 0x964ACE};
 
 	enum Fase { LIBRE, APUESTAS, SALIDA, CARRERA, RESULTADO }
 
@@ -78,6 +79,10 @@ final class CarreraCerdos {
 			this.cerdo = cerdo;
 			this.monedas = monedas;
 			this.jugada = jugada;
+		}
+
+		int recibe() {
+			return this.recibe;
 		}
 	}
 
@@ -121,9 +126,14 @@ final class CarreraCerdos {
 		return fase;
 	}
 
-	/** Los que faltan para que salgan, o 0 si ya corren. */
+	/** Los tics que faltan para que salgan, o 0 si ya corren. */
+	static int faltan() {
+		return fase == Fase.APUESTAS ? t : fase == Fase.RESULTADO ? ENSENA - t + ESPERA : 0;
+	}
+
+	/** Lo mismo, en segundos. */
 	static int segundos() {
-		return fase == Fase.APUESTAS ? (t + 19) / 20 : fase == Fase.RESULTADO ? (ENSENA - t + ESPERA + 19) / 20 : 0;
+		return (faltan() + 19) / 20;
 	}
 
 	/** Los que faltan para que se cierren las apuestas, o 0 si ya no se admiten. */
@@ -157,6 +167,16 @@ final class CarreraCerdos {
 	/** Los últimos ganadores, el más reciente primero. */
 	static List<Integer> ganadores() {
 		return List.copyOf(GANADORES);
+	}
+
+	static List<Apuesta> apuestas() {
+		return List.copyOf(APUESTAS);
+	}
+
+	/** Por dónde va cada uno, en milésimas de lo que hay hasta la meta. */
+	static List<Integer> milesimas() {
+		double meta = MesasCasino.pista().hastaMeta();
+		return Arrays.stream(VA).mapToObj(s -> (int) Math.round(1000 * Math.max(0, s) / meta)).toList();
 	}
 
 	static Apuesta de(UUID id) {
@@ -208,6 +228,7 @@ final class CarreraCerdos {
 		if (!corren()) {
 			APUESTAS.remove(a);
 			MesasCasino.pista().quitar(a.quien);
+			VentanaCarrera.contar();
 		} else {
 			Casino.premio(a.quien, JUEGO, a.recibe - a.monedas, MesasCasino.pista().enMeta(), Globo.GIRA);
 		}
@@ -267,6 +288,7 @@ final class CarreraCerdos {
 		pista.sinNumeros();
 		anunciar();
 		mostrar();
+		VentanaCarrera.contar();
 	}
 
 	private static void sortear() {
@@ -448,6 +470,7 @@ final class CarreraCerdos {
 		if (reloj % 20 == 0) {
 			cerca = s.getPlayerList().getPlayers().stream().filter(CarreraCerdos::cerca).toList();
 			TiraCarrera.ver(cerca);
+			VentanaCarrera.repasar();
 			pista.vestir();
 		}
 		if (!cerca.isEmpty() && (fase == Fase.LIBRE || fase == Fase.APUESTAS)) {
@@ -476,11 +499,13 @@ final class CarreraCerdos {
 					mostrar();
 					if (t == CIERRE) {
 						menus().forEach(m -> m.seguir("Apuestas cerradas. Sal al jardín: salen en " + segundos() + " segundos.", false));
+						VentanaCarrera.decir(VentanaCarrera.saludo());
 						decir("&e&lApuestas cerradas");
 						Suerte.sonar(pista.enTaquilla(), SoundEvents.NOTE_BLOCK_BELL.value(), 0.8F, 0.9F);
 					}
 					menus().forEach(MenuCarrera::reloj);
-					if (t > CIERRE && !APUESTAS.isEmpty() && menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
+					VentanaCarrera.contar();
+					if (t > CIERRE && !APUESTAS.isEmpty() && !VentanaCarrera.eligiendo() && menus().stream().allMatch(m -> de(m.jugador.getUUID()) != null || !m.atento())) {
 						t = Math.min(t, APUESTAS.stream().map(a -> CalvosCraft.servidor().getPlayerList().getPlayer(a.quien)).allMatch(j -> j == null || pista.mira(j)) ? EN_PISTA : LISTOS);
 					}
 				}
@@ -492,6 +517,7 @@ final class CarreraCerdos {
 					anunciar();
 					mostrar();
 					menus().forEach(m -> m.seguir("¡Ya salen! Sal al jardín a verlos.", false));
+					VentanaCarrera.decir("¡Preparados!");
 					decir("&e&l¡Preparados!");
 					sonar(pista.enSalida(), "trompeta", 1, SoundEvents.NOTE_BLOCK_BIT.value());
 				}
@@ -505,6 +531,7 @@ final class CarreraCerdos {
 					Arrays.fill(CAMINO, true);
 					pista.numerar(marcado = clasificacion());
 					anunciar();
+					VentanaCarrera.contar();
 					sonar(pista.enSalida(), "salida", 1, SoundEvents.FIREWORK_ROCKET_LAUNCH);
 					sonar(pista.enGrada(), "publico", 1, null);
 				}
@@ -515,6 +542,7 @@ final class CarreraCerdos {
 				if (t % 20 == 0) {
 					anunciar();
 					menus().forEach(MenuCarrera::reloj);
+					VentanaCarrera.contar();
 				}
 				if (t % 20 == 0 || t % MarcadorCarrera.PASO == 0 && t < LLEGAN) {
 					numerar(pista);
@@ -601,6 +629,9 @@ final class CarreraCerdos {
 			pista.numerar(van);
 		}
 		mostrar();
+		if (fase == Fase.CARRERA || t < LLEGAN) {
+			VentanaCarrera.contar();
+		}
 	}
 
 	// --- Lo que se cuenta ---------------------------------------------------------------------------------------------------------------------
@@ -620,6 +651,7 @@ final class CarreraCerdos {
 	private static void contar(String frase, int tics) {
 		cuenta = frase;
 		hasta = t + tics;
+		VentanaCarrera.narrar(frase.replaceAll("&[0-9a-fl]", ""));
 	}
 
 	private static void narrar(MesasCasino.Pista pista, List<Integer> van) {
@@ -741,11 +773,14 @@ final class CarreraCerdos {
 			}
 		}
 		// Ya se puede apostar en la siguiente.
+		List<Apuesta> estas = List.copyOf(APUESTAS);
 		APUESTAS.clear();
 		repartir();
+		String frase = "Gana " + CERDOS.get(ganador) + ". ¿Y en la próxima?";
+		VentanaCarrera.acabar(frase, estas);
 		numerar(pista);
 		anunciar();
-		menus().forEach(m -> m.seguir("Gana " + CERDOS.get(ganador) + ". ¿Y en la próxima?", false));
+		menus().forEach(m -> m.seguir(frase, false));
 	}
 
 	private static int puesto(int cerdo) {

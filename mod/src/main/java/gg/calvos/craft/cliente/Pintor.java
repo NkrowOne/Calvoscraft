@@ -236,6 +236,14 @@ final class Pintor {
 		this.g.pose().popMatrix();
 	}
 
+	/** Un dibujo de una tira que los lleva uno al lado de otro, todos iguales. @param cual por cuál va, desde 0. @param de cuántos hay en ella */
+	void fotograma(String tira, int cual, int de, float x, float y, int w, int h, int color) {
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(y));
+		this.g.blit(RenderPipelines.GUI_TEXTURED, archivo(tira), 0, 0, cual * w, 0, w, h, de * w, h, this.color(color));
+		this.g.pose().popMatrix();
+	}
+
 	/** Un trozo de una lámina de textures/font, sin que se noten sus puntos al cambiarlo de tamaño. @param u, v desde dónde y hasta dónde, de 0 a 1 */
 	void trozo(String lamina, float x, float y, int w, int h, float u0, float v0, float u1, float v1, int color) {
 		var t = Minecraft.getInstance().getTextureManager().getTexture(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/font/" + lamina + ".png"));

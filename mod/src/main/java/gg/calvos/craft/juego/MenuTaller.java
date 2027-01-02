@@ -734,12 +734,22 @@ public final class MenuTaller extends Botonera {
 	/** @param como oro, gris si no se puede o verde si espera el segundo clic */
 	private void dibujarPrincipal(MutableComponent t, String texto, String como) {
 		String donde = this.hondo() ? "_hondo" : "";
+		MutableComponent aparte = Pie.conPrecio(this.hondo(), Pie.DERECHA, Pie.LARGO, texto, TINTA);
+		if (aparte != null) {
+			t.append(arte(LAMINA.datos.getAsJsonObject("principal" + donde), como)).append(aparte);
+			return;
+		}
 		t.append(arte(LAMINA.datos.getAsJsonObject("principal" + donde), como)).append(LAMINA.centrar("taller_pie" + donde, 7, Pie.DERECHA + Pie.LARGO / 2, texto, como.equals("gris") ? APAGADO : TINTA));
 	}
 
 	/** El botón de abajo, a la izquierda. @param como acero, gris si no se puede o verde si espera el segundo clic */
 	private void dibujarSegundo(MutableComponent t, String texto, String como) {
 		String donde = this.hondo() ? "_hondo" : "";
+		MutableComponent aparte = Pie.conPrecio(this.hondo(), Pie.IZQUIERDA, Pie.CORTO, texto, como.equals("verde") ? TINTA : CLARO);
+		if (aparte != null) {
+			t.append(arte(LAMINA.datos.getAsJsonObject("volver" + donde), como)).append(aparte);
+			return;
+		}
 		boolean chico = LAMINA.ancho(texto, 7) > Pie.CORTO - 6;
 		t.append(arte(LAMINA.datos.getAsJsonObject("volver" + donde), como)).append(LAMINA.centrar("taller_pie" + donde + (chico ? "_chico" : ""), chico ? 5.6 : 7, Pie.IZQUIERDA + Pie.CORTO / 2, texto, como.equals("gris") ? APAGADO : como.equals("verde") ? TINTA : CLARO));
 	}
@@ -825,8 +835,9 @@ public final class MenuTaller extends Botonera {
 		int falta = p.precio() - Parcelas.cuenta(this.jugador.getUUID()).monedas;
 		boolean vivo = !ya && falta <= 0, espera = vivo && this.pendiente.equals(clave(p));
 		String precio = "¤" + Texto.numero(p.precio());
-		t.append(arte(LAMINA.datos.getAsJsonObject("comprar"), espera ? "verde" : vivo ? "oro" : "gris"))
-			.append(LAMINA.centrar("taller_pie_hondo", 7, CENTRADO, ya ? "Mañana habrá otras tres" : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : espera ? this.confirma(precio) : Precio.boton("Comprar", precio), vivo ? TINTA : APAGADO));
+		String texto = ya ? "Mañana habrá otras tres" : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : espera ? this.confirma(precio) : Precio.boton("Comprar", precio);
+		MutableComponent aparte = Pie.conPrecio(true, Pie.IZQUIERDA, Pie.SOLO, texto, TINTA);
+		t.append(arte(LAMINA.datos.getAsJsonObject("comprar"), espera ? "verde" : vivo ? "oro" : "gris")).append(aparte != null ? aparte : LAMINA.centrar("taller_pie_hondo", 7, CENTRADO, texto, vivo ? TINTA : APAGADO));
 	}
 
 	private static String corto(Forja.Pieza p) {

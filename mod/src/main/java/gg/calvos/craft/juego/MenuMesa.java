@@ -57,6 +57,7 @@ abstract class MenuMesa extends Botonera {
 		EN_LISTA.remove(id);
 		MesaRuleta.olvidar(id);
 		VentanaVeintiuna.olvidar(id);
+		VentanaCarrera.olvidar(id);
 	}
 
 	static void abrir(ServerPlayer j, BiFunction<Integer, Inventory, MenuMesa> crear) {
@@ -242,6 +243,10 @@ abstract class MenuMesa extends Botonera {
 	protected static MutableComponent pie(String clase, int sitio, String texto) {
 		double[] c = PIE[sitio];
 		double alto = LAMINA.ancho(texto, 7.4) > c[1] - 7 ? 6 : 7.4;
+		MutableComponent aparte = Pie.conPrecio(true, c[0], c[1], texto, clase.equals("oro") ? TINTA : CLARO);
+		if (aparte != null) {
+			return pieza("pie_" + clase, sitio).append(aparte);
+		}
 		return pieza("pie_" + clase, sitio).append(LAMINA.centrar(alto == 6 ? "mesas_pie_chico" : "mesas_pie", alto, c[0] + c[1] / 2, texto, clase.equals("oro") ? TINTA : clase.equals("gris") ? 0xA99C98 : CLARO));
 	}
 

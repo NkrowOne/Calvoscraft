@@ -546,6 +546,12 @@ public final class MesasCasino {
 			return s;
 		}
 
+		/** Lo recorrido al entrar en el barro y al salir de él, a la ida y a la vuelta. */
+		public double[] charcos() {
+			double vuelve = this.recta + MEDIA + this.vuelta;
+			return new double[] {this.barroDesde - this.casa, this.barroHasta - this.casa, vuelve - this.barroHasta, vuelve - this.barroDesde};
+		}
+
 		private double x(double s) {
 			return s < 0 ? this.casa - RADIO * Math.sin(-s / RADIO) : s < this.recta ? this.casa + s : s < this.recta + MEDIA ? this.vuelta + RADIO * Math.sin((s - this.recta) / RADIO) : this.vuelta - (s - this.recta - MEDIA);
 		}

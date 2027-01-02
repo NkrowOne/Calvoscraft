@@ -10,7 +10,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** La taquilla de la carrera: se elige un cerdo y una ficha. Las reglas están en {@link CarreraCerdos}. */
+/** La taquilla de la carrera: se elige un cerdo y una ficha. Las reglas están en {@link CarreraCerdos}. Con el modpack, en su lugar se abre {@link VentanaCarrera}. */
 final class MenuCarrera extends MenuMesa {
 	private static final DyeColor[] CALLES = {DyeColor.RED, DyeColor.BLUE, DyeColor.YELLOW, DyeColor.LIME, DyeColor.ORANGE, DyeColor.PURPLE};
 
@@ -25,7 +25,9 @@ final class MenuCarrera extends MenuMesa {
 	}
 
 	static void abrir(ServerPlayer j) {
-		abrir(j, (id, inventario) -> new MenuCarrera(id, inventario, j));
+		if (!VentanaCarrera.abrir(j)) {
+			abrir(j, (id, inventario) -> new MenuCarrera(id, inventario, j));
+		}
 	}
 
 	private boolean admite() {

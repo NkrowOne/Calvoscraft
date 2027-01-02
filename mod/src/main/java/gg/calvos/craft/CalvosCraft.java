@@ -118,6 +118,7 @@ import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
 import gg.calvos.craft.juego.VentanaRuleta;
+import gg.calvos.craft.juego.VentanaCarrera;
 import gg.calvos.craft.juego.VentanaVeintiuna;
 import gg.calvos.craft.juego.Vestidor;
 import gg.calvos.craft.juego.Viajes;
@@ -232,6 +233,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vestidor.registrar();
 		VentanaRuleta.registrar();
 		VentanaVeintiuna.registrar();
+		VentanaCarrera.registrar();
 		Pirateo.registrar();
 		Espalda.registrar();
 		Senales.registrar();

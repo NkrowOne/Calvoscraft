@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -106,6 +107,11 @@ final class Toldo {
 
 	/** El nombre de ese objeto en español, para la ficha. */
 	static String nombre(ServerPlayer j, net.minecraft.world.item.ItemStack i) {
+		// La suya, sin repetirle cómo se llama: el de quien juega en Bedrock no cabe en una tarjeta.
+		var quien = i.get(DataComponents.PROFILE);
+		if (quien != null && j.getUUID().equals(quien.partialProfile().id())) {
+			return "Tu cabeza";
+		}
 		String n = Formularios.sinColor(Formularios.texto(j, i.getHoverName()));
 		return n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1);
 	}

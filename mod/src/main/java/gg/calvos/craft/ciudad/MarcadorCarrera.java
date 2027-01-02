@@ -1,5 +1,6 @@
 package gg.calvos.craft.ciudad;
 
+import gg.calvos.craft.red.CarreraPayload;
 import com.google.gson.JsonObject;
 import com.mojang.math.Transformation;
 import gg.calvos.craft.juego.Texto;
@@ -26,7 +27,7 @@ public final class MarcadorCarrera {
 	private static final double PIXEL = 1 / 16.0, GRANDE = 0.07, NOMBRE = 0.046, CIFRA = 0.07;
 	private static final float LEJOS = 1.1F;
 	/** Cada cuántos tics se mueven. */
-	public static final int PASO = 4;
+	public static final int PASO = CarreraPayload.PASO;
 
 	private static Vida.Pieza titulo, deBedrock;
 	private static final Vida.Pieza[] CORREDORES = new Vida.Pieza[CALLES], CIFRAS = new Vida.Pieza[CALLES];

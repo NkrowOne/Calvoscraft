@@ -99,8 +99,7 @@ final class Pie {
 		int n = entero ? 1 : 0;
 		double alto = 5.6, real = ancho == 110 ? LARGO : ancho == 54 ? CORTO : ancho, medio = real / 2;
 		int tinta = color.equals(DEJAR) ? SUAVE : color.equals(SEGURO) || color.equals(OTRO) ? CLARO : TINTA;
-		String[] partes = Precio.partes(texto);
-		MutableComponent aparte = partes == null ? null : conPrecio(n, x, real, partes, tinta);
+		MutableComponent aparte = conPrecio(entero, x, real, texto, tinta);
 		if (aparte != null) {
 			return Component.empty().append(dibujo(n, color, (int) x, ancho, tono)).append(aparte);
 		}
@@ -118,9 +117,14 @@ final class Pie {
 
 	/**
 	 * Lo que dice un botón con precio ({@link Precio#boton}): lo que hace, en el medio de lo que queda, y el precio en su hueco oscuro, a la derecha.
-	 * @return null si no cabe en ninguna letra
+	 * @return null si no lleva precio o no cabe en ninguna letra
 	 */
-	private static MutableComponent conPrecio(int n, double x, double ancho, String[] partes, int tinta) {
+	static MutableComponent conPrecio(boolean entero, double x, double ancho, String texto, int tinta) {
+		String[] partes = Precio.partes(texto);
+		if (partes == null) {
+			return null;
+		}
+		int n = entero ? 1 : 0;
 		for (Object[] q : List.of(new Object[] {"pie_boton", 8.0}, new Object[] {"pie_chico", 6.4}, new Object[] {"pie_menudo", 5.6})) {
 			double alto = (double) q[1], precio = LAMINA.ancho(partes[1], alto);
 			int hueco = 2 * (int) Math.ceil((precio + 8) / 2);

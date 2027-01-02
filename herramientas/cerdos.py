@@ -311,10 +311,12 @@ class Retrato:
             t[..., :3] = np.clip(t[..., :3] * LUZ[cara], 0, 255)
             self.f.cara(cara, a, b, t, (0, 0, 1, 1), m, c)
 
-    def cerdo(self, i, solo_cabeza=False):
+    def cerdo(self, i, solo_cabeza=False, posturas=None, sube=0.0):
+        """@param posturas para dibujarlo en marcha: el giro de «cuerpo» y el de cada «pata», según dónde está. @param sube lo que se levanta del suelo"""
         im = piel(i)
+        self.f.postura = posturas and posturas["cuerpo"]
         q = lambda x, y, w, h: im.crop((x * K, y * K, (x + w) * K, (y + h) * K))
-        y, z = (0, 0) if solo_cabeza else (8, -10)
+        y, z = (0, 0) if solo_cabeza else (8 + sube, -10)
         caras = dict(north=q(*CARA["frente"]), up=q(*CARA["coronilla"]), down=q(*CARA["papada"]), west=q(*CARA["izquierda"]), east=q(*CARA["derecha"]), south=q(*CARA["nuca"]))
         self.caja(-4, y, z - 4, 4, y + 8, z + 4, caras, hincha=0.5)
         self.caja(-2, y + 1, z - 5, 2, y + 4, z - 4, dict(north=q(*MORRO["frente"]), up=q(*MORRO["arriba"]), down=q(*MORRO["abajo"]), west=q(*MORRO["izquierda"]), east=q(*MORRO["derecha"]), south=q(*MORRO["frente"])), hincha=0.5)
@@ -324,11 +326,12 @@ class Retrato:
             return self
         gira = lambda t, n: t.transpose(n)
         R = Image.Transpose
-        self.caja(-5, 6, -8, 5, 14, 8, dict(north=q(36, 8, 10, 8), south=q(46, 8, 10, 8), up=q(54, 16, 10, 16), down=q(36, 16, 10, 16), east=gira(q(28, 16, 8, 16), R.ROTATE_270), west=gira(q(46, 16, 8, 16), R.ROTATE_90)), hincha=0.5)
+        self.caja(-5, 6 + sube, -8, 5, 14 + sube, 8, dict(north=q(36, 8, 10, 8), south=q(46, 8, 10, 8), up=q(54, 16, 10, 16), down=q(36, 16, 10, 16), east=gira(q(28, 16, 8, 16), R.ROTATE_270), west=gira(q(46, 16, 8, 16), R.ROTATE_90)), hincha=0.5)
         for x in (-3, 3):
             for w in (-5, 7):
                 p = q(4, 20, 4, 6)
-                self.caja(x - 2, 0, w - 2, x + 2, 6, w + 2, dict(north=p, south=p, east=p, west=p, up=p, down=p), hincha=0.45)
+                self.f.postura = posturas and posturas["pata"](x, w)
+                self.caja(x - 2, sube, w - 2, x + 2, 6 + sube, w + 2, dict(north=p, south=p, east=p, west=p, up=p, down=p), hincha=0.45)
         return self
 
     def revelar(self, lado):
