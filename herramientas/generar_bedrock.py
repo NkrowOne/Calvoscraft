@@ -1786,9 +1786,10 @@ def cordel():
 FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "cordel")
 
 if __name__ == "__main__":
+    import bedrock_avance
     import bedrock_maquinas
 
-    FIGURAS += bedrock_maquinas.FIGURAS
+    FIGURAS += bedrock_maquinas.FIGURAS + bedrock_avance.FIGURAS
     retratos()
     gorros()
     chispa()
@@ -1803,6 +1804,7 @@ if __name__ == "__main__":
     mesas()
     cordel()
     bedrock_maquinas.todas()
+    bedrock_avance.avance()
     guardar(DATOS / "bedrock.json", datos)
     iconos_bedrock.principal()
     for n in FIGURAS:
