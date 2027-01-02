@@ -1094,14 +1094,12 @@ def portal_salvaje():
 
 
 def portal_parcela():
-    """Tablas blancas con marco de madera y unas rosas en dos esquinas."""
+    """Chapa azul con marco de oro y remaches, de letra romana."""
     r = calle("portal_parcela")
-    t = tablero(r, "suave", (((120, 78, 44), 0.08), ((170, 118, 70), 0.1), ((110, 70, 40), 0.04)), lambda im: r.madera(im, -0.95, 0.95, (238, 232, 218), 21, 4))
-    l = r.nombre_("Tu Parcela", "OleoScript-Bold", 1.85, 7.4, 0, 0, (70, 132, 74), (38, 88, 56), (255, 252, 244), 0.05, 0.34, t, 60)
-    rosas = ((240, 128, 160), (250, 196, 212), (206, 74, 112))
-    mata(t, r, 3.7, 4.7, -1.0, 0.4, VERDES, 8, rosas)
-    mata(t, r, -4.7, -3.9, 0.76, 0.36, VERDES, 9, rosas)
-    return armar(r, t, l)
+    t = tablero(r, "suave", (((30, 30, 36), 0.1), ((206, 150, 66), 0.09), ((18, 32, 64), 0.05)), (34, 62, 114))
+    remaches(r, [(x, y) for x in (-4.3, 4.3) for y in (-0.6, 0.6)], (226, 178, 90), 0.1)(ImageDraw.Draw(t))
+    l = r.nombre_("TU PARCELA", "AlfaSlabOne-Regular", 1.2, 7.4, 0, 0, (255, 232, 168), (222, 160, 66), (12, 20, 40), 0.06, 0.34, t)
+    return armar(r, t, l, 0.14, 0.26)
 
 
 def corneta(lado=64):

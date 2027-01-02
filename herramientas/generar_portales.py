@@ -19,7 +19,7 @@ import esculpir_portales
 RES = Path(__file__).resolve().parents[1] / "mod/src/main/resources/assets/calvoscraft"
 LADO, CUADROS, TICS = 64, 20, 5
 #: Del borde al centro: el fondo del remolino, sus brazos y la luz de en medio.
-TONOS = {"salvaje": ((66, 112, 74), (168, 206, 128), (250, 246, 206)), "parcela": ((84, 134, 184), (176, 212, 238), (255, 250, 244))}
+TONOS = {"salvaje": ((66, 112, 74), (168, 206, 128), (250, 246, 206)), "parcela": ((28, 58, 108), (82, 142, 204), (255, 226, 164))}
 #: El hueco del arco, en bloques (esculpir_portales.py): medio ancho y de dónde arranca la curva.
 HUECO, ARRANQUE = esculpir_portales.HUECO / 8, esculpir_portales.ARRANQUE / 8
 BRAZOS = 3
