@@ -6,8 +6,6 @@ import net.minecraft.util.ARGB;
 /** Lo que comparten {@link Partitura} y {@link TecladoMusical} para dibujar sobre el juego sin ventanas: los textos sin caja, las motas de luz y la felicitación del final. */
 final class Luces {
 	static final int VELO = 0xFF050A18, CLARO = 0xFFDCE8FB, BLANCO = 0xFFFFFFFF, ORO = 0xFFFFE49A;
-	/** El perfil de lo que flota sobre el juego ({@link Pintor#perfil}): con él se ve igual contra el cielo o la nieve que de noche. */
-	static final float PERFIL = .68F;
 	/** De la nota más grave a la más aguda. */
 	private static final int[] COLORES = {0xFF6C9CFF, 0xFF55CBF4, 0xFF68E3AC, 0xFFFFD863, 0xFFFF9A75};
 	private static final int MOTAS = 180;
@@ -40,13 +38,10 @@ final class Luces {
 		return k * k * (3 - 2 * k);
 	}
 
-	/** Un texto sin caja detrás, con un perfil oscuro y su sombra. */
+	/** Un texto sin caja detrás, con su sombra. */
 	static void flota(Pintor p, String letra, String texto, float x, float base, int color, float cuanto) {
 		if (cuanto > .03F && !texto.isEmpty()) {
-			for (int i = 0; i < 4; i++) {
-				p.texto(letra, texto, x + (i % 2 == 0 ? -1.2F : 1.2F), base + (i < 2 ? -1.1F : 1.3F), opaco(0xFF030713, cuanto * .42F));
-			}
-			p.texto(letra, texto, x + .7F, base + 1.3F, opaco(0xFF030713, cuanto * .7F));
+			p.texto(letra, texto, x + .7F, base + 1.3F, opaco(0xFF030713, cuanto * .85F));
 			p.texto(letra, texto, x, base, opaco(color, cuanto));
 		}
 	}
@@ -63,7 +58,7 @@ final class Luces {
 		nombre = p.recortar("gruesa_26", nombre, p.ancho - 20);
 		dice = p.recortar("gruesa_15", dice, p.ancho - 20);
 		float ancho = Math.max(p.mide("gruesa_26", nombre) * ve, p.mide("gruesa_15", dice) * veDice);
-		p.velo(cx - ancho / 2 - 70, base - 42 - 26 * ve, ancho + 140, 74 + 28 * ve, opaco(VELO, .55F * Math.max(ve, veDice)));
+		p.velo(cx - ancho / 2 - 70, base - 42 - 26 * ve, ancho + 140, 74 + 28 * ve, opaco(VELO, .85F * Math.max(ve, veDice)));
 		centrado(p, "gruesa_26", nombre, cx, base - 21, BLANCO, ve);
 		centrado(p, "gruesa_15", dice, cx, base, BLANCO, veDice);
 	}
