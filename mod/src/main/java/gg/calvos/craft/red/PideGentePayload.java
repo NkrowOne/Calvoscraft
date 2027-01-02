@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * Lo que pide el panel del mapa sobre los amigos. El servidor contesta con GentePayload.
+ * Lo que piden el panel del mapa y la ventana de los amigos. El servidor contesta con GentePayload y, a la ventana, con MisAmigosPayload.
  *
  * @param quien a quién afecta, o null
  * @param busca el nombre que se está buscando, o vacío
@@ -24,7 +24,9 @@ public record PideGentePayload(Que que, UUID quien, String busca) implements Cus
 		/** Rechazar su solicitud. */
 		DESCARTAR,
 		/** Dar o retirar el permiso para construir. Solo si el servidor ha enviado PermisosPayload: uno anterior no lo entiende. */
-		PERMITIR
+		PERMITIR,
+		/** Lo que enseña la ventana de los amigos, si ha cambiado. Solo lo pide ella, y solo la abre un servidor que lo entiende. */
+		FICHAS
 	}
 
 	public static final int LARGO = 40;

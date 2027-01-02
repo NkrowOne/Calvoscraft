@@ -3,9 +3,11 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Percusion;
 import gg.calvos.craft.musica.Sintetizador;
+import gg.calvos.craft.red.AciertoPayload;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import gg.calvos.craft.red.TecladoPayload;
@@ -142,6 +144,11 @@ final class Concierto {
 		});
 		ServerPlayNetworking.registerGlobalReceiver(GestosPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> recibir(ctx.player(), p)));
 		Juntos.registrar();
+		ServerPlayNetworking.registerGlobalReceiver(AciertoPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> {
+			if (MUSICOS.containsKey(ctx.player().getUUID())) {
+				Vecinos.acierto(ctx.player(), p.vale());
+			}
+		}));
 	}
 
 	/** Avisa de cada nota nueva que toca alguien, con el instrumento que es: con el modpack, sin él y en Bedrock. Las melodías que suenan solas no cuentan. */
@@ -619,6 +626,9 @@ final class Concierto {
 	private static void sonar(ServerPlayer j, Musico v, List<Gesto> gestos, int reloj) {
 		Timbre t = Timbre.de(v.clave);
 		float volumen = volumen(j);
+		if (v.propia || v.vista || v.muestra == null && Teclas.toca(j)) {
+			Vecinos.oyen(j, t, gestos);
+		}
 		int quien = quien(j, v).getId();
 		GestosPayload aviso = new GestosPayload(quien, v.clave, volumen, reloj, gestos);
 		Set<UUID> antes = v.oyen;

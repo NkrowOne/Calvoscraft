@@ -1,5 +1,6 @@
 package gg.calvos.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.brigadier.CommandDispatcher;
@@ -8,7 +9,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.tree.CommandNode;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Administradores;
+import gg.calvos.craft.juego.Camino;
 import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Consejos;
 import gg.calvos.craft.juego.Escritura;
@@ -39,6 +42,16 @@ abstract class CommandsMixin {
 	@Shadow
 	private static <S> void fillUsableCommands(CommandNode<S> origen, CommandNode<S> destino, S quien, Map<CommandNode<S>, CommandNode<S>> hechos) {
 		throw new AssertionError();
+	}
+
+	/** De la ventana que abra se sabrá con qué orden se ha abierto. */
+	@WrapMethod(method = "performCommand")
+	private void calvoscraft$camino(ParseResults<CommandSourceStack> orden, String texto, Operation<Void> original) {
+		if (orden.getContext().getSource().getEntity() instanceof ServerPlayer j && CalvosCraft.servidor() != null && CalvosCraft.servidor().isSameThread()) {
+			Camino.orden(j, texto, () -> original.call(orden, texto));
+		} else {
+			original.call(orden, texto);
+		}
 	}
 
 	@Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)

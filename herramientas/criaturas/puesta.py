@@ -1,4 +1,4 @@
-"""Lo que un jugador lleva puesto y está vivo, en Bedrock: el búho del hombro y el disfraz de dinosaurio. Se mueven como en Java (cliente/CriaturaPuesta.java).
+"""Lo que un jugador lleva puesto y está vivo, en Bedrock: el búho y Mechita, en el hombro, y el disfraz de dinosaurio. Se mueven como en Java (cliente/CriaturaPuesta.java).
 
 Es el objeto del pecho, con el esqueleto de la criatura dentro. Cada móvil lo mueve según cómo ande, caiga o se agache quien lo lleva. A un objeto no se le puede avisar de nada: por eso allí el dinosaurio ni se hincha ni ruge.
 generar_criaturas.py deja la figura lista para colgarla (preparar) y generar_bedrock.py escribe el objeto (colgar).
@@ -9,14 +9,14 @@ import animador_bedrock as motor
 from modelador import RES
 
 #: Objeto -> su criatura, lo que hace si cae quien lo lleva, lo que hace de vez en cuando si está quieto y dónde tiene el origen la figura, desde los hombros del jugador: su izquierda, abajo y detrás. Como MODOS, en CriaturaPuesta.java, y como CapaEspalda.java.
-PUESTAS = {"buho": ("buho", "aletea", "ulula", (5.6, -0.25, 0.4)), "disfraz_dino": ("dinosaurio", "cae", "bosteza", (0, 2.44, 0))}
+PUESTAS = {"buho": ("buho", "aletea", "ulula", (5.6, -0.25, 0.4)), "mechita": ("mechita", "patalea", "amaga", (5.9, -0.25, 0.4)), "disfraz_dino": ("dinosaurio", "cae", "bosteza", (0, 2.44, 0))}
 CRIATURAS = {q[0] for q in PUESTAS.values()}
 #: Desde qué velocidad se nota que cae, en bloques por segundo, y cada cuántos segundos hace algo porque sí: los primeros, más una parte de los segundos.
 CAE, ABURRE, ABURRE_MAS = -4, 22, 30
 #: A qué altura tiene los hombros un jugador y cuántos grados se inclina al agacharse (animation.player.sneaking, de Minecraft).
 HOMBROS, ENCORVA = 24, 28
-#: Lo que se endereza al agacharse quien lo lleva: el búho, casi entero; el disfraz, hasta tapar a la vez las piernas, que se quedan atrás, y la cabeza, que se adelanta.
-AGACHADO = {"buho": {"cuelga": {"rotation": [-0.8 * ENCORVA, 0, 0]}}, "disfraz_dino": {"recto": {"position": [0, 3.53, -5.53], "rotation": [9 - ENCORVA, 0, 0]}}}
+#: Lo que se endereza al agacharse quien lo lleva: los del hombro, casi enteros; el disfraz, hasta tapar a la vez las piernas, que se quedan atrás, y la cabeza, que se adelanta.
+AGACHADO = {**{n: {"cuelga": {"rotation": [-0.8 * ENCORVA, 0, 0]}} for n in ("buho", "mechita")}, "disfraz_dino": {"recto": {"position": [0, 3.53, -5.53], "rotation": [9 - ENCORVA, 0, 0]}}}
 #: Las patas del disfraz dan los mismos pasos que las piernas de quien va dentro, que en Bedrock no se pueden esconder: la derecha y la izquierda (animation.player.move.legs, de Minecraft).
 PATAS = {"dinosaurio": {"pata0": 1.4, "pata1": -1.4}}
 #: Lo que se bambolea el cuerpo del disfraz al andar, de lo que se bambolea en Java: con más, asoma la cabeza de quien va dentro.
@@ -63,7 +63,9 @@ def _guion(d, cae, aburre):
         f"v.aburre = math.abs(v.frente) + math.abs(v.lado) > 0.5 ? {ABURRE} : (v.aburre - v.d);", "v.toca = !v.cae && v.acaba <= 0 && v.aburre <= 0;",
         f"v.q = v.cae ? {numero(cae)} : (v.toca ? {numero(aburre)} : (v.acaba > 0 ? v.q : 0));", f"v.acaba = v.cae ? 0 : (v.toca ? {d['gestos'][aburre]['dura']} : v.acaba);",
         f"v.aburre = v.toca ? ({ABURRE} + math.random(0, {ABURRE_MAS})) : v.aburre;"]
-    suyos = {"v.q = q.property('calvoscraft:gesto');": decide, "v.agachado = q.property('calvoscraft:agachado');": ["v.agachado = v.agachado + ((q.is_sneaking ? 1 : 0) - v.agachado) * (1 - math.exp(-14 * v.d));"]}
+    suyos = {"v.q = q.property('calvoscraft:gesto');": decide, "v.agachado = q.property('calvoscraft:agachado');": ["v.agachado = v.agachado + ((q.is_sneaking ? 1 : 0) - v.agachado) * (1 - math.exp(-14 * v.d));"],
+              # Lo que se acerca al hombro la cabeza de quien la lleva al volverla, como en CriaturaPuesta.java.
+              "v.aparta = q.property('calvoscraft:aparta');": ["v.aparta = v.aparta + (math.min(1, (math.abs(math.cos(q.target_y_rotation)) + math.abs(math.sin(q.target_y_rotation)) - 1) / 0.4142) - v.aparta) * (1 - math.exp(-14 * v.d));"]}
     sale = []
     for l in antes:
         sale += suyos.get(l, ["v.ritmo = 1;"] if l.startswith("v.ritmo = ") else [l])

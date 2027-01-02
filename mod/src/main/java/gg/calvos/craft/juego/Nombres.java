@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -158,16 +159,19 @@ public final class Nombres {
 
 	/** A la casa que tenga, sin que haga falta recordar cómo la llamó, o a la lista de todas. */
 	private static int casa(CommandContext<CommandSourceStack> c, CommandDispatcher<CommandSourceStack> d, boolean lista) throws CommandSyntaxException {
-		return Comandos.con(c, (j, x) -> d.getCompletionSuggestions(d.parse("home ", x.getSource())).thenAccept(s -> {
-			List<String> tiene = s.getList().stream().map(Suggestion::getText).toList();
-			if (tiene.isEmpty()) {
-				j.sendSystemMessage(
-					Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Establecer mi ubicación como casa]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
-				);
-			} else {
-				hacer(j, lista ? "homes" : tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes");
-			}
-		}));
+		return Comandos.con(c, (j, x) -> {
+			Consumer<Runnable> luego = Camino.luego(j);
+			d.getCompletionSuggestions(d.parse("home ", x.getSource())).thenAccept(s -> {
+				List<String> tiene = s.getList().stream().map(Suggestion::getText).toList();
+				if (tiene.isEmpty()) {
+					j.sendSystemMessage(
+						Texto.aviso("&fAún no has guardado ninguna casa. ").append(Texto.boton("&a[Establecer mi ubicación como casa]", "/casa guardar", "&7En tu parcela o fuera de la ciudad"))
+					);
+				} else {
+					luego.accept(() -> hacer(j, lista ? "homes" : tiene.contains("casa") ? "home casa" : tiene.size() == 1 ? "home " + tiene.getFirst() : "homes"));
+				}
+			});
+		});
 	}
 
 	private static CommandNode<CommandSourceStack> nodo(CommandDispatcher<CommandSourceStack> d, String nombre) {

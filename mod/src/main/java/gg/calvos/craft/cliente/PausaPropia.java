@@ -10,9 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.NowPlayingToast;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -56,10 +54,7 @@ public final class PausaPropia extends PauseScreen {
 		this.pie.clear();
 		this.volver = new BotonPropio(Clase.DORADO, "Volver al juego", null, () -> "Esc", this::onClose);
 		this.orden("perfil", "Mi perfil", "perfil", "key.calvoscraft.perfil");
-		Arrays.stream(this.minecraft.options.keyMappings).filter(k -> k.getName().equals("gui.xaero_open_map")).findFirst().ifPresent(mapa -> this.tarjetas.add(new BotonPropio(Clase.TARJETA, "Mapa", "descubre", AjustesDelJuego.tecla(mapa.getName()), () -> {
-			this.onClose();
-			KeyMapping.click(KeyMappingHelper.getBoundKeyOf(mapa));
-		})));
+		Arrays.stream(this.minecraft.options.keyMappings).filter(k -> k.getName().equals("gui.xaero_open_map")).findFirst().ifPresent(mapa -> this.tarjetas.add(new BotonPropio(Clase.TARJETA, "Mapa", "descubre", AjustesDelJuego.tecla(mapa.getName()), () -> MapaPropio.abrir(this))));
 		this.orden("amigos", "Amigos", "amigos", null);
 		this.orden("novedades", "Novedades", "novedades", "key.calvoscraft.novedades");
 		this.pantalla("Progresos", "progresos", "key.advancements", () -> new AdvancementsScreen(this.minecraft.player.connection.getAdvancements(), this));
@@ -84,7 +79,7 @@ public final class PausaPropia extends PauseScreen {
 	/** Un menú del servidor: en otro no existe, y no sale. */
 	private void orden(String orden, String nombre, String figura, String tecla) {
 		if (this.minecraft.getConnection() != null && this.minecraft.getConnection().getCommands().getRoot().getChild(orden) != null) {
-			this.tarjetas.add(new BotonPropio(Clase.TARJETA, nombre, figura, tecla == null ? SIN_TECLA : AjustesDelJuego.tecla(tecla), () -> this.minecraft.getConnection().sendCommand(orden)));
+			this.tarjetas.add(new BotonPropio(Clase.TARJETA, nombre, figura, tecla == null ? SIN_TECLA : AjustesDelJuego.tecla(tecla), () -> Pantallas.orden(Pantallas.Cual.PAUSA, orden)));
 		}
 	}
 

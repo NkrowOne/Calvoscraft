@@ -101,12 +101,28 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	/** La cabecera con el paisaje de su tema. @param cual el nombre de la escena, y su medida */
 	static void cabecera(Pintor p, float x, float y, float w, float h, String cual, int ancho, int alto) {
+		cabecera(p, x, y, w, h, cual, ancho, alto, x);
+	}
+
+	/** @param libre dónde acaban las letras: el paisaje no se cruza con ellas, asoma después poco a poco */
+	static void cabecera(Pintor p, float x, float y, float w, float h, String cual, int ancho, int alto, float libre) {
 		p.caja(x, y, w, h, 14, AZUL, AZUL2, true);
 		p.caja(x, y + h - 15, w, 15, 0, AZUL, AZUL2, true);
 		p.imagenDe("escena/brillo", x + w * .58F - 210, y - 40, 420, 200, ARGB.color(46, BARRA));
 		p.caja(x + 14, y + 1, w - 28, 1, 0, 0x40FFFFFF);
-		if (cual != null) {
-			paisaje(p, x, y, w, h, cual.indexOf('/') < 0 ? "escena/" + cual : cual, x + w - ancho, ancho, alto);
+		if (cual == null) {
+			return;
+		}
+		String escena = cual.indexOf('/') < 0 ? "escena/" + cual : cual;
+		float desde = libre + 10, sobra = x + w - desde;
+		if (desde <= x + w - ancho || libre <= x) {
+			paisaje(p, x, y, w, h, escena, x + w - ancho, ancho, alto);
+		} else if (sobra > 60) {
+			p.recortar(desde, y, sobra, h);
+			p.imagenDe(escena, x + w - ancho, y + h - alto, ancho, alto, 0xFFFFFFFF);
+			float funde = Math.min(90, sobra);
+			p.caja(desde - 2, y + 2, funde + 2, h - 2, 0, ARGB.srgbLerp((desde - x) / w, AZUL, AZUL2), ARGB.color(0, ARGB.srgbLerp((desde + funde - x) / w, AZUL, AZUL2)), true);
+			p.sinRecortar();
 		}
 	}
 
@@ -221,7 +237,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	public VentanaPropia(Screen anterior, MultiActionDialog datos, DialogConnectionAccess conexion) {
-		super(anterior, datos, conexion);
+		super(null, datos, conexion); // Al cerrarla se ve el juego. Adonde se vuelve es cosa del servidor: juego/Camino.java.
 		this.datos = datos;
 		this.marcas = Marca.leer(datos.common().title());
 		this.tinte = this.marcas.containsKey("peligro") || plano(datos.common().title()).startsWith("¿Seguro") ? Tinte.ALERTA : Tinte.por(this.marcas.get("figura"));
@@ -297,7 +313,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	public void runAction(Optional<ClickEvent> que, DialogAction despues) {
 		if (this.pedido != 0) {
 			if (que.isEmpty()) {
-				this.dejarVer();
+				this.cerrar();
 			}
 			return;
 		}
@@ -306,25 +322,37 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		super.runAction(que, espera ? DialogAction.NONE : despues);
 	}
 
+	/** Escape la cierra, aunque su botón sea el de volver. Si su botón hace otra cosa, como decir que no, también la hace. */
 	@Override
 	public void onClose() {
-		if (this.pedido != 0) {
-			this.dejarVer();
+		if (this.pedido != 0 || this.salida != null && this.salida.marcas.containsKey("volver")) {
+			this.cerrar();
 		} else {
 			super.onClose();
 		}
 	}
 
-	/** Quita la ventana y deja lo que hubiera detrás. */
-	private void dejarVer() {
-		this.minecraft.gui.setScreen(this.previousScreen());
+	/** El que le ha dado el servidor, o null. */
+	String numero() {
+		return this.marcas.get("n");
+	}
+
+	/** Al volver a ella desde otra pantalla, lo que se había pedido ya ha llegado. */
+	@Override
+	public void added() {
+		super.added();
+		this.pedido = 0;
+	}
+
+	private void cerrar() {
+		this.minecraft.gui.setScreen(null);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
 		if (this.pedido != 0 && Util.getMillis() - this.pedido > ESPERA) {
-			this.dejarVer();
+			this.cerrar();
 			return;
 		}
 		if (this.busqueda != null) {
@@ -444,14 +472,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		return true;
 	}
 
-	/** Cierra la ventana, salvo las de acceso y las que tengan algo a medio escribir. Con «Volver», la cierra del todo en vez de ir a la anterior. */
+	/** Cierra la ventana, salvo las de acceso y las que tengan algo a medio escribir. */
 	private void pulsarFuera() {
-		if (!this.shouldCloseOnEsc() || this.casillas.stream().anyMatch(c -> !c.caja.getValue().isEmpty())) {
-			return;
-		}
-		if (this.salida != null && this.salida.marcas.containsKey("volver")) {
-			this.runAction(Optional.empty(), DialogAction.CLOSE);
-		} else {
+		if (this.shouldCloseOnEsc() && this.casillas.stream().allMatch(c -> c.caja.getValue().isEmpty())) {
 			this.onClose();
 		}
 	}
@@ -593,32 +616,25 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.caja(0, 0, p.ancho, p.alto, 0, VELO);
 		String figura = this.marcas.get("figura"), maquina = this.marcas.get("maquina");
 		boolean alerta = this.tinte == Tinte.ALERTA && !this.marcas.containsKey("peligro");
-		// El paisaje, solo si no se mete debajo del nombre.
-		boolean cabePaisaje = this.tinte.escena != null && p.mide("gruesa_18", plano(this.title)) + (figura != null ? 80 : 20) < ancho - 230;
+		boolean boton = this.salida != null && !this.salidaAbajo(), volver = boton && this.salida.marcas.containsKey("volver");
+		float tx = x + 20 + (volver ? 34 : 0), cabe = ancho - 40 - (boton ? 34 : 0);
+		int ocupa = alerta || figura != null && maquina == null ? 60 : maquina != null ? 66 : 0;
+		String nombre = p.recortar("gruesa_18", plano(this.title), cabe - ocupa), placa = this.marcas.get("placa");
+		float acaba = tx + ocupa + p.mide("gruesa_18", nombre) + (placa == null ? 0 : 24 + p.mide("gruesa_13", placa));
 		marco(p, x, y, ancho, total);
-		cabecera(p, x, y, ancho, cab, cabePaisaje ? maquina != null ? "suerte/cabecera_" + maquina : this.tinte.escena + "_c" : null, Math.min(420, ancho), 52);
+		cabecera(p, x, y, ancho, cab, this.tinte.escena == null ? null : maquina != null ? "suerte/cabecera_" + maquina : this.tinte.escena + "_c", Math.min(420, ancho), 52, acaba);
 		bajoCabecera(p, x, y + cab, ancho);
-		float tx = x + 20, cabe = ancho - 40;
-		if (this.salida != null && !this.salidaAbajo()) {
-			boolean volver = this.salida.marcas.containsKey("volver");
+		if (boton) {
 			this.redondo(p, this.salida, volver ? "flecha" : "cerrar", volver ? x + 12 : x + ancho - 40, y + 12, 28);
-			tx += volver ? 34 : 0;
-			cabe -= 34;
 		}
 		if (alerta) {
 			p.imagenDe("ventana/alerta", tx - 6, y - 8, 56, 0xFFFFFFFF);
-			tx += 60;
-			cabe -= 60;
 		} else if (maquina != null) {
 			p.imagenDe("suerte/maquina_" + maquina, tx - 14, y + cab - 82, 82, 0xFFFFFFFF); // De pie en la cabecera, asomando por encima del panel.
-			tx += 66;
-			cabe -= 66;
 		} else if (figura != null) {
 			posada(p, figura, tx + 22, y + 18, 60, 0); // Asoma un poco por encima del panel.
-			tx += 60;
-			cabe -= 60;
 		}
-		String nombre = p.recortar("gruesa_18", plano(this.title), cabe), placa = this.marcas.get("placa");
+		tx += ocupa;
 		p.texto("gruesa_18", nombre, tx, y + cab / 2F + 6, 0xFFFFFFFF);
 		if (placa != null) {
 			float px = tx + p.mide("gruesa_18", nombre) + 12;
@@ -639,10 +655,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			Etiqueta.junto(p, List.of(Component.literal(this.nota)), this.panelX, der, y);
 			return;
 		}
-		// Sin sitio a los lados, en la cabecera: nunca encima de los demás botones.
+		// Sin sitio a los lados, en la cabecera, a la derecha del título: nunca encima de los demás botones.
 		Parrafo t = new Parrafo(p, Component.literal(this.nota), this.panelW - 60);
-		float w = t.ancho() + 24, h = t.alto() + 12, x = this.panelX + (this.panelW - w) / 2;
-		y = Math.max(6, this.panelY + 46 - h);
+		boolean aspa = this.salida != null && !this.salidaAbajo() && !this.salida.marcas.containsKey("volver");
+		float w = t.ancho() + 24, h = t.alto() + 12, x = Math.max(this.panelX + 14, der - w - (aspa ? 50 : 14));
+		y = Math.max(6, this.panelY + Math.min(26 - h / 2, 46 - h));
 		Etiqueta.caja(p, x, y, w, h);
 		t.pintar(p, x + 12, y + 5, w);
 	}
@@ -750,8 +767,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					if (filas.size() > 3) {
 						l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 3));
 					}
-				} else if (q.containsKey("vista")) {
-					l.add(new TableroPremios(q.get("vista"), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
+				} else if (q.containsKey("vista") || q.containsKey("maqueta") && TableroPremios.MAQUETAS.contains(q.get("maqueta"))) {
+					l.add(new TableroPremios(q.getOrDefault("maqueta", q.get("vista")), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
 				} else if (q.containsKey("tabla")) {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
 				} else if (q.containsKey("cartel")) {

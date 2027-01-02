@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import net.minecraft.core.Holder;
@@ -195,8 +196,11 @@ public final class Ventanas {
 
 	/** Los premios de una máquina grande del Casino: con el modpack, dentro de la máquina en pequeño (cliente/TableroPremios); sin él, la tabla. @param datos lo que no está en la tabla, como «clave=valor» */
 	static DialogBody vista(String cual, String datos, DialogBody tabla) {
-		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), "vista=" + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
+		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), (VISTAS.contains(cual) ? "vista=" : "maqueta=") + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
 	}
+
+	/** Las que dibujaba el modpack de la 2.3, que falla con cualquier otra «vista». Las demás van en «maqueta», y quien no conozca alguna ve la tabla. */
+	private static final Set<String> VISTAS = Set.of("mega", "veta", "caida");
 
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
@@ -308,22 +312,32 @@ public final class Ventanas {
 	static void abrir(
 		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {
-		if (salida != null && salida.button().label().getString().equals("Volver")) {
-			salida = con(salida, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
-		}
-		if (salida != null && salida.action().isEmpty() && salida.button().label().getString().equals("Cerrar") && Perfil.camino(j)) {
-			salida = con(boton("Volver", null, salida.button().width(), orden("/perfil volver")), "volver");
+		Camino.Paso paso = Camino.ventana(j, titulo.getString(), q -> abrir(q, titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas));
+		List<ActionButton> suyos = botones.stream().map(b -> Camino.salida(paso, b)).toList();
+		ActionButton sale = Camino.salida(paso, salida, suyos);
+		if (sale != null && sale.button().label().getString().equals("Volver")) {
+			sale = con(sale, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
 		}
 		String figura = Titulos.de(titulo.getString());
-		if (figura != null) {
-			titulo = Marca.poner(titulo.copy(), "figura=" + figura);
-		}
+		Component suyo = figura == null ? titulo : Marca.poner(titulo.copy(), "figura=" + figura);
 		if (Formularios.usa(j)) {
-			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
+			Formularios.ventana(j, paso, suyo, cerrable, cuerpo, campos, suyos, sale);
 			return;
 		}
 		if (Modpack.de(j) == Modpack.Estado.NO) {
-			botones = botones.stream().map(Ventanas::escrita).toList();
+			suyos = suyos.stream().map(Ventanas::escrita).toList();
+		}
+		enviar(
+			j, Marca.poner(suyo.copy(), "n=" + paso.numero), cerrable, despues, cuerpo.stream().map(c -> Camino.marcar(paso, c)).toList(), campos, suyos.stream().map(b -> Camino.marcar(paso, b)).toList(),
+			sale == null ? null : Camino.marcar(paso, sale), columnas
+		);
+	}
+
+	private static void enviar(
+		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
+	) {
+		if (j.containerMenu != j.inventoryMenu) {
+			j.closeContainer(); // Si su juego creyera que sigue abierto, no atendería los clics en el inventario.
 		}
 		Dialog dibujada = VentanaDibujada.usa(j) ? VentanaDibujada.de(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas) : null;
 		if (dibujada != null) {

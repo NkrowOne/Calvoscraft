@@ -20,6 +20,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
@@ -455,7 +456,7 @@ public final class Recipiente {
 		int lado = this.compacta ? 32 : 44;
 		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
 		Pieza rango = Estacion.RANGO.equals(frase) || Estacion.SIN_RANGO.equals(frase) ? PanelVestidor.rango() : null;
-		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
+		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - (this.coleccion() ? 2 * (ANCHO_RECETAS + 4) : 0) - 2 * this.estacion.reserva(this);
 		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, rango == null || !rango.suya() ? frase : frase + rango.nombre(), letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		String figura = this.estacion.figura(this);
@@ -519,6 +520,18 @@ public final class Recipiente {
 		return null;
 	}
 
+	/** El acceso a «Mi colección», en el inventario y al lado de las recetas. @return si se ve */
+	private boolean coleccion() {
+		for (GuiEventListener l : this.pantalla.children()) {
+			if (l instanceof Coleccion b) {
+				b.visible = PanelVestidor.hay((InventoryScreen) this.pantalla);
+				b.setRectangle(ANCHO_RECETAS, ALTO_RECETAS, izquierda(this.pantalla) + this.ancho() - 7 - 2 * ANCHO_RECETAS - 4, arriba(this.pantalla) + Math.round(this.arriba + (this.cabecera() - ALTO_RECETAS) / 2F));
+				return b.visible;
+			}
+		}
+		return false;
+	}
+
 	private void botonRecetas(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean encima) {
 		Pintor q = Pintor.enPuntos(g);
 		boton(q, "libro", 2 * x, 2 * y, 2 * w, 2 * h, this.tinte, encima);
@@ -530,6 +543,9 @@ public final class Recipiente {
 
 	/** Las que no traen de serie el botón de las recetas lo llevan en el mismo sitio, y abre las suyas. */
 	static void botones(Screen s, boolean jei) {
+		if (s instanceof InventoryScreen && lleva(s)) {
+			Screens.getWidgets(s).add(new Coleccion(puesto));
+		}
 		if (jei && conBoton(s)) {
 			Screens.getWidgets(s).add(new Recetas(puesto));
 		} else if (lleva(s) && puesto.recetas() instanceof ImageButton b) {
@@ -575,24 +591,63 @@ public final class Recipiente {
 		}
 	}
 
+	private static final class Coleccion extends AbstractButton {
+		private final Recipiente de;
+
+		Coleccion(Recipiente de) {
+			super(0, 0, ANCHO_RECETAS, ALTO_RECETAS, Component.literal("Mi colección"));
+			this.de = de;
+			this.visible = false;
+			this.setTooltip(Tooltip.create(this.getMessage()));
+		}
+
+		@Override
+		protected void extractContents(GuiGraphicsExtractor g, int raton, int altura, float a) {
+			Pintor q = Pintor.enPuntos(g);
+			boton(q, "coleccion", 2 * this.getX(), 2 * this.getY(), 2 * this.getWidth(), 2 * this.getHeight(), this.de.tinte, this.isHovered());
+			q.fin();
+		}
+
+		@Override
+		public void onPress(InputWithModifiers i) {
+			this.de.pantalla.setFocused(null);
+			Pantallas.orden(Pantallas.Cual.INVENTARIO, "perfil coleccion");
+		}
+
+		@Override
+		protected void updateWidgetNarration(NarrationElementOutput o) {
+			this.defaultButtonNarrationText(o);
+		}
+	}
+
 	/** Lo que mide el botón de cerrar y lo que se separa del borde, como en «Mi perfil». */
 	private static final int CERRAR = 14, AIRE_CERRAR = 6;
 	/** Lo que le quita a la frase de la cabecera, en unidades. */
 	static final int SIN_CERRAR = 2 * (CERRAR + AIRE_CERRAR) + 8;
 
-	/** Cierra los progresos y las interacciones sociales: el «Hecho» de Minecraft quedaba suelto, debajo de la ventana. */
+	/** Cierra los progresos y las interacciones sociales: el «Hecho» de Minecraft quedaba suelto, debajo de la ventana. Si se abrieron desde otra pantalla, regresa a ella: es una flecha, a la izquierda. */
 	static final class Cerrar extends AbstractButton {
 		private final Screen de;
+		private final boolean vuelve;
 
-		Cerrar(Screen de) {
-			super(0, 0, CERRAR, CERRAR, Component.literal("Cerrar"));
+		Cerrar(Screen de, boolean vuelve) {
+			super(0, 0, CERRAR, CERRAR, Component.literal(vuelve ? "Volver" : "Cerrar"));
 			this.de = de;
-			this.setTooltip(Tooltip.create(Component.literal("Cerrar")));
+			this.vuelve = vuelve;
+			this.setTooltip(Tooltip.create(this.getMessage()));
 		}
 
-		/** @param derecha el borde derecho de la ventana, y el de arriba */
-		void colocar(int derecha, int arriba) {
-			this.setPosition(derecha - AIRE_CERRAR - CERRAR, arriba + AIRE_CERRAR);
+		void colocar(int izquierda, int ancho, int arriba) {
+			this.setPosition(this.vuelve ? izquierda + AIRE_CERRAR : izquierda + ancho - AIRE_CERRAR - CERRAR, arriba + AIRE_CERRAR);
+		}
+
+		/** Lo que queda libre a cada lado de la cabecera, en unidades. @param margen el de la ventana */
+		float izquierda(float margen) {
+			return this.vuelve ? SIN_CERRAR : margen;
+		}
+
+		float derecha(float margen) {
+			return this.vuelve ? margen : SIN_CERRAR;
 		}
 
 		@Override
@@ -602,7 +657,7 @@ public final class Recipiente {
 			boolean sobre = this.isHoveredOrFocused();
 			p.caja(x, y, lado, lado, 8, sobre ? 0xB0081024 : 0x70081024);
 			p.borde(x, y, lado, lado, 8, 1, sobre ? 0x90FFFFFF : 0x40FFFFFF);
-			p.icono("cerrar", x + lado / 2, y + lado / 2, 14, BLANCO);
+			p.icono(this.vuelve ? "flecha" : "cerrar", x + lado / 2, y + lado / 2, 14, BLANCO);
 			p.fin();
 		}
 

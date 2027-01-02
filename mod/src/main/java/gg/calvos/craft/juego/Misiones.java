@@ -174,8 +174,6 @@ public final class Misiones {
 		int visto = -1;
 		Vec3 sitio;
 		boolean lista;
-		/** Ha pedido empezar un encargo con perseguidores: falta que acepte la tarjeta que lo explica. */
-		boolean citado;
 	}
 
 	private static final JsonObject DATOS = Boceto.json("misiones.json");
@@ -521,7 +519,6 @@ public final class Misiones {
 	static void correr(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
 		if (p != null && p.acosan != null) {
-			marcha(j).citado = true;
 			Lance.ofrecer(j, p);
 			return;
 		}
@@ -556,9 +553,13 @@ public final class Misiones {
 		Seguimiento.avisar(j);
 	}
 
+	/** El encargo con perseguidores se ha cancelado: no corre hasta que se acepte otra vez. */
+	static void parar(ServerPlayer j) {
+		marcha(j).limite = 0;
+	}
+
 	static void fallar(ServerPlayer j, String motivo) {
 		marcha(j).limite = 0;
-		marcha(j).citado = false;
 		Lance.salir(j.getUUID());
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
 		avisar(j, "&c" + motivo + " &fHabla con " + corto(activa(j.getUUID())) + " para volver a intentarlo");
@@ -856,7 +857,7 @@ public final class Misiones {
 		Marcha m = marcha(j);
 		if (p.conPrisa()) {
 			if (m.limite == 0) {
-				if (m.citado) {
+				if (p.acosan != null) {
 					Lance.mirar(j, p);
 				}
 				return;
@@ -929,7 +930,7 @@ public final class Misiones {
 	}
 
 	public static void salir(ServerPlayer j) {
-		Lance.salir(j.getUUID());
+		Lance.desconecta(j.getUUID());
 		if (MARCHAS.remove(j.getUUID()) != null && activa(j.getUUID()) != null) {
 			Parcelas.cambiar(j.getUUID(), c -> { });
 		}

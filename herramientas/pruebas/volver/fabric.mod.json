@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "prueba_volver",
+	"version": "1",
+	"name": "Prueba de «Volver»",
+	"environment": "server",
+	"entrypoints": {"main": ["gg.calvos.craft.juego.PruebaVolver"]},
+	"depends": {"calvoscraft": "*"}
+}
