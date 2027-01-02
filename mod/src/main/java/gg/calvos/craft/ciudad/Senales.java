@@ -8,7 +8,9 @@ import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import eu.pb4.polymer.virtualentity.api.elements.SimpleEntityElement;
 import gg.calvos.craft.CalvosCraft;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -46,6 +49,8 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 	/** Primera mitad del identificador de los que ven los de Bedrock; la otra es el puesto en la lista, desde 1. */
 	private static final long MARCA = 0x63616C766F730001L;
 	private static final Map<BlockPos, Cartel> SITIOS = new HashMap<>();
+	/** Lo que ocupan los planos: no tienen bloques detrás, pero lo que hay al otro lado no se ve. */
+	private static final List<AABB> PLANOS = new ArrayList<>();
 	/** El barrio que dice el pilar de cada parcela, por su número. */
 	private static final Map<Integer, String> BARRIOS = new HashMap<>();
 
@@ -73,6 +78,10 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 				BARRIOS.put(o.get("numero").getAsInt(), o.get("barrio").getAsString());
 			}
 			String modelo = "senal/" + o.get("n").getAsString();
+			if (o.has("giro")) {
+				boolean aLoAncho = o.get("giro").getAsInt() % 180 == 0;
+				PLANOS.add(AABB.ofSize(new Vec3(o.get("cx").getAsDouble(), pos.getY() + 2.7, o.get("cz").getAsDouble()), aLoAncho ? 3.5 : 0.2, 4.4, aLoAncho ? 0.2 : 3.5));
+			}
 			SITIOS.put(pos, o.has("giro")
 				? new Cartel(i + 1, modelo, new Vec3(o.get("cx").getAsDouble() - pos.getX() - 0.5, -0.5, o.get("cz").getAsDouble() - pos.getZ() - 0.5), o.get("giro").getAsFloat(), 2.5F, 2, 0, 46, 1.2F)
 				: o.has("hojas")
@@ -84,6 +93,16 @@ public final class Senales extends Block implements PolymerBlock, BlockWithEleme
 	/** El barrio de esa parcela: norte, sur, este u oeste. */
 	public static String barrio(int parcela) {
 		return BARRIOS.get(parcela);
+	}
+
+	/** Si hay un plano entre esos dos puntos. */
+	static boolean tapa(Vec3 de, Vec3 a) {
+		for (AABB p : PLANOS) {
+			if (p.clip(de, a).isPresent()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Cuál es el que ve un jugador de Bedrock, o 0 si esa entidad no es un cartel. */

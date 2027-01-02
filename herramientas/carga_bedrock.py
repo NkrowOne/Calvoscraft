@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from muerte_bedrock import rotulo
 from ventanas_bedrock import UI, en
 
-ANCHO, ALTO, RUEDA, CABINAS, GIROS = 640, 112, 72, 12, 16
+ANCHO, ALTO, ALTO_CIELO, RUEDA, CABINAS, GIROS = 640, 112, 360, 72, 12, 16
 #: Las posturas de la noria hasta que las cabinas, de dos colores, vuelven a caer en el mismo sitio.
 POSTURAS = 2 * GIROS
 COLORES = {"dia": [(255, 201, 51), (127, 227, 255)], "noche": [(191, 151, 38), (95, 170, 191)]}
@@ -24,23 +24,31 @@ def azar(i, dato):
 
 
 def pinta_cielo(momento):
-    """El degradado, con las estrellas y la luna o el sol, a un punto por punto del dibujo."""
-    alto = 360
-    im = Image.new("RGB", (ANCHO, alto))
-    d = ImageDraw.Draw(im, "RGBA")
+    im = Image.new("RGB", (4, ALTO_CIELO))
+    d = ImageDraw.Draw(im)
     de, a = CIELO[momento]
-    for y in range(alto):
-        k = y / (alto - 1)
-        d.line((0, y, ANCHO, y), tuple(round(p + (q - p) * k) for p, q in zip(de, a)))
+    for y in range(ALTO_CIELO):
+        k = y / (ALTO_CIELO - 1)
+        d.line((0, y, 4, y), tuple(round(p + (q - p) * k) for p, q in zip(de, a)))
+    return im
+
+
+def pinta_astros(momento):
+    """Las estrellas y la luna, o el sol. Aparte del cielo, que se estira a lo que mida la pantalla: esto no puede deformarse."""
+    im = Image.new("RGBA", (ANCHO, ALTO_CIELO), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
     dia = momento == "dia"
     if not dia:
         for i in range(90):
-            x, y = int(azar(i, 1) * ANCHO), int(azar(i, 2) * alto * 0.62)
+            x, y = int(azar(i, 1) * ANCHO), int(azar(i, 2) * ALTO_CIELO * 0.62)
             d.point((x, y), (*((255, 233, 168) if i % 5 == 0 else (223, 232, 248)), round(255 * (0.35 + 0.5 * azar(i, 3)))))
     cx, cy = round(ANCHO * 0.86), 62
-    for i in range(3):
+    for i in range(3):  # El resplandor, a capas.
         r = 9 + (3 - i) * 5
-        d.rectangle((cx - r, cy - r, cx + r - 1, cy + r - 1), (*((255, 226, 122) if dia else (157, 185, 238)), round(255 * (0.05 + 0.03 * i))))
+        halo = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(halo).rectangle((cx - r, cy - r, cx + r - 1, cy + r - 1), (*((255, 226, 122) if dia else (157, 185, 238)), round(255 * (0.05 + 0.03 * i))))
+        im = Image.alpha_composite(im, halo)
+    d = ImageDraw.Draw(im)
     d.rectangle((cx - 9, cy - 9, cx + 8, cy + 8), (255, 217, 94) if dia else (185, 200, 230))
     d.rectangle((cx - 7, cy - 7, cx + 6, cy + 6), (255, 243, 196) if dia else (232, 238, 250))
     if not dia:
@@ -81,6 +89,7 @@ def dibujos(bedrock, recursos):
     destino.mkdir(parents=True, exist_ok=True)
     for momento in CIELO:
         pinta_cielo(momento).save(destino / f"cielo_{momento}.png", optimize=True)
+        pinta_astros(momento).save(destino / f"astros_{momento}.png", optimize=True)
         pinta_nubes(momento).save(destino / f"nubes_{momento}.png", optimize=True)
         pinta_noria(momento, origen).save(destino / f"noria_{momento}.png", optimize=True)
         ciudad = Image.open(origen / f"{momento}.png").convert("RGBA")
@@ -100,9 +109,10 @@ def dibujo(nombre, tam, **mas):
 
 def fondo(momento):
     return {"type": "panel", "size": ["100%", "100%"], "controls": [
-        {"cielo": dibujo(f"cielo_{momento}", ["100%", "100%"], layer=0)},
-        {"nubes": dibujo(f"nubes_{momento}", ["100%", "21.875%x"], **{**en("top_middle"), "offset": "@progress.calvos_nubes"}, layer=1)},
-        {"ciudad": {"type": "panel", "size": ["100%", f"{100 * ALTO / ANCHO}%x"], **en("bottom_middle"), "layer": 2, "controls": [
+        {"cielo": dibujo(f"cielo_{momento}", ["100%", "100%"], keep_ratio=False, layer=0)},
+        {"astros": dibujo(f"astros_{momento}", ["100%", "56.25%x"], **en("top_middle"), layer=1)},
+        {"nubes": dibujo(f"nubes_{momento}", ["100%", "21.875%x"], **{**en("top_middle"), "offset": "@progress.calvos_nubes"}, layer=2)},
+        {"ciudad": {"type": "panel", "size": ["100%", f"{100 * ALTO / ANCHO}%x"], **en("bottom_middle"), "layer": 3, "controls": [
             {"lejos": dibujo(f"lejos_{momento}", ["100%", "100%"], layer=0)},
             {"noria": dibujo(f"noria_{momento}", [f"{100 * RUEDA / ANCHO}%", f"{100 * RUEDA / ALTO:.3f}%"], **en("center", 0, "5.357%"), layer=1, uv="@progress.calvos_noria", uv_size=[RUEDA, RUEDA])},
             {"cerca": dibujo(f"cerca_{momento}", ["100%", "100%"], layer=2)},
@@ -112,15 +122,15 @@ def fondo(momento):
 
 def contenido(momento):
     carril, alfa = ([0.06, 0.18, 0.4], 0.4) if momento == "dia" else ([0.72, 0.78, 0.89], 0.28)
-    return {"type": "panel", "size": ["100%", "100%"], "layer": 3, "controls": [
+    return {"type": "panel", "size": ["100%", "100%"], "layer": 8, "controls": [
         {"datos@progress.mobile_data_icon": {}},
-        {"logo": dibujo("logo", ["54%", "21.75%x"], **en("top_middle", 0, "24%"), layer=2)},
-        {"linea": {"type": "panel", "size": [120, 2], **en("center", 0, "9%"), "layer": 2, "controls": [
+        {"logo": dibujo("logo", ["54%", "21.75%x"], **en("top_middle", 0, "19%"), layer=2)},
+        {"linea": {"type": "panel", "size": [120, 2], **en("center", 0, "3%"), "layer": 2, "controls": [
             {"carril": {"type": "image", "texture": "textures/ui/White", "color": carril, "alpha": alfa, "size": ["100%", "100%"], "layer": 0}},
             {"oro": {"type": "image", "texture": "textures/ui/White", "color": [1.0, 0.79, 0.2], "size": [36, "100%"], "anchor_from": "left_middle", "anchor_to": "left_middle", "offset": "@progress.calvos_va", "layer": 1}},
         ]}},
-        {"espera": rotulo("Cargando el mundo", [1, 1, 1], **{**en("center", 0, "15%"), "shadow": True})},
-        {"boton": {"type": "panel", "size": [110, 26], **en("center", 0, "27%"), "layer": 4, "controls": [{"cancelar@progress.cancel_button": {"size": ["100%", "100%"]}}]}},
+        {"espera": rotulo("Cargando el mundo", [1, 1, 1], **{**en("center", 0, "9%"), "shadow": True})},
+        {"boton": {"type": "panel", "size": [110, 24], **en("center", 0, "20%"), "layer": 4, "controls": [{"cancelar@progress.cancel_button": {"size": ["100%", "100%"]}}]}},
         {"avisos@progress.popup_dialog_factory": {}},
     ]}
 
