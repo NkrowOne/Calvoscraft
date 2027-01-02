@@ -70,10 +70,17 @@ public final class MenuInmobiliaria extends Compras {
 		abrir(j, null, frase.isEmpty() ? null : frase);
 	}
 
-	/** La ficha de esa parcela. */
+	/** La ficha de esa parcela. El precio de la suya se cambia desde cualquier sitio. */
 	static void ver(ServerPlayer j, Plano.Parcela p) {
 		Parcelas.Titulo t = Parcelas.titulo(p.id());
 		boolean suya = t != null && t.dueno.equals(j.getUUID()) && p.tamano() != Plano.Tamano.PEQUENA;
+		if (suya && !Mostrador.aMano(j, "inmobiliaria")) {
+			Ventanas.vender(j, p, null);
+			return;
+		}
+		if (!Mostrador.atiende(j, "inmobiliaria")) {
+			return;
+		}
 		if (suya || Inmobiliaria.precio(p) > 0) {
 			abrir(j, p, null);
 		} else {

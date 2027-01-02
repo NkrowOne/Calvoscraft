@@ -325,8 +325,9 @@ public final class Seguimiento {
 		if (Lance.ofrecida(j)) {
 			return new Meta(v + "ofrecida", "&e" + corto + " &8· &fAcepta la prueba para empezar", null, null, 1, BossEvent.BossBarColor.WHITE, false);
 		}
-		if (Misiones.parado(j)) {
-			return new Meta(v + "parado", cabeza + "Habla con " + corto + " para empezar", Lugares.quien(v), Indicacion.vecino(v), 0, BossEvent.BossBarColor.WHITE, false);
+		if (Misiones.parado(j) || p.accion() && Lance.de(j) == null) {
+			String quien = Misiones.conQuien(j);
+			return new Meta(v + "parado", cabeza + "Habla con " + Misiones.corto(quien) + " para empezar", Lugares.quien(quien), Indicacion.vecino(quien), 0, BossEvent.BossBarColor.WHITE, false);
 		}
 		int lleva = Misiones.llevo(j), quedan = Misiones.segundos(j);
 		String clave = v + Parcelas.cuenta(id).paso + "/" + lleva;
@@ -384,15 +385,9 @@ public final class Seguimiento {
 			}
 			case "atrapa", "espanta", "golpea", "recoge", "torea", "vuela" -> {
 				Lance l = Lance.de(j);
-				if (l != null) {
-					texto += " &e" + lleva + " de " + p.n;
-					sitio = l.rumbo();
-					clave += "/" + l.vidas;
-				} else {
-					sitio = Lance.sitio(j, p);
-					icono = p.sitio != null ? Indicacion.sitio(p.sitio) : Indicacion.vecino(v);
-					marca = true;
-				}
+				texto += " &e" + lleva + " de " + p.n;
+				sitio = l.rumbo();
+				clave += "/" + l.vidas;
 			}
 			case "mira" -> texto = p.a.equals("luna") && !Lugares.deNoche(j) ? "Espera a que anochezca" : lleva > 0 ? texto + " &e" + lleva + " de " + p.n + " s" : texto;
 			default -> texto += " &e" + lleva + " de " + p.n + p.unidad;

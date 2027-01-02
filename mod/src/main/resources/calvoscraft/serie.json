@@ -85,7 +85,7 @@
 			"ofrece": "¡Hoy cazamos a quien hace los favores! ¿Vienes?",
 			"pide": "Toño ha dejado una silla rota en la plaza para cazar a quien hace favores a escondidas. ¡Que no se la coman las cabras y, después, a correr!",
 			"pasos": [
-				{"tipo": "espanta", "que": "Defiende la silla junto a la fuente", "grito": "&e&l¡La silla no!", "n": 10, "sitio": "FUENTE", "bicho": "goat", "talla": 0.9, "bloque": "minecraft:spruce_stairs"},
+				{"tipo": "espanta", "que": "Defiende la silla junto a la fuente", "avisa": "fermin", "cuenta": "Esa silla la ha puesto aquí Toño, y las cabras ya le han echado el ojo. Si se la comen, luego vienen a por la mía.", "grito": "&e&l¡La silla no!", "n": 10, "bicho": "goat", "talla": 0.9, "bloque": "minecraft:spruce_stairs"},
 				{"tipo": "carrera", "que": "Persigue a la sombra", "sitios": ["FUENTE", "MUSICALVOS"], "tramos": ["Persigue a la sombra hasta la fuente", "Persigue a la sombra hasta Musicalvos"], "segundos": 65}
 			],
 			"despues": "¡Se nos han escapado! ¡Tres sombras, y una corría en zapatillas de casa! Pero mira la silla: anoche tenía tres patas y ahora tiene siete. Una es un remo. Otra, una barra de pan. Otra pesa ocho kilos y esa, eh, no sé de quién es. ¡Esto no lo ha hecho una persona, lo ha hecho medio barrio! Y fíjate en la última pata: le están saliendo hojas. Remedios lleva toda la mañana silbando y mirando al suelo."

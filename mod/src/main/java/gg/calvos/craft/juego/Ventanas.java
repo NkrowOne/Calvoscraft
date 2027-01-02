@@ -547,6 +547,10 @@ public final class Ventanas {
 		int ahora = Parcelas.titulo(p.id()).venta, oficial = p.tamano().precio, min = Inmobiliaria.minimo(j, p.tamano()), max = Inmobiliaria.maximo(j, p.tamano());
 		boolean fijo = min == max;
 		String poner = ahora > 0 ? "&a&lCambiar el precio" : "&a&lPoner en venta";
+		List<ActionButton> botones = new ArrayList<>(List.of(fijo ? boton(poner, null, 220, orden("/inmobiliaria vender " + p.id() + " " + max)) : boton(poner, null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))));
+		if (ahora > 0) {
+			botones.add(boton("&cRetirar de la venta", "&7Seguirá siendo tuya", 220, orden("/inmobiliaria retirar " + p.id())));
+		}
 		abrir(
 			j, "&l" + (ahora > 0 ? "Cambiar el precio" : "Vender la parcela " + p.id()), true, DialogAction.CLOSE,
 			List.of(
@@ -555,7 +559,7 @@ public final class Ventanas {
 				texto("&fRecibirás el " + (100 - Inmobiliaria.COMISION) + " % cuando alguien la compre. Hasta entonces sigue siendo tuya y puedes retirarla de la venta.\n&cAl venderse se eliminará todo su contenido&f, incluidos los cofres.")
 			),
 			fijo ? List.of() : List.of(campo("precio", "Monedas", 12)),
-			List.of(fijo ? boton(poner, null, 220, orden("/inmobiliaria vender " + p.id() + " " + max)) : boton(poner, null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
+			botones,
 			boton("Cancelar", null, 100, null), 1
 		);
 	}
@@ -745,7 +749,7 @@ public final class Ventanas {
 			}
 			if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
-				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
+				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", Mostrador.aMano(j, "inmobiliaria") ? "&7Consulta sus datos y cómprala" : "&7Te indica el camino hasta la Inmobiliaria", 220, orden("/inmobiliaria ver " + p.id())));
 			}
 		}
 		if (Paseo.aCuantos(p) != null) {
