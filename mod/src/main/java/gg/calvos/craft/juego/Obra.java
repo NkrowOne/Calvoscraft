@@ -117,7 +117,7 @@ public final class Obra {
 			return new Estado(
 				j.experienceLevel, j.experienceProgress, j.totalExperience, j.getHealth(), j.getFoodData().getFoodLevel(), j.getFoodData().getSaturationLevel(),
 				j.getActiveEffects().stream().map(MobEffectInstance::new).toList(),
-				IntStream.range(0, lleva.getContainerSize()).filter(i -> !lleva.getItem(i).isEmpty() && !Prueba.es(lleva.getItem(i))).mapToObj(i -> new ItemStackWithSlot(i, lleva.getItem(i).copy())).toList()
+				IntStream.range(0, lleva.getContainerSize()).filter(i -> !lleva.getItem(i).isEmpty() && !Prueba.es(lleva.getItem(i)) && !Muestrario.es(lleva.getItem(i))).mapToObj(i -> new ItemStackWithSlot(i, lleva.getItem(i).copy())).toList()
 			);
 		}
 
@@ -502,6 +502,7 @@ public final class Obra {
 			BaulMorado.abrir(j.level(), p);
 		}
 		j.sendSystemMessage(Texto.de("&a&lModo creativo &7· &f" + (antes.vacio() ? "Salta dos veces para volar" : "Tu inventario está guardado en el baúl")), true);
+		Muestrario.empezar(j);
 	}
 
 	/** @return si tenía algo guardado */
@@ -538,9 +539,12 @@ public final class Obra {
 	}
 
 	static void salir(ServerPlayer j) {
-		boolean devuelto = terminar(j);
+		boolean copias = Muestrario.lleva(j), devuelto = terminar(j);
 		LEJOS.remove(j.getUUID());
 		j.sendSystemMessage(Texto.de("&e&lSupervivencia &7· &f" + (devuelto ? "Has recuperado tu inventario" : "Has salido del modo creativo")), true);
+		if (copias) {
+			Muestrario.retiradas(j, devuelto);
+		}
 		if (Baul.hayPremios(j)) {
 			j.sendSystemMessage(Baul.aviso(j, "Los objetos recibidos mientras construías están"));
 		}

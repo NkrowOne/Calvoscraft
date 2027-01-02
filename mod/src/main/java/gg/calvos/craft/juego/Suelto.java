@@ -84,6 +84,11 @@ public abstract class Suelto {
 	/** Dónde está, para saber si su dueño se ha alejado. */
 	protected abstract Vec3 donde();
 
+	/** Si algo suyo se ha quitado solo, porque se ha descargado su zona. */
+	protected boolean perdido() {
+		return this.piezas.stream().anyMatch(Maqueta::perdida);
+	}
+
 	/** Otro clic con el mismo juguete. @return si ha hecho algo; si no, se recoge */
 	protected boolean clic() {
 		return false;
@@ -203,7 +208,7 @@ public abstract class Suelto {
 		if (this.t % 5 == 0 && !this.lleva()) {
 			return this.j.getInventory().contains(Feria.es(this.objeto)) ? vuelve : "&fHas recogido: &e" + this.objeto.nombre(); // Lo ha guardado en otra parte.
 		}
-		return this.t >= DURA || Combate.enCombate(this.j) || this.piezas.stream().anyMatch(Maqueta::perdida) ? vuelve : null;
+		return this.t >= DURA || Combate.enCombate(this.j) || this.perdido() ? vuelve : null;
 	}
 
 	/** Lo recoge y lo dice. */

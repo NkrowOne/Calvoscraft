@@ -115,9 +115,9 @@ final class Titulos {
 			case Paqueteria.TITULO, Paqueteria.ENVIOS, Paqueteria.ENVIAR -> Paqueteria.FIGURA;
 			case "Mis parcelas", "Parcelas", "Parcelas con dueño", Permisos.TITULO, Permisos.BUSCAR, Ambientes.TITULO, MenuPaseo.TITULO -> "parcela";
 			case "Poner en venta", "Cambiar el precio" -> "venta";
-			case "Tragaperras", "El bote", "Megaloot", "La Veta", "La Caída", "Cómo conseguir monedas", "Monedas", MenuEnvios.MONEDAS, MenuMonedas.TITULO -> "monedas";
+			case "Tragaperras", "El bote", "Megaloot", "La Veta", "La Caída", "El Cohete", "La Torre", "La Garra", "Cómo conseguir monedas", "Monedas", MenuEnvios.MONEDAS, MenuMonedas.TITULO -> "monedas";
 			case "Veintiuna" -> "veintiuna";
-			case "Ruleta", "Rueda de la suerte" -> "ruleta";
+			case "Ruleta", "Rueda de la suerte", Barra.TITULO -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
 			case Contrarreloj.NOMBRE -> Contrarreloj.FIGURA;
 			case "Bazar" -> "bazar";

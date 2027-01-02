@@ -149,6 +149,7 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
 		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
+		leer("/calvoscraft/iconos_auras.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		for (String disco : List.of("cat", "blocks", "otherside", "far", "mall", "chirp")) {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
@@ -156,6 +157,9 @@ public final class Formularios {
 		IMAGENES.put("player_head", "ui/icon_steve");
 		for (String copa : List.of("atardecer", "marea", "menta", "rubi")) {
 			IMAGENES.put("calvoscraft:fiesta/copa_" + copa, "ui/calvos/copa-" + copa);
+		}
+		for (String cosa : List.of("cana", "vino", "sidra", "ron", "whisky", "orujo", "aceitunas", "bravas", "croquetas", "tortilla", "agua")) {
+			IMAGENES.put("calvoscraft:barra/" + cosa, "ui/calvos/barra-" + cosa);
 		}
 		for (String plano : List.of("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo")) {
 			IMAGENES.put("calvoscraft:fiesta/" + plano, "ui/calvos/fiesta-" + plano.replace('_', '-'));
@@ -176,7 +180,7 @@ public final class Formularios {
 		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
 			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
 		}
-		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
+		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery", "dnt", "mns", "nullscape")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
 	}
@@ -331,6 +335,10 @@ public final class Formularios {
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
 		// El punto medio sale en Bedrock como una raya descolocada, y con el redondo el juego cambia la letra del texto entero.
 		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-');
+	}
+
+	static String texto(UUID quien, Component c) {
+		return texto(quien, c, false);
 	}
 
 	static String texto(ServerPlayer j, Component c) {

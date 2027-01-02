@@ -38,13 +38,19 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	private record Dibujo(ItemStack objeto, float baja, String colgado) {
 	}
 
-	private record Preparado(ItemStackRenderState estado, float baja, String colgado) {
+	/** @param viva nula si es un objeto */
+	private record Preparado(ItemStackRenderState estado, CriaturaPuesta viva, float baja, String colgado) {
 	}
+
+	/** Lo que está vivo, y qué figura es. */
+	private static final Map<String, String> VIVAS = Map.of("arma/buho", "buho", Espalda.DISFRAZ, "dinosaurio");
+	/** Lo que abulta la ropa por encima del hombro, en puntos del dibujo. */
+	private static final float MANGA = 0.25F;
 
 	/** La luz más alta: con ella no se oscurece. */
 	private static final int ENCENDIDO = 0xF000F0;
-	/** Del cuello a los pies, en bloques del dibujo. */
-	private static final float PIES = 1.5F;
+	/** Lo que baja el dibujo de un jugador al agacharse, en sus bloques: el disfraz sigue con los pies en el suelo. */
+	private static final float AGACHADO = 2 / 16F / 0.9375F;
 	private static final RenderStateDataKey<Preparado> CLAVE = RenderStateDataKey.create(() -> "calvoscraft:espalda");
 	private static Map<UUID, Dibujo> puestas = Map.of();
 
@@ -58,6 +64,7 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 				ayuda.register(new CapaEspalda(a));
 			}
 		});
+		CriaturaPuesta.registrar();
 	}
 
 	static void recibir(List<Puesta> nuevas) {
@@ -66,6 +73,19 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 			m.put(p.quien(), dibujo(p));
 		}
 		puestas = m;
+		CriaturaPuesta.olvidar(m.keySet());
+	}
+
+	/** Lo que lleva puesto alguien hace algo una vez. Puede llegar antes que el aviso de que lo lleva. */
+	static void gesto(UUID quien, String modelo, String gesto) {
+		String figura = VIVAS.get(modelo);
+		if (figura != null) {
+			try {
+				CriaturaPuesta.de(quien, figura).pedir(gesto);
+			} catch (IllegalArgumentException e) {
+				CalvosCraft.LOG.warn("Un gesto que este modpack no conoce: {}", gesto);
+			}
+		}
 	}
 
 	private static Dibujo dibujo(Puesta p) {
@@ -80,6 +100,13 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	 * No sale de su entidad porque los mods de posturas lo dibujarían, por ejemplo, remando.
 	 */
 	static AvatarRenderState probar(LocalPlayer yo, Puesta p) {
+		AvatarRenderState s = solo(yo);
+		poner(yo, s, dibujo(p));
+		return s;
+	}
+
+	/** El jugador de pie, sin nada encima. */
+	static AvatarRenderState solo(LocalPlayer yo) {
 		AvatarRenderState s = new AvatarRenderState();
 		s.entityType = yo.getType();
 		s.id = yo.getId();
@@ -92,7 +119,6 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		s.showRightSleeve = yo.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
 		s.showLeftPants = yo.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
 		s.showRightPants = yo.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
-		poner(yo, s, dibujo(p));
 		return s;
 	}
 
@@ -107,9 +133,17 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	}
 
 	private static void poner(LivingEntity quien, AvatarRenderState s, Dibujo d) {
-		ItemStackRenderState estado = new ItemStackRenderState();
-		Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
-		s.setData(CLAVE, new Preparado(estado, d.baja, d.colgado));
+		String figura = d.colgado == null ? null : VIVAS.get(d.colgado);
+		ItemStackRenderState estado = null;
+		CriaturaPuesta viva = null;
+		if (figura != null) {
+			viva = CriaturaPuesta.de(quien.getUUID(), figura);
+			viva.avanzar(quien, s);
+		} else {
+			estado = new ItemStackRenderState();
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(estado, d.objeto, d.colgado == null ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE, quien);
+		}
+		s.setData(CLAVE, new Preparado(estado, viva, d.baja, d.colgado));
 		s.showCape = false;
 		if (Espalda.DISFRAZ.equals(d.colgado)) {
 			// Dentro del disfraz no se ve a nadie: solo lo que lleva en la mano.
@@ -131,12 +165,20 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		}
 		p.pushPose();
 		if (Espalda.DISFRAZ.equals(d.colgado)) {
-			vestir(p, s);
-			d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
+			// Viste a quien lo lleva de los pies a la cabeza: no sigue a su cuerpo, sino a lo que hace.
+			p.translate(0, Espalda.COLGADOS.get(Espalda.DISFRAZ).y() / 16 - (s.isCrouching ? AGACHADO : 0), 0);
+			p.mulPose(new Matrix4f().rotateX(Mth.PI));
+			d.viva.dibujar(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
 			p.popPose();
 			return;
 		}
 		this.getParentModel().body.translateAndRotate(p);
+		if (d.viva != null) {
+			posar(p, d.colgado, s, this.getParentModel().body.xRot);
+			d.viva.dibujar(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
+			p.popPose();
+			return;
+		}
 		if (d.colgado != null) {
 			luz = colgar(p, d.colgado, s, luz);
 			d.estado.submit(p, c, luz, LivingEntityRenderer.getOverlayCoords(s, 0), s.outlineColor);
@@ -149,17 +191,11 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		p.popPose();
 	}
 
-	/** Un muñeco hinchable: se bambolea sobre los pies al andar, bota y, al agacharse, se aplasta. */
-	private static void vestir(PoseStack p, AvatarRenderState s) {
-		Espalda.Colgado c = Espalda.COLGADOS.get(Espalda.DISFRAZ);
-		float paso = s.walkAnimationPos * 0.6662F, anda = Math.min(1, s.walkAnimationSpeed), respira = 0.012F * Mth.sin(s.ageInTicks * 0.09F);
-		float alto = (s.isCrouching ? 0.84F : 1) + respira + anda * 0.03F * Mth.sin(paso * 2), ancho = (s.isCrouching ? 1.08F : 1) - respira;
-		p.translate(0, PIES - anda * 0.05F * Math.abs(Mth.sin(paso)), 0);
-		p.mulPose(new Matrix4f().rotateZ(anda * 0.13F * Mth.cos(paso)).rotateY(anda * 0.10F * Mth.sin(paso)).rotateX(anda * 0.05F));
-		p.scale(ancho, alto, ancho);
-		p.translate(0, c.y() / 16 - PIES, 0);
-		p.mulPose(new Matrix4f().rotateX(Mth.PI).rotateY(c.vuelta() * Mth.DEG_TO_RAD));
-		p.scale(c.escala(), c.escala(), c.escala());
+	/** Con las garras en el hombro. @param encorva lo que se inclina el cuerpo, que casi no lo inclina a él */
+	private static void posar(PoseStack p, String cual, AvatarRenderState s, float encorva) {
+		Espalda.Colgado c = Espalda.COLGADOS.get(cual);
+		p.translate(c.x() / 16, -MANGA / 16, (c.z() + (s.chestEquipment.isEmpty() ? 0 : 1)) / 16);
+		p.mulPose(new Matrix4f().rotateX(Mth.PI - 0.8F * encorva));
 	}
 
 	/** Lo coloca y le da su movimiento. @return la luz con la que se ve: el farolillo está siempre encendido */
@@ -171,9 +207,12 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		switch (cual) {
 			// Un aleteo lento; más rápido al correr.
 			case "arma/alas" -> ancho = 1 - 0.09F * (1 + Mth.sin(t * 0.12F + s.walkAnimationPos * 0.35F));
-			case "arma/buho" -> {
-				y += 0.12F * Mth.sin(t * 0.09F);
-				vuelta += 14 * Mth.sin(t * 0.03F);
+			// Con vuelo al andar, y se abre un poco al correr.
+			case "arma/manto" -> ancho = 1 + 0.03F * Mth.sin(t * 0.07F) + 0.05F * Math.min(1, s.walkAnimationSpeed) * Mth.sin(s.walkAnimationPos * 0.6F);
+			case "arma/mechita" -> {
+				y -= 0.25F * Math.abs(Mth.sin(t * 0.08F));
+				vuelta += 18 * Mth.sin(t * 0.025F);
+				ladea += 4 * Mth.sin(t * 0.05F);
 			}
 			case "arma/farol" -> {
 				y += 0.6F * Mth.sin(t * 0.07F);

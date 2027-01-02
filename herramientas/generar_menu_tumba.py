@@ -8,7 +8,7 @@ from PIL import Image, ImageChops
 
 from generar_iconos_titulo import CREMA, PIEDRA, PIEDRA2, ROJO, VERDE, Mini
 from generar_menu_calvomatica import escritura
-from generar_menu_ivy import AZUL, AZUL2, ALTO, ANCHO, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, RAIZ, RES, SS, SUAVE, TITULO, X0, Y0, Lienzo, letra, moneda, mover, piezas, tono
+from generar_menu_ivy import AZUL, AZUL2, ALTO, ANCHO, BLANCO, CARTA, CARTA2, E, ESPACIOS, LINEA, NOCHE, ORO, ORO2, RAIZ, RES, SS, SUAVE, TINTA, TITULO, X0, Y0, Lienzo, corona, letra, moneda, mover, piezas, tono
 from puesto import suelta
 
 HUECO, FONDO_HUECO = (40, 56, 94), (22, 32, 56)
@@ -62,8 +62,15 @@ def precio(l, t, x, y, tam, color):
     uno, dos, bola = f.getlength(antes) / (E * SS), f.getlength(cifra) / (E * SS), tam * 0.95
     x -= (uno + bola + dos) / 2
     l.texto(antes, x, y, tam, color)
-    moneda(l, x + uno + bola * 0.42, y - tam * 0.34, tam * 0.4)
-    l.texto(cifra, x + uno + bola, y, tam, color if color == BLANCO else (255, 214, 110))
+    cx, cy, r = x + uno + bola * 0.42, y - tam * 0.34, tam * 0.4
+    if color == TINTA:
+        # Sobre un botón dorado, la moneda de oro no se ve: en bronce, como en los demás menús.
+        l.disco(cx, cy, r, (140, 80, 18))
+        l.disco(cx, cy, r * 0.78, (172, 106, 30))
+        corona(l, cx, cy, r * 0.5, (255, 222, 136))
+    else:
+        moneda(l, cx, cy, r)
+    l.texto(cifra, x + uno + bola, y, tam, color if color in (BLANCO, TINTA) else (255, 214, 110))
 
 
 def fondo(cerca=True):
@@ -127,11 +134,10 @@ def huecos():
     return l.lista()
 
 
-#: Borde y relleno de cada clase de botón. El gris queda para lo que no se puede pulsar.
+#: Borde y relleno de cada clase de botón: el principal, dorado; los demás, del azul de la tumba; lo que borra, en rojo. El gris queda para lo que no se puede pulsar.
 CLASES = {
-    "principal": ((126, 176, 232), (66, 128, 206), (44, 94, 164)),
+    "principal": ((255, 232, 150), ORO, ORO2),
     "otro": ((98, 136, 200), (52, 84, 146), (40, 66, 120)),
-    "cuidado": ((255, 206, 120), (214, 138, 38), (176, 102, 22)),
     "peligro": ((255, 150, 146), (208, 66, 68), (160, 42, 50)),
 }
 
@@ -140,7 +146,7 @@ def boton(l, x, y, w, h, texto, tam, clase):
     borde, arriba, abajo = CLASES[clase]
     l.caja(x, y, w, h, 6, borde)  # las esquinas, como las del contorno del modpack
     l.caja(x + 0.7, y + 0.7, w - 1.4, h - 1.4, 5.3, tono(arriba, abajo, y, y + h))
-    precio(l, texto, x + w / 2, y + h / 2 + tam * 0.35, tam, BLANCO)
+    precio(l, texto, x + w / 2, y + h / 2 + tam * 0.35, tam, TINTA if clase == "principal" else BLANCO)
 
 
 def pie(*botones, y=110):
@@ -174,7 +180,7 @@ def pregunta(titulo, lineas, no, si, pago=False, cerca=True):
         boton(l, 98.6, p, 72.4, 14.6, si, 6.2, "principal")
         return l.lista()
     boton(l, 5, p, 73.4, 14.6, si, 6.2, "peligro")
-    boton(l, 81.4, p, 89.6, 14.6, no, 6.8, "principal")
+    boton(l, 81.4, p, 89.6, 14.6, no, 6.8, "otro")
     return l.lista()
 
 
@@ -197,12 +203,12 @@ def flechas():
 
 PIES = {
     "recoger": lambda: pie((5, 166, "Recoger los objetos", 7.8, "principal")),
-    "recoger_abrir": lambda: pie((5, 91, "Recoger los objetos", 7.8, "principal"), (98.6, 72.4, "Dejar que otros la abran", 5.7, "cuidado")),
+    "recoger_abrir": lambda: pie((5, 91, "Recoger los objetos", 7.8, "principal"), (98.6, 72.4, "Dejar que otros la abran", 5.7, "otro")),
     "recoger_soltar": lambda: pie((5, 91, "Recoger los objetos", 7.8, "principal"), (98.6, 72.4, "Soltar los objetos", 5.7, "peligro")),
 }
 #: De lejos, abajo del todo.
 LEJOS = {
-    "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por ¤100", 7, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "cuidado"), (135.4, 35.6, "Eliminarla", 5.7, "peligro"), y=198),
+    "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por ¤100", 7, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "otro"), (135.4, 35.6, "Eliminarla", 5.7, "peligro"), y=198),
     "lejos_viajar_eliminar": lambda: pie((5, 91, "Viajar por ¤100", 7.4, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198),
 }
 

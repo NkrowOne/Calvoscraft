@@ -13,8 +13,11 @@ import json
 import math
 import re
 import sys
+from functools import partial
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+import auras
 
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources"
@@ -143,69 +146,6 @@ def martillo():
     return contorno(im)
 
 
-def nota():
-    im, d = lienzo()
-    c, s = (120, 236, 130), (60, 176, 92)
-    d.rectangle((5, 2, 13, 4), fill=c)
-    d.rectangle((5, 2, 5, 12), fill=c)
-    d.rectangle((13, 2, 13, 10), fill=c)
-    d.ellipse((2, 10, 5, 13), fill=c)
-    d.ellipse((10, 8, 13, 11), fill=c)
-    d.line((3, 13, 5, 13), fill=s)
-    d.line((11, 11, 13, 11), fill=s)
-    return contorno(im)
-
-
-def petalo():
-    im, d = lienzo()
-    for i in range(5):
-        a = -math.pi / 2 + i * math.tau / 5
-        x, y = 7.5 + 4 * math.cos(a), 7.7 + 4 * math.sin(a)
-        d.ellipse((x - 2.4, y - 2.4, x + 2.4, y + 2.4), fill=(255, 176, 214))
-        d.point((round(7.5 + 5 * math.cos(a)), round(7.7 + 5 * math.sin(a))), (255, 226, 240))
-    d.ellipse((6, 6, 9, 9), fill=(255, 224, 120))
-    d.point((7, 7), (232, 120, 160))
-    return contorno(im)
-
-
-def corazon():
-    im, d = lienzo()
-    c = (240, 62, 84)
-    d.ellipse((2, 3, 8, 9), fill=c)
-    d.ellipse((7, 3, 13, 9), fill=c)
-    d.polygon(((2, 7), (13, 7), (8, 13), (7, 13)), fill=c)
-    d.line((4, 5, 5, 4), fill=(255, 190, 200))
-    d.point((4, 6), (255, 190, 200))
-    d.line((9, 11, 12, 8), fill=(184, 32, 62))
-    return contorno(im)
-
-
-def llama():
-    im, d = lienzo()
-    d.polygon(((8, 1), (12, 7), (12, 11), (9, 14), (6, 14), (3, 11), (3, 8), (5, 6), (6, 8)), fill=(240, 104, 34))
-    d.polygon(((8, 6), (10, 9), (10, 12), (8, 14), (7, 14), (5, 12), (5, 10), (7, 10)), fill=(255, 190, 56))
-    d.rectangle((7, 11, 8, 13), fill=(255, 246, 190))
-    return contorno(im)
-
-
-def calva():
-    """Una calva recién encerada, con su brillo."""
-    im, d = lienzo()
-    d.ellipse((2, 4, 12, 14), fill=(240, 188, 160))
-    d.rectangle((3, 9, 11, 13), fill=(240, 188, 160))
-    d.rectangle((2, 9, 12, 9), fill=(20, 26, 44))
-    d.rectangle((3, 10, 5, 10), fill=(20, 26, 44))
-    d.rectangle((9, 10, 11, 10), fill=(20, 26, 44))
-    d.rectangle((4, 13, 10, 14), fill=(110, 70, 44))
-    im = contorno(im)
-    d = ImageDraw.Draw(im)
-    for r, c in ((3, (255, 240, 170)), (1, (255, 255, 255))):
-        d.line((11 - r, 4, 11 + r, 4), fill=c)
-        d.line((11, 4 - r, 11, 4 + r), fill=c)
-    d.line((5, 6, 6, 5), fill=(255, 236, 220))
-    return im
-
-
 def gorro(clave):
     """El gorro visto en tres cuartos, en puntos gordos y con su contorno, como los demás iconos."""
     import generar_gorros
@@ -223,11 +163,11 @@ DIBUJOS = {
     "Bocadillo de calamares": "item/cooked_cod", "Champú caducado": "item/experience_bottle", "Ovillo de pelusas": pelusa, "Farolillos de feria": "item/lantern",
     "Cohetes de feria": "item/firework_rocket", "Cristal de escaparate": "block/glass", "Calderilla: ¤60": calderilla,
     "Zanahorias de gimnasio": "item/golden_carrot", "Etiqueta para mascotas": "item/name_tag", "Silla de montar heredada": "item/saddle",
-    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: ¤1000": bote, "Tirada gratis": vale, "Tragaperras: 2 tiradas gratis": tragaperras,
+    "Maleta sin fondo": maleta, "Segunda oportunidad": "item/totem_of_undying", "Lingote de calva pura": "item/netherite_ingot", "El bote: ¤1000": bote, "Tirada gratis": vale, "2 tiradas gratis": vale, **{f"Tragaperras: {n} tiradas gratis": tragaperras for n in (2, 4, 5, 6)},
     "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: ¤90": calderilla,
     "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: ¤150": calderilla,
     "Reparación gratis": martillo, "Cargas de viento": "item/wind_charge", "Tótem de repuesto": "item/totem_of_undying",
-    "Aura musical": nota, "Aura de cerezo": petalo, "Aura de amor calvo": corazon, "Aura en llamas": llama, "Brillo de calva recién encerada": calva,
+    **{nombre: partial(auras.icono, clave, 64) for nombre, clave in (("Melodía", "musica"), ("Cerezo", "petalos"), ("Corazones", "amor"), ("Llamas", "fuego"), ("Destellos", "brillo"))},
 }
 
 
@@ -238,8 +178,8 @@ def capsulas():
 
     def objetos(t):
         l = []
-        for m in re.finditer(r'(objeto|gorro|new Premio)\((?:Capsula\.\w+, )?Rareza\.(\w+), "([^"]+)"(?:, "([^"]+)")?', t):
-            l.append((m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
+        for m in re.finditer(r'(objeto|gorro|new Premio|tragaperras)\((?:Capsula\.\w+, )?Rareza\.(\w+), (?:"([^"]+)"(?:, "([^"]+)")?|(\d+)\))', t):
+            l.append((m[2], f"Tragaperras: {m[5]} tiradas gratis", None) if m[5] else (m[2], m[4], m[3]) if m[1] == "gorro" else (m[2], m[3], None))
         return l
 
     def modelos(fichero, clase):

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.cliente.Cubos;
 import gg.calvos.craft.cliente.Directas;
 import gg.calvos.craft.cliente.Figuras;
 import gg.calvos.craft.cliente.Sombreadores;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -37,6 +39,8 @@ abstract class EntityRenderDispatcherMixin {
 	@Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
 	private void calvoscraft$sinSombra(Entity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z, float parcial, CallbackInfoReturnable<Boolean> cir) {
 		if (e instanceof Display.TextDisplay t && (Sombreadores.enSombras() || Sombreadores.puestos() && calvoscraft$LUZ.equals(t.getText().getStyle().getFont()))) {
+			cir.setReturnValue(false);
+		} else if (e instanceof Player j && Cubos.tapa(j)) { // Está deshecho en cubitos.
 			cir.setReturnValue(false);
 		}
 	}

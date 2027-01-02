@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,7 +49,7 @@ public final class TumbaBedrock {
 		}
 		for (int i = 0; i < Math.min(objetos.size(), OBJETOS.length); i++) {
 			if (!objetos.get(i).isEmpty()) {
-				Objeto o = new Objeto(objetos.get(i).copyWithCount(1));
+				Objeto o = new Objeto(objetos.get(i).copyWithCount(1), Bedrock::es);
 				o.setOffset(sitio(OBJETOS[i], rumbo));
 				tumba.addElement(o);
 			}
@@ -56,12 +57,13 @@ public final class TumbaBedrock {
 	}
 
 	/** Un objeto suelto, que Bedrock ya sabe dibujar. No es de verdad: no se puede recoger. */
-	private static final class Objeto extends SimpleEntityElement {
-		Objeto(ItemStack objeto) {
+	public static final class Objeto extends SimpleEntityElement {
+		/** @param quienes a quiénes se les enseña */
+		public Objeto(ItemStack objeto, Predicate<ServerPlayer> quienes) {
 			super(EntityTypes.ITEM);
 			this.syncedData.set(ItemEntityAccessor.objeto(), objeto);
 			this.setNoGravity(true);
-			this.setVisibilityPredicate(Bedrock::es);
+			this.setVisibilityPredicate(quienes);
 		}
 	}
 

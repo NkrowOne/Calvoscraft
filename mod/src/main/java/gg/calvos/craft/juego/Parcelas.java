@@ -183,6 +183,8 @@ public final class Parcelas {
 		boolean baulNuevo;
 		/** El encargo de Lola: un bit por vecino que ya la ha oído, los préstamos en {@link #diaPrestamo} y hasta cuándo vale su descuento, que se da una sola vez (ver Trompeta). */
 		int trompeta;
+		/** Ha aceptado ese encargo y no lo ha terminado ni lo ha dejado: Lola no le vende nada. */
+		boolean conLola;
 		int prestamos;
 		long diaPrestamo;
 		long rebajaHasta;
@@ -232,6 +234,10 @@ public final class Parcelas {
 		/** El último día que leyó un evento o un consejo al entrar, y cuántos lleva (ver Consejos). */
 		public long diaConsejo;
 		public int consejos;
+		/** Lo que ha leído en el chat de lo que se puede hacer, los minutos que llevaba jugados la última vez y lo que ya ha probado. */
+		Map<String, Consejos.Leido> consejosLeidos = new HashMap<>();
+		int consejoEn;
+		Set<String> probados = new HashSet<>();
 		/** Si tiene el baúl entero, y cuántas veces lo ha ampliado (ver Baul). */
 		public boolean baul;
 		public int baulPasos;
@@ -262,8 +268,13 @@ public final class Parcelas {
 		Map<String, Integer> aportes = new TreeMap<>();
 		/** Los de las criaturas que ha ayudado a vencer (ver Caza). */
 		public Set<String> trofeos = new TreeSet<>();
+		/** Las piezas del botín del Rey Creeper que ha conseguido y las victorias que lleva desde la última (ver Botin). */
+		Set<String> botin = new TreeSet<>();
+		int sinPieza;
 		/** Dónde ha puesto la miniatura de cada obra y cada trofeo; los que no están aquí los tiene guardados (ver Miniaturas). */
 		public Map<String, Sitio> miniaturas = new TreeMap<>();
+		/** Lo que tiene expuesto en sus parcelas: mientras está aquí, no está en ningún otro sitio (ver Expositor). */
+		Map<String, Expositor.Expuesto> expuestos = new TreeMap<>();
 		/** Su aspecto, para su figura junto a la estatua (ver Recompensas). */
 		public String aspecto;
 		public String firma;

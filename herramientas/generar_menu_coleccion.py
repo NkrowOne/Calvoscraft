@@ -3,15 +3,18 @@
 
 A la izquierda, las piezas; a la derecha, la elegida en grande. Las fotos salen de los modelos del juego: antes hay que generar esos.
 Lo que falta por conseguir es el mismo dibujo, que el juego oscurece: aquí no se repite.
-    python3 generar_menu_coleccion.py
+    python3 generar_menu_coleccion.py          un cuarto de hora; después, generar_precios.py
+    python3 generar_menu_coleccion.py --auras  solo los dibujos de las auras, en unos segundos
 """
 import json
 import math
 import re
+import sys
 
 import numpy as np
 from PIL import Image, ImageFont
 
+import auras
 import generar_tarjetas as tarjetas
 from generar_menu_ivy import BLANCO, CLARO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TITULO, VERDE, Lienzo, piezas, tono, velo
 from generar_iconos_titulo import ICONOS
@@ -22,11 +25,10 @@ from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
 GORROS = re.findall(r'gorro\(Rareza\.\w+, "(\w+)"', tarjetas.PREMIOS)
-AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None, "estrellas": None}
 #: Las cinco líneas del principio, una por fila del cofre.
 FILAS = [35.2 + 18 * n for n in range(5)]
-#: Donde empieza cada fila de piezas, y las dos de las grandes.
-CHICAS, GRANDES, PESTANAS = (53, 71, 89, 107), (53, 89), 34
+#: Donde empieza cada fila de piezas, y las dos de las grandes: con pestañas encima y, después, sin ellas.
+CHICAS, GRANDES, PESTANAS = (53, 71, 89, 107), (53, 89, 35, 71), 34
 #: La foto de la elegida: sitio y medida.
 VISTA = (9, 145, 53, 43)
 #: Los colores de cada estado: borde y fondo. Falta, falta y elegida, la tiene, la tiene y elegida, en uso, en uso y elegida.
@@ -89,11 +91,12 @@ def aviso():
     return l.lista()
 
 
-def logro(hecho):
+def logro(hecho, elegido):
     """La casilla de un progreso: encima va su objeto."""
     l = Lienzo(0, 0, 18, 18)
-    l.caja(0.5, 0.5, 17, 17, 3.6, VERDE if hecho else LINEA)
-    l.caja(1.2, 1.2, 15.6, 15.6, 3, (34, 66, 74) if hecho else CARTA)
+    filo = 1.1 if elegido else 0.7
+    l.caja(0.5, 0.5, 17, 17, 3.6, ORO if elegido else VERDE if hecho else LINEA)
+    l.caja(0.5 + filo, 0.5 + filo, 17 - 2 * filo, 17 - 2 * filo, 3.6 - filo, (34, 66, 74) if hecho else CARTA)
     return l.lista()
 
 
@@ -135,15 +138,15 @@ PESTANA = {2: 83, 3: 55}
 
 
 def pestana(ancho, elegida):
-    """Como las de las tiendas (puesto.pestanas): la elegida, dorada."""
+    """Como las de las tiendas (puesto.pestanas): la elegida, dorada. Las otras, en gris: el servidor las tiñe del color del menú (Pie.claro)."""
     l = Lienzo(0, 0, ancho, 18)
     if elegida:
         l.caja(0.6, 3.8, ancho - 1.2, 12.4, 6, (150, 88, 20))
         l.caja(0.6, 2.8, ancho - 1.2, 12.4, 6, tono(CLARO, ORO2, 1, 17))
         return l.lista()
-    l.caja(0.6, 2.8, ancho - 1.2, 12.4, 6, (92, 132, 200))
-    l.caja(1.3, 3.5, ancho - 2.6, 11, 5.3, tono((44, 74, 132), (30, 52, 98), 4, 15))
-    return velo(l.lista())
+    l.caja(0.6, 2.8, ancho - 1.2, 12.4, 6, (225, 225, 225))
+    l.caja(1.3, 3.5, ancho - 2.6, 11, 5.3, tono((132, 132, 132), (92, 92, 92), 4, 15))
+    return l.lista()
 
 
 def bocadillo():
@@ -197,34 +200,14 @@ def solo(cual):
     return f.revelar()
 
 
-def brillo():
-    im = Image.new("RGBA", (16, 16))
-    for cx, cy, r in ((7, 8, 6), (13, 3, 2)):
-        for d in range(-r, r + 1):
-            for x, y in ((cx + d, cy), (cx, cy + d)):
-                if 0 <= x < 16 and 0 <= y < 16:
-                    im.putpixel((x, y), (255, 238, 150, 255) if abs(d) < r - 1 else (255, 206, 84, 255))
-    for x, y in ((6, 7), (8, 7), (6, 9), (8, 9)):
-        im.putpixel((x, y), (255, 238, 150, 255))
-    return tarjetas.contorno(im, (120, 78, 20, 255))
-
-
 def aura(clave, ancho, alto):
-    """Un calvo con sus partículas flotando alrededor."""
-    k = 4
-    hoja = Image.new("RGBA", (ancho * E * k // 2, alto * E * k // 2))
-    f = Foto(1000, 64, -99, math.radians(-24), math.radians(-7))
-    calvo(f)
-    im = recorte(f.revelar())
-    h = round(hoja.height * 0.68)
-    im = im.resize((round(im.width * h / im.height), h), Image.Resampling.LANCZOS)
-    hoja.alpha_composite(im, ((hoja.width - im.width) // 2, hoja.height - h))
-    dibujo = AURAS[clave]() if AURAS[clave] else brillo()
-    for x, y, lado in ((0.2, 0.36, 0.25), (0.37, 0.13, 0.2), (0.63, 0.17, 0.26), (0.82, 0.42, 0.21), (0.14, 0.68, 0.16)):
-        n = round(hoja.height * lado / 16) * 16
-        d = dibujo.resize((n, n), Image.Resampling.NEAREST)
-        hoja.alpha_composite(d, (max(0, round(hoja.width * x - n / 2)), max(0, round(hoja.height * y - n / 2))))
-    return hoja.resize((ancho * E, alto * E), Image.Resampling.LANCZOS)
+    """En pequeño, su icono; en la ficha, la foto de quien la lleva."""
+    if alto > 24:
+        return auras.foto(clave, ancho * E, alto * E)
+    hoja = Image.new("RGBA", (ancho * E, alto * E))
+    lado = alto * E
+    hoja.alpha_composite(auras.icono(clave, lado), ((hoja.width - lado) // 2, (hoja.height - lado) // 2))
+    return hoja
 
 
 def titulo_chico():
@@ -277,7 +260,35 @@ class Hoja:
             self.letras.append(suyas)
 
 
+def solo_auras():
+    """Solo los dibujos de las auras, en las hojas que ya hay: si no cambian cuántas son ni su orden, basta con esto y tarda un segundo."""
+    for nombre, n in (("vista", 0), ("mediano", 2)):
+        ruta = RES / f"textures/font/coleccion_{nombre}.png"
+        hoja = Image.open(ruta).convert("RGBA")
+        letras = json.loads((DATOS / "menu_coleccion.json").read_text())["vistas" if n == 0 else "medianos"]
+        primera = min(ord(v[0]) for v in letras.values())
+        for clave in auras.ICONOS:
+            d = dibujar(("aura", clave, None))[n]
+            if d.getpixel((d.width - 1, 0))[3] == 0:
+                d.putpixel((d.width - 1, 0), (0, 0, 0, 1))
+            i = ord(letras[clave][0]) - primera
+            hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
+        hoja.save(ruta, optimize=True)
+
+
+def bajar(prov, letras, medianos, cuanto):
+    """Las mismas fotos medianas, más abajo: centradas en las tarjetas que llevan el nombre al lado."""
+    nuevas = {}
+    for p in [p for p in prov if p.get("file", "").endswith("font/coleccion_mediano.png")]:
+        filas = ["".join(c if c == "\0" else nuevas.setdefault(c, chr(next(letras))) for c in fila) for fila in p["chars"]]
+        prov.append(p | {"ascent": p["ascent"] - cuanto, "chars": filas})
+    return {clave: [nuevas[c] for c in suyas] for clave, suyas in medianos.items()}
+
+
 def main():
+    if "--auras" in sys.argv:
+        solo_auras()
+        return
     for viejo in (RES / "textures/font").glob("coleccion_*.png"):
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))
@@ -287,7 +298,8 @@ def main():
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
     que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
-    grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in AURAS]
+    que += [("miniatura", n, (n,)) for n in ("arma/petardazo", "arma/manto", "arma/mechita", "asalto/trono")]
+    grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in auras.ICONOS]
     # De una en una: las esculturas grandes gastan más de 6 GB de memoria cada una.
     hechos = [dibujar(q) for q in que + grandes]
     vistas = Hoja("vista", [h[0] for h in hechos], (VISTA[1],), letras, prov, 8).letras[0]
@@ -310,15 +322,20 @@ def main():
     cuartos = Hoja("barra_total", [b.crop((38 * k * E, 0, 38 * (k + 1) * E, b.height)) for k in range(4) for b in enteras], (170,), letras, prov, 6).letras[0]
     trozos["barra"] = [[cuartos[21 * k + n] for k in range(4)] for n in range(21)]
     trozos["avisos"] = [x[0] for x in Hoja("aviso", [velo(aviso())], [round(y + 0.8) for y in FILAS], letras, prov).letras]
-    trozos["logros"] = Hoja("logro", [velo(logro(h)) for h in (False, True)], (35, 53, 71, 89, 107, 139, 157, 175), letras, prov).letras
+    trozos["logros"] = Hoja("logro", [velo(logro(h, e)) for h in (False, True) for e in (False, True)], (35, 53, 71, 89, 107), letras, prov).letras
+    trozos["marco_cuatro"] = Hoja("marco_cuatro", [velo(marco(83, 36, n)) for n in range(6)], GRANDES, letras, prov, 3).letras
+    trozos["centrados"] = bajar(prov, letras, trozos["medianos"], 3)
     fuentes = RES / "font"
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
     for nombre, tam, y in (
         *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), *((f"ancha{i}", 7.4, y + 11.8) for i, y in enumerate(CHICAS)), *((f"doble{i}_{k}", 5.4, y + 7.8 + 6.2 * k) for i, y in enumerate(CHICAS) for k in range(2)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
-        ("nombre_grande0", 5.8, GRANDES[0] + 32.8), ("nombre_grande1", 5.8, GRANDES[1] + 32.8),
+        # Los nombres de las piezas grandes, y los que solo caben con una letra menor.
+        *((f"nombre_{n}{i}", tam, y + dy) for i, y in enumerate(GRANDES) for n, tam, dy in (("grande", 5.8, 32.8), ("chico", 5, 32.5))),
+        # Cuatro piezas: el nombre, al lado de la foto, en un renglón o en dos.
+        *((f"cuatro{i}_{k}", 6.8, y + b) for i, y in enumerate(GRANDES) for k, b in enumerate((20.4, 16.2, 24.6))),
         # La ficha: la pieza elegida y, en las listas, cuánto se lleva de todo.
-        ("nombre", 8.6, 151.6), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo0_chico", 5.4, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
+        ("nombre", 8.6, 151.6), ("nombre_mediano", 7.4, 151.3), ("nombre_menudo", 6.4, 151), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo0_chico", 5.4, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
         ("suma", 8.6, 152), ("suma0", 6.2, 162), ("suma1", 6.6, 185.6),
     ):
         (fuentes / f"coleccion_{nombre}.json").write_text(json.dumps({"providers": [

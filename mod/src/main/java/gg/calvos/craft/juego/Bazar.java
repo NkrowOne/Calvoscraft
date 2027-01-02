@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 
 /** El bazar de Gus Bemol: juguetes y objetos raros. Los instrumentos los vende Lola ({@link Instrumentos}) y las armas especiales, Fausto ({@link Arsenal}). Se pagan con monedas o con los vales de la Calvomática; los que se ganan jugando solo se enseñan. */
@@ -47,11 +46,16 @@ final class Bazar {
 			Sastreria.complemento(j, clave);
 			return;
 		}
-		Tienda m = new Tienda(0, j.getInventory(), j, pestana, clave);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, pestana, clave), m.titulo(frase)), frase);
+		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, pestana, clave));
 	}
 
 	// --- Lo que cuesta y lo que pasa al comprarlo -----------------------------------------------------------------
+
+	/** El puesto que lo vende. */
+	static String puesto(String clave) {
+		Feria.Objeto o = Feria.de(clave);
+		return Armas.de(clave) != null ? Arsenal.CLAVE : Instrumentos.vende(clave) ? Instrumentos.CLAVE : o != null && o.clase() == Feria.Clase.ESPALDA ? Sastreria.CLAVE : CLAVE;
+	}
 
 	/** En monedas, o 0 si solo se consigue jugando. Sale más barato que buscarlo en la cápsula, pero más caro que lo que toque al azar. */
 	static int precio(String clave) {
@@ -96,6 +100,9 @@ final class Bazar {
 		boolean rebajado = precio < precio(clave);
 		if (precio == 0 || suyo(id, clave)) {
 			return "Ya es tuyo.";
+		}
+		if (Instrumentos.vende(clave) && Trompeta.aMedias(j)) {
+			return "Termina antes el encargo de Lola.";
 		}
 		if (precio > visto) {
 			return "Tu descuento ha caducado: cuesta ¤" + Texto.numero(precio) + ".";
@@ -153,7 +160,7 @@ final class Bazar {
 		protected final Accion conMonedas(String clave) {
 			int precio = precioPara(this.jugador.getUUID(), clave);
 			boolean llega = this.tengo() >= precio;
-			return this.cobrar("comprar " + clave, (Armas.de(clave) == null ? "Comprar por ¤" : Armas.de(clave).escudo() ? "Comprar escudo por ¤" : "Comprar arma por ¤") + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
+			return this.cobrar("comprar " + clave, !llega ? Compras.leFaltan(this.jugador, precio) : (Armas.de(clave) == null ? "Comprar por ¤" : Armas.de(clave).escudo() ? "Comprar escudo por ¤" : "Comprar arma por ¤") + Texto.numero(precio), "¤" + Texto.numero(precio), llega ? Tono.ORO : Tono.GRIS, j -> {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.seguro("comprar " + clave, Compras.quedaran(j, precio))) {
@@ -177,10 +184,18 @@ final class Bazar {
 			return new Accion("Probar suerte", Tono.AZUL, j -> this.irse(q -> Calvomatica.ir(q, cual)));
 		}
 
+		/** Lo que está expuesto en una de sus parcelas. */
+		protected final Accion recoger(Expositor.Expuesto e) {
+			return new Accion(e.sitio == null ? "De camino a tu baúl" : "Recoger de tu parcela " + e.parcela(), e.sitio == null ? Tono.GRIS : Tono.ORO, j -> this.contestar(Expositor.recoger(j, e)));
+		}
+
 		protected final List<Accion> delArma(Armas.Arma a) {
 			String clave = a.clave();
 			if (!Armas.tiene(this.jugador.getUUID(), a)) {
 				return a.como() != null ? List.of(new Accion(Taller.progreso(this.jugador, a), Tono.GRIS, j -> this.contestar(a.como()))) : a.escudo() ? List.of(this.conMonedas(clave)) : List.of(this.conMonedas(clave), this.conVales(clave), this.capsula(Premios.Capsula.ARMAS));
+			}
+			if (Expositor.cual(this.jugador, a) != null) {
+				return List.of(this.recoger(Expositor.cual(this.jugador, a)));
 			}
 			boolean la = Armas.laTiene(this.jugador, a);
 			return List.of(new Accion(la ? a.escudo() ? "Ya lo tienes" : "Ya la tienes" : "Recuperar gratis", la ? Tono.GRIS : Tono.ORO, j -> this.contestar(Taller.recuperar(j, a))));
@@ -204,8 +219,9 @@ final class Bazar {
 				return List.of(espalda);
 			}
 			boolean lo = Taller.loTiene(this.jugador, o);
-			Accion recuperar = new Accion(lo ? "Ya lo tienes" : "Recuperar gratis", lo ? Tono.GRIS : Tono.ORO, j -> this.contestar(lo ? "Está en tu inventario o en tu baúl." : Taller.devolver(j, o)));
-			return lista(recuperar, espalda, suena);
+			Expositor.Expuesto expuesto = Expositor.cual(this.jugador, o);
+			Accion recuperar = expuesto != null ? this.recoger(expuesto) : new Accion(lo ? "Ya lo tienes" : "Recuperar gratis", lo ? Tono.GRIS : Tono.ORO, j -> this.contestar(lo ? "Está en tu inventario o en tu baúl." : Taller.devolver(j, o)));
+			return lo && expuesto == null ? lista(espalda, recuperar, suena) : lista(recuperar, espalda, suena);
 		}
 	}
 

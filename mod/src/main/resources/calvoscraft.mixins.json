@@ -6,7 +6,9 @@
     "MapaDeLuzMixin"
   ],
   "client": [
+    "AvisoDeAbajoMixin",
     "AvatarRendererMixin",
+    "ModelPartAccessor",
     "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
     "SlotAccessor",
@@ -23,6 +25,7 @@
     "MerchantScreenMixin",
     "BeaconScreenMixin",
     "CreativeModeInventoryScreenMixin",
+    "CreativeModeTabsAccessor",
     "EffectsInInventoryMixin",
     "InventoryScreenMixin",
     "GuiMixin",
@@ -231,6 +234,7 @@
     "FloodgateApiHelperMixin",
     "EntrarMixin",
     "ContrasenaMixin",
+    "FloodgateDescargasMixin",
     "FloodgateEsperaMixin",
     "BedrockBloquesMixin",
     "BedrockBloquesPropiosMixin",
@@ -310,6 +314,7 @@
     "SolsticeViajesMixin",
     "AnvilMenuMixin",
     "DesgasteMixin",
+    "EscudoMixin",
     "GrindstoneMenuMixin",
     "RepairItemRecipeMixin",
     "ServerPlayerMixin",

@@ -161,6 +161,12 @@ suerte	donde esta el casino
 megaloot	q es la megaloot
 megaloot	cuanto vale una tirada en la megalut
 megaloot	cual es el mejor premio del casino
+barra_casino	donde esta la barra del casino
+barra_casino	quien es manoli
+barra_casino	se puede beber en el casino
+barra_casino	cuanto vale una copa en el casino
+barra_casino	hay tapas en el casino
+barra_casino	como me emborracho
 veta	como se juega a la veta
 veta	el juego de los minerales del casino
 caida	como funciona la caida
@@ -168,6 +174,16 @@ caida	el juego de la bola y los clavos
 diamantes	donde hay vetas de hierro
 gracias	eres una maquina
 caida	la maquina de los clavos
+cohete	como funciona la maquina del cohete
+cohete	cuando cobro en el cohete
+torre	como se juega a la torre del casino
+torre	la maquina de los cofres y el creeper
+garra	como se juega a la garra
+garra	la maquina de los peluches
+garra	cuanto cuesta el gancho de los peluches
+recetas	cohetes para los elitros
+recetas	como fabrico un cohete
+mirador_torre_calva	como subo a la torre calva
 -	me he caido
 -	cuanto daño hace la caida
 -	se me ha caido el servidor
@@ -195,6 +211,12 @@ regalo	donde cojo el regalo diario
 curar	como me curo
 curar	tengo hambre
 muebles	como consigo un sofa
+copias	hay armas nuestras en el modo creativo
+copias	coger una guitarra en el modo creativo
+exponer	como expongo mi espada
+exponer	quiero colgar mi guitarra en la pared
+exponer	como hago un museo en mi parcela
+exponer	poner mi trompeta en una peana
 sentarse	como me siento en una silla
 musica	como pongo mi musica en un disco
 skin	como me cambio la skin
@@ -352,6 +374,8 @@ barrios	donde esta el lago
 mapa_amigos	como veo a mis amigos en el mapa
 mapa_amigos	mi amigo no me sale en el minimapa
 mapa_amigos	como me oculto en el mapa
+mapa_sin_amigos	como quito a mis amigos del minimapa
+mapa_sin_amigos	no quiero que salgan mis amigos en el minimapa
 bazar	donde esta el bazar
 instrumentos	donde compro una guitarra
 instrumentos	puedo probar un instrumento
@@ -498,3 +522,7 @@ nube	ivy tu gato es feo
 vecinos_gestos	por que baila un vecino
 vecinos_gestos	los vecinos reaccionan a lo que hago
 vecinos_gestos	por que lola se tapa los oidos
+botin_rey	que objetos da el asalto
+botin_rey	como consigo el petardazo
+trono_rey	como me siento en el trono
+tormenta_rey	que hago en la tormenta del rey creeper

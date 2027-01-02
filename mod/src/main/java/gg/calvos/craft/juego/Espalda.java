@@ -9,10 +9,12 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
+import gg.calvos.craft.red.GestoPuestoPayload;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -58,6 +60,7 @@ public final class Espalda {
 	public static final Map<String, Colgado> COLGADOS = Map.of(
 		"arma/guitarra", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/alas", new Colgado(0, 4, 2.6F, 0, 0, 0.62F),
 		"arma/buho", new Colgado(5.6F, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F),
+		"arma/manto", new Colgado(0, 8, 2.4F, 0, 0, 0.62F), "arma/mechita", new Colgado(5.9F, -4.7F, 0.4F, 180, 0, 0.38F),
 		DISFRAZ, new Colgado(0, 2.44F, 0, 180, 0, 0.98F));
 
 	private static final Map<UUID, Puesta> PUESTAS = new HashMap<>();
@@ -136,6 +139,12 @@ public final class Espalda {
 
 	private static boolean igual(Puesta p, Puesta antes) {
 		return p != null && p.equals(antes);
+	}
+
+	/** El disfraz que lleva puesto hace algo una vez. Lo ve quien lo dibuja con su modpack, también él. */
+	static void gesto(ServerPlayer j, String gesto) {
+		GestoPuestoPayload p = new GestoPuestoPayload(j.getUUID(), DISFRAZ, gesto);
+		Stream.concat(Stream.of(j), PlayerLookup.tracking(j).stream().filter(q -> q != j)).filter(q -> ServerPlayNetworking.canSend(q, GestoPuestoPayload.TYPE)).forEach(q -> ServerPlayNetworking.send(q, p));
 	}
 
 	/** Si lo dibuja su modpack, pegado al cuerpo. */

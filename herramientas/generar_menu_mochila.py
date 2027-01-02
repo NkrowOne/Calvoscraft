@@ -62,20 +62,26 @@ def frente(n):
     return l.lista()
 
 
+def placas(n, recoge):
+    """Los botones de debajo de los huecos que no son el principal, para teñirlos del color de la tela."""
+    y = 20.9 + 18 * n
+    l = Lienzo(4, round(y) - 1, 168, 17)
+    for x, w in ((41, 56), (99, 35), (136, 35)) if recoge else ((41, 56), (99, 72)):
+        puesto.para_tenir(l, x, y, w, 13.4)
+    return l.lista()
+
+
 def botones(n, puesta, recoge):
-    """La fila de debajo de los huecos. Recoger solo sale con la mejora: 1, en pausa; 2, activo."""
+    """La fila de debajo de los huecos: el principal y lo que se lee en los demás. Recoger solo sale con la mejora: 1, en pausa; 2, activo."""
     y = 20.9 + 18 * n
     l = Lienzo(4, round(y) - 1, 168, 17)
     pildora(l, 5, y, 34, 13.4)
     l.texto("Ordenar", 22, y + 8.8, 5.8, TINTA, "ms")
-    pildora(l, 41, y, 56, 13.4, VERDE, (36, 104, 60))
-    l.texto("Guardar repetidos", 69, y + 8.8, 5.6, (10, 44, 24), "ms")
-    w = 35 if recoge else 72
-    pildora(l, 99, y, w, 13.4, ((196, 216, 250), (126, 162, 222)), (52, 80, 136))
-    l.texto(("Quitártela" if puesta else "Ponértela") if recoge else ("Quitártela de la espalda" if puesta else "Ponértela en la espalda"), 99 + w / 2, y + 8.8, 5.6, (16, 32, 68), "ms")
+    l.texto("Guardar repetidos", 69, y + 8.8, 5.6, BLANCO, "ms")
+    l.texto(("Quitártela" if puesta else "Ponértela") if recoge else ("Quitártela de la espalda" if puesta else "Ponértela en la espalda"), 99 + (35 if recoge else 72) / 2, y + 8.8, 5.6, BLANCO, "ms")
     if recoge:
-        pildora(l, 136, y, 35, 13.4, *((VERDE, (36, 104, 60)) if recoge == 2 else (((240, 176, 120), (206, 122, 66)), (120, 62, 24))))
-        l.texto("Recoge: sí" if recoge == 2 else "Recoge: no", 153.5, y + 8.8, 5.6, (10, 44, 24) if recoge == 2 else (64, 28, 6), "ms")
+        l.disco(141.6, y + 6.8, 1.8, VERDE[0] if recoge == 2 else (30, 34, 44))
+        l.texto("Recoge" if recoge == 2 else "No recoge", 145 if recoge == 2 else 144.6, y + 8.8, 5.6 if recoge == 2 else 5, BLANCO)
     return l.lista()
 
 
@@ -212,6 +218,7 @@ def main():
         "fondos": [piezas(fondo(n), X0, Y0, letras, prov, f"mochila_fondo{n}") for n in (1, 2, 3)],
         "frentes": [piezas(frente(n), X0, Y0, letras, prov, f"mochila_frente{n}") for n in (1, 2, 3)],
         "figuras": {q: [[piezas(c, 3, -11, letras, prov, f"mochila_{q}_{t}{k}") for k, c in enumerate(capas)] for t, capas in enumerate(l)] for q, l in figuras.items()},
+        "placas": [[piezas(placas(n, r), 4, round(20.9 + 18 * n) - 1, letras, prov, f"mochila_placa{n}{r}") for r in range(2)] for n in (1, 2, 3)],
         "pies": [[piezas(botones(n, p, r), 4, round(20.9 + 18 * n) - 1, letras, prov, f"mochila_pie{n}{p}{r}") for p in range(2) for r in range(3)] for n in (1, 2, 3)],
         "mejora": [piezas(mejora(p), 54, 18, letras, prov, f"mochila_mejora{p}") for p in range(2)],
         "cuerpo": piezas(Image.alpha_composite(puesto.tenir(cuerpo().lista(), *SASTRERIA), muestras()), 4, 18, letras, prov, "mochila_cuerpo"),

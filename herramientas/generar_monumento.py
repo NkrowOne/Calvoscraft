@@ -188,6 +188,7 @@ def main(cuales):
     for clave in cuales:
         hacer, letras = OBRAS[clave]
         e, paleta = hacer()
+        e.HUECOS = 200  # menos hueco en la lámina, que es de todos
         if letras:
             sitios[clave]["bloques"] = bloques(e, letras)
         for f, (solo, hasta) in ESCULTURA.items():

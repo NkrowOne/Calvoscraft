@@ -341,6 +341,10 @@ main > .carga { min-height: min(43rem, 100svh); padding-bottom: 2.6rem; overflow
 .instalar ol { counter-reset: paso; display: grid; gap: .6rem; align-content: start; }
 .instalar li { counter-increment: paso; position: relative; padding-left: 2rem; }
 .instalar li::before { content: counter(paso); position: absolute; left: 0; color: var(--oro); font: 400 1.4rem/1.05 var(--titulos); }
+/* El modpack desde un lanzador de otros: a la vista, sin desplegar nada */
+.directo { grid-column: 2 / -1; margin-top: 1rem; padding: clamp(1.1rem, 2.4vw, 1.8rem); border-top: 0; background: #1a0f38; box-shadow: inset 0 0 0 3px #3b2a66; scroll-margin-top: calc(var(--barra) + 1rem); }
+.directo .firmado { margin-bottom: .3rem; color: var(--oro); font-weight: 700; }
+.directo h3 + p { margin-top: .5rem; }
 .detalles { display: grid; gap: .7rem; margin-top: 1.3rem; padding-top: 1.2rem; border-top: 3px solid #2c1e4d; color: var(--suave); font-size: .92rem; }
 
 /* --- El launcher: a la izquierda, lo que hace; a la derecha, su ventana --- */
@@ -619,7 +623,7 @@ dialog .boton { display: flex; margin-inline: auto; }
 
   .servidor { grid-template-columns: 3.5rem minmax(0, 1fr); }
   .servidor > img { width: 3.5rem; }
-  .servidor > .copia, .servidor > div:nth-of-type(2), .servidor > p, .servidor > .otras { grid-column: 1 / -1; justify-self: stretch; }
+  .servidor > .copia, .servidor > div:nth-of-type(2), .servidor > p, .servidor > .otras, .servidor > .directo { grid-column: 1 / -1; justify-self: stretch; }
   .servidor > p:not(.copia) { justify-self: start; }
   .instalar { grid-template-columns: 1fr; }
 

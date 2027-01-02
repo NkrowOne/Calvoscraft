@@ -26,109 +26,10 @@
   {
    "type": "bitmap",
    "file": "calvoscraft:font/menu_ivy_00.png",
-   "height": 64,
+   "height": 42,
    "ascent": 23,
    "chars": [
     "\ue200"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_01.png",
-   "height": 64,
-   "ascent": 23,
-   "chars": [
-    "\ue201"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_02.png",
-   "height": 64,
-   "ascent": 23,
-   "chars": [
-    "\ue202"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_10.png",
-   "height": 64,
-   "ascent": -41,
-   "chars": [
-    "\ue203"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_11.png",
-   "height": 64,
-   "ascent": -41,
-   "chars": [
-    "\ue204"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_12.png",
-   "height": 64,
-   "ascent": -41,
-   "chars": [
-    "\ue205"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_20.png",
-   "height": 64,
-   "ascent": -105,
-   "chars": [
-    "\ue206"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_21.png",
-   "height": 64,
-   "ascent": -105,
-   "chars": [
-    "\ue207"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_22.png",
-   "height": 64,
-   "ascent": -105,
-   "chars": [
-    "\ue208"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_30.png",
-   "height": 44,
-   "ascent": -169,
-   "chars": [
-    "\ue209"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_31.png",
-   "height": 44,
-   "ascent": -169,
-   "chars": [
-    "\ue20a"
-   ]
-  },
-  {
-   "type": "bitmap",
-   "file": "calvoscraft:font/menu_ivy_32.png",
-   "height": 44,
-   "ascent": -169,
-   "chars": [
-    "\ue20b"
    ]
   },
   {
@@ -137,7 +38,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue20c"
+    "\ue201"
    ]
   },
   {
@@ -146,7 +47,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue20d"
+    "\ue202"
    ]
   },
   {
@@ -155,7 +56,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue20e"
+    "\ue203"
    ]
   },
   {
@@ -164,7 +65,7 @@
    "height": 64,
    "ascent": -85,
    "chars": [
-    "\ue20f"
+    "\ue204"
    ]
   },
   {
@@ -173,7 +74,7 @@
    "height": 64,
    "ascent": -85,
    "chars": [
-    "\ue210"
+    "\ue205"
    ]
   },
   {
@@ -182,7 +83,7 @@
    "height": 64,
    "ascent": -85,
    "chars": [
-    "\ue211"
+    "\ue206"
    ]
   },
   {
@@ -191,7 +92,7 @@
    "height": 52,
    "ascent": -149,
    "chars": [
-    "\ue212"
+    "\ue207"
    ]
   },
   {
@@ -200,7 +101,7 @@
    "height": 52,
    "ascent": -149,
    "chars": [
-    "\ue213"
+    "\ue208"
    ]
   },
   {
@@ -209,43 +110,43 @@
    "height": 52,
    "ascent": -149,
    "chars": [
-    "\ue214"
+    "\ue209"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/menu_recoger_00.png",
-   "height": 18,
+   "height": 20,
    "ascent": -41,
    "chars": [
-    "\ue215"
+    "\ue20a"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/menu_recoger_01.png",
-   "height": 18,
+   "height": 20,
    "ascent": -41,
    "chars": [
-    "\ue216"
+    "\ue20b"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/menu_vuelve_00.png",
-   "height": 18,
+   "height": 20,
    "ascent": -41,
    "chars": [
-    "\ue217"
+    "\ue20c"
    ]
   },
   {
    "type": "bitmap",
    "file": "calvoscraft:font/menu_vuelve_01.png",
-   "height": 18,
+   "height": 20,
    "ascent": -41,
    "chars": [
-    "\ue218"
+    "\ue20d"
    ]
   },
   {
@@ -254,7 +155,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue219"
+    "\ue20e"
    ]
   },
   {
@@ -263,7 +164,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue21a"
+    "\ue20f"
    ]
   },
   {
@@ -272,7 +173,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue21b"
+    "\ue210"
    ]
   },
   {
@@ -281,7 +182,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue21c"
+    "\ue211"
    ]
   },
   {
@@ -290,7 +191,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue21d"
+    "\ue212"
    ]
   },
   {
@@ -299,7 +200,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue21e"
+    "\ue213"
    ]
   },
   {
@@ -308,7 +209,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue21f"
+    "\ue214"
    ]
   },
   {
@@ -317,7 +218,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue220"
+    "\ue215"
    ]
   },
   {
@@ -326,7 +227,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue221"
+    "\ue216"
    ]
   },
   {
@@ -335,7 +236,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue222"
+    "\ue217"
    ]
   },
   {
@@ -344,7 +245,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue223"
+    "\ue218"
    ]
   },
   {
@@ -353,7 +254,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue224"
+    "\ue219"
    ]
   },
   {
@@ -362,7 +263,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue225"
+    "\ue21a"
    ]
   },
   {
@@ -371,7 +272,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue226"
+    "\ue21b"
    ]
   },
   {
@@ -380,7 +281,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue227"
+    "\ue21c"
    ]
   },
   {
@@ -389,7 +290,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue228"
+    "\ue21d"
    ]
   },
   {
@@ -398,7 +299,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue229"
+    "\ue21e"
    ]
   },
   {
@@ -407,7 +308,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue22a"
+    "\ue21f"
    ]
   },
   {
@@ -416,7 +317,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue22b"
+    "\ue220"
    ]
   },
   {
@@ -425,7 +326,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue22c"
+    "\ue221"
    ]
   },
   {
@@ -434,7 +335,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue22d"
+    "\ue222"
    ]
   },
   {
@@ -443,7 +344,7 @@
    "height": 8,
    "ascent": -94,
    "chars": [
-    "\ue22e"
+    "\ue223"
    ]
   },
   {
@@ -452,7 +353,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue22f"
+    "\ue224"
    ]
   },
   {
@@ -461,7 +362,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue230"
+    "\ue225"
    ]
   },
   {
@@ -470,7 +371,7 @@
    "height": 64,
    "ascent": -21,
    "chars": [
-    "\ue231"
+    "\ue226"
    ]
   },
   {
@@ -479,7 +380,7 @@
    "height": 64,
    "ascent": -85,
    "chars": [
-    "\ue232"
+    "\ue227"
    ]
   },
   {
@@ -488,7 +389,7 @@
    "height": 64,
    "ascent": -85,
    "chars": [
-    "\ue233"
+    "\ue228"
    ]
   },
   {
@@ -497,7 +398,7 @@
    "height": 64,
    "ascent": -85,
    "chars": [
-    "\ue234"
+    "\ue229"
    ]
   },
   {
@@ -506,7 +407,7 @@
    "height": 34,
    "ascent": -149,
    "chars": [
-    "\ue235"
+    "\ue22a"
    ]
   },
   {
@@ -515,7 +416,7 @@
    "height": 34,
    "ascent": -149,
    "chars": [
-    "\ue236"
+    "\ue22b"
    ]
   },
   {
@@ -524,7 +425,7 @@
    "height": 34,
    "ascent": -149,
    "chars": [
-    "\ue237"
+    "\ue22c"
    ]
   },
   {
@@ -533,7 +434,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue238"
+    "\ue22d"
    ]
   },
   {
@@ -542,7 +443,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue239"
+    "\ue22e"
    ]
   },
   {
@@ -551,7 +452,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue23a"
+    "\ue22f"
    ]
   },
   {
@@ -560,7 +461,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue23b"
+    "\ue230"
    ]
   },
   {
@@ -569,7 +470,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue23c"
+    "\ue231"
    ]
   },
   {
@@ -578,7 +479,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue23d"
+    "\ue232"
    ]
   },
   {
@@ -587,7 +488,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue23e"
+    "\ue233"
    ]
   },
   {
@@ -596,7 +497,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue23f"
+    "\ue234"
    ]
   },
   {
@@ -605,7 +506,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue240"
+    "\ue235"
    ]
   },
   {
@@ -614,7 +515,7 @@
    "height": 50,
    "ascent": -49,
    "chars": [
-    "\ue241"
+    "\ue236"
    ]
   }
  ]

@@ -48,10 +48,12 @@ def paletas(jar):
 
 
 def armas():
+    # Lo demás de este archivo son los dibujos que citan las criaturas: generar_criaturas.py.
+    de_criaturas = [q for q in json.loads((RES / "../minecraft/atlases/items.json").read_text())["sources"] if q["type"] == "minecraft:single"]
     escribir("../minecraft/atlases/items.json", {"sources": [{
         "type": "minecraft:paletted_permutations", "palette_key": "calvoscraft:gris/de", "permutations": {"gris": "calvoscraft:gris/a"},
         "textures": [f"minecraft:item/{textura or nombre}" for nombre, textura in ARMAS.items()],
-    }]})
+    }, *de_criaturas]})
     for nombre, textura in ARMAS.items():
         escribir(f"models/item/gris/{nombre}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"minecraft:item/{textura or nombre}_gris"}})
         objeto(nombre)

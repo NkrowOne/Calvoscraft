@@ -351,13 +351,18 @@ final class MenuRecetas extends Compras {
 	}
 
 	private MutableComponent cabecera(String nombre, String frase, String foto) {
-		MutableComponent t = MenuMisiones.cabecera(this.jugador, Titulos.TEXTO, frase, 132, Titulos.color(Recetas.FIGURA), false);
+		MutableComponent t = MenuMisiones.cabecera(this.jugador, Titulos.TEXTO, frase, 132, Titulos.color(Recetas.FIGURA), foto == null ? Titulos.escena(Recetas.FIGURA) : null, false);
 		if (foto != null) {
 			t.append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("fotos").get(foto).getAsString()));
 		}
 		t.append(Titulos.figura(Recetas.FIGURA));
 		boolean grande = LAMINA.ancho(nombre, 13) <= (foto == null ? 132 : 92);
 		return t.append(LAMINA.escribir(grande ? "recetas_nombre" : "recetas_nombre_chico", grande ? 13 : 9, Titulos.TEXTO, grande ? nombre : corto(nombre, 9, 132), CLARO));
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color(Recetas.FIGURA);
 	}
 
 	@Override
@@ -369,7 +374,7 @@ final class MenuRecetas extends Compras {
 		MutableComponent t = this.cabecera(v.nombre, frase, v.foto);
 		if (v.objeto == null) {
 			this.fichas(t, v);
-			t.append(Pie.volver(this.entero())).append(this.hojas > 1 ? Pie.tercio(this.entero(), 2, Pie.ACEPTAR, "Buscar") : Pie.principal(this.entero(), Pie.ACEPTAR, "Buscar otro objeto"));
+			t.append(Pie.volver(this.entero(), this.tono())).append(this.hojas > 1 ? Pie.tercio(this.entero(), 2, Pie.ACEPTAR, "Buscar") : Pie.principal(this.entero(), Pie.ACEPTAR, "Buscar otro objeto"));
 			if (this.hojas > 1) {
 				t.append(LAMINA.pieza(arte("flechas_lista"))).append(LAMINA.centrar("recetas_hoja_lista", 6.4, 88, v.hoja + 1 + " de " + this.hojas, CLARO));
 			}

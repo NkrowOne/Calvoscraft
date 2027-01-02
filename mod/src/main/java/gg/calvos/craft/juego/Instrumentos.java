@@ -15,7 +15,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ShelfBlock;
@@ -48,7 +47,7 @@ public final class Instrumentos {
 
 	/** Con ese instrumento a la vista, o el primero. */
 	static void abrir(ServerPlayer j, String clave, String frase) {
-		if (!Sesion.iniciada(j) || Obra.impideVender(j)) {
+		if (!Sesion.iniciada(j) || Obra.impideVender(j) || Trompeta.cierra(j)) {
 			return;
 		}
 		Mostrador.visto(j, CLAVE);
@@ -60,8 +59,7 @@ public final class Instrumentos {
 			}
 			return;
 		}
-		Tienda m = new Tienda(0, j.getInventory(), j, clave);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j, clave), m.titulo(frase)), frase);
+		MenuEscaparate.mostrar(j, frase, (id, inventario) -> new Tienda(id, inventario, j, clave));
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {
@@ -74,7 +72,7 @@ public final class Instrumentos {
 	private static LiteralArgumentBuilder<CommandSourceStack> orden(String nombre, BiConsumer<ServerPlayer, String> hacer) {
 		return Commands.literal(nombre).then(Commands.argument("cual", StringArgumentType.word()).executes(c -> Comandos.desdeCasa(c, (j, x) -> {
 			String k = StringArgumentType.getString(x, "cual");
-			if (vende(k) && Sesion.iniciada(j) && !Obra.impideVender(j) && !Juegos.juega(j) && Proteccion.ciudad(j)) {
+			if (vende(k) && Sesion.iniciada(j) && !Obra.impideVender(j) && !Juegos.juega(j) && Proteccion.ciudad(j) && Mostrador.atiende(j, CLAVE) && !Trompeta.cierra(j)) {
 				hacer.accept(j, k);
 			}
 		})));
@@ -192,7 +190,7 @@ public final class Instrumentos {
 			if (o.como() != null || a.suyo()) {
 				return this.delObjeto(o);
 			}
-			return List.of(this.conMonedas(o.clave()), new Accion("Probar", Tono.AZUL, j -> {
+			Accion probar = new Accion("Probar", Tono.AZUL, j -> {
 				String pega = Prueba.empezar(j, o);
 				if (pega != null) {
 					this.contestar(pega);
@@ -200,10 +198,13 @@ public final class Instrumentos {
 					j.closeContainer();
 					Concierto.ponerse(j, o);
 				}
-			}), o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : new Accion("Escuchar", Tono.AZUL, j -> {
+			}), oir = new Accion("Escuchar", Tono.AZUL, j -> {
 				Feria.oir(j, o, QUIEN);
 				this.contestar("Así suena.");
-			}));
+			});
+			Accion vales = o.enCapsula() && Parcelas.cuenta(this.jugador.getUUID()).vales >= o.rareza().canje() ? this.conVales(o.clave()) : null;
+			// En Bedrock solo caben tres.
+			return lista(this.conMonedas(o.clave()), probar, this.tactil && vales != null ? null : oir, vales);
 		}
 	}
 }

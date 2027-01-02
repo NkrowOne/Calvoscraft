@@ -815,6 +815,8 @@ CARAS = json.loads((Path(__file__).resolve().parent / "ciudad/fiesta_paredes.jso
 #: Las de Fiesta.Bebida.
 COPAS = ("atardecer", "marea", "menta", "rubi")
 #: Los que también salen en los botones de los menús: ahí se dibujan de frente y a un tercio, que es lo que cabe.
+#: Lo que sirve Manoli en la barra del Casino (juego/Barra.java): «vaso_» y el nombre de la bebida.
+DEL_CASINO = ("cana", "vino", "sidra", "ron", "whisky", "orujo", "agua")
 ICONOS = {"bola", "cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo", *(f"copa_{n}" for n in COPAS)}
 
 
@@ -927,7 +929,35 @@ def vaso(nombre):
         for k in range(int((y1 - y0) / 0.04) + 1):
             f.rect(0, k * 0.04, 0.016, k * 0.04 + 0.02, c)
         p.caja(x - 0.008, y0, z - 0.008, x + 0.008, y1, z + 0.008, giro=("z", -22.5, (x, y0, z)), frente=f, dorso=f, izq=f, der=f, arriba=c)
-    if nombre == "atardecer":
+    if nombre == "cana":
+        p.caja(-0.062, 0, -0.062, 0.062, 0.016, 0.062, todo=borde)
+        cuerpo(0.062, 0.016, 0.2, (248, 190, 62), (222, 142, 30))
+        p.caja(-0.064, 0.2, -0.064, 0.064, 0.246, 0.064, todo=(252, 246, 230))
+        p.caja(-0.05, 0.246, -0.05, 0.05, 0.262, 0.05, todo=(255, 252, 242))
+    elif nombre == "vino":
+        pie(0.13, 0.055)
+        cuerpo(0.056, 0.13, 0.27, (150, 26, 52), (104, 12, 36), 0.06)
+    elif nombre == "sidra":
+        p.caja(-0.066, 0, -0.066, 0.066, 0.014, 0.066, todo=borde)
+        cuerpo(0.066, 0.014, 0.23, (246, 214, 110), (226, 180, 66), 0.13)
+    elif nombre == "ron":
+        p.caja(-0.07, 0, -0.07, 0.07, 0.018, 0.07, todo=borde)
+        cuerpo(0.07, 0.018, 0.19, (196, 104, 40), (140, 62, 24), 0.03, (236, 206, 176))
+        f = Cara(0.1, 0.1, px=160).disco(0.05, 0.05, 0.049, (88, 160, 52)).disco(0.05, 0.05, 0.039, (198, 228, 120))
+        for q in range(4):
+            a = math.pi * q / 4 + 0.3
+            f.linea([(0.05 - 0.035 * math.cos(a), 0.05 - 0.035 * math.sin(a)), (0.05 + 0.035 * math.cos(a), 0.05 + 0.035 * math.sin(a))], (120, 184, 70), 0.006)
+        p.caja(0.01, 0.15, 0, 0.11, 0.25, 0, frente=f, dorso=f)
+    elif nombre == "whisky":
+        p.caja(-0.07, 0, -0.07, 0.07, 0.024, 0.07, todo=borde)
+        cuerpo(0.07, 0.024, 0.17, (226, 150, 56), (184, 102, 30), 0.06, (250, 224, 184))
+    elif nombre == "orujo":
+        p.caja(-0.036, 0, -0.036, 0.036, 0.022, 0.036, todo=borde)
+        cuerpo(0.036, 0.022, 0.12, (214, 232, 150), (178, 208, 104), 0.018)
+    elif nombre == "agua":
+        p.caja(-0.058, 0, -0.058, 0.058, 0.016, 0.058, todo=borde)
+        cuerpo(0.058, 0.016, 0.24, (176, 222, 246), (120, 186, 230), 0.035, (234, 246, 252))
+    elif nombre == "atardecer":
         p.caja(-0.065, 0, -0.065, 0.065, 0.016, 0.065, todo=borde)
         cuerpo(0.065, 0.016, 0.3, (250, 196, 74), (214, 62, 70), 0.035, (252, 214, 150))
         pajita(0.0, 0.02, 0.22, 0.42, CORAL)
@@ -987,6 +1017,35 @@ def coctelera():
     return p
 
 
+def foto():
+    """El dibujo de una foto del fotomatón en el inventario (juego/Fotomaton.java): en la mano y en el marco se ve la de verdad."""
+    k = 16
+    g = Image.new("RGBA", (64 * k, 64 * k))
+    d = ImageDraw.Draw(g)
+    p = lambda *v: [round(q * k) for q in v]
+    d.rounded_rectangle(p(11, 5, 53, 59), 2 * k, (40, 34, 58, 255))
+    d.rounded_rectangle(p(12, 6, 52, 58), 1.5 * k, (253, 250, 243, 255))
+    d.rectangle(p(16, 10, 48, 46), (92, 44, 138, 255))
+    for x in range(16, 48, 8):  # el telón
+        d.rectangle(p(x, 10, x + 4, 46), (112, 56, 160, 255))
+    for x, y, r, c in ((21, 16, 2.5, (250, 196, 90)), (42, 15, 3, (70, 196, 214)), (44, 28, 2, (244, 112, 140)), (20, 30, 2, (126, 226, 170))):
+        d.ellipse(p(x - r, y - r, x + r, y + r), c + (255,))
+    d.rounded_rectangle(p(22, 35, 42, 46.9), 3 * k, (232, 96, 84, 255))
+    d.rectangle(p(22, 42, 42, 46), (232, 96, 84, 255))
+    d.rounded_rectangle(p(25, 20, 39, 36), 2.5 * k, (240, 184, 140, 255))
+    d.rounded_rectangle(p(24, 17, 40, 24), 2.5 * k, (74, 44, 32, 255))
+    for x in (29, 35):
+        d.ellipse(p(x - 1.2, 26.5, x + 1.2, 29.5), (40, 30, 44, 255))
+    d.arc(p(28.5, 27, 35.5, 33), 25, 155, (150, 60, 50, 255), round(1.2 * k))
+    d.rectangle(p(16, 46, 48, 47), (222, 214, 200, 255))
+    d.rounded_rectangle(p(22, 51, 42, 53.2), k, (214, 76, 92, 255))
+    im = g.rotate(-9, Image.BICUBIC).resize((64, 64), Image.LANCZOS)
+    (RES / "textures/item").mkdir(parents=True, exist_ok=True)
+    im.save(RES / "textures/item/foto.png")
+    (RES / "models/item/foto.json").write_text('{"parent": "minecraft:item/generated", "textures": {"layer0": "calvoscraft:item/foto"}}\n')
+    (RES / "items/foto.json").write_text('{"model": {"type": "minecraft:model", "model": "calvoscraft:item/foto"}}\n')
+
+
 def burbuja():
     """La de quien ha bebido de más (ciudad/Burbujas.java): casi todo es aire, con el borde claro, un brillo y un reflejo."""
     p, f = Pieza("burbuja"), Cara(1, 1, px=32)
@@ -1002,7 +1061,7 @@ def main():
         shutil.rmtree(RES / c / "fiesta", ignore_errors=True)
     piezas = [cabina(), altavoz(), bola(), botellero(), taburete(), sofa("sofa_granate", 2.8, (142, 44, 60)), sofa("sofa_verde", 2.4, (46, 104, 92)), sofa("sofa_azul", 2.8, (54, 76, 128)), mesita(), maquina(), fotomaton(), perchero(), cordon(),
               cartelera("cartel_bola", (112, 58, 122), dib_bola), cartelera("cartel_vinilo", (196, 88, 70), dib_vinilo), pantalla(), *(flecha_suelta(n, g, c) for n, g, c in (("izq", 270, TURQUESA), ("abajo", 180, CORAL), ("arriba", 0, AMBAR), ("der", 90, VIOLETA))),
-              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja(), *(vaso(n) for n in COPAS), coctelera()]
+              botellero("botellero_vip", (34, 32, 38), ORO, ORO2), sofa("sofa_vip", 2.4, ESMERALDA, ORO, ORO2), taburete("taburete_vip", ESMERALDA, ORO, ORO2), mesita("mesita_vip", ORO, ORO2, (-0.27, 0.27)), cubitera(), cordon("cordon_vip", ORO, ORO2), arana(), barra_vip(), cartel_vip(), *(copa(n) for n in COPAS), burbuja(), *(vaso(n) for n in (*COPAS, *DEL_CASINO)), coctelera()]
     datos = {p.nombre: p.escribir() for p in piezas}
     for n, (zocalo, muro, dibujo) in PAPELES.items():
         datos[n] = papel(n, CARAS[n], zocalo, muro, dibujo).escribir()
@@ -1012,6 +1071,7 @@ def main():
         haz(n, c)
     pista()
     ecualizador()
+    foto()
     total = sum(Image.open(f).width * Image.open(f).height for f in (RES / "textures/item/fiesta").glob("*.png"))
     for n, d in datos.items():
         print(f"{n:15} {d['caras']:4} caras  {d['puntos']:7} puntos  escala {d['e']}")

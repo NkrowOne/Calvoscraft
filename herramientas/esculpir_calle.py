@@ -1,4 +1,4 @@
-"""Las figuras de los comercios que se ven desde todos los lados: la moneda del banco, el poste de la barbería, el peine del museo, el tren de la juguetería y las herramientas del taller.
+"""Las figuras de los comercios que se ven desde todos los lados: la moneda del banco, el poste de la barbería, el peine del museo, el tren y los globos de la juguetería, las herramientas del taller y los farolillos del Sushi.
 
 Las escribe generar_rotulos.py. Van con liso.py: lo redondo, en caras planas con su sombra, y no en escalones. Cada una llena los 3 bloques que admite el juego; las medidas, en puntos, son las de siempre.
 """
@@ -70,6 +70,43 @@ def poste():
             a(8.5, 9.9, 3, 1.3, ORO2, "")
         l.bolita((0, 9.95, 0), .95, ORO)
         l.tronco((0, -11, 0), (0, -9.9, 0), .5, 1.3, ORO, 8, "a")
+    return l
+
+
+def farolillo(papel, tinta):
+    """De papel y con la luz encendida: aros de bambú, tapas negras, un pez a cada lado y una borla. Cuelga del techo."""
+    l, rx, ry = Liso(2, "todos"), 7.4, 9.2
+    pez = [(-5.36, 0.0), (-3.96, 1.82), (-1.44, 2.66), (1.08, 1.96), (3.04, 0.49), (5.42, 2.52), (4.58, 0.0), (5.42, -2.52), (3.04, -0.49), (1.08, -1.96), (-1.44, -2.66), (-3.96, -1.82)]
+
+    def pliegos(P):
+        x, y, z = (P[..., k] for k in range(3))
+        h = y / ry
+        c = np.ones((*h.shape, 3)) * papel
+        c = c * (1.02 - .36 * h * h)[..., None] + (255, 196, 110) * (.2 * np.exp(-(h / .42) ** 2))[..., None]  # la llama, a través del papel
+        c[np.abs(h) > .8] = tinta
+        c = c * (1 - .2 * (np.abs((y / 1.55) % 1 - .5) > .4))[..., None]  # los aros
+        u = np.arctan2(x, np.abs(z)) * rx * np.where(z < 0, 1, -1)
+        c[relleno([pez], u, y)] = tinta
+        c[np.hypot(u + 3.1, y - .5) < .55] = papel
+        return c
+
+    with l.en(escala=48 / 29):
+        l.bola((0, 0, 0), (rx, ry, rx), dict(c=(255, 255, 255), luz=True), 8, 14, pliegos, entre=(-64, 64))
+        for s in (-1, 1):
+            l.tronco((0, min(8 * s, 9.3 * s), 0), (0, max(8 * s, 9.3 * s), 0), 3.7, 3.7, NEGRO, 14, "ab")
+        l.tronco((0, 9.3, 0), (0, 14.5, 0), .45, .45, NEGRO, 6, "")
+        l.bolita((0, -10, 0), .95, ORO)
+        l.tronco((0, -14.5, 0), (0, -10.6, 0), 1.35, .7, dict(c=tinta, brillo=.1), 8, "a", lambda vuelta, h: 1 - .3 * (np.floor(vuelta * 24) % 2))
+    return l
+
+
+def globo(color):
+    """De los que se escapan y se quedan en el techo, con su cordel."""
+    l = Liso(1, "todos")
+    with l.en(escala=48 / 30):
+        l.bola((0, 6.8, 0), (6.8, 8.2, 6.8), dict(c=color, brillo=.9, fino=30), 8, 14, lambda P: 1 - .16 * np.clip(-P[..., 1] / 8.2, 0, 1))
+        l.tronco((0, -2.5, 0), (0, -1.1, 0), 1.25, .35, dict(c=color, brillo=.4), 8, "a")
+        l.tubo([(0, -2.4, 0), (.5, -5, .3), (-.5, -8, -.3), (.4, -11.5, .2), (0, -15, 0)], .22, dict(c=(236, 232, 224)), 4)
     return l
 
 

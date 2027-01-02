@@ -5,6 +5,7 @@ Cada pieza es una función que da la distancia a su superficie; se juntan con su
 """
 
 import json
+import math
 
 import numpy as np
 from PIL import Image
@@ -437,10 +438,28 @@ class Escultura:
             "north": lambda: c.transpose(1, 0, 2)[::-1, ::-1],
         }[cara]()
 
-    def elementos(self, eje_modelo, tramo=None):
+    @staticmethod
+    def _justo(medidas):
+        """Reparte los dibujos, ya ordenados por altura, en la lámina cuadrada más pequeña que los admita, de 16 en 16 puntos. Cada uno va donde quede más arriba."""
+        lado = -(-max(max(w for _, w in medidas), math.isqrt(sum(h * w for h, w in medidas))) // 16) * 16
+        while True:
+            cielo, sitios = np.zeros(lado, int), []
+            for h, w in medidas:
+                altos = np.lib.stride_tricks.sliding_window_view(cielo, w).max(1)
+                x = int(np.argmin(altos))
+                sitios.append((x + 1, int(altos[x]) + 1))
+                cielo[x : x + w] = altos[x] + h
+            if cielo.max() <= lado:
+                return lado, sitios
+            lado += 16
+
+    def elementos(self, eje_modelo, tramo=None, justo=False):
+        """@param justo ahorra sitio en la lámina del dibujo, que entonces no mide una potencia de dos"""
         trozos = [(q, self._dibujo(q[0], q[1], *q[3:9])) for q in self.laminas(tramo)]
         trozos.sort(key=lambda t: (-t[1].shape[0], -t[1].shape[1]))
         lado, sitios = 64, None
+        if justo:
+            lado, sitios = self._justo([(c.shape[0] + 2, c.shape[1] + 2) for _, c in trozos])
         while sitios is None:
             sitios, x, y, fila = [], 0, 0, 0
             for _, c in trozos:

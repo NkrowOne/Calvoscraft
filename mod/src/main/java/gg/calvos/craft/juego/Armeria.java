@@ -75,6 +75,11 @@ public final class Armeria {
 
 	private static final Map<Pestana, List<Fila>> GENERO = new HashMap<>();
 	private static final List<Existencias.Ficha> FICHAS = new ArrayList<>();
+	/** Lo que lleva cada kit, en las dos líneas de la ficha. Sus cantidades se leen al pasar por encima y, en Bedrock, en la lista. */
+	private static final Map<String, String> RESUMEN = Map.of(
+		"conjunto", "Armadura de cuero, espada de piedra y 4 panes", "kit_guerrero", "Armadura y espada de hierro, escudo y 8 filetes",
+		"kit_arquero", "Armadura de malla, arco, 64 flechas, espada y 8 pollos", "kit_campeon", "Armadura y espada de diamante, escudo, filetes y manzanas"
+	);
 
 	static {
 		GENERO.put(Pestana.BASICO, List.of(
@@ -323,11 +328,11 @@ public final class Armeria {
 			}
 
 			String boton() {
-				return this.precio == 0 ? this.verbo.equals(COMPRAR) ? "Llevármelo" : this.verbo + " gratis" : this.verbo + " por ¤" + Texto.numero(this.precio);
+				return this.verbo.equals(RECOGER) ? RECOGER : this.precio == 0 ? this.verbo.equals(COMPRAR) ? "Llevármelo" : this.verbo + " gratis" : this.verbo + " por ¤" + Texto.numero(this.precio);
 			}
 		}
 
-		private static final String COMPRAR = "Comprar";
+		private static final String COMPRAR = "Comprar", RECOGER = "Recoger de la parcela";
 		/** Cuántas se ven en cada estante de sus armas, y el precio de las que ya tiene. */
 		private static final int CABEN = 8, TUYA = -1;
 
@@ -389,7 +394,7 @@ public final class Armeria {
 		private void apuntar(Articulo a, int precio, String seccion) {
 			ItemStack i = a.cosas.getFirst().get();
 			int hay = a.ficha.basica() ? 0 : Existencias.quedan(a.ficha);
-			this.vistas.put(a.ficha.id(), new Vista(a.ficha.id(), i, a.nombre != null ? a.nombre : this.llamado(i), a.kit() ? "Contiene " + this.contenido(a) : i.getCount() > 1 ? seccion + ". Lote de " + i.getCount() + " unidades" : Personales.precio(i) > 0 ? "A tu nombre. Si la pierdes, recupérala en «Mis armas»" : seccion,
+			this.vistas.put(a.ficha.id(), new Vista(a.ficha.id(), i, a.nombre != null ? a.nombre : this.llamado(i), a.kit() ? RESUMEN.get(a.ficha.id()) : i.getCount() > 1 ? seccion + ". Lote de " + i.getCount() + " unidades" : Personales.precio(i) > 0 ? "A tu nombre. Si la pierdes, recupérala en «Mis armas»" : seccion,
 				precio, hay == 0 ? "" : hay == 1 ? "Queda 1" : "Quedan " + hay, pega(this.jugador, a), COMPRAR, () -> {
 					this.armado = null;
 					this.contestar(comprar(this.jugador, a, precio));
@@ -410,13 +415,6 @@ public final class Armeria {
 
 		private Vista vista() {
 			return this.vistas.getOrDefault(this.elegida, this.vistas.values().iterator().next());
-		}
-
-		private String contenido(Articulo a) {
-			return String.join(", ", a.cosas.stream().map(Supplier::get).map(i -> {
-				String nombre = Formularios.sinColor(Formularios.texto(this.jugador, i.getHoverName()));
-				return nombre.toLowerCase() + (i.getCount() > 1 ? " ×" + i.getCount() : "");
-			}).toList());
 		}
 
 		// --- Dibujo
@@ -475,6 +473,8 @@ public final class Armeria {
 						Toldo.hecho(t, h[0], h[1]);
 					} else if (v.pega != null) {
 						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("tumbas").get(h[0]).getAsString(), 7 + 18 * h[1], 18, 0xFFFFFF));
+					} else if (v.verbo.equals(RECOGER)) {
+						t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("expuestas").get(h[0]).getAsString(), 7 + 18 * h[1], 18, 0xFFFFFF));
 					} else if (v.precio == 0) {
 						Toldo.gratis(t, h[0], h[1]);
 					} else {
@@ -484,9 +484,13 @@ public final class Armeria {
 			}
 			Vista v = this.vista();
 			int falta = v.precio - this.saldo();
-			Toldo.ficha(t, CLAVE, v.nombre, v.detalle, v.precio == TUYA ? "" : v.precio == 0 ? "Gratis" : "¤" + Texto.numero(v.precio), v.queda);
+			int[] donde = this.huecos.get(v.clave);
+			if (donde != null) {
+				Toldo.elegido(t, donde[0], donde[1]);
+			}
+			Toldo.ficha(t, CLAVE, v.nombre, v.detalle, v.precio == TUYA || v.verbo.equals(RECOGER) ? "" : v.precio == 0 ? "Gratis" : "¤" + Texto.numero(v.precio), v.queda);
 			String pega = v.pega != null ? v.corta() : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : null;
-			return t.append(Pie.cerrar(this.entero())).append(Pie.principal(this.entero(), pega != null ? Pie.DEJAR : Pie.ACEPTAR, pega != null ? pega : v.boton()));
+			return t.append(Pie.cerrar(this.entero(), Toldo.color(CLAVE))).append(Pie.principal(this.entero(), pega != null ? Pie.DEJAR : Pie.ACEPTAR, pega != null ? pega : v.boton()));
 		}
 
 		/** El precio de un kit, a la derecha de su fila. */
@@ -528,6 +532,7 @@ public final class Armeria {
 						i.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); // Para distinguirlo del peto suelto.
 					}
 					this.apuntar(a, precio, fila.nombre);
+					this.huecos.put(a.ficha.id(), new int[] {f, 1 + c});
 					this.escaparate(hueco + 1 + c, i, this.notas(a, precio), this.alPulsar(a.ficha.id(), () -> this.pedir(a, precio)));
 				}
 			}
@@ -544,8 +549,7 @@ public final class Armeria {
 			}
 			if (this.entero()) {
 				Vista v = this.vista();
-				ItemStack i = v.ver.copy();
-				this.poner(Toldo.PEANA, i);
+				this.poner(Toldo.PEANA, Vitrina.poner(v.ver));
 				this.boton(PIE, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
 				this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&f&l" + v.nombre), x -> v.comprar.run());
 			}
@@ -601,7 +605,7 @@ public final class Armeria {
 				l.add(sitio);
 			}
 			String boton = v.pega != null ? null : v.precio == 0 || !v.verbo.equals(COMPRAR) && this.saldo() >= v.precio ? v.boton() : FichaTactil.comprar(this.jugador, v.precio);
-			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.precio == 0 ? "Gratis" : null, () -> {
+			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.verbo.equals(RECOGER) ? "Expuesta" : v.precio == 0 ? "Gratis" : null, () -> {
 				this.elegida = v.clave;
 				this.confirma = null;
 				v.comprar.run();
@@ -613,6 +617,7 @@ public final class Armeria {
 			String cuesta = precio == 0 ? "&aEl primero es gratis" : this.pieza == hueco && this.acordado == precio ? "&a" + this.confirma("¤" + Texto.numero(precio)) : (this.saldo() >= precio ? "&e" : "&c") + "¤" + Texto.numero(precio);
 			String clave = "base/" + hueco;
 			this.suelto(clave, cual, this.llamado(cual), precio, nota, null, COMPRAR, comprar);
+			this.huecos.put(clave, new int[] {(hueco - Toldo.PRIMERO) / Toldo.PASO, (hueco - Toldo.PRIMERO) % Toldo.PASO});
 			this.escaparate(hueco, cual, List.of(linea(cuesta), linea("&7" + nota)), this.alPulsar(clave, () -> {
 				if (precio >= CARO && this.saldo() >= precio && !this.entero() && (this.pieza != hueco || this.acordado != precio)) {
 					this.armado = null;
@@ -650,7 +655,11 @@ public final class Armeria {
 					q.activa() ? espera.isEmpty() ? "Está en tu tumba" : "Disponible en " + espera : null, "Recuperar", v -> Personales.recuperar(this.jugador, q.numero(), v));
 			}
 			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO, Items.CHEST, "&fA tu nombre");
-			Personales.suyas(this.jugador).forEach((n, i) -> this.propia(1, "" + n, i, this.llamado(i), TUYA, "Es solo tuya. Si la pierdes, recupérala aquí por ¤" + Texto.numero(Personales.precio(i)), "Ya la tienes", "Recuperar",
+			for (Expositor.Expuesto e : Expositor.armas(this.jugador)) {
+				Armas.Arma a = Armas.de(Armas.puesto(e.visto()));
+				this.propia(1, a != null ? a.clave() : "" + Personales.numero(e.visto()), e.visto(), this.llamado(e.visto()), 0, "Está " + e.donde(), null, RECOGER, v -> Expositor.recoger(this.jugador, e));
+			}
+			Personales.suyas(this.jugador).entrySet().stream().filter(s -> Expositor.cual(this.jugador, s.getKey()) == null).forEach(s -> this.propia(1, "" + s.getKey(), s.getValue(), this.llamado(s.getValue()), TUYA, "Es solo tuya. Si la pierdes, recupérala aquí por ¤" + Texto.numero(Personales.precio(s.getValue())), "Ya la tienes", "Recuperar",
 				v -> "Ya la tienes: mira en tu inventario o en tu baúl."));
 			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO * 2, Items.NAME_TAG, "&fPara registrar");
 			Personales.registrables(this.jugador).forEach((n, i) -> this.propia(2, "sin " + n, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i),
@@ -701,6 +710,7 @@ public final class Armeria {
 			int precio = Existencias.precio(a.ficha);
 			List<Component> notas = this.notas(a, precio);
 			this.apuntar(a, precio, "");
+			this.huecos.put(a.ficha.id(), new int[] {(hueco - Toldo.PRIMERO) / Toldo.PASO, 0});
 			Consumer<ServerPlayer> pulsa = this.alPulsar(a.ficha.id(), () -> this.pedir(a, precio));
 			ItemStack rotulo = icono(fila.icono, "&f&l" + a.nombre);
 			double[] sitio = {5, 33.6 + (hueco - Toldo.PRIMERO) * 2, 166, 29};
