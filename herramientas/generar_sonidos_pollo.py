@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Los chillidos del pollo de goma de Gus (ver juego/Pollo.java) y su entrada en las listas de Java y de Bedrock.
 
-Son grabaciones de pollos de goma de verdad, de freesound.org, cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/):
+Mezcla la grabación de NkrowOne, hecha con su propio pollo, con otras tres de freesound.org cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), para que no chille siempre el mismo:
   738610 «Rubber chicken», de ideaph; 521706 «Rubber chicken», de mixmasterdylan; 628157 «Rubberchicken», de Steve.Rufus.
 Cada número es su página: https://freesound.org/s/NÚMERO/
 
-  python3 herramientas/generar_sonidos_pollo.py CARPETA   (con 738610.ogg, 521706.ogg y 628157.ogg; hacen falta ffmpeg, scipy y soundfile)
+  python3 herramientas/generar_sonidos_pollo.py CARPETA   (con propio.mp3, 738610.ogg, 521706.ogg y 628157.ogg; hacen falta ffmpeg, scipy y soundfile)
 
-De cada una se recorta el chillido y se iguala su volumen. A los largos se les alarga la parte de en medio para que duren lo que se tarda en vaciarlo apretando. En las listas solo toca lo que empieza por «juguete.pollo_».
+A la grabación propia se le quita el ruido de fondo. De cada una se recortan los chillidos y se iguala su volumen. En los largos, empieza y se vacía el pollo propio, y por el medio aguanta el 738610, afinado con él y alargado para que dure lo que se tarda en vaciarlo apretando. En las listas solo toca lo que empieza por «juguete.pollo_».
 """
+import io
 import json
 import subprocess
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import butter, lfilter, resample_poly, sosfilt
+from scipy.signal import butter, istft, lfilter, resample_poly, sosfilt, stft
 
 RES = Path(__file__).resolve().parents[1] / "mod/src/main/resources"
 HZ = 48000
@@ -58,6 +59,33 @@ def une(*trozos, cruza=.04):
     return y
 
 
+def brilla(x, db, desde=3200):
+    """Más o menos agudos, a partir de esa frecuencia."""
+    a, w = 10 ** (db / 40), 2 * np.pi * desde / HZ
+    c, q = np.cos(w), np.sin(w) / np.sqrt(2) * 2 * np.sqrt(a)
+    return lfilter([a * ((a + 1) + (a - 1) * c + q), -2 * a * ((a - 1) + (a + 1) * c), a * ((a + 1) + (a - 1) * c - q)], [(a + 1) - (a - 1) * c + q, 2 * ((a - 1) - (a + 1) * c), (a + 1) - (a - 1) * c - q], x)
+
+
+def limpia(x, calla):
+    """Sin el ruido de fondo que se oye en los silencios."""
+    n = 2048
+    _, t, z = stft(x, HZ, nperseg=n, noverlap=n * 3 // 4)
+    fondo = np.percentile(np.concatenate([np.abs(z[:, (t > a) & (t < b)]) for a, b in calla], 1), 80, axis=1)[:, None]
+    g = np.clip(1 - (1.6 * fondo / (np.abs(z) + 1e-12)) ** 2, .06, 1)
+    g = (g + np.roll(g, 1, 1) + np.roll(g, -1, 1)) / 3
+    return istft(z * g, HZ, nperseg=n, noverlap=n * 3 // 4)[1][: len(x)]
+
+
+def junta(antes, medio, despues, nota, dura=AIRE):
+    """Un apretón con trozos de varias grabaciones: lo de en medio se sube o se baja hasta la nota de los extremos, se iguala con ellos y se alarga lo que falte."""
+    k = int(.08 * HZ)
+    medio = estira(medio, (dura - (len(antes) + len(despues)) / HZ + .08) / (len(medio) / HZ), nota)
+    fuerza = lambda y: np.sqrt(np.mean(y ** 2))
+    medio = medio * np.linspace(fuerza(antes[-2 * k: -k]) / fuerza(medio[:k]), fuerza(despues[k: 2 * k]) / fuerza(medio[-k:]), len(medio))
+    y = une(antes, medio, despues)
+    return trozo(y, 0, len(y) / HZ, sale=.06)
+
+
 def largo(x, a, cuerpo, cae, b, dura=AIRE):
     """Un apretón entero: el golpe de aire del principio, lo de en medio alargado y cómo se vacía."""
     antes, medio, despues = x[int(a * HZ): int((cuerpo + .04) * HZ)], x[int(cuerpo * HZ): int((cae + .04) * HZ)], x[int(cae * HZ): int(b * HZ)]
@@ -91,15 +119,25 @@ def parejo(x, suave=.12, cuanto=.55):
 
 
 def todos(carpeta):
+    mio = subprocess.run(["ffmpeg", "-v", "error", "-i", str(Path(carpeta) / "propio.mp3"), "-map", "0:a", "-f", "wav", "-"], capture_output=True, check=True).stdout
+    mio = limpia(lee(io.BytesIO(mio)), ((4.5, 4.62), (6.14, 6.28), (7.4, 7.56)))
     a, b, c = (lee(Path(carpeta) / f"{n}.ogg") for n in (738610, 521706, 628157))
-    d = {f"pollo_{k}": (trozo(b, t, t + dura, sale=.05), -11.5) for k, (t, dura) in enumerate(((.0, .34), (1.5, .36), (2.97, .42), (4.41, .33)))}
-    d["pollo_4"] = (trozo(c, .88, 1.3, sale=.05), -12)
-    for k, q in enumerate(((.1, .5, 2.3, 3.1), (5.5, 5.9, 7.9, 8.68), (9.77, 10.2, 11.75, 12.6))):
-        d[f"pollo_largo_{k}"] = (parejo(largo(a, *q)), -12.5)
-    for k, (t, fin) in enumerate(((2.37, 3.08), (7.96, 8.66), (11.9, 12.6))):
-        d[f"pollo_suelta_{k}"] = (trozo(a, t, fin, sale=.08), -14)
-    for k, t in enumerate((2.68, 10.92, 17.87)):
-        d[f"pollo_aire_{k}"] = (trozo(c, t, t + .44, sale=.06), -17)
+    de = lambda x, e, s: x[int(e * HZ): int(s * HZ)]
+    d = {}
+    for k, (e, s) in enumerate(((.57, .755), (.755, 1.095), (1.125, 1.34), (1.35, 1.615), (1.645, 1.87), (1.875, 2.2), (6.35, 6.665), (7.64, 8.0))):
+        d[f"pollo_{k}"] = (trozo(mio, e, s, entra=.002), -11.5)
+    d["pollo_8"] = (trozo(estira(de(c, 9.22, 9.62), 1, .86), 0, .34, sale=.05), -11.5)
+    d["pollo_9"] = (trozo(brilla(b, 9), 1.5, 1.83, sale=.05), -11.5)
+    for k, (e, s) in enumerate(((.195, .26), (.3, .365), (.365, .435), (.46, .55))):
+        d[f"pollo_bote_{k}"] = (trozo(mio, e, s, entra=.002, sale=.012), -14)
+    for k, (e, medio, s, nota) in enumerate((((3.225, 3.6), ((6.3, 7.4), (.95, 1.75)), (3.645, 4.39), .93), ((4.705, 5.19), ((10.4, 11.1), (6.6, 7.4)), (5.23, 6.025), .94), ((7.64, 7.99), ((.55, 1.35), (10.6, 11.1)), (8.07, 8.73), 1.15))):
+        d[f"pollo_largo_{k}"] = (parejo(junta(de(mio, *e), une(*(de(a, *m) for m in medio)), de(mio, *s), nota)), -12.5)
+    for k, q in enumerate(((.1, .5, 2.3, 3.1), (5.5, 5.9, 7.9, 8.68))):
+        d[f"pollo_largo_{k + 3}"] = (parejo(largo(a, *q)), -12.5)
+    for k, (e, s) in enumerate(((3.63, 4.39), (5.215, 6.025), (6.705, 7.28), (8.055, 8.73))):
+        d[f"pollo_suelta_{k}"] = (trozo(mio, e, s, sale=.06), -14)
+    for k, e in enumerate((2.68, 10.92, 17.87)):
+        d[f"pollo_aire_{k}"] = (trozo(c, e, e + .44, sale=.06), -17)
     return {n: nivela(x, v) for n, (x, v) in d.items()}
 
 

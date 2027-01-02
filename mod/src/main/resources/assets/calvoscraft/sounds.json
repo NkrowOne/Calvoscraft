@@ -3728,6 +3728,78 @@
 			}
 		]
 	},
+	"juguete.pollo_5": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_5",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_6": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_6",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_7": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_7",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_8": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_8",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_9": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_9",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_bote_0": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_bote_0",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_bote_1": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_bote_1",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_bote_2": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_bote_2",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_bote_3": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_bote_3",
+				"attenuation_distance": 24
+			}
+		]
+	},
 	"juguete.pollo_largo_0": {
 		"sounds": [
 			{
@@ -3752,6 +3824,22 @@
 			}
 		]
 	},
+	"juguete.pollo_largo_3": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_largo_3",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_largo_4": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_largo_4",
+				"attenuation_distance": 24
+			}
+		]
+	},
 	"juguete.pollo_suelta_0": {
 		"sounds": [
 			{
@@ -3772,6 +3860,14 @@
 		"sounds": [
 			{
 				"name": "calvoscraft:juguete/pollo_suelta_2",
+				"attenuation_distance": 24
+			}
+		]
+	},
+	"juguete.pollo_suelta_3": {
+		"sounds": [
+			{
+				"name": "calvoscraft:juguete/pollo_suelta_3",
 				"attenuation_distance": 24
 			}
 		]

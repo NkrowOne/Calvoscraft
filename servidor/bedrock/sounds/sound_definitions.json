@@ -3119,6 +3119,78 @@
 				"sounds/juguete/pollo_4"
 			]
 		},
+		"calvoscraft:juguete.pollo_5": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_5"
+			]
+		},
+		"calvoscraft:juguete.pollo_6": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_6"
+			]
+		},
+		"calvoscraft:juguete.pollo_7": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_7"
+			]
+		},
+		"calvoscraft:juguete.pollo_8": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_8"
+			]
+		},
+		"calvoscraft:juguete.pollo_9": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_9"
+			]
+		},
+		"calvoscraft:juguete.pollo_bote_0": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_bote_0"
+			]
+		},
+		"calvoscraft:juguete.pollo_bote_1": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_bote_1"
+			]
+		},
+		"calvoscraft:juguete.pollo_bote_2": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_bote_2"
+			]
+		},
+		"calvoscraft:juguete.pollo_bote_3": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_bote_3"
+			]
+		},
 		"calvoscraft:juguete.pollo_largo_0": {
 			"category": "record",
 			"min_distance": 2,
@@ -3143,6 +3215,22 @@
 				"sounds/juguete/pollo_largo_2"
 			]
 		},
+		"calvoscraft:juguete.pollo_largo_3": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_largo_3"
+			]
+		},
+		"calvoscraft:juguete.pollo_largo_4": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_largo_4"
+			]
+		},
 		"calvoscraft:juguete.pollo_suelta_0": {
 			"category": "record",
 			"min_distance": 2,
@@ -3165,6 +3253,14 @@
 			"max_distance": 24,
 			"sounds": [
 				"sounds/juguete/pollo_suelta_2"
+			]
+		},
+		"calvoscraft:juguete.pollo_suelta_3": {
+			"category": "record",
+			"min_distance": 2,
+			"max_distance": 24,
+			"sounds": [
+				"sounds/juguete/pollo_suelta_3"
 			]
 		},
 		"calvoscraft:juguete.pollo_aire_0": {

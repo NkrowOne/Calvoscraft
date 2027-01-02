@@ -51,7 +51,7 @@ public final class Pollo {
 	/** Lo que dura el apretón de quien no puede decir cuándo lo suelta: el de Bedrock. */
 	private static final int SOLO = 50;
 	/** Cuántas tomas hay de cada chillido, para que no se repitan. */
-	private static final int CORTOS = 5, LARGOS = 3, SUELTAS = 3, AIRES = 3;
+	private static final int CORTOS = 10, LARGOS = 5, SUELTAS = 4, AIRES = 3, BOTES = 4;
 	/** Lo menos que pasa de un golpe a otro, y lo que tarda en enderezarse. */
 	private static final int ENTRE = 5, SE_ENDEREZA = 8;
 	/** Hasta dónde contestan los demás, y cada cuánto lo hace cada uno. */
@@ -377,7 +377,8 @@ public final class Pollo {
 				return;
 			}
 			this.suena = this.t + 4;
-			sonar(this.nivel, this.p, toma(this.j, "pollo_", CORTOS), Math.clamp(fuerza, 0.4F, 1), tono + this.nivel.getRandom().nextFloat() * 0.08F, SoundEvents.PARROT_IMITATE_GHAST, 1.9F);
+			// En los últimos botes, ya flojos, solo un pío.
+			sonar(this.nivel, this.p, fuerza < 0.6F ? toma(this.j, "pollo_bote_", BOTES) : toma(this.j, "pollo_", CORTOS), Math.clamp(fuerza, 0.5F, 1), tono + this.nivel.getRandom().nextFloat() * 0.08F, SoundEvents.PARROT_IMITATE_GHAST, 1.9F);
 			this.piezas.getFirst().modelo("arma/pollo_goma_3", "arma/pollo_goma");
 			this.hinchado = this.t + 5;
 			this.chafado = true;
