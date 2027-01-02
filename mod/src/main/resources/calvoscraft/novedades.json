@@ -132,6 +132,7 @@
      "cambios": [
       "Los dieciocho escudos de Fausto son ahora objetos de verdad: compras uno, lo recibes en tu inventario y lo usas.",
       "No los pierdes al morir. Se gastan como las armas especiales y, si uno se queda sin durabilidad, Roque lo repara en &e/taller&f.",
+      "Se desgastan con cada golpe que paran, y una barra enseña cuánto les queda. Cuando se agotan, repáralos en el Taller.",
       "¿Ya tenías el aspecto de un escudo? Recibes el escudo al entrar, sin pagar nada.",
       {
        "texto": "En Minecraft Bedrock verás un escudo corriente. Los jugadores de Java sí verán el tuyo.",
