@@ -1059,13 +1059,16 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		return false;
 	}
 
-	private static String icono(ItemStack i) {
+	private static String icono(ServerPlayer j, ItemStack i) {
+		if (Mochila.es(i) && Formularios.usa(j)) {
+			return Mochila.enBedrock(i).toString(); // Allí, cada color tiene su propio dibujo.
+		}
 		Identifier m = i.get(DataComponents.ITEM_MODEL);
 		return m == null ? "chest" : m.getNamespace().equals("minecraft") ? m.getPath() : m.toString();
 	}
 
-	private static ActionButton boton(ItemStack i, String nombre, String nota, String orden) {
-		return Ventanas.boton(icono(i), "&f" + nombre, "&7" + nota, 220, Ventanas.orden(orden));
+	private static ActionButton boton(ServerPlayer j, ItemStack i, String nombre, String nota, String orden) {
+		return Ventanas.boton(icono(j, i), "&f" + nombre, "&7" + nota, 220, Ventanas.orden(orden));
 	}
 
 	static void abrir(ServerPlayer j) {
@@ -1077,13 +1080,13 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		List<ActionButton> botones = new ArrayList<>(), armas = new ArrayList<>(), otros = new ArrayList<>(), instrumentos = new ArrayList<>(), ya = new ArrayList<>(), copias = new ArrayList<>();
 		suyos.forEach((c, e) -> {
 			if (e.sitio != null && !e.visto().isEmpty()) {
-				(copia(c) ? copias : ya).add(boton(e.visto(), Toldo.nombre(j, e.visto()), "Parcela " + e.parcela() + " · " + e.soporte().nombre, "/exponer ver " + c));
+				(copia(c) ? copias : ya).add(boton(j, e.visto(), Toldo.nombre(j, e.visto()), "Parcela " + e.parcela() + " · " + e.soporte().nombre, "/exponer ver " + c));
 			}
 		});
 		tiene.forEach((c, i) -> {
 			Feria.Objeto o = Feria.de(i);
 			boolean instrumento = o != null && o.clase() == Feria.Clase.INSTRUMENTO, arma = esArma(c, i);
-			(arma ? armas : instrumento ? instrumentos : otros).add(boton(i, Toldo.nombre(j, i), "Elige su soporte", "/exponer objeto " + c));
+			(arma ? armas : instrumento ? instrumentos : otros).add(boton(j, i, Toldo.nombre(j, i), "Elige su soporte", "/exponer objeto " + c));
 		});
 		botones.addAll(Ventanas.grupo("En exposición", ya));
 		botones.addAll(Ventanas.grupo("Armas y escudos", armas));
@@ -1109,7 +1112,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		List<ActionButton> l = new ArrayList<>();
 		for (Soporte s : Soporte.values()) {
-			l.add(Ventanas.boton(s == Soporte.SUELO ? icono(i) : "calvoscraft:expositor/" + s.getSerializedName(), "&f" + s.nombre, "&7" + s.nota, 220, Ventanas.orden("/exponer poner " + clave + " " + s.getSerializedName())));
+			l.add(Ventanas.boton(s == Soporte.SUELO ? icono(j, i) : "calvoscraft:expositor/" + s.getSerializedName(), "&f" + s.nombre, "&7" + s.nota, 220, Ventanas.orden("/exponer poner " + clave + " " + s.getSerializedName())));
 		}
 		Ventanas.abrir(j, "&6&l" + (e == null ? "Elige un soporte" : "Cambiar de sitio"), true, DialogAction.CLOSE, List.of(Ventanas.ficha(i, "&f&l" + Toldo.nombre(j, i) + "\n&7Después, mira al lugar donde quieras colocarlo.")), List.of(), l,
 			Ventanas.boton("Volver", null, 120, Ventanas.orden(e == null ? "/exponer" : "/exponer ver " + clave)), 1);

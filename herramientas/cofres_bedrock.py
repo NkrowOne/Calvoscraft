@@ -74,9 +74,9 @@ def dibujos():
             d.rounded_rectangle([baja * k, baja * k, (18 - baja) * k - 1, (18 - baja) * k - 1], 3.5 * k, borde)
             d.rounded_rectangle([(baja + 1) * k, (baja + 1) * k, (17 - baja) * k - 1, (17 - baja) * k - 1], 2.5 * k, relleno)
         return pinta
-    rojo, oro = (0xC4, 0x4A, 0x52), (0xFF, 0xD6, 0x6D)
+    rojo = (0xC4, 0x4A, 0x52)
     for nombre, como in (("", boton((*blanco, 34), (*blanco, 84))), ("_encima", boton((*blanco, 66), (*blanco, 170))), ("_pulsado", boton((0, 0, 0, 80), (*blanco, 150), 0.5)), ("_cerrado", boton((0, 0, 0, 60), (*blanco, 34))),
-                         ("_elegido", boton((*oro, 60), (*oro, 255))), ("_no", boton((*rojo, 96), (*rojo, 190))), ("_no_elegido", boton((*rojo, 130), (*oro, 255)))):
+                         ("_elegido", boton((*blanco, 92), (*blanco, 235))), ("_no", boton((*rojo, 96), (*rojo, 190))), ("_no_elegido", boton((*rojo, 170), (*blanco, 235)))):
         g.dibujo(f"v/boton{nombre}", 18, 18, como, 5)
     g.dibujo("v/mas", 10, 10, lambda d: (g.caja(d, (4, 1, 6, 9), 1, (*blanco, 190)), g.caja(d, (1, 4, 9, 6), 1, (*blanco, 190))))
 
@@ -340,7 +340,7 @@ def marcos():
                 if forma == "ventana" and figura != "afiladora":
                     f[pieza.rsplit("/", 1)[0]] = añade(fig(figura, 14, layer=6, **en("top_left", 5, 2)))
     d["horse_screen"]["horse_panel/root_panel/horse_section_label"] = {"offset": [22, 5]}
-    # Los tratos de un aldeano: translúcidos, en rojo los que no se pueden pagar y con el borde dorado el elegido.
+    # Los tratos de un aldeano: translúcidos, en rojo los que no se pueden pagar y más claro el elegido.
     de = lambda *l: {f"${para}": f"{V}boton{cual}" for para, cual in l}
     d["trade_2_screen"].update({
         "trade_toggle": {**de(("default_texture", ""), ("pressed_texture", "_encima"), ("hover_texture", "_elegido"), ("pressed_no_hover_texture", "_elegido"), ("locked_texture", "_cerrado")), "$default_border_visible": False, "$hover_border_visible": False},

@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
  * Lo que se hace en la ventana del aparato pirata. Si acierta lo decide el servidor (juego/Pirateo.java).
  *
  * @param que una de las constantes
- * @param cual el botón, de 0 a 3, cuando pulsa uno
+ * @param cual el botón, de 0 a 3, cuando pulsa uno. Cuando para la luz, los tics que llevaba corriendo en su pantalla
  */
 public record PirateoClic(int que, int cual) implements CustomPacketPayload {
 	public static final int CIERRA = 0, EMPIEZA = 1, PULSA = 2, PARA = 3;

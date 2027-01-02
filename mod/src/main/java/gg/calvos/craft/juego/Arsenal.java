@@ -150,7 +150,7 @@ final class Arsenal {
 		@Override
 		protected List<Articulo> articulos() {
 			if (this.pestana == ARMAS) {
-				return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : "") + (this.tactil && a.tipo() == Armas.Tipo.TRIDENTE ? " En Minecraft Bedrock verás un tridente corriente." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
+				return Armas.TODAS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().cifras(), color(a.rareza().color), a.que() + (a.tipo().diamante() ? " Es de diamante." : "") + (this.tactil && a.tipo() == Armas.Tipo.TRIDENTE ? " En Minecraft Bedrock verás un tridente corriente." : "") + (a.como() == null || Armas.tiene(this.jugador.getUUID(), a) ? "" : " " + a.como()), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();
 			}
 			if (this.pestana == ESCUDOS) {
 				return Armas.ESCUDOS.stream().map(a -> new Articulo(a.clave(), a.nombre(), a.tipo().nombre, DORADO, a.que() + " No lo pierdes al morir." + (this.tactil ? " En Minecraft Bedrock verás un escudo corriente. Los jugadores de Java sí verán este." : ""), Armas.muestra(a), a.clave(), -1, Armas.tiene(this.jugador.getUUID(), a))).toList();

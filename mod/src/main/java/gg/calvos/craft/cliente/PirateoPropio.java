@@ -38,9 +38,13 @@ public final class PirateoPropio extends Screen {
 	private record Zona(float x, float y, float w, float h, Runnable que) {
 	}
 
-	private PirateoPayload p0;
+	/** Lo último que ha contado el servidor y, cuando ha terminado, lo que había justo antes. */
+	private PirateoPayload p0, previa;
 	/** Cuándo llegó lo último, desde cuándo corre la luz o los botones, cuándo se acertó, se falló y se pulsó, y cuándo salieron estos botones. */
 	private long llega, corre, bien, mal, pulsado, pedido, salen, fin;
+	/** Cuánto va el reloj de aquí por delante del servidor, en milisegundos, según los últimos avisos: el que menos diga es el que menos ha tardado en llegar. */
+	private final long[] relojes = new long[8];
+	private int avisos;
 	private int tecla = -1;
 	/** Dónde se ha parado la luz y cuál era la zona, mientras el servidor contesta. */
 	private float parada = -1;
@@ -54,8 +58,19 @@ public final class PirateoPropio extends Screen {
 	private PirateoPropio(PirateoPayload m) {
 		super(Component.literal("Piratear el Centinela"));
 		this.p0 = m;
-		this.llega = this.salen = Util.getMillis();
+		this.llega = this.cuando(m);
+		this.salen = Util.getMillis();
 		this.corre = this.llega - (long) (m.lleva() * TIC);
+	}
+
+	/** A qué hora de aquí lo ha mandado el servidor, aunque haya tardado en llegar. */
+	private long cuando(PirateoPayload m) {
+		this.relojes[this.avisos++ % this.relojes.length] = Util.getMillis() - 50L * m.reloj();
+		long menos = this.relojes[0];
+		for (int k = 1; k < Math.min(this.avisos, this.relojes.length); k++) {
+			menos = Math.min(menos, this.relojes[k]);
+		}
+		return menos + 50L * m.reloj();
 	}
 
 	// ---- Lo que cuenta el servidor ----
@@ -81,12 +96,12 @@ public final class PirateoPropio extends Screen {
 
 	private void poner(PirateoPayload m) {
 		PirateoPayload antes = this.p0;
-		long ahora = Util.getMillis(), corre = ahora - (long) (m.lleva() * TIC);
+		long ahora = Util.getMillis(), manda = this.cuando(m), corre = manda - (long) (m.lleva() * TIC);
 		if (this.acabada(antes)) {
 			return;
 		}
 		this.p0 = m;
-		this.llega = ahora;
+		this.llega = manda;
 		boolean otra = m.fase() != antes.fase() || m.ronda() != antes.ronda() || m.perdona() != antes.perdona() || m.fase() == PirateoPayload.REFLEJOS && m.van() != antes.van();
 		// El aviso de cada segundo llega unos milisegundos antes o después: con tan poco, la luz no se toca.
 		if (otra || Math.abs(corre - this.corre) > 1.5F * TIC) {
@@ -94,6 +109,7 @@ public final class PirateoPropio extends Screen {
 		}
 		if (this.acabada(m)) {
 			this.fin = ahora;
+			this.previa = antes;
 			this.parada = -1;
 			return;
 		}
@@ -152,7 +168,7 @@ public final class PirateoPropio extends Screen {
 			this.pedido = this.pulsado = Util.getMillis();
 			this.parada = this.luz();
 			this.paradaZona = this.p0.zona();
-			this.decir(PirateoClic.PARA, 0);
+			this.decir(PirateoClic.PARA, (int) this.van());
 		}
 	}
 
@@ -261,7 +277,7 @@ public final class PirateoPropio extends Screen {
 	private void cabecera(Pintor p) {
 		VentanaPropia.cabecera(p, 0, 0, this.w, CABECERA, "noche_c", 420, 52);
 		VentanaPropia.bajoCabecera(p, 0, CABECERA, this.w);
-		p.objeto(VitrinaPropia.objeto("escaparate/pirata"), 40, 27, 46);
+		p.objeto(VitrinaPropia.objeto("base/icono_pirata"), 40, 27, 42);
 		p.texto("gruesa_18", "Piratear el Centinela", 74, 26, BLANCO);
 		p.desde("fina_12", this.que(), 74, 43, this.w - 140, VentanaPropia.ACOMPANA);
 		MapaPropio.cerrar(p, this.w - 41, 13, this.zona(this.w - 41, 13, 28, 28, this::onClose));
@@ -290,7 +306,7 @@ public final class PirateoPropio extends Screen {
 		if (m != null) {
 			VitrinaPropia.sombra(p, medio, pies, 1.5F * bloque);
 			float vuelta = 16 * Mth.sin(Util.getMillis() % 3_600_000 / 2400F), lado = 1.12F * bloque;
-			VitrinaPropia.pieza(g, p, this.maletin, this.x0 + x, this.y0 + y, w, alto, this.x0 + medio, this.y0 + pies, (float) m.minY, lado, 20, 180 + vuelta);
+			VitrinaPropia.pieza(g, p, this.maletin, this.x0 + x, this.y0 + y, w, alto, this.x0 + medio, this.y0 + pies, (float) m.minY, lado, 20, vuelta);
 			int halo = Math.round(1.7F * bloque);
 			p.imagenDe("escena/brillo", medio - halo / 2F, pies - .95F * bloque - halo / 2F, halo, halo, ARGB.color(Math.round(70 + 20 * Mth.sin(Util.getMillis() / 300F)), luz));
 		}
@@ -298,27 +314,39 @@ public final class PirateoPropio extends Screen {
 		// Debajo, el tiempo y lo que se puede fallar.
 		float by = y + h - bajo, cx = x + 52, cy = by + bajo / 2;
 		VentanaPropia.hueco(p, x, by, w, bajo);
+		boolean acabada = this.fin > 0 && this.previa != null, gana = this.p0.que() == PirateoPayload.SUPERADA;
+		PirateoPayload q = acabada ? this.previa : this.p0;
 		float quedan = this.tics();
-		int s = Mth.ceil(quedan / 20), color = this.fin > 0 ? TENUE : s <= 5 ? CORAL : this.p0.fase() == PirateoPayload.LEE ? ORO : LUZ;
-		float late = s <= 5 && this.fin == 0 ? .5F + .5F * Mth.sin(Util.getMillis() / 90F) : 0;
+		int s = Mth.ceil(quedan / 20), color = acabada ? gana ? VERDE : CORAL : s <= 5 ? CORAL : q.fase() == PirateoPayload.LEE ? ORO : LUZ;
+		float late = s <= 5 && !acabada ? .5F + .5F * Mth.sin(Util.getMillis() / 90F) : 0;
 		p.imagenDe("escena/brillo", cx - 62, cy - 62, 124, 124, ARGB.color(Math.round(46 + 50 * late), color));
 		RuletaPropia.anillo(p, cx, cy, 34, 1, 0x60000000);
-		RuletaPropia.anillo(p, cx, cy, 34, Mth.clamp(quedan / Math.max(1, this.p0.habia()), 0, 1), color);
-		RuletaPropia.centro(p, "gruesa_26", this.fin > 0 ? "–" : String.valueOf(s), cx, cy - 3, BLANCO);
-		RuletaPropia.centro(p, "fina_10", "segundos", cx, cy + 15, SUAVE);
-		float tx = x + 104, tw = w - 114;
-		if (this.p0.rondas() > 0) {
-			p.desde("gruesa_10", "Rondas", tx, by + 27, tw, SUAVE);
-			for (int k = 0; k < this.p0.rondas(); k++) {
-				this.piloto(p, tx + 9 + k * 24, by + 42, k < this.p0.ronda(), k == this.p0.ronda());
-			}
+		RuletaPropia.anillo(p, cx, cy, 34, acabada ? 1 : Mth.clamp(quedan / Math.max(1, q.habia()), 0, 1), color);
+		if (acabada) {
+			trazo(p, cx, cy, 24, gana, 1, color);
 		} else {
-			p.desde("gruesa_10", this.p0.cuantos() > 0 && this.p0.fase() != PirateoPayload.LEE ? "Aciertos" : "Prueba", tx, by + 27, tw, SUAVE);
-			p.desde("gruesa_18", this.p0.cuantos() > 0 && this.p0.fase() != PirateoPayload.LEE ? this.p0.van() + " de " + this.p0.cuantos() : this.p0.nombre(), tx, by + 48, tw, BLANCO);
+			RuletaPropia.centro(p, "gruesa_26", String.valueOf(s), cx, cy - 3, BLANCO);
+			RuletaPropia.centro(p, "fina_10", "segundos", cx, cy + 15, SUAVE);
 		}
-		boolean puede = this.p0.perdona();
-		p.desde("gruesa_10", "Fallos", tx, by + 72, tw, SUAVE);
-		p.desde("fina_12", puede ? "Solo uno" : "Ninguno más", tx, by + 87, tw, puede ? BLANCO : CORAL);
+		float tx = x + 104, tw = w - 114, otra = by + (acabada ? 72 : 27);
+		boolean aciertos = q.cuantos() > 0 && q.fase() != PirateoPayload.LEE;
+		if (acabada || q.rondas() == 0 && !aciertos) {
+			p.desde("gruesa_10", "Prueba", tx, by + 27, tw, SUAVE);
+			p.desde("gruesa_18", q.nombre(), tx, by + 48, tw, BLANCO);
+		}
+		if (q.rondas() > 0) {
+			p.desde("gruesa_10", "Rondas", tx, otra, tw, SUAVE);
+			for (int k = 0; k < q.rondas(); k++) {
+				this.piloto(p, tx + 9 + k * 24, otra + 15, gana || k < q.ronda(), !acabada && k == q.ronda());
+			}
+		} else if (aciertos) {
+			p.desde("gruesa_10", "Aciertos", tx, otra, tw, SUAVE);
+			p.desde(acabada ? "fina_12" : "gruesa_18", (gana ? q.cuantos() : q.van()) + " de " + q.cuantos(), tx, otra + (acabada ? 15 : 21), tw, BLANCO);
+		}
+		if (!acabada) {
+			p.desde("gruesa_10", "Puedes fallar", tx, by + 72, tw, SUAVE);
+			p.desde("fina_12", q.perdona() ? "Una vez" : "Ninguna vez", tx, by + 87, tw, q.perdona() ? BLANCO : CORAL);
+		}
 	}
 
 	/** Una luz de las rondas. */
@@ -567,13 +595,34 @@ public final class PirateoPropio extends Screen {
 		p.imagenDe("escena/brillo", medio - halo / 2F, cy - halo / 2F, halo, halo, ARGB.color(130, color));
 		p.caja(medio - r, cy - r, 2 * r, 2 * r, r, ARGB.srgbLerp(.3F, color, BLANCO), color, false);
 		p.borde(medio - r, cy - r, 2 * r, 2 * r, r, 2, ARGB.srgbLerp(.6F, color, BLANCO));
-		p.icono(gana ? "hecho" : "cerrar", medio, cy, Math.round(56 * e), gana ? 0xFF0C4424 : 0xFF5C1018);
+		trazo(p, medio, cy, r, gana, Mth.clamp((Util.getMillis() - this.fin - 180) / 260F, 0, 1), gana ? 0xFF0C4424 : 0xFF5C1018);
 		p.centrado("gruesa_26", this.p0.nombre(), medio, y + h * .38F + 54 + 48, w - 30, BLANCO);
 		if (!this.p0.textos().isEmpty()) {
 			List<String> l = p.partir("fina_14", this.p0.textos().getFirst(), w - 80, 3);
 			for (int k = 0; k < l.size(); k++) {
 				p.centrado("fina_14", l.get(k), medio, y + h * .38F + 54 + 74 + 19 * k, w - 60, 0xFFE4F6F7);
 			}
+		}
+	}
+
+	/** Un visto bueno o una equis dentro de un círculo de ese radio, que se va trazando. @param t cuánto lleva trazado, de 0 a 1 */
+	private static void trazo(Pintor p, float cx, float cy, float r, boolean bien, float t, int color) {
+		float uno = Mth.clamp(t * 2.6F, 0, 1), dos = Mth.clamp((t - .38F) / .62F, 0, 1);
+		if (bien) {
+			barra(p, cx - .44F * r, cy + .02F * r, cx - .13F * r, cy + .33F * r, r, uno, color);
+			barra(p, cx - .13F * r, cy + .33F * r, cx + .45F * r, cy - .29F * r, r, dos, color);
+		} else {
+			barra(p, cx - .35F * r, cy - .35F * r, cx + .35F * r, cy + .35F * r, r, uno, color);
+			barra(p, cx + .35F * r, cy - .35F * r, cx - .35F * r, cy + .35F * r, r, dos, color);
+		}
+	}
+
+	private static void barra(Pintor p, float x0, float y0, float x1, float y1, float r, float t, int color) {
+		if (t > 0) {
+			float dx = x1 - x0, dy = y1 - y0, largo = Mth.sqrt(dx * dx + dy * dy) * t, grueso = .19F * r;
+			p.girar(x0, y0, 1, (float) Math.atan2(dy, dx));
+			p.caja(-grueso / 2, -grueso / 2, largo + grueso, grueso, grueso / 2, color);
+			p.soltar();
 		}
 	}
 }

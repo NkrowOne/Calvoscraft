@@ -145,7 +145,7 @@ final class Bazar {
 		}
 
 		protected final Articulo de(Feria.Objeto o, boolean puesta) {
-			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que() + (puesta || o.clave().equals("disfraz_dino") ? Espalda.aviso(this.jugador) : ""), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
+			return new Articulo(o.clave(), o.nombre(), o.rareza().nivel, color(o.rareza().color), o.que() + (puesta || o.clave().equals("disfraz_dino") ? Espalda.aviso(this.jugador) : "") + (o.como() == null || Feria.tiene(this.jugador.getUUID(), o) ? "" : " " + o.como()), Feria.objeto(o), o.clave() + (puesta && o.clave().equals("guitarra") ? "_puesta" : ""), -1, Feria.tiene(this.jugador.getUUID(), o));
 		}
 
 		@Override
@@ -209,7 +209,7 @@ final class Bazar {
 				this.contestar("Así suena.");
 			}) : null;
 			if (!suyo) {
-				return o.como() != null ? lista(new Accion(o.como(), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
+				return o.como() != null ? lista(new Accion(Botin.es(o.clave()) ? "Asalto del sábado" : o.como().replaceAll("\\.$", ""), Tono.GRIS, j -> this.contestar(o.como())), suena) : lista(this.conMonedas(o.clave()), o.enCapsula() ? this.conVales(o.clave()) : null, suena != null ? suena : o.enCapsula() ? this.capsula(Premios.Capsula.FERIA) : null);
 			}
 			boolean puesto = o.clave().equals(Parcelas.cuenta(this.jugador.getUUID()).espalda);
 			Accion espalda = o.espalda() ? new Accion(puesto ? "Quitármelo de la espalda" : "Llevarlo a la espalda", puesto ? Tono.AZUL : Tono.ORO, j -> {

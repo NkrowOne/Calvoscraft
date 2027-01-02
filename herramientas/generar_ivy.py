@@ -214,6 +214,11 @@ def cabeza(dibujo):
 def ivy():
     dibujo = skin()
     dibujo.save(RES.parents[5] / "herramientas/ivy_skin.png", optimize=True)
+    # La misma, con varias caras, para la ventana de Ivy (cliente/IvyPropia.java).
+    for nombre, foto in {"ivy": cara(), "ivy_medio": cara("medio"), "ivy_cerrados": cara("cerrados"), "ivy_feliz": cara("felices", "abierta")}.items():
+        im = dibujo.copy()
+        im.paste(foto, (8, 8))
+        im.save(RES / f"textures/entity/{nombre}.png", optimize=True)
     return [cabeza(dibujo)] + [parte(n, dibujo) for n in CUERPO if n != "cabeza"]
 
 

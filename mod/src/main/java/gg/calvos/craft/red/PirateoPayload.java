@@ -24,9 +24,10 @@ import net.minecraft.resources.Identifier;
  * @param zona la casilla en la que hay que pararla, de casillas
  * @param pide lo que hay que pulsar
  * @param colores el que se enseña, los que ya ha repetido o el de cada botón; y figuras, la de cada botón
+ * @param reloj el tic del servidor en el que se manda: con él, la ventana calcula por dónde va la luz aunque un aviso llegue tarde
  */
 public record PirateoPayload(
-	int que, int fase, String nombre, List<String> textos, int tics, int habia, int ronda, int rondas, int van, int cuantos, boolean perdona, int lleva, int paso, int zona, int casillas, String pide, List<Integer> colores, List<Integer> figuras
+	int que, int fase, String nombre, List<String> textos, int tics, int habia, int ronda, int rondas, int van, int cuantos, boolean perdona, int lleva, int paso, int zona, int casillas, String pide, List<Integer> colores, List<Integer> figuras, int reloj
 ) implements CustomPacketPayload {
 	/** Abrir la ventana, ponerla al día, cerrarla, y cómo termina la prueba. */
 	public static final int ABRE = 0, SIGUE = 1, CIERRA = 2, SUPERADA = 3, FALLADA = 4;
@@ -45,8 +46,9 @@ public record PirateoPayload(
 		b.writeVarInt(p.paso).writeVarInt(p.zona).writeVarInt(p.casillas).writeUtf(p.pide);
 		NUMEROS.encode(b, p.colores);
 		NUMEROS.encode(b, p.figuras);
+		b.writeVarInt(p.reloj);
 	}, b -> new PirateoPayload(
-		b.readVarInt(), b.readVarInt(), b.readUtf(), TEXTOS.decode(b), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readShort(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), NUMEROS.decode(b), NUMEROS.decode(b)
+		b.readVarInt(), b.readVarInt(), b.readUtf(), TEXTOS.decode(b), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readShort(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readUtf(), NUMEROS.decode(b), NUMEROS.decode(b), b.readVarInt()
 	));
 
 	@Override

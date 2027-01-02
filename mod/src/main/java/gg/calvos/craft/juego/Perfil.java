@@ -744,13 +744,19 @@ public final class Perfil {
 		return l;
 	}
 
+	/** Un evento y cuándo es, en lo que cabe bajo el título de una portada: «Asalto, hoy a las 22:00», «Asalto en 12 min». */
+	private static String breve(Opcion evento) {
+		String que = evento.figura.equals(ASALTO) ? "Asalto" : evento.nombre, cuando = evento.detalle.substring(0, 1).toLowerCase(Locale.ROOT) + evento.detalle.substring(1);
+		return cuando.startsWith("empieza en ") ? que + cuando.substring("empieza".length()).replaceAll(", a las .*", "") : que + ", " + cuando.replace(" para empezar", "").replace("está a punto", "a punto");
+	}
+
 	/** Primero, a qué se puede jugar. Las tiendas y los lugares van en otra página, {@link #tiendas}, y lo que se hace al otro lado de la muralla, en {@link #fuera}. */
 	private static List<Opcion> ciudad(ServerPlayer j) {
 		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, busca = SeBusca.buscados().size();
 		List<Opcion> eventos = eventos();
 		Opcion evento = eventos.stream().filter(o -> o.figura.equals(TORNEO) || o.figura.equals(ASALTO)).findFirst().orElse(null), juego = juego(j);
 		// El torneo y el asalto de hoy también se juegan desde ahí.
-		String juegos = juego != null ? juego.nombre : evento != null ? evento.nombre + ", " + evento.detalle.substring(0, 1).toLowerCase(Locale.ROOT) + evento.detalle.substring(1) : "Partidas en grupo";
+		String juegos = juego != null ? juego.nombre : evento != null ? breve(evento) : "Partidas en grupo";
 		List<Opcion> l = List.of(
 			opcion(Forma.PORTADA, "juegos", "tnt", "Juegos del Calvo", juegos, "/juegos").avisa(juego != null ? juego.destaca : enCurso(eventos, TORNEO) || enCurso(eventos, ASALTO)),
 			opcion(Forma.PORTADA, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Mesas, máquinas y carreras", "/casino").enCiudad(j).foto("casino"),

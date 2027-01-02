@@ -436,7 +436,13 @@ abstract class MenuPropio extends VitrinaPropia {
 	/** El botón grande. @param que de qué color y qué dice: «ORO Aceptar» */
 	final void accion(Pintor p, Boton b, String que, float x, float y, float w, float h) {
 		int corte = que.indexOf(' ');
-		this.macizo(p, b, Color.valueOf(que.substring(0, corte)), que.substring(corte + 1), x, y, w, h);
+		this.macizo(p, b, switch (que.substring(0, corte)) {
+			case "ORO" -> Color.ORO;
+			case "VERDE" -> Color.VERDE;
+			case "GRIS" -> Color.GRIS;
+			case "ROJO" -> Color.ROJO;
+			default -> Color.OTRO; // En las tiendas, el servidor lo llama AZUL.
+		}, que.substring(corte + 1), x, y, w, h);
 	}
 
 	final boolean hay(String marca) {

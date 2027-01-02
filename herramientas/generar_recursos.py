@@ -295,72 +295,6 @@ def icono(lado):
     return lienzo.resize((lado, lado), Image.Resampling.LANCZOS)
 
 
-def ivy():
-    """Skin 64×64 (brazos finos): melena verde azulada, ojos verdes, sudadera malva y cascos al cuello."""
-    pelo, pelo2, pelo3 = (31, 92, 88), (22, 70, 69), (45, 118, 108)
-    piel, piel2 = (236, 184, 158), (222, 160, 138)
-    sud, sud2, sud3 = (128, 101, 124), (108, 84, 106), (150, 122, 145)
-    casco, casco2 = (74, 66, 70), (38, 34, 38)
-    vaq, vaq2, zap = (42, 48, 70), (33, 38, 57), (235, 235, 240)
-    im = Image.new("RGBA", (64, 64))
-
-    def rect(x, y, w, h, *tonos):
-        for i in range(w):
-            for j in range(h):
-                n = (x + i) * 7 + (y + j) * 13 + (x + i) * (y + j)
-                im.putpixel((x + i, y + j), tonos[n % len(tonos)] + (255,))
-
-    def mechones(x, y, w, h):
-        for i in range(w):
-            tono = (pelo, pelo2, pelo, pelo3)[(x + i) % 4]
-            rect(x + i, y, 1, h, tono)
-
-    def px(x, y, c):
-        im.putpixel((x, y), c + (255,))
-
-    # Cabeza
-    mechones(8, 0, 8, 8); rect(16, 0, 8, 8, piel2)
-    mechones(0, 8, 8, 8); mechones(16, 8, 16, 8)
-    rect(8, 8, 8, 8, piel)
-    mechones(8, 8, 8, 2)
-    for y in range(8, 16):
-        px(8, y, pelo); px(15, y, pelo2)
-    px(9, 10, pelo); px(14, 10, pelo2)
-    for x in (9, 10, 13, 14):
-        px(x, 11, (88, 56, 46))
-    for x in (9, 14):
-        px(x, 12, (250, 250, 250))
-    for x in (10, 13):
-        px(x, 12, (52, 178, 82))
-    px(9, 13, piel2); px(14, 13, piel2); px(11, 13, piel2); px(12, 13, piel2)
-    px(11, 14, (196, 96, 92)); px(12, 14, (196, 96, 92))
-    # Volumen del pelo (capa exterior): cae por los lados y la espalda
-    mechones(40, 0, 8, 8); mechones(32, 8, 8, 8); mechones(48, 8, 16, 8); mechones(40, 8, 8, 1)
-    for y in range(9, 16):
-        px(40, y, pelo); px(47, y, pelo2)
-    # Cuerpo
-    rect(20, 16, 8, 4, sud); rect(28, 16, 8, 4, sud2)
-    rect(16, 20, 24, 12, sud, sud, sud2)
-    rect(20, 20, 8, 1, sud3); px(23, 21, sud3); px(24, 21, sud3); px(23, 22, sud3); px(24, 23, sud3)
-    rect(21, 27, 6, 4, sud2)
-    # Capa del cuerpo: cascos delante, melena detrás y dos mechones
-    for x in (21, 22, 25, 26):
-        px(x, 37, casco); px(x, 38, casco2)
-    for y in range(36, 43):
-        px(20, y, pelo); px(27, y, pelo2)
-    mechones(32, 36, 8, 9)
-    rect(20, 32, 8, 4, casco)
-    # Brazos finos
-    for x, y in ((40, 16), (32, 48)):
-        rect(x + 4, y, 3, 4, sud); rect(x + 7, y, 3, 4, piel)
-        rect(x, y + 4, 14, 9, sud, sud, sud2); rect(x, y + 13, 14, 1, sud2); rect(x, y + 14, 14, 2, piel)
-    # Piernas
-    for x, y in ((0, 16), (16, 48)):
-        rect(x + 4, y, 4, 4, vaq); rect(x + 8, y, 4, 4, zap)
-        rect(x, y + 4, 16, 9, vaq, vaq, vaq2); rect(x, y + 13, 16, 3, zap, zap, (214, 214, 222))
-    return im
-
-
 if __name__ == "__main__":
     fuentes()
     brillo()
@@ -368,4 +302,3 @@ if __name__ == "__main__":
     botones()
     # assets/server-icon.png no sale de aquí: es la corona de CalvosCraft Launcher (public/img/app-icon-64.png).
     guardar(icono(128), RES / "calvoscraft/icon.png")
-    guardar(ivy(), RES / "calvoscraft/textures/entity/ivy.png")

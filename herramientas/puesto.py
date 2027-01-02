@@ -137,15 +137,28 @@ def estante(y, rotulo):
     return l.lista()
 
 
-def marco(w, r):
-    """Se tiñe: por eso es blanco. Deja ver el fondo por dentro."""
-    l = Lienzo(0, 0, w, 18)
-    l.caja(0.2, 0.2, w - 0.4, 17.6, r, BLANCO)
-    dentro = Lienzo(0, 0, w, 18)
-    dentro.caja(1.6, 1.6, w - 3.2, 14.8, r - 1.2, BLANCO)
-    im, hueco = l.lista(), dentro.lista()
-    im.putalpha(ImageChops.subtract(im.getchannel("A"), hueco.getchannel("A").point(lambda a: round(a * 0.62))))
-    return im
+def foco():
+    """Lo elegido, sin marco: la luz de su lámpara, que cae hasta la balda. Se tiñe: por eso es blanco."""
+    k = E * SS
+    im = Image.new("L", (18 * k, 18 * k))
+    for py in range(im.height):
+        y = (py + .5) / k
+        medio, fuerza = 2.4 + 6.2 * (y / 17) ** .85, .9 - .34 * y / 17
+        for px in range(im.width):
+            x = (px + .5) / k - 9
+            borde = min(1, max(0, (medio - abs(x)) / (.5 + 1.5 * y / 17)))
+            charco = max(0, 1 - (x / 8.9) ** 2 - ((y - 15.9) / 2.5) ** 2)
+            im.putpixel((px, py), round(255 * min(.96, borde * borde * (3 - 2 * borde) * fuerza + .8 * charco ** .7)))
+    luz = Image.new("RGBA", im.size, BLANCO + (255,) if len(BLANCO) == 3 else BLANCO)
+    luz.putalpha(im)
+    return luz.resize((18 * E, 18 * E), Image.Resampling.LANCZOS)
+
+
+def sombra():
+    """Lo que no queda: su trozo de estante, a oscuras."""
+    l = Lienzo(0, 0, 18, 18)
+    l.caja(0.5, 0.2, 17, 17.6, 2.5, (4, 8, 18, 150))
+    return l.lista()
 
 
 def suelta(im, y, letras, prov, nombre):
@@ -240,7 +253,8 @@ def main():
         "inventario": {q: piezas(tenir(inventario(), *c), 4, 136, letras, prov, f"puesto_inventario_{q}") for q, c in COLORES.items()},
         "estantes": {q: [[piezas(tenir(estante(y, r), *COLORES[q]), 4, y - 3, letras, prov, f"puesto_estante_{q}{f}{r:d}") for r in (False, True)] for f, y in enumerate(ESTANTES)] for q in ("mercado", "armeria", "sastreria")},
         "ficha": {q: piezas(tenir(ficha(), *COLORES[q]), 4, 138, letras, prov, f"puesto_ficha_{q}") for q in ("mercado", "armeria")},
-        "casillas": [suelta(marco(18, 4), y - 1, letras, prov, f"puesto_casilla{f}") for f, y in enumerate(ESTANTES)],
+        "focos": [suelta(foco(), y - 1, letras, prov, f"puesto_foco{f}") for f, y in enumerate(ESTANTES)],
+        "sombras": [suelta(sombra(), y - 1, letras, prov, f"puesto_sombra{f}") for f, y in enumerate(ESTANTES)],
         "precios": [suelta(precio(), y + 17, letras, prov, f"puesto_precio{f}") for f, y in enumerate(ESTANTES)],
         "hechos": [suelta(hecho(), y + 17, letras, prov, f"puesto_hecho{f}") for f, y in enumerate(ESTANTES)],
         "gratis": [suelta(gratis(), y + 17, letras, prov, f"puesto_gratis{f}") for f, y in enumerate(ESTANTES)],

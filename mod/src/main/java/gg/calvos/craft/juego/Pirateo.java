@@ -75,6 +75,8 @@ public final class Pirateo {
 	/** El pulso: lo que tarda la luz en pasar de una casilla a otra en cada ronda, y las casillas que hay. */
 	private static final int[] PASOS = {4, 3, 2};
 	private static final int CARRIL = 9;
+	/** Hasta cuántos tics se le cree a la ventana sobre dónde estaba la luz al pararla. */
+	private static final int SE_CREE = 15;
 	/** Los reflejos: cuántas veces hay que acertar, y lo que hay para la primera y para la última. */
 	private static final int ACIERTOS = 8, AL_PRINCIPIO = 60, AL_FINAL = 36;
 	/** Sin el dibujo, cada botón abre otra ventana y se tarda más. */
@@ -176,7 +178,7 @@ public final class Pirateo {
 						pulsar(ctx.player(), c.cual() + 1);
 					}
 				}
-				case PirateoClic.PARA -> parar(ctx.player());
+				case PirateoClic.PARA -> parar(ctx.player(), c.cual());
 				default -> {
 				}
 			}
@@ -351,7 +353,7 @@ public final class Pirateo {
 			p.ronda, p.tipo == Tipo.SECUENCIA ? RONDAS.length : p.tipo == Tipo.PULSO ? PASOS.length : 0,
 			p.mira ? p.seVe : p.van, reflejos ? ACIERTOS : p.serie.size(), p.tipo != Tipo.SECUENCIA && p.fallos == 0,
 			ahora() - p.desde, reflejos ? limite(p) : p.paso, p.zona, CARRIL, reflejos && p.pide != null ? pide(p) : "",
-			colores.stream().map(Color::ordinal).toList(), reflejos && p.empezada ? p.figuras.stream().map(Color::ordinal).toList() : List.of()
+			colores.stream().map(Color::ordinal).toList(), reflejos && p.empezada ? p.figuras.stream().map(Color::ordinal).toList() : List.of(), ahora()
 		));
 	}
 
@@ -360,7 +362,7 @@ public final class Pirateo {
 		if (p.abierta && conVentana(j)) {
 			int corte = que.indexOf("&f");
 			ServerPlayNetworking.send(j, new PirateoPayload(
-				como, PirateoPayload.LEE, que.substring(2, corte).strip().replaceAll("\\.$", ""), List.of(que.substring(corte + 2)), 0, 1, 0, 0, 0, 0, false, 0, 1, 0, CARRIL, "", List.of(), List.of()
+				como, PirateoPayload.LEE, que.substring(2, corte).strip().replaceAll("\\.$", ""), List.of(que.substring(corte + 2)), 0, 1, 0, 0, 0, 0, false, 0, 1, 0, CARRIL, "", List.of(), List.of(), ahora()
 			));
 		}
 	}
@@ -558,13 +560,23 @@ public final class Pirateo {
 		}
 	}
 
-	/** Para la luz donde la estaba viendo, no donde va ya en el servidor. */
 	private static void parar(ServerPlayer j) {
+		parar(j, -1);
+	}
+
+	/**
+	 * Para la luz donde la estaba viendo, no donde va ya en el servidor.
+	 * @param lleva los tics que llevaba corriendo en su pantalla, o -1 si no lo ha dicho. Se le cree si no se aleja de lo que se calcula aquí: con un ordenador lento, lo que ve va más retrasado que su conexión
+	 */
+	private static void parar(ServerPlayer j, int lleva) {
 		Prueba p = PRUEBAS.get(j.getUUID());
 		if (p == null || !p.empezada || p.tipo != Tipo.PULSO) {
 			return;
 		}
 		int visto = ahora() - retraso(j);
+		if (lleva >= 0 && Math.abs(p.desde + lleva - visto) <= SE_CREE) {
+			visto = p.desde + lleva;
+		}
 		if (visto < p.desde) {
 			return;
 		}
@@ -666,7 +678,7 @@ public final class Pirateo {
 				}
 			}
 			case REFLEJOS -> {
-				if (dibujo ? t - p.desde > limite(p) + retraso(j) : Formularios.usa(j) && !p.abierta && t - p.desde > limiteSinDibujo(p)) {
+				if (dibujo ? t - p.desde > limite(p) + retraso(j) + 2 : Formularios.usa(j) && !p.abierta && t - p.desde > limiteSinDibujo(p)) {
 					p.aviso = "Has tardado demasiado. Ya no puedes fallar más.";
 					tropezar(j, p);
 				}

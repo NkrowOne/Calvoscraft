@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 /** Lo que comparten los puestos de la plaza: el toldo con quien atiende, el monedero, los estantes y las etiquetas de los precios. Lo dibuja herramientas/puesto.py. */
 final class Toldo {
 	private static final Lamina LAMINA = new Lamina("menu_puesto.json", "puesto");
-	private static final int CLARO = 0xF4F7FF, APAGADO = 0x150A10, TINTA = 0x3A2408, CASILLA = 0x84DE9E;
+	private static final int CLARO = 0xF4F7FF, FOCO = 0xFFF3D2, TINTA = 0x3A2408, CASILLA = 0x84DE9E;
 	/** Donde se pone el objeto de la ficha. */
 	static final int PEANA = 64;
 	/** Los precios: los normales y los que no puede pagar. */
@@ -75,7 +75,7 @@ final class Toldo {
 	/** El botón que pide el segundo clic, bajo lo que se acaba de pulsar. */
 	static void confirma(MutableComponent t, int fila, int columna, String texto) {
 		int x = confirma(columna);
-		t.append(suelta("casillas", fila, columna, CASILLA)).append(LAMINA.en(LAMINA.datos.getAsJsonArray("confirma").get(fila).getAsString(), x, CONFIRMA, 0xFFFFFF))
+		t.append(suelta("focos", fila, columna, CASILLA)).append(LAMINA.en(LAMINA.datos.getAsJsonArray("confirma").get(fila).getAsString(), x, CONFIRMA, 0xFFFFFF))
 			.append(LAMINA.centrar("puesto_otro" + fila, 5.6, x + CONFIRMA / 2.0, texto, TINTA));
 	}
 
@@ -91,12 +91,12 @@ final class Toldo {
 
 	/** No se puede comprar ahora. */
 	static void agotado(MutableComponent t, int fila, int columna) {
-		t.append(suelta("agotados", fila, columna, 0xFFFFFF)).append(suelta("casillas", fila, columna, APAGADO));
+		t.append(suelta("agotados", fila, columna, 0xFFFFFF)).append(suelta("sombras", fila, columna, 0xFFFFFF));
 	}
 
-	/** El marco dorado de lo que enseña la ficha. */
+	/** La luz que cae sobre lo que enseña la ficha. */
 	static void elegido(MutableComponent t, int fila, int columna) {
-		t.append(suelta("casillas", fila, columna, ORO));
+		t.append(suelta("focos", fila, columna, FOCO));
 	}
 
 	/** En lugar del precio, si no cuesta nada. */

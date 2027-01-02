@@ -2185,7 +2185,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_casilla0.png",
+   "file": "calvoscraft:font/puesto_foco0.png",
    "height": 18,
    "ascent": -22,
    "chars": [
@@ -2194,7 +2194,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_casilla1.png",
+   "file": "calvoscraft:font/puesto_foco1.png",
    "height": 18,
    "ascent": -58,
    "chars": [
@@ -2203,7 +2203,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_casilla2.png",
+   "file": "calvoscraft:font/puesto_foco2.png",
    "height": 18,
    "ascent": -94,
    "chars": [
@@ -2212,34 +2212,34 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_precio0.png",
-   "height": 9,
-   "ascent": -40,
+   "file": "calvoscraft:font/puesto_sombra0.png",
+   "height": 18,
+   "ascent": -22,
    "chars": [
     "\ue3f3"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_precio1.png",
-   "height": 9,
-   "ascent": -76,
+   "file": "calvoscraft:font/puesto_sombra1.png",
+   "height": 18,
+   "ascent": -58,
    "chars": [
     "\ue3f4"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_precio2.png",
-   "height": 9,
-   "ascent": -112,
+   "file": "calvoscraft:font/puesto_sombra2.png",
+   "height": 18,
+   "ascent": -94,
    "chars": [
     "\ue3f5"
    ]
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_hecho0.png",
+   "file": "calvoscraft:font/puesto_precio0.png",
    "height": 9,
    "ascent": -40,
    "chars": [
@@ -2248,7 +2248,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_hecho1.png",
+   "file": "calvoscraft:font/puesto_precio1.png",
    "height": 9,
    "ascent": -76,
    "chars": [
@@ -2257,7 +2257,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_hecho2.png",
+   "file": "calvoscraft:font/puesto_precio2.png",
    "height": 9,
    "ascent": -112,
    "chars": [
@@ -2266,7 +2266,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_gratis0.png",
+   "file": "calvoscraft:font/puesto_hecho0.png",
    "height": 9,
    "ascent": -40,
    "chars": [
@@ -2275,7 +2275,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_gratis1.png",
+   "file": "calvoscraft:font/puesto_hecho1.png",
    "height": 9,
    "ascent": -76,
    "chars": [
@@ -2284,7 +2284,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_gratis2.png",
+   "file": "calvoscraft:font/puesto_hecho2.png",
    "height": 9,
    "ascent": -112,
    "chars": [
@@ -2293,7 +2293,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_agotado0.png",
+   "file": "calvoscraft:font/puesto_gratis0.png",
    "height": 9,
    "ascent": -40,
    "chars": [
@@ -2302,7 +2302,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_agotado1.png",
+   "file": "calvoscraft:font/puesto_gratis1.png",
    "height": 9,
    "ascent": -76,
    "chars": [
@@ -2311,7 +2311,7 @@
   },
   {
    "type": "bitmap",
-   "file": "calvoscraft:font/puesto_agotado2.png",
+   "file": "calvoscraft:font/puesto_gratis2.png",
    "height": 9,
    "ascent": -112,
    "chars": [
@@ -2320,11 +2320,38 @@
   },
   {
    "type": "bitmap",
+   "file": "calvoscraft:font/puesto_agotado0.png",
+   "height": 9,
+   "ascent": -40,
+   "chars": [
+    "\ue3ff"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_agotado1.png",
+   "height": 9,
+   "ascent": -76,
+   "chars": [
+    "\ue400"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/puesto_agotado2.png",
+   "height": 9,
+   "ascent": -112,
+   "chars": [
+    "\ue401"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "calvoscraft:font/puesto_confirma0_0.png",
    "height": 11,
    "ascent": -39,
    "chars": [
-    "\ue3ff"
+    "\ue402"
    ]
   },
   {
@@ -2333,7 +2360,7 @@
    "height": 11,
    "ascent": -39,
    "chars": [
-    "\ue400"
+    "\ue403"
    ]
   },
   {
@@ -2342,7 +2369,7 @@
    "height": 11,
    "ascent": -75,
    "chars": [
-    "\ue401"
+    "\ue404"
    ]
   },
   {
@@ -2351,7 +2378,7 @@
    "height": 11,
    "ascent": -75,
    "chars": [
-    "\ue402"
+    "\ue405"
    ]
   },
   {
@@ -2360,7 +2387,7 @@
    "height": 11,
    "ascent": -111,
    "chars": [
-    "\ue403"
+    "\ue406"
    ]
   },
   {
@@ -2369,7 +2396,7 @@
    "height": 11,
    "ascent": -111,
    "chars": [
-    "\ue404"
+    "\ue407"
    ]
   },
   {
@@ -2378,7 +2405,7 @@
    "height": 40,
    "ascent": 36,
    "chars": [
-    "\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e"
+    "\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f\ue410\ue411"
    ]
   }
  ]

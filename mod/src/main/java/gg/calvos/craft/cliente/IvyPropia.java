@@ -102,13 +102,26 @@ final class IvyPropia extends MenuPropio {
 
 	// ---- Ivy ----
 
+	/** La de la plaza, con cada una de sus caras (herramientas/generar_ivy.py). */
+	private static PlayerSkin cara(String cual) {
+		return PlayerSkin.insecure(new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entity/" + cual)), null, null, PlayerModelType.SLIM);
+	}
+
+	private static final PlayerSkin MIRA = cara("ivy"), ENTORNA = cara("ivy_medio"), CIERRA = cara("ivy_cerrados"), SONRIE = cara("ivy_feliz");
+
+	/** Parpadea cada pocos segundos, y se alegra al ir a darte algo. */
+	private static PlayerSkin gesto(boolean contenta) {
+		long t = Util.getMillis() % 9300;
+		long p = t > 4100 ? t - 4100 : t;
+		return contenta ? SONRIE : p < 50 || p >= 150 && p < 200 ? ENTORNA : p < 150 ? CIERRA : MIRA;
+	}
+
 	private static AvatarRenderState ella() {
 		LocalPlayer yo = Minecraft.getInstance().player;
 		if (yo == null) {
 			return null;
 		}
 		AvatarRenderState s = CapaEspalda.solo(yo);
-		s.skin = PlayerSkin.insecure(new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entity/ivy")), null, null, PlayerModelType.SLIM);
 		s.showHat = s.showJacket = s.showLeftSleeve = s.showRightSleeve = s.showLeftPants = s.showRightPants = true;
 		return s;
 	}
@@ -117,18 +130,19 @@ final class IvyPropia extends MenuPropio {
 		this.escena = new float[] {x, y, w, h};
 		int luz = this.luz(ROSA);
 		boolean hay = this.cuanto("regalo") > 0;
-		float bloque = Math.min(h * .335F, w * .36F), medio = x + w * (hay ? .42F : .5F), pies = tarima(p, x, y, w, h, medio, bloque, luz);
+		float bloque = Math.min(h * .3F, w * .34F), medio = x + w * (hay ? .42F : .5F), pies = tarima(p, x, y, w, h, medio, bloque, luz);
 		if (this.ivy == null) {
 			this.ivy = ella();
 		}
 		if (this.ivy != null) {
 			sombra(p, medio, pies, bloque);
+			this.ivy.skin = gesto(this.marcas.containsKey("recibo") || this.encima(this.recoger) || this.encima(this.regalo) || this.encima(this.cobrar));
 			this.personaje(p, this.ivy, medio - 1.2F * bloque, y, 2.4F * bloque, h, medio, pies, bloque, AurasPropias.CABECEO, this.vuelta(), true);
 		}
 		if (hay) {
 			this.regalo(p, x, y, w, h, medio + 1.28F * bloque, pies + .02F * bloque, bloque);
 		}
-		this.bocadillo(p, this.marcas.get("habla"), x + 12, y + 10, w - 24, pies - 2.02F * bloque - 12 - y - 10, medio, pies - 1.9F * bloque);
+		this.bocadillo(p, this.marcas.get("habla"), x + 12, y + 8, w - 24, pies - 1.94F * bloque - 10 - y - 8, medio, pies - 1.9F * bloque);
 		enmarcar(p, x, y, w, h, luz);
 	}
 
@@ -277,7 +291,7 @@ final class IvyPropia extends MenuPropio {
 		int cuesta = this.cuanto("cuesta");
 		boolean todas = !this.hay("cuesta");
 		this.sitio(p, this.parcelas, "barrio_c", "parcela", 0xFF3F8A55, this.marcas.get("parcela"), todas ? null : cuesta == 0 ? "Gratis" : Precio.MONEDA + gg.calvos.craft.juego.Texto.numero(cuesta), x, y, cada, h);
-		this.sitio(p, this.salvaje, "cumbres_c", "salvaje", 0xFF3B76B8, "Un lugar al azar para explorar", "Hay PvP", x + cada + 8, y, cada, h);
+		this.sitio(p, this.salvaje, "cumbres_c", "salvaje", 0xFF3B76B8, "Un lugar al azar", "Hay PvP", x + cada + 8, y, cada, h);
 		this.sitio(p, this.combates, "noche_c", "clasificacion", 0xFF8C3F4C, "Clasificación de jugadores", null, x + 2 * (cada + 8), y, cada, h);
 	}
 

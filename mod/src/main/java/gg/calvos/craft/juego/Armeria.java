@@ -149,6 +149,14 @@ public final class Armeria {
 
 	/** Un plato de la carta. @param precio el de ahora; @param pega por qué no se puede comprar, o null */
 	record Plato(String id, int fila, ItemStack muestra, int precio, String pega, IntFunction<String> comprar) {
+		/** La pega, en lo que cabe en un botón. */
+		String corta() {
+			return Armeria.corta(this.pega);
+		}
+	}
+
+	private static String corta(String pega) {
+		return pega.startsWith("Agotado") ? "Agotado" : "Disponible mañana";
 	}
 
 	static List<Plato> comida(ServerPlayer j) {
@@ -323,7 +331,7 @@ public final class Armeria {
 		private record Vista(String clave, ItemStack ver, String nombre, String detalle, int precio, String queda, String pega, String verbo, Runnable comprar) {
 			/** En el botón. */
 			String corta() {
-				return !this.verbo.equals(COMPRAR) ? this.pega : this.pega.startsWith("Agotado") ? "Agotado" : "Disponible mañana";
+				return !this.verbo.equals(COMPRAR) ? this.pega : Armeria.corta(this.pega);
 			}
 
 			String boton() {

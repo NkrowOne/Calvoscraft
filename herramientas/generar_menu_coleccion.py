@@ -33,7 +33,9 @@ CHICAS, GRANDES, PESTANAS = (53, 71, 89, 107), (53, 89, 35, 71), 34
 #: La foto de la elegida: sitio y medida.
 VISTA = (9, 145, 53, 43)
 #: Los colores de cada estado: borde y fondo. Falta, falta y elegida, la tiene, la tiene y elegida, en uso, en uso y elegida.
-ESTADOS = ((40, 55, 90), (20, 30, 54)), (ORO, (30, 40, 64)), (LINEA, CARTA2), (ORO, (52, 66, 100)), (VERDE, (34, 66, 74)), (ORO, (34, 66, 74))
+# La elegida no lleva marco: se enciende, con el canto claro.
+LUZ = (222, 232, 255)
+ESTADOS = ((40, 55, 90), (20, 30, 54)), (LUZ, (70, 86, 128)), (LINEA, CARTA2), (LUZ, (98, 118, 172)), (VERDE, (34, 66, 74)), (LUZ, (62, 124, 124))
 G = E * 3
 
 
@@ -95,9 +97,8 @@ def aviso():
 def logro(hecho, elegido):
     """La casilla de un progreso: encima va su objeto."""
     l = Lienzo(0, 0, 18, 18)
-    filo = 1.1 if elegido else 0.7
-    l.caja(0.5, 0.5, 17, 17, 3.6, ORO if elegido else VERDE if hecho else LINEA)
-    l.caja(0.5 + filo, 0.5 + filo, 17 - 2 * filo, 17 - 2 * filo, 3.6 - filo, (34, 66, 74) if hecho else CARTA)
+    l.caja(0.5, 0.5, 17, 17, 3.6, LUZ if elegido else VERDE if hecho else LINEA)
+    l.caja(1.2, 1.2, 15.6, 15.6, 2.9, ((62, 124, 124) if hecho else (98, 118, 172)) if elegido else (34, 66, 74) if hecho else CARTA)
     return l.lista()
 
 

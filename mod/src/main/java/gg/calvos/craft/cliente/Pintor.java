@@ -697,7 +697,7 @@ final class Pintor {
 		private void punto(VertexConsumer v, int i, int j) {
 			float a = 2 * i / (float) COLUMNAS - 1, b = j / (float) FILAS, k = 1 - Math.abs(a);
 			// Arriba nace poco a poco y, al bajar, pierde algo de fuerza.
-			float fuerza = k * k * (3 - 2 * k) * Math.min(1, .25F + 3 * b) * (1 - .35F * b);
+			float fuerza = k * k * (3 - 2 * k) * Math.min(1, 3 * b) * (1 - .35F * b);
 			v.addVertexWith2DPose(this.pose, this.medio + a * (this.estrecho + (this.ancho - this.estrecho) * b), this.arriba + (this.abajo - this.arriba) * b).setColor(ARGB.color(Math.round(ARGB.alpha(this.color) * fuerza), this.color));
 		}
 

@@ -1600,7 +1600,7 @@ class Letra:
         base = self.v.color(c.bolsa.get("#color", c.p.get("color")))
         sombra = verdad(c.p.get("shadow", False))
         filas = self.recortadas(c)
-        raras = dict.fromkeys(l[0] for f in filas for l in f if l[0] not in EN_LA_HOJA and not 0xE000 <= ord(l[0]) <= 0xF8FF)
+        raras = dict.fromkeys(l[0] for f in filas for l in f if l[0] not in EN_LA_HOJA and l[0] != "\u00a0" and not 0xE000 <= ord(l[0]) <= 0xF8FF)
         if raras:
             self.v.avisos.nota(c.propio or "", f"«{''.join(l[0] for l in filas[0])[:24]}» lleva «{' '.join(raras)}», que no está en la hoja de Bedrock: el juego lo dibujará entero con la letra fina")
         for fila in filas:

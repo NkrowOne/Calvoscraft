@@ -144,7 +144,7 @@ final class Comida {
 
 		@Override
 		protected List<Articulo> articulos() {
-			return this.platos().stream().map(p -> new Articulo(p.id(), carta(p).nombre, cuantos(p), 0xFFC98A, this.tactil ? que(p) : carta(p).que, p.muestra(), p.id(), -1, false)).toList();
+			return this.platos().stream().map(p -> new Articulo(p.id(), carta(p).nombre, cuantos(p), 0xFFC98A, (this.tactil ? que(p) : carta(p).que) + (p.pega() == null ? "" : " " + p.pega()), p.muestra(), p.id(), -1, false)).toList();
 		}
 
 		private Armeria.Plato plato(Articulo a) {
@@ -165,7 +165,7 @@ final class Comida {
 		protected List<Accion> acciones(Articulo a) {
 			Armeria.Plato p = this.plato(a);
 			if (p.pega() != null) {
-				return List.of(new Accion(p.pega(), Tono.GRIS, j -> this.contestar(p.pega())));
+				return List.of(new Accion(p.corta(), Tono.GRIS, j -> this.contestar(p.pega())));
 			}
 			ItemStack i = p.muestra();
 			boolean llega = this.tengo() >= p.precio();
