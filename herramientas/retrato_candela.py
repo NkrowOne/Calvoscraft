@@ -20,8 +20,9 @@ def trozo(u, v, w, h, d):
     return {"up": [x1, y1, x0, y0], "east": t(u, v + d, d, h), "north": t(u + d, v + d, w, h), "west": t(u + d + w, v + d, d, h), "south": t(u + 2 * d + w, v + d, w, h)}
 
 
-def retrato(quien, lado):
-    foto = Foto(lado, 21.4, 17.6)
+def retrato(quien, lado, alto=21.4):
+    """alto: lo que se ve, en píxeles de skin. Con 21.4, la luna de Lucía se sale."""
+    foto = Foto(lado, alto, 17.6)
     skin = np.asarray(Image.open(RES / f"textures/entity/vecino_{quien}.png").convert("RGBA")).astype(float)
     for parte, (x, y, z) in SITIO.items():
         u, v, w, h, d = PARTES[parte]

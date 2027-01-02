@@ -40,7 +40,8 @@ public final class Charla {
 	/** Un personaje y todo lo que sabe decir. {n} es el nombre del jugador y {racha}, sus días seguidos. */
 	static final class Repertorio {
 		String id;
-		String nombre;
+		/** «oficio» es a qué se dedica, en minúsculas. */
+		String nombre, oficio;
 		double alto;
 		/** Por dónde pasea; -1 si solo atiende un puesto. */
 		int ruta;

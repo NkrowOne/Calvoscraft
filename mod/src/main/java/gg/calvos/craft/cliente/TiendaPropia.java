@@ -1,6 +1,5 @@
 package gg.calvos.craft.cliente;
 
-import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import gg.calvos.craft.juego.Espalda;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
@@ -12,15 +11,10 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.entity.player.PlayerModelType;
-import net.minecraft.world.entity.player.PlayerSkin;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -42,8 +36,6 @@ final class TiendaPropia extends MenuPropio {
 	private final int color;
 	private final AvatarRenderState tendero;
 	private final List<Boton> pestanas = new ArrayList<>(), tintes = new ArrayList<>(), acciones = new ArrayList<>();
-	private int tono, antes;
-	private long desde;
 	/** El reparto de los estantes, que solo se calcula al cambiar de tamaño: columnas, renglones de los nombres, líneas de la ficha y lo que mide un dibujo. */
 	private float[] reparto;
 	private float repartida;
@@ -52,19 +44,6 @@ final class TiendaPropia extends MenuPropio {
 		super(ventana, marcas);
 		this.color = 0xFF000000 | Integer.parseInt(marcas.get("color"));
 		this.tendero = vecino(marcas.get("quien"));
-	}
-
-	/** Un vecino, como en la calle: con su piel y lo que lleva en la cabeza. */
-	private static AvatarRenderState vecino(String cual) {
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null) {
-			return null;
-		}
-		AvatarRenderState s = CapaEspalda.solo(mc.player);
-		s.skin = PlayerSkin.insecure(new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entity/vecino_" + cual)), null, null, PlayerModelType.WIDE);
-		s.showHat = s.showJacket = s.showLeftSleeve = s.showRightSleeve = true;
-		mc.getItemModelResolver().updateForLiving(s.headItem, objeto("vecinos/" + cual), ItemDisplayContext.HEAD, mc.player);
-		return s;
 	}
 
 	private void preparar() {
@@ -192,14 +171,7 @@ final class TiendaPropia extends MenuPropio {
 	// ---- El artículo ----
 
 	private void escena(Pintor p, float x, float y, float w, float h, Boton mira) {
-		long ahora = Util.getMillis();
-		int c = this.marcas.get("figura").equals("arsenal") || mira.marcas.containsKey("fondo") ? color(mira) : this.color;
-		if (c != this.tono) {
-			this.antes = this.tono == 0 ? c : this.tono;
-			this.tono = c;
-			this.desde = ahora;
-		}
-		int luz = ARGB.srgbLerp(Mth.clamp((ahora - this.desde) / CAMBIA, 0, 1), this.antes, this.tono);
+		int luz = this.luz(this.marcas.get("figura").equals("arsenal") || mira.marcas.containsKey("fondo") ? color(mira) : this.color);
 		this.escena = new float[] {x, y, w, h};
 		LocalPlayer yo = Minecraft.getInstance().player;
 		String espalda = mira.marcas.get("espalda"), vista = mira.marcas.get("vista");
@@ -215,7 +187,7 @@ final class TiendaPropia extends MenuPropio {
 			if (m != null) {
 				boolean vuela = VUELAN.contains(vista);
 				float largo = (float) Math.hypot(m.getXsize(), m.getZsize()), alto = (float) m.getYsize() * Mth.cos(cabeceo * Mth.DEG_TO_RAD) + Math.min(largo, 1.2F * (float) Math.max(m.getXsize(), m.getZsize())) * .3F * Mth.sin(cabeceo * Mth.DEG_TO_RAD);
-				float bloque = Math.min(cabe / alto, TARIMA * ancha * .86F / largo), sube = vuela ? Math.max(0, (cabe - alto * bloque) * .6F) + 5 * Mth.sin(ahora % 3_600_000 / 700F) : 0;
+				float bloque = Math.min(cabe / alto, TARIMA * ancha * .86F / largo), sube = vuela ? Math.max(0, (cabe - alto * bloque) * .6F) + 5 * Mth.sin(Util.getMillis() % 3_600_000 / 700F) : 0;
 				sombra(p, medio, pies, Math.min(largo * bloque * .9F, TARIMA * ancha * .8F));
 				this.pieza(p, x, y, w, h, medio, pies - sube, bloque, cabeceo, 180);
 			}
@@ -278,16 +250,6 @@ final class TiendaPropia extends MenuPropio {
 
 	private static Identifier hambre(String cual) {
 		return Identifier.withDefaultNamespace("textures/gui/sprites/hud/food_" + cual + ".png");
-	}
-
-	private void accion(Pintor p, Boton b, String que, float x, float y, float w, float h) {
-		int corte = que.indexOf(' ');
-		this.macizo(p, b, switch (que.substring(0, corte)) {
-			case "ORO" -> Color.ORO;
-			case "VERDE" -> Color.VERDE;
-			case "GRIS" -> Color.GRIS;
-			default -> Color.OTRO;
-		}, que.substring(corte + 1), x, y, w, h);
 	}
 
 	/** Los colores de las telas. */

@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -8,14 +9,22 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -37,6 +46,8 @@ abstract class MenuPropio extends VitrinaPropia {
 		return switch (marcas.get("menu")) {
 			case "tumba" -> new TumbaPropia(v, marcas);
 			case "tienda" -> new TiendaPropia(v, marcas);
+			case "misiones" -> new MisionesPropias(v, marcas);
+			case "mision" -> new MisionPropia(v, marcas);
 			default -> null;
 		};
 	}
@@ -97,6 +108,124 @@ abstract class MenuPropio extends VitrinaPropia {
 		}
 	}
 
+	// ---- Los vecinos ----
+
+	/** Un vecino, como en la calle: con su piel y lo que lleva en la cabeza. */
+	static AvatarRenderState vecino(String cual) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) {
+			return null;
+		}
+		AvatarRenderState s = CapaEspalda.solo(mc.player);
+		s.skin = PlayerSkin.insecure(new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "entity/vecino_" + cual)), null, null, PlayerModelType.WIDE);
+		s.showHat = s.showJacket = s.showLeftSleeve = s.showRightSleeve = true;
+		mc.getItemModelResolver().updateForLiving(s.headItem, objeto("vecinos/" + cual), ItemDisplayContext.HEAD, mc.player);
+		return s;
+	}
+
+	private static final int PAPEL = 0xFFFFFBF0, PAPEL2 = 0xFFF1E6CD, LETRA = 0xFF33261A;
+	private static final float RENGLON = 14;
+	/** Lo que se tarda en escribir una letra y en olvidar lo último que se ha dicho, en milisegundos. */
+	private static final int ESCRIBE = 13, OLVIDA = 1500;
+	/** Lo último que se ha dicho. Cada vez que el servidor contesta, la ventana es otra: lo que ya se ha leído no se repite. */
+	private static String dicho = "";
+	private static long dichoDesde, dichoVisto;
+
+	/** Lo que dice alguien, letra a letra. @param x y los tres siguientes, el hueco que tiene. @param px y py, su boca: a la derecha del hueco o debajo de él */
+	final void bocadillo(Pintor p, String t, float x, float y, float w, float h, float px, float py) {
+		long ahora = Util.getMillis();
+		if (!t.equals(dicho) || ahora - dichoVisto > OLVIDA) {
+			dicho = t;
+			dichoDesde = ahora;
+		}
+		dichoVisto = ahora;
+		boolean alLado = px > x + w;
+		List<String> l = p.partir("fina_12", t, w - 24, 8);
+		float ancho = Math.max(60, l.stream().mapToInt(q -> p.mide("fina_12", q)).max().orElse(0) + 24), alto = l.size() * RENGLON + 14;
+		float bx = alLado ? x + w - ancho : Mth.clamp(px - ancho / 2, x, x + w - ancho), by = alLado ? Mth.clamp(py - alto * .62F, y, Math.max(y, y + h - alto)) : Math.max(y, y + h - alto);
+		p.caja(bx, by + 2.5F, ancho, alto, 9, 0x58000000);
+		p.caja(bx, by, ancho, alto, 9, PAPEL, PAPEL2, false);
+		for (int i = 0; i < 4; i++) { // La punta, a escalones.
+			if (alLado) {
+				float medio = Mth.clamp(py, by + 13, by + alto - 13);
+				p.caja(bx + ancho - .5F + 2 * i, medio - 5.5F + 1.5F * i, 2.3F, 10 - 2.6F * i, 0, ARGB.srgbLerp((medio - by) / alto, PAPEL, PAPEL2));
+			} else {
+				p.caja(Mth.clamp(px, bx + 14, bx + ancho - 14) - 6 + 1.5F * i, by + alto - .5F + 2 * i, 12 - 3 * i, 2.3F, 0, PAPEL2);
+			}
+		}
+		int letras = (int) ((ahora - dichoDesde) / ESCRIBE);
+		for (int i = 0; i < l.size() && letras > 0; i++) {
+			String q = l.get(i);
+			p.texto("fina_12", letras >= q.length() ? q : q.substring(0, letras), bx + 12, by + 17.5F + i * RENGLON, LETRA);
+			letras -= q.length();
+		}
+	}
+
+	// ---- El color de la escena ----
+
+	private int tono, antes;
+	private long desde;
+
+	/** La luz de la escena: de un color a otro pasa poco a poco. */
+	final int luz(int color) {
+		if (color != this.tono) {
+			this.antes = this.tono == 0 ? color : this.tono;
+			this.tono = color;
+			this.desde = Util.getMillis();
+		}
+		return ARGB.srgbLerp(Mth.clamp((Util.getMillis() - this.desde) / CAMBIA, 0, 1), this.antes, this.tono);
+	}
+
+	// ---- Lo que se gana ----
+
+	/** Una cantidad de monedas. @param que por qué, encima */
+	static void paga(Pintor p, String que, int cuanto, float x, float y, float w, float h) {
+		celda(p, x, y, w, h, 0);
+		p.desde("fina_10", que, x + 11, y + h / 2 - 5, w - 18, VentanaPropia.SUAVE);
+		Monedas.fijas(p, cuanto, x + 10 + Monedas.todo(cuanto, 15), y + h / 2 + 13, 15);
+	}
+
+	/** Un regalo, con su dibujo. @param cuando cuándo se gana, o qué se hace con él. @param ya si es ahora, y no más adelante */
+	final void regalo(Pintor p, Boton b, ItemStack i, String nombre, String cuando, boolean ya, float x, float y, float w, float h) {
+		celda(p, x, y, w, h, ya ? 1 : 0);
+		float lado = h - 8;
+		int halo = Math.round(h * 1.5F);
+		p.imagenDe("escena/brillo", x + 4 + lado / 2 - halo / 2F, y + h / 2 - halo / 2F, halo, halo, ARGB.color(ya ? 150 : 70, VentanaPropia.ORO));
+		p.objeto(i, x + 5 + lado / 2, y + h / 2, Math.round(lado * .88F));
+		p.desde("fina_10", cuando, x + lado + 13, y + h / 2 - 5, w - lado - 19, ya ? VentanaPropia.VERDE : VentanaPropia.SUAVE);
+		Parrafo.enLinea(p, "gruesa_10", nombre, x + lado + 13, y + h / 2 + 9.5F, w - lado - 21, ya ? VentanaPropia.ORO : VentanaPropia.BLANCO, this.ventana.lleva());
+		if (b != null) {
+			this.leer(b, i, x, y, w, h);
+		}
+	}
+
+	private static void celda(Pintor p, float x, float y, float w, float h, float luz) {
+		p.caja(x, y, w, h, 8, 0x48060A1C);
+		p.borde(x, y, w, h, 8, 1, ARGB.srgbLerp(luz, 0x24FFFFFF, 0xC0FFCC4D));
+	}
+
+	/** Los capítulos de una historia: los hechos, llenos; el que toca, a medio encender. */
+	static void puntos(Pintor p, int hechos, int de, boolean toca, float x, float y, float lado, float paso) {
+		float late = .5F + .5F * Mth.sin(Util.getMillis() / 320F);
+		for (int i = 0; i < de; i++) {
+			float cx = x + i * paso;
+			if (i < hechos) {
+				p.caja(cx, y, lado, lado, lado / 2, 0xFFFFE08A, VentanaPropia.ORO, false);
+			} else {
+				p.caja(cx, y, lado, lado, lado / 2, 0x70060A1C);
+				p.borde(cx, y, lado, lado, lado / 2, 1, i == hechos && toca ? ARGB.srgbLerp(late, 0x90FFCC4D, 0xFFFFE9A8) : 0x60FFFFFF);
+			}
+		}
+	}
+
+	/** «3 de 10» y su barra. */
+	static void avance(Pintor p, Map<String, String> m, float x, float base, float w) {
+		String t = m.get("lleva");
+		float an = p.mide("gruesa_10", t), va = Integer.parseInt(m.getOrDefault("lleno", "0")) / 100F;
+		barra(p, x, base - 7, w - an - 9, 7, va, va >= 1 ? VentanaPropia.VERDE : VentanaPropia.ORO);
+		p.texto("gruesa_10", t, x + w - an, base, VentanaPropia.ORO);
+	}
+
 	// ---- Los objetos ----
 
 	/** El de verdad: viaja en la descripción del botón. */
@@ -106,12 +235,17 @@ abstract class MenuPropio extends VitrinaPropia {
 
 	/** La casilla de un objeto que se puede pulsar o, al menos, leer. @param vivo si se ilumina al pasar por encima */
 	final void casilla(Pintor p, Boton b, ItemStack i, float x, float y, float lado, boolean vivo) {
-		b.visible = true;
-		this.ventana.colocar(b, x, y, lado, lado);
+		this.leer(b, i, x, y, lado, lado);
 		hueco(p, x, y, lado, b.sobre, vivo);
 		float baja = vivo ? 1.5F * b.hundido : 0;
 		objeto(p, i, x, y + baja, lado);
-		if (b.isMouseOver(this.ventana.ratonX * p.unidad(), this.ventana.ratonY * p.unidad())) {
+	}
+
+	/** Al pasar por ahí se lee la descripción de ese objeto. */
+	final void leer(Boton b, ItemStack i, float x, float y, float w, float h) {
+		b.visible = true;
+		this.ventana.colocar(b, x, y, w, h);
+		if (b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())) {
 			this.apuntado = i;
 		}
 	}
@@ -138,6 +272,12 @@ abstract class MenuPropio extends VitrinaPropia {
 			String letra = lado >= 36 ? "gruesa_13" : "gruesa_10", n = String.valueOf(i.getCount());
 			p.contorno(letra, n, x + lado - 5 - p.mide(letra, n) / 2F, y + lado - 5, 1.3F, 0xFFFFFFFF);
 		}
+	}
+
+	/** El botón grande. @param que de qué color y qué dice: «ORO Aceptar» */
+	final void accion(Pintor p, Boton b, String que, float x, float y, float w, float h) {
+		int corte = que.indexOf(' ');
+		this.macizo(p, b, Color.valueOf(que.substring(0, corte)), que.substring(corte + 1), x, y, w, h);
 	}
 
 	final boolean hay(String marca) {

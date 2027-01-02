@@ -758,6 +758,17 @@ public final class Vecinos {
 		return de(id).voz.nombre;
 	}
 
+	/** A qué se dedica. */
+	public static String oficio(String id) {
+		String t = de(id).voz.oficio;
+		return Character.toUpperCase(t.charAt(0)) + t.substring(1);
+	}
+
+	/** Algo de lo que dice cuando ya se ha completado su historia. */
+	public static String tras(ServerPlayer j, String id) {
+		return Charla.rellenar(Charla.una(de(id).voz.fin, j.getRandom()), j);
+	}
+
 	/** Lo que cuenta al completar ese capítulo. */
 	public static String historia(ServerPlayer j, String id, int capitulo) {
 		return Charla.rellenar(de(id).voz.historia.get(capitulo), j);

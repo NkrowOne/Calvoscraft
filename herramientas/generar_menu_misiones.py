@@ -5,6 +5,7 @@ La cabecera se dibuja en gris y el juego la tiñe con el color de cada vecino. L
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFont
@@ -247,6 +248,15 @@ class Hoja:
         return mover(x - TITULO[0]) + self.letras[i] + mover(TITULO[0] - x - self.w - 1)
 
 
+def retratos():
+    """Los vecinos para la ventana del modpack (cliente/MisionesPropias.java), más grandes que los del cofre y con el gorro entero."""
+    d = RES / "textures/gui/vecino"
+    d.mkdir(exist_ok=True)
+    for v in VECINOS:
+        retrato(v, 224, 24.6).quantize(192, method=Image.Quantize.FASTOCTREE).save(d / f"{v}.png", optimize=True)
+        (d / f"{v}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+
+
 def main():
     for viejo in (RES / "textures/font").glob("misiones_*.png"):
         viejo.unlink()
@@ -322,4 +332,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    retratos() if "--retratos" in sys.argv else main()

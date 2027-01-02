@@ -170,7 +170,11 @@ abstract class VitrinaPropia {
 			izq += vuelve ? 44 : 0;
 			der -= vuelve ? 0 : 42;
 		}
-		p.figura(figura, izq, y + 3, 48);
+		if (figura.startsWith("vecino/")) {
+			p.imagenDe(figura, izq - 2, y - 1, 54, 0xFFFFFFFF);
+		} else {
+			p.figura(figura, izq, y + 3, 48);
+		}
 		float libre = der - izq - 60;
 		if (this.marcas.containsKey("monedas")) {
 			int monedas = Integer.parseInt(this.marcas.get("monedas"));
@@ -203,7 +207,24 @@ abstract class VitrinaPropia {
 
 	/** El fondo con la ciudad y la luz, y la tarima. Deja recortado lo que se dibuje después, hasta {@link #enmarcar}. @return dónde se pisa */
 	static float tarima(Pintor p, float x, float y, float w, float h, float bloque, int luz) {
-		float medio = x + w / 2, tw = TARIMA * bloque, th = tw * 146 / 512, pies = y + h - th * .72F - 26, suelo = pies - .28F * bloque;
+		return tarima(p, x, y, w, h, x + w / 2, bloque, luz);
+	}
+
+	/** @param medio dónde está la tarima */
+	static float tarima(Pintor p, float x, float y, float w, float h, float medio, float bloque, int luz) {
+		float tw = TARIMA * bloque, th = tw * 146 / 512, pies = y + h - th * .72F - 26;
+		ciudad(p, x, y, w, h, medio, pies - .28F * bloque, pies, bloque, luz);
+		float pulso = .5F + .5F * Mth.sin(Util.getMillis() / 900F);
+		// La tarima, con su reflejo en el suelo.
+		p.imagenDe("escena/brillo", medio - tw * .78F, pies - th * .1F, Math.round(tw * 1.56F), Math.round(th * 1.5F), ARGB.color(96, luz));
+		p.imagenDe("escena/tarima", medio - tw / 2, pies - th * .28F, Math.round(tw), Math.round(th), ARGB.srgbLerp(.28F, 0xFFD8DCF0, luz));
+		p.imagenDe("escena/tarima_luz", medio - tw / 2, pies - th * .28F, Math.round(tw), Math.round(th), ARGB.srgbLerp(.25F + .2F * pulso, luz, 0xFFFFFFFF));
+		p.imagenDe("escena/brillo", medio - tw * .42F, pies - th * .36F, Math.round(tw * .84F), Math.round(th * .72F), ARGB.color(Math.round(70 + 40 * pulso), luz));
+		return pies;
+	}
+
+	/** El fondo de una escena: la ciudad, el suelo y la luz. Deja recortado lo que se dibuje después, hasta {@link #enmarcar}. @param suelo dónde está el horizonte. @param pies dónde pisa quien esté en ella */
+	static void ciudad(Pintor p, float x, float y, float w, float h, float medio, float suelo, float pies, float bloque, int luz) {
 		p.caja(x - 1, y - 1, w + 2, h + 2, 13, VentanaPropia.FILO);
 		p.caja(x, y, w, h, 12, ARGB.srgbLerp(.16F, 0xFF0E1230, luz), ARGB.srgbLerp(.34F, 0xFF141838, luz), false);
 		p.recortar(x + 1, y + 1, w - 2, h - 2);
@@ -219,12 +240,6 @@ abstract class VitrinaPropia {
 		int halo = Math.round(3.3F * bloque), foco = Math.round(1.9F * bloque), largo = Math.round(4.4F * bloque);
 		p.imagenDe("escena/brillo", medio - halo / 2F, pies - 1.05F * bloque - halo / 2F, halo, halo, ARGB.color(Math.round(110 + 26 * pulso), luz));
 		p.imagenDe("escena/brillo", medio - foco / 2F, pies - 2.1F * bloque - largo / 2F, foco, largo, ARGB.color(56, 0xFFFFFFFF));
-		// La tarima, con su reflejo en el suelo.
-		p.imagenDe("escena/brillo", medio - tw * .78F, pies - th * .1F, Math.round(tw * 1.56F), Math.round(th * 1.5F), ARGB.color(96, luz));
-		p.imagenDe("escena/tarima", medio - tw / 2, pies - th * .28F, Math.round(tw), Math.round(th), ARGB.srgbLerp(.28F, 0xFFD8DCF0, luz));
-		p.imagenDe("escena/tarima_luz", medio - tw / 2, pies - th * .28F, Math.round(tw), Math.round(th), ARGB.srgbLerp(.25F + .2F * pulso, luz, 0xFFFFFFFF));
-		p.imagenDe("escena/brillo", medio - tw * .42F, pies - th * .36F, Math.round(tw * .84F), Math.round(th * .72F), ARGB.color(Math.round(70 + 40 * pulso), luz));
-		return pies;
 	}
 
 	/** La sombra de quien pisa la tarima. */

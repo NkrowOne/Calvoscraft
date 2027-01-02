@@ -13,12 +13,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -66,12 +66,11 @@ final class MenuMisiones {
 			return;
 		}
 		Mision m = new Mision(j, que, puesto);
-		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.botones(0, j.getInventory()).titulo(m.saludo())), "«" + m.saludo() + "»");
+		Botonera.mostrar(j, Formularios.usa(j) ? "«" + m.saludo() + "»" : m.saludo(), m::botones);
 	}
 
 	static void libreta(ServerPlayer j) {
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), new Libreta(0, j.getInventory(), j).titulo("")), Libreta.frase(j));
+		Botonera.mostrar(j, Libreta.frase(j), (id, inventario) -> new Libreta(id, inventario, j));
 	}
 
 	static String arte(String clave) {
@@ -190,8 +189,8 @@ final class MenuMisiones {
 		return LAMINA.pieza(arte("casillas"));
 	}
 
-	/** Una línea de lo que hay que hacer. */
-	private record Fila(int marca, String que, String cuenta) {
+	/** Una línea de lo que hay que hacer. @param marca 0, por descubrir; 1, lo que toca; 2, hecha. @param lleno cuánto lleva, de 0 a 1 */
+	private record Fila(int marca, String que, String cuenta, float lleno) {
 	}
 
 	private static boolean aMano(ServerPlayer j, String vecino) {
@@ -213,12 +212,13 @@ final class MenuMisiones {
 		List<Fila> l = new ArrayList<>();
 		for (int i = 0; i < c.pasos.size(); i++) {
 			Misiones.Paso p = c.pasos.get(i);
-			String cuenta = p.n < 2 ? "" : i == van && mia ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") && !p.accion() ? " s" : p.unidad);
-			l.add(i > van ? new Fila(0, "Por descubrir", "") : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() && p.segundos > 0 ? p.segundos + " s" : cuenta));
+			boolean toca = i == van && mia;
+			String cuenta = p.n < 2 ? "" : toca ? Misiones.llevo(j) + " de " + p.n + p.unidad : p.n + (p.unidad.isEmpty() && !p.es("cuenta") && !p.accion() ? " s" : p.unidad);
+			l.add(i > van ? new Fila(0, "Por descubrir", "", 0) : new Fila(i < van ? 2 : 1, p.que, i < van ? "" : p.conPrisa() && p.segundos > 0 ? p.segundos + " s" : cuenta, i < van ? 1 : toca && p.n > 1 ? (float) Misiones.llevo(j) / p.n : 0));
 		}
 		for (Misiones.Entrega e : c.entrega) {
 			int tiene = Math.min(e.n, e.tiene(j));
-			l.add(new Fila(tiene >= e.n ? 2 : van < c.pasos.size() ? 0 : 1, e.que, tiene + " de " + e.n));
+			l.add(new Fila(tiene >= e.n ? 2 : van < c.pasos.size() ? 0 : 1, e.que, tiene + " de " + e.n, (float) tiene / e.n));
 		}
 		return l;
 	}
@@ -460,6 +460,70 @@ final class MenuMisiones {
 			return color(this.m.vecino);
 		}
 
+		// Con el modpack, en su ventana (cliente/MisionPropia.java).
+
+		@Override
+		protected boolean enVentana() {
+			return true;
+		}
+
+		@Override
+		protected VentanaDeMenu ventana(String frase) {
+			Misiones.Cometido que = this.m.que;
+			Misiones.Cobro cobro = this.m.cobro;
+			Misiones.Paso p = this.m.pregunta();
+			String v = this.m.vecino;
+			boolean fin = cobro == null ? que.ultimo() : cobro.fin();
+			VentanaDeMenu w = new VentanaDeMenu(this.jugador, "mision", "vecinos", Vecinos.nombre(v)).dato("quien", v).dato("color", tinte(v)).dato("oficio", Vecinos.oficio(v)).dato("monedas", Parcelas.cuenta(this.m.id).monedas)
+				.dato("cual", this.m.cual()).dato("hechos", que.n() + (cobro == null ? 0 : 1)).dato("de", que.recado() ? 0 : que.de())
+				.dato("habla", cobro != null ? this.m.historia.lista : this.m.seguro ? this.m.saludo() : frase);
+			if (!que.recado()) {
+				w.cosa("regalo", this.m.premio(), cobro != null ? this.m.falta() : !fin ? this.m.completar() : que.deSerie() ? TIRADAS : "Con este capítulo", this.m.regalo(), fin ? "ya" : "", List.of());
+			}
+			if (this.m.puesto) {
+				w.dato("tienda", "").hace("tienda", () -> this.irse(j -> Mostrador.abrir(j, Vecinos.puestoDe(v))));
+			}
+			if (cobro != null) {
+				return w.dato("cobro", cobro.paga()).dato("titulo", this.m.completado()).dato("cuenta", this.m.relato()).dato("hacer", "ORO Continuar").hace("hacer", this::seguirCon);
+			}
+			w.dato("titulo", que.capitulo().titulo).dato("cuenta", que.capitulo().pide).dato("paga", que.paga());
+			if (p != null) {
+				List<Integer> orden = this.m.orden(p);
+				for (int i = 0; i < 3; i++) {
+					int cual = orden.get(i);
+					w.cosa("respuesta" + i, p.opciones.get(cual), null, ItemStack.EMPTY, "", List.of(() -> this.responder(p, cual)));
+				}
+				return w.dato("pregunta", p.pregunta);
+			}
+			List<Fila> filas = filas(this.jugador, que);
+			for (int i = 0; i < filas.size(); i++) {
+				Fila f = filas.get(i);
+				w.cosa("paso" + i, f.que, null, ItemStack.EMPTY, VentanaDeMenu.marca("marca", f.marca) + (f.cuenta.isEmpty() ? "" : ";" + VentanaDeMenu.marca("lleva", f.cuenta) + ";" + VentanaDeMenu.marca("lleno", Math.round(f.lleno * 100))), List.of());
+			}
+			if (this.m.seguro) {
+				w.dato("avisa", frase).hace("sigue", () -> {
+					this.m.seguro = false;
+					this.contestar(this.m.saludo());
+				});
+			}
+			Mision.Orden o = this.m.orden();
+			return w.dato("hacer", (this.m.seguro ? "ROJO " : o.dibujo.equals(Pie.OTRO) ? "OTRO " : "ORO ") + o.texto).hace("hacer", () -> o.accion.accept(this));
+		}
+
+		private void responder(Misiones.Paso p, int cual) {
+			boolean bien = Misiones.responder(this.jugador, cual);
+			this.contestar(bien ? this.m.saludo() : p.falla);
+		}
+
+		/** Tras cobrar: a lo siguiente de ese vecino, si hoy aún puede seguir con él. */
+		private void seguirCon() {
+			this.irse(j -> {
+				if (Misiones.estado(j, this.m.vecino) == Misiones.Estado.DISPONIBLE) {
+					abrir(j, this.m.vecino);
+				}
+			});
+		}
+
 		private static final String TIENDA = "Tienda";
 
 		/** El botón de la izquierda: a la tienda de quien lo encarga, si se le tiene delante, o a la ventana de la que se viene. */
@@ -518,11 +582,7 @@ final class MenuMisiones {
 			if (!recado) {
 				this.poner(this.dibujado ? FICHA + 14 : 23, premio);
 			}
-			this.boton(this.pie(), 9, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.irse(j -> {
-				if (Misiones.estado(j, this.m.vecino) == Misiones.Estado.DISPONIBLE) {
-					abrir(j, this.m.vecino);
-				}
-			}));
+			this.boton(this.pie(), 9, 1, icono(Items.DYE.pick(DyeColor.LIME), "&a&lContinuar"), x -> this.seguirCon());
 		}
 
 		void buscar() {
@@ -546,10 +606,7 @@ final class MenuMisiones {
 				List<Integer> orden = this.m.orden(p);
 				for (int i = 0; i < 3; i++) {
 					int cual = orden.get(i);
-					this.boton((this.entero() ? FICHA : 27) + 9 * i, 9, 1, icono(Items.PAPER, "&f" + p.opciones.get(cual)), x -> {
-						boolean bien = Misiones.responder(this.jugador, cual);
-						this.contestar(bien ? this.m.saludo() : p.falla);
-					}, 5, 139.6 + 18 * i, 166, 15.8);
+					this.boton((this.entero() ? FICHA : 27) + 9 * i, 9, 1, icono(Items.PAPER, "&f" + p.opciones.get(cual)), x -> this.responder(p, cual), 5, 139.6 + 18 * i, 166, 15.8);
 				}
 				this.aSalir(this.entero() ? PIE : 53, this.entero() ? 3 : 1);
 				return;
@@ -781,6 +838,76 @@ final class MenuMisiones {
 			return hueco >= 10 && hueco < 44 && i < Misiones.vecinos().size() ? "calvoscraft/" + Misiones.vecinos().get(i) : null;
 		}
 
+		// Con el modpack, en su ventana (cliente/MisionesPropias.java).
+
+		@Override
+		protected boolean enVentana() {
+			return true;
+		}
+
+		@Override
+		protected VentanaDeMenu ventana(String frase) {
+			UUID id = this.jugador.getUUID();
+			VentanaDeMenu v = new VentanaDeMenu(this.jugador, "misiones", "vecinos", "Misiones").dato("resumen", frase(this.jugador)).dato("elegido", this.elegido).dato("monedas", Parcelas.cuenta(id).monedas)
+				.dato("hechas", Misiones.historias(id)).dato("ojo", Parcelas.cuenta(id).avanceVisto)
+				.hace("ojo", IntStream.range(0, MODOS.length).mapToObj(k -> (Runnable) () -> {
+					Parcelas.cambiar(id, c -> c.avanceVisto = k);
+					this.contestar("");
+				}).toArray(Runnable[]::new));
+			List<String> claves = new ArrayList<>(Misiones.vecinos());
+			claves.add(Serie.CLAVE);
+			Misiones.Cometido activo = Misiones.enMarcha(id);
+			if (activo != null && activo.recado()) {
+				claves.add(activo.clave()); // Aparte, encima de todos.
+			}
+			for (String clave : claves) {
+				Misiones.Cometido m = Misiones.cometido(id, clave);
+				String quien = quien(id, clave);
+				Misiones.Historia h = Misiones.historia(quien);
+				boolean serie = clave.equals(Serie.CLAVE), suya = suya(id, m), aparte = claves.indexOf(clave) > claves.indexOf(Serie.CLAVE), lista = suya && Misiones.estado(this.jugador, m) == Misiones.Estado.LISTA;
+				int hechos = serie ? Serie.hechos(id) : Misiones.hechos(id, clave);
+				Avance a = pendiente(this.jugador, clave);
+				Ir ir = ir(this.jugador, clave);
+				List<String> como = new ArrayList<>(List.of(
+					VentanaDeMenu.marca("quien", quien), VentanaDeMenu.marca("corto", serie ? "Semanal" : nombreCorto(quien)), VentanaDeMenu.marca("color", tinte(quien)),
+					VentanaDeMenu.marca("estado", m == null ? "hecha" : lista ? "lista" : suya ? "curso" : hechos > 0 ? "sigue" : "nueva"),
+					VentanaDeMenu.marca("hechos", hechos), VentanaDeMenu.marca("de", serie ? Serie.total() : aparte ? 0 : Misiones.historia(clave).capitulos.size()),
+					VentanaDeMenu.marca("cual", serie && m != null ? "Capítulo " + (m.n() + 1) + ", con " + Misiones.corto(quien) : aparte ? "Recado" : cual(id, clave)), VentanaDeMenu.marca("titulo", m == null && !serie ? "Historia completada" : nombre(this.jugador, clave)),
+					VentanaDeMenu.marca("habla", m == null ? Vecinos.tras(this.jugador, quien) : lista ? h.lista : suya ? h.espera : m.deSerie() ? m.capitulo().ofrece : h.ofrece),
+					VentanaDeMenu.marca("hacer", (ir.accion == null ? "GRIS " : "ORO ") + ir.texto)
+				));
+				if (aparte) {
+					como.add("aparte");
+				} else {
+					como.add(VentanaDeMenu.marca("premio", serie ? "Título «" + Serie.TITULO.nombre() + "»" : h.premio));
+				}
+				if (serie) {
+					como.add("serie");
+				}
+				if (suya && !lista && !a.cuenta.isEmpty()) {
+					como.add(VentanaDeMenu.marca("lleva", a.cuenta));
+					como.add(VentanaDeMenu.marca("lleno", Math.round(a.lleno * 100)));
+				}
+				if (m != null) {
+					como.add(VentanaDeMenu.marca("paga", m.paga()));
+				}
+				v.cosa(clave, Vecinos.nombre(quien), a.que, aparte ? ItemStack.EMPTY : serie ? icono(Items.NAME_TAG, "&6Título «" + Serie.TITULO.nombre() + "»") : Misiones.premio(this.jugador, quien), String.join(";", como),
+					List.of(() -> {
+						if (ir.accion != null) {
+							this.irse(ir.accion);
+						} else {
+							this.contestar("");
+						}
+					}));
+			}
+			return v;
+		}
+
+		@Override
+		protected void mirando(String clave) {
+			this.elegido = clave;
+		}
+
 		/** Una casilla: al pulsarla, lo suyo se ve abajo y, en Bedrock, en su propia ficha. */
 		private void casilla(int i, int hueco, String clave, ItemStack icono) {
 			boolean ancha = this.entero();
@@ -903,6 +1030,7 @@ final class MenuMisiones {
 			return new Avance("Vuelve con " + Misiones.corto(m.quien()), "Lista", 1);
 		}
 		List<Fila> filas = filas(j, m);
-		return filas.stream().filter(f -> f.marca == 1).findFirst().map(f -> new Avance(f.que, f.cuenta, 0)).orElse(new Avance(filas.getLast().que, filas.getLast().cuenta, 0));
+		Fila toca = filas.stream().filter(f -> f.marca == 1).findFirst().orElse(filas.getLast());
+		return new Avance(toca.que, toca.cuenta, toca.lleno);
 	}
 }
