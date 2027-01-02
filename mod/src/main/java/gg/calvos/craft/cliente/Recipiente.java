@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
@@ -117,6 +118,9 @@ public final class Recipiente {
 	public static Integer colocar(AbstractContainerScreen<?> s) {
 		Estacion e = Estacion.de(s);
 		puesto = e == null || !Contenedores.deSerie(e.dibujo) ? null : puesto != null && puesto.pantalla == s ? puesto : new Recipiente(s, e);
+		if (s instanceof CreativeModeInventoryScreen) {
+			PestanasPropias.alFrente(puesto != null);
+		}
 		return puesto == null ? null : puesto.medir();
 	}
 
@@ -170,7 +174,7 @@ public final class Recipiente {
 		}
 		this.estacion.ordenar(this);
 		int contenido = this.estacion.contenido, baja = this.estacion.baja;
-		int cabecera = CABECERA + AIRE, pie = FONDO;
+		int cabecera = CABECERA + AIRE, pie = FONDO + this.estacion.faldon();
 		this.justa = ultima + baja + 17 + pie + cabecera - contenido > alto - 6;
 		this.compacta = false;
 		if (this.justa) {
@@ -321,7 +325,26 @@ public final class Recipiente {
 		Tinte t = this.tinte;
 		float corte = this.corte(), cabecera = this.cabecera();
 		// El marco, con su sombra. Debajo queda la parte de «Tu inventario» y, encima, la de la ventana.
-		marco(this.p, t, t.pie, t.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h);
+		marco(this.p, t.filo, filo2(t), t.pie, t.pie2, this.u(x, true), this.u(y, false), 2 * w, 2 * h, this.estacion.fina() ? this.p.hilo() : 2);
+		if (!this.estacion.fondo(this, x, y, w, h)) {
+			this.fondo(x, y, w, h, corte, cabecera);
+		}
+		this.estacion.pintar(this);
+		for (Slot s : this.suyos) {
+			if (s.isActive() && !this.estacion.propia(this, s)) {
+				this.casilla(s.x - 1, s.y - 1);
+			}
+		}
+		for (Slot s : this.propios) {
+			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(FILO_BAJO, t.contorno));
+		}
+		this.p.fin();
+		this.p = null;
+	}
+
+	/** La cabecera, la parte de la ventana y la de «Tu inventario». */
+	private void fondo(float x, float y, float w, float h, float corte, float cabecera) {
+		Tinte t = this.tinte;
 		float bajo = y + cabecera, desde = Math.max(x, this.estacion.corteDesde());
 		if (corte > bajo) {
 			int medio = t.cuerpo2;
@@ -342,27 +365,24 @@ public final class Recipiente {
 		if (corte > bajo && this.estacion.rotulada() && this.cabeRotulo()) {
 			this.texto("gruesa_13", "Tu inventario", this.propios.getFirst().x, this.mio - 4.5F, t.rotulo);
 		}
-		this.estacion.pintar(this);
-		for (Slot s : this.suyos) {
-			if (s.isActive() && !this.estacion.propia(this, s)) {
-				this.casilla(s.x - 1, s.y - 1);
-			}
-		}
-		for (Slot s : this.propios) {
-			this.casilla(s.x - 1, s.y - 1, t.casilla, ARGB.color(FILO_BAJO, t.contorno));
-		}
-		this.p.fin();
-		this.p = null;
 	}
 
 	/** El marco con su sombra, y el fondo de lo de dentro. Las medidas, en unidades del pintor: medios puntos. */
 	static void marco(Pintor p, Tinte t, int fondo, int fondo2, float x, float y, float w, float h) {
-		marco(p, t.filo, ARGB.srgbLerp(.45F, t.filo, t.pie2), fondo, fondo2, x, y, w, h);
+		marco(p, t.filo, filo2(t), fondo, fondo2, x, y, w, h);
+	}
+
+	private static int filo2(Tinte t) {
+		return ARGB.srgbLerp(.45F, t.filo, t.pie2);
 	}
 
 	static void marco(Pintor p, int filo, int filo2, int fondo, int fondo2, float x, float y, float w, float h) {
+		marco(p, filo, filo2, fondo, fondo2, x, y, w, h, 2);
+	}
+
+	private static void marco(Pintor p, int filo, int filo2, int fondo, int fondo2, float x, float y, float w, float h, float grosor) {
 		p.caja(x - 3, y + 4, w + 6, h + 4, 18, 0x66000000);
-		p.caja(x - 2, y - 2, w + 4, h + 4, 16, filo, filo2, false);
+		p.caja(x - grosor, y - grosor, w + 2 * grosor, h + 2 * grosor, 14 + grosor, filo, filo2, false);
 		p.caja(x, y, w, h, 14, fondo, fondo2, false);
 	}
 
@@ -430,7 +450,7 @@ public final class Recipiente {
 	}
 
 	private void cabecera(float x, float y, float w, float h) {
-		Tinte t = this.estacion.cabecera(this);
+		Tinte t = this.tinte;
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
 		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
@@ -453,9 +473,6 @@ public final class Recipiente {
 			boton(this.p, this.estacion.signo(), this.u(s.x + 8 - ANCHO_RECETAS / 2, true), this.u(s.y + 8 - ALTO_RECETAS / 2, false), 2 * ANCHO_RECETAS, 2 * ALTO_RECETAS, t, this.senalado() == s);
 		}
 		rotulos(this.p, t, nombre, frase, letras, b, d, hasta);
-		if (!this.compacta) {
-			this.estacion.adornar(this, fin(this.p, nombre, frase, letras, hasta), hasta, b + d);
-		}
 		this.rango(rango, frase, letras, b + 41, hasta);
 	}
 
@@ -656,7 +673,7 @@ public final class Recipiente {
 	}
 
 	void casilla(float x, float y, int fondo, int filo) {
-		casilla(this.p, this.u(x, true), this.u(y, false), fondo, filo);
+		casilla(this.p, this.u(x, true), this.u(y, false), fondo, filo, this.estacion.fina() ? "hilo_" : "filo_");
 	}
 
 	/** El rojo de la casilla de algo que falta. */
@@ -676,9 +693,13 @@ public final class Recipiente {
 
 	/** Con las medidas en unidades del pintor. */
 	static void casilla(Pintor p, float x, float y, int fondo, int filo) {
+		casilla(p, x, y, fondo, filo, "filo_");
+	}
+
+	private static void casilla(Pintor p, float x, float y, int fondo, int filo, String canto) {
 		int s = Math.clamp(Math.round(2 * p.escala()), 2, 8);
 		p.imagenDe("recipiente/casilla_" + s, x, y, 36, fondo);
-		p.imagenDe("recipiente/filo_" + s, x, y, 36, filo);
+		p.imagenDe("recipiente/" + canto + s, x, y, 36, filo);
 	}
 
 	/** Lo que hay que recoger: más grande y con el borde de oro. @param lado lo que mide, con (x, y) en el centro */
@@ -793,8 +814,12 @@ public final class Recipiente {
 
 	/** El sitio en el que se escribe lo que se busca, con su lupa. @param nada si no hay nada con ese nombre */
 	static void buscador(Pintor p, Tinte t, float x, float y, float w, float h, boolean escribiendo, boolean nada) {
+		buscador(p, t, x, y, w, h, escribiendo, nada, escribiendo || nada ? 1.5F : 1);
+	}
+
+	static void buscador(Pintor p, Tinte t, float x, float y, float w, float h, boolean escribiendo, boolean nada, float grosor) {
 		p.caja(x, y, w, h, 9, ARGB.color(235, ARGB.srgbLerp(.35F, t.pie2, 0xFF000000)), ARGB.color(235, t.pie2), false);
-		p.borde(x, y, w, h, 9, escribiendo || nada ? 1.5F : 1, nada ? 0xFFFF8A7A : escribiendo ? ORO : ARGB.color(190, t.filo));
+		p.borde(x, y, w, h, 9, grosor, nada ? 0xFFFF8A7A : escribiendo ? ORO : ARGB.color(190, t.filo));
 		p.imagenDe("recipiente/lupa", x + 9, y + h / 2 - 9, 18, escribiendo ? BLANCO : t.rotulo);
 	}
 
@@ -909,7 +934,7 @@ public final class Recipiente {
 		}
 		Pintor q = Pintor.enPuntos(g);
 		if (delante) {
-			q.borde(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, 2, 0xFFFFFFFF);
+			q.borde(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, this.estacion.fina() ? 2 * q.hilo() : 2, 0xFFFFFFFF);
 		} else {
 			q.caja(2 * a, 2 * b, 2 * lado, 2 * lado, lado > 18 ? 8 : 6.4F, 0x59FFFFFF);
 		}
