@@ -1409,7 +1409,7 @@ def suerte():
          empieza(f"v.g = {P('para')}; v.de = v.g; v.a = v.g;", f"v.de = math.mod(v.g, 360); v.a = v.de + {vueltas * 360:g} + math.mod({P('para')} - v.de + 360, 360);")
          + [f"v.g = v.de + (v.a - v.de) * {curva(giro, frena_rueda)};", "t.f = v.g * 16 / 360 + 0.5; t.f = t.f - math.floor(t.f);", f"v.golpe = {tarda} < {giro / 20:g} ? math.max(0, 1 - t.f * 3) : 0;"])
 
-    # El bote: hasta cinco cifras, centradas.
+    # El bote: la moneda y hasta cinco cifras, centradas.
     ancho, alto, dibujos = 9.4, 15, {}
     for i in range(10):
         im = Image.new("RGBA", (94, 150))
@@ -1423,10 +1423,21 @@ def suerte():
     for i in range(5):
         for c in range(i, 5):
             formas.append(geometria(f"bote.f{i}{c}", 16, 16, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [
-                {"origin": [r((c / 2 - i) * ancho - ancho / 2), r(-alto / 2), 0], "size": [ancho, alto, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}]}], (6, 3, 0)))
+                {"origin": [r((c / 2 - i) * ancho - ancho / 2 + 7.5), r(-alto / 2), 0], "size": [ancho, alto, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}]}], (6, 3, 0)))
         pintores[f"c{i}"] = {"arrays": {"textures": {"Array.cifras": [f"Texture.c{k}" for k in range(10)]}, "geometries": {"Array.formas": [f"Geometry.f{i}{max(i, c)}" for c in range(5)]}},
                              "geometry": f"Array.formas[{cuantas}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.cifras[math.mod(math.floor({n} / {10 ** i}), 10)]"],
                              "part_visibility": [{"*": f"{cuantas} >= {i}"}], **brillo(1, 1)}
+    moneda = Image.open(RES / "textures/gui/monedas/moneda.png").convert("RGBA")
+    lienzo = Image.new("RGBA", (64, 64))
+    moneda = moneda.resize((round(moneda.width * 60 / moneda.height), 60), Image.Resampling.LANCZOS)
+    lienzo.alpha_composite(moneda, ((64 - moneda.width) // 2, 2))
+    guardar(BEDROCK / "textures/entity/bote/moneda.png", lienzo)
+    luce(BEDROCK / "textures/entity/bote/moneda.png", SALA)
+    dibujos["moneda"] = "textures/entity/bote/moneda"
+    for c in range(5):
+        formas.append(geometria(f"bote.m{c}", 16, 16, [{"name": "todo", "pivot": [0, 0, 0], "cubes": [
+            {"origin": [r(-(c + 1) / 2 * ancho - 6.5), -6.5, 0], "size": [13, 13, 0], "uv": {"north": {"uv": [0, 0], "uv_size": [16, 16]}}}]}], (6, 3, 0)))
+    pintores["moneda"] = {"arrays": {"geometries": {"Array.formas": [f"Geometry.m{c}" for c in range(5)]}}, "geometry": f"Array.formas[{cuantas}]", "materials": [{"*": "Material.default"}], "textures": ["Texture.moneda"], **brillo(1, 1)}
     guardar(BEDROCK / "models/entity/bote.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco(formas)})
     entidad("bote", [q["description"]["identifier"].split(".")[-1] for q in formas], dibujos, pintores, animaciones={"postura": {"loop": True, "bones": {"todo": {"rotation": [0, P("giro"), 0]}}}}, scripts={"animate": ["postura"]})
 

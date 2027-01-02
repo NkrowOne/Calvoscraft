@@ -142,6 +142,9 @@ public final class Vida {
 		MaquinaMegaloot.preparar(nivel);
 		MaquinaVeta.preparar(nivel);
 		MaquinaCaida.preparar(nivel);
+		MaquinaCohete.preparar(nivel);
+		MaquinaTorre.preparar(nivel);
+		MaquinaGarra.preparar(nivel);
 		SalaCasino.preparar(nivel);
 		MesasCasino.preparar(nivel);
 		MarcadorCarrera.preparar(nivel);

@@ -83,7 +83,7 @@ public final class Ganadores {
 	/** De más a menos valor: salen los primeros que quepan. */
 	public static final List<PorGanar> POR_GANAR = List.of(
 		new PorGanar("La Veta", "diamond", "¤" + Veta.mayor()), new PorGanar("Megaloot", "gold_ingot", "¤" + Megaloot.NIVELES.getLast().monedas()), new PorGanar("Megaloot", "elytra", "Élitros"),
-		new PorGanar("Tragaperras", "bell", "El bote"), new PorGanar("La Caída", "fire_charge", "¤" + Caida.gana(0))
+		new PorGanar("Tragaperras", "bell", "El bote"), new PorGanar("El Cohete", "firework_rocket", "¤" + Cohete.mayor())
 	);
 
 	private static final class Datos {
