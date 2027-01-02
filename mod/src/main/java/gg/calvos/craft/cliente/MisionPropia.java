@@ -161,9 +161,7 @@ final class MisionPropia extends MenuPropio {
 		p.caja(x, y, w, h, 8, toca ? VentanaPropia.CARTA2 : VentanaPropia.CARTA, toca ? VentanaPropia.CARTA : ARGB.srgbLerp(.25F, VentanaPropia.CARTA, VentanaPropia.PANEL2), false);
 		p.borde(x, y, w, h, 8, 1, toca ? 0x90FFCC4D : 0x1CFFFFFF);
 		if (marca == 2) {
-			p.caja(cx - 7.5F, cy - 7.5F, 15, 15, 7.5F, 0xFF1E7A43);
-			p.borde(cx - 7.5F, cy - 7.5F, 15, 15, 7.5F, 1, 0xFF9AF0B4);
-			p.icono("hecho", cx, cy, 8, 0xFFFFFFFF);
+			hecho(p, cx, cy, 15);
 		} else if (toca) {
 			p.caja(cx - 7.5F, cy - 7.5F, 15, 15, 7.5F, 0xFFFFDC7C, 0xFFF2AE38, false);
 			p.flecha(cx + .5F, cy, 9, 90, VentanaPropia.TINTA);

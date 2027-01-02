@@ -263,7 +263,8 @@ final class PanelVestidor {
 	private static void casilla(Pintor p, float x, float y, Pieza lleva, boolean encima, boolean abierta, boolean titulo) {
 		Tinte t = Recipiente.color();
 		Escenario.Aura a = titulo || lleva == null ? null : Escenario.Aura.de(lleva.clave());
-		int color = lleva == null ? t.casilla : ARGB.srgbLerp(.38F, t.casilla, a == null ? 0xFF000000 | lleva.color() : a.color);
+		int suyo = lleva == null ? t.contorno : a == null ? 0xFF000000 | lleva.color() : a.color;
+		int color = abierta ? VitrinaPropia.encendido(suyo) : lleva == null ? t.casilla : ARGB.srgbLerp(.38F, t.casilla, suyo);
 		Recipiente.casilla(p, 2 * x, 2 * y, color, ARGB.color(Recipiente.FILO, t.contorno));
 		if (lleva == null) {
 			p.imagenDe("recipiente/" + (titulo ? "titulo" : "aura"), 2 * x + 4, 2 * y + 4, 28, 0xC8FFFFFF);
@@ -272,9 +273,9 @@ final class PanelVestidor {
 		} else {
 			dibujo(p, a, 2 * x + 18, 2 * y + 18, 28, 0xFFFFFFFF);
 		}
-		if (encima || abierta) {
-			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, encima ? 0x40FFFFFF : 0);
-			p.borde(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 2, abierta ? Recipiente.ORO : 0xFFFFFFFF);
+		if (encima) {
+			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 0x40FFFFFF);
+			p.borde(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, 2, 0xFFFFFFFF);
 		}
 	}
 
@@ -303,9 +304,11 @@ final class PanelVestidor {
 				int n = i - fila * COLUMNAS;
 				float cx = x + 2 * (n % COLUMNAS) * (LADO + AIRE), cy = y + 2 * (REJILLA_Y + n / COLUMNAS * (LADO + AIRE));
 				ficha(p, t, cx, cy, 2 * LADO, 2 * LADO, a, encima == i);
-				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, 32, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
+				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, a.puesta() ? 36 : 32, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
 				if (!a.suya()) {
 					p.figura("candado", cx + 2 * LADO - 19, cy + 2 * LADO - 19, 17);
+				} else if (a.puesta()) {
+					VitrinaPropia.hecho(p, cx + 2 * LADO - 8, cy + 2 * LADO - 8, 15);
 				}
 			}
 			Pieza dice = senalada != null ? senalada : puesta(l);
@@ -321,7 +324,11 @@ final class PanelVestidor {
 			Pieza a = l.get(i);
 			float cy = y + 2 * (REJILLA_Y + (i - fila) * (RENGLON + 1)), ancho = w - (barra ? 9 : 0);
 			ficha(p, t, x, cy, ancho, 2 * RENGLON, a, encima == i);
-			p.matizado("gruesa_13", a.nombre(), x + (ancho - Math.min(ancho - 14, p.mide("gruesa_13", a.nombre()))) / 2, cy + 15, ancho - 14, 0xFF000000 | a.color());
+			if (a.puesta()) {
+				p.centrado("gruesa_13", a.nombre(), x + ancho / 2, cy + 15, ancho - 14, Recipiente.BLANCO);
+			} else {
+				p.matizado("gruesa_13", a.nombre(), x + (ancho - Math.min(ancho - 14, p.mide("gruesa_13", a.nombre()))) / 2, cy + 15, ancho - 14, 0xFF000000 | a.color());
+			}
 		}
 		if (barra) {
 			float alto = 2 * (RENGLONES * (RENGLON + 1) - 1), largo = alto * RENGLONES / l.size();
@@ -332,11 +339,11 @@ final class PanelVestidor {
 		p.centrado("gruesa_13", "Ver todos", x + w / 2, y + 2 * PIE_Y + 15, w - 10, Recipiente.BLANCO);
 	}
 
-	/** Una para elegir: la que lleva, con el borde de oro. */
+	/** Una para elegir: la que lleva, encendida con su color. */
 	private static void ficha(Pintor p, Tinte t, float x, float y, float w, float h, Pieza a, boolean encima) {
-		int fondo = !a.suya() ? ARGB.srgbLerp(encima ? .5F : .68F, t.casilla, t.pie2) : ARGB.srgbLerp(encima ? .28F : .22F, t.casilla, encima ? 0xFFFFFFFF : t.pie2);
+		int fondo = a.puesta() ? VitrinaPropia.encendido(0xFF000000 | a.color()) : !a.suya() ? ARGB.srgbLerp(encima ? .5F : .68F, t.casilla, t.pie2) : ARGB.srgbLerp(encima ? .28F : .22F, t.casilla, encima ? 0xFFFFFFFF : t.pie2);
 		p.caja(x, y, w, h, 6, fondo);
-		p.borde(x, y, w, h, 6, a.puesta() || encima ? 2 : 1, a.puesta() ? Recipiente.ORO : encima ? 0xFFFFFFFF : ARGB.color(80, t.contorno));
+		p.borde(x, y, w, h, 6, encima ? 2 : 1, encima ? 0xFFFFFFFF : a.puesta() ? ARGB.srgbLerp(.35F, fondo, 0xFFFFFFFF) : ARGB.color(80, t.contorno));
 	}
 
 	/** Lo que se lee en la cabecera mientras se elige: así no hay un cartel encima del personaje ni de la lista. Con los dos botones de la derecha caben unas veinticinco letras. */

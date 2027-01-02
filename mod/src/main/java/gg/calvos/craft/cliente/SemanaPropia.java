@@ -119,9 +119,7 @@ final class SemanaPropia extends MenuPropio {
 		hueco(p, x + 9, medio - lado / 2, lado, s, true);
 		p.objeto(this.objeto(b), x + 9 + lado / 2, medio, Math.round(lado * (.74F + .05F * s)));
 		if (hecha) {
-			p.caja(x + lado - 4, medio + lado / 2 - 12, 16, 16, 8, 0xFF1E7A43);
-			p.borde(x + lado - 4, medio + lado / 2 - 12, 16, 16, 8, 1, 0xFF9AF0B4);
-			p.icono("hecho", x + lado + 4, medio + lado / 2 - 4, 9, 0xFFFFFFFF);
+			hecho(p, x + lado + 4, medio + lado / 2 - 4, 16);
 		}
 		// Lo que paga, todo en la misma columna; si lleva a algún sitio, con su flecha.
 		float der = x + w - 12;

@@ -183,35 +183,43 @@ final class ProgresosPropios extends MenuPropio {
 		// Las columnas ocupan todo el ancho.
 		float paso = (cw - lado) / (columnas - 1);
 		for (int i = 0; i < l.size(); i++) {
-			this.progreso(p, l.get(i), x + 8 + i % columnas * paso, y + 8 + i / columnas * (lado + ENTRE), lado);
+			if (l.get(i) != this.elegida) {
+				this.progreso(p, l.get(i), x + 8 + i % columnas * paso, y + 8 + i / columnas * (lado + ENTRE), lado);
+			}
+		}
+		int i = l.indexOf(this.elegida); // Sale por delante de los demás.
+		if (i >= 0) {
+			this.progreso(p, this.elegida, x + 8 + i % columnas * paso, y + 8 + i / columnas * (lado + ENTRE), lado);
 		}
 	}
 
 	private void progreso(Pintor p, Boton b, float x, float y, float lado) {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, lado, lado);
-		boolean suyo = b.marcas.containsKey("suyo"), esta = b == this.elegida;
+		boolean suyo = b.marcas.containsKey("suyo");
 		int c = clase(b);
-		float s = b.sobre;
+		float e = this.destaca(b), s = Math.max(b.sobre, e);
+		x -= SALE * e;
+		y -= SALE * e;
+		lado += 2 * SALE * e;
+		if (e > .02F) {
+			p.velo(x - 14, y - 8, lado + 28, lado + 26, ARGB.color(Math.round(235 * e), 0xFF000000));
+		}
 		if (suyo) {
 			p.caja(x, y, lado, lado, 8, ARGB.srgbLerp(.18F + .2F * s, c, 0xFFFFFFFF), ARGB.srgbLerp(.42F, c, 0xFF000000), false);
 			p.caja(x + 6, y + 1, lado - 12, 1, 0, 0x50FFFFFF);
 		} else {
 			hueco(p, x, y, lado, s, true);
+			p.caja(x, y, lado, lado, 8, ARGB.color(Math.round(255 * e), VentanaPropia.OTRO), ARGB.color(Math.round(255 * e), VentanaPropia.OTRO2), false);
 		}
-		p.borde(x, y, lado, lado, 8, 1, ARGB.srgbLerp(s, suyo ? ARGB.srgbLerp(.4F, c, 0xFFFFFFFF) : ARGB.color(110, c), 0xFFFFFFFF));
+		p.borde(x, y, lado, lado, 8, 1, ARGB.srgbLerp(b.sobre * (1 - e) + .35F * e, suyo ? ARGB.srgbLerp(.4F, c, 0xFFFFFFFF) : ARGB.color(110, c), 0xFFFFFFFF));
 		ItemStack i = this.objeto(b);
 		p.objeto(i, x + lado / 2, y + lado / 2 - 1.5F * s + 1.5F * b.hundido, Math.round(lado * .66F));
 		if (!suyo) {
 			p.caja(x + 1, y + 1, lado - 2, lado - 2, 7, ARGB.color(Math.round(76 * (1 - s)), VentanaPropia.HUNDIDA));
 		} else {
 			float r = lado > 50 ? 16 : 13;
-			p.caja(x + lado - r - 2, y + lado - r - 2, r, r, r / 2, 0xFF1E7A43);
-			p.borde(x + lado - r - 2, y + lado - r - 2, r, r, r / 2, 1, 0xFF9AF0B4);
-			p.icono("hecho", x + lado - r / 2 - 2, y + lado - r / 2 - 2, Math.round(r * .55F), 0xFFFFFFFF);
-		}
-		if (esta) {
-			p.borde(x - 1, y - 1, lado + 2, lado + 2, 9, 2, VentanaPropia.ORO);
+			hecho(p, x + lado - r / 2 - 2, y + lado - r / 2 - 2, r);
 		}
 	}
 }

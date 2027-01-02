@@ -155,6 +155,39 @@ abstract class VitrinaPropia {
 		return l.stream().filter(b -> b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())).findFirst().orElse(null);
 	}
 
+	/** Lo que sobresale una entre las demás: 1, la elegida. De una a otra pasa poco a poco. */
+	final float destaca(Boton b) {
+		return b.elegido < 0 ? b == this.elegida ? 1 : 0 : b.elegido;
+	}
+
+	/** Lo que crece por cada lado la tarjeta elegida. */
+	static final float SALE = 3;
+
+	/** Un color, con la luz justa para que se lea encima en blanco. */
+	static int encendido(int color) {
+		float luz = (.2126F * ARGB.red(color) + .7152F * ARGB.green(color) + .0722F * ARGB.blue(color)) / 255;
+		return ARGB.srgbLerp(Math.clamp(1 - .42F / luz, .06F, .6F), ARGB.opaque(color), 0xFF0A1026);
+	}
+
+	/** La marca de lo que ya está hecho o puesto. */
+	static void hecho(Pintor p, float cx, float cy, float lado) {
+		p.caja(cx - lado / 2, cy - lado / 2, lado, lado, lado / 2, 0xFF1E7A43);
+		p.borde(cx - lado / 2, cy - lado / 2, lado, lado, lado / 2, 1, 0xFF9AF0B4);
+		p.icono("hecho", cx, cy, Math.round(lado * .55F), 0xFFFFFFFF);
+	}
+
+	/** El fondo de una tarjeta de ese color. La elegida sale hacia delante: más clara, de su color y con una sombra blanda. @param arriba y abajo, los suyos mientras no lo es. @param filo el de su borde. @param e cuánto destaca */
+	static void carta(Pintor p, float x, float y, float w, float h, float radio, int color, int arriba, int abajo, int filo, float e) {
+		if (e > .02F) {
+			p.velo(x - 15, y - 9, w + 30, h + 28, ARGB.color(Math.round(230 * e), 0xFF000000));
+		}
+		int luz = encendido(color);
+		p.caja(x, y + 2, w, h, radio, 0x70000000);
+		p.caja(x, y, w, h, radio, ARGB.srgbLerp(e, arriba, ARGB.srgbLerp(.16F, luz, 0xFFFFFFFF)), ARGB.srgbLerp(e, abajo, ARGB.srgbLerp(.34F, luz, 0xFF0A1026)), false);
+		p.caja(x + radio, y + 1, w - 2 * radio, 1, 0, ARGB.srgbLerp(e, 0x30FFFFFF, 0xA0FFFFFF));
+		p.borde(x, y, w, h, radio, 1, ARGB.srgbLerp(e, filo, ARGB.srgbLerp(.42F, luz, 0xFFFFFFFF)));
+	}
+
 	final void cabecera(Pintor p, String figura, String titulo, float x, float y, float w, List<Boton> l, Boton salida) {
 		// Una de serie no se ha conseguido: no cuenta.
 		List<Boton> cuentan = l.stream().filter(b -> !b.marcas.containsKey("serie")).toList();

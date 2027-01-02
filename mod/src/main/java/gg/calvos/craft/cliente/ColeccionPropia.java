@@ -314,6 +314,8 @@ final class ColeccionPropia extends VitrinaPropia {
 			p.recortar(x - 4, y - 2, w + 8, h + 4);
 		}
 		float cy = y - bajado, ancho = (w - (columnas - 1) * AIRE) / columnas;
+		Runnable ultima = () -> {
+		};
 		for (Fila f : filas) {
 			cy += f == filas.getFirst() ? 0 : f.nombre ? ENTRE : entre;
 			int n = f.cuantas();
@@ -325,11 +327,18 @@ final class ColeccionPropia extends VitrinaPropia {
 				}
 				for (Boton b : t) {
 					// El de su rango ocupa la fila entera, y la última de las entradas, lo que sobre.
-					float an = tarjetas && deRango(b) || this.cual == Apartado.ENTRADAS && b == l.getLast() ? x + w - cx : cada;
-					if (tarjetas) {
-						this.tarjeta(p, b, cx, techo, an, alto, y, y + h);
+					float an = tarjetas && deRango(b) || this.cual == Apartado.ENTRADAS && b == l.getLast() ? x + w - cx : cada, bx = cx;
+					Runnable dibuja = () -> {
+						if (tarjetas) {
+							this.tarjeta(p, b, bx, techo, an, alto, y, y + h);
+						} else {
+							this.casilla(p, b, bx, techo, an, alto, y, y + h);
+						}
+					};
+					if (b == this.elegida) { // Sale por delante de las demás.
+						ultima = dibuja;
 					} else {
-						this.casilla(p, b, cx, techo, an, alto, y, y + h);
+						dibuja.run();
 					}
 					cx += an + AIRE;
 				}
@@ -337,6 +346,7 @@ final class ColeccionPropia extends VitrinaPropia {
 			}
 			cy = techo + alto;
 		}
+		ultima.run();
 		if (corre) {
 			p.sinRecortar();
 			float largoBarra = h * h / largo;
@@ -382,18 +392,12 @@ final class ColeccionPropia extends VitrinaPropia {
 		return b.visible;
 	}
 
-	private void fondo(Pintor p, Boton b, float x, float y, float w, float h, float vivo) {
+	/** @param vivo cuánto color lleva mientras no es la elegida */
+	private void fondo(Pintor p, Boton b, float x, float y, float w, float h, float vivo, boolean claro) {
 		int color = color(b);
-		float baja = 1.5F * b.hundido;
-		p.caja(x, y + 2, w, h, 9, 0x70000000);
-		p.caja(x, y + baja, w, h - baja, 9, ARGB.srgbLerp(vivo + .12F * b.sobre, VentanaPropia.CARTA, color), ARGB.srgbLerp(vivo * .4F + .08F * b.sobre, VentanaPropia.HUNDIDA, color), false);
-		p.caja(x + 8, y + baja + 1, w - 16, 1, 0, 0x30FFFFFF);
-	}
-
-	private void filo(Pintor p, Boton b, float x, float y, float w, float h, boolean claro) {
-		boolean esta = b == this.elegida;
-		float baja = 1.5F * b.hundido;
-		p.borde(x, y + baja, w, h - baja, 9, esta ? 2.5F : 1, esta ? VentanaPropia.ORO : ARGB.srgbLerp(b.sobre, en(b, "EN_USO") ? VentanaPropia.VERDE : ARGB.srgbLerp(claro ? .35F : .12F, VentanaPropia.FILO, color(b)), 0xFFFFFFFF));
+		float baja = 1.5F * b.hundido, s = b.sobre;
+		carta(p, x, y + baja, w, h - baja, 9, color, ARGB.srgbLerp(vivo + .12F * s, VentanaPropia.CARTA, color), ARGB.srgbLerp(vivo * .4F + .08F * s, VentanaPropia.HUNDIDA, color),
+			ARGB.srgbLerp(s, en(b, "EN_USO") ? VentanaPropia.VERDE : ARGB.srgbLerp(claro ? .35F : .12F, VentanaPropia.FILO, color), 0xFFFFFFFF), this.destaca(b));
 	}
 
 	/** Lo que tiene y lo que puede conseguir ahora mismo, comprándolo o con los vales que lleva. */
@@ -403,8 +407,8 @@ final class ColeccionPropia extends VitrinaPropia {
 	}
 
 	/** Lo que aún no ha conseguido, apagado. */
-	private static int apagado(Boton b, boolean claro) {
-		return claro ? 0xFFFFFFFF : ARGB.srgbLerp(b.sobre, 0xA8B4BCDA, 0xFFFFFFFF);
+	private int apagado(Boton b, boolean claro) {
+		return claro ? 0xFFFFFFFF : ARGB.srgbLerp(Math.max(b.sobre, this.destaca(b)), 0xA8B4BCDA, 0xFFFFFFFF);
 	}
 
 	/** Un título. */
@@ -415,28 +419,33 @@ final class ColeccionPropia extends VitrinaPropia {
 		boolean puesto = en(b, "EN_USO"), suyo = !en(b, "FALTA"), rango = deRango(b);
 		String pie = b.marcas.get("pie");
 		boolean vende = pie.startsWith("¤"), claro = claro(b);
-		int color = color(b), lado = Math.round(Math.min(h - 8, 36)), halo = Math.round(lado * 1.7F);
+		float e = this.destaca(b);
+		int color = color(b), lado = Math.round(Math.min(h - 8, 36) + 2 * SALE * e);
+		x -= SALE * e;
+		y -= SALE * e;
+		w += 2 * SALE * e;
+		h += 2 * SALE * e;
+		int halo = Math.round(lado * 1.7F);
 		float baja = 1.5F * b.hundido, cx = x + 7 + lado / 2F, base = y + baja + h / 2;
-		this.fondo(p, b, x, y, w, h, suyo ? .26F : vende ? .15F : .05F);
+		this.fondo(p, b, x, y, w, h, suyo ? .26F : vende ? .15F : .05F, claro);
 		p.imagenDe("escena/brillo", cx - halo / 2F, base - halo / 2F, halo, halo, ARGB.color(Math.round((claro ? 74 : 26) + 70 * b.sobre), color));
 		DibujoDePieza.pintar(p, b.marcas.get("pieza"), false, cx, base - 1.5F * b.sobre, lado, lado, apagado(b, claro));
 		float tx = x + 7 + lado + 8, tw = (rango ? w * .46F : w) - lado - 15 - 7;
-		p.matizado("gruesa_13", nombre(b), tx, base - 2, tw, claro ? color : ARGB.srgbLerp(.45F, VentanaPropia.SUAVE, color));
+		p.matizado("gruesa_13", nombre(b), tx, base - 2, tw, e > .5F ? VentanaPropia.BLANCO : claro ? color : ARGB.srgbLerp(.45F, VentanaPropia.SUAVE, color));
 		float[] va = avance(b);
 		String dice = puesto ? "En uso" : suyo && !rango && !pie.startsWith("Hasta") ? "Tuyo" : pie;
-		p.desde("gruesa_10", dice, tx, base + 12, tw, puesto ? VentanaPropia.VERDE : suyo ? VentanaPropia.ACOMPANA : vende ? VentanaPropia.ORO : VentanaPropia.SUAVE);
+		p.desde("gruesa_10", dice, tx, base + 12, tw, ARGB.srgbLerp(e, puesto ? VentanaPropia.VERDE : suyo ? VentanaPropia.ACOMPANA : vende ? VentanaPropia.ORO : VentanaPropia.SUAVE, 0xFFF4F0E4));
 		if (rango && va != null) {
 			float bx = x + w * .48F, bw = x + w - 12 - bx;
 			String t = b.ayuda == null ? "" : b.ayuda.substring(b.ayuda.indexOf('.') + 1).strip();
-			p.desde("fina_12", t, bx, base - 2, bw, VentanaPropia.SUAVE);
-			barra(p, bx, base + 6, bw, 6, va[0] / va[1], color);
+			p.desde("fina_12", t, bx, base - 2, bw, ARGB.srgbLerp(e, VentanaPropia.SUAVE, VentanaPropia.BLANCO));
+			barra(p, bx, base + 6, bw, 6, va[0] / va[1], ARGB.srgbLerp(e, color, VentanaPropia.BLANCO));
 		} else if (va != null) {
 			float desde = tx + p.mide("gruesa_10", dice) + 7, bw = x + w - 9 - desde;
 			if (bw > 18) {
-				barra(p, desde, base + 6.5F, bw, 4, va[0] / va[1], color);
+				barra(p, desde, base + 6.5F, bw, 4, va[0] / va[1], ARGB.srgbLerp(e, color, VentanaPropia.BLANCO));
 			}
 		}
-		this.filo(p, b, x, y, w, h, claro);
 	}
 
 	/** Lo demás: su dibujo y, si cabe, su nombre; lo que le falta, en una barra. */
@@ -448,31 +457,35 @@ final class ColeccionPropia extends VitrinaPropia {
 		boolean claro = claro(b);
 		int color = color(b);
 		float[] va = avance(b);
+		float e = this.destaca(b);
+		x -= SALE * e;
+		y -= SALE * e;
+		w += 2 * SALE * e;
+		h += 2 * SALE * e;
 		float baja = 1.5F * b.hundido, cx = x + w / 2, abajo = entrada ? 34 : h >= CON_NOMBRE ? 30 : va == null ? 2 : 8, dh = h - abajo - 6, cy = y + baja + 4 + dh / 2;
-		this.fondo(p, b, x, y, w, h, suya ? .30F : claro ? .15F : .05F);
+		this.fondo(p, b, x, y, w, h, suya ? .30F : claro ? .15F : .05F, claro);
 		int halo = Math.round(Math.min(w, h) * 1.3F);
 		p.imagenDe("escena/brillo", cx - halo / 2F, cy - halo / 2F, halo, halo, ARGB.color(Math.round((claro ? 84 : 26) + 70 * b.sobre), color));
-		float crece = 1 + .05F * b.sobre;
+		float crece = 1 + .05F * Math.max(b.sobre, e);
 		DibujoDePieza.pintar(p, b.marcas.get("pieza"), entrada, cx, cy - 1.5F * b.sobre, (w - 6) * crece, dh * crece, apagado(b, claro));
 		if (entrada) {
 			p.centrado("gruesa_13", nombre(b), cx, y + baja + h - 20, w - 8, VentanaPropia.BLANCO);
-			p.centrado("gruesa_10", puesta ? "En uso" : suya ? b.marcas.containsKey("serie") ? "De serie" : "Tuya" : b.marcas.get("pie"), cx, y + baja + h - 7, w - 8, puesta ? VentanaPropia.VERDE : suya ? VentanaPropia.ACOMPANA : VentanaPropia.ORO);
+			p.centrado("gruesa_10", puesta ? "En uso" : suya ? b.marcas.containsKey("serie") ? "De serie" : "Tuya" : b.marcas.get("pie"), cx, y + baja + h - 7, w - 8, ARGB.srgbLerp(e, puesta ? VentanaPropia.VERDE : suya ? VentanaPropia.ACOMPANA : VentanaPropia.ORO, 0xFFF4F0E4));
 		} else if (h >= CON_NOMBRE) {
 			// Con una palabra larga, la letra fina, que ocupa menos, y cada palabra en su línea: si aun así no cabe, se encoge.
-			boolean larga = Arrays.stream(nombre(b).split(" ")).anyMatch(t -> p.mide("gruesa_10", t) > w - 6);
+			float cabe = w - 6;
+			boolean larga = Arrays.stream(nombre(b).split(" ")).anyMatch(t -> p.mide("gruesa_10", t) > cabe);
 			String letra = larga ? "fina_10" : "gruesa_10";
 			List<String> l = larga ? List.of(nombre(b).split(" ", 2)) : p.partir(letra, nombre(b), w - 6, 2);
 			for (int i = 0; i < l.size(); i++) {
-				p.centrado(letra, l.get(i), cx, y + baja + h - 21 + 11 * i + (l.size() == 1 ? 5 : 0), w - 4, suya ? VentanaPropia.BLANCO : VentanaPropia.ACOMPANA);
+				p.centrado(letra, l.get(i), cx, y + baja + h - 21 + 11 * i + (l.size() == 1 ? 5 : 0), w - 4, suya || e > .5F ? VentanaPropia.BLANCO : VentanaPropia.ACOMPANA);
 			}
 		}
 		if (va != null && !entrada) {
-			barra(p, x + 7, y + baja + h - 7, w - 14, 3, va[0] / va[1], color);
+			barra(p, x + 7, y + baja + h - 7, w - 14, 3, va[0] / va[1], ARGB.srgbLerp(e, color, VentanaPropia.BLANCO));
 		}
 		if (puesta && !entrada) {
-			p.caja(x + w - 17, y + baja + 4, 13, 13, 6.5F, VentanaPropia.VERDE);
-			p.icono("hecho", x + w - 10.5F, y + baja + 10.5F, 9, 0xFF0F2A18);
+			hecho(p, x + w - 11, y + baja + 11, 14);
 		}
-		this.filo(p, b, x, y, w, h, claro);
 	}
 }

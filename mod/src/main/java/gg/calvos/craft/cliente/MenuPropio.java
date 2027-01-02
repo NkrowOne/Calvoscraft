@@ -325,10 +325,27 @@ abstract class MenuPropio extends VitrinaPropia {
 	/** La casilla de un objeto que se puede pulsar o, al menos, leer. @param vivo si se ilumina al pasar por encima */
 	final void casilla(Pintor p, Boton b, ItemStack i, float x, float y, float lado, boolean vivo) {
 		this.leer(b, i, x, y, lado, lado);
-		hueco(p, x, y, lado, b.sobre, vivo);
-		float baja = vivo ? 1.5F * b.hundido : 0;
-		objeto(p, i, x, y + baja, lado);
+		float e = vivo ? this.destaca(b) : 0, baja = vivo ? 1.5F * b.hundido : 0;
+		if (e > .02F) { // La elegida sale hacia delante.
+			x -= SALE * e;
+			y -= SALE * e;
+			lado += 2 * SALE * e;
+			p.velo(x - 12, y - 7, lado + 24, lado + 22, ARGB.color(Math.round(235 * e), 0xFF000000));
+		}
+		hueco(p, x, y, lado, b.sobre * (1 - e) + .3F * e, vivo);
+		if (e > .02F) {
+			p.caja(x + 1, y + 1, lado - 2, lado - 2, 6, ARGB.color(Math.round(255 * e), VentanaPropia.OTRO), ARGB.color(Math.round(255 * e), VentanaPropia.OTRO2), false);
+		}
+		if (b.marcas.containsKey("no")) { // Este no vale para lo que se está eligiendo.
+			p.objeto(i, x + lado / 2, y + baja + lado / 2, Math.round(lado * .74F), APAGADO);
+			p.icono("cerrar", x + lado - 9, y + 9, 8, 0xFFFF938A);
+		} else {
+			objeto(p, i, x, y + baja, lado);
+		}
 	}
+
+	/** Por qué color se multiplica lo que ahora no se puede elegir o comprar. */
+	static final int APAGADO = 0xFF5E5C6A;
 
 	/** Al pasar por ahí se lee la descripción de ese objeto. */
 	final void leer(Boton b, ItemStack i, float x, float y, float w, float h) {

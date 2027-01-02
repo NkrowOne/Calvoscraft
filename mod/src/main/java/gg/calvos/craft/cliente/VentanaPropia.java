@@ -564,6 +564,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 			b.sobre += ((encima || b.isFocused() ? 1 : 0) - b.sobre) * this.paso;
 			b.hundido += ((this.pulsado == b && encima ? 1 : 0) - b.hundido) * Math.min(1, this.paso * 2);
+			if (this.vitrina != null && this.vitrina.elegida != null) {
+				float e = b == this.vitrina.elegida ? 1 : 0;
+				b.elegido = b.elegido < 0 ? e : b.elegido + (e - b.elegido) * this.paso;
+			}
 			if (encima) {
 				g.requestCursor(CursorTypes.POINTING_HAND);
 			}
@@ -1713,6 +1717,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		List<String> lineas;
 		private ItemStack objeto;
 		float sobre, hundido;
+		/** Lo que lleva de ser la elegida, de 0 a 1; negativo, si acaba de aparecer. */
+		float elegido = -1;
 
 		Boton(ActionButton a, Supplier<Optional<ClickEvent>> accion) {
 			super(0, 0, 0, 0, a.button().label());

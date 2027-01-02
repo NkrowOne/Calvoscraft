@@ -143,6 +143,13 @@ final class Pintor {
 		this.poner(new Velo(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, this.color(color)));
 	}
 
+	/** La luz de un foco: cae abriéndose y se deshace por los lados. @param estrecho lo que mide arriba. @param ancho lo que mide abajo */
+	void foco(float medio, float arriba, float abajo, float estrecho, float ancho, int color) {
+		if (ARGB.alpha(color) > 2) {
+			this.poner(new Foco(new Matrix3x2f(this.g.pose()), this.recorte, medio, arriba, abajo, estrecho / 2, ancho / 2, this.color(color)));
+		}
+	}
+
 	/** Con las esquinas rectas, el grosor va en puntos enteros de la pantalla: así los cuatro lados miden lo mismo. */
 	void borde(float x, float y, float w, float h, float radio, float grosor, int color) {
 		if (radio == 0) {
@@ -547,13 +554,21 @@ final class Pintor {
 
 	/** Un objeto, como en el inventario, centrado en ese punto y sin deformar sus píxeles: mide lo más cercano a ese lado. */
 	void objeto(ItemStack que, float x, float y, int lado) {
+		this.objeto(que, x, y, lado, 0xFFFFFFFF);
+	}
+
+	/** @param tinte por qué color se multiplican los suyos: con un gris, apagado */
+	void objeto(ItemStack que, float x, float y, int lado, int tinte) {
 		// Cada punto del objeto ocupa un número entero de píxeles de la pantalla, sea cual sea el tamaño de la interfaz.
 		int interfaz = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
 		float real = 16 / this.porUnidad, k = Math.max(1, Math.round(lado / real * interfaz)) / (float) interfaz;
 		this.g.pose().pushMatrix();
 		this.g.pose().translate(this.encajar(x - real * k / 2), this.encajar(y - real * k / 2));
 		this.g.pose().scale(k / this.porUnidad);
+		int c = this.color(tinte);
+		ObjetoTenido.Ahora.tinte = ARGB.scaleRGB(c, ARGB.alpha(c) / 255F);
 		this.g.fakeItem(que, 0, 0);
+		ObjetoTenido.Ahora.tinte = -1;
 		this.g.pose().popMatrix();
 	}
 
@@ -646,6 +661,47 @@ final class Pintor {
 		public ScreenRectangle bounds() {
 			int x = (int) Math.floor(this.x0), y = (int) Math.floor(this.y0);
 			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1) - x, (int) Math.ceil(this.y1) - y).transformMaxBounds(this.pose);
+			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
+		}
+	}
+
+	private record Foco(Matrix3x2fc pose, ScreenRectangle scissorArea, float medio, float arriba, float abajo, float estrecho, float ancho, int color) implements GuiElementRenderState {
+		private static final int COLUMNAS = 18, FILAS = 8;
+
+		@Override
+		public void buildVertices(VertexConsumer v) {
+			for (int i = 0; i < COLUMNAS; i++) {
+				for (int j = 0; j < FILAS; j++) {
+					this.punto(v, i, j);
+					this.punto(v, i, j + 1);
+					this.punto(v, i + 1, j + 1);
+					this.punto(v, i + 1, j);
+				}
+			}
+		}
+
+		private void punto(VertexConsumer v, int i, int j) {
+			float a = 2 * i / (float) COLUMNAS - 1, b = j / (float) FILAS, k = 1 - Math.abs(a);
+			// Arriba nace poco a poco y, al bajar, pierde algo de fuerza.
+			float fuerza = k * k * (3 - 2 * k) * Math.min(1, .25F + 3 * b) * (1 - .35F * b);
+			v.addVertexWith2DPose(this.pose, this.medio + a * (this.estrecho + (this.ancho - this.estrecho) * b), this.arriba + (this.abajo - this.arriba) * b).setColor(ARGB.color(Math.round(ARGB.alpha(this.color) * fuerza), this.color));
+		}
+
+		@Override
+		public RenderPipeline pipeline() {
+			return RenderPipelines.GUI;
+		}
+
+		@Override
+		public TextureSetup textureSetup() {
+			return TextureSetup.noTexture();
+		}
+
+		@Override
+		public ScreenRectangle bounds() {
+			float lado = Math.max(this.estrecho, this.ancho);
+			int x = (int) Math.floor(this.medio - lado), y = (int) Math.floor(this.arriba);
+			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.medio + lado) - x, (int) Math.ceil(this.abajo) - y).transformMaxBounds(this.pose);
 			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
 		}
 	}

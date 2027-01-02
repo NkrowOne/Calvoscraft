@@ -139,7 +139,13 @@ final class MisionesPropias extends MenuPropio {
 		int filas = Math.ceilDiv(historias.size(), COLUMNAS);
 		float an = (w - ENTRE * (COLUMNAS - 1)) / COLUMNAS, al = (y + h - cy - ENTRE * (filas - 1)) / filas;
 		for (int i = 0; i < historias.size(); i++) {
-			this.historia(p, historias.get(i), x + i % COLUMNAS * (an + ENTRE), cy + i / COLUMNAS * (al + ENTRE), an, al);
+			if (historias.get(i) != this.elegida) {
+				this.historia(p, historias.get(i), x + i % COLUMNAS * (an + ENTRE), cy + i / COLUMNAS * (al + ENTRE), an, al);
+			}
+		}
+		int i = historias.indexOf(this.elegida); // Sale por delante de las demás.
+		if (i >= 0) {
+			this.historia(p, this.elegida, x + i % COLUMNAS * (an + ENTRE), cy + i / COLUMNAS * (al + ENTRE), an, al);
 		}
 	}
 
@@ -148,37 +154,44 @@ final class MisionesPropias extends MenuPropio {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, w, h);
 		Map<String, String> m = b.marcas;
-		boolean esta = b == this.elegida;
-		VentanaPropia.tarjeta(p, x, y, w, h, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.FILO, b.sobre, b.hundido);
+		float e = this.destaca(b);
+		if (e > .02F) {
+			p.velo(x - 15, y - 9, w + 30, h + 24, ARGB.color(Math.round(200 * e), 0xFF000000));
+		}
+		VentanaPropia.tarjeta(p, x, y, w, h, ARGB.srgbLerp(e, VentanaPropia.CARTA, VentanaPropia.OTRO2), ARGB.srgbLerp(e, VentanaPropia.CARTA2, VentanaPropia.OTRO), VentanaPropia.FILO, Math.max(e, b.sobre), b.hundido);
 		p.imagenDe("vecino/" + m.get("quien"), x + 8, y + 1, Math.round(h - 4), 0xFFFFFFFF);
 		float tx = x + h + 14, der = x + w - 14 - this.chapa(p, m.get("estado"), x + w - 12, y + h / 2 - 9, true);
 		p.desde("gruesa_13", "Recado de " + m.get("corto") + ": " + m.get("titulo"), tx, y + 20, der - tx, VentanaPropia.BLANCO);
-		Parrafo.enLinea(p, "fina_12", (b.ayuda == null ? "" : b.ayuda) + (m.containsKey("lleva") ? " · " + m.get("lleva") : ""), tx, y + 35, der - tx, VentanaPropia.SUAVE, this.ventana.lleva());
-		if (esta) {
-			p.borde(x, y, w, h - 3, 10, 2, VentanaPropia.ORO);
-		}
+		Parrafo.enLinea(p, "fina_12", (b.ayuda == null ? "" : b.ayuda) + (m.containsKey("lleva") ? " · " + m.get("lleva") : ""), tx, y + 35, der - tx, ARGB.srgbLerp(e, VentanaPropia.SUAVE, VentanaPropia.BLANCO), this.ventana.lleva());
 	}
 
 	private void historia(Pintor p, Boton b, float x, float y, float w, float h) {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, w, h);
 		Map<String, String> m = b.marcas;
-		boolean esta = b == this.elegida, serie = m.containsKey("serie"), hecha = en(b, "hecha");
-		float s = b.sobre, cara = h - PIE;
-		y += 1.5F * b.hundido;
+		boolean serie = m.containsKey("serie"), hecha = en(b, "hecha");
+		float e = this.destaca(b), s = Math.max(b.sobre, e);
+		x -= 4 * e;
+		y += 1.5F * b.hundido - 4 * e;
+		w += 8 * e;
+		h += 8 * e;
+		float cara = h - PIE;
 		int c = serie ? SEMANAL : color(b), halo = Math.round(cara * 1.5F);
+		if (e > .02F) {
+			p.velo(x - 16, y - 8, w + 32, h + 28, ARGB.color(Math.round(235 * e), 0xFF000000));
+		}
 		p.caja(x, y + 2, w, h, 9, 0x60000000);
-		p.caja(x, y, w, h, 9, ARGB.srgbLerp(.16F + .16F * s, c, 0xFFFFFFFF), ARGB.srgbLerp(.30F, c, 0xFF0A1026), false);
+		p.caja(x, y, w, h, 9, ARGB.srgbLerp(.16F + .16F * s + .14F * e, c, 0xFFFFFFFF), ARGB.srgbLerp(.30F - .2F * e, c, 0xFF0A1026), false);
 		p.recortar(x + 1, y + 1, w - 2, cara);
 		p.imagenDe("escena/brillo", x + w / 2 - halo / 2F, y + cara * .52F - halo / 2F, halo, halo, ARGB.color(Math.round(84 + 70 * s), 0xFFFFFFFF));
 		int lado = Math.round((cara - 1) * (1 + .06F * s));
 		p.imagenDe("vecino/" + m.get("quien"), x + w / 2 - lado / 2F, y + cara + 1 - lado, lado, 0xFFFFFFFF);
 		p.sinRecortar();
-		int fondo = ARGB.srgbLerp(.74F, c, 0xFF0A1026);
+		int fondo = ARGB.srgbLerp(e, ARGB.srgbLerp(.74F, c, 0xFF0A1026), ARGB.srgbLerp(.28F, encendido(c), 0xFF0A1026));
 		p.caja(x, y + cara, w, PIE, 9, fondo);
 		p.caja(x, y + cara, w, 10, 0, fondo);
 		p.caja(x, y + cara, w, 1, 0, 0x30FFFFFF);
-		p.centrado("gruesa_13", m.get("corto"), x + w / 2, y + cara + 14, w - 8, esta ? VentanaPropia.ORO : VentanaPropia.BLANCO);
+		p.centrado("gruesa_13", m.get("corto"), x + w / 2, y + cara + 14, w - 8, VentanaPropia.BLANCO);
 		int hechos = Integer.parseInt(m.get("hechos")), de = Integer.parseInt(m.get("de"));
 		if (de > PUNTOS) {
 			p.centrado("fina_10", hechos + " de " + de, x + w / 2, y + cara + 25, w - 8, 0xC8FFFFFF);
@@ -186,13 +199,11 @@ final class MisionesPropias extends MenuPropio {
 			puntos(p, hechos, de, !hecha && !en(b, "nueva"), x + w / 2 - (de * 9 - 3) / 2F, y + cara + 18, 6, 9);
 		}
 		if (hecha) {
-			p.caja(x + w - 20, y + 5, 15, 15, 7.5F, 0xFF1E7A43);
-			p.borde(x + w - 20, y + 5, 15, 15, 7.5F, 1, 0xFF9AF0B4);
-			p.icono("hecho", x + w - 12.5F, y + 12.5F, 8, 0xFFFFFFFF);
+			hecho(p, x + w - 12.5F, y + 12.5F, 15);
 		}
 		this.chapa(p, m.get("estado"), x + 5, y + 5, false);
-		if (esta || s > .02F) {
-			p.borde(x, y, w, h, 9, esta ? 2 : 1.2F, esta ? VentanaPropia.ORO : ARGB.color(Math.round(220 * s), 0xFFFFFFFF));
+		if (s > .02F) {
+			p.borde(x, y, w, h, 9, 1, ARGB.color(Math.round((200 - 90 * e) * s), 0xFFFFFFFF));
 		}
 	}
 

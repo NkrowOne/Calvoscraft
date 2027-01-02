@@ -91,32 +91,38 @@ final class AurasPropias extends VitrinaPropia {
 			float fy = y + f * (alto + 30);
 			VentanaPropia.seccion(p, l.get(6 * f).marcas.get("grupo"), x, fy + 13, w);
 			for (int i = 0; i < 6; i++) {
-				this.casilla(p, l.get(6 * f + i), x + i * (lado + AIRE), fy + 21, lado, alto);
+				if (l.get(6 * f + i) != this.elegida) {
+					this.casilla(p, l.get(6 * f + i), x + i * (lado + AIRE), fy + 21, lado, alto);
+				}
 			}
 		}
+		int n = l.indexOf(this.elegida); // Sale por delante de las demás.
+		this.casilla(p, this.elegida, x + n % 6 * (lado + AIRE), y + n / 6 * (alto + 30) + 21, lado, alto);
 		this.ficha(p, x, y + h - ficha, w, ficha, mira);
 	}
 
 	private void casilla(Pintor p, Boton b, float x, float y, float w, float h) {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, w, h);
-		boolean esta = b == this.elegida, puesta = en(b, "EN_USO"), suya = !en(b, "FALTA");
+		boolean puesta = en(b, "EN_USO"), suya = !en(b, "FALTA");
 		int color = color(b);
-		float baja = 1.5F * b.hundido, sube = 2 * b.sobre;
-		p.caja(x, y + 2, w, h, 9, 0x70000000);
-		p.caja(x, y + baja, w, h - baja, 9, ARGB.srgbLerp((suya ? .30F : .14F) + .12F * b.sobre, VentanaPropia.CARTA, color), ARGB.srgbLerp((suya ? .12F : .05F) + .08F * b.sobre, VentanaPropia.HUNDIDA, color), false);
-		p.caja(x + 8, y + baja + 1, w - 16, 1, 0, 0x30FFFFFF);
+		float e = this.destaca(b), baja = 1.5F * b.hundido, sube = 2 * b.sobre * (1 - e);
+		x -= SALE * e;
+		y -= SALE * e;
+		w += 2 * SALE * e;
+		h += 2 * SALE * e;
+		carta(p, x, y + baja, w, h - baja, 9, color, ARGB.srgbLerp((suya ? .30F : .14F) + .12F * b.sobre, VentanaPropia.CARTA, color), ARGB.srgbLerp((suya ? .12F : .05F) + .08F * b.sobre, VentanaPropia.HUNDIDA, color),
+			ARGB.srgbLerp(b.sobre, puesta ? VentanaPropia.VERDE : ARGB.srgbLerp(.35F, VentanaPropia.FILO, color), 0xFFFFFFFF), e);
 		float fig = Math.min(w - 12, h - 24), cx = x + w / 2, cy = y + baja + 4 + fig / 2;
 		int halo = Math.round(fig * 1.6F);
 		p.imagenDe("escena/brillo", cx - halo / 2F, cy - halo / 2F, halo, halo, ARGB.color(Math.round((suya ? 80 : 40) + 70 * b.sobre), color));
 		Escenario.Aura a = Escenario.Aura.de(b.marcas.get("pieza"));
 		if (a != null) {
-			p.particula(a.icono, cx, cy - sube, fig + 3 * b.sobre, 0, suya || esta ? 0xFFFFFFFF : ARGB.srgbLerp(b.sobre, 0xD0E0E4F4, 0xFFFFFFFF));
+			p.particula(a.icono, cx, cy - sube, fig + 3 * Math.max(b.sobre, e), 0, suya ? 0xFFFFFFFF : ARGB.srgbLerp(Math.max(b.sobre, e), 0xD0E0E4F4, 0xFFFFFFFF));
 		}
 		// Una línea para todas: el precio, dónde se consigue o si ya es suya.
 		String pie = puesta ? "Puesta" : suya ? "Tuya" : b.marcas.get("pie");
-		p.centrado("gruesa_10", corto(pie), cx, y + h - 6, w - 6, puesta ? VentanaPropia.VERDE : suya ? VentanaPropia.ACOMPANA : pie.startsWith("¤") ? VentanaPropia.ORO : VentanaPropia.SUAVE);
-		p.borde(x, y + baja, w, h - baja, 9, esta ? 2.5F : 1, esta ? VentanaPropia.ORO : ARGB.srgbLerp(b.sobre, puesta ? VentanaPropia.VERDE : ARGB.srgbLerp(.35F, VentanaPropia.FILO, color), 0xFFFFFFFF));
+		p.centrado("gruesa_10", corto(pie), cx, y + h - 6, w - 6, ARGB.srgbLerp(e, puesta ? VentanaPropia.VERDE : suya ? VentanaPropia.ACOMPANA : pie.startsWith("¤") ? VentanaPropia.ORO : VentanaPropia.SUAVE, 0xFFF4F0E4));
 	}
 
 	/** «3 de 10 vales» y «Último rango» no caben en la casilla: lo entero se lee en la ficha. */

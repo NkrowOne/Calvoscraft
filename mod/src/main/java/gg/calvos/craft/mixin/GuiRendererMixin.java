@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
+import gg.calvos.craft.cliente.ObjetoTenido;
 import java.util.Set;
 import net.minecraft.client.gui.render.GuiItemAtlas;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -55,5 +56,10 @@ abstract class GuiRendererMixin {
 		Matrix3x2f sitio = objeto.pose();
 		// Los que un menú enseña ampliados se quedan con sus puntos.
 		return sitio.m00 == 1 && sitio.m11 == 1 ? RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR) : suyo;
+	}
+
+	@ModifyExpressionValue(method = "submitBlitFromItemAtlas", at = @At(value = "CONSTANT", args = "intValue=-1"))
+	private int calvoscraft$tinte(int blanco, GuiItemRenderState objeto) {
+		return ((ObjetoTenido) (Object) objeto).calvoscraft$tinte();
 	}
 }

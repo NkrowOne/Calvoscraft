@@ -315,13 +315,20 @@ final class TiendaPropia extends MenuPropio {
 		float cada = w / c.length, lado = Math.min(22, cada - 3);
 		for (int k = 0; k < c.length; k++) {
 			Boton b = this.tintes.get(k);
-			float cx = x + k * cada + (cada - lado) / 2, sobre = b.sobre;
+			float mide = k == puesto ? Math.min(lado + 5, cada + 2) : lado, cx = x + k * cada + (cada - mide) / 2, cy = y + (lado - mide) / 2, sobre = b.sobre;
 			int tela = 0xFF000000 | Integer.parseInt(c[k]);
 			b.visible = true;
 			this.ventana.colocar(b, x + k * cada, y - 2, cada, lado + 4);
-			p.caja(cx, y + 1.5F, lado, lado, 6, 0x80000000);
-			p.caja(cx, y, lado, lado, 6, ARGB.srgbLerp(.18F + .2F * sobre, tela, 0xFFFFFFFF), ARGB.srgbLerp(.12F, tela, 0xFF000000), false);
-			p.borde(cx, y, lado, lado, 6, k == puesto ? 2.5F : 1, k == puesto ? VentanaPropia.ORO : ARGB.srgbLerp(sobre, 0x50FFFFFF, 0xFFFFFFFF));
+			if (k == puesto) {
+				p.velo(cx - 8, cy - 4, mide + 16, mide + 14, 0xF0000000);
+			}
+			p.caja(cx, cy + 1.5F, mide, mide, 6, 0x80000000);
+			p.caja(cx, cy, mide, mide, 6, ARGB.srgbLerp(.18F + .2F * sobre, tela, 0xFFFFFFFF), ARGB.srgbLerp(.12F, tela, 0xFF000000), false);
+			p.borde(cx, cy, mide, mide, 6, 1, ARGB.srgbLerp(sobre, k == puesto ? 0xB0FFFFFF : 0x50FFFFFF, 0xFFFFFFFF));
+			if (k == puesto) { // El puesto, con su marca: clara u oscura, la que se lea.
+				boolean clara = (.2126F * ARGB.red(tela) + .7152F * ARGB.green(tela) + .0722F * ARGB.blue(tela)) / 255 > .55F;
+				p.icono("hecho", cx + mide / 2, cy + mide / 2, 12, clara ? 0xFF1B2233 : 0xFFFFFFFF);
+			}
 		}
 	}
 
@@ -425,7 +432,15 @@ final class TiendaPropia extends MenuPropio {
 				continue;
 			}
 			for (int i = 0; i < q.size(); i++) {
-				this.articulo(p, q.get(i), x + 6 + i * ancho, sitio[f], ancho, alto, hasta, this.reparto[2]);
+				if (q.get(i) != this.elegida) {
+					this.articulo(p, q.get(i), x + 6 + i * ancho, sitio[f], ancho, alto, hasta, this.reparto[2]);
+				}
+			}
+		}
+		for (int f = 0; f < filas.size(); f++) { // La elegida sale por delante de las demás.
+			int i = filas.get(f).cosas.indexOf(this.elegida);
+			if (i >= 0 && (columnas != JUNTOS || this.contenido(this.elegida).isEmpty())) {
+				this.articulo(p, this.elegida, x + 6 + i * ancho, sitio[f], ancho, alto, hasta, this.reparto[2]);
 			}
 		}
 	}
@@ -434,50 +449,67 @@ final class TiendaPropia extends MenuPropio {
 	private void lote(Pintor p, Boton b, float x, float y, float w, float h, float hasta, float lado) {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, w, h);
-		boolean esta = b == this.elegida;
-		float base = y + hasta, paso = w / JUNTOS, sube = 3 * b.sobre - 1.5F * b.hundido, vivo = Math.max(b.sobre, esta ? .8F : 0);
-		p.caja(x + 2, y + 1, w - 4, hasta - 1, 9, ARGB.color(Math.round(46 * vivo), this.color));
+		float e = this.destaca(b), base = y + hasta, paso = w / JUNTOS, luz = Math.max(e, .4F * b.sobre);
+		p.foco(x + w / 2, y + 1, base + 1, w * .9F, w * 1.15F, ARGB.color(Math.round(150 * luz), this.foco(this.color)));
+		this.iluminar(p, x - 6, base, w + 12, luz);
 		List<Boton> q = this.contenido(b);
 		for (int k = 0; k < q.size(); k++) {
-			cosa(p, this.objeto(q.get(k)), x + (k + .5F) * paso, base, lado, sube, b.sobre);
+			this.cosa(p, this.objeto(q.get(k)), x + (k + .5F) * paso, base, lado, e, b, agotado(b));
 		}
-		this.etiqueta(p, b.marcas, x + w - paso * .8F, base);
-		if (esta || b.sobre > .02F) {
-			p.borde(x + 2, y + 1, w - 4, h - 3, 9, esta ? 2 : 1, esta ? VentanaPropia.ORO : ARGB.color(Math.round(200 * b.sobre), 0xFFFFFFFF));
+		this.etiqueta(p, b.marcas, x + w - paso * .8F, base, e);
+	}
+
+	/** El color de la luz que cae sobre lo elegido: casi blanca, con algo del de la tienda. */
+	private int foco(int color) {
+		return ARGB.srgbLerp(.72F, color, 0xFFFFFFFF);
+	}
+
+	/** El trozo de balda que queda bajo el foco. */
+	private void iluminar(Pintor p, float x, float base, float w, float cuanto) {
+		p.caja(x, base, w, BALDA, 0, ARGB.color(Math.round(90 * cuanto), 0xFFFFF1D6));
+	}
+
+	/** Lo que ahora no se puede comprar: el artículo se ve apagado. */
+	private static boolean agotado(Boton b) {
+		return b.marcas.getOrDefault("rotulo", "").startsWith("GRIS");
+	}
+
+	/** Un objeto sobre la balda, con su sombra y cuántos van. El elegido es más grande y flota. @param e cuánto destaca */
+	private void cosa(Pintor p, ItemStack i, float cx, float base, float lado, float e, Boton b, boolean agotado) {
+		int tinte = agotado ? ARGB.srgbLerp(.55F * e, APAGADO, 0xFFFFFFFF) : 0xFFFFFFFF;
+		float crece = 1 + .18F * e, grande = lado * crece, sube = this.sube(b, e);
+		p.imagenDe("escena/brillo", cx - grande * .5F, base - lado * .09F, Math.round(grande), Math.round(lado * .2F), ARGB.color(Math.round(176 - 40 * e), 0xFF000000));
+		p.objeto(i, cx, base - grande / 2 + 1 - sube, Math.round(grande), tinte);
+		if (i.getCount() > 1) {
+			String t = String.valueOf(i.getCount());
+			p.contorno("gruesa_13", t, cx + grande * .44F - p.mide("gruesa_13", t) / 2F + 3, base - 4 - sube, 1.3F, agotado ? 0xFF9A98A6 : 0xFFFFFFFF);
 		}
 	}
 
-	/** Un objeto sobre la balda, con su sombra y cuántos van. */
-	private static void cosa(Pintor p, ItemStack i, float cx, float base, float lado, float sube, float sobre) {
-		p.imagenDe("escena/brillo", cx - lado * .5F, base - lado * .09F, Math.round(lado), Math.round(lado * .2F), 0xB0000000);
-		p.objeto(i, cx, base - lado / 2 + 1 - sube, Math.round(lado * (1 + .05F * sobre)));
-		if (i.getCount() > 1) {
-			String t = String.valueOf(i.getCount());
-			p.contorno("gruesa_13", t, cx + lado * .44F - p.mide("gruesa_13", t) / 2F + 3, base - 4 - sube, 1.3F, 0xFFFFFFFF);
-		}
+	/** Lo que se levanta de la balda: un poco al señalarlo; el elegido se queda en el aire. */
+	private float sube(Boton b, float e) {
+		return 3 * b.sobre * (1 - e) + (4.5F + 1.2F * Mth.sin(Util.getMillis() % 3_600_000 / 520F)) * e - 1.5F * b.hundido;
 	}
 
 	/** Lo que lleva encima, como en el inventario: abajo, lo que tiene a mano. */
 	private void casillas(Pintor p, float x, float y, float w, float h, List<Boton> l) {
 		VentanaPropia.hueco(p, x, y, w, h);
 		float entre = 4, lado = Math.min((w - 24 - 8 * entre) / 9, (h - 34 - 3 * entre) / 4), cx = x + (w - 9 * lado - 8 * entre) / 2, cy = y + (h - 4 * lado - 3 * entre - 10) / 2;
+		Runnable ultima = () -> {
+		};
 		for (int n = 0; n < 36; n++) {
 			String cual = String.valueOf(n);
 			float bx = cx + n % 9 * (lado + entre), by = cy + (n < 9 ? 3 * (lado + entre) + 10 : (n / 9 - 1) * (lado + entre));
 			Boton b = l.stream().filter(q -> cual.equals(q.marcas.get("hueco"))).findFirst().orElse(null);
 			if (b == null) {
 				hueco(p, bx, by, lado, 0, false);
-				continue;
-			}
-			this.casilla(p, b, this.objeto(b), bx, by, lado, true);
-			if (b.marcas.containsKey("no")) {
-				p.caja(bx + 1, by + 1, lado - 2, lado - 2, 6, ARGB.color(150, VentanaPropia.HUNDIDA));
-				p.icono("cerrar", bx + lado - 9, by + 9, 8, NO_LLEGA);
-			}
-			if (b == this.elegida) {
-				p.borde(bx - 1, by - 1, lado + 2, lado + 2, 8, 2, VentanaPropia.ORO);
+			} else if (b == this.elegida) { // Sale por delante de las demás.
+				ultima = () -> this.casilla(p, b, this.objeto(b), bx, by, lado, true);
+			} else {
+				this.casilla(p, b, this.objeto(b), bx, by, lado, true);
 			}
 		}
+		ultima.run();
 	}
 
 	/** Estantes sin nada. */
@@ -577,17 +609,21 @@ final class TiendaPropia extends MenuPropio {
 			this.ventana.colocar(b, x, y, w, h);
 		}
 		Map<String, String> m = b.marcas;
-		boolean esta = b == this.elegida;
-		float base = y + hasta, cx = x + w / 2, vivo = Math.max(b.sobre, esta ? .8F : 0), sube = 3 * b.sobre - 1.5F * b.hundido;
+		float e = this.destaca(b), base = y + hasta, cx = x + w / 2, vivo = Math.max(e, .5F * b.sobre);
 		int luz = m.containsKey("fondo") ? 0xFF000000 | Integer.parseInt(m.get("fondo")) : this.color, halo = Math.round(lado * 1.7F);
-		p.imagenDe("escena/brillo", cx - halo / 2F, base - lado * .5F - halo / 2F, halo, halo, ARGB.color(Math.round((m.containsKey("fondo") ? 110 : 36) + 110 * vivo), ARGB.srgbLerp(.35F, luz, 0xFFFFFFFF)));
+		boolean agotado = agotado(b);
+		p.imagenDe("escena/brillo", cx - halo / 2F, base - lado * .5F - halo / 2F, halo, halo, ARGB.color(Math.round((m.containsKey("fondo") ? 110 : agotado ? 10 : 36) + 70 * vivo), ARGB.srgbLerp(.35F, luz, 0xFFFFFFFF)));
+		float ancho = Math.min(w * 1.5F, lado * 2.1F);
+		p.foco(cx, y + 1, base + 1, ancho * .36F, ancho, ARGB.color(Math.round(225 * e), this.foco(luz)));
+		p.imagenDe("escena/brillo", cx - ancho * .5F, base - 4, Math.round(ancho), 16, ARGB.color(Math.round(230 * e + 50 * b.sobre * (1 - e)), 0xFFFFF1D6));
 		List<Boton> lleva = this.contenido(b);
 		if (lleva.isEmpty()) {
-			cosa(p, i, cx, base, lado, sube, b.sobre);
+			this.cosa(p, i, cx, base, lado, e, b, agotado);
 		} else { // Varias cosas: las cuatro primeras, juntas.
-			p.imagenDe("escena/brillo", cx - lado * .5F, base - lado * .09F, Math.round(lado), Math.round(lado * .2F), 0xB0000000);
+			float sube = this.sube(b, e), grande = lado * (1 + .18F * e);
+			p.imagenDe("escena/brillo", cx - grande * .5F, base - lado * .09F, Math.round(grande), Math.round(lado * .2F), 0xA0000000);
 			for (int k = 0; k < Math.min(4, lleva.size()); k++) {
-				p.objeto(this.objeto(lleva.get(k)), cx + (k % 2 - .5F) * lado * .5F, base - lado * (k < 2 ? .74F : .25F) - sube, Math.round(lado * .54F));
+				p.objeto(this.objeto(lleva.get(k)), cx + (k % 2 - .5F) * grande * .5F, base - grande * (k < 2 ? .74F : .25F) - sube, Math.round(grande * .54F), agotado ? APAGADO : 0xFFFFFFFF);
 			}
 		}
 		if (m.containsKey("oferta")) {
@@ -597,18 +633,15 @@ final class TiendaPropia extends MenuPropio {
 			p.caja(ox, oy, an, 14, 5, 0xFFE0523F, 0xFFB9352B, false);
 			p.texto("gruesa_10", t, ox + 4.5F, oy + 10.5F, 0xFFFFFFFF);
 		}
-		this.etiqueta(p, m, cx, base);
+		this.etiqueta(p, m, cx, base, e);
 		List<String> q = this.reparto[1] == 0 ? List.of() : enRenglones(p, nombre(b), w - 4);
 		for (int k = 0; k < q.size(); k++) {
-			p.centrado(NOMBRE, q.get(k), cx, base + ETIQUETA + 9 + k * RENGLON, w - 6, esta ? VentanaPropia.ORO : VentanaPropia.BLANCO);
-		}
-		if (esta || b.sobre > .02F) {
-			p.borde(x + 2, y + 1, w - 4, h - 3, 9, esta ? 2 : 1, esta ? VentanaPropia.ORO : ARGB.color(Math.round(200 * b.sobre), 0xFFFFFFFF));
+			p.centrado(NOMBRE, q.get(k), cx, base + ETIQUETA + 9 + k * RENGLON, w - 6, ARGB.srgbLerp(Math.max(e, b.sobre), agotado ? VentanaPropia.SUAVE : VentanaPropia.ACOMPANA, VentanaPropia.BLANCO));
 		}
 	}
 
-	/** La que cuelga de la balda: lo que cuesta, o que ya es suyo. */
-	private void etiqueta(Pintor p, Map<String, String> m, float cx, float base) {
+	/** La que cuelga de la balda: lo que cuesta, o que ya es suyo. La de lo elegido es de papel. @param e cuánto destaca */
+	private void etiqueta(Pintor p, Map<String, String> m, float cx, float base, float e) {
 		// Lo que diga el servidor, si dice algo: de qué color y qué.
 		String dice = m.getOrDefault("rotulo", "");
 		int corte = dice.indexOf(' ');
@@ -619,13 +652,21 @@ final class TiendaPropia extends MenuPropio {
 		}
 		String que = corte > 0 ? dice.substring(corte + 1) : suyo ? "Tuyo" : precio > 0 ? "¤" + gg.calvos.craft.juego.Texto.numero(precio) : vale ? "Premio" : m.get("cuenta").replace("/", " de ");
 		int letra = suyo || m.containsKey("antes") || dice.startsWith("VERDE") ? VentanaPropia.VERDE : dice.startsWith("ORO") ? VentanaPropia.ORO : precio == 0 ? VentanaPropia.ACOMPANA : precio > this.cuanto("monedas") ? NO_LLEGA : VentanaPropia.ORO;
-		float an = p.mide(NOMBRE, que) + (suyo ? 24 : 14), x = cx - an / 2, y = base - 1;
-		p.caja(x, y + 1.5F, an, ETIQUETA, 5, 0x66000000);
-		p.caja(x, y, an, ETIQUETA, 5, suyo ? 0xFF173A28 : 0xFF2B1D10, suyo ? 0xFF0F2B1D : 0xFF1C1209, false);
-		p.borde(x, y, an, ETIQUETA, 5, 1, ARGB.color(suyo ? 130 : 90, suyo ? VentanaPropia.VERDE : CANTO));
+		float an = p.mide(NOMBRE, que) + (suyo ? 24 : 14) + 4 * e, x = cx - an / 2, y = base - 1, alto = ETIQUETA + e;
+		p.caja(x, y + 1.5F + e, an, alto, 5, ARGB.color(Math.round(102 + 40 * e), 0xFF000000));
+		p.caja(x, y, an, alto, 5, ARGB.srgbLerp(e, suyo ? 0xFF173A28 : 0xFF2B1D10, 0xFFFFFAF0), ARGB.srgbLerp(e, suyo ? 0xFF0F2B1D : 0xFF1C1209, 0xFFEFE0C4), false);
+		p.borde(x, y, an, alto, 5, 1, ARGB.srgbLerp(e, ARGB.color(suyo ? 130 : 90, suyo ? VentanaPropia.VERDE : CANTO), 0x00FFFFFF));
+		int tinta = ARGB.srgbLerp(e, letra, suyo || letra == VentanaPropia.VERDE ? 0xFF1E7A43 : letra == NO_LLEGA ? 0xFFB3372C : 0xFF3A2712);
 		if (suyo) {
-			p.icono("hecho", x + 11, y + ETIQUETA / 2, 8, VentanaPropia.VERDE);
+			p.icono("hecho", x + 11 + 2 * e, y + alto / 2, 8, tinta);
 		}
-		p.centrado(NOMBRE, que, cx + (suyo ? 5 : 0), y + 11, an - 6, letra);
+		if (e > .5F && que.startsWith("¤")) { // La moneda no se tiñe de tinta: sigue siendo de oro.
+			String cuanto = que.substring(1);
+			float mide = p.mide(NOMBRE, "¤") + p.mide(NOMBRE, cuanto), tx = cx - mide / 2;
+			p.texto(NOMBRE, "¤", tx, y + 11 + .5F * e, VentanaPropia.ORO);
+			p.texto(NOMBRE, cuanto, tx + p.mide(NOMBRE, "¤"), y + 11 + .5F * e, tinta);
+		} else {
+			p.centrado(NOMBRE, que, cx + (suyo ? 5 : 0), y + 11 + .5F * e, an - 6, tinta);
+		}
 	}
 }
