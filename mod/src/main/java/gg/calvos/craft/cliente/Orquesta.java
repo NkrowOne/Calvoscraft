@@ -18,6 +18,7 @@ import gg.calvos.craft.musica.Piano;
 import gg.calvos.craft.musica.Silbato;
 import gg.calvos.craft.musica.Sintetizador;
 import gg.calvos.craft.musica.Triangulo;
+import gg.calvos.craft.musica.Vara;
 import gg.calvos.craft.musica.Voz;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
@@ -119,7 +120,6 @@ public final class Orquesta {
 		private static float conBase(String clave) {
 			return switch (clave) {
 				case "violin" -> 1;
-				case "trompeta" -> .8F;
 				case "acordeon" -> 1.05F;
 				default -> .7F;
 			};
@@ -156,7 +156,7 @@ public final class Orquesta {
 			} else if (va != null && this.tema == n) {
 				va.situar(ms);
 			} else {
-				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada());
+				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), t.notas(), t.firmes());
 				nueva.situar(ms);
 				this.oida = null;
 				this.cantor.pon(nueva);
@@ -349,6 +349,7 @@ public final class Orquesta {
 				case "bocina" -> new Bocina(NotasGrabadas.de(t.clave()));
 				case "gaita" -> new Gaita(System.nanoTime());
 				case "acordeon" -> new Acordeon(NotasGrabadas.de(t.clave()));
+				case "trompeta" -> new Vara(NotasGrabadas.de(t.clave()), System.nanoTime());
 				default -> new Voz(t.clave(), NotasGrabadas.de(t.clave()), System.nanoTime());
 			};
 			case GOLPES -> {
@@ -466,6 +467,8 @@ public final class Orquesta {
 		}
 		if (Percusion.es(t.clave())) {
 			NotasGrabadas.de(t.clave()).preparar(List.of(), Percusion.tomas(t.clave()));
+		} else if (Vara.es(t.clave())) {
+			NotasGrabadas.de(t.clave()).preparar(Vara.tomas(), Vara.tomas());
 		} else if (Voz.es(t.clave())) {
 			NotasGrabadas.de(t.clave()).preparar(Voz.tomas(t.clave(), true), Voz.tomas(t.clave(), false));
 		} else if (t.clave().equals("bocina")) {
@@ -485,7 +488,9 @@ public final class Orquesta {
 			Mezcla m = new Mezcla(nueva(t));
 			float[] nada = new float[2 * TROZO];
 			boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS, golpes = t.manera() == Timbre.Manera.GOLPES;
-			if (Voz.es(t.clave())) {
+			if (Vara.es(t.clave())) {
+				NotasGrabadas.de(t.clave()).espera(Vara.tomas().getFirst(), 3000);
+			} else if (Voz.es(t.clave())) {
 				NotasGrabadas.de(t.clave()).espera(Voz.tomas(t.clave(), false).getFirst(), 3000);
 			}
 			for (int i = 0; i < 400; i++) {
