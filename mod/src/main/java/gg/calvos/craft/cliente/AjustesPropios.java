@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -256,12 +257,14 @@ public final class AjustesPropios extends Screen {
 				fy += 12;
 			}
 			if (g.titulo() != null) {
-				this.tarjetas.add(new Tarjeta(g.titulo().getString(), true, 0, fy, ancho, 24));
+				this.tarjetas.add(new Tarjeta(g.titulo()::getString, true, 0, fy, ancho, 24));
 				fy += 24;
 			}
 			if (g.rotulo() != null) {
-				for (String linea : partir(g.rotulo().getString(), ancho)) {
-					this.tarjetas.add(new Tarjeta(linea, false, color(g.rotulo()), fy, ancho, 17));
+				Component frase = g.rotulo().get();
+				List<String> lineas = partir(frase.getString(), ancho);
+				for (String linea : lineas) {
+					this.tarjetas.add(new Tarjeta(lineas.size() == 1 ? () -> g.rotulo().get().getString() : () -> linea, false, color(frase), fy, ancho, 17));
 					fy += 17;
 				}
 				fy += 5;
@@ -476,6 +479,20 @@ public final class AjustesPropios extends Screen {
 	@Override
 	public void removed() {
 		this.minecraft.options.save();
+		// Si la sustituye otra pantalla (se corta la conexión, por ejemplo), lo que esperaba a «Aplicar» no se pierde. Después: al salir de un mundo no se puede recargar nada.
+		if (this.apartados.get(Seccion.GRAFICOS) instanceof Apartado a) {
+			this.minecraft.schedule(a::cierra);
+		}
+	}
+
+	/** Al cerrar el juego con la ventana abierta: el juego no guarda lo que se acaba de cambiar. */
+	static void guardar() {
+		if (Minecraft.getInstance().gui.screen() instanceof AjustesPropios a) {
+			if (a.apartados.get(Seccion.GRAFICOS) instanceof Apartado g) {
+				g.cierra();
+			}
+			Minecraft.getInstance().options.save();
+		}
 	}
 
 	// ---- El dibujo ----
@@ -607,14 +624,14 @@ public final class AjustesPropios extends Screen {
 	}
 
 	/** El nombre de un grupo, una frase suelta o el fondo de sus opciones. @param y desde arriba de todas */
-	private record Tarjeta(String texto, boolean titulo, int color, float y, float w, float h) {
+	private record Tarjeta(Supplier<String> texto, boolean titulo, int color, float y, float w, float h) {
 		private void pintar(Pintor p, float x, float y) {
 			if (this.texto == null) {
 				VentanaPropia.tarjeta(p, x, y, this.w, this.h, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.BARRA, 0, 0);
 			} else if (this.titulo) {
-				VentanaPropia.seccion(p, this.texto, x, y + 14, this.w);
+				VentanaPropia.seccion(p, this.texto.get(), x, y + 14, this.w);
 			} else {
-				p.texto("fina_12", this.texto, x + 2, y + 12, this.color);
+				p.texto("fina_12", this.texto.get(), x + 2, y + 12, this.color);
 			}
 		}
 	}

@@ -210,9 +210,17 @@ public final class Baul extends SimpleContainer {
 		}
 		Baul b = de(j);
 		b.rellenar();
+		if (nuevo(j)) {
+			Parcelas.cambiar(j.getUUID(), c -> c.baulNuevo = false);
+		}
 		Hoja h = new Hoja(j, b, b.forma(nivel(j.getUUID())));
 		j.openMenu(new SimpleMenuProvider((id, inventario, quien) -> new Cofre(id, inventario, j, h), Cofre.titulo(j, h)));
 		j.level().playSound(null, j.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.5F, 1.1F);
+	}
+
+	/** Si le ha llegado algo que aún no ha visto. */
+	static boolean nuevo(ServerPlayer j) {
+		return Parcelas.cuenta(j.getUUID()).baulNuevo;
 	}
 
 	/** Si es la ventana de un baúl. */
@@ -267,6 +275,9 @@ public final class Baul extends SimpleContainer {
 		Baul b = de(j);
 		b.pendientes.addAll(cosas);
 		b.rellenar();
+		if (!cosas.isEmpty() && !Parcelas.cuenta(j.getUUID()).baulNuevo) {
+			Parcelas.cambiar(j.getUUID(), c -> c.baulNuevo = true);
+		}
 	}
 
 	/** Un premio: a la mano y, lo que no quepa, al baúl. Si está construyendo, jugando una partida o sin reaparecer va entero al baúl, porque lo que lleva encima se borra. */

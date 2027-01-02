@@ -213,7 +213,7 @@ def aviso():
     l = Liso(5, "todos")
     punto = [(1.55 * math.cos(t), 1.6 + 1.55 * math.sin(t)) for t in np.radians(np.arange(16) * 22.5 + 11.25)]
     palo = [(-1.05, 4.5), (-0.55, 4.05), (0.55, 4.05), (1.05, 4.5), (1.95, 11.1), (1.75, 11.9), (1.0, 12.4), (-1.0, 12.4), (-1.75, 11.9), (-1.95, 11.1)]
-    fuego = lambda x, y, P: (np.array((255, 92, 62)) + np.clip((P[..., 1:2] - 1) / 11, 0, 1) * np.array((0, 78, 30)))
+    fuego = lambda x, y, P: (np.array((255, 50, 38)) + np.clip((P[..., 1:2] - 1) / 11, 0, 1) * np.array((0, 84, 10)))
 
     def menor(anillo, d):
         q = np.array(anillo)

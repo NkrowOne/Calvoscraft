@@ -39,6 +39,8 @@ final class TecladoMusical extends Screen {
 	private static final String TECLAS = "ZSXDCVGBHNJMQ2W3ER5T6Y7UI9O0P";
 	/** La nota de la primera de ellas, y las que se ven dibujadas, de do a do. */
 	private static final int PRIMERA = 48, BAJA = 36, ALTA = 84, OCTAVA = 12;
+	/** Lo que se queda cómo ha ido una canción, en milésimas. */
+	private static final int RESULTADO = 9000;
 	private static final int ANCHO = 780, CAMPO = 190, BLANCA = 98, NEGRA = 62, PIE = 40, FILA = 23, BOTON = 28, AIRE = 18;
 	private static final String SALIR = "Salir", CON_ACORDES = "Acordes";
 	/** Lo que se espera, en milésimas, antes de volver a enseñar el título y las opciones. */
@@ -179,9 +181,17 @@ final class TecladoMusical extends Screen {
 				Minecraft.getInstance().gui.setScreen(new TecladoMusical(timbre, t.nombre(), t.queda()));
 			}
 		});
+		// Durante una canción sobran también el chat y la barra de arriba.
+		for (Identifier id : List.of(VanillaHudElements.CHAT, VanillaHudElements.BOSS_BAR)) {
+			HudElementRegistry.replaceElement(id, antes -> (g, t) -> {
+				if (!Mastil.enEscena() && !Partitura.enEscena()) {
+					antes.extractRenderState(g, t);
+				}
+			});
+		}
 		for (Identifier id : SOBRA) {
 			HudElementRegistry.replaceElement(id, antes -> (g, t) -> {
-				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe() || Vaiven.seVe()))) {
+				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !Mastil.enEscena() && !Partitura.enEscena() && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe() || Vaiven.seVe()))) {
 					antes.extractRenderState(g, t);
 				}
 			});
@@ -783,6 +793,14 @@ final class TecladoMusical extends Screen {
 		}
 		this.teclado(p, x, w, rx, ry);
 		this.motas.dibuja(p, dt);
+		if (this.lectura != null && !this.terminada) {
+			Puntuacion.arder(this.lectura.anda(), dt);
+			if (this.lectura.anda()) {
+				Puntuacion.dibuja(p, Math.max(x - 14, 136), Math.min(x + w + 14, p.ancho - 96), this.suelo - (breve ? 60 : campo / 2), ahora, dt);
+				Puntuacion.juicio(p, medio, this.suelo - (breve ? 22 : .3F * campo), true, ahora);
+				Puntuacion.aviso(p, medio, this.suelo - (breve ? 90 : campo) - 6, ahora);
+			}
+		}
 		if (this.acaba > 0 && !this.terminada) {
 			String t = "Prueba: " + Math.max(0, Math.ceilDiv(this.acaba - ahora, 1000)) + " s";
 			Luces.flota(p, "gruesa_15", t, x + w - p.mide("gruesa_15", t) - 2, this.suelo - 14, Luces.ORO, 1);
@@ -790,9 +808,12 @@ final class TecladoMusical extends Screen {
 		if (!this.terminada && !breve) {
 			boolean fiesta = this.lectura != null ? this.lectura.acabada() : this.completa() && this.tic() > this.total;
 			this.fin = !fiesta ? 0 : this.fin == 0 ? ahora : this.fin;
-			fiesta &= ahora - this.fin < Luces.FIESTA * 1000;
-			if (fiesta) {
-				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, this.lectura != null ? this.lectura.resultado() : "Has tocado la pieza completa");
+			fiesta &= ahora - this.fin < (this.lectura != null ? RESULTADO : Luces.FIESTA * 1000);
+			if (fiesta && this.lectura != null) {
+				float hace = ahora - this.fin;
+				Puntuacion.resultado(p, this.motas, "corchea", hace / 1000, Luces.suave((RESULTADO - hace) / 500));
+			} else if (fiesta) {
+				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, "Has tocado la pieza completa");
 			}
 			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, reciente = ahora - this.elegida < CALLADO && this.ultima < this.elegida;
 			this.titulo += ((!fiesta && (callado || reciente) ? 1 : 0) - this.titulo) * Math.min(1, dt * 7);

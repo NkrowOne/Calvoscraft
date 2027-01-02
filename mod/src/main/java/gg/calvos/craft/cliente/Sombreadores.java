@@ -49,6 +49,18 @@ public final class Sombreadores {
 		return null;
 	}
 
+	/** Si los rayos del sol llegan paralelos, como en casi todos los sombreadores, y no desde un punto. */
+	static boolean lejos() {
+		if (hay) {
+			try {
+				return Iris.lejos();
+			} catch (LinkageError e) {
+				olvidar(e);
+			}
+		}
+		return false;
+	}
+
 	/** Los números con los que Iris le dice al sombreador qué se dibuja: van dentro de cada vértice. */
 	static long pieza() {
 		if (hay) {
@@ -74,6 +86,10 @@ public final class Sombreadores {
 
 		static boolean puestos() {
 			return IrisApi.getInstance().isShaderPackInUse();
+		}
+
+		static boolean lejos() {
+			return ShadowRenderer.PROJECTION != null && ShadowRenderer.PROJECTION.m33() == 1;
 		}
 
 		static Matrix4f sol() {

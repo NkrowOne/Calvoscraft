@@ -68,6 +68,8 @@ public final class Misiones {
 		 * En un encargo que se lleva a alguien, «acosan» es el animal que persigue a quien lo lleva, y «cuantos», los que puede haber a la vez.
 		 */
 		String grito, bicho, bloque, trampa, acosan;
+		/** Cómo se llama lo que se recoge y lo que hay que esquivar: «una nota», «notas», «un yunque», «yunques». */
+		String uno, varios, malo, malos;
 		double talla;
 		/** «tramos» dice cómo ir a cada uno de los «sitios» de una carrera. */
 		List<String> opciones, sitios, tramos;
@@ -170,6 +172,8 @@ public final class Misiones {
 		int visto = -1;
 		Vec3 sitio;
 		boolean lista;
+		/** Ha pedido empezar un encargo con perseguidores: falta que acepte la tarjeta que lo explica. */
+		boolean citado;
 	}
 
 	private static final JsonObject DATOS = Boceto.json("misiones.json");
@@ -202,7 +206,7 @@ public final class Misiones {
 			}
 		}
 		for (Paso p : c.pasos) {
-			if (Stream.of(p.bicho, p.acosan).anyMatch(b -> b != null && !Bicho.existe(b)) || p.accion() && (p.grito == null || p.n == 0) || p.acosan != null && p.cuantos == 0) {
+			if (Stream.of(p.bicho, p.acosan).anyMatch(b -> b != null && !Bicho.existe(b)) || p.accion() && (p.grito == null || p.n == 0) || !Lance.nombrada(p) || p.acosan != null && p.cuantos == 0) {
 				CalvosCraft.LOG.error("A la misión «{}» de {} le falta un dato para «{}»", c.titulo, quien, p.que);
 			}
 			List<String> sitios = p.sitios != null ? p.sitios : p.sitio != null ? List.of(p.sitio) : List.of();
@@ -367,7 +371,7 @@ public final class Misiones {
 	/** Cuánto lleva del paso que toca. */
 	static int llevo(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
-		if (p == null || p.n == 0) {
+		if (p == null || p.n == 0 || p.accion() && Lance.de(j) == null) { // Una prueba de acción empieza siempre de cero.
 			return 0;
 		}
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
@@ -504,8 +508,19 @@ public final class Misiones {
 		return true;
 	}
 
-	/** Echa a andar el reloj de un paso con prisa. */
+	/** Echa a andar el reloj de un paso con prisa. Si va a tener a alguien detrás, antes se lo explica una tarjeta y empieza al aceptarla. */
 	static void correr(ServerPlayer j) {
+		Paso p = paso(j.getUUID());
+		if (p != null && p.acosan != null) {
+			marcha(j).citado = true;
+			Lance.olvidar(j);
+			Seguimiento.avisar(j);
+			return;
+		}
+		arrancar(j);
+	}
+
+	static void arrancar(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
 		if (p == null || !p.conPrisa()) {
 			return;
@@ -529,11 +544,13 @@ public final class Misiones {
 			c.paso = c.base = c.avance = 0;
 		});
 		MARCHAS.remove(j.getUUID());
+		Lance.salir(j.getUUID());
 		Seguimiento.avisar(j);
 	}
 
 	static void fallar(ServerPlayer j, String motivo) {
 		marcha(j).limite = 0;
+		marcha(j).citado = false;
 		Lance.salir(j.getUUID());
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
 		avisar(j, "&c" + motivo + " &fHabla con " + corto(activa(j.getUUID())) + " para volver a intentarlo");
@@ -545,7 +562,7 @@ public final class Misiones {
 		empezarPaso(j);
 		Paso p = paso(j.getUUID());
 		if (p != null && p.acosan != null && p.segundos == 0) {
-			correr(j); // El reparto sigue sin volver a por el encargo.
+			correr(j); // El reparto sigue sin volver a por el encargo, en cuanto acepte.
 		}
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.1F);
 	}
@@ -820,6 +837,9 @@ public final class Misiones {
 		Marcha m = marcha(j);
 		if (p.conPrisa()) {
 			if (m.limite == 0) {
+				if (m.citado) {
+					Lance.mirar(j, p);
+				}
 				return;
 			}
 			if (ahora() >= m.limite) {

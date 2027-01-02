@@ -56,7 +56,7 @@ public final class AdelantoVentanas {
 			escrito = 0;
 		});
 		ClientPlayConnectionEvents.JOIN.register((conexion, enviar, mc) -> tics = 0);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexion, mc) -> tics = -1);
+		CalvosCraftCliente.alSalir(() -> tics = -1);
 		ClientTickEvents.END_CLIENT_TICK.register(AdelantoVentanas::tic);
 	}
 
