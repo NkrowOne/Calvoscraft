@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -1015,13 +1016,8 @@ final class TecladoMusical extends Screen {
 		boolean breve = !this.terminada && !this.minecraft.options.getCameraType().isFirstPerson();
 		float w = Math.min(ANCHO, p.ancho - 20), x = Math.round((p.ancho - w) / 2), medio = x + w / 2, blanca = breve ? BLANCA_BREVE : BLANCA;
 		List<Opcion> suena = this.suena();
-		float juntas = mide(p, suena) + this.teclas(p, 0, 0, 0, 0, false) + FUERZA + AIRE;
-		for (String o : List.of(CON_ACORDES, AVANZAR)) {
-			// La que ahora no se ofrece cuenta igual: así, al elegir otra cosa, nada cambia de sitio.
-			juntas += suena.stream().anyMatch(s -> s.t.equals(o)) ? 0 : new Opcion(o, false, null).mide(p);
-		}
-		// En una ventana estrecha no caben en una fila: las teclas van debajo de cómo suena.
-		boolean debajo = juntas > w;
+		// Si no caben en una fila, las teclas van debajo de cómo suena. Lo que ahora no se ofrece cuenta igual: así, al elegir otra cosa, nada cambia de sitio.
+		boolean debajo = this.caben(p) > w;
 		this.suelo = p.alto - blanca - (breve ? 14 : PIE + (debajo ? FILA : 0));
 		float campo = Math.min(CAMPO, this.suelo - 30), sombra = breve ? 34 : campo + 10;
 		this.colocar(x, this.suelo, w, blanca, breve ? NEGRA_BREVE : NEGRA);
@@ -1069,8 +1065,9 @@ final class TecladoMusical extends Screen {
 			}
 			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, presenta = ahora - this.elegida < Solista.PRESENTA;
 			Ficha f = this.ficha();
-			String dice = fiesta ? "" : ahora - this.elegida < Solista.FIRMA && !f.autor().isEmpty() ? f.autor() : callado ? this.ayuda() : "";
-			this.rotulo.dibuja(p, f.titulo(), Repertorio.ritmo(this.lectura != null ? this.lectura.tema : this.pieza), !fiesta && (callado || presenta) && !Cancionero.abierto(this.lista), dice, medio, this.suelo - campo + 52, dt);
+			boolean elige = Cancionero.abierto(this.lista);
+			String dice = fiesta || elige ? "" : ahora - this.elegida < Solista.FIRMA && !f.autor().isEmpty() ? f.autor() : callado ? this.ayuda() : "";
+			this.rotulo.dibuja(p, f.titulo(), Repertorio.ritmo(this.lectura != null ? this.lectura.tema : this.pieza), !fiesta && !elige && (callado || presenta), dice, medio, this.suelo - campo + 52, dt);
 			boolean hacenFalta = callado || ahora - this.movido < CALLADO;
 			this.opciones += ((hacenFalta ? 1 : .16F) - this.opciones) * Math.min(1, dt * (hacenFalta ? 14 : 3));
 			this.opciones(p, x, this.suelo + blanca + 9, w, suena, debajo, rx, ry);
@@ -1406,24 +1403,38 @@ final class TecladoMusical extends Screen {
 		this.teclas(p, der, y + (debajo ? FILA : 0), rx, ry, true);
 	}
 
+	/** Lo que mide todo lo de abajo en una fila, con lo más largo de cada cosa. */
+	private float caben(Pintor p) {
+		float suyas = FUERZA + AIRE;
+		for (String o : this.timbre.electronico() ? SONIDOS : new String[0]) {
+			suyas += new Opcion(o, false, null).mide(p);
+		}
+		for (String o : List.of(CON_ACORDES, AVANZAR)) {
+			suyas += new Opcion(o, false, null).mide(p);
+		}
+		Options o = this.minecraft.options;
+		return suyas + this.tecla(p, 0, 0, o.keyShift, "Dejar de tocar", "", null, 0, 0, 0, false) + AIRE + this.tecla(p, 0, 0, o.keySwapOffhand, "Tocar juntos", "10 de 10", null, 0, 0, 0, false);
+	}
+
 	/** Las mismas que con los demás instrumentos ({@link Salida}): la de las canciones y la de dejarlo. También se pueden pulsar con el ratón. @return lo que ocupan */
 	private float teclas(Pintor p, float der, float y, float rx, float ry, boolean pinta) {
 		boolean abierta = Cancionero.abierto(this.lista), suena = enCancion();
-		float mide = this.tecla(p, der, y, this.minecraft.options.keyShift, abierta ? "Cerrar" : suena ? "Parar la canción" : "Dejar de tocar", "", this::dejarlo, rx, ry, pinta);
+		float mide = this.tecla(p, der, y, this.minecraft.options.keyShift, abierta ? "Cerrar" : suena ? "Parar la canción" : "Dejar de tocar", "", this::dejarlo, suena ? 1 : this.opciones, rx, ry, pinta);
 		if (suena) {
 			return mide;
 		}
 		String cuantas = abierta ? Cancionero.cuantas() : this.lista.cual() + 1 + " de " + this.modos.size();
-		return mide + AIRE + this.tecla(p, der - mide - AIRE, y, this.teclaDeCanciones() ? this.minecraft.options.keySwapOffhand : null, abierta ? "Siguiente" : Banda.oferta() != null ? "Tocar juntos" : "Canciones", cuantas, this::canciones, rx, ry, pinta);
+		return mide + AIRE + this.tecla(p, der - mide - AIRE, y, this.teclaDeCanciones() ? this.minecraft.options.keySwapOffhand : null, abierta ? "Siguiente" : Banda.oferta() != null ? "Tocar juntos" : "Canciones", cuantas, this::canciones, this.opciones, rx, ry, pinta);
 	}
 
-	private float tecla(Pintor p, float der, float y, KeyMapping cual, String dice, String cuantas, Runnable hace, float rx, float ry, boolean pinta) {
+	/** @param ve cuánto se ve: mientras suena una canción, la de pararla no se va */
+	private float tecla(Pintor p, float der, float y, KeyMapping cual, String dice, String cuantas, Runnable hace, float ve, float rx, float ry, boolean pinta) {
 		String letra = cual == null ? "" : Salida.nombre(cual);
 		float suya = cual == null ? 0 : Salida.mide(p, letra) + 8, texto = p.mide("gruesa_10", dice), otro = cuantas.isEmpty() ? 0 : p.mide("fina_10", cuantas) + 7, mide = suya + texto + otro;
 		if (pinta) {
 			Zona z = new Zona(der - mide - 4, y, mide + 8, FILA, () -> this.clic(hace));
 			this.zonas.add(z);
-			float ve = this.opciones * (z.dentro(rx, ry) ? 1 : .8F);
+			ve *= z.dentro(rx, ry) ? 1 : .8F;
 			if (cual != null) {
 				Salida.tecla(p, letra, der - mide + suya - 8, y + 16, ve);
 			}
