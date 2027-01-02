@@ -364,14 +364,19 @@ public final class MaquinaMegaloot {
 
 	// --- Dónde está -----------------------------------------------------------------------------------------------------
 
+	/** Hacia dónde mira: los carteles que salen delante miran igual. */
+	public float rumbo() {
+		return this.sitio.giro();
+	}
+
 	/** Delante de los rodillos, para los sonidos. */
 	public Vec3 delante() {
 		return this.sitio.en(0, 16, 20);
 	}
 
-	/** Debajo del premio, donde se lee cuál es. */
-	public Vec3 letrero() {
-		return this.sitio.en(0, 9.4, 17);
+	/** El del premio: su borde de arriba queda justo debajo de los rodillos, para no taparlos, y por delante de la peana. @param tamano el de {@link Globo}, con dos líneas */
+	public Vec3 letrero(float tamano) {
+		return this.sitio.en(0, 11.4 - 5.9 * tamano, 19);
 	}
 
 	/** Encima del rótulo, donde se celebran los grandes premios. */

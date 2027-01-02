@@ -4,6 +4,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Campeon;
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Fiera;
 import gg.calvos.craft.ciudad.Ivy;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.Postes;
@@ -581,6 +582,10 @@ public final class Proteccion {
 				}
 				return InteractionResult.FAIL;
 			}
+			if (e instanceof Fiera.Cabeza c) {
+				j.attack(c.de);
+				return InteractionResult.FAIL;
+			}
 			if (golpea(j) && atiende(e)) {
 				UseEntityCallback.EVENT.invoker().interact(j, nivel, InteractionHand.MAIN_HAND, e, golpe);
 				return InteractionResult.FAIL;
@@ -593,7 +598,7 @@ public final class Proteccion {
 				Vecinos.golpear(sp, e);
 				return InteractionResult.FAIL;
 			}
-			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA)) {
+			if (e.entityTags().contains(Ivy.ETIQUETA) || e.entityTags().contains(Vida.ETIQUETA) && !Vida.sePelea(e)) {
 				return InteractionResult.FAIL;
 			}
 			return e instanceof Player || puedeGolpear(j, e) ? InteractionResult.PASS : InteractionResult.FAIL;

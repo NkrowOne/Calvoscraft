@@ -138,7 +138,7 @@
 		"quien": "berto", "titulo": "La paloma no contesta",
 		"pide": "Una paloma me pasa los informes junto a la fuente. Hoy los ha soltado desde el aire, y los de humo son falsos. Recógelos y mira la avioneta.",
 		"pasos": [
-			{"tipo": "recoge", "que": "Recoge los informes en la fuente", "grito": "&e&l¡Caen informes!", "n": 6, "sitio": "FUENTE", "bloque": "minecraft:barrel", "trampa": "minecraft:tnt", "segundos": 85},
+			{"tipo": "recoge", "que": "Recoge los informes en la fuente", "grito": "&e&l¡Caen informes!", "n": 6, "sitio": "FUENTE", "bloque": "minecraft:barrel", "trampa": "minecraft:tnt", "uno": "un informe", "varios": "informes", "malo": "dinamita", "malos": "cartuchos de dinamita", "segundos": 85},
 			{"tipo": "mira", "que": "Mira la avioneta", "a": "avioneta", "n": 2}
 		],
 		"despues": "¿Los informes estaban en blanco y la avioneta seguía en el aire? Entonces todo encaja. No sé el qué, pero encaja."

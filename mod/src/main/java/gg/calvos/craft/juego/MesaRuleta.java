@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Globo;
 import gg.calvos.craft.ciudad.MesasCasino;
 import gg.calvos.craft.ciudad.SonidoSuerte;
 import java.util.ArrayDeque;
@@ -239,7 +240,7 @@ final class MesaRuleta {
 				this.t = ESPERA;
 			}
 			this.pintar();
-			Suerte.cuenta(-total, 0.8F, this.plato.centro().add(0, 0.7, 0));
+			Suerte.cuenta(-total, 0.8F, this.plato.centro().add(0, 0.7, 0), Globo.GIRA);
 			this.sonar(a.quien, "fichas", 0.8F, SoundEvents.CHAIN_PLACE);
 			return null;
 		}
@@ -255,7 +256,7 @@ final class MesaRuleta {
 					this.pintar();
 				}
 			} else {
-				Casino.premio(a.quien, JUEGO, a.recibe - a.total(), this.plato.encima());
+				Casino.premio(a.quien, JUEGO, a.recibe - a.total(), this.plato.encima(), Globo.GIRA);
 			}
 		}
 
@@ -346,7 +347,7 @@ final class MesaRuleta {
 				this.salidos.removeLast();
 			}
 			Vec3 encima = this.plato.encima();
-			Suerte.cartel(CalvosCraft.servidor().overworld(), dicho(this.numero), 1.5F, encima);
+			Suerte.cartel(CalvosCraft.servidor().overworld(), dicho(this.numero), 1.5F, encima, Globo.GIRA);
 			for (Apuesta a : this.apuestas) {
 				if (a.jugada == null) {
 					continue; // Se marchó y ya se le pagó.
@@ -358,11 +359,11 @@ final class MesaRuleta {
 				if (j != null) {
 					j.sendSystemMessage(Texto.de("&fSale el " + dicho(this.numero) + "&f: " + (a.recibe == 0 ? "&7esta vez, nada" : "recibes &e¤" + a.recibe)), true);
 					if (a.recibe > 0) {
-						Suerte.cuenta(a.recibe, gana > 0 ? 1.1F : 0.9F, this.cerca(j) ? j.position().add(0, 2.5, 0) : this.plato.centro().add(0, 0.9, 0));
+						Suerte.cuenta(a.recibe, gana > 0 ? 1.1F : 0.9F, this.cerca(j) ? j.position().add(0, 2.5, 0) : this.plato.centro().add(0, 0.9, 0), Globo.GIRA);
 					}
 				}
 				this.sonar(a.quien, gana >= 10 * a.total() ? "pleno" : gana > 0 ? "gana" : a.recibe > 0 ? "empate" : "pierde", 0.9F, gana > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value());
-				Casino.premio(a.quien, JUEGO, gana, encima);
+				Casino.premio(a.quien, JUEGO, gana, encima, Globo.GIRA);
 			}
 			this.menus().forEach(m -> m.seguir("Sale el " + this.numero + ". " + (this.numero == 0 && this.apuestas.stream().allMatch(a -> a.recibe == 0) ? "Hoy cobro yo." : "Hagan sus apuestas."), false));
 		}

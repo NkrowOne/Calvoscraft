@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.mixin.AbstractContainerScreenAccessor;
 import gg.calvos.craft.mixin.SlotAccessor;
+import gg.calvos.craft.red.VestidorPayload.Pieza;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -433,8 +434,9 @@ public final class Recipiente {
 		float a = this.u(x, true), b = this.u(y, false), c = 2 * w, d = 2 * h;
 		int lado = this.compacta ? 32 : 44;
 		String nombre = this.estacion.titulo(this), frase = this.compacta ? null : this.avisa() ? aviso : this.estacion.frase(this);
+		Pieza rango = Estacion.RANGO.equals(frase) || Estacion.SIN_RANGO.equals(frase) ? PanelVestidor.rango() : null;
 		float letras = a + 29 + lado, hasta = a + c - 24 - (this.recetas() == null && this.estacion.boton() < 0 ? 0 : 2 * ANCHO_RECETAS + 8) - 2 * this.estacion.reserva(this);
-		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, frase, letras, hasta));
+		cabecera(this.p, t, a, b, c, d, fin(this.p, nombre, rango == null || !rango.suya() ? frase : frase + rango.nombre(), letras, hasta));
 		this.p.imagenDe("escena/brillo", a + 20 + lado / 2F - lado, b + d / 2 - lado, lado * 2, ARGB.color(70, t.barra));
 		String figura = this.estacion.figura(this);
 		ItemStack muestra = this.estacion.muestra(this);
@@ -454,6 +456,35 @@ public final class Recipiente {
 		if (!this.compacta) {
 			this.estacion.adornar(this, fin(this.p, nombre, frase, letras, hasta), hasta, b + d);
 		}
+		this.rango(rango, frase, letras, b + 41, hasta);
+	}
+
+	/** Dónde se lee el rango, en unidades; sin ancho, si no se lee. */
+	private float rangoX, rangoY, rangoAncho;
+
+	/** El del jugador, después de la frase y de su color; si aún no tiene, basta con la frase. Subrayado con el ratón encima: se puede pulsar. */
+	private void rango(Pieza rango, String frase, float x, float y, float hasta) {
+		this.rangoAncho = 0;
+		if (rango == null) {
+			return;
+		}
+		float sigue = x + this.p.mide("gruesa_13", frase), desde = rango.suya() ? sigue : x;
+		float acaba = Math.min(hasta, rango.suya() ? sigue + this.p.mide("gruesa_13", rango.nombre()) : sigue);
+		int color = rango.suya() ? 0xFF000000 | rango.color() : this.tinte.acompana;
+		if (rango.suya()) {
+			this.p.desde("gruesa_13", rango.nombre(), desde, y, hasta - desde, color);
+		}
+		if (PanelVestidor.enElRango()) {
+			this.p.caja(desde, y + 3, acaba - desde, 1.5F, 0, color);
+		}
+		this.rangoX = x;
+		this.rangoY = y;
+		this.rangoAncho = acaba - x;
+	}
+
+	/** Si el ratón, en puntos de la interfaz, está sobre el rango. */
+	static boolean enElRango(double raton, double altura) {
+		return puesto != null && puesto.rangoAncho > 0 && raton >= puesto.rangoX / 2 - 2 && raton < (puesto.rangoX + puesto.rangoAncho) / 2 + 2 && altura >= puesto.rangoY / 2 - 7 && altura < puesto.rangoY / 2 + 4;
 	}
 
 	// ---- El botón de las recetas, arriba a la derecha ----

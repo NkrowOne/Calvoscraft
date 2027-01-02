@@ -224,6 +224,9 @@ public final class Seguimiento {
 
 	private static Meta meta(ServerPlayer j, Linea l) {
 		UUID id = j.getUUID();
+		if (Lance.de(j) != null && Misiones.activa(id) != null) { // Mientras dura una prueba, nada más: ni un rumor ni un sitio que buscara.
+			return mision(j, Misiones.activa(id));
+		}
 		Meta prestada = Trompeta.linea(j);
 		if (prestada != null) { // Tiene el tiempo contado: va antes que lo demás.
 			return prestada;
@@ -319,6 +322,9 @@ public final class Seguimiento {
 			}
 			return new Meta(v + "creativo", cabeza + "Sal del modo creativo para entregar", null, null, 1, BossEvent.BossBarColor.YELLOW, false);
 		}
+		if (Lance.ofrecida(j)) {
+			return new Meta(v + "ofrecida", "&e" + corto + " &8· &fAcepta la prueba para empezar", null, null, 1, BossEvent.BossBarColor.WHITE, false);
+		}
 		if (Misiones.parado(j)) {
 			return new Meta(v + "parado", cabeza + "Habla con " + corto + " para empezar", Lugares.quien(v), Indicacion.vecino(v), 0, BossEvent.BossBarColor.WHITE, false);
 		}
@@ -400,6 +406,7 @@ public final class Seguimiento {
 		}
 		Lance prueba = Lance.de(j);
 		if (prueba != null) {
+			cabeza = "&e" + corto + " &8· &f";
 			texto += prueba.corazones();
 		}
 		return new Meta(clave, cabeza + texto, sitio, icono, lleno, color, marca);
@@ -459,7 +466,7 @@ public final class Seguimiento {
 		}
 		boolean ir = m != null && m.sitio != null && (Proteccion.ciudad(j) || fuera(l));
 		// Lo que ha pedido él se ve siempre.
-		boolean plan = m != null && m.clave.startsWith(Recorrido.CLAVE), buscando = plan || l.busca != null && (!l.puesto && !deLugar(l) && !dePoste(l) || Proteccion.ciudad(j));
+		boolean plan = m != null && m.clave.startsWith(Recorrido.CLAVE), buscando = plan || Lance.de(j) != null || l.busca != null && (!l.puesto && !deLugar(l) && !dePoste(l) || Proteccion.ciudad(j));
 		if (m == null || modo == NUNCA && !buscando || modo == SOLO && !ir && !plan && t >= l.hasta && Misiones.segundos(j) == 0) {
 			ocultar(j, l);
 			return;
