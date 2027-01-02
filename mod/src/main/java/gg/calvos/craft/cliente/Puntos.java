@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
@@ -87,6 +88,7 @@ public final class Puntos {
 		MinimapWorld m = mundo();
 		if (m != null) {
 			m.getIterableWaypointSets().forEach(grupo -> grupo.remove(w));
+			dejarDeIr(w.getX(), w.getZ());
 			guardar(m);
 		}
 	}
@@ -110,11 +112,39 @@ public final class Puntos {
 	}
 
 	static void dejarDeIr() {
+		quitarGuia(w -> true);
+	}
+
+	/** Si la guía llevaba a ese sitio, también se retira: sin esto seguiría en los dos mapas hasta que el jugador llegara. */
+	static void dejarDeIr(int x, int z) {
+		quitarGuia(w -> w.getX() == x && w.getZ() == z);
+	}
+
+	/** En todas las dimensiones: puede haberse puesto en otra. */
+	private static void quitarGuia(Predicate<Waypoint> cual) {
+		MinimapSession s = sesion();
 		MinimapWorld m = mundo();
-		if (m != null) {
-			todos().stream().filter(Puntos::esDestino).toList().forEach(w -> m.getIterableWaypointSets().forEach(grupo -> grupo.remove(w)));
-			refrescar();
+		if (m == null) {
+			return;
 		}
+		for (MinimapWorld otro : s.getWorldManager().getCurrentRootContainer().getAllWorldsIterable()) {
+			for (WaypointSet grupo : otro.getIterableWaypointSets()) {
+				List<Waypoint> sobran = new ArrayList<>();
+				grupo.getWaypoints().forEach(w -> {
+					if (esDestino(w) && cual.test(w)) {
+						sobran.add(w);
+					}
+				});
+				sobran.forEach(grupo::remove);
+			}
+		}
+		refrescar();
+	}
+
+	/** Si ahora se guía al jugador hasta ahí. */
+	static boolean guiaA(int x, int z) {
+		Waypoint w = destino();
+		return w != null && w.getX() == x && w.getZ() == z;
 	}
 
 	static double lejos(int x, int z) {

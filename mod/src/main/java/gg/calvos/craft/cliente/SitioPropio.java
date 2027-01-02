@@ -101,6 +101,7 @@ public final class SitioPropio extends Screen {
 		boolean alto = p[1] != Puntos.SIN_ALTURA;
 		if (this.punto == null) {
 			Puntos.anadir(this.mundo, new Waypoint(p[0], alto ? p[1] : 0, p[2], como, letra, this.color, WaypointPurpose.NORMAL, false, alto));
+			GentePropia.quitar(this.minecraft.level.dimension(), p[0], p[2]); // Si se lo habían enviado, ya es suyo: una sola marca.
 		} else {
 			if (!como.equals(this.punto.getLocalizedName())) {
 				this.punto.setName(como);
