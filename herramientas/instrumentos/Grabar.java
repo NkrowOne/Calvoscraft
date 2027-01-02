@@ -45,7 +45,7 @@ public class Grabar {
 		return switch (clave) {
 			case "bocina" -> new Bocina(notas(clave, en));
 			case "guitarra" -> new Guitarra(notas(clave, en));
-			case "electrica" -> new Electrica();
+			case "electrica" -> new Electrica(notas(clave, en));
 			case "triangulo" -> new Triangulo();
 			case "silbato" -> new Silbato();
 			case "tambor", "maracas", "pandereta", "castanuelas", "cencerro" -> new Percusion(clave, notas(clave, en));

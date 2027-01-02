@@ -178,9 +178,8 @@ final class TecladoMusical extends Screen {
 	/** La canción que se toca con su base, o null; y si se ha parado a mitad. */
 	private Lectura lectura;
 	private boolean parada;
-	/** Lo que se puede tocar con él de la manera elegida, y el título que hay que buscar ahí al cambiar de manera, o null. */
-	private List<Modo> modos = List.of();
-	private String busca;
+	/** Lo que se puede tocar con él. */
+	private final List<Modo> modos;
 	/** Cuánto tapa la lista de canciones lo demás, de 0 a 1. */
 	private float tapa;
 	/** Su lista de canciones: la misma que la de los instrumentos que se llevan en la mano. */
@@ -197,7 +196,7 @@ final class TecladoMusical extends Screen {
 
 		@Override
 		public int cual() {
-			String t = TecladoMusical.this.busca != null ? TecladoMusical.this.busca : TecladoMusical.this.ficha().titulo();
+			String t = TecladoMusical.this.ficha().titulo();
 			return IntStream.range(0, this.modos().size()).filter(i -> this.modos().get(i).ficha().titulo().equals(t)).findFirst().orElse(0);
 		}
 
@@ -222,12 +221,13 @@ final class TecladoMusical extends Screen {
 		}
 
 		@Override
-		public List<String> maneras() {
-			return TecladoMusical.this.timbre.melodias().isEmpty() ? List.of() : MANERAS;
+		public List<String> maneras(Modo m) {
+			// Una grabación no espera a nadie: avanzando, solo las piezas.
+			return m.melodia() == null ? List.of() : MANERAS;
 		}
 
 		@Override
-		public String estaManera() {
+		public String estaManera(Modo m) {
 			return MANERAS.get(TecladoMusical.this.avanza ? 1 : 0);
 		}
 	};
@@ -240,7 +240,7 @@ final class TecladoMusical extends Screen {
 		super(Component.literal(nombre));
 		this.timbre = timbre;
 		this.acaba = queda > 0 ? ahora() + queda * 50L : 0;
-		this.reunir();
+		this.modos = lista(timbre);
 		Orquesta.preparar(timbre, true);
 	}
 
@@ -561,25 +561,14 @@ final class TecladoMusical extends Screen {
 		}
 	}
 
-	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). Una grabación no espera a nadie: avanzando, solo las piezas. */
-	private void reunir() {
+	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). */
+	private static List<Modo> lista(Timbre t) {
 		List<Modo> l = new ArrayList<>();
-		this.timbre.melodias().forEach(m -> l.add(Modo.de(m)));
-		if (!this.avanza) {
-			l.add(Modo.libre(null));
-			Tema.de(this.timbre.clave()).stream().filter(t -> TemaAbierto.hay(t) && Solista.suya(this.timbre, t)).forEach(t -> l.add(Modo.de(t, false)));
-		}
+		l.add(Modo.libre(null));
+		t.melodias().forEach(m -> l.add(Modo.de(m)));
+		Tema.de(t.clave()).stream().filter(x -> TemaAbierto.hay(x) && Solista.suya(t, x)).forEach(x -> l.add(Modo.de(x, false)));
 		l.sort(Comparator.comparing(Modo::ficha, Repertorio.ORDEN));
-		this.modos = List.copyOf(l);
-	}
-
-	/** Con la lista abierta. Si la elegida también se toca así, sigue siendo la misma. */
-	private void cambiarDeManera() {
-		this.busca = Cancionero.elegida().ficha().titulo();
-		this.avanza = !this.avanza;
-		this.reunir();
-		Cancionero.cambia();
-		this.busca = null;
+		return List.copyOf(l);
 	}
 
 	/** La lista de canciones, con la siguiente ya elegida; o, si alguien toca al lado algo que se puede tocar entre varios, se une a él. */
@@ -619,10 +608,6 @@ final class TecladoMusical extends Screen {
 	}
 
 	private void poner(Melodia m) {
-		if (m == null && this.avanza) {
-			this.avanza = false;
-			this.reunir();
-		}
 		this.parada = false;
 		this.callar();
 		this.sinCancion();
@@ -736,8 +721,9 @@ final class TecladoMusical extends Screen {
 			return true;
 		}
 		if (abierta) {
-			if (this.minecraft.options.keyDrop.matches(e) && !this.lista.maneras().isEmpty()) {
-				this.cambiarDeManera();
+			if (this.minecraft.options.keyDrop.matches(e) && Cancionero.conManeras()) {
+				this.avanza = !this.avanza;
+				Cancionero.cambia();
 				return true;
 			}
 			if (e.key() == InputConstants.KEY_UP || e.key() == InputConstants.KEY_DOWN) {
@@ -1361,7 +1347,6 @@ final class TecladoMusical extends Screen {
 		if (this.pieza != null) {
 			todas.add(new Opcion(AVANZAR, this.avanza, () -> {
 				this.avanza = !this.avanza;
-				this.reunir();
 				// La que está puesta empieza otra vez, tocada así.
 				this.poner(this.pieza);
 			}));

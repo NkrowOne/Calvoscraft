@@ -147,10 +147,11 @@ public final class Solista {
 		}
 	}
 
-	/** La de cada instrumento, si no es la primera que tiene. */
+	/** La que se ha elegido con cada instrumento. Vale para todo lo que se pueda tocar así; lo demás se toca de la única manera que tiene. */
 	private static final Map<Timbre, Manera> MANERAS = new HashMap<>();
-	/** La que viene al cambiar, o la misma si solo tiene una. */
-	private static Manera otraManera;
+	/** Cómo se toca lo de ahora, y todas las maneras de tocarlo. */
+	private static Manera manera = Manera.ELEGIR;
+	private static List<Manera> puede = List.of();
 	/** Cuándo se ha enseñado el título por última vez, al elegir lo que se toca o al empezar a tocar, lo que se queda aunque ya suene, en milésimas, y cuánto de eso lleva debajo quién la escribió. */
 	private static long presentado = NUNCA;
 	/** Cuándo se paró a mitad una canción. */
@@ -517,36 +518,37 @@ public final class Solista {
 		dejado = !sello(mc).isEmpty();
 		pulsaba = mc.options.keyUse.isDown();
 		nada = pulsaba;
-		modos = lista(t, manera());
-		otraManera = siguienteManera();
+		modos = lista(t);
 		elegir(0);
 		// Al recibirlo no se enseña nada: cómo se toca ya lo dicen su ficha y quien se lo da. Lo que se dibuja espera a que toque o cambie de melodía.
 		ultima = cogido = presentado = parada = NUNCA;
 	}
 
-	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). */
-	private static List<Modo> lista(Timbre t, Manera m) {
+	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). Lo que se rasguea y se puntea sale una sola vez, como se haya elegido. */
+	private static List<Modo> lista(Timbre t) {
+		List<Modo> todo = todo(t), l = new ArrayList<>(todo);
+		boolean rasguea = prefiere(t) == Manera.RASGUEAR;
+		l.removeIf(m -> m.rasguea != rasguea && m.ficha.grupo() != Repertorio.Grupo.LIBRE && todo.stream().anyMatch(x -> x.rasguea == rasguea && x.ficha.equals(m.ficha)));
+		l.sort(Comparator.comparing(Modo::ficha, Repertorio.ORDEN));
+		return List.copyOf(l);
+	}
+
+	/** De todas las maneras. */
+	private static List<Modo> todo(Timbre t) {
 		List<Modo> l = new ArrayList<>();
-		boolean rasguea = m == Manera.RASGUEAR;
-		if (rasguea) {
+		boolean cuerdas = t.manera() == Timbre.Manera.CUERDAS;
+		if (cuerdas) {
 			Cuerdas.de(t.clave()).series().forEach(e -> l.add(Modo.de(e)));
 			Cuerdas.de(t.clave()).piezas().forEach(e -> l.add(Modo.de(e)));
-		} else {
-			if (m != Manera.AVANZAR) {
-				t.escalas().forEach(e -> l.add(Modo.libre(e)));
-			}
-			t.melodias().forEach(e -> l.add(Modo.de(e)));
 		}
+		t.escalas().forEach(e -> l.add(Modo.libre(e)));
+		t.melodias().forEach(e -> l.add(Modo.de(e)));
 		if (t.manera() == Timbre.Manera.GOLPES) {
 			l.add(Modo.libre(null));
 			Compas.de(t.clave()).forEach(r -> l.add(Modo.de(r)));
 		}
-		if (m != Manera.AVANZAR) {
-			// Una grabación no espera a nadie.
-			Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea && suya(t, e)).forEach(e -> l.add(Modo.de(e, rasguea)));
-		}
-		l.sort(Comparator.comparing(Modo::ficha, Repertorio.ORDEN));
-		return List.copyOf(l);
+		Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> (cuerdas || !e.acordes()) && suya(t, e)).forEach(e -> l.add(Modo.de(e, e.acordes())));
+		return l;
 	}
 
 	/** De una que se toca entre varios, cada instrumento empieza por la parte que mejor le va; a las demás se pasa después. */
@@ -557,13 +559,8 @@ public final class Solista {
 
 	/** Se une a quienes ya la están tocando, o pasa a otra parte: empieza sin esperar al clic. */
 	static void entra(Tema cual) {
-		Manera m = timbre.manera() != Timbre.Manera.CUERDAS || !cual.acordes() ? Manera.ELEGIR : Manera.RASGUEAR;
-		if (manera() != m) {
-			MANERAS.put(timbre, m);
-			otraManera = siguienteManera();
-		}
-		List<Modo> l = new ArrayList<>(lista(timbre, m));
-		l.replaceAll(x -> x.tema != null && Conjunta.de(x.tema) == Conjunta.de(cual) ? Modo.de(cual, x.rasguea) : x);
+		List<Modo> l = new ArrayList<>(lista(timbre));
+		l.replaceAll(x -> x.tema != null && Conjunta.de(x.tema) == Conjunta.de(cual) ? Modo.de(cual, cual.acordes()) : x);
 		modos = List.copyOf(l);
 		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).tema == cual).findFirst().orElse(0)));
 		ultima = ahora();
@@ -624,13 +621,13 @@ public final class Solista {
 		}
 
 		@Override
-		public List<String> maneras() {
-			return Solista.maneras();
+		public List<String> maneras(Modo m) {
+			return puede(m).stream().map(Solista::nombre).toList();
 		}
 
 		@Override
-		public String estaManera() {
-			return Solista.estaManera();
+		public String estaManera(Modo m) {
+			return nombre(Solista.manera(m));
 		}
 	};
 
@@ -641,62 +638,64 @@ public final class Solista {
 		AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
 	}
 
-	/** La de ahora. */
-	private static Manera manera() {
-		return MANERAS.getOrDefault(timbre, timbre.manera() == Timbre.Manera.CUERDAS ? Manera.RASGUEAR : Manera.ELEGIR);
+	private static Manera prefiere(Timbre t) {
+		return MANERAS.getOrDefault(t, t.manera() == Timbre.Manera.CUERDAS ? Manera.RASGUEAR : Manera.ELEGIR);
 	}
 
-	/** La que viene después, o la misma si solo tiene una. En la percusión siempre se toca así. */
-	private static Manera siguienteManera() {
-		Manera m = manera();
-		do {
-			m = Manera.values()[(m.ordinal() + 1) % Manera.values().length];
-		} while (m != manera() && !sirve(m));
-		return m;
+	/** Las maneras de tocar eso. Una grabación no espera a nadie: avanzando, solo las piezas. Con una guitarra, al tocar libre se pasa de los acordes a las notas. */
+	private static List<Manera> puede(Modo m) {
+		if (timbre.manera() == Timbre.Manera.CUERDAS) {
+			return todo(timbre).stream().anyMatch(x -> x.rasguea != m.rasguea && otraDe(m, x)) ? List.of(Manera.RASGUEAR, Manera.ELEGIR) : List.of(m.rasguea ? Manera.RASGUEAR : Manera.ELEGIR);
+		}
+		return timbre.manera() != Timbre.Manera.GOLPES && m.melodia != null ? List.of(Manera.ELEGIR, Manera.AVANZAR) : List.of(Manera.ELEGIR);
 	}
 
-	private static boolean sirve(Manera m) {
-		return timbre.manera() != Timbre.Manera.GOLPES && (m != Manera.RASGUEAR || timbre.manera() == Timbre.Manera.CUERDAS) && !lista(timbre, m).isEmpty();
+	private static Manera manera(Modo m) {
+		Manera suya = prefiere(timbre);
+		return timbre.manera() == Timbre.Manera.CUERDAS ? m.rasguea ? Manera.RASGUEAR : Manera.ELEGIR : puede(m).contains(suya) ? suya : Manera.ELEGIR;
 	}
 
-	/** Si cada golpe es la nota siguiente. */
+	/** Si son lo mismo tocado de otra manera. */
+	private static boolean otraDe(Modo m, Modo x) {
+		return m.ficha.grupo() == Repertorio.Grupo.LIBRE ? x.ficha.grupo() == Repertorio.Grupo.LIBRE : x.ficha.equals(m.ficha);
+	}
+
+	/** Si cada golpe es la nota siguiente. En la percusión siempre se toca así. */
 	static boolean avanzando() {
-		return timbre != null && timbre.manera() != Timbre.Manera.GOLPES && manera() == Manera.AVANZAR;
+		return timbre != null && manera == Manera.AVANZAR;
 	}
 
-	/** Si con ese instrumento se puede cambiar de manera de tocar. */
+	/** Si lo de ahora se puede tocar de otra manera. */
 	private static boolean conManeras() {
-		return timbre != null && otraManera != manera();
+		return timbre != null && puede.size() > 1;
+	}
+
+	private static Manera siguienteManera() {
+		return puede.get((puede.indexOf(manera) + 1) % puede.size());
 	}
 
 	/** Cómo se llama la otra manera de tocarlo, o null si solo tiene una. */
 	static String otraManera() {
-		return conManeras() ? nombre(otraManera) : null;
+		return conManeras() ? nombre(siguienteManera()) : null;
 	}
 
 	private static String nombre(Manera m) {
 		return m == Manera.ELEGIR && timbre.manera() == Timbre.Manera.CUERDAS ? "puntear" : m.nombre;
 	}
 
-	/** Todas las que tiene, o ninguna si solo es una. */
-	static List<String> maneras() {
-		return conManeras() ? Arrays.stream(Manera.values()).filter(m -> m == manera() || sirve(m)).map(Solista::nombre).toList() : List.of();
-	}
-
-	/** La de ahora. */
-	static String estaManera() {
-		return nombre(manera());
-	}
-
-	/** A la siguiente. Si la canción elegida también se toca así, sigue siendo la misma. */
+	/** A la siguiente, con lo mismo: lo elegido no cambia. */
 	private static void cambiarDeManera() {
 		Cancionero.asienta();
-		String titulo = ficha().titulo();
+		Modo antes = modos.get(modo);
+		Manera otra = siguienteManera();
 		callar();
-		MANERAS.put(timbre, otraManera);
-		modos = lista(timbre, manera());
-		otraManera = siguienteManera();
-		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).ficha.titulo().equals(titulo)).findFirst().orElse(0)));
+		MANERAS.put(timbre, otra);
+		if (timbre.manera() == Timbre.Manera.CUERDAS) {
+			modos = lista(timbre);
+			elegir(IntStream.range(0, modos.size()).filter(i -> modos.get(i).rasguea == (otra == Manera.RASGUEAR) && otraDe(antes, modos.get(i))).findFirst().orElse(0));
+		} else {
+			elegir(modo);
+		}
 		if (Cancionero.abierto()) {
 			Cancionero.cambia();
 			return;
@@ -710,6 +709,8 @@ public final class Solista {
 		float nota = mano != null ? mano.donde() : (timbre.grave() + timbre.aguda()) / 2F;
 		modo = cual;
 		Modo m = modos.get(cual);
+		puede = puede(m);
+		manera = manera(m);
 		cogido = ahora();
 		avance = null;
 		ALIENTO.elegir(timbre, m.tema);

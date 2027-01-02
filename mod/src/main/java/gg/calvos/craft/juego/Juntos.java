@@ -330,10 +330,8 @@ final class Juntos {
 			calla(b);
 			return;
 		}
-		int ms = b.va();
-		if (b.base != null) {
-			b.base.va(primero, ms);
-		}
+		// Las partes, con la base.
+		int ms = b.base == null ? b.va() : b.base.va(primero, b.va());
 		b.partes.forEach((p, t) -> {
 			List<Musico> suyos = b.musicos.stream().filter(m -> b.cual.parte(m.tema) == p && ms >= m.entra - ANTES).toList();
 			// La grabación vale también para quien toca ese mismo instrumento, mientras acierta.

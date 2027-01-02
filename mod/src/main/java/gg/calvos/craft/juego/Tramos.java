@@ -32,8 +32,8 @@ final class Tramos {
 	private static final Map<String, int[]> PISTAS = leer();
 	/** El nombre de las que llevan también la melodía: para rasguear o para la percusión. */
 	private static final String TODO = "_todo";
-	/** En milésimas: lo que se puede adelantar un trozo, que es medio tic, y lo tarde que puede salir. */
-	private static final int ANTES = 25, TARDE = 150;
+	/** En milésimas: lo que se puede adelantar un trozo, que es medio tic, lo tarde que puede salir y lo que se puede apartar de la canción lo que suena antes de ponerse a su hora. */
+	private static final int ANTES = 25, TARDE = 150, SE_APARTA = 90;
 	/** En bloques: desde dónde se oye y desde dónde se deja de oír. */
 	private static final double CERCA = 28, LEJOS = 40;
 
@@ -44,6 +44,8 @@ final class Tramos {
 	/** El siguiente por mandar, y si el último sigue sonando. */
 	private int va;
 	private boolean suena;
+	/** Cuándo habría empezado la canción para quien la oye, en milésimas de este reloj. */
+	private long desde;
 
 	private Tramos(String pista) {
 		this.pista = pista;
@@ -95,8 +97,15 @@ final class Tramos {
 		return this.pista.endsWith(TODO);
 	}
 
-	/** Cada tic. @param de de quién sale; @param ms por dónde va la canción */
-	void va(Entity de, int ms) {
+	/**
+	 * Cada tic. El primer trozo sale en el tic que le toca, unas milésimas tarde, y los demás siguen a ese: así no se nota dónde se unen.
+	 * @param de de quién sale; @param ms por dónde va la canción @return por dónde va lo que suena
+	 */
+	int va(Entity de, int ms) {
+		long ahora = System.nanoTime() / 1_000_000;
+		if (this.suena && Math.abs(ahora - this.desde - ms) < SE_APARTA) {
+			ms = (int) (ahora - this.desde);
+		}
 		if (this.va > 0 && ms < this.cuando[this.va - 1] - TARDE) {
 			// Ha vuelto atrás.
 			this.para();
@@ -113,6 +122,10 @@ final class Tramos {
 					this.oyen.put(q.getUUID(), this.va);
 				}
 			}
+			if (!this.suena || ms != ahora - this.desde) {
+				ms = this.cuando[this.va];
+				this.desde = ahora - ms;
+			}
 			this.va++;
 			this.suena = true;
 		}
@@ -126,6 +139,7 @@ final class Tramos {
 				return lejos;
 			});
 		}
+		return ms;
 	}
 
 	/** Deja de sonar para quien la oía. */

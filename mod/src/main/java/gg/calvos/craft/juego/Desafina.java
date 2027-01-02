@@ -123,12 +123,17 @@ final class Desafina {
 
 	/** Un golpe con una guitarra: todas las cuerdas casi a la vez, unas veces desde la más grave y otras desde la más aguda. @param cual menor que {@link #guitarrazos}; @param brio de 0 a 1 */
 	static List<Gesto> guitarrazo(Timbre t, int cual, float brio) {
-		int[][] todos = t.clave().equals("electrica") ? CON_AMPLI : GUITARRAZOS;
+		boolean ampli = t.clave().equals("electrica");
+		int[][] todos = ampli ? CON_AMPLI : GUITARRAZOS;
 		int[] trastes = todos[cual % todos.length];
 		List<Gesto> l = new ArrayList<>();
+		if (ampli) {
+			// Con tres cuerdas se oiría poco al lado de la española, que da con las seis.
+			l.add(new Gesto(trastes.length * DE_GOLPE, (byte) Instrumento.PEDAL, (byte) 1, (byte) 0, (byte) 0));
+		}
 		for (int k = trastes.length - 1; k >= 0; k--) {
 			int c = cual < todos.length ? trastes.length - 1 - k : k;
-			Gesto g = gesto(Instrumento.CUERDA + c, Cuerdas.nota(c, trastes[c]), 78 + 46 * brio, c % 2 == 0 ? -.22F : .2F);
+			Gesto g = gesto(Instrumento.CUERDA + c, Cuerdas.nota(c, trastes[c]), (ampli ? 78 : 60) + 46 * brio, c % 2 == 0 ? -.22F : .2F);
 			l.add(new Gesto(k * DE_GOLPE, g.que(), g.n(), g.fuerza(), g.dobla()));
 		}
 		return l;

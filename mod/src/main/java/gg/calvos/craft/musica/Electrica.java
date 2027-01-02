@@ -1,156 +1,210 @@
 package gg.calvos.craft.musica;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * Una guitarra eléctrica con su amplificador. Cada cuerda es un bucle de sonido que va perdiendo brillo, como una cuerda de acero que vibra entre dos apoyos;
- * la pastilla la escucha en un punto, dos etapas de válvulas la saturan y una pantalla de doce pulgadas la suaviza. Se puede rasguear o tocar un solo, nota a nota.
+ * Una guitarra eléctrica con su amplificador. Las cuerdas son grabaciones de una de verdad, pulsadas con púa, sin amplificador: dos etapas de válvulas las saturan y una pantalla de doce pulgadas
+ * las suaviza. Se puede rasguear o tocar un solo, nota a nota.
  */
 public final class Electrica implements Instrumento {
 	/** La cuerda de los solos va aparte de las otras seis. */
-	private static final int SOLA = 6, LARGO = 2048, POR = 4;
+	private static final int SOLA = 6, POR = 4;
 	private static final float VOLUMEN = .105F;
+
+	/** Las notas grabadas, de dos en dos semitonos: una vez se pulsa la de un grupo y la siguiente, la del otro, para que dos seguidas no suenen iguales. */
+	private static final int GRAVE = 40, AGUDA = 86, CADA = 4;
+	/** Lo que se suma al número de una grabación: la del segundo grupo, la de una nota pisada con el dedo, sin púa, y la de una cuerda apagada con la mano. */
+	private static final int OTRAS = 100, PISADAS = 200, APAGADAS = 300;
+	/** A partir de qué fuerza vale la grabación fuerte. */
+	private static final float FUERTE = .58F;
+	/** Lo que se sube una grabación para que el amplificador la reciba como recibe una guitarra, pulsada y apagada, y lo que queda al pisar otra nota sin volver a pulsar. */
+	private static final float PULSADA = 6.9F, APAGADA = 2.6F, PISADA = .9F;
+	/** En segundos, lo que tarda en quedarse en un tercio la nota de antes al volver a pulsar la cuerda. */
+	private static final float CORTA = .0025F;
+	/** Cuántos trozos se espera a que se abra una grabación. */
+	private static final int PACIENCIA = 90;
 
 	/** Cuánto satura el amplificador con los acordes y con los solos. */
 	private static final float LIMPIA = 5, SUCIA = 40;
-	/** Lo que se nota el golpe de la púa: el impulso de la cuerda y cuánto lo sigue el volumen, con los acordes y con los solos. */
-	private static final float PICO = 2, SIGUE = .6F, CANTA = .16F;
+	/** Cuánto sigue el volumen a cada golpe de la púa, con los acordes y con los solos. */
+	private static final float SIGUE = .6F, CANTA = .16F;
 	/** El eco de los solos. */
 	private static final int ECO = (int) (.37 * HZ);
 	/** En los solos, cuántos segundos tiene que durar una nota para que la siguiente se pulse con la púa: en las más seguidas, el dedo la pisa y basta. */
 	private static final float PUA = .14F;
-	/** Cuánto se mueve la altura cuando el dedo vibra solo y al sacudirlo del todo, y las veces por segundo. */
-	private static final float VIBRA = .0085F, SACUDE = .026F, VECES = 5.4F;
+	/** Cuánto sube la altura cuando el dedo vibra solo y al sacudirlo del todo, y las veces por segundo. El dedo solo puede estirar la cuerda, y ninguna vuelta le sale igual que la anterior. */
+	private static final float VIBRA = .0075F, SACUDE = .024F, VECES = 5.2F, VARIA = .16F;
 
 	private record Gesto(byte que, int n, float fuerza, float dobla, float tarda) {
 	}
 
+	/** Una grabación que suena. */
+	private static final class Toma {
+		final short[] x;
+		final float fuerza;
+		double i;
+		float paso, nivel = 1, cae = 1, abre, y;
+
+		Toma(short[] x, float paso, float fuerza, float abre) {
+			this.x = x;
+			this.paso = paso;
+			this.fuerza = fuerza;
+			this.abre = abre;
+		}
+
+		void apagar(float tarda) {
+			this.cae = Math.min(this.cae, (float) Math.exp(-1 / (tarda * HZ)));
+		}
+
+		boolean acabada() {
+			return this.nivel < 2e-4F || this.i >= this.x.length - 3;
+		}
+
+		float pasa(float vibra) {
+			int j = (int) this.i;
+			float r = (float) (this.i - j), c = this.x[j + 1], d = this.x[j], e = this.x[j + 2], f = this.x[j + 3];
+			float u = (e - d) / 2, v = (f - c) / 2, w = c - e;
+			this.y += ((c + r * (u + r * (-3 * w - 2 * u - v + r * (2 * w + u + v)))) / 32768 * this.fuerza * this.nivel - this.y) * this.abre;
+			this.i += this.paso * (1 + vibra);
+			this.nivel *= this.cae;
+			if (this.cae < 1 && this.abre > .05F) {
+				// La carne del dedo se lleva antes los agudos.
+				this.abre *= .9998F;
+			}
+			return this.y;
+		}
+	}
+
 	private final class Cuerda {
-		final float[] v = new float[LARGO];
 		final int cual;
-		int i;
-		/** Lo que tarda una vuelta, en muestras, y a dónde va. */
-		float vuelta = 200, meta = 200, lp, queda = 1, gana = 1, brillo = .3F;
-		/** Cuántas muestras faltan para que la púa la toque y para que la suelte. */
-		int toca = -1, suelta = -1;
+		/** Lo que suena, y lo que sonaba antes de volver a pulsarla: se apaga en un instante. */
+		Toma suena, antes;
+		/** Cuántas muestras faltan para que la púa la toque. */
+		int toca = -1;
 		Gesto espera;
-		boolean viva, tapada;
+		/** Si nadie la pisa, y de qué grupo de grabaciones fue la última. */
+		boolean tapada = true, otra;
 		/** Cuánto hace que empezó la nota, en segundos; lo que vibra el dedo, y lo que se aparta ahora. */
-		float hace, honda, vibra, pico;
+		float hace, honda, vibra;
+		/** Con cuánta fuerza se pulsó. */
+		float pulsada = 1;
 
 		Cuerda(int cual) {
 			this.cual = cual;
 		}
 
-		void afina(float tono) {
-			this.meta = (float) (HZ / (440 * Math.pow(2, (tono - 69) / 12)));
+		boolean viva() {
+			return this.suena != null || this.antes != null;
 		}
 
-		/** Lo que pierde en cada vuelta: los agudos, en unos segundos; el resto, mucho más despacio. */
-		void pierde(float dura, float agudos) {
-			this.gana = (float) Math.exp(-6.9 * this.meta / (dura * HZ));
-			this.brillo = Math.clamp(6.9F * this.meta / (agudos * HZ) / .09F, .01F, .6F);
+		private void pon(int toma, boolean fuerte, float tono, float fuerza, float abre) {
+			short[] x = Electrica.this.notas.de(toma, fuerte);
+			this.antes = this.suena;
+			if (this.antes != null) {
+				this.antes.apagar(CORTA);
+			}
+			this.suena = x == null ? null : new Toma(x, (float) Math.pow(2, tono / 12), fuerza, abre);
+			this.hace = 0;
+			this.tapada = false;
 		}
 
 		void pulsar(Gesto g) {
-			// Sin nota es una cuerda apagada: la mano la roza y solo se oye la púa.
-			boolean muda = g.n < 0;
-			this.afina(muda ? Guitarra.AIRE[this.cual] + 7 : g.n + g.dobla);
-			this.vuelta = this.meta;
-			this.hace = 0;
-			this.tapada = false;
-			this.viva = true;
-			this.pico = 1;
-			this.pierde(this.cual == SOLA ? 26 : 14 - this.cual, this.cual == SOLA ? 5 : 3.4F - .25F * this.cual);
-			if (muda) {
-				this.tapada = false;
-				this.tapar(.016F);
+			// Ningún golpe es igual que el anterior.
+			float f = Math.clamp(g.fuerza * (1 + .04F * (float) Electrica.this.azar.nextGaussian()), .05F, 1), nivel = (float) Math.pow(f, 1.4);
+			if (g.n < 0) {
+				// Sin nota es una cuerda apagada: la mano la roza y solo se oye la púa.
+				this.pon(APAGADAS + Math.min(this.cual, 5), true, .3F * (float) Electrica.this.azar.nextGaussian(), nivel * APAGADA, .8F);
+				return;
 			}
-			float f = (float) Math.pow(g.fuerza, 1.4) * (1 + .05F * (float) Electrica.this.azar.nextGaussian());
-			// La forma que deja la púa: un escalón, con las esquinas más vivas cuanto más fuerte.
-			float punto = .13F + .02F * (float) Electrica.this.azar.nextGaussian(), corte = 1 - (float) Math.exp(-2 * Math.PI * (1500 + 6500 * f) / HZ), a = 0, b = 0;
-			int n = (int) this.vuelta + 2;
-			for (int vez = 0; vez < 2; vez++) {
-				for (int k = 0; k < n; k++) {
-					float x = (k < punto * n ? 1 - punto : -punto) + .05F * (float) Electrica.this.azar.nextGaussian();
-					a += (x - a) * corte;
-					b += (a - b) * corte;
-					if (vez == 1) {
-						int q = this.i - n + k & LARGO - 1;
-						this.v[q] = this.v[q] * .12F + b * f;
-					}
-				}
-			}
+			int toma = toma(g.n, this.otra = !this.otra);
+			boolean fuerte = f >= FUERTE;
+			this.pulsada = nivel * PULSADA;
+			this.pon(toma, fuerte, g.n + g.dobla - toma % OTRAS + .02F * (float) Electrica.this.azar.nextGaussian(), this.pulsada, Math.min(1, .35F + .9F * f));
 		}
 
 		/** Otra nota en la misma cuerda sin la púa: el dedo la pisa con fuerza, o se quita de encima. */
 		void pisar(int n) {
-			this.afina(n);
-			this.pierde(26, 5);
-			this.hace = 0;
-			this.pico = Math.max(this.pico, .45F);
+			int toma = cerca(n, GRAVE + 2);
+			if (Electrica.this.notas.de(PISADAS + toma, false) != null) {
+				this.pon(PISADAS + toma, false, n - toma, this.pulsada * PISADA, 1);
+			} else if (this.suena != null) {
+				// Mientras se abre su grabación, sirve la misma, cambiada de altura.
+				this.suena.paso *= (float) Math.pow(2, (n - Electrica.this.dedo) / 12.0);
+				this.hace = 0;
+			}
 		}
 
 		/** @param tarda en segundos, lo que tarda en quedarse en un tercio */
 		void tapar(float tarda) {
-			if (this.viva && !this.tapada) {
-				this.tapada = true;
-				this.gana = Math.min(this.gana, (float) Math.exp(-this.meta / (tarda * HZ)));
-				this.brillo = Math.max(this.brillo, .35F);
+			if (this.suena != null && !this.tapada) {
+				this.suena.apagar(tarda);
 			}
-		}
-
-		private float lee(float d) {
-			int j = (int) d;
-			float r = d - j;
-			int q = this.i - j;
-			float a = this.v[q + 1 & LARGO - 1], b = this.v[q & LARGO - 1], c = this.v[q - 1 & LARGO - 1], e = this.v[q - 2 & LARGO - 1];
-			float u = (c - a) / 2, w = (e - b) / 2, z = b - c;
-			return b + r * (u + r * (-3 * z - 2 * u - w + r * (2 * z + u + w)));
+			this.tapada = true;
 		}
 
 		float pasa() {
 			if (this.toca >= 0 && this.toca-- == 0) {
-				// La púa la frena un instante antes de soltarla.
-				this.gana *= .3F;
-				this.suelta = 260;
-			}
-			if (this.suelta >= 0 && this.suelta-- == 0) {
 				this.pulsar(this.espera);
 			}
-			if (!this.viva) {
-				return 0;
+			float s = 0;
+			if (this.antes != null) {
+				s += this.antes.pasa(this.vibra);
+				this.antes = this.antes.acabada() ? null : this.antes;
 			}
-			this.vuelta += (this.meta - this.vuelta) * .004F;
-			float d = this.vuelta * (1 - this.vibra) - this.brillo / (1 - this.brillo);
-			float x = this.lee(d);
-			this.lp += (x - this.lp) * (1 - this.brillo);
-			float y = this.lp * this.gana;
-			this.v[this.i & LARGO - 1] = y;
-			// La pastilla, a una distancia del puente.
-			float oye = y - this.v[this.i - (int) (this.vuelta * .11F) & LARGO - 1];
-			this.i = this.i + 1 & LARGO - 1;
-			// Recién pulsada vibra más, y enseguida pierde ese primer impulso.
-			this.pico *= .9995F;
-			return oye * (1 + PICO * this.pico);
+			if (this.suena != null) {
+				s += this.suena.pasa(this.vibra);
+				this.suena = this.suena.acabada() ? null : this.suena;
+			}
+			return s;
 		}
 	}
 
+	private static int cerca(int n, int desde) {
+		return Math.clamp(desde + CADA * Math.round((n - desde) / (float) CADA), desde, desde + (AGUDA - desde) / CADA * CADA);
+	}
+
+	/** La grabación más cercana a esa nota, de uno de los dos grupos. */
+	private static int toma(int n, boolean otra) {
+		return otra ? OTRAS + cerca(n, GRAVE + 2) : cerca(n, GRAVE);
+	}
+
+	/** Las grabaciones que usa, primero las que más. */
+	public static List<Integer> tomas(boolean fuertes) {
+		List<Integer> l = new ArrayList<>();
+		for (int n : new int[]{56, 60, 64, 52, 68, 48, 44, 40, 72, 76, 80, 84}) {
+			l.add(n);
+			l.add(OTRAS + n + 2);
+			if (!fuertes) {
+				l.add(PISADAS + n + 2);
+			}
+		}
+		if (fuertes) {
+			for (int c = 0; c < 6; c++) {
+				l.add(APAGADAS + c);
+			}
+		}
+		return l;
+	}
+
+	private final Piano.Notas notas;
 	private final Queue<Gesto> cola = new ConcurrentLinkedQueue<>();
 	private final Random azar = new Random(5);
 	private final Cuerda[] cuerdas = new Cuerda[7];
 	/** En los solos, la nota, cuánto sacude el dedo y por dónde va el vibrato. */
-	private int dedo = 64;
-	private float sacude, balanceo;
+	private int dedo = 64, aguarda;
+	private float sacude, balanceo, vuelta = 1, cuanto = 1, hondaMeta = 1;
 	private volatile boolean callada = true;
 	/** Cuánto satura: más en los solos que en los acordes. */
 	private float gana = LIMPIA, ganaMeta = LIMPIA, puerta, mide, golpe, tope, aire = 1, empuje = 1, lpEco;
 	private final float[] eco = new float[ECO];
 	private int iEco, quedaEco;
-	private boolean sola;
+	/** El pedal: mientras está pisado, los acordes saturan tanto como un solo. */
+	private boolean pedal;
 
 	// El amplificador.
 	private final Filtro pastilla = new Filtro('b', 4200, 1.6, 0, HZ), entra = new Filtro('a', 110, .7, 0, HZ), medios = new Filtro('p', 850, .7, 6, HZ);
@@ -172,7 +226,7 @@ public final class Electrica implements Instrumento {
 			CUELA[i] /= (float) s;
 		}
 		// La pantalla: un cono grande no da ni los muy graves ni los muy agudos, y resalta los de en medio.
-		Filtro[] f = {new Filtro('a', 78, 1.1, 0, HZ), new Filtro('p', 115, 1.2, 4, HZ), new Filtro('p', 430, 1, -4.5, HZ), new Filtro('p', 2500, 1.3, 7, HZ), new Filtro('p', 3700, 2.6, 4, HZ), new Filtro('b', 4900, .95, 0, HZ), new Filtro('b', 5400, .75, 0, HZ), new Filtro('p', 1300, 3, -2, HZ)};
+		Filtro[] f = {new Filtro('a', 78, 1.1, 0, HZ), new Filtro('p', 115, 1.2, 4, HZ), new Filtro('p', 430, 1, -4.5, HZ), new Filtro('p', 2500, 1.3, 5.5, HZ), new Filtro('p', 3700, 2.6, 1.5, HZ), new Filtro('b', 4900, .95, 0, HZ), new Filtro('b', 5400, .75, 0, HZ), new Filtro('p', 1300, 3, -2, HZ)};
 		for (int i = 0; i < PANTALLA.length; i++) {
 			float x = i == 0 ? 1 : 0;
 			for (Filtro q : f) {
@@ -182,7 +236,8 @@ public final class Electrica implements Instrumento {
 		}
 	}
 
-	public Electrica() {
+	public Electrica(Piano.Notas notas) {
+		this.notas = notas;
 		for (int c = 0; c < 7; c++) {
 			this.cuerdas[c] = new Cuerda(c);
 		}
@@ -204,21 +259,35 @@ public final class Electrica implements Instrumento {
 		return this.callada;
 	}
 
+	/** Si aún se está abriendo la grabación que necesita. */
+	private boolean falta(Gesto g) {
+		boolean cuerda = (g.que & CUERDA) != 0;
+		if (!cuerda && g.que != NOTA) {
+			return false;
+		}
+		return this.notas.de(g.n < 0 ? APAGADAS + Math.min(g.que & 7, 5) : toma(g.n, !this.cuerdas[cuerda ? g.que & 7 : SOLA].otra), g.n < 0 || g.fuerza >= FUERTE) == null;
+	}
+
 	private void hacer() {
 		Gesto g;
-		while ((g = this.cola.poll()) != null) {
+		while ((g = this.cola.peek()) != null) {
+			if (this.falta(g) && ++this.aguarda < PACIENCIA) {
+				return;
+			}
+			this.aguarda = 0;
+			this.cola.poll();
 			if ((g.que & CUERDA) != 0) {
 				Cuerda c = this.cuerdas[g.que & 7];
 				c.espera = g;
 				c.toca = Math.round(g.tarda / 1000 * HZ);
-				this.ganaMeta = LIMPIA;
+				this.ganaMeta = this.pedal ? SUCIA : LIMPIA;
 				this.cuerdas[SOLA].tapar(.02F);
 			} else if (g.que == NOTA) {
 				Cuerda c = this.cuerdas[SOLA];
-				if (c.toca >= 0 || c.suelta >= 0) {
+				if (c.toca >= 0) {
 					// La púa ya está en ello.
 					c.espera = g;
-				} else if (!c.viva || c.tapada || g.n != this.dedo && c.hace > PUA) {
+				} else if (c.tapada || g.n != this.dedo && (c.hace > PUA || c.suena == null)) {
 					c.espera = g;
 					c.toca = 0;
 					this.ganaMeta = SUCIA;
@@ -231,7 +300,10 @@ public final class Electrica implements Instrumento {
 				this.dedo = g.n;
 			} else if (g.que == PALANCA) {
 				this.sacude = Math.clamp(g.fuerza, 0, 1);
+			} else if (g.que == PEDAL) {
+				this.pedal = g.n > 0;
 			} else if (g.que == CALLA) {
+				this.pedal = false;
 				for (Cuerda c : this.cuerdas) {
 					c.tapar(c.cual == SOLA ? .07F : .03F);
 				}
@@ -289,14 +361,19 @@ public final class Electrica implements Instrumento {
 		for (int i = 0; i < cuantas; i++) {
 			float x = 0;
 			for (Cuerda c : this.cuerdas) {
-				if (c.viva || c.toca >= 0 || c.suelta >= 0) {
+				if (c.viva() || c.toca >= 0) {
 					if (c.cual == SOLA) {
 						// Al mantener una nota, el dedo vibra solo; y si se sacude, más.
 						c.hace += 1F / HZ;
 						c.honda += (Math.max(VIBRA * Math.clamp((c.hace - .35F) / .7F, 0, 1), SACUDE * this.sacude) - c.honda) * .0006F;
-						this.balanceo += (VECES + this.sacude) / HZ;
-						this.balanceo -= this.balanceo >= 1 ? 1 : 0;
-						c.vibra = c.honda * (float) Math.sin(2 * Math.PI * this.balanceo);
+						this.balanceo += (VECES + this.sacude) * this.vuelta / HZ;
+						if (this.balanceo >= 1) {
+							this.balanceo -= 1;
+							this.vuelta = 1 + VARIA * .5F * (float) Math.clamp(this.azar.nextGaussian(), -2, 2);
+							this.hondaMeta = 1 + VARIA * (float) Math.clamp(this.azar.nextGaussian(), -2, 2);
+						}
+						this.cuanto += (this.hondaMeta - this.cuanto) * .0004F;
+						c.vibra = c.honda * this.cuanto * (1 - (float) Math.cos(2 * Math.PI * this.balanceo));
 					}
 					x += c.pasa();
 				}
@@ -326,14 +403,9 @@ public final class Electrica implements Instrumento {
 		}
 		boolean algo = !this.cola.isEmpty() || this.puerta > 2e-4F || this.quedaEco > 0;
 		for (Cuerda c : this.cuerdas) {
-			algo |= c.toca >= 0 || c.suelta >= 0;
+			algo |= c.toca >= 0 || c.suena != null;
 		}
 		if (!algo) {
-			for (Cuerda c : this.cuerdas) {
-				c.viva = false;
-				Arrays.fill(c.v, 0);
-				c.lp = 0;
-			}
 			Arrays.fill(this.eco, 0);
 			this.lpEco = this.golpe = this.tope = 0;
 			this.callada = true;

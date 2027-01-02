@@ -22,7 +22,8 @@ public final class Guitarra implements Instrumento {
 	private static final float FUERTE = .6F;
 	/** Lo que se oye cada cuerda, en decibelios: los bordones mandan un poco más. */
 	private static final float[] NIVEL = {1.5F, 1, .5F, -.5F, 0, .5F};
-	private static final float VOLUMEN = .68F;
+	/** Lo que suena una cuerda, y cuánto más si se puntea sola: al rasguear van seis a la vez. */
+	private static final float VOLUMEN = .68F, SOLA = 2;
 	/** En segundos, lo que tarda en quedarse en un tercio: al volver a pulsarla, al taparla con la mano izquierda y al posar la derecha sobre todas. */
 	private static final float CORTA = .004F, TAPADA = .035F, POSADA = .1F, LEVANTA = .3F;
 	/** El vibrato de la mano izquierda: cuántas veces por segundo y cuántos semitonos se aparta, como mucho. */
@@ -199,7 +200,7 @@ public final class Guitarra implements Instrumento {
 		}
 		double paso = Math.pow(2, (t - cual + g.dobla + .012 * this.azar.nextGaussian()) / 12);
 		float dB = -26 * (float) Math.pow(1 - f, 1.25F) + NIVEL[c], hz = fuerte ? 5200 + 16000 * (f - FUERTE) : 1100 + 9000 * f + 12 * g.n;
-		float nivel = VOLUMEN * (float) Math.pow(10, dB / 20);
+		float nivel = (g.que == NOTA ? SOLA * VOLUMEN : VOLUMEN) * (float) Math.pow(10, dB / 20);
 		// En los bordones, la uña rasca el metal.
 		float rasca = ROCE * nivel * f * (c < 3 ? 1.35F : .8F);
 		this.suenan.add(new Toque(x, c, paso, nivel, 1 - (float) Math.exp(-2 * Math.PI * hz / HZ), espera, ROCES[this.azar.nextInt(ROCES.length)], rasca));

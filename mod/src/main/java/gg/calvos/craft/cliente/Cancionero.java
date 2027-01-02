@@ -41,10 +41,10 @@ final class Cancionero {
 		/** Si ahora se puede ver: nada la tapa y no está sonando ninguna. */
 		boolean deja();
 
-		/** Todas las maneras de tocarlo, o ninguna si solo tiene una. */
-		List<String> maneras();
+		/** Todas las maneras de tocar eso, y cuál está puesta. */
+		List<String> maneras(Modo m);
 
-		String estaManera();
+		String estaManera(Modo m);
 	}
 
 	/** Lo que separa un título de otro y de un grupo, los títulos de la luz, lo que mide la canción y cada cuánto va una de sus cinco líneas. */
@@ -67,7 +67,9 @@ final class Cancionero {
 	private static Fuente fuente = Solista.LISTA;
 	private static Timbre timbre;
 	private static List<Modo> lista = List.of();
+	/** De cuántas maneras se toca la elegida, y cuál está puesta. */
 	private static List<String> maneras = List.of();
+	private static String manera;
 	/** La altura de cada uno en la lista, por dónde va la lista, y lo que se ha girado la rueda sin llegar a otro. */
 	private static float[] sitios = {};
 	private static float va, rueda;
@@ -193,10 +195,17 @@ final class Cancionero {
 		abierto = ahora - gesto < SE_QUEDA;
 	}
 
-	/** Con otra manera de tocar, lo que se puede tocar es otra cosa. */
+	/** Si la elegida se toca de varias maneras. */
+	static boolean conManeras() {
+		return abierto && maneras.size() > 1;
+	}
+
+	/** La elegida, tocada de otra manera. */
 	static void cambia() {
-		cual = fuente.cual();
-		rehacer();
+		if (lista != fuente.modos()) {
+			cual = fuente.cual();
+			rehacer();
+		}
 		elegir(cual);
 	}
 
@@ -206,7 +215,6 @@ final class Cancionero {
 		}
 		timbre = fuente.timbre();
 		lista = fuente.modos();
-		maneras = fuente.maneras();
 		sitios = new float[lista.size()];
 		for (int i = 1; i < sitios.length; i++) {
 			sitios[i] = sitios[i - 1] + PASO + (empieza(i) ? GRUPO : 0);
@@ -218,6 +226,8 @@ final class Cancionero {
 		cual = otra;
 		gesto = elegida = Solista.ahora();
 		muestra = Muestra.de(timbre, lista.get(otra));
+		maneras = fuente.maneras(lista.get(otra));
+		manera = fuente.estaManera(lista.get(otra));
 		toca = -1;
 		luz = muestra.trazos().isEmpty() ? .5F : muestra.trazos().getFirst().alto();
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.7F, .1F));
@@ -422,7 +432,7 @@ final class Cancionero {
 			Salida.tecla(p, tecla, x + ancho, base + 28, 1);
 			suyo = x + ancho + 11;
 			for (String s : maneras) {
-				boolean esta = s.equals(fuente.estaManera());
+				boolean esta = s.equals(manera);
 				String t = s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
 				Luces.flota(p, "gruesa_13", t, suyo, base + 28, esta ? Luces.ORO : Luces.CLARO, esta ? 1 : .6F);
 				suyo += p.mide("gruesa_13", t) + 14;
