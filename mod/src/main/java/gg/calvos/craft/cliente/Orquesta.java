@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Acordeon;
@@ -185,9 +186,12 @@ public final class Orquesta {
 				this.cantor.deja();
 			} else if (va != null && (this.tema == n || coro != null && this.coro == coro)) {
 				// En una que se toca entre varios, cambiar de parte no la corta.
+				if (this.tema != n) {
+					va.cambiar(this.papel(t));
+				}
 				va.situar(ms);
 			} else {
-				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true), coro);
+				Cancion nueva = new Cancion(TemaAbierto.de(t), this.papel(t), coro);
 				nueva.situar(ms);
 				this.coro = coro;
 				this.oida = null;
@@ -198,6 +202,12 @@ public final class Orquesta {
 				}
 			}
 			this.tema = n;
+		}
+
+		/** Lo que lleva en esa canción. */
+		private Cancion.Papel papel(Tema t) {
+			Conjunta c = Conjunta.de(t);
+			return new Cancion.Papel(t.grabada(), this.timbre != null && this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true), c == null ? -1 : c.parte(t).ordinal());
 		}
 
 		/** La canción se corta ya: sigue sonando en otro sitio. */

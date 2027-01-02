@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -46,16 +47,24 @@ public final class Conjunta {
 	}
 
 	/** El orden viaja por la red: las nuevas, siempre al final. */
-	private static final List<String> CUALES = List.of();
+	private static final List<String> CUALES = List.of("manoamano");
 	/** Los compases de una frase: se entra y se cambia de parte al principio de una. */
 	private static final int FRASE = 4;
 	private static final List<String> VOCES = List.of("trompeta", "violin", "acordeon", "saxofon", "bocina"), TECLAS = List.of("piano", "keytar"), GOLPES = List.of("tambor", "castanuelas", "pandereta", "maracas", "cencerro", "triangulo");
-	/** Lo más grave y lo más agudo de la gaita. */
+	/** Lo más grave y lo más agudo de la gaita, que no tiene sostenidos ni bemoles. */
 	private static final int GAITA = 71, GAITA_ALTA = 84;
+	private static final Set<Integer> NATURALES = Set.of(0, 2, 4, 5, 7, 9, 11);
 	/** Lo que dura un golpe suelto, en milésimas, y la tecla desde la que se ponen los acordes en un piano. */
 	private static final int GOLPE = 90, TECLA = 55;
 
-	private static final List<Conjunta> TODAS = CUALES.stream().map(Conjunta::new).toList();
+	/** Aparte, porque la lista de {@link Tema} acaba con las de aquí: la suya se prepara siempre antes. */
+	private static final class Lista {
+		private static final List<Conjunta> TODAS = CUALES.stream().map(Conjunta::new).toList();
+	}
+
+	private static List<Conjunta> todas() {
+		return Tema.TODOS.isEmpty() ? List.of() : Lista.TODAS;
+	}
 
 	public final String clave, titulo, estilo;
 	/** Lo que dura un compás, en milésimas; cuatro son un número entero de tics. Y los pulsos que lleva, y cuántos hay. */
@@ -77,11 +86,19 @@ public final class Conjunta {
 		this.compases = o.get("compases").getAsInt();
 		o.getAsJsonObject("pistas").entrySet().forEach(e -> this.pistas.put(e.getKey(), e.getValue().getAsString()));
 		this.acordes = o.has("acordes") ? new Acompanamiento(0, (float) this.compas, this.pulsos, "todo", con("todo " + o.get("acordes").getAsString(), o.getAsJsonArray("dibujos_acordes"))) : null;
-		int[] melodia = notas(o, "melodia"), segunda = notas(o, "segunda"), bajo = notas(o, "bajo");
-		this.voces(Parte.MELODIA, melodia);
+		int[] melodia = notas(o, "melodia"), segunda = notas(o, "segunda"), bajo = notas(o, "bajo"), cantada = notas(o, "cantada");
+		String canta = cantada.length == 0 ? "" : this.pistas.get(Parte.MELODIA.pista());
+		if (cantada.length > 0) {
+			// Con el instrumento que la grabó se toca la grabación, nota a nota.
+			this.partes.computeIfAbsent(Parte.MELODIA, p -> new ArrayList<>()).add(new Tema(Tema.Parte.MELODIA, List.of(canta), this.clave, this.titulo, this.dura(), notas(o, "curvas"), cantada));
+		}
+		this.voces(Parte.MELODIA, melodia, canta);
 		if (this.acordes != null) {
+			int[] enTeclas = this.enTeclas();
 			this.parte(Parte.ACORDES, List.of("guitarra"), Tema.Parte.ACORDES, melodia);
-			this.parte(Parte.ACORDES, TECLAS, Tema.Parte.INSTRUMENTO, this.enTeclas());
+			for (String t : TECLAS) {
+				this.parte(Parte.ACORDES, List.of(t), this.grabada(Parte.ACORDES, t) ? Tema.Parte.RITMO : Tema.Parte.INSTRUMENTO, enTeclas);
+			}
 		}
 		if (bajo.length > 0) {
 			this.parte(Parte.BAJO, List.of("electrica"), Tema.Parte.RITMO, bajo);
@@ -89,7 +106,7 @@ public final class Conjunta {
 		if (o.has("ritmo")) {
 			this.parte(Parte.RITMO, GOLPES, Tema.Parte.GOLPES, this.golpes(o.get("ritmo").getAsString().split(" "), con("", o.getAsJsonArray("dibujos_ritmo"))));
 		}
-		this.voces(Parte.SEGUNDA, segunda);
+		this.voces(Parte.SEGUNDA, segunda, "");
 	}
 
 	private static JsonObject leer(String clave) {
@@ -108,10 +125,13 @@ public final class Conjunta {
 		return !o.has(cuales) ? new int[0] : o.getAsJsonArray(cuales).asList().stream().mapToInt(e -> (int) Math.round(e.getAsDouble())).toArray();
 	}
 
-	private void voces(Parte parte, int[] notas) {
+	/** @param canta el instrumento que la toca con su propia grabación, o nada */
+	private void voces(Parte parte, int[] notas, String canta) {
 		if (notas.length > 0) {
-			this.parte(parte, VOCES, Tema.Parte.INSTRUMENTO, notas);
-			this.parte(parte, List.of("gaita"), Tema.Parte.INSTRUMENTO, entre(notas, GAITA, GAITA_ALTA));
+			this.parte(parte, VOCES.stream().filter(i -> !i.equals(canta)).toList(), Tema.Parte.INSTRUMENTO, notas);
+			if (IntStream.range(0, notas.length / 3).allMatch(i -> NATURALES.contains(notas[3 * i + 2] % 12))) {
+				this.parte(parte, List.of("gaita"), Tema.Parte.INSTRUMENTO, entre(notas, GAITA, GAITA_ALTA));
+			}
 			this.parte(parte, TECLAS, Tema.Parte.INSTRUMENTO, notas);
 		}
 	}
@@ -178,26 +198,26 @@ public final class Conjunta {
 
 	/** Las de todas, para la lista de {@link Tema}. */
 	static Stream<Tema> temas() {
-		return TODAS.stream().flatMap(c -> Arrays.stream(Parte.values()).flatMap(p -> c.partes.getOrDefault(p, List.of()).stream()));
+		return Lista.TODAS.stream().flatMap(c -> Arrays.stream(Parte.values()).flatMap(p -> c.partes.getOrDefault(p, List.of()).stream()));
 	}
 
 	/** Cómo viaja por la red. */
 	public int numero() {
-		return TODAS.indexOf(this);
+		return todas().indexOf(this);
 	}
 
 	/** @return null si no hay ninguna con ese número */
 	public static Conjunta de(int numero) {
-		return numero >= 0 && numero < TODAS.size() ? TODAS.get(numero) : null;
+		return numero >= 0 && numero < todas().size() ? todas().get(numero) : null;
 	}
 
 	/** @return null si esa no se toca entre varios */
 	public static Conjunta de(Tema t) {
-		return t == null ? null : TODAS.stream().filter(c -> c.clave.equals(t.clave())).findFirst().orElse(null);
+		return t == null ? null : todas().stream().filter(c -> c.clave.equals(t.clave())).findFirst().orElse(null);
 	}
 
 	static Acompanamiento acordes(String clave) {
-		return TODAS.stream().filter(c -> c.clave.equals(clave)).findFirst().map(c -> c.acordes).orElse(null);
+		return todas().stream().filter(c -> c.clave.equals(clave)).findFirst().map(c -> c.acordes).orElse(null);
 	}
 
 	/** Su parte en la canción. */

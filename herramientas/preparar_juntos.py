@@ -45,6 +45,10 @@ def preparar(carpeta, salida):
         notas = (partes.get(p) or {}).get("notas") or []
         if notas:
             suyo[p] = [x for nota in sorted(notas) for x in nota[:3]]
+    # La melodía tal como está grabada, para quien la toca con ese mismo instrumento: cada nota lleva además entre cuándo y cuándo se sostiene.
+    for p in ("cantada", "curvas"):
+        if partes["melodia"].get(p):
+            suyo[p] = [x for nota in partes["melodia"][p] for x in nota] if p == "cantada" else partes["melodia"][p]
     for p in ("acordes", "ritmo"):
         if p in partes:
             if len(partes[p]["compases"]) != n["compases"]:

@@ -102,6 +102,9 @@ final class Banda {
 		}
 	}
 
+	/** Lo que se calla la grabación de una parte antes de su primera nota, cuando la lleva alguien, en milésimas. */
+	private static final int ANTES = 60;
+
 	/** Quién hace sonar cada parte en una canción. */
 	private static final class Reparto {
 		private final Coro coro = new Coro(Parte.values().length);
@@ -115,8 +118,9 @@ final class Banda {
 				if (!sello.equals(this.puestas.getOrDefault(p, ""))) {
 					this.puestas.put(p, sello);
 					if (p == yo) {
-						// Solo el bajo suena con su grabación: lo demás, con el instrumento de quien toca.
-						this.coro.mia(p.ordinal(), p == Parte.BAJO && c.grabada(p, instrumento), muestras(entra));
+						Tema t = c.para(p, instrumento);
+						// Lo que se canta nota a nota lo pone la canción (Cancion), y lo que no está grabado con ese instrumento, el suyo. Hasta la primera nota suena la grabación.
+						this.coro.mia(p.ordinal(), t.parte() == Tema.Parte.RITMO, muestras(Math.max(entra, t.empieza(0) - ANTES)));
 					} else if (suyos.isEmpty()) {
 						this.coro.libre(p.ordinal());
 					} else {

@@ -39,7 +39,7 @@ public final class Repertorio {
 	static {
 		apunta(Grupo.CANCIONES, "Trompetazo: House", "Portazo: Pop punk", "Mala leche: Nu metal", "Purpurina: Electropop", "Verbena: Rumba flamenca", "Madrugada: Pop urbano", "Neón: Electrónica", "Blues en mi: Blues", "Vals de la plaza: Vals",
 			"Puerta Grande: Pasodoble", "Barrio Bajo: Funk", "Taberna del Puerto: Folk marinero", "Romería: Gaita y rock", "Plaza Mayor: Fiesta popular", "Medianoche: Balada de piano", "Modo Arcade: Synthwave",
-			"Luces de Estadio: Rock", "Patio de Verano: Rumba pop", "Noche en la Habana: House latino", "Aurora: Techno melódico", "Mano a Mano: Trompeta y piano");
+			"Luces de Estadio: Rock", "Patio de Verano: Rumba pop", "Noche en la Habana: House latino", "Aurora: Techno melódico");
 		apunta(Grupo.CLASICAS, "Cancán: Jacques Offenbach", "Polca del puerro: Tradicional de Finlandia", "Himno de la alegría: Ludwig van Beethoven", "Para Elisa: Ludwig van Beethoven",
 			"Canon: Johann Pachelbel", "Gymnopédie n.º 1: Erik Satie", "Tocata y fuga en re menor: Johann Sebastian Bach", "En la gruta del rey de la montaña: Edvard Grieg",
 			"La primavera: Antonio Vivaldi", "El verano: Antonio Vivaldi", "El invierno: Antonio Vivaldi", "Habanera de «Carmen»: Georges Bizet", "Guillermo Tell: Gioachino Rossini",

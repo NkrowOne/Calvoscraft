@@ -19,14 +19,29 @@ public final class Cancion implements Instrumento {
 		Audio audio();
 	}
 
+	/**
+	 * Lo que lleva quien toca.
+	 *
+	 * @param grabada si sale de una grabación
+	 * @param teclas si se toca con un teclado: la grabación se abre con cada tecla acertada ({@link #tecla}) y se oye hasta donde dura su nota
+	 * @param notas en una grabada nota a nota o con teclas, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
+	 * @param firmes de dos en dos: entre cuándo y cuándo se sostiene, desde su principio. Si lleva el ritmo, como una guitarra que rasguea, ninguna
+	 * @param parte si se toca entre varios, cuál de las de {@link Coro}; si no, -1
+	 */
+	public record Papel(boolean grabada, boolean teclas, int[] notas, int[] firmes, int parte) {
+		public Papel {
+			teclas = grabada && teclas && firmes.length == 0;
+		}
+	}
+
 	private final Fuente fuente;
-	private final boolean grabada, teclas;
 	/** Si se toca entre varios, las demás partes; si no, null. */
 	private final Coro coro;
-	/** Si canta nota a nota, las suyas, y entre cuándo y cuándo se sostiene cada una; si lleva el ritmo, ninguna. */
-	private final int[] notas, firmes;
+	private volatile Papel papel;
 	private Grabada suya;
 	private Cantada canta;
+	/** Con qué papel se ha abierto lo que se canta. */
+	private Papel abierto;
 	private volatile boolean anda;
 	private volatile int pos;
 	/** Adónde hay que llevarla, o -1. */
@@ -40,25 +55,23 @@ public final class Cancion implements Instrumento {
 	/** Con teclas: entre dónde y dónde se oye la grabación, en muestras. */
 	private volatile int abre, hasta;
 
-	/**
-	 * @param grabada si la parte del jugador sale de una grabación
-	 * @param teclas si se toca con un teclado: la grabación se abre con cada tecla acertada ({@link #tecla}) y se oye hasta donde dura su nota
-	 * @param notas en una grabada nota a nota o con teclas, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
-	 * @param firmes de dos en dos: entre cuándo y cuándo se sostiene, desde su principio. Si lleva el ritmo, como una guitarra que rasguea, ninguna
-	 * @param coro si se toca entre varios, las demás partes; si no, null
-	 */
-	public Cancion(Fuente fuente, boolean grabada, boolean teclas, int[] notas, int[] firmes, Coro coro) {
+	/** @param coro si se toca entre varios, las demás partes; si no, null */
+	public Cancion(Fuente fuente, Papel papel, Coro coro) {
 		this.fuente = fuente;
-		this.grabada = grabada;
-		this.teclas = grabada && teclas && firmes.length == 0;
+		this.papel = papel;
 		this.coro = coro;
-		this.notas = notas;
-		this.firmes = firmes;
+	}
+
+	/** Quien toca pasa a otra parte, y la canción sigue. */
+	public void cambiar(Papel papel) {
+		this.suena = false;
+		this.hasta = 0;
+		this.papel = papel;
 	}
 
 	/** Si la parte del jugador sale de una grabación. */
 	public boolean grabada() {
-		return this.grabada;
+		return this.papel.grabada;
 	}
 
 	private static int muestras(int ms) {
@@ -109,15 +122,16 @@ public final class Cancion implements Instrumento {
 
 	/** Si la grabación se abre tecla a tecla. */
 	boolean conTeclas() {
-		return this.teclas;
+		return this.papel.teclas;
 	}
 
 	/** Se ha pulsado una tecla. @return si era la de una nota de ahora, en cualquier octava: entonces suena la grabación, y no su instrumento */
 	boolean tecla(int n, float fuerza) {
 		int ahora = this.va(), cual = -1, menos = Integer.MAX_VALUE;
-		for (int i = 0; i < this.notas.length; i += 3) {
-			int lejos = Math.abs(this.notas[i] - ahora);
-			if ((this.notas[i + 2] - n) % 12 == 0 && lejos < Math.min(menos, VALE)) {
+		int[] notas = this.papel.notas;
+		for (int i = 0; i < notas.length; i += 3) {
+			int lejos = Math.abs(notas[i] - ahora);
+			if ((notas[i + 2] - n) % 12 == 0 && lejos < Math.min(menos, VALE)) {
 				cual = i;
 				menos = lejos;
 			}
@@ -125,7 +139,7 @@ public final class Cancion implements Instrumento {
 		if (cual < 0) {
 			return false;
 		}
-		int desde = muestras(this.notas[cual]) - PRE, hasta = muestras(this.notas[cual] + this.notas[cual + 1]);
+		int desde = muestras(notas[cual]) - PRE, hasta = muestras(notas[cual] + notas[cual + 1]);
 		this.fuerza = fuerza;
 		// Si se adelanta un poco, la nota espera a su hora: lo de antes no se oye.
 		this.abre = this.pos < this.hasta ? Math.min(this.abre, desde) : desde;
@@ -138,13 +152,13 @@ public final class Cancion implements Instrumento {
 		return de(a.base, i, oido) + (a.ritmo == null ? 0 : de(a.ritmo, i, oido));
 	}
 
-	private Cantada abrir(short[] suya) {
-		Cantada.Nota[] l = new Cantada.Nota[this.firmes.length / 2];
+	private static Cantada abrir(short[] suya, Papel papel) {
+		Cantada.Nota[] l = new Cantada.Nota[papel.firmes.length / 2];
 		for (int i = 0; i < l.length; i++) {
-			int ini = muestras(this.notas[3 * i]);
-			l[i] = new Cantada.Nota(ini, ini + muestras(this.notas[3 * i + 1]), this.notas[3 * i + 2], ini + muestras(this.firmes[2 * i]), ini + muestras(this.firmes[2 * i + 1]));
+			int ini = muestras(papel.notas[3 * i]);
+			l[i] = new Cantada.Nota(ini, ini + muestras(papel.notas[3 * i + 1]), papel.notas[3 * i + 2], ini + muestras(papel.firmes[2 * i]), ini + muestras(papel.firmes[2 * i + 1]));
 		}
-		return new Cantada(suya, l);
+		return new Cantada(suya, papel.parte < 0 ? 2 : 1, l);
 	}
 
 	private static float de(short[] x, int i, int oido) {
@@ -166,22 +180,26 @@ public final class Cancion implements Instrumento {
 			this.adonde = -1;
 		}
 		boolean anda = this.anda;
+		Papel papel = this.papel;
+		boolean abre = papel.teclas ? p + cuantas > this.abre && p < this.hasta : this.suena;
 		if (a != null) {
-			if (a.suya != null && this.firmes.length > 0) {
-				if (this.canta == null) {
-					this.canta = this.abrir(a.suya);
-				}
-				if (this.suena) {
+			short[] suya = papel.parte < 0 ? a.suya : a.partes[papel.parte];
+			if (papel.firmes.length > 0 && suya != null && this.abierto != papel) {
+				this.abierto = papel;
+				this.canta = abrir(suya, papel);
+			}
+			if (this.canta != null) {
+				if (this.suena && this.abierto == papel) {
 					this.canta.toca(this.altura, this.fuerza, p);
 				} else {
 					this.canta.calla();
 				}
 				this.canta.genera(izq, der, cuantas, p, SUYA);
-			} else if (a.suya != null && this.grabada) {
+			} else if (a.suya != null && papel.grabada) {
 				if (this.suya == null) {
 					this.suya = new Grabada(a.suya);
 				}
-				if (this.teclas ? p + cuantas > this.abre && p < this.hasta : this.suena) {
+				if (abre) {
 					this.suya.toca(this.dobla, this.fuerza);
 				} else {
 					this.suya.calla();
@@ -197,7 +215,7 @@ public final class Cancion implements Instrumento {
 				}
 				this.iba += cuantas;
 				if (this.coro != null && a.partes != null) {
-					this.coro.genera(a.partes, izq, der, cuantas, p, this.suena, BASE * this.base);
+					this.coro.genera(a.partes, izq, der, cuantas, p, abre, BASE * this.base);
 				}
 			}
 		}

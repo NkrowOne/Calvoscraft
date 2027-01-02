@@ -18,7 +18,7 @@ public final class Acompanamiento {
 	private static final Map<String, String> ACORDES = Map.ofEntries(
 		Map.entry("Do", ".32010"), Map.entry("Rem", "..0231"), Map.entry("Re", "..0232"), Map.entry("Re7", "..0212"), Map.entry("Mim", "022000"), Map.entry("Mi", "022100"), Map.entry("Mi7", "020100"),
 		Map.entry("Fa", "133211"), Map.entry("Sol", "320003"), Map.entry("Sol7", "320001"), Map.entry("Lam", ".02210"), Map.entry("La", ".02220"), Map.entry("La7", ".02020"), Map.entry("Si7", ".21202"),
-		Map.entry("Sim", ".24432"), Map.entry("Fa♯m", "244222"), Map.entry("Si♭", ".13331"), Map.entry("Do7", ".32310"), Map.entry("Solm", "355333"));
+		Map.entry("Sim", ".24432"), Map.entry("Fa♯m", "244222"), Map.entry("Si♭", ".13331"), Map.entry("Do7", ".32310"), Map.entry("Solm", "355333"), Map.entry("Dom", ".35543"));
 
 	private static final Map<String, Acompanamiento> TODOS = Map.ofEntries(
 		Map.entry("verbena", new Acompanamiento(250F, 2222.222F, 4, "intro copla copla estribillo copla copla estribillo fin",
