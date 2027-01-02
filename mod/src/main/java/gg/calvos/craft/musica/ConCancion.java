@@ -32,6 +32,15 @@ public final class ConCancion implements Instrumento {
 		}
 	}
 
+	/** La corta ya, sin apagarla poco a poco. */
+	public void corta() {
+		Cancion c = this.cancion;
+		if (c != null) {
+			c.gesto(CALLA, 0, 0, 0);
+			c.cortar();
+		}
+	}
+
 	/** @return la que suena, o null */
 	public Cancion cancion() {
 		Cancion c = this.cancion;

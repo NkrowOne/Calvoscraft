@@ -75,12 +75,12 @@ public final class Acompanamiento {
 
 	/** @return null si esa canción no tiene */
 	static Acompanamiento de(String clave) {
-		return TODOS.get(clave);
+		return TODOS.containsKey(clave) ? TODOS.get(clave) : Conjunta.acordes(clave);
 	}
 
 	/** @return null si no se rasguea */
 	public static Acompanamiento de(Tema t) {
-		return t == null || !t.acordes() ? null : TODOS.get(t.clave());
+		return t == null || !t.acordes() ? null : de(t.clave());
 	}
 
 	public int compases() {

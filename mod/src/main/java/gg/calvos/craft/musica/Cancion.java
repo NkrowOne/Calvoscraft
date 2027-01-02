@@ -3,15 +3,15 @@ package gg.calvos.craft.musica;
 /** Una canción para tocar con ella: la base suena sola y, encima, la parte grabada del jugador ({@link Cantada}, {@link Grabada}), solo mientras la toca. Ver {@link ConCancion}. */
 public final class Cancion implements Instrumento {
 	/** Lo que tarda en irse la base al dejarla, por muestra, y lo que puede ir descolocada antes de llevarla a su sitio. */
-	private static final float SE_VA = .00006F;
+	private static final float SE_VA = .00006F, YA = .0012F;
 	private static final int DESCOLOCADA = 4400, EMPALME = 1300;
 	/** Cuánto antes de una nota hay que empezar para que se oiga entero su ataque, en muestras. */
 	private static final int PICO = 220;
 	/** Lo que suenan la base y lo grabado: juntos, como el resto de la música del juego. */
 	private static final float BASE = .53F, SUYA = .62F;
 
-	/** Lo que hay que tener abierto: estéreo, alternas. @param suya la parte del jugador o, si rasguea, la melodía; null si toca con su instrumento de siempre; @param ritmo la guitarra que acompaña, o null */
-	public record Audio(short[] base, short[] suya, short[] ritmo) {
+	/** Lo que hay que tener abierto: estéreo, alternas. @param suya la parte del jugador o, si rasguea, la melodía; null si toca con su instrumento de siempre; @param ritmo la guitarra que acompaña, o null; @param partes si se toca entre varios, las de {@link Coro}, con una sola muestra para los dos oídos */
+	public record Audio(short[] base, short[] suya, short[] ritmo, short[][] partes) {
 	}
 
 	/** De dónde sale el sonido, que se abre aparte: null mientras no está. */
@@ -25,6 +25,8 @@ public final class Cancion implements Instrumento {
 
 	private final Fuente fuente;
 	private final boolean grabada;
+	/** Si se toca entre varios, las demás partes; si no, null. */
+	private final Coro coro;
 	/** Si canta nota a nota, las suyas, y entre cuándo y cuándo se sostiene cada una; si lleva el ritmo, ninguna. */
 	private final int[] notas, firmes;
 	private Grabada suya;
@@ -38,6 +40,7 @@ public final class Cancion implements Instrumento {
 	private volatile Golpe golpe;
 	private int iba, cruce;
 	private float base;
+	private volatile float seVa = SE_VA;
 	/** Lo último que se ha pedido. */
 	private volatile boolean suena;
 	private volatile float altura, dobla, fuerza;
@@ -46,10 +49,12 @@ public final class Cancion implements Instrumento {
 	 * @param grabada si la parte del jugador sale de una grabación
 	 * @param notas en una grabada nota a nota, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
 	 * @param firmes de dos en dos: entre cuándo y cuándo se sostiene, desde su principio. Si lleva el ritmo, como una guitarra que rasguea, ninguna
+	 * @param coro si se toca entre varios, las demás partes; si no, null
 	 */
-	public Cancion(Fuente fuente, boolean grabada, int[] notas, int[] firmes) {
+	public Cancion(Fuente fuente, boolean grabada, int[] notas, int[] firmes, Coro coro) {
 		this.fuente = fuente;
 		this.grabada = grabada;
+		this.coro = coro;
 		this.notas = notas;
 		this.firmes = firmes;
 	}
@@ -84,6 +89,12 @@ public final class Cancion implements Instrumento {
 
 	/** La deja: se va apagando. */
 	public void dejar() {
+		this.anda = false;
+	}
+
+	/** La deja en un momento, porque la misma sigue sonando en otro sitio. */
+	public void cortar() {
+		this.seVa = YA;
 		this.anda = false;
 	}
 
@@ -168,12 +179,15 @@ public final class Cancion implements Instrumento {
 			}
 			if (anda || this.base > 1e-4F) {
 				for (int i = 0; i < cuantas; i++) {
-					this.base += ((anda ? 1 : 0) - this.base) * (anda ? .004F : SE_VA);
+					this.base += ((anda ? 1 : 0) - this.base) * (anda ? .004F : this.seVa);
 					float k = this.cruce > 0 ? this.cruce-- / (float) EMPALME : 0;
 					izq[i] += this.base * (de(a, p + i, 0) * (1 - k) + (k > 0 ? de(a, this.iba + i, 0) * k : 0));
 					der[i] += this.base * (de(a, p + i, 1) * (1 - k) + (k > 0 ? de(a, this.iba + i, 1) * k : 0));
 				}
 				this.iba += cuantas;
+				if (this.coro != null && a.partes != null) {
+					this.coro.genera(a.partes, izq, der, cuantas, p, this.suena, BASE * this.base);
+				}
 			}
 		}
 		if (anda || this.base > 1e-4F) {

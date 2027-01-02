@@ -74,6 +74,16 @@ final class Acompana {
 		anda = true;
 		acabada = pedida = false;
 		curso = new Curso(timbre, tema, Solista.APUNTES);
+		// Si se une a otros, su parte empieza más adelante.
+		pos = curso.oye();
+		while (van < suyo.golpes().size() && suyo.golpes().get(van).cuando() < Banda.entra(tema) - ADELANTA) {
+			van++;
+		}
+	}
+
+	/** Empieza en cuanto se pueda, sin esperar al clic. */
+	static void pedir() {
+		pedida = true;
 	}
 
 	/** La deja: la base se va apagando. */
@@ -91,7 +101,7 @@ final class Acompana {
 	static void mueve(float dt, boolean clic) {
 		if (!anda) {
 			pedida |= clic;
-			if (pedida && TemaAbierto.de(tema).audio() != null) {
+			if (pedida && TemaAbierto.de(tema).audio() != null && !Banda.mejorJuntos(tema)) {
 				empezar();
 			}
 			return;
@@ -155,6 +165,7 @@ final class Acompana {
 		boolean bien = como != Puntuacion.Juicio.FALLADA;
 		memoria = (memoria << 1 | (bien ? 0 : 1)) & 0xFF;
 		Puntuacion.juzgar(como, v.golpe.fuerte() ? 1.2F : 1);
+		Banda.suena(bien);
 		seguidos = bien ? seguidos + 1 : 0;
 		perdidos = bien ? 0 : perdidos + 1;
 		if (bien) {

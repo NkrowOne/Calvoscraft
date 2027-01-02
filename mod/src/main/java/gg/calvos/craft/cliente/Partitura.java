@@ -447,7 +447,7 @@ final class Partitura {
 			if (x > der) {
 				break;
 			}
-			if (x + w < izq) {
+			if (x + w < izq || t.empieza(i) < Banda.entra(t)) {
 				continue;
 			}
 			toca = i == Actuacion.van() && Actuacion.anda() ? l.size() : toca;

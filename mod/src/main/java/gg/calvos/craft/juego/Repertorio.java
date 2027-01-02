@@ -8,8 +8,8 @@ import java.util.Map;
 
 /** Cómo se presenta y en qué orden sale lo que se puede tocar. Es igual en todas partes: en la pantalla, en la ventana del piano y en las teclas del móvil ({@link Teclas}). */
 public final class Repertorio {
-	/** En el orden en que salen: tocar libre, las hechas para el servidor, las conocidas de siempre y los ritmos. */
-	public enum Grupo { LIBRE, CANCIONES, CLASICAS, RITMOS }
+	/** En el orden en que salen: tocar libre, las que se tocan entre varios, las hechas para el servidor, las conocidas de siempre y los ritmos. */
+	public enum Grupo { LIBRE, JUNTOS, CANCIONES, CLASICAS, RITMOS }
 
 	/** @param autor quién la escribió o de dónde es; en las hechas para el servidor, su estilo, y al tocar libre, con qué notas */
 	public record Ficha(Grupo grupo, String titulo, String autor) {
@@ -46,6 +46,11 @@ public final class Repertorio {
 	/** La de esa canción. */
 	public static Ficha de(String titulo) {
 		return FICHAS.getOrDefault(titulo, new Ficha(Grupo.CANCIONES, titulo, ""));
+	}
+
+	/** La de una que se toca entre varios. */
+	public static Ficha juntos(String titulo, String estilo) {
+		return new Ficha(Grupo.JUNTOS, titulo, estilo);
 	}
 
 	/** La de tocar sin canción. @param con las notas o los acordes entre los que se elige */

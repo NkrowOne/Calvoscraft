@@ -80,10 +80,8 @@ final class Golpeo {
 
 	// El ritmo que se sigue.
 	private static Compas.Ritmo ritmo;
-	/** Si es una canción con su base, la canción, lo que la lleva y cuándo acaba; si no, null. */
+	/** Si es una canción con su base, la canción; si no, null. */
 	private static Tema tema;
-	private static Base base;
-	private static long seAcaba;
 	private static int van;
 	private static boolean completa;
 	/** Cuándo se dio el último golpe, cuándo acaba el redoble que le toca y lo despacio que va quien toca: 1 es como está escrito. */
@@ -100,8 +98,10 @@ final class Golpeo {
 	static void elegir(Timbre t, Compas.Ritmo r, Tema cancion) {
 		timbre = t;
 		tema = cancion;
-		base = cancion == null ? null : new Base(t, cancion, Solista.APUNTES);
+		anda = acabada = pedida = false;
+		pos = 0;
 		r = cancion == null ? r : deTema(cancion);
+		juicios = new Puntuacion.Juicio[r == null ? 0 : r.golpes().size()];
 		if (cancion != null) {
 			TemaAbierto.de(cancion);
 		}
@@ -146,7 +146,7 @@ final class Golpeo {
 		boolean empieza = pulsa && !pulsaba;
 		if (empieza) {
 			movio = ahora;
-			if (completa) {
+			if (completa && tema == null) {
 				volver();
 			}
 		}
@@ -154,6 +154,9 @@ final class Golpeo {
 			soltar(ahora);
 		}
 		pulsaba = pulsa;
+		if (tema != null) {
+			seguir(dt, empieza);
+		}
 		acompanar(ahora);
 		if (esSilbato()) {
 			silbar(grados, dt, ahora);
@@ -245,6 +248,10 @@ final class Golpeo {
 		if (!pulsaba) {
 			return;
 		}
+		if (tema != null) {
+			golpea(que, fuerza, tarda, clic);
+			return;
+		}
 		if (ritmo != null && !completa) {
 			long ahora = Solista.ahora();
 			if (aTiempo(ahora)) {
@@ -300,10 +307,6 @@ final class Golpeo {
 				}
 				t += p.dura();
 			}
-		}
-		if (base != null) {
-			base.lleva(tema.empieza(van), tempo);
-			seAcaba = ahora + (long) ((tema.dura() - tema.empieza(van)) * tempo);
 		}
 		empezo = ahora;
 		van++;
@@ -378,20 +381,13 @@ final class Golpeo {
 
 	/** Lo que a la guitarra le toca ahora. */
 	private static void acompanar(long ahora) {
-		if (base != null && base.anda()) {
-			if (ahora > seAcaba || !completa && !pulsaba && ahora > posa) {
-				base.deja();
-			} else {
-				base.sigue(tema.empieza(van - 1) + (ahora - empezo) / tempo);
-			}
-		}
 		while (!GUITARRA.isEmpty() && GUITARRA.peek().cuando <= ahora) {
 			rasguear(GUITARRA.poll().trastes);
 			posa = posa > 0 ? ahora + ACABA : 0;
 		}
 		if (pulsaba) {
 			posa = 0;
-		} else if (posa > 0 && ahora > posa && !(base != null && completa) && GUITARRA.isEmpty()) {
+		} else if (posa > 0 && ahora > posa && GUITARRA.isEmpty()) {
 			callar();
 		}
 	}
@@ -430,10 +426,11 @@ final class Golpeo {
 		if (!sopla) {
 			sopla = true;
 			golpeo = 0;
-			if (ritmo != null) {
+			if (tema != null) {
+				golpea((byte) Percusion.ABAJO, f, 0, true);
+			} else if (ritmo != null) {
 				siguiente(ahora, f, 0);
-			}
-			if (ritmo == null) {
+			} else {
 				Vaiven.golpe((byte) Percusion.ABAJO, f);
 			}
 		}
@@ -448,7 +445,15 @@ final class Golpeo {
 
 	/** Al soltar, la mano lo para. La guitarra acaba lo que le tocaba hasta el golpe siguiente. */
 	private static void soltar(long ahora) {
-		if (ritmo == null || ritmo.guitarra() == null && base == null || golpeo == 0) {
+		if (tema != null && anda) {
+			// La canción sigue: solo se para lo que tenía en la mano.
+			sopla = false;
+			acaba = 0;
+			redoble = roce = suRedoble = suRoce = 0;
+			contar(Instrumento.SUELTA, Percusion.ABAJO, 0, 0);
+			return;
+		}
+		if (ritmo == null || ritmo.guitarra() == null || golpeo == 0) {
 			callar();
 			return;
 		}
@@ -461,10 +466,11 @@ final class Golpeo {
 
 	/** Todo se para ya. */
 	static void callar() {
-		pulsaba = sopla = false;
+		pulsaba = sopla = pedida = false;
 		GUITARRA.clear();
-		if (base != null) {
-			base.deja();
+		if (anda) {
+			anda = false;
+			curso.deja();
 		}
 		if (golpeo == 0 && suRoce == 0) {
 			return;
@@ -472,6 +478,131 @@ final class Golpeo {
 		golpeo = acaba = posa = 0;
 		redoble = roce = suRedoble = suRoce = 0;
 		contar(Instrumento.CALLA, 0, 0, 0);
+	}
+
+	// ---- Una canción, a su velocidad ----
+
+	/** En milésimas: cuánto se puede adelantar o retrasar un golpe, y hasta dónde está clavado o está bien. */
+	private static final int VALE = 150, CLAVADO = 45, ESTA_BIEN = 90;
+	/** Tras tantos seguidos sin dar ninguno, la canción se deja. */
+	private static final int SE_DEJA = 12;
+
+	private static Curso curso;
+	/** Por dónde va lo que se oye y lo que se está tocando, que se oirá una pizca después, en milésimas. */
+	private static float pos, suena;
+	private static boolean anda, acabada, pedida;
+	/** Cómo ha salido cada golpe, o null si aún no ha pasado. */
+	private static Puntuacion.Juicio[] juicios = {};
+	private static int perdidos;
+
+	/** Empieza en cuanto se pueda, sin esperar al clic. */
+	static void pedir() {
+		pedida = true;
+	}
+
+	private static void empezar() {
+		juicios = new Puntuacion.Juicio[ritmo.golpes().size()];
+		volver();
+		anda = true;
+		acabada = pedida = false;
+		perdidos = 0;
+		curso = new Curso(timbre, tema, Solista.APUNTES);
+		// Si se une a otros, su parte empieza más adelante.
+		pos = suena = curso.oye();
+		while (van < juicios.length && tema.empieza(van) < Banda.entra(tema) - ESTA_BIEN) {
+			van++;
+		}
+		Puntuacion.empezar();
+		Vaiven.cambiar();
+		Solista.presentar();
+	}
+
+	private static void seguir(float dt, boolean clic) {
+		if (!anda) {
+			pedida |= clic;
+			if (pedida && TemaAbierto.de(tema).audio() != null && !Banda.mejorJuntos(tema)) {
+				empezar();
+			}
+			return;
+		}
+		suena = curso.avanza(dt);
+		pos = curso.oye();
+		for (; van < juicios.length && (juicios[van] != null || pos > tema.empieza(van) + VALE); van++) {
+			if (juicios[van] == null) {
+				juzgar(van, Puntuacion.Juicio.FALLADA);
+			}
+		}
+		if (perdidos >= SE_DEJA) {
+			callar();
+		} else if (pos >= tema.dura()) {
+			anda = false;
+			acabada = completa = true;
+		}
+	}
+
+	/** Lo que se ha apartado de su momento. Hay quien da al verlo llegar y hay quien da al oír la base, que va una pizca por detrás: las dos cosas están bien. */
+	private static float lejos(int i) {
+		return Math.max(0, Math.max(tema.empieza(i) - suena, pos - tema.empieza(i)));
+	}
+
+	/** Un golpe de la mano: el que tenga más cerca. Si no venía ninguno, un clic es un adorno, y la mano que vuelve no suena. */
+	private static void golpea(byte que, float fuerza, float tarda, boolean clic) {
+		int cual = -1;
+		for (int i = van; anda && i < juicios.length && tema.empieza(i) - suena < VALE; i++) {
+			if (juicios[i] == null && lejos(i) < VALE && (cual < 0 || lejos(i) < lejos(cual))) {
+				cual = i;
+			}
+		}
+		if (cual < 0) {
+			if (clic && !pedida) {
+				soltarRedoble();
+				sonar(que, fuerza, tarda);
+			}
+			return;
+		}
+		Compas.Golpe g = ritmo.golpes().get(cual);
+		float error = lejos(cual), f = Math.clamp(.42F * fuerza + (g.fuerte() ? .56F : .37F), .1F, 1);
+		juzgar(cual, error <= CLAVADO ? Puntuacion.Juicio.CLAVADA : error <= ESTA_BIEN ? Puntuacion.Juicio.BIEN : Puntuacion.Juicio.JUSTA);
+		soltarRedoble();
+		if (g.que() == Percusion.REDOBLE) {
+			acaba = Solista.ahora() + tema.acaba(cual) - tema.empieza(cual);
+			redoble = f;
+		} else {
+			sonar(timbre.clave().equals("silbato") ? que : g.que(), f, tarda);
+		}
+	}
+
+	private static void juzgar(int i, Puntuacion.Juicio como) {
+		boolean bien = como != Puntuacion.Juicio.FALLADA;
+		juicios[i] = como;
+		perdidos = bien ? 0 : perdidos + 1;
+		Puntuacion.juzgar(como, ritmo.golpes().get(i).fuerte() ? 1.2F : 1);
+		Banda.suena(bien);
+		if (bien) {
+			Plano.golpe(como == Puntuacion.Juicio.CLAVADA ? .5F : .25F);
+		}
+	}
+
+	static boolean anda() {
+		return tema != null && anda;
+	}
+
+	static boolean acabada() {
+		return tema != null && acabada;
+	}
+
+	/** La canción que se toca, o null. */
+	static Tema tema() {
+		return tema;
+	}
+
+	static float pos() {
+		return pos;
+	}
+
+	/** Cómo ha salido ese golpe, o null si aún no ha pasado. */
+	static Puntuacion.Juicio juicio(int i) {
+		return i < juicios.length ? juicios[i] : null;
 	}
 
 	// ---- Para dibujarlo ----
@@ -485,7 +616,7 @@ final class Golpeo {
 	}
 
 	static Vista vista() {
-		float lleva = ritmo == null || van == 0 ? 1 : Math.clamp((Solista.ahora() - empezo) / (ritmo.golpes().get(van - 1).dura() * TIC * tempo), 0, 1);
+		float lleva = ritmo == null || tema != null || van == 0 ? 1 : Math.clamp((Solista.ahora() - empezo) / (ritmo.golpes().get(van - 1).dura() * TIC * tempo), 0, 1);
 		return new Vista(timbre.clave(), ficha.hueco == 0, ritmo, van, lleva, completa, mano, rapidez, ficha.hueco == 0 ? 0 : bola / ficha.hueco, pulsaba, redoble, sopla ? soplo : 0);
 	}
 

@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Cuerdas;
 import gg.calvos.craft.juego.Pista;
 import gg.calvos.craft.juego.Prueba;
@@ -33,6 +34,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -100,7 +102,8 @@ public final class Solista {
 		}
 
 		static Modo de(Tema t, boolean rasguea) {
-			return new Modo(Repertorio.de(t.nombre()), null, null, null, null, null, t, rasguea);
+			Conjunta c = Conjunta.de(t);
+			return new Modo(c == null ? Repertorio.de(t.nombre()) : Repertorio.juntos(c.titulo, c.estilo), null, null, null, null, null, t, rasguea);
 		}
 	}
 
@@ -333,6 +336,11 @@ public final class Solista {
 		return timbre != null && !modos.isEmpty() && timbre.manera() == Timbre.Manera.GOLPES;
 	}
 
+	/** El instrumento que lleva en la mano, o null. */
+	static Timbre timbre() {
+		return timbre;
+	}
+
 	private static Tema tema() {
 		return timbre != null && modo < modos.size() ? modos.get(modo).tema : null;
 	}
@@ -359,17 +367,17 @@ public final class Solista {
 
 	/** Si en sus canciones la cámara se pone delante. Con la trompeta y la guitarra española, no: se tocan desde la vista que se tenga. */
 	static boolean seVeDelante() {
-		return timbre != null && !timbre.vara() && !conManeras();
+		return timbre != null && !timbre.vara() && !timbre.clave().equals("guitarra");
 	}
 
 	/** Si suena una canción con su base, de cualquiera de las dos maneras. */
 	static boolean enCancion() {
-		return conCuerdas() ? Rasgueo.anda() : conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
+		return conGolpes() ? Golpeo.anda() : conCuerdas() ? Rasgueo.anda() : conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
 	}
 
 	/** Si acaba de llegar al final de una. */
 	static boolean cancionAcabada() {
-		return conCuerdas() ? Rasgueo.acabada() : conRiff() ? Riff.acabada() : conTema() && Actuacion.acabada();
+		return conGolpes() ? Golpeo.acabada() : conCuerdas() ? Rasgueo.acabada() : conRiff() ? Riff.acabada() : conTema() && Actuacion.acabada();
 	}
 
 	/** Si está tocando: mientras tanto no golpea, no rompe ni coge nada sin querer. Al dejarlo, los botones vuelven a ser los de siempre. */
@@ -389,6 +397,12 @@ public final class Solista {
 		Options o = Minecraft.getInstance().options;
 		if (ocupado()) {
 			gasta(o.keyAttack, o.keyPickItem);
+		}
+		while (Banda.oferta() != null && o.keySwapOffhand.consumeClick()) {
+			Banda.unirse();
+		}
+		while (Banda.mio() != null && enCancion() && o.keyDrop.consumeClick()) {
+			Banda.cambiarDeParte();
 		}
 		if (conTeclas()) {
 			while (o.keySwapOffhand.consumeClick()) {
@@ -492,9 +506,47 @@ public final class Solista {
 			l.add(Modo.libre(null));
 			Compas.de(t.clave()).forEach(r -> l.add(Modo.de(r)));
 		}
-		Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea).forEach(e -> l.add(Modo.de(e, rasguea)));
+		Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea && suya(t, m, e)).forEach(e -> l.add(Modo.de(e, rasguea)));
 		l.sort(Comparator.comparing(Modo::ficha, Repertorio.ORDEN));
 		return List.copyOf(l);
+	}
+
+	/** De una que se toca entre varios, cada instrumento empieza por la parte que mejor le va; a las demás se pasa después. Y siempre va a su velocidad. */
+	private static boolean suya(Timbre t, Manera m, Tema cual) {
+		Conjunta c = Conjunta.de(cual);
+		return c == null || m != Manera.RITMO && c.para(t.clave()).stream().filter(x -> x.acordes() == cual.acordes()).findFirst().orElse(null) == cual;
+	}
+
+	/** Se une a quienes ya la están tocando, o pasa a otra parte: empieza sin esperar al clic. */
+	static void entra(Tema cual) {
+		Manera m = timbre.manera() != Timbre.Manera.CUERDAS || !cual.acordes() ? Manera.ELEGIR : Manera.RASGUEAR;
+		if (manera() != m) {
+			MANERAS.put(timbre, m);
+			otraManera = siguienteManera();
+		}
+		List<Modo> l = new ArrayList<>(lista(timbre, m));
+		l.replaceAll(x -> x.tema != null && Conjunta.de(x.tema) == Conjunta.de(cual) ? Modo.de(cual, x.rasguea) : x);
+		modos = List.copyOf(l);
+		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).tema == cual).findFirst().orElse(0)));
+		ultima = ahora();
+		if (conGolpes()) {
+			Golpeo.pedir();
+		} else if (conCuerdas()) {
+			Acompana.pedir();
+		} else if (conRiff()) {
+			Riff.pedir();
+		} else {
+			Actuacion.pedir();
+		}
+	}
+
+	/** El servidor dice que ya no toca con los demás: se ha alejado demasiado. */
+	static void fuera() {
+		if (timbre != null && enCancion()) {
+			elegir(modo);
+			ultima = cogido = NUNCA;
+			Minecraft.getInstance().player.sendOverlayMessage(Component.literal("Te has alejado demasiado y has dejado de tocar con los demás."));
+		}
 	}
 
 	/** La tecla de otra canción: deja la que suena y pasa a la siguiente. */
@@ -676,7 +728,7 @@ public final class Solista {
 		}
 		if (conGolpes()) {
 			Golpeo.mueve(gira, dt, sopla);
-			ultima = sopla ? ahora : ultima;
+			ultima = sopla || Golpeo.anda() ? ahora : ultima;
 			return suya;
 		}
 		if (conTema()) {
@@ -1069,6 +1121,7 @@ public final class Solista {
 
 	static void tic(Minecraft mc) {
 		seguir(mc);
+		Banda.tic(mc);
 		dolerse(mc);
 		Plano.tic(mc);
 		if (timbre != null && (mc.gui.screen() != null || !mc.mouseHandler.isMouseGrabbed())) {

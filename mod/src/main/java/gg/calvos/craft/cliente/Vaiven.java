@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.musica.Percusion;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -22,6 +23,9 @@ final class Vaiven {
 	/** Lo que hay debajo, en puntos de la interfaz, y el hueco para lo que se lleva en las manos: como en {@link Cordaje}. */
 	private static final int SUELO = 78, HUECO = 20;
 	private static final int SE_VE = 5000, SE_VA = 700, CALLADO = 900;
+	/** Lo que se ve cómo ha ido una canción, y lo que dura un tic, en milésimas. */
+	private static final int RESULTADO = 6000;
+	private static final float MILESIMAS = 50;
 	/** Lo que corre la estela, en unidades por segundo; lo que se recuerda de la mano y de cada golpe, en milésimas. */
 	private static final float CORRE = 120;
 	private static final int RECUERDA = 1500, DURA = 3200, PUNTOS = 256, CUENTAS = 64, TRAMOS = 60;
@@ -106,6 +110,11 @@ final class Vaiven {
 		if (Solista.ALIENTO.cortado()) {
 			return Partitura.sinAire(v.clave());
 		}
+		if (Golpeo.tema() != null) {
+			return Golpeo.acabada() ? "Haz clic derecho para repetirla."
+				: !Golpeo.anda() ? "Haz clic derecho para empezar la canción."
+				: Puntuacion.tocadas() < 3 ? "Mantén el clic derecho y mueve el ratón: da cada golpe cuando llegue a la luz." : "";
+		}
 		if (v.completa()) {
 			return callado ? "Haz clic derecho para repetirlo." : "";
 		}
@@ -168,12 +177,25 @@ final class Vaiven {
 		cuentas(p, ahora, izq, medio, silbato);
 		mano(p, v, ahora, dt, medio);
 
-		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
+		boolean callado = !v.pulsa() && quieta > CALLADO, cancion = Golpeo.tema() != null, fiesta = v.completa() && ahora - terminada < (cancion ? RESULTADO : Luces.FIESTA * 1000);
+		Puntuacion.arder(Golpeo.anda(), dt);
+		if (Golpeo.anda()) {
+			Puntuacion.dibuja(p, izq + 10, der - 10, medio, ahora, dt);
+			Puntuacion.juicio(p, linea, medio - RECORRE - 30, true, ahora);
+			Puntuacion.aviso(p, p.ancho / 2F, arriba - 24, ahora);
+		}
 		ROTULO.dibuja(p, indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, arriba - 9, dt);
 		if (!v.completa()) {
 			terminada = 0;
 		} else {
 			terminada = terminada == 0 ? ahora : terminada;
+			if (cancion) {
+				if (fiesta) {
+					Puntuacion.resultado(p, LUCES, "corchea", (ahora - terminada) / 1000F, alfa);
+				}
+				p.fin();
+				return;
+			}
 			LUCES.fiesta(p, p.ancho / 2F, medio, (ahora - terminada) / 1000F, dt, "Has tocado el ritmo completo");
 		}
 		p.fin();
@@ -335,15 +357,25 @@ final class Vaiven {
 		float meta = v.van() == 0 ? 0 : inicio + v.lleva() * l.get(v.van() - 1).dura();
 		posicion = Math.abs(meta - posicion) > 60 ? meta - 14 : acerca(posicion, meta, dt, v.van() == 0 ? 5 : 24);
 		float t = 0;
+		// Una canción va a su velocidad: los golpes no esperan a nadie.
+		Tema cancion = Golpeo.tema();
+		posicion = cancion == null ? posicion : Golpeo.pos() / MILESIMAS;
 		for (int i = 0; i < l.size(); i++) {
 			Compas.Golpe g = l.get(i);
+			if (cancion != null) {
+				t = cancion.empieza(i) / MILESIMAS;
+				if (cancion.empieza(i) < Banda.entra(cancion)) {
+					continue;
+				}
+			}
 			float x = linea + (t - posicion) * TIC, largo = g.suena() * TIC;
 			t += g.dura();
 			if (x > der) {
 				return;
 			}
-			boolean dado = i < v.van(), toca = i == v.van() && !v.completa(), sigue = g.que() == Percusion.REDOBLE || v.clave().equals("silbato");
-			float ve = Luces.suave((der - x) / 110), junto = toca ? Luces.suave(1 - (x - linea) / 80) : 0, late = .5F + .5F * (float) Math.sin(ahora / 210.0);
+			Puntuacion.Juicio juicio = Golpeo.juicio(i);
+			boolean fallado = juicio == Puntuacion.Juicio.FALLADA, dado = cancion == null ? i < v.van() : juicio != null && !fallado, toca = i == v.van() && !v.completa(), sigue = g.que() == Percusion.REDOBLE || v.clave().equals("silbato");
+			float ve = fallado ? .3F * Partitura.orilla(x, izq, der) : Luces.suave((der - x) / 110), junto = toca ? Luces.suave(1 - (x - linea) / 80) : 0, late = .5F + .5F * (float) Math.sin(ahora / 210.0);
 			int suyo = color(g.que());
 			if (sigue) {
 				capsula(p, v, i, x, largo, medio, izq, der, junto, late, v.clave().equals("silbato") ? color(0F) : suyo);

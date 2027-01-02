@@ -36,6 +36,12 @@ final class Actuacion {
 	/** Con la trompeta: lo que tarda el sonido en deslizarse hasta la nota que toca, en segundos, según lo larga que sea. Y lo que puede faltarle a una nota, en milésimas, para separarla de otra. */
 	private static final float DESLIZA = .16F, DEPRISA = .034F, DESPACIO = .08F;
 	private static final int SEPARA = 140;
+	/**
+	 * Con el clic mantenido, la nota que suena se puede bajar: desafina con la mano y, al volver cerca, se queda otra vez en su sitio. Hace falta un gesto claro: lo que hay que bajar y en cuánto
+	 * tiempo, en semitonos y en segundos. Cerca es a VUELVE semitonos. Mientras baja hasta BAJA semitonos sigue contando como bien, las milésimas de REGALO.
+	 */
+	private static final float GESTO = .55F, EN = .2F, VUELVE = .45F, BAJA = 2.6F;
+	private static final int ASIENTA = 130, REGALO = 900;
 	/** Cuánto antes de su hora se pasa a la siguiente, en milésimas: lo que tarda en oírse. */
 	private static final int TECLA = 12;
 	/** Qué parte de la nota tiene que sonar en su sitio para que salga clavada, bien o por los pelos. En una larga, también bastan estas milésimas para lo último. */
@@ -49,6 +55,8 @@ final class Actuacion {
 	private static final int RECUERDA = 9;
 	/** Tras tantas notas seguidas sin tocar nada, que ocupen al menos estas milésimas, la canción se deja. */
 	private static final int SE_DEJA = 9, SE_CANSA = 4500;
+	/** Lo que puede tardar en sonar una nota antes de que los demás dejen de oírla, en milésimas. */
+	private static final int OYEN = 90;
 	/** Cada cuánto se apunta lo que se acierta, en milésimas. */
 	static final int MARCA = 20;
 
@@ -67,6 +75,10 @@ final class Actuacion {
 	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado, repite;
 	private static boolean[] marcas = {};
 	private static int van, falladas, desde, tocada, baja, deslizadas;
+	/** Si la nota que suena se está bajando a propósito, cuál es, desde cuándo suena y desde cuándo baja, y lo que se ha movido la mano hace un momento. */
+	private static boolean cae;
+	private static int suya = -1;
+	private static float suenaDesde, caeDesde, gesto;
 	private static boolean resbala;
 	private static Curso curso;
 	/** Si se toca a tu ritmo, lo que la lleva; si no, null. Y con qué fuerza suena la nota de ahora, cuál es y dónde va la luz. */
@@ -113,9 +125,19 @@ final class Actuacion {
 		tocada = -1;
 		musico = Orquesta.yo(timbre);
 		curso = new Curso(timbre, tema, Solista.APUNTES);
+		// Si se une a otros, su parte empieza más adelante.
+		pos = curso.oye();
+		while (van < notas.length && tema.empieza(van) < Banda.entra(tema)) {
+			van++;
+		}
 		Puntuacion.empezar();
 		Partitura.cambiar();
 		Solista.presentar();
+	}
+
+	/** Empieza en cuanto se pueda, sin esperar al clic. */
+	static void pedir() {
+		pedida = true;
 	}
 
 	/** La deja: la base se va apagando. */
@@ -186,6 +208,30 @@ final class Actuacion {
 		return cinta + Math.signum(fuera) * Math.max(0, Math.abs(fuera) - PERDONA);
 	}
 
+	/** Si la nota que suena se baja a propósito o ya ha vuelto. Una que acaba de empezar se está colocando, y si la siguiente ya llega, la mano va hacia ella. @param sube lo que se mueve la mano, en semitonos */
+	private static void caer(int cual, float sube, float dt) {
+		gesto = gesto * (float) Math.exp(-dt / EN) + sube;
+		if (!suena || !sonaba || cual < 0 || cual != suya) {
+			suya = suena && sonaba ? cual : -1;
+			suenaDesde = pos;
+			gesto = 0;
+			cae = false;
+			mano.sube();
+			return;
+		}
+		if (cae) {
+			cae = Math.abs(mano.donde() - altura(cual, pos)) > VUELVE || gesto < 0;
+			if (!cae) {
+				mano.sube();
+			}
+		} else if (timbre.desliza() && gesto < -GESTO && pos - suenaDesde > ASIENTA && tema.acaba(cual) - pos > ASIENTA && tema.curva(cual, pos - LLEGA_TARDE, pos + ASIENTA) < 0) {
+			cae = true;
+			caeDesde = pos;
+			mano.baja(altura(cual, pos) + gesto, altura(cual, pos), BAJA);
+		}
+		gesto = pos - suenaDesde > ASIENTA ? gesto : 0;
+	}
+
 	/** @param gira lo que el ratón movería la vista, en grados */
 	static void mueve(float gira, float dt, boolean pulsa) {
 		boolean clic = pulsa && !pulsaba;
@@ -203,7 +249,7 @@ final class Actuacion {
 			mano.afina(dt, -1);
 			dedo.ve(mano.donde(), false, false, -1, dt);
 			Solista.ALIENTO.suelta(dt);
-			if (pedida && TemaAbierto.de(tema).audio() != null) {
+			if (pedida && TemaAbierto.de(tema).audio() != null && !Banda.mejorJuntos(tema)) {
 				empezar();
 			}
 			return;
@@ -218,24 +264,29 @@ final class Actuacion {
 		}
 		int cual = toca(), llama = cual < 0 && van < notas.length && tema.empieza(van) - pos < LLEGA ? van : cual;
 		boolean vara = timbre.vara();
+		caer(cual, -gira / Solista.GRADOS, dt);
 		int curva = !vara && cual >= 0 && suena && sonaba && timbre.desliza() ? tema.curva(cual, pos - LLEGA_TARDE, pos + SUELTA) : -1;
 		resbala = curva >= 0;
 		if (resbala) {
 			mano.limita(altura(cual, tema.sale(curva)), altura(cual, tema.llega(curva)));
 		}
-		if (llama >= 0 && lejos(llama) <= cerca) {
+		if (cae) {
+			// La mano manda: nada la llama.
+		} else if (llama >= 0 && lejos(llama) <= cerca) {
 			mano.atrae(altura(llama, pos), dt, resbala ? LLEVA : LLAMA);
 		} else {
 			mano.afina(dt, -1);
 		}
-		boolean bien = cual >= 0 && lejos(cual) <= cerca;
+		boolean bien = cual >= 0 && (lejos(cual) <= cerca || cae && pos - caeDesde < REGALO && altura(cual, pos) - mano.donde() < BAJA);
 		if (vara) {
 			dedo.ve(mano.donde(), pulsa && !gastado, suena, -1, dt);
-			if (bien) {
+			if (bien && !cae) {
 				mano.corrige(altura(cual, pos), dt, Math.clamp(DESLIZA * (tema.acaba(cual) - tema.empieza(cual)) / 1000, DEPRISA, DESPACIO));
 			} else {
-				mano.suelta(dt, DESPACIO);
+				mano.suelta(dt, cae ? DEPRISA : DESPACIO);
 			}
+		} else if (cae) {
+			mano.suelta(dt, DEPRISA);
 		} else if (resbala) {
 			dedo.sigue(desliza(cual), dt);
 		} else if (!bien) {
@@ -280,6 +331,8 @@ final class Actuacion {
 				Solista.suene(musico, nota, 0, aire);
 			} else if (resbala) {
 				Solista.deslice(musico, desliza(cual), aire);
+			} else if (cae) {
+				Solista.deslice(musico, mano.suena(), aire);
 			} else {
 				Solista.suene(musico, dedo.nota(), 0, aire);
 			}
@@ -290,6 +343,10 @@ final class Actuacion {
 				}
 				Puntuacion.sumar(dt * GANA * (resbala ? DESLIZADA : 1 + sacude()));
 			}
+		}
+		if (cual >= 0 && (suena && bien || pos > tema.empieza(cual) + OYEN && pos < tema.acaba(cual) - OYEN / 2F)) {
+			// Entre varios, los demás oyen su parte mientras la toca bien.
+			Banda.suena(suena && bien);
 		}
 	}
 
@@ -411,11 +468,11 @@ final class Actuacion {
 
 	/** La altura a la que se dibuja la luz, y la nota que suena. */
 	static float altura() {
-		return avance != null ? luz : timbre.vara() ? mano.suena() : dedo.luz();
+		return avance != null ? luz : timbre.vara() || cae ? mano.suena() : dedo.luz();
 	}
 
 	static int nota() {
-		return avance != null ? Math.round(hacia) : timbre.vara() ? Math.round(mano.suena()) : dedo.nota();
+		return avance != null ? Math.round(hacia) : timbre.vara() || cae ? Math.round(mano.suena()) : dedo.nota();
 	}
 
 	/** Cuánto la sacude la mano, de 0 a 1. */
@@ -443,7 +500,7 @@ final class Actuacion {
 
 	/** Si se está deslizando de una nota a otra. */
 	static boolean resbala() {
-		return avance == null && (resbala || timbre.vara()) && suena;
+		return avance == null && (resbala || cae || timbre.vara()) && suena;
 	}
 
 	/** Lo que se aparta ahora de la nota que se nombra, en semitonos: solo al deslizarse. */

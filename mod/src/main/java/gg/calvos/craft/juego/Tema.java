@@ -194,7 +194,7 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 			65854, 325, 76,  66224, 151, 79,  66408, 151, 77,  66593, 151, 83,  66777, 151, 81,  66962, 151, 79,  67146, 151, 77,  67330, 151, 76,  67514, 151, 74,  67698, 151, 72,  67882, 151, 79,  68066, 151, 74,  68250, 151, 76,  68434, 151, 72,  68618, 151, 79,  68801, 151, 74,
 			68985, 151, 76,  69168, 150, 72,  69352, 150, 79,  69535, 150, 74,  69719, 150, 76,  69902, 150, 72,  70085, 150, 79,  70268, 150, 74,  70451, 150, 76,  70634, 643, 72,  71365, 321, 76,  71730, 321, 72,  72095, 321, 79,  72460, 321, 72,  72824, 320, 76,  73188, 320, 79,
 			73552, 324, 84,  74290, 326, 84,  75034, 658, 72)
-	), deGuitarra()).toList();
+	), Stream.concat(deGuitarra(), Conjunta.temas())).toList();
 
 	/** Las de la guitarra española, dos veces cada una y con las mismas notas: para puntearla y para rasguearla. */
 	private static Stream<Tema> deGuitarra() {

@@ -126,6 +126,7 @@ final class Concierto {
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(GestosPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> recibir(ctx.player(), p)));
+		Juntos.registrar();
 	}
 
 	/** Avisa de cada nota nueva que toca alguien, con el instrumento que es: con el modpack, sin él y en Bedrock. Las melodías que suenan solas no cuentan. */
@@ -394,7 +395,10 @@ final class Concierto {
 		v.desfase = p.reloj() - milesimas();
 		int espera = ahora() + (t.manera() == Timbre.Manera.CUERDAS || t.manera() == Timbre.Manera.GOLPES ? RESUENA : SIN_SENAL);
 		v.hasta = espera;
-		sonar(j, v, p.gestos(), p.reloj());
+		List<Gesto> gestos = Juntos.aparta(j, p.gestos());
+		if (!gestos.isEmpty()) {
+			sonar(j, v, gestos, p.reloj());
+		}
 		if (v.n >= 0) {
 			// Ha soltado una nota y, en el mismo tic, ya ha empezado la siguiente.
 			v.hasta = espera;
@@ -801,6 +805,7 @@ final class Concierto {
 		if (v.n >= 0) {
 			sonar(j, v, List.of(calla(0)), reloj(v));
 		}
+		Juntos.salir(j);
 		PianoDeCola.recoger(j);
 		if (v.muestra == null && (!v.vista || Bedrock.es(j))) {
 			j.stopUsingItem();
@@ -818,6 +823,7 @@ final class Concierto {
 		int ahora = ahora();
 		empezo = milesimas();
 		PianoDeCola.tick();
+		Juntos.tick(s);
 		for (UUID id : MUSICOS.keySet().toArray(UUID[]::new)) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			Musico v = MUSICOS.get(id);

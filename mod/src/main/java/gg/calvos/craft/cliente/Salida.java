@@ -1,7 +1,9 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Repertorio.Ficha;
+import gg.calvos.craft.juego.Tema;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
@@ -46,7 +48,10 @@ final class Salida {
 		Ficha f = Solista.ficha();
 		Options o = Minecraft.getInstance().options;
 		String manera = Solista.otraManera(), cuantas = Solista.cual() + " de " + Solista.cuantas();
-		String[] dice = {"Otra canción", manera == null ? "" : "Cambiar a " + manera, "Dejar de tocar"};
+		Tema otra = Banda.otraParte();
+		boolean juntos = Banda.mio() != null;
+		// Si alguien invita a tocar con él, esa tecla es para unirse.
+		String[] dice = {Banda.oferta() != null ? "" : "Otra canción", juntos ? otra == null ? "" : "Cambiar a " + Conjunta.de(otra).parte(otra).suya : manera == null ? "" : "Cambiar a " + manera, "Dejar de tocar"};
 		KeyMapping[] teclas = {o.keySwapOffhand, o.keyDrop, o.keyShift};
 		float ancho = Math.max(p.mide("gruesa_18", f.titulo()), p.mide("fina_14", f.autor()));
 		for (String d : dice) {
@@ -64,7 +69,7 @@ final class Salida {
 				continue;
 			}
 			// En una canción, las manos están ocupadas: esa tecla no cambia nada.
-			float vale = i == 1 && Solista.enCancion() ? .35F : 1;
+			float vale = i == 1 && !juntos && Solista.enCancion() ? .35F : 1;
 			tecla(p, teclas[i].getTranslatedKeyMessage().getString().replaceFirst(" (izdo|dcho|izquierda|derecha)\\.?$", ""), x - 11, y, vale);
 			Luces.flota(p, "gruesa_13", dice[i], x, y, Luces.CLARO, .92F * vale);
 			if (i == 0) {
@@ -82,7 +87,7 @@ final class Salida {
 	}
 
 	/** Una tecla que acaba en «der», con su letra en el centro. */
-	private static void tecla(Pintor p, String cual, float der, float y, float ve) {
+	static void tecla(Pintor p, String cual, float der, float y, float ve) {
 		float mide = p.mide("gruesa_10", cual), ancho = Math.max(TECLA, mide + 12), x = der - ancho;
 		p.caja(x, y - TECLA + 4.5F, ancho, TECLA, 5, Luces.opaco(Luces.BLANCO, .16F * ve));
 		p.borde(x, y - TECLA + 4.5F, ancho, TECLA, 5, 1.1F, Luces.opaco(Luces.CLARO, .7F * ve));

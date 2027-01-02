@@ -78,6 +78,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Solista.registrar();
 		Partitura.registrar();
 		Salida.registrar();
+		Banda.registrar();
 		Cordaje.registrar();
 		Mastil.registrar();
 		Vaiven.registrar();
