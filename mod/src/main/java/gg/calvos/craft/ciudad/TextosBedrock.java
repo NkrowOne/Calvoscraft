@@ -63,7 +63,6 @@ public final class TextosBedrock {
 		if (t % 1200 == 0) {
 			VISTOS.values().forEach(m -> m.keySet().removeIf(id -> nivel.getServer().getPlayerList().getPlayer(id) == null));
 		}
-		CartelBedrock.revisar(nivel);
 		for (ServerPlayer j : nivel.players()) {
 			if (!Adorno.esBedrock(j)) {
 				continue;

@@ -758,6 +758,8 @@ def miniatura(forma, dibujo, medio, grande, lado):
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
 #: Los escudos. Bedrock no levanta el brazo con un objeto propio: al cubrirse, la postura del escudo ya cuenta con el brazo en alto.
 ESCUDOS = ("rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano")
+#: Los instrumentos, según BotonTactil.java. Cada uno tiene un doble sin el botón «Tocar», que es el que se ve en la mano mientras se toca: el botón saldría encima de las teclas.
+INSTRUMENTOS = set(re.findall(r'"(\w+)"', re.search(r"INSTRUMENTOS = Set\.of\((.*?)\);", (RAIZ / "mod/src/main/java/gg/calvos/craft/red/BotonTactil.java").read_text(), re.S)[1]))
 #: En qué objetos se pone cada aspecto (Armas.java). Geyser mira el objeto de Java para cubrirse, lanzar o embestir: funcionan con cualquier dibujo.
 BASES_ARMA = {
     **{n: [f"{m}_sword" for m in MATERIALES] for n in ("medianoche", "brasa", "rey", "colmillo", "sarten", "jamon", "escarcha", "calambre", "motosierra", "llave")},
@@ -1017,7 +1019,8 @@ def gorros():
                                  "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "chest"}}})
         # Un aspecto se ve en objetos distintos (una espada de hierro, otra de diamante…), y cada uno es otro objeto de Bedrock con el mismo dibujo.
         bases = BASES_ARMA.get(m.split("/")[-1], []) if arma else []
-        for quien in (n, *(f"{n}_{b}" for b in bases)):
+        suena = arma and m.split("/")[-1] in INSTRUMENTOS
+        for quien in (n, *(f"{n}_{b}" for b in bases), *([f"{n}_suena"] if suena else [])):
             guardar(BEDROCK / f"attachables/{quien}.json", {"format_version": "1.10.0", "minecraft:attachable": {"description": {
             "identifier": f"calvoscraft:{quien}", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
             # Sin variables: «pre_animation» aún no ha pasado en el primer fotograma, y cada una dejaba un error en el registro al coger el objeto.
@@ -1032,6 +1035,9 @@ def gorros():
         iconos[f"calvoscraft_{n}"] = {"textures": f"textures/items/calvoscraft/{n}"}
         definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
                              "components": {"minecraft:max_stack_size": 16 if "pizza" in m else 1, **({"minecraft:food": {"nutrition": 10, "saturation": 14, "can_always_eat": False}, "minecraft:consumable": {"consume_seconds": 1.6, "animation": "eat"}} if "pizza" in m else {} if arma else {"minecraft:equippable": {"slot": "head"}})}})
+        if suena:
+            definiciones.append({"type": "definition", "model": f"calvoscraft:arma/suena/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_suena", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True},
+                                 "components": {"minecraft:max_stack_size": 1}})
         for b in bases:
             herramientas.setdefault(f"minecraft:{b}", []).append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}_{b}", "bedrock_options": {"icon": f"calvoscraft_{n}", "allow_offhand": True, "display_handheld": True}})
     guardar(BEDROCK / "textures/entity/gorro/nada.png", Image.new("RGBA", (16, 16)))
@@ -1043,7 +1049,7 @@ def gorros():
                 "textures": {"default": "textures/entity/gorro/nada", **BRILLO}, "geometry": {"default": "geometry.calvoscraft.gorro.nada"}, "render_controllers": ["controller.render.item_default"]}}})
             definiciones.append({"type": "definition", "model": f"calvoscraft:{m}", "bedrock_identifier": f"calvoscraft:{n}", "bedrock_options": {"icon": f"calvoscraft_{dibujo}", "allow_offhand": True}, "components": {"minecraft:max_stack_size": 1}})
     iconos.update({f"calvoscraft_base_{n}": {"textures": f"textures/calvoscraft/base_{n}"} for n in ("atril", "torreta")})
-    dibujos = {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones if "/puesta/" not in d["model"]}
+    dibujos = {d["model"]: f"items/calvoscraft/{d['bedrock_identifier'].split(':')[1]}" for d in definiciones if "/puesta/" not in d["model"] and "/suena/" not in d["model"]}
     definiciones += mochilas(iconos, dibujos)
     hoja = BEDROCK / "textures/item_texture.json"
     # Los de los muebles los pone generar_muebles_bedrock.py.
