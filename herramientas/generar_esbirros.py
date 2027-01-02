@@ -197,9 +197,9 @@ def saetera():
         retrocede = suelta - hacia * 5 - (3, 0, 0)
         # De la cuerda al carcaj, la mano pasa por encima del hombro: si pasara pegada a él, el codo cambiaría de lado de golpe.
         o, r, _ = f.poner({"cadera": (0, 28, 0), "torso": np.add(pecho, (4, 6, 5))}, {"cadera": np.array((0, -2.8, 0.6))})["torso"]
-        sube, carcaj = [(-9, 25, -12), (-14, 31, -3), (-11, 31, 7)], (2, 23, 11.5)
-        va = recorre("torso", [(1.17, r.T @ (retrocede - o)), (1.26, sube[0]), (1.33, sube[1]), (1.4, sube[2]), (1.5, carcaj)])
-        vuelve = recorre("torso", [(1.56, carcaj), (1.65, sube[2]), (1.71, sube[1]), (1.77, sube[0]), (1.85, (0, 13, -14))])
+        sube, carcaj = [(-9, 25, -12), (-14, 31, -3), (-10, 31, 8)], (6, 23.4, 9.8)
+        va = recorre("torso", [(1.17, r.T @ (retrocede - o)), (1.25, sube[0]), (1.315, sube[1]), (1.385, sube[2]), (1.51, carcaj)])
+        vuelve = recorre("torso", [(1.57, carcaj), (1.68, sube[2]), (1.735, sube[1]), (1.785, sube[0]), (1.86, (0, 13, -14))])
         otra = {"@mano_b": dict(en=(-3, 37, -20)), "arco": M(grados * 0.3, 0, 0), "@mano_a": dict(codo=codo["lado"])}
         f.gesto(nombre, [
             (0, {"flecha": dict(talla=1.0), **tensa(0)}),
@@ -211,11 +211,11 @@ def saetera():
             (1.21, tensa(1.3)), (1.27, {**tensa(-0.6), "arco": M(grados - 3, 0, 0), "@mano_a": dict(codo=codo["fuera"])}), (1.34, tensa(0)),
             (1.5, {**l, "torso": (4, 14, 0), "cabeza": (0, -36, 6), "arco": M(-16, 0, -6), "@mano_b": dict(en=(9, 33, -20)), "@mano_a": dict(codo=codo["espalda"])}),
             (1.56, {"@mano_a": dict(codo=codo["espalda"])}), (1.71, {"@mano_a": dict(codo=codo["fuera"])}),
-            (1.83, {"flecha": dict(talla=0.01)}), (1.85, {"flecha": dict(talla=1.0), **otra, "arco": M(-6, 0, -3), "torso": (0, 0, 0), "cabeza": (4, -16, 0)}),
+            (1.84, {"flecha": dict(talla=0.01)}), (1.86, {"flecha": dict(talla=1.0), **otra, "arco": M(-6, 0, -3), "torso": (0, 0, 0), "cabeza": (4, -16, 0)}),
             (2.1, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_b": (0, 0, 0), "arco": (0, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)})],
             marcas={"golpe": 1.1}, entra=0.14, ondas=0.6, mirada=0.35,
             agarra={"mano_a": [(0, "nuca", (0, 0, 0), 0.0), (0.28, "nuca", (0, 0, 0), 1.0), (1.095, "nuca", (0, 0, 0), 1.0), (1.1, None, suelta, 1.0), (1.17, None, retrocede, 1.0), *va[1:], *vuelve[:-1],
-                               (1.85, "nuca", (0, 0, 0), 1.0, "lineal"), (2.1, "nuca", (0, 0, 0), 0.0)]})
+                               (1.86, "nuca", (0, 0, 0), 1.0, "lineal"), (2.1, "nuca", (0, 0, 0), 0.0)]})
 
     dispara("apunta", 0, (-3, 46, 0), (-10.5, 39, -24))
     dispara("lluvia", 56, (0, 46, 14), (-10.5, 55, -14))
