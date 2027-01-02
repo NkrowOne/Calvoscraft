@@ -81,6 +81,14 @@ def figura(molde):
     vientre = lambda gx=0.0, gy=0.0, y=0.0, z=0.0: {"abdomen": dict(giro=(gx, gy, 0), sitio=(0, y, z))}
     quietas = {f"@punta{n}": (0, 0, 0) for n in PATAS}
 
+    def con(postura, x=0.0, y=0.0, z=0.0):
+        """Con los palpos siguiendo al tronco: si no, al echarse encima se quedan atrás y se doblan de golpe. @param x, y, z lo que además se apartan hacia fuera, arriba y atrás"""
+        q, sale = postura["tronco"], {}
+        for j, s in enumerate(LADOS):
+            dedo = HUESOS[f"dedo{j}"][1]
+            sale[f"@dedo{j}"] = tuple(giro(*q["giro"]) @ (dedo + (s * x, y, z) - TRONCO) + TRONCO + q["sitio"] - dedo)
+        return {**postura, **sale}
+
     # Teje: un palpo pasa por encima del otro una y otra vez.
     def teje(t0, t1, veces):
         sale = []
@@ -106,15 +114,15 @@ def figura(molde):
     alza = lambda a, b=0.0: {"@punta00": (4 * a, 30 * a, 7 * a + b), "@punta01": (-4 * a, 30 * a, 7 * a - b), "@punta10": (5 * a, 17 * a, -6 * a - b), "@punta11": (-5 * a, 17 * a, -6 * a + b)}
     # Muerde: se echa encima y cierra los colmillos.
     f.gesto("muerde", [
-        (0, {}), (0.13, {**c(3.0, 4.5, 12), **abre(20, 26), **vientre(-10), "@punta00": (0, 11, 3), "@punta01": (0, 11, 3)}, "frena"),
-        (0.25, {**c(-4.6, -9.5, -11), **abre(-5, -22), **vientre(8), "@punta00": (4, 0, -9), "@punta01": (-4, 0, -9), "@punta10": (3, 0, -5), "@punta11": (-3, 0, -5)}, "golpe"),
-        (0.36, {**c(-5.0, -8.5, -8), **abre(8, -6)}, "frena"), (0.44, {**c(-4.0, -6.5, -6), **abre(-4, -16)}),
+        (0, {}), (0.13, con({**c(3.0, 4.5, 12), **abre(20, 26), **vientre(-10), "@punta00": (0, 11, 3), "@punta01": (0, 11, 3)}, 4, 5, 2), "frena"),
+        (0.25, con({**c(-4.6, -9.5, -11), **abre(-5, -22), **vientre(8), "@punta00": (4, 0, -9), "@punta01": (-4, 0, -9), "@punta10": (3, 0, -5), "@punta11": (-3, 0, -5)}, -2, 0.5, -3.5), "golpe"),
+        (0.36, con({**c(-5.0, -8.5, -8), **abre(8, -6)}, -3, -1, 0.5), "frena"), (0.44, con({**c(-4.0, -6.5, -6), **abre(-4, -16)}, -2, 0, -1)),
         (0.64, {**c(), **vientre(), **nada, **quietas})], marcas={"golpe": 0.25}, entra=0.06, ondas=0.3, mirada=0.3)
     # Avisa de que va a saltar: se planta en alto, enseña los colmillos y se agacha como un muelle.
     f.gesto("prepara", [
-        (0, {}), (0.22, {**c(4.5, 3.0, 24), **alza(1.0), **abre(26, 20), **vientre(-14)}, "rebota"),
+        (0, {}), (0.22, con({**c(4.5, 3.0, 24), **alza(1.0), **abre(26, 20), **vientre(-14)}, 4, 4, 1), "rebota"),
         *[(0.30 + 0.07 * i, {**alza(1.0, 2.4 * (-1) ** i), **abre(26 + 6 * (-1) ** i, 20)}) for i in range(5)],
-        (0.80, {**c(-9.5, 6.5, 7), **quietas, **abre(10), **vientre(2)}, "golpe"), (1.0, {**c(-10.4, 8.5, 10), **vientre(-3)})],
+        (0.80, con({**c(-9.5, 6.5, 7), **quietas, **abre(10), **vientre(2)}, 0, 2, 3), "golpe"), (1.0, con({**c(-10.4, 8.5, 10), **vientre(-3)}, 0, 2.5, 4))],
         marcas={"golpe": 1.0}, entra=0.1, ondas=0.2, mirada=0.4)
     # En el aire: patas atrás al despegar y abiertas al frente para caer encima.
     f.gesto("salta", [
@@ -122,19 +130,19 @@ def figura(molde):
         (0.48, {**c(3, 0, 4), **patas(lambda n: 16 if n[0] in "01" else -24, lambda n: 26 if n[0] in "01" else 30), **vientre(-6), **abre(24, 10)}), (0.86, {**c(2, 0, -12), **patas(lambda n: 2 if n[0] in "01" else -8, lambda n: 16 if n[0] in "01" else 10), **vientre(-20), **abre(28, 20)}), (1.1, {**c(2, 0, -14), **patas(-4, 8)})],
         marcas={"cae": 1.0}, planta=False, entra=0.05, ondas=0, mirada=0)
     f.gesto("cae", [
-        (0, {**c(-4, 0, -8), **patas(8, -6)}), (0.07, {**c(-9.6, 0, 5), **vientre(4), **abre(-4), **{f"@punta{n}": tuple(d * 3.0) for n, (_, _, d) in PATAS.items()}}, "golpe"),
-        (0.22, {**c(-7.6, 0, 0), **vientre(-12)}, "frena"), (0.34, c(-8.2, 0, 2)), (0.52, {**vientre(4), **c(-3)}), (0.72, {**c(), **vientre(), **nada, **quietas})], marcas={"golpe": 0.07}, entra=0.03, ondas=0, mirada=0.2)
+        (0, {**c(-4, 0, -8), **patas(8, -6)}), (0.07, con({**c(-9.6, 0, 5), **vientre(4), **abre(-4), **{f"@punta{n}": tuple(d * 3.0) for n, (_, _, d) in PATAS.items()}}, 3, 2.5), "golpe"),
+        (0.22, con({**c(-7.6, 0, 0), **vientre(-12)}, 1, 1.5), "frena"), (0.34, con(c(-8.2, 0, 2), 0.5, 1.5)), (0.52, con({**vientre(4), **c(-3)})), (0.72, {**c(), **vientre(), **nada, **quietas})], marcas={"golpe": 0.07}, entra=0.03, ondas=0, mirada=0.2)
     # Lanza la telaraña: agacha la cabeza, levanta el vientre como un escorpión y da el latigazo.
     f.gesto("teje", [
-        (0, {}), (0.2, {**c(-2.5, 1.5, -6), **vientre(-30, 0, 0.8, 0.8), "@dedo0": (-3, 5, 2), "@dedo1": (3, 5, 2)}), (0.5, {**c(-4.0, 3.5, -18), **vientre(-76, 0, 2.6, 2.6), **abre(10)}, "frena"),
-        *[(0.56 + 0.07 * i, vientre(-76 + 4 * (-1) ** i, 7 * (-1) ** i, 2.6, 2.6)) for i in range(5)], (0.90, {**c(-2.0, 6.0, -12), **vientre(-62, 0, 2.0, 2.4)}),
-        (1.0, {**c(-3.4, -4.0, -20), **vientre(-87, 0, 3.0, 2.6), **abre(22)}, "golpe"), (1.14, {**c(-3.2, -2.5, -17), **vientre(-80, 0, 2.8, 2.6)}, "frena"), (1.45, {**c(-2, 0, -3), **vientre(-18, 0, 0.4, 0.4), **abre(0)}), (1.7, {**c(), **vientre(), **nada})],
+        (0, {}), (0.2, {**c(-2.5, 1.5, -6), **vientre(-30, 0, 0.8, 0.8), "@dedo0": (-3, 5, 2), "@dedo1": (3, 5, 2)}), (0.5, con({**c(-4.0, 3.5, -18), **vientre(-76, 0, 2.6, 2.6), **abre(10)}, -3, 3, 2), "frena"),
+        *[(0.56 + 0.07 * i, vientre(-76 + 4 * (-1) ** i, 7 * (-1) ** i, 2.6, 2.6)) for i in range(5)], (0.90, con({**c(-2.0, 6.0, -12), **vientre(-62, 0, 2.0, 2.4)}, -3, 2, 3)),
+        (1.0, con({**c(-3.4, -4.0, -20), **vientre(-87, 0, 3.0, 2.6), **abre(22)}, 3, 4, -2), "golpe"), (1.14, con({**c(-3.2, -2.5, -17), **vientre(-80, 0, 2.8, 2.6)}, 2, 3, -1), "frena"), (1.45, con({**c(-2, 0, -3), **vientre(-18, 0, 0.4, 0.4), **abre(0)})), (1.7, {**c(), **vientre(), **nada})],
         marcas={"golpe": 1.0}, entra=0.1, ondas=0.2, mirada=0.3)
     # Se alza sobre las patas de atrás y chilla; al caer, pisa con todas.
     f.gesto("ruge", [
-        (0, {}), (0.28, {**c(-5, 3, -6), **vientre(8)}), (0.60, {**c(9.0, 9.0, 44), **alza(1.25), **abre(34, 30), **vientre(-30), "@dedo0": (5, 12, 6), "@dedo1": (-5, 12, 6)}, "rebota"),
-        *[(0.70 + 0.075 * i, {**alza(1.25, 3.4 * (-1) ** i), **abre(34 + 8 * (-1) ** i, 30), "@dedo0": (5, 12 + 2 * (-1) ** i, 6), "@dedo1": (-5, 12 - 2 * (-1) ** i, 6)}) for i in range(8)],
-        (1.34, {**c(-6.4, -4, -5), **quietas, **abre(6), **vientre(9), "@dedo0": (0, 0, 0), "@dedo1": (0, 0, 0)}, "golpe"), (1.5, {**c(-5.0, -3, -3), **vientre(-6)}, "frena"), (1.8, {**c(), **vientre(), **nada, **quietas})],
+        (0, {}), (0.28, con({**c(-5, 3, -6), **vientre(8), **quietas}, 0, 1, 2)), (0.60, con({**c(9.0, 9.0, 44), **alza(1.25), **abre(34, 30), **vientre(-30)}, 5, 2, 0), "rebota"),
+        *[(0.70 + 0.075 * i, con({**c(9.0, 9.0, 44), **alza(1.25, 3.4 * (-1) ** i), **abre(34 + 8 * (-1) ** i, 30)}, 5, 2 + 2 * (-1) ** i, 0)) for i in range(8)],
+        (1.34, con({**c(-6.4, -4, -5), **quietas, **abre(6), **vientre(9)}, 2, 2, -1), "golpe"), (1.5, con({**c(-5.0, -3, -3), **vientre(-6)}, 0.5, 1), "frena"), (1.8, {**c(), **vientre(), **nada, **quietas})],
         marcas={"golpe": 1.34}, ondas=0.2, mirada=0.3)
     f.gesto("encaja", [(0, {}), (0.05, {**c(-1.8, 2.4, 5, 0, 3), **firmes(-1.8, 5, 3), **abre(16, 8), "abdomen": (-12, 7, 0)}, "frena"), (0.18, {**c(0.5, -0.5, -2, 0, -1), **firmes(0.5, -2, -1), "abdomen": (5, -3, 0), **abre(-3)}), (0.36, {**c(), **firmes(), "abdomen": (0, 0, 0), **abre(0)})], suma=True)
     # Cae de bruces, intenta levantarse y se vuelca de lado: las patas de abajo quedan tendidas y las de arriba se le cierran. No llega a darse la vuelta porque panza arriba no le daría la luz.
