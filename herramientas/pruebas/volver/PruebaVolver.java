@@ -137,7 +137,7 @@ public final class PruebaVolver implements ModInitializer {
 		));
 	}
 
-	/** @param que «sin», «con» o «tactil» para una sola forma de jugar, y detrás, si se quiere, cómo empieza la raíz o, para repartirlas entre varios servidores, qué parte: «2/3» */
+	/** @param que «sin», «con» o «tactil» para una sola forma de jugar, y detrás, si se quiere, cómo empieza la raíz o, para repartirlas entre varios servidores, qué parte: «2/3». «toca ivy@2» no pulsa más de dos botones seguidos */
 	private static int empezar(CommandSourceStack fuente, String que) {
 		if (trabajando) {
 			return 0;
@@ -172,6 +172,8 @@ public final class PruebaVolver implements ModInitializer {
 	private final MinecraftServer servidor = CalvosCraft.servidor();
 	private final Modo modo;
 	private final String solo;
+	/** Cuántos botones seguidos se pulsan como mucho desde la entrada: «toca ivy@2». Sin ese dato, todos. */
+	private final int hondo;
 	private final PrintWriter salida;
 	private ServerPlayer j;
 	private EmbeddedChannel red;
@@ -193,7 +195,9 @@ public final class PruebaVolver implements ModInitializer {
 
 	private PruebaVolver(Modo modo, String solo, PrintWriter salida) {
 		this.modo = modo;
-		this.solo = solo;
+		String[] partes = solo.split("@", 2);
+		this.solo = partes[0];
+		this.hondo = partes.length > 1 ? Integer.parseInt(partes[1]) : Integer.MAX_VALUE;
 		this.salida = salida;
 	}
 
@@ -778,7 +782,20 @@ public final class PruebaVolver implements ModInitializer {
 		for (Object quien : ((Map<?, ?>) f.get(null)).keySet()) {
 			l.add(new Raiz("toca vecino " + quien, q -> MenuMisiones.abrir(q, (String) quien)));
 		}
-		l.add(new Raiz("toca tumba", q -> MenuTumba.abrir(q, tumba(q), false, false)));
+		l.add(new Raiz("toca tumba", q -> MenuTumba.abrir(q, tumba(q, 0), false, false)));
+		l.add(new Raiz("toca tumba lejos", q -> MenuTumba.abrir(q, tumba(q, 300), false, false)));
+		l.add(new Raiz("toca taller", q -> {
+			gastado(q);
+			MenuTaller.abrir(q);
+		}));
+		l.add(new Raiz("toca buzon", q -> {
+			paquetes(q);
+			MenuBuzon.abrir(q);
+		}));
+		l.add(new Raiz("toca cartel", q -> {
+			buscados(q);
+			MenuSeBusca.abrir(q);
+		}));
 		l.add(new Raiz("toca base suya", q -> MenuBase.base(q, bases(q).getFirst())));
 		l.add(new Raiz("toca torreta", q -> {
 			Bases.Base b = bases(q).getFirst();
@@ -789,16 +806,128 @@ public final class PruebaVolver implements ModInitializer {
 			MenuBase.todas(q);
 		}));
 		l.add(new Raiz("toca base ajena", q -> Pirateo.menu(q, bases(q).getFirst())));
+		l.add(new Raiz("toca botin", PruebaVolver::botin));
 	}
 
-	/** Una tumba con de todo, junto a quien la abre. */
-	private static Grave tumba(ServerPlayer j) {
+	/** Lo que lleva alguien que juega de verdad: gastado, casi roto, nuevo y con encantamientos. */
+	private static void gastado(ServerPlayer j) {
+		List<ItemStack> lleva = List.of(new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.BOW), new ItemStack(Items.NETHERITE_AXE), new ItemStack(Items.SHEARS));
+		var encantos = j.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+		lleva.get(0).setDamageValue(900);
+		lleva.get(0).enchant(encantos.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 3);
+		lleva.get(0).enchant(encantos.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING), 3);
+		lleva.get(1).setDamageValue(240);
+		lleva.get(3).setDamageValue(200);
+		for (int i = 0; i < lleva.size(); i++) {
+			j.getInventory().setItem(i, lleva.get(i));
+		}
+		ItemStack peto = new ItemStack(Items.DIAMOND_CHESTPLATE);
+		peto.setDamageValue(300);
+		peto.enchant(encantos.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.PROTECTION), 4);
+		j.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, peto);
+	}
+
+	private static UUID conocido(String nombre) {
+		UUID id = UUID.nameUUIDFromBytes(("OfflinePlayer:" + nombre).getBytes(StandardCharsets.UTF_8));
+		Parcelas.recordar(id, nombre);
+		return id;
+	}
+
+	/** Dos paquetes por recoger, de dos jugadores. */
+	private static void paquetes(ServerPlayer j) {
+		try {
+			Field f = Paqueteria.class.getDeclaredField("datos");
+			f.setAccessible(true);
+			Field g = f.get(null).getClass().getDeclaredField("paquetes");
+			g.setAccessible(true);
+			@SuppressWarnings("unchecked")
+			List<Paqueteria.Paquete> todos = (List<Paqueteria.Paquete>) g.get(f.get(null));
+			todos.removeIf(p -> p.para.equals(j.getUUID()));
+			Method poner = Paqueteria.Objeto.class.getDeclaredMethod("poner", ItemStack.class);
+			poner.setAccessible(true);
+			List<List<ItemStack>> van = List.of(List.of(new ItemStack(Items.DIAMOND, 12), new ItemStack(Items.GOLDEN_APPLE, 3), new ItemStack(Items.OAK_LOG, 64)), List.of(new ItemStack(Items.DIAMOND_SWORD)));
+			for (int i = 0; i < van.size(); i++) {
+				Paqueteria.Paquete p = new Paqueteria.Paquete();
+				p.numero = 900 + i;
+				p.de = conocido(i == 0 ? "Amiga_Uno" : "Amigo_Dos");
+				p.para = j.getUUID();
+				p.enviado = System.currentTimeMillis() - 7_200_000L * (i + 1);
+				for (ItemStack que : van.get(i)) {
+					Paqueteria.Objeto o = new Paqueteria.Objeto();
+					o.cuantos = que.getCount();
+					poner.invoke(o, que);
+					p.objetos.add(o);
+				}
+				todos.add(p);
+			}
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Dos a los que se busca: a uno, pagado entre tres; a otro, por poco. */
+	private static void buscados(ServerPlayer j) {
+		List<UUID> quienes = List.of(conocido("Amiga_Uno"), conocido("Amigo_Dos"), conocido("Tercera_Persona"));
+		for (int i = 0; i < 2; i++) {
+			SeBusca.Cartel c = new SeBusca.Cartel();
+			c.ofertas.add(new SeBusca.Oferta(quienes.get(1 - i), i == 0 ? 500 : 50, Economia.hoy() - 2));
+			if (i == 0) {
+				c.ofertas.add(new SeBusca.Oferta(quienes.get(2), 200, Economia.hoy()));
+				c.ofertas.add(new SeBusca.Oferta(j.getUUID(), 200, Economia.hoy()));
+			}
+			Parcelas.cambiar(quienes.get(i), cuenta -> cuenta.cartel = c);
+		}
+	}
+
+	/** El cofre de una base que se acaba de piratear. */
+	private static void botin(ServerPlayer j) {
+		try {
+			Bases.Base b = bases(j).getFirst();
+			Field f = Pirateo.class.getDeclaredField("ASALTOS");
+			f.setAccessible(true);
+			var nuevo = Class.forName(Pirateo.class.getName() + "$Asalto").getDeclaredConstructor();
+			nuevo.setAccessible(true);
+			Object a = nuevo.newInstance();
+			for (var par : Map.of("pirata", j.getUUID(), "nombre", "Hugo", "hasta", j.level().getServer().getTickCount() + 2_000_000).entrySet()) {
+				Field g = a.getClass().getDeclaredField(par.getKey());
+				g.setAccessible(true);
+				g.set(a, par.getValue());
+			}
+			@SuppressWarnings("unchecked")
+			Map<Bases.Base, Object> todos = (Map<Bases.Base, Object>) f.get(null);
+			todos.clear();
+			todos.put(b, a);
+			var sitio = j.blockPosition().above(6);
+			j.level().setBlockAndUpdate(sitio, net.minecraft.world.level.block.Blocks.BARREL.defaultBlockState());
+			var cofre = (net.minecraft.world.Container) j.level().getBlockEntity(sitio);
+			ItemStack caja = new ItemStack(Items.SHULKER_BOX);
+			caja.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5))));
+			List<ItemStack> hay = List.of(new ItemStack(Items.DIAMOND, 12), new ItemStack(Items.IRON_INGOT, 64), new ItemStack(Items.GOLDEN_APPLE, 3), new ItemStack(Items.DIAMOND_SWORD), caja, new ItemStack(Items.BREAD, 20), new ItemStack(Items.ENDER_PEARL, 7));
+			for (int i = 0; i < hay.size(); i++) {
+				cofre.setItem(i * 2, hay.get(i));
+			}
+			var abre = Class.forName(Pirateo.class.getName() + "$Saqueo").getDeclaredConstructors()[0];
+			abre.setAccessible(true);
+			Botonera.mostrar(j, "Elige el botín", (id, inventario) -> {
+				try {
+					return (Botonera) abre.newInstance(id, inventario, j, b, sitio);
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** Una tumba con de todo, a esa distancia de quien la abre. */
+	private static Grave tumba(ServerPlayer j, int lejos) {
 		List<PositionedItemStack> cosas = new ArrayList<>();
 		List<ItemStack> lleva = List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.BREAD, 24), new ItemStack(Items.OAK_LOG, 64), new ItemStack(Items.TORCH, 40), new ItemStack(Items.IRON_CHESTPLATE));
 		for (int i = 0; i < lleva.size(); i++) {
 			cosas.add(new PositionedItemStack(lleva.get(i), i == 4 ? 38 : i * 7, VanillaInventoryMask.INSTANCE, null, Set.of()));
 		}
-		Grave g = Grave.createBlock(j, j.level().dimension().identifier(), j.blockPosition(), 120, Component.literal("se ha caído"), List.of(), cosas, 0);
+		Grave g = Grave.createBlock(j, j.level().dimension().identifier(), j.blockPosition().east(lejos), 120, Component.literal("se ha caído"), List.of(), cosas, 0);
 		GraveManager.INSTANCE.add(g);
 		return g;
 	}
@@ -919,6 +1048,9 @@ public final class PruebaVolver implements ModInitializer {
 	}
 
 	/** Cada formulario distinto, una vez: cuentan sus botones y lo que se lee, sin las cifras. */
+	/** Cuántos van guardados desde que se abrió el servidor: así varias pruebas seguidas no se pisan. */
+	private static int numero;
+
 	private void guardar(String camino) {
 		if (this.modo != Modo.TACTIL || this.delante == null || this.formulario == null || !this.guardados.add(igualar(new Gson().toJson(this.formulario)))) {
 			return;
@@ -927,7 +1059,7 @@ public final class PruebaVolver implements ModInitializer {
 		f.putAll(this.formulario);
 		try {
 			Path carpeta = Files.createDirectories(Path.of("formularios"));
-			Files.writeString(carpeta.resolve(String.format("%04d.json", this.guardados.size())), new Gson().toJson(f), StandardCharsets.UTF_8);
+			Files.writeString(carpeta.resolve(String.format("%04d.json", ++numero)), new Gson().toJson(f), StandardCharsets.UTF_8);
 		} catch (java.io.IOException e) {
 			throw new java.io.UncheckedIOException(e);
 		}
@@ -968,7 +1100,9 @@ public final class PruebaVolver implements ModInitializer {
 			// En Bedrock cada receta es una ventana con su título: son miles iguales, y con unas pocas basta.
 			boolean receta = this.modo == Modo.TACTIL && w.sitio.contains("figura-recetas");
 			if (nuevo.pasos.size() < HONDO && vistas.add(w.firma()) && porSitio.merge(receta ? "recetas" : igualar(w.sitio), 1, Integer::sum) <= (receta ? RECETAS : POR_SITIO)) {
-				cola.add(nuevo);
+				if (nuevo.pasos.size() < this.hondo) {
+					cola.add(nuevo);
+				}
 			}
 		}
 	}

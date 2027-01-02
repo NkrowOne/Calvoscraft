@@ -251,14 +251,19 @@ def elegido(k):
     return {"binding_type": "view", "source_control_name": f"calvos_art_{k}", "source_property_name": "#toggle_state", "target_property_name": "#visible"}
 
 
+#: Los que no llevan nada debajo del nombre: su dibujo, mayor, y los dos más centrados.
+SOLO = f"(({papel_} = 'd') or ({papel_} = 'i'))"
+
+
 def articulo():
     """Lo que se ve de él encima del interruptor. Los de papel «d» no tienen ficha: avisan al servidor."""
     return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
         DEL_BOTON,
         {"directo": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = 'd')")], "layer": 3, "controls": [
             {"boton@common.button": tocar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")}]}},
-        {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
-        {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 34), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center")},
+        *(pieza for cual, suyo, tam, y in (("", f"(not {SOLO})", 28, 4), ("_solo", SOLO, 36, 10)) for pieza in (
+            {f"ver{cual}": {"type": "panel", "size": ["100%", tam], **en("top_middle", 0, y), "bindings": [vista(suyo)], "layer": 4, "controls": [{"dibujo": dibujo(tam)}]}},
+            {f"nombre{cual}": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, y + tam + 2), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center", bindings=[vista(texto_, "#text"), vista(suyo)])})),
         *etiqueta("a", "etiqueta_precio", ORO), *etiqueta("r", "etiqueta_precio", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
     ]}
 
@@ -310,14 +315,20 @@ def tienda():
     filas = -(-ARTICULOS // COLUMNAS)
     return {
         "calvos_tienda": marco("tienda", ["96%", "96%"], [464, 266], [
-            {"pestanas": pestanas(6)},
-            {"estantes": con_scroll("server_form.calvos_estantes", ["60%", "100% - 23px"], **en("bottom_left"))},
-            {"sin_nada": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["60% - 10px", "100% - 23px"], **en("bottom_left"), "controls": [
-                {"aviso": si_hay([
-                    {"dibujo": dibujo(44, **en("center", 0, -26), alpha=0.55)},
-                    {"letras": letra(texto_, CLARO, 0.9, anchor_from="center", anchor_to="top_middle", offset=[0, 4], size=["70%", "default"], text_alignment="center", line_padding=2)},
-                ], size=["100%", "100%"], collection_index=ESTANTE_VACIO)}]}},
-            {"fichas": {"type": "panel", "size": ["40% - 4px", "100% - 23px"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
+            # Sin pestañas, su fila no se ve ni ocupa sitio: lo demás llega hasta la cabecera.
+            {"todo": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%"], "collection_name": "form_buttons", "controls": [
+                {"dato": {**DEL_BOTON["dato"], "collection_index": 0}},
+                {"fila": {"type": "panel", "size": ["100%", 23], "visible": False, "bindings": [vista(HAY)], "controls": [{"pestanas": pestanas(6)}]}},
+                {"resto": {"type": "panel", "size": ["100%", "fill"], "controls": [
+                    {"estantes": con_scroll("server_form.calvos_estantes", ["60%", "100%"], **en("bottom_left"))},
+                    {"sin_nada": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["60% - 10px", "100%"], **en("bottom_left"), "controls": [
+                        {"aviso": si_hay([
+                            {"dibujo": dibujo(44, **en("center", 0, -26), alpha=0.55)},
+                            {"letras": letra(texto_, CLARO, 0.9, anchor_from="center", anchor_to="top_middle", offset=[0, 4], size=["70%", "default"], text_alignment="center", line_padding=2)},
+                        ], size=["100%", "100%"], collection_index=ESTANTE_VACIO)}]}},
+                    {"fichas": {"type": "panel", "size": ["40% - 4px", "100%"], **en("bottom_right"), "controls": [ficha(k) for k in range(-1, ARTICULOS)]}},
+                ]}},
+            ]}},
         ], toldo=True, arriba=[volver(SALIDA)]),
         "calvos_estantes": en_filas(76, filas, lambda f: (puesto(f * COLUMNAS), [casilla(k) for k in range(f * COLUMNAS, (f + 1) * COLUMNAS)])),
         "calvos_articulo": articulo(), "calvos_pestana": pestana(), **piezas_de_ficha(), "calvos_boton": boton_de_color(), "calvos_boton_menor": boton_de_color(0.8),

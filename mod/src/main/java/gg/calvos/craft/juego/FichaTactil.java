@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,9 +25,10 @@ record FichaTactil(ItemStack ver, String nombre, List<Component> que, String bot
 	/** «7 Daño de ataque», como lo escribe el juego. */
 	private static final Pattern CIFRA = Pattern.compile("^([+-]?\\d[\\d.,]*%?) (\\p{L}.*)$");
 
-	/** Lo que Java enseña al pasar por encima: encantamientos, efectos, daño, protección y lo que lleva dentro. */
+	/** Lo que Java enseña al pasar por encima: encantamientos, efectos, daño, protección y lo que lleva dentro. Sin «Tintado», que lo pone el juego a cuanto tiene color, también de fábrica. */
 	static List<Component> detalles(ServerPlayer j, ItemStack i) {
-		List<Component> l = i.getTooltipLines(Item.TooltipContext.of(j.level()), j, TooltipFlag.NORMAL).stream().skip(1).filter(c -> !Formularios.sinColor(Formularios.texto(j, c)).isBlank()).toList();
+		List<Component> l = i.getTooltipLines(Item.TooltipContext.of(j.level()), j, TooltipFlag.NORMAL).stream().skip(1)
+			.filter(c -> !(c.getContents() instanceof TranslatableContents t && t.getKey().equals("item.dyed")) && !Formularios.sinColor(Formularios.texto(j, c)).isBlank()).toList();
 		return l.size() <= LINEAS ? l : l.subList(0, LINEAS);
 	}
 

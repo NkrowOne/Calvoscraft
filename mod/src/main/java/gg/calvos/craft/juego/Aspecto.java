@@ -535,7 +535,7 @@ final class Aspecto {
 			l.set(SALIDA, this.volver);
 		}
 		if (this.ventana.equals("tienda")) {
-			l.set(ESTANTE_VACIO, this.sinNada);
+			l.set(ESTANTE_VACIO, this.puestos.isEmpty() ? this.sinNada : VACIO);
 			for (int n = 0; n < 2 + ACCIONES; n++) {
 				l.add(this.entrada == null ? VACIO : this.entrada.get(n));
 			}

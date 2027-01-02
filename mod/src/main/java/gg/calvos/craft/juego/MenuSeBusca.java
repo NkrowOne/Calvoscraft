@@ -157,6 +157,7 @@ final class MenuSeBusca extends Compras {
 				que.add(linea("&7Nadie ofrece todavía una recompensa."));
 			} else {
 				long dias = dias(id);
+				que.add(linea("&7Recompensa: &e¤" + Texto.numero(cobra)));
 				que.add(linea("&f" + pagan + (dias > 1 ? " Caduca en " + dias + " días." : dias == 1 ? " Caduca mañana." : " Caduca hoy.")));
 			}
 			que.add(linea(yo ? "&7Eres tú: ten cuidado fuera de la ciudad." : "&7Quien le gane un combate fuera de la ciudad cobra la recompensa."));
