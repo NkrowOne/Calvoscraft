@@ -4,10 +4,10 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Pildoras.Pildora;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Mano;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -17,15 +17,14 @@ import net.minecraft.util.ARGB;
 
 /**
  * Lo que se ve al tocar con {@link Solista}, flotando sobre el juego y sin ventana: la voz del instrumento es una luz que sube y baja con el ratón y deja una estela;
- * las notas de la melodía, o de la canción, llegan por la derecha y se llenan de color mientras suenan ({@link Pildoras}).
- * Arriba y abajo se mide en semitonos, con las alturas como en MIDI.
+ * las notas de la melodía, o de la canción, llegan por la derecha y se llenan de color mientras suenan ({@link Pildoras}). Mientras se toca no hay más texto que el nombre de la nota.
+ * Cada nota tiene su línea, y todas están a la misma distancia. Las alturas van como en MIDI.
  */
 final class Partitura {
 	private static final float ANCHO = 660, NOTAS = 150, ORILLA = 110;
-	/** Lo que se deja a cada lado para los puntos y la racha de una canción, y lo que queda debajo mientras suena. */
-	private static final float LADOS = 140, BORDE = 36;
-	/** Lo que hay debajo, en puntos de la interfaz: los objetos, la vida, la armadura y la línea de avisos. */
+	/** Lo que hay debajo, en puntos de la interfaz: los objetos, la vida, la armadura y la línea de avisos. Y lo que se deja con la cámara de concierto, que los quita. */
 	private static final int SUELO = 78;
+	private static final float BORDE = 36;
 	/** Lo que corre la estela, en unidades por segundo, lo que se recuerda y lo que tarda en irse, en milésimas. */
 	private static final float CORRE = 84, CORRE_TEMA = 112;
 	private static final int RECUERDA = 3600, SE_VE = 5000, SE_VA = 700, CALLADO = 800;
@@ -64,10 +63,12 @@ final class Partitura {
 	private static int iba = -1;
 	private static boolean salta;
 	private static float salpicado;
-	/** En una canción: cuánto se ha quitado lo que sobra de la pantalla, cuánto ha subido el título por la cámara de concierto y cuánto se ve la partitura, que al acabar se va. */
+	/** En una canción: cuánto se ha quitado lo que sobra de la pantalla; con la cámara de concierto, cuánto ha subido el título y ha bajado la partitura; y cuánto se ve ella, que al acabar se va. */
 	private static float escena, arriba, puesto = 1;
-	/** Lo que se ve de la escala: la altura que queda en medio, lo que sube cada semitono y entre cuáles se reparten los colores. */
-	private static float centro = -1, sube = 9, grave = 60, aguda = 84;
+	/** Las notas que tienen línea, de grave a aguda. */
+	private static int[] filas = {60, 62};
+	/** Lo que se ve de ellas, contando por líneas: la que queda en medio y entre cuáles se reparten los colores. Y lo que sube cada una. */
+	private static float centro = -1, grave, aguda = 1, sube = 15;
 
 	private Partitura() {
 	}
@@ -77,7 +78,7 @@ final class Partitura {
 		return alfa > .3F;
 	}
 
-	/** Si está en medio de una canción: sobran los objetos, la vida y el chat. */
+	/** Si sobran los objetos, la vida y el chat: con la cámara de concierto y al enseñar cómo ha ido. Si se toca desde los ojos, se sigue viendo todo. */
 	static boolean enEscena() {
 		return escena > .5F;
 	}
@@ -141,8 +142,13 @@ final class Partitura {
 		return clave.equals("bocina") ? "La pera se ha vaciado. Suelta el clic para que se llene." : "Te has quedado sin aire. Suelta el clic para respirar.";
 	}
 
+	/** En qué línea cae una altura: entre dos notas, a la parte del camino que lleva recorrida. */
+	private static float fila(float altura) {
+		return Mano.lugar(filas, altura);
+	}
+
 	private static int color(float altura) {
-		return Luces.color((altura - grave) / Math.max(1, aguda - grave));
+		return Luces.color((fila(altura) - grave) / Math.max(1, aguda - grave));
 	}
 
 	/** Lo que no está en su ficha: al principio, qué más se puede hacer; después, solo en silencio, cómo se cambia. */
@@ -182,7 +188,7 @@ final class Partitura {
 		antes = ahora;
 		Solista.Vista v = Solista.vista();
 		boolean cancion = v != null && v.tema() != null, anda = cancion && Actuacion.anda(), acaba = cancion && terminada > 0 && ahora - terminada < Repaso.SE_VE;
-		escena = cancion ? acerca(escena, anda || acaba ? 1 : 0, dt, 6) : 0;
+		escena = cancion ? acerca(escena, acaba || anda && Plano.deConcierto() ? 1 : 0, dt, 6) : 0;
 		if (v == null || Minecraft.getInstance().gui.screen() != null) {
 			alfa = 0;
 			return;
@@ -199,7 +205,9 @@ final class Partitura {
 		// Al acabar una canción, la partitura se va y quedan quien toca y cómo le ha ido.
 		puesto = acerca(puesto, acaba ? 0 : 1, dt, 5);
 		p.alfa = alfa * puesto;
-		float w = Math.min(ANCHO, p.ancho - 16 - (cancion ? 2 * LADOS : 0)), izq = (p.ancho - w) / 2, der = izq + w, cima = p.alto - SUELO / p.unidad() * (1 - escena) - BORDE * escena - NOTAS;
+		// Con la cámara de concierto, el título va arriba y la partitura baja: en medio está quien toca.
+		arriba = cancion ? acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
+		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, cima = p.alto - SUELO / p.unidad() * (1 - arriba) - BORDE * arriba - NOTAS;
 		encuadrar(v, dt);
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		p.velo(izq - 40, cima - 40, w + 80, NOTAS + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
@@ -216,10 +224,9 @@ final class Partitura {
 		if (v.melodia() != null) {
 			melodia(p, v, cima, izq, der, cy, dt, ahora);
 		} else if (cancion) {
-			Puntuacion.arder(anda, dt);
 			tema(p, v, cima, izq, der, cy, ahora);
 		}
-		estela(p, ahora, cima, izq, cancion ? Puntuacion.llama() : 0);
+		estela(p, ahora, cima, izq);
 		anillos(p, ahora, cima);
 		chispas(p, v, cy, suyo, dt);
 
@@ -232,10 +239,6 @@ final class Partitura {
 		p.imagenDe("escena/brillo", linea - cerca / 2F, cy - cerca / 2F, cerca, Luces.opaco(Luces.claro(suyo, .5F), .5F + .5F * brilla));
 		p.caja(linea - r, cy - r, 2 * r, 2 * r, r, Luces.opaco(Luces.claro(suyo, .35F + .6F * brilla), .85F + .15F * brilla));
 		nombres(p, v, cima, cy - r - 8);
-		if (anda) {
-			Puntuacion.dibuja(p, izq + 10, der - 10, cima + NOTAS / 2, ahora, dt);
-			Puntuacion.juicio(p, linea, cy - r - 30, true, ahora);
-		}
 		p.alfa = alfa;
 		rotulos(p, v, cancion, anda, cima, ahora, dt);
 		p.fin();
@@ -246,13 +249,8 @@ final class Partitura {
 		long hace = ahora - terminada;
 		boolean callado = cancion ? !anda : !v.suena() && v.quieta() > CALLADO, fiesta = v.completa() && hace < Luces.FIESTA * 1000;
 		String dice = !cancion || Solista.ALIENTO.cortado() ? indicacion(v, callado) : v.completa() && hace < Repaso.TERMINA ? "" : Actuacion.indicacion();
-		// Con la cámara de concierto, arriba: en medio está quien toca.
-		arriba = cancion ? acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
 		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
 		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, cancion && v.completa() ? Repaso.indicacion(p) : base, dt);
-		if (anda) {
-			Puntuacion.aviso(p, medio, base - 15, ahora);
-		}
 		if (v.completa() && cancion) {
 			Repaso.dibuja(p, hace / 1000F);
 		} else if (v.completa()) {
@@ -265,25 +263,35 @@ final class Partitura {
 	}
 
 	private static float alto(float altura, float arriba) {
-		return arriba + NOTAS / 2 - (altura - centro) * sube;
+		return arriba + NOTAS / 2 - (fila(altura) - centro) * sube;
 	}
 
 	/** Enseña la parte que hace falta: en una melodía, sus notas; al tocar libre, las que quedan cerca, y sigue a la luz si se aleja. */
 	private static void encuadrar(Solista.Vista v, float dt) {
-		float cada = 8.6F, medio = centro < 0 ? v.altura() : centro;
-		grave = v.escala()[0];
-		aguda = v.escala()[v.escala().length - 1];
+		filas = v.escala();
+		float lugar = fila(v.altura()), cada = 15, medio = centro < 0 ? lugar : centro;
+		grave = 0;
+		aguda = filas.length - 1;
 		if (v.melodia() != null) {
-			int[] notas = IntStream.iterate(0, i -> i < v.melodia().pasos().length, i -> i + 2).map(i -> v.melodia().pasos()[i]).filter(n -> n != Timbre.SILENCIO).map(n -> v.timbre().desde() + n).sorted().toArray();
-			grave = notas[0];
-			aguda = notas[notas.length - 1];
+			float baja = aguda, alta = 0;
+			int[] pasos = v.melodia().pasos();
+			for (int i = 0; i < pasos.length; i += 2) {
+				if (pasos[i] != Timbre.SILENCIO) {
+					float suya = fila(v.timbre().desde() + pasos[i]);
+					baja = Math.min(baja, suya);
+					alta = Math.max(alta, suya);
+				}
+			}
+			grave = baja;
+			aguda = alta;
+			medio = (baja + alta) / 2;
+			cada = Math.clamp(NOTAS / (alta - baja + 2.4F), 9, 18);
+		} else if (v.tema() != null) {
+			medio = aguda / 2;
+			cada = Math.clamp(NOTAS / (aguda + 2), 9, 24);
 		}
-		if (v.melodia() != null || v.tema() != null) {
-			medio = (grave + aguda) / 2;
-			cada = Math.clamp(NOTAS / (aguda - grave + 3.5F), 5, 13);
-		}
-		float cabe = NOTAS / 2 / cada - 2;
-		medio = Math.clamp(medio, v.altura() - cabe, v.altura() + cabe);
+		float cabe = NOTAS / 2 / cada - 1.2F;
+		medio = Math.clamp(medio, lugar - cabe, lugar + cabe);
 		centro = centro < 0 ? medio : centro + (medio - centro) * Math.min(1, dt * 6);
 		sube = alfa < .1F ? cada : sube + (cada - sube) * Math.min(1, dt * 6);
 	}
@@ -291,18 +299,19 @@ final class Partitura {
 	/** En una melodía, el de la nota que suena. Al tocar libre, también los de sus vecinas, que pasan junto a la luz. */
 	private static void nombres(Pintor p, Solista.Vista v, float arriba, float encima) {
 		boolean llegan = v.melodia() != null || v.tema() != null;
-		for (int n : v.escala()) {
-			float cerca = Luces.suave(1 - Math.abs(n - v.altura()) / 4.6F);
-			if (llegan ? n != v.nota() : cerca < .05F) {
+		float lugar = fila(v.altura());
+		int esta = Math.clamp(Math.round(lugar), 0, filas.length - 1);
+		for (int i = 0; i < filas.length; i++) {
+			float cerca = Luces.suave(1 - Math.abs(i - lugar) / 2.7F), y = alto(filas[i], arriba);
+			if (llegan ? i != esta : cerca < .05F) {
 				continue;
 			}
-			String t = Timbre.nombre(n);
-			int c = Luces.claro(color(n), .6F);
+			String t = Timbre.nombre(filas[i]);
+			int c = Luces.claro(color(filas[i]), .6F);
 			if (llegan) {
 				Luces.flota(p, "gruesa_13", t, linea - p.mide("gruesa_13", t) / 2F, encima, c, .6F + .4F * brilla);
 			} else {
-				boolean esta = n == v.nota();
-				Luces.flota(p, esta ? "gruesa_15" : "gruesa_10", t, linea + 22, alto(n, arriba) + (esta ? 5 : 3.5F), c, (esta ? .75F + .25F * brilla : .75F * cerca) * dentro(alto(n, arriba), arriba));
+				Luces.flota(p, i == esta ? "gruesa_15" : "gruesa_10", t, linea + 22, y + (i == esta ? 5 : 3.5F), c, (i == esta ? .75F + .25F * brilla : .75F * cerca) * dentro(y, arriba));
 			}
 		}
 	}
@@ -321,8 +330,10 @@ final class Partitura {
 	private static void lineas(Pintor p, Solista.Vista v, float izq, float der, float arriba) {
 		float[] x = new float[TRAMOS + 1], y = new float[TRAMOS + 1], grosor = new float[TRAMOS + 1];
 		int[] color = new int[TRAMOS + 1];
-		for (int n : v.escala()) {
-			float cerca = Luces.suave(1 - Math.abs(n - v.altura()) / 2.6F) * (.45F + .55F * brilla), tenue = Math.floorMod(n, 12) == 0 ? .2F : .085F, cy = p.encajar(alto(n, arriba)) + .5F, ve = dentro(cy, arriba);
+		float lugar = fila(v.altura());
+		for (int i = 0; i < filas.length; i++) {
+			int n = filas[i];
+			float cerca = Luces.suave(1 - Math.abs(i - lugar) / 1.5F) * (.45F + .55F * brilla), tenue = Math.floorMod(n, 12) == 0 ? .2F : .085F, cy = p.encajar(alto(n, arriba)) + .5F, ve = dentro(cy, arriba);
 			if (ve < .02F) {
 				continue;
 			}
@@ -337,8 +348,8 @@ final class Partitura {
 		}
 	}
 
-	/** Lo que ha sonado, de ahora hacia la izquierda, como la cola de un cometa: cada nota, un trozo, y solo si se resbala de una a otra van unidas. @param llama cuánto se dora, por ir en lo más alto */
-	private static void estela(Pintor p, long ahora, float arriba, float izq, float llama) {
+	/** Lo que ha sonado, de ahora hacia la izquierda, como la cola de un cometa: cada nota, un trozo, y solo si se resbala de una a otra van unidas. */
+	private static void estela(Pintor p, long ahora, float arriba, float izq) {
 		for (int k = 0; k < cuantos && donde(k, ahora) > izq; k++) {
 			int i = Math.floorMod(ultimo - k, PUNTOS), z = k;
 			if (FUERZA[i] <= 0) {
@@ -347,7 +358,7 @@ final class Partitura {
 			while (z + 1 < cuantos && donde(z + 1, ahora) > izq && FUERZA[Math.floorMod(ultimo - z - 1, PUNTOS)] > 0 && unidas(Math.floorMod(ultimo - z, PUNTOS), Math.floorMod(ultimo - z - 1, PUNTOS))) {
 				z++;
 			}
-			trozo(p, k, z, ahora, arriba, izq, llama);
+			trozo(p, k, z, ahora, arriba, izq);
 			k = z;
 		}
 	}
@@ -355,11 +366,6 @@ final class Partitura {
 	/** Si entre esos dos puntos de la estela no hay hueco: son de la misma nota, o resbala de una a otra. */
 	private static boolean unidas(int i, int j) {
 		return CUAL[i] == CUAL[j] || RESBALA[i] || RESBALA[j];
-	}
-
-	/** El color de la estela a esa altura. */
-	private static int tinte(float altura, float llama) {
-		return ARGB.srgbLerp(.75F * llama, color(altura), Luces.ORO);
 	}
 
 	/** Por dónde va ya lo que se apuntó hace k veces. */
@@ -373,11 +379,11 @@ final class Partitura {
 	}
 
 	/** Una nota de la estela, de lo más nuevo a lo más viejo: como ha sonado, y con las puntas redondas. La que suena ahora llega hasta la luz. */
-	private static void trozo(Pintor p, int nuevo, int viejo, long ahora, float arriba, float izq, float llama) {
+	private static void trozo(Pintor p, int nuevo, int viejo, long ahora, float arriba, float izq) {
 		float fin = nuevo == 0 ? linea : donde(nuevo, ahora) - (Float.isNaN(POR[Math.floorMod(ultimo - nuevo, PUNTOS)]) ? HUECO : DENTRO), empieza = Math.min(fin - 2, donde(viejo, ahora) + HUECO), r = Math.min(4, (fin - empieza) / 2);
 		int van = 0, i = Math.floorMod(ultimo - nuevo, PUNTOS), j = Math.floorMod(ultimo - viejo, PUNTOS);
 		for (int c = 0; nuevo > 0 && c < PUNTA.length; c++) {
-			van = punto(van, fin - PUNTA[c] * r, alto(DONDE[i], arriba), FUERZA[i], PUNTA[c], izq, tinte(DONDE[i], llama));
+			van = punto(van, fin - PUNTA[c] * r, alto(DONDE[i], arriba), FUERZA[i], PUNTA[c], izq, color(DONDE[i]));
 		}
 		for (int k = nuevo; k <= viejo; k++) {
 			float x = k == 0 ? linea : donde(k, ahora);
@@ -389,12 +395,12 @@ final class Partitura {
 				float va = (float) q / trozos, xx = x + (sigue - x) * va, s = SACUDE[m] + (SACUDE[m2] - SACUDE[m]) * va;
 				if (xx > empieza + r && (nuevo == 0 || xx < fin - r)) {
 					float onda = ONDA * s * (float) Math.sin(2 * Math.PI * VECES * (ahora / 1000.0 - (linea - xx) / corre));
-					van = punto(van, xx, alto(DONDE[m] + onda, arriba), FUERZA[m], 1, izq, tinte(DONDE[m], llama));
+					van = punto(van, xx, alto(DONDE[m] + onda, arriba), FUERZA[m], 1, izq, color(DONDE[m]));
 				}
 			}
 		}
 		for (int c = PUNTA.length - 1; c >= 0; c--) {
-			van = punto(van, empieza + PUNTA[c] * r, alto(DONDE[j], arriba), FUERZA[j], PUNTA[c], izq, tinte(DONDE[j], llama));
+			van = punto(van, empieza + PUNTA[c] * r, alto(DONDE[j], arriba), FUERZA[j], PUNTA[c], izq, color(DONDE[j]));
 		}
 		p.luz(X, Y, HALO, LUZ, van);
 		p.cinta(X, Y, CUERPO, COLOR, van);
@@ -454,10 +460,11 @@ final class Partitura {
 			toca = i == sigue && !v.completa() ? l.size() : toca;
 			l.add(new Pildora(x, w, alto(n, arriba), color(n)));
 		}
-		notas(p, l, toca, 60, izq, der, cy, ahora);
+		float h = grosor(false);
+		notas(p, l, toca, 60, h, izq, der, cy, ahora);
 		if (v.empezada() || v.completa()) {
 			// La que espera aún no se llena, aunque asome por detrás de la luz.
-			tocado(p, l, izq - 20, avanza && toca >= 0 ? Math.min(linea, l.get(toca).x()) : linea, izq, der);
+			Pildoras.tocado(p, l, h, izq - 20, avanza && toca >= 0 ? Math.min(linea, l.get(toca).x()) : linea, izq, der);
 		}
 	}
 
@@ -499,7 +506,7 @@ final class Partitura {
 		List<Pildora> l = new ArrayList<>();
 		int toca = -1, desde = -1, fin = Math.round((pos + 200) / Actuacion.MARCA);
 		for (int i = 0; i < t.cuantas(); i++) {
-			float x = linea + (t.empieza(i) - pos) / 1000 * corre, w = Math.max(grosor(), (t.acaba(i) - t.empieza(i)) / 1000F * corre - 3);
+			float x = linea + (t.empieza(i) - pos) / 1000 * corre, w = Math.max(grosor(true), (t.acaba(i) - t.empieza(i)) / 1000F * corre - 2);
 			if (x > der) {
 				break;
 			}
@@ -509,41 +516,39 @@ final class Partitura {
 			toca = i == Actuacion.van() && Actuacion.anda() ? l.size() : toca;
 			l.add(new Pildora(x, w, alto(Actuacion.nota(i), arriba), color(Actuacion.nota(i)), t.curva(i, 0, t.dura()) < 0 ? null : new Cinta(t, i, pos, arriba)));
 		}
-		notas(p, l, toca, 90, izq, der, cy, ahora);
+		float h = grosor(true);
+		notas(p, l, toca, 90, h, izq, der, cy, ahora);
 		// Lo que ha sonado bien, a trozos.
 		for (int k = Math.round((pos + (izq - linea) * 1000 / corre) / Actuacion.MARCA); k <= fin; k++) {
 			boolean bien = k < fin && Actuacion.bien(k);
 			if (bien && desde < 0) {
 				desde = k;
 			} else if (!bien && desde >= 0) {
-				tocado(p, l, linea + (desde * Actuacion.MARCA - pos) / 1000 * corre, linea + (k * Actuacion.MARCA - pos) / 1000 * corre, izq, der);
+				// Lo que suena ahora llega justo hasta la luz.
+				float hasta = (k * Actuacion.MARCA - pos) / 1000 * corre;
+				Pildoras.tocado(p, l, h, linea + (desde * Actuacion.MARCA - pos) / 1000 * corre, v.suena() && Math.abs(hasta) < 2 * Actuacion.MARCA * corre / 1000 ? linea : linea + hasta, izq, der);
 				desde = -1;
 			}
 		}
 	}
 
 	/** Lo que tiene de alto una nota. */
-	private static float grosor() {
-		return Math.clamp(sube * 1.25F, 9, 13);
+	private static float grosor(boolean cancion) {
+		return cancion ? Math.clamp(sube * .72F, 9, 15) : Math.clamp(sube, 8, 14);
 	}
 
 	/** Las que llegan. @param toca el lugar de la que toca ahora, o -1; @param lejos a qué distancia de la luz empieza a encenderse */
-	private static void notas(Pintor p, List<Pildora> l, int toca, float lejos, float izq, float der, float cy, long ahora) {
-		float h = grosor(), junto = toca < 0 ? 0 : Luces.suave(1 - (l.get(toca).x() - linea) / lejos);
+	private static void notas(Pintor p, List<Pildora> l, int toca, float lejos, float h, float izq, float der, float cy, long ahora) {
+		float junto = toca < 0 ? 0 : Luces.suave(1 - (l.get(toca).x() - linea) / lejos);
 		if (junto > 0) {
 			// La que toca ahora respira, y unas motas de luz van hacia ella.
 			Pildora b = l.get(toca);
-			float late = junto * (.35F + .35F * (.5F + .5F * (float) Math.sin(ahora / 210.0)));
+			float late = junto * (.35F + .35F * (.5F + .5F * (float) Math.sin(ahora / 210.0))), x = Math.clamp(linea, b.x(), b.fin());
 			Pildoras.respira(p, b, h, late, izq, der);
-			guia(p, cy, b.alto(Math.clamp(linea, b.x(), b.fin())), junto, b.color(Math.clamp(linea, b.x(), b.fin())), ahora);
+			guia(p, cy, b.alto(x), junto, b.color(x), ahora);
 		}
-		Pildoras.dibuja(p, l, h, izq, der);
+		Pildoras.dibuja(p, l, toca, junto, linea, h, izq, der);
 		Pildoras.hilos(p, l, h, linea, izq, der, ahora);
-	}
-
-	/** Se llena lo que ya se ha tocado de ellas, entre esos dos puntos. */
-	private static void tocado(Pintor p, List<Pildora> l, float desde, float hasta, float izq, float der) {
-		Pildoras.tocado(p, l, grosor(), desde, hasta, izq, der);
 	}
 
 	/** Las chispas de empezar bien una nota, a esa altura. */
@@ -554,7 +559,7 @@ final class Partitura {
 
 	/** De la luz a la nota que toca, si está lejos. */
 	private static void guia(Pintor p, float desde, float hasta, float cuanto, int color, long ahora) {
-		float lejos = Luces.suave((Math.abs(hasta - desde) / sube - 1.4F) / 2) * cuanto;
+		float lejos = Luces.suave((Math.abs(hasta - desde) / sube - .8F) / 1.2F) * cuanto;
 		if (lejos < .05F) {
 			return;
 		}

@@ -69,7 +69,7 @@ public final class Dedo {
 		} else {
 			this.espera = 0;
 		}
-		this.alumbra(altura, dt);
+		this.alumbra(suena ? this.nota + SE_VE * (altura - this.nota) : altura, dt);
 	}
 
 	/** Si ya puede sonar la primera nota: la mano ha llegado, o no se puede esperar más. */
@@ -82,7 +82,7 @@ public final class Dedo {
 		this.nota = this.vista = nota;
 		this.antes = altura;
 		this.corre = this.pronto = this.espera = this.hace = 0;
-		this.alumbra(altura, dt);
+		this.alumbra(nota + SE_VE * (altura - nota), dt);
 	}
 
 	/** Resbala con la mano, sin escalones. */
@@ -92,8 +92,8 @@ public final class Dedo {
 		this.luz = luz + (altura - luz) * (1 - (float) Math.exp(-dt / RESBALA));
 	}
 
-	private void alumbra(float altura, float dt) {
-		this.luz += (this.nota + SE_VE * (altura - this.nota) - this.luz) * (1 - (float) Math.exp(-dt / LLEGA));
+	private void alumbra(float adonde, float dt) {
+		this.luz += (adonde - this.luz) * (1 - (float) Math.exp(-dt / LLEGA));
 	}
 
 	/** La que suena. */
@@ -101,7 +101,7 @@ public final class Dedo {
 		return this.nota;
 	}
 
-	/** Dónde se dibuja: en la nota que suena, pero se nota hacia dónde va la mano. */
+	/** Dónde se dibuja: sin tocar, donde la mano; si no, en la nota que suena, pero se nota hacia dónde tira. */
 	public float luz() {
 		return this.luz;
 	}

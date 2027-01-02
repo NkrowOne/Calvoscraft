@@ -1245,11 +1245,6 @@ public final class Solista {
 		return avance.van() < pasos.length ? pasos[avance.van()] : melodia().pasos().length;
 	}
 
-	/** Si ya ha sonado desde que lo ha cogido. */
-	static boolean haTocado() {
-		return ultima > cogido;
-	}
-
 	/** Cuánto hace que no toca, en milésimas. */
 	static long quieta() {
 		return ahora() - Math.max(ultima, cogido);
