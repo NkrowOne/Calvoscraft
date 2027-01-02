@@ -979,7 +979,7 @@
 
 {"id": "auras", "tema": "conseguir un aura",
  "preguntas": ["cómo consigo auras", "cómo consigo un aura", "comprar un aura", "cuánto cuesta un aura", "qué auras hay", "cómo consigo las alas de luz", "quiero partículas a mi alrededor"],
- "respuesta": "Hay 18 auras, y cada una tiene su forma. Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Auras. Doce se compran ahí, desde 1000 monedas; cinco salen en la Calvomática, y la última es del rango más alto. En combate y al agacharte se ocultan."},
+ "respuesta": "Escribe \"/perfil\", entra en «Progreso» y «Mi colección» y abre Auras. De las 18, doce se compran ahí, desde 1000 monedas; cinco salen en la Calvomática y una es del último rango."},
 
 {"id": "titulo", "tema": "conseguir un título",
  "preguntas": ["cómo consigo un título", "comprar un título", "cómo pongo algo junto a mi nombre", "título en el chat", "cuánto cuesta un título"],
