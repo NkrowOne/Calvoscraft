@@ -186,23 +186,45 @@ def cabeza_rota():
 
 
 def haz(modo):
-    """La luz del foco: cuatro láminas que se cruzan, con un barrido de rayas que se pierde al alejarse."""
+    """El rayo del foco: un hilo claro, con un resplandor fino alrededor, que se pierde al alejarse."""
     l = Liso(2, "todos")
     c = np.array(luz(modo)["c"], float)
-    cerca, lejos, r0, r1 = 7.0, HAZ, 2.3, 6.2
-    largo = lejos - cerca
+    cerca, lejos = 6.9, HAZ
 
-    def pinta(a, b, P):
-        t = np.clip((-P[..., 2] - cerca) / largo, 0, 1)
-        r = np.hypot(P[..., 0], P[..., 1]) / (r0 + (r1 - r0) * t)
-        alfa = np.clip(1 - r, 0, 1) ** 0.6 * (1 - t) ** 1.1 * (0.85 + 0.15 * np.cos(t * 34))
-        color = c * 0.75 + 255 * 0.25 * np.clip(1 - r * 1.5, 0, 1)[..., None]
-        return np.concatenate((np.clip(color, 0, 255), (alfa * 205)[..., None]), -1)
+    def pinta(fuerza, blanco):
+        def una(vuelta, t):
+            alfa = fuerza * (1 - t) ** 1.2
+            return np.concatenate((np.broadcast_to(c * (1 - blanco) + 255 * blanco, (*t.shape, 3)), alfa[..., None]), -1)
+        return una
 
     with l.en((0, 5.3, 0)):
-        for g in (0, 45, 90, 135):
-            with l.en(g=giro(z=g)):
-                l.hoja((0, 0, -(cerca + lejos) / 2), (0, 1, 0), 2 * r1, largo, dict(c=(0, 0, 0), luz=True), lambda a, b, P: pinta(a, b, P), None, (0, 0, -1))
+        for r, fuerza, blanco in HILOS:
+            for dentro in (False, True):
+                l.tronco((0, 0, -cerca), (0, 0, -lejos), r, r, dict(c=(0, 0, 0), luz=True), 16, "", pinta(fuerza, blanco), dentro=dentro, suave=False)
+    return l
+
+
+#: De fuera adentro: radio, cuánto tapa (de 0 a 255) y cuánto tira a blanco.
+HILOS = ((0.8, 42, 0), (0.48, 72, 0.25), (0.22, 235, 0.85))
+
+
+def aviso():
+    """La exclamación que sale encima del Centinela, o del hueco donde alguien intenta construir. Su suelo es la punta de abajo; la gira el juego hacia quien la mira."""
+    l = Liso(5, "todos")
+    punto = [(1.55 * math.cos(t), 1.6 + 1.55 * math.sin(t)) for t in np.radians(np.arange(16) * 22.5 + 11.25)]
+    palo = [(-1.05, 4.5), (-0.55, 4.05), (0.55, 4.05), (1.05, 4.5), (1.95, 11.1), (1.75, 11.9), (1.0, 12.4), (-1.0, 12.4), (-1.75, 11.9), (-1.95, 11.1)]
+    fuego = lambda x, y, P: (np.array((255, 92, 62)) + np.clip((P[..., 1:2] - 1) / 11, 0, 1) * np.array((0, 78, 30)))
+
+    def menor(anillo, d):
+        q = np.array(anillo)
+        m = q.mean(0)
+        medio = (q.max(0) - q.min(0)) / 2
+        return [tuple(m + (p - m) * (1 - d / medio)) for p in q]
+
+    for forma in (punto, palo):
+        l.plancha(forma, -0.75, 0.75, dict(c=(58, 16, 22), luz=True), bisel=0.3)
+        for s in (-1, 1):
+            l.plancha(menor(forma, 0.5), *sorted((s * 0.7, s * 1.05)), dict(c=(255, 96, 60), luz=True), pinta=fuego, sin="s" if s < 0 else "n", bisel=0.25)
     return l
 
 
@@ -210,7 +232,7 @@ def haz(modo):
 PIEZAS = {
     "atril": cuerpo, "atril_roto": lambda: apagado(cuerpo("roto")),
     "atril_cabeza": lambda: solo_cabeza("ronda"), "atril_cabeza_alerta": lambda: solo_cabeza("alerta"), "atril_cabeza_rota": cabeza_rota,
-    "atril_haz_cristal": lambda: haz("ronda"), "atril_haz_alerta_cristal": lambda: haz("alerta"),
+    "atril_haz_cristal": lambda: haz("ronda"), "atril_haz_alerta_cristal": lambda: haz("alerta"), "atril_aviso": aviso,
 }
 
 if __name__ == "__main__":
