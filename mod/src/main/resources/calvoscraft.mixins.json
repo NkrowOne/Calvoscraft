@@ -241,6 +241,8 @@
     "BedrockBloquesMixin",
     "BedrockBrujulaMixin",
     "BedrockDespedidaMixin",
+    "BedrockJefeMixin",
+    "BedrockLlegadaMixin",
     "BedrockMuerteMixin",
     "BedrockBloquesPropiosMixin",
     "BedrockObjetosMixin",
