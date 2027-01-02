@@ -15,8 +15,9 @@ import net.minecraft.server.level.ServerPlayer;
 public final class PosturaBedrock {
 	/** Lo pone la extensión de Geyser al arrancar; sin Geyser se queda vacío. */
 	public static volatile Avisador avisador;
-	/** Los que tienen postura, con los nombres del paquete. La percusión no: da sus golpes con el brazo. */
-	private static final Set<String> POSTURAS = Set.of("trompeta", "bocina", "saxofon", "gaita", "violin", "silbato", "guitarra", "electrica", "keytar");
+	/** Los que tienen postura, con los nombres del paquete. El piano no: se toca delante de él. */
+	private static final Set<String> POSTURAS = Set.of("trompeta", "bocina", "saxofon", "gaita", "violin", "silbato", "guitarra", "electrica", "keytar", "acordeon",
+		"tambor", "maracas", "pandereta", "triangulo", "castanuelas", "cencerro");
 	/** Lo que dura cada una y cada cuánto se repite a quien ya la ve, en tics; y desde cuántos bloques se ve. */
 	private static final int DURA = 80, REPITE = 50, CERCA = 48;
 	/** Lo que esperan los brazos antes de bajar: entre nota y nota siguen arriba. */
