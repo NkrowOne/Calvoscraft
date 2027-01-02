@@ -20,6 +20,8 @@ MARCAS = {k: v for k, v in MARCAS.items() if (GUI / f"titulo/juego_{k}.png").exi
 ANCHO, ALTO, PESTANA, TEXTO, FIGURA, ALZA = 226, 36, 12, 48, 42, 74
 #: Lo que el chat deja libre abajo: el rótulo y un poco de aire.
 OCUPA = ALZA + ALTO + PESTANA + 4
+#: De un cartel de arriba al siguiente: lo que mide el de dos renglones y un poco de aire.
+CARTEL = 34
 
 
 def dibujos():
@@ -47,6 +49,7 @@ def piezas():
         # El juego se salta un «not» delante de varias condiciones unidas: hay que negarlas una a una.
         ninguno, alguno = f"({ninguno} and {falta(marca)})", f"({alguno} or (not {falta(marca)}))"
     centro = {"anchor_from": "top_middle", "anchor_to": "top_middle"}
+    abajo = {"anchor_from": "bottom_middle", "anchor_to": "bottom_middle"}
     esquina = {"anchor_from": "top_left", "anchor_to": "top_left"}
     sombra = [{"requires": "(not $title_shadow)", "$show_shadow": False}, {"requires": "$title_shadow", "$show_shadow": True}]
     tarda = [{"requires": "$subtitle_initially_visible", "$anim_type": 1.0}, {"requires": "(not $subtitle_initially_visible)", "$anim_type": "@hud.anim_subtitle_text_alpha_in"}]
@@ -88,9 +91,11 @@ def piezas():
             {"calvos_titulo": {"type": "label", "text": "#text", "alpha": 0, "size": [1, 1], "localize": False, "bindings": [global_("#hud_title_text_string", "#text")]}},
             {"calvos_subtitulo": {"type": "label", "text": "#text", "alpha": 0, "size": [1, 1], "localize": False, "bindings": [global_("#hud_subtitle_text_string", "#text")]}},
             {"de_serie": de_serie}, {"rotulo": rotulo}]},
-        "boss_health_panel": {"type": "panel", "size": [182, 25], **centro, "$progress_bar_collection": "boss_bars", "bindings": [de_jefe("#bar_visible", "#visible")], "controls": [
-            {"fondo": {"type": "image", "texture": "textures/ui/calvos/barra_jefe", "size": ["100%cm + 16px", 22], "min_size": [150, 22], **centro, "layer": 1, "controls": [
-                {"boss_name": {"type": "label", "color": "$boss_name_text_color", "enable_profanity_filter": True, "text": "#bossName", **centro, "offset": [0, 4], "shadow": False, "layer": 1, "bindings": [de_jefe("#bossName", "#bossName")]}}]}},
-            {"carril": {"type": "image", "texture": "textures/ui/White", "color": [0.04, 0.07, 0.15], "size": [134, 3], **centro, "offset": [0, 15], "layer": 3}},
-            {"barra@common.filled_progress_bar_for_collections": {"texture": "textures/ui/White", "size": [134, 3], **centro, "offset": [0, 15], "layer": 4}}]},
+        # Un renglón o dos, según el texto (TextosGeyser.cartel): el cartel mide lo que su letra y el carril queda siempre a cuatro puntos del borde.
+        # Por delante del plano pequeño: si en una pantalla muy estrecha llegan a tocarse, la frase se lee entera.
+        "boss_health_panel": {"type": "panel", "size": [182, CARTEL], "layer": 30, **centro, "$progress_bar_collection": "boss_bars", "bindings": [de_jefe("#bar_visible", "#visible")], "controls": [
+            {"fondo": {"type": "image", "texture": "textures/ui/calvos/barra_jefe", "size": ["100%cm + 16px", "100%cm + 12px"], "min_size": [150, 22], **centro, "layer": 1, "controls": [
+                {"boss_name": {"type": "label", "color": "$boss_name_text_color", "enable_profanity_filter": True, "text": "#bossName", "text_alignment": "center", **centro, "offset": [0, 4], "shadow": False, "layer": 1, "bindings": [de_jefe("#bossName", "#bossName")]}},
+                {"carril": {"type": "image", "texture": "textures/ui/White", "color": [0.04, 0.07, 0.15], "size": [134, 3], **abajo, "offset": [0, -4], "layer": 3}},
+                {"barra@common.filled_progress_bar_for_collections": {"texture": "textures/ui/White", "size": [134, 3], **abajo, "offset": [0, -4], "layer": 4}}]}}]},
     }

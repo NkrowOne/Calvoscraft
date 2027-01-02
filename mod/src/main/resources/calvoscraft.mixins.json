@@ -241,6 +241,7 @@
     "BedrockBarraMixin",
     "BedrockBloquesMixin",
     "BedrockBrujulaMixin",
+    "BedrockCartelMixin",
     "BedrockDespedidaMixin",
     "BedrockJefeMixin",
     "BedrockListaMixin",

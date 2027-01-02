@@ -1,9 +1,16 @@
 package gg.calvos.craft.red;
 
-/** Los textos que Geyser pasa a Bedrock y allí se leen de otra manera. Los llaman BedrockMuerteMixin, BedrockBarraMixin y BedrockDespedidaMixin. */
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** Los textos que Geyser pasa a Bedrock y allí se leen de otra manera. Los llaman BedrockMuerteMixin, BedrockBarraMixin, BedrockCartelMixin y BedrockDespedidaMixin. */
 public final class TextosGeyser {
 	/** Lo que cabe en un renglón encima de la barra de objetos, en puntos de la letra de Bedrock. Con más, el juego deja suelta la última palabra. */
 	private static final int RENGLON = 188;
+	/** Lo que cabe en un renglón de los carteles de arriba sin llegar al plano pequeño, también en una pantalla estrecha, y lo más que puede medir cada uno de los dos. */
+	private static final int CARTEL = 196, CARTEL_MAYOR = 250;
+	/** Lo que separa el título de lo demás, con los colores que lleve alrededor: el punto medio o el guion que lo sustituye (Bedrock.tactil). */
+	private static final Pattern SEPARA = Pattern.compile("(?:§.)* (?:§.)*[·-](?:§.)* ");
 
 	private TextosGeyser() {
 	}
@@ -17,6 +24,18 @@ public final class TextosGeyser {
 		return sinColores(texto).replaceFirst("^[^\\p{L}\\p{N}_.]+", "");
 	}
 
+	/** Un cartel de arriba (misión, juego, jefe) largo, en dos renglones: el título y debajo lo que hay que hacer. En uno solo se metía debajo del plano pequeño. */
+	public static String cartel(String texto) {
+		if (texto == null || mide(texto) <= CARTEL || texto.indexOf('\n') >= 0) {
+			return texto;
+		}
+		Matcher m = SEPARA.matcher(texto);
+		if (m.find() && mide(texto.substring(m.end())) <= CARTEL_MAYOR) {
+			return texto.substring(0, m.start()) + "\n" + colores(texto.substring(0, m.end())) + texto.substring(m.end());
+		}
+		return partir(texto, Math.max(CARTEL_MAYOR, mide(texto) / 2 + 40));
+	}
+
 	/** Un aviso de encima de la barra de objetos que no cabe en un renglón, en dos: se parte por su punto medio o su punto y, si no tiene, por el espacio de la mitad. */
 	public static String barra(String texto) {
 		int largo = mide(texto);
@@ -28,12 +47,18 @@ public final class TextosGeyser {
 		if (corte > 0 && mide(texto.substring(0, corte)) <= RENGLON && mide(texto.substring(corte + 2)) <= RENGLON) {
 			return texto.substring(0, corte).replaceFirst("(?: |§.)+$", "") + "\n" + texto.substring(corte + 2);
 		}
+		return partir(texto, RENGLON);
+	}
+
+	/** Por el espacio que deja los dos renglones más parecidos, sin que ninguno pase de eso. */
+	private static String partir(String texto, int renglon) {
+		int largo = mide(texto);
 		int mejor = -1, diferencia = Integer.MAX_VALUE;
 		for (int i = texto.indexOf(' '); i > 0; i = texto.indexOf(' ', i + 1)) {
 			int antes = mide(texto.substring(0, i)), despues = largo - antes;
 			// Tras un punto o una coma se lee mejor, aunque un renglón quede algo más corto.
 			int d = Math.abs(antes - despues) - (".,:".indexOf(texto.charAt(i - 1)) >= 0 ? 90 : 0);
-			if (Math.max(antes, despues) <= RENGLON && d < diferencia) {
+			if (Math.max(antes, despues) <= renglon && d < diferencia) {
 				diferencia = d;
 				mejor = i;
 			}

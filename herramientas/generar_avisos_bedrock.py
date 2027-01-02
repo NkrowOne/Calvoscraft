@@ -10,6 +10,7 @@ import re
 from PIL import Image
 
 from generar_menus_bedrock import AZUL, AZUL2, BEDROCK, BLANCO, FINO, HONDO, P, PANEL, PANEL2, RAIZ, caja, dibujo
+from generar_rotulo_bedrock import CARTEL
 
 MANDA = (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/AvisosBedrock.java").read_text()
 MINIATURAS = RAIZ / "mod/src/main/resources/assets/calvoscraft/textures/gui/titulo"
@@ -17,9 +18,9 @@ PREFIJO = re.search(r'PREFIJO = "([^"]+)"', MANDA)[1]
 CAMPOS = {nombre: int(mide) for nombre, mide in re.findall(r"\b([A-Z_]+)\((\d+)\)", re.search(r"enum Campo \{(.*?);", MANDA, re.S)[1])}
 FIGURAS = re.findall(r'"(\w+)"', re.search(r"FIGURAS = Set\.of\((.*?)\);", MANDA, re.S)[1])
 #: En puntos del juego. ARRIBA deja libre la fila del hambre, que en un móvil está en esa esquina, y la barra de la misión, que casi siempre está; EFECTOS, los iconos de las pociones.
-ANCHO, MARGEN, DIBUJO, ARRIBA, EFECTOS = 212, 7, 32, 27, 26
+ANCHO, MARGEN, DIBUJO, ARRIBA, EFECTOS = 212, 7, 32, CARTEL + 2, 26
 #: Lo que bajan las tarjetas con la segunda barra de jefe y con la tercera: en una pantalla estrecha llegan hasta esta esquina.
-BARRAS = 25, 25
+BARRAS = CARTEL, CARTEL
 #: Lo que mide el dibujo, y con él la línea, en la tarjeta de un amigo que se ha conectado.
 FINA = 14
 #: Los colores de cliente/Tarjetas.java que no están en los menús.
