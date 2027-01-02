@@ -31,7 +31,7 @@ import net.minecraft.util.Util;
  * Aquí solo se colocan las fichas: se pagan al pulsar «Apostar», y lo que pasa en la mesa lo cuenta el servidor (juego/VentanaRuleta.java). La rueda y las fichas las dibuja herramientas/generar_ruleta.py.
  */
 public final class RuletaPropia extends Screen {
-	private static final int[] FICHAS = {10, 25, 50, 100};
+	static final int[] FICHAS = {10, 25, 50, 100};
 	/** Las cajas de debajo de las docenas, de izquierda a derecha, y lo que se lee en ellas. */
 	private static final int[] GRUPOS = {Tapete.BAJOS, Tapete.PAR, Tapete.ROJO, Tapete.NEGRO, Tapete.IMPAR, Tapete.ALTOS};
 	private static final String[] ROTULOS = {"1 a 18", "Par", "Rojo", "Negro", "Impar", "19 a 36"};
@@ -88,14 +88,15 @@ public final class RuletaPropia extends Screen {
 
 	private static void recibir(RuletaPayload m) {
 		Minecraft mc = Minecraft.getInstance();
-		if (m.que() == RuletaPayload.ABRE) {
-			mc.gui.setScreen(new RuletaPropia(m));
-		} else if (mc.gui.screen() instanceof RuletaPropia r) {
+		if (mc.gui.screen() instanceof RuletaPropia r) {
+			// Si llega dos veces que se abra, sigue la que hay: al cambiarla por otra, se le diría al servidor que se ha cerrado.
 			if (m.que() == RuletaPayload.CIERRA) {
 				r.onClose();
 			} else {
 				r.poner(m);
 			}
+		} else if (m.que() == RuletaPayload.ABRE) {
+			mc.gui.setScreen(new RuletaPropia(m));
 		}
 	}
 
@@ -307,12 +308,12 @@ public final class RuletaPropia extends Screen {
 	}
 
 	/** El centro de un texto, a lo ancho y a lo alto. */
-	private static void centro(Pintor p, String letra, String t, float x, float y, int color) {
+	static void centro(Pintor p, String letra, String t, float x, float y, int color) {
 		p.texto(letra, t, x - p.mide(letra, t) / 2F, medio(letra, y), color);
 	}
 
 	/** La línea en la que se apoya un texto para quedar centrado en esa altura. */
-	private static float medio(String letra, float y) {
+	static float medio(String letra, float y) {
 		return y + .355F * Integer.parseInt(letra.substring(letra.indexOf('_') + 1));
 	}
 
@@ -502,7 +503,7 @@ public final class RuletaPropia extends Screen {
 	}
 
 	/** Un trozo de circunferencia, desde arriba y en el sentido de las agujas del reloj. */
-	private static void anillo(Pintor p, float x, float y, float r, float cuanto, int color) {
+	static void anillo(Pintor p, float x, float y, float r, float cuanto, int color) {
 		int n = 2 + Math.round(70 * cuanto);
 		float[] ax = new float[n], ay = new float[n], grueso = new float[n];
 		int[] colores = new int[n];
@@ -653,7 +654,7 @@ public final class RuletaPropia extends Screen {
 	}
 
 	/** Una ficha, o unas cuantas si hacen falta varias para esa cantidad. @param sola la única que se dibuja, o 0 para las que hagan falta */
-	private static void ficha(Pintor p, float x, float y, float lado, int cuanto, int sola) {
+	static void ficha(Pintor p, float x, float y, float lado, int cuanto, int sola) {
 		int debajo = 0, mayor = 0, queda = cuanto;
 		for (int i = FICHAS.length - 1; i >= 0 && sola == 0; i--) {
 			if (queda >= FICHAS[i]) {

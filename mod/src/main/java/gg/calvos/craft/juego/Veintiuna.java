@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Las mesas de Veintiuna del Casino. Juegan hasta cinco a la vez contra el crupier: todos apuestan, se reparte, cada uno decide lo suyo al mismo tiempo y al final juega el crupier.
  * Las cartas del crupier se sacan al repartir, aunque se enseñen después: así, si alguien se marcha a mitad, su mano se resuelve como si se plantara.
- * Lo que se ve en la mesa está en {@link MesasCasino.Mesa}, y el menú, en {@link MenuVeintiuna}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
+ * Lo que se ve en la mesa está en {@link MesasCasino.Mesa}, y el menú, en {@link MenuVeintiuna} o, con el modpack, en {@link VentanaVeintiuna}. Lo que devuelve lo comprueba herramientas/pruebas/mesas.py.
  */
 final class Veintiuna {
 	static final int SE_PLANTA = 17, TOPE = 21;
@@ -57,6 +57,21 @@ final class Veintiuna {
 		boolean natural() {
 			return this.mano.size() == 2 && suma(this.mano) == TOPE;
 		}
+	}
+
+	/** Por dónde ve la mesa cada uno: su menú o, con el modpack, su ventana. */
+	interface Mirada {
+		ServerPlayer quien();
+
+		String frase();
+
+		/** Ha cambiado algo. @param importa si tiene que hacer algo */
+		void seguir(String frase, boolean importa);
+
+		void reloj();
+
+		/** Si se le espera. */
+		boolean atento();
 	}
 
 	private static final List<Partida> PARTIDAS = new ArrayList<>();
@@ -181,13 +196,25 @@ final class Veintiuna {
 			return l;
 		}
 
-		/** Quien tiene delante el menú de esta mesa. */
-		private List<MenuVeintiuna> menus() {
-			return MenuMesa.abiertos(MenuVeintiuna.class).stream().filter(m -> m.partida == this).toList();
+		/** Quien tiene delante esta mesa. */
+		private List<Mirada> miran() {
+			List<Mirada> l = new ArrayList<>(VentanaVeintiuna.de(this));
+			MenuMesa.abiertos(MenuVeintiuna.class).stream().filter(m -> m.partida == this).forEach(l::add);
+			return l;
 		}
 
 		private void avisar(String frase) {
-			this.menus().forEach(m -> m.seguir(frase, false));
+			this.miran().forEach(m -> m.seguir(frase, false));
+		}
+
+		/** Los tics que quedan para apostar o para decidir. */
+		int quedan() {
+			return this.fase == Fase.APUESTAS || this.fase == Fase.TURNO ? Math.max(0, this.t) : 0;
+		}
+
+		/** Si puede apostar ahora. @param mio el suyo, o null */
+		boolean admite(Puesto mio) {
+			return this.fase == Fase.LIBRE || this.fase == Fase.APUESTAS && mio == null || this.repite(mio);
 		}
 
 		// --- Lo que hace cada jugador ------------------------------------------------------------------------------------------------
@@ -238,12 +265,13 @@ final class Veintiuna {
 				this.t = ESPERA;
 			}
 			this.esperar();
+			VentanaVeintiuna.contar(this);
 			return null;
 		}
 
 		/** Con la apuesta de todos los que están mirando la mesa, no hay por qué esperar más. */
 		private void esperar() {
-			if (this.menus().stream().allMatch(m -> this.de(m.jugador.getUUID()) != null || !m.atento())) {
+			if (this.miran().stream().allMatch(m -> this.de(m.quien().getUUID()) != null || !m.atento())) {
 				this.t = Math.min(this.t, LISTOS);
 			}
 		}
@@ -301,9 +329,9 @@ final class Veintiuna {
 		}
 
 		private void avisarA(UUID quien, String frase) {
-			for (MenuVeintiuna m : this.menus()) {
-				boolean suya = m.jugador.getUUID().equals(quien);
-				m.seguir(suya ? frase : m.frase, suya && this.decide(m.jugador) != null);
+			for (Mirada m : this.miran()) {
+				boolean suya = m.quien().getUUID().equals(quien);
+				m.seguir(suya ? frase : m.frase(), suya && this.decide(m.quien()) != null);
 			}
 		}
 
@@ -319,6 +347,7 @@ final class Veintiuna {
 				if (this.sentados().isEmpty()) {
 					this.fase = Fase.LIBRE;
 				}
+				VentanaVeintiuna.contar(this);
 				return;
 			}
 			p.hecho = true;
@@ -375,6 +404,9 @@ final class Veintiuna {
 
 		private void tick() {
 			int n = this.t;
+			if (CalvosCraft.servidor().getTickCount() % 10 == this.cual % 10) {
+				VentanaVeintiuna.repasar(this);
+			}
 			switch (this.fase) {
 				case LIBRE -> {
 				}
@@ -382,7 +414,7 @@ final class Veintiuna {
 					if (--this.t <= 0) {
 						this.repartir();
 					} else if (n % 20 == 0) {
-						this.menus().forEach(m -> m.reloj());
+						this.miran().forEach(Mirada::reloj);
 					}
 				}
 				case REPARTO -> this.tickReparto(n);
@@ -392,7 +424,7 @@ final class Veintiuna {
 						this.fase = Fase.CRUPIER;
 						this.t = 0;
 					} else if (n % 20 == 0) {
-						this.menus().forEach(m -> m.reloj());
+						this.miran().forEach(Mirada::reloj);
 						if (n <= 100) {
 							this.sentados().stream().filter(p -> !p.hecho).forEach(p -> this.sonar(p.quien, "reloj", 0.4F, 1, SoundEvents.NOTE_BLOCK_HAT.value()));
 						}
@@ -424,7 +456,7 @@ final class Veintiuna {
 					this.pintarCrupier();
 				}
 				this.sonar(null, "carta", 0.7F, 1 + 0.06F * (paso % 3 - 1), SoundEvents.BOOK_PAGE_TURN);
-				this.menus().forEach(m -> m.seguir(m.frase, false));
+				this.miran().forEach(m -> m.seguir(m.frase(), false));
 				return;
 			}
 			l.forEach(p -> p.hecho |= p.natural());
@@ -433,8 +465,8 @@ final class Veintiuna {
 			this.fase = suya ? Fase.CRUPIER : Fase.TURNO;
 			this.t = suya ? 0 : DECIDE;
 			if (!suya) {
-				for (MenuVeintiuna m : this.menus()) {
-					Puesto p = this.de(m.jugador.getUUID());
+				for (Mirada m : this.miran()) {
+					Puesto p = this.de(m.quien().getUUID());
 					m.seguir(p == null ? "Ronda en juego. Mira y aprende." : p.hecho ? "Veintiuna de salida. Qué suerte tienes." : "Tienes " + suma(p.mano) + ". ¿Otra carta?", p != null && !p.hecho);
 				}
 			}
@@ -480,12 +512,12 @@ final class Veintiuna {
 				this.sonar(p.quien, gana > 0 ? p.natural() ? "natural" : "gana" : gana == 0 ? "empate" : "pierde", 0.9F, 1, gana > 0 ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_BASS.value());
 				Casino.premio(p.quien, JUEGO, gana, donde, this.mesa.rumbo());
 				ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(p.quien);
-				if (j != null && MenuMesa.de(j, MenuVeintiuna.class) == null) {
+				if (j != null && MenuMesa.de(j, MenuVeintiuna.class) == null && !VentanaVeintiuna.abierta(j.getUUID())) {
 					j.sendSystemMessage(Texto.de(gana > 0 ? "&aGanas &e¤" + gana + " &aen la Veintiuna" : gana == 0 ? "&fEmpate: recuperas tus &e¤" + p.apuesta : "&7Gana " + this.quien()), true);
 				}
 			}
-			for (MenuVeintiuna m : this.menus()) {
-				Puesto p = this.de(m.jugador.getUUID());
+			for (Mirada m : this.miran()) {
+				Puesto p = this.de(m.quien().getUUID());
 				m.seguir(p == null ? "Ronda terminada. Enseguida empieza otra." : p.recibe > p.apuesta ? p.natural() ? "Veintiuna. Aquí tienes, y no te acostumbres." : "Tuya es. Disfrútala, que dura poco." : p.recibe == p.apuesta ? "Empate. Nadie se ha hecho daño." : "La casa gana. A mí no me mires así.", p != null);
 			}
 		}

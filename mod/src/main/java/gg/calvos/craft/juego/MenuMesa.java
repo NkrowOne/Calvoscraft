@@ -56,6 +56,7 @@ abstract class MenuMesa extends Botonera {
 		ULTIMA.remove(id);
 		EN_LISTA.remove(id);
 		MesaRuleta.olvidar(id);
+		VentanaVeintiuna.olvidar(id);
 	}
 
 	static void abrir(ServerPlayer j, BiFunction<Integer, Inventory, MenuMesa> crear) {
@@ -80,7 +81,7 @@ abstract class MenuMesa extends Botonera {
 	}
 
 	/** Si se le espera: en Bedrock no se sabe si ha cerrado la lista, así que solo un rato. */
-	protected final boolean atento() {
+	public final boolean atento() {
 		return !this.tactil || System.currentTimeMillis() - this.visto < RATO;
 	}
 
@@ -121,7 +122,7 @@ abstract class MenuMesa extends Botonera {
 	}
 
 	/** Lo mismo, porque ha cambiado algo en la mesa. En Bedrock se cerraría la lista que esté leyendo para abrir otra: solo si tiene que hacer algo. */
-	final void seguir(String frase, boolean importa) {
+	public final void seguir(String frase, boolean importa) {
 		if (!this.tactil || importa) {
 			this.actualizar(frase);
 		} else {

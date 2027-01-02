@@ -185,6 +185,11 @@ final class Pintor {
 		this.g.pose().scale(cuanto);
 	}
 
+	/** Lo siguiente, más estrecho: una carta que se gira. Dentro de un {@link #girar}. */
+	void estrechar(float cuanto) {
+		this.g.pose().scale(cuanto, 1);
+	}
+
 	void soltar() {
 		this.g.pose().popMatrix();
 	}

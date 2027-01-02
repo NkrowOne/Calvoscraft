@@ -14,8 +14,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 
-/** La mesa de Veintiuna vista por un jugador: las cartas del crupier, las suyas y lo que puede hacer. Las reglas están en {@link Veintiuna}. */
-final class MenuVeintiuna extends MenuMesa {
+/** La mesa de Veintiuna vista por un jugador: las cartas del crupier, las suyas y lo que puede hacer. Las reglas están en {@link Veintiuna}. Con el modpack, en su lugar se abre {@link VentanaVeintiuna}. */
+final class MenuVeintiuna extends MenuMesa implements Veintiuna.Mirada {
 	/** Dónde van las cartas en el tapete: entre qué dos líneas, lo que mide una y lo que avanza cada una, que es menos cuando no caben. */
 	private static final int CENTRO = 88, DESDE = 40, HASTA = 130, NAIPE = 26, PASO = 17;
 
@@ -24,12 +24,28 @@ final class MenuVeintiuna extends MenuMesa {
 	private MenuVeintiuna(int id, Inventory inventario, ServerPlayer j, Partida partida) {
 		super(id, inventario, j);
 		this.partida = partida;
-		this.frase = partida.fase == Fase.LIBRE || partida.fase == Fase.APUESTAS ? "Haz tu apuesta y reparto." : "Ronda en juego. Mira y aprende.";
+		this.frase = saludo(partida);
 		this.colocar();
 	}
 
+	static String saludo(Partida partida) {
+		return partida.fase == Fase.LIBRE || partida.fase == Fase.APUESTAS ? "Haz tu apuesta y reparto." : "Ronda en juego. Mira y aprende.";
+	}
+
 	static void abrir(ServerPlayer j, Partida partida) {
-		abrir(j, (id, inventario) -> new MenuVeintiuna(id, inventario, j, partida));
+		if (!VentanaVeintiuna.abrir(j, partida)) {
+			abrir(j, (id, inventario) -> new MenuVeintiuna(id, inventario, j, partida));
+		}
+	}
+
+	@Override
+	public ServerPlayer quien() {
+		return this.jugador;
+	}
+
+	@Override
+	public String frase() {
+		return this.frase;
 	}
 
 	private Puesto mio() {
@@ -42,10 +58,11 @@ final class MenuVeintiuna extends MenuMesa {
 	}
 
 	private boolean admite() {
-		return this.partida.fase == Fase.LIBRE || this.partida.fase == Fase.APUESTAS && this.mio() == null || this.partida.repite(this.mio());
+		return this.partida.admite(this.mio());
 	}
 
-	void reloj() {
+	@Override
+	public void reloj() {
 		if (!this.tactil) {
 			this.reloj(1, 8, this.partida.segundos());
 			this.broadcastChanges();
