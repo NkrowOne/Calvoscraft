@@ -50,6 +50,7 @@ import net.minecraft.world.phys.Vec3;
  * Con el modpack, el juego de cada jugador hace sonar el suyo al instante y cuenta cada gesto (cliente/Solista y cliente/TecladoMusical); aquí se comprueba y se reparte a quienes están cerca.
  * Sin él, la nota es la altura a la que se mira: dura mientras se mantiene pulsado, y al mover la vista se liga con la siguiente. En una guitarra, es un acorde.
  * En la percusión, cada clic es un golpe, y mientras se mantiene pulsado siguen sonando. En Bedrock, cada toque es una nota corta, un acorde o un golpe: su juego no avisa al soltar.
+ * Quien juega con los dedos tiene teclas en la pantalla ({@link Teclas}).
  */
 final class Concierto {
 	private static final float VOLUMEN = 1.6F;
@@ -110,6 +111,8 @@ final class Concierto {
 	}
 
 	private static final Map<UUID, Musico> MUSICOS = new HashMap<>();
+	/** Cuándo empezó el último tic, en milésimas. */
+	private static int empezo;
 	/** A quién se avisa de cada nota que da un jugador. */
 	private static final List<BiConsumer<ServerPlayer, String>> OYEN = new ArrayList<>();
 
@@ -138,10 +141,15 @@ final class Concierto {
 		return (int) (System.nanoTime() / 1_000_000);
 	}
 
+	/** El reloj de los tics, con lo que va de este: quien toca con las teclas no espera al siguiente. */
+	private static int justo() {
+		return ahora() * 50 + Math.clamp(milesimas() - empezo, 0, 49);
+	}
+
 	/** Si ha muerto tocando, o nada más dejar de tocar, el instrumento acaba desafinando ({@link Desafina}). */
 	private static void morir(ServerPlayer j) {
 		Musico v = MUSICOS.get(j.getUUID());
-		if (v == null || !v.propia && !v.vista || v.n < 0 && ahora() - v.visto > AUN_TOCA) {
+		if (v == null || !v.propia && !v.vista && !Teclas.puestas(j) || v.n < 0 && ahora() - v.visto > AUN_TOCA) {
 			return;
 		}
 		callar(j);
@@ -203,8 +211,8 @@ final class Concierto {
 	}
 
 	/** Los que se consiguieron cuando se tocaban de otra manera se ponen al día al usarlos. */
-	private static void ponerAlDia(ItemStack i) {
-		ItemStack nuevo = Feria.objeto(Feria.de(i));
+	private static void ponerAlDia(ServerPlayer j, ItemStack i) {
+		ItemStack nuevo = Feria.objeto(Feria.de(i), j);
 		copiar(i, nuevo, DataComponents.USE_EFFECTS);
 		copiar(i, nuevo, DataComponents.CONSUMABLE);
 		copiar(i, nuevo, DataComponents.LORE);
@@ -226,7 +234,7 @@ final class Concierto {
 				suyo(j, o.clave()).propia = true;
 				if (t.electronico()) {
 					InteractionHand mano = Feria.manoCon(j, o.clave());
-					ponerAlDia(j.getItemInHand(mano));
+					ponerAlDia(j, j.getItemInHand(mano));
 					j.startUsingItem(mano);
 				} else {
 					PianoDeCola.abrir(j);
@@ -236,7 +244,7 @@ final class Concierto {
 			return true;
 		}
 		Musico v = suyo(j, o.clave());
-		ponerAlDia(j.getItemInHand(Feria.manoCon(j, o.clave())));
+		ponerAlDia(j, j.getItemInHand(Feria.manoCon(j, o.clave())));
 		v.vista = true;
 		boolean toque = Bedrock.es(j), sigue = toque && ahora() - v.toco <= SEGUIDO;
 		v.toco = ahora();
@@ -273,16 +281,57 @@ final class Concierto {
 		sonar(j, v, List.of(new Gesto(0, Instrumento.NOTA, (byte) (dos ? Percusion.AMBOS : v.mano), FUERZA, (byte) 0)), ahora() * 50);
 	}
 
-	/** Al empezar la prueba de uno de teclas, se abre ya: los segundos cuentan. */
+	/** Al empezar la prueba de uno con teclas en la pantalla, salen ya: los segundos cuentan. */
 	static void ponerse(ServerPlayer j, Feria.Objeto o) {
 		Timbre t = Timbre.de(o.clave());
+		if (t != null) {
+			Teclas.abrir(j, o.clave());
+		}
 		if (t != null && t.manera() == Timbre.Manera.TECLAS && ServerPlayNetworking.canSend(j, GestosPayload.TYPE)) {
 			usar(j, o);
 		}
 	}
 
-	private static Gesto nota(int n) {
+	/** Un toque en las teclas de la pantalla. */
+	static void tecla(ServerPlayer j, String clave, List<Gesto> gestos) {
+		Timbre t = Timbre.de(clave);
+		boolean soplo = t.manera() == Timbre.Manera.SOPLO;
+		Musico v = musico(j, clave);
+		v.vista = false;
+		// La misma nota otra vez: se vuelve a dar.
+		sonar(j, v, soplo && v.n == gestos.getFirst().n() ? Stream.concat(Stream.of(calla(LENGUA)), gestos.stream()).toList() : gestos, justo());
+		v.hasta = ahora() + (soplo ? TOQUE : RESUENA);
+	}
+
+	/** Levanta el dedo de una de las notas de un teclado. */
+	static void suelta(ServerPlayer j, String clave, int n) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v != null && v.clave.equals(clave)) {
+			sonar(j, v, List.of(new Gesto(0, Instrumento.SUELTA, (byte) n, (byte) 0, (byte) 0)), justo());
+		}
+	}
+
+	/** Lo que se pulsa o se golpea sigue sonando hasta que se apague o llegue otra nota. */
+	static void resuena(ServerPlayer j) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v != null && Timbre.de(v.clave).manera() != Timbre.Manera.SOPLO) {
+			v.hasta = ahora() + RESUENA;
+		}
+	}
+
+	/** Avisa de que alguien ha tocado una nota con las teclas de la pantalla. */
+	static void cuenta(ServerPlayer j, String clave) {
+		OYEN.forEach(o -> o.accept(j, clave));
+	}
+
+	static Gesto nota(int n) {
 		return new Gesto(0, Instrumento.NOTA, (byte) n, FUERZA, (byte) 0);
+	}
+
+	/** Esa nota en una guitarra, sola: en la cuerda más fina que la tenga. */
+	static Gesto cuerda(int n) {
+		int c = IntStream.iterate(5, x -> x - 1).limit(6).filter(x -> Cuerdas.nota(x, 0) <= n).findFirst().orElse(0);
+		return new Gesto(0, (byte) (Instrumento.CUERDA + c), (byte) n, FUERZA, (byte) 0);
 	}
 
 	private static Gesto calla(int hace) {
@@ -290,7 +339,7 @@ final class Concierto {
 	}
 
 	/** Las cuerdas de un rasgueo, de la más grave a la más aguda, con lo que se tarda en pasar de una a otra. */
-	private static List<Gesto> rasgueo(int[] trastes) {
+	static List<Gesto> rasgueo(int[] trastes) {
 		int[] suenan = IntStream.range(0, 6).filter(c -> trastes[c] != Cuerdas.MUDA).toArray();
 		return IntStream.range(0, suenan.length).mapToObj(k -> new Gesto((suenan.length - 1 - k) * ENTRE, (byte) (Instrumento.CUERDA + suenan[k]), (byte) Cuerdas.nota(suenan[k], trastes[suenan[k]]), FUERZA, (byte) 0)).toList();
 	}
@@ -304,8 +353,9 @@ final class Concierto {
 		return t.manera() == Timbre.Manera.CUERDAS ? rasgueo(acordes(t).get(elegido).trastes()) : List.of(nota(elegido));
 	}
 
-	/** Lo que elige con la altura a la que mira: una nota o, en una guitarra, el número de un acorde. */
-	private static int elige(ServerPlayer j, Timbre t, boolean dice) {
+	/** Lo que elige con la altura a la que mira: una nota o, en una guitarra, el número de un acorde. @param avisa si se escribe, salvo que lo pongan ya las teclas de la pantalla */
+	private static int elige(ServerPlayer j, Timbre t, boolean avisa) {
+		boolean dice = avisa && !Teclas.puestas(j);
 		if (t.manera() == Timbre.Manera.CUERDAS) {
 			List<Cuerdas.Acorde> l = acordes(t);
 			int cual = Feria.altura(j, l.size());
@@ -426,6 +476,30 @@ final class Concierto {
 		if (v == null) {
 			return true;
 		}
+		List<Gesto> gestos = gestos(v, clave, m, tic);
+		if (!gestos.isEmpty()) {
+			sonar(j, v, gestos, ahora() * 50);
+		}
+		int acaba = IntStream.range(0, m.pasos().length / 2).map(i -> m.pasos()[2 * i + 1]).sum();
+		if (tic < acaba && Timbre.de(clave).manera() == Timbre.Manera.TECLAS) {
+			v.hasta = ahora() + CLIC;
+		}
+		return tic >= acaba;
+	}
+
+	/** Quien toca con las teclas de la pantalla va por delante de la melodía: se suelta lo que acababa en esos tics y no empieza nada más. */
+	static void salta(ServerPlayer j, String clave, Timbre.Melodia m, int desde, int hasta) {
+		Musico v = MUSICOS.get(j.getUUID());
+		if (v != null && v.clave.equals(clave)) {
+			List<Gesto> gestos = IntStream.range(desde, hasta).boxed().flatMap(tic -> gestos(v, clave, m, tic).stream()).filter(g -> g.que() == Instrumento.SUELTA || g.que() == Instrumento.PEDAL).toList();
+			if (!gestos.isEmpty()) {
+				sonar(j, v, gestos, justo());
+			}
+		}
+	}
+
+	/** Lo que empieza y lo que acaba en ese tic de una melodía. */
+	private static List<Gesto> gestos(Musico v, String clave, Timbre.Melodia m, int tic) {
 		boolean teclas = Timbre.de(clave).manera() == Timbre.Manera.TECLAS;
 		List<Gesto> gestos = new ArrayList<>();
 		if (tic == 0 && m.baile() != null) {
@@ -465,13 +539,7 @@ final class Concierto {
 				gestos.addFirst(new Gesto(0, Instrumento.SUELTA, n, (byte) 0, (byte) 0));
 			}
 		}
-		if (!gestos.isEmpty()) {
-			sonar(j, v, gestos, ahora() * 50);
-		}
-		if (tic < t && teclas) {
-			v.hasta = ahora() + CLIC;
-		}
-		return tic >= t;
+		return gestos;
 	}
 
 	private static float volumen(ServerPlayer j) {
@@ -687,7 +755,7 @@ final class Concierto {
 		if (v.muestra == null && !v.vista && v.cae < 0 && !j.isUsingItem() && Feria.enMano(j, v.clave)) {
 			InteractionHand mano = Feria.manoCon(j, v.clave);
 			ItemStack i = j.getItemInHand(mano);
-			ponerAlDia(i);
+			ponerAlDia(j, i);
 			alzar(j, mano);
 		}
 	}
@@ -748,6 +816,7 @@ final class Concierto {
 
 	static void tick(MinecraftServer s) {
 		int ahora = ahora();
+		empezo = milesimas();
 		PianoDeCola.tick();
 		for (UUID id : MUSICOS.keySet().toArray(UUID[]::new)) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
