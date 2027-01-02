@@ -453,14 +453,14 @@ public final class Misiones {
 	private static Component dondeVerla(ServerPlayer j, Cometido m) {
 		String verla = m.recado() ? "verlo" : "verla";
 		if (AvisosBedrock.puede(j)) {
-			return Texto.de("&f. &eAgáchate y abre el inventario &fpara " + verla);
+			return Texto.de("&eAgáchate y abre el inventario &fpara " + verla);
 		}
 		return ServerPlayNetworking.canSend(j, ListaPayload.TYPE)
-			? Texto.de("&f. Pulsa ").append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" &fpara " + verla))
-			: Texto.de("&f. Escribe &e/perfil &fpara " + verla);
+			? Texto.de("&fPulsa ").append(Component.keybind("key.calvoscraft.perfil").withStyle(ChatFormatting.YELLOW)).append(Texto.de(" &fpara " + verla))
+			: Texto.de("&fEscribe &e/perfil &fpara " + verla);
 	}
 
-	/** Al hacer clic en un vecino que tiene una historia pendiente y no abre su menú, se dice qué falta. */
+	/** Al hacer clic en un vecino que tiene una historia pendiente y no abre su menú, se dice qué falta, debajo de lo que conteste. */
 	private static void explicar(ServerPlayer j, String quien, boolean conocido) {
 		UUID id = j.getUUID();
 		Cometido activo = enMarcha(id);
@@ -469,13 +469,13 @@ public final class Misiones {
 		}
 		if (activo != null) {
 			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
-			j.sendSystemMessage(Texto.de("&fTermina antes &e" + activo.nombre()).append(dondeVerla(j, activo)), true);
+			Vecinos.pie(j, Texto.de("&fTermina antes &e" + activo.nombre()), dondeVerla(j, activo));
 			Seguimiento.avisar(j);
 		} else if (quedanHoy(id) == 0) {
 			sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.5F, 1);
-			avisar(j, "&fHoy ya has completado " + TOPE + ". &e" + corto(quien) + " &fte espera mañana");
+			Vecinos.pie(j, Texto.de("&fHoy ya has completado " + TOPE), Texto.de("&e" + corto(quien) + " &fte espera mañana"));
 		} else if (!conocido) {
-			avisar(j, "&fHaz clic otra vez para ver qué necesita &e" + corto(quien));
+			Vecinos.pie(j, Texto.de("&eHaz clic otra vez &fpara ver qué necesita"));
 		}
 	}
 
@@ -645,7 +645,7 @@ public final class Misiones {
 		}
 		if (p != null && p.es("habla") && quien.equals(p.con)) {
 			if (parado(j)) {
-				avisar(j, "&fHabla primero con " + corto(v) + " para empezar");
+				Vecinos.pie(j, Texto.de("&fHabla primero con &e" + corto(v) + " &fpara empezar"));
 				return null;
 			}
 			hecho(j);

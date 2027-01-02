@@ -8,25 +8,48 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Lo que dice un personaje a quien le hace clic. Sale delante de él, justo debajo de la cara, igual en todos: encima de la cabeza lo taparían los toldos.
  * Se dibuja sobre los bloques, no pasa por el chat y solo lo ve ese jugador.
  */
 final class Bocadillo {
-	/** De lejos se amplía, para que siempre se lea igual de bien. */
-	private static final double TAMANO = 0.165, MENOR = 0.4, MAYOR = 0.75;
-	/** Hasta dónde llega por arriba, sin taparle la cara, y lo que se separa del cuerpo. */
-	private static final double BARBILLA = 1.34, DELANTE = 0.6;
+	/** Lo que mide por cada bloque que lo separa de quien lo lee: ocupa siempre lo mismo en la pantalla, y de cerca no se sale por abajo. */
+	private static final double TAMANO = 0.21, MENOR = 0.06, MAYOR = 0.75;
+	/** Hasta dónde llega por arriba, sin taparle la cara: de cerca, algo más, porque el cuerpo queda muy abajo. Y lo que se separa de él. */
+	private static final double BARBILLA = 1.27, DE_CERCA = 1.4, BAJA = 0.11, CARA_A_CARA = 1.3, DELANTE = 0.6;
+	/** Si quien lo lee se mueve más que esto, se vuelve a ajustar. Se mira cada pocos tics. */
+	private static final double SE_MUEVE = 0.25;
+	private static final int AJUSTE = 3;
 
 	/** @param globo ninguno en Bedrock, donde se lee en {@code aviso}, encima de la barra de objetos */
-	private record Vivo(String quien, ServerPlayer para, Globo globo, Component aviso, int hasta) {
+	private record Vivo(String quien, ServerPlayer para, Globo globo, Component aviso, int hasta, boolean conPie, Vec3 pies, Vec3[] visto) {
+		/** Lo pone delante de quien habla, a la altura y al tamaño que tocan desde donde se lee. */
+		void ajustar(ServerLevel nivel) {
+			Vec3 ojos = this.para.getEyePosition();
+			double dx = ojos.x - this.pies.x, dz = ojos.z - this.pies.z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+			double cerca = Math.min(DELANTE, lejos / 2), hasta = lejos - cerca;
+			double barbilla = this.pies.y + Math.clamp(DE_CERCA - BAJA * (lejos - CARA_A_CARA), BARBILLA, DE_CERCA);
+			this.globo.talla((float) Math.clamp(hasta * TAMANO, MENOR, MAYOR));
+			// En la línea que va de los ojos a la barbilla.
+			double x = this.pies.x + dx / lejos * cerca, y = ojos.y + (barbilla - ojos.y) * hasta / lejos - this.globo.alto(), z = this.pies.z + dz / lejos * cerca;
+			if (this.visto[0] == null) {
+				this.globo.poner(nivel, x, y, z);
+				this.globo.suavizar(AJUSTE);
+			} else {
+				this.globo.mover(x, y, z);
+			}
+			this.visto[0] = ojos;
+		}
+
 		void quitar() {
 			if (this.globo != null) {
 				this.globo.quitar();
@@ -44,6 +67,8 @@ final class Bocadillo {
 	/** Cuándo le habló cada personaje, y cuándo hizo clic por última vez. */
 	private static final Map<UUID, Map<String, Integer>> DICHO = new HashMap<>();
 	private static final Map<UUID, Integer> CLIC = new HashMap<>();
+	/** Lo que se le avisa a cada uno con lo próximo que le digan, en líneas. */
+	private static final Map<UUID, List<Component>> PIES = new HashMap<>();
 
 	private Bocadillo() {
 	}
@@ -67,7 +92,25 @@ final class Bocadillo {
 
 	static void olvidar(UUID id) {
 		DICHO.remove(id);
+		PIES.remove(id);
 		CLIC.remove(id);
+	}
+
+	/** Un aviso sobre lo que está a punto de decirle alguien. Va al final de su bocadillo: encima de la barra de objetos, uno taparía al otro. */
+	static void pie(ServerPlayer j, List<Component> lineas) {
+		PIES.put(j.getUUID(), lineas);
+	}
+
+	/** Si al final no le han dicho nada, el aviso sale encima de la barra, salvo que aún lo tenga delante en un bocadillo. */
+	static void soltarPie(ServerPlayer j) {
+		List<Component> pie = PIES.remove(j.getUUID());
+		if (pie != null && VIVOS.stream().noneMatch(v -> v.para == j && v.conPie)) {
+			MutableComponent todo = Component.empty();
+			for (Component l : pie) {
+				todo.append(todo.getSiblings().isEmpty() ? "" : ". ").append(l);
+			}
+			j.sendSystemMessage(todo, true);
+		}
 	}
 
 	/** @param x dónde tiene los pies quien habla */
@@ -75,19 +118,21 @@ final class Bocadillo {
 		callar(quien.id, para);
 		int ahora = nivel.getServer().getTickCount();
 		DICHO.computeIfAbsent(para.getUUID(), k -> new HashMap<>()).put(quien.id, ahora);
+		List<Component> pie = PIES.remove(para.getUUID());
+		boolean conPie = pie != null;
+		pie = conPie ? pie : List.of();
 		if (Adorno.esBedrock(para)) {
 			// Ahí el texto flotante se montaba con el que tuviera detrás. Encima de la barra solo cabe el último que habla.
 			VIVOS.removeIf(v -> v.para == para);
-			Component aviso = Component.empty().append(Component.literal(quien.nombre + "\n").withColor(quien.id.equals("ivy") ? 0xFF55FF : 0xFFFF55)).append(Component.literal(Bedrock.tactil(frase)));
+			MutableComponent aviso = Component.empty().append(Component.literal(quien.nombre + "\n").withColor(quien.id.equals("ivy") ? 0xFF55FF : 0xFFFF55)).append(Component.literal(Bedrock.tactil(frase)));
+			pie.forEach(l -> aviso.append("\n").append(Bedrock.tactil(l)));
 			para.sendOverlayMessage(aviso);
-			VIVOS.add(new Vivo(quien.id, para, null, aviso, ahora + duracion(frase)));
+			VIVOS.add(new Vivo(quien.id, para, null, aviso, ahora + duracion(frase), conPie, null, null));
 			return;
 		}
-		double dx = para.getX() - x, dz = para.getZ() - z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
-		double cerca = Math.min(DELANTE, lejos / 2);
-		Globo g = Globo.frase(nivel, frase, (float) Math.clamp(lejos * TAMANO, MENOR, MAYOR), j -> j == para);
-		g.poner(nivel, x + dx / lejos * cerca, y + BARBILLA - g.alto, z + dz / lejos * cerca);
-		VIVOS.add(new Vivo(quien.id, para, g, null, ahora + duracion(frase)));
+		Vivo v = new Vivo(quien.id, para, Globo.frase(nivel, frase, pie, j -> j == para), null, ahora + duracion(frase), conPie, new Vec3(x, y, z), new Vec3[1]);
+		v.ajustar(nivel);
+		VIVOS.add(v);
 	}
 
 	static void callar(String quien, ServerPlayer para) {
@@ -109,6 +154,9 @@ final class Bocadillo {
 			if (!sobra && v.aviso != null && (v.hasta - ahora) % REPITE_AVISO == 0) {
 				v.para.sendOverlayMessage(v.aviso);
 			}
+			if (!sobra && v.globo != null && ahora % AJUSTE == 0 && v.visto[0].distanceToSqr(v.para.getEyePosition()) > SE_MUEVE * SE_MUEVE) {
+				v.ajustar(v.para.level());
+			}
 			return sobra || v.globo != null && v.globo.quitado();
 		});
 	}
@@ -116,6 +164,7 @@ final class Bocadillo {
 	static void limpiar() {
 		VIVOS.clear();
 		DICHO.clear();
+		PIES.clear();
 		CLIC.clear();
 	}
 

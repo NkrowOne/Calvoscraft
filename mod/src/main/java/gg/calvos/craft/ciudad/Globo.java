@@ -35,6 +35,7 @@ public final class Globo {
 	private static final int NOMBRES = 27;
 	private static final int COLOR = 0x1E1A2C;
 	private static final int OPACO = 0xDC;
+	private static final float FONDO_DETRAS = -0.03F;
 	private static final int SUAVE = 0xB8;
 	/** En los avisos, el dibujo de la moneda, y lo que ocupa. */
 	private static final char MONEDA = '¤';
@@ -55,18 +56,20 @@ public final class Globo {
 	/** El de Bedrock, si está dibujado en su paquete: allí un letrero normal sale con el fondo negro, con otra letra y a través de las paredes. */
 	private FigurasBedrock.Ancla dibujado;
 	private float sube;
-	/** Lo que ocupa de alto, en bloques. */
-	final double alto;
+	/** Lo que ocupa de alto a tamaño 1, y a cuál está. */
+	private final double entero;
+	private float talla;
 
 	private Globo(ServerLevel nivel, List<String> lineas, Component texto, Component deBedrock, float tamano, float sube, boolean nombre, Predicate<ServerPlayer> ve, boolean sencillo) {
-		this.alto = (lineas.size() * 10 + 2 * MARGEN) * 0.025 * tamano;
+		this.entero = (lineas.size() * 10 + 2 * MARGEN) * 0.025;
+		this.talla = tamano;
 		int ancho = lineas.stream().mapToInt(Globo::medir).max().orElse(0) + 2 * A_LOS_LADOS;
 		int cual = Math.clamp((ancho - MINIMO + PASO - 1) / PASO, 0, ANCHOS - 1);
 		int fila = nombre && cual < NOMBRES ? 0 : Math.min(lineas.size(), LINEAS);
 		Component fondo = Component.literal(Character.toString(0xE000 + fila * 64 + cual)).setStyle(FUENTE);
 		Predicate<ServerPlayer> bien = j -> ve.test(j) && Adorno.conGraficos(j);
 		// El fondo, un pelo más lejos de quien mira, para que nunca tape las letras.
-		Adorno.Letrero detras = this.letrero(nivel, fondo, 0, bien, tamano, sube, -0.03F);
+		Adorno.Letrero detras = this.letrero(nivel, fondo, 0, bien, tamano, sube, FONDO_DETRAS);
 		detras.setTextOpacity((byte) (nombre ? SUAVE : OPACO));
 		this.letrero(nivel, conMonedas(texto, DIBUJO_MONEDA), 0, bien, tamano, sube, 0);
 		if (sencillo) {
@@ -110,11 +113,17 @@ public final class Globo {
 		return Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF);
 	}
 
-	/** Lo que alguien dice, repartido en líneas. */
-	static Globo frase(ServerLevel nivel, String frase, float tamano, Predicate<ServerPlayer> ve) {
+	/** Lo que alguien dice, repartido en líneas. @param pie las últimas, con sus colores */
+	static Globo frase(ServerLevel nivel, String frase, List<Component> pie, Predicate<ServerPlayer> ve) {
 		boolean sencillo = nivel.players().stream().anyMatch(j -> ve.test(j) && !Adorno.conGraficos(j));
 		List<String> lineas = partir(frase);
-		Globo g = new Globo(nivel, lineas, blanco(lineas), blanco(lineas), tamano, 0, false, ve, sencillo);
+		MutableComponent texto = Component.empty().append(blanco(lineas));
+		for (Component l : pie) {
+			texto.append("\n").append(l);
+			// De una tecla, aquí solo se sabe cómo se llama por dentro.
+			lineas.add(l.getString().replaceAll("key\\.[a-z.]+", "C"));
+		}
+		Globo g = new Globo(nivel, lineas, texto, texto, 1, 0, false, ve, sencillo);
 		return g.hasta(FRASE_SE_VE).despejado();
 	}
 
@@ -213,8 +222,27 @@ public final class Globo {
 		this.mover(e.getX(), e.getY() + cuanto, e.getZ());
 	}
 
+	/** Lo que ocupa de alto, en bloques. */
+	double alto() {
+		return this.entero * this.talla;
+	}
+
+	/** Cambia de tamaño sin separarse de su borde de abajo. El de Bedrock, no: está dibujado. */
+	void talla(float talla) {
+		if (talla != this.talla) {
+			this.talla = talla;
+			for (int i = 0; i < this.letreros.size(); i++) {
+				this.letreros.get(i).setTransformation(new Transformation(new Vector3f(0, this.sube, i == 0 ? FONDO_DETRAS : 0), null, new Vector3f(talla), null));
+			}
+		}
+	}
+
 	void suavizar(int tics) {
-		this.letreros.forEach(l -> l.setPosRotInterpolationDuration(tics));
+		this.letreros.forEach(l -> {
+			l.setPosRotInterpolationDuration(tics);
+			l.setTransformationInterpolationDuration(tics);
+			l.setTransformationInterpolationDelay(0);
+		});
 	}
 
 	double y() {

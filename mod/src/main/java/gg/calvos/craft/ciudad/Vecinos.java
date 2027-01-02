@@ -19,6 +19,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -604,6 +605,11 @@ public final class Vecinos {
 		v.quieto = Math.max(v.quieto, t + Bocadillo.duracion(frase));
 	}
 
+	/** Un aviso para quien acaba de hacerle clic a alguien: sale debajo de lo que le conteste. */
+	public static void pie(ServerPlayer j, Component... lineas) {
+		Bocadillo.pie(j, List.of(lineas));
+	}
+
 	/** Le contesta algo a un jugador. */
 	public static void decir(ServerPlayer j, String id, String frase) {
 		decir(j, id, frase, Reaccion.segun(de(id).voz, frase, j.getRandom()));
@@ -701,10 +707,12 @@ public final class Vecinos {
 						LUEGO.put(j.getUUID(), new Luego(v, t + TRAS_MENU));
 					}
 				} else if (Bocadillo.espera(v.voz.id, j)) {
+					Bocadillo.soltarPie(j);
 					return;
 				} else {
 					decir(nivel, v, Charla.responder(j, v.voz), j, t);
 				}
+				Bocadillo.soltarPie(j);
 				Bocadillo.sonido(j, e, SoundEvents.VILLAGER_AMBIENT, 0.35F, 0.85F + VECINOS.indexOf(v) * 0.045F);
 				return;
 			}

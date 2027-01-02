@@ -784,6 +784,7 @@ public final class Ivy {
 			return;
 		}
 		String mision = Misiones.hablar(jugador, voz.id, true, true);
+		Bocadillo.soltarPie(jugador);
 		if (mision != null) {
 			decir(jugador, Charla.rellenar(mision, jugador));
 			return;
