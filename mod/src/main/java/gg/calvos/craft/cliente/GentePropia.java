@@ -66,6 +66,16 @@ final class GentePropia {
 		});
 	}
 
+	/** El que está ahí, o null. */
+	static SitioPayload enviado(ResourceKey<Level> mundo, int x, int z) {
+		return sitios.stream().filter(s -> s.mundo() == mundo && s.x() == x && s.z() == z).findFirst().orElse(null);
+	}
+
+	/** Lo mismo que le hayan enviado dos amigos es una sola marca. */
+	static void quitar(ResourceKey<Level> mundo, int x, int z) {
+		sitios.removeIf(s -> s.mundo() == mundo && s.x() == x && s.z() == z);
+	}
+
 	static void olvidar() {
 		gente = NADIE;
 		permisos = null;

@@ -526,14 +526,16 @@ public final class MapaPropio {
 			this.menuCasa(q, x, y);
 			return;
 		}
+		SitioPayload enviado = q.figura().equals("descubre") ? GentePropia.enviado(q.mundo(), q.x(), q.z()) : null;
+		if (enviado != null) {
+			this.menuEnviado(enviado, x, y);
+			return;
+		}
 		List<Opcion> l = new ArrayList<>();
 		if (!q.orden().isEmpty()) {
 			l.add(new Opcion(q.figura().equals("tumba") ? "Ver la tumba" : "Viajar", VentanaPropia.ORO, () -> this.orden(q.orden())));
 		}
 		this.ir(l, q.nombre(), q.x(), q.y(), q.z());
-		if (q.figura().equals("descubre")) {
-			l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(q.nombre(), q.x(), q.y(), q.z())));
-		}
 		this.enviar(l, deQuien(q), q.mundo(), q.x(), q.y(), q.z());
 		this.abrirMenu(q.nombre(), (q.figura().equals("poste") ? "Poste de viaje · " : "") + Puntos.distancia(q.x(), q.z()), l, x, y);
 	}
@@ -557,8 +559,14 @@ public final class MapaPropio {
 		}
 		this.enviar(l, deQuien(q), q.mundo(), q.x(), q.y(), q.z());
 		l.add(new Opcion("Renombrar", VentanaPropia.BLANCO, () -> this.nombrar(clave, n -> this.deCasa("renombrar " + clave + " " + n))));
-		l.add(new Opcion("Moverla a donde estoy", VentanaPropia.BLANCO, this.preguntar("¿Mover «" + q.nombre() + "»?", "Volverás aquí y no al lugar de antes", "Sí, mover", VentanaPropia.ORO, () -> this.deCasa("guardar " + clave + " force"))));
-		l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + q.nombre() + "»?", "Ya no podrás viajar a ella", "Sí, eliminar", VentanaPropia.CORAL, () -> this.deCasa("borrar " + clave))));
+		l.add(new Opcion("Moverla a donde estoy", VentanaPropia.BLANCO, this.preguntar("¿Mover «" + q.nombre() + "»?", "Volverás aquí y no al lugar de antes", "Sí, mover", VentanaPropia.ORO, () -> {
+			Puntos.dejarDeIr(q.x(), q.z());
+			this.deCasa("guardar " + clave + " force");
+		})));
+		l.add(new Opcion("Eliminar", VentanaPropia.CORAL, this.preguntar("¿Eliminar «" + q.nombre() + "»?", "Ya no podrás viajar a ella", "Sí, eliminar", VentanaPropia.CORAL, () -> {
+			Puntos.dejarDeIr(q.x(), q.z());
+			this.deCasa("borrar " + clave);
+		})));
 		this.abrirMenu(q.nombre(), donde(q.mundo(), q.x(), q.z()), l, x, y);
 	}
 
@@ -634,6 +642,11 @@ public final class MapaPropio {
 
 	private void menuPunto(Waypoint w, float x, float y) {
 		int wx = w.getX(), wy = w.isYIncluded() ? w.getY() : Puntos.SIN_ALTURA, wz = w.getZ();
+		SitioPayload enviado = Puntos.esDestino(w) ? GentePropia.enviado(Minecraft.getInstance().level.dimension(), wx, wz) : null;
+		if (enviado != null) {
+			this.menuEnviado(enviado, x, y);
+			return;
+		}
 		List<Opcion> l = new ArrayList<>();
 		if (Puntos.esDestino(w)) {
 			l.add(new Opcion("Quitar la guía", VentanaPropia.ORO, Puntos::dejarDeIr));
@@ -648,15 +661,24 @@ public final class MapaPropio {
 		this.abrirMenu(w.getLocalizedName(), Puntos.escribir(wx, wy, wz) + " · " + Puntos.distancia(wx, wz), l, x, y);
 	}
 
-	private void menuEnviado(SitioPayload s) {
+	/** El mismo desde la lista y desde el mapa. */
+	private void menuEnviado(SitioPayload s, float x, float y) {
 		String nombre = GentePropia.nombre(s);
 		List<Opcion> l = new ArrayList<>();
 		if (s.mundo() == this.mundo()) {
-			this.ir(l, nombre, s.x(), s.y(), s.z());
+			if (Puntos.guiaA(s.x(), s.z())) {
+				l.add(new Opcion("Quitar la guía", VentanaPropia.ORO, Puntos::dejarDeIr));
+			} else {
+				this.ir(l, nombre, s.x(), s.y(), s.z());
+			}
 			l.add(new Opcion("Guardar este sitio", VentanaPropia.BLANCO, () -> this.guardar(nombre, s.x(), s.y(), s.z())));
 		}
-		l.add(new Opcion("Quitar de la lista", VentanaPropia.CORAL, () -> GentePropia.sitios.remove(s)));
-		this.abrirMenu(nombre, "De " + s.de() + " · " + donde(s.mundo(), s.x(), s.z()), l, 0, 0);
+		this.enviar(l, s.nombre(), s.mundo(), s.x(), s.y(), s.z());
+		l.add(new Opcion("Quitar del mapa", VentanaPropia.CORAL, () -> {
+			GentePropia.quitar(s.mundo(), s.x(), s.z());
+			Puntos.dejarDeIr(s.x(), s.z());
+		}));
+		this.abrirMenu(nombre, "De " + s.de() + " · " + donde(s.mundo(), s.x(), s.z()), l, x, y);
 	}
 
 	// ---- Los amigos ----
@@ -952,14 +974,17 @@ public final class MapaPropio {
 		for (Waypoint w : puntos) {
 			String n = w.getLocalizedName();
 			boolean guia = Puntos.esDestino(w);
+			if (guia && GentePropia.enviado(Minecraft.getInstance().level.dimension(), w.getX(), w.getZ()) != null) {
+				continue; // Ya está en «Te han enviado».
+			}
 			sitios.add(new Fila("p" + System.identityHashCode(w), n, (guia ? "Guía · " : w.isDisabled() ? "Oculto · " : "") + Puntos.distancia(w.getX(), w.getZ()), llano(n), (p, x, y) -> ficha(p, w, x, y),
 				() -> this.centrar(w.getX(), w.getZ()), "Opciones", false, null, () -> this.menuPunto(w, 0, 0)));
 		}
 		for (SitioPayload e : GentePropia.sitios) {
-			boolean aqui = e.mundo() == this.mundo();
-			String n = GentePropia.nombre(e);
-			enviados.add(new Fila("e" + System.identityHashCode(e), e.nombre().isEmpty() ? e.de() : n, e.nombre().isEmpty() || n.contains(e.de()) ? donde(e.mundo(), e.x(), e.z()) : "De " + e.de(), llano(n + " " + e.de()), (p, x, y) -> p.figura("descubre", x - 16, y - 16, 32),
-				aqui ? () -> this.centrar(e.x(), e.z()) : null, aqui ? "Guíame" : "Opciones", aqui, aqui ? () -> Puntos.ir(n, e.x(), e.y(), e.z()) : null, () -> this.menuEnviado(e)));
+			boolean aqui = e.mundo() == this.mundo(), guia = aqui && Puntos.guiaA(e.x(), e.z()), guiable = aqui && !guia;
+			String n = GentePropia.nombre(e), detalle = e.nombre().isEmpty() || n.contains(e.de()) ? donde(e.mundo(), e.x(), e.z()) : "De " + e.de();
+			enviados.add(new Fila("e" + System.identityHashCode(e), e.nombre().isEmpty() ? e.de() : n, guia ? "Guía · " + Puntos.distancia(e.x(), e.z()) : detalle, llano(n + " " + e.de()), (p, x, y) -> p.figura("descubre", x - 16, y - 16, 32),
+				aqui ? () -> this.centrar(e.x(), e.z()) : null, guiable ? "Guíame" : "Opciones", guiable, guiable ? () -> Puntos.ir(n, e.x(), e.y(), e.z()) : null, () -> this.menuEnviado(e, 0, 0)));
 		}
 		List<Fila> amigos = this.amigos();
 		List<Grupo> l = new ArrayList<>();
