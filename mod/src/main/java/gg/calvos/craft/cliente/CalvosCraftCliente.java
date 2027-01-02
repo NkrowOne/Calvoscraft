@@ -85,6 +85,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Tambaleo.registrar();
 		PestanasPropias.registrar();
 		Ademanes.registrar();
+		Cubos.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(TumbasPayload.TYPE, TumbasPayload.STREAM_CODEC);
 		ClientPlayNetworking.registerGlobalReceiver(TumbasPayload.TYPE, (tumbas, contexto) -> TumbasPropias.recibir(tumbas.tumbas()));
 		PayloadTypeRegistry.clientboundPlay().register(ListaPayload.TYPE, ListaPayload.STREAM_CODEC);
@@ -111,6 +112,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		CapaEspalda.registrar();
 		PanelMochila.registrar();
 		PanelVestidor.registrar();
+		RuletaPropia.registrar();
 		Contenedores.registrar();
 		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
 			PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
