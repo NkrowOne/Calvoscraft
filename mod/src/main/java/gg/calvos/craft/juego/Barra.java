@@ -9,6 +9,7 @@ import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -122,6 +123,11 @@ final class Barra {
 		String suya = Vecinos.fraseTienda(j, CLAVE), frase = suya.isEmpty() ? "¿Qué te pongo?" : suya;
 		Tienda m = new Tienda(0, j.getInventory(), j);
 		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j), m.titulo(frase)), frase);
+	}
+
+	/** Lo que cuesta lo más barato que se paga. */
+	static int desde() {
+		return Stream.of(Cosa.values()).mapToInt(c -> c.precio).filter(p -> p > 0).min().orElseThrow();
 	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> ordenes(LiteralArgumentBuilder<CommandSourceStack> raiz) {
