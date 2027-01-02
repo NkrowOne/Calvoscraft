@@ -2,6 +2,7 @@ package gg.calvos.craft.red;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.AvisosBedrock;
+import gg.calvos.craft.juego.Teclas;
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
@@ -56,20 +57,22 @@ record AvisosGeyser(GeyserApi geyser) implements AvisosBedrock.Avisador {
 	@Override
 	public void manda(UUID jugador, IntFunction<String> texto) {
 		if (this.geyser.connectionByUuid(jugador) instanceof GeyserSession s) {
-			s.ensureInEventLoop(() -> {
-				if (s.isNeedAttackCooldownClear() || System.currentTimeMillis() - s.getLastHitTime() < AIRE) {
-					return; // Está atacando: se repite dentro de un segundo.
-				}
-				TextPacket t = new TextPacket();
-				t.setType(TextPacket.Type.TIP);
-				t.setNeedsTranslation(false);
-				t.setSourceName("");
-				t.setXuid("");
-				t.setPlatformChatId("");
-				t.setMessage(texto.apply(cuantas(s)));
-				s.sendUpstreamPacket(t);
-			});
+			s.ensureInEventLoop(() -> escribe(s, texto.apply(cuantas(s))));
 		}
+	}
+
+	static void escribe(GeyserSession s, String texto) {
+		if (s.isNeedAttackCooldownClear() || System.currentTimeMillis() - s.getLastHitTime() < AIRE) {
+			return; // Está atacando: se repite enseguida.
+		}
+		TextPacket t = new TextPacket();
+		t.setType(TextPacket.Type.TIP);
+		t.setNeedsTranslation(false);
+		t.setSourceName("");
+		t.setXuid("");
+		t.setPlatformChatId("");
+		t.setMessage(texto);
+		s.sendUpstreamPacket(t);
 	}
 
 	/** Bedrock pide el inventario y espera a que se lo abran: si no se contesta, no pasa nada. Es lo que hace el propio Geyser con otra ventana abierta. */
@@ -82,6 +85,10 @@ record AvisosGeyser(GeyserApi geyser) implements AvisosBedrock.Avisador {
 
 		@Override
 		public void translate(GeyserSession s, InteractPacket p) {
+			if (p.getAction() == InteractPacket.Action.OPEN_INVENTORY && TeclasGeyser.puestas(s)) {
+				Teclas.pide(s.javaUuid());
+				return;
+			}
 			// Montado, el inventario puede ser el del animal o el de la barca; y agacharse es bajarse.
 			if (p.getAction() == InteractPacket.Action.OPEN_INVENTORY && s.isSneaking() && s.getInventoryHolder() == null && s.getPlayerEntity().getVehicle() == null) {
 				AvisosBedrock.gesto(s.javaUuid(), () -> s.ensureInEventLoop(() -> this.original.translate(s, p)));

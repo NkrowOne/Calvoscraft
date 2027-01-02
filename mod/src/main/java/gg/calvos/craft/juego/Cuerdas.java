@@ -70,7 +70,7 @@ public record Cuerdas(List<Serie> series, List<Pieza> piezas) {
 		return s.chars().map(c -> c == '.' ? MUDA : Character.digit(c, 36)).toArray();
 	}
 
-	private static Serie serie(String nombre, String acordes) {
+	static Serie serie(String nombre, String acordes) {
 		String[] p = acordes.split(" ");
 		Acorde[] l = new Acorde[p.length / 2];
 		Arrays.setAll(l, i -> new Acorde(p[2 * i], trastes(p[2 * i + 1])));

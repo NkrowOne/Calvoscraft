@@ -4,10 +4,12 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Premios.Rareza;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
@@ -20,6 +22,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -251,6 +254,21 @@ public final class Feria {
 		return TODOS.stream().filter(o -> o.clave.equals(clave)).findFirst().orElse(null);
 	}
 
+	/** Las que van a la espalda de quien las lleva consigo sin tocarlas: ver {@link Espalda}. */
+	static final Set<String> GUITARRAS = Set.of("guitarra", "electrica");
+
+	/** La clave, si es una guitarra, o null. Se mira cada poco en todo el inventario: por eso no lee su ficha. */
+	static String guitarra(ItemStack i) {
+		Identifier m = i.is(Items.PAPER) ? i.get(DataComponents.ITEM_MODEL) : null;
+		String k = m == null || !m.getPath().startsWith("arma/") ? "" : m.getPath().substring("arma/".length());
+		return GUITARRAS.contains(k) ? k : null;
+	}
+
+	/** La primera que lleva en el inventario, o null. */
+	static String guitarra(ServerPlayer j) {
+		return j.getInventory().getNonEquipmentItems().stream().map(Feria::guitarra).filter(Objects::nonNull).findFirst().orElse(null);
+	}
+
 	static Objeto de(ItemStack i) {
 		CustomData d = i.isEmpty() ? null : i.get(DataComponents.CUSTOM_DATA);
 		return d == null ? null : d.copyTag().getString(MARCA).map(Feria::de).orElse(null);
@@ -304,6 +322,21 @@ public final class Feria {
 		return i;
 	}
 
+	/** El que se le da a alguien. En Bedrock cuenta cómo se usa allí: en los instrumentos lo dice ya el primer renglón. */
+	static ItemStack objeto(Objeto o, ServerPlayer j) {
+		ItemStack i = objeto(o);
+		if (Bedrock.es(j)) {
+			List<Component> dice = new ArrayList<>(i.get(DataComponents.LORE).lines());
+			if (o.clase == Clase.INSTRUMENTO) {
+				dice.remove(1);
+				dice.set(0, Texto.de("&7" + Teclas.corto(j, Bedrock.tactil(o.que))));
+			}
+			dice.replaceAll(Bedrock::tactil);
+			i.set(DataComponents.LORE, new ItemLore(dice));
+		}
+		return i;
+	}
+
 	/** Lo apunta como suyo y se lo entrega. Los complementos no son objetos: se ponen solos la primera vez. */
 	static void conseguir(ServerPlayer j, Objeto o) {
 		Parcelas.cambiar(j.getUUID(), c -> {
@@ -314,7 +347,7 @@ public final class Feria {
 		});
 		if (o.clase != Clase.ESPALDA) {
 			parar(j);
-			Baul.entregar(j, objeto(o));
+			Baul.entregar(j, objeto(o, j));
 		} else {
 			j.sendSystemMessage(Texto.aviso("&fYa lo llevas puesto. ").append(Texto.boton("&a[Cambiarlo]", "/taller objeto " + o.clave, "&7Complementos para la espalda")));
 		}
@@ -346,6 +379,7 @@ public final class Feria {
 		LLAMAN.remove(id);
 		PASAN.remove(id);
 		Juguetes.salir(id);
+		Teclas.salir(id);
 		Concierto.salir(j);
 		Suelto.salir(id);
 	}
@@ -424,10 +458,14 @@ public final class Feria {
 				TOCAN.put(j.getUUID(), new Tocando(o.clave, VUELTAS.merge(j.getUUID(), 1, Integer::sum) % piezas, null));
 			}
 		} else if (Timbre.de(o.clave) != null) {
+			if (Teclas.toca(j)) {
+				return InteractionResult.FAIL;
+			}
+			Teclas.abrir(j, o.clave);
 			if (Concierto.usar(j, o)) {
 				return InteractionResult.FAIL;
 			}
-			if (!Prueba.es(lleva)) { // En la prueba de la tienda cuentan los segundos.
+			if (!Prueba.es(lleva) && !Teclas.puestas(j)) { // En la prueba de la tienda cuentan los segundos, y con las teclas ya se toca nota a nota.
 				Necesita.avisar(j, Necesita.Experiencia.INSTRUMENTOS);
 			}
 			if (Bedrock.es(j)) {
@@ -593,6 +631,7 @@ public final class Feria {
 	public static void tick(MinecraftServer s) {
 		Pompas.tick();
 		Juguetes.tick(s);
+		Teclas.tick(s);
 		Concierto.tick(s);
 		Suelto.tick(s);
 		int ahora = s.getTickCount();
