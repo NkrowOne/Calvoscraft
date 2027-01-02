@@ -103,7 +103,7 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 		elige(s, NINGUNA);
 	}
 
-	/** El mismo instrumento, pero sin el botón «Tocar» de {@link BotonTactil}, que quedaría encima de las teclas. Si no tiene doble, el suyo. */
+	/** El mismo instrumento, pero sin el botón «Usar» de {@link BotonTactil}, que quedaría encima de las teclas. Si no tiene doble, el suyo. */
 	private static ItemData sinBoton(GeyserSession s, ItemData lleva) {
 		if (lleva.getDefinition() == null) {
 			return lleva;

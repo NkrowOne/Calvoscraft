@@ -758,7 +758,7 @@ def miniatura(forma, dibujo, medio, grande, lado):
 MATERIALES = ("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite")
 #: Los escudos. Bedrock no levanta el brazo con un objeto propio: al cubrirse, la postura del escudo ya cuenta con el brazo en alto.
 ESCUDOS = ("rodela", "cometa", "roble", "pavesina", "broquel", "adarga", "creeper", "dragon", "lobo", "tiburon", "pirata", "samurai", "medusa", "kraken", "faraon", "minotauro", "warden", "espartano")
-#: Los instrumentos, según BotonTactil.java. Cada uno tiene un doble sin el botón «Tocar», que es el que se ve en la mano mientras se toca: el botón saldría encima de las teclas.
+#: Los instrumentos, según BotonTactil.java. Cada uno tiene un doble sin el botón «Usar», que es el que se ve en la mano mientras se toca: el botón saldría encima de las teclas.
 INSTRUMENTOS = set(re.findall(r'"(\w+)"', re.search(r"INSTRUMENTOS = Set\.of\((.*?)\);", (RAIZ / "mod/src/main/java/gg/calvos/craft/red/BotonTactil.java").read_text(), re.S)[1]))
 #: En qué objetos se pone cada aspecto (Armas.java). Geyser mira el objeto de Java para cubrirse, lanzar o embestir: funcionan con cualquier dibujo.
 BASES_ARMA = {
