@@ -3,8 +3,9 @@
 
 A la izquierda, las piezas; a la derecha, la elegida en grande. Las fotos salen de los modelos del juego: antes hay que generar esos.
 Lo que falta por conseguir es el mismo dibujo, que el juego oscurece: aquí no se repite.
-    python3 generar_menu_coleccion.py          un cuarto de hora; después, generar_precios.py
-    python3 generar_menu_coleccion.py --auras  solo los dibujos de las auras, en unos segundos
+    python3 generar_menu_coleccion.py             un cuarto de hora; después, generar_precios.py
+    python3 generar_menu_coleccion.py --auras     solo los dibujos de las auras, en unos segundos
+    python3 generar_menu_coleccion.py --trofeos   solo los de la noche de caza, en menos de un minuto
 """
 import json
 import math
@@ -260,19 +261,23 @@ class Hoja:
             self.letras.append(suyas)
 
 
-def solo_auras():
-    """Solo los dibujos de las auras, en las hojas que ya hay: si no cambian cuántas son ni su orden, basta con esto y tarda un segundo."""
-    for nombre, n in (("vista", 0), ("mediano", 2)):
+AURAS = [("aura", n, None) for n in auras.ICONOS]
+TROFEOS = [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
+
+
+def retocar(que):
+    """Solo esos dibujos, en las hojas que ya hay: si no cambian cuántos son ni su orden, basta con esto y tarda unos segundos. @param que lo que pide dibujar()"""
+    letras = json.loads((DATOS / "menu_coleccion.json").read_text())
+    hechos = {q[1]: dibujar(q) for q in que}
+    for n, (nombre, trozo, por_fila) in enumerate((("vista", "vistas", 8), ("icono", "iconos", 16), ("mediano", "medianos", 8))):
         ruta = RES / f"textures/font/coleccion_{nombre}.png"
         hoja = Image.open(ruta).convert("RGBA")
-        letras = json.loads((DATOS / "menu_coleccion.json").read_text())["vistas" if n == 0 else "medianos"]
-        primera = min(ord(v[0]) for v in letras.values())
-        for clave in auras.ICONOS:
-            d = dibujar(("aura", clave, None))[n]
+        primera = min(ord(v[0]) for v in letras[trozo].values())
+        for clave, d in ((clave, h[n]) for clave, h in hechos.items() if h[n] is not None):
             if d.getpixel((d.width - 1, 0))[3] == 0:
                 d.putpixel((d.width - 1, 0), (0, 0, 0, 1))
-            i = ord(letras[clave][0]) - primera
-            hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
+            i = ord(letras[trozo][clave][0]) - primera
+            hoja.paste(d, (i % por_fila * d.width, i // por_fila * d.height))
         hoja.save(ruta, optimize=True)
 
 
@@ -286,8 +291,9 @@ def bajar(prov, letras, medianos, cuanto):
 
 
 def main():
-    if "--auras" in sys.argv:
-        solo_auras()
+    solo = [q for opcion, suyos in (("--auras", AURAS), ("--trofeos", TROFEOS)) if opcion in sys.argv for q in suyos]
+    if solo:
+        retocar(solo)
         return
     for viejo in (RES / "textures/font").glob("coleccion_*.png"):
         viejo.unlink()
@@ -297,9 +303,9 @@ def main():
     que = [("gorro", f"gorro_{n}", f"gorro_{n}") for n in GORROS] + [("gorro", f"vecinos/{n}", f"vecinos/{n}") for n in VECINOS] + [("gorro", n, n) for n in ("obra/corona_creeper", "gorro_lata_naranja", "gorro_lata_azul", *re.findall(r'"modelo": "(gorro_\w+)"', (DATOS / "fiestas.json").read_text(encoding="utf-8")))]
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
-    que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
+    que += TROFEOS
     que += [("miniatura", n, (n,)) for n in ("arma/petardazo", "arma/manto", "arma/mechita", "asalto/trono")]
-    grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in auras.ICONOS]
+    grandes = [("entrada", n, None) for n in ENTRADAS] + AURAS
     # De una en una: las esculturas grandes gastan más de 6 GB de memoria cada una.
     hechos = [dibujar(q) for q in que + grandes]
     vistas = Hoja("vista", [h[0] for h in hechos], (VISTA[1],), letras, prov, 8).letras[0]

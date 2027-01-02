@@ -271,7 +271,7 @@ class Feria(Liso):
     def cara(self, c, u, v, ancho, alto, m, pinta=None, *a, **k):
         if pinta is None:
             pinta = lambda x, y, P: np.ones(x.shape)
-        return super().cara(c, u, v, ancho, alto, m, pinta if m.get("luz") else lambda x, y, P: 0.78 * np.asarray(pinta(x, y, P), float), *a, **k)
+        return super().cara(c, u, v, ancho, alto, m, pinta if m.get("luz") else lambda x, y, P: 0.70 * np.asarray(pinta(x, y, P), float), *a, **k)
 
 
 def tiovivo(solo=False):
