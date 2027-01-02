@@ -72,7 +72,7 @@ final class Comercios {
 		}
 	}
 
-	/** La luz de un foco: una lámina larga y estrecha de su lente al suelo, que barre la pista. @param lente respecto a los pies de la pieza; @param suelos los puntos que ilumina, por turnos */
+	/** La luz de un foco: una lámina larga y estrecha de su lente al suelo, que barre la pista. En Bedrock son una sola figura, «haces», que se mueve sola. @param lente respecto a los pies de la pieza; @param suelos los puntos que ilumina, por turnos */
 	private record Haz(Vida.Pieza pieza, Vector3f lente, List<Vector3f> suelos, float ancho) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
@@ -126,6 +126,8 @@ final class Comercios {
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
 			figura(nivel, e.getAsJsonObject());
 		}
+		JsonArray h = FigurasBedrock.haces();
+		SalaFiestas.honda(Vida.poner(h.get(0).getAsDouble(), h.get(1).getAsDouble(), h.get(2).getAsDouble(), () -> new FigurasBedrock.Ancla(nivel, "haces", SalaFiestas::abajo)));
 		SalaFiestas.preparar(nivel);
 		Servicios.rotulos((p, texto) -> atril(nivel, p, texto));
 	}

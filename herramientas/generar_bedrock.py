@@ -1968,7 +1968,43 @@ def cubos_viaje():
                  "pre_animation": [f"v.t = v.fase == {P('fase')} ? v.t + q.delta_time * 20 : 0;", f"v.fase = {P('fase')};", *cuentas], "animate": ["vuela"]})
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel", "cubos")
+def haces():
+    """
+    Las luces que barren la pista del Party Club Sahur (en Java, Comercios.Haz). Van todas en una sola figura, en medio de la pista, y las mueve cada aparato: el servidor no manda nada.
+    Con yaw cero, la figura tiene su «z» al revés que el mundo. Cada haz cuelga de dos huesos: uno lo inclina a lo largo y el otro, a lo ancho.
+    """
+    luces = [f for f in json.loads((DATOS / "ciudad.json").read_text())["figuras"] if f["modo"] == "haz"]
+    donde = [r((min(f[q] for f in luces) + max(f[q] for f in luces)) / 2) for q in "xyz"]
+    colores = sorted({f["m"] for f in luces})
+    dibujos = [Image.open(RAIZ / f"mod/src/main/resources/assets/calvoscraft/textures/item/{m}.png").convert("RGBA") for m in colores]
+    an, al = dibujos[0].size
+    hoja = Image.new("RGBA", (an * len(colores), al))
+    for i, im in enumerate(dibujos):
+        hoja.paste(im, (i * an, 0))
+    huesos, mueve = [{"name": "todo", "pivot": [0, 0, 0]}], {}
+    entre = lambda a, b: f"{a:.3f} + {b - a:.3f} * v.va"
+    for i, f in enumerate(luces):
+        assert len(f["suelos"]) == 2, f
+        lente = [r(16 * (f["lente"][0] - donde[0])), r(16 * (f["lente"][1] - donde[1])), r(-16 * (f["lente"][2] - donde[2]))]
+        van = [[s - l for s, l in zip(suelo, f["lente"])] for suelo in f["suelos"]]
+        largos = [math.hypot(*v) for v in van]
+        largo, ancho = [math.degrees(math.atan2(-z, -y)) for _, y, z in van], [-math.degrees(math.asin(x / l)) for (x, _, _), l in zip(van, largos)]
+        # Mide un bloque de largo y se estira hasta el suelo.
+        medio, cara = 16 * 0.5 * f["e"] / 2, {"uv": [an * colores.index(f["m"]), 0], "uv_size": [an, al]}
+        huesos += [{"name": f"x{i}", "parent": "todo", "pivot": lente}, {"name": f"z{i}", "parent": f"x{i}", "pivot": lente, "cubes": [
+            {"origin": [r(lente[0] - medio), r(lente[1] - 16), lente[2]], "size": [r(2 * medio), 16, 0], "uv": {"north": cara, "south": cara}},
+            {"origin": [lente[0], r(lente[1] - 16), r(lente[2] - medio)], "size": [0, 16, r(2 * medio)], "uv": {"east": cara, "west": cara}}]}]
+        mueve[f"x{i}"] = {"rotation": [entre(*largo), 0, 0]}
+        mueve[f"z{i}"] = {"rotation": [0, 0, entre(*ancho)], "scale": entre(*largos)}
+    guardar(BEDROCK / "textures/entity/haces/luz.png", hoja)
+    guardar(BEDROCK / "models/entity/haces.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("haces.todo", *hoja.size, huesos, (18, 11, 4.5))]})
+    entidad("haces", ["todo"], ["luz"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.luz"], "ignore_lighting": True}},
+            materiales={"default": "entity_alphablend"}, animaciones={"barre": {"loop": True, "bones": mueve}},
+            scripts={"initialize": ["v.va = 0;"], "pre_animation": ["v.va = 0.5 - 0.5 * math.cos(q.life_time * 90);"], "animate": ["barre"]})
+    return {"haces": donde}
+
+
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "pizarra", "marcador", "cordel", "cubos", "haces")
 
 if __name__ == "__main__":
     import bedrock_avance
@@ -1983,7 +2019,7 @@ if __name__ == "__main__":
     particulas()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
-    datos = {**personas(), **rotulos(), **piezas(), **obras(), **expuestos(), **postes(), **ruleta()}
+    datos = {**personas(), **rotulos(), **piezas(), **obras(), **expuestos(), **postes(), **ruleta(), **haces()}
     zona()
     avioneta()
     suerte()

@@ -113,6 +113,11 @@ public final class FigurasBedrock {
 		return puesto("obras", modelo);
 	}
 
+	/** Dónde está la figura con todas las luces de la pista: se mueve sola, en el aparato de cada uno. */
+	static JsonArray haces() {
+		return DATOS.getAsJsonArray("haces");
+	}
+
 	/** Lo que se puede exponer en una parcela, o -1 si no está dibujado. */
 	public static int expuesto(String modelo) {
 		return DATOS.getAsJsonArray("expuestos").asList().indexOf(new JsonPrimitive(modelo));
