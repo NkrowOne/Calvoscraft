@@ -18,8 +18,9 @@ HOJA = RES / "textures/gui/recipiente"
 #: Las escalas de la interfaz que tienen casilla propia, los píxeles por punto de lo demás y cuánto más grande se dibuja antes de reducirlo.
 ESCALAS, P, SS = range(2, 9), 8, 6
 RADIO = 3.2
-#: La corona, en assets/calvoscraft-logo.png.
-CORONA = (415, 0, 548, 72)
+#: Los cuadros de la corona en assets/calvoscraft-logo.png: dónde empieza cada columna y cada fila.
+CORONA_X = (421, 428, 437, 445, 453, 462, 470, 479, 488, 497, 505, 514, 522, 530, 540, 547)
+CORONA_Y = (0, 8, 16, 25, 34, 43, 52, 61, 68, 72)
 
 
 def guardar(im, nombre, suave=True):
@@ -393,33 +394,26 @@ def vapor():
     return h.lista()
 
 
-def emblema():
-    """El de CalvosCraft, en un círculo: la corona del logotipo sobre azul marino, con un aro dorado fino. 24 × 24."""
-    lado, k = 24 * P, 6
-    n = lado * k
-    y, x = np.mgrid[0:n, 0:n] + 0.5
-    lejos = np.hypot(x - n / 2, y - n / 2) / (n / 2)
-    baja = (y / n)[..., None]
-    oro = np.array((255, 226, 134)) * (1 - baja) + np.array((222, 142, 34)) * baja
-    brillo = np.clip(1 - np.hypot(x - n / 2, y - n * 0.46) / (n * 0.46), 0, 1)[..., None]
-    azul = np.array((20, 34, 74)) * (1 - brillo) + np.array((62, 104, 184)) * brillo
-    c = np.where((lejos < 0.9)[..., None], azul, oro)
-    # Entre el aro y el fondo, un canto oscuro.
-    c = np.where(((lejos >= 0.87) & (lejos < 0.905))[..., None], np.array((104, 58, 16)), c)
-    im = Image.fromarray(np.dstack([c, np.where(lejos <= 0.985, 255, 0)]).round().astype("uint8"), "RGBA")
-    logo = Image.open(RES.parents[5] / "assets/calvoscraft-logo.png").convert("RGBA")
-    corona = logo.crop(CORONA)
-    w = round(n * 0.72)
-    corona = corona.resize((w, round(w * corona.height / corona.width)), Image.Resampling.LANCZOS)
-    im.alpha_composite(corona, ((n - w) // 2, round(n * 0.485 - corona.height / 2)))
-    return reducir(im, lado, lado)
+def corona():
+    """La del logotipo de CalvosCraft, a un punto por cuadro, como los iconos de Minecraft: 16 × 16. Con una fila más en el cuerpo, para que pese lo mismo que ellos."""
+    logo = np.asarray(Image.open(RES.parents[5] / "assets/calvoscraft-logo.png").convert("RGBA"))
+    filas = []
+    for a, b in zip(CORONA_Y, CORONA_Y[1:]):
+        y = (a + b) // 2
+        fila = [np.median(logo[max(0, y - 1):y + 2, x - 1:x + 2].reshape(-1, 4), 0) for x in ((c + d) // 2 for c, d in zip(CORONA_X, CORONA_X[1:]))]
+        filas.append([(*p[:3], 255) if p[3] > 128 else (0, 0, 0, 0) for p in fila])
+    filas.insert(5, filas[5])
+    im = np.zeros((16, 16, 4), "uint8")
+    im[3:3 + len(filas), :15] = filas
+    return Image.fromarray(im, "RGBA")
 
 
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor, emblema):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
+    guardar(corona(), "corona", False)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:
         (RES / f"font/lista/gruesa_21_{round(e * 2)}.json").write_text(json.dumps({"providers": [
