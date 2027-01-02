@@ -184,7 +184,7 @@ public final class InicioPropio {
 			}
 		}
 		p.girar(p.ancho / 2F + 196, arriba(Pintor.Medida.ahora()) + LOGO_SE_VE + 1, 1 + .035F * Mth.sin(Util.getMillis() / 1000F * Mth.PI * 1.4F), -.16F);
-		Marcador.contorno(p, letra, t, 0, 0, 1.5F, 0xFFFFD45E);
+		p.contorno(letra, t, 0, 0, 1.5F, 0xFFFFD45E);
 		p.soltar();
 		p.fin();
 		return true;

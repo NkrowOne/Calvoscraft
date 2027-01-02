@@ -475,7 +475,7 @@ def cara_rueda():
             q.ellipse((m - 38, 138, m + 38, 217), fill=filo)
             hoja.alpha_composite(una, (round(m - 34), 142))
         im.alpha_composite(hoja.rotate(-i * paso, Image.Resampling.BICUBIC))
-    return im.resize((n * 3 // 4, n * 3 // 4), Image.Resampling.LANCZOS)
+    return im.resize((n * 5 // 8, n * 5 // 8), Image.Resampling.LANCZOS)
 
 
 def rueda(fotos=None):

@@ -1,690 +1,407 @@
 #!/usr/bin/env python3
 """Los tres jefes de la guardia del Rey Creeper: el Alcaide, la Saetera y el Verdugo.
 
-Cada uno se esculpe por piezas (escultor.py), con el origen en su articulación, para poder moverlas. ESBIRROS dice dónde va cada una y de cuál cuelga.
-De ahí salen los modelos de Java, esbirros.json (lo que lee mod/.../ciudad/Esbirro.java) y las entidades del paquete de Bedrock.
-Con --fotos CARPETA los dibuja enteros, y con --gestos CARPETA, en todas sus posturas, sin abrir el juego.
+Las piezas están en esculpir_esbirros.py. Aquí se montan en su esqueleto y se dice cómo se mueven (animador.py).
+De aquí salen los modelos de Java, calvoscraft/esqueletos/<cual>.json (lo que lee ciudad/Esqueleto.java) y las entidades del paquete de Bedrock.
+
+    generar_esbirros.py                         lo escribe todo
+    generar_esbirros.py --fotos CARPETA         los dibuja enteros, sin abrir el juego
+    generar_esbirros.py --ver CARPETA [cual [gesto...]]   un vídeo y una hoja de fotogramas de cada gesto
 """
-import json
 import math
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
-from escultor import Escultura, giro
-from generar_fieras import HUESO, Taller, azar, laminas, mezcla
+from animador import Figura, M
+from esculpir_esbirros import NUCA, PIEZAS, PUNTA, pieza
 from modelador import RES
 
-ORO = {"c": (236, 180, 60), "metal": 0.7, "brillo": 0.7}
+
+def dos_piernas(f, cadera, abre, alto_muslo, alto_cana, suela, dobla=14, vuelta=8, z=0.0):
+    """Dos piernas algo dobladas, con los pies planos en el suelo. Pone la cadera a la altura que sale de ahí."""
+    a, b = np.radians(dobla), np.radians(dobla * 0.9)
+    f.hueso("cadera", "cuerpo", (0, suela + alto_muslo * np.cos(a) + alto_cana * np.cos(b) + cadera, 0))
+    for k, s in ((0, 1), (1, -1)):
+        f.hueso(f"muslo{k}", "cadera", (s * abre, -cadera, z), (dobla, -s * vuelta, 0))
+        f.hueso(f"cana{k}", f"muslo{k}", (0, -alto_muslo, 0), (-dobla * 1.9, 0, 0))
+        f.hueso(f"pie{k}", f"cana{k}", (0, -alto_cana, 0), (dobla * 0.9, 0, 0))
+        f.pata(f"pie{k}", f"muslo{k}", f"cana{k}")
 
 
-# --- Dibujos ---------------------------------------------------------------------------------------------------------
-def liso(a, b, lado=1.5, fuerza=0.24):
-    return lambda x, y, z, g: mezcla(a, b, azar(x, y, z, lado * 2)) * (1 - fuerza / 2 + fuerza * azar(x, y, z, lado))[:, None]
+def brazo(f, n, hombro, largo, ante, arriba, abajo):
+    """@param n a, el derecho, o b, el izquierdo @param arriba, abajo los grados del brazo y del antebrazo en reposo"""
+    lado = -1 if n == "a" else 1
+    f.hueso(f"brazo_{n}", "torso", (lado * hombro[0], *hombro[1:]), arriba)
+    f.hueso(f"ante_{n}", f"brazo_{n}", (0, -largo, 0), abajo)
+    f.hueso(f"mano_{n}", f"ante_{n}", ante)
+    f.pata(f"mano_{n}", f"brazo_{n}", f"ante_{n}", dobla=(lado * 0.5, -0.3, 1), planta=False)
 
 
-def oxido(x, y, z, g):
-    """Hierro viejo: gris, con manchas de óxido que caen."""
-    t = np.sin(x * 0.55 + 1.3) + np.sin(z * 0.6 + y * 0.1) + 0.9 * np.sin(y * 0.33 + x * 0.2) + 1.5 * (azar(x, y * 0.4, z, 1.2) - 0.5)
-    c = mezcla((112, 114, 122), (150, 84, 46), np.clip((t - 0.6) * 1.1, 0, 0.85))
-    return c * (0.88 + 0.2 * azar(x, y, z, 1.4))[:, None]
+def girarse(f, abre, alto):
+    lado = lambda s: {"cadera": dict(sitio=(s * abre, -0.6, 0))}
+    f.marcha("girarse", 60, 90, {"pie0": 0.0, "pie1": 0.5}, [(0, lado(1)), (0.5, lado(-1)), (1, lado(1))], rumbo="giro", alto=alto)
 
 
-def tablas(x, y, z, g):
-    v = np.abs(np.sin(y * 0.5 + np.sin(x * 2.1) * 1.4 + np.floor(x / 3.6) * 2))
-    c = mezcla((104, 68, 40), (142, 98, 58), v) * (0.88 + 0.2 * azar(x, y * 0.3, z, 0.9))[:, None]
-    c[np.mod(x + 100, 3.6) < 0.5] *= 0.5
-    return c
+def poner_piezas(f, cual, donde):
+    for hueso, p in donde.items():
+        f.pieza(hueso, f"esbirro/{cual}_{p}", PIEZAS[cual][1][p][1])
 
 
-def tela(c1, c2, pliegues=0.9):
-    def f(x, y, z, g):
-        a = np.arctan2(z, x)
-        return mezcla(c1, c2, 0.5 + 0.5 * np.sin(a * 8 * pliegues + y * 0.08)) * (0.92 + 0.12 * azar(x, y * 0.5, z, 1.0))[:, None]
+# --- El Alcaide --------------------------------------------------------------------------------------------------------
+def alcaide():
+    f = Figura("alcaide", escala=1.55, ancho=2.8, alto=5.6)
+    f.hueso("cuerpo", None, (0, 0, 0))
+    dos_piernas(f, 0.4, 7, 7, 6.2, 2.4)
+    f.hueso("torso", "cadera", (0, 4, 0))
+    f.hueso("cabeza", "torso", (0, 22.6, -6))
+    f.hueso("mandibula", "cabeza", (0, 0, 0))
+    brazo(f, "a", (16.6, 15, 0.6), 9, (0, -13.4, -2.4), (34, 0, -14), (38, 0, 4))
+    brazo(f, "b", (16.6, 15, 0.6), 9, (0, -13.4, -2.4), (30, 0, 16), (44, 0, -6))
+    f.hueso("mango", "mano_a", (0, 0, 0), (-66, 0, 8))
+    f.hueso("bola", "mango", (0, 0, -8.4), cuelga=dict(largo=(0, -15, 0), fuerza=70, freno=6, peso=0.9, suelo=8.3))
+    f.hueso("puerta", "mano_b", (0, 0, 0), (-76, -8, -8))
+    f.hueso("hoja", "puerta", (-1.5, 5.2, -6.4))  # la sujeta por detrás, por un asa: gire como gire, los nudillos no salen por delante
+    f.hueso("llaves", "cadera", (-9.0, -1.4, -10.6), cuelga=dict(largo=(0, -8, 0), fuerza=110, freno=4, peso=0.9, suelo=4.5))
+    f.hueso("grilletes", "cadera", (-4.6, -0.4, 12.2), cuelga=dict(largo=(0, -9, 0.4), fuerza=90, freno=4, peso=0.9, suelo=1.5))
+    poner_piezas(f, "alcaide", {"cadera": "cadera", "grilletes": "grilletes", "torso": "torso", "cabeza": "cabeza", "mandibula": "mandibula", "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante", "mango": "mango", "bola": "bola",
+                                "hoja": "puerta", "llaves": "llaves", "muslo0": "muslo", "muslo1": "muslo", "cana0": "cana", "cana1": "cana", "pie0": "pie", "pie1": "pie"})
+
+    # Respira con todo el cuerpo y pasa el peso de una pierna a otra.
+    f.marcha("reposo", 4.0, rumbo="quieto", claves=[
+        (0, {"cadera": dict(sitio=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "mandibula": (0, 0, 0), "puerta": (0, 0, 0)}),
+        (0.25, {"cadera": dict(sitio=(1.3, -0.5, 0), giro=(0, 0, 1.5)), "torso": (2.5, 2, -2), "cabeza": (2, 6, 0), "brazo_a": (-3, 0, -3), "brazo_b": (-2, 0, 2), "mandibula": (-5, 0, 0)}),
+        (0.5, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (-1.5, 0, 0), "cabeza": (-1, 0, 2), "brazo_a": (1, 0, 0), "brazo_b": (1, 0, 0), "mandibula": (0, 0, 0)}),
+        (0.75, {"cadera": dict(sitio=(-1.3, -0.5, 0), giro=(0, 0, -1.5)), "torso": (2.5, -3, 2), "cabeza": (2, -9, 0), "brazo_a": (-3, 0, -3), "brazo_b": (-2, 0, 2), "mandibula": (-5, 0, 0)}),
+        (1, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "mandibula": (0, 0, 0)})],
+        retraso={"cabeza": 0.05, "brazo_a": 0.08, "brazo_b": 0.08})
+    # Camina pesado: se vence hacia la pierna que apoya y todo llega un poco tarde.
+    paso = lambda s: {"cadera": dict(sitio=(2.2 * s, -1.5, 0), giro=(0, 7 * s, -3 * s)), "torso": (-5, -12 * s, 5 * s), "cabeza": (4, 7 * s, -3 * s), "brazo_a": (-9 * s, 0, -3), "brazo_b": (5 * s, 0, 3)}
+    alto = lambda s: {"cadera": dict(sitio=(1.4 * s, 0.1, 0), giro=(0, 0, 2 * s)), "torso": (-3, 0, 2 * s), "cabeza": (1, 0, 0)}
+    f.marcha("andar", 22, 2.4, {"pie0": 0.0, "pie1": 0.5}, [(0, paso(1)), (0.25, alto(1)), (0.5, paso(-1)), (0.75, alto(-1)), (1, paso(1))], alto=3.4, apoyo=0.58, punta=16, retraso={"cabeza": 0.06, "brazo_a": 0.1, "brazo_b": 0.1})
+    f.marcha("correr", 31, 4.8, {"pie0": 0.0, "pie1": 0.5}, [(0, {**paso(1), "mandibula": (-12, 0, 0)}), (0.25, {**alto(1), "torso": (-14, 0, 3), "cabeza": (10, 0, 0)}), (0.5, paso(-1)), (0.75, {**alto(-1), "torso": (-14, 0, -3), "cabeza": (10, 0, 0)}), (1, {**paso(1), "mandibula": (-12, 0, 0)})],
+             alto=5, apoyo=0.42, punta=22, retraso={"cabeza": 0.05, "brazo_a": 0.08, "brazo_b": 0.08})
+    girarse(f, 1.5, 2.6)
+    f.mira("cabeza", 0.75, 25, 45).mira("torso", 0.2, 8, 14)
+
+    # El mazazo: hace girar la bola por encima de la cabeza, la lleva detrás y la descarga con todo el cuerpo.
+    clavado = {"cadera": dict(sitio=(0, -3.6, -4), giro=(-6, 0, 0)), "torso": (-38, -12, 0), "cabeza": (24, 8, 0), "@mano_a": dict(en=(-8, 15, -29)), "mango": M(-34, 0, 0), "@mano_b": dict(en=(27, 17, -4)), "puerta": M(14, -50, -16),
+               "@pie0": (0, 0, -7), "@pie1": (0, 0, 5), "mandibula": (-16, 0, 0), "bola": dict(giro=M(48, 0, 0), peso=0.25)}
+    bola = lambda rumbo, sube, peso=0.0: dict(giro=M(-90 - sube, rumbo, 0), peso=peso)  # hacia dónde tira de la cadena: 0, atrás; -90, su lado; -180, delante; -270, por encima de la cabeza
+    f.gesto("maza", [
+        (0, {}),
+        (0.26, {"cadera": dict(sitio=(-1, -2.6, 1.5), giro=(0, 0, 0)), "torso": (-14, 16, 0), "cabeza": (10, -12, 0), "@mano_a": dict(en=(-27, 19, -6)), "mango": M(-50, 50, 0), "bola": bola(-60, -60, 0.6), "@mano_b": dict(en=(20, 20, -15)), "puerta": M(0, -14, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)}),
+        (0.5, {"cadera": dict(sitio=(-0.5, -1, 2)), "torso": (2, 10, -4), "cabeza": (4, -8, 4), "@mano_a": dict(en=(-32, 42, 2)), "mango": M(40, 70, 0), "bola": bola(-70, -20)}),
+        (0.66, {"cadera": dict(sitio=(0.6, 0.6, 2.6)), "torso": (6, 4, -5), "cabeza": (6, -6, 8), "@mano_a": dict(en=(-21, 57, 2)), "mango": M(80, 40, 0), "bola": bola(-125, 6), "@mano_b": dict(en=(24, 28, -13)), "puerta": M(-4, -24, -6)}),
+        (0.8, {"bola": bola(-195, 18)}, "lineal"),
+        (0.95, {"torso": (10, 6, -2), "@mano_a": dict(en=(-20, 58, 4)), "mango": M(86, 40, 0), "bola": bola(-270, 32), "mandibula": (-10, 0, 0)}, "lineal"),
+        (1.08, {"bola": bola(-330, 14)}, "lineal"),
+        (1.2, {"cadera": dict(sitio=(0, 0.6, 4.2), giro=(5, 0, 0)), "torso": (20, 22, 3), "cabeza": (2, -16, 0), "@mano_a": dict(en=(-17, 59, 9)), "mango": M(96, 0, 0), "bola": bola(-360, -6), "@mano_b": dict(en=(25, 32, -10)), "puerta": M(-8, -34, -14), "@pie0": (0, 6, -5), "mandibula": (-20, 0, 0)}),
+        (1.3, {"@mano_a": dict(en=(-16, 60, 2)), "mango": M(80, 0, 0), "bola": bola(-360, 84), "torso": (12, 14, 2), "@pie0": (0, 4, -6)}, "golpe"),
+        (1.37, {"@mano_a": dict(en=(-15, 54, -16)), "mango": M(30, 0, 0), "bola": bola(-360, 148), "torso": (-8, 0, 0), "@pie0": (0, 1, -7)}, "lineal"),
+        (1.44, {"@mano_a": dict(en=(-12, 34, -29)), "mango": M(-6, 0, 0), "bola": bola(-360, 196), "torso": (-26, -8, 0)}, "lineal"),
+        (1.5, {**clavado, "mandibula": (-22, 0, 0)}, "frena"),
+        (1.66, {"cadera": dict(sitio=(0, -2.4, -3.4), giro=(-4, 0, 0)), "torso": (-31, -12, 0), "cabeza": (17, 8, 0)}),
+        (1.9, clavado)],
+        marcas={"golpe": 1.5}, entra=0.16, ondas=0.3, mirada=0.3)
+    # La bola no sale: tira de ella dos veces.
+    tira = {**clavado, "cadera": dict(sitio=(0, -2.2, 1.5), giro=(4, 0, 0)), "torso": (-24, -4, 0), "cabeza": (14, 0, 0), "@mano_a": dict(en=(-9, 16.5, -27)), "mango": M(-44, 0, 0), "mandibula": (-24, 0, 0), "@mano_b": dict(en=(29, 21, -2)), "puerta": M(6, -56, -22)}
+    f.gesto("clavado", [(0, clavado), (0.35, {**clavado, "cadera": dict(sitio=(0, -4.2, -4), giro=(-6, 0, 0)), "torso": (-40, -12, 0)}), (0.6, tira, "frena"), (0.78, {**tira, "torso": (-22, -6, 2), "cabeza": (16, 6, 0)}), (1.0, {**clavado, "torso": (-41, -10, 0)}),
+                        (1.5, clavado)], bucle=True, entra=0.1, ondas=0.4, mirada=0.3)
+    # Carga el giro y da vueltas con la bola volando.
+    f.gesto("abre", [
+        (0, {}),
+        (0.45, {"cadera": dict(sitio=(0, -2.4, 0), giro=(0, 16, 0)), "torso": (-6, 46, 0), "cabeza": (4, -50, 0), "@mano_a": dict(en=(-26, 27, 18)), "mango": M(10, 120, 0), "brazo_b": (10, 0, 20), "@pie1": (0, 0, 5), "mandibula": (-12, 0, 0)}),
+        (1.0, {"cadera": dict(sitio=(0, -3.2, 0), giro=(0, 20, 0)), "torso": (-8, 56, 0), "cabeza": (4, -60, 0), "@mano_a": dict(en=(-25, 29, 22)), "mango": M(14, 132, 0), "mandibula": (-18, 0, 0)}),
+        (1.2, {"cadera": dict(sitio=(0, -3.6, 0), giro=(0, -6, 0)), "torso": (-6, -10, 2), "cabeza": (6, 0, 0), "@mano_a": dict(en=(-33, 23, -4)), "mango": M(-4, 90, 0), "bola": dict(giro=M(0, 0, -66), peso=0.1)}, "golpe")],
+        marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
+    # Con el brazo estirado hacia abajo, para que la bola pase a la altura de un jugador, y el cuerpo echado hacia el otro lado.
+    vuelta = {"cadera": dict(sitio=(0.8, -1.2, 0), giro=(0, -10, 0)), "torso": (-4, -16, -5), "cabeza": (6, -14, 7), "@mano_a": dict(en=(-32.5, 20.5, -2)), "mango": M(-6, 90, 0), "bola": dict(giro=M(0, 0, -82), peso=0.0), "brazo_b": (-20, 0, 52), "ante_b": (-20, 0, 0), "mandibula": (-20, 0, 0)}
+    pisa = lambda a, b: {"@pie0": (1.5, a, -1), "@pie1": (-1.5, b, 1)}
+    f.gesto("gira", [(0, {**vuelta, **pisa(0, 3)}), (0.265, {**vuelta, **pisa(3, 0), "cadera": dict(sitio=(0.8, -1.9, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, **pisa(0, 3)})], bucle=True, entra=0.12, ondas=0, mirada=0)
+    # Detrás de la puerta: avanza encogido, con ese hombro por delante, y acaba con un portazo.
+    tapa = lambda baja, asoma: {"torso": (-13 - baja, 26, 0), "cabeza": (4 + baja, -24 + asoma, 0), "@mano_b": dict(en=(6, 25 - baja * 0.4, -29)), "puerta": M(3 + baja, 2, 0), "brazo_a": (-30, 0, -12), "ante_a": (10, 0, 0)}
+    f.gesto("cubre", [(0, {}), (0.3, tapa(1, 0), "rebota"), (0.9, tapa(4, 5)), (1.5, tapa(1, -3))], anda=1, entra=0.15, mirada=0.4)
+    f.gesto("portazo", [
+        (0, tapa(1, 0)),
+        (0.14, {"cadera": dict(sitio=(0, -1.5, 3)), "torso": (4, -6, 0), "cabeza": (4, 6, 0), "@mano_b": dict(en=(13, 27, -19)), "puerta": M(6, 14, 0)}, "frena"),
+        (0.24, {"cadera": dict(sitio=(0, -2.5, -6)), "torso": (-22, 42, 0), "cabeza": (12, -38, 0), "@mano_b": dict(en=(2, 27, -40)), "puerta": M(-6, -6, 0), "brazo_a": (-10, 0, -34), "ante_a": (20, 0, 0), "@pie0": (0, 0, -8), "mandibula": (-22, 0, 0)}, "golpe"),
+        (0.42, {"cadera": dict(sitio=(0, -2, -5)), "torso": (-18, 36, 0), "@mano_b": dict(en=(4, 27, -37)), "puerta": M(2, -4, 0)}, "rebota"),
+        (0.75, {"cadera": dict(sitio=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_b": (0, 0, 0), "puerta": (0, 0, 0), "brazo_a": (0, 0, 0), "ante_a": (0, 0, 0), "@pie0": (0, 0, 0), "mandibula": (0, 0, 0)})],
+        marcas={"golpe": 0.24}, entra=0.06, mirada=0.3)
+    comunes(f, arma={"@mano_a": dict(en=(-27, 14, -12)), "mango": M(15, 35, 0)}, otra={"@mano_b": dict(en=(25, 14, -12)), "puerta": M(-6, -30, 8)},
+            arriba={"@mano_a": dict(en=(-36, 42, -3)), "mango": M(30, 84, 0), "@mano_b": dict(en=(27, 30, -8)), "puerta": M(0, -34, -16)}, tumbado=8.5, boca=-26, caida={"mango": M(0, 80, 0)})
     return f
 
 
-def escudo(t, c, k, g=None, fondo="oro", cara="negro"):
-    """El emblema de la guardia real: una placa con la cara del creeper hundida, mirando hacia delante. k: lo que mide cada cuadro de la cara."""
-    x, y, z = c
-    t.pon(t.bloque((x, y, z), (4.1 * k, 4.1 * k, 0.9), 0.5 * k, g), fondo)
-    for u, v, a, b in ((-2, 1.2, 1, 1), (2, 1.2, 1, 1), (0, -0.8, 1, 1.3), (-1.5, -2, 0.5, 1.2), (1.5, -2, 0.5, 1.2)):
-        t.tinta(t.bloque((x + u * k, y + v * k, z - 0.9), (a * k, b * k, 1.0), 0, g), cara)
+# --- La Saetera --------------------------------------------------------------------------------------------------------
+def tensa(d):
+    """El arco con la cuerda d píxeles más atrás: la mano que tira, las dos medias cuerdas y la flecha van juntas."""
+    a, b = NUCA - PUNTA[2], NUCA - PUNTA[2] + d
+    g, k = np.degrees(np.arctan2(b, PUNTA[1]) - np.arctan2(a, PUNTA[1])), np.hypot(b, PUNTA[1]) / np.hypot(a, PUNTA[1])
+    return {"nuca": dict(sitio=(0, 0, d)), "cuerda0": dict(giro=(-g, 0, 0), talla=k), "cuerda1": dict(giro=(g, 0, 0), talla=k)}
 
 
-def cadena(t, puntos, r=1.0, material="hierro"):
-    """Eslabones que se cruzan de uno en uno."""
-    from escultor import curva
-    p = curva(puntos, 200)
-    largo = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))))
-    n = max(2, int(largo[-1] / (r * 2.3)))
-    for k in range(n):
-        q = np.array([np.interp((k + 0.5) / n * largo[-1], largo, p[:, i]) for i in range(3)])
-        q2 = np.array([np.interp(min(1, (k + 0.6) / n) * largo[-1], largo, p[:, i]) for i in range(3)])
-        d = (q2 - q) / max(np.linalg.norm(q2 - q), 1e-6)
-        a = np.cross(d, (0.3, 0.2, 1)); a /= np.linalg.norm(a)
-        if k % 2:
-            a = np.cross(d, a)
-        e, f = d * r * 1.05, a * r * 0.75
-        t.pon(t.tubo([q - e - f * 0.6, q - f, q + e - f * 0.6, q + e + f * 0.6, q + f, q - e + f * 0.6, q - e - f * 0.6], [r * 0.42] * 7), material)
+def saetera():
+    f = Figura("saetera", escala=1.7, ancho=2.4, alto=6.1)
+    f.hueso("cuerpo", None, (0, 0, 0))
+    dos_piernas(f, 3.4, 3.4, 9.6, 10, 2.05, dobla=11, z=0.4)
+    f.hueso("torso", "cadera", (0, 0.3, 0))
+    f.hueso("cabeza", "torso", (0, 18.8, -1))
+    f.hueso("mandibula", "cabeza", (0, 2.4, -2.2))
+    f.hueso("capa0", "torso", (0, 15.6, 4), cuelga=dict(largo=(0, -12.6, 1.4), fuerza=60, freno=7, peso=0.55, suelo=1))
+    f.hueso("capa1", "capa0", (0, -12.6, 1.4), cuelga=dict(largo=(0, -13, 0.5), fuerza=34, freno=5, peso=0.55, suelo=1))
+    brazo(f, "b", (9.6, 15.4, 0.4), 10.6, (0, -12.4, -0.8), (46, 0, 14), (26, 0, 0))
+    f.hueso("arco", "mano_b", (0, 0, 0), (-72, 0, -10))
+    f.hueso("cuerda0", "arco", PUNTA)
+    f.hueso("cuerda1", "arco", (0, -PUNTA[1], PUNTA[2]), (0, 0, 180))
+    f.hueso("nuca", "arco", (0, 0, NUCA))
+    f.hueso("flecha", "nuca", (0, 0, 0))
+    brazo(f, "a", (9.6, 15.4, 0.4), 10.6, (0, -12.4, -0.8), (6, 0, -10), (20, 0, 4))
+    poner_piezas(f, "saetera", {**{h: h for h in ("cadera", "torso", "cabeza", "mandibula", "capa0", "capa1", "arco", "flecha")}, "cuerda0": "cuerda", "cuerda1": "cuerda", **{h + n: h for h in ("muslo", "cana", "pie") for n in "01"},
+                                "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante"})
+
+    # No para quieta: respira deprisa, ladea la cabeza y cambia de pierna.
+    f.marcha("reposo", 3.4, rumbo="quieto", claves=[
+        (0, {"cadera": dict(sitio=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "mandibula": (0, 0, 0)}),
+        (0.25, {"cadera": dict(sitio=(1.2, -0.7, 0), giro=(0, 3, 2.5)), "torso": (3, -4, -4), "cabeza": (-2, 12, 7), "brazo_a": (5, 0, -5), "brazo_b": (-3, 0, 0)}),
+        (0.5, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (-2, 0, 0), "cabeza": (2, 2, 0), "brazo_a": (0, 0, 0), "brazo_b": (2, 0, 0), "mandibula": (0, 0, 0)}),
+        (0.6, {"mandibula": (-12, 0, 0)}), (0.66, {"mandibula": (0, 0, 0)}), (0.71, {"mandibula": (-9, 0, 0)}),
+        (0.75, {"cadera": dict(sitio=(-1.2, -0.7, 0), giro=(0, -3, -2.5)), "torso": (3, 4, 4), "cabeza": (-2, -14, -7), "brazo_a": (-4, 0, -2), "brazo_b": (-3, 0, 3)}), (0.78, {"mandibula": (0, 0, 0)}),
+        (1, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "mandibula": (0, 0, 0)})], retraso={"cabeza": 0.06, "brazo_a": 0.1, "brazo_b": 0.1})
+    # Ligera, de puntillas y con las caderas sueltas.
+    paso = lambda s: {"cadera": dict(sitio=(0.9 * s, -2.0, 0), giro=(0, 11 * s, -3 * s)), "torso": (-9, -18 * s, 5 * s), "cabeza": (7, 9 * s, -2 * s), "brazo_a": (24 * s, 0, 0), "ante_a": (8 + 10 * s, 0, 0), "brazo_b": (-7 * s, 0, 0)}
+    alto = lambda s: {"cadera": dict(sitio=(0.8 * s, 0.1, 0), giro=(0, 0, 3 * s)), "torso": (-6, 0, -2 * s), "cabeza": (4, 0, 0)}
+    f.marcha("andar", 29, 3.4, {"pie0": 0.0, "pie1": 0.5}, [(0, paso(1)), (0.25, alto(1)), (0.5, paso(-1)), (0.75, alto(-1)), (1, paso(1))], alto=4.6, apoyo=0.58, punta=26, retraso={"cabeza": 0.04, "brazo_a": 0.05, "brazo_b": 0.07})
+    lado = lambda s, y: {"cadera": dict(sitio=(1.4 * s, y, 0), giro=(0, 0, -3 * s)), "torso": (-6, 0, 5 * s), "cabeza": (4, 0, -3 * s)}
+    f.marcha("de lado", 15, 2.2, {"pie0": 0.0, "pie1": 0.45}, [(0, lado(1, -1.6)), (0.25, lado(0, 0)), (0.5, lado(-1, -1.6)), (0.75, lado(0, 0)), (1, lado(1, -1.6))], rumbo="lado", alto=3.4, apoyo=0.6)
+    girarse(f, 0.9, 3)
+    f.mira("cabeza", 0.8, 35, 60).mira("torso", 0.2, 10, 20)
+    f.muelle("capa0", "gx", fuerza=45, freno=7, frente=-7, sube=2.6, tope=55).muelle("capa1", "gx", fuerza=26, freno=5, frente=-5, sube=3.2, tope=55)
+    f.muelle("capa0", "gz", fuerza=40, freno=6, lado=4, giro=6, tope=24).muelle("capa1", "gz", fuerza=24, freno=4.5, lado=5, giro=9, tope=30)
+    f.onda("capa1", "gx", 3.2, 0.42).onda("capa1", "gz", 2.2, 0.31, 0.3).onda("capa0", "gx", 1.2, 0.42, 0.18)
+
+    # Tira: se pone de lado, con la flecha junto a la mejilla, tensa, aguanta y suelta. Luego se lleva la mano a la espalda y coge otra.
+    codo = {"lado": (-1, 0.1, 0.3), "tenso": (-0.6, 0.6, -0.5), "espalda": (-0.9, 0.6, 0.3)}
+
+    def tiro(grados, pecho, mano):
+        """@param grados lo que sube la flecha @param pecho el torso tenso @param mano dónde queda la que sujeta el arco"""
+        return {"cadera": dict(sitio=(0, -2.2, 0), giro=(0, 28, 0)), "torso": pecho, "cabeza": (grados * 0.35 - pecho[0] * 0.5, -28 - pecho[1], 4 - pecho[2] * 0.6), "@mano_b": dict(en=mano), "arco": M(grados, 0, 0), "@mano_a": dict(codo=codo["tenso"]),
+                "@pie0": (1.5, 0, -6.5), "@pie1": (-1.5, 0, 5.5)}
+
+    def dispara(nombre, grados, pecho, mano):
+        l = tiro(grados, pecho, mano)
+        mano, hacia = np.array(mano, float), np.array((0, np.sin(np.radians(grados)), -np.cos(np.radians(grados))))
+        suelta = mano - hacia * (NUCA + 12.5)
+        otra = {"@mano_b": dict(en=(-3, 37, -20)), "arco": M(grados * 0.3, 0, 0), "@mano_a": dict(codo=codo["lado"])}
+        f.gesto(nombre, [
+            (0, {"flecha": dict(talla=1.0), **tensa(0)}),
+            (0.3, {**l, **otra, "torso": (pecho[0] * 0.5, -4, 0), "cabeza": (0, -20, 0), **tensa(0), "@pie0": (1.5, 2.5, -4)}),
+            (0.75, {**l, **tensa(11), "mandibula": (0, 0, 0)}),
+            (1.06, {**l, **tensa(12.5), "cadera": dict(sitio=(0, -2.8, 0.6), giro=(0, 28, 0)), "torso": (pecho[0] + 1, pecho[1] + 3, pecho[2] + 1), "flecha": dict(talla=1.0)}),
+            (1.1, {**tensa(0), "flecha": dict(talla=0.01)}, "salta"),
+            (1.15, {**tensa(-2.4), "@mano_b": dict(en=mano + (0, 1.4, -0.5)), "arco": M(grados + 9, 0, 0), "torso": (pecho[0] + 4, pecho[1] + 6, pecho[2] + 5), "mandibula": (-22, 0, 0)}, "frena"),
+            (1.21, tensa(1.3)), (1.27, {**tensa(-0.6), "arco": M(grados - 3, 0, 0)}), (1.34, tensa(0)),
+            (1.5, {**l, "torso": (4, 14, 0), "cabeza": (0, -36, 6), "arco": M(-16, 0, -6), "@mano_b": dict(en=(9, 33, -20)), "@mano_a": dict(codo=codo["espalda"])}),
+            (1.78, {"flecha": dict(talla=0.01)}), (1.8, {"flecha": dict(talla=1.0), **otra, "arco": M(-6, 0, -3), "torso": (0, 0, 0), "cabeza": (4, -16, 0)}),
+            (2.1, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_b": (0, 0, 0), "arco": (0, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0), "mandibula": (0, 0, 0)})],
+            marcas={"golpe": 1.1}, entra=0.14, ondas=0.6, mirada=0.35,
+            agarra={"mano_a": [(0, "nuca", (0, 0, 0), 0.0), (0.28, "nuca", (0, 0, 0), 1.0), (1.095, "nuca", (0, 0, 0), 1.0), (1.1, None, suelta, 1.0), (1.17, None, suelta - hacia * 5 - (3, 0, 0), 1.0), (1.29, "torso", (-15, 21, 5), 1.0), (1.4, "torso", (-9, 25, 12), 1.0), (1.49, "torso", (2, 23, 11.5), 1.0),
+                               (1.56, "torso", (2, 23, 11.5), 1.0), (1.64, "torso", (-9, 25, 12), 1.0), (1.71, "torso", (-15, 20, 3), 1.0), (1.8, "nuca", (0, 0, 0), 1.0), (2.1, "nuca", (0, 0, 0), 0.0)]})
+
+    dispara("apunta", 0, (-3, 46, 0), (-10.5, 39, -24))
+    dispara("lluvia", 56, (0, 46, 14), (-10.5, 55, -14))
+    # Una flecha cada cuarto de segundo, sin bajar el arco.
+    l = tiro(0, (-5, 18, 0), (-10.5, 39, -19))
+    f.gesto("rafaga", [(0, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}), (0.05, {**tensa(-1.6), "arco": M(7, 0, 0), "torso": (-2, 13, 2), "@mano_b": dict(en=(-10.5, 40.2, -18))}, "frena"), (0.09, {"flecha": dict(talla=0.01)}), (0.1, {"flecha": dict(talla=1.0), **tensa(0)}),
+                       (0.21, {**l, **tensa(11)}), (0.245, {**tensa(11), "flecha": dict(talla=1.0)}), (0.25, {**l, **tensa(0), "flecha": dict(talla=0.01), "mandibula": (-16, 0, 0)}, "salta")],
+            bucle=True, entra=0.05, ondas=0.6, mirada=0.4, agarra={"mano_a": ("nuca", (0, 0, 0))})
+    # El salto lo sube el servidor; aquí encoge las piernas y se estira para caer.
+    dobla = lambda a, b: {"muslo0": (a, 0, 4), "cana0": (-a * 1.5, 0, 0), "pie0": (a * 0.3 - 20, 0, 0), "muslo1": (b, 0, -4), "cana1": (-b * 1.5, 0, 0), "pie1": (b * 0.3 - 20, 0, 0)}
+    recto = {h + k: (0, 0, 0) for h in ("muslo", "cana", "pie") for k in "01"}
+    f.gesto("salta", [
+        (0, {}), (0.07, {"cuerpo": dict(sitio=(0, -4, 0)), **{h + k: v for k in "01" for h, v in (("muslo", (30, 0, 0)), ("cana", (-52, 0, 0)), ("pie", (22, 0, 0)))}, "torso": (-24, 0, 0), "brazo_a": (-40, 0, -14)}, "frena"),
+        (0.2, {"cuerpo": dict(sitio=(0, 1, 0)), **dobla(-16, -6), "torso": (6, 0, 0), "brazo_a": (70, 0, -50), "brazo_b": (20, 0, 26), "cabeza": (10, 0, 0)}),
+        (0.5, {"cuerpo": dict(sitio=(0, 2, 0)), **dobla(62, 30), "torso": (-16, 0, 0), "brazo_a": (20, 0, -74), "brazo_b": (0, 0, 40), "cabeza": (-6, 0, 0)}),
+        (0.8, {"cuerpo": dict(sitio=(0, 0, 0)), **dobla(14, -4), "torso": (-8, 0, 0), "brazo_a": (40, 0, -60)}),
+        (0.98, {"cuerpo": dict(sitio=(0, -5, 0)), **{h + k: v for k in "01" for h, v in (("muslo", (36, 0, 0)), ("cana", (-62, 0, 0)), ("pie", (26, 0, 0)))}, "torso": (-30, 0, 0), "brazo_a": (-20, 0, -30), "brazo_b": (0, 0, 10), "cabeza": (14, 0, 0)}, "frena"),
+        (1.35, {"cuerpo": dict(sitio=(0, 0, 0)), **recto, "torso": (0, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "cabeza": (0, 0, 0)})], marcas={"golpe": 0.9}, planta=False, entra=0.06, mirada=0.5)
+    comunes(f, arma={"brazo_a": (-4, 0, 2), "ante_a": (-14, 0, 0)}, otra={"brazo_b": (-26, 0, -4), "ante_b": (-20, 0, 0), "arco": M(-24, 0, -8)}, arriba={"brazo_a": (48, 0, -70), "ante_a": (40, 0, 0), "@mano_b": dict(en=(24, 48, -8)), "arco": M(8, -30, -14)},
+            tumbado=6.5, boca=-24, caida={"arco": M(86, 30, 60)})
+    return f
 
 
-# --- El Alcaide: manda sobre los zombis. Ancho y lento, con la puerta de una celda por escudo --------------------------
-ALCAIDE = {
-    "piel": {"c": (255, 255, 255), "dibujo": liso((86, 122, 104), (122, 152, 122), 1.4), "brillo": 0.08},
-    "costura": {"c": (52, 62, 56)},
-    "carne": {"c": (150, 74, 72), "brillo": 0.2},
-    "hierro": {"c": (255, 255, 255), "dibujo": oxido, "metal": 0.35, "brillo": 0.4},
-    "oscuro": {"c": (56, 58, 66), "metal": 0.4, "brillo": 0.4},
-    "cuero": {"c": (94, 62, 42), "brillo": 0.15, "dibujo": lambda x, y, z, g: 0.88 + 0.2 * azar(x, y, z, 1.2)},
-    "trapo": {"c": (255, 255, 255), "dibujo": tela((112, 58, 34), (164, 92, 46))},
-    "tabla": {"c": (255, 255, 255), "dibujo": tablas},
-    "negro": {"c": (24, 26, 28)},
-    "diente": HUESO, "oro": ORO,
-    "ojo": {"c": (255, 196, 48), "luz": True},
-}
+# --- El Verdugo --------------------------------------------------------------------------------------------------------
+def verdugo():
+    f = Figura("verdugo", escala=1.55, ancho=2.5, alto=5.6)
+    f.hueso("cuerpo", None, (0, 0, 0))
+    dos_piernas(f, -0.4, 4.8, 9, 10, 2.4, dobla=13, vuelta=10)
+    f.hueso("torso", "cadera", (0, 2.8, 0))
+    f.hueso("cabeza", "torso", (0, 21.4, -1.6))
+    f.hueso("punta", "cabeza", (0, 12.4, 0.6), cuelga=dict(largo=(0, 7, 0.4), fuerza=120, freno=7, peso=0.0))
+    f.hueso("tela", "cadera", (0, -0.2, -7.9), cuelga=dict(largo=(0, -13, -0.6), fuerza=50, freno=6, peso=0.5, suelo=0.6, delante=(("cana0", 5.6), ("cana1", 5.6))))
+    f.hueso("cola", "cadera", (0, -0.2, 7.9), (0, 180, 0), cuelga=dict(largo=(0, -13, -0.6), fuerza=44, freno=5, peso=0.5, suelo=0.6, detras=(("cana0", 4.6), ("cana1", 4.6), ("pie0", 4.6), ("pie1", 4.6))))
+    brazo(f, "a", (12.6, 15.4, 0.4), 9.8, (0, -12.6, -1), (24, 0, -20), (36, 0, 6))
+    f.hueso("hacha", "mano_a", (0, 0, 0), (-60, 62, 16))
+    brazo(f, "b", (12.6, 15.4, 0.4), 9.8, (0, -12.6, -1), (-8, 0, 12), (18, 0, -4))
+    poner_piezas(f, "verdugo", {**{h: h for h in ("cadera", "torso", "cabeza", "punta", "tela", "hacha")}, "cola": "tela", **{h + n: h for h in ("muslo", "cana", "pie") for n in "01"}, "brazo_a": "brazo", "brazo_b": "brazo", "ante_a": "ante", "ante_b": "ante"})
+
+    # Acecha: hombros caídos, el hacha que se balancea y la cabeza que se ladea de golpe.
+    f.marcha("reposo", 3.8, rumbo="quieto", claves=[
+        (0, {"cadera": dict(sitio=(0, -0.6, 0)), "torso": (-5, 0, 0), "cabeza": (4, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "hacha": (0, 0, 0)}),
+        (0.25, {"cadera": dict(sitio=(1.3, -1.2, 0), giro=(0, 0, 2)), "torso": (-2, -4, -3), "cabeza": (2, 6, 0), "brazo_a": (-5, 0, -4), "brazo_b": (-4, 0, 5), "hacha": (6, 0, 0)}),
+        (0.46, {"cabeza": (2, 8, 0)}), (0.5, {"cadera": dict(sitio=(0, -0.6, 0), giro=(0, 0, 0)), "torso": (-7, 0, 0), "cabeza": (0, 4, 17), "brazo_a": (1, 0, 0), "brazo_b": (1, 0, 0), "hacha": (-3, 0, 0)}, "rebota"),
+        (0.75, {"cadera": dict(sitio=(-1.3, -1.2, 0), giro=(0, 0, -2)), "torso": (-2, 4, 3), "cabeza": (2, -8, 14), "brazo_a": (-5, 0, -4), "brazo_b": (-4, 0, 5), "hacha": (6, 0, 0)}), (0.8, {"cabeza": (4, -4, 0)}, "golpe"),
+        (1, {"cadera": dict(sitio=(0, -0.6, 0), giro=(0, 0, 0)), "torso": (-5, 0, 0), "cabeza": (4, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "hacha": (0, 0, 0)})], retraso={"brazo_a": 0.12, "brazo_b": 0.12, "hacha": 0.2})
+    # Viene deprisa y echado hacia delante, con el brazo libre braceando.
+    paso = lambda s: {"cadera": dict(sitio=(1.1 * s, -2.4, 0), giro=(0, 12 * s, -3 * s)), "torso": (-16, -20 * s, 5 * s), "cabeza": (13, 9 * s, -2 * s), "brazo_a": (9 * s, 0, -4), "brazo_b": (-34 * s, 0, 4), "ante_b": (24 - 12 * s, 0, 0), "hacha": (4 * s, 0, 0)}
+    alto = lambda s: {"cadera": dict(sitio=(0.9 * s, -0.2, 0), giro=(0, 0, 2.5 * s)), "torso": (-13, 0, 0), "cabeza": (10, 0, 0)}
+    f.marcha("andar", 30, 4.2, {"pie0": 0.0, "pie1": 0.5}, [(0, paso(1)), (0.25, alto(1)), (0.5, paso(-1)), (0.75, alto(-1)), (1, paso(1))], alto=5, apoyo=0.54, punta=24, retraso={"cabeza": 0.04, "brazo_a": 0.07, "brazo_b": 0.05, "hacha": 0.1})
+    girarse(f, 1.1, 3)
+    f.mira("cabeza", 0.75, 30, 55).mira("torso", 0.25, 10, 20)
+    f.muelle("tela", "gx", fuerza=40, freno=6, sube=-2, tope=45).muelle("tela", "gz", fuerza=36, freno=5, lado=4, giro=6, tope=25).muelle("cola", "gx", fuerza=36, freno=5, frente=4, sube=-2, tope=45).muelle("cola", "gz", fuerza=34, freno=5, lado=-4, giro=-7, tope=25).muelle("punta", "gx", fuerza=70, freno=6, frente=-4, sube=2, tope=30)
+    f.onda("tela", "gx", 1.4, 0.4).onda("cola", "gx", 1.8, 0.37, 0.4).onda("punta", "gz", 2.0, 0.5)
+
+    # El tajo: lleva el hacha atrás, gira la cadera, el torso y el brazo, en ese orden, y se pasa de largo.
+    f.gesto("tajo", [
+        (0, {}),
+        (0.45, {"cadera": dict(sitio=(-1.5, -3, 1.5), giro=(0, 24, 0)), "torso": (-6, 42, 0), "cabeza": (4, -58, 0), "@mano_a": dict(en=(-25, 37, 12)), "hacha": M(16, 64, 74), "brazo_b": (46, 0, 10), "ante_b": (20, 0, 0), "@pie1": (0, 0, 5)}),
+        (0.76, {"cadera": dict(sitio=(-1.8, -3.6, 2), giro=(0, 28, 0)), "torso": (-6, 48, 0), "cabeza": (4, -66, 0), "@mano_a": dict(en=(-24, 39, 15)), "hacha": M(18, 74, 70), "@pie0": (0, 3, -3)}),
+        (0.83, {"cadera": dict(sitio=(0, -3.4, -2), giro=(0, -6, 0)), "torso": (-9, 20, 0), "@mano_a": dict(en=(-28, 34, -4)), "hacha": M(4, 10, 88), "@pie0": (0, 1, -7)}),
+        (0.865, {"cadera": dict(sitio=(0.5, -4.6, -3), giro=(0, -13, 0)), "torso": (-16, -2, 0), "@mano_a": dict(en=(-21, 27, -23)), "hacha": M(2, -38, 95)}, "lineal"),
+        (0.9, {"cadera": dict(sitio=(1, -5.6, -4), giro=(0, -20, 0)), "torso": (-22, -22, 0), "cabeza": (14, 30, 0), "@mano_a": dict(en=(-9, 21, -31)), "hacha": M(0, -84, 96), "brazo_b": (-34, 0, 30), "ante_b": (10, 0, 0), "@pie0": (0, 0, -8)}, "lineal"),
+        (1.0, {"cadera": dict(sitio=(1.6, -5.6, -4), giro=(0, -28, 0)), "torso": (-22, -48, 0), "cabeza": (14, 60, 0), "@mano_a": dict(en=(11, 18, -25)), "hacha": M(0, -158, 94)}, "frena"),
+        (1.18, {"torso": (-23, -52, 0), "@mano_a": dict(en=(13, 18, -22)), "hacha": M(-4, -168, 88)}),
+        # Vuelve por delante, con el hacha en alto.
+        (1.38, {"cadera": dict(sitio=(0.8, -2.4, -2), giro=(0, -12, 0)), "torso": (-10, -22, 0), "cabeza": (5, 28, 0), "@mano_a": dict(en=(-3, 30, -28)), "hacha": M(0, -96, 62)}, "lineal"),
+        (1.52, {"@mano_a": dict(en=(-16, 28, -21)), "hacha": M(0, -24, 58)}, "lineal"),
+        (1.7, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), "@mano_a": (0, 0, 0), "hacha": (0, 0, 0), "brazo_b": (0, 0, 0), "ante_b": (0, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0)})],
+        marcas={"golpe": 0.9}, entra=0.1, ondas=0.4, mirada=0.3)
+    f.gesto("abre", [
+        (0, {}),
+        (0.5, {"cadera": dict(sitio=(0, -3.4, 0), giro=(0, 22, 0)), "torso": (-10, 46, 0), "cabeza": (6, -60, 0), "@mano_a": dict(en=(-24, 31, 14)), "hacha": M(0, 50, 84), "brazo_b": (50, 0, 16), "ante_b": (20, 0, 0), "@pie1": (0, 0, 5)}),
+        (1.05, {"cadera": dict(sitio=(0, -4.6, 0), giro=(0, 28, 0)), "torso": (-14, 56, 0), "cabeza": (8, -70, 0), "@mano_a": dict(en=(-22, 29, 17)), "hacha": M(0, 64, 84)}),
+        (1.2, {"cadera": dict(sitio=(0.5, -3.4, 0), giro=(0, -4, 0)), "torso": (-8, -6, -2), "cabeza": (6, 0, 2), "@mano_a": dict(en=(-30.5, 22, -3)), "hacha": M(0, 0, 104), "brazo_b": (0, 0, 50)}, "golpe")], marcas={"golpe": 1.2}, ondas=0.3, mirada=0.2)
+    # El brazo, estirado hacia abajo, para que el hacha pase a la altura de un jugador; el cuerpo, echado hacia el otro lado, y las piernas, abiertas.
+    vuelta = {"cadera": dict(sitio=(0.9, -2.6, 0), giro=(0, -10, 0)), "torso": (-7, -16, -7), "cabeza": (7, -12, 9), "@mano_a": dict(en=(-30.5, 20, -1)), "hacha": M(0, 8, 104), "brazo_b": (-10, 0, 64), "ante_b": (10, 0, 0), "tela": dict(giro=M(38, 0, -30), peso=0.1), "punta": (-30, 0, 16)}
+    pisa = lambda a, b: {"@pie0": (1.6, a, -1.5), "@pie1": (-1.6, b, 1.5)}
+    f.gesto("gira", [(0, {**vuelta, **pisa(0, 3.4)}), (0.265, {**vuelta, **pisa(3.4, 0), "cadera": dict(sitio=(0.9, -3.4, 0), giro=(0, -10, 0))}), (0.53, {**vuelta, **pisa(0, 3.4)})], bucle=True, entra=0.1, ondas=0, mirada=0)
+    # Salta con el hacha a dos manos y la clava al caer. Lo sube el servidor: un segundo de carrerilla y 0,8 en el aire.
+    dos = lambda en, x, y, z: {"@mano_a": dict(en=en, codo=(-x, y, z)), "@mano_b": dict(codo=(x, y, z))}  # los dos brazos, con los codos hacia fuera
+    clavado = {"cuerpo": dict(sitio=(0, 0, 0)), "cadera": dict(sitio=(0, -6.5, 0), giro=(-10, 0, 0)), "torso": (-38, 0, 0), "cabeza": (32, 0, 0), **dos((-2, 15, -28), 1, 0.1, 0.1), "hacha": M(-102, 0, 0), "@pie0": (1, 0, -7), "@pie1": (-1, 0, 6)}
+    juntas = lambda t, c: (t, "hacha", (0, -6, 0), c)
+    f.gesto("salta", [
+        (0, {}),
+        (0.5, {"cadera": dict(sitio=(0, -6, 1), giro=(-8, 0, 0)), "torso": (-18, 0, 0), "cabeza": (22, 0, 0), **dos((1, 25, -25), 1, 0.1, 0.1), "hacha": M(-44, 0, 0), "@pie0": (0, 0, 0), "@pie1": (0, 0, 0)}),
+        (0.94, {"cadera": dict(sitio=(0, -7.4, 2), giro=(-10, 0, 0)), "torso": (-20, 0, 0), "cabeza": (26, 0, 0), **dos((1, 23, -24), 1, 0.1, 0.1), "hacha": M(-36, 0, 0)}),
+        (1.08, {"cadera": dict(sitio=(0, 1.0, -1), giro=(0, 0, 0)), "torso": (8, 0, 0), "cabeza": (4, 0, 0), **dos((0.5, 47, -18), 1, 0.1, -0.1), "hacha": M(0, 0, 0), "@pie0": (0, 1, 0), "@pie1": (0, 1, 2)}),
+        (1.35, {"cadera": dict(sitio=(0, 2, 0), giro=(6, 0, 0)), "torso": (16, 0, 0), "cabeza": (-22, 0, 0), **dos((1, 57, -5), 1, 0.3, -0.2), "hacha": M(32, 0, 16), "@pie0": (1, 9, -4), "@pie1": (-1, 11, 5)}),
+        (1.62, {"cadera": dict(sitio=(0, 2, 0), giro=(6, 0, 0)), "torso": (18, 0, 0), **dos((1, 57.5, -4), 1, 0.3, -0.2), "hacha": M(40, 0, 16), "@pie0": (1, 6, -9), "@pie1": (-1, 9, 7)}),
+        (1.72, {"cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (-10, 0, 0), "cabeza": (14, 0, 0), **dos((0.5, 46, -24), 1, 0.1, 0), "hacha": M(-20, 0, 0), "@pie0": (1, 2, -8), "@pie1": (-1, 4, 6)}, "golpe"),
+        (1.8, clavado, "lineal"), (1.92, {"torso": (-33, 0, 0), "cabeza": (22, 0, 0), "cadera": dict(sitio=(0, -5.6, 0.5), giro=(-8, 0, 0))}), (2.1, clavado)],
+        marcas={"golpe": 1.8}, entra=0.14, ondas=0.2, mirada=0.2, agarra={"mano_b": [juntas(0, 0.0), juntas(0.4, 1.0), juntas(2.1, 1.0)]})
+    tira = {**clavado, "cadera": dict(sitio=(0, -5.2, 1.5), giro=(-7, 0, 0)), "torso": (-31, 0, 0), "cabeza": (26, 0, 0), **dos((-1.5, 15.6, -26), 1, 0.1, 0.1), "hacha": M(-101, 0, 0)}
+    f.gesto("clavado", [(0, clavado), (0.3, {**clavado, "torso": (-41, 0, 0)}), (0.5, tira, "frena"), (0.62, {**tira, "torso": (-30, 4, 3), "cabeza": (28, 6, 0)}), (0.75, {**tira, "torso": (-30, -4, -3), "cabeza": (28, -6, 0)}), (0.95, {**clavado, "torso": (-40, 0, 0)}), (1.4, clavado)], bucle=True, entra=0.08, ondas=0.3, mirada=0.3,
+            agarra={"mano_b": ("hacha", (0, -6, 0))})
+    comunes(f, arma={"@mano_a": dict(en=(-17, 20, -14)), "hacha": M(-97, 24, 0)}, otra={"brazo_b": (14, 0, -4), "ante_b": (14, 0, 0)}, arriba={"@mano_a": dict(en=(-23, 52, -4)), "hacha": M(0, 30, 22), "brazo_b": (30, 0, 44), "ante_b": (70, 0, 0)}, tumbado=7.5, boca=0, caida={"hacha": M(80, 0, 70)})
+    return f
 
 
-def alcaide_torso(t):
-    t.pon(t.bola((0, 5, -0.5), (12.6, 10, 10.4)), "piel")                       # barriga
-    t.pon(t.bola((0, 16, 1.6), (15.2, 9.4, 9.6)), "piel", 4)                    # pecho y joroba
-    t.pon(t.bola((0, 21, 4.6), (11, 6, 7)), "piel", 3)
-    # Peto a medio poner, sujeto con correas, y la barriga cosida.
-    t.pon(t.bloque((0, 16.6, -5.4), (10.6, 5.4, 3.6), 2.4), "hierro", 0.8)
-    for x in (-8.4, 8.4):
-        for y in (13.2, 20):
-            t.pon(t.bola((x, y, -9.0), 0.95), "oscuro")
-    escudo(t, (0, 16.6, -9.4), 1.15)
-    t.tinta(t.tubo([(-5, 10.4, -10), (-1, 6, -11), (2.4, 1.6, -11)], (0.6, 0.6, 0.6)), "costura")
-    for k in range(5):
-        q = k / 4
-        x, y = -4.6 + 6.6 * q, 9.8 - 7.6 * q
-        t.tinta(t.tubo([(x - 1.5, y - 1.2, -11), (x + 1.5, y + 1.2, -11)], (0.45, 0.45)), "costura")
-    for s in (-1, 1):                                                              # hombreras
-        g = giro(z=-s * 24)
-        t.pon(t.bola((s * 14.2, 21, 1.4), (6.8, 4.8, 7), g), "hierro", 0.5)
-        t.pon(t.bola((s * 15.4, 18.2, 1.4), (7, 2.4, 7.4), g), "oscuro", 0.4)
-        for z in (-3, 1.4, 5.8):
-            t.pon(t.tubo([(s * 15.2, 24, z), (s * 18, 29, z)], (1.5, 0.25)), "diente")
-    t.pon(t.aro((0, 23.6, -3.2), 7.2, 1.5, giro(x=-24)), "oscuro")               # la argolla del cuello y su cadena rota
-    cadena(t, [(3, 21.6, -10), (5.4, 16, -11.6), (5.8, 10.6, -12)], 1.15, "oscuro")
-    # Cinturón, faldón y el manojo de llaves.
-    t.pon(t.disco((0, -2.2, -0.4), 12.2, 1.9, 0.7), "cuero")
-    t.pon(t.bloque((0, -2.2, -12.2), (3.2, 2.7, 1.2), 0.8), "oro")
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        x, z = 10.6 * math.cos(a), 9.6 * math.sin(a)
-        t.pon(t.bloque((x, -7.0 - (k % 3) * 0.8, z), (2.9, 4.6, 0.9), 0.4, giro(y=90 - math.degrees(a))), "trapo")
-    t.pon(t.aro((-9.0, -6.0, -10.4), 3.0, 0.55, giro(x=90)), "oro")
-    for dx, largo, m in ((-2.4, 6.4, "oro"), (0, 7.8, "hierro"), (2.4, 5.8, "oro")):
-        x, y = -9.0 + dx, -8.4
-        t.pon(t.tubo([(x, y, -11.2), (x + dx * 0.25, y - largo, -11.2)], (0.62, 0.62)), m)
-        t.pon(t.bloque((x + dx * 0.25 + 1.0, y - largo + 0.8, -11.2), (1.1, 0.95, 0.5)), m)
-        t.pon(t.aro((x, y, -11.2), 1.25, 0.5, giro(x=90)), m)
+# --- Lo de los tres --------------------------------------------------------------------------------------------------------
+def comunes(f, arma, otra, arriba, tumbado, boca, caida=None):
+    """Lo que hacen los tres: marearse, encajar un golpe, entrar rugiendo, burlarse, caer y levantarse.
+    @param arma, otra cómo quedan los brazos al marearse @param arriba al rugir @param tumbado la altura de la cadera en el suelo @param boca cuánto abre la mandíbula"""
+    m = lambda v: {"mandibula": (v, 0, 0)} if "mandibula" in f.huesos else {}
+    lado = lambda s, z: {**arma, **otra, "cadera": dict(sitio=(3.4 * s, -2.2, z), giro=(0, 8 * s, 3 * s)), "torso": (-20 + 3 * s, 9 * s, -9 * s), "cabeza": (-10, 16 * s, 16 * s), **m(boca * 0.5)}
+    medio = lambda z: {"cadera": dict(sitio=(0, -2.8, z), giro=(0, 0, 0)), "torso": (-25, 0, 0), "cabeza": (-20, 0, 0)}
+    f.gesto("mareo", [(0, lado(1, 0)), (0.3, {**medio(-2), "@pie1": (-1.5, 2.4, -2)}), (0.6, {**lado(-1, -1), "@pie1": (-2.5, 0, -3.5)}), (0.9, {**medio(1.5), "@pie0": (1.5, 2.4, 1.5)}), (1.2, {**lado(1, 1), "@pie0": (2, 0, 2.5), "@pie1": (-2.5, 0, -3.5)}),
+                      (1.5, {**medio(0), "@pie0": (1, 2, 1), "@pie1": (-2.5, 0, -3.5)}), (1.8, {**lado(-1, 0), "@pie0": (0, 0, 0), "@pie1": (-2.5, 0, -3.5)}), (2.1, {**medio(0), "@pie1": (-1, 2, -1.5)}), (2.4, {**lado(1, 0), "@pie1": (0, 0, 0)})],
+            bucle=True, entra=0.25, ondas=0.5, mirada=0, retraso={"cabeza": 0.0})
+    f.gesto("encaja", [(0, {}), (0.06, {"torso": (9, -7, 3), "cabeza": (14, 9, -4), "brazo_a": (-8, 0, -5), "brazo_b": (-8, 0, 5), "cadera": dict(sitio=(0, -0.5, 1.2)), **m(boca * 0.6)}, "frena"), (0.16, {"torso": (-4, 2, -1), "cabeza": (-5, -3, 1)}),
+                       (0.34, {"torso": (0, 0, 0), "cabeza": (0, 0, 0), "brazo_a": (0, 0, 0), "brazo_b": (0, 0, 0), "cadera": dict(sitio=(0, 0, 0)), **m(0)})], suma=True)
+    f.gesto("ruge", [(0, {}), (0.35, {"cadera": dict(sitio=(0, -3, 1)), "torso": (-22, 0, 0), "cabeza": (-14, 0, 0), **arma, **m(0)}), (0.62, {"cadera": dict(sitio=(0, 0.6, -1)), "torso": (16, 0, 0), "cabeza": (20, 0, 0), **arriba, **m(boca)}, "rebota"),
+                     *[(0.75 + 0.08 * k, {"cabeza": (20, 5 * (-1) ** k, 3 * (-1) ** k), "torso": (16 + (-1) ** k, 0, 0)}) for k in range(9)], (1.5, {"torso": (13, 0, 0), "cabeza": (14, 0, 0), **arriba, **m(boca * 0.8)}),
+                     (1.95, {"cadera": dict(sitio=(0, 0, 0)), "torso": (0, 0, 0), "cabeza": (0, 0, 0), **{k: (0, 0, 0) for k in arriba}, **m(0)})], marcas={"golpe": 0.62}, mirada=0.3, ondas=0.3)
+    # La risa: dos botes hacia cada lado, con los brazos en alto.
+    def rie(k):
+        sube, lado = k % 2, math.sin(k * math.pi / 4)
+        brazos = {h: (v[0] + 11 * sube - 4, v[1], v[2] + 5 * lado) if type(v) is tuple else v for h, v in arriba.items()}
+        return {**brazos, "torso": (4 + 11 * sube, 4 * lado, 6 * lado), "cabeza": (4 + 17 * sube, 0, -5 * lado), "cadera": dict(sitio=(1.3 * lado, -2.3 + 2.5 * sube, 0), giro=(0, 0, -2 * lado)), **m(boca * (0.95 if sube else 0.3))}
+    f.gesto("burla", [(0.19 * k, rie(k)) for k in range(9)], bucle=True, entra=0.3, mirada=0.5)
+    # Cae de rodillas, se vence hacia atrás, da contra el suelo y rebota.
+    suelo = {"cuerpo": dict(giro=(86, 0, 4), sitio=(0, tumbado, -4)), "cadera": dict(sitio=(0, 0, 0), giro=(0, 0, 0)), "torso": (4, 0, 0), "cabeza": (-6, 24, 0), "brazo_a": (-30, 0, -62), "ante_a": (-20, 0, 0), "brazo_b": (-24, 0, 58), "ante_b": (-24, 0, 0),
+             "muslo0": (-6, 0, 12), "cana0": (6, 0, 0), "muslo1": (18, 0, -10), "cana1": (-30, 0, 0), "pie0": (-20, 0, 0), "pie1": (-10, 0, 0), **m(boca), **(caida or {})}
+    f.gesto("muere", [
+        (0, {}), (0.1, {"cuerpo": dict(giro=(6, 0, 0), sitio=(0, 0, 0)), "torso": (16, 8, 0), "cabeza": (26, 10, 0), "brazo_a": (20, 0, -30), "brazo_b": (20, 0, 30), **m(boca)}, "frena"),
+        (0.5, {"cuerpo": dict(giro=(2, 0, -6), sitio=(0, -3.4, 1)), "torso": (-18, -10, 6), "cabeza": (-14, -12, 10), "brazo_a": (-26, 0, -8), "brazo_b": (-22, 0, 8), "muslo0": (34, 0, 4), "cana0": (-52, 0, 0), "pie0": (18, 0, 0), "muslo1": (26, 0, -4), "cana1": (-44, 0, 0), "pie1": (18, 0, 0)}),
+        (0.72, {"cuerpo": dict(giro=(12, 0, 0), sitio=(0, -3, 1)), "torso": (8, 0, 0), "cabeza": (10, 0, 0)}),
+        (1.08, {**suelo, "brazo_a": (40, 0, -50), "brazo_b": (40, 0, 46)}, "golpe"),
+        (1.22, {"cuerpo": dict(giro=(80, 0, 4), sitio=(0, tumbado + 2.6, -4)), "cabeza": (16, 20, 0), "muslo0": (14, 0, 12), "muslo1": (34, 0, -10)}, "frena"), (1.38, suelo, "golpe"), (1.46, {"cuerpo": dict(giro=(84.6, 0, 4), sitio=(0, tumbado + 0.6, -4))}), (1.56, suelo)],
+        marcas={"golpe": 1.08}, planta=False, entra=0.08, ondas=0, mirada=0)
+    f.gesto("levanta", [
+        (0, suelo), (0.25, {"cuerpo": dict(giro=(80, 0, 4), sitio=(0, tumbado, -4)), "torso": (-16, 0, 0), "cabeza": (-24, 0, 0)}),
+        (0.7, {"cuerpo": dict(giro=(34, 0, 2), sitio=(0, -2.0, 0)), "torso": (-34, 0, 0), "cabeza": (-10, 0, 0), "brazo_a": (-36, 0, -16), "brazo_b": (-36, 0, 16), "muslo0": (52, 0, 4), "cana0": (-70, 0, 0), "pie0": (-10, 0, 0), "muslo1": (56, 0, -4), "cana1": (-76, 0, 0), "pie1": (-10, 0, 0)}),
+        (1.05, {"cuerpo": dict(giro=(0, 0, 0), sitio=(0, -3.6, 0)), "torso": (-26, 0, 0), "cabeza": (10, 0, 0), "muslo0": (36, 0, 0), "cana0": (-60, 0, 0), "pie0": (24, 0, 0), "muslo1": (36, 0, 0), "cana1": (-60, 0, 0), "pie1": (24, 0, 0), **{h: (0, 0, 0) for h in caida or ()}}),
+        (1.35, {"cuerpo": dict(giro=(0, 0, 0), sitio=(0, 0, 0)), "torso": (12, 0, 0), "cabeza": (16, 0, 0), "brazo_a": (10, 0, -24), "brazo_b": (10, 0, 24), **{h + k: (0, 0, 0) for h in ("muslo", "cana", "pie") for k in "01"}, **m(boca)}, "rebota"),
+        (1.8, {h: (0, 0, 0) for h in [*suelo, *m(0)] if h != "cuerpo"})], planta=False, entra=0.1, ondas=0.2, mirada=0.2)
 
 
-def alcaide_cabeza(t):
-    t.pon(t.bloque((0, 5, -2), (7.4, 6.6, 7.2), 3), "piel")
-    t.pon(t.bloque((0, 0.2, -4.4), (6.8, 3.2, 6), 2), "piel", 2)                 # mandíbula
-    t.quita(t.bloque((0, 1.6, -10.6), (5, 1.3, 2.4), 0.3))
-    t.tinta(t.bloque((0, 1.6, -9.4), (5.3, 1.6, 2.6)), "negro")
-    for x, h, y in ((-4, 1, 0.4), (-1.8, 1.4, 0.4), (1.4, 0.9, 0.4), (4.2, 3.0, 0.4), (-3.0, -1, 2.8), (0, -1.2, 2.8), (2.8, -1, 2.8)):
-        t.pon(t.tubo([(x, y - 0.4 * np.sign(h), -9.8), (x, y + h, -10)], (0.9, 0.4)), "diente")
-    t.pon(t.bola((0, 4.4, -9.4), (1.5, 1.4, 1.3)), "piel", 0.6)
-    for s in (-1, 1):
-        t.quita(t.bola((s * 3.5, 6.4, -9.6), (2.0, 1.6, 1.8)))
-        t.tinta(t.bola((s * 3.5, 6.4, -8.8), (2.4, 2.0, 2.0)), "negro")
-        t.pon(t.tubo([(s * 7, 4.6, -1), (s * 9.4, 5.6, 0.4)], (1.9, 0.8)), "piel", 0.5)
-    t.pon(t.bola((3.5, 6.4, -8.3), (1.5, 1.3, 1.0)), "ojo")
-    t.pon(t.bola((-3.5, 6.4, -8.1), (0.8, 0.7, 0.8)), "ojo")
-    # Casco de carcelero: un cubo de hierro con remaches y media reja levantada.
-    t.pon(t.disco((0, 11.6, -1.6), 8.6, 4.0, 1.6), "hierro")
-    t.pon(t.disco((0, 8.6, -1.6), 9.4, 0.95, 0.4), "oscuro")
-    t.pon(t.disco((0, 15.4, -1.6), 6.6, 1.4, 0.8), "oscuro")
-    for k in range(10):
-        a = 2 * math.pi * k / 10
-        t.pon(t.bola((9.2 * math.cos(a), 8.6, -1.6 + 9.2 * math.sin(a)), 0.8), "oro")
-    t.pon(t.tubo([(0, 16, -1.6), (0, 21, -1.0)], (1.7, 0.3)), "diente")
-    for x in (-6.4, -3.2, 0, 3.2, 6.4):
-        t.pon(t.tubo([(x, 13.4, -9.4), (x, 10.4, -13.6)], (0.55, 0.55)), "oscuro")
-    t.pon(t.tubo([(-7, 10.4, -13.6), (7, 10.4, -13.6)], (0.75, 0.75)), "oscuro")
+FIGURAS = {"alcaide": alcaide, "saetera": saetera, "verdugo": verdugo}
 
 
-def alcaide_brazo(t):
-    t.pon(t.tubo([(0, 0, 0), (0, -9, 0.6)], (5.4, 4.6)), "piel")
-    t.pon(t.tubo([(0, -9, 0.6), (0, -18.6, -1.4)], (4.6, 5.0)), "piel", 1.2)
-    t.pon(t.disco((0, -15, -0.6), 5.9, 3.0, 0.9), "hierro")
-    for y in (-12.4, -17.6):
-        t.pon(t.disco((0, y, -0.6), 6.3, 0.7, 0.3), "oscuro")
-    t.pon(t.bola((0, -21.6, -1.8), (4.8, 4.2, 4.8)), "piel", 1)
-    for k in range(4):
-        z = -4.6 + 2.2 * k
-        t.pon(t.bola((2.6, -23.2, z), (2.2, 2.0, 1.25)), "piel", 0.3)
-        t.pon(t.bola((-2.6, -23.2, z), (2.2, 2.0, 1.25)), "piel", 0.3)
-
-
-def alcaide_pierna(t):
-    t.pon(t.tubo([(0, 0, 0), (0, -8, -0.4)], (6, 5.2)), "trapo")
-    t.pon(t.disco((0, -10, 0), 5.4, 3.4, 1), "hierro")
-    t.pon(t.bola((0, -6.6, -4.6), (3.4, 3.2, 2.0)), "oscuro")
-    t.pon(t.bloque((0, -13.6, -2), (5.2, 2.2, 7), 1.8), "cuero")
-    t.pon(t.bloque((0, -13.4, -7), (4.6, 2.0, 2.4), 1.4), "hierro")
-
-
-def alcaide_puerta(t):
-    """La puerta de una celda, con su ventanuco enrejado."""
-    t.pon(t.bloque((0, 0, 0), (10.8, 16.4, 1.7), 0.5), "tabla")
-    t.quita(t.bloque((0, 8.0, 0), (5, 4, 4)))
-    for x in (-3.4, 0, 3.4):
-        t.pon(t.tubo([(x, 3.6, 0), (x, 12.4, 0)], (0.75, 0.75)), "oscuro")
-    for y in (3.6, 12.4):
-        t.pon(t.bloque((0, y, 0), (6, 0.9, 2.3), 0.3), "hierro")
-    for x in (-5.6, 5.6):
-        t.pon(t.bloque((x, 8, 0), (0.9, 5.3, 2.3), 0.3), "hierro")
-    for y in (-13, -2.4, 15):
-        t.pon(t.bloque((0, y, 0), (11.6, 1.4, 2.3), 0.4), "hierro")
-        for x in (-9.6, -4.8, 0, 4.8, 9.6):
-            t.pon(t.bola((x, y, -2.4), 0.95), "oro")
-    escudo(t, (0, -7.8, -2.2), 1.1)
-    t.pon(t.aro((7.6, -6.6, -3), 1.8, 0.55, giro(x=90)), "oscuro")
-    for k, (x, y) in enumerate(((-7, 1), (8, -9.6), (-8.4, -10))):               # flechas clavadas
-        t.pon(t.tubo([(x, y, -1), (x - 1.4, y + 1.2, -8)], (0.5, 0.5)), "diente")
-
-
-def alcaide_bola(t):
-    """El grillete: mango, cadena y una bola de presidiario con púas. El origen es la mano."""
-    t.pon(t.tubo([(0, 0, 5.4), (0, 0, -7)], (1.25, 1.25)), "cuero")
-    t.pon(t.bola((0, 0, 5.8), 1.9), "oro")
-    t.pon(t.disco((0, 0, -7.2), 1.9, 1.2, 0.3, giro(x=90)), "oscuro")
-    cadena(t, [(0, 0, -8.6), (0, -1.4, -11.4), (0, -5, -12.6)], 1.25, "oscuro")
-    c = np.array((0, -13.4, -12.8))
-    t.pon(t.bola(c, 7.4), "hierro")
-    t.pon(t.aro(c, 7.3, 0.9), "oscuro")
-    for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0.7, 0.7, 0), (-0.7, 0.7, 0), (0, 0.7, 0.7), (0, 0.7, -0.7), (0.7, -0.6, 0.4), (-0.7, -0.6, -0.4), (0.6, 0, -0.75), (-0.6, 0, -0.75), (0.6, 0, 0.75), (-0.6, 0, 0.75), (0, -0.7, -0.7)):
-        d = np.array(d) / np.linalg.norm(d)
-        t.pon(t.tubo([c + d * 6.4, c + d * 10.4], (1.7, 0.25)), "diente")
-
-
-# --- La Saetera: manda sobre los arqueros. Alta y delgada, no deja que se le acerquen -----------------------------------
-SAETERA = {
-    "hueso": {"c": (255, 255, 255), "dibujo": liso((214, 204, 178), (240, 234, 214), 1.2, 0.16), "brillo": 0.25},
-    "negro": {"c": (22, 20, 32)},
-    "capa": {"c": (255, 255, 255), "dibujo": tela((30, 44, 92), (56, 80, 146))},
-    "ribete": {"c": (198, 206, 226), "metal": 0.5, "brillo": 0.5},
-    "cuero": {"c": (74, 52, 50), "brillo": 0.2, "dibujo": lambda x, y, z, g: 0.88 + 0.2 * azar(x, y, z, 1.2)},
-    "madera": {"c": (78, 44, 40), "brillo": 0.35, "veta": True},
-    "cuerda": {"c": (226, 232, 240)},
-    "pluma": {"c": (206, 58, 70), "dibujo": lambda x, y, z, g: 0.8 + 0.3 * azar(x, y * 2, z, 0.8)},
-    "hierro": {"c": (150, 156, 170), "metal": 0.6, "brillo": 0.6}, "oro": ORO,
-    "ojo": {"c": (124, 214, 255), "luz": True},
-}
-
-
-def saetera_torso(t):
-    t.pon(t.tubo([(0, -1, 0.6), (0, 8, 1.6), (0, 18, 1.4)], (1.9, 1.7, 1.9)), "hueso")   # la columna
-    t.pon(t.bola((0, -0.6, 0.6), (5.6, 2.8, 3.6)), "hueso", 0.8)
-    for k in range(5):                                                              # costillas que asoman bajo el corpiño
-        y, r = 7.4 + k * 2.5, 5.0 + k * 0.55
-        for s in (-1, 1):
-            t.pon(t.tubo([(0, y + 1, 2.6), (s * r, y + 0.6, 1.4), (s * r * 0.92, y - 0.4, -2.4), (s * 1.0, y - 0.9, -4.4)], (0.9, 0.95, 0.9, 0.75)), "hueso")
-    t.pon(t.tubo([(0, 6.6, -4.4), (0, 17.6, -4.4)], (1.1, 1.3)), "hueso")
-    t.pon(t.bloque((0, 13.2, 0), (6.7, 3.4, 4.9), 2.2), "cuero", 0.3)
-    escudo(t, (0, 13.6, -5.6), 0.75)
-    t.pon(t.tubo([(-8, 18.4, 0.6), (0, 19, -1.6), (8, 18.4, 0.6)], (1.5, 1.2, 1.5)), "hueso")
-    t.pon(t.tubo([(6.4, 18, -4.6), (0, 10.6, -5.8), (-6.0, 3.6, -4.4)], (0.95, 0.95, 0.95)), "cuero")  # la correa del carcaj
-    # Cinturón y faldón partido en jirones.
-    t.pon(t.disco((0, 2.8, 0.4), 5.9, 1.3, 0.5), "cuero")
-    t.pon(t.bola((0, 2.8, -5.6), (1.6, 1.7, 0.8)), "oro")
-    for k in range(11):
-        a = 2 * math.pi * (k + 0.5) / 11
-        if abs(math.degrees(a) - 270) < 20:
-            continue
-        x, z, l = math.cos(a), math.sin(a), (13, 9.6, 11.6)[k % 3]
-        t.pon(t.tubo([(x * 5, 2.4, z * 4.4 + 0.4), (x * 7.0, 2.4 - l * 0.6, z * 6.4 + 0.6), (x * 8.0, 2.4 - l, z * 7.4 + 1)], (1.9, 1.8, 0.4)), "capa", 0.7)
-    # La capa, por detrás, hasta media pierna y con el bajo roto.
-    for k in range(9):
-        u = -1 + 2 * k / 8
-        l = (25, 19, 23)[k % 3]
-        t.pon(t.tubo([(u * 7.0, 18.6, 3.0 + 1.4 * (1 - u * u)), (u * 9.2, 7, 6.6 + 1.2 * (1 - u * u)), (u * 11.0, 18 - l, 9.0 + 1.4 * (1 - u * u)), (u * 11.6, 14.4 - l, 9.6 + 1.2 * (1 - u * u))], (1.6, 1.8, 1.7, 0.3)), "capa", 1.4)
-    t.pon(t.bola((0, 19.4, 0.8), (8.6, 2.8, 5.6)), "capa", 0.8)
-    t.pon(t.bola((0, 18.4, -4.8), (1.7, 1.7, 0.9)), "oro")
-    for s in (-1, 1):
-        t.pon(t.bola((s * 8.2, 19.0, 0.6), (3.8, 2.7, 4.2), giro(z=-s * 18)), "hierro", 0.3)
-        t.pon(t.tubo([(s * 9, 20.6, 0.6), (s * 12, 24.6, 1.4)], (1.2, 0.25)), "hierro")
-    # El carcaj, lleno.
-    a, b = np.array((-3.4, 5, 10.4)), np.array((6.4, 21.6, 9.4))
-    t.pon(t.tubo([a, b], (2.9, 3.5)), "cuero")
-    u = (b - a) / np.linalg.norm(b - a)
-    t.pon(t.tubo([b - u * 1.2, b - u * 0.2], (3.9, 3.9)), "oro")
-    for dx, dz, l in ((0, 0, 11), (1.9, 0.6, 9.4), (-1.9, -0.4, 9.8), (0.6, 1.9, 8.8), (-0.6, -1.9, 10.4)):
-        p = b + np.array((dx, 0, dz))
-        q = p + (u + np.array((dx, 0, dz)) * 0.04) * l
-        t.pon(t.tubo([p, q], (0.5, 0.5)), "madera")
-        t.pon(t.tubo([q - u * 4, q - u * 1.6, q], (0.5, 1.6, 1.1)), "pluma")
-
-
-def saetera_cabeza(t):
-    # La capucha, con el pico hacia atrás, y dentro la calavera.
-    t.pon(t.bola((0, 6.4, 0.4), (7.6, 8.0, 7.6)), "capa")
-    t.pon(t.tubo([(0, 11.4, 2), (0, 14, 6.4), (0, 12.4, 11)], (4.2, 2.6, 0.5)), "capa", 2)
-    t.pon(t.tubo([(0, 0.6, 1.6), (0, -2, 1.4)], (5.4, 6.4)), "capa", 1.6)
-    t.quita(t.bola((0, 5.0, -6.8), (5.4, 6.8, 5.4)))
-    t.tinta(t.bola((0, 5.0, -5.6), (5.7, 7.1, 6.0)), "negro")
-    borde = [(5.7 * math.sin(a), 5.2 + 7.2 * math.cos(a), -5.0 + 1.6 * abs(math.sin(a)) - 1.5 * math.cos(a)) for a in np.linspace(-2.5, 2.5, 22)]
-    t.pon(t.tubo(borde, [0.8] * len(borde)), "ribete")
-    t.pon(t.bola((0, 6.6, -2.6), (4.7, 4.6, 4.4)), "hueso")
-    t.pon(t.bloque((0, 2.6, -4.2), (2.9, 2.4, 2.4), 1.0), "hueso", 0.8)
-    for s in (-1, 1):
-        t.pon(t.bola((s * 3.0, 4.4, -5.0), (1.4, 1.0, 1.4)), "hueso", 0.6)
-        t.quita(t.bola((s * 2.1, 6.3, -7.0), (1.55, 1.45, 2.0)))
-        t.tinta(t.bola((s * 2.1, 6.3, -6.2), (1.9, 1.8, 2.2)), "negro")
-        t.pon(t.bola((s * 2.1, 6.2, -5.7), (1.05, 0.95, 0.9)), "ojo")
-    t.quita(t.bola((0, 4.2, -7.2), (0.6, 0.9, 0.9)))
-    t.tinta(t.bloque((0, 2.4, -6.6), (2.7, 0.35, 1.2)), "negro")
-    for x in (-1.8, -0.6, 0.6, 1.8):
-        t.tinta(t.bloque((x, 2.4, -6.6), (0.25, 1.1, 1.2)), "negro")
-    # Diadema de capitana.
-    t.pon(t.bola((0, 12.0, -5.8), (1.4, 1.7, 0.9)), "oro")
-
-
-def saetera_brazo(t):
-    t.pon(t.bola((0, 0, 0), 2.2), "hueso")
-    t.pon(t.tubo([(0, 0, 0), (0, -5, 0.2), (0, -11, 0)], (1.6, 1.25, 1.8)), "hueso")
-    for x in (-0.95, 0.95):
-        t.pon(t.tubo([(x, -11.4, 0), (x * 1.2, -20.6, -0.6)], (0.95, 0.9)), "hueso")
-    t.pon(t.tubo([(0, -13.2, 0), (0, -18.6, -0.4)], (2.6, 2.1)), "cuero")
-    for y in (-13.4, -18.4):
-        t.pon(t.disco((0, y, -0.2), 2.75, 0.5, 0.2), "ribete")
-    t.pon(t.bola((0, -21.6, -0.8), (1.9, 1.7, 2.0)), "hueso", 0.4)
-    for k in range(4):
-        z = -2.6 + 1.25 * k
-        t.pon(t.tubo([(0.6, -22.4, z), (1.0, -24.2, z), (-0.8, -24.8, z)], (0.62, 0.58, 0.45)), "hueso")
-
-
-def saetera_pierna(t):
-    t.pon(t.bola((0, 0, 0), 2.0), "hueso")
-    t.pon(t.tubo([(0, 0, 0), (0, -9.4, -0.6)], (1.7, 1.6)), "hueso")
-    t.pon(t.bola((0, -10, -1.0), (2.2, 2.2, 2.2)), "hierro")
-    t.pon(t.tubo([(0, -10.6, -0.4), (0, -20, 0.4)], (2.3, 2.0)), "cuero")
-    t.pon(t.disco((0, -12, -0.2), 2.9, 0.7, 0.3), "ribete")
-    t.pon(t.bloque((0, -21.4, -1.4), (2.1, 1.5, 4.2), 1.1), "cuero")
-    t.pon(t.tubo([(0, -21.6, -4.6), (0, -22.2, -7.6)], (1.3, 0.3)), "hierro")
-
-
-def saetera_arco(t):
-    """Un arco más alto que ella, con una flecha puesta. Origen, en la mano; la flecha apunta hacia delante."""
-    palo = [(0, 22, 5.6), (0, 20, 1.4), (0, 14, -2.6), (0, 6, -1.6), (0, 0, 0), (0, -6, -1.6), (0, -14, -2.6), (0, -20, 1.4), (0, -22, 5.6)]
-    t.pon(t.tubo(palo, (0.7, 1.1, 1.5, 1.6, 1.5, 1.6, 1.5, 1.1, 0.7)), "madera")
-    t.pon(t.tubo([(0, 3, -0.8), (0, -3, -0.8)], (1.9, 1.9)), "cuero")
-    for s in (-1, 1):
-        t.pon(t.bola((0, s * 22, 5.8), 1.3), "oro")
-        for y, z in ((6.4, -1.8), (14, -2.6), (19.4, 0.4)):
-            t.pon(t.bola((0, s * y, z), (1.95, 0.8, 1.95)), "oro")
-        t.pon(t.tubo([(0, s * 14, -3.6), (0, s * 17, -6.8)], (1.0, 0.2)), "hueso")
-        t.pon(t.tubo([(0, s * 21.8, 5.8), (0, 0, 6.6)], (0.36, 0.36)), "cuerda")
-    t.pon(t.tubo([(0, 0.8, 7), (0, 0.8, -12)], (0.6, 0.6)), "madera")
-    for s in (-1, 1):
-        t.pon(t.tubo([(0, 0.8, -17.4), (0, 0.8 + s * 2.4, -11.8)], (0.4, 0.75)), "hierro")
-    t.pon(t.tubo([(0, 0.8, -17), (0, 0.8, -12)], (0.5, 1.4)), "hierro")
-    t.pon(t.tubo([(0, 0.8, 7), (0, 0.8, 4.6), (0, 0.8, 2)], (1.0, 1.5, 0.5)), "pluma")
-
-
-# --- El Verdugo: manda sobre la guardia real. Rápido y de golpes muy abiertos --------------------------------------------
-VERDUGO = {
-    "piel": {"c": (255, 255, 255), "dibujo": liso((140, 146, 150), (172, 176, 174), 1.4, 0.16), "brillo": 0.14},
-    "cicatriz": {"c": (112, 88, 96)},
-    "capucha": {"c": (54, 36, 44), "brillo": 0.18, "dibujo": lambda x, y, z, g: 0.82 + 0.34 * azar(x, y * 0.5, z, 1.2)},
-    "cuero": {"c": (84, 52, 40), "brillo": 0.2, "dibujo": lambda x, y, z, g: 0.88 + 0.2 * azar(x, y, z, 1.2)},
-    "tela": {"c": (255, 255, 255), "dibujo": tela((116, 18, 30), (178, 34, 44))},
-    "hierro": {"c": (70, 72, 84), "metal": 0.6, "brillo": 0.6},
-    "filo": {"c": (206, 212, 222), "metal": 0.5, "brillo": 0.9},
-    "acero": {"c": (112, 116, 130), "metal": 0.6, "brillo": 0.6, "dibujo": lambda x, y, z, g: 0.9 + 0.16 * azar(x, y, z, 1.2)},
-    "madera": {"c": (70, 46, 34), "veta": True, "brillo": 0.2},
-    "negro": {"c": (18, 14, 18)}, "pincho": HUESO, "oro": ORO,
-    "ojo": {"c": (255, 58, 44), "luz": True},
-}
-
-
-def verdugo_torso(t):
-    t.pon(t.bola((0, 14.6, 0.4), (11.6, 7.6, 6.6)), "piel")
-    t.pon(t.bola((0, 5, 0), (7.6, 8.4, 5.4)), "piel", 4)
-    for s in (-1, 1):
-        t.pon(t.bola((s * 4.6, 15.4, -4.6), (5.0, 3.9, 2.9)), "piel", 0.7)           # pectorales
-        t.pon(t.bola((s * 6.4, 20.4, 1.4), (5.4, 3.4, 4.2)), "piel", 2)               # trapecio
-        for y in (9.4, 6.2, 3.0):                                                     # abdominales
-            t.pon(t.bola((s * 2.1, y, -4.9), (2.1, 1.55, 1.3)), "piel", 0.4)
-    t.tinta(t.tubo([(-7.6, 18, -7), (-3, 11, -8)], (0.5, 0.5)), "cicatriz")
-    t.tinta(t.tubo([(-5.2, 18.6, -7), (-1.4, 12.4, -8)], (0.4, 0.4)), "cicatriz")
-    # Correa cruzada con la insignia, y una hombrera con pinchos solo en un lado.
-    t.pon(t.tubo([(9.4, 20.4, -2.6), (4.6, 14.6, -7.7), (-1.2, 8.6, -6.9), (-7.4, 2.4, -3.6)], (1.35, 1.35, 1.35, 1.35)), "cuero")
-    t.pon(t.tubo([(9.4, 20.4, 2), (3, 14, 7.2), (-7.4, 2.4, 4.2)], (1.35, 1.35, 1.35)), "cuero")
-    escudo(t, (3.4, 13.4, -9.0), 0.9, fondo="hierro", cara="ojo")
-    g = giro(z=-26)
-    t.pon(t.bola((12.6, 19.6, 0.4), (6.2, 4.6, 6.2), g), "hierro", 0.4)
-    t.pon(t.bola((13.8, 17.0, 0.4), (6.4, 2.2, 6.6), g), "oro", 0.3)
-    for z in (-3.2, 0.4, 4):
-        t.pon(t.tubo([(13.4, 22, z), (16.6, 27.4, z * 1.2)], (1.5, 0.25)), "pincho")
-    # Cinturón ancho, faldón y taparrabos con el emblema.
-    t.pon(t.disco((0, -0.8, 0), 8.2, 2.2, 0.8), "cuero")
-    for x in (-5.6, 5.6):
-        t.pon(t.bola((x, -0.8, -6.3), (1.1, 1.1, 0.8)), "oro")
-    t.pon(t.bloque((0, -0.8, -8.0), (3.0, 2.5, 0.9), 0.7), "oro")
-    for k in range(10):
-        a = 2 * math.pi * (k + 0.5) / 10
-        x, z = math.cos(a), math.sin(a)
-        t.pon(t.bloque((x * 7.8, -6 - (k % 2) * 1.2, z * 7.0), (2.6, 4.4, 0.8), 0.4, giro(y=90 - math.degrees(a))), "cuero")
-    t.pon(t.bloque((0, -8.4, -8.0), (4.2, 7.4, 0.8), 0.4), "tela")
-    t.pon(t.bloque((0, -15.2, -8.0), (4.2, 0.7, 1.0), 0.2), "oro")
-    escudo(t, (0, -8.0, -8.9), 0.85)
-
-
-def verdugo_cabeza(t):
-    # Capucha de verdugo: en punta, con las cuencas recortadas y el faldón sobre los hombros.
-    t.pon(t.bola((0, 5, -0.6), (6.0, 6.8, 6.2)), "capucha")
-    t.pon(t.tubo([(0, 9, 0), (0, 14.4, 1.0), (0.6, 18.6, 3.4)], (4.8, 2.5, 0.4)), "capucha", 2)
-    t.pon(t.tubo([(0, 1.6, 0), (0, -2.4, 0)], (5.4, 7.0)), "capucha", 1.6)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        t.pon(t.tubo([(6 * math.cos(a), -2.2, 6 * math.sin(a)), (8.2 * math.cos(a), -5.0 - (k % 2) * 1.6, 7.4 * math.sin(a))], (1.6, 0.4)), "capucha", 0.8)
-    t.pon(t.bola((0, 3.4, -6.0), (1.5, 1.5, 1.2)), "capucha", 1)
-    for s in (-1, 1):
-        t.quita(t.bola((s * 2.7, 5.8, -6.8), (1.75, 1.25, 1.6), giro(z=s * 18)))
-        t.tinta(t.bola((s * 2.7, 5.8, -6.0), (2.1, 1.6, 1.8), giro(z=s * 18)), "negro")
-        t.pon(t.bola((s * 2.5, 5.7, -5.4), (1.15, 0.8, 0.8)), "ojo")
-        t.pon(t.tubo([(s * 1.0, 6.8, -6.8), (s * 4.8, 8.6, -5.4)], (0.85, 0.7)), "capucha", 0.3)
-    for k in range(5):                                                              # la boca, cosida con alambre
-        x = -2.4 + 1.2 * k
-        t.pon(t.tubo([(x, 0.2, -6.4), (x, 2.0, -6.5)], (0.35, 0.35)), "filo")
-    t.pon(t.aro((0, -0.9, 0), 6.6, 0.85), "hierro")
-    t.pon(t.bola((0, -1.2, -6.9), (1.4, 1.5, 0.8)), "oro")
-
-
-def verdugo_brazo(t):
-    t.pon(t.bola((0, -0.6, 0), (4.4, 4.6, 4.6)), "piel")
-    t.pon(t.tubo([(0, -1, 0), (0, -5.6, -0.4), (0, -10, 0)], (3.6, 3.9, 2.8)), "piel", 1)
-    t.pon(t.tubo([(0, -10, 0), (0, -13.6, -0.2), (0, -18.4, -0.8)], (2.9, 3.5, 2.4)), "piel", 0.8)
-    t.pon(t.tubo([(0, -13.4, -0.2), (0, -18, -0.7)], (4.0, 3.2)), "cuero")
-    for y in (-13.0, -15.6, -18.2):
-        t.pon(t.disco((0, y, -0.4), 3.9 - (abs(y) - 13) * 0.1, 0.55, 0.2), "hierro")
-    t.pon(t.bola((0, -20.6, -1), (2.9, 2.7, 3.1)), "piel", 0.6)
-    for k in range(4):
-        z = -3.6 + 1.7 * k
-        t.pon(t.tubo([(1.6, -21.4, z), (1.6, -23.6, z), (-1.4, -24, z)], (1.1, 1.05, 0.9)), "piel", 0.2)
-
-
-def verdugo_pierna(t):
-    t.pon(t.tubo([(0, 0, 0), (0, -8.6, -0.8)], (4.6, 3.7)), "tela")
-    t.pon(t.tubo([(0, -9.6, -0.6), (0, -17, 0.2)], (3.9, 3.2)), "cuero", 0.4)
-    t.pon(t.bola((0, -9.2, -3.6), (2.9, 3.1, 1.7)), "hierro")
-    t.pon(t.tubo([(0, -9.2, -4.8), (0, -8.6, -7.8)], (1.0, 0.2)), "pincho")
-    for y in (-12.6, -15.4):
-        t.pon(t.disco((0, y, -0.2), 4.1, 0.55, 0.2), "hierro")
-    t.pon(t.bloque((0, -19.2, -1.8), (3.6, 1.9, 5.6), 1.4), "cuero")
-    t.pon(t.bloque((0, -19.4, -6.0), (3.1, 1.5, 1.7), 1.0), "hierro")
-
-
-def verdugo_hacha(t):
-    """Hacha de dos filos. El origen es la mano; el mango va de arriba abajo y los filos, delante y detrás."""
-    t.pon(t.tubo([(0, -11, 0), (0, 27, 0)], (1.25, 1.25)), "madera")
-    for y in (-10, -4.4, 4.4, 14):
-        t.pon(t.disco((0, y, 0), 1.9, 0.6, 0.2), "oro")
-    t.pon(t.tubo([(0, -4, 0), (0, 4, 0)], (1.65, 1.65)), "cuero")
-    t.pon(t.tubo([(0, -11, 0), (0, -14.6, 0)], (1.8, 0.25)), "filo")
-    t.pon(t.bloque((0, 21, 0), (2.3, 4.0, 3.2), 0.8), "hierro")
-    t.pon(t.tubo([(0, 25, 0), (0, 31, 0)], (1.9, 0.25)), "filo")
-    y0 = 21
-    q = t.e.p - np.array(t.o, np.float32)
-    q = (q @ t.g.astype(np.float32)) / t.k
-    x, y, z = q[..., 0], q[..., 1] - y0, np.abs(q[..., 2])
-    # Media luna: dentro de un círculo grande y fuera de dos que le muerden arriba y abajo.
-    fuera = np.hypot(y, z - 4.6) - 12.2
-    for s in (-1, 1):
-        fuera = np.maximum(fuera, 8.0 - np.hypot(y - s * 11.4, z - 3.4))
-    fuera = np.maximum(fuera, 1.0 - z)
-    borde = np.hypot(y, z - 4.6)
-    grueso = np.clip((12.5 - borde) * 0.42, 0.3, 1.6)
-    d = np.maximum(fuera, np.abs(x) - grueso) * t.k * 0.9
-    t.pon(d.astype(np.float32), "acero")
-    t.e.tinta(np.maximum(d, (10.0 - borde) * t.k).astype(np.float32), t._m("filo"))
-    t.pon(t.bola((-2.4, 21, 0), (0.9, 1.9, 1.9)), "oro")
-    t.pon(t.bola((2.4, 21, 0), (0.9, 1.9, 1.9)), "oro")
-
-
-# --- Cómo se arman ---------------------------------------------------------------------------------------------------------
-#: piezas: nombre -> (función, centro de su lienzo respecto a la articulación, dado de Java, dado de Bedrock)
-#: monta: papel -> (pieza, de cuál cuelga, articulación respecto a ella, giro en reposo x, y, z)
-ESBIRROS = {
-    "alcaide": {
-        "ancho": 2.8, "alto": 5.6, "escala": 1.55, "paleta": ALCAIDE,
-        "piezas": {"torso": (alcaide_torso, (0, 6, 0), 0.5, 1.5), "cabeza": (alcaide_cabeza, (0, 8, -2), 0.5, 1.0), "brazo": (alcaide_brazo, (0, -12, 0), 0.5, 1.0),
-                   "pierna": (alcaide_pierna, (0, -7, -1), 0.5, 1.0), "puerta": (alcaide_puerta, (0, 0, 0), 0.5, 1.0), "bola": (alcaide_bola, (0, -8, -8), 0.5, 1.0)},
-        "monta": {"torso": ("torso", None, (0, 18, 0), (0, 0, 0)), "cabeza": ("cabeza", "torso", (0, 24.6, -6), (0, 0, 0)),
-                  "derecho": ("brazo", "torso", (-16.4, 17, 0.6), (62, 0, -14)), "izquierdo": ("brazo", "torso", (16.4, 17, 0.6), (46, 0, 8)),
-                  "pierna0": ("pierna", None, (7, 15.6, 0), (0, -8, 0)), "pierna1": ("pierna", None, (-7, 15.6, 0), (0, 8, 0)),
-                  "bola": ("bola", "derecho", (0, -22, -1.6), (-58, 0, 10)), "puerta": ("puerta", "izquierdo", (0, -19, -8.4), (-46, -10, 0))},
-    },
-    "saetera": {
-        "ancho": 2.2, "alto": 5.5, "escala": 1.5, "paleta": SAETERA,
-        "piezas": {"torso": (saetera_torso, (0, 10, 4), 0.5, 1.0), "cabeza": (saetera_cabeza, (0, 6, 2), 0.5, 1.0), "brazo": (saetera_brazo, (0, -12, 0), 0.5, 1.0),
-                   "pierna": (saetera_pierna, (0, -11, -1), 0.5, 1.0), "arco": (saetera_arco, (0, 0, -3), 0.5, 1.0)},
-        "monta": {"torso": ("torso", None, (0, 24, 0), (0, 0, 0)), "cabeza": ("cabeza", "torso", (0, 21.4, -1), (0, 0, 0)),
-                  "derecho": ("brazo", "torso", (-9.6, 18, 0.4), (22, 0, -10)), "izquierdo": ("brazo", "torso", (9.6, 18, 0.4), (62, 0, 14)),
-                  "pierna0": ("pierna", None, (3.4, 23, 0.4), (4, -8, 3)), "pierna1": ("pierna", None, (-3.4, 23, 0.4), (-4, 8, -3)),
-                  "arco": ("arco", "izquierdo", (0, -23, -0.8), (-62, 0, -8))},
-    },
-    "verdugo": {
-        "ancho": 2.5, "alto": 5.6, "escala": 1.55, "paleta": VERDUGO,
-        "piezas": {"torso": (verdugo_torso, (0, 5, 0), 0.5, 1.0), "cabeza": (verdugo_cabeza, (0, 6, 0), 0.5, 1.0), "brazo": (verdugo_brazo, (0, -11, 0), 0.5, 1.0),
-                   "pierna": (verdugo_pierna, (0, -10, -1), 0.5, 1.0), "hacha": (verdugo_hacha, (0, 8, 0), 0.5, 1.0)},
-        "monta": {"torso": ("torso", None, (0, 21.4, 0), (0, 0, 0)), "cabeza": ("cabeza", "torso", (0, 23.4, -1.6), (0, 0, 0)),
-                  "derecho": ("brazo", "torso", (-12.6, 17.4, 0.4), (40, 0, -20)), "izquierdo": ("brazo", "torso", (12.6, 17.4, 0.4), (-6, 0, 12)),
-                  "pierna0": ("pierna", None, (4.8, 21, 0), (3, -10, 4)), "pierna1": ("pierna", None, (-4.8, 21, 0), (-3, 10, -4)),
-                  "hacha": ("hacha", "derecho", (0, -22.6, -1.2), (-46, 62, 16))},
-    },
-}
-
-
-def lugares(cual, postura=None):
-    """papel -> (origen, giro) de cada pieza, con las que cuelgan de otras ya colocadas."""
-    postura = postura or {}
-    alza, vuelca, sube = postura.get("cuerpo", (0, 0, 0))
-    todo, salen = (np.array((0, sube, 0), float), giro(x=alza, z=vuelca)), {}
-    for papel, (_, de, donde, g) in ESBIRROS[cual]["monta"].items():
-        o, m = salen[de] if de else todo
-        p = postura.get(papel, (0, 0, 0))
-        if isinstance(p, M):
-            salen[papel] = (o + m @ np.array(donde, float), todo[1] @ giro(*p))
-            continue
-        g = np.array(g, float) + np.array(p, float)
-        salen[papel] = (o + m @ np.array(donde, float), m @ giro(*g))
+def mallas(cual):
+    """modelo -> sus caras, con el centro del lienzo en el origen: para la vista previa."""
+    salen = {}
+    for p in PIEZAS[cual][1]:
+        l = pieza(cual, p)
+        salen[f"esbirro/{cual}_{p}"] = [{**q, "c": q["c"] - (0, 24, 0)} for q in l.caras]
     return salen
 
 
-def sueltos(m):
-    """Los grados x, y, z de un giro, como los entiende giro()."""
-    return np.degrees((math.asin(np.clip(-m[1, 2], -1, 1)), math.atan2(m[0, 2], m[2, 2]), math.atan2(m[1, 0], m[1, 1])))
+def fotos(carpeta, cuales, giro_y=28):
+    """Cada uno en reposo, entero y sin fondo."""
+    from PIL import Image
 
+    from animador import Viva
+    from camara import FONDO, Camara, Modelo
 
-def angulos(cual, gesto):
-    """papel -> sus tres grados respecto a la pieza que la sujeta, los más cercanos a los del reposo para que no dé vueltas de más."""
-    postura, salen = POSTURAS[cual].get(gesto, {}), {}
-    l = lugares(cual, postura)
-    for papel, (_, de, _, g) in ESBIRROS[cual]["monta"].items():
-        p = postura.get(papel, (0, 0, 0))
-        if not isinstance(p, M):
-            salen[papel] = tuple(float(a + b) for a, b in zip(g, p))
-            continue
-        x, y, z = sueltos(l[de][1].T @ l[papel][1])
-        otras = [[a + 360 * round((b - a) / 360) for a, b in zip(q, g)] for q in ((x, y, z), (180 - x, y + 180, z + 180))]
-        salen[papel] = tuple(round(float(v), 1) for v in min(otras, key=lambda q: sum(abs(a - b) for a, b in zip(q, g))))
-    return salen
-
-
-def entera(cual, k, caja, dado, postura=None):
-    q, e, usada = ESBIRROS[cual], Escultura(caja, dado), {}
-    for papel, (o, m) in lugares(cual, postura).items():
-        t = Taller(e, q["paleta"], papel + ".", k, o * k, m)
-        t.usada = usada
-        q["piezas"][q["monta"][papel][0]][0](t)
-    return e, usada
-
-
-def pieza(cual, nombre, dado=None):
-    f, centro, fino, _ = ESBIRROS[cual]["piezas"][nombre]
-    e = Escultura(dado=dado or fino)
-    t = Taller(e, ESBIRROS[cual]["paleta"], o=np.array((0, 24, 0)) - np.array(centro))
-    f(t)
-    return e.tallar(t.usada)
-
-
-# --- Cómo se mueven ---------------------------------------------------------------------------------------------------------
-class M(tuple):
-    """Cómo queda una pieza respecto a la figura, y no a la que la sujeta: así un arma apunta a donde se quiere."""
-
-    def __new__(cls, *a):
-        return super().__new__(cls, a)
-
-
-#: En el orden de Esbirro.Gesto.
-GESTOS = ("nada", "alza", "baja", "abre", "gira", "taja", "cubre", "apunta", "lluvia", "mareo", "muere")
-#: Lo que cambia cada pieza respecto al reposo, en grados (x, y, z). «cuerpo» mueve la figura entera: levanta la cara, vuelca de lado y sube, en píxeles.
-POSTURAS = {
-    "alcaide": {
-        "alza": {"torso": (10, 0, 0), "derecho": (100, 0, 4), "izquierdo": (-14, 0, 0), "bola": M(100, 0, 0), "cabeza": (6, 0, 0)},
-        "baja": {"torso": (-30, 0, 0), "derecho": (2, 0, 10), "izquierdo": (-30, 0, 6), "bola": M(28, 0, 0), "cabeza": (14, 0, 0), "pierna0": (14, 0, 0), "pierna1": (-14, 0, 0)},
-        "abre": {"torso": (0, 40, 0), "cabeza": (0, -34, 0), "derecho": (-34, 0, -44), "bola": M(30, 60, 0)},
-        "gira": {"torso": (-6, 0, 0), "derecho": (-50, 0, -66), "izquierdo": (-20, 0, 40), "bola": M(40, 90, 0)},
-        "cubre": {"torso": (-10, 0, 0), "derecho": (-44, 0, 0), "izquierdo": (26, 40, 0), "puerta": M(4, 0, 0), "cabeza": (-6, 0, 0), "bola": M(20, 0, 0)},
-        "mareo": {"torso": (-18, 0, 0), "derecho": (-34, 0, 0), "izquierdo": (-24, 0, 0), "cabeza": (-16, 0, 10), "bola": M(34, 0, 0), "puerta": M(-10, 0, 0)},
-        "muere": {"cuerpo": (84, 0, 8), "derecho": (-50, 0, -50), "izquierdo": (-30, 0, 50), "cabeza": (10, 0, 0)},
-    },
-    "saetera": {
-        "alza": {"torso": (-16, 0, 0), "derecho": (-50, 0, -14), "izquierdo": (-20, 0, 20), "pierna0": (34, 0, 0), "pierna1": (-24, 0, 0)},
-        "apunta": {"torso": (0, 26, 0), "cabeza": (0, -24, 0), "izquierdo": (26, -26, -10), "arco": M(0, 0, 0), "derecho": (62, -62, 0), "pierna0": (12, 0, 0), "pierna1": (-14, 0, 0)},
-        "lluvia": {"torso": (14, 26, 0), "cabeza": (22, -24, 0), "izquierdo": (60, -26, -10), "arco": M(52, 0, 0), "derecho": (104, -62, 0), "pierna0": (12, 0, 0), "pierna1": (-14, 0, 0)},
-        "mareo": {"torso": (-26, 0, 0), "derecho": (-6, 0, 0), "izquierdo": (-30, 0, 0), "cabeza": (-20, 0, 12), "arco": M(-20, 0, 0)},
-        "muere": {"cuerpo": (84, 0, 5), "derecho": (20, 0, -60), "izquierdo": (-30, 0, 50), "cabeza": (10, 0, 0)},
-    },
-    "verdugo": {
-        "alza": {"torso": (14, 0, 0), "derecho": (118, 0, 14), "izquierdo": (150, 0, -10), "hacha": M(50, 0, 0), "cabeza": (6, 0, 0), "pierna0": (24, 0, 0), "pierna1": (-20, 0, 0)},
-        "baja": {"torso": (-38, 0, 0), "derecho": (18, 0, 14), "izquierdo": (70, 0, -10), "hacha": M(-104, 0, 0), "cabeza": (20, 0, 0), "pierna0": (30, 0, 0), "pierna1": (-28, 0, 0)},
-        "abre": {"torso": (0, 46, 0), "cabeza": (0, -40, 0), "derecho": (20, 0, -44), "hacha": M(0, 45, 80), "pierna0": (18, 0, 0), "pierna1": (-18, 0, 0)},
-        "gira": {"torso": (-8, 0, 0), "derecho": (-34, 0, -68), "izquierdo": (0, 0, 66), "hacha": M(0, 0, 90)},
-        "taja": {"torso": (-12, -50, 0), "cabeza": (0, 40, 0), "derecho": (44, 0, 20), "hacha": M(0, -127, 90), "pierna0": (-14, 0, 0), "pierna1": (20, 0, 0)},
-        "mareo": {"torso": (-24, 0, 0), "derecho": (-26, 0, 6), "izquierdo": (16, 0, 0), "cabeza": (-18, 0, 12), "hacha": M(-108, 20, 0)},
-        "muere": {"cuerpo": (84, 0, 5), "derecho": (0, 0, -40), "izquierdo": (0, 0, 60), "cabeza": (10, 0, 0)},
-    },
-}
-
-
-FONDO = (138, 178, 232)
-
-
-def recortada(e, giro_y, alto, t):
-    """La foto sin fondo, con los bordes suaves."""
-    im = np.asarray(e.foto(giro_y, alto, t))
-    a = np.where((im == FONDO).all(-1), 0, 255).astype(np.uint8)
-    q = Image.fromarray(np.dstack((im, a))).convert("RGBa")
-    return q.resize((q.width // 2, q.height // 2), Image.LANCZOS).convert("RGBA")
-
-
-def hoja(cual, dado=0.8, giro_y=28):
-    """Todos los gestos, uno al lado de otro."""
-    ims = []
-    for g in GESTOS:
-        if g == "nada" or g in POSTURAS[cual]:
-            e, usada = entera(cual, 0.7, ((-40, -6, -44), (40, 66, 44)), dado, POSTURAS[cual].get(g))
-            e.tallar(usada)
-            ims.append(e.foto(giro_y, 8, 6))
-    n = 4
-    h = Image.new("RGB", (n * ims[0].width, -(-len(ims) // n) * ims[0].height), FONDO)
-    for i, im in enumerate(ims):
-        h.paste(im, (i % n * im.width, i // n * im.height))
-    return h
-
-
-def fotos(d, cuales, giro_y=28, dado=0.4):
-    for cual in cuales:
-        e, usada = entera(cual, 0.86, ((-34, 0, -34), (34, 62, 24)), dado)
-        e.tallar(usada)
-        recortada(e, giro_y, 6, 20).save(d / f"{cual}.png")
-
-
-def guion(cual):
-    """Lo que lee el juego: las piezas, de cuál cuelga cada una y los grados de cada gesto."""
-    q = ESBIRROS[cual]
-    papeles = list(q["monta"])
-    return {
-        "escala": q["escala"], "ancho": q["ancho"], "alto": q["alto"],
-        "piezas": [{"modelo": f"esbirro/{cual}_{p}", "papel": papel, "de": papeles.index(de) if de else -1, "eje": donde, "centro": q["piezas"][p][1]} for papel, (p, de, donde, _) in q["monta"].items()],
-        "gestos": [list(angulos(cual, g).values()) for g in GESTOS],
-        "cuerpo": [(*POSTURAS[cual].get(g, {}).get("cuerpo", (0, 0, 0)), int(g == "mareo")) for g in GESTOS],
-    }
-
-
-def bedrock(cual):
-    """Cada pieza cuelga de tres huesos, uno por giro. Los movimientos son los de Esbirro.java."""
-    from generar_bedrock import BEDROCK, Atlas, P, entidad, geometria, guardar, r
-
-    q, s, nombre = ESBIRROS[cual], ESBIRROS[cual]["escala"], f"esbirro_{cual}"
-    atlas, huesos, anima, ejes, suaviza, nacen = Atlas(), [{"name": "todo", "pivot": [0, 0, 0]}], {}, {}, [], []
-    todos, g = {n: angulos(cual, n) for n in GESTOS}, P("gesto")
-
-    def mide(v, valores):
-        """Una medida que va hacia la de cada gesto. Si no cambia nunca, es solo un número."""
-        if len(set(valores)) == 1:
-            return r(valores[0])
-        va = " + ".join([str(r(valores[0]))] + [f"({g} == {k}) * {r(x - valores[0])}" for k, x in enumerate(valores) if abs(x - valores[0]) > 0.05])
-        suaviza.append(f"v.{v} = v.{v} + ({va} - v.{v}) * v.k;")
-        nacen.append(f"v.{v} = {r(valores[0])};")
-        return f"v.{v}"
-
-    paso, onda = "v.anda * math.sin(v.t * 480)", "v.tiembla * math.sin(v.t * 300)"
-    vaiven = {("pierna0", 0): f"26 * {paso}", ("pierna1", 0): f"-26 * {paso}", ("derecho", 0): f"-7 * {paso} + 1.5 * math.sin(v.t * 100)", ("izquierdo", 0): f"7 * {paso} - 1.5 * math.sin(v.t * 100)",
-              ("torso", 1): f"5 * {paso}", ("torso", 2): f"6 * {onda}", ("cabeza", 1): f"4 * math.sin(v.t * 60) + 16 * {onda}", ("cabeza", 0): "v.tiembla * 8 * math.cos(v.t * 300)"}
-    for papel, (p, de, donde, _) in q["monta"].items():
-        o = ejes[papel] = (ejes[de] if de else np.zeros(3)) + np.array(donde, float) * s
-        pivote, cuelga = {"pivot": [r(-o[0]), r(o[1]), r(o[2])]}, de or "todo"
-        for i, eje, signo in ((1, "y", "-"), (0, "x", "-"), (2, "z", "")):
-            v = mide(f"{papel}_{eje}", [todos[n][papel][i] for n in GESTOS])
-            mas = vaiven.get((papel, i))
-            hueso = papel if eje == "z" else f"{papel}_{eje}"
-            h = {"name": hueso, "parent": cuelga, **pivote}
-            if v or mas:
-                anima[hueso] = {"rotation": [f"{signo}({v}{' + ' + mas if mas else ''})" if k == i else 0 for k in range(3)]}
-            if eje == "z":
-                h["cubes"] = laminas(p, *pieza(cual, p, q["piezas"][p][3]).elementos((0, 24, 0)), atlas, s, o + np.array(q["piezas"][p][1]) * s)
-            huesos.append(h)
-            cuelga = hueso
-    c = [guion(cual)["cuerpo"][k] for k in range(len(GESTOS))]
-    alza, vuelca, sube = (mide(n, [x[i] for x in c]) for i, n in enumerate(("alza", "vuelca", "sube")))
-    mide("tiembla", [x[3] for x in c])
-    anima["todo"] = {"rotation": [f"-({alza})", 0, vuelca], "position": [0, f"{sube} * {s} + v.anda * 0.9 * math.abs(math.sin(v.t * 480))", 0]}
-    print("Bedrock:", cual, sum(len(h.get("cubes", ())) for h in huesos), "láminas")
-    guardar(BEDROCK / f"textures/entity/{nombre}/entera.png", atlas.imagen())
-    guardar(BEDROCK / f"models/entity/{nombre}.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria(f"{nombre}.entera", atlas.ancho, atlas.alto, huesos, (10, 9, 3.5))]})
-    antes = ["v.k = math.min(1, q.delta_time * 9);", *suaviza, "v.anda = v.anda + (math.min(1, q.ground_speed * 0.5) - v.anda) * v.k;", "v.t = v.t + q.delta_time;"]
-    entidad(nombre, ["entera"], ["entera"], {"todo": {"geometry": "Geometry.entera", "materials": [{"*": "Material.default"}], "textures": ["Texture.entera"]}},
-            animaciones={"vida": {"loop": True, "bones": anima}}, scripts={"initialize": [*nacen, "v.anda = 0;", "v.t = 0;", "v.k = 0;"], "pre_animation": antes, "animate": ["vida"]})
+    for c in cuales:
+        f = FIGURAS[c]()
+        v = Viva(f)
+        v.avanza(0)
+        camara = Camara({n: Modelo(q) for n, q in mallas(c).items()})
+        im = np.asarray(camara.foto(v.piezas(), giro_y, 6, (0, f.alto * 16 / f.escala * 0.56, 0), 20, (1800, 2000), False))
+        a = np.where((im == FONDO).all(-1), 0, 255).astype(np.uint8)
+        q = Image.fromarray(np.dstack((im, a))).convert("RGBa")
+        q = q.resize((q.width // 2, q.height // 2), Image.LANCZOS).convert("RGBA")
+        q.crop(q.getbbox()).save(Path(carpeta) / f"{c}.png")
 
 
 def main():
-    for n, q in ESBIRROS.items():
-        for p in q["piezas"]:
-            print(n, p, *pieza(n, p).escribir(f"esbirro/{n}_{p}"))
-        bedrock(n)
-    (RES.parent.parent / "calvoscraft/esbirros.json").write_text(json.dumps({n: guion(n) for n in ESBIRROS}, separators=(",", ":")) + "\n")
+    from animador_bedrock import exportar
+
+    for c, figura in FIGURAS.items():
+        for carpeta in ("models/item", "textures/item", "items", "rumbos/item"):
+            for viejo in (RES / carpeta / "esbirro").glob(f"{c}_*"):
+                viejo.unlink()
+        total = 0
+        for p in PIEZAS[c][1]:
+            caras, dibujo = pieza(c, p).escribir(f"esbirro/{c}_{p}", (0, 24, 0), rumbos=True)
+            total += caras
+            print(c, p, caras, dibujo)
+        f = figura()
+        print(c, "en total", total, "caras;", f.guardar().stat().st_size // 1024, "KB de movimientos")
+        exportar(f, f"esbirro_{c}")
 
 
 if __name__ == "__main__":
     if "--fotos" in sys.argv:
         k = sys.argv.index("--fotos")
-        fotos(Path(sys.argv[k + 1]), sys.argv[k + 2:] or list(ESBIRROS))
-    elif "--gestos" in sys.argv:
-        k = sys.argv.index("--gestos")
-        for c in sys.argv[k + 2:] or list(ESBIRROS):
-            hoja(c).save(Path(sys.argv[k + 1]) / f"gestos_{c}.png")
+        fotos(sys.argv[k + 1], sys.argv[k + 2:] or FIGURAS)
+    elif "--ver" in sys.argv:
+        k = sys.argv.index("--ver")
+        for c in sys.argv[k + 2:k + 3] or FIGURAS:
+            FIGURAS[c]().ver(mallas(c), Path(sys.argv[k + 1]), gestos=sys.argv[k + 3:] or None)
     else:
         main()

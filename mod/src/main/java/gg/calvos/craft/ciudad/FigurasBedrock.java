@@ -4,21 +4,26 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import com.mojang.datafixers.util.Pair;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Lo que en la ciudad es un modelo o un texto flotante de Java, para los de Bedrock. Geyser no traduce los modelos, y los textos los dibuja por encima de las paredes.
@@ -39,7 +44,7 @@ public final class FigurasBedrock {
 	/** Las esculturas mucho mayores que las demás van en otra entidad: Bedrock mide igual todas las de una, y con la medida de las pequeñas las grandes desaparecían al mirar hacia abajo. */
 	public static final String[] TALLAS = {"", "_grande", "_juego", "_rotulo", "_juguete"};
 
-	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, creeper, ruleta, tragaperras, rueda, bote, mano, plato, fichas, cerdo, pizarra o marcador */
+	/** @param tipo el nombre de la entidad en el paquete: persona, zona_ivy, rotulo, pieza, avioneta, obra, cielo, mueble, ruleta, tragaperras, rueda, bote, mano, plato, fichas, cerdo, pizarra, marcador, cordel o una de {@link Criatura#TODAS} */
 	public record Figura(String tipo, Map<String, Float> valores, Map<UUID, Map<String, Float>> propios) {
 		/** El de su talla. Los modelos por los que puede ir cambiando una escultura son de la misma. */
 		@Override
@@ -94,6 +99,10 @@ public final class FigurasBedrock {
 
 	static int pieza(String nombre) {
 		return puesto("piezas", nombre);
+	}
+
+	static boolean hayObra(String modelo) {
+		return DATOS.getAsJsonArray("obras").contains(new JsonPrimitive(modelo));
 	}
 
 	/** @param modelo el de Java: entrada/arco, monumento/calva5… */
@@ -286,6 +295,12 @@ public final class FigurasBedrock {
 			this.setYBodyRot(cuerpo);
 			this.setYHeadRot(cabeza);
 			this.setXRot(altura);
+		}
+
+		/** Lo que lleva en la mano, también si ya la están viendo: su tic no hace nada, así que no lo avisa ella. */
+		void coger(ItemStack cosa) {
+			this.setItemSlot(EquipmentSlot.MAINHAND, cosa);
+			((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundSetEquipmentPacket(this.getId(), List.of(Pair.of(EquipmentSlot.MAINHAND, cosa))));
 		}
 
 		/** Llega a ese punto en esos tics, sin tirones. */

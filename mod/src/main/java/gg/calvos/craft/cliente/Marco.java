@@ -34,7 +34,7 @@ public final class Marco {
 
 	/** Al acabar de dibujar el fondo de una pantalla. */
 	public static void dibujar(Screen s, GuiGraphicsExtractor g) {
-		if (!Piel.activa() || s.isInGameUi() || CON_PANEL.stream().anyMatch(s.getClass().getName()::startsWith)) {
+		if (!Piel.activa() || s.isInGameUi() || Sociales.lleva(s) || CON_PANEL.stream().anyMatch(s.getClass().getName()::startsWith)) {
 			return;
 		}
 		int x0 = s.width, y0 = s.height, x1 = 0, y1 = 0, lista = Integer.MAX_VALUE, pie = 0, titulo = 0;

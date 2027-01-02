@@ -26,6 +26,7 @@ def numeros(clase, *nombres, carpeta=CIUDAD):
 
 #: Los cuerpos y cuánto se agrandan.
 OBRAS = [(f"casino/{n}", numeros(c, "TALLA")[0] / numeros(c, "CABE")[0]) for n, c in (("mega", "MaquinaMegaloot"), ("veta", "MaquinaVeta"), ("caida", "MaquinaCaida"), *((q, "Recreativa") for q in ("cohete", "torre", "garra")))]
+OBRAS += [(f"casino/{q}_remate", numeros("Recreativa", "TALLA")[0] * numeros("Recreativa", "REMATE")[0]) for q in ("cohete", "torre", "garra")]
 
 entre = lambda v: f"math.clamp({v}, 0, 1)"
 suave = lambda v: f"({v} * {v} * (3 - 2 * {v}))"

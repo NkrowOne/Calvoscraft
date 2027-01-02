@@ -486,6 +486,13 @@ public final class Recipiente {
 		}
 	}
 
+	/** El libro tapa lo que va a salir en su sitio: se recoge como si se pulsara su botón. */
+	static void cerrarLibro(Screen s, InputWithModifiers clic) {
+		if (Libro.abierto(s) != null && lleva(s) && puesto.recetas() instanceof ImageButton b) {
+			b.onPress(clic);
+		}
+	}
+
 	public static boolean conBoton(Screen s) {
 		return lleva(s) && puesto.estacion.recetas() != null;
 	}

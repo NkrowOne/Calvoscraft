@@ -43,7 +43,7 @@ public final class Bedrock {
 			{"haz clic (?:derecho )?en ellos", "tócalos"}, {"haz clic (?:derecho )?en alguien", "toca a alguien"}, {"haz clic (?:derecho )?en Candela", "toca a Candela"}, {"clic derecho para ponértelo", "mantén pulsada la pantalla para ponértelo"},
 			{"haz &e&lclic derecho &f", "&e&ltoca &f"}, {"clic izquierdo", "mantén pulsado"},
 			{"haciendo clic (?:derecho )?en ella\\b", "tocándola"}, {"haciendo clic (?:derecho )?en él\\b", "tocándolo"}, {"haciendo clic (?:derecho )?en ", "tocando "},
-			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"un clic", "un toque"}, {"cada clic", "cada toque"}, {"por clic", "por toque"}, {"haciendo clic con", "tocándola con"}, {"clic con ", "toca con "}, {"pulsa Shift", "agáchate"}
+			{"hacer clic (?:derecho )?en ", "tocar "}, {"haz clic (?:derecho )?en ", "toca "}, {"haz clic(?: derecho)?", "toca"}, {"clic derecho en ", "toca "}, {"clic derecho para tocar", "toca la pantalla para que suene"}, {"clic derecho", "toca"}, {"otro clic", "otro toque"}, {"un clic", "un toque"}, {"cada clic", "cada toque"}, {"por clic", "por toque"}, {"haciendo clic con", "tocándola con"}, {"clic con ", "toca con "}, {"pulsa Shift", "agáchate"}
 		};
 		for (String[] c : cambios) {
 			TACTIL.put(Pattern.compile(c[0], Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), c[1]);

@@ -106,7 +106,7 @@ public final class MaquinaTorre extends Recreativa {
 	public void sube(int planta, int monedas) {
 		this.planta = planta;
 		Puesto.mover(this.marco, this.luce(), planta == 0 ? 0 : Puesto.LLEGA);
-		this.escribir(monedas == 0 ? luz("¡Elige!", BLANCO) : luz("Cobra ", VERDE).append(luz(String.valueOf(monedas), ORO)), monedas);
+		this.escribir(monedas == 0 ? luz("¡Elige!", BLANCO) : luz("Cobra ", VERDE).append(luz("¤" + monedas, ORO)), monedas);
 		this.contar();
 	}
 
@@ -125,7 +125,7 @@ public final class MaquinaTorre extends Recreativa {
 	public void acaba(String que, boolean gana, int monedas) {
 		this.planta = -1;
 		Puesto.mover(this.marco, this.luce(), 0);
-		this.escribir(luz(que, gana ? VERDE : ROJO).append(monedas > 0 ? luz(" +" + monedas, ORO) : luz("", ORO)), monedas);
+		this.escribir(luz(que, gana ? VERDE : ROJO).append(monedas > 0 ? luz(" +¤" + monedas, ORO) : luz("", ORO)), monedas);
 		this.contar();
 	}
 

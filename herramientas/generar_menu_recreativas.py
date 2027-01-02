@@ -51,17 +51,24 @@ def punteado(im, por=6):
 # --- Las máquinas ------------------------------------------------------------------------------------------------------------
 
 
+def cuerpo(f, cual):
+    """La máquina con la figura que lleva encima."""
+    pisa, mide = numeros("Recreativa", "PISA", "REMATE")
+    pon(f, f"casino/{cual}", (0, 24 / CABE, 0), 1 / CABE)
+    pon(f, f"casino/{cual}_remate", (0, pisa + 12 * mide, 0), mide)
+
+
 def cohete(f):
     abajo, arriba, sale, mide, llama = numeros("MaquinaCohete", "ABAJO", "ARRIBA", "SALE", "MIDE", "LLAMA")
     alto = abajo + (arriba - abajo) * 0.45
-    pon(f, "casino/cohete", (0, 24 / CABE, 0), 1 / CABE)
+    cuerpo(f, "cohete")
     pon(f, "casino/nave", (0, alto, -sale), mide * 1.25)
     pon(f, "casino/llama", (0, alto - llama * 1.25, -sale), mide * 1.25)
 
 
 def torre(f):
     izquierda, abajo, ancho, alto, cara = numeros("MaquinaTorre", "IZQUIERDA", "ABAJO", "ANCHO_COFRE", "ALTO_PLANTA", "CARA")
-    pon(f, "casino/torre", (0, 24 / CABE, 0), 1 / CABE)
+    cuerpo(f, "torre")
     for planta, c in enumerate((1, 2, 0, 1, 1, 2)):
         pon(f, "casino/torre_si", (-(izquierda + ancho * (c + 0.5)), abajo + alto * (planta + 0.5), -cara + 1.5), 1 / CABE)
 
@@ -69,7 +76,7 @@ def torre(f):
 def garra(f):
     primera, entre, delante = numeros("MaquinaGarra", "PRIMERA", "ENTRE", "DELANTE")
     x = -(primera + entre * 2)
-    pon(f, "casino/garra", (0, 24 / CABE, 0), 1 / CABE)
+    cuerpo(f, "garra")
     pon(f, "casino/pinza_cierra", (x, 38, -delante), 1)
     pon(f, "casino/peluche_4", (x, 33.4, -delante), 1)
 
@@ -122,7 +129,7 @@ if __name__ == "__main__":
     menu.con_volumen = lambda t, i, lado: tema[t][i](lado)
     hechos = {}
     for n, f in (("cohete", cohete), ("torre", torre), ("garra", garra)):
-        hechos[f"maquina_{n}"], hechos[f"cabecera_{n}"] = q.maquina(f), menu.cabecera(n)
+        hechos[f"maquina_{n}"], hechos[f"cabecera_{n}"] = q.maquina(f, 88), menu.cabecera(n)
     recta = dict(vuelta=0, cabeceo=0)
     for n, im in (("tablero_cohete", tablero_cohete()), ("tablero_torre", tablero_torre()), ("tablero_garra", tablero_garra())):
         hechos[n] = im.resize((im.width // 2, im.height // 2), Image.Resampling.LANCZOS)

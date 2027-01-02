@@ -1,1 +1,1 @@
-{"format_version":"1.8.0","animations":{"animation.calvoscraft.torre.mueve":{"loop":true,"bones":{"todo":{"rotation":[0,"q.property('calvoscraft:giro')",0]},"marco":{"position":[0,"(-10.45 + 4.1 * q.property('calvoscraft:planta')) * 1.42",0]}}}}}
+{"format_version":"1.8.0","animations":{"animation.calvoscraft.torre.mueve":{"loop":true,"bones":{"todo":{"rotation":[0,"q.property('calvoscraft:giro')",0]},"marco":{"position":[0,"(-10.45 + 4.1 * q.property('calvoscraft:planta')) * 1.25",0]}}}}}
