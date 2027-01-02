@@ -18,11 +18,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from criaturas import criatura, del_juego
+from criaturas import criatura, del_juego, puesta
 from modelador import RES
 
 #: Cuál -> su módulo y lo que se le pasa para esculpirla y moverla. En el paquete de Bedrock y en ciudad/Criatura.java se llama igual.
-CRIATURAS = {**{f"cerdo{i + 1}": ("cerdo", dict(cual=i)) for i in range(6)}, **{n: (n, {}) for n in ("jabali", "rey_creeper", "tejedora", "penasco", "casero", "presidenta", "portero", "capitan", "nube", "buho", "abeja", "dinosaurio")}}
+CRIATURAS = {**{f"cerdo{i + 1}": ("cerdo", dict(cual=i)) for i in range(6)}, **{n: (n, {}) for n in ("jabali", "rey_creeper", "tejedora", "penasco", "casero", "presidenta", "portero", "capitan", "nube", "buho", "abeja", "dinosaurio", "dragon_papel")}, **{f"caballo{i}": ("caballito", dict(cual=i)) for i in range(4)}}
 CERDOS = [n for n, q in CRIATURAS.items() if q[0] == "cerdo"]
 
 
@@ -69,6 +69,8 @@ def escribir(nombre):
         caras += len(json.loads((RES / f"models/item/{p['modelo']}.json").read_text())["elements"])
     f.guardar()
     del_juego.exportar(f, nombre, molde.piezas.values())
+    if nombre in puesta.CRIATURAS:
+        puesta.preparar(nombre)
     if hasattr(esculpida(nombre)[0], "trofeo"):
         print("trofeo de", nombre, *esculpida(nombre)[0].trofeo().escribir(f"trofeo/{nombre}", (0, 24, 0), rumbos=True))
     return nombre, len(f.piezas), caras, puntos

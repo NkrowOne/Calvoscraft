@@ -9,10 +9,12 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
+import gg.calvos.craft.red.GestoPuestoPayload;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -136,6 +138,12 @@ public final class Espalda {
 
 	private static boolean igual(Puesta p, Puesta antes) {
 		return p != null && p.equals(antes);
+	}
+
+	/** El disfraz que lleva puesto hace algo una vez. Lo ve quien lo dibuja con su modpack, también él. */
+	static void gesto(ServerPlayer j, String gesto) {
+		GestoPuestoPayload p = new GestoPuestoPayload(j.getUUID(), DISFRAZ, gesto);
+		Stream.concat(Stream.of(j), PlayerLookup.tracking(j).stream().filter(q -> q != j)).filter(q -> ServerPlayNetworking.canSend(q, GestoPuestoPayload.TYPE)).forEach(q -> ServerPlayNetworking.send(q, p));
 	}
 
 	/** Si lo dibuja su modpack, pegado al cuerpo. */

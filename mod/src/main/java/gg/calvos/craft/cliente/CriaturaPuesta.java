@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -21,31 +22,42 @@ import net.minecraft.world.item.Items;
 import org.joml.Matrix4f;
 
 /**
- * Una criatura que lleva puesta un jugador, como el búho del hombro: no es una entidad, sino parte de su dibujo, y se mueve con lo que hace él (ver CapaEspalda).
+ * Una criatura que lleva puesta un jugador, como el búho del hombro o el disfraz de dinosaurio: no es una entidad, sino parte de su dibujo, y se mueve con lo que hace él (ver CapaEspalda).
  * Su figura y sus movimientos salen de herramientas/criaturas, como los de las que andan por el mundo.
  */
 final class CriaturaPuesta {
 	private record Clave(UUID quien, String figura) {
 	}
 
-	/** Lo que tarda en soltarse a aletear al caer, en bloques por segundo. */
+	/** Los gestos que hace por su cuenta. @param cae mientras su dueño cae @param aburre cuando lleva un rato quieto @param agacha si se encoge con él */
+	private record Modo(String cae, String aburre, boolean agacha) {
+	}
+
+	private static final Map<String, Modo> MODOS = Map.of("buho", new Modo("aletea", "ulula", false), "dinosaurio", new Modo("cae", "bosteza", true));
+
+	/** Desde qué velocidad se nota que cae, en bloques por segundo. */
 	private static final float CAE = -4;
 	/** Cada cuántos segundos hace algo porque sí, si quien la lleva está quieto. */
 	private static final float ABURRE = 22, ABURRE_MAS = 30;
+	/** Lo que se le pide desde el servidor vale durante este tiempo, en milisegundos: si no se la está viendo, ya no se hace. */
+	private static final long TARDE = 1000;
 	private static final Map<Clave, CriaturaPuesta> DE = new HashMap<>();
 
 	private final Esqueleto esqueleto;
 	private final Esqueleto.Viva viva;
+	private final Modo modo;
 	private final ItemStack[] objetos;
 	private final ItemStackRenderState[] piezas;
 	private final Matrix4f matriz = new Matrix4f();
 	private double hora = -1;
 	private float cuerpo, aburrida, acaba;
-	private String haciendo;
+	private String haciendo, pedido;
+	private long cuando;
 
 	private CriaturaPuesta(String figura) {
 		this.esqueleto = Esqueleto.de(figura);
 		this.viva = this.esqueleto.new Viva();
+		this.modo = MODOS.get(figura);
 		this.objetos = new ItemStack[this.esqueleto.piezas()];
 		this.piezas = new ItemStackRenderState[this.objetos.length];
 		for (int i = 0; i < this.objetos.length; i++) {
@@ -60,8 +72,15 @@ final class CriaturaPuesta {
 		CalvosCraftCliente.alSalir(DE::clear);
 	}
 
-	static CriaturaPuesta de(LivingEntity quien, String figura) {
-		return DE.computeIfAbsent(new Clave(quien.getUUID(), figura), c -> new CriaturaPuesta(figura));
+	static CriaturaPuesta de(UUID quien, String figura) {
+		return DE.computeIfAbsent(new Clave(quien, figura), c -> new CriaturaPuesta(figura));
+	}
+
+	/** Que lo haga una vez, en cuanto se la vea. Falla si no sabe hacerlo: el servidor puede ser más nuevo que este modpack. */
+	void pedir(String gesto) {
+		this.esqueleto.gesto(gesto);
+		this.pedido = gesto;
+		this.cuando = Util.getMillis();
 	}
 
 	/** Las de quien ya no lleva nada, fuera. */
@@ -77,10 +96,14 @@ final class CriaturaPuesta {
 		}
 		double ya = quien.tickCount + mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
 		float dt = this.hora < 0 || ya < this.hora ? 0 : (float) Math.min(1, (ya - this.hora) / 20);
-		this.hora = ya;
-		if (dt > 0) {
+		if (this.hora < 0) {
+			// Recién puesta: ya en su primer fotograma hace lo que se le ha pedido.
+			this.cuerpo = s.bodyRot;
+			this.sentir(quien, s, 0);
+		} else if (dt > 0) {
 			this.sentir(quien, s, dt);
 		}
+		this.hora = ya;
 		this.viva.avanza(dt);
 	}
 
@@ -91,21 +114,32 @@ final class CriaturaPuesta {
 		this.viva.lado += ((float) (Math.cos(g) * dx + Math.sin(g) * dz) - this.viva.lado) * suave;
 		float sube = quien.onGround() ? 0 : (float) (quien.getY() - quien.yo) * 20;
 		this.viva.sube += (sube - this.viva.sube) * suave;
-		this.viva.gira += (Math.clamp(-Mth.wrapDegrees(s.bodyRot - this.cuerpo) / dt, -720, 720) - this.viva.gira) * suave;
+		this.viva.gira += ((dt == 0 ? 0 : Math.clamp(-Mth.wrapDegrees(s.bodyRot - this.cuerpo) / dt, -720, 720)) - this.viva.gira) * suave;
 		this.cuerpo = s.bodyRot;
 		// Mira hacia donde mira él.
 		this.viva.miraY += (-Mth.wrapDegrees(s.yRot) - this.viva.miraY) * vuelve;
 		this.viva.miraX += (-s.xRot - this.viva.miraX) * vuelve;
+		if (this.modo.agacha) {
+			this.viva.valores[0] += ((s.isCrouching ? 1 : 0) - this.viva.valores[0]) * suave;
+		}
 		this.acaba -= dt;
 		this.aburrida = Math.abs(this.viva.frente) + Math.abs(this.viva.lado) > 0.5F ? ABURRE : this.aburrida - dt;
+		if (this.pedido != null) {
+			if (Util.getMillis() - this.cuando < TARDE) {
+				this.haciendo = null;
+				this.hacer(this.pedido);
+			}
+			this.pedido = null;
+			return;
+		}
 		boolean cae = !quien.onGround() && !quien.isInWater() && !quien.isPassenger() && sube < CAE;
 		if (cae) {
-			this.hacer("aletea");
+			this.hacer(this.modo.cae);
 		} else if (this.acaba <= 0) {
 			this.hacer(null);
 			if (this.aburrida <= 0) {
 				this.aburrida = ABURRE + quien.getRandom().nextFloat() * ABURRE_MAS;
-				this.hacer("ulula");
+				this.hacer(this.modo.aburre);
 			}
 		}
 	}
@@ -117,10 +151,10 @@ final class CriaturaPuesta {
 		this.haciendo = gesto;
 		int cual = gesto == null ? -1 : this.esqueleto.gesto(gesto);
 		this.viva.toca(cual, 0, 1);
-		this.acaba = gesto == null ? 0 : gesto.equals("aletea") ? 0.25F : this.esqueleto.dura(gesto);
+		this.acaba = gesto == null ? 0 : gesto.equals(this.modo.cae) ? 0.25F : this.esqueleto.dura(gesto);
 	}
 
-	/** Con el origen en sus pies, hacia arriba y mirando hacia delante. */
+	/** Con el origen donde lo tiene su figura, hacia arriba y mirando hacia delante. */
 	void dibujar(PoseStack p, SubmitNodeCollector c, int luz, int tinte, int borde) {
 		for (int i = 0; i < this.piezas.length; i++) {
 			p.pushPose();
