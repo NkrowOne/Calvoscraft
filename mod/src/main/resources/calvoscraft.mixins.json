@@ -6,6 +6,7 @@
     "MapaDeLuzMixin"
   ],
   "client": [
+    "AvisoDeAbajoMixin",
     "AvatarRendererMixin",
     "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
