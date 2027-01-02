@@ -276,6 +276,15 @@ def solo_auras():
         hoja.save(ruta, optimize=True)
 
 
+def bajar(prov, letras, medianos, cuanto):
+    """Las mismas fotos medianas, más abajo: centradas en las tarjetas que llevan el nombre al lado."""
+    nuevas = {}
+    for p in [p for p in prov if p.get("file", "").endswith("font/coleccion_mediano.png")]:
+        filas = ["".join(c if c == "\0" else nuevas.setdefault(c, chr(next(letras))) for c in fila) for fila in p["chars"]]
+        prov.append(p | {"ascent": p["ascent"] - cuanto, "chars": filas})
+    return {clave: [nuevas[c] for c in suyas] for clave, suyas in medianos.items()}
+
+
 def main():
     if "--auras" in sys.argv:
         solo_auras()
@@ -314,6 +323,8 @@ def main():
     trozos["barra"] = [[cuartos[21 * k + n] for k in range(4)] for n in range(21)]
     trozos["avisos"] = [x[0] for x in Hoja("aviso", [velo(aviso())], [round(y + 0.8) for y in FILAS], letras, prov).letras]
     trozos["logros"] = Hoja("logro", [velo(logro(h, e)) for h in (False, True) for e in (False, True)], (35, 53, 71, 89, 107), letras, prov).letras
+    trozos["marco_cuatro"] = Hoja("marco_cuatro", [velo(marco(83, 36, n)) for n in range(6)], GRANDES, letras, prov, 3).letras
+    trozos["centrados"] = bajar(prov, letras, trozos["medianos"], 3)
     fuentes = RES / "font"
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
@@ -321,6 +332,8 @@ def main():
         *((f"fila{i}", 6.2, y + 10.7) for i, y in enumerate(FILAS)), *((f"renglon{i}", 6.4, y + 7.3) for i, y in enumerate(FILAS)), *((f"detalle{i}", 5.4, y + 13.1) for i, y in enumerate(FILAS)), *((f"cuenta{i}", 5.8, y + 7.4) for i, y in enumerate(FILAS)), *((f"ficha{i}", 6.2, y + 11.4) for i, y in enumerate(CHICAS)), *((f"ancha{i}", 7.4, y + 11.8) for i, y in enumerate(CHICAS)), *((f"doble{i}_{k}", 5.4, y + 7.8 + 6.2 * k) for i, y in enumerate(CHICAS) for k in range(2)), ("pestana", 5.8, PESTANAS + 11.6), ("pestana_chica", 5, PESTANAS + 11.3),
         # Los nombres de las piezas grandes, y los que solo caben con una letra menor.
         *((f"nombre_{n}{i}", tam, y + dy) for i, y in enumerate(GRANDES) for n, tam, dy in (("grande", 5.8, 32.8), ("chico", 5, 32.5))),
+        # Cuatro piezas: el nombre, al lado de la foto, en un renglón o en dos.
+        *((f"cuatro{i}_{k}", 6.8, y + b) for i, y in enumerate(GRANDES) for k, b in enumerate((20.4, 16.2, 24.6))),
         # La ficha: la pieza elegida y, en las listas, cuánto se lleva de todo.
         ("nombre", 8.6, 151.6), ("nombre_mediano", 7.4, 151.3), ("nombre_menudo", 6.4, 151), *((f"que{i}", 6.2, 160.4 + 7.2 * i) for i in range(3)), ("pie", 6.6, 187.4), ("bocadillo0", 6, VISTA[1] + 9), ("bocadillo0_chico", 5.4, VISTA[1] + 9), ("bocadillo1", 5.4, VISTA[1] + 16),
         ("suma", 8.6, 152), ("suma0", 6.2, 162), ("suma1", 6.6, 185.6),

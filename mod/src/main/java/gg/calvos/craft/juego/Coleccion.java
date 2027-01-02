@@ -39,7 +39,7 @@ final class Coleccion {
 	private static final int CASCO = EquipmentSlot.HEAD.getIndex(Inventory.INVENTORY_SIZE);
 	private static final int BLANCO = 0xFFFFFF, DORADO = 0xFFD66E;
 
-	/** La pestaña de los de la noche de caza y el botín del Rey Creeper: la última de las estatuas. */
+	/** La pestaña de los de la noche de caza. Detrás va la del botín del Rey Creeper, la última de las estatuas. */
 	static final String TROFEOS = "Trofeos";
 
 	enum Estado { FALTA, TIENE, EN_USO }
@@ -132,7 +132,7 @@ final class Coleccion {
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
 				case ESTATUAS -> Stream.concat(
 					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
-					Stream.of(new Grupo(TROFEOS, Stream.concat(Arrays.stream(Especie.values()).map(x -> trofeo(j, x)), Arrays.stream(Botin.Pieza.values()).map(x -> botin(j, x))).toList()))
+					Stream.of(new Grupo(TROFEOS, Arrays.stream(Especie.values()).map(x -> trofeo(j, x)).toList()), new Grupo("Rey Creeper", Arrays.stream(Botin.Pieza.values()).map(x -> botin(j, x)).toList()))
 				).toList();
 			};
 		}

@@ -51,7 +51,7 @@ final class MenuColeccion extends Compras {
 		this.elegida = elegida;
 		if (desde != null && elegida == null) {
 			this.entrar(desde);
-			this.grupo = Math.max(this.grupo, grupo);
+			this.grupo = grupo > 0 ? grupo : this.grupo;
 		}
 		this.colocar();
 	}
@@ -88,9 +88,11 @@ final class MenuColeccion extends Compras {
 		abrir(j, Apartado.ESTATUAS, Math.max(0, Monumento.anunciadas().indexOf(m)), elegida, deMonedas);
 	}
 
-	/** Los trofeos de la noche de caza, con uno elegido o null. */
+	/** Los trofeos de la noche de caza, con uno elegido o null. Si el elegido es del Rey Creeper, su pestaña. */
 	static void trofeos(ServerPlayer j, String elegido) {
-		abrir(j, Apartado.ESTATUAS, Monumento.anunciadas().size(), elegido, false);
+		int g = Monumento.anunciadas().size();
+		boolean delRey = elegido != null && Apartado.ESTATUAS.grupos(j).get(g).piezas().stream().noneMatch(p -> p.clave().equals(elegido));
+		abrir(j, Apartado.ESTATUAS, delRey ? g + 1 : g, elegido, false);
 	}
 
 	private static void abrir(ServerPlayer j, Apartado a, int grupo, String elegida, boolean deMonedas) {
@@ -267,9 +269,19 @@ final class MenuColeccion extends Compras {
 		return this.entero() && this.grandes() && this.grupos.size() == 1;
 	}
 
+	/** Cuatro justas: dos por fila, con la foto al lado del nombre. */
+	private boolean cuatro() {
+		return this.entero() && this.grandes() && this.visibles().size() == 4;
+	}
+
+	/** De dos en dos, de lado a lado del menú. */
+	private boolean dobles() {
+		return this.anchas() || this.cuatro();
+	}
+
 	/** Cuántas columnas ocupa cada pieza. */
 	private int celdas() {
-		return this.anchas() ? 4 : this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
+		return this.dobles() ? 4 : this.entero() ? this.chicas() ? 2 : 3 : this.grandes() ? 2 : this.chicas() ? 1 : 3;
 	}
 
 	// --- El dibujo --------------------------------------------------------------------------------------------
@@ -331,17 +343,25 @@ final class MenuColeccion extends Compras {
 	}
 
 	private void dibujarPiezas(MutableComponent t) {
-		boolean grandes = this.grandes(), chicas = this.chicas(), anchas = this.anchas();
-		int ancho = anchas ? 83 : chicas ? 36 : 54, columnas = anchas ? 2 : chicas ? 4 : 3;
+		boolean grandes = this.grandes(), chicas = this.chicas(), anchas = this.anchas(), cuatro = this.cuatro(), dobles = anchas || cuatro;
+		int ancho = dobles ? 83 : chicas ? 36 : 54, columnas = dobles ? 2 : chicas ? 4 : 3;
 		// Las chicas no llegan de lado a lado: centradas.
-		int desde = IZQUIERDA + (anchas ? 0 : chicas ? 11 : 2);
-		JsonArray marcos = LAMINA.datos.getAsJsonArray(grandes ? "marco_grande" : anchas ? "marco_doble" : chicas ? "marco_chico" : "marco_ficha");
+		int desde = IZQUIERDA + (dobles ? 0 : chicas ? 11 : 2);
+		JsonArray marcos = LAMINA.datos.getAsJsonArray(cuatro ? "marco_cuatro" : grandes ? "marco_grande" : anchas ? "marco_doble" : chicas ? "marco_chico" : "marco_ficha");
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
 			int f = i / columnas + (this.subidas() ? 2 : 0), x = desde + i % columnas * ancho, tono = p.suya() ? CLARO : OSCURO;
 			t.append(LAMINA.en(marcos.get(f).getAsJsonArray().get(p.estado().ordinal() * 2 + (p == this.pieza ? 1 : 0)).getAsString(), x, ancho, CLARO));
 			boolean titulo = p.clave().startsWith("titulo/"), solo = titulo && (this.apartado == Apartado.TITULOS || LAMINA.ancho(p.nombre(), 6.2) > 32);
+			if (cuatro) {
+				t.append(LAMINA.en(objeto("centrados").getAsJsonArray(p.clave()).get(f).getAsString(), x + 5, 32, tono));
+				List<String> dos = LAMINA.ancho(p.nombre(), 6.8) <= 41 ? List.of(p.nombre()) : enDos(p.nombre());
+				for (int k = 0; k < dos.size(); k++) {
+					t.append(LAMINA.escribir("coleccion_cuatro" + f + "_" + (dos.size() == 1 ? 0 : k + 1), 6.8, x + 39, LAMINA.recortar(dos.get(k), 6.8, 41), p.color()));
+				}
+				continue;
+			}
 			if (grandes) {
 				if (!titulo) {
 					t.append(LAMINA.en(objeto("medianos").getAsJsonArray(p.clave()).get(f).getAsString(), x + 11, 32, tono));
@@ -388,6 +408,17 @@ final class MenuColeccion extends Compras {
 			n = n.substring(0, n.lastIndexOf(' ')).replaceAll("( (de|del|la|las|el|los|con|y|a|en))+$", "");
 		}
 		return n;
+	}
+
+	/** El nombre en dos renglones lo más parecidos posible. */
+	private static List<String> enDos(String nombre) {
+		int corte = -1;
+		for (int i = nombre.indexOf(' '); i >= 0; i = nombre.indexOf(' ', i + 1)) {
+			if (corte < 0 || Math.abs(nombre.length() - 2 * i) < Math.abs(nombre.length() - 2 * corte)) {
+				corte = i;
+			}
+		}
+		return corte < 0 ? List.of(nombre) : List.of(nombre.substring(0, corte), nombre.substring(corte + 1));
 	}
 
 	private void dibujarFicha(MutableComponent t) {
@@ -462,7 +493,7 @@ final class MenuColeccion extends Compras {
 			return;
 		}
 		boolean ancho = this.entero();
-		int celdas = this.celdas(), columnas = this.anchas() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho && !this.subidas() ? 18 : 9;
+		int celdas = this.celdas(), columnas = this.dobles() ? 2 : ancho ? this.chicas() ? 4 : 3 : 6 / celdas, alto = this.grandes() ? 2 : 1, primero = ancho && !this.subidas() ? 18 : 9;
 		List<Pieza> l = this.visibles();
 		for (int i = 0; i < l.size(); i++) {
 			Pieza p = l.get(i);
@@ -470,9 +501,9 @@ final class MenuColeccion extends Compras {
 			if (this.tactil) {
 				Formularios.dibujo(icono, p.clave());
 			}
-			int paso = this.anchas() ? 83 : this.chicas() ? 36 : 54;
-			this.boton(primero + i % columnas * (this.anchas() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
-				IZQUIERDA + (this.anchas() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, (this.subidas() ? 35.9 : 53.9) + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
+			int paso = this.dobles() ? 83 : this.chicas() ? 36 : 54;
+			this.boton(primero + i % columnas * (this.dobles() ? 5 : celdas) + i / columnas * 9 * alto, celdas, alto, icono, x -> this.pulsar(p),
+				IZQUIERDA + (this.dobles() ? 0 : this.chicas() ? 11 : 2) + i % columnas * paso + 0.6, (this.subidas() ? 35.9 : 53.9) + i / columnas * alto * 18, paso - 1.2, alto * 18 - 1.2);
 		}
 		if (this.grupos.size() > 1) {
 			int n = this.cuantas(), casillas = (ancho ? 9 : 6) / n, mide = 166 / n;
