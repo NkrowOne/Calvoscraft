@@ -38,7 +38,7 @@ public final class Mano {
 	private final int[] escala;
 	/** Dónde está, y cuánto se aparta de ella lo que suena. */
 	private final Muelle donde = new Muelle(), aparta = new Muelle();
-	private float movida, quieta;
+	private float movida, quieta, abajo = MARGEN;
 
 	/** @param escala las notas con las que se afina, de grave a aguda */
 	public Mano(float donde, int... escala) {
@@ -47,7 +47,7 @@ public final class Mano {
 	}
 
 	private float cabe(float altura) {
-		return Math.clamp(altura, this.escala[0] - MARGEN, this.escala[this.escala.length - 1] + MARGEN);
+		return Math.clamp(altura, this.escala[0] - this.abajo, this.escala[this.escala.length - 1] + MARGEN);
 	}
 
 	/** El ratón la mueve: antes que nada, en cada imagen. @param sube cuántos semitonos; @param dt los segundos que han pasado */
@@ -80,6 +80,19 @@ public final class Mano {
 	public void clava(float nota) {
 		this.aparta.x = nota - this.donde.x;
 		this.aparta.lleva = 0;
+	}
+
+	/** Empieza a bajar la nota que suena: el sonido está en ella y la mano, ya algo más abajo. @param hasta cuánto puede pasarse de la más grave, en semitonos */
+	public void baja(float adonde, float nota, float hasta) {
+		this.abajo = hasta;
+		this.donde.x = this.cabe(adonde);
+		this.donde.lleva = this.aparta.lleva = 0;
+		this.aparta.x = nota - this.donde.x;
+	}
+
+	/** Ya no la baja: los extremos vuelven a ser los de siempre. */
+	public void sube() {
+		this.abajo = MARGEN;
 	}
 
 	/** Lleva lo que suena hasta una nota sin mover la mano: si ella va hacia otra, el sonido se va con ella. @param tarda lo que tarda en recorrer la mayor parte, en segundos */

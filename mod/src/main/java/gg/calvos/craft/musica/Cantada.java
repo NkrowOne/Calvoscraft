@@ -24,10 +24,10 @@ final class Cantada {
 	/** En semitonos: por debajo, la mano está en la nota; por encima, demasiado lejos para doblarla; y lo cerca que hay que estar de la que viene para empezarla ya. */
 	private static final float AFINADA = .02F, LEJOS = 7.5F, JUNTO = 1.5F;
 
-	/** Estéreo, alternas. */
 	private final short[] x;
 	private final Nota[] notas;
-	private final int largo;
+	/** Cuántas muestras hay en cada momento, una o dos, y cuántos momentos. */
+	private final int canales, largo;
 	private final Sala sala = new Sala();
 	/** Por dónde va leyendo la grabación y a qué velocidad, y por dónde iba antes, mientras se empalma. */
 	private double lee, leia;
@@ -41,10 +41,12 @@ final class Cantada {
 	private float pide, altura, fuerza = 1, sube, mojada;
 	private final Desliza desliza = new Desliza(.004F, true);
 
-	Cantada(short[] x, Nota... notas) {
+	/** @param x si son dos canales, alternas */
+	Cantada(short[] x, int canales, Nota... notas) {
 		this.x = x;
 		this.notas = notas;
-		this.largo = x.length / 2;
+		this.canales = canales;
+		this.largo = x.length / canales;
 	}
 
 	/** La última que ha empezado en ese momento de la canción, o -1. */
@@ -115,7 +117,7 @@ final class Cantada {
 	}
 
 	private float centro(int i) {
-		return i < 0 || i >= this.largo ? 0 : this.x[2 * i] + this.x[2 * i + 1];
+		return i < 0 || i >= this.largo ? 0 : this.canales == 1 ? 2 * this.x[i] : this.x[2 * i] + this.x[2 * i + 1];
 	}
 
 	/** Lleva la grabación a otro sitio. @param sigue si es la misma nota, que no se corta: entonces busca por dónde las dos ondas coinciden */
@@ -203,11 +205,12 @@ final class Cantada {
 		if (i < 1 || i + 2 >= this.largo) {
 			return 0;
 		}
-		float f = (float) (donde - i), b = this.x[2 * i + oido];
+		int k = this.canales, j = k * i + (k - 1) * oido;
+		float f = (float) (donde - i), b = this.x[j];
 		if (f == 0) {
 			return b;
 		}
-		float a = this.x[2 * i - 2 + oido], c = this.x[2 * i + 2 + oido], d = this.x[2 * i + 4 + oido];
+		float a = this.x[j - k], c = this.x[j + k], d = this.x[j + 2 * k];
 		return b + .5F * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
 	}
 

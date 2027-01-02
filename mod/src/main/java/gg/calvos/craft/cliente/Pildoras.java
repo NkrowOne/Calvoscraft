@@ -114,6 +114,11 @@ final class Pildoras {
 		}
 	}
 
+	/** Un trozo, lejos de los bordes de la partitura. */
+	static void pinta(Pintor p, Pildora b, float desde, float hasta, float grosor, float claro, float opaca) {
+		pinta(p, b, desde, hasta, grosor, claro, opaca, desde - 999, hasta + 999);
+	}
+
 	/** Un trozo, con las puntas redondas. @param claro cuánto se aclara el color */
 	private static void pinta(Pintor p, Pildora b, float desde, float hasta, float grosor, float claro, float opaca, float izq, float der) {
 		float r = Math.min(grosor, hasta - desde) / 2, recto = hasta - desde - 2 * r;

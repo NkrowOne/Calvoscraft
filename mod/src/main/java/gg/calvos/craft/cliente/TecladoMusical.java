@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Repertorio.Ficha;
 import gg.calvos.craft.juego.Repertorio;
 import gg.calvos.craft.juego.Tema;
@@ -42,8 +43,6 @@ final class TecladoMusical extends Screen {
 	private static final String TECLAS = "ZSXDCVGBHNJMQ2W3ER5T6Y7UI9O0P";
 	/** La nota de la primera de ellas, y las que se ven dibujadas, de do a do. */
 	private static final int PRIMERA = 48, BAJA = 36, ALTA = 84, OCTAVA = 12;
-	/** Lo que se queda cómo ha ido una canción, en milésimas. */
-	private static final int RESULTADO = 9000;
 	private static final int ANCHO = 780, CAMPO = 190, BLANCA = 98, NEGRA = 62, PIE = 40, FILA = 23, BOTON = 28, AIRE = 18;
 	private static final String SALIR = "Salir", AVANZAR = "Avanzar tocando", CON_ACORDES = "Acordes";
 	/** Lo que se espera, en milésimas, antes de volver a enseñar el título y las opciones. */
@@ -202,7 +201,7 @@ final class TecladoMusical extends Screen {
 		}
 		for (Identifier id : SOBRA) {
 			HudElementRegistry.replaceElement(id, antes -> (g, t) -> {
-				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !Mastil.enEscena() && !Partitura.enEscena() && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe() || Vaiven.seVe()))) {
+				if (!(Minecraft.getInstance().gui.screen() instanceof TecladoMusical) && !Mastil.enEscena() && !Partitura.enEscena() && !(id.equals(VanillaHudElements.CROSSHAIR) && (Partitura.seVe() || Cordaje.seVe() || Vaiven.seVe() || Cancionero.abierto()))) {
 					antes.extractRenderState(g, t);
 				}
 			});
@@ -455,11 +454,43 @@ final class TecladoMusical extends Screen {
 
 	// ---- La pieza ----
 
-	/** Una canción con su base, desde el principio. */
+	/** Una canción con su base, desde el principio. Si alguien ya la está tocando al lado, con él. */
 	private void poner(Tema t) {
+		if (Banda.mejorJuntos(t)) {
+			return;
+		}
 		this.poner((Melodia) null);
 		this.pedal(false);
 		this.lectura = new Lectura(this.timbre, t, this.apuntes);
+	}
+
+	/** El que se está tocando, o null. */
+	private static TecladoMusical abierto() {
+		return Minecraft.getInstance().gui.screen() instanceof TecladoMusical t && !t.terminada ? t : null;
+	}
+
+	/** El piano o el teclado que se está tocando, o null. */
+	static Timbre timbre() {
+		TecladoMusical t = abierto();
+		return t == null ? null : t.timbre;
+	}
+
+	static boolean enCancion() {
+		TecladoMusical t = abierto();
+		return t != null && t.lectura != null && !t.lectura.acabada();
+	}
+
+	/** Se une a quienes ya la están tocando, o pasa a otra parte. */
+	static void entra(Tema cual) {
+		TecladoMusical t = abierto();
+		t.poner((Melodia) null);
+		t.pedal(false);
+		t.lectura = new Lectura(t.timbre, cual, t.apuntes);
+	}
+
+	/** Deja de tocar con los demás: se ha alejado demasiado. */
+	static void fuera() {
+		abierto().poner((Melodia) null);
 	}
 
 	private void sinCancion() {
@@ -852,10 +883,10 @@ final class TecladoMusical extends Screen {
 		if (!this.terminada && !breve) {
 			boolean fiesta = this.lectura != null ? this.lectura.acabada() : this.completa() && this.tic() > this.total;
 			this.fin = !fiesta ? 0 : this.fin == 0 ? ahora : this.fin;
-			fiesta &= ahora - this.fin < (this.lectura != null ? RESULTADO : Luces.FIESTA * 1000);
+			fiesta &= ahora - this.fin < (this.lectura != null ? Repaso.SE_VE : Luces.FIESTA * 1000);
 			if (fiesta && this.lectura != null) {
 				float hace = ahora - this.fin;
-				Puntuacion.resultado(p, this.motas, "corchea", hace / 1000, Luces.suave((RESULTADO - hace) / 500));
+				Repaso.dibuja(p, this.suelo - Repaso.ABAJO - 16, hace / 1000, Luces.suave((Repaso.SE_VE - hace) / 500));
 			} else if (fiesta) {
 				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, "Has tocado la pieza completa");
 			}
@@ -875,7 +906,7 @@ final class TecladoMusical extends Screen {
 	}
 
 	private Ficha ficha() {
-		return this.lectura != null ? Repertorio.de(this.lectura.tema.nombre()) : this.pieza != null ? Repertorio.de(this.pieza.nombre()) : Repertorio.libre(this.acordes ? "Con acordes" : "");
+		return this.lectura != null ? Repertorio.de(this.lectura.tema) : this.pieza != null ? Repertorio.de(this.pieza.nombre()) : Repertorio.libre(this.acordes ? "Con acordes" : "");
 	}
 
 	private String ayuda() {
@@ -1037,7 +1068,7 @@ final class TecladoMusical extends Screen {
 			if (abajo < techo) {
 				break;
 			}
-			if (arriba > this.suelo) {
+			if (arriba > this.suelo || !this.lectura.suya(i)) {
 				continue;
 			}
 			int n = t.nota(i);
@@ -1137,7 +1168,14 @@ final class TecladoMusical extends Screen {
 				}));
 			}
 		}
-		if (this.libre()) {
+		Banda.Oferta o = Banda.oferta();
+		Tema otra = Banda.otraParte();
+		if (o != null) {
+			todas.add(new Opcion("Tocar «" + o.cual().titulo + "» con " + o.quien(), true, Banda::unirse));
+		} else if (otra != null) {
+			todas.add(new Opcion("Cambiar a " + Conjunta.de(otra).parte(otra).suya, false, Banda::cambiarDeParte));
+		}
+		if (this.libre() && o == null) {
 			todas.add(new Opcion(CON_ACORDES, this.acordes, () -> {
 				this.callar();
 				this.acordes = !this.acordes;
@@ -1161,8 +1199,9 @@ final class TecladoMusical extends Screen {
 		todas.add(new Opcion("Tocar libre", this.libre(), () -> this.poner((Melodia) null)));
 		Map<Ficha, Opcion> suyas = new TreeMap<>(Repertorio.ORDEN);
 		for (Tema t : Tema.de(this.timbre.clave())) {
-			if (TemaAbierto.hay(t)) {
-				suyas.put(Repertorio.de(t.nombre()), new Opcion(t.nombre(), this.lectura != null && this.lectura.tema == t, () -> this.poner(t)));
+			if (TemaAbierto.hay(t) && Solista.suya(this.timbre, t)) {
+				Ficha f = Repertorio.de(t);
+				suyas.put(f, new Opcion(f.titulo(), this.lectura != null && Repertorio.de(this.lectura.tema).equals(f), () -> this.poner(t)));
 			}
 		}
 		for (Melodia m : this.timbre.melodias()) {

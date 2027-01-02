@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Cuerdas;
 import gg.calvos.craft.juego.Pista;
 import gg.calvos.craft.juego.Prueba;
@@ -18,6 +19,7 @@ import gg.calvos.craft.musica.Instrumento;
 import gg.calvos.craft.musica.Mano;
 import gg.calvos.craft.red.GestosPayload;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -76,7 +78,7 @@ public final class Solista {
 
 	/**
 	 * Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre; @param serie los acordes que se rasguean y pieza, la que se sigue en una guitarra, o null;
-	 * @param ritmo el que se sigue en la percusión, o null; @param tema la canción con su base, o null, y rasguea, si de ella se tocan los acordes en vez de la melodía
+	 * @param ritmo el que se sigue en la percusión sin base, o null; @param tema la canción con su base, o null, y rasguea, si de ella se tocan los acordes en vez de la melodía
 	 */
 	record Modo(Ficha ficha, Escala escala, Melodia melodia, Cuerdas.Serie serie, Cuerdas.Pieza pieza, Compas.Ritmo ritmo, Tema tema, boolean rasguea) {
 		static Modo libre(Escala e) {
@@ -100,7 +102,7 @@ public final class Solista {
 		}
 
 		static Modo de(Tema t, boolean rasguea) {
-			return new Modo(Repertorio.de(t.nombre()), null, null, null, null, null, t, rasguea);
+			return new Modo(Repertorio.de(t), null, null, null, null, null, t, rasguea);
 		}
 	}
 
@@ -195,6 +197,7 @@ public final class Solista {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			tic(mc);
+			Cancionero.mira();
 			Orquesta.tic(mc);
 		});
 	}
@@ -285,7 +288,11 @@ public final class Solista {
 				nada = true;
 				otra();
 			} else {
-				cede = ahora() - ultima > SIGUE && apuntaAAlgo(mc);
+				boolean elige = Cancionero.toca();
+				if (elige && tema() != null) {
+					empieza();
+				}
+				cede = !elige && ahora() - ultima > SIGUE && apuntaAAlgo(mc);
 				sopla = !cede;
 				toques++;
 				if (sopla && (cogido > ultima || quieta() > SE_VE)) {
@@ -342,13 +349,18 @@ public final class Solista {
 		return timbre != null && !modos.isEmpty() && timbre.manera() == Timbre.Manera.GOLPES;
 	}
 
+	/** El instrumento que lleva en la mano, o null. */
+	static Timbre timbre() {
+		return timbre;
+	}
+
 	private static Tema tema() {
 		return timbre != null && modo < modos.size() ? modos.get(modo).tema : null;
 	}
 
 	/** Si lo que se toca ahora es una canción con su base, a la altura del ratón. */
 	static boolean conTema() {
-		return tema() != null && !conRiff() && !conCuerdas();
+		return tema() != null && !conRiff() && !conCuerdas() && !conGolpes();
 	}
 
 	/** Si es una de las que vienen por el mástil, con los números y el clic. */
@@ -366,19 +378,19 @@ public final class Solista {
 		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
 	}
 
-	/** Si en sus canciones la cámara se pone delante. Con la trompeta, no: se toca desde la vista que se tenga. */
+	/** Si en sus canciones la cámara se pone delante. Con la trompeta y la guitarra española, no: se tocan desde la vista que se tenga. */
 	static boolean seVeDelante() {
-		return timbre != null && !timbre.vara();
+		return timbre != null && !timbre.vara() && !timbre.clave().equals("guitarra");
 	}
 
 	/** Si suena una canción con su base, de cualquiera de las dos maneras. */
 	static boolean enCancion() {
-		return conCuerdas() ? Rasgueo.anda() : conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
+		return conGolpes() ? Golpeo.anda() : conCuerdas() ? Rasgueo.anda() : conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
 	}
 
 	/** Si acaba de llegar al final de una. */
 	static boolean cancionAcabada() {
-		return conCuerdas() ? Rasgueo.acabada() : conRiff() ? Riff.acabada() : conTema() && Actuacion.acabada();
+		return conGolpes() ? Golpeo.acabada() : conCuerdas() ? Rasgueo.acabada() : conRiff() ? Riff.acabada() : conTema() && Actuacion.acabada();
 	}
 
 	/** Si está tocando: mientras tanto no golpea, no rompe ni coge nada sin querer. Al dejarlo, los botones vuelven a ser los de siempre. */
@@ -408,9 +420,18 @@ public final class Solista {
 		if (ocupado()) {
 			gasta(o.keyAttack, o.keyPickItem);
 		}
+		while (Banda.oferta() != null && o.keySwapOffhand.consumeClick()) {
+			Banda.unirse();
+		}
+		while (Banda.mio() != null && enCancion() && o.keyDrop.consumeClick()) {
+			Banda.cambiarDeParte();
+		}
 		if (conTeclas()) {
 			while (o.keySwapOffhand.consumeClick()) {
-				otra();
+				// A mitad de una canción, no: se perdería por darle sin querer.
+				if (!enCancion()) {
+					Cancionero.otra();
+				}
 			}
 			while (!enCancion() && conManeras() && o.keyDrop.consumeClick()) {
 				cambiarDeManera();
@@ -448,6 +469,9 @@ public final class Solista {
 
 	/** Mientras toca, la rueda cambia la fuerza; con acordes, pasa al anterior o al siguiente. */
 	public static boolean rueda(double y) {
+		if (y != 0 && Cancionero.gira(y)) {
+			return true;
+		}
 		if (conNumeros() && y != 0) {
 			Rasgueo.gira(y > 0 ? -1 : 1);
 			return true;
@@ -512,13 +536,64 @@ public final class Solista {
 		}
 		if (m != Manera.AVANZAR) {
 			// Una grabación no espera a nadie.
-			Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea).forEach(e -> l.add(Modo.de(e, rasguea)));
+			Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea && suya(t, e)).forEach(e -> l.add(Modo.de(e, rasguea)));
 		}
 		l.sort(Comparator.comparing(Modo::ficha, Repertorio.ORDEN));
 		return List.copyOf(l);
 	}
 
-	/** La tecla de otra canción: deja la que suena y pasa a la siguiente. */
+	/** De una que se toca entre varios, cada instrumento empieza por la parte que mejor le va; a las demás se pasa después. */
+	static boolean suya(Timbre t, Tema cual) {
+		Conjunta c = Conjunta.de(cual);
+		return c == null || c.para(t.clave()).stream().filter(x -> x.acordes() == cual.acordes()).findFirst().orElse(null) == cual;
+	}
+
+	/** Se une a quienes ya la están tocando, o pasa a otra parte: empieza sin esperar al clic. */
+	static void entra(Tema cual) {
+		Manera m = timbre.manera() != Timbre.Manera.CUERDAS || !cual.acordes() ? Manera.ELEGIR : Manera.RASGUEAR;
+		if (manera() != m) {
+			MANERAS.put(timbre, m);
+			otraManera = siguienteManera();
+		}
+		List<Modo> l = new ArrayList<>(lista(timbre, m));
+		l.replaceAll(x -> x.tema != null && Conjunta.de(x.tema) == Conjunta.de(cual) ? Modo.de(cual, x.rasguea) : x);
+		modos = List.copyOf(l);
+		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).tema == cual).findFirst().orElse(0)));
+		ultima = ahora();
+		empieza();
+	}
+
+	/** Deja de tocar con los demás: se ha alejado demasiado. */
+	static void fuera() {
+		elegir(modo);
+		ultima = cogido = NUNCA;
+	}
+
+	/** Empieza la canción elegida, sin esperar a otro clic. */
+	private static void empieza() {
+		if (conGolpes()) {
+			Golpeo.pedir();
+		} else if (conCuerdas()) {
+			Acompana.pedir();
+		} else if (conRiff()) {
+			Riff.pedir();
+		} else {
+			Actuacion.pedir();
+		}
+	}
+
+	static List<Modo> modos() {
+		return modos;
+	}
+
+	/** Lo que se ha elegido en {@link Cancionero}. */
+	static void pone(int cual) {
+		if (cual != modo) {
+			elegir(cual);
+		}
+	}
+
+	/** Agachado y con un clic, sin abrir la lista: deja la que suena y pasa a la siguiente. */
 	private static void otra() {
 		elegir((modo + 1) % modos.size());
 		presentar();
@@ -535,8 +610,12 @@ public final class Solista {
 		Manera m = manera();
 		do {
 			m = Manera.values()[(m.ordinal() + 1) % Manera.values().length];
-		} while (m != manera() && (timbre.manera() == Timbre.Manera.GOLPES || m == Manera.RASGUEAR && timbre.manera() != Timbre.Manera.CUERDAS || lista(timbre, m).isEmpty()));
+		} while (m != manera() && !sirve(m));
 		return m;
+	}
+
+	private static boolean sirve(Manera m) {
+		return timbre.manera() != Timbre.Manera.GOLPES && (m != Manera.RASGUEAR || timbre.manera() == Timbre.Manera.CUERDAS) && !lista(timbre, m).isEmpty();
 	}
 
 	/** Si cada golpe es la nota siguiente. */
@@ -551,18 +630,36 @@ public final class Solista {
 
 	/** Cómo se llama la otra manera de tocarlo, o null si solo tiene una. */
 	static String otraManera() {
-		Manera m = otraManera;
-		return !conManeras() ? null : m == Manera.ELEGIR && timbre.manera() == Timbre.Manera.CUERDAS ? "puntear" : m.nombre;
+		return conManeras() ? nombre(otraManera) : null;
+	}
+
+	private static String nombre(Manera m) {
+		return m == Manera.ELEGIR && timbre.manera() == Timbre.Manera.CUERDAS ? "puntear" : m.nombre;
+	}
+
+	/** Todas las que tiene, o ninguna si solo es una. */
+	static List<String> maneras() {
+		return conManeras() ? Arrays.stream(Manera.values()).filter(m -> m == manera() || sirve(m)).map(Solista::nombre).toList() : List.of();
+	}
+
+	/** La de ahora. */
+	static String estaManera() {
+		return nombre(manera());
 	}
 
 	/** A la siguiente. Si la canción elegida también se toca así, sigue siendo la misma. */
 	private static void cambiarDeManera() {
+		Cancionero.asienta();
 		String titulo = ficha().titulo();
 		callar();
 		MANERAS.put(timbre, otraManera);
 		modos = lista(timbre, manera());
 		otraManera = siguienteManera();
 		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).ficha.titulo().equals(titulo)).findFirst().orElse(0)));
+		if (Cancionero.abierto()) {
+			Cancionero.cambia();
+			return;
+		}
 		presentar();
 		AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
 	}
@@ -580,7 +677,7 @@ public final class Solista {
 			return;
 		}
 		if (conGolpes()) {
-			Golpeo.elegir(timbre, m.ritmo);
+			Golpeo.elegir(timbre, m.ritmo, m.tema);
 			return;
 		}
 		if (conRiff()) {
@@ -630,7 +727,8 @@ public final class Solista {
 	private static void dejarlo() {
 		boolean agacha = Minecraft.getInstance().options.keyShift.isDown(), ahoraMismo = agacha && !agachado;
 		agachado = agacha;
-		if (ahoraMismo && timbre != null && (sopla || quieta() < SE_VE)) {
+		if (ahoraMismo && timbre != null && (sopla || quieta() < SE_VE || Cancionero.abierto())) {
+			Cancionero.cierra();
 			if (tema() != null) {
 				// La canción vuelve al principio, para la próxima vez.
 				elegir(modo);
@@ -698,7 +796,7 @@ public final class Solista {
 		}
 		if (conGolpes()) {
 			Golpeo.mueve(gira, dt, sopla);
-			ultima = sopla ? ahora : ultima;
+			ultima = sopla || Golpeo.anda() ? ahora : ultima;
 			return suya;
 		}
 		if (conTema()) {
@@ -1107,6 +1205,7 @@ public final class Solista {
 
 	static void tic(Minecraft mc) {
 		seguir(mc);
+		Banda.tic(mc);
 		dolerse(mc);
 		Plano.tic(mc);
 		if (timbre != null && (mc.gui.screen() != null || !mc.mouseHandler.isMouseGrabbed())) {
@@ -1163,7 +1262,10 @@ public final class Solista {
 
 	/** Quién lleva el tiempo en la elegida, o null al tocar libre. */
 	static Repertorio.Ritmo ritmo() {
-		Modo m = modos.get(modo);
+		return ritmo(modos.get(modo));
+	}
+
+	static Repertorio.Ritmo ritmo(Modo m) {
 		return Repertorio.ritmo(m.tema != null ? m.tema : m.melodia != null ? m.melodia : m.pieza != null ? m.pieza : m.ritmo);
 	}
 
@@ -1183,7 +1285,7 @@ public final class Solista {
 
 	/** Si se ven las teclas para cambiar de canción o dejarlo, y entonces son del instrumento. */
 	static boolean conTeclas() {
-		return timbre != null && !modos.isEmpty() && (ocupado() || quieta() < SE_VE) && Minecraft.getInstance().gui.screen() == null;
+		return timbre != null && !modos.isEmpty() && (ocupado() || quieta() < SE_VE || Cancionero.abierto()) && Minecraft.getInstance().gui.screen() == null;
 	}
 
 	/** Enseña el título durante unos segundos. */

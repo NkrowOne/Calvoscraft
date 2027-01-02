@@ -30,8 +30,6 @@ final class Partitura {
 	private static final float CORRE = 84, CORRE_TEMA = 112;
 	private static final int RECUERDA = 3600, SE_VE = 5000, SE_VA = 700, CALLADO = 800;
 	private static final int PUNTOS = 480, TRAMOS = 24;
-	/** En milésimas: lo que tarda en decir cómo se repite una canción y lo que se queda el resultado. */
-	private static final int REPITE = 3600, SE_QUEDA = 9000;
 
 	private static final long[] CUANDO = new long[PUNTOS];
 	private static final float[] DONDE = new float[PUNTOS], FUERZA = new float[PUNTOS], SACUDE = new float[PUNTOS];
@@ -183,7 +181,7 @@ final class Partitura {
 		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
 		antes = ahora;
 		Solista.Vista v = Solista.vista();
-		boolean cancion = v != null && v.tema() != null, anda = cancion && Actuacion.anda(), acaba = cancion && terminada > 0 && ahora - terminada < SE_QUEDA;
+		boolean cancion = v != null && v.tema() != null, anda = cancion && Actuacion.anda(), acaba = cancion && terminada > 0 && ahora - terminada < Repaso.SE_VE;
 		escena = cancion ? acerca(escena, anda || acaba ? 1 : 0, dt, 6) : 0;
 		if (v == null || Minecraft.getInstance().gui.screen() != null) {
 			alfa = 0;
@@ -193,7 +191,7 @@ final class Partitura {
 			tocado += dt;
 			acompanado += Solista.acompanado() ? dt : 0;
 		}
-		alfa = acerca(alfa, anda || acaba || v.quieta() < SE_VE ? 1 : 1 - Math.clamp((v.quieta() - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : anda || acaba || v.quieta() < SE_VE ? 1 : 1 - Math.clamp((v.quieta() - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
@@ -247,16 +245,16 @@ final class Partitura {
 	private static void rotulos(Pintor p, Solista.Vista v, boolean cancion, boolean anda, float cima, long ahora, float dt) {
 		long hace = ahora - terminada;
 		boolean callado = cancion ? !anda : !v.suena() && v.quieta() > CALLADO, fiesta = v.completa() && hace < Luces.FIESTA * 1000;
-		String dice = !cancion || Solista.ALIENTO.cortado() ? indicacion(v, callado) : v.completa() && hace < REPITE ? "" : Actuacion.indicacion();
+		String dice = !cancion || Solista.ALIENTO.cortado() ? indicacion(v, callado) : v.completa() && hace < Repaso.TERMINA ? "" : Actuacion.indicacion();
 		// Con la cámara de concierto, arriba: en medio está quien toca.
 		arriba = cancion ? acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
-		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + .115F * p.alto * arriba;
-		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, cancion && v.completa() ? p.alto - 104 : base, dt);
+		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
+		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, cancion && v.completa() ? Repaso.indicacion(p) : base, dt);
 		if (anda) {
 			Puntuacion.aviso(p, medio, base - 15, ahora);
 		}
 		if (v.completa() && cancion) {
-			Puntuacion.resultado(p, LUCES, "corchea", hace / 1000F, alfa);
+			Repaso.dibuja(p, hace / 1000F);
 		} else if (v.completa()) {
 			LUCES.fiesta(p, medio, cima + NOTAS / 2, hace / 1000F, dt, "Has tocado la melodía completa");
 		}
@@ -505,7 +503,7 @@ final class Partitura {
 			if (x > der) {
 				break;
 			}
-			if (x + w < izq) {
+			if (x + w < izq || t.empieza(i) < Banda.entra(t)) {
 				continue;
 			}
 			toca = i == Actuacion.van() && Actuacion.anda() ? l.size() : toca;

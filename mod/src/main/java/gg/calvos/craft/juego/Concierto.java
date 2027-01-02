@@ -38,7 +38,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -104,6 +106,8 @@ final class Concierto {
 		/** La última nota que ha sonado, o -1. Si ha muerto tocando, cuántos tics hace, o -1; y por cuánto se multiplica entonces el tono de las grabaciones, que así también desafinan. */
 		int ultima = -1, cae = -1;
 		float tono = 1;
+		/** Si no está tocando: ha dado un golpe con el instrumento. */
+		boolean pega;
 
 		Musico(String clave) {
 			this.clave = clave;
@@ -111,6 +115,10 @@ final class Concierto {
 	}
 
 	private static final Map<UUID, Musico> MUSICOS = new HashMap<>();
+	/** En tics: lo que se espera entre dos golpes con una guitarra, porque uno solo puede dar a varios a la vez, y lo que se quedan vibrando las cuerdas. */
+	private static final int ENTRE_GOLPES = 4, VIBRA = 9;
+	/** Cómo sonó el último. */
+	private static int guitarrazo;
 	/** Cuándo empezó el último tic, en milésimas. */
 	private static int empezo;
 	/** A quién se avisa de cada nota que da un jugador. */
@@ -124,8 +132,16 @@ final class Concierto {
 			if (quien instanceof ServerPlayer j) {
 				morir(j);
 			}
+			// El golpe que acaba con alguien no pasa por el otro aviso.
+			guitarrazo(fuente, Float.MAX_VALUE);
+		});
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((quien, fuente, base, dano, bloqueado) -> {
+			if (!bloqueado && dano > 0) {
+				guitarrazo(fuente, base);
+			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(GestosPayload.TYPE, (p, ctx) -> ctx.server().execute(() -> recibir(ctx.player(), p)));
+		Juntos.registrar();
 	}
 
 	/** Avisa de cada nota nueva que toca alguien, con el instrumento que es: con el modpack, sin él y en Bedrock. Las melodías que suenan solas no cuentan. */
@@ -171,6 +187,27 @@ final class Concierto {
 			v.tono = (float) Math.pow(2, gestos.getLast().dobla() / 1200.0);
 			sonar(j, v, gestos, ahora() * 50);
 		}
+	}
+
+	/** Quien da un golpe con una guitarra la hace sonar. @param fuerza la del golpe, antes de lo que para la armadura */
+	private static void guitarrazo(DamageSource fuente, float fuerza) {
+		if (!(fuente.getDirectEntity() instanceof ServerPlayer j)) {
+			return;
+		}
+		String clave = Feria.enMano(j, InteractionHand.MAIN_HAND);
+		Timbre t = Timbre.de(clave);
+		Musico antes = MUSICOS.get(j.getUUID());
+		if (t == null || t.manera() != Timbre.Manera.CUERDAS || antes != null && antes.pega && ahora() - antes.visto < ENTRE_GOLPES) {
+			return;
+		}
+		callar(j);
+		int cuantos = Desafina.guitarrazos(t);
+		guitarrazo = (guitarrazo + 1 + j.getRandom().nextInt(cuantos - 1)) % cuantos;
+		Musico v = new Musico(clave);
+		v.pega = true;
+		v.hasta = ahora() + VIBRA;
+		MUSICOS.put(j.getUUID(), v);
+		sonar(j, v, Desafina.guitarrazo(t, guitarrazo, Math.clamp(fuerza / (float) Math.max(1, j.getAttributeValue(Attributes.ATTACK_DAMAGE)), .2F, 1)), ahora() * 50);
 	}
 
 	/** La hora de quien toca, en milésimas: la de su juego o, si el instrumento lo lleva el servidor, la de los tics. Quien le oye ordena lo que le llega por ella. */
@@ -394,7 +431,10 @@ final class Concierto {
 		v.desfase = p.reloj() - milesimas();
 		int espera = ahora() + (t.manera() == Timbre.Manera.CUERDAS || t.manera() == Timbre.Manera.GOLPES ? RESUENA : SIN_SENAL);
 		v.hasta = espera;
-		sonar(j, v, p.gestos(), p.reloj());
+		List<Gesto> gestos = Juntos.aparta(j, p.gestos());
+		if (!gestos.isEmpty()) {
+			sonar(j, v, gestos, p.reloj());
+		}
 		if (v.n >= 0) {
 			// Ha soltado una nota y, en el mismo tic, ya ha empezado la siguiente.
 			v.hasta = espera;
@@ -562,7 +602,7 @@ final class Concierto {
 		v.n = v.ultima = n;
 		v.va = -1;
 		v.visto = ahora();
-		if (v.muestra != j) {
+		if (v.muestra != j && !v.pega) {
 			seVe(j, v);
 		}
 		if (v.propia || v.vista) {
@@ -801,6 +841,7 @@ final class Concierto {
 		if (v.n >= 0) {
 			sonar(j, v, List.of(calla(0)), reloj(v));
 		}
+		Juntos.salir(j);
 		PianoDeCola.recoger(j);
 		if (v.muestra == null && (!v.vista || Bedrock.es(j))) {
 			j.stopUsingItem();
@@ -818,6 +859,7 @@ final class Concierto {
 		int ahora = ahora();
 		empezo = milesimas();
 		PianoDeCola.tick();
+		Juntos.tick(s);
 		for (UUID id : MUSICOS.keySet().toArray(UUID[]::new)) {
 			ServerPlayer j = s.getPlayerList().getPlayer(id);
 			Musico v = MUSICOS.get(id);

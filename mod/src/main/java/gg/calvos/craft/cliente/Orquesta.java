@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import gg.calvos.craft.musica.Acordeon;
@@ -8,6 +9,7 @@ import gg.calvos.craft.musica.Bocina;
 import gg.calvos.craft.musica.Cancion;
 import gg.calvos.craft.musica.ConCancion;
 import gg.calvos.craft.musica.ConGuitarra;
+import gg.calvos.craft.musica.Coro;
 import gg.calvos.craft.musica.Electrica;
 import gg.calvos.craft.musica.Gaita;
 import gg.calvos.craft.musica.Guitarra;
@@ -23,6 +25,7 @@ import gg.calvos.craft.musica.Voz;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.GestosPayload.Gesto;
 import java.nio.ShortBuffer;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -32,6 +35,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.AL11;
 import org.lwjgl.openal.ALC10;
@@ -60,6 +64,25 @@ public final class Orquesta {
 	/** Lo que sigue sonando alguien que ya no está a la vista, en milésimas: quien muere tocando desaparece antes de acabar. */
 	private static final int SIN_VERLO = 2600;
 	private static final int YO = -1;
+	/** Las bandas que solo se escuchan: cada una, este número menos el suyo. */
+	private static final int BANDA = -10;
+	/** Una banda no tiene instrumento propio. */
+	private static final Instrumento NADA = new Instrumento() {
+		@Override
+		public void gesto(byte que, int n, float fuerza, float dobla) {
+		}
+
+		@Override
+		public void genera(float[] izq, float[] der, int cuantas) {
+			Arrays.fill(izq, 0, cuantas, 0);
+			Arrays.fill(der, 0, cuantas, 0);
+		}
+
+		@Override
+		public boolean callada() {
+			return true;
+		}
+	};
 	private static final float ALCANCE = 16, FUERA = .15F, DENTRO = .32F, CON_BASE = .1F;
 
 	/** El juego rehace el aparato de sonido al cambiar de altavoces o de recursos: nadie debe usarlo mientras. */
@@ -85,6 +108,7 @@ public final class Orquesta {
 		/** Si hay canciones para su instrumento, quien las toca; si no, null. */
 		private final ConCancion cantor;
 		private int tema = Tema.NINGUNO;
+		private Coro coro;
 		private volatile long contada;
 		private volatile Oida oida;
 		/** Quién es, o YO. */
@@ -99,6 +123,8 @@ public final class Orquesta {
 		private volatile float x, y, z, ganancia;
 		private volatile float alcance = ALCANCE, volumen = 1;
 		private int nota = -1;
+		/** Si lo suyo ya suena dentro de una banda: entonces solo mueve las manos. */
+		private volatile boolean mudo;
 		/** Si su última nota sigue hasta que se diga otra cosa. */
 		private boolean mantiene;
 		private int fuente;
@@ -108,11 +134,12 @@ public final class Orquesta {
 		/** Cuántas muestras faltan para que vuelva del todo. */
 		private int vuelve;
 
+		/** @param timbre null, si es una banda entera */
 		private Musico(int quien, Timbre timbre) {
 			this.quien = quien;
 			this.timbre = timbre;
-			this.solo = nueva(timbre);
-			this.cantor = Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(this.solo, conBase(timbre.clave()));
+			this.solo = timbre == null ? NADA : nueva(timbre);
+			this.cantor = timbre == null ? new ConCancion(this.solo, 1) : Tema.de(timbre.clave()).isEmpty() ? null : new ConCancion(this.solo, conBase(timbre.clave()));
 			this.mezcla = new Mezcla(this.cantor == null ? this.solo : this.cantor);
 		}
 
@@ -143,8 +170,12 @@ public final class Orquesta {
 			}
 		}
 
-		/** Por dónde va su canción: si no la estaba oyendo, empieza por ahí. @param n cuál, o NINGUNO para dejarla */
 		void tema(int n, int ms) {
+			this.tema(n, ms, null);
+		}
+
+		/** Por dónde va su canción: si no la estaba oyendo, empieza por ahí. @param n cuál, o NINGUNO para dejarla; @param coro si se toca entre varios, las demás partes; si no, null */
+		void tema(int n, int ms, Coro coro) {
 			Tema t = Tema.de(n);
 			if (this.cantor == null || t != null && !TemaAbierto.hay(t)) {
 				return;
@@ -153,11 +184,16 @@ public final class Orquesta {
 			Cancion va = this.cantor.cancion();
 			if (t == null) {
 				this.cantor.deja();
-			} else if (va != null && this.tema == n) {
+			} else if (va != null && (this.tema == n || coro != null && this.coro == coro)) {
+				// En una que se toca entre varios, cambiar de parte no la corta.
+				if (this.tema != n) {
+					va.cambiar(this.papel(t));
+				}
 				va.situar(ms);
 			} else {
-				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), t.notas(), t.firmes());
+				Cancion nueva = new Cancion(TemaAbierto.de(t), this.papel(t), coro);
 				nueva.situar(ms);
+				this.coro = coro;
 				this.oida = null;
 				this.cantor.pon(nueva);
 				if (this.solo instanceof Acordeon) {
@@ -166,6 +202,20 @@ public final class Orquesta {
 				}
 			}
 			this.tema = n;
+		}
+
+		/** Lo que lleva en esa canción. */
+		private Cancion.Papel papel(Tema t) {
+			Conjunta c = Conjunta.de(t);
+			return new Cancion.Papel(t.grabada(), this.timbre != null && this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true), c == null ? -1 : c.parte(t).ordinal());
+		}
+
+		/** La canción se corta ya: sigue sonando en otro sitio. */
+		void corta() {
+			if (this.cantor != null) {
+				this.cantor.corta();
+			}
+			this.tema = Tema.NINGUNO;
 		}
 
 		/** Por dónde va lo que se está preparando de su canción, en milésimas, o -1 si no hay ninguna. */
@@ -215,7 +265,9 @@ public final class Orquesta {
 				this.tema(g.n(), Tema.momento(g.fuerza(), g.dobla()));
 				return;
 			}
-			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
+			if (!this.mudo) {
+				this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
+			}
 			this.mano(this.quien, g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);
 			if (g.que() == Instrumento.NOTA || g.que() == Instrumento.DESLIZA || g.que() == Instrumento.CALLA) {
 				this.mantiene = g.que() != Instrumento.CALLA && this.timbre.manera() == Timbre.Manera.SOPLO;
@@ -344,7 +396,7 @@ public final class Orquesta {
 		return System.nanoTime() / 1_000_000;
 	}
 
-	private static Instrumento nueva(Timbre t) {
+	static Instrumento nueva(Timbre t) {
 		return switch (t.manera()) {
 			case TECLAS -> t.electronico() ? new Sintetizador() : new Piano(NotasGrabadas.de(t.clave()));
 			case CUERDAS -> t.clave().equals("electrica") ? new Electrica() : new Guitarra(NotasGrabadas.de(t.clave()));
@@ -454,6 +506,38 @@ public final class Orquesta {
 		return musico(YO, t);
 	}
 
+	/** Una banda que se escucha desde fuera: suena entera y por un solo sitio. @param ms por dónde va; @param alcance hasta dónde se oye */
+	static void escucha(int banda, Tema t, int ms, Coro coro, Vec3 donde, float alcance) {
+		Musico m = musico(BANDA - banda, null);
+		m.x = (float) donde.x;
+		m.y = (float) donde.y;
+		m.z = (float) donde.z;
+		m.alcance = alcance;
+		m.ganancia = Mth.clamp(Minecraft.getInstance().options.getFinalSoundSourceVolume(SoundSource.RECORDS), 0, 1);
+		m.tema(t.numero(), ms, coro);
+	}
+
+	/** Ya no se escucha desde fuera. @param ya si sigue sonando en otro sitio */
+	static void deja(int banda, boolean ya) {
+		Musico m = MUSICOS.get(BANDA - banda);
+		if (m != null && m.prepara() >= 0) {
+			if (ya) {
+				m.corta();
+			} else {
+				m.tema(Tema.NINGUNO, 0);
+			}
+		}
+	}
+
+	/** Lo que toca esa persona ya suena dentro de una banda, o ha dejado de estarlo. */
+	static void enBanda(int quien, boolean si) {
+		Musico m = MUSICOS.get(quien);
+		if (m != null && m.mudo != si) {
+			m.voz().gesto(Instrumento.CALLA, 0, 0, 0);
+			m.mudo = si;
+		}
+	}
+
 	/** El acordeón que está tocando alguien, para dibujar su fuelle, o null. */
 	static Acordeon acordeon(Entity quien) {
 		Musico m = quien == Minecraft.getInstance().player ? MUSICOS.get(YO) : null;
@@ -462,7 +546,7 @@ public final class Orquesta {
 	}
 
 	/** Abre las grabaciones que usa. */
-	private static void abrir(Timbre t) {
+	static void abrir(Timbre t) {
 		if (t.manera() == Timbre.Manera.TECLAS && !t.electronico()) {
 			NotasGrabadas.de(t.clave()).preparar(Piano.tomas(), Piano.tomas());
 		} else if (t.clave().equals("guitarra") || Compas.conGuitarra(t.clave())) {
@@ -540,6 +624,10 @@ public final class Orquesta {
 	}
 
 	private static void colocar(Minecraft mc, Musico m) {
+		if (m.quien <= BANDA) {
+			// La coloca quien la lleva (Banda).
+			return;
+		}
 		Entity e = m.quien == YO ? mc.player : mc.level == null ? null : mc.level.getEntity(m.quien);
 		if (e == null) {
 			m.perdido = m.perdido < 0 ? ahora() : m.perdido;

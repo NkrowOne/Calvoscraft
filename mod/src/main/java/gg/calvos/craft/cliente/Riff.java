@@ -88,8 +88,18 @@ final class Riff {
 		abierta = true;
 		clic = -9999;
 		curso = new Curso(timbre, tema, Solista.APUNTES);
+		// Si se une a otros, su parte empieza más adelante.
+		pos = curso.oye();
+		while (compas < pista.compases() && pista.cuando(compas) < Banda.entra(tema) - JUNTOS) {
+			compas++;
+		}
 		Mastil.cambiar();
 		Solista.presentar();
+	}
+
+	/** Empieza en cuanto se pueda, sin esperar al clic. */
+	static void pedir() {
+		pedida = true;
 	}
 
 	/** La deja: la base se va apagando. */
@@ -133,7 +143,7 @@ final class Riff {
 		agita(gira, dt);
 		if (!anda) {
 			pedida |= nuevoClic;
-			if (pedida && TemaAbierto.de(tema).audio() != null) {
+			if (pedida && TemaAbierto.de(tema).audio() != null && !Banda.mejorJuntos(tema)) {
 				empezar();
 			}
 			return;
@@ -213,6 +223,12 @@ final class Riff {
 		boolean bien = como != Puntuacion.Juicio.FALLADA;
 		memoria = (memoria << 1 | (bien ? 0 : 1)) & 0xFF;
 		Puntuacion.juzgar(como, 1 + .5F * (v.nota.cuantas() - 1));
+		for (int c = 0; c < Pista.CUERDAS; c++) {
+			if (v.nota.lleva(c)) {
+				Repaso.apunta(v.nota.empieza(), v.nota.dura(), c / (Pista.CUERDAS - 1F), Mastil.COLORES[c], como);
+			}
+		}
+		Banda.suena(bien);
 		if (bien) {
 			seguidas++;
 			perdidas = 0;

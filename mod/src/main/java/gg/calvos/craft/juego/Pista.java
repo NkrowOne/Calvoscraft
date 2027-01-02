@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
@@ -29,6 +30,8 @@ public final class Pista {
 			return (this.cuerdas & 1 << cuerda) != 0;
 		}
 	}
+
+	private static final Set<String> GUITARRAS = Set.of("guitarra", "electrica");
 
 	/** Por canción ({@link Tema}). */
 	private static final Map<String, Pista> TODAS = new ConcurrentHashMap<>(Map.of(
@@ -154,7 +157,7 @@ public final class Pista {
 
 	/** @return null si esa canción no tiene */
 	public static Pista de(Tema t) {
-		return t == null || t.acordes() ? null : TODAS.computeIfAbsent(t.clave(), c -> t.grabada() && Acompanamiento.de(c) != null ? new Pista(t, Acompanamiento.de(c)) : null);
+		return t == null || t.acordes() || !t.grabada() || t.instrumentos().stream().noneMatch(GUITARRAS::contains) ? null : TODAS.computeIfAbsent(t.clave(), c -> Acompanamiento.de(c) == null ? null : new Pista(t, Acompanamiento.de(c)));
 	}
 
 	private static String dibujo(String clave, int nivel, String... dibujos) {

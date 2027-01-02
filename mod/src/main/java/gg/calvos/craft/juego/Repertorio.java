@@ -8,8 +8,8 @@ import java.util.Map;
 
 /** Cómo se presenta y en qué orden sale lo que se puede tocar. Es igual en todas partes: en la pantalla, en la ventana del piano y en las teclas del móvil ({@link Teclas}). */
 public final class Repertorio {
-	/** En el orden en que salen: tocar libre, las hechas para el servidor, las conocidas de siempre y los ritmos. */
-	public enum Grupo { LIBRE, CANCIONES, CLASICAS, RITMOS }
+	/** En el orden en que salen: tocar libre, las que se tocan entre varios, las hechas para el servidor, las conocidas de siempre y los ritmos. */
+	public enum Grupo { LIBRE, JUNTOS, CANCIONES, CLASICAS, RITMOS }
 
 	/** Quién lleva el tiempo: quien toca, porque todo lo que suena lo toca el juego con él, o la canción, porque su base es una grabación y no espera. */
 	public enum Ritmo {
@@ -37,7 +37,9 @@ public final class Repertorio {
 	}
 
 	static {
-		apunta(Grupo.CANCIONES, "Trompetazo: House", "Portazo: Pop punk", "Mala leche: Nu metal", "Purpurina: Electropop", "Verbena: Rumba flamenca", "Madrugada: Pop urbano", "Neón: Electrónica", "Blues en mi: Blues", "Vals de la plaza: Vals");
+		apunta(Grupo.CANCIONES, "Trompetazo: House", "Portazo: Pop punk", "Mala leche: Nu metal", "Purpurina: Electropop", "Verbena: Rumba flamenca", "Madrugada: Pop urbano", "Neón: Electrónica", "Blues en mi: Blues", "Vals de la plaza: Vals",
+			"Puerta Grande: Pasodoble", "Barrio Bajo: Funk", "Taberna del Puerto: Folk marinero", "Romería: Gaita y rock", "Plaza Mayor: Fiesta popular", "Medianoche: Balada de piano", "Modo Arcade: Synthwave",
+			"Luces de Estadio: Rock", "Patio de Verano: Rumba pop", "Noche en la Habana: House latino", "Aurora: Techno melódico");
 		apunta(Grupo.CLASICAS, "Cancán: Jacques Offenbach", "Polca del puerro: Tradicional de Finlandia", "Himno de la alegría: Ludwig van Beethoven", "Para Elisa: Ludwig van Beethoven",
 			"Canon: Johann Pachelbel", "Gymnopédie n.º 1: Erik Satie", "Tocata y fuga en re menor: Johann Sebastian Bach", "En la gruta del rey de la montaña: Edvard Grieg",
 			"La primavera: Antonio Vivaldi", "El verano: Antonio Vivaldi", "El invierno: Antonio Vivaldi", "Habanera de «Carmen»: Georges Bizet", "Guillermo Tell: Gioachino Rossini",
@@ -59,6 +61,17 @@ public final class Repertorio {
 	/** La de esa canción. */
 	public static Ficha de(String titulo) {
 		return FICHAS.getOrDefault(titulo, new Ficha(Grupo.CANCIONES, titulo, ""));
+	}
+
+	/** La de una canción con su base, también si se toca entre varios. */
+	public static Ficha de(Tema t) {
+		Conjunta c = Conjunta.de(t);
+		return c == null ? de(t.nombre()) : juntos(c.titulo, c.estilo);
+	}
+
+	/** La de una que se toca entre varios. */
+	private static Ficha juntos(String titulo, String estilo) {
+		return new Ficha(Grupo.JUNTOS, titulo, estilo);
 	}
 
 	/** La etiqueta de esa canción. @param pieza una de {@link Tema} o lo que sabe tocar {@link Concierto}; null, al tocar libre @return null si no lleva ninguna */

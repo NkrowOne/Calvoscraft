@@ -32,6 +32,15 @@ public final class ConCancion implements Instrumento {
 		}
 	}
 
+	/** La corta ya, sin apagarla poco a poco. */
+	public void corta() {
+		Cancion c = this.cancion;
+		if (c != null) {
+			c.gesto(CALLA, 0, 0, 0);
+			c.cortar();
+		}
+	}
+
 	/** @return la que suena, o null */
 	public Cancion cancion() {
 		Cancion c = this.cancion;
@@ -49,10 +58,18 @@ public final class ConCancion implements Instrumento {
 		this.gesto(que, n, fuerza, dobla, 0);
 	}
 
-	/** Una cuerda sin fuerza solo mueve la mano: lo que suena es la grabación. */
+	/** Una cuerda sin fuerza solo mueve la mano: lo que suena es la grabación. Con un teclado, las teclas que no son de la canción suenan con su instrumento. */
 	@Override
 	public void gesto(byte que, int n, float fuerza, float dobla, float tarda) {
-		if (que < CUERDA || fuerza > 0) {
+		Cancion c = this.cancion();
+		if (c != null && c.conTeclas()) {
+			if (que == CALLA) {
+				c.gesto(que, n, fuerza, dobla);
+			}
+			if (que != NOTA || !c.tecla(n, fuerza)) {
+				this.solo.gesto(que, n, fuerza, dobla, tarda);
+			}
+		} else if (que < CUERDA || fuerza > 0) {
 			this.voz(que).gesto(que, n, fuerza, dobla, tarda);
 		}
 	}

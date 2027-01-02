@@ -19,33 +19,37 @@ import java.util.stream.IntStream;
  */
 public record Tema(String clave, String nombre, List<String> instrumentos, int dura, Parte parte, int[] notas, int[] curvas, int[] firmes) {
 	/** La del jugador: su instrumento de siempre; una grabación que empieza con cada nota y va donde la mano; una que va a compás y se oye mientras acierta; o, en una guitarra, los acordes ({@link Acompanamiento}), y entonces la grabación, con la melodía, suena sola. */
-	public enum Parte { INSTRUMENTO, MELODIA, RITMO, ACORDES }
+	public enum Parte { INSTRUMENTO, MELODIA, RITMO, ACORDES, GOLPES }
 
 	/** En lugar del número de una canción: la que sonaba se deja. */
 	public static final byte NINGUNO = 127;
 	/** Lo que se cuenta a los demás de por dónde va, en milésimas: cada unidad vale esto, y cabe en catorce cifras binarias. */
 	private static final int UNIDAD = 8;
+	/** Lo que una nota que se desliza tarda en asentarse a cada lado del cambio, en milésimas. */
+	private static final int JUNTA = 35;
+	/** En la percusión, cada nota es uno de los golpes de {@link gg.calvos.craft.musica.Percusion}; si va acentuado, más esto. */
+	public static final int FUERTE = 8;
 
 	Tema(String clave, String nombre, List<String> instrumentos, int dura, Parte parte, int... notas) {
 		this(clave, nombre, instrumentos, dura, parte, notas, new int[0], new int[0]);
 	}
 
+	/** Una de las del {@link Cancionero}. @param numeros sus notas o, si es una melodía, de cinco en cinco: lo de siempre y entre cuándo y cuándo se sostiene */
+	Tema(Parte parte, List<String> instrumentos, String clave, String nombre, int dura, int[] curvas, int[] numeros) {
+		this(clave, nombre, instrumentos, dura, parte, parte == Parte.MELODIA ? partes(numeros, 0, 3) : numeros, curvas, parte == Parte.MELODIA ? partes(numeros, 3, 2) : new int[0]);
+	}
+
+	/** De cada cinco números, unos cuantos seguidos. */
+	private static int[] partes(int[] cinco, int desde, int cuantos) {
+		return IntStream.range(0, cinco.length).filter(i -> i % 5 >= desde && i % 5 < desde + cuantos).map(i -> cinco[i]).toArray();
+	}
+
 	/** Una que está grabada nota a nota. @param cinco de cinco en cinco: lo de siempre y entre cuándo y cuándo se sostiene */
 	private static Tema cantada(String clave, String nombre, List<String> instrumentos, int dura, int... cinco) {
-		int[] notas = new int[cinco.length / 5 * 3], firmes = new int[cinco.length / 5 * 2];
-		for (int i = 0; i < cinco.length / 5; i++) {
-			System.arraycopy(cinco, 5 * i, notas, 3 * i, 3);
-			System.arraycopy(cinco, 5 * i + 3, firmes, 2 * i, 2);
-		}
-		return new Tema(clave, nombre, instrumentos, dura, Parte.MELODIA, notas, new int[0], firmes);
+		return new Tema(Parte.MELODIA, instrumentos, clave, nombre, dura, new int[0], cinco);
 	}
 
-	/** La misma, con esas notas que se deslizan. */
-	private Tema con(int... curvas) {
-		return new Tema(this.clave, this.nombre, this.instrumentos, this.dura, this.parte, this.notas, curvas, this.firmes);
-	}
-
-	public static final List<Tema> TODOS = Stream.concat(Stream.of(
+	public static final List<Tema> TODOS = Stream.of(Stream.of(
 		cantada("trompetazo", "Trompetazo", List.of("trompeta"), 86050,
 			7038, 424, 74, 54, 374,  7642, 220, 72, 50, 190,  7872, 540, 74, 40, 230,  8688, 220, 69, 34, 144,  8914, 818, 72, 48, 348,  9744, 474, 70, 38, 218,  10224, 1384, 69, 638, 958,  11614, 830, 65, 58, 558,
 			12450, 702, 67, 82, 502,  14536, 416, 74, 56, 366,  15136, 176, 72, 46, 106,  15362, 500, 74, 40, 200,  16184, 238, 69, 38, 138,  16428, 806, 72, 34, 344,  17240, 480, 70, 42, 142,  17726, 1386, 69, 46, 436,
@@ -194,7 +198,7 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 			65854, 325, 76,  66224, 151, 79,  66408, 151, 77,  66593, 151, 83,  66777, 151, 81,  66962, 151, 79,  67146, 151, 77,  67330, 151, 76,  67514, 151, 74,  67698, 151, 72,  67882, 151, 79,  68066, 151, 74,  68250, 151, 76,  68434, 151, 72,  68618, 151, 79,  68801, 151, 74,
 			68985, 151, 76,  69168, 150, 72,  69352, 150, 79,  69535, 150, 74,  69719, 150, 76,  69902, 150, 72,  70085, 150, 79,  70268, 150, 74,  70451, 150, 76,  70634, 643, 72,  71365, 321, 76,  71730, 321, 72,  72095, 321, 79,  72460, 321, 72,  72824, 320, 76,  73188, 320, 79,
 			73552, 324, 84,  74290, 326, 84,  75034, 658, 72)
-	), deGuitarra()).toList();
+	), deGuitarra(), Cancionero.todas(), Conjunta.temas()).flatMap(s -> s).toList();
 
 	/** Las de la guitarra española, dos veces cada una y con las mismas notas: para puntearla y para rasguearla. */
 	private static Stream<Tema> deGuitarra() {
@@ -241,7 +245,12 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 
 	/** Si lleva una grabación con la melodía, aparte de la base. */
 	public boolean grabada() {
-		return this.parte != Parte.INSTRUMENTO;
+		return this.parte != Parte.INSTRUMENTO && this.parte != Parte.GOLPES;
+	}
+
+	/** Si es para la percusión: la base lleva también la melodía, y el jugador pone los golpes. */
+	public boolean golpes() {
+		return this.parte == Parte.GOLPES;
 	}
 
 	/** Si lo que toca el jugador son los acordes. */
@@ -290,6 +299,37 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 			}
 		}
 		return a;
+	}
+
+	/**
+	 * Lo que suena en la grabación, nota a nota: las que se deslizan se reparten en dos, que se juntan a mitad de la cinta. Así la mano dobla cada una desde su altura de verdad, y no dos veces.
+	 * @param sostenidas si se piden las firmes, de dos en dos, en vez de las notas, de tres en tres
+	 */
+	public int[] sonadas(boolean sostenidas) {
+		IntStream.Builder s = IntStream.builder();
+		for (int i = 0; i < this.cuantas(); i++) {
+			int desde = this.empieza(i), nota = this.nota(i), firme = sostenidas ? this.firmes[2 * i] : 0, suelta = sostenidas ? this.firmes[2 * i + 1] : 0;
+			for (int k = 0; k < this.curvas.length; k += 4) {
+				if (this.curvas[k] == i) {
+					int parte = (this.sale(k) + this.llega(k)) / 2, va = parte - desde;
+					if (sostenidas) {
+						s.add(Math.min(firme, va / 2)).add(Math.max(va / 2, va - JUNTA));
+						firme = JUNTA;
+						suelta -= va;
+					} else {
+						s.add(desde).add(va).add(nota);
+					}
+					desde = parte;
+					nota = this.curvas[k + 3];
+				}
+			}
+			if (sostenidas) {
+				s.add(Math.min(firme, suelta)).add(suelta);
+			} else {
+				s.add(desde).add(this.acaba(i) - desde).add(nota);
+			}
+		}
+		return s.build().toArray();
 	}
 
 	/** Por cuál de las curvas va esa nota entre esos dos momentos, o -1 si no se desliza. */

@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * La cámara mientras se toca una canción: delante de quien toca, como en un concierto. Con la guitarra, baja, para que el mástil ({@link Mastil}) parezca salir de sus pies; con los demás
  * instrumentos, más cerca, y el ratón la lleva de lado a lado. Si echa a andar, pasa detrás, para que vea por dónde va, y vuelve cuando se para.
- * F5 la cambia como siempre, y la próxima canción empieza como se haya dejado. Si no hay sitio delante, se ve desde los ojos. Con la trompeta no se mueve: se queda la vista que haya.
+ * F5 la cambia como siempre, y la próxima canción empieza como se haya dejado. Si no hay sitio delante, se ve desde los ojos. Con la trompeta y la guitarra española no se mueve: se queda la vista que haya.
  */
 public final class Plano {
 	/** Dónde está la cámara y hacia dónde mira, en grados. */
@@ -33,8 +33,6 @@ public final class Plano {
 	private static final float CERCA = 2.2F, PARED = .3F;
 	/** Desde qué lados se puede ver, en grados: se elige el primero en el que cabe. */
 	private static final int[] LADOS = {0, 25, -25, 50, -50, 80, -80, 110, -110};
-	/** Lo que se sigue viendo al acabar, en milésimas. */
-	private static final int SE_QUEDA = 9000;
 
 	private static boolean va, desdeLosOjos;
 	private static CameraType antes = CameraType.FIRST_PERSON;
@@ -59,7 +57,7 @@ public final class Plano {
 		} else {
 			quieto = ahora;
 		}
-		boolean debe = toca || va && yo != null && Solista.cancionAcabada() && ahora - acabo < SE_QUEDA && !camina();
+		boolean debe = toca || va && yo != null && Solista.cancionAcabada() && ahora - acabo < Repaso.SE_VE && !camina();
 		if (debe && !va) {
 			empezar(mc, yo);
 		} else if (!debe && va) {

@@ -8,7 +8,7 @@ import java.util.List;
 import net.minecraft.util.Mth;
 
 /**
- * Lo que suena cuando alguien muere tocando: unas notas desafinadas que se caen o, si es de percusión, el instrumento que rebota en el suelo.
+ * Lo que suena cuando alguien muere tocando: unas notas desafinadas que se caen o, si es de percusión, el instrumento que rebota en el suelo. Y cuando se usa una guitarra para dar golpes.
  * Va por tics, como las melodías que suenan solas, y lo oyen quien tocaba y los que estaban cerca ({@link Concierto}).
  */
 final class Desafina {
@@ -25,6 +25,10 @@ final class Desafina {
 	private static final int[] REBOTA = {0, 310, 540, 705, 825, 910, 970, 1015, 1050};
 	/** Los dos rasgueos de una guitarra con todos los dedos en mal sitio, de la cuerda más grave a la más aguda. */
 	private static final int[] MAL = {1, 0, 1, 2, 0, 2}, PEOR = {0, 1, 0, 1, 2, 0};
+	/** Lo que suena al dar un golpe con ella: también con los dedos en mal sitio, y nunca dos veces seguidas lo mismo. En la eléctrica bastan tres cuerdas. */
+	private static final int[][] GUITARRAZOS = {MAL, PEOR, {2, 1, 2, 1, 3, 2}, {0, 0, 1, 0, 0, 1}, {3, 4, 3, 5, 3, 4}}, CON_AMPLI = {{0, 1, 1}, {3, 4, 4}, {1, 2, 0}, {5, 6, 5}};
+	/** Lo que se tarda de una cuerda a la siguiente al dar un golpe, en milésimas. */
+	private static final int DE_GOLPE = 5;
 
 	private Desafina() {
 	}
@@ -108,6 +112,24 @@ final class Desafina {
 			l.add(gesto(Instrumento.CUERDA, Cuerdas.nota(0, 0), 104, -1.1F));
 		} else if (tic == ACABA) {
 			l.add(gesto(Instrumento.CALLA, 0, 0, 0));
+		}
+		return l;
+	}
+
+	/** Cuántos golpes distintos se pueden dar con esa guitarra. */
+	static int guitarrazos(Timbre t) {
+		return 2 * (t.clave().equals("electrica") ? CON_AMPLI : GUITARRAZOS).length;
+	}
+
+	/** Un golpe con una guitarra: todas las cuerdas casi a la vez, unas veces desde la más grave y otras desde la más aguda. @param cual menor que {@link #guitarrazos}; @param brio de 0 a 1 */
+	static List<Gesto> guitarrazo(Timbre t, int cual, float brio) {
+		int[][] todos = t.clave().equals("electrica") ? CON_AMPLI : GUITARRAZOS;
+		int[] trastes = todos[cual % todos.length];
+		List<Gesto> l = new ArrayList<>();
+		for (int k = trastes.length - 1; k >= 0; k--) {
+			int c = cual < todos.length ? trastes.length - 1 - k : k;
+			Gesto g = gesto(Instrumento.CUERDA + c, Cuerdas.nota(c, trastes[c]), 78 + 46 * brio, c % 2 == 0 ? -.22F : .2F);
+			l.add(new Gesto(k * DE_GOLPE, g.que(), g.n(), g.fuerza(), g.dobla()));
 		}
 		return l;
 	}
