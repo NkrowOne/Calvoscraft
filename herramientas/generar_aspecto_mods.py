@@ -244,6 +244,18 @@ def repinta(img, tabla):
     return img
 
 
+#: Nueve objetos en su cuadrícula, con los azules de los otros dos botones de JEI. Por la llave inglesa de sus ajustes, que aquí no abren nada: es el botón que vuelve a mostrar la lista.
+OBJETOS = [[0 if x % 5 == 0 or y % 5 == 0 else 1 if y % 5 == 1 else 3 if y % 5 == 4 else 2 for x in range(16)] for y in range(16)]
+
+
+def lista():
+    img = Image.new("RGBA", (16, 16))
+    img.putdata([opaco(((17, 31, 61), (182, 206, 243), (146, 173, 219), (73, 100, 156))[c]) for fila in OBJETOS for c in fila])
+    for x, y in ((0, 0), (15, 0), (0, 15), (15, 15)):
+        img.putpixel((x, y), (17, 31, 61, 0))
+    return img
+
+
 def jei(jar):
     suyo, base = "assets/jei/textures/gui/sprites/", RES / "jei/textures/gui/sprites"
     with zipfile.ZipFile(jar) as z:
@@ -278,9 +290,10 @@ def jei(jar):
             nueve(ventana(datos["width"] + 8, datos["height"]).crop((0, 0, datos["width"] * E, datos["height"] * E)), base / f"{n}.png", datos["width"], datos["height"], datos["border"])
         guardar(repinta(lee("brewing_stand_background_v2"), SOPORTE), base / "brewing_stand_background_v2.png")
         for n in ("recipe_arrow", "recipe_plus_sign", "flame_empty", "icons/flame_empty", "icons/shapeless_icon_v2", "icons/bookmark_button_disabled", "icons/bookmark_button_enabled",
-                  "icons/history_button_disabled", "icons/history_button_enabled", "icons/config_button"):
+                  "icons/history_button_disabled", "icons/history_button_enabled"):
             if suyo + n + ".png" in z.namelist():
                 guardar(repinta(lee(n), FIGURA), base / f"{n}.png")
+        guardar(lista(), base / "icons/config_button.png")
         for n in ("icons/bookmarks_first", "icons/craftable_first"):
             figura = lee(n)
             claro = Image.new("RGBA", figura.size, opaco(BLANCO))
