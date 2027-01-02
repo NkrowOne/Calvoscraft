@@ -489,6 +489,8 @@ def hotel(o):
             else:
                 o.f.pon(u, 34, k, "water")
                 o.f.pon(u, 33, k, "sea_lantern" if (u + k) % 3 == 0 else "light_blue_concrete")
+    for u in range(3, o.A - 3):  # el bordillo de dentro: sin él, el agua se sale por la azotea
+        o.f.pon(u, 34, 4, "smooth_quartz" if u in (3, o.A - 4) else losa("smooth_quartz", "bottom"))
     o.sombrillas([(3, o.F - 2), (8, o.F - 2)], "blue")
 
 

@@ -769,6 +769,9 @@ public final class Vecinos {
 			Misiones.acariciar(j);
 			return;
 		}
+		if (Comercios.tocar(j, e)) {
+			return;
+		}
 		ServerLevel nivel = j.level();
 		int t = nivel.getServer().getTickCount();
 		for (Vecino v : VECINOS) {

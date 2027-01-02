@@ -22,7 +22,7 @@ public final class Criatura {
 		Map.entry("cerdo1", CERDO), Map.entry("cerdo2", CERDO), Map.entry("cerdo3", CERDO), Map.entry("cerdo4", CERDO), Map.entry("cerdo5", CERDO), Map.entry("cerdo6", CERDO),
 		Map.entry("tejedora", NADA), Map.entry("jabali", NADA), Map.entry("penasco", NADA), Map.entry("rey_creeper", List.of("hincha")), Map.entry("nube", NADA), Map.entry("abeja", NADA),
 		Map.entry("casero", NADA), Map.entry("presidenta", NADA), Map.entry("portero", NADA), Map.entry("capitan", NADA),
-		Map.entry("caballo0", NADA), Map.entry("caballo1", NADA), Map.entry("caballo2", NADA), Map.entry("caballo3", NADA), Map.entry("dragon_papel", NADA));
+		Map.entry("caballo0", NADA), Map.entry("caballo1", NADA), Map.entry("caballo2", NADA), Map.entry("caballo3", NADA), Map.entry("dragon_papel", NADA), Map.entry("bot", NADA));
 	private static final Predicate<ServerPlayer> JAVA = j -> !Adorno.esBedrock(j);
 	/** Cada cuántos tics se nota otro golpe. */
 	private static final int ENCAJA = 6;

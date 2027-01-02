@@ -4,7 +4,7 @@ El dueño los quiere pequeños pero trabajados, y sin paisaje dentro, para que l
 Lo que se ve son modelos: el arco (herramientas/esculpir_portales.py), el remolino (generar_portales.py) y los rótulos (generar_rotulos.py). Aquí, lo que choca y la luz.
 """
 #: Nombre que ve quien juega sin los gráficos y material de los bloques que chocan, que es lo que ve en lugar del arco (Estatua.java).
-PORTALES = {"salvaje": ("MUNDO SALVAJE", "piedra"), "parcela": ("TU PARCELA", "marmol")}
+PORTALES = {"salvaje": ("MUNDO SALVAJE", "piedra"), "parcela": ("TU PARCELA", "piedra")}
 ESCALA = 1.75  # de los modelos: con 2, 8 puntos de la escultura serían un bloque
 ANCHO, ALTO = 3.4, 3.9  # del rótulo: lo que mide y la altura de su centro
 DELANTE = 0.53  # lo que sale del eje del arco

@@ -21,6 +21,8 @@ final class Esculpidas {
 	private static final double SOBRE_LOSA = 0.03;
 	/** De noche se ven como bajo las luces de la plaza. */
 	private static final Brightness LUZ = new Brightness(12, 15);
+	/** La de las losas de alrededor, para que de noche no destaque. Hay que decirla: el juego la mide en los pies de la pieza, que están bajo tierra, y el mosaico salía negro. */
+	private static final Brightness LUZ_SUELO = new Brightness(7, 15);
 
 	private Esculpidas() {
 	}
@@ -33,8 +35,7 @@ final class Esculpidas {
 		double x = de(ivy, "x"), suelo = de(ivy, "y"), z = de(ivy, "z");
 		pieza(nivel, "glorieta/arcos", x, suelo + 6, z, 0, ESCALA, LUZ);
 		pieza(nivel, "glorieta/cristal", x, suelo + 6, z, 0, ESCALA, LUZ);
-		// Sin luz propia: así de noche no destaca del resto del suelo.
-		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, null);
+		pieza(nivel, "glorieta/suelo", x, suelo + SOBRE_LOSA, z, 0, MOSAICO, LUZ_SUELO);
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("vitrinas")) {
 			escaparate(nivel, e.getAsJsonObject());
 		}

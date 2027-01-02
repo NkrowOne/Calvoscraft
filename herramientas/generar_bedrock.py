@@ -1284,8 +1284,8 @@ def obras():
     return {"obras": ["nada", *(m for m, _ in modelos)], "obras_talla": tallas}
 
 
-#: Las figuras de la ciudad que no son una obra: la luz, que solo se ve en Java, y la abeja, que es una criatura (ver ciudad/Abeja.java).
-SIN_OBRA = "haz", "vuela", "alas"
+#: Las figuras de la ciudad que no son una obra: la luz, que solo se ve en Java, y la abeja y el robot de Calvos Inc., que son criaturas (ver ciudad/Abeja.java y RobotInc.java).
+SIN_OBRA = "haz", "vuela", "alas", "bot"
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
 VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}

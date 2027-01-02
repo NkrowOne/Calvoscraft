@@ -81,6 +81,19 @@ public final class Servicios {
 		return s == null ? null : s.orden;
 	}
 
+	/** Lo que le cuenta el robot de Calvos Inc. a quien no ha vinculado su cuenta de Discord, o null. */
+	public static String discord(ServerPlayer j) {
+		if (!Sesion.iniciada(j) || Vinculos.nombre(j.getUUID()) != null) {
+			return null;
+		}
+		return Vinculos.premioPendiente(j.getUUID()) ? "Haz clic en mí, vincula tu cuenta de Discord y estas ¤" + Vinculos.PREMIO + " son tuyas. A mí no me dejan gastarlas, joder." : "Haz clic en mí y vincula tu cuenta de Discord: Ivy te avisará por privado de lo que elijas.";
+	}
+
+	/** Lo que hace el robot de Calvos Inc. al tocarlo. */
+	public static void vincular(ServerPlayer j) {
+		usar(j, CUALES.get("discord").orden);
+	}
+
 	static void usar(ServerPlayer j, String orden) {
 		if (!j.isSpectator() && j.isAlive()) {
 			Nombres.hacer(j, orden);

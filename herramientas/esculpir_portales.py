@@ -29,17 +29,22 @@ PALETA = dict(
     cuerda=dict(c=(198, 166, 112), brillo=0.05),
     hierro=dict(c=(62, 60, 66), brillo=0.4, metal=0.5),
     llama=dict(c=(255, 220, 146), luz=True),
-    blanco=dict(c=(219, 214, 202), brillo=0.1),
-    hondo=dict(c=(186, 180, 166), brillo=0.05),
-    madera=dict(c=(176, 124, 74), brillo=0.14),
-    madera2=dict(c=(134, 88, 50), brillo=0.14),
-    rosa=dict(c=(236, 130, 160), brillo=0.15),
-    rosa2=dict(c=(252, 206, 218), brillo=0.15),
-    rosa3=dict(c=(206, 74, 112), brillo=0.15),
+    pizarra=dict(c=(92, 96, 104), brillo=0.08),
+    sillar2=dict(c=(122, 120, 116), brillo=0.06),
+    sillar=dict(c=(150, 146, 136), brillo=0.06),
+    basalto=dict(c=(66, 68, 76), brillo=0.08),
+    junta2=dict(c=(48, 48, 54), brillo=0),
+    roble=dict(c=(124, 84, 50), brillo=0.1),
+    roble2=dict(c=(88, 58, 36), brillo=0.1),
+    mango=dict(c=(182, 132, 78), brillo=0.12),
+    acero=dict(c=(160, 168, 180), brillo=0.5, metal=0.6, fino=16),
+    bronce=dict(c=(206, 148, 66), brillo=0.45, metal=0.5, fino=16),
+    perno=dict(c=(120, 122, 132), brillo=0.5, metal=0.5),
+    ladrillo=dict(c=(158, 78, 56), brillo=0.05),
+    mortero=dict(c=(176, 168, 152), brillo=0.0),
+    marino=dict(c=(36, 66, 120), brillo=0.12),
+    marino2=dict(c=(24, 44, 84), brillo=0.12),
     corte=dict(c=(204, 166, 112), brillo=0.05),
-    teja=dict(c=(190, 84, 58), brillo=0.1),
-    tiesto=dict(c=(186, 98, 66), brillo=0.1),
-    oro=dict(c=(222, 176, 84), brillo=0.5, metal=0.6, fino=18),
 )
 
 
@@ -108,14 +113,6 @@ class Arco:
         """Los listones que unen la viga con el rótulo de cada lado."""
         for s in (-1, 1):
             self.e.pon(self.e.bloque((11.5 * s, VIGA + 0.9, 0), (0.7, 2.4, 4.6)), material)
-
-    def rosa(self, c, fuera, r, petalo, centro):
-        """Una rosa abierta: una corola redonda, otra menor más clara o más oscura y el botón."""
-        c, fuera = np.array(c, float), np.array(fuera, float)
-        e = self.e
-        self.flor(c, fuera, r, petalo, centro, 5)
-        e.pon(e.bola(c + fuera * r * 0.35, r * 0.62), petalo)
-        e.pon(e.bola(c + fuera * r * 0.72, r * 0.38), centro)
 
     def mata(self, c, fuera, r, colores, n=7):
         """Un puñado de hojas que miran hacia fuera."""
@@ -243,87 +240,87 @@ def salvaje():
     return e
 
 
+GRANDE = ("...##...", "..####..", ".######.", "########", ".######.", ".##..##.", ".##..##.", ".##..##.")
+CHICA = ("..##..", ".####.", "######", ".####.", ".#..#.", ".#..#.")
+
+
+def casa(a, cx, y0, cara, dibujo, material, puerta):
+    """La casita que identifica las parcelas, en relieve y punto a punto. `y0`, su base; `cara`, el plano de su cara, con signo."""
+    d = a.e.dado
+    for f, fila in enumerate(dibujo[::-1]):
+        for c, q in enumerate(fila):
+            if q == "#":
+                centro = (cx + (c + 0.5 - len(fila) / 2) * d, y0 + (f + 0.5) * d, cara)
+                a.e.pon(np.maximum.reduce([np.abs(a.x - centro[0]) - 0.3, np.abs(a.y - centro[1]) - 0.3, np.abs(a.z - cara) - 0.5]).astype(np.float32), material)
+
+
 def parcela():
-    a = Arco(11)
+    a = Arco(12)
     e, x, y, z, q, ang, pon, azar = a.e, a.x, a.y, a.z, a.q, a.ang, a.e.pon, a.azar
+    fino = _ruido(e, 2.2, 5)
     for s in (-1, 1):
         cx = 15.8 * s
-        # Basa de dos escalones con su bocel de madera.
-        pon(e.bloque((cx, 1.1, 0), (4.2, 1.1, 5.7), 0.3), "blanco")
-        pon(e.bloque((cx, 2.6, 0), (3.7, 0.5, 5.1), 0.4), "madera2")
-        pon(e.bloque((cx, 3.4, 0), (3.4, 0.5, 4.7), 0.2), "blanco")
-        # Fuste con un entrepaño hundido por cada lado y, dentro, una espiga de madera tallada.
-        pon(e.bloque((cx, 8.6, 0), (3.0, 5.2, 4.3), 0.2), "blanco")
+        pon(e.bloque((cx, 1.1, 0), (4.3, 1.1, 5.8), 0.3), "basalto")
+        pon(e.bloque((cx, 2.6, 0), (3.8, 0.5, 5.2), 0.3), "sillar2")
+        pon(e.bloque((cx, 8.6, 0), (3.1, 5.6, 4.4), 0.25) + 0.1 * fino, "pizarra")
+        pon(e.bloque((cx, 14.3, 0), (3.6, 0.5, 4.9), 0.3), "sillar2")
+        pon(e.bloque((cx, 15.5, 0), (4.3, 0.8, 5.6), 0.3), "basalto")
         for c in (-1, 1):
-            hueco = e.bloque((cx, 8.7, 4.6 * c), (1.9, 3.9, 0.8), 0.0)
-            e.quita(hueco)
-            e.tinta(e.bloque((cx, 8.7, 4.6 * c), (2.0, 4.0, 1.4)), "hondo")
-            pon(np.maximum(hueco - 0.05, -e.bloque((cx, 8.7, 4.6 * c), (1.4, 3.4, 2))) , "madera")
-            # rombo con una flor
-            pon(np.maximum((np.abs(x - cx) / 1.15 + np.abs(y - 8.7) / 2.3 - 1) * 1.0, np.abs(z - 3.95 * c) - 0.5).astype(np.float32), "madera")
-        # Capitel: bocel, garganta que se abre y losa.
-        pon(e.bloque((cx, 13.2, 0), (3.4, 0.45, 4.7), 0.4), "madera2")
-        pon(e.bloque((cx, 14.1, 0), (3.3, 0.6, 4.6), 0.3), "blanco")
-        pon(e.bloque((cx, 15.0, 0), (3.8, 0.5, 5.1), 0.3), "blanco")
-        pon(e.bloque((cx, 15.9, 0), (4.3, 0.5, 5.6), 0.2), "blanco")
-    # El arco: un anillo blanco entre dos molduras, con una faja de madera en medio y una fila de dentículos.
-    pon(a.anillo(HUECO, FUERA, 4.0, 0.2), "blanco")
-    pon(a.anillo(FUERA - 1.1, FUERA + 0.3, 4.8, 0.4), "blanco")
-    pon(a.anillo(HUECO - 0.1, HUECO + 0.9, 4.5, 0.3), "madera")
-    w = np.abs(np.mod(ang + 3.75, 7.5) - 3.75) / 57.2958 * q
-    pon(np.maximum.reduce([w - 0.5, np.abs(q - 14.2) - 0.75, np.abs(z) - 4.5, ARRANQUE - y]).astype(np.float32), "madera2")
-    # La clave: una casita, justo debajo del rótulo.
-    pon(np.maximum.reduce([np.abs(x) - 2.1 - (y - 26.4) * 0.18, 26.4 - y, y - 33.2, np.abs(z) - 5.0]).astype(np.float32), "blanco")
+            # Pendón azul con su barra, la punta en pico y la casa en oro.
+            tela = np.maximum.reduce([np.abs(x - cx) - 2.0, y - 13.2, 5.2 + np.abs(np.abs(x - cx) - 1.0) * -1.0 + 0.6 - y, np.abs(z - 4.9 * c) - 0.45])
+            pon(tela.astype(np.float32), "marino")
+            e.tinta(np.maximum.reduce([1.55 - np.abs(x - cx), np.abs(x - cx) - 3, y - 13.4, 4 - y, np.abs(z - 4.9 * c) - 0.6]), "bronce")
+            pon(e.hilo((cx - 2.5, 13.2, 5.1 * c), (cx + 2.5, 13.2, 5.1 * c), 0.5), "bronce")
+            casa(a, cx, 7.5, 5.4 * c, CHICA, "bronce", "marino2")
+    # El arco: dovelas oscuras por dentro y, encima, una celosía de hierro entre dos pletinas.
+    n = 13
+    paso = 180 / n
+    lejos = (paso / 2 - np.abs(np.mod(ang + 90, paso) - paso / 2)) / 57.2958 * q
+    cual = np.clip(np.floor((ang + 90) / paso).astype(int), 0, n - 1)
+    d = _dos(np.abs(q - 13.0) - 1.1 - 0.15 * (cual % 2), np.abs(z) - 4.3 - 0.25 * (cual % 2), 0.3)
+    pon(np.maximum.reduce([d, ARRANQUE - y, 0.25 - lejos]).astype(np.float32), "sillar2")
+    pon(a.anillo(HUECO + 0.3, 13.6, 3.7), "junta2")
+    pon(a.anillo(16.5, 17.3, 1.5, 0.1), "hierro")
+    for k in range(-5, 6):
+        r = np.radians(k * 15.0)
+        c0 = (np.sin(r) * 15.4, ARRANQUE + np.cos(r) * 15.4, 0)
+        if abs(k) > 0:
+            pon(e.aro(c0, 1.05, 0.5, giro(90)), "hierro")
+        r2 = np.radians(k * 15.0 + 7.5)
+        if k < 5:
+            pon(e.bola((np.sin(r2) * 15.4, ARRANQUE + np.cos(r2) * 15.4, 0), 0.65), "bronce")
+    # La llave: el ojo con la casa en la clave, y el paletón colgando en el hueco.
     for c in (-1, 1):
-        cara = np.abs(z - 5.1 * c) - 0.5
-        pon(np.maximum.reduce([np.abs(x) - 1.4, 27.1 - y, y - 29.4, cara]).astype(np.float32), "madera")
-        pon(np.maximum.reduce([np.abs(x) - 2.3 + (y - 29.0) * 1.0, 29.0 - y, cara - 0.3]).astype(np.float32), "teja")
-        pon(np.maximum.reduce([np.abs(x) - 0.5, 27.0 - y, y - 28.5, cara - 0.3]).astype(np.float32), "viga2")
-    a.tacos("madera2")
-    # Viga escuadrada, con las puntas en voluta, y los faroles.
-    pon(e.bloque((0, VIGA, 0), (17.6, 1.1, 1.4), 0.2), "madera")
-    pon(e.bloque((0, VIGA + 1.3, 0), (18.4, 0.35, 1.9), 0.1), "madera2")
+        zc = 5.2 * c
+        pon(e.disco((0, 28.5, 4.6 * c), 3.9, 0.6, 0.2, giro(90)), "marino2")
+        pon(e.aro((0, 28.5, zc), 3.5, 0.7, giro(90)), "bronce")
+        casa(a, 0, 27.0, 5.3 * c, GRANDE, "bronce", "marino2")
+        pon(e.bloque((0, 24.2, zc), (1.5, 0.5, 0.9), 0.1), "bronce")
+        pon(e.bloque((0, 21.0, zc), (0.55, 3.2, 0.55), 0.1), "bronce")
+        pon(e.bloque((0, 22.8, zc), (1.0, 0.35, 0.8), 0.1), "bronce")
+        pon(e.bloque((1.5, 20.0, zc), (1.2, 0.5, 0.5), 0), "bronce")
+        pon(e.bloque((1.25, 18.5, zc), (0.95, 0.5, 0.5), 0), "bronce")
+        pon(e.bola((0, 17.6, zc), 0.8), "bronce")
+    a.tacos("hierro")
+    pon(e.bloque((0, VIGA, 0), (17.4, 0.8, 1.2), 0.1), "hierro")
     for s in (-1, 1):
-        pon(e.disco((18.0 * s, VIGA - 0.3, 0), 1.35, 1.35, 0.1, giro(90)), "madera")
-        pon(e.disco((18.0 * s, VIGA - 0.3, 0), 0.55, 1.75, 0.1, giro(90)), "oro")
-        a.farol(17.0 * s, 26.4)
-
-    def tallo(puntos, r0, r1, n):
-        p = curva(puntos, n)
-        pon(e.tubo(list(p), list(np.linspace(r0, r1, n))), "raiz")
-        return p
-
-    # El rosal: sube por fuera del pilar izquierdo y se echa sobre el arco. En el derecho, otro más joven.
-    una = tallo([(-20.6, 0.2, -3.0), (-19.6, 4.0, -4.6), (-15.8, 8.0, -5.2), (-12.4, 11.6, -4.4), (-13.0, 15.4, -5.6), (-15.6, 20.0, -4.6), (-14.0, 25.0, -4.8), (-9.4, 29.6, -5.0), (-4.2, 32.4, -4.6)], 0.7, 0.45, 70)
-    dos = tallo([(-20.2, 0.2, 3.4), (-19.4, 5.0, 3.6), (-19.4, 10.0, 1.0), (-17.6, 15.6, 5.4), (-15.6, 20.0, 4.8), (-13.6, 25.2, 5.0), (-9.0, 29.8, 5.0), (-4.5, 32.0, 4.6)], 0.7, 0.45, 64)
-    tres = tallo([(20.4, 0.2, -3.4), (19.4, 4.0, -4.2), (19.4, 9.0, -1.0), (17.2, 14.8, -5.6), (15.9, 18.6, -5.0), (14.2, 23.6, -4.8)], 0.6, 0.4, 50)
-    cuatro = tallo([(20.0, 0.2, 3.6), (18.0, 5.0, 5.0), (13.0, 9.0, 4.6), (12.6, 13.0, 4.8), (15.6, 18.8, 5.0), (13.6, 24.6, 5.0)], 0.6, 0.4, 50)
-    verdes = ("hoja", "hoja", "hoja2", "hoja3")
-    rosas = (("rosa", "rosa3"), ("rosa2", "rosa"), ("rosa", "rosa3"), ("rosa3", "rosa2"))
-    for p, desde, cada in ((una, 22, 3), (dos, 20, 3), (tres, 22, 4), (cuatro, 24, 4)):
-        for k in range(desde, len(p), cada):
-            c = p[k]
-            bajo = c[1] < ARRANQUE
-            eje = np.array((15.8 * np.sign(c[0]) if bajo else c[0] * 0.9, c[1] if bajo else ARRANQUE + (c[1] - ARRANQUE) * 0.9, 0))
-            fuera = (c - eje) / np.linalg.norm(c - eje)
-            a.mata(c + fuera * 0.3, fuera, 1.4, verdes, 4)
-            if (k - desde) % (cada * 2) == 0:
-                petalo, centro = rosas[(k // cada) % 4]
-                a.rosa(c + fuera * 1.3 + azar.normal(0, 0.5, 3), fuera, azar.uniform(1.15, 1.5), petalo, centro)
-    # Un tiesto con geranios al pie de cada pilar, por los dos lados.
-    for cx, cz in ((11.6, -6.6), (-11.6, 6.6)):
-        pon(e.hueso((cx, 0.6, cz), (cx, 2.0, cz), 1.1, 1.5), "tiesto")
-        pon(e.disco((cx, 2.5, cz), 1.9, 0.45, 0.2), "tiesto")
-        for k in range(4):
-            a.mata((cx, 3.6, cz), (np.cos(k * 1.57), 0.4, np.sin(k * 1.57)), 1.2, verdes, 4)
-        for k in range(5):
-            b = k * 2 * np.pi / 5
-            a.flor((cx + 1.3 * np.cos(b), 4.6 + 0.5 * (k % 2), cz + 1.3 * np.sin(b)), (np.cos(b), 0.7, np.sin(b)), 0.85, "flor" if k % 2 else "rosa", "flor2")
+        # Los extremos de la barra se enrollan.
+        p = [(s * (17.2 + 2.2 * np.sin(t) * (1 - t / 9)), VIGA - 1.9 + 2.2 * np.cos(t) * (1 - t / 9), 0) for t in np.linspace(0, 5.2, 18)]
+        pon(e.tubo(p, [0.6] * len(p)), "hierro")
+        a.farol(17.0 * s, 24.6)
     azarosa = np.random.default_rng(9)
     paleta = {k: dict(v) for k, v in PALETA.items()}
-    veta = lambda px, py, pz, _: 0.93 + 0.1 * np.sin(2.4 * py + 1.7 * pz + 0.9 * np.sin(0.4 * px))
-    paleta["madera"]["dibujo"] = paleta["madera2"]["dibujo"] = veta
-    paleta["blanco"]["dibujo"] = lambda px, py, pz, _: 1 + azarosa.normal(0, 0.012, len(px))
+    tonos = azar.uniform(0.84, 1.16, 97)
+
+    def aparejo(px, py, pz, g):
+        """Ladrillos de piedra: juntas cada dos puntos y medio, contrapeadas."""
+        f = np.floor((py - 3.1) / 2.5)
+        u = np.where(np.abs(g[:, 0]) > np.abs(g[:, 2]), pz, px) + 40 + f * 2.25
+        junta = (np.mod(py - 3.1, 2.5) < 0.5) | (np.mod(u, 4.5) < 0.5)
+        return np.where(junta, 0.55, tonos[(f * 13 + np.floor(u / 4.5) * 5).astype(int) % 97]) * (1 + azarosa.normal(0, 0.03, len(px)))
+    paleta["pizarra"]["dibujo"] = aparejo
+    paleta["sillar2"]["dibujo"] = lambda px, py, pz, _: 1 + azarosa.normal(0, 0.03, len(px))
+    paleta["marino"]["dibujo"] = lambda px, py, pz, _: 0.95 + 0.1 * np.sin(px * 2.2)
     e.tallar(paleta)
     return e
 

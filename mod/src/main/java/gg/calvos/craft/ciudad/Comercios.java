@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -102,6 +103,7 @@ final class Comercios {
 
 	private static final List<Mueve> MOVILES = new ArrayList<>();
 	private static final List<Abeja> ABEJAS = new ArrayList<>();
+	private static final List<RobotInc> ROBOTS = new ArrayList<>();
 
 	private Comercios() {
 	}
@@ -123,6 +125,7 @@ final class Comercios {
 		mirarHora(nivel);
 		MOVILES.clear();
 		ABEJAS.clear();
+		ROBOTS.clear();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
 			figura(nivel, e.getAsJsonObject());
 		}
@@ -233,6 +236,10 @@ final class Comercios {
 			return List.of(haz(nivel, modelo, o, ve));
 		}
 		double x = de(o, "x"), y = de(o, "y"), z = de(o, "z");
+		if (modo.equals("bot")) {
+			ROBOTS.add(new RobotInc(nivel, x, y, z, (float) de(o, "giro")));
+			return List.of();
+		}
 		if (modo.equals("vuela") || modo.equals("alas")) {
 			if (modo.equals("vuela")) { // Las alas van con ella.
 				ABEJAS.add(new Abeja(nivel, x, y, z, de(o, "tramo"), de(o, "lejos"), (float) de(o, "vista")));
@@ -300,6 +307,12 @@ final class Comercios {
 	/** Cada tic. */
 	static void volar(int t) {
 		ABEJAS.forEach(a -> a.tick(t));
+		ROBOTS.forEach(b -> b.tick(t));
+	}
+
+	/** Clic sobre el robot de Calvos Inc. Devuelve si era él. */
+	static boolean tocar(ServerPlayer j, Entity e) {
+		return ROBOTS.stream().anyMatch(b -> b.tocar(j, e));
 	}
 
 	// --- Cada dos tics -------------------------------------------------------------------------------
