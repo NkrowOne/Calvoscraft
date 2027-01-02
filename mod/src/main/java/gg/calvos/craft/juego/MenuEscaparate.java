@@ -408,7 +408,12 @@ abstract class MenuEscaparate extends Botonera {
 				que.add(linea("&7" + a.que));
 			}
 			List<Aspecto.Toque> toques = new ArrayList<>();
-			for (Accion x : this.acciones(a)) {
+			List<Accion> acciones = this.acciones(a);
+			for (Accion x : acciones) {
+				// Que ya es suyo lo dice el artículo; con tres botones, el texto de la ficha no cabe.
+				if (a.suyo && acciones.size() > 2 && x.tono == Tono.GRIS) {
+					continue;
+				}
 				toques.add(new Aspecto.Toque(Aspecto.Papel.valueOf(x.tono.name()), x.texto, () -> {
 					if (!a.clave.equals(this.elegido)) {
 						this.elegido = a.clave;

@@ -97,7 +97,7 @@ final class Aspecto {
 	// --- Las demás listas ---------------------------------------------------------------------------------------------
 
 	/** Lo que separa dos datos de una ficha, y el guion que lleva delante un precio: la moneda y su cifra no se pueden partir en dos líneas. */
-	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +- +(?=(?:§.)*[\uE000-\uF8FF])");
+	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +(?:§.)*- +(?=(?:§.)*[\uE000-\uF8FF])"), GUION = Pattern.compile(" (?:§.)*- ");
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?"), EN_BLANCO = Pattern.compile("\\n(?:(?:§.)*\\n)+");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, lo que se ve sin desplazarla y los renglones que dejan entera la primera fila de fichas. */
 	private static final int RENGLON = 50, RENGLON_FICHA = 21, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4, SOBRE_FICHAS = 12;
@@ -185,7 +185,7 @@ final class Aspecto {
 
 	/** Dos datos que no caben en el mismo renglón de una tarjeta van cada uno en el suyo, sin el guion que los separa. */
 	private static String enRenglones(String texto) {
-		return RENGLON_NUEVO.matcher(texto).replaceAll("\n§r").lines().map(l -> Formularios.sinColor(l).length() > RENGLON_FICHA ? l.replace(" - ", "\n§r") : l).collect(Collectors.joining("\n"));
+		return RENGLON_NUEVO.matcher(texto).replaceAll("\n§r").lines().map(l -> Formularios.sinColor(l).length() > RENGLON_FICHA ? GUION.matcher(l).replaceAll("\n§r") : l).collect(Collectors.joining("\n"));
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */
@@ -237,15 +237,26 @@ final class Aspecto {
 	 * @param primero si es el que sale al abrir
 	 */
 	Aspecto articulo(ItemStack ver, String nombre, int precio, String estado, boolean puede, List<Component> que, List<Toque> toques, boolean primero) {
-		return this.articulo(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? Texto.numero(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
+		return this.articulo(estado != null ? estado.isEmpty() ? 'i' : puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? this.cuesta(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
+	}
+
+	/** Un precio, con la moneda en blanco para que no tome el color de la cifra. */
+	String cuesta(int precio) {
+		String t = this.liso("¤" + Texto.numero(precio));
+		return Character.isDigit(t.charAt(0)) ? Texto.numero(precio) : "§f" + t.charAt(0) + "§r " + Texto.numero(precio);
 	}
 
 	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», en oro; «r», en rojo; «t», en verde, o «x», apagado */
 	Aspecto articulo(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques, boolean primero) {
+		return this.articulo(papel, debajo, nombre, imagen, null, que, toques, primero);
+	}
+
+	/** @param foto lo que se ve en grande en su ficha en lugar del dibujo, o null */
+	Aspecto articulo(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques, boolean primero) {
 		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
 			return this;
 		}
-		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, que, toques);
+		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, foto, que, toques);
 		this.puestos.addAll(l);
 		if (primero || this.entrada == null) {
 			this.entrada = l;
@@ -255,7 +266,7 @@ final class Aspecto {
 
 	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
 	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
-		this.entrada = this.ficha('i', "", nombre, imagen, que, toques);
+		this.entrada = this.ficha('i', "", nombre, imagen, null, que, toques);
 		return this;
 	}
 
@@ -272,13 +283,13 @@ final class Aspecto {
 		return this;
 	}
 
-	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques) {
+	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques) {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
 		List<Boton> l = new ArrayList<>(List.of(
 			boton(papel, debajo, this.liso(nombre), imagen, () -> {
 			}),
-			boton('a', "", texto.isEmpty() ? " " : texto.toString(), null, () -> {
+			boton('a', "", texto.isEmpty() ? " " : texto.toString(), foto, () -> {
 			})
 		));
 		for (int n = 0; n < ACCIONES; n++) {

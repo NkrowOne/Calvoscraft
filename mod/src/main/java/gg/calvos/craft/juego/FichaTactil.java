@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +22,8 @@ record FichaTactil(ItemStack ver, String nombre, List<Component> que, String bot
 
 	/** Lo que Java enseña al pasar por encima: encantamientos, efectos, daño, protección y lo que lleva dentro. */
 	static List<Component> detalles(ServerPlayer j, ItemStack i) {
-		List<Component> l = i.getTooltipLines(Item.TooltipContext.of(j.level()), j, TooltipFlag.NORMAL).stream().skip(1).filter(c -> !Formularios.sinColor(Formularios.texto(j, c)).isBlank()).toList();
+		List<Component> l = i.getTooltipLines(Item.TooltipContext.of(j.level()), j, TooltipFlag.NORMAL).stream().skip(1)
+			.filter(c -> !Formularios.sinColor(Formularios.texto(j, c)).isBlank() && !(c.getContents() instanceof TranslatableContents t && t.getKey().equals("item.dyed"))).toList();
 		return l.size() <= LINEAS ? l : l.subList(0, LINEAS);
 	}
 

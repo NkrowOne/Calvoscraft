@@ -335,6 +335,8 @@ public final class Armeria {
 		private static final String COMPRAR = "Comprar", RECOGER = "Recoger de la parcela";
 		/** Cuántas se ven en cada estante de sus armas, y el precio de las que ya tiene. */
 		private static final int CABEN = 8, TUYA = -1;
+		/** La que sale si no tiene ninguna. */
+		private static final String NINGUNA = "ninguna";
 
 		/** El estante y la columna de cada una de sus armas. */
 		private final Map<String, int[]> huecos = new LinkedHashMap<>();
@@ -620,7 +622,7 @@ public final class Armeria {
 				l.add(sitio);
 			}
 			String boton = v.pega != null ? null : v.precio == 0 || !v.verbo.equals(COMPRAR) && this.saldo() >= v.precio ? v.boton() : FichaTactil.comprar(this.jugador, v.precio);
-			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.verbo.equals(RECOGER) ? "Expuesta" : v.precio == 0 ? "Gratis" : null, () -> {
+			return new FichaTactil(v.ver, v.nombre, l, boton, v.precio, v.pega != null ? v.pega.startsWith("Agotado") ? "Agotado" : v.clave.equals(NINGUNA) ? "" : v.precio == TUYA ? "Tuya" : !v.verbo.equals(COMPRAR) ? "Aún no" : null : v.verbo.equals(RECOGER) ? "Expuesta" : v.precio == 0 ? "Gratis" : null, () -> {
 				this.elegida = v.clave;
 				this.confirma = null;
 				v.comprar.run();
@@ -680,7 +682,7 @@ public final class Armeria {
 			Personales.registrables(this.jugador).forEach((n, i) -> this.propia(2, "sin " + n, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i),
 				"Nadie más podrá llevarla y, si la pierdes, la recuperarás aquí", null, "Registrar", v -> Personales.registrar(this.jugador, i, v)));
 			if (this.vistas.isEmpty()) {
-				this.suelto("ninguna", new ItemStack(Items.NAME_TAG), "Ninguna registrada", TUYA, "Trae un arma y regístrala: nadie más podrá cogerla", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
+				this.suelto(NINGUNA, new ItemStack(Items.NAME_TAG), "Ninguna registrada", TUYA, "Trae un arma y regístrala: nadie más podrá cogerla", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
 			}
 		}
 

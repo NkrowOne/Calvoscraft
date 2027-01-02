@@ -150,7 +150,9 @@ def interfaz():
                             "name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}]}}]}},
                 {"rotulo": {"type": "panel", "size": [1, generar_rotulo_bedrock.OCUPA - generar_rotulo_bedrock.ALZA], "bindings": [vista("calvos_partida", "(not #coordenadas)")]}},
                 {"objetos": {"type": "panel", "size": [1, generar_rotulo_bedrock.ALZA]}}]}}]},
-        "number_of_days_played": {"type": "panel", "size": [0, 0], "visible": False, "controls": [], "bindings": []},
+        "number_of_days_played": {"size": [0, 0], "visible": False, "controls": [], "bindings": []},
+        # El muñeco que enseña lo que lleva uno puesto: cae debajo del mapa y de los menús, y por los bordes asomaba lo que tenía en la mano.
+        "hud_player_renderer": {"visible": False},
     }
 
 

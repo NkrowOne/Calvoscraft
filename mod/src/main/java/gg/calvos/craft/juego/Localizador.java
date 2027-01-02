@@ -30,6 +30,8 @@ public final class Localizador {
 	/** Los dibujos: el punto de un amigo, la lápida y el estandarte. */
 	public static final String AMIGO = "amigo", TUMBA = "tumba", DESTINO = "destino";
 	private static final int CADA = 10, BLANCO = 0xFFFFFF;
+	/** Los tics, desde que llega a un mundo, en los que Bedrock recibe otra vez todas: las que le llegan mientras carga las pierde, y no avisa de cuándo termina. */
+	private static final List<Integer> OTRA_VEZ = List.of(60, 200, 600);
 	/** El color de cada amigo: el del texto del juego, para que su ficha lo diga con el mismo. */
 	private static final Punto[] PUNTOS = {
 		new Punto("rojo", "&c", 0xFF5555), new Punto("verde", "&a", 0x55FF55), new Punto("amarillo", "&e", 0xFFFF55), new Punto("celeste", "&b", 0x55FFFF),
@@ -50,6 +52,7 @@ public final class Localizador {
 	private static final class Barra {
 		final ServerGamePacketListenerImpl conexion;
 		ResourceKey<Level> mundo;
+		int llego;
 		Map<UUID, Marca> marcas = Map.of();
 		/** Qué amigos se ven, por la distancia. */
 		Map<UUID, Boolean> cerca = Map.of();
@@ -78,6 +81,9 @@ public final class Localizador {
 			if (b.mundo != j.level().dimension()) { // Las que tenga son de otro mundo.
 				poner(j, b, Map.of());
 				b.mundo = j.level().dimension();
+				b.llego = s.getTickCount();
+			} else if (Bedrock.es(j) && OTRA_VEZ.contains(s.getTickCount() - b.llego)) {
+				poner(j, b, Map.of());
 			}
 			boolean nada = b.mundo == CalvosCraft.LIMBO || Juegos.juega(j) || Bienvenida.ocupada(j);
 			poner(j, b, nada ? Map.of() : marcas(j, b));

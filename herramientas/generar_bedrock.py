@@ -288,6 +288,9 @@ def mismo_hueco(formas):
 
 def entidad(nombre, formas, dibujos, pintores, materiales=None, animaciones=None, mandos=None, **resto):
     """formas y dibujos: listas, sin repetir, de lo que puede elegir el servidor. dibujos puede traer también dónde está cada uno."""
+    if "scripts" in resto:
+        # Una lista vacía, el juego la da por un error.
+        resto["scripts"] = {q: v for q, v in resto["scripts"].items() if v}
     guardar(BEDROCK / f"entity/{nombre}.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {
         "identifier": f"calvoscraft:{nombre}", "materials": materiales or {"default": "entity_alphatest"},
         "textures": dibujos if isinstance(dibujos, dict) else {d: f"textures/entity/{nombre}/{d}" for d in dibujos}, "geometry": {f: f"geometry.calvoscraft.{nombre}.{f}" for f in formas},
@@ -1849,9 +1852,10 @@ def cubos_viaje():
         for letra in sorted(set(letras)):
             mueve[f"s{g}_{letra}"] = {"position": [0, f"v.alza + 5 * (1 - v.f{g})", 0], "rotation": [0, f"v.ronda + {g * 23}", 0], "scale": f"math.hermite_blend(v.f{g})"}
     guardar(BEDROCK / "models/entity/cubos.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("cubos.todo", 8, 2, [{"name": h, "pivot": [0, 0, 0], "cubes": q} for h, q in huesos.items()], (3, 5, 1.6))]})
-    lista = {"Array.colores": [f"Texture.{i}" for i in range(len(paleta))]}
+    # Con una letra delante: un nombre que empieza por una cifra no lo admite el juego, y no dibuja ningún cubo.
+    lista = {"Array.colores": [f"Texture.t{i}" for i in range(len(paleta))]}
     letras = "abcdefghijkl"
-    entidad("cubos", ["todo"], {str(i): f"textures/entity/cubos/{i}" for i in range(len(paleta))}, {
+    entidad("cubos", ["todo"], {f"t{i}": f"textures/entity/cubos/{i}" for i in range(len(paleta))}, {
         q: {"arrays": {"textures": lista}, "geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": [f"Array.colores[{P(f'c{i}')}]"], "part_visibility": solo(f"*_{q}"), **brillo(1, 1)} for i, q in enumerate(letras)},
         animaciones={"vuela": {"loop": True, "bones": mueve}},
         scripts={"initialize": ["v.fase = -1;", "v.t = 0;", "v.ronda = 0;", "v.alza = 0;", "v.f0 = 0;", "v.f1 = 0;"],

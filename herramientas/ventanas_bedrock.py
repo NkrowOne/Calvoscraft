@@ -149,6 +149,12 @@ def boton_de_color():
     ])
 
 
+def monedero(*donde):
+    """Lo que tiene quien mira. Crece con la cifra: con un ancho fijo, un millón se montaba en la moneda."""
+    return {"monedero": {**imagen("monedero", ("100%cm + 26px", 15)), "min_size": [52, 15], "layer": 3, **en(*donde), "visible": False, "bindings": [vista(hay_saldo_)], "controls": [
+        DEL_TITULO, {"monedas": letra(saldo_, ORO, **en("right_middle", -8, 0))}]}}
+
+
 def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1.25, "55%")):
     """El panel del color de la ventana, con su cabecera: figura, nombre, frase, monedas y el aspa."""
     alto = 36
@@ -163,8 +169,7 @@ def marco(cual, tam, tope, dentro, toldo=False, frase=True, arriba=(), nombre=(1
             {"figura": {"type": "image", "size": [30, 30], "keep_ratio": True, "layer": 3, **en("left_middle", 8, 1), "bindings": [vista(figura_, "#texture")]}},
             {"nombre": letra(titulo_, BLANCO, nombre[0], **en("top_left", 44, 11 if toldo else 7 if frase else 13), max_size=[nombre[1], 13])},
             *([{"frase": letra(F, CLARO, 0.75, **en("top_left", 44, 25 if toldo else 22), max_size=["100% - 212px" if arriba else "62%", 8])}] if frase else []),
-            {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("right_middle", -30, 2), "visible": False, "bindings": [vista(hay_saldo_)]}},
-            {"monedas": letra(saldo_, ORO, **en("right_middle", -32, 2), size=[56, 10], text_alignment="center")},
+            monedero("right_middle", -30, 2),
             {"cerrar@server_form.calvos_cerrar": {}}, *arriba,
         ]}},
         {"cuerpo": {"type": "panel", "size": ["100% - 16px", f"100% - {alto + 12}px"], **en("bottom_middle", 0, -7), "layer": 2, "controls": dentro}},
@@ -247,10 +252,16 @@ def puesto(k, cual=0):
     return PESTANAS + POR_ARTICULO * (k + 1) + cual
 
 
+#: Lo que mide la foto de un artículo en su ficha: con tres botones, debajo quedan cuatro renglones.
+ESCENA = 56
+
+
 def piezas_de_ficha():
     return {
-        "calvos_ficha_fondo": {"type": "panel", "size": ["100%", "100%"], "controls": [{"fondo": imagen("ficha")}, {"escena": si_hay([{"foco": imagen("escena")}], size=["100% - 10px", 62], **en("top_middle", 0, 5), layer=1)}]},
-        "calvos_ficha_dibujo": {"type": "panel", "size": ["100%", 62], **en("top_middle", 0, 5), "layer": 1, "controls": [{"dibujo": dibujo(44, **en("center", 0, -5))}]},
+        "calvos_ficha_fondo": {"type": "panel", "size": ["100%", "100%"], "controls": [{"fondo": imagen("ficha")}, {"escena": si_hay([{"foco": imagen("escena")}], size=["100% - 10px", ESCENA], **en("top_middle", 0, 5), layer=1)}]},
+        "calvos_ficha_dibujo": {"type": "panel", "size": ["100%", ESCENA], **en("top_middle", 0, 5), "layer": 1, "controls": [{"dibujo": dibujo(44, **en("center", 0, -5))}]},
+        # La foto tapa el dibujo, si la lleva.
+        "calvos_ficha_foto": {"type": "panel", "size": ["100%", ESCENA], **en("top_middle", 0, 5), "layer": 7, "controls": [{"foto": dibujo(ESCENA - 2, **en("center"))}]},
         "calvos_ficha_nombre": {"type": "panel", "size": ["100%", "100%c + 3px"], "controls": [DEL_BOTON, {"texto": letra(texto_, BLANCO, **en("top_left"), size=["100%", "default"], max_size=["100%", 20], text_alignment="left")}]},
         "calvos_ficha_que": {"type": "panel", "size": ["100%", "100%c"], "controls": [
             DEL_BOTON, {"texto": letra(texto_, SUAVE, 0.75, **en("top_left"), size=["100%", "default"], text_alignment="left", line_padding=1)}]},
@@ -264,7 +275,8 @@ def ficha(k):
     return {f"ficha_{k}" if k >= 0 else "de_entrada": {"type": "collection_panel", "collection_name": "form_buttons", "size": ["100%", "100%"], **mia, "controls": [
         {"fondo@server_form.calvos_ficha_fondo": {"collection_index": puesto(k)}},
         {"dibujo@server_form.calvos_ficha_dibujo": {"collection_index": puesto(k)}},
-        {"letras": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 16px", f"100% - {71 + 54}px"], **en("top_middle", 0, 71), "collection_name": "form_buttons", "clips_children": True, "layer": 1, "controls": [
+        {"foto@server_form.calvos_ficha_foto": {"collection_index": puesto(k, 1)}},
+        {"letras": {"type": "stack_panel", "orientation": "vertical", "size": ["100% - 16px", f"100% - {ESCENA + 9 + 54}px"], **en("top_middle", 0, ESCENA + 9), "collection_name": "form_buttons", "clips_children": True, "layer": 1, "controls": [
             {"nombre@server_form.calvos_ficha_nombre": {"collection_index": puesto(k)}}, {"que@server_form.calvos_ficha_que": {"collection_index": puesto(k, 1)}}]}},
         *({f"boton_{n}@server_form.calvos_boton": {"collection_index": puesto(k, 2 + n), "size": ["100% - 10px", alto], **en("bottom_middle", 0, -5 - sube), "layer": 2}} for n, (alto, sube) in enumerate(((25, 0), (19, 27), (19, 48)))),
     ]}}
@@ -510,8 +522,7 @@ def perfil():
                 {"rango": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", 8], **en("top_left", 43, 20), "layer": 3, "controls": [
                     {"letras": {"type": "panel", "size": ["100%c + 6px", "100%"], "controls": [DEL_TITULO, {"texto": letra(sin(PRECIO, F), CLARO, 0.75, size=["default", "default"], **en("left_middle"))}]}},
                     {"barra": {"type": "panel", "size": [64, "100%"], "controls": [DEL_TITULO, {"llena": {"type": "image", "size": [64, 4], "layer": 1, "bindings": [vista(primeros(PRECIO, F), "#texture")]}}]}}]}},
-                {"monedero": {**imagen("monedero", (74, 15)), "layer": 3, **en("top_right", -50, 9), "visible": False, "bindings": [vista(hay_saldo_)]}},
-                {"monedas": letra(saldo_, ORO, **en("top_right", -58, 12), size=[56, 10], text_alignment="center")},
+                monedero("top_right", -50, 9),
                 {"avisos": {"type": "stack_panel", "orientation": "horizontal", "size": [20, 20], **en("top_right", -26, 7), "layer": 4, "collection_name": "form_buttons", "controls": [{"campana@server_form.calvos_campana": {"size": ["100%", "100%"], "collection_index": CAMPANA}}]}},
                 volver(SALIDA, **en("top_right", -130, 8)),
                 {"cerrar@server_form.calvos_cerrar": {**en("top_right", -2, 6)}},
@@ -858,7 +869,7 @@ def dibujos(g, raiz):
     def monedero(d):
         g.caja(d, (0, 0, 74, 15), 7, (0xE9, 0xB2, 0x4A))
         g.caja(d, (1, 1, 73, 14), 6.2, (0x12, 0x12, 0x1C))
-    g.dibujo("monedero", 74, 15, monedero)
+    g.dibujo("monedero", 74, 15, monedero, corte=[16, 7, 8, 7])
     moneda = Image.open(raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/premio_monedas.png").convert("RGBA")
     ruta = g.BEDROCK / f"{UI}monedero.png"
     im = Image.open(ruta).convert("RGBA")
