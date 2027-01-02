@@ -92,6 +92,17 @@
       "Las seis de siempre también cambian: las llamas arden a tus pies, los corazones laten y las estrellas giran en órbita. Conservas las que ya tenías.",
       "Cada aura tiene su icono, y una imagen enseña cómo queda antes de elegirla."
      ]
+    },
+    {
+     "icono": "filled_map",
+     "dibujo": "poste",
+     "titulo": "Mapa",
+     "solo": "java",
+     "cambios": [
+      "El minimapa ya no enseña a los amigos que tienes al lado ni a los que están muy lejos: solo a los que están a entre 100 y 1000 bloques.",
+      "¿Buscas a uno? Pulsa «Guíame hasta allí» en sus opciones, en el mapa de la tecla &eM&f: lo verás a cualquier distancia, y la flecha lo sigue aunque se mueva.",
+      "Si prefieres no ver a ninguno, desactiva «Verlos en el minimapa» en el panel del mapa. Ellos te seguirán viendo a ti."
+     ]
     }
    ]
   },
