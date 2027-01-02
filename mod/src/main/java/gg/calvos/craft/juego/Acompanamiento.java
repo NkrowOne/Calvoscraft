@@ -24,9 +24,7 @@ public final class Acompanamiento {
 		Map.entry("verbena", new Acompanamiento(250F, 2222.222F, 4, "intro copla copla estribillo copla copla estribillo fin",
 			"intro - Rem:uno", "copla Rem:rumba Do:rumba Si♭:rumba La:rumba", "estribillo Solm:fuerte Rem:fuerte La:fuerte Rem:fuerte Solm:fuerte Rem:fuerte Si♭:fuerte La:fuerte", "fin La:remate Rem:cierre", "uno D.......d.u.D.U.", "rumba D.u.d.U.d.u.D.U.", "fuerte D.u.d.U.D.u.d.U.", "remate D..U..D.U.D.U.D.", "cierre D...")),
 		Map.entry("madrugada", new Acompanamiento(250F, 2553.191F, 4, "intro estrofa estrofa estribillo estribillo respiro estribillo estribillo fin",
-			"intro - -", "estrofa Mim:suave Do:suave Sol:suave Re:suave", "estribillo Mim:lleno Do:lleno Sol:lleno Re:lleno", "respiro Mim:largo Do:largo Sol:suave Re:suave", "fin Mim:cierre Mim:cierre", "suave D..ud.U.D..ud.U.", "lleno D..U..D.U..D..U.", "largo D.......U.......", "cierre D...")),
-		Map.entry("cucaracha", new Acompanamiento(250F, 1904.762F, 4, "intro suave alegre copla alegre fin",
-			"intro Re:paseo Re:paseo", "suave Re:paseo Re:paseo Re:paseo La7:paseo La7:paseo La7:paseo La7:paseo Re:paseo", "alegre Re:trote Re:trote Re:trote La7:trote La7:trote La7:trote La7:trote Re:trote", "copla Sol:paseo Sol:paseo Re:paseo Re:paseo La7:paseo La7:paseo Re:paseo Re:paseo", "fin La7:trote Re,La7,Re,Re:cierre", "paseo D...U...D...U...", "trote D.u.D.U.D.u.D.U.", "cierre D.D.D...")));
+			"intro - -", "estrofa Mim:suave Do:suave Sol:suave Re:suave", "estribillo Mim:lleno Do:lleno Sol:lleno Re:lleno", "respiro Mim:largo Do:largo Sol:suave Re:suave", "fin Mim:cierre Mim:cierre", "suave D..ud.U.D..ud.U.", "lleno D..U..D.U..D..U.", "largo D.......U.......", "cierre D...")));
 
 	/** En milésimas: cuándo empieza el primer compás y cuánto dura cada uno. Y los pulsos que lleva. */
 	public final float empieza, compas;

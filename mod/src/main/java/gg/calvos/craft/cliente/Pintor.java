@@ -37,6 +37,9 @@ final class Pintor {
 	private static final int TRAMOS = 7;
 	private static final float ALTO = 540;
 	private static final float ANCHO = 720;
+	private static final int OSCURO = 0xFF050A18;
+	/** Lo que sobresale el perfil y lo que ocupa su borde, que se deshace. */
+	private static final float SOBRA = 1.3F, DESHACE = 2.2F;
 	final int ancho;
 	final int alto;
 	private final GuiGraphicsExtractor g;
@@ -47,6 +50,8 @@ final class Pintor {
 	private ScreenRectangle recorte;
 	/** Opacidad de todo lo que se dibuja a continuación, de 0 a 1. */
 	float alfa = 1;
+	/** Lo oscuro que es, de 0 a 1, el perfil de las cintas y las cajas redondeadas que se dibujen a continuación: para lo que flota sobre el juego y puede tener detrás la nieve o el cielo. */
+	float perfil;
 
 	Pintor(GuiGraphicsExtractor g) {
 		this(g, tamano(Minecraft.getInstance().getWindow()) / 2F);
@@ -119,6 +124,11 @@ final class Pintor {
 		return ARGB.color(Math.round(ARGB.alpha(c) * this.alfa), c);
 	}
 
+	/** El perfil de algo de ese color. Lo que apenas se ve lo lleva más marcado en proporción: si no, se perdería. */
+	private int perfil(int c) {
+		return ARGB.color(Math.round(255 * this.alfa * this.perfil * (float) Math.sqrt(ARGB.alpha(c) / 255F)), OSCURO);
+	}
+
 	/** El punto entero de la pantalla que le queda más cerca. */
 	float encajar(float v) {
 		return Math.round(v * this.escala) / this.escala;
@@ -130,6 +140,9 @@ final class Pintor {
 
 	/** Con degradado de un color a otro, hacia abajo o hacia la derecha. */
 	void caja(float x, float y, float w, float h, float radio, int desde, int hasta, boolean derecha) {
+		if (this.perfil > 0 && radio > 0) {
+			this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x) - SOBRA, this.encajar(y) - SOBRA, this.encajar(x + w) + SOBRA, this.encajar(y + h) + SOBRA, radio + SOBRA, 0, DESHACE, this.perfil(desde), this.perfil(hasta), derecha));
+		}
 		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, 0, 1 / this.escala, this.color(desde), this.color(hasta), derecha));
 	}
 
@@ -388,6 +401,15 @@ final class Pintor {
 	void cinta(float[] x, float[] y, float[] grosor, int[] color, int n) {
 		if (n > 1) {
 			int[] tintes = new int[n];
+			if (this.perfil > 0) {
+				int[] sombra = new int[n];
+				float[] gordo = new float[n];
+				for (int i = 0; i < n; i++) {
+					sombra[i] = this.perfil(color[i]);
+					gordo[i] = grosor[i] + 2 * SOBRA;
+				}
+				this.poner(new Cinta(new Matrix3x2f(this.g.pose()), this.recorte, Arrays.copyOf(x, n), Arrays.copyOf(y, n), gordo, sombra, DESHACE));
+			}
 			for (int i = 0; i < n; i++) {
 				tintes[i] = this.color(color[i]);
 			}

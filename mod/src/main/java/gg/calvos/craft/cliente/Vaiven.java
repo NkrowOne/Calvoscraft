@@ -150,6 +150,7 @@ final class Vaiven {
 		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO, medio = arriba + ALTO / 2 + 4;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson(), silbato = v.clave().equals("silbato");
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
+		p.perfil = Luces.PERFIL;
 
 		float donde = izq + w * (v.ritmo() == null ? .64F : .36F);
 		linea = linea < 0 || alfa < .1F ? donde : acerca(linea, donde, dt, 6);
@@ -167,6 +168,7 @@ final class Vaiven {
 		estela(p, v, ahora, izq, medio);
 		cuentas(p, ahora, izq, medio, silbato);
 		mano(p, v, ahora, dt, medio);
+		p.perfil = 0;
 
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
 		ROTULO.dibuja(p, indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, arriba - 9, dt);
@@ -181,15 +183,15 @@ final class Vaiven {
 
 	// ---- Los parches ----
 
-	/** Una línea casi invisible por donde va la mano. */
+	/** Una línea tenue por donde va la mano. */
 	private static void hilo(Pintor p, float izq, float der, float medio) {
 		float[] x = new float[TRAMOS + 1], y = new float[TRAMOS + 1], grosor = new float[TRAMOS + 1];
 		int[] color = new int[TRAMOS + 1];
 		for (int k = 0; k <= TRAMOS; k++) {
 			x[k] = izq + (der - izq) * k / TRAMOS;
 			y[k] = p.encajar(medio) + .5F;
-			grosor[k] = 1;
-			color[k] = Luces.opaco(Luces.CLARO, .16F * Partitura.orilla(x[k], izq, der));
+			grosor[k] = 1.6F;
+			color[k] = Luces.opaco(Luces.CLARO, .4F * Partitura.orilla(x[k], izq, der));
 		}
 		p.cinta(x, y, grosor, color, TRAMOS + 1);
 	}
@@ -207,9 +209,9 @@ final class Vaiven {
 			// Cerca del golpe se hunde y vuelve; lejos, le llega la onda.
 			y[k] = cy + hacia * e * 11 * ola * (float) Math.cos(Math.max(0, hace * 34 - d / 34));
 			halo[k] = 5 + 26 * e * ola;
-			grosor[k] = 1.5F + 2.2F * e * ola;
+			grosor[k] = 2 + 2 * e * ola;
 			luz[k] = Luces.opaco(suyo, ve * Math.min(.7F, e * 1.1F) * ola);
-			tinte[k] = Luces.opaco(ARGB.srgbLerp(Math.min(1, .3F + e * 1.6F * ola), Luces.CLARO, Luces.claro(suyo, .25F)), ve * (.34F + .6F * e * ola));
+			tinte[k] = Luces.opaco(ARGB.srgbLerp(Math.min(1, .65F + e * 1.6F * ola), Luces.CLARO, Luces.claro(suyo, .2F)), ve * (.8F + .2F * Math.min(1, e * ola)));
 		}
 		if (e > .02F) {
 			p.luz(x, y, halo, luz, TRAMOS + 1);
@@ -242,7 +244,7 @@ final class Vaiven {
 				cuerpo[van] = silbato ? (2 + 9 * VIVA[i]) * (.4F + .6F * queda) * (.8F + .2F * (float) Math.sin(CUANDO[i] / 9.0)) : 1.2F + 3.4F * VIVA[i] * queda;
 				halo[van] = cuerpo[van] * 2 + 12 * queda;
 				luz[van] = Luces.opaco(suyo, .34F * queda * (.35F + .65F * VIVA[i]));
-				tinte[van++] = Luces.opaco(Luces.claro(suyo, .25F + .4F * queda), queda * (.28F + .6F * VIVA[i]));
+				tinte[van++] = Luces.opaco(Luces.claro(suyo, .25F + .4F * queda), queda * (.45F + .5F * VIVA[i]));
 			} else {
 				p.luz(x, y, halo, luz, van);
 				p.cinta(x, y, cuerpo, tinte, van);
@@ -273,6 +275,7 @@ final class Vaiven {
 				p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(Luces.claro(suyo, .3F + .5F * queda), ve * .92F));
 				if (abre < 1) {
 					float a = r + 26 * BRIO[i] * Luces.suave(abre);
+					p.borde(x - a - 1, y - a - 1, 2 * a + 2, 2 * a + 2, a + 1, 3.6F, Luces.opaco(Luces.VELO, (1 - abre) * .5F));
 					p.borde(x - a, y - a, 2 * a, 2 * a, a, 1.6F, Luces.opaco(Luces.claro(suyo, .4F), (1 - abre) * .8F));
 				}
 			}
@@ -291,7 +294,9 @@ final class Vaiven {
 			}
 			salta = 0;
 		}
+		p.perfil = 0;
 		LUCES.dibuja(p, dt);
+		p.perfil = Luces.PERFIL;
 		if (!v.tope()) {
 			semillas(p, v, dt, y);
 		}
@@ -319,7 +324,7 @@ final class Vaiven {
 			float r = n == 1 ? 5.4F : 1.5F + .5F * (i % 3), x = linea + SX[i], cy = y + SY[i];
 			int suyo = Luces.claro(color(v.mano() + SY[i] / 60), .35F), halo = Math.round(r * 6);
 			p.imagenDe("escena/brillo", x - halo / 2F, cy - halo / 2F, halo, Luces.opaco(suyo, .25F + .35F * brilla));
-			p.caja(x - r, cy - r, 2 * r, 2 * r, r, Luces.opaco(suyo, .55F + .4F * brilla));
+			p.caja(x - r, cy - r, 2 * r, 2 * r, r, Luces.opaco(suyo, .8F + .2F * brilla));
 		}
 	}
 
@@ -354,7 +359,7 @@ final class Vaiven {
 			}
 			if (g.que() == Percusion.AMBOS) {
 				float[] dosX = {x, x}, dosY = {medio - RECORRE, medio + RECORRE};
-				int hilo = Luces.opaco(suyo, ve * (.35F + .35F * junto));
+				int hilo = Luces.opaco(suyo, ve * (.6F + .3F * junto));
 				p.luz(dosX, dosY, new float[]{9, 9}, new int[]{hilo, hilo}, 2);
 				p.cinta(dosX, dosY, new float[]{1.6F, 1.6F}, new int[]{hilo, hilo}, 2);
 			}
@@ -367,8 +372,8 @@ final class Vaiven {
 					int halo = Math.round((g.fuerte() ? 34 : 30) + 14 * late * junto);
 					p.imagenDe("escena/brillo", x - halo / 2F, y - halo / 2F, halo, Luces.opaco(suyo, Math.max(ve * (g.fuerte() ? .32F : 0), junto * (.5F + .35F * late))));
 				}
-				p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(suyo, ve * (.5F + .35F * junto)));
-				p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(suyo, .45F), ve * (.65F + .35F * junto)));
+				p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(suyo, ve * (.8F + .15F * junto)));
+				p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(suyo, .5F), ve));
 			}
 			if (toca) {
 				guia(p, v, g.que(), junto, ahora, medio);
@@ -387,11 +392,13 @@ final class Vaiven {
 		if (junto > 0) {
 			p.luz(new float[]{x - 5, x + 4, fin - 4, fin + 5}, new float[]{medio, medio, medio, medio}, new float[]{h * 2, h * 3, h * 3, h * 2}, new int[]{Luces.opaco(suyo, 0), Luces.opaco(suyo, junto * (.3F + .35F * late)), Luces.opaco(suyo, junto * b * (.3F + .35F * late)), Luces.opaco(suyo, 0)}, 4);
 		}
-		p.caja(x, medio - h / 2, largo, h, h / 2, Luces.opaco(suyo, a * (.34F + .2F * junto)), Luces.opaco(suyo, b * (.34F + .2F * junto)), true);
-		p.borde(x, medio - h / 2, largo, h, h / 2, 1, Luces.opaco(Luces.claro(suyo, .35F), Math.min(a, b) * (.6F + .4F * junto)));
+		p.caja(x, medio - h / 2, largo, h, h / 2, Luces.opaco(suyo, a * (.55F + .15F * junto)), Luces.opaco(suyo, b * (.55F + .15F * junto)), true);
+		p.borde(x, medio - h / 2, largo, h, h / 2, 1, Luces.opaco(Luces.claro(suyo, .35F), Math.min(a, b) * (.85F + .15F * junto)));
 		float lleno = ahora ? Math.clamp((linea - x) / largo, 0, 1) : 0;
 		if (lleno > 0) {
-			p.caja(x, medio - h / 2, Math.max(h, largo * lleno), h, h / 2, Luces.opaco(suyo, a * .85F), Luces.opaco(Luces.claro(suyo, .3F), .9F), true);
+			p.perfil = 0;
+			p.caja(x, medio - h / 2, Math.max(h, largo * lleno), h, h / 2, Luces.opaco(suyo, a * .9F), Luces.opaco(Luces.claro(suyo, .35F), .95F), true);
+			p.perfil = Luces.PERFIL;
 		}
 	}
 

@@ -61,6 +61,8 @@ final class TecladoMusical extends Screen {
 	private static final int TIRON = 64, CUENTA = 30, SE_OLVIDA = 1200;
 	/** Lo que tardan en caer, una tras otra, las notas de un acorde, lo que el pedal se queda levantado al cambiarlo y lo que deja sonar el final de una pieza. */
 	private static final int RASGUEO = 9, PEDALADA = 75, RESUENA = 2500;
+	/** Cuánto antes de su hora se toca una nota que suena sola, en milésimas: lo que tarda en oírse. */
+	private static final int SE_ADELANTA = 12;
 
 	/** Lo que solo hace falta andando: quedaría debajo de las teclas. */
 	private static final List<Identifier> SOBRA = List.of(VanillaHudElements.CROSSHAIR, VanillaHudElements.HOTBAR, VanillaHudElements.HELD_ITEM_TOOLTIP, VanillaHudElements.ARMOR_BAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
@@ -360,7 +362,11 @@ final class TecladoMusical extends Screen {
 
 	private void pulsar(int n, float f) {
 		boolean espera = this.van >= 0 && this.pieza != null && Timbre.DO + this.pieza.pasos()[2 * this.van] == n;
-		boolean suya = espera || this.lectura != null && this.lectura.pulsa(n) >= 0;
+		int cual = this.lectura == null ? Lectura.NINGUNA : this.lectura.pulsa(n);
+		if (cual == Lectura.YA) {
+			return;
+		}
+		boolean suya = espera || cual >= 0;
 		this.nota(n, suya ? f + .07F : f);
 		if (this.sitios.length > 0) {
 			for (int k = suya ? 14 : 5; k > 0; k--) {
@@ -369,6 +375,15 @@ final class TecladoMusical extends Screen {
 		}
 		if (espera) {
 			this.avanzar();
+		}
+	}
+
+	/** Las notas de una canción que suenan solas detrás de la que se ha pulsado. */
+	private void seguidas(float dt) {
+		for (int i = this.lectura.suena(SE_ADELANTA + dt * 500); i >= 0; i = this.lectura.suena(SE_ADELANTA + dt * 500)) {
+			int n = this.lectura.tecla(i);
+			this.nota(n, fuerza);
+			this.sueltas.add(new Luego(ahora() + this.lectura.tema.acaba(i) - this.lectura.tema.empieza(i), n, 0, 0));
 		}
 	}
 
@@ -767,6 +782,7 @@ final class TecladoMusical extends Screen {
 		}
 		if (this.lectura != null) {
 			this.lectura.avanza(dt);
+			this.seguidas(dt);
 		}
 		if (Math.abs(rx - this.suX) + Math.abs(ry - this.suY) > .5F) {
 			this.movido = ahora;
@@ -891,7 +907,9 @@ final class TecladoMusical extends Screen {
 		float x = this.medio(n), a = this.cielo(arriba, campo) * ve, b = this.cielo(abajo, campo) * ve;
 		int c = color(n);
 		p.luz(new float[] {x, x, x, x}, new float[] {arriba - 5, arriba + 3, abajo - 3, abajo + 5}, new float[] {ancho * 1.6F, ancho * 2.7F, ancho * 2.7F, ancho * 1.6F}, new int[] {Luces.opaco(c, 0), Luces.opaco(c, .45F * a), Luces.opaco(c, .45F * b), Luces.opaco(c, 0)}, 4);
-		p.caja(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), Luces.opaco(Luces.claro(c, .18F), .82F * a), Luces.opaco(c, .92F * b), false);
+		p.perfil = Luces.PERFIL;
+		p.caja(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), Luces.opaco(Luces.claro(c, .18F), .88F * a), Luces.opaco(c, .95F * b), false);
+		p.perfil = 0;
 		p.borde(x - ancho / 2, arriba, ancho, abajo - arriba, Math.min(7, ancho / 2), 1, Luces.opaco(Luces.claro(c, .6F), .8F * Math.min(a, b)));
 	}
 
@@ -1004,13 +1022,14 @@ final class TecladoMusical extends Screen {
 				continue;
 			}
 			int n = t.nota(i);
-			float ancho = negra(n) ? 15 : 19;
-			boolean bien = this.lectura.bien(i), pasada = !bien && abajo > this.suelo + 14;
+			// Las que suenan solas son más finas y no llevan letra: no hay que pulsarlas.
+			boolean bien = this.lectura.bien(i), sola = this.lectura.sola(i), pasada = !bien && abajo > this.suelo + 14;
+			float ancho = (negra(n) ? 15 : 19) * (sola ? .5F : 1);
 			this.cristal(p, n, arriba, abajo, ancho, campo, pasada ? .3F : 1);
 			if (bien) {
 				p.borde(this.medio(n) - ancho / 2 - 1.5F, arriba - 1.5F, ancho + 3, abajo - arriba + 3, 8, 1.4F, Luces.opaco(Luces.BLANCO, .85F * this.cielo(arriba, campo)));
 				p.imagenDe("escena/brillo", this.medio(n) - 42, this.suelo - 42, 84, Luces.opaco(color(n), .85F));
-			} else if (!pasada) {
+			} else if (!pasada && !sola) {
 				String letra = this.queTecla(n);
 				p.texto("gruesa_10", letra, this.medio(n) - p.mide("gruesa_10", letra) / 2F, Math.min(abajo, this.suelo) - (abajo - arriba < 14 ? 1.3F : 4), Luces.opaco(0xFF0A1024, this.cielo(abajo, campo)));
 			}

@@ -93,6 +93,11 @@ public final class Recetario {
 		return deSerie("gui_background_v2");
 	}
 
+	/** Si la lista de objetos, con su buscador, está a la vista. */
+	public static boolean conLista() {
+		return activo() && Internal.getClientToggleState().isOverlayEnabled();
+	}
+
 	static void olvidar() {
 		SUYAS.clear();
 	}

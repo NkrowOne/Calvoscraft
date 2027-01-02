@@ -53,6 +53,7 @@
       "Báñate en la piscina de la azotea del Spa: te devuelve la vida y te quita los efectos malos.",
       "Nueve edificios tienen un libro abierto junto a la entrada. Haz clic en él para consultar, por ejemplo, los recados en el Café, tus casas en el Hotel o las recetas en la Librería.",
       "Las letras gigantes de Calvos.gg tienen ahora un fondo oscuro y se leen bien de día y de noche.",
+      "En &e/descubrir&f, cada lugar cuenta cuando llegas a él: acércate hasta verlo bien y, si es una tienda, entra.",
       "Los dos portales de la plaza son ahora más pequeños y están esculpidos con detalle: el de piedra y hiedra lleva al mundo salvaje; el blanco con rosas, a tu parcela."
      ]
     },
@@ -89,7 +90,7 @@
      "cambios": [
       {
        "solo": "java",
-       "texto": "La «Polca del puerro», el «Cancán» y «Mala leche» estrenan música, mucho más natural."
+       "texto": "La «Polca del puerro», el «Cancán» y «Mala leche» estrenan música, mucho más natural. Las dos primeras se tocan con la melodía completa."
       },
       {
        "solo": "java",
@@ -191,6 +192,7 @@
       "Cambia tu título y tu aura en el inventario, con la tecla &eE&f. Los ves puestos en tu personaje, junto a los efectos activos y lo que les queda.",
       "El menú principal y el de &eEscape&f tienen diseño nuevo, con acceso directo a tu perfil, el mapa, tus amigos y las novedades.",
       "Las &eOpciones&f están en una sola ventana. Escribe en el buscador lo que necesites: el brillo, una tecla o el volumen de la música.",
+      "En los gráficos, la calidad que eliges queda siempre marcada, aunque después cambies alguna opción por tu cuenta.",
       "Al morir, la pantalla te dice en qué coordenadas ha sido y si tus objetos están en la tumba.",
       "El aviso de asuntos pendientes ocupa mucho menos y te los enseña de uno en uno."
      ]
@@ -223,6 +225,7 @@
      "titulo": "Inventario",
      "cambios": [
       "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
+      {"solo": "java", "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."},
       {
        "solo": "bedrock",
        "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."

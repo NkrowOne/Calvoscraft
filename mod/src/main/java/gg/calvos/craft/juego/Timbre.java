@@ -33,6 +33,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** El do desde el que se cuentan las melodías, salvo en los graves ({@link #desde}), y lo que va en ellas en lugar de una nota cuando no suena ninguna. */
 	public static final int DO = 60, SILENCIO = -99;
+	/** Lo que una canción puede pasarse, por arriba o por abajo, de lo que llega un instrumento que se sopla, en semitonos. */
+	public static final int SOBRA = 2;
 	private static final String[] NOMBRES = {"Do", "Do♯", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"};
 
 	/** @param baile el que toca sola la mano izquierda del acordeón, o null; @param notas de la octava, desde el do */
@@ -238,6 +240,12 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.manera == Manera.GOLPES ? 1 : (float) Math.pow(2, (n - this.zona(n)) / 12.0);
 	}
 
+	/** Si puede sonar en él. En una canción, los que se soplan llegan un poco más arriba y un poco más abajo que al tocar libre. */
+	private boolean llega(int n) {
+		int sobra = this.manera == Manera.SOPLO ? SOBRA : 0;
+		return n >= this.grave - sobra && n <= this.aguda + sobra;
+	}
+
 	/** Si lo que llega tiene sentido. */
 	public boolean vale(Gesto g) {
 		int cuerda = g.que() & 7;
@@ -249,8 +257,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 			case Instrumento.SONIDO -> this.electronico() && g.n() >= 0 && g.n() < Sintetizador.SONIDOS;
 			case Instrumento.PALANCA -> this.electronico() || this.vibra();
 			case Instrumento.TEMA -> g.n() == Tema.NINGUNO || Tema.de(g.n()) != null && Tema.de(g.n()).instrumentos().contains(this.clave);
-			case Instrumento.DESLIZA -> this.desliza() && g.n() >= this.grave && g.n() <= this.aguda && g.fuerza() >= 0;
-			case Instrumento.NOTA, Instrumento.SUELTA -> (g.n() >= this.grave && g.n() <= this.aguda || this.izquierda(g.n())) && g.fuerza() >= 0;
+			case Instrumento.DESLIZA -> this.desliza() && this.llega(g.n()) && g.fuerza() >= 0;
+			case Instrumento.NOTA, Instrumento.SUELTA -> (this.llega(g.n()) || this.izquierda(g.n())) && g.fuerza() >= 0;
 			default -> false;
 		};
 	}

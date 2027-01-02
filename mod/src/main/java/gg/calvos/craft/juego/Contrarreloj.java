@@ -274,6 +274,11 @@ public final class Contrarreloj {
 		return l;
 	}
 
+	/** El cronómetro que la marca. */
+	static Vec3 cronometro(Trazado r) {
+		return r.cartel;
+	}
+
 	/** Delante de su cronómetro. */
 	static Vec3 salida(Trazado r) {
 		double a = Math.toRadians(r.giroCartel);
