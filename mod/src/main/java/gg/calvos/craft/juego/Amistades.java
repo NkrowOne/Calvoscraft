@@ -265,7 +265,7 @@ final class Amistades {
 		if (q == null) {
 			Buzon.dejar(otro, "amigos", nombre + " ha aceptado tu solicitud", "Ya sois amigos", "/perfil amigos");
 		} else {
-			Notificaciones.decir(q, Notificaciones.Tipo.AMIGOS, Texto.aviso("&a" + nombre + " ha aceptado tu solicitud de amistad." + (Amigos.conMapa(q) ? " &fYa os veis en el mapa." : "")));
+			Notificaciones.decir(q, Notificaciones.Tipo.AMIGOS, Texto.aviso("&a" + nombre + " ha aceptado tu solicitud de amistad. &fYa os veis " + Amigos.donde(q) + "."));
 			Amigos.decir(q, nombre + " ha aceptado tu solicitud. Ya os veis en el mapa."); // Con el mapa abierto no se lee el chat.
 		}
 		return true;

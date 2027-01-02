@@ -26,10 +26,6 @@ import xaero.map.radar.tracker.system.IPlayerTrackerSystem;
  */
 public final class AmigosEnElMapa {
 	private static final String NOMBRE = "calvoscraft";
-	/** En el minimapa y sobre el mundo, ni los que están al lado ni los que están muy lejos, en bloques (pedido por el dueño el 2-1-2027). */
-	private static final int CERCA = 100, LEJOS = 1000;
-	/** Lo que hay que adentrarse para volver a salir: sin esto, la cara parpadearía al andar junto al límite. */
-	private static final int VUELVE_CERCA = 10, VUELVE_LEJOS = 50;
 	static volatile List<Amigo> amigos = List.of();
 	/** Los que salen ahora en el minimapa y, de cada amigo, si salía la última vez que se miró. */
 	private static volatile List<Amigo> aMedias = List.of();
@@ -71,16 +67,10 @@ public final class AmigosEnElMapa {
 				guia.setZ(a.z());
 				Puntos.refrescar();
 			}
-			sale.put(a.id(), a.mundo() == mc.player.level().dimension() && aMediaDistancia(Puntos.lejos(a.x(), a.z()), salia.get(a.id())));
+			sale.put(a.id(), a.mundo() == mc.player.level().dimension() && AmigosPayload.aMediaDistancia(Puntos.lejos(a.x(), a.z()), salia.get(a.id())));
 		}
 		salia = sale;
 		aMedias = amigos.stream().filter(a -> sale.get(a.id()) || esGuiado(a.id())).toList();
-	}
-
-	/** @param salia si se le veía antes, o null si acaba de aparecer */
-	static boolean aMediaDistancia(double d, Boolean salia) {
-		boolean vuelve = salia != null && !salia;
-		return d > CERCA + (vuelve ? VUELVE_CERCA : 0) && d <= LEJOS - (vuelve ? VUELVE_LEJOS : 0);
 	}
 
 	/** Guía hasta ese amigo, aunque se mueva. Mientras dure, se le ve a cualquier distancia. */

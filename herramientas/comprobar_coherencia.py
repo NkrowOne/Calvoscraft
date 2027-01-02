@@ -588,6 +588,13 @@ def sonidos():
                 aviso("Archivos", f"sound_definitions.json, «{evento}»: no encuentro {nombre}.")
 
 
+def marcas():
+    """Lo que enseña la barra de localización en Bedrock (juego/Localizador.java), menos los amigos, que llevan el punto de Minecraft."""
+    for n in re.findall(r'(?:TUMBA|DESTINO) = "(\w+)"', lee(JAVA / "juego/Localizador.java")):
+        if not (BEDROCK / f"textures/ui/calvoscraft/localizador/{n}.png").exists():
+            fallo("Archivos", f"Localizador.java, «{n}»: falta su dibujo para Bedrock. Repite herramientas/generar_marcas_bedrock.py.")
+
+
 def identificadores():
     for que, l in (("novedades.json: actualización", [a["id"] for a in NOVEDADES]), ("novedades.json: apartado", [a["titulo"] for a in NOVEDADES[0]["apartados"]]), ("saber_ivy.json: tema", [t["id"] for t in datos("saber_ivy")["temas"]])):
         for r in repetidos(l):
@@ -778,7 +785,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, atajos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, atajos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, marcas, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()

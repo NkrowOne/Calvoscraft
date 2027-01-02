@@ -52,6 +52,15 @@ public final class Indicacion {
 		return puesto == null || puesto.contains("_") ? vecino(quien) : lugar(puesto);
 	}
 
+	private static double redondo(double angulo) {
+		return Math.round(angulo * DIRECCIONES / (2 * Math.PI)) * 2 * Math.PI / DIRECCIONES;
+	}
+
+	/** Hacia dónde queda, en radianes y sin dar el punto: 0 es el sur, como al mirar. */
+	static float hacia(ServerPlayer j, Vec3 sitio) {
+		return (float) redondo(Math.atan2(j.getX() - sitio.x, sitio.z - j.getZ()));
+	}
+
 	/**
 	 * Solo viaja por la red si ha cambiado.
 	 *
@@ -64,7 +73,7 @@ public final class Indicacion {
 		if (sitio != null && exacto) {
 			p = new GuiaPayload(icono, false, (int) Math.floor(sitio.x), (int) Math.floor(sitio.z));
 		} else if (sitio != null) {
-			double a = Math.round(Math.atan2(sitio.z - j.getZ(), sitio.x - j.getX()) * DIRECCIONES / (2 * Math.PI)) * 2 * Math.PI / DIRECCIONES;
+			double a = redondo(Math.atan2(sitio.z - j.getZ(), sitio.x - j.getX()));
 			p = new GuiaPayload(icono, true, (int) Math.round(Math.cos(a) * 100), (int) Math.round(Math.sin(a) * 100));
 		}
 		if (p.equals(antes) || !ServerPlayNetworking.canSend(j, GuiaPayload.TYPE)) {
