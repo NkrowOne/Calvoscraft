@@ -714,7 +714,7 @@ public final class Ventanas {
 		if (t == null) {
 			String pega = Parcelas.pega(j.getUUID(), p);
 			if (pega == null) {
-				botones.add(principal(boton("&a&lReclamar" + (p.tamano().precio == 0 ? " esta parcela" : " &e¤" + Texto.numero(p.tamano().precio)), null, 220, orden("/parcela reclamar " + p.id()))));
+				botones.add(principal(boton(p.tamano().precio == 0 ? "&a&lReclamar esta parcela" : Compras.rotulo("&a&lReclamar", p.tamano().precio), null, 220, orden("/parcela reclamar " + p.id()))));
 			}
 			int precio = p.tamano().precio, tengo = Parcelas.cuenta(j.getUUID()).monedas;
 			datos.add(new Cifra("Precio", precio == 0 ? "Gratis" : "¤" + Texto.numero(precio)));
