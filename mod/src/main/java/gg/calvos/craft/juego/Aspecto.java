@@ -403,6 +403,12 @@ final class Aspecto {
 		return campo.endsWith("  ") ? " " + campo.substring(0, campo.length() - 1) : campo;
 	}
 
+	/** La siguiente casilla del tapete. @param lineas las fichas que lleva en sus bordes: 1, a la izquierda; 2, debajo, y 4, en la esquina @param cuanto lo que hay apostado en ella, o vacío */
+	Aspecto casilla(int lineas, String cuanto, Runnable accion) {
+		this.puestos.add(boton((char) ('a' + (cuanto.isEmpty() ? 0 : 1) + 2 * lineas), cuanto, "", null, accion));
+		return this;
+	}
+
 	/** El siguiente puesto de la ruleta. @param elegido si es la ficha que se está usando @param cuanto lo que hay apostado, o vacío */
 	Aspecto casilla(boolean elegido, String cuanto, String imagen, Runnable accion) {
 		this.puestos.add(boton(elegido ? 's' : cuanto.isEmpty() ? 'a' : 'b', cuanto, "", imagen, accion));

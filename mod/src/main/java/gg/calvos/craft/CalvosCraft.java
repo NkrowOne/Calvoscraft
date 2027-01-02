@@ -115,6 +115,7 @@ import gg.calvos.craft.juego.Rumores;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.juego.VentanaRuleta;
 import gg.calvos.craft.juego.Vestidor;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
@@ -224,6 +225,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Bases.registrar();
 		Mochila.registrar();
 		Vestidor.registrar();
+		VentanaRuleta.registrar();
 		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();

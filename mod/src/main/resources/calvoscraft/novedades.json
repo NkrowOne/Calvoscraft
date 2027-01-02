@@ -20,6 +20,24 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_monedas",
+     "dibujo": "ruleta",
+     "titulo": "La ruleta, al completo",
+     "cambios": [
+      "Pon la ficha en un número o en la línea que separa varios: &edos juntos&f dan 18 veces lo apostado; &etres&f, 12; &ecuatro&f, 9, y &eseis&f, 6.",
+      "También puedes apostar a una fila entera, del 1 al 18 o del 19 al 36.",
+      {
+       "solo": "java",
+       "texto": "Con el modpack, la rueda gira dentro de la ventana y el número que sale se ilumina. Hay botones para deshacer, borrar, repetir y doblar la apuesta."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "Para apostar a varios números, pulsa &eVarios&f y toca el primero y el último."
+      },
+      "En la mesa del Casino, las fichas de cada persona caen en su casilla y las ven las demás."
+     ]
+    },
+    {
      "icono": "calvoscraft:premio_tirada",
      "dibujo": "calvomatica",
      "titulo": "Más tiradas gratis",

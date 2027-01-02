@@ -12,6 +12,7 @@ import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Musica;
 import gg.calvos.craft.juego.Ropa;
+import gg.calvos.craft.juego.Tapete;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -141,8 +142,9 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "plato", "para", 36);
 		this.entera(e, "plato", "tirada", 255);
 		this.giro(e, "plato");
-		for (String quince : new String[] {"a", "b", "c"}) {
-			this.entera(e, "fichas", quince, 32767);
+		// Las fichas de quince casillas del tapete en cada una.
+		for (char quince = 'a'; quince <= 'a' + (Tapete.CASILLAS - 1) / 15; quince++) {
+			this.entera(e, "fichas", String.valueOf(quince), 32767);
 		}
 		this.giro(e, "fichas");
 		for (int i = 1; i <= 6; i++) {
