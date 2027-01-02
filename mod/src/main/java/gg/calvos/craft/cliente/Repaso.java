@@ -97,7 +97,7 @@ final class Repaso {
 	/** Lo último que se ha visto de ella: hasta cuándo, dónde, por dónde iba y cuánto se veía. */
 	private static long visto;
 	private static float centro, iba, seVeia;
-	/** Si se ha dibujado en este fotograma y si ha sido en una ventana. */
+	/** Si se ha dibujado en este fotograma y si la lleva una ventana, la del piano. */
 	private static boolean delante, enVentana;
 	/** De 0, encima de la barra de objetos, a 1, a los pies de quien toca. */
 	private static float pies;
@@ -111,7 +111,7 @@ final class Repaso {
 	}
 
 	static void registrar() {
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "repaso"), Repaso::apaga);
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "repaso"), Repaso::alFinal);
 	}
 
 	static void empezar() {
@@ -177,7 +177,14 @@ final class Repaso {
 	static void dibuja(Pintor p, float lleva) {
 		float delante = Plano.deConcierto() ? 1 : 0;
 		pies = lleva < llevaba ? delante : pies + (delante - pies) * Math.clamp((lleva - llevaba) * 7, 0, 1);
-		dibuja(p, p.alto - SUELO * (1 - pies) - A_SUS_PIES * pies, lleva, 1);
+		enVentana = false;
+		enseña(p, p.alto - SUELO * (1 - pies) - A_SUS_PIES * pies, lleva, 1);
+	}
+
+	/** En la ventana del piano, que después llama a {@link #apaga}. @param cy el centro de la canción; @param lleva los segundos que hace que acabó; @param alfa lo que se ve el conjunto */
+	static void dibuja(Pintor p, float cy, float lleva, float alfa) {
+		enVentana = true;
+		enseña(p, cy, lleva, alfa);
 	}
 
 	/** La línea de la indicación de después: debajo o, con la cámara de concierto, arriba. */
@@ -190,8 +197,7 @@ final class Repaso {
 		return delante && pies < .5F;
 	}
 
-	/** @param cy el centro de la canción; @param lleva los segundos que hace que acabó; @param alfa lo que se ve el conjunto */
-	static void dibuja(Pintor p, float cy, float lleva, float alfa) {
+	private static void enseña(Pintor p, float cy, float lleva, float alfa) {
 		if (lleva < llevaba) {
 			prepara();
 			llevaba = lleva;
@@ -202,7 +208,6 @@ final class Repaso {
 		centro = cy;
 		seVeia = p.alfa * alfa;
 		delante = true;
-		enVentana = Minecraft.getInstance().gui.screen() != null;
 		pinta(p, cy, lleva, dt, alfa);
 	}
 
@@ -211,25 +216,25 @@ final class Repaso {
 		return !delante && seVeia > .02F && Solista.ahora() - visto < SE_VA;
 	}
 
-	/** Si deja de verse de golpe, porque se deja de tocar o se repite la canción, se apaga entera y a la vez, como salió. */
-	private static void apaga(GuiGraphicsExtractor g, DeltaTracker reloj) {
-		long ahora = Solista.ahora();
-		if (delante && (!enVentana || Minecraft.getInstance().gui.screen() != null)) {
-			delante = false;
-			visto = ahora;
-			return;
-		}
-		if (delante) {
-			// La del piano la dibuja su ventana, después de esto: al cerrarla no queda ni un instante sin nada.
-			delante = false;
-			visto = ahora;
-		}
-		float queda = 1 - (ahora - visto) / (float) SE_VA;
-		if (queda > 0 && seVeia > .02F) {
+	private static void alFinal(GuiGraphicsExtractor g, DeltaTracker reloj) {
+		// Una ventana se dibuja después que la interfaz: la del piano la apaga ella y, si se cierra, sigue aquí.
+		if ((delante || seVa()) && (!enVentana || Minecraft.getInstance().gui.screen() == null)) {
 			Pintor p = new Pintor(g);
-			p.alfa = seVeia * Luces.suave(queda);
-			pinta(p, centro, iba, 0, 1);
+			apaga(p);
 			p.fin();
+		}
+	}
+
+	/** Después de dibujarla o no. Si ha dejado de verse de golpe, porque se deja de tocar o se repite la canción, se apaga entera y a la vez, como salió. */
+	static void apaga(Pintor p) {
+		if (delante) {
+			delante = false;
+			visto = Solista.ahora();
+		} else if (seVa()) {
+			float suya = p.alfa;
+			p.alfa = seVeia * Luces.suave(1 - (Solista.ahora() - visto) / (float) SE_VA);
+			pinta(p, centro, iba, 0, 1);
+			p.alfa = suya;
 		}
 	}
 

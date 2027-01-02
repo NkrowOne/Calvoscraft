@@ -7,6 +7,7 @@ import gg.calvos.craft.cliente.Solista.Modo;
 import gg.calvos.craft.juego.Repertorio.Ficha;
 import gg.calvos.craft.juego.Repertorio.Grupo;
 import gg.calvos.craft.juego.Repertorio.Ritmo;
+import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
 import java.util.List;
 import java.util.Locale;
@@ -189,8 +190,14 @@ final class Cancionero {
 			abierto = false;
 			return;
 		}
-		if (ahora - gesto > ASIENTA && fuente.alPasar()) {
-			asienta();
+		if (ahora - gesto > ASIENTA) {
+			Tema suya = lista.get(cual).tema();
+			if (fuente.alPasar()) {
+				asienta();
+			} else if (suya != null) {
+				// Aún no es la que se toca, pero con su sonido ya abierto empieza en cuanto se hace clic.
+				TemaAbierto.de(suya);
+			}
 		}
 		abierto = ahora - gesto < SE_QUEDA;
 	}

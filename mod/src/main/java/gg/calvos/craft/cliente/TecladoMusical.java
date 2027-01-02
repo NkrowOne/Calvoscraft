@@ -1049,6 +1049,7 @@ final class TecladoMusical extends Screen {
 			} else if (fiesta) {
 				this.motas.fiesta(p, medio, this.suelo - campo / 2, (ahora - this.fin) / 1000F, dt, "Has tocado la pieza completa");
 			}
+			Repaso.apaga(p);
 			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, presenta = ahora - this.elegida < Solista.PRESENTA;
 			Ficha f = this.ficha();
 			boolean elige = Cancionero.abierto(this.lista);
