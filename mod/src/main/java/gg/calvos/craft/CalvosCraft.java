@@ -3,6 +3,7 @@ package gg.calvos.craft;
 import gg.calvos.craft.ciudad.Altavoz;
 import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
+import gg.calvos.craft.ciudad.Mandamas;
 import gg.calvos.craft.ciudad.MapaBedrock;
 import gg.calvos.craft.ciudad.Muebles;
 import gg.calvos.craft.ciudad.MusicaFiesta;
@@ -229,6 +230,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Cabecillas.registrar();
 		Tesoros.registrar();
 		JefeMazmorra.registrar();
+		Mandamas.registrar();
 		Rumores.registrar();
 		Proteccion.registrar();
 		Combate.registrar();
@@ -289,6 +291,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Suerte.cerrar(null);
 			Fiesta.cerrar();
 			Cabecillas.retirar();
+			Mandamas.retirar();
 			Tesoros.retirar(s);
 			Bases.guardar();
 			Vaciado.terminar(s.overworld());
@@ -324,6 +327,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Cabecillas.tick(s);
 			Tesoros.tick(s);
 			JefeMazmorra.tick(s);
+			Mandamas.tick();
 			Rumores.tick(s);
 			Miniaturas.tick(s);
 			Bases.tick(s);

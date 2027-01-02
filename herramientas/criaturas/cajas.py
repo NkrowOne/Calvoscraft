@@ -134,7 +134,9 @@ class Cajas:
             c = (a + b) / 2
             a, b = (q + np.array(por, float) + giro(*g) @ (c - por) - c for q in (a, b))
         a, b = a - self._eje - engorda, b - self._eje + engorda
-        self._trozo.cajas.append((a, b, {l: q for l, q in ((l, im if isinstance(im, Recorte) else justo(im)) for l, im in dibujos.items() if l not in sin) if _puntos(q)[..., 3].any()}, g))
+        ve = {l: q for l, q in ((l, im if isinstance(im, Recorte) else justo(im)) for l, im in dibujos.items() if l not in sin) if _puntos(q)[..., 3].any()}
+        if ve:  # El juego no abre un modelo que tenga una caja sin ninguna cara.
+            self._trozo.cajas.append((a, b, ve, g))
         return self
 
     def repite(self, hueso, de, articula):

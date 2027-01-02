@@ -235,7 +235,7 @@ public final class ExtensionGeyser implements Extension {
 				switch (f.tipo()) {
 					case "persona" -> {
 					}
-					case "rey_creeper" -> cuerpo(figura, Esqueleto.de(f.tipo()).ancho, Esqueleto.de(f.tipo()).alto);
+					case "rey_creeper", "casero", "presidenta", "portero", "capitan" -> cuerpo(figura, Esqueleto.de(f.tipo()).ancho, Esqueleto.de(f.tipo()).alto);
 					case "tejedora", "jabali", "penasco" -> {
 						Fiera.Especie q = Fiera.Especie.de(f.tipo());
 						cuerpo(figura, q.ancho(), q.alto());
