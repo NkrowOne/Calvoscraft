@@ -1142,20 +1142,26 @@ def petardazo():
     for p in((.9,20.4,0),(2,21.2,0),(-.1,21.6,.3),(1.3,22.2,-.2)): e.pon(e.bola(p,.85 if p[1]<21 else .45),"chispa")
     return e,{k:BOTIN[k] for k in "oro rubi gema madera cuero tnt banda hierro negro ojo chispa".split()}
 
-def mechita():
+def mechita(que=("pata-1-1","pata-11","pata1-1","pata11","cuerpo","cabeza","capa","corona")):
+    """@param que los trozos que se esculpen: suelto, cada uno es el de criaturas/mechita.py"""
     e=Escultura(((-10,-12,-10),(10,16,10)),.4); x,y,z=xyz(e)
     for q in(-1,1):
-        for w in(-1,1): e.pon(e.bloque((q*2.1,-9.6,w*2.7),(1.9,2.2,2.3),.5),"v2"); e.pon(e.bloque((q*2.1,-11,w*2.7+(-.5)),(1.95,.8,2.5),.3),"v2")
-    e.pon(e.bloque((0,-5,0),(2.9,4,2.1),.7),"v1"); e.pon(e.bloque((0,3.6,-.4),(5.7,5.2,5.3),.9),"v1")
-    f=-5.6
-    for q in(-1,1):
-        e.pon(e.bloque((q*2.7,4.2,f),(1.6,1.9,.5),.3),"negro"); e.pon(e.bola((q*2.3,5.1,f-.45),(.65,.7,.3)),"banda"); e.pon(e.bola((q*3.2,3.2,f-.45),(.35,.35,.25)),"banda")
-        e.pon(e.bloque((q*1.1,.2,f),(.55,.95,.5)),"negro"); e.pon(e.bola((q*4.5,1.5,f+.1),(.9,.6,.35)),"rosa")
-    e.pon(e.bloque((0,1.2,f),(.8,.85,.5)),"negro")
-    e.pon(e.aro((0,-1.5,0),2.7,1.1),"armino")
-    c=np.maximum(np.maximum(np.abs(x)-(3+.25*(-1.5-y)),np.maximum(y+1.5,-8.6+.5*np.sin(x*1.6)-y)),np.abs(z-(2.7+.14*(-1.5-y)+.3*np.sin(x*1.6)))-.55)
-    e.pon(c,"morado"); e.tinta(np.maximum(c,y+7.5),"oro"); e.pon(e.bola((0,-2,-3.5),(.95,1.05,.6)),"oro")
-    corona_real(e,(1.2,9.5,-.3),3.2,2.6,6,.7); e.pon(e.bola((1.2,9.6,-.3),(2.7,1.9,2.7)),"rubi")
+        for w in(-1,1):
+            if f"pata{q}{w}" in que: e.pon(e.bloque((q*2.1,-9.6,w*2.7),(1.9,2.2,2.3),.5),"v2"); e.pon(e.bloque((q*2.1,-11,w*2.7+(-.5)),(1.95,.8,2.5),.3),"v2")
+    if "cuerpo" in que: e.pon(e.bloque((0,-5,0),(2.9,4,2.1),.7),"v1")
+    if "cabeza" in que:
+        e.pon(e.bloque((0,3.6,-.4),(5.7,5.2,5.3),.9),"v1")
+        f=-5.6
+        for q in(-1,1):
+            e.pon(e.bloque((q*2.7,4.2,f),(1.6,1.9,.5),.3),"negro"); e.pon(e.bola((q*2.3,5.1,f-.45),(.65,.7,.3)),"banda"); e.pon(e.bola((q*3.2,3.2,f-.45),(.35,.35,.25)),"banda")
+            e.pon(e.bloque((q*1.1,.2,f),(.55,.95,.5)),"negro"); e.pon(e.bola((q*4.5,1.5,f+.1),(.9,.6,.35)),"rosa")
+        e.pon(e.bloque((0,1.2,f),(.8,.85,.5)),"negro")
+    if "cuerpo" in que: e.pon(e.aro((0,-1.5,0),2.7,1.1),"armino")
+    if "capa" in que:
+        c=np.maximum(np.maximum(np.abs(x)-(3+.25*(-1.5-y)),np.maximum(y+1.5,-8.6+.5*np.sin(x*1.6)-y)),np.abs(z-(2.7+.14*(-1.5-y)+.3*np.sin(x*1.6)))-.55)
+        e.pon(c,"morado"); e.tinta(np.maximum(c,y+7.5),"oro")
+    if "cuerpo" in que: e.pon(e.bola((0,-2,-3.5),(.95,1.05,.6)),"oro")
+    if "corona" in que: corona_real(e,(1.2,9.5,-.3),3.2,2.6,6,.7); e.pon(e.bola((1.2,9.6,-.3),(2.7,1.9,2.7)),"rubi")
     return e,{k:BOTIN[k] for k in "oro rubi gema v1 v2 negro banda rosa armino morado".split()}
 
 #: La guitarra, cruzada delante del cuerpo y con el mástil hacia arriba. En la mano del jugador, x va hacia su derecha, y hacia delante y z hacia arriba.
