@@ -1,6 +1,24 @@
 {
  "actualizaciones": [
   {
+   "id": "maquinas-cohete-torre-garra",
+   "version": "2.4",
+   "resumen": "el Centinela de tu base, renovado",
+   "apartados": [
+    {
+     "icono": "shield",
+     "dibujo": "base",
+     "titulo": "El Centinela de tu base",
+     "cambios": [
+      "El Centinela tiene un diseño nuevo: una cabeza blindada con un foco que gira y vigila la base.",
+      "Si ve a alguien que no es tu amigo, lo sigue con la mirada y enseña un ojo encima. Si se acerca más, el foco se pone rojo, suena una alarma y salta una exclamación. Si estás cerca, también la oyes.",
+      "Si un jugador intenta poner un bloque en tu base sin permiso, oye cómo lo enfoca el Centinela, que se vuelve hacia él.",
+      "A ti y a tus amigos os reconoce: asiente, enseña una marca verde y suena un arpa. Si lo piratean, enseña una cruz."
+     ]
+    }
+   ]
+  },
+  {
    "id": "amigos-fiestas-carreras",
    "version": "2.3",
    "resumen": "trae a un amigo, Carnaval, contrarreloj y armas que no se pierden",

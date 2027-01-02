@@ -3511,5 +3511,29 @@
 				"preload": true
 			}
 		]
+	},
+	"base.alarma": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/alarma",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"base.observa": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/observa",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"base.saludo": {
+		"sounds": [
+			{
+				"name": "calvoscraft:base/saludo",
+				"attenuation_distance": 16
+			}
+		]
 	}
 }

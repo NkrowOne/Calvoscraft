@@ -195,6 +195,7 @@ public final class FigurasBedrock {
 			this.setShowBottom(false);
 			this.setPermanentlyInvulnerable(true);
 			this.setNoGravity(true);
+			this.blocksBuilding = false; // Un cristal ocupa dos bloques: a su lado nadie podría construir.
 			nueva(this.getUUID(), tipo);
 		}
 
