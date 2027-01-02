@@ -417,6 +417,83 @@
   "fondo": 0.18,
   "alto": 0.3
  },
+ "vaso_cana": {
+  "e": 0.0879,
+  "alza": 0.131,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 24,
+  "puntos": 1536,
+  "ancho": 0.13,
+  "fondo": 0.13,
+  "alto": 0.26
+ },
+ "vaso_vino": {
+  "e": 0.0906,
+  "alza": 0.135,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 16,
+  "puntos": 1024,
+  "ancho": 0.11,
+  "fondo": 0.11,
+  "alto": 0.27
+ },
+ "vaso_sidra": {
+  "e": 0.0772,
+  "alza": 0.115,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 2304,
+  "ancho": 0.13,
+  "fondo": 0.13,
+  "alto": 0.23
+ },
+ "vaso_ron": {
+  "e": 0.0839,
+  "alza": 0.125,
+  "x": 0.02,
+  "z": 0.0,
+  "caras": 14,
+  "puntos": 2304,
+  "ancho": 0.18,
+  "fondo": 0.14,
+  "alto": 0.25
+ },
+ "vaso_whisky": {
+  "e": 0.057,
+  "alza": 0.085,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 1024,
+  "ancho": 0.14,
+  "fondo": 0.14,
+  "alto": 0.17
+ },
+ "vaso_orujo": {
+  "e": 0.0403,
+  "alza": 0.06,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 1024,
+  "ancho": 0.07,
+  "fondo": 0.07,
+  "alto": 0.12
+ },
+ "vaso_agua": {
+  "e": 0.0805,
+  "alza": 0.12,
+  "x": 0.0,
+  "z": 0.0,
+  "caras": 12,
+  "puntos": 1536,
+  "ancho": 0.12,
+  "fondo": 0.12,
+  "alto": 0.24
+ },
  "coctelera": {
   "e": 0.1091,
   "alza": 0.1625,

@@ -434,7 +434,7 @@ public final class Proteccion {
 		UseBlockCallback.EVENT.register(Proteccion::usar);
 		// Los mods de cocina y bebidas atienden sus bloques en este mismo aviso, y antes: para ellos, la comprobación se adelanta.
 		UseBlockCallback.EVENT.addPhaseOrdering(ANTES, Event.DEFAULT_PHASE);
-		UseBlockCallback.EVENT.register(ANTES, (j, nivel, mano, golpe) -> !nivel.isClientSide() && !puede(j, nivel, golpe.getBlockPos()) && deCocina(nivel.getBlockState(golpe.getBlockPos())) ? usar(j, nivel, mano, golpe) : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register(ANTES, (j, nivel, mano, golpe) -> !nivel.isClientSide() && !puede(j, nivel, golpe.getBlockPos()) && (deCocina(nivel.getBlockState(golpe.getBlockPos())) || nivel.dimension() == Level.OVERWORLD && Barra.en(golpe.getBlockPos()) != null) ? usar(j, nivel, mano, golpe) : InteractionResult.PASS);
 		UseItemCallback.EVENT.register((j, nivel, mano) -> {
 			if (!nivel.isClientSide() && sinVetados(j, mano)) {
 				return InteractionResult.FAIL;
