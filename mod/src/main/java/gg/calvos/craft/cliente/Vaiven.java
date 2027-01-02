@@ -137,7 +137,7 @@ final class Vaiven {
 				}
 			}
 		}
-		return "Agáchate y haz clic derecho para seguir un ritmo.";
+		return "Pulsa la F para elegir un ritmo o una canción.";
 	}
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
