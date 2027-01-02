@@ -168,6 +168,15 @@ public final class Orquesta {
 			this.tema = n;
 		}
 
+		/** Un golpe lleva su canción a ese momento. @param prisa la velocidad, en partes de {@link Tema#PRISA} */
+		void lleva(int ms, int prisa) {
+			Cancion va = this.cantor == null ? null : this.cantor.cancion();
+			if (va != null) {
+				this.contada = this.ultima = ahora();
+				va.lleva(ms, Avance.hasta(Tema.de(this.tema), ms), Math.clamp(prisa / (float) Tema.PRISA, .4F, 2.5F));
+			}
+		}
+
 		/** Por dónde va lo que se está preparando de su canción, en milésimas, o -1 si no hay ninguna. */
 		int prepara() {
 			Cancion va = this.cantor == null ? null : this.cantor.cancion();
@@ -212,7 +221,11 @@ public final class Orquesta {
 
 		private void hacer(Gesto g) {
 			if (g.que() == Instrumento.TEMA) {
-				this.tema(g.n(), Tema.momento(g.fuerza(), g.dobla()));
+				if (g.n() < 0) {
+					this.lleva(Tema.momento(g.fuerza(), g.dobla()), -g.n());
+				} else {
+					this.tema(g.n(), Tema.momento(g.fuerza(), g.dobla()));
+				}
 				return;
 			}
 			this.voz().gesto(g.que(), g.n(), g.fuerza() / 127F, g.dobla() / 100F);

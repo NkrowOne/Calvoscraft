@@ -321,6 +321,9 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 		return (byte) (ms / UNIDAD & 127);
 	}
 
+	/** Cuando un golpe de quien toca lleva la canción a otro momento, en lugar de su número va la velocidad, en negativo: PRISA es como está grabada. */
+	public static final int PRISA = 32;
+
 	public static int momento(byte alto, byte bajo) {
 		return ((alto & 127) << 7 | bajo & 127) * UNIDAD;
 	}

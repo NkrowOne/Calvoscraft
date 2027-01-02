@@ -6,7 +6,8 @@ import gg.calvos.craft.juego.Timbre;
 /**
  * Tocar una canción con su base en un instrumento de teclas ({@link TecladoMusical}). Las notas caen sin esperar a nadie, y una está acertada si su tecla se pulsa
  * más o menos a tiempo. En cualquier octava vale, y suena hasta donde dura aunque se suelte antes: está pensado para quien no ha tocado nunca.
- * Por eso, las notas que van muy pegadas a otra suenan solas detrás de ella. Quien quiera, también puede pulsarlas.
+ * A tu ritmo ({@link Avance}), esperan, y cualquier tecla toca la siguiente.
+ * Las notas que van muy pegadas a otra suenan solas detrás de ella. Quien quiera, también puede pulsarlas.
  */
 final class Lectura {
 	/** En milésimas: lo que se puede adelantar o retrasar una tecla para clavarla, para que esté bien y para que valga, y desde cuándo se enciende la que viene. */
@@ -29,8 +30,13 @@ final class Lectura {
 	private float pos;
 	private int van;
 	private boolean acabada;
+	/** Si se toca a tu ritmo, lo que la lleva; si no, null. */
+	private final Avance avance;
 
-	Lectura(Timbre timbre, Tema tema, Apuntes apuntes) {
+	/** @param ritmo si se toca a tu ritmo */
+	Lectura(Timbre timbre, Tema tema, Apuntes apuntes, boolean ritmo) {
+		this.avance = ritmo ? new Avance(timbre, tema, apuntes) : null;
+		this.pos = ritmo ? this.avance.pos() : 0;
 		this.timbre = timbre;
 		this.tema = tema;
 		this.apuntes = apuntes;
@@ -41,7 +47,7 @@ final class Lectura {
 		this.detras = new int[cuantas];
 		for (int i = 0, primera = 0; i < cuantas; i++) {
 			primera = tema.empieza(i) - tema.empieza(primera) < PEGADA ? primera : i;
-			this.detras[i] = primera;
+			this.detras[i] = ritmo ? this.avance.cabeza(i) : primera;
 		}
 		TemaAbierto.de(tema);
 	}
@@ -54,6 +60,13 @@ final class Lectura {
 	/** Empieza en cuanto el sonido está abierto, y después sigue a lo que se oye. */
 	void avanza(float dt) {
 		if (this.acabada) {
+			return;
+		}
+		if (this.avance != null) {
+			this.avance.avanza(dt);
+			this.pos = this.avance.pos();
+			this.van = this.avance.van();
+			this.acabada = this.avance.acabada();
 			return;
 		}
 		if (this.curso == null) {
@@ -74,6 +87,9 @@ final class Lectura {
 	}
 
 	void deja() {
+		if (this.avance != null) {
+			this.avance.deja();
+		}
 		if (this.curso != null && !this.acabada) {
 			this.curso.deja();
 		}
@@ -82,6 +98,15 @@ final class Lectura {
 
 	/** Se ha pulsado una tecla. @return la nota de la canción que era, NINGUNA, o YA si es una que acaba de sonar sola */
 	int pulsa(int n) {
+		if (this.avance != null) {
+			int i = this.acabada || TemaAbierto.de(this.tema).audio() == null ? NINGUNA : this.avance.golpe(false);
+			if (i >= 0) {
+				this.bien[i] = true;
+				this.van = this.avance.van();
+				this.pos = this.avance.pos();
+			}
+			return i;
+		}
 		int suya = NINGUNA;
 		float menos = Float.MAX_VALUE;
 		for (int i = this.van; i < this.bien.length && this.tema.empieza(i) - this.pos < VALE; i++) {
@@ -114,6 +139,13 @@ final class Lectura {
 
 	/** La siguiente que tiene que sonar sola ahora, o NINGUNA. @param antes lo que se adelanta, en milésimas */
 	int suena(float antes) {
+		if (this.avance != null) {
+			int i = this.avance.suena();
+			if (i >= 0) {
+				this.bien[i] = true;
+			}
+			return i;
+		}
 		for (int i = Math.max(0, this.van - 2); i < this.bien.length && this.tema.empieza(i) <= this.pos + antes; i++) {
 			if (this.lleva[i] && !this.bien[i]) {
 				this.bien[i] = true;
@@ -135,11 +167,14 @@ final class Lectura {
 
 	/** Si está sonando. */
 	boolean anda() {
-		return this.curso != null && !this.acabada;
+		return this.avance != null ? this.avance.anda() : this.curso != null && !this.acabada;
 	}
 
 	/** Lo que falta para que acabe la nota acertada que suena en esa tecla, en milésimas. */
 	int sostiene(int n) {
+		if (this.avance != null) {
+			return 0;
+		}
 		for (int i = Math.min(this.van + 3, this.bien.length - 1); i >= 0 && i >= this.van - 4; i--) {
 			if (this.bien[i] && (this.tema.nota(i) - n) % 12 == 0) {
 				return Math.max(0, Math.round(this.tema.acaba(i) - this.pos));
@@ -150,6 +185,9 @@ final class Lectura {
 
 	/** De 0 a 1, lo cerca que está de tocar esa tecla. */
 	float viene(int n) {
+		if (this.avance != null) {
+			return this.van < this.bien.length && this.tema.nota(this.van) == n ? 1 : 0;
+		}
 		for (int i = this.van; i < this.bien.length && this.tema.empieza(i) - this.pos < AVISA; i++) {
 			if (!this.bien[i] && !this.sola(i) && this.tema.nota(i) == n) {
 				return Luces.suave(1 - Math.max(0, this.tema.empieza(i) - this.pos) / AVISA);
@@ -170,7 +208,20 @@ final class Lectura {
 		return this.acabada;
 	}
 
+	/** Si el tiempo lo lleva quien toca. */
+	boolean aTuRitmo() {
+		return this.avance != null;
+	}
+
+	/** Lo que dura esa nota, en milésimas, a la velocidad a la que se toca. */
+	int dura(int i) {
+		return this.avance != null ? this.avance.dura(i) : this.tema.acaba(i) - this.tema.empieza(i);
+	}
+
 	String indicacion() {
+		if (this.avance != null && !this.acabada) {
+			return this.avance.virgen() ? "Pulsa la tecla que quieras: cada vez suena la nota siguiente." : this.avance.anda() ? "" : "Pulsa cualquier tecla para seguir por donde ibas.";
+		}
 		boolean solas = false;
 		for (int i = 0; i < this.detras.length; i++) {
 			solas |= this.sola(i);
