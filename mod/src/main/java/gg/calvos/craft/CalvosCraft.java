@@ -1,6 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Altavoz;
+import gg.calvos.craft.ciudad.AroViaje;
 import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.MapaBedrock;
@@ -303,6 +304,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vaciado.tick(s.overworld());
 			Obras.tick(s.overworld());
 			Viajes.tick(s);
+			AroViaje.tick(s.getTickCount());
 			Salvaje.tick(s);
 			Encargos.tick(s);
 			SeBusca.tick(s);

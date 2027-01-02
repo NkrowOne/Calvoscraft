@@ -2,6 +2,7 @@ package gg.calvos.craft.juego;
 
 import eu.pb4.graves.grave.Grave;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.AroViaje;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -9,11 +10,8 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -92,12 +90,13 @@ final class ViajeTumba {
 		if (!Parcelas.pagar(j.getUUID(), PRECIO, "Viajes a la tumba")) {
 			return;
 		}
-		brillo(j);
+		ServerLevel antes = (ServerLevel) j.level();
+		Vec3 desde = j.position();
 		Vec3 hacia = Vec3.atCenterOf(donde.pos()).subtract(Vec3.atBottomCenterOf(pies).add(0, OJOS, 0));
 		float giro = (float) (Math.toDegrees(Math.atan2(hacia.z, hacia.x)) - 90), caida = (float) -Math.toDegrees(Math.atan2(hacia.y, hacia.horizontalDistance()));
 		j.teleportTo(nivel, pies.getX() + 0.5, pies.getY(), pies.getZ() + 0.5, Set.of(), giro, caida, true);
 		j.resetFallDistance();
-		brillo(j);
+		AroViaje.viaja(j, antes, desde);
 		j.sendSystemMessage(Texto.aviso("&fHas viajado hasta tu tumba por &e¤" + PRECIO + "&f. Te quedan &e¤" + Parcelas.cuenta(j.getUUID()).monedas + "&f."));
 	}
 
@@ -109,10 +108,6 @@ final class ViajeTumba {
 		return frase != null;
 	}
 
-	private static void brillo(ServerPlayer j) {
-		j.level().sendParticles(ParticleTypes.END_ROD, j.getX(), j.getY() + 1, j.getZ(), 24, 0.35, 0.7, 0.35, 0.06);
-		j.level().playSound(null, j.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1);
-	}
 
 	/** Donde aparecer: en seco si se puede y, si no, a flote; a unos pasos de la tumba y viéndola, o lo más cerca posible. */
 	private static BlockPos suelo(ServerLevel nivel, BlockPos tumba, ServerPlayer j) {
