@@ -27,12 +27,14 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -96,6 +98,7 @@ import org.joml.Vector3f;
 /**
  * Lo que cada uno expone en sus parcelas: sus armas, sus instrumentos, sus juguetes, sus gorros y sus mochilas vacías.
  * Mientras está expuesto, el objeto lo guarda la cuenta de su dueño y el mundo solo lo enseña: nadie puede llevárselo. Cuenta como si lo llevara encima (ver {@link Propio#encima}), así que las tiendas dicen dónde está en vez de dar otro.
+ * También están aquí las copias de adorno que se colocan en modo creativo ({@link Muestrario}): van en la misma cuenta con claves que empiezan por «m», y al retirarlas desaparecen.
  * Si falta el bloque o la parcela deja de ser suya, vuelve a su baúl en cuanto está conectado.
  */
 public final class Expositor extends Block implements PolymerBlock, BlockWithElementHolder {
@@ -103,10 +106,13 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	private static final EnumProperty<Direction> MIRA = BlockStateProperties.HORIZONTAL_FACING;
 	private static final BooleanProperty ARRIBA = BooleanProperty.create("arriba");
 	private static final Brightness LUZ = new Brightness(15, 15);
-	private static final int CADA = 2, RECORDAR = 30, PLAZO = 120 * 20, REPASO = 100, SENAL = 15 * 20;
+	private static final int CADA = 2, REBOTE = 5, RECORDAR = 30, PLAZO = 120 * 20, REPASO = 100, SENAL = 15 * 20;
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Los que caben en cada parcela. Cada uno son varias figuras que el juego dibuja siempre. */
 	static final int CABEN = 20;
+	/** Y las copias de adorno, que llevan menos figuras. */
+	private static final int COPIAS = 40;
+	private static final String COPIA = "m";
 	static final String TITULO = "Exponer objetos";
 	private static final int GRABADO = 0x24170B;
 	/** Lo que mide la letra de las chapas comparada con la del juego. */
@@ -205,7 +211,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 		/** Si ocupa dos bloques de alto. */
 		boolean doble() {
-			return this.soporte.dePie() || Pose.de(this.objeto, this.soporte).alta;
+			return Expositor.doble(this.soporte, this.objeto);
 		}
 
 		void quitar() {
@@ -215,12 +221,20 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 	}
 
+	/** Si ocupa dos bloques de alto. */
+	private static boolean doble(Soporte s, ItemStack objeto) {
+		return s.dePie() || Pose.de(objeto, s).alta;
+	}
+
 	private record Senal(List<Muestra> muestras, int hasta) {
 	}
 
 	private static final Map<UUID, Eligiendo> ELIGIENDO = new HashMap<>();
 	/** Los que brillan un momento para quien ha ido a verlos. */
 	private static final Map<UUID, Senal> SENALES = new HashMap<>();
+	/** A quién se le ha explicado ya cómo se cambian y se retiran las copias, y cuándo ha golpeado una cada uno: el mismo clic llega por dos caminos. */
+	private static final Set<UUID> CONTADO = new HashSet<>();
+	private static final Map<UUID, Integer> GOLPES = new HashMap<>();
 
 	private Expositor(Properties p) {
 		super(p);
@@ -325,6 +339,13 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 							tocar(j, BlockPos.containing(Vista.this.getPos()));
 						}
 					}
+
+					@Override
+					public void attack(ServerPlayer j) {
+						if (Sesion.iniciada(j) && !cancelar(j)) {
+							golpear(j, BlockPos.containing(Vista.this.getPos()));
+						}
+					}
 				});
 				zona.setSize(0.9F, p.alta ? 1.96F : 0.96F);
 				zona.setResponse(true);
@@ -376,7 +397,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	/** Sin nuestros gráficos, el objeto del juego que más se le parece. */
 	private static ItemStack corriente(ItemStack i) {
 		Feria.Objeto o = Feria.de(i);
-		Item base = !i.is(Items.PAPER) ? i.getItem() : o == null ? Mochila.es(i) ? Items.BUNDLE : Items.LEATHER_HELMET : o.clase() == Feria.Clase.INSTRUMENTO ? Items.NOTE_BLOCK : Items.FIREWORK_ROCKET;
+		Item base = Muestrario.es(i) ? Muestrario.corriente(i) : !i.is(Items.PAPER) ? i.getItem() : o == null ? Mochila.es(i) ? Items.BUNDLE : Items.LEATHER_HELMET : o.clase() == Feria.Clase.INSTRUMENTO ? Items.NOTE_BLOCK : Items.FIREWORK_ROCKET;
 		return new ItemStack(base);
 	}
 
@@ -405,7 +426,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			}));
 			return null;
 		}
-		return new Vista(s.que.visto(), b.getValue(SOPORTE), b.getValue(MIRA), Formularios.sinColor(Formularios.texto(s.dueno, s.que.visto().getHoverName())), b.getValue(SOPORTE) == Soporte.PARED);
+		return new Vista(s.que.visto(), b.getValue(SOPORTE), b.getValue(MIRA), Formularios.sinColor(Formularios.texto(s.dueno, s.que.visto().getHoverName())), !b.getValue(SOPORTE).dePie());
 	}
 
 	// --- Cómo se coloca cada objeto -----------------------------------------------------------------------
@@ -427,7 +448,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			boolean nuestro = modelo != null && modelo.getNamespace().equals(CalvosCraft.ID);
 			// Las espadas, con la punta hacia abajo. Un objeto de Minecraft es un dibujo plano, en diagonal.
 			String cual = !nuestro ? "plano" : TODAS.has(modelo.getPath()) ? modelo.getPath() : "otro", punta = cual + "|punta";
-			JsonObject o = TODAS.getAsJsonObject(i.is(ItemTags.SWORDS) && TODAS.has(punta) ? punta : cual);
+			JsonObject o = TODAS.getAsJsonObject((i.is(ItemTags.SWORDS) || Muestrario.espada(i)) && TODAS.has(punta) ? punta : cual);
 			JsonArray a = o.getAsJsonArray(s.getSerializedName());
 			JsonArray pie = o.getAsJsonArray(s.getSerializedName() + "_pie");
 			Quaternionf vuelta = new Quaternionf().rotationZ((float) Math.toRadians(a.get(3).getAsFloat() + (nuestro ? 0 : 45)));
@@ -528,12 +549,20 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static long en(int parcela, UUID id) {
-		return Parcelas.cuenta(id).expuestos.values().stream().filter(e -> e.parcela() == parcela).count();
+		return en(parcela, id, false) + en(parcela, id, true);
+	}
+
+	private static long en(int parcela, UUID id, boolean copias) {
+		return Parcelas.cuenta(id).expuestos.entrySet().stream().filter(e -> copia(e.getKey()) == copias && e.getValue().parcela() == parcela).count();
+	}
+
+	private static boolean copia(String clave) {
+		return clave.startsWith(COPIA);
 	}
 
 	/** El suyo que cumple eso, o null. */
 	static Expuesto cual(UUID id, Predicate<ItemStack> es) {
-		return Parcelas.cuenta(id).expuestos.values().stream().filter(e -> es.test(e.visto())).findFirst().orElse(null);
+		return Parcelas.cuenta(id).expuestos.values().stream().filter(e -> !Muestrario.es(e.visto()) && es.test(e.visto())).findFirst().orElse(null);
 	}
 
 	/** Lo que se contesta al pedir otro de algo que ya tiene. */
@@ -587,7 +616,10 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	private static void retirar(UUID id, Expuesto e) {
 		BlockPos pos = e.pos();
-		Parcelas.cambiar(id, c -> e.sitio = null);
+		Parcelas.cambiar(id, c -> {
+			e.sitio = null;
+			c.expuestos.entrySet().removeIf(x -> x.getValue() == e && copia(x.getKey()));
+		});
 		borrar(ciudad(), pos);
 	}
 
@@ -843,14 +875,13 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		BlockPos p = sitio(j.level(), e, mira);
 		int zona = Plano.zona(p.getX(), p.getZ());
 		Expuesto antes = Parcelas.cuenta(j.getUUID()).expuestos.get(e.clave);
-		if (pega == null && (antes == null || antes.parcela() != zona) && en(zona, j.getUUID()) >= CABEN) {
-			pega = "&fYa tienes " + CABEN + " objetos expuestos en esta parcela";
+		if (pega == null && (antes == null || antes.parcela() != zona)) {
+			pega = llena(j, zona, copia(e.clave));
 		}
 		if (pega != null) {
 			j.sendSystemMessage(Texto.de(pega), true);
 			return;
 		}
-		ServerLevel nivel = j.level();
 		Direction hacia = hacia(j, e.soporte, mira);
 		salir(j.getUUID());
 		if (antes == null) {
@@ -863,23 +894,63 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			antes = new Expuesto();
 			antes.objeto = ItemStack.CODEC.encodeStart(Puestos.formato(), i).getOrThrow();
 		} else if (antes.sitio != null) {
-			borrar(nivel, antes.pos());
+			borrar(j.level(), antes.pos());
 		}
-		Expuesto este = antes;
+		colocado(j, e.clave, antes, e.soporte, p, hacia);
+		if (!copia(e.clave)) {
+			Mercado.asentar(j);
+			j.sendSystemMessage(Texto.aviso("&e" + Toldo.nombre(j, antes.visto()) + "&f está " + antes.donde() + ". Haz clic derecho en su soporte para moverlo o recogerlo."));
+		}
+	}
+
+	/** Por qué no caben más en esa parcela, o null. */
+	private static String llena(ServerPlayer j, int zona, boolean copias) {
+		int caben = copias ? COPIAS : CABEN;
+		return en(zona, j.getUUID(), copias) < caben ? null : copias ? "&fYa tienes " + caben + " copias de adorno en esta parcela" : "&fYa tienes " + caben + " objetos expuestos en esta parcela";
+	}
+
+	private static void colocado(ServerPlayer j, String clave, Expuesto este, Soporte s, BlockPos p, Direction hacia) {
+		ServerLevel nivel = j.level();
 		Parcelas.cambiar(j.getUUID(), c -> {
 			este.sitio = new Parcelas.Sitio(p.getX(), p.getY(), p.getZ());
-			este.soporte = e.soporte.getSerializedName();
-			c.expuestos.put(e.clave, este);
+			este.soporte = s.getSerializedName();
+			c.expuestos.put(clave, este);
 		});
-		BlockState b = bloque.defaultBlockState().setValue(SOPORTE, e.soporte).setValue(MIRA, hacia);
+		BlockState b = bloque.defaultBlockState().setValue(SOPORTE, s).setValue(MIRA, hacia);
 		nivel.setBlock(p, b, CALLADO);
-		if (e.doble()) {
+		if (doble(s, este.visto())) {
 			nivel.setBlock(p.above(), b.setValue(ARRIBA, true), CALLADO);
 		}
-		Mercado.asentar(j);
 		nivel.playSound(null, p, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 0.8F);
 		nivel.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5, 14, 0.5, 0.7, 0.5, 0);
-		j.sendSystemMessage(Texto.aviso("&e" + Toldo.nombre(j, este.visto()) + "&f está " + este.donde() + ". Haz clic derecho en su soporte para moverlo o recogerlo."));
+	}
+
+	/** Una copia de adorno, de un clic: en el suelo o en la pared, según dónde se pulse. */
+	static void ponerCopia(ServerPlayer j, ItemStack i, BlockHitResult mira) {
+		Soporte s = mira.getDirection().getAxis().isHorizontal() && !j.level().getBlockState(mira.getBlockPos()).canBeReplaced() ? Soporte.PARED : Soporte.SUELO;
+		String clave = COPIA + java.util.stream.IntStream.iterate(1, n -> n + 1).filter(n -> !Parcelas.cuenta(j.getUUID()).expuestos.containsKey(COPIA + n)).findFirst().getAsInt();
+		Eligiendo aqui = new Eligiendo(j.getUUID(), clave, s, i, 0);
+		BlockPos p = sitio(j.level(), aqui, mira);
+		int zona = Plano.zona(p.getX(), p.getZ());
+		if (!enLaSuya(j, p)) {
+			Parcelas.Titulo t = zona > 0 ? Parcelas.titulo(zona) : null;
+			j.sendSystemMessage(Texto.de(t != null && !t.dueno.equals(j.getUUID()) ? "&fAquí solo puede colocar copias &6" + Parcelas.nombre(t.dueno) : "&fSolo se puede colocar dentro de tu parcela"), true);
+			return;
+		}
+		String pega = pega(j, aqui, mira);
+		if (pega == null) {
+			pega = llena(j, zona, true);
+		}
+		if (pega != null) {
+			j.sendSystemMessage(Texto.de(pega), true);
+			return;
+		}
+		Expuesto e = new Expuesto();
+		e.objeto = ItemStack.CODEC.encodeStart(Puestos.formato(), i.copyWithCount(1)).getOrThrow();
+		colocado(j, clave, e, s, p, hacia(j, s, mira));
+		if (CONTADO.add(j.getUUID())) {
+			j.sendSystemMessage(Texto.info("&fHas colocado &e" + Toldo.nombre(j, i) + (Bedrock.es(j) ? "&f. Tócala para cambiar su soporte o su sitio, o para retirarla." : "&f. Haz &eclic derecho&f en la copia para cambiar su soporte o su sitio, o &eclic izquierdo&f para retirarla.")));
+		}
 	}
 
 	/** La copia que pudiera quedar de antes deja de valer, como al recuperarlo en la tienda. */
@@ -906,9 +977,24 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		if (!Sesion.iniciada(j) || cancelar(j) || Miniaturas.cancelar(j) || Bedrock.es(j) || !(j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult mira)) {
 			return;
 		}
-		BlockState b = j.level().getBlockState(mira.getBlockPos());
-		if (es(b)) {
-			tocar(j, mira.getBlockPos());
+		if (es(j.level().getBlockState(mira.getBlockPos()))) {
+			golpear(j, mira.getBlockPos());
+		}
+	}
+
+	/** Clic izquierdo en uno: en modo creativo, su dueño retira la copia como si rompiera un bloque. */
+	static void golpear(ServerPlayer j, BlockPos p) {
+		int ahora = CalvosCraft.servidor().getTickCount();
+		Integer antes = GOLPES.put(j.getUUID(), ahora);
+		if (antes != null && ahora - antes < REBOTE) {
+			return;
+		}
+		BlockState b = j.level().getBlockState(p);
+		Suyo s = es(b) ? en(base(p, b)) : null;
+		if (s != null && copia(s.clave) && Obra.activa(j) && s.dueno.equals(j.getUUID())) {
+			recoger(j, s.clave);
+		} else {
+			tocar(j, p);
 		}
 	}
 
@@ -927,6 +1013,10 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		if (pos != null) {
 			borrar(ciudad(), pos);
 			ciudad().playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.8F, 0.9F);
+		}
+		if (copia(clave)) {
+			j.sendSystemMessage(Texto.de("&fCopia retirada: &e" + nombre), true);
+			return "Copia retirada.";
 		}
 		boolean aMano = !Obra.activa(j) && j.isAlive() && j.getInventory().getFreeSlot() >= 0;
 		if (aMano) {
@@ -984,10 +1074,10 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		Map<String, Expuesto> suyos = Parcelas.cuenta(j.getUUID()).expuestos;
 		Map<String, ItemStack> tiene = tiene(j);
-		List<ActionButton> botones = new ArrayList<>(), armas = new ArrayList<>(), otros = new ArrayList<>(), instrumentos = new ArrayList<>(), ya = new ArrayList<>();
+		List<ActionButton> botones = new ArrayList<>(), armas = new ArrayList<>(), otros = new ArrayList<>(), instrumentos = new ArrayList<>(), ya = new ArrayList<>(), copias = new ArrayList<>();
 		suyos.forEach((c, e) -> {
 			if (e.sitio != null && !e.visto().isEmpty()) {
-				ya.add(boton(e.visto(), Toldo.nombre(j, e.visto()), "Parcela " + e.parcela() + " · " + e.soporte().nombre, "/exponer ver " + c));
+				(copia(c) ? copias : ya).add(boton(e.visto(), Toldo.nombre(j, e.visto()), "Parcela " + e.parcela() + " · " + e.soporte().nombre, "/exponer ver " + c));
 			}
 		});
 		tiene.forEach((c, i) -> {
@@ -999,6 +1089,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		botones.addAll(Ventanas.grupo("Armas y escudos", armas));
 		botones.addAll(Ventanas.grupo("Instrumentos", instrumentos));
 		botones.addAll(Ventanas.grupo("Otros objetos", otros));
+		botones.addAll(Ventanas.grupo("Copias de adorno", copias));
 		String que = tiene.isEmpty() && ya.isEmpty() ? "&fNo tienes objetos personales que exponer. Consíguelos en la Armería, en Musicalvos o en el Bazar, o registra tus armas en la Armería."
 			: "&fElige un objeto y colócalo en tu parcela. Nadie más puede cogerlo y lo recoges cuando quieras.";
 		if (botones.isEmpty()) {
@@ -1036,8 +1127,8 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			l.add(Ventanas.principal(Ventanas.boton("ender_eye", "&fIr a verlo", "&7Brillará durante unos segundos", 220, Ventanas.orden("/exponer ir " + clave))));
 		}
 		l.add(Ventanas.boton("calvoscraft:expositor/peana", "&fCambiar el sitio o el soporte", "&7Sigue aquí hasta que elijas otro lugar", 220, Ventanas.orden("/exponer objeto " + clave)));
-		l.add(Ventanas.boton("chest", "&fRecogerlo", "&7Vuelve a tu inventario o a tu baúl", 220, Ventanas.orden("/exponer recoger " + clave)));
-		Ventanas.abrir(j, "&6&lEn exposición", true, DialogAction.CLOSE, List.of(Ventanas.ficha(e.visto(), "&f&l" + Toldo.nombre(j, e.visto()) + "\n&7Está " + e.donde() + ".")), List.of(), l,
+		l.add(Ventanas.boton(copia(clave) ? "barrier" : "chest", copia(clave) ? "&fRetirar la copia" : "&fRecogerlo", copia(clave) ? "&7Puedes volver a sacarla en el modo creativo" : "&7Vuelve a tu inventario o a tu baúl", 220, Ventanas.orden("/exponer recoger " + clave)));
+		Ventanas.abrir(j, copia(clave) ? "&6&lCopia de adorno" : "&6&lEn exposición", true, DialogAction.CLOSE, List.of(Ventanas.ficha(e.visto(), "&f&l" + Toldo.nombre(j, e.visto()) + "\n&7Está " + e.donde() + ".")), List.of(), l,
 			Ventanas.boton("Volver", null, 120, Ventanas.orden("/exponer")), 1);
 	}
 

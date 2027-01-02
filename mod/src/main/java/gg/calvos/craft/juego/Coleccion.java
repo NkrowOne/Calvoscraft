@@ -314,7 +314,7 @@ final class Coleccion {
 	static Predicate<ItemStack> es(String nombre) {
 		return i -> {
 			Component n = i.get(DataComponents.ITEM_NAME);
-			return n != null && i.has(DataComponents.EQUIPPABLE) && n.getString().equals(nombre);
+			return n != null && i.has(DataComponents.EQUIPPABLE) && !Muestrario.es(i) && n.getString().equals(nombre);
 		};
 	}
 
