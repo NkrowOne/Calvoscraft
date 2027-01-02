@@ -208,6 +208,7 @@
     "ListaBlancaMixin",
     "TemplateSourceMixin",
     "PlantillasSinUsoMixin",
+    "PlanoEnDosMundosMixin",
     "CriaturasRecuentoMixin",
     "CriaturasDelSitioMixin",
     "ChunkConAguaMixin",
