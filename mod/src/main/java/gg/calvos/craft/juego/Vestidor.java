@@ -46,10 +46,10 @@ public final class Vestidor {
 		ENVIADO.remove(id);
 	}
 
-	/** Lo que se gana o se elige: mientras no cambie, no hay nada nuevo que contar. El título del rango y el de quien gana la semana no están en la cuenta. */
+	/** Lo que se gana o se elige: mientras no cambie, no hay nada nuevo que contar. El rango y el título de quien gana la semana no están en la cuenta. */
 	private static int firma(UUID id) {
 		Parcelas.Cuenta c = Parcelas.cuenta(id);
-		return Objects.hash(c.aura, c.auras, c.titulo, c.titulos, Rango.titulo(id), id.equals(Marcador.campeon()));
+		return Objects.hash(c.aura, c.auras, c.titulo, c.titulos, Rango.titulo(id), Rango.falta(id), id.equals(Marcador.campeon()));
 	}
 
 	private static void enviar(ServerPlayer j, String dice) {
@@ -62,7 +62,9 @@ public final class Vestidor {
 	}
 
 	private static List<VestidorPayload.Pieza> lista(ServerPlayer j, Apartado a) {
-		return piezas(j, a).map(p -> new VestidorPayload.Pieza(p.clave(), p.nombre(), p.color(), p.que(), p.pie(), p.estado() == Estado.EN_USO ? 2 : p.suya() ? 1 : 0)).toList();
+		return piezas(j, a).map(p -> new VestidorPayload.Pieza(
+			p.clave(), p.nombre(), p.color(), p.clave().equals(VestidorPayload.RANGO) ? Rango.falta(j.getUUID()) : p.que(), p.pie(), p.estado() == Estado.EN_USO ? 2 : p.suya() ? 1 : 0
+		)).toList();
 	}
 
 	/** Se decide con lo que tiene ahora, no con lo que se veía al pulsar. Lo que aún no es suyo se consigue en «Mi colección», con su precio a la vista. */
