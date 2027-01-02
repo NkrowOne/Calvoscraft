@@ -203,7 +203,7 @@ final class Partitura {
 		}
 		// Con la cámara de concierto, arriba: en medio está quien toca.
 		arriba = cancion ? acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
-		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + .165F * p.alto * arriba;
+		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + .115F * p.alto * arriba;
 		Luces.rotulo(p, v.nombre(), titulo, dicho, pista, medio, cancion && v.completa() ? p.alto - 104 : base);
 		if (anda) {
 			Puntuacion.aviso(p, medio, base - 15, ahora);
