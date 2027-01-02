@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -256,12 +257,14 @@ public final class AjustesPropios extends Screen {
 				fy += 12;
 			}
 			if (g.titulo() != null) {
-				this.tarjetas.add(new Tarjeta(g.titulo().getString(), true, 0, fy, ancho, 24));
+				this.tarjetas.add(new Tarjeta(g.titulo()::getString, true, 0, fy, ancho, 24));
 				fy += 24;
 			}
 			if (g.rotulo() != null) {
-				for (String linea : partir(g.rotulo().getString(), ancho)) {
-					this.tarjetas.add(new Tarjeta(linea, false, color(g.rotulo()), fy, ancho, 17));
+				Component frase = g.rotulo().get();
+				List<String> lineas = partir(frase.getString(), ancho);
+				for (String linea : lineas) {
+					this.tarjetas.add(new Tarjeta(lineas.size() == 1 ? () -> g.rotulo().get().getString() : () -> linea, false, color(frase), fy, ancho, 17));
 					fy += 17;
 				}
 				fy += 5;
@@ -476,6 +479,20 @@ public final class AjustesPropios extends Screen {
 	@Override
 	public void removed() {
 		this.minecraft.options.save();
+		// Si la sustituye otra pantalla (se corta la conexión, por ejemplo), lo que esperaba a «Aplicar» no se pierde. Después: al salir de un mundo no se puede recargar nada.
+		if (this.apartados.get(Seccion.GRAFICOS) instanceof Apartado a) {
+			this.minecraft.schedule(a::cierra);
+		}
+	}
+
+	/** Al cerrar el juego con la ventana abierta: el juego no guarda lo que se acaba de cambiar. */
+	static void guardar() {
+		if (Minecraft.getInstance().gui.screen() instanceof AjustesPropios a) {
+			if (a.apartados.get(Seccion.GRAFICOS) instanceof Apartado g) {
+				g.cierra();
+			}
+			Minecraft.getInstance().options.save();
+		}
 	}
 
 	// ---- El dibujo ----
@@ -498,9 +515,10 @@ public final class AjustesPropios extends Screen {
 		VentanaPropia.cabecera(p, this.x, this.y, this.w, CABECERA, "taller", 780, 72);
 		p.sinRecortar();
 		VentanaPropia.bajoCabecera(p, this.x, this.y + CABECERA, this.w);
-		VentanaPropia.posada(p, this.seccion.figura, this.x + MARGEN + 27, this.y + CABECERA / 2F, 48, 0);
-		p.texto("gruesa_21", "Opciones", this.x + MARGEN + 62, this.y + 30, 0xFFFFFFFF);
-		p.texto("fina_14", this.seccion.frase, this.x + MARGEN + 62, this.y + 48, VentanaPropia.ACOMPANA);
+		float cx = this.x + MARGEN + (this.anterior == null ? 0 : 38);
+		VentanaPropia.posada(p, this.seccion.figura, cx + 27, this.y + CABECERA / 2F, 48, 0);
+		p.texto("gruesa_21", "Opciones", cx + 62, this.y + 30, 0xFFFFFFFF);
+		p.texto("fina_14", this.seccion.frase, cx + 62, this.y + 48, VentanaPropia.ACOMPANA);
 		// La columna de los apartados, algo más oscura.
 		p.caja(this.x + MARGEN + LADO + 7.5F, this.y + CABECERA + MARGEN, 1, this.h - CABECERA - 2 * MARGEN, 0, VentanaPropia.LINEA);
 		p.fin();
@@ -607,14 +625,14 @@ public final class AjustesPropios extends Screen {
 	}
 
 	/** El nombre de un grupo, una frase suelta o el fondo de sus opciones. @param y desde arriba de todas */
-	private record Tarjeta(String texto, boolean titulo, int color, float y, float w, float h) {
+	private record Tarjeta(Supplier<String> texto, boolean titulo, int color, float y, float w, float h) {
 		private void pintar(Pintor p, float x, float y) {
 			if (this.texto == null) {
 				VentanaPropia.tarjeta(p, x, y, this.w, this.h, VentanaPropia.CARTA, VentanaPropia.CARTA2, VentanaPropia.BARRA, 0, 0);
 			} else if (this.titulo) {
-				VentanaPropia.seccion(p, this.texto, x, y + 14, this.w);
+				VentanaPropia.seccion(p, this.texto.get(), x, y + 14, this.w);
 			} else {
-				p.texto("fina_12", this.texto, x + 2, y + 12, this.color);
+				p.texto("fina_12", this.texto.get(), x + 2, y + 12, this.color);
 			}
 		}
 	}
@@ -722,12 +740,12 @@ public final class AjustesPropios extends Screen {
 
 	private final class Cerrar extends Pulsable {
 		private Cerrar() {
-			super("Volver", AjustesPropios.this.x + AjustesPropios.this.w - MARGEN - 28, AjustesPropios.this.y + 17, 28, 28);
+			super("Volver", AjustesPropios.this.anterior == null ? AjustesPropios.this.x + AjustesPropios.this.w - MARGEN - 28 : AjustesPropios.this.x + MARGEN, AjustesPropios.this.y + 17, 28, 28);
 		}
 
 		@Override
 		void pintar(Pintor p) {
-			MapaPropio.cerrar(p, this.px, this.py, this.isHoveredOrFocused());
+			MapaPropio.salir(p, AjustesPropios.this.anterior == null ? "cerrar" : "flecha", this.px, this.py, this.isHoveredOrFocused());
 		}
 
 		@Override

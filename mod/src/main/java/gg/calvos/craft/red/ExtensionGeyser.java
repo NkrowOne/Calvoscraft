@@ -11,6 +11,8 @@ import gg.calvos.craft.ciudad.Senales;
 import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Musica;
+import gg.calvos.craft.juego.Ropa;
+import gg.calvos.craft.juego.Tapete;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -42,7 +44,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "fiera_arana", "fiera_tortuga", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel", "cohete", "torre", "garra"), Criatura.TODAS.keySet().stream())
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel", "avance", "cohete", "torre", "garra", "cubos"), Criatura.TODAS.keySet().stream())
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private MusicaGeyser musica;
@@ -73,16 +75,11 @@ public final class ExtensionGeyser implements Extension {
 		this.cual = e.registerIntegerProperty(SENAL.identifier(), Identifier.of("calvoscraft:senal"), 0, Senales.cuantos(), 0);
 		this.entera(e, "persona", "cual", 63);
 		this.entera(e, "persona", "cara", 15);
-		this.entera(e, "persona", "gesto", 63); // Los de Ivy y, desde 16, dos por cada gesto de los vecinos (ver Reaccion).
+		this.entera(e, "persona", "gesto", 127); // Los de Ivy y, desde 16, dos por cada gesto de los vecinos (ver Reaccion).
 		this.entera(e, "persona", "senal", 3);
 		this.entera(e, "rotulo", "cual", 1023);
 		this.entera(e, "pieza", "cual", 63);
 		this.entera(e, "avioneta", "fase", 255);
-		for (Fiera.Especie f : Fiera.Especie.values()) {
-			if (!f.entera()) {
-				this.entera(e, f.tipo(), "gesto", 7);
-			}
-		}
 		Criatura.TODAS.forEach((cual, valores) -> {
 			this.entera(e, cual, "gesto", 63);
 			this.entera(e, cual, "golpe", 3);
@@ -98,6 +95,10 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "cordel");
 		this.decimal(e, "cordel", "cabeceo", 90);
 		this.decimal(e, "cordel", "largo", 32);
+		this.entera(e, "cubos", "fase", 3); // Las de EnCubos.
+		for (int i = 0; i < 2 * Ropa.ZONAS; i++) {
+			this.entera(e, "cubos", "c" + i, 127); // Los de la paleta de Ropa.
+		}
 		for (Esbirro.Quien q : Esbirro.Quien.values()) {
 			this.entera(e, q.tipo(), "gesto", 63);
 			this.entera(e, q.tipo(), "golpe", 3);
@@ -141,14 +142,15 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "plato", "para", 36);
 		this.entera(e, "plato", "tirada", 255);
 		this.giro(e, "plato");
-		for (String quince : new String[] {"a", "b", "c"}) {
-			this.entera(e, "fichas", quince, 32767);
+		// Las fichas de quince casillas del tapete en cada una.
+		for (char quince = 'a'; quince <= 'a' + (Tapete.CASILLAS - 1) / 15; quince++) {
+			this.entera(e, "fichas", String.valueOf(quince), 32767);
 		}
 		this.giro(e, "fichas");
-		this.entera(e, "cerdo", "cual", 5);
-		this.entera(e, "cerdo", "barro", 1);
-		this.entera(e, "cerdo", "flecha", 1);
-		this.entera(e, "cerdo", "puesto", 6);
+		for (int i = 1; i <= 6; i++) {
+			this.entera(e, "cerdo" + i, "flecha", 1);
+			this.entera(e, "cerdo" + i, "puesto", 6);
+		}
 		for (int i = 0; i < 6; i++) {
 			this.entera(e, "pizarra", "p" + i, 14);
 		}
@@ -197,6 +199,11 @@ public final class ExtensionGeyser implements Extension {
 		this.entera(e, "garra", "agarra", 1);
 		this.decimal(e, "garra", "desde", 40);
 		this.giro(e, "garra");
+		this.entera(e, "avance", "obra", 3);
+		this.entera(e, "avance", "fase", 5);
+		this.entera(e, "avance", "lleva", 999999);
+		this.entera(e, "avance", "meta", 999999);
+		this.entera(e, "avance", "mes", 12);
 		NoriaBedrock.avisador = this::avisar;
 		FigurasBedrock.avisador = this::avisar;
 		MapaBedrock.avisador = new MapaBedrock.Avisador() {
@@ -220,6 +227,7 @@ public final class ExtensionGeyser implements Extension {
 	@Subscribe
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
+		TeclasGeyser.preparar(this.geyserApi());
 		HoraGeyser.preparar();
 	}
 
@@ -252,8 +260,8 @@ public final class ExtensionGeyser implements Extension {
 				switch (f.tipo()) {
 					case "persona" -> {
 					}
-					case "rey_creeper" -> cuerpo(figura, Esqueleto.de(f.tipo()).ancho, Esqueleto.de(f.tipo()).alto);
-					case "fiera_arana", "jabali", "fiera_tortuga" -> {
+					case "rey_creeper", "casero", "presidenta", "portero", "capitan" -> cuerpo(figura, Esqueleto.de(f.tipo()).ancho, Esqueleto.de(f.tipo()).alto);
+					case "tejedora", "jabali", "penasco" -> {
 						Fiera.Especie q = Fiera.Especie.de(f.tipo());
 						cuerpo(figura, q.ancho(), q.alto());
 					}

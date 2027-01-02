@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import net.minecraft.core.Holder;
@@ -195,8 +196,11 @@ public final class Ventanas {
 
 	/** Los premios de una máquina grande del Casino: con el modpack, dentro de la máquina en pequeño (cliente/TableroPremios); sin él, la tabla. @param datos lo que no está en la tabla, como «clave=valor» */
 	static DialogBody vista(String cual, String datos, DialogBody tabla) {
-		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), "vista=" + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
+		return new PlainMessage(Marca.poner(((PlainMessage) tabla).contents().copy(), (VISTAS.contains(cual) ? "vista=" : "maqueta=") + cual + (datos.isEmpty() ? "" : ";" + datos)), 320);
 	}
+
+	/** Las que dibujaba el modpack de la 2.3, que falla con cualquier otra «vista». Las demás van en «maqueta», y quien no conozca alguna ve la tabla. */
+	private static final Set<String> VISTAS = Set.of("mega", "veta", "caida");
 
 	/** Los tres primeros, en un podio, y debajo los demás. Quien no es de los diez primeros se ve al final, en su puesto. */
 	static DialogBody podio(ServerPlayer j, String que, List<Map.Entry<UUID, Integer>> todos) {
@@ -308,22 +312,32 @@ public final class Ventanas {
 	static void abrir(
 		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {
-		if (salida != null && salida.button().label().getString().equals("Volver")) {
-			salida = con(salida, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
-		}
-		if (salida != null && salida.action().isEmpty() && salida.button().label().getString().equals("Cerrar") && Perfil.camino(j)) {
-			salida = con(boton("Volver", null, salida.button().width(), orden("/perfil volver")), "volver");
+		Camino.Paso paso = Camino.ventana(j, titulo.getString(), q -> abrir(q, titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas));
+		List<ActionButton> suyos = botones.stream().map(b -> Camino.salida(paso, b)).toList();
+		ActionButton sale = Camino.salida(paso, salida, suyos);
+		if (sale != null && sale.button().label().getString().equals("Volver")) {
+			sale = con(sale, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
 		}
 		String figura = Titulos.de(titulo.getString());
-		if (figura != null) {
-			titulo = Marca.poner(titulo.copy(), "figura=" + figura);
-		}
+		Component suyo = figura == null ? titulo : Marca.poner(titulo.copy(), "figura=" + figura);
 		if (Formularios.usa(j)) {
-			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
+			Formularios.ventana(j, paso, suyo, cerrable, cuerpo, campos, suyos, sale);
 			return;
 		}
 		if (Modpack.de(j) == Modpack.Estado.NO) {
-			botones = botones.stream().map(Ventanas::escrita).toList();
+			suyos = suyos.stream().map(Ventanas::escrita).toList();
+		}
+		enviar(
+			j, Marca.poner(suyo.copy(), "n=" + paso.numero), cerrable, despues, cuerpo.stream().map(c -> Camino.marcar(paso, c)).toList(), campos, suyos.stream().map(b -> Camino.marcar(paso, b)).toList(),
+			sale == null ? null : Camino.marcar(paso, sale), columnas
+		);
+	}
+
+	private static void enviar(
+		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
+	) {
+		if (j.containerMenu != j.inventoryMenu) {
+			j.closeContainer(); // Si su juego creyera que sigue abierto, no atendería los clics en el inventario.
 		}
 		Dialog dibujada = VentanaDibujada.usa(j) ? VentanaDibujada.de(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas) : null;
 		if (dibujada != null) {
@@ -547,6 +561,10 @@ public final class Ventanas {
 		int ahora = Parcelas.titulo(p.id()).venta, oficial = p.tamano().precio, min = Inmobiliaria.minimo(j, p.tamano()), max = Inmobiliaria.maximo(j, p.tamano());
 		boolean fijo = min == max;
 		String poner = ahora > 0 ? "&a&lCambiar el precio" : "&a&lPoner en venta";
+		List<ActionButton> botones = new ArrayList<>(List.of(fijo ? boton(poner, null, 220, orden("/inmobiliaria vender " + p.id() + " " + max)) : boton(poner, null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))));
+		if (ahora > 0) {
+			botones.add(boton("&cRetirar de la venta", "&7Seguirá siendo tuya", 220, orden("/inmobiliaria retirar " + p.id())));
+		}
 		abrir(
 			j, "&l" + (ahora > 0 ? "Cambiar el precio" : "Vender la parcela " + p.id()), true, DialogAction.CLOSE,
 			List.of(
@@ -555,7 +573,7 @@ public final class Ventanas {
 				texto("&fRecibirás el " + (100 - Inmobiliaria.COMISION) + " % cuando alguien la compre. Hasta entonces sigue siendo tuya y puedes retirarla de la venta.\n&cAl venderse se eliminará todo su contenido&f, incluidos los cofres.")
 			),
 			fijo ? List.of() : List.of(campo("precio", "Monedas", 12)),
-			List.of(fijo ? boton(poner, null, 220, orden("/inmobiliaria vender " + p.id() + " " + max)) : boton(poner, null, 220, plantilla("inmobiliaria vender " + p.id() + " $(precio)"))),
+			botones,
 			boton("Cancelar", null, 100, null), 1
 		);
 	}
@@ -716,6 +734,7 @@ public final class Ventanas {
 			botones.add(boton("grass_block", "&aMis parcelas", "&7Ve a otra o consigue la siguiente", 220, orden("/parcela lista")));
 			botones.add(boton("oak_fence_gate", "&dCambiar la entrada", "&7Elige el pórtico de tus parcelas", 220, orden("/perfil entradas")));
 			botones.add(boton("red_bed", "&dMuebles", "&7Gratis en el modo creativo", 220, orden("/muebles")));
+			botones.add(boton("calvoscraft:expositor/vitrina", "&dExponer objetos", "&7Luce tus armas, instrumentos y juguetes", 220, orden("/exponer")));
 			botones.add(boton("item_frame", "&dTus fotos", "&7Cuelga aquí las del fotomatón", 220, orden("/parcela fotos")));
 			botones.add(boton("firefly_bush", "&dAmbiente", "&7Noche, nieve o pétalos para quien entre", 220, orden("/parcela ambiente")));
 			if (p.tamano() != Plano.Tamano.PEQUENA && !t.porVaciar) {
@@ -745,7 +764,7 @@ public final class Ventanas {
 			}
 			if (t.venta > 0) {
 				que += "\n&fEstá en venta por &e¤" + Texto.numero(t.venta) + "&f.";
-				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", "&7Consulta sus datos y cómprala", 220, orden("/inmobiliaria ver " + p.id())));
+				botones.add(boton("oak_hanging_sign", "&a&lVer la oferta", Mostrador.aMano(j, "inmobiliaria") ? "&7Consulta sus datos y cómprala" : "&7Te indica el camino hasta la Inmobiliaria", 220, orden("/inmobiliaria ver " + p.id())));
 			}
 		}
 		if (Paseo.aCuantos(p) != null) {

@@ -80,7 +80,7 @@ final class BusquedaPropia implements VentanaPropia.Pieza {
 	private VentanaPropia.Boton boton(HalladosPayload.Fila f) {
 		return this.ventana.boton(new ActionButton(
 			new CommonButtonData(Marca.poner(Component.literal(f.nombre()), "cara=" + f.nombre() + (f.enLinea() ? ";linea" : "")), Optional.of(Component.literal(f.nota())), 220),
-			Optional.of(new StaticAction(new ClickEvent.RunCommand(f.orden())))
+			Optional.of(new StaticAction(Pantallas.alPulsar(this.ventana.numero(), f.orden())))
 		));
 	}
 

@@ -1,0 +1,1 @@
+{"format_version":"1.10.0","render_controllers":{"controller.render.calvoscraft.casero_wither_skeleton":{"geometry":"Geometry.wither_skeleton","materials":[{"*":"Material.default"}],"textures":["Texture.wither_skeleton"]},"controller.render.calvoscraft.casero_iron_sword":{"geometry":"Geometry.iron_sword","materials":[{"*":"Material.default"}],"textures":["Texture.iron_sword"]}}}

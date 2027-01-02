@@ -13,6 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.CalvosEnlaces;
 import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Noria;
@@ -33,6 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class Comandos {
 	static final int ENVIAR_AL_DIA = 500;
@@ -205,7 +207,7 @@ public final class Comandos {
 				.executes(c -> con(c, (j, x) -> MenuMonedas.abrir(j)))
 				.then(literal("ganar").executes(c -> con(c, (j, x) -> Ventanas.ganar(j))))
 				.then(literal("estatua").executes(c -> con(c, (j, x) -> MenuMonedas.obra(j, Monumento.ultima()))))
-				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuColeccion.obra(j, Monumento.actual(), null, false))))
+				.then(literal("premios").executes(c -> con(c, (j, x) -> MenuColeccion.obra(j, Monumento.actual(), null))))
 				.then(
 					literal("semana").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.executes(c -> semana(c, 0)).then(argument("hace", IntegerArgumentType.integer(0, 11)).executes(c -> semana(c, IntegerArgumentType.getInteger(c, "hace"))))
@@ -244,6 +246,10 @@ public final class Comandos {
 		for (Coleccion.Apartado a : Coleccion.Apartado.values()) {
 			perfil.then(literal(a.name().toLowerCase()).executes(c -> con(c, (j, x) -> MenuColeccion.abrir(j, a))));
 		}
+		perfil.then(literal("auras").then(
+			argument("aura", StringArgumentType.word()).executes(c -> con(c, (j, x) -> MenuColeccion.aura(j, StringArgumentType.getString(x, "aura"))))
+				.then(literal("elegir").executes(c -> con(c, (j, x) -> VentanaAuras.elegir(j, StringArgumentType.getString(x, "aura")))))
+		));
 		for (String p : Perfil.pestanas()) {
 			perfil.then(literal(p).executes(c -> con(c, (j, x) -> Perfil.abrir(j, p))));
 		}
@@ -278,6 +284,7 @@ public final class Comandos {
 				.then(literal("cohete").executes(c -> desdeCasa(c, (j, x) -> Cohete.jugar(j))))
 				.then(literal("torre").executes(c -> desdeCasa(c, (j, x) -> Torre.jugar(j))))
 				.then(literal("garra").executes(c -> desdeCasa(c, (j, x) -> Garra.jugar(j))))
+				.then(Barra.ordenes(literal(Barra.CLAVE)))
 		);
 		// El nombre de antes.
 		d.register(
@@ -303,6 +310,7 @@ public final class Comandos {
 				.then(literal("precio").then(argument("monedas", StringArgumentType.greedyString()).executes(c -> desdeCasa(c, (j, x) -> Puestos.poner(j, StringArgumentType.getString(x, "monedas"))))))
 		);
 		d.register(Comida.ordenes(literal("comida")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Comida.CLAVE))));
+		d.register(Expositor.ordenes());
 		d.register(literal("arsenal").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Arsenal.CLAVE))));
 		d.register(Instrumentos.ordenes(literal("instrumentos")).executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Instrumentos.CLAVE))));
 		d.register(literal("bazar").executes(c -> enCiudad(c, j -> Mostrador.guiar(j, Bazar.CLAVE))));
@@ -490,7 +498,10 @@ public final class Comandos {
 
 	static void ir(ServerPlayer j, Plano.Parcela p) {
 		BlockPos e = p.entrada();
+		ServerLevel antes = (ServerLevel) j.level();
+		Vec3 desde = j.position();
 		j.teleportTo(ciudad(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, Set.of(), 180, 0, true);
+		EnCubos.viaja(j, antes, desde);
 		Paseo.llega(j, p);
 	}
 

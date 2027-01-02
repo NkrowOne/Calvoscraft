@@ -1,5 +1,6 @@
 package gg.calvos.craft.juego;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Lugares;
@@ -32,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
 /** Los menús de las misiones: el de cada vecino y la libreta que las reúne todas. El dibujo sale de herramientas/generar_menu_misiones.py. */
 final class MenuMisiones {
 	static final Lamina LAMINA = new Lamina("menu_misiones.json", "misiones");
+	/** Los de las cabeceras: herramientas/generar_paisajes.py. */
+	private static final Lamina PAISAJES = new Lamina("paisajes.json", "paisajes");
 	static final int CLARO = 0xFFFFFF, SUAVE = 0xA5B4D4, APAGADO = 0x66779F, VERDE = 0x7FE09A, ORO = 0xFFD66E, TINTA = 0x3E2608, SALUDO = 0xEFF4FF;
 	/** El azul de la casa: el de las ventanas y el de los menús que no tienen color propio. */
 	static final int AZUL = 0x2F65AE;
@@ -63,11 +66,12 @@ final class MenuMisiones {
 			return;
 		}
 		Mision m = new Mision(j, que, puesto);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.titulo(m.saludo())), "«" + m.saludo() + "»");
+		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> m.botones(id, inventario), m.botones(0, j.getInventory()).titulo(m.saludo())), "«" + m.saludo() + "»");
 	}
 
 	static void libreta(ServerPlayer j) {
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), Libreta.titulo(j, Libreta.primero(j))), Libreta.frase(j));
+		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Libreta(id, inventario, j), new Libreta(0, j.getInventory(), j).titulo("")), Libreta.frase(j));
 	}
 
 	static String arte(String clave) {
@@ -75,12 +79,17 @@ final class MenuMisiones {
 	}
 
 	static MutableComponent cabecera(ServerPlayer j, int x, String frase, String vecino) {
-		return cabecera(j, x, frase, 126, color(vecino));
+		return cabecera(j, x, frase, 126, color(vecino), Titulos.escena("vecinos"), true);
 	}
 
 	/** Con la figura del menú y su nombre delante de la frase. */
 	static MutableComponent cabecera(ServerPlayer j, String figura, String nombre, String frase, int ancho) {
-		return cabecera(j, Titulos.TEXTO, frase, ancho, Titulos.color(figura)).append(Titulos.figura(figura)).append(titular(j, Titulos.TEXTO, nombre, new Letra("mision_grande", 13), new Letra("mision_mediana", 10.4), new Letra("mision_nombre", 8.6)));
+		return cabecera(j, Titulos.TEXTO, frase, ancho, Titulos.color(figura), Titulos.escena(figura), true).append(Titulos.figura(figura)).append(titular(j, Titulos.TEXTO, nombre));
+	}
+
+	/** El nombre de un menú, tan grande como quepa al lado de las monedas. */
+	static MutableComponent titular(ServerPlayer j, int x, String nombre) {
+		return titular(j, x, nombre, new Letra("mision_grande", 13), new Letra("mision_mediana", 10.4), new Letra("mision_nombre", 8.6));
 	}
 
 	/** El nombre del vecino, en la cabecera. */
@@ -118,19 +127,16 @@ final class MenuMisiones {
 		return ARGB.srgbLerp(.5F, ARGB.opaque(color), 0xFFFFFFFF) & 0xFFFFFF;
 	}
 
-	/** @param ancho lo que puede ocupar la frase */
-	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color) {
-		return cabecera(j, x, frase, ancho, color, true);
-	}
-
-	/** @param saldo si enseña sus monedas: donde no se compra nada, el sitio es para el nombre */
-	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color, boolean saldo) {
+	/**
+	 * @param ancho lo que puede ocupar la frase
+	 * @param escena su paisaje (ver Titulos.escena), o null
+	 * @param saldo si enseña sus monedas: donde no se compra nada, el sitio es para el nombre
+	 */
+	static MutableComponent cabecera(ServerPlayer j, int x, String frase, int ancho, int color, String escena, boolean saldo) {
 		MutableComponent t = Component.empty()
 			.append(LAMINA.pieza(arte("fondo"), filo(color))).append(LAMINA.pieza(arte("cuerpo"), panel(color))).append(LAMINA.pieza(arte("cabecera"), color));
-		int alto = ancho;
+		int alto = ancho, monedas = Parcelas.cuenta(j.getUUID()).monedas;
 		if (saldo) {
-			int monedas = Parcelas.cuenta(j.getUUID()).monedas;
-			t.append(Monedero.cabecera(monedas));
 			alto = Math.min(ancho, Monedero.DERECHA - Monedero.ancho(monedas) - 4 - x);
 		}
 		List<String> l = enDos(frase, 6.6, alto, ancho);
@@ -141,10 +147,31 @@ final class MenuMisiones {
 				l = LAMINA.partir(frase, 5.8, ancho);
 			}
 		}
+		double letra = larga ? 5.8 : 6.6;
+		if (escena != null) {
+			t.append(paisaje(escena, x + 3 + l.stream().limit(2).mapToDouble(v -> LAMINA.ancho(v, letra)).max().orElse(0)));
+		}
+		if (saldo) {
+			t.append(Monedero.cabecera(monedas));
+		}
 		for (int i = 0; i < Math.min(2, l.size()); i++) {
-			t.append(LAMINA.escribir(larga ? "mision_menuda" + i : "mision_frase" + (l.size() > 1 ? i : ""), larga ? 5.8 : 6.6, x, l.get(i), SALUDO));
+			t.append(LAMINA.escribir(larga ? "mision_menuda" + i : "mision_frase" + (l.size() > 1 ? i : ""), letra, x, l.get(i), SALUDO));
 		}
 		return t;
+	}
+
+	/** El paisaje, a la derecha de la frase: las dos primeras columnas, a medio ver. Con una frase larga no se dibuja: se quedaría en un retal. */
+	private static MutableComponent paisaje(String escena, double desde) {
+		JsonArray luces = PAISAJES.datos.getAsJsonObject("escenas").getAsJsonArray(escena);
+		int x = PAISAJES.datos.get("x").getAsInt(), paso = PAISAJES.datos.get("columna").getAsInt(), n = luces.get(0).getAsString().length(), primera = Math.clamp((int) Math.ceil((desde - x) / paso), 0, n);
+		if (n - primera < 6) {
+			return Component.empty();
+		}
+		StringBuilder s = new StringBuilder();
+		for (int c = primera; c < n; c++) {
+			s.append(luces.get(Math.min(c - primera, luces.size() - 1)).getAsString().charAt(c)).append(Lamina.mover(-1));
+		}
+		return PAISAJES.en(s.toString(), x + primera * paso, (n - primera) * paso - 1, 0xFFFFFF);
 	}
 
 	/** Una frase en una línea o, si no cabe, en varias: la primera, más corta, para que no llegue debajo de las monedas. */
@@ -252,7 +279,8 @@ final class MenuMisiones {
 			};
 		}
 
-		Component titulo(String frase) {
+		/** @param salida el dibujo del botón de la izquierda */
+		Component titulo(String frase, Component salida) {
 			if (!PaqueteRecursos.tiene(this.j)) {
 				return Texto.de("&0&l" + Vecinos.nombre(this.vecino));
 			}
@@ -285,13 +313,13 @@ final class MenuMisiones {
 				for (int i = 0; i < 3; i++) {
 					t.append(LAMINA.escribir("mision_opcion" + i, 7, 21, p.opciones.get(orden.get(i)), CLARO));
 				}
-				return t.append(Pie.volver(true, this.salida()));
+				return t.append(salida);
 			}
 			Orden o = this.orden();
 			t.append(Pie.rotulo("Recompensa", this.cual()));
 			boolean ultima = this.que.ultimo();
 			this.recompensa(t, "", this.que.paga(), this.que.recado() ? "Por este recado" : "Por este capítulo", ultima ? "Con este capítulo" : this.completar(), this.que.recado() ? "Al terminar, vuelve con " + Misiones.corto(this.vecino) : this.que.deSerie() ? TIRADAS : "", ultima);
-			return t.append(Pie.volver(true, this.salida())).append(Pie.principal(true, o.dibujo, o.texto));
+			return t.append(salida).append(Pie.principal(true, o.dibujo, o.texto, color(this.vecino)));
 		}
 
 		/** Los cinco de la historia de un vecino. La semanal tiene más y un recado, ninguno. */
@@ -320,19 +348,6 @@ final class MenuMisiones {
 		/** Lo que cuenta al terminar. */
 		String relato() {
 			return this.que.capitulo().despues != null ? this.que.capitulo().despues : Vecinos.historia(this.j, this.vecino, this.que.n());
-		}
-
-		/** Lo que dice el botón de la izquierda. */
-		String salida() {
-			return this.puesto ? "Tienda" : "Volver";
-		}
-
-		void salir(ServerPlayer j) {
-			if (this.puesto) {
-				Mostrador.abrir(j, Vecinos.puestoDe(this.vecino));
-			} else {
-				libreta(j);
-			}
 		}
 
 		/** La ficha de lo que se gana. @param falta lo que se lee debajo del regalo, o vacío */
@@ -437,7 +452,33 @@ final class MenuMisiones {
 
 		@Override
 		protected Component titulo(String frase) {
-			return this.m.titulo(frase);
+			return this.m.titulo(frase, this.m.puesto ? Pie.volver(true, TIENDA, this.tono()) : this.pieSalir());
+		}
+
+		@Override
+		protected int tono() {
+			return color(this.m.vecino);
+		}
+
+		private static final String TIENDA = "Tienda";
+
+		/** El botón de la izquierda: a la tienda de quien lo encarga, si se le tiene delante, o a la ventana de la que se viene. */
+		private void aSalir(int hueco, int ancho) {
+			if (this.m.puesto) {
+				this.boton(hueco, ancho, 1, icono(Items.BARREL, "&f" + TIENDA), x -> this.irse(j -> Mostrador.abrir(j, Vecinos.puestoDe(this.m.vecino))));
+			} else {
+				this.boton(hueco, ancho, 1, this.iconoSalir(), x -> this.salir());
+			}
+		}
+
+		@Override
+		protected void soltar() {
+			this.m.seguro = false;
+		}
+
+		@Override
+		protected String alVolver() {
+			return this.m.cobro == null ? this.m.saludo() : this.m.relato();
 		}
 
 		@Override
@@ -494,7 +535,6 @@ final class MenuMisiones {
 				this.ensenar();
 				return;
 			}
-			ItemStack volver = icono(this.m.puesto ? Items.BARREL : Items.ARROW, "&f" + this.m.salida());
 			Misiones.Paso p = this.m.pregunta();
 			Misiones.Capitulo c = this.m.que.capitulo();
 			if (!this.dibujado) {
@@ -511,7 +551,7 @@ final class MenuMisiones {
 						this.contestar(bien ? this.m.saludo() : p.falla);
 					}, 5, 139.6 + 18 * i, 166, 15.8);
 				}
-				this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, volver, x -> this.irse(this.m::salir));
+				this.aSalir(this.entero() ? PIE : 53, this.entero() ? 3 : 1);
 				return;
 			}
 			if (!this.dibujado) {
@@ -536,14 +576,14 @@ final class MenuMisiones {
 					premio.set(DataComponents.LORE, new ItemLore(List.of(linea("&7" + this.m.completar()))));
 					this.poner(FICHA + 14, premio);
 				}
-				this.boton(PIE, 3, 1, volver, x -> this.irse(this.m::salir));
+				this.aSalir(PIE, 3);
 				this.boton(PIE + 3, 6, 1, icono(o.icono, "&f&l" + o.texto), x -> o.accion.accept(this));
 				return;
 			}
 			this.poner(45, pago);
 			// Sin dibujo, el icono sale en la casilla del centro.
 			this.boton(47, 5, 1, icono(o.icono, "&f&l" + o.texto), x -> o.accion.accept(this));
-			this.boton(53, 1, 1, volver, x -> this.irse(this.m::salir));
+			this.aSalir(53, 1);
 		}
 	}
 
@@ -620,7 +660,7 @@ final class MenuMisiones {
 			return (n == 0 ? "Cada vecino tiene una historia. " : n + " de " + todas + " historias completadas. ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
 		}
 
-		static Component titulo(ServerPlayer j, String elegido) {
+		private static Component titulo(ServerPlayer j, String elegido, Component salida) {
 			UUID id = j.getUUID();
 			if (!PaqueteRecursos.tiene(j)) {
 				return Texto.de("&0&lMisiones &8· &0" + Misiones.historias(id) + " de " + Misiones.vecinos().size());
@@ -644,7 +684,7 @@ final class MenuMisiones {
 			String quien = quien(id, elegido);
 			t.append(Pie.rotulo(suya ? m.recado() ? "Tu recado" : "Tu misión" : serie ? Serie.NOMBRE : "Misión elegida", cual(id, elegido)))
 				.append(Pie.ficha()).append(LAMINA.pieza(LAMINA.datos.getAsJsonObject("activa").get(quien).getAsString()))
-				.append(LAMINA.escribir("mision_activa", 8, 60, LAMINA.recortar(nombre(j, elegido), 8, suya ? 72 : 106), CLARO))
+				.append(LAMINA.escribir("mision_activa", 8, 60, LAMINA.recortar(nombre(j, elegido), 8, 106), CLARO))
 				.append(LAMINA.escribir("mision_quien", 5.8, 60, serie && m != null ? Serie.titulo() + " · " + nombreCorto(quien) : Vecinos.nombre(quien), SUAVE));
 			List<String> que = LAMINA.partir(a.que, 6.2, 106);
 			for (int i = 0; i < Math.min(2, que.size()); i++) {
@@ -656,11 +696,8 @@ final class MenuMisiones {
 			} else {
 				t.append(LAMINA.escribir("mision_premio", 5.8, 60, "Recompensa", SUAVE)).append(LAMINA.escribir("mision_premio_valor", 8, 65 + LAMINA.ancho("Recompensa", 5.8), a.cuenta, ORO));
 			}
-			if (suya) {
-				t.append(LAMINA.pieza(arte("en_curso")));
-			}
 			Ir ir = ir(j, elegido);
-			return t.append(Pie.volver(true)).append(Pie.principal(true, ir.accion == null ? Pie.DEJAR : Pie.ACEPTAR, ir.texto));
+			return t.append(salida).append(Pie.principal(true, ir.accion == null ? Pie.DEJAR : Pie.ACEPTAR, ir.texto));
 		}
 
 		/** Dónde empieza el nombre de cada casilla. */
@@ -712,7 +749,17 @@ final class MenuMisiones {
 
 		@Override
 		protected Component titulo(String frase) {
-			return titulo(this.jugador, this.elegido);
+			return titulo(this.jugador, this.elegido, this.pieSalir());
+		}
+
+		@Override
+		protected int tono() {
+			return Titulos.color("vecinos");
+		}
+
+		@Override
+		protected Runnable atras() {
+			return this.ficha ? () -> this.ver(false) : null;
 		}
 
 		@Override
@@ -778,7 +825,7 @@ final class MenuMisiones {
 			if (ir.accion != null) {
 				this.boton(49, 1, 1, icono(Items.COMPASS, "&a" + ir.texto), x -> this.irse(ir.accion));
 			}
-			this.boton(53, 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.ver(false));
+			this.boton(53, 1, 1, this.iconoSalir(), x -> this.salir());
 		}
 
 		private void ver(boolean ficha) {
@@ -794,7 +841,7 @@ final class MenuMisiones {
 			}
 			UUID id = this.jugador.getUUID();
 			int modo = Parcelas.cuenta(id).avanceVisto;
-			this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, icono(Items.ARROW, "&fVolver"), x -> this.irse(Perfil::volver));
+			this.boton(this.entero() ? PIE : 53, this.entero() ? 3 : 1, 1, this.iconoSalir(), x -> this.salir());
 			// En una lista, los ajustes van al final.
 			this.boton(this.tactil ? 52 : 8, 1, 1, icono(Items.ENDER_EYE, "&fMostrar el objetivo en pantalla: &e" + MODOS[modo], "&7Haz clic para cambiarlo"), x -> {
 				Parcelas.cambiar(id, c -> c.avanceVisto = (c.avanceVisto + 1) % MODOS.length);

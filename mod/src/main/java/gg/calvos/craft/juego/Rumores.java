@@ -163,7 +163,8 @@ public final class Rumores {
 	}
 
 	private static void buscar(ServerPlayer j, ServerLevel nivel, Predicate<String> interesa, Consumer<List<Rastreo.Hallazgo>> sigue) {
-		Rastreo.buscar(nivel, j.blockPosition(), CERCA, nivel.dimension() == Level.NETHER ? LEJOS_NETHER : LEJOS, interesa, Parcelas.cuenta(j.getUUID()).sitios, l -> sigue.accept(new ArrayList<>(l)));
+		Consumer<Runnable> luego = Camino.luego(j);
+		Rastreo.buscar(nivel, j.blockPosition(), CERCA, nivel.dimension() == Level.NETHER ? LEJOS_NETHER : LEJOS, interesa, Parcelas.cuenta(j.getUUID()).sitios, l -> luego.accept(() -> sigue.accept(new ArrayList<>(l))));
 	}
 
 	/** El primero que valga. De una mazmorra que puede estar o no, antes se mira si tiene su torre. */
@@ -180,13 +181,14 @@ public final class Rumores {
 		if (h.segura()) {
 			dar(j, nivel, h);
 		} else {
-			PlanoMazmorras.buscar(nivel, h.trozo()).thenAccept(m -> {
+			Consumer<Runnable> luego = Camino.luego(j);
+			PlanoMazmorras.buscar(nivel, h.trozo()).thenAccept(m -> luego.accept(() -> {
 				if (m == null) {
 					elegir(j, nivel, l);
 				} else {
 					dar(j, nivel, h);
 				}
-			});
+			}));
 		}
 	}
 

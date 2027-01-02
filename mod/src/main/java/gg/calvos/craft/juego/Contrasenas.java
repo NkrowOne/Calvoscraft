@@ -11,6 +11,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,6 +57,7 @@ public final class Contrasenas {
 			return 0;
 		}
 		MinecraftServer servidor = j.level().getServer();
+		Consumer<Runnable> luego = Camino.luego(j);
 		CompletableFuture.supplyAsync(() -> Sesion.coincide(clave, cifrada), HILO).whenCompleteAsync((correcta, fallo) -> {
 			EN_CURSO.remove(id);
 			if (servidor.getPlayerList().getPlayer(id) != j) {
@@ -67,7 +69,7 @@ public final class Contrasenas {
 				respuesta = new Respuesta(clave, cifrada, correcta);
 			}
 			try {
-				contar(j, orden);
+				luego.accept(() -> contar(j, orden));
 			} catch (RuntimeException e) {
 				CalvosCraft.LOG.error("No se pudo terminar una entrada", e);
 			} finally {

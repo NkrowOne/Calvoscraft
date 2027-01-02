@@ -6,6 +6,7 @@ import gg.calvos.craft.red.AvisoMapaPayload;
 import gg.calvos.craft.red.GentePayload;
 import gg.calvos.craft.red.GentePayload.Persona;
 import gg.calvos.craft.red.GentePayload.Trato;
+import gg.calvos.craft.red.MisAmigosPayload;
 import gg.calvos.craft.red.PermisosPayload;
 import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.PideGentePayload;
@@ -57,7 +58,9 @@ public final class Amigos {
 	}
 
 	public static void registrar() {
+		Amistades.registrar();
 		PayloadTypeRegistry.clientboundPlay().register(GentePayload.TYPE, GentePayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MisAmigosPayload.TYPE, MisAmigosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PermisosPayload.TYPE, PermisosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AvisoMapaPayload.TYPE, AvisoMapaPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SitioPayload.TYPE, SitioPayload.STREAM_CODEC);
@@ -71,8 +74,10 @@ public final class Amigos {
 		Amistades.repartir();
 	}
 
-	public static void olvidar(UUID id) {
-		Amistades.sale(id);
+	public static void salir(ServerPlayer j) {
+		UUID id = j.getUUID();
+		Amistades.sale(j);
+		MenuAmigos.olvidar(id);
 		ENVIADO.remove(id);
 		GENTE.remove(id);
 		PERMISOS.remove(id);
@@ -181,7 +186,7 @@ public final class Amigos {
 		boolean alguien = id != null && !id.equals(yo) && Parcelas.perfil(id).isPresent();
 		boolean amigo = alguien && Amistades.son(yo, id);
 		switch (p.que()) {
-			case VER -> {
+			case VER, FICHAS -> {
 			}
 			case OCULTARME -> {
 				ocultar(j, !oculto(j));
@@ -221,6 +226,9 @@ public final class Amigos {
 		if (ServerPlayNetworking.canSend(j, PermisosPayload.TYPE) && !m.equals(PERMISOS.put(yo, m))) {
 			ServerPlayNetworking.send(j, m);
 		}
+		if (p.que() == PideGentePayload.Que.FICHAS) {
+			MenuAmigos.alDia(j);
+		}
 	}
 
 	private static void hacer(ServerPlayer j, Amistades.Accion que, UUID quien) {
@@ -249,7 +257,7 @@ public final class Amigos {
 		return new GentePayload(oculto(j), l, busca, hallados);
 	}
 
-	private static Trato trato(UUID id, Set<UUID> suyos, Set<UUID> enviadas, Set<UUID> recibidas) {
+	static Trato trato(UUID id, Set<UUID> suyos, Set<UUID> enviadas, Set<UUID> recibidas) {
 		return suyos.contains(id) ? Trato.MUTUO : recibidas.contains(id) ? Trato.TE_ANADIO : enviadas.contains(id) ? Trato.ESPERA : Trato.NADA;
 	}
 

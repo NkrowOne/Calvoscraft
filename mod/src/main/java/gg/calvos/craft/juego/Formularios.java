@@ -32,7 +32,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.Input;
@@ -120,7 +119,7 @@ public final class Formularios {
 	static {
 		String[][] ordenes = {
 			{"parcela permisos retirar", "ui/cancel"}, {"parcela permisos dar", "ui/color_plus"}, {"parcela permisos", "items/door_wood"}, {"amigos aceptar", "ui/confirm"}, {"amigos rechazar", "ui/cancel"}, {"amigos cancelar", "ui/cancel"}, {"amigos quitar", "ui/cancel"}, {"amigos añadir", "ui/color_plus"}, {"amigos mapa", "items/map_filled"}, {"amigos esconder", "items/map_filled"}, {"amigos ubicacion", "items/map_filled"}, {"amigos seguir", "items/compass_item"}, {"juegos invitar", "ui/calvos/figura-juegos"}, {"parcela ir", "ui/calvos/figura-parcela"}, {"parcela ver", "ui/calvos/figura-parcela"}, {"parcela dejar", "ui/icon_trash"}, {"parcela restaurar", "items/iron_shovel"},
-			{"parcela", "ui/calvos/figura-parcela"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "ui/calvos/figura-venta"}, {"baul", "ui/calvos/figura-baul"}, {"mochila", "ui/calvos/figura-perfil"}, {"sastreria", "ui/calvos/figura-sastreria"}, {"bazar", "ui/calvos/figura-bazar"}, {"pasaporte", "ui/calvos/figura-pasaporte"}, {"rango", "ui/calvos/figura-titulos"}, {"rumor", "ui/calvos/figura-descubre"}, {"instrumentos", "ui/calvos/figura-instrumentos"}, {"comida", "ui/calvos/figura-comida"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "ui/calvos/figura-mapa-correo"}, {"paquetes", "ui/calvos/figura-paquetes"}, {"ciudad", "ui/calvos/figura-viaje"}, {"salvaje", "ui/calvos/figura-salvaje"}, {"mercado", "ui/calvos/figura-mercado"}, {"armeria", "ui/calvos/figura-armeria"}, {"arsenal", "ui/calvos/figura-arsenal"}, {"taller", "ui/calvos/figura-taller"}, {"fiesta", "ui/calvos/figura-fiesta"},
+			{"parcela", "ui/calvos/figura-parcela"}, {"inmobiliaria retirar", "ui/cancel"}, {"inmobiliaria", "ui/calvos/figura-venta"}, {"baul", "ui/calvos/figura-baul"}, {"mochila", "ui/calvos/figura-perfil"}, {"sastreria", "ui/calvos/figura-sastreria"}, {"bazar", "ui/calvos/figura-bazar"}, {"pasaporte", "ui/calvos/figura-pasaporte"}, {"rango", "ui/calvos/figura-titulos"}, {"rumor", "ui/calvos/figura-descubre"}, {"instrumentos cancion 0", "ui/calvos/figura-instrumentos"}, {"instrumentos cancion -1", "ui/calvos/icono_volver"}, {"instrumentos cancion", "ui/calvos/figura-musica"}, {"instrumentos", "ui/calvos/figura-instrumentos"}, {"comida", "ui/calvos/figura-comida"}, {"paquetes recoger", "blocks/chest_front"}, {"paquetes envios", "ui/calvos/figura-mapa-correo"}, {"paquetes", "ui/calvos/figura-paquetes"}, {"ciudad", "ui/calvos/figura-viaje"}, {"salvaje", "ui/calvos/figura-salvaje"}, {"mercado", "ui/calvos/figura-mercado"}, {"armeria", "ui/calvos/figura-armeria"}, {"arsenal", "ui/calvos/figura-arsenal"}, {"taller", "ui/calvos/figura-taller"}, {"fiesta", "ui/calvos/figura-fiesta"},
 			{"calvomatica premios", "ui/calvos/figura-coleccion"}, {"calvomatica auras", "ui/calvos/figura-auras"}, {"calvomatica aura", "ui/calvos/figura-auras"}, {"calvomatica ayuda", "ui/calvos/figura-ayuda"}, {"calvomatica", "ui/calvos/figura-calvomatica"},
 			{"juegos titulo", "ui/calvos/figura-titulos"}, {"juegos salir", "ui/cancel"}, {"juegos guardia", "ui/calvos/juego_guardia"}, {"juegos", "ui/calvos/figura-juegos"},
 			{"casino girar", "ui/calvos/icono_tirada"}, {"casino", "ui/calvos/figura-ruleta"}, {"monedas", "ui/calvos/figura-monedas"}, {"misiones", "ui/calvos/figura-vecinos"}, {"perfil coleccion", "ui/calvos/figura-coleccion"}, {"perfil progresos", "ui/calvos/figura-progresos"}, {"perfil", "ui/calvos/figura-perfil"}, {"sethome", "ui/calvos/figura-cama"}, {"home", "ui/calvos/figura-cama"}, {"menu", "ui/calvos/figura-ivy"}, {"ivy", "ui/calvos/figura-ivy"}, {"creativo", "items/diamond_pickaxe"}, {"admin", "ui/op"},
@@ -149,6 +148,7 @@ public final class Formularios {
 		leer("/calvoscraft/iconos_bedrock.json", IMAGENES);
 		leer("/calvoscraft/iconos_gorros.json", IMAGENES);
 		leer("/calvoscraft/iconos_muebles.json", IMAGENES);
+		leer("/calvoscraft/iconos_auras.json", IMAGENES);
 		leer("/calvoscraft/iconos_obras.json", IMAGENES);
 		for (String disco : List.of("cat", "blocks", "otherside", "far", "mall", "chirp")) {
 			IMAGENES.put("music_disc_" + disco, "items/record_" + disco);
@@ -156,6 +156,9 @@ public final class Formularios {
 		IMAGENES.put("player_head", "ui/icon_steve");
 		for (String copa : List.of("atardecer", "marea", "menta", "rubi")) {
 			IMAGENES.put("calvoscraft:fiesta/copa_" + copa, "ui/calvos/copa-" + copa);
+		}
+		for (String cosa : List.of("cana", "vino", "sidra", "ron", "whisky", "orujo", "aceitunas", "bravas", "croquetas", "tortilla", "agua")) {
+			IMAGENES.put("calvoscraft:barra/" + cosa, "ui/calvos/barra-" + cosa);
 		}
 		for (String plano : List.of("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo")) {
 			IMAGENES.put("calvoscraft:fiesta/" + plano, "ui/calvos/fiesta-" + plano.replace('_', '-'));
@@ -176,7 +179,7 @@ public final class Formularios {
 		for (int c = 1; c <= CarreraCerdos.CERDOS.size(); c++) {
 			IMAGENES.put("calvoscraft:cerdo_" + c, "ui/calvos/cerdo_" + c);
 		}
-		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery")) {
+		for (String mod : List.of("tsadecorations", "polydecorations", "casa", "farmersdelight", "polychess", "brewery", "dnt", "mns", "nullscape")) {
 			leer("/resourcepacks/servidor/data/" + mod + "/lang/es_es.json", NOMBRES);
 		}
 	}
@@ -331,6 +334,10 @@ public final class Formularios {
 		escribir(quien, Bedrock.tactil(c), Style.EMPTY, boton, s);
 		// El punto medio sale en Bedrock como una raya descolocada, y con el redondo el juego cambia la letra del texto entero.
 		return SUELTO.matcher(s.toString().strip()).replaceAll("$1").replace(" · ", " - ").replace('•', '-');
+	}
+
+	static String texto(UUID quien, Component c) {
+		return texto(quien, c, false);
 	}
 
 	static String texto(ServerPlayer j, Component c) {
@@ -536,12 +543,27 @@ public final class Formularios {
 		}
 	}
 
+	/** La que se está enviando, si ya se sabe cuál es ({@link Camino}); si no, es una suelta. */
+	private static Camino.Paso suya;
+
+	/** Lo que se envíe mientras tanto es esa ventana. */
+	static void de(Camino.Paso paso, Runnable enviar) {
+		Camino.Paso antes = suya;
+		suya = paso;
+		try {
+			enviar.run();
+		} finally {
+			suya = antes;
+		}
+	}
+
 	/** Con el título ya escrito, y en él cómo hay que dibujarla: ver {@link Aspecto}. */
 	static void lista(ServerPlayer j, String titulo, String texto, List<Boton> botones, BooleanSupplier vale, Runnable alCerrar) {
+		Camino.Paso paso = suya != null ? suya : Camino.ventana(j, titulo, q -> lista(q, titulo, texto, botones, vale, alCerrar));
 		UUID id = j.getUUID();
 		Object este = abierto(id);
 		List<String[]> l = botones.stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
-		IntConsumer alContestar = n -> contestado(id, este, q -> {
+		IntConsumer alContestar = n -> contestado(id, este, paso, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
 				botones.get(n).accion.run();
 			} else if (n < 0) {
@@ -554,13 +576,13 @@ public final class Formularios {
 	}
 
 	/** La respuesta llega por el hilo de Geyser: se atiende en el del juego. */
-	private static void contestado(UUID id, Object cual, Consumer<ServerPlayer> accion) {
+	private static void contestado(UUID id, Object cual, Camino.Paso paso, Consumer<ServerPlayer> accion) {
 		var servidor = CalvosCraft.servidor();
 		servidor.execute(() -> {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(id);
 			if (ABIERTOS.remove(id, cual) && j != null) {
 				QUIETO.put(id, servidor.getTickCount() + AL_CERRAR);
-				accion.accept(j);
+				Camino.en(j, paso, () -> accion.accept(j));
 			}
 		});
 	}
@@ -568,7 +590,7 @@ public final class Formularios {
 	// ---- De las ventanas ----
 
 	/** La misma ventana de {@link Ventanas#abrir}, con sus mismos botones y órdenes. */
-	static void ventana(ServerPlayer j, Component titulo, boolean cerrable, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida) {
+	static void ventana(ServerPlayer j, Camino.Paso paso, Component titulo, boolean cerrable, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida) {
 		StringBuilder s = new StringBuilder();
 		for (DialogBody c : cuerpo) {
 			String parte = switch (c) {
@@ -581,7 +603,7 @@ public final class Formularios {
 			}
 		}
 		Runnable otraVez = cerrable ? () -> {
-		} : () -> ventana(j, titulo, false, cuerpo, campos, botones, salida);
+		} : () -> ventana(j, paso, titulo, false, cuerpo, campos, botones, salida);
 		List<ActionButton> todos = new ArrayList<>(botones);
 		// «Cerrar» sobra: Bedrock ya pone su aspa. «Volver» sí lleva a algún sitio.
 		if (salida != null && salida.action().isPresent()) {
@@ -590,17 +612,18 @@ public final class Formularios {
 		todos.removeIf(b -> sinColor(texto(j, b.button().label())).isBlank() || direccion(b).equals(CalvosEnlaces.MODPACK));
 		List<ActionButton> escriben = campos.isEmpty() ? List.of() : todos.stream().filter(Formularios::escribe).toList();
 		if (todos.size() == 1 && escriben.size() == 1) {
-			rellenar(j, titulo, titulo, s.toString(), campos, escriben.getFirst(), otraVez);
+			// Aquí Bedrock no deja poner más botones: el aspa es su única salida, y lleva a la ventana de la que se viene.
+			rellenar(j, paso, titulo, titulo, s.toString(), campos, escriben.getFirst(), cerrable ? () -> Camino.volver(j, paso) : otraVez);
 			return;
 		}
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
 				(Ventanas.avisa(b) ? "§c§l! §r" : "") + rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
-				escriben.contains(b) ? () -> rellenar(j, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
+				escriben.contains(b) ? () -> rellenar(j, paso, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, paso, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}
-		lista(j, titulo, s + "\n", l, () -> true, otraVez);
+		de(paso, () -> lista(j, titulo, s + "\n", l, () -> true, otraVez));
 	}
 
 	/** En las tablas de dos columnas, el valor va detrás de dos puntos: «Tres diamantes: 1000». En las demás, la primera línea dice qué es cada cosa. */
@@ -616,11 +639,11 @@ public final class Formularios {
 	}
 
 	/** @param de el título de la ventana de la que sale */
-	private static void rellenar(ServerPlayer j, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
+	private static void rellenar(ServerPlayer j, Camino.Paso paso, Component de, Component titulo, String texto, List<Input> campos, ActionButton b, Runnable alCerrar) {
 		UUID id = j.getUUID();
 		Object este = abierto(id);
 		List<String> nombres = campos.stream().map(c -> c.control() instanceof TextInput t ? texto(j, t.label()) + (String.valueOf(t.label().getStyle().getInsertion()).contains("secreta") ? "\n§7Bedrock no oculta lo que escribes: comprueba que nadie mira tu pantalla." : "") : c.key()).toList();
-		Consumer<List<String>> alContestar = escrito -> contestado(id, este, q -> {
+		Consumer<List<String>> alContestar = escrito -> contestado(id, este, paso, q -> {
 			if (escrito == null) {
 				alCerrar.run();
 				return;
@@ -689,15 +712,20 @@ public final class Formularios {
 		return escrita == null || b.button().label().getString().equals("Volver") ? null : escrita.startsWith("/") ? escrita.substring(1) : escrita;
 	}
 
+	/** Desde un formulario no se puede abrir el navegador: se dice qué hay que escribir en él. */
+	private static void enlace(ServerPlayer j, Component titulo, String web) {
+		Camino.Paso paso = Camino.ventana(j, titulo.getString(), q -> enlace(q, titulo, web));
+		Boton sale = new Boton(paso.vuelve() ? "Volver" : "Cerrar", null, () -> Camino.volver(j, paso));
+		de(paso, () -> lista(j, titulo, "§fEscribe esta dirección en tu navegador:\n\n§l" + web + "\n", List.of(sale), () -> true, () -> {
+		}));
+	}
+
 	/** Lo mismo que haría Minecraft al pulsarlo. */
 	static void hacer(ServerPlayer j, ActionButton b, Map<String, Action.ValueGetter> valores) {
 		switch (b.action().flatMap(a -> a.createAction(valores)).orElse(null)) {
-			case ClickEvent.RunCommand c -> j.connection.handleChatCommand(new ServerboundChatCommandPacket(c.command().startsWith("/") ? c.command().substring(1) : c.command()));
+			case ClickEvent.RunCommand c -> Camino.ejecutar(j, c.command());
 			case ClickEvent.Custom c -> Acceso.pulsar(j, c.id(), c.payload().orElse(null));
-			// Desde un formulario no se puede abrir el navegador.
-			case ClickEvent.OpenUrl u -> lista(j, b.button().label(), "§fEscribe esta dirección en tu navegador:\n\n§l" + u.uri().toString().replaceFirst("^https?://", "") + "\n", List.of(new Boton("Cerrar", null, () -> {
-			})), () -> true, () -> {
-			});
+			case ClickEvent.OpenUrl u -> enlace(j, b.button().label(), u.uri().toString().replaceFirst("^https?://", ""));
 			case null, default -> {
 			}
 		}

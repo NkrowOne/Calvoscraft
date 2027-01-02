@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -8,9 +9,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,7 +30,7 @@ public final class Viajes {
 	private static final int REPETIR = 15 * 20;
 
 	/** @param con con quién se reúne, si es una petición aceptada; si no, null */
-	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con) {
+	private record Espera(Vec3 sitio, float vida, int cuando, Runnable salida, Acuerdo con, EnCubos cubos) {
 	}
 
 	/** Una petición de teletransporte aceptada. Según cuál sea, viaja quien la pidió o quien la aceptó. */
@@ -62,14 +63,29 @@ public final class Viajes {
 			decir(j, "&cEstás en combate: no puedes viajar");
 			cancelado(j, con, "está en combate");
 		} else if (Proteccion.ciudad(j) || Proteccion.libre(j) || j.isSpectator()) {
-			salida.run();
+			viajar(j, salida);
 		} else {
 			decir(j, "&fNo te muevas: viajas en &e5");
-			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con), antes = ESPERAS.put(j.getUUID(), nueva);
+			Espera antes = ESPERAS.remove(j.getUUID());
+			if (antes != null) {
+				antes.cubos.cancela();
+			}
+			Espera nueva = new Espera(j.position(), j.getHealth(), ahora() + QUIETO, salida, con, EnCubos.espera(j, QUIETO));
+			ESPERAS.put(j.getUUID(), nueva);
 			if (antes != null && (con == null || !con.equals(antes.con))) {
 				cancelado(j, antes.con, DESTINO);
 			}
 			contar(j, nueva, QUIETO / 20);
+		}
+	}
+
+	private static void viajar(ServerPlayer j, Runnable salida) {
+		ServerLevel nivel = (ServerLevel) j.level();
+		Vec3 desde = j.position();
+		salida.run();
+		// Algunos destinos se preparan en segundo plano: esos lo animan al llegar (Salvaje, ViajeTumba).
+		if (j.level() != nivel || j.position().distanceToSqr(desde) > 1) {
+			EnCubos.viaja(j, nivel, desde);
 		}
 	}
 
@@ -189,6 +205,7 @@ public final class Viajes {
 			ServerPlayer j = servidor.getPlayerList().getPlayer(e.getKey());
 			if (j == null || !j.isAlive()) {
 				i.remove();
+				v.cubos.cancela();
 				continue;
 			}
 			String[] impide = Combate.enCombate(j) ? new String[] {"estás en combate", "está en combate"}
@@ -196,6 +213,7 @@ public final class Viajes {
 				: j.position().distanceToSqr(v.sitio) > 0.6 ? new String[] {"te has movido", "se ha movido"} : null;
 			if (impide != null) {
 				i.remove();
+				v.cubos.cancela();
 				decir(j, "&cViaje cancelado: " + impide[0]);
 				cancelado(j, v.con, impide[1]);
 				continue;
@@ -203,13 +221,16 @@ public final class Viajes {
 			int faltan = v.cuando - ahora();
 			if (faltan <= 0) {
 				i.remove();
-				v.salida.run();
+				viajar(j, v.salida);
 				llega(j, v.con);
 				return; // La salida puede haber apuntado otra espera.
 			}
+			if (faltan == EnCubos.SUBE) {
+				v.cubos.sale();
+			}
 			if (faltan % 20 == 0) {
 				decir(j, "&fNo te muevas: viajas en &e" + faltan / 20);
-				j.level().playSound(null, j.blockPosition(), SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.4F, 1.4F);
+				EnCubos.sonar(j, SoundEvents.NOTE_BLOCK_HAT.value(), 0.4F, 1.4F);
 				contar(j, v, faltan / 20);
 			}
 		}
@@ -220,6 +241,7 @@ public final class Viajes {
 		Espera v = ESPERAS.remove(j.getUUID());
 		AVISADOS.remove(j.getUUID());
 		if (v != null) {
+			v.cubos.cancela();
 			cancelado(j, v.con, porque);
 		}
 	}

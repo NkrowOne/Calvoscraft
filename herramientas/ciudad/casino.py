@@ -252,6 +252,7 @@ for u in range(28, 39):
             L.pon(u, y, 409, TABLA if y == P + 1 else VIGA("y") if u % 5 == 3 else ORO if y == P + 6 else "air" if y in (P + 2, P + 4) else "dark_oak_slab[type=top]")
     if u % 2 and u < 38:
         L.pon(u, P + 1, 404, "mangrove_slab[type=bottom]")
+meta["barra"] = {"x": 32.5, "y": P + 1.5, "z": 406.5, "giro": 180}  # quien atiende, entre dos taburetes (Barra.java)
 for z in (405, 406):
     L.pon(28, P + 1, z, VIGA("y"))
     L.pon(28, P + 2, z, "polished_blackstone_slab[type=bottom]")

@@ -70,6 +70,8 @@ public final class Misiones {
 		String grito, bicho, bloque, trampa, acosan;
 		/** Cómo se llama lo que se recoge y lo que hay que esquivar: «una nota», «notas», «un yunque», «yunques». */
 		String uno, varios, malo, malos;
+		/** El vecino que propone la prueba, si no es quien encarga la misión, y lo que dice. */
+		String avisa, cuenta;
 		double talla;
 		/** «tramos» dice cómo ir a cada uno de los «sitios» de una carrera. */
 		List<String> opciones, sitios, tramos;
@@ -88,7 +90,7 @@ public final class Misiones {
 			return !this.accion() && (this.segundos > 0 || this.acosan != null);
 		}
 
-		/** Si es una prueba de acción: empieza al llegar al sitio y lleva su propio tiempo. */
+		/** Si es una prueba de acción: empieza al hablar con un vecino y aceptarla, y lleva su propio tiempo. */
 		boolean accion() {
 			return Lance.TIPOS.contains(this.tipo);
 		}
@@ -172,8 +174,6 @@ public final class Misiones {
 		int visto = -1;
 		Vec3 sitio;
 		boolean lista;
-		/** Ha pedido empezar un encargo con perseguidores: falta que acepte la tarjeta que lo explica. */
-		boolean citado;
 	}
 
 	private static final JsonObject DATOS = Boceto.json("misiones.json");
@@ -206,7 +206,8 @@ public final class Misiones {
 			}
 		}
 		for (Paso p : c.pasos) {
-			if (Stream.of(p.bicho, p.acosan).anyMatch(b -> b != null && !Bicho.existe(b)) || p.accion() && (p.grito == null || p.n == 0) || !Lance.nombrada(p) || p.acosan != null && p.cuantos == 0) {
+			if (Stream.of(p.bicho, p.acosan).anyMatch(b -> b != null && !Bicho.existe(b)) || p.accion() && (p.grito == null || p.n == 0) || !Lance.nombrada(p) || p.acosan != null && p.cuantos == 0
+				|| (p.avisa == null) != (p.cuenta == null) || p.avisa != null && !HISTORIAS.containsKey(p.avisa)) {
 				CalvosCraft.LOG.error("A la misión «{}» de {} le falta un dato para «{}»", c.titulo, quien, p.que);
 			}
 			List<String> sitios = p.sitios != null ? p.sitios : p.sitio != null ? List.of(p.sitio) : List.of();
@@ -424,6 +425,9 @@ public final class Misiones {
 		if (p == null) {
 			return marcha(j).lista ? v : null;
 		}
+		if (p.accion()) {
+			return Lance.de(j) == null ? Lance.quien(j, p) : null;
+		}
 		return p.es("adivina") || parado(j) ? v : p.es("habla") ? p.con : null;
 	}
 
@@ -500,8 +504,11 @@ public final class Misiones {
 			Serie.avisado(j.getUUID());
 		}
 		empezarPaso(j);
+		Paso p = paso(j.getUUID());
 		if (parado(j)) {
 			correr(j);
+		} else if (p != null && p.accion() && p.avisa == null) { // Ya está hablando con quien se la propone.
+			Lance.ofrecer(j, p);
 		}
 		sonar(j, SoundEvents.VILLAGER_YES, 0.5F, 1.2F);
 		junto(j, m.quien, "aplaude");
@@ -512,9 +519,7 @@ public final class Misiones {
 	static void correr(ServerPlayer j) {
 		Paso p = paso(j.getUUID());
 		if (p != null && p.acosan != null) {
-			marcha(j).citado = true;
-			Lance.olvidar(j);
-			Seguimiento.avisar(j);
+			Lance.ofrecer(j, p);
 			return;
 		}
 		arrancar(j);
@@ -548,9 +553,13 @@ public final class Misiones {
 		Seguimiento.avisar(j);
 	}
 
+	/** El encargo con perseguidores se ha cancelado: no corre hasta que se acepte otra vez. */
+	static void parar(ServerPlayer j) {
+		marcha(j).limite = 0;
+	}
+
 	static void fallar(ServerPlayer j, String motivo) {
 		marcha(j).limite = 0;
-		marcha(j).citado = false;
 		Lance.salir(j.getUUID());
 		sonar(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F, 0.7F);
 		avisar(j, "&c" + motivo + " &fHabla con " + corto(activa(j.getUUID())) + " para volver a intentarlo");
@@ -558,11 +567,14 @@ public final class Misiones {
 	}
 
 	private static void hecho(ServerPlayer j) {
+		Paso antes = paso(j.getUUID());
 		Parcelas.cambiar(j.getUUID(), c -> c.paso++);
 		empezarPaso(j);
 		Paso p = paso(j.getUUID());
 		if (p != null && p.acosan != null && p.segundos == 0) {
 			correr(j); // El reparto sigue sin volver a por el encargo, en cuanto acepte.
+		} else if (p != null && p.accion() && antes.es("habla") && antes.con.equals(Lance.quien(j, p))) {
+			Lance.ofrecer(j, p);
 		}
 		sonar(j, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7F, 1.1F);
 	}
@@ -623,6 +635,14 @@ public final class Misiones {
 			return null;
 		}
 		Paso p = paso(id);
+		if (p != null && quien.equals(conQuien(j)) && (p.accion() || p.acosan != null && parado(j))) {
+			if (p.accion()) {
+				Lance.ofrecer(j, p);
+			} else {
+				correr(j);
+			}
+			return p.cuenta != null ? p.cuenta : enMarcha(id).capitulo.pide;
+		}
 		if (p != null && p.es("habla") && quien.equals(p.con)) {
 			if (parado(j)) {
 				avisar(j, "&fHabla primero con " + corto(v) + " para empezar");
@@ -837,7 +857,7 @@ public final class Misiones {
 		Marcha m = marcha(j);
 		if (p.conPrisa()) {
 			if (m.limite == 0) {
-				if (m.citado) {
+				if (p.acosan != null) {
 					Lance.mirar(j, p);
 				}
 				return;
@@ -910,7 +930,7 @@ public final class Misiones {
 	}
 
 	public static void salir(ServerPlayer j) {
-		Lance.salir(j.getUUID());
+		Lance.desconecta(j.getUUID());
 		if (MARCHAS.remove(j.getUUID()) != null && activa(j.getUUID()) != null) {
 			Parcelas.cambiar(j.getUUID(), c -> { });
 		}

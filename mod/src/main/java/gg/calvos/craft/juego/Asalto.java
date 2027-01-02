@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * El asalto: los sábados a las 22:00 se convoca al Rey Creeper para todos los conectados. Es la única vez que sale en la semana.
- * Tiene un premio aparte, una vez por semana, que no cuenta para el tope diario de los juegos: uno por participar y otro, mayor, si se vence al rey.
+ * Tiene un premio aparte, una vez por semana, que no cuenta para el tope diario de los juegos: uno por participar y otro, mayor, si se vence al rey. Además de las monedas hay objetos (ver {@link Botin}).
  */
 final class Asalto {
 	private static final DayOfWeek DIA = DayOfWeek.SATURDAY;
@@ -78,7 +78,7 @@ final class Asalto {
 
 	/** Lo que se lee en los anuncios. */
 	static String premio() {
-		return "&fParticipa y gana &e¤" + PARTICIPAR + "&f; si vencéis al rey, &e¤" + GANAR + " &fpara cada uno.";
+		return "&fParticipa y gana &e¤" + PARTICIPAR + " &fy objetos; si vencéis al rey, &e¤" + GANAR + "&f, más objetos y quizá una &epieza exclusiva&f.";
 	}
 
 	/** Lo que se lee en el menú de los juegos. */

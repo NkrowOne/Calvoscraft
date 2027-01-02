@@ -18,6 +18,9 @@ HOJA = RES / "textures/gui/recipiente"
 #: Las escalas de la interfaz que tienen casilla propia, los píxeles por punto de lo demás y cuánto más grande se dibuja antes de reducirlo.
 ESCALAS, P, SS = range(2, 9), 8, 6
 RADIO = 3.2
+#: Los cuadros de la corona en assets/calvoscraft-logo.png: dónde empieza cada columna y cada fila.
+CORONA_X = (421, 428, 437, 445, 453, 462, 470, 479, 488, 497, 505, 514, 522, 530, 540, 547)
+CORONA_Y = (0, 8, 16, 25, 34, 43, 52, 61, 68, 72)
 
 
 def guardar(im, nombre, suave=True):
@@ -50,9 +53,10 @@ def casilla(s):
     im[..., :3] = np.round(luz[:, None, None] * 255)
     im[..., 3] = np.asarray(dentro)
     guardar(Image.fromarray(im, "RGBA"), f"casilla_{s}", False)
-    t = max(1, round(s * 0.5))
-    anillo = ImageChops.subtract(dentro, redondo(lado, a + t, a + t, b - t, b - t, RADIO * s - t))
-    guardar(Image.merge("RGBA", [Image.new("L", (lado, lado), 255)] * 3 + [anillo]), f"filo_{s}", False)
+    # El hilo es el filo del modo creativo, más fino: lo mismo que Pintor.hilo().
+    for nombre, t in (("filo", max(1, round(s * 0.5))), ("hilo", max(1, s // 3))):
+        anillo = ImageChops.subtract(dentro, redondo(lado, a + t, a + t, b - t, b - t, RADIO * s - t))
+        guardar(Image.merge("RGBA", [Image.new("L", (lado, lado), 255)] * 3 + [anillo]), f"{nombre}_{s}", False)
 
 
 class Hoja:
@@ -176,6 +180,15 @@ def libro():
     for q in (-1, 1):
         h.forma([(6 + 0.35 * q, 3.0), (6 + 2.6 * q, 1.9), (6 + 5.2 * q, 2.2), (6 + 5.2 * q, 9.3), (6 + 2.6 * q, 9.0), (6 + 0.35 * q, 10.1)], BLANCO, 0.25)
     h.quitar(lambda d, k: [d.line(((6 + q * 1.7) * k, (y + 0.25) * k, (6 + q * 3.9) * k, (y - 0.15) * k), fill=150, width=round(0.7 * k)) for q in (-1, 1) for y in (4.7, 6.6)])
+    return h.lista()
+
+
+def coleccion():
+    """El botón de «Mi colección»: un sombrero de copa, el que asoma por su cofre."""
+    h = Hoja(12, 12)
+    h.forma([(2.9, 1.3), (9.1, 1.3), (8.6, 9.2), (3.4, 9.2)], BLANCO, 0.3)
+    h.quitar(lambda d, k: d.rectangle((2 * k, 6.1 * k, 10 * k, 7.3 * k), fill=150))
+    h.caja(0.7, 8.5, 10.6, 2.2, 1.1, BLANCO)
     return h.lista()
 
 
@@ -390,11 +403,26 @@ def vapor():
     return h.lista()
 
 
+def corona():
+    """La del logotipo de CalvosCraft, a un punto por cuadro, como los iconos de Minecraft: 16 × 16. Con una fila más en el cuerpo, para que pese lo mismo que ellos."""
+    logo = np.asarray(Image.open(RES.parents[5] / "assets/calvoscraft-logo.png").convert("RGBA"))
+    filas = []
+    for a, b in zip(CORONA_Y, CORONA_Y[1:]):
+        y = (a + b) // 2
+        fila = [np.median(logo[max(0, y - 1):y + 2, x - 1:x + 2].reshape(-1, 4), 0) for x in ((c + d) // 2 for c, d in zip(CORONA_X, CORONA_X[1:]))]
+        filas.append([(*p[:3], 255) if p[3] > 128 else (0, 0, 0, 0) for p in fila])
+    filas.insert(5, filas[5])
+    im = np.zeros((16, 16, 4), "uint8")
+    im[3:3 + len(filas), :15] = filas
+    return Image.fromarray(im, "RGBA")
+
+
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, coleccion, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor):
         guardar(f(), f.__name__)
+    guardar(corona(), "corona", False)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:
         (RES / f"font/lista/gruesa_21_{round(e * 2)}.json").write_text(json.dumps({"providers": [

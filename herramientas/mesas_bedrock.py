@@ -66,7 +66,7 @@ def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, 
     marco = lambda ancho, dentro, **mas: {"size": [ancho, todo], "controls": [{"fondo": imagen(f"{V}lisa_{tema}", "100%", "100%", controls=[{"dentro": {"type": "panel", "size": ["100% - 4px", "100% - 4px"], "layer": 1, "controls": dentro}}])}], **mas}
     fila = []
     if pestanas:
-        fila.append({f"pestanas@{pestanas}": {"size": [31, todo], "layer": 1}})
+        fila.append({f"pestanas@{pestanas}": {"size": [31, todo], "layer": 1, **{f"$calvos_{n[7:]}": f"{V}{n}_{tema}" for n in LADOS_PESTANA if n.startswith("TabLeft")}}})
     if libro:
         abre = {} if siempre else {"bindings": [{"binding_type": "global", "binding_name": "(not #is_left_tab_inventory)", "binding_name_override": "#visible"}]}
         fila += [{"libro@common.root_panel": {**marco(LIBRO, [libro]), **abre, "layer": 2}}]
@@ -75,6 +75,26 @@ def mesa(tema, figura, titulo, cuerpo, alto, c=LADO, pestanas=None, libro=None, 
         {"cuerpo": {"type": "panel", "size": [ancho, alto], "layer": 1, **en("top_left", 5, 26), "controls": cuerpo}},
         {"inventario": {**abajo, **en("bottom_left")}}]), "layer": 2}})
     return {"type": "stack_panel", "orientation": "horizontal", "size": ["100%c", todo], "controls": fila}
+
+
+#: Los temas de las ventanas con pestañas, y los dibujos de las del lado y de las de arriba, que hace generar_contenedores_bedrock.py para cada uno.
+CON_PESTANAS = ("azul", "acero", "bronce")
+LADOS_PESTANA = [f"Tab{lado}{cual}{sitio}{encima}" for lado, sitios in (("Left", ("", "TopMost", "BottomMost")), ("Top", ("", "RightMost"))) for cual, encima in (("Front", ""), ("Back", ""), ("Back", "Hover")) for sitio in sitios]
+
+
+def de_pestanas(lado, sitio="", tema=None):
+    """Los dibujos de una pestaña. Sin tema, los que diga la ventana donde está: el libro de recetas es el mismo en el inventario y en la mesa de trabajo, que son de otro color."""
+    cual = lambda n: f"{V}Tab{lado}{n.format(sitio)}_{tema}" if tema else f"$calvos_{n.format(sitio)}"
+    delante, detras, encima = cual("Front{}"), cual("Back{}"), cual("Back{}Hover")
+    return {"$checked_default_image": delante, "$checked_hover_image": delante, "$checked_locked_image": delante, "$checked_locked_hover_image": delante,
+            "$unchecked_default_image": detras, "$unchecked_hover_image": encima, "$unchecked_locked_image": detras, "$unchecked_locked_hover_image": detras}
+
+
+def pestanas_del_lado():
+    """Lo que se cambia en los dos libros, el de fabricar y el del horno. Las de los extremos dejan de elegir solas el dibujo de serie."""
+    sitios = ("", "TopMost", "BottomMost")
+    serie = {f"$calvos_{n.format(s)}|default": f"textures/ui/TabLeft{n.format(s)}" for n in ("Front{}", "Back{}", "Back{}Hover") for s in sitios}
+    return {"left_tab": {**serie, **de_pestanas("Left")}, "search_tab": {"$is_top_most_tab": False, **de_pestanas("Left", "TopMost")}, "inventory_tab": {"$is_bottom_most_tab": False, **de_pestanas("Left", "BottomMost")}}
 
 
 def mano(c):
@@ -364,8 +384,9 @@ def moviles():
         "enchanting_book_contents_panel/player_level_label": {"ignored": True}, "enchanting_book_contents_panel/level_label": {**en("bottom_left", 27, 7)}})
     # El nombre de la pestaña del libro, para que quepa entero junto al botón de «solo lo que puedo hacer».
     d["inventory_screen"] = {"creative_label": {"font_scale_factor": 0.8}}
-    d["furnace_screen"] = {"tab_label": {"font_scale_factor": 0.8}}
+    d["furnace_screen"] = {"tab_label": {"font_scale_factor": 0.8}, "top_tab": de_pestanas("Top", "", "bronce"), "search_tab": {"$is_right_most_tab": False, **de_pestanas("Top", "RightMost", "bronce")}}
     todo = "recipe_inventory_screen_content_pocket"
     d["inventory_screen_pocket"] = {todo: pone("$calvos_ventana"), f"{todo}/base_panel/root_panel": {"ignored": True}, f"{todo}/base_panel/hotbar_and_panels": {"ignored": True}, f"{todo}/flying_item_renderer": {"layer": 40},
-                                    "crafting_screen_pocket": {"$calvos_ventana": "pocket_containers.calvos_mesa"}, "inventory_screen_pocket": {"$calvos_ventana": "pocket_containers.calvos_propio"}}
+                                    "crafting_screen_pocket": {"$calvos_ventana": "pocket_containers.calvos_mesa"}, "inventory_screen_pocket": {"$calvos_ventana": "pocket_containers.calvos_propio"}, **pestanas_del_lado()}
+    d["furnace_screen_pocket"].update(pestanas_del_lado())
     return d

@@ -58,6 +58,11 @@ public final class Puntos {
 		return w.getPurpose() == WaypointPurpose.DESTINATION;
 	}
 
+	/** La marca que guía al jugador, o null. */
+	static Waypoint destino() {
+		return todos().stream().filter(Puntos::esDestino).findFirst().orElse(null);
+	}
+
 	static void guardar(MinimapWorld m) {
 		try {
 			sesion().getWorldManagerIO().saveWorld(m);

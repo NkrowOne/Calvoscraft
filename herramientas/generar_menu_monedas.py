@@ -9,7 +9,7 @@ import math
 import numpy as np
 from PIL import Image, ImageFont
 
-from generar_menu_ivy import BLANCO, BRONCE, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, panel, piezas, velo, tono
+from generar_menu_ivy import BLANCO, BRONCE, CARTA, CARTA2, CLARO, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SUAVE, TINTA, TITULO, VERDE, Lienzo, moneda, piezas, velo, tono
 from generar_menu_misiones import DATOS, FINO, LETRAS as COMUNES, Hoja
 from retrato_ivy import Foto
 
@@ -50,12 +50,22 @@ def i_titulo(l, x, y):
         l.caja(x - 3.5, y + k, w, 1.1, 0.5, (124, 88, 184))
 
 
+def tarjeta(l, y, h):
+    """De lado a lado, como las de los demás menús: después del velo, del color de su panel."""
+    l.caja(5, y, 166, h, 6, CARTA2)
+    l.caja(5.8, y + 0.8, 164.4, h - 1.6, 5.2, CARTA)
+
+
 def obra():
     """La foto de la obra y, a su derecha, cómo va."""
     l = Lienzo(4, 34, 168, 93)
-    panel(l, 5, 34.5, 166, 90.5)
-    l.caja(8, 37.5, 78, 84.5, 4.4, (58, 84, 128))
-    l.caja(92, 105.4, 75.5, 15.4, 6, ORO2)
+    tarjeta(l, 34.5, 90.5)
+    # El cielo de la obra
+    l.caja(8, 37.5, 78, 84.5, 4.4, tono((88, 138, 202), (184, 214, 236), 38, 120))
+    for x, y, w in ((15, 46, 15), (58, 54, 19), (26, 66, 11)):
+        l.caja(x, y, w, 2.6, 1.3, (255, 255, 255, 96))
+        l.caja(x + w * 0.22, y - 2, w * 0.5, 3, 1.5, (255, 255, 255, 96))
+    l.caja(92, 105.4, 75.5, 15.4, 6, LINEA)
     l.caja(92.7, 106.1, 74.1, 14, 5.4, CARTA2)
     l.texto("Mis premios", 98, 115.4, 6.4, BLANCO)
     l.trazo([(160.4, 110.7), (162.8, 113.1), (160.4, 115.5)], 1.1, SUAVE)
@@ -65,7 +75,7 @@ def obra():
 def siguiente():
     """Debajo de los botones de aportar: qué premio es el próximo."""
     l = Lienzo(4, 156, 168, 38)
-    panel(l, 5, 157.6, 166, 35.4)
+    tarjeta(l, 157.6, 35.4)
     l.caja(12, 180.8, 152, 5, 2.5, BARRA_VACIA)
     return l.lista()
 
@@ -150,9 +160,10 @@ def aporte(elegido, x):
     """@param x lo que le falta a su columna para empezar en un píxel entero: así coincide con el contorno del modpack"""
     l = Lienzo(0, 0, 54, 16)
     l.caja(x, 0.4, 53, 14, 6.4, ORO if elegido else LINEA)
-    l.caja(x + 0.8, 1.2, 51.4, 12.4, 5.6, (58, 62, 74) if elegido else CARTA2)
-    moneda(l, x + 14.5, 7.4, 3.6)
-    return l.lista()
+    l.caja(x + 0.8, 1.2, 51.4, 12.4, 5.6, CARTA2)
+    f = Lienzo(0, 0, 54, 16)
+    moneda(f, x + 14.5, 7.4, 3.6)
+    return Image.alpha_composite(velo(l.lista()), f.lista())
 
 
 def main():

@@ -104,6 +104,11 @@ final class MenuMochila extends Botonera {
 		this.jugador.sendSystemMessage(Chat.vecino(Sastreria.QUIEN, frase));
 	}
 
+	@Override
+	protected void soltar() {
+		this.armado = null;
+	}
+
 	private void elegir(Mochila.Aspecto a) {
 		this.elegida = a;
 		this.armado = null;
@@ -113,7 +118,7 @@ final class MenuMochila extends Botonera {
 	@Override
 	protected void rellenar() {
 		Mochila.Aspecto a = this.elegida;
-		this.boton(0, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar(), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
+		this.boton(0, 3, 1, this.iconoSalir(), x -> this.salir(), 5, Toldo.PESTANAS, 46, Toldo.ALTO);
 		ItemStack vista = Mochila.crear(a);
 		if (this.dibujado) {
 			vista = con(new ItemStack(Items.PAPER), a.modelo() + "_vista");

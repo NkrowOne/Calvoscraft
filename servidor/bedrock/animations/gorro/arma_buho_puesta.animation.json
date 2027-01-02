@@ -1,1 +1,1 @@
-{"format_version":"1.8.0","animations":{"animation.calvoscraft.arma_buho.espalda":{"loop":true,"bones":{"gorro":{"position":[5.6,20.6,0.4]},"x":{"scale":0.36},"y":{"rotation":[0,360,0]},"z":{"rotation":[0,0,0]}}}}}
+{"format_version":"1.8.0","animations":{"animation.calvoscraft.arma_buho.espalda":{"loop":true,"bones":{"cuelga":{"position":[5.6,24.25,0.4]}}},"animation.calvoscraft.arma_buho.agachado":{"loop":true,"bones":{"cuelga":{"rotation":[-22.400000000000002,0,0]}}}}}

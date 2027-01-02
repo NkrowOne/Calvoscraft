@@ -57,6 +57,12 @@ public final class Maqueta {
 		return this;
 	}
 
+	/** Gira hacia quien la mira, también si está por encima o por debajo. */
+	public Maqueta deCara() {
+		this.java.setBillboardConstraints(Display.BillboardConstraints.CENTER);
+		return this;
+	}
+
 	public void ir(Vec3 p, float rumbo, float cabeceo) {
 		this.java.setPos(p);
 		this.java.setYRot(rumbo);

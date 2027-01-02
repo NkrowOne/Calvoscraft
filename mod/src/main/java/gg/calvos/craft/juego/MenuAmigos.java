@@ -15,13 +15,19 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.juego.Amistades.Accion;
 import gg.calvos.craft.juego.Amistades.Resultado;
 import gg.calvos.craft.juego.Ventanas.Cifra;
+import gg.calvos.craft.red.GentePayload.Trato;
+import gg.calvos.craft.red.ListaPayload.Lugar;
+import gg.calvos.craft.red.MisAmigosPayload;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
@@ -34,6 +40,10 @@ final class MenuAmigos {
 	/** Se ha pulsado en la ventana de los amigos, o en la ficha de uno: se vuelve a ella. */
 	static final String LISTA = "lista", FICHA = "ficha";
 	private static final int POR_PAGINA = 9, SOLICITUDES = 9, ENVIADAS = 4;
+	/** A cuántos que están en línea y aún no son amigos enseña la ventana del modpack. */
+	private static final int CERCA = 12;
+	/** Lo último que recibió la de cada uno: mientras está abierta, solo se manda lo que cambia. */
+	private static final Map<UUID, MisAmigosPayload> ENVIADO = new HashMap<>();
 
 	private static final Buscador.Uso A_QUIEN = Buscador.uso(new Buscador.Uso(
 		"amigos", ANADIR, "¿A quién quieres enviar una solicitud de amistad?", "/amigos añadir %s " + LISTA, MenuAmigos::posibles,
@@ -156,6 +166,10 @@ final class MenuAmigos {
 
 	static void abrir(ServerPlayer j, int pagina, String aviso) {
 		UUID yo = j.getUUID();
+		if (conVentana(j)) {
+			enviar(j, null, aviso);
+			return;
+		}
 		List<UUID> todos = Amistades.ordenados(yo), recibidas = List.copyOf(Amistades.recibidas(yo)), enviadas = List.copyOf(Amistades.enviadas(yo));
 		int paginas = Math.max(1, Math.ceilDiv(todos.size(), POR_PAGINA)), esta = Math.clamp(pagina, 1, paginas);
 		List<ActionButton> botones = new ArrayList<>(), otros = new ArrayList<>();
@@ -171,7 +185,7 @@ final class MenuAmigos {
 		if (!todos.isEmpty()) {
 			List<ActionButton> l = new ArrayList<>(todos.stream().skip((esta - 1L) * POR_PAGINA).limit(POR_PAGINA).map(id -> {
 				boolean esta2 = Amistades.enLinea(yo, id);
-				ActionButton b = persona(id, esta2 ? "&f" : "&7", esta2 ? Perfil.donde(j, id) : "Sin conexión");
+				ActionButton b = persona(id, esta2 ? "&f" : "&7", esta2 ? Perfil.donde(j, id) : ausente(id));
 				return esta2 ? Ventanas.con(b, "linea") : b;
 			}).toList());
 			if (paginas > 1) {
@@ -202,6 +216,68 @@ final class MenuAmigos {
 		return Ventanas.deJugador(n, color + n, "&7" + ayuda, Ventanas.CORTO, orden("/amigos ficha " + id));
 	}
 
+	/** Lo que se lee de quien no está: «Hace 3 horas». */
+	private static String ausente(UUID id) {
+		String t = Amistades.visto(id);
+		return t == null ? "Sin conexión" : Character.toUpperCase(t.charAt(0)) + t.substring(1);
+	}
+
+	// ---- La ventana del modpack ----
+
+	/** Si su juego trae la ventana que enseña a los amigos con su personaje (cliente/AmigosPropio.java). */
+	private static boolean conVentana(ServerPlayer j) {
+		return ServerPlayNetworking.canSend(j, MisAmigosPayload.TYPE);
+	}
+
+	static void olvidar(UUID id) {
+		ENVIADO.remove(id);
+	}
+
+	/** La abre o, si ya lo está, contesta en ella. @param quien a quién enseña, o null */
+	private static void enviar(ServerPlayer j, UUID quien, String aviso) {
+		MisAmigosPayload p = fichas(j, quien);
+		Camino.Paso paso = Camino.ventana(j, TITULO, q -> enviar(q, null, null));
+		ENVIADO.put(j.getUUID(), p);
+		if (j.containerMenu != j.inventoryMenu) {
+			j.closeContainer();
+		}
+		ServerPlayNetworking.send(j, new MisAmigosPayload(paso.numero, paso.vuelve(), quien, aviso == null ? "" : Texto.de(aviso).getString(), p.oculto(), p.fichas()));
+	}
+
+	/** Lo que haya cambiado desde la última vez: quién ha entrado, quién ha contestado, dónde está cada uno. */
+	static void alDia(ServerPlayer j) {
+		if (conVentana(j)) {
+			MisAmigosPayload p = fichas(j, null);
+			if (!p.equals(ENVIADO.put(j.getUUID(), p))) {
+				ServerPlayNetworking.send(j, p);
+			}
+		}
+	}
+
+	private static MisAmigosPayload fichas(ServerPlayer j, UUID quien) {
+		UUID yo = j.getUUID();
+		Set<UUID> suyos = Amistades.amigos(yo), recibidas = Amistades.recibidas(yo), enviadas = Amistades.enviadas(yo);
+		List<MisAmigosPayload.Ficha> l = Stream.of(recibidas.stream(), suyos.stream(), enviadas.stream(), Stream.ofNullable(quien), posibles(j).limit(CERCA)).flatMap(s -> s).distinct()
+			.filter(id -> Parcelas.perfil(id).isPresent()).map(id -> persona(j, id, Amigos.trato(id, suyos, enviadas, recibidas))).toList();
+		return new MisAmigosPayload(0, false, null, "", Amigos.oculto(j), l);
+	}
+
+	private static MisAmigosPayload.Ficha persona(ServerPlayer j, UUID id, Trato trato) {
+		UUID yo = j.getUUID();
+		boolean amigo = trato == Trato.MUTUO, esta = Amistades.enLinea(yo, id);
+		ServerPlayer q = esta ? Amistades.conectado(id) : null;
+		// Como en el mapa: de quien se oculta, está combatiendo o es invisible, solo que está en línea.
+		Lugar lugar = q == null || !amigo || !Amigos.seVen(j, q) ? Lugar.NINGUNO : Juegos.juega(q) ? Lugar.JUEGOS : Amigos.localizable(q, j) ? Lista.lugar(q) : Lugar.NINGUNO;
+		String visto = amigo && !esta ? Amistades.visto(id) : null, rango = Rango.nombre(id);
+		Caprichos.Capricho titulo = Caprichos.escrito(id);
+		Pieles.Piel piel = Pieles.de(id);
+		String pega = !amigo ? "" : !Antiguedad.cumple(yo) ? "Podrás enviar monedas " + Antiguedad.plazo(yo, true) : !Antiguedad.cumple(id) ? Parcelas.nombre(id) + " podrá recibir monedas " + Antiguedad.plazo(id, false) : "";
+		return new MisAmigosPayload.Ficha(
+			id, Parcelas.nombre(id), trato, esta, lugar, visto == null ? "" : visto, titulo == null ? "" : titulo.nombre(), titulo == null ? 0 : titulo.color(), rango == null ? "" : rango, Parcelas.permite(yo, id),
+			Parcelas.permite(id, yo), Parcelas.de(id).size(), Amigos.escondido(j, id), amigo && esta && Llamadas.posible(j, id), pega, id.getMostSignificantBits() == 0, piel.textura(), piel.fina()
+		);
+	}
+
 	// ---- La ficha ----
 
 	static void ficha(ServerPlayer j, UUID quien, String aviso) {
@@ -210,8 +286,12 @@ final class MenuAmigos {
 			abrir(j, 1, null);
 			return;
 		}
-		String n = Parcelas.nombre(id);
+		if (conVentana(j)) {
+			enviar(j, id, aviso);
+			return;
+		}
 		boolean amigo = Amistades.son(yo, id), recibida = Amistades.recibidas(yo).contains(id), enviada = Amistades.enviadas(yo).contains(id), esta = Amistades.enLinea(yo, id), construye = Parcelas.permite(yo, id);
+		String n = Parcelas.nombre(id), visto = amigo && !esta ? Amistades.visto(id) : null;
 		List<ActionButton> botones = new ArrayList<>(), juntos = new ArrayList<>(), suyos = new ArrayList<>(), amistad = new ArrayList<>();
 		if (recibida) {
 			botones.add(principal(boton("lime_dye", "&a&lAceptar la solicitud", "&7Os veréis en el mapa y podréis enviaros sitios", 220, orden("/amigos aceptar " + id + " " + FICHA))));
@@ -253,7 +333,7 @@ final class MenuAmigos {
 		botones.addAll(Ventanas.grupo("Construir y visitar", suyos));
 		botones.addAll(Ventanas.grupo("Amistad", amistad));
 		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(
-			new Cifra("Jugador", n, true), new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión"), new Cifra("Construye contigo", construye ? "Sí" : "No")
+			new Cifra("Jugador", n, true), visto == null ? new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión") : new Cifra("Última vez", visto), new Cifra("Construye contigo", construye ? "Sí" : "No")
 		)));
 		String nota = aviso != null ? "&e" + aviso : recibida ? "&fTe ha enviado una solicitud de amistad." : enviada ? "&fLe has enviado una solicitud de amistad. Falta su respuesta." : null;
 		if (nota != null) {

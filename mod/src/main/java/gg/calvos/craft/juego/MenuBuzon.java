@@ -68,7 +68,12 @@ final class MenuBuzon extends Compras {
 		if (!this.dibujado || this.tactil) {
 			this.getContainer().setItem(4, icono(Items.CHEST, "&fTu buzón: &e" + l.size() + " de " + Paqueteria.BUZON));
 		}
-		this.abajo(Paqueteria::abrir, this::orden);
+		this.abajo(this::orden);
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color(Paqueteria.FIGURA);
 	}
 
 	@Override

@@ -30,14 +30,15 @@ public final class Bedrock {
 	private static boolean entraUnida;
 
 	static {
-		String clic = "mantén el clic derecho ", mira = "toca la pantalla y mira más arriba o más abajo para cambiar de ";
+		String clic = "mantén el clic derecho ", mira = ". Con mando o ratón, mira más arriba o más abajo para cambiar de ";
+		String notas = "toca la pantalla y salen ocho teclas, una por nota" + mira + "nota", acordes = "toca la pantalla y salen ocho teclas, una por acorde" + mira + "acorde", golpes = "toca la pantalla y salen sus teclas, una por golpe", dos = "toca la pantalla y salen sus dos teclas, una ";
 		String[][] cambios = {
-			{clic + "(?:para pasar el arco |para soplar )?y mueve el ratón arriba y abajo para cambiar de nota", mira + "nota"}, {"al usarlo se despliega delante de ti, con su banqueta\\. Toca notas y acordes con el teclado", mira + "nota"},
-			{"al usarlo salen sus teclas: toca con el teclado o con el ratón\\. Tiene cuatro sonidos: piano eléctrico, solista, órgano y cuerdas", mira + "nota"},
-			{clic + "y mueve el ratón arriba y abajo para rasguear\\. Los números y la rueda cambian de acorde", mira + "acorde"}, {"acordes con distorsión y solos: " + clic + "y mueve el ratón arriba y abajo", "acordes con distorsión: " + mira + "acorde"},
-			{clic + "y mueve el ratón arriba y abajo(?:: cada movimiento es un golpe)?\\. Con la mano quieta, (?:redobla|los dedos redoblan)", "cada toque en la pantalla es un golpe"}, {"haz clic derecho para golpearlo y mantenlo pulsado para que siga sonando", "cada toque en la pantalla es un golpe"},
-			{clic + "y agítalo con el ratón", "toca la pantalla para agitarlo"}, {clic + "y agítalas con el ratón arriba y abajo", "toca la pantalla para agitarlas"}, {clic + "y agítala con el ratón", "toca la pantalla para agitarla"},
-			{"un clic sin moverlo es una palmada en el parche", "si miras muy arriba o muy abajo, das una palmada en el parche"}, {"pita mientras mantienes el clic derecho", "toca la pantalla para pitar"},
+			{clic + "(?:para pasar el arco |para soplar )?y mueve el ratón arriba y abajo para cambiar de nota", notas}, {"al usarlo se despliega delante de ti, con su banqueta\\. Toca notas y acordes con el teclado", notas}, {" La mano izquierda te acompaña al compás\\.", ""},
+			{"al usarlo salen sus teclas: toca con el teclado o con el ratón\\. Tiene cuatro sonidos: piano eléctrico, solista, órgano y cuerdas", notas},
+			{clic + "y mueve el ratón arriba y abajo para rasguear\\. Los números y la rueda cambian de acorde", acordes}, {"acordes con distorsión y solos: " + clic + "y mueve el ratón arriba y abajo", "acordes con distorsión: " + acordes},
+			{clic + "y mueve el ratón arriba y abajo(?:: cada movimiento es un golpe)?\\. Con la mano quieta, (?:redobla|los dedos redoblan)", golpes}, {"haz clic derecho para golpearlo y mantenlo pulsado para que siga sonando", dos + "suave y otra fuerte"},
+			{clic + "y agítalo con el ratón", dos + "suave y otra fuerte"}, {clic + "y agítalas con el ratón arriba y abajo", dos + "por mano"}, {clic + "y agítala con el ratón\\. Un clic sin moverlo es una palmada en el parche", golpes + ". Con mando o ratón, mira muy arriba o muy abajo para dar una palmada en el parche"},
+			{"pita mientras mantienes el clic derecho", dos + "de pitido corto y otra de pitido largo"},
 			{"apunta y haz &e&lclic derecho", "&e&ltoca &fla cabeza"},
 			{"haz clic (?:derecho )?en mí", "tócame"}, {"hacer clic (?:derecho )?en mí", "tocarme"}, {"haz clic (?:derecho )?en él", "tócalo"}, {"haz clic (?:derecho )?en ella\\b", "tócala"},
 			{"haz clic (?:derecho )?en ellos", "tócalos"}, {"haz clic (?:derecho )?en alguien", "toca a alguien"}, {"haz clic (?:derecho )?en Candela", "toca a Candela"}, {"clic derecho para ponértelo", "mantén pulsada la pantalla para ponértelo"},
@@ -104,7 +105,7 @@ public final class Bedrock {
 
 	public static Component tactil(Component c) {
 		String entero = c.getString();
-		if (!entero.toLowerCase().contains("clic") && !entero.contains("Shift") && !entero.contains("·")) {
+		if (!entero.toLowerCase().contains("clic") && !entero.contains("Shift") && !entero.contains("teclado") && !entero.contains("·")) {
 			return c;
 		}
 		MutableComponent m = (c.getContents() instanceof PlainTextContents t ? Component.literal(tactil(t.text())) : dentro(c, Bedrock::tactil)).setStyle(c.getStyle());
@@ -182,7 +183,8 @@ public final class Bedrock {
 				return c;
 			}
 			// Si el mensaje ya dice qué escribir, o el botón es el propio comando, no se repite.
-			if (entero.replace(texto, "").contains(orden)) {
+			// Entero: en «/casaa» no está dicho «/casa», que es justo lo que se propone.
+			if (Pattern.compile("(?<![\\w/])" + Pattern.quote(orden) + "(?!\\w)").matcher(entero.replace(texto, "")).find()) {
 				return Component.empty();
 			}
 			Component comando = Component.literal(orden).withStyle(ChatFormatting.YELLOW);

@@ -56,27 +56,21 @@ public final class Taller {
 	public static void registrar() {
 		CommandRegistrationCallback.EVENT.register((d, acceso, entorno) -> d.register(
 			literal("taller").executes(c -> con(c, j -> Mostrador.guiar(j, MenuTaller.CLAVE)))
-				.then(literal("bazar").executes(c -> con(c, Bazar::abrir)))
-				.then(orden("comprar", Taller::preguntarCompra))
-				.then(orden("comprado", (j, k) -> {
+				.then(literal("bazar").executes(c -> con(c, j -> Mostrador.guiar(j, Bazar.CLAVE))))
+				.then(orden("comprar", enTienda(Taller::preguntarCompra)))
+				.then(orden("comprado", enTienda((j, k) -> {
 					String dice = Bazar.comprar(j, k, VISTOS.getOrDefault(j.getUUID(), Bazar.precio(k)));
 					ficha(j, k, (Bazar.suyo(j.getUUID(), k) ? "&a" : "&c") + dice);
-				}))
+				})))
 				.then(literal("reparar").executes(c -> con(c, j -> Mostrador.guiar(j, MenuTaller.CLAVE))))
 				.then(literal("grabar").then(argument("color", StringArgumentType.word()).then(argument("nombre", StringArgumentType.greedyString()).executes(c -> con(c, j -> MenuTaller.grabar(j, StringArgumentType.getString(c, "color"), StringArgumentType.getString(c, "nombre")))))))
 				.then(literal("borrar").executes(c -> con(c, j -> MenuTaller.grabar(j, null, ""))))
-				.then(literal("quitar").executes(c -> con(c, Taller::quitar)))
+				.then(literal("quitar").executes(c -> con(c, en(MenuTaller.CLAVE, Taller::quitar))))
 				.then(literal("armas").executes(c -> con(c, Taller::armas)))
-				.then(literal("escudos").executes(c -> con(c, Taller::escudos)))
+				.then(literal("escudos").executes(c -> con(c, en(Arsenal.CLAVE, Taller::escudos))))
 				.then(literal("feria").executes(c -> con(c, Taller::feria)))
-				.then(literal("complementos").executes(c -> con(c, Taller::complementos)))
-				.then(literal("vitrina").executes(c -> con(c, j -> {
-					if (Mostrador.aMano(j, MenuTaller.CLAVE)) {
-						MenuTaller.vitrina(j);
-					} else {
-						Mostrador.guiar(j, MenuTaller.CLAVE);
-					}
-				})))
+				.then(literal("complementos").executes(c -> con(c, en(Sastreria.CLAVE, Taller::complementos))))
+				.then(literal("vitrina").executes(c -> con(c, en(MenuTaller.CLAVE, MenuTaller::vitrina))))
 				.then(orden("ver", Taller::ensenar))
 				.then(orden("objeto", Taller::ensenar))
 				.then(orden("recuperar", (j, k) -> {
@@ -87,15 +81,33 @@ public final class Taller {
 					}
 				}))
 				.then(orden("espalda", (j, k) -> espalda(j, Feria.de(k))))
-				.then(literal("aspectos").executes(c -> con(c, Taller::aspectos)))
-				.then(literal("materiales").then(argument("arma", StringArgumentType.word()).executes(c -> con(c, j -> aspectos(j, Aspectos.hueco(arma(c)))))))
-				.then(literal("aspecto").then(argument("cual", StringArgumentType.word()).then(argument("arma", StringArgumentType.word()).executes(c -> con(c, j -> aspecto(j, arma(c), cual(c), null)))
-					.then(literal("comprar").executes(c -> con(c, j -> preguntarAspecto(j, arma(c), cual(c)))))
-					.then(literal("comprado").executes(c -> con(c, j -> hacerAspecto(j, arma(c), cual(c), true))))
-					.then(literal("cambiar").executes(c -> con(c, j -> hacerAspecto(j, arma(c), cual(c), false)))))))
-				.then(orden("canjear", Taller::preguntar))
-				.then(orden("canjeado", Taller::canjear))
+				.then(literal("aspectos").executes(c -> con(c, en(Arsenal.CLAVE, Taller::aspectos))))
+				.then(literal("materiales").then(argument("arma", StringArgumentType.word()).executes(c -> con(c, en(Arsenal.CLAVE, j -> aspectos(j, Aspectos.hueco(arma(c))))))))
+				.then(literal("aspecto").then(argument("cual", StringArgumentType.word()).then(argument("arma", StringArgumentType.word()).executes(c -> con(c, en(Arsenal.CLAVE, j -> aspecto(j, arma(c), cual(c), null))))
+					.then(literal("comprar").executes(c -> con(c, en(Arsenal.CLAVE, j -> preguntarAspecto(j, arma(c), cual(c))))))
+					.then(literal("comprado").executes(c -> con(c, en(Arsenal.CLAVE, j -> hacerAspecto(j, arma(c), cual(c), true)))))
+					.then(literal("cambiar").executes(c -> con(c, en(Arsenal.CLAVE, j -> hacerAspecto(j, arma(c), cual(c), false))))))))
+				.then(orden("canjear", enTienda(Taller::preguntar)))
+				.then(orden("canjeado", enTienda(Taller::canjear)))
 		));
+	}
+
+	/** Solo junto a ese puesto; desde otro sitio, le señala el camino. */
+	private static Consumer<ServerPlayer> en(String puesto, Consumer<ServerPlayer> hacer) {
+		return j -> {
+			if (Mostrador.atiende(j, puesto)) {
+				hacer.accept(j);
+			}
+		};
+	}
+
+	/** Lo mismo, en el puesto que lo vende. */
+	private static BiConsumer<ServerPlayer, String> enTienda(BiConsumer<ServerPlayer, String> hacer) {
+		return (j, k) -> {
+			if (Mostrador.atiende(j, Bazar.puesto(k))) {
+				hacer.accept(j, k);
+			}
+		};
 	}
 
 	private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> orden(String nombre, BiConsumer<ServerPlayer, String> hacer) {
@@ -164,7 +176,7 @@ public final class Taller {
 			return a.escudo() ? "Todavía no has comprado este escudo." : "Todavía no has conseguido esta arma.";
 		}
 		if (Armas.laTiene(j, a)) {
-			return "Está en tu inventario o en tu baúl.";
+			return Expositor.dondeEsta(Expositor.cual(j, a));
 		}
 		Armas.entregar(j, a);
 		Mercado.asentar(j);
@@ -180,7 +192,7 @@ public final class Taller {
 			boolean suya = Armas.tiene(j.getUUID(), a);
 			l.add(boton(a.modelo(), (suya ? a.rareza().color : "&7") + a.nombre(), (suya ? "&aConseguida" : "&7Sin conseguir") + " &7· " + a.tipo().nombre, 160, orden("/taller ver " + a.clave())));
 		}
-		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + Armas.cuantas(j.getUUID(), Armas.TODAS) + " de " + Armas.TODAS.size() + "&f. No las pierdes al morir. Se gastan con el uso: si una necesita mantenimiento, acude al Taller.")), l, "/arsenal", 3);
+		mostrar(j, ARMAS, List.of(texto("&fTienes &e" + Armas.cuantas(j.getUUID(), Armas.TODAS) + " de " + Armas.TODAS.size() + "&f. No las pierdes al morir. Se gastan con el uso: si una necesita mantenimiento, acude al Taller.")), l, Mostrador.aMano(j, Arsenal.CLAVE) ? "/arsenal" : null, 3);
 	}
 
 	/** Los de Fausto, en ventanas. Con los gráficos, en su escaparate. */
@@ -202,10 +214,10 @@ public final class Taller {
 		if (a.como() == null) {
 			return "&7Se compra aquí o sale en la cápsula de armas de la Calvomática.";
 		}
-		return "&7" + a.como() + " " + progreso(j, a) + ".";
+		return "&7" + a.como() + (Botin.es(a.clave()) ? "" : " " + progreso(j, a) + ".");
 	}
 
-	private static void arma(ServerPlayer j, Armas.Arma a, String aviso) {
+	static void arma(ServerPlayer j, Armas.Arma a, String aviso) {
 		if (a == null) {
 			return;
 		}
@@ -221,6 +233,9 @@ public final class Taller {
 				l.add(canje(j, a.clave(), a.canje()));
 				l.add(boton("calvoscraft:premio_tirada", "&fCápsula de armas", "&7En la Calvomática", 220, orden("/calvomatica armas")));
 			}
+		} else if (Expositor.cual(j, a) != null) {
+			como = "&aEstá " + Expositor.cual(j, a).donde() + ".";
+			l.add(Ventanas.principal(boton("calvoscraft:expositor/vitrina", a.escudo() ? "&fVerlo o recogerlo" : "&fVerla o recogerla", "&7En tu exposición", 220, orden("/exponer ver a" + a.clave()))));
 		} else if (Armas.gastada(j, a)) {
 			como = "&cEstá " + (a.escudo() ? "inutilizado" : "inutilizada") + ". Acude al Taller.";
 			l.add(Ventanas.principal(boton("anvil", "&fMantenimiento en el Taller", "&7Una flecha te guía hasta el Taller", 220, orden("/taller"))));
@@ -235,6 +250,9 @@ public final class Taller {
 
 	/** Cuánto le falta para ganar un arma que no se vende. */
 	static String progreso(ServerPlayer j, Armas.Arma a) {
+		if (Botin.es(a.clave())) {
+			return "Asalto del sábado";
+		}
 		int hacen = a.clave().equals("rey") ? Armas.REYES : Armas.TEJEDORAS;
 		return "Llevas " + Math.min(hacen, cuenta(j).victorias.getOrDefault(a.clave(), 0)) + " de " + hacen;
 	}
@@ -242,7 +260,7 @@ public final class Taller {
 	private static void quitar(ServerPlayer j) {
 		Armas.quitar(j.getMainHandItem());
 		sonar(j, SoundEvents.GRINDSTONE_USE, 1.1F);
-		aspectos(j);
+		MenuTaller.abrir(j);
 	}
 
 	// --- Los aspectos, en ventanas ---------------------------------------------------------------------------------
@@ -340,7 +358,7 @@ public final class Taller {
 				return boton(o.modelo(), (suyo ? o.rareza().color : "&7") + o.nombre(), suyo ? "&aConseguido" : "&7Sin conseguir", 160, orden("/taller objeto " + o.clave()));
 			}).toList()));
 		}
-		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. No los pierdes al morir.")), l, "/taller bazar", 3);
+		mostrar(j, FERIA, List.of(texto("&fTienes &e" + cuenta(j).feria.size() + " de " + Feria.TODOS.size() + "&f. No los pierdes al morir.")), l, Mostrador.aMano(j, Bazar.CLAVE) ? "/taller bazar" : null, 3);
 	}
 
 	static void objeto(ServerPlayer j, Feria.Objeto o, String aviso) {
@@ -361,7 +379,10 @@ public final class Taller {
 		} else {
 			if (o.clase() != Feria.Clase.ESPALDA) {
 				boolean lo = loTiene(j, o);
-				como = lo ? "&7Está en tu inventario o en tu baúl." : "&7No está ni en tu inventario ni en tu baúl.";
+				if (Expositor.cual(j, o) != null) {
+					l.add(Ventanas.principal(boton("calvoscraft:expositor/vitrina", "&fVerlo o recogerlo", "&7En tu exposición", 220, orden("/exponer ver f" + o.clave()))));
+				}
+				como = lo ? "&7" + Expositor.dondeEsta(Expositor.cual(j, o)) : "&7No está ni en tu inventario ni en tu baúl.";
 				if (!lo) {
 					l.add(Ventanas.principal(boton("chest", "&fRecuperarlo", "&7Es gratis", 220, orden("/taller recuperar " + o.clave()))));
 				}
@@ -395,7 +416,7 @@ public final class Taller {
 	/** Le da otra vez uno que ha perdido. */
 	static String devolver(ServerPlayer j, Feria.Objeto o) {
 		if (!Feria.tiene(j.getUUID(), o) || loTiene(j, o)) {
-			return "Está en tu inventario o en tu baúl.";
+			return Expositor.dondeEsta(Expositor.cual(j, o));
 		}
 		String cual = j.getUUID() + o.clave();
 		int ahora = CalvosCraft.servidor().getTickCount(), falta = RECUPERADOS.getOrDefault(cual, ahora) - ahora;
@@ -405,7 +426,7 @@ public final class Taller {
 		}
 		RECUPERADOS.values().removeIf(t -> t <= ahora);
 		RECUPERADOS.put(cual, ahora + ENTRE_RECUPERAR);
-		Baul.entregar(j, Feria.objeto(o));
+		Baul.entregar(j, Feria.objeto(o, j));
 		Mercado.asentar(j);
 		sonar(j, SoundEvents.ITEM_PICKUP, 1);
 		return "Recuperado.";
@@ -444,6 +465,9 @@ public final class Taller {
 		if (cuesta == 0 || cuenta(j).vales < cuesta) {
 			return cuesta == 0 ? "Ya es tuyo." : "Te faltan " + vales(cuesta - cuenta(j).vales) + ".";
 		}
+		if (Instrumentos.vende(clave) && Trompeta.aMedias(j)) {
+			return "Termina antes el encargo de Lola.";
+		}
 		Parcelas.cambiar(j.getUUID(), c -> c.vales -= cuesta);
 		Bazar.entregar(j, clave);
 		Compras.sonar(j, true);
@@ -469,9 +493,13 @@ public final class Taller {
 			List.of(Ventanas.principal(boton("gold_ingot", "&fComprar", null, 220, orden("/taller comprado " + clave)))), (a != null ? "/taller ver " : "/taller objeto ") + clave, 1);
 	}
 
-	/** Un artículo del bazar o de la sastrería: en grande, si se puede. */
+	/** Un artículo de una tienda: en grande, si se puede. Lo que ya es suyo se ve desde cualquier sitio, para recuperarlo o ponérselo. */
 	private static void ensenar(ServerPlayer j, String clave) {
-		if (MenuEscaparate.cabe(j)) {
+		if (Bazar.suyo(j.getUUID(), clave) && !Mostrador.aMano(j, Bazar.puesto(clave))) {
+			ficha(j, clave, null);
+		} else if (!Mostrador.atiende(j, Bazar.puesto(clave))) {
+			return;
+		} else if (MenuEscaparate.cabe(j)) {
 			Bazar.abrir(j, clave, "Aquí lo tienes.");
 		} else {
 			ficha(j, clave, null);

@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Mandamas;
 import gg.calvos.craft.juego.PlanoMazmorras.Mazmorra;
 import gg.calvos.craft.red.AvisoPayload;
 import gg.calvos.craft.red.RotuloPayload;
@@ -70,21 +71,23 @@ public final class JefeMazmorra {
 	private static final float AYUDA = 25;
 	/** Lo que dura cada aviso y lo que descansa entre dos golpes. */
 	private static final int AVISO = 28, DESCANSO = 6 * SEGUNDO;
+	/** Lo que sigue parado después de cada uno, mientras se incorpora, y lo que tarda en presentarse. */
+	private static final int REPONE = 10, PRESENTA = 2 * SEGUNDO;
 	private static final float GOLPE = 8;
 	private static final double DERRUMBE = 2.6, ONDA = 11;
 	private static final int A_LA_VISTA = 5 * SEGUNDO;
 	private static final ResourceKey<LootTable> BOTIN = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "jefe_mazmorra"));
 	private static final String CLASE = "Jefe de la mazmorra";
 
-	/** @param dano lo que pega sin contar el arma; @param tamano el justo para caber en un pasillo */
-	private record Quien(Cabecillas.Tipo tipo, double dano, double tamano, String frase) {
+	/** @param figura la de {@link Mandamas}; @param dano lo que pega sin contar el arma; @param tamano el justo para caber en un pasillo */
+	private record Quien(Cabecillas.Tipo tipo, String figura, double dano, double tamano, String frase) {
 	}
 
 	/** Ninguno puede convertirse en otra criatura: el jefe se perdería. */
 	private static final List<Quien> QUIENES = List.of(
-		new Quien(new Cabecillas.Tipo(EntityTypes.WITHER_SKELETON, CLASE, PAGA, Items.IRON_SWORD, false, List.of("El Casero")), 4, 1.2, "Tres siglos sin pagar el alquiler. Hoy cobro."),
-		new Quien(new Cabecillas.Tipo(EntityTypes.SKELETON, CLASE, PAGA, Items.IRON_SWORD, true, List.of("La Presidenta")), 5, 1.4, "Esta visita no se ha votado en la junta."),
-		new Quien(new Cabecillas.Tipo(EntityTypes.VINDICATOR, CLASE, PAGA, Items.IRON_AXE, false, List.of("El Portero")), 2, 1.4, "Con esas botas no entras.")
+		new Quien(new Cabecillas.Tipo(EntityTypes.WITHER_SKELETON, CLASE, PAGA, Items.IRON_SWORD, false, List.of("El Casero")), "casero", 4, 1.2, "Tres siglos sin pagar el alquiler. Hoy cobro."),
+		new Quien(new Cabecillas.Tipo(EntityTypes.SKELETON, CLASE, PAGA, Items.IRON_SWORD, true, List.of("La Presidenta")), "presidenta", 5, 1.4, "Esta visita no se ha votado en la junta."),
+		new Quien(new Cabecillas.Tipo(EntityTypes.VINDICATOR, CLASE, PAGA, Items.IRON_AXE, false, List.of("El Portero")), "portero", 2, 1.4, "Con esas botas no entras.")
 	);
 
 	private static final Map<Mazmorra, Jefe> JEFES = new IdentityHashMap<>();
@@ -203,7 +206,7 @@ public final class JefeMazmorra {
 			mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
 			mob.setHomeTo(p, CORREA);
 			mob.setTarget(j);
-			Jefe jefe = new Jefe(mob, quien, nombre, m, p);
+			Jefe jefe = new Jefe(mob, new Mandamas(nivel, quien.figura, mob, true, "ataca"), quien, nombre, m, p);
 			Cabecillas.soltar(jefe);
 			JEFES.put(m, jefe);
 			nivel.sendParticles(ParticleTypes.LARGE_SMOKE, p.getX() + 0.5, p.getY() + 1.2, p.getZ() + 0.5, 60, 0.5, 1, 0.5, 0.02);
@@ -221,6 +224,7 @@ public final class JefeMazmorra {
 	// --- El jefe ------------------------------------------------------------------------------------------------
 
 	private static final class Jefe extends Cabecillas.Vivo {
+		final Mandamas figura;
 		final Quien quien;
 		final Mazmorra donde;
 		final BlockPos sitio;
@@ -235,8 +239,9 @@ public final class JefeMazmorra {
 		private Vec3 onda;
 		private double radio;
 
-		Jefe(Mob mob, Quien quien, String nombre, Mazmorra donde, BlockPos sitio) {
+		Jefe(Mob mob, Mandamas figura, Quien quien, String nombre, Mazmorra donde, BlockPos sitio) {
 			super(mob, quien.tipo, nombre, Integer.MAX_VALUE);
+			this.figura = figura;
 			this.quien = quien;
 			this.donde = donde;
 			this.sitio = sitio;
@@ -254,6 +259,9 @@ public final class JefeMazmorra {
 				return false;
 			}
 			for (ServerPlayer j : luchan) {
+				if (this.presentado.isEmpty()) {
+					this.figura.haz("presenta", PRESENTA);
+				}
 				if (this.presentado.add(j.getUUID())) {
 					presentar(j, this.nombre, this.quien.frase);
 				}
@@ -298,7 +306,7 @@ public final class JefeMazmorra {
 					this.derrumbe = this.turno++ % 2 == 1 || j.distanceTo(this.mob) > ONDA - 2 || !this.mob.hasLineOfSight(j);
 					this.blanco = j.position();
 					this.aviso = 0;
-					this.mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, AVISO, 9, false, false));
+					this.figura.haz(this.derrumbe ? "derrumbe" : "onda", AVISO + REPONE);
 					this.suena(this.derrumbe ? SoundEvents.DEEPSLATE_BREAK : SoundEvents.RAVAGER_ROAR, 1.6F, 0.6F);
 				}
 				return;

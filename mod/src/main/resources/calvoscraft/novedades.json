@@ -3,7 +3,7 @@
   {
    "id": "maquinas-cohete-torre-garra",
    "version": "2.4",
-   "resumen": "tres máquinas nuevas en el Casino y más tiradas gratis",
+   "resumen": "máquinas nuevas en el Casino, tiendas renovadas y doce auras",
    "apartados": [
     {
      "icono": "calvoscraft:premio_tragaperras",
@@ -20,16 +20,228 @@
      ]
     },
     {
+     "icono": "calvoscraft:premio_monedas",
+     "dibujo": "ruleta",
+     "titulo": "La ruleta, al completo",
+     "cambios": [
+      "Pon la ficha en un número o en la línea que separa varios: dos juntos dan 18 veces lo apostado; tres, 12; cuatro, 9, y seis, 6.",
+      "También puedes apostar a una fila entera, del 1 al 18 o del 19 al 36.",
+      {
+       "solo": "java",
+       "texto": "Con el modpack, la rueda gira dentro de la ventana y el número que sale se ilumina. Hay botones para deshacer, borrar, repetir y doblar la apuesta."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "Para apostar a varios números, pulsa &eVarios&f y toca el primero y el último."
+      },
+      "En la mesa del Casino, las fichas de cada persona caen en su casilla y las ven las demás."
+     ]
+    },
+    {
      "icono": "calvoscraft:premio_tirada",
      "dibujo": "calvomatica",
      "titulo": "Más tiradas gratis",
      "cambios": [
-      "La rueda del Casino tiene ahora dos casillas con &dtres tiradas gratis&f de la Calvomática.",
-      "En las tragaperras, La Veta y La Caída, una jugada puede darte además &duna tirada gratis&f de la Calvomática.",
+      "La rueda del Casino tiene ahora dos casillas con tres tiradas gratis de la Calvomática.",
+      "En las tragaperras, La Veta y La Caída, una jugada puede darte además una tirada gratis de la Calvomática.",
       "En la Calvomática salen más tiradas gratis, suyas y de las tragaperras. Las cápsulas de feria y de armas también las dan.",
-      "El regalo diario de Ivy trae &duna tirada gratis&f más a menudo.",
-      "Completa las misiones de la semana y recibe &ddos tiradas&f de la Calvomática y &dtres&f de las tragaperras.",
+      "El regalo diario de Ivy trae una tirada gratis más a menudo.",
+      "Completa las misiones de la semana y recibe dos tiradas de la Calvomática y tres de las tragaperras.",
       "En las tragaperras cambian dos premios por tres símbolos iguales: el de 15 veces la apuesta es ahora de 14, y el de 8 veces, de 7."
+     ]
+    },
+    {
+     "icono": "calvoscraft:barra/cana",
+     "dibujo": "ruleta",
+     "titulo": "La barra del Casino",
+     "cambios": [
+      "Manoli Grifo ya atiende en el &eala este del Casino&f. Haz clic en ella o en el mostrador para ver la carta.",
+      "Hay seis copas: caña, vino y sidra a &e¤10&f, ron y whisky a &e¤20&f, y orujo de la casa a &e¤30&f.",
+      "Si bebes varias seguidas, &ete mareas&f: los pasos se te van hacia un lado y la vista se te mueve. Se pasa en un minuto y medio como mucho y, al salir del Casino, al momento.",
+      "Las tapas, a &e¤5&f y &e¤10&f, quitan el hambre y bajan el mareo. El vaso de agua lo quita por completo y es gratis."
+     ]
+    },
+    {
+     "icono": "creeper_head",
+     "dibujo": "juego_creeper",
+     "titulo": "Botín del Rey Creeper",
+     "cambios": [
+      "El asalto de los sábados da ahora objetos, además de las monedas: 2 diamantes y 8 botellas de experiencia por participar.",
+      "Si vencéis al rey, recibes 4 diamantes, 16 botellas de experiencia, 2 manzanas doradas y un objeto al azar: un tótem, un lingote de netherita, un libro de Reparación o una manzana dorada encantada.",
+      "A veces toca además una &epieza exclusiva&f: &eEl Petardazo&f, una maza que estalla cada cuatro golpes; el &eManto real&f; el &eTrono del rey&f, para sentarte en tu parcela, o &eMechita&f, una creeper pequeña que va en tu hombro.",
+      "La pieza sale, como muy tarde, a la tercera victoria sin conseguir ninguna. No se repiten y son solo tuyas."
+     ]
+    },
+    {
+     "icono": "tnt",
+     "dibujo": "juego_creeper",
+     "titulo": "Contra el Rey Creeper",
+     "cambios": [
+      "Golpea los TNT con el escudo puesto: rebotan contra él, le hacen daño y lo marean.",
+      "En la última fase hay tormenta. El rey se carga de electricidad y recibe la mitad de daño: llévalo a un círculo azul para que el rayo lo descargue."
+     ]
+    },
+    {
+     "icono": "calvoscraft:expositor/vitrina",
+     "dibujo": "parcela",
+     "titulo": "Tus objetos, a la vista",
+     "cambios": [
+      "Escribe &e/exponer&f y coloca en tu parcela tus armas, escudos, instrumentos, juguetes, gorros y mochilas vacías: en una peana, en una vitrina con luz, en un marco de pared o en el suelo.",
+      "Quien te visita lee qué es y de quién. Solo tú puedes moverlo o recogerlo.",
+      {
+       "solo": "java",
+       "texto": "El modo creativo de la parcela tiene copias de adorno de los objetos de la ciudad. Con el modpack, abre el inventario y pulsa &eCalvosCraft&f; sin él, escribe &e/muebles&f."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "En el modo creativo de la parcela, escribe &e/muebles&f: hay también copias de adorno de los objetos de la ciudad."
+      }
+     ]
+    },
+    {
+     "icono": "golden_apple",
+     "dibujo": "mercado",
+     "titulo": "Tiendas renovadas",
+     "cambios": [
+      "En &ePizza Calva&f, el Bazar, la Sastrería, Musicalvos y el Arsenal, lo que eliges se luce en un escenario. Debajo, un mostrador enseña los demás artículos con su precio.",
+      "En el &eMercado&f y en la &eArmería&f, el artículo elegido se ve en grande, y cada kit cuenta qué incluye.",
+      "&ePizza Calva&f indica cuánta hambre recupera cada plato."
+     ]
+    },
+    {
+     "icono": "knowledge_book",
+     "dibujo": "perfil",
+     "titulo": "Menús más claros",
+     "cambios": [
+      "En «Mi perfil», haz clic en un progreso para ver qué hay que hacer y cuántas monedas da.",
+      "Los progresos de las mazmorras, del Nether y del End están en español.",
+      "El botón principal es dorado, y el de eliminar, rojo. Los demás llevan el color de cada menú.",
+      {
+       "texto": "Con el modpack, el menú «Amigos» es nuevo: a la izquierda, tu lista; a la derecha, el amigo que elijas, con su personaje y lo que podéis hacer juntos.",
+       "solo": "java"
+      },
+      "&eVolver&f regresa siempre al menú del que vienes.",
+      {
+       "texto": "Con el modpack, también regresa al inventario, a Escape y al mapa. Y el sombrero de la cabecera de tu inventario abre «Mi colección».",
+       "solo": "java"
+      }
+     ]
+    },
+    {
+     "icono": "writable_book",
+     "dibujo": "vecinos",
+     "titulo": "Misiones",
+     "cambios": [
+      "Las pruebas de las misiones empiezan hablando con un vecino, que te explica qué tienes que hacer.",
+      "¿No sabes a qué jugar? Cada media hora, el chat te propone una actividad que aún no has probado. Desactiva estas propuestas en las notificaciones, en «Consejos y pendientes»."
+     ]
+    },
+    {
+     "icono": "nether_star",
+     "dibujo": "auras",
+     "titulo": "Doce auras nuevas",
+     "cambios": [
+      "Alas de luz, un arcoíris a tu espalda, una nube con lluvia, fuegos artificiales… Se compran en «Mi colección», desde &e¤1000&f.",
+      "Las seis de siempre también cambian: las llamas arden a tus pies, los corazones laten y las estrellas giran en órbita. Conservas las que ya tenías.",
+      "Pruébalas antes de elegir: con el modpack, tu personaje lleva puesta la que señales. Arrástralo para girarlo y verla también por detrás."
+     ]
+    },
+    {
+     "icono": "filled_map",
+     "dibujo": "poste",
+     "titulo": "Mapa",
+     "solo": "java",
+     "cambios": [
+      "El minimapa ya no enseña a los amigos que tienes al lado ni a los que están muy lejos: solo a los que están a entre 100 y 1000 bloques.",
+      "¿Buscas a uno? Pulsa «Guíame hasta allí» en sus opciones, en el mapa de la tecla &eM&f: lo verás a cualquier distancia, y la flecha lo sigue aunque se mueva.",
+      "Si prefieres no ver a ninguno, desactiva «Verlos en el minimapa» en el panel del mapa. Ellos te seguirán viendo a ti."
+     ]
+    },
+    {
+     "icono": "shield",
+     "dibujo": "base",
+     "titulo": "El Centinela de tu base",
+     "cambios": [
+      "Tiene un diseño nuevo: una cabeza blindada con un foco que gira y vigila la base.",
+      "Encima lleva una señal para cada estado: un ojo si te ve y te sigue con la mirada, una exclamación mientras da la alarma, una marca verde si te reconoce y una cruz si está pirateado.",
+      "Si alguien que no es tu amigo se acerca demasiado o intenta poner un bloque en tu base, el foco se pone rojo y suena una alarma. Si estás cerca, también la oyes.",
+      "A ti y a tus amigos os saluda con un arpa."
+     ]
+    },
+    {
+     "icono": "saddle",
+     "dibujo": "salvaje",
+     "titulo": "Criaturas con más vida",
+     "cambios": [
+      "Los cerdos de la carrera esperan mirando a la taquilla, saltan las vallas, resbalan en el barro y celebran la victoria en el podio. A veces, alguno tropieza.",
+      "Los jefes de las mazmorras (el Casero, la Presidenta y el Portero) se preparan de una manera distinta para cada ataque: fíjate en sus gestos y apártate antes del golpe.",
+      "En la noche de caza, la Tejedora alza el vientre antes de lanzarte su telaraña, y el Peñasco mete el pico debajo de una roca antes de arrojártela.",
+      "Nube, el gato de Ivy, arquea el lomo y restriega la cabeza cuando lo acaricias.",
+      "El búho mensajero mira a los lados, se ahueca y ulula en tu hombro.",
+      "Los caballos del tiovivo galopan, el dragón de papel mueve la boca y los bigotes, y el disfraz de dinosaurio se hincha al ponértelo."
+     ]
+    },
+    {
+     "icono": "calvoscraft:arma/guitarra",
+     "dibujo": "instrumentos",
+     "titulo": "Instrumentos",
+     "cambios": [
+      {
+       "solo": "bedrock",
+       "texto": "En el móvil, toca la pantalla con un instrumento en la mano y aparecen &eteclas grandes&f con sus notas, acordes o golpes. Puedes andar mientras tocas."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "Pulsa &e♪ Canciones&f, elige una y toca la tecla que se ilumina. El ritmo lo marcas tú."
+      },
+      "Toca cerca de los vecinos: si suena bien, se acercan, bailan y dan palmas; si chirría, se tapan los oídos y se alejan.",
+      "La guitarra va &ea tu espalda&f cuando la llevas contigo y no la tocas.",
+      {
+       "solo": "java",
+       "texto": "Con la mochila puesta, la guitarra va encima."
+      },
+      {
+       "solo": "java",
+       "texto": "En las manos, las guitarras y el teclado cuelgan de su correa, pegados al cuerpo."
+      }
+     ]
+    },
+    {
+     "icono": "ender_pearl",
+     "dibujo": "viaje",
+     "titulo": "Otros cambios",
+     "cambios": [
+      "Al teletransportarte, te deshaces en cubitos con los colores de tu ropa y te recompones al llegar.",
+      "El aviso de que un amigo se ha conectado ocupa una sola línea.",
+      "El restaurante de sushi tiene farolillos de papel, y la juguetería, globos de verdad.",
+      {
+       "solo": "bedrock",
+       "texto": "El cartel de las obras de la ciudad enseña cuánto falta para terminarlas."
+      }
+     ]
+    },
+    {
+     "icono": "anvil",
+     "dibujo": "mercado",
+     "titulo": "Correcciones",
+     "cambios": [
+      "Los &eescudos de Fausto&f se desgastan con cada golpe que paran, y su barra enseña cuánto les queda. Cuando uno se agota, Roque lo repara en &e/taller&f.",
+      "En &e/descubrir&f, cada lugar cuenta cuando llegas a él: acércate hasta verlo bien y, si es una tienda, entra.",
+      "En los gráficos, la calidad que eliges queda siempre marcada, aunque después cambies alguna opción por tu cuenta.",
+      "Al pasar de un menú a otro, la pantalla ya no parpadea.",
+      "Al entrar, los gráficos del servidor se descargan enteros, sin cortarse a medias.",
+      {
+       "solo": "java",
+       "texto": "Con la trompeta, mantén el clic y mueve el ratón para deslizarte de una nota a otra, o vuelve a pulsarlo para separarlas. La cámara ya no cambia sola al empezar una canción."
+      },
+      {
+       "solo": "java",
+       "texto": "El «Cancán» y la «Polca del puerro» se tocan con la melodía completa."
+      },
+      {
+       "solo": "java",
+       "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."
+      }
      ]
     }
    ]

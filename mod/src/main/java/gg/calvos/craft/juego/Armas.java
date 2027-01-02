@@ -139,7 +139,8 @@ public final class Armas {
 		new Arma("jamon", "Pata de Jamón", Rareza.MECHON, Tipo.ESPADA, "Cada criatura hostil que vences te quita algo de hambre.", null),
 		new Arma("llave", "Llave del Quince", Rareza.MECHON, Tipo.ESPADA, "Recupera algo de durabilidad con cada criatura hostil que vences.", null),
 		new Arma("rey", "Mecha Corta", Rareza.CALVA, Tipo.ESPADA, "Suelta chispas y empuja con más fuerza a las criaturas.", "Vence " + REYES + " veces al Rey Creeper."),
-		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena durante cuatro segundos a las criaturas que no son inmunes al veneno.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza.")
+		new Arma("colmillo", "Colmillo de la Tejedora", Rareza.CALVA, Tipo.ESPADA, "Envenena durante cuatro segundos a las criaturas que no son inmunes al veneno.", "Vence a la Tejedora en " + TEJEDORAS + " noches de caza."),
+		new Arma("petardazo", "El Petardazo", Rareza.CALVA, Tipo.MAZA, "Cada cuarto golpe estalla sin romper bloques y daña a las criaturas cercanas.", Botin.COMO)
 	);
 
 	private static Arma escudo(String clave, String nombre, int precio, String que) {
@@ -182,6 +183,8 @@ public final class Armas {
 	private static final int ESPADAZO = 12, MAZAZO = 33;
 	/** Lo más que suma La Escandalosa, y la durabilidad que recupera la Llave del Quince. */
 	private static final int MOTOR = 4, APRETON = 1;
+	/** Cada cuántos golpes estalla El Petardazo, a cuántos bloques llega y el daño que hace. */
+	private static final int PETARDO = 4, ONDA = 4, ESTALLIDO = 8;
 	/** Cada cuánto desgaste se apunta el de un arma, en partes de su durabilidad. */
 	private static final int APUNTE = 20;
 
@@ -272,6 +275,15 @@ public final class Armas {
 		ItemStack i = crear(j.getUUID(), a, Parcelas.cuenta(j.getUUID()).ejemplares.get(a.clave));
 		i.setDamageValue(Parcelas.cuenta(j.getUUID()).desgaste.getOrDefault(a.clave, 0));
 		Baul.entregar(j, i);
+	}
+
+	/** Antes de exponerla: apunta lo gastada que está, y solo vale esta. */
+	static void renovar(ServerPlayer j, ItemStack i) {
+		Parcelas.cambiar(j.getUUID(), c -> {
+			c.desgaste.put(puesto(i), i.getDamageValue());
+			int n = c.ejemplares.merge(puesto(i), 1, Integer::sum);
+			CustomData.update(DataComponents.CUSTOM_DATA, i, t -> t.putInt(EJEMPLAR, n));
+		});
 	}
 
 	/** Lo gastadas que están las que lleva, por si hay que volver a entregarle alguna. */
@@ -627,6 +639,22 @@ public final class Armas {
 				nivel.sendParticles(ParticleTypes.NOTE, p.x, p.y + 1, p.z, 5, 0.6, 0.3, 0.6, 1);
 				aturdir(v, 20);
 				cerca(nivel, v, 4).forEach(x -> aturdir(x, 20));
+			}
+			case "petardazo" -> {
+				nivel.sendParticles(ParticleTypes.SMALL_FLAME, p.x, p.y, p.z, 8, 0.3, 0.3, 0.3, 0.03);
+				// Con golpes a medias la mecha no avanza.
+				if (lista(j, MAZAZO) && golpes(j, 200) % PETARDO == 0) {
+					nivel.sendParticles(ParticleTypes.EXPLOSION, p.x, p.y, p.z, 5, 1.2, 0.6, 1.2, 0);
+					nivel.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 40, 0.6, 0.4, 0.6, 0.12);
+					sonar(nivel, p, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 1.3F);
+					cerca(nivel, v, ONDA).forEach(x -> {
+						x.hurtServer(nivel, nivel.damageSources().playerAttack(j), ESTALLIDO);
+						empujar(x, p, 0.7);
+					});
+					empujar(v, j.position(), 0.7);
+				} else {
+					sonar(nivel, p, SoundEvents.CREEPER_PRIMED, 0.3F, 1.6F);
+				}
 			}
 			case "enredadera" -> {
 				aturdir(v, 20);
