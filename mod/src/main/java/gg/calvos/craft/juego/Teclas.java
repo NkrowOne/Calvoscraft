@@ -103,8 +103,8 @@ public final class Teclas {
 	/** Los toques por segundo que se atienden. */
 	private static final int CUOTA = 24;
 	private static final int FUERZA = 80;
-	/** Los que puede mandar la red de más, en milésimas, antes de dejar de contar con ello; y, de cada cien, los que hay que acertar para el «¡Muy bien!». */
-	private static final int RED = 400, BIEN = 60;
+	/** En milésimas: lo más que se cuenta de lo que tarda la red, y lo que se tarda en levantar el dedo, porque Bedrock no avisa hasta entonces. Y, de cada cien, los que hay que acertar para el «¡Muy bien!». */
+	private static final int RED = 400, DEDO = 100, BIEN = 60;
 	/** Los acordes de cada guitarra. Caben más que en una de sus series: así salen también las canciones que no están en do. */
 	private static final Map<String, List<Cuerdas.Acorde>> ACORDES = Map.of(
 		"guitarra", Cuerdas.serie("", "Do .32010 Re ..0232 Rem ..0231 Mi 022100 Mim 022000 Fa 133211 Sol 320003 Lam .02210").acordes(),
@@ -651,7 +651,7 @@ public final class Teclas {
 			enciende(j, p, cual);
 			if (p.pulso != null) {
 				Tecla t = p.teclas().get(cual);
-				Pulso.Juicio como = p.pulso.toque(j, cual, ping(id));
+				Pulso.Juicio como = p.pulso.toque(j, cual, tarda(id));
 				if (como != Pulso.Juicio.NADA) {
 					Vecinos.acierto(j, como == Pulso.Juicio.ACIERTO ? 100 : 0);
 				}
@@ -673,8 +673,9 @@ public final class Teclas {
 		});
 	}
 
-	private static int ping(UUID id) {
-		return Math.clamp(tablero.ping(id), 0, RED);
+	/** Lo que se tarda en saber que ha tocado una tecla, en milésimas. */
+	private static int tarda(UUID id) {
+		return Math.clamp(tablero.ping(id), 0, RED) + (tablero.con(id) == Juega.DEDOS ? DEDO : 0);
 	}
 
 	/** Una tecla que no sigue ninguna canción. */
@@ -753,7 +754,7 @@ public final class Teclas {
 
 	/** Un tic de una canción con su base. */
 	private static void late(ServerPlayer j, Puestas p) {
-		boolean sigue = p.pulso.tic(j, ping(j.getUUID()));
+		boolean sigue = p.pulso.tic(j, tarda(j.getUUID()));
 		p.va = p.pulso.va();
 		if (!sigue) {
 			int tanto = p.pulso.tanto();
@@ -871,7 +872,7 @@ public final class Teclas {
 
 	/** Y cómo sigue una canción. */
 	private static String sigue(Juega con) {
-		return con == Juega.TECLADO ? "Pulsa el número de la tecla que se ilumine o el botón derecho." : con == Juega.MANDO ? "Pulsa el botón de usar cada vez que se ilumine una tecla." : "Toca la tecla que se ilumine.";
+		return con == Juega.TECLADO ? "Pulsa el número de la tecla que se ilumine o el botón derecho." : con == Juega.MANDO ? "Pulsa el botón de usar cada vez que se ilumine una tecla." : "Toca la tecla que se ilumine, con toques cortos: la nota suena al levantar el dedo.";
 	}
 
 	private static String campo(Campo c, String s) {

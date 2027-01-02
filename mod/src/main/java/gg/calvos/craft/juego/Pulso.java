@@ -100,7 +100,7 @@ final class Pulso {
 		return falta > 0 && falta <= 3 * NUMERO ? String.valueOf((falta + NUMERO - 1) / NUMERO) : titulo;
 	}
 
-	/** Un tic. @param tarda lo que va y vuelve un mensaje por su conexión, en milésimas @return si queda canción */
+	/** Un tic. @param tarda lo que se tarda en saber que ha tocado una tecla, en milésimas @return si queda canción */
 	boolean tic(ServerPlayer j, int tarda) {
 		if (!this.sigue(j)) {
 			return false;

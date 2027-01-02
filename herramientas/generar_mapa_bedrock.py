@@ -126,9 +126,12 @@ def interfaz():
             {"placa": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [vista("calvos_texto", cargado)], "controls": [
                 {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [vista("calvos_texto", "#player_position_text", "#text")]}}]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
-        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}},
+        "root_panel": {"modifications": [
+            # Delante de lo del juego: una pieza suya no encuentra un dato que se crea después de ella.
+            {"array_name": "controls", "operation": "insert_front", "value": [{"calvos_teclas_dato@hud.calvos_teclas_dato": {}}]},
+            {"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}},
             {"calvos_aviso_dato@hud.calvos_aviso_dato": {}}, {"calvos_avisos@hud.calvos_avisos": {}},
-            {"calvos_teclas_dato@hud.calvos_teclas_dato": {}}, {"calvos_teclas@hud.calvos_teclas": {}},
+            {"calvos_teclas@hud.calvos_teclas": {}},
             {"calvos_partida": {"type": "panel", "size": [0, 0], "bindings": [global_("#player_position_visible", binding_name_override="#coordenadas")]}}]}]},
         # Lo que llega por ese canal son datos (generar_avisos_bedrock.py): sin esto, el juego lo escribiría encima de la barra de objetos.
         "root_panel/hud_tip_text_factory": {"ignored": True},
