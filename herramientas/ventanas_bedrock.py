@@ -271,8 +271,8 @@ def piezas_de_ficha():
     return {
         "calvos_ficha_fondo": {"type": "panel", "size": ["100%", "100%"], "controls": [{"fondo": imagen("ficha")}, {"escena": si_hay([{"foco": imagen("escena")}], size=["100% - 10px", 62], **en("top_middle", 0, 5), layer=1)}]},
         "calvos_ficha_dibujo": {"type": "panel", "size": ["100%", 62], **en("top_middle", 0, 5), "layer": 1, "controls": [{"dibujo": dibujo(44, **en("center", 0, -5))}]},
-        # La imagen del segundo botón, si la lleva: una foto con su propio fondo, que tapa el dibujo.
-        "calvos_ficha_foto": {"type": "panel", "size": ["100%", 62], **en("top_middle", 0, 5), "layer": 9, "controls": [{"foto": dibujo(62)}]},
+        # La imagen del segundo botón, si la lleva: una foto con su propio fondo (auras.foto_ancha), que tapa el dibujo y llena la escena.
+        "calvos_ficha_foto": {"type": "panel", "size": ["100% - 10px", 62], **en("top_middle", 0, 5), "clips_children": True, "layer": 9, "controls": [{"foto": dibujo(62, size=["267%y", "100%"])}]},
         "calvos_ficha_nombre": {"type": "panel", "size": ["100%", "100%c + 3px"], "controls": [DEL_BOTON, {"texto": letra(texto_, BLANCO, **en("top_left"), size=["100%", "default"], max_size=["100%", 20], text_alignment="left")}]},
         "calvos_ficha_que": {"type": "panel", "size": ["100%", "100%c"], "controls": [
             DEL_BOTON, {"texto": letra(texto_, SUAVE, 0.75, **en("top_left"), size=["100%", "default"], text_alignment="left", line_padding=1)}]},

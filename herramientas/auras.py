@@ -21,6 +21,7 @@ from retrato_ivy import Foto
 RAIZ = Path(__file__).resolve().parent.parent
 RES = RAIZ / "mod/src/main/resources"
 FOTOS = Path(__file__).resolve().parent / "auras"
+ESCENAS = RES / "assets/calvoscraft/textures/gui/escena"
 VENTANA = 128
 ICONOS = {}
 
@@ -428,6 +429,42 @@ def foto(clave, ancho, alto, redondo=0.09):
     return im
 
 
+#: La ciudad de las fotos, a su tamaño: lo que mide de ancho, qué parte de ella queda en el medio (VitrinaPropia.ciudad) y en qué fila está el horizonte.
+CIUDAD, CENTRO, HORIZONTE = 1272, 0.716, 399
+
+
+def foto_ancha(clave, ancho, alto):
+    """La misma, con su fondo prolongado por los dos lados y fundida en las orillas: llena la escena de la ficha en Bedrock."""
+    im = np.asarray(Image.open(FOTOS / f"{clave}.jpg").convert("RGB")).astype(float)
+    h, w = im.shape[:2]
+    todo = round(h * ancho / alto)
+    x0, y, x = (todo - w) // 2, np.arange(h), np.arange(todo)
+    lejos = np.clip((np.abs(x - todo / 2) - w / 2) / (todo / 2 - w / 2), 0, 1)
+    # El cielo y el suelo, como en las columnas de sus bordes, sin los edificios.
+    fondo = np.zeros((h, todo, 3))
+    for columna, mitad in ((im[:, :5], slice(0, todo // 2)), (im[:, -5:], slice(todo // 2, todo))):
+        for c, v in enumerate(columna.mean(1).T):
+            cielo, suelo = y[6:HORIZONTE - 70], y[HORIZONTE + 7:]
+            fondo[:, mitad, c] = np.where(y <= HORIZONTE, np.polyval(np.polyfit(cielo, v[cielo], 3), y), np.polyval(np.polyfit(suelo, v[suelo], 2), y))[:, None]
+    fondo *= (1 - 0.30 * lejos ** 1.4)[None, :, None]
+    ciudad = Image.open(ESCENAS / "ciudad.png").convert("RGBA")
+    ciudad = np.asarray(ciudad.resize((CIUDAD, round(CIUDAD * ciudad.height / ciudad.width)), Image.Resampling.LANCZOS)).astype(float)
+    cx, cy = round(todo / 2 - CIUDAD * CENTRO), HORIZONTE - ciudad.shape[0] + 2
+    a0, a1 = max(0, cx), min(todo, cx + CIUDAD)
+    sitio = np.s_[cy:cy + ciudad.shape[0], a0:a1]
+    luz = np.median(np.concatenate([im[200:330, :8].reshape(-1, 3), im[200:330, -8:].reshape(-1, 3)]), 0)
+    capa = ciudad[:, a0 - cx:a1 - cx]
+    a = capa[..., 3:] / 255 * 0.5 * (1 - 0.45 * lejos[a0:a1])[None, :, None]
+    fondo[sitio] = fondo[sitio] * (1 - a) + capa[..., :3] * (0.65 + 0.35 * luz / luz.max()) * a
+    r = np.linspace(0, 1, 70)
+    m = np.ones(w)
+    m[:70], m[-70:] = r * r * (3 - 2 * r), (r * r * (3 - 2 * r))[::-1]
+    fondo[:, x0:x0 + w] = fondo[:, x0:x0 + w] * (1 - m)[None, :, None] + im * m[None, :, None]
+    orilla = np.clip(np.minimum(x, todo - 1 - x) / (todo * 0.16), 0, 1)
+    opaco = np.broadcast_to((orilla * orilla * (3 - 2 * orilla) * 255)[None, :, None], (h, todo, 1))
+    return Image.fromarray(np.clip(np.concatenate([fondo, opaco], 2), 0, 255).astype("uint8"), "RGBA").resize((ancho, alto), Image.Resampling.LANCZOS)
+
+
 def tarima():
     """Donde se sube el personaje: dos peldaños redondos de piedra clara y, aparte, el aro que se enciende con el color del aura. Se ve desde la misma altura que él (cliente/Escenario.java)."""
     capas = []
@@ -468,7 +505,7 @@ def principal():
         icono(clave, VENTANA).quantize(255, Image.Quantize.FASTOCTREE).save(sitio / f"{clave}.png", optimize=True)
         (sitio / f"{clave}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
         icono(clave, 64).quantize(255, Image.Quantize.FASTOCTREE).save(bedrock / f"{clave}.png", optimize=True)
-        foto(clave, 192, 192).quantize(255, Image.Quantize.FASTOCTREE).save(bedrock / f"foto_{clave}.png", optimize=True)
+        foto_ancha(clave, 534, 200).save(bedrock / f"foto_{clave}.png", optimize=True)
     for cual, im in zip(("tarima", "tarima_luz"), tarima()):
         im.save(RES / f"assets/calvoscraft/textures/gui/escena/{cual}.png", optimize=True)
         (RES / f"assets/calvoscraft/textures/gui/escena/{cual}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
