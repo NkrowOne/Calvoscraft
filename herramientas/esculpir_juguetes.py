@@ -9,7 +9,7 @@ import escultor
 from escultor import Escultura, giro
 from generar_armas import ACERO, CARA, DADO, M, ORO, xyz
 from liso import Liso, Mixta, mirando, unitario
-from molde import descontar
+from molde import descontar, encendidas
 
 # --- Ayudas --------------------------------------------------------------------------------------------------------
 
@@ -262,9 +262,21 @@ def bola_disco(dado=DADO, sola=False):
     return e, dict(espejo=dict(c=(255, 255, 255), brillo=.5, fino=14, dibujo=espejos), oro=ORO, cromo=M((206, 214, 228), .8, metal=.6), destello=M((255, 255, 250), 0, luz=True))
 
 
+class Feria(Liso):
+    """Para lo que gira: igual de claro por todos los lados y con su color, sin quemarse, porque el juego ya lo alumbra entero (ver encendidas() y al_cielo() en molde.py)."""
+
+    def __init__(self, px):
+        super().__init__(px, "todos")
+
+    def cara(self, c, u, v, ancho, alto, m, pinta=None, *a, **k):
+        if pinta is None:
+            pinta = lambda x, y, P: np.ones(x.shape)
+        return super().cara(c, u, v, ancho, alto, m, pinta if m.get("luz") else lambda x, y, P: 0.78 * np.asarray(pinta(x, y, P), float), *a, **k)
+
+
 def tiovivo(solo=False):
     """Tiovivo de feria antigua con cuatro caballos. @param solo sin ellos, que en el mundo suben y bajan aparte (criaturas/caballito.py)"""
-    l, N = Liso(2.2), 16
+    l, N = Feria(2.2), 16
     color = lambda c, a: np.ones((*np.shape(a), 3)) * c
     mezcla = lambda c, d, t: c + (np.array(d, float) - c) * np.clip(t, 0, 1)[..., None]
     roja, crema, oro, noche = (204, 34, 52), (252, 240, 214), (246, 188, 66), (40, 62, 128)
@@ -354,7 +366,7 @@ def tiovivo(solo=False):
         l.tronco((x, -12, z), (x, 8.4, z), .58, .58, M(oro, .4), 6, "", lambda v, h: np.where((v + h * 9) % 1 < .42, .74, 1.12))
         for y0, y1, r0, r1 in ((-12, -11.3, 1.3, .8), (7.7, 8.4, .8, 1.3)):
             l.tronco((x, y0, z), (x, y1, z), r0, r1, dorado, 6, "")
-    l = descontar(l)
+    l = encendidas(descontar(l, (0, 1, 0)))
     if not solo:
         from criaturas import caballito
         from criaturas.criatura import quieta

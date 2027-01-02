@@ -127,6 +127,15 @@ def descontar(l, cenit=None):
     return sangrar(l)
 
 
+def encendidas(l):
+    """Lo que da luz mira hacia arriba, para que nada lo oscurezca, pero nunca hacia el lado de atrás de su cara: el juego daría por mala la luz de toda la pieza (cliente/Suaves.java)."""
+    for q in l.caras:
+        n = np.cross(q["v"], q["u"])
+        if q["luz"] and n[1] < 0.05:
+            q["hacia"] = np.tile(unitario((0, 1, 0) - n * (n[1] - 0.05)), (2, 2, 1))
+    return l
+
+
 # --- El molde ---------------------------------------------------------------------------------------------------------------
 class Molde:
     def __init__(self, paleta, px=3.2, hondo=7.0):

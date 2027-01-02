@@ -9,7 +9,7 @@ import numpy as np
 
 from criaturas.bloques import Bloques
 from liso import Liso, mirando, unitario
-from molde import Molde, descontar, iluminar
+from molde import Molde, descontar, encendidas, iluminar
 from piel import Piel
 
 #: Hasta dónde llega la sombra de lo que tapa la luz, en píxeles de modelo, y cuánto cuenta cada distancia.
@@ -412,10 +412,7 @@ class Redondas(Bloques):
         self.cenit = cenit
 
     def _guarda(self, hueso, l, c, articula):
-        for q in descontar(l, None if self.cenit is None else self.cenit.get(hueso, (0, 1, 0))).caras:  # lo que da luz mira hacia arriba, para que nada lo oscurezca, pero nunca hacia el lado de atrás de su cara: el juego daría por mala la luz de toda la pieza (cliente/Suaves.java)
-            n = np.cross(q["v"], q["u"])
-            if q["luz"] and n[1] < 0.05:
-                q["hacia"] = np.tile(unitario((0, 1, 0) - n * (n[1] - 0.05)), (2, 2, 1))
+        encendidas(descontar(l, None if self.cenit is None else self.cenit.get(hueso, (0, 1, 0))))
         mal = sum(np.cross(q["v"], q["u"]) @ q["hacia"].reshape(-1, 3).sum(0) < 0 for q in l.caras)
         if mal > len(l.caras) // 20:
             raise ValueError(f"{hueso}: {mal} de sus {len(l.caras)} caras miran hacia atrás, y el juego no le pondría la luz suave")
