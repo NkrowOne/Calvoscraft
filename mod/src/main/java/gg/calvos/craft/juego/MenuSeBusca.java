@@ -6,6 +6,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -94,17 +95,10 @@ final class MenuSeBusca extends Compras {
 
 	/** @param sec 0, a quien ya se busca; 1, los demás conectados */
 	private void cartel(VentanaDeMenu v, UUID id, int sec) {
-		List<SeBusca.Oferta> ofertas = sec == 0 ? Parcelas.cuenta(id).cartel.ofertas : List.of();
 		List<Object> m = new ArrayList<>(List.of("sec", sec, "pagado", SeBusca.pagado(id), "cobra", SeBusca.cobra(SeBusca.pagado(id))));
-		if (!ofertas.isEmpty()) {
-			List<String> pagan = new ArrayList<>(ofertas.stream().map(SeBusca.Oferta::de).filter(q -> !q.equals(this.jugador.getUUID())).map(Parcelas::nombre).distinct().toList());
-			boolean suya = ofertas.stream().anyMatch(o -> o.de().equals(this.jugador.getUUID()));
-			String verbo = suya ? pagan.isEmpty() ? "ofreces " : "ofrecéis " : pagan.size() > 1 ? "ofrecen " : "ofrece ";
-			if (suya) {
-				pagan.addFirst("tú");
-			}
-			m.addAll(List.of("pagan", "La " + verbo + (pagan.size() > 2 ? pagan.getFirst() + " y " + (pagan.size() - 1) + " más" : String.join(" y ", pagan)) + "."));
-			m.addAll(List.of("dias", ofertas.stream().mapToLong(o -> o.dia() + SeBusca.DIAS - Economia.hoy()).max().orElse(0)));
+		String pagan = sec == 0 ? this.quienPaga(id) : null;
+		if (pagan != null) {
+			m.addAll(List.of("pagan", pagan, "dias", dias(id)));
 		}
 		if (id.equals(this.jugador.getUUID())) {
 			m.addAll(List.of("yo", 1));
@@ -119,6 +113,76 @@ final class MenuSeBusca extends Compras {
 			}
 		}
 		v.cosa(id.toString(), Parcelas.nombre(id), null, SeBusca.cabeza(id), VentanaDeMenu.marcas(m.toArray()), Arrays.stream(VentanaDeMenu.cada(IMPORTES.length, k -> this.ofrecer(id, IMPORTES[k]))).toList());
+	}
+
+	/** Quién paga y hasta cuándo: «La ofrecen Ana y 2 más. Caduca en 5 días.» O null si nadie. */
+	private String quienPaga(UUID id) {
+		List<SeBusca.Oferta> ofertas = Parcelas.cuenta(id).cartel == null ? List.of() : Parcelas.cuenta(id).cartel.ofertas;
+		if (ofertas.isEmpty()) {
+			return null;
+		}
+		List<String> pagan = new ArrayList<>(ofertas.stream().map(SeBusca.Oferta::de).filter(q -> !q.equals(this.jugador.getUUID())).map(Parcelas::nombre).distinct().toList());
+		boolean suya = ofertas.stream().anyMatch(o -> o.de().equals(this.jugador.getUUID()));
+		String verbo = suya ? pagan.isEmpty() ? "ofreces " : "ofrecéis " : pagan.size() > 1 ? "ofrecen " : "ofrece ";
+		if (suya) {
+			pagan.addFirst("tú");
+		}
+		return "La " + verbo + (pagan.size() > 2 ? pagan.getFirst() + " y " + (pagan.size() - 1) + " más" : String.join(" y ", pagan)) + ".";
+	}
+
+	private static long dias(UUID id) {
+		return Parcelas.cuenta(id).cartel.ofertas.stream().mapToLong(o -> o.dia() + SeBusca.DIAS - Economia.hoy()).max().orElse(0);
+	}
+
+	// --- En Bedrock, con el mismo reparto que una tienda --------------------------------------------------------
+
+	/** A quien se busca, con lo que se cobra por él; detrás, los demás conectados. En la ficha de cada uno se elige cuánto se ofrece. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		List<UUID> buscados = SeBusca.buscados(), todos = new ArrayList<>(buscados);
+		this.conectados().stream().map(ServerPlayer::getUUID).filter(id -> !buscados.contains(id)).forEach(todos::add);
+		if (this.quien != null && !todos.contains(this.quien)) {
+			todos.addFirst(this.quien); // Lo ha pedido por su nombre.
+		}
+		Aspecto l = Aspecto.taquilla(this.jugador, "busca", "Se busca", frase.isEmpty() ? this.saludo() : frase).sinNada("Ahora mismo no se busca a nadie", "ui/calvos/boton/busca");
+		for (UUID id : todos) {
+			int cobra = SeBusca.cobra(SeBusca.pagado(id));
+			boolean yo = id.equals(this.jugador.getUUID());
+			List<Component> que = new ArrayList<>();
+			String pagan = this.quienPaga(id);
+			if (pagan == null) {
+				que.add(linea("&7Nadie ofrece todavía una recompensa."));
+			} else {
+				long dias = dias(id);
+				que.add(linea("&f" + pagan + (dias > 1 ? " Caduca en " + dias + " días." : dias == 1 ? " Caduca mañana." : " Caduca hoy.")));
+			}
+			que.add(linea(yo ? "&7Eres tú: ten cuidado fuera de la ciudad." : "&7Quien le gane un combate fuera de la ciudad cobra la recompensa."));
+			l.articulo(cobra > 0 ? 'a' : 'i', cobra > 0 ? Texto.numero(cobra) : "", Parcelas.nombre(id), cobra > 0 ? "ui/calvos/boton/busca" : Formularios.imagen("player_head"), que, yo ? List.of() : this.ofertas(id), id.equals(this.quien));
+		}
+		return l;
+	}
+
+	/** Lo que se puede ofrecer. El primero, más ancho, dice qué hace; en los otros basta la cantidad. El que espera el segundo toque pasa a ser el primero. */
+	private List<Aspecto.Toque> ofertas(UUID id) {
+		int espera = this.seguro && id.equals(this.quien) ? this.importe : 0;
+		List<Aspecto.Toque> l = new ArrayList<>();
+		for (int n : Arrays.stream(IMPORTES).boxed().sorted(Comparator.comparing(n -> n != espera)).toList()) {
+			boolean puede = SeBusca.impide(this.jugador, id, n) == null, confirma = n == espera;
+			l.add(new Aspecto.Toque(!puede ? Aspecto.Papel.GRIS : confirma ? Aspecto.Papel.VERDE : l.isEmpty() ? Aspecto.Papel.ORO : Aspecto.Papel.AZUL, l.isEmpty() ? rotulo(confirma ? "Confirmar" : "Ofrecer", n) : "¤" + Texto.numero(n), () -> {
+				this.quien = id;
+				this.importe = n;
+				this.seguro = puede && !confirma && n >= CARO;
+				if (this.seguro) {
+					this.contestar(Compras.quedaran(this.jugador, n) + " No se devuelven.");
+				} else {
+					this.ofrecer(id, n);
+				}
+			}));
+		}
+		return l;
 	}
 
 	private void ofrecer(UUID id, int n) {

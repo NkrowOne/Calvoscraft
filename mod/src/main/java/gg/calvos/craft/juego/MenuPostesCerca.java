@@ -100,6 +100,23 @@ final class MenuPostesCerca extends Compras {
 		return v;
 	}
 
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		List<Poste> l = cerca(j);
+		Poste sigue = Postes.de(Objects.requireNonNullElse(Seguimiento.poste(j), "")), primero = sigue != null ? sigue : junto(j, l.getFirst()) ? l.get(1) : l.getFirst();
+		Aspecto a = Aspecto.taquilla(j, "poste", TITULO, frase.isEmpty() ? SALUDO : frase);
+		for (Poste m : l) {
+			boolean este = junto(j, m), va = m == sigue;
+			MenuPostes.articulo(a, m, lejos(j, m), este, este ? new Aspecto.Toque(Aspecto.Papel.GRIS, "Estás junto a él", () -> this.senalar(m))
+				: va ? new Aspecto.Toque(Aspecto.Papel.ROJO, "Quitar la flecha", this::dejar) : new Aspecto.Toque(Aspecto.Papel.ORO, "Señalar el camino", () -> this.senalar(m)), m == primero);
+		}
+		return a;
+	}
+
 	private Orden orden() {
 		if (Seguimiento.poste(this.jugador) != null) {
 			return new Orden("seguro", "Quitar la flecha", Items.BARRIER, this::dejar);

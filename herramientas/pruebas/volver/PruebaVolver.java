@@ -6,12 +6,17 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import eu.pb4.graves.grave.Grave;
+import eu.pb4.graves.grave.GraveManager;
+import eu.pb4.graves.grave.PositionedItemStack;
+import eu.pb4.graves.other.VanillaInventoryMask;
 import eu.pb4.polymer.common.impl.CommonConnectionExt;
 import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Modpack;
 import gg.calvos.craft.ciudad.Obras;
 import gg.calvos.craft.ciudad.Plano;
+import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.red.DesdePayload;
 import gg.calvos.craft.red.MisAmigosPayload;
 import gg.calvos.craft.red.PantallaPayload;
@@ -59,6 +64,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
@@ -91,6 +97,7 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /**
@@ -753,10 +760,79 @@ public final class PruebaVolver implements ModInitializer {
 			for (Object clave : ((Map<?, ?>) f.get(null)).keySet()) {
 				l.add(new Raiz("puesto " + clave, q -> Mostrador.abrir(q, (String) clave)));
 			}
+			this.delMundo(l);
 		} catch (ReflectiveOperationException e) {
 			throw new IllegalStateException(e);
 		}
 		return l;
+	}
+
+	/** Las que se abren al tocar un bloque o a un vecino, o en mitad de algo: ninguna orden lleva a ellas. */
+	private void delMundo(List<Raiz> l) throws ReflectiveOperationException {
+		l.add(new Raiz("toca carrera", MenuCarrera::abrir));
+		l.add(new Raiz("toca calvomatica", Calvomatica::abrir));
+		l.add(new Raiz("toca poste", q -> MenuPostes.abrir(q, Postes.TODOS.getFirst())));
+		l.add(new Raiz("toca ivy", MenuIvy::abrir));
+		Field f = Misiones.class.getDeclaredField("HISTORIAS");
+		f.setAccessible(true);
+		for (Object quien : ((Map<?, ?>) f.get(null)).keySet()) {
+			l.add(new Raiz("toca vecino " + quien, q -> MenuMisiones.abrir(q, (String) quien)));
+		}
+		l.add(new Raiz("toca tumba", q -> MenuTumba.abrir(q, tumba(q), false, false)));
+		l.add(new Raiz("toca base suya", q -> MenuBase.base(q, bases(q).getFirst())));
+		l.add(new Raiz("toca torreta", q -> {
+			Bases.Base b = bases(q).getFirst();
+			MenuBase.torreta(q, b, b.torretas.getFirst());
+		}));
+		l.add(new Raiz("toca bases", q -> {
+			bases(q);
+			MenuBase.todas(q);
+		}));
+		l.add(new Raiz("toca base ajena", q -> Pirateo.menu(q, bases(q).getFirst())));
+	}
+
+	/** Una tumba con de todo, junto a quien la abre. */
+	private static Grave tumba(ServerPlayer j) {
+		List<PositionedItemStack> cosas = new ArrayList<>();
+		List<ItemStack> lleva = List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.BREAD, 24), new ItemStack(Items.OAK_LOG, 64), new ItemStack(Items.TORCH, 40), new ItemStack(Items.IRON_CHESTPLATE));
+		for (int i = 0; i < lleva.size(); i++) {
+			cosas.add(new PositionedItemStack(lleva.get(i), i == 4 ? 38 : i * 7, VanillaInventoryMask.INSTANCE, null, Set.of()));
+		}
+		Grave g = Grave.createBlock(j, j.level().dimension().identifier(), j.blockPosition(), 120, Component.literal("se ha caído"), List.of(), cosas, 0);
+		GraveManager.INSTANCE.add(g);
+		return g;
+	}
+
+	/** Dos bases en el mundo libre, con dos torretas en la primera. Solo los datos: no hay nada colocado. */
+	private static List<Bases.Base> bases(ServerPlayer j) {
+		try {
+			Method m = Bases.class.getDeclaredMethod("cuenta", UUID.class);
+			m.setAccessible(true);
+			Bases.Dueno d = (Bases.Dueno) m.invoke(null, j.getUUID());
+			d.atriles = 3;
+			d.torretas = 3;
+			d.flechas = 40;
+			d.piratas = 2;
+			d.desde = 1;
+			d.bases.clear();
+			for (int i = 0; i < 2; i++) {
+				Bases.Base b = new Bases.Base();
+				b.x = b.z = 3000 + 400 * i;
+				b.y = 80;
+				b.dueno = j.getUUID();
+				for (int k = 0; k < 2 - 2 * i; k++) {
+					Bases.Torreta t = new Bases.Torreta();
+					t.x = b.x + 6 * k + 4;
+					t.y = 80;
+					t.z = b.z;
+					b.torretas.add(t);
+				}
+				d.bases.add(b);
+			}
+			return d.bases;
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/** Las órdenes nuestras que no piden nada más que escribirlas. */
@@ -777,18 +853,12 @@ public final class PruebaVolver implements ModInitializer {
 		}
 	}
 
-	/** @param camino una orden o «puesto CLAVE» y, separados por «>», los botones que hay que pulsar después, por cómo empiezan */
+	/** @param camino una orden, «puesto CLAVE» o «toca …» y, separados por «>», los botones que hay que pulsar después, por cómo empiezan */
 	private void dibujar(String camino) throws ReflectiveOperationException, java.io.IOException {
 		this.entrar();
 		try {
 			String[] pasos = camino.split(" *> *");
-			Pantalla p = this.abrir(new Raiz(pasos[0], q -> {
-				if (pasos[0].startsWith("puesto ")) {
-					Mostrador.abrir(q, pasos[0].substring(7));
-				} else {
-					this.red.writeInbound(new ServerboundChatCommandPacket(pasos[0]));
-				}
-			}));
+			Pantalla p = this.abrir(this.raices().stream().filter(r -> r.nombre.equals(pasos[0])).findFirst().orElse(new Raiz(pasos[0], q -> this.red.writeInbound(new ServerboundChatCommandPacket(pasos[0])))));
 			for (int n = 1; n < pasos.length && p != null; n++) {
 				String rotulo = pasos[n];
 				Boton b = p.botones.stream().filter(q -> q.rotulo.contains(rotulo)).findFirst().orElse(null);

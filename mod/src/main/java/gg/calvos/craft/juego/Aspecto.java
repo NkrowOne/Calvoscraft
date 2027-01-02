@@ -313,11 +313,23 @@ final class Aspecto {
 
 	/** En el estante, algo que no se vende: al tocarlo se hace en el momento. */
 	Aspecto directo(String imagen, String nombre, Runnable accion) {
+		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
+			return this;
+		}
 		this.puestos.add(boton('d', "", this.liso(nombre), imagen, accion));
 		for (int n = 0; n <= ACCIONES; n++) {
 			this.puestos.add(VACIO);
 		}
 		return this;
+	}
+
+	/** Un objeto que se coge al tocarlo, con cuántos van. */
+	Aspecto objeto(ItemStack i, Runnable accion) {
+		return this.directo(Formularios.imagen(this.j, i), cuantos(this.j, i), accion);
+	}
+
+	static String cuantos(ServerPlayer j, ItemStack i) {
+		return Toldo.nombre(j, i) + (i.getCount() > 1 ? " ×" + i.getCount() : "");
 	}
 
 	// --- Mi perfil ----------------------------------------------------------------------------------------------------

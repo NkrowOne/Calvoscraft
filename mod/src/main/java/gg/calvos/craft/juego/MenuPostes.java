@@ -101,6 +101,29 @@ final class MenuPostes extends Compras {
 		return Inmobiliaria.Zona.valueOf(m.barrio().toUpperCase(Locale.ROOT));
 	}
 
+	/** En Bedrock, los destinos en el estante y, al lado, la foto de cada uno. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		Aspecto l = Aspecto.taquilla(this.jugador, "poste", "Viajar", frase.isEmpty() ? SALUDO : frase);
+		for (Poste m : Postes.TODOS) {
+			boolean este = m == this.aqui;
+			articulo(l, m, este ? "Aquí" : Math.round(Math.hypot(m.aX() - this.aqui.aX(), m.aZ() - this.aqui.aZ())) + " m", este,
+				este ? new Aspecto.Toque(Aspecto.Papel.GRIS, "Estás aquí", () -> this.viajar(m)) : new Aspecto.Toque(Aspecto.Papel.ORO, "Viajar", () -> this.viajar(m)), m == (this.aqui == PLAZA ? Postes.TODOS.get(1) : PLAZA));
+		}
+		return l;
+	}
+
+	/** Las fotos son de herramientas/fotos_destinos.py. */
+	static void articulo(Aspecto l, Poste m, String lejos, boolean aqui, Aspecto.Toque toque, boolean primero) {
+		String zona = m == PLAZA ? "El centro de la ciudad" : zona(m).nombre, foto = "ui/calvos/destino/" + m.id();
+		l.articulo(aqui ? 't' : 'x', lejos, m.nombre(), foto + "_m", foto, java.util.List.of(
+			Texto.de("&f" + (zona.equals(m.nombre()) ? "Poste de viaje" : zona)), Texto.de(aqui ? "&aEstás aquí" : "&7A " + lejos + " de ti")
+		), java.util.List.of(toque), primero);
+	}
+
 	@Override
 	protected void rellenar() {
 		for (Poste m : Postes.TODOS) {

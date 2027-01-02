@@ -259,7 +259,7 @@ public final class MenuTaller extends Botonera {
 		List<ItemStack> sale = Forja.desguace(i);
 		boolean espera = this.pendiente.equals(DESGUACE);
 		v.dato("sobre", "h" + this.hueco)
-			.dato("a0", cuesta == 0 ? "GRIS No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.vales() == 0 && !this.paga(cuesta) ? "GRIS " + Compras.leFaltan(this.jugador, cuesta) : "ORO " + this.reparar(cuesta))
+			.dato("a0", cuesta == 0 ? "GRIS No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.vales() == 0 && !this.paga(cuesta) ? "GRIS " + Compras.leFaltan(this.jugador, cuesta) : "ORO " + this.reparar(i, cuesta))
 			.dato("grabar", (this.paga(Forja.GRABADO) || i.has(DataComponents.CUSTOM_NAME) ? "OTRO " : "GRIS ") + Compras.rotulo("Grabar nombre", Forja.GRABADO))
 			.dato("desguazar", sale.isEmpty() ? "GRIS No se desguaza" : espera ? "VERDE " + breve(this.confirma()) : "ROJO Desguazar")
 			.hace("reparar", () -> this.hacer(q -> this.contestar(Forja.reparar(this.jugador, q))))
@@ -293,6 +293,146 @@ public final class MenuTaller extends Botonera {
 			);
 		}
 		return v;
+	}
+
+	// --- En Bedrock, con el mismo reparto que las demás tiendas --------------------------------------------------------
+
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		Aspecto l = Aspecto.tienda(this.jugador, CLAVE, "Taller", frase)
+			.pestana("Trabajos", this.pagina == Pagina.TRABAJOS || this.pagina == Pagina.ELEGIR, () -> this.ir(Pagina.TRABAJOS, SALUDO)).pestana("Vitrina del día", this.pagina == Pagina.VITRINA, this::verVitrina);
+		switch (this.pagina) {
+			case TRABAJOS, ELEGIR -> this.enElEstante(l);
+			case MEJORAS -> this.encantamientos(l.pestana("Mejorar", true, () -> {
+			}));
+			case VITRINA -> this.enLaVitrina(l);
+		}
+		return l;
+	}
+
+	private static Aspecto.Toque toque(Aspecto.Papel papel, String texto, Runnable accion) {
+		return new Aspecto.Toque(papel, texto, accion);
+	}
+
+	/** Un botón que cobra: en verde, si espera el segundo toque; en gris, si no le llega. */
+	private Aspecto.Toque cobra(String verbo, int precio, String espera, Runnable accion) {
+		boolean confirma = this.pendiente.equals(espera), paga = this.paga(precio);
+		return toque(!paga ? Aspecto.Papel.GRIS : confirma ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO, !paga ? Compras.leFaltan(this.jugador, precio) : Compras.rotulo(confirma ? "Confirmar" : verbo, precio), accion);
+	}
+
+	/** Lo que lleva encima, cada cosa con lo gastada que está y sus trabajos. */
+	private void enElEstante(Aspecto l) {
+		l.sinNada("No llevas nada que arreglar\nTrae un arma, una herramienta o una armadura", "ui/calvos/boton/taller");
+		for (int n = 0; n <= Inventory.SLOT_OFFHAND; n++) {
+			if (Forja.vale(this.jugador.getInventory().getItem(n))) {
+				this.pieza(l, n, this.jugador.getInventory().getItem(n).copy());
+			}
+		}
+		int equipo = Forja.equipo(this.jugador);
+		if (equipo > 0) {
+			l.articulo(this.paga(equipo) ? 'a' : 'r', Texto.numero(equipo), "Todo el equipo", Formularios.imagen(this.jugador, new ItemStack(Items.IRON_CHESTPLATE)), List.of(linea("&7Repara de una vez lo que llevas puesto y a mano.")),
+				List.of(this.cobra("Reparar todo", equipo, clave(equipo), () -> {
+					int ahora = Forja.equipo(this.jugador);
+					if (ahora < Compras.CARO || !this.paga(ahora) || this.seguro(clave(ahora), Compras.quedaran(this.jugador, ahora))) {
+						this.pendiente = "";
+						this.contestar(Forja.repararEquipo(this.jugador));
+					}
+				})), this.pendiente.equals(clave(equipo)));
+		}
+	}
+
+	private void pieza(Aspecto l, int n, ItemStack i) {
+		int cuesta = Forja.arreglo(i), queda = i.getMaxDamage() - i.getDamageValue();
+		boolean rota = Propio.rota(i), mal = rota || queda * 4 < i.getMaxDamage();
+		List<ItemStack> sale = Forja.desguace(i);
+		ItemStack papel = i.copy();
+		papel.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+		List<Component> que = new ArrayList<>();
+		que.add(linea(!i.isDamageableItem() ? "&aNo se desgasta" : (rota || mal ? "&c" : i.isDamaged() ? "&e" : "&a") + estado(i) + "&7: " + Texto.numero(queda) + " de " + Texto.numero(i.getMaxDamage())));
+		que.addAll(FichaTactil.detalles(this.jugador, papel));
+		if (!sale.isEmpty()) {
+			que.add(linea("&7Si lo desguazas, recibes " + Forja.escribir(sale) + "."));
+		}
+		List<Aspecto.Toque> toques = new ArrayList<>();
+		if (n == this.hueco && this.pendiente.equals(DESGUACE)) {
+			toques.add(toque(Aspecto.Papel.VERDE, "Sí, desguazar", this.sobre(n, i, q -> this.desguazar())));
+			toques.add(toque(Aspecto.Papel.GRIS, "No, conservarlo", this.sobre(NINGUNO, i, null)));
+		} else {
+			if (cuesta > 0) {
+				boolean gratis = this.vales() > 0, paga = gratis || this.paga(cuesta);
+				toques.add(toque(paga ? Aspecto.Papel.ORO : Aspecto.Papel.GRIS, paga ? this.reparar(i, cuesta) : Compras.leFaltan(this.jugador, cuesta), this.sobre(n, i, q -> this.contestar(Forja.reparar(this.jugador, q)))));
+			}
+			toques.add(toque(cuesta > 0 ? Aspecto.Papel.AZUL : Aspecto.Papel.ORO, cuesta > 0 ? "Mejorar" : "Mejorar o grabar", this.sobre(n, i, q -> this.ir(Pagina.MEJORAS, "Elige un encantamiento."))));
+			if (!sale.isEmpty()) {
+				toques.add(toque(Aspecto.Papel.ROJO, "Desguazar", this.sobre(n, i, q -> this.desguazar())));
+			}
+		}
+		l.articulo(rota || i.isDamaged() ? 'x' : 't', rota ? "§cRoto" : i.isDamaged() ? (mal ? "§c" : "§f") + Math.max(1, 100 * queda / i.getMaxDamage()) + " %" : "Nuevo", Toldo.nombre(this.jugador, i), Formularios.imagen(this.jugador, i), que, toques, n == this.hueco);
+	}
+
+	/** Un trabajo sobre la pieza de ese hueco, que es la que se estaba viendo. Con null, solo se vuelve a mirar. */
+	private Runnable sobre(int n, ItemStack visto, Consumer<ItemStack> trabajo) {
+		return () -> {
+			if (trabajo == null) {
+				this.pendiente = "";
+				this.contestar(SALUDO);
+				return;
+			}
+			if (n != this.hueco) {
+				this.pendiente = "";
+			}
+			this.hueco = n;
+			this.visto = visto;
+			this.hacer(trabajo);
+		};
+	}
+
+	private void encantamientos(Aspecto l) {
+		ItemStack i = this.objeto();
+		String nombre = Toldo.nombre(this.jugador, i);
+		List<Forja.Mejora> son = this.lista();
+		Forja.Mejora mirada = this.elegida();
+		for (Forja.Mejora m : son) {
+			int precio = m.precio();
+			List<Component> que = new ArrayList<>(List.of(linea("&f" + m.que()), linea("&7Para: &f" + nombre)));
+			if (m.maximo() > 1) {
+				que.add(linea("&7Nivel: &f" + m.ahora() + "&7 de &f" + m.maximo()));
+			}
+			l.articulo(precio == 0 ? 'x' : this.paga(precio) ? 'a' : 'r', precio == 0 ? "Tope" : Texto.numero(precio), m.siguiente(), Formularios.imagen(this.jugador, new ItemStack(precio == 0 ? Items.BOOK : Items.ENCHANTED_BOOK)), que, List.of(
+				precio == 0 ? toque(Aspecto.Papel.GRIS, "Está al máximo", () -> this.subir(m)) : this.cobra(m.ahora() == 0 ? "Añadir" : "Mejorar", precio, clave(m), () -> {
+					this.elegida = clave(m);
+					if (precio < Compras.CARO) {
+						this.pendiente = clave(m);
+					}
+					this.subir(m);
+				})
+			), m == mirada);
+		}
+		boolean paga = this.paga(Forja.GRABADO);
+		l.articulo(paga ? 'a' : 'r', Texto.numero(Forja.GRABADO), "Grabar un nombre", Formularios.imagen(this.jugador, new ItemStack(Items.NAME_TAG)), List.of(linea("&7Escribe el nombre que quieras y elige su color."), linea("&7Para: &f" + nombre)), List.of(
+			toque(paga || i.has(DataComponents.CUSTOM_NAME) ? Aspecto.Papel.ORO : Aspecto.Papel.GRIS, paga ? Compras.rotulo("Grabar", Forja.GRABADO) : i.has(DataComponents.CUSTOM_NAME) ? "Cambiar el nombre" : Compras.leFaltan(this.jugador, Forja.GRABADO),
+				() -> this.hacer(q -> this.preguntarNombre()))
+		), false);
+	}
+
+	private void enLaVitrina(Aspecto l) {
+		List<Forja.Pieza> piezas = Forja.expuestas();
+		boolean ya = Forja.vendida(this.jugador);
+		for (int k = 0; k < piezas.size(); k++) {
+			Forja.Pieza p = piezas.get(k);
+			int cual = k;
+			l.articulo(ya ? 'x' : this.paga(p.precio()) ? 'a' : 'r', ya ? "Mañana" : Texto.numero(p.precio()), p.nombre(), Formularios.imagen(this.jugador, p.hacer()),
+				p.explicados().stream().map(e -> linea("&f" + e.nombre() + "&7: " + Character.toLowerCase(e.que().charAt(0)) + e.que().substring(1))).toList(),
+				List.of(ya ? toque(Aspecto.Papel.GRIS, "Mañana habrá otras tres", () -> this.contestar("Mañana tendré otras tres.")) : this.cobra("Comprar", p.precio(), clave(p), () -> {
+					this.expuesta = cual;
+					if (p.precio() < Compras.CARO || !this.paga(p.precio()) || this.seguro(clave(p), Compras.quedaran(this.jugador, p.precio()))) {
+						this.contestar(Forja.comprar(this.jugador, p));
+					}
+				})), k == this.expuesta);
+		}
 	}
 
 	/** En una palabra o dos, lo gastado que está. */
@@ -441,7 +581,7 @@ public final class MenuTaller extends Botonera {
 		int cuesta = Forja.arreglo(i), equipo = Forja.equipo(this.jugador);
 		boolean gratis = this.vales() > 0;
 		if (!this.tactil || cuesta > 0) {
-			this.principal(icono(Items.ANVIL, (cuesta == 0 ? "&7" : "&f") + this.reparar(cuesta), cuesta == 0 ? "&7No hace falta" : gratis ? "&7Te quedan " + this.vales() : Propio.rota(this.objeto()) ? "&7Está inutilizado y quedará como nuevo" : "&7Quedará como nuevo"),
+			this.principal(icono(Items.ANVIL, (cuesta == 0 ? "&7" : "&f") + this.reparar(i, cuesta), cuesta == 0 ? "&7No hace falta" : gratis ? "&7Te quedan " + this.vales() : Propio.rota(this.objeto()) ? "&7Está inutilizado y quedará como nuevo" : "&7Quedará como nuevo"),
 				j -> this.hacer(q -> this.contestar(Forja.reparar(j, q))));
 		}
 		List<ItemStack> sale = Forja.desguace(i);
@@ -463,8 +603,8 @@ public final class MenuTaller extends Botonera {
 	}
 
 	/** Lo que dice el botón principal. Las armas que no se rompen llevan mantenimiento; lo demás se repara. */
-	private String reparar(int cuesta) {
-		String que = Propio.noSeRompe(this.objeto()) ? "Mantenimiento" : "Reparar";
+	private String reparar(ItemStack i, int cuesta) {
+		String que = Propio.noSeRompe(i) ? "Mantenimiento" : "Reparar";
 		return cuesta == 0 ? que : this.vales() > 0 ? que + " gratis" : Compras.rotulo(que, cuesta);
 	}
 
@@ -770,7 +910,7 @@ public final class MenuTaller extends Botonera {
 		String suma = "¤" + Texto.numero(equipo);
 		boolean espera = equipo > 0 && this.pendiente.equals(clave(equipo));
 		this.dibujarSegundo(t, equipo == 0 ? "Equipo" : espera ? breve(this.confirma(suma)) : Precio.boton("Equipo", suma), equipo == 0 ? "gris" : espera ? "verde" : "acero");
-		this.dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.reparar(cuesta), cuesta > 0 ? "oro" : "gris");
+		this.dibujarPrincipal(t, i.isEmpty() ? "Reparar" : cuesta == 0 ? "No necesita " + (Propio.noSeRompe(i) ? "mantenimiento" : "reparación") : this.reparar(i, cuesta), cuesta > 0 ? "oro" : "gris");
 	}
 
 	private void dibujarMejoras(MutableComponent t) {

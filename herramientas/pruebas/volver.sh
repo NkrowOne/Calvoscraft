@@ -8,7 +8,7 @@ set -e
 AQUI=$(cd "$(dirname "$0")" && pwd)
 S=${S:?carpeta de trabajo}
 CLASES=$(mktemp -d)
-CP=$(ls "$S"/srv/versions/*/server-*.jar "$S"/srv/.fabric/processedMods/*.jar "$S"/srv/mods/calvoscraft-*.jar | tr '\n' ':')$(find "$S/srv/libraries" -name '*.jar' | tr '\n' ':')
+CP=$(ls "$S"/srv/versions/*/server-*.jar "$S"/srv/.fabric/processedMods/*.jar "$S"/srv/mods/calvoscraft-*.jar "$S"/srv/mods/graves-*.jar | tr '\n' ':')$(find "$S/srv/libraries" -name '*.jar' | tr '\n' ':')
 "$S/jdk/bin/javac" -nowarn -proc:none -d "$CLASES" -cp "$CP" "$AQUI/volver/PruebaVolver.java"
 cp "$AQUI/volver/fabric.mod.json" "$CLASES/"
 "$S/jdk/bin/jar" --create --file "$S/srv/mods/prueba-volver.jar" -C "$CLASES" .

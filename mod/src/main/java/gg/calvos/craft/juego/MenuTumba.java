@@ -325,6 +325,67 @@ public final class MenuTumba extends Botonera {
 		return v;
 	}
 
+	// --- En Bedrock, con el mismo reparto que una tienda ------------------------------------------------------------
+
+	/** La tumba en la ficha y, en el estante, lo que guarda. Lo que no se puede deshacer se pregunta aparte. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil || this.pregunta != null) {
+			return null;
+		}
+		ServerPlayer j = this.jugador;
+		List<Integer> llenos = this.llenos();
+		Container dentro = this.tumba.asInventory();
+		int cuantos = llenos.size(), experiencia = this.tumba.getXp();
+		List<Component> que = new ArrayList<>();
+		List<Aspecto.Toque> toques = new ArrayList<>();
+		if (this.cerca) {
+			que.add(linea("&7Toca un objeto para llevártelo o recógelos todos: cada uno vuelve a su sitio."));
+			toques.add(new Aspecto.Toque(Aspecto.Papel.ORO, "Recoger todo", this::recogerTodo));
+			if (this.ofrece(Pregunta.ABRIR)) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Dejar que otros la abran", () -> this.cambiar(Pregunta.ABRIR)));
+			} else if (this.ofrece(Pregunta.SOLTAR)) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.ROJO, "Soltar los objetos", () -> this.cambiar(Pregunta.SOLTAR)));
+			}
+		} else {
+			que.add(linea("&fCoordenadas: &e" + coordenadas(this.tumba)));
+			que.add(linea("&7Sigue la brújula y, cuando llegues, toca la tumba para recoger tus objetos."));
+			if (this.ofrece(Pregunta.VIAJAR)) {
+				boolean paga = Parcelas.cuenta(j.getUUID()).monedas >= ViajeTumba.PRECIO;
+				toques.add(new Aspecto.Toque(paga ? Aspecto.Papel.ORO : Aspecto.Papel.GRIS, paga ? Compras.rotulo("Viajar", ViajeTumba.PRECIO) : Compras.leFaltan(j, ViajeTumba.PRECIO), this::viajar));
+			}
+			if (this.ofrece(Pregunta.ABRIR)) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.AZUL, "Abrir a todos", () -> this.cambiar(Pregunta.ABRIR)));
+			}
+			if (this.ofrece(Pregunta.ELIMINAR)) {
+				toques.add(new Aspecto.Toque(Aspecto.Papel.ROJO, "Eliminar", () -> this.cambiar(Pregunta.ELIMINAR)));
+			}
+		}
+		if (experiencia > 0) {
+			que.add(linea("&7Experiencia guardada: &a" + experiencia));
+		}
+		String guarda = cuantos == 1 ? "1 objeto" : cuantos + " objetos";
+		if (!this.cerca) {
+			que.add(linea("&7Guarda &f" + guarda));
+		}
+		Aspecto l = Aspecto.taquilla(j, "tumba", this.nombre(), frase).entrada(this.cerca ? guarda : donde(j, this.tumba), "ui/calvos/boton/tumba", que, toques).sinNada("No queda nada dentro", "ui/calvos/boton/tumba");
+		for (int n : llenos) {
+			ItemStack i = dentro.getItem(n);
+			String de = Personales.intransferible(j, i);
+			if (de != null) {
+				l.articulo('x', "Ajeno", Aspecto.cuantos(j, i), Formularios.imagen(j, i), List.of(linea("&cIntransferible: es de &f" + de), linea("&7Volverá a su propietario cuando reclame la tumba.")),
+					this.cerca && Mochila.es(i) && i.has(DataComponents.CONTAINER) ? List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Llevarme lo que contiene", () -> this.recoger(n))) : toques, false);
+			} else if (this.cerca) {
+				l.objeto(i, () -> this.recoger(n));
+			} else {
+				List<Component> lleva = new ArrayList<>(FichaTactil.detalles(j, i));
+				lleva.add(linea("&7Está dentro de la tumba."));
+				l.articulo('i', "", Aspecto.cuantos(j, i), Formularios.imagen(j, i), lleva, toques, false);
+			}
+		}
+		return l;
+	}
+
 	/** Ya ha dicho que sí. */
 	private void decidido(Pregunta q) {
 		String pega = q == Pregunta.VIAJAR ? ViajeTumba.impide(this.jugador, this.tumba) : null;

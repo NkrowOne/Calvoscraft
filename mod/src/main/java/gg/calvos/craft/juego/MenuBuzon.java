@@ -45,6 +45,27 @@ final class MenuBuzon extends Compras {
 		return v;
 	}
 
+	/** En Bedrock, con el mismo reparto que una tienda: se recoge lo que se toca. */
+	@Override
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil) {
+			return null;
+		}
+		List<Paqueteria.Hueco> lleno = this.lleno();
+		String figura = "ui/calvos/boton/paquetes";
+		Runnable enviar = () -> this.irse(q -> Paqueteria.destinatario(q, "", null));
+		Aspecto l = Aspecto.taquilla(this.jugador, Paqueteria.FIGURA, "Mi buzón", frase).sinNada("No tienes paquetes por recoger", figura);
+		if (lleno.isEmpty()) {
+			return l.entrada("Buzón vacío", figura, List.of(linea("&7Aquí aparecen los paquetes que te envían otros jugadores.")), List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Enviar un paquete", enviar)));
+		}
+		l.entrada(lleno.size() + " de " + Paqueteria.BUZON + " huecos", figura, lleno.stream().map(Paqueteria.Hueco::paquete).distinct().limit(5).map(p -> {
+			long son = lleno.stream().filter(h -> h.paquete() == p).count();
+			return linea("&f" + Parcelas.nombre(p.de) + "&7: " + (son == 1 ? "1 objeto" : son + " objetos") + ", " + Administradores.hace(p.enviado));
+		}).toList(), List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Recoger todo", () -> this.recoger(lleno)), new Aspecto.Toque(Aspecto.Papel.AZUL, "Enviar un paquete", enviar)));
+		lleno.stream().limit(Paqueteria.BUZON).forEach(h -> l.objeto(h.objeto().ver(), () -> this.recoger(List.of(h))));
+		return l;
+	}
+
 	/** Lo que se recoge va a parar a él. */
 	@Override
 	protected boolean inventario() {

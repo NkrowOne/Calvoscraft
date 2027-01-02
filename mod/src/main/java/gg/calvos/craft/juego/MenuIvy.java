@@ -208,6 +208,83 @@ public final class MenuIvy {
 				.hace("salvaje", () -> this.irse(Salvaje::viajar)).hace("combates", () -> this.irse(Ventanas::calvas)).hace("ayuda", () -> this.irse(Ventanas::ayuda));
 		}
 
+		// --- En Bedrock, con el mismo reparto que una tienda ---
+
+		private static final String ICONO = "ui/calvos/boton/";
+
+		@Override
+		protected Aspecto aspecto(String frase) {
+			if (!this.tactil) {
+				return null;
+			}
+			ServerPlayer j = this.jugador;
+			if (this.recibo != null) {
+				return this.recibido(j, this.recibo);
+			}
+			UUID id = j.getUUID();
+			Aspecto l = Aspecto.taquilla(j, "ivy", "Ivy", frase.isEmpty() ? saludo(j) : frase);
+			boolean hay = Economia.pendiente(id);
+			int dia = Economia.diaDeRacha(id), luego = hay ? dia : dia + 1;
+			Aspecto.Toque recoger = new Aspecto.Toque(Aspecto.Papel.ORO, "Recoger el regalo", this::regalo);
+			l.articulo(hay ? 't' : 'x', hay ? "Listo" : "Hecho", "Regalo de hoy", ICONO + "regalo", List.of(
+				linea("&f" + (hay ? "Hoy: " : "Mañana: ") + String.join("&f, ", premios(Economia.regalo(id, luego, Economia.hoy() + luego - dia)))),
+				linea(dia == 1 ? "&7Vuelve cada día: el regalo mejora" : "&7Llevas " + dia + " días seguidos")
+			), hay ? List.of(recoger) : List.of(), true);
+
+			Encargos.Encargo e = Encargos.hoy();
+			boolean cobrado = Encargos.cobrado(id);
+			int llevo = cobrado ? e.cuanto() : Encargos.llevo(j);
+			boolean listo = !cobrado && llevo >= e.cuanto();
+			l.articulo(listo ? 't' : 'x', cobrado ? "Hecho" : listo ? "Listo" : 100 * llevo / e.cuanto() + " %", "Encargo del día", Formularios.imagen(j, Encargos.dibujo()), List.of(
+				linea("&f" + e.que()), linea(cobrado ? "&aCompletado" : "&7Llevas " + Texto.numero(llevo) + " de " + Texto.numero(e.cuanto()) + e.unidad()), linea("&7Recompensa: &e¤" + Encargos.PAGA)
+			), listo ? List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Recoger la recompensa", () -> this.cobrar(Encargos.cobrar(j), Encargos.estado(j)))) : List.of(), !hay && listo);
+
+			l.directo(ICONO + "parcela", "Mis parcelas", () -> this.irse(Ventanas::parcelas))
+				.directo(Formularios.imagen(j, new ItemStack(Items.GOLDEN_APPLE)), "Cúrame", () -> this.hacer(MenuIvy::curar))
+				.directo(ICONO + "salvaje", "Mundo salvaje", () -> this.irse(Salvaje::viajar))
+				.directo(ICONO + "clasificacion", "Combates", () -> this.irse(Ventanas::calvas))
+				.directo(ICONO + "ivy", "Pregúntame", () -> this.irse(Ventanas::ivy))
+				.directo(ICONO + "ayuda", "Ayuda", () -> this.irse(Ventanas::ayuda));
+
+			int primero = dia - (dia - 1) % 7;
+			for (int d = primero; d < primero + 7; d++) {
+				long fecha = Economia.hoy() + d - dia;
+				Economia.Regalo r = Economia.regalo(id, d, fecha);
+				boolean hecho = d < dia || d == dia && !hay, hoy = d == dia && hay;
+				l.articulo(hecho ? 'x' : hoy ? 't' : 'a', hecho ? "Hecho" : hoy ? "Listo" : "+" + Texto.numero(r.monedas()), "Día " + d, dibujo(j, piezas(r).getLast()), lineas(r, Monumento.fiesta(fecha)), hoy ? List.of(recoger) : List.of(), false);
+			}
+			return l;
+		}
+
+		/** Lo que se acaba de recoger, en el estante. */
+		private Aspecto recibido(ServerPlayer j, Economia.Recibo r) {
+			List<Aspecto.Toque> sigue = List.of(new Aspecto.Toque(Aspecto.Papel.ORO, "Continuar", () -> {
+				this.recibo = null;
+				this.contestar(saludo(j));
+			}));
+			Aspecto l = Aspecto.taquilla(j, "ivy", "Ivy", r.frase()).entrada(r.titulo(), ICONO + "regalo", List.of(linea("&f" + lista(r)), linea("&a" + r.pie())), sigue);
+			for (Pieza p : piezas(r.regalo())) {
+				boolean monedas = p.que.equals("monedas");
+				l.articulo(monedas ? 'a' : 't', "+" + Texto.numero(p.cuanto), Character.toUpperCase(p.que.charAt(0)) + p.que.substring(1), dibujo(j, p), List.of(linea("&7Ya es tuyo")), sigue, false);
+			}
+			return l;
+		}
+
+		private static String dibujo(ServerPlayer j, Pieza p) {
+			return Formularios.imagen(j, p.icono.is(Items.NAME_TAG) ? con(p.icono.copy(), "premio_tirada") : p.que.equals("monedas") ? con(p.icono.copy(), "premio_monedas") : p.icono.copyWithCount(1));
+		}
+
+		private static List<Component> lineas(Economia.Regalo r, boolean doble) {
+			List<Component> l = new ArrayList<>();
+			if (doble) {
+				l.add(linea("&6Regalo doble"));
+			}
+			for (String s : premios(r)) {
+				l.add(linea(s));
+			}
+			return l;
+		}
+
 		private static String sinColor(String t) {
 			return t.replaceAll("&[0-9a-fk-or]", "");
 		}

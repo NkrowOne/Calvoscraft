@@ -78,7 +78,8 @@ final class Titulos {
 			case "Misiones" -> "vecinos";
 			case "Misiones semanales" -> "vecinos";
 			case "Progresos" -> "progresos";
-			case "¿A qué lugar quieres ir?", "Viajar", MenuPostesCerca.TITULO -> "poste";
+			case "¿A qué lugar quieres ir?", "Viajar", "Viajar por la ciudad", MenuPostesCerca.TITULO -> "poste";
+			case "Ivy" -> "ivy";
 			case Taller.TITULO, "Vitrina del día" -> "taller";
 			case "Vender un objeto" -> "mercado";
 			case "Mi buzón" -> Paqueteria.FIGURA;
@@ -86,8 +87,8 @@ final class Titulos {
 			case "La versión de Java" -> "cuentas";
 			case "Mensaje del chat", "Pendiente" -> "campana";
 			case "Misión", "Recados" -> "vecinos";
-			// Un vecino o, si no, el nombre de un jugador.
-			default -> Misiones.vecinos().stream().filter(v -> titulo.equals(Vecinos.nombre(v))).findFirst().orElse(titulo.matches("\\.?\\w{3,16}") ? "amigos" : "libro");
+			// Una torreta, la tumba de otro, un vecino o, si no, el nombre de un jugador.
+			default -> titulo.startsWith("Torreta ") ? "base" : titulo.startsWith("Tumba de ") ? "tumba" : Misiones.vecinos().stream().filter(v -> titulo.equals(Vecinos.nombre(v))).findFirst().orElse(titulo.matches("\\.?\\w{3,16}") ? "amigos" : "libro");
 		};
 	}
 

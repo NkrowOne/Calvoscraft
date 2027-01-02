@@ -249,7 +249,7 @@ public final class Pirateo {
 		String pega = pega(j, b);
 		List<ActionButton> botones = new ArrayList<>();
 		if (pega == null && lleva > 0) {
-			botones.add(principal(boton("redstone_torch", "&c&lPiratear el Centinela", "&7Gastas un aparato y su dueño recibe un aviso", 220, orden("/base piratear"))));
+			botones.add(principal(boton("calvoscraft:base/icono_pirata", "&c&lPiratear el Centinela", "&7Gastas un aparato y su dueño recibe un aviso", 220, orden("/base piratear"))));
 		}
 		abrir(
 			j, "&lBase de " + Parcelas.nombre(b.dueno), true, DialogAction.CLOSE,
@@ -1020,6 +1020,42 @@ public final class Pirateo {
 				v.cosa("s" + i, "", null, a.pilas.get(i), VentanaDeMenu.marca("saco", i), List.of());
 			}
 			return v;
+		}
+
+		/** En Bedrock, con el mismo reparto que una tienda: se coge lo que se toca. */
+		@Override
+		protected Aspecto aspecto(String frase) {
+			if (!this.tactil) {
+				return null;
+			}
+			Asalto a = suyo(this.base, this.jugador.getUUID());
+			int quedan = a == null ? 0 : a.quedan, segundos = a == null ? 0 : Math.max(0, (a.hasta - ahora()) / 20);
+			List<Component> que = new ArrayList<>(List.of(
+				linea("&7Toca un objeto para conseguirlo."), linea("&7Tiempo: &f" + (segundos >= 60 ? segundos / 60 + " min " + segundos % 60 + " s" : segundos + " s"))
+			));
+			if (a != null && !a.botin.isEmpty()) {
+				MutableComponent lleva = linea("&7Ya tienes: &f").copy();
+				for (int i = 0; i < a.botin.size(); i++) {
+					lleva.append(i == 0 ? "" : ", ").append(a.botin.get(i));
+				}
+				que.add(lleva);
+			}
+			Aspecto l = Aspecto.taquilla(this.jugador, "base", "Botín", frase).sinNada("Está vacío", "ui/calvos/boton/cofre")
+				.entrada(quedan == 1 ? "Puedes llevarte 1 pila" : "Puedes llevarte " + quedan + " pilas", "ui/calvos/boton/cofre", que, List.of());
+			Container c = HopperBlockEntity.getContainerAt(this.jugador.level(), this.sitio);
+			for (int i = 0; c != null && i < c.getContainerSize(); i++) {
+				if (c.getItem(i).isEmpty()) {
+					continue;
+				}
+				int n = i;
+				ItemStack visto = c.getItem(i).copy();
+				if (guarda(visto)) {
+					l.articulo('x', "Lleno", Aspecto.cuantos(this.jugador, visto), Formularios.imagen(this.jugador, visto), List.of(linea("&cNo puedes llevártelo: contiene otros objetos.")), List.of(), false);
+				} else {
+					l.objeto(visto, () -> this.llevarse(n, visto));
+				}
+			}
+			return l;
 		}
 
 		/** Se ve el sitio que queda para el botín. */
