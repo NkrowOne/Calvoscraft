@@ -36,6 +36,7 @@ abstract class MenuPropio extends VitrinaPropia {
 	static MenuPropio de(VentanaPropia v, Map<String, String> marcas) {
 		return switch (marcas.get("menu")) {
 			case "tumba" -> new TumbaPropia(v, marcas);
+			case "tienda" -> new TiendaPropia(v, marcas);
 			default -> null;
 		};
 	}
@@ -89,6 +90,9 @@ abstract class MenuPropio extends VitrinaPropia {
 			CompoundTag t = de.copy();
 			t.putString("cosa", cosa);
 			t.putInt("cual", cual);
+			if (this.elegida != null) {
+				t.putString("mira", this.elegida.marcas.get("pieza"));
+			}
 			this.ventana.runAction(Optional.of(new ClickEvent.Custom(c.id(), Optional.of(t))), DialogAction.CLOSE);
 		}
 	}

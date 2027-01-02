@@ -77,7 +77,7 @@ abstract class VitrinaPropia {
 	}
 
 	static boolean en(Boton b, String estado) {
-		return b.marcas.get("estado").equals(estado);
+		return estado.equals(b.marcas.get("estado"));
 	}
 
 	static int color(Boton b) {
@@ -386,8 +386,11 @@ abstract class VitrinaPropia {
 			case ROJO -> VentanaPropia.macizo(p, x, y, w, h, 0xFFCB4B4C, 0xFF9A2F37, 0xFFFF9C98, s, k);
 			case OTRO -> VentanaPropia.macizo(p, x, y, w, h, VentanaPropia.OTRO, VentanaPropia.OTRO2, VentanaPropia.FILO, s, k);
 		}
-		VentanaPropia.rotulo(p, "gruesa_13", t, x, y, w, h, letra, fondo, k);
+		VentanaPropia.rotulo(p, h < BAJO ? "gruesa_10" : "gruesa_13", t, x, y, w, h, letra, fondo, k);
 	}
+
+	/** Los botones que no llegan a este alto llevan la letra pequeña. */
+	private static final float BAJO = 34;
 
 	/** El mismo letrero que se lleva en la calle sobre la cabeza, con la letra de Minecraft. */
 	static void letrero(Pintor p, String titulo, int color, float medio, float y, float ancho) {

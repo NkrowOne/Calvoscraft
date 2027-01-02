@@ -177,20 +177,25 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		float w = p.mide(letra, t) + 22, alto = h - 3 - 2 * ORILLA, arriba = y + ORILLA + 2 * hundido;
 		p.caja(der - ORILLA - w, arriba, w, alto, 6, fondo);
 		p.borde(der - ORILLA - w, arriba, w, alto, 6, 1, 0x38000000);
-		p.texto(letra, t, der - ORILLA - w + 11, arriba + alto / 2 + 4.8F, 0xFFFFF3D6);
+		p.texto(letra, t, der - ORILLA - w + 11, arriba + alto / 2 + baja(letra), 0xFFFFF3D6);
 		return w + ORILLA;
 	}
 
 	/** Lo que dice un botón macizo, en el medio. Si lleva precio, es un dato aparte ({@link Precio#boton}). */
 	static void rotulo(Pintor p, String letra, String t, float x, float y, float w, float h, int color, int fondo, float hundido) {
 		String[] q = Precio.partes(t);
-		float base = y + (h - 3) / 2 + 4.8F + 2 * hundido;
+		float base = y + (h - 3) / 2 + baja(letra) + 2 * hundido;
 		if (q == null) {
 			p.centrado(letra, t, x + w / 2, base, w - 20, color);
 			return;
 		}
 		float libre = w - precio(p, letra, q[1], x + w, y, h, fondo, hundido);
 		p.centrado(letra, q[0], x + libre / 2, base, libre - 16, color);
+	}
+
+	/** De la mitad de un botón a la base de sus letras. */
+	private static float baja(String letra) {
+		return letra.endsWith("_10") ? 3.7F : 4.8F;
 	}
 
 	/** Donde se lee algo que no se pulsa: metido hacia dentro. */

@@ -20,7 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -121,8 +120,7 @@ final class Barra {
 			return;
 		}
 		String suya = Vecinos.fraseTienda(j, CLAVE), frase = suya.isEmpty() ? "¿Qué te pongo?" : suya;
-		Tienda m = new Tienda(0, j.getInventory(), j);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Tienda(id, inventario, j), m.titulo(frase)), frase);
+		MenuEscaparate.recibir(j, frase, (id, inventario) -> new Tienda(id, inventario, j));
 	}
 
 	/** Lo que cuesta lo más barato que se paga. */

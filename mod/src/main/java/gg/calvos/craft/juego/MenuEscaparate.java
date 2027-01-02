@@ -10,8 +10,10 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -92,7 +94,7 @@ abstract class MenuEscaparate extends Botonera {
 
 	/** Dibujado, con los gráficos del servidor; en Bedrock, los mismos artículos y botones en una lista. En Java sin ellos no hay escaparate, sino ventanas. */
 	static boolean cabe(ServerPlayer j) {
-		return Formularios.usa(j) || gg.calvos.craft.PaqueteRecursos.tiene(j);
+		return Formularios.usa(j) || gg.calvos.craft.PaqueteRecursos.tiene(j) || VentanaDeMenu.usa(j);
 	}
 
 	/** Lo abre con esa frase de quien atiende. @param crear con su número y el inventario */
@@ -376,6 +378,67 @@ abstract class MenuEscaparate extends Botonera {
 
 	private MutableComponent casilla(String cual, int columna, int color) {
 		return LAMINA.en(datos().getAsJsonArray(cual).get(this.fila()).getAsString(), 7 + 18 * columna, 18, color);
+	}
+
+	// --- Con el modpack, en su ventana (cliente/TiendaPropia.java) ---------------------------------------------------
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		List<String> pestanas = this.pestanas();
+		String elegido = this.elegido().clave;
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "tienda", this.puesto(), this.nombre()).dato("color", this.tono()).dato("quien", this.quien()).dato("monedas", this.tengo())
+			.dato("elegido", elegido).dato(frase.equals(this.saludo) ? "saluda" : "dice", frase).dato("pestanas", String.join("/", pestanas)).dato("pestana", this.pestana)
+			.hace("pestana", IntStream.range(0, pestanas.size()).mapToObj(k -> (Runnable) () -> this.irA(k)).toArray(Runnable[]::new)).hace("elige", () -> this.elegir(this.elegido));
+		if (this.tinte() >= 0) {
+			v.dato("tinte", this.tinte()).dato("tintes", String.join("/", Mochila.COLORES.values().stream().map(String::valueOf).toList())).dato("colores", String.join("/", Mochila.COLORES.keySet()))
+				.hace("tinte", IntStream.range(0, Mochila.COLORES.size()).mapToObj(k -> (Runnable) () -> this.tenir(k)).toArray(Runnable[]::new));
+		}
+		for (Articulo a : this.articulos()) {
+			int precio = this.cuesta(a);
+			Puesta p = this.puesta(a);
+			List<String> como = new ArrayList<>(List.of(VentanaDeMenu.marca("tipo", a.tipo), VentanaDeMenu.marca("color", a.color), VentanaDeMenu.marca("vista", a.vista)));
+			BiConsumer<String, Object> dato = (clave, valor) -> como.add(VentanaDeMenu.marca(clave, valor));
+			if (a.suyo) {
+				dato.accept("suyo", "");
+			} else if (precio >= 0) {
+				dato.accept("cuesta", precio);
+			}
+			if (this.rebajado(a)) {
+				dato.accept("antes", this.antes(a));
+			}
+			if (!this.cuenta(a).isEmpty()) {
+				dato.accept("cuenta", this.cuenta(a));
+			}
+			if (this.fondo(a) >= 0) {
+				dato.accept("fondo", this.fondo(a));
+			}
+			if (this.hambre(a) > 0) {
+				dato.accept("hambre", this.hambre(a));
+			}
+			if (p != null) {
+				dato.accept("espalda", p.modelo() + "," + p.color() + "," + p.baja());
+			}
+			List<Accion> acciones = this.acciones(a);
+			for (int k = 0; k < acciones.size(); k++) {
+				dato.accept("a" + k, acciones.get(k).tono + " " + acciones.get(k).texto);
+			}
+			v.cosa(a.clave, a.nombre, a.que, a.icono, String.join(";", como), acciones.stream().map(x -> (Runnable) () -> x.hacer.accept(this.jugador)).toList());
+		}
+		return v;
+	}
+
+	/** Allí se cambia de artículo sin preguntar: con cada clic llega el que tenía delante. */
+	@Override
+	protected void mirando(String clave) {
+		if (!clave.equals(this.elegido().clave)) {
+			this.armado = null;
+		}
+		this.elegido = clave;
 	}
 
 	// --- Las casillas --------------------------------------------------------------------------------------------

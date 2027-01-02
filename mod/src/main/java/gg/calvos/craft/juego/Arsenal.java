@@ -311,7 +311,7 @@ final class Arsenal {
 			if (this.deArmas()) {
 				Armas.Arma arma = Armas.de(x.clave());
 				return !Armas.gastada(this.jugador, arma) ? this.delArma(arma) : List.of(new Accion("Mantenimiento en el Taller", Tono.ORO, j -> {
-					j.closeContainer();
+					this.cerrar();
 					Mostrador.guiar(j, MenuTaller.CLAVE);
 				}));
 			}

@@ -28,7 +28,8 @@ import net.minecraft.world.item.ItemStackTemplate;
  */
 final class VentanaDeMenu {
 	static final Identifier TOCAR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "tocar");
-	/** Lo que llega con un clic, y el botón de salir. */
+	/** Lo que llega con un clic: qué, cuál de sus botones y, si allí se elige algo, lo elegido. Y el botón de salir. */
+	static final String MIRA = "mira";
 	private static final String COSA = "cosa", CUAL = "cual", SALIR = "salir";
 
 	private final ServerPlayer j;

@@ -254,8 +254,13 @@ abstract class Botonera extends ChestMenu {
 		if (que == null) {
 			j.connection.send(ClientboundClearDialogPacket.INSTANCE);
 		} else if (b.toca()) {
+			clic.getString(VentanaDeMenu.MIRA).ifPresent(b::mirando);
 			Camino.en(j, b.suPaso, que);
 		}
+	}
+
+	/** Lo que tenía elegido allí al hacer clic. */
+	protected void mirando(String clave) {
 	}
 
 	static void olvidar(UUID id) {

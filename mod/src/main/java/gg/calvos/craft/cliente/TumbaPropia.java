@@ -44,9 +44,9 @@ final class TumbaPropia extends MenuPropio {
 
 	/** Lo que se pregunta antes de hacerlo, y cómo. */
 	private enum Pregunta {
-		ABRIR("¿Abrirla a todos?", "Cualquier jugador podrá abrir tu tumba y recoger tus objetos. No podrás volver a protegerla.", "No, mantenerla protegida", "Sí, abrirla a todos"),
-		ELIMINAR("¿Eliminar tu tumba?", "Tus objetos caen al suelo junto a ella: cualquiera podrá recogerlos y desaparecen a los cinco minutos.", "No, conservarla", "Sí, eliminarla"),
-		SOLTAR("¿Soltar los objetos?", "La tumba se rompe y los objetos caen a su lado: cualquiera podrá recogerlos y desaparecen a los cinco minutos.", "No, conservarlos", "Sí, soltarlos");
+		ABRIR("¿Abrirla a todos?", "Cualquiera podrá recoger tus objetos. No podrás volver a protegerla.", "No, mantenerla protegida", "Sí, abrirla a todos"),
+		ELIMINAR("¿Eliminar tu tumba?", "Tus objetos caerán al suelo: cualquiera podrá recogerlos durante cinco minutos.", "No, conservarla", "Sí, eliminarla"),
+		SOLTAR("¿Soltar los objetos?", "La tumba se rompe y los objetos caen al suelo: cualquiera podrá recogerlos.", "No, conservarlos", "Sí, soltarlos");
 
 		final String titulo, que, no, si, clave = this.name().toLowerCase(Locale.ROOT);
 
@@ -125,7 +125,11 @@ final class TumbaPropia extends MenuPropio {
 		float x = Math.round((p.ancho - w) / 2F), y = Math.round((p.alto - h) / 2F), arriba = y + CAB + M, alto = h - CAB - 2 * M, dx = x + izq + 2 * M, dw = w - izq - 3 * M;
 		VentanaPropia.tintar(Tinte.NOCHE);
 		VentanaPropia.marco(p, x, y, w, h);
-		VentanaPropia.cabecera(p, x, y, w, CAB, "noche_c", 420, 52);
+		if (this.hay("monedas")) {
+			VentanaPropia.cabecera(p, x, y, w, CAB, "noche", 718, 66); // Con la luna más a la izquierda: las monedas la taparían.
+		} else {
+			VentanaPropia.cabecera(p, x, y, w, CAB, "noche_c", 420, 52);
+		}
 		VentanaPropia.bajoCabecera(p, x, y + CAB, w);
 		this.cabecera(p, "tumba", VentanaPropia.plano(this.ventana.getTitle()), this.estado(), x, y, w, salida);
 		this.girar();
@@ -373,7 +377,7 @@ final class TumbaPropia extends MenuPropio {
 		if (elimina) {
 			this.macizo(p, this.eliminar, Color.ROJO, "Eliminarla", cx, by, otro, BOTON);
 		} else if (suelta) {
-			this.macizo(p, this.soltar, Color.ROJO, "Soltar los objetos", cx, by, otro, BOTON);
+			this.macizo(p, this.soltar, Color.ROJO, "Soltarlos", cx, by, otro, BOTON);
 		}
 	}
 }

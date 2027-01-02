@@ -195,7 +195,7 @@ public final class Instrumentos {
 				if (pega != null) {
 					this.contestar(pega);
 				} else {
-					j.closeContainer();
+					this.cerrar();
 					Concierto.ponerse(j, o);
 				}
 			}), oir = new Accion("Escuchar", Tono.AZUL, j -> {
