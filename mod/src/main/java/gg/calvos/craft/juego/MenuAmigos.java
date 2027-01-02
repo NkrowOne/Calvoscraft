@@ -36,11 +36,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Los amigos: las solicitudes que esperan respuesta, la lista y la ficha de cada uno. */
 final class MenuAmigos {
-	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo";
+	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo", OTROS = "Jugadores en línea";
 	/** Se ha pulsado en la ventana de los amigos, o en la ficha de uno: se vuelve a ella. */
 	static final String LISTA = "lista", FICHA = "ficha";
 	private static final int POR_PAGINA = 9, SOLICITUDES = 9, ENVIADAS = 4;
-	/** A cuántos que están en línea y aún no son amigos enseña la ventana del modpack. */
+	/** A cuántos que están en línea y aún no son amigos se enseña. */
 	private static final int CERCA = 12;
 	/** Lo último que recibió la de cada uno: mientras está abierta, solo se manda lo que cambia. */
 	private static final Map<UUID, MisAmigosPayload> ENVIADO = new HashMap<>();
@@ -196,6 +196,7 @@ final class MenuAmigos {
 		if (!enviadas.isEmpty()) {
 			botones.addAll(Ventanas.grupo("Sin respuesta", enviadas.stream().limit(ENVIADAS).map(id -> persona(id, "&7", "Le has enviado una solicitud")).toList()));
 		}
+		botones.addAll(Ventanas.grupo(OTROS, posibles(j).filter(id -> !recibidas.contains(id)).distinct().limit(CERCA).map(id -> persona(id, "&f", luce(id))).toList()));
 		otros.add(boton("writable_book", "&e" + Invitados.TITULO, "&7Ganáis un premio los dos", 220, orden(Invitados.ABRIR)));
 		otros.add(boton("oak_fence_gate", "&bPermisos", "&7Quién puede construir contigo", 220, orden(Permisos.ABRIR)));
 		if (!todos.isEmpty()) {
@@ -214,6 +215,13 @@ final class MenuAmigos {
 	private static ActionButton persona(UUID id, String color, String ayuda) {
 		String n = Parcelas.nombre(id);
 		return Ventanas.deJugador(n, color + n, "&7" + ayuda, Ventanas.CORTO, orden("/amigos ficha " + id));
+	}
+
+	/** «En línea» y su título o, si no lleva ninguno, su rango. Con el modpack, los dos están en la lista de la tecla Tab. */
+	private static String luce(UUID id) {
+		Caprichos.Capricho titulo = Caprichos.escrito(id);
+		String lleva = titulo != null ? titulo.nombre() : Rango.nombre(id);
+		return lleva == null ? "En línea" : "En línea · " + lleva;
 	}
 
 	/** Lo que se lee de quien no está: «Hace 3 horas». */
@@ -335,7 +343,14 @@ final class MenuAmigos {
 		List<Cifra> datos = new ArrayList<>(List.of(
 			new Cifra("Jugador", n, true), visto == null ? new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión") : new Cifra("Última vez", visto), new Cifra("Construye contigo", construye ? "Sí" : "No")
 		));
-		String punto = Localizador.punto(j, id);
+		Caprichos.Capricho titulo = Caprichos.escrito(id);
+		if (titulo != null) {
+			datos.add(new Cifra("Título", titulo.nombre()));
+		}
+		String rango = Rango.nombre(id), punto = Localizador.punto(j, id);
+		if (rango != null) {
+			datos.add(new Cifra("Rango", rango));
+		}
 		if (punto != null) {
 			datos.add(new Cifra("En tu barra de localización", punto));
 		}
