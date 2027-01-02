@@ -19,7 +19,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -58,8 +57,9 @@ public final class AjustesPropios extends Screen {
 	public enum Seccion {
 		GENERAL("General", "ajustes", "Las opciones más usadas"), GRAFICOS("Gráficos", "op_pantalla", "La calidad de la imagen y la fluidez"), SONIDO("Sonido", "op_altavoz", "El volumen de cada sonido"),
 		CONTROLES("Controles", "op_raton", "El ratón y los movimientos"), TECLAS("Teclas", "op_teclas", "Qué tecla hace cada cosa"), CHAT("Chat", "mapa_mensaje", "El tamaño y el aspecto del chat"),
+		MAPA("Mapa y voz", "descubre", "El minimapa, el chat de voz y las ayudas en pantalla"),
 		ASPECTO("Tu aspecto", "skin", "Las capas de tu skin y tu mano principal"), IDIOMA("Idioma", "op_mundo", "El idioma de Minecraft"), RECURSOS("Recursos", "op_pincel", "Paquetes que cambian el aspecto del juego"),
-		ACCESIBILIDAD("Accesibilidad", "op_persona", "El texto, los destellos y el movimiento"), EN_LINEA("En línea", "servidor", "Tu cuenta de Microsoft y tu privacidad"), MODS("Mods", "taller", "");
+		ACCESIBILIDAD("Accesibilidad", "op_persona", "El texto, los destellos y el movimiento"), EN_LINEA("En línea", "servidor", "Tu cuenta de Microsoft y tu privacidad");
 
 		private final String nombre, figura, frase;
 
@@ -110,6 +110,10 @@ public final class AjustesPropios extends Screen {
 		if (Minecraft.getInstance().gui.screen() instanceof AjustesPropios a && a.apartados.get(Seccion.RECURSOS) instanceof AjustesDelJuego.Recursos r && r.es(s)) {
 			return a;
 		}
+		Screen antes = Minecraft.getInstance().gui.screen();
+		if (MapaYVoz.sustituye(antes, s)) {
+			return abre(antes, Seccion.MAPA, 0);
+		}
 		Seccion cual = switch (s) {
 			case OptionsScreen o -> ultima;
 			case SoundOptionsScreen o -> Seccion.SONIDO;
@@ -144,7 +148,7 @@ public final class AjustesPropios extends Screen {
 	private Apartado crea(Seccion s) {
 		Options o = Minecraft.getInstance().options;
 		return switch (s) {
-			case GENERAL, MODS -> new AjustesDelJuego.General(this);
+			case GENERAL -> new AjustesDelJuego.General(this);
 			case GRAFICOS -> {
 				GraficosDeLosMods m = GraficosDeLosMods.lee();
 				yield m == null ? new AjustesDelJuego.DelJuego("", new VideoSettingsScreen(this, Minecraft.getInstance(), o)) : new AjustesDelJuego.Graficos(m, this::llenar);
@@ -153,6 +157,7 @@ public final class AjustesPropios extends Screen {
 			case CONTROLES -> new AjustesDelJuego.DelJuego("Con «Alternar», una pulsación activa la acción y otra la detiene.", new MouseSettingsScreen(this, o), new ControlsScreen(this, o));
 			case TECLAS -> new AjustesDelJuego.Teclas();
 			case CHAT -> new AjustesDelJuego.DelJuego("Para escribir en el chat, pulsa " + AjustesDelJuego.tecla("key.chat").get() + ".", new ChatOptionsScreen(this, o));
+			case MAPA -> new MapaYVoz(this);
 			case ASPECTO -> new AjustesDelJuego.Aspecto(new SkinCustomizationScreen(this, o));
 			case IDIOMA -> new AjustesDelJuego.Idioma();
 			case RECURSOS -> new AjustesDelJuego.Recursos(this::llenar);
@@ -162,10 +167,6 @@ public final class AjustesPropios extends Screen {
 	}
 
 	private void ve(Seccion cual, int pagina) {
-		if (cual == Seccion.MODS) {
-			this.minecraft.gui.setScreen(PausaPropia.mods(this));
-			return;
-		}
 		if (cual != this.seccion) {
 			Apartado a = this.apartados.remove(this.seccion);
 			if (a != null) {
@@ -195,8 +196,8 @@ public final class AjustesPropios extends Screen {
 		this.lados.clear();
 		this.dentro.clear();
 		List<Seccion> van = new ArrayList<>(List.of(Seccion.values()));
-		if (!FabricLoader.getInstance().isModLoaded("modmenu")) {
-			van.remove(Seccion.MODS);
+		if (!MapaYVoz.hay()) {
+			van.remove(Seccion.MAPA);
 		}
 		float ly = this.y + CABECERA + MARGEN, cada = (this.h - CABECERA - 2 * MARGEN + 3) / van.size();
 		for (Seccion s : van) {
@@ -427,10 +428,7 @@ public final class AjustesPropios extends Screen {
 			while (this.lados.get(i).seccion != this.seccion) {
 				i++;
 			}
-			do {
-				i = Math.floorMod(i + (e.hasShiftDown() ? -1 : 1), n);
-			} while (this.lados.get(i).seccion == Seccion.MODS);
-			this.ve(this.lados.get(i).seccion, 0);
+			this.ve(this.lados.get(Math.floorMod(i + (e.hasShiftDown() ? -1 : 1), n)).seccion, 0);
 			return true;
 		}
 		if (this.busca != null && e.key() == InputConstants.KEY_F && e.hasControlDown()) {
@@ -695,9 +693,6 @@ public final class AjustesPropios extends Screen {
 			int lado = Math.round(Math.min(26, this.ph - 2));
 			p.figura(this.seccion.figura, this.px + 13 - lado / 2F + 10, this.py + (this.ph - lado) / 2, lado);
 			p.texto("gruesa_13", this.seccion.nombre, this.px + 44, this.py + this.ph / 2 + 4.5F, esta ? VentanaPropia.ORO : ARGB.srgbLerp(this.sobre, VentanaPropia.ACOMPANA, 0xFFFFFFFF));
-			if (this.seccion == Seccion.MODS) {
-				p.icono("siguiente", this.px + this.pw - 14, this.py + this.ph / 2, 10, 0x90FFFFFF);
-			}
 		}
 
 		@Override

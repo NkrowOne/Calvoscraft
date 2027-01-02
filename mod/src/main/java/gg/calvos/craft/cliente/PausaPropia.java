@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.NowPlayingToast;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -66,9 +65,6 @@ public final class PausaPropia extends PauseScreen {
 		}
 		((PauseScreenInvoker) (Object) this).calvoscraft$anadidos().ifPresent(d -> this.tarjetas.add(new BotonPropio(Clase.TARJETA, d.value().common().computeExternalTitle().getString(), "poste", SIN_TECLA, () -> this.minecraft.player.connection.showDialog(d, this))));
 		this.pie.add(new BotonPropio(Clase.NORMAL, "Opciones", "ajustes", SIN_TECLA, () -> this.minecraft.gui.setScreen(new OptionsScreen(this, this.minecraft.options))));
-		if (FabricLoader.getInstance().isModLoaded("modmenu")) {
-			this.pie.add(new BotonPropio(Clase.NORMAL, "Mods", "taller", SIN_TECLA, () -> this.minecraft.gui.setScreen(mods(this))));
-		}
 		this.pie.add(new BotonPropio(Clase.SALIR, this.minecraft.isLocalServer() ? "Guardar y salir" : "Desconectarse", null, SIN_TECLA, this::salir));
 		this.colocar();
 		this.addRenderableWidget(this.volver);

@@ -14,7 +14,6 @@ import java.util.Scanner;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -83,9 +82,6 @@ public final class InicioPropio {
 		suyas.stream().filter(FriendsButton.class::isInstance).findFirst().ifPresent(w -> tarjetas.add(pulsa((FriendsButton) w, Clase.TARJETA, "Amigos", "amigos", () -> peticiones(mc))));
 		tarjetas.add(new BotonPropio(Clase.TARJETA, "Discord", "discord", NADA, () -> ConfirmLinkScreen.confirmLinkNow(s, URI.create(CalvosEnlaces.DISCORD), true)));
 		pulsa(suyas, "menu.options", pie, Clase.NORMAL, "Opciones", "ajustes");
-		if (FabricLoader.getInstance().isModLoaded("modmenu")) {
-			pie.add(new BotonPropio(Clase.NORMAL, "Mods", "taller", NADA, () -> mc.gui.setScreen(PausaPropia.mods(s))));
-		}
 		pulsa(suyas, "menu.quit", pie, Clase.SALIR, "Cerrar el juego", null);
 
 		Pintor.Medida m = Pintor.Medida.ahora();

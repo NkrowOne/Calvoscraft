@@ -104,6 +104,7 @@
     "EmotecraftExternoMixin",
     "VozFilasMixin",
     "VozLetrasMixin",
+    "VozVolverMixin",
     "BotonesDeIrisMixin",
     "IconosDeIrisMixin",
     "IdiomaDeBslMixin",

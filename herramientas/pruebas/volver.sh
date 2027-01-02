@@ -1,5 +1,5 @@
 #!/bin/sh
-# Uso: S=carpeta volver.sh [sin|con|tactil] [cómo empieza la entrada]
+# Uso: S=carpeta volver.sh [sin|con|tactil] [cómo empieza la entrada, o con un guion delante, la que se salta: «-/recetas» ahorra una hora en Bedrock]
 # Pulsa todos los botones de todos los menús y comprueba que «Volver» regresa a la pantalla de la que se viene.
 # Necesita el servidor de pruebas ya preparado (ver LEEME.md), con el mod recién construido. El resultado queda en $S/srv/volver.tsv.
 set -e

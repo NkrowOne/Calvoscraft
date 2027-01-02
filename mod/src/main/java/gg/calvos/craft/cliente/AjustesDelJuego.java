@@ -222,6 +222,20 @@ final class AjustesDelJuego {
 		}
 	}
 
+	/** La pantalla es de Simple Voice Chat: si cambia de nombre, se vuelve a la ventana. */
+	static Screen voz(Screen ventana) {
+		try {
+			return (Screen) Class.forName("de.maxhenkel.voicechat.gui.VoiceChatSettingsScreen").getConstructor(Screen.class).newInstance(ventana);
+		} catch (ReflectiveOperationException e) {
+			CalvosCraft.LOG.warn("Simple Voice Chat ha cambiado: sus ajustes no se abren desde las opciones", e);
+			return ventana;
+		}
+	}
+
+	static Pieza abre(String nombre, String explica, Runnable que) {
+		return new Boton(Component.literal(nombre), que).con(() -> Component.literal(explica), () -> true, () -> false);
+	}
+
 	/** Las que más se cambian, juntas. */
 	static final class General extends Apartado {
 		private final List<Grupo> grupos = new ArrayList<>();
@@ -241,20 +255,6 @@ final class AjustesDelJuego {
 			if (!mas.isEmpty()) {
 				this.grupos.add(new Grupo(Component.literal("CalvosCraft"), null, mas, 0));
 			}
-		}
-
-		/** La pantalla es de Simple Voice Chat: si cambia de nombre, se vuelve a la ventana. */
-		private static Screen voz(Screen ventana) {
-			try {
-				return (Screen) Class.forName("de.maxhenkel.voicechat.gui.VoiceChatSettingsScreen").getConstructor(Screen.class).newInstance(ventana);
-			} catch (ReflectiveOperationException e) {
-				CalvosCraft.LOG.warn("Simple Voice Chat ha cambiado: sus ajustes no se abren desde las opciones", e);
-				return ventana;
-			}
-		}
-
-		private static Pieza abre(String nombre, String explica, Runnable que) {
-			return new Boton(Component.literal(nombre), que).con(() -> Component.literal(explica), () -> true, () -> false);
 		}
 
 		@Override
@@ -309,6 +309,12 @@ final class AjustesDelJuego {
 			DESPUES = List.of(KeyMapping.Category.MISC, KeyMapping.Category.CREATIVE, KeyMapping.Category.SPECTATOR, KeyMapping.Category.DEBUG);
 		/** Las de la lista de objetos que no son para jugar: trucos, edición y herramientas de quien la programa. */
 		private static final Set<String> TECNICAS = Set.of("jei:cheat.mode", "jei:hover.config.button", "jei:edit.mode", "jei:dev.tools");
+		/** Y estas, sueltas: no traen ninguna tecla puesta y son para quien programa, para quien lleva un servidor, para mods que no tenemos o, como el radar y las cuevas del minimapa, para lo que aquí está desactivado. */
+		private static final Set<String> SUELTAS = Set.of(
+			"iris.keybind.reload", "iris.keybind.wireframe", "key.entityculling.toggle", "key.entityculling.toggleBoxes", "key.jade.profile.0", "key.jade.profile.1", "key.jade.profile.2", "key.jade.profile.3",
+			"key.jei.copy.recipe.id", "key.modmenu.open_menu", "gui.xaero_alternative_list_players", "gui.xaero_display_all_sets", "gui.xaero_map_zoom_in", "gui.xaero_map_zoom_out", "gui.xaero_minimap_server_profiles",
+			"gui.xaero_quick_confirm", "gui.xaero_reverse_entity_radar", "gui.xaero_switch_waypoint_set", "gui.xaero_toggle_manual_cave_mode", "gui.xaero_toggle_entity_radar", "gui.xaero_toggle_pac_chunk_claims", "gui.xaero_toggle_slime", "gui.xaero_world_map_server_settings"
+		);
 		/** La que espera a que se pulse otra. */
 		private KeyMapping espera;
 
@@ -318,7 +324,7 @@ final class AjustesDelJuego {
 
 		/** Si el jugador cambió una, la sigue viendo: así puede dejarla como estaba. */
 		private static boolean escondida(KeyMapping k) {
-			return TECNICAS.contains(k.getCategory().id().toString()) && k.isDefault();
+			return (TECNICAS.contains(k.getCategory().id().toString()) || SUELTAS.contains(k.getName())) && k.isDefault();
 		}
 
 		@Override

@@ -52,12 +52,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import xaero.common.minimap.waypoints.Waypoint;
 import xaero.hud.minimap.controls.key.MinimapKeyMappings;
-import xaero.lib.client.gui.config.context.BuiltInEditConfigScreenContexts;
 import xaero.map.WorldMapSession;
 import xaero.map.controls.ControlsRegister;
 import xaero.map.element.HoveredMapElementHolder;
 import xaero.map.gui.GuiMap;
-import xaero.map.gui.GuiWorldMapSettings;
 import xaero.map.radar.tracker.PlayerTrackerMapElement;
 
 /**
@@ -1321,13 +1319,13 @@ public final class MapaPropio {
 		}
 	}
 
-	/** A la derecha: acercar, alejar, volver a la posición del jugador y los ajustes de Xaero, donde sigue lo avanzado. */
+	/** A la derecha: acercar, alejar, volver a la posición del jugador y las opciones del minimapa. */
 	private void controles(Pintor p) {
 		String[] que = {"Acercar", "Alejar", "Ir a mi posición", "Ajustes del mapa"};
 		Runnable[] hace = {() -> this.ampliar(3), () -> this.ampliar(-3), () -> {
 			var j = Minecraft.getInstance().player;
 			this.centrar(j.getBlockX(), j.getBlockZ());
-		}, () -> Minecraft.getInstance().gui.setScreen(new GuiWorldMapSettings(this.pantalla, this.pantalla, BuiltInEditConfigScreenContexts.CLIENT))};
+		}, () -> Minecraft.getInstance().gui.setScreen(AjustesPropios.abre(this.pantalla, AjustesPropios.Seccion.MAPA, 0))};
 		float x = p.ancho - MARGEN - 38, y = MARGEN;
 		for (int i = 0; i < que.length; i++) {
 			boolean encima = this.zona(x, y, 38, 38, hace[i], que[i]);

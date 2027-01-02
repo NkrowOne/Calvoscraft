@@ -783,7 +783,7 @@ public final class PruebaVolver implements ModInitializer {
 			Map<String, Integer> porSitio = new HashMap<>();
 			int raices = 0;
 			for (Raiz r : this.raices()) {
-				if (!r.nombre.startsWith(this.solo)) {
+				if (this.solo.startsWith("-") ? r.nombre.startsWith(this.solo.substring(1)) : !r.nombre.startsWith(this.solo)) {
 					continue;
 				}
 				Pantalla p = this.abrir(r);

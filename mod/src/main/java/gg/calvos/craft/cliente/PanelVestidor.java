@@ -269,7 +269,7 @@ final class PanelVestidor {
 		} else if (titulo) {
 			p.figura("titulos", 2 * x + 3, 2 * y + 3, 30);
 		} else {
-			dibujo(p, a, 2 * x + 18, 2 * y + 18, 24, 0xFFFFFFFF);
+			dibujo(p, a, 2 * x + 18, 2 * y + 18, 28, 0xFFFFFFFF);
 		}
 		if (encima || abierta) {
 			p.caja(2 * x + 1, 2 * y + 1, 34, 34, 6.4F, encima ? 0x40FFFFFF : 0);

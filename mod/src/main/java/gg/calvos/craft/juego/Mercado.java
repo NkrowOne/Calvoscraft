@@ -962,6 +962,7 @@ public final class Mercado {
 				this.contestar("Tu inventario está vacío.");
 				return;
 			}
+			l.add(new Formularios.Boton("Volver", null, () -> this.pasar(Pestana.JUGADORES, this.pagina)));
 			Formularios.lista(this.jugador, Texto.de("Vender un objeto"), "§f¿Qué quieres poner a la venta?\n", l, () -> this.stillValid(this.jugador), () -> this.pasar(Pestana.JUGADORES, this.pagina));
 		}
 
