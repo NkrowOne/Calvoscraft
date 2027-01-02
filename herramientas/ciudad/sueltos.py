@@ -49,3 +49,8 @@ for x in range(hotel_["x0"], hotel_["x1"] + 1):
             L.pon(x, hotel_["y1"] + 1, z, "light[level=0]")
             cuentas["agua"] = cuentas.get("agua", 0) + 1
 print("sueltos:", cuentas)
+
+# El Botones, el robot que atiende la puerta de Calvos Inc. y vincula la cuenta de Discord (RobotInc.java). Mira al este, a la calle.
+for y in (75, 76):
+    assert L.ver(-71, y, -28).split("[")[0] in ("air", "light"), ("el Botones", y, L.ver(-71, y, -28))
+meta["figuras"].append({"m": "criatura/bot", "x": -70.3, "y": 75, "z": -28, "giro": -90, "e": 1, "modo": "bot", "vista": 1})

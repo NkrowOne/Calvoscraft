@@ -1450,9 +1450,9 @@
  "respuesta": "Escribe \"/discord\" para vincular tu cuenta y entrar en nuestro Discord. En la web, minecraft.calvos.gg, tienes también el botón de Discord, la descarga del launcher y una guía completa del servidor."},
 
 {"id": "discord_vincular", "tema": "vincular tu cuenta de Discord",
- "preguntas": ["cómo vinculo mi cuenta de discord", "vincular discord", "monedas por discord", "recompensa de discord", "cómo consigo el rol minecrafter", "rol de discord", "desvincular discord", "conectar discord con el juego"],
- "respuesta": "Escribe \"/discord\", pulsa «Vincular mi cuenta de Discord» y continúa en el navegador. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas. Con el mismo comando puedes desvincularla.",
- "bedrock": "Escribe \"/discord\" y pulsa «Vincular mi cuenta de Discord»: verás un código y la página del navegador donde escribirlo. Recibirás el rol Minecrafter en Discord y, la primera vez, 600 monedas."},
+ "preguntas": ["cómo vinculo mi cuenta de discord", "vincular discord", "quién es el robot de calvos inc", "monedas por discord", "recompensa de discord", "cómo consigo el rol minecrafter", "rol de discord", "desvincular discord", "conectar discord con el juego"],
+ "respuesta": "Escribe \"/discord\" o habla con el robot de la puerta de Calvos Inc.; pulsa «Vincular mi cuenta de Discord» y continúa en el navegador. Recibirás el rol Minecrafter y, la primera vez, 600 monedas. Ahí mismo puedes desvincularla.",
+ "bedrock": "Escribe \"/discord\" o toca al robot de la puerta de Calvos Inc., y pulsa «Vincular mi cuenta de Discord»: verás un código y la página donde escribirlo. Recibirás el rol Minecrafter y, la primera vez, 600 monedas."},
 
 {"id": "discord_avisos", "tema": "los avisos por Discord",
  "preguntas": ["avisos por discord", "me avisas por discord", "quitar los avisos de discord", "avísame si atacan mi base", "me avisan si piratean mi base", "enterarme de que atacan mi base", "notificaciones de discord", "no me llegan los avisos de discord"],

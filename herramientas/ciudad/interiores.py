@@ -735,7 +735,6 @@ def oficina(s):
         s.silla("d", 0, v, "d", "paleoak")
     s.silla("d", 1, 1, "s", "paleoak")
     s.silla("d", 1, 6, "n", "paleoak")
-    s.servicio("i", 2, 0, "discord")
     s.planta("i", 0, 0 + 1)
     s.planta("d", 0, 8)
     s.cartel("i", 3)

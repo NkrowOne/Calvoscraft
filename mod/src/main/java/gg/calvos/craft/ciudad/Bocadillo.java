@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.DoubleUnaryOperator;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -72,6 +73,11 @@ final class Bocadillo {
 
 	/** @param x dónde tiene los pies quien habla */
 	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double y, double z, String frase, ServerPlayer para) {
+		decir(nivel, quien, x, z, alto -> y + BARBILLA - alto, frase, para);
+	}
+
+	/** @param pie dónde empieza el bocadillo por abajo, según lo que mida */
+	static void decir(ServerLevel nivel, Charla.Repertorio quien, double x, double z, DoubleUnaryOperator pie, String frase, ServerPlayer para) {
 		callar(quien.id, para);
 		int ahora = nivel.getServer().getTickCount();
 		DICHO.computeIfAbsent(para.getUUID(), k -> new HashMap<>()).put(quien.id, ahora);
@@ -86,7 +92,7 @@ final class Bocadillo {
 		double dx = para.getX() - x, dz = para.getZ() - z, lejos = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
 		double cerca = Math.min(DELANTE, lejos / 2);
 		Globo g = Globo.frase(nivel, frase, (float) Math.clamp(lejos * TAMANO, MENOR, MAYOR), j -> j == para);
-		g.poner(nivel, x + dx / lejos * cerca, y + BARBILLA - g.alto, z + dz / lejos * cerca);
+		g.poner(nivel, x + dx / lejos * cerca, pie.applyAsDouble(g.alto), z + dz / lejos * cerca);
 		VIVOS.add(new Vivo(quien.id, para, g, null, ahora + duracion(frase)));
 	}
 
