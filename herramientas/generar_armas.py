@@ -1071,8 +1071,6 @@ def posturas(base, gira, escala, corre=(0, 0, 0), alto=40, inclina=(0, 0, 0), pr
         mas = {"firstperson_righthand": primera, "thirdperson_righthand": tercera}[n] or {}
         m = g @ ejes(*mas.get("gira", (0, 0, 0))) @ gira
         t = np.array(t) + s * g @ c + np.array(mas.get("mueve", (0, 0, 0)))
-        if "postura" in mas:
-            m, t = mas["postura"], mas["sitio"]
         d[n] = (m, t, s * k * mas.get("escala", 1))
     e = 15.4 / alto
     g = ejes(*inclina)
@@ -1163,8 +1161,6 @@ def mechita(que=("pata-1-1","pata-11","pata1-1","pata11","cuerpo","cabeza","ojo-
     if "corona" in que: corona_real(e,(1.2,9.5,-.3),3.2,2.6,6,.7); e.pon(e.bola((1.2,9.6,-.3),(2.7,1.9,2.7)),"rubi")
     return e,{k:BOTIN[k] for k in "oro rubi gema v1 v2 negro banda rosa armino morado".split()}
 
-#: La guitarra, cruzada delante del cuerpo y con el mástil hacia arriba. En la mano del jugador, x va hacia su derecha, y hacia delante y z hacia arriba.
-TOCADA = np.array(((0.42, -0.907, 0), (0, 0, -1), (0.907, 0.42, 0)))
 ESPADA = dict(base="mano", gira=Z(-45), escala=0.56, corre=(0.9, 0.9, 0), inclina=(12, 160, 45))
 def espada(**k): return {**ESPADA, **k}
 def suelto(escala, **k): return dict(base="mano", gira=Z(-45), escala=escala, inclina=(14, 155, 25), **k)
@@ -1181,13 +1177,13 @@ MODELOS = {
     "escarcha": (escarcha, espada()), "calambre": (calambre, espada()), "motosierra": (motosierra, espada()), "ancla": (ancla, espada()), "llave": (llave, espada()),
     "costillar": (costillar, dict(base="arco", gira=Z(-45), escala=0.56, inclina=(10, 160, 45))),
     "costillar_1": (lambda: costillar(0.35), "costillar"), "costillar_2": (lambda: costillar(0.7), "costillar"), "costillar_3": (lambda: costillar(1), "costillar"),
-    "trompeta": (trompeta, dict(suelto(0.5, alto=36, corre=(1, 1, 0), primera={"escala": 0.84}), inclina=(12, 160, 42), medio=(1, 0, 0))), "guitarra": (guitarra, dict(suelto(0.62, alto=40, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
+    "trompeta": (trompeta, dict(suelto(0.5, alto=36, corre=(1, 1, 0), primera={"escala": 0.84}), inclina=(12, 160, 42), medio=(1, 0, 0))), "guitarra": (guitarra, dict(suelto(0.62, alto=40, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25))),
     "castanuelas": (castanuelas, suelto(0.4, alto=22, corre=(-3, -3, 0))), "tambor": (tambor, suelto(0.45, alto=27, corre=(-2, -2, 0))),
     "gaita": (gaita, suelto(0.5, alto=34, corre=(-1, -1, 0))), "cencerro": (cencerro, suelto(0.42, alto=24, corre=(-3, -3, 0))),
     "silbato": (silbato, suelto(0.36, alto=20, corre=(0, 0, 0))), "bocina": (bocina, suelto(0.5, alto=34, corre=(1, 1, 0))),
     "maracas": (maracas, suelto(0.45, alto=32, corre=(0, 0, 0))), "pandereta": (pandereta, suelto(0.42, alto=28, corre=(-1, -1, 0))), "triangulo": (triangulo, suelto(0.42, alto=28, corre=(-1, -1, 0))),
     "violin_1": (lambda: violin(False), "violin"), "violin_2": (arco_de_violin, "violin"), "gaita_1": (gaita_puesta, "gaita"),
-    "electrica": (electrica, dict(suelto(0.6, alto=42, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))), "keytar": (keytar, dict(suelto(0.6, alto=41, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25), tercera=dict(postura=TOCADA, sitio=(-6, 5.5, 3.5)))),
+    "electrica": (electrica, dict(suelto(0.6, alto=42, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25))), "keytar": (keytar, dict(suelto(0.6, alto=41, corre=(-1, -1, 0)), gira=Z(-45) @ VUELTA, inclina=(14, 155, 25))),
     "piano": (piano, dict(base="objeto", gira=ejes(0, 90, 0), escala=0.2, alto=47, inclina=(20, 218, 0))),
     "tambor_1": (lambda: tambor(True), None), "tambor_2": (palillo, None), "tambor_3": (correa, None), "maracas_1": (lambda: maracas("rojo"), None), "maracas_2": (lambda: maracas("verde"), None),
     "triangulo_1": (lambda: triangulo(True), None), "triangulo_2": (baqueta, None), "castanuelas_1": (concha, None), "bocina_1": (lambda: bocina("cuerno"), None), "bocina_2": (lambda: bocina("pera"), None),
@@ -1270,6 +1266,10 @@ def cruzada(alza, fuera, cae, caja, escala, centro=-10.5):
     return g, np.array(caja) - g @ (0, centro, 0) * escala, escala
 TECLADO = cruzada(17, 24, 24, (-3.6, 9.0, -4.4), .56, -6)
 ESPANOLA, ELECTRICA = cruzada(26, 26, 18, (-3.4, 9.3, -4.1), .6), cruzada(32, 28, 12, (-3.4, 9.3, -4), .58)
+
+#: El brazo con algo en la mano y sin usarlo, caído y un poco hacia delante. Las guitarras y el teclado van entonces donde se tocan, pegados al cuerpo: así los ven quienes no tienen el modpack y Bedrock.
+REPOSO = ejes(-18, 0, 0) @ ejes(-90, 0, 0) @ ejes(0, 180, 0)
+COLGADAS = {"guitarra": ESPANOLA, "electrica": ELECTRICA, "keytar": TECLADO}
 
 #: Los que se tocan llevándoselos a la boca o al hombro, con el modelo que se ve mientras tanto: cómo queda desde fuera y para quien lo toca. Los mueve cliente/Manos.java, que tiene los puntos a los que van las manos. «violin_2» es el arco.
 SOPLADOS = {
@@ -1378,6 +1378,8 @@ def main():
         d = json.loads(f.read_text()); d["gui_light"] = "front"
         if postura is not None:
             d["display"] = posturas(**(MODELOS[postura][1] if isinstance(postura, str) else postura)); d["display"].update(SOPLADOS[n]() if n in SOPLADOS else {})
+        if n in COLGADAS:
+            d["display"]["thirdperson_righthand"] = en_la_figura(*COLGADAS[n], (*(np.zeros(3),) * 2, 1), mano=REPOSO)["thirdperson_righthand"]
         if n in ANILLAS:
             anilla(d, n)
         if n.removesuffix("_1") in CORDAJES:

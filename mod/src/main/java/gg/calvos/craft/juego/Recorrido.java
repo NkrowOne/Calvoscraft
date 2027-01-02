@@ -395,7 +395,7 @@ public final class Recorrido {
 		}
 		Estado e = estado(j);
 		if (ahora() < e.invita || e.guia != null || calla(id) || Seguimiento.estrena(j) || !Notificaciones.quiere(j, Notificaciones.Tipo.ENTRADA)
-			|| Formularios.ocupado(j) || j.containerMenu != j.inventoryMenu || !j.isAlive() || j.isSpectator() || Peticiones.pendiente(j) || Prueba.es(j.getMainHandItem())) {
+			|| Formularios.ocupado(j) || j.containerMenu != j.inventoryMenu || !j.isAlive() || j.isSpectator() || Peticiones.pendiente(j) || Prueba.es(j.getMainHandItem()) || Concierto.tocando(j)) {
 			return;
 		}
 		Sello s = siguiente(j, e.luego);

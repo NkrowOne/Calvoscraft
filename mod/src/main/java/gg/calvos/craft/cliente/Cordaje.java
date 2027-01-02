@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Cuerdas;
 import gg.calvos.craft.juego.Cuerdas.Paso;
+import gg.calvos.craft.juego.Acompanamiento;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -37,8 +38,8 @@ final class Cordaje {
 	private static final long[] CUANDO = new long[PUNTOS];
 	private static final float[] DONDE = new float[PUNTOS];
 	private static int ultimo = -1, cuantos;
-	private static float alfa, linea = -1, brilla, titulo, pista, tocado, numeros;
-	private static String dicho = "";
+	private static final Rotulo ROTULO = new Rotulo();
+	private static float alfa, linea = -1, brilla, tocado, numeros, puesto = 1;
 	private static long antes, terminada;
 	private static final Luces LUCES = new Luces();
 	/** Cada dedo de la mano izquierda: en qué traste está y cuánto se ve; y el traste desde el que se enseña el mástil. */
@@ -98,7 +99,7 @@ final class Cordaje {
 	/** Lo que no está en su ficha: al principio, qué más se puede hacer; después, solo en silencio, cómo se cambia. */
 	private static String indicacion(Rasgueo.Vista v, boolean callado) {
 		if (v.completa()) {
-			return callado ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra." : "";
+			return callado ? "Haz clic derecho para repetirla." : "";
 		}
 		if (tocado < 4 || Solista.dejado()) {
 			return "";
@@ -109,7 +110,7 @@ final class Cordaje {
 		if (v.pieza() != null && tocado < 40) {
 			return "Pulsa las cuerdas iluminadas a tu ritmo: te esperan.";
 		}
-		return !callado ? "" : v.pieza() == null ? "Agáchate y haz clic derecho para seguir una melodía." : "Agáchate y haz clic derecho para cambiar de melodía.";
+		return "";
 	}
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
@@ -123,17 +124,23 @@ final class Cordaje {
 		Rasgueo.Vista v = Rasgueo.vista();
 		long quieta = Solista.quieta();
 		tocado += v.pulsa() ? dt : 0;
-		alfa = acerca(alfa, quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		boolean cancion = v.tema() != null, acabada = cancion && Acompana.acabada();
+		terminada = acabada && terminada == 0 ? ahora : terminada;
+		boolean repasa = acabada && ahora - terminada < Repaso.SE_VE;
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : repasa || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
 		Pintor p = new Pintor(g);
-		p.alfa = alfa;
+		// Al acabar una canción, las cuerdas se van y queda cómo ha ido.
+		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
+		p.alfa = alfa * puesto;
 		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
 
-		float donde = izq + w * (v.pieza() == null ? .8F : .45F);
+		Puntuacion.arder(cancion && Acompana.anda(), dt);
+		float donde = izq + w * (v.pieza() == null && !cancion ? .8F : .45F);
 		linea = linea < 0 || alfa < .1F ? donde : acerca(linea, donde, dt, 6);
 		brilla = acerca(brilla, v.pulsa() ? 1 : 0, dt, v.pulsa() ? 22 : 9);
 		mastil(p, v, dt, izq, arriba);
@@ -144,23 +151,30 @@ final class Cordaje {
 		if (v.pieza() != null) {
 			pieza(p, v, ahora, der, arriba);
 		}
+		if (cancion) {
+			golpes(p, izq, der, arriba);
+		}
 		mano(p, v, ahora, arriba, dt);
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
 		if (v.serie() != null) {
 			acordes(p, v, dt, arriba);
 		}
 
-		String dice = indicacion(v, callado);
-		titulo = acerca(titulo, (callado || Solista.presenta()) && !fiesta ? 1 : 0, dt, 7);
-		boolean cambia = !dice.equals(dicho);
-		pista = acerca(pista, dice.isEmpty() || cambia || fiesta ? 0 : 1, dt, 7);
-		if (cambia && (pista < .06F || dicho.isEmpty())) {
-			dicho = dice;
+		p.alfa = alfa;
+		if (acabada) {
+			Repaso.dibuja(p, (ahora - terminada) / 1000F);
 		}
-		Luces.rotulo(p, Solista.nombre(), titulo, dicho, pista, p.ancho / 2F, arriba - 9);
-		if (!v.completa()) {
+		// En una canción, más arriba: debajo sale cómo ha ido cada golpe.
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - (cancion ? 27 : 9), dt);
+		if (cancion && Acompana.anda()) {
+			Puntuacion.dibuja(p, izq + 10, der - 10, arriba + PRIMERA + 2.5F * ENTRE, ahora, dt);
+			// Encima del acorde: a su altura, lo taparía.
+			Puntuacion.juicio(p, linea, arriba + PRIMERA - 41, true, ahora);
+			Puntuacion.aviso(p, p.ancho / 2F, arriba - (indicacion().isEmpty() ? 24 : 34), ahora);
+		}
+		if (!acabada && !v.completa()) {
 			terminada = 0;
-		} else {
+		} else if (!acabada) {
 			terminada = terminada == 0 ? ahora : terminada;
 			LUCES.fiesta(p, p.ancho / 2F, arriba + ALTO / 2, (ahora - terminada) / 1000F, dt, "Has tocado la melodía completa");
 		}
@@ -355,6 +369,69 @@ final class Cordaje {
 			Luces.centrado(p, "gruesa_15", nombre, cx, base, Luces.CLARO, .62F * (1 - es));
 			Luces.flota(p, "gruesa_10", String.valueOf(i + 1), cx - medio - 9, base - 5, es > .5F ? Luces.ORO : Luces.CLARO, (.55F + .35F * es) * numeros);
 		}
+	}
+
+	// ---- La canción ----
+
+	/** En una canción, lo que conviene saber ahora. */
+	private static String indicacion() {
+		return Acompana.acabada() ? "Haz clic derecho para repetirla." : !Acompana.anda() ? "Haz clic derecho para empezar la canción."
+			: Puntuacion.tocadas() < 3 ? "Mantén el clic derecho y pasa la mano por las cuerdas cuando llegue cada trazo. Los acordes cambian solos." : "";
+	}
+
+	/** Cada golpe es un trazo que cruza las cuerdas y acaba en punta hacia donde va la mano. Los flojos, más finos. Encima viaja el nombre del acorde, que se queda junto a la mano mientras suena. */
+	private static void golpes(Pintor p, float izq, float der, float arriba) {
+		Acompanamiento a = Acompana.suyo();
+		float pos = Acompana.pos(), corre = (der - linea) / Acompana.SE_VE, y0 = alto(0, arriba) - 9, y1 = alto(5, arriba) + 9, letra = arriba + 17, pulso = a.compas / a.pulsos;
+		if (!Acompana.anda()) {
+			return;
+		}
+		for (int k = Math.max(0, (int) Math.ceil((pos - a.empieza - 500) / pulso)); k < a.pulsos * a.compases(); k++) {
+			float x = linea + (a.empieza + k * pulso - pos) * corre;
+			if (x > der) {
+				break;
+			}
+			float ve = Luces.suave((der - x) / 90) * Luces.suave((x - linea + 60) / 60) * (k % a.pulsos == 0 ? .3F : .12F);
+			p.cinta(new float[]{x, x, x, x}, new float[]{y0, y0 + 16, y1 - 16, y1}, new float[]{1.2F, 1.2F, 1.2F, 1.2F},
+				new int[]{Luces.opaco(Luces.CLARO, 0), Luces.opaco(Luces.CLARO, ve), Luces.opaco(Luces.CLARO, ve), Luces.opaco(Luces.CLARO, 0)}, 4);
+		}
+		Cuerdas.Acorde suena = Acompana.acorde(), iba = suena;
+		for (Acompana.Viene v : Acompana.vienen()) {
+			Acompanamiento.Golpe g = v.golpe;
+			float x = linea + (g.cuando() - pos) * corre, ve = Luces.suave((der - x) / 110);
+			boolean mal = v.juicio == Puntuacion.Juicio.FALLADA, bien = v.juicio != null && !mal;
+			float hace = bien ? (pos - v.cuando) / 260 : 0;
+			if (hace >= 1 || ve <= 0) {
+				continue;
+			}
+			x = bien ? linea : x;
+			ve *= mal ? .25F * Luces.suave((x - izq) / 80) : bien ? 1 - hace : 1;
+			float cerca = bien ? 1 : Luces.suave(1 - Math.abs(x - linea) / 70), grueso = (g.fuerte() ? 3.4F : 1.9F) * (1 + .9F * hace), abre = 5 * hace;
+			int color = mal ? Luces.CLARO : ARGB.srgbLerp(bien ? .75F : .25F * cerca, color(g.acorde()), Luces.ORO), fuerte = Luces.opaco(Luces.claro(color, .25F + .3F * cerca), ve * (g.fuerte() ? .95F : .7F)), nada = Luces.opaco(color, ve * .12F);
+			float sale = (g.baja() ? y0 : y1) - (g.baja() ? abre : -abre), llega = (g.baja() ? y1 : y0) + (g.baja() ? abre : -abre), medio = (sale + llega) / 2, punta = g.baja() ? -7 : 7;
+			p.luz(new float[]{x, x, x}, new float[]{sale, medio, llega}, new float[]{7, 15 + 9 * cerca, 15 + 9 * cerca}, new int[]{Luces.opaco(color, 0), Luces.opaco(color, ve * .3F), Luces.opaco(color, ve * (.35F + .3F * cerca))}, 3);
+			p.cinta(new float[]{x, x, x}, new float[]{sale, medio, llega}, new float[]{grueso * .5F, grueso * .8F, grueso}, new int[]{nada, fuerte, fuerte}, 3);
+			p.cinta(new float[]{x - 6, x, x + 6}, new float[]{llega + punta, llega, llega + punta}, new float[]{grueso * .8F, grueso, grueso * .8F}, new int[]{nada, fuerte, nada}, 3);
+			if (v.juicio == null && !g.acorde().nombre().equals(iba.nombre())) {
+				iba = g.acorde();
+				Luces.centrado(p, "gruesa_15", iba.nombre(), x, letra, Luces.claro(color, .4F), ve * Luces.suave((x - linea - 26) / 40));
+			}
+		}
+		p.imagenDe("escena/brillo", linea - 38, letra - 24, 76, 36, Luces.opaco(Luces.ORO, .22F));
+		Luces.centrado(p, "gruesa_18", suena.nombre(), linea, letra, Luces.ORO, 1);
+	}
+
+	private static int color(Cuerdas.Acorde a) {
+		return Luces.color(alto(a));
+	}
+
+	/** El sitio de un acorde, por su nota más grave, entre 0 y 1. */
+	static float alto(Cuerdas.Acorde a) {
+		int c = 0;
+		while (a.trastes()[c] == Cuerdas.MUDA) {
+			c++;
+		}
+		return .15F + .7F * Math.floorMod(Cuerdas.nota(c, a.trastes()[c]) - 40, 12) / 11F;
 	}
 
 	// ---- La pieza ----

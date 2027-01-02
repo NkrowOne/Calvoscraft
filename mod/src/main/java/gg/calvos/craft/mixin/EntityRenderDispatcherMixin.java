@@ -4,9 +4,11 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.cliente.Banda;
 import gg.calvos.craft.cliente.Cubos;
 import gg.calvos.craft.cliente.Directas;
 import gg.calvos.craft.cliente.Figuras;
+import gg.calvos.craft.cliente.Plano;
 import gg.calvos.craft.cliente.Sombreadores;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -40,16 +42,20 @@ abstract class EntityRenderDispatcherMixin {
 	private void calvoscraft$sinSombra(Entity e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z, float parcial, CallbackInfoReturnable<Boolean> cir) {
 		if (e instanceof Display.TextDisplay t && (Sombreadores.enSombras() || Sombreadores.puestos() && calvoscraft$LUZ.equals(t.getText().getStyle().getFont()))) {
 			cir.setReturnValue(false);
-		} else if (e instanceof Player j && Cubos.tapa(j)) { // Está deshecho en cubitos.
+		} else if (e instanceof Player j && (Cubos.tapa(j) || Plano.tapa(j))) { // Está deshecho en cubitos, o delante de la cámara de una canción.
 			cir.setReturnValue(false);
 		}
 	}
 
-	/** Lo que ya se sabe de una figura en este tic no se vuelve a preguntar (ver Figuras). */
+	/** Lo que ya se sabe de una figura en este tic no se vuelve a preguntar (ver Figuras). Y quien toca con uno la misma canción va sin su nombre encima (ver Banda). */
 	@WrapMethod(method = "extractEntity")
 	private <E extends Entity> EntityRenderState calvoscraft$estado(E e, float parcial, Operation<EntityRenderState> juego) {
 		if (!(e instanceof Figuras.Figura f)) {
-			return juego.call(e, parcial);
+			EntityRenderState visto = juego.call(e, parcial);
+			if (e instanceof Player j && Banda.conmigo(j)) {
+				visto.nameTag = null;
+			}
+			return visto;
 		}
 		EntityRenderState estado = f.calvoscraft$estado(parcial, this.camera, Figuras.ahora());
 		if (estado == null) {

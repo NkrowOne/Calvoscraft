@@ -41,6 +41,8 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 	public record Escala(String nombre, Baile baile, int... notas) {
 		public static final Escala MAYOR = new Escala("Escala de do", 0, 2, 4, 5, 7, 9, 11);
 		public static final Escala BLUES = new Escala("Escala de blues", 0, 3, 5, 6, 7, 10), ZINGARA = new Escala("Escala zíngara", 9, 11, 0, 3, 4, 5, 8);
+		/** La del cante y el toque flamencos: de mi a mi, con el sol sostenido. */
+		public static final Escala FLAMENCA = new Escala("Escala flamenca", 4, 5, 8, 9, 11, 0, 2);
 		/** La de los solos de guitarra: empieza en el mi. */
 		public static final Escala BLUES_MI = new Escala("Solo de blues", 4, 7, 9, 10, 11, 2);
 
@@ -63,11 +65,11 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		new Timbre("saxofon", Manera.SOPLO, 39, 67, List.of(41, 45, 49, 53, 57, 61, 65), List.of(Escala.MAYOR, Escala.BLUES), List.of(
 			new Melodia("Amazing Grace", 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 30, 2, 15, 0, 30, 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 8, 9, 7, 12, 75, 9, 15, 12, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 30, 2, 15, 0, 30, 0, 15, 5, 30, 9, 5, 7, 5, 5, 5, 9, 30, 7, 15, 5, 60),
 			new Melodia("Swing Low, Sweet Chariot", 9, 14, 5, 42, 9, 14, 5, 7, 5, 7, 2, 14, 0, 14, 5, 7, 5, 7, 5, 7, 5, 7, 9, 14, 9, 7, 12, 7, 12, 56, 12, 14, 9, 42, 12, 14, 5, 7, 5, 7, 2, 14, 0, 14, 5, 7, 5, 7, 5, 7, 5, 7, 9, 14, 9, 7, 7, 7, 5, 56),
-			new Melodia("Habanera de «Carmen», de Bizet", 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 8, 8, 7, 8, 5, 3, 7, 2, 5, 3, 4, 4, 5, 4, 7, 8, 5, 8, 4, 8, SILENCIO, 8, 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 7, 8, 5, 8, 4, 3, 5, 2, 4, 3, 2, 4, 4, 4, 5, 8, 4, 8, 2, 24)
+			new Melodia("Habanera de «Carmen»", 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 8, 8, 7, 8, 5, 3, 7, 2, 5, 3, 4, 4, 5, 4, 7, 8, 5, 8, 4, 8, SILENCIO, 8, 14, 8, 13, 8, 12, 5, 12, 5, 12, 6, 11, 8, 10, 8, 9, 8, 9, 4, 9, 4, 7, 8, 5, 8, 4, 3, 5, 2, 4, 3, 2, 4, 4, 4, 5, 8, 4, 8, 2, 24)
 		)),
 		new Timbre("violin", Manera.SOPLO, 55, 81, List.of(57, 61, 65, 69, 73, 77, 81), List.of(Escala.MAYOR, Escala.ZINGARA), List.of(
-			new Melodia("«La primavera», de Vivaldi", 12, 6, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 17, 3, 19, 3, 17, 6, 16, 6, 14, 6, 11, 6, 7, 6, 12, 6, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 17, 3, 19, 3, 17, 6, 16, 6, 14, 12, SILENCIO, 6, 12, 6, 19, 6, 17, 3, 16, 3, 17, 6, 19, 6, 21, 6, 19, 12, 12, 6, 19, 6, 17, 3, 16, 3, 17, 6, 19, 6, 21, 6, 19, 12, 12, 6, 21, 6, 19, 12, 17, 6, 16, 6, 14, 3, 12, 3, 14, 12, 12, 24),
-			new Melodia("«El invierno», de Vivaldi", 5, 12, 12, 6, 10, 6, 9, 12, 7, 6, 5, 6, 7, 12, 0, 12, SILENCIO, 12, 0, 12, 10, 6, 9, 6, 7, 6, 5, 6, 4, 12, 10, 12, 10, 12, 9, 12, SILENCIO, 12, 9, 12, 7, 12, 9, 6, 10, 6, 12, 12, 14, 6, 16, 6, 5, 12, 7, 6, 9, 6, 10, 12, 12, 6, 14, 6, 4, 12, 5, 6, 7, 6, 9, 12, 10, 6, 12, 6, 2, 12, 4, 6, 5, 6, 7, 12, 9, 6, 5, 6, 4, 24, SILENCIO, 12, 7, 6, 12, 6, 9, 12, 7, 6, 5, 6, 4, 18, 5, 6, 5, 48),
+			new Melodia("La primavera", 12, 6, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 17, 3, 19, 3, 17, 6, 16, 6, 14, 6, 11, 6, 7, 6, 12, 6, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 16, 6, 16, 6, 14, 3, 12, 3, 19, 18, 19, 3, 17, 3, 16, 6, 17, 3, 19, 3, 17, 6, 16, 6, 14, 12, SILENCIO, 6, 12, 6, 19, 6, 17, 3, 16, 3, 17, 6, 19, 6, 21, 6, 19, 12, 12, 6, 19, 6, 17, 3, 16, 3, 17, 6, 19, 6, 21, 6, 19, 12, 12, 6, 21, 6, 19, 12, 17, 6, 16, 6, 14, 3, 12, 3, 14, 12, 12, 24),
+			new Melodia("El invierno", 5, 12, 12, 6, 10, 6, 9, 12, 7, 6, 5, 6, 7, 12, 0, 12, SILENCIO, 12, 0, 12, 10, 6, 9, 6, 7, 6, 5, 6, 4, 12, 10, 12, 10, 12, 9, 12, SILENCIO, 12, 9, 12, 7, 12, 9, 6, 10, 6, 12, 12, 14, 6, 16, 6, 5, 12, 7, 6, 9, 6, 10, 12, 12, 6, 14, 6, 4, 12, 5, 6, 7, 6, 9, 12, 10, 6, 12, 6, 2, 12, 4, 6, 5, 6, 7, 12, 9, 6, 5, 6, 4, 24, SILENCIO, 12, 7, 6, 12, 6, 9, 12, 7, 6, 5, 6, 4, 18, 5, 6, 5, 48),
 			new Melodia("Greensleeves", 9, 6, 12, 12, 14, 6, 16, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 12, 9, 6, 9, 9, 8, 3, 9, 6, 11, 12, 8, 6, 4, 12, 9, 6, 12, 12, 14, 6, 16, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 9, 11, 3, 9, 6, 8, 9, 6, 3, 8, 6, 9, 36, 19, 18, 19, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 12, 9, 6, 9, 9, 8, 3, 9, 6, 11, 12, 8, 6, 4, 18, 19, 18, 19, 9, 18, 3, 16, 6, 14, 12, 11, 6, 7, 9, 9, 3, 11, 6, 12, 9, 11, 3, 9, 6, 8, 9, 6, 3, 8, 6, 9, 48)
 		)),
 		new Timbre("gaita", Manera.SOPLO, 71, 84, List.of(71, 72, 74, 76, 77, 79, 81, 83, 84), List.of(Escala.MAYOR), List.of(
@@ -76,7 +78,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 			new Melodia("Amazing Grace", 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 30, 14, 15, 12, 30, 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 8, 21, 7, 24, 75, 21, 15, 24, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 30, 14, 15, 12, 30, 12, 15, 17, 30, 21, 5, 19, 5, 17, 5, 21, 30, 19, 15, 17, 60),
 			new Melodia("Scotland the Brave", 12, 12, 12, 9, 14, 3, 16, 6, 12, 6, 16, 6, 19, 6, 24, 12, 24, 9, 23, 3, 24, 6, 19, 6, 16, 6, 12, 6, 17, 12, 21, 9, 17, 3, 16, 6, 19, 6, 16, 6, 12, 6, 14, 12, 19, 9, 21, 3, 19, 6, 17, 6, 16, 6, 14, 6, 12, 12, 12, 9, 14, 3, 16, 6, 12, 6, 16, 6, 19, 6, 24, 12, 24, 9, 23, 3, 24, 6, 19, 6, 16, 6, 12, 6, 17, 12, 21, 9, 17, 3, 16, 6, 19, 6, 16, 6, 12, 6, 14, 12, 12, 9, 14, 3, 12, 24)
 		)),
-		new Timbre("guitarra", Manera.CUERDAS, 40, 81, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(), List.of()),
+		new Timbre("guitarra", Manera.CUERDAS, 40, 81, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(Escala.FLAMENCA, Escala.MAYOR), List.of()),
 		new Timbre("electrica", Manera.CUERDAS, 40, 86, List.of(41, 45, 49, 53, 57, 61, 65, 69, 73, 77), List.of(Escala.BLUES_MI), List.of()),
 		new Timbre("piano", Manera.TECLAS, 36, 96, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78), List.of(Escala.MAYOR), Piezas.PIANO),
 		new Timbre("keytar", Manera.TECLAS, 36, 84, List.of(38, 42, 46, 50, 54, 58, 62, 66, 70, 74, 78, 82), List.of(Escala.MAYOR), Piezas.TECLADO),
@@ -171,7 +173,7 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** Si la nota tiembla al sacudir la mano: con los labios, con el arco o con el dedo en la cuerda. */
 	public boolean vibra() {
-		return this.cae() || this.clave.equals("violin") || this.clave.equals("electrica");
+		return this.cae() || this.clave.equals("violin") || this.manera == Manera.CUERDAS;
 	}
 
 	/** Si la nota se deja caer al soltar bajando la mano de golpe. */
@@ -187,6 +189,18 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 	/** Si la boca puede doblar un poco la nota que suena: solo la caña de un saxofón. */
 	public boolean dobla() {
 		return this.clave.equals("saxofon");
+	}
+
+	/** Los segundos que se aguanta una nota, soplando como de costumbre, hasta quedarse sin aire; 0, si no se acaba: la gaita lleva un odre, y el acordeón, un fuelle. */
+	public float aguanta() {
+		return switch (this.clave) {
+			case "trompeta" -> 8;
+			case "saxofon" -> 7;
+			case "silbato" -> 6;
+			// La pera es pequeña.
+			case "bocina" -> 2.8F;
+			default -> 0;
+		};
 	}
 
 	/** El do desde el que se cuentan sus melodías: el saxofón es un barítono, y suena una octava más abajo que los demás. */

@@ -1,8 +1,13 @@
 package gg.calvos.craft.juego;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 
 /**
  * Lo que se toca de una canción en una guitarra, sacado golpe a golpe de la grabación, en tres niveles: con las notas justas, con las del riff y con los acordes completos.
@@ -26,8 +31,10 @@ public final class Pista {
 		}
 	}
 
+	private static final Set<String> GUITARRAS = Set.of("guitarra", "electrica");
+
 	/** Por canción ({@link Tema}). */
-	private static final Map<String, Pista> TODAS = Map.of(
+	private static final Map<String, Pista> TODAS = new ConcurrentHashMap<>(Map.of(
 		"malaleche", new Pista(4619, 2307.69F,
 			"riff cae riff sube palma arriba palma otra palma arriba palma sigue largos largos2 largos3 largos4 riff cae riff sube palma vuelta largos3 largos4 queda calla solo1 solo2 solo3 solo4 solo1 solo5 solo6 solo7 riff sube fin cola",
 			"riff 1.......2.....2. 1....1..2..3..2. a.1..a..b..c..b.",
@@ -52,10 +59,11 @@ public final class Pista {
 			"solo6 4-----..2...2... 4-----3.2.3.2.1. e-----3.2.3.2.1.",
 			"solo7 1...3---4------- 1.2.3---4------- 1.2.b---c-------",
 			"fin 1---1---1------- 1---1---1------- a---a---a-------",
-			"cola ------------.... ------------.... ------------...."));
+			"cola ------------.... ------------.... ------------....")));
 
-	/** En milésimas: cuándo empieza el primer compás y cuánto dura cada uno. */
+	/** En milésimas: cuándo empieza el primer compás y cuánto dura cada uno. Y los pulsos que lleva. */
 	public final float empieza, compas;
+	public final int pulsos;
 	private final List<List<List<Nota>>> niveles = new ArrayList<>();
 	private final int compases;
 
@@ -66,6 +74,7 @@ public final class Pista {
 	Pista(float empieza, float compas, String partitura, String... dibujos) {
 		this.empieza = empieza;
 		this.compas = compas;
+		this.pulsos = 4;
 		String[] orden = partitura.split(" ");
 		this.compases = orden.length;
 		for (int nivel = 0; nivel < NIVELES; nivel++) {
@@ -77,9 +86,78 @@ public final class Pista {
 		}
 	}
 
+	/**
+	 * La de una canción de la que solo se conocen las notas. Cada nota va siempre por la misma cuerda mientras no aparezcan más de cuatro distintas, y la melodía que sube va hacia la derecha.
+	 * Con las notas justas se quedan las que caen en el pulso y las largas; después entran las de medio pulso y, al final, las demás.
+	 */
+	private Pista(Tema t, Acompanamiento a) {
+		this.empieza = a.empieza;
+		this.compas = a.compas;
+		this.pulsos = a.pulsos;
+		this.compases = a.compases();
+		float pulso = this.compas / this.pulsos;
+		int[] cuerda = cuerdas(t, pulso);
+		for (int nivel = 0; nivel < NIVELES; nivel++) {
+			List<Integer> van = sacar(t, this.empieza, pulso, Math.max(JUNTAS[nivel], pulso * PARTE[nivel]));
+			List<List<Nota>> l = new ArrayList<>();
+			for (int i = 0; i < this.compases; i++) {
+				l.add(new ArrayList<>());
+			}
+			for (int k = 0; k < van.size(); k++) {
+				int i = van.get(k), c = 1 << cuerda[i];
+				float hasta = k + 1 < van.size() ? t.empieza(van.get(k + 1)) - AIRE * pulso / 2 : Float.MAX_VALUE, dura = Math.min(t.acaba(i), hasta) - t.empieza(i);
+				boolean larga = dura >= .9F * pulso;
+				if (nivel == NIVELES - 1 && larga && peso(t, i, this.empieza, pulso) >= 3) {
+					c |= 1 << (cuerda[i] + 1 < CUERDAS ? cuerda[i] + 1 : cuerda[i] - 1);
+				}
+				l.get(Math.clamp((int) Math.floor((t.empieza(i) - this.empieza + 20) / this.compas), 0, this.compases - 1)).add(new Nota(t.empieza(i), larga ? dura : 0, c));
+			}
+			this.niveles.add(l);
+		}
+	}
+
+	/** Lo mínimo entre dos notas en cada nivel, en milésimas y en partes de un pulso. */
+	private static final int[] JUNTAS = {330, 190, 105};
+	private static final float[] PARTE = {.95F, .47F, .2F};
+
+	/** Lo que pesa una nota: las del pulso, más que las de entre medias, y las largas, más que las cortas. */
+	private static float peso(Tema t, int i, float empieza, float pulso) {
+		float va = (t.empieza(i) - empieza) / pulso, lejos = Math.abs(va - Math.round(va)), medio = Math.abs(2 * va - Math.round(2 * va)) / 2;
+		return (lejos < .08F ? 3 : medio < .08F ? 1.5F : 0) + Math.min(2, (t.acaba(i) - t.empieza(i)) / pulso);
+	}
+
+	/** Las que se quedan, en su orden: primero las que más pesan, y de las demás, las que no caen demasiado cerca. */
+	private static List<Integer> sacar(Tema t, float empieza, float pulso, float juntas) {
+		List<Integer> todas = new ArrayList<>(IntStream.range(0, t.cuantas()).boxed().toList()), van = new ArrayList<>();
+		todas.sort(Comparator.comparing(i -> -peso(t, i, empieza, pulso)));
+		for (int i : todas) {
+			if (van.stream().noneMatch(k -> Math.abs(t.empieza(k) - t.empieza(i)) < juntas - 12)) {
+				van.add(i);
+			}
+		}
+		van.sort(null);
+		return van;
+	}
+
+	private static int[] cuerdas(Tema t, float pulso) {
+		int[] cuerda = new int[t.cuantas()];
+		for (int i = 0, j; i < cuerda.length; i = j) {
+			TreeSet<Integer> suenan = new TreeSet<>();
+			for (j = i; j < cuerda.length && (suenan.size() < CUERDAS || suenan.contains(t.nota(j))) && (j == i || t.empieza(j) - t.acaba(j - 1) < 1.5F * pulso); j++) {
+				suenan.add(t.nota(j));
+			}
+			int libres = CUERDAS - suenan.size(), primera = suenan.headSet(t.nota(i)).size();
+			int desde = i == 0 ? libres / 2 : Math.clamp(cuerda[i - 1] + Integer.signum(t.nota(i) - t.nota(i - 1)) - primera, 0, libres);
+			for (int k = i; k < j; k++) {
+				cuerda[k] = desde + suenan.headSet(t.nota(k)).size();
+			}
+		}
+		return cuerda;
+	}
+
 	/** @return null si esa canción no tiene */
 	public static Pista de(Tema t) {
-		return t == null ? null : TODAS.get(t.clave());
+		return t == null || t.acordes() || !t.grabada() || t.instrumentos().stream().noneMatch(GUITARRAS::contains) ? null : TODAS.computeIfAbsent(t.clave(), c -> Acompanamiento.de(c) == null ? null : new Pista(t, Acompanamiento.de(c)));
 	}
 
 	private static String dibujo(String clave, int nivel, String... dibujos) {

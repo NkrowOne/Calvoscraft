@@ -7,6 +7,7 @@ Cada tecla es un hueco de la barra de objetos. Al tocarla, el juego elige ese hu
 """
 import re
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from generar_menus_bedrock import BEDROCK, P, RAIZ
@@ -28,6 +29,12 @@ TECLAS = 8
 ALTO, DEBAJO, ENTRE, ANCHO = 53, 6, 4, "92%"
 #: El resplandor de la que toca, alrededor; el rótulo estrecho y el ancho, y lo que va encima de las teclas.
 BRILLA, ESTRECHO, LARGO, RENGLON, PASTILLA, SALIDA = 14, 64, 108, 24, (78, 18), (176, 18)
+#: Encima de las teclas: la cuenta atrás o, al acabar, lo que se ha acertado, con un elogio encima y una fila de luces debajo. Lo que mide cada cosa, lo que queda por debajo y dónde empieza el título, que pasa por
+#: debajo del cartel de la misión.
+CUENTA, ELOGIO, PERLAS, AIRE, TITULO = (216, 52), (216, 26), (216, 20), 10, 52
+#: Lo que se dice según lo acertado, desde cuánto y el qué: lo mismo que en Java. Y las luces que hay.
+ELOGIOS = [(int(desde), dice) for desde, dice in re.findall(r'\((\d+), "([^"]+)"\)', (JAVA / "juego/Elogio.java").read_text())]
+ORO, CLARO, CUANTAS = (255, 228, 154), (220, 232, 251), 20
 #: Más finos que el dibujo, para que las curvas salgan lisas.
 FINO = 4
 
@@ -114,8 +121,8 @@ def signo(d, cual, x, y, k):
         d.line([(x + a * k, y + b * k) for a, b in ((0.08, 0.56), (0.22, 0.46), (0.38, 0.48), (0.44, 0.6), (0.36, 0.76), (0.08, 0.95))], 255, round(g * 1.2), "curve")
 
 
-def escrito(texto, ancho, alto, talla, sombra=0.75, lado="centro", nota=False):
-    """Un texto blanco con su sombra. Con nota, lleva delante una corchea."""
+def escrito(texto, ancho, alto, talla, sombra=0.75, lado="centro", nota=False, color=(255, 255, 255)):
+    """Un texto con su sombra. Con nota, lleva delante una corchea."""
     k = P * FINO
     m = Image.new("L", (ancho * k, alto * k), 0)
     d, letra = ImageDraw.Draw(m), ImageFont.truetype(str(LETRA), round(talla * k))
@@ -137,7 +144,79 @@ def escrito(texto, ancho, alto, talla, sombra=0.75, lado="centro", nota=False):
     im = Image.new("RGBA", m.size, (8, 14, 40, 0))
     for radio, baja, fuerza in ((1.1 * P, 0, sombra * 0.7), (0.35 * P, 2, sombra)):
         im = Image.alpha_composite(im, capa((8, 14, 40), ImageChops.offset(m, 0, baja).filter(ImageFilter.GaussianBlur(radio)).point(lambda v: round(min(255, v * 1.25) * fuerza))))
-    return Image.alpha_composite(im, capa((255, 255, 255), m))
+    return Image.alpha_composite(im, capa(color, m))
+
+
+def mide(texto, talla):
+    return ImageFont.truetype(str(LETRA), talla * FINO).getlength(texto) / FINO
+
+
+def perlas(van):
+    """Una fila de luces del color de las teclas, de grave a agudo, encendidas las que van."""
+    tam, cada, r = [v * P for v in PERLAS], 9 * P, 2.6 * P
+    im = Image.new("RGBA", tam, (8, 14, 40, 0))
+    for i in range(CUANTAS):
+        x, y = tam[0] / 2 + (i - (CUANTAS - 1) / 2) * cada, tam[1] / 2
+        m = Image.new("L", [v * FINO for v in tam], 0)
+        ImageDraw.Draw(m).ellipse([v * FINO for v in (x - r, y - r, x + r, y + r)], 255)
+        m, color = m.resize(tam, Image.Resampling.BOX), tinte(i * (TECLAS - 1) / (CUANTAS - 1))
+        if i < van:
+            im = Image.alpha_composite(im, capa(color, m.filter(ImageFilter.GaussianBlur(2.2 * P)).point(lambda v: min(255, round(v * 1.9)))))
+            im = Image.alpha_composite(im, capa(tuple(round(v + (255 - v) * 0.35) for v in color), m))
+        else:
+            im = Image.alpha_composite(im, capa(CLARO, m.point(lambda v: round(v * 0.34))))
+    return im
+
+
+def pesados(colores):
+    """Cada color, multiplicado por su opacidad: así se comparan como se ven."""
+    c = np.asarray(colores, np.float32).reshape(-1, 4)
+    return np.concatenate([c[:, :3] * c[:, 3:] / 255, c[:, 3:]], 1)
+
+
+def mas_cerca(que, cuales):
+    return np.concatenate([(-2 * v @ cuales.T + (cuales ** 2).sum(1)).argmin(1) for v in np.array_split(que, len(que) // 20000 + 1)])
+
+
+def guarda_con_paleta(ims, cuantos):
+    """Son muchos dibujos: con los mismos pocos colores ocupan cinco veces menos. Los colores, con su opacidad, salen de k medias en unos cuantos."""
+    todos = list(ims.values())
+    muestra = [*todos[::max(1, len(todos) // 5)], todos[-1]]
+    vale, veces = np.unique(np.concatenate([np.asarray(im).reshape(-1, 4) for im in muestra]) // 6 * 6 + 3, axis=0, return_counts=True)
+    vale, veces = pesados(vale[vale[:, 3] > 5]), veces[vale[:, 3] > 5] ** 0.5
+    centros = vale[np.random.default_rng(1).choice(len(vale), cuantos, False, veces / veces.sum())]
+    for _ in range(12):
+        cerca = mas_cerca(vale, centros)
+        suma = np.bincount(cerca, veces, cuantos)
+        centros = np.where(suma[:, None] > 0, np.stack([np.bincount(cerca, veces * vale[:, k], cuantos) for k in range(4)], 1) / np.maximum(suma, 1e-9)[:, None], centros)
+    colores = np.concatenate([[[8, 14, 40, 0]], np.concatenate([centros[:, :3] * 255 / np.maximum(centros[:, 3:], 0.3), centros[:, 3:]], 1)]).clip(0, 255).round().astype("uint8")
+    for nombre, im in ims.items():
+        puntos = np.asarray(im)
+        cual, se_ve = np.zeros(puntos.shape[:2], "uint8"), puntos[:, :, 3] > 2
+        cual[se_ve] = mas_cerca(pesados(puntos[se_ve]), pesados(colores))
+        p = Image.fromarray(cual, "P")
+        p.putpalette(colores[:, :3].tobytes())
+        p.info["transparency"] = colores[:, 3].tobytes()
+        guarda(p, nombre)
+
+
+def logros():
+    """Lo que sale al acabar una canción: el tanto por ciento, el elogio y las luces. En las que esperan a quien toca no hay tanto: «¡Muy bien!»."""
+    talla, menor, coletilla = 40, 13, "de aciertos"
+    tantos = {"logro_si": escrito("¡Muy bien!", *CUENTA, 32, color=ORO)}
+    detras = escrito(coletilla, 72, CUENTA[1], menor, lado="izquierda", color=CLARO)
+    for tanto in range(101):
+        cifra = f"{tanto} %"
+        largo = mide(cifra, talla)
+        x = (CUENTA[0] - largo - 5 - mide(coletilla, menor)) / 2
+        im = Image.new("RGBA", [v * P for v in CUENTA], (8, 14, 40, 0))
+        im.alpha_composite(escrito(cifra, round(largo) + 8, CUENTA[1], talla, lado="izquierda"), (round((x - 3) * P), 0))
+        # Las dos, sobre la misma línea.
+        im.alpha_composite(detras.crop((0, 0, detras.width, round((CUENTA[1] - (talla - menor) * 0.35) * P))), (round((x + largo + 2) * P), round((talla - menor) * 0.35 * P)))
+        tantos[f"logro{tanto}" if tanto == 100 else f"logro_{tanto:02}"] = im
+    guarda_con_paleta(tantos, 64)
+    guarda_con_paleta({f"elogio_{i}": escrito(texto, *ELOGIO, min(20, 20 * (ELOGIO[0] - 10) / mide(texto, 20)), color=ORO if desde >= 70 else (255, 255, 255)) for i, (desde, texto) in enumerate(ELOGIOS)}, 64)
+    guarda_con_paleta({f"perlas{van:02}": perlas(van) for van in range(CUANTAS + 1)}, 120)
 
 
 def dibujos():
@@ -147,6 +226,9 @@ def dibujos():
             guarda(im, f"tecla_{modo}{i}", corte, base)
     for i, texto in enumerate(ROTULOS):
         guarda(escrito(texto, ESTRECHO if i < ANCHOS else LARGO, RENGLON, 19.5), f"nota_{i:02}")
+    for i in range(4):  # El cero no se ve: es el que hay cuando no se cuenta.
+        guarda(escrito(str(i), *CUENTA, 50) if i else Image.new("RGBA", (4, 4)), f"cuenta_{i}")
+    logros()
     # Al pulsarla, antes de que llegue el sonido.
     tam = (28 * P, ALTO * P)
     forma = redonda(tam, (0, 0, *tam), 6 * P)
@@ -209,17 +291,27 @@ def piezas():
                 "controls": [{"nada": {"type": "panel", "size": ["100%", "100%"]}},
                              {"pulsa": {"type": "image", "texture": "textures/ui/calvos/tecla_pulsa", "size": [f"100% - {ENTRE}px", ALTO], **esquina("top_middle"), "layer": 1}}]}
 
+    def encima(campo, mide, alza):
+        """Un dibujo entero, el que diga el servidor, a esa altura por encima de las teclas."""
+        return {"type": "image", "size": list(mide), "keep_ratio": True, **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5 + PASTILLA[1] + AIRE + alza)], "layer": 4, "bindings": [vista(trozo(campo), "#texture")]}
+
     def puesto(reparto, cuantas):
         # Una sola igualdad: unida a otras con «or», Bedrock no enseñaba nada; y con un «not», recién entrado y sin ningún texto todavía, se veía sin tocar.
         return {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(es("REPARTO", reparto))], "controls": [
             {"sombra": {"type": "image", "texture": "textures/ui/calvos/tecla_sombra", "keep_ratio": False, "size": ["100%", 120], **esquina("bottom_middle"), "layer": 0}},
             {"abajo": {"type": "panel", "size": [ANCHO, ALTO + DEBAJO], **esquina("bottom_middle"), "layer": 1, "controls": [{"fila": fila(reparto, cuantas)}]}},
             {"encima": {"type": "panel", "size": [ANCHO, PASTILLA[1]], **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5)], "layer": 2, "controls": [
-                {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0]}},
+                # Solo se puede pulsar con los dedos: con un teclado o un mando se abre el inventario, y lo dice el texto de arriba.
+                {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0], "bindings": [vista(es("DEDOS", "s"))]}},
                 {"salida": {"type": "image", "texture": "textures/ui/calvos/tecla_salida", "size": list(SALIDA), **esquina("right_middle")}}]}},
-            {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 32],
-                        "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
+            # A media altura, entre el mando de andar y los botones de saltar.
+            {"perlas": encima("PERLAS", PERLAS, 0)}, {"cuenta": encima("CUENTA", CUENTA, 14)}, {"elogio": encima("ELOGIO", ELOGIO, 14 + 46)},
+            {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 48],
+                        "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, TITULO], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
 
+    sin = dato
+    for letra in REPARTOS:
+        sin = f"({sin} - '{PREFIJO}{letra}')"
     return {
         "calvos_teclas_dato": {"type": "panel", "size": [0, 0], "bindings": [
             {"binding_name": "#tip_text", "binding_condition": "always"},
@@ -232,4 +324,7 @@ def piezas():
                                     "controls": [{"quieta": {"type": "image", "texture": "textures/ui/calvos/tecla_cancion", "size": ["100%", "100%"]}},
                                                  {"pulsada": {"type": "image", "texture": "textures/ui/calvos/tecla_cancion_pulsa", "size": ["100%", "100%"]}}]},
         **{f"calvos_tecla_{n}": boton(n) for n in REPARTOS.values()},
+        # Los tres puntos del inventario, que salían encima de una tecla. En una sola igualdad: sin tocar, quitarle al dato cada reparto lo deja igual. Ni un «not» delante ni restar a un
+        # texto fijo sirven: Bedrock hace como si no estuvieran.
+        **{f"hotbar_elipses_panel_{lado}_art": {"bindings": [vista(f"({sin} = {dato})")]} for lado in ("left", "right")},
     }

@@ -7,6 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -14,7 +15,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * La cámara mientras se toca una canción: delante de quien toca, como en un concierto. Con la guitarra, baja, para que el mástil ({@link Mastil}) parezca salir de sus pies; con los demás
  * instrumentos, más cerca, y el ratón la lleva de lado a lado. Si echa a andar, pasa detrás, para que vea por dónde va, y vuelve cuando se para.
- * F5 la cambia como siempre, y la próxima canción empieza como se haya dejado. Si no hay sitio delante, se ve desde los ojos. Con la trompeta no se mueve: se queda la vista que haya.
+ * F5 la cambia como siempre, y la próxima canción empieza como se haya dejado. Si no hay sitio delante, se ve desde los ojos. No se mueve con la trompeta, la guitarra
+ * española ni el tambor, ni en las canciones que se tocan entre varios, para que se vea a los demás: se queda la vista que haya.
  */
 public final class Plano {
 	/** Dónde está la cámara y hacia dónde mira, en grados. */
@@ -31,10 +33,10 @@ public final class Plano {
 	private static final int ECHA = 250, PARA = 1500;
 	/** Lo más cerca que puede quedar, y lo que se separa de una pared. */
 	private static final float CERCA = 2.2F, PARED = .3F;
+	/** Tapa a quien toca cualquiera que esté a menos de estos bloques de la cámara o de la línea que va de ella hasta él. */
+	private static final double ENCIMA = 2.5, DELANTE = .8;
 	/** Desde qué lados se puede ver, en grados: se elige el primero en el que cabe. */
 	private static final int[] LADOS = {0, 25, -25, 50, -50, 80, -80, 110, -110};
-	/** Lo que se sigue viendo al acabar, en milésimas. */
-	private static final int SE_QUEDA = 9000;
 
 	private static boolean va, desdeLosOjos;
 	private static CameraType antes = CameraType.FIRST_PERSON;
@@ -43,6 +45,8 @@ public final class Plano {
 	private static float quiere, ronda, vuelta;
 	private static int arde;
 	private static long empezo, acabo, visto, quieto, andando;
+	/** Desde dónde se ve ahora. */
+	private static Vec3 ojo = Vec3.ZERO;
 
 	private Plano() {
 	}
@@ -59,7 +63,7 @@ public final class Plano {
 		} else {
 			quieto = ahora;
 		}
-		boolean debe = toca || va && yo != null && Solista.cancionAcabada() && ahora - acabo < SE_QUEDA && !camina();
+		boolean debe = toca || va && yo != null && Solista.cancionAcabada() && ahora - acabo < Repaso.SE_VE && !camina();
 		if (debe && !va) {
 			empezar(mc, yo);
 		} else if (!debe && va) {
@@ -170,7 +174,19 @@ public final class Plano {
 		d = Math.max(.8F, caben(quien, pies, gira, d, k));
 		// El mástil se pierde donde el suelo: a la altura del horizonte. Los demás tienen la partitura debajo, y quien toca queda por encima.
 		float h = altura(d, k), delante = Solista.conRiff() ? baja(0, d, 1 - 2 * Mastil.horizonte()) : baja(PECHO - h, d, CENTRO);
-		return new Vista(pies.add(hacia(gira).scale(d)).add(0, h, 0), gira + 180, Mth.lerp(k, delante, baja(MIRA - h, d, ANDANDO)));
+		ojo = pies.add(hacia(gira).scale(d)).add(0, h, 0);
+		return new Vista(ojo, gira + 180, Mth.lerp(k, delante, baja(MIRA - h, d, ANDANDO)));
+	}
+
+	/** Si esa persona le quita la vista a la cámara. Pasa con quien se acerca de frente a escuchar: mientras dura la canción, no se dibuja. */
+	public static boolean tapa(Player otro) {
+		LocalPlayer yo = Minecraft.getInstance().player;
+		if (otro == yo || !deConcierto()) {
+			return false;
+		}
+		Vec3 hasta = yo.position().subtract(ojo).multiply(1, 0, 1), suyo = otro.position().subtract(ojo).multiply(1, 0, 1);
+		double largo = hasta.length(), va = suyo.dot(hasta) / largo;
+		return suyo.length() < ENCIMA || va > 0 && va < largo - 1 && suyo.subtract(hasta.scale(va / largo)).length() < DELANTE;
 	}
 
 	/** Lo que abarca la imagen mientras dura. */

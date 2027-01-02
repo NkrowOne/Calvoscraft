@@ -85,8 +85,10 @@ public final class Bocina implements Instrumento {
 			this.apretaba = false;
 			this.llena = 1;
 		}
-		this.hacia = aprieta ? .45F + .55F * this.fuerza : 0;
-		float cae = 1 - (float) Math.exp(-1 / ((aprieta ? .004F : CALLA_EN) * HZ));
+		// Cuando a la pera no le queda aire, la lengüeta se para aunque se siga apretando.
+		float vacia = Ahogo.con(this.fuerza);
+		this.hacia = aprieta ? (.45F + .55F * this.fuerza) * (1 - vacia) : 0;
+		float cae = 1 - (float) Math.exp(-1 / ((!aprieta ? CALLA_EN : vacia > 0 ? .03F : .004F) * HZ));
 		for (int i = 0; i < cuantas; i++) {
 			this.tono += (this.nota - this.tono) * .004F;
 			this.nivel += (this.hacia - this.nivel) * cae;

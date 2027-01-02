@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Compas;
+import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.musica.Percusion;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -21,12 +22,16 @@ final class Vaiven {
 	private static final float RECORRE = 46;
 	/** Lo que hay debajo, en puntos de la interfaz, y el hueco para lo que se lleva en las manos: como en {@link Cordaje}. */
 	private static final int SUELO = 78, HUECO = 20;
+	/** Lo que queda por debajo con la cámara de concierto: como en {@link Partitura}. */
+	private static final float BORDE = 36;
 	private static final int SE_VE = 5000, SE_VA = 700, CALLADO = 900;
 	/** Lo que corre la estela, en unidades por segundo; lo que se recuerda de la mano y de cada golpe, en milésimas. */
 	private static final float CORRE = 120;
 	private static final int RECUERDA = 1500, DURA = 3200, PUNTOS = 256, CUENTAS = 64, TRAMOS = 60;
 	/** Lo que ocupa un tic de un ritmo. */
 	private static final float TIC = 4.8F;
+	/** Lo que corre una canción con su base, en unidades por milésima. */
+	private static final float POR_MS = .15F;
 	private static final int SEMILLAS = 16;
 
 	private static final long[] CUANDO = new long[PUNTOS];
@@ -42,8 +47,10 @@ final class Vaiven {
 	private static final float[] FUERZA = new float[2];
 	/** Cada semilla: dónde está respecto a la mano, a cuánto va y lo que tarda en seguirla. */
 	private static final float[] SX = new float[SEMILLAS], SY = new float[SEMILLAS], VX = new float[SEMILLAS], VY = new float[SEMILLAS];
-	private static float alfa, linea = -1, brilla, titulo, pista, tocado, posicion, salta, tiembla;
-	private static String dicho = "";
+	private static final Rotulo ROTULO = new Rotulo();
+	private static float alfa, linea = -1, brilla, tocado, posicion, salta, tiembla, puesto = 1;
+	/** Cuánto manda la cámara de concierto, de 0 a 1: si lo de Minecraft se aparta, y si lo que se toca va abajo y su título arriba. */
+	private static float escena, baja;
 	private static long antes, terminada;
 	private static final Luces LUCES = new Luces();
 
@@ -53,6 +60,11 @@ final class Vaiven {
 	/** Si está a la vista: mientras tanto, el punto de mira estorba. */
 	static boolean seVe() {
 		return alfa > .3F;
+	}
+
+	/** Con la cámara de concierto, la barra de objetos y lo demás de Minecraft no se ven: en su sitio van los golpes. */
+	static boolean enEscena() {
+		return escena > .5F;
 	}
 
 	static void registrar() {
@@ -89,7 +101,7 @@ final class Vaiven {
 	}
 
 	/** A qué altura va cada golpe: 1, abajo; -1, arriba. */
-	private static float lado(byte que) {
+	static float lado(byte que) {
 		return que == Percusion.ABAJO ? 1 : que == Percusion.ARRIBA ? -1 : 0;
 	}
 
@@ -97,20 +109,30 @@ final class Vaiven {
 		return Luces.color(.5F + .42F * lugar);
 	}
 
-	private static int color(byte que) {
+	static int color(byte que) {
 		return que >= Percusion.AMBOS ? Luces.ORO : color(lado(que));
 	}
 
 	/** Lo que no está en su ficha. Mientras suena no hay nada que leer: se dice en silencio. */
 	private static String indicacion(Golpeo.Vista v, boolean callado) {
+		if (Solista.ALIENTO.cortado()) {
+			return Partitura.sinAire(v.clave());
+		}
+		if (v.tema() != null) {
+			return Golpeo.acabada() ? "Haz clic derecho para repetirla."
+				: !Golpeo.anda() ? "Haz clic derecho para empezar la canción."
+				: Puntuacion.tocadas() >= 4 ? ""
+				: v.clave().equals("silbato") ? "Haz clic derecho y mantenlo cuando cada pitido llegue a la luz."
+				: "Mantén el clic derecho y mueve el ratón cuando cada golpe llegue a la luz.";
+		}
 		if (v.completa()) {
-			return callado ? "Haz clic derecho para repetirlo, o agáchate y haz clic derecho para elegir otro." : "";
+			return callado ? "Haz clic derecho para repetirlo." : "";
 		}
 		if (tocado < 4 || !callado || Solista.dejado()) {
 			return "";
 		}
 		if (v.ritmo() != null) {
-			return tocado < 12 ? "Toca a tu ritmo: cada golpe es el siguiente." : "Agáchate y haz clic derecho para cambiar de ritmo.";
+			return tocado < 12 ? "Toca a tu ritmo: cada golpe es el siguiente." : "";
 		}
 		if (tocado < 12) {
 			switch (v.clave()) {
@@ -124,7 +146,7 @@ final class Vaiven {
 				}
 			}
 		}
-		return "Agáchate y haz clic derecho para seguir un ritmo.";
+		return "Pulsa la F para elegir un ritmo o una canción.";
 	}
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
@@ -132,23 +154,30 @@ final class Vaiven {
 		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
 		antes = ahora;
 		if (!Solista.conGolpes() || Minecraft.getInstance().gui.screen() != null) {
-			alfa = 0;
+			alfa = escena = 0;
 			return;
 		}
 		Golpeo.Vista v = Golpeo.vista();
 		long quieta = Solista.quieta();
 		tocado += v.pulsa() ? dt : 0;
-		alfa = acerca(alfa, quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		boolean cancion = v.tema() != null, anda = cancion && Golpeo.anda(), acabada = cancion && Golpeo.acabada();
+		terminada = acabada && terminada == 0 ? ahora : terminada;
+		boolean repasa = acabada && ahora - terminada < Repaso.SE_VE;
+		escena = cancion ? acerca(escena, repasa || anda && Plano.deConcierto() ? 1 : 0, dt, 6) : 0;
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : repasa || anda || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
 		Pintor p = new Pintor(g);
-		p.alfa = alfa;
-		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO, medio = arriba + ALTO / 2 + 4;
+		// Al acabar una canción, los parches se van y queda cómo ha ido.
+		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
+		p.alfa = alfa * puesto;
+		baja = cancion ? acerca(baja, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
+		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - (SUELO / p.unidad() + HUECO) * (1 - baja) - BORDE * baja - ALTO, medio = arriba + ALTO / 2 + 4;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson(), silbato = v.clave().equals("silbato");
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
 
-		float donde = izq + w * (v.ritmo() == null ? .64F : .36F);
+		float donde = izq + w * (v.ritmo() == null && v.tema() == null ? .64F : .36F);
 		linea = linea < 0 || alfa < .1F ? donde : acerca(linea, donde, dt, 6);
 		brilla = acerca(brilla, v.pulsa() ? 1 : 0, dt, v.pulsa() ? 22 : 9);
 		tiembla = acerca(tiembla, v.redobla(), dt, 20);
@@ -161,22 +190,22 @@ final class Vaiven {
 		if (v.ritmo() != null) {
 			ritmo(p, v, ahora, dt, izq, der, medio);
 		}
+		if (anda) {
+			cancion(p, v, ahora, izq, der, medio);
+		}
 		estela(p, v, ahora, izq, medio);
 		cuentas(p, ahora, izq, medio, silbato);
 		mano(p, v, ahora, dt, medio);
 
+		p.alfa = alfa;
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
-		String dice = indicacion(v, callado);
-		titulo = acerca(titulo, (callado || Solista.presenta()) && !fiesta ? 1 : 0, dt, 7);
-		boolean cambia = !dice.equals(dicho);
-		pista = acerca(pista, dice.isEmpty() || cambia || fiesta ? 0 : 1, dt, 7);
-		if (cambia && (pista < .06F || dicho.isEmpty())) {
-			dicho = dice;
+		if (acabada) {
+			Repaso.dibuja(p, (ahora - terminada) / 1000F);
 		}
-		Luces.rotulo(p, Solista.nombre(), titulo, dicho, pista, p.ancho / 2F, arriba - 9);
-		if (!v.completa()) {
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : (arriba - 9) * (1 - baja) + Repaso.CIELO * p.alto * baja, dt);
+		if (!acabada && !v.completa()) {
 			terminada = 0;
-		} else {
+		} else if (!acabada) {
 			terminada = terminada == 0 ? ahora : terminada;
 			LUCES.fiesta(p, p.ancho / 2F, medio, (ahora - terminada) / 1000F, dt, "Has tocado el ritmo completo");
 		}
@@ -229,7 +258,7 @@ final class Vaiven {
 			cuantos = Math.min(cuantos + 1, PUNTOS);
 			CUANDO[ultimo] = ahora;
 			DONDE[ultimo] = v.mano() + (v.redobla() > 0 ? .1F * v.redobla() * (float) Math.sin(ahora / 11.0) : 0);
-			VIVA[ultimo] = v.clave().equals("silbato") ? v.sopla() ? .55F - .4F * v.mano() : 0 : v.pulsa() ? Math.max(.16F, Math.min(1, Math.abs(v.rapidez()) / 260)) : .05F;
+			VIVA[ultimo] = v.clave().equals("silbato") ? v.sopla() : v.pulsa() ? Math.max(.16F, Math.min(1, Math.abs(v.rapidez()) / 260)) : .05F;
 		}
 		boolean silbato = v.clave().equals("silbato");
 		float[] x = new float[PUNTOS], y = new float[PUNTOS], halo = new float[PUNTOS], cuerpo = new float[PUNTOS];
@@ -299,6 +328,9 @@ final class Vaiven {
 		if (!v.tope()) {
 			semillas(p, v, dt, y);
 		}
+		if (v.clave().equals("silbato")) {
+			Luces.aliento(p, linea, y, Solista.ALIENTO, suyo, ahora);
+		}
 		float r = 4.4F + 2 * brilla;
 		int lejos = Math.round(28 + 48 * brilla), cerca = Math.round(16 + 16 * brilla);
 		p.imagenDe("escena/brillo", linea - lejos / 2F, y - lejos / 2F, lejos, Luces.opaco(suyo, .3F + .45F * brilla));
@@ -343,45 +375,73 @@ final class Vaiven {
 			if (x > der) {
 				return;
 			}
-			boolean dado = i < v.van(), toca = i == v.van() && !v.completa(), sigue = g.que() == Percusion.REDOBLE || v.clave().equals("silbato");
-			float ve = Luces.suave((der - x) / 110), junto = toca ? Luces.suave(1 - (x - linea) / 80) : 0, late = .5F + .5F * (float) Math.sin(ahora / 210.0);
-			int suyo = color(g.que());
-			if (sigue) {
-				capsula(p, v, i, x, largo, medio, izq, der, junto, late, v.clave().equals("silbato") ? color(0F) : suyo);
-				continue;
-			}
-			if (dado) {
-				continue;
-			}
-			if (g.que() == Percusion.AMBOS) {
-				float[] dosX = {x, x}, dosY = {medio - RECORRE, medio + RECORRE};
-				int hilo = Luces.opaco(suyo, ve * (.35F + .35F * junto));
-				p.luz(dosX, dosY, new float[]{9, 9}, new int[]{hilo, hilo}, 2);
-				p.cinta(dosX, dosY, new float[]{1.6F, 1.6F}, new int[]{hilo, hilo}, 2);
-			}
-			for (int q = -1; q < 2; q += 2) {
-				if (g.que() != Percusion.AMBOS && lado(g.que()) != q) {
-					continue;
-				}
-				float y = medio + q * RECORRE, r = (g.fuerte() ? 8.2F : 5.6F) + junto;
-				if (junto > 0 || g.fuerte()) {
-					int halo = Math.round((g.fuerte() ? 34 : 30) + 14 * late * junto);
-					p.imagenDe("escena/brillo", x - halo / 2F, y - halo / 2F, halo, Luces.opaco(suyo, Math.max(ve * (g.fuerte() ? .32F : 0), junto * (.5F + .35F * late))));
-				}
-				p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(suyo, ve * (.5F + .35F * junto)));
-				p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(suyo, .45F), ve * (.65F + .35F * junto)));
-			}
-			if (toca) {
-				guia(p, v, g.que(), junto, ahora, medio);
-			}
+			viene(p, v, g.que(), g.fuerte(), x, largo, i < v.van(), i == v.van() && !v.completa(), i == v.van() - 1 && !v.completa(), ahora, medio, izq, der);
 		}
 	}
 
-	/** Lo que se mantiene: un redoble o un pitido. Se va llenando mientras suena. */
-	private static void capsula(Pintor p, Golpeo.Vista v, int i, float x, float largo, float medio, float izq, float der, float junto, float late, int suyo) {
-		boolean ahora = i == v.van() - 1 && !v.completa();
+	/** Los de una canción, que llegan a su hora: los que se dan desaparecen y los que se pasan se apagan. */
+	private static void cancion(Pintor p, Golpeo.Vista v, long ahora, float izq, float der, float medio) {
+		Tema t = v.tema();
+		boolean primera = true;
+		for (int i = Math.max(0, v.van() - 8); i < t.cuantas(); i++) {
+			float x = linea + (t.empieza(i) - v.pos()) * POR_MS, largo = (t.acaba(i) - t.empieza(i)) * POR_MS;
+			if (x > der) {
+				return;
+			}
+			boolean dado = Golpeo.dado(i), toca = !dado && i >= v.van() && primera;
+			primera &= !toca;
+			if (i < v.van() && !dado && x < linea - 60 || t.empieza(i) < Banda.pide(t)) {
+				continue;
+			}
+			viene(p, v, (byte) (t.nota(i) & Tema.FUERTE - 1), t.nota(i) >= Tema.FUERTE, x, largo, dado, toca, dado && v.pos() < t.acaba(i), ahora, medio, izq, der);
+		}
+	}
+
+	/** Uno de los golpes que llegan. @param toca si es el siguiente; @param suena si es uno de los que se mantienen y está sonando */
+	private static void viene(Pintor p, Golpeo.Vista v, byte que, boolean fuerte, float x, float largo, boolean dado, boolean toca, boolean suena, long ahora, float medio, float izq, float der) {
+		boolean sigue = que == Percusion.REDOBLE || v.clave().equals("silbato");
+		float ve = Luces.suave((der - x) / 110), junto = toca ? Luces.suave(1 - (x - linea) / 80) : 0, late = .5F + .5F * (float) Math.sin(ahora / 210.0);
+		int suyo = color(que);
+		if (sigue) {
+			if (!dado || suena) {
+				capsula(p, suena, x, largo, medio, izq, der, junto, late, v.clave().equals("silbato") ? color(0F) : suyo);
+			}
+			return;
+		}
+		if (dado) {
+			return;
+		}
+		if (!toca && x < linea) {
+			// Se ha pasado sin darlo.
+			ve *= .5F * Luces.suave(1 - (linea - x) / 60);
+		}
+		if (que == Percusion.AMBOS) {
+			float[] dosX = {x, x}, dosY = {medio - RECORRE, medio + RECORRE};
+			int hilo = Luces.opaco(suyo, ve * (.35F + .35F * junto));
+			p.luz(dosX, dosY, new float[]{9, 9}, new int[]{hilo, hilo}, 2);
+			p.cinta(dosX, dosY, new float[]{1.6F, 1.6F}, new int[]{hilo, hilo}, 2);
+		}
+		for (int q = -1; q < 2; q += 2) {
+			if (que != Percusion.AMBOS && lado(que) != q) {
+				continue;
+			}
+			float y = medio + q * RECORRE, r = (fuerte ? 8.2F : 5.6F) + junto;
+			if (junto > 0 || fuerte) {
+				int halo = Math.round((fuerte ? 34 : 30) + 14 * late * junto);
+				p.imagenDe("escena/brillo", x - halo / 2F, y - halo / 2F, halo, Luces.opaco(suyo, Math.max(ve * (fuerte ? .32F : 0), junto * (.5F + .35F * late))));
+			}
+			p.caja(x - r, y - r, 2 * r, 2 * r, r, Luces.opaco(suyo, ve * (.5F + .35F * junto)));
+			p.borde(x - r, y - r, 2 * r, 2 * r, r, 1, Luces.opaco(Luces.claro(suyo, .45F), ve * (.65F + .35F * junto)));
+		}
+		if (toca) {
+			guia(p, v, que, junto, ahora, medio);
+		}
+	}
+
+	/** Lo que se mantiene: un redoble o un pitido. Se va llenando mientras suena. @param suena si es el que suena ahora */
+	private static void capsula(Pintor p, boolean suena, float x, float largo, float medio, float izq, float der, float junto, float late, int suyo) {
 		float fin = x + largo;
-		if (fin < izq || i < v.van() - 1) {
+		if (fin < izq) {
 			return;
 		}
 		float h = 15 + 2 * junto, a = Partitura.orilla(x, izq, der), b = Partitura.orilla(Math.min(fin, der), izq, der);
@@ -390,7 +450,7 @@ final class Vaiven {
 		}
 		p.caja(x, medio - h / 2, largo, h, h / 2, Luces.opaco(suyo, a * (.34F + .2F * junto)), Luces.opaco(suyo, b * (.34F + .2F * junto)), true);
 		p.borde(x, medio - h / 2, largo, h, h / 2, 1, Luces.opaco(Luces.claro(suyo, .35F), Math.min(a, b) * (.6F + .4F * junto)));
-		float lleno = ahora ? Math.clamp((linea - x) / largo, 0, 1) : 0;
+		float lleno = suena ? Math.clamp((linea - x) / largo, 0, 1) : 0;
 		if (lleno > 0) {
 			p.caja(x, medio - h / 2, Math.max(h, largo * lleno), h, h / 2, Luces.opaco(suyo, a * .85F), Luces.opaco(Luces.claro(suyo, .3F), .9F), true);
 		}

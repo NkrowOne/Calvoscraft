@@ -25,9 +25,13 @@ final class Mastil {
 	private static final float CENTRO = .45F;
 	/** Lo que ocupan por debajo los objetos y la vida, en puntos de la interfaz, y a qué altura queda la línea mientras suena la canción. */
 	private static final int SUELO = 78, CERCA = 88;
+	/** Dónde está el contorno de la púa de un número, por encima y, en cada cuerda, por debajo de donde se toca: la cuerda llega hasta él y no atraviesa el número. Y en cuánto se cierra al vibrar, para llegar entera. */
+	private static final float ENCIMA = 17, CIERRA = 46;
+	private static final float[] DEBAJO = {17.5F, 19.8F, 19.8F, 17.5F};
 	private static final int TROZOS = 30, SE_VE = 5000, SE_VA = 700;
-	/** Lo que dura el destello de un acierto, en milésimas. */
+	/** Lo que dura el destello de un acierto y lo que se ve el título al empezar, en milésimas. */
 	private static final int ONDA = 380;
+	private static final Rotulo ROTULO = new Rotulo();
 	private static final String[] NIVELES = {"", "¡Ahora, el riff entero!", "¡Ahora, con acordes!"};
 
 	/** Algo que ha pasado en una cuerda. */
@@ -38,8 +42,7 @@ final class Mastil {
 	private static final Luces LUCES = new Luces();
 	/** Lo que vibra cada cuerda, lo que se hunde su hueco al pisar y lo que brilla. */
 	private static final float[] VIBRA = new float[Pista.CUERDAS], PISA = new float[Pista.CUERDAS];
-	private static float alfa, linea = -1, medio, fondo, horizonte = .3F, escena, titulo, pista, arriba, puesto = 1;
-	private static String dicho = "";
+	private static float alfa, linea = -1, medio, fondo, horizonte = .3F, escena, arriba, puesto = 1;
 	private static long antes, erro, terminada;
 	private static int aprendidas, sostenidas;
 	private static double reloj;
@@ -117,6 +120,11 @@ final class Mastil {
 		return fondo + (linea - fondo) * s + ABOMBA * s * lado * lado / 2.25F;
 	}
 
+	/** A qué escala está lo que queda a esa altura de la línea. */
+	private static float desde(float alto) {
+		return 1 + alto / (linea - fondo);
+	}
+
 	private static float lado(int cuerda) {
 		return cuerda - (Pista.CUERDAS - 1) / 2F;
 	}
@@ -137,13 +145,14 @@ final class Mastil {
 		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
 		antes = ahora;
 		boolean anda = Riff.anda();
-		escena = Solista.conRiff() ? acerca(escena, anda || Riff.acabada() && terminada > 0 && ahora - terminada < 9000 ? 1 : 0, dt, 6) : 0;
+		escena = Solista.conRiff() ? acerca(escena, anda || Riff.acabada() && terminada > 0 && ahora - terminada < Repaso.SE_VE ? 1 : 0, dt, 6) : 0;
 		if (!Solista.conRiff() || Minecraft.getInstance().gui.screen() != null) {
 			alfa = 0;
 			return;
 		}
 		long quieta = Solista.quieta();
-		alfa = acerca(alfa, anda || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		boolean repasa = Riff.acabada() && !anda && terminada > 0 && ahora - terminada < Repaso.SE_VE;
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : anda || repasa || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
@@ -158,7 +167,7 @@ final class Mastil {
 		Puntuacion.arder(anda, dt);
 
 		// Al acabar, el mástil se va y quedan quien toca y cómo le ha ido.
-		puesto = acerca(puesto, Riff.acabada() && !anda && ahora - terminada < 3 * SE_VE ? 0 : 1, dt, 5);
+		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
 		p.alfa = alfa * puesto;
 		sombra(p, abajo);
 		if (anda) {
@@ -209,13 +218,13 @@ final class Mastil {
 	/** Un arco de luz en cada pulso, más claro al empezar el compás: se ve venir el ritmo. */
 	private static void compases(Pintor p, float abajo) {
 		Pista t = Riff.pista();
-		float pulso = t.compas / 4;
-		for (int k = Math.max(0, (int) Math.floor((Riff.pos() - t.empieza - 200) / pulso)); k < 4 * t.compases(); k++) {
+		float pulso = t.compas / t.pulsos;
+		for (int k = Math.max(0, (int) Math.floor((Riff.pos() - t.empieza - 200) / pulso)); k < t.pulsos * t.compases(); k++) {
 			float ms = t.empieza + k * pulso - Riff.pos();
 			if (ms > Riff.SE_VE) {
 				break;
 			}
-			float s = escala(ms), fuerte = k % 4 == 0 ? .34F : .15F;
+			float s = escala(ms), fuerte = k % t.pulsos == 0 ? .34F : .15F;
 			int n = 9;
 			float[] x = new float[n], y = new float[n], ancho = new float[n];
 			int[] color = new int[n];
@@ -223,7 +232,7 @@ final class Mastil {
 				float u = 2F * i / (n - 1) - 1, lado = u * (Pista.CUERDAS / 2F + .1F);
 				x[i] = x(lado, s);
 				y[i] = y(lado, s);
-				ancho[i] = (k % 4 == 0 ? 2 : 1.4F) * Math.max(.6F, s);
+				ancho[i] = (k % t.pulsos == 0 ? 2 : 1.4F) * Math.max(.6F, s);
 				color[i] = Luces.opaco(Luces.CLARO, fuerte * (1 - u * u * u * u) * seVe(ms, y[i], abajo) * (ms < 0 ? Math.max(0, 1 + ms / 150) : 1));
 			}
 			p.cinta(x, y, ancho, color, n);
@@ -237,12 +246,19 @@ final class Mastil {
 			sujeta |= v.sujeta && v.nota.lleva(c);
 		}
 		VIBRA[c] = sujeta ? acerca(VIBRA[c], .55F + .45F * Riff.vibra(), dt, 9) : VIBRA[c] * (float) Math.exp(-dt * 4.2);
+		tramo(p, c, .22F, desde(-ENCIMA * hunde(c)), abajo);
+		tramo(p, c, 1.57F, desde(DEBAJO[c] * hunde(c)), abajo);
+	}
+
+	/** Un trozo de cuerda, desde lejos hasta la púa de su número: uno le llega por encima y otro por debajo. */
+	private static void tramo(Pintor p, int c, float lejos, float cerca, float abajo) {
 		float e = VIBRA[c], lado = lado(c), late = (float) Math.sin(reloj * (62 + 9 * c));
 		float[] x = new float[TROZOS], y = new float[TROZOS], fina = new float[TROZOS], lente = new float[TROZOS], unLado = new float[TROZOS], otroLado = new float[TROZOS];
 		int[] color = new int[TROZOS], luz = new int[TROZOS], borde = new int[TROZOS];
 		int suyo = ARGB.srgbLerp(Puntuacion.llama() * .7F, COLORES[c], Luces.ORO);
 		for (int i = 0; i < TROZOS; i++) {
-			float s = .22F + 1.35F * i / (TROZOS - 1), ms = momento(s), forma = (float) Math.sin(Math.PI * Math.clamp((s - .3F) / 1.2F, 0, 1)), abre = forma * e * 7 * s;
+			float s = lejos + (cerca - lejos) * i / (TROZOS - 1), ms = momento(s), forma = (float) Math.sin(Math.PI * Math.clamp((s - .3F) / 1.2F, 0, 1));
+			float cierra = Luces.suave(Math.abs(s - cerca) * (linea - fondo) / CIERRA), abre = forma * e * 7 * s * cierra;
 			x[i] = x(lado, s);
 			y[i] = y(lado, s);
 			float ve = seVe(ms, y[i], abajo);
@@ -252,7 +268,7 @@ final class Mastil {
 			otroLado[i] = x[i] + abre * (.82F - .18F * late);
 			float abierta = Math.min(1, abre / 2);
 			color[i] = Luces.opaco(ARGB.srgbLerp(.35F + .5F * e, Luces.CLARO, suyo), ve * (.62F + .3F * e) * (1 - .75F * abierta));
-			luz[i] = Luces.opaco(suyo, ve * Math.min(.8F, .16F + .2F * Puntuacion.llama() + .6F * e));
+			luz[i] = Luces.opaco(suyo, ve * cierra * Math.min(.8F, .16F + .2F * Puntuacion.llama() + .6F * e));
 			borde[i] = Luces.opaco(Luces.claro(suyo, .4F), ve * abierta * (.5F + .4F * e));
 		}
 		p.luz(x, y, lente, luz, TROZOS);
@@ -270,11 +286,16 @@ final class Mastil {
 		p.soltar();
 	}
 
+	/** Lo que mide la púa de un número, que al pisarlo se hunde. */
+	private static float hunde(int c) {
+		return 1 - .07F * PISA[c];
+	}
+
 	/** Por dónde se toca: el hueco de una púa. Al pisar su número se llena y se hunde. */
 	private static void hueco(Pintor p, int c, float dt, long ahora) {
 		boolean pisa = (Riff.pisa() & 1 << c) != 0;
 		PISA[c] = acerca(PISA[c], pisa ? 1 : 0, dt, pisa ? 40 : 14);
-		float x = x(lado(c), 1), y = y(lado(c), 1), s = 1 - .07F * PISA[c], falla = Math.max(0, 1 - (ahora - erro) / 220F) * (pisa ? 1 : 0);
+		float x = x(lado(c), 1), y = y(lado(c), 1), s = hunde(c), falla = Math.max(0, 1 - (ahora - erro) / 220F) * (pisa ? 1 : 0);
 		int color = ARGB.srgbLerp(falla, COLORES[c], 0xFFFF5A5A);
 		pinta(p, "pua_lleno", x, y, s, Luces.opaco(color, .12F + .6F * PISA[c]));
 		pinta(p, "pua_hueco", x, y, s, Luces.opaco(Luces.claro(color, .25F + .4F * PISA[c]), .8F + .2F * PISA[c]));
@@ -293,7 +314,10 @@ final class Mastil {
 			return;
 		}
 		int n = 26;
-		float s0 = escala(desde), s1 = escala(hasta);
+		float s0 = Math.min(escala(desde), desde(-ENCIMA)), s1 = escala(hasta);
+		if (s1 >= s0) {
+			return;
+		}
 		for (int c = 0; c < Pista.CUERDAS; c++) {
 			if (!v.nota.lleva(c)) {
 				continue;
@@ -377,7 +401,7 @@ final class Mastil {
 
 	private static String indicacion() {
 		if (Riff.acabada()) {
-			return "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra.";
+			return "Haz clic derecho para repetirla.";
 		}
 		if (!Riff.anda()) {
 			return "Haz clic derecho para empezar la canción.";
@@ -397,22 +421,16 @@ final class Mastil {
 		boolean fin = Riff.acabada();
 		terminada = !fin ? 0 : terminada == 0 ? ahora : terminada;
 		long hace = ahora - terminada;
-		String dice = fin && hace < 3600 ? "" : indicacion();
-		titulo = acerca(titulo, Riff.anda() ? Solista.presenta() ? 1 : 0 : fin ? 0 : 1, dt, 5);
-		boolean cambia = !dice.equals(dicho);
-		pista = acerca(pista, dice.isEmpty() || cambia ? 0 : 1, dt, 7);
-		if (cambia && (pista < .06F || dicho.isEmpty())) {
-			dicho = dice;
-		}
+		String dice = fin && hace < Repaso.TERMINA ? "" : indicacion();
 		// Con la cámara de concierto, arriba: a lo lejos está quien toca.
 		arriba = acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7);
-		float alto = y(0, .24F) * (1 - arriba) + .115F * p.alto * arriba;
-		Luces.rotulo(p, Solista.nombre(), titulo, dicho, pista, medio, fin ? linea - 16 : alto - 12);
-		if (Riff.anda()) {
-			Puntuacion.aviso(p, medio, alto - 24, ahora);
-		}
+		float alto = y(0, .24F) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
 		if (fin) {
-			Puntuacion.resultado(p, LUCES, "pua", hace / 1000F, alfa);
+			Repaso.dibuja(p, hace / 1000F);
+		}
+		ROTULO.dibuja(p, dice, false, false, medio, fin ? Repaso.indicacion(p) : alto - 12, dt);
+		if (Riff.anda()) {
+			Puntuacion.aviso(p, medio, alto - (dice.isEmpty() ? 24 : 36), ahora);
 		}
 	}
 }

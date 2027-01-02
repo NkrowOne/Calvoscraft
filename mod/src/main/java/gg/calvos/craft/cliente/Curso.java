@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Cancion;
 
 /**
  * Una canción que se está tocando, desde que empieza: sigue a lo que se oye y, cada poco, cuenta a los demás por dónde va.
@@ -21,8 +22,11 @@ final class Curso {
 		this.timbre = timbre;
 		this.tema = tema;
 		this.apuntes = apuntes;
-		Orquesta.yo(timbre).tema(tema.numero(), 0);
-		apuntes.tema(tema.numero(), 0);
+		// Entre varios, empieza por donde van los demás.
+		int desde = Banda.empieza(tema);
+		this.pos = desde;
+		Orquesta.yo(timbre).tema(tema.numero(), desde, Banda.coro(tema));
+		apuntes.tema(tema.numero(), desde);
 	}
 
 	/** @param dt segundos desde la última vez @return en qué momento de la canción sonará lo que se toque ahora, en milésimas */
@@ -35,13 +39,16 @@ final class Curso {
 			this.tarda += (Math.clamp(musico.prepara() - oye, 0, TARDA) - this.tarda) * Math.min(1, dt * 2);
 		}
 		long ahora = Solista.ahora();
-		if (ahora - this.contada > Orquesta.CUENTA) {
+		if (ahora - this.contada > Orquesta.CUENTA && !Cancion.acabada(TemaAbierto.de(this.tema), this.pos)) {
 			this.contada = ahora;
 			int va = musico.prepara();
 			if (oye < 0) {
 				// No hay sonido: al volver, seguirá por donde se ve.
 				va = Math.round(this.pos);
-				musico.tema(this.tema.numero(), va);
+				musico.tema(this.tema.numero(), va, Banda.coro(this.tema));
+			} else if (Banda.mio() == this.tema && Banda.momento() >= 0) {
+				// Solo la mueve si se ha separado de los demás.
+				musico.tema(this.tema.numero(), Banda.momento(), Banda.coro(this.tema));
 			}
 			this.apuntes.tema(this.tema.numero(), Math.max(0, va));
 		}
@@ -53,9 +60,16 @@ final class Curso {
 		return this.pos;
 	}
 
-	/** La base se va apagando. */
+	/** La base se va apagando. Si los demás siguen tocándola, la suya se corta: a ellos se les oye desde fuera. */
 	void deja() {
-		Orquesta.yo(this.timbre).tema(Tema.NINGUNO, 0);
+		if (Banda.cambia()) {
+			return;
+		}
+		if (Banda.mio() == this.tema && Banda.deja()) {
+			Orquesta.yo(this.timbre).corta();
+		} else {
+			Orquesta.yo(this.timbre).tema(Tema.NINGUNO, 0);
+		}
 		this.apuntes.tema(Tema.NINGUNO, 0);
 	}
 }

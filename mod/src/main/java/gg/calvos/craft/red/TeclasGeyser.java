@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import org.geysermc.floodgate.util.UiProfile;
 import org.geysermc.geyser.api.GeyserApi;
 import org.geysermc.geyser.api.bedrock.camera.GuiElement;
+import org.geysermc.geyser.api.connection.GeyserConnection;
 import org.geysermc.geyser.registry.Registries;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.data.InputMode;
@@ -21,9 +22,9 @@ import org.geysermc.geyser.shaded.org.cloudburstmc.protocol.bedrock.packet.Playe
 import org.geysermc.geyser.translator.protocol.PacketTranslator;
 
 /**
- * Las teclas de {@link Teclas} en la pantalla de Bedrock. Cada una es un hueco de la barra de objetos: al tocarla, el juego elige ese hueco y lo cuenta. Aquí no se cambia de objeto: se da la nota y
- * se vuelve a dejar elegido el último, para que la misma tecla sirva otra vez. Mientras tanto, los nueve huecos enseñan el instrumento, que es lo que se ve en la mano. Solo cambia lo que ve:
- * ni Geyser ni el servidor mueven nada, y al acabar se le vuelve a enseñar lo que lleva.
+ * Las teclas de {@link Teclas} en la pantalla de Bedrock. Cada una es un hueco de la barra de objetos: al tocarla, o al pulsar su número en un teclado, el juego elige ese hueco y lo cuenta. Aquí no se
+ * cambia de objeto: se da la nota y se vuelve a dejar elegido el último, para que la misma tecla sirva otra vez. Mientras tanto, los nueve huecos enseñan el instrumento, que es lo que se ve en la mano.
+ * Solo cambia lo que ve: ni Geyser ni el servidor mueven nada, y al acabar se le vuelve a enseñar lo que lleva.
  */
 record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 	/** El hueco que se queda elegido entre dos toques. No es ninguna tecla. */
@@ -55,8 +56,9 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 	}
 
 	@Override
-	public boolean tactil(UUID jugador) {
-		return this.geyser.connectionByUuid(jugador) instanceof GeyserSession s && s.getInputCache().getInputMode() == InputMode.TOUCH;
+	public Teclas.Juega con(UUID jugador) {
+		InputMode con = this.geyser.connectionByUuid(jugador) instanceof GeyserSession s ? s.getInputCache().getInputMode() : null;
+		return con == InputMode.TOUCH ? Teclas.Juega.DEDOS : con == InputMode.MOUSE ? Teclas.Juega.TECLADO : con == InputMode.GAMEPAD || con == InputMode.MOTION_CONTROLLER ? Teclas.Juega.MANDO : null;
 	}
 
 	@Override
@@ -71,6 +73,12 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 				disfraza(s);
 			}
 		});
+	}
+
+	@Override
+	public int ping(UUID jugador) {
+		GeyserConnection c = this.geyser.connectionByUuid(jugador);
+		return c == null ? 0 : c.ping();
 	}
 
 	@Override
@@ -123,7 +131,7 @@ record TeclasGeyser(GeyserApi geyser) implements Teclas.Tablero {
 				this.original.translate(s, p);
 			} else if (p.getContainerId() == ContainerId.INVENTORY && p.getHotbarSlot() != NINGUNA) {
 				elige(s, NINGUNA);
-				Teclas.toque(s.javaUuid(), p.getHotbarSlot());
+				Teclas.toque(s.javaUuid(), Math.clamp(p.getHotbarSlot(), 0, NINGUNA));
 			}
 		}
 	}

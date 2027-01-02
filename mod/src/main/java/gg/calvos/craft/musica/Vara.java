@@ -44,6 +44,7 @@ public final class Vara implements Instrumento {
 
 	private final Piano.Notas notas;
 	private final Random azar;
+	private final Ahogo ahogo;
 
 	// Las órdenes de quien toca.
 	private volatile float pide = 67, fuerza = .6F;
@@ -167,8 +168,8 @@ public final class Vara implements Instrumento {
 	/** Los segundos que lleva la nota, los que hace que se soltó y los que lleva la mano quieta. */
 	private float tNota, tSuelta, tQuieta;
 	private float firme, desafina, deriva, derivaA, ola, balanceo, compas = 1, vibrando;
-	/** Lo que se ha ido ya al soltar, en decibelios. */
-	private float ido;
+	/** Lo que se ha ido ya al soltar y lo que falta porque se acaba el aire, en decibelios. */
+	private float ido, ahogado;
 	/** El volumen y el brillo de ahora, y cuánto cambian en cada muestra. */
 	private float nivel, dNivel, brillo = 1, dBrillo, tapa = 1, dTapa, lp, lp2;
 	private int queda;
@@ -188,6 +189,7 @@ public final class Vara implements Instrumento {
 	public Vara(Piano.Notas notas, long semilla) {
 		this.notas = notas;
 		this.azar = new Random(semilla);
+		this.ahogo = new Ahogo(this.azar);
 	}
 
 	@Override
@@ -322,6 +324,7 @@ public final class Vara implements Instrumento {
 			if (this.sonando && !this.suelta) {
 				this.suelta = true;
 				this.tSuelta = 0;
+				this.ahogo.corta();
 			}
 		}
 		if (!this.sonando) {
@@ -331,6 +334,12 @@ public final class Vara implements Instrumento {
 		this.tNota += DT;
 		this.seguir();
 		this.firme += (this.fuerza - this.firme) * (1 - (float) Math.exp(-DT / .06F));
+		float cae = 0;
+		if (!this.suelta) {
+			this.ahogo.sopla(this.firme, DT);
+			this.ahogado = this.ahogo.decibelios();
+			cae = this.ahogo.semitonos();
+		}
 		if (!this.suelta && this.actual.sostiene() && this.tomas.size() == 1 && this.tQuieta > QUIETA && Math.abs(this.p - this.actual.nota) > LEJOS) {
 			this.cambiar();
 		}
@@ -340,10 +349,10 @@ public final class Vara implements Instrumento {
 		}
 		this.deriva += (this.derivaA - this.deriva) * .012F;
 		this.ola += DT * (5.4F + this.al(3));
-		float vibra = this.vibrato(), cents = this.desafina + this.deriva + VIBRA * vibra;
+		float vibra = this.vibrato(), cents = this.desafina + this.deriva + VIBRA * vibra - 100 * cae;
 		// El aire nunca es constante, y el vibrato también se oye en el volumen.
-		float db = GANA - 17 * (1 - this.firme) * (1 - .25F * this.firme) + .5F * (float) Math.sin(this.ola) * suave((this.tNota - .3F) / .5F) + .5F * vibra;
-		float claro = .9F * vibra + (this.actual.fuerte ? -2.5F + 11 * (this.firme - .5F) : -9 + 18 * this.firme);
+		float db = GANA - 17 * (1 - this.firme) * (1 - .25F * this.firme) + .5F * (float) Math.sin(this.ola) * suave((this.tNota - .3F) / .5F) + .5F * vibra - this.ahogado;
+		float claro = .9F * vibra + (this.actual.fuerte ? -2.5F + 11 * (this.firme - .5F) : -9 + 18 * this.firme) - 7 * this.ahogo.cuanto();
 		// Muy suave, el ataque casi no se nota.
 		float entra = SUAVE * (1 - this.firme) * (1 - this.firme);
 		db += 8.686F * (float) Math.log(Math.max(1e-4F, suave((this.tNota + .0005F) / (entra + .0015F))));
@@ -389,8 +398,9 @@ public final class Vara implements Instrumento {
 				this.queda = PASO;
 			}
 			this.queda--;
+			float jadeo = this.ahogo.bocanada();
 			if (!this.sonando) {
-				izq[i] = der[i] = 0;
+				izq[i] = der[i] = jadeo;
 				continue;
 			}
 			float s = 0;
@@ -404,8 +414,8 @@ public final class Vara implements Instrumento {
 			this.lp += .215F * (s - this.lp);
 			s = this.lp + (s - this.lp) * this.brillo;
 			this.lp2 += this.tapa * (s - this.lp2);
-			izq[i] = der[i] = this.lp2 * this.nivel;
+			izq[i] = der[i] = this.lp2 * this.nivel + jadeo;
 		}
-		this.callada = !this.sonando && !this.sopla;
+		this.callada = !this.sonando && !this.sopla && !this.ahogo.jadea();
 	}
 }

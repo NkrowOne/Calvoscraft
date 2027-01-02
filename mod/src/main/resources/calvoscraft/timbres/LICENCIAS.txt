@@ -13,12 +13,13 @@ COLECCIONES DE DOMINIO PÚBLICO
 Cedidas con la licencia Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/. Van recortadas, afinadas e igualadas de volumen.
 Trompeta y violín (trompeta/*.ogg y violin/*.ogg): VSCO 2 Community Edition, de Versilian Studios, grabada por Sam Gossner y Simon Dalzell. https://github.com/sgossner/VSCO-2-CE
 Saxofón (saxofon/*.ogg): Bear Sax, de Karoryfer Samples. https://github.com/sfzinstruments/karoryfer.bear-sax
+Guitarra eléctrica (electrica/*.ogg): Black And Green Guitars, de Karoryfer Samples, tocada por Brian Wood. https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
 Acordeón (acordeon/*.ogg): Button accordion HN, grabado por Jeff Stauffer para FreePats. https://freepats.zenvoid.org/
+Gaita (gaita/*.ogg): Bagpipe, una gaita en sol diseñada por Rémy Dubois y construida por Olle Geris, grabada por Gilles Sadowski para FreePats. Va subida de sol a do. https://freepats.zenvoid.org/Ethnic/bagpipe.html
 
 FREESOUND
 Grabaciones cedidas al dominio público (Creative Commons Zero: https://creativecommons.org/publicdomain/zero/1.0/), recortadas e igualadas de volumen.
 Cada número es su página: https://freesound.org/s/NÚMERO/
-Gaita (gaita.timbre y roncon.timbre, medidos): IowaSpaceWizard.
 Tambor: sgossner, de Versilian Studios, 375364 a 375371, 375388 a 375392 y 375395 a 375398.
 Maracas: JarredGibb, 263884. Castañuelas: JarredGibb, 263883.
 Pandereta: el_boss, 625651.
@@ -27,7 +28,7 @@ Bocina: loganzsound, 774253.
 Acordeón (medido, para los bajos de la mano izquierda): Miles_Thompson, 560785 a 560816, 560819, 560823 a 560843 y 560846 a 560861.
 Silbato (musica/Silbato.java, medido): strongbot, 568995, y SpliceSound, 218318.
 
-La guitarra eléctrica y el teclado electrónico se calculan enteros, sin grabaciones de nadie.
+El teclado electrónico se calcula entero, sin grabaciones de nadie. El amplificador de la guitarra eléctrica, también: las cuerdas son las grabaciones de arriba.
 
 CANCIONES PARA TOCAR
 La polca del puerro y el cancán (assets/calvoscraft/temas/puerro.ogg y cancan.ogg) son arreglos propios, tocados con las grabaciones de esta lista: se pueden repartir con el resto.

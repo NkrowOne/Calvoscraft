@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import java.util.stream.IntStream;
 
 /**
  * Tocar una canción con su base en un instrumento de teclas ({@link TecladoMusical}). Las notas caen sin esperar a nadie, y una está acertada si su tecla se pulsa
@@ -25,9 +26,11 @@ final class Lectura {
 	/** Cuántos semitonos se ha apartado quien toca al pulsar cada una: va en otra octava. Y si tiene que arrastrar a las suyas. */
 	private final int[] octava;
 	private final boolean[] lleva;
+	/** Entre qué notas va. */
+	private final int grave, aguda;
 	private Curso curso;
 	private float pos;
-	private int van;
+	private int van, desde;
 	private boolean acabada;
 
 	Lectura(Timbre timbre, Tema tema, Apuntes apuntes) {
@@ -39,6 +42,8 @@ final class Lectura {
 		this.lleva = new boolean[cuantas];
 		this.octava = new int[cuantas];
 		this.detras = new int[cuantas];
+		this.grave = IntStream.range(0, cuantas).map(tema::nota).min().orElse(0);
+		this.aguda = IntStream.range(0, cuantas).map(tema::nota).max().orElse(0);
 		for (int i = 0, primera = 0; i < cuantas; i++) {
 			primera = tema.empieza(i) - tema.empieza(primera) < PEGADA ? primera : i;
 			this.detras[i] = primera;
@@ -60,13 +65,18 @@ final class Lectura {
 			if (TemaAbierto.de(this.tema).audio() != null) {
 				this.curso = new Curso(this.timbre, this.tema, this.apuntes);
 				Puntuacion.empezar();
+				// Las que no le da tiempo a tocar o, si se acaba de unir a otros, las de antes, no son suyas.
+				this.desde = Banda.pide(this.tema);
+				while (this.van < this.bien.length && this.tema.empieza(this.van) < this.desde) {
+					this.van++;
+				}
 			}
 			return;
 		}
 		this.pos = this.curso.avanza(dt);
 		while (this.van < this.bien.length && this.pos > this.tema.empieza(this.van) + VALE) {
 			if (!this.bien[this.van] && !this.sola(this.van)) {
-				Puntuacion.juzgar(Puntuacion.Juicio.FALLADA, 1);
+				this.juzgar(this.van, Puntuacion.Juicio.FALLADA);
 			}
 			this.van++;
 		}
@@ -108,8 +118,15 @@ final class Lectura {
 			this.lleva[i] = this.tema.empieza(i) - this.pos > ALCANZA;
 		}
 		float error = this.lejos(this.tema.empieza(suya));
-		Puntuacion.juzgar(error <= CLAVADA ? Puntuacion.Juicio.CLAVADA : error <= BIEN ? Puntuacion.Juicio.BIEN : Puntuacion.Juicio.JUSTA, 1);
+		this.juzgar(suya, error <= CLAVADA ? Puntuacion.Juicio.CLAVADA : error <= BIEN ? Puntuacion.Juicio.BIEN : Puntuacion.Juicio.JUSTA);
 		return suya;
+	}
+
+	private void juzgar(int i, Puntuacion.Juicio como) {
+		Puntuacion.juzgar(como, 1);
+		Banda.suena(como != Puntuacion.Juicio.FALLADA);
+		float alto = (this.tema.nota(i) - this.grave) / (float) Math.max(1, this.aguda - this.grave);
+		Repaso.apunta(this.tema.empieza(i), this.tema.acaba(i) - this.tema.empieza(i), alto, Luces.color(alto), como);
 	}
 
 	/** La siguiente que tiene que sonar sola ahora, o NINGUNA. @param antes lo que se adelanta, en milésimas */
@@ -158,6 +175,11 @@ final class Lectura {
 		return 0;
 	}
 
+	/** Si es de las suyas: quien se une a otros empieza a mitad de la canción. */
+	boolean suya(int i) {
+		return this.tema.empieza(i) >= this.desde;
+	}
+
 	boolean bien(int i) {
 		return this.bien[i];
 	}
@@ -175,7 +197,7 @@ final class Lectura {
 		for (int i = 0; i < this.detras.length; i++) {
 			solas |= this.sola(i);
 		}
-		return this.acabada ? "Haz clic en su nombre para repetirla, o elige otra." : Puntuacion.tocadas() >= 3 ? ""
+		return this.acabada ? "Haz clic derecho para repetirla." : Puntuacion.tocadas() >= 3 ? ""
 			: solas ? "Pulsa cada tecla cuando su nota llegue a ella. Las que no tienen letra suenan solas." : "Pulsa cada tecla cuando su nota llegue a ella.";
 	}
 }
