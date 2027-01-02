@@ -14,6 +14,7 @@ import java.util.Arrays;
  * Sin soltar, se pasa de una nota a la siguiente justo a su hora, y las del camino no suenan ({@link Dedo}). Solo resbalan las que se dibujan como una cinta de una altura a otra:
  * ahí el sonido va detrás de la mano, que no se sale de la cinta, y valen el doble.
  * Con la trompeta, lo que suena va siempre donde la mano: sin soltar, de una nota a otra se pasa deslizándose, y con cada clic empieza una limpia. Las dos maneras valen lo mismo.
+ * A tu ritmo ({@link Avance}), cada golpe es la nota siguiente, a su altura, y no hay nada que fallar: la base sigue a quien toca.
  * Lo que se ve, en {@link Partitura}.
  */
 final class Actuacion {
@@ -68,11 +69,17 @@ final class Actuacion {
 	private static int van, falladas, desde, tocada, baja, deslizadas;
 	private static boolean resbala;
 	private static Curso curso;
+	/** Si se toca a tu ritmo, lo que la lleva; si no, null. Y con qué fuerza suena la nota de ahora, cuál es y dónde va la luz. */
+	private static Avance avance;
+	private static Muneca muneca;
+	private static float brio, luz, hacia;
+	private static int dada;
 
 	private Actuacion() {
 	}
 
-	static void elegir(Timbre t, Tema cual) {
+	/** @param ritmo si se toca a tu ritmo */
+	static void elegir(Timbre t, Tema cual, boolean ritmo) {
 		timbre = t;
 		tema = cual;
 		baja = cual.baja(t.aguda());
@@ -87,6 +94,14 @@ final class Actuacion {
 		anda = acabada = pedida = suena = resbala = false;
 		marcas = new boolean[cual.dura() / MARCA + 2];
 		pulsaba = true;
+		avance = ritmo ? new Avance(t, cual, Solista.APUNTES) : null;
+		muneca = new Muneca();
+		dada = Avance.NINGUNA;
+		luz = hacia = notas[0];
+		if (ritmo) {
+			pos = avance.pos();
+			van = 0;
+		}
 		TemaAbierto.de(cual);
 	}
 
@@ -107,7 +122,11 @@ final class Actuacion {
 	static void callar() {
 		silencio();
 		pedida = false;
-		if (anda) {
+		if (avance != null) {
+			// Con el siguiente golpe sigue por donde iba.
+			avance.deja();
+			anda = false;
+		} else if (anda) {
 			anda = false;
 			pos = 0;
 			curso.deja();
@@ -171,6 +190,10 @@ final class Actuacion {
 	static void mueve(float gira, float dt, boolean pulsa) {
 		boolean clic = pulsa && !pulsaba;
 		pulsaba = pulsa;
+		if (avance != null) {
+			sigue(gira, dt, clic);
+			return;
+		}
 		mano.mueve(-gira / Solista.GRADOS, dt);
 		if (boca != null) {
 			boca.ve(-gira / Solista.GRADOS, mano.donde(), dt);
@@ -270,6 +293,66 @@ final class Actuacion {
 		}
 	}
 
+	/** A tu ritmo: cada clic y, sin soltarlo, cada vez que la mano llega arriba o abajo, es la nota siguiente. Una vez dada, suena lo que dura. */
+	private static void sigue(float gira, float dt, boolean clic) {
+		float da = muneca.mueve(gira, dt);
+		pedida |= clic;
+		if (TemaAbierto.de(tema).audio() == null) {
+			return;
+		}
+		if (pedida || da > 0 && pulsaba) {
+			if (avance.acabada()) {
+				Arrays.fill(marcas, false);
+			}
+			int i = avance.golpe(!pedida);
+			if (i >= 0) {
+				if (!anda) {
+					Solista.presentar();
+				}
+				toca(i, Math.clamp(Solista.fuerza() * (pedida ? 1 : .6F + .6F * da), .12F, 1));
+			}
+			pedida = false;
+		}
+		float antes = pos;
+		avance.avanza(dt);
+		for (int i = avance.suena(); i >= 0; i = avance.suena()) {
+			toca(i, brio);
+		}
+		pos = avance.pos();
+		van = avance.van();
+		anda = avance.anda();
+		acabada = avance.acabada();
+		if (suena && (!anda || avance.acaba(dada))) {
+			silencio();
+		}
+		if (suena) {
+			float donde = altura(dada, pos);
+			if (Math.abs(donde - notas[dada]) > .02F && timbre.desliza()) {
+				Solista.deslice(musico, donde, brio);
+			} else {
+				Solista.suene(musico, Math.round(donde), 0, brio);
+			}
+			for (int k = Math.round(antes) / MARCA; k <= Math.round(pos) / MARCA && k < marcas.length; k++) {
+				marcas[k] = true;
+			}
+		}
+		hacia = suena ? altura(dada, pos) : van < notas.length ? notas[van] : hacia;
+		luz += (hacia - luz) * Math.min(1, dt * (suena ? 40 : 9));
+	}
+
+	/** Empieza esa nota, separada de la que sonara. */
+	private static void toca(int i, float f) {
+		musico = Orquesta.yo(timbre);
+		if (suena) {
+			Solista.calla(musico, 0);
+		}
+		dada = i;
+		brio = f;
+		suena = true;
+		Partitura.salpica(notas[i]);
+		Plano.golpe(.12F);
+	}
+
 	/** Las que ya han pasado, acertadas o no; y el final. */
 	private static void contar() {
 		while (van < notas.length && pos > tema.acaba(van) + DESPUES) {
@@ -328,16 +411,26 @@ final class Actuacion {
 
 	/** La altura a la que se dibuja la luz, y la nota que suena. */
 	static float altura() {
-		return timbre.vara() ? mano.suena() : dedo.luz();
+		return avance != null ? luz : timbre.vara() ? mano.suena() : dedo.luz();
 	}
 
 	static int nota() {
-		return timbre.vara() ? Math.round(mano.suena()) : dedo.nota();
+		return avance != null ? Math.round(hacia) : timbre.vara() ? Math.round(mano.suena()) : dedo.nota();
 	}
 
 	/** Cuánto la sacude la mano, de 0 a 1. */
 	static float sacude() {
-		return boca == null ? 0 : boca.sacude();
+		return boca == null || avance != null ? 0 : boca.sacude();
+	}
+
+	/** Con qué fuerza suena lo que suena, si se toca a tu ritmo. */
+	static float brio() {
+		return brio;
+	}
+
+	/** Si el tiempo lo lleva quien toca. */
+	static boolean aTuRitmo() {
+		return avance != null;
 	}
 
 	static boolean anda() {
@@ -350,7 +443,7 @@ final class Actuacion {
 
 	/** Si se está deslizando de una nota a otra. */
 	static boolean resbala() {
-		return (resbala || timbre.vara()) && suena;
+		return avance == null && (resbala || timbre.vara()) && suena;
 	}
 
 	/** Lo que se aparta ahora de la nota que se nombra, en semitonos: solo al deslizarse. */
@@ -377,6 +470,9 @@ final class Actuacion {
 	}
 
 	static String indicacion() {
+		if (avance != null && !acabada) {
+			return avance.virgen() ? "Mantén el clic derecho y mueve el ratón arriba y abajo: cada golpe es la nota siguiente." : !anda ? "Haz clic derecho para seguir por donde ibas." : "";
+		}
 		return acabada ? "Haz clic derecho para repetirla."
 			: !anda ? "Haz clic derecho para empezar la canción."
 			: Puntuacion.tocadas() < 2 ? "Mantén el clic derecho cuando la nota llegue a la luz, y mueve el ratón hasta su altura."
