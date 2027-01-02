@@ -313,6 +313,7 @@
     "SolsticeViajesMixin",
     "AnvilMenuMixin",
     "DesgasteMixin",
+    "EscudoMixin",
     "GrindstoneMenuMixin",
     "RepairItemRecipeMixin",
     "ServerPlayerMixin",
