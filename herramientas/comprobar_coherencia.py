@@ -704,6 +704,7 @@ OTRAS_PRUEBAS = [
     ("Tragaperras y rueda", ["python3", "herramientas/pruebas/suerte.py"]),
     ("Máquinas nuevas del casino", ["python3", "herramientas/pruebas/casino_maquinas.py"]),
     ("Grosor de letras y figuras", ["python3", "herramientas/comprobar_grosor.py"]),
+    ("Marchas de las criaturas", ["python3", "herramientas/mezclas.py"]),
     ("Paquete de Bedrock", ["python3", "despliegue/comprobar_bedrock.py"]),
     ("Web y guía", ["npm", "--prefix", "web", "test", "--silent"]),
 ]

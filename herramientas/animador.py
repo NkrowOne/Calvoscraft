@@ -384,8 +384,10 @@ class Figura:
         cos = (la * la + largo * largo - lb * lb) / (2 * la * largo)
         codo = donde + d * la * cos + polo * la * math.sqrt(max(0, 1 - cos * cos))
         final = donde + d * largo
-        r1 = _marco(codo - donde, polo) @ _marco(a, q["dobla"]).T
-        r2 = _marco(final - codo, polo) @ _marco(b, q["dobla"]).T
+        # El eje de la rodilla es el mismo para los dos huesos: si no, con el pie casi debajo de la cadera, darían media vuelta sobre sí mismos.
+        eje = np.cross(d, polo)
+        r1 = _marco(codo - donde, np.cross(eje, codo - donde)) @ _marco(a, q["dobla"]).T
+        r2 = _marco(final - codo, np.cross(eje, final - codo)) @ _marco(b, q["dobla"]).T
         locales[muslo][0], locales[pierna][0] = m.T @ r1, r1.T @ r2
         if mira is not None:
             locales[pie][0] = r2.T @ mira
@@ -448,6 +450,14 @@ class Figura:
                 l.append([i, c, [round(float(T[j]), 4) for j in k], [round(float(v[j]), 3 if c == 6 else 2) for j in k]])
         return l
 
+    def _casa(self, sale, guia):
+        """Un mismo giro se escribe de dos maneras y con vueltas de más. Las marchas se mezclan sumando grados: todas, de la manera más parecida a la de reposo."""
+        for h, g in guia.items():
+            r = self.huesos[h]["reposo"]
+            a = sale[h][:, :3] + r
+            formas = [q - 360 * np.round((q.mean(0) - g) / 360) for q in (a, a * (-1, 1, 1) + 180)]
+            sale[h][:, :3] = min(formas, key=lambda q: np.abs(q.mean(0) - g).sum()) - r
+
     def _avisa(self, que):
         """Un pie que no llega a donde se le manda patina, y una mano suelta lo que agarra."""
         l = [f"{p}, {d:.1f}" for p, d in self.lejos.items() if d > 0.6]
@@ -491,7 +501,8 @@ class Figura:
             T, s = self._preparar(g["claves"], g["bucle"], g["agarra"], g["retraso"], planta=g["planta"])
             self._avisa(n)
             gestos[n] = dict(dura=round(float(T[-1]), 3), bucle=g["bucle"], entra=g["entra"], anda=g["anda"], ondas=g["ondas"], mirada=g["mirada"], suma=g["suma"], marcas=g["marcas"], pistas=self._guardable(T, s))
-        for q in self.marchas:
+        guia = {h: q["reposo"] for h, q in self.huesos.items()}
+        for q in sorted(self.marchas, key=lambda q: q["rumbo"] != "quieto"):
             self.lejos = {}
             # Con lo que dura de verdad, para que la inercia sea la que toca.
             dura = q["zancada"] if q["rumbo"] == "quieto" else q["zancada"] / q["velocidad"] * (1 if q["rumbo"] == "giro" else self.escala / 16)
@@ -499,7 +510,12 @@ class Figura:
             T, s = self._preparar([(c[0] * dura, *c[1:]) for c in q["claves"]], True, retraso=q["retraso"], pasos=pasos)
             T = T / dura
             self._avisa(q["nombre"])
+            self._casa(s, guia)
+            if q["rumbo"] == "quieto":
+                guia = {h: s[h][:, :3].mean(0) + d["reposo"] for h, d in self.huesos.items()}
             marchas.append(dict(nombre=q["nombre"], rumbo=q["rumbo"], zancada=round(q["zancada"] if q["rumbo"] in ("giro", "quieto") else q["zancada"] * self.escala / 16, 3), velocidad=q["velocidad"], pistas=self._guardable(T, s)))
+        orden = [q["nombre"] for q in self.marchas]
+        marchas.sort(key=lambda m: orden.index(m["nombre"]))
         valores = {n: self._guardable(*self._preparar(c, False, planta=False)) for n, c in self.valores.items()}
         r = lambda v: [round(float(x), 3) for x in v]
         self._datos = dict(
