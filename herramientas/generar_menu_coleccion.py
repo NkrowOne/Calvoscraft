@@ -3,11 +3,13 @@
 
 A la izquierda, las piezas; a la derecha, la elegida en grande. Las fotos salen de los modelos del juego: antes hay que generar esos.
 Lo que falta por conseguir es el mismo dibujo, que el juego oscurece: aquí no se repite.
-    python3 generar_menu_coleccion.py
+    python3 generar_menu_coleccion.py          un cuarto de hora; después, generar_precios.py
+    python3 generar_menu_coleccion.py --auras  solo los dibujos de las auras, en unos segundos
 """
 import json
 import math
 import re
+import sys
 
 import numpy as np
 from PIL import Image, ImageFont
@@ -199,11 +201,11 @@ def solo(cual):
 
 
 def aura(clave, ancho, alto):
-    """En pequeño, su icono; en la ficha, una figura que la lleva."""
+    """En pequeño, su icono; en la ficha, la foto de quien la lleva."""
     if alto > 24:
         return auras.foto(clave, ancho * E, alto * E)
     hoja = Image.new("RGBA", (ancho * E, alto * E))
-    lado = alto * E // 16 * 16
+    lado = alto * E
     hoja.alpha_composite(auras.icono(clave, lado), ((hoja.width - lado) // 2, (hoja.height - lado) // 2))
     return hoja
 
@@ -258,7 +260,26 @@ class Hoja:
             self.letras.append(suyas)
 
 
+def solo_auras():
+    """Solo los dibujos de las auras, en las hojas que ya hay: si no cambian cuántas son ni su orden, basta con esto y tarda un segundo."""
+    for nombre, n in (("vista", 0), ("mediano", 2)):
+        ruta = RES / f"textures/font/coleccion_{nombre}.png"
+        hoja = Image.open(ruta).convert("RGBA")
+        letras = json.loads((DATOS / "menu_coleccion.json").read_text())["vistas" if n == 0 else "medianos"]
+        primera = min(ord(v[0]) for v in letras.values())
+        for clave in auras.ICONOS:
+            d = dibujar(("aura", clave, None))[n]
+            if d.getpixel((d.width - 1, 0))[3] == 0:
+                d.putpixel((d.width - 1, 0), (0, 0, 0, 1))
+            i = ord(letras[clave][0]) - primera
+            hoja.paste(d, (i % 8 * d.width, i // 8 * d.height))
+        hoja.save(ruta, optimize=True)
+
+
 def main():
+    if "--auras" in sys.argv:
+        solo_auras()
+        return
     for viejo in (RES / "textures/font").glob("coleccion_*.png"):
         viejo.unlink()
     letras = iter(range(0xE800, 0xF000))

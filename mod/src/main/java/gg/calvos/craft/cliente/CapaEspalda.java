@@ -80,6 +80,13 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 	 * No sale de su entidad porque los mods de posturas lo dibujarían, por ejemplo, remando.
 	 */
 	static AvatarRenderState probar(LocalPlayer yo, Puesta p) {
+		AvatarRenderState s = solo(yo);
+		poner(yo, s, dibujo(p));
+		return s;
+	}
+
+	/** El jugador de pie, sin nada encima. */
+	static AvatarRenderState solo(LocalPlayer yo) {
 		AvatarRenderState s = new AvatarRenderState();
 		s.entityType = yo.getType();
 		s.id = yo.getId();
@@ -92,7 +99,6 @@ public final class CapaEspalda extends RenderLayer<AvatarRenderState, PlayerMode
 		s.showRightSleeve = yo.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
 		s.showLeftPants = yo.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
 		s.showRightPants = yo.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
-		poner(yo, s, dibujo(p));
 		return s;
 	}
 

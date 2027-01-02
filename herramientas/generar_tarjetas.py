@@ -13,6 +13,7 @@ import json
 import math
 import re
 import sys
+from functools import partial
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
@@ -166,7 +167,7 @@ DIBUJOS = {
     "Traca de fin de fiesta": "item/firework_rocket", "Barquillos": "item/cookie", "Tarta de cumpleaños": "item/cake", "Guirnalda de faroles": "item/lantern", "Bolsa de feria: ¤90": calderilla,
     "Carcaj de reserva": "item/arrow", "Flechas de luz": "item/spectral_arrow", "Frascos de experiencia": "item/experience_bottle", "Manzanas del campeón": "item/golden_apple", "Soldada: ¤150": calderilla,
     "Reparación gratis": martillo, "Cargas de viento": "item/wind_charge", "Tótem de repuesto": "item/totem_of_undying",
-    "Melodía": auras.musica, "Cerezo": auras.petalos, "Corazones": auras.amor, "Llamas": auras.fuego, "Destellos": auras.brillo,
+    **{nombre: partial(auras.icono, clave, 64) for nombre, clave in (("Melodía", "musica"), ("Cerezo", "petalos"), ("Corazones", "amor"), ("Llamas", "fuego"), ("Destellos", "brillo"))},
 }
 
 

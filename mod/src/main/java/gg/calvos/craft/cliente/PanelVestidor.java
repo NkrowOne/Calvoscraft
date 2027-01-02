@@ -205,7 +205,7 @@ final class PanelVestidor {
 					ClientPlayNetworking.send(new VestidorClic(eligiendo, q.clave()));
 				} else {
 					// Lo que aún no tiene se consigue en «Mi colección», con su precio y su premio a la vista.
-					ordenar("perfil auras");
+					ordenar("perfil auras " + q.clave());
 				}
 			}
 		}
