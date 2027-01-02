@@ -10,8 +10,12 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.ClientAsset;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -23,10 +27,12 @@ import net.minecraft.server.dialog.DialogAction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -249,7 +255,71 @@ abstract class MenuPropio extends VitrinaPropia {
 
 	/** El de verdad: viaja en la descripción del botón. */
 	final ItemStack objeto(Boton b) {
-		return this.objetos.computeIfAbsent(b, q -> q.getMessage().getStyle().getHoverEvent() instanceof HoverEvent.ShowItem s ? s.item().create() : ItemStack.EMPTY);
+		return this.objetos.computeIfAbsent(b, q -> {
+			ItemStack i = q.getMessage().getStyle().getHoverEvent() instanceof HoverEvent.ShowItem s ? s.item().create() : ItemStack.EMPTY;
+			if (!i.isEmpty() && q.marcas.containsKey("lote")) {
+				i.setCount(Integer.parseInt(q.marcas.get("lote")));
+			}
+			return i;
+		});
+	}
+
+	private final Map<Boton, Figura> figuras = new IdentityHashMap<>();
+	private final Map<Boton, AvatarRenderState> vestidos = new IdentityHashMap<>();
+
+	/** Dónde se lleva puesto, o null si no es ropa ni armadura. */
+	private static EquipmentSlot seViste(ItemStack i) {
+		Equippable e = i.get(DataComponents.EQUIPPABLE);
+		return e == null || e.assetId().isEmpty() || e.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR ? null : e.slot();
+	}
+
+	/** Uno mismo con todo eso: la armadura puesta, la primera arma en una mano y el escudo en la otra. */
+	private static AvatarRenderState vestido(LocalPlayer yo, List<ItemStack> cosas) {
+		AvatarRenderState s = CapaEspalda.solo(yo);
+		ItemModelResolver r = Minecraft.getInstance().getItemModelResolver();
+		for (ItemStack i : cosas) {
+			EquipmentSlot donde = seViste(i);
+			if (donde == EquipmentSlot.HEAD) {
+				s.headEquipment = i;
+			} else if (donde == EquipmentSlot.CHEST) {
+				s.chestEquipment = i;
+			} else if (donde == EquipmentSlot.LEGS) {
+				s.legsEquipment = i;
+			} else if (donde == EquipmentSlot.FEET) {
+				s.feetEquipment = i;
+			} else if (i.has(DataComponents.BLOCKS_ATTACKS) && s.leftHandItemStack.isEmpty()) {
+				s.leftHandItemStack = i;
+				s.leftArmPose = HumanoidModel.ArmPose.ITEM;
+				r.updateForLiving(s.leftHandItemState, i, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, yo);
+			} else if (i.getMaxStackSize() == 1 && s.rightHandItemStack.isEmpty()) {
+				s.rightHandItemStack = i;
+				s.rightArmPose = HumanoidModel.ArmPose.ITEM;
+				r.updateForLiving(s.rightHandItemState, i, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, yo);
+			}
+		}
+		return s;
+	}
+
+	/** Lo que se ve sobre la tarima: la armadura, puesta; lo demás, tal como es. @param lleva lo que va con ello. @param ancha la mitad de lo que mide ella. @param cabe hasta dónde puede subir */
+	final void posar(Pintor p, Boton b, List<Boton> lleva, float x, float y, float w, float h, float medio, float pies, float ancha, float cabe) {
+		LocalPlayer yo = Minecraft.getInstance().player;
+		List<ItemStack> cosas = lleva.isEmpty() ? List.of(this.objeto(b)) : lleva.stream().map(this::objeto).toList();
+		if (yo != null && cosas.stream().anyMatch(i -> seViste(i) != null)) {
+			float bloque = cabe / 2.1F;
+			sombra(p, medio, pies, bloque);
+			// Las alas se ven por detrás.
+			boolean alas = cosas.stream().anyMatch(i -> i.has(DataComponents.GLIDER));
+			this.personaje(p, this.vestidos.computeIfAbsent(b, q -> vestido(yo, cosas)), x, y, w, h, medio, pies, bloque, AurasPropias.CABECEO, this.vuelta() + (alas ? 150 : 0), true);
+			return;
+		}
+		Figura f = this.figuras.computeIfAbsent(b, q -> new Figura(this.objeto(q)));
+		AABB m = f.medidas;
+		if (m != null) {
+			float cabeceo = AurasPropias.CABECEO, largo = (float) Math.hypot(m.getXsize(), m.getZsize()), mide = (float) m.getYsize() * Mth.cos(cabeceo * Mth.DEG_TO_RAD) + largo * .5F * Mth.sin(cabeceo * Mth.DEG_TO_RAD);
+			float bloque = Math.min(cabe / mide, TARIMA * ancha * .62F / largo);
+			sombra(p, medio, pies, largo * bloque * .9F);
+			this.pieza(p, f, x, y, w, h, medio, pies, (float) m.minY, bloque, cabeceo, this.vuelta());
+		}
 	}
 
 	/** La casilla de un objeto que se puede pulsar o, al menos, leer. @param vivo si se ilumina al pasar por encima */

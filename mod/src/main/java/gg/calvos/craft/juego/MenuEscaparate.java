@@ -391,12 +391,11 @@ abstract class MenuEscaparate extends Botonera {
 	protected VentanaDeMenu ventana(String frase) {
 		List<String> pestanas = this.pestanas();
 		String elegido = this.elegido().clave;
-		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "tienda", this.puesto(), this.nombre()).dato("color", this.tono()).dato("quien", this.quien()).dato("monedas", this.tengo())
-			.dato("elegido", elegido).dato(frase.equals(this.saludo) ? "saluda" : "dice", frase).dato("pestanas", String.join("/", pestanas)).dato("pestana", this.pestana)
-			.hace("pestana", IntStream.range(0, pestanas.size()).mapToObj(k -> (Runnable) () -> this.irA(k)).toArray(Runnable[]::new)).hace("elige", () -> this.elegir(this.elegido));
+		VentanaDeMenu v = VentanaDeMenu.tienda(this.jugador, this.puesto(), this.nombre(), this.tono(), this.quien(), frase, frase.equals(this.saludo))
+			.pestanas(pestanas, this.pestana, this::irA).dato("elegido", elegido).hace("elige", () -> this.elegir(this.elegido));
 		if (this.tinte() >= 0) {
 			v.dato("tinte", this.tinte()).dato("tintes", String.join("/", Mochila.COLORES.values().stream().map(String::valueOf).toList())).dato("colores", String.join("/", Mochila.COLORES.keySet()))
-				.hace("tinte", IntStream.range(0, Mochila.COLORES.size()).mapToObj(k -> (Runnable) () -> this.tenir(k)).toArray(Runnable[]::new));
+				.hace("tinte", VentanaDeMenu.cada(Mochila.COLORES.size(), this::tenir));
 		}
 		for (Articulo a : this.articulos()) {
 			int precio = this.cuesta(a);

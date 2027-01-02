@@ -4,6 +4,7 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Vecinos;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -302,8 +302,7 @@ public final class Armeria {
 		}
 		Mostrador.visto(j, CLAVE);
 		String suya = Vecinos.fraseTienda(j, CLAVE), frase = perdida(j) ? "¿Has perdido un arma? Mira." : suya.isEmpty() ? "¿Qué te preparo?" : suya;
-		Puesto m = new Puesto(0, j.getInventory(), j);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j), m.titulo(frase)), frase);
+		Botonera.mostrar(j, frase, (id, inventario) -> new Puesto(id, inventario, j, frase));
 	}
 
 	private static final class Puesto extends Botonera {
@@ -336,14 +335,21 @@ public final class Armeria {
 		/** Cuántas se ven en cada estante de sus armas, y el precio de las que ya tiene. */
 		private static final int CABEN = 8, TUYA = -1;
 
+		/** Los estantes de sus armas, y lo que se lee en el que no tiene ninguna. */
+		private static final List<String> SUYAS = List.of("Para recuperar", "A tu nombre", "Para registrar"), VACIAS = List.of("No te falta ninguna", "Las que compres aquí serán solo tuyas", "No llevas armas sin registrar");
+
 		/** El estante y la columna de cada una de sus armas. */
 		private final Map<String, int[]> huecos = new LinkedHashMap<>();
 		/** Las de la pestaña abierta, por su clave, y cuál se está viendo. */
 		private final Map<String, Vista> vistas = new LinkedHashMap<>();
 		private String elegida;
+		/** Lo que hace otro clic en cada una: comprarla, pidiendo antes que se confirme si es cara. */
+		private final Map<String, Runnable> directos = new LinkedHashMap<>();
+		private final String saludo;
 
-		Puesto(int id, Inventory inventario, ServerPlayer j) {
+		Puesto(int id, Inventory inventario, ServerPlayer j, String saludo) {
 			super(id, inventario, j);
+			this.saludo = saludo;
 			if (perdida(j)) {
 				this.pestana = Pestana.MIAS;
 			}
@@ -418,6 +424,7 @@ public final class Armeria {
 
 		/** Con la ficha a la vista, el primer clic la enseña y el segundo compra. Sin los gráficos, se compra al tocarlo. */
 		private Consumer<ServerPlayer> alPulsar(String clave, Runnable directo) {
+			this.directos.put(clave, directo);
 			return x -> {
 				if (!this.entero() || clave.equals(this.elegida)) {
 					directo.run();
@@ -475,11 +482,10 @@ public final class Armeria {
 				}
 			}
 			if (this.pestana == Pestana.MIAS) {
-				String[] vacias = {"No te falta ninguna", "Las que compres aquí serán solo tuyas", "No llevas armas sin registrar"};
-				for (int n = 0; n < vacias.length; n++) {
+				for (int n = 0; n < VACIAS.size(); n++) {
 					int fila = n;
 					if (this.huecos.values().stream().noneMatch(h -> h[0] == fila)) {
-						t.append(LAMINA.escribir("armeria_vacio" + n, 7, 32, vacias[n], Toldo.SUAVE));
+						t.append(LAMINA.escribir("armeria_vacio" + n, 7, 32, VACIAS.get(n), Toldo.SUAVE));
 					}
 				}
 				this.huecos.forEach((clave, h) -> {
@@ -527,6 +533,7 @@ public final class Armeria {
 			}
 			this.vistas.clear();
 			this.huecos.clear();
+			this.directos.clear();
 			if (this.pestana == Pestana.MIAS) {
 				this.mias();
 			}
@@ -568,6 +575,87 @@ public final class Armeria {
 				this.boton(PIE, 3, 1, this.iconoSalir(), x -> this.salir());
 				this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&f&l" + v.nombre), x -> v.comprar.run());
 			}
+		}
+
+		// --- Con el modpack, en su ventana (cliente/TiendaPropia.java)
+
+		@Override
+		protected boolean enVentana() {
+			return true;
+		}
+
+		@Override
+		protected void mirando(String clave) {
+			if (!clave.equals(this.elegida)) {
+				this.soltar();
+			}
+			this.elegida = clave;
+		}
+
+		@Override
+		protected VentanaDeMenu ventana(String frase) {
+			this.rellenar(); // Lo mismo que en el cofre: de ahí salen las vistas.
+			List<Fila> filas = GENERO.get(this.pestana);
+			boolean suyas = this.pestana == Pestana.MIAS;
+			VentanaDeMenu v = VentanaDeMenu.tienda(this.jugador, CLAVE, "Armería", this.tono(), Vecinos.quienAtiende(CLAVE), frase, frase.equals(this.saludo) || frase.equals(this.alVolver()))
+				.pestanas(Arrays.stream(Pestana.values()).map(p -> p.nombre).toList(), this.pestana.ordinal(), k -> this.pasar(Pestana.values()[k]))
+				.dato("secciones", String.join("/", suyas ? SUYAS : filas.stream().map(f -> f.nombre).toList())).hace("elige", () -> this.contestar(this.alVolver()));
+			if (this.elegida != null) {
+				v.dato("elegido", this.elegida);
+			}
+			if (suyas) {
+				v.dato("vacias", String.join("/", VACIAS)).dato("vacio", "Ninguna registrada").dato("vacio2", "Trae un arma y regístrala: nadie más podrá cogerla.");
+			}
+			if (this.pestana == Pestana.BASICO) {
+				v.dato("otros", "OTRO Ir al Taller/OTRO Escudos de Fausto").hace("otros", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)), () -> this.irse(Taller::escudos));
+			} else if (this.pestana == Pestana.ARMAS) {
+				v.dato("otros", "OTRO Ir al Taller").hace("otros", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
+			}
+			this.vistas.forEach((clave, x) -> {
+				int[] donde = this.huecos.get(clave);
+				if (donde == null) {
+					return;
+				}
+				Articulo a = filas.stream().flatMap(f -> f.articulos.stream()).filter(q -> q.ficha.id().equals(clave)).findFirst().orElse(null);
+				boolean tuya = x.precio == TUYA, recoger = x.verbo.equals(RECOGER);
+				String rotulo = tuya ? "HECHO Tuya" : x.pega != null ? "GRIS " + (!x.verbo.equals(COMPRAR) ? "En tu tumba" : x.pega.startsWith("Agotado") ? "Agotado" : "Mañana") : recoger ? "VERDE Expuesta" : x.precio == 0 ? "VERDE Gratis" : null;
+				String boton = x.pega != null ? "GRIS " + x.corta() : x.precio > this.saldo() ? "GRIS " + Compras.leFaltan(this.jugador, x.precio) : this.espera(x, donde) ? "VERDE " + this.confirma("¤" + Texto.numero(x.precio)) : "ORO " + x.boton();
+				v.cosa(clave, suyas ? this.llamado(x.ver) : x.nombre, this.explica(x, a, filas), x.ver, VentanaDeMenu.marcas("sec", donde[0], "tipo", !x.queda.isEmpty() ? x.queda : tuya ? "Registrada" : x.ver.getCount() > 1 ? "Lote de " + x.ver.getCount() : "", "cuesta", rotulo == null ? x.precio : null, "rotulo", rotulo, "a0", boton), List.of(this.directos.get(clave)));
+				if (a != null && a.kit()) {
+					// La armadura, de la cabeza a los pies, y luego lo demás.
+					List<ItemStack> lleva = a.cosas.stream().map(Supplier::get).sorted(Comparator.comparingInt(i -> i.has(DataComponents.EQUIPPABLE) && !i.has(DataComponents.BLOCKS_ATTACKS) ? -i.get(DataComponents.EQUIPPABLE).slot().getIndex() : 1)).toList();
+					for (int n = 0; n < lleva.size(); n++) {
+						ItemStack i = lleva.get(n);
+						v.cosa(clave + "/" + n, this.llamado(i), null, i, VentanaDeMenu.marca("de", clave), List.of());
+					}
+				}
+			});
+			return v;
+		}
+
+		/** Si su botón espera el segundo clic. @param donde su estante y su columna */
+		private boolean espera(Vista v, int[] donde) {
+			return this.acordado == v.precio && (this.armado != null && this.armado.ficha.id().equals(v.clave) || this.pieza != 0 && this.pieza == Toldo.PRIMERO + Toldo.PASO * donde[0] + donde[1]);
+		}
+
+		/** Qué es y, como al pasar por encima en el inventario, lo que hace. */
+		private String explica(Vista v, Articulo a, List<Fila> filas) {
+			List<String> l = new ArrayList<>();
+			if (filas.stream().noneMatch(f -> v.detalle.startsWith(f.nombre))) { // El estante ya lo dice.
+				l.add(v.detalle);
+			}
+			if (a == null || !a.kit()) {
+				l.add(FichaTactil.hace(this.jugador, v.ver));
+			}
+			if (v.precio == 0 && v.verbo.equals(COMPRAR)) {
+				l.add("El primero es gratis");
+			}
+			if (v.pega != null && !v.pega.equals(v.corta())) {
+				l.add(v.pega);
+			} else if (v.pega == null && !v.queda.isEmpty() && a != null) {
+				l.add("Máximo hoy: " + Math.min(Existencias.leQuedan(this.jugador.getUUID(), a.ficha), Existencias.quedan(a.ficha)));
+			}
+			return l.stream().filter(t -> !t.isEmpty()).map(t -> t.endsWith(".") ? t : t + ".").collect(Collectors.joining(" "));
 		}
 
 		@Override
@@ -659,7 +747,7 @@ public final class Armeria {
 
 		/** Las armas a su nombre: las que le faltan, las que tiene y las que puede registrar, cada clase en su estante. */
 		private void mias() {
-			this.rotuloFila(Toldo.PRIMERO, Items.RECOVERY_COMPASS, "&fPara recuperar");
+			this.rotuloFila(Toldo.PRIMERO, Items.RECOVERY_COMPASS, "&f" + SUYAS.getFirst());
 			for (Armas.Arma a : Personales.especiales(this.jugador)) {
 				this.propia(0, a.clave(), Armas.muestra(a), a.nombre(), 0, a.escudo() ? "Escudo especial. Es tuyo: recupéralo cuando quieras" : "Arma especial. Es tuya: recupérala cuando quieras", null, "Recuperar", v -> Taller.recuperar(this.jugador, a));
 			}
@@ -669,14 +757,14 @@ public final class Armeria {
 					: q.tumba() != null ? "Sigue en tu tumba. Si la recuperas aquí, la de allí desaparece" : "No la llevas encima ni está en tu baúl. Vuelve tal y como estaba",
 					q.activa() ? espera.isEmpty() ? "Está en tu tumba" : "Disponible en " + espera : null, "Recuperar", v -> Personales.recuperar(this.jugador, q.numero(), v));
 			}
-			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO, Items.CHEST, "&fA tu nombre");
+			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO, Items.CHEST, "&f" + SUYAS.get(1));
 			for (Expositor.Expuesto e : Expositor.armas(this.jugador)) {
 				Armas.Arma a = Armas.de(Armas.puesto(e.visto()));
 				this.propia(1, a != null ? a.clave() : "" + Personales.numero(e.visto()), e.visto(), this.llamado(e.visto()), 0, "Está " + e.donde(), null, RECOGER, v -> Expositor.recoger(this.jugador, e));
 			}
 			Personales.suyas(this.jugador).entrySet().stream().filter(s -> Expositor.cual(this.jugador, s.getKey()) == null).forEach(s -> this.propia(1, "" + s.getKey(), s.getValue(), this.llamado(s.getValue()), TUYA, "Es solo tuya. Si la pierdes, recupérala aquí por ¤" + Texto.numero(Personales.precio(s.getValue())), "Ya la tienes", "Recuperar",
 				v -> "Ya la tienes: mira en tu inventario o en tu baúl."));
-			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO * 2, Items.NAME_TAG, "&fPara registrar");
+			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO * 2, Items.NAME_TAG, "&f" + SUYAS.getLast());
 			Personales.registrables(this.jugador).forEach((n, i) -> this.propia(2, "sin " + n, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i),
 				"Nadie más podrá llevarla y, si la pierdes, la recuperarás aquí", null, "Registrar", v -> Personales.registrar(this.jugador, i, v)));
 			if (this.vistas.isEmpty()) {

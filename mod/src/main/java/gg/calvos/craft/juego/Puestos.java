@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 final class Puestos {
 	static final int POR_PAGINA = 26;
 	private static final int A_LA_VEZ = 5;
-	private static final int DIAS = 14;
+	static final int DIAS = 14;
 	private static final int PRECIO_MAXIMO = 50_000;
 	/** Todo se guarda en el mismo archivo: una caja llena de libros escritos ocuparía más que el servidor entero. */
 	private static final int LETRAS_MAXIMAS = 40_000;
@@ -93,18 +93,20 @@ final class Puestos {
 		return Antiguedad.cumple(j.getUUID()) ? PRECIO_MAXIMO : Traspasos.DE_NUEVO;
 	}
 
+	/** Por qué ese objeto no puede ponerse a la venta, o null. */
+	static String noSeVende(ItemStack i) {
+		return Recompensas.dueno(i) != null ? "Los premios no se venden."
+			: Propio.es(i) || Personales.es(i) ? "Este objeto es solo tuyo y no puede venderse."
+			: Prueba.es(i) ? "El instrumento que pruebas es de la tienda y no puede venderse."
+			: ObjetoBase.es(i) ? "Este objeto pertenece a tu base y no puede venderse."
+			: Paqueteria.personal(i) ? "Saca antes los premios y los objetos de tu base." : null;
+	}
+
 	static void pedirPrecio(ServerPlayer j, int hueco) {
 		ItemStack i = j.getInventory().getItem(hueco);
-		if (Recompensas.dueno(i) != null) {
-			Mercado.abrirPuestos(j, "Los premios no se venden.");
-		} else if (Propio.es(i) || Personales.es(i)) {
-			Mercado.abrirPuestos(j, "Este objeto es solo tuyo y no puede venderse.");
-		} else if (Prueba.es(i)) {
-			Mercado.abrirPuestos(j, "El instrumento que pruebas es de la tienda y no puede venderse.");
-		} else if (ObjetoBase.es(i)) {
-			Mercado.abrirPuestos(j, "Este objeto pertenece a tu base y no puede venderse.");
-		} else if (Paqueteria.personal(i)) {
-			Mercado.abrirPuestos(j, "Saca antes los premios y los objetos de tu base.");
+		String impide = noSeVende(i);
+		if (impide != null) {
+			Mercado.abrirPuestos(j, impide);
 		} else if (!i.isEmpty()) {
 			PENDIENTES.put(j.getUUID(), new Pendiente(hueco, i.copy()));
 			Ventanas.precio(j, i, null);

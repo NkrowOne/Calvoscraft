@@ -1,6 +1,9 @@
 package gg.calvos.craft.juego;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
@@ -18,11 +21,20 @@ import net.minecraft.world.item.TooltipFlag;
 record FichaTactil(ItemStack ver, String nombre, List<Component> que, String boton, int precio, String estado, Runnable hacer) {
 	/** Lo que cabe de la descripción de un objeto sin que haya que bajar a buscar el botón. */
 	private static final int LINEAS = 12;
+	/** «7 Daño de ataque», como lo escribe el juego. */
+	private static final Pattern CIFRA = Pattern.compile("^([+-]?\\d[\\d.,]*%?) (\\p{L}.*)$");
 
 	/** Lo que Java enseña al pasar por encima: encantamientos, efectos, daño, protección y lo que lleva dentro. */
 	static List<Component> detalles(ServerPlayer j, ItemStack i) {
 		List<Component> l = i.getTooltipLines(Item.TooltipContext.of(j.level()), j, TooltipFlag.NORMAL).stream().skip(1).filter(c -> !Formularios.sinColor(Formularios.texto(j, c)).isBlank()).toList();
 		return l.size() <= LINEAS ? l : l.subList(0, LINEAS);
+	}
+
+	/** Lo mismo en una frase, sin decir en qué mano o dónde se lleva puesto: «Filo V, Irrompibilidad III». O vacía. */
+	static String hace(ServerPlayer j, ItemStack i) {
+		String t = detalles(j, i).stream().map(c -> Formularios.sinColor(Formularios.texto(j, c)).strip()).filter(r -> !r.endsWith(":"))
+			.map(r -> CIFRA.matcher(r).replaceFirst(m -> m.group(2).toLowerCase(Locale.ROOT).replace(" de ataque", "") + ": " + m.group(1).replace('.', ','))).collect(Collectors.joining(", "));
+		return t.isEmpty() ? t : Character.toUpperCase(t.charAt(0)) + t.substring(1) + (t.endsWith(".") ? "" : ".");
 	}
 
 	/** Si hay que tocar dos veces. Si no le llega, basta una para saberlo. */

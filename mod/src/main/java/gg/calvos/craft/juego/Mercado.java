@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
@@ -152,6 +151,13 @@ public final class Mercado {
 	private static void meter(ServerPlayer j, ItemStack i) {
 		j.getInventory().add(i);
 	}
+
+	/** Para qué sirve cada uno de ellos. */
+	private static final Map<String, String> PARA_QUE = Map.of(
+		"mercado_cofre_ender", "Lo que guardes en uno lo encontrarás en todos los demás.", "mercado_cabeza", "Una cabeza decorativa con tu aspecto.",
+		"mercado_cohetes", "Te impulsan al planear con los élitros.", "mercado_etiqueta", "Escribe un nombre en un yunque y haz clic en una criatura para ponérselo.",
+		"mercado_montura", "Para montar a caballo fuera de la ciudad.", "mercado_shulker", "Conserva lo que lleva dentro aunque la recojas."
+	);
 
 	/** @param clave con la que se recuerda su precio: la misma en todos los colores y maderas */
 	private static Existencias.Ficha ficha(String clave, int precio) {
@@ -385,8 +391,7 @@ public final class Mercado {
 			return;
 		}
 		Mostrador.visto(j, "mercado");
-		Puesto m = new Puesto(0, j.getInventory(), j, p, pagina);
-		Botonera.mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new Puesto(id, inventario, j, p, pagina), m.titulo(frase)), frase);
+		Botonera.mostrar(j, frase, (id, inventario) -> new Puesto(id, inventario, j, p, pagina, p == Pestana.COMPRAR ? frase : ""));
 	}
 
 	// ---- El menú ----
@@ -440,23 +445,29 @@ public final class Mercado {
 		private boolean eligiendo;
 		/** Lo caro que ya lleva un clic. */
 		private Object armado;
+		/** En la ventana del modpack, si se está eligiendo qué vender. */
+		private boolean vendiendo;
+		/** Lo que dice Candela al abrirlo, o vacío si se abre para contestar a algo. */
+		private final String saludo;
+		private static final String QUE_VENDES = "¿Qué quieres poner a la venta?";
 
 		/** Lo que se ve en la ficha de abajo, como en la armería. */
 		private record Vista(ItemStack ver, String nombre, String detalle, int precio, Runnable comprar) {
 		}
 
-		/** En Bedrock, las pestañas de lo que vende Candela: las tres páginas de Java. */
-		private static final String[] SECCIONES = {"Del día", "Salón", "Decoración"};
+		/** En Bedrock y en la ventana del modpack, las pestañas de lo que vende Candela: las tres páginas del cofre. */
+		private static final String[] SECCIONES = {"Del día", "Hogar", "Decoración"};
 		/** Las de la página abierta, y cuál se está viendo. */
 		private final Map<String, Vista> vistas = new LinkedHashMap<>();
 		private String elegida;
 		/** En Bedrock, la ficha de cada cosa de la página. */
 		private final Map<String, FichaTactil> fichas = new LinkedHashMap<>();
 
-		Puesto(int id, Inventory inventario, ServerPlayer j, Pestana p, int pagina) {
+		Puesto(int id, Inventory inventario, ServerPlayer j, Pestana p, int pagina, String saludo) {
 			super(id, inventario, j);
 			this.pestana = p;
 			this.pagina = pagina;
+			this.saludo = saludo;
 			this.colocar();
 		}
 
@@ -577,10 +588,13 @@ public final class Mercado {
 
 		@Override
 		protected String alVolver() {
+			if (this.vendiendo) {
+				return QUE_VENDES;
+			}
 			return switch (this.pestana) {
 				case COMPRAR -> this.pagina == 1 ? "Salón y cocina en " + COLORES.get(this.color) + "." : this.pagina == 2 ? "Baño, jardín y decoración." : "Hoy tienes dos muebles en oferta.";
 				case VENDER -> vendidoHoy(this.jugador.getUUID()) >= TOPE ? "Candela ya no compra más hoy." : "Estos son los objetos que busco hoy.";
-				case JUGADORES -> this.tactil ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
+				case JUGADORES -> this.tactil || this.propia ? Puestos.hay(this.jugador.getUUID()) ? "Artículos de otros jugadores." : "No hay artículos a la venta." : Economia.veterano(this.jugador) ? "Haz clic en un objeto tuyo para venderlo." : "Podrás vender tras " + Economia.HORAS + " horas de juego.";
 			};
 		}
 
@@ -588,6 +602,7 @@ public final class Mercado {
 			this.pestana = p;
 			this.pagina = pagina;
 			this.elegida = null;
+			this.vendiendo = false;
 			this.soltar();
 			this.contestar(this.alVolver());
 		}
@@ -891,6 +906,165 @@ public final class Mercado {
 				}
 				this.muestra(PRIMERO + n / 9 * PASO + n++ % 9, Puestos.objeto(v), notas, pulsa);
 			}
+		}
+
+		// --- Con el modpack, en su ventana (cliente/TiendaPropia.java)
+
+		@Override
+		protected boolean enVentana() {
+			return true;
+		}
+
+		/** Allí se cambia de artículo sin preguntar: con cada clic llega el que tenía delante. */
+		@Override
+		protected void mirando(String clave) {
+			if (!clave.equals(this.elegida)) {
+				this.armado = null;
+			}
+			this.elegida = clave;
+		}
+
+		@Override
+		protected VentanaDeMenu ventana(String frase) {
+			VentanaDeMenu v = VentanaDeMenu.tienda(this.jugador, "mercado", "Mercado", this.tono(), TENDERA, frase, frase.equals(this.saludo) || frase.equals(this.alVolver()))
+				.pestanas(Stream.concat(Stream.of(SECCIONES), Stream.of(Pestana.VENDER.nombre, Pestana.JUGADORES.nombre)).toList(), this.pestana == Pestana.COMPRAR ? this.pagina : SECCIONES.length + this.pestana.ordinal() - 1,
+					k -> this.pasar(k < SECCIONES.length ? Pestana.COMPRAR : Pestana.values()[k - SECCIONES.length + 1], k < SECCIONES.length ? k : 0))
+				.hace("elige", () -> this.contestar(this.alVolver()));
+			if (this.elegida != null) {
+				v.dato("elegido", this.elegida);
+			}
+			Misiones.Estado suya = Misiones.estado(this.jugador, TENDERA);
+			if (suya != Misiones.Estado.NADA) {
+				v.dato("mision", suya == Misiones.Estado.DISPONIBLE ? "Pide ayuda" : "Tu misión").hace("mision", () -> this.irse(q -> MenuMisiones.abrir(q, TENDERA)));
+			}
+			switch (this.pestana) {
+				case COMPRAR -> this.enVenta(v);
+				case VENDER -> this.seBusca(v);
+				case JUGADORES -> {
+					if (this.vendiendo) {
+						this.loMio(v);
+					} else {
+						this.deOtros(v);
+					}
+				}
+			}
+			return v;
+		}
+
+		/** El botón de algo que se paga: dice también cuánto falta y, si es caro, pide él mismo el segundo clic. */
+		private String pagar(Object cual, int precio) {
+			return Parcelas.cuenta(this.jugador.getUUID()).monedas < precio ? "GRIS " + Compras.leFaltan(this.jugador, precio) : cual.equals(this.armado) ? "VERDE " + this.confirma("¤" + Texto.numero(precio)) : "ORO " + Compras.rotulo("Comprar", precio);
+		}
+
+		private void enVenta(VentanaDeMenu v) {
+			v.dato("secciones", String.join("/", switch (this.pagina) {
+				case 0 -> List.of("Muebles de " + NOMBRES_MADERA.get(madera()) + ": mañana, de otra madera", "Construcción y jardín", "Artículos especiales");
+				case 1 -> List.of("Salón", "Cocina", "Neveras y piezas especiales");
+				default -> List.of("Baño", "Plantas y jardín", "Decoración");
+			}));
+			if (this.pagina == 1) {
+				v.dato("tinte", this.color).dato("lee", "").dato("tintes", String.join("/", TINTES.stream().map(c -> String.valueOf(c.getTextureDiffuseColor() & 0xFFFFFF)).toList())).dato("colores", String.join("/", COLORES))
+					.hace("tinte", VentanaDeMenu.cada(TINTES.size(), k -> {
+						this.color = k;
+						this.armado = null;
+						this.contestar("Salón y cocina en " + COLORES.get(k) + ".");
+					}));
+			}
+			List<Articulo> l = this.genero();
+			for (int n = 0; n < l.size(); n++) {
+				Articulo a = l.get(n);
+				if (a == null) {
+					continue;
+				}
+				int precio = precio(a);
+				boolean oferta = enOferta(a);
+				ItemStack i = a.muestra.apply(this.jugador);
+				String cual = a.ficha.id() + " " + this.color + " " + precio;
+				v.cosa(a.ficha.id(), Toldo.nombre(this.jugador, i), this.sirve(a, i.getCount()), i, VentanaDeMenu.marcas("sec", n / 8, "tipo", i.getCount() > 1 ? "Lote de " + i.getCount() : CLASES[this.pagina][n / 8], "cuesta", precio, "antes", oferta ? Existencias.mercado(a.ficha) : null, "oferta", oferta ? "−" + REBAJA + " %" : null, "a0", this.pagar(cual, precio)), List.of(() -> this.cobrar(cual, precio, j -> comprar(j, a, precio))));
+			}
+		}
+
+		/** Qué es lo de cada estante, junto a su nombre. */
+		private static final String[][] CLASES = {{"Mueble", "Construcción", "Especial"}, {"Salón", "Cocina", "Cocina"}, {"Baño", "Jardín", "Decoración"}};
+
+		private String sirve(Articulo a, int lote) {
+			String especial = PARA_QUE.get(a.ficha.id());
+			return especial != null ? especial : lote > 1 ? "Para construir en el mundo libre. En tu parcela son gratis." : "Para tu casa del mundo libre. En tu parcela, los muebles son gratis: escribe /muebles.";
+		}
+
+		/** Lo que compra Candela. */
+		private void seBusca(VentanaDeMenu v) {
+			UUID yo = this.jugador.getUUID();
+			int hoy = vendidoHoy(yo);
+			v.dato("secciones", "Huerto y cocina/Combate, pesca y mina/Exploración").dato("hoy", hoy).dato("tope", TOPE);
+			List<List<Pedido>> filas = pedidosDeHoy();
+			String listo = null;
+			for (int f = 0; f < filas.size(); f++) {
+				for (Pedido p : filas.get(f)) {
+					int tiene = Math.min(p.lote, cuantos(this.jugador, p.item));
+					boolean hecho = entregado(yo, p), lleno = hoy >= TOPE, puede = !hecho && !lleno && tiene >= p.lote;
+					listo = listo == null && puede ? p.clave() : listo;
+					v.cosa(p.clave(), Toldo.nombre(this.jugador, new ItemStack(p.item)), hecho ? "Ya has entregado este pedido. Mañana habrá otros." : lleno ? "Candela ya no compra más hoy. Vuelve mañana." : "Candela compra un lote al día de cada objeto.", new ItemStack(p.item, p.lote), VentanaDeMenu.marcas("sec", f,
+						"tipo", p.lote > 1 ? "Lote de " + p.lote : "Una unidad", "rotulo", hecho ? "HECHO Vendido" : (puede ? "ORO +¤" : "GRIS +¤") + p.paga, "lleva", hecho ? null : tiene + " de " + p.lote, "lleno", hecho ? null : tiene * 100 / p.lote,
+						"a0", hecho ? "GRIS Vendido" : lleno ? "GRIS Vuelve mañana" : puede ? "ORO " + Compras.cobro("Vender " + p.lote, p.paga) : p.lote - tiene == 1 ? "GRIS Te falta 1" : "GRIS Te faltan " + (p.lote - tiene)), List.of(() -> this.contestar(vender(this.jugador, p))));
+				}
+			}
+			this.delante(v, listo);
+		}
+
+		/** Lo que se ve al abrir una pestaña, si aún no se ha elegido nada: lo primero con lo que se puede hacer algo. */
+		private void delante(VentanaDeMenu v, String clave) {
+			if (this.elegida == null && clave != null) {
+				v.dato("elegido", clave);
+			}
+		}
+
+		/** Lo que venden los jugadores. */
+		private void deOtros(VentanaDeMenu v) {
+			UUID yo = this.jugador.getUUID();
+			String pega = Puestos.pega(this.jugador);
+			int paginas = Puestos.paginas(yo), buscan = SeCompra.abiertos(yo).size();
+			this.pagina = Math.min(this.pagina, paginas - 1);
+			v.dato("describe", "").dato("vacio", "Aún no hay nada a la venta").dato("vacio2", Economia.veterano(this.jugador) ? "Sé el primero en vender un objeto." : "Podrás vender aquí tras " + Economia.HORAS + " horas de juego.")
+				.dato("otros", (pega != null ? "GRIS" : Puestos.hay(yo) ? "OTRO" : "ORO") + " Vender un objeto/OTRO " + (buscan == 0 ? "Se compra" : "Se compra (" + buscan + ")")).hace("otros", () -> {
+					if (pega != null) {
+						this.contestar(pega);
+						return;
+					}
+					this.elegida = null;
+					this.armado = null;
+					this.vendiendo = true;
+					this.contestar(QUE_VENDES);
+				}, () -> this.irse(SeCompra::abrir));
+			if (paginas > 1) {
+				v.dato("hoja", this.pagina + 1).dato("hojas", paginas).hace("hoja", () -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina - 1, paginas)), () -> this.pasar(Pestana.JUGADORES, Math.floorMod(this.pagina + 1, paginas)));
+			}
+			for (Puestos.Venta x : Puestos.pagina(yo, this.pagina)) {
+				ItemStack i = Puestos.objeto(x);
+				boolean mio = x.dueno.equals(yo), caducada = Puestos.caducada(x);
+				String impide = mio ? null : Puestos.impide(this.jugador, x), hace = FichaTactil.hace(this.jugador, i);
+				boolean llega = Parcelas.cuenta(yo).monedas >= x.precio;
+				v.cosa("venta/" + Integer.toHexString(System.identityHashCode(x)), Toldo.nombre(this.jugador, i), mio ? caducada ? "El plazo de venta ha terminado: ya no lo ve nadie más." : "Está a la venta por ¤" + Texto.numero(x.precio) + ". Cobrarás ¤" + Texto.numero(x.precio - x.precio * Puestos.COMISION / 100) + "."
+					: (impide != null && llega ? impide + " " : "") + "Lo vende " + Parcelas.nombre(x.dueno) + "." + (hace.isEmpty() ? "" : " " + hace), i, VentanaDeMenu.marcas("tipo", mio ? "Tuyo" : i.getCount() > 1 ? "Lote de " + i.getCount() : "", "cuesta", mio ? null : x.precio, "rotulo", !mio ? null : caducada ? "GRIS Terminado" : "VERDE ¤" + Texto.numero(x.precio),
+					"a0", mio ? "OTRO Retirar de la venta" : impide != null && llega ? "GRIS No disponible" : this.pagar(x, x.precio)), List.of(mio ? () -> this.contestar(Puestos.retirar(this.jugador, x)) : () -> this.comprarle(x)));
+			}
+		}
+
+		/** Lo que lleva encima, para elegir qué vender. */
+		private void loMio(VentanaDeMenu v) {
+			v.dato("casillas", "").dato("describe", "").dato("vacio", "Tu inventario está vacío").dato("vacio2", "Lleva encima lo que quieras vender.").dato("otros", "OTRO Volver a los puestos").hace("otros", () -> this.pasar(Pestana.JUGADORES, 0));
+			String primero = null;
+			for (int n = 0; n < Inventory.INVENTORY_SIZE; n++) {
+				ItemStack i = this.jugador.getInventory().getItem(n);
+				int hueco = n;
+				if (!i.isEmpty()) {
+					String impide = Puestos.noSeVende(i);
+					primero = primero == null && impide == null ? "hueco/" + n : primero;
+					v.cosa("hueco/" + n, Toldo.nombre(this.jugador, i), impide != null ? impide : "Estará " + Puestos.DIAS + " días a la venta. Cobrarás el " + (100 - Puestos.COMISION) + " % del precio que elijas.", i, VentanaDeMenu.marcas("hueco", n, "tipo", i.getCount() > 1 ? i.getCount() + " unidades" : "Una unidad", "no", impide != null ? "" : null,
+						"a0", impide != null ? "GRIS No se puede vender" : "ORO Elegir el precio"), List.of(impide != null ? () -> this.contestar(impide) : () -> this.irse(q -> Puestos.pedirPrecio(q, hueco))));
+				}
+			}
+			this.delante(v, primero);
 		}
 
 		// --- Las fichas de Bedrock

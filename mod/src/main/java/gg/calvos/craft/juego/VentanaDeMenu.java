@@ -10,6 +10,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.StringJoiner;
+import java.util.function.IntConsumer;
+import java.util.stream.IntStream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -53,6 +56,31 @@ final class VentanaDeMenu {
 		return clave + "=" + String.valueOf(valor).replace(';', ',');
 	}
 
+	/** Varias, de dos en dos. La que vale null no va. */
+	static String marcas(Object... l) {
+		StringJoiner t = new StringJoiner(";");
+		for (int n = 0; n < l.length; n += 2) {
+			if (l[n + 1] != null) {
+				t.add(marca((String) l[n], l[n + 1]));
+			}
+		}
+		return t.toString();
+	}
+
+	/** Una tienda (cliente/TiendaPropia.java). @param quien quien atiende. @param dice lo que se lee arriba. @param saluda si solo es su saludo, y no lo que contesta a algo */
+	static VentanaDeMenu tienda(ServerPlayer j, String cual, String nombre, int color, String quien, String dice, boolean saluda) {
+		return new VentanaDeMenu(j, "tienda", cual, nombre).dato("color", color).dato("quien", quien).dato("monedas", Parcelas.cuenta(j.getUUID()).monedas).dato(saluda ? "saluda" : "dice", dice);
+	}
+
+	VentanaDeMenu pestanas(List<String> l, int cual, IntConsumer ir) {
+		return this.dato("pestanas", String.join("/", l)).dato("pestana", cual).hace("pestana", cada(l.size(), ir));
+	}
+
+	/** Lo que hace cada uno de esos botones. */
+	static Runnable[] cada(int cuantos, IntConsumer que) {
+		return IntStream.range(0, cuantos).mapToObj(k -> (Runnable) () -> que.accept(k)).toArray(Runnable[]::new);
+	}
+
 	VentanaDeMenu dato(String clave, Object valor) {
 		Marca.poner(this.titulo, marca(clave, valor));
 		return this;
@@ -66,10 +94,11 @@ final class VentanaDeMenu {
 
 	/** @param que su explicación, o null. @param objeto el suyo, o vacío. @param marcas cómo es, separadas por puntos y coma. @param botones lo que se puede hacer con ella */
 	VentanaDeMenu cosa(String clave, String nombre, String que, ItemStack objeto, String marcas, List<Runnable> botones) {
-		MutableComponent c = Marca.poner(Texto.de(nombre), marca("pieza", clave) + (marcas.isEmpty() ? "" : ";" + marcas));
+		// Cuántos van, aparte: el juego de cada uno no crea más de los que para él caben en una casilla, y dos estofados no le caben.
+		MutableComponent c = Marca.poner(Texto.de(nombre), marca("pieza", clave) + (objeto.getCount() > 1 ? ";" + marca("lote", objeto.getCount()) : "") + (marcas.isEmpty() ? "" : ";" + marcas));
 		if (!objeto.isEmpty()) {
 			// Los de los mods que solo lleva el servidor, como los ve él.
-			ItemStack visto = PolymerItemUtils.getPolymerItemStack(objeto, this.j.connection.getPacketContext(), this.j.registryAccess());
+			ItemStack visto = PolymerItemUtils.getPolymerItemStack(objeto.copyWithCount(1), this.j.connection.getPacketContext(), this.j.registryAccess());
 			c.withStyle(s -> s.withHoverEvent(new HoverEvent.ShowItem(ItemStackTemplate.fromNonEmptyStack(visto))));
 		}
 		this.cosas.add(new ActionButton(new CommonButtonData(c, Optional.ofNullable(que).filter(t -> !t.isEmpty()).map(Texto::de), 100), Optional.empty()));

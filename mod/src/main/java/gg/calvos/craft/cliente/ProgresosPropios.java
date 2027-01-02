@@ -2,13 +2,10 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
 
 /**
  * Los progresos de Minecraft (juego/MenuPerfil.java): a la izquierda, el que se mira, en 3D, y cómo se consigue; a la derecha, los de la página abierta, en el orden en que salen en el juego.
@@ -23,7 +20,6 @@ final class ProgresosPropios extends MenuPropio {
 	/** La página abierta. Se conserva al volver a la ventana. */
 	private static int pagina;
 	private final List<Boton> pestanas = new ArrayList<>();
-	private final Map<Boton, Figura> figuras = new HashMap<>();
 	private List<List<Boton>> paginas;
 
 	ProgresosPropios(VentanaPropia ventana, Map<String, String> marcas) {
@@ -101,15 +97,8 @@ final class ProgresosPropios extends MenuPropio {
 	private void escena(Pintor p, float x, float y, float w, float h, Boton mira) {
 		this.escena = new float[] {x, y, w, h};
 		int luz = this.luz(clase(mira));
-		float ancha = Math.min(h / 2.5F, w / 2.9F), medio = x + w / 2, cabeceo = AurasPropias.CABECEO, pies = tarima(p, x, y, w, h, ancha, luz), cabe = pies - y - 16;
-		Figura f = this.figuras.computeIfAbsent(mira, b -> new Figura(this.objeto(b)));
-		AABB m = f.medidas;
-		if (m != null) {
-			float largo = (float) Math.hypot(m.getXsize(), m.getZsize()), mide = (float) m.getYsize() * Mth.cos(cabeceo * Mth.DEG_TO_RAD) + largo * .5F * Mth.sin(cabeceo * Mth.DEG_TO_RAD);
-			float bloque = Math.min(cabe / mide, TARIMA * ancha * .62F / largo);
-			sombra(p, medio, pies, largo * bloque * .9F);
-			this.pieza(p, f, x, y, w, h, medio, pies, (float) m.minY, bloque, cabeceo, this.vuelta());
-		}
+		float ancha = Math.min(h / 2.5F, w / 2.9F), pies = tarima(p, x, y, w, h, ancha, luz);
+		this.posar(p, mira, List.of(), x, y, w, h, x + w / 2, pies, ancha, pies - y - 16);
 		if (mira.marcas.containsKey("suyo")) {
 			conseguido(p, x + w - 12, y + 12);
 		}
