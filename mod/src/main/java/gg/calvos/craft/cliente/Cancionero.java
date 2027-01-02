@@ -20,11 +20,37 @@ import net.minecraft.sounds.SoundEvents;
 
 /**
  * Lo que se puede tocar con el instrumento que se lleva, en una lista sin ventana. A la izquierda, los títulos; a la derecha, la elegida, que pasa por la misma luz con la que se toca: así se ve cómo es
- * antes de empezar. La tecla de cambiar de canción la abre con la siguiente ya elegida y, si está abierta, pasa a otra; la rueda va y viene, y el clic derecho la toca.
+ * antes de empezar. La tecla de cambiar de canción la abre con la siguiente ya elegida y, si está abierta, pasa a otra; la rueda va y viene, y el clic derecho la toca. Es la misma para todos.
  */
 final class Cancionero {
+	/** De quién es la lista: del instrumento que se lleva en la mano ({@link Solista}) o de uno de teclas, que se toca en su ventana ({@link TecladoMusical}). */
+	interface Fuente {
+		Timbre timbre();
+
+		/** Lo que se puede tocar ahora: la misma lista mientras no cambie. */
+		List<Modo> modos();
+
+		/** La que está puesta, desde cero. */
+		int cual();
+
+		void pone(int cual);
+
+		/** Si al pararse en una ya queda puesta: con una en la mano, la canción no empieza hasta que se hace clic. */
+		boolean alPasar();
+
+		/** Si ahora se puede ver: nada la tapa y no está sonando ninguna. */
+		boolean deja();
+
+		/** Todas las maneras de tocarlo, o ninguna si solo tiene una. */
+		List<String> maneras();
+
+		String estaManera();
+	}
+
 	/** Lo que separa un título de otro y de un grupo, los títulos de la luz, lo que mide la canción y cada cuánto va una de sus cinco líneas. */
 	private static final int PASO = 27, GRUPO = 26, LADO = 30, LARGO = 340, ENTRE = 9, TRAMOS = 24;
+	/** Lo que ocupan los títulos, para el ratón. */
+	private static final int ANCHO = 330;
 	/** Hasta dónde llega la lista, hacia arriba y hacia abajo, y a qué parte de la pantalla va la elegida. */
 	private static final float ALCANZA = 132, SITIO = .4F;
 	/** En milésimas: lo que se queda sin tocar nada, lo que espera una elegida por si se pasa de largo, lo que tarda en llegar su primera nota y lo que descansa al acabar. */
@@ -38,12 +64,15 @@ final class Cancionero {
 	private static final String[] CUANTA = {"Fácil", "Media", "Difícil"};
 
 	private static boolean abierto;
+	private static Fuente fuente = Solista.LISTA;
 	private static Timbre timbre;
 	private static List<Modo> lista = List.of();
 	private static List<String> maneras = List.of();
 	/** La altura de cada uno en la lista, por dónde va la lista, y lo que se ha girado la rueda sin llegar a otro. */
 	private static float[] sitios = {};
 	private static float va, rueda;
+	/** Dónde acaban los títulos y a qué altura está la elegida. */
+	private static float suX, suY;
 	private static int cual;
 	private static Muestra muestra;
 	private static float alfa, luz, brilla;
@@ -63,17 +92,28 @@ final class Cancionero {
 		return abierto;
 	}
 
+	/** Si está abierta la de ese. */
+	static boolean abierto(Fuente de) {
+		return abierto && fuente == de;
+	}
+
+	/** La que está a la altura de la luz. */
+	static Modo elegida() {
+		return lista.get(cual);
+	}
+
 	/** «3 de 11», también mientras pasa de una a otra. */
 	static String cuantas() {
 		return cual + 1 + " de " + lista.size();
 	}
 
 	/** La tecla: lo abre con la siguiente ya elegida o, si está abierto, pasa a otra. Detrás de la última va la primera. */
-	static void otra() {
-		if (!abierto) {
+	static void otra(Fuente de) {
+		if (!abierto(de)) {
+			fuente = de;
 			abierto = true;
 			lista = List.of();
-			cual = Solista.cual() - 1;
+			cual = de.cual();
 		}
 		rehacer();
 		elegir((cual + 1) % lista.size());
@@ -104,14 +144,36 @@ final class Cancionero {
 		return true;
 	}
 
+	/** El clic sobre un título: se toca ese. @return si había uno */
+	static boolean toca(float x, float y) {
+		int otra = encima(x, y);
+		if (otra < 0) {
+			return false;
+		}
+		if (otra != cual) {
+			elegir(otra);
+		}
+		return toca();
+	}
+
+	/** El título que hay en ese punto, o -1. */
+	static int encima(float x, float y) {
+		for (int i = 0; abierto && i < sitios.length; i++) {
+			if (Math.abs(y - suY - sitios[i] + va) < PASO / 2F && Math.abs(sitios[i] - va) < .8F * ALCANZA && x < suX && x > suX - ANCHO) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
 	static void cierra() {
 		abierto = false;
 	}
 
 	/** La elegida ya es la que se toca, aunque acabe de pasar a ella. */
 	static void asienta() {
-		if (abierto && lista == Solista.modos()) {
-			Solista.pone(cual);
+		if (abierto && lista == fuente.modos()) {
+			fuente.pone(cual);
 		}
 	}
 
@@ -121,11 +183,11 @@ final class Cancionero {
 			return;
 		}
 		long ahora = Solista.ahora();
-		if (lista != Solista.modos() || Solista.enCancion() || Minecraft.getInstance().gui.screen() != null) {
+		if (lista != fuente.modos() || !fuente.deja()) {
 			abierto = false;
 			return;
 		}
-		if (ahora - gesto > ASIENTA) {
+		if (ahora - gesto > ASIENTA && fuente.alPasar()) {
 			asienta();
 		}
 		abierto = ahora - gesto < SE_QUEDA;
@@ -133,18 +195,18 @@ final class Cancionero {
 
 	/** Con otra manera de tocar, lo que se puede tocar es otra cosa. */
 	static void cambia() {
-		cual = Solista.cual() - 1;
+		cual = fuente.cual();
 		rehacer();
 		elegir(cual);
 	}
 
 	private static void rehacer() {
-		if (lista == Solista.modos()) {
+		if (lista == fuente.modos()) {
 			return;
 		}
-		timbre = Solista.timbre();
-		lista = Solista.modos();
-		maneras = Solista.maneras();
+		timbre = fuente.timbre();
+		lista = fuente.modos();
+		maneras = fuente.maneras();
 		sitios = new float[lista.size()];
 		for (int i = 1; i < sitios.length; i++) {
 			sitios[i] = sitios[i - 1] + PASO + (empieza(i) ? GRUPO : 0);
@@ -182,38 +244,50 @@ final class Cancionero {
 	}
 
 	private static void dibujar(GuiGraphicsExtractor g, DeltaTracker reloj) {
+		if (Minecraft.getInstance().gui.screen() == null) {
+			Pintor p = new Pintor(g);
+			pinta(p, SITIO * p.alto, p.alto - 104, "Gira la rueda para elegir y haz clic derecho para tocar.");
+			p.fin();
+		}
+	}
+
+	/** @param sitio a qué altura va la elegida; @param pie dónde se dice cómo se elige @return cuánto se ve */
+	static float pinta(Pintor p, float sitio, float pie, String dice) {
 		long ahora = Solista.ahora();
-		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
+		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F), suya = p.alfa;
 		antes = ahora;
 		alfa += ((abierto ? 1 : 0) - alfa) * Math.min(1, dt * (abierto ? 13 : 17));
-		if (alfa < .02F || lista.isEmpty() || Minecraft.getInstance().gui.screen() != null) {
-			return;
+		if (alfa < .02F || lista.isEmpty()) {
+			return 0;
 		}
-		Pintor p = new Pintor(g);
-		p.alfa = alfa;
-		float medio = Math.round(p.ancho * .47F), y = p.encajar(p.alto * SITIO), largo = Math.min(LARGO, p.ancho - medio - 24);
+		p.alfa = suya * alfa;
+		float medio = Math.round(p.ancho * .47F), y = p.encajar(sitio), largo = Math.min(LARGO, p.ancho - medio - 24);
 		p.velo(medio - 420, y - ALCANZA - 66, 430 + largo + 110, 2 * ALCANZA + 132, Luces.opaco(Luces.VELO, .74F));
 		va += (sitios[cual] - va) * Math.min(1, dt * 15);
+		suX = medio - LADO + 8;
+		suY = y;
 		titulos(p, medio - LADO, y);
 		cancion(p, medio, y, largo, dt, ahora);
 		datos(p, medio + 16, y + 2 * ENTRE + 34);
-		Luces.centrado(p, "fina_14", "Gira la rueda para elegir y haz clic derecho para tocar.", p.ancho / 2F, p.alto - 104, Luces.BLANCO, .9F);
-		p.fin();
+		Luces.centrado(p, "fina_14", dice, p.ancho / 2F, pie, Luces.BLANCO, .9F);
+		p.alfa = suya;
+		return alfa;
 	}
 
 	/** Los títulos, con la elegida a la altura de la luz; los demás se pierden hacia arriba y hacia abajo. @param der donde acaban todos */
 	private static void titulos(Pintor p, float der, float y) {
 		for (int i = 0; i < sitios.length; i++) {
 			float lejos = sitios[i] - va, ve = Luces.suave((ALCANZA - Math.abs(lejos)) / (.8F * ALCANZA)), cerca = Luces.suave(1 - Math.abs(lejos) / PASO);
-			if (empieza(i)) {
-				String t = grupo(lista.get(i).ficha().grupo());
+			String t = grupo(lista.get(i).ficha().grupo());
+			// Si ya lo dice su título, sobra.
+			if (empieza(i) && !t.equals(titulo(lista.get(i).ficha()))) {
 				float alto = lejos - 17 - 7 * cerca, suyo = Luces.suave((ALCANZA - Math.abs(alto)) / (.6F * ALCANZA));
 				Luces.flota(p, "fina_14", t, der - p.mide("fina_14", t), y + alto, Luces.color(.62F), .85F * suyo);
 			}
 			if (ve < .03F) {
 				continue;
 			}
-			String t = titulo(lista.get(i).ficha());
+			t = titulo(lista.get(i).ficha());
 			if (cerca < .97F) {
 				String corto = p.recortar("gruesa_15", t, der - 16);
 				Luces.flota(p, "gruesa_15", corto, der - p.mide("gruesa_15", corto), y + lejos + 5, Luces.CLARO, .82F * ve * (1 - cerca));
@@ -348,7 +422,7 @@ final class Cancionero {
 			Salida.tecla(p, tecla, x + ancho, base + 28, 1);
 			suyo = x + ancho + 11;
 			for (String s : maneras) {
-				boolean esta = s.equals(Solista.estaManera());
+				boolean esta = s.equals(fuente.estaManera());
 				String t = s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
 				Luces.flota(p, "gruesa_13", t, suyo, base + 28, esta ? Luces.ORO : Luces.CLARO, esta ? 1 : .6F);
 				suyo += p.mide("gruesa_13", t) + 14;

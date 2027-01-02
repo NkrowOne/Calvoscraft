@@ -197,7 +197,7 @@ final class Lectura {
 		for (int i = 0; i < this.detras.length; i++) {
 			solas |= this.sola(i);
 		}
-		return this.acabada ? "Haz clic en su nombre para repetirla, o elige otra." : Puntuacion.tocadas() >= 3 ? ""
+		return this.acabada ? "Haz clic derecho para repetirla." : Puntuacion.tocadas() >= 3 ? ""
 			: solas ? "Pulsa cada tecla cuando su nota llegue a ella. Las que no tienen letra suenan solas." : "Pulsa cada tecla cuando su nota llegue a ella.";
 	}
 }

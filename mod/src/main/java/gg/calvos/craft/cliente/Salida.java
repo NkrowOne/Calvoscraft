@@ -58,7 +58,7 @@ final class Salida {
 		// Mientras se toca solo queda lo que sirve: dejarlo y, entre varios, pasar a una parte libre. Si alguien invita a tocar con él, la primera tecla es para unirse.
 		boolean suena = Solista.enCancion(), lista = Cancionero.abierto(), recoge = suena || !lista && toca > RECOGE;
 		// Con la lista abierta, las demás maneras de tocar salen en ella.
-		String[] dice = {lista ? "Siguiente" : Banda.oferta() != null ? "" : "Canciones", otra != null ? "Cambiar a " + Conjunta.de(otra).parte(otra).suya : manera == null || lista ? "" : "Cambiar a " + manera, lista ? "Cerrar" : "Dejar de tocar"};
+		String[] dice = {lista ? "Siguiente" : Banda.oferta() != null ? "" : "Canciones", otra != null ? "Cambiar a " + Conjunta.de(otra).parte(otra).suya : manera == null || lista ? "" : "Cambiar a " + manera, lista ? "Cerrar" : suena ? "Parar la canción" : "Dejar de tocar"};
 		KeyMapping[] teclas = {o.keySwapOffhand, o.keyDrop, o.keyShift};
 		float ancho = p.mide("gruesa_13", dice[2]);
 		if (!recoge) {

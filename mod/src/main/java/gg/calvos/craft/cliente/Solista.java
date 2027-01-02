@@ -153,6 +153,8 @@ public final class Solista {
 	private static Manera otraManera;
 	/** Cuándo se ha enseñado el título por última vez, al elegir lo que se toca o al empezar a tocar, lo que se queda aunque ya suene, en milésimas, y cuánto de eso lleva debajo quién la escribió. */
 	private static long presentado = NUNCA;
+	/** Cuándo se paró a mitad una canción. */
+	private static long parada = NUNCA;
 	static final int PRESENTA = 4500, FIRMA = 2400;
 	/** Lo que la tecla de soltar objetos sigue sin soltar la guitarra después de quitarse lo que se ve, en milésimas. */
 	private static final int SIN_SOLTAR = 10_000;
@@ -284,6 +286,7 @@ public final class Solista {
 	private static void pulsar(Minecraft mc) {
 		boolean pulsa = timbre != null && mc.options.keyUse.isDown() && mc.gui.screen() == null && mc.mouseHandler.isMouseGrabbed();
 		if (pulsa && !pulsaba) {
+			parada = NUNCA;
 			if (mc.player.isShiftKeyDown()) {
 				nada = true;
 				otra();
@@ -426,17 +429,21 @@ public final class Solista {
 		while (Banda.mio() != null && enCancion() && o.keyDrop.consumeClick()) {
 			Banda.cambiarDeParte();
 		}
-		if (conTeclas()) {
+		if (timbre != null && !modos.isEmpty() && Minecraft.getInstance().gui.screen() == null) {
 			while (o.keySwapOffhand.consumeClick()) {
 				// A mitad de una canción, no: se perdería por darle sin querer.
 				if (!enCancion()) {
-					Cancionero.otra();
+					Cancionero.otra(LISTA);
 				}
 			}
-			while (!enCancion() && conManeras() && o.keyDrop.consumeClick()) {
-				cambiarDeManera();
+		}
+		if (conTeclas()) {
+			while (!enCancion() && o.keyDrop.consumeClick()) {
+				if (conManeras()) {
+					cambiarDeManera();
+				}
 			}
-		} else if (conManeras() && quieta() < SE_VE + SIN_SOLTAR) {
+		} else if (timbre != null && quieta() < SE_VE + SIN_SOLTAR) {
 			gasta(o.keyDrop);
 		}
 		if (enCancion()) {
@@ -514,7 +521,7 @@ public final class Solista {
 		otraManera = siguienteManera();
 		elegir(0);
 		// Al recibirlo no se enseña nada: cómo se toca ya lo dicen su ficha y quien se lo da. Lo que se dibuja espera a que toque o cambie de melodía.
-		ultima = cogido = presentado = NUNCA;
+		ultima = cogido = presentado = parada = NUNCA;
 	}
 
 	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). */
@@ -582,16 +589,50 @@ public final class Solista {
 		}
 	}
 
-	static List<Modo> modos() {
-		return modos;
-	}
-
-	/** Lo que se ha elegido en {@link Cancionero}. */
-	static void pone(int cual) {
-		if (cual != modo) {
-			elegir(cual);
+	/** Lo que se enseña en {@link Cancionero}. */
+	static final Cancionero.Fuente LISTA = new Cancionero.Fuente() {
+		@Override
+		public Timbre timbre() {
+			return timbre;
 		}
-	}
+
+		@Override
+		public List<Modo> modos() {
+			return modos;
+		}
+
+		@Override
+		public int cual() {
+			return modo;
+		}
+
+		@Override
+		public void pone(int cual) {
+			if (cual != modo) {
+				elegir(cual);
+			}
+		}
+
+		@Override
+		public boolean alPasar() {
+			return true;
+		}
+
+		@Override
+		public boolean deja() {
+			return !enCancion() && Minecraft.getInstance().gui.screen() == null;
+		}
+
+		@Override
+		public List<String> maneras() {
+			return Solista.maneras();
+		}
+
+		@Override
+		public String estaManera() {
+			return Solista.estaManera();
+		}
+	};
 
 	/** Agachado y con un clic, sin abrir la lista: deja la que suena y pasa a la siguiente. */
 	private static void otra() {
@@ -723,11 +764,12 @@ public final class Solista {
 		return Raton.TODO;
 	}
 
-	/** Agacharse es dejar de tocar, como al bajarse de una montura: se calla, la canción se apaga y lo dibujado se quita. */
+	/** Agacharse es dejar de tocar, como al bajarse de una montura: se calla, la canción se apaga y lo dibujado se quita. Si estaba en una canción, las teclas siguen un momento en su esquina, para elegir otra. */
 	private static void dejarlo() {
 		boolean agacha = Minecraft.getInstance().options.keyShift.isDown(), ahoraMismo = agacha && !agachado;
 		agachado = agacha;
-		if (ahoraMismo && timbre != null && (sopla || quieta() < SE_VE || Cancionero.abierto())) {
+		if (ahoraMismo && timbre != null && (sopla || quieta() < SE_VE || recienParada() || Cancionero.abierto())) {
+			parada = enCancion() ? ahora() : NUNCA;
 			Cancionero.cierra();
 			if (tema() != null) {
 				// La canción vuelve al principio, para la próxima vez.
@@ -1278,12 +1320,16 @@ public final class Solista {
 
 	/** Si el título se ve en grande: entonces, y mientras una canción espera a que la empiece. */
 	static boolean enGrande() {
-		return presenta() || tema() != null && !enCancion() && !cancionAcabada();
+		return presenta() || tema() != null && !enCancion() && !cancionAcabada() && !recienParada();
 	}
 
 	/** Si se ven las teclas para cambiar de canción o dejarlo, y entonces son del instrumento. */
 	static boolean conTeclas() {
-		return timbre != null && !modos.isEmpty() && (ocupado() || quieta() < SE_VE || Cancionero.abierto()) && Minecraft.getInstance().gui.screen() == null;
+		return timbre != null && !modos.isEmpty() && (ocupado() || quieta() < SE_VE || recienParada() || Cancionero.abierto()) && Minecraft.getInstance().gui.screen() == null;
+	}
+
+	private static boolean recienParada() {
+		return ahora() - parada < SE_VE;
 	}
 
 	/** Enseña el título durante unos segundos. */

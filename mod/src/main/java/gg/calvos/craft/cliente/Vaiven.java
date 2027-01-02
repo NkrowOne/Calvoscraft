@@ -22,6 +22,8 @@ final class Vaiven {
 	private static final float RECORRE = 46;
 	/** Lo que hay debajo, en puntos de la interfaz, y el hueco para lo que se lleva en las manos: como en {@link Cordaje}. */
 	private static final int SUELO = 78, HUECO = 20;
+	/** Lo que queda por debajo con la cámara de concierto: como en {@link Partitura}. */
+	private static final float BORDE = 36;
 	private static final int SE_VE = 5000, SE_VA = 700, CALLADO = 900;
 	/** Lo que corre la estela, en unidades por segundo; lo que se recuerda de la mano y de cada golpe, en milésimas. */
 	private static final float CORRE = 120;
@@ -47,6 +49,8 @@ final class Vaiven {
 	private static final float[] SX = new float[SEMILLAS], SY = new float[SEMILLAS], VX = new float[SEMILLAS], VY = new float[SEMILLAS];
 	private static final Rotulo ROTULO = new Rotulo();
 	private static float alfa, linea = -1, brilla, tocado, posicion, salta, tiembla, puesto = 1;
+	/** Cuánto manda la cámara de concierto, de 0 a 1: si lo de Minecraft se aparta, y si lo que se toca va abajo y su título arriba. */
+	private static float escena, baja;
 	private static long antes, terminada;
 	private static final Luces LUCES = new Luces();
 
@@ -56,6 +60,11 @@ final class Vaiven {
 	/** Si está a la vista: mientras tanto, el punto de mira estorba. */
 	static boolean seVe() {
 		return alfa > .3F;
+	}
+
+	/** Con la cámara de concierto, la barra de objetos y lo demás de Minecraft no se ven: en su sitio van los golpes. */
+	static boolean enEscena() {
+		return escena > .5F;
 	}
 
 	static void registrar() {
@@ -145,7 +154,7 @@ final class Vaiven {
 		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
 		antes = ahora;
 		if (!Solista.conGolpes() || Minecraft.getInstance().gui.screen() != null) {
-			alfa = 0;
+			alfa = escena = 0;
 			return;
 		}
 		Golpeo.Vista v = Golpeo.vista();
@@ -154,6 +163,7 @@ final class Vaiven {
 		boolean cancion = v.tema() != null, anda = cancion && Golpeo.anda(), acabada = cancion && Golpeo.acabada();
 		terminada = acabada && terminada == 0 ? ahora : terminada;
 		boolean repasa = acabada && ahora - terminada < Repaso.SE_VE;
+		escena = cancion ? acerca(escena, repasa || anda && Plano.deConcierto() ? 1 : 0, dt, 6) : 0;
 		alfa = acerca(alfa, Cancionero.abierto() ? 0 : repasa || anda || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
@@ -162,7 +172,8 @@ final class Vaiven {
 		// Al acabar una canción, los parches se van y queda cómo ha ido.
 		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
 		p.alfa = alfa * puesto;
-		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO, medio = arriba + ALTO / 2 + 4;
+		baja = cancion ? acerca(baja, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
+		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - (SUELO / p.unidad() + HUECO) * (1 - baja) - BORDE * baja - ALTO, medio = arriba + ALTO / 2 + 4;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson(), silbato = v.clave().equals("silbato");
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
 
@@ -179,7 +190,6 @@ final class Vaiven {
 		if (v.ritmo() != null) {
 			ritmo(p, v, ahora, dt, izq, der, medio);
 		}
-		Puntuacion.arder(anda, dt);
 		if (anda) {
 			cancion(p, v, ahora, izq, der, medio);
 		}
@@ -189,12 +199,7 @@ final class Vaiven {
 
 		p.alfa = alfa;
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
-		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - 9, dt);
-		if (anda) {
-			Puntuacion.dibuja(p, izq + 10, der - 10, medio, ahora, dt);
-			Puntuacion.juicio(p, linea, medio - RECORRE - 30, true, ahora);
-			Puntuacion.aviso(p, p.ancho / 2F, arriba - 24, ahora);
-		}
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : (arriba - 9) * (1 - baja) + Repaso.CIELO * p.alto * baja, dt);
 		if (acabada) {
 			Repaso.dibuja(p, (ahora - terminada) / 1000F);
 		} else if (!v.completa()) {
