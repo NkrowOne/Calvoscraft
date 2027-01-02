@@ -4,7 +4,8 @@
 A la izquierda, las piezas; a la derecha, la elegida en grande. Las fotos salen de los modelos del juego: antes hay que generar esos.
 Lo que falta por conseguir es el mismo dibujo, que el juego oscurece: aquí no se repite.
     python3 generar_menu_coleccion.py          un cuarto de hora; después, generar_precios.py
-    python3 generar_menu_coleccion.py --auras  solo los dibujos de las auras, en unos segundos
+    python3 generar_menu_coleccion.py --auras    solo los dibujos de las auras, en unos segundos
+    python3 generar_menu_coleccion.py --titulos  solo las figuras de los títulos (emblemas.py), en unos segundos
 """
 import json
 import math
@@ -285,9 +286,60 @@ def bajar(prov, letras, medianos, cuanto):
     return {clave: [nuevas[c] for c in suyas] for clave, suyas in medianos.items()}
 
 
+#: Las figuras de los títulos tienen sus propias hojas y sus propias letras: así se rehacen sin las demás.
+EMBLEMAS = RES / "textures/gui/emblema"
+
+
+def emblemas(prov, trozos):
+    """La de cada título, en los tres tamaños que usa el menú."""
+    for viejo in (RES / "textures/font").glob("coleccion_emblema_*.png"):
+        viejo.unlink()
+    prov[:] = [p for p in prov if "font/coleccion_emblema_" not in p.get("file", "")]
+    claves = sorted(x.stem for x in EMBLEMAS.glob("*.png"))
+    letras = iter(range(0xF000, 0xF400))
+
+    def hoja(nombre, ancho, alto, lado, alturas, por_fila=8):
+        hechos = []
+        for c in claves:
+            im = Image.open(EMBLEMAS / f"{c}.png").convert("RGBA").resize((lado * E, lado * E), Image.Resampling.LANCZOS)
+            d = Image.new("RGBA", (ancho * E, alto * E))
+            d.alpha_composite(im, ((d.width - im.width) // 2, (d.height - im.height) // 2))
+            hechos.append(d)
+        filas = Hoja(f"emblema_{nombre}", hechos, alturas, letras, prov, por_fila).letras
+        return {f"titulo/{c}": [f[i] for f in filas] for i, c in enumerate(claves)}
+
+    trozos["vistas"] |= {c: v[0] for c, v in hoja("vista", VISTA[2] - 3, VISTA[3], 42, (VISTA[1],)).items()}
+    trozos["iconos"] |= hoja("icono", 14, 14, 14, [y + 2 for y in CHICAS])
+    trozos["medianos"] |= hoja("mediano", 32, 24, 24, [y + 3 for y in GRANDES])
+    trozos["centrados"] |= hoja("centrado", 32, 24, 28, [y + 6 for y in GRANDES])
+
+
+def clasica():
+    """La foto de la entrada de serie, como las demás de su lámina. Solo la enseña la ventana del modpack: en el menú del cofre no está."""
+    an, al = VISTA[2:]
+    carpeta = RES / "textures/gui/coleccion"
+    carpeta.mkdir(exist_ok=True)
+    encajar(foto("entrada/arco", an - 3, al, -24, -12), an - 3, al).save(carpeta / "arco.png", optimize=True)
+    (carpeta / "arco.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+
+
+def solo_titulos():
+    menu, fuente = DATOS / "menu_coleccion.json", RES / "font/coleccion_menu.json"
+    trozos, prov = json.loads(menu.read_text()), json.loads(fuente.read_text())["providers"]
+    emblemas(prov, trozos)
+    fuente.write_text(json.dumps({"providers": prov}, indent=1) + "\n")
+    menu.write_text(json.dumps(trozos) + "\n")
+
+
 def main():
     if "--auras" in sys.argv:
         solo_auras()
+        return
+    if "--titulos" in sys.argv:
+        solo_titulos()
+        return
+    if "--clasica" in sys.argv:
+        clasica()
         return
     for viejo in (RES / "textures/font").glob("coleccion_*.png"):
         viejo.unlink()
@@ -325,6 +377,8 @@ def main():
     trozos["logros"] = Hoja("logro", [velo(logro(h, e)) for h in (False, True) for e in (False, True)], (35, 53, 71, 89, 107), letras, prov).letras
     trozos["marco_cuatro"] = Hoja("marco_cuatro", [velo(marco(83, 36, n)) for n in range(6)], GRANDES, letras, prov, 3).letras
     trozos["centrados"] = bajar(prov, letras, trozos["medianos"], 3)
+    emblemas(prov, trozos)
+    clasica()
     fuentes = RES / "font"
     (fuentes / "coleccion_menu.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}

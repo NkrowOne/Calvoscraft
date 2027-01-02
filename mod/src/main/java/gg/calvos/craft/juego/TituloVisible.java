@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Matiz;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,7 @@ public final class TituloVisible {
 	private static PlayerTeam equipo(ServerPlayer j, Caprichos.Capricho x) {
 		PlayerTeam t = new PlayerTeam(new Scoreboard(), "cc_" + j.getUUID().toString().substring(0, 13));
 		if (x != null) {
-			t.setPlayerPrefix(Component.empty().append(Component.literal(x.nombre()).withColor(x.color())).append(Component.literal(" · ").withColor(0xFFFFFF)));
+			t.setPlayerPrefix(Component.empty().append(Matiz.escribir(x.nombre(), x.color())).append(Component.literal(" · ").withColor(0xFFFFFF)));
 		}
 		if (ocultos.contains(j.getUUID())) {
 			t.setNameTagVisibility(Team.Visibility.NEVER);

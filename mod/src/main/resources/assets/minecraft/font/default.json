@@ -246,6 +246,96 @@
     },
     {
       "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_inocente.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue06f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_avion.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue070"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_inquieto.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue071"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_creeper.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue072"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_santo.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue073"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_pico.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue074"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_peligro.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue075"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_serie.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue076"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_pez.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue077"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "calvoscraft:font/chat/titulo_viva.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue078"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "minecraft:item/barrier.png",
       "ascent": 7,
       "height": 8,

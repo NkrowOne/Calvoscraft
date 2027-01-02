@@ -103,6 +103,11 @@ public final class Directas {
 		encargo = null;
 	}
 
+	/** Lo que se dibuja dentro de una ventana, y no en el mundo, lo dibuja siempre el juego. */
+	static void aparte(ItemDisplayEntityRenderState e) {
+		((Dibujo) e).calvoscraft$sitio(new Sitio());
+	}
+
 	/** De quién es lo que se está encargando; nulo si no puede ir directa. */
 	public static Sitio encargo() {
 		return encargo;

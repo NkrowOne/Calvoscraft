@@ -70,7 +70,7 @@ public final class AjustesPropios extends Screen {
 		}
 	}
 
-	private static final int ANCHO = 800, ALTO = 480, CABECERA = 62, MARGEN = 14, LADO = 168, FILA = 34, PAQUETE = 50, BOTON = 36, AIRE = 8, PIE = 46;
+	private static final int ANCHO = 800, ALTO = 480, CABECERA = 62, MARGEN = 14, LADO = 168, FILA = 34, PAQUETE = 50, BOTON = 36, AIRE = 8, PIE = 56;
 	/** La última que se ha abierto: se vuelve a ella. */
 	private static Seccion ultima = Seccion.GENERAL;
 
@@ -94,6 +94,7 @@ public final class AjustesPropios extends Screen {
 	private long antes = Util.getMillis();
 	private boolean arrastraBarra;
 	private Renglon senalado;
+	private final Parrafo explicacion = new Parrafo();
 	/** El que tiene puesto el recorte de las opciones. */
 	private Pintor recorte;
 
@@ -323,7 +324,7 @@ public final class AjustesPropios extends Screen {
 		for (Renglon r : this.renglones) {
 			r.colocar();
 		}
-		float px = this.x + this.w - MARGEN - 8, py = this.y + this.h - MARGEN - PIE + 7;
+		float px = this.x + this.w - MARGEN - 12, py = this.y + this.h - MARGEN - PIE + (PIE - 32) / 2F;
 		for (BotonPropio b : this.pie.reversed()) {
 			b.active = b.sirve.getAsBoolean();
 			float ancho = mide("gruesa_13", b.getMessage().getString()) + 32;
@@ -603,13 +604,7 @@ public final class AjustesPropios extends Screen {
 		}
 		Component dice = this.senalado == null ? null : this.senalado.explica();
 		boolean suyo = dice != null && !dice.getString().isBlank();
-		List<String> l = partir(suyo ? dice.getString() : this.apartado().consejo(), cabe);
-		int n = Math.min(l.size(), 3);
-		float base = ay + PIE / 2F - (n - 1) * 7 + 4;
-		for (int i = 0; i < n; i++) {
-			String t = i == 2 && l.size() > 3 ? p.recortar("fina_12", l.get(i) + " " + l.get(i + 1), cabe) : l.get(i);
-			p.texto("fina_12", t, ax + 12, base + i * 14, suyo ? VentanaPropia.BLANCO : VentanaPropia.SUAVE);
-		}
+		this.explicacion.pintar(p, suyo ? dice.getString() : this.apartado().consejo(), ax + 12, ay + (PIE - 3 * Parrafo.LINEA) / 2, cabe, 3, true, suyo ? VentanaPropia.BLANCO : VentanaPropia.SUAVE);
 	}
 
 	/** El jugador, que se ve con las capas que tenga puestas y sigue al ratón. */

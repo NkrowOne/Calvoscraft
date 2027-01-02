@@ -1,9 +1,12 @@
 package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.Matiz;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.GuiGraphicsExtractorAccessor;
 import java.util.ArrayList;
@@ -19,9 +22,11 @@ import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -217,6 +222,14 @@ final class Pintor {
 		this.g.pose().translate(this.encajar(x), this.encajar(y));
 		this.g.blit(RenderPipelines.GUI_TEXTURED, archivo(cual), 0, 0, 0, 0, w, h, w, h, this.color(color));
 		this.g.pose().popMatrix();
+	}
+
+	/** Un trozo de una lámina de textures/font, sin que se noten sus puntos al cambiarlo de tamaño. @param u, v desde dónde y hasta dónde, de 0 a 1 */
+	void trozo(String lamina, float x, float y, int w, int h, float u0, float v0, float u1, float v1, int color) {
+		var t = Minecraft.getInstance().getTextureManager().getTexture(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "textures/font/" + lamina + ".png"));
+		Matrix3x2f sitio = new Matrix3x2f(this.g.pose()).translate(this.encajar(x), this.encajar(y));
+		TextureSetup como = TextureSetup.singleTexture(t.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+		this.poner(new BlitRenderState(RenderPipelines.GUI_TEXTURED, como, sitio, 0, 0, w, h, u0, u1, v0, v1, this.color(color), this.recorte));
 	}
 
 	/** Cuántas veces es más ancha que alta una foto. */
@@ -432,6 +445,39 @@ final class Pintor {
 		this.g.text(this.letra, e.orden, 0, -7, this.color(color), false);
 		this.g.pose().popMatrix();
 		return true;
+	}
+
+	/** Como {@link #desde}, y si el color es el de un título con dos, pasando de uno a otro. */
+	void matizado(String cual, String texto, float x, float base, float ancho, int color) {
+		if (!Matiz.tiene(color)) {
+			this.desde(cual, texto, x, base, ancho, color);
+			return;
+		}
+		float k = Math.max(.88F, Math.min(1, ancho / Math.max(1, this.mide(cual, texto))));
+		String t = k > .88F ? texto : this.recortar(cual, texto, ancho / k);
+		MutableComponent c = Component.empty();
+		for (int i = 0; i < t.length(); i++) {
+			int suyo = Matiz.de(color, i, t.length());
+			c.append(letra(cual, this.tamano, t.substring(i, i + 1)).copy().withColor(suyo & 0xFFFFFF));
+		}
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x), this.encajar(base));
+		this.g.pose().scale(k);
+		this.g.text(this.letra, c, 0, -7, this.color(color | 0xFF000000), false);
+		this.g.pose().popMatrix();
+	}
+
+	/** Lo que se lee sobre la cabeza de un jugador: con la letra de Minecraft, a un tamaño que no la deforme, y su fondo. */
+	void letrero(Component c, float x, float medio, float ancho, int fondo) {
+		Font f = Minecraft.getInstance().font;
+		int mide = f.width(c);
+		float k = Math.clamp((int) Math.floor((ancho - 8) * this.escala / mide), 1, Math.max(1, Math.round(1.5F * this.escala))) / this.escala;
+		this.caja(x - mide * k / 2 - 3 * k, medio - 6 * k, mide * k + 6 * k, 12 * k, 0, fondo);
+		this.g.pose().pushMatrix();
+		this.g.pose().translate(this.encajar(x - mide * k / 2), this.encajar(medio - 4 * k));
+		this.g.pose().scale(k);
+		this.g.text(f, c, 0, 0, this.color(0xFFFFFFFF), false);
+		this.g.pose().popMatrix();
 	}
 
 	/** Un texto en varias líneas; si no cabe en esas, la última acaba en puntos suspensivos. */

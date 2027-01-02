@@ -46,7 +46,12 @@ TITULO = {
     "lobo": ("Lobo de mar", 0xFF8A80), "maquina": ("Máquina", 0xFF8AC4), "currante": ("Currante", 0x9BE36B),
     "domadragones": ("Domadragones", 0x62E0AE), "guardian": ("Guardián", 0x7FD6FF), "buenapersona": ("Buena persona", 0xFFC2D6),
     "casa": ("De la casa", 0xFFA873), "unaycarne": ("Uña y carne", 0xFF9C9C),
+    "inocente": ("Yo no he sido", 0xC9D9FF), "avion": ("Modo avión", 0x7CC8FF), "inquieto": ("Culo inquieto", 0x6FE3CE), "creeper": ("Carne de creeper", 0x86E07A),
+    "santo": ("Mano de santo", 0xFFD9B0), "pico": ("Pico de oro", 0xFFE88A), "peligro": ("Peligro público", 0xFF7F62), "serie": ("Fuera de serie", 0xFF9BE0),
+    "pez": ("Pez gordo", 0x8CF0FF), "viva": ("Leyenda viva", 0xFFD35C),
 }
+# Los más caros pasan de un color a otro: el segundo, por el primero, como en Matiz.java.
+HASTA = {0xFFE88A: 0xFFA02E, 0xFF9BE0: 0xA97BFF, 0x8CF0FF: 0x4C97FF, 0xFFD35C: 0xFF62A6}
 
 
 def lienzo(ancho):
@@ -134,7 +139,20 @@ def etiqueta(texto, color):
     im = tenir(reducir(g), tuple(round(n + (t - n) * .27) for t, n in zip(tono, NOCHE)))
     g, d = lienzo(ancho)
     d.text((g.width / 2, round(6.6 * P)), texto, 255, letra, anchor="ms")
-    im.alpha_composite(tenir(reducir(g), tono))
+    letras = reducir(g)
+    if color not in HASTA:
+        im.alpha_composite(tenir(letras, tono))
+        return im
+    otro = HASTA[color]
+    otro = ((otro >> 16) & 255, (otro >> 8) & 255, otro & 255)
+    a, b = 3 / ancho, 1 - 3 / ancho  # Donde empiezan y acaban las letras.
+    tinte = Image.new("RGB", letras.size)
+    for x in range(tinte.width):
+        va = min(1, max(0, (x / tinte.width - a) / (b - a)))
+        tinte.paste(tuple(round(m + (n - m) * va) for m, n in zip(tono, otro)), (x, 0, x + 1, tinte.height))
+    tinte = tinte.convert("RGBA")
+    tinte.putalpha(letras)
+    im.alpha_composite(tinte)
     return im
 
 

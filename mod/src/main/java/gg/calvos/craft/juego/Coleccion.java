@@ -37,7 +37,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
  */
 final class Coleccion {
 	private static final int CASCO = EquipmentSlot.HEAD.getIndex(Inventory.INVENTORY_SIZE);
-	private static final int BLANCO = 0xFFFFFF, DORADO = 0xFFD66E;
+	private static final int DORADO = 0xFFD66E;
 
 	/** La pestaña de los de la noche de caza. Detrás va la del botín del Rey Creeper, la última de las estatuas. */
 	static final String TROFEOS = "Trofeos";
@@ -112,11 +112,11 @@ final class Coleccion {
 
 		List<Grupo> grupos(ServerPlayer j) {
 			return switch (this) {
-				case TITULOS -> List.of(
-					new Grupo("Tienda", Clase.TITULO.lista.stream().map(x -> comprable(j, Clase.TITULO, x)).toList()),
-					new Grupo("Estatuas", Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO)).toList()),
-					new Grupo("Retos", List.of(rango(j), deLaCasa(j), currante(j), buenaPersona(j), campeon(j), unaYCarne(j)))
-				);
+				case TITULOS -> Stream.of(
+					new Grupo("En venta", Clase.TITULO.lista.stream().filter(x -> !Caprichos.retirado(x)).map(x -> comprable(j, Clase.TITULO, x)).toList()),
+					new Grupo("Por méritos", Stream.concat(Stream.of(rango(j), deLaCasa(j), currante(j), buenaPersona(j), campeon(j), unaYCarne(j)), Monumento.anunciadas().stream().map(m -> premio(j, m, Premio.TITULO))).toList()),
+					new Grupo("Ya no se venden", Clase.TITULO.lista.stream().filter(x -> Caprichos.retirado(x) && Clase.TITULO.tiene(j.getUUID(), x)).map(x -> comprable(j, Clase.TITULO, x)).toList())
+				).filter(g -> !g.piezas.isEmpty()).toList();
 				// Tres pestañas: el menú de Java no enseña más a la vez.
 				case GORROS -> Stream.concat(
 					Stream.of(
@@ -129,7 +129,7 @@ final class Coleccion {
 					).flatMap(x -> x).toList())
 				).toList();
 				case AURAS -> Auras.FAMILIAS.entrySet().stream().map(f -> new Grupo(f.getKey(), f.getValue().stream().map(a -> aura(j, a)).toList())).toList();
-				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
+				case ENTRADAS -> List.of(new Grupo("En venta", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
 				case ESTATUAS -> Stream.concat(
 					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
 					Stream.of(new Grupo(TROFEOS, Arrays.stream(Especie.values()).map(x -> trofeo(j, x)).toList()), new Grupo("Rey Creeper", Arrays.stream(Botin.Pieza.values()).map(x -> botin(j, x)).toList()))
@@ -152,12 +152,27 @@ final class Coleccion {
 
 	// --- Títulos y entradas ---------------------------------------------------------------------------------
 
-	private static Accion alternar(Clase c, Capricho x, boolean puesto) {
+	static final String CLASICA = "arco";
+
+	/** La entrada de serie. No se consigue: no cuenta en la colección. */
+	static Pieza clasica(ServerPlayer j) {
+		boolean puesta = Clase.ENTRADA.puesto(j.getUUID()) == null;
+		return new Pieza(
+			CLASICA, "Clásica", 0xE2C79A, "&f", Items.OAK_FENCE_GATE, "Arco de piedra clara con dos faroles. La tienen todas las parcelas.", puesta ? "En uso" : "De serie", puesta ? Estado.EN_USO : Estado.TIENE,
+			puesta ? Accion.nada("En uso") : quitar(Clase.ENTRADA)
+		);
+	}
+
+	private static Accion quitar(Clase c) {
 		boolean entrada = c == Clase.ENTRADA;
-		return puesto ? Accion.hacer(entrada ? "Usar la clásica" : "Quitar el título", j -> {
+		return Accion.hacer(entrada ? "Usar la clásica" : "Quitar el título", j -> {
 			c.poner(j.getUUID(), null);
 			return entrada ? "Has vuelto a la entrada clásica." : "Tu nombre se muestra sin título.";
-		}) : Accion.hacer(entrada ? "Usar esta entrada" : "Usar este título", j -> {
+		});
+	}
+
+	private static Accion alternar(Clase c, Capricho x, boolean puesto) {
+		return puesto ? quitar(c) : Accion.hacer(c == Clase.ENTRADA ? "Usar esta entrada" : "Usar este título", j -> {
 			c.poner(j.getUUID(), x);
 			return puesto(j, c, x);
 		});
@@ -173,8 +188,8 @@ final class Coleccion {
 		boolean entrada = c == Clase.ENTRADA, puesto = x.equals(c.puesto(id)), suyo = c.tiene(id, x);
 		Accion a = suyo ? alternar(c, x, puesto) : new Accion("Comprar por ¤" + Texto.numero(x.precio()), x.precio(), "¿Comprar «" + x.nombre() + "» por ¤" + Texto.numero(x.precio()) + "?", q -> c.comprar(id, x) ? puesto(q, c, x) : null, null);
 		return new Pieza(
-			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), entrada ? BLANCO : x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
-			entrada ? "La entrada de todas tus parcelas." : "Se muestra junto a tu nombre, en el chat y sobre tu cabeza.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + Texto.numero(x.precio()),
+			entrada ? x.clave() : "titulo/" + x.clave(), x.nombre(), x.color(), "&f", entrada ? Items.OAK_FENCE_GATE : Items.NAME_TAG,
+			entrada ? x.dice() + " Se ve en todas tus parcelas." : x.dice() != null ? x.dice() : "Ya no se vende, pero es tuyo para siempre.", puesto ? "En uso" : suyo ? "Comprado" : "¤" + Texto.numero(x.precio()),
 			puesto ? Estado.EN_USO : suyo ? Estado.TIENE : Estado.FALTA, a
 		);
 	}

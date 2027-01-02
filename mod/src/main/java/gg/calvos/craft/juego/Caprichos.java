@@ -10,18 +10,40 @@ import net.minecraft.server.level.ServerLevel;
 
 /** Lo que se compra una sola vez con monedas y solo sirve para lucirse: el estilo de la entrada de las parcelas y el título del chat. */
 public final class Caprichos {
-	/** @param color el de sus letras en el chat; en las entradas no se usa */
-	record Capricho(String clave, String nombre, int precio, int color) {
+	/** @param color el de sus letras, que en algunos títulos cambia a lo largo del nombre ({@link gg.calvos.craft.Matiz}), y el de su luz en «Mi colección». @param dice lo que se lee de ello, o null en los títulos que ya no se venden */
+	record Capricho(String clave, String nombre, int precio, int color, String dice) {
+		Capricho(String clave, String nombre, int precio, int color) {
+			this(clave, nombre, precio, color, null);
+		}
 	}
+
+	/** Los títulos que dejaron de venderse. Los conserva quien los compró, y nadie más los ve. */
+	private static final Set<String> RETIRADOS = Set.of("billar", "frente", "champu", "leyenda");
 
 	enum Clase {
 		ENTRADA(List.of(
-			new Capricho("jardin", "Jardín", 800, 0), new Capricho("cristal", "Cristal", 1000, 0), new Capricho("oriental", "Oriental", 1200, 0),
-			new Capricho("piedra", "Piedra", 1500, 0), new Capricho("neon", "Neón", 2000, 0), new Capricho("dorada", "Dorada", 2500, 0)
+			new Capricho("jardin", "Jardín", 800, 0xA6E39A, "Arco blanco cubierto de enredaderas y flores."),
+			new Capricho("cristal", "Cristal", 1000, 0x9BE6FF, "Arco de cristal con luz azul por dentro."),
+			new Capricho("oriental", "Oriental", 1200, 0xFF9180, "Puerta roja de templo japonés."),
+			new Capricho("piedra", "Piedra", 1500, 0xC3CFE8, "Puerta de castillo, con almenas y estandartes azules."),
+			new Capricho("neon", "Neón", 2000, 0xF08CFF, "Arco de tubos de neón, para que se vea de noche."),
+			new Capricho("dorada", "Dorada", 2500, 0xFFD66E, "Columnas de mármol con una corona de oro.")
 		)),
 		TITULO(List.of(
-			new Capricho("billar", "Bola de billar", 500, 0x8FD3FF), new Capricho("frente", "Frente infinita", 500, 0xFFB27A), new Capricho("champu", "Sin champú", 500, 0x8CF0C0),
-			new Capricho("bolsillo", "Bolsillo roto", 500, 0xFFD66E), new Capricho("brillo", "Brillo propio", 500, 0xFFF3B0), new Capricho("leyenda", "Leyenda calva", 500, 0xE0A6FF)
+			new Capricho("bolsillo", "Bolsillo roto", 500, 0xFFD66E, "Las monedas entran. Quedarse ya es otra cosa."),
+			new Capricho("brillo", "Brillo propio", 500, 0xFFF3B0, "Para quien no necesita que le apunten con un foco."),
+			new Capricho("inocente", "Yo no he sido", 500, 0xC9D9FF, "El cofre ya estaba vacío cuando llegaste."),
+			new Capricho("avion", "Modo avión", 500, 0x7CC8FF, "Los mensajes te llegan. Contestarlos, otro día."),
+			new Capricho("inquieto", "Culo inquieto", 1500, 0x6FE3CE, "Para quien no aguanta cinco minutos en el mismo sitio."),
+			new Capricho("creeper", "Carne de creeper", 1500, 0x86E07A, "Si hay uno a cien bloques, te encuentra."),
+			new Capricho("santo", "Mano de santo", 1500, 0xFFD9B0, "Lo que tocas se arregla. O eso vas contando."),
+			new Capricho("pico", "Pico de oro", 3000, 0xFFE88A, "Sirve para picar y para salirte con la tuya."),
+			new Capricho("peligro", "Peligro público", 3000, 0xFF7F62, "Quien te conoce prefiere verte de lejos."),
+			new Capricho("serie", "Fuera de serie", 6000, 0xFF9BE0, "Después de ti, rompieron el molde."),
+			new Capricho("pez", "Pez gordo", 6000, 0x8CF0FF, "Entras en el Mercado y suben los precios."),
+			new Capricho("viva", "Leyenda viva", 12_000, 0xFFD35C, "En la plaza se hablará de ti. Bien o mal, ya se verá."),
+			new Capricho("billar", "Bola de billar", 500, 0x8FD3FF), new Capricho("frente", "Frente infinita", 500, 0xFFB27A),
+			new Capricho("champu", "Sin champú", 500, 0x8CF0C0), new Capricho("leyenda", "Leyenda calva", 500, 0xE0A6FF)
 		));
 
 		final List<Capricho> lista;
@@ -67,9 +89,9 @@ public final class Caprichos {
 			}
 		}
 
-		/** Lo paga y se lo pone. @return falso si no le llega o ya lo tenía */
+		/** Lo paga y se lo pone. @return falso si no le llega, si ya lo tenía o si ya no se vende */
 		boolean comprar(UUID id, Capricho x) {
-			if (this.tiene(id, x) || !Parcelas.pagar(id, x.precio, this == ENTRADA ? "Estilos de entrada" : "Títulos")) {
+			if (this.tiene(id, x) || retirado(x) || !Parcelas.pagar(id, x.precio, this == ENTRADA ? "Estilos de entrada" : "Títulos")) {
 				return false;
 			}
 			Parcelas.cambiar(id, c -> this.suyos(c).add(x.clave));
@@ -79,6 +101,10 @@ public final class Caprichos {
 	}
 
 	private Caprichos() {
+	}
+
+	static boolean retirado(Capricho x) {
+		return RETIRADOS.contains(x.clave);
 	}
 
 	/** El modelo de la entrada de sus parcelas (herramientas/generar_entrada.py). */
