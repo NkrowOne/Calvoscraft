@@ -527,7 +527,7 @@ for x in (-17, 17):  # un hueco entre el bancal y el túnel
     for y in range(P + 1, P + 4):
         L.pon(x, y, 131, "moss_block")
 # Cipreses en los remates y al pie de los muros.
-for x, z, y, h in ((-79, 118, 0, 12), (-62, 128, 0, 11), (-65, 122, 0, 13), (54, 128, 0, 11), (57, 133, 0, 9), (64, 119, 0, 12), (68, 112, 0, 13), (70, 107, 0, 11), (-61, 134, 0, 9), (53, 135, 0, 8)):
+for x, z, y, h in ((-79, 118, 0, 12), (-62, 128, 0, 11), (-65, 122, 0, 13), (54, 128, 0, 11), (57, 133, 0, 9), (64, 119, 0, 12), (68, 112, 0, 13), (-61, 134, 0, 9), (53, 135, 0, 8)):
     cipres(x, s(x, z) + 1, z, h)
 for x in list(range(-56, -30, 8)) + list(range(36, 50, 8)):
     cipres(x, P + 1, 136, rng.randint(6, 8))
