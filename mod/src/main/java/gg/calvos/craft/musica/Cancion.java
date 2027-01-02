@@ -104,7 +104,15 @@ public final class Cancion implements Instrumento {
 
 	/** Por dónde va lo que se está preparando, en milésimas: aún no se oye. */
 	public int va() {
-		return (int) (this.pos * 1000L / HZ);
+		// Recién puesta en otro momento, todavía no ha llegado a él.
+		int p = this.adonde;
+		return (int) ((p < 0 ? this.pos : p) * 1000L / HZ);
+	}
+
+	/** Si en ese momento ya no suena nada: la grabación ha acabado. @param ms en milésimas */
+	public static boolean acabada(Fuente fuente, float ms) {
+		Audio a = fuente.audio();
+		return a != null && ms * HZ / 1000 >= a.base.length / 2F;
 	}
 
 	@Override

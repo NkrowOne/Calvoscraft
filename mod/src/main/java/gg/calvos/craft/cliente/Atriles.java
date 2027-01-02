@@ -156,7 +156,7 @@ final class Atriles {
 			Mastil.pinta(p, "corchea_hueco", cx, y, .62F, Luces.opaco(Luces.CLARO, .5F));
 		} else {
 			aro(p, cx, y, r, m.acierta, color);
-			p.objeto(instrumento(m.lleva), cx, y, 28);
+			p.objeto(instrumento(m.lleva), cx, y, 28, Luces.suave(p.alfa));
 		}
 		Luces.centrado(p, "gruesa_13", libre ? "Libre" : m.nombre, cx, y + r + 15, Luces.BLANCO, libre ? .5F : .95F);
 		Luces.centrado(p, "gruesa_10", m.parte.nombre, cx, y + r + 27, libre ? Luces.CLARO : Luces.claro(color, .35F), libre ? .5F : .92F);

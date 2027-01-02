@@ -370,7 +370,7 @@ final class Banda {
 	}
 
 	private static boolean queda(Grupo g) {
-		return g.cual.siguiente(Math.round(g.va()) + TIEMPO) < g.cual.dura();
+		return g.cual.queda(Math.round(g.va()) + TIEMPO);
 	}
 
 	private static Oferta ofrecer(Minecraft mc) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dibuja las piezas de cristal de las canciones: las púas que vienen por el mástil de la guitarra (cliente/Mastil.java) y las corcheas del final de los demás instrumentos (cliente/Marcador.java).
+"""Dibuja las piezas de cristal de las canciones: las púas que vienen por el mástil de la guitarra (cliente/Mastil.java) y la corchea hueca de la fila de quienes tocan juntos (cliente/Atriles.java).
 
   python3 herramientas/generar_mastil.py
 
@@ -85,7 +85,7 @@ def guarda(nombre, gris, alfa):
 
 
 def cristal(nombre, forma, tumba, canto_de, centro, relleno=True):
-    """Una pieza, vista con esa inclinación y con ese canto."""
+    """Una pieza, vista con esa inclinación y con ese canto. Sin relleno, solo su hueco."""
     y, x = np.mgrid[0:ALTO * FINO, 0:ANCHO * FINO] + .5
     # La cara de arriba, centrada; el canto asoma por debajo.
     escala = .40 * ANCHO * FINO
@@ -114,13 +114,15 @@ def cristal(nombre, forma, tumba, canto_de, centro, relleno=True):
     gris_canto = .3 + .5 * hilo
     alfa_canto = .9 * canto
     gris = gris_cara * dentro + gris_canto * (1 - dentro)
-    guarda(nombre, gris, np.maximum(alfa_cara * dentro, alfa_canto * (1 - dentro)))
+    if relleno:
+        guarda(nombre, gris, np.maximum(alfa_cara * dentro, alfa_canto * (1 - dentro)))
 
     # Los reflejos: una media luna arriba y un destello.
     luna = np.exp(-((d + .16) / .05) ** 2) * pasa(.25, .9, -v * .9 - x * .45 + .1)
     barre = np.exp(-(((x * .8 + v) + .12) / .13) ** 2) * .28 * pasa(-.02, -.22, d)
-    punto = np.exp(-(((x + .47) / .1) ** 2 + ((v + (.42 if relleno else -.5)) / .06) ** 2)) * .95
-    guarda(f"{nombre}_luz", np.ones_like(d), (luna * .85 + barre + punto) * dentro)
+    punto = np.exp(-(((x + .47) / .1) ** 2 + ((v + .42) / .06) ** 2)) * .95
+    if relleno:
+        guarda(f"{nombre}_luz", np.ones_like(d), (luna * .85 + barre + punto) * dentro)
 
     # El hueco: su contorno, de luz, y un fondo casi transparente.
     linea = np.exp(-(d / .035) ** 2)

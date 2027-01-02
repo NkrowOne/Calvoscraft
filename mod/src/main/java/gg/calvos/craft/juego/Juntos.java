@@ -188,7 +188,7 @@ final class Juntos {
 		Tema quiere = Tema.de(p.valor());
 		if (m == null && p.que() == JuntosPayload.UNIRSE) {
 			unirse(j, b, quiere);
-		} else if (m != null && p.que() == JuntosPayload.PARTE && m.tema != quiere && lleva(j, b, quiere) != null && libre(b, b.cual.parte(quiere)) && b.cual.siguiente(b.va() + TIEMPO) < b.cual.dura()) {
+		} else if (m != null && p.que() == JuntosPayload.PARTE && m.tema != quiere && lleva(j, b, quiere) != null && libre(b, b.cual.parte(quiere)) && b.cual.queda(b.va() + TIEMPO)) {
 			m.lleva(quiere, b.cual.siguiente(b.va() + TIEMPO));
 			contar(j.level().getServer(), b);
 		}
@@ -201,7 +201,7 @@ final class Juntos {
 
 	/** Si está cerca, hay sitio y queda canción. */
 	private static boolean cabe(ServerPlayer j, Banda b) {
-		return b.cual.siguiente(b.va() + TIEMPO) < b.cual.dura() && b.musicos.size() < CABEN
+		return b.cual.queda(b.va() + TIEMPO) && b.musicos.size() < CABEN
 			&& b.musicos.stream().map(x -> jugador(j.level().getServer(), x)).anyMatch(q -> q != null && q.level() == j.level() && q.distanceToSqr(j) <= (CERCA + 2) * (CERCA + 2));
 	}
 

@@ -272,4 +272,9 @@ public final class Conjunta {
 	public int siguiente(int ms) {
 		return Math.ceilDiv(Math.max(0, ms), this.frase()) * this.frase();
 	}
+
+	/** Si a quien entre en esa frase le queda una entera por tocar. */
+	public boolean queda(int ms) {
+		return this.siguiente(ms) + this.frase() <= this.dura();
+	}
 }

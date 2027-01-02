@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import gg.calvos.craft.juego.Tema;
 import gg.calvos.craft.juego.Timbre;
+import gg.calvos.craft.musica.Cancion;
 
 /**
  * Una canción que se está tocando, desde que empieza: sigue a lo que se oye y, cada poco, cuenta a los demás por dónde va.
@@ -38,7 +39,7 @@ final class Curso {
 			this.tarda += (Math.clamp(musico.prepara() - oye, 0, TARDA) - this.tarda) * Math.min(1, dt * 2);
 		}
 		long ahora = Solista.ahora();
-		if (ahora - this.contada > Orquesta.CUENTA) {
+		if (ahora - this.contada > Orquesta.CUENTA && !Cancion.acabada(TemaAbierto.de(this.tema), this.pos)) {
 			this.contada = ahora;
 			int va = musico.prepara();
 			if (oye < 0) {
