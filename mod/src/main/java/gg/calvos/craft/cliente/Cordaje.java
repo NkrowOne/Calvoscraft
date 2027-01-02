@@ -161,7 +161,8 @@ final class Cordaje {
 		}
 
 		p.alfa = alfa;
-		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - 9, dt);
+		// En una canción, más arriba: debajo sale cómo ha ido cada golpe.
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - (cancion ? 27 : 9), dt);
 		if (cancion && Acompana.anda()) {
 			Puntuacion.dibuja(p, izq + 10, der - 10, arriba + PRIMERA + 2.5F * ENTRE, ahora, dt);
 			// Encima del acorde: a su altura, lo taparía.
