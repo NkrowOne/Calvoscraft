@@ -338,9 +338,9 @@ public final class Solista {
 		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
 	}
 
-	/** Si en sus canciones la cámara se pone delante. Con la trompeta, no: se toca desde la vista que se tenga. */
+	/** Si en sus canciones la cámara se pone delante. Con la trompeta y la guitarra española, no: se tocan desde la vista que se tenga. */
 	static boolean seVeDelante() {
-		return timbre != null && !timbre.vara();
+		return timbre != null && !timbre.vara() && !conManeras();
 	}
 
 	/** Si suena una canción con su base, de cualquiera de las dos maneras. */

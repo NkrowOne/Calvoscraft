@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * La cámara mientras se toca una canción: delante de quien toca, como en un concierto. Con la guitarra, baja, para que el mástil ({@link Mastil}) parezca salir de sus pies; con los demás
  * instrumentos, más cerca, y el ratón la lleva de lado a lado. Si echa a andar, pasa detrás, para que vea por dónde va, y vuelve cuando se para.
- * F5 la cambia como siempre, y la próxima canción empieza como se haya dejado. Si no hay sitio delante, se ve desde los ojos. Con la trompeta no se mueve: se queda la vista que haya.
+ * F5 la cambia como siempre, y la próxima canción empieza como se haya dejado. Si no hay sitio delante, se ve desde los ojos. Con la trompeta y la guitarra española no se mueve: se queda la vista que haya.
  */
 public final class Plano {
 	/** Dónde está la cámara y hacia dónde mira, en grados. */

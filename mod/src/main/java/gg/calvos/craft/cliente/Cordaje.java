@@ -160,7 +160,8 @@ final class Cordaje {
 		ROTULO.dibuja(p, cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? p.alto - 104 : arriba - 9, dt);
 		if (cancion && Acompana.anda()) {
 			Puntuacion.dibuja(p, izq + 10, der - 10, arriba + PRIMERA + 2.5F * ENTRE, ahora, dt);
-			Puntuacion.juicio(p, linea, arriba + PRIMERA - 16, true, ahora);
+			// Encima del acorde: a su altura, lo taparía.
+			Puntuacion.juicio(p, linea, arriba + PRIMERA - 41, true, ahora);
 			Puntuacion.aviso(p, p.ancho / 2F, arriba - 24, ahora);
 		}
 		if (acabada) {
