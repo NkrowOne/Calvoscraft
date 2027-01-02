@@ -15,6 +15,7 @@ import gg.calvos.craft.ciudad.Vida;
 import gg.calvos.craft.juego.Ambientes;
 import gg.calvos.craft.juego.Anuncios;
 import gg.calvos.craft.juego.Armas;
+import gg.calvos.craft.juego.Auras;
 import gg.calvos.craft.juego.Acceso;
 import gg.calvos.craft.juego.AccesoLauncher;
 import gg.calvos.craft.juego.Administradores;
@@ -392,6 +393,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Espalda.salir(j.getUUID());
 			Mochila.salir(j.getUUID());
 			Vestidor.salir(j.getUUID());
+			Auras.olvidar(j.getUUID());
 			Formularios.salir(j.getUUID());
 			Miniaturas.salir(j.getUUID());
 			PiezaBase.salir(j.getUUID());

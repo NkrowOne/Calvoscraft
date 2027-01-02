@@ -278,18 +278,7 @@ final class PanelVestidor {
 		}
 		int brillo = Math.round(lado * 1.7F);
 		p.imagenDe("escena/brillo", cx - brillo / 2F, cy - brillo / 2F, brillo, ARGB.color(ARGB.alpha(color) * 150 / 255, a.color));
-		if (a == Escenario.Aura.PETALOS) {
-			// Un pétalo solo mide tres puntos: se dibujan tres.
-			p.particula(a.dibujo(), cx - lado * .2F, cy - lado * .17F, lado * .42F, .3F, color);
-			p.particula(a.dibujo(), cx + lado * .23F, cy - lado * .02F, lado * .36F, 1.1F, color);
-			p.particula(a.dibujo(), cx - lado * .05F, cy + lado * .27F, lado * .38F, -.5F, color);
-		} else if (a == Escenario.Aura.ESTRELLAS) {
-			p.particula(a.dibujo(), cx - lado * .1F, cy + lado * .08F, lado * .7F, 0, color);
-			p.particula(a.dibujo(), cx + lado * .34F, cy - lado * .28F, lado * .36F, 0, color);
-			p.particula(a.dibujo(), cx + lado * .3F, cy + lado * .36F, lado * .26F, 0, color);
-		} else {
-			p.particula(a.dibujo(), cx, cy, lado, 0, a == Escenario.Aura.MUSICA ? ARGB.color(ARGB.alpha(color), a.color) : color);
-		}
+		p.particula(a.icono, cx, cy, lado, 0, color);
 	}
 
 	/** La lista, en el sitio de la fabricación. */
@@ -307,7 +296,7 @@ final class PanelVestidor {
 				int n = i - fila * COLUMNAS;
 				float cx = x + 2 * (n % COLUMNAS) * (LADO + AIRE), cy = y + 2 * (REJILLA_Y + n / COLUMNAS * (LADO + AIRE));
 				ficha(p, t, cx, cy, 2 * LADO, 2 * LADO, a, encima == i);
-				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, 26, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
+				dibujo(p, Escenario.Aura.de(a.clave()), cx + LADO, cy + LADO, 32, a.suya() ? 0xFFFFFFFF : 0xA8FFFFFF);
 				if (!a.suya()) {
 					p.figura("candado", cx + 2 * LADO - 19, cy + 2 * LADO - 19, 17);
 				}

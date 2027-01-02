@@ -12,6 +12,7 @@ import re
 import numpy as np
 from PIL import Image, ImageFont
 
+import auras
 import generar_tarjetas as tarjetas
 from generar_menu_ivy import BLANCO, CLARO, CARTA, CARTA2, E, ESPACIOS, LINEA, ORO, ORO2, RAIZ, RES, SS, SUAVE, TITULO, VERDE, Lienzo, piezas, tono, velo
 from generar_iconos_titulo import ICONOS
@@ -22,7 +23,6 @@ from retrato_ivy import Foto
 
 LETRAS = [*LETRAS, "’"]
 GORROS = re.findall(r'gorro\(Rareza\.\w+, "(\w+)"', tarjetas.PREMIOS)
-AURAS = {"musica": tarjetas.nota, "petalos": tarjetas.petalo, "amor": tarjetas.corazon, "fuego": tarjetas.llama, "brillo": None, "estrellas": None}
 #: Las cinco líneas del principio, una por fila del cofre.
 FILAS = [35.2 + 18 * n for n in range(5)]
 #: Donde empieza cada fila de piezas, y las dos de las grandes: con pestañas encima y, después, sin ellas.
@@ -198,34 +198,14 @@ def solo(cual):
     return f.revelar()
 
 
-def brillo():
-    im = Image.new("RGBA", (16, 16))
-    for cx, cy, r in ((7, 8, 6), (13, 3, 2)):
-        for d in range(-r, r + 1):
-            for x, y in ((cx + d, cy), (cx, cy + d)):
-                if 0 <= x < 16 and 0 <= y < 16:
-                    im.putpixel((x, y), (255, 238, 150, 255) if abs(d) < r - 1 else (255, 206, 84, 255))
-    for x, y in ((6, 7), (8, 7), (6, 9), (8, 9)):
-        im.putpixel((x, y), (255, 238, 150, 255))
-    return tarjetas.contorno(im, (120, 78, 20, 255))
-
-
 def aura(clave, ancho, alto):
-    """Un calvo con sus partículas flotando alrededor."""
-    k = 4
-    hoja = Image.new("RGBA", (ancho * E * k // 2, alto * E * k // 2))
-    f = Foto(1000, 64, -99, math.radians(-24), math.radians(-7))
-    calvo(f)
-    im = recorte(f.revelar())
-    h = round(hoja.height * 0.68)
-    im = im.resize((round(im.width * h / im.height), h), Image.Resampling.LANCZOS)
-    hoja.alpha_composite(im, ((hoja.width - im.width) // 2, hoja.height - h))
-    dibujo = AURAS[clave]() if AURAS[clave] else brillo()
-    for x, y, lado in ((0.2, 0.36, 0.25), (0.37, 0.13, 0.2), (0.63, 0.17, 0.26), (0.82, 0.42, 0.21), (0.14, 0.68, 0.16)):
-        n = round(hoja.height * lado / 16) * 16
-        d = dibujo.resize((n, n), Image.Resampling.NEAREST)
-        hoja.alpha_composite(d, (max(0, round(hoja.width * x - n / 2)), max(0, round(hoja.height * y - n / 2))))
-    return hoja.resize((ancho * E, alto * E), Image.Resampling.LANCZOS)
+    """En pequeño, su icono; en la ficha, una figura que la lleva."""
+    if alto > 24:
+        return auras.foto(clave, ancho * E, alto * E)
+    hoja = Image.new("RGBA", (ancho * E, alto * E))
+    lado = alto * E // 16 * 16
+    hoja.alpha_composite(auras.icono(clave, lado), ((hoja.width - lado) // 2, (hoja.height - lado) // 2))
+    return hoja
 
 
 def titulo_chico():
@@ -288,7 +268,7 @@ def main():
     for clave, (_, *cabeza, figura, miniatura) in OBRAS.items():
         que += [("gorro", c[0], c[0]) for c in cabeza] + [("figura", f"{clave}/figura", figura), ("miniatura", f"{clave}/miniatura", miniatura)]
     que += [("miniatura", f"trofeo/{n}", (f"trofeo/{n}",)) for n in ("arana", "jabali", "tortuga")]
-    grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in AURAS]
+    grandes = [("entrada", n, None) for n in ENTRADAS] + [("aura", n, None) for n in auras.ICONOS]
     # De una en una: las esculturas grandes gastan más de 6 GB de memoria cada una.
     hechos = [dibujar(q) for q in que + grandes]
     vistas = Hoja("vista", [h[0] for h in hechos], (VISTA[1],), letras, prov, 8).letras[0]

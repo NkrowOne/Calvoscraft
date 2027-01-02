@@ -127,7 +127,7 @@ final class Coleccion {
 						Stream.of(corona(j)), latas(j), Fiestas.premios(j.getUUID()).stream().map(f -> deFiesta(j, f))
 					).flatMap(x -> x).toList())
 				).toList();
-				case AURAS -> List.of(new Grupo("Calvomática", Stream.concat(Premios.AURAS.stream(), Stream.of(Rango.AURA)).map(a -> aura(j, a)).toList()));
+				case AURAS -> Auras.FAMILIAS.entrySet().stream().map(f -> new Grupo(f.getKey(), f.getValue().stream().map(a -> aura(j, a)).toList())).toList();
 				case ENTRADAS -> List.of(new Grupo("Tienda", Clase.ENTRADA.lista.stream().map(x -> comprable(j, Clase.ENTRADA, x)).toList()));
 				case ESTATUAS -> Stream.concat(
 					Monumento.anunciadas().stream().map(m -> new Grupo(m.rotulo(), Arrays.stream(Premio.values()).map(p -> premio(j, m, p)).toList())),
@@ -286,22 +286,27 @@ final class Coleccion {
 		return Math.min(r.canje(), Parcelas.cuenta(j.getUUID()).vales) + " de " + r.canje() + " vales";
 	}
 
+	private static String llevas(Premios.Aura a) {
+		return "Llevas puesta el aura «" + a.nombre() + "». La ven los demás jugadores; en combate y al agacharte se oculta.";
+	}
+
 	private static Pieza aura(ServerPlayer j, Premios.Aura a) {
 		Parcelas.Cuenta c = Parcelas.cuenta(j.getUUID());
-		boolean suya = c.auras.contains(a.clave()), puesta = suya && a.clave().equals(c.aura), deRango = a == Rango.AURA;
-		Accion x = !suya && deRango ? Accion.ir("Ver los rangos", Rango::abrir) : !suya ? conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
-			z.auras.add(a.clave());
-			z.aura = a.clave();
-		})) : puesta ? Accion.hacer("Quitar el aura", q -> {
+		boolean suya = c.auras.contains(a.clave()), puesta = suya && a.clave().equals(c.aura), deRango = a == Rango.AURA, seVende = a.precio() > 0;
+		Accion x = puesta ? Accion.hacer("Quitar el aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = null);
 			return "Ya no llevas ningún aura.";
-		}) : Accion.hacer("Usar esta aura", q -> {
+		}) : suya ? Accion.hacer("Usar esta aura", q -> {
 			Parcelas.cambiar(q.getUUID(), z -> z.aura = a.clave());
-			return "Llevas puesta: " + a.nombre() + ".";
-		});
+			return llevas(a);
+		}) : deRango ? Accion.ir("Ver los rangos", Rango::abrir) : seVende ? new Accion("Comprar por ¤" + a.precio(), a.precio(), "¿Comprar el aura «" + a.nombre() + "» por ¤" + a.precio() + "?", q -> Auras.comprar(q.getUUID(), a) ? llevas(a) : null, null)
+			: conseguir(j, a.rareza(), a.nombre(), q -> Parcelas.cambiar(q.getUUID(), z -> {
+				z.auras.add(a.clave());
+				z.aura = a.clave();
+			}));
 		return new Pieza(
-			a.clave(), a.nombre(), a.rareza().tinte, a.rareza().color, Items.NETHER_STAR, suya ? "Partículas que te acompañan. No se ven en combate ni al agacharte." : deRango ? "Se consigue al alcanzar el último rango de vecino." : "Se consigue en la Calvomática. Es un premio " + a.rareza().nivel.toLowerCase() + ".",
-			puesta ? "En uso" : suya ? "Conseguida" : deRango ? "Último rango" : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
+			a.clave(), a.nombre(), a.color(), a.rareza().color, Items.NETHER_STAR, a.que() + (suya || seVende ? "" : deRango ? " Se consigue con el último rango de vecino." : " Se consigue en la Calvomática."),
+			puesta ? "En uso" : suya ? seVende ? "Comprada" : "Conseguida" : deRango ? "Último rango" : seVende ? "¤" + a.precio() : faltan(j, a.rareza()), puesta ? Estado.EN_USO : suya ? Estado.TIENE : Estado.FALTA, x
 		);
 	}
 
