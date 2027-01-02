@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Dibuja el aviso de que llega una actualización: Ivy con casco y mazo, la cuenta atrás y una cinta de obra que se va gastando.
+"""Dibuja el aviso de que llega una actualización: Ivy con casco y mazo, la cuenta atrás y una barra dorada que se va gastando.
 
 Como generar_aviso_reinicio.py, va en letras propias en el nombre de una barra de jefe (juego/Reinicio.java). Es más alto que una barra: debajo lleva otra vacía que le guarda el sitio.
-La barra de verdad no se ve (sus dibujos, en rosa, van vacíos): la cinta entera está en el panel y se tapa desde la derecha con piezas de 1, 2, 4… píxeles.
+La barra de verdad no se ve (sus dibujos, en rosa, van vacíos): la barra entera está en el panel y se tapa desde la derecha con piezas de 1, 2, 4… píxeles y una punta redonda.
 """
 import json
 
@@ -10,29 +10,17 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import generar_chat
 from generar_menu_ivy import AZUL, AZUL2, E, ESPACIOS, FINO, LETRAS, NOCHE, ORO, ORO2, RAIZ, RES, SS, TITULO, Lienzo, piezas, tono
-from retrato_ivy_obras import retrato
+import retrato_ivy_obras as obras
 
 X, Y, ANCHO, ALTO = -20, 4, 256, 35
 #: Hasta dónde llega el hueco de Ivy, y dónde empieza el texto.
 RETRATO, TEXTO = 34, 39
-#: La cinta: su hueco y lo que se ve de ella.
-CINTA = (39, 19, 152, 5)
+#: La barra: su hueco y lo que se ve de ella.
+BARRA = (39, 19, 152, 5)
 RELOJ = (197, 11, 33, 17)
-HUECO, TINTA = (9, 15, 32), (38, 32, 30)
-
-
-def rayas(l, x, y, w, h, paso, claro=ORO, oscuro=TINTA):
-    """Cinta de obra: dorada y oscura, en diagonal."""
-    capa = Lienzo(l.x, l.y, l.w, l.h)
-    capa.caja(x, y, w, h, 0, tono(claro, ORO2, y, y + h))
-    for i in range(-2, int(w / paso) + 2):
-        a = x + i * paso
-        capa.forma([(a, y + h), (a + paso / 2, y + h), (a + paso / 2 + h, y), (a + h, y)], oscuro)
-    m = Image.new("L", l.im.size)
-    a, b = l._p(x, y), l._p(x + w, y + h)
-    ImageDraw.Draw(m).rectangle((*a, b[0] - 1, b[1] - 1), fill=255)
-    capa.im.putalpha(ImageChops.multiply(capa.im.getchannel("A"), m))
-    return capa.im
+HUECO = (9, 15, 32)
+#: Ivy va aparte, en la barra que guarda el sitio: así se mueve sin enviar otra vez el panel. Cuánto más abajo está esa barra, y el trozo que ocupa Ivy.
+DEBAJO, IVY = 19, (X + 1, Y + 1, 53, 33)
 
 
 def dentro(l, im, x, y, w, h, r):
@@ -49,25 +37,34 @@ def panel():
     l.caja(X + .7, Y + .7, ANCHO - 1.4, ALTO - 1.4, 6.3, tono((255, 220, 120), (196, 128, 34), Y, Y + ALTO))
     interior = (X + 1.5, Y + 1.5, ANCHO - 3, ALTO - 3, 5.6)
     l.caja(*interior, tono(AZUL, NOCHE, Y, Y + ALTO + 8))
-    # Detrás de Ivy, el cielo de la obra, y la cinta que recorre el borde de abajo.
+    # Detrás de Ivy, el cielo de la obra.
     cielo = Lienzo(X, Y, ANCHO, ALTO)
     cielo.caja(X, Y, RETRATO - X, ALTO, 0, tono((94, 178, 245), (38, 88, 156), Y, Y + ALTO))
     cielo.disco(4, 26, 21, (255, 255, 255, 26))
     cielo.disco(4, 26, 14, (255, 255, 255, 30))
     dentro(l, cielo.im, *interior)
-    dentro(l, rayas(l, X, Y + ALTO - 4.3, ANCHO, 3, 7), *interior)
-    ivy = retrato(round(28.2 * E * SS))
-    capa = Image.new("RGBA", l.im.size)
-    medio = (X + 1.5 + RETRATO) / 2
-    capa.alpha_composite(ivy, (round((medio - X) * E * SS - ivy.width / 2), round((Y + ALTO - 4.3 - Y) * E * SS) - ivy.height))
-    dentro(l, capa, *interior)
-    l.caja(RETRATO - .5, Y + 1.5, 1, ALTO - 5.8, 0, (255, 204, 77, 150))
-    x, y, w, h = CINTA
-    l.caja(x, y, w, h, 2.4, HUECO)
-    dentro(l, rayas(l, x + .8, y + .8, w - 1.6, h - 1.6, 6), x + .8, y + .8, w - 1.6, h - 1.6, 1.6)
+    l.caja(RETRATO - .5, Y + 1.5, 1, ALTO - 3, 0, (255, 204, 77, 150))
+    x, y, w, h = BARRA
+    l.caja(x, y, w, h, 2.5, HUECO)
+    l.caja(x + 1, y + .8, w - 2, h - 1.6, 1.7, tono(ORO, ORO2, y, y + h))
     l.caja(*RELOJ, 5, tono((255, 220, 120), (196, 128, 34), RELOJ[1], RELOJ[1] + RELOJ[3]))
     l.caja(RELOJ[0] + .7, RELOJ[1] + .7, RELOJ[2] - 1.4, RELOJ[3] - 1.4, 4.4, HUECO)
     return l.lista()
+
+
+def posturas(distintas):
+    """Ivy en cada postura, recortada con la esquina del panel."""
+    interior = (X + 1.5, Y + 1.5, RETRATO - 2 - X, ALTO - 3, 5.6)
+    px = E * SS
+    derecha, izquierda = obras.HUECO[:2]
+    for momento in distintas:
+        l = Lienzo(*IVY)
+        capa = Image.new("RGBA", l.im.size)
+        capa.paste(obras.gesto(momento, interior[2] * px / (izquierda - derecha)), (round((interior[0] - IVY[0]) * px), round((interior[1] - IVY[1]) * px)))
+        dentro(l, capa, *interior)
+        im = l.lista()
+        im.putpixel((im.width - 1, im.height - 1), (0, 0, 0, 3))  # el juego mide cada letra hasta su último punto
+        yield im
 
 
 def cuadros():
@@ -87,12 +84,27 @@ def main():
     fondo = piezas(panel(), X, Y, iter(range(0xE300, 0xE340)), prov, "actualizacion_panel")
     tapas = ""
     for i in range(7):  # una letra de más de 256 puntos no cabe en el juego
-        x, y, w, h = CINTA
+        x, y, w, h = BARRA
         im = Image.new("RGBA", (2 ** i * E, h * E))
         ImageDraw.Draw(im).rectangle((0, 2, im.width, im.height - 3), fill=HUECO)
         im.save(RES / f"textures/font/actualizacion_tapa_{i}.png", optimize=True)
         prov.append({"type": "bitmap", "file": f"calvoscraft:font/actualizacion_tapa_{i}.png", "height": h, "ascent": TITULO[1] - y, "chars": [chr(0xE340 + i)]})
         tapas += chr(0xE340 + i)
+    # La punta: tapa las dos esquinas de donde se corta la barra.
+    im = Image.new("RGBA", (2 * E * 8, h * E * 8), HUECO)
+    r = 1.7 * E * 8
+    ImageDraw.Draw(im).rectangle((0, 0, im.width - r, im.height), fill=(*HUECO, 0))
+    ImageDraw.Draw(im).ellipse((im.width - 2 * r, im.height / 2 - r, im.width, im.height / 2 + r), fill=(*HUECO, 0))
+    im.paste((*HUECO, 0), (0, 0, im.width, 2 * 8))
+    im.paste((*HUECO, 0), (0, im.height - 2 * 8, im.width, im.height))
+    im.resize((2 * E, h * E), Image.Resampling.BOX).save(RES / "textures/font/actualizacion_punta.png", optimize=True)
+    prov.append({"type": "bitmap", "file": "calvoscraft:font/actualizacion_punta.png", "height": h, "ascent": TITULO[1] - y, "chars": [chr(0xE350)]})
+    ivy = ""
+    distintas, orden = obras.gestos()
+    for i, im in enumerate(posturas(distintas)):
+        im.save(RES / f"textures/font/actualizacion_ivy_{i}.png", optimize=True)
+        ivy += chr(0xE360 + i)
+        prov.append({"type": "bitmap", "file": f"calvoscraft:font/actualizacion_ivy_{i}.png", "height": IVY[3], "ascent": TITULO[1] - IVY[1] + DEBAJO, "chars": [ivy[-1]]})
     fuentes = RES / "font"
     (fuentes / "actualizacion.json").write_text(json.dumps({"providers": prov}, indent=1) + "\n")
     medidas = {}
@@ -104,7 +116,7 @@ def main():
         f = ImageFont.truetype(str(RAIZ / "herramientas/letras/fredoka.ttf"), round(tam * FINO), layout_engine=ImageFont.Layout.BASIC)
         medidas[str(float(tam))] = {c: round(f.getlength(c)) for c in LETRAS}
     (RAIZ / "mod/src/main/resources/calvoscraft/aviso_actualizacion.json").write_text(json.dumps({
-        "panel": fondo, "tapas": tapas, "ancho": ANCHO, "texto": TEXTO, "cinta": [CINTA[0] + 1, CINTA[2] - 2], "reloj": RELOJ[0] + RELOJ[2] / 2, "medidas": medidas, "cuadros": cuadros(),
+        "panel": fondo, "ivy": "".join(ivy[n] for n in orden), "ivy_tic": round(obras.TIC * 1000), "ivy_sitio": [IVY[0], IVY[2]], "tapas": tapas, "ancho": ANCHO, "texto": TEXTO, "punta": chr(0xE350), "barra": [BARRA[0] + 1, BARRA[2] - 2], "reloj": RELOJ[0] + RELOJ[2] / 2, "medidas": medidas, "cuadros": cuadros(),
     }) + "\n")
     # El rosa de las barras de jefe no lo usa nada más del servidor.
     barras = RES.parent / "minecraft/textures/gui/sprites/boss_bar"

@@ -58,7 +58,7 @@ public final class Reinicio {
 	/** Para quien no tiene los gráficos del servidor, como en Bedrock. */
 	private static ServerBossEvent sencilla;
 
-	/** El panel de Ivy, con sus medidas en herramientas/generar_aviso_actualizacion.py. Es más alto que una barra: detrás va otra, que no se ve y le guarda el sitio. */
+	/** El panel de Ivy, con sus medidas en herramientas/generar_aviso_actualizacion.py. Es más alto que una barra: detrás va otra, que no se ve y le guarda el sitio. En ella va Ivy: así, cada gesto suyo es una sola letra. */
 	private static final Lamina OBRA = new Lamina("aviso_actualizacion.json", "actualizacion");
 	private static final String LLEGA = "¡Llega una actualización!";
 	/** Por esto reconoce el modpack que se ha salido para actualizar (cliente/EsperaPropia). */
@@ -68,6 +68,10 @@ public final class Reinicio {
 	private static boolean actualiza, preguntado;
 	private static long consultando;
 	private static ServerBossEvent obra, hueco;
+	/** Sus gestos, una letra por paso, y lo que dura cada paso, en milisegundos. El guion está en retrato_ivy_obras.py. */
+	private static final String GESTOS = OBRA.datos.get("ivy").getAsString();
+	private static final long GESTO = OBRA.datos.get("ivy_tic").getAsLong();
+	private static int paso;
 	private static final Component CUADROS = cuadros();
 
 	private Reinicio() {
@@ -88,6 +92,11 @@ public final class Reinicio {
 					s.execute(() -> paso(s));
 				}
 			}, 250, 250, TimeUnit.MILLISECONDS);
+			reloj.scheduleAtFixedRate(() -> {
+				if (enCuenta && actualiza) {
+					s.execute(Reinicio::gesto);
+				}
+			}, GESTO, GESTO, TimeUnit.MILLISECONDS);
 		});
 		// Quien entra a mitad de la cuenta también tiene que saberlo.
 		ServerPlayerEvents.JOIN.register(j -> {
@@ -118,8 +127,8 @@ public final class Reinicio {
 				consultando = 0;
 				obra = vacia();
 				hueco = vacia();
-				// Con una letra que no se ve: sin nombre, el modpack la dibujaría como una barra suya.
-				hueco.setName(OBRA.pieza(Lamina.mover(1)));
+				paso = 0;
+				ivy();
 				barra = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
 				sencilla = new ServerBossEvent(UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
 			}
@@ -235,9 +244,22 @@ public final class Reinicio {
 	private static String frase(int quedan) {
 		String en = " en &e" + tiempo(quedan) + "&f. ";
 		if (dicho == Integer.MAX_VALUE) {
-			return "&e&l" + LLEGA + " &fEl servidor se reinicia" + en + "Tu progreso está guardado y yo ya llevo el casco puesto.";
+			return "&e&l" + LLEGA + " &fReinicio" + en + "Tu progreso está a salvo.";
 		}
-		return "&fLa actualización empieza" + en + (quedan > 90 ? "Deja el pico en buen sitio." : quedan > 40 ? "He traído el mazo. ¿Qué podría salir mal?" : quedan > 15 ? "Voy a apagar las luces." : "¡Apartaos, que voy con el mazo!");
+		return "&fLa actualización empieza" + en + (quedan > 90 ? "Deja el pico en buen sitio." : quedan > 40 ? "Ya tengo el mazo en la mano." : quedan > 15 ? "Voy a apagar las luces." : "¡Apartaos, que voy con el mazo!");
+	}
+
+	/** Si no cambia de postura, no se envía nada. */
+	private static void gesto() {
+		paso = (paso + 1) % GESTOS.length();
+		if (GESTOS.charAt(paso) != GESTOS.charAt(paso == 0 ? GESTOS.length() - 1 : paso - 1)) {
+			ivy();
+		}
+	}
+
+	private static void ivy() {
+		var sitio = OBRA.datos.getAsJsonArray("ivy_sitio");
+		hueco.setName(Component.empty().withStyle(Style::withoutShadow).append(OBRA.en(GESTOS.substring(paso, paso + 1), sitio.get(0).getAsInt(), sitio.get(1).getAsInt(), 0xFFFFFF)).append(OBRA.pieza(Lamina.mover(ANCHO))));
 	}
 
 	private static Component cara() {
@@ -273,9 +295,9 @@ public final class Reinicio {
 			.append(PANEL.pieza(Lamina.mover(ANCHO)));
 	}
 
-	/** Ivy, el titular, la cinta de obra, que se gasta, y el reloj. */
+	/** Ivy, el titular, la barra, que se gasta, y el reloj. */
 	private static Component obra(int quedan, float queda) {
-		int x = OBRA.datos.get("texto").getAsInt(), desde = OBRA.datos.getAsJsonArray("cinta").get(0).getAsInt(), largo = OBRA.datos.getAsJsonArray("cinta").get(1).getAsInt();
+		int x = OBRA.datos.get("texto").getAsInt(), desde = OBRA.datos.getAsJsonArray("barra").get(0).getAsInt(), largo = OBRA.datos.getAsJsonArray("barra").get(1).getAsInt();
 		String tapas = OBRA.datos.get("tapas").getAsString();
 		var t = Component.empty().withStyle(Style::withoutShadow).append(OBRA.pieza(OBRA.datos.get("panel").getAsString()));
 		int tapado = Math.clamp(Math.round(largo * (1 - queda)), 0, largo), en = desde + largo;
@@ -284,6 +306,9 @@ public final class Reinicio {
 				en -= 1 << i;
 				t.append(OBRA.en(tapas.substring(i, i + 1), en, 1 << i, 0xFFFFFF));
 			}
+		}
+		if (en < desde + largo && en - desde > 3) {
+			t.append(OBRA.en(OBRA.datos.get("punta").getAsString(), en - 2, 2, 0xFFFFFF));
 		}
 		String frase = quedan > 90 ? "El servidor se reinicia. Tu progreso está guardado." : quedan > 30 ? "Busca un sitio tranquilo: volvemos enseguida." : quedan > 10 ? "Última llamada: nos vemos en la versión nueva." : "¡Casco puesto y a trabajar!";
 		return t.append(OBRA.escribir("actualizacion_titulo", 9.6, x, LLEGA, 0xFFFFFF))

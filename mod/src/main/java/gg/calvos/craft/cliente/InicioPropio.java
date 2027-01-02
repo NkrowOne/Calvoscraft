@@ -44,6 +44,7 @@ public final class InicioPropio {
 	private static final int TOTAL = LOGO_SE_VE + HUECO + ENTRAR + AIRE + TARJETA + AIRE + PIE;
 	private static final Supplier<String> NADA = () -> "";
 	private static final String NUMERO = numero();
+	private static boolean primera = true;
 
 	private InicioPropio() {
 	}
@@ -107,6 +108,12 @@ public final class InicioPropio {
 		nueva.colocar((m.ancho() - 400) / 2F, 14, 400, AVISO, m.unidad());
 		piezas.add(nueva);
 		AvisoVersion.avisar(mc, nueva);
+		if (primera) {
+			primera = false;
+			if (CalvosCraftCliente.tocaVolver()) {
+				mc.execute(() -> CalvosCraftCliente.entrar(mc, new TitleScreen()));
+			}
+		}
 	}
 
 	private static void fila(List<BotonPropio> l, float x, float y, float h, Pintor.Medida m) {

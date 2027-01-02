@@ -49,6 +49,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 	/** Abre «Mi perfil». Se cambia en Opciones > Controles. */
 	private static final KeyMapping PERFIL = new KeyMapping("key.calvoscraft.perfil", InputConstants.KEY_C, TECLAS);
 	private static LauncherAuthPayload sesionLauncher;
+	private static boolean reabre;
 	/** Si el jugador ha iniciado sesión o se ha registrado en el launcher. Vacío con un launcher anterior. */
 	private static String accionLauncher = "";
 	/** Si el último servidor en el que se ha entrado, o se ha intentado, es CalvosCraft. */
@@ -204,6 +205,40 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		}
 	}
 
+	static boolean conLauncher() {
+		return sesionLauncher != null;
+	}
+
+	/** Si el launcher vuelve al cerrar el juego y sabe instalar lo nuevo y abrirlo otra vez. */
+	static boolean launcherReabre() {
+		return reabre;
+	}
+
+	/** Cierra el juego para que el launcher instale el modpack nuevo. Le deja una nota para que abra el juego otra vez, y otra para entrar al abrirse. */
+	static void actualizar(Minecraft mc) {
+		try {
+			Files.createDirectories(CARPETA_LAUNCHER);
+			for (String nota : reabre ? List.of("reopen", "rejoin") : List.of("rejoin")) {
+				Files.writeString(CARPETA_LAUNCHER.resolve(nota), "");
+			}
+		} catch (IOException e) {
+			CalvosCraft.LOG.warn("No se ha podido pedir al launcher que abra el juego otra vez", e);
+		}
+		mc.stop();
+	}
+
+	/** Al ver el menú principal por primera vez: si se cerró para actualizar hace poco, se entra directamente. */
+	static boolean tocaVolver() {
+		Path nota = CARPETA_LAUNCHER.resolve("rejoin");
+		try {
+			boolean reciente = Files.isRegularFile(nota) && System.currentTimeMillis() - Files.getLastModifiedTime(nota).toMillis() < 15 * 60_000;
+			Files.deleteIfExists(nota);
+			return reciente && sesionLauncher != null && !aqui; // Con la entrada automática del launcher ya se ha entrado
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	private static LauncherAuthPayload leerSesion() {
 		Path archivo = CARPETA_LAUNCHER.resolve("launch-session.json");
 		try {
@@ -214,6 +249,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 			Files.delete(archivo); // Lleva la contraseña: no se queda en el disco durante la partida.
 			JsonObject o = JsonParser.parseString(texto).getAsJsonObject();
 			accionLauncher = campo(o, "account_action");
+			reabre = o.has("reopens") && o.get("reopens").getAsBoolean();
 			return new LauncherAuthPayload(campo(o, "password"), campo(o, "skin_source"), campo(o, "skin_url"), campo(o, "skin_nick"), campo(o, "skin_variant"));
 		} catch (Exception e) {
 			CalvosCraft.LOG.warn("No se ha podido leer la sesión del launcher: {}", e.getClass().getSimpleName()); // Sin el mensaje: podría llevar parte del archivo.
