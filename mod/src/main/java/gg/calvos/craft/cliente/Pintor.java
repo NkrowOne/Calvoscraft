@@ -484,6 +484,11 @@ final class Pintor {
 		return texto.substring(0, n) + "…";
 	}
 
+	/** La línea más fina que se ve bien: un píxel de la pantalla, o dos con la interfaz muy ampliada. */
+	float hilo() {
+		return Math.max(1, Math.round(2 * this.escala) / 3) / this.escala;
+	}
+
 	/** Cuántos píxeles de la pantalla mide una unidad. */
 	float escala() {
 		return this.escala;

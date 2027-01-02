@@ -1132,35 +1132,21 @@ enum Estacion {
 			return deLista(s) && !s.hasItem();
 		}
 	},
-	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO - 40, Creativo.BAJA) {
+	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO, Creativo.BAJA) {
 		@Override
-		Tinte cabecera(Recipiente r) {
-			return Creativo.color(Creativo.elegida(r));
+		int faldon() {
+			return Creativo.FALDON;
 		}
 
 		@Override
-		void adornar(Recipiente r, float desde, float hasta, float suelo) {
-			Creativo.adornar(r, desde, hasta, suelo);
+		boolean fondo(Recipiente r, float x, float y, float w, float h) {
+			Creativo.fondo(r, x, y, w, h);
+			return true;
 		}
 
 		@Override
-		String titulo(Recipiente r) {
-			return Creativo.nombre(Creativo.elegida(r));
-		}
-
-		@Override
-		ItemStack muestra(Recipiente r) {
-			return Creativo.elegida(r).getIconItem();
-		}
-
-		@Override
-		String frase(Recipiente r) {
-			return Creativo.frase(r);
-		}
-
-		@Override
-		int reserva(Recipiente r) {
-			return Creativo.reserva(r);
+		boolean fina() {
+			return true;
 		}
 
 		@Override
@@ -1181,11 +1167,6 @@ enum Estacion {
 		@Override
 		boolean rotulada() {
 			return false;
-		}
-
-		@Override
-		float corte(Recipiente r, float y) {
-			return r.mio() - (Creativo.inventario(r) ? 5.5F : 6.5F);
 		}
 
 		@Override
@@ -1605,13 +1586,19 @@ enum Estacion {
 		return this.tinte;
 	}
 
-	/** El de la cabecera, si no es el de la ventana. */
-	Tinte cabecera(Recipiente r) {
-		return r.tinte;
+	/** Lo que se alarga por abajo. */
+	int faldon() {
+		return 0;
 	}
 
-	/** Lo que se dibuja en la cabecera, entre las letras y el borde, sobre el suelo del paisaje. En unidades del pintor. */
-	void adornar(Recipiente r, float desde, float hasta, float suelo) {
+	/** Si sus líneas son más finas que las de las demás. */
+	boolean fina() {
+		return false;
+	}
+
+	/** Para la ventana que lleva otro reparto. @return si ya ha dibujado su fondo, en lugar del de todas */
+	boolean fondo(Recipiente r, float x, float y, float w, float h) {
+		return false;
 	}
 
 	String figura(Recipiente r) {
