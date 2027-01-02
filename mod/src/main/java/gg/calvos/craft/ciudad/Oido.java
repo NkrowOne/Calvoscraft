@@ -98,6 +98,17 @@ final class Oido {
 		TOCAN.values().forEach(o -> o.suena = o.juzga(tic));
 	}
 
+	/** Si alguien toca, en cualquier mundo. */
+	static boolean suenan() {
+		return !TOCAN.isEmpty();
+	}
+
+	/** Lo que toca ese jugador, o null si no suena nada. */
+	static Oido de(ServerPlayer j) {
+		Oido o = TOCAN.get(j.getUUID());
+		return o == null || o.suena == Suena.NADA ? null : o;
+	}
+
 	/** El que suena más cerca de ese sitio, o null. */
 	static Oido cerca(ServerLevel nivel, double x, double y, double z, double lejos) {
 		Oido el = null;
@@ -110,6 +121,10 @@ final class Oido {
 			}
 		}
 		return el;
+	}
+
+	boolean castanuelas() {
+		return this.timbre.clave().equals("castanuelas");
 	}
 
 	Suena suena() {

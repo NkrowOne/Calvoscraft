@@ -223,6 +223,7 @@ public final class Vecinos {
 		LUEGO.clear();
 		Bocadillo.limpiar();
 		Oido.limpiar();
+		Vacas.limpiar();
 		Charla.cargar(nivel.getServer());
 		Gson gson = new Gson();
 		JsonObject datos = Boceto.json("vecinos.json");
