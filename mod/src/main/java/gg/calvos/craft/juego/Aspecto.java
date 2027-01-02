@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
@@ -218,9 +219,32 @@ final class Aspecto {
 		return AvisosBedrock.campo(cuanto - (int) texto.chars().filter(c -> c == '%').count(), texto, detras);
 	}
 
-	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio y el precio. */
+	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio, si es el que se acaba de tocar y el precio. */
 	private static String campos(char papel, String precio) {
-		return papel + (precio.isEmpty() ? "." : "|") + campo(CIFRA, precio, true);
+		return papel + (precio.isEmpty() ? "." : "|") + SIN_FOCO + campo(CIFRA, precio, true);
+	}
+
+	// --- El botón que se acaba de tocar: ver Formularios.conFoco ------------------------------------------------------
+
+	/** Dónde va en los campos, lo que lleva y, en las listas que solo tienen texto, lo que se añade al final, que no se ve: TOCADO, en herramientas/ventanas_bedrock.py. */
+	private static final int FOCO = 2;
+	private static final char SIN_FOCO = '0', CON_FOCO = '9';
+	private static final String TOCADO = "§k§r";
+	private static final Set<String> SOLO_TEXTO = Set.of("listas", "cortas", "partes");
+
+	/** El botón que en la ventana nueva queda donde estaba ese. En una tienda, la ficha que se ve al abrir es la del artículo que se tenía elegido. */
+	static int mismoSitio(String titulo, int cual) {
+		int puesto = cual - PESTANAS, de = 2 + ACCIONES;
+		return titulo.startsWith("tienda:") && puesto >= de && puesto % de >= 2 ? PESTANAS + puesto % de : cual;
+	}
+
+	/** El mismo botón, marcado, o null si no conviene: en una lista que ha cambiado, o que vuelve a empezar por arriba, en ese puesto puede haber otra cosa. @param igual si dice lo mismo que el que se tocó */
+	static Boton conFoco(String titulo, int cual, Boton b, boolean igual) {
+		boolean suelta = SOLO_TEXTO.contains(titulo.substring(0, titulo.indexOf(':'))) && !b.texto().startsWith("~");
+		if (b == VACIO || (suelta || titulo.startsWith("fichas:")) && !igual) {
+			return null;
+		}
+		return new Boton(suelta ? b.texto() + TOCADO : b.texto().substring(0, FOCO) + CON_FOCO + b.texto().substring(FOCO + 1), b.imagen(), b.accion());
 	}
 
 	Aspecto pestana(String nombre, boolean esta, Runnable abrir) {
@@ -411,7 +435,7 @@ final class Aspecto {
 		// Las cifras van pegadas a la derecha, menos en el progreso, que están bajo la barra (y no pueden empezar por una cifra, o Bedrock no las escribe); el texto de un botón, en medio.
 		String cuenta = c.como == '|' && this.reparto == 'p' ? campo(CUENTA, "§r" + c.cuenta, false) : c.como == '|' || c.como == 'c' ? campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
 		String texto = (c.foto.isEmpty() ? "." : "|") + campo(FOTO, c.foto, false) + campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
-		this.puestos.add(new Boton("" + c.papel + c.como + campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
+		this.puestos.add(new Boton("" + c.papel + c.como + SIN_FOCO + campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
 		return this;
 	}
 

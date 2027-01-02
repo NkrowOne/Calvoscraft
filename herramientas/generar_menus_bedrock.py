@@ -261,7 +261,8 @@ def fila():
     return {
         "size": ["100%", "100% - 3px"], "anchor_from": "top_middle", "anchor_to": "top_middle", "$pressed_button_name": "button.form_button_click",
         "default_control": "default", "hover_control": "hover", "pressed_control": "pressed",
-        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+        # Como en ventanas_bedrock.tocar().
+        "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}, ventanas.vista(f"(not (({ventanas.B} - '{ventanas.TOCADO}') = {ventanas.B}))", "#default_focus_precedence", de="suyo")],
         "controls": [{"default": estado("fila")}, {"hover": estado("fila_encima")}, {"pressed": estado("fila_pulsada", 1)}],
     }
 
@@ -331,7 +332,7 @@ def aspecto():
         # Los que empiezan por «~» están en otro sitio de la ventana: aquí no se ven ni ocupan. Ver ventanas_bedrock.APARTE.
         # El dato no se llama como los demás: quien mirase el título desde fuera de la lista encontraría este.
         "calvos_fila": {"type": "stack_panel", "orientation": "vertical", "size": ["100%", "100%c"], "controls": [
-            {"suyo": ventanas.DEL_BOTON["dato"]}, {"fila": {"type": "panel", "size": ["100%", 40], "bindings": [ventanas.vista(f"(not ({ventanas.papel_} = '~'))", de="suyo")], "controls": [{"boton@common.button": fila()}]}}]},
+            {"suyo": ventanas.DEL_BOTON["dato"]}, {"fila": {"type": "panel", "size": ["100%", 40], "bindings": [ventanas.vista(f"(not ({ventanas.papel_} = '~'))", de="suyo")], "controls": [{"suyo": ventanas.DEL_BOTON["dato"]}, {"boton@common.button": fila()}]}}]},
         "custom_form_scrolling_content": {
             "controls": [
                 {"generated_form@server_form.generated_contents": {}},

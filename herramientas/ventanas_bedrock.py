@@ -26,9 +26,11 @@ PESTANAS, SALIDA, ARTICULOS, POR_ARTICULO, COLUMNAS = 8, 7, 48, 5, 4
 #: Las tarjetas de las demás listas, que llevan delante el botón de volver.
 SUELTAS, SUELTAS_POR_FILA = 50, 5
 VENTANAS = ("tienda", "perfil", "ruleta", "naipes", "fichas", "franja", "listas", "cortas", "partes")
-#: Lo que va delante de lo que se lee en un botón: su papel, si lleva precio («|» o «.») y el precio.
-PAPEL, HAY_PRECIO, PRECIO = 1, 1, 24
-BOTON = PAPEL + HAY_PRECIO + PRECIO
+#: Lo que va delante de lo que se lee en un botón: su papel, si lleva precio («|» o «.»), si es el que se acaba de tocar («9» o «0») y el precio.
+PAPEL, HAY_PRECIO, FOCO, PRECIO = 1, 1, 1, 24
+BOTON = PAPEL + HAY_PRECIO + FOCO + PRECIO
+#: Lo mismo, en las listas que solo llevan texto: no se ve. Lo escribe Formularios.java.
+TOCADO = "§k§r"
 #: En «Mi perfil», además: si lleva foto, cuál, el nombre y lo que va a la derecha. Lo que queda es la explicación.
 HAY_FOTO, FOTO, NOMBRADA, CUENTA = 1, 33, 40, 16
 #: Los paisajes de las cabeceras (herramientas/generar_escenas.py), con la letra con la que los pide juego/Aspecto.java.
@@ -64,7 +66,9 @@ reparto_ = primeros(REPARTO, sin(VENTANA + COLOR + HAY_SALDO + SALDO + PAISAJE, 
 titulo_ = sin(MARCA, T)
 papel_ = primeros(PAPEL, B)
 hay_precio_ = f"({primeros(HAY_PRECIO, sin(PAPEL, B))} = '|')"
-precio_ = primeros(PRECIO, sin(PAPEL + HAY_PRECIO, B))
+precio_ = primeros(PRECIO, sin(PAPEL + HAY_PRECIO + FOCO, B))
+#: Bedrock lee como un número un texto que lo parece.
+foco_ = primeros(FOCO, sin(PAPEL + HAY_PRECIO, B))
 como_ = primeros(HAY_PRECIO, sin(PAPEL, B))
 texto_ = sin(BOTON, B)
 hay_foto_ = f"({primeros(HAY_FOTO, sin(BOTON, B))} = '|')"
@@ -121,8 +125,11 @@ def dibujo(tam, **mas):
 
 
 def tocar(normal, encima, pulsado, **mas):
-    """Lo que se toca: solo el fondo cambia. Lo demás va encima, una vez."""
-    return {"$pressed_button_name": "button.form_button_click", "size": ["100%", "100%"], "layer": 2, "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}],
+    """
+    Lo que se toca: solo el fondo cambia. Lo demás va encima, una vez. Necesita al lado DEL_BOTON.
+    Cada toque trae otra ventana. Si el ratón no se ha movido, o si se juega con un mando, el siguiente va al botón con más preferencia: el que se acaba de tocar. Si no, iría al primero de todos.
+    """
+    return {"$pressed_button_name": "button.form_button_click", "size": ["100%", "100%"], "layer": 2, "bindings": [{"binding_type": "collection_details", "binding_collection_name": "form_buttons"}, vista(foco_, "#default_focus_precedence")],
         "default_control": "default", "hover_control": "hover", "pressed_control": "pressed",
         "controls": [{"default": imagen(normal)}, {"hover": imagen(encima)}, {"pressed": imagen(pulsado)}], **mas}
 
@@ -143,7 +150,7 @@ def si_hay(dentro, cuando=HAY, **mas):
 def boton_de_color():
     """Un botón de texto que cambia de color según su papel."""
     return si_hay([
-        *({f"fondo_{p}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(f"({papel_} = '{p}')")], "controls": [{"boton@common.button": tocar(d, d + "_encima", d + "_pulsado")}]}} for p, d in CLASES.items()),
+        *({f"fondo_{p}": {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(f"({papel_} = '{p}')")], "controls": [DEL_BOTON, {"boton@common.button": tocar(d, d + "_encima", d + "_pulsado")}]}} for p, d in CLASES.items()),
         {"claro": letra(texto_, BLANCO, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"(not ({papel_} = 'o'))")])},
         {"oscuro": letra(texto_, TINTA, max_size=["100% - 8px", 10], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 'o')")])},
     ])
@@ -198,7 +205,7 @@ def pestanas(cuantas):
 
 def pestana():
     return si_hay([
-        {"otra": {"type": "panel", "size": ["100% - 3px", "100%"], "bindings": [vista(f"(not ({papel_} = 's'))")], "controls": [{"boton@common.button": tocar("pestana", "pestana_encima", "pestana_pulsada")}]}},
+        {"otra": {"type": "panel", "size": ["100% - 3px", "100%"], "bindings": [vista(f"(not ({papel_} = 's'))")], "controls": [DEL_BOTON, {"boton@common.button": tocar("pestana", "pestana_encima", "pestana_pulsada")}]}},
         {"esta": imagen("enviar_oro", ("100% - 3px", "100%"), layer=2, bindings=[vista(f"({papel_} = 's')")])},
         {"claro": letra(texto_, BLANCO, 0.9, max_size=["100% - 8px", 9], bindings=[vista(texto_, "#text"), vista(f"(not ({papel_} = 's'))")])},
         {"oscuro": letra(texto_, TINTA, 0.9, max_size=["100% - 8px", 9], bindings=[vista(texto_, "#text"), vista(f"({papel_} = 's')")])},
@@ -241,7 +248,7 @@ def articulo():
     return {"type": "panel", "size": ["100%", "100%"], "layer": 1, "controls": [
         DEL_BOTON,
         {"directo": {"type": "panel", "size": ["100% - 3px", "100% - 3px"], "bindings": [vista(f"({papel_} = 'd')")], "layer": 3, "controls": [
-            {"boton@common.button": tocar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")}]}},
+            DEL_BOTON, {"boton@common.button": tocar("casilla_directa", "casilla_directa_encima", "casilla_directa_encima")}]}},
         {"dibujo": dibujo(28, **en("top_middle", 0, 4))},
         {"nombre": letra(texto_, BLANCO, 0.75, **en("top_middle", 0, 34), size=["100% - 8px", "default"], max_size=["100% - 8px", 24], text_alignment="center")},
         *etiqueta("a", "etiqueta", ORO), *etiqueta("r", "etiqueta", [0.95, 0.60, 0.60]), *etiqueta("t", "etiqueta_tuyo", BLANCO), *etiqueta("x", "etiqueta", SUAVE),
@@ -371,7 +378,7 @@ def perfil():
     for k, c in enumerate(SOLAPAS):
         vivas = [c, DE_FUERA] if k == 3 else [c]
         solapas[f"calvos_solapa_{k}"] = si_hay([
-            {"otra": {"type": "panel", "size": ["100% - 3px", 17], **en("top_middle", 0, 2), "bindings": [vista(f"(not {es('s')})")], "controls": [{"boton@common.button": tocar(f"solapa_{c}", f"solapa_{c}_encima", f"solapa_{c}_pulsada")}]}},
+            {"otra": {"type": "panel", "size": ["100% - 3px", 17], **en("top_middle", 0, 2), "bindings": [vista(f"(not {es('s')})")], "controls": [DEL_BOTON, {"boton@common.button": tocar(f"solapa_{c}", f"solapa_{c}_encima", f"solapa_{c}_pulsada")}]}},
             {"esta": {"type": "panel", "size": ["100% - 1px", 21], **en("top_middle", 0, 0), "layer": 2, "bindings": [vista(es("s"))], "controls": [LEE_TITULO, *(
                 {f"viva_{v.lower()}": imagen(f"viva_{v}", visible=False, bindings=[vista(f"({color_} = '{en_letras(v)}')", de="leido")])} for v in dict.fromkeys(vivas))]}},
             {"claro": letra(texto_, BLANCO, 0.9, max_size=["100% - 8px", 9], **en("center", 0, 0), bindings=[vista(texto_, "#text"), vista(f"(not {es('s')})")])},
