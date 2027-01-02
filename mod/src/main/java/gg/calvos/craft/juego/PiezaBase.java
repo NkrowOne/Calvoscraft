@@ -1,12 +1,14 @@
 package gg.calvos.craft.juego;
 
 import com.mojang.math.Axis;
+import com.mojang.math.Transformation;
 import eu.pb4.polymer.core.api.block.PolymerBlock;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
 import eu.pb4.polymer.virtualentity.api.ElementHolder;
 import eu.pb4.polymer.virtualentity.api.elements.ItemDisplayElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Maqueta;
 import gg.calvos.craft.ciudad.Plano;
@@ -19,6 +21,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -26,17 +29,20 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Brightness;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
@@ -45,6 +51,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -60,6 +67,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** El atril con el escudo y la torreta: los bloques del mundo y cómo se elige su sitio. Lo que vale es lo que apunta {@link Bases}; los bloques solo lo enseñan. */
 public final class PiezaBase extends Block implements PolymerBlock, BlockWithElementHolder {
@@ -70,8 +78,25 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final int CALLADO = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 	/** Dónde gira la ballesta, desde el suelo de la torreta. */
 	static final double EJE = 14 / 16.0;
+	/** Dónde gira la cabeza del Centinela, desde el suelo. La misma altura que en herramientas/esculpir_centinela.py. */
+	private static final double EJE_CABEZA = 17.5 / 16;
+	/** La cabeza da un cuarto de vuelta en esos tics, sin parar; en Bedrock la gira el propio juego, al mismo ritmo (VIVAS, en generar_bedrock.py). A quien vigila lo sigue cada pocos tics. */
+	private static final int CUARTO = 40, SIGUE = 4, LO_PIERDE = 20, LO_OBSERVA = 60;
+	private static final float INCLINA = 14;
 	private static final float APARATO = 0.55F;
 	private static final DustParticleOptions LINEA = new DustParticleOptions(0x5AB4FF, 1.6F);
+	/** A qué distancia recibe el Centinela a quien se acerca, desde cuál lo vigila y a partir de cuál lo da por ido, cuánto tarda en poder sonar otra vez y cuánto mira a los de la base, con el momento en que asiente. */
+	private static final double CERCA = 6, LEJOS = 10;
+	private static final int SILENCIO = 60 * 20, LO_SALUDA = 50, ASIENTE = 12, LEVANTA = 20;
+	private static final float VOLUMEN_SALUDO = 0.7F, VOLUMEN_ALARMA = 0.75F, VOLUMEN_OBSERVA = 0.55F;
+	/** Hasta dónde oyen la alarma los de la base. La misma cifra que en herramientas/generar_sonidos_base.py. */
+	private static final int OYEN = 16;
+	private static final SoundEvent ALARMA = sonido("base.alarma"), OBSERVA = sonido("base.observa"), SALUDO = sonido("base.saludo");
+	/** Lo que tarda en repetirse el aviso a quien intenta construir en una base que no es suya. */
+	private static final int OTRA_VEZ = 30;
+	/** Cuánto sigue la exclamación después de sonar la alarma o el enfoque, y en qué tics late: con las notas altas de la alarma. El ojo parpadea cada tantos tics. */
+	private static final int PITA = 56, PITA_OBSERVA = 30, PARPADEA = 64;
+	private static final List<Integer> LATE = List.of(6, 23);
 	private static PiezaBase bloque;
 
 	/** Los nombres están escritos en el mundo: no cambiarlos. */
@@ -119,6 +144,193 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static final Map<UUID, Mirando> MIRANDO = new HashMap<>();
+	/** Quien está junto a un Centinela: cuándo sonó por última vez y si ya se ha alejado. */
+	private static final class Saludo {
+		final Bases.Base base;
+		int sono;
+		boolean fuera = true;
+
+		Saludo(Bases.Base base, int sono) {
+			this.base = base;
+			this.sono = sono;
+		}
+	}
+
+	private static final Map<UUID, Saludo> SALUDOS = new HashMap<>();
+
+	/** Cuándo ha intentado construir cada uno por última vez en una base que no es suya. */
+	private static final Map<UUID, Integer> OBSERVADOS = new HashMap<>();
+
+	/** Lo que el Centinela enseña sobre la cabeza, de una en una: vigila a un extraño, da la alarma, reconoce a alguien de la base o lo han pirateado. */
+	private enum Senal {
+		OJO("base/atril_ojo"), ALARMA("base/atril_aviso"), AMIGO("base/atril_amigo"), PIRATEADO("base/atril_pirateado");
+
+		final String modelo;
+
+		Senal(String modelo) {
+			this.modelo = modelo;
+		}
+	}
+
+	/** La señal de un Centinela: salta al salir y al cambiar, y se recoge al terminar. */
+	private static final class Aviso {
+		/** El tamaño, y la altura de su centro desde el suelo y desde su punta: crece y gira alrededor de él, así que se ve entera de cerca y desde arriba. */
+		private static final float ESCALA = 0.85F, CENTRO = 2.4F, MEDIA = 6.2F / 16;
+		/** Un poco echada hacia atrás: así le da la luz de arriba, que es la que aclara los objetos. */
+		private static final Quaternionf POSTURA = new Quaternionf().rotateX((float) Math.toRadians(-15));
+		final Maqueta figura;
+		final Vec3 donde;
+		Senal cual;
+		int desde;
+		/** El tic en el que se recoge. */
+		int hasta = Integer.MAX_VALUE;
+
+		Aviso(ServerLevel nivel, BlockPos p, Senal cual, float rumbo, int desde) {
+			this.donde = Vec3.atBottomCenterOf(p).add(0, CENTRO, 0);
+			this.cual = cual;
+			this.figura = new Maqueta(nivel, cual.modelo, cual.modelo, this.donde, rumbo, 0, forma(0.01F, 0.01F), SIGUE).encendida().deCara().enBedrock(-MEDIA, 0);
+			this.figura.ir(this.donde, rumbo, 0);
+			this.desde = desde;
+		}
+
+		private static Transformation forma(float ancho, float alto) {
+			Vector3f centro = new Vector3f(0, -MEDIA * alto, 0).rotate(POSTURA);
+			return Maqueta.forma(centro.x, centro.y, centro.z, POSTURA, ancho, alto, ancho);
+		}
+
+		private void crece(float cuanto, int tics) {
+			this.figura.forma(forma(ESCALA * cuanto, ESCALA * cuanto), tics);
+		}
+
+		void ensena(Senal otra, int t) {
+			this.hasta = Integer.MAX_VALUE;
+			if (otra != this.cual) {
+				this.cual = otra;
+				this.figura.modelo(otra.modelo, otra.modelo);
+				this.crece(0.4F, 0);
+				this.desde = t;
+			}
+		}
+
+		/** @return si ha terminado */
+		boolean tick(int t) {
+			int va = t - this.desde;
+			if (t >= this.hasta) {
+				this.crece(0.01F, 3);
+				if (t >= this.hasta + 3) {
+					this.figura.quitar();
+					return true;
+				}
+			} else if (va == 1) {
+				this.crece(1.2F, 3);
+			} else if (va == 4) {
+				this.crece(1, 3);
+			} else if (this.cual == Senal.ALARMA && LATE.contains(va)) {
+				this.crece(1.15F, 2);
+			} else if (this.cual == Senal.ALARMA && LATE.contains(va - 3)) {
+				this.crece(1, 3);
+			} else if (this.cual == Senal.OJO && va % PARPADEA == PARPADEA - 6) {
+				this.figura.forma(forma(ESCALA, ESCALA * 0.12F), 2);
+			} else if (this.cual == Senal.OJO && va % PARPADEA == PARPADEA - 3) {
+				this.crece(1, 3);
+			}
+			return this.figura.perdida();
+		}
+	}
+
+	/** La cabeza de un Centinela y la luz de su foco, en Java y en Bedrock. */
+	private static final class Cabeza {
+		ItemDisplayElement java, haz;
+		FigurasBedrock.Ancla bedrock, hazBedrock;
+		Aviso aviso;
+		float rumbo, puesto, inclinado;
+		int gira, hasta, saluda, pita;
+		UUID mira;
+		/** El foco, en rojo: ya ha dado la alarma por quien tiene delante. */
+		boolean alerta;
+		/** Quien tiene delante es de la base. */
+		boolean amigo;
+
+		void vestir(boolean rota) {
+			if (this.java != null) {
+				this.java.setItem(centinela(rota ? "atril_cabeza_rota" : this.alerta ? "atril_cabeza_alerta" : "atril_cabeza"));
+				this.haz.setItem(rota ? ItemStack.EMPTY : centinela(this.alerta ? "atril_haz_alerta_cristal" : "atril_haz_cristal"));
+			}
+			if (this.bedrock != null) {
+				this.bedrock.con("cual", FigurasBedrock.obra("base/" + (rota ? "atril_cabeza_rota" : this.alerta ? "atril_cabeza_alerta" : "atril_cabeza")));
+				this.hazBedrock.con("cual", rota ? 0 : FigurasBedrock.obra("base/" + (this.alerta ? "atril_haz_alerta_cristal" : "atril_haz_cristal")));
+			}
+		}
+
+		void girar(float cabeceo, int tics) {
+			if (Math.abs(Mth.wrapDegrees(this.rumbo - this.puesto)) < 0.5F && Math.abs(cabeceo - this.inclinado) < 0.5F) {
+				return; // Sin cambios, el cliente repetiría el último giro desde el principio.
+			}
+			this.puesto = this.rumbo;
+			this.inclinado = cabeceo;
+			if (this.java != null) {
+				for (ItemDisplayElement e : List.of(this.java, this.haz)) {
+					e.setInterpolationDuration(tics);
+					e.setLeftRotation(giro(this.rumbo, cabeceo));
+					e.startInterpolation();
+				}
+			}
+			if (this.bedrock != null) {
+				this.bedrock.con("giro", Mth.wrapDegrees(this.rumbo));
+				this.hazBedrock.con("giro", Mth.wrapDegrees(this.rumbo));
+			}
+			if (this.aviso != null) {
+				this.aviso.figura.ir(this.aviso.donde, this.rumbo, 0); // En Bedrock no se vuelve sola hacia quien la mira.
+			}
+		}
+
+		/** Por encima de la cabeza, si no hay techo: a través de él delataría dónde está. */
+		void senalar(ServerLevel nivel, BlockPos p, int t) {
+			Senal toca = pirateado(p) ? Senal.PIRATEADO : this.mira == null ? null : this.amigo ? Senal.AMIGO : t < this.pita ? Senal.ALARMA : Senal.OJO;
+			if (toca != null && !nivel.getBlockState(p.above(2)).isAir()) {
+				toca = null;
+			}
+			if (toca != null && this.aviso == null) {
+				this.aviso = new Aviso(nivel, p, toca, this.rumbo, t);
+			} else if (toca != null) {
+				this.aviso.ensena(toca, t);
+			} else if (this.aviso != null && this.aviso.hasta > t) {
+				this.aviso.hasta = Math.min(this.aviso.hasta, t);
+			}
+			if (this.aviso != null && this.aviso.tick(t)) {
+				this.aviso = null;
+			}
+		}
+
+		/** Da la alarma durante esos tics. */
+		void alertar(int t, int tics) {
+			this.pita = t + tics;
+			if (this.aviso != null && this.aviso.cual == Senal.ALARMA) {
+				this.aviso.desde = t;
+			}
+			if (!this.alerta) {
+				this.alerta = true;
+				this.vestir(false);
+			}
+		}
+
+		void quitar() {
+			if (this.aviso != null) {
+				this.aviso.figura.quitar();
+				this.aviso = null;
+			}
+			this.sinBedrock();
+		}
+
+		void sinBedrock() {
+			if (this.bedrock != null) {
+				this.bedrock.discard();
+				this.hazBedrock.discard();
+			}
+		}
+	}
+
+	private static final Map<BlockPos, Cabeza> CABEZAS = new HashMap<>();
 	/** Cuándo ha colocado algo cada uno: el dedo que sigue puesto no debe abrir además su menú. */
 	private static final Map<UUID, Integer> ULTIMO = new HashMap<>();
 	/** Las ballestas que hay a la vista, para girarlas. */
@@ -202,6 +414,19 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		h.addElement(e);
 		if (atril) {
 			ATRILES.put(pos.immutable(), e);
+			Cabeza c = CABEZAS.computeIfAbsent(pos.immutable(), k -> new Cabeza());
+			c.java = new ItemDisplayElement();
+			c.haz = new ItemDisplayElement();
+			c.haz.setBrightness(new Brightness(15, 15));
+			c.gira = 0;
+			c.rumbo = c.puesto = estado.getValue(MIRA).toYRot();
+			c.inclinado = 0;
+			for (ItemDisplayElement una : List.of(c.java, c.haz)) {
+				una.setOffset(new Vec3(0, EJE_CABEZA - 0.5, 0));
+				una.setLeftRotation(giro(c.rumbo, 0));
+				h.addElement(una);
+			}
+			c.vestir(pirateado(pos));
 		} else {
 			ItemDisplayElement ballesta = new ItemDisplayElement(modelo("ballesta", "Torreta"));
 			ballesta.setOffset(new Vec3(0, EJE - 0.5, 0));
@@ -223,7 +448,11 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	}
 
 	private static ItemStack atril(BlockPos p) {
-		return modelo(pirateado(p) ? "atril_roto" : "atril", "Centinela");
+		return centinela(pirateado(p) ? "atril_roto" : "atril");
+	}
+
+	private static ItemStack centinela(String parte) {
+		return modelo(parte, "Centinela");
 	}
 
 	/** Al empezar o terminar un asalto: enciende o apaga el escudo. */
@@ -236,6 +465,15 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		FigurasBedrock.Ancla a = EN_BEDROCK.get(p);
 		if (a != null) {
 			a.con("cual", FigurasBedrock.obra("base/" + (pirateado(p) ? "atril_roto" : "atril")));
+		}
+		Cabeza c = CABEZAS.get(p);
+		if (c != null) {
+			c.mira = null;
+			c.alerta = false;
+			c.gira = 0;
+			c.rumbo = b.mira.toYRot();
+			c.vestir(pirateado(p));
+			c.girar(0, SIGUE);
 		}
 		Vec3 v = escudo(b);
 		if (pirateado(p)) {
@@ -252,6 +490,149 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** El centro del escudo. */
 	private static Vec3 escudo(Bases.Base b) {
 		return Vec3.atBottomCenterOf(b.sitio()).add(b.mira.getStepX() * 0.15, 1, b.mira.getStepZ() * 0.15);
+	}
+
+	/** La cabeza da vueltas mientras no haya nadie a quien vigilar; si lo hay, lo sigue con la mirada. */
+	private static void vigilar(ServerLevel nivel, BlockPos p, Cabeza c, int t) {
+		if (pirateado(p)) {
+			return;
+		}
+		ServerPlayer j = c.mira != null && t < c.hasta ? nivel.getServer().getPlayerList().getPlayer(c.mira) : null;
+		boolean sigue = j != null && j.level() == nivel && j.isAlive();
+		if (!sigue && c.mira != null) {
+			c.mira = null;
+			c.gira = 0;
+			if (c.alerta) {
+				c.alerta = false;
+				c.vestir(false);
+			}
+		}
+		if (sigue) {
+			if (t % SIGUE == 0) {
+				Vec3 d = j.getEyePosition().subtract(Vec3.atBottomCenterOf(p).add(0, EJE_CABEZA + 5.3 / 16, 0));
+				c.rumbo = (float) Math.toDegrees(Math.atan2(-d.x, d.z));
+				boolean asiente = c.amigo && t - c.saluda >= ASIENTE && t - c.saluda < LEVANTA;
+				c.girar(asiente ? INCLINA : Mth.clamp((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())), -INCLINA, INCLINA / 2), SIGUE);
+			}
+		} else if (t >= c.gira) {
+			c.gira = t + CUARTO;
+			c.rumbo = Mth.wrapDegrees(c.rumbo + 90);
+			if (c.java != null) {
+				c.girar(0, CUARTO);
+			}
+		}
+	}
+
+	/** El Centinela se vuelve hacia él durante esos tics. Un extraño va antes que alguien de la base, y, de dos extraños, el que está más cerca. */
+	private static void fijar(ServerPlayer j, Bases.Base b, int t, int tics, boolean amigo) {
+		Cabeza c = CABEZAS.get(b.sitio());
+		if (c == null || Pirateo.abierta(b)) {
+			return;
+		}
+		if (c.mira != null && t < c.hasta && !c.mira.equals(j.getUUID()) && !c.amigo) {
+			ServerPlayer otro = CalvosCraft.servidor().getPlayerList().getPlayer(c.mira);
+			if (amigo || otro != null && otro.level() == j.level() && otro.position().distanceToSqr(escudo(b)) < j.position().distanceToSqr(escudo(b))) {
+				return;
+			}
+		}
+		c.hasta = Math.max(j.getUUID().equals(c.mira) ? c.hasta : 0, t + tics);
+		c.mira = j.getUUID();
+		c.amigo = amigo;
+		c.saluda = t;
+	}
+
+	private static void alertar(Bases.Base b, int t, int tics) {
+		Cabeza c = CABEZAS.get(b.sitio());
+		if (c != null && !Pirateo.abierta(b)) {
+			c.alertar(t, tics);
+		}
+	}
+
+	/** Ha intentado construir en una base que no es suya: el Centinela se vuelve hacia él, se oye cómo lo enfoca y sale la exclamación. Suena en el hueco, no en el Centinela, para no decirle dónde está. */
+	static void observar(ServerPlayer j, Bases.Base b, BlockPos p) {
+		int t = CalvosCraft.servidor().getTickCount();
+		Integer antes = OBSERVADOS.get(j.getUUID());
+		if (Pirateo.abierta(b) || antes != null && t - antes < OTRA_VEZ) {
+			return;
+		}
+		OBSERVADOS.put(j.getUUID(), t);
+		// Le llega el bloque que ha tocado: suena en el hueco donde quería poner el suyo.
+		Vec3 hueco = Vec3.atBottomCenterOf(j.pick(j.blockInteractionRange(), 1, false) instanceof BlockHitResult m && m.getType() == HitResult.Type.BLOCK ? sitio(j.level(), m) : p);
+		fijar(j, b, t, LO_OBSERVA, false);
+		alertar(b, t, PITA_OBSERVA);
+		suena(j, OBSERVA, SoundEvents.SPYGLASS_USE, hueco, VOLUMEN_OBSERVA);
+	}
+
+	/** Al acercarse a un Centinela activo: a su dueño y a sus amigos los mira, asiente y se oye un arpa; a los demás los vigila desde LEJOS, con un ojo encima, y a CERCA da la alarma. Solo lo nota quien lo tiene a la vista: detrás de una pared no lo delata. */
+	private static void saludar(ServerPlayer j, int t) {
+		Saludo a = SALUDOS.get(j.getUUID());
+		Bases.Base b = j.level().dimension() == Level.OVERWORLD && !j.isSpectator() ? Bases.en(j.level(), j.getBlockX(), j.getBlockZ()) : null;
+		if (a != null && a.base != b) {
+			a.fuera = true;
+			if (t - a.sono >= SILENCIO) {
+				SALUDOS.remove(j.getUUID());
+			}
+		}
+		if (b == null || !Sesion.iniciada(j)) {
+			return;
+		}
+		Vec3 v = escudo(b);
+		double lejos = j.position().distanceTo(v);
+		if (a != null && a.base == b && lejos > LEJOS) {
+			a.fuera = true;
+		}
+		if (lejos > LEJOS || t % BORDE_CADA != 0 || Pirateo.abierta(b) || !aLaVista(j, b, v)) {
+			return;
+		}
+		boolean amigo = Bases.visita(b, j);
+		if (!amigo) {
+			fijar(j, b, t, LO_PIERDE, false);
+		}
+		if (a == null || a.base != b || a.fuera) {
+			if (lejos > CERCA) {
+				return;
+			}
+			if (a == null || a.base != b) {
+				SALUDOS.put(j.getUUID(), a = new Saludo(b, t - SILENCIO));
+			}
+			a.fuera = false;
+			if (amigo) {
+				fijar(j, b, t, LO_SALUDA, true);
+			}
+			if (t - a.sono >= SILENCIO) {
+				a.sono = t;
+				if (amigo) {
+					suena(j, SALUDO, SoundEvents.AMETHYST_BLOCK_RESONATE, v, VOLUMEN_SALUDO);
+				} else {
+					alarma(j, b, v);
+					alertar(b, t, PITA);
+				}
+			}
+		}
+	}
+
+	/** La oyen quien se acerca y los de la base que están al lado. */
+	private static void alarma(ServerPlayer intruso, Bases.Base b, Vec3 v) {
+		for (ServerPlayer j : intruso.level().players()) {
+			if (j == intruso || Bases.visita(b, j) && j.position().distanceTo(v) <= OYEN) {
+				suena(j, ALARMA, SoundEvents.BELL_BLOCK, v, VOLUMEN_ALARMA);
+			}
+		}
+	}
+
+	private static SoundEvent sonido(String clave) {
+		return SoundEvent.createFixedRangeEvent(Identifier.fromNamespaceAndPath(CalvosCraft.ID, clave), OYEN);
+	}
+
+	/** Solo lo oye él. @param normal el de Minecraft, para quien juega en Java sin los gráficos */
+	private static void suena(ServerPlayer j, SoundEvent cual, SoundEvent normal, Vec3 v, float volumen) {
+		Holder<SoundEvent> s = PaqueteRecursos.tiene(j) || Bedrock.es(j) ? Holder.direct(cual) : BuiltInRegistries.SOUND_EVENT.wrapAsHolder(normal);
+		j.connection.send(new ClientboundSoundPacket(s, SoundSource.BLOCKS, v.x, v.y, v.z, volumen, 1, 0));
+	}
+
+	private static boolean aLaVista(ServerPlayer j, Bases.Base b, Vec3 v) {
+		BlockHitResult golpe = j.level().clip(new ClipContext(j.getEyePosition(), v, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, j));
+		return golpe.getType() == HitResult.Type.MISS || golpe.getBlockPos().equals(b.sitio()) || golpe.getBlockPos().equals(b.sitio().above());
 	}
 
 	/** El aparato pirata, abierto en el suelo junto al Centinela y vuelto hacia quien lo usa, o null si no cabe. Lo que mide, como en herramientas/esculpir_pirata.py. */
@@ -327,6 +708,17 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		}
 		Vec3 suelo = Vec3.atBottomCenterOf(p);
 		figura(nivel, p, suelo, pirateado(p) ? "atril_roto" : cual.clave, mira);
+		if (cual == Cual.ATRIL) {
+			Cabeza c = CABEZAS.computeIfAbsent(p.immutable(), k -> new Cabeza());
+			if (c.bedrock == null || c.bedrock.isRemoved() || c.hazBedrock.isRemoved()) {
+				c.sinBedrock();
+				c.bedrock = new FigurasBedrock.Ancla(nivel, "obra").con("giro", mira.toYRot());
+				c.hazBedrock = new FigurasBedrock.Ancla(nivel, "obra").con("giro", mira.toYRot());
+				c.vestir(pirateado(p));
+				c.bedrock.poner(suelo.x, suelo.y + EJE_CABEZA, suelo.z);
+				c.hazBedrock.poner(suelo.x, suelo.y + EJE_CABEZA, suelo.z);
+			}
+		}
 		if (cual == Cual.TORRETA) {
 			figura(nivel, p.above(), suelo.add(0, EJE, 0), "ballesta", mira);
 		}
@@ -342,6 +734,10 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	static void borrar(ServerLevel nivel, BlockPos pos) {
 		BALLESTAS.remove(pos);
 		ATRILES.remove(pos);
+		Cabeza c = CABEZAS.remove(pos);
+		if (c != null) {
+			c.quitar();
+		}
 		sinFigura(pos);
 		sinFigura(pos.above());
 		if (!nivel.isLoaded(pos)) {
@@ -407,6 +803,8 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		soltar(id);
 		ObjetoBase.salir(id);
 		MIRANDO.remove(id);
+		SALUDOS.remove(id);
+		OBSERVADOS.remove(id);
 		ULTIMO.remove(id);
 	}
 
@@ -436,10 +834,6 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 		if (t % 20 == 0) {
 			for (Bases.Base b : Bases.todas()) {
 				reponer(nivel, b.sitio(), Cual.ATRIL, b.mira);
-				if (t % 40 == 0 && nivel.isPositionEntityTicking(b.sitio()) && !Pirateo.abierta(b)) {
-					Vec3 v = escudo(b); // Un destello: solo se ve de cerca, para no delatar dónde está.
-					nivel.sendParticles(ParticleTypes.WAX_OFF, v.x, v.y, v.z, 1, 0.3, 0.35, 0.3, 0);
-				}
 				b.torretas.forEach(x -> reponer(nivel, x.sitio(), Cual.TORRETA, x.mira));
 			}
 			EN_BEDROCK.values().removeIf(Entity::isRemoved);
@@ -454,11 +848,22 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 				return false;
 			});
 		}
+		CABEZAS.forEach((p, c) -> {
+			if (nivel.isPositionEntityTicking(p)) {
+				c.senalar(nivel, p, t);
+			}
+		});
 		if (t % CADA != 0) {
 			return;
 		}
+		CABEZAS.forEach((p, c) -> {
+			if (nivel.isPositionEntityTicking(p)) {
+				vigilar(nivel, p, c, t);
+			}
+		});
 		ELIGIENDO.keySet().stream().filter(id -> s.getPlayerList().getPlayer(id) == null).toList().forEach(PiezaBase::soltar);
 		for (ServerPlayer j : s.getPlayerList().getPlayers()) {
+			saludar(j, t);
 			Cual cual = j.level() == nivel && !Plano.enCiudad(j.getBlockX(), j.getBlockZ()) ? ObjetoBase.enMano(j) : null;
 			Eligiendo e = ELIGIENDO.get(j.getUUID());
 			if (e != null && e.cual != cual) {
@@ -486,7 +891,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			}
 			if (e.muestra.isEmpty()) {
 				UUID id = j.getUUID();
-				for (String modelo : e.cual == Cual.ATRIL ? List.of("atril") : List.of("torreta", "ballesta")) {
+				for (String modelo : e.cual == Cual.ATRIL ? List.of("atril", "atril_cabeza") : List.of("torreta", "ballesta")) {
 					Entity una = Bedrock.es(j) ? new FigurasBedrock.Ancla(j.level(), "obra", x -> x.getUUID().equals(id)).con("cual", FigurasBedrock.obra("base/" + modelo)) : new Muestra(j.level(), id, modelo);
 					una.setPos(Vec3.atBottomCenterOf(p));
 					Vida.pasajera(j.level(), una);
@@ -496,7 +901,7 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 			float rumbo = j.getDirection().getOpposite().toYRot();
 			for (int i = 0; i < e.muestra.size(); i++) {
 				Entity una = e.muestra.get(i);
-				Vec3 donde = Vec3.atBottomCenterOf(p).add(0, i * EJE, 0);
+				Vec3 donde = Vec3.atBottomCenterOf(p).add(0, i * (e.cual == Cual.ATRIL ? EJE_CABEZA : EJE), 0);
 				if (una instanceof FigurasBedrock.Ancla a) {
 					a.mover(donde.x, donde.y, donde.z);
 					a.con("giro", rumbo);

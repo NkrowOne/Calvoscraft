@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Dibuja el atril con el escudo que protege una base del mundo libre, y sus torretas.
+"""Dibuja las torretas de las bases del mundo libre y los iconos de todo lo de las bases.
 
   python3 generar_atril.py
 
-El escudo va apoyado en el atril y mira al norte. La versión de Bedrock sale de este mismo modelo, con generar_bedrock.py.
+El Centinela lo hace antes esculpir_centinela.py. La versión de Bedrock sale de este mismo modelo, con generar_bedrock.py.
 """
 import json
 import math
@@ -11,25 +11,15 @@ import math
 import numpy as np
 from PIL import Image
 
+import esculpir_centinela
 from modelador import RES, Modelo, azar, liso, mezcla, por
 from retrato_ivy import Foto
 
 PIZARRA, PIZARRA2 = (74, 76, 86), (54, 56, 66)
 COBRE, COBRE2 = (214, 122, 84), (158, 80, 54)
 ROBLE, ROBLE2 = (92, 62, 36), (62, 41, 24)
-ORO, ORO2, ORO3 = (250, 204, 84), (196, 138, 40), (255, 236, 160)
-AZUL, AZUL2, AZUL3 = (43, 92, 158), (28, 63, 117), (74, 132, 206)  # el azul marino de los menús
-
-INCLINA = 14  # grados que se echa atrás el escudo
-CAIDO = 11  # y lo que se tuerce cuando lo han pirateado
-PIE = (0, 8.4, -2.6)  # donde apoya, y alrededor de donde se inclina
-BAJO, ALTO, MEDIO = 8.4, 23.6, 6.5  # del pico al borde de arriba, y la mitad del ancho
-
-
-def ancho(y):
-    """La mitad del ancho del escudo a esa altura: recto arriba y en punta abajo."""
-    t = (y - BAJO) / (ALTO - BAJO)
-    return MEDIO if t > 0.6 else MEDIO * math.sin(t / 0.6 * math.pi / 2) ** 0.72
+ORO, ORO2 = (250, 204, 84), (196, 138, 40)
+AZUL = (43, 92, 158)  # el azul marino de los menús
 
 
 def metal(claro, oscuro):
@@ -50,85 +40,6 @@ def losa(p):
     junta = p.cara in ("up", "down") and (p.i % 14 == 13 or p.j % 14 == 13)
     c = PIZARRA2 if junta else mezcla(PIZARRA, PIZARRA2, 0.5 * azar(p.cara, p.i // 2, p.j // 2))
     return por(c, 1.12 if p.cara != "up" and p.j == 0 else 1)
-
-
-def canto(p):
-    """El marco dorado, con la luz arriba a la izquierda."""
-    if p.cara == "south":
-        return madera(p)
-    if p.cara != "north":
-        return por(ORO2, 0.92 + 0.12 * azar(p.cara, p.i, p.j))
-    return mezcla(ORO3, ORO2, 0.2 + 0.4 * (p.x + MEDIO) / (2 * MEDIO) + 0.4 * (ALTO - p.y) / (ALTO - BAJO))
-
-
-def campo(p):
-    """Azul partido en dos mitades, con un filo claro en el centro."""
-    if p.cara != "north":
-        return AZUL2
-    c = AZUL if p.x < 0 else AZUL2
-    c = mezcla(c, AZUL3, max(0, (p.y - BAJO) / (ALTO - BAJO) - 0.45) * 0.6)
-    return por(c, 0.97 + 0.06 * azar(p.i, p.j, p.x > 0))
-
-
-def quemado(pinta):
-    """Sin color ni brillo, con hollín."""
-    def f(p):
-        c = pinta(p) if callable(pinta) else pinta
-        g = sum(c) / 3
-        return por(mezcla(c, (g, g, g), 0.7), 0.3 + 0.25 * azar(p.cara, p.i // 2, p.j // 2))
-    return f
-
-
-def escudo(m, roto=False):
-    """Activo, brilla un poco. Pirateado, se queda apagado y torcido."""
-    def pieza(x0, y0, z0, x1, y1, z1, pinta, luz=8):
-        m.caja(x0, y0, z0, x1, y1, z1, quemado(pinta) if roto else pinta, (INCLINA, 0, CAIDO if roto else 0), PIE, luz=0 if roto else luz)
-
-    def silueta(encoge, z0, z1, pinta):
-        """Filas de medio píxel; las que miden lo mismo van en una sola caja."""
-        filas, y = [], BAJO + encoge * 1.5
-        while y < ALTO - encoge - 0.01:
-            w = round((ancho(min(ALTO, y + 0.25)) - encoge) * 2) / 2
-            if w > 0:
-                if filas and filas[-1][2] == w:
-                    filas[-1][1] = min(y + 0.5, ALTO - encoge)
-                else:
-                    filas.append([y, min(y + 0.5, ALTO - encoge), w])
-            y += 0.5
-        for y0, y1, w in filas:
-            pieza(-w, y0, z0, w, y1, z1, pinta)
-
-    z = PIE[2]
-    silueta(0, z - 1, z, canto)
-    silueta(1.2, z - 1.6, z - 0.95, campo)
-    # La corona de CalvosCraft, en relieve.
-    f = z - 1.6
-    pieza(-3.5, 15, f - 0.6, 3.5, 16.5, f, metal(ORO, ORO2), luz=13)
-    for x, w, alto in ((-3.5, 1.5, 19), (-0.75, 1.5, 20), (2, 1.5, 19)):
-        pieza(x, 16.5, f - 0.6, x + w, alto, f, metal(ORO, ORO2), luz=13)
-    pieza(-2, 16.5, f - 0.45, 2, 17.5, f, metal(ORO, ORO2), luz=13)
-    pieza(-0.5, 15.25, f - 0.85, 0.5, 16.25, f - 0.6, (226, 74, 92), luz=13)
-
-
-def atril(roto=False):
-    m = Modelo("atril_roto" if roto else "atril", (0, 0, 0), detalle=2)
-    m.caja(-7, 0, -7, 7, 2, 7, losa)
-    m.caja(-5.5, 2, -5.5, 5.5, 3.5, 5.5, liso(PIZARRA2, 0.06, 1.12))
-    for x in (-7.25, 5.25):
-        for z in (-7.25, 5.25):
-            m.caja(x, 0, z, x + 2, 2.4, z + 2, metal(COBRE, COBRE2))
-    # El pie.
-    m.caja(-2, 3.5, -1, 2, 13, 3, madera)
-    m.caja(-2.6, 3.5, -1.6, 2.6, 4.75, 3.6, metal(COBRE, COBRE2))
-    # El tablero donde se apoya, con su repisa y dos topes para que no resbale.
-    giro = (INCLINA, 0, 0)
-    m.caja(-3, 7.6, -2.55, 3, 19, -1.3, madera, giro, PIE)
-    m.caja(-5.5, 7.1, -5.4, 5.5, 8.4, -1.3, madera, giro, PIE)
-    m.caja(-5.6, 7, -5.6, 5.6, 8.5, -5.2, metal(COBRE, COBRE2), giro, PIE)
-    for x in (-5.6, 4.1):
-        m.caja(x, 8.4, -5.6, x + 1.5, 10.2, -4.4, metal(COBRE, COBRE2), giro, PIE)
-    escudo(m, roto)
-    return m
 
 
 HIERRO, HIERRO2 = (206, 212, 222), (140, 148, 162)
@@ -227,10 +138,14 @@ def en_mano(nombre, giro, *piezas):
 
 
 if __name__ == "__main__":
-    for pieza in (atril(), atril(True), torreta(), ballesta()):
+    for pieza in (torreta(), ballesta()):
         print(pieza.nombre, *pieza.escribir("base"))
-    icono("icono_atril", ("atril", 0))
+    icono("icono_atril", ("atril", 0), ("atril_cabeza", esculpir_centinela.EJE))
     icono("icono_torreta", ("torreta", 0), ("ballesta", 14))
-    en_mano("atril", 180, ("atril", 0))
+    # Al apuntar al Centinela, el panel de Jade enseña una de sus partes: que salga el icono entero.
+    for n in esculpir_centinela.PIEZAS:
+        ver = lambda m: {"type": "minecraft:model", "model": f"calvoscraft:item/base/{m}"}
+        (RES / f"items/base/{n}.json").write_text(json.dumps({"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": "gui", "model": ver("icono_atril")}], "fallback": ver(n)}}))
+    en_mano("atril", 180, ("atril", 0), ("atril_cabeza", esculpir_centinela.EJE))
     en_mano("torreta", 0, ("torreta", 0), ("ballesta", 14))
     icono("icono_pirata", ("aparato", 0), centro=8)  # Lo talla esculpir_pirata.py.

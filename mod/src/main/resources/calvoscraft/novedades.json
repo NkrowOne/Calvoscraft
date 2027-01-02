@@ -149,6 +149,17 @@
      ]
     },
     {
+     "icono": "shield",
+     "dibujo": "base",
+     "titulo": "El Centinela de tu base",
+     "cambios": [
+      "Tiene un diseño nuevo: una cabeza blindada con un foco que gira y vigila la base.",
+      "Encima lleva una señal para cada estado: un &eojo&f si te ve y te sigue con la mirada, una &cexclamación&f mientras da la alarma, una &amarca verde&f si te reconoce y una &bcruz&f si está pirateado.",
+      "Si alguien que no es tu amigo se acerca demasiado o intenta poner un bloque en tu base, el foco se pone rojo y suena una alarma. Si estás cerca, también la oyes.",
+      "A ti y a tus amigos os saluda con un arpa."
+     ]
+    },
+    {
      "icono": "saddle",
      "dibujo": "salvaje",
      "titulo": "Criaturas con más vida",
