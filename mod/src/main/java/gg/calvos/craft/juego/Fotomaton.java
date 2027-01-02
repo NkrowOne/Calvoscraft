@@ -243,7 +243,7 @@ final class Fotomaton {
 	// --- Las skins -------------------------------------------------------------------------------------------------
 
 	/** La suya o, si no tiene, la que Minecraft le pone según su identificador: es la que ven los demás. */
-	private static CompletableFuture<Skin> skin(ServerPlayer j) {
+	static CompletableFuture<Skin> skin(ServerPlayer j) {
 		int n = Math.floorMod(j.getUUID().hashCode(), DE_MINECRAFT.size());
 		String sitio = MOJANG + DE_MINECRAFT.get(n);
 		boolean fina = n < DE_MINECRAFT.size() / 2;
