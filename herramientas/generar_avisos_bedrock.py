@@ -89,7 +89,7 @@ def piezas():
             {"texto": {"type": "stack_panel", "orientation": "vertical", "size": ["fill", "100%c"], "controls": [
                 *texto,
                 {"renglones": {"type": "panel", "size": ["100%", "100%c"], "bindings": [vista(es("DETALLE", "s"))], "controls": [
-                    {"detalle": letra("TEXTO", tonos["texto"], 0.9, size=["100%", "default"], max_size=["100%", 20])}]}}]}},
+                    {"detalle": letra("TEXTO", tonos["texto"], 0.9, size=["100%", "default"], max_size=["100%", 30])}]}}]}},
             {"final": hueco(MARGEN)}]}
 
     def pie(tonos):
