@@ -39,7 +39,7 @@ def animaciones():
             huesos = {"rightArm": {"rotation": brazo(derecha, mece, sube, 1)}}
             if izquierda:
                 huesos["leftArm"] = {"rotation": brazo(izquierda, mece, sube, 1)}
-            todas[f"animation.calvoscraft.tocar.{clave}.{cual}"] = {"animation_length": DURA, "override_previous_animation": True, "bones": huesos}
+            todas[f"animation.calvoscraft.tocar.{clave}.{cual}"] = {"animation_length": DURA, "override_previous_animation": True, "blend_weight": "variable.is_first_person ? 0 : 1", "bones": huesos}
     todas["animation.calvoscraft.tocar.baja"] = {"animation_length": 0.05, "bones": {"rightArm": {"rotation": [0, 0, 0]}}}
     return todas
 

@@ -173,6 +173,7 @@
   ],
   "server": [
     "AguaRecienCreadaMixin",
+    "EmotecraftBedrockMixin",
     "ZonaLeidaMixin",
     "RetoquesHechosMixin",
     "LuzYaCalculadaMixin",

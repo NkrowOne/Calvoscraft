@@ -9,7 +9,7 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * En Bedrock, quien toca un instrumento levanta los brazos y lo sujeta, a la vista de los demás. Java lo hace solo al saber que alguien usa lo que lleva en la mano; Bedrock solo lo hace con los objetos suyos.
+ * En Bedrock, quien toca un instrumento levanta los brazos y lo sujeta, a la vista de los demás y a la suya si se mira desde fuera. Java lo hace solo al saber que alguien usa lo que lleva en la mano; Bedrock solo lo hace con los objetos suyos.
  * Las posturas están en el paquete de recursos: herramientas/tocar_bedrock.py.
  */
 public final class PosturaBedrock {
@@ -59,7 +59,7 @@ public final class PosturaBedrock {
 		p.baja = 0;
 		int ahora = CalvosCraft.servidor().getTickCount();
 		for (ServerPlayer q : j.level().players()) {
-			if (q == j || !Bedrock.es(q) || q.distanceToSqr(j) > CERCA * CERCA) {
+			if (!Bedrock.es(q) || q.distanceToSqr(j) > CERCA * CERCA) {
 				continue;
 			}
 			int hace = ahora - p.ven.getOrDefault(q.getUUID(), ahora - DURA);
