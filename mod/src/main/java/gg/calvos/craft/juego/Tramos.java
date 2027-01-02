@@ -66,11 +66,11 @@ final class Tramos {
 		return FabricLoader.getInstance().getModContainer(CalvosCraft.ID).orElseThrow().findPath("assets/calvoscraft/temas/" + pista.replace(TODO, "") + ".ogg").isPresent();
 	}
 
-	/** La pista que suena debajo de esa canción: la base o, si la melodía la pone la grabación, todo junto. @return null si no tiene */
+	/** La pista que suena debajo de esa canción: la base o, si la melodía la pone la grabación, todo junto. Algunas canciones solo tienen una, con todo dentro. @return null si no tiene */
 	private static String pista(Tema t) {
 		String todo = t.clave() + TODO;
-		boolean sola = t.parte() != Tema.Parte.GOLPES && t.parte() != Tema.Parte.ACORDES && PISTAS.containsKey(t.clave());
-		return sola ? t.clave() : PISTAS.containsKey(todo) ? todo : null;
+		boolean sola = t.parte() != Tema.Parte.GOLPES && t.parte() != Tema.Parte.ACORDES || !PISTAS.containsKey(todo);
+		return !sola ? todo : PISTAS.containsKey(t.clave()) ? t.clave() : null;
 	}
 
 	/** Si esa canción se puede oír en Bedrock. */

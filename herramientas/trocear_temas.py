@@ -20,9 +20,10 @@ RAIZ = Path(__file__).resolve().parent.parent
 DENTRO = RAIZ / "mod/src/main/resources/calvoscraft"
 SONIDOS = RAIZ / "servidor/bedrock/sounds/sound_definitions.json"
 HZ, TIC = 44100, 50
-# Las que se tocan con la base, y las que llevan también la melodía: para rasguear o para la percusión. Estas salen aparte, con _todo.
-SOLAS = ("trompetazo portazo malaleche purpurina puerro cancan puertagrande barriobajo taberna romeria plazamayor medianoche modoarcade lucesdeestadio patio habana aurora").split()
-CON_MELODIA = "verbena madrugada puertagrande barriobajo taberna romeria modoarcade patio habana".split()
+CANCIONERO = RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Cancionero.java"
+# Las que se tocan con la base, y las que llevan también la melodía: para rasguear o para la percusión. Estas salen aparte, con _todo. Aquí, las de Tema; las del Cancionero las dice él.
+SOLAS = "trompetazo portazo malaleche purpurina puerro cancan".split()
+CON_MELODIA = "verbena madrugada".split()
 # Lo que suenan, en LUFS: la base, por debajo de las notas de quien toca. Con la melodía dentro, algo más. Y lo que sube esa melodía al lado de la base, como en el juego de Java.
 BASE, TODO, MELODIA = -21, -19, .62 / .53
 # En milésimas: lo que dura más o menos cada trozo, lo que se funde un trozo con el siguiente y lo que se adelanta en las que van por frases, para no comerse el ataque del primer golpe.
@@ -33,6 +34,17 @@ ALCANCE = (16, 30)
 def lee(f):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "f32le", "-ac", "2", "-ar", str(HZ), "-"], capture_output=True, check=True)
     return np.frombuffer(r.stdout, "<f4").reshape(-1, 2).mean(1)
+
+
+def del_cancionero(temas):
+    """De cada canción, qué hace falta según quién la toca: [(su nombre, si se toca con la base sola, si hace falta con la melodía)]. Las que no traen su parte suelta ya la llevan dentro."""
+    partes = {}
+    for parte, clave in re.findall(r"^\s*(INSTRUMENTO|MELODIA|RITMO|ACORDES|GOLPES): ?[^:\n]+: ?([^:\n]+):", CANCIONERO.read_text("utf-8"), re.M):
+        partes.setdefault(clave, set()).add(parte)
+    for clave, l in partes.items():
+        if (temas / f"{clave}.ogg").exists():
+            suelta = (temas / f"{clave}_suya.ogg").exists()
+            yield clave, bool(l - {"GOLPES", "ACORDES"}) or not suelta, bool(l & {"GOLPES", "ACORDES"}) and suelta
 
 
 def suma(*pistas):
@@ -87,12 +99,12 @@ def main(temas, salida):
     carpeta.mkdir(parents=True, exist_ok=True)
     pista = lambda clave, cual="": lee(temas / f"{clave}{cual}.ogg")
     cuando = {}
-    for clave in dict.fromkeys(SOLAS + CON_MELODIA):
+    for clave, sola, con in [(c, c in SOLAS, c in CON_MELODIA) for c in SOLAS + CON_MELODIA] + [*del_cancionero(temas)]:
         base = pista(clave)
         donde = cortes(base)
         print(clave, [f"{a / 1000:.2f} s ({nivel(base, a) - 10 * np.log10((base ** 2).mean()):+.0f} dB)" for a in donde[1:]])
-        salen = [(clave, base, BASE)] if clave in SOLAS else []
-        if clave in CON_MELODIA:
+        salen = [(clave, base, BASE if clave in SOLAS or (temas / f"{clave}_suya.ogg").exists() else TODO)] if sola else []
+        if con:
             salen.append((clave + "_todo", suma(base, MELODIA * pista(clave, "_suya")), TODO))
         for nombre, x, meta in salen:
             y = x * 10 ** ((meta - suena(x)) / 20)

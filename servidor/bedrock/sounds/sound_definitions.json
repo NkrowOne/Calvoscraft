@@ -3078,6 +3078,1172 @@
 				"sounds/viaje/llega_1",
 				"sounds/viaje/llega_2"
 			]
+		},
+		"calvoscraft:trozos.trompetazo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/trompetazo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.trompetazo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/trompetazo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.portazo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/portazo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.portazo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/portazo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.malaleche_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/malaleche_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.malaleche_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/malaleche_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.purpurina_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/purpurina_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.purpurina_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/purpurina_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puerro_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puerro_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puerro_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puerro_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.cancan_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/cancan_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.cancan_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/cancan_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.verbena_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/verbena_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.verbena_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/verbena_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.madrugada_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/madrugada_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.madrugada_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/madrugada_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puertagrande_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puertagrande_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puertagrande_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puertagrande_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puertagrande_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puertagrande_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puertagrande_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puertagrande_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.barriobajo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/barriobajo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.barriobajo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/barriobajo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.barriobajo_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/barriobajo_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.barriobajo_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/barriobajo_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.taberna_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/taberna_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.taberna_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/taberna_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.taberna_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/taberna_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.taberna_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/taberna_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.romeria_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/romeria_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.romeria_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/romeria_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.romeria_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/romeria_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.romeria_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/romeria_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.plazamayor_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/plazamayor_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.plazamayor_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/plazamayor_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.medianoche_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/medianoche_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.medianoche_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/medianoche_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.modoarcade_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/modoarcade_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.modoarcade_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/modoarcade_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.modoarcade_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/modoarcade_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.modoarcade_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/modoarcade_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.lucesdeestadio_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/lucesdeestadio_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.lucesdeestadio_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/lucesdeestadio_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.patio_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/patio_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.patio_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/patio_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.patio_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/patio_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.patio_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/patio_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.habana_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/habana_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.habana_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/habana_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.habana_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/habana_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.habana_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/habana_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.aurora_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/aurora_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.aurora_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/aurora_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.niebla_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/niebla_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.niebla_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/niebla_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.callejon_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/callejon_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.callejon_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/callejon_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.callejon_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/callejon_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.callejon_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/callejon_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.motel_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/motel_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.motel_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/motel_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.motel_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/motel_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.motel_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/motel_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.cinta_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/cinta_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.cinta_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/cinta_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.chiringuito_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/chiringuito_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.chiringuito_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/chiringuito_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.chiringuito_todo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/chiringuito_todo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.chiringuito_todo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/chiringuito_todo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.salero_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/salero_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.salero_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/salero_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.payasos_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/payasos_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.payasos_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/payasos_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.garaje_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/garaje_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.garaje_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/garaje_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.comparsa_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/comparsa_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.comparsa_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/comparsa_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.vendimia_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vendimia_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.vendimia_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/vendimia_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puertas_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puertas_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.puertas_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/puertas_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_base_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_base_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_base_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_base_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_base_2": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_base_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_2": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_3": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_4": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_5": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_6": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_6",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_melodia_7": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_melodia_7",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_2": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_3": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_4": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_5": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_acordes_6": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_acordes_6",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_0": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_0",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_1": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_1",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_2": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_2",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_3": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_3",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_4": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_4",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_5": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_5",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_6": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_6",
+					"stream": true
+				}
+			]
+		},
+		"calvoscraft:trozos.manoamano_bajo_7": {
+			"category": "record",
+			"min_distance": 16,
+			"max_distance": 30,
+			"sounds": [
+				{
+					"name": "sounds/trozos/manoamano_bajo_7",
+					"stream": true
+				}
+			]
 		}
 	}
 }
