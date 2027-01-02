@@ -14,9 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Cada mundo crea su terreno en un hilo, pero los planos de las estructuras son los mismos para todos, y lo que se busca en
- * uno se guarda en un mapa que no admite dos hilos: si dos mundos colocaban a la vez la misma estructura, el servidor se
- * cerraba.
+ * Cada mundo crea su terreno en un hilo, pero los planos de las estructuras son los mismos para todos. Lo que se busca en uno
+ * se guarda en un mapa: aquí, en uno que admite varios hilos.
  */
 @Mixin(StructureTemplate.Palette.class)
 abstract class PlanoEnDosMundosMixin {

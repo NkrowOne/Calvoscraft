@@ -135,7 +135,7 @@ final class VentanaColeccion {
 
 	/** El botón grande de esa pieza: ponérsela, quitársela, comprarla o ir a donde se consigue. Se decide con lo que tiene ahora. */
 	static void elegir(ServerPlayer j, Apartado en, String clave) {
-		Accion a = grupos(j, en).stream().flatMap(g -> g.piezas().stream()).filter(p -> clave(p).equals(clave)).map(Pieza::accion).findFirst().orElse(null);
+		Accion a = grupos(j, en).stream().flatMap(g -> g.piezas().stream()).filter(p -> clave(p).equals(clave) && p.accion() != null).map(Pieza::accion).findFirst().orElse(null);
 		if (a == null) {
 			return;
 		}
