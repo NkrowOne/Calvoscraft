@@ -15,10 +15,11 @@ import java.util.stream.IntStream;
  * @param parte cómo suena lo que toca el jugador
  * @param notas de tres en tres: cuándo empieza y cuánto dura, en milésimas, y qué nota es, como en MIDI ({@link #baja})
  * @param curvas las notas que se deslizan hasta otra, de cuatro en cuatro: cuál es, entre qué dos momentos sube o baja, en milésimas, y a qué nota llega
+ * @param firmes si está grabada nota a nota, de dos en dos: entre cuándo y cuándo se sostiene cada una sin cambiar, en milésimas desde su principio
  */
-public record Tema(String clave, String nombre, List<String> instrumentos, int dura, Parte parte, int[] notas, int[] curvas) {
-	/** La del jugador: su instrumento de siempre; una grabación, que se oye mientras acierta; o, en una guitarra, los acordes ({@link Acompanamiento}), y entonces la grabación, con la melodía, suena sola. */
-	public enum Parte { INSTRUMENTO, RITMO, ACORDES }
+public record Tema(String clave, String nombre, List<String> instrumentos, int dura, Parte parte, int[] notas, int[] curvas, int[] firmes) {
+	/** La del jugador: su instrumento de siempre; una grabación que empieza con cada nota y va donde la mano; una que va a compás y se oye mientras acierta; o, en una guitarra, los acordes ({@link Acompanamiento}), y entonces la grabación, con la melodía, suena sola. */
+	public enum Parte { INSTRUMENTO, MELODIA, RITMO, ACORDES }
 
 	/** En lugar del número de una canción: la que sonaba se deja. */
 	public static final byte NINGUNO = 127;
@@ -26,27 +27,38 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 	private static final int UNIDAD = 8;
 
 	Tema(String clave, String nombre, List<String> instrumentos, int dura, Parte parte, int... notas) {
-		this(clave, nombre, instrumentos, dura, parte, notas, new int[0]);
+		this(clave, nombre, instrumentos, dura, parte, notas, new int[0], new int[0]);
+	}
+
+	/** Una que está grabada nota a nota. @param cinco de cinco en cinco: lo de siempre y entre cuándo y cuándo se sostiene */
+	private static Tema cantada(String clave, String nombre, List<String> instrumentos, int dura, int... cinco) {
+		int[] notas = new int[cinco.length / 5 * 3], firmes = new int[cinco.length / 5 * 2];
+		for (int i = 0; i < cinco.length / 5; i++) {
+			System.arraycopy(cinco, 5 * i, notas, 3 * i, 3);
+			System.arraycopy(cinco, 5 * i + 3, firmes, 2 * i, 2);
+		}
+		return new Tema(clave, nombre, instrumentos, dura, Parte.MELODIA, notas, new int[0], firmes);
 	}
 
 	/** La misma, con esas notas que se deslizan. */
 	private Tema con(int... curvas) {
-		return new Tema(this.clave, this.nombre, this.instrumentos, this.dura, this.parte, this.notas, curvas);
+		return new Tema(this.clave, this.nombre, this.instrumentos, this.dura, this.parte, this.notas, curvas, this.firmes);
 	}
 
 	public static final List<Tema> TODOS = Stream.concat(Stream.of(
-		new Tema("trompetazo", "Trompetazo", List.of("trompeta"), 97091, Parte.INSTRUMENTO,
-			3341, 398, 74,  3927, 197, 72,  4162, 609, 74,  4982, 197, 69,  5216, 703, 72,  6037, 398, 70,  6505, 1219, 69,  7912, 703, 65,  8732, 750, 67,  10841, 398, 74,  11427, 197, 72,  11662, 609, 74,  12482, 197, 69,  12716, 703, 72,  13537, 398, 74,  14005, 1078, 77,
-			15294, 197, 75,  15529, 197, 74,  15763, 197, 72,  15998, 197, 69,  16232, 197, 70,  16466, 197, 69,  16701, 197, 66,  16935, 938, 67,  18810, 197, 67,  19044, 197, 70,  19279, 609, 75,  19982, 197, 74,  20216, 398, 70,  20685, 609, 72,  21388, 197, 69,  21622, 375, 65,
-			22560, 197, 67,  22794, 197, 70,  23029, 609, 74,  23732, 197, 72,  23966, 398, 70,  24435, 609, 69,  25138, 197, 70,  25372, 375, 67,  26310, 197, 70,  26544, 197, 75,  26779, 609, 79,  27482, 197, 77,  27716, 398, 75,  28185, 609, 77,  28888, 197, 75,  29122, 469, 72,
-			30060, 398, 74,  30529, 197, 74,  30763, 197, 75,  30998, 398, 74,  31466, 398, 72,  31935, 1312, 74,  33810, 211, 69,  34279, 211, 69,  34748, 211, 70,  35216, 211, 70,  35685, 1266, 62,  37091, 398, 74,  37677, 197, 72,  37912, 609, 74,  38732, 197, 69,  38966, 703, 72,
-			39787, 398, 70,  40255, 516, 69,  40841, 197, 70,  41076, 197, 72,  41310, 609, 74,  42013, 197, 72,  42248, 197, 70,  42482, 656, 67,  44591, 398, 74,  45177, 197, 72,  45412, 609, 74,  46232, 197, 77,  46466, 703, 79,  47287, 398, 79,  47755, 891, 77,  48810, 197, 75,
-			49044, 197, 75,  49279, 197, 74,  49513, 197, 72,  49748, 197, 74,  49982, 197, 72,  50216, 197, 69,  50451, 197, 66,  50685, 656, 67,  52560, 422, 67,  53029, 1336, 70,  54435, 1312, 74,  55841, 422, 72,  56310, 633, 75,  57013, 211, 74,  57248, 867, 72,  58185, 1500, 70,
-			60060, 422, 67,  60529, 1336, 70,  61935, 1312, 77,  63341, 422, 75,  63810, 867, 74,  64748, 422, 70,  65216, 422, 72,  65685, 1641, 74,  69669, 188, 74,  69904, 188, 74,  70138, 188, 72,  70372, 188, 70,  70607, 188, 72,  70841, 375, 67,  73419, 188, 74,  73654, 188, 74,
-			73888, 188, 77,  74122, 844, 74,  75060, 211, 71,  75529, 211, 71,  75998, 211, 72,  76466, 211, 72,  76935, 1266, 64,  78341, 398, 76,  78927, 197, 74,  79162, 609, 76,  79982, 197, 71,  80216, 703, 74,  81037, 398, 72,  81505, 1031, 71,  82912, 703, 67,  83732, 750, 69,
-			84904, 197, 69,  85138, 197, 71,  85372, 197, 72,  85607, 197, 74,  85841, 398, 76,  86427, 197, 74,  86662, 609, 76,  87482, 197, 79,  87716, 703, 81,  88537, 398, 79,  89005, 1031, 76,  90294, 197, 77,  90529, 197, 76,  90763, 197, 74,  90998, 197, 71,  91232, 197, 72,
-			91466, 197, 71,  91701, 197, 68,  91935, 609, 69,  92872, 197, 72,  93107, 197, 74,  93341, 197, 76,  93576, 197, 79,  93810, 1383, 81,  95685, 375, 81)
-			.con(58, 35849, 36833, 74,  89, 53085, 53544, 75,  95, 58935, 59451, 67,  97, 60576, 61091, 79,  113, 74193, 74708, 81,  118, 77099, 78083, 76,  151, 94560, 95099, 69),
+		cantada("trompetazo", "Trompetazo", List.of("trompeta"), 86050,
+			7038, 424, 74, 54, 374,  7642, 220, 72, 50, 190,  7872, 540, 74, 40, 230,  8688, 220, 69, 34, 144,  8914, 818, 72, 48, 348,  9744, 474, 70, 38, 218,  10224, 1384, 69, 638, 958,  11614, 830, 65, 58, 558,
+			12450, 702, 67, 82, 502,  14536, 416, 74, 56, 366,  15136, 176, 72, 46, 106,  15362, 500, 74, 40, 200,  16184, 238, 69, 38, 138,  16428, 806, 72, 34, 344,  17240, 480, 70, 42, 142,  17726, 1386, 69, 46, 436,
+			19140, 826, 65, 22, 332,  19972, 570, 67, 40, 410,  22040, 412, 74, 52, 352,  22640, 152, 72, 52, 102,  22876, 466, 74, 26, 166,  23680, 232, 69, 42, 182,  23930, 792, 72, 42, 312,  24738, 470, 70, 34, 184,
+			25214, 1408, 69, 648, 988,  26630, 834, 65, 42, 532,  27470, 602, 67, 52, 452,  29556, 386, 74, 36, 346,  30144, 178, 72, 68, 128,  30364, 448, 74, 38, 208,  31178, 260, 69, 44, 234,  31444, 792, 72, 48, 318,
+			32242, 482, 70, 30, 230,  32730, 1392, 69, 32, 522,  34152, 840, 65, 20, 520,  35122, 890, 67, 10, 260,  37050, 412, 74, 42, 352,  37634, 178, 72, 58, 128,  37868, 454, 74, 44, 284,  38678, 244, 69, 44, 154,
+			38928, 744, 72, 44, 354,  39742, 476, 70, 40, 250,  40224, 1388, 69, 638, 958,  41618, 846, 65, 54, 564,  42470, 742, 67, 52, 602,  44556, 396, 74, 46, 356,  45136, 156, 72, 50, 126,  45374, 438, 74, 38, 208,
+			46184, 246, 69, 38, 198,  46436, 766, 72, 36, 346,  47246, 246, 70, 56, 196,  47728, 1384, 69, 44, 444,  49134, 840, 65, 98, 538,  49980, 692, 67, 42, 572,  52074, 398, 74, 38, 358,  52642, 200, 72, 60, 160,
+			52872, 420, 74, 40, 160,  53688, 230, 69, 34, 164,  53924, 758, 72, 58, 388,  54746, 466, 70, 36, 136,  55218, 1434, 69, 54, 454,  56670, 782, 65, 42, 492,  57460, 682, 67, 62, 412,  59554, 428, 74, 48, 388,
+			60150, 212, 72, 32, 122,  60368, 444, 74, 44, 184,  61184, 236, 69, 38, 118,  61426, 786, 72, 46, 376,  62242, 490, 70, 40, 150,  62738, 1372, 69, 24, 364,  64116, 858, 65, 66, 296,  64980, 912, 67, 42, 432,
+			67038, 444, 74, 64, 374,  67644, 188, 72, 58, 128,  67866, 436, 74, 36, 236,  68688, 204, 69, 34, 154,  68936, 804, 72, 36, 406,  69746, 476, 70, 36, 196,  70228, 1396, 69, 44, 454,  71630, 834, 65, 82, 322,
+			72470, 922, 67, 42, 522,  74550, 392, 74, 42, 342,  75136, 230, 72, 66, 126,  75372, 470, 74, 30, 260,  76184, 242, 69, 38, 168,  76432, 740, 72, 40, 340,  77246, 466, 70, 36, 206,  77738, 1384, 69, 34, 414,
+			79132, 630, 65, 40, 550,  80002, 920, 67, 10, 240,  82040, 432, 74, 52, 392,  82642, 200, 72, 40, 130,  82870, 462, 74, 32, 412),
 		new Tema("portazo", "Portazo", List.of("electrica"), 86600, Parte.RITMO,
 			5642, 1341, 52,  7054, 1341, 57,  8466, 1341, 52,  9877, 1341, 57,  11289, 1341, 52,  12701, 1341, 57,  14113, 1341, 52,  15524, 1341, 57,  16936, 644, 52,  17642, 644, 52,  18348, 644, 57,  19054, 644, 57,  19760, 644, 52,  20466, 644, 52,  21171, 644, 57,  21877, 644, 57,
 			22583, 644, 52,  23289, 644, 52,  23995, 644, 57,  24701, 644, 57,  25407, 644, 52,  26113, 644, 52,  26819, 644, 57,  27524, 644, 57,  28230, 1341, 55,  29642, 1341, 52,  31054, 644, 57,  31760, 644, 57,  32466, 644, 57,  33171, 644, 57,  33877, 1341, 55,  35289, 1341, 52,

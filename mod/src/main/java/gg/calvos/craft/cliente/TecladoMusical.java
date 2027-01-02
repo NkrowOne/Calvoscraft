@@ -237,6 +237,10 @@ final class TecladoMusical extends Screen {
 			// Quien acaba de llegar no sabe cuál es.
 			this.gesto(Instrumento.SONIDO, sonido, 0);
 		}
+		if (ahora() - this.ultima > Solista.SE_VE) {
+			// Empieza a tocar: el nombre de la pieza se queda a la vista unos segundos más.
+			this.elegida = ahora();
+		}
 		// Dos pulsaciones nunca salen iguales.
 		f = Math.clamp(f + (float) (Math.random() - .5) * .05F, .08F, 1);
 		this.gesto(Instrumento.NOTA, n, f);
@@ -821,7 +825,7 @@ final class TecladoMusical extends Screen {
 			}
 			boolean callado = ahora - Math.max(this.ultima, this.fin) > CALLADO, presenta = ahora - this.elegida < Solista.PRESENTA;
 			Ficha f = this.ficha();
-			String dice = fiesta ? "" : presenta && !f.autor().isEmpty() ? f.autor() : callado ? this.ayuda() : "";
+			String dice = fiesta ? "" : ahora - this.elegida < Solista.FIRMA && !f.autor().isEmpty() ? f.autor() : callado ? this.ayuda() : "";
 			this.rotulo.dibuja(p, f.titulo(), !fiesta && (callado || presenta), dice, medio, this.suelo - campo + 52, dt);
 			boolean hacenFalta = callado || ahora - this.movido < CALLADO;
 			this.opciones += ((hacenFalta ? 1 : .16F) - this.opciones) * Math.min(1, dt * (hacenFalta ? 14 : 3));

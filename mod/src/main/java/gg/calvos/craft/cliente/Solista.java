@@ -49,8 +49,8 @@ import net.minecraft.world.phys.EntityHitResult;
 
 /**
  * Tocar la trompeta y los demás instrumentos de soplo o de arco, sin ventanas. Suena mientras se mantiene el clic derecho; el ratón, arriba y abajo, cambia de nota, y la rueda, la fuerza.
- * La mano se mueve sin escalones ({@link Mano}), pero suena una nota detrás de otra, sin las del camino ({@link Dedo}). Si la mano sacude la nota, vibra, y con algunos también se puede doblar o dejar caer
- * ({@link Boca}). Se puede andar y mirar a los lados. Agachado, el clic cambia entre tocar libre y seguir una melodía. Lo que se ve, en {@link Partitura}.
+ * La mano se mueve sin escalones ({@link Mano}), pero suena una nota detrás de otra, sin las del camino ({@link Dedo}). Solo la trompeta va con ella: mientras no se suelta, se desliza, y cada clic
+ * empieza una nota limpia. Si la mano sacude la nota, vibra, y con algunos también se puede doblar o dejar caer ({@link Boca}). Se puede andar y mirar a los lados. Agachado, el clic cambia entre tocar libre y seguir una melodía. Lo que se ve, en {@link Partitura}.
  * La mano izquierda del acordeón acompaña sola ({@link Bajos}).
  * Con una canción ({@link Actuacion}), la base suena sola y las notas no esperan.
  * En las guitarras, el ratón rasguea ({@link Rasgueo}), salvo en los solos de la eléctrica, que se tocan como los demás; en la percusión, golpea o agita ({@link Golpeo}).
@@ -134,9 +134,9 @@ public final class Solista {
 	private static final Set<Timbre> AFINADOS = new HashSet<>();
 	/** Las guitarras que ahora se puntean: las demás se rasguean. */
 	private static final Set<Timbre> PUNTEAN = new HashSet<>();
-	/** Cuándo se ha enseñado el título por última vez, al elegir o al empezar a tocar, y lo que se ve, en milésimas. */
+	/** Cuándo se ha enseñado el título por última vez, al elegir lo que se toca o al empezar a tocar, lo que se queda aunque ya suene, en milésimas, y cuánto de eso lleva debajo quién la escribió. */
 	private static long presentado = NUNCA;
-	static final int PRESENTA = 2600;
+	static final int PRESENTA = 4500, FIRMA = 2400;
 	/** Lo que la tecla de soltar objetos sigue sin soltar la guitarra después de quitarse lo que se ve, en milésimas. */
 	private static final int SIN_SOLTAR = 10_000;
 	static final Apuntes APUNTES = new Apuntes();
@@ -264,8 +264,8 @@ public final class Solista {
 				cede = ahora() - ultima > SIGUE && apuntaAAlgo(mc);
 				sopla = !cede;
 				toques++;
-				if (sopla && quieta() > SE_VE) {
-					presentado = ahora();
+				if (sopla && (cogido > ultima || quieta() > SE_VE)) {
+					presentar();
 				}
 			}
 		} else if (!pulsa) {
@@ -472,7 +472,7 @@ public final class Solista {
 	/** La tecla de otra canción: deja la que suena y pasa a la siguiente. */
 	private static void otra() {
 		elegir((modo + 1) % modos.size());
-		presentado = ahora();
+		presentar();
 		AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
 	}
 
@@ -496,7 +496,7 @@ public final class Solista {
 		callar();
 		modos = lista(timbre, rasguea);
 		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).ficha.titulo().equals(titulo)).findFirst().orElse(0)));
-		presentado = ahora();
+		presentar();
 		AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
 	}
 
@@ -640,8 +640,8 @@ public final class Solista {
 		if (boca != null) {
 			boca.ve(-gira / GRADOS, mano.donde(), dt);
 		}
-		// Con los dos botones, la nota que suena resbala con la mano.
-		boolean resbala = sopla && suena && timbre.desliza() && mc.options.keyAttack.isDown();
+		// En una trompeta, la nota que suena va siempre con la mano. En un saxofón, con los dos botones.
+		boolean resbala = sopla && suena && (timbre.vara() || timbre.desliza() && mc.options.keyAttack.isDown());
 		float altura = Math.clamp(mano.donde(), timbre.grave(), timbre.aguda());
 		if (resbala) {
 			dedo.sigue(altura, dt);
@@ -672,6 +672,10 @@ public final class Solista {
 				}
 				if (resbala) {
 					deslice(musico, altura, aire);
+				} else if (timbre.vara()) {
+					// Un clic nuevo: la nota sale limpia, sin rastro de la anterior.
+					mano.empieza(nota);
+					suene(musico, nota, 0, aire);
 				} else {
 					dobla = timbre.dobla() ? boca.dobla(mano.donde() - nota) : 0;
 					suene(musico, nota, dobla, aire);
@@ -723,7 +727,7 @@ public final class Solista {
 		int nota = Math.round(donde);
 		quien.gesto(Instrumento.DESLIZA, nota, f, donde - nota);
 		long ahora = ahora();
-		if (ahora - contado > LATIDO || ahora - contado > MINIMO && Math.abs(donde - suDobla) > .03F) {
+		if (ahora - contado > LATIDO || ahora - contado > MINIMO && (Math.abs(f - suFuerza) > .04F || Math.abs(donde - suDobla) > .03F)) {
 			contado = ahora;
 			// La siguiente, aunque sea esta misma, hay que contarla: ahí deja de resbalar.
 			contada = -1;
@@ -809,7 +813,7 @@ public final class Solista {
 
 	/** La altura a la que se dibuja. */
 	private static float luz() {
-		return dedo.luz();
+		return timbre.vara() ? mano.donde() : dedo.luz();
 	}
 
 	/** Un instante más de una canción. @param dt en segundos @return con qué fuerza suena: la que se ha elegido con la rueda, o menos si se acaba el aire; 0, si ya no queda */
@@ -981,11 +985,6 @@ public final class Solista {
 		return modos.size();
 	}
 
-	/** Si acaba de elegirla o de empezar a tocar: es cuando se enseña su título. */
-	static boolean presenta() {
-		return ahora() - presentado < PRESENTA;
-	}
-
 	/** Si el título se ve en grande: entonces, y mientras una canción espera a que la empiece. */
 	static boolean enGrande() {
 		return presenta() || tema() != null && !enCancion() && !cancionAcabada();
@@ -994,6 +993,21 @@ public final class Solista {
 	/** Si se ven las teclas para cambiar de canción o dejarlo, y entonces son del instrumento. */
 	static boolean conTeclas() {
 		return timbre != null && !modos.isEmpty() && (ocupado() || quieta() < SE_VE) && Minecraft.getInstance().gui.screen() == null;
+	}
+
+	/** Enseña el título durante unos segundos. */
+	static void presentar() {
+		presentado = ahora();
+	}
+
+	/** Si acaba de elegirlo o de empezar a tocar: mientras tanto, el título se ve aunque ya suene. */
+	static boolean presenta() {
+		return ahora() - presentado < PRESENTA;
+	}
+
+	/** Si, debajo del título, toca decir quién la escribió: lo primero que se lee. */
+	static boolean firma() {
+		return ahora() - presentado < FIRMA;
 	}
 
 	/** @return null si no lleva ninguno, o si lo que toca es percusión o una guitarra con acordes o una pieza */

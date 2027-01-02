@@ -164,6 +164,11 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 		return this.clave.equals("acordeon");
 	}
 
+	/** Si lo que suena va siempre donde la mano, sin escalones, como la vara de un trombón: mientras no se suelta, de una nota a otra se desliza. Cada clic empieza una nota limpia. */
+	public boolean vara() {
+		return this.clave.equals("trompeta");
+	}
+
 	/** Si la nota tiembla al sacudir la mano: con los labios, con el arco o con el dedo en la cuerda. */
 	public boolean vibra() {
 		return this.cae() || this.clave.equals("violin") || this.manera == Manera.CUERDAS;
@@ -171,12 +176,12 @@ public record Timbre(String clave, Manera manera, int grave, int aguda, List<Int
 
 	/** Si la nota se deja caer al soltar bajando la mano de golpe. */
 	public boolean cae() {
-		return this.dobla() || this.clave.equals("trompeta");
+		return this.dobla();
 	}
 
-	/** Si puede resbalar de una nota a otra, sin escalones, cuando una canción lo pide. */
+	/** Si puede resbalar de una nota a otra, sin escalones: la trompeta, siempre; el saxofón, cuando se le pide. */
 	public boolean desliza() {
-		return this.cae();
+		return this.vara() || this.dobla();
 	}
 
 	/** Si la boca puede doblar un poco la nota que suena: solo la caña de un saxofón. */

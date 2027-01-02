@@ -69,6 +69,7 @@ final class Acompana {
 		pos = 0;
 		van = seguidos = perdidos = memoria = 0;
 		Puntuacion.empezar();
+		Solista.presentar();
 		todos = LLEGO.getOrDefault(tema.clave(), false);
 		anda = true;
 		acabada = pedida = false;

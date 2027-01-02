@@ -400,7 +400,7 @@ final class Mastil {
 		String dice = fin && hace < 3600 ? "" : indicacion();
 		// Con la cámara de concierto, arriba: a lo lejos está quien toca.
 		arriba = acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7);
-		float alto = y(0, .24F) * (1 - arriba) + .115F * p.alto * arriba;
+		float alto = y(0, .24F) * (1 - arriba) + .165F * p.alto * arriba;
 		ROTULO.dibuja(p, dice, false, false, medio, fin ? linea - 16 : alto - 12, dt);
 		if (Riff.anda()) {
 			Puntuacion.aviso(p, medio, alto - 24, ahora);

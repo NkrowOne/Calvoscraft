@@ -10,7 +10,7 @@ final class Rotulo {
 	/** @param dice la indicación de ahora, o nada; @param urge si va por delante de quién la escribió; @param tapa si hay algo encima y no debe verse nada */
 	void dibuja(Pintor p, String dice, boolean urge, boolean tapa, float cx, float base, float dt) {
 		Ficha f = Solista.ficha();
-		dice = Solista.presenta() && !urge ? f.autor() : dice;
+		dice = Solista.firma() && !urge ? f.autor() : dice;
 		this.dibuja(p, f.titulo(), !tapa && Solista.enGrande(), tapa ? "" : dice, cx, base, dt);
 	}
 
