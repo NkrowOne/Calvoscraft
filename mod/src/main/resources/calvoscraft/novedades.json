@@ -31,6 +31,17 @@
       "Completa las misiones de la semana y recibe &ddos tiradas&f de la Calvomática y &dtres&f de las tragaperras.",
       "En las tragaperras cambian dos premios por tres símbolos iguales: el de 15 veces la apuesta es ahora de 14, y el de 8 veces, de 7."
      ]
+    },
+    {
+     "icono": "calvoscraft:barra/cana",
+     "dibujo": "ruleta",
+     "titulo": "La barra del Casino",
+     "cambios": [
+      "Manoli Grifo ya atiende en el &eala este del Casino&f. Haz clic en ella o en el mostrador para ver la carta.",
+      "Hay seis copas: caña, vino y sidra a &e¤10&f, ron y whisky a &e¤20&f, y orujo de la casa a &e¤30&f.",
+      "Si bebes varias seguidas, &ete mareas&f: los pasos se te van hacia un lado y la vista se te mueve. Se pasa en un minuto y medio como mucho y, al salir del Casino, al momento.",
+      "Las tapas, a &e¤5&f y &e¤10&f, quitan el hambre y bajan el mareo. El vaso de agua lo quita por completo y es &agratis&f."
+     ]
     }
    ]
   },
@@ -261,7 +272,10 @@
      "titulo": "Inventario",
      "cambios": [
       "Las armas, los juguetes, los instrumentos y los gorros se ven más nítidos en el inventario y en los cofres.",
-      {"solo": "java", "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."},
+      {
+       "solo": "java",
+       "texto": "Tu rango de vecino está en la cabecera del inventario. Haz clic en él para ver cómo subir."
+      },
       {
        "solo": "bedrock",
        "texto": "Las ventanas del telar, la mesa de encantar, el cortapiedras y los aldeanos indican para qué sirve cada casilla."

@@ -117,7 +117,7 @@ final class Titulos {
 			case "Poner en venta", "Cambiar el precio" -> "venta";
 			case "Tragaperras", "El bote", "Megaloot", "La Veta", "La Caída", "El Cohete", "La Torre", "La Garra", "Cómo conseguir monedas", "Monedas", MenuEnvios.MONEDAS, MenuMonedas.TITULO -> "monedas";
 			case "Veintiuna" -> "veintiuna";
-			case "Ruleta", "Rueda de la suerte" -> "ruleta";
+			case "Ruleta", "Rueda de la suerte", Barra.TITULO -> "ruleta";
 			case "Carrera de cerdos" -> "carrera";
 			case Contrarreloj.NOMBRE -> Contrarreloj.FIGURA;
 			case "Bazar" -> "bazar";

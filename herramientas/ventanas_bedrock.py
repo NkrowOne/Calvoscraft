@@ -883,6 +883,9 @@ def dibujos(g, raiz):
     # Las copas de la barra del Party Club Sahur.
     for ruta in sorted((raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/fiesta").glob("copa_*.png")):
         guardar(Image.open(ruta), g.BEDROCK / f"{UI}{ruta.stem.replace('_', '-')}.png")
+    # Lo que sirve la barra del Casino.
+    for ruta in sorted((raiz / "mod/src/main/resources/assets/calvoscraft/textures/item/barra").glob("*.png")):
+        guardar(Image.open(ruta), g.BEDROCK / f"{UI}barra-{ruta.stem}.png")
     # Lo plano que llevan los botones de la cabina y de la máquina de baile: la parte de su dibujo que se ve de frente.
     for cual in ("cartel_vinilo", "flecha_arriba", "flecha_der", "flecha_abajo"):
         im = Image.open(raiz / f"mod/src/main/resources/assets/calvoscraft/textures/item/fiesta/{cual}.png").convert("RGBA")

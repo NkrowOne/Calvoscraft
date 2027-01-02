@@ -971,6 +971,9 @@
 {"id": "ruleta", "tema": "la ruleta del Casino",
  "preguntas": ["dónde está la ruleta", "cómo se juega a la ruleta", "cuánto cuesta la ruleta", "cuánto paga la ruleta", "apostar a rojo o negro", "apostar a un número"],
  "respuesta": "Hay una en el ala este del Casino y otra en cada terraza. Pon fichas de 10 a 100 monedas: un número da 36 veces lo apostado; una docena, el triple; rojo, negro, par o impar, el doble. Escribe \"/casino\"."},
+{"id": "barra_casino", "tema": "la barra del Casino",
+ "preguntas": ["dónde está la barra del casino", "qué venden en el casino", "se puede beber en el casino", "cómo me emborracho", "cuánto cuesta una copa en el casino", "quién es manoli", "cómo se me pasa la borrachera", "dónde hay tapas", "qué sirve manoli"],
+ "respuesta": "Está en el ala este del Casino y la atiende Manoli. Hay copas de 10, 20 y 30 monedas y, si bebes varias, te mareas. Las tapas, de 5 a 10, bajan el mareo; el agua lo quita y es gratis. Escribe \"/casino\"."},
 {"id": "carreras", "tema": "las carreras de cerdos",
  "preguntas": ["dónde están las carreras de cerdos", "cómo se apuesta en la carrera de cerdos", "apostar por un cerdo", "hay carreras", "cómo se llaman los cerdos", "quién es salchichón"],
  "respuesta": "En el jardín del Casino corren Torrezno, Salchichón, Doña Panceta, Lomo Plateado, Secreto Ibérico y Butifarra. Apuesta de 10 a 100 monedas en la taquilla. Si gana tu cerdo, recibes de 3 a 14 veces tu apuesta. Escribe \"/casino\"."},
@@ -1186,8 +1189,8 @@
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
  "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo"],
- "respuesta": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local. Para que la pantalla no se mueva, baja «Efectos de distorsión» en las opciones de accesibilidad.",
- "bedrock": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local."},
+ "respuesta": "Has bebido varias copas seguidas. Se pasa en un minuto y medio como mucho, al salir del local o con el agua de la barra del Casino. Si la pantalla te molesta, baja «Efectos de distorsión» en accesibilidad.",
+ "bedrock": "Has bebido varias copas seguidas. No hace daño: se pasa solo en un minuto y medio como mucho, o al instante si sales del local o bebes un vaso de agua en la barra del Casino."},
 
 {"id": "pinchar", "tema": "pinchar en La Pista del Party Club Sahur",
  "preguntas": ["cómo pincho en la pista", "cómo puedo ser dj", "puedo pinchar en el party club", "cómo uso la cabina del dj", "cuánto dura el turno de dj", "cómo tiro confeti en la discoteca"],

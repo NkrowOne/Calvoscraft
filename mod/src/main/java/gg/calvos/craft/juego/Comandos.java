@@ -278,6 +278,7 @@ public final class Comandos {
 				.then(literal("cohete").executes(c -> desdeCasa(c, (j, x) -> Cohete.jugar(j))))
 				.then(literal("torre").executes(c -> desdeCasa(c, (j, x) -> Torre.jugar(j))))
 				.then(literal("garra").executes(c -> desdeCasa(c, (j, x) -> Garra.jugar(j))))
+				.then(Barra.ordenes(literal(Barra.CLAVE)))
 		);
 		// El nombre de antes.
 		d.register(

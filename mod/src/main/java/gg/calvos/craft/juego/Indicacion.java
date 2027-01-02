@@ -17,7 +17,7 @@ public final class Indicacion {
 	/** Para un sitio sin dibujo propio. */
 	static final String PUNTO = "descubre";
 	/** Las tiendas y los lugares cuyo dibujo tiene otro nombre. */
-	private static final Map<String, String> LUGARES = Map.ofEntries(Map.entry("inmobiliaria", "venta"), Map.entry("paqueteria", "paquetes"), Map.entry("suerte", "ruleta"),
+	private static final Map<String, String> LUGARES = Map.ofEntries(Map.entry("inmobiliaria", "venta"), Map.entry("paqueteria", "paquetes"), Map.entry("suerte", "ruleta"), Map.entry("barra", "ruleta"),
 		Map.entry("podio", "clasificacion"), Map.entry("laureada", "concurso"), Map.entry("descartada", "calvomatica"),
 		Map.entry("tejados", "juego_contrarreloj"), Map.entry("rio", "juego_contrarreloj"));
 	/** Los sitios de las misiones, por su rótulo. */
