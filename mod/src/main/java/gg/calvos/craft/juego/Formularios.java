@@ -570,6 +570,12 @@ public final class Formularios {
 		return t.replaceAll("§.|[\\d\\s|.,]", "");
 	}
 
+	/** El primer renglón de un botón, sin su papel: lo de debajo puede haber cambiado al tocarlo, como en un ajuste que se enciende y se apaga. */
+	private static String nombre(Boton b) {
+		String t = sinCifras(b.texto.lines().findFirst().orElse(""));
+		return t.isEmpty() ? t : t.substring(1);
+	}
+
 	/**
 	 * Cada toque trae una ventana nueva. Si el ratón sigue quieto, o si se juega con un mando, Bedrock da el siguiente toque al primer botón de esa ventana, esté donde esté:
 	 * quien pulsaba dos veces en el mismo sitio, para comprar y confirmar, acababa en la primera pestaña. Se marca el que ocupa el lugar del que se acaba de tocar.
@@ -580,7 +586,7 @@ public final class Formularios {
 			return botones;
 		}
 		int n = Aspecto.mismoSitio(titulo, t.cual);
-		Boton b = n < botones.size() ? Aspecto.conFoco(titulo, n, botones.get(n), t.texto.equals(sinCifras(botones.get(n).texto))) : null;
+		Boton b = n < botones.size() ? Aspecto.conFoco(titulo, n, botones.get(n), t.texto.equals(nombre(botones.get(n)))) : null;
 		if (b == null) {
 			return botones;
 		}
@@ -597,7 +603,7 @@ public final class Formularios {
 		List<String[]> l = conFoco(id, titulo, botones).stream().map(b -> new String[] {b.texto, b.imagen == null ? null : "textures/" + b.imagen}).toList();
 		IntConsumer alContestar = n -> contestado(id, este, paso, q -> {
 			if (n >= 0 && n < botones.size() && vale.getAsBoolean()) {
-				TOCADOS.put(id, new Tocado(n, sinCifras(titulo), sinCifras(botones.get(n).texto), CalvosCraft.servidor().getTickCount()));
+				TOCADOS.put(id, new Tocado(n, sinCifras(titulo), nombre(botones.get(n)), CalvosCraft.servidor().getTickCount()));
 				botones.get(n).accion.run();
 			} else if (n < 0) {
 				TOCADOS.remove(id);

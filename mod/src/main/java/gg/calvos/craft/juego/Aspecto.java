@@ -228,7 +228,7 @@ final class Aspecto {
 
 	/** Dónde va en los campos, lo que lleva y, en las listas que solo tienen texto, lo que se añade al final, que no se ve: TOCADO, en herramientas/ventanas_bedrock.py. */
 	private static final int FOCO = 2;
-	private static final char SIN_FOCO = '0', CON_FOCO = '9';
+	private static final char SIN_FOCO = 'n', CON_FOCO = 't';
 	private static final String TOCADO = "§k§r";
 	private static final Set<String> SOLO_TEXTO = Set.of("listas", "cortas", "partes");
 
