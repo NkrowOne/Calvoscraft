@@ -116,6 +116,12 @@ class Redonda(Piel):
         dobla = np.array(dobla, float)
         return self.pisos(p, np.stack((np.cross(n, w), n, w), 1), np.array(planta, float), [(-hondo, 0, 1, 0), *((t * largo, 0, k, dobla * t * t) for t, k in pisos)], material)
 
+    def techo(self, x, z):
+        """A qué altura acaba por arriba lo que ya lleva la pieza en ese sitio: para plantar encima un diente o una púa."""
+        i, k = (int(round((v - self.a[q]) / self.dado - 0.5)) for v, q in ((x, 0), (z, 2)))
+        dentro = np.flatnonzero(self.d[i, :, k] < 0)
+        return float(self.a[1] + (dentro.max() + 1) * self.dado) if len(dentro) else None
+
     def relleno(self, c, medio):
         """Una caja escondida bajo la superficie de lo orgánico: por la rendija que quede entre dos caras se ve ella, del mismo color, y no lo que haya detrás."""
         self.rellenos.append((np.array(c, float), np.array(medio, float)))
@@ -315,14 +321,14 @@ class Redonda(Piel):
 
 def estampa(l, c, mira, medida, pinta, px=6.0, arriba=(0, 1, 0), luz=False, trozos=(1, 1)):
     """Un dibujo plano y recortado encima de una pieza: un ojo, una boca, una grieta. Es una sola cara.
-    @param c su centro @param mira hacia dónde da @param medida su ancho y su alto @param pinta (a, b) -> sus colores y dónde los hay: a, hacia la derecha de quien lo mira, y b, hacia arriba, desde el centro
+    @param c su centro @param mira hacia dónde da @param medida su ancho y su alto @param pinta (a, b) -> sus colores y dónde los hay, o cuánto tapan, de 0 a 1: a, hacia la derecha de quien lo mira, y b, hacia arriba, desde el centro
     @param trozos en cuántas caras se parte, a lo ancho y a lo alto. Lo que se lleva puesto necesita doce en cada hueso para tener luz suave (MINIMO, en cliente/Mallas.java)"""
     (u, v), n = mirando(unitario(mira), arriba), unitario(mira)
     w, h = (max(2, round(q * px)) for q in medida)
     a, b = np.meshgrid(((np.arange(w) + 0.5) / w - 0.5) * medida[0], (0.5 - (np.arange(h) + 0.5) / h) * medida[1])
     color, hay = pinta(a, b)
     im = np.zeros((h, w, 4))
-    im[..., :3], im[..., 3] = color, np.where(hay, 255, 0)
+    im[..., :3], im[..., 3] = color, np.asarray(hay, float) * 255
     (nx, ny), (ancho, alto) = trozos, medida
     for i in range(nx):
         for j in range(ny):
@@ -355,9 +361,15 @@ def flecos(l, linea, hacia, alto, color, **k):
     """Una tira recortada en briznas o mechones, que se ve por los dos lados: hierba, musgo que cuelga. Lo mismo que flecos() de molde.py."""
     m = Molde({"": dict(c=(1, 1, 1))}, l.px * l.CORTE)
     m.flecos(linea, hacia, alto, color, 1, **k)
-    for q in m.liso.caras:  # con la misma luz por los dos lados, cuelgue o crezca
-        q["hacia"] = np.tile(unitario(np.cross(q["v"], q["u"]) * 0.2 + (0, 1, 0)), (2, 2, 1))
-    l.caras += m.liso.caras
+    l.caras += iguala(m.liso.caras)
+
+
+def iguala(caras):
+    """Lo fino, con la misma luz por los dos lados, cuelgue o crezca."""
+    for q in caras:
+        n = np.cross(q["v"], q["u"])
+        q["hacia"] = np.tile(unitario((0, 1, 0) + n * max(0.2, 0.05 - n[1])), (2, 2, 1))
+    return caras
 
 
 def espejada(l):
@@ -419,9 +431,14 @@ class Redondas(Bloques):
 
     def plano(self, hueso, c, mira, medida, pinta, articula, **k):
         """Un hueso que solo lleva un dibujo: un ojo abierto o la raya de uno cerrado."""
-        l = Liso()
-        estampa(l, (0, 0, 0), mira, medida, pinta, **k)
-        return self._guarda(hueso, l, c, articula)
+        return self.planos(hueso, articula, dict(c=c, mira=mira, medida=medida, pinta=pinta, **k))
+
+    def planos(self, hueso, articula, *dibujos):
+        """Un hueso que solo lleva dibujos: los dos ojos. @param dibujos lo que pide estampa()"""
+        l, medio = Liso(), np.mean([np.array(q["c"], float) for q in dibujos], 0)
+        for q in dibujos:
+            estampa(l, **{**q, "c": np.array(q["c"], float) - medio})
+        return self._guarda(hueso, l, medio, articula)
 
     def repite(self, hueso, de, corre, articula):
         """Otro hueso con el modelo de uno que ya está. @param corre cuánto más allá que el otro"""

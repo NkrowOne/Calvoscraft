@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""La casita de los pomelos y su abeja: los modelos que van encima de los bloques de ciudad/casita.py, que dice dónde está cada uno.
+"""La casita de los pomelos: los modelos que van encima de los bloques de ciudad/casita.py, que dice dónde está cada uno.
 
   python3 esculpir_casita.py [piezas sueltas] [--fotos carpeta]
 
 Miran hacia z negativa. Aquí se mide en bloques: `Pieza` los pasa a las unidades del modelo según su escala, la misma que lleva en casita.py.
-Son piezas quietas. La abeja es una criatura con esqueleto: aquí está su escultura, y criaturas/abeja.py la parte en piezas y la mueve.
+Son piezas quietas. La abeja es una criatura con esqueleto: criaturas/abeja.py.
 """
 import math
 import re
@@ -146,7 +146,6 @@ def de_la_ciudad():
 
 CIUDAD = de_la_ciudad()
 MODELOS = CIUDAD["MODELOS"]
-ABEJA = 0.25  # la abeja y sus alas se esculpen a lo grande, con un cuerpo de 16 bloques, y se colocan a esta escala
 
 
 def frutos():
@@ -291,70 +290,6 @@ def monton():
     pomelo(e, pal, (1.0, 1.55, 0.05), 0.58, hojas=3, vuelta=0.6)
     pomelo(e, pal, (-0.75, 0.66, 0.1), 0.74, hojas=3, vuelta=2.2)
     pomelo(e, pal, (-0.1, 0.38, -0.95), 0.43, tono=0.2, hojas=2, vuelta=1.1)
-    return e, pal
-
-
-# --- La abeja ----------------------------------------------------------------------------------------------
-LANA = dict(amarilla=(226, 160, 24), miel=(222, 124, 24), parda=(62, 38, 32), negra=(34, 22, 24), roja=(112, 46, 30), cielo=(118, 212, 206))
-
-
-def lana(c, k):
-    """Lana de Minecraft: hebras cortas y el cuadro de cada bloque, apenas marcado."""
-    def pinta(x, y, z, g):
-        x, y, z = x / k, y / k, z / k
-        h = np.where(np.abs(g[:, 0]) > 0.6, z, x)
-        v = np.where(np.abs(g[:, 1]) > 0.6, z, y)
-        hebra = np.sin((h * 4 + np.floor(v * 4) * 1.7) * 3.1) * 0.03 + (grano(np.round(h * 8), np.round(v * 8), h * 0) - 0.5) * 0.07
-        cuadro = np.minimum.reduce([(h + 0.5) % 1, 1 - (h + 0.5) % 1, v % 1, 1 - v % 1])
-        return (1 + hebra) * np.where(cuadro < 0.07, 0.95, 1)
-
-    return dict(c=c, dibujo=pinta, hueco=0.55)
-
-
-def abeja(que=("cuerpo", "antena-1", "antena1", "patas-1", "patas0", "patas1")):
-    """Como la del juego: cuerpo a rayas, antenas, aguijón y patitas. Las alas van aparte, porque se mueven. y = 0, la panza.
-    @param que los trozos que se esculpen: suelto, cada uno es el de criaturas/abeja.py"""
-    e, pal = Pieza((-6, -2.2, -12.2), (6, 12.2, 9.4), MODELOS["abeja"][0] / ABEJA, 4), base()
-    pal |= {n: lana(c, e.k) for n, c in LANA.items()}
-    pal["antena"] = lana((84, 52, 40), e.k)
-    X, Y, Z = 5.5, 11, 8
-    if "cuerpo" in que:
-        e.pon(e.caja(-X, 0, -Z, X, Y, Z), "amarilla")
-        for z0, z1 in ((0.5, 2), (3.5, 5), (6.5, 8)):
-            e.tinta(e.caja(-9, -1, z0, 9, 12, z1), "parda")
-        e.tinta(e.caja(-9, -1, -9, 9, 1, -1), "miel")
-        e.pon(e.caja(-0.5, 4.5, 8, 0.5, 5.5, 9.25), "antena")  # el aguijón
-    for s in (-1, 1):
-        if "cuerpo" in que:
-            c = lambda x0, y0, x1, y1, n: e.tinta(e.caja(*sorted((s * x0, s * x1))[:1], y0, -9, sorted((s * x0, s * x1))[1], y1, -Z + 1), n)
-            c(3.5, 1, 6, 4, "negra")
-            c(4.5, 2, 6, 3, "roja")
-            c(3.5, 1, 4.5, 2, "roja")
-            c(3.5, 3, 4.5, 4, "cielo")
-        if f"antena{s}" in que:
-            e.pon(e.caja(min(s * 1.5, s * 2.5), 10, -10, max(s * 1.5, s * 2.5), 11, -8), "miel")
-            e.pon(e.caja(min(s * 1.5, s * 2.5), 11, -12, max(s * 1.5, s * 2.5), 12, -9.5), "antena")
-        for i in (-1, 0, 1):  # patitas, recogidas hacia atrás
-            if f"patas{i}" in que:
-                z = 4.5 * i
-                e.pon(e.caja(min(s * 2, s * 3), -1.25, z - 0.5, max(s * 2, s * 3), 0, z + 0.5), "antena")
-                e.pon(e.caja(min(s * 2, s * 3), -2, z, max(s * 2, s * 3), -1, z + 1), "antena")
-    return e, pal
-
-
-def alas_cristal(cuales=(-1, 1)):
-    """Las dos alas, o una. El centro del modelo está donde nacen."""
-    e, pal = Pieza((-11, -0.6, -4.2), (11, 4.8, 4.2), MODELOS["alas_cristal"][0] / ABEJA, 4), base()
-
-    def pinta(x, y, z, g):
-        x, z = np.abs(x / e.k), z / e.k
-        borde = np.minimum.reduce([(x + 0.02) % 1, 1 - (x + 0.02) % 1, (z + 0.5) % 1, 1 - (z + 0.5) % 1])
-        return np.where(borde < 0.13, 1.0, 0.86)
-
-    pal["ala"] = dict(c=(226, 226, 232), dibujo=pinta, alfa=150, hueco=0.1)
-    for s in cuales:
-        for x0, x1, y0, m in ((1, 3.5, 0, 2), (3.5, 6.5, 1.2, 3.5), (6.5, 9, 2.4, 3.5), (9, 10.5, 3.6, 2.5)):
-            e.pon(e.caja(min(s * x0, s * x1), y0, -m, max(s * x0, s * x1), y0 + 1, m), "ala")
     return e, pal
 
 

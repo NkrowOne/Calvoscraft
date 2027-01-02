@@ -1,9 +1,9 @@
-"""El disfraz hinchable de tiranosaurio, para llevarlo puesto: la misma escultura de esculpir_juguetes.py, partida por donde se mueve. Es un globo: todo rebota, y la cabeza, los bracitos y la cola llegan siempre tarde."""
+"""El disfraz hinchable de tiranosaurio, para llevarlo puesto: de lona verde, con la tripa a gajos, ventanilla y ventilador (redondas.py). Es un globo: todo rebota, y la cabeza, los bracitos y la cola llegan siempre tarde."""
 import math
 
 import numpy as np
 
-from criaturas.criatura import junta, montar
+from criaturas.criatura import junta, montar, quieta
 from criaturas.pelaje import celdas, ruido, suave, tono, tonos
 from criaturas.redondas import Redonda, Redondas, estampa, redondo
 from escultor import giro
@@ -93,18 +93,19 @@ liso = lambda c, r=0.10: lambda P, N: np.array(c, float) * (1 - r + 2 * r * ruid
 PLASTICO = dict(brillo=0.34, fino=14, parejo=0.35)
 PALETA = {
     **{n: dict(c=(1, 1, 1), pinta=p, bulto=b, **PLASTICO) for n, p, b in (("lona", lona, escamas), ("barriga", barriga, gajos), ("hocico", hocico, escamas), ("quijada", quijada, escamas))},
-    
+
     "ceja": dict(c=(1, 1, 1), pinta=liso((28, 104, 72)), **PLASTICO), "pua": dict(c=(1, 1, 1), pinta=lambda P, N: tonos(ruido(P, 2.2, 2, 42), (0.2, (236, 108, 34)), (0.8, (255, 158, 62))), filo=0.3, **PLASTICO),
     "lengua": dict(c=(1, 1, 1), pinta=liso((232, 104, 120)), **PLASTICO), "diente": dict(c=(252, 246, 226), parejo=0.5), 
     "bota": dict(c=(1, 1, 1), pinta=liso((112, 76, 52)), filo=0.3, parejo=0.3), "suela": dict(c=(58, 42, 34), parejo=0.3), "goma": dict(c=(1, 1, 1), pinta=liso((226, 176, 84)), parejo=0.3), "negro": dict(c=(40, 40, 50), parejo=0.4),
 }
 
 
-def esculpir():
-    m, px = Redondas(), 1.8
+def esculpir(suelto=False):
+    """@param suelto sin nadie dentro: con sus pies, de tres uñas, en vez de las botas, y menos caras, porque se ve pequeño"""
+    m, px = Redondas(), 1.3 if suelto else 1.8
     pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
     # Tripa y cuello, como una pera hinchada; a un lado, el ventilador que lo infla.
-    e = Redonda(((-12, -19, -12), (12, 18, 14)), 0.5, px)
+    e = Redonda(((-12, -19, -12), (12, 18, 14)), 0.5, px, suelto)
     e.forma(e.unir(e.bola((0, -5.4, 0), (9.6, 10.6, 8.8)), e.hueso((0, 2, -0.6), (0, 13, -2.0), 6.6, 5.2), 3), "barriga", 190)
     e.losa((0, 6.4, -6.2), (4.5, 3.1, 1.3), 0.8, "goma", sin="s")
     for y, z, r in ((11.4, 3.2, 2.1), (5.4, 5.4, 2.4), (-0.6, 7.6, 2.4)):
@@ -123,7 +124,7 @@ def esculpir():
 
     pon("cuerpo", e, ventilador)
     # La cabeza: cráneo y hocico en una pieza, el ceño fruncido y los dientes de arriba.
-    e = Redonda(((-9, 8, -18), (9, 27, 8)), 0.45, px)
+    e = Redonda(((-9, 8, -18), (9, 27, 8)), 0.45, px, suelto)
     e.forma(e.unir(e.bola((0, 16.6, -4.2), (6.3, 5.6, 7.2)), e.bola((0, 16.5, -10.2), (5.0, 3.2, 5.1)), 1.6), "hocico", 160)
     for q in (-1, 1):
         e.forma(e.bola((q * 4.7, 18.4, -6.5), (1.4, 2.0, 2.0)), "lona", 20)
@@ -139,7 +140,7 @@ def esculpir():
             estampa(l, (q * 6.25, 18.4, -7.85), (q * 0.80, 0.04, -0.60), (3.8, 3.5), ojo(q), 6)
 
     pon("cabeza", e, cara)
-    e = Redonda(((-7, 7, -17), (7, 16, 0)), 0.4, px)
+    e = Redonda(((-7, 7, -17), (7, 16, 0)), 0.4, px, suelto)
     g = giro(x=16)
     e.forma(np.maximum(e.bola((0, 11.5, -9.0), (4.5, 2.2, 5.6), g), e.p[..., 1] - 12.1 - 0.29 * (e.p[..., 2] + 9.0)), "quijada", 70)
     e.forma(e.cojin((0, 12.0, -8.9), (1.9, 0.75, 3.7), 2.4, g), "lengua", 22)
@@ -150,20 +151,26 @@ def esculpir():
             e.pua((q * 3.45 * np.sin(w), 12.1 + 0.29 * (z + 9.0), z), (0, 1, 0), redondo(r, 5), h, "diente", arriba=(0, 0, 1), pisos=((0.0, 1.0), (1.0, 0.16)), hondo=0.3)
     pon("mandibula", e)
     # Los bracitos, ridículos, con dos uñas.
-    e = Redonda(((3, -2, -15), (11, 8, -1)), 0.35, px)
+    e = Redonda(((3, -2, -15), (11, 8, -1)), 0.35, px, suelto)
     e.forma(e.unir(e.tubo([(6.6, 3.6, -4.0), (7.4, 1.6, -7.4), (6.3, 2.3, -9.8)], (1.8, 1.5, 1.2)), e.bola((6.2, 2.3, -10.0), (1.45, 1.35, 1.5)), 0.6), "lona", 56)
     for w in (-1, 1):
         e.pua((6.2 + w * 0.75, 2.2, -11.0), (w * 0.10, -0.35, -1), redondo(0.55, 5), 1.9, "diente", (0, -0.5), pisos=((0.0, 1.0), (1.0, 0.2)))
     pon("brazo0", e)
     # Las patas acaban en una goma, y por debajo asoman las botas de quien lo lleva.
-    e = Redonda(((-1, -24, -6), (11, -5, 6)), 0.4, px)
-    e.forma(np.maximum(e.hueso((5.0, -11, -0.6), (4.5, -18.6, -0.4), 4.5, 3.0), -18.7 - e.p[..., 1]), "lona", 64)
-    e.forma(e.cojin((4.5, -18.7, -0.4), (3.25, 0.75, 3.25), 2.6), "goma", 34)
-    e.forma(e.cojin((4.3, -20.3, -0.9), (2.2, 1.5, 2.9), 4), "bota", 34)
-    e.losa((4.3, -21.5, -1.0), (2.35, 0.5, 3.1), 0.35, "suela", sin="a", bisel=True)
+    e = Redonda(((-1, -24, -6), (11, -5, 6)), 0.4, px, suelto)
+    pierna = e.hueso((5.0, -11, -0.6), (4.5, -18.6, -0.4), 4.5, 3.0)
+    if suelto:
+        e.forma(e.unir(pierna, e.cojin((4.7, -19.9, -2.0), (3.1, 2.0, 4.1), 2.4), 0.8), "lona", 84)
+        for w in (-1, 0, 1):
+            e.pua((4.7 + w * 1.75, -20.5, -5.2), (w * 0.12, -0.12, -1), redondo(0.95, 5), 2.3, "diente", (0, -0.4), pisos=((0.0, 1.0), (1.0, 0.2)))
+    else:
+        e.forma(np.maximum(pierna, -18.7 - e.p[..., 1]), "lona", 64)
+        e.forma(e.cojin((4.5, -18.7, -0.4), (3.25, 0.75, 3.25), 2.6), "goma", 34)
+        e.forma(e.cojin((4.3, -20.3, -0.9), (2.2, 1.5, 2.9), 4), "bota", 34)
+        e.losa((4.3, -21.5, -1.0), (2.35, 0.5, 3.1), 0.35, "suela", sin="a", bisel=True)
     pon("pata0", e)
     for k, l, r, n, puas in ((0, [(0, -7.5, 5), (0, -9.4, 11)], (6.4, 4.4), 70, ((-4.0, 9.6, 2.0),)), (1, [(0, -9.4, 11), (0, -7.4, 16), (0, -3.6, 18.9)], (4.4, 2.6, 0.7), 64, ((-5.4, 13.0, 1.6), (-4.4, 16.0, 1.2)))):
-        e = Redonda(((-8, -18, -3), (8, 3, 22)), 0.45, px)
+        e = Redonda(((-8, -18, -3), (8, 3, 22)), 0.45, px, suelto)
         e.forma(e.tubo(l, r), "lona", n)
         for y, z, a in puas:
             e.pua((0, y - 0.5, z), (0, 0.92, 0.40), redondo(a * 0.82, 6), a * 1.5, "pua", (0, 0.4))
@@ -171,6 +178,12 @@ def esculpir():
     for h in ("brazo", "pata"):
         m.espeja(h + "1", h + "0", HUESOS[h + "1"][1])
     return m
+
+
+def entero(suelto):
+    """De una pieza y quieto, con los mismos ejes: suelto, para la mano, o con las botas, para quien juega sin el modpack."""
+    molde = esculpir(suelto).acabar()
+    return quieta(figura(molde), molde, lugar=HUESOS["raiz"][1])
 
 
 # --- Moverlo --------------------------------------------------------------------------------------------------------------------

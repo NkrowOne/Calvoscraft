@@ -397,7 +397,7 @@ def patas(m, pon, px, basta):
 
 def esculpir(basta=False):
     """@param basta con menos caras y menos dibujo, para el trofeo"""
-    m, px = Redondas(), 1.2 if basta else 1.7
+    m, px = Redondas(), 0.85 if basta else 1.7
     pon = lambda h, e, encima=None: m.pon(h, e, PALETA, HUESOS[h][1], encima)
     e, sitios = caparazon(m, px, basta)
     pon("tronco", e, _plantas(sitios, basta))
