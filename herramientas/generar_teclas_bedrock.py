@@ -194,7 +194,7 @@ def piezas():
                 {"aguda": {"type": "image", "texture": "textures/ui/calvos/tecla_aguda", "size": [6, 6], **esquina("top_right"), "offset": [-6, 5], "layer": 5, "bindings": [vista(es("AGUDA", "s", i))]}}]}}]}
 
     def fila(reparto, cuantas):
-        return {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(es("REPARTO", reparto))], "controls": [
+        return {"type": "panel", "size": ["100%", "100%"], "controls": [
             {"dibujo": {"type": "stack_panel", "orientation": "horizontal", "size": ["100%", ALTO], **esquina("top_middle"), "controls": [{f"tecla_{i}": tecla(reparto, cuantas, i)} for i in range(cuantas)]}},
             # Las mismas casillas, transparentes: son los primeros huecos de la barra de objetos.
             {"dedos": {"type": "grid", "size": ["100%", "100%"], **esquina("top_middle"), "grid_dimensions": [cuantas, 1], "collection_name": "hotbar_items", "grid_item_template": f"hud.calvos_tecla_{cuantas}", "layer": 8}}]}
@@ -206,21 +206,23 @@ def piezas():
                 "controls": [{"nada": {"type": "panel", "size": ["100%", "100%"]}},
                              {"pulsa": {"type": "image", "texture": "textures/ui/calvos/tecla_pulsa", "size": [f"100% - {ENTRE}px", ALTO], **esquina("top_middle"), "layer": 1}}]}
 
-    # Se dice cuándo se ve y no cuándo no: recién entrado, sin ningún texto todavía, un «not» la enseñaba.
-    de = [es("REPARTO", r) for r in REPARTOS]
+    def puesto(reparto, cuantas):
+        # Una sola igualdad: unida a otras con «or», Bedrock no enseñaba nada; y con un «not», recién entrado y sin ningún texto todavía, se veía sin tocar.
+        return {"type": "panel", "size": ["100%", "100%"], "bindings": [vista(es("REPARTO", reparto))], "controls": [
+            {"sombra": {"type": "image", "texture": "textures/ui/calvos/tecla_sombra", "keep_ratio": False, "size": ["100%", 120], **esquina("bottom_middle"), "layer": 0}},
+            {"abajo": {"type": "panel", "size": [ANCHO, ALTO + DEBAJO], **esquina("bottom_middle"), "layer": 1, "controls": [{"fila": fila(reparto, cuantas)}]}},
+            {"encima": {"type": "panel", "size": [ANCHO, PASTILLA[1]], **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5)], "layer": 2, "controls": [
+                {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0]}},
+                {"salida": {"type": "image", "texture": "textures/ui/calvos/tecla_salida", "size": list(SALIDA), **esquina("right_middle")}}]}},
+            {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 32],
+                        "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]}
+
     return {
         "calvos_teclas_dato": {"type": "panel", "size": [0, 0], "bindings": [
             {"binding_name": "#tip_text", "binding_condition": "always"},
             {"binding_name": "#tip_text", "binding_name_override": dato, "binding_condition": "visibility_changed"},
             {"binding_type": "view", "source_property_name": f"((not (#tip_text = {dato})) and (not ((#tip_text - '{PREFIJO}') = #tip_text)))", "target_property_name": "#visible"}]},
-        "calvos_teclas": {"type": "panel", "size": ["100%", "100%"], "layer": 24, "bindings": [vista(f"(({de[0]} or {de[1]}) or {de[2]})")], "controls": [
-            {"sombra": {"type": "image", "texture": "textures/ui/calvos/tecla_sombra", "keep_ratio": False, "size": ["100%", 120], **esquina("bottom_middle"), "layer": 0}},
-            {"abajo": {"type": "panel", "size": [ANCHO, ALTO + DEBAJO], **esquina("bottom_middle"), "layer": 1, "controls": [{f"fila_{r}": fila(r, n)} for r, n in REPARTOS.items()]}},
-            {"encima": {"type": "panel", "size": [ANCHO, PASTILLA[1]], **esquina("bottom_middle"), "offset": [0, -(ALTO + DEBAJO + 5)], "layer": 2, "controls": [
-                {"canciones@hud.calvos_teclas_canciones": {**esquina("left_middle"), "offset": [ENTRE / 2, 0]}},
-                {"salida": {"type": "image", "texture": "textures/ui/calvos/tecla_salida", "size": list(SALIDA), **esquina("right_middle")}}]}},
-            {"titulo": {"type": "label", "text": "#text", "color": [1.0, 1.0, 1.0], "font_scale_factor": 1.5, "shadow": True, "localize": False, "text_alignment": "center", "size": ["70%", "default"], "max_size": ["70%", 32],
-                        "anchor_from": "top_middle", "anchor_to": "top_middle", "offset": [0, 44], "layer": 2, "bindings": [vista(trozo("TITULO"), "#text")]}}]},
+        "calvos_teclas": {"type": "panel", "size": ["100%", "100%"], "layer": 24, "controls": [{f"con_{n}": puesto(r, n)} for r, n in REPARTOS.items()]},
         # Pide el inventario, como los tres puntos de la barra de objetos: mientras se toca, el servidor contesta con la lista de canciones.
         "calvos_teclas_canciones": {"type": "button", "size": list(PASTILLA), "layer": 4, "focus_enabled": False, "default_control": "quieta", "hover_control": "quieta", "pressed_control": "pulsada",
                                     "button_mappings": [{"from_button_id": "button.menu_select", "to_button_id": "button.hotbar_inventory_button", "mapping_type": "pressed"}],
