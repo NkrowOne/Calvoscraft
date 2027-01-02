@@ -54,7 +54,7 @@ public final class ExtensionGeyser implements Extension {
 	private static final CustomEntityDefinition NORIA = definicion("noria");
 	private static final CustomEntityDefinition SENAL = definicion("senal");
 	/** Las de {@link FigurasBedrock}, con lo que puede cambiar en cada una. */
-	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel", "avance", "cohete", "torre", "garra", "cubos"), Criatura.TODAS.keySet().stream())
+	private static final Map<String, CustomEntityDefinition> FIGURAS = Stream.concat(Stream.of("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "obra_grande", "obra_juego", "obra_rotulo", "obra_juguete", "expuesto", "cielo", "mueble", "ruleta", "tragaperras", "rueda", "bote", "lluvia", "esbirro_alcaide", "esbirro_saetera", "esbirro_verdugo", "mano", "plato", "fichas", "pizarra", "marcador", "megaloot", "veta", "caida", "cifras", "cordel", "avance", "cohete", "torre", "garra", "cubos"), Criatura.TODAS.keySet().stream())
 		.collect(Collectors.toMap(n -> n, ExtensionGeyser::definicion));
 
 	private static final Object PREPARA = new Object();
@@ -104,6 +104,10 @@ public final class ExtensionGeyser implements Extension {
 			this.giro(e, "obra" + talla);
 		}
 		this.decimal(e, "obra_juguete", "cabeceo", 90);
+		this.entera(e, "expuesto", "cual", 1023);
+		this.giro(e, "expuesto");
+		this.decimal(e, "expuesto", "vuelta", 360);
+		this.decimal(e, "expuesto", "escala", 4);
 		this.giro(e, "cordel");
 		this.decimal(e, "cordel", "cabeceo", 90);
 		this.decimal(e, "cordel", "largo", 32);
@@ -273,6 +277,7 @@ public final class ExtensionGeyser implements Extension {
 	public void lista(GeyserPostInitializeEvent e) {
 		AvisosGeyser.preparar(this.geyserApi());
 		TeclasGeyser.preparar(this.geyserApi());
+		PosturaGeyser.preparar(this.geyserApi());
 		Bedrock.aparatos = quien -> this.geyserApi().connectionByUuid(quien) instanceof GeyserSession s && s.getClientData() != null ? aparato(s.getClientData().getDeviceOs()) : Bedrock.Aparato.OTRO;
 		HoraGeyser.preparar();
 	}

@@ -19,7 +19,9 @@ import eu.pb4.polymer.virtualentity.api.elements.VirtualElement;
 import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
+import gg.calvos.craft.ciudad.FigurasBedrock;
 import gg.calvos.craft.ciudad.Globo;
+import gg.calvos.craft.ciudad.ObraBedrock;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.TumbaBedrock;
 import gg.calvos.craft.ciudad.Vida;
@@ -67,6 +69,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -197,7 +200,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		final Soporte soporte;
 		final ItemStack objeto;
 		final int hasta;
-		final List<Muestra> muestras = new ArrayList<>();
+		final List<Entity> muestras = new ArrayList<>();
 		private BlockPos en;
 		private Direction mira;
 
@@ -215,7 +218,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 
 		void quitar() {
-			this.muestras.forEach(Muestra::discard);
+			this.muestras.forEach(Entity::discard);
 			this.muestras.clear();
 			this.en = null;
 		}
@@ -226,7 +229,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		return s.dePie() || Pose.de(objeto, s).alta;
 	}
 
-	private record Senal(List<Muestra> muestras, int hasta) {
+	private record Senal(List<Entity> muestras, int hasta) {
 	}
 
 	private static final Map<UUID, Eligiendo> ELIGIENDO = new HashMap<>();
@@ -281,7 +284,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		return b.is(bloque);
 	}
 
-	/** El bloque normal que ve quien no tiene los gráficos, también en Bedrock: el objeto se le enseña encima, como si estuviera suelto. */
+	/** El bloque normal que ve quien juega en Java sin los gráficos: el objeto se le enseña encima, como si estuviera suelto. En Bedrock se dibujan el soporte y el objeto (ver ObraBedrock). */
 	public static String normal(BlockState b) {
 		return switch (b.getValue(SOPORTE)) {
 			case PEANA -> b.getValue(ARRIBA) ? "barrier" : "smooth_sandstone";
@@ -325,7 +328,15 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			}
 			e.setVisibilityPredicate(dibujado);
 			this.addElement(e);
-			this.addElement(suelto(objeto, s, mira, alto, Bedrock::es));
+			for (String modelo : piezas(s, p)) {
+				this.addElement(ObraBedrock.de("expositor/" + modelo, mira, new Vec3(0, s.dePie() ? 0.5 : alto, 0)));
+			}
+			if (p.pie != null) {
+				this.addElement(ObraBedrock.de("expositor/pie", mira, new Vec3(rumbo(mira).transform(new Vector3f(p.pie))).add(0, alto, 0)));
+			}
+			String dibujo = dibujo(objeto);
+			VirtualElement deBedrock = dibujo == null ? null : ObraBedrock.objeto(dibujo, mira, new Vec3(rumbo(mira).transform(new Vector3f(p.lugar))).add(0, alto, 0), p.invertido(), p.escala);
+			this.addElement(deBedrock != null ? deBedrock : suelto(objeto, s, mira, alto, Bedrock::es));
 			this.addElement(suelto(corriente(objeto), s, mira, alto, j -> !Bedrock.es(j) && !PaqueteRecursos.tiene(j)));
 			if (s != Soporte.SUELO) {
 				this.addElement(placa(nombre, s, p.alta, mira, alto, dibujado));
@@ -377,6 +388,12 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			t.setVisibilityPredicate(quienes);
 			return t;
 		}
+	}
+
+	/** El modelo de lo que es nuestro, o null si es un objeto de Minecraft. */
+	private static String dibujo(ItemStack i) {
+		Identifier modelo = Mochila.es(i) ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, Mochila.aspecto(i).modelo()) : i.get(DataComponents.ITEM_MODEL);
+		return modelo != null && modelo.getNamespace().equals(CalvosCraft.ID) ? modelo.getPath() : null;
 	}
 
 	private static List<String> piezas(Soporte s, Pose p) {
@@ -444,10 +461,10 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 
 		static Pose de(ItemStack i, Soporte s) {
-			Identifier modelo = Mochila.es(i) ? Identifier.fromNamespaceAndPath(CalvosCraft.ID, Mochila.aspecto(i).modelo()) : i.get(DataComponents.ITEM_MODEL);
-			boolean nuestro = modelo != null && modelo.getNamespace().equals(CalvosCraft.ID);
+			String modelo = dibujo(i);
+			boolean nuestro = modelo != null;
 			// Las espadas, con la punta hacia abajo. Un objeto de Minecraft es un dibujo plano, en diagonal.
-			String cual = !nuestro ? "plano" : TODAS.has(modelo.getPath()) ? modelo.getPath() : "otro", punta = cual + "|punta";
+			String cual = !nuestro ? "plano" : TODAS.has(modelo) ? modelo : "otro", punta = cual + "|punta";
 			JsonObject o = TODAS.getAsJsonObject((i.is(ItemTags.SWORDS) || Muestrario.espada(i)) && TODAS.has(punta) ? punta : cual);
 			JsonArray a = o.getAsJsonArray(s.getSerializedName());
 			JsonArray pie = o.getAsJsonArray(s.getSerializedName() + "_pie");
@@ -457,6 +474,11 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 		private static Vector3f punto(JsonArray a) {
 			return new Vector3f(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat()).div(16);
+		}
+
+		/** Lo nuestro va derecho o boca abajo. */
+		boolean invertido() {
+			return Math.abs(this.vuelta.z) > 0.5F;
 		}
 
 		Transformation en(Direction mira) {
@@ -678,10 +700,21 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			Vida.pasajera(nivel, this);
 		}
 
-		static List<Muestra> todas(ServerPlayer j, BlockPos p, ItemStack objeto, Soporte s, Direction mira) {
-			List<Muestra> l = new ArrayList<>();
+		static List<Entity> todas(ServerPlayer j, BlockPos p, ItemStack objeto, Soporte s, Direction mira) {
+			List<Entity> l = new ArrayList<>();
 			Pose q = Pose.de(objeto, s);
 			Vec3 sitio = s.dePie() ? Vec3.atBottomCenterOf(p) : Vec3.atCenterOf(p).add(0, q.alta ? 0.5 : 0, 0);
+			if (Bedrock.es(j)) {
+				// El centro de cada modelo está a medio bloque de la base de su figura.
+				for (String m : piezas(s, q)) {
+					l.add(figura(j, "obra", FigurasBedrock.obra("expositor/" + m), mira, sitio.add(0, s.dePie() ? 0.5 : -0.5, 0)));
+				}
+				String dibujo = dibujo(objeto);
+				if (dibujo != null && FigurasBedrock.expuesto(dibujo) >= 0) {
+					l.add(figura(j, "expuesto", FigurasBedrock.expuesto(dibujo), mira, sitio.add(new Vec3(rumbo(mira).transform(new Vector3f(q.lugar)))).add(0, -0.5, 0)).con("vuelta", q.invertido() ? 180 : 0).con("escala", q.escala));
+				}
+				return l;
+			}
 			for (String m : piezas(s, q)) {
 				if (!m.endsWith("_cristal")) {
 					l.add(new Muestra(j.level(), j.getUUID(), modelo(m), sitio.add(0, s.dePie() ? 1 : 0, 0), new Transformation(null, rumbo(mira), null, null), ItemDisplayContext.NONE));
@@ -689,6 +722,11 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			}
 			l.add(new Muestra(j.level(), j.getUUID(), objeto.copy(), sitio, q.en(mira), q.contexto));
 			return l;
+		}
+
+		private static FigurasBedrock.Ancla figura(ServerPlayer j, String tipo, int cual, Direction mira, Vec3 donde) {
+			UUID id = j.getUUID();
+			return new FigurasBedrock.Ancla(j.level(), tipo, x -> x.getUUID().equals(id)).con("cual", cual).con("giro", mira.toYRot()).poner(donde.x, donde.y, donde.z);
 		}
 
 		@Override
@@ -725,7 +763,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		Senal s = SENALES.remove(id);
 		if (s != null) {
-			s.muestras.forEach(Muestra::discard);
+			s.muestras.forEach(Entity::discard);
 		}
 	}
 
@@ -792,7 +830,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		}
 		SENALES.values().removeIf(s -> {
 			if (t > s.hasta) {
-				s.muestras.forEach(Muestra::discard);
+				s.muestras.forEach(Entity::discard);
 			}
 			return t > s.hasta;
 		});
@@ -1044,7 +1082,8 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		salir(j.getUUID());
 		Comandos.ir(j, Plano.PARCELAS.get(e.parcela() - 1));
 		BlockState b = ciudad().getBlockState(e.pos());
-		if (es(b) && j.level() == ciudad()) {
+		// En Bedrock las entidades no tienen borde de color: sería el mismo dibujo encima.
+		if (es(b) && j.level() == ciudad() && !Bedrock.es(j)) {
 			SENALES.put(j.getUUID(), new Senal(Muestra.todas(j, e.pos(), e.visto(), b.getValue(SOPORTE), b.getValue(MIRA)), CalvosCraft.servidor().getTickCount() + SENAL));
 		}
 	}

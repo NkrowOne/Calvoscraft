@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -590,7 +591,7 @@ public final class Armeria {
 				});
 			}
 			if (this.pestana == Pestana.BASICO || this.pestana == Pestana.ARMAS) {
-				a.directo("blocks/anvil_top_damaged_0", "Taller", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
+				a.directo("ui/calvos/figura-taller", "Taller", () -> this.irse(q -> Mostrador.guiar(q, MenuTaller.CLAVE)));
 			}
 			return this.pestana == Pestana.BASICO ? a.directo("ui/calvos/icono_escudo", "Escudos de Fausto", () -> this.irse(Taller::escudos)) : a;
 		}
@@ -600,8 +601,11 @@ public final class Armeria {
 			Articulo a = GENERO.get(this.pestana).stream().flatMap(f -> f.articulos.stream()).filter(q -> q.ficha.id().equals(v.clave)).findFirst().orElse(null);
 			List<Component> l = new ArrayList<>();
 			if (a != null && a.kit()) {
-				l.add(linea("&7Contiene:"));
-				a.cosas.stream().map(Supplier::get).forEach(i -> l.add(linea("&f- " + this.llamado(i) + (i.getCount() > 1 ? " ×" + i.getCount() : ""))));
+				// Seguido: uno por línea no cabe en el panel, y lo último, que es si está agotado, no se vería.
+				l.add(linea("&7Contiene: &f" + a.cosas.stream().map(Supplier::get).map(i -> {
+					String n = this.llamado(i);
+					return n.substring(0, 1).toLowerCase(Locale.ROOT) + n.substring(1) + (i.getCount() > 1 ? " ×" + i.getCount() : "");
+				}).collect(Collectors.joining(", ")) + "."));
 			} else {
 				l.add(linea("&7" + v.detalle));
 				l.addAll(FichaTactil.detalles(this.jugador, v.ver));

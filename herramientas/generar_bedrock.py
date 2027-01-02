@@ -43,6 +43,7 @@ import generar_postes
 import generar_tarjetas
 import iconos_bedrock
 import tapete
+import tocar_bedrock
 import ver_bedrock
 from criaturas import puesta
 from generar_ivy import cara as cara_ivy
@@ -1253,6 +1254,8 @@ def obras():
     modelos += [("descartada/base", 4), ("descartada/tapa", 4), ("descartada/cristal", 4)]
     # Los postes para ir de un barrio a otro (ver Postes.java); lo que gira encima, en postes().
     modelos += [(f"poste/{q['id']}", 1) for q in datos_ciudad()["postes"]]
+    # Los soportes de lo que se expone en una parcela; el objeto, en expuestos().
+    modelos += [(f"expositor/{n}", 1) for n in ("peana", "vitrina", "vitrina_cristal", "pared", "pared_alta", "pie")]
     modelos += [("obra/pedestal", 1), *((f"obra/{o}_pedestal", 1) for o in OTRAS), ("baul", 1), ("torneo/podio", 1), ("concurso/cartel", 1.3), *((f"base/{n}", 1) for n in esculpir_centinela.PIEZAS), ("base/torreta", 1), ("base/ballesta", 1), ("base/aparato", esculpir_pirata.ESCALA), *((f"trofeo/{t}", 0.5) for t in ("arana", "jabali", "tortuga")), ("asalto/trono", 0.75)]
     modelos += [(f"juego/{n}", q[2]) for n, q in esculpir_juegos.PIEZAS.items()]
     modelos += [(f"juego/{n}", q[1]) for n, q in esculpir_contrarreloj.PIEZAS.items()]
@@ -1279,7 +1282,7 @@ def obras():
     modelos.append(("arma/piano", 16 / 22))
     # Lo que se coloca más arriba de lo que se ve, para que le llegue la luz (ver enBedrock(), en Comercios.java).
     SUBE = {"casita/frutos": 5.5}
-    sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0), **{m: (0, -16 * a, 0) for m, a in SUBE.items()}}
+    sitios = {"arma/piano": (18.6 * 16 / 22, 20 * 16 / 22, 0), **{m: (0, -16 * a, 0) for m, a in SUBE.items()}, **{m: (0, 8, 0) for m, _ in modelos if m.startswith("expositor/")}}
     vivas = {q["m"]: "echada" if "tumbada" in q else q["modo"] for q in ciudad["figuras"]}
     vivas |= {"base/atril_cabeza": "giro", "base/atril_haz_cristal": "giro"}  # Al ritmo de PiezaBase.VUELTA_CABEZA.
     lista, pesos = [("nada", "nada", "nada")], 0
@@ -1326,6 +1329,9 @@ def obras():
     for n in ("atril", "torreta", "pirata"):
         guardar(BEDROCK / f"textures/calvoscraft/base_{n}.png", Image.open(RES / f"textures/item/base/icono_{n}.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
         iconos[f"calvoscraft:base/icono_{n}"] = f"calvoscraft/base_{n}"
+    for n in ("peana", "vitrina", "pared"):
+        guardar(BEDROCK / f"textures/calvoscraft/expositor_{n}.png", Image.open(RES / f"textures/item/icono/expositor/{n}.png").convert("RGBA").resize((96, 96), Image.Resampling.LANCZOS))
+        iconos[f"calvoscraft:expositor/{n}"] = f"calvoscraft/expositor_{n}"
     guardar(DATOS / "iconos_obras.json", iconos)
     # En la sala no llega la luz: con los gráficos avanzados se vería a oscuras.
     for n in dibujos.values():
@@ -1354,6 +1360,18 @@ SIN_OBRA = "haz", "vuela", "alas"
 #: Lo que se mueve en los comercios, al ritmo de Comercios.java.
 VIVAS = {"giro": {"rotation": [0, "q.life_time * 45", 0]}, "rueda": {"rotation": [0, 0, "q.life_time * 22.5"]}, "vaiven": {"rotation": [0, "math.sin(q.life_time * 90) * 28", 0]}, "tren": {"position": [0, 0, "math.sin(q.life_time * 90) * 32"]},
          "horas": {"rotation": [0, 0, "q.time_of_day * 720"]}, "minutos": {"rotation": [0, 0, "q.time_of_day * 8640"]}}
+
+
+def expuestos():
+    """Lo que se expone en una parcela, con las mismas formas que en la mano. El soporte es una obra; el sitio, la vuelta y el tamaño los dice el servidor (ver ObraBedrock.java)."""
+    nombres = [n for n in json.loads((DATOS / "expositor.json").read_text()) if "|" not in n and (BEDROCK / f"models/entity/gorro/{n.replace('/', '_')}.geo.json").exists()]
+    claves = [n.replace("/", "_") for n in nombres]
+    entidad("expuesto", [], {c: f"textures/entity/gorro/{c}" for c in claves}, {"todo": {
+        "arrays": {"geometries": {"Array.formas": [f"Geometry.{c}" for c in claves]}, "textures": {"Array.dibujos": [f"Texture.{c}" for c in claves]}},
+        "geometry": f"Array.formas[{P('cual')}]", "materials": [{"*": "Material.default"}], "textures": [f"Array.dibujos[{P('cual')}]"], **brillo(1, 0.86)}},
+        animaciones={"postura": {"loop": True, "bones": {"gorro": {"rotation": [0, P("giro"), 0]}, "x": {"scale": P("escala")}, "z": {"rotation": [0, 0, f"-{P('vuelta')}"]}}}},
+        geometry={c: f"geometry.calvoscraft.gorro.{c}" for c in claves}, scripts={"animate": ["postura"]})
+    return {"expuestos": nombres}
 
 
 def una_talla(nombre, lista, cual):
@@ -1753,6 +1771,36 @@ def chispa():
             "minecraft:particle_appearance_tinting": {"color": ["variable.color.r", "variable.color.g", "variable.color.b", 1]}}}})
 
 
+def borde():
+    """
+    El borde de una base: un muro de luz en cada lado, de 48 bloques (ver PiezaBase.borde). Java lo marca con puntos de color, que en Bedrock no llegan a verse.
+    Cada uno dura un segundo y el servidor lo repite cada medio: mientras uno se apaga, el siguiente se enciende.
+    """
+    ancho, alto = 768, 128
+    x, y = np.meshgrid(np.arange(ancho), np.abs(np.arange(alto) + 0.5 - alto / 2) / (alto / 2))
+    velo = 150 * (1 - y) ** 1.6
+    # Un poste cada dos bloques y una raya a la altura de los ojos.
+    poste = np.where(x % 32 < 2, 235 * (1 - y) ** 0.8, 0)
+    raya = np.where(np.abs(np.arange(alto) - alto // 2)[:, None] < 2, 255, 0)
+    a = np.maximum(np.maximum(velo * 0.55, poste), raya)
+    im = np.zeros((alto, ancho, 4), np.uint8)
+    im[..., :3] = (0x5A, 0xB4, 0xFF)
+    im[..., :3][np.broadcast_to(raya > 0, a.shape)] = (0xD2, 0xEC, 0xFF)
+    im[..., 3] = a
+    guardar(BEDROCK / "textures/particle/calvos_borde.png", Image.fromarray(im))
+    for lado, cara in (("x", "emitter_transform_xy"), ("z", "emitter_transform_yz")):
+        guardar(BEDROCK / f"particles/borde_{lado}.json", {"format_version": "1.10.0", "particle_effect": {
+            "description": {"identifier": f"calvoscraft:borde_{lado}", "basic_render_parameters": {"material": "particles_blend", "texture": "textures/particle/calvos_borde"}},
+            "components": {
+                "minecraft:emitter_rate_instant": {"num_particles": 1},
+                "minecraft:emitter_lifetime_once": {"active_time": 1},
+                "minecraft:emitter_shape_point": {},
+                "minecraft:particle_initial_speed": 0,
+                "minecraft:particle_lifetime_expression": {"max_lifetime": 1},
+                "minecraft:particle_appearance_billboard": {"size": [24, 4], "facing_camera_mode": cara, "uv": {"texture_width": ancho, "texture_height": alto, "uv": [0, 0], "uv_size": [ancho, alto]}},
+                "minecraft:particle_appearance_tinting": {"color": [1, 1, 1, "math.pow(math.sin(180 * v.particle_age / v.particle_lifetime), 2)"]}}}})
+
+
 def chorro():
     """
     Las gotas de la pistola de agua, que son las de cualquier salpicadura. La de serie tampoco funciona sin «variable.direction» (ver chispa()): llenaba de errores la pantalla y no se veía nada.
@@ -1872,10 +1920,11 @@ if __name__ == "__main__":
     retratos()
     gorros()
     chispa()
+    borde()
     chorro()
     for n in FIGURAS:
         shutil.rmtree(BEDROCK / f"textures/entity/{n}", ignore_errors=True)
-    datos = {**personas(), **rotulos(), **piezas(), **obras(), **postes(), **ruleta()}
+    datos = {**personas(), **rotulos(), **piezas(), **obras(), **expuestos(), **postes(), **ruleta()}
     zona()
     avioneta()
     suerte()
@@ -1885,6 +1934,7 @@ if __name__ == "__main__":
     cubos_viaje()
     bedrock_maquinas.todas()
     bedrock_avance.avance()
+    tocar_bedrock.guardar()
     guardar(DATOS / "bedrock.json", datos)
     iconos_bedrock.principal()
     for n in FIGURAS:
