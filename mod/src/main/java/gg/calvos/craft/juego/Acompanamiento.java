@@ -26,7 +26,10 @@ public final class Acompanamiento {
 		Map.entry("madrugada", new Acompanamiento(250F, 2553.191F, 4, "intro estrofa estrofa estribillo estribillo respiro estribillo estribillo fin",
 			"intro - -", "estrofa Mim:suave Do:suave Sol:suave Re:suave", "estribillo Mim:lleno Do:lleno Sol:lleno Re:lleno", "respiro Mim:largo Do:largo Sol:suave Re:suave", "fin Mim:cierre Mim:cierre", "suave D..ud.U.D..ud.U.", "lleno D..U..D.U..D..U.", "largo D.......U.......", "cierre D...")),
 		Map.entry("lucesdeestadio", compases(15, 2142.857F, 32)),
-		Map.entry("patio", compases(10, 2400, 35)));
+		Map.entry("patio", compases(10, 2400, 35)),
+		Map.entry("callejon", compases(24, 2142.857F, 38)),
+		Map.entry("motel", compases(20, 2033.898F, 40)),
+		Map.entry("portazo", compases(-5, 2823.529F, 31)));
 
 	/** En milésimas: cuándo empieza el primer compás y cuánto dura cada uno. Y los pulsos que lleva. */
 	public final float empieza, compas;
