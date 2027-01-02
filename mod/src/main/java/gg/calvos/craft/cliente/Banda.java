@@ -22,6 +22,7 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -190,6 +191,17 @@ final class Banda {
 		};
 	}
 
+	// Un piano o un teclado se tocan en su ventana; los demás, sin ninguna.
+
+	private static Timbre timbre() {
+		Timbre t = TecladoMusical.timbre();
+		return t == null ? Solista.timbre() : t;
+	}
+
+	private static boolean enCancion() {
+		return TecladoMusical.timbre() == null ? Solista.enCancion() : TecladoMusical.enCancion();
+	}
+
 	// ---- Lo que dice el servidor ----
 
 	private static void recibir(BandaPayload p) {
@@ -215,7 +227,14 @@ final class Banda {
 			if (banda == g.id) {
 				// Se ha alejado, o ya no lleva el instrumento.
 				banda = -1;
-				Solista.fuera();
+				if (enCancion()) {
+					if (TecladoMusical.timbre() == null) {
+						Solista.fuera();
+					} else {
+						TecladoMusical.fuera();
+					}
+					Minecraft.getInstance().player.sendOverlayMessage(Component.literal("Te has alejado demasiado y has dejado de tocar con los demás."));
+				}
 			}
 			return;
 		}
@@ -228,7 +247,11 @@ final class Banda {
 			mio = yo.tema;
 			reparto = cambia ? reparto : new Reparto();
 			anda = false;
-			Solista.entra(mio);
+			if (TecladoMusical.timbre() == null) {
+				Solista.entra(mio);
+			} else {
+				TecladoMusical.entra(mio);
+			}
 			cambia = false;
 		} else if (mio == yo.tema) {
 			banda = g.id;
@@ -289,12 +312,12 @@ final class Banda {
 			}
 		}
 		if (mio != null && reparto != null) {
-			Timbre t = Solista.timbre();
+			Timbre t = timbre();
 			reparto.pon(Conjunta.de(mio), otros(mc), Conjunta.de(mio).parte(mio), entra, t == null ? "" : t.clave());
 			if (banda >= 0 && ahora - contado > CUENTA) {
 				contar();
 			}
-			if (anda && !Solista.enCancion()) {
+			if (anda && !enCancion()) {
 				acaba(ahora);
 			}
 		}
@@ -346,8 +369,8 @@ final class Banda {
 	}
 
 	private static Oferta ofrecer(Minecraft mc) {
-		Timbre t = Solista.timbre();
-		if (t == null || mio != null || Solista.ocupado() || !ClientPlayNetworking.canSend(JuntosPayload.TYPE)) {
+		Timbre t = timbre();
+		if (t == null || mio != null || (TecladoMusical.timbre() == null ? Solista.ocupado() : enCancion()) || !ClientPlayNetworking.canSend(JuntosPayload.TYPE)) {
 			return null;
 		}
 		return GRUPOS.values().stream().filter(g -> queda(g) && TemaAbierto.hay(g.cual.todo())).map(g -> {
@@ -388,7 +411,7 @@ final class Banda {
 	/** La parte a la que puede pasar, o null. */
 	static Tema otraParte() {
 		Grupo g = GRUPOS.get(banda);
-		Timbre t = Solista.timbre();
+		Timbre t = timbre();
 		return g == null || t == null || mio == null || !queda(g) || Solista.ahora() - pedido < ESPERA && pedida >= 0 ? null : libre(g, t.clave(), g.cual.parte(mio));
 	}
 

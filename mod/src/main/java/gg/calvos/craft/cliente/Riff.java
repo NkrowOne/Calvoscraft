@@ -223,6 +223,11 @@ final class Riff {
 		boolean bien = como != Puntuacion.Juicio.FALLADA;
 		memoria = (memoria << 1 | (bien ? 0 : 1)) & 0xFF;
 		Puntuacion.juzgar(como, 1 + .5F * (v.nota.cuantas() - 1));
+		for (int c = 0; c < Pista.CUERDAS; c++) {
+			if (v.nota.lleva(c)) {
+				Repaso.apunta(v.nota.empieza(), v.nota.dura(), c / (Pista.CUERDAS - 1F), Mastil.COLORES[c], como);
+			}
+		}
 		Banda.suena(bien);
 		if (bien) {
 			seguidas++;

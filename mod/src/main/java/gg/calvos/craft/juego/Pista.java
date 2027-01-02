@@ -154,7 +154,7 @@ public final class Pista {
 
 	/** @return null si esa canción no tiene */
 	public static Pista de(Tema t) {
-		return t == null || t.acordes() ? null : TODAS.computeIfAbsent(t.clave(), c -> t.grabada() && Acompanamiento.de(c) != null ? new Pista(t, Acompanamiento.de(c)) : null);
+		return t == null || t.acordes() || !t.grabada() ? null : TODAS.computeIfAbsent(t.clave(), c -> Acompanamiento.de(c) == null ? null : new Pista(t, Acompanamiento.de(c)));
 	}
 
 	private static String dibujo(String clave, int nivel, String... dibujos) {

@@ -24,7 +24,6 @@ final class Vaiven {
 	private static final int SUELO = 78, HUECO = 20;
 	private static final int SE_VE = 5000, SE_VA = 700, CALLADO = 900;
 	/** Lo que se ve cómo ha ido una canción, y lo que dura un tic, en milésimas. */
-	private static final int RESULTADO = 6000;
 	private static final float MILESIMAS = 50;
 	/** Lo que corre la estela, en unidades por segundo; lo que se recuerda de la mano y de cada golpe, en milésimas. */
 	private static final float CORRE = 120;
@@ -47,7 +46,7 @@ final class Vaiven {
 	/** Cada semilla: dónde está respecto a la mano, a cuánto va y lo que tarda en seguirla. */
 	private static final float[] SX = new float[SEMILLAS], SY = new float[SEMILLAS], VX = new float[SEMILLAS], VY = new float[SEMILLAS];
 	private static final Rotulo ROTULO = new Rotulo();
-	private static float alfa, linea = -1, brilla, tocado, posicion, salta, tiembla;
+	private static float alfa, linea = -1, brilla, tocado, posicion, salta, tiembla, puesto = 1;
 	private static long antes, terminada;
 	private static final Luces LUCES = new Luces();
 
@@ -93,7 +92,7 @@ final class Vaiven {
 	}
 
 	/** A qué altura va cada golpe: 1, abajo; -1, arriba. */
-	private static float lado(byte que) {
+	static float lado(byte que) {
 		return que == Percusion.ABAJO ? 1 : que == Percusion.ARRIBA ? -1 : 0;
 	}
 
@@ -101,7 +100,7 @@ final class Vaiven {
 		return Luces.color(.5F + .42F * lugar);
 	}
 
-	private static int color(byte que) {
+	static int color(byte que) {
 		return que >= Percusion.AMBOS ? Luces.ORO : color(lado(que));
 	}
 
@@ -150,12 +149,17 @@ final class Vaiven {
 		Golpeo.Vista v = Golpeo.vista();
 		long quieta = Solista.quieta();
 		tocado += v.pulsa() ? dt : 0;
-		alfa = acerca(alfa, quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		boolean cancion = Golpeo.tema() != null, acabada = cancion && Golpeo.acabada();
+		terminada = acabada && terminada == 0 ? ahora : terminada;
+		boolean repasa = acabada && ahora - terminada < Repaso.SE_VE;
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : repasa || Golpeo.anda() || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
 		Pintor p = new Pintor(g);
-		p.alfa = alfa;
+		// Al acabar una canción, los parches se van y queda cómo ha ido.
+		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
+		p.alfa = alfa * puesto;
 		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO, medio = arriba + ALTO / 2 + 4;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson(), silbato = v.clave().equals("silbato");
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
@@ -177,25 +181,21 @@ final class Vaiven {
 		cuentas(p, ahora, izq, medio, silbato);
 		mano(p, v, ahora, dt, medio);
 
-		boolean callado = !v.pulsa() && quieta > CALLADO, cancion = Golpeo.tema() != null, fiesta = v.completa() && ahora - terminada < (cancion ? RESULTADO : Luces.FIESTA * 1000);
+		p.alfa = alfa;
+		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = !cancion && v.completa() && ahora - terminada < Luces.FIESTA * 1000;
 		Puntuacion.arder(Golpeo.anda(), dt);
 		if (Golpeo.anda()) {
 			Puntuacion.dibuja(p, izq + 10, der - 10, medio, ahora, dt);
 			Puntuacion.juicio(p, linea, medio - RECORRE - 30, true, ahora);
 			Puntuacion.aviso(p, p.ancho / 2F, arriba - 24, ahora);
 		}
-		ROTULO.dibuja(p, indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, arriba - 9, dt);
-		if (!v.completa()) {
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - 9, dt);
+		if (acabada) {
+			Repaso.dibuja(p, (ahora - terminada) / 1000F);
+		} else if (!v.completa()) {
 			terminada = 0;
 		} else {
 			terminada = terminada == 0 ? ahora : terminada;
-			if (cancion) {
-				if (fiesta) {
-					Puntuacion.resultado(p, LUCES, "corchea", (ahora - terminada) / 1000F, alfa);
-				}
-				p.fin();
-				return;
-			}
 			LUCES.fiesta(p, p.ancho / 2F, medio, (ahora - terminada) / 1000F, dt, "Has tocado el ritmo completo");
 		}
 		p.fin();

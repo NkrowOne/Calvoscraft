@@ -66,7 +66,8 @@ final class Atriles {
 			float suman = (float) tocan.stream().mapToInt(u -> u.tanto).average().orElse(100) / 100;
 			vale = acerca(vale, suman, dt * 6);
 		}
-		if (mc.gui.screen() != null) {
+		boolean teclas = TecladoMusical.timbre() != null;
+		if (mc.gui.screen() != null && !teclas) {
 			return;
 		}
 		Pintor p = new Pintor(g);
@@ -74,7 +75,8 @@ final class Atriles {
 			p.alfa = alfa;
 			musicos(p, p.ancho / 2F, ALTO, ultimos, vale, ahora);
 		}
-		if (conInvita > .02F && ultima != null) {
+		if (conInvita > .02F && ultima != null && !teclas) {
+			// En un piano, unirse es una más de sus opciones.
 			p.alfa = conInvita;
 			String quien = ultima.quien() + (ultima.otros() == 0 ? "" : " y " + ultima.otros() + " más");
 			invita(p, p.ancho / 2F, p.alto - 150, quien + (ultima.otros() == 0 ? " toca «" : " tocan «") + ultima.cual().titulo + "»", ultima.parte());

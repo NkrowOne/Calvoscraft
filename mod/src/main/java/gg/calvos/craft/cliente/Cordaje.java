@@ -39,7 +39,7 @@ final class Cordaje {
 	private static final float[] DONDE = new float[PUNTOS];
 	private static int ultimo = -1, cuantos;
 	private static final Rotulo ROTULO = new Rotulo();
-	private static float alfa, linea = -1, brilla, tocado, numeros;
+	private static float alfa, linea = -1, brilla, tocado, numeros, puesto = 1;
 	private static long antes, terminada;
 	private static final Luces LUCES = new Luces();
 	/** Cada dedo de la mano izquierda: en qué traste está y cuánto se ve; y el traste desde el que se enseña el mástil. */
@@ -124,17 +124,21 @@ final class Cordaje {
 		Rasgueo.Vista v = Rasgueo.vista();
 		long quieta = Solista.quieta();
 		tocado += v.pulsa() ? dt : 0;
-		alfa = acerca(alfa, quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		boolean cancion = v.tema() != null, acabada = cancion && Acompana.acabada();
+		terminada = acabada && terminada == 0 ? ahora : terminada;
+		boolean repasa = acabada && ahora - terminada < Repaso.SE_VE;
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : repasa || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
 		Pintor p = new Pintor(g);
-		p.alfa = alfa;
+		// Al acabar una canción, las cuerdas se van y queda cómo ha ido.
+		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
+		p.alfa = alfa * puesto;
 		float w = Math.min(ANCHO, p.ancho - 16), izq = (p.ancho - w) / 2, der = izq + w, arriba = p.alto - SUELO / p.unidad() - HUECO - ALTO;
 		boolean fuera = !Minecraft.getInstance().options.getCameraType().isFirstPerson();
 		p.velo(izq - 40, arriba - 40, w + 80, ALTO + 80, ARGB.color(fuera ? 90 : 120, Luces.VELO));
 
-		boolean cancion = v.tema() != null;
 		Puntuacion.arder(cancion && Acompana.anda(), dt);
 		float donde = izq + w * (v.pieza() == null && !cancion ? .8F : .45F);
 		linea = linea < 0 || alfa < .1F ? donde : acerca(linea, donde, dt, 6);
@@ -156,8 +160,8 @@ final class Cordaje {
 			acordes(p, v, dt, arriba);
 		}
 
-		boolean acabada = cancion && Acompana.acabada();
-		ROTULO.dibuja(p, cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? p.alto - 104 : arriba - 9, dt);
+		p.alfa = alfa;
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - 9, dt);
 		if (cancion && Acompana.anda()) {
 			Puntuacion.dibuja(p, izq + 10, der - 10, arriba + PRIMERA + 2.5F * ENTRE, ahora, dt);
 			// Encima del acorde: a su altura, lo taparía.
@@ -165,8 +169,7 @@ final class Cordaje {
 			Puntuacion.aviso(p, p.ancho / 2F, arriba - 24, ahora);
 		}
 		if (acabada) {
-			terminada = terminada == 0 ? ahora : terminada;
-			Puntuacion.resultado(p, LUCES, "pua", (ahora - terminada) / 1000F, alfa);
+			Repaso.dibuja(p, (ahora - terminada) / 1000F);
 		} else if (!v.completa()) {
 			terminada = 0;
 		} else {
@@ -416,13 +419,17 @@ final class Cordaje {
 		Luces.centrado(p, "gruesa_18", suena.nombre(), linea, letra, Luces.ORO, 1);
 	}
 
-	/** El de un acorde, por su nota más grave. */
 	private static int color(Cuerdas.Acorde a) {
+		return Luces.color(alto(a));
+	}
+
+	/** El sitio de un acorde, por su nota más grave, entre 0 y 1. */
+	static float alto(Cuerdas.Acorde a) {
 		int c = 0;
 		while (a.trastes()[c] == Cuerdas.MUDA) {
 			c++;
 		}
-		return Luces.color(.15F + .7F * Math.floorMod(Cuerdas.nota(c, a.trastes()[c]) - 40, 12) / 11F);
+		return .15F + .7F * Math.floorMod(Cuerdas.nota(c, a.trastes()[c]) - 40, 12) / 11F;
 	}
 
 	// ---- La pieza ----

@@ -165,6 +165,8 @@ final class Acompana {
 		boolean bien = como != Puntuacion.Juicio.FALLADA;
 		memoria = (memoria << 1 | (bien ? 0 : 1)) & 0xFF;
 		Puntuacion.juzgar(como, v.golpe.fuerte() ? 1.2F : 1);
+		float alto = Cordaje.alto(v.golpe.acorde());
+		Repaso.apunta(v.golpe.cuando(), 0, alto + (v.golpe.baja() ? -.04F : .04F), Luces.color(alto), como);
 		Banda.suena(bien);
 		seguidos = bien ? seguidos + 1 : 0;
 		perdidos = bien ? 0 : perdidos + 1;

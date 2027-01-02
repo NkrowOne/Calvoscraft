@@ -61,8 +61,14 @@ public final class Repertorio {
 		return FICHAS.getOrDefault(titulo, new Ficha(Grupo.CANCIONES, titulo, ""));
 	}
 
+	/** La de una canción con su base, también si se toca entre varios. */
+	public static Ficha de(Tema t) {
+		Conjunta c = Conjunta.de(t);
+		return c == null ? de(t.nombre()) : juntos(c.titulo, c.estilo);
+	}
+
 	/** La de una que se toca entre varios. */
-	public static Ficha juntos(String titulo, String estilo) {
+	private static Ficha juntos(String titulo, String estilo) {
 		return new Ficha(Grupo.JUNTOS, titulo, estilo);
 	}
 

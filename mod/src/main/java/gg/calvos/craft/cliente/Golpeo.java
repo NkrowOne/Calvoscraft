@@ -116,7 +116,7 @@ final class Golpeo {
 	}
 
 	/** Los golpes de una canción, en tics. Cada nota es un golpe, más ocho si no lleva acento. */
-	private static Compas.Ritmo deTema(Tema t) {
+	static Compas.Ritmo deTema(Tema t) {
 		List<Compas.Golpe> l = new ArrayList<>();
 		for (int i = 0; i < t.cuantas(); i++) {
 			int hasta = i + 1 < t.cuantas() ? t.empieza(i + 1) : t.acaba(i), dura = Math.max(1, Math.round(hasta / TIC) - Math.round(t.empieza(i) / TIC));
@@ -576,7 +576,12 @@ final class Golpeo {
 		boolean bien = como != Puntuacion.Juicio.FALLADA;
 		juicios[i] = como;
 		perdidos = bien ? 0 : perdidos + 1;
-		Puntuacion.juzgar(como, ritmo.golpes().get(i).fuerte() ? 1.2F : 1);
+		Compas.Golpe g = ritmo.golpes().get(i);
+		Puntuacion.juzgar(como, g.fuerte() ? 1.2F : 1);
+		float dura = g.que() == Percusion.REDOBLE || timbre.clave().equals("silbato") ? tema.acaba(i) - tema.empieza(i) : 0;
+		for (float lado : g.que() == Percusion.AMBOS ? new float[]{-1, 1} : new float[]{Vaiven.lado(g.que())}) {
+			Repaso.apunta(tema.empieza(i), dura, .5F - .36F * lado, Vaiven.color(g.que()), como);
+		}
 		Banda.suena(bien);
 		if (bien) {
 			Plano.golpe(como == Puntuacion.Juicio.CLAVADA ? .5F : .25F);

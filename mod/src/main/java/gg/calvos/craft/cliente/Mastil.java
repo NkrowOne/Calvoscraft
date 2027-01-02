@@ -137,13 +137,14 @@ final class Mastil {
 		float dt = Math.clamp((ahora - antes) / 1000F, 0, .1F);
 		antes = ahora;
 		boolean anda = Riff.anda();
-		escena = Solista.conRiff() ? acerca(escena, anda || Riff.acabada() && terminada > 0 && ahora - terminada < 9000 ? 1 : 0, dt, 6) : 0;
+		escena = Solista.conRiff() ? acerca(escena, anda || Riff.acabada() && terminada > 0 && ahora - terminada < Repaso.SE_VE ? 1 : 0, dt, 6) : 0;
 		if (!Solista.conRiff() || Minecraft.getInstance().gui.screen() != null) {
 			alfa = 0;
 			return;
 		}
 		long quieta = Solista.quieta();
-		alfa = acerca(alfa, anda || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
+		boolean repasa = Riff.acabada() && !anda && terminada > 0 && ahora - terminada < Repaso.SE_VE;
+		alfa = acerca(alfa, Cancionero.abierto() ? 0 : anda || repasa || quieta < SE_VE ? 1 : 1 - Math.clamp((quieta - SE_VE) / (float) SE_VA, 0, 1), dt, 9);
 		if (alfa < .02F) {
 			return;
 		}
@@ -158,7 +159,7 @@ final class Mastil {
 		Puntuacion.arder(anda, dt);
 
 		// Al acabar, el mástil se va y quedan quien toca y cómo le ha ido.
-		puesto = acerca(puesto, Riff.acabada() && !anda && ahora - terminada < 3 * SE_VE ? 0 : 1, dt, 5);
+		puesto = acerca(puesto, repasa ? 0 : 1, dt, 5);
 		p.alfa = alfa * puesto;
 		sombra(p, abajo);
 		if (anda) {
@@ -397,16 +398,16 @@ final class Mastil {
 		boolean fin = Riff.acabada();
 		terminada = !fin ? 0 : terminada == 0 ? ahora : terminada;
 		long hace = ahora - terminada;
-		String dice = fin && hace < 3600 ? "" : indicacion();
+		String dice = fin && hace < Repaso.TERMINA ? "" : indicacion();
 		// Con la cámara de concierto, arriba: a lo lejos está quien toca.
 		arriba = acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7);
-		float alto = y(0, .24F) * (1 - arriba) + .115F * p.alto * arriba;
-		ROTULO.dibuja(p, dice, false, false, medio, fin ? linea - 16 : alto - 12, dt);
+		float alto = y(0, .24F) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
+		ROTULO.dibuja(p, dice, false, false, medio, fin ? Repaso.indicacion(p) : alto - 12, dt);
 		if (Riff.anda()) {
 			Puntuacion.aviso(p, medio, alto - 24, ahora);
 		}
 		if (fin) {
-			Puntuacion.resultado(p, LUCES, "pua", hace / 1000F, alfa);
+			Repaso.dibuja(p, hace / 1000F);
 		}
 	}
 }

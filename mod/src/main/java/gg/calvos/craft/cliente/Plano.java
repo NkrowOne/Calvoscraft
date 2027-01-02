@@ -33,8 +33,6 @@ public final class Plano {
 	private static final float CERCA = 2.2F, PARED = .3F;
 	/** Desde qué lados se puede ver, en grados: se elige el primero en el que cabe. */
 	private static final int[] LADOS = {0, 25, -25, 50, -50, 80, -80, 110, -110};
-	/** Lo que se sigue viendo al acabar, en milésimas. */
-	private static final int SE_QUEDA = 9000;
 
 	private static boolean va, desdeLosOjos;
 	private static CameraType antes = CameraType.FIRST_PERSON;
@@ -59,7 +57,7 @@ public final class Plano {
 		} else {
 			quieto = ahora;
 		}
-		boolean debe = toca || va && yo != null && Solista.cancionAcabada() && ahora - acabo < SE_QUEDA && !camina();
+		boolean debe = toca || va && yo != null && Solista.cancionAcabada() && ahora - acabo < Repaso.SE_VE && !camina();
 		if (debe && !va) {
 			empezar(mc, yo);
 		} else if (!debe && va) {

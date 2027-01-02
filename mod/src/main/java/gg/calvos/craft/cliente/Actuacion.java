@@ -36,11 +36,13 @@ final class Actuacion {
 	private static final float DESLIZA = .16F, DEPRISA = .034F, DESPACIO = .08F;
 	private static final int SEPARA = 140;
 	/**
-	 * Con el clic mantenido, la nota que suena se puede bajar: desafina con la mano y, al volver cerca, se queda otra vez en su sitio. Hace falta un gesto claro: lo que hay que bajar y en cuánto
-	 * tiempo, en semitonos y en segundos. Cerca es a VUELVE semitonos. Mientras baja hasta BAJA semitonos sigue contando como bien, las milésimas de REGALO.
+	 * Con el clic mantenido, la nota que suena se puede bajar: desafina con la mano y, al volver, se queda otra vez en su sitio. Hace falta un gesto claro: lo que hay que bajar y en cuánto tiempo,
+	 * en semitonos y en segundos, y que la mano esté ya por debajo de ella. Vuelve cuando la mano ha deshecho la mitad del camino, o a VUELVE semitonos. Mientras no baja más de BAJA sigue contando
+	 * como bien, las milésimas de REGALO.
 	 */
-	private static final float GESTO = .55F, EN = .2F, VUELVE = .45F, BAJA = 2.6F;
-	private static final int ASIENTA = 130, REGALO = 900;
+	private static final float GESTO = .6F, EN = .2F, DEBAJO = .3F, VUELVE = .45F, BAJA = 2.6F;
+	/** En milésimas: lo que tiene que llevar sonando y lo que le tiene que quedar para poder bajarla. Si la siguiente es más grave y falta menos de VA, la mano ya va hacia ella. */
+	private static final int ASIENTA = 160, QUEDA = 320, VA = 550, REGALO = 900;
 	/** Cuánto antes de su hora se pasa a la siguiente, en milésimas: lo que tarda en oírse. */
 	private static final int TECLA = 12;
 	/** Qué parte de la nota tiene que sonar en su sitio para que salga clavada, bien o por los pelos. En una larga, también bastan estas milésimas para lo último. */
@@ -74,10 +76,10 @@ final class Actuacion {
 	private static boolean anda, acabada, pedida, pulsaba, gastado, sonaba, suena, tocado, repite;
 	private static boolean[] marcas = {};
 	private static int van, falladas, desde, tocada, baja, deslizadas;
-	/** Si la nota que suena se está bajando a propósito, cuál es, desde cuándo suena y desde cuándo baja, y lo que se ha movido la mano hace un momento. */
+	/** Si la nota que suena se está bajando a propósito, cuál es, desde cuándo suena y desde cuándo baja, lo que se ha movido la mano hace un momento y lo más abajo que ha llegado. */
 	private static boolean cae;
 	private static int suya = -1;
-	private static float suenaDesde, caeDesde, gesto;
+	private static float suenaDesde, caeDesde, gesto, fondo;
 	private static boolean resbala;
 	private static Curso curso;
 
@@ -201,13 +203,17 @@ final class Actuacion {
 			return;
 		}
 		if (cae) {
-			cae = Math.abs(mano.donde() - altura(cual, pos)) > VUELVE || gesto < 0;
+			float debajo = altura(cual, pos) - mano.donde();
+			fondo = Math.max(fondo, debajo);
+			cae = debajo > Math.min(Math.max(fondo / 2, VUELVE), cerca);
 			if (!cae) {
 				mano.sube();
 			}
-		} else if (timbre.desliza() && gesto < -GESTO && pos - suenaDesde > ASIENTA && tema.acaba(cual) - pos > ASIENTA && tema.curva(cual, pos - LLEGA_TARDE, pos + ASIENTA) < 0) {
+		} else if (timbre.desliza() && gesto < -GESTO && altura(cual, pos) - mano.donde() > DEBAJO && pos - suenaDesde > ASIENTA && tema.acaba(cual) - pos > QUEDA
+			&& !(cual + 1 < notas.length && notas[cual + 1] < notas[cual] && tema.empieza(cual + 1) - pos < VA) && tema.curva(cual, pos - LLEGA_TARDE, pos + QUEDA) < 0) {
 			cae = true;
 			caeDesde = pos;
+			fondo = 0;
 			mano.baja(altura(cual, pos) + gesto, altura(cual, pos), BAJA);
 		}
 		gesto = pos - suenaDesde > ASIENTA ? gesto : 0;
@@ -327,6 +333,11 @@ final class Actuacion {
 		}
 	}
 
+	/** A qué altura de la partitura va, de 0 a 1. */
+	private static float fila(float altura) {
+		return (altura - filas[0]) / Math.max(1, filas[filas.length - 1] - filas[0]);
+	}
+
 	/** Las que ya han pasado, acertadas o no; y el final. */
 	private static void contar() {
 		while (van < notas.length && pos > tema.acaba(van) + DESPUES) {
@@ -340,6 +351,8 @@ final class Actuacion {
 			float parte = (suenan + hueco) / (float) Math.max(MARCA, dura);
 			Puntuacion.Juicio como = parte >= CLAVADA ? Puntuacion.Juicio.CLAVADA : parte >= BIEN ? Puntuacion.Juicio.BIEN : parte >= PELOS || suenan >= BASTA ? Puntuacion.Juicio.JUSTA : Puntuacion.Juicio.FALLADA;
 			Puntuacion.juzgar(como, 1);
+			float alta = fila(altura(van, tema.empieza(van))), acaba = fila(altura(van, tema.acaba(van)));
+			Repaso.apunta(tema.empieza(van), dura, alta, acaba, Luces.color(alta), Luces.color(acaba), como);
 			deslizadas += como.vale >= Puntuacion.Juicio.BIEN.vale && tema.curva(van, 0, tema.dura()) >= 0 ? 1 : 0;
 			falladas = suenan > 0 || tocado ? 0 : falladas + 1;
 			desde = falladas <= 1 ? tema.empieza(van) : desde;
