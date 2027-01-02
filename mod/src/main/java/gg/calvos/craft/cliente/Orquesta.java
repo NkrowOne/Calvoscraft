@@ -156,7 +156,7 @@ public final class Orquesta {
 			} else if (va != null && this.tema == n) {
 				va.situar(ms);
 			} else {
-				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), t.notas(), t.firmes());
+				Cancion nueva = new Cancion(TemaAbierto.de(t), t.grabada(), this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true));
 				nueva.situar(ms);
 				this.oida = null;
 				this.cantor.pon(nueva);

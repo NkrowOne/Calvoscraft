@@ -24,7 +24,7 @@ final class TemaAbierto implements Cancion.Fuente {
 	private TemaAbierto(Tema t) {
 		Thread.ofPlatform().daemon().name("CalvosCraft: canción").priority(Thread.NORM_PRIORITY - 1).start(() -> {
 			try {
-				this.audio = new Cancion.Audio(abrir(donde(t, "")), t.grabada() ? abrir(donde(t, "_suya")) : null, !t.acordes() && esta(donde(t, "_ritmo")) ? abrir(donde(t, "_ritmo")) : null);
+				this.audio = new Cancion.Audio(abrir(donde(t, "")), t.grabada() ? abrir(donde(t, "_suya")) : null, t.golpes() && esta(donde(t, "_suya")) ? abrir(donde(t, "_suya")) : !t.acordes() && esta(donde(t, "_ritmo")) ? abrir(donde(t, "_ritmo")) : null);
 			} catch (IOException | RuntimeException e) {
 				CalvosCraft.LOG.warn("No se ha podido abrir la canción {}", t.clave(), e);
 			}

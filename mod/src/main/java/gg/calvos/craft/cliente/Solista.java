@@ -76,7 +76,7 @@ public final class Solista {
 
 	/**
 	 * Lo que se puede tocar con ese instrumento. @param melodia la que se sigue, o null si se toca libre; @param serie los acordes que se rasguean y pieza, la que se sigue en una guitarra, o null;
-	 * @param ritmo el que se sigue en la percusión, o null; @param tema la canción con su base, o null, y rasguea, si de ella se tocan los acordes en vez de la melodía
+	 * @param ritmo el que se sigue en la percusión sin base, o null; @param tema la canción con su base, o null, y rasguea, si de ella se tocan los acordes en vez de la melodía
 	 */
 	record Modo(Ficha ficha, Escala escala, Melodia melodia, Cuerdas.Serie serie, Cuerdas.Pieza pieza, Compas.Ritmo ritmo, Tema tema, boolean rasguea) {
 		static Modo libre(Escala e) {
@@ -339,7 +339,7 @@ public final class Solista {
 
 	/** Si lo que se toca ahora es una canción con su base, a la altura del ratón. */
 	static boolean conTema() {
-		return tema() != null && !conRiff() && !conCuerdas();
+		return tema() != null && !conRiff() && !conCuerdas() && !conGolpes();
 	}
 
 	/** Si es una de las que vienen por el mástil, con los números y el clic. */
@@ -364,12 +364,12 @@ public final class Solista {
 
 	/** Si suena una canción con su base, de cualquiera de las dos maneras. */
 	static boolean enCancion() {
-		return conCuerdas() ? Rasgueo.anda() : conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
+		return conCuerdas() ? Rasgueo.anda() : conGolpes() ? Golpeo.anda() : conRiff() ? Riff.anda() : conTema() && Actuacion.anda();
 	}
 
 	/** Si acaba de llegar al final de una. */
 	static boolean cancionAcabada() {
-		return conCuerdas() ? Rasgueo.acabada() : conRiff() ? Riff.acabada() : conTema() && Actuacion.acabada();
+		return conCuerdas() ? Rasgueo.acabada() : conGolpes() ? Golpeo.acabada() : conRiff() ? Riff.acabada() : conTema() && Actuacion.acabada();
 	}
 
 	/** Si está tocando: mientras tanto no golpea, no rompe ni coge nada sin querer. Al dejarlo, los botones vuelven a ser los de siempre. */
@@ -562,7 +562,7 @@ public final class Solista {
 			return;
 		}
 		if (conGolpes()) {
-			Golpeo.elegir(timbre, m.ritmo);
+			Golpeo.elegir(timbre, m.ritmo, m.tema);
 			return;
 		}
 		if (conRiff()) {
@@ -679,7 +679,7 @@ public final class Solista {
 		}
 		if (conGolpes()) {
 			Golpeo.mueve(gira, dt, sopla);
-			ultima = sopla ? ahora : ultima;
+			ultima = sopla || Golpeo.anda() ? ahora : ultima;
 			return suya;
 		}
 		if (conTema()) {
