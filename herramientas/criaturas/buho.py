@@ -23,20 +23,23 @@ def uves(x, y, ancho, alto, abre, grueso):
     return (np.abs(fila % 1 - 0.42 - 0.9 * u) < grueso) & (u < abre)
 
 
-def lomo(x, y, z, n):
+def lomo(P, n):
+    x, y, z = P.T
     c = np.ones((len(x), 3)) * PARDO
     c[uves(x, y, 3.1, 2.9, 0.28, 0.12) & (n[:, 2] > 0.75) & (np.abs(x) < 4.4) & (y > 3) & (y < 19)] = (190, 142, 96)
     return c
 
 
-def pecho(x, y, z, n):
+def pecho(P, n):
+    x, y, z = P.T
     c = np.ones((len(x), 3)) * CREMA
     c[uves(x, y - 1.2, 2.6, 2.5, 0.33, 0.13) & (y > 1.6) & (y < 9.0)] = TOSTADO
     return c
 
 
-def ala(x, y, z, n):
+def ala(P, n):
     """Dos filas de plumas cortas y, debajo, las largas."""
+    x, y, z = P.T
     c = np.ones((len(x), 3)) * OSCURO
     for alto, z0 in ((8.4, 0), (5.8, 1.15)):
         c[np.abs(y - alto - 0.9 * np.abs((((z - z0) / 2.3) % 1) * 2 - 1) ** 2) < 0.28] = (176, 126, 82)
@@ -60,7 +63,7 @@ def cerrado(a, b):
 
 
 PALETA = {
-    "pluma": dict(c=(1, 1, 1), dibujo=lomo), "pecho": dict(c=(1, 1, 1), dibujo=pecho), "ala": dict(c=(1, 1, 1), dibujo=ala),
+    "pluma": dict(c=(1, 1, 1), pinta=lomo), "pecho": dict(c=(1, 1, 1), pinta=pecho), "ala": dict(c=(1, 1, 1), pinta=ala),
     "oscuro": dict(c=OSCURO), "cara": dict(c=CREMA), "pico": dict(c=(246, 168, 56)), "punta": dict(c=TOSTADO),
 }
 
