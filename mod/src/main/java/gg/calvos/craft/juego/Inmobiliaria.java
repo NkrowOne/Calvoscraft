@@ -119,7 +119,7 @@ public final class Inmobiliaria {
 			Notificaciones.aTodos(
 				Notificaciones.Tipo.JUGADORES,
 				Texto.aviso("&b" + j.getGameProfile().name() + " &fvende una parcela " + p.tamano().nombre + " en el " + Zona.de(p).nombre + " por &e¤" + Texto.numero(precio) + "&f. ")
-					.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Consulta sus datos y cómprala")),
+					.append(Texto.boton("&e[Ver la oferta]", "/inmobiliaria ver " + p.id(), "&7Consulta sus datos y cómprala en la Inmobiliaria")),
 				otro -> otro != j
 			);
 		}

@@ -203,7 +203,7 @@ public final class SeCompra {
 			l.add(boton(p.objeto(), nombre(p), "&7Pide " + Parcelas.nombre(p.dueno) + " · " + (lleva ? "&a" : "&e") + "cobras ¤" + Texto.numero(cobra(p.precio)), 220, Ventanas.orden("/mercado encargo " + p.numero)));
 		}
 		String que = !Economia.veterano(j) ? "&fPodrás pedir y entregar tras " + Economia.HORAS + " horas de juego." : ajenos.isEmpty() ? "&fNadie más busca nada ahora. Pide lo que necesites y otro jugador podrá traértelo." : "&fElige un pedido para entregarlo y cobrar.";
-		mostrar(j, TITULO, cuerpo(aviso, Ventanas.texto(que)), List.of(), l, Mostrador.aMano(j, "mercado") ? "/mercado" : null, l.size() > 5 ? 2 : 1);
+		mostrar(j, TITULO, cuerpo(aviso, Ventanas.texto(que)), List.of(), l, "/mercado", l.size() > 5 ? 2 : 1);
 	}
 
 	/** Qué se busca: lo más corriente, por temas, o lo que se tiene en la mano. */
@@ -414,6 +414,9 @@ public final class SeCompra {
 		}
 		if (!Proteccion.ciudad(j)) {
 			j.sendSystemMessage(Texto.aviso("&cLos pedidos se entregan y se recogen en la ciudad. ").append(Texto.boton("&e[Ir a la ciudad]", "/ciudad", "&7Espera cinco segundos sin moverte")));
+			return 0;
+		}
+		if (!Mostrador.atiende(j, "mercado")) {
 			return 0;
 		}
 		que.accept(j);

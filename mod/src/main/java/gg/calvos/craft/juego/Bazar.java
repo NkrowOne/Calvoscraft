@@ -53,6 +53,12 @@ final class Bazar {
 
 	// --- Lo que cuesta y lo que pasa al comprarlo -----------------------------------------------------------------
 
+	/** El puesto que lo vende. */
+	static String puesto(String clave) {
+		Feria.Objeto o = Feria.de(clave);
+		return Armas.de(clave) != null ? Arsenal.CLAVE : Instrumentos.vende(clave) ? Instrumentos.CLAVE : o != null && o.clase() == Feria.Clase.ESPALDA ? Sastreria.CLAVE : CLAVE;
+	}
+
 	/** En monedas, o 0 si solo se consigue jugando. Sale más barato que buscarlo en la cápsula, pero más caro que lo que toque al azar. */
 	static int precio(String clave) {
 		Armas.Arma a = Armas.de(clave);
@@ -96,6 +102,9 @@ final class Bazar {
 		boolean rebajado = precio < precio(clave);
 		if (precio == 0 || suyo(id, clave)) {
 			return "Ya es tuyo.";
+		}
+		if (Instrumentos.vende(clave) && Trompeta.aMedias(j)) {
+			return "Termina antes el encargo de Lola.";
 		}
 		if (precio > visto) {
 			return "Tu descuento ha caducado: cuesta ¤" + Texto.numero(precio) + ".";

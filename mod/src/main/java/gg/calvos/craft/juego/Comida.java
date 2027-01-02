@@ -89,7 +89,7 @@ final class Comida {
 	// --- En ventanas, para quien no ve el escaparate ---------------------------------------------------------------
 
 	private static void pedir(ServerPlayer j, String cual) {
-		if (!Sesion.iniciada(j) || Obra.impideVender(j) || !Mostrador.aMano(j, CLAVE)) {
+		if (!Sesion.iniciada(j) || Obra.impideVender(j) || !Mostrador.atiende(j, CLAVE)) {
 			return;
 		}
 		Armeria.comida(j).stream().filter(p -> p.id().equals(cual)).findFirst().ifPresent(p -> ventana(j, p.comprar().apply(p.precio())));

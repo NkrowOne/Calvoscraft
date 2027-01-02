@@ -183,6 +183,8 @@ public final class Parcelas {
 		boolean baulNuevo;
 		/** El encargo de Lola: un bit por vecino que ya la ha oído, los préstamos en {@link #diaPrestamo} y hasta cuándo vale su descuento, que se da una sola vez (ver Trompeta). */
 		int trompeta;
+		/** Ha aceptado ese encargo y no lo ha terminado ni lo ha dejado: Lola no le vende nada. */
+		boolean conLola;
 		int prestamos;
 		long diaPrestamo;
 		long rebajaHasta;
