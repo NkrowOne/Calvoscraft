@@ -5,6 +5,7 @@ import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.juego.Caprichos.Capricho;
 import gg.calvos.craft.juego.Caprichos.Clase;
 import gg.calvos.craft.juego.Recompensas.Premio;
+import gg.calvos.craft.red.VestidorPayload;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -184,7 +185,7 @@ final class Coleccion {
 		Capricho suyo = Rango.titulo(id), x = suyo == null ? Rango.primero() : suyo;
 		boolean puesto = suyo != null && suyo.equals(Clase.TITULO.puesto(id));
 		return new Pieza(
-			"titulo/rango", x.nombre(), x.color(), "&b", Items.NAME_TAG, "El título de tu rango de vecino, sobre tu cabeza. Cambia al subir.",
+			VestidorPayload.RANGO, x.nombre(), x.color(), "&b", Items.NAME_TAG, "El título de tu rango de vecino, sobre tu cabeza. Cambia al subir.",
 			puesto ? "En uso" : suyo != null ? "Tu rango" : "Primer rango", puesto ? Estado.EN_USO : suyo != null ? Estado.TIENE : Estado.FALTA,
 			suyo != null ? alternar(Clase.TITULO, x, puesto) : Accion.ir("Ver los rangos", Rango::abrir)
 		);
