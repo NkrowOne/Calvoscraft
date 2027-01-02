@@ -5,8 +5,6 @@ public final class Cancion implements Instrumento {
 	/** Lo que tarda en irse la base al dejarla, por muestra, y lo que puede ir descolocada antes de llevarla a su sitio. */
 	private static final float SE_VA = .00006F, YA = .0012F;
 	private static final int DESCOLOCADA = 4400, EMPALME = 1300;
-	/** Cuánto antes de una nota hay que empezar para que se oiga entero su ataque, en muestras. */
-	private static final int PICO = 220;
 	/** Lo que suenan la base y lo grabado: juntos, como el resto de la música del juego. */
 	private static final float BASE = .53F, SUYA = .62F;
 
@@ -17,10 +15,6 @@ public final class Cancion implements Instrumento {
 	/** De dónde sale el sonido, que se abre aparte: null mientras no está. */
 	public interface Fuente {
 		Audio audio();
-	}
-
-	/** De dónde a dónde, en muestras, y a qué velocidad. */
-	private record Golpe(int desde, int hasta, float prisa) {
 	}
 
 	private final Fuente fuente;
@@ -35,9 +29,6 @@ public final class Cancion implements Instrumento {
 	private volatile int pos;
 	/** Adónde hay que llevarla, o -1. */
 	private volatile int adonde = -1;
-	/** Si la lleva quien toca, golpe a golpe, lo que la estira; y el último golpe que aún no se ha atendido. */
-	private Elastica elastica;
-	private volatile Golpe golpe;
 	private int iba, cruce;
 	private float base;
 	private volatile float seVa = SE_VA;
@@ -71,19 +62,9 @@ public final class Cancion implements Instrumento {
 	/** La pone en ese momento, o deja que siga si ya va por ahí. @param ms en milésimas */
 	public void situar(int ms) {
 		int p = muestras(ms);
-		if (this.golpe != null || this.elastica != null) {
-			// Va al paso de quien toca.
-			return;
-		}
 		if (!this.anda || Math.abs(p - this.pos) > DESCOLOCADA) {
 			this.adonde = p;
 		}
-		this.anda = true;
-	}
-
-	/** Un golpe de quien toca la lleva a ese momento; desde ahí va a esa velocidad y, si llega hasta donde empieza la nota siguiente, espera. @param desde y hasta, en milésimas; @param prisa 1, como está grabada */
-	public void lleva(int desde, int hasta, float prisa) {
-		this.golpe = new Golpe(Math.max(0, muestras(desde) - PICO), muestras(hasta), prisa);
 		this.anda = true;
 	}
 
@@ -143,10 +124,6 @@ public final class Cancion implements Instrumento {
 		for (int i = 0; i < cuantas; i++) {
 			izq[i] = der[i] = 0;
 		}
-		if (a != null && (this.golpe != null || this.elastica != null)) {
-			this.estirada(a, izq, der, cuantas);
-			return;
-		}
 		int p = this.pos;
 		if (this.adonde >= 0) {
 			this.iba = p;
@@ -197,28 +174,6 @@ public final class Cancion implements Instrumento {
 		if (anda && a != null && p > a.base.length / 2) {
 			this.anda = false;
 		}
-	}
-
-	/** Al paso de quien toca. */
-	private void estirada(Audio a, float[] izq, float[] der, int cuantas) {
-		if (this.elastica == null) {
-			this.elastica = new Elastica(a.base, a.ritmo, a.suya);
-			if (this.base > .01F) {
-				// Ya sonaba, a su paso: que no se corte.
-				this.elastica.lleva(this.pos, this.pos + HZ, 1);
-			}
-			this.base = 1;
-		}
-		Golpe g = this.golpe;
-		if (g != null) {
-			this.golpe = null;
-			this.elastica.lleva(g.desde, g.hasta, g.prisa);
-		}
-		this.elastica.genera(izq, der, cuantas, BASE * this.base, SUYA * this.base, this.suena);
-		if (!this.anda) {
-			this.base *= (float) Math.pow(1 - SE_VA, cuantas);
-		}
-		this.pos = this.elastica.pos();
 	}
 
 	@Override

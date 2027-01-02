@@ -13,7 +13,7 @@ import java.util.stream.IntStream;
  * @param instrumentos con cuáles se toca. Una misma canción puede estar dos veces, con otras notas para otros instrumentos
  * @param dura en milésimas
  * @param parte cómo suena lo que toca el jugador
- * @param notas de tres en tres: cuándo empieza y cuánto dura, en milésimas, y qué nota es, como en MIDI ({@link #baja}); en la percusión, qué golpe es, más ocho si no lleva acento
+ * @param notas de tres en tres: cuándo empieza y cuánto dura, en milésimas, y qué nota es, como en MIDI ({@link #baja})
  * @param curvas las notas que se deslizan hasta otra, de cuatro en cuatro: cuál es, entre qué dos momentos sube o baja, en milésimas, y a qué nota llega
  * @param firmes si está grabada nota a nota, de dos en dos: entre cuándo y cuándo se sostiene cada una sin cambiar, en milésimas desde su principio
  */
@@ -320,9 +320,6 @@ public record Tema(String clave, String nombre, List<String> instrumentos, int d
 	public static byte bajo(int ms) {
 		return (byte) (ms / UNIDAD & 127);
 	}
-
-	/** Cuando un golpe de quien toca lleva la canción a otro momento, en lugar de su número va la velocidad, en negativo: PRISA es como está grabada. */
-	public static final int PRISA = 32;
 
 	public static int momento(byte alto, byte bajo) {
 		return ((alto & 127) << 7 | bajo & 127) * UNIDAD;

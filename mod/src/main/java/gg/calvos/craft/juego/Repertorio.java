@@ -11,6 +11,19 @@ public final class Repertorio {
 	/** En el orden en que salen: tocar libre, las que se tocan entre varios, las hechas para el servidor, las conocidas de siempre y los ritmos. */
 	public enum Grupo { LIBRE, JUNTOS, CANCIONES, CLASICAS, RITMOS }
 
+	/** Quién lleva el tiempo: quien toca, porque todo lo que suena lo toca el juego con él, o la canción, porque su base es una grabación y no espera. */
+	public enum Ritmo {
+		TUYO("A tu ritmo", 0xFF8FE8BD), SUYO("¡Sigue el ritmo!", 0xFFFFC27A);
+
+		public final String nombre;
+		public final int color;
+
+		Ritmo(String nombre, int color) {
+			this.nombre = nombre;
+			this.color = color;
+		}
+	}
+
 	/** @param autor quién la escribió o de dónde es; en las hechas para el servidor, su estilo, y al tocar libre, con qué notas */
 	public record Ficha(Grupo grupo, String titulo, String autor) {
 	}
@@ -51,6 +64,11 @@ public final class Repertorio {
 	/** La de una que se toca entre varios. */
 	public static Ficha juntos(String titulo, String estilo) {
 		return new Ficha(Grupo.JUNTOS, titulo, estilo);
+	}
+
+	/** La etiqueta de esa canción. @param pieza una de {@link Tema} o lo que sabe tocar {@link Concierto}; null, al tocar libre @return null si no lleva ninguna */
+	public static Ritmo ritmo(Object pieza) {
+		return pieza == null ? null : pieza instanceof Tema ? Ritmo.SUYO : Ritmo.TUYO;
 	}
 
 	/** La de tocar sin canción. @param con las notas o los acordes entre los que se elige */

@@ -129,7 +129,7 @@ final class Partitura {
 		if (tocado < 20 && v.melodia() == null && v.timbre().desliza()) {
 			return vara ? "Mantén el clic para deslizarte entre las notas o vuelve a pulsarlo para separarlas." : "Mantén también el clic izquierdo para deslizar la nota con el ratón.";
 		}
-		if (v.melodia() != null && Solista.aTuRitmo()) {
+		if (v.melodia() != null && Solista.avanzando()) {
 			return callado && !v.empezada() ? "Mantén el clic derecho y mueve el ratón arriba y abajo: cada golpe es la nota siguiente." : "";
 		}
 		if (v.melodia() != null && tocado < 40) {
@@ -177,7 +177,7 @@ final class Partitura {
 		if (v.melodia() != null) {
 			melodia(p, v, cima, izq, der, cy, dt, ahora);
 		} else if (cancion) {
-			Puntuacion.arder(anda && !Actuacion.aTuRitmo(), dt);
+			Puntuacion.arder(anda, dt);
 			tema(p, v, cima, izq, der, cy, ahora);
 		}
 		estela(p, ahora, cima, izq, cancion ? Puntuacion.llama() : 0);
@@ -192,7 +192,7 @@ final class Partitura {
 		p.imagenDe("escena/brillo", linea - cerca / 2F, cy - cerca / 2F, cerca, Luces.opaco(Luces.claro(suyo, .5F), .5F + .5F * brilla));
 		p.caja(linea - r, cy - r, 2 * r, 2 * r, r, Luces.opaco(Luces.claro(suyo, .35F + .6F * brilla), .85F + .15F * brilla));
 		nombres(p, v, cima, cy - r - 8);
-		if (anda && !Actuacion.aTuRitmo()) {
+		if (anda) {
 			Puntuacion.dibuja(p, izq + 10, der - 10, cima + NOTAS / 2, ahora, dt);
 			Puntuacion.juicio(p, linea, cy - r - 30, true, ahora);
 		}
@@ -210,13 +210,13 @@ final class Partitura {
 		arriba = cancion ? acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7) : 0;
 		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + .115F * p.alto * arriba;
 		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, cancion && v.completa() ? p.alto - 104 : base, dt);
-		if (anda && !Actuacion.aTuRitmo()) {
+		if (anda) {
 			Puntuacion.aviso(p, medio, base - 15, ahora);
 		}
-		if (v.completa() && cancion && !Actuacion.aTuRitmo()) {
+		if (v.completa() && cancion) {
 			Puntuacion.resultado(p, LUCES, "corchea", hace / 1000F, alfa);
 		} else if (v.completa()) {
-			LUCES.fiesta(p, medio, cima + NOTAS / 2, hace / 1000F, dt, cancion ? "Has tocado la canción completa" : "Has tocado la melodía completa");
+			LUCES.fiesta(p, medio, cima + NOTAS / 2, hace / 1000F, dt, "Has tocado la melodía completa");
 		}
 	}
 

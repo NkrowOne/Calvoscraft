@@ -3,6 +3,7 @@ package gg.calvos.craft.cliente;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Conjunta;
 import gg.calvos.craft.juego.Repertorio.Ficha;
+import gg.calvos.craft.juego.Repertorio.Ritmo;
 import gg.calvos.craft.juego.Tema;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
@@ -46,6 +47,7 @@ final class Salida {
 		Pintor p = new Pintor(g);
 		p.alfa = alfa;
 		Ficha f = Solista.ficha();
+		Ritmo ritmo = Solista.ritmo();
 		Options o = Minecraft.getInstance().options;
 		String manera = Solista.otraManera(), cuantas = Solista.cual() + " de " + Solista.cuantas();
 		Tema otra = Banda.otraParte();
@@ -63,7 +65,7 @@ final class Salida {
 		// Mientras se enseña en grande, aquí no se repite.
 		titulo = acerca(titulo, Solista.enGrande() ? 0 : 1, dt * 6);
 		float x = p.ancho - BORDE - sitio, y = p.alto - BORDE;
-		p.velo(x - 120, y - 138, sitio + 230, 230, Luces.opaco(Luces.VELO, .66F));
+		p.velo(x - 120, y - 158, sitio + 230, 250, Luces.opaco(Luces.VELO, .66F));
 		for (int i = dice.length - 1; i >= 0; i--) {
 			if (dice[i].isEmpty()) {
 				continue;
@@ -83,6 +85,9 @@ final class Salida {
 			y -= 18;
 		}
 		Luces.flota(p, "gruesa_18", f.titulo(), x, y, Luces.BLANCO, titulo);
+		if (ritmo != null) {
+			Luces.etiqueta(p, ritmo, x, y - 23, titulo);
+		}
 		p.fin();
 	}
 

@@ -5,7 +5,7 @@ import gg.calvos.craft.juego.Timbre;
 import java.util.stream.IntStream;
 
 /**
- * Tocar a tu ritmo: el tiempo lo lleva quien toca, y cada golpe suyo es la nota siguiente. Lo demás va detrás: la base corre a su paso hasta la nota que viene y, si se para, espera.
+ * Avanzar tocando: el tiempo lo lleva quien toca, y cada golpe suyo es la nota siguiente. Lo que acompaña va detrás y, si se para, espera.
  * Las notas que van muy pegadas a otra suenan solas detrás de ella.
  */
 final class Avance {
@@ -21,8 +21,6 @@ final class Avance {
 	private static final int SE_DEJA = 5000;
 	static final int NINGUNA = -1;
 
-	/** La de la canción, o null. */
-	private final Base base;
 	/** De tres en tres, como en {@link Tema}, y lo que dura todo, en milésimas. */
 	private final int[] notas;
 	private final int dura;
@@ -32,17 +30,7 @@ final class Avance {
 	private long cuando;
 	private boolean anda, acabada;
 
-	Avance(Timbre timbre, Tema tema, Apuntes apuntes) {
-		this(new Base(timbre, tema, apuntes), IntStream.range(0, tema.cuantas()).flatMap(i -> IntStream.of(tema.empieza(i), tema.acaba(i) - tema.empieza(i), tema.nota(i))).toArray(), tema.dura());
-	}
-
-	/** Sin base. */
 	Avance(int[] notas, int dura) {
-		this(null, notas, dura);
-	}
-
-	private Avance(Base base, int[] notas, int dura) {
-		this.base = base;
 		this.notas = notas;
 		this.dura = dura;
 		this.pos = notas[0];
@@ -59,25 +47,6 @@ final class Avance {
 			k++;
 		}
 		return k;
-	}
-
-	/** Hasta cuándo va la base si se toca la nota que empieza en ese momento, en milésimas. */
-	static int hasta(Tema t, int ms) {
-		for (int i = 0; i < t.cuantas(); i++) {
-			if (t.empieza(i) - ms >= PEGADA) {
-				return t.empieza(i);
-			}
-		}
-		return t.dura();
-	}
-
-	/** Con cuál suena esa: ella misma, o la que hay que tocar antes. */
-	int cabeza(int i) {
-		int primera = 0;
-		for (int k = this.siguiente(0); k <= i && k < this.cuantas(); k = this.siguiente(k)) {
-			primera = k;
-		}
-		return primera;
 	}
 
 	/** Un golpe. @param mano si lo da la mano al moverse, que rebota, y no un botón @return la nota que tiene que sonar, o NINGUNA si aún es pronto o ya no quedan */
@@ -104,9 +73,6 @@ final class Avance {
 		this.pos = this.notas[3 * this.dada];
 		this.cuando = ahora;
 		this.anda = true;
-		if (this.base != null) {
-			this.base.lleva(this.notas[3 * this.dada], this.tempo);
-		}
 		return this.dada;
 	}
 
@@ -122,8 +88,6 @@ final class Avance {
 		if (quedan ? ahora - this.cuando > (hasta - this.notas[3 * this.dada]) * this.tempo + SE_DEJA : this.pos >= this.dura) {
 			this.acabada = !quedan;
 			this.deja();
-		} else if (this.base != null) {
-			this.base.sigue(this.pos);
 		}
 	}
 
@@ -142,11 +106,8 @@ final class Avance {
 		return this.pos >= this.notas[3 * i] + this.notas[3 * i + 1];
 	}
 
-	/** La base se va apagando. Con el siguiente golpe sigue por donde iba. */
+	/** Se para. Con el siguiente golpe sigue por donde iba. */
 	void deja() {
-		if (this.base != null) {
-			this.base.deja();
-		}
 		this.anda = false;
 	}
 
