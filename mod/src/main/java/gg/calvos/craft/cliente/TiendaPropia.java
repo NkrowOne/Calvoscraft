@@ -37,7 +37,7 @@ final class TiendaPropia extends MenuPropio {
 	private static final float BALDA = 8, ETIQUETA = 15, RENGLON = 11, DIBUJO = 92;
 	/** Lo que vuela: se enseña en el aire. */
 	private static final Set<String> VUELAN = Set.of("avion", "platillo", "cometa_tiburon", "dragon_papel");
-	private static final int MADERA = 0xFFC08A54, MADERA2 = 0xFF8A5A33, CANTO = 0xFFE3B47C, CREMA = 0xFFF8F1E2, NO_LLEGA = 0xFFF2A7A7;
+	private static final int MADERA = 0xFFC08A54, MADERA2 = 0xFF8A5A33, CANTO = 0xFFE3B47C, CREMA = 0xFFF8F1E2, NO_LLEGA = 0xFFFF938A;
 
 	private final int color;
 	private final AvatarRenderState tendero;
