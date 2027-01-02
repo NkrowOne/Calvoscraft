@@ -166,11 +166,14 @@ def lamina(z, x0, y0, x1, y1, textura, eje, uv=(0, 0, 16, 16), cara="north"):
 
 
 def guardar(ruta, elementos, texturas):
-    """texturas: clave -> imagen, o lista de imágenes si parpadea."""
+    """texturas: clave -> imagen, lista de imágenes si parpadea o, si es de otra pieza, su nombre."""
     fuera = [q for q in elementos if not all(-16 <= v <= 32 for v in q["from"] + q["to"])]
     assert not fuera, f"{ruta}: Minecraft no carga un modelo con medidas fuera de −16 a 32: {fuera[0]}"
     claves = {}
     for clave, im in texturas.items():
+        if isinstance(im, str):
+            claves[clave] = im
+            continue
         q = f"{ruta}_{clave}" if clave != "t" else ruta
         f = RES / f"textures/item/{q}.png"
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -189,7 +192,7 @@ def guardar(ruta, elementos, texturas):
         f = RES / carpeta / f"{ruta}.json"
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(dato, separators=(",", ":")) + "\n")
-    print(f"{ruta}: {len(elementos)} rectángulos, {[im.size if not isinstance(im, list) else im[0].size for im in texturas.values()]}")
+    print(f"{ruta}: {len(elementos)} rectángulos, {[im[0].size if isinstance(im, list) else im.size for im in texturas.values() if not isinstance(im, str)]}")
 
 
 def con_bombillas(e, paleta, eje, luces=(ENCENDIDA, APAGADA)):
@@ -197,7 +200,7 @@ def con_bombillas(e, paleta, eje, luces=(ENCENDIDA, APAGADA)):
     salida = []
     for a, b in (luces, luces[::-1]):
         e.tallar({**paleta, "par": a, "impar": b})
-        salida.append(e.elementos(eje))
+        salida.append(e.elementos(eje, justo=True))
     assert salida[0][0] == salida[1][0]
     return salida[0][0], [salida[0][1], salida[1][1]]
 

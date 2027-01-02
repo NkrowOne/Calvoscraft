@@ -84,7 +84,7 @@ def placa(ruta, t, w, h, alto, filo, fotos=None, H=None):
     e.pon(c(1.8, 0.6, 1.4), "granate")
     e.tallar(dict(oro=ORO, granate=GRANATE))
     vista(e)
-    l, im = e.elementos((0, H / 2, 0))
+    l, im = e.elementos((0, H / 2, 0), justo=True)
     l.append(lamina(-1.3, -21.6, 2, 21.6, H - 2, "r", (0, H / 2, 0)))
     guardar(ruta, l, {"t": im, "r": dorado(t, w, h, alto, filo)})
     if fotos:
@@ -223,7 +223,7 @@ def dado(c, lado, gira, caras):
     e.tallar(dict(hueso=HUESO, punto=dict(c=(40, 30, 34), brillo=0.3), rojo=dict(c=(190, 34, 40), brillo=0.5)))
     escultor.SOL = sol
     e.aligerar([c + giro(y=gira).T @ np.array((r * math.sin(a), h, -r * math.cos(a))) for r in (50, 90, 200) for h in (12, 30, 80) for a in np.radians(range(-105, 106, 30))])
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     centro = [round(v + 8 - q, 3) for v, q in zip(c, EJE)]
     return [{**q, "rotation": {"axis": "y", "angle": gira, "origin": centro}} for q in l], im
 
@@ -290,7 +290,8 @@ def vagoneta(fotos=None):
                   musgo=bloque(_grano(44, (92, 142, 62), 0.22)), diamante=dict(c=(74, 214, 226), brillo=0.9), esmeralda=dict(c=(44, 214, 110), brillo=0.9), pepita=dict(c=(250, 196, 66), brillo=0.8), piedra=bloque(_grano(45, (108, 110, 120), 0.18)),
                   tronco=bloque(_grano(46, (108, 84, 58), 0.2)), hoja=bloque(_grano(47, (96, 138, 52), 0.34)), flor=bloque(_grano(48, (226, 122, 212), 0.2)), helecho=bloque(_grano(49, (74, 148, 70), 0.24))))
     vista(e)
-    l, im = e.elementos(EJE)
+    e.HUECOS = 200
+    l, im = e.elementos(EJE, justo=True)
     guardar("casino/vagoneta", l, {"t": im})
 
 
@@ -305,7 +306,7 @@ def cordon(fotos=None):
         e.pon(e.tubo([(x + 0.8, 13.6, 0), (x + 5.5, 9.4, 0), (x + 10.5, 8, 0), (x + 15.5, 9.4, 0), (x + 20.2, 13.6, 0)], [0.9, 1.1, 1.2, 1.1, 0.9]), "terciopelo")
     e.tallar(dict(oro=ORO, terciopelo=dict(c=(150, 22, 34), brillo=0.15, fino=26)))
     e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in (40, 120) for h in (14, 40) for a in np.radians(range(0, 360, 30))])
-    l, im = e.elementos((0, 24, 0))
+    l, im = e.elementos((0, 24, 0), justo=True)
     guardar("casino/cordon", l, {"t": im})
     if fotos:
         e.foto(20, 8, 12).save(f"{fotos}/cordon.png")
@@ -345,7 +346,7 @@ def gran_premio(fotos=None):
     e.pon(b(-20, 18.9, -3, 20, 19.8, -0.4, 0.3), "oro")
     e.tallar(dict(oro=ORO, granate=GRANATE, nogal=dict(c=(38, 18, 22), brillo=0.1), sombra=dict(c=(92, 16, 26), brillo=0.25), hoja=dict(c=(222, 172, 74), brillo=0.6, metal=1), rubi=dict(c=(222, 36, 52), brillo=0.9), zafiro=dict(c=(48, 104, 214), brillo=0.9)))
     vista(e)
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     l.append(lamina(-3.15, -19, 12, 19, 18.8, "r", EJE))
     guardar("casino/gran_premio", l, {"t": im, "r": dorado("GRAN PREMIO", 224, 40, 34, 2.4)})
     if fotos:
@@ -392,7 +393,7 @@ def botellas(fotos=None):
     e.d = np.maximum(e.d, 0 - e.p[..., 1])
     e.tallar({**{k: dict(c=c, brillo=0.8) for k, c in VIDRIO.items()}, "tapon": ORO, "etiqueta": dict(c=(240, 226, 192), brillo=0.1)})
     vista(e, lejos=(40, 90), alto=(4, 20, 40), angulos=(-60, -30, 0, 30, 60))
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     guardar("casino/botellas", l, {"t": im})
     if fotos:
         e.foto(20, 8, 12).save(f"{fotos}/botellas.png")
@@ -426,7 +427,7 @@ def expositor(fotos=None):
     e.tinta(np.maximum(dentro, e.p[..., 2] + 2), "granate")
     e.tallar(dict(oro=ORO, granate=GRANATE, nogal=NOGAL))
     vista(e, lejos=(34, 70, 160), alto=(14, 26, 50), angulos=(-80, -55, -28, 0, 28, 55, 80))
-    l, im = e.elementos(EJE)
+    l, im = e.elementos(EJE, justo=True)
     # El fondo de cada casilla: terciopelo con un foco desde arriba.
     n = 48
     y, x = np.mgrid[0:n, 0:n] / (n - 1)

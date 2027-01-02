@@ -6,6 +6,7 @@
 Se hacen igual que las de esculpir_maquinas.py y con sus mismas medidas: puntos de la máquina, mirando hacia z negativa y con el suelo en y = 0.
 El paisaje de detrás va pintado con puntos gordos, como los dibujos de Minecraft: ocupa poco y se ve nítido de cerca. Lo que se mueve (el cohete, la llama, la pinza) va aparte, con liso.py.
 """
+import functools
 import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -18,7 +19,7 @@ import esculpir_tragaperras as estilos
 from esculpir_maquinas import JUEGO, NOGAL, Pieza, cartel, java, marco, placa, rotulo
 from esculpir_suerte import APAGADA, CUARZO, ENCENDIDA, ORO, con_bombillas, guardar, lamina, monedas, texto, tono
 from escultor import Escultura, giro
-from liso import Liso
+from liso import Liso, vueltas
 
 CLASES = {"cohete": "Cohete", "torre": "Torre", "garra": "Garra"}
 m.CABE.update({q: java("Recreativa", "CABE")[0] for q in CLASES})
@@ -165,7 +166,8 @@ def remata(cual, e, pal):
     """Guarda la figura que va encima de una máquina: de pie en el cero, con el centro del modelo a 12 puntos. La pone Recreativa.java."""
     e.tallar(pal)
     e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in (40, 90, 200) for h in (-10, 10, 50) for a in np.radians(range(-100, 101, 20))])
-    l, im = e.elementos((0, 12, 0))
+    e.HUECOS = HUECOS
+    l, im = e.elementos((0, 12, 0), justo=True)
     guardar(f"casino/{cual}_remate", l, {"t": im})
 
 
@@ -205,6 +207,8 @@ def perfil(e, cx, cz, puntos):
 
 #: Hasta dónde llega el mueble por detrás, en puntos: con la espalda en la pared, sobresale dos bloques.
 HONDO = 15
+#: Cuántos puntos vacíos admite cada rectángulo: con menos salen más rectángulos, pero el dibujo ocupa la mitad. Entre todas las esculturas hay un tope (comprobar_coherencia.py).
+HUECOS = 200
 
 
 def estrella(a, h, radio, canto):
@@ -217,6 +221,7 @@ def estrella(a, h, radio, canto):
 def cohete():
     """Una plataforma de lanzamiento, con sus dos impulsores a los lados. Encima va `cohete_remate`."""
     e = Pieza("cohete", ((-28, 0, -11), (28, 59.5, 16)))
+    e.HUECOS = HUECOS
     b, (x, y, z) = e.caja, (e.p[..., k] for k in range(3))
     x0, y0, x1, y1 = CIELO
     # La plataforma de hormigón, con su filo de aviso.
@@ -460,6 +465,7 @@ def estandarte(creeper):
 def torre():
     """Un castillo sobre la roca, con el tesoro a la puerta. Encima va `torre_remate`."""
     e = Pieza("torre", ((-29, 0, -11), (29, 59.4, 16)))
+    e.HUECOS = HUECOS
     b = e.caja
     izquierda, abajo, ancho, alto, cara, plantas, cofres = (java("MaquinaTorre", n)[0] for n in ("IZQUIERDA", "ABAJO", "ANCHO_COFRE", "ALTO_PLANTA", "CARA", "PLANTAS", "COFRES"))
     plantas, cofres, arriba = int(plantas), int(cofres), abajo + plantas * alto
@@ -635,35 +641,140 @@ def torre_sueltas():
 
 # --- La Garra ------------------------------------------------------------------------------------------------------------
 
-#: Los peluches: la cara, en puntos gordos, y cómo se lee cada letra. «.» es el color del cuerpo.
-PELUCHES = (
-    ("gallina", dict(c=(244, 244, 240), n=(24, 24, 28), a=(240, 170, 40), r=(214, 44, 44), s=(214, 214, 210)), ("........", "........", ".n....n.", ".n.aa.n.", "...aa...", "..saas..", "...rr...", "........")),
-    ("cerdo", dict(c=(240, 160, 160), n=(24, 24, 28), b=(250, 250, 250), h=(216, 110, 114), o=(122, 50, 56)), ("........", "........", "........", "nb....bn", "..hhhh..", "..hooh..", "..hhhh..", "........")),
-    ("creeper", dict(c=(92, 188, 84), n=(16, 28, 18), s=(74, 158, 68)), ("s......s", "........", ".nn..nn.", ".nn..nn.", "...nn...", "..nnnn..", "..nnnn..", "s.n..n.s")),
-    ("enderman", dict(c=(26, 24, 32), m=(226, 120, 250), o=(150, 40, 200), s=(40, 36, 48)), ("s......s", "........", "........", "........", "omo..omo", "........", "........", "s......s")),
-    ("dragon", dict(c=(38, 34, 46), m=(232, 110, 255), g=(104, 100, 116), s=(58, 52, 70), b=(238, 236, 230)), ("g......g", "gs....sg", "........", ".mm..mm.", ".m....m.", "..s..s..", "bsbssbsb", "........")),
-)
+#: Los peluches, de menos a más premio, y el color de su tela.
+PELUCHES = (("gallina", (250, 248, 242)), ("cerdo", (246, 164, 174)), ("creeper", (96, 196, 88)), ("enderman", (40, 36, 50)), ("dragon", (62, 54, 78)))
 
 
-def peluche(l, i, lado=2.5, alas=(-1, 1)):
-    """Uno de los muñecos, sentado, con el centro de la cabeza en el origen y mirando al norte. alas: los lados en los que se ven las del dragón."""
-    nombre, tinta, dibujo = PELUCHES[i]
-    c = np.array(tinta["c"], float)
-    cara = np.array([[tinta.get(q, tinta["c"]) for q in f] for f in dibujo], float)
-    tela = lambda a, b, P: c * (1 + 0.05 * np.sin(P[..., 0] * 7 + P[..., 1] * 5) * np.sin(P[..., 2] * 6 + P[..., 1] * 3))[..., None]
-    de_cara = lambda a, b, P: cara[np.clip(((b / lado + 1) * 4).astype(int), 0, 7), np.clip(((a / lado + 1) * 4).astype(int), 0, 7)]
-    l.caja((0, 0, 0), (lado, lado, lado), tinta["c"], "", 0, 0, dict(n=de_cara, **{q: tela for q in "seoab"}), 3.2)
-    l.caja((0, -lado - 1.1, 0.3), (lado * 0.62, 1.1, lado * 0.5), tinta["c"], "ab", 0, 0, tela, 2)
-    for s in (-1, 1):
-        l.caja((s * lado * 0.5, -lado - 1.7, -lado * 0.72), (0.62, 0.6, 1), tinta.get("a", tinta["c"]), "s", 0, 0, None, 2)
-        if nombre == "cerdo":
-            l.caja((s * 1.7, lado + 0.3, 0), (0.6, 0.5, 0.4), tinta["h"], "b", 0, 0, None, 2)
-        if nombre == "dragon":
-            l.caja((s * 1.4, lado + 0.7, 0.2), (0.4, 0.8, 0.5), tinta["g"], "b", 0, 0, None, 2)
-            if s in alas:
-                l.plancha([(s * lado, 1), (s * (lado + 3.4), 3.2), (s * (lado + 3), -0.6), (s * (lado + 1.6), 0.2), (s * lado, -1.6)], 0.6, 0.9, tinta["s"])
+def fieltro(c, n, fuerza=0.06):
+    """Tela de peluche: pelillos cortos, unos más claros que otros."""
+    return dict(c=c, dibujo=lambda x, y, z, g: 1 + fuerza * (np.sin(x * 9.1 + n) * np.sin(y * 11.3 + z * 7.7 + 2 * n) + 0.6 * np.sin(x * 21 + y * 17 + z * 19)))
+
+
+def remiendos(c):
+    """La del creeper, con cuadros cosidos de otros verdes."""
+    base = fieltro(c, 1)["dibujo"]
+
+    def dibujo(x, y, z, g):
+        q = np.sin(np.floor(x / 0.9) * 12.9 + np.floor(y / 0.9) * 78.2 + np.floor(z / 0.9) * 37.7) * 43758.5
+        q -= np.floor(q)
+        return base(x, y, z, g) * np.where(q > 0.72, 0.8, np.where(q < 0.18, 1.16, 1))
+
+    return dict(c=c, dibujo=dibujo)
+
+
+def telas(i):
+    c = PELUCHES[i][1]
+    osc = lambda k: tuple(min(255, v * k) for v in c)
+    return dict(tela=remiendos(c) if i == 2 else fieltro(c, i), claro=fieltro((255, 206, 210), 1), oscuro=fieltro(osc(0.82), 2), pie=fieltro(osc(0.72), 2), planta=dict(c=(255, 214, 214) if i < 2 else osc(1.5)), ala=fieltro((232, 228, 218) if i == 0 else (150, 70, 190), 3),
+                pata=fieltro((248, 168, 48), 2), pico=dict(c=(250, 172, 40), brillo=0.3), cresta=fieltro((222, 52, 54), 4), morro=fieltro((232, 126, 142), 2), hoyo=dict(c=(140, 56, 72) if i == 1 else (24, 18, 32)), rubor=dict(c=(255, 170, 170) if i == 0 else (250, 128, 146)),
+                boton=dict(c=(30, 24, 32), brillo=0.25), blanco=dict(c=(255, 255, 255), luz=True), violeta=dict(c=(232, 120, 255), luz=True), pupila=dict(c=(150, 40, 214), luz=True), cuerno=dict(c=(206, 196, 186), brillo=0.3), panza=fieltro((150, 128, 176), 2), tierra=fieltro((134, 96, 66), 5, 0.12),
+                hierba=fieltro((104, 178, 72), 6, 0.12), hilo=dict(c=osc(0.66 if i < 3 else 1.7)))
+
+
+def cose(e, i):
+    """Un peluche, sentado, con el centro de la cabeza en el origen: redondo, con su costura a pespunte y los ojos de botón."""
+    b, h, p = e.bola, e.hueso, e.pon
+    x, y, z = (e.p[..., k] for k in range(3))
+
+    def ojos(u, v, w, r=0.62):
+        for s in (-1, 1):
+            p(b((s * u, v, w), (r, r * 1.15, r * 0.6)), "boton")
+            e.tinta(b((s * u + 0.2, v + 0.3, w - r * 0.6), (0.26, 0.26, 0.4)), "blanco")
+
+    def cuerpo(pies, tripa=None, brazos=True):
+        p(b((0, -3.3, 0.3), (2, 1.9, 1.7)), "tela", 0.3)
+        if tripa:
+            e.tinta(b((0, -3.3, -1.2), (1.2, 1.25, 0.9)), tripa)
+        for s in (-1, 1):
+            p(b((s * 1.35, -4.7, -1), (0.95, 0.8, 1.25), giro(y=-s * 14)), pies)
+            e.tinta(b((s * 1.55, -4.6, -2.3), (0.5, 0.45, 0.5)), "planta")
+            if brazos:
+                p(b((s * 2.05, -3, -0.7), (0.7, 1.25, 0.75), giro(z=s * 28)), "tela", 0.25)
+
+    nombre = PELUCHES[i][0]
     if nombre == "gallina":
-        l.caja((0, lado + 0.5, 0), (0.45, 0.6, 1.3), tinta["r"], "b", 0, 0, None, 2)
+        p(b((0, 0, 0), (2.9, 2.7, 2.6)), "tela")
+        cuerpo("pata", brazos=False)
+        e.tinta(np.maximum(np.abs(x) - 0.13, np.where((y > 1.2) & (np.sin(z * 5 + y * 3) > -0.2), -1, 1)), "hilo")
+        for s in (-1, 1):
+            p(b((s * 2.1, -3.1, 0.1), (0.6, 1.3, 1.2), giro(z=s * 24)), "ala", 0.15)
+            e.tinta(b((s * 2, -0.7, -2), (0.6, 0.42, 0.9)), "rubor")
+        for w, r in ((-1, 0.75), (0.1, 0.95), (1.2, 0.75)):
+            p(b((0, 2.9, w), (0.5, r, 0.72)), "cresta", 0.2)
+        p(h((0, -0.35, -2.4), (0, -0.6, -3.7), 0.95, 0.25), "pico")
+        p(b((0, -1.5, -2.5), (0.45, 0.7, 0.4)), "cresta")
+        ojos(1.35, 0.45, -2.25)
+    elif nombre == "cerdo":
+        p(b((0, 0, 0), (3, 2.7, 2.6)), "tela")
+        cuerpo("oscuro", "claro")
+        e.tinta(np.maximum(np.abs(x) - 0.13, np.where((y > 1.2) & (np.sin(z * 5 + y * 3) > -0.2), -1, 1)), "hilo")
+        p(b((0, -0.5, -2.5), (1.35, 1, 0.85)), "morro")
+        for s in (-1, 1):
+            e.tinta(b((s * 0.5, -0.5, -3.4), (0.26, 0.4, 0.4)), "hoyo")
+            p(b((s * 2, 2.3, -0.5), (1, 1.15, 0.45), giro(z=-s * 32, x=-24)), "tela")
+            e.tinta(b((s * 2, 2.2, -1), (0.6, 0.75, 0.35), giro(z=-s * 32, x=-24)), "morro")
+            e.tinta(b((s * 2.1, -0.5, -2), (0.6, 0.42, 0.9)), "rubor")
+        ojos(1.4, 0.75, -2.25)
+    elif nombre == "creeper":
+        p(e.bloque((0, 0, 0), (2.65, 2.5, 2.4), 0.95), "tela")
+        p(e.bloque((0, -3.5, 0.3), (1.55, 1.9, 1.15), 0.6), "tela", 0.2)
+        for s in (-1, 1):
+            for w in (-1.2, 1.1):
+                p(e.bloque((s * 1.15, -4.9, w), (0.85, 0.75, 0.9), 0.35), "pie")
+            e.tinta(e.bloque((s * 1.15, 0.65, -2.5), (0.68, 0.68, 0.5), 0.12), "boton")
+            e.tinta(e.bloque((s * 0.95, -1.35, -2.5), (0.38, 0.8, 0.5), 0.1), "boton")
+            e.tinta(b((s * 1.15 + 0.25, 0.95, -2.6), (0.2, 0.2, 0.4)), "blanco")
+        e.tinta(e.bloque((0, -0.85, -2.5), (0.62, 0.75, 0.5), 0.1), "boton")
+    elif nombre == "enderman":
+        p(e.bloque((0, 0.1, 0), (2.7, 2.35, 2.4), 1), "tela")
+        p(b((0, -3.3, 0.3), (1.35, 1.9, 1.1)), "tela", 0.3)
+        for s in (-1, 1):
+            p(h((s * 1.5, -2.4, 0), (s * 2.5, -4.7, -1.2), 0.55, 0.5), "tela")
+            p(h((s * 0.75, -4.3, -0.2), (s, -5, -2), 0.58, 0.6), "tela")
+            e.tinta(e.bloque((s * 1.35, -0.1, -2.4), (1, 0.44, 0.6), 0.15), "violeta")
+            e.tinta(e.bloque((s * 1.35, -0.1, -2.4), (0.36, 0.44, 0.7), 0.05), "pupila")
+        # En las manos, su bloque de hierba.
+        p(e.bloque((0, -3.9, -1.9), (1.15, 1, 0.95), 0.12), "tierra")
+        e.tinta(e.bloque((0, -3.1, -1.9), (1.3, 0.35, 1.1), 0.05), "hierba")
+    else:
+        p(e.bloque((0, 0.2, 0.2), (2.65, 2.3, 2.2), 1.1), "tela")
+        p(e.bloque((0, -0.85, -2.3), (1.6, 1, 1.2), 0.55), "tela", 0.35)
+        cuerpo("tela", "panza")
+        for s in (-1, 1):
+            e.tinta(b((s * 0.7, -0.35, -3.4), (0.28, 0.24, 0.4)), "hoyo")
+            p(h((s * 0.95, -1.6, -3), (s * 0.95, -2.2, -3.05), 0.28, 0.1), "blanco")
+            p(h((s * 1.5, 2.1, 0.3), (s * 2.3, 4, 1), 0.62, 0.2), "cuerno")
+            p(b((s * 1.5, 0.85, -1.9), (0.82, 0.72, 0.5), giro(z=s * 14)), "violeta")
+            e.tinta(b((s * 1.4, 0.8, -2.45), (0.26, 0.6, 0.5)), "boton")
+            e.tinta(b((s * 1.4 + 0.3, 1.15, -2.4), (0.2, 0.2, 0.4)), "blanco")
+            p(h((s * 0.7, 1.75, -2), (s * 2.3, 2.25, -1.5), 0.3, 0.3), "tela", 0.2)
+            u = s * x - 1.5
+            p(np.maximum.reduce([np.abs(z - 1.1) - 0.25, -u, u - 2.9, y + 1.4 - 0.62 * u, 0.8 * u - y - 3.9 - 0.45 * np.abs(np.sin(u * 2.1))]), "ala")
+            p(h((s * 1.5, -2.4, 1.1), (s * 4.3, 0.3, 1.1), 0.3, 0.22), "cuerno")
+        for w, r in ((-0.6, 0.5), (0.5, 0.62), (1.6, 0.5)):
+            p(h((0, 2.1, w), (0, 3.1, w + 0.35), r, 0.12), "ala")
+    return e
+
+
+@functools.lru_cache(None)
+def peluche(i):
+    """Las piezas y el dibujo de un peluche, con el centro de la cabeza en el del modelo."""
+    e = cose(Escultura(((-6.5, -6, -5), (6.5, 6, 5)), 0.25), i).tallar(telas(i))
+    e.aligerar([(r * math.sin(a), h, -r * math.cos(a)) for r in (14, 60) for h in (-8, 6, 30) for a in np.radians((-120, -60, -25, 0, 25, 60, 120))])
+    return e.elementos((0, 0, 0), justo=True)
+
+
+def sienta(l, i, sitio, k, g=None, caras=("north", "east", "west", "up"), desde=-99):
+    """Un peluche ya colocado en la máquina, con el mismo dibujo que los sueltos. @param k lo que se encoge @param desde la altura, en el peluche, por debajo de la que no se ve"""
+    c = np.array(sitio, float) * k[0] + (8, 8 - 24, 8)
+    for e in peluche(i)[0]:
+        if next(iter(e["faces"])) not in caras or e["to"][1] - 8 < desde:
+            continue
+        a, b = ((np.array(e[n]) - 8) * k[0] * k[1] + c for n in ("from", "to"))
+        q = {**e, "from": [round(float(v), 3) for v in a], "to": [round(float(v), 3) for v in b], "faces": {n: {**f, "texture": f"#m{i}"} for n, f in e["faces"].items()}}
+        if g is not None:
+            q["rotation"] = {"origin": [round(float(v), 3) for v in c], **vueltas(g)}
+        l.append(q)
 
 
 def rombos(w, h):
@@ -691,6 +802,7 @@ def damero(x, y, z, g):
 def garra():
     """Una caseta de feria: postes de caramelo, toldo a rayas, piscina de bolas y regalos a los lados. Encima va `garra_remate`."""
     e = Pieza("garra", ((-29.5, 0, -11), (29.5, 59.4, 16)))
+    e.HUECOS = HUECOS
     x, y, z = (e.p[..., k] for k in range(3))
     b = e.caja
     primera, entre, suelo, riel, tolva, columnas = (java("MaquinaGarra", n)[0] for n in ("PRIMERA", "ENTRE", "SUELO", "RIEL", "TOLVA", "COLUMNAS"))
@@ -768,15 +880,12 @@ def garra():
         s.tronco((-10.9, 10.6, -6.8), (-10.9, 12, -9), 0.36, 0.36, acero, 6, "")
         s.bolita((-10.9, 12.3, -9.3), 1.15, dict(c=(226, 44, 46), brillo=0.9))
         s.tronco((-18.8, riel, 0), (18.8, riel, 0), 0.6, 0.6, acero, 6, "")
-        azar = np.random.default_rng(3)
-        for i in range(int(columnas)):  # dos de cada clase detrás y uno delante, algo torcidos
-            x = -(primera + entre * i)
-            for dx, dy, dz, g in ((1.5, 4.6, 2, 14), (-1.6, 4.4, 1.9, -12), (0, 3.9, -1.6, 0)):
-                with s.en((x + dx, suelo + dy - 3, dz), giro(y=g + azar.uniform(-7, 7), z=azar.uniform(-7, 7)) if dz > 0 else giro(y=azar.uniform(-5, 5)), 0.92):
-                    peluche(s, i, alas=(1,))  # la otra atravesaría la pared
-        for (i, sitio, g) in ((0, (26, 15.6, -2), -10), (1, (-26, 12.8, -4.6), 12)):  # dos que ya han salido, sentados en los regalos
-            with s.en(sitio, giro(y=g), 1.02):
-                peluche(s, i)
+    for i in range(int(columnas)):  # en cada montón, uno sentado delante y otro asomado por detrás
+        x = -(primera + entre * i)
+        sienta(l, i, (x, suelo + 0.4, -1.5), (e.k, 0.92), giro(y=(7, -6, 5, -4, 6)[i]))
+        sienta(l, i, (x + (1.1, -1, 1.2, -1.1, 0.6)[i], suelo + 4.5, 0.9), (e.k, 0.92), giro(y=(-9, 8, -7, 9, -5)[i], z=(8, -7, 9, -8, -5)[i]), desde=-2.6)
+    for i, sitio, g in ((0, (26, 16.2, -2), -10), (1, (-26, 13.4, -4.6), 12)):  # dos que ya han salido, sentados en los regalos
+        sienta(l, i, sitio, (e.k, 1.02), giro(y=g), ("north", "south", "east", "west", "up"))
     por = 15
     im = Image.new("RGBA", (round(columnas * entre * por), round(2.9 * por)))
     d = ImageDraw.Draw(im)
@@ -790,7 +899,7 @@ def garra():
     l.append(cartel(e, "k", -5, -(primera + entre * (columnas - 0.5)), 17.5, -(primera - entre / 2), 20.4))
     l.append(cartel(e, "r", -3.9, -17, 51.4, 17, 57.2))
     l.append(cartel(e, "p", -7.7, -14.4, 1.4, 14.4, 5))
-    guardar("casino/garra", l, {"t": ims, "b": con_liso(l, s, e.k, "b"), "f": fondo, "k": im, "r": rotulo("LA GARRA", 544, 93, 88), "p": placa("garra", 480, 60, (92, 18, 30))})
+    guardar("casino/garra", l, {"t": ims, "b": con_liso(l, s, e.k, "b"), "f": fondo, "k": im, "r": rotulo("LA GARRA", 544, 93, 88), "p": placa("garra", 480, 60, (92, 18, 30)), **{f"m{i}": f"calvoscraft:item/casino/peluche_{i}" for i in range(int(columnas))}})
 
 
 def garra_remate():
@@ -798,19 +907,12 @@ def garra_remate():
     e = Escultura(((-15, 0, -8), (15, 23, 8)), 0.5)
     b = estilos._b(e)
     x, y, z = (e.p[..., k] for k in range(3))
-    # El cerdo, colgando: cabeza, cuerpo, patas y cara de susto.
-    e.pon(b(-3.4, 1.4, -2.2, 3.4, 6.4, 2.8, 0.5), "cerdo")
-    for s in (-1, 1):
-        e.pon(b(s * 2 - 1, 0.1, -3.2, s * 2 + 1, 2.4, -0.8, 0.2), "cerdo")
-        e.tinta(b(s * 2 - 1.2, 0, -4, s * 2 + 1.2, 0.9, 0), "pezuna")
-        e.pon(e.bloque((s * 4.3, 5.4, -0.8), (1.5, 0.8, 0.9), 0.2, giro(z=s * 30)), "cerdo")
-    e.pon(b(-4.6, 5.8, -4.4, 4.6, 14.6, 4.2, 0.6), "cerdo")
-    e.pon(b(-2, 7.2, -5.8, 2, 10.2, -3.8, 0.3), "morro")
-    for s in (-1, 1):
-        e.tinta(b(s * 1 - 0.45, 8.1, -7, s * 1 + 0.45, 9.3, -5.4), "hocico")
-        e.tinta(b(s * 3 - 1.1, 10.4, -6, s * 3 + 1.1, 12.5, -4), "blanco")
-        e.tinta(b(s * 2.6 - 0.6, 10.4, -6, s * 2.6 + 0.6, 12.5, -4), "negro")
-        e.pon(e.bloque((s * 3.8, 14.8, -1), (1.3, 1.3, 0.6), 0.2, giro(z=s * -24)), "morro")
+    # El cerdo, colgando: el mismo que se pesca, más grande.
+    k, recto = 1.75, e.p
+    e.p = (recto - np.array((0, 9.8, -0.6), np.float32)) / k
+    cose(e, 1)
+    e.p = recto
+    e.d *= k
     # La pinza: la cabeza, con su anilla, y cuatro dedos que lo sujetan.
     e.pon(np.maximum(np.hypot(x, z) - np.interp(y, (16, 18.6, 20.4), (3.8, 3.4, 1.8)), np.maximum(16 - y, y - 20.4)), "oro")
     e.pon(e.disco((0, 17.2, 0), 4.1, 0.6, 0.2), "rojo")
@@ -828,8 +930,8 @@ def garra_remate():
             pico = np.abs(((a / (2 * math.pi) * 5) % 1) - 0.5) * 2
             e.pon(np.maximum((np.hypot(x - s * cx, y - cy) - r * (0.52 + 0.48 * pico)) * 0.7, np.abs(z - 0.4) - 0.8), "estrella")
         e.pon(b(s * 11 - 0.4, 0.02, 0, s * 11 + 0.4, 3, 0.8), "acero")
-    remata("garra", e, dict(cerdo=estilos.bloque(estilos._grano(61, (244, 158, 166), 0.07)), morro=estilos.bloque(estilos._grano(62, (232, 128, 140), 0.06)), hocico=dict(c=(150, 62, 76)), pezuna=dict(c=(176, 92, 104)), blanco=dict(c=(255, 255, 255)), negro=dict(c=(28, 20, 26)),
-                            oro=ORO, rojo=dict(c=(206, 40, 48), brillo=0.4), acero=ACERO, estrella=dict(c=(255, 206, 76), brillo=0.4, luz=True)))
+    suyas = {n: {**q, "dibujo": lambda x, y, z, g, d=q["dibujo"]: d(x / k, y / k, z / k, g)} if "dibujo" in q else q for n, q in telas(1).items()}
+    remata("garra", e, dict(suyas, oro=ORO, rojo=dict(c=(206, 40, 48), brillo=0.4), acero=ACERO, estrella=dict(c=(255, 206, 76), brillo=0.4, luz=True)))
 
 
 def garra_sueltas():
@@ -849,10 +951,9 @@ def garra_sueltas():
     l = Liso(4)  # el cable: un punto de alto, que el juego estira
     l.tronco((0, -0.5, 0), (0, 0.5, 0), 0.28, 0.28, acero, 6, "")
     print("cable", *l.escribir("casino/garra_cable"))
-    for i, (nombre, *_) in enumerate(PELUCHES):
-        l = Liso(2)
-        peluche(l, i)
-        print(nombre, *l.escribir(f"casino/peluche_{i}"))
+    for i in range(len(PELUCHES)):
+        l, im = peluche(i)
+        guardar(f"casino/peluche_{i}", l, {"t": im})
 
 
 TODAS = {"cohete": (cohete, cohete_remate, nave), "torre": (torre, torre_remate, torre_sueltas), "garra": (garra, garra_remate, garra_sueltas)}
