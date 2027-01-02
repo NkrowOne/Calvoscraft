@@ -253,7 +253,7 @@ public final class Vecinos {
 
 	/** El puesto que atiende ese vecino, o null si ninguno. */
 	public static String puestoDe(String quien) {
-		return VECINOS.stream().filter(v -> v.voz.id.equals(quien)).map(v -> v.voz.puesto).findFirst().orElse(null);
+		return VECINOS.stream().filter(v -> v.voz.id.equals(quien) && v.voz.puesto != null).map(v -> v.voz.puesto).findFirst().orElse(null);
 	}
 
 	/** El nombre de pila de quien atiende ese puesto, o null si nadie. */
