@@ -1,6 +1,6 @@
 package gg.calvos.craft.red;
 
-/** Los textos que Geyser pasa a Bedrock y allí se leen de otra manera. Los llaman BedrockMuerteMixin y BedrockBarraMixin. */
+/** Los textos que Geyser pasa a Bedrock y allí se leen de otra manera. Los llaman BedrockMuerteMixin, BedrockBarraMixin y BedrockDespedidaMixin. */
 public final class TextosGeyser {
 	/** Lo que cabe en un renglón encima de la barra de objetos, en puntos de la letra de Bedrock. Con más, el juego deja suelta la última palabra. */
 	private static final int RENGLON = 188;
@@ -8,9 +8,13 @@ public final class TextosGeyser {
 	private TextosGeyser() {
 	}
 
+	public static String sinColores(String texto) {
+		return texto == null ? null : texto.replaceAll("§.", "");
+	}
+
 	/** La causa, en la pantalla de muerte: sin el dibujo ni los colores que lleva en el chat. */
 	public static String causa(String texto) {
-		return texto.replaceAll("§.", "").replaceFirst("^[^\\p{L}\\p{N}_.]+", "");
+		return sinColores(texto).replaceFirst("^[^\\p{L}\\p{N}_.]+", "");
 	}
 
 	/** Un aviso de encima de la barra de objetos que no cabe en un renglón, en dos: se parte por su punto medio o su punto y, si no tiene, por el espacio de la mitad. */
@@ -19,7 +23,7 @@ public final class TextosGeyser {
 		if (texto == null || largo <= RENGLON || largo > 2 * RENGLON || texto.indexOf('\n') >= 0) {
 			return texto;
 		}
-		int medio = texto.replaceAll("§.", "").indexOf(" · ");
+		int medio = sinColores(texto).indexOf(" · ");
 		int corte = medio < 0 ? -1 : texto.indexOf("· ");
 		if (corte > 0 && mide(texto.substring(0, corte)) <= RENGLON && mide(texto.substring(corte + 2)) <= RENGLON) {
 			return texto.substring(0, corte).replaceFirst("(?: |§.)+$", "") + "\n" + texto.substring(corte + 2);

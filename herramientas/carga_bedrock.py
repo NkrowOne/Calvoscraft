@@ -62,16 +62,16 @@ def pinta_nubes(momento):
 
 
 def pinta_noria(momento, origen):
-    """Una postura debajo de otra, con sus cabinas."""
+    """Una postura al lado de otra, que es como las pasa Bedrock, con sus cabinas."""
     rueda = Image.open(origen / f"noria_{momento}.png").convert("RGBA")
-    im = Image.new("RGBA", (RUEDA, RUEDA * POSTURAS), (0, 0, 0, 0))
+    im = Image.new("RGBA", (RUEDA * POSTURAS, RUEDA), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for p in range(POSTURAS):
-        im.paste(rueda.crop((p % GIROS * RUEDA, 0, (p % GIROS + 1) * RUEDA, RUEDA)), (0, p * RUEDA))
+        im.paste(rueda.crop((p % GIROS * RUEDA, 0, (p % GIROS + 1) * RUEDA, RUEDA)), (p * RUEDA, 0))
         for i in range(CABINAS):
             a = (i + p / GIROS) * 2 * math.pi / CABINAS
-            x, y = RUEDA // 2 + round(32 * math.cos(a)), p * RUEDA + RUEDA // 2 + round(32 * math.sin(a))
-            d.rectangle((x - 2, y, x + 1, min(y + 3, (p + 1) * RUEDA - 1)), COLORES[momento][i % 2])
+            x, y = p * RUEDA + RUEDA // 2 + round(32 * math.cos(a)), RUEDA // 2 + round(32 * math.sin(a))
+            d.rectangle((x - 2, y, x + 1, min(y + 3, RUEDA - 1)), COLORES[momento][i % 2])
             d.rectangle((x - 1, y + 1, x, y + 2), (76, 127, 168) if momento == "dia" else (255, 233, 168))
     return im
 
