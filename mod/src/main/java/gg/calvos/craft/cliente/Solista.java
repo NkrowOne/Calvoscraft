@@ -132,8 +132,21 @@ public final class Solista {
 	private static boolean dolia;
 	private static long antes, ultima = NUNCA, cogido = NUNCA, calla;
 	private static final Set<Timbre> AFINADOS = new HashSet<>();
-	/** Las guitarras que ahora se puntean: las demás se rasguean. */
-	private static final Set<Timbre> PUNTEAN = new HashSet<>();
+	/** Las maneras de tocar lo mismo: en una guitarra, sus acordes; eligiendo cada nota; o avanzando, en la que cada golpe es la siguiente ({@link Avance}). */
+	private enum Manera {
+		RASGUEAR("rasguear"), ELEGIR("elegir las notas"), AVANZAR("avanzar tocando");
+
+		final String nombre;
+
+		Manera(String nombre) {
+			this.nombre = nombre;
+		}
+	}
+
+	/** La de cada instrumento, si no es la primera que tiene. */
+	private static final Map<Timbre, Manera> MANERAS = new HashMap<>();
+	/** La que viene al cambiar, o la misma si solo tiene una. */
+	private static Manera otraManera;
 	/** Cuándo se ha enseñado el título por última vez, al elegir lo que se toca o al empezar a tocar, lo que se queda aunque ya suene, en milésimas, y cuánto de eso lleva debajo quién la escribió. */
 	private static long presentado = NUNCA;
 	static final int PRESENTA = 4500, FIRMA = 2400;
@@ -154,6 +167,12 @@ public final class Solista {
 	private static int van, toques, alEmpezar;
 	private static boolean empezada, completa;
 	private static float lleva;
+	/** Avanzando, lo que la lleva, y qué paso de la melodía es cada una de sus notas; si no, null. Cuál suena y con qué fuerza. */
+	private static Avance avance;
+	private static int[] pasos;
+	private static Muneca muneca;
+	private static float brio;
+	private static int indice;
 
 	private Solista() {
 	}
@@ -449,27 +468,34 @@ public final class Solista {
 		dejado = !sello(mc).isEmpty();
 		pulsaba = mc.options.keyUse.isDown();
 		nada = pulsaba;
-		modos = lista(t, t.manera() == Timbre.Manera.CUERDAS && !PUNTEAN.contains(t));
+		modos = lista(t, manera());
+		otraManera = siguienteManera();
 		elegir(0);
 		// Al recibirlo no se enseña nada: cómo se toca ya lo dicen su ficha y quien se lo da. Lo que se dibuja espera a que toque o cambie de melodía.
 		ultima = cogido = presentado = NUNCA;
 	}
 
-	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). @param rasguea en una guitarra, si se rasguea en vez de puntearla */
-	private static List<Modo> lista(Timbre t, boolean rasguea) {
+	/** Lo que se puede tocar con él, en el orden de siempre ({@link Repertorio}). */
+	private static List<Modo> lista(Timbre t, Manera m) {
 		List<Modo> l = new ArrayList<>();
+		boolean rasguea = m == Manera.RASGUEAR;
 		if (rasguea) {
 			Cuerdas.de(t.clave()).series().forEach(e -> l.add(Modo.de(e)));
 			Cuerdas.de(t.clave()).piezas().forEach(e -> l.add(Modo.de(e)));
 		} else {
-			t.escalas().forEach(e -> l.add(Modo.libre(e)));
-			t.melodias().forEach(m -> l.add(Modo.de(m)));
+			if (m != Manera.AVANZAR) {
+				t.escalas().forEach(e -> l.add(Modo.libre(e)));
+			}
+			t.melodias().forEach(e -> l.add(Modo.de(e)));
 		}
 		if (t.manera() == Timbre.Manera.GOLPES) {
 			l.add(Modo.libre(null));
 			Compas.de(t.clave()).forEach(r -> l.add(Modo.de(r)));
 		}
-		Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea).forEach(e -> l.add(Modo.de(e, rasguea)));
+		if (m != Manera.AVANZAR) {
+			// Una grabación no espera a nadie.
+			Tema.de(t.clave()).stream().filter(TemaAbierto::hay).filter(e -> e.acordes() == rasguea).forEach(e -> l.add(Modo.de(e, rasguea)));
+		}
 		l.sort(Comparator.comparing(Modo::ficha, Repertorio.ORDEN));
 		return List.copyOf(l);
 	}
@@ -481,25 +507,43 @@ public final class Solista {
 		AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
 	}
 
-	/** Si con ese instrumento se puede cambiar entre rasguear y puntear. */
+	/** La de ahora. */
+	private static Manera manera() {
+		return MANERAS.getOrDefault(timbre, timbre.manera() == Timbre.Manera.CUERDAS ? Manera.RASGUEAR : Manera.ELEGIR);
+	}
+
+	/** La que viene después, o la misma si solo tiene una. En la percusión siempre se toca así. */
+	private static Manera siguienteManera() {
+		Manera m = manera();
+		do {
+			m = Manera.values()[(m.ordinal() + 1) % Manera.values().length];
+		} while (m != manera() && (timbre.manera() == Timbre.Manera.GOLPES || m == Manera.RASGUEAR && timbre.manera() != Timbre.Manera.CUERDAS || lista(timbre, m).isEmpty()));
+		return m;
+	}
+
+	/** Si cada golpe es la nota siguiente. */
+	static boolean avanzando() {
+		return timbre != null && timbre.manera() != Timbre.Manera.GOLPES && manera() == Manera.AVANZAR;
+	}
+
+	/** Si con ese instrumento se puede cambiar de manera de tocar. */
 	private static boolean conManeras() {
-		return timbre != null && timbre.manera() == Timbre.Manera.CUERDAS;
+		return timbre != null && otraManera != manera();
 	}
 
 	/** Cómo se llama la otra manera de tocarlo, o null si solo tiene una. */
 	static String otraManera() {
-		return !conManeras() ? null : PUNTEAN.contains(timbre) ? "rasguear" : "puntear";
+		Manera m = otraManera;
+		return !conManeras() ? null : m == Manera.ELEGIR && timbre.manera() == Timbre.Manera.CUERDAS ? "puntear" : m.nombre;
 	}
 
-	/** De rasguear a puntear, o al revés. Si la canción elegida también se toca así, sigue siendo la misma. */
+	/** A la siguiente. Si la canción elegida también se toca así, sigue siendo la misma. */
 	private static void cambiarDeManera() {
 		String titulo = ficha().titulo();
-		boolean rasguea = PUNTEAN.remove(timbre);
-		if (!rasguea) {
-			PUNTEAN.add(timbre);
-		}
 		callar();
-		modos = lista(timbre, rasguea);
+		MANERAS.put(timbre, otraManera);
+		modos = lista(timbre, manera());
+		otraManera = siguienteManera();
 		elegir(Math.max(0, IntStream.range(0, modos.size()).filter(i -> modos.get(i).ficha.titulo().equals(titulo)).findFirst().orElse(0)));
 		presentar();
 		AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
@@ -511,6 +555,7 @@ public final class Solista {
 		modo = cual;
 		Modo m = modos.get(cual);
 		cogido = ahora();
+		avance = null;
 		ALIENTO.elegir(timbre, m.tema);
 		if (m.rasguea) {
 			Rasgueo.elegir(timbre, m.serie, m.pieza, m.tema);
@@ -538,6 +583,9 @@ public final class Solista {
 		van = 0;
 		lleva = 0;
 		empezada = completa = false;
+		avance = m.melodia != null && avanzando() ? seguida(m.melodia) : null;
+		muneca = new Muneca();
+		van = avance == null ? 0 : pasos[0];
 		Partitura.cambiar();
 	}
 
@@ -638,6 +686,10 @@ public final class Solista {
 			Actuacion.mueve(gira, dt, sopla);
 			ultima = sopla || Actuacion.anda() ? ahora : ultima;
 			Partitura.anotar(ahora, Actuacion.nota(), Actuacion.aparta(), Actuacion.resbala(), Actuacion.sacude(), Actuacion.suena() ? soplo : 0);
+			return suya;
+		}
+		if (avance != null) {
+			sigueMelodia(gira, dt, ahora);
 			return suya;
 		}
 		mano.mueve(-gira / GRADOS, dt);
@@ -827,6 +879,11 @@ public final class Solista {
 		return soplo;
 	}
 
+	/** La que se ha elegido con la rueda. */
+	static float fuerza() {
+		return fuerza;
+	}
+
 	private static void silencio() {
 		if (conCuerdas()) {
 			Rasgueo.dejar();
@@ -836,6 +893,9 @@ public final class Solista {
 			Riff.callar();
 		} else if (conTema()) {
 			Actuacion.callar();
+		} else if (avance != null) {
+			// Con el siguiente golpe sigue por donde iba.
+			avance.deja();
 		}
 		if (suena) {
 			calla(musico, timbre.cae() ? boca.cae() : 0);
@@ -924,6 +984,77 @@ public final class Solista {
 		}
 	}
 
+	/** La melodía, lista para avanzar con cada golpe. */
+	private static Avance seguida(Melodia m) {
+		int[] p = m.pasos();
+		pasos = IntStream.range(0, p.length / 2).filter(i -> p[2 * i] != Timbre.SILENCIO).toArray();
+		int[] l = new int[3 * pasos.length];
+		int t = 0;
+		for (int i = 0, k = 0; i < p.length / 2; i++) {
+			if (p[2 * i] != Timbre.SILENCIO) {
+				l[k++] = t;
+				// Un poco menos de lo escrito: así se separa de la siguiente.
+				l[k++] = Math.max(TIC, p[2 * i + 1] * TIC - LENGUA);
+				l[k++] = timbre.desde() + p[2 * i];
+			}
+			t += p[2 * i + 1] * TIC;
+		}
+		return new Avance(l, t);
+	}
+
+	/** Avanzando: cada clic y, sin soltarlo, cada vez que la mano llega arriba o abajo, es la nota siguiente. */
+	private static void sigueMelodia(float gira, float dt, long ahora) {
+		float da = muneca.mueve(gira, dt);
+		boolean clic = sopla && toques != alEmpezar;
+		alEmpezar = toques;
+		if (clic || da > 0 && sopla) {
+			int i = avance.golpe(!clic);
+			if (i >= 0) {
+				toca(i, Math.clamp(fuerza * (clic ? 1 : .6F + .6F * da), .12F, 1));
+			}
+		}
+		avance.avanza(dt);
+		for (int i = avance.suena(); i >= 0; i = avance.suena()) {
+			toca(i, brio);
+		}
+		completa = avance.acabada();
+		empezada = !avance.virgen() && !completa;
+		if (suena && (!avance.anda() || avance.acaba(indice))) {
+			calla(musico);
+			suena = false;
+		}
+		int[] p = melodia().pasos();
+		if (empezada) {
+			int desde = 0;
+			for (int i = 0; i < van; i++) {
+				desde += p[2 * i + 1] * TIC;
+			}
+			lleva = Math.max(0, avance.pos() - desde) / 1000;
+		}
+		if (suena) {
+			suene(musico, nota(van), 0, brio);
+		}
+		ultima = sopla || suena ? ahora : ultima;
+		soplo = brio;
+		dedo.pon(nota(suena || avance.van() >= pasos.length ? van : pasos[avance.van()]), nota(van), dt);
+		if (musico != null) {
+			acompana(dt);
+		}
+		Partitura.anotar(ahora, dedo.nota(), 0, false, 0, suena ? brio : 0);
+	}
+
+	private static void toca(int i, float f) {
+		musico = Orquesta.yo(timbre);
+		if (suena) {
+			calla(musico);
+		}
+		indice = i;
+		van = pasos[i];
+		lleva = 0;
+		brio = f;
+		suena = true;
+	}
+
 	private static void empezar(int cual) {
 		van = cual;
 		lleva = 0;
@@ -979,6 +1110,12 @@ public final class Solista {
 	/** Lo que se ha elegido para tocar. */
 	static Ficha ficha() {
 		return modos.get(modo).ficha;
+	}
+
+	/** Quién lleva el tiempo en la elegida, o null al tocar libre. */
+	static Repertorio.Ritmo ritmo() {
+		Modo m = modos.get(modo);
+		return Repertorio.ritmo(m.tema != null ? m.tema : m.melodia != null ? m.melodia : m.pieza != null ? m.pieza : m.ritmo);
 	}
 
 	/** Cuál es de las que se pueden elegir, desde uno, y cuántas hay. */

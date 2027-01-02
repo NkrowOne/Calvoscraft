@@ -129,6 +129,9 @@ final class Partitura {
 		if (tocado < 20 && v.melodia() == null && v.timbre().desliza()) {
 			return vara ? "Mantén el clic para deslizarte entre las notas o vuelve a pulsarlo para separarlas." : "Mantén también el clic izquierdo para deslizar la nota con el ratón.";
 		}
+		if (v.melodia() != null && Solista.avanzando()) {
+			return callado && !v.empezada() ? "Mantén el clic derecho y mueve el ratón arriba y abajo: cada golpe es la nota siguiente." : "";
+		}
 		if (v.melodia() != null && tocado < 40) {
 			return vara ? "Toca a tu ritmo. Mantén el clic para unir las notas o vuelve a pulsarlo para separarlas." : "Sigue las notas a tu ritmo: te esperan.";
 		}
