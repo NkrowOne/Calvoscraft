@@ -41,6 +41,7 @@ import generar_mochilas
 import generar_postes
 import generar_tarjetas
 import iconos_bedrock
+import tapete
 import ver_bedrock
 from criaturas import puesta
 from generar_ivy import cara as cara_ivy
@@ -1488,10 +1489,10 @@ def lluvia():
 # --- Las mesas del Casino ------------------------------------------------------------------------------------------------
 
 def monedas_mesas():
-    """Lo que se paga y lo que sale en las mesas y en la carrera: ver Veintiuna, MesaRuleta y CarreraCerdos."""
+    """Lo que se paga y lo que sale en las mesas y en la carrera: ver Veintiuna, Tapete y CarreraCerdos."""
     juego = lambda n: (RAIZ / f"mod/src/main/java/gg/calvos/craft/juego/{n}.java").read_text()
     lista = lambda n, t: [int(q) for q in re.search(rf"\b{n} = (?:\{{|Set\.of\()([\d, ]+)", t)[1].split(",")]
-    fichas, pagan, rojos = lista("FICHAS", juego("MenuMesa")), lista("PAGAN", juego("CarreraCerdos")), lista("ROJOS", juego("MesaRuleta"))
+    fichas, pagan, rojos = lista("FICHAS", juego("MenuMesa")), lista("PAGAN", juego("CarreraCerdos")), tapete.ROJOS
     pone = sorted({a * k for a in fichas for k in (1, 2)})
     ganan = {2 * a for a in pone} | {a * 11 // 5 for a in fichas} | {a * p for a in fichas for p in pagan}
     salen = [(f"&{'a' if n == 0 else 'c' if n in rojos else 'f'}&l{n}{'' if n == 0 else ' rojo' if n in rojos else ' negro'}", 1.5, True) for n in range(37)]
@@ -1555,13 +1556,11 @@ def mesas():
     im = colores.lista().resize((256, 64), Image.Resampling.LANCZOS)
     guardar(BEDROCK / "textures/entity/fichas/todo.png", im)
     huesos, ve = [{"name": "todo", "pivot": [0, 0, 0]}], [{"*": True}]
-    for c in range(44):
-        fila = 1 if c == 0 else 2 - (c - 1) % 3 if c < 37 else 3 if c < 40 else 4
-        columna = 0 if c == 0 else 1 + (c - 1) // 3 if c < 37 else 2 + 4 * (c - 37) if c < 40 else 2 + 3 * (c - 40)
-        x, z, m = (columna - 6.5) * 2 * escala, (9.3 - 2 * fila) * escala, 1.76 * escala
+    for c, (_, medias, fila) in enumerate(tapete.casillas()):
+        x, z, m = (medias + 1 - 13) * escala, (10.3 - fila) * escala, 1.76 * escala
         lados = {q: {"uv": [c % 4 * 64 + 28, 58], "uv_size": [8, 2]} for q in ("north", "south", "east", "west")}
-        huesos.append({"name": f"f{c}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(x - m / 2), 0, r(z - m / 2)], "size": [r(m), 0.05, r(m)], "uv": {"up": {"uv": [c % 4 * 64 + 64, 64], "uv_size": [-64, -64]}}}]})
-        ve.append({f"f{c}": f"math.mod(math.floor({P('abc'[c // 15])} / {2 ** (c % 15)}), 2) >= 1"})
+        huesos.append({"name": f"f{c}", "parent": "todo", "pivot": [0, 0, 0], "cubes": [{"origin": [r(x - m / 2), r(0.02 * (medias % 2 == 0) + 0.04 * (fila % 2 == 0)), r(z - m / 2)], "size": [r(m), 0.05, r(m)], "uv": {"up": {"uv": [c % 4 * 64 + 64, 64], "uv_size": [-64, -64]}}}]})
+        ve.append({f"f{c}": f"math.mod(math.floor({P(chr(ord('a') + c // 15))} / {2 ** (c % 15)}), 2) >= 1"})
     guardar(BEDROCK / "models/entity/fichas.geo.json", {"format_version": "1.12.0", "minecraft:geometry": mismo_hueco([geometria("fichas.todo", *im.size, huesos)])})
     lucen("fichas")
     entidad("fichas", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "textures": ["Texture.todo"], "part_visibility": ve, **quieto}},
