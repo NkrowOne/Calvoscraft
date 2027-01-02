@@ -1241,7 +1241,7 @@
 
 {"id": "rey", "tema": "el asalto del Rey Creeper",
  "preguntas": ["cuándo es el asalto", "cómo venzo al rey creeper", "a qué hora es el rey creeper", "qué es el asalto del sábado", "qué es el asalto del fin de semana", "conseguir la corona del rey creeper", "puedo convocar al rey creeper"],
- "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas y objetos; derrotarlo, 600 y mejor botín. Pulsa Participar en el aviso o escribe \"/juegos\". Su dinamita rebota en tu escudo."},
+ "respuesta": "El Rey Creeper aparece en el asalto de los sábados, a las 22:00, hora peninsular. Participar da 300 monedas y objetos; derrotarlo, 600 y mejor botín. Pulsa Participar en el aviso o escribe \"/juegos\". Golpea sus TNT con el escudo puesto."},
 
 {"id": "botin_rey", "tema": "el botín del Rey Creeper",
  "preguntas": ["qué objetos da el asalto", "cómo consigo el petardazo", "cómo consigo el manto real", "cómo consigo el trono del rey", "cómo consigo a mechita", "qué piezas exclusivas hay en el asalto", "cuál es el botín del asalto"],
