@@ -199,7 +199,10 @@ def premios():
 def escultura(clave):
     """El modelo de un arma o de un objeto de feria, en diagonal si es alargado."""
     import generar_armas
-    im = generar_armas.retrato(clave.split("/")[1])
+    import generar_juguetes
+    nombre = clave.split("/")[1]
+    generar_armas.MODELOS.setdefault(nombre, generar_juguetes.EN_MANO.get(nombre))
+    im = generar_armas.retrato(nombre)
     if im.height > im.width * 1.7:
         im = im.rotate(-40, Image.Resampling.BICUBIC, expand=True)
         im = im.crop(im.getbbox())

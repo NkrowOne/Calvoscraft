@@ -47,7 +47,7 @@ final class JuguetesDeMano {
 	}
 
 	/** Si se le puede gastar una broma: ni en combate ni en una partida. */
-	private static boolean bromas(ServerPlayer q) {
+	static boolean bromas(ServerPlayer q) {
 		return q.isAlive() && !q.isSpectator() && Sesion.iniciada(q) && !Juegos.juega(q) && !Combate.enCombate(q);
 	}
 

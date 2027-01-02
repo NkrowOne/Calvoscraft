@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
  * Un juguete del bazar fuera de la mano de su dueño. La regla es una sola para todos y está aquí: el objeto no sale nunca del inventario, lo que vuela o se coloca es una copia,
  * y cada jugador tiene una como mucho. Se recoge sola si él se aleja más de {@link #LEJOS} bloques, a los {@link #DURA} tics, si deja de llevar el objeto encima, si muere,
  * se desconecta, cambia de mundo, entra en un juego, en combate o en modo creativo, o si el servidor se detiene; y también con otro clic. Así no se pierde ni se duplica.
- * Lo que hace cada uno está en {@link JuguetesDeMano} y en {@link JuguetesGrandes}.
+ * Lo que hace cada uno está en {@link JuguetesDeMano}, en {@link JuguetesGrandes} y en {@link Pollo}.
  */
 public abstract class Suelto {
 	static final int LEJOS = 32, DURA = 10 * 60 * 20;
@@ -50,7 +50,7 @@ public abstract class Suelto {
 	/** Las zonas a las que se puede hacer clic. */
 	public static final String ETIQUETA = "calvoscraft_suelto";
 	/** Lo que se añade al modelo del objeto mientras el juguete está fuera. */
-	private static final String FUERA_DE_LA_MANO = "_1";
+	static final String FUERA_DE_LA_MANO = "_1";
 
 	private static final Map<UUID, Suelto> FUERA = new LinkedHashMap<>();
 	private static final Map<UUID, Clic> ULTIMO = new HashMap<>();
@@ -166,13 +166,14 @@ public abstract class Suelto {
 			ItemStack i = j.getItemInHand(mano);
 			Feria.Objeto o = Feria.es(i) ? Feria.de(i) : null;
 			if (o != null && o.suelto()) {
-				vestir(i, o, s != null && s.objeto == o && s.otroEnMano());
+				vestir(i, o, s != null && s.objeto == o && s.otroEnMano() ? FUERA_DE_LA_MANO : o.clave().equals(Pollo.CLAVE) ? Pollo.figura(j) : "");
 			}
 		}
 	}
 
-	private static void vestir(ItemStack i, Feria.Objeto o, boolean fuera) {
-		Identifier toca = Identifier.parse(o.modelo() + (fuera ? FUERA_DE_LA_MANO : ""));
+	/** @param figura lo que se añade al modelo: nada, si es el de siempre */
+	static void vestir(ItemStack i, Feria.Objeto o, String figura) {
+		Identifier toca = Identifier.parse(o.modelo() + figura);
 		if (!toca.equals(i.get(DataComponents.ITEM_MODEL))) {
 			i.set(DataComponents.ITEM_MODEL, toca);
 		}
@@ -192,6 +193,7 @@ public abstract class Suelto {
 			case "disfraz_dino" -> new JuguetesGrandes.Disfraz(j, o);
 			case "tiovivo" -> new JuguetesGrandes.Tiovivo(j, o);
 			case "detonador" -> new JuguetesGrandes.Detonador(j, o);
+			case Pollo.CLAVE -> new Pollo.Lanzado(j, o);
 			default -> throw new IllegalArgumentException(o.clave());
 		};
 	}
@@ -233,7 +235,7 @@ public abstract class Suelto {
 		this.oyentes.clear();
 		for (ItemStack i : this.j.getInventory()) {
 			if (Feria.es(this.objeto).test(i)) {
-				vestir(i, this.objeto, false);
+				vestir(i, this.objeto, "");
 			}
 		}
 	}

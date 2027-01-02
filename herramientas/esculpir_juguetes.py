@@ -224,6 +224,50 @@ def balon():
     return e, dict(g0=M((236, 44, 54), .55, fino=14), g1=b, g2=M((255, 200, 40), .55, fino=14), g3=b, g4=M((24, 116, 222), .55, fino=14), g5=b, tapon=M((250, 248, 244), .5), costura=M((206, 206, 216), .3), valvula=M((232, 236, 244), .4))
 
 
+def doblado(p, cuanto, hacia=0):
+    """De qué punto de la figura recta viene cada uno de la doblada: se curva entera, como una ballesta. @param cuanto en radianes por punto @param hacia qué lado, en grados: 0, su izquierda; 90, hacia atrás"""
+    c, s, y0 = np.cos(np.radians(hacia)), np.sin(np.radians(hacia)), -3.0
+    u, w, r = p[..., 0] * c + p[..., 2] * s, p[..., 2] * c - p[..., 0] * s, 1 / cuanto
+    a = np.arctan2(p[..., 1] - y0, (r - u) * np.sign(r)); d = r - np.sign(r) * np.hypot(p[..., 1] - y0, r - u)
+    return np.stack((d * c - w * s, y0 + a * abs(r), d * s + w * c), -1).astype(np.float32)
+
+
+def pollo(aprieta=0., dobla=0., vacio=0.):
+    """El pollo de goma. @param aprieta de 0 a 1, lo que se le estruja la barriga: se hincha por los dos lados y se le salen los ojos @param dobla hacia qué lado y cuánto, al pegar con él @param vacio de 0 a 1, sin aire: chafado y con la cabeza colgando"""
+    e = Escultura(((-14, -19, -11), (14, 20, 11)), DADO); recto, a, v = e.p, aprieta, vacio
+    if dobla: e.p = doblado(e.p, .055 * dobla, 12)
+    L = lambda p, q: tuple(np.array(p, float) * (1 - a) + np.array(q, float) * a)
+    x, y, z = (e.p[..., k] for k in range(3))
+    # La barriga: al estrujarla, la cintura se estrecha y el aire se va a los dos lados.
+    e.pon(e.bola((0, -3.6, 0), (4.3 - 1.7 * a + .5 * v, 6.2 + .5 * a, 3.8 - 1.5 * a - 2.0 * v)), "goma")
+    if a: e.pon(e.bola((0, -8.0 - .6 * a, 0), (2 + 2.9 * a, 1.5 + 1.7 * a, 2 + 2.4 * a)), "goma", 1.2); e.pon(e.bola((0, 1.4 + .6 * a, 0), (2 + 2.3 * a, 1.5 + 1.3 * a, 2 + 1.7 * a)), "goma", 1.2)
+    # El cuello y la cabeza. Sin aire, la cabeza cae por delante.
+    if v: cuello, h, g = [(0, 0, 0), (.2, 5.0, -.4), (.5, 8.0, -3.0), (.8, 7.0, -6.0)], np.array((1.0, 4.6, -7.2)), giro(x=-78, z=8)
+    else: cuello, h, g = [(0, 0, 0), (-.5 * (1 - a), 4, 0), (.4 * (1 - a), 7.6 + .8 * a, 0), (0, 11 + 1.6 * a, -.2)], np.array((0, 12 + 1.7 * a, -.4)), np.eye(3)
+    H = lambda p: tuple(h + g @ (np.array(p, float) - (0, 12, -.4)))
+    k = 1 + .2 * a - .08 * v
+    e.pon(e.tubo(cuello, [2.7 + .5 * a - .7 * v, 1.9 + .5 * a - .4 * v, 1.8 + .5 * a - .5 * v, 2.1 + .4 * a - .5 * v]), "goma", .8); e.pon(e.bola(tuple(h), (2.7 * k, 2.6 * k, 2.6 * k), g), "goma", .5)
+    for i, (yy, r) in enumerate(((13.9, 1.2), (15.2, 1.35), (14.6, 1.15))): e.pon(e.bola(H((0, yy + .9 * a - .5 * v, (-2.0 + i * 1.7) * (1 + .25 * a))), (.75, r * (1 + .2 * a), 1.05), g), "cresta", .2)
+    # El pico: se abre del todo para gritar.
+    e.pon(e.hueso(H((0, 12.0 + .2 * a, -2.6)), H(L((0, 11.5, -5.6), (0, 13.1, -6.6))), 1.15 + .15 * a, .35), "pico"); e.pon(e.hueso(H((0, 10.9 - .2 * a, -2.4)), H(L((0, 10.1, -4.6), (0, 7.6, -5.4))), .8 + .3 * a, .3 + .15 * a), "pico" if a > .3 else "boca")
+    if a > .3: e.pon(e.bola(H((0, 11.0, -2.9)), (1.25, 1.5 * a, .9), g), "boca"); e.pon(e.hueso(H((0, 10.3, -3.0)), H((0, 9.0 - .2 * a, -5.3)), .62, .5), "lengua")
+    if v: e.pon(e.hueso(H((.3, 11.0, -3.0)), H((1.1, 9.0, -5.0)), .6, .5), "lengua")
+    e.pon(e.bola(H((0, 9.2 - 1.5 * a, -2.7)), (.7, 1.3, .6), g), "cresta")
+    for s in (-1, 1):
+        # Los ojos: saltones al apretarlo, y a medio cerrar cuando no le queda aire.
+        o = 1 + .75 * a
+        e.pon(e.bola(H((s * (1.75 + .75 * a), 12.9 + .5 * a, -1.9 - .5 * a)), (1.05 * o, 1.15 * o, .9 * o), g), "blanco"); e.pon(e.bola(H((s * (1.9 + 1.0 * a), 12.8 + .4 * a, -2.75 - 1.4 * a)), (.5 + .12 * a, .55 + .12 * a, .4 + .1 * a), g), "negro")
+        if v: e.pon(e.bola(H((s * 1.8, 13.5, -2.0)), (1.2, .85, 1.05), g), "goma")
+        # Las alas suben y las patas se abren.
+        e.pon(e.tubo([L((s * 3.6, .2, 0), (s * 3.9, 2.4, 0)), L((s * 6.2, -2.4, -.2), (s * 8.0, 4.6, -.3)), L((s * 6.6, -6, -.4), (s * 11.0, 7.8, -.6))], [1.5 - .4 * v, 1.25 - .4 * v, .5]), "goma", .5)
+        t = np.array(L((s * 2.3, -14.4, 0), (s * 5.0, -14.6, -.4)))
+        e.pon(e.hueso((s * (1.9 + .6 * a), -8.4 - .8 * a, 0), tuple(t), 1.25 - .3 * v, .75), "goma", .5); e.pon(e.aro(tuple(t + (-s * .1 * (1 + 4 * a), 2.0, 0)), .85, .35), "pico")
+        for q in (-1, 0, 1): e.pon(e.hueso(tuple(t + (0, -.2, 0)), tuple(t + (q * (1.7 + .9 * a), -2.0 + .5 * a * abs(q), -1.9 - .4 * a)), .6, .35), "pico")
+    for p, q in ((-1.6, -2.4), (1.4, -4.6), (-.6, -6.6), (2.2, -1.4), (-2.4, -5)): e.tinta(np.maximum(np.hypot(x - p * (1 - .4 * a), y - q) - .42, np.maximum(z, e.d)), "poro")
+    e.p = recto
+    return e, dict(goma=M((255, 206, 84), .55), cresta=M((228, 48, 52), .5), pico=M((255, 132, 40), .45), boca=M((150, 26, 36), .2), lengua=M((244, 112, 126), .4), blanco=M((250, 250, 246), .5), negro=M((24, 22, 30), .6), poro=M((226, 160, 52), .2))
+
+
 # --- De lujo -------------------------------------------------------------------------------------------------------
 
 def platillo(dado=DADO):

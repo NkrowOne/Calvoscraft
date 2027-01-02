@@ -24,7 +24,7 @@ public final class Maqueta {
 	private final Adorno.Figura java;
 	private final FigurasBedrock.Ancla bedrock;
 	private double masAlta;
-	private float girada;
+	private float girada, inclinada;
 
 	/**
 	 * @param modelo el de Java, sin el prefijo del mod @param enBedrock el suyo (ver obras() en generar_bedrock.py), o null si allí no se dibuja
@@ -70,7 +70,7 @@ public final class Maqueta {
 		if (this.bedrock != null) {
 			this.bedrock.mover(p.x, p.y + this.masAlta, p.z);
 			this.bedrock.con("giro", Mth.wrapDegrees(rumbo + this.girada));
-			this.bedrock.con("cabeceo", cabeceo);
+			this.bedrock.con("cabeceo", Mth.wrapDegrees(cabeceo + this.inclinada));
 		}
 	}
 
@@ -84,6 +84,12 @@ public final class Maqueta {
 		this.masAlta = masAlta;
 		this.girada = girada;
 		return this;
+	}
+
+	/** Lo mismo, si además da vueltas de campana. */
+	public Maqueta enBedrock(double masAlta, float girada, float inclinada) {
+		this.inclinada = inclinada;
+		return this.enBedrock(masAlta, girada);
 	}
 
 	public void modelo(String modelo, String enBedrock) {

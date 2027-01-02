@@ -507,19 +507,6 @@ def matasuegras(soplado=False):
 
 # --- Los objetos del bazar
 
-def pollo():
-    e=Escultura(((-9,-18,-8),(9,18,8)),DADO); x,y,z=(e.p[...,k] for k in range(3))
-    e.pon(e.bola((0,-3.6,0),(4.3,6.2,3.8)),"goma"); e.pon(e.tubo([(0,0,0),(-.5,4,0),(.4,7.6,0),(0,11,-.2)],[2.7,1.9,1.8,2.1]),"goma",.8); e.pon(e.bola((0,12,-.4),(2.7,2.6,2.6)),"goma",.5)
-    for k,(yy,r) in enumerate(((13.9,1.2),(15.2,1.35),(14.6,1.15))): e.pon(e.bola((0,yy,-2.0+k*1.7),(.75,r,1.05)),"cresta",.2)
-    e.pon(e.hueso((0,12.0,-2.6),(0,11.5,-5.6),1.15,.35),"pico"); e.pon(e.hueso((0,10.9,-2.4),(0,10.1,-4.6),.8,.3),"boca"); e.pon(e.bola((0,9.2,-2.7),(.7,1.3,.6)),"cresta")
-    for s in (-1,1):
-        e.pon(e.bola((s*1.75,12.9,-1.9),(1.05,1.15,.9)),"blanco"); e.pon(e.bola((s*1.9,12.8,-2.75),(.5,.55,.4)),"negro")
-        e.pon(e.tubo([(s*3.6,.2,0),(s*6.2,-2.4,-.2),(s*6.6,-6,-.4)],[1.5,1.25,.5]),"goma",.5)
-        e.pon(e.hueso((s*1.9,-8.4,0),(s*2.3,-14.4,0),1.25,.75),"goma",.5); e.pon(e.aro((s*2.2,-12.4,0),.85,.35),"pico")
-        for q in (-1,0,1): e.pon(e.hueso((s*2.3,-14.6,0),(s*2.3+q*1.7,-16.4,-1.9),.6,.35),"pico")
-    for a,b in ((-1.6,-2.4),(1.4,-4.6),(-.6,-6.6),(2.2,-1.4),(-2.4,-5)): e.tinta(np.maximum(np.hypot(x-a,y-b)-.42,np.maximum(z,e.d)),"poro")
-    return e,dict(goma=M((255,206,84),.55),cresta=M((228,48,52),.5),pico=M((255,132,40),.45),boca=M((170,40,44),.2),blanco=M((250,250,246),.5),negro=M((24,22,30),.6),poro=M((226,160,52),.2))
-
 def dado():
     """Un dado de verdad: seis caras planas, los puntos hundidos y las esquinas romas."""
     a=3.6; l=Liso(3.5)
@@ -1195,7 +1182,7 @@ MODELOS = {
     "acordeon_1": (lambda: acordeon("teclas"), None), "acordeon_2": (lambda: acordeon("botones"), None), "acordeon_3": (lambda: acordeon("pliegue"), None),
     "confeti": (confeti, suelto(0.5, alto=33, corre=(1, 1, 0))), "pompero": (pompero, suelto(0.5, alto=33, corre=(1, 1, 0))),
     "pistola": (pistola, suelto(0.42, alto=31, corre=(1, 1, 0))), "matasuegras": (matasuegras, suelto(0.36, alto=21, corre=(-2, -2, 0))), "matasuegras_1": (lambda: matasuegras(True), "matasuegras"),
-    "pollo_goma": (pollo, suelto(0.42, alto=34)), "dado": (dado, suelto(0.42, alto=20, primera={"escala": 0.8})), "bengala": (bengala, suelto(0.5, alto=36, corre=(1, 1, 0))), "traca": (traca, suelto(0.42, alto=38, primera={"escala": 0.7})),
+    "dado": (dado, suelto(0.42, alto=20, primera={"escala": 0.8})), "bengala": (bengala, suelto(0.5, alto=36, corre=(1, 1, 0))), "traca": (traca, suelto(0.42, alto=38, primera={"escala": 0.7})),
     "bola_cristal": (bola_cristal, suelto(0.4, alto=26, primera={"escala": 0.75})), "bola_nieve": (bola_nieve, suelto(0.4, alto=26, primera={"escala": 0.75})), "paraguas": (paraguas, suelto(0.7, alto=40, corre=(2, 2, 0), primera={"escala": 0.6})), "lampara": (lampara, suelto(0.42, alto=28)),
     "pizza": (pizza, dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, 162, 0))), "pizza_picante": (lambda: pizza(True), dict(suelto(0.34, alto=22), gira=Z(-45) @ VUELTA, inclina=(14, 162, 0))),
     "buho": (buho, suelto(0.4, alto=27)), "alas": (alas, suelto(0.4, alto=42)), "farol": (farol, suelto(0.4, alto=28)),

@@ -59,10 +59,6 @@ final class Juguetes {
 	static void usar(ServerLevel nivel, ServerPlayer j, String cual) {
 		Vec3 ojos = j.getEyePosition(), mira = j.getLookAngle(), delante = ojos.add(mira.scale(1.1)).add(0, -0.25, 0);
 		switch (cual) {
-			case "pollo_goma" -> {
-				Feria.sonar(j, SoundEvents.PARROT_IMITATE_GHAST, 0.5F, 1.9F);
-				Feria.sonar(j, SoundEvents.ITEM_FRAME_REMOVE_ITEM, 0.6F, 1.8F);
-			}
 			case "dado" -> {
 				int n = 1 + nivel.getRandom().nextInt(6);
 				Feria.sonar(j, SoundEvents.BONE_BLOCK_HIT, 0.9F, 1.3F);
