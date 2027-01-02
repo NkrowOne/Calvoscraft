@@ -82,8 +82,8 @@ final class Concierto {
 	private static final int SUJETA = 40;
 	/** En tics, lo que sigue una base sin noticias de quien la toca; y, en milésimas, lo que tiene que apartarse de donde se esperaba para pensar que ha vuelto a empezar, y lo que se corrige como mucho cada vez. */
 	private static final int SIN_NOTICIAS = 70, SALTO = 900, CORRIGE = 10;
-	/** En tics: hasta cuánto después de la última nota se cuenta que alguien ha muerto tocando. */
-	private static final int AUN_TOCA = 40;
+	/** En tics: hasta cuánto después de la última nota se cuenta que alguien ha muerto tocando, y lo que se le deja para mirar cómo le ha salido. */
+	private static final int AUN_TOCA = 40, REPASA = 10 * 20;
 	/** A partir de cuántos grados hacia arriba o hacia abajo se da con las dos manos. */
 	private static final float APARTA = 30;
 	/** Cómo mueve el brazo en cada golpe, para quien no lleva el modpack. */
@@ -189,6 +189,12 @@ final class Concierto {
 	/** El reloj de los tics, con lo que va de este: quien toca con las teclas no espera al siguiente. */
 	private static int justo() {
 		return ahora() * 50 + Math.clamp(milesimas() - empezo, 0, 49);
+	}
+
+	/** Si tiene unas notas o una canción entre manos, o acaba de terminarlas: los consejos esperan. */
+	static boolean tocando(ServerPlayer j) {
+		Musico v = MUSICOS.get(j.getUUID());
+		return Teclas.puestas(j) || v != null && (v.n >= 0 || v.base != null || ahora() - v.visto <= REPASA);
 	}
 
 	/** Si ha muerto tocando, o nada más dejar de tocar, el instrumento acaba desafinando ({@link Desafina}). */
