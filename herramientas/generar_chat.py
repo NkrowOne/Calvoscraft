@@ -31,11 +31,12 @@ AVISOS = {
     "aviso": (ORO, NOCHE), "hecho": ((82, 214, 138), NOCHE),
     "entra": ((44, 58, 88), (124, 235, 160)), "sale": ((44, 58, 88), (170, 180, 204)), "muerte": ((44, 58, 88), (236, 240, 250)),
     "privado": ((160, 122, 255), (255, 255, 255)), "discord": ((88, 101, 242), (255, 255, 255)),
+    "info": ((52, 132, 246), (255, 255, 255)),
 }
 # Los avisos destacados llevan el dibujo de un objeto de Minecraft, que ya está en el juego de cada jugador.
 # Con lo que avanza cada uno, en píxeles del juego.
 OBJETOS = {"error": ("barrier", 9), "evento": ("bell", 8), "obra": ("iron_pickaxe", 9), "reinicio": ("clock_00", 9), "lugar": ("compass_16", 9), "novedades": ("firework_rocket", 8), "consejo": ("writable_book", 9)}
-VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda", "amparo", "vito", "lola", "fausto", "roque"]
+VECINOS = ["ivy", "paco", "maruja", "anselmo", "chema", "lucia", "tono", "remedios", "iker", "berto", "nuria", "fermin", "gus", "pura", "candela", "casilda", "amparo", "vito", "lola", "fausto", "roque", "manoli"]
 # Detrás de los vecinos: Ivy con el casco de las actualizaciones (juego/Reinicio.java).
 CON_CASCO = "obras"
 # Los de juego/Caprichos.java, con el mismo color.
@@ -88,6 +89,9 @@ def simbolo(nombre):
     elif nombre == "privado":
         d.rounded_rectangle(p(1.9, 2.7, 7.1, 6.5), round(.6 * P), 255)
         d.line(pares([(2.1, 3.1), (4.5, 5), (6.9, 3.1)]), 0, round(.6 * P), joint="curve")
+    elif nombre == "info":
+        d.ellipse(p(3.8, 1.75, 5.2, 3.15), 255)
+        d.rounded_rectangle(p(3.95, 3.75, 5.05, 7.1), round(.5 * P), 255)
     elif nombre == "discord":
         logo = Image.open(RES / "calvoscraft/textures/font/discord.png").convert("RGBA").getchannel("A")
         logo = logo.crop(logo.getbbox())
@@ -100,7 +104,8 @@ def simbolo(nombre):
 def icono(nombre):
     fondo, color = AVISOS[nombre]
     g, d = lienzo(ALTO)
-    d.rounded_rectangle([round(v * P) for v in (.25, .25, 8.75, 8.75)], round(2.4 * P), 255)
+    # La (i) de información, en un círculo, como en todas partes.
+    d.rounded_rectangle([round(v * P) for v in (.25, .25, 8.75, 8.75)], round((4.25 if nombre == "info" else 2.4) * P), 255)
     im = tenir(reducir(g), fondo)
     im.alpha_composite(tenir(simbolo(nombre), color))
     return im

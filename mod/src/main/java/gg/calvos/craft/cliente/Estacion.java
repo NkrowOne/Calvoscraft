@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.red.VestidorPayload.Pieza;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +96,10 @@ enum Estacion {
 
 		@Override
 		String frase(Recipiente r) {
-			return PanelVestidor.eligiendo() ? PanelVestidor.frase() : Libro.marcada(r.pantalla) ? FALTA_ALGO : libres(r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList());
+			List<Slot> suyo = r.pantalla.getMenu().slots.stream().filter(s -> s.index >= 9 && s.index < 45).toList();
+			String pocos = pocos(suyo);
+			Pieza rango = PanelVestidor.rango();
+			return PanelVestidor.eligiendo() ? PanelVestidor.frase() : Libro.marcada(r.pantalla) ? FALTA_ALGO : pocos != null ? pocos : rango == null ? libres(suyo) : rango.suya() ? RANGO : SIN_RANGO;
 		}
 
 		/** Lo que sale, en la última columna del inventario. Mientras se elige un aura o un título, la lista ocupa el sitio de la fabricación. */
@@ -1128,25 +1132,21 @@ enum Estacion {
 			return deLista(s) && !s.hasItem();
 		}
 	},
-	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO - 40, Creativo.BAJA) {
+	CREATIVO("creative_inventory/tab_items", Tinte.AZUL, null, Creativo.CONTENIDO, Creativo.BAJA) {
 		@Override
-		String titulo(Recipiente r) {
-			return Creativo.nombre(Creativo.elegida(r));
+		int faldon() {
+			return Creativo.FALDON;
 		}
 
 		@Override
-		ItemStack muestra(Recipiente r) {
-			return Creativo.elegida(r).getIconItem();
+		boolean fondo(Recipiente r, float x, float y, float w, float h) {
+			Creativo.fondo(r, x, y, w, h);
+			return true;
 		}
 
 		@Override
-		String frase(Recipiente r) {
-			return Creativo.frase(r);
-		}
-
-		@Override
-		int reserva(Recipiente r) {
-			return Creativo.reserva(r);
+		boolean fina() {
+			return true;
 		}
 
 		@Override
@@ -1167,11 +1167,6 @@ enum Estacion {
 		@Override
 		boolean rotulada() {
 			return false;
-		}
-
-		@Override
-		float corte(Recipiente r, float y) {
-			return r.mio() - (Creativo.inventario(r) ? 5.5F : 4.5F);
 		}
 
 		@Override
@@ -1452,8 +1447,6 @@ enum Estacion {
 		}
 	},
 	CUBO("generic_54", "cubo", Tinte.AZUL, "papelera", 4, 8) {
-		private static final int POCOS = 3;
-
 		@Override
 		void ordenar(Recipiente r) {
 			for (int i = 0; i < 9; i++) {
@@ -1463,8 +1456,8 @@ enum Estacion {
 
 		@Override
 		String frase(Recipiente r) {
-			long n = r.suyos().stream().filter(s -> !s.hasItem()).count();
-			return n > POCOS ? libres(r.suyos()) : n == 1 ? "!Solo queda 1 hueco libre" : "!Solo quedan " + n + " huecos libres";
+			String pocos = pocos(r.suyos());
+			return pocos == null ? libres(r.suyos()) : pocos;
 		}
 
 		@Override
@@ -1489,6 +1482,10 @@ enum Estacion {
 	private static final int VOLVER = 17;
 	/** Cuando la receta elegida en el libro se ve sobre las casillas. */
 	private static final String FALTA_ALGO = "!Te falta lo señalado en rojo";
+	/** En el inventario: después va el rango del jugador, en su color ({@link Recipiente}). */
+	static final String RANGO = "Rango: ", SIN_RANGO = "Aún no tienes rango";
+	/** Con cuántos huecos libres se avisa. */
+	private static final int POCOS = 3;
 	/** Lo que se ve, de 0 a 255, el dibujo de lo que va en una casilla vacía. */
 	private static final int FANTASMA = 200;
 	/** Cuánto van a la derecha, respecto a los de Minecraft, las casillas y la flecha de los hornos: así quedan en el centro. */
@@ -1587,6 +1584,21 @@ enum Estacion {
 
 	Tinte tinte(AbstractContainerScreen<?> s) {
 		return this.tinte;
+	}
+
+	/** Lo que se alarga por abajo. */
+	int faldon() {
+		return 0;
+	}
+
+	/** Si sus líneas son más finas que las de las demás. */
+	boolean fina() {
+		return false;
+	}
+
+	/** Para la ventana que lleva otro reparto. @return si ya ha dibujado su fondo, en lugar del de todas */
+	boolean fondo(Recipiente r, float x, float y, float w, float h) {
+		return false;
 	}
 
 	String figura(Recipiente r) {
@@ -1785,6 +1797,12 @@ enum Estacion {
 	static String libres(List<Slot> l) {
 		long n = l.stream().filter(s -> !s.hasItem()).count();
 		return n == 0 ? "Está lleno" : n == l.size() ? "Está vacío · " + n + " huecos" : quedan(n);
+	}
+
+	/** El aviso de que casi no queda sitio, o null. */
+	private static String pocos(List<Slot> l) {
+		long n = l.stream().filter(s -> !s.hasItem()).count();
+		return n > POCOS ? null : n == 0 ? "!No queda ningún hueco libre" : n == 1 ? "!Solo queda 1 hueco libre" : "!Solo quedan " + n + " huecos libres";
 	}
 
 	private static String fundir(Recipiente r) {

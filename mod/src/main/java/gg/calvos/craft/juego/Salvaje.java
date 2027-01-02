@@ -1,6 +1,7 @@
 package gg.calvos.craft.juego;
 
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.Plano;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,6 +18,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /** Salida al mundo salvaje: un sitio seco al azar, lejos de la ciudad. */
 public final class Salvaje {
@@ -131,7 +133,10 @@ public final class Salvaje {
 				decir(j, "&cViaje cancelado: has salido de la ciudad");
 				return;
 			}
+			ServerLevel antes = (ServerLevel) j.level();
+			Vec3 desde = j.position();
 			j.teleportTo(nivel, sitio.getX() + 0.5, sitio.getY(), sitio.getZ() + 0.5, Set.of(), j.getYRot(), 0, true);
+			EnCubos.viaja(j, antes, desde);
 			alLlegar.accept(sitio);
 		});
 	}

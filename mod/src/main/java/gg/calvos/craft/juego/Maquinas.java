@@ -18,13 +18,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
-/** Las tres máquinas grandes del Casino, {@link Megaloot}, {@link Veta} y {@link Caida}, y lo que comparten: qué hace un clic, las cifras que flotan y las monedas que se ven. */
+/** Las máquinas grandes del Casino ({@link Megaloot}, {@link Veta}, {@link Caida}, {@link Cohete}, {@link Torre} y {@link Garra}) y lo que comparten: qué hace un clic, las cifras que flotan y las monedas que se ven. */
 final class Maquinas {
 	/** Desde dónde se puede jugar con el botón de la ventana, en bloques. */
 	private static final double LEJOS = 7;
 	/** Lo que tardan en subir las cifras, en tics, y cuánto suben. */
 	private static final int CADA = 5;
 
+	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> TODAS = List.of(Megaloot::en, Veta::en, Caida::en, Cohete::en, Torre::en, Garra::en);
 	private static final List<Cartel> CARTELES = new ArrayList<>();
 
 	private Maquinas() {
@@ -35,15 +36,22 @@ final class Maquinas {
 	}
 
 	static Consumer<ServerPlayer> en(BlockPos p) {
-		Consumer<ServerPlayer> que = Megaloot.en(p);
-		que = que != null ? que : Veta.en(p);
-		return que != null ? que : Caida.en(p);
+		for (Function<BlockPos, Consumer<ServerPlayer>> f : TODAS) {
+			Consumer<ServerPlayer> que = f.apply(p);
+			if (que != null) {
+				return que;
+			}
+		}
+		return null;
 	}
 
 	static void tick(MinecraftServer s) {
 		Megaloot.tick();
 		Veta.tick();
 		Caida.tick();
+		Cohete.tick();
+		Torre.tick();
+		Garra.tick();
 		int ahora = s.getTickCount();
 		CARTELES.removeIf(c -> {
 			if (ahora >= c.hasta) {
@@ -111,14 +119,14 @@ final class Maquinas {
 	}
 
 	/** Las monedas que se ganan o, en negativo, las que se pagan. */
-	static void cifras(int monedas, float tamano, Vec3 p, int dura) {
-		Cifras c = Cifras.poner(nivel(), monedas, tamano, p);
+	static void cifras(int monedas, float tamano, Vec3 p, float rumbo, int dura) {
+		Cifras c = Cifras.poner(nivel(), monedas, tamano, p, rumbo);
 		CARTELES.add(new Cartel(c::quitar, sube -> c.subir(sube, CADA), nivel().getServer().getTickCount() + dura, monedas < 0 ? 0.07 : 0.05));
 	}
 
 	/** Un aviso quieto. Para que en Bedrock se vea dibujado, tiene que estar en globos(), en herramientas/generar_bedrock.py. */
-	static void cartel(String texto, float tamano, Vec3 p, int dura) {
-		Globo g = Globo.aviso(nivel(), texto, tamano).poner(nivel(), p.x, p.y, p.z);
+	static void cartel(String texto, float tamano, Vec3 p, float rumbo, int dura) {
+		Globo g = Globo.aviso(nivel(), texto, tamano).fijo(rumbo).poner(nivel(), p.x, p.y, p.z);
 		CARTELES.add(new Cartel(g::quitar, sube -> {
 		}, nivel().getServer().getTickCount() + dura, 0));
 	}
@@ -134,7 +142,7 @@ final class Maquinas {
 	}
 
 	/** El tono de un sonido, en semitonos. */
-	static float nota(int semitonos) {
+	static float nota(double semitonos) {
 		return (float) Math.pow(2, semitonos / 12.0);
 	}
 }

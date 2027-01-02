@@ -183,9 +183,9 @@ abstract class DisplayMixin extends Entity implements Figuras.Figura, Esqueletos
 	@Override
 	public void calvoscraft$guardar(EntityRenderState estado, int tic) {
 		// La mancha redonda del suelo depende de la distancia, y quien va montado se mueve con otro.
-		boolean vale = estado instanceof DisplayEntityRenderState && estado.shadowRadius == 0 && estado.shadowPieces.isEmpty() && estado.leashStates == null && estado.passengerOffset == null && !this.isPassenger();
+		boolean sola = estado instanceof DisplayEntityRenderState && estado.shadowRadius == 0 && estado.shadowPieces.isEmpty() && estado.leashStates == null, vale = sola && estado.passengerOffset == null && !this.isPassenger();
 		if (this.calvoscraft$pieza != null) {
-			Directas.criatura(estado, this.calvoscraft$pieza, vale);
+			Directas.criatura(estado, this.calvoscraft$pieza, sola); // Aunque vaya montada en la primera: es ella quien la dibuja, desde su propio sitio.
 		} else if (vale) {
 			Directas.heredar(this.calvoscraft$estado, estado);
 		}

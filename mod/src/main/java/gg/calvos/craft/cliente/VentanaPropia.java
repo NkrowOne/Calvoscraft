@@ -101,12 +101,28 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	/** La cabecera con el paisaje de su tema. @param cual el nombre de la escena, y su medida */
 	static void cabecera(Pintor p, float x, float y, float w, float h, String cual, int ancho, int alto) {
+		cabecera(p, x, y, w, h, cual, ancho, alto, x);
+	}
+
+	/** @param libre dónde acaban las letras: el paisaje no se cruza con ellas, asoma después poco a poco */
+	static void cabecera(Pintor p, float x, float y, float w, float h, String cual, int ancho, int alto, float libre) {
 		p.caja(x, y, w, h, 14, AZUL, AZUL2, true);
 		p.caja(x, y + h - 15, w, 15, 0, AZUL, AZUL2, true);
 		p.imagenDe("escena/brillo", x + w * .58F - 210, y - 40, 420, 200, ARGB.color(46, BARRA));
 		p.caja(x + 14, y + 1, w - 28, 1, 0, 0x40FFFFFF);
-		if (cual != null) {
-			paisaje(p, x, y, w, h, cual.indexOf('/') < 0 ? "escena/" + cual : cual, x + w - ancho, ancho, alto);
+		if (cual == null) {
+			return;
+		}
+		String escena = cual.indexOf('/') < 0 ? "escena/" + cual : cual;
+		float desde = libre + 10, sobra = x + w - desde;
+		if (desde <= x + w - ancho || libre <= x) {
+			paisaje(p, x, y, w, h, escena, x + w - ancho, ancho, alto);
+		} else if (sobra > 60) {
+			p.recortar(desde, y, sobra, h);
+			p.imagenDe(escena, x + w - ancho, y + h - alto, ancho, alto, 0xFFFFFFFF);
+			float funde = Math.min(90, sobra);
+			p.caja(desde - 2, y + 2, funde + 2, h - 2, 0, ARGB.srgbLerp((desde - x) / w, AZUL, AZUL2), ARGB.color(0, ARGB.srgbLerp((desde + funde - x) / w, AZUL, AZUL2)), true);
+			p.sinRecortar();
 		}
 	}
 
@@ -179,12 +195,16 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private static ItemStack catalejo;
 	/** Cuándo se vio una por última vez: de una a otra se pasa sin fundido, que parpadearía. */
 	private static long ultima;
+	/** Lo que se espera a la ventana siguiente, en milisegundos. */
+	private static final int ESPERA = 250;
 
 	private final MultiActionDialog datos;
 	private final Map<String, String> marcas;
 	/** Si es «Mi perfil», quien reparte sus botones en pestañas; si no, null. */
 	private final PerfilPropio perfil;
 	private final PasaportePropio pasaporte;
+	/** Si son las auras, su escenario y su lista; si no, null. */
+	private final AurasPropias auras;
 	/** Si se elige a un jugador, la lista que cambia mientras se escribe; si no, null. */
 	private BusquedaPropia busqueda;
 	private DialogControlSet controles;
@@ -193,6 +213,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private List<Boton> botones;
 	private Boton salida;
 	private final long abierta = Util.getMillis();
+	/** Sale en el sitio de otra pantalla: sin fundido. */
+	private final boolean seguida = Minecraft.getInstance().gui.screen() != null;
+	/** Cuándo se ha pedido algo al servidor, o 0. */
+	private long pedido;
 	private long antes = abierta;
 	private float paso;
 	private float baja, quiere, tope;
@@ -202,6 +226,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private float barraX, barraY, barraH, recorrido, agarre = -1;
 	private String nota;
 	private float unidad = 1;
+	/** Donde se dibuja este fotograma y, en las unidades del Pintor, dónde está el ratón. */
+	GuiGraphicsExtractor lienzo;
+	float ratonX, ratonY;
 	/** Dónde está el panel, para saber qué queda fuera. */
 	private float panelX, panelY, panelW, panelH;
 
@@ -210,12 +237,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	public VentanaPropia(Screen anterior, MultiActionDialog datos, DialogConnectionAccess conexion) {
-		super(anterior, datos, conexion);
+		super(null, datos, conexion); // Al cerrarla se ve el juego. Adonde se vuelve es cosa del servidor: juego/Camino.java.
 		this.datos = datos;
 		this.marcas = Marca.leer(datos.common().title());
 		this.tinte = this.marcas.containsKey("peligro") || plano(datos.common().title()).startsWith("¿Seguro") ? Tinte.ALERTA : Tinte.por(this.marcas.get("figura"));
 		this.perfil = this.marcas.containsKey("perfil") ? new PerfilPropio(this, this.marcas) : null;
 		this.pasaporte = this.marcas.containsKey("pasaporte") ? new PasaportePropio(this, this.marcas) : null;
+		this.auras = this.marcas.containsKey("auras") ? new AurasPropias(this, this.marcas) : null;
 	}
 
 	List<Boton> botones() {
@@ -280,9 +308,53 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.setFocused(foco != null ? foco : this.casillas.isEmpty() ? null : this.casillas.getFirst().caja);
 	}
 
+	/** Lo que se pide al servidor suele abrir otra ventana, que tarda un instante en llegar. Mientras tanto se sigue viendo esta: si se cerrara ya, asomaría la pantalla de detrás. */
+	@Override
+	public void runAction(Optional<ClickEvent> que, DialogAction despues) {
+		if (this.pedido != 0) {
+			if (que.isEmpty()) {
+				this.cerrar();
+			}
+			return;
+		}
+		boolean espera = despues == DialogAction.CLOSE && que.isPresent() && (que.get() instanceof ClickEvent.RunCommand || que.get() instanceof ClickEvent.Custom);
+		this.pedido = espera ? Util.getMillis() : 0;
+		super.runAction(que, espera ? DialogAction.NONE : despues);
+	}
+
+	/** Escape la cierra, aunque su botón sea el de volver. Si su botón hace otra cosa, como decir que no, también la hace. */
+	@Override
+	public void onClose() {
+		if (this.pedido != 0 || this.salida != null && this.salida.marcas.containsKey("volver")) {
+			this.cerrar();
+		} else {
+			super.onClose();
+		}
+	}
+
+	/** El que le ha dado el servidor, o null. */
+	String numero() {
+		return this.marcas.get("n");
+	}
+
+	/** Al volver a ella desde otra pantalla, lo que se había pedido ya ha llegado. */
+	@Override
+	public void added() {
+		super.added();
+		this.pedido = 0;
+	}
+
+	private void cerrar() {
+		this.minecraft.gui.setScreen(null);
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
+		if (this.pedido != 0 && Util.getMillis() - this.pedido > ESPERA) {
+			this.cerrar();
+			return;
+		}
 		if (this.busqueda != null) {
 			this.busqueda.tic(this.casillas.getFirst().caja);
 		}
@@ -318,6 +390,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent e, double dx, double dy) {
+		if (this.auras != null && this.auras.arrastrar((float) dx / this.unidad)) {
+			return true;
+		}
 		if (this.escribe != null) {
 			this.escribe.apuntar(e.x(), true);
 			return true;
@@ -355,6 +430,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			}
 		}
 		float x = (float) e.x() / this.unidad, y = (float) e.y() / this.unidad;
+		if (this.auras != null && this.auras.coger(x, y)) {
+			return true;
+		}
 		if (this.perfil != null && this.perfil.cerrarAvisos(x, y)) {
 			return true;
 		}
@@ -376,6 +454,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.pulsado = null;
 		this.escribe = null;
 		this.agarre = -1;
+		if (this.auras != null) {
+			this.auras.soltar();
+		}
 		if (b != null) {
 			if (b.isMouseOver(e.x(), e.y())) {
 				b.onPress(e);
@@ -391,14 +472,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		return true;
 	}
 
-	/** Cierra la ventana, salvo las de acceso y las que tengan algo a medio escribir. Con «Volver», la cierra del todo en vez de ir a la anterior. */
+	/** Cierra la ventana, salvo las de acceso y las que tengan algo a medio escribir. */
 	private void pulsarFuera() {
-		if (!this.shouldCloseOnEsc() || this.casillas.stream().anyMatch(c -> !c.caja.getValue().isEmpty())) {
-			return;
-		}
-		if (this.salida != null && this.salida.marcas.containsKey("volver")) {
-			this.runAction(Optional.empty(), DialogAction.CLOSE);
-		} else {
+		if (this.shouldCloseOnEsc() && this.casillas.stream().allMatch(c -> c.caja.getValue().isEmpty())) {
 			this.onClose();
 		}
 	}
@@ -441,7 +517,10 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		}
 		Pintor p = new Pintor(g);
 		this.unidad = p.unidad();
-		if (this.abierta - ultima > 600) {
+		this.lienzo = g;
+		this.ratonX = raton / this.unidad;
+		this.ratonY = ratonY / this.unidad;
+		if (!this.seguida && this.abierta - ultima > 600) {
 			float t = Math.min(1, (ahora - this.abierta) / 160F);
 			p.alfa = 1 - (1 - t) * (1 - t);
 		}
@@ -496,9 +575,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 	private void pintarPanel(Pintor p) {
 		this.sitio = p.ancho;
-		if (this.perfil != null || this.pasaporte != null) {
+		if (this.perfil != null || this.pasaporte != null || this.auras != null) {
 			p.caja(0, 0, p.ancho, p.alto, 0, VELO);
-			float[] q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
+			float[] q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.auras != null ? this.auras.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
 			this.panelX = q[0];
 			this.panelY = q[1];
 			this.panelW = q[2];
@@ -537,32 +616,25 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.caja(0, 0, p.ancho, p.alto, 0, VELO);
 		String figura = this.marcas.get("figura"), maquina = this.marcas.get("maquina");
 		boolean alerta = this.tinte == Tinte.ALERTA && !this.marcas.containsKey("peligro");
-		// El paisaje, solo si no se mete debajo del nombre.
-		boolean cabePaisaje = this.tinte.escena != null && p.mide("gruesa_18", plano(this.title)) + (figura != null ? 80 : 20) < ancho - 230;
+		boolean boton = this.salida != null && !this.salidaAbajo(), volver = boton && this.salida.marcas.containsKey("volver");
+		float tx = x + 20 + (volver ? 34 : 0), cabe = ancho - 40 - (boton ? 34 : 0);
+		int ocupa = alerta || figura != null && maquina == null ? 60 : maquina != null ? 66 : 0;
+		String nombre = p.recortar("gruesa_18", plano(this.title), cabe - ocupa), placa = this.marcas.get("placa");
+		float acaba = tx + ocupa + p.mide("gruesa_18", nombre) + (placa == null ? 0 : 24 + p.mide("gruesa_13", placa));
 		marco(p, x, y, ancho, total);
-		cabecera(p, x, y, ancho, cab, cabePaisaje ? maquina != null ? "suerte/cabecera_" + maquina : this.tinte.escena + "_c" : null, Math.min(420, ancho), 52);
+		cabecera(p, x, y, ancho, cab, this.tinte.escena == null ? null : maquina != null ? "suerte/cabecera_" + maquina : this.tinte.escena + "_c", Math.min(420, ancho), 52, acaba);
 		bajoCabecera(p, x, y + cab, ancho);
-		float tx = x + 20, cabe = ancho - 40;
-		if (this.salida != null && !this.salidaAbajo()) {
-			boolean volver = this.salida.marcas.containsKey("volver");
+		if (boton) {
 			this.redondo(p, this.salida, volver ? "flecha" : "cerrar", volver ? x + 12 : x + ancho - 40, y + 12, 28);
-			tx += volver ? 34 : 0;
-			cabe -= 34;
 		}
 		if (alerta) {
 			p.imagenDe("ventana/alerta", tx - 6, y - 8, 56, 0xFFFFFFFF);
-			tx += 60;
-			cabe -= 60;
 		} else if (maquina != null) {
 			p.imagenDe("suerte/maquina_" + maquina, tx - 14, y + cab - 82, 82, 0xFFFFFFFF); // De pie en la cabecera, asomando por encima del panel.
-			tx += 66;
-			cabe -= 66;
 		} else if (figura != null) {
 			posada(p, figura, tx + 22, y + 18, 60, 0); // Asoma un poco por encima del panel.
-			tx += 60;
-			cabe -= 60;
 		}
-		String nombre = p.recortar("gruesa_18", plano(this.title), cabe), placa = this.marcas.get("placa");
+		tx += ocupa;
 		p.texto("gruesa_18", nombre, tx, y + cab / 2F + 6, 0xFFFFFFFF);
 		if (placa != null) {
 			float px = tx + p.mide("gruesa_18", nombre) + 12;
@@ -583,10 +655,11 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			Etiqueta.junto(p, List.of(Component.literal(this.nota)), this.panelX, der, y);
 			return;
 		}
-		// Sin sitio a los lados, en la cabecera: nunca encima de los demás botones.
+		// Sin sitio a los lados, en la cabecera, a la derecha del título: nunca encima de los demás botones.
 		Parrafo t = new Parrafo(p, Component.literal(this.nota), this.panelW - 60);
-		float w = t.ancho() + 24, h = t.alto() + 12, x = this.panelX + (this.panelW - w) / 2;
-		y = Math.max(6, this.panelY + 46 - h);
+		boolean aspa = this.salida != null && !this.salidaAbajo() && !this.salida.marcas.containsKey("volver");
+		float w = t.ancho() + 24, h = t.alto() + 12, x = Math.max(this.panelX + 14, der - w - (aspa ? 50 : 14));
+		y = Math.max(6, this.panelY + Math.min(26 - h / 2, 46 - h));
 		Etiqueta.caja(p, x, y, w, h);
 		t.pintar(p, x + 12, y + 5, w);
 	}
@@ -694,8 +767,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					if (filas.size() > 3) {
 						l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 3));
 					}
-				} else if (q.containsKey("vista")) {
-					l.add(new TableroPremios(q.get("vista"), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
+				} else if (q.containsKey("vista") || q.containsKey("maqueta") && TableroPremios.MAQUETAS.contains(q.get("maqueta"))) {
+					l.add(new TableroPremios(q.getOrDefault("maqueta", q.get("vista")), q, hijos(m.contents(), "fila").stream().map(f -> hijos(f, "celda")).toList()));
 				} else if (q.containsKey("tabla")) {
 					l.add(new Tabla(p, m.contents(), q.get("tabla").split(","), ancho, 0));
 				} else if (q.containsKey("cartel")) {
@@ -1816,7 +1889,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 
 		@Override
 		public void onPress(InputWithModifiers e) {
-			if (VentanaPropia.this.pasaporte != null && VentanaPropia.this.pasaporte.pulsar(this)) {
+			if (VentanaPropia.this.pasaporte != null && VentanaPropia.this.pasaporte.pulsar(this) || VentanaPropia.this.auras != null && VentanaPropia.this.auras.pulsar(this)) {
 				return;
 			}
 			if (VentanaPropia.this.perfil == null || !VentanaPropia.this.perfil.pulsar(this)) {

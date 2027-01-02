@@ -1,11 +1,5 @@
 {
-	"paga": [
-		40,
-		50,
-		60,
-		70,
-		80
-	],
+	"paga": [40, 50, 60, 70, 80],
 	"vecinos": {
 		"paco": {
 			"corto": "Paco",
@@ -36,17 +30,13 @@
 							"tipo": "visita",
 							"que": "Busca en el Museo del Peine",
 							"sitio": "MUSEO DEL PEINE",
-							"dice": "En el museo hay una nota del abuelo de Paco: «Aquí no está, listillo. Prueba en la librería, antes de que tiren los libros viejos»."
+							"dice": "En el museo hay una nota del abuelo de Paco: «Aquí no está, listillo. Se la presté a la de la música, que entonces me hacía ojitos»."
 						},
 						{
-							"tipo": "recoge",
-							"que": "Salva los libros de la librería",
-							"grito": "&e&l¡Llueven libros!",
-							"n": 6,
-							"sitio": "LIBRERÍA",
-							"bloque": "minecraft:bookshelf",
-							"segundos": 75,
-							"dice": "Has cazado al vuelo la libreta del abuelo de Paco. Estaba dentro de un libro que nadie ha abierto: «Peinados para el verano»."
+							"tipo": "habla",
+							"con": "lola",
+							"que": "Pide la libreta a Lola",
+							"dice": "¿La libreta del abuelo de Paco? La usaba para calzar el piano. Toma. Entre tú y yo: a mí no me hacía ojitos nadie, era el reflejo de su calva."
 						}
 					]
 				},
@@ -225,7 +215,7 @@
 				},
 				{
 					"titulo": "En busca de un modelo",
-					"pide": "Quiero ver los asientos de los demás, para ponerlos a parir. Mira los del hotel y los de la escuela, que a la hora del recreo se llena de gallinas.",
+					"pide": "Quiero saber cómo son los asientos de los demás, para ponerlos a parir. Mira los del hotel y pregunta a Maruja por los de la escuela.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -234,14 +224,10 @@
 							"dice": "Los sillones del hotel son blandísimos. Si don Anselmo se sienta en uno, no lo levanta ni una grúa."
 						},
 						{
-							"tipo": "espanta",
-							"que": "Defiende el banco de la escuela",
-							"grito": "&e&l¡Hora del recreo!",
-							"n": 10,
-							"sitio": "ESCUELA",
-							"bicho": "chicken",
-							"bloque": "minecraft:oak_stairs",
-							"dice": "Los bancos de la escuela son duros, rectos e incómodos, y las gallinas se pelean por ellos. A don Anselmo le van a encantar."
+							"tipo": "habla",
+							"con": "maruja",
+							"que": "Pregunta a Maruja por la escuela",
+							"dice": "¿Los bancos de la escuela? Duros, rectos e incómodos. Me castigaron tantas veces en uno que todavía llevo la tabla marcada, y no te digo dónde."
 						}
 					]
 				},
@@ -342,7 +328,7 @@
 				},
 				{
 					"titulo": "La carta sin nombre",
-					"pide": "En este sobre solo pone «Para quien tenga más pelo». Busca en la peluquería y en el Banco de Pelo. Y desde el aire, sobre la fuente.",
+					"pide": "En este sobre solo pone «Para quien tenga más pelo». Busca en la peluquería y en el Banco de Pelo, y pregunta después a Fermín, que tiene barba.",
 					"pasos": [
 						{
 							"tipo": "visita",
@@ -357,13 +343,10 @@
 							"dice": "En el Banco de Pelo guardan muchísimo pelo, pero todos los empleados son calvos. Qué crueldad."
 						},
 						{
-							"tipo": "vuela",
-							"que": "Busca desde el aire, sobre la fuente",
-							"grito": "&e&l¡A volar!",
-							"n": 8,
-							"sitio": "FUENTE",
-							"segundos": 90,
-							"dice": "Desde el aire se ven todas las cabezas de la ciudad. Brillan tanto que hay que apartar la vista. Con pelo, ni una."
+							"tipo": "habla",
+							"con": "fermin",
+							"que": "Pregunta a Fermín por la carta",
+							"dice": "¿Para quien tenga más pelo? Yo lo tengo en la barba, las orejas y la espalda, pero a mí solo me escribe el banco. Esa carta no es mía."
 						}
 					]
 				},
@@ -510,6 +493,10 @@
 							"n": 8,
 							"bloque": "minecraft:sea_lantern",
 							"trampa": "minecraft:magma_block",
+							"uno": "un pedazo de luz",
+							"varios": "pedazos de luz",
+							"malo": "una roca ardiendo",
+							"malos": "rocas ardiendo",
 							"segundos": 100
 						}
 					]
@@ -581,18 +568,13 @@
 							"tipo": "habla",
 							"con": "fermin",
 							"que": "Pregunta a Fermín por la receta",
-							"dice": "¿La madre de Toño? Qué mujer. Guardaba la receta en el Café Brillo, pero la tiene un conejo que roba papeles. No me preguntes cómo lo sé."
+							"dice": "¿La madre de Toño? Qué mujer. Escondió la receta en el Café Brillo, detrás de la barra. No me preguntes cómo lo sé."
 						},
 						{
-							"tipo": "atrapa",
-							"que": "Atrapa al conejo en el Café Brillo",
-							"grito": "&e&l¡A por el conejo!",
-							"n": 4,
+							"tipo": "visita",
+							"que": "Busca la receta en el Café Brillo",
 							"sitio": "CAFÉ BRILLO",
-							"bicho": "rabbit",
-							"talla": 1.6,
-							"segundos": 100,
-							"dice": "El conejo llevaba una receta antigua: «Café, leche, cacao y una cucharada de miel». Y un corazón con el nombre de Fermín."
+							"dice": "Detrás de la barra hay una receta antigua: «Café, leche, cacao y una cucharada de miel». Y un corazón con el nombre de Fermín."
 						}
 					]
 				},
@@ -714,30 +696,30 @@
 						{
 							"tipo": "torea",
 							"que": "Torea a la cabra de Iker",
+							"avisa": "fermin",
+							"cuenta": "¿Vienes a por la cabra de Iker? Llévatela, joder, que se ha bebido media fuente y mira a mis peces como si fueran tapas.",
 							"grito": "&e&l¡Que embiste!",
 							"n": 3,
 							"bicho": "goat",
-							"talla": 1.8,
-							"sitio": "FUENTE"
+							"talla": 1.8
 						}
 					]
 				},
 				{
-					"titulo": "Carrera hasta la noria",
-					"pide": "Corre desde aquí hasta el Café Brillo y, después, hasta la noria. Tienes 70 segundos desde que aceptes. ¡Vamos!",
+					"titulo": "Se busca juez",
+					"pide": "¡Una carrera contra la noria necesita un juez y un premio, hostia! Pide a don Anselmo que mida el tiempo y a Candela algo que dar al campeón, o sea, a mí.",
 					"pasos": [
 						{
-							"tipo": "carrera",
-							"que": "Corre al café y luego a la noria",
-							"sitios": [
-								"CAFÉ BRILLO",
-								"NORIA"
-							],
-							"tramos": [
-								"Corre hasta el Café Brillo",
-								"Corre hasta la noria"
-							],
-							"segundos": 70
+							"tipo": "habla",
+							"con": "anselmo",
+							"que": "Pide a don Anselmo que sea el juez",
+							"dice": "¿Juez de una carrera entre un cabezón y una noria? Acepto, joder. Ya los descalifico a los dos y así acabamos antes."
+						},
+						{
+							"tipo": "habla",
+							"con": "candela",
+							"que": "Pide a Candela un premio",
+							"dice": "Le doy la barra más larga que tengo. Si gana, que la levante. Si pierde, que se la coma despacito, que es como mejor entra."
 						}
 					]
 				},
@@ -754,9 +736,10 @@
 						{
 							"tipo": "vuela",
 							"que": "Vuela junto a la noria",
+							"avisa": "nuria",
+							"cuenta": "¿Volar al lado de mi noria? Yo me mareo subida a una acera. Haz lo que quieras, pero no me roces ni un tornillo.",
 							"grito": "&e&l¡A su altura!",
 							"n": 9,
-							"sitio": "NORIA",
 							"segundos": 100
 						}
 					]
@@ -821,6 +804,10 @@
 							"n": 6,
 							"bloque": "minecraft:barrel",
 							"trampa": "minecraft:tnt",
+							"uno": "un paquete",
+							"varios": "paquetes",
+							"malo": "dinamita",
+							"malos": "cartuchos de dinamita",
 							"segundos": 85
 						}
 					]
@@ -877,24 +864,19 @@
 				},
 				{
 					"titulo": "Carta para el piloto",
-					"pide": "He escrito al piloto de la avioneta. Da la carta a Chema y guarda mi informe en Calvos Inc. Te seguirán drones disfrazados de abeja.",
+					"pide": "He escrito al piloto de la avioneta. Da la carta a Chema y guarda mi informe en Calvos Inc. Camina normal, como si no llevaras nada.",
 					"pasos": [
 						{
 							"tipo": "habla",
 							"con": "chema",
 							"que": "Entrega la carta a Chema",
-							"dice": "¿Una carta para una avioneta en marcha? He entregado cosas más difíciles. Bueno, no. Pero lo intentaré.",
-							"acosan": "bee",
-							"cuantos": 2,
-							"grito": "&e&l¡Te siguen!"
+							"dice": "¿Una carta para una avioneta en marcha? He entregado cosas más difíciles. Bueno, no. Pero lo intentaré."
 						},
 						{
 							"tipo": "visita",
 							"que": "Guarda el informe en Calvos Inc.",
 							"sitio": "CALVOS INC.",
-							"dice": "Has archivado el informe de Berto en la carpeta «Tonterías». Es la más llena del edificio.",
-							"acosan": "bee",
-							"cuantos": 2
+							"dice": "Has archivado el informe de Berto en la carpeta «Tonterías». Es la más llena del edificio."
 						}
 					]
 				}
@@ -916,7 +898,6 @@
 							"que": "Golpea a las lepismas de la noria",
 							"grito": "&e&l¡Hay lepismas!",
 							"n": 12,
-							"sitio": "NORIA",
 							"bicho": "silverfish",
 							"talla": 2.2,
 							"segundos": 75,
@@ -990,7 +971,6 @@
 							"que": "Espanta a los loros de la noria",
 							"grito": "&e&l¡Loros ladrones!",
 							"n": 14,
-							"sitio": "NORIA",
 							"bicho": "parrot",
 							"talla": 1.5,
 							"bloque": "minecraft:barrel",
@@ -1016,7 +996,6 @@
 							"que": "Golpea a los peces que saltan",
 							"grito": "&e&l¡Están saltando!",
 							"n": 7,
-							"sitio": "FUENTE",
 							"bicho": "salmon",
 							"talla": 1.9,
 							"salta": true,
@@ -1133,11 +1112,12 @@
 						{
 							"tipo": "torea",
 							"que": "Torea a la masa de Candela",
+							"avisa": "fermin",
+							"cuenta": "Eso que bota es la masa de Candela. Le he echado el anzuelo y se ha comido la caña. A ver si tú la cansas.",
 							"grito": "&e&l¡Que embiste!",
 							"n": 4,
 							"bicho": "slime",
-							"talla": 3.2,
-							"sitio": "FUENTE"
+							"talla": 3.2
 						}
 					]
 				},
@@ -1222,11 +1202,16 @@
 						{
 							"tipo": "recoge",
 							"que": "Caza notas en el Party Club Sahur",
+							"avisa": "maruja",
+							"cuenta": "¿Oyes la música del Party Club Sahur? Está tan alta que las notas salen volando por la ventana. Coge unas cuantas, pero cuidado con el batería.",
 							"grito": "&e&l¡Notas al vuelo!",
 							"n": 7,
-							"sitio": "SALA DE FIESTAS",
 							"bloque": "minecraft:note_block",
 							"trampa": "minecraft:anvil",
+							"uno": "una nota",
+							"varios": "notas",
+							"malo": "un yunque",
+							"malos": "yunques",
 							"segundos": 90,
 							"dice": "En el Party Club Sahur suena un tema muy alegre. Nadie se sabe la letra, pero todos la gritan. Lo de los yunques era el batería."
 						}

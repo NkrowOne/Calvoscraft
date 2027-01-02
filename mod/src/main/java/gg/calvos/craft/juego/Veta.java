@@ -196,7 +196,7 @@ public final class Veta {
 		if (caja == null) {
 			return;
 		}
-		Tirada t = new Tirada(j.getUUID(), pasos, caja);
+		Tirada t = new Tirada(j.getUUID(), pasos, caja.sorpresa());
 		TIRADAS.put(m, t);
 		t.sigue.add(() -> {
 			m.vaciar();
@@ -226,7 +226,7 @@ public final class Veta {
 			return 4;
 		});
 		m.pagar(Maquinas.nivel(), t.quien, Maquinas.entran(PRECIO));
-		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), 30);
+		Maquinas.cifras(-PRECIO, 0.8F, m.junto(), m.rumbo(), 30);
 		SonidoSuerte.callar(j, "veta_gana", "veta_grande", "nada");
 		sonar(m, t, "veta_boton", 0.9F, 1, SoundEvents.STONE_BUTTON_CLICK_ON);
 	}
@@ -255,10 +255,10 @@ public final class Veta {
 		sonar(m, t, "veta_rompe", 0.9F, 1, SoundEvents.STONE_BREAK);
 		for (Grupo g : p.grupos) {
 			m.trozos(Maquinas.nivel(), g.casillas);
-			Maquinas.cifras(g.gana, 0.8F, m.centro(g.casillas), 26);
+			Maquinas.cifras(g.gana, 0.8F, m.centro(g.casillas), m.rumbo(), 26);
 		}
 		if (veces > 1) {
-			Maquinas.cartel("&6&lx" + veces, 1.1F, m.arriba(), 28);
+			Maquinas.cartel("&6&lx" + veces, 1.1F, m.arriba(), m.rumbo(), 28);
 		}
 	}
 
@@ -274,12 +274,15 @@ public final class Veta {
 			m.soltar(Maquinas.nivel(), t.quien, Maquinas.caen(t.gana, PRECIO));
 			// Con un solo grupo, lo que se gana ya se ha visto al romperse.
 			if (t.pasos.stream().mapToInt(p -> p.grupos.size()).sum() > 1) {
-				Maquinas.cifras(t.gana, grande ? 1.5F : 1.2F, m.delante(), 44);
+				Maquinas.cifras(t.gana, grande ? 1.5F : 1.2F, m.delante(), m.rumbo(), 44);
 			}
-			Casino.premio(t.quien, "La Veta", t.gana, m.encima());
+			Casino.premio(t.quien, "La Veta", t.gana, m.encima(), m.rumbo());
 		}
 		if (j != null) {
 			Maquinas.ensenar(j, t.gana == 0 ? "&7Sin premio" : t.gana == PRECIO ? "&fRecuperas tus &e¤" + PRECIO : t.gana < PRECIO ? "&fRecuperas &e¤" + t.gana : "&aHas ganado &e¤" + Texto.numero(t.gana));
+		}
+		if (t.caja.conSorpresa()) {
+			Suerte.ensenarSorpresa(t.quien, m.debajo(), m.rumbo());
 		}
 	}
 

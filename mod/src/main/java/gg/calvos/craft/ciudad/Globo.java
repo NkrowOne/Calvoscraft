@@ -43,6 +43,9 @@ public final class Globo {
 	private static final Component DIBUJO_MONEDA = Component.literal("\uE716").withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "oro"))).withColor(0xFFFFFF));
 	private static final Style FUENTE = Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("calvoscraft", "globo"))).withColor(COLOR);
 
+	/** En vez de un rumbo: se vuelve hacia quien mira. Junto a una máquina no, porque de lado se metería en ella. */
+	public static final float GIRA = Float.NaN;
+
 	/** Desde dónde se ven los nombres y, algo más lejos, las señales de las misiones, en bloques. */
 	static final int NOMBRE_SE_VE = 16;
 	private static final int SENAL_SE_VE = 32;
@@ -103,6 +106,11 @@ public final class Globo {
 		return todo;
 	}
 
+	/** Ese texto, con el signo de la moneda dibujado para quien tiene los gráficos del servidor y sin él para los demás. */
+	static Component cifra(Component texto, boolean graficos) {
+		return conMonedas(texto, graficos ? DIBUJO_MONEDA : Component.empty());
+	}
+
 	private static Component blanco(List<String> lineas) {
 		return Component.literal(String.join("\n", lineas)).withColor(0xFFFFFF);
 	}
@@ -155,16 +163,24 @@ public final class Globo {
 		return this.dibujado;
 	}
 
-	/** Quieto y mirando hacia ese rumbo, en vez de girarse hacia quien mira. */
+	/** Quieto y mirando hacia ese rumbo, en vez de girarse hacia quien mira. @param rumbo {@link #GIRA}, para que siga girándose */
 	public Globo fijo(float rumbo) {
+		if (Float.isNaN(rumbo)) {
+			return this;
+		}
 		this.letreros.forEach(l -> {
 			l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 			l.setYRot(rumbo);
 		});
 		if (this.dibujado != null) {
-			this.dibujado.con("giro", rumbo);
+			this.dibujado.con("giro", enBedrock(rumbo));
 		}
 		return this;
+	}
+
+	/** En su paquete, un giro de 0 es que se vuelva hacia quien mira: el sur es 360. */
+	static float enBedrock(float rumbo) {
+		return Float.isNaN(rumbo) ? 0 : rumbo == 0 ? 360 : rumbo;
 	}
 
 	public Globo poner(ServerLevel nivel, double x, double y, double z) {

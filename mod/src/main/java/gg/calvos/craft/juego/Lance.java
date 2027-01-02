@@ -2,10 +2,12 @@ package gg.calvos.craft.juego;
 
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
+import gg.calvos.craft.ciudad.Aros;
 import gg.calvos.craft.ciudad.Boceto;
-import gg.calvos.craft.ciudad.Lugares;
 import gg.calvos.craft.ciudad.Plano;
 import gg.calvos.craft.ciudad.Vida;
+import gg.calvos.craft.ciudad.Lugares;
+import gg.calvos.craft.red.PeticionPayload;
 import gg.calvos.craft.red.RotuloPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -45,26 +48,93 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Las pruebas de acción de las misiones: atrapar a un ladrón, espantar a quien viene a llevarse algo, golpear lo que asoma, recoger lo que cae del cielo,
  * torear a un animal y volar entre aros. Además, {@link Acoso} persigue a quien lleva un encargo.
- * Cada jugador tiene la suya, y solo él ve sus animales y sus objetos. Empieza al llegar al sitio y, si sale mal, vuelve a empezar allí mismo.
+ * Cada jugador tiene la suya, y solo él ve sus animales y sus objetos. Ninguna empieza sola: se habla con un vecino, una tarjeta la explica y empieza al aceptarla; si sale mal, ofrece repetirla.
  * Lo que pide cada una está en los pasos de misiones.json, recados.json y serie.json (ver {@link Misiones.Paso}).
  */
 abstract class Lance {
 	static final String ETIQUETA = "cc_lance";
 	static final Set<String> TIPOS = Set.of("atrapa", "espanta", "golpea", "recoge", "torea", "vuela");
 	private static final int SEGUNDO = 20;
-	/** Lo que se tarda en empezar, para leer de qué va, y lo que se espera para repetirla. */
-	private static final int AVISO = 40, DESCANSO = 5 * SEGUNDO;
-	/** Desde dónde empieza junto a un vecino, y hasta dónde puede alejarse quien juega. */
-	private static final double JUNTO = 9, LEJOS = 52;
+	/** Lo que se tarda en empezar, para leer de qué va, y lo que se espera para ofrecerla otra vez. */
+	private static final int AVISO = 60, DESCANSO = 2 * SEGUNDO;
+	/** La tarjeta que la ofrece y lo que se queda a la vista. */
+	private static final String TARJETA = "prueba";
+	private static final int A_LA_VISTA = 60 * SEGUNDO;
+	private static final String MUERTO = "has muerto";
+	/** Lo que puede alejarse de donde se la han propuesto, de donde ha fallado, para repetirla, y quien ya la está jugando. */
+	private static final double JUNTO = 12, REPITE = 24, LEJOS = 52;
 	private static final int ORO = 0xFFC83C, ROJO = 0xFF3030;
 
 	private static final Map<UUID, Lance> VIVOS = new HashMap<>();
 
-	/** Quien acaba de fallar, desde cuándo puede repetir y dónde estaba: si no se ha movido, no vuelve a empezar. */
-	private record Fallo(int cuando, Vec3 donde) {
+	/** Cómo va la tarjeta de cada uno: para qué paso es, dónde se la han propuesto, desde cuándo puede salir, si ya ha salido y si es para repetir. */
+	private static final class Oferta {
+		private final Misiones.Paso de;
+		private final Vec3 donde;
+		private int cuando;
+		private boolean vista, repite;
+
+		private Oferta(Misiones.Paso de, Vec3 donde) {
+			this.de = de;
+			this.donde = donde;
+		}
+
+		/** Un encargo con perseguidores empieza donde esté quien lo lleva. */
+		private boolean cerca(ServerPlayer j) {
+			return this.de.acosan != null || this.donde.distanceTo(j.position()) < (this.repite ? REPITE : JUNTO);
+		}
 	}
 
-	private static final Map<UUID, Fallo> FALLOS = new HashMap<>();
+	private static final Map<UUID, Oferta> OFERTAS = new HashMap<>();
+
+	/** A esta distancia de quien la propone se entiende que ha vuelto con él, y a esta otra, que se ha ido. */
+	private static final double VUELVE = 5, SE_VA = 8;
+
+	/** La que se ha cancelado sin hacerla: al volver con quien la propone, la tarjeta sale otra vez aunque no se le hable. Se conserva al salir del servidor. */
+	private static final class Vuelta {
+		private final Misiones.Paso de;
+		private boolean fuera;
+
+		private Vuelta(Misiones.Paso de, boolean fuera) {
+			this.de = de;
+			this.fuera = fuera;
+		}
+	}
+
+	private static final Map<UUID, Vuelta> VUELTAS = new HashMap<>();
+
+	/** Cómo se llama a cada animal: uno, con su artículo, y varios. */
+	private static final Map<String, String[]> NOMBRES = Map.ofEntries(
+		nombre("fox", "el zorro", "un zorro", "zorros"), nombre("sheep", "la oveja", "una oveja", "ovejas"), nombre("rabbit", "el conejo", "un conejo", "conejos"), nombre("pig", "el cerdito", "un cerdito", "cerditos"),
+		nombre("armadillo", "el armadillo", "un armadillo", "armadillos"), nombre("silverfish", "la lepisma", "una lepisma", "lepismas"), nombre("salmon", "el salmón", "un salmón", "salmones"), nombre("chicken", "la gallina", "una gallina", "gallinas"),
+		nombre("goat", "la cabra", "una cabra", "cabras"), nombre("parrot", "el loro", "un loro", "loros"), nombre("slime", "la masa", "una masa", "masas"), nombre("wolf", "el perro", "un perro", "perros"), nombre("bee", "la abeja", "una abeja", "abejas"),
+		nombre("creeper", "el creeper", "un creeper", "creepers")
+	);
+
+	private static Map.Entry<String, String[]> nombre(String especie, String el, String uno, String varios) {
+		return Map.entry(especie, new String[]{el, uno, varios});
+	}
+
+	/** Si sus animales tienen nombre y, en la que se recogen cosas, las cosas. */
+	static boolean nombrada(Misiones.Paso p) {
+		return Stream.of(p.bicho, p.acosan).allMatch(b -> b == null || NOMBRES.containsKey(b)) && (!p.es("recoge") || p.uno != null && p.varios != null && (p.trampa == null || p.malo != null && p.malos != null));
+	}
+
+	private static String el(String especie) {
+		return NOMBRES.get(especie)[0];
+	}
+
+	private static boolean ella(String especie) {
+		return el(especie).startsWith("la ");
+	}
+
+	private static String uno(String especie) {
+		return NOMBRES.get(especie)[1];
+	}
+
+	private static String varios(String especie) {
+		return NOMBRES.get(especie)[2];
+	}
 
 	final ServerPlayer j;
 	final UUID id;
@@ -73,6 +143,7 @@ abstract class Lance {
 	final RandomSource azar;
 	final List<Bicho> bichos = new ArrayList<>();
 	private final List<Entity> cosas = new ArrayList<>();
+	private final List<Aros.Aro> aros = new ArrayList<>();
 	Vec3 centro;
 	int t, hechos, vidas;
 	private boolean acabado, perdidos;
@@ -94,25 +165,160 @@ abstract class Lance {
 		return VIVOS.get(j.getUUID());
 	}
 
-	/** Adónde hay que ir para empezarla. */
-	static Vec3 sitio(ServerPlayer j, Misiones.Paso p) {
-		return p.sitio != null ? Lugares.cerca(j, p.sitio) : Lugares.quien(Misiones.activa(j.getUUID()));
+	/** Con quién se habla para empezarla: el vecino que está junto al sitio o, si no se dice, quien encarga la misión. */
+	static String quien(ServerPlayer j, Misiones.Paso p) {
+		return p.avisa != null ? p.avisa : Misiones.activa(j.getUUID());
 	}
 
-	/** Cada medio segundo, con una prueba como paso que toca: si ya está en el sitio, empieza. */
+	/** Lo que se hace en ella, para quien aún no la ha empezado. En Bedrock, la tarjeta solo enseña la primera frase si no caben las dos. */
+	private static String explica(Misiones.Paso p) {
+		if (p.acosan != null) {
+			return (ella(p.acosan) ? "Las " : "Los ") + varios(p.acosan) + " te perseguirán: golpéal" + (ella(p.acosan) ? "a" : "o") + "s para apartarl" + (ella(p.acosan) ? "a" : "o") + "s. Si te alcanzan tres veces, tendrás que repetir el encargo.";
+		}
+		return switch (p.tipo) {
+			case "atrapa" -> "Persigue " + al(p.bicho) + " y tócal" + (ella(p.bicho) ? "a " : "o ") + p.n + " veces. Cada vez que lo consigas, volverá a escapar.";
+			case "espanta" -> "Golpea a l" + (ella(p.bicho) ? "a" : "o") + "s " + varios(p.bicho) + " antes de que lleguen al círculo dorado. Hay que espantar " + p.n + " y tienes cuatro intentos.";
+			case "golpea" -> p.salta ? "Golpea a " + p.n + " " + varios(p.bicho) + " mientras saltan de la fuente."
+				: "Golpea a " + p.n + " " + varios(p.bicho) + " en cuanto asomen del suelo." + (p.trampa != null ? " No golpees a los " + varios(p.trampa) + "." : "");
+			case "recoge" -> "Coge " + p.n + " " + p.varios + " en los círculos dorados." + (p.trampa != null ? " En los rojos caen " + p.malos + "." : "");
+			case "torea" -> "Esquiva " + al(p.bicho) + " cuando embista. Golpéala cuando se maree. Hay que hacerlo " + p.n + " veces y tienes cuatro intentos.";
+			default -> "Pisa el chorro de aire y cruza " + p.n + " aros volando. Si caes, vuelve al chorro: no pierdes los que llevas.";
+		};
+	}
+
+	private static String al(String especie) {
+		return ("a " + el(especie)).replace("a el ", "al ");
+	}
+
+	/** Ha hablado con quien la propone: se la explica una tarjeta, ahora o en cuanto deje el menú que tenga abierto. */
+	static void ofrecer(ServerPlayer j, Misiones.Paso p) {
+		olvidar(j);
+		OFERTAS.put(j.getUUID(), new Oferta(p, j.position()));
+		mirar(j, p);
+		Seguimiento.avisar(j);
+	}
+
+	/** Cada medio segundo, con una prueba como paso que toca: enseña la tarjeta pendiente y la retira si se aleja. Sin haber hablado con nadie no hay ninguna. */
 	static void mirar(ServerPlayer j, Misiones.Paso p) {
-		if (VIVOS.containsKey(j.getUUID()) || !puede(j) || !j.onGround() || Formularios.ocupado(j)) {
+		Oferta o = OFERTAS.get(j.getUUID());
+		if (VIVOS.containsKey(j.getUUID())) {
 			return;
 		}
-		Fallo f = FALLOS.get(j.getUUID());
-		if (f != null && (ahora() < f.cuando || f.donde.distanceToSqr(j.position()) < 1)) {
+		if (o == null) {
+			volver(j, p);
 			return;
 		}
-		Vec3 sitio = sitio(j, p);
-		if (sitio == null || !(p.sitio != null ? Lugares.dentro(j, p.sitio) : sitio.distanceTo(j.position()) < JUNTO)) {
+		if (o.de != p) {
+			olvidar(j);
+			Seguimiento.avisar(j);
 			return;
 		}
-		FALLOS.remove(j.getUUID());
+		boolean puede = puede(j);
+		if (!puede || !o.cerca(j)) {
+			cancela(j, p, o.repite, puede || !Proteccion.ciudad(j) ? "te has alejado demasiado" : null);
+			return;
+		}
+		if (o.vista && ahora() >= o.cuando + A_LA_VISTA) {
+			cancela(j, p, o.repite, "se ha agotado el tiempo para responder");
+			return;
+		}
+		if (o.vista || ahora() < o.cuando || Formularios.ocupado(j) || j.containerMenu != j.inventoryMenu) {
+			return;
+		}
+		o.vista = true;
+		o.cuando = ahora();
+		String que = explica(p), si = o.repite ? "Repetir" : "Empezar", orden = "misiones empezar";
+		suena(j, SoundEvents.NOTE_BLOCK_PLING.value(), 0.6F, 1.2F);
+		if (!Peticiones.mostrar(j, new PeticionPayload(TARJETA, "vecinos", null, "Misión de " + Misiones.corto(Misiones.activa(j.getUUID())) + (p.segundos > 0 ? " · " + p.segundos + " s" : ""), grito(p).replaceAll("&.", ""), que, si, "Ahora no", A_LA_VISTA, A_LA_VISTA), orden, "misiones luego")) {
+			j.sendSystemMessage(Texto.aviso("&b" + p.que + ": &f" + que + " ").append(Texto.boton("&a[" + si + "]", "/" + orden, "&7Empieza la prueba")));
+		}
+	}
+
+	/** La misión sigue en marcha y la prueba se puede hacer al volver con quien la propone: se le dice en el chat, y la línea de arriba lo señala. @param motivo por qué, o null si salta a la vista */
+	private static void cancela(ServerPlayer j, Misiones.Paso p, boolean repite, String motivo) {
+		olvidar(j);
+		VUELTAS.put(j.getUUID(), new Vuelta(p, false));
+		suena(j, SoundEvents.NOTE_BLOCK_BASS.value(), 0.6F, 0.8F);
+		j.sendSystemMessage(Texto.aviso("&cPrueba cancelada" + (motivo == null ? ". " : ": " + motivo + ". ") + "&fVuelve con &e" + Misiones.corto(quien(j, p)) + " &fpara " + (repite ? "repetirla." : "hacerla.")));
+		Seguimiento.dejar(j); // Estaba con la prueba: arriba se le señala a quien se la propone, no lo que buscara antes.
+		Seguimiento.avisar(j);
+	}
+
+	/** Se fue sin hacerla y ha vuelto. Quien no se ha movido de al lado tiene que hablarle: si no, la tarjeta saldría sin parar. */
+	private static void volver(ServerPlayer j, Misiones.Paso p) {
+		Vuelta v = VUELTAS.get(j.getUUID());
+		if (v == null) {
+			return;
+		}
+		if (v.de != p) {
+			VUELTAS.remove(j.getUUID());
+			return;
+		}
+		Vec3 sitio = Lugares.quien(quien(j, p));
+		if (sitio == null || !puede(j)) {
+			v.fuera |= sitio != null;
+			return;
+		}
+		double lejos = sitio.distanceTo(j.position());
+		v.fuera |= lejos > SE_VA;
+		if (v.fuera && lejos < VUELVE) {
+			ofrecer(j, p);
+		}
+	}
+
+	private static String grito(Misiones.Paso p) {
+		return p.grito == null ? "&e&l¡Te siguen!" : p.grito;
+	}
+
+	/** Si tiene que volver con quien le propuso la prueba. */
+	static boolean espera(ServerPlayer j) {
+		return VUELTAS.containsKey(j.getUUID());
+	}
+
+	/** Si tiene la tarjeta sin contestar. */
+	static boolean ofrecida(ServerPlayer j) {
+		Oferta o = OFERTAS.get(j.getUUID());
+		return o != null && o.vista && ahora() < o.cuando + A_LA_VISTA;
+	}
+
+	/** Lo que se le ofreciera antes ya no cuenta: la tarjeta puede volver a salir. */
+	static void olvidar(ServerPlayer j) {
+		OFERTAS.remove(j.getUUID());
+		VUELTAS.remove(j.getUUID());
+		Peticiones.quitar(j, TARJETA);
+	}
+
+	/** Ha dicho que no: la misión sigue donde estaba. */
+	static void luego(ServerPlayer j) {
+		Oferta o = OFERTAS.get(j.getUUID());
+		if (o != null && o.vista) {
+			olvidar(j); // Ha dicho que no: pasar al lado no basta para preguntárselo otra vez.
+			j.sendSystemMessage(Texto.aviso("&cPrueba cancelada. &fCuando quieras " + (o.repite ? "repetirla" : "hacerla") + ", habla con &e" + Misiones.corto(quien(j, o.de)) + "&f."));
+			Seguimiento.avisar(j);
+		}
+	}
+
+	/** Ha aceptado la tarjeta, o ha usado la orden. */
+	static void aceptar(ServerPlayer j) {
+		Misiones.Paso p = Misiones.paso(j.getUUID());
+		if (VIVOS.containsKey(j.getUUID())) {
+			return;
+		}
+		if (p == null || !p.accion() && (p.acosan == null || !Misiones.parado(j))) {
+			j.sendSystemMessage(Texto.de("&fAhora no tienes ninguna prueba pendiente"), true);
+			return;
+		}
+		Oferta o = OFERTAS.get(j.getUUID());
+		if (!puede(j) || o == null || o.de != p || !o.cerca(j)) {
+			j.sendSystemMessage(Texto.de("&fHabla con " + Misiones.corto(quien(j, p)) + " para empezar"), true);
+			Seguimiento.avisar(j);
+			return;
+		}
+		olvidar(j);
+		if (p.acosan != null) {
+			Misiones.arrancar(j);
+			return;
+		}
 		Lance l = switch (p.tipo) {
 			case "atrapa" -> new Atrapa(j, p);
 			case "espanta" -> new Espanta(j, p);
@@ -127,7 +333,7 @@ abstract class Lance {
 	final void empezar() {
 		VIVOS.put(this.id, this);
 		Parcelas.cuenta(this.id).avance = 0;
-		this.titulo(this.p.grito, this.instruccion());
+		this.titulo(grito(this.p), this.instruccion());
 		this.suena(SoundEvents.NOTE_BLOCK_PLING.value(), 0.8F, 0.8F);
 		Seguimiento.avisar(this.j);
 	}
@@ -141,13 +347,22 @@ abstract class Lance {
 	}
 
 	static void tick(MinecraftServer s) {
+		for (UUID id : List.copyOf(OFERTAS.keySet())) {
+			ServerPlayer j = s.getPlayerList().getPlayer(id);
+			if (j != null && !j.isAlive()) {
+				Oferta o = OFERTAS.get(id);
+				cancela(j, o.de, o.repite, MUERTO);
+				VUELTAS.get(id).fuera = true;
+			}
+		}
 		for (Lance l : List.copyOf(VIVOS.values())) {
-			if (l.j.hasDisconnected() || l.j.isRemoved() || !puede(l.j) || Misiones.paso(l.id) != l.p) {
+			if (l.j.hasDisconnected() || l.j.isRemoved() || Misiones.paso(l.id) != l.p) {
 				l.quitar();
 				continue;
 			}
-			if (l.lejos()) {
-				l.pierde("Te has alejado demasiado.");
+			boolean lejos = l.lejos() || l.j.isAlive() && !Proteccion.ciudad(l.j);
+			if (lejos || !puede(l.j)) {
+				l.corta(lejos ? "te has alejado demasiado" : l.j.isAlive() ? null : MUERTO);
 				continue;
 			}
 			l.t++;
@@ -181,6 +396,7 @@ abstract class Lance {
 		this.hechos++;
 		Parcelas.cuenta(this.id).avance = this.hechos;
 		this.suena(SoundEvents.NOTE_BLOCK_BELL.value(), 0.8F, Math.min(2, 0.9F + 1.1F * this.hechos / this.p.n));
+		this.avisa("&a¡Bien! &fLlevas &e" + this.hechos + " de " + this.p.n);
 		if (this.hechos >= this.p.n) {
 			this.quitar();
 			this.suena(SoundEvents.PLAYER_LEVELUP, 0.6F, 1.5F);
@@ -188,10 +404,12 @@ abstract class Lance {
 		}
 	}
 
-	/** Un acierto menos. */
-	final void resta() {
+	/** Un acierto menos. @param que lo que ha pasado @param pierde lo que se le quita */
+	final void resta(String que, String pierde) {
+		boolean tenia = this.hechos > 0;
 		this.hechos = Math.max(0, this.hechos - 1);
 		Parcelas.cuenta(this.id).avance = this.hechos;
+		this.avisa("&c" + que + (tenia ? " &fPierdes " + pierde + ": llevas &e" + this.hechos + " de " + this.p.n : ""));
 	}
 
 	/** Un fallo de los que se cuentan. @param que lo que ha pasado */
@@ -206,12 +424,23 @@ abstract class Lance {
 		Seguimiento.avisar(this.j);
 	}
 
+	/** No ha fallado: se ha ido, o no puede seguir. */
+	void corta(String motivo) {
+		this.quitar();
+		Parcelas.cuenta(this.id).avance = 0;
+		cancela(this.j, this.p, true, motivo);
+		VUELTAS.get(this.id).fuera |= !this.j.isAlive();
+	}
+
 	void pierde(String motivo) {
 		this.quitar();
 		Parcelas.cuenta(this.id).avance = 0;
-		FALLOS.put(this.id, new Fallo(ahora() + DESCANSO, this.j.position()));
+		Oferta o = new Oferta(this.p, this.j.position());
+		o.cuando = ahora() + DESCANSO;
+		o.repite = true;
+		OFERTAS.put(this.id, o);
 		this.suena(SoundEvents.NOTE_BLOCK_BASS.value(), 0.8F, 0.6F);
-		this.titulo("&c&l¡Otra vez!", "&f" + motivo);
+		this.titulo("&c&lPrueba fallida", "&f" + motivo);
 		Seguimiento.avisar(this.j);
 	}
 
@@ -222,14 +451,32 @@ abstract class Lance {
 		this.bichos.clear();
 		this.cosas.forEach(Entity::discard);
 		this.cosas.clear();
+		this.aros.forEach(Aros.Aro::quitar);
+		this.aros.clear();
+	}
+
+	/** Ha salido del servidor: cuando vuelva, la tarjeta le espera junto a quien se la propuso. */
+	static void desconecta(UUID id) {
+		Vuelta v = VUELTAS.get(id);
+		Misiones.Paso p = VIVOS.containsKey(id) ? VIVOS.get(id).p : OFERTAS.containsKey(id) ? OFERTAS.get(id).de : v != null ? v.de : null;
+		salir(id);
+		if (p != null) {
+			VUELTAS.put(id, new Vuelta(p, true));
+		}
 	}
 
 	static void salir(UUID id) {
+		VUELTAS.remove(id);
 		Lance l = VIVOS.get(id);
 		if (l != null) {
 			l.quitar();
 		}
-		FALLOS.remove(id);
+		if (OFERTAS.remove(id) != null) {
+			ServerPlayer j = CalvosCraft.servidor().getPlayerList().getPlayer(id);
+			if (j != null) {
+				Peticiones.quitar(j, TARJETA);
+			}
+		}
 	}
 
 	// --- Lo que cambia de una a otra --------------------------------------------------------------------------
@@ -262,8 +509,12 @@ abstract class Lance {
 
 	// --- Herramientas -----------------------------------------------------------------------------------------
 
+	private static void suena(ServerPlayer j, SoundEvent cual, float fuerza, float tono) {
+		Misiones.sonar(j, cual, fuerza, tono);
+	}
+
 	final void suena(SoundEvent cual, float fuerza, float tono) {
-		Misiones.sonar(this.j, cual, fuerza, tono);
+		suena(this.j, cual, fuerza, tono);
 	}
 
 	final void avisa(String texto) {
@@ -273,10 +524,10 @@ abstract class Lance {
 	/** Con el modpack, en el rótulo de los juegos, que no tapa el centro de la pantalla. */
 	private void titulo(String titulo, String debajo) {
 		if (ServerPlayNetworking.canSend(this.j, RotuloPayload.TYPE)) {
-			ServerPlayNetworking.send(this.j, new RotuloPayload("vecinos", Misiones.titulo(this.id), titulo, debajo, 4, 46, 10));
+			ServerPlayNetworking.send(this.j, new RotuloPayload("vecinos", Misiones.titulo(this.id), titulo, debajo, 4, 76, 10));
 			return;
 		}
-		this.j.connection.send(new ClientboundSetTitlesAnimationPacket(4, 46, 10));
+		this.j.connection.send(new ClientboundSetTitlesAnimationPacket(4, 76, 10));
 		this.j.connection.send(new ClientboundSetSubtitleTextPacket(Texto.de(debajo)));
 		this.j.connection.send(new ClientboundSetTitleTextPacket(Texto.de(titulo)));
 	}
@@ -296,6 +547,25 @@ abstract class Lance {
 		for (int i = 0; i < puntos; i++) {
 			double a = Math.PI * 2 * i / puntos;
 			this.polvo(que, p.add(Math.cos(a) * radio, 0.15, Math.sin(a) * radio), 1, 0, 0, 0);
+		}
+	}
+
+	/** El polvo de colores apenas se distingue entre los edificios: donde hay que ir se levanta un aro dorado y, donde va a caer algo malo, un flotador rojo. Sin el modpack en Java, solo queda el polvo. */
+	final Aros.Aro aro(Vec3 pie, boolean rojo) {
+		if (!Aros.ve(this.j)) {
+			return null;
+		}
+		Vec3 va = this.j.position().subtract(pie);
+		Aros.Aro a = Aros.poner(this.j, rojo ? Aros.Pieza.FLOTADOR : Aros.Pieza.ARO, pie, (float) Math.toDegrees(Math.atan2(-va.x, va.z)));
+		a.siguiente();
+		this.aros.add(a);
+		return a;
+	}
+
+	final void retira(Aros.Aro a) {
+		if (a != null) {
+			a.quitar();
+			this.aros.remove(a);
 		}
 	}
 
@@ -448,6 +718,7 @@ abstract class Lance {
 		int tiempo, hasta;
 		boolean trampa;
 		Vec3 cae = Vec3.ZERO;
+		Aros.Aro aro;
 
 		Cosa(ServerLevel nivel, BlockState bloque, UUID dueno) {
 			super(EntityTypes.FALLING_BLOCK, nivel);
@@ -495,7 +766,7 @@ abstract class Lance {
 
 		@Override
 		String instruccion() {
-			return "&fPersíguelo y tócalo &e" + this.p.n + " veces";
+			return "&fPersigue " + al(this.p.bicho) + ": tócal" + (ella(this.p.bicho) ? "a" : "o") + " &e" + this.p.n + " veces";
 		}
 
 		@Override
@@ -580,7 +851,7 @@ abstract class Lance {
 			if (b.isRemoved()) {
 				return;
 			}
-			this.avisa("&a¡Lo tenías! &fSe te ha escurrido");
+			this.avisa("&a¡Bien! &fSe ha escapado: tócal" + (ella(this.p.bicho) ? "a" : "o") + " otra vez, llevas &e" + this.hechos + " de " + this.p.n);
 			Vec3 va = b.position().subtract(this.j.position()).multiply(1, 0, 1);
 			va = va.lengthSqr() < 0.01 ? this.j.getLookAngle().multiply(1, 0, 1) : va;
 			va = va.normalize();
@@ -616,11 +887,12 @@ abstract class Lance {
 				this.centro = c;
 			}
 			this.pone(this.guarda, this.centro).setGlowingTag(true);
+			this.aro(this.centro, false);
 		}
 
 		@Override
 		String instruccion() {
-			return "&fEspanta a &e" + this.p.n + " &fa golpes antes de que lleguen";
+			return "&fGolpea a &e" + this.p.n + " " + varios(this.p.bicho) + " &fantes de que lleguen";
 		}
 
 		@Override
@@ -652,7 +924,7 @@ abstract class Lance {
 					this.humo(b);
 					this.polvo(new BlockParticleOption(ParticleTypes.BLOCK, this.guarda), this.centro.add(0, 0.6, 0), 30, 0.3, 0.3, 0.1);
 					this.suena(SoundEvents.GENERIC_EAT.value(), 0.9F, 0.9F);
-					this.fallo("Ha llegado uno.");
+					this.fallo("Ha llegado " + uno(this.p.bicho) + ".");
 					if (this.vidas <= 0) {
 						return;
 					}
@@ -687,7 +959,7 @@ abstract class Lance {
 
 		@Override
 		String instruccion() {
-			return this.p.salta ? "&fGolpea &e" + this.p.n + " &fen el aire" : "&fGolpea a &e" + this.p.n + (this.p.trampa != null ? " &fy no toques a los creepers" : " &fsegún asomen");
+			return "&fGolpea a &e" + this.p.n + " " + varios(this.p.bicho) + (this.p.salta ? " &fen el aire" : this.p.trampa != null ? "&f, no a los " + varios(this.p.trampa) : " &fsegún asomen");
 		}
 
 		private int dura() {
@@ -792,8 +1064,7 @@ abstract class Lance {
 			this.empuja(this.j.position().subtract(b.position()), 1, 0.75);
 			this.bichos.remove(b);
 			b.discard();
-			this.resta();
-			this.avisa("&c¡Ese no! &fHas golpeado a un creeper");
+			this.resta("¡Has golpeado a " + uno(this.p.trampa) + "!", "un acierto");
 		}
 	}
 
@@ -811,7 +1082,7 @@ abstract class Lance {
 
 		@Override
 		String instruccion() {
-			return this.p.trampa == null ? "&fVe a los círculos &edorados" : "&fVe a los círculos &edorados&f, no a los &crojos";
+			return this.p.trampa == null ? "&fVe a los círculos &edorados" : "&fVe a los círculos &edorados &fy evita los &crojos";
 		}
 
 		@Override
@@ -862,6 +1133,7 @@ abstract class Lance {
 			c.cae = p;
 			c.tiempo = trampa ? 46 : Math.max(44, 62 - 2 * this.hechos);
 			c.hasta = this.t + c.tiempo;
+			c.aro = this.aro(p, trampa);
 			this.caen.add(c);
 			this.suena(trampa ? SoundEvents.TNT_PRIMED : SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.5F, trampa ? 1.2F : 0.8F);
 		}
@@ -871,13 +1143,13 @@ abstract class Lance {
 			BlockState b = c.getBlockState();
 			this.caen.remove(c);
 			this.retira(c);
+			this.retira(c.aro);
 			if (c.trampa) {
 				this.polvo(ParticleTypes.EXPLOSION, c.cae.add(0, 0.8, 0), 4, 0.8, 0.4, 0);
 				this.suena(SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 1.1F);
 				if (lejos < ESTALLA) {
 					this.empuja(this.j.position().subtract(c.cae), 1.1, 0.8);
-					this.resta();
-					this.avisa("&c¡Te ha dado! &fPierdes uno de los que tenías");
+					this.resta("¡Te ha dado " + this.p.malo + "!", this.p.uno);
 				}
 				return;
 			}
@@ -916,7 +1188,7 @@ abstract class Lance {
 
 		@Override
 		String instruccion() {
-			return "&fEsquiva la línea &croja &fy golpéala mareada";
+			return "&fEsquiva y golpea " + al(this.p.bicho) + " &eal marearse";
 		}
 
 		@Override
@@ -991,7 +1263,7 @@ abstract class Lance {
 						this.tocado = true;
 						this.suena(SoundEvents.GOAT_RAM_IMPACT, 1, 0.8F);
 						this.empuja(this.va, 1.5, 0.85);
-						this.fallo("Te ha embestido.");
+						this.fallo("Te ha embestido " + el(this.p.bicho) + ".");
 						if (this.vidas <= 0) {
 							return;
 						}
@@ -1006,7 +1278,7 @@ abstract class Lance {
 							this.pasa(Hace.RONDA);
 						} else {
 							b.setGlowingTag(true);
-							this.avisa("&a¡Se ha mareado! &fGolpéala");
+							this.avisa("&a¡Ahora! &fGolpea " + al(this.p.bicho) + ": se ha mareado");
 							this.pasa(Hace.MAREO);
 						}
 					}
@@ -1028,7 +1300,7 @@ abstract class Lance {
 		@Override
 		void golpe(Bicho b) {
 			if (this.hace != Hace.MAREO) {
-				this.avisa("&fEspera a que embista y se maree");
+				this.avisa("&fTodavía no: espera a que embista y se maree");
 				return;
 			}
 			b.setGlowingTag(false);
@@ -1049,6 +1321,7 @@ abstract class Lance {
 		private static final double SALE = 1.75, RADIO = 1.8, PASA = 2.5, ZONA = 20;
 		private static final int DURA = 7 * SEGUNDO;
 		private Vec3 aro, mira = new Vec3(0, 0, 1);
+		private Aros.Aro figura;
 		private int lanzado;
 		private boolean arriba;
 
@@ -1097,6 +1370,8 @@ abstract class Lance {
 			if (this.arriba && this.t > this.lanzado + 12 && (this.j.onGround() || this.j.isInWater())) {
 				this.arriba = false;
 				this.aro = null;
+				this.retira(this.figura);
+				this.figura = null;
 				this.avisa("&fVuelve al chorro de aire para seguir");
 			}
 			if (!this.arriba) {
@@ -1105,7 +1380,7 @@ abstract class Lance {
 				}
 				return;
 			}
-			if (this.t % 4 == 0) {
+			if (this.t % 4 == 0 && this.figura == null) {
 				this.pinta();
 			}
 			if (this.aro != null && this.j.position().add(0, 0.9, 0).distanceTo(this.aro) < PASA) {
@@ -1123,6 +1398,7 @@ abstract class Lance {
 			Vec3 m = this.j.getLookAngle().multiply(1, 0, 1);
 			this.mira = m.lengthSqr() < 0.01 ? this.mira : m.normalize();
 			this.aro = this.centro.add(0, 12, 0);
+			this.figura();
 		}
 
 		private void cruza() {
@@ -1134,8 +1410,14 @@ abstract class Lance {
 				return;
 			}
 			this.aro = this.otro(antes);
+			this.figura();
 			this.j.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, DURA, 0, false, false, false));
 			this.empuja(this.aro.subtract(this.j.position()), 0.55, 0.62);
+		}
+
+		private void figura() {
+			this.retira(this.figura);
+			this.figura = this.aro(this.aro.add(0, -Aros.Pieza.ARO.alto(), 0), false);
 		}
 
 		/** El siguiente, a un lado o al otro y sin salir de la zona ni meterse en un edificio. */
@@ -1196,13 +1478,21 @@ abstract class Lance {
 
 		@Override
 		String instruccion() {
-			return "&fQue no te alcancen: a golpes se apartan";
+			return "&fGolpea a l" + (ella(this.p.acosan) ? "a" : "o") + "s &e" + varios(this.p.acosan) + " &fpara apartarl" + (ella(this.p.acosan) ? "a" : "o") + "s";
 		}
 
 		/** Va por media ciudad: no tiene zona. El tiempo lo lleva la misión. */
 		@Override
 		boolean lejos() {
 			return false;
+		}
+
+		@Override
+		void corta(String motivo) {
+			this.quitar();
+			Misiones.parar(this.j);
+			cancela(this.j, this.p, true, motivo);
+			VUELTAS.get(this.id).fuera |= !this.j.isAlive();
 		}
 
 		@Override
@@ -1237,7 +1527,7 @@ abstract class Lance {
 					this.empuja(this.j.position().subtract(b.position()), 0.7, 0.42);
 					this.suena(b.voz("hurt", SoundEvents.PLAYER_ATTACK_STRONG), 0.8F, 0.8F);
 					this.humo(b);
-					this.fallo("Te ha alcanzado.");
+					this.fallo("Te ha alcanzado " + uno(this.p.acosan) + ".");
 					if (this.vidas <= 0) {
 						return;
 					}

@@ -5,14 +5,18 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.CalvosCraft;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
+import java.util.zip.CRC32;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
@@ -91,9 +95,27 @@ public final class Esqueleto {
 		return TODOS.computeIfAbsent(nombre, n -> new Esqueleto(n, Boceto.json("esqueletos/" + n + ".json")));
 	}
 
+	private static Path carpeta() {
+		return FabricLoader.getInstance().getModContainer(CalvosCraft.ID).flatMap(m -> m.findPath("calvoscraft/esqueletos")).orElseThrow();
+	}
+
+	/** Es otra en cuanto se añade uno o cambia cualquiera: así se sabe si el modpack de un jugador los tiene iguales. */
+	public static String huella() {
+		CRC32 suma = new CRC32();
+		try (Stream<Path> todos = Files.list(carpeta())) {
+			for (Path p : todos.sorted(Comparator.comparing(q -> q.getFileName().toString())).toList()) {
+				suma.update(p.getFileName().toString().getBytes(StandardCharsets.UTF_8));
+				suma.update(Files.readAllBytes(p));
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		return Long.toHexString(suma.getValue());
+	}
+
 	/** Los lee todos en otro hilo, al arrancar: el primero tarda 20 ms, y si no sería al aparecer la criatura. */
 	public static void adelantar() {
-		Path carpeta = FabricLoader.getInstance().getModContainer(CalvosCraft.ID).flatMap(m -> m.findPath("calvoscraft/esqueletos")).orElseThrow();
+		Path carpeta = carpeta();
 		Util.nonCriticalIoPool().execute(() -> {
 			try (Stream<Path> todos = Files.list(carpeta)) {
 				todos.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json")).forEach(n -> de(n.substring(0, n.length() - 5)));

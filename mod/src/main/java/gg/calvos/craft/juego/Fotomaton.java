@@ -25,12 +25,14 @@ import javax.imageio.ImageIO;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -94,6 +96,8 @@ final class Fotomaton {
 		private ItemStack objeto() {
 			ItemStack foto = new ItemStack(Items.FILLED_MAP);
 			foto.set(DataComponents.MAP_ID, new MapId(this.mapa));
+			foto.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "foto"));
+			foto.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.MAP_ID, true));
 			foto.set(DataComponents.ITEM_NAME, Component.literal("Foto en el Party Club Sahur"));
 			foto.set(DataComponents.LORE, new ItemLore(List.of(gris(this.quienes), gris(this.fecha))));
 			return foto;
@@ -236,6 +240,16 @@ final class Fotomaton {
 		));
 	}
 
+	/** Las que recuerda, de la más reciente a la más antigua. */
+	static List<ItemStack> suyas(ServerPlayer j) {
+		return Parcelas.cuenta(j.getUUID()).susFotos.reversed().stream().map(Foto::objeto).toList();
+	}
+
+	static boolean suya(ServerPlayer j, ItemStack i) {
+		MapId m = i.get(DataComponents.MAP_ID);
+		return i.is(Items.FILLED_MAP) && m != null && Parcelas.cuenta(j.getUUID()).susFotos.stream().anyMatch(f -> f.mapa == m.id());
+	}
+
 	private static Component gris(String t) {
 		return Texto.de("&7" + t).withStyle(s -> s.withItalic(false));
 	}
@@ -243,7 +257,7 @@ final class Fotomaton {
 	// --- Las skins -------------------------------------------------------------------------------------------------
 
 	/** La suya o, si no tiene, la que Minecraft le pone según su identificador: es la que ven los demás. */
-	private static CompletableFuture<Skin> skin(ServerPlayer j) {
+	static CompletableFuture<Skin> skin(ServerPlayer j) {
 		int n = Math.floorMod(j.getUUID().hashCode(), DE_MINECRAFT.size());
 		String sitio = MOJANG + DE_MINECRAFT.get(n);
 		boolean fina = n < DE_MINECRAFT.size() / 2;

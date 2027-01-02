@@ -6,8 +6,6 @@ import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -81,7 +79,10 @@ public final class Premios {
 	}
 
 	/** Estela de partículas que rodea la cabeza del jugador. */
-	public record Aura(String clave, String nombre, Rareza rareza, ParticleOptions particula) {
+	/**
+	 * @param color el de su nombre; @param precio en monedas, o 0 si no se vende; @param que lo que se ve; @param efecto cómo es y cómo se mueve ({@link Auras})
+	 */
+	public record Aura(String clave, String nombre, Rareza rareza, int color, int precio, String que, Auras.Efecto efecto) {
 	}
 
 	/** Un objeto, un aura, monedas, tiradas gratis (suyas o de las tragaperras), un arma, algo de feria o reparaciones; {@code icono} es lo que se enseña al abrir la cápsula. */
@@ -105,11 +106,11 @@ public final class Premios {
 	}
 
 	public static final List<Aura> AURAS = List.of(
-		new Aura("musica", "Aura musical", Rareza.MECHON, ParticleTypes.NOTE),
-		new Aura("petalos", "Aura de cerezo", Rareza.MECHON, ParticleTypes.CHERRY_LEAVES),
-		new Aura("amor", "Aura de amor calvo", Rareza.MELENA, ParticleTypes.HEART),
-		new Aura("fuego", "Aura en llamas", Rareza.MELENA, ParticleTypes.SMALL_FLAME),
-		new Aura("brillo", "Brillo de calva recién encerada", Rareza.CALVA, ParticleTypes.WAX_OFF)
+		new Aura("musica", "Melodía", Rareza.MECHON, 0x7FE8A0, 0, "Notas de colores suben a tu alrededor.", Auras::melodia),
+		new Aura("petalos", "Cerezo", Rareza.MECHON, 0xFFB7DB, 0, "Pétalos de cerezo caen sobre ti.", Auras::cerezo),
+		new Aura("amor", "Corazones", Rareza.MELENA, 0xFF7285, 0, "Corazones que laten junto a tu cabeza.", Auras::corazones),
+		new Aura("fuego", "Llamas", Rareza.MELENA, 0xFF9A3C, 0, "Un círculo de fuego arde a tus pies.", Auras::llamas),
+		new Aura("brillo", "Destellos", Rareza.CALVA, 0xFFD95A, 0, "Brillos dorados por todo tu cuerpo.", Auras::destellos)
 	);
 
 	private static final List<Premio> TODOS = lista();
@@ -149,6 +150,11 @@ public final class Premios {
 		}, null, 0, 0);
 	}
 
+	/** Tiradas gratis para las tragaperras del Casino. */
+	private static Premio tragaperras(Rareza r, int cuantas) {
+		return new Premio(r, "Tragaperras: " + cuantas + " tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), r, "Tiradas gratis", "Para las tragaperras del Casino."), "premio_tragaperras"), cuantas);
+	}
+
 	private static List<Premio> lista() {
 		List<Premio> l = new java.util.ArrayList<>(List.of(
 			objeto(Rareza.PELUSILLA, "Bocadillo de calamares", Items.COOKED_COD, 16, "Se sirve con limón."),
@@ -175,7 +181,9 @@ public final class Premios {
 			objeto(Rareza.CALVA, "Lingote de calva pura", Items.NETHERITE_INGOT, 1, "Pulido a mano."),
 			new Premio(Rareza.CALVA, "El bote: ¤1000", () -> vestir(new ItemStack(Items.GOLD_BLOCK), Rareza.CALVA, "El bote"), null, 1000, 0),
 			new Premio(Rareza.PELUSILLA, "Tirada gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tirada gratis"), "premio_tirada"), null, 0, 1),
-			new Premio(Rareza.PELUSILLA, "Tragaperras: 2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.PELUSILLA, "Tiradas gratis", "Para las tragaperras del Casino."), "premio_tragaperras"), 2)
+			new Premio(Rareza.MECHON, "2 tiradas gratis", () -> Botonera.con(vestir(new ItemStack(Items.PAPER), Rareza.MECHON, "Tiradas gratis"), "premio_tirada"), null, 0, 2),
+			tragaperras(Rareza.PELUSILLA, 2),
+			tragaperras(Rareza.MECHON, 5)
 		));
 		for (Aura a : AURAS) {
 			l.add(new Premio(a.rareza, a.nombre, () -> vestir(new ItemStack(Items.NETHER_STAR), a.rareza, a.nombre), a, 0, 0));
@@ -185,7 +193,8 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Barquillos", Items.COOKIE, 24, "Recién hechos."),
 			objeto(Rareza.PELUSILLA, "Tarta de cumpleaños", Items.CAKE, 1, "Hay para todos."),
 			objeto(Rareza.PELUSILLA, "Guirnalda de faroles", Items.LANTERN, 24, "Para iluminar una caseta."),
-			new Premio(Rareza.PELUSILLA, "Bolsa de feria: ¤90", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0)
+			new Premio(Rareza.PELUSILLA, "Bolsa de feria: ¤90", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Bolsa de feria"), null, 90, 0),
+			tragaperras(Rareza.PELUSILLA, 4)
 		).map(p -> p.en(Capsula.FERIA)).forEach(l::add);
 		Feria.TODOS.stream().filter(Feria.Objeto::enCapsula).map(o -> new Premio(Capsula.FERIA, o.rareza(), o.nombre(), () -> Feria.objeto(o), null, 0, 0, null, o, 0)).forEach(l::add);
 		Stream.of(
@@ -194,6 +203,7 @@ public final class Premios {
 			objeto(Rareza.PELUSILLA, "Frascos de experiencia", Items.EXPERIENCE_BOTTLE, 24, "Para encantar o reparar."),
 			objeto(Rareza.PELUSILLA, "Manzanas del campeón", Items.GOLDEN_APPLE, 2, "Para antes de un combate difícil."),
 			new Premio(Rareza.PELUSILLA, "Soldada: ¤150", () -> vestir(new ItemStack(Items.GOLD_NUGGET), Rareza.PELUSILLA, "Soldada"), null, 150, 0),
+			tragaperras(Rareza.PELUSILLA, 6),
 			new Premio(Capsula.ARMAS, Rareza.MECHON, "Reparación gratis", () -> vestir(new ItemStack(Items.ANVIL), Rareza.MECHON, "Reparación gratis", "Para usarla en el Taller."), null, 0, 0, null, null, 1),
 			objeto(Rareza.MECHON, "Cargas de viento", Items.WIND_CHARGE, 16, "Para saltar o empujar."),
 			objeto(Rareza.MELENA, "Tótem de repuesto", Items.TOTEM_OF_UNDYING, 1, "Te salva una vez.")
@@ -233,6 +243,6 @@ public final class Premios {
 	}
 
 	static Aura aura(String clave) {
-		return Stream.concat(AURAS.stream(), Stream.of(Rango.AURA)).filter(a -> a.clave.equals(clave)).findFirst().orElse(null);
+		return Auras.de(clave);
 	}
 }

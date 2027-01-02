@@ -293,9 +293,19 @@ public final class MaquinaVeta {
 		return this.sitio.en(IZQUIERDA + LADO * lado, ABAJO + LADO * alto - 2, CARA + 6);
 	}
 
+	/** Hacia dónde mira: los carteles que salen delante miran igual. */
+	public float rumbo() {
+		return this.sitio.giro();
+	}
+
 	/** Delante de la pared, para los sonidos y lo que se gana en total. */
 	public Vec3 delante() {
 		return this.sitio.en(0, ABAJO + LADO * 2.1, CARA + 7);
+	}
+
+	/** Por debajo del centro, para la tirada gratis: no tapa lo que se gana y se ve también de cerca. */
+	public Vec3 debajo() {
+		return this.sitio.en(0, ABAJO + 2, CARA + 9);
 	}
 
 	/** En el rótulo, para lo que se multiplica. */

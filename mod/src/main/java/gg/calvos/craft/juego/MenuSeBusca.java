@@ -3,7 +3,9 @@ package gg.calvos.craft.juego;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.PaqueteRecursos;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
@@ -33,6 +35,12 @@ final class MenuSeBusca extends Compras {
 	private int hoja, importe = IMPORTES[0];
 	/** A quién se busca, en la pantalla de pagar. */
 	private UUID quien;
+
+	/** Las pantallas por las que ha pasado, con la última delante. */
+	private record Pasada(Pantalla pantalla, UUID quien, int hoja) {
+	}
+
+	private final Deque<Pasada> pasadas = new ArrayDeque<>();
 
 	private MenuSeBusca(int id, Inventory inventario, ServerPlayer j, UUID quien) {
 		super(id, inventario, j);
@@ -89,11 +97,24 @@ final class MenuSeBusca extends Compras {
 	}
 
 	private void ir(Pantalla p, UUID quien) {
+		this.pasadas.push(new Pasada(this.pantalla, this.quien, this.hoja));
+		this.ver(p, quien, 0);
+	}
+
+	private void ver(Pantalla p, UUID quien, int hoja) {
 		this.pantalla = p;
 		this.quien = quien;
-		this.hoja = 0;
+		this.hoja = hoja;
 		this.seguro = false;
 		this.contestar(this.saludo());
+	}
+
+	@Override
+	protected Runnable atras() {
+		return this.pasadas.isEmpty() ? null : () -> {
+			Pasada p = this.pasadas.pop();
+			this.ver(p.pantalla, p.quien, p.hoja);
+		};
 	}
 
 	private void elegir() {
@@ -123,7 +144,8 @@ final class MenuSeBusca extends Compras {
 		return this.compra("Pagar ¤" + n, n, "¿Pagar ¤" + n + "?", () -> {
 			boolean bien = SeBusca.ofrecer(this.jugador, this.quien, n);
 			this.sonar(bien);
-			this.ir(Pantalla.CARTELES, null);
+			this.pasadas.clear();
+			this.ver(Pantalla.CARTELES, null, 0);
 			if (bien) {
 				this.contestar("Ya se busca a " + nombre + ".");
 			}
@@ -154,6 +176,11 @@ final class MenuSeBusca extends Compras {
 
 	private void pasos(MutableComponent t) {
 		t.append(Pie.rotulo("Cómo funciona", "")).append(Pie.ficha()).append(LAMINA.pieza(LAMINA.datos.get("pasos").getAsString()));
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color("busca");
 	}
 
 	@Override
@@ -300,12 +327,6 @@ final class MenuSeBusca extends Compras {
 				this.contestar(this.saludo());
 			}, 151, 18.4, 18, 12);
 		}
-		this.abajo(q -> {
-			if (this.pantalla == Pantalla.CARTELES) {
-				this.irse(MenuMonedas::abrir);
-			} else {
-				this.ir(Pantalla.CARTELES, null);
-			}
-		}, this::orden);
+		this.abajo(this::orden);
 	}
 }

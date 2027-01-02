@@ -69,22 +69,26 @@ final class PasaportePropio {
 	}
 
 	private void cabecera(Pintor p, float x, float y, float w, int van, int de, boolean completo, Boton salida) {
+		float der = x + w - M;
+		if (salida != null) {
+			// Como en las demás ventanas: la flecha, a la izquierda; el aspa, a la derecha.
+			boolean vuelve = salida.marcas.containsKey("volver");
+			float sx = vuelve ? x + 14 : der - 32, k = salida.hundido;
+			salida.visible = true;
+			this.ventana.colocar(salida, sx, y + 17, 32, 32);
+			p.caja(sx + k, y + 17 + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(salida.sobre, 0x90081024, 0xC8081024));
+			p.borde(sx + k, y + 17 + k, 32 - 2 * k, 32 - 2 * k, 8, 1, ARGB.srgbLerp(salida.sobre, 0x38FFFFFF, 0xA0FFFFFF));
+			p.icono(vuelve ? "flecha" : "cerrar", sx + 16, y + 33, 14, 0xFFFFFFFF);
+			x += vuelve ? 36 : 0;
+		}
 		p.figura(completo ? "pasaporte_oro" : "pasaporte", x + 14, y - 6, 74);
 		float px = x + 98 + p.mide("gruesa_18", "Pasaporte") + 12;
 		p.texto("gruesa_18", "Pasaporte", x + 98, y + 30, 0xFFFFFFFF);
 		p.caja(px, y + 15, 1, 18, 0, 0x80FFFFFF);
 		p.texto("gruesa_13", van + " de " + de + " sellos", px + 12, y + 29, VentanaPropia.ORO);
 		p.texto("fina_12", this.marcas.get("pasaporte"), x + 98, y + 49, 0xFFFFE9DC);
-		float der = x + w - M;
-		if (salida != null) {
-			salida.visible = true;
-			this.ventana.colocar(salida, der - 32, y + 17, 32, 32);
-			float k = salida.hundido;
-			p.caja(der - 32 + k, y + 17 + k, 32 - 2 * k, 32 - 2 * k, 8, ARGB.srgbLerp(salida.sobre, 0x90081024, 0xC8081024));
-			p.borde(der - 32 + k, y + 17 + k, 32 - 2 * k, 32 - 2 * k, 8, 1, ARGB.srgbLerp(salida.sobre, 0x38FFFFFF, 0xA0FFFFFF));
-			p.icono("cerrar", der - 16, y + 33, 14, 0xFFFFFFFF);
-		}
 		// Al pie de la cabecera, un tramo por sello: dorado, si ya lo tiene.
+		x = der + M - w;
 		float cada = w / de;
 		for (int i = 0; i < de; i++) {
 			p.caja(x + i * cada + .5F, y + CAB - 4, cada - 1, 4, 0, i < van ? 0xFFFFCC4D : 0x48000000);

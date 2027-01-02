@@ -62,17 +62,12 @@ def casillas():
 
 
 def cabecera():
-    """En gris: el color lo pone el juego."""
+    """En gris: el color lo pone el juego. Encima va el paisaje de cada menú (generar_paisajes.py)."""
     l = Lienzo(X0, Y0, ANCHO, BRILLO - Y0)
     # Debajo, su reflejo: se apaga hasta quedar en el azul del panel
     l.caja(-1.8, 20, 179.6, BRILLO - 20, 0, lambda y: (*[round(150 - 85 * min(1, max(0, y - 24) / (BRILLO - 24)))] * 3, round(255 * (1 - min(1, max(0, y - 24) / (BRILLO - 24))) ** 0.8)))
     l.caja(-1.8, -1.8, 179.6, 33.6, 7, tono((235, 235, 235), (150, 150, 150), -2, 32))
     l.caja(-1.8, 24, 179.6, 7.8, 0, tono((170, 170, 170), (150, 150, 150), 24, 32))
-    for x, y, r in ((150, 2, 26), (168, 26, 14), (96, -2, 12)):
-        halo = Lienzo(X0, Y0, ANCHO, BRILLO - Y0)
-        halo.disco(x, y, r, (255, 255, 255, 34))
-        halo.im.putalpha(ImageChops.multiply(halo.im.getchannel("A"), l.im.getchannel("A")))
-        l.im.alpha_composite(halo.im.crop((0, 0, halo.im.width, round((32 - Y0) * E * SS))))
     return l.lista()
 
 
@@ -300,7 +295,6 @@ def main():
     x = COLUMNAS[2]
     caras = Hoja("semanal", [dentro(cara(b, 16)) for b in bustos], y + 1, letras, prov)
     trozos["semanal"] = {"marcos": [marcos.en(s, x) for s in range(4)], "caras": {v: caras.en(i, x + 1) for i, v in enumerate(VECINOS)}, "curso": etiqueta.en(0, x + 18)}
-    trozos["en_curso"] = Hoja("curso2", [curso()], 143, letras, prov).en(0, 167 - CURSO)
     fuentes = RES / "font"
     rumbos = []
     Hoja("rumbo", [flecha(n) for n in range(16)], TITULO[1] - 9, iter(range(0xE400, 0xE410)), rumbos)

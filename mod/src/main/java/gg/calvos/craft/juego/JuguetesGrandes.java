@@ -6,6 +6,7 @@ import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.ciudad.Boceto;
+import gg.calvos.craft.ciudad.Criatura;
 import gg.calvos.craft.ciudad.Maqueta;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayDeque;
@@ -225,14 +226,21 @@ final class JuguetesGrandes {
 
 	// --- Dragón de papel ----------------------------------------------------------------------------------------------------------
 
-	/** La cabeza vuela en círculos sobre su dueño, y cada tramo del cuerpo pasa por donde pasó ella. */
+	/** La cabeza vuela en círculos sobre su dueño, y cada tramo del cuerpo pasa por donde pasó ella, ondeando como en un desfile. */
 	static final class Dragon extends Suelto {
 		private static final float ESCALA = 2;
 		private static final int TRAMOS = 10;
 		/** Lo que hay de una pieza a la siguiente, y de la cabeza a la primera. */
 		private static final double PASO = 0.98, CUELLO = 1.15;
 		private static final double RADIO = 4, ALTURA = 4.2, VUELA = 0.3;
+		/** Cada cuántos tics echa confeti, y en cuál. */
+		private static final int CONFETI = 90, TOCA = 60;
+		/** La ola que recorre el cuerpo: cuánto sube, cuánto se aparta hacia los lados, lo que avanza en cada tic y lo que va de un tramo al siguiente. */
+		private static final double SUBE = 0.20, APARTA = 0.13, ONDEA = 0.23, DESFASE = 0.85;
+		/** Los grados que da de sí el coletazo. */
+		private static final float COLEA = 20;
 		private final ArrayDeque<Vec3> camino = new ArrayDeque<>();
+		private Criatura cabeza;
 		private Vec3 p, centro;
 		private float rumbo, cabeceo;
 		private double angulo;
@@ -252,9 +260,10 @@ final class JuguetesGrandes {
 			this.rumbo = this.j.getYRot();
 			this.cabeceo = -40;
 			this.angulo = (this.j.getYRot() + 90) * Mth.DEG_TO_RAD;
-			for (int k = 0; k <= TRAMOS + 1; k++) {
-				String cual = k == 0 ? "juguete/dragon_cabeza" : k <= TRAMOS ? "juguete/dragon_tramo" : "juguete/dragon_cola";
-				this.piezas.add(new Maqueta(this.nivel, cual, cual, this.p, this.rumbo, this.cabeceo, Maqueta.forma(new Quaternionf(), k == 0 ? ESCALA : 0), 3));
+			this.cabeza = new Criatura(this.nivel, "dragon_papel", null, this.p.x, this.p.y, this.p.z, this.rumbo).entera().lejos(2);
+			for (int k = 0; k <= TRAMOS; k++) {
+				String cual = k < TRAMOS ? "juguete/dragon_tramo" : "juguete/dragon_cola";
+				this.piezas.add(new Maqueta(this.nivel, cual, cual, this.p, this.rumbo, this.cabeceo, Maqueta.forma(new Quaternionf(), 0), 3));
 			}
 			this.camino.add(this.p);
 			this.nivel.playSound(null, this.j.blockPosition(), SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.6F, 1.5F);
@@ -273,12 +282,16 @@ final class JuguetesGrandes {
 			this.cabeceo += Math.clamp(Math.clamp(cabeceo(falta), -55, 55) - this.cabeceo, -4, 4);
 			this.p = this.p.add(Vec3.directionFromRotation(this.cabeceo, this.rumbo).scale(Math.clamp(falta.length() * 0.2, 0.18, 0.75)));
 			this.camino.addFirst(this.p);
+			if (this.t % CONFETI == TOCA - Math.round(this.cabeza.esqueleto().marca("ruge", "golpe") * 20)) {
+				this.cabeza.una("ruge", 1);
+			}
+			this.cabeza.llevar(this.p.x, this.p.y, this.p.z, this.rumbo);
+			this.cabeza.tick();
 			if (this.t % 2 != 0) {
 				return true;
 			}
-			this.piezas.getFirst().ir(this.p, this.rumbo, this.cabeceo);
 			this.cuerpo();
-			if (this.t % 90 == 60) {
+			if (this.t % CONFETI == TOCA) {
 				Vec3 boca = this.p.add(Vec3.directionFromRotation(this.cabeceo, this.rumbo).scale(1.8));
 				Armas.confeti(this.nivel, boca, 45, 0.45);
 				this.nivel.sendParticles(ParticleTypes.FIREWORK, boca.x, boca.y, boca.z, 10, 0.2, 0.2, 0.2, 0.08);
@@ -291,15 +304,18 @@ final class JuguetesGrandes {
 			Iterator<Vec3> sigue = this.camino.iterator();
 			Vec3 antes = sigue.next(), pieza = this.p;
 			double andado = 0, toca = CUELLO;
-			int k = 1, usados = 1;
+			int k = 0, usados = 1;
 			while (sigue.hasNext() && k < this.piezas.size()) {
 				Vec3 b = sigue.next();
 				usados++;
 				double largo = antes.distanceTo(b);
 				while (k < this.piezas.size() && andado + largo >= toca) {
-					Vec3 q = antes.lerp(b, largo < 1.0E-6 ? 0 : (toca - andado) / largo), mira = pieza.subtract(q);
+					// Junto a la cabeza va quieto; cuanto más atrás, más ondea.
+					double ola = this.t * ONDEA - k * DESFASE, cuanto = Math.min(1, (k + 1) / 4.0);
+					Vec3 va = antes.subtract(b), q = antes.lerp(b, largo < 1.0E-6 ? 0 : (toca - andado) / largo)
+						.add(delante(rumbo(va) + 90).scale(APARTA * cuanto * Math.sin(ola * 0.7))).add(0, SUBE * cuanto * Math.sin(ola), 0), mira = pieza.subtract(q);
 					Maqueta m = this.piezas.get(k);
-					m.ir(q, rumbo(mira), cabeceo(mira));
+					m.ir(q, rumbo(mira) + (k == TRAMOS ? COLEA * (float) Math.sin(ola + 0.6) : 0), cabeceo(mira));
 					// Van saliendo de la mano de uno en uno.
 					m.forma(Maqueta.forma(new Quaternionf(), ESCALA), 4);
 					pieza = q;
@@ -312,6 +328,16 @@ final class JuguetesGrandes {
 			while (this.camino.size() > usados + 4) {
 				this.camino.removeLast();
 			}
+		}
+
+		@Override
+		protected boolean perdido() {
+			return super.perdido() || !this.cabeza.viva();
+		}
+
+		@Override
+		protected void alTerminar() {
+			this.cabeza.quitar();
 		}
 
 		@Override
@@ -333,7 +359,8 @@ final class JuguetesGrandes {
 		@Override
 		protected String empezar() {
 			sonar(this.nivel, this.j.position().add(0, 1, 0), "hinchar", 1, 1, SoundEvents.PUFFER_FISH_BLOW_UP, 0.8F);
-			this.ruge = 20;
+			Espalda.gesto(this.j, "hincha");
+			this.ruge = 30;
 			decir(this.j, Bedrock.es(this.j) ? "&fAgáchate y úsalo para &erugir" : "&fAgachado, clic derecho para &erugir");
 			return null;
 		}
@@ -350,6 +377,7 @@ final class JuguetesGrandes {
 			}
 			if (this.t >= this.ruge) {
 				this.ruge = this.t + 60;
+				Espalda.gesto(this.j, "ruge");
 				sonar(this.nivel, this.j.getEyePosition(), "rugido", 1, 0.96F + this.nivel.getRandom().nextFloat() * 0.08F, SoundEvents.RAVAGER_ROAR, 1.3F);
 			}
 			return true;
@@ -381,7 +409,7 @@ final class JuguetesGrandes {
 		private static final double ANCHO = 2.7, ALTO = 5.6;
 		private Vec3 suelo, p;
 		private Maqueta carrusel;
-		private final Maqueta[] caballos = new Maqueta[CABALLOS];
+		private final Criatura[] caballos = new Criatura[CABALLOS];
 		private final Entity[] zonas = new Entity[CABALLOS];
 		private final ServerPlayer[] montados = new ServerPlayer[CABALLOS];
 		/** En Bedrock no se va sentado en una maqueta: su asiento es una pieza invisible aparte. */
@@ -420,8 +448,7 @@ final class JuguetesGrandes {
 			this.piezas.add(this.carrusel = new Maqueta(this.nivel, "juguete/tiovivo", "juguete/tiovivo", this.p, 0, 0, Maqueta.forma(new Quaternionf(), ESCALA), 2));
 			for (int k = 0; k < CABALLOS; k++) {
 				Vec3 q = this.caballo(k);
-				// Su sitio es la silla; el dibujo queda por debajo.
-				this.piezas.add(this.caballos[k] = new Maqueta(this.nivel, "juguete/caballo_" + k, "juguete/caballo_" + k, q, 90 * k + 90, 0, Maqueta.forma(0, -SILLA * PUNTO, 0, new Quaternionf(), ESCALA, ESCALA, ESCALA), 2).enBedrock(-SILLA * PUNTO, 0));
+				this.caballos[k] = new Criatura(this.nivel, "caballo" + k, null, q.x, q.y, q.z, 90 * k + 90).entera().lejos(2);
 				this.zonas[k] = Maqueta.zona(this.nivel, q.add(0, -0.9, 0), 1.1F, 1.6F, ETIQUETA, x -> true);
 			}
 			this.nivel.playSound(null, BlockPos.containing(this.p), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1, 0.8F);
@@ -445,16 +472,20 @@ final class JuguetesGrandes {
 					this.libre(k);
 				}
 			}
+			for (int k = 0; k < CABALLOS; k++) {
+				Vec3 q = this.caballo(k);
+				this.caballos[k].llevar(q.x, q.y, q.z, this.gira() + 90 * k + 90);
+				this.caballos[k].tick();
+			}
 			if (this.t % 2 == 0) {
 				this.carrusel.ir(this.p, this.gira(), 0);
 				for (int k = 0; k < CABALLOS; k++) {
 					Vec3 q = this.caballo(k);
-					this.caballos[k].ir(q, this.gira() + 90 * k + 90, 0);
 					this.zonas[k].setPos(q.add(0, -0.9, 0));
 					this.zonas[k].needsSync = true;
 					if (this.montados[k] != null) {
 						this.montados[k].resetFallDistance();
-						if (this.asientos[k] != this.caballos[k].para(this.montados[k])) {
+						if (this.asientos[k] != this.caballos[k].silla()) {
 							this.asientos[k].setPos(q);
 							this.asientos[k].needsSync = true;
 						}
@@ -486,7 +517,7 @@ final class JuguetesGrandes {
 				return;
 			}
 			boolean aparte = Bedrock.es(quien) || !PaqueteRecursos.tiene(quien);
-			this.asientos[k] = aparte ? Maqueta.asiento(this.nivel, this.caballo(k)) : this.caballos[k].para(quien);
+			this.asientos[k] = aparte ? Maqueta.asiento(this.nivel, this.caballo(k)) : this.caballos[k].silla();
 			if (!quien.startRiding(this.asientos[k], true, false)) {
 				if (aparte) {
 					this.asientos[k].discard();
@@ -495,13 +526,14 @@ final class JuguetesGrandes {
 			}
 			this.montados[k] = quien;
 			decir(quien, "&f" + (Bedrock.es(quien) ? "&eAgáchate" : "Pulsa &eShift") + " &fpara bajar");
+			this.caballos[k].una("relincha", 1);
 			this.nivel.playSound(null, quien.blockPosition(), SoundEvents.HORSE_SADDLE.value(), SoundSource.PLAYERS, 0.8F, 1.1F);
 		}
 
 		private void libre(int k) {
 			ServerPlayer q = this.montados[k];
 			this.montados[k] = null;
-			if (this.asientos[k] != this.caballos[k].para(q)) {
+			if (this.asientos[k] != this.caballos[k].silla()) {
 				this.asientos[k].discard();
 			}
 			q.resetFallDistance();
@@ -510,6 +542,11 @@ final class JuguetesGrandes {
 		@Override
 		protected List<Entity> zonas() {
 			return List.of(this.zonas);
+		}
+
+		@Override
+		protected boolean perdido() {
+			return super.perdido() || !Arrays.stream(this.caballos).allMatch(Criatura::viva);
 		}
 
 		@Override
@@ -525,6 +562,7 @@ final class JuguetesGrandes {
 					this.libre(k);
 				}
 				this.zonas[k].discard();
+				this.caballos[k].quitar();
 			}
 			this.nivel.sendParticles(ParticleTypes.POOF, this.p.x, this.p.y - 1, this.p.z, 30, 1.4, 1.2, 1.4, 0.03);
 		}

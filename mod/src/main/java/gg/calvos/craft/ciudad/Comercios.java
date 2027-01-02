@@ -7,6 +7,7 @@ import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.juego.Servicios;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -32,10 +34,6 @@ import org.joml.Vector3f;
 final class Comercios {
 	/** Cada cuántos tics cambia de postura lo que se mueve: entre una y otra, el movimiento lo dibuja el cliente. */
 	private static final int PASO = 40, COMPAS = 10;
-	/** La abeja de la casita: cada cuánto cambia de sitio, cada cuánto bate las alas y en cuántas posturas da la vuelta. */
-	private static final int VUELO = 10, ALETEO = 2, VUELTA = 32;
-	/** Del centro de su cuerpo al lomo, donde nacen las alas. */
-	private static final float LOMO = 1.375F;
 	/** Fuera del local no se ven ni se oyen. */
 	private static final double CERCA = 16;
 	/** Desde donde se ve moverse lo de una tienda. */
@@ -43,6 +41,8 @@ final class Comercios {
 	private static final int ATRIL_SE_VE = 9;
 	private static final double ALTO_ATRIL = 1.75;
 	private static final float LETRA_ATRIL = 0.8F;
+	/** Lo que puede apartarse como mucho, para que se siga viendo de qué atril es. */
+	private static final double SE_APARTA = 1;
 	private static final Brightness CALLE = new Brightness(14, 15), DENTRO = new Brightness(13, 15), PLENA = new Brightness(15, 15);
 	/** La cara de delante de los rótulos con toda la luz, como texto (`con_luz`, en generar_rotulos.py): qué se escribe, lo que mide un punto de su dibujo y dónde cae. */
 	private static final JsonObject LUCES = Boceto.json("rotulos_luz.json");
@@ -51,17 +51,10 @@ final class Comercios {
 	/** La hora del juego en la próxima postura, para las agujas de la Torre del Reloj. */
 	private static long hora;
 
-	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, vuela (da vueltas a un sitio, a `tramo` bloques), alas (las suyas), horas o minutos; @param medio a cuánto de sus pies está el centro */
+	/** @param modo giro (sobre su pie), rueda (sobre su cara), vaiven, tren, horas o minutos; @param medio a cuánto de sus pies está el centro */
 	private record Movil(Vida.Pieza pieza, String modo, float giro, float escala, float tramo, float medio, double lejos) implements Mueve {
 		@Override
 		public Transformation forma(int vez) {
-			if (this.modo.equals("vuela")) {
-				return this.vuelo(vez, 1, 1);
-			}
-			if (this.modo.equals("alas")) { // Van por donde va el cuerpo en ese momento, entre una postura y la siguiente.
-				int fin = (vez + 1) * ALETEO, k = (fin - 1) / VUELO;
-				return this.vuelo(k, (fin - k * VUELO) / (float) VUELO, vez % 2 == 0 ? 1 : 0.2F);
-			}
 			Quaternionf q = frente(this.giro);
 			float z = 0;
 			switch (this.modo) {
@@ -76,31 +69,6 @@ final class Comercios {
 			}
 			var donde = frente(this.giro).transform(new Vector3f(0, 0, z));
 			return Adorno.forma(donde.x, donde.y + this.medio, donde.z, q, this.escala);
-		}
-
-		@Override
-		public int paso() {
-			return this.modo.equals("vuela") ? VUELO : this.modo.equals("alas") ? ALETEO : PASO;
-		}
-
-		/** @param cuanto qué parte lleva hecha de la postura anterior a esta; @param alto cuánto se levantan las alas */
-		private Transformation vuelo(int vez, float cuanto, float alto) {
-			Vector3f p = this.lugar(vez - 1).lerp(this.lugar(vez), cuanto);
-			Quaternionf q = rumbo(vez - 1).slerp(rumbo(vez), cuanto);
-			if (this.modo.equals("alas")) { // Al inclinarse el cuerpo, el lomo se va a un lado.
-				p.add(q.transform(new Vector3f(0, LOMO, 0))).sub(0, LOMO, 0);
-			}
-			return Adorno.forma(p.x, p.y + this.medio, p.z, q, this.escala, this.escala * alto, this.escala);
-		}
-
-		private Vector3f lugar(int vez) {
-			double a = Math.floorMod(vez, VUELTA) * Math.TAU / VUELTA;
-			return new Vector3f((float) (this.tramo * Math.sin(a)), (float) (0.7 * Math.sin(4 * a)), (float) (-this.tramo * Math.cos(a)));
-		}
-
-		/** Hacia delante y algo inclinada hacia dentro de la curva. */
-		private static Quaternionf rumbo(int vez) {
-			return frente(Math.floorMod(vez, VUELTA) * 360F / VUELTA + 90).rotateZ((float) Math.toRadians(-10));
 		}
 	}
 
@@ -133,6 +101,7 @@ final class Comercios {
 	}
 
 	private static final List<Mueve> MOVILES = new ArrayList<>();
+	private static final List<Abeja> ABEJAS = new ArrayList<>();
 
 	private Comercios() {
 	}
@@ -153,6 +122,7 @@ final class Comercios {
 	static void preparar(ServerLevel nivel) {
 		mirarHora(nivel);
 		MOVILES.clear();
+		ABEJAS.clear();
 		for (JsonElement e : Boceto.DATOS.getAsJsonArray("figuras")) {
 			figura(nivel, e.getAsJsonObject());
 		}
@@ -162,7 +132,8 @@ final class Comercios {
 
 	/** Lo que pone sobre un atril. Cada letrero es una pieza aparte: así vuelve a salir si se descarga. */
 	private static void atril(ServerLevel nivel, BlockPos p, String texto) {
-		double x = p.getX() + 0.5, y = p.getY() + ALTO_ATRIL, z = p.getZ() + 0.5;
+		Vec3 libre = despegado(nivel, p, Arrays.stream(texto.split("\n")).mapToInt(Globo::medir).max().orElse(0) * 0.0125 * LETRA_ATRIL + 0.2);
+		double x = libre.x, y = p.getY() + ALTO_ATRIL, z = libre.z;
 		Supplier<Globo> crear = () -> Globo.aviso(nivel, texto, LETRA_ATRIL).hasta(ATRIL_SE_VE);
 		Globo g = crear.get();
 		for (int i = 0; i < g.piezas().size(); i++) {
@@ -172,6 +143,25 @@ final class Comercios {
 		if (g.dibujado() != null) {
 			Vida.poner(x, y, z, () -> crear.get().dibujado());
 		}
+	}
+
+	/** Casi todos los atriles están pegados a una pared o a un pilar, y el letrero, al girarse hacia quien mira, se metía en ellos: se aparta lo justo. @param medio la mitad de lo que mide de ancho */
+	private static Vec3 despegado(ServerLevel nivel, BlockPos atril, double medio) {
+		Vec3 centro = new Vec3(atril.getX() + 0.5, 0, atril.getZ() + 0.5), c = centro;
+		for (int vuelta = 0; vuelta < 12; vuelta++) {
+			for (BlockPos q : BlockPos.betweenClosed(atril.offset(-2, 1, -2), atril.offset(2, 2, 2))) {
+				if (!nivel.getBlockState(q).isCollisionShapeFullBlock(nivel, q)) {
+					continue;
+				}
+				Vec3 v = c.subtract(Math.clamp(c.x, q.getX(), q.getX() + 1), 0, Math.clamp(c.z, q.getZ(), q.getZ() + 1));
+				double lejos = v.length();
+				if (lejos > 0 && lejos < medio) {
+					c = c.add(v.scale((medio - lejos) / lejos / 2));
+				}
+			}
+		}
+		Vec3 va = c.subtract(centro);
+		return va.length() > SE_APARTA ? centro.add(va.normalize().scale(SE_APARTA)) : c;
 	}
 
 	/** El rótulo dibujado. El texto que lleva debajo solo lo ve quien juega sin los gráficos del servidor (Vida). */
@@ -243,6 +233,12 @@ final class Comercios {
 			return List.of(haz(nivel, modelo, o, ve));
 		}
 		double x = de(o, "x"), y = de(o, "y"), z = de(o, "z");
+		if (modo.equals("vuela") || modo.equals("alas")) {
+			if (modo.equals("vuela")) { // Las alas van con ella.
+				ABEJAS.add(new Abeja(nivel, x, y, z, de(o, "tramo"), de(o, "lejos"), (float) de(o, "vista")));
+			}
+			return List.of();
+		}
 		float giro = (float) de(o, "giro"), escala = (float) de(o, "e"), vista = (float) de(o, "vista");
 		Vida.Pieza bedrock = enBedrock(nivel, modelo, x, y, z, giro, veBedrock), java;
 		if (modo.isEmpty()) {
@@ -299,6 +295,11 @@ final class Comercios {
 			}
 		}
 		return false;
+	}
+
+	/** Cada tic. */
+	static void volar(int t) {
+		ABEJAS.forEach(a -> a.tick(t));
 	}
 
 	// --- Cada dos tics -------------------------------------------------------------------------------

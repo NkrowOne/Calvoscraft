@@ -167,7 +167,7 @@ final class Vaiven {
 
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
 		String dice = indicacion(v, callado);
-		titulo = acerca(titulo, callado && !fiesta ? 1 : 0, dt, 7);
+		titulo = acerca(titulo, (callado || Solista.presenta()) && !fiesta ? 1 : 0, dt, 7);
 		boolean cambia = !dice.equals(dicho);
 		pista = acerca(pista, dice.isEmpty() || cambia || fiesta ? 0 : 1, dt, 7);
 		if (cambia && (pista < .06F || dicho.isEmpty())) {

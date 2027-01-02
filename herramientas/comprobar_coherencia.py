@@ -203,6 +203,11 @@ ACORDADO = [
     ("bote inicial", "Suerte.java", "BOTE", [2500]),
     ("pase VIP del Party Club Sahur", "Fiesta.java", "PASE", [2500]),
     ("bebida del Party Club Sahur", "Fiesta.java", "BEBIDA", [10]),
+    ("barra del Casino: copa suave", "Barra.java", "SUAVE", [10]),
+    ("barra del Casino: copa fuerte", "Barra.java", "FUERTE", [20]),
+    ("barra del Casino: orujo", "Barra.java", "ORUJO", [30]),
+    ("barra del Casino: tapas", "Barra.java", "TAPA", [10]),
+    ("barra del Casino: aceitunas", "Barra.java", "ACEITUNAS", [5]),
     ("tirada de la rueda", "Suerte.java", "PRECIO_RUEDA", [50]),
     ("juegos, al día", "Marcador.java", "TOPE", [400]),
     ("juegos, ganar una partida", "Juegos.java", "PAGA_GANAR", [100]),
@@ -215,7 +220,7 @@ ACORDADO = [
     ("mochilas, por pasos", "Mochila.java", "PRECIOS", [150, 600, 1500]),
     ("Centinela", "Bases.java", "PRECIO", [1000]),
     ("torreta", "Bases.java", "PRECIO_TORRETA", [400]),
-    ("aparato pirata", "Pirateo.java", "PRECIO", [350]),
+    ("aparato pirata", "Pirateo.java", "PRECIO", [850]),
     ("viaje a la tumba", "ViajeTumba.java", "PRECIO", [100]),
     ("Calvomática", "Calvomatica.java", "PRECIO", [100]),
     ("encargo del día", "Encargos.java", "PAGA", [150]),
@@ -302,6 +307,7 @@ def contadas():
         ("bote", valor("Suerte.java", "BOTE"), "tragaperras", None),
         ("pase VIP", valor("Fiesta.java", "PASE"), "pase-vip", "pase_vip"),
         ("bebida del Party Club Sahur", valor("Fiesta.java", "BEBIDA"), "fiesta", "cocteleria"),
+        ("barra del Casino", [n for c in ("SUAVE", "FUERTE", "ORUJO", "TAPA", "ACEITUNAS") for n in valor("Barra.java", c)], "suerte", "barra_casino"),
         ("recados", valor("Recados.java", "PAGA") + valor("Recados.java", "PAGA_LARGO"), "vecinos", "recados"),
         ("Carnaval, por parte", sorted({e["historia"]["paga"] for f in datos("fiestas")["fiestas"] for e in f["ediciones"] if f["clave"] == "carnaval"}), None, "carnaval"),
         ("lugar descubierto", valor("Descubre.java", "PAGA"), "descubrir", "descubrir"),
@@ -610,7 +616,7 @@ def dibujo():
     if (RAIZ / "herramientas/ciudad/fiesta.py").exists() and "fiesta" not in ciudad:
         aviso("Archivos", "ciudad.json no lleva el Party Club Sahur: ejecuta herramientas/ciudad/ciudad.py y después herramientas/generar_bedrock.py.")
     en_bedrock = datos("bedrock")["obras"]
-    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] != "haz"} - set(en_bedrock))
+    faltan = sorted({q["m"] for q in ciudad["figuras"] if q["modo"] not in ("haz", "vuela", "alas")} - set(en_bedrock))
     if faltan:
         fallo("Bedrock", f"a bedrock.json le faltan figuras de la ciudad y el servidor no arrancaría: {', '.join(faltan[:5])}. Ejecuta herramientas/generar_bedrock.py.")
     vasos = sorted({f"fiesta/{m}" for m in datos("fiesta") if m.startswith("vaso_")} - set(en_bedrock))
@@ -700,10 +706,12 @@ OTRAS_PRUEBAS = [
     ("Novedades", ["python3", "herramientas/comprobar_novedades.py"]),
     ("Economía", ["python3", "herramientas/pruebas/economia.py", "--comprobar"]),
     ("Iconos de las esculturas", ["python3", "herramientas/generar_iconos_objeto.py", "--mirar"]),
+    ("Postura de los objetos que se exponen", ["python3", "herramientas/esculpir_expositor.py", "--comprobar"]),
     ("Letras con la moneda", ["python3", "herramientas/generar_precios.py", "--comprobar"]),
     ("Tragaperras y rueda", ["python3", "herramientas/pruebas/suerte.py"]),
     ("Máquinas nuevas del casino", ["python3", "herramientas/pruebas/casino_maquinas.py"]),
     ("Grosor de letras y figuras", ["python3", "herramientas/comprobar_grosor.py"]),
+    ("Marchas de las criaturas", ["python3", "herramientas/mezclas.py"]),
     ("Paquete de Bedrock", ["python3", "despliegue/comprobar_bedrock.py"]),
     ("Web y guía", ["npm", "--prefix", "web", "test", "--silent"]),
 ]

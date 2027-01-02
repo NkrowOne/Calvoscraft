@@ -4,8 +4,10 @@ import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.Lugares;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
@@ -62,6 +64,8 @@ public final class Prueba {
 	}
 
 	private static final Map<UUID, Prestado> EN_MARCHA = new HashMap<>();
+	/** Los que ya se le han ofrecido en el chat desde que entró en la tienda: con una vez basta, aunque pruebe diez veces el mismo. */
+	private static final Map<UUID, Set<String>> OFRECIDOS = new HashMap<>();
 
 	private Prueba() {
 	}
@@ -181,7 +185,7 @@ public final class Prueba {
 		if (hueco < 0) {
 			return "Deja libre un hueco de la barra de objetos para " + (p.prueba() ? "probarlo." : "llevarlo.");
 		}
-		ItemStack prestado = Feria.objeto(p.objeto);
+		ItemStack prestado = Feria.objeto(p.objeto, j);
 		CustomData.update(DataComponents.CUSTOM_DATA, prestado, t -> t.putString(SELLO, p.sello));
 		// Con un nombre puesto a mano, el libro de recetas no lo gasta como si fuera papel.
 		prestado.set(DataComponents.CUSTOM_NAME, Texto.de(p.objeto.rareza().color + p.objeto.nombre() + (p.prueba() ? " &7(prueba)" : " &7(préstamo)")).withStyle(s -> s.withItalic(false)));
@@ -211,9 +215,13 @@ public final class Prueba {
 			return;
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4F, 0.8F);
+		String dice = "&fPrueba terminada: has devuelto el instrumento.";
+		if (Feria.tiene(j.getUUID(), p.objeto) || !OFRECIDOS.computeIfAbsent(j.getUUID(), k -> new HashSet<>()).add(p.objeto.clave())) {
+			j.sendSystemMessage(Texto.de(dice), true);
+			return;
+		}
 		j.sendSystemMessage(Texto.de(""), true);
-		var t = Texto.aviso("&fPrueba terminada: has devuelto el instrumento. ");
-		j.sendSystemMessage(Feria.tiene(j.getUUID(), p.objeto) ? t : t.append(Texto.boton("&a[" + p.objeto.nombre() + ": ¤" + Texto.numero(Bazar.precioPara(j.getUUID(), p.objeto.clave())) + "]", "/instrumentos ver " + p.objeto.clave(), "&7Haz clic para verlo en la tienda")));
+		j.sendSystemMessage(Texto.aviso(dice + " ").append(Texto.boton("&a[" + p.objeto.nombre() + ": ¤" + Texto.numero(Bazar.precioPara(j.getUUID(), p.objeto.clave())) + "]", "/instrumentos ver " + p.objeto.clave(), "&7Haz clic para verlo en la tienda")));
 	}
 
 	/** Quita de su inventario, del cursor y de las casillas de fabricar los que lleve. */
@@ -280,6 +288,10 @@ public final class Prueba {
 			}
 		}
 		if (ahora % REPASO == 0) {
+			OFRECIDOS.keySet().removeIf(id -> {
+				ServerPlayer j = s.getPlayerList().getPlayer(id);
+				return j == null || !activa(j) && !dentro(j);
+			});
 			for (ServerPlayer j : List.copyOf(s.getPlayerList().getPlayers())) {
 				if (!activa(j) && j.getInventory().contains(Prueba::es)) {
 					retirar(j);

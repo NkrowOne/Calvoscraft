@@ -9,6 +9,8 @@ from generar_menu_ivy import ALTO, ANCHO, AZUL, AZUL2, BLANCO, BRONCE, CLARO, E,
 
 #: El color del baúl, como el de la parcela (ver tenir en puesto.py).
 MORADO = (268, 0.85)
+#: Los botones que no son el principal, del color del menú, como los de Pie.claro.
+FILO, CUERPO, SOMBRA = (144, 93, 207), ((107, 69, 154), (79, 51, 114)), (35, 23, 50)
 #: Dónde empieza y cuánto mide cada botón, si va por páginas. El hueco de la que falta es para «Ampliar».
 PAGINAS = ((5, 37), (43.5, 35), (80, 35))
 AMPLIAR, GUARDAR = (5, 110), (117, 54)
@@ -59,9 +61,10 @@ def botones(filas, paginas, elegida=0):
         l.texto(t, x + w / 2, y + 9, 6.6, TINTA, "ms")
 
     def otro(x, w, t):
-        l.caja(x, y, w, 13.4, 6, (92, 132, 200))
-        l.caja(x + 0.7, y + 0.7, w - 1.4, 12, 5.3, tono((44, 74, 132), (30, 52, 98), y, y + 14))
-        l.texto(t, x + w / 2, y + 9, 6.6, (205, 219, 244), "ms")
+        l.caja(x, y + 1, w, 13.4, 6, SOMBRA)
+        l.caja(x, y, w, 13.4, 6, FILO)
+        l.caja(x + 0.8, y + 0.8, w - 1.6, 11.8, 5.2, tono(*CUERPO, y, y + 14))
+        l.texto(t, x + w / 2, y + 9, 6.6, BLANCO, "ms")
 
     if paginas == 1:
         dorado(*AMPLIAR, "Ampliar el baúl")
@@ -70,11 +73,8 @@ def botones(filas, paginas, elegida=0):
             otro(x, w, "Ampliar")
         else:
             (dorado if p == elegida else otro)(x, w, f"Página {p + 1}")
-    x, w = GUARDAR
-    l.caja(x, y + 1, w, 13.4, 6, (36, 104, 60))
-    l.caja(x, y, w, 13.4, 6, tono((132, 222, 158), (74, 172, 104), y, y + 14))
-    l.texto("Guardar todo", x + w / 2, y + 9, 6.6, (10, 44, 24), "ms")
-    return tenir(l.lista(), *MORADO)
+    otro(*GUARDAR, "Guardar todo")
+    return l.lista()
 
 
 def main():

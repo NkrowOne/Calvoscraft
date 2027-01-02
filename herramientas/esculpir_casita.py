@@ -4,7 +4,7 @@
   python3 esculpir_casita.py [piezas sueltas] [--fotos carpeta]
 
 Miran hacia z negativa. Aquí se mide en bloques: `Pieza` los pasa a las unidades del modelo según su escala, la misma que lleva en casita.py.
-Son piezas quietas, menos la abeja y sus alas, que mueve Comercios.java (modos «vuela» y «alas»).
+Son piezas quietas. La abeja es una criatura con esqueleto: aquí está su escultura, y criaturas/abeja.py la parte en piezas y la mueve.
 """
 import math
 import re
@@ -311,34 +311,39 @@ def lana(c, k):
     return dict(c=c, dibujo=pinta, hueco=0.55)
 
 
-def abeja():
-    """Como la del juego: cuerpo a rayas, antenas, aguijón y patitas. Las alas van aparte, porque se mueven. y = 0, la panza."""
+def abeja(que=("cuerpo", "antena-1", "antena1", "patas-1", "patas0", "patas1")):
+    """Como la del juego: cuerpo a rayas, antenas, aguijón y patitas. Las alas van aparte, porque se mueven. y = 0, la panza.
+    @param que los trozos que se esculpen: suelto, cada uno es el de criaturas/abeja.py"""
     e, pal = Pieza((-6, -2.2, -12.2), (6, 12.2, 9.4), MODELOS["abeja"][0] / ABEJA, 4), base()
     pal |= {n: lana(c, e.k) for n, c in LANA.items()}
-    X, Y, Z = 5.5, 11, 8
-    e.pon(e.caja(-X, 0, -Z, X, Y, Z), "amarilla")
-    for z0, z1 in ((0.5, 2), (3.5, 5), (6.5, 8)):
-        e.tinta(e.caja(-9, -1, z0, 9, 12, z1), "parda")
-    e.tinta(e.caja(-9, -1, -9, 9, 1, -1), "miel")
     pal["antena"] = lana((84, 52, 40), e.k)
+    X, Y, Z = 5.5, 11, 8
+    if "cuerpo" in que:
+        e.pon(e.caja(-X, 0, -Z, X, Y, Z), "amarilla")
+        for z0, z1 in ((0.5, 2), (3.5, 5), (6.5, 8)):
+            e.tinta(e.caja(-9, -1, z0, 9, 12, z1), "parda")
+        e.tinta(e.caja(-9, -1, -9, 9, 1, -1), "miel")
+        e.pon(e.caja(-0.5, 4.5, 8, 0.5, 5.5, 9.25), "antena")  # el aguijón
     for s in (-1, 1):
-        c = lambda x0, y0, x1, y1, n: e.tinta(e.caja(*sorted((s * x0, s * x1))[:1], y0, -9, sorted((s * x0, s * x1))[1], y1, -Z + 1), n)
-        c(3.5, 1, 6, 4, "negra")
-        c(4.5, 2, 6, 3, "roja")
-        c(3.5, 1, 4.5, 2, "roja")
-        c(3.5, 3, 4.5, 4, "cielo")
-        # Antenas.
-        e.pon(e.caja(min(s * 1.5, s * 2.5), 10, -10, max(s * 1.5, s * 2.5), 11, -8), "miel")
-        e.pon(e.caja(min(s * 1.5, s * 2.5), 11, -12, max(s * 1.5, s * 2.5), 12, -9.5), "antena")
-        for z in (-4.5, 0, 4.5):  # patitas, recogidas hacia atrás
-            e.pon(e.caja(min(s * 2, s * 3), -1.25, z - 0.5, max(s * 2, s * 3), 0, z + 0.5), "antena")
-            e.pon(e.caja(min(s * 2, s * 3), -2, z, max(s * 2, s * 3), -1, z + 1), "antena")
-    e.pon(e.caja(-0.5, 4.5, 8, 0.5, 5.5, 9.25), "antena")  # el aguijón
+        if "cuerpo" in que:
+            c = lambda x0, y0, x1, y1, n: e.tinta(e.caja(*sorted((s * x0, s * x1))[:1], y0, -9, sorted((s * x0, s * x1))[1], y1, -Z + 1), n)
+            c(3.5, 1, 6, 4, "negra")
+            c(4.5, 2, 6, 3, "roja")
+            c(3.5, 1, 4.5, 2, "roja")
+            c(3.5, 3, 4.5, 4, "cielo")
+        if f"antena{s}" in que:
+            e.pon(e.caja(min(s * 1.5, s * 2.5), 10, -10, max(s * 1.5, s * 2.5), 11, -8), "miel")
+            e.pon(e.caja(min(s * 1.5, s * 2.5), 11, -12, max(s * 1.5, s * 2.5), 12, -9.5), "antena")
+        for i in (-1, 0, 1):  # patitas, recogidas hacia atrás
+            if f"patas{i}" in que:
+                z = 4.5 * i
+                e.pon(e.caja(min(s * 2, s * 3), -1.25, z - 0.5, max(s * 2, s * 3), 0, z + 0.5), "antena")
+                e.pon(e.caja(min(s * 2, s * 3), -2, z, max(s * 2, s * 3), -1, z + 1), "antena")
     return e, pal
 
 
-def alas_cristal():
-    """Las dos alas. El centro del modelo está donde nacen: Comercios.java las bate aplastándolas hacia ahí."""
+def alas_cristal(cuales=(-1, 1)):
+    """Las dos alas, o una. El centro del modelo está donde nacen."""
     e, pal = Pieza((-11, -0.6, -4.2), (11, 4.8, 4.2), MODELOS["alas_cristal"][0] / ABEJA, 4), base()
 
     def pinta(x, y, z, g):
@@ -347,13 +352,13 @@ def alas_cristal():
         return np.where(borde < 0.13, 1.0, 0.86)
 
     pal["ala"] = dict(c=(226, 226, 232), dibujo=pinta, alfa=150, hueco=0.1)
-    for s in (-1, 1):
+    for s in cuales:
         for x0, x1, y0, m in ((1, 3.5, 0, 2), (3.5, 6.5, 1.2, 3.5), (6.5, 9, 2.4, 3.5), (9, 10.5, 3.6, 2.5)):
             e.pon(e.caja(min(s * x0, s * x1), y0, -m, max(s * x0, s * x1), y0 + 1, m), "ala")
     return e, pal
 
 
-PIEZAS = {f.__name__: f for f in (frutos, cajon, frente, lado, buhardilla, gigante, monton, abeja, alas_cristal)}
+PIEZAS = {f.__name__: f for f in (frutos, cajon, frente, lado, buhardilla, gigante, monton)}
 
 
 def main():
@@ -362,7 +367,7 @@ def main():
     for n in pedidas:
         e, pal = PIEZAS[n]()
         e.tallar(pal)
-        caras, lado = e.escribir(f"casita/{n}", (0, MODELOS[n][1] / (ABEJA if n in ("abeja", "alas_cristal") else 1) * e.k, 0))
+        caras, lado = e.escribir(f"casita/{n}", (0, MODELOS[n][1] * e.k, 0))
         print(n, "caras", caras, "dibujo", lado, flush=True)
         if fotos:
             for g in (20, -35):

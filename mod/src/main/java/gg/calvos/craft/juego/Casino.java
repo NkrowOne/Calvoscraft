@@ -22,11 +22,11 @@ import net.minecraft.world.phys.Vec3;
  * Dónde está cada cosa lo decide herramientas/ciudad/casino.py y se lee de «casino» en ciudad.json. El cobro y el pago, siempre por {@link Caja}.
  */
 public final class Casino {
-	/** Por dónde caen los juegos, para no mirar cada clic del servidor: las dos alas, la rotonda y la pista. */
-	private static final int OESTE = -42, ESTE = 78, NORTE = 386, SUR = 415;
+	/** Por dónde caen los juegos, para no mirar cada clic del servidor: las dos alas, la rotonda, el salón del jardín y la pista. */
+	private static final int OESTE = -57, ESTE = 78, NORTE = 386, SUR = 415;
 
 	/** Lo que hace un clic en ese bloque, o null si no es del juego. */
-	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Veintiuna::en, MesaRuleta::en, CarreraCerdos::en, Maquinas::en);
+	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Veintiuna::en, MesaRuleta::en, CarreraCerdos::en, Maquinas::en, Barra::en);
 	private static final List<Consumer<MinecraftServer>> TICS = List.of(Veintiuna::tick, MesaRuleta::tick, CarreraCerdos::tick, Maquinas::tick);
 	/** Lo que tiene que valer un premio para anunciarlo a todo el servidor. */
 	private static final int ANUNCIA = 1500;
@@ -47,6 +47,11 @@ public final class Casino {
 		return null;
 	}
 
+	/** Si está en el Casino: en cualquiera de sus plantas o en el jardín de las carreras. */
+	static boolean dentro(ServerPlayer j) {
+		return Proteccion.ciudad(j) && j.getX() >= OESTE && j.getX() <= ESTE + 1 && j.getZ() >= NORTE && j.getZ() <= SUR + 1;
+	}
+
 	static void tick(MinecraftServer s) {
 		TICS.forEach(t -> t.accept(s));
 		GranPremio.tick();
@@ -65,22 +70,22 @@ public final class Casino {
 	 * @param ganado lo que gana, sin contar su apuesta
 	 * @param donde encima de qué se celebra
 	 */
-	public static void premio(UUID quien, String juego, int ganado, Vec3 donde) {
-		celebrar(Ganadores.anotar(quien, juego, null, 0, "¤" + Texto.numero(ganado), ganado), null, donde, true);
+	public static void premio(UUID quien, String juego, int ganado, Vec3 donde, float rumbo) {
+		celebrar(Ganadores.anotar(quien, juego, null, 0, "¤" + Texto.numero(ganado), ganado), null, donde, rumbo, true);
 	}
 
 	/** Un premio que no son monedas. @param premio cómo se lee: «4 lingotes de netherita» @param valor lo que valdría en monedas, para compararlo con los demás */
-	public static void premio(UUID quien, String juego, Item objeto, int cuantos, String premio, int valor, Vec3 donde) {
-		celebrar(Ganadores.anotar(quien, juego, objeto, cuantos, premio, valor), objeto, donde, true);
+	public static void premio(UUID quien, String juego, Item objeto, int cuantos, String premio, int valor, Vec3 donde, float rumbo) {
+		celebrar(Ganadores.anotar(quien, juego, objeto, cuantos, premio, valor), objeto, donde, rumbo, true);
 	}
 
 	/** @param entero con la fanfarria y el anuncio; false si el juego ya tiene los suyos */
-	static void celebrar(Ganadores.Ganado g, Item objeto, Vec3 donde, boolean entero) {
+	static void celebrar(Ganadores.Ganado g, Item objeto, Vec3 donde, float rumbo, boolean entero) {
 		if (g == null) {
 			return;
 		}
 		boolean mayor = g.valor() >= ANUNCIA;
-		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.corto(GranPremio.ANCHO), objeto, mayor, entero, donde);
+		GranPremio.celebrar(g.quien(), g.nombre(), g.cara(), g.corto(GranPremio.ANCHO), objeto, mayor, entero, donde, rumbo);
 		if (mayor && entero) {
 			for (ServerPlayer j : CalvosCraft.servidor().getPlayerList().getPlayers()) {
 				if (Sesion.iniciada(j) && (j.getUUID().equals(g.quien()) || Notificaciones.quiere(j, Notificaciones.Tipo.JUGADORES))) {

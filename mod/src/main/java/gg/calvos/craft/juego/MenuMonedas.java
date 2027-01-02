@@ -105,7 +105,7 @@ final class MenuMonedas extends Compras {
 	}
 
 	private void premios() {
-		MenuColeccion.obra(this.jugador, this.obra, null, true);
+		MenuColeccion.obra(this.jugador, this.obra, null);
 	}
 
 	/** Se lee detrás del nombre de la obra. */
@@ -125,6 +125,11 @@ final class MenuMonedas extends Compras {
 
 	private static String arte(String clave, int cual, int estado) {
 		return LAMINA.datos.getAsJsonArray(clave).get(cual).getAsJsonArray().get(estado).getAsString();
+	}
+
+	@Override
+	protected int tono() {
+		return Titulos.color("estatuas");
 	}
 
 	@Override
@@ -233,6 +238,6 @@ final class MenuMonedas extends Compras {
 			}, 5 + 56.5 * i, 140.4, 53, 14);
 		}
 		this.boton(this.entero() ? 50 : 31, this.entero() ? 4 : 1, 1, icono(Items.CHEST, "&eMis premios", "&7Los que consigues al aportar", "&f" + this.conseguidos()), q -> this.premios(), 92, 105.4, 75.5, 15.4);
-		this.abajo(x -> this.irse(MenuMonedas::abrir), this::orden);
+		this.abajo(this::orden);
 	}
 }

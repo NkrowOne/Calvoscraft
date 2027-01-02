@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
@@ -56,6 +57,8 @@ abstract class Botonera extends ChestMenu {
 
 	protected final Map<Integer, Consumer<ServerPlayer>> acciones = new HashMap<>();
 	protected final ServerPlayer jugador;
+	/** De dónde viene este menú: su botón de salir vuelve allí ({@link #salir}). */
+	protected final Camino.Paso suPaso;
 	private final Vec3 sitio;
 	protected boolean dibujado;
 	/** Quien juega en Bedrock no ve un cofre: ve una lista de botones ({@link Formularios}). */
@@ -74,6 +77,7 @@ abstract class Botonera extends ChestMenu {
 	Botonera(int id, Inventory inventario, ServerPlayer j) {
 		super(MenuType.GENERIC_9x6, id, inventario, new SimpleContainer(HUECOS), 6);
 		this.jugador = j;
+		this.suPaso = Camino.menu(j, this.getClass().getName(), q -> this.reabrir());
 		this.sitio = j.position();
 		this.tactil = Formularios.usa(j);
 	}
@@ -83,7 +87,18 @@ abstract class Botonera extends ChestMenu {
 		if (Formularios.usa(j) && menu.createMenu(0, j.getInventory(), j) instanceof Botonera b) {
 			b.enviar(frase);
 		} else {
+			relevar(j);
 			j.openMenu(menu);
+		}
+	}
+
+	/** Quita el que tenga abierto sin decírselo a su juego: otro menú ocupa enseguida su sitio, y así el ratón no salta al centro. */
+	private static void relevar(ServerPlayer j) {
+		if (j.containerMenu instanceof Botonera b) {
+			b.contestado = -1000;
+		}
+		if (j.containerMenu != j.inventoryMenu) {
+			j.doCloseContainer();
 		}
 	}
 
@@ -121,6 +136,11 @@ abstract class Botonera extends ChestMenu {
 	/** Si el dibujo ocupa el panel entero: hay sitio para la ficha y el pie va abajo del todo. En Bedrock y sin los gráficos del servidor, todo cabe en el cofre. */
 	protected final boolean entero() {
 		return this.dibujado && !this.tactil && this.abajo != null;
+	}
+
+	/** El de su cabecera: del mismo color van los botones del pie que no son el principal. */
+	protected int tono() {
+		return MenuMisiones.AZUL;
 	}
 
 	/** La primera casilla de los botones del pie. */
@@ -184,8 +204,18 @@ abstract class Botonera extends ChestMenu {
 	}
 
 	private void enviar(String frase) {
+		Formularios.de(this.suPaso, () -> this.listar(frase));
+	}
+
+	private void listar(String frase) {
 		Aspecto a = this.aspecto(frase);
 		if (a != null) {
+			if (this.vuelve()) {
+				a.volver(() -> {
+					this.sonar();
+					this.salir();
+				});
+			}
 			a.mandar(() -> this.stillValid(this.jugador), this::alCerrar);
 			return;
 		}
@@ -217,9 +247,17 @@ abstract class Botonera extends ChestMenu {
 				botones.add(b);
 			}
 		}
+		if (this.vuelve() && ultimos.stream().noneMatch(b -> SALEN.contains(Formularios.sinColor(b.texto())))) {
+			ultimos.add(Formularios.boton(this.jugador, this.iconoSalir(), "ui/calvos/icono_volver", () -> {
+				this.sonar();
+				this.salir();
+			}));
+		}
 		botones.addAll(ultimos);
 		Formularios.lista(this.jugador, this.figura(), this.retrato(), this.titulo(frase), texto + "\n", botones, () -> this.stillValid(this.jugador), this::alCerrar);
 	}
+
+	private static final List<String> SALEN = List.of("Volver", "Cerrar");
 
 	/** Pone los botones según cómo estén las cosas ahora. */
 	protected abstract void rellenar();
@@ -442,6 +480,71 @@ abstract class Botonera extends ChestMenu {
 		}
 	}
 
+	// --- Salir -------------------------------------------------------------------------------------------------
+
+	/** Un paso atrás dentro del mismo menú, o null si se ve lo primero que se abrió. */
+	protected Runnable atras() {
+		return null;
+	}
+
+	protected final boolean vuelve() {
+		return this.suPaso.vuelve() || this.atras() != null;
+	}
+
+	/** El botón de la izquierda del pie: un paso atrás y, desde lo primero, a la ventana desde la que se abrió el menú. Si se abrió desde el juego, lo cierra. */
+	protected final void salir() {
+		Runnable atras = this.atras();
+		if (atras != null) {
+			atras.run();
+		} else if (!Camino.volver(this.jugador, this.suPaso)) {
+			this.cerrar();
+		}
+	}
+
+	/** Lo que dice ese botón. */
+	protected final String rotuloSalir() {
+		return this.vuelve() ? "Volver" : "Cerrar";
+	}
+
+	/** Su objeto, para {@link #boton}. */
+	protected final ItemStack iconoSalir() {
+		return icono(Items.ARROW, "&f" + this.rotuloSalir());
+	}
+
+	/** Su dibujo, abajo a la izquierda y del color del menú. */
+	protected final MutableComponent pieSalir() {
+		return Pie.salir(this.entero(), this.vuelve(), this.tono());
+	}
+
+	/** Olvida el primer clic de algo que pide dos: si se vuelve al menú más tarde, hay que empezar otra vez. */
+	protected void soltar() {
+	}
+
+	/** Se ha vuelto a él desde una ventana que abrió: se enseña como estaba, con lo que haya cambiado mientras tanto. */
+	private void reabrir() {
+		if (!this.stillValid(this.jugador)) {
+			this.cerrar();
+			return;
+		}
+		this.soltar();
+		this.colocar();
+		if (this.tactil) {
+			this.enviar("");
+			return;
+		}
+		relevar(this.jugador);
+		this.jugador.connection.send(new ClientboundOpenScreenPacket(this.containerId, this.getType(), this.titulo(this.alVolver())));
+		this.jugador.containerMenu = this;
+		this.repasado = false;
+		this.sendAllDataToRemote();
+		this.contestado = CalvosCraft.servidor().getTickCount();
+	}
+
+	/** Lo que se lee arriba al volver a él. */
+	protected String alVolver() {
+		return "";
+	}
+
 	protected final void irse(Consumer<ServerPlayer> accion) {
 		this.cerrar();
 		accion.accept(this.jugador);
@@ -506,7 +609,7 @@ abstract class Botonera extends ChestMenu {
 		Consumer<ServerPlayer> accion = hueco >= HUECOS && this.abajo == null ? this.propio(hueco) : this.acciones.get(hueco);
 		if (accion != null && tipo == ContainerInput.PICKUP && this.toca()) {
 			this.sonar();
-			accion.accept(this.jugador);
+			Camino.en(this.jugador, this.suPaso, () -> accion.accept(this.jugador));
 		} else {
 			this.sendAllDataToRemote();
 		}
