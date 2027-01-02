@@ -20,8 +20,9 @@ public final class Criatura {
 	/** Todas, para que Bedrock las conozca: su archivo en calvoscraft/esqueletos, que es también su entidad en el paquete, y lo que se gradúa en cada una. */
 	public static final Map<String, List<String>> TODAS = Map.ofEntries(
 		Map.entry("cerdo1", CERDO), Map.entry("cerdo2", CERDO), Map.entry("cerdo3", CERDO), Map.entry("cerdo4", CERDO), Map.entry("cerdo5", CERDO), Map.entry("cerdo6", CERDO),
-		Map.entry("tejedora", NADA), Map.entry("jabali", NADA), Map.entry("penasco", NADA), Map.entry("rey_creeper", List.of("hincha")), Map.entry("nube", NADA), Map.entry("abeja", NADA), Map.entry("buho", NADA),
-		Map.entry("casero", NADA), Map.entry("presidenta", NADA), Map.entry("portero", NADA), Map.entry("capitan", NADA));
+		Map.entry("tejedora", NADA), Map.entry("jabali", NADA), Map.entry("penasco", NADA), Map.entry("rey_creeper", List.of("hincha")), Map.entry("nube", NADA), Map.entry("abeja", NADA),
+		Map.entry("casero", NADA), Map.entry("presidenta", NADA), Map.entry("portero", NADA), Map.entry("capitan", NADA),
+		Map.entry("caballo0", NADA), Map.entry("caballo1", NADA), Map.entry("caballo2", NADA), Map.entry("caballo3", NADA), Map.entry("dragon_papel", NADA));
 	private static final Predicate<ServerPlayer> JAVA = j -> !Adorno.esBedrock(j);
 	/** Cada cuántos tics se nota otro golpe. */
 	private static final int ENCAJA = 6;
@@ -29,7 +30,7 @@ public final class Criatura {
 	private static final float CUELLO = 70;
 
 	private final Animada cuerpo;
-	/** Nula si en Java los golpes los recibe otra entidad. */
+	/** Nula si no se la toca o si en Java los golpes los recibe otra entidad. */
 	private final Adorno.Zona zona;
 	private final FigurasBedrock.Persona deBedrock;
 	private double x, y, z;
@@ -37,10 +38,12 @@ public final class Criatura {
 	private String haciendo;
 	private int t, vez, golpes, encajo = -ENCAJA, acaba = -1;
 
-	/** @param etiqueta la que llevan los sitios donde se la toca @param giro en grados, como el de un jugador */
+	/** @param etiqueta la que llevan los sitios donde se la toca, o nula si no se la puede tocar @param giro en grados, como el de un jugador */
 	public Criatura(ServerLevel nivel, String figura, String etiqueta, double x, double y, double z, float giro) {
-		this(nivel, figura, new FigurasBedrock.Persona(nivel, figura), etiqueta, JAVA, x, y, z, giro);
-		this.deBedrock.addTag(etiqueta);
+		this(nivel, figura, new FigurasBedrock.Persona(nivel, figura), etiqueta, etiqueta == null ? Adorno::conGraficos : JAVA, x, y, z, giro);
+		if (etiqueta != null) {
+			this.deBedrock.addTag(etiqueta);
+		}
 	}
 
 	/** La figura de una criatura del juego, que no se ve. En Bedrock, los golpes que recibe son para ella. */
@@ -95,6 +98,11 @@ public final class Criatura {
 		return this.deBedrock;
 	}
 
+	/** Donde se monta quien la ve en Java: en su origen, que es a donde la lleva {@link #llevar}. */
+	public Entity silla() {
+		return this.primera();
+	}
+
 	public Esqueleto esqueleto() {
 		return this.cuerpo.esqueleto();
 	}
@@ -126,13 +134,22 @@ public final class Criatura {
 	}
 
 	/** Si sigue entera: al quedarse su zona sin jugadores, se quita sola. */
-	boolean viva() {
+	public boolean viva() {
 		return !this.deBedrock.isRemoved() && !this.primera().isRemoved();
 	}
 
 	/** @param tramos hasta dónde se ve, de 64 bloques cada uno */
 	public Criatura lejos(float tramos) {
 		this.cuerpo.entidades().forEach(e -> ((Adorno.Figura) e).setViewRange(tramos));
+		return this;
+	}
+
+	/** Se dibuja aunque su origen no caiga en la pantalla: para las que no lo tienen en los pies, porque el juego solo cuenta lo que hay por encima de él. */
+	public Criatura entera() {
+		this.cuerpo.entidades().forEach(e -> {
+			((Adorno.Figura) e).setWidth(0);
+			((Adorno.Figura) e).setHeight(0);
+		});
 		return this;
 	}
 

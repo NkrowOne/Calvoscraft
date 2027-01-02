@@ -42,6 +42,7 @@ import generar_postes
 import generar_tarjetas
 import iconos_bedrock
 import ver_bedrock
+from criaturas import puesta
 from generar_ivy import cara as cara_ivy
 from plano_ciudad import BARRIOS
 from plano_ciudad import datos as datos_ciudad
@@ -920,7 +921,9 @@ def gorros():
         posturas[f"animation.calvoscraft.{n}.primera"] = {"loop": True, "bones": en_primera(todos, ver["firstperson_righthand"], m.split("/")[-1], not arma and "pizza" not in m, m.split("/")[-1] in BASES_ARMA)}
         guardar(BEDROCK / f"animations/gorro/{n}.animation.json", {"format_version": "1.8.0", "animations": posturas})
         cuelga = COLGADOS.get(m.split("/")[-1]) if arma else None
-        if cuelga:
+        if cuelga and m.split("/")[-1] in puesta.PUESTAS:
+            puesta.colgar(n, m.split("/")[-1])
+        elif cuelga:
             x, y, z, vuelta, ladea, escala = cuelga
             guardar(BEDROCK / f"animations/gorro/{n}_puesta.animation.json", {"format_version": "1.8.0", "animations": {f"animation.calvoscraft.{n}.espalda": {"loop": True, "bones": {
                 "gorro": {"position": [x, r(16 - y), z]}, "x": {"scale": escala}, "y": {"rotation": [0, 180 + vuelta, 0]}, "z": {"rotation": [0, 0, ladea]}}}}})
@@ -928,6 +931,7 @@ def gorros():
                 "identifier": f"calvoscraft:{n}_puesta", "materials": MATERIALES, "textures": {"default": f"textures/entity/gorro/{n}", **BRILLO},
                 "geometry": {"default": f"geometry.calvoscraft.gorro.{n}"}, "animations": {"espalda": f"animation.calvoscraft.{n}.espalda"},
                 "scripts": {"animate": ["espalda"]}, "render_controllers": ["controller.render.item_default"]}}})
+        if cuelga:
             definiciones.append({"type": "definition", "model": f"calvoscraft:arma/puesta/{m.split('/')[-1]}", "bedrock_identifier": f"calvoscraft:{n}_puesta", "bedrock_options": {"icon": f"calvoscraft_{n}"},
                                  "components": {"minecraft:max_stack_size": 1, "minecraft:equippable": {"slot": "chest"}}})
         # Un aspecto se ve en objetos distintos (una espada de hierro, otra de diamante…), y cada uno es otro objeto de Bedrock con el mismo dibujo.

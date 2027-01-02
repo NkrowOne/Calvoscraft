@@ -119,6 +119,7 @@ import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EsqueletoPayload;
 import gg.calvos.craft.red.CuentasFloodgate;
+import gg.calvos.craft.red.GestoPuestoPayload;
 import gg.calvos.craft.red.GestosPayload;
 import gg.calvos.craft.red.LauncherAccion;
 import gg.calvos.craft.red.LauncherAuthPayload;
@@ -182,6 +183,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(AmigosPayload.TYPE, AmigosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LugaresPayload.TYPE, LugaresPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(EspaldaPayload.TYPE, EspaldaPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(GestoPuestoPayload.TYPE, GestoPuestoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(LuzPropia.TYPE, LuzPropia.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(GestosPayload.TYPE, GestosPayload.STREAM_CODEC);
