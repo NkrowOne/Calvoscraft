@@ -14,7 +14,7 @@
   "iris.keybind.shaderPackSelection": "Abrir la lista de shaders",
   "iris.keybind.wireframe": "Malla (solo un jugador)",
   "iris.keybind.toggleShaders": "Activar los shaders",
-  "key.category.iris.keybinds": "Iris",
+  "key.category.iris.keybinds": "Shaders",
   "iris.shaders.reloaded.failure": "No se han podido recargar los shaders. Motivo: %s",
   "iris.shaders.toggled.failure": "No se han podido activar ni desactivar los shaders. Motivo: %s",
   "iris.sodium.failure.title": "Iris no se ha podido cargar",

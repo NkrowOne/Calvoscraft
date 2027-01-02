@@ -172,8 +172,8 @@ final class MapaYVoz extends AjustesDelJuego.Apartado {
 	private static final class Panel {
 		static List<Pieza> piezas() {
 			return List.of(
-				siNo("Nombre del bloque que miras", "Se lee en la parte de arriba de la pantalla.", () -> seVe() && g().getDisplayBlocks(), v -> pon(v, seVe() && g().getDisplayEntities())),
-				siNo("Nombre y vida de la criatura que miras", "Se leen en la parte de arriba de la pantalla.", () -> seVe() && g().getDisplayEntities(), v -> pon(seVe() && g().getDisplayBlocks(), v))
+				siNo("Nombre del bloque que miras", "Se lee arriba, en el centro. En las calles de la ciudad, solo si te agachas.", () -> seVe() && g().getDisplayBlocks(), v -> pon(v, seVe() && g().getDisplayEntities())),
+				siNo("Nombre y vida de la criatura que miras", "Se leen arriba, en el centro.", () -> seVe() && g().getDisplayEntities(), v -> pon(seVe() && g().getDisplayBlocks(), v))
 			);
 		}
 

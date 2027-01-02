@@ -351,9 +351,14 @@ final class AjustesDelJuego {
 			return por.entrySet().stream().sorted(Comparator.comparingInt(e -> puesto(e.getKey()))).map(e -> new Grupo(e.getKey().label(), null, e.getValue(), 0)).toList();
 		}
 
+		/** Las de depuración solo responden con F3 pulsada: su letra queda libre para otra cosa. */
+		private static boolean conF3(KeyMapping k) {
+			return k.getCategory() == KeyMapping.Category.DEBUG && !k.getName().equals("key.debug.overlay") && !k.getName().equals("key.debug.modifier");
+		}
+
 		/** Como el juego: dos que vienen de serie con la misma tecla se usan en sitios distintos, y no molestan. */
 		private static String choca(KeyMapping k) {
-			return k.isUnbound() ? "" : Arrays.stream(juego().options.keyMappings).filter(o -> o != k && k.same(o) && !(k.isDefault() && o.isDefault()) && !escondida(o)).map(o -> Component.translatable(o.getName()).getString()).collect(Collectors.joining(", "));
+			return k.isUnbound() ? "" : Arrays.stream(juego().options.keyMappings).filter(o -> o != k && k.same(o) && conF3(k) == conF3(o) && !(k.isDefault() && o.isDefault()) && !escondida(o)).map(o -> Component.translatable(o.getName()).getString()).collect(Collectors.joining(", "));
 		}
 
 		boolean esperando() {

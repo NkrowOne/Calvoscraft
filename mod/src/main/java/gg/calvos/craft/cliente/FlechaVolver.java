@@ -1,6 +1,7 @@
 package gg.calvos.craft.cliente;
 
 import java.util.List;
+import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -17,15 +18,29 @@ public final class FlechaVolver extends AbstractButton {
 		Screen calvoscraft$desde();
 	}
 
-	private static final int LADO = 12;
+	private static final int LADO = 11;
 	/** Las que preguntan algo para entrar en un grupo: con el grupo ya abierto no se vuelve a ellas. */
 	private static final List<String> PREGUNTAN = List.of("JoinGroupScreen", "CreateGroupScreen", "EnterPasswordScreen");
 
+	private final IntSupplier izquierda, arriba;
 	private final Screen desde;
 
-	public FlechaVolver(int x, int y, Screen desde) {
-		super(x, y, LADO, LADO, Component.literal("Volver"));
+	/** @param izquierda la esquina de la ventana, que algunas recolocan después de poner sus botones */
+	public FlechaVolver(IntSupplier izquierda, IntSupplier arriba, Screen desde) {
+		super(0, 0, LADO, LADO, Component.literal("Volver"));
+		this.izquierda = izquierda;
+		this.arriba = arriba;
 		this.desde = desde;
+	}
+
+	@Override
+	public int getX() {
+		return this.izquierda == null ? 0 : this.izquierda.getAsInt() + 4;
+	}
+
+	@Override
+	public int getY() {
+		return this.arriba == null ? 0 : this.arriba.getAsInt() + 3;
 	}
 
 	/** La pantalla a la que regresa una ventana recién creada, o null si se abrió desde el juego. */

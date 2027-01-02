@@ -44,6 +44,9 @@ public final class GestosEnDosClics implements ClientModInitializer {
 
 		static void registrar() {
 			ScreenEvents.AFTER_INIT.register((mc, pantalla, ancho, alto) -> {
+				if (pantalla.getClass() == FullMenuScreen.class) {
+					llamar(pantalla, "Volver");
+				}
 				if (!(pantalla instanceof FastMenuScreen)) {
 					return;
 				}
@@ -54,6 +57,7 @@ public final class GestosEnDosClics implements ClientModInitializer {
 				}
 				ayuda(pantalla, AYUDA);
 				centrar(pantalla, menu);
+				llamar(pantalla, "Cerrar");
 				ScreenMouseEvents.allowMouseClick(pantalla).register((p, clic) -> !abrir(mc, p, menu, clic));
 				ScreenEvents.afterExtract(pantalla).register((p, dibujo, x, y, parte) -> pintar(dibujo, menu, x, y));
 			});
@@ -76,14 +80,28 @@ public final class GestosEnDosClics implements ClientModInitializer {
 
 		/** Emotecraft da las casillas vacías por inútiles: ni se iluminan ni cambia el cursor. */
 		private static void pintar(GuiGraphicsExtractor dibujo, AbstractFastChooseWidget menu, int x, int y) {
+			int numero = 0;
 			for (var casilla : menu.getChooseElements()) {
-				if (casilla.hasEmote() || !(casilla instanceof AbstractWidget w)) {
+				numero++;
+				if (!(casilla instanceof AbstractWidget w)) {
 					continue;
 				}
 				boolean encima = casilla.isMouseOver(x, y);
+				boolean propia = RuedaGestos.esNuestra(w);
+				if (propia) {
+					RuedaGestos.rotulo(dibujo, w, numero, casilla.hasEmote() ? casilla.getEmote().name.getString() : null, encima);
+				}
+				if (casilla.hasEmote()) {
+					continue;
+				}
+				if (encima) {
+					dibujo.requestCursor(CursorTypes.POINTING_HAND);
+				}
+				if (propia) {
+					continue;
+				}
 				if (encima) {
 					dibujo.fill(w.getX() + 1, w.getY() + 1, w.getRight() - 1, w.getBottom() - 1, 0x40FFFFFF);
-					dibujo.requestCursor(CursorTypes.POINTING_HAND);
 				}
 				int cx = w.getX() + w.getWidth() / 2;
 				int cy = w.getY() + w.getHeight() / 2;
@@ -93,6 +111,13 @@ public final class GestosEnDosClics implements ClientModInitializer {
 				dibujo.fill(cx - 1, cy - largo, cx + 1, cy - 1, color);
 				dibujo.fill(cx - 1, cy + 1, cx + 1, cy + largo, color);
 			}
+			RuedaGestos.pagina(dibujo, menu.getX() + menu.getWidth() / 2F, menu.getY() + menu.getHeight() / 2F);
+		}
+
+		/** El botón con el que se dejan: la rueda se abre desde el juego y la lista, desde la rueda. Decía «Cancelar», y no se cancela nada. */
+		private static void llamar(Screen pantalla, String como) {
+			pantalla.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
+				.filter(b -> b.getMessage().equals(CommonComponents.GUI_CANCEL)).forEach(b -> b.setMessage(Component.literal(como)));
 		}
 
 		private static void ayuda(Screen pantalla, Component texto) {
@@ -109,7 +134,7 @@ public final class GestosEnDosClics implements ClientModInitializer {
 	}
 
 	/** La lista de gestos de siempre, pero el clic coloca el gesto en la casilla en vez de usarlo. */
-	private static final class Elegir extends FullMenuScreen {
+	private static final class Elegir extends FullMenuScreen implements Piel.Prestada {
 		private final int pagina;
 		private final int casilla;
 		private int peticion;

@@ -59,7 +59,7 @@ public final class Piel {
 	}
 
 	/** Quien pide la letra Unicode en las opciones la necesita: se respeta. */
-	static boolean sirve() {
+	public static boolean sirve() {
 		Minecraft mc = Minecraft.getInstance();
 		return mc.font != null && mc.getWindow().getGuiScale() >= MINIMA && !mc.options.forceUnicodeFont().get();
 	}
@@ -94,15 +94,28 @@ public final class Piel {
 
 	// ---- En qué pantallas ----
 
+	/** Una pantalla nuestra hecha sobre la de un mod: necesita lo mismo que ella. */
+	interface Prestada {
+	}
+
 	/** Las ventanas con objetos, el chat y las nuestras ya llevan la suya. En los libros y los carteles, lo que cabe en cada línea depende de la letra de Minecraft. */
 	private static boolean lleva(Screen s) {
 		return sirve() && !(s instanceof AbstractContainerScreen || s instanceof ChatScreen || s instanceof AbstractSignEditScreen || s instanceof BookViewScreen || s instanceof BookEditScreen)
-			&& !s.getClass().getName().startsWith("gg.calvos.");
+			&& (s instanceof Prestada || !s.getClass().getName().startsWith("gg.calvos."));
 	}
 
 	/** Antes de preparar o dibujar una pantalla. @return si hay que avisar al acabar */
 	public static boolean entra(Screen s) {
 		if (!lleva(s)) {
+			return false;
+		}
+		dentro++;
+		return true;
+	}
+
+	/** Antes de medir o dibujar algo de un mod que va sobre el juego, sin pantalla. */
+	public static boolean entra() {
+		if (!sirve()) {
 			return false;
 		}
 		dentro++;

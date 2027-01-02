@@ -27,7 +27,7 @@ public final class Marco {
 	/** Las que no tienen lista y también la llevan: preguntan o avisan de algo. */
 	private static final List<Class<? extends Screen>> AVISOS = List.of(ConfirmScreen.class, AlertScreen.class, ErrorScreen.class, DisconnectedScreen.class, WarningScreen.class, DirectJoinServerScreen.class, ManageServerScreen.class);
 	/** De los mods, las que ya traen su propio panel. */
-	private static final List<String> CON_PANEL = List.of("de.maxhenkel.", "fi.dy.masa.", "xaero.", "snownee.", "mezz.", "io.github.kosmx.emotes.arch.screen.");
+	private static final List<String> CON_PANEL = List.of("de.maxhenkel.", "fi.dy.masa.", "xaero.", "snownee.", "mezz.", "io.github.kosmx.emotes.arch.screen.ingame.FastMenuScreen", "io.github.kosmx.emotes.arch.screen.ingame.PlaybackFadeScreen", "io.github.kosmx.emotes.arch.screen.components.PreviewScreen");
 
 	private Marco() {
 	}
@@ -38,7 +38,7 @@ public final class Marco {
 			return;
 		}
 		int x0 = s.width, y0 = s.height, x1 = 0, y1 = 0, lista = Integer.MAX_VALUE, pie = 0, titulo = 0;
-		boolean pestanas = false;
+		boolean pestanas = false, alLado = false;
 		List<AbstractSelectionList<?>> listas = new ArrayList<>();
 		for (GuiEventListener h : s.children()) {
 			if (h instanceof AbstractSelectionList<?> l) {
@@ -64,6 +64,7 @@ public final class Marco {
 				x1 = Math.max(x1, w.getRight());
 				y0 = Math.min(y0, w.getY());
 				y1 = Math.max(y1, w.getBottom());
+				alLado |= w.getClass().getSimpleName().equals("GuideWidget");
 				if (w instanceof StringWidget t && titulo == 0 && t.getMessage().equals(s.getTitle())) {
 					titulo = w.getBottom() + 7;
 				}
@@ -75,7 +76,8 @@ public final class Marco {
 		}
 		x0 -= 14;
 		x1 += 14;
-		boolean entera = x1 - x0 > s.width * .9F;
+		// Las de gestos tienen la lista en medio y su ayuda a la derecha: alrededor de todo, la ventana quedaría descentrada.
+		boolean entera = alLado || x1 - x0 > s.width * .9F;
 		if (entera) {
 			x0 = 0;
 			y0 = 0;

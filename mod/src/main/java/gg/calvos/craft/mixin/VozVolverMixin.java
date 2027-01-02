@@ -31,7 +31,7 @@ abstract class VozVolverMixin extends Screen implements FlechaVolver.ConVuelta {
 	@Inject(method = "init", at = @At("TAIL"))
 	private void calvoscraft$flecha(CallbackInfo ci) {
 		if (this.calvoscraft$desde != null) {
-			this.addRenderableWidget(new FlechaVolver(this.guiLeft + 4, this.guiTop + 2, this.calvoscraft$desde));
+			this.addRenderableWidget(new FlechaVolver(() -> this.guiLeft, () -> this.guiTop, this.calvoscraft$desde));
 		}
 	}
 
