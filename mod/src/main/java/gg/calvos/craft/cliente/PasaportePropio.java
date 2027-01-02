@@ -90,9 +90,11 @@ final class PasaportePropio {
 		// Al pie de la cabecera, un tramo por sello: dorado, si ya lo tiene.
 		x = der + M - w;
 		float cada = w / de;
+		p.juntar();
 		for (int i = 0; i < de; i++) {
 			p.caja(x + i * cada + .5F, y + CAB - 4, cada - 1, 4, 0, i < van ? 0xFFFFCC4D : 0x48000000);
 		}
+		p.separar();
 	}
 
 	private void libro(Pintor p, float x, float y, float w, List<Boton> l, boolean completo) {
@@ -111,18 +113,22 @@ final class PasaportePropio {
 			float px = lado == 0 ? x + 8 : medio;
 			p.recortar(px, hy, hoja, hh);
 			// El dibujo de seguridad: ondas muy finas, como en los de verdad.
+			p.juntar();
 			for (int i = 0; i < 18; i++) {
 				float r = 24 + i * 16;
 				p.borde(px + hoja / 2 - r, hy + hh / 2 - r, 2 * r, 2 * r, r, 1, 0x18B07A2A);
 			}
+			p.separar();
 			p.sinRecortar();
 		}
 		// El lomo, con su costura.
 		p.caja(medio - 26, hy, 26, hh, 0, 0x00000000, 0x4A5A3A10, true);
 		p.caja(medio, hy, 26, hh, 0, 0x3A5A3A10, 0x00000000, true);
+		p.juntar();
 		for (float s = hy + 10; s < hy + hh - 10; s += 15) {
 			p.caja(medio - .8F, s, 1.6F, 8, .8F, 0x88B08A4A);
 		}
+		p.separar();
 		float alto = hh / 2;
 		for (int s = 0; s < 4; s++) {
 			float sx = (s < 2 ? x + 8 : medio) + 14, sy = hy + s % 2 * alto, sw = hoja - 28;
@@ -164,11 +170,13 @@ final class PasaportePropio {
 			p.texto("gruesa_10", f, -p.mide("gruesa_10", f) / 2F, 29.3F, 0xFFFFF9E8);
 			// La tinta no llega a todas partes.
 			Random azar = new Random(n * 31L + 5);
+			p.juntar();
 			for (int i = 0; i < 16; i++) {
 				double a = azar.nextDouble() * Math.PI * 2;
 				float q = r - 1.5F - azar.nextFloat() * 1.5F, lado = 1 + azar.nextFloat() * 1.6F;
 				p.caja((float) Math.cos(a) * q - lado / 2, (float) Math.sin(a) * q - lado / 2, lado, lado, lado / 2, 0xE0FBEFCB);
 			}
+			p.separar();
 			p.soltar();
 		} else {
 			if (sigue) {
@@ -182,11 +190,13 @@ final class PasaportePropio {
 				p.caja(cx - r - 4, cy + 17, 2 * r + 8, 16.5F, 3, 0xFFFFD873, 0xFFF2AE38, false);
 				p.texto("gruesa_10", t, cx - p.mide("gruesa_10", t) / 2F, cy + 29.3F, TINTA);
 			} else {
+				p.juntar();
 				for (int i = 0; i < 34; i++) {
 					p.girar(cx, cy, 1, (float) (Math.PI * 2 * i / 34));
 					p.caja(-2.6F, -r, 5.2F, 1.8F, .9F, 0xB0B8995A);
 					p.soltar();
 				}
+				p.separar();
 				p.imagenDe("titulo/" + figura, cx - 28, cy - 28, 56, 0x629A7A48);
 			}
 		}

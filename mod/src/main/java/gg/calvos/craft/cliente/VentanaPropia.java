@@ -6,6 +6,7 @@ import gg.calvos.craft.Marca;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.EditBoxAccessor;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -789,7 +790,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 					l.add(t.tono() == CORAL || t.tono() == VERDE ? new Aviso(new Parrafo(p, m.contents(), ancho - 48), t.tono()) : t);
 				}
 			} else if (b instanceof ItemBody i) {
-				todo.add(new Objeto(i.item().create(), i.description().map(d -> new Parrafo(p, d.contents(), ancho - 62)).orElse(null)));
+				todo.add(new Objeto(i.item().create(), i.description().map(d -> Parrafo.de(p, d.contents(), ancho - 62, Peso.NORMAL)).orElse(null)));
 			}
 		}
 		this.casillas.forEach(todo::add);
@@ -927,7 +928,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			this.icono = objeto(icono);
 			this.marcas = Marca.leer(c);
 			this.titulo = plano(hijos(c, "titulo").getFirst());
-			this.cambios = hijos(c, "cambio").stream().map(q -> new Parrafo(p, q, ancho - LADO - 28)).toList();
+			this.cambios = hijos(c, "cambio").stream().map(q -> Parrafo.de(p, q, ancho - LADO - 28, Peso.NORMAL)).toList();
 		}
 
 		@Override
@@ -961,7 +962,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		private final float parte;
 
 		Progreso(Pintor p, Component c, String[] cuanto, float ancho) {
-			this.texto = new Parrafo(p, c.getSiblings().getLast(), ancho);
+			this.texto = Parrafo.de(p, c.getSiblings().getLast(), ancho, Peso.NORMAL);
 			this.parte = Math.clamp(Float.parseFloat(cuanto[0]) / Math.max(1, Float.parseFloat(cuanto[1])), 0, 1);
 		}
 
@@ -1082,6 +1083,31 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		/** Cuántas líneas ocupa lo que va en grande. */
 		private int grandes;
 		private float largo;
+		/** Repartir las palabras era la mitad de lo que costaba dibujar una ventana con mucho texto: los que no cambian se guardan, con el sitio y el tamaño para los que valen. */
+		private static final Map<Component, Parrafo> HECHOS = new IdentityHashMap<>();
+		private static final int CABEN = 300;
+		private float sitio, escala;
+		private Peso peso;
+
+		static Parrafo de(Pintor p, Component c, float ancho, Peso peso) {
+			Parrafo q = HECHOS.get(c);
+			if (q == null || q.sitio != ancho || q.escala != p.escala() || q.peso != peso) {
+				if (HECHOS.size() >= CABEN) {
+					HECHOS.clear();
+				}
+				q = new Parrafo(p, c, ancho, peso);
+				q.sitio = ancho;
+				q.escala = p.escala();
+				q.peso = peso;
+				HECHOS.put(c, q);
+			}
+			return q;
+		}
+
+		/** Con otras letras o en otro idioma, lo repartido ya no vale. */
+		static void olvidar() {
+			HECHOS.clear();
+		}
 
 		Parrafo(Pintor p, Component c, float ancho) {
 			this(p, c, ancho, Peso.NORMAL);

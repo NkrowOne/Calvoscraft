@@ -27,14 +27,21 @@ import net.minecraft.util.Util;
  */
 public final class AdelantoVentanas {
 	/** Las carpetas de textures/gui con imágenes sueltas. Las de las máquinas de la suerte ocupan mucho y se ven poco: esperan a que se abran. */
-	private static final List<String> CARPETAS = List.of("boton", "escena", "foto", "guia", "hud", "lista", "mochila", "monedas", "recipiente", "recipiente/figura", "titulo", "ventana");
+	private static final List<String> CARPETAS = List.of("aura", "boton", "escena", "foto", "guia", "hud", "lista", "mastil", "mochila", "monedas", "recipiente", "recipiente/figura", "titulo", "ventana");
 	private static final String[] LETRAS = {"gruesa_13", "fina_12", "gruesa_10", "fina_10", "gruesa_15", "gruesa_18", "gruesa_21", "fina_14"};
 	private static final String SIGNOS = "aábcdeéfghiíjklmnñoópqrstuúvwxyzAÁBCDEÉFGHIÍJKLMNÑOÓPQRSTUÚVWXYZ0123456789.,:;()%¿?¡!·-+/«»¤×";
 	private static final String VANILLA = "net.minecraft.client.gui.screens.";
-	private static final List<String> INVENTARIO = List.of("inventory.ContainerScreen", "recipebook.RecipeBookComponent$TabInfo", "recipebook.RecipeBookPage", "recipebook.RecipeButton", "recipebook.OverlayRecipeComponent", "recipebook.GhostSlots", "recipebook.GhostSlots$GhostSlot", "recipebook.SlotSelectTime");
+	private static final List<String> INVENTARIO = List.of("inventory.ContainerScreen", "recipebook.RecipeBookComponent$TabInfo", "recipebook.RecipeBookPage", "recipebook.RecipeButton", "recipebook.OverlayRecipeComponent", "recipebook.GhostSlots", "recipebook.GhostSlots$GhostSlot", "recipebook.SlotSelectTime", "recipebook.RecipeBookTabButton",
+		"inventory.CreativeModeInventoryScreen$ItemPickerMenu", "inventory.CreativeModeInventoryScreen$CustomCreativeSlot", "options.VideoSettingsScreen", "packs.PackSelectionScreen", "telemetry.TelemetryInfoScreen");
 	/** La lista de objetos de JEI, que se prepara al abrir el inventario. */
-	private static final List<String> JEI = List.of("gui/overlay", "gui/overlay/ingredients", "gui/overlay/bookmarks", "gui/overlay/history", "gui/ghost", "gui/elements", "common/gui/elements", "api/gui/handlers", "api/ingredients/rendering");
+	private static final List<String> JEI = List.of("gui/overlay", "gui/overlay/ingredients", "gui/overlay/bookmarks", "gui/overlay/history", "gui/ghost", "gui/elements", "common/gui/elements", "api/gui/handlers", "api/ingredients/rendering", "gui/input", "gui/util", "common/input", "common/util");
+	/** El mapa grande de Xaero, que la primera vez tardaba 42 ms en abrirse. */
+	private static final List<String> MAPA = List.of("gui", "controls", "icon", "mods/gui", "radar/tracker", "graphics/renderer/multitexture", "element/render", "entity/util", "misc");
+	/** Lo que carga Litematica al cambiar el primer bloque de los alrededores: 25 ms en mitad de la partida. */
+	private static final String LITEMATICA = "fi.dy.masa.litematica.schematic.verifier.SchematicVerifier";
 	private static final int POR_TIC = 8, ESPERA = 40;
+	/** Los tics en los que se ensayan los cubos del teletransporte: con la pantalla de carga delante y otra vez cuando ya ha llegado la skin, que puede traer otro modelo. */
+	private static final List<Integer> ENSAYOS = List.of(10, 60);
 	/** Los tics en los que se vacía lo que JEI ya da por caducado. */
 	private static final List<Integer> LIMPIEZAS = List.of(60, 200, 600);
 	private static int tics = -1, escrito;
@@ -73,6 +80,8 @@ public final class AdelantoVentanas {
 		INVENTARIO.forEach(c -> clase(VANILLA + c, false));
 		paquete(CalvosCraft.ID, "gg/calvos/craft/cliente");
 		JEI.forEach(c -> paquete("jei", "mezz/jei/" + c));
+		MAPA.forEach(c -> paquete("xaeroworldmap", "xaero/map/" + c));
+		clase(LITEMATICA, false);
 	}
 
 	private static void paquete(String mod, String carpeta) {
@@ -107,6 +116,9 @@ public final class AdelantoVentanas {
 		tics++;
 		if (LIMPIEZAS.contains(tics) && mc.gui.screen() == null) {
 			Util.backgroundExecutor().execute(AdelantoVentanas::limpiarJei);
+		}
+		if (ENSAYOS.contains(tics)) {
+			Cubos.ensayar(mc.player);
 		}
 		if (tics > ESPERA) {
 			letras(mc);

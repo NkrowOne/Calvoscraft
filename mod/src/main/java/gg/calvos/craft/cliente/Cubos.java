@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.mixin.ModelPartAccessor;
 import gg.calvos.craft.red.CubosPayload;
@@ -103,6 +104,18 @@ public final class Cubos {
 			PUESTOS.clear();
 			PARTIDAS.clear();
 		});
+	}
+
+	/** Partir el modelo y cargar lo demás costaba 30 ms en el primer teletransporte, justo al empezar a verse. Se hace al entrar, con la pantalla de carga delante (ver AdelantoVentanas). */
+	static void ensayar(Player yo) {
+		try {
+			Toma t = Toma.de(yo, 1);
+			if (t != null) {
+				t.ensayar();
+			}
+		} catch (RuntimeException e) {
+			CalvosCraft.LOG.debug("No se han podido preparar los cubos del teletransporte", e);
+		}
 	}
 
 	private static void recibir(CubosPayload c) {
@@ -428,6 +441,25 @@ public final class Cubos {
 			pila.translate(r.getRenderOffset(s));
 			r.submit(s, pila, t, camara);
 			return t.modelos.isEmpty() && t.sueltas.isEmpty() ? null : t;
+		}
+
+		/** Las mismas cuentas que al dibujarlo, sin dibujar nada. */
+		void ensayar() {
+			Vuelo w = new Vuelo();
+			Vector3f ojo = new Vector3f(0, 2, 4);
+			for (Modelo m : this.modelos) {
+				for (Caja caja : m.cajas) {
+					for (Celda c : caja.celdas) {
+						w.rondar(caja.sitio, c, 30, 60, -1, false);
+						w.poner(caja.sitio, c.centro, c.alto, c.vuelta, c.semilla, FRENTE, false, ojo, false);
+						w.poner(caja.sitio, c.centro, c.alto, c.vuelta, c.semilla, FRENTE, true, ojo, false);
+					}
+				}
+			}
+			// Y lo que se lleva en la mano o en la cabeza, por si al entrar no llevaba nada.
+			PoseStack pila = new PoseStack();
+			this.submitItem(pila, ItemDisplayContext.HEAD, 0, 0, 0, null, null, null);
+			this.submitCustomGeometry(pila, null, null);
 		}
 
 		/** @param t tics desde que empezó @param dentro si es uno mismo, en primera persona */
