@@ -1075,6 +1075,256 @@
    "chars": [
     "\ueb08\ueb09"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_0_53_0.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb0a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_0_53_1.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb0b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_1_53_0.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb0c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_1_53_1.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb0d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_2_53_0.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb0e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_2_53_1.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb0f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_3_53_0.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb10"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_3_53_1.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb11"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_4_53_0.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb12"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_4_53_1.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb13"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_5_53_0.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb14"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_5_53_1.png",
+   "height": 36,
+   "ascent": -40,
+   "chars": [
+    "\ueb15"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_0_89_0.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb16"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_0_89_1.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb17"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_1_89_0.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb18"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_1_89_1.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb19"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_2_89_0.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb1a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_2_89_1.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb1b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_3_89_0.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb1c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_3_89_1.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb1d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_4_89_0.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb1e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_4_89_1.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb1f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_5_89_0.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb20"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_marco_cuatro_5_89_1.png",
+   "height": 36,
+   "ascent": -76,
+   "chars": [
+    "\ueb21"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_mediano.png",
+   "height": 24,
+   "ascent": -46,
+   "chars": [
+    "\ueb22\ueb23\ueb24\ueb25\ueb26\ueb27\ueb28\ueb29",
+    "\ueb2a\ueb2b\ueb2c\ueb2d\ueb2e\ueb2f\ueb30\ueb31",
+    "\ueb32\ueb33\ueb34\ueb35\ueb36\ueb37\ueb38\ueb39",
+    "\ueb3a\ueb3b\ueb3c\ueb3d\ueb3e\ueb3f\ueb40\ueb41",
+    "\ueb42\ueb43\ueb44\ueb45\ueb46\ueb47\ueb48\ueb49",
+    "\ueb4a\ueb4b\ueb4c\ueb4d\ueb4e\ueb4f\ueb50\ueb51",
+    "\ueb52\ueb53\ueb54\ueb55\ueb56\ueb57\ueb58\ueb59",
+    "\ueb5a\ueb5b\ueb5c\ueb5d\ueb5e\ueb5f\ueb60\ueb61",
+    "\ueb62\ueb63\ueb64\ueb65\u0000\u0000\u0000\u0000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/coleccion_mediano.png",
+   "height": 24,
+   "ascent": -82,
+   "chars": [
+    "\ueb66\ueb67\ueb68\ueb69\ueb6a\ueb6b\ueb6c\ueb6d",
+    "\ueb6e\ueb6f\ueb70\ueb71\ueb72\ueb73\ueb74\ueb75",
+    "\ueb76\ueb77\ueb78\ueb79\ueb7a\ueb7b\ueb7c\ueb7d",
+    "\ueb7e\ueb7f\ueb80\ueb81\ueb82\ueb83\ueb84\ueb85",
+    "\ueb86\ueb87\ueb88\ueb89\ueb8a\ueb8b\ueb8c\ueb8d",
+    "\ueb8e\ueb8f\ueb90\ueb91\ueb92\ueb93\ueb94\ueb95",
+    "\ueb96\ueb97\ueb98\ueb99\ueb9a\ueb9b\ueb9c\ueb9d",
+    "\ueb9e\ueb9f\ueba0\ueba1\ueba2\ueba3\ueba4\ueba5",
+    "\ueba6\ueba7\ueba8\ueba9\u0000\u0000\u0000\u0000"
+   ]
   }
  ]
 }

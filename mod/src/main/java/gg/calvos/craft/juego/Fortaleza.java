@@ -44,7 +44,7 @@ public final class Fortaleza extends Oleadas {
 	private static final int AGUANTE = 60, POR_JUGADOR = 45;
 	private static final double EXPLOSION = 6.5, CARTUCHO = 2.8;
 	/** Lo que le quita al rey cada cartucho devuelto, y desde dónde se puede golpear. */
-	private static final double DEVUELTO = 5, ALCANCE = 4.5;
+	private static final double DEVUELTO = 5, ALCANCE = 3;
 	/** La tormenta: lo que tarda en cargarse, lo que avisa cada rayo antes de caer, cuántas tandas caen como mucho y lo que se descansa después. */
 	private static final int CARGA = 40, AVISA = 110, TANDAS = 5, CALMA = 30 * 20;
 	/** Lo que mide cada círculo azul y lo que le quita el rayo al rey. */
@@ -426,7 +426,7 @@ public final class Fortaleza extends Oleadas {
 				this.pasar(h, 38);
 			}
 			default -> {
-				this.avisar("&d&l¡Dinamita! &fGolpéala en el aire para devolvérsela", 55);
+				this.avisar("&d&l¡Dinamita! &fMírala con el escudo en alto y rebotará contra él", 55);
 				this.pasar(h, 20);
 			}
 		}
@@ -588,12 +588,12 @@ public final class Fortaleza extends Oleadas {
 		return true;
 	}
 
-	/** Basta con golpear cerca y mirándola: atinar en un cartucho que cae es muy difícil, y en el móvil, más. @return si se la ha devuelto alguien */
+	/** Rebota en el escudo de quien lo tiene en alto y mira hacia ella, sin más puntería: en el móvil sería muy difícil. El escudo es prestado y no se gasta. @return si se la ha devuelto alguien */
 	private boolean devolver(Bomba b) {
 		Vec3 c = b.position().add(0, 0.5, 0);
 		for (Jugador p : this.vivos()) {
 			Vec3 d = c.subtract(p.j.getEyePosition());
-			if (p.j.isSwinging() && p.j.getSwingAnimation(1) < 0.5F && d.length() < ALCANCE && d.normalize().dot(p.j.getLookAngle()) > 0.75) {
+			if (p.j.isBlocking() && d.length() < ALCANCE && d.normalize().dot(p.j.getLookAngle()) > 0.5) {
 				this.devolver(b, p.j);
 				return true;
 			}
@@ -606,7 +606,7 @@ public final class Fortaleza extends Oleadas {
 		b.de = b.position();
 		b.sale = this.t;
 		b.setFuse(Bomba.VUELTA + 10);
-		this.nivel.playSound(null, j.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1, 0.8F);
+		this.nivel.playSound(null, j.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1, 0.8F);
 		this.polvo(ParticleTypes.CRIT, b.position().add(0, 0.5, 0), 20, 0.3, 0.3, 0.4);
 	}
 
@@ -831,10 +831,6 @@ public final class Fortaleza extends Oleadas {
 	boolean tocar(Jugador a, Entity e) {
 		if (e.entityTags().contains(TROPA)) {
 			return true;
-		}
-		if (e instanceof Bomba b && b.devuelta == null) {
-			this.devolver(b, a.j);
-			return false;
 		}
 		if (this.jefe.es(e) && this.t - a.golpea >= 8) {
 			a.golpea = this.t;
