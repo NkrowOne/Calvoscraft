@@ -134,8 +134,21 @@ public final class Personales {
 			t.put(MARCA, d);
 		});
 		List<Component> l = new ArrayList<>(i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
-		l.add(Botonera.linea("&7" + rotulo(i) + "&f" + j.getGameProfile().name()));
+		l.add(firma(i, j));
 		i.set(DataComponents.LORE, new ItemLore(l));
+	}
+
+	private static Component firma(ItemStack i, ServerPlayer j) {
+		return Botonera.linea("&7" + rotulo(i) + "&f" + j.getGameProfile().name());
+	}
+
+	/** Si su dueño ha cambiado de nombre, el objeto lleva el nuevo. */
+	private static void renombrar(ItemStack i, ServerPlayer j) {
+		List<Component> l = i.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+		String dice = rotulo(i), suya = dice + j.getGameProfile().name();
+		if (l.stream().map(Component::getString).anyMatch(x -> x.startsWith(dice) && !x.equals(suya))) {
+			i.set(DataComponents.LORE, new ItemLore(l.stream().map(x -> x.getString().startsWith(dice) ? firma(i, j) : x).toList()));
+		}
 	}
 
 	/** Vuelve a ser un objeto corriente. */
@@ -457,6 +470,7 @@ public final class Personales {
 				Mochila.vaciar(i, x -> Baul.entregar(j, x));
 				despedir(j, i, de, vez < p.vez);
 			} else {
+				renombrar(i, j);
 				apuntar(de, p, i, false);
 			}
 		}
