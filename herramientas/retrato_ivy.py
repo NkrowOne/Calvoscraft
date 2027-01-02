@@ -41,6 +41,8 @@ class Foto:
         self.puntos, self.colores = [], []
         #: Un giro de lo que se añada a partir de ahora: matriz y punto sobre el que gira. Para mover un brazo con lo que lleve en la mano.
         self.postura = None
+        #: Qué fotograma de la cara: 0, con los ojos abiertos; 1, cerrados.
+        self.ojos = 0
 
     def cara(self, nombre, a, b, im, uv, matriz=np.eye(3), centro=np.zeros(3), sitio=np.zeros(3), tamano=1.0):
         """Una cara de la caja a-b con el trozo uv (de 0 a 1) de im; gira sobre centro y después se escala y se lleva a su sitio."""
@@ -72,7 +74,7 @@ class Foto:
             texturas = modelo["textures"] | texturas
         laminas = {k: np.asarray(Image.open(RES / f"textures/{v.split(':')[1]}.png").convert("RGBA")).astype(float) for k, v in texturas.items()}
         for k, v in texturas.items():
-            if (RES / f"textures/{v.split(':')[1]}.png.mcmeta").exists():
+            if (RES / f"textures/{v.split(':')[1]}.png.mcmeta").exists() and k != "cara":
                 laminas[k] = laminas[k][:laminas[k].shape[1]]  # de las animadas, el primer fotograma
         for e in modelo["elements"]:
             matriz, centro = np.eye(3), np.zeros(3)
@@ -85,7 +87,8 @@ class Foto:
             for nombre, c in e["faces"].items():
                 im = laminas[c["texture"][1:]]
                 if c["texture"] == "#cara":
-                    im = im[:im.shape[1]]  # el primer fotograma: con los ojos abiertos
+                    cual = min(self.ojos, im.shape[0] // im.shape[1] - 1)  # no todas parpadean
+                    im = im[im.shape[1] * cual:im.shape[1] * (cual + 1)]
                 self.cara(nombre, e["from"], e["to"], im, [q / 16 for q in c["uv"]], matriz, centro, sitio, tamano)
 
     def revelar(self):

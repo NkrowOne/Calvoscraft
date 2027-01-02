@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ivy de obras: su modelo del juego con casco, chaleco reflectante y un mazo. Es la que avisa de las actualizaciones (juego/Reinicio.java).
 
-Saca el retrato de los avisos (herramientas/retrato_ivy_obras.png) y los fotogramas de la pantalla de espera (cliente/EsperaPropia.java).
+Saca el retrato de los avisos (herramientas/retrato_ivy_obras.png) y los dibujos de la pantalla de espera (cliente/EsperaPropia.java): sus posturas, la isla y las piezas de lo que construye.
 """
 import json
 import math
@@ -30,9 +30,9 @@ def textura(color, ancho, alto, semilla, dibujo=None):
     return im
 
 
-def caja(foto, a, b, color, dibujo=None, caras=CARAS):
+def caja(foto, a, b, color, dibujo=None, caras=CARAS, pixel=PIXEL):
     a, b = np.array(a, float), np.array(b, float)
-    w, h, d = (max(1, round(q / PIXEL)) for q in b - a)
+    w, h, d = (max(1, round(q / pixel)) for q in b - a)
     for k, cara in enumerate(caras):
         an, al = (d, h) if cara in ("east", "west") else (w, d) if cara in ("up", "down") else (w, h)
         foto.cara(cara, a, b, textura(color, an, al, k + round(10 * abs(a).sum()), (lambda i, j, c=cara, an=an, al=al: dibujo(c, i, j, an, al)) if dibujo else None), (0, 0, 1, 1))
@@ -81,15 +81,16 @@ def pieza(foto, nombre, ejes):
     foto.modelo(f"ivy/{nombre}", np.array(ejes["cabeza" if nombre.startswith("cabeza") else nombre]) - 8)
 
 
-def figura(lado, alto, corte, brazo=138, mango=100, cara="contenta", vuelta=-18, cabeceo=6, ladea=0.0, piernas=False):
-    """@param brazo cuánto lo levanta hacia fuera, en grados  @param mango hacia dónde apunta el mazo: 0, hacia fuera; 90, hacia arriba"""
+def figura(lado, alto, corte, brazo=138, mango=100, cara="contenta", vuelta=-18, cabeceo=6, ladea=0.0, piernas=False, otro=-8, ojos=0):
+    """@param brazo cuánto lo levanta hacia fuera, en grados  @param mango hacia dónde apunta el mazo: 0, hacia fuera; 90, hacia arriba  @param otro el brazo libre"""
     ejes = json.loads((RAIZ / "mod/src/main/resources/calvoscraft/ivy.json").read_text())
     foto = Foto(lado, alto, corte, math.radians(vuelta), math.radians(cabeceo))
+    foto.ojos = ojos
     for p in ("pierna_derecha", "pierna_izquierda") if piernas else ():
         pieza(foto, p, ejes)
     pieza(foto, "torso", ejes)
     chaleco(foto)
-    foto.postura = (giro("z", math.radians(-8)), HOMBRO * (-1, 1, 1))
+    foto.postura = (giro("z", math.radians(otro)), HOMBRO * (-1, 1, 1))
     pieza(foto, "brazo_izquierdo", ejes)
     levanta = giro("z", math.radians(brazo))
     foto.postura = (levanta, HOMBRO)
@@ -103,19 +104,157 @@ def figura(lado, alto, corte, brazo=138, mango=100, cara="contenta", vuelta=-18,
     return foto
 
 
-def bloque(foto, x, y, z, lado):
-    """El bloque de tierra con hierba en el que trabaja."""
+#: Las posturas: cuánto levanta el brazo, hacia dónde apunta el mazo, cuánto ladea la cabeza, la cara, si cierra los ojos y el otro brazo. Cuándo sale cada una, en EsperaPropia.java.
+POSTURAS = [
+    (138, 104, 3, "contenta", 0, -8), (138, 104, 3, "contenta", 1, -8), (146, 116, 5, "contenta", 0, -12), (126, 88, 2, "contenta", 0, -9), (102, 44, -1, "contenta", 0, -6),
+    (78, 0, -4, "feliz", 0, -4), (83, 9, -3, "feliz", 0, -5), (98, 38, -1, "contenta", 0, -6), (122, 80, 2, "contenta", 0, -8),
+    (150, 98, 4, "feliz", 0, -150), (162, 104, -4, "feliz", 0, -162),
+]
+#: La isla: el lado de una pieza, dónde está la hierba, hasta dónde llega hacia Ivy, sus medidas, en lados, y el centro de la obra. Entre la obra y el borde golpea el mazo.
+PIEZA, SUELO, BORDE, LARGO, FONDO, CENTRO = 3.3, 14.6, 14.2, 10.6, 4.6, 36.4
+CAMARA = {"vuelta": math.radians(-14), "cabeceo": math.radians(-10)}
+LADO = 106
+
+
+def isla(foto):
     hierba, tierra = (108, 186, 74), (134, 94, 62)
+    largo, fondo = LARGO * PIEZA, FONDO * PIEZA
 
     def lados(cara, i, j, an, al):
         if cara == "up":
-            return hierba if (i * 7 + j * 5) % 6 else (132, 208, 92)
+            return hierba if (i * i * 7 + j * j * 5 + i * j) % 11 > 2 else (132, 208, 92)
         return hierba if j < 2 + (i * 5 % 3 == 0) else ((146, 104, 70), (146, 104, 70), (134, 94, 62), (122, 84, 56), (160, 118, 82))[(i * 31 + j * 17 + i * j * 7 + len(cara)) % 11 % 5]
-    caja(foto, (x - lado / 2, y - lado, z - lado / 2), (x + lado / 2, y, z + lado / 2), tierra, lados)
+    # Flota: cada capa, más estrecha que la de arriba.
+    for n, (mengua, arriba, alto) in enumerate(((0, 0, 4.7), (2.6, 4.7, 2.8), (6.2, 7.5, 2.4), (9.6, 9.9, 1.4))):
+        a, b = (BORDE + mengua * .7, SUELO - arriba - alto, -fondo / 2 + mengua * .35), (BORDE + largo - mengua, SUELO - arriba, fondo / 2 - mengua * .35)
+        caja(foto, a, b, tierra, lados if n == 0 else lambda c, i, j, an, al: lados("x" * (i % 3), i, j + 9, an, al))
 
 
-#: El golpe: cuánto levanta el brazo, hacia dónde apunta el mazo, cuánto ladea la cabeza y con qué cara. Lo que dura cada uno, en EsperaPropia.java.
-GOLPE = [(138, 104, 3, "contenta"), (128, 92, 2, "contenta"), (104, 48, 0, "contenta"), (78, 0, -4, "feliz"), (84, 12, -3, "feliz"), (112, 62, 0, "contenta")]
+def _ladrillo(a, b, junta):
+    return lambda c, i, j, an, al: junta if j % 4 == 3 or (i + (j // 4) * 4) % 8 == 7 else a if (i // 4 + j // 4) % 2 else b
+
+
+def _tablas(a, b, junta):
+    return lambda c, i, j, an, al: junta if j % 4 == 3 else a if (i * 3 + j // 4 * 5) % 7 else b
+
+
+def _ventana(pared, marco, cristal=(140, 208, 240)):
+    def d(c, i, j, an, al):
+        if c not in ("north", "south", "east", "west"):
+            return pared(c, i, j, an, al)
+        u, v = i * 8 // an, j * 8 // al
+        if 1 < u < 6 and 1 < v < 6:
+            return (226, 246, 255) if u + v in (5, 6) else cristal
+        return marco if 0 < u < 7 and 0 < v < 7 else pared(c, i, j, an, al)
+    return d
+
+
+LISO = lambda *cs: lambda c, i, j, an, al: cs[(i * 5 + j * 3) % len(cs)]
+MADERA = _tablas((206, 160, 98), (192, 146, 86), (160, 116, 66))
+PIEDRA = _ladrillo((164, 170, 184), (150, 156, 172), (120, 126, 144))
+TEJA = _ladrillo((226, 92, 76), (208, 76, 64), (168, 56, 50))
+BLANCO = _ladrillo((240, 244, 250), (232, 237, 246), (206, 214, 230))
+ROJO = LISO((232, 84, 72), (222, 74, 64), (236, 94, 82))
+#: Cada pieza: sus cajas, de 0 a 1 en cada eje (x crece hacia la izquierda de la imagen), con su dibujo.
+PIEZAS = {
+    "m": [((0, 0, 0), (1, 1, 1), MADERA)],
+    "v": [((0, 0, 0), (1, 1, 1), _ventana(MADERA, (120, 80, 44)))],
+    "t": [((0, 0, 0), (1, 1, 1), _tablas((134, 92, 54), (122, 82, 48), (98, 64, 38)))],
+    "p": [((0, 0, 0), (1, 1, 1), PIEDRA)],
+    "w": [((0, 0, 0), (1, 1, 1), _ventana(PIEDRA, (96, 102, 122), (255, 214, 110)))],
+    "o": [((0, 0, 0), (1, 1, 1), lambda c, i, j, an, al: (255, 212, 90) if (i, j) == (an * 6 // 8, al // 2) else (104, 68, 40) if i in (0, an - 1) or j == 0 else (150, 98, 54) if i % 3 else (132, 84, 46))],
+    "r": [((0, 0, 0), (1, 1, 1), TEJA)],
+    "d": [((0, 0, 0), (1, .5, 1), TEJA), ((0, .5, 0), (.5, 1, 1), TEJA)],
+    "i": [((0, 0, 0), (1, .5, 1), TEJA), ((.5, .5, 0), (1, 1, 1), TEJA)],
+    "a": [((0, 0, 0), (1, .5, 1), PIEDRA), ((.2, .5, .2), (.8, 1, .8), PIEDRA)],
+    "f": [((.44, 0, .44), (.56, 1.9, .56), LISO((150, 98, 54))), ((.56, 1.05, .46), (1.5, 1.85, .54), LISO((255, 200, 40), (255, 212, 80)))],
+    "b": [((0, 0, 0), (1, 1, 1), BLANCO)],
+    "e": [((0, 0, 0), (1, 1, 1), _ventana(BLANCO, (70, 92, 140)))],
+    "R": [((0, 0, 0), (1, 1, 1), ROJO)],
+    "D": [((0, 0, 0), (1, .5, 1), ROJO), ((0, .5, 0), (.5, 1, 1), ROJO)],
+    "I": [((0, 0, 0), (1, .5, 1), ROJO), ((.5, .5, 0), (1, 1, 1), ROJO)],
+    "n": [((.12, 0, .12), (.88, .5, .88), ROJO), ((.3, .5, .3), (.7, 1, .7), ROJO)],
+    "g": [((.14, .25, .14), (.86, 1, .86), LISO((88, 96, 120), (76, 84, 106)))],
+}
+#: Lo que construye: por capas, de abajo arriba; en cada una, las filas de atrás adelante y cada fila de izquierda a derecha.
+OBRAS = {
+    "casa": ["tmvmvmt/m     m/m     m/tvmomvt", "tmmmmmt/m     m/m     m/tvmvmvt", "drrrrri/drrrrri/drrrrri/dmmmmmi", " drrri / drrri / drrri / dmvmi ", "  dri  /  drip /  dri  /  dri  "],
+    "torre": ["ppppp/p   p/p   p/ppopp", "pwpwp/p   p/p   p/pwpwp", "ppppp/p   p/p   p/ppppp", "pwpwp/p   p/p   p/pwpwp", "a a a/     /a   a/a a a", "     /  f  /     /     "],
+    "cohete": [" D I /  g  / D I ", "  b  / bbb /  b  ", "  b  / bbb /  e  ", "  R  / RRR /  R  ", "  b  / bbb /  e  ", "     /  n  /     "],
+}
+
+
+def pieza_obra(foto, nombre, x, y, z):
+    for a, b, dibujo in PIEZAS[nombre]:
+        # La x del dibujo crece hacia la izquierda de la imagen, como la del modelo.
+        caja(foto, [o + q * PIEZA for o, q in zip((x, y, z), a)], [o + q * PIEZA for o, q in zip((x, y, z), b)], None, dibujo, pixel=PIEZA / 8)
+
+
+def colocar():
+    """Dónde va cada pieza de cada obra, en lados, y en qué orden se pone. Sin las que no se verían nunca."""
+    todas = {}
+    for obra, capas in OBRAS.items():
+        filas = [c.split("/") for c in capas]
+        ancho, fondo = max(len(f) for c in filas for f in c), len(filas[0])
+        hay = {(i, k, j): q for k, c in enumerate(filas) for j, f in enumerate(c) for i, q in enumerate(f) if q != " "}
+        lisas = {s for s, q in hay.items() if PIEZAS[q][0][1] == (1, 1, 1)}
+        puestas = []
+        for (i, k, j), q in sorted(hay.items(), key=lambda e: (e[0][1], e[0][2], e[0][0])):
+            if {(i + 1, k, j), (i, k, j + 1), (i, k + 1, j)} <= lisas:
+                continue
+            # i crece hacia la derecha de la imagen, y j, hacia quien mira: al revés que la x y la z del modelo.
+            puestas.append((q, CENTRO / PIEZA + ancho / 2 - i - 1, SUELO / PIEZA + k, fondo / 2 - j - 1))
+        todas[obra] = puestas
+    return todas
+
+
+def espera(alto):
+    """Los dibujos de la pantalla de espera, todos a la misma escala. Devuelve sus imágenes y, aparte, dónde va cada cosa."""
+    lado = round(alto * LADO / 34)
+    px = lado / LADO
+    imagenes, sitios = {}, {}
+
+    def revelar(foto, nombre):
+        # Foto apoya lo más bajo en el borde: se devuelve también dónde queda el origen del modelo.
+        im = foto.revelar()
+        fondo = float(np.concatenate(foto.puntos)[:, 1].min())
+        caja_ = im.getbbox()
+        imagenes[nombre] = im.crop(caja_)
+        sitios[nombre] = (caja_[0] - lado / 2, caja_[1] - lado - fondo * px)  # respecto al origen
+    for n, (brazo, mango, ladea, gesto, ojos, otro) in enumerate(POSTURAS):
+        revelar(figura(lado, LADO, -99, brazo, mango, gesto, vuelta=-14, cabeceo=-10, ladea=ladea, piernas=True, otro=otro, ojos=ojos), f"ivy_{n}")
+    foto = Foto(lado, LADO, -99, **CAMARA)
+    isla(foto)
+    revelar(foto, "isla")
+    for n, q in enumerate(PIEZAS):
+        foto = Foto(lado, LADO, -99, **CAMARA)
+        pieza_obra(foto, q, 0, 0, 0)
+        revelar(foto, f"pieza_{n}")
+    camara = foto.camara * PIEZA * px
+    obras = []
+    for puestas in colocar().values():
+        lista = []
+        for q, x, y, z in puestas:
+            c = camara @ np.array((x, y, z))
+            lista.append([list(PIEZAS).index(q), -c[0], -c[1]])
+        # Qué se pinta antes: lo de atrás, lo de abajo y lo de la izquierda.
+        orden = sorted(range(len(lista)), key=lambda i: (-puestas[i][3], puestas[i][2], -puestas[i][1]))
+        obras.append([[lista[i][0], round(lista[i][1], 1), round(lista[i][2], 1), i] for i in orden])
+    return imagenes, sitios, obras, px
+
+
+def main():
+    retrato(600).save(RAIZ / "herramientas/retrato_ivy_obras.png", optimize=True)
+    carpeta = RES / "textures/gui/obras"
+    carpeta.mkdir(exist_ok=True)
+    for viejo in carpeta.iterdir():
+        viejo.unlink()
+    imagenes, sitios, obras, px = espera(400)
+    for nombre, im in imagenes.items():
+        im.quantize(256, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(carpeta / f"{nombre}.png", optimize=True)
+        (carpeta / f"{nombre}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+    dibujos = {n: [round(sitios[n][0], 1), round(sitios[n][1], 1), *im.size] for n, im in imagenes.items()}
+    (RAIZ / "mod/src/main/resources/calvoscraft/espera_obras.json").write_text(json.dumps({"lado": round(PIEZA * px, 2), "dibujos": dibujos, "obras": obras}) + "\n")
 
 
 def retrato(alto):
@@ -124,27 +263,16 @@ def retrato(alto):
     return im.crop(im.getbbox())
 
 
-def trabajando(alto):
-    """Los fotogramas de Ivy dándole al mazo, todos con el mismo encuadre, cortados por abajo donde acaba el bloque."""
-    lado, unidades = round(alto * 60 / 29), 60
-    fotos = []
-    for brazo, mango, ladea, gesto in GOLPE:
-        foto = figura(lado, unidades, -99, brazo, mango, gesto, vuelta=-14, cabeceo=8, ladea=ladea, piernas=True)
-        bloque(foto, 20.2, 14.6, 0, 9.4)
-        fotos.append(foto.revelar())
-    cajas = [f.getbbox() for f in fotos]
-    suelo = fotos[0].crop((0, 0, lado * 2 // 5, fotos[0].height)).getbbox()[3] - lado // 50  # por donde acaba el bloque: lo demás queda detrás de la cinta
-    marco = (min(c[0] for c in cajas), min(c[1] for c in cajas), max(c[2] for c in cajas), suelo)
-    return [f.crop(marco) for f in fotos]
+#: Las del aviso de arriba, con el mazo dentro de su hueco: en reposo, parpadeo, coge impulso, baja, golpea, rebota y sube.
+AVISO = [(112, 97, 0, "contenta", 0), (112, 97, 0, "contenta", 1), (124, 128, 5, "contenta", 0), (122, 52, 1, "contenta", 0), (112, -66, -6, "feliz", 0), (114, -62, -4, "feliz", 0), (122, 40, 0, "contenta", 0)]
 
 
-def main():
-    retrato(600).save(RAIZ / "herramientas/retrato_ivy_obras.png", optimize=True)
-    carpeta = RES / "textures/gui/obras"
-    carpeta.mkdir(exist_ok=True)
-    for i, f in enumerate(trabajando(400)):
-        f.quantize(256, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(carpeta / f"{i}.png", optimize=True)
-        (carpeta / f"{i}.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
+def golpes(alto):
+    """Las posturas del aviso de arriba, del mismo tamaño y con el mismo encuadre que retrato()."""
+    lado = round(alto * 30 / 16.4)
+    fotos = [figura(lado, 30, 16.6, b, m, g, vuelta=-16, ladea=la, ojos=o).revelar() for b, m, la, g, o in AVISO]
+    c = fotos[0].getbbox()
+    return [(f, c) for f in fotos]
 
 
 if __name__ == "__main__":

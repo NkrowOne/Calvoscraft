@@ -121,6 +121,78 @@
    "chars": [
     "\ue346"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_punta.png",
+   "height": 5,
+   "ascent": -6,
+   "chars": [
+    "\ue350"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_0.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue360"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_1.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue361"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_2.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue362"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_3.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue363"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_4.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue364"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_5.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue365"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "calvoscraft:font/actualizacion_ivy_6.png",
+   "height": 33,
+   "ascent": 27,
+   "chars": [
+    "\ue366"
+   ]
   }
  ]
 }

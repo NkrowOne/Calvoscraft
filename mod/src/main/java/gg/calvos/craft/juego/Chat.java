@@ -99,7 +99,7 @@ public final class Chat {
 		return habla(Component.translatableWithFallback("calvoscraft.cara." + quien, ""), Component.empty(), Component.literal(ivy ? "Ivy" : Vecinos.nombre(quien)).withColor(ivy ? 0xE79BFF : 0xFFD76A), frase);
 	}
 
-	/** Ivy con el casco puesto, sobre una banda del color de la cinta de obra. Solo para las actualizaciones ({@link Reinicio}). */
+	/** Ivy con el casco puesto, sobre una banda naranja que cubre todas las líneas. Solo para las actualizaciones ({@link Reinicio}). */
 	static MutableComponent deObras(Component frase) {
 		return Component.empty().append(habla(Component.translatableWithFallback("calvoscraft.cara.obras", "§6§lCC §7» "), Component.empty(), Component.literal("Ivy").withColor(0xFFD76A), frase));
 	}
@@ -157,6 +157,10 @@ public final class Chat {
 		if (paraEl(j, mensaje)) {
 			linea.append(banda("mencion"));
 		}
+		if (esDeObras(mensaje)) {
+			// Delante de todo, y no junto a la cara: así el modpack la reconoce (cliente/ChatPropio.java) y cubre todas las líneas. Dos veces, como la del reinicio.
+			linea.append(banda("actualizacion")).append(banda("actualizacion"));
+		}
 		return linea.append(vestir(mensaje));
 	}
 
@@ -175,6 +179,11 @@ public final class Chat {
 			};
 		}
 		return mensaje.getSiblings().stream().anyMatch(h -> paraEl(j, h));
+	}
+
+	private static boolean esDeObras(Component c) {
+		return c.getContents() instanceof TranslatableContents t && (t.getKey().equals("calvoscraft.cara.obras") || t.getArgs().length == 4 && t.getArgs()[0] instanceof Component cara && esDeObras(cara))
+			|| c.getSiblings().stream().anyMatch(Chat::esDeObras);
 	}
 
 	private static boolean dice(String texto, String nombre) {
@@ -229,7 +238,7 @@ public final class Chat {
 				m = fondo.append(m.withStyle(Style::withoutShadow));
 			}
 		} else if (c.getContents() instanceof TranslatableContents t && t.getKey().equals("calvoscraft.cara.obras")) {
-			m = Component.empty().append(banda("actualizacion")).append(banda("actualizacion")).append(m.withStyle(Style::withoutShadow));
+			m = Component.empty().append(m.withStyle(Style::withoutShadow));
 		} else if (c.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
 			Object[] partes = Arrays.stream(t.getArgs()).map(a -> a instanceof Component x ? vestir(x) : a).toArray();
 			if (t.getKey().startsWith("calvoscraft.chat.")) {
