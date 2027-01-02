@@ -352,7 +352,7 @@ GRANDE, CHICA = (0xE500, 32), (0xE600, 16)
 #: Los iconos de los avisos, a nueve puntos, el tamaño con el que se ven: los de Java, encogidos hasta ahí, no se reconocen.
 COLORES = {
     "g": (255, 205, 74), "G": (214, 146, 30), "l": (255, 240, 170), "r": (240, 72, 72), "R": (178, 36, 44), "v": (96, 224, 128), "V": (42, 150, 82),
-    "a": (120, 196, 255), "p": (176, 188, 212), "P": (112, 124, 152), "b": (246, 249, 255), "n": (34, 42, 66), "m": (150, 104, 60), "M": (104, 68, 38), "d": (110, 124, 255),
+    "a": (120, 196, 255), "p": (176, 188, 212), "P": (112, 124, 152), "b": (246, 249, 255), "n": (34, 42, 66), "m": (150, 104, 60), "M": (104, 68, 38), "d": (110, 124, 255), "i": (52, 132, 246), "I": (30, 88, 186),
 }
 ICONOS = {
     "aviso": "....l.... g..lgl..g gg.ggg.gg lgggggggl ggggggggg grgglggrg GGGGGGGGG",
@@ -369,6 +369,7 @@ ICONOS = {
     "lugar": "..ppppp.. .pnnnrnp. pnnnrrnnp pnnrrrnnp pnnbbbnnP pnnbbnnnP .PnbnnnP. ..PPPPP..",
     "novedades": "......rrr .....rrbr ....rrbrr ...brrrr. ..bbbrr.. .pbbb.... ..pb..... .m.p..... m........",
     "consejo": ".mmmmmm.. .mbbbbbp. .mbpppbp. .mbbbbbp. .mbpppbp. .mbbbbbp. .mbbbbbp. .mmmmmm..",
+    "info": "..iiiii.. .iiibiii. iiiibiiii iiiiiiiii iiibbiiiI iiiibiiiI iiiibiiII .iibbbII. ..iIIII..",
     "nuevo": "....l.... ....l.... ...lgl... .llgggll. lggggggGG .GGgggGG. ...GgG... ....G.... ....G....",
 }
 

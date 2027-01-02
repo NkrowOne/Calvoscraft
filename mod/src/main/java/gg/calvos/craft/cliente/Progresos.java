@@ -69,8 +69,8 @@ public final class Progresos {
 	}
 
 	/** En lugar del «Hecho» de Minecraft. El juego dibuja los botones antes que la ventana, así que se vuelve a dibujar después. */
-	public static void cerrar(Screen s) {
-		cerrar = new Recipiente.Cerrar(s);
+	public static void cerrar(Screen s, boolean vuelve) {
+		cerrar = new Recipiente.Cerrar(s, vuelve);
 		Screens.getWidgets(s).add(cerrar);
 	}
 
@@ -84,7 +84,7 @@ public final class Progresos {
 		alto = Math.min(s.height - 2 * BORDE, ALTO);
 		x = (s.width - ancho) / 2;
 		y = (s.height - alto) / 2;
-		cerrar.colocar(x + ancho, y);
+		cerrar.colocar(x, ancho, y);
 		columna = Math.min(COLUMNA, ancho * 3 / 8);
 		return new int[]{x + columna + MARGEN, y + Recipiente.CABECERA + MARGEN};
 	}
@@ -161,7 +161,7 @@ public final class Progresos {
 		p.caja(a + c, bajo, 1, resto, 0, ARGB.color(150, T.filo));
 		long total = categorias.stream().mapToLong(Progresos::conseguidos).sum(), faltan = categorias.stream().flatMap(q -> ((Categoria) q).calvoscraft$logros().stream()).filter(Progresos::seVe).count() - total;
 		String nombre = "Progresos", frase = total == 0 ? "Todavía no has conseguido ninguno" : total + (total == 1 ? " conseguido" : " conseguidos") + (faltan == 0 ? "" : " · " + faltan + " por conseguir");
-		float izquierda = a + 2 * MARGEN, letras = izquierda + 53, hasta = a + w - Recipiente.SIN_CERRAR;
+		float izquierda = a + cerrar.izquierda(2 * MARGEN), letras = izquierda + 53, hasta = a + w - cerrar.derecha(2 * MARGEN);
 		Recipiente.cabecera(p, T, a, b, w, cabecera, Recipiente.fin(p, nombre, frase, letras, hasta));
 		p.imagenDe("escena/brillo", izquierda + 22 - 44, b + cabecera / 2 - 44, 88, ARGB.color(70, T.barra));
 		p.figura("progresos", izquierda, b + (cabecera - 44) / 2, 44);

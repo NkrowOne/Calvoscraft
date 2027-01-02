@@ -233,7 +233,7 @@ final class AjustesDelJuego {
 			this.grupos.add(new Grupo(Component.literal("Movimiento"), null, Stream.of(o.sensitivity(), o.bobView(), o.autoJump()).map(AjustesDelJuego::de).toList(), 0));
 			List<Pieza> mas = new ArrayList<>();
 			if (juego().getConnection() != null && juego().getConnection().getCommands().getRoot().getChild("perfil") != null) {
-				mas.add(abre("Notificaciones", "Elige qué avisos del servidor quieres recibir.", () -> juego().getConnection().sendCommand("perfil notificaciones")));
+				mas.add(abre("Notificaciones", "Elige qué avisos del servidor quieres recibir.", () -> Pantallas.orden(Pantallas.Cual.AJUSTES, "perfil notificaciones")));
 			}
 			if (FabricLoader.getInstance().isModLoaded("voicechat")) {
 				mas.add(abre("Chat de voz", "Micrófono, altavoces y volumen de los demás jugadores.", () -> juego().gui.setScreen(voz(ventana))));

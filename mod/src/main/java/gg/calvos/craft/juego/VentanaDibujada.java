@@ -35,6 +35,8 @@ import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 /**
@@ -408,7 +410,12 @@ public final class VentanaDibujada {
 	}
 
 	private static MutableComponent cara(String quien, int x) {
-		return Component.empty().append(espacio(x - CENTRO)).append(Component.object(new PlayerSprite(ResolvableProfile.createUnresolved(quien), true), Component.empty())).append(espacio(CENTRO - x - CARA));
+		return Component.empty().append(espacio(x - CENTRO)).append(retrato(quien)).append(espacio(CENTRO - x - CARA));
+	}
+
+	/** La cara de un jugador dentro de un texto. Un nombre que Minecraft no admite echaría del servidor a quien abre la ventana: se pone la cara de serie. */
+	private static Component retrato(String quien) {
+		return Component.object(new PlayerSprite(StringUtil.isValidPlayerName(quien) ? ResolvableProfile.createUnresolved(quien) : ResolvableProfile.createUnresolved(Util.NIL_UUID), true), Component.empty());
 	}
 
 	private static List<String> celdas(Component fila) {
@@ -756,7 +763,7 @@ public final class VentanaDibujada {
 		MutableComponent r = Component.empty();
 		String cara = Marca.leer(c).get("cara");
 		if (cara != null) {
-			r.append(Component.object(new PlayerSprite(ResolvableProfile.createUnresolved(cara), true), Component.empty())).append("  ");
+			r.append(retrato(cara)).append("  ");
 		}
 		List<Tramo> tramos = tramos(c);
 		for (Tramo t : tramos == null ? List.<Tramo>of() : tramos) {

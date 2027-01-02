@@ -359,19 +359,34 @@ public final class Armeria {
 			return Parcelas.cuenta(this.jugador.getUUID()).monedas;
 		}
 
-		private void pasar(Pestana p) {
-			this.pestana = p;
-			this.elegida = null;
+		@Override
+		protected int tono() {
+			return Toldo.color(CLAVE);
+		}
+
+		@Override
+		protected void soltar() {
 			this.armado = null;
 			this.confirma = null;
 			this.pieza = 0;
-			this.contestar(switch (p) {
+		}
+
+		@Override
+		protected String alVolver() {
+			return switch (this.pestana) {
 				case BASICO -> "¿Qué necesitas?";
 				case KITS -> "Listo para llevar.";
 				case ARMAS -> "Elige con calma.";
 				case POCIONES -> "No las agites demasiado.";
 				case MIAS -> perdida(this.jugador) ? "¿Te falta alguna?" : "Aquí las tienes apuntadas.";
-			});
+			};
+		}
+
+		private void pasar(Pestana p) {
+			this.pestana = p;
+			this.elegida = null;
+			this.soltar();
+			this.contestar(this.alVolver());
 		}
 
 		private void pedir(Articulo a, int visto) {
@@ -490,7 +505,7 @@ public final class Armeria {
 			}
 			Toldo.ficha(t, CLAVE, v.nombre, v.detalle, v.precio == TUYA || v.verbo.equals(RECOGER) ? "" : v.precio == 0 ? "Gratis" : "¤" + Texto.numero(v.precio), v.queda);
 			String pega = v.pega != null ? v.corta() : falta > 0 ? "Te faltan ¤" + Texto.numero(falta) : null;
-			return t.append(Pie.cerrar(this.entero(), Toldo.color(CLAVE))).append(Pie.principal(this.entero(), pega != null ? Pie.DEJAR : Pie.ACEPTAR, pega != null ? pega : v.boton()));
+			return t.append(this.pieSalir()).append(Pie.principal(this.entero(), pega != null ? Pie.DEJAR : Pie.ACEPTAR, pega != null ? pega : v.boton()));
 		}
 
 		/** El precio de un kit, a la derecha de su fila. */
@@ -550,7 +565,7 @@ public final class Armeria {
 			if (this.entero()) {
 				Vista v = this.vista();
 				this.poner(Toldo.PEANA, Vitrina.poner(v.ver));
-				this.boton(PIE, 3, 1, icono(Items.ARROW, "&fCerrar"), x -> this.cerrar());
+				this.boton(PIE, 3, 1, this.iconoSalir(), x -> this.salir());
 				this.boton(PIE + 3, 6, 1, icono(Items.EMERALD, "&f&l" + v.nombre), x -> v.comprar.run());
 			}
 		}

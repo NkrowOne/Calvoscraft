@@ -308,22 +308,32 @@ public final class Ventanas {
 	static void abrir(
 		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
 	) {
-		if (salida != null && salida.button().label().getString().equals("Volver")) {
-			salida = con(salida, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
-		}
-		if (salida != null && salida.action().isEmpty() && salida.button().label().getString().equals("Cerrar") && Perfil.camino(j)) {
-			salida = con(boton("Volver", null, salida.button().width(), orden("/perfil volver")), "volver");
+		Camino.Paso paso = Camino.ventana(j, titulo.getString(), q -> abrir(q, titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas));
+		List<ActionButton> suyos = botones.stream().map(b -> Camino.salida(paso, b)).toList();
+		ActionButton sale = Camino.salida(paso, salida, suyos);
+		if (sale != null && sale.button().label().getString().equals("Volver")) {
+			sale = con(sale, "volver"); // Una flecha a la izquierda, y no el aspa de cerrar.
 		}
 		String figura = Titulos.de(titulo.getString());
-		if (figura != null) {
-			titulo = Marca.poner(titulo.copy(), "figura=" + figura);
-		}
+		Component suyo = figura == null ? titulo : Marca.poner(titulo.copy(), "figura=" + figura);
 		if (Formularios.usa(j)) {
-			Formularios.ventana(j, titulo, cerrable, cuerpo, campos, botones, salida);
+			Formularios.ventana(j, paso, suyo, cerrable, cuerpo, campos, suyos, sale);
 			return;
 		}
 		if (Modpack.de(j) == Modpack.Estado.NO) {
-			botones = botones.stream().map(Ventanas::escrita).toList();
+			suyos = suyos.stream().map(Ventanas::escrita).toList();
+		}
+		enviar(
+			j, Marca.poner(suyo.copy(), "n=" + paso.numero), cerrable, despues, cuerpo.stream().map(c -> Camino.marcar(paso, c)).toList(), campos, suyos.stream().map(b -> Camino.marcar(paso, b)).toList(),
+			sale == null ? null : Camino.marcar(paso, sale), columnas
+		);
+	}
+
+	private static void enviar(
+		ServerPlayer j, Component titulo, boolean cerrable, DialogAction despues, List<DialogBody> cuerpo, List<Input> campos, List<ActionButton> botones, ActionButton salida, int columnas
+	) {
+		if (j.containerMenu != j.inventoryMenu) {
+			j.closeContainer(); // Si su juego creyera que sigue abierto, no atendería los clics en el inventario.
 		}
 		Dialog dibujada = VentanaDibujada.usa(j) ? VentanaDibujada.de(titulo, cerrable, despues, cuerpo, campos, botones, salida, columnas) : null;
 		if (dibujada != null) {

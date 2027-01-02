@@ -55,10 +55,12 @@ public final class MenuInmobiliaria extends Compras {
 	private boolean eligiendo;
 	/** La de la ficha, o null en las listas. */
 	private Plano.Parcela elegida;
+	/** La ficha por la que se abrió, mientras no se pase a una lista. */
+	private Plano.Parcela entrada;
 
 	private MenuInmobiliaria(int id, Inventory inventario, ServerPlayer j, Plano.Parcela elegida) {
 		super(id, inventario, j);
-		this.elegida = elegida;
+		this.elegida = this.entrada = elegida;
 		// Se abre por lo que puede comprar; si ya tiene la mediana, por las grandes.
 		this.pestana = elegida != null && this.mia(elegida) ? Pestana.MIAS
 			: elegida != null && elegida.tamano() == Plano.Tamano.GRANDE || elegida == null && Parcelas.siguiente(j.getUUID()) == Plano.Tamano.GRANDE ? Pestana.GRANDES : Pestana.MEDIANAS;
@@ -147,6 +149,7 @@ public final class MenuInmobiliaria extends Compras {
 		}
 		this.pestana = p;
 		this.elegida = elegida;
+		this.entrada = elegida == null ? null : this.entrada;
 		this.eligiendo = false;
 		this.seguro = false;
 		this.contestar(this.saludo());
@@ -418,15 +421,12 @@ public final class MenuInmobiliaria extends Compras {
 		} else {
 			this.listar();
 		}
-		this.abajo(q -> {
-			if (this.eligiendo) {
-				this.ir(this.pestana, null);
-			} else if (this.elegida == null) {
-				this.irse(Ventanas::parcelas);
-			} else {
-				this.ir(this.pestana, null);
-			}
-		}, this::orden);
+		this.abajo(this::orden);
+	}
+
+	@Override
+	protected Runnable atras() {
+		return !this.eligiendo && this.elegida == this.entrada ? null : () -> this.ir(this.pestana, null);
 	}
 
 	private static String clave(Zona z) {

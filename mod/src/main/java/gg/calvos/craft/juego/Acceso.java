@@ -235,10 +235,15 @@ public final class Acceso {
 		CON_LAUNCHER.remove(id);
 		ACCIONES.remove(id);
 		SIN_CUENTA.remove(id);
+		Camino.olvidar(id);
 	}
 
-	/** Botones de las ventanas propias. */
+	/** Botones de las ventanas propias. Lo que abran viene de la ventana en la que están. */
 	public static void pulsar(ServerPlayer j, Identifier boton, Tag datos) {
+		Camino.pulsar(j, boton, datos, () -> atender(j, boton, datos));
+	}
+
+	private static void atender(ServerPlayer j, Identifier boton, Tag datos) {
 		if (boton.equals(Ventanas.SALIR)) {
 			j.connection.disconnect(Component.literal("¡Hasta luego!"));
 		} else if (boton.equals(Ventanas.BAUL) && Sesion.iniciada(j) && Viajes.enCasa(j)) {

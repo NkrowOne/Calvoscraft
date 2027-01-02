@@ -168,6 +168,11 @@ public final class MenuIvy {
 			}
 		}
 
+		@Override
+		protected String alVolver() {
+			return saludo(this.jugador);
+		}
+
 		/** Enseña lo cobrado; si no había nada que cobrar, lo dice Ivy. */
 		private void cobrar(Economia.Recibo r, String sino) {
 			this.recibo = r;

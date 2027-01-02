@@ -149,8 +149,12 @@ def boton(l, x, y, w, h, texto, tam, clase):
     precio(l, texto, x + w / 2, y + h / 2 + tam * 0.35, tam, TINTA if clase == "principal" else BLANCO)
 
 
-def pie(*botones, y=110):
+def pie(*botones, y=110, volver=False):
+    """@param volver con la flecha a la izquierda, para quien viene de otra ventana"""
     l = Lienzo(4, y - 1, 168, 18)
+    if volver:
+        boton(l, 5, y, 18, 14.6, "", 7, "otro")
+        l.trazo([(15.6, y + 3.9), (12.2, y + 7.3), (15.6, y + 10.7)], 1.5, BLANCO)
     for b in botones:
         boton(l, b[0], y, b[1], 14.6, *b[2:])
     return l.lista()
@@ -210,6 +214,8 @@ PIES = {
 LEJOS = {
     "lejos_viajar_abrir": lambda: pie((5, 73.4, "Viajar por ¤100", 7, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "otro"), (135.4, 35.6, "Eliminarla", 5.7, "peligro"), y=198),
     "lejos_viajar_eliminar": lambda: pie((5, 91, "Viajar por ¤100", 7.4, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198),
+    "lejos_viajar_abrir_volver": lambda: pie((25.6, 52.8, "Viajar por ¤100", 5.9, "principal"), (81.4, 51.2, "Abrirla a todos", 5.7, "otro"), (135.4, 35.6, "Eliminarla", 5.7, "peligro"), y=198, volver=True),
+    "lejos_viajar_eliminar_volver": lambda: pie((25.6, 70.4, "Viajar por ¤100", 7, "principal"), (98.6, 72.4, "Eliminar la tumba", 6.6, "peligro"), y=198, volver=True),
 }
 
 

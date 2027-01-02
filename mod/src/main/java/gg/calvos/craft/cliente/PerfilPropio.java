@@ -21,8 +21,9 @@ final class PerfilPropio {
 	/** Lo que se ve la foto del fondo de una tarjeta, de 0 a 1. */
 	private static final float FOTO = .88F;
 	private static final Map<String, Tinte> TINTES = Map.of("hoy", Tinte.AZUL, "progreso", Tinte.BRONCE, "casa", Tinte.VERDE, "ciudad", Tinte.INDIGO, TIENDAS, Tinte.INDIGO, FUERA, Tinte.CAMPO, "amigos", Tinte.ROSA, "ajustes", Tinte.ACERO);
-	/** La que se vio la última vez: al volver de otro menú se abre en ella. */
+	/** Lo que se vio la última vez: al volver de otra ventana se abre igual. */
 	private static String ultima = "hoy";
+	private static boolean conAvisos, conNotificaciones;
 
 	private final VentanaPropia ventana;
 	private final Map<String, String> marcas;
@@ -37,35 +38,43 @@ final class PerfilPropio {
 	PerfilPropio(VentanaPropia ventana, Map<String, String> marcas) {
 		this.ventana = ventana;
 		this.marcas = marcas;
-		this.abierta = marcas.getOrDefault("abre", ultima);
-		if (this.abierta.equals("avisos")) {
-			this.abierta = "hoy";
-			this.avisos = true;
-		} else if (this.abierta.equals(NOTIFICACIONES)) {
-			this.abierta = "ajustes";
-			this.notificaciones = true;
-		}
+		String abre = marcas.get("abre");
+		this.avisos = abre == null ? conAvisos : abre.equals("avisos");
+		this.notificaciones = abre == null ? conNotificaciones : abre.equals(NOTIFICACIONES);
+		this.abierta = abre == null ? ultima : this.avisos ? "hoy" : this.notificaciones ? "ajustes" : abre;
+		this.recordar();
+	}
+
+	private void recordar() {
 		ultima = this.abierta;
+		conAvisos = this.avisos;
+		conNotificaciones = this.notificaciones;
 	}
 
 	// ---- Lo que responde ----
 
 	/** @return si ya está hecho: cambiar de pestaña y abrir los avisos no salen de la ventana */
 	boolean pulsar(Boton b) {
+		boolean hecho = this.cambiar(b);
+		this.recordar();
+		return hecho;
+	}
+
+	private boolean cambiar(Boton b) {
 		String zona = zona(b);
 		if (zona.equals("pestana")) {
-			this.abierta = ultima = b.marcas.get("clave");
+			this.abierta = b.marcas.get("clave");
 			this.avisos = this.notificaciones = false;
 			return true;
 		}
 		if (NOTIFICACIONES.equals(b.marcas.get("abre"))) {
-			this.abierta = ultima = "ajustes";
+			this.abierta = "ajustes";
 			this.avisos = false;
 			this.notificaciones = true;
 			return true;
 		}
 		if (b.marcas.containsKey("abre")) {
-			this.abierta = ultima = b.marcas.get("abre");
+			this.abierta = b.marcas.get("abre");
 			return true;
 		}
 		if (zona.equals("campana")) {
@@ -81,6 +90,7 @@ final class PerfilPropio {
 			return false;
 		}
 		this.avisos = false;
+		this.recordar();
 		return true;
 	}
 
@@ -150,9 +160,19 @@ final class PerfilPropio {
 	private void cabecera(Pintor p, float x, float y, float w, Boton salida) {
 		String quien = this.marcas.get("perfil");
 		int hecho = Integer.parseInt(this.marcas.getOrDefault("hecho", "0"));
-		p.caja(x + MARGEN - 2, y + 11, 50, 50, 10, VentanaPropia.FILO);
-		p.cara(VentanaPropia.piel(quien), true, x + MARGEN, y + 13, 46, 8, VentanaPropia.FILO);
-		float tx = x + MARGEN + 59, der = x + w - MARGEN;
+		float cx = x + MARGEN, der = x + w - MARGEN;
+		if (salida != null) {
+			// Como en las demás ventanas: la flecha, a la izquierda; el aspa, a la derecha.
+			boolean vuelve = salida.marcas.containsKey("volver");
+			float sx = vuelve ? cx - 2 : der - 32;
+			this.cuadro(p, salida, sx, y + 20);
+			p.icono(vuelve ? "flecha" : "cerrar", sx + 16, y + 36, 14, 0xFFFFFFFF);
+			cx += vuelve ? 42 : 0;
+			der -= vuelve ? 0 : 41;
+		}
+		p.caja(cx - 2, y + 11, 50, 50, 10, VentanaPropia.FILO);
+		p.cara(VentanaPropia.piel(quien), true, cx, y + 13, 46, 8, VentanaPropia.FILO);
+		float tx = cx + 59;
 		p.texto("gruesa_18", p.recortar("gruesa_18", quien, 300), tx, y + 33, 0xFFFFFFFF);
 		for (Boton b : this.zonas("rango")) {
 			String t = VentanaPropia.plano(b.getMessage());
@@ -160,11 +180,6 @@ final class PerfilPropio {
 			this.poner(b, tx - 4, y + 37, largo + 128, 20, true);
 			p.texto("fina_12", t, tx, y + 51, ARGB.srgbLerp(b.sobre, 0xFFFFFFFF, VentanaPropia.ORO));
 			barra(p, tx + largo + 10, y + 43, 110, 8, hecho, 100);
-		}
-		if (salida != null) {
-			this.cuadro(p, salida, der - 32, y + 20);
-			p.icono("cerrar", der - 16, y + 36, 14, 0xFFFFFFFF);
-			der -= 41;
 		}
 		for (Boton b : this.zonas("campana")) {
 			this.cuadro(p, b, der - 32, y + 20);
@@ -184,7 +199,7 @@ final class PerfilPropio {
 		float cada = (w - 2 * MARGEN - 7 * (pestanas.size() - 1)) / Math.max(1, pestanas.size()), px = x + MARGEN;
 		for (Boton b : pestanas) {
 			boolean esta = b.marcas.get("clave").equals(this.abierta.equals(TIENDAS) || this.abierta.equals(FUERA) ? CIUDAD : this.abierta);
-			this.poner(b, px, y + 70, cada, 34, true);
+			this.poner(b, px, y + 70, cada, 34, !this.avisos); // Los avisos abiertos tapan dos pestañas y «Gestionar» cae encima de una.
 			Tinte suyo = TINTES.getOrDefault(b.marcas.get("clave"), Tinte.AZUL);
 			if (esta) {
 				p.caja(px - 1.5F, y + 68, cada + 3, 38, 10, VentanaPropia.FILO);

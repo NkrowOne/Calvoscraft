@@ -84,6 +84,8 @@ public final class MenuTaller extends Botonera {
 	/** Lo que se ve en la ficha: el encantamiento o la pieza de la vitrina. */
 	private String elegida = "";
 	private int expuesta;
+	/** La página en la que se abrió. */
+	private final Pagina entrada;
 	/** El inventario del jugador, y lo que ocupa su sitio en las páginas donde no hace falta: así no se ve, y sus casillas sirven de botones. */
 	private final List<Slot> suyas;
 	private final List<Slot> tapadas = new ArrayList<>();
@@ -94,7 +96,7 @@ public final class MenuTaller extends Botonera {
 
 	private MenuTaller(int id, Inventory inventario, ServerPlayer j, Pagina pagina, int hueco) {
 		super(id, inventario, j);
-		this.pagina = pagina;
+		this.pagina = this.entrada = pagina;
 		this.hueco = hueco == NINGUNO ? primero(j) : hueco;
 		this.suyas = List.copyOf(this.slots.subList(HUECOS, HUECOS + MOCHILA));
 		for (int n = 0; n < MOCHILA; n++) {
@@ -190,7 +192,7 @@ public final class MenuTaller extends Botonera {
 			this.slots.set(HUECOS + n, son.get(n));
 		}
 		if (!this.tactil) {
-			this.boton(0, 4, 1, icono(Items.ANVIL, "&fTrabajos", "&7Repara, mejora, graba o desguaza"), j -> this.ir(Pagina.TRABAJOS, "Tú dirás."), 5, Toldo.PESTANAS, 82, Toldo.ALTO);
+			this.boton(0, 4, 1, icono(Items.ANVIL, "&fTrabajos", "&7Repara, mejora, graba o desguaza"), j -> this.ir(Pagina.TRABAJOS, SALUDO), 5, Toldo.PESTANAS, 82, Toldo.ALTO);
 			this.boton(4, 5, 1, VITRINA.get(), j -> this.verVitrina(), 89, Toldo.PESTANAS, 82, Toldo.ALTO);
 		}
 		switch (this.pagina) {
@@ -359,12 +361,30 @@ public final class MenuTaller extends Botonera {
 		}
 	}
 
-	private void volver(Pagina a) {
+	/** Mejorar y elegir otro objeto son pasos de un trabajo. La vitrina está en una pestaña, salvo en Bedrock, que no las tiene. */
+	@Override
+	protected Runnable atras() {
+		return this.pagina == Pagina.MEJORAS || this.pagina == Pagina.ELEGIR || this.tactil && this.pagina != this.entrada && this.pagina == Pagina.VITRINA ? () -> this.ir(Pagina.TRABAJOS, SALUDO) : null;
+	}
+
+	private static final String SALUDO = "Tú dirás.";
+
+	@Override
+	protected String alVolver() {
+		return SALUDO;
+	}
+
+	@Override
+	protected void soltar() {
+		this.pendiente = "";
+	}
+
+	private void volver() {
 		if (this.hondo()) {
-			this.alPie(0, 3, icono(Items.ARROW, "&fVolver"), j -> this.ir(a, "Tú dirás."), Pie.IZQUIERDA, Pie.CORTO);
+			this.alPie(0, 3, this.iconoSalir(), j -> this.salir(), Pie.IZQUIERDA, Pie.CORTO);
 			return;
 		}
-		this.boton(this.pie(), 3, 1, icono(Items.ARROW, "&fVolver"), j -> this.ir(a, "Tú dirás."), Pie.IZQUIERDA, this.altoPie(), Pie.CORTO, Pie.ALTO);
+		this.boton(this.pie(), 3, 1, this.iconoSalir(), j -> this.salir(), Pie.IZQUIERDA, this.altoPie(), Pie.CORTO, Pie.ALTO);
 	}
 
 	private List<Forja.Mejora> lista() {
@@ -428,7 +448,7 @@ public final class MenuTaller extends Botonera {
 				this.subir(m);
 			}, Pie.DERECHA, Pie.LARGO);
 		}
-		this.volver(Pagina.TRABAJOS);
+		this.volver();
 	}
 
 	private static String clave(Forja.Pieza p) {
@@ -465,7 +485,7 @@ public final class MenuTaller extends Botonera {
 			}
 		}
 		if (this.tactil) {
-			this.volver(Pagina.TRABAJOS);
+			this.volver();
 		}
 	}
 
@@ -482,7 +502,7 @@ public final class MenuTaller extends Botonera {
 				this.acciones.put(n++, j -> this.elegir(suyo));
 			}
 		}
-		this.volver(Pagina.TRABAJOS);
+		this.volver();
 	}
 
 	// --- Grabar un nombre ---------------------------------------------------------------------------------------------
@@ -508,7 +528,7 @@ public final class MenuTaller extends Botonera {
 			cuerpo.add(Ventanas.texto("&c" + aviso));
 		}
 		cuerpo.add(Ventanas.ficha(e.visto.copy(), "&fEscribe el nombre y elige su color. Cuesta &e¤" + Forja.GRABADO + "&f."));
-		Ventanas.abrir(j, "&6&lGrabar un nombre", true, DialogAction.CLOSE, cuerpo, List.of(Ventanas.campo("nombre", "Nombre", Forja.LARGO)), l, Ventanas.boton("Volver", null, 120, Ventanas.orden("/taller")), 2);
+		Ventanas.abrir(j, "&6&lGrabar un nombre", true, DialogAction.CLOSE, cuerpo, List.of(Ventanas.campo("nombre", "Nombre", Forja.LARGO)), l, Ventanas.boton("Volver", null, 120, null), 2);
 	}
 
 	/** @param color el de su botón; null para quitar el nombre */

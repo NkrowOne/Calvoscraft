@@ -56,8 +56,8 @@ public final class Sociales {
 	}
 
 	/** En lugar del «Hecho» de Minecraft. */
-	public static void cerrar(Screen s) {
-		cerrar = new Recipiente.Cerrar(s);
+	public static void cerrar(Screen s, boolean vuelve) {
+		cerrar = new Recipiente.Cerrar(s, vuelve);
 		Screens.getWidgets(s).add(cerrar);
 	}
 
@@ -79,7 +79,7 @@ public final class Sociales {
 		alto = Math.min(s.height - 2 * BORDE, ALTO);
 		x = (s.width - ancho) / 2;
 		y = (s.height - alto) / 2;
-		cerrar.colocar(x + ancho, y);
+		cerrar.colocar(x, ancho, y);
 		int arriba = y + Recipiente.CABECERA + MARGEN, desde = x + MARGEN;
 		for (Ficha f : fichas) {
 			f.setPosition(desde, arriba);
@@ -141,7 +141,7 @@ public final class Sociales {
 
 	public static void fondo(GuiGraphicsExtractor g) {
 		Pintor p = Pintor.enPuntos(g);
-		float a = 2 * x, b = 2 * y, w = 2 * ancho, h = 2 * alto, cabecera = 2 * Recipiente.CABECERA, izquierda = a + 2 * MARGEN, letras = izquierda + 53, hasta = a + w - Recipiente.SIN_CERRAR;
+		float a = 2 * x, b = 2 * y, w = 2 * ancho, h = 2 * alto, cabecera = 2 * Recipiente.CABECERA, izquierda = a + cerrar.izquierda(2 * MARGEN), letras = izquierda + 53, hasta = a + w - cerrar.derecha(2 * MARGEN);
 		String nombre = "Interacciones sociales", frase = "Elige de quién ves los mensajes";
 		Recipiente.marco(p, T, T.cuerpo, T.cuerpo2, a, b, w, h);
 		Recipiente.cabecera(p, T, a, b, w, cabecera, Recipiente.fin(p, nombre, frase, letras, hasta));

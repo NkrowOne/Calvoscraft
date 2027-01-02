@@ -119,11 +119,6 @@ abstract class MenuEscaparate extends Botonera {
 	/** Tres como mucho si hay varias páginas, y cuatro si no las hay. En Bedrock, siempre tres. */
 	protected abstract List<Accion> acciones(Articulo a);
 
-	/** Si lo que se ve es un paso de varios, cómo volver al anterior: entonces abajo pone «Volver» en lugar de «Cerrar». */
-	protected Runnable atras() {
-		return null;
-	}
-
 	/** Lo que va en su etiqueta: su precio, 0 si solo se gana o -1 si no se compra. */
 	protected int cuesta(Articulo a) {
 		return -1;
@@ -226,6 +221,21 @@ abstract class MenuEscaparate extends Botonera {
 		this.jugador.sendSystemMessage(Chat.vecino(this.quien(), frase));
 	}
 
+	@Override
+	protected int tono() {
+		return Toldo.color(this.puesto());
+	}
+
+	@Override
+	protected void soltar() {
+		this.armado = null;
+	}
+
+	@Override
+	protected String alVolver() {
+		return this.saludo;
+	}
+
 	// --- El dibujo ---------------------------------------------------------------------------------------------
 
 	private static JsonObject datos() {
@@ -257,7 +267,7 @@ abstract class MenuEscaparate extends Botonera {
 		}
 		var d = datos();
 		Articulo a = this.elegido();
-		int color = Toldo.color(this.puesto());
+		int color = this.tono();
 		MutableComponent t = Toldo.cabecera(this.jugador, this.puesto(), this.nombre(), frase, false).append(LAMINA.pieza(d.getAsJsonObject("cuerpo").getAsJsonArray(this.puesto()).get(this.fila()).getAsString()));
 		List<String> pestanas = this.pestanas();
 		boolean estrecha = pestanas.size() > 3;
@@ -308,7 +318,7 @@ abstract class MenuEscaparate extends Botonera {
 			this.paginador(t, this.sitios(acciones.size() - 1).getLast(), color);
 		}
 		Accion principal = acciones.getFirst();
-		return t.append(this.atras() == null ? Pie.cerrar(true, color) : Pie.volver(true, color)).append(Pie.principal(true, switch (principal.tono) {
+		return t.append(this.pieSalir()).append(Pie.principal(true, switch (principal.tono) {
 			case ORO -> Pie.ACEPTAR;
 			case VERDE -> Pie.ENTREGAR;
 			case GRIS -> Pie.DEJAR;
@@ -474,9 +484,8 @@ abstract class MenuEscaparate extends Botonera {
 			this.boton(MEDIO + s.columna, 1, 1, icono(Items.ARROW, "&fPágina anterior"), x -> this.pasar(-1), s.x, FRANJA, FLECHA, Pie.ALTO);
 			this.boton(MEDIO + POR_FILA - 1, 1, 1, icono(Items.ARROW, "&fPágina siguiente"), x -> this.pasar(1), s.x + s.ancho - FLECHA, FRANJA, FLECHA, Pie.ALTO);
 		}
-		Runnable atras = this.atras();
 		// Al volver, donde estaba «Volver» puede quedar «Cerrar».
-		this.boton(PIE, 3, 1, icono(Items.ARROW, atras == null ? "&fCerrar" : "&fVolver"), x -> this.unaVez(atras == null ? this::cerrar : atras));
+		this.boton(PIE, 3, 1, this.iconoSalir(), x -> this.unaVez(this::salir));
 		this.boton(PIE + 3, 6, 1, icono(Items.PAPER, "&f" + acciones.getFirst().texto), acciones.getFirst().hacer);
 		this.girar();
 	}
