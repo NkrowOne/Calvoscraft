@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -95,9 +94,56 @@ final class MenuPerfil extends Botonera {
 	}
 
 	private static void abrir(ServerPlayer j, Vista vista) {
-		// El título se pide antes de crear el cofre: lo escribe uno de prueba, que no se llega a abrir.
-		MenuPerfil m = new MenuPerfil(0, j.getInventory(), j, vista);
-		mostrar(j, new SimpleMenuProvider((id, inventario, quien) -> new MenuPerfil(id, inventario, j, vista), m.titulo(vista == Vista.SEMANA ? m.resumen() : "")), m.resumen());
+		mostrar(j, new MenuPerfil(0, j.getInventory(), j, vista).arriba(), (id, inventario) -> new MenuPerfil(id, inventario, j, vista));
+	}
+
+	// --- Con el modpack, en sus ventanas (cliente/SemanaPropia.java y cliente/ProgresosPropios.java) ----------
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		return this.vista == Vista.SEMANA ? this.enSemana() : this.enProgresos();
+	}
+
+	private VentanaDeMenu enSemana() {
+		UUID id = this.jugador.getUUID();
+		Semana.Plan plan = Semana.plan();
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "semana", "vecinos", "Misiones semanales").dato("monedas", Parcelas.cuenta(id).monedas).dato("quien", plan.vecino()).dato("color", MenuMisiones.tinte(plan.vecino())).dato("habla", plan.frase())
+			.dato("resumen", Semana.completa(id) ? "Semana completa. El lunes habrá misiones nuevas." : "Completa cuatro de las cinco y llévate la recompensa.").dato("quedan", quedan())
+			.dato("van", Semana.hechas(id)).dato("bastan", Semana.BASTAN).dato("extra", Semana.EXTRA).dato("tiradas", Semana.TIRADAS).dato("tragaperras", Semana.TRAGAPERRAS);
+		if (Semana.completa(id)) {
+			v.dato("completa", "");
+		}
+		for (int i = 0; i < Semana.TAREAS; i++) {
+			Semana.Tarea t = Semana.tarea(i);
+			Renglon r = this.semanal(id, i);
+			boolean hecha = Semana.hecha(id, i), va = !hecha && t.ir() != null;
+			v.cosa("tarea" + i, r.nombre, hecha ? t.pista() : r.detalle, new ItemStack(r.icono), String.join(";", List.of(
+				VentanaDeMenu.marca("de", Semana.delServidor(i) ? "todos" : Semana.enGrupo(i) ? "grupo" : "ti"), VentanaDeMenu.marca("lleva", r.cuenta), VentanaDeMenu.marca("lleno", r.todos == 0 ? 0 : (int) (100L * r.van / r.todos)),
+				VentanaDeMenu.marca("paga", Semana.paga(i)), hecha ? "hecha" : va ? "va" : "espera"
+			)), va ? List.of(() -> this.irse(t.ir())) : List.of());
+		}
+		return v;
+	}
+
+	private VentanaDeMenu enProgresos() {
+		int[] total = this.total();
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "progresos", "progresos", "Progresos").dato("monedas", Parcelas.cuenta(this.jugador.getUUID()).monedas)
+			.dato("resumen", "Cada progreso de Minecraft tiene su recompensa.").dato("van", total[0]).dato("todos", total[1]);
+		for (Pagina p : Pagina.values()) {
+			v.cosa("pagina" + p.ordinal(), p.nombre, null, new ItemStack(p.icono), "pestana", List.of());
+			for (AdvancementHolder a : p.logros()) {
+				boolean suyo = Logros.tiene(this.jugador, a), secreto = this.secreto(a);
+				v.cosa(a.id().getPath(), secreto ? SECRETO : this.leer(ficha(a).title()), secreto ? "Descúbrelo jugando." : this.leer(ficha(a).description()), secreto ? new ItemStack(Items.ENDER_CHEST) : ficha(a).icon().create(), String.join(";", List.of(
+					VentanaDeMenu.marca("pagina", p.ordinal()), VentanaDeMenu.marca("clase", ficha(a).type().getSerializedName()), VentanaDeMenu.marca("paga", paga(a)), suyo ? "suyo" : "falta"
+				)), List.of());
+			}
+		}
+		return v;
 	}
 
 	// --- Qué se ve --------------------------------------------------------------------------------------------
@@ -118,9 +164,13 @@ final class MenuPerfil extends Botonera {
 		return t[0] * 100 / t[1] + " % completado: " + de(t[0], t[1]);
 	}
 
-	/** Lo mismo, al día: la cabecera de Java ya dice cuánto lleva. */
+	/** Lo que se lee en la cabecera: la de los progresos, en Java, ya dice cuánto lleva. */
+	private String arriba() {
+		return this.tactil || this.vista == Vista.SEMANA ? this.resumen() : "";
+	}
+
 	private void refrescar() {
-		this.contestar(this.tactil || this.vista == Vista.SEMANA ? this.resumen() : "");
+		this.contestar(this.arriba());
 	}
 
 	private static String de(int van, int todos) {

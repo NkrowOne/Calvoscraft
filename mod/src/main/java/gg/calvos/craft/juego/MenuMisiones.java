@@ -189,8 +189,11 @@ final class MenuMisiones {
 		return LAMINA.pieza(arte("casillas"));
 	}
 
-	/** Una línea de lo que hay que hacer. @param marca 0, por descubrir; 1, lo que toca; 2, hecha. @param lleno cuánto lleva, de 0 a 1 */
-	private record Fila(int marca, String que, String cuenta, float lleno) {
+	/** Una línea de lo que hay que hacer. @param marca 0, por descubrir; 1, lo que toca; 2, hecha. @param lleno cuánto lleva, de 0 a 1. @param cosa lo que se entrega, o nada */
+	private record Fila(int marca, String que, String cuenta, float lleno, ItemStack cosa) {
+		Fila(int marca, String que, String cuenta, float lleno) {
+			this(marca, que, cuenta, lleno, ItemStack.EMPTY);
+		}
 	}
 
 	private static boolean aMano(ServerPlayer j, String vecino) {
@@ -218,7 +221,7 @@ final class MenuMisiones {
 		}
 		for (Misiones.Entrega e : c.entrega) {
 			int tiene = Math.min(e.n, e.tiene(j));
-			l.add(new Fila(tiene >= e.n ? 2 : van < c.pasos.size() ? 0 : 1, e.que, tiene + " de " + e.n, (float) tiene / e.n));
+			l.add(new Fila(tiene >= e.n ? 2 : van < c.pasos.size() ? 0 : 1, e.que, tiene + " de " + e.n, (float) tiene / e.n, e.muestra()));
 		}
 		return l;
 	}
@@ -498,16 +501,18 @@ final class MenuMisiones {
 			List<Fila> filas = filas(this.jugador, que);
 			for (int i = 0; i < filas.size(); i++) {
 				Fila f = filas.get(i);
-				w.cosa("paso" + i, f.que, null, ItemStack.EMPTY, VentanaDeMenu.marca("marca", f.marca) + (f.cuenta.isEmpty() ? "" : ";" + VentanaDeMenu.marca("lleva", f.cuenta) + ";" + VentanaDeMenu.marca("lleno", Math.round(f.lleno * 100))), List.of());
+				w.cosa("paso" + i, f.que, null, f.cosa, VentanaDeMenu.marca("marca", f.marca) + (f.cuenta.isEmpty() ? "" : ";" + VentanaDeMenu.marca("lleva", f.cuenta) + ";" + VentanaDeMenu.marca("lleno", Math.round(f.lleno * 100))), List.of());
 			}
-			if (this.m.seguro) {
-				w.dato("avisa", frase).hace("sigue", () -> {
+			Mision.Orden o = this.m.orden();
+			boolean duda = o.dibujo.equals("seguro");
+			if (duda) {
+				// La ventana ya lleva la pregunta en grande.
+				w.dato("avisa", frase.substring(frase.indexOf('?') + 1).strip()).hace("sigue", () -> {
 					this.m.seguro = false;
 					this.contestar(this.m.saludo());
 				});
 			}
-			Mision.Orden o = this.m.orden();
-			return w.dato("hacer", (this.m.seguro ? "ROJO " : o.dibujo.equals(Pie.OTRO) ? "OTRO " : "ORO ") + o.texto).hace("hacer", () -> o.accion.accept(this));
+			return w.dato("hacer", (duda ? "ROJO " : o.dibujo.equals(Pie.OTRO) ? "OTRO " : "ORO ") + o.texto).hace("hacer", () -> o.accion.accept(this));
 		}
 
 		private void responder(Misiones.Paso p, int cual) {
@@ -714,7 +719,8 @@ final class MenuMisiones {
 				return "Ya has completado los " + Misiones.TOPE + " de hoy.";
 			}
 			int quedan = Misiones.quedanHoy(id);
-			return (n == 0 ? "Cada vecino tiene una historia. " : n + " de " + todas + " historias completadas. ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
+			// Con el modpack, las completadas se leen encima de los vecinos.
+			return (n == 0 || VentanaDeMenu.usa(j) ? "Cada vecino tiene una historia. " : n + " de " + todas + " historias completadas. ") + (quedan == 1 ? "Hoy te queda un capítulo." : "Hoy te quedan " + quedan + " capítulos.");
 		}
 
 		private static Component titulo(ServerPlayer j, String elegido, Component salida) {
@@ -872,7 +878,7 @@ final class MenuMisiones {
 					VentanaDeMenu.marca("quien", quien), VentanaDeMenu.marca("corto", serie ? "Semanal" : nombreCorto(quien)), VentanaDeMenu.marca("color", tinte(quien)),
 					VentanaDeMenu.marca("estado", m == null ? "hecha" : lista ? "lista" : suya ? "curso" : hechos > 0 ? "sigue" : "nueva"),
 					VentanaDeMenu.marca("hechos", hechos), VentanaDeMenu.marca("de", serie ? Serie.total() : aparte ? 0 : Misiones.historia(clave).capitulos.size()),
-					VentanaDeMenu.marca("cual", serie && m != null ? "Capítulo " + (m.n() + 1) + ", con " + Misiones.corto(quien) : aparte ? "Recado" : cual(id, clave)), VentanaDeMenu.marca("titulo", m == null && !serie ? "Historia completada" : nombre(this.jugador, clave)),
+					VentanaDeMenu.marca("cual", aparte ? "Recado" : cual(id, clave)), VentanaDeMenu.marca("titulo", m == null && !serie ? "Historia completada" : nombre(this.jugador, clave)),
 					VentanaDeMenu.marca("habla", m == null ? Vecinos.tras(this.jugador, quien) : lista ? h.lista : suya ? h.espera : m.deSerie() ? m.capitulo().ofrece : h.ofrece),
 					VentanaDeMenu.marca("hacer", (ir.accion == null ? "GRIS " : "ORO ") + ir.texto)
 				));

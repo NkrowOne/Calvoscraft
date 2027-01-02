@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import com.mojang.math.Transformation;
 import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Los menús con objetos que aquí tienen su propia ventana en lugar de un cofre (juego/VentanaDeMenu.java), y lo que comparten: los objetos de verdad, sus casillas, los botones y los clics.
@@ -37,6 +39,8 @@ abstract class MenuPropio extends VitrinaPropia {
 	private final Map<Boton, ItemStack> objetos = new IdentityHashMap<>();
 	/** El que está bajo el ratón: su descripción sale encima de todo. */
 	private ItemStack apuntado = ItemStack.EMPTY;
+	/** El botón que había bajo el ratón al terminar el fotograma anterior: en este, aún no están en su sitio. */
+	private Boton senalado;
 
 	MenuPropio(VentanaPropia ventana, Map<String, String> marcas) {
 		super(ventana, marcas);
@@ -48,6 +52,8 @@ abstract class MenuPropio extends VitrinaPropia {
 			case "tienda" -> new TiendaPropia(v, marcas);
 			case "misiones" -> new MisionesPropias(v, marcas);
 			case "mision" -> new MisionPropia(v, marcas);
+			case "semana" -> new SemanaPropia(v, marcas);
+			case "progresos" -> new ProgresosPropios(v, marcas);
 			default -> null;
 		};
 	}
@@ -55,6 +61,7 @@ abstract class MenuPropio extends VitrinaPropia {
 	@Override
 	final float[] pintar(Pintor p, Boton salida) {
 		this.apuntado = ItemStack.EMPTY;
+		this.senalado = super.senalada(this.ventana.botones());
 		this.ventana.botones().forEach(b -> b.visible = false);
 		float[] sitio = this.dibujar(p, salida);
 		if (!this.apuntado.isEmpty()) {
@@ -62,6 +69,11 @@ abstract class MenuPropio extends VitrinaPropia {
 			this.ventana.lienzo.setTooltipForNextFrame(mc.font, Screen.getTooltipFromItem(mc, this.apuntado), this.apuntado.getTooltipImage(), Math.round(this.ventana.ratonX * p.unidad()), Math.round(this.ventana.ratonY * p.unidad()));
 		}
 		return sitio;
+	}
+
+	@Override
+	final Boton senalada(List<Boton> l) {
+		return l.contains(this.senalado) ? this.senalado : null;
 	}
 
 	/** Solo se pulsa lo que se dibuje. @return dónde queda el panel */
@@ -121,6 +133,13 @@ abstract class MenuPropio extends VitrinaPropia {
 		s.showHat = s.showJacket = s.showLeftSleeve = s.showRightSleeve = true;
 		mc.getItemModelResolver().updateForLiving(s.headItem, objeto("vecinos/" + cual), ItemDisplayContext.HEAD, mc.player);
 		return s;
+	}
+
+	/** Hasta dónde llega lo que lleva en la cabeza, en bloques desde el suelo: la antena de Berto sube más que la boina de Gus. */
+	static float alto(String vecino) {
+		AABB m = new Figura(objeto("vecinos/" + vecino), ItemDisplayContext.HEAD, Transformation.IDENTITY).medidas;
+		// Del cuello para arriba, como lo coloca Minecraft.
+		return m == null ? 1.95F : 1.406F + .9375F * (.25F + .625F * (float) m.maxY);
 	}
 
 	private static final int PAPEL = 0xFFFFFBF0, PAPEL2 = 0xFFF1E6CD, LETRA = 0xFF33261A;

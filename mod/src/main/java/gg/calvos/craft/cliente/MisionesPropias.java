@@ -86,15 +86,15 @@ final class MisionesPropias extends MenuPropio {
 		}
 		this.escena = new float[] {x, y, w, h};
 		int luz = this.luz(color(mira));
-		float medio = x + w * .76F, pies = tarima(p, x, y, w, h, medio, Math.min(h / 3.1F, w / 5.2F), luz), bloque = (pies - y - 12) / 2.3F, cabeceo = AurasPropias.CABECEO;
+		float medio = x + w * .74F, bloque = Math.min(h * .50F, w * .30F), pies = y + h + .58F * bloque;
+		ciudad(p, x, y, w, h, medio, y + h * .78F, pies, bloque, luz);
 		// Entra por la derecha.
 		float va = Mth.clamp((Util.getMillis() - this.entra) / CAMBIA, 0, 1), falta = (1 - va) * (1 - va) * 26;
-		sombra(p, medio + falta, pies, bloque);
 		AvatarRenderState s = this.vecinos.computeIfAbsent(mira.marcas.get("quien"), MenuPropio::vecino);
 		if (s != null) {
-			this.personaje(p, s, medio + falta - 1.2F * bloque, y, 2.4F * bloque, h, medio + falta, pies, bloque, cabeceo, this.vuelta() - 14, true);
+			this.personaje(p, s, medio + falta - 1.2F * bloque, y, 2.4F * bloque, h, medio + falta, pies, bloque, 0, this.vuelta() - 14, true);
 		}
-		this.bocadillo(p, mira.marcas.get("habla"), x + 12, y + 12, medio - .62F * bloque - 12 - x, h - 24, medio, pies - 1.42F * bloque);
+		this.bocadillo(p, mira.marcas.get("habla"), x + 12, y + 12, medio - .62F * bloque - 12 - x, h - 24, medio, pies - 1.45F * bloque);
 		enmarcar(p, x, y, w, h, luz);
 	}
 
@@ -103,7 +103,7 @@ final class MisionesPropias extends MenuPropio {
 		Map<String, String> m = mira.marcas;
 		float tx = x + 14, an = w - 28;
 		p.desde("gruesa_18", m.get("titulo"), tx, y + 26, an, VentanaPropia.BLANCO);
-		p.desde("fina_12", nombre(mira) + (m.get("cual").isEmpty() ? "" : " · " + m.get("cual")), tx, y + 42, an, letra(mira));
+		p.desde("fina_12", (m.containsKey("serie") ? "Historia semanal" : nombre(mira)) + (m.get("cual").isEmpty() ? "" : " · " + m.get("cual")), tx, y + 42, an, ARGB.srgbLerp(.45F, color(mira), 0xFFFFFFFF));
 		boolean lleva = m.containsKey("lleva");
 		this.explicacion.pintar(p, mira.ayuda == null ? "" : mira.ayuda, x + 13, y + 50, w - 26, lleva ? 1 : 2, false, VentanaPropia.BLANCO);
 		if (lleva) {

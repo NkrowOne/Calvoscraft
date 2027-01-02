@@ -146,7 +146,13 @@ abstract class VitrinaPropia {
 		if (this.elegida == null) {
 			this.elegida = l.stream().filter(b -> b.marcas.get("pieza").equals(pedida)).findFirst().or(() -> l.stream().filter(b -> en(b, "EN_USO")).findFirst()).orElse(l.getFirst());
 		}
-		return l.stream().filter(b -> b.visible && b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())).findFirst().orElse(this.elegida);
+		Boton b = this.senalada(l);
+		return b == null ? this.elegida : b;
+	}
+
+	/** La que está bajo el ratón, o null. */
+	Boton senalada(List<Boton> l) {
+		return l.stream().filter(b -> b.isMouseOver(this.ventana.ratonX * this.ventana.medida(), this.ventana.ratonY * this.ventana.medida())).findFirst().orElse(null);
 	}
 
 	final void cabecera(Pintor p, String figura, String titulo, float x, float y, float w, List<Boton> l, Boton salida) {

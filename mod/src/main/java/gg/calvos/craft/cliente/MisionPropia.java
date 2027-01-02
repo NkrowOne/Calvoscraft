@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Un vecino y lo que encarga (juego/MenuMisiones.java): a la izquierda, él y lo que dice; a la derecha, el capítulo, lo que hay que hacer y la recompensa.
@@ -23,13 +24,15 @@ final class MisionPropia extends MenuPropio {
 
 	private final int color;
 	private final AvatarRenderState vecino;
-	private final Parrafo aviso = new Parrafo();
+	private Figura figura;
+	private final float alto;
 	private Boton hacer, sigue, tienda;
 
 	MisionPropia(VentanaPropia ventana, Map<String, String> marcas) {
 		super(ventana, marcas);
 		this.color = 0xFF000000 | this.cuanto("color");
 		this.vecino = vecino(marcas.get("quien"));
+		this.alto = alto(marcas.get("quien"));
 	}
 
 	private void preparar() {
@@ -79,7 +82,7 @@ final class MisionPropia extends MenuPropio {
 	/** De cintura para arriba, como cuando se habla con alguien. */
 	private void escena(Pintor p, float x, float y, float w, float h) {
 		this.escena = new float[] {x, y, w, h};
-		float medio = x + w / 2, bloque = Math.min(h * .37F, w * .44F), pies = y + h + .62F * bloque;
+		float medio = x + w / 2, bloque = Math.min(w * .48F, (h - 96) / (this.alto - .62F)), pies = y + h + .62F * bloque;
 		ciudad(p, x, y, w, h, medio, y + h * .80F, pies, bloque, this.color);
 		if (this.hay("cobro")) {
 			papelillos(p, x, y, w, h, this.ventana.lleva());
@@ -88,7 +91,7 @@ final class MisionPropia extends MenuPropio {
 			this.personaje(p, this.vecino, x, y, w, h, medio, pies, bloque, 0, this.vuelta(), true);
 		}
 		p.caja(x + 1, y + h - 46, w - 2, 46, 12, ARGB.color(0, 0xFF0B0E20), 0xB00B0E20, false);
-		this.bocadillo(p, this.marcas.get("habla"), x + 14, y + 12, w - 28, Math.max(60, pies - 2.62F * bloque - y - 12), medio, 0);
+		this.bocadillo(p, this.marcas.get("habla"), x + 14, y + 12, w - 28, pies - this.alto * bloque - 10 - y - 12, medio, 0);
 		enmarcar(p, x, y, w, h, this.color);
 	}
 
@@ -132,26 +135,25 @@ final class MisionPropia extends MenuPropio {
 		cy += ROTULO;
 		float libre = premio - ROTULO - ENTRE - cy, alto = Mth.clamp((libre + 5) / Math.max(1, tareas.size()) - 5, TAREA, TAREA2);
 		for (int i = 0; i < tareas.size(); i++) {
-			tarea(p, tareas.get(i), x, cy + i * (alto + 5), w, alto);
+			this.tarea(p, tareas.get(i), x, cy + i * (alto + 5), w, alto);
 		}
-		VentanaPropia.seccion(p, "Recompensa", x, premio - ROTULO + 11, w);
-		this.recompensa(p, this.cuanto("paga"), this.hay("cual") && this.cuanto("de") == 0 ? "Por este recado" : "Por este capítulo", x, premio, w);
 		if (this.hay("avisa")) {
 			// Se pregunta donde se ha pulsado.
-			float an = (w - 8) / 2;
-			p.caja(x, premio - ROTULO - 2, w, PREMIO + ROTULO + 6, 9, VentanaPropia.PANEL2);
-			VentanaPropia.hueco(p, x, premio - ROTULO + 4, w, PREMIO + ROTULO - 4);
-			p.centrado("gruesa_15", this.cuanto("de") == 0 ? "¿Dejar el recado?" : "¿Dejar la misión?", x + w / 2, premio + 6, w - 28, VentanaPropia.BLANCO);
-			this.aviso.pintar(p, this.marcas.get("avisa"), x + 14, premio + 16, w - 28, 2, true, VentanaPropia.SUAVE);
+			float an = (w - 8) / 2, ay = premio - ROTULO + 4, ah = PREMIO + ROTULO - 4;
+			VentanaPropia.hueco(p, x, ay, w, ah);
+			p.centrado("gruesa_15", this.cuanto("de") == 0 ? "¿Dejar el recado?" : "¿Dejar la misión?", x + w / 2, ay + ah / 2 - 3, w - 28, VentanaPropia.BLANCO);
+			p.centrado("fina_12", this.marcas.get("avisa"), x + w / 2, ay + ah / 2 + 15, w - 28, VentanaPropia.SUAVE);
 			this.macizo(p, this.sigue, Color.OTRO, "No, seguir", x, abajo, an, BOTON);
 			this.accion(p, this.hacer, this.marcas.get("hacer"), x + an + 8, abajo, an, BOTON);
 		} else {
+			VentanaPropia.seccion(p, "Recompensa", x, premio - ROTULO + 11, w);
+			this.recompensa(p, this.cuanto("paga"), this.cuanto("de") == 0 ? "Por este recado" : "Por este capítulo", x, premio, w);
 			this.accion(p, this.hacer, this.marcas.get("hacer"), x, abajo, w, BOTON);
 		}
 	}
 
 	/** Hecha, la que toca o una por descubrir. */
-	private static void tarea(Pintor p, Boton b, float x, float y, float w, float h) {
+	private void tarea(Pintor p, Boton b, float x, float y, float w, float h) {
 		Map<String, String> m = b.marcas;
 		int marca = Integer.parseInt(m.get("marca"));
 		float cy = y + h / 2, cx = x + 17, der = x + w - 12;
@@ -180,7 +182,13 @@ final class MisionPropia extends MenuPropio {
 				der -= 84;
 			}
 		}
-		p.desde("gruesa_13", nombre(b), x + 33, cy + 4.5F, der - x - 33, marca == 2 ? 0xC0FFFFFF & VentanaPropia.VERDE | 0xFF000000 : toca ? VentanaPropia.BLANCO : VentanaPropia.APAGADO);
+		float tx = x + 33;
+		ItemStack i = this.objeto(b);
+		if (!i.isEmpty()) {
+			p.objeto(i, tx + 10, cy, 20);
+			tx += 27;
+		}
+		p.desde("gruesa_13", nombre(b), tx, cy + 4.5F, der - tx, marca == 2 ? 0xC0FFFFFF & VentanaPropia.VERDE | 0xFF000000 : toca ? VentanaPropia.BLANCO : VentanaPropia.APAGADO);
 	}
 
 	private Boton pieza(String cual) {
@@ -228,19 +236,57 @@ final class MisionPropia extends MenuPropio {
 		float abajo = y + h - BOTON, cy = this.capitulo(p, x, y, w, cuenta, this.lineas(p, cuenta, w, 6), fin ? VentanaPropia.ORO : VentanaPropia.VERDE) + ENTRE;
 		VentanaPropia.seccion(p, "Has recibido", x, cy + 11, w);
 		cy += ROTULO;
-		// Las monedas, en grande y contando hasta las que son.
-		float alto = regalo == null ? Math.min(110, abajo - ENTRE - cy) : Math.min(86, abajo - ENTRE - cy - PREMIO - 8), va = Mth.clamp((this.ventana.lleva() - 150) / 700F, 0, 1);
-		int todas = this.cuanto("cobro"), cuantas = Math.round(todas * (1 - (1 - va) * (1 - va) * (1 - va))), halo = Math.round(alto * 2.6F);
-		VentanaPropia.hueco(p, x, cy, w, alto);
-		p.recortar(x + 1, cy + 1, w - 2, alto - 2);
-		p.imagenDe("escena/brillo", x + w / 2 - halo / 2F, cy + alto / 2 - halo / 2F, halo, halo, ARGB.color(Math.round(90 + 60 * Mth.sin(va * Mth.PI) + 12 * Mth.sin(Util.getMillis() / 500F)), VentanaPropia.ORO));
-		p.sinRecortar();
-		float letra = Math.min(38, alto * .46F), an = Monedas.todo(todas, letra) + letra * .62F, mx = x + (w - an) / 2;
-		p.texto("gruesa_26", "+", mx, cy + alto / 2 + 9.5F, VentanaPropia.ORO);
-		Monedas.fijas(p, cuantas, mx + an, cy + alto / 2 + letra * .36F, letra);
-		if (regalo != null) {
-			this.regalo(p, regalo, this.objeto(regalo), nombre(regalo), regalo.ayuda, fin, x, cy + alto + 8, w, PREMIO);
+		float libre = abajo - ENTRE - cy;
+		if (fin) {
+			// El regalo, a la vista entero y tan grande como las monedas.
+			float uno = Math.round(w * .4F), otro = w - uno - 8;
+			this.monedas(p, x, cy, uno, libre);
+			this.estreno(p, regalo, x + uno + 8, cy, otro, libre);
+		} else if (regalo != null) {
+			float alto = Math.min(110, libre - PREMIO - 8);
+			this.monedas(p, x, cy, w, alto);
+			this.regalo(p, regalo, this.objeto(regalo), nombre(regalo), regalo.ayuda, false, x, cy + alto + 8, w, PREMIO);
+		} else {
+			this.monedas(p, x, cy, w, Math.min(130, libre));
 		}
 		this.accion(p, this.hacer, this.marcas.get("hacer"), x, abajo, w, BOTON);
+	}
+
+	/** Las que se cobran, en grande y contando hasta las que son. */
+	private void monedas(Pintor p, float x, float y, float w, float h) {
+		float va = Mth.clamp((this.ventana.lleva() - 150) / 700F, 0, 1), cy = y + h / 2;
+		int todas = this.cuanto("cobro"), cuantas = Math.round(todas * (1 - (1 - va) * (1 - va) * (1 - va)));
+		this.brillo(p, x, y, w, h, Math.round(90 + 60 * Mth.sin(va * Mth.PI)));
+		float letra = Math.min(38, h * .46F), mas = letra * .5F, an = Monedas.todo(todas, letra) + mas + letra * .2F, mx = x + (w - an) / 2, grueso = letra * .17F;
+		p.caja(mx, cy - grueso / 2, mas, grueso, grueso / 2, VentanaPropia.ORO);
+		p.caja(mx + (mas - grueso) / 2, cy - mas / 2, grueso, mas, grueso / 2, VentanaPropia.ORO);
+		Monedas.fijas(p, cuantas, mx + an, cy + letra * .455F, letra);
+	}
+
+	private void brillo(Pintor p, float x, float y, float w, float h, int luz) {
+		int halo = Math.round(h * 2.2F);
+		VentanaPropia.hueco(p, x, y, w, h);
+		p.recortar(x + 1, y + 1, w - 2, h - 2);
+		p.imagenDe("escena/brillo", x + (w - halo) / 2F, y + (h - halo) / 2F, halo, halo, ARGB.color(luz + Math.round(12 * Mth.sin(Util.getMillis() / 500F)), 0xFFFF9D1A));
+		p.sinRecortar();
+	}
+
+	/** El regalo de la historia, recién recibido. */
+	private void estreno(Pintor p, Boton b, float x, float y, float w, float h) {
+		float va = Mth.clamp((this.ventana.lleva() - 350) / 400F, 0, 1), s = 1 - (1 - va) * (1 - va), medio = x + w / 2, abajo = y + h - 42;
+		this.brillo(p, x, y, w, h, Math.round(70 + 40 * s));
+		p.borde(x, y, w, h, 9, 1, 0xC0FFCC4D);
+		ItemStack i = this.objeto(b);
+		if (this.figura == null) {
+			this.figura = new Figura(i);
+		}
+		if (this.figura.medidas != null && s > 0) {
+			double ancho = Math.hypot(this.figura.medidas.getXsize(), this.figura.medidas.getZsize()), alto = this.figura.medidas.getYsize();
+			float bloque = (float) Math.min((w - 40) / ancho, (abajo - y - 16) / (alto + .35 * ancho)) * (.7F + .3F * s);
+			this.pieza(p, this.figura, x + 1, y + 1, w - 2, h - 2, medio, (y + abajo) / 2 + 4, (float) this.figura.medidas.getCenter().y, bloque, 18, Util.getMillis() / 22F % 360);
+		}
+		p.centrado("gruesa_13", nombre(b), medio, abajo + 14, w - 20, VentanaPropia.ORO);
+		p.centrado("fina_10", b.ayuda, medio, abajo + 28, w - 20, VentanaPropia.VERDE);
+		this.leer(b, i, x, y, w, h);
 	}
 }

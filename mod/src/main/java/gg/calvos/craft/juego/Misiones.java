@@ -111,6 +111,15 @@ public final class Misiones {
 		int tiene(ServerPlayer j) {
 			return j.getInventory().getNonEquipmentItems().stream().filter(this::vale).mapToInt(ItemStack::getCount).sum();
 		}
+
+		/** Lo que se pide o, si sirven varias cosas, la primera. */
+		ItemStack muestra() {
+			if (!this.item.startsWith("#")) {
+				return new ItemStack(objeto(this.item));
+			}
+			var valen = BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, Identifier.parse(this.item.substring(1)))).iterator();
+			return valen.hasNext() ? new ItemStack(valen.next()) : ItemStack.EMPTY;
+		}
 	}
 
 	/** Los de la historia semanal y los recados dicen además quién los encarga y lo que cuenta al terminar; los de un vecino están en su historia. */

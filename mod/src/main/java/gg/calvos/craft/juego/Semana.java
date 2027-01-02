@@ -215,6 +215,10 @@ public final class Semana {
 		return Math.ceilDiv(tarea(SERVIDOR).cual.cuanto(), PARTE);
 	}
 
+	static boolean enGrupo(int i) {
+		return i == GRUPO;
+	}
+
 	static boolean delServidor(int i) {
 		return i == SERVIDOR;
 	}
