@@ -600,7 +600,7 @@ public final class Formularios {
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
-				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
+				(Ventanas.avisa(b) ? "§c§l! §r" : "") + rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
 				escriben.contains(b) ? () -> rellenar(j, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}

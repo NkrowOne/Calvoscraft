@@ -49,6 +49,11 @@ public final class Aros {
 			this.alto = alto;
 			this.color = color;
 		}
+
+		/** Lo que queda el centro por encima del pie. */
+		public double alto() {
+			return this.alto;
+		}
 	}
 
 	/** Uno de los que ve quien corre. */
@@ -130,6 +135,11 @@ public final class Aros {
 	}
 
 	private Aros() {
+	}
+
+	/** Si los ve como figuras; si no, hay que dibujarle algo con polvo. */
+	public static boolean ve(ServerPlayer j) {
+		return Adorno.conGraficos(j) || Adorno.esBedrock(j);
 	}
 
 	/** Lo coloca solo para ese jugador, pequeño y sin contorno hasta que le toque. */
