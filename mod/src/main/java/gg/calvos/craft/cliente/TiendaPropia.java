@@ -5,6 +5,7 @@ import gg.calvos.craft.cliente.VentanaPropia.Boton;
 import gg.calvos.craft.juego.Espalda;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -29,9 +30,11 @@ import net.minecraft.world.phys.AABB;
 final class TiendaPropia extends MenuPropio {
 	/** Lo que mide la cabecera, que aquí lleva el toldo, y lo que sobresale él de la ventana. */
 	private static final float CABECERA = 68, SALE = 7;
-	private static final float PESTANA = 30, FICHA = 146, OTROS = 36;
-	/** Lo que ocupan en un estante la balda y lo que va escrito debajo, y lo más que mide uno. */
-	private static final float BALDA = 8, ESCRITO = 37, ESTANTE = 168;
+	private static final float PESTANA = 30;
+	/** Lo que mide la ficha sin contar la explicación, lo que añaden los botones pequeños y lo menos que se deja para la escena. */
+	private static final float FICHA = 92, OTROS = 36, ESCENA = 148;
+	/** La balda, la etiqueta que cuelga de ella, un renglón del nombre y lo más que mide un dibujo. */
+	private static final float BALDA = 8, ETIQUETA = 15, RENGLON = 11, DIBUJO = 92;
 	/** Lo que vuela: se enseña en el aire. */
 	private static final Set<String> VUELAN = Set.of("avion", "platillo", "cometa_tiburon", "dragon_papel");
 	private static final int MADERA = 0xFFC08A54, MADERA2 = 0xFF8A5A33, CANTO = 0xFFE3B47C, CREMA = 0xFFF8F1E2, NO_LLEGA = 0xFFF2A7A7;
@@ -41,6 +44,9 @@ final class TiendaPropia extends MenuPropio {
 	private final List<Boton> pestanas = new ArrayList<>(), tintes = new ArrayList<>(), acciones = new ArrayList<>();
 	private int tono, antes;
 	private long desde;
+	/** El reparto de los estantes, que solo se calcula al cambiar de tamaño: columnas, renglones de los nombres, líneas de la ficha y lo que mide un dibujo. */
+	private float[] reparto;
+	private float repartida;
 
 	TiendaPropia(VentanaPropia ventana, Map<String, String> marcas) {
 		super(ventana, marcas);
@@ -108,12 +114,18 @@ final class TiendaPropia extends MenuPropio {
 		VentanaPropia.marco(p, x, y, w, h);
 		this.toldo(p, x, y, w, salida);
 		// La ficha mide lo mismo con todos los de la pestaña: así nada se mueve al pasar de uno a otro.
-		boolean otros = l.stream().anyMatch(b -> b.marcas.containsKey("a1"));
-		float ficha = FICHA + (otros ? OTROS : 0);
+		float ficha = FICHA + (l.stream().anyMatch(b -> b.marcas.containsKey("a1")) ? OTROS : 0);
+		float baja = this.pestanas.size() > 1 ? PESTANA + 9 : 0;
+		if (this.reparto == null || this.repartida != w * 10_000 + h) {
+			this.repartida = w * 10_000 + h;
+			this.reparto = repartir(p, l, dw - 12, alto - baja - 10);
+			this.reparto[3] = Math.clamp(this.hay("tinte") ? 2 : l.stream().mapToInt(b -> Parrafo.lineas(p, b.ayuda, izq - 26)).max().orElse(2), 2, (int) Math.max(2, (alto - 10 - ESCENA - ficha) / Parrafo.LINEA));
+		}
+		int lineas = (int) this.reparto[3];
+		ficha += lineas * Parrafo.LINEA;
 		this.girar();
 		this.escena(p, x + M, arriba, izq, alto - ficha - 10, mira);
-		this.ficha(p, x + M, arriba + alto - ficha, izq, ficha, mira);
-		float baja = this.pestanas.size() > 1 ? PESTANA + 9 : 0;
+		this.ficha(p, x + M, arriba + alto - ficha, izq, ficha, lineas, mira);
 		if (baja > 0) {
 			this.pestanas(p, dx, arriba, dw);
 		}
@@ -197,7 +209,7 @@ final class TiendaPropia extends MenuPropio {
 			float bloque = cabe / 2.1F;
 			sombra(p, medio, pies, bloque);
 			Espalda.Colgado c2 = Espalda.COLGADOS.get(q[0]);
-			this.personaje(p, CapaEspalda.probar(yo, new Puesta(yo.getUUID(), q[0], Integer.parseInt(q[1]), Integer.parseInt(q[2]))), x, y, w, h, medio, pies, bloque, cabeceo, this.vuelta() + (c2 != null && c2.y() < 0 ? 0 : 150), true);
+			this.personaje(p, CapaEspalda.probar(yo, new Puesta(yo.getUUID(), q[0], Integer.parseInt(q[1]), Float.parseFloat(q[2]))), x, y, w, h, medio, pies, bloque, cabeceo, this.vuelta() + (c2 != null && c2.y() < 0 ? 0 : 150), true);
 		} else {
 			AABB m = this.medidas("escaparate/" + vista);
 			if (m != null) {
@@ -205,8 +217,11 @@ final class TiendaPropia extends MenuPropio {
 				float largo = (float) Math.hypot(m.getXsize(), m.getZsize()), alto = (float) m.getYsize() * Mth.cos(cabeceo * Mth.DEG_TO_RAD) + Math.min(largo, 1.2F * (float) Math.max(m.getXsize(), m.getZsize())) * .3F * Mth.sin(cabeceo * Mth.DEG_TO_RAD);
 				float bloque = Math.min(cabe / alto, TARIMA * ancha * .86F / largo), sube = vuela ? Math.max(0, (cabe - alto * bloque) * .6F) + 5 * Mth.sin(ahora % 3_600_000 / 700F) : 0;
 				sombra(p, medio, pies, Math.min(largo * bloque * .9F, TARIMA * ancha * .8F));
-				this.pieza(p, x, y, w, h, medio, pies - sube, bloque, cabeceo);
+				this.pieza(p, x, y, w, h, medio, pies - sube, bloque, cabeceo, 180);
 			}
+		}
+		if (mira.marcas.containsKey("suyo")) {
+			tuyo(p, x + w - 12, y + 12);
 		}
 		if (Math.abs(giro) < 1) {
 			p.texto("fina_10", "Arrastra para girar", x + w - 10 - p.mide("fina_10", "Arrastra para girar"), y + h - 9, 0x90FFFFFF);
@@ -214,33 +229,41 @@ final class TiendaPropia extends MenuPropio {
 		enmarcar(p, x, y, w, h, luz);
 	}
 
-	private void ficha(Pintor p, float x, float y, float w, float h, Boton mira) {
+	/** Sobre la escena: ya lo tiene. @param der dónde acaba */
+	private static void tuyo(Pintor p, float der, float y) {
+		float an = p.mide("gruesa_10", "Tuyo") + 28;
+		p.caja(der - an, y, an, 20, 10, 0xE0103322);
+		p.borde(der - an, y, an, 20, 10, 1, ARGB.color(150, VentanaPropia.VERDE));
+		p.icono("hecho", der - an + 13, y + 10, 10, VentanaPropia.VERDE);
+		p.texto("gruesa_10", "Tuyo", der - an + 20, y + 13.5F, VentanaPropia.VERDE);
+	}
+
+	private void ficha(Pintor p, float x, float y, float w, float h, int lineas, Boton mira) {
 		VentanaPropia.hueco(p, x, y, w, h);
 		Map<String, String> m = mira.marcas;
-		float tx = x + 14, tw = w - 28, der = x + w - 14;
-		if (m.containsKey("suyo")) {
-			float ancho = p.mide("gruesa_13", "Tuyo") + 16;
-			p.icono("hecho", der - ancho + 5, y + 20, 11, VentanaPropia.VERDE);
-			p.texto("gruesa_13", "Tuyo", der - ancho + 16, y + 24, VentanaPropia.VERDE);
-			tw -= ancho + 10;
-		}
-		p.desde("gruesa_18", nombre(mira), tx, y + 26, tw, VentanaPropia.BLANCO);
-		tw = w - 28;
+		float tx = x + 14, der = x + w - 14;
+		// A la derecha del nombre, qué es; si es de comer, lo que alimenta.
 		int medios = Integer.parseInt(m.getOrDefault("hambre", "0"));
 		if (medios > 0) {
-			float ancho = Math.ceilDiv(medios, 2) * 13;
-			for (int k = 0; 2 * k < medios; k++) {
-				float cx = der - ancho + 13 * k;
-				p.imagenDeMinecraft(hambre("empty"), cx, y + 33, 12);
-				p.imagenDeMinecraft(hambre(medios - 2 * k > 1 ? "full" : "half"), cx, y + 33, 12);
+			int muslos = Math.ceilDiv(medios, 2);
+			for (int k = 0; k < muslos; k++) {
+				float cx = der - 13 * (muslos - k);
+				p.imagenDeMinecraft(hambre("empty"), cx, y + 15, 12);
+				p.imagenDeMinecraft(hambre(medios - 2 * k > 1 ? "full" : "half"), cx, y + 15, 12);
 			}
-			tw -= ancho + 8;
-		}
-		p.desde("fina_12", m.containsKey("antes") ? "Antes, ¤" + m.get("antes") : m.get("tipo"), tx, y + 43, tw, m.containsKey("antes") ? VentanaPropia.VERDE : letra(mira));
-		if (this.hay("tinte")) {
-			this.tintes(p, tx, y + 54, w - 28);
+			der -= 13 * muslos + 8;
 		} else {
-			this.explicacion.pintar(p, mira.ayuda == null ? "" : mira.ayuda, x + 13, y + 52, w - 26, 2, false, VentanaPropia.BLANCO);
+			boolean rebaja = m.containsKey("antes");
+			String tipo = rebaja ? "Antes, ¤" + gg.calvos.craft.juego.Texto.numero(Integer.parseInt(m.get("antes"))) : m.get("tipo");
+			float an = Math.min(p.mide("fina_12", tipo), (w - 28) * .55F);
+			p.desde("fina_12", tipo, der - an, y + 26, an + 1, rebaja ? VentanaPropia.VERDE : letra(mira));
+			der -= an + 10;
+		}
+		p.desde("gruesa_18", nombre(mira), tx, y + 26, der - tx, VentanaPropia.BLANCO);
+		if (this.hay("tinte")) {
+			this.tintes(p, tx, y + 38, w - 28);
+		} else {
+			this.explicacion.pintar(p, mira.ayuda == null ? "" : mira.ayuda, x + 13, y + 36, w - 26, lineas, false, VentanaPropia.BLANCO);
 		}
 		List<String> otros = new ArrayList<>();
 		for (int k = 1; k < this.acciones.size() && m.containsKey("a" + k); k++) {
@@ -302,65 +325,107 @@ final class TiendaPropia extends MenuPropio {
 		}
 	}
 
-	private void estantes(Pintor p, float x, float y, float w, float h, List<Boton> l) {
-		VentanaPropia.hueco(p, x, y, w, h);
-		// Las columnas con las que el dibujo queda más grande.
-		int columnas = 1, n = l.size();
-		float mejor = 0, aw = w - 12, ah = h - 12;
-		for (int c = Math.min(3, n); c <= 7; c++) {
-			float alto = Math.min(ESTANTE, ah / Math.ceilDiv(n, c)), lado = Math.min(aw / c * .78F, alto - BALDA - ESCRITO - 6);
-			if (lado > mejor + .5F) {
-				mejor = lado;
-				columnas = c;
+	/** Las columnas con las que el dibujo queda más grande, siempre que los nombres quepan enteros: en un renglón o en dos. */
+	private static float[] repartir(Pintor p, List<Boton> l, float w, float h) {
+		float[] mejor = {7, 2, 0, 2};
+		for (int c = Math.min(3, l.size()); c <= 7; c++) {
+			int van = renglones(p, l, w / c - 4);
+			float lado = Math.min(DIBUJO, Math.min(w / c * .82F, h / Math.max(2, Math.ceilDiv(l.size(), c)) - bajo(van) - 8));
+			if (van <= 2 && lado > mejor[2] + .5F) {
+				mejor = new float[] {c, van, lado, 2};
 			}
 		}
-		int filas = Math.ceilDiv(n, columnas);
-		float alto = Math.min(ESTANTE, ah / filas), ancho = aw / columnas, lado = Math.min(76, mejor);
+		return mejor;
+	}
+
+	private void estantes(Pintor p, float x, float y, float w, float h, List<Boton> l) {
+		VentanaPropia.hueco(p, x, y, w, h);
+		// Dos estantes como poco, aunque el de abajo esté vacío.
+		int columnas = (int) this.reparto[0], filas = Math.max(2, Math.ceilDiv(l.size(), columnas));
+		float ancho = (w - 12) / columnas, alto = (h - 10) / filas, hasta = alto - bajo((int) this.reparto[1]);
 		for (int f = 0; f < filas; f++) {
-			this.estante(p, x + 1, y + 6 + f * alto, w - 2, alto);
+			this.estante(p, x + 1, y + 5 + f * alto, w - 2, hasta);
 		}
-		for (int i = 0; i < n; i++) {
-			this.articulo(p, l.get(i), x + 6 + i % columnas * ancho, y + 6 + i / columnas * alto, ancho, alto, lado);
+		for (int i = 0; i < l.size(); i++) {
+			this.articulo(p, l.get(i), x + 6 + i % columnas * ancho, y + 5 + i / columnas * alto, ancho, alto, hasta, this.reparto[2]);
 		}
 	}
 
-	/** Una balda de lado a lado, con la luz que le cae y la sombra que echa. */
+	/** Lo que hay desde la balda hasta el estante de abajo. @param renglones los del nombre */
+	private static float bajo(int renglones) {
+		return ETIQUETA + 6 + renglones * RENGLON;
+	}
+
+	/** En cuántos caben todos los nombres; 9 si en ninguno. Una palabra larga puede encoger un poco. */
+	private static int renglones(Pintor p, List<Boton> l, float ancho) {
+		int mas = 1;
+		for (Boton b : l) {
+			mas = Math.max(mas, Arrays.stream(nombre(b).split(" ")).anyMatch(t -> p.mide(NOMBRE, t) * .88F > ancho) ? 9 : enRenglones(p, nombre(b), ancho).size());
+		}
+		return mas;
+	}
+
+	/** Por palabras, aunque una no quepa del todo: al escribirla encoge. */
+	private static List<String> enRenglones(Pintor p, String t, float ancho) {
+		List<String> l = new ArrayList<>();
+		for (String palabra : t.split(" ")) {
+			if (!l.isEmpty() && p.mide(NOMBRE, l.getLast() + " " + palabra) <= ancho) {
+				l.set(l.size() - 1, l.getLast() + " " + palabra);
+			} else {
+				l.add(palabra);
+			}
+		}
+		return l;
+	}
+
+	private static final String NOMBRE = "gruesa_10";
+
+	/** Una balda de lado a lado, con la luz que le cae y la sombra que echa. @param alto hasta ella */
 	private void estante(Pintor p, float x, float y, float w, float alto) {
-		float base = y + alto - ESCRITO - BALDA;
-		p.caja(x, y, w, base - y, 0, 0x00000000, ARGB.color(34, ARGB.srgbLerp(.5F, this.color, 0xFFFFFFFF)), false);
+		float base = y + alto;
+		p.caja(x, y, w, alto, 0, 0x00000000, ARGB.color(34, ARGB.srgbLerp(.5F, this.color, 0xFFFFFFFF)), false);
 		p.caja(x, base, w, 3, 0, ARGB.srgbLerp(.10F, CANTO, this.color));
 		p.caja(x, base + 3, w, BALDA - 3, 0, ARGB.srgbLerp(.14F, MADERA, this.color), ARGB.srgbLerp(.14F, MADERA2, this.color), false);
 		p.caja(x, base + BALDA, w, 7, 0, 0x66000000, 0x00000000, false);
 	}
 
-	private void articulo(Pintor p, Boton b, float x, float y, float w, float h, float lado) {
+	/** @param hasta a qué altura está la balda */
+	private void articulo(Pintor p, Boton b, float x, float y, float w, float h, float hasta, float lado) {
 		b.visible = true;
 		this.ventana.colocar(b, x, y, w, h);
 		Map<String, String> m = b.marcas;
 		boolean esta = b == this.elegida;
-		float base = y + h - ESCRITO - BALDA, cx = x + w / 2, vivo = Math.max(b.sobre, esta ? .8F : 0), sube = 3 * b.sobre - 1.5F * b.hundido;
+		float base = y + hasta, cx = x + w / 2, vivo = Math.max(b.sobre, esta ? .8F : 0), sube = 3 * b.sobre - 1.5F * b.hundido;
 		int luz = m.containsKey("fondo") ? 0xFF000000 | Integer.parseInt(m.get("fondo")) : this.color, halo = Math.round(lado * 1.7F);
 		p.imagenDe("escena/brillo", cx - halo / 2F, base - lado * .5F - halo / 2F, halo, halo, ARGB.color(Math.round((m.containsKey("fondo") ? 110 : 36) + 110 * vivo), ARGB.srgbLerp(.35F, luz, 0xFFFFFFFF)));
 		p.imagenDe("escena/brillo", cx - lado * .5F, base - lado * .09F, Math.round(lado), Math.round(lado * .2F), 0xB0000000);
 		p.objeto(this.objeto(b), cx, base - lado / 2 + 1 - sube, Math.round(lado * (1 + .05F * b.sobre)));
-		p.centrado("gruesa_10", nombre(b), cx, base + BALDA + 14, w - 6, esta ? VentanaPropia.ORO : VentanaPropia.BLANCO);
-		float by = base + BALDA + 29;
-		if (m.containsKey("suyo")) {
-			float an = p.mide("gruesa_10", "Tuyo") + 13;
-			p.icono("hecho", cx - an / 2 + 4, by - 4, 9, VentanaPropia.VERDE);
-			p.texto("gruesa_10", "Tuyo", cx - an / 2 + 13, by, VentanaPropia.VERDE);
-		} else if (m.containsKey("cuesta")) {
-			int precio = Integer.parseInt(m.get("cuesta"));
-			if (precio == 0) {
-				p.centrado("gruesa_10", "Premio", cx, by, w - 6, VentanaPropia.ACOMPANA);
-			} else {
-				p.centrado("gruesa_13", "¤" + gg.calvos.craft.juego.Texto.numero(precio), cx, by + 1, w - 6, precio > this.cuanto("monedas") ? NO_LLEGA : m.containsKey("antes") ? VentanaPropia.VERDE : VentanaPropia.ORO);
-			}
-		} else if (m.containsKey("cuenta")) {
-			p.centrado("gruesa_10", m.get("cuenta").replace("/", " de "), cx, by, w - 6, VentanaPropia.SUAVE);
+		this.etiqueta(p, m, cx, base);
+		List<String> q = enRenglones(p, nombre(b), w - 4);
+		for (int k = 0; k < q.size(); k++) {
+			p.centrado(NOMBRE, q.get(k), cx, base + ETIQUETA + 9 + k * RENGLON, w - 6, esta ? VentanaPropia.ORO : VentanaPropia.BLANCO);
 		}
 		if (esta || b.sobre > .02F) {
 			p.borde(x + 2, y + 1, w - 4, h - 3, 9, esta ? 2 : 1, esta ? VentanaPropia.ORO : ARGB.color(Math.round(200 * b.sobre), 0xFFFFFFFF));
 		}
+	}
+
+	/** La que cuelga de la balda: lo que cuesta, o que ya es suyo. */
+	private void etiqueta(Pintor p, Map<String, String> m, float cx, float base) {
+		boolean suyo = m.containsKey("suyo"), vale = m.containsKey("cuesta");
+		int precio = Integer.parseInt(m.getOrDefault("cuesta", "0"));
+		if (!suyo && !vale && !m.containsKey("cuenta")) {
+			return;
+		}
+		String que = suyo ? "Tuyo" : precio > 0 ? "¤" + gg.calvos.craft.juego.Texto.numero(precio) : vale ? "Premio" : m.get("cuenta").replace("/", " de ");
+		int letra = suyo || m.containsKey("antes") ? VentanaPropia.VERDE : precio == 0 ? VentanaPropia.ACOMPANA : precio > this.cuanto("monedas") ? NO_LLEGA : VentanaPropia.ORO;
+		float an = p.mide(NOMBRE, que) + (suyo ? 24 : 14), x = cx - an / 2, y = base - 1;
+		p.caja(x, y + 1.5F, an, ETIQUETA, 5, 0x66000000);
+		p.caja(x, y, an, ETIQUETA, 5, suyo ? 0xFF173A28 : 0xFF2B1D10, suyo ? 0xFF0F2B1D : 0xFF1C1209, false);
+		p.borde(x, y, an, ETIQUETA, 5, 1, ARGB.color(suyo ? 130 : 90, suyo ? VentanaPropia.VERDE : CANTO));
+		if (suyo) {
+			p.icono("hecho", x + 11, y + ETIQUETA / 2, 8, VentanaPropia.VERDE);
+		}
+		p.centrado(NOMBRE, que, cx + (suyo ? 5 : 0), y + 11, an - 6, letra);
 	}
 }

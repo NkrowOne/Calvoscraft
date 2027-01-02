@@ -288,8 +288,13 @@ abstract class VitrinaPropia {
 
 	/** La pieza de {@link #medidas}, apoyada en ese suelo. @param bloque lo que mide un bloque */
 	final void pieza(Pintor p, float x, float y, float w, float h, float medio, float suelo, float bloque, float cabeceo) {
+		this.pieza(p, x, y, w, h, medio, suelo, bloque, cabeceo, 0);
+	}
+
+	/** @param frente cuánto hay que volverla para verla de frente, en grados */
+	final void pieza(Pintor p, float x, float y, float w, float h, float medio, float suelo, float bloque, float cabeceo, float frente) {
 		if (this.figura.medidas != null) {
-			this.pieza(p, this.figura, x, y, w, h, medio, suelo, (float) this.figura.medidas.minY, bloque, cabeceo, this.vuelta());
+			this.pieza(p, this.figura, x, y, w, h, medio, suelo, (float) this.figura.medidas.minY, bloque, cabeceo, frente + this.vuelta());
 		}
 	}
 

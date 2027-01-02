@@ -70,6 +70,11 @@ final class Parrafo {
 		p.sinRecortar();
 	}
 
+	/** En cuántas líneas cabe. */
+	static int lineas(Pintor p, String t, float ancho) {
+		return t == null ? 0 : partir(p, t, ancho).size();
+	}
+
 	private void escribir(Pintor p, float x, float y, int color) {
 		for (int i = 0; i < this.lineas.size(); i++) {
 			p.texto(LETRA, this.lineas.get(i), x, y + i * LINEA + BASE, color);

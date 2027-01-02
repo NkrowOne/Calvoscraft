@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.Marca;
 import gg.calvos.craft.Precio;
 import gg.calvos.craft.mixin.EditBoxAccessor;
@@ -275,7 +276,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.tinte = this.marcas.containsKey("peligro") || plano(datos.common().title()).startsWith("¿Seguro") ? Tinte.ALERTA : Tinte.por(this.marcas.get("figura"));
 		this.perfil = this.marcas.containsKey("perfil") ? new PerfilPropio(this, this.marcas) : null;
 		this.pasaporte = this.marcas.containsKey("pasaporte") ? new PasaportePropio(this, this.marcas) : null;
-		this.vitrina = VitrinaPropia.de(this, this.marcas);
+		VitrinaPropia v = null;
+		try {
+			v = VitrinaPropia.de(this, this.marcas);
+		} catch (RuntimeException e) { // Con un dato que no se entiende, la ventana de siempre.
+			CalvosCraft.LOG.error("No se ha podido preparar la ventana «{}»", plano(datos.common().title()), e);
+		}
+		this.vitrina = v;
 	}
 
 	List<Boton> botones() {
@@ -623,7 +630,14 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		this.sitio = p.ancho;
 		if (this.perfil != null || this.pasaporte != null || this.vitrina != null) {
 			p.caja(0, 0, p.ancho, p.alto, 0, VELO);
-			float[] q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.vitrina != null ? this.vitrina.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
+			float[] q;
+			try {
+				q = this.perfil != null ? this.perfil.pintar(p, this.salida) : this.vitrina != null ? this.vitrina.pintar(p, this.salida) : this.pasaporte.pintar(p, this.salida);
+			} catch (RuntimeException e) { // Un dato que no se entiende quita la ventana, no cierra el juego.
+				CalvosCraft.LOG.error("No se ha podido dibujar la ventana «{}»", plano(this.getTitle()), e);
+				this.minecraft.execute(this::onClose);
+				return;
+			}
 			this.panelX = q[0];
 			this.panelY = q[1];
 			this.panelW = q[2];
