@@ -4,11 +4,13 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gg.calvos.craft.Bedrock;
+import gg.calvos.craft.juego.Combate;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Seguimiento;
+import gg.calvos.craft.juego.Sesion;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -53,6 +55,8 @@ public final class Vecinos {
 	/** Desde dónde oye la música, las notas que tarda en reaccionar y los tics de silencio tras los que se da por terminada. */
 	private static final double OYE = 8;
 	private static final int NOTAS = 3, LARGA = 12, SILENCIO = 30;
+	/** Lo que hay que quedarse mirándolo para que comente algo, y lo que tarda como poco en volver a hacerlo él u otro; como mucho, el doble. Nada más entrar hay un título en medio de la pantalla. En tics. */
+	private static final int SE_QUEDA = 2 * 20, OTRO_COMENTARIO = 20 * 20, AL_ENTRAR = 10 * 20;
 	/** Dos saltos o dos veces agachado en este tiempo, y los vecinos de al lado lo imitan. */
 	private static final int SEGUIDOS = 30;
 
@@ -343,7 +347,7 @@ public final class Vecinos {
 	// --- Cada dos tics -------------------------------------------------------------------------------
 
 	static void tick(ServerLevel nivel, int t) {
-		nivel.players().forEach(j -> GRACIAS.computeIfAbsent(j.getUUID(), k -> new Gracia()).mirar(j, t));
+		nivel.players().forEach(j -> GRACIAS.computeIfAbsent(j.getUUID(), k -> new Gracia(t)).mirar(j, t));
 		Bocadillo.tick(t);
 		if (t % 1200 == 0) {
 			Charla.guardar();
@@ -359,6 +363,7 @@ public final class Vecinos {
 			}
 		}
 		alCerrar(nivel, t);
+		nivel.players().forEach(j -> GRACIAS.get(j.getUUID()).quedarse(nivel, j, t));
 	}
 
 	private static void aparecer(ServerLevel nivel, Vecino v) {
@@ -480,6 +485,28 @@ public final class Vecinos {
 		private final int[] veces = new int[2], ultima = new int[2];
 		/** El gesto con el que le imitan en este tic, o null. */
 		String imita;
+		/** A quién mira sin apartar la vista, desde cuándo, y hasta cuándo no le dicen nada por mirar. */
+		private Vecino mira;
+		private int desde, calla;
+
+		Gracia(int t) {
+			this.calla = t + AL_ENTRAR;
+		}
+
+		/** Quien se queda mirando a un vecino le oye un comentario de vez en cuando, sin hacerle clic. En una mesa del Casino no: se mira la mesa. */
+		void quedarse(ServerLevel nivel, ServerPlayer j, int t) {
+			Vecino v = t < this.calla || j.isSpectator() || Formularios.ocupado(j) || Bocadillo.lee(j) || !Sesion.iniciada(j) || Combate.enCombate(j) ? null : mirado(j);
+			if (v == null || v != this.mira) {
+				this.mira = v;
+				this.desde = t;
+			} else if (t - this.desde >= SE_QUEDA) {
+				String frase = Charla.comentar(j, v.voz);
+				decir(nivel, v, frase, j, t);
+				Bocadillo.sinEspera(v.voz.id, j);
+				this.mira = null;
+				this.calla = t + Bocadillo.duracion(frase) + OTRO_COMENTARIO + nivel.getRandom().nextInt(OTRO_COMENTARIO);
+			}
+		}
 
 		void mirar(ServerPlayer j, int t) {
 			this.imita = null;
@@ -507,6 +534,13 @@ public final class Vecinos {
 	}
 
 	private static final Map<UUID, Gracia> GRACIAS = new HashMap<>();
+
+	/** El vecino al que tiene en la mira, a la distancia a la que se habla. */
+	private static Vecino mirado(ServerPlayer j) {
+		Vec3 ojos = j.getEyePosition(), lejos = ojos.add(j.getLookAngle().scale(ATIENDE));
+		return VECINOS.stream().filter(v -> !v.voz.mesa && v.muneco != null && v.muneco.level() == j.level() && j.distanceToSqr(v.x, v.y, v.z) < ATIENDE * ATIENDE
+			&& v.muneco.getBoundingBox().inflate(0.2).clip(ojos, lejos).isPresent() && j.hasLineOfSight(v.muneco)).min(Comparator.comparingDouble(v -> j.distanceToSqr(v.x, v.y, v.z))).orElse(null);
+	}
 
 	static void olvidar(UUID id) {
 		GRACIAS.remove(id);

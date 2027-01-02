@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 final class Bocadillo {
 	/** Lo que mide por cada bloque que lo separa de quien lo lee: ocupa siempre lo mismo en la pantalla, y de cerca no se sale por abajo. */
 	private static final double TAMANO = 0.21, MENOR = 0.06, MAYOR = 0.75;
-	/** Hasta dónde llega por arriba, sin taparle la cara: de cerca, algo más, porque el cuerpo queda muy abajo. Y lo que se separa de él. */
-	private static final double BARBILLA = 1.27, DE_CERCA = 1.4, BAJA = 0.11, CARA_A_CARA = 1.3, DELANTE = 0.6;
+	/** Hasta dónde llega por arriba, sin taparle la cara: de cerca, algo más, porque el cuerpo queda muy abajo. Y lo que se separa de él: más de lo que alcanza con los brazos y lo que lleve en la mano, para que no lo tape. */
+	private static final double BARBILLA = 1.27, DE_CERCA = 1.4, BAJA = 0.11, CARA_A_CARA = 1.3, DELANTE = 1.1;
 	/** Si quien lo lee se mueve más que esto, se vuelve a ajustar. Se mira cada pocos tics. */
 	private static final double SE_MUEVE = 0.25;
 	private static final int AJUSTE = 3;
@@ -82,6 +82,16 @@ final class Bocadillo {
 		int t = j.level().getServer().getTickCount();
 		Integer antes = CLIC.put(j.getUUID(), t);
 		return antes != null && t - antes <= REPITE;
+	}
+
+	/** Si tiene delante lo que le dice alguien. */
+	static boolean lee(ServerPlayer j) {
+		return VIVOS.stream().anyMatch(v -> v.para == j);
+	}
+
+	/** Lo que acaba de decirle no cuenta: si le hace clic, le contesta sin esperar. */
+	static void sinEspera(String quien, ServerPlayer j) {
+		DICHO.getOrDefault(j.getUUID(), new HashMap<>()).remove(quien);
 	}
 
 	/** Si le ha hablado hace tan poco que todavía no le dice nada más. */
