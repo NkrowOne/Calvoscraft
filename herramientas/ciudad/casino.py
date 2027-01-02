@@ -746,7 +746,7 @@ for x in range(MARCA[0] - 1, MARCA[1] + 2):
     for y in CARTEL:
         L.pon(x, y, 390, ORO if borde_x and y in (CARTEL[0], CARTEL[-1]) else VIGA("y") if borde_x else "black_concrete")
         L.pon(x, y, 389, VIGA("y") if borde_x else VIGA("x") if y in (CARTEL[0], CARTEL[-1]) else TABLA)  # la espalda, de madera
-    for z in (388, 389, 390, 391):
+    for z in (389, 390, 391):  # el toldo; por delante va la cornisa del cartel
         L.pon(x, CARTEL[-1] + 1, z, f"{'red' if x // 2 % 2 else 'white'}_wool_slab[type=bottom]")
     for y in range(P + 1, CARTEL[0]):  # el telón del podio y, encima, sus bombillas
         L.pon(x, y, 390, VIGA("y") if borde_x else GRANA if y == CARTEL[0] - 1 and x % 2 else "ochre_froglight[axis=y]" if y == CARTEL[0] - 1 else "red_wool" if x % 2 else "red_concrete")
@@ -850,6 +850,10 @@ for x, giro in ((-4.6, 90), (4.6, -90)):
 for sg, cual in ((-1, "maquinas"), (1, "mesas")):  # en el canto de cada balcón, mirando al centro
     adorno(cual, sg * 7.86, P + 10.95, 400, 90 if sg > 0 else -90, 1.5, 1, False)
 adorno("carreras", 41.3, P + 9.6, 400, -90, 4, 2.5, False)  # sobre la puerta que da a la pista
+# A la espalda del marcador, hacia el paseo, el cartel de la carrera: el panel, las letras sobre la cornisa y el cerdo que sale de la herradura (esculpir_cartel_cerdos.py, de donde vienen las escalas).
+cx, cy = (MARCA[0] + MARCA[1] + 1) / 2, CARTEL[0]
+for pieza, alto, sale, escala, lejos in (("", 3.75, 0.625, 2 / 0.34, 4), ("_casino", 8.85, 0.625, 2 / 0.46, 4), ("_cabeza", 4.565, 2.41, 2.55, 3)):
+    adorno(f"cartel_cerdos{pieza}", cx, cy + alto, 389 - sale, 180, round(escala, 3), lejos, False)
 for x in (31, 36):
     adorno("botellas", x, P + 2, 409.55, 180, 4 / 3, 0.6)
 q_ = casino["premios"]  # la vitrina con los premios mayores de la Megaloot
