@@ -39,6 +39,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -73,10 +74,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -165,6 +164,8 @@ public final class Juegos {
 	private static boolean colocado;
 	/** Cuántas lonchas del escenario hay puestas. */
 	private static int lonchas;
+	/** El escenario de la partida que se prepara: se lee en otro hilo y se coloca por porciones. */
+	private static PocoAPoco obra;
 	private static final Set<UUID> APUNTADOS = new LinkedHashSet<>();
 	/** Las invitaciones de amigos a esta votación y a su partida: «quien invita» «a quién». */
 	private static final Set<String> INVITADOS = new HashSet<>();
@@ -608,6 +609,7 @@ public final class Juegos {
 		espera = dura;
 		colocado = false;
 		lonchas = 0;
+		obra = escenario();
 		caras = null;
 		return true;
 	}
@@ -1388,20 +1390,34 @@ public final class Juegos {
 		return true;
 	}
 
-	/** Se pone entero antes de cada partida, así que da igual cómo quedara la anterior. Una loncha cada tic: de golpe, el servidor daría un tirón. */
+	/** Se pone entero antes de cada partida, así que da igual cómo quedara la anterior. Poco a poco: de golpe, el servidor daría un tirón (ver {@link PocoAPoco}). */
 	private static void colocar() {
 		if (partida.rodear()) {
 			return;
 		}
-		var que = CalvosCraft.servidor().getStructureTemplateManager().get(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos/" + partida.tipo.escenario)).orElseThrow();
+		if (obra == null) {
+			obra = escenario();
+		}
+		if (!obra.leida()) {
+			return;
+		}
 		BlockPos esquina = partida.esquina();
-		int x = esquina.getX() + lonchas++ * LONCHA, fin = esquina.getX() + que.getSize().getX();
-		var caja = new BoundingBox(x, esquina.getY(), esquina.getZ(), Math.min(fin, x + LONCHA) - 1, esquina.getY() + que.getSize().getY(), esquina.getZ() + que.getSize().getZ());
-		que.placeInWorld(partida.nivel, esquina, esquina, new StructurePlaceSettings().setKnownShape(true).setBoundingBox(caja), partida.nivel.getRandom(), Block.UPDATE_CLIENTS);
+		Vec3i mide = obra.mide();
+		int x = esquina.getX() + lonchas * LONCHA, fin = esquina.getX() + mide.getX();
+		var caja = new BoundingBox(x, esquina.getY(), esquina.getZ(), Math.min(fin, x + LONCHA) - 1, esquina.getY() + mide.getY(), esquina.getZ() + mide.getZ());
+		if (!obra.pone(caja)) {
+			return;
+		}
+		lonchas++;
 		colocado = x + LONCHA >= fin;
 		if (colocado) {
 			Utileria.reponer(partida.cx);
 		}
+	}
+
+	/** El escenario de esta partida, que empieza a leerse ya. */
+	private static PocoAPoco escenario() {
+		return new PocoAPoco(partida.nivel, Identifier.fromNamespaceAndPath(CalvosCraft.ID, "juegos/" + partida.tipo.escenario), partida.esquina());
 	}
 
 	private static void esperar(MinecraftServer servidor) {
