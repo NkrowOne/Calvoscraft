@@ -456,6 +456,10 @@ public final class Cubos {
 					}
 				}
 			}
+			// Y lo que se lleva en la mano o en la cabeza, por si al entrar no llevaba nada.
+			PoseStack pila = new PoseStack();
+			this.submitItem(pila, ItemDisplayContext.HEAD, 0, 0, 0, null, null, null);
+			this.submitCustomGeometry(pila, null, null);
 		}
 
 		/** @param t tics desde que empezó @param dentro si es uno mismo, en primera persona */
