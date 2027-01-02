@@ -425,12 +425,12 @@ final class Mastil {
 		// Con la cámara de concierto, arriba: a lo lejos está quien toca.
 		arriba = acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7);
 		float alto = y(0, .24F) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
+		if (fin) {
+			Repaso.dibuja(p, hace / 1000F);
+		}
 		ROTULO.dibuja(p, dice, false, false, medio, fin ? Repaso.indicacion(p) : alto - 12, dt);
 		if (Riff.anda()) {
 			Puntuacion.aviso(p, medio, alto - (dice.isEmpty() ? 24 : 36), ahora);
-		}
-		if (fin) {
-			Repaso.dibuja(p, hace / 1000F);
 		}
 	}
 }

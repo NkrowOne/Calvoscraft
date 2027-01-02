@@ -65,8 +65,8 @@ final class Lectura {
 			if (TemaAbierto.de(this.tema).audio() != null) {
 				this.curso = new Curso(this.timbre, this.tema, this.apuntes);
 				Puntuacion.empezar();
-				// Si se acaba de unir a otros, las de antes no son suyas.
-				this.desde = Banda.entra(this.tema);
+				// Las que no le da tiempo a tocar o, si se acaba de unir a otros, las de antes, no son suyas.
+				this.desde = Banda.pide(this.tema);
 				while (this.van < this.bien.length && this.tema.empieza(this.van) < this.desde) {
 					this.van++;
 				}

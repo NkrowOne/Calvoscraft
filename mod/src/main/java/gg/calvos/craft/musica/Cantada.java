@@ -8,8 +8,8 @@ import java.util.Random;
  * Si en ese momento no hay ninguna, se sostiene la más parecida.
  */
 final class Cantada {
-	/** Una nota de la grabación, en muestras: dónde empieza y dónde acaba, cuál es, y entre dónde y dónde se sostiene sin cambiar. */
-	record Nota(int ini, int fin, int nota, int firme, int suelta) {
+	/** Una nota de la grabación, en muestras: dónde empieza y dónde acaba, cuál es, entre dónde y dónde se sostiene sin cambiar, y cuándo se pasa a ella deslizándose desde la anterior, o -1. */
+	record Nota(int ini, int fin, int nota, int firme, int suelta, int cruza) {
 		boolean sostiene(int donde) {
 			return donde >= this.firme && donde < this.suelta;
 		}
@@ -21,6 +21,8 @@ final class Cantada {
 	private static final int CERCA = 420, MIRA = 480, EMPALME = 440;
 	/** Lo mismo mientras la mano la dobla, que va más deprisa o más despacio que la canción. */
 	private static final int DOBLADA = 3000;
+	/** Al deslizarse a una que la grabación ataca de nuevo: cuánto antes empieza a apagarse la anterior, y lo que vuelve atrás para seguir sosteniéndola. */
+	private static final int APAGA = 4850, VUELVE = 2650;
 	/** Lo que tarda en aparecer y en callarse, lo que tarda en cambiar de altura y cuánto eco queda al soltar. */
 	private static final float SALE = .012F, CALLA = .00028F, DESLIZA = .004F, ECO = .34F;
 	/** En semitonos: por debajo, la mano está en la nota; por encima, demasiado lejos para doblarla; y lo cerca que hay que estar de la que viene para empezarla ya. */
@@ -121,6 +123,22 @@ final class Cantada {
 		return !this.suena && this.sube < 1e-4F && this.sala.callada() && !this.ahogo.jadea();
 	}
 
+	/** Sin soltar, de una nota a otra que la grabación ataca de nuevo: la primera se sostiene hasta que se cruzan, y la segunda entra ya sonando, sin su ataque. @return si está en ello */
+	private boolean liga(int pos, int cuantas) {
+		int otra = this.de + 1;
+		if (this.libre || otra >= this.notas.length || this.notas[otra].cruza < 0 || pos < this.notas[otra].ini - APAGA || pos >= this.notas[otra].ini) {
+			return false;
+		}
+		Nota n = this.notas[otra];
+		if (pos + cuantas / 2 >= n.cruza) {
+			this.de = otra;
+			this.salta(n.firme, true, this.dobla());
+		} else if (this.lee >= n.ini - APAGA) {
+			this.salta((int) this.lee - VUELVE, true);
+		}
+		return true;
+	}
+
 	/** Cuánto hay que acelerar la grabación para que suene donde está la mano. */
 	private float dobla() {
 		float semitonos = this.altura - this.notas[this.de].nota - (this.suena ? this.ahogo.semitonos() : 0);
@@ -133,14 +151,20 @@ final class Cantada {
 
 	/** Lleva la grabación a otro sitio. @param sigue si es la misma nota, que no se corta: entonces busca por dónde las dos ondas coinciden */
 	private void salta(int adonde, boolean sigue) {
+		this.salta(adonde, sigue, sigue ? this.va : this.dobla());
+	}
+
+	/** @param nueva a qué velocidad se lee allí: si se ha pasado a otra nota, la que la deja a la misma altura */
+	private void salta(int adonde, boolean sigue, float nueva) {
 		int desde = (int) this.lee, mejor = adonde;
 		if (sigue) {
+			float paso = nueva / this.va;
 			int vuelta = Math.clamp(Math.round(1.1F * Instrumento.HZ / (440 * (float) Math.pow(2, (this.notas[this.de].nota - 69) / 12F))), 60, 640);
 			float suyo = -2;
 			for (int d = -vuelta; d <= vuelta; d += 2) {
 				float ab = 0, aa = 1, bb = 1;
 				for (int k = 0; k < MIRA; k += 4) {
-					float a = this.centro(desde + k), b = this.centro(adonde + d + k);
+					float a = this.centro(desde + k), b = this.centro(adonde + d + Math.round(k * paso));
 					ab += a * b;
 					aa += a * a;
 					bb += b * b;
@@ -154,10 +178,8 @@ final class Cantada {
 		}
 		this.leia = this.lee;
 		this.iba = this.va;
+		this.va = nueva;
 		this.lee = Math.max(0, mejor);
-		if (!sigue) {
-			this.va = this.dobla();
-		}
 		if (this.sube < 1e-3F) {
 			this.cruce = 1;
 			this.cruza = 0;
@@ -168,6 +190,9 @@ final class Cantada {
 	}
 
 	private void canta(int pos, int cuantas) {
+		if (this.liga(pos, cuantas)) {
+			return;
+		}
 		int lee = (int) this.lee, i = this.en(pos + cuantas + PRE);
 		Nota suya = this.notas[this.de];
 		if (!this.libre && this.lejos(Math.max(i, this.de)) < LEJOS) {

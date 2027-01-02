@@ -161,6 +161,9 @@ final class Cordaje {
 		}
 
 		p.alfa = alfa;
+		if (acabada) {
+			Repaso.dibuja(p, (ahora - terminada) / 1000F);
+		}
 		// En una canción, más arriba: debajo sale cómo ha ido cada golpe.
 		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : cancion ? indicacion() : indicacion(v, callado), false, fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : arriba - (cancion ? 27 : 9), dt);
 		if (cancion && Acompana.anda()) {
@@ -169,11 +172,9 @@ final class Cordaje {
 			Puntuacion.juicio(p, linea, arriba + PRIMERA - 41, true, ahora);
 			Puntuacion.aviso(p, p.ancho / 2F, arriba - (indicacion().isEmpty() ? 24 : 34), ahora);
 		}
-		if (acabada) {
-			Repaso.dibuja(p, (ahora - terminada) / 1000F);
-		} else if (!v.completa()) {
+		if (!acabada && !v.completa()) {
 			terminada = 0;
-		} else {
+		} else if (!acabada) {
 			terminada = terminada == 0 ? ahora : terminada;
 			LUCES.fiesta(p, p.ancho / 2F, arriba + ALTO / 2, (ahora - terminada) / 1000F, dt, "Has tocado la melodía completa");
 		}

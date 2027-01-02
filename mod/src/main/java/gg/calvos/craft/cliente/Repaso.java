@@ -1,5 +1,6 @@
 package gg.calvos.craft.cliente;
 
+import gg.calvos.craft.CalvosCraft;
 import gg.calvos.craft.cliente.Pildoras.Pildora;
 import gg.calvos.craft.cliente.Puntuacion.Cuenta;
 import gg.calvos.craft.cliente.Puntuacion.Juicio;
@@ -9,6 +10,11 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 /**
@@ -16,15 +22,18 @@ import net.minecraft.util.ARGB;
  * y los puntos suben con ella. Es igual para todos los instrumentos: cada uno apunta aquí sus notas según pasan.
  */
 final class Repaso {
-	/** @param cuando y hasta, en milésimas de la canción; @param alto de 0, abajo, a 1, arriba, donde empieza, y acaba, donde termina; @param cuenta cómo iba todo con ella */
-	private record Nota(float cuando, float hasta, float alto, float acaba, int color, int fin, Juicio como, Cuenta cuenta) {
+	/**
+	 * @param cuando y hasta, en milésimas de la canción; @param alto de 0, abajo, a 1, arriba, donde empieza, y acaba, donde termina; @param sale y llega, entre cuándo y cuándo se desliza
+	 * @param cuenta cómo iba todo con ella
+	 */
+	private record Nota(float cuando, float hasta, float alto, float acaba, float sale, float llega, int color, int fin, Juicio como, Cuenta cuenta) {
 		private float dura() {
 			return this.hasta - this.cuando;
 		}
 	}
 
 	/** Lo que se dibuja: una nota o, en una canción larga, varias seguidas, que se ven como la más larga de ellas. @param bien cuánto se ha acertado, de 0 a 1 */
-	private record Perla(float cuando, float hasta, float alto, float acaba, int color, int fin, float bien, Cuenta cuenta) {
+	private record Perla(float cuando, float hasta, float alto, float acaba, float sale, float llega, int color, int fin, float bien, Cuenta cuenta) {
 	}
 
 	/** Por dónde va, en pequeño, una que se desliza. */
@@ -69,6 +78,8 @@ final class Repaso {
 	static final float CIELO = .115F;
 	/** Lo que se queda, y desde cuándo se puede leer otra cosa debajo, en milésimas. */
 	static final int SE_VE = 9000, TERMINA = 3300;
+	/** Lo que tarda en apagarse si se deja de tocar o se repite la canción con ella delante, en milésimas. */
+	private static final int SE_VA = 160;
 	private static final int COLA = 26;
 
 	private static final List<Nota> NOTAS = new ArrayList<>();
@@ -81,6 +92,13 @@ final class Repaso {
 	/** La altura de la más grave y lo que va de ella a la más aguda: la canción ocupa las cinco líneas. */
 	private static float grave, recorrido = 1, grosor = GORDA;
 	private static float llevaba = Float.MAX_VALUE, luz, vistos;
+	/** Cómo ha ido la canción entera. */
+	private static Cuenta total = Cuenta.NADA;
+	/** Lo último que se ha visto de ella: hasta cuándo, dónde, por dónde iba y cuánto se veía. */
+	private static long visto;
+	private static float centro, iba, seVeia;
+	/** Si se ha dibujado en este fotograma y si ha sido en una ventana. */
+	private static boolean delante, enVentana;
 	/** De 0, encima de la barra de objetos, a 1, a los pies de quien toca. */
 	private static float pies;
 	private static final float[] COLA_X = new float[COLA], COLA_Y = new float[COLA];
@@ -92,6 +110,10 @@ final class Repaso {
 	private Repaso() {
 	}
 
+	static void registrar() {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "repaso"), Repaso::apaga);
+	}
+
 	static void empezar() {
 		NOTAS.clear();
 		llevaba = Float.MAX_VALUE;
@@ -99,12 +121,12 @@ final class Repaso {
 
 	/** Una nota que acaba de pasar, después de contarla en {@link Puntuacion}. @param alto de 0, abajo, a 1, arriba */
 	static void apunta(float cuando, float dura, float alto, int color, Juicio como) {
-		apunta(cuando, dura, alto, alto, color, color, como);
+		apunta(cuando, dura, alto, alto, cuando, cuando + dura, color, color, como);
 	}
 
-	/** Una que se desliza de una altura a otra. */
-	static void apunta(float cuando, float dura, float alto, float acaba, int color, int fin, Juicio como) {
-		NOTAS.add(new Nota(cuando, cuando + dura, Math.clamp(alto, 0, 1), Math.clamp(acaba, 0, 1), color, fin, como, Puntuacion.cuenta()));
+	/** Una que se desliza de una altura a otra entre esos dos momentos. */
+	static void apunta(float cuando, float dura, float alto, float acaba, float sale, float llega, int color, int fin, Juicio como) {
+		NOTAS.add(new Nota(cuando, cuando + dura, Math.clamp(alto, 0, 1), Math.clamp(acaba, 0, 1), sale, llega, color, fin, como, Puntuacion.cuenta()));
 	}
 
 	private static void prepara() {
@@ -147,7 +169,7 @@ final class Repaso {
 				n = i + van < NOTAS.size() ? NOTAS.get(i + van) : null;
 			} while (n != null && van < juntas && n.cuando - hasta < SILENCIO);
 			i += van;
-			PERLAS.add(new Perla(primera.cuando, hasta, larga.alto, larga.acaba, larga.color, larga.fin, bien / van / Juicio.CLAVADA.vale, NOTAS.get(i - 1).cuenta));
+			PERLAS.add(new Perla(primera.cuando, hasta, larga.alto, larga.acaba, larga.sale, larga.llega, larga.color, larga.fin, bien / van / Juicio.CLAVADA.vale, NOTAS.get(i - 1).cuenta));
 		}
 	}
 
@@ -163,17 +185,59 @@ final class Repaso {
 		return (p.alto - INDICA) * (1 - pies) + CIELO * p.alto * pies;
 	}
 
+	/** Si la indicación que va debajo ya tiene una sombra detrás: la de la puntuación, que se dibuja antes y es ancha y suave para que no parezca una mancha en un suelo claro. */
+	static boolean sombrea() {
+		return delante && pies < .5F;
+	}
+
 	/** @param cy el centro de la canción; @param lleva los segundos que hace que acabó; @param alfa lo que se ve el conjunto */
 	static void dibuja(Pintor p, float cy, float lleva, float alfa) {
 		if (lleva < llevaba) {
 			prepara();
 			llevaba = lleva;
 		}
-		float dt = Math.clamp(lleva - llevaba, 0, .1F), ve = Luces.suave(lleva / .4F) * alfa;
-		llevaba = lleva;
+		float dt = Math.clamp(lleva - llevaba, 0, .1F);
+		llevaba = iba = lleva;
+		total = Puntuacion.cuenta();
+		centro = cy;
+		seVeia = p.alfa * alfa;
+		delante = true;
+		enVentana = Minecraft.getInstance().gui.screen() != null;
+		pinta(p, cy, lleva, dt, alfa);
+	}
+
+	/** Si se está apagando: el título de la canción, que va en el mismo sitio, espera a que acabe. */
+	static boolean seVa() {
+		return !delante && seVeia > .02F && Solista.ahora() - visto < SE_VA;
+	}
+
+	/** Si deja de verse de golpe, porque se deja de tocar o se repite la canción, se apaga entera y a la vez, como salió. */
+	private static void apaga(GuiGraphicsExtractor g, DeltaTracker reloj) {
+		long ahora = Solista.ahora();
+		if (delante && (!enVentana || Minecraft.getInstance().gui.screen() != null)) {
+			delante = false;
+			visto = ahora;
+			return;
+		}
+		if (delante) {
+			// La del piano la dibuja su ventana, después de esto: al cerrarla no queda ni un instante sin nada.
+			delante = false;
+			visto = ahora;
+		}
+		float queda = 1 - (ahora - visto) / (float) SE_VA;
+		if (queda > 0 && seVeia > .02F) {
+			Pintor p = new Pintor(g);
+			p.alfa = seVeia * Luces.suave(queda);
+			pinta(p, centro, iba, 0, 1);
+			p.fin();
+		}
+	}
+
+	private static void pinta(Pintor p, float cy, float lleva, float dt, float alfa) {
+		float ve = Luces.suave(lleva / .4F) * alfa;
 		float medio = p.ancho / 2F, w = Math.min(ANCHO, p.ancho - 120), izq = medio - w / 2, der = izq + w;
 		float pasa = Math.clamp((lleva - ESPERA) / RECORRE, 0, 1), va = pasa + (Luces.suave(pasa) - pasa) * .6F, x = izq + w * va;
-		p.velo(izq - 80, cy - ARRIBA - 50, w + 160, ARRIBA + ABAJO + 100, Luces.opaco(Luces.VELO, .68F * ve));
+		p.velo(izq - 220, cy - ARRIBA - 90, w + 440, ARRIBA + ABAJO + 210, Luces.opaco(Luces.VELO, .52F * ve));
 		lineas(p, izq, der, cy, x, pasa, ve);
 		Cuenta cuenta = notas(p, izq, w, cy, va, lleva, ve);
 		if (pasa > 0) {
@@ -183,7 +247,7 @@ final class Repaso {
 		p.alfa = suya * ve;
 		MOTAS.dibuja(p, dt);
 		p.alfa = suya;
-		textos(p, medio, cy, pasa < 1 ? cuenta : Puntuacion.cuenta(), lleva, dt, ve);
+		textos(p, medio, cy, pasa < 1 ? cuenta : total, lleva, dt, ve);
 	}
 
 	/** Cinco líneas casi invisibles, que se aclaran por donde pasa la luz. */
@@ -238,7 +302,7 @@ final class Repaso {
 					}
 				}
 			}
-			Pildora b = new Pildora(x, fin - x, y, n.color, n.alto == n.acaba ? null : new Cuesta(x, fin, y, alto(cy, n.acaba), n.color, n.fin));
+			Pildora b = new Pildora(x, fin - x, y, n.color, n.alto == n.acaba ? null : new Cuesta(izq + w * (n.sale - desde) / dura, izq + w * (n.llega - desde) / dura, y, alto(cy, n.acaba), n.color, n.fin));
 			if (encendida[i] < 0) {
 				Pildoras.pinta(p, b, x - .6F, fin + .6F, gordo + 1.2F, .5F, .2F * ve);
 				Pildoras.pinta(p, b, x, fin, gordo, 0, .24F * ve);
@@ -264,7 +328,7 @@ final class Repaso {
 		for (Perla n : PERLAS) {
 			if (n.cuando > t) {
 				float k = Luces.suave((t - antes.hasta) / Math.max(1, n.cuando - antes.hasta));
-				return t < antes.hasta ? antes.alto + (antes.acaba - antes.alto) * (t - antes.cuando) / Math.max(1, antes.hasta - antes.cuando) : antes.acaba + (n.alto - antes.acaba) * k;
+				return t < antes.hasta ? antes.alto + (antes.acaba - antes.alto) * Luces.suave((t - antes.sale) / Math.max(1, antes.llega - antes.sale)) : antes.acaba + (n.alto - antes.acaba) * k;
 			}
 			antes = n;
 		}
@@ -304,11 +368,11 @@ final class Repaso {
 	}
 
 	private static void textos(Pintor p, float medio, float cy, Cuenta c, float lleva, float dt, float ve) {
-		Elogio elogio = Elogio.de(Puntuacion.cuenta().acierta());
+		Elogio elogio = Elogio.de(total.acierta());
 		vistos = Math.abs(c.puntos() - vistos) < 1 ? c.puntos() : vistos + (c.puntos() - vistos) * Math.min(1, dt * 13);
 		// El sitio es el de los puntos del final: si no, bailarían al subir.
 		String cuantos = Puntuacion.conMiles(Math.round(vistos)), dice = "puntos";
-		float suyo = p.mide("gruesa_38", Puntuacion.conMiles(Math.round(Puntuacion.cuenta().puntos()))), izq = medio - (suyo + 9 + p.mide("gruesa_15", dice)) / 2, base = cy - 2 * ENTRE - 24;
+		float suyo = p.mide("gruesa_38", Puntuacion.conMiles(Math.round(total.puntos()))), izq = medio - (suyo + 9 + p.mide("gruesa_15", dice)) / 2, base = cy - 2 * ENTRE - 24;
 		Luces.flota(p, "gruesa_38", cuantos, izq + suyo - p.mide("gruesa_38", cuantos), base, Luces.BLANCO, ve);
 		Luces.flota(p, "gruesa_15", dice, izq + suyo + 9, base, Luces.CLARO, .85F * ve);
 
@@ -333,7 +397,7 @@ final class Repaso {
 		for (int i = 0; i < que.size(); i++) {
 			float x = medio + (i - (que.size() - 1) / 2F) * ENTRE_DATOS;
 			Luces.centrado(p, "gruesa_21", cuanto.get(i), x, cy + 2 * ENTRE + 42, Luces.BLANCO, .97F * ve);
-			Luces.centrado(p, "fina_14", que.get(i), x, cy + 2 * ENTRE + 60, Luces.CLARO, .85F * ve);
+			Luces.centrado(p, "fina_14", que.get(i), x, cy + 2 * ENTRE + 60, Luces.claro(Luces.CLARO, .4F), .95F * ve);
 		}
 	}
 }

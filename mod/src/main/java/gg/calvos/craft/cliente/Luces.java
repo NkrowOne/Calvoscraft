@@ -75,7 +75,9 @@ final class Luces {
 		}
 		dice = p.recortar("fina_14", dice, p.ancho - 20);
 		float titulo = p.mide("gruesa_18", nombre), lleva = ritmo == null ? 0 : ETIQUETA + etiqueta(p, ritmo), ancho = Math.max((titulo + lleva) * ve, p.mide("fina_14", dice) * veDice);
-		p.velo(cx - ancho / 2 - 60, base - 33 - 16 * ve, ancho + 120, 56 + 22 * ve, opaco(VELO, .5F * Math.max(ve, veDice)));
+		if (!Repaso.sombrea()) {
+			p.velo(cx - ancho / 2 - 60, base - 33 - 16 * ve, ancho + 120, 56 + 22 * ve, opaco(VELO, .5F * Math.max(ve, veDice)));
+		}
 		centrado(p, "gruesa_18", nombre, cx - lleva / 2, base - 17, BLANCO, ve);
 		if (ritmo != null) {
 			etiqueta(p, ritmo, cx + (titulo - lleva) / 2 + ETIQUETA, base - 17, ve);

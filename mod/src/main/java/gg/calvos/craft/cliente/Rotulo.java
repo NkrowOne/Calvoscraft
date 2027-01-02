@@ -17,6 +17,7 @@ final class Rotulo {
 
 	/** @param ritmo la etiqueta que va al lado del título, o null */
 	void dibuja(Pintor p, String nombre, Ritmo ritmo, boolean grande, String dice, float cx, float base, float dt) {
+		grande &= !Repaso.seVa();
 		this.titulo += ((grande ? 1 : 0) - this.titulo) * Math.min(1, dt * (grande ? 11 : 6));
 		boolean cambia = !dice.equals(this.dicho);
 		this.pista += ((dice.isEmpty() || cambia ? 0 : 1) - this.pista) * Math.min(1, dt * (cambia ? 14 : 8));

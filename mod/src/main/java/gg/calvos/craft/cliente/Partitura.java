@@ -250,10 +250,12 @@ final class Partitura {
 		boolean callado = cancion ? !anda : !v.suena() && v.quieta() > CALLADO, fiesta = v.completa() && hace < Luces.FIESTA * 1000;
 		String dice = !cancion || Solista.ALIENTO.cortado() ? indicacion(v, callado) : v.completa() && hace < Repaso.TERMINA ? "" : Actuacion.indicacion();
 		float medio = p.ancho / 2F, base = (cima - 9) * (1 - arriba) + Repaso.CIELO * p.alto * arriba;
-		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, cancion && v.completa() ? Repaso.indicacion(p) : base, dt);
-		if (v.completa() && cancion) {
+		boolean repasa = cancion && v.completa();
+		if (repasa) {
 			Repaso.dibuja(p, hace / 1000F);
-		} else if (v.completa()) {
+		}
+		ROTULO.dibuja(p, dice, Solista.ALIENTO.cortado(), fiesta && !cancion, medio, repasa ? Repaso.indicacion(p) : base, dt);
+		if (v.completa() && !cancion) {
 			LUCES.fiesta(p, medio, cima + NOTAS / 2, hace / 1000F, dt, "Has tocado la melodía completa");
 		}
 	}
@@ -480,12 +482,12 @@ final class Partitura {
 
 		@Override
 		public float alto(float x) {
-			return Partitura.alto(Actuacion.altura(this.i, this.ms(x)), this.arriba);
+			return Partitura.alto(Actuacion.cinta(this.i, this.ms(x)), this.arriba);
 		}
 
 		@Override
 		public int color(float x) {
-			return Partitura.color(Actuacion.altura(this.i, this.ms(x)));
+			return Partitura.color(Actuacion.cinta(this.i, this.ms(x)));
 		}
 
 		@Override
@@ -510,7 +512,7 @@ final class Partitura {
 			if (x > der) {
 				break;
 			}
-			if (x + w < izq || t.empieza(i) < Banda.entra(t)) {
+			if (x + w < izq || t.empieza(i) < Banda.pide(t)) {
 				continue;
 			}
 			toca = i == Actuacion.van() && Actuacion.anda() ? l.size() : toca;

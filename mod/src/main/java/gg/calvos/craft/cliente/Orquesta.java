@@ -207,7 +207,7 @@ public final class Orquesta {
 		/** Lo que lleva en esa canción. */
 		private Cancion.Papel papel(Tema t) {
 			Conjunta c = Conjunta.de(t);
-			return new Cancion.Papel(t.grabada(), this.timbre != null && this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true), c == null ? -1 : c.parte(t).ordinal());
+			return new Cancion.Papel(t.grabada(), this.timbre != null && this.timbre.manera() == Timbre.Manera.TECLAS, t.sonadas(false), t.firmes().length == 0 ? t.firmes() : t.sonadas(true), t.cruces(), c == null ? -1 : c.parte(t).ordinal());
 		}
 
 		/** La canción se corta ya: sigue sonando en otro sitio. */

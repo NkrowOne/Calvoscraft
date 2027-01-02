@@ -23,10 +23,17 @@ import java.util.stream.IntStream;
  * @param dificultad de 1 a 3, o 0 si no tiene
  */
 record Muestra(List<Trazo> trazos, float dura, int dificultad) {
-	/** @param cuando y hasta, en milésimas; @param alto y acaba, de 0, abajo, a 1, arriba: donde empieza y donde termina; @param dice cómo se llama, al tocar libre, o nada */
-	record Trazo(float cuando, float hasta, float alto, float acaba, int color, int fin, String dice) {
+	/**
+	 * @param cuando y hasta, en milésimas; @param alto y acaba, de 0, abajo, a 1, arriba: donde empieza y donde termina; @param sale y llega, entre cuándo y cuándo pasa de una altura a la otra
+	 * @param dice cómo se llama, al tocar libre, o nada
+	 */
+	record Trazo(float cuando, float hasta, float alto, float acaba, float sale, float llega, int color, int fin, String dice) {
 		private Trazo(float cuando, float dura, float alto, int color) {
-			this(cuando, cuando + dura, alto, alto, color, color, "");
+			this(cuando, cuando + dura, alto, color, color, "");
+		}
+
+		private Trazo(float cuando, float hasta, float alto, int color, int fin, String dice) {
+			this(cuando, hasta, alto, alto, cuando, hasta, color, fin, dice);
 		}
 	}
 
@@ -84,7 +91,8 @@ record Muestra(List<Trazo> trazos, float dura, int dificultad) {
 		float grave = filas[0], cabe = Math.max(1, filas[filas.length - 1] - grave);
 		return IntStream.range(0, cual.cuantas()).mapToObj(i -> {
 			float alto = (cual.altura(i, cual.empieza(i)) - grave) / cabe, acaba = (cual.altura(i, cual.acaba(i)) - grave) / cabe;
-			return new Trazo(cual.empieza(i), cual.acaba(i), alto, acaba, Luces.color(alto), Luces.color(acaba), "");
+			int k = cual.curva(i, 0, cual.dura());
+			return new Trazo(cual.empieza(i), cual.acaba(i), alto, acaba, k < 0 ? 0 : cual.sale(k), k < 0 ? 0 : cual.llega(k), Luces.color(alto), Luces.color(acaba), "");
 		}).toList();
 	}
 
@@ -135,7 +143,7 @@ record Muestra(List<Trazo> trazos, float dura, int dificultad) {
 	}
 
 	private static List<Trazo> acordes(Cuerdas.Serie s) {
-		return s.acordes().stream().map(a -> new Trazo(0, 0, Cordaje.alto(a), Cordaje.alto(a), Luces.color(Cordaje.alto(a)), 0, a.nombre())).toList();
+		return s.acordes().stream().map(a -> new Trazo(0, 0, Cordaje.alto(a), Luces.color(Cordaje.alto(a)), 0, a.nombre())).toList();
 	}
 
 	/** Las de una octava, desde la primera que tiene la escala. */
@@ -146,7 +154,7 @@ record Muestra(List<Trazo> trazos, float dura, int dificultad) {
 			sube += notas[i] < antes ? 12 : 0;
 			antes = notas[i];
 			float alto = i / Math.max(1F, notas.length - 1);
-			l.add(new Trazo(0, 0, alto, alto, Luces.color(alto), 0, Timbre.nombre(desde + notas[i] + sube)));
+			l.add(new Trazo(0, 0, alto, Luces.color(alto), 0, Timbre.nombre(desde + notas[i] + sube)));
 		}
 		return l;
 	}

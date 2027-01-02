@@ -180,7 +180,7 @@ final class Riff {
 	/** Los compases que empiezan a verse, con las notas del nivel que toque. */
 	private static void llenar() {
 		while (compas < pista.compases() && pista.cuando(compas) < pos + SE_VE + 60) {
-			pista.notas(nivel, compas++).forEach(n -> NOTAS.add(new Viene(n)));
+			pista.notas(nivel, compas++).stream().filter(n -> n.empieza() >= Banda.pide(tema) - JUNTOS).forEach(n -> NOTAS.add(new Viene(n)));
 		}
 	}
 

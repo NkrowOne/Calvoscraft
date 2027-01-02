@@ -351,7 +351,7 @@ final class Cancionero {
 				}
 				if (n.cuando() <= t && t < Math.max(n.hasta(), n.cuando() + SE_NOTA)) {
 					suena = i;
-					objetivo = n.alto() + (n.acaba() - n.alto()) * Luces.suave((t - n.cuando()) / Math.max(1, n.hasta() - n.cuando()));
+					objetivo = n.alto() + (n.acaba() - n.alto()) * Luces.suave((t - n.sale()) / Math.max(1, n.llega() - n.sale()));
 				} else if (!viene && n.cuando() > t) {
 					// La luz sale hacia la que viene con tiempo de llegar.
 					viene = true;
@@ -359,7 +359,7 @@ final class Cancionero {
 				}
 				if (fin > x + 1) {
 					float cy = alto(y, n.alto()), otro = alto(y, n.acaba());
-					Pildora b = new Pildora(ini + entra, ancho, cy, n.color(), n.alto() == n.acaba() ? null : new Repaso.Cuesta(ini + entra, fin + entra, cy, otro, n.color(), n.fin()));
+					Pildora b = new Pildora(ini + entra, ancho, cy, n.color(), n.alto() == n.acaba() ? null : new Repaso.Cuesta(x + entra + (n.sale() - t) * CORRE, x + entra + (n.llega() - t) * CORRE, cy, otro, n.color(), n.fin()));
 					float desde = Math.max(x, b.x()), ve = sale * orilla(desde, x, largo);
 					Pildoras.pinta(p, b, desde - .7F, b.fin() + .7F, GROSOR + 1.4F, .5F, .4F * ve);
 					Pildoras.pinta(p, b, desde, b.fin(), GROSOR, suena == i ? .3F : 0, (suena == i ? .95F : .62F) * ve);

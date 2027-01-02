@@ -37,6 +37,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -382,9 +383,15 @@ public final class Solista {
 		return conCuerdas() && Rasgueo.conAcordes() && ahora() - ultima < ELIGE;
 	}
 
-	/** Si la cámara se pone delante en la canción de ahora. Con la trompeta y la guitarra española, no: se tocan desde la vista que se tenga. En las que se tocan entre varios, tampoco, para ver a los demás. */
+	/** Si la cámara se pone delante en la canción de ahora. Con la trompeta, la guitarra española y el tambor, no: se tocan desde la vista que se tenga. En las que se tocan entre varios, tampoco, para ver a los demás. */
 	static boolean seVeDelante() {
-		return timbre != null && !timbre.vara() && !timbre.clave().equals("guitarra") && Conjunta.de(tema()) == null;
+		return timbre != null && !timbre.vara() && !timbre.clave().equals("guitarra") && !timbre.clave().equals("tambor") && Conjunta.de(tema()) == null;
+	}
+
+	/** Lo que no baja aunque no esté sonando: visto desde los ojos, el tambor se queda en alto de un golpe al siguiente de la canción. */
+	static Timbre enAlto(Avatar quien) {
+		Minecraft mc = Minecraft.getInstance();
+		return conGolpes() && !seVeDelante() && Golpeo.anda() && quien == mc.player && mc.options.getCameraType().isFirstPerson() ? timbre : null;
 	}
 
 	/** Si suena una canción con su base, de cualquiera de las dos maneras. */

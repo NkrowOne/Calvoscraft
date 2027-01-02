@@ -473,8 +473,9 @@ public final class Teclas {
 			return elige(notas).stream().map(x -> new Toque(x.ms, x.n, teclas)).toList();
 		}
 		int baja = timbre.manera() == Timbre.Manera.SOPLO ? t.baja(timbre.aguda()) : 0;
-		for (int i = 0; i < t.cuantas(); i++) {
-			Suya n = new Suya(t.empieza(i), t.nota(i) - baja, t.acaba(i) - t.empieza(i), 0);
+		int[] l = t.atacadas();
+		for (int i = 0; i < l.length; i += 3) {
+			Suya n = new Suya(l[i], l[i + 2] - baja, l[i + 1], 0);
 			// De las que suenan a la vez, la más aguda, que es la que se oye.
 			if (notas.isEmpty() || n.ms - notas.getLast().ms > JUNTAS) {
 				notas.add(n);

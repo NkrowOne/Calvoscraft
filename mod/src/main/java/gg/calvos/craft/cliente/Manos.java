@@ -247,7 +247,7 @@ public final class Manos {
 			s.yRot = manos[4];
 			s.xRot = manos[5];
 		}
-		Timbre toca = usa && !quien.isPassenger() ? timbre(quien.getUseItem()) : null;
+		Timbre toca = quien.isPassenger() ? null : usa ? timbre(quien.getUseItem()) : Solista.enAlto(quien);
 		if (Agarre.preparar(quien, s, toca)) {
 			s.setData(TOQUE, null);
 			return;

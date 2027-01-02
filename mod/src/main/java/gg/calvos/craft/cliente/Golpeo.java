@@ -312,7 +312,7 @@ final class Golpeo {
 		curso = new Curso(timbre, tema, Solista.APUNTES);
 		pos = curso.oye();
 		// Si se une a otros, su parte empieza más adelante.
-		while (van < dados.length && tema.empieza(van) < Banda.entra(tema) - BIEN) {
+		while (van < dados.length && tema.empieza(van) < Banda.pide(tema) - BIEN) {
 			van++;
 		}
 		Puntuacion.empezar();

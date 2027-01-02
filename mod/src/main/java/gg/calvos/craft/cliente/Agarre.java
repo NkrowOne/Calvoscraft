@@ -477,7 +477,8 @@ enum Agarre {
 		}
 		if (principal) {
 			pose.pushPose();
-			pose.translate(0, -.6F * quita - .5F * (1 - p.alza), 0);
+			// Si ya lo tenía en alto, un clic más no lo baja.
+			pose.translate(0, -(.5F + .6F * quita) * (1 - p.alza), 0);
 			p.agarre.mio(new Lienzo(pose, salida, luz, 0, p.piezas, 1), p);
 			pose.popPose();
 		}

@@ -199,12 +199,13 @@ final class Vaiven {
 
 		p.alfa = alfa;
 		boolean callado = !v.pulsa() && quieta > CALLADO, fiesta = v.completa() && ahora - terminada < Luces.FIESTA * 1000;
-		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : (arriba - 9) * (1 - baja) + Repaso.CIELO * p.alto * baja, dt);
 		if (acabada) {
 			Repaso.dibuja(p, (ahora - terminada) / 1000F);
-		} else if (!v.completa()) {
+		}
+		ROTULO.dibuja(p, acabada && ahora - terminada < Repaso.TERMINA ? "" : indicacion(v, callado), Solista.ALIENTO.cortado(), fiesta, p.ancho / 2F, acabada ? Repaso.indicacion(p) : (arriba - 9) * (1 - baja) + Repaso.CIELO * p.alto * baja, dt);
+		if (!acabada && !v.completa()) {
 			terminada = 0;
-		} else {
+		} else if (!acabada) {
 			terminada = terminada == 0 ? ahora : terminada;
 			LUCES.fiesta(p, p.ancho / 2F, medio, (ahora - terminada) / 1000F, dt, "Has tocado el ritmo completo");
 		}
@@ -389,7 +390,7 @@ final class Vaiven {
 			}
 			boolean dado = Golpeo.dado(i), toca = !dado && i >= v.van() && primera;
 			primera &= !toca;
-			if (i < v.van() && !dado && x < linea - 60 || t.empieza(i) < Banda.entra(t)) {
+			if (i < v.van() && !dado && x < linea - 60 || t.empieza(i) < Banda.pide(t)) {
 				continue;
 			}
 			viene(p, v, (byte) (t.nota(i) & Tema.FUERTE - 1), t.nota(i) >= Tema.FUERTE, x, largo, dado, toca, dado && v.pos() < t.acaba(i), ahora, medio, izq, der);

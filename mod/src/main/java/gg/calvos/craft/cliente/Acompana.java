@@ -76,7 +76,7 @@ final class Acompana {
 		curso = new Curso(timbre, tema, Solista.APUNTES);
 		// Si se une a otros, su parte empieza más adelante.
 		pos = curso.oye();
-		while (van < suyo.golpes().size() && suyo.golpes().get(van).cuando() < Banda.entra(tema) - ADELANTA) {
+		while (van < suyo.golpes().size() && suyo.golpes().get(van).cuando() < Banda.pide(tema) - ADELANTA) {
 			van++;
 		}
 	}

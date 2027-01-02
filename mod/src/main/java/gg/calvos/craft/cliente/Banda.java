@@ -41,6 +41,8 @@ public final class Banda {
 	private static final int CUENTA = 1000, DESPEDIDA = 4000;
 	/** Cuántas milésimas más tarde que siempre puede llegar un mensaje antes de pensar que el reloj ha cambiado. */
 	private static final int OTRO_RELOJ = 500;
+	/** Lo que tarda en estar a punto quien empieza una canción, en milésimas. */
+	private static final int PRONTO = 600;
 
 	/** Uno de los que tocan. */
 	static final class Uno {
@@ -461,6 +463,11 @@ public final class Banda {
 	/** Desde qué momento lleva su parte: las notas de antes son de la grabación. */
 	static int entra(Tema t) {
 		return mio == t && mio != null ? entra : 0;
+	}
+
+	/** Desde qué momento se le piden notas: las que suenan nada más empezar la canción no da tiempo a tocarlas, y no cuentan. */
+	static int pide(Tema t) {
+		return Math.max(PRONTO, entra(t));
 	}
 
 	/** Si pasa de una parte a otra: la canción sigue. */

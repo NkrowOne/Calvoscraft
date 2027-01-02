@@ -81,6 +81,9 @@ final class Actuacion {
 	private static int suya = -1;
 	private static float suenaDesde, caeDesde, gesto, fondo;
 	private static boolean resbala;
+	/** La que se ha vuelto a soplar a mitad de su cinta, ya a la altura de llegada, y cuándo. */
+	private static int cortada = -1;
+	private static float corte;
 	private static Curso curso;
 
 	private Actuacion() {
@@ -110,12 +113,12 @@ final class Actuacion {
 		pos = van = falladas = 0;
 		anda = gastado = true;
 		acabada = pedida = repite = resbala = false;
-		tocada = -1;
+		tocada = cortada = -1;
 		musico = Orquesta.yo(timbre);
 		curso = new Curso(timbre, tema, Solista.APUNTES);
 		// Si se une a otros, su parte empieza más adelante.
 		pos = curso.oye();
-		while (van < notas.length && tema.empieza(van) < Banda.entra(tema)) {
+		while (van < notas.length && tema.empieza(van) < Banda.pide(tema)) {
 			van++;
 		}
 		Puntuacion.empezar();
@@ -170,8 +173,22 @@ final class Actuacion {
 	}
 
 	/** A qué altura va esa nota en ese momento. */
-	static float altura(int cual, float ms) {
+	static float cinta(int cual, float ms) {
 		return tema.altura(cual, ms) - baja;
+	}
+
+	/** A qué altura hay que tocarla: por su cinta, salvo que se haya cortado. */
+	private static float altura(int cual, float ms) {
+		return cinta(cual, cual == cortada && ms >= corte ? tema.acaba(cual) : ms);
+	}
+
+	/** Quien suelta el clic y vuelve a soplar a mitad de una cinta, con la mano ya más cerca de donde acaba, no se desliza: suena la de llegada, desde su ataque. */
+	private static void corta(int cual) {
+		int curva = tema.curva(cual, pos, pos + 1);
+		if (curva >= 0 && Math.abs(mano.donde() - cinta(cual, tema.llega(curva))) < Math.abs(mano.donde() - cinta(cual, tema.sale(curva)))) {
+			cortada = cual;
+			corte = pos;
+		}
 	}
 
 	/** A cuántos semitonos está la mano de esa nota: si se desliza, de la parte de la cinta que pasa ahora por la luz. @param frase si es rápida, valen también las que tiene al lado */
@@ -324,6 +341,9 @@ final class Actuacion {
 			if (vara && suena) {
 				Solista.deslice(musico, mano.suena(), aire);
 			} else if (vara) {
+				if (bien) {
+					corta(cual);
+				}
 				int nota = Math.round(bien ? altura(cual, pos) : mano.nota());
 				mano.clava(nota);
 				Solista.suene(musico, nota, 0, aire);
@@ -367,9 +387,10 @@ final class Actuacion {
 			float parte = (suenan + hueco) / (float) Math.max(MARCA, dura);
 			Puntuacion.Juicio como = parte >= CLAVADA ? Puntuacion.Juicio.CLAVADA : parte >= BIEN ? Puntuacion.Juicio.BIEN : parte >= PELOS || suenan >= BASTA ? Puntuacion.Juicio.JUSTA : Puntuacion.Juicio.FALLADA;
 			Puntuacion.juzgar(como, 1);
-			float alta = fila(altura(van, tema.empieza(van))), acaba = fila(altura(van, tema.acaba(van)));
-			Repaso.apunta(tema.empieza(van), dura, alta, acaba, Luces.color(alta), Luces.color(acaba), como);
-			deslizadas += como.vale >= Puntuacion.Juicio.BIEN.vale && tema.curva(van, 0, tema.dura()) >= 0 ? 1 : 0;
+			float alta = fila(cinta(van, tema.empieza(van))), acaba = fila(cinta(van, tema.acaba(van)));
+			int curva = tema.curva(van, 0, tema.dura());
+			Repaso.apunta(tema.empieza(van), dura, alta, acaba, curva < 0 ? 0 : tema.sale(curva), curva < 0 ? 0 : tema.llega(curva), Luces.color(alta), Luces.color(acaba), como);
+			deslizadas += como.vale >= Puntuacion.Juicio.BIEN.vale && curva >= 0 ? 1 : 0;
 			falladas = suenan > 0 || tocado ? 0 : falladas + 1;
 			desde = falladas <= 1 ? tema.empieza(van) : desde;
 			if (como != Puntuacion.Juicio.FALLADA) {

@@ -84,6 +84,7 @@ public final class CalvosCraftCliente implements ClientModInitializer {
 		Mastil.registrar();
 		Vaiven.registrar();
 		TecladoMusical.registrar();
+		Repaso.registrar();
 		Tambaleo.registrar();
 		PestanasPropias.registrar();
 		Ademanes.registrar();

@@ -44,11 +44,15 @@ public final class Toques {
 		this.l.add(new Toque(Math.round(ms * Instrumento.HZ / 1000), que, n, fuerza, tarda));
 	}
 
+	/** Las que se deslizan, en dos: aquí se pasa de una a otra sin cortarla. */
 	private void canta(Tema t, int baja) {
-		for (int i = 0; i < t.cuantas(); i++) {
-			this.pon(t.empieza(i), Instrumento.NOTA, t.nota(i) - baja, NOTA, 0);
-			if (i + 1 == t.cuantas() || t.empieza(i + 1) - t.acaba(i) > UNE || t.nota(i + 1) == t.nota(i)) {
-				this.pon(i + 1 == t.cuantas() ? t.acaba(i) : Math.min(t.acaba(i), t.empieza(i + 1) - UNE), Instrumento.CALLA, 0, 0, 0);
+		int[] n = t.sonadas(false);
+		for (int i = 0; i < n.length; i += 3) {
+			int acaba = n[i] + n[i + 1];
+			boolean ultima = i + 3 == n.length;
+			this.pon(n[i], Instrumento.NOTA, n[i + 2] - baja, NOTA, 0);
+			if (ultima || n[i + 3] - acaba > UNE || n[i + 5] == n[i + 2]) {
+				this.pon(ultima ? acaba : Math.min(acaba, n[i + 3] - UNE), Instrumento.CALLA, 0, 0, 0);
 			}
 		}
 	}

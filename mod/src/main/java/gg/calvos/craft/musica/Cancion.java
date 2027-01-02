@@ -26,9 +26,10 @@ public final class Cancion implements Instrumento {
 	 * @param teclas si se toca con un teclado: la grabación se abre con cada tecla acertada ({@link #tecla}) y se oye hasta donde dura su nota
 	 * @param notas en una grabada nota a nota o con teclas, de tres en tres, en milésimas: cuándo empieza cada una, cuánto dura y cuál es
 	 * @param firmes de dos en dos: entre cuándo y cuándo se sostiene, desde su principio. Si lleva el ritmo, como una guitarra que rasguea, ninguna
+	 * @param cruces cuándo se pasa a cada nota sin soltar la anterior, si se llega deslizándose y en la grabación van sueltas; las demás, -1
 	 * @param parte si se toca entre varios, cuál de las de {@link Coro}; si no, -1
 	 */
-	public record Papel(boolean grabada, boolean teclas, int[] notas, int[] firmes, int parte) {
+	public record Papel(boolean grabada, boolean teclas, int[] notas, int[] firmes, int[] cruces, int parte) {
 		public Papel {
 			teclas = grabada && teclas && firmes.length == 0;
 		}
@@ -164,7 +165,7 @@ public final class Cancion implements Instrumento {
 		Cantada.Nota[] l = new Cantada.Nota[papel.firmes.length / 2];
 		for (int i = 0; i < l.length; i++) {
 			int ini = muestras(papel.notas[3 * i]);
-			l[i] = new Cantada.Nota(ini, ini + muestras(papel.notas[3 * i + 1]), papel.notas[3 * i + 2], ini + muestras(papel.firmes[2 * i]), ini + muestras(papel.firmes[2 * i + 1]));
+			l[i] = new Cantada.Nota(ini, ini + muestras(papel.notas[3 * i + 1]), papel.notas[3 * i + 2], ini + muestras(papel.firmes[2 * i]), ini + muestras(papel.firmes[2 * i + 1]), papel.cruces[i] < 0 ? -1 : muestras(papel.cruces[i]));
 		}
 		return new Cantada(suya, papel.parte < 0 ? 2 : 1, l);
 	}
