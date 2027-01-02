@@ -8,7 +8,6 @@ import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,6 +16,7 @@ import net.minecraft.world.item.Items;
 final class MenuPostes extends Compras {
 	static final Lamina LAMINA = new Lamina("menu_postes.json", "postes_menu");
 	private static final Poste PLAZA = Postes.TODOS.getFirst();
+	private static final String SALUDO = "¿A qué parte de la ciudad quieres ir?";
 
 	/** En el que se está. */
 	private final Poste aqui;
@@ -28,13 +28,12 @@ final class MenuPostes extends Compras {
 	}
 
 	static void abrir(ServerPlayer j, Poste aqui) {
-		MenuPostes m = new MenuPostes(0, j.getInventory(), j, aqui);
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuPostes(id, inventario, j, aqui), m.titulo(m.saludo())), m.saludo());
+		mostrar(j, SALUDO, (id, inventario) -> new MenuPostes(id, inventario, j, aqui));
 	}
 
 	@Override
 	protected String saludo() {
-		return "¿A qué parte de la ciudad quieres ir?";
+		return SALUDO;
 	}
 
 	private void viajar(Poste a) {
@@ -68,6 +67,34 @@ final class MenuPostes extends Compras {
 			t.append(LAMINA.pieza(arte("marcos", this.aqui)));
 		}
 		return t.append(this.pie(this.orden()));
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** Con el modpack, sobre la ciudad vista desde el aire (cliente/PostesPropio.java). */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		VentanaDeMenu v = ventana(this.jugador, frase, SALUDO, "Viajar", "Elige tu destino").dato("elegido", (this.aqui == PLAZA ? Postes.TODOS.get(1) : PLAZA).id());
+		for (Poste m : Postes.TODOS) {
+			boolean este = m == this.aqui;
+			poste(v, m, este ? "Aquí" : Math.round(Math.hypot(m.aX() - this.aqui.aX(), m.aZ() - this.aqui.aZ())) + " m", este, false, este ? "GRIS Estás aquí" : "ORO Viajar", () -> this.viajar(m));
+		}
+		return v;
+	}
+
+	static VentanaDeMenu ventana(ServerPlayer j, String frase, String saluda, String titulo, String lista) {
+		VentanaDeMenu v = new VentanaDeMenu(j, "postes", "poste", titulo).dato("titulo", titulo).dato("saluda", saluda).dato("lista", lista);
+		return frase.isEmpty() || frase.equals(saluda) ? v : v.dato("dice", frase);
+	}
+
+	/** @param sigue si la flecha ya lleva hasta él. @param boton de qué color es el suyo y qué dice */
+	static void poste(VentanaDeMenu v, Poste m, String lejos, boolean aqui, boolean sigue, String boton, Runnable hacer) {
+		String zona = m == PLAZA ? "El centro de la ciudad" : zona(m).nombre;
+		v.cosa(m.id(), m.nombre(), (zona.equals(m.nombre()) ? "Poste de viaje" : zona) + (aqui ? "" : " · a " + lejos), ItemStack.EMPTY,
+			VentanaDeMenu.marcas("barrio", m.barrio(), "x", m.x(), "y", m.y(), "z", m.z(), "lejos", lejos, "aqui", aqui ? 1 : null, "sigue", sigue ? 1 : null, "a0", boton), java.util.List.of(hacer));
 	}
 
 	static Inmobiliaria.Zona zona(Poste m) {

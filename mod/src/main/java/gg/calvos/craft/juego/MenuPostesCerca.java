@@ -5,10 +5,10 @@ import gg.calvos.craft.ciudad.Postes;
 import gg.calvos.craft.ciudad.Postes.Poste;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,6 +16,7 @@ import net.minecraft.world.item.Items;
 /** Los postes de viaje, del más cercano al más lejano, desde «Mi perfil». No lleva a ninguno: lo señala con la flecha, y se viaja al tocarlo ({@link MenuPostes}). El dibujo sale de herramientas/generar_menu_postes.py. */
 final class MenuPostesCerca extends Compras {
 	static final String TITULO = "Postes de viaje";
+	private static final String SALUDO = "Elige uno y sigue la flecha.";
 	private static final Lamina LAMINA = MenuPostes.LAMINA;
 	/** Las líneas del dibujo. Los que no caben, los más lejanos, se ven en el plano. */
 	private static final int FILAS = LAMINA.datos.getAsJsonArray("cristales").size();
@@ -27,8 +28,7 @@ final class MenuPostesCerca extends Compras {
 	}
 
 	static void abrir(ServerPlayer j) {
-		MenuPostesCerca m = new MenuPostesCerca(0, j.getInventory(), j);
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuPostesCerca(id, inventario, j), m.titulo(m.saludo())), m.saludo());
+		mostrar(j, SALUDO, (id, inventario) -> new MenuPostesCerca(id, inventario, j));
 	}
 
 	private static double metros(ServerPlayer j, Poste m) {
@@ -56,7 +56,7 @@ final class MenuPostesCerca extends Compras {
 
 	@Override
 	protected String saludo() {
-		return "Elige uno y sigue la flecha.";
+		return SALUDO;
 	}
 
 	private void senalar(Poste m) {
@@ -70,12 +70,39 @@ final class MenuPostesCerca extends Compras {
 		}
 	}
 
+	private void dejar() {
+		Seguimiento.dejar(this.jugador);
+		this.contestar("Ya no se muestra la flecha.");
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** Con el modpack, sobre la ciudad vista desde el aire (cliente/PostesPropio.java). */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		ServerPlayer j = this.jugador;
+		List<Poste> l = cerca(j);
+		Poste sigue = Postes.de(Objects.requireNonNullElse(Seguimiento.poste(j), ""));
+		VentanaDeMenu v = MenuPostes.ventana(j, frase, SALUDO, TITULO, "Del más cercano al más lejano").dato("elegido", (sigue == null ? junto(j, l.getFirst()) ? l.get(1) : l.getFirst() : sigue).id());
+		for (Poste m : l) {
+			boolean este = junto(j, m), va = m == sigue;
+			MenuPostes.poste(v, m, lejos(j, m), este, va, este ? "GRIS Estás junto a él" : va ? "ROJO Quitar la flecha" : "ORO Señalar el camino", () -> {
+				if (va) {
+					this.dejar();
+				} else {
+					this.senalar(m);
+				}
+			});
+		}
+		return v;
+	}
+
 	private Orden orden() {
 		if (Seguimiento.poste(this.jugador) != null) {
-			return new Orden("seguro", "Quitar la flecha", Items.BARRIER, () -> {
-				Seguimiento.dejar(this.jugador);
-				this.contestar("Ya no se muestra la flecha.");
-			});
+			return new Orden("seguro", "Quitar la flecha", Items.BARRIER, this::dejar);
 		}
 		Poste m = cerca(this.jugador).getFirst();
 		return junto(this.jugador, m) ? this.nada("Estás junto a un poste") : new Orden("aceptar", "Señalar el más cercano", Items.COMPASS, () -> this.senalar(m));
