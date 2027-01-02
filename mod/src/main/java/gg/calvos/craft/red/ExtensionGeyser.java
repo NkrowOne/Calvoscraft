@@ -98,7 +98,7 @@ public final class ExtensionGeyser implements Extension {
 		this.giro(e, "cordel");
 		this.decimal(e, "cordel", "cabeceo", 90);
 		this.decimal(e, "cordel", "largo", 32);
-		this.entera(e, "aro", "fase", 3); // Las de AroViaje.
+		this.entera(e, "aro", "fase", 3); // Las de EnCubos.
 		for (Esbirro.Quien q : Esbirro.Quien.values()) {
 			this.entera(e, q.tipo(), "gesto", 63);
 			this.entera(e, q.tipo(), "golpe", 3);
