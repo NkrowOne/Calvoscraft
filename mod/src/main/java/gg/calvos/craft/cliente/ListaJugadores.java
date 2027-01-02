@@ -16,7 +16,7 @@ import net.minecraft.util.Util;
 
 /**
  * La lista de jugadores (tecla Tab): un panel como el de «Mi perfil», con una fila por jugador. Lo que no sabe el juego lo manda el servidor (juego/Lista.java).
- * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el nombre del launcher (queda su icono), el lugar, la conexión y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
+ * Las medidas van en las unidades de {@link Pintor}. En una ventana estrecha se van, en este orden, el letrero del launcher o de Bedrock (queda su icono), el lugar, la conexión y el título ({@link Columnas}); en una baja, las filas se acercan y, si aun así no caben, se recorren con la rueda del ratón.
  */
 public final class ListaJugadores {
 	private static final int BLANCO = 0xFFF4F7FF, SUAVE = 0xFFA5B4D4, APAGADO = 0xFF7283AB, ORO = 0xFFFFCC4D, VERDE = 0xFF58C47A, CORAL = 0xFFF77575;
@@ -26,9 +26,9 @@ public final class ListaJugadores {
 	private static final int UNA_COLUMNA = 12;
 	/** Con menos ancho no cabría un nombre largo. */
 	private static final int ESTRECHA = 160;
-	private static final int LUGAR_ICONO = 16, LAUNCHER_ICONO = 15, ESCUDO = 14, AMIGO = 17;
-	/** En dos líneas, para que quepa en cualquier fila. */
-	private static final String[] LAUNCHER = {"Launcher", "CalvosCraft"};
+	private static final int LUGAR_ICONO = 16, ORIGEN_ICONO = 15, ESCUDO = 14, AMIGO = 17;
+	/** Desde dónde juega cada uno. */
+	private static final Origen LAUNCHER = new Origen("launcher", "Launcher", "CalvosCraft", ORO), BEDROCK = new Origen("bedrock", "Minecraft", "Bedrock", 0xFF8FE0B0);
 	/** Lo que tarda en aparecer, en milisegundos. */
 	private static final float ENTRADA = 220;
 	private static final Map<Lugar, Sitio> SITIOS = Map.of(
@@ -52,6 +52,10 @@ public final class ListaJugadores {
 	private record Sitio(String nombre, String icono, int color) {
 	}
 
+	/** El letrero va en dos líneas, para que quepa en cualquier fila. */
+	private record Origen(String icono, String arriba, String abajo, int color) {
+	}
+
 	/** Un dato del pie y las medidas de su dibujo. Sin alto, es un objeto de Minecraft. */
 	private record Dato(String texto, String icono, int ancho, int alto) {
 	}
@@ -63,7 +67,7 @@ public final class ListaJugadores {
 		final boolean lugar;
 		final boolean conexion;
 		final boolean cifra;
-		/** El nombre del launcher; sin él, queda su icono. */
+		/** El nombre del launcher o de Bedrock; sin él, queda su icono. */
 		final boolean letrero;
 
 		Columnas(boolean lugar, boolean conexion, boolean cifra, boolean letrero) {
@@ -75,12 +79,12 @@ public final class ListaJugadores {
 
 		/** Lo que ocupan a la derecha del nombre, con su margen. */
 		int derecha(Pintor p) {
-			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 18 : 0) + this.launcher(p);
+			return 9 + this.conexion(p) + (this.lugar ? LUGAR_ICONO + anchoLugar(p) + 18 : 0) + this.origen(p);
 		}
 
-		/** Si nadie juega con él, no se le guarda sitio. */
-		int launcher(Pintor p) {
-			return !conLauncher() ? 0 : LAUNCHER_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER[1]) + 22 : this.conexion ? 14 : 3);
+		/** Si nadie lleva ninguno, no se le guarda sitio. */
+		int origen(Pintor p) {
+			return !conOrigen() ? 0 : ORIGEN_ICONO + (this.letrero ? 5 + p.mide("gruesa_8", LAUNCHER.abajo) + 22 : this.conexion ? 14 : 3);
 		}
 
 		int conexion(Pintor p) {
@@ -175,13 +179,13 @@ public final class ListaJugadores {
 	}
 
 	private static int anchoFila(Pintor p, int cols) {
-		return Math.min(cols == 2 ? conLauncher() ? 456 : 390 : 560, (p.ancho - 12 - 2 * MARGEN - (cols - 1) * AIRE) / cols);
+		return Math.min(cols == 2 ? conOrigen() ? 456 : 390 : 560, (p.ancho - 12 - 2 * MARGEN - (cols - 1) * AIRE) / cols);
 	}
 
 	/** Lo máximo que cabe en una fila de ese ancho sin cortar ningún nombre ni título. */
 	private static Columnas columnas(Pintor p, List<PlayerInfo> jugadores, int w) {
 		for (Columnas c : Columnas.values()) {
-			if (jugadores.stream().allMatch(j -> anchoNombre(p, j) <= w - c.derecha(p) + (ficha(j).launcher() ? 0 : c.launcher(p)))) {
+			if (jugadores.stream().allMatch(j -> anchoNombre(p, j) <= w - c.derecha(p) + (origen(ficha(j)) != null ? 0 : c.origen(p)))) {
 				return c;
 			}
 		}
@@ -194,8 +198,12 @@ public final class ListaJugadores {
 		return 6 + FILA - 10 + 8 + (f.admin() ? ESCUDO : 0) + (f.amigo() ? AMIGO : 0) + p.mide("gruesa_13", j.getProfile().name()) + 9 + (f.titulo().isEmpty() ? 0 : anchoTitulo(p, f) + 6);
 	}
 
-	private static boolean conLauncher() {
-		return fichas.values().stream().anyMatch(ListaPayload.Jugador::launcher);
+	private static Origen origen(ListaPayload.Jugador f) {
+		return f.bedrock() ? BEDROCK : f.launcher() ? LAUNCHER : null;
+	}
+
+	private static boolean conOrigen() {
+		return fichas.values().stream().anyMatch(f -> origen(f) != null);
 	}
 
 	private static int anchoLugar(Pintor p) {
@@ -209,7 +217,7 @@ public final class ListaJugadores {
 	/** Quien acaba de llegar puede salir antes de que el servidor cuente algo de él. */
 	private static ListaPayload.Jugador ficha(PlayerInfo j) {
 		UUID id = j.getProfile().id();
-		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, false, "", 0));
+		return fichas.getOrDefault(id, new ListaPayload.Jugador(id, Lugar.NINGUNO, false, false, false, false, false, "", 0));
 	}
 
 	/** La barra de desplazamiento, y un velo donde la lista continúa. */
@@ -277,17 +285,18 @@ public final class ListaJugadores {
 		float fin = x + w - columnas.derecha(p);
 		Sitio sitio = f.ausente() && f.lugar() != Lugar.ENTRANDO ? AUSENTE : SITIOS.get(f.lugar());
 		if (sitio != null && columnas.lugar) {
-			float lx = fin + columnas.launcher(p);
+			float lx = fin + columnas.origen(p);
 			p.imagen(sitio.icono, lx, centro - 5.5F, 11, 11, sitio.color);
 			p.texto("fina_10", sitio.nombre, lx + LUGAR_ICONO, centro + 4, sitio == AUSENTE ? APAGADO : SUAVE);
 		}
-		if (!f.launcher()) {
-			fin += columnas.launcher(p); // El sitio que no usa sirve para su nombre y su título.
+		Origen origen = origen(f);
+		if (origen == null) {
+			fin += columnas.origen(p); // El sitio que no usa sirve para su nombre y su título.
 		} else {
-			p.imagen("launcher", fin, centro - LAUNCHER_ICONO / 2F, LAUNCHER_ICONO, LAUNCHER_ICONO, 0xFFFFFFFF);
+			p.imagen(origen.icono, fin, centro - ORIGEN_ICONO / 2F, ORIGEN_ICONO, ORIGEN_ICONO, 0xFFFFFFFF);
 			if (columnas.letrero) {
-				p.texto("gruesa_8", LAUNCHER[0], fin + LAUNCHER_ICONO + 5, centro - 1.5F, SUAVE);
-				p.texto("gruesa_8", LAUNCHER[1], fin + LAUNCHER_ICONO + 5, centro + 7, ORO);
+				p.texto("gruesa_8", origen.arriba, fin + ORIGEN_ICONO + 5, centro - 1.5F, SUAVE);
+				p.texto("gruesa_8", origen.abajo, fin + ORIGEN_ICONO + 5, centro + 7, origen.color);
 			}
 		}
 		if (f.amigo()) {
@@ -301,7 +310,7 @@ public final class ListaJugadores {
 		String nombre = p.recortar("gruesa_13", j.getProfile().name(), fin - tx);
 		tx += p.texto("gruesa_13", nombre, tx, centro + 4.5F, sitio == AUSENTE ? SUAVE : BLANCO) + 9;
 		int tw = anchoTitulo(p, f);
-		if (!f.titulo().isEmpty() && tx + tw <= fin - (f.launcher() ? 5 : 0)) {
+		if (!f.titulo().isEmpty() && tx + tw <= fin - (origen != null ? 5 : 0)) {
 			p.caja(tx, centro - 7.5F, tw, 15, 7.5F, 0x2E000000 | f.color() & 0xFFFFFF);
 			p.texto("gruesa_10", f.titulo(), tx + 7, centro + 3.5F, 0xFF000000 | f.color());
 		}

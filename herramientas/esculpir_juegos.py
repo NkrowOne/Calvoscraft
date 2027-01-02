@@ -18,7 +18,7 @@ from escultor import Escultura, giro
 from esculpir_utileria import estandarte, toldo
 
 #: Los que se repiten mucho o son muy redondos, con dados algo mayores: pesan la mitad y desde donde se miran no se nota.
-GRUESO = {"brasero": 1, "provisiones": 0.75, "panaderia": 0.75, "fruteria": 0.75, "gargola": 0.75, "mejillon": 0.75, "gamba": 0.75, "hogaza": 0.75}
+GRUESO = {"brasero": 1, "provisiones": 0.75, "panaderia": 0.75, "fruteria": 0.75, "gargola": 0.75, "mejillon": 0.75, "gamba": 0.75, "hogaza": 0.75, "tribuna": 0.75}
 
 
 def grano(semilla, fuerza, trozo=1.0):
@@ -518,6 +518,52 @@ def escribania():
 LIBROS = dict(pagina=dict(c=(238, 228, 200), dibujo=lambda x, y, z, g: np.where((z % 1.5 < 0.5) & (np.abs(x) > 1) & (np.abs(x) < 5), 0.7, 1)), llama=dict(c=(255, 204, 92), luz=True))
 
 
+def tribuna(color):
+    """Un tramo de la tribuna del público, colgada del muro: la barandilla con su colgadura, un banco y el dosel. El suelo queda a 14 puntos de la base, y por detrás se sale al paso de ronda."""
+    e = Escultura(((-24, 0, -23.25), (24, 48, 23.25)), GRUESO["tribuna"])
+    x, y, z = xyz(e)
+    lado = np.abs(x) - 24.2
+    e.pon(dentro(lado, -19.5 - z, z - 22.8, y - 14, 11.6 - y), "tablon")
+    e.pon(dentro(lado, np.abs(z + 19.4) - 1.1, y - 15.6, 10 - y), "viga")
+    for q in (-20, 0, 20):  # los jabalcones, hasta el muro
+        e.pon(e.hueso((q, 11, -15), (q, 1, 4.6), 1.15), "viga")
+        e.pon(e.bloque((q, 10.6, -6), (1.1, 1.2, 13)), "viga")
+    # La colgadura: ondas con fleco y, en medio de cada paño, una corona.
+    onda = np.abs(np.sin((x + 24) * math.pi / 16))
+    fin = 6.6 - 5 * onda
+    tela = dentro(lado, np.abs(z + 20.7 - 0.2 * np.sin(x * math.pi / 8)) - 0.55, y - 14.4, fin - y)
+    e.pon(tela, color)
+    e.tinta(dentro(tela, np.minimum(y - fin - 1.2, 13.2 - y)), "oro")
+    for c in (-16, 0, 16):
+        puntas = np.minimum.reduce([np.abs(x - c - q * 2.6) + (y - 7.2) * 0.42 for q in (-1, 0, 1)]) - 1.5
+        e.tinta(dentro(tela, np.abs(x - c) - 4, 5.2 - y, np.minimum(y - 7.2, dentro(puntas, 7 - y, y - 10.4))), "crema")
+    # Una barandilla baja y calada: con ella a la altura de los ojos no se ve el patio.
+    e.pon(dentro(lado, np.abs(z + 19.6) - 0.5, np.abs(y - 18.6) - 0.5), "viga")
+    for k in range(-3, 4):
+        e.pon(e.hueso((k * 7.6, 15, -19.6), (k * 7.6, 18.4, -19.6), 0.5), "viga")
+    # Un banco corrido, pegado a la barandilla: más atrás, el suelo de la tribuna tapa el patio.
+    za, zb, alto = -14.4, -7, 18.7
+    e.pon(dentro(np.abs(x) - 23.4, za - z, z - zb, y - alto + 1.2, alto - 2.6 - y), "tablon")
+    for q in (-22.2, -7.4, 7.4, 22.2):
+        e.pon(dentro(np.abs(x - q) - 0.9, za + 0.5 - z, z - zb, 14 - y, y - alto + 2), "viga")
+    e.pon(dentro(np.abs(x) - 23.4, np.abs(z - zb) - 0.6, alto + 1 - y, y - alto - 6.5), "tablon")
+    e.pon(dentro(np.abs(x) - 23.7, np.abs(z - zb) - 0.9, np.abs(y - alto - 6.8) - 0.7), "viga")
+    for c in (-17.4, -5.8, 5.8, 17.4):
+        e.pon(e.bloque((c, alto - 0.4, (za + zb) / 2 - 0.4), (4.4, 0.9, 3.1), 0.5), color)
+        e.pon(e.bloque((c, alto + 3.6, zb - 1), (4, 2.2, 0.8), 0.5), color)
+    for q in (-1, 1):  # el dosel, sobre cuatro postes
+        for z0, h in ((-18.6, 37.4), (19, 43)):
+            e.pon(e.hueso((q * 22.8, 14, z0), (q * 22.8, h, z0), 1.0), "viga")
+        e.pon(e.bola((q * 22.8, 38.6, -19), 1.5), "oro")
+    u = np.clip((z + 22) / 43, 0, 1)
+    alto = 37 + 6.4 * u ** 0.9 - 0.5 * np.cos(x * math.pi / 4) * np.sin(u * math.pi)
+    lona = dentro(lado, -22 - z, z - 21, np.abs(y - alto) - 0.6)
+    faldon = dentro(lado, np.abs(z + 21.8) - 0.55, y - 37.4, 34.6 - 1.7 * np.abs(np.sin((x + 24) * math.pi / 6)) - y)
+    e.pon(np.minimum(lona, faldon), "crema")
+    e.tinta(dentro(np.where(np.floor((x + 24) / 6) % 2 == 0, -1.0, 1.0), 32 - y, np.minimum(lona, faldon) - 0.3), color)
+    return e
+
+
 def gargola():
     """Un bicho con alas agarrado a su ménsula, con la boca abierta para echar el agua del tejado."""
     e = Escultura(dado=GRUESO.get("gargola", 0.5))
@@ -723,13 +769,18 @@ def hogaza():
 PANES = dict(pan=dict(c=(204, 128, 54), brillo=0.15, dibujo=lambda x, y, z, g: np.clip(0.78 + 0.04 * y, 0, 1.12)), miga=dict(c=(246, 222, 170)), harina=dict(c=(236, 206, 158)))
 
 
-#: nombre -> (función, colores propios, cuánto se amplía)
+TRIBUNA = dict(tablon=dict(c=(138, 94, 54), brillo=0.06, dibujo=tabla(2, 4)))
+TRIBUNA_ESCALA = 5.6 / 3  # cada tramo mide 5,6 bloques de ancho
+
+
+#: nombre -> (función, colores propios, cuánto se amplía). La comida y los cubiertos de El menú del día, con COMIDA y CUBIERTO de generar_juegos.py.
 PIEZAS = {
     "brasero": (brasero, {}, 2), "pozo": (pozo, {}, 2.5), "provisiones": (provisiones, {}, 1.5),
     "fragua": (fragua, {}, 1.5), "armero": (armero, {}, 1.5), "panaderia": (panaderia, {}, 1.5), "fruteria": (fruteria, FRUTAS, 1.5), "telas": (telas, TELAS, 1.5), "escribania": (escribania, {**TELAS, **LIBROS}, 1.5),
     "estandarte": (estandarte, {}, 2), "gargola": (gargola, GARGOLA, 1.5),
     "toldo_rojo": (partial(toldo, "rojo"), {}, 2), "toldo_azul": (partial(toldo, "azul"), {}, 2),
-    "mejillon": (mejillon, MEJILLON, 3.4), "gamba": (gamba, GAMBA, 4), "limon": (limon, LIMON, 4), "tenedor": (tenedor, {}, 12.7), "cuchillo": (cuchillo, {}, 12.7), "hogaza": (hogaza, PANES, 7),
+    "tribuna_roja": (partial(tribuna, "rojo"), TRIBUNA, TRIBUNA_ESCALA), "tribuna_azul": (partial(tribuna, "azul"), TRIBUNA, TRIBUNA_ESCALA),
+    "mejillon": (mejillon, MEJILLON, 3.4 * 0.72), "gamba": (gamba, GAMBA, 4 * 0.72), "limon": (limon, LIMON, 4 * 0.72), "tenedor": (tenedor, {}, 12.7 * 0.45), "cuchillo": (cuchillo, {}, 12.7 * 0.45), "hogaza": (hogaza, PANES, 7),
 }
 
 

@@ -140,8 +140,18 @@ public final class Maqueta {
 		return l;
 	}
 
-	/** El otro cabo de un hilo que sale de la mano de un jugador. Lo dibuja el propio juego, que solo sabe atar criaturas: es una invisible que no hace nada. */
+	/**
+	 * El otro cabo de un hilo que sale de la mano de un jugador. Lo dibuja el propio juego, que solo sabe atar criaturas: es una invisible que no hace nada.
+	 * En Bedrock esa cuerda es una cinta ancha que sale de la cintura: allí es una figura (cordel() en generar_bedrock.py), una para quien lo sujeta, que lo ve delante de los ojos, y otra para los demás.
+	 */
 	public static final class Hilo extends Bat {
+		/** Dónde queda el objeto de la mano en su pantalla (en_primera(), en generar_bedrock.py): a la derecha, hacia abajo y hacia delante. */
+		private static final Vec3 EN_PRIMERA = new Vec3(0.58, -0.3, 0.8);
+		private static final Vec3 EN_LA_MANO = new Vec3(0.36, -0.75, 0.45);
+
+		private final ServerPlayer de;
+		private final FigurasBedrock.Ancla suyo, delResto;
+
 		public Hilo(ServerLevel nivel, Vec3 p, ServerPlayer de, String etiqueta) {
 			super(EntityTypes.BAT, nivel);
 			this.setNoAi(true);
@@ -152,13 +162,35 @@ public final class Maqueta {
 			this.setPersistenceRequired();
 			this.setResting(false);
 			this.addTag(etiqueta);
+			this.de = de;
+			this.suyo = new FigurasBedrock.Ancla(nivel, "cordel", j -> j == de);
+			this.delResto = new FigurasBedrock.Ancla(nivel, "cordel", j -> j != de);
 			this.ir(p);
+			this.suyo.poner(p.x, p.y, p.z);
+			this.delResto.poner(p.x, p.y, p.z);
 			Vida.pasajera(nivel, this);
 			this.setLeashedTo(de, true);
 		}
 
 		public void ir(Vec3 p) {
 			this.setPos(p.subtract(0, this.getEyeHeight(), 0));
+			tender(this.suyo, p, this.de.getEyePosition().add(girado(EN_PRIMERA, this.de.getXRot(), this.de.getYRot())));
+			tender(this.delResto, p, this.de.getEyePosition().add(girado(EN_LA_MANO, 0, this.de.yBodyRot)));
+		}
+
+		private static Vec3 girado(Vec3 v, float cabeceo, float rumbo) {
+			return Vec3.directionFromRotation(0, rumbo + 90).scale(v.x).add(Vec3.directionFromRotation(cabeceo - 90, rumbo).scale(v.y)).add(Vec3.directionFromRotation(cabeceo, rumbo).scale(v.z));
+		}
+
+		private static void tender(FigurasBedrock.Ancla hilo, Vec3 desde, Vec3 hasta) {
+			Vec3 v = hasta.subtract(desde);
+			hilo.mover(desde.x, desde.y, desde.z);
+			hilo.con("giro", (float) Math.toDegrees(Mth.atan2(-v.x, v.z))).con("cabeceo", (float) -Math.toDegrees(Mth.atan2(v.y, v.horizontalDistance()))).con("largo", (float) Math.min(v.length(), 32));
+		}
+
+		@Override
+		public boolean broadcastToPlayer(ServerPlayer j) {
+			return !Adorno.esBedrock(j) && super.broadcastToPlayer(j);
 		}
 
 		@Override
@@ -194,6 +226,8 @@ public final class Maqueta {
 		public void quitar() {
 			this.removeLeash();
 			this.discard();
+			this.suyo.discard();
+			this.delResto.discard();
 		}
 	}
 }

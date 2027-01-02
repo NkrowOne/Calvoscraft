@@ -22,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
  * Dónde está cada cosa lo decide herramientas/ciudad/casino.py y se lee de «casino» en ciudad.json. El cobro y el pago, siempre por {@link Caja}.
  */
 public final class Casino {
-	/** Por dónde caen los juegos, para no mirar cada clic del servidor: las dos alas, la rotonda y la pista. */
-	private static final int OESTE = -42, ESTE = 78, NORTE = 386, SUR = 415;
+	/** Por dónde caen los juegos, para no mirar cada clic del servidor: las dos alas, la rotonda, el salón del jardín y la pista. */
+	private static final int OESTE = -57, ESTE = 78, NORTE = 386, SUR = 415;
 
 	/** Lo que hace un clic en ese bloque, o null si no es del juego. */
 	private static final List<Function<BlockPos, Consumer<ServerPlayer>>> CLICS = List.of(Veintiuna::en, MesaRuleta::en, CarreraCerdos::en, Maquinas::en);

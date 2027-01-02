@@ -142,7 +142,7 @@ public final class MaquinaGarra extends Recreativa {
 
 	/** Lo que se lee mientras pasea. */
 	public void apunta(int monedas) {
-		this.escribir(luz("¿Aquí?  ", BLANCO).append(luz(String.valueOf(monedas), ORO)), monedas);
+		this.escribir(luz("¿Aquí?  ", BLANCO).append(luz("¤" + monedas, ORO)), monedas);
 	}
 
 	/** Baja a por el peluche que tiene debajo. */
@@ -179,7 +179,7 @@ public final class MaquinaGarra extends Recreativa {
 	}
 
 	public void dice(String que, boolean gana, int monedas) {
-		this.escribir(luz(que, gana ? VERDE : ROJO).append(monedas > 0 ? luz(" +" + monedas, ORO) : luz("", ORO)), monedas);
+		this.escribir(luz(que, gana ? VERDE : ROJO).append(monedas > 0 ? luz(" +¤" + monedas, ORO) : luz("", ORO)), monedas);
 	}
 
 	/** Se queda quieta encima de la boca, lista para otro. */

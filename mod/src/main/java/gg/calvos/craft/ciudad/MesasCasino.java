@@ -482,7 +482,7 @@ public final class MesasCasino {
 		/** Dónde se sienta cada grupo del público: cuál es, x y fila de la grada. */
 		private static final double[][] GRADA = {{0, 54.5, 3}, {1, 61, 3}, {2, 67.5, 3}, {2, 57.7, 2}, {0, 64.3, 2}};
 
-		private final double casa, meta, vuelta, y, z, entre, alto, barroDesde, barroHasta, recta;
+		private final double casa, meta, vuelta, y, z, entre, alto, barroDesde, barroHasta, recta, grada;
 		private final double[] vallas;
 		public final int calles;
 		private final Sitio taquilla;
@@ -517,6 +517,7 @@ public final class MesasCasino {
 			this.z = o.get("z").getAsDouble();
 			this.entre = o.get("entre").getAsDouble();
 			this.calles = o.get("calles").getAsInt();
+			this.grada = o.get("grada").getAsDouble();
 			this.alto = o.get("alto").getAsDouble();
 			this.barroDesde = o.getAsJsonArray("barro").get(0).getAsDouble();
 			this.barroHasta = o.getAsJsonArray("barro").get(1).getAsDouble();
@@ -553,7 +554,7 @@ public final class MesasCasino {
 			SalaSuerte.quieta(nivel, "taquilla", taquilla, 1.5 * TAQUILLA, TAQUILLA, SalaSuerte.LUZ, LEJOS);
 			SalaSuerte.quieta(nivel, "postes", new Sitio(this.vuelta, this.y, this.z + this.entre * (this.calles - 1) / 2, 90), 6, 4, SalaSuerte.LUZ, 1);
 			for (double[] g : GRADA) {
-				this.publico.add(SalaSuerte.quieta(nivel, "publico_" + (int) g[0], new Sitio(g[1], this.y + g[2] + 0.5, 408.4 + g[2], 180), 1.5, 1, SalaSuerte.LUZ, LEJOS));
+				this.publico.add(SalaSuerte.quieta(nivel, "publico_" + (int) g[0], new Sitio(g[1], this.y + g[2] + 0.5, this.grada + 0.4 + g[2], 180), 1.5, 1, SalaSuerte.LUZ, LEJOS));
 			}
 			// Las cifras del tablero: la columna de la derecha y la línea del título.
 			Vec3 p = taquilla.en(puntos(16), puntos(18.6), -puntos(5.4)), q = taquilla.en(0, puntos(18.6 + 6 * 3.75 + 0.55), -puntos(5.4));
@@ -924,7 +925,7 @@ public final class MesasCasino {
 
 		/** El centro de la grada. */
 		public Vec3 enGrada() {
-			return new Vec3(61, this.y + 3, 410);
+			return new Vec3(61, this.y + 3, this.grada + 2);
 		}
 
 		/** Si está mirando la carrera: junto a la pista, en la grada o en el palco, que está en alto y más atrás, encima de las mesas. */

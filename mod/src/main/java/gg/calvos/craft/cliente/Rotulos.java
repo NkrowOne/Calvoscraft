@@ -34,6 +34,8 @@ public final class Rotulos {
 	private static final int ENTRA = 180;
 	/** Las barras de arriba. */
 	private static final int BARRA = 34, SIN_BARRA = 23, BARRA_ANCHO = 230;
+	/** Lo que baja una con su propio dibujo, como el aviso de reinicio, desde donde empieza su nombre, en puntos de la interfaz. */
+	private static final int AJENA = 18;
 	private static final FontDescription RUMBO = new FontDescription.Resource(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "rumbo"));
 
 	private record Tramo(String texto, int color, Component propio) {
@@ -228,10 +230,21 @@ public final class Rotulos {
 			}
 		}
 		p.fin();
-		long ahora = Util.getMillis();
-		medioBarras = arriba <= 3 ? w / 2 : Math.max(medioBarras, w / 2);
-		fondoBarras = y + h;
-		vistas = ahora;
+		anotar(w / 2, y + h, arriba);
+	}
+
+	/** Una que trae su propio dibujo: no se pinta aquí, pero las tarjetas tampoco deben taparla. @param ancho y arriba, en puntos de la interfaz */
+	public static void ajena(GuiGraphicsExtractor g, int ancho, int arriba) {
+		Pintor p = new Pintor(g);
+		p.fin();
+		anotar(ancho / p.unidad() / 2, (arriba + AJENA) / p.unidad(), arriba);
+	}
+
+	/** @param medio la mitad de lo que mide de ancho */
+	private static void anotar(float medio, float fondo, int arriba) {
+		medioBarras = arriba <= 3 ? medio : Math.max(medioBarras, medio);
+		fondoBarras = fondo;
+		vistas = Util.getMillis();
 	}
 
 	private static int[] colores(BossEvent.BossBarColor c) {

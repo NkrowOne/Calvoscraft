@@ -121,7 +121,7 @@ final class Titulos {
 			case "Carrera de cerdos" -> "carrera";
 			case Contrarreloj.NOMBRE -> Contrarreloj.FIGURA;
 			case "Bazar" -> "bazar";
-			case "Party Club Sahur", "Sala VIP", "Barra VIP", "Coctelería", "Reservado", "Cabina", "Pinchar en La Pista", "Máquina de baile" -> "fiesta";
+			case "Party Club Sahur", "Sala VIP", "Barra VIP", "Barra de La Pista", "Coctelería", "Reservado", "Cabina", "Pinchar en La Pista", "Máquina de baile" -> "fiesta";
 			case Instrumentos.TITULO -> "instrumentos";
 			case Arsenal.TITULO, Aspectos.TITULO, Taller.ARMAS, Taller.ESCUDOS -> "arsenal";
 			case "Pizza Calva" -> "comida";

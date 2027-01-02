@@ -447,7 +447,7 @@ public final class SalaSuerte {
 				l.setBillboardConstraints(Display.BillboardConstraints.FIXED);
 				l.setYRot(sitio.giro);
 				l.setFlags(Display.TextDisplay.FLAG_SHADOW);
-				l.setTransformation(new Transformation(null, null, new Vector3f(4), null));
+				l.setTransformation(this.tamano());
 				l.setViewRange(1.5F);
 				return l;
 			});
@@ -455,7 +455,13 @@ public final class SalaSuerte {
 		}
 
 		private Component texto() {
-			return Texto.de("&e&l" + Texto.numero(this.monedas));
+			return Globo.cifra(Texto.de("&e&l¤ " + Texto.numero(this.monedas)), true);
+		}
+
+		/** La cifra, con su moneda, ocupa el cartel de lado a lado sin llegar al marco. */
+		private Transformation tamano() {
+			float t = Math.min(4, 3.8F / 0.025F / Globo.medir("&l¤ " + Texto.numero(this.monedas)));
+			return new Transformation(new Vector3f(0, (4 - t) * 0.11F, 0), null, new Vector3f(t), null);
 		}
 
 		public void poner(int monedas) {
@@ -466,6 +472,7 @@ public final class SalaSuerte {
 			Entity e = this.cifra.viva() ? this.cifra.entidad : null;
 			if (e instanceof Adorno.Letrero l) {
 				l.setText(this.texto());
+				l.setTransformation(this.tamano());
 			}
 			decir(this.enBedrock, "monedas", Math.min(99999, monedas));
 		}

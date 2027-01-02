@@ -50,6 +50,9 @@ public final class Charla {
 		boolean mesa;
 		int sentido;
 		String mano;
+		/** Sus gestos ({@link Ademan}): cómo saluda a quien se acerca, los de cuando habla y qué hace si alguien toca música a su lado, «baila» u «oidos». */
+		String saluda, musica;
+		List<String> habla;
 		List<String> ropa;
 		String hola;
 		List<String> frases, manana, noche, lluvia, finde, parcela, sinparcela, racha, derrota, historia, fin;

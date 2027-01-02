@@ -3,12 +3,14 @@ package gg.calvos.craft.ciudad;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import gg.calvos.craft.Bedrock;
 import gg.calvos.craft.juego.Formularios;
 import gg.calvos.craft.juego.Misiones;
 import gg.calvos.craft.juego.Mostrador;
 import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Seguimiento;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +44,16 @@ public final class Vecinos {
 	private static final double SE_SENALA = 48;
 	/** Lo que hay del tendero a la cara de fuera del mostrador. */
 	private static final double MOSTRADOR = 1.53;
+	/** Desde dónde saluda a quien se acerca, y lo que tarda en volver a saludar a la misma persona y a otra, en tics. */
+	private static final double SALUDA = 4.5;
+	private static final int OTRA_VEZ = 5 * 60 * 20, A_OTRO = 6 * 20;
+	/** Lo que tarda en olvidar un golpe: el segundo ya no le asusta, le enfada. */
+	private static final int SE_LE_PASA = 20 * 20;
+	/** Desde dónde oye la música, las notas que tarda en reaccionar y los tics de silencio tras los que se da por terminada. */
+	private static final double OYE = 8;
+	private static final int NOTAS = 3, LARGA = 12, SILENCIO = 30;
+	/** Dos saltos o dos veces agachado en este tiempo, y los vecinos de al lado lo imitan. */
+	private static final int SEGUIDOS = 30;
 
 	private static final class Vecino {
 		final Charla.Repertorio voz;
@@ -62,6 +74,13 @@ public final class Vecinos {
 		FigurasBedrock.Ancla senalBedrock;
 		Globo rotulo;
 		int quieto;
+		final Reaccion reaccion = new Reaccion();
+		/** Cuándo saludó a cada uno, y la última vez que lo hizo. */
+		final Map<UUID, Integer> saludados = new HashMap<>();
+		int saludo = -A_OTRO, golpe = -SE_LE_PASA;
+		/** Las notas que lleva oídas de lo que tocan a su lado, y cuándo fue la última. */
+		int notas, nota;
+		String instrumento;
 		/** Lo que lleva encima para cada jugador: que tiene algo que pedir, que espera la entrega o que hay que hablar con él. */
 		final Globo[] senales = new Globo[2 * SENALES.length];
 
@@ -76,6 +95,14 @@ public final class Vecinos {
 		/** Si atiende tras un mostrador con toldo. */
 		boolean mostrador() {
 			return this.puesto != null && !this.voz.mesa;
+		}
+
+		/** Hace ese gesto y, mientras tanto, no anda. */
+		void hacer(ServerLevel nivel, String gesto) {
+			if (this.muneco != null) {
+				int t = nivel.getServer().getTickCount();
+				this.quieto = Math.max(this.quieto, t + this.reaccion.empezar(nivel, gesto, this.muneco, this.sencillo, this.deBedrock, t));
+			}
 		}
 
 		void colocar() {
@@ -315,6 +342,7 @@ public final class Vecinos {
 	// --- Cada dos tics -------------------------------------------------------------------------------
 
 	static void tick(ServerLevel nivel, int t) {
+		nivel.players().forEach(j -> GRACIAS.computeIfAbsent(j.getUUID(), k -> new Gracia()).mirar(j, t));
 		Bocadillo.tick(t);
 		if (t % 1200 == 0) {
 			Charla.guardar();
@@ -324,6 +352,8 @@ public final class Vecinos {
 				aparecer(nivel, v);
 			}
 			if (v.muneco != null) {
+				v.reaccion.tick(nivel, v.muneco, v.sencillo, v.deBedrock, t);
+				escuchar(nivel, v, t);
 				andar(nivel, v, t);
 			}
 		}
@@ -415,6 +445,9 @@ public final class Vecinos {
 				cerca = j;
 			}
 		}
+		if (!v.reaccion.ocupada()) {
+			reaccionar(nivel, v, t);
+		}
 		if (cerca != null) {
 			v.mirarA(cerca.getX(), cerca.getZ());
 			v.aplicar();
@@ -437,16 +470,149 @@ public final class Vecinos {
 		v.aplicar();
 	}
 
+	// --- Sus gestos ----------------------------------------------------------------------------------
+
+	/** Lo que hace un jugador con el cuerpo, para que le imiten. */
+	private static final class Gracia {
+		private boolean sube, agachado;
+		private double y;
+		private final int[] veces = new int[2], ultima = new int[2];
+		/** El gesto con el que le imitan en este tic, o null. */
+		String imita;
+
+		void mirar(ServerPlayer j, int t) {
+			this.imita = null;
+			// Sin mirar si ha tocado el suelo: entre dos saltos seguidos lo pisa un solo tic y aquí se mira cada dos.
+			boolean sube = !j.onGround() && j.getY() > this.y + 0.05;
+			if (sube && !this.sube) {
+				this.otra(0, "salta", t);
+			}
+			if (!this.agachado && j.isShiftKeyDown()) {
+				this.otra(1, "imita", t);
+			}
+			this.sube = sube;
+			this.agachado = j.isShiftKeyDown();
+			this.y = j.getY();
+		}
+
+		private void otra(int cual, String gesto, int t) {
+			this.veces[cual] = t - this.ultima[cual] <= SEGUIDOS ? this.veces[cual] + 1 : 1;
+			this.ultima[cual] = t;
+			if (this.veces[cual] == 2) {
+				this.veces[cual] = 0;
+				this.imita = gesto;
+			}
+		}
+	}
+
+	private static final Map<UUID, Gracia> GRACIAS = new HashMap<>();
+
+	static void olvidar(UUID id) {
+		GRACIAS.remove(id);
+	}
+
+	/** Imita a quien salta o se agacha a su lado, y saluda a quien llega. */
+	private static void reaccionar(ServerLevel nivel, Vecino v, int t) {
+		for (ServerPlayer j : nivel.players()) {
+			if (j.isSpectator() || j.distanceToSqr(v.x, v.y, v.z) > SALUDA * SALUDA) {
+				continue;
+			}
+			String gesto = GRACIAS.get(j.getUUID()).imita;
+			if (gesto == null) {
+				if (t - v.saludo < A_OTRO || t - v.saludados.getOrDefault(j.getUUID(), -OTRA_VEZ) < OTRA_VEZ || !j.hasLineOfSight(v.muneco)) {
+					continue;
+				}
+				gesto = v.voz.saluda;
+				v.saludo = t;
+				v.saludados.values().removeIf(q -> t - q > OTRA_VEZ);
+				v.saludados.put(j.getUUID(), t);
+			}
+			v.mirarA(j.getX(), j.getZ());
+			v.aplicar();
+			v.hacer(nivel, gesto);
+			return;
+		}
+	}
+
+	/** Alguien ha dado una nota. */
+	public static void suena(ServerPlayer j, String instrumento) {
+		int t = j.level().getServer().getTickCount();
+		for (Vecino v : VECINOS) {
+			if (v.muneco != null && v.muneco.level() == j.level() && j.distanceToSqr(v.x, v.y, v.z) < OYE * OYE) {
+				v.notas = t - v.nota > SILENCIO ? 1 : v.notas + 1;
+				v.nota = t;
+				v.instrumento = instrumento;
+				if (v.notas >= NOTAS && !v.reaccion.ocupada()) {
+					v.hacer(j.level(), leGusta(v) ? "baila" : "oidos");
+				}
+			}
+		}
+	}
+
+	/** La trompeta solo le gusta a Lola, que la vende. */
+	private static boolean leGusta(Vecino v) {
+		return v.voz.musica.equals("baila") && (v.voz.id.equals("lola") || !"trompeta".equals(v.instrumento));
+	}
+
+	/** Al acabar la canción, aplaude o da gracias al cielo. */
+	private static void escuchar(ServerLevel nivel, Vecino v, int t) {
+		if (v.notas > 0 && t - v.nota > SILENCIO && !v.reaccion.ocupada()) {
+			if (v.notas >= LARGA) {
+				v.hacer(nivel, leGusta(v) ? "aplaude" : "palma");
+			}
+			v.notas = 0;
+		}
+	}
+
+	/** El gesto de ese vecino, si está a la vista de alguien. */
+	public static void hacer(ServerPlayer j, String id, String gesto) {
+		Vecino v = de(id);
+		if (v != null && v.muneco != null && v.muneco.level() == j.level()) {
+			v.hacer(j.level(), gesto);
+		}
+	}
+
+	/** Lo que hace quien atiende al lado de ese jugador. @param mesa si es un crupier; si no, quien lleva una tienda */
+	public static void atiende(ServerPlayer j, boolean mesa, String gesto) {
+		VECINOS.stream().filter(v -> v.puesto != null && v.voz.mesa == mesa && v.muneco != null && v.muneco.level() == j.level() && j.distanceToSqr(v.x, v.y, v.z) < (ATIENDE + 1) * (ATIENDE + 1))
+			.min(Comparator.comparingDouble(v -> j.distanceToSqr(v.x, v.y, v.z))).ifPresent(v -> v.hacer(j.level(), gesto));
+	}
+
+	/** Le han dado un golpe: la primera vez se asusta; si siguen, se enfada. */
+	public static void golpear(ServerPlayer j, Entity e) {
+		ServerLevel nivel = j.level();
+		int t = nivel.getServer().getTickCount();
+		for (Vecino v : VECINOS) {
+			if ((e == v.muneco || e == v.sencillo || e == v.deBedrock) && t - v.golpe > 10) {
+				v.mirarA(j.getX(), j.getZ());
+				v.aplicar();
+				v.hacer(nivel, t - v.golpe < SE_LE_PASA ? "enfado" : "susto");
+				v.golpe = t;
+				Bocadillo.sonido(j, e, SoundEvents.VILLAGER_NO, 0.4F, 0.85F + VECINOS.indexOf(v) * 0.045F);
+				return;
+			}
+		}
+	}
+
 	private static void decir(ServerLevel nivel, Vecino v, String frase, ServerPlayer para, int t) {
+		decir(nivel, v, frase, para, t, Reaccion.segun(v.voz, frase, nivel.getRandom()));
+	}
+
+	private static void decir(ServerLevel nivel, Vecino v, String frase, ServerPlayer para, int t, String gesto) {
+		v.hacer(nivel, gesto);
 		Bocadillo.decir(nivel, v.voz, v.x, v.y, v.z, frase, para);
-		v.quieto = t + Bocadillo.duracion(frase);
+		v.quieto = Math.max(v.quieto, t + Bocadillo.duracion(frase));
 	}
 
 	/** Le contesta algo a un jugador. */
 	public static void decir(ServerPlayer j, String id, String frase) {
-		Vecino v = de(id);
+		decir(j, id, frase, Reaccion.segun(de(id).voz, frase, j.getRandom()));
+	}
+
+	/** @param gesto con el que lo dice */
+	public static void decir(ServerPlayer j, String id, String frase, String gesto) {
 		Bocadillo.callar(id, j);
-		decir(j.level(), v, frase, j, j.level().getServer().getTickCount());
+		decir(j.level(), de(id), frase, j, j.level().getServer().getTickCount(), gesto);
 	}
 
 	private static void alCerrar(ServerLevel nivel, int t) {
@@ -466,6 +632,12 @@ public final class Vecinos {
 
 	private static Vecino de(String id) {
 		return VECINOS.stream().filter(v -> v.voz.id.equals(id)).findFirst().orElse(null);
+	}
+
+	/** La figura suya que ve ese jugador, o null si no hay ninguna. */
+	public static Entity figura(ServerPlayer j, String id) {
+		Vecino v = de(id);
+		return v == null ? null : Bedrock.es(j) ? v.deBedrock : Adorno.conGraficos(j) ? v.muneco : v.sencillo;
 	}
 
 	/** Dónde está ahora, o null si no existe. */
@@ -507,6 +679,9 @@ public final class Vecinos {
 				boolean buscaba = Seguimiento.encontrado(j, v.voz.id);
 				// Quien atiende un puesto abre su tienda, salvo que se le busque por su misión.
 				if (Recorrido.hablar(j, v.voz.id) || v.puesto != null && (buscaba || Recorrido.buscaMision(j)) && Misiones.ofrecer(j, v.voz.id)) {
+					if (!v.reaccion.ocupada()) {
+						v.hacer(nivel, "explica");
+					}
 					Bocadillo.sonido(j, e, SoundEvents.VILLAGER_AMBIENT, 0.35F, 0.85F + VECINOS.indexOf(v) * 0.045F);
 					return;
 				}
@@ -515,9 +690,12 @@ public final class Vecinos {
 					Bocadillo.callar(v.voz.id, j);
 					if (!mision.isEmpty()) {
 						decir(nivel, v, Charla.rellenar(mision, j), j, t);
+					} else {
+						v.hacer(nivel, "explica");
 					}
 				} else if (v.puesto != null) {
 					Bocadillo.callar(v.voz.id, j);
+					v.hacer(nivel, Charla.conoce(j, v.voz) ? "asiente" : v.voz.saluda);
 					Mostrador.abrir(j, v.voz.puesto);
 					if (!Bocadillo.espera(v.voz.id, j)) {
 						LUEGO.put(j.getUUID(), new Luego(v, t + TRAS_MENU));

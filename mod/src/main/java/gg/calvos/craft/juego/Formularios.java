@@ -211,7 +211,7 @@ public final class Formularios {
 	}
 
 	/**
-	 * Si ese toque sobra. Bedrock repite el aviso mientras no suelta la pantalla o el botón, y la ventana tarda en salir: cada toque abriría otra encima, y para salir habría que cerrarlas todas.
+	 * Si ese toque sobra. Bedrock repite el aviso mientras no suelta la pantalla o el botón, y la ventana tarda en salir: con cada uno, Geyser la cerraría y abriría otra igual.
 	 * Con una delante no se puede tocar nada: si pasa un rato y sigue tocando, es que no le ha llegado, y se atiende.
 	 */
 	static boolean repetido(ServerPlayer j) {
@@ -596,7 +596,7 @@ public final class Formularios {
 		List<Boton> l = new ArrayList<>();
 		for (ActionButton b : todos) {
 			l.add(new Boton(
-				rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
+				(Ventanas.avisa(b) ? "§c§l! §r" : "") + rotulo(j, b.button().label(), 1, b.button().tooltip().map(List::of).orElse(List.of()), false), dibujo(b),
 				escriben.contains(b) ? () -> rellenar(j, titulo, b.button().label(), s.toString(), campos, b, () -> ventana(j, titulo, cerrable, cuerpo, campos, botones, salida)) : () -> hacer(j, b, Map.of())
 			));
 		}

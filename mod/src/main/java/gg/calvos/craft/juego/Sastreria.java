@@ -187,7 +187,7 @@ final class Sastreria {
 				if (!llega) {
 					this.contestar(Compras.faltan(j, precio));
 				} else if (precio < CARO || this.seguro(que, Compras.quedaran(j, precio))) {
-					this.contestar(hacer.get());
+					this.unaVez(() -> this.contestar(hacer.get()));
 				}
 			});
 		}

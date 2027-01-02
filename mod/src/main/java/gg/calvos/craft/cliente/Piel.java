@@ -25,10 +25,9 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.item.ItemStack;
 
 /**
- * La letra y las formas de CalvosCraft donde la pantalla no es nuestra: los carteles que salen al señalar algo, la cantidad y el desgaste de los objetos, y las pantallas de Minecraft y de los mods.
+ * La letra y las formas de CalvosCraft donde la pantalla no es nuestra: los carteles que salen al señalar algo y las pantallas de Minecraft y de los mods.
  * No mueve nada: cada cosa sigue en su sitio y solo cambia cómo se ve.
  */
 public final class Piel {
@@ -220,46 +219,6 @@ public final class Piel {
 				}
 				cy += c.getHeight(f) + (titulo && i == 0 ? 3 : 0);
 			}
-		}
-		return true;
-	}
-
-	// ---- Los objetos ----
-
-	/** Cuántos hay, con un contorno oscuro para que se lea encima de cualquiera. */
-	public static boolean cantidad(GuiGraphicsExtractor g, ItemStack s, int x, int y, String otra) {
-		if (!sirve()) {
-			return false;
-		}
-		if (s.getCount() != 1 || otra != null) {
-			String t = otra == null ? String.valueOf(s.getCount()) : otra;
-			Font f = gruesa();
-			int tx = x + 17 - f.width(t), ty = y + 9;
-			for (int i = 0; i < 4; i++) {
-				g.pose().pushMatrix();
-				g.pose().translate(i % 2 == 0 ? -.6F : .6F, i < 2 ? -.5F : .7F);
-				g.text(f, t, tx, ty, 0xE60A1430, false);
-				g.pose().popMatrix();
-			}
-			g.text(f, t, tx, ty, 0xFFFFFFFF, false);
-		}
-		return true;
-	}
-
-	/** Lo que le queda a una herramienta. */
-	public static boolean desgaste(GuiGraphicsExtractor g, ItemStack s, int x, int y) {
-		if (!sirve()) {
-			return false;
-		}
-		if (s.isBarVisible()) {
-			Pintor p = Pintor.enPuntos(g);
-			p.caja(2 * x + 3, 2 * y + 25.5F, 26, 5, 2.5F, 0xF00A1430);
-			float w = 24 * s.getBarWidth() / 13F;
-			if (w > 0) {
-				int c = ARGB.opaque(s.getBarColor());
-				p.caja(2 * x + 4, 2 * y + 26.5F, Math.max(3, w), 3, 1.5F, ARGB.srgbLerp(.25F, c, 0xFFFFFFFF), c, false);
-			}
-			p.fin();
 		}
 		return true;
 	}

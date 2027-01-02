@@ -82,9 +82,14 @@ record Puesto(double x, double y, double z, float giro, float talla, float cabe)
 
 	/** El cuerpo, que no se mueve; también para Bedrock. @param lejos hasta dónde se dibuja, en tramos de 64 bloques: lo que mide la sala en la que está */
 	void cuerpo(ServerLevel nivel, String modelo, float lejos) {
-		Vec3 p = this.en(0, 24 / this.cabe, 0);
+		this.quieta(nivel, modelo, 24 / this.cabe, this.escala(), lejos);
+	}
+
+	/** Una pieza que no se mueve, en el centro de la máquina. @param alto el de su centro, en puntos @param escala en bloques, lo que miden 16 puntos de su modelo */
+	void quieta(ServerLevel nivel, String modelo, double alto, float escala, float lejos) {
+		Vec3 p = this.en(0, alto, 0);
 		Vida.poner(p.x, p.y, p.z, () -> new FigurasBedrock.Ancla(nivel, "obra").con("cual", FigurasBedrock.obra(modelo)).con("giro", this.giro));
-		this.pieza(nivel, modelo, p, 1.5F * this.escala(), PLENA, lejos, medio -> Adorno.forma(0, medio, 0, this.frente(), this.escala()));
+		this.pieza(nivel, modelo, p, 1.5F * escala, PLENA, lejos, medio -> Adorno.forma(0, medio, 0, this.frente(), escala));
 	}
 
 	/** Una postura de una pieza: girada en grados alrededor de su centro y movida en puntos de la máquina. */

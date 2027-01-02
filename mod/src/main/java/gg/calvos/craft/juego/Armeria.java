@@ -641,37 +641,41 @@ public final class Armeria {
 		private void mias() {
 			this.rotuloFila(Toldo.PRIMERO, Items.RECOVERY_COMPASS, "&fPara recuperar");
 			for (Armas.Arma a : Personales.especiales(this.jugador)) {
-				this.propia(0, Armas.muestra(a), a.nombre(), 0, a.escudo() ? "Escudo especial. Es tuyo: recupéralo cuando quieras" : "Arma especial. Es tuya: recupérala cuando quieras", null, "Recuperar", v -> Taller.recuperar(this.jugador, a));
+				this.propia(0, a.clave(), Armas.muestra(a), a.nombre(), 0, a.escudo() ? "Escudo especial. Es tuyo: recupéralo cuando quieras" : "Arma especial. Es tuya: recupérala cuando quieras", null, "Recuperar", v -> Taller.recuperar(this.jugador, a));
 			}
 			for (Personales.Perdida q : Personales.armas(this.jugador)) {
 				String espera = q.activa() ? q.espera() : "";
-				this.propia(0, q.objeto(), this.llamado(q.objeto()), q.precio(), q.activa() ? "Esta arma aún está activa en tu tumba: recógela allí"
+				this.propia(0, "" + q.numero(), q.objeto(), this.llamado(q.objeto()), q.precio(), q.activa() ? "Esta arma aún está activa en tu tumba: recógela allí"
 					: q.tumba() != null ? "Sigue en tu tumba. Si la recuperas aquí, la de allí desaparece" : "No la llevas encima ni está en tu baúl. Vuelve tal y como estaba",
 					q.activa() ? espera.isEmpty() ? "Está en tu tumba" : "Disponible en " + espera : null, "Recuperar", v -> Personales.recuperar(this.jugador, q.numero(), v));
 			}
 			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO, Items.CHEST, "&fA tu nombre");
-			for (ItemStack i : Personales.suyas(this.jugador)) {
-				this.propia(1, i, this.llamado(i), TUYA, "Solo tú puedes llevarla. Si la pierdes, recupérala aquí por ¤" + Personales.precio(i), "Ya la tienes", "Recuperar", v -> "Ya la tienes: mira en tu inventario o en tu baúl.");
-			}
+			Personales.suyas(this.jugador).forEach((n, i) -> this.propia(1, "" + n, i, this.llamado(i), TUYA, "Es solo tuya. Si la pierdes, recupérala aquí por ¤" + Texto.numero(Personales.precio(i)), "Ya la tienes", "Recuperar",
+				v -> "Ya la tienes: mira en tu inventario o en tu baúl."));
 			this.rotuloFila(Toldo.PRIMERO + Toldo.PASO * 2, Items.NAME_TAG, "&fPara registrar");
-			for (ItemStack i : Personales.registrables(this.jugador)) {
-				this.propia(2, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i), "Nadie más podrá llevarla y, si la pierdes, la recuperarás aquí", null, "Registrar", v -> Personales.registrar(this.jugador, i, v));
-			}
+			Personales.registrables(this.jugador).forEach((n, i) -> this.propia(2, "sin " + n, i, this.entero() ? this.llamado(i) : "Registrar " + Personales.llamada(this.jugador, i), Personales.precio(i),
+				"Nadie más podrá llevarla y, si la pierdes, la recuperarás aquí", null, "Registrar", v -> Personales.registrar(this.jugador, i, v)));
 			if (this.vistas.isEmpty()) {
 				this.suelto("ninguna", new ItemStack(Items.NAME_TAG), "Ninguna registrada", TUYA, "Trae un arma y regístrala: nadie más podrá cogerla", "No llevas armas", "Registrar", v -> "Compra un arma o trae la que quieras registrar.");
 			}
 		}
 
-		/** @param precio o {@link #TUYA} si ya la tiene */
-		private void propia(int fila, ItemStack cual, String nombre, int precio, String nota, String pega, String verbo, IntFunction<String> hacer) {
+		/** @param numero el de la que ya tiene dueño: la sigue al cambiar de estante; @param precio o {@link #TUYA} si ya la tiene */
+		private void propia(int fila, String numero, ItemStack cual, String nombre, int precio, String nota, String pega, String verbo, IntFunction<String> hacer) {
 			int columna = 1 + (int) this.huecos.values().stream().filter(h -> h[0] == fila).count();
 			if (columna > CABEN) {
 				return;
 			}
-			String clave = "mia/" + fila + "/" + columna;
+			String clave = "mia/" + numero;
 			this.huecos.put(clave, new int[] {fila, columna});
-			this.suelto(clave, cual, nombre, precio, nota, pega, verbo, hacer);
-			Vista v = this.vistas.get(clave);
+			Vista v = new Vista(clave, cual, nombre, nota, precio, "", pega, verbo, () -> this.unaVez(() -> {
+				this.pieza = 0;
+				String frase = hacer.apply(precio);
+				this.elegida = Personales.es(cual) ? "mia/" + Personales.numero(cual) : clave;
+				this.contestar(frase);
+				Mercado.asentar(this.jugador);
+			}));
+			this.vistas.put(clave, v);
 			int hueco = Toldo.PRIMERO + Toldo.PASO * fila + columna;
 			ItemStack i = cual.copy();
 			if (fila == 2) {
