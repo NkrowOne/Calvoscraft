@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
@@ -251,6 +252,21 @@ public final class Feria {
 
 	static Objeto de(String clave) {
 		return TODOS.stream().filter(o -> o.clave.equals(clave)).findFirst().orElse(null);
+	}
+
+	/** Las que van a la espalda de quien las lleva consigo sin tocarlas: ver {@link Espalda}. */
+	static final Set<String> GUITARRAS = Set.of("guitarra", "electrica");
+
+	/** La clave, si es una guitarra, o null. Se mira cada poco en todo el inventario: por eso no lee su ficha. */
+	static String guitarra(ItemStack i) {
+		Identifier m = i.is(Items.PAPER) ? i.get(DataComponents.ITEM_MODEL) : null;
+		String k = m == null || !m.getPath().startsWith("arma/") ? "" : m.getPath().substring("arma/".length());
+		return GUITARRAS.contains(k) ? k : null;
+	}
+
+	/** La primera que lleva en el inventario, o null. */
+	static String guitarra(ServerPlayer j) {
+		return j.getInventory().getNonEquipmentItems().stream().map(Feria::guitarra).filter(Objects::nonNull).findFirst().orElse(null);
 	}
 
 	static Objeto de(ItemStack i) {

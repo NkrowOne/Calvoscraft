@@ -10,9 +10,11 @@ import gg.calvos.craft.PaqueteRecursos;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EspaldaPayload.Puesta;
 import gg.calvos.craft.red.GestoPuestoPayload;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
@@ -36,6 +38,7 @@ import org.joml.Vector3f;
 
 /**
  * Lo que cada jugador lleva a la espalda. Solo hay un sitio, así que se ve una cosa: lo que se añada aquí tiene que decidir en {@link #de} qué se enseña.
+ * La guitarra va además de la mochila o de lo que se lleva en el hombro: la tiene a la espalda quien la lleva consigo sin tocarla.
  * Quien juega con el modpack lo ve pegado al cuerpo, y también el suyo (cliente/CapaEspalda.java); con Minecraft sin mods es una figura que lo acompaña,
  * y en Bedrock va como si fuera un peto, así que con uno puesto no se ve.
  */
@@ -58,13 +61,18 @@ public final class Espalda {
 
 	/** Lo que no es una mochila (ver {@link Feria}). También lo usa cliente/CapaEspalda.java. */
 	public static final Map<String, Colgado> COLGADOS = Map.of(
-		"arma/guitarra", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/alas", new Colgado(0, 4, 2.6F, 0, 0, 0.62F),
+		"arma/guitarra", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/electrica", new Colgado(0, 5.5F, 3.1F, 0, -38, 0.42F), "arma/alas", new Colgado(0, 4, 2.6F, 0, 0, 0.62F),
 		"arma/buho", new Colgado(5.6F, -4.6F, 0.4F, 180, 0, 0.36F), "arma/farol", new Colgado(-9, -6, 4, 180, 0, 0.4F),
 		"arma/manto", new Colgado(0, 8, 2.4F, 0, 0, 0.62F), "arma/mechita", new Colgado(5.9F, -4.7F, 0.4F, 180, 0, 0.38F),
 		DISFRAZ, new Colgado(0, 2.44F, 0, 180, 0, 0.98F));
 
-	private static final Map<UUID, Puesta> PUESTAS = new HashMap<>();
-	private static final Map<UUID, Figura> FIGURAS = new HashMap<>();
+	/** Lo que se lleva en el hombro y deja libre la espalda. */
+	private static final Set<String> AL_HOMBRO = Set.of("buho", "farol", "mechita");
+	/** Lo que abulta la mochila de cada talla, en puntos: la guitarra va detrás. */
+	private static final float[] BULTO = {4.4F, 6, 6.7F};
+
+	private static final Map<UUID, List<Puesta>> PUESTAS = new HashMap<>();
+	private static final Map<UUID, List<Figura>> FIGURAS = new HashMap<>();
 	/** Lo último que recibió cada uno con el modpack, y lo que ve puesto en otro cada jugador de Bedrock. */
 	private static final Map<UUID, List<Puesta>> ENVIADO = new HashMap<>();
 	private static final Map<UUID, Map<UUID, Puesta>> EN_BEDROCK = new HashMap<>();
@@ -85,60 +93,64 @@ public final class Espalda {
 		}
 	}
 
-	/** Lo que se le ve ahora, o null. La mochila que lleva en la mano ya se ve ahí. */
-	private static Puesta de(ServerPlayer j) {
+	/** Lo que se le ve ahora. La mochila o la guitarra que lleva en la mano ya se ve ahí. */
+	private static List<Puesta> de(ServerPlayer j) {
 		if (!j.isAlive() || j.isSpectator() || j.isInvisible() || !Sesion.iniciada(j)) {
-			return null;
+			return List.of();
 		}
 		if (JuguetesGrandes.disfrazado(j.getUUID())) {
-			return new Puesta(j.getUUID(), DISFRAZ, SIN_TINTE, 0);
+			return List.of(new Puesta(j.getUUID(), DISFRAZ, SIN_TINTE, 0));
 		}
 		if (j.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
-			return null;
+			return List.of();
 		}
 		// Lo que se ha elegido ver va antes que la mochila. En una partida, los complementos no se llevan.
-		Feria.Objeto o = Juegos.juega(j) ? null : Feria.de(Parcelas.cuenta(j.getUUID()).espalda);
+		boolean juega = Juegos.juega(j), toca = Feria.guitarra(j.getMainHandItem()) != null || Feria.guitarra(j.getOffhandItem()) != null;
+		Feria.Objeto o = juega ? null : Feria.de(Parcelas.cuenta(j.getUUID()).espalda);
+		List<Puesta> l = new ArrayList<>(2);
+		float detras = 0;
 		if (o != null) {
-			return new Puesta(j.getUUID(), o.modelo().substring(CalvosCraft.ID.length() + 1), SIN_TINTE, 0);
+			if (!toca || !Feria.GUITARRAS.contains(o.clave())) {
+				l.add(new Puesta(j.getUUID(), o.modelo().substring(CalvosCraft.ID.length() + 1), SIN_TINTE, 0));
+			}
+		} else {
+			ItemStack suya = Mochila.puesta(j);
+			if (!suya.isEmpty()) {
+				Mochila.Aspecto a = Mochila.aspecto(suya);
+				l.add(new Puesta(j.getUUID(), a.modelo(), a.tela(), a.baja()));
+				detras = BULTO[a.talla()];
+			}
 		}
-		ItemStack suya = Mochila.puesta(j);
-		if (suya.isEmpty()) {
-			return null;
+		String guitarra = juega || toca || o != null && !AL_HOMBRO.contains(o.clave()) ? null : Feria.guitarra(j);
+		if (guitarra != null) {
+			l.add(new Puesta(j.getUUID(), "arma/" + guitarra, SIN_TINTE, detras));
 		}
-		Mochila.Aspecto a = Mochila.aspecto(suya);
-		return new Puesta(j.getUUID(), a.modelo(), a.tela(), a.baja());
+		return l;
 	}
 
 	public static void tick(MinecraftServer s) {
-		FIGURAS.values().forEach(Figura::girar);
+		FIGURAS.values().forEach(l -> l.forEach(Figura::girar));
 		if (s.getTickCount() % CADA != 0) {
 			return;
 		}
 		List<ServerPlayer> todos = s.getPlayerList().getPlayers();
 		for (ServerPlayer j : todos) {
-			Puesta p = de(j), antes = p == null ? PUESTAS.remove(j.getUUID()) : PUESTAS.put(j.getUUID(), p);
-			Figura f = FIGURAS.get(j.getUUID());
+			List<Puesta> p = de(j), antes = PUESTAS.put(j.getUUID(), p);
+			List<Figura> f = FIGURAS.getOrDefault(j.getUUID(), List.of());
 			// Al reaparecer, el jugador es otra entidad; al cambiar de mundo, la figura se queda en el de antes.
-			if (f != null && (!igual(p, antes) || f.de != j || f.mundo != j.level())) {
-				FIGURAS.remove(j.getUUID()).destroy();
-				f = null;
+			if (!p.equals(antes) || !f.isEmpty() && (f.getFirst().de != j || f.getFirst().mundo != j.level())) {
+				f.forEach(Figura::destroy);
+				FIGURAS.put(j.getUUID(), p.stream().map(q -> new Figura(j, q)).toList());
 			}
-			if (p != null && f == null) {
-				FIGURAS.put(j.getUUID(), new Figura(j, p));
-			}
-			enBedrock(j, p);
+			enBedrock(j, p.isEmpty() ? null : p.getFirst());
 		}
-		List<Puesta> puestas = todos.stream().map(j -> PUESTAS.get(j.getUUID())).filter(p -> p != null).toList();
+		List<Puesta> puestas = todos.stream().flatMap(j -> PUESTAS.get(j.getUUID()).stream()).toList();
 		for (ServerPlayer j : todos) {
 			if (conCapa(j) && !puestas.equals(ENVIADO.getOrDefault(j.getUUID(), List.of()))) {
 				ENVIADO.put(j.getUUID(), puestas);
 				ServerPlayNetworking.send(j, new EspaldaPayload(puestas));
 			}
 		}
-	}
-
-	private static boolean igual(Puesta p, Puesta antes) {
-		return p != null && p.equals(antes);
 	}
 
 	/** El disfraz que lleva puesto hace algo una vez. Lo ve quien lo dibuja con su modpack, también él. */
@@ -162,9 +174,9 @@ public final class Espalda {
 		ENVIADO.remove(id);
 		EN_BEDROCK.remove(id);
 		EN_BEDROCK.values().forEach(m -> m.remove(id));
-		Figura f = FIGURAS.remove(id);
+		List<Figura> f = FIGURAS.remove(id);
 		if (f != null) {
-			f.destroy();
+			f.forEach(Figura::destroy);
 		}
 	}
 
@@ -240,7 +252,7 @@ public final class Espalda {
 			Colgado c = this.colgado;
 			boolean entero = c != null && c == COLGADOS.get(DISFRAZ);
 			float inclina = this.agachado && !entero ? 0.5F : 0, hombros = (HOMBROS - (this.agachado ? entero ? 1.5F : 3.2F : 0)) * PUNTO;
-			Vector3f v = (c == null ? new Vector3f(0, -this.baja, -2.2F) : new Vector3f(c.x, -c.y, -c.z)).mul(PUNTO).rotateX(inclina);
+			Vector3f v = (c == null ? new Vector3f(0, -this.baja, -2.2F) : new Vector3f(c.x, -c.y, -c.z - this.baja)).mul(PUNTO).rotateX(inclina);
 			this.pieza.setTranslation(v.add(0, hombros - (this.agachado ? 1.5F : 1.8F), 0));
 			Quaternionf q = new Quaternionf().rotateX(inclina).rotateY(Mth.PI);
 			this.pieza.setLeftRotation(c == null ? q : q.rotateY(c.vuelta * Mth.DEG_TO_RAD).rotateZ(c.ladea * Mth.DEG_TO_RAD));
