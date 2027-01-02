@@ -1210,9 +1210,9 @@
  "bedrock": "Toca a quien atiende una barra del Party Club Sahur, como la camarera de La Pista, y elige una copa. Cuesta 10 monedas y, durante un minuto y dentro del club, caminas más rápido, caes despacio, saltas más alto o brillas."},
 
 {"id": "mareo", "tema": "el mareo por beber muchas copas",
- "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo", "por qué ando torcido", "por qué he vomitado"],
- "respuesta": "Has bebido varias copas seguidas: te vas hacia los lados y, si te pasas, vomitas. Se quita en un minuto y medio, al salir del local o con el agua del Casino. ¿Te molesta la pantalla? Baja «Efectos de distorsión» en accesibilidad.",
- "bedrock": "Has bebido varias copas seguidas: te vas hacia los lados y, si te pasas, vomitas. No hace daño. Se quita solo en un minuto y medio, o al instante si sales del local o bebes agua en la barra del Casino."},
+ "preguntas": ["por qué se me mueve la pantalla en el party club", "por qué estoy mareado", "cómo se quita el mareo", "por qué salen burbujas al beber", "qué pasa si bebo muchas copas", "mi personaje se mueve solo", "por qué ando torcido", "por qué hago eses", "por qué he vomitado"],
+ "respuesta": "Has bebido varias copas seguidas: andas haciendo eses y, si te pasas, vomitas. Se quita en un minuto y medio, al salir del local o con el agua del Casino. ¿Te molesta la pantalla? Baja «Efectos de distorsión» en accesibilidad.",
+ "bedrock": "Has bebido varias copas seguidas: andas haciendo eses y, si te pasas, vomitas. No hace daño. Se quita solo en un minuto y medio, o al instante si sales del local o bebes agua en la barra del Casino."},
 
 {"id": "pinchar", "tema": "pinchar en La Pista del Party Club Sahur",
  "preguntas": ["cómo pincho en la pista", "cómo puedo ser dj", "puedo pinchar en el party club", "cómo uso la cabina del dj", "cuánto dura el turno de dj", "cómo tiro confeti en la discoteca"],

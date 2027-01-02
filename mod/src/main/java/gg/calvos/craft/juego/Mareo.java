@@ -20,14 +20,16 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Quien bebe muchas copas seguidas se marea poco a poco: primero salen burbujas; después, al andar se va hacia un lado de vez en cuando y la vista se le mueve; al final, la pantalla le da vueltas y vomita.
+ * Quien bebe muchas copas seguidas se marea poco a poco: primero salen burbujas; después, no anda recto y la vista se le mueve; al final, la pantalla le da vueltas y vomita.
  * Se pasa solo en un minuto y medio como mucho, y al instante al salir del local. No hace daño ni empuja nunca hacia un hueco.
  * La pantalla da vueltas con la náusea del juego, que respeta el ajuste «Efectos de distorsión» de cada uno; con el modpack, además, la vista se inclina (cliente/Tambaleo.java), con el mismo ajuste.
  */
@@ -48,9 +50,10 @@ public final class Mareo {
 		private int burbuja;
 		private float visto = -1;
 		private boolean vueltas;
-		/** Lo que le queda por andar recto antes de irse hacia un lado, lo que le queda de ese desvío y lo que dura entero, en tics; hacia qué lado y a qué velocidad. */
-		private int recto = 12, desvio, entero = 1, lado = 1;
-		private double deprisa;
+		/** Lo que falta para el siguiente toque hacia un lado, lo que le queda al de ahora y lo que falta para poder repetir el gesto, en tics; y hacia qué lado es. */
+		private int suelta = 6, toca, gesto, lado = 1;
+		/** La velocidad del toque hacia el lado y lo que quita de la marcha, en bloques por tic. */
+		private double deprisa, freno;
 		/** Los tics que lleva encontrándose mal; 0 si se encuentra bien. */
 		private int malo;
 
@@ -163,41 +166,53 @@ public final class Mareo {
 		}
 	}
 
-	/** Se va hacia un lado de la marcha durante un segundo, más o menos, y vuelve a andar recto un rato. Quieto, solo se balancea si está muy mareado. */
+	/**
+	 * No anda recto: es como si, además de la tecla de avanzar, algo fuera pulsando a ratos las de los lados, casi siempre una y después la otra.
+	 * De vez en cuando se le va el cuerpo del todo: da un traspié hacia un lado y casi no avanza. Parado, solo se balancea si está muy mareado.
+	 */
 	private static void desviar(ServerPlayer j, Estado e, float n, boolean quieto) {
 		Input i = j.getLastClientInput();
 		double x = (i.left() ? 1 : 0) - (i.right() ? 1 : 0), z = (i.forward() ? 1 : 0) - (i.backward() ? 1 : 0);
 		boolean anda = x != 0 || z != 0;
+		e.gesto--;
 		if (quieto || !anda && n < 0.75F || j.isPassenger() || i.shift()) {
-			e.desvio = 0;
+			e.toca = 0;
 			return;
 		}
-		if (e.desvio == 0) {
-			if (--e.recto > 0) {
+		double a = Math.toRadians(j.getYRot()) + Math.atan2(-x, anda ? z : 1);
+		Vec3 marcha = new Vec3(-Math.sin(a), 0, Math.cos(a)), lado = new Vec3(-marcha.z, 0, marcha.x);
+		if (e.toca == 0) {
+			if (--e.suelta > 0) {
 				return;
 			}
-			e.recto = Math.round(Mth.lerp(n, 60, 20) * (0.5F + j.getRandom().nextFloat()));
-			e.entero = e.desvio = 16 + j.getRandom().nextInt(8 + Math.round(12 * n));
-			e.deprisa = Mth.lerp(n, 0.11, 0.2) * (0.85 + 0.3 * j.getRandom().nextDouble()) * (anda ? 1 : 0.4);
-			if (j.getRandom().nextInt(3) > 0) {
+			RandomSource r = j.getRandom();
+			if (r.nextInt(6) > 0) {
 				e.lado = -e.lado;
 			}
-			if (anda) {
+			if (!firme(j, lado.scale(e.lado))) {
+				e.lado = -e.lado;
+			}
+			// Lo que anda de verdad quien pulsa una tecla: así el toque vale lo mismo corriendo o con una copa que da velocidad.
+			double paso = j.getAttributeValue(Attributes.MOVEMENT_SPEED) * 2.158, avanza = Mth.clamp(j.getKnownMovement().dot(marcha), 0, paso);
+			boolean traspie = anda && r.nextFloat() < Mth.lerp(n, 0.2F, 0.4F);
+			e.toca = traspie ? 11 + r.nextInt(8) : 5 + r.nextInt(7);
+			e.suelta = anda ? 2 + r.nextInt(Math.round(Mth.lerp(n, 9, 4))) : 20 + r.nextInt(30);
+			e.deprisa = paso * (anda ? Mth.lerp(n, 0.65, 0.95) * (0.85 + 0.3 * r.nextDouble()) : 0.35);
+			e.freno = anda ? avanza * (traspie ? 0.95 : 0.3) : 0;
+			if (traspie || anda && e.gesto <= 0) {
+				e.gesto = 45;
 				Gestos.hacer(j, "tambalea");
 			}
 		}
-		double va = Math.min(1, 1.5 * Math.sin(Math.PI * (e.entero - e.desvio + 0.5) / e.entero)) * e.deprisa * (1 - FRENA);
-		e.desvio--;
-		double a = Math.toRadians(j.getYRot()) + Math.atan2(-x, anda ? z : 1) + e.lado * Math.PI / 2;
-		Vec3 hacia = new Vec3(-Math.sin(a), 0, Math.cos(a));
+		e.toca--;
 		if (!j.onGround()) {
 			return;
 		}
-		if (!firme(j, hacia, 0.6) || !firme(j, hacia, 1.2) || !firme(j, hacia, 1.8)) { // Con la conexión lenta, sigue un poco más después de parar.
-			e.desvio = 0;
+		if (!firme(j, lado.scale(e.lado))) {
+			e.toca = 0;
 			return;
 		}
-		empujar(j, hacia.scale(va));
+		empujar(j, lado.scale(e.lado * e.deprisa).subtract(marcha.scale(e.freno)).scale(1 - FRENA));
 	}
 
 	/** Suma eso a la velocidad que lleve, sin cortarle el paso. */
@@ -235,6 +250,10 @@ public final class Mareo {
 	}
 
 	/** Si a esa distancia se puede pisar sin caer. */
+	private static boolean firme(ServerPlayer j, Vec3 hacia) {
+		return firme(j, hacia, 0.6) && firme(j, hacia, 1.2) && firme(j, hacia, 1.8); // Con la conexión lenta, sigue un poco más después de parar.
+	}
+
 	private static boolean firme(ServerPlayer j, Vec3 hacia, double lejos) {
 		BlockPos pies = BlockPos.containing(j.getX() + hacia.x * lejos, j.getY() + 0.01, j.getZ() + hacia.z * lejos);
 		return !j.level().getBlockState(pies.below()).getCollisionShape(j.level(), pies.below()).isEmpty() && j.level().getFluidState(pies).isEmpty() && j.level().getFluidState(pies.below()).isEmpty();
