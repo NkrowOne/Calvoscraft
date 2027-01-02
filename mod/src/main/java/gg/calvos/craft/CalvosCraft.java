@@ -94,6 +94,7 @@ import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Recuento;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Reinicio;
+import gg.calvos.craft.juego.Ropa;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
@@ -378,6 +379,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Administradores::entrar);
 		ServerPlayerEvents.JOIN.register(Bases::visto);
 		ServerPlayerEvents.JOIN.register(TituloVisible::entrar);
+		ServerPlayerEvents.JOIN.register(Ropa::preparar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.

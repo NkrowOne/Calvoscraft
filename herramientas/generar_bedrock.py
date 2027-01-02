@@ -1772,49 +1772,69 @@ def cordel():
                      "animate": ["tendido"]})
 
 
-def aro_viaje():
-    """El aro de los teletransportes (generar_aro_viaje.py). El servidor solo dice la fase; los tiempos y las medidas son los de AroViaje.java. Cada fase sigue desde donde estaba la anterior."""
-    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/AroViaje.java").read_text()
-    n = lambda q, de=java: float(re.search(rf"\b{q} = (-?[\d.]+)F?[,;]", de)[1])
-    sube, entra, cierra, abre, baja, se_va, alto, filo, crecido, suelo, hundido = (n(q) for q in ("SUBE", "ENTRA", "CIERRA", "ABRE", "BAJA", "SE_VA", "ALTO", "FILO", "CRECIDO", "SUELO", "HUNDIDO"))
-    crece = re.search(r"QUIETO = (\d+) \* 20", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Viajes.java").read_text())
-    crece = int(crece[1]) * 20 - sube - entra
-    tramo = lambda desde, dura: f"math.clamp((v.t - {desde:g}) / {dura:g}, 0, 1)"
-    # Por fase, en el orden de la de Java: por dónde pasa cada medida, con lo que tarda en llegar a cada punto.
-    pasos = [
-        {"alto": ((entra, suelo), ), "ancho": ((entra, 1), ), "velo": ((entra, 0.1), (crece, crecido)), "gira": ((entra, 50), (crece, 215))},
-        {"alto": ((sube, alto - 0.15), (cierra, alto)), "ancho": ((sube, 0.92), (cierra, 0)), "velo": ((sube, filo), (cierra, 0.05)), "gira": ((sube, 265), (cierra, 300))},
-        {"alto": ((abre, alto - 0.1), (baja, suelo), (se_va, hundido)), "ancho": ((abre, 0.92), (baja, 1), (se_va, 1.3)), "velo": ((abre, filo), (baja, filo), (se_va, 0)), "gira": ((abre, 30), (baja, 90), (se_va, 130))},
-        {"alto": ((cierra, hundido), ), "ancho": ((cierra, 0.6), ), "velo": ((cierra, 0), ), "gira": ((cierra, 200), )}]
-    # Con qué medidas nace, si es la primera fase que se ve. La fase llega un momento después que la figura: hasta entonces, la primera.
-    nace = {"alto": (suelo, suelo, alto, suelo), "ancho": (0, 1, 0, 0), "velo": (0, filo, 0, 0), "gira": (0, 215, 0, 0)}
-    elige = lambda q: f"(v.fase == 0 ? ({q[0]}) : (v.fase == 1 ? ({q[1]}) : (v.fase == 2 ? ({q[2]}) : ({q[3]}))))"
-    cuentas = []
-    for que, inicial in nace.items():
-        cuentas.append(f"v.de_{que} = v.nueva ? (q.life_time < 0.15 ? {elige([f'{v:g}' for v in inicial]).replace('v.fase', P('fase'))} : v.{que}) : v.de_{que};")
-    cuentas += ["v.t = v.nueva ? 0 : v.t + q.delta_time * 20;", f"v.fase = {P('fase')};"]
-    for que in nace:
-        formulas = []
-        for fase in pasos:
-            desde, antes, suma = 0, f"v.de_{que}", f"v.de_{que}"
-            for dura, a in fase[que]:
-                suma += f" + ({a:g} - {antes}) * {tramo(desde, dura)}"
-                desde, antes = desde + dura, f"{a:g}" if a >= 0 else f"({a:g})"
-            formulas.append(suma)
-        cuentas.append(f"v.{que} = {elige(formulas)};")
-    atlas = Atlas()
-    huesos = [{"name": "todo", "pivot": [0, 0, 0], "cubes": sum(cubos("viaje/aro", atlas).values(), [])}]
-    guardar(BEDROCK / "textures/entity/aro/todo.png", atlas.imagen())
-    luce(BEDROCK / "textures/entity/aro/todo.png", SALA)
-    guardar(BEDROCK / "models/entity/aro.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("aro.todo", atlas.ancho, atlas.alto, huesos, (3, 4, 1.2))]})
-    entidad("aro", ["todo"], ["todo"], {"todo": {"geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": ["Texture.todo"], **brillo(1, 1)}},
-            materiales={"default": "entity_alphablend"},
-            animaciones={"recorre": {"loop": True, "bones": {"todo": {"position": [0, "v.alto * 16", 0], "rotation": [0, "v.gira", 0], "scale": ["v.ancho", "v.velo", "v.ancho"]}}}},
-            scripts={"initialize": ["v.fase = -1;", "v.t = 0;", *(f"v.{que} = 0; v.de_{que} = 0;" for que in nace)],
-                     "pre_animation": [f"v.nueva = v.fase != {P('fase')};", *cuentas], "animate": ["recorre"]})
+#: De qué zona es cada uno de los ocho cubos de un trozo, según su altura: la letra es el puesto de su color en Ropa.principales.
+ZONAS_CUBOS = ("aabaabab", "ccdccdcd", *["egfeheeg"] * 4, *["iijiijij"] * 3, "kklkklkl")
 
 
-FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "cordel", "aro")
+def cubos_viaje():
+    """
+    Los cubos de los teletransportes: los mismos trozos que ven los de Java sin el modpack (generar_cubos_viaje.py), movidos por el paquete. El servidor dice la fase y los doce colores.
+    Los tiempos y las medidas son los de CubosSencillos.java, y los colores, los de Ropa.java. Bedrock no tiñe las entidades: hay un dibujo por color, con las caras ya sombreadas.
+    """
+    from generar_cubos_viaje import MODELOS
+
+    java = (RAIZ / "mod/src/main/java/gg/calvos/craft/ciudad/CubosSencillos.java").read_text()
+    n = lambda q: float(re.search(rf"\b{q} = (-?[\d.]+)F?[,;]", java)[1])
+    frente, vuela, cae, cabeza, baja, eleva, gira, enrosca, ronda, asoma, segundo, se_va, vuelve = (n(q) for q in ("FRENTE", "VUELA", "CAE", "CABEZA", "BAJA", "ELEVA", "GIRA", "ENROSCA", "RONDA", "ASOMA", "SEGUNDO", "SE_VA", "VUELVE"))
+    paleta = re.search(r"PALETA =(.*?);", (RAIZ / "mod/src/main/java/gg/calvos/craft/juego/Ropa.java").read_text(), re.S)[1].replace('"', "").replace("+", "").split()
+    for viejo in (BEDROCK / "textures/entity/cubos").glob("*.png"):
+        viejo.unlink()
+    # Arriba, frente, lado y abajo, cada uno con sus cuatro cuadros.
+    luces, tela = np.array((1, 0.86, 0.74, 0.6)), np.array(((1, 0.93), (0.91, 0.97)))
+    for i, c in enumerate(paleta):
+        rgb = np.array([int(c[j:j + 2], 16) for j in (0, 2, 4)])
+        guardar(BEDROCK / f"textures/entity/cubos/{i}.png", Image.fromarray((np.kron(luces[None], tela)[..., None] * rgb).round().astype(np.uint8)).convert("RGBA"))
+    caras = {"up": 0, "north": 2, "south": 2, "east": 4, "west": 4, "down": 6}
+
+    def cubo(x, y, z, lado, giros):
+        x, y, z, lado = -x * 16, y * 16, z * 16, lado * 16
+        return {"origin": [r(x - lado / 2), r(y - lado / 2), r(z - lado / 2)], "size": [r(lado)] * 3, "pivot": [r(x), r(y), r(z)], "rotation": [r(-giros[0]), r(-giros[1]), r(giros[2])],
+                "uv": {q: {"uv": [u, 0], "uv_size": [2, 2]} for q, u in caras.items()}}
+
+    huesos, mueve, cuentas = {}, {}, []
+    suave = lambda de, a, x: f"math.hermite_blend(math.clamp(({x} - {de:g}) / {a - de:g}, 0, 1))"
+    alturas = len(ZONAS_CUBOS)
+    for i, zonas in enumerate(ZONAS_CUBOS):
+        for letra, q in zip(zonas, MODELOS[f"tramo_{i % 2}"]):
+            huesos.setdefault(f"t{i}_{letra}", []).append(cubo(*q))
+        sale, llega = round(i * frente / (alturas - 1)), round((alturas - 1 - i) * frente / (alturas - 1))
+        # De 0, en el cuerpo, a 1, arriba del todo.
+        cuentas += [f"v.u = v.fase == 1 ? math.clamp((v.t - {sale}) / {vuela:g}, 0, 1) : (v.fase == 2 ? 1 - math.clamp((v.t - {llega}) / {cae:g}, 0, 1) : 0);",
+                    f"v.y{i} = {16 * (cabeza - baja * i):g} + {16 * eleva:g} * math.pow(v.u, 1.6);",
+                    f"v.g{i} = v.fase == 1 ? {gira:g} * v.u - {enrosca * sale:g} : -{gira:g} * v.u - {enrosca * llega:g};",
+                    f"v.s{i} = v.u > 0 ? {suave(-0.15, 0.3, 'v.u')} * (1 - {suave(0.5, 1, 'v.u')}) : 0;"]
+        for letra in sorted(set(zonas)):
+            mueve[f"t{i}_{letra}"] = {"position": [0, f"v.y{i}", 0], "rotation": [0, f"v.g{i}", 0], "scale": f"v.s{i}"}
+    # Los sueltos de la espera, en dos grupos: asoman poco a poco y, al final, se elevan con los demás o vuelven con quien se queda.
+    cuentas.append(f"v.ronda = v.ronda + q.delta_time * {20 * ronda:g};")
+    cuentas.append(f"v.alza = v.fase == 1 ? v.alza + q.delta_time * {20 * 16 * 1.5 / se_va:g} : v.alza;")
+    for g, letras in enumerate(("acegikcb", "eiakhgdj")):
+        for letra, q in zip(letras, MODELOS["sueltos"]):
+            huesos.setdefault(f"s{g}_{letra}", []).append(cubo(*q))
+        cuentas.append(f"v.f{g} = math.clamp(v.f{g} + q.delta_time * (v.fase == 0 ? (v.t > {2 + g * segundo:g} ? {20 / asoma:g} : 0) : (v.fase == 3 ? {-20 / vuelve:g} : {-20 / se_va:g})), 0, 1);")
+        for letra in sorted(set(letras)):
+            mueve[f"s{g}_{letra}"] = {"position": [0, f"v.alza + 5 * (1 - v.f{g})", 0], "rotation": [0, f"v.ronda + {g * 23}", 0], "scale": f"math.hermite_blend(v.f{g})"}
+    guardar(BEDROCK / "models/entity/cubos.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [geometria("cubos.todo", 8, 2, [{"name": h, "pivot": [0, 0, 0], "cubes": q} for h, q in huesos.items()], (3, 5, 1.6))]})
+    lista = {"Array.colores": [f"Texture.{i}" for i in range(len(paleta))]}
+    letras = "abcdefghijkl"
+    entidad("cubos", ["todo"], {str(i): f"textures/entity/cubos/{i}" for i in range(len(paleta))}, {
+        q: {"arrays": {"textures": lista}, "geometry": "Geometry.todo", "materials": [{"*": "Material.default"}], "textures": [f"Array.colores[{P(f'c{i}')}]"], "part_visibility": solo(f"*_{q}"), **brillo(1, 1)} for i, q in enumerate(letras)},
+        animaciones={"vuela": {"loop": True, "bones": mueve}},
+        scripts={"initialize": ["v.fase = -1;", "v.t = 0;", "v.ronda = 0;", "v.alza = 0;", "v.f0 = 0;", "v.f1 = 0;"],
+                 "pre_animation": [f"v.t = v.fase == {P('fase')} ? v.t + q.delta_time * 20 : 0;", f"v.fase = {P('fase')};", *cuentas], "animate": ["vuela"]})
+
+
+FIGURAS = ("persona", "zona_ivy", "rotulo", "pieza", "avioneta", "obra", "cielo", "ruleta", "tragaperras", "rueda", "bote", "mano", "plato", "fichas", "cerdo", "pizarra", "marcador", "cordel", "cubos")
 
 if __name__ == "__main__":
     import bedrock_maquinas
@@ -1833,7 +1853,7 @@ if __name__ == "__main__":
     lluvia()
     mesas()
     cordel()
-    aro_viaje()
+    cubos_viaje()
     bedrock_maquinas.todas()
     guardar(DATOS / "bedrock.json", datos)
     iconos_bedrock.principal()

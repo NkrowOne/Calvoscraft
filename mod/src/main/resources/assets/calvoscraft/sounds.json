@@ -3511,5 +3511,37 @@
 				"preload": true
 			}
 		]
+	},
+	"viaje.sale": {
+		"sounds": [
+			{
+				"name": "calvoscraft:viaje/sale_0",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/sale_1",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/sale_2",
+				"attenuation_distance": 16
+			}
+		]
+	},
+	"viaje.llega": {
+		"sounds": [
+			{
+				"name": "calvoscraft:viaje/llega_0",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/llega_1",
+				"attenuation_distance": 16
+			},
+			{
+				"name": "calvoscraft:viaje/llega_2",
+				"attenuation_distance": 16
+			}
+		]
 	}
 }

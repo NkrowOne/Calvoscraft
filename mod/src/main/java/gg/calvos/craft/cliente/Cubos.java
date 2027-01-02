@@ -2,6 +2,7 @@ package gg.calvos.craft.cliente;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.mixin.ModelPartAccessor;
 import gg.calvos.craft.red.CubosPayload;
 import java.util.ArrayList;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
-
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
@@ -37,6 +37,7 @@ import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
@@ -72,7 +73,13 @@ public final class Cubos {
 	/** El lado de un cubo, en puntos del dibujo. */
 	private static final float LADO = 2;
 	private static final int PACIENCIA = 60, DE_ESPERA = 18;
+	/** Hasta aquí, sigue en el mismo sitio. En bloques, al cuadrado. */
+	private static final double CERCA = 4;
 	private static final float SE_VA = 10, VUELVE = 7;
+	/** Si se ha deshecho y el viaje no llega a hacerse, los tics que tarda en volver. */
+	private static final float SIN_VIAJE = 20;
+	/** A uno mismo, en primera persona, la cinta le pasa por un lado, mire hacia donde mire: por delante le taparía la vista. En radianes, desde lo que mira, al salir y al llegar. */
+	private static final float AL_SALIR = 0.45F, AL_LLEGAR = -0.1F;
 
 	private static final List<Efecto> PUESTOS = new ArrayList<>();
 	private static final Map<ModelPart.Cube, List<Celda>> PARTIDAS = new IdentityHashMap<>();
@@ -145,8 +152,10 @@ public final class Cubos {
 		private Toma toma;
 		/** Cuándo empezó y, si se corta, cuándo. */
 		private float desde, corte = -1;
-		private boolean empezado;
+		private boolean empezado, viaja;
 		private int espera;
+		/** Cuánto se gira la cinta. */
+		private float rumbo;
 
 		Efecto(Level nivel, int quien, Fase fase, Vec3 p, int dura) {
 			this.nivel = nivel;
@@ -167,10 +176,24 @@ public final class Cubos {
 		private void empezar() {
 			this.empezado = true;
 			this.desde = ahora();
+			Player yo = Minecraft.getInstance().player;
+			if (this.dentro()) {
+				this.rumbo = yo.getYRot() * Mth.DEG_TO_RAD + Mth.HALF_PI + (this.fase == Fase.LLEGA ? AL_LLEGAR : AL_SALIR);
+			}
+			if (this.fase == Fase.LLEGA || this.fase == Fase.SALE && this.toma != null) {
+				this.nivel.playLocalSound(this.p.x, this.p.y + 1, this.p.z, EnCubos.sonido(this.fase == Fase.LLEGA), SoundSource.PLAYERS, EnCubos.FUERZA, 1, false);
+			}
+		}
+
+		/** Si es uno mismo, en primera persona. */
+		private boolean dentro() {
+			Player yo = Minecraft.getInstance().player;
+			return yo != null && yo.getId() == this.quien && camara.isFirstPerson;
 		}
 
 		/** Le pasa otra cosa al mismo jugador. */
 		void otra(Fase f) {
+			this.viaja |= f == Fase.LLEGA;
 			if (this.corte < 0 && (this.fase == Fase.ESPERA || this.fase == Fase.SALE && f == Fase.CANCELA)) {
 				this.corte = ahora() - this.desde;
 				if (f == Fase.CANCELA && this.fase == Fase.ESPERA) {
@@ -184,7 +207,23 @@ public final class Cubos {
 			return switch (this.fase) {
 				case ESPERA -> this.toma == null || (this.corte < 0 ? t > this.dura + 40 : t > this.corte + SE_VA);
 				case CANCELA -> t > this.corte + VUELVE;
-				case SALE -> this.toma == null || (this.corte < 0 ? t > FRENTE + AZAR + VUELA : t > this.corte * 2);
+				case SALE -> {
+					if (this.toma == null || this.corte >= 0) {
+						yield this.toma == null || t > this.corte * 2;
+					}
+					if (t <= FRENTE + AZAR + VUELA) {
+						yield false;
+					}
+					Entity e = this.nivel.getEntity(this.quien);
+					if (this.viaja || e == null || e.position().distanceToSqr(this.p) >= CERCA) {
+						yield true;
+					}
+					if (t > FRENTE + VUELA + SIN_VIAJE) {
+						this.fase = Fase.LLEGA;
+						this.empezar();
+					}
+					yield false;
+				}
 				case LLEGA -> {
 					if (!this.empezado) {
 						if (this.esta()) {
@@ -205,7 +244,7 @@ public final class Cubos {
 		}
 
 		boolean tapa(Player j) {
-			return j.getId() == this.quien && (this.fase == Fase.LLEGA || this.fase == Fase.SALE && this.toma != null && j.position().distanceToSqr(this.p) < 4);
+			return j.getId() == this.quien && (this.fase == Fase.LLEGA || this.fase == Fase.SALE && this.toma != null && (this.corte >= 0 || j.position().distanceToSqr(this.p) < CERCA));
 		}
 
 		void dibujar(PoseStack pila, SubmitNodeCollector destino) {
@@ -214,23 +253,24 @@ public final class Cubos {
 			}
 			Minecraft mc = Minecraft.getInstance();
 			float t = ahora() - this.desde, parcial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-			Entity e = this.fase == Fase.SALE ? null : this.nivel.getEntity(this.quien);
-			if (this.fase != Fase.SALE && e == null) {
+			// Quien sale se queda donde estaba; los demás, y quien vuelve porque se ha movido, van con su cuerpo.
+			boolean quieto = this.fase == Fase.SALE && this.corte < 0;
+			Entity e = quieto ? null : this.nivel.getEntity(this.quien);
+			if (!quieto && (e == null || mc.player != null && e != mc.player && e.isInvisibleTo(mc.player))) {
 				return;
 			}
-			Toma que = this.fase == Fase.LLEGA ? Toma.de(e, parcial) : this.toma;
+			Toma que = !quieto && this.fase != Fase.ESPERA && this.fase != Fase.CANCELA ? Toma.de(e, parcial) : this.toma;
 			if (que == null) {
 				return;
 			}
 			Vec3 pie = e == null ? this.p : e.getPosition(parcial), ojo = camara.pos;
 			Vector3f lejos = new Vector3f((float) (ojo.x - pie.x), (float) (ojo.y - pie.y), (float) (ojo.z - pie.z));
-			boolean dentro = mc.player != null && mc.player.getId() == this.quien && camara.isFirstPerson;
 			pila.pushPose();
 			pila.translate(pie.x - ojo.x, pie.y - ojo.y, pie.z - ojo.z);
 			if (this.fase == Fase.ESPERA || this.fase == Fase.CANCELA) {
 				que.rondar(pila, destino, t, this.dura, this.corte, this.fase == Fase.CANCELA);
 			} else {
-				que.volar(pila, destino, this.corte >= 0 && t > this.corte ? this.corte * 2 - t : t, this.fase == Fase.LLEGA, lejos, dentro);
+				que.volar(pila, destino, this.corte >= 0 && t > this.corte ? this.corte * 2 - t : t, this.fase == Fase.LLEGA, lejos, this.dentro(), this.rumbo);
 			}
 			pila.popPose();
 		}
@@ -391,10 +431,11 @@ public final class Cubos {
 		}
 
 		/** @param t tics desde que empezó @param dentro si es uno mismo, en primera persona */
-		void volar(PoseStack pila, SubmitNodeCollector destino, float t, boolean llega, Vector3f ojo, boolean dentro) {
+		void volar(PoseStack pila, SubmitNodeCollector destino, float t, boolean llega, Vector3f ojo, boolean dentro, float rumbo) {
 			for (Modelo m : this.modelos) {
 				destino.submitCustomGeometry(pila, m.tipo, (base, v) -> {
 					Vuelo w = new Vuelo();
+					w.rumbo = rumbo;
 					for (Caja caja : m.cajas) {
 						for (Celda c : caja.celdas) {
 							if (w.poner(caja.sitio, c.centro, c.alto, c.vuelta, c.semilla, t, llega, ojo, dentro)) {
@@ -409,6 +450,7 @@ public final class Cubos {
 				destino.submitShadow(pila, this.estado.shadowRadius * entero, this.estado.shadowPieces);
 			}
 			Vuelo w = new Vuelo();
+			w.rumbo = rumbo;
 			for (Suelta s : this.sueltas) {
 				if (w.poner(s.sitio, s.centro, s.sitio.transformPosition(s.centro, new Vector3f()).y, 0.5F, s.semilla, t, llega, ojo, dentro)) {
 					pila.pushPose();
@@ -550,6 +592,7 @@ public final class Cubos {
 		private final Quaternionf rueda = new Quaternionf();
 		/** Cuánto brilla, de 0 a 1, y cuánta luz propia tiene. */
 		private float blanco, luz;
+		private float rumbo;
 
 		/** @return si se ve */
 		boolean poner(Matrix4f sitio, Vector3f centro, float alto, float vuelta, int semilla, float t, boolean llega, Vector3f ojo, boolean dentro) {
@@ -571,7 +614,7 @@ public final class Cubos {
 				int sentido = llega ? -1 : 1;
 				float r = Mth.sqrt(this.c.x * this.c.x + this.c.z * this.c.z), a = r < 0.03F ? azar(semilla, 2) * Mth.TWO_PI : (float) Mth.atan2(this.c.z, this.c.x);
 				// Todos siguen la misma cinta, que sube girando: los que salen a la vez van juntos.
-				float cinta = 0.9F * (azar(semilla, 1) - 0.5F) - ENROSCA * toca, d = Mth.positiveModulo(cinta - a + Mth.PI, Mth.TWO_PI) - Mth.PI;
+				float cinta = this.rumbo + 0.9F * (azar(semilla, 1) - 0.5F) - ENROSCA * toca, d = Mth.positiveModulo(cinta - a + Mth.PI, Mth.TWO_PI) - Mth.PI;
 				a += d * suave(0, 0.4F, u) + sentido * GIRA * u;
 				float lejos = Mth.lerp(Mth.sin(Mth.HALF_PI * Math.min(1, u * 1.8F)), r, 0.6F + 0.12F * azar(semilla, 3)) * (1 - 0.6F * u * u);
 				this.c.set(lejos * Mth.cos(a), this.c.y + (1.2F + 0.2F * azar(semilla, 4)) * (float) Math.pow(u, 1.6), lejos * Mth.sin(a));
