@@ -3058,6 +3058,26 @@
 			"sounds": [
 				"sounds/instrumento/saxofon_65c"
 			]
+		},
+		"calvoscraft:viaje.sale": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/viaje/sale_0",
+				"sounds/viaje/sale_1",
+				"sounds/viaje/sale_2"
+			]
+		},
+		"calvoscraft:viaje.llega": {
+			"category": "player",
+			"min_distance": 2,
+			"max_distance": 16,
+			"sounds": [
+				"sounds/viaje/llega_0",
+				"sounds/viaje/llega_1",
+				"sounds/viaje/llega_2"
+			]
 		}
 	}
 }

@@ -1,7 +1,7 @@
 package gg.calvos.craft;
 
 import gg.calvos.craft.ciudad.Altavoz;
-import gg.calvos.craft.ciudad.AroViaje;
+import gg.calvos.craft.ciudad.EnCubos;
 import gg.calvos.craft.ciudad.Esqueleto;
 import gg.calvos.craft.ciudad.Estatua;
 import gg.calvos.craft.ciudad.Mandamas;
@@ -99,6 +99,7 @@ import gg.calvos.craft.juego.Recompensas;
 import gg.calvos.craft.juego.Recuento;
 import gg.calvos.craft.juego.Rehechos;
 import gg.calvos.craft.juego.Reinicio;
+import gg.calvos.craft.juego.Ropa;
 import gg.calvos.craft.juego.Rotulos;
 import gg.calvos.craft.juego.Salvaje;
 import gg.calvos.craft.juego.SeBusca;
@@ -114,12 +115,14 @@ import gg.calvos.craft.juego.Rumores;
 import gg.calvos.craft.juego.TituloVisible;
 import gg.calvos.craft.juego.TumbasCerca;
 import gg.calvos.craft.juego.Vaciado;
+import gg.calvos.craft.juego.VentanaRuleta;
 import gg.calvos.craft.juego.Vestidor;
 import gg.calvos.craft.juego.Viajes;
 import gg.calvos.craft.juego.Vistas;
 import gg.calvos.craft.juego.Voz;
 import gg.calvos.craft.juego.Zonas;
 import gg.calvos.craft.red.AdemanPayload;
+import gg.calvos.craft.red.CubosPayload;
 import gg.calvos.craft.red.AmigosPayload;
 import gg.calvos.craft.red.EspaldaPayload;
 import gg.calvos.craft.red.EsqueletoPayload;
@@ -199,6 +202,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(MareoPayload.TYPE, MareoPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(AdemanPayload.TYPE, AdemanPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MuestrarioPayload.TYPE, MuestrarioPayload.STREAM_CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(CubosPayload.TYPE, CubosPayload.STREAM_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(LauncherAccion.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> Acceso.recibirAccion(ctx.player(), payload.accion()))
 		);
@@ -221,6 +225,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Bases.registrar();
 		Mochila.registrar();
 		Vestidor.registrar();
+		VentanaRuleta.registrar();
 		Espalda.registrar();
 		Senales.registrar();
 		Rehechos.registrar();
@@ -317,7 +322,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vaciado.tick(s.overworld());
 			Obras.tick(s.overworld());
 			Viajes.tick(s);
-			AroViaje.tick(s.getTickCount());
+			EnCubos.tick(s.getTickCount());
 			Salvaje.tick(s);
 			Encargos.tick(s);
 			SeBusca.tick(s);
@@ -393,6 +398,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		ServerPlayerEvents.JOIN.register(Administradores::entrar);
 		ServerPlayerEvents.JOIN.register(Bases::visto);
 		ServerPlayerEvents.JOIN.register(TituloVisible::entrar);
+		ServerPlayerEvents.JOIN.register(Ropa::preparar);
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> Obra.reaparecer(ahora));
 		ServerPlayerEvents.AFTER_RESPAWN.register((antes, ahora, vivo) -> ObjetoBase.renacer(ahora));
 		// No vale ServerPlayConnectionEvents.DISCONNECT: llega por el hilo de red, y aquí se tocan el mundo y el inventario.
