@@ -97,7 +97,7 @@ public final class Consejos {
 		return Map.ofEntries(
 			Map.entry("discord", Vinculos.PREMIO), Map.entry("amigo", Invitados.PAGA), Map.entry("juegos", Juegos.PAGA_GANAR), Map.entry("sello", Recorrido.PAGA), Map.entry("tirada", Calvomatica.PRECIO),
 			Map.entry("jornal", Jornal.PAGA), Map.entry("jefe", JefeMazmorra.PAGA), Map.entry("obra", Concurso.PARTICIPAR), Map.entry("concurso", Concurso.PREMIOS[0]), Map.entry("mochila", Mochila.PRECIOS[0]),
-			Map.entry("tesoro", Tesoros.PAGA), Map.entry("globo", Carga.PREMIO), Map.entry("lugar", Descubre.PAGA)
+			Map.entry("tesoro", Tesoros.PAGA), Map.entry("globo", Carga.PREMIO), Map.entry("lugar", Descubre.PAGA), Map.entry("tapa", Barra.desde())
 		);
 	}
 

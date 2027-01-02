@@ -3,7 +3,7 @@
   {
    "id": "maquinas-cohete-torre-garra",
    "version": "2.4",
-   "resumen": "tres máquinas nuevas en el Casino y más tiradas gratis",
+   "resumen": "máquinas nuevas en el Casino, tiendas renovadas y doce auras",
    "apartados": [
     {
      "icono": "calvoscraft:premio_tragaperras",
@@ -64,6 +64,23 @@
      ]
     },
     {
+     "icono": "calvoscraft:expositor/vitrina",
+     "dibujo": "parcela",
+     "titulo": "Tus objetos, a la vista",
+     "cambios": [
+      "Escribe &e/exponer&f y coloca en tu parcela tus armas, escudos, instrumentos, juguetes, gorros y mochilas vacías: en una peana, en una vitrina con luz, en un marco de pared o en el suelo.",
+      "Quien te visita lee qué es y de quién. Solo tú puedes moverlo o recogerlo.",
+      {
+       "solo": "java",
+       "texto": "El modo creativo de la parcela tiene copias de adorno de los objetos de la ciudad. Con el modpack, abre el inventario y pulsa &eCalvosCraft&f; sin él, escribe &e/muebles&f."
+      },
+      {
+       "solo": "bedrock",
+       "texto": "En el modo creativo de la parcela, escribe &e/muebles&f: hay también copias de adorno de los objetos de la ciudad."
+      }
+     ]
+    },
+    {
      "icono": "golden_apple",
      "dibujo": "mercado",
      "titulo": "Tiendas renovadas",
@@ -81,6 +98,15 @@
       "En «Mi perfil», haz clic en un progreso para ver qué hay que hacer y cuántas monedas da.",
       "Los progresos de las mazmorras, del Nether y del End están en español.",
       "El botón principal es dorado, y el de eliminar, rojo. Los demás llevan el color de cada menú."
+     ]
+    },
+    {
+     "icono": "writable_book",
+     "dibujo": "vecinos",
+     "titulo": "Misiones",
+     "cambios": [
+      "Las pruebas de las misiones empiezan hablando con un vecino, que te explica qué tienes que hacer.",
+      "¿No sabes a qué jugar? Cada media hora, el chat te propone algo que aún no has probado. Puedes silenciarlo en las notificaciones, con «Consejos y pendientes»."
      ]
     },
     {
@@ -102,6 +128,20 @@
       "El minimapa ya no enseña a los amigos que tienes al lado ni a los que están muy lejos: solo a los que están a entre 100 y 1000 bloques.",
       "¿Buscas a uno? Pulsa «Guíame hasta allí» en sus opciones, en el mapa de la tecla &eM&f: lo verás a cualquier distancia, y la flecha lo sigue aunque se mueva.",
       "Si prefieres no ver a ninguno, desactiva «Verlos en el minimapa» en el panel del mapa. Ellos te seguirán viendo a ti."
+     ]
+    },
+    {
+     "icono": "ender_pearl",
+     "dibujo": "viaje",
+     "titulo": "Otros cambios",
+     "cambios": [
+      "Al teletransportarte, un aro de luz te acompaña durante la espera, al salir y al llegar.",
+      "El aviso de que un amigo se ha conectado ocupa una sola línea.",
+      "El restaurante de sushi tiene farolillos de papel, y la juguetería, globos de verdad.",
+      {
+       "solo": "bedrock",
+       "texto": "El cartel de las obras de la ciudad enseña cuánto falta para terminarlas."
+      }
      ]
     }
    ]
