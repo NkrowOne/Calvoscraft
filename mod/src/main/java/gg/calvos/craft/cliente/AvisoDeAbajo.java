@@ -11,7 +11,7 @@ import net.minecraft.util.FormattedCharSequence;
  * Sin recuadro ni fondo ovalado, a propósito.
  */
 public final class AvisoDeAbajo {
-	private static final int SOMBRA = 0xD00A1226, PERFIL = 0x0A1226, ORO = 0xFFFFC94D;
+	private static final int SOMBRA = 0x8C22325C, PERFIL = 0x1B2645, ORO = 0xFFFFC94D;
 	/** El perfil de las letras, en puntos de la interfaz. */
 	private static final float GROSOR = 0.75F;
 	/** Lo que sobresale el filo por cada lado del texto y lo que mide como poco, en medios puntos. */
