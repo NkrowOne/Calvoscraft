@@ -17,7 +17,7 @@ import dragon as D
 import golem as G
 import generar_iconos_objeto
 from escultor import Cuerda, Escultura, curva, giro, marco
-from generar_creeper import armino
+from criaturas.rey_creeper import armino
 from generar_tumba import PAQUETE, escribir
 from gran_calva import ORO, moai
 from kraken import kraken

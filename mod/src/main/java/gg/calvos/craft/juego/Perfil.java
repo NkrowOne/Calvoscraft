@@ -130,6 +130,12 @@ public final class Perfil {
 			return this;
 		}
 
+		/** Lleva una exclamación: aquí, o en algo que se abre desde aquí, hay algo que espera al jugador. Lo que ahora no puede abrir no avisa. */
+		Opcion avisa(boolean si) {
+			this.destaca = si && !this.lejos;
+			return this;
+		}
+
 		/** Solo funciona dentro de la ciudad: fuera sale apagado y lo dice. */
 		Opcion enCiudad(ServerPlayer j) {
 			this.lejos = !Viajes.estaEnCasa(j);
@@ -146,6 +152,7 @@ public final class Perfil {
 				b = Ventanas.con(b, "cara=" + this.cara);
 			}
 			if (!propia) {
+				b = Ventanas.avisa(b, this.destaca);
 				return this.cara != null ? b : Ventanas.con(b, "icono=" + this.icono + ";dibujo=" + this.figura + ";figura=" + this.figura);
 			}
 			StringBuilder m = new StringBuilder("zona=" + this.forma.name().toLowerCase() + ";de=" + p.clave() + ";figura=" + this.figura);
@@ -427,7 +434,8 @@ public final class Perfil {
 		List<ActionButton> botones = new ArrayList<>(l.stream().map(o -> o.boton(p, false)).toList());
 		for (Pestana q : Pestana.values()) {
 			if (q != p && q.aLaVista() && !(p.deCiudad() && q == Pestana.CIUDAD)) {
-				botones.add(Ventanas.discreto(Ventanas.boton(q.icono, q.nombre + (q == Pestana.AVISOS && nuevos > 0 ? " &e" + nuevos : ""), null, ANCHO, orden("/perfil " + q.clave()))));
+				boolean avisa = q == Pestana.AVISOS ? nuevos > 0 : opciones(j, q).stream().anyMatch(o -> o.destaca);
+				botones.add(Ventanas.avisa(Ventanas.discreto(Ventanas.boton(q.icono, q.nombre + (q == Pestana.AVISOS && nuevos > 0 ? " &e" + nuevos : ""), null, ANCHO, orden("/perfil " + q.clave()))), avisa));
 			}
 		}
 		Ventanas.abrir(j, "&lMi perfil" + (p == Pestana.HOY ? "" : " · " + p.nombre), true, DialogAction.CLOSE, cuerpo, List.of(), botones, p.deCiudad() ? Ventanas.boton("Volver", null, 100, orden("/perfil ciudad")) : Ventanas.boton("Cerrar", null, 100, null), 3);
@@ -465,6 +473,8 @@ public final class Perfil {
 	}
 
 	/** Uno de los que anuncia {@link Consejos}, con la ventana en la que se cuenta. */
+	private static final String TORNEO = "clasificacion", ASALTO = "juego_creeper";
+
 	private record Evento(LocalDateTime cuando, String figura, String icono, String nombre, String foto, String orden) {
 	}
 
@@ -493,29 +503,49 @@ public final class Perfil {
 		return opcion(Forma.FILA, figura, "tnt", nombre, "En juego · " + (n == 1 ? "1 participante" : n + " participantes") + (cerca ? "" : " · Se ve desde la ciudad"), cerca ? "/juegos participar" : "/ciudad").pulsa(cerca ? "Ver la partida" : "Ir a la ciudad").foto(foto).ahora(!Juegos.porElRecord(), 0);
 	}
 
-	/** El evento con hora de hoy que antes empieza, o el que está en marcha; null si no hay ninguno. Destaca desde que se recuerda en el chat ({@link Citas}). */
-	private static Opcion evento() {
+	/** Los eventos de hoy, del más cercano al más lejano; primero, los que están en marcha. Destacan desde que se recuerdan en el chat ({@link Citas}). */
+	private static List<Opcion> eventos() {
+		List<Opcion> todos = new ArrayList<>();
 		if (Caza.enMarcha()) {
-			return opcion(Forma.FILA, "salvaje", "crossbow", "Noche de caza", "En marcha hasta las " + Caza.hasta(), "/caza").pulsa("Ver el camino").foto("caza").ahora(true, 0);
+			todos.add(opcion(Forma.FILA, "salvaje", "crossbow", "Noche de caza", "En marcha hasta las " + Caza.hasta(), "/caza").pulsa("Ver el camino").foto("caza").ahora(true, 0));
 		}
 		if (!Marcador.apagado() && !Torneo.toca().isAfter(LocalDateTime.now(Economia.ZONA))) {
-			return opcion(Forma.FILA, "clasificacion", "firework_rocket", "Torneo", Torneo.espera(), "/juegos eventos").pulsa("Ver").foto("torneo").ahora(true, 0);
+			todos.add(opcion(Forma.FILA, TORNEO, "firework_rocket", "Torneo", Torneo.espera(), "/juegos eventos").pulsa("Ver").foto("torneo").ahora(true, 0));
 		}
-		List<Evento> l = new ArrayList<>(List.of(new Evento(Caza.siguiente(), "salvaje", "crossbow", "Noche de caza", "caza", "/caza")));
+		List<Evento> l = new ArrayList<>();
+		if (todos.stream().noneMatch(o -> o.figura.equals("salvaje"))) {
+			l.add(new Evento(Caza.siguiente(), "salvaje", "crossbow", "Noche de caza", "caza", "/caza"));
+		}
 		if (!Marcador.apagado()) {
-			l.add(new Evento(Torneo.toca(), "clasificacion", "firework_rocket", "Torneo", "torneo", "/juegos eventos"));
-			l.add(new Evento(Asalto.toca(), "juego_creeper", "creeper_head", "Asalto del Rey Creeper", "asalto", "/juegos eventos"));
+			l.add(new Evento(Torneo.toca(), TORNEO, "firework_rocket", "Torneo", "torneo", "/juegos eventos"));
+			l.add(new Evento(Asalto.toca(), ASALTO, "creeper_head", "Asalto del Rey Creeper", "asalto", "/juegos eventos"));
 		}
 		if (Concurso.seVotara()) {
 			l.add(new Evento(Concurso.abre(), "concurso", "nether_star", "Votación del concurso", "concurso", "/concurso"));
 		}
 		LocalDateTime ahora = LocalDateTime.now(Economia.ZONA);
-		return l.stream().filter(e -> e.cuando.isAfter(ahora) && e.cuando.toLocalDate().equals(ahora.toLocalDate())).min(Comparator.comparing(Evento::cuando))
+		l.stream().filter(e -> e.cuando.isAfter(ahora) && e.cuando.toLocalDate().equals(ahora.toLocalDate())).sorted(Comparator.comparing(Evento::cuando))
 			.map(e -> {
 				long faltan = Math.ceilDiv(Duration.between(ahora, e.cuando).toSeconds(), 60);
 				Opcion o = opcion(Forma.FILA, e.figura, e.icono, e.nombre, faltan > Citas.ANTES ? "Hoy a las " + Asalto.RELOJ.format(e.cuando) : "Empieza en " + faltan + " min, a las " + Asalto.RELOJ.format(e.cuando), e.orden).pulsa("Ver").foto(e.foto);
 				return faltan > Citas.ANTES ? o : o.ahora(true, 0);
-			}).orElse(null);
+			}).forEach(todos::add);
+		return todos;
+	}
+
+	private static boolean enCurso(List<Opcion> eventos, String figura) {
+		return eventos.stream().anyMatch(o -> o.enCurso && o.figura.equals(figura));
+	}
+
+	/** Si hay un torneo, un asalto o una noche de caza en marcha o a punto de empezar. */
+	static boolean hayEvento() {
+		List<Opcion> l = eventos();
+		return enCurso(l, TORNEO) || enCurso(l, ASALTO) || enCurso(l, "salvaje");
+	}
+
+	/** Si se está votando el concurso y falta su voto. */
+	private static boolean vota(ServerPlayer j) {
+		return Concurso.fase() == Concurso.Fase.VOTAR && Concurso.voto(j.getUUID()) == null && Concurso.puedeVotar(j);
 	}
 
 	/** Lo que está pasando ahora y lo que espera algo de él, primero lo que se puede recoger ya. Lo que ya ha hecho no ocupa sitio: entran el evento de hoy, los recados, su parcela y la obra de la ciudad. */
@@ -523,14 +553,13 @@ public final class Perfil {
 		UUID id = j.getUUID();
 		List<Opcion> l = new ArrayList<>();
 		boolean regalo = Economia.pendiente(id), cobrado = Encargos.cobrado(id);
-		Opcion juego = juego(j), evento = evento();
+		Opcion juego = juego(j);
 		if (juego != null) {
 			l.add(juego);
 		}
+		List<Opcion> eventos = eventos();
 		// El torneo o el asalto que ya se está jugando no se dice dos veces.
-		if (evento != null && evento.enCurso && !(juego != null && (Juegos.enTorneo() || Juegos.enAsalto()))) {
-			l.add(evento);
-		}
+		eventos.stream().filter(o -> o.enCurso && !(juego != null && (Juegos.enTorneo() && o.figura.equals(TORNEO) || Juegos.enAsalto() && o.figura.equals(ASALTO)))).forEach(l::add);
 		if (Carga.queda()) {
 			l.add(opcion(Forma.FILA, "globo", "chest", "Globo de carga", "Ha aterrizado al " + Carga.rumbo() + " de la ciudad", "/globo").pulsa("Ver el camino").foto("globo").ahora(true, 0));
 		}
@@ -542,9 +571,9 @@ public final class Perfil {
 		}
 		Grave tumba = MuertesSeguidas.ultima(j);
 		if (tumba != null) {
-			l.add(opcion(Forma.FILA, "tumba", "recovery_compass", "Tu tumba", MenuTumba.donde(j, tumba) + " · " + MenuTumba.estado(j, tumba), "/tumba").pulsa("Ver"));
+			l.add(opcion(Forma.FILA, "tumba", "recovery_compass", "Tu tumba", MenuTumba.donde(j, tumba) + " · " + MenuTumba.estado(j, tumba), "/tumba").pulsa("Ver").avisa(true));
 		}
-		if (Concurso.fase() == Concurso.Fase.VOTAR && Concurso.voto(id) == null && Concurso.puedeVotar(j)) {
+		if (vota(j)) {
 			Opcion o = opcion(Forma.FILA, "concurso", "nether_star", "Concurso de construcción", "Vota tu obra favorita hasta las " + Concurso.hasta(), "/concurso").pulsa("Votar");
 			o.destaca = true;
 			l.add(o);
@@ -558,7 +587,7 @@ public final class Perfil {
 			l.add(encargo);
 		}
 		if (!Recorrido.completo(id)) {
-			l.add(opcion(Forma.FILA, Recorrido.FIGURA, "book", "Tu pasaporte", Recorrido.resumen(j), "/pasaporte").lleva(Recorrido.van(id), Recorrido.TODOS));
+			l.add(opcion(Forma.FILA, Recorrido.FIGURA, "book", "Tu pasaporte", Recorrido.resumen(j), "/pasaporte").lleva(Recorrido.van(id), Recorrido.TODOS).avisa(Recorrido.avisa(j)));
 		}
 		MenuPerfil.Renglon misiones = MenuPerfil.renglon(j, MenuPerfil.MISIONES), semana = MenuPerfil.renglon(j, MenuPerfil.SEMANALES);
 		Misiones.Cometido activa = Misiones.enMarcha(id), semanal = Serie.toca(id);
@@ -579,9 +608,7 @@ public final class Perfil {
 		if (!cobrado && !listo) {
 			l.add(opcion(Forma.FILA, "ivy", "writable_book", "Encargo de Ivy", e.que(), "/perfil ivy").lleva(lleva, e.cuanto()));
 		}
-		if (evento != null && !evento.enCurso) {
-			l.add(evento);
-		}
+		eventos.stream().filter(o -> !o.enCurso).findFirst().ifPresent(l::add);
 		List<String> recados = Recados.pendientes(id).stream().filter(r -> activa == null || !r.equals(activa.clave())).toList();
 		if (!recados.isEmpty()) {
 			l.add(opcion(Forma.FILA, "vecinos", "bundle", "Recados", String.join(" y ", recados.stream().map(r -> Misiones.corto(Recados.quien(r))).toList()) + " · ¤" + recados.stream().mapToInt(Recados::paga).sum(), "/misiones recados").pulsa("Ver"));
@@ -596,12 +623,12 @@ public final class Perfil {
 		if (Contrarreloj.premio(id) > 0) { // La última: solo si queda sitio.
 			l.add(opcion(Forma.FILA, Contrarreloj.FIGURA, "clock", Contrarreloj.NOMBRE, "Tu primera carrera de hoy · ¤" + Contrarreloj.premio(id), "/contrarreloj").pulsa("Ver"));
 		}
-		// Lo que está pasando ahora, lo primero; después, lo que avisa.
-		l.sort(Comparator.comparing(o -> o.enCurso ? 0 : o.destaca ? 1 : 2));
+		// Lo que está pasando ahora, lo primero; después, lo que avisa: la tumba, que se pierde, antes que nada, y el pasaporte, que puede esperar, al final.
+		l.sort(Comparator.comparing(o -> o.enCurso ? 1 : !o.destaca ? 4 : o.figura.equals("tumba") ? 0 : o.figura.equals(Recorrido.FIGURA) ? 3 : 2));
 		l = new ArrayList<>(l.subList(0, Math.min(FILAS, l.size())));
 		l.forEach(o -> o.en("Para hoy"));
 		for (Opcion o : List.of(
-			opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", "Guarda tus objetos a salvo", "/baul").enCiudad(j),
+			opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", Baul.nuevo(j) ? "Tienes objetos nuevos" : "Guarda tus objetos a salvo", "/baul").enCiudad(j).avisa(Baul.nuevo(j)),
 			opcion(Forma.AZULEJO, "parcela", "grass_block", "Mi parcela", "Viaja a tu parcela", "/parcela").enCiudad(j),
 			opcion(Forma.AZULEJO, "cama", "red_bed", "Volver a casa", "Viaja al lugar que guardaste", "/casa"),
 			opcion(Forma.AZULEJO, "poste", "bell", "Ir a la plaza", "El centro de la ciudad", "/ciudad"),
@@ -626,7 +653,8 @@ public final class Perfil {
 		UUID id = j.getUUID();
 		List<Pendiente> l = new ArrayList<>();
 		for (Opcion o : hoy(j)) {
-			if (o.destaca && !o.enCurso || o.figura.equals("tumba")) { // Lo que está en curso ya tiene su propio aviso.
+			// Lo que está en curso, el pasaporte y lo que llega al baúl ya tienen su propio aviso.
+			if (o.forma == Forma.FILA && o.destaca && !o.enCurso && !o.figura.equals(Recorrido.FIGURA)) {
 				Pendiente p = switch (o.figura) {
 					case "regalo" -> Monumento.fiesta(Economia.hoy()) ? new Pendiente("regalo", "Recoge tu regalo doble", "tu regalo doble de hoy") : new Pendiente("regalo", "Recoge tu regalo de hoy", "tu regalo de hoy");
 					case "tumba" -> new Pendiente("tumba", "Recupera tus objetos", "los objetos de tu tumba");
@@ -665,7 +693,7 @@ public final class Perfil {
 
 	private static Opcion ficha(ServerPlayer j, int cual, String figura, String icono, String nombre, String detalle, String orden) {
 		MenuPerfil.Renglon r = MenuPerfil.renglon(j, cual);
-		return opcion(Forma.FICHA, figura, icono, nombre, detalle == null ? r.detalle() : detalle, orden).lleva(r.van(), r.todos());
+		return opcion(Forma.FICHA, figura, icono, nombre, detalle == null ? r.detalle() : detalle, orden).lleva(r.van(), r.todos()).avisa(r.aviso());
 	}
 
 	private static List<Opcion> progreso(ServerPlayer j) {
@@ -688,7 +716,7 @@ public final class Perfil {
 			ficha(j, MenuPerfil.SEMANALES, "registro", "target", "Semanales", null, "/perfil semana"),
 			opcion(Forma.FICHA, "descubre", "compass", "Lugares", "Los de la ciudad", "/descubrir ciudad").lleva(lugares[0], lugares[1]),
 			opcion(Forma.FICHA, "salvaje", "spyglass", "El mundo", "Lugares fuera de la ciudad", "/descubrir mundo").lleva(mundo[0], mundo[1]),
-			opcion(Forma.FICHA, Recorrido.FIGURA, "book", "Mi pasaporte", Recorrido.completo(id) ? "Completado" : "Conoce la ciudad", "/pasaporte").lleva(Recorrido.van(id), Recorrido.TODOS),
+			opcion(Forma.FICHA, Recorrido.FIGURA, "book", "Mi pasaporte", Recorrido.completo(id) ? "Completado" : "Conoce la ciudad", "/pasaporte").lleva(Recorrido.van(id), Recorrido.TODOS).avisa(Recorrido.avisa(j)),
 			ficha(j, MenuPerfil.PROGRESOS, "progresos", "feather", "Progresos", "Los de Minecraft", "/perfil progresos"),
 			ficha(j, MenuPerfil.COLECCION, "coleccion", "armor_stand", "Mi colección", "Gorros, auras y títulos", "/perfil coleccion"),
 			clasificacion
@@ -714,14 +742,14 @@ public final class Perfil {
 		)) {
 			l.add(o.en("Mis casas"));
 		}
-		List<Opcion> objetos = new ArrayList<>(List.of(opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", Baul.usados(j) + " de " + Baul.huecos(j.getUUID()) + " huecos", "/baul").enCiudad(j)));
+		List<Opcion> objetos = new ArrayList<>(List.of(opcion(Forma.AZULEJO, "baul", "purple_shulker_box", "Mi baúl", Baul.nuevo(j) ? "Objetos nuevos" : Baul.usados(j) + " de " + Baul.huecos(j.getUUID()) + " huecos", "/baul").enCiudad(j).avisa(Baul.nuevo(j))));
 		if (Formularios.usa(j) && Mochila.lleva(j)) {
 			// En Java se abre con una tecla o con un clic en el inventario.
 			objetos.add(opcion(Forma.AZULEJO, "mochila", "brown_bundle", "Mi mochila", "Abre la que llevas", "/mochila"));
 		}
 		if (hay("paquetes")) {
 			int porRecoger = Paqueteria.porRecoger(j.getUUID());
-			objetos.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge" : porRecoger + " por recoger", "/paquetes").enCiudad(j));
+			objetos.add(opcion(Forma.AZULEJO, "paquetes", "barrel", "Paquetes", porRecoger == 0 ? "Envía y recoge" : porRecoger + " por recoger", "/paquetes").enCiudad(j).avisa(porRecoger > 0));
 		}
 		if (hay("musica")) {
 			objetos.add(opcion(Forma.AZULEJO, "musica", "music_disc_cat", "Música", "Graba tus discos", "/musica"));
@@ -733,21 +761,21 @@ public final class Perfil {
 	/** Primero, a qué se puede jugar. Las tiendas y los lugares van en otra página, {@link #tiendas}, y lo que se hace al otro lado de la muralla, en {@link #fuera}. */
 	private static List<Opcion> ciudad(ServerPlayer j) {
 		int tiradas = Parcelas.cuenta(j.getUUID()).fichas, busca = SeBusca.buscados().size();
-		Opcion evento = evento(), juego = juego(j);
+		List<Opcion> eventos = eventos();
+		Opcion evento = eventos.stream().filter(o -> o.figura.equals(TORNEO) || o.figura.equals(ASALTO)).findFirst().orElse(null), juego = juego(j);
 		// El torneo y el asalto de hoy también se juegan desde ahí.
-		String juegos = juego != null ? juego.nombre : evento != null && !evento.figura.equals("salvaje") && !evento.figura.equals("concurso") ? evento.nombre + ", " + evento.detalle.substring(0, 1).toLowerCase(Locale.ROOT) + evento.detalle.substring(1) : "Partidas en grupo";
+		String juegos = juego != null ? juego.nombre : evento != null ? evento.nombre + ", " + evento.detalle.substring(0, 1).toLowerCase(Locale.ROOT) + evento.detalle.substring(1) : "Partidas en grupo";
 		List<Opcion> l = List.of(
-			opcion(Forma.PORTADA, "juegos", "tnt", "Juegos del Calvo", juegos, "/juegos"),
+			opcion(Forma.PORTADA, "juegos", "tnt", "Juegos del Calvo", juegos, "/juegos").avisa(juego != null ? juego.destaca : enCurso(eventos, TORNEO) || enCurso(eventos, ASALTO)),
 			opcion(Forma.PORTADA, "ruleta", "calvoscraft:premio_tragaperras", "Casino", "Mesas, máquinas y carreras", "/casino").enCiudad(j).foto("casino"),
 			opcion(Forma.PORTADA, "fiesta", "calvoscraft:fiesta/bola", "Party Club Sahur", "Música y baile", "/fiesta").enCiudad(j).foto("sala_fiestas"),
-			opcion(Forma.ESTAMPA, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota tu favorita" : Concurso.fase() == Concurso.Fase.CONSTRUIR ? Concurso.tema() : "El lunes, otro tema", "/concurso"),
+			opcion(Forma.ESTAMPA, "concurso", "nether_star", "Concurso", Concurso.fase() == Concurso.Fase.VOTAR ? "Vota tu favorita" : Concurso.fase() == Concurso.Fase.CONSTRUIR ? Concurso.tema() : "El lunes, otro tema", "/concurso").avisa(vota(j) || enCurso(eventos, "concurso")),
 			opcion(Forma.ESTAMPA, "busca", "target", "Se busca", busca == 0 ? "Nadie por ahora" : busca == 1 ? "Una recompensa" : busca + " recompensas", "/sebusca"),
-			opcion(Forma.ESTAMPA, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios al azar" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j),
+			opcion(Forma.ESTAMPA, "calvomatica", "calvoscraft:premio_tirada", "Calvomática", tiradas == 0 ? "Premios al azar" : tiradas == 1 ? "Una tirada gratis" : tiradas + " tiradas gratis", "/calvomatica").enCiudad(j).avisa(tiradas > 0),
 			opcion(Forma.ESTAMPA, "noria", "lantern", "Noria", "Vistas de la ciudad", "/noria").enCiudad(j),
 			puerta(Pestana.TIENDAS, "mercado", "Compras y direcciones"),
-			puerta(Pestana.FUERA, "salvaje", "Exploración y tesoros")
+			puerta(Pestana.FUERA, "salvaje", "Exploración y tesoros").avisa(fuera(j).stream().anyMatch(o -> o.destaca))
 		);
-		l.getFirst().destaca = juego != null && juego.destaca;
 		l.forEach(o -> o.en("Actividades"));
 		return l;
 	}
@@ -774,10 +802,10 @@ public final class Perfil {
 		List<Opcion> l = new ArrayList<>(List.of(
 			opcion(Forma.PORTADA, "salvaje", "spyglass", "Mundo salvaje", "Viaja a un lugar al azar", "/salvaje"),
 			opcion(Forma.PORTADA, "descubre", "compass", "Lugares del mundo", mundo[0] + " de " + mundo[1] + " descubiertos", "/descubrir mundo").foto("mundo"),
-			opcion(Forma.PORTADA, "busca", "crossbow", "Noche de caza", Caza.fecha(), "/caza").foto("caza"),
+			opcion(Forma.PORTADA, "busca", "crossbow", "Noche de caza", Caza.fecha(), "/caza").foto("caza").avisa(enCurso(eventos(), "salvaje")),
 			opcion(Forma.ESTAMPA, "mapa_mensaje", "writable_book", "Rumor del día", Rumores.resumen(j), "/rumor").foto("rumor"),
 			opcion(Forma.ESTAMPA, "tesoro", "filled_map", "Mapa del tesoro", Tesoros.tiene(j) ? "Sigue la flecha" : "Lo lleva un cabecilla", "/tesoro"),
-			opcion(Forma.ESTAMPA, "globo", "chest", "Globo de carga", Carga.queda() ? "Ha aterrizado uno" : "Ahora no hay ninguno", "/globo")
+			opcion(Forma.ESTAMPA, "globo", "chest", "Globo de carga", Carga.queda() ? "Ha aterrizado uno" : "Ahora no hay ninguno", "/globo").avisa(Carga.queda())
 		));
 		l.forEach(o -> o.en(Pestana.FUERA.nombre));
 		vuelta(j, l);

@@ -217,7 +217,14 @@ final class PerfilPropio {
 		}
 	}
 
-	private static void bolita(Pintor p, String n, float cx, float cy) {
+	/** La misma bolita, con una exclamación, si hay algo que espera al jugador ahí o más adelante. */
+	static void avisa(Pintor p, Boton b, float cx, float cy) {
+		if (b.marcas.containsKey("destaca")) {
+			bolita(p, "!", cx, cy);
+		}
+	}
+
+	static void bolita(Pintor p, String n, float cx, float cy) {
 		float w = Math.max(17, p.mide("gruesa_10", n) + 9);
 		p.caja(cx - w / 2, cy - 8.5F, w, 17, 8.5F, ROJO);
 		p.texto("gruesa_10", n, cx - p.mide("gruesa_10", n) / 2F, cy + 3.5F, 0xFFFFFFFF);
@@ -375,9 +382,7 @@ final class PerfilPropio {
 			p.texto("fina_12", d, tx, centro + (grande ? 17 : 15), 0xFFD5DAF0);
 			b.cortado = !d.equals(b.ayuda);
 		}
-		if (b.marcas.containsKey("destaca")) {
-			bolita(p, "!", x + w - 16, y + 16);
-		}
+		avisa(p, b, x + w - 16, y + 16);
 	}
 
 	private void puerta(Pintor p, Boton b, float x, float y, float w) {
@@ -391,6 +396,7 @@ final class PerfilPropio {
 		if (b.ayuda != null) {
 			p.texto("fina_12", p.recortar("fina_12", b.ayuda, der - 20 - tx), tx, c + 15, VentanaPropia.SUAVE);
 		}
+		avisa(p, b, x + 52, c - 18);
 	}
 
 	/** Las tiendas y los lugares, en líneas cortas de tres en tres. Arriba, lo que vuelve a las actividades. */
@@ -488,6 +494,7 @@ final class PerfilPropio {
 		figura(p, b, cx, arriba + lado / 2F, lado, b.sobre);
 		p.centrado("gruesa_13", VentanaPropia.plano(b.getMessage()), cx, arriba + lado + 15, w - 10, blanco(b));
 		cuantos(p, b, cx + lado / 2F, arriba + 8);
+		avisa(p, b, x + w - 16, y + 16);
 		b.cortado = b.ayuda != null && !cabe;
 		if (cabe && b.ayuda != null) {
 			b.cortado = !p.centrado("fina_12", b.ayuda, cx, arriba + lado + 32, w - 10, VentanaPropia.SUAVE);
@@ -529,6 +536,7 @@ final class PerfilPropio {
 			return;
 		}
 		b.cortado = !corto.equals(detalle);
+		avisa(p, b, x + w - 16, y + 16);
 		if (cuenta) {
 			String[] n = b.marcas.get("cuenta").split("/");
 			int van = Integer.parseInt(n[0]), de = Integer.parseInt(n[1]);
@@ -650,6 +658,7 @@ final class PerfilPropio {
 		} else {
 			figura(p, b, x + h / 2, c, Math.round(h - 18), b.sobre);
 		}
+		avisa(p, b, x + 15, y + 14 + 2 * b.hundido);
 		if (b.marcas.containsKey("pulsa")) {
 			float bw = p.mide("gruesa_13", b.marcas.get("pulsa")) + 28;
 			pastilla(p, b, der - bw, c - 14, bw, 28, false);

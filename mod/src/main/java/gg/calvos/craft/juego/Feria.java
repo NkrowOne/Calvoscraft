@@ -97,6 +97,8 @@ public final class Feria {
 		}
 	}
 
+	/** Los que se lanzan, se dejan en el suelo o se agitan: el brazo acompaña. Con los demás no se mueve, que en Bedrock parecía un golpe. */
+	private static final Set<String> CON_EL_BRAZO = Set.of("avion", "cojin", "balon", "tarta_nata", "dado", "bola_nieve", "tiovivo", "traca", "platillo", "cometa_tiburon");
 	private static final Set<String> SUELTOS = Set.of("avion", "cojin", "balon", "caja_sorpresa", "tarta_nata", "cometa_tiburon", "platillo", "bola_disco", "dragon_papel", "disfraz_dino", "tiovivo", "detonador");
 
 	static final List<Objeto> TODOS = List.of(
@@ -432,7 +434,7 @@ public final class Feria {
 		} else {
 			hacer(nivel, j, o);
 		}
-		return sujeta ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
+		return sujeta ? InteractionResult.PASS : CON_EL_BRAZO.contains(o.clave) ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
 	}
 
 	/** De tantas notas o acordes, cuál toca según la altura a la que mira. */
@@ -540,6 +542,8 @@ public final class Feria {
 		}
 		Vec3 p = ojos.add(mira.scale(largo));
 		nivel.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 14, 0.2, 0.2, 0.2, 0.1);
+		// Las salpicaduras no se ven en Bedrock; las gotas, sí (chorro(), en generar_bedrock.py).
+		nivel.sendParticles(ParticleTypes.FALLING_WATER, p.x, p.y, p.z, 8, 0.15, 0.15, 0.15, 0);
 	}
 
 	/** Las mascotas en pie que están a menos de 48 bloques. */
