@@ -44,7 +44,7 @@ public final class Fortaleza extends Oleadas {
 	private static final int AGUANTE = 60, POR_JUGADOR = 45;
 	private static final double EXPLOSION = 6.5, CARTUCHO = 2.8;
 	/** Lo que le quita al rey cada cartucho devuelto, y desde dónde se puede golpear. */
-	private static final double DEVUELTO = 5, ALCANCE = 3;
+	private static final double DEVUELTO = 5, CUBRE = 3, ALCANCE = 4.5;
 	/** La tormenta: lo que tarda en cargarse, lo que avisa cada rayo antes de caer, cuántas tandas caen como mucho y lo que se descansa después. */
 	private static final int CARGA = 40, AVISA = 110, TANDAS = 5, CALMA = 30 * 20;
 	/** Lo que mide cada círculo azul y lo que le quita el rayo al rey. */
@@ -426,7 +426,7 @@ public final class Fortaleza extends Oleadas {
 				this.pasar(h, 38);
 			}
 			default -> {
-				this.avisar("&d&l¡Dinamita! &fMírala con el escudo en alto y rebotará contra él", 55);
+				this.avisar("&d&l¡Dinamita! &fGolpea los TNT con el escudo puesto y rebotarán contra él", 55);
 				this.pasar(h, 20);
 			}
 		}
@@ -588,17 +588,23 @@ public final class Fortaleza extends Oleadas {
 		return true;
 	}
 
-	/** Rebota en el escudo de quien lo tiene en alto y mira hacia ella, sin más puntería: en el móvil sería muy difícil. El escudo es prestado y no se gasta. @return si se la ha devuelto alguien */
+	/** Con el escudo puesto, rebota si se golpea cerca de ella o si se espera con él en alto, mirando hacia ella y sin más puntería: en el móvil sería muy difícil. El escudo es prestado y no se gasta. @return si se la ha devuelto alguien */
 	private boolean devolver(Bomba b) {
 		Vec3 c = b.position().add(0, 0.5, 0);
 		for (Jugador p : this.vivos()) {
 			Vec3 d = c.subtract(p.j.getEyePosition());
-			if (p.j.isBlocking() && d.length() < ALCANCE && d.normalize().dot(p.j.getLookAngle()) > 0.5) {
+			double mira = d.normalize().dot(p.j.getLookAngle());
+			boolean golpea = conEscudo(p.j) && p.j.isSwinging() && p.j.getSwingAnimation(1) < 0.5F && d.length() < ALCANCE && mira > 0.75;
+			if (golpea || p.j.isBlocking() && d.length() < CUBRE && mira > 0.5) {
 				this.devolver(b, p.j);
 				return true;
 			}
 		}
 		return false;
+	}
+
+	private static boolean conEscudo(ServerPlayer j) {
+		return j.getOffhandItem().is(Items.SHIELD) || j.getMainHandItem().is(Items.SHIELD);
 	}
 
 	private void devolver(Bomba b, ServerPlayer j) {
@@ -831,6 +837,10 @@ public final class Fortaleza extends Oleadas {
 	boolean tocar(Jugador a, Entity e) {
 		if (e.entityTags().contains(TROPA)) {
 			return true;
+		}
+		if (e instanceof Bomba b && b.devuelta == null && conEscudo(a.j)) {
+			this.devolver(b, a.j);
+			return false;
 		}
 		if (this.jefe.es(e) && this.t - a.golpea >= 8) {
 			a.golpea = this.t;

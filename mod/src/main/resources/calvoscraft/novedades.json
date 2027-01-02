@@ -21,7 +21,7 @@
      "dibujo": "juego_creeper",
      "titulo": "Contra el Rey Creeper",
      "cambios": [
-      "Levanta el escudo mirando a su dinamita: rebota contra él, le hace daño y lo marea.",
+      "Golpea los TNT con el escudo puesto: rebotan contra él, le hacen daño y lo marean.",
       "En la última fase hay tormenta. El rey se carga de electricidad y recibe la mitad de daño: llévalo a un círculo azul para que el rayo lo descargue."
      ]
     }
