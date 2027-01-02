@@ -26,8 +26,8 @@ final class Mastil {
 	/** Lo que ocupan por debajo los objetos y la vida, en puntos de la interfaz, y a qué altura queda la línea mientras suena la canción. */
 	private static final int SUELO = 78, CERCA = 88;
 	private static final int TROZOS = 30, SE_VE = 5000, SE_VA = 700;
-	/** Lo que dura el destello de un acierto y lo que se ve el título al empezar, en milésimas. */
-	private static final int ONDA = 380, PRESENTA = 3400;
+	/** Lo que dura el destello de un acierto, en milésimas. */
+	private static final int ONDA = 380;
 	private static final String[] NIVELES = {"", "¡Ahora, el riff entero!", "¡Ahora, con acordes!"};
 
 	/** Algo que ha pasado en una cuerda. */
@@ -398,7 +398,7 @@ final class Mastil {
 		terminada = !fin ? 0 : terminada == 0 ? ahora : terminada;
 		long hace = ahora - terminada;
 		String dice = fin && hace < 3600 ? "" : indicacion();
-		titulo = acerca(titulo, Riff.anda() ? Riff.pos() < PRESENTA ? 1 : 0 : fin ? 0 : 1, dt, 5);
+		titulo = acerca(titulo, Riff.anda() ? Solista.presenta() ? 1 : 0 : fin ? 0 : 1, dt, 5);
 		boolean cambia = !dice.equals(dicho);
 		pista = acerca(pista, dice.isEmpty() || cambia ? 0 : 1, dt, 7);
 		if (cambia && (pista < .06F || dicho.isEmpty())) {
@@ -406,7 +406,7 @@ final class Mastil {
 		}
 		// Con la cámara de concierto, arriba: a lo lejos está quien toca.
 		arriba = acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7);
-		float alto = y(0, .24F) * (1 - arriba) + .115F * p.alto * arriba;
+		float alto = y(0, .24F) * (1 - arriba) + .165F * p.alto * arriba;
 		Luces.rotulo(p, Solista.nombre(), titulo, dicho, pista, medio, fin ? linea - 16 : alto - 12);
 		if (Riff.anda()) {
 			Puntuacion.aviso(p, medio, alto - 24, ahora);

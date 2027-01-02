@@ -12,6 +12,7 @@ import java.util.Arrays;
  * cerca de su altura. Está pensado para quien no ha tocado nunca: la nota que toca atrae a la mano, y entrar un poco antes o un poco después también vale.
  * Sin soltar, se pasa de una nota a la siguiente justo a su hora, y las del camino no suenan ({@link Dedo}). Solo resbalan las que se dibujan como una cinta de una altura a otra:
  * ahí el sonido va detrás de la mano, que no se sale de la cinta, y valen el doble.
+ * Con la trompeta, lo que suena va siempre donde la mano: sin soltar, de una nota a otra se pasa deslizándose, y con cada clic empieza una limpia. Las dos maneras valen lo mismo.
  * Lo que se ve, en {@link Partitura}.
  */
 final class Actuacion {
@@ -28,6 +29,9 @@ final class Actuacion {
 	/** Lo que tarda la mano en ir hacia la nota que viene, en segundos, y desde cuándo la llama, en milésimas. */
 	private static final float LLAMA = .3F;
 	private static final int LLEGA = 450;
+	/** Con la trompeta: lo que tarda el sonido en deslizarse hasta la nota que toca, en segundos, según lo larga que sea. Y lo que puede faltarle a una nota, en milésimas, para separarla de otra. */
+	private static final float DESLIZA = .16F, DEPRISA = .034F, DESPACIO = .08F;
+	private static final int SEPARA = 140;
 	/** Cuánto antes de su hora se pasa a la siguiente, en milésimas: lo que tarda en oírse. */
 	private static final int TECLA = 12;
 	/** Qué parte de la nota tiene que sonar en su sitio para que salga clavada, bien o por los pelos. En una larga, también bastan estas milésimas para lo último. */
@@ -37,6 +41,8 @@ final class Actuacion {
 	private static final int GANA = 100, DESLIZADA = 2;
 	/** Con cuántas milésimas de antelación se dice cómo se sigue una cinta, y cuántas hay que seguir bien para que ya no haga falta. */
 	private static final int AVISA = 2600, APRENDE = 2;
+	/** Con la trompeta, hasta cuántas notas acertadas se recuerda que puede unirlas o separarlas. */
+	private static final int RECUERDA = 9;
 	/** Tras tantas notas seguidas sin tocar nada, la canción se deja. */
 	private static final int SE_DEJA = 9;
 	/** Cada cuánto se apunta lo que se acierta, en milésimas. */
@@ -91,6 +97,7 @@ final class Actuacion {
 		curso = new Curso(timbre, tema, Solista.APUNTES);
 		Puntuacion.empezar();
 		Partitura.cambiar();
+		Solista.presentar();
 	}
 
 	/** La deja: la base se va apagando. */
@@ -167,7 +174,8 @@ final class Actuacion {
 			return;
 		}
 		int cual = toca(), llama = cual < 0 && van < notas.length && tema.empieza(van) - pos < LLEGA ? van : cual;
-		int curva = cual >= 0 && suena && sonaba && timbre.desliza() ? tema.curva(cual, pos - LLEGA_TARDE, pos + SUELTA) : -1;
+		boolean vara = timbre.vara();
+		int curva = !vara && cual >= 0 && suena && sonaba && timbre.desliza() ? tema.curva(cual, pos - LLEGA_TARDE, pos + SUELTA) : -1;
 		resbala = curva >= 0;
 		if (resbala) {
 			mano.limita(altura(cual, tema.sale(curva)), altura(cual, tema.llega(curva)));
@@ -178,7 +186,14 @@ final class Actuacion {
 			mano.afina(dt, -1);
 		}
 		boolean bien = cual >= 0 && lejos(cual) <= cerca;
-		if (resbala) {
+		if (vara) {
+			dedo.ve(mano.donde(), pulsa && !gastado, suena, -1, dt);
+			if (bien) {
+				mano.corrige(altura(cual, pos), dt, Math.clamp(DESLIZA * (tema.acaba(cual) - tema.empieza(cual)) / 1000, DEPRISA, DESPACIO));
+			} else {
+				mano.suelta(dt, DESPACIO);
+			}
+		} else if (resbala) {
 			dedo.sigue(desliza(cual), dt);
 		} else if (!bien) {
 			dedo.ve(mano.donde(), pulsa && !gastado, suena, -1, dt);
@@ -207,7 +222,13 @@ final class Actuacion {
 			if (boca != null) {
 				Solista.sacuda(musico, sacude());
 			}
-			if (resbala) {
+			if (vara && suena) {
+				Solista.deslice(musico, mano.suena(), Solista.fuerza());
+			} else if (vara) {
+				int nota = Math.round(bien ? altura(cual, pos) : mano.nota());
+				mano.clava(nota);
+				Solista.suene(musico, nota, 0, Solista.fuerza());
+			} else if (resbala) {
 				Solista.deslice(musico, desliza(cual), Solista.fuerza());
 			} else {
 				Solista.suene(musico, dedo.nota(), 0, Solista.fuerza());
@@ -229,7 +250,10 @@ final class Actuacion {
 			for (int k = tema.empieza(van) / MARCA; k <= tema.acaba(van) / MARCA; k++) {
 				suenan += marcas[k] ? MARCA : 0;
 			}
-			float parte = suenan / (float) Math.max(MARCA, tema.acaba(van) - tema.empieza(van));
+			int dura = tema.acaba(van) - tema.empieza(van);
+			// Separar las notas con la trompeta deja un hueco entre ellas: cuenta como si no estuviera.
+			int hueco = timbre.vara() && suenan > 0 ? Math.clamp(Math.min(SEPARA, 2 * dura / 5), 0, Math.max(0, dura - suenan)) : 0;
+			float parte = (suenan + hueco) / (float) Math.max(MARCA, dura);
 			Puntuacion.Juicio como = parte >= CLAVADA ? Puntuacion.Juicio.CLAVADA : parte >= BIEN ? Puntuacion.Juicio.BIEN : parte >= PELOS || suenan >= BASTA ? Puntuacion.Juicio.JUSTA : Puntuacion.Juicio.FALLADA;
 			Puntuacion.juzgar(como, 1);
 			deslizadas += como.vale >= Puntuacion.Juicio.BIEN.vale && tema.curva(van, 0, tema.dura()) >= 0 ? 1 : 0;
@@ -237,6 +261,7 @@ final class Actuacion {
 				falladas = suenan > 0 || tocado ? 0 : falladas + 1;
 			} else {
 				falladas = 0;
+				Puntuacion.sumar(hueco / 1000F * GANA);
 				Plano.golpe(como == Puntuacion.Juicio.CLAVADA ? .5F : .25F);
 			}
 			tocado = false;
@@ -277,11 +302,11 @@ final class Actuacion {
 
 	/** La altura a la que se dibuja la luz, y la nota que suena. */
 	static float altura() {
-		return dedo.luz();
+		return timbre.vara() ? mano.suena() : dedo.luz();
 	}
 
 	static int nota() {
-		return dedo.nota();
+		return timbre.vara() ? Math.round(mano.suena()) : dedo.nota();
 	}
 
 	/** Cuánto la sacude la mano, de 0 a 1. */
@@ -299,12 +324,12 @@ final class Actuacion {
 
 	/** Si se está deslizando de una nota a otra. */
 	static boolean resbala() {
-		return resbala && suena;
+		return (resbala || timbre.vara()) && suena;
 	}
 
 	/** Lo que se aparta ahora de la nota que se nombra, en semitonos: solo al deslizarse. */
 	static float aparta() {
-		return resbala() ? dedo.luz() - dedo.nota() : 0;
+		return resbala() ? altura() - nota() : 0;
 	}
 
 	/** Si viene una cinta y aún no se sabe qué hacer con ella. */
@@ -329,6 +354,7 @@ final class Actuacion {
 		return acabada ? "Haz clic derecho para repetirla, o agáchate y haz clic derecho para elegir otra."
 			: !anda ? "Haz clic derecho para empezar la canción."
 			: Puntuacion.tocadas() < 2 ? "Mantén el clic derecho cuando la nota llegue a la luz, y mueve el ratón hasta su altura."
-			: viene() ? "Sigue la cinta con el ratón, sin soltar el clic." : "";
+			: viene() ? "Sigue la cinta con el ratón, sin soltar el clic."
+			: timbre.vara() && Puntuacion.tocadas() < RECUERDA ? "Mantén el clic para unir las notas o vuelve a pulsarlo para separarlas." : "";
 	}
 }
