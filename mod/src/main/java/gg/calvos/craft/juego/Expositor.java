@@ -211,7 +211,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 		/** Si ocupa dos bloques de alto. */
 		boolean doble() {
-			return this.soporte.dePie() || Pose.de(this.objeto, this.soporte).alta;
+			return Expositor.doble(this.soporte, this.objeto);
 		}
 
 		void quitar() {
@@ -219,6 +219,11 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			this.muestras.clear();
 			this.en = null;
 		}
+	}
+
+	/** Si ocupa dos bloques de alto. */
+	private static boolean doble(Soporte s, ItemStack objeto) {
+		return s.dePie() || Pose.de(objeto, s).alta;
 	}
 
 	private record Senal(List<Muestra> muestras, int hasta) {
@@ -443,7 +448,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 			boolean nuestro = modelo != null && modelo.getNamespace().equals(CalvosCraft.ID);
 			// Las espadas, con la punta hacia abajo. Un objeto de Minecraft es un dibujo plano, en diagonal.
 			String cual = !nuestro ? "plano" : TODAS.has(modelo.getPath()) ? modelo.getPath() : "otro", punta = cual + "|punta";
-			JsonObject o = TODAS.getAsJsonObject(i.is(ItemTags.SWORDS) && TODAS.has(punta) ? punta : cual);
+			JsonObject o = TODAS.getAsJsonObject((i.is(ItemTags.SWORDS) || Muestrario.espada(i)) && TODAS.has(punta) ? punta : cual);
 			JsonArray a = o.getAsJsonArray(s.getSerializedName());
 			JsonArray pie = o.getAsJsonArray(s.getSerializedName() + "_pie");
 			Quaternionf vuelta = new Quaternionf().rotationZ((float) Math.toRadians(a.get(3).getAsFloat() + (nuestro ? 0 : 45)));
@@ -913,7 +918,7 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 		});
 		BlockState b = bloque.defaultBlockState().setValue(SOPORTE, s).setValue(MIRA, hacia);
 		nivel.setBlock(p, b, CALLADO);
-		if (s.dePie() || Pose.de(este.visto(), s).alta) {
+		if (doble(s, este.visto())) {
 			nivel.setBlock(p.above(), b.setValue(ARRIBA, true), CALLADO);
 		}
 		nivel.playSound(null, p, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1, 0.8F);
@@ -922,18 +927,17 @@ public final class Expositor extends Block implements PolymerBlock, BlockWithEle
 
 	/** Una copia de adorno, de un clic: en el suelo o en la pared, según dónde se pulse. */
 	static void ponerCopia(ServerPlayer j, ItemStack i, BlockHitResult mira) {
-		boolean pared = mira.getDirection().getAxis().isHorizontal() && !j.level().getBlockState(mira.getBlockPos()).canBeReplaced();
-		Soporte s = pared ? Soporte.PARED : Soporte.SUELO;
+		Soporte s = mira.getDirection().getAxis().isHorizontal() && !j.level().getBlockState(mira.getBlockPos()).canBeReplaced() ? Soporte.PARED : Soporte.SUELO;
 		String clave = COPIA + java.util.stream.IntStream.iterate(1, n -> n + 1).filter(n -> !Parcelas.cuenta(j.getUUID()).expuestos.containsKey(COPIA + n)).findFirst().getAsInt();
-		Eligiendo elige = new Eligiendo(j.getUUID(), clave, s, i, 0);
-		BlockPos p = sitio(j.level(), elige, mira);
+		Eligiendo aqui = new Eligiendo(j.getUUID(), clave, s, i, 0);
+		BlockPos p = sitio(j.level(), aqui, mira);
 		int zona = Plano.zona(p.getX(), p.getZ());
 		if (!enLaSuya(j, p)) {
 			Parcelas.Titulo t = zona > 0 ? Parcelas.titulo(zona) : null;
 			j.sendSystemMessage(Texto.de(t != null && !t.dueno.equals(j.getUUID()) ? "&fAquí solo puede colocar copias &6" + Parcelas.nombre(t.dueno) : "&fSolo se puede colocar dentro de tu parcela"), true);
 			return;
 		}
-		String pega = pega(j, elige, mira);
+		String pega = pega(j, aqui, mira);
 		if (pega == null) {
 			pega = llena(j, zona, true);
 		}
