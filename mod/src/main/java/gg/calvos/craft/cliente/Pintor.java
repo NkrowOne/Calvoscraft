@@ -35,6 +35,8 @@ import org.joml.Matrix3x2fc;
  */
 final class Pintor {
 	private static final int TRAMOS = 7;
+	/** Hacia dónde queda cada punto de las cuatro esquinas de una caja, en el sentido que pide el juego: arriba a la izquierda, abajo a la izquierda, abajo a la derecha y arriba a la derecha. */
+	private static final float[] HACIA_X = new float[4 * (TRAMOS + 1)], HACIA_Y = new float[4 * (TRAMOS + 1)];
 	private static final float ALTO = 540;
 	private static final float ANCHO = 720;
 	final int ancho;
@@ -45,8 +47,18 @@ final class Pintor {
 	private final float porUnidad;
 	private final int tamano;
 	private ScreenRectangle recorte;
+	/** Las formas que esperan a {@link #separar}. */
+	private List<Forma> juntas;
 	/** Opacidad de todo lo que se dibuja a continuación, de 0 a 1. */
 	float alfa = 1;
+
+	static {
+		for (int i = 0; i < HACIA_X.length; i++) {
+			double a = -Math.PI / 2 - Math.PI / 2 * (i / (TRAMOS + 1) + i % (TRAMOS + 1) / (double) TRAMOS);
+			HACIA_X[i] = (float) Math.cos(a);
+			HACIA_Y[i] = (float) Math.sin(a);
+		}
+	}
 
 	Pintor(GuiGraphicsExtractor g) {
 		this(g, tamano(Minecraft.getInstance().getWindow()) / 2F);
@@ -130,12 +142,13 @@ final class Pintor {
 
 	/** Con degradado de un color a otro, hacia abajo o hacia la derecha. */
 	void caja(float x, float y, float w, float h, float radio, int desde, int hasta, boolean derecha) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, 0, 1 / this.escala, this.color(desde), this.color(hasta), derecha));
+		this.forma(this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, 0, this.color(desde), this.color(hasta), derecha);
 	}
 
 	/** Una sombra que se deshace hacia los cuatro lados. */
 	void velo(float x, float y, float w, float h, int color) {
-		this.poner(new Velo(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, this.color(color)));
+		Matrix3x2f pose = new Matrix3x2f(this.g.pose());
+		this.poner(new Velo(pose, this.recorte, x, y, x + w, y + h, this.color(color), limites(pose, this.recorte, x, y, x + w, y + h)));
 	}
 
 	/** Con las esquinas rectas, el grosor va en puntos enteros de la pantalla: así los cuatro lados miden lo mismo. */
@@ -148,7 +161,7 @@ final class Pintor {
 			this.caja(c - t, b + t, t, d - b - 2 * t, 0, color);
 			return;
 		}
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, 1 / this.escala, this.color(color), this.color(color), false));
+		this.forma(this.encajar(x), this.encajar(y), this.encajar(x + w), this.encajar(y + h), radio, grosor, this.color(color), this.color(color), false);
 	}
 
 	/** Tapa las cuatro esquinas de un cuadrado para que parezca redondeado. */
@@ -158,7 +171,47 @@ final class Pintor {
 
 	/** Las de un rectángulo, sobre un fondo que cambia de un color a otro hacia abajo. */
 	void esquinas(float x, float y, float w, float h, float radio, int desde, int hasta) {
-		this.poner(new Forma(new Matrix3x2f(this.g.pose()), this.recorte, x, y, x + w, y + h, radio, -1, 1 / this.escala, this.color(desde), this.color(hasta), false));
+		this.forma(x, y, x + w, y + h, radio, -1, this.color(desde), this.color(hasta), false);
+	}
+
+	private void forma(float x0, float y0, float x1, float y1, float radio, float grosor, int desde, int hasta, boolean derecha) {
+		Matrix3x2f pose = new Matrix3x2f(this.g.pose());
+		Forma f = new Forma(pose, this.recorte, x0, y0, x1, y1, radio, grosor, 1 / this.escala, desde, hasta, derecha, limites(pose, this.recorte, x0 - 1, y0 - 1, x1 + 1, y1 + 1));
+		if (this.juntas == null) {
+			this.poner(f);
+		} else if (f.bounds != null) {
+			this.juntas.add(f);
+		}
+	}
+
+	/**
+	 * Las cajas y los bordes siguientes se dibujan como una sola cosa, hasta {@link #separar}. Para las que van a decenas: el juego compara cada cosa que se dibuja con las anteriores.
+	 * Entre medias, solo cajas y bordes, con el mismo recorte.
+	 */
+	void juntar() {
+		this.juntas = new ArrayList<>();
+	}
+
+	void separar() {
+		List<Forma> l = this.juntas;
+		this.juntas = null;
+		if (!l.isEmpty()) {
+			int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
+			for (Forma f : l) {
+				x0 = Math.min(x0, f.bounds.left());
+				y0 = Math.min(y0, f.bounds.top());
+				x1 = Math.max(x1, f.bounds.right());
+				y1 = Math.max(y1, f.bounds.bottom());
+			}
+			this.poner(new Formas(l, this.recorte, new ScreenRectangle(x0, y0, x1 - x0, y1 - y0)));
+		}
+	}
+
+	/** Lo que ocupa en la pantalla, o null si queda fuera del recorte. El juego lo pregunta cientos de veces por fotograma: se calcula una vez. */
+	private static ScreenRectangle limites(Matrix3x2fc pose, ScreenRectangle recorte, float x0, float y0, float x1, float y1) {
+		int x = (int) Math.floor(x0), y = (int) Math.floor(y0);
+		ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(x1) - x, (int) Math.ceil(y1) - y).transformMaxBounds(pose);
+		return recorte == null ? todo : recorte.intersection(todo);
 	}
 
 	private void poner(GuiElementRenderState f) {
@@ -229,7 +282,8 @@ final class Pintor {
 	 */
 	void foto(String cual, float x, float y, float w, float h, float radio, float pleno, float centro, float opaco) {
 		var t = Minecraft.getInstance().getTextureManager().getTexture(Fotos.archivo(cual));
-		this.poner(new Foto(new Matrix3x2f(this.g.pose()), this.recorte, TextureSetup.singleTexture(t.getTextureView(), t.getSampler()), x, y, x + w, y + h, radio, pleno, centro, opaco * this.alfa));
+		Matrix3x2f pose = new Matrix3x2f(this.g.pose());
+		this.poner(new Foto(pose, this.recorte, TextureSetup.singleTexture(t.getTextureView(), t.getSampler()), x, y, x + w, y + h, radio, pleno, centro, opaco * this.alfa, limites(pose, this.recorte, x, y, x + w, y + h)));
 	}
 
 	/** El dibujo de un objeto de Minecraft, al tamaño más cercano que no deforme sus píxeles. */
@@ -331,6 +385,7 @@ final class Pintor {
 	/** Con otras letras o en otro idioma, lo preparado ya no vale. */
 	static void olvidar() {
 		ESCRITOS.forEach(Map::clear);
+		VentanaPropia.Parrafo.olvidar();
 		guardados = 0;
 	}
 
@@ -387,23 +442,30 @@ final class Pintor {
 	/** Una cinta de bordes suaves que pasa por los n primeros puntos, cada uno con su grosor y su color. */
 	void cinta(float[] x, float[] y, float[] grosor, int[] color, int n) {
 		if (n > 1) {
-			int[] tintes = new int[n];
-			for (int i = 0; i < n; i++) {
-				tintes[i] = this.color(color[i]);
-			}
-			this.poner(new Cinta(new Matrix3x2f(this.g.pose()), this.recorte, Arrays.copyOf(x, n), Arrays.copyOf(y, n), Arrays.copyOf(grosor, n), tintes, 1 / this.escala));
+			this.cinta(x, y, grosor, color, n, 1 / this.escala);
 		}
 	}
 
 	/** Lo mismo, pero hecha de luz: fuerte en el centro y sin borde. */
 	void luz(float[] x, float[] y, float[] ancho, int[] color, int n) {
 		if (n > 1) {
-			int[] tintes = new int[n];
-			for (int i = 0; i < n; i++) {
-				tintes[i] = this.color(color[i]);
-			}
-			this.poner(new Cinta(new Matrix3x2f(this.g.pose()), this.recorte, Arrays.copyOf(x, n), Arrays.copyOf(y, n), Arrays.copyOf(ancho, n), tintes, 0));
+			this.cinta(x, y, ancho, color, n, 0);
 		}
+	}
+
+	private void cinta(float[] x, float[] y, float[] grosor, int[] color, int n, float suave) {
+		int[] tintes = new int[n];
+		float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+		for (int i = 0; i < n; i++) {
+			tintes[i] = this.color(color[i]);
+			float g = grosor[i] / 2 + 1;
+			x0 = Math.min(x0, x[i] - g);
+			y0 = Math.min(y0, y[i] - g);
+			x1 = Math.max(x1, x[i] + g);
+			y1 = Math.max(y1, y[i] + g);
+		}
+		Matrix3x2f pose = new Matrix3x2f(this.g.pose());
+		this.poner(new Cinta(pose, this.recorte, Arrays.copyOf(x, n), Arrays.copyOf(y, n), Arrays.copyOf(grosor, n), tintes, suave, limites(pose, this.recorte, x0, y0, x1, y1)));
 	}
 
 	/** Una línea centrada en x. Si no cabe por poco, un poco más pequeña; si no, con puntos suspensivos. @return si está entera */
@@ -520,7 +582,7 @@ final class Pintor {
 	}
 
 	/** Una foto, transparente a la izquierda. A la derecha, con las esquinas redondeadas o, con radio 0, también fundida. Lo que no cabe a lo ancho se recorta alrededor de su centro, que es lo que importa. */
-	private record Foto(Matrix3x2fc pose, ScreenRectangle scissorArea, TextureSetup textureSetup, float x0, float y0, float x1, float y1, float radio, float pleno, float centro, float opaco) implements GuiElementRenderState {
+	private record Foto(Matrix3x2fc pose, ScreenRectangle scissorArea, TextureSetup textureSetup, float x0, float y0, float x1, float y1, float radio, float pleno, float centro, float opaco, ScreenRectangle bounds) implements GuiElementRenderState {
 		private static final int COLUMNAS = 24, ESQUINA = 6;
 
 		@Override
@@ -551,16 +613,9 @@ final class Pintor {
 		public RenderPipeline pipeline() {
 			return RenderPipelines.GUI_TEXTURED;
 		}
-
-		@Override
-		public ScreenRectangle bounds() {
-			int x = (int) Math.floor(this.x0), y = (int) Math.floor(this.y0);
-			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1) - x, (int) Math.ceil(this.y1) - y).transformMaxBounds(this.pose);
-			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
-		}
 	}
 
-	private record Velo(Matrix3x2fc pose, ScreenRectangle scissorArea, float x0, float y0, float x1, float y1, int color) implements GuiElementRenderState {
+	private record Velo(Matrix3x2fc pose, ScreenRectangle scissorArea, float x0, float y0, float x1, float y1, int color, ScreenRectangle bounds) implements GuiElementRenderState {
 		private static final int COLUMNAS = 20, FILAS = 12;
 
 		@Override
@@ -595,17 +650,10 @@ final class Pintor {
 		public TextureSetup textureSetup() {
 			return TextureSetup.noTexture();
 		}
-
-		@Override
-		public ScreenRectangle bounds() {
-			int x = (int) Math.floor(this.x0), y = (int) Math.floor(this.y0);
-			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1) - x, (int) Math.ceil(this.y1) - y).transformMaxBounds(this.pose);
-			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
-		}
 	}
 
 	/** @param suave lo que mide el borde, o 0 si el color se va apagando desde el centro */
-	private record Cinta(Matrix3x2fc pose, ScreenRectangle scissorArea, float[] x, float[] y, float[] grosor, int[] color, float suave) implements GuiElementRenderState {
+	private record Cinta(Matrix3x2fc pose, ScreenRectangle scissorArea, float[] x, float[] y, float[] grosor, int[] color, float suave, ScreenRectangle bounds) implements GuiElementRenderState {
 		@Override
 		public void buildVertices(VertexConsumer v) {
 			int n = this.x.length;
@@ -648,25 +696,10 @@ final class Pintor {
 		public TextureSetup textureSetup() {
 			return TextureSetup.noTexture();
 		}
-
-		@Override
-		public ScreenRectangle bounds() {
-			float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
-			for (int i = 0; i < this.x.length; i++) {
-				float g = this.grosor[i] / 2 + 1;
-				x0 = Math.min(x0, this.x[i] - g);
-				y0 = Math.min(y0, this.y[i] - g);
-				x1 = Math.max(x1, this.x[i] + g);
-				y1 = Math.max(y1, this.y[i] + g);
-			}
-			int a = (int) Math.floor(x0), b = (int) Math.floor(y0);
-			ScreenRectangle todo = new ScreenRectangle(a, b, (int) Math.ceil(x1) - a, (int) Math.ceil(y1) - b).transformMaxBounds(this.pose);
-			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
-		}
 	}
 
 	/** Un rectángulo redondeado de bordes suaves. Grosor 0: relleno; positivo: solo el borde; negativo: solo lo que queda fuera de las esquinas. */
-	private record Forma(Matrix3x2fc pose, ScreenRectangle scissorArea, float x0, float y0, float x1, float y1, float radio, float grosor, float suave, int desde, int hasta, boolean derecha) implements GuiElementRenderState {
+	private record Forma(Matrix3x2fc pose, ScreenRectangle scissorArea, float x0, float y0, float x1, float y1, float radio, float grosor, float suave, int desde, int hasta, boolean derecha, ScreenRectangle bounds) implements GuiElementRenderState {
 		@Override
 		public void buildVertices(VertexConsumer v) {
 			if (this.radio == 0) {
@@ -677,19 +710,7 @@ final class Pintor {
 				return;
 			}
 			float r = Math.min(this.radio, Math.min(this.x1 - this.x0, this.y1 - this.y0) / 2);
-			int n = 4 * (TRAMOS + 1);
-			float[] cx = new float[n], cy = new float[n], dx = new float[n], dy = new float[n];
-			// En el sentido que pide el juego: arriba a la izquierda, abajo a la izquierda, abajo a la derecha y arriba a la derecha.
-			for (int e = 0; e < 4; e++) {
-				for (int t = 0; t <= TRAMOS; t++) {
-					int i = e * (TRAMOS + 1) + t;
-					double a = -Math.PI / 2 - Math.PI / 2 * (e + t / (double) TRAMOS);
-					cx[i] = e < 2 ? this.x0 + r : this.x1 - r;
-					cy[i] = e == 0 || e == 3 ? this.y0 + r : this.y1 - r;
-					dx[i] = (float) Math.cos(a);
-					dy[i] = (float) Math.sin(a);
-				}
-			}
+			int n = HACIA_X.length;
 			float m = this.suave / 2;
 			if (this.grosor < 0) {
 				for (int i = 0; i < n; i++) {
@@ -699,44 +720,53 @@ final class Pintor {
 					int e = i / (TRAMOS + 1), j = i + 1;
 					float px = e < 2 ? this.x0 : this.x1, py = e == 0 || e == 3 ? this.y0 : this.y1;
 					this.punto(v, px, py, 1);
-					this.punto(v, cx[i] + dx[i] * (r + m), cy[i] + dy[i] * (r + m), 1);
-					this.punto(v, cx[j] + dx[j] * (r + m), cy[j] + dy[j] * (r + m), 1);
+					this.canto(v, i, r, r + m, 1);
+					this.canto(v, j, r, r + m, 1);
 					this.punto(v, px, py, 1);
 					this.punto(v, px, py, 1);
-					this.punto(v, cx[j] + dx[j] * (r + m), cy[j] + dy[j] * (r + m), 1);
-					this.punto(v, cx[i] + dx[i] * (r + m), cy[i] + dy[i] * (r + m), 1);
+					this.canto(v, j, r, r + m, 1);
+					this.canto(v, i, r, r + m, 1);
 					this.punto(v, px, py, 1);
-					this.tira(v, cx, cy, dx, dy, i, j, r - m, 0, r + m, 1);
+					this.tira(v, i, j, r, r - m, 0, r + m, 1);
 				}
 				return;
 			}
-			float ex = (this.x0 + this.x1) / 2, ey = (this.y0 + this.y1) / 2;
+			if (this.grosor == 0) {
+				// Cada cuadrilátero son dos triángulos desde el centro.
+				float ex = (this.x0 + this.x1) / 2, ey = (this.y0 + this.y1) / 2;
+				for (int i = 0; i < n; i += 2) {
+					this.punto(v, ex, ey, 1);
+					this.canto(v, i, r, r - m, 1);
+					this.canto(v, i + 1, r, r - m, 1);
+					this.canto(v, (i + 2) % n, r, r - m, 1);
+				}
+			}
 			for (int i = 0; i < n; i++) {
 				int j = (i + 1) % n;
-				if (this.grosor == 0) {
-					this.punto(v, ex, ey, 1);
-					this.punto(v, cx[i] + dx[i] * (r - m), cy[i] + dy[i] * (r - m), 1);
-					this.punto(v, cx[j] + dx[j] * (r - m), cy[j] + dy[j] * (r - m), 1);
-					this.punto(v, ex, ey, 1);
-				} else {
-					this.tira(v, cx, cy, dx, dy, i, j, r - this.grosor - m, 0, r - this.grosor + m, 1);
-					this.tira(v, cx, cy, dx, dy, i, j, r - this.grosor + m, 1, r - m, 1);
+				if (this.grosor > 0) {
+					this.tira(v, i, j, r, r - this.grosor - m, 0, r - this.grosor + m, 1);
+					this.tira(v, i, j, r, r - this.grosor + m, 1, r - m, 1);
 				}
-				this.tira(v, cx, cy, dx, dy, i, j, r - m, 1, r + m, 0);
+				this.tira(v, i, j, r, r - m, 1, r + m, 0);
 			}
 		}
 
-		private void tira(VertexConsumer v, float[] cx, float[] cy, float[] dx, float[] dy, int i, int j, float dentro, float a, float fuera, float b) {
-			this.punto(v, cx[i] + dx[i] * dentro, cy[i] + dy[i] * dentro, a);
-			this.punto(v, cx[i] + dx[i] * fuera, cy[i] + dy[i] * fuera, b);
-			this.punto(v, cx[j] + dx[j] * fuera, cy[j] + dy[j] * fuera, b);
-			this.punto(v, cx[j] + dx[j] * dentro, cy[j] + dy[j] * dentro, a);
+		private void tira(VertexConsumer v, int i, int j, float r, float dentro, float a, float fuera, float b) {
+			this.canto(v, i, r, dentro, a);
+			this.canto(v, i, r, fuera, b);
+			this.canto(v, j, r, fuera, b);
+			this.canto(v, j, r, dentro, a);
+		}
+
+		/** El punto i de las esquinas, de radio r, a esa distancia de su centro. */
+		private void canto(VertexConsumer v, int i, float r, float lejos, float opaco) {
+			int e = i / (TRAMOS + 1);
+			this.punto(v, (e < 2 ? this.x0 + r : this.x1 - r) + HACIA_X[i] * lejos, (e == 0 || e == 3 ? this.y0 + r : this.y1 - r) + HACIA_Y[i] * lejos, opaco);
 		}
 
 		private void punto(VertexConsumer v, float x, float y, float opaco) {
-			float t = Math.clamp(this.derecha ? (x - this.x0) / (this.x1 - this.x0) : (y - this.y0) / (this.y1 - this.y0), 0, 1);
-			int c = ARGB.srgbLerp(t, this.desde, this.hasta);
-			v.addVertexWith2DPose(this.pose, x, y).setColor(ARGB.color(Math.round(ARGB.alpha(c) * opaco), c));
+			int c = this.desde == this.hasta ? this.desde : ARGB.srgbLerp(Math.clamp(this.derecha ? (x - this.x0) / (this.x1 - this.x0) : (y - this.y0) / (this.y1 - this.y0), 0, 1), this.desde, this.hasta);
+			v.addVertexWith2DPose(this.pose, x, y).setColor(opaco == 1 ? c : opaco == 0 ? c & 0xFFFFFF : ARGB.color(Math.round(ARGB.alpha(c) * opaco), c));
 		}
 
 		@Override
@@ -748,12 +778,23 @@ final class Pintor {
 		public TextureSetup textureSetup() {
 			return TextureSetup.noTexture();
 		}
+	}
+
+	/** Varias formas seguidas. */
+	private record Formas(List<Forma> cuales, ScreenRectangle scissorArea, ScreenRectangle bounds) implements GuiElementRenderState {
+		@Override
+		public void buildVertices(VertexConsumer v) {
+			this.cuales.forEach(f -> f.buildVertices(v));
+		}
 
 		@Override
-		public ScreenRectangle bounds() {
-			int x = (int) Math.floor(this.x0 - 1), y = (int) Math.floor(this.y0 - 1);
-			ScreenRectangle todo = new ScreenRectangle(x, y, (int) Math.ceil(this.x1 + 1) - x, (int) Math.ceil(this.y1 + 1) - y).transformMaxBounds(this.pose);
-			return this.scissorArea == null ? todo : this.scissorArea.intersection(todo);
+		public RenderPipeline pipeline() {
+			return RenderPipelines.GUI;
+		}
+
+		@Override
+		public TextureSetup textureSetup() {
+			return TextureSetup.noTexture();
 		}
 	}
 }

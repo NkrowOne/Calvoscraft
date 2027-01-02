@@ -2,6 +2,7 @@
 // Cada herramienta guarda la suya en un cuadrado, con dos tercios de aire, y el juego las junta todas en una sola que se queda en la memoria
 // de la gráfica: llegó a medir 16384 x 8192 (512 MB). Aquí, al montar el .jar, se queda de cada imagen solo lo que algún modelo enseña, punto por punto,
 // y se corrigen las coordenadas del modelo. Las imágenes del repositorio no cambian.
+// Las que no se mueven van todas juntas, sin repetir nada, en páginas de 2032 x 2032 (textures/item/pagina): el juego las encaja sin dejar huecos.
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import groovy.transform.CompileStatic
@@ -14,9 +15,37 @@ class Compactar {
     static class Trozo {
         int x, y, w, h, nx, ny
         Trozo mismo
+        Pieza pieza
+        String huella
         boolean dentro(Trozo o) { o.x <= x && o.y <= y && o.x + o.w >= x + w && o.y + o.h >= y + h }
     }
 
+    /** Un trozo sin repetir, de cualquier imagen, y su sitio en las páginas. */
+    static class Pieza {
+        int w, h, pagina, x, y
+        int[] puntos
+    }
+
+    /** Una fila de piezas de alto parecido. */
+    static class Estante { int alto, ancho, pagina, y }
+
+    /** Una cara que pasa a una página. */
+    static class Cambio {
+        Map cara
+        String modelo
+        Pieza pieza
+        /** Lo que hay que sumar a los puntos de su imagen para estar en la pieza. */
+        int dx, dy
+        double w, h
+    }
+
+    /** El juego deja hasta ocho puntos de margen por cada lado (con el filtro anisótropo al máximo): así caben cuatro justas en 8192. */
+    static final int PAGINA = 2032, MIGA = 16
+
+    final Map<String, Pieza> piezas = new LinkedHashMap<>()
+    final List<Cambio> cambios = new ArrayList<>()
+    /** Las imágenes que se reparten por las páginas, y el cuadradito que las sustituye donde el modelo solo pide de qué color son sus migas. */
+    final Map<String, String> migas = new TreeMap<>()
     final File raiz
     final Map<String, Map> modelos = new TreeMap<>()
     final Map<String, File> archivos = new HashMap<>()
@@ -30,6 +59,11 @@ class Compactar {
     File imagen(String id) {
         String[] p = id.split(':', 2)
         new File(raiz, p[0] + '/textures/' + p[1] + '.png')
+    }
+
+    private File luz(String id) {
+        String[] p = id.split(':', 2)
+        new File(raiz, p[0] + '/rumbos/' + p[1] + '.bin')
     }
 
     void leer(File carpeta, String ruta, String espacio) {
@@ -126,9 +160,33 @@ class Compactar {
             for (Trozo t : orden) {
                 for (Trozo o : quedan) if (t.dentro(o)) { t.mismo = o; break }
                 if (t.mismo != null) continue
-                String huella = huella(puntos, w, h, fotogramas, t)
-                Trozo o = iguales.get(huella)
-                if (o != null) { t.mismo = o } else { iguales.put(huella, t); quedan.add(t) }
+                t.huella = huella(puntos, w, h, fotogramas, t)
+                Trozo o = iguales.get(t.huella)
+                if (o != null) { t.mismo = o } else { iguales.put(t.huella, t); quedan.add(t) }
+            }
+            // Las figuras sin escalones buscan su luz por el nombre de su imagen (cliente/Suaves.java): siguen en la suya.
+            if (anima == null && !luz(id).exists()) {
+                for (Trozo t : quedan) {
+                    t.pieza = piezas.computeIfAbsent(t.huella) {
+                        int[] p = new int[t.w * t.h]
+                        for (int j = 0; j < t.h; j++) System.arraycopy(puntos, (t.y + j) * w + t.x, p, j * t.w, t.w)
+                        new Pieza(w: t.w, h: t.h, puntos: p)
+                    }
+                }
+                for (int k = 0; k < deCara.size(); k++) {
+                    Trozo o = deCara[k]
+                    int dx = 0, dy = 0
+                    while (o.mismo != null) {
+                        if (!o.dentro(o.mismo)) { dx += o.mismo.x - o.x; dy += o.mismo.y - o.y }
+                        o = o.mismo
+                    }
+                    cambios.add(new Cambio(cara: (Map) lista[k][0], modelo: (String) lista[k][1], pieza: o.pieza, dx: dx - o.x, dy: dy - o.y, w: w, h: h))
+                }
+                migas.put(id, miga(quedan))
+                if (!f.delete()) throw new IOException('No se ha podido quitar ' + f)
+                antes += (long) w * h
+                cuantas++
+                return
             }
             int[] medida = colocar(quedan)
             if (medida[0] * medida[1] > w * h * 0.95) return
@@ -174,7 +232,107 @@ class Compactar {
             despues += (long) nw * nh
             cuantas++
         }
+        paginas(tocados)
         for (String id : tocados) archivos.get(id).setText(JsonOutput.toJson(modelos.get(id)), 'UTF-8')
+    }
+
+    /** Reparte las piezas por las páginas y corrige los modelos. */
+    private void paginas(Set<String> tocados) {
+        List<Pieza> orden = new ArrayList<>(piezas.values())
+        orden.sort { Pieza p, Pieza q -> Integer.compare(q.h, p.h) ?: Integer.compare(q.w, p.w) }
+        List<Estante> estantes = new ArrayList<>()
+        for (Pieza p : orden) {
+            int w = p.w + 2, h = p.h + 2
+            if (w > PAGINA || h > PAGINA) throw new IllegalStateException("Una cara de ${p.w} x ${p.h} puntos no cabe en una página de las esculturas")
+            Estante suyo = null
+            for (int i = Math.max(0, estantes.size() - 80); i < estantes.size(); i++) if (estantes[i].alto >= h && estantes[i].ancho + w <= PAGINA) { suyo = estantes[i]; break }
+            if (suyo == null) estantes.add(suyo = new Estante(alto: h))
+            p.x = suyo.ancho + 1
+            p.pagina = estantes.indexOf(suyo) // de momento, su estante
+            suyo.ancho += w
+        }
+        List<Integer> altos = new ArrayList<>()
+        for (Estante e : estantes) {
+            int n = 0
+            while (n < altos.size() && altos[n] + e.alto > PAGINA) n++
+            if (n == altos.size()) altos.add(0)
+            e.pagina = n
+            e.y = altos[n]
+            altos[n] = altos[n] + e.alto
+        }
+        for (Pieza p : orden) {
+            Estante e = estantes[p.pagina]
+            p.pagina = e.pagina
+            p.y = e.y + 1
+        }
+        File carpeta = new File(raiz, 'calvoscraft/textures/item/pagina')
+        carpeta.mkdirs()
+        for (int n = 0; n < altos.size(); n++) {
+            int[] todo = new int[PAGINA * altos[n]]
+            for (Pieza p : orden) if (p.pagina == n) {
+                // Un punto más alrededor, repitiendo el borde: la gráfica puede asomarse al redondear.
+                for (int j = -1; j <= p.h; j++) for (int i = -1; i <= p.w; i++) todo[(p.y + j) * PAGINA + p.x + i] = p.puntos[Math.max(0, Math.min(p.h - 1, j)) * p.w + Math.max(0, Math.min(p.w - 1, i))]
+            }
+            guardar(new File(carpeta, n + '.png'), PAGINA, altos[n], todo)
+            despues += (long) PAGINA * altos[n]
+        }
+        for (Cambio c : cambios) {
+            Map texturas = (Map) modelos.get(c.modelo).textures
+            String clave = 'pagina' + c.pieza.pagina
+            texturas.put(clave, 'calvoscraft:item/pagina/' + c.pieza.pagina)
+            List<Number> uv = (List<Number>) c.cara.uv
+            List<Object> otra = new ArrayList<>()
+            for (int n = 0; n < 4; n++) {
+                boolean ancho = n % 2 == 0
+                double p = uv[n].doubleValue() * (ancho ? c.w : c.h) / 16
+                if (Math.abs(p - Math.rint(p)) < 0.05) p = Math.rint(p)
+                p += ancho ? c.dx + c.pieza.x : c.dy + c.pieza.y
+                otra.add(new BigDecimal(p * 16 / (ancho ? PAGINA : altos[c.pieza.pagina])).setScale(7, java.math.RoundingMode.HALF_UP).stripTrailingZeros())
+            }
+            c.cara.uv = otra
+            c.cara.texture = '#' + clave
+            tocados.add(c.modelo)
+        }
+        modelos.each { String id, Map m ->
+            if (!(m.textures instanceof Map)) return
+            Map<String, Object> texturas = (Map<String, Object>) m.textures
+            for (String clave : new ArrayList<String>(texturas.keySet())) {
+                Object t = texturas.get(clave)
+                if (!(t instanceof String) || !migas.containsKey(entero((String) t))) continue
+                if (clave == 'particle') texturas.put(clave, migas.get(entero((String) t))) else texturas.remove(clave)
+                tocados.add(id)
+            }
+        }
+    }
+
+    /** Los puntos de las migas que suelta un objeto al romperse o al comerlo: un cuadradito de su parte más maciza. Los de color parecido comparten el mismo. */
+    private String miga(List<Trozo> trozos) {
+        int[] mejor = new int[0]
+        int macizos = -1
+        for (Trozo t : trozos.subList(0, Math.min(4, trozos.size()))) {
+            int[] q = new int[MIGA * MIGA]
+            int n = 0, x0 = Math.max(0, (int) ((t.w - MIGA) / 2)), y0 = Math.max(0, (int) ((t.h - MIGA) / 2))
+            for (int j = 0; j < MIGA; j++) for (int i = 0; i < MIGA; i++) {
+                int c = t.pieza.puntos[(y0 + j % Math.min(MIGA, t.h)) * t.w + x0 + i % Math.min(MIGA, t.w)]
+                q[j * MIGA + i] = c
+                if ((c >>> 24) > 127) n++
+            }
+            if (n > macizos) { macizos = n; mejor = q }
+        }
+        long rojo = 0, verde = 0, azul = 0
+        for (int c : mejor) if ((c >>> 24) > 127) { rojo += c >> 16 & 255; verde += c >> 8 & 255; azul += c & 255 }
+        int n = Math.max(1, macizos)
+        String nombre = "calvoscraft:item/pagina/miga_${rojo.intdiv(n) >> 5}${verde.intdiv(n) >> 5}${azul.intdiv(n) >> 5}"
+        File f = imagen(nombre)
+        f.parentFile.mkdirs()
+        if (!f.exists()) { guardar(f, MIGA, MIGA, mejor); despues += MIGA * MIGA }
+        nombre
+    }
+
+    private static void guardar(File f, int w, int h, int[] puntos) {
+        BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
+        im.setRGB(0, 0, w, h, puntos, 0, w)
+        ImageIO.write(im, 'png', f)
     }
 
     static int abajo(double v) { Math.abs(v - Math.rint(v)) < 0.05 ? (int) Math.rint(v) : (int) Math.floor(v) }

@@ -684,9 +684,9 @@ def bedrock():
 CARAS = 3500
 GRANDES = {"noria/rueda.json"}
 #: Millones de puntos que se ven en nuestras esculturas: cuándo avisar y cuándo parar. Con más, el juego pasa de 256 a 512 MB en la gráfica.
-#: Aquí se cuentan de menos: 44,8 son 54,8 en el juego, que da el salto con unos 62, o con unos 56 si se usa el filtro anisótropo al máximo.
+#: Aquí se cuentan de menos: 49,3 son 56,1 en el juego, con el paquete del servidor puesto. El salto llega con unos 63 (55 contados aquí), o con unos 60 (52) si se usa el filtro anisótropo al máximo.
 #: Es un presupuesto común: lo gastan a la vez el casino, los juguetes, la sala de fiestas y los aspectos.
-PUNTOS = (47, 50)
+PUNTOS = (52, 54)
 #: Una imagen de bloque que no sea múltiplo de 16 cambia cómo se ven de lejos todos los bloques. Esta se queda así por decisión del dueño.
 RARAS = {"casa/textures/block/tvstaticblue.png"}
 
