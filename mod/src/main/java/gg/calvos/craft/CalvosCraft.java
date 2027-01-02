@@ -46,6 +46,7 @@ import gg.calvos.craft.juego.Cuentas;
 import gg.calvos.craft.juego.Central;
 import gg.calvos.craft.juego.Deshacer;
 import gg.calvos.craft.juego.Discord;
+import gg.calvos.craft.juego.Gestos;
 import gg.calvos.craft.juego.Recorrido;
 import gg.calvos.craft.juego.Vinculos;
 import gg.calvos.craft.juego.Economia;
@@ -64,6 +65,7 @@ import gg.calvos.craft.juego.Invitados;
 import gg.calvos.craft.juego.IvyChat;
 import gg.calvos.craft.juego.Juegos;
 import gg.calvos.craft.juego.Lista;
+import gg.calvos.craft.juego.Localizador;
 import gg.calvos.craft.juego.Lugares;
 import gg.calvos.craft.juego.Luz;
 import gg.calvos.craft.juego.MenuMusica;
@@ -280,6 +282,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Propio.registrar();
 		Taller.registrar();
 		Recorrido.registrar();
+		Gestos.registrar();
 		ServerLifecycleEvents.SERVER_STARTING.register(s -> {
 			servidor = s;
 			mundoNuevo = Parcelas.cargar(s);
@@ -372,6 +375,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 			Vistas.tick(s);
 			Lista.tick(s);
 			Amigos.tick(s);
+			Localizador.tick(s);
 			Lugares.tick(s);
 			TituloVisible.tick(s);
 			if (MUSICA) {
@@ -474,7 +478,7 @@ public final class CalvosCraft implements DedicatedServerModInitializer {
 		Vida.preparar(s.overworld());
 		Misiones.comprobar();
 		Inmobiliaria.reanudar();
-		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false", "players_sleeping_percentage 50"}) {
+		for (String regla : new String[] {"respawn_radius 0", "show_advancement_messages false", "players_sleeping_percentage 50", "locator_bar false"}) {
 			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(), "gamerule minecraft:" + regla);
 		}
 		Discord.ivy("✅ CalvosCraft está en marcha: `minecraft.calvos.gg`");

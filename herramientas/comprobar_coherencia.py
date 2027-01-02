@@ -20,6 +20,8 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+import tocar_bedrock
+
 RAIZ = Path(__file__).resolve().parent.parent
 JAVA = RAIZ / "mod/src/main/java/gg/calvos/craft"
 JUEGO = JAVA / "juego"
@@ -576,11 +578,23 @@ def sonidos():
                 if nombre.startswith("calvoscraft:") and not (isinstance(s, dict) and s.get("type") == "event") and not any(q.exists() for q in (carpeta / f"{resto}.ogg", RAIZ / "mod/sonidos" / f"{resto}.ogg.cifrado")):
                     fallo("Archivos", f"sounds.json, «{evento}»: falta {resto}.ogg, abierto o cifrado.")
     d = BEDROCK / "sounds/sound_definitions.json"
+    if d.exists():
+        # Al unir ramas, las dos listas se mezclan por separado: una vez se perdieron los del Centinela.
+        faltan = sorted({f"calvoscraft:{k}" for k in json.loads(lee(NUESTROS / "sounds.json"))} - set(json.loads(lee(d))["sound_definitions"]))
+        if faltan:
+            fallo("Archivos", f"sound_definitions.json: en Bedrock no suenan {', '.join(faltan[:6])}{'…' if len(faltan) > 6 else ''}. Repite el generador de esos sonidos.")
     for evento, q in json.loads(lee(d)).get("sound_definitions", {}).items() if d.exists() else ():
         for s in q.get("sounds", []):
             nombre = s if isinstance(s, str) else s["name"]
             if nombre.startswith("sounds/calvos") and not list(BEDROCK.glob(nombre + ".*")) and not (RAIZ / "mod/sonidos" / (nombre.split("/", 2)[-1] + ".ogg.cifrado")).exists():
                 aviso("Archivos", f"sound_definitions.json, «{evento}»: no encuentro {nombre}.")
+
+
+def marcas():
+    """Lo que enseña la barra de localización en Bedrock (juego/Localizador.java), menos los amigos, que llevan el punto de Minecraft."""
+    for n in re.findall(r'(?:TUMBA|DESTINO) = "(\w+)"', lee(JAVA / "juego/Localizador.java")):
+        if not (BEDROCK / f"textures/ui/calvoscraft/localizador/{n}.png").exists():
+            fallo("Archivos", f"Localizador.java, «{n}»: falta su dibujo para Bedrock. Repite herramientas/generar_marcas_bedrock.py.")
 
 
 def identificadores():
@@ -676,6 +690,16 @@ def bedrock():
     for c, f in piden.items():
         if c not in formas:
             fallo("Bedrock", f"{f}: no existe la forma {c}.")
+    gestos, codigo = lee(BEDROCK / "animations/gestos.animation.json"), [lee(f) for f in JAVA.rglob("*.java")]
+    suyos = {n for t in codigo for n in re.findall(r'Gestos\.hacer\(\w+, "(\w+)"\)', t)}
+    for n in sorted(suyos):
+        if f'"animation.calvoscraft.cuerpo.{n}"' not in gestos:
+            fallo("Bedrock", f"el gesto «{n}», que hace un jugador, no está en el paquete: ejecutar gestos_bedrock.py.")
+    if suyos and not any("GestosBedrock.cuerpo(" in t for t in codigo):
+        fallo("Bedrock", "los gestos que hace un jugador no se ven allí: falta GestosBedrock.cuerpo(j, cual) al final de ciudad/Gestos.hacer.")
+    # Cómo se toca cada instrumento sale de su modelo: si cambia y no se rehace, se mete en el cuerpo.
+    if tocar_bedrock.texto() != lee(BEDROCK / "animations/tocar.animation.json"):
+        fallo("Bedrock", "ha cambiado cómo se sujeta un instrumento: ejecutar tocar_bedrock.py.")
 
 
 # ---- Límites ----------------------------------------------------------------------------------------------------------
@@ -773,7 +797,7 @@ def main():
     if "--ramas" in sys.argv:
         choques(sys.argv[sys.argv.index("--ramas") + 1:])
         return
-    for prueba in (textos, cifras, cuentas, comandos, atajos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, identificadores, bedrock, limites):
+    for prueba in (textos, cifras, cuentas, comandos, atajos, menus, dibujo, indicaciones, restos, letras, modelos, sonidos, marcas, identificadores, bedrock, limites):
         prueba()
     if "--todo" in sys.argv:
         demas()

@@ -318,7 +318,7 @@ def placa(nombre, titulo, datos):
 
 def bedrock(senales):
     """Una sola entidad con todos los carteles: el servidor le dice a cada una qué cartel es, por su puesto en senales.json contando desde 1.
-    senales: (nombre, cartel, giro). El giro va en la forma, porque la entidad siempre mira al mismo lado."""
+    senales: (nombre, cartel, giro). El giro va en cada cubo, porque la entidad siempre mira al mismo lado y Bedrock no aplica el giro de un hueso si la entidad no tiene ninguna animación."""
     r = lambda v: round(v, 3) + 0.0
     formas, dibujos, alias = [], [], {}
     for nombre, s, giro in senales:
@@ -332,11 +332,12 @@ def bedrock(senales):
                 caras[{"north": "south", "south": "north", "east": "west", "west": "east"}.get(cara, cara)] = {"uv": [x, y], "uv_size": [w, h]}
             (x0, y0, z0), (x1, y1, z1) = c["a"], c["b"]
             cubo = {"origin": [r(x0), r(y0), r(-z1)], "size": [r(x1 - x0), r(y1 - y0), r(z1 - z0)], "uv": caras}
-            if c["giro"]:
-                cubo["pivot"], cubo["rotation"] = [0, 0, 0], [0, r(-c["giro"][1]), 0]
+            vuelta = (c["giro"][1] if c["giro"] else 0) + giro
+            if vuelta:
+                cubo["pivot"], cubo["rotation"] = [0, 0, 0], [0, r(-vuelta), 0]
             huesos.setdefault("legible" if c["luz"] else "cuerpo", []).append(cubo)
         forma = {"description": {"identifier": f"geometry.calvoscraft.senal.{nombre}", "texture_width": im.width, "texture_height": im.height, "visible_bounds_width": 6, "visible_bounds_height": 6, "visible_bounds_offset": [0, 2.5, 0]},
-                 "bones": [{"name": "todo", "pivot": [0, 0, 0], **({"rotation": [0, r(-giro), 0]} if giro else {})}] + [{"name": n, "parent": "todo", "pivot": [0, 0, 0], "cubes": q} for n, q in huesos.items()]}
+                 "bones": [{"name": "todo", "pivot": [0, 0, 0]}] + [{"name": n, "parent": "todo", "pivot": [0, 0, 0], "cubes": q} for n, q in huesos.items()]}
         # Los pilares son todos iguales y solo cambia el dibujo; los planos, al revés.
         igual = json.dumps([forma["bones"], im.size])
         if igual not in alias:

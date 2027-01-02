@@ -84,6 +84,12 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	private static final int CUARTO = 40, SIGUE = 4, LO_PIERDE = 20, LO_OBSERVA = 60;
 	private static final float INCLINA = 14;
 	private static final float APARATO = 0.55F;
+	/** En Bedrock, los puntos del borde no se ven: cada lado es un dibujo del paquete (borde(), en generar_bedrock.py). Lo pone la extensión de Geyser. */
+	public interface Muros {
+		void poner(UUID jugador, String cual, double x, double y, double z);
+	}
+
+	public static volatile Muros muros;
 	private static final DustParticleOptions LINEA = new DustParticleOptions(0x5AB4FF, 1.6F);
 	/** A qué distancia recibe el Centinela a quien se acerca, desde cuál lo vigila y a partir de cuál lo da por ido, cuánto tarda en poder sonar otra vez y cuánto mira a los de la base, con el momento en que asiente. */
 	private static final double CERCA = 6, LEJOS = 10;
@@ -922,6 +928,14 @@ public final class PiezaBase extends Block implements PolymerBlock, BlockWithEle
 	/** Una valla de luz de 48 × 48 a la altura de quien la mira. Solo la ve él. */
 	private static void borde(ServerPlayer j, int x, int z) {
 		int lado = 48;
+		if (Bedrock.es(j) && muros != null) {
+			double medio = lado / 2.0, alto = j.getY() + 1.6;
+			muros.poner(j.getUUID(), "calvoscraft:borde_x", x + medio, alto, z);
+			muros.poner(j.getUUID(), "calvoscraft:borde_x", x + medio, alto, z + lado);
+			muros.poner(j.getUUID(), "calvoscraft:borde_z", x, alto, z + medio);
+			muros.poner(j.getUUID(), "calvoscraft:borde_z", x + lado, alto, z + medio);
+			return;
+		}
 		for (int i = 0; i <= lado; i += 2) {
 			for (double alto : new double[] {0.3, 1.5}) {
 				punto(j, x + i, alto, z);

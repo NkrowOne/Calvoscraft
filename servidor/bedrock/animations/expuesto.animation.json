@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","animations":{"animation.calvoscraft.expuesto.postura":{"loop":true,"bones":{"gorro":{"rotation":[0,"q.property('calvoscraft:giro')",0]},"x":{"scale":"q.property('calvoscraft:escala')"},"z":{"rotation":[0,0,"-q.property('calvoscraft:vuelta')"]}}}}}

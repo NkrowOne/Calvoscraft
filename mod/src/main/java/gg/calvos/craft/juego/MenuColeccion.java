@@ -8,14 +8,17 @@ import gg.calvos.craft.juego.Coleccion.Apartado;
 import gg.calvos.craft.juego.Coleccion.Estado;
 import gg.calvos.craft.juego.Coleccion.Grupo;
 import gg.calvos.craft.juego.Coleccion.Pieza;
+import gg.calvos.craft.red.VestidorPayload;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 
@@ -32,6 +35,10 @@ final class MenuColeccion extends Compras {
 	/** Lo que puede medir un texto en la ficha sin tocar su borde. */
 	private static final int HUECO = 98;
 	private static final int PESTANAS = 3;
+	/** Las que caben en Bedrock. */
+	private static final int SOLAPAS = 6;
+	private static final Pattern CUANTOS = Pattern.compile("\\d+ de \\d+");
+	private static final String[] GRADOS = {"I", "II", "III", "IV", "V"};
 
 	/** Por dónde se abrió, o null si fue por el principio. */
 	private final Apartado desde;
@@ -143,12 +150,62 @@ final class MenuColeccion extends Compras {
 			return this.pieza.que();
 		}
 		Map<String, Boolean> m = Coleccion.todas(this.jugador);
-		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado.";
+		return (this.tactil ? "Has reunido " + m.values().stream().filter(x -> x).count() + " de " + m.size() + ". " : "") + "Elige un apartado." + (this.tactil ? efectos(this.jugador) : "");
 	}
 
+	/** En Bedrock, cada apartado es como una tienda: sus grupos, arriba; las piezas, y a un lado, la elegida, con su botón. */
 	@Override
-	protected String retrato() {
-		return this.apartado == Apartado.AURAS ? "ui/calvos/aura/foto_" + this.pieza.clave() : null;
+	protected Aspecto aspecto(String frase) {
+		if (!this.tactil || this.apartado == null) {
+			return null;
+		}
+		Aspecto a = Aspecto.taquilla(this.jugador, this.apartado.name().toLowerCase(Locale.ROOT), this.apartado.nombre, frase.equals(this.pieza.que()) ? "Tienes " + cuenta(this.piezas(this.apartado)) + "." : frase);
+		int desde = Math.clamp(this.grupo - 1, 0, Math.max(0, this.grupos.size() - SOLAPAS));
+		for (int g = desde; this.grupos.size() > 1 && g < Math.min(this.grupos.size(), desde + SOLAPAS); g++) {
+			int cual = g;
+			a.pestana(this.grupos.get(g).nombre(), g == this.grupo, () -> this.ver(cual));
+		}
+		for (Pieza p : this.visibles()) {
+			int precio = p.accion().precio();
+			boolean titulo = p.clave().startsWith("titulo/") || p.clave().equals(VestidorPayload.RANGO);
+			List<Component> que = new ArrayList<>();
+			if (titulo) { // Como sale en el chat.
+				que.add(Component.literal(p.nombre() + " ").withColor(p.color()).append(Component.literal(this.jugador.getGameProfile().name() + ": ¡Hola!").withColor(CLARO)));
+			}
+			que.add(Texto.de("&7" + p.que()));
+			if (precio == 0) {
+				que.add(Texto.de((p.suya() ? "&a" : "&e") + p.pie()));
+			}
+			var icono = icono(p.icono(), p.nombre());
+			Formularios.dibujo(icono, p.clave());
+			boolean vende = precio > 0 && !p.suya();
+			a.articulo(
+				vende ? precio <= this.saldo() ? 'a' : 'r' : p.suya() ? 't' : 'x', vende ? a.cuesta(precio) : p.estado() == Estado.EN_USO ? "En uso" : p.suya() ? "Tuyo" : pendiente(p.pie().replace("¤", "")),
+				p.nombre(), Formularios.imagen(this.jugador, icono), this.apartado == Apartado.AURAS ? "ui/calvos/aura/foto_" + p.clave() : null, que, List.of(this.toque(p)), p == this.pieza
+			);
+		}
+		return a;
+	}
+
+	/** En qué punto está, en lo que mide la etiqueta de un artículo. */
+	private static String pendiente(String pie) {
+		return pie.length() <= 12 ? pie : CUANTOS.matcher(pie).lookingAt() ? CUANTOS.matcher(pie).results().findFirst().orElseThrow().group() : "Pendiente";
+	}
+
+	/** El botón de una pieza. El juego enseña su ficha sin avisar: la elegida, aquí, puede ser otra. */
+	private Aspecto.Toque toque(Pieza p) {
+		Accion a = p.accion();
+		boolean falta = a.precio() > this.saldo(), nada = a.hacer() == null && a.irse() == null;
+		String texto = p == this.pieza ? this.orden().texto() : falta ? leFaltan(this.jugador, a.precio()) : a.texto();
+		Aspecto.Papel papel = nada || falta ? Aspecto.Papel.GRIS : a.irse() != null || p.estado() == Estado.EN_USO ? Aspecto.Papel.AZUL : p == this.pieza && this.seguro ? Aspecto.Papel.VERDE : Aspecto.Papel.ORO;
+		return new Aspecto.Toque(papel, texto, () -> {
+			if (!p.clave().equals(this.elegida)) {
+				this.elegida = p.clave();
+				this.seguro = false;
+				this.leer();
+			}
+			this.orden().accion().run();
+		});
 	}
 
 	private Orden orden() {
@@ -454,6 +511,16 @@ final class MenuColeccion extends Compras {
 			t.append(LAMINA.en(LAMINA.datos.getAsJsonArray("barra").get(MenuPerfil.parte(van, todos)).getAsJsonArray().get(i).getAsString(), 12 + 38 * i, 38, CLARO));
 		}
 		t.append(LAMINA.escribir("coleccion_suma1", 6.6, 12, izquierda, ORO)).append(LAMINA.escribir("coleccion_suma1", 6.6, 164 - LAMINA.ancho(derecha, 6.6), derecha, CLARO));
+	}
+
+	/** «Ahora: Velocidad II, 3 min», que en Java se lee en el inventario. */
+	private static String efectos(ServerPlayer j) {
+		List<String> l = j.getActiveEffects().stream().filter(MobEffectInstance::showIcon).sorted().map(e -> {
+			String grado = e.getAmplifier() > 0 && e.getAmplifier() < GRADOS.length ? " " + GRADOS[e.getAmplifier()] : "";
+			int s = e.getDuration() / 20;
+			return "&e" + Formularios.sinColor(Formularios.texto(j, e.getEffect().value().getDisplayName())) + grado + "&f" + (e.isInfiniteDuration() ? "" : s < 60 ? ", " + s + " s" : ", " + Math.round(s / 60F) + " min");
+		}).toList();
+		return l.isEmpty() ? "" : "\nEfectos: " + String.join("; ", l) + ".";
 	}
 
 	// --- Los botones --------------------------------------------------------------------------------------------

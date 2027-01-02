@@ -219,7 +219,12 @@ def piezas():
 
 def letras():
     """Los rótulos, en claro. Cada espacio de nombres está en un fichero del juego, y lo del paquete se le suma."""
-    g.BEDROCK.joinpath("ui/_global_variables.json").write_text(json.dumps({"$pocket_title_text_color": LETRA}) + "\n")
+    # Las letras de los botones que en serie son grises: aquí son azules (BOTONES), también los del menú de pausa.
+    boton = {f"$light_button_{como}_text_color": LETRA for como in ("default", "secondary_default", "secondary_hover", "secondary_pressed")}
+    g.BEDROCK.joinpath("ui/_global_variables.json").write_text(json.dumps({"$pocket_title_text_color": LETRA, **boton, "$light_button_locked_text_color": [0.55, 0.62, 0.75]}) + "\n")
+    # Estos dos rótulos van sobre una ventana clara del juego y usan el mismo color: se quedan en gris.
+    gris = {pieza: {"color": [0.3, 0.3, 0.3]} for pieza in ("modal_checkbox_button/header_description_stack_panel/buffer_panel/label", "form_fit_screen_with_title_and_close/panel_content/header/header_content")}
+    g.BEDROCK.joinpath("ui/popup_dialog.json").write_text(json.dumps({"namespace": "popup_dialog", **gris}) + "\n")
     for (espacio, fichero), rotulos in ROTULOS.items():
         ruta = g.BEDROCK / f"ui/{fichero}.json"
         ruta.write_text(json.dumps({"namespace": espacio, **{r: {"color": LETRA} for r in rotulos}}) + "\n")

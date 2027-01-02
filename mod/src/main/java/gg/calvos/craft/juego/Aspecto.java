@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
@@ -97,7 +98,7 @@ final class Aspecto {
 	// --- Las demás listas ---------------------------------------------------------------------------------------------
 
 	/** Lo que separa dos datos de una ficha, y el guion que lleva delante un precio: la moneda y su cifra no se pueden partir en dos líneas. */
-	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +- +(?=(?:§.)*[\uE000-\uF8FF])");
+	private static final Pattern RENGLON_NUEVO = Pattern.compile("§r§[7r] - | +(?:§.)*- +(?=(?:§.)*[\uE000-\uF8FF])"), GUION = Pattern.compile(" (?:§.)*- ");
 	private static final Pattern SALDO_DETRAS = Pattern.compile("(?:§.)* +[-·] +(?:§.)*\\P{L}+$"), LINEA_DE_SALDO = Pattern.compile("(?m)^(?:§.)*(?:Tus m|M)onedas:.*\\R?"), EN_BLANCO = Pattern.compile("\\n(?:(?:§.)*\\n)+");
 	/** Las letras que caben en un renglón de la lista, en qué mide cada renglón y cada botón, lo que se ve sin desplazarla y los renglones que dejan entera la primera fila de fichas. */
 	private static final int RENGLON = 50, RENGLON_FICHA = 21, ANCHO = 80, ALTO = 11, ALTO_BOTON = 40, A_LA_VISTA = 195, EN_CORTO = 102, LARGO = 4, SOBRE_FICHAS = 12;
@@ -185,7 +186,7 @@ final class Aspecto {
 
 	/** Dos datos que no caben en el mismo renglón de una tarjeta van cada uno en el suyo, sin el guion que los separa. */
 	private static String enRenglones(String texto) {
-		return RENGLON_NUEVO.matcher(texto).replaceAll("\n§r").lines().map(l -> Formularios.sinColor(l).length() > RENGLON_FICHA ? l.replace(" - ", "\n§r") : l).collect(Collectors.joining("\n"));
+		return RENGLON_NUEVO.matcher(texto).replaceAll("\n§r").lines().map(l -> Formularios.sinColor(l).length() > RENGLON_FICHA ? GUION.matcher(l).replaceAll("\n§r") : l).collect(Collectors.joining("\n"));
 	}
 
 	/** El dibujo de una figura de {@link Titulos}, para una tarjeta. */
@@ -218,9 +219,32 @@ final class Aspecto {
 		return AvisosBedrock.campo(cuanto - (int) texto.chars().filter(c -> c == '%').count(), texto, detras);
 	}
 
-	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio y el precio. */
+	/** Lo que va delante de lo que se lee en un botón: su papel, si lleva precio, si es el que se acaba de tocar y el precio. */
 	private static String campos(char papel, String precio) {
-		return papel + (precio.isEmpty() ? "." : "|") + campo(CIFRA, precio, true);
+		return papel + (precio.isEmpty() ? "." : "|") + SIN_FOCO + campo(CIFRA, precio, true);
+	}
+
+	// --- El botón que se acaba de tocar: ver Formularios.conFoco ------------------------------------------------------
+
+	/** Dónde va en los campos, lo que lleva y, en las listas que solo tienen texto, lo que se añade al final, que no se ve: TOCADO, en herramientas/ventanas_bedrock.py. */
+	private static final int FOCO = 2;
+	private static final char SIN_FOCO = 'n', CON_FOCO = 't';
+	private static final String TOCADO = "§k§r";
+	private static final Set<String> SOLO_TEXTO = Set.of("listas", "cortas", "partes");
+
+	/** El botón que en la ventana nueva queda donde estaba ese. En una tienda, la ficha que se ve al abrir es la del artículo que se tenía elegido. */
+	static int mismoSitio(String titulo, int cual) {
+		int puesto = cual - PESTANAS, de = 2 + ACCIONES;
+		return titulo.startsWith("tienda:") && puesto >= de && puesto % de >= 2 ? PESTANAS + puesto % de : cual;
+	}
+
+	/** El mismo botón, marcado, o null si no conviene: en una lista que ha cambiado, o que vuelve a empezar por arriba, en ese puesto puede haber otra cosa. @param igual si dice lo mismo que el que se tocó */
+	static Boton conFoco(String titulo, int cual, Boton b, boolean igual) {
+		boolean suelta = SOLO_TEXTO.contains(titulo.substring(0, titulo.indexOf(':'))) && !b.texto().startsWith("~");
+		if (b == VACIO || (suelta || titulo.startsWith("fichas:")) && !igual) {
+			return null;
+		}
+		return new Boton(suelta ? b.texto() + TOCADO : b.texto().substring(0, FOCO) + CON_FOCO + b.texto().substring(FOCO + 1), b.imagen(), b.accion());
 	}
 
 	Aspecto pestana(String nombre, boolean esta, Runnable abrir) {
@@ -237,15 +261,26 @@ final class Aspecto {
 	 * @param primero si es el que sale al abrir
 	 */
 	Aspecto articulo(ItemStack ver, String nombre, int precio, String estado, boolean puede, List<Component> que, List<Toque> toques, boolean primero) {
-		return this.articulo(estado != null ? puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? Texto.numero(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
+		return this.articulo(estado != null ? estado.isEmpty() ? 'i' : puede ? 't' : 'x' : precio <= 0 ? 'i' : puede ? 'a' : 'r', estado != null ? estado : precio > 0 ? this.cuesta(precio) : "", nombre, Formularios.imagen(this.j, ver), que, toques, primero);
+	}
+
+	/** Un precio, con la moneda en blanco para que no tome el color de la cifra. */
+	String cuesta(int precio) {
+		String t = this.liso("¤" + Texto.numero(precio));
+		return Character.isDigit(t.charAt(0)) ? Texto.numero(precio) : "§f" + t.charAt(0) + "§r " + Texto.numero(precio);
 	}
 
 	/** Un artículo con lo que lleve debajo ya escrito. @param papel «a», en oro; «r», en rojo; «t», en verde, o «x», apagado */
 	Aspecto articulo(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques, boolean primero) {
+		return this.articulo(papel, debajo, nombre, imagen, null, que, toques, primero);
+	}
+
+	/** @param foto lo que se ve en grande en su ficha en lugar del dibujo, o null */
+	Aspecto articulo(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques, boolean primero) {
 		if (this.puestos.size() >= ARTICULOS * (2 + ACCIONES)) {
 			return this;
 		}
-		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, que, toques);
+		List<Boton> l = this.ficha(papel, debajo, nombre, imagen, foto, que, toques);
 		this.puestos.addAll(l);
 		if (primero || this.entrada == null) {
 			this.entrada = l;
@@ -255,7 +290,7 @@ final class Aspecto {
 
 	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
 	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
-		this.entrada = this.ficha('i', "", nombre, imagen, que, toques);
+		this.entrada = this.ficha('i', "", nombre, imagen, null, que, toques);
 		return this;
 	}
 
@@ -272,13 +307,13 @@ final class Aspecto {
 		return this;
 	}
 
-	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, List<Component> que, List<Toque> toques) {
+	private List<Boton> ficha(char papel, String debajo, String nombre, String imagen, String foto, List<Component> que, List<Toque> toques) {
 		StringBuilder texto = new StringBuilder();
 		que.forEach(c -> texto.append(texto.isEmpty() ? "" : "\n").append(Formularios.texto(this.j, c).replace("§7", "§r")));
 		List<Boton> l = new ArrayList<>(List.of(
 			boton(papel, debajo, this.liso(nombre), imagen, () -> {
 			}),
-			boton('a', "", texto.isEmpty() ? " " : texto.toString(), null, () -> {
+			boton('a', "", texto.isEmpty() ? " " : texto.toString(), foto, () -> {
 			})
 		));
 		for (int n = 0; n < ACCIONES; n++) {
@@ -400,7 +435,7 @@ final class Aspecto {
 		// Las cifras van pegadas a la derecha, menos en el progreso, que están bajo la barra (y no pueden empezar por una cifra, o Bedrock no las escribe); el texto de un botón, en medio.
 		String cuenta = c.como == '|' && this.reparto == 'p' ? campo(CUENTA, "§r" + c.cuenta, false) : c.como == '|' || c.como == 'c' ? campo(CUENTA, c.cuenta, true) : centrado(CUENTA, c.cuenta);
 		String texto = (c.foto.isEmpty() ? "." : "|") + campo(FOTO, c.foto, false) + campo(NOMBRE, this.liso(c.nombre), false) + cuenta + this.leer(c.detalle);
-		this.puestos.add(new Boton("" + c.papel + c.como + campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
+		this.puestos.add(new Boton("" + c.papel + c.como + SIN_FOCO + campo(CIFRA, c.precio, true) + texto, c.imagen, c.accion));
 		return this;
 	}
 

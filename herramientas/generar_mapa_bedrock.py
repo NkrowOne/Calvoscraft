@@ -126,9 +126,12 @@ def interfaz():
             {"placa": {"type": "image", "texture": "textures/ui/calvos/mapa_texto", "size": ["100%c + 14px", 14], "bindings": [vista("calvos_texto", cargado)], "controls": [
                 {"texto": {"type": "label", "text": "#text", "color": BLANCO, "layer": 1, "shadow": False, "bindings": [vista("calvos_texto", "#player_position_text", "#text")]}}]}}]},
         # El mapa va en la esquina, por encima de donde empieza el chat. En la ciudad, el sitio de las coordenadas queda vacío y baja el chat hasta debajo del mapa.
-        "root_panel": {"modifications": [{"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}},
+        "root_panel": {"modifications": [
+            # Delante de lo del juego: una pieza suya no encuentra un dato que se crea después de ella.
+            {"array_name": "controls", "operation": "insert_front", "value": [{"calvos_teclas_dato@hud.calvos_teclas_dato": {}}]},
+            {"array_name": "controls", "operation": "insert_back", "value": [{"calvos_esquina@hud.calvos_esquina": {}},
             {"calvos_aviso_dato@hud.calvos_aviso_dato": {}}, {"calvos_avisos@hud.calvos_avisos": {}},
-            {"calvos_teclas_dato@hud.calvos_teclas_dato": {}}, {"calvos_teclas@hud.calvos_teclas": {}},
+            {"calvos_teclas@hud.calvos_teclas": {}},
             {"calvos_partida": {"type": "panel", "size": [0, 0], "bindings": [global_("#player_position_visible", binding_name_override="#coordenadas")]}}]}]},
         # Lo que llega por ese canal son datos (generar_avisos_bedrock.py): sin esto, el juego lo escribiría encima de la barra de objetos.
         "root_panel/hud_tip_text_factory": {"ignored": True},
@@ -150,7 +153,9 @@ def interfaz():
                             "name": "chat_item_factory", "max_children_size": 50, "control_ids": {"chat_item": "chat_item@hud.chat_grid_item"}}}}]}}]}},
                 {"rotulo": {"type": "panel", "size": [1, generar_rotulo_bedrock.OCUPA - generar_rotulo_bedrock.ALZA], "bindings": [vista("calvos_partida", "(not #coordenadas)")]}},
                 {"objetos": {"type": "panel", "size": [1, generar_rotulo_bedrock.ALZA]}}]}}]},
-        "number_of_days_played": {"type": "panel", "size": [0, 0], "visible": False, "controls": [], "bindings": []},
+        "number_of_days_played": {"size": [0, 0], "visible": False, "controls": [], "bindings": []},
+        # El muñeco que enseña lo que lleva uno puesto: cae debajo del mapa y de los menús, y por los bordes asomaba lo que tenía en la mano.
+        "hud_player_renderer": {"visible": False},
     }
 
 

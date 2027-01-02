@@ -93,6 +93,11 @@ public final class Amigos {
 		return ServerPlayNetworking.canSend(j, AmigosPayload.TYPE);
 	}
 
+	/** Dónde se ven los amigos: quien no lleva el modpack, en {@link Localizador}. */
+	static String donde(ServerPlayer j) {
+		return conMapa(j) ? "en el mapa" : "en la barra de localización";
+	}
+
 	/** Quien se oculta tampoco ve a los demás. */
 	static void ocultar(ServerPlayer j, boolean oculto) {
 		Parcelas.cambiar(j.getUUID(), c -> c.ocultoEnMapa = oculto);
@@ -317,7 +322,7 @@ public final class Amigos {
 			return "Ahora no se puede saber dónde está " + Parcelas.nombre(id);
 		}
 		ServerPlayer q = Amistades.conectado(id);
-		Seguimiento.sitio(j, Parcelas.nombre(id), q.level().dimension(), q.blockPosition());
+		Seguimiento.amigo(j, id, q);
 		return "Sigue la flecha hasta " + Parcelas.nombre(id);
 	}
 

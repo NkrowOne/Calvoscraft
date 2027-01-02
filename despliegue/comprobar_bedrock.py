@@ -22,12 +22,14 @@ def fallos(archivos):
     """archivos: lo que lleva el paquete, por su ruta. Devuelve una línea por cada fallo."""
     lee = lambda f: json.loads(archivos[f])
     png = lambda t: mide(archivos[f"{t}.png"]) if f"{t}.png" in archivos else None
-    mal, formas, huecos, pintores = set(), {}, {}, {}
+    mal, formas, huecos, girados, pintores = set(), {}, {}, set(), {}
     for f in archivos:
         if f.startswith("models/") and f.endswith(".json"):
             for g in lee(f).get("minecraft:geometry", []):
                 formas[g["description"]["identifier"]] = (g["description"].get("texture_width", 16), g["description"].get("texture_height", 16))
                 huecos[g["description"]["identifier"]] = str([g["description"].get(f"visible_bounds_{q}") for q in ("width", "height", "offset")])
+                if any(any(h.get("rotation", ())) for h in g.get("bones", ())):
+                    girados.add(g["description"]["identifier"])
         elif f.startswith("render_controllers/"):
             for nombre, q in lee(f)["render_controllers"].items():
                 pintores[nombre] = q
@@ -45,9 +47,16 @@ def fallos(archivos):
         d = next(v for k, v in lee(f).items() if k != "format_version")["description"]
         corto = lambda q: {k.lower(): v for k, v in d.get(q, {}).items()}
         geos, dibujos = corto("geometry"), corto("textures")
+        # Molang no lee un nombre que empieza por una cifra: lo que lo usa no se dibuja.
+        for q in ("geometry", "textures", "materials", "animations"):
+            mal |= {f"{d['identifier']}: en «{q}», «{k}» empieza por una cifra" for k in corto(q) if k[0].isdigit()}
+        mal |= {f"{d['identifier']}: «{k}» está vacío en «scripts»; el juego lo da por malo" for k, v in d.get("scripts", {}).items() if v == []}
         # El juego mide todas con el hueco de una sola: si alguna es mayor, desaparece teniéndola delante.
         if f.startswith("entity/") and len({huecos[g] for g in geos.values() if g in huecos}) > 1:
             mal.add(f"{d['identifier']}: sus formas tienen «visible_bounds» distintos; usa mismo_hueco() de generar_bedrock.py")
+        # Sin animaciones, el juego no aplica el giro de los huesos: los planos de la ciudad miraban todos al sur.
+        if f.startswith("entity/") and not d.get("scripts", {}).get("animate"):
+            mal |= {f"{d['identifier']}: {g} tiene huesos girados y la entidad no tiene animaciones; gira los cubos" for g in geos.values() if g in girados}
         for c in d["render_controllers"]:
             c = c if isinstance(c, str) else next(iter(c))
             if c == "controller.render.item_default" and not ("enchanted" in corto("materials") and "enchanted" in dibujos):

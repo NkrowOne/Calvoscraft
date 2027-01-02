@@ -76,18 +76,17 @@ final class CabezasGeyser implements TumbaBedrock.Cabezas {
 
 	@Override
 	public void quitar(UUID jugador, UUID cual) {
-		Map<UUID, Cabeza> suyas = this.puestas.get(jugador);
 		if (!(this.geyser.connectionByUuid(jugador) instanceof GeyserSession s)) {
 			this.puestas.remove(jugador);
 			return;
 		}
-		if (suyas != null) {
-			s.ensureInEventLoop(() -> {
-				Cabeza c = suyas.remove(cual);
-				if (c != null) {
-					c.despawnEntity();
-				}
-			});
-		}
+		// Se busca dentro, detrás de las que esperan turno: si no, una que se pone y se quita seguida se queda flotando.
+		s.ensureInEventLoop(() -> {
+			Cabeza c = this.puestas.getOrDefault(jugador, Map.of()).get(cual);
+			if (c != null) {
+				this.puestas.get(jugador).remove(cual);
+				c.despawnEntity();
+			}
+		});
 	}
 }

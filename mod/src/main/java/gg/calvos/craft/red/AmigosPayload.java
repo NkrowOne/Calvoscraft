@@ -20,6 +20,17 @@ public record AmigosPayload(List<Amigo> amigos) implements CustomPacketPayload {
 	public static final Type<AmigosPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(CalvosCraft.ID, "amigos"));
 	public static final StreamCodec<FriendlyByteBuf, AmigosPayload> STREAM_CODEC = StreamCodec.of(AmigosPayload::escribir, AmigosPayload::leer);
 
+	/** En el minimapa, sobre el mundo y en la barra de localización, ni los que están al lado ni los que están muy lejos, en bloques (pedido por el dueño el 2-1-2027). */
+	private static final int CERCA = 100, LEJOS = 1000;
+	/** Lo que hay que adentrarse para volver a salir: sin esto, la cara parpadearía al andar junto al límite. */
+	private static final int VUELVE_CERCA = 10, VUELVE_LEJOS = 50;
+
+	/** @param salia si se le veía antes, o null si acaba de aparecer */
+	public static boolean aMediaDistancia(double d, Boolean salia) {
+		boolean vuelve = salia != null && !salia;
+		return d > CERCA + (vuelve ? VUELVE_CERCA : 0) && d <= LEJOS - (vuelve ? VUELVE_LEJOS : 0);
+	}
+
 	private static void escribir(FriendlyByteBuf b, AmigosPayload p) {
 		b.writeVarInt(p.amigos.size());
 		for (Amigo a : p.amigos) {

@@ -192,8 +192,10 @@ def java():
     return salida
 
 
-def bedrock(primero):
-    """Las animaciones y el mando que elige cuál se hace, con «gesto»: dos números por gesto, para que empiece otra vez aunque se repita."""
+def bedrock(primero, sujeta=18):
+    """Las animaciones y el mando que elige cuál se hace, con «gesto»: dos números por gesto, para que empiece otra vez aunque se repita.
+
+    sujeta: los grados que tiene ya levantado el brazo derecho. Los que hace un jugador los saca de aquí gestos_bedrock.py."""
     animaciones, estados = {}, {"nada": {"transitions": []}}
     for i, (n, a) in enumerate(ADEMANES.items()):
         huesos = {h: {"rotation": {}, "position": {}} for h in ("rightArm", "leftArm", "head", "cintura", "raiz", "rightLeg", "leftLeg")}
@@ -205,7 +207,7 @@ def bedrock(primero):
             inclina = tr[0] + 28 * agachado
             giro = ra[0] + 360 * suave(a["vuelta"], t) if "vuelta" in a else ra[0]
             # Lo que lleva en la mano le tiene el brazo derecho algo levantado: ver «en_mano».
-            huesos["rightArm"]["rotation"][t] = [d[0] - inclina + 18 * peso if a.get("derecho") else -inclina, d[1], d[2]]
+            huesos["rightArm"]["rotation"][t] = [d[0] - inclina + sujeta * peso if a.get("derecho") else -inclina, d[1], d[2]]
             huesos["leftArm"]["rotation"][t] = [z[0] - inclina, z[1], z[2]]
             huesos["head"]["rotation"][t] = [c[0] - inclina, c[1], c[2]]
             huesos["cintura"]["rotation"][t] = [inclina, 0, 0]

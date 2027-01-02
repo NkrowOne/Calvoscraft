@@ -884,7 +884,7 @@ final class MenuMisiones {
 				this.poner(49, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, clave), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta)));
 				return;
 			}
-			this.boton(45, 9, 1, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, clave) + (suya ? EN_CURSO : ""), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta), ir.accion == null ? "" : "&7Haz clic: " + ir.texto.substring(0, 1).toLowerCase() + ir.texto.substring(1)), accion);
+			this.boton(45, 9, 1, icono(Items.WRITABLE_BOOK, "&6&l" + nombre(this.jugador, clave) + (suya && !this.tactil ? EN_CURSO : ""), "&f" + a.que + (a.cuenta.isEmpty() ? "" : ": &e" + a.cuenta), ir.accion == null ? "" : "&7Haz clic: " + ir.texto.substring(0, 1).toLowerCase() + ir.texto.substring(1)), accion);
 		}
 	}
 

@@ -7,6 +7,8 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -51,7 +53,27 @@ public final class Bedrock {
 		}
 	}
 
+	/** Desde qué se juega en Bedrock. Se manda por su número de orden: no cambiarlo. Los dibujos, en herramientas/aparatos_bedrock.py. */
+	public enum Aparato {
+		OTRO("bedrock"), MOVIL("bedrock_movil"), CONSOLA("bedrock_consola"), ORDENADOR("bedrock_ordenador");
+
+		public static final Aparato[] TODOS = values();
+		public final String dibujo;
+
+		Aparato(String dibujo) {
+			this.dibujo = dibujo;
+		}
+	}
+
+	/** Lo pone {@link gg.calvos.craft.red.ExtensionGeyser}: aquí no se puede nombrar a Geyser, que puede faltar. */
+	public static volatile Function<UUID, Aparato> aparatos = j -> Aparato.OTRO;
+
 	private Bedrock() {
+	}
+
+	/** Lo que dice su propio juego al entrar, o null si no es de Bedrock. */
+	public static Aparato aparato(ServerPlayer j) {
+		return es(j) ? aparatos.apply(j.getUUID()) : null;
 	}
 
 	/**

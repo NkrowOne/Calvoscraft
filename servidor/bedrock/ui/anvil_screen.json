@@ -1,1 +1,1 @@
-{"namespace": "anvil", "generic_label": {"color": [0.9, 0.94, 1.0]}, "anvil_panel/root_panel/common_panel": {"$dialog_background": "common.calvos_inventario_acero"}}
+{"namespace": "anvil", "generic_label": {"color": [0.9, 0.94, 1.0]}, "anvil_panel/root_panel/common_panel": {"$dialog_background": "common.calvos_inventario_acero"}, "title_label": {"offset": [-8, 3]}}

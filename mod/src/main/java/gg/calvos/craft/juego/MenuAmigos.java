@@ -36,11 +36,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Los amigos: las solicitudes que esperan respuesta, la lista y la ficha de cada uno. */
 final class MenuAmigos {
-	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo";
+	static final String TITULO = "Amigos", ANADIR = "Añadir un amigo", OTROS = "Jugadores en línea";
 	/** Se ha pulsado en la ventana de los amigos, o en la ficha de uno: se vuelve a ella. */
 	static final String LISTA = "lista", FICHA = "ficha";
 	private static final int POR_PAGINA = 9, SOLICITUDES = 9, ENVIADAS = 4;
-	/** A cuántos que están en línea y aún no son amigos enseña la ventana del modpack. */
+	/** A cuántos que están en línea y aún no son amigos se enseña. */
 	private static final int CERCA = 12;
 	/** Lo último que recibió la de cada uno: mientras está abierta, solo se manda lo que cambia. */
 	private static final Map<UUID, MisAmigosPayload> ENVIADO = new HashMap<>();
@@ -151,7 +151,7 @@ final class MenuAmigos {
 		}
 		String ventana = Objects.requireNonNullElse(ventana(c), LISTA);
 		Administracion.confirmar(
-			j, "¿Quitar a " + n + "?", "&fDejaréis de ser amigos y de veros en el mapa." + (Parcelas.permite(j.getUUID(), id) ? "\n&eSeguirá pudiendo construir contigo. &fPuedes retirarle el permiso en «" + Permisos.TITULO + "»." : ""),
+			j, "¿Quitar a " + n + "?", "&fDejaréis de ser amigos y de veros " + Amigos.donde(j) + "." + (Parcelas.permite(j.getUUID(), id) ? "\n&eSeguirá pudiendo construir contigo. &fPuedes retirarle el permiso en «" + Permisos.TITULO + "»." : ""),
 			"No, seguir siendo amigos", "&cSí, quitar", "/amigos quitar " + id + " " + LISTA + " confirmar", ventana.equals(FICHA) ? "/amigos ficha " + id : "/amigos"
 		);
 	}
@@ -196,6 +196,7 @@ final class MenuAmigos {
 		if (!enviadas.isEmpty()) {
 			botones.addAll(Ventanas.grupo("Sin respuesta", enviadas.stream().limit(ENVIADAS).map(id -> persona(id, "&7", "Le has enviado una solicitud")).toList()));
 		}
+		botones.addAll(Ventanas.grupo(OTROS, posibles(j).filter(id -> !recibidas.contains(id)).distinct().limit(CERCA).map(id -> persona(id, "&f", luce(id))).toList()));
 		otros.add(boton("writable_book", "&e" + Invitados.TITULO, "&7Ganáis un premio los dos", 220, orden(Invitados.ABRIR)));
 		otros.add(boton("oak_fence_gate", "&bPermisos", "&7Quién puede construir contigo", 220, orden(Permisos.ABRIR)));
 		if (!todos.isEmpty()) {
@@ -203,7 +204,7 @@ final class MenuAmigos {
 			otros.add(boton("filled_map", oculto ? "&fMostrarme" : "&fOcultarme", oculto ? "&7Tus amigos volverán a ver dónde estás" : "&7Tus amigos dejarán de ver dónde estás, y tú a ellos", 220, orden("/amigos mapa")));
 		}
 		botones.addAll(Ventanas.grupo("Más opciones", otros));
-		String explica = todos.isEmpty() && recibidas.isEmpty() ? "&fEnvía una solicitud a otro jugador. Cuando la acepte, os veréis en el mapa y podréis enviaros sitios."
+		String explica = todos.isEmpty() && recibidas.isEmpty() ? "&fEnvía una solicitud a otro jugador. Cuando la acepte, os veréis " + Amigos.donde(j) + " y podréis enviaros sitios."
 			: recibidas.isEmpty() ? "&fHaz clic en un amigo para ver qué podéis hacer." : recibidas.size() == 1 ? "&fTienes una solicitud por contestar." : "&fTienes " + recibidas.size() + " solicitudes por contestar.";
 		Ventanas.abrir(
 			j, Marca.poner(Texto.de("&l" + TITULO), paginas > 1 ? "v=1;pagina=" + esta + "/" + paginas + ";cuantos=" + todos.size() + " amigos" : "v=1"), true, DialogAction.CLOSE,
@@ -214,6 +215,13 @@ final class MenuAmigos {
 	private static ActionButton persona(UUID id, String color, String ayuda) {
 		String n = Parcelas.nombre(id);
 		return Ventanas.deJugador(n, color + n, "&7" + ayuda, Ventanas.CORTO, orden("/amigos ficha " + id));
+	}
+
+	/** «En línea» y su título o, si no lleva ninguno, su rango. Con el modpack, los dos están en la lista de la tecla Tab. */
+	private static String luce(UUID id) {
+		Caprichos.Capricho titulo = Caprichos.escrito(id);
+		String lleva = titulo != null ? titulo.nombre() : Rango.nombre(id);
+		return lleva == null ? "En línea" : "En línea · " + lleva;
 	}
 
 	/** Lo que se lee de quien no está: «Hace 3 horas». */
@@ -294,7 +302,7 @@ final class MenuAmigos {
 		String n = Parcelas.nombre(id), visto = amigo && !esta ? Amistades.visto(id) : null;
 		List<ActionButton> botones = new ArrayList<>(), juntos = new ArrayList<>(), suyos = new ArrayList<>(), amistad = new ArrayList<>();
 		if (recibida) {
-			botones.add(principal(boton("lime_dye", "&a&lAceptar la solicitud", "&7Os veréis en el mapa y podréis enviaros sitios", 220, orden("/amigos aceptar " + id + " " + FICHA))));
+			botones.add(principal(boton("lime_dye", "&a&lAceptar la solicitud", "&7Os veréis " + Amigos.donde(j) + " y podréis enviaros sitios", 220, orden("/amigos aceptar " + id + " " + FICHA))));
 			amistad.add(boton("barrier", "&cRechazar", "&7No recibirá ningún aviso", 220, orden("/amigos rechazar " + id + " " + LISTA)));
 		} else if (!amigo && !enviada) {
 			botones.add(principal(boton("writable_book", "&a&lEnviar una solicitud de amistad", null, 220, orden("/amigos añadir " + id + " " + FICHA))));
@@ -324,7 +332,7 @@ final class MenuAmigos {
 			}
 			suyos.add(boton("gold_ingot", "&f" + MenuEnvios.MONEDAS, "&7Elige la cantidad", 220, orden("/pagar " + id)));
 			boolean oculto = Amigos.escondido(j, id);
-			amistad.add(boton("filled_map", oculto ? "&fMostrarme en su mapa" : "&fOcultarme en su mapa", oculto ? "&7Volveréis a veros en el mapa" : "&7Dejaréis de veros en el mapa", 220, orden("/amigos esconder " + id + " " + FICHA)));
+			amistad.add(boton("filled_map", Amigos.conMapa(j) ? oculto ? "&fMostrarme en su mapa" : "&fOcultarme en su mapa" : oculto ? "&fMostrarle dónde estoy" : "&fOcultarle dónde estoy", (oculto ? "&7Volveréis a veros " : "&7Dejaréis de veros ") + Amigos.donde(j), 220, orden("/amigos esconder " + id + " " + FICHA)));
 			amistad.add(boton("barrier", "&cQuitar de mis amigos", "&7Requiere confirmación", 220, orden("/amigos quitar " + id + " " + FICHA)));
 		} else if (enviada) {
 			amistad.add(boton("barrier", "&cCancelar la solicitud", null, 220, orden("/amigos cancelar " + id + " " + LISTA)));
@@ -332,9 +340,21 @@ final class MenuAmigos {
 		botones.addAll(Ventanas.grupo("Juntos", juntos));
 		botones.addAll(Ventanas.grupo("Construir y visitar", suyos));
 		botones.addAll(Ventanas.grupo("Amistad", amistad));
-		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(
+		List<Cifra> datos = new ArrayList<>(List.of(
 			new Cifra("Jugador", n, true), visto == null ? new Cifra("Ahora", esta ? amigo ? Perfil.donde(j, id) : "En línea" : "Sin conexión") : new Cifra("Última vez", visto), new Cifra("Construye contigo", construye ? "Sí" : "No")
-		)));
+		));
+		Caprichos.Capricho titulo = Caprichos.escrito(id);
+		if (titulo != null) {
+			datos.add(new Cifra("Título", titulo.nombre()));
+		}
+		String rango = Rango.nombre(id), punto = Localizador.punto(j, id);
+		if (rango != null) {
+			datos.add(new Cifra("Rango", rango));
+		}
+		if (punto != null) {
+			datos.add(new Cifra("En tu barra de localización", punto));
+		}
+		List<DialogBody> cuerpo = new ArrayList<>(List.of(cifras(datos.toArray(Cifra[]::new))));
 		String nota = aviso != null ? "&e" + aviso : recibida ? "&fTe ha enviado una solicitud de amistad." : enviada ? "&fLe has enviado una solicitud de amistad. Falta su respuesta." : null;
 		if (nota != null) {
 			cuerpo.add(texto(nota));
