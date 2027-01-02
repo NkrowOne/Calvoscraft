@@ -50,17 +50,16 @@ final class Luces {
 		flota(p, letra, texto, cx - p.mide(letra, texto) / 2F, base, color, cuanto);
 	}
 
-	/** El nombre de lo que se toca y, debajo, una indicación. Detrás, un velo oscuro: se leen igual sobre la nieve que de noche. @param base la de la indicación */
+	/** El nombre de lo que se toca y, debajo, una indicación. @param base la de la indicación */
 	static void rotulo(Pintor p, String nombre, float ve, String dice, float veDice, float cx, float base) {
 		if (Math.max(ve, veDice) < .03F) {
 			return;
 		}
-		nombre = p.recortar("gruesa_26", nombre, p.ancho - 20);
-		dice = p.recortar("gruesa_15", dice, p.ancho - 20);
-		float ancho = Math.max(p.mide("gruesa_26", nombre) * ve, p.mide("gruesa_15", dice) * veDice);
-		p.velo(cx - ancho / 2 - 70, base - 42 - 26 * ve, ancho + 140, 74 + 28 * ve, opaco(VELO, .85F * Math.max(ve, veDice)));
-		centrado(p, "gruesa_26", nombre, cx, base - 21, BLANCO, ve);
-		centrado(p, "gruesa_15", dice, cx, base, BLANCO, veDice);
+		dice = p.recortar("fina_14", dice, p.ancho - 20);
+		float ancho = Math.max(p.mide("gruesa_18", nombre) * ve, p.mide("fina_14", dice) * veDice);
+		p.velo(cx - ancho / 2 - 60, base - 33 - 16 * ve, ancho + 120, 56 + 22 * ve, opaco(VELO, .5F * Math.max(ve, veDice)));
+		centrado(p, "gruesa_18", nombre, cx, base - 17, BLANCO, ve);
+		centrado(p, "fina_14", dice, cx, base, BLANCO, veDice);
 	}
 
 	/** Salta una mota. @param brio lo deprisa que sale; @param deriva lo que se la lleva hacia la derecha, los dos en unidades por segundo */

@@ -406,7 +406,7 @@ final class Mastil {
 		}
 		// Con la cámara de concierto, arriba: a lo lejos está quien toca.
 		arriba = acerca(arriba, Plano.deConcierto() ? 1 : 0, dt, 7);
-		float alto = y(0, .24F) * (1 - arriba) + .165F * p.alto * arriba;
+		float alto = y(0, .24F) * (1 - arriba) + .115F * p.alto * arriba;
 		Luces.rotulo(p, Solista.nombre(), titulo, dicho, pista, medio, fin ? linea - 16 : alto - 12);
 		if (Riff.anda()) {
 			Puntuacion.aviso(p, medio, alto - 24, ahora);
