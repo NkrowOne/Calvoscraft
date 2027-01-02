@@ -392,17 +392,8 @@ def vapor():
     return h.lista()
 
 
-def aro():
-    """Un círculo azul marino con el aro dorado: para lo que va al lado del emblema. 24 × 24."""
-    return medalla(None)
-
-
 def emblema():
     """El de CalvosCraft, en un círculo: la corona del logotipo sobre azul marino, con el aro dorado. 24 × 24."""
-    return medalla(Image.open(RES.parents[5] / "assets/calvoscraft-logo.png").convert("RGBA").crop(CORONA))
-
-
-def medalla(corona):
     lado, k = 24 * P, 6
     n = lado * k
     y, x = np.mgrid[0:n, 0:n] + 0.5
@@ -415,17 +406,18 @@ def medalla(corona):
     # Entre el aro y el fondo, un canto oscuro.
     c = np.where(((lejos >= 0.82) & (lejos < 0.865))[..., None], np.array((104, 58, 16)), c)
     im = Image.fromarray(np.dstack([c, np.where(lejos <= 0.985, 255, 0)]).round().astype("uint8"), "RGBA")
-    if corona:
-        w = round(n * 0.68)
-        corona = corona.resize((w, round(w * corona.height / corona.width)), Image.Resampling.LANCZOS)
-        im.alpha_composite(corona, ((n - w) // 2, round(n * 0.485 - corona.height / 2)))
+    logo = Image.open(RES.parents[5] / "assets/calvoscraft-logo.png").convert("RGBA")
+    corona = logo.crop(CORONA)
+    w = round(n * 0.68)
+    corona = corona.resize((w, round(w * corona.height / corona.width)), Image.Resampling.LANCZOS)
+    im.alpha_composite(corona, ((n - w) // 2, round(n * 0.485 - corona.height / 2)))
     return reducir(im, lado, lado)
 
 
 def main():
     for s in ESCALAS:
         casilla(s)
-    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor, emblema, aro):
+    for f in (flecha, flecha_hueco, flecha_abajo, llama, llama_hueco, libro, lupa, mas, equis, aviso, tablones, clavos, adorno, mochila, titulo, aura, marca, volver, deshacer, bocadillo, callado, bandera, cuenco, olla, olla_calor, vapor, emblema):
         guardar(f(), f.__name__)
     # La letra de los títulos, entre las dos que ya había.
     for e in TAMANOS:

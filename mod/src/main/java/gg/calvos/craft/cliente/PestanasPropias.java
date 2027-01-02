@@ -57,6 +57,12 @@ final class PestanasPropias {
 		return TODAS.contains(t);
 	}
 
+	/** De qué grupo es; null, si no es nuestra. */
+	static Grupo grupo(CreativeModeTab t) {
+		int n = TODAS.indexOf(t);
+		return n < 0 ? null : Grupo.values()[n];
+	}
+
 	/** La primera que tiene algo, o null. */
 	static CreativeModeTab primera() {
 		return TODAS.stream().filter(CreativeModeTab::shouldDisplay).findFirst().orElse(null);
