@@ -14,9 +14,13 @@ import gg.calvos.craft.ciudad.Vecinos;
 import gg.calvos.craft.red.AvisoPayload;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.MutableComponent;
@@ -29,6 +33,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,29 +50,42 @@ public final class Descubre {
 	private static final String SERIE = "lugar:";
 	private static final int A_LA_VISTA = 5 * 20;
 	private static final double DESNIVEL = 14;
+	/** Para los que hay que ver de cerca: la misma planta, hasta dónde puede tapar lo que los rodea (un mostrador, su propia peana) y cuánto puede desviar la vista quien no los busca. */
+	private static final double PLANTA = 3, BORDE = 1.5, DE_FRENTE = Math.cos(Math.toRadians(35));
+	/** El lugar que tenía delante cada uno en la comprobación anterior. Quien solo pasa corriendo no lo descubre. */
+	private static final Map<UUID, String> DELANTE = new HashMap<>();
 
 	/**
 	 * @param clave con la que se guarda: no debe cambiar; @param nombre con su artículo, «la armería»; @param rotulo como título, sin el artículo: hasta 19 letras, que es lo que cabe en la tarjeta dorada
 	 * @param donde en qué parte de la ciudad; @param dice qué se puede hacer allí, en una frase; @param radio a cuántos bloques se da por encontrado
 	 * @param sitio dónde está para ese jugador, o null si aún no existe. Sale siempre de los datos de la ciudad: si algo se mueve, la flecha lo sigue
+	 * @param cerca lo que hay que ver de cerca para darlo por encontrado: quien atiende la tienda, el cronómetro de la salida… Null si es tan grande que basta con acercarse
 	 */
-	private record Lugar(String clave, String nombre, String rotulo, String donde, String dice, String icono, double radio, Function<ServerPlayer, Vec3> sitio) {
+	private record Lugar(String clave, String nombre, String rotulo, String donde, String dice, String icono, double radio, Function<ServerPlayer, Vec3> sitio, Supplier<Vec3> cerca) {
+		private Lugar(String clave, String nombre, String rotulo, String donde, String dice, String icono, double radio, Function<ServerPlayer, Vec3> sitio) {
+			this(clave, nombre, rotulo, donde, dice, icono, radio, sitio, null);
+		}
+
+		/** Uno de los que hay que ver de cerca, a su altura y sin nada en medio. */
+		private static Lugar visto(String clave, String nombre, String rotulo, String donde, String dice, String icono, double radio, Supplier<Vec3> cerca) {
+			return new Lugar(clave, nombre, rotulo, donde, dice, icono, radio, j -> cerca.get(), cerca);
+		}
 	}
 
 	private static final List<Lugar> FIJOS = List.of(
 		new Lugar("calvomatica", "la Calvomática", "Calvomática", "En la plaza", "Haz clic en ella y cambia tus monedas por premios.", "calvoscraft:premio_tirada", 7, j -> enPlano("calvomatica")),
-		new Lugar("mercado", "el Mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, j -> atiende("mercado")),
-		new Lugar("armeria", "la Armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, j -> atiende("armeria")),
-		new Lugar(MenuTaller.CLAVE, "el Taller", "Taller", "En el centro", "Acude para reparar, mejorar o grabar tu equipo.", "anvil", 5, j -> atiende(MenuTaller.CLAVE)),
-		new Lugar(Sastreria.CLAVE, "la Sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, j -> atiende(Sastreria.CLAVE)),
-		new Lugar(Bazar.CLAVE, "el Bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, j -> atiende(Bazar.CLAVE)),
-		new Lugar(Instrumentos.CLAVE, "Musicalvos", "Musicalvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, j -> atiende(Instrumentos.CLAVE)),
-		new Lugar(Comida.CLAVE, "Pizza Calva", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, j -> atiende(Comida.CLAVE)),
-		new Lugar("inmobiliaria", "la Inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, j -> atiende("inmobiliaria")),
-		new Lugar(Paqueteria.CLAVE, "la Paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, j -> atiende(Paqueteria.CLAVE)),
-		new Lugar("podio", "el podio del torneo", "Podio", "En la plaza", "Gana el torneo del viernes y tu figura ocupará su lugar.", "gold_ingot", 5, j -> Recompensas.delTorneo() == null ? null : Campeon.donde()),
+		Lugar.visto("mercado", "el Mercado", "Mercado", "En la plaza", "Compra y vende con Candela y con otros jugadores.", "emerald", 5, () -> atiende("mercado")),
+		Lugar.visto("armeria", "la Armería", "Armería", "En el centro", "Armas, kits y, con Fausto, armas especiales.", "iron_sword", 5, () -> atiende("armeria")),
+		Lugar.visto(MenuTaller.CLAVE, "el Taller", "Taller", "En el centro", "Acude para reparar, mejorar o grabar tu equipo.", "anvil", 5, () -> atiende(MenuTaller.CLAVE)),
+		Lugar.visto(Sastreria.CLAVE, "la Sastrería", "Sastrería", "En el centro", "La abuela Pura vende mochilas en tres estilos.", "brown_bundle", 5, () -> atiende(Sastreria.CLAVE)),
+		Lugar.visto(Bazar.CLAVE, "el Bazar", "Bazar", "En el centro", "Gus vende juguetes y objetos raros.", "calvoscraft:arma/lampara", 5, () -> atiende(Bazar.CLAVE)),
+		Lugar.visto(Instrumentos.CLAVE, "Musicalvos", "Musicalvos", "En el centro", "Prueba y compra instrumentos con Lola.", "calvoscraft:arma/electrica", 5, () -> atiende(Instrumentos.CLAVE)),
+		Lugar.visto(Comida.CLAVE, "Pizza Calva", "Pizza Calva", "En el centro", "Vito vende pizzas, platos calientes y dulces.", "calvoscraft:arma/pizza", 5, () -> atiende(Comida.CLAVE)),
+		Lugar.visto("inmobiliaria", "la Inmobiliaria", "Inmobiliaria", "En la plaza", "Compra parcelas a otros jugadores o vende la tuya.", "oak_door", 5, () -> atiende("inmobiliaria")),
+		Lugar.visto(Paqueteria.CLAVE, "la Paquetería", "Paquetería", "En la plaza", "Deja objetos a otros jugadores y recoge los tuyos.", "chest", 5, () -> atiende(Paqueteria.CLAVE)),
+		new Lugar("podio", "el podio del torneo", "Podio", "En la plaza", "Gana el torneo del viernes y tu figura ocupará su lugar.", "gold_ingot", 4, j -> Recompensas.delTorneo() == null ? null : Campeon.donde(), Campeon::donde),
 		new Lugar("noria", "la noria", "Noria", "En el Barrio Oeste", "Haz clic derecho en el andén para subir.", "lantern", 5, j -> Lugares.cerca(j, "NORIA")),
-		new Lugar("poste", "el poste de viaje", "Poste", "En la plaza", "Tócalo y elige a qué parte de la ciudad quieres ir.", "end_portal_frame", 4, j -> poste("plaza")),
+		new Lugar("poste", "el poste de viaje", "Poste", "En la plaza", "Tócalo y elige a qué parte de la ciudad quieres ir.", "end_portal_frame", 4, j -> poste("plaza"), () -> punto(dePoste("plaza"))),
 		new Lugar("cerezo", "el Gran Cerezo", "Gran Cerezo", "En el Barrio Norte", "Desde su poste de viaje puedes volver a la plaza.", "cherry_sapling", 6, j -> poste("cerezo")),
 		new Lugar("auditorio", "el Auditorio", "Auditorio", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "jukebox", 6, j -> poste("auditorio")),
 		new Lugar("invernadero", "el Invernadero", "Invernadero", "En el Barrio Norte", "Junto a su poste de viaje hay parcelas para elegir.", "oak_sapling", 6, j -> poste("invernadero")),
@@ -77,9 +96,9 @@ public final class Descubre {
 		new Lugar("molino", "el molino", "Molino", "En el Barrio Sur", "Sus aspas giran en el prado, junto a los animales.", "wheat", 8, j -> hito("molino")),
 		new Lugar("artes", "el Barrio de las Artes", "Barrio de las Artes", "Al sur de la ciudad", "Tiene un lago, el Casino, jardines y 78 parcelas.", "brush", 8, j -> poste("artes_o")),
 		new Lugar("suerte", "el Casino", "Casino", "En el Barrio de las Artes", "La primera tirada del día en la rueda es gratis.", "calvoscraft:premio_monedas", 11, j -> new Vec3(0.5, Plano.SPAWN.getY(), 400.5)),
-		new Lugar(Fiesta.CLAVE, "el Party Club Sahur", "Party Club Sahur", "En el centro", "Baila en La Pista, juega en las máquinas y hazte una foto.", "calvoscraft:fiesta/bola", 5, j -> Fiesta.donde()),
-		new Lugar("tejados", "la salida de los tejados", "Salida de tejados", "Junto a la plaza", "Corre contra el reloj por las azoteas del centro.", "clock", 5, j -> Contrarreloj.salida(Contrarreloj.Trazado.TEJADOS)),
-		new Lugar("rio", "la salida del río", "Salida del río", "En el lago del oeste", "Corre contra el reloj en barca, de lago a lago.", "clock", 5, j -> Contrarreloj.salida(Contrarreloj.Trazado.RIO)),
+		Lugar.visto(Fiesta.CLAVE, "el Party Club Sahur", "Party Club Sahur", "En el centro", "Baila en La Pista, juega en las máquinas y hazte una foto.", "calvoscraft:fiesta/bola", 5, Fiesta::donde),
+		new Lugar("tejados", "la salida de los tejados", "Salida de tejados", "Junto a la plaza", "Corre contra el reloj por las azoteas del centro.", "clock", 3.5, j -> Contrarreloj.salida(Contrarreloj.Trazado.TEJADOS), () -> Contrarreloj.cronometro(Contrarreloj.Trazado.TEJADOS)),
+		new Lugar("rio", "la salida del río", "Salida del río", "En el lago del oeste", "Corre contra el reloj en barca, de lago a lago.", "clock", 3.5, j -> Contrarreloj.salida(Contrarreloj.Trazado.RIO), () -> Contrarreloj.cronometro(Contrarreloj.Trazado.RIO)),
 		new Lugar("descartada", "el diseño descartado", "Descartada", "En el Barrio de las Artes", "Un diseño anterior de la Calvomática, expuesto en un parque.", "stonecutter", 11, j -> enPlano("descartada") == null ? null : enPlano("descartada").add(0.5, 0, -13)),
 		new Lugar("laureada", "la obra de la semana", "Obra ganadora", "En una parcela", "Ganó el concurso de construcción. Participa con /concurso.", "painting", 7, j -> laureada())
 	);
@@ -95,20 +114,28 @@ public final class Descubre {
 	/** Delante de esa construcción de los barrios. */
 	private static Vec3 hito(String clave) {
 		JsonObject todos = Boceto.DATOS.getAsJsonObject("hitos"), o = todos == null ? null : todos.getAsJsonObject(clave);
-		return o == null ? null : new Vec3(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble());
+		return o == null ? null : punto(o);
 	}
 
-	/** La casilla libre que hay delante de ese poste de viaje. */
-	private static Vec3 poste(String id) {
+	private static Vec3 punto(JsonObject o) {
+		return new Vec3(o.get("x").getAsDouble(), o.get("y").getAsDouble(), o.get("z").getAsDouble());
+	}
+
+	private static JsonObject dePoste(String id) {
 		if (Boceto.DATOS.has("postes")) {
 			for (JsonElement e : Boceto.DATOS.getAsJsonArray("postes")) {
-				JsonObject p = e.getAsJsonObject();
-				if (p.get("id").getAsString().equals(id)) {
-					return new Vec3(p.getAsJsonArray("llega").get(0).getAsDouble(), p.get("y").getAsDouble(), p.getAsJsonArray("llega").get(1).getAsDouble());
+				if (e.getAsJsonObject().get("id").getAsString().equals(id)) {
+					return e.getAsJsonObject();
 				}
 			}
 		}
 		return null;
+	}
+
+	/** La casilla libre que hay delante de ese poste de viaje. */
+	private static Vec3 poste(String id) {
+		JsonObject p = dePoste(id);
+		return p == null ? null : new Vec3(p.getAsJsonArray("llega").get(0).getAsDouble(), p.get("y").getAsDouble(), p.getAsJsonArray("llega").get(1).getAsDouble());
 	}
 
 	private static Vec3 atiende(String puesto) {
@@ -158,8 +185,24 @@ public final class Descubre {
 		return Math.hypot(s.x - j.getX(), s.z - j.getZ());
 	}
 
+	/** Si ha llegado. A los que hay que ver de cerca no basta con pasar por detrás o por la planta de arriba. */
 	private static boolean en(ServerPlayer j, Lugar l) {
-		return lejos(j, l) < l.radio && Math.abs(l.sitio.apply(j).y - j.getY()) < DESNIVEL;
+		if (l.cerca == null) {
+			return lejos(j, l) < l.radio && Math.abs(l.sitio.apply(j).y - j.getY()) < DESNIVEL;
+		}
+		Vec3 hasta = l.cerca.get().subtract(j.position());
+		double d = hasta.horizontalDistance();
+		if (d >= l.radio || Math.abs(hasta.y) >= PLANTA) {
+			return false;
+		}
+		Vec3 mira = Vec3.directionFromRotation(0, j.getYHeadRot());
+		return (d < 1 || l.clave.equals(Seguimiento.lugar(j)) || mira.x * hasta.x + mira.z * hasta.z > d * DE_FRENTE) && despejado(j, l.cerca.get());
+	}
+
+	private static boolean despejado(ServerPlayer j, Vec3 sitio) {
+		Vec3 ojos = j.getEyePosition(), cara = sitio.add(0, BORDE, 0);
+		HitResult h = j.level().clip(new ClipContext(ojos, cara, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, j));
+		return h.getType() == HitResult.Type.MISS || h.getLocation().closerThan(cara, BORDE);
 	}
 
 	// --- Para la línea de arriba ------------------------------------------------------------------------------
@@ -220,10 +263,12 @@ public final class Descubre {
 			return;
 		}
 		for (ServerPlayer j : servidor.getPlayerList().getPlayers()) {
-			if (!Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j)) {
-				continue;
+			Lugar l = !Sesion.iniciada(j) || j.isSpectator() || Juegos.juega(j) || Bienvenida.ocupada(j) || !Proteccion.ciudad(j) ? null : faltan(j).stream().filter(x -> en(j, x)).findFirst().orElse(null);
+			if (l == null) {
+				DELANTE.remove(j.getUUID());
+			} else if (l.clave.equals(DELANTE.put(j.getUUID(), l.clave))) {
+				encontrar(j, l);
 			}
-			faltan(j).stream().filter(l -> en(j, l)).findFirst().ifPresent(l -> encontrar(j, l));
 		}
 	}
 

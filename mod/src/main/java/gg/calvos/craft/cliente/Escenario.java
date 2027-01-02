@@ -1,6 +1,5 @@
 package gg.calvos.craft.cliente;
 
-import gg.calvos.craft.red.VestidorPayload;
 import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
@@ -208,13 +207,10 @@ final class Escenario {
 		r.borde(X, Y, ANCHO, ALTO, 3.2F, .5F, ARGB.color(130, t.contorno));
 	}
 
-	/** Lo que pasa por delante y, a sus pies, el título. */
-	static void delante(Pintor p, float x0, float y0, Aura aura, VestidorPayload.Pieza titulo) {
+	/** Lo que pasa por delante. */
+	static void delante(Pintor p, float x0, float y0, Aura aura) {
 		p.recortar(2 * (x0 + X) + 1, 2 * (y0 + Y) + 1, 2 * ANCHO - 2, 2 * ALTO - 2);
 		sueltas(p, x0, y0, aura, true);
 		p.sinRecortar();
-		if (titulo != null) {
-			p.contorno("gruesa_13", p.recortar("gruesa_13", titulo.nombre(), 98), 2 * (x0 + MEDIO), 2 * (y0 + Y + ALTO) - 7, 1.25F, 0xFF000000 | titulo.color());
-		}
 	}
 }
