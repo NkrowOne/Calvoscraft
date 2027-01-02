@@ -102,7 +102,7 @@ final class MenuPostesCerca extends Compras {
 				.append(LAMINA.escribir("postes_nombre" + f, NOMBRE, X_NOMBRE, LAMINA.recortar(m.nombre(), NOMBRE, x - X_NOMBRE - 2), CLARO))
 				.append(LAMINA.escribir("postes_lejos" + f, LEJOS, x, lejos, f == 0 ? ORO : SUAVE));
 		}
-		return t.append(Pie.cerrar(this.entero(), this.tono())).append(this.dibujar(this.orden()));
+		return t.append(this.pie(this.orden()));
 	}
 
 	@Override
@@ -123,6 +123,6 @@ final class MenuPostesCerca extends Compras {
 				this.boton(11 + 9 * (f / 5) + f % 5, 1, 1, icono, q -> this.senalar(m));
 			}
 		}
-		this.abajo("Cerrar", q -> this.cerrar(), this::orden);
+		this.abajo(this::orden);
 	}
 }

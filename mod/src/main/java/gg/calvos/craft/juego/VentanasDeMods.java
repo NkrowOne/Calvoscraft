@@ -144,13 +144,7 @@ public final class VentanasDeMods {
 		if (l.isEmpty()) {
 			return false;
 		}
-		MenuRecetas.lista(j, cuales.identifier().toString().contains("farmersdelight") ? "Recetas de la olla" : Recetas.TITULO, l, null, x -> {
-			if (volver == null) {
-				Recetas.abrir(x);
-			} else {
-				volver.run();
-			}
-		});
+		Camino.ajena(j, "receta", volver, () -> MenuRecetas.lista(j, cuales.identifier().toString().contains("farmersdelight") ? "Recetas de la olla" : Recetas.TITULO, l));
 		return true;
 	}
 }

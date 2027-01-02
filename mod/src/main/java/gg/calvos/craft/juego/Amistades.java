@@ -350,8 +350,28 @@ final class Amistades {
 
 	// ---- Al conectarse ----
 
-	static void sale(UUID id) {
-		SALIERON.put(id, ahora() + AUSENCIA);
+	/** Queda apuntado cuándo se va y con qué skin, si ha llegado a iniciar sesión. De un administrador oculto no se apunta la hora: nadie sabía que estaba. */
+	static void sale(ServerPlayer j) {
+		SALIERON.put(j.getUUID(), ahora() + AUSENCIA);
+		if (Sesion.iniciada(j)) {
+			Pieles.Piel piel = Pieles.puesta(j);
+			boolean oculto = Visible.oculto(j);
+			Parcelas.cambiar(j.getUUID(), c -> {
+				c.piel = piel.textura();
+				c.pielFina = piel.fina();
+				c.visto = oculto ? c.visto : ahora();
+			});
+		}
+	}
+
+	/** Hace cuánto salió del servidor, o null si no se sabe: «hace 3 horas». */
+	static String visto(UUID id) {
+		long t = Parcelas.cuenta(id).visto, minutos = Math.max(0, ahora() - t) / MINUTO, horas = minutos / 60, dias = horas / 24;
+		return t == 0 ? null : minutos < 1 ? "hace un momento" : horas < 1 ? hace(minutos, "minuto") : dias < 1 ? hace(horas, "hora") : dias < 60 ? hace(dias, "día") : dias < 365 ? "hace " + dias / 30 + " meses" : "hace más de un año";
+	}
+
+	private static String hace(long n, String que) {
+		return "hace " + n + " " + que + (n == 1 ? "" : "s");
 	}
 
 	static void registrar() {

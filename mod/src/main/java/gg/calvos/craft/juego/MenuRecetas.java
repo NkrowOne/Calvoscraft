@@ -71,38 +71,35 @@ final class MenuRecetas extends Compras {
 
 	/** Por donde ha pasado, para volver paso a paso. */
 	private final Deque<Vista> camino;
-	/** Adónde se vuelve desde la primera. */
-	private final Consumer<ServerPlayer> origen;
 	private Recetas.Receta receta;
 	private List<Recetas.Material> materiales = List.of();
 	private int hojas;
 	/** Lo que se fabrica con el objeto que se está viendo. */
 	private List<Recetas.Objeto> usos = List.of();
 
-	private MenuRecetas(int id, Inventory inventario, ServerPlayer j, Deque<Vista> camino, Consumer<ServerPlayer> origen) {
+	private MenuRecetas(int id, Inventory inventario, ServerPlayer j, Deque<Vista> camino) {
 		super(id, inventario, j);
-		this.origen = origen;
 		this.camino = camino;
 		this.colocar();
 	}
 
 	static void lista(ServerPlayer j, String nombre, List<Recetas.Objeto> l) {
-		lista(j, nombre, l, null, Recetas::abrir);
+		lista(j, nombre, l, null);
 	}
 
 	/** @param foto la que asoma en la cabecera, o null */
-	static void lista(ServerPlayer j, String nombre, List<Recetas.Objeto> l, String foto, Consumer<ServerPlayer> origen) {
-		abrir(j, Vista.de(nombre, l, foto), origen);
+	static void lista(ServerPlayer j, String nombre, List<Recetas.Objeto> l, String foto) {
+		abrir(j, Vista.de(nombre, l, foto));
 	}
 
 	static void ver(ServerPlayer j, Recetas.Objeto o) {
-		abrir(j, Vista.de(o), Recetas::abrir);
+		abrir(j, Vista.de(o));
 	}
 
-	private static void abrir(ServerPlayer j, Vista v, Consumer<ServerPlayer> origen) {
+	private static void abrir(ServerPlayer j, Vista v) {
 		Deque<Vista> camino = new ArrayDeque<>(List.of(v));
-		MenuRecetas m = new MenuRecetas(0, j.getInventory(), j, camino, origen);
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuRecetas(id, inventario, j, camino, origen), m.titulo(m.saludo())), m.saludo());
+		MenuRecetas m = new MenuRecetas(0, j.getInventory(), j, camino);
+		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuRecetas(id, inventario, j, camino), m.titulo(m.saludo())), m.saludo());
 	}
 
 	private Vista vista() {
@@ -120,14 +117,12 @@ final class MenuRecetas extends Compras {
 		return this.saludo();
 	}
 
-	private void volver(ServerPlayer j) {
-		if (this.camino.size() > 1) {
+	@Override
+	protected Runnable atras() {
+		return this.camino.size() == 1 ? null : () -> {
 			this.camino.removeFirst();
 			this.contestar(this.alColocar());
-			return;
-		}
-		// Sin cerrar antes: así el ratón no salta al centro.
-		this.origen.accept(j);
+		};
 	}
 
 	private void hoja(int cuanto) {
@@ -200,9 +195,9 @@ final class MenuRecetas extends Compras {
 			}
 		}
 		int pie = this.pie();
-		this.boton(pie, 3, 1, icono(Items.ARROW, "&fVolver"), this::volver);
+		this.boton(pie, 3, 1, this.iconoSalir(), x -> this.salir());
 		this.flechas(pie + 3, pie + 5, 62.4, 99.6, 198.3);
-		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), RecetasBedrock.usa(this.jugador) ? j -> RecetasBedrock.otra(j, "Escribe el nombre de un objeto.") : Recetas::abrir);
+		this.boton(this.hojas > 1 ? pie + 6 : pie + 3, this.hojas > 1 ? 3 : 6, 1, icono(Items.SPYGLASS, "&f&lBuscar"), RecetasBedrock.usa(this.jugador) ? j -> RecetasBedrock.otra(j, "Escribe el nombre de un objeto.") : x -> this.irse(Recetas::abrir));
 	}
 
 	private void receta(Vista v) {
@@ -261,7 +256,7 @@ final class MenuRecetas extends Compras {
 		} else {
 			this.flechas(42, 44, 0, 0, 0);
 		}
-		this.abajo(this::volver, this::usosDe);
+		this.abajo(this::usosDe);
 	}
 
 	/** En Bedrock la receta se lee: qué sale, dónde se fabrica, qué hace falta y cómo se coloca. Son botones los materiales que también se fabrican. */
@@ -301,7 +296,7 @@ final class MenuRecetas extends Compras {
 			this.boton(n, 1, 1, icono(Items.BOOK, "&fVer sus usos", l.size() == 1 ? "&7Sirve para fabricar 1 objeto" : "&7Sirve para fabricar " + l.size() + " objetos"), j -> this.ir(Vista.de("Usos", l, null)));
 		}
 		this.flechas(51, 52, 0, 0, 0);
-		this.boton(53, 1, 1, icono(Items.ARROW, "&fVolver"), this::volver);
+		this.boton(53, 1, 1, this.iconoSalir(), x -> this.salir());
 	}
 
 	/** La cuadrícula, con el número de cada material en su casilla: las cifras y los guiones miden lo mismo en la letra del juego. */
@@ -374,7 +369,7 @@ final class MenuRecetas extends Compras {
 		MutableComponent t = this.cabecera(v.nombre, frase, v.foto);
 		if (v.objeto == null) {
 			this.fichas(t, v);
-			t.append(Pie.volver(this.entero(), this.tono())).append(this.hojas > 1 ? Pie.tercio(this.entero(), 2, Pie.ACEPTAR, "Buscar") : Pie.principal(this.entero(), Pie.ACEPTAR, "Buscar otro objeto"));
+			t.append(this.pieSalir()).append(this.hojas > 1 ? Pie.tercio(this.entero(), 2, Pie.ACEPTAR, "Buscar") : Pie.principal(this.entero(), Pie.ACEPTAR, "Buscar otro objeto"));
 			if (this.hojas > 1) {
 				t.append(LAMINA.pieza(arte("flechas_lista"))).append(LAMINA.centrar("recetas_hoja_lista", 6.4, 88, v.hoja + 1 + " de " + this.hojas, CLARO));
 			}

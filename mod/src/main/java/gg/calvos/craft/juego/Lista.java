@@ -95,7 +95,7 @@ public final class Lista {
 	}
 
 	/** Nunca las coordenadas: solo la clase de sitio. De quien observa o va invisible no se dice nada. */
-	private static Lugar lugar(ServerPlayer j) {
+	static Lugar lugar(ServerPlayer j) {
 		Level nivel = j.level();
 		if (!Sesion.iniciada(j) || nivel.dimension() == CalvosCraft.LIMBO) {
 			return Lugar.ENTRANDO;

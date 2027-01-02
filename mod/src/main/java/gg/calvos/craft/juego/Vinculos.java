@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.DialogAction;
@@ -295,6 +296,7 @@ public final class Vinculos {
 			c.addProperty("textura", cara);
 		}
 		UUID id = j.getUUID();
+		Consumer<Runnable> luego = Camino.luego(j);
 		Central.llamar("vincular", c, (que, r) -> {
 			ServerPlayer ahora = CalvosCraft.servidor().getPlayerList().getPlayer(id);
 			if (ahora == null) {
@@ -304,7 +306,7 @@ public final class Vinculos {
 				long hasta = r.get("caduca").getAsLong();
 				ESPERAN.put(id, hasta);
 				Central.vinculando(hasta);
-				codigo(ahora, r.get("codigo").getAsString());
+				luego.accept(() -> codigo(ahora, r.get("codigo").getAsString()));
 			} else if (que == 409) {
 				// Ivy ya lo tiene vinculado y aquí todavía no ha llegado.
 				Central.vinculando(System.currentTimeMillis() + MINUTO);

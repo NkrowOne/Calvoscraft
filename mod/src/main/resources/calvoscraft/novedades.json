@@ -115,7 +115,16 @@
      "cambios": [
       "En «Mi perfil», haz clic en un progreso para ver qué hay que hacer y cuántas monedas da.",
       "Los progresos de las mazmorras, del Nether y del End están en español.",
-      "El botón principal es dorado, y el de eliminar, rojo. Los demás llevan el color de cada menú."
+      "El botón principal es dorado, y el de eliminar, rojo. Los demás llevan el color de cada menú.",
+      {
+       "texto": "Con el modpack, el menú «Amigos» es nuevo: a la izquierda, tu lista; a la derecha, el amigo que elijas, con su personaje y lo que podéis hacer juntos.",
+       "solo": "java"
+      },
+      "&eVolver&f regresa siempre al menú del que vienes.",
+      {
+       "texto": "Con el modpack, también regresa al inventario, a Escape y al mapa. Y el sombrero de la cabecera de tu inventario abre «Mi colección».",
+       "solo": "java"
+      }
      ]
     },
     {

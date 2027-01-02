@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -317,7 +316,7 @@ public final class AvisosBedrock {
 
 	/** Como si lo hubiera escrito: con los mismos permisos y las mismas respuestas. */
 	static void ordenar(ServerPlayer j, String orden) {
-		j.connection.handleChatCommand(new ServerboundChatCommandPacket(orden.replaceFirst("^/", "")));
+		Camino.ejecutar(j, orden);
 	}
 
 	// --- El gesto ---------------------------------------------------------------------------------------

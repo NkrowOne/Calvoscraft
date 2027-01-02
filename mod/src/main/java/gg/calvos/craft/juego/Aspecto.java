@@ -19,7 +19,8 @@ import net.minecraft.world.item.ItemStack;
  * Los puestos y los campos son los mismos allí. Nada puede parecer un número: Bedrock lo convertiría y no lo escribiría. Por eso el color va en letras y las cifras llevan un relleno que no se ve.
  */
 final class Aspecto {
-	private static final int PESTANAS = 7, ARTICULOS = 48, ACCIONES = 3, FICHAS = 50, POCAS = 5, CIFRA = 24, DIBUJO = 24;
+	/** Las pestañas que se ven, el estante vacío o la campana, y «Volver»: los mismos que en herramientas/ventanas_bedrock.py. */
+	private static final int PESTANAS = 8, ESTANTE_VACIO = 6, SALIDA = 7, ARTICULOS = 48, ACCIONES = 3, FICHAS = 50, POCAS = 5, CIFRA = 24, DIBUJO = 24;
 	/** Lo que miden, en «Mi perfil», la foto, el nombre y lo que va a la derecha de una tarjeta. */
 	private static final int FOTO = 33, NOMBRE = 40, CUENTA = 16;
 	private static final String FOTOS = "textures/ui/calvos/";
@@ -50,7 +51,7 @@ final class Aspecto {
 	private final List<Boton> pestanas = new ArrayList<>(), puestos = new ArrayList<>();
 	/** Lo que se ve en la ficha al abrir, y si es un artículo o solo lo que explica. */
 	private List<Boton> entrada;
-	private Boton sinNada = VACIO;
+	private Boton sinNada = VACIO, volver = VACIO;
 
 	private Aspecto(ServerPlayer j, String ventana, String figura, String dibujo, String nombre, String frase) {
 		this.j = j;
@@ -255,6 +256,12 @@ final class Aspecto {
 	/** Lo que se ve en la ficha al abrir si no se elige ningún artículo. Va antes que ellos. */
 	Aspecto entrada(String nombre, String imagen, List<Component> que, List<Toque> toques) {
 		this.entrada = this.ficha('i', "", nombre, imagen, que, toques);
+		return this;
+	}
+
+	/** El botón de la cabecera, junto a las monedas: a la ventana de la que se viene. */
+	Aspecto volver(Runnable accion) {
+		this.volver = boton('n', "", "Volver", null, accion);
 		return this;
 	}
 
@@ -489,9 +496,10 @@ final class Aspecto {
 			while (l.size() < PESTANAS) {
 				l.add(VACIO);
 			}
+			l.set(SALIDA, this.volver);
 		}
 		if (this.ventana.equals("tienda")) {
-			l.set(PESTANAS - 1, this.sinNada);
+			l.set(ESTANTE_VACIO, this.sinNada);
 			for (int n = 0; n < 2 + ACCIONES; n++) {
 				l.add(this.entrada == null ? VACIO : this.entrada.get(n));
 			}
