@@ -5,7 +5,6 @@ import gg.calvos.craft.PaqueteRecursos;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Items;
 
@@ -22,9 +21,28 @@ final class MenuBuzon extends Compras {
 	}
 
 	static void abrir(ServerPlayer j) {
-		MenuBuzon m = new MenuBuzon(0, j.getInventory(), j);
-		String dice = m.saludo();
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuBuzon(id, inventario, j), m.titulo(dice)), dice);
+		mostrar(j, new MenuBuzon(0, j.getInventory(), j).saludo(), (id, inventario) -> new MenuBuzon(id, inventario, j));
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** Con el modpack, la caja abierta y el inventario a la vista (cliente/BuzonPropio.java). */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		List<Paqueteria.Hueco> l = this.lleno().stream().limit(Paqueteria.BUZON).toList();
+		VentanaDeMenu v = new VentanaDeMenu(this.jugador, "buzon", Paqueteria.FIGURA, "Mi buzón").dato("caben", Paqueteria.BUZON).dato(frase.equals(this.saludo()) ? "saluda" : "dice", frase)
+			.hace("todo", () -> this.recoger(this.lleno())).hace("enviar", () -> this.irse(q -> Paqueteria.destinatario(q, "", null)));
+		l.stream().map(h -> h.paquete().de).distinct().forEach(id -> v.cosa(id.toString(), Parcelas.nombre(id), null, SeBusca.cabeza(id), "", List.of()));
+		for (Paqueteria.Hueco h : l) {
+			// El mismo objeto conserva su clave aunque se recojan otros: por ella se sabe cuál se ha ido.
+			v.cosa(h.paquete().numero + "-" + h.paquete().objetos.indexOf(h.objeto()), Toldo.nombre(this.jugador, h.objeto().ver()), null, h.objeto().ver(), VentanaDeMenu.marcas(
+				"de", h.paquete().de, "numero", h.paquete().numero, "hace", Administradores.hace(h.paquete().enviado)
+			), List.of(() -> this.recoger(List.of(h))));
+		}
+		return v;
 	}
 
 	/** Lo que se recoge va a parar a él. */
@@ -39,7 +57,7 @@ final class MenuBuzon extends Compras {
 
 	@Override
 	protected String saludo() {
-		return this.lleno().isEmpty() ? "No tienes paquetes por recoger." : this.tactil ? "Toca un objeto para recogerlo." : "Haz clic en uno para recogerlo.";
+		return this.lleno().isEmpty() ? "No tienes paquetes por recoger." : this.tactil ? "Toca un objeto para recogerlo." : "Haz clic en un objeto para recogerlo.";
 	}
 
 	private Orden orden() {

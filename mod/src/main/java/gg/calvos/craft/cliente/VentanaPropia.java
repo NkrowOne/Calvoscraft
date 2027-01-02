@@ -242,6 +242,8 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	private DialogControlSet controles;
 	private final Tinte tinte;
 	private List<Casilla> casillas;
+	/** Las que añade la propia ventana. */
+	private final List<Casilla> propias = new ArrayList<>();
 	private List<Boton> botones;
 	private Boton salida;
 	private final long abierta = Util.getMillis();
@@ -309,6 +311,17 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		return new Boton(a, this.controles.bindAction(a.action()));
 	}
 
+	/** Una casilla que no manda el servidor: sin su nombre encima y con una pista dentro. El cursor queda al final. */
+	Casilla casilla(String pista, String texto, int letras) {
+		EditBox e = new EditBox(this.font, 0, 0, 0, 0, Component.literal(pista));
+		e.setMaxLength(letras);
+		e.setValue(texto);
+		Casilla c = new Casilla(e);
+		c.pista = pista;
+		this.propias.add(c);
+		return c;
+	}
+
 	/** Otros botones, sin perder por dónde se iba escribiendo. */
 	void cambiar(List<Boton> otros) {
 		this.botones = otros;
@@ -335,6 +348,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		if (this.busqueda == null && !this.casillas.isEmpty() && !this.sueltos().isEmpty() && !this.sueltos().getFirst().peligro) {
 			this.sueltos().getFirst().principal = true;
 		}
+		this.casillas.addAll(this.propias);
 	}
 
 	@Override
@@ -437,6 +451,9 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			return true;
 		}
 		if (this.getFocused() instanceof EditBox && (e.key() == InputConstants.KEY_RETURN || e.key() == InputConstants.KEY_NUMPADENTER)) {
+			if (this.vitrina != null && this.vitrina.intro()) {
+				return true;
+			}
 			if (this.busqueda != null) {
 				this.busqueda.intro(this.casillas.getFirst().caja);
 				return true;
@@ -985,7 +1002,7 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		p.imagenDe("boton/" + cual, cx - real / 2F, cy - real / 2F, real, BLANCO);
 	}
 
-	private static ItemStack objeto(String cual) {
+	static ItemStack objeto(String cual) {
 		Identifier id = Identifier.parse(cual);
 		ItemStack i = new ItemStack(BuiltInRegistries.ITEM.getOptional(id).orElse(Items.PAPER));
 		if (!id.getNamespace().equals("minecraft")) {
@@ -1060,10 +1077,12 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 	}
 
 	/** Donde se escribe. El texto, el cursor y la selección los lleva la casilla del juego; aquí se dibuja. */
-	private final class Casilla implements Pieza {
-		private static final int CAJA = 34, ARRIBA = 18;
-		private final EditBox caja;
+	final class Casilla implements Pieza {
+		private static final int CAJA = 34, ARRIBA = 18, BAJA = 30;
+		final EditBox caja;
 		private final boolean secreta, error;
+		/** Lo que se lee dentro mientras está vacía, si no lleva su nombre encima; si lo lleva, null. */
+		private String pista;
 		private boolean oculta;
 		private float corrida, inicio;
 		private float sobre;
@@ -1094,9 +1113,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 		@Override
 		public void pintar(Pintor p, float x, float y, float w) {
 			boolean foco = this.caja.isFocused();
+			boolean catalogo = VentanaPropia.this.busqueda != null || this.pista != null;
+			int CAJA = this.pista == null ? Casilla.CAJA : BAJA;
 			this.sobre += ((foco ? 1 : 0) - this.sobre) * VentanaPropia.this.paso;
-			p.texto("gruesa_10", plano(this.caja.getMessage()), x + 2, y + 10, this.error ? CORAL : SUAVE);
-			y += ARRIBA;
+			if (this.pista == null) {
+				p.texto("gruesa_10", plano(this.caja.getMessage()), x + 2, y + 10, this.error ? CORAL : SUAVE);
+				y += ARRIBA;
+			}
 			VentanaPropia.this.colocar(this.caja, x, y, w, CAJA);
 			p.caja(x, y, w, CAJA, 8, 0xFF0B1226);
 			p.borde(x, y, w, CAJA, 8, 1.5F, ARGB.srgbLerp(this.sobre, this.error ? CORAL : LINEA, this.error ? CORAL : BARRA));
@@ -1108,13 +1131,13 @@ public final class VentanaPropia extends DialogScreen<MultiActionDialog> {
 			for (int i = 1; i <= t.length(); i++) {
 				this.sitios[i] = p.mide("fina_12", t.substring(0, i));
 			}
-			float cabe = w - 24 - (this.secreta || VentanaPropia.this.busqueda != null ? 26 : 0), cursor = this.sitios[Math.min(this.caja.getCursorPosition(), t.length())];
+			float cabe = w - 24 - (this.secreta || catalogo ? 26 : 0), cursor = this.sitios[Math.min(this.caja.getCursorPosition(), t.length())];
 			this.corrida = Math.clamp(this.corrida, Math.max(0, cursor - cabe), cursor);
 			this.corrida = Math.max(0, Math.min(this.corrida, this.sitios[t.length()] - cabe + 2));
 			this.inicio = x + 12 - this.corrida;
-			if (VentanaPropia.this.busqueda != null) {
+			if (catalogo) {
 				if (t.isEmpty()) {
-					p.texto("fina_12", "Escribe tres letras o más", x + 16, y + CAJA / 2F + 4, APAGADO);
+					p.texto("fina_12", this.pista == null ? "Escribe tres letras o más" : this.pista, x + 16, y + CAJA / 2F + 4, APAGADO);
 				}
 				if (catalejo == null) {
 					catalejo = new ItemStack(Items.SPYGLASS);

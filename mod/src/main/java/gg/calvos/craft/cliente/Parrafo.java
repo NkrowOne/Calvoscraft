@@ -81,7 +81,7 @@ final class Parrafo {
 		}
 	}
 
-	private static List<String> partir(Pintor p, String t, float ancho) {
+	static List<String> partir(Pintor p, String t, float ancho) {
 		List<String> l = new ArrayList<>();
 		for (String parrafo : t.split("\n")) {
 			if (!parrafo.isBlank()) {

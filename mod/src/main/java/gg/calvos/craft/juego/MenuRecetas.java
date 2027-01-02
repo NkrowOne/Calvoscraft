@@ -17,7 +17,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -45,6 +44,8 @@ final class MenuRecetas extends Compras {
 		/** Si son los colores o las maderas de un modelo, cómo se llaman. */
 		private final String cuantos;
 		private int hoja;
+		/** Con el modpack: de dónde sale esa lista, para encenderlo en el índice, o lo que se ha escrito en el buscador. */
+		private String donde = "", busca = "";
 
 		Vista(String nombre, List<CatalogoRecetas.Modelo> lista, Recetas.Objeto objeto, String foto, String cuantos) {
 			this.nombre = nombre;
@@ -98,8 +99,193 @@ final class MenuRecetas extends Compras {
 
 	private static void abrir(ServerPlayer j, Vista v) {
 		Deque<Vista> camino = new ArrayDeque<>(List.of(v));
-		MenuRecetas m = new MenuRecetas(0, j.getInventory(), j, camino);
-		mostrar(j, new SimpleMenuProvider((id, inventario, q) -> new MenuRecetas(id, inventario, j, camino), m.titulo(m.saludo())), m.saludo());
+		mostrar(j, new MenuRecetas(0, j.getInventory(), j, camino).saludo(), (id, inventario) -> new MenuRecetas(id, inventario, j, camino));
+	}
+
+	// --- Con el modpack ----------------------------------------------------------------------------------
+
+	/** Lo que cabe en la tira de lo que se fabrica con un objeto: lo demás se ve como lista. */
+	private static final int TIRA = 24;
+
+	/** El índice, con esa lista abierta. @param cual como en Recetas.de */
+	static void entera(ServerPlayer j, String cual) {
+		abrir(j, indice(j, cual));
+	}
+
+	static void buscada(ServerPlayer j, String que) {
+		abrir(j, hallados(j, que));
+	}
+
+	private static Vista indice(ServerPlayer j, String cual) {
+		CatalogoRecetas.Apartado a = Recetas.apartado(cual);
+		Recetas.Tema t = Recetas.tema(cual);
+		if (a == null && t != null && !CatalogoRecetas.de(t).isEmpty()) {
+			a = CatalogoRecetas.de(t).getFirst(); // De un tema con apartados se enseña el primero.
+		}
+		String donde = a == null ? cual : a.name();
+		Vista v = new Vista(a != null ? a.nombre : t != null ? t.nombre : "Puedes fabricar", CatalogoRecetas.modelos(Recetas.de(j, donde)), null, null, "");
+		v.donde = donde;
+		return v;
+	}
+
+	private static Vista hallados(ServerPlayer j, String que) {
+		Vista v = new Vista("«" + Escritura.limpio(que.strip()) + "»", CatalogoRecetas.modelos(Recetas.buscar(j, que)), null, null, "");
+		v.busca = Escritura.limpio(que);
+		return v;
+	}
+
+	@Override
+	protected boolean enVentana() {
+		return true;
+	}
+
+	/** La lista que se ve al lado de la receta. La de un objeto que no se ha elegido en ninguna es la de su apartado. */
+	private Vista lista() {
+		Vista v = this.camino.stream().filter(x -> x.objeto == null).findFirst().orElse(null);
+		if (v == null) {
+			Recetas.Objeto o = this.vista().objeto;
+			CatalogoRecetas.Apartado a = CatalogoRecetas.de(o);
+			v = indice(this.jugador, a != null ? a.name() : Recetas.tema(o.icono()).name());
+			this.camino.addLast(v);
+		}
+		return v;
+	}
+
+	/** Otra lista: la receta que se ve pasa a ser la de su primer objeto. */
+	private void poner(Vista lista) {
+		this.camino.clear();
+		this.abierta(lista);
+	}
+
+	/** Un objeto de la lista. No se vuelve por ellos uno a uno: «Volver» solo deshace los que se abren desde una receta. */
+	private void elegir(Recetas.Objeto o) {
+		while (this.vista().objeto != null) {
+			this.camino.removeFirst();
+		}
+		this.abierta(Vista.de(o));
+	}
+
+	/** La receta de un material o una lista que se pide desde una receta: «Volver» lleva otra vez a ella. */
+	private void abierta(Vista v) {
+		this.camino.addFirst(v);
+		this.leer();
+		this.contestar(this.saludo());
+	}
+
+	private Runnable deshacer() {
+		int lista = List.copyOf(this.camino).indexOf(this.lista());
+		return lista < 2 && lista == this.camino.size() - 1 ? null : () -> {
+			for (int k = lista < 2 ? lista + 1 : 1; k > 0; k--) {
+				this.camino.removeFirst();
+			}
+			this.leer();
+			this.contestar(this.saludo());
+		};
+	}
+
+	/** Lo que se enseña del objeto que se mira. */
+	private void leer() {
+		Vista lista = this.lista();
+		if (this.vista() == lista && !lista.lista.isEmpty()) {
+			this.camino.addFirst(Vista.de(lista.lista.getFirst().muestra()));
+		}
+		Vista v = this.vista();
+		List<Recetas.Receta> todas = v.objeto == null ? List.of() : Recetas.leer(this.jugador, v.objeto.entrada());
+		this.hojas = todas.size();
+		this.receta = todas.isEmpty() ? null : todas.get(Math.floorMod(v.hoja, todas.size()));
+		this.materiales = this.receta == null ? List.of() : Recetas.materiales(this.jugador, this.receta);
+		this.usos = v.objeto == null ? List.of() : usos(this.jugador, v.objeto.entrada());
+	}
+
+	/** El índice, el buscador, una lista y la receta de uno de sus objetos, todo a la vez (cliente/RecetasPropias.java). */
+	@Override
+	protected VentanaDeMenu ventana(String frase) {
+		this.leer();
+		Vista lista = this.lista(), v = this.vista();
+		CatalogoRecetas.Apartado a = Recetas.apartado(lista.donde);
+		Recetas.Tema t = a != null ? a.tema : Recetas.tema(lista.donde);
+		List<Recetas.Tema> temas = Arrays.asList(Recetas.Tema.values());
+		List<CatalogoRecetas.Apartado> suyos = t == null ? List.of() : CatalogoRecetas.de(t);
+		VentanaDeMenu w = new VentanaDeMenu(this.jugador, "recetas", Recetas.FIGURA, Recetas.TITULO)
+			.dato("temas", String.join("/", temas.stream().map(x -> x.nombre).toList())).dato("iconos", String.join("/", temas.stream().map(x -> x.icono).toList())).dato("tema", temas.indexOf(t))
+			.dato("lista", lista.nombre).dato("cuantos", lista.lista.stream().mapToInt(m -> m.suyos().size()).sum()).dato("busca", lista.busca)
+			.hace("tema", VentanaDeMenu.cada(temas.size(), k -> this.poner(indice(this.jugador, temas.get(k).name()))))
+			.hace("ahora", () -> this.poner(indice(this.jugador, Recetas.AHORA)))
+			.escribe("buscar", que -> this.poner(Ordenes.llana(que.strip()).isEmpty() ? indice(this.jugador, Recetas.PRIMERO) : hallados(this.jugador, que)));
+		if (lista.donde.equals(Recetas.AHORA)) {
+			w.dato("ahora", 1);
+		}
+		if (!suyos.isEmpty()) {
+			w.dato("apartados", String.join("/", suyos.stream().map(x -> x.nombre).toList())).dato("apartado", suyos.indexOf(a)).hace("apartado", VentanaDeMenu.cada(suyos.size(), k -> this.poner(indice(this.jugador, suyos.get(k).name()))));
+		}
+		CatalogoRecetas.Modelo mio = null;
+		for (int k = 0; k < lista.lista.size(); k++) {
+			CatalogoRecetas.Modelo m = lista.lista.get(k);
+			boolean este = v.objeto != null && m.suyos().stream().anyMatch(o -> o.entrada() == v.objeto.entrada());
+			mio = este ? m : mio;
+			w.cosa("l" + k, m.suyos().size() > 1 ? m.nombre() : m.muestra().nombre(), null, m.muestra().icono().copyWithCount(1), VentanaDeMenu.marcas("sec", "l", "varios", m.suyos().size() > 1 ? m.suyos().size() : null, "este", este ? 1 : null), List.of(() -> this.elegir(m.muestra())));
+		}
+		if (v.objeto == null) {
+			return w.dato("dice", lista.busca.isEmpty() ? "Con lo que llevas encima no puedes fabricar nada." : "No hay ninguna receta con ese nombre.");
+		}
+		w.dato("objeto", v.objeto.nombre());
+		if (mio != null && mio.suyos().size() > 1) {
+			CatalogoRecetas.Modelo suyo = mio;
+			w.dato("cuales", mio.cuantos()).hace("variantes", () -> this.abierta(new Vista(suyo.nombre(), CatalogoRecetas.variantes(suyo), null, null, "")));
+			for (int k = 0; k < mio.suyos().size(); k++) {
+				Recetas.Objeto o = mio.suyos().get(k);
+				w.cosa("v" + k, o.nombre(), null, o.icono().copyWithCount(1), VentanaDeMenu.marcas("sec", "v", "este", o.entrada() == v.objeto.entrada() ? 1 : null), List.of(() -> this.elegir(o)));
+			}
+		}
+		if (this.receta != null) {
+			this.receta(w, v);
+		}
+		for (int k = 0; k < Math.min(TIRA, this.usos.size()); k++) {
+			Recetas.Objeto o = this.usos.get(k);
+			w.cosa("u" + k, o.nombre(), null, o.icono().copyWithCount(1), VentanaDeMenu.marca("sec", "u"), List.of(() -> this.abierta(Vista.de(o))));
+		}
+		return w.dato("usos", this.usos.size()).hace("usos", () -> this.abierta(new Vista("Con " + Recetas.enFrase(v.objeto.nombre()), CatalogoRecetas.modelos(this.usos), null, null, ""))).dato("dice", this.saludo());
+	}
+
+	private void receta(VentanaDeMenu w, Vista v) {
+		w.dato("hoja", Math.floorMod(v.hoja, this.hojas) + 1).dato("hojas", this.hojas).dato("sitio", this.receta.sitio(this.jugador)).dato("notas", String.join(" · ", this.receta.notas()))
+			.hace("hoja", () -> this.pasar(-1), () -> this.pasar(1));
+		if (this.receta.mesa()) {
+			w.dato("mesa", 1);
+		}
+		w.cosa("d", this.receta.sitio(this.jugador), null, new ItemStack(this.receta.donde().getItem()), VentanaDeMenu.marca("sec", "d"), List.of());
+		List<List<Item>> clases = this.receta.casillas().stream().map(MenuRecetas::clase).distinct().toList();
+		for (int k = 0; k < this.receta.casillas().size(); k++) {
+			Recetas.Casilla c = this.receta.casillas().get(k);
+			List<String> otros = c.valen().stream().filter(i -> !i.is(c.ver().getItem())).map(i -> Recetas.nombre(this.jugador, i)).distinct().toList();
+			this.material(w, "g" + k, Recetas.nombre(this.jugador, c.ver()), c.ver(), v, "sec", "g", "c", c.columna(), "f", c.fila(), "basta", this.materiales.get(clases.indexOf(clase(c))).basta() ? 1 : null,
+				"otros", otros.isEmpty() ? null : String.join(", ", otros.subList(0, Math.min(3, otros.size()))) + (otros.size() > 3 ? " y " + (otros.size() - 3) + " más" : ""));
+		}
+		for (int k = 0; k < this.materiales.size(); k++) {
+			Recetas.Material m = this.materiales.get(k);
+			this.material(w, "m" + k, m.nombre() + (m.otros() ? " o similar" : ""), m.ver().copyWithCount(1), v, "sec", "m", "pide", m.pide(), "tiene", m.tiene());
+		}
+		for (int k = 0; k < this.receta.salen().size(); k++) {
+			ItemStack i = this.receta.salen().get(k);
+			w.cosa("s" + k, Recetas.nombre(this.jugador, i), null, i, VentanaDeMenu.marca("sec", "s"), List.of());
+		}
+	}
+
+	private static List<Item> clase(Recetas.Casilla c) {
+		return c.valen().stream().map(ItemStack::getItem).toList();
+	}
+
+	/** Lo que se echa en una receta: si también se fabrica, un clic enseña la suya. */
+	private void material(VentanaDeMenu w, String clave, String nombre, ItemStack que, Vista v, Object... marcas) {
+		PolydexEntry suya = PolydexPageUtils.getItemEntryFor(que);
+		boolean tiene = suya != null && suya != v.objeto.entrada() && suya.getVisiblePagesSize(this.jugador) > 0;
+		w.cosa(clave, nombre, null, que, VentanaDeMenu.marcas(marcas) + (tiene ? ";" + VentanaDeMenu.marca("ir", 1) : ""), tiene ? List.of(() -> this.abierta(Vista.de(Recetas.objeto(this.jugador, suya)))) : List.of());
+	}
+
+	private void pasar(int cuanto) {
+		this.vista().hoja += cuanto;
+		this.leer();
+		this.contestar(this.saludo());
 	}
 
 	private Vista vista() {
@@ -119,6 +305,9 @@ final class MenuRecetas extends Compras {
 
 	@Override
 	protected Runnable atras() {
+		if (this.propia) {
+			return this.deshacer();
+		}
 		return this.camino.size() == 1 ? null : () -> {
 			this.camino.removeFirst();
 			this.contestar(this.alColocar());

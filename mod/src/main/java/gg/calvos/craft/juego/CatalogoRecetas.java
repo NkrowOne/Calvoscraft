@@ -108,6 +108,11 @@ final class CatalogoRecetas {
 		return Arrays.stream(Apartado.values()).filter(a -> a.tema == t).toList();
 	}
 
+	/** El apartado de ese objeto, o null si su tema no los tiene. */
+	static Apartado de(Recetas.Objeto o) {
+		return de(Recetas.tema(o.icono())).stream().filter(a -> a.puesto(id(o)) >= 0).findFirst().orElse(null);
+	}
+
 	/** Los de ese apartado, en su orden. */
 	static List<Recetas.Objeto> suyos(Apartado a, List<Recetas.Objeto> todos) {
 		List<Apartado> hermanos = de(a.tema);

@@ -145,6 +145,11 @@ abstract class VitrinaPropia {
 		this.cogido = false;
 	}
 
+	/** Intro en una casilla suya. @return si ya ha hecho algo */
+	boolean intro() {
+		return false;
+	}
+
 	/** @return si la rueda ha movido algo suyo */
 	boolean rueda(float cuanto) {
 		return false;
@@ -300,13 +305,14 @@ abstract class VitrinaPropia {
 	static void fondo(Pintor p, String cual, float centro, float x, float y, float w, float h, float medio, float suelo, float pies, float bloque, int luz) {
 		p.caja(x - 1, y - 1, w + 2, h + 2, 13, VentanaPropia.FILO);
 		p.caja(x, y, w, h, 12, ARGB.srgbLerp(.16F, 0xFF0E1230, luz), ARGB.srgbLerp(.34F, 0xFF141838, luz), false);
+		p.recortar(x + 1, suelo, w - 2, Math.max(1, y + h - 1 - suelo));
+		p.caja(x, suelo - 14, w, y + h - suelo + 14, 12, ARGB.srgbLerp(.20F, 0xFF12152E, luz), 0xFF0B0E20, false);
+		p.sinRecortar();
 		p.recortar(x + 1, y + 1, w - 2, h - 2);
 		int cw = Math.round(Math.max(w * 2.1F, 780)), ch = Math.round(cw * 72 / 780F);
 		p.alfa = .5F;
 		p.imagenDe("escena/" + cual, medio - cw * centro, suelo - ch + 1, cw, ch, ARGB.srgbLerp(.35F, 0xFFFFFFFF, luz));
 		p.alfa = 1;
-		p.caja(x, suelo, w, y + h - suelo - 12, 0, ARGB.srgbLerp(.20F, 0xFF12152E, luz), 0xFF0B0E20, false);
-		p.caja(x, y + h - 24, w, 24, 12, 0xFF0B0E20);
 		p.caja(x, suelo, w, 1, 0, ARGB.color(70, luz));
 		// La luz de detrás y la que cae desde arriba.
 		float pulso = .5F + .5F * Mth.sin(Util.getMillis() / 900F);
@@ -395,6 +401,13 @@ abstract class VitrinaPropia {
 		this.ventana.lienzo.pose().identity();
 		this.ventana.lienzo.entity(f.estado, bloque * u, new Vector3f((medio * u - (x0 + x1) / 2F) / (bloque * u), (alto * u - (y0 + y1) / 2F) / (bloque * u), 0), new Quaternionf().rotateZ(Mth.PI).rotateX(-cabeceo * Mth.DEG_TO_RAD), null, x0, y0, x1, y1);
 		this.ventana.lienzo.pose().popMatrix();
+	}
+
+	/** La misma, girando sobre su propio centro: los escudos y otros objetos no lo tienen en el origen de su modelo. */
+	final void centrada(Pintor p, Figura f, float x, float y, float w, float h, float medio, float suelo, float bloque, float cabeceo, float vuelta) {
+		AABB m = f.medidas;
+		float[] va = cae((float) -m.getCenter().x, (float) m.minY, (float) -m.getCenter().z, 0, 0, (float) m.minY, bloque, cabeceo, vuelta);
+		this.pieza(p, f, x, y, w, h, medio - va[0], suelo - va[1], (float) m.minY, bloque, cabeceo, vuelta);
 	}
 
 	/** Dónde se ve ese punto de una pieza dibujada así, en bloques desde su centro, y cuánto más lejos que él está, en bloques. */

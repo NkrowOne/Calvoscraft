@@ -9,6 +9,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -48,7 +49,7 @@ abstract class MenuPropio extends VitrinaPropia {
 	private final Map<Boton, Runnable> nuestros = new IdentityHashMap<>();
 	private final Map<Boton, ItemStack> objetos = new IdentityHashMap<>();
 	/** El que está bajo el ratón: su descripción sale encima de todo. */
-	private ItemStack apuntado = ItemStack.EMPTY;
+	ItemStack apuntado = ItemStack.EMPTY;
 	/** El botón que había bajo el ratón al terminar el fotograma anterior: en este, aún no están en su sitio. */
 	private Boton senalado;
 
@@ -66,6 +67,8 @@ abstract class MenuPropio extends VitrinaPropia {
 			case "postes" -> new PostesPropio(v, marcas);
 			case "sebusca" -> new SeBuscaPropia(v, marcas);
 			case "obra" -> new ObraPropia(v, marcas);
+			case "buzon" -> new BuzonPropio(v, marcas);
+			case "recetas" -> new RecetasPropias(v, marcas);
 			case "misiones" -> new MisionesPropias(v, marcas);
 			case "mision" -> new MisionPropia(v, marcas);
 			case "semana" -> new SemanaPropia(v, marcas);
@@ -129,11 +132,20 @@ abstract class MenuPropio extends VitrinaPropia {
 
 	/** Se lo dice al servidor. @param cosa la suya, o el nombre del botón si no es de ninguna. @param cual qué botón de los de esa cosa */
 	final void tocar(String cosa, int cual) {
+		this.decir(cosa, t -> t.putInt("cual", cual));
+	}
+
+	/** Lo que se ha escrito en una casilla. */
+	final void escribir(String cosa, String texto) {
+		this.decir(cosa, t -> t.putString("texto", texto));
+	}
+
+	private void decir(String cosa, Consumer<CompoundTag> que) {
 		ClickEvent e = this.ventana.botones().stream().filter(b -> b.marcas.containsKey("tocar")).findFirst().flatMap(Boton::manda).orElse(null);
 		if (e instanceof ClickEvent.Custom c && c.payload().orElse(null) instanceof CompoundTag de) {
 			CompoundTag t = de.copy();
 			t.putString("cosa", cosa);
-			t.putInt("cual", cual);
+			que.accept(t);
 			if (this.elegida != null) {
 				t.putString("mira", this.elegida.marcas.get("pieza"));
 			}
@@ -352,8 +364,13 @@ abstract class MenuPropio extends VitrinaPropia {
 			float cabeceo = AurasPropias.CABECEO, largo = (float) Math.hypot(m.getXsize(), m.getZsize()), mide = (float) m.getYsize() * Mth.cos(cabeceo * Mth.DEG_TO_RAD) + largo * .5F * Mth.sin(cabeceo * Mth.DEG_TO_RAD);
 			float bloque = Math.min(cabe / mide, TARIMA * ancha * .62F / largo);
 			sombra(p, medio, pies, largo * bloque * .9F);
-			this.pieza(p, f, x, y, w, h, medio, pies, (float) m.minY, bloque, cabeceo, this.vuelta());
+			this.centrada(p, f, x, y, w, h, medio, pies, bloque, cabeceo, this.vuelta() + frente(this.objeto(b)));
 		}
+	}
+
+	/** Cuánto hay que volver un objeto para verlo por delante: los escudos enseñan el asa. */
+	static float frente(ItemStack i) {
+		return i.has(DataComponents.BLOCKS_ATTACKS) ? 180 : 0;
 	}
 
 	/** La casilla de un objeto que se puede pulsar o, al menos, leer. @param vivo si se ilumina al pasar por encima */

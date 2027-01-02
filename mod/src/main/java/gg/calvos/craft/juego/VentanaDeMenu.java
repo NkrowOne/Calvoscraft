@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 import net.minecraft.nbt.CompoundTag;
@@ -33,12 +34,15 @@ final class VentanaDeMenu {
 	static final Identifier TOCAR = Identifier.fromNamespaceAndPath(CalvosCraft.ID, "tocar");
 	/** Lo que llega con un clic: qué, cuál de sus botones y, si allí se elige algo, lo elegido. Y el botón de salir. */
 	static final String MIRA = "mira";
-	private static final String COSA = "cosa", CUAL = "cual", SALIR = "salir";
+	private static final String COSA = "cosa", CUAL = "cual", SALIR = "salir", TEXTO = "texto";
+	/** Lo más largo que se puede escribir en una casilla. */
+	private static final int LETRAS = 40;
 
 	private final ServerPlayer j;
 	private final MutableComponent titulo;
 	private final List<ActionButton> cosas = new ArrayList<>();
 	private final Map<String, List<Runnable>> hace = new HashMap<>();
+	private final Map<String, Consumer<String>> escribe = new HashMap<>();
 
 	/** @param cual cómo se dibuja: los nombres están en cliente/MenuPropio.java. @param figura la de la cabecera, que da también el color */
 	VentanaDeMenu(ServerPlayer j, String cual, String figura, String titulo) {
@@ -97,6 +101,12 @@ final class VentanaDeMenu {
 		return this;
 	}
 
+	/** Una casilla donde se escribe. Lo escrito llega tal cual: quien lo enseñe tiene que limpiarlo ({@link Escritura#limpio}). */
+	VentanaDeMenu escribe(String clave, Consumer<String> que) {
+		this.escribe.put(clave, que);
+		return this;
+	}
+
 	/** @param que su explicación, o null. @param objeto el suyo, o vacío. @param marcas cómo es, separadas por puntos y coma. @param botones lo que se puede hacer con ella */
 	VentanaDeMenu cosa(String clave, String nombre, String que, ItemStack objeto, String marcas, List<Runnable> botones) {
 		// Cuántos van, aparte: el juego de cada uno no crea más de los que para él caben en una casilla, y dos estofados no le caben.
@@ -128,6 +138,11 @@ final class VentanaDeMenu {
 
 	/** Lo que hace ese clic, o null si aquí ya no hay nada así. */
 	Runnable de(CompoundTag clic) {
+		Consumer<String> escrito = this.escribe.get(clic.getStringOr(COSA, ""));
+		if (escrito != null) {
+			String t = clic.getStringOr(TEXTO, "");
+			return () -> escrito.accept(t.substring(0, Math.min(t.length(), LETRAS)));
+		}
 		List<Runnable> l = this.hace.getOrDefault(clic.getStringOr(COSA, ""), List.of());
 		int n = clic.getIntOr(CUAL, 0);
 		return n >= 0 && n < l.size() ? l.get(n) : null;

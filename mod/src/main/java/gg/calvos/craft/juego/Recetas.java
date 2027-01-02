@@ -44,6 +44,8 @@ import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 /** Las recetas de Polydex, para enseñarlas en ventanas nuestras: la de entrada, la lista y la de cada objeto ({@link MenuRecetas}). En Bedrock, {@link RecetasBedrock}. */
 final class Recetas {
 	static final String TITULO = "Recetas", FIGURA = "recetas";
+	/** Lo que se puede fabricar ya, y lo primero que se enseña a quien no puede fabricar nada. */
+	static final String AHORA = "ahora", PRIMERO = "madera";
 
 	/** @param llano el nombre sin tildes ni mayúsculas */
 	record Objeto(PolydexEntry entrada, ItemStack icono, String nombre, String llano) {
@@ -90,6 +92,11 @@ final class Recetas {
 	}
 
 	private Recetas() {
+	}
+
+	/** Ese nombre en medio de una frase: «tablones de roble», pero «TNT». */
+	static String enFrase(String nombre) {
+		return nombre.length() > 1 && Character.isLowerCase(nombre.charAt(1)) ? Character.toLowerCase(nombre.charAt(0)) + nombre.substring(1) : nombre;
 	}
 
 	static String nombre(ServerPlayer j, ItemStack i) {
@@ -401,6 +408,10 @@ final class Recetas {
 	// --- La ventana de entrada ---------------------------------------------------------------------------
 
 	static void abrir(ServerPlayer j) {
+		if (VentanaDeMenu.usa(j)) {
+			MenuRecetas.entera(j, de(j, AHORA).isEmpty() ? PRIMERO : AHORA);
+			return;
+		}
 		portada(j, "&fDescubre cómo se fabrica cualquier objeto del servidor.");
 	}
 
@@ -428,6 +439,10 @@ final class Recetas {
 			abrir(j);
 			return;
 		}
+		if (VentanaDeMenu.usa(j)) {
+			MenuRecetas.buscada(j, que);
+			return;
+		}
 		List<Objeto> l = buscar(j, que);
 		if (l.isEmpty()) {
 			String frase = "&fNo hay ninguna receta con «" + Escritura.limpio(que.strip()) + "». Prueba con una palabra más corta.";
@@ -447,9 +462,31 @@ final class Recetas {
 		MenuRecetas.lista(j, "Objetos", objetos(j));
 	}
 
+	static Tema tema(String cual) {
+		return Arrays.stream(Tema.values()).filter(t -> t.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
+	}
+
+	static CatalogoRecetas.Apartado apartado(String cual) {
+		return Arrays.stream(CatalogoRecetas.Apartado.values()).filter(a -> a.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
+	}
+
+	/** Los de un tema, los de un apartado o, con «ahora», los que puede fabricar con lo que lleva. */
+	static List<Objeto> de(ServerPlayer j, String cual) {
+		if (cual.equals(AHORA)) {
+			return Leido.de(POSIBLES, j, 2 * 20, Recetas::puede);
+		}
+		CatalogoRecetas.Apartado a = apartado(cual);
+		Tema t = tema(cual);
+		return a != null ? CatalogoRecetas.suyos(a, objetos(j)) : t == null ? List.of() : objetos(j).stream().filter(o -> tema(o.icono) == t).toList();
+	}
+
 	static void tema(ServerPlayer j, String cual) {
+		if (VentanaDeMenu.usa(j)) {
+			MenuRecetas.entera(j, cual);
+			return;
+		}
 		if (cual.equals("ahora")) {
-			List<Objeto> l = Leido.de(POSIBLES, j, 2 * 20, Recetas::puede);
+			List<Objeto> l = de(j, AHORA);
 			if (l.isEmpty()) {
 				portada(j, "&fCon lo que llevas encima no puedes fabricar nada. Consigue madera y vuelve a consultarlo.");
 			} else {
@@ -457,16 +494,16 @@ final class Recetas {
 			}
 			return;
 		}
-		CatalogoRecetas.Apartado a = Arrays.stream(CatalogoRecetas.Apartado.values()).filter(x -> x.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
+		CatalogoRecetas.Apartado a = apartado(cual);
 		if (a != null) {
-			MenuRecetas.lista(j, a.nombre, CatalogoRecetas.suyos(a, objetos(j)), a.foto());
+			MenuRecetas.lista(j, a.nombre, de(j, cual), a.foto());
 			return;
 		}
-		Tema t = Arrays.stream(Tema.values()).filter(x -> x.name().equalsIgnoreCase(cual)).findFirst().orElse(null);
+		Tema t = tema(cual);
 		if (t == null) {
 			abrir(j);
 		} else if (CatalogoRecetas.de(t).isEmpty()) {
-			MenuRecetas.lista(j, t.nombre, objetos(j).stream().filter(o -> tema(o.icono) == t).toList());
+			MenuRecetas.lista(j, t.nombre, de(j, cual));
 		} else {
 			apartados(j, t);
 		}
